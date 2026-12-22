@@ -6,7 +6,7 @@ The pilot tail proof has been [reviewed](../reviews/pilot-tail-referee.md) and i
 
 * **One rule without tuning.** Fit the histogram to a Gaussian kernel estimate with cross-validated bandwidth. For every nonuniform $f\in H^1[0,1]$ it has the oracle's risk, count and contents. For every $f\in H^1(\mathbb R)$ it has the oracle's risk. The conditions $s>1$ and $b=n^{-1/3}\log(en)$ are gone.
 * **The exact tail condition is $\int\sqrt f<\infty$.** With eventually monotone tails it decides whether every bandwidth with $b\to0$, $nb^3\to\infty$ gives the oracle's count.
-* **One formula for every bandwidth.** [limit-law.md](limit-law.md) gives the count for all $b\to0$ with $b\ge n^{-1+\delta}$, on $[0,1]$ and on the line (monotone tails, $\int\sqrt f<\infty$). For bounded $nb^3$ also for other kernels, boundary corrections and intervals.
+* **One formula for every bandwidth, on all three kinds of interval.** The main theorem of [limit-law.md](limit-law.md) gives the count and contents on $[0,1]$, $[0,\infty)$ and $\mathbb R$ for all $b\to0$ with $b\ge n^{-1+\delta}$ (monotone tails, $\int\sqrt f<\infty$). **Lead with this. Applications and illustrations on $\mathbb R$ only.**
 * **Heavier tails.** A data-driven cap restores all three under $\mathbb E\log(1+|X|)<\infty$ and monotone tails.
 
 ## Results worth leading with

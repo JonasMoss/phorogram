@@ -8,6 +8,19 @@ $g_b$ is the Gaussian kernel estimate from the sample, reflected at both ends on
 
 ## 1. Statements
 
+**Main theorem (all three kinds of interval).** Let $I$ be $[0,1]$, $[0,\infty)$ or $\mathbb R$, and $f\in H^1(I)$ a density, eventually monotone at each infinite end. Let $g_b$ be the Gaussian kernel estimate, reflected at the finite ends of $I$, with deterministic $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$ (and $b\le n^{-\delta}$ if $f$ is uniform).
+
+1. If $\int_I\sqrt f<\infty$, which always holds on $[0,1]$, then
+$$
+m\ \sim\ \sqrt{\frac nb}\int_I\sqrt f\;\Phi\Bigl(\frac{nb^3f'^2}{f}\Bigr)dx
+$$
+in probability, uniformly over the fits, and the contents converge to Borel(1) in total variation. Both hold almost surely if $nb^3$ is bounded, if $nb^3\to\infty$, or if $f$ is uniform.
+2. If $\int_I\sqrt f=\infty$ and $nb^3$ is bounded, then $m\sqrt{b/n}\to\infty$ almost surely. This needs no monotone tails.
+
+$\Phi:[0,\infty)\to(0,\infty)$ is one continuous function, $\Phi(s)\sim\kappa s^{1/6}$. So if $\int_I\sqrt f<\infty$, $nb^3\to\infty$ and $f$ is not uniform, $m\sim\kappa n^{2/3}\int_I(f|f'|)^{1/3}$, the oracle's count. Tolerance as in Theorem 1.
+
+It collects Theorem 1, Theorem 2 with Corollary 13, Theorem 14, and for $[0,\infty)$ with $nb^3\to\infty$ section 11.
+
 **Theorem 1 (compact).** There is a continuous function $\Phi:[0,\infty)\to(0,\infty)$, belonging to the Gaussian kernel and independent of $f$ and $b$, with
 $$
 \Phi(s)\sim\kappa\,s^{1/6}\quad(s\to\infty),
@@ -461,4 +474,16 @@ On $J=(z,q)$, an interval of length at least one, $s_{K_1}=s_{K_2}$. Hence $u_1=
 
 Now $h=0$ on $(z,\infty)$, against the right end $z+1$. So $d=0$, and the curves agree on $[p,q]$. Let $i\to-\infty$, $j\to\infty$. $\square$
 
-*Remarks.* 1. The same proof works for the Gaussian, with analyticity in place of Titchmarsh's theorem. 2. *Epanechnikov.* Theorem 15 still holds, as $|(k*D)''|\le C\sup|D|$. But $\nu$ varies by $\eta^{1/2}\lambda_n$ over a cell of length $\eta$, and the bookkeeping in Lemma 12 just fails. Open. 3. For $nb^3\to\infty$ only the Gaussian on $[0,1]$ and $\mathbb R$ is covered (A and OR).
+*Remarks.* 1. The same proof works for the Gaussian, with analyticity in place of Titchmarsh's theorem. 2. *Epanechnikov.* Theorem 15 still holds, as $|(k*D)''|\le C\sup|D|$. But $\nu$ varies by $\eta^{1/2}\lambda_n$ over a cell of length $\eta$, and the bookkeeping in Lemma 12 just fails. Open. 3. For $nb^3\to\infty$ only the reflected Gaussian is covered (A, OR and section 11), and the kernels of [asymmetric-kernels.md](asymmetric-kernels.md).
+
+## 11. The half-line for $nb^3\to\infty$
+
+*Status: a short combination of refereed proofs, not refereed itself.*
+
+Let $f\in H^1[0,\infty)$ have an eventually monotone tail and $\int\sqrt f<\infty$, $b\to0$, $nb^3\to\infty$. Let $\tilde f$ be the even extension. Its derivative is in $L^2(\mathbb R)$, and $\mathbb Eg=\varphi_b*\tilde f$ on $[0,\infty)$. So the proof of OR, Theorem 3, applies:
+
+* *Conditions (P) and (D) of A on $[0,R]$, up to the end $0$.* $(\mathbb Eg)'=\varphi_b*\tilde f'\to f'$ in $L^2$. The noise of $g'$ is that of a kernel estimate from the sample and its mirror image, as on $[0,1]$ in A, Theorem 2. $\|g-f\|_2\to0$.
+* *The rest of $[0,R]$* is A, Lemma 8(a), with the end $0$ as on $[0,1]$.
+* *The tail.* OR, Proposition 6, works shell by shell and on each side separately. On $x\ge R$ the mirrored points contribute at most $Ce^{-cR^2/b^2}$ to $g$. So $\lim_{R\to\infty}\limsup_nn^{-2/3}m_{\{x>R\}}=0$ almost surely.
+
+Hence $m/n^{2/3}\to\kappa\int_0^\infty(f|f'|)^{1/3}$ almost surely, with Borel contents. For sequences with $nb^3$ neither bounded nor tending to infinity pass to subsequences as in Corollary 13. $\blacksquare$
