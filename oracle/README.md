@@ -12,6 +12,9 @@ both the loss attained by the histogram and the number of bins it uses.
 
 ## Research and replication
 
+For the current proof status and next research questions, see the
+[oracle handoff](notes/handoff.md).
+
 Start with the [theorem overview](notes/theorems.md), [count law](notes/count-law.md)
 and [risk calculation](notes/sharp-honest-oracle.md). The [reviews](reviews/)
 record checks on individual arguments. See [Lean verification](COUNT-LEAN.md)
