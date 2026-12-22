@@ -1,0 +1,22 @@
+z <- read.csv("sim/jh/shrink_curve.csv")
+ink <- "#183448"
+png("sim/jh/shrink_curve.png",1440,620,res=144)
+par(mfrow=c(1,3),mar=c(3,3,1.7,1),oma=c(1.5,1,5,1),family="sans",fg=ink,col.axis=ink)
+for(i in c(100,1000,10000)){
+ a <- subset(z,n==i & rule=="grid")
+ b <- subset(z,n==i & rule=="resolution")
+ e <- sort(unique(a$eta))
+ v <- 100*(colMeans(xtabs(mise~id+eta,a))/mean(b$mise)-1)
+ plot(e,v,type="n",ylim=c(-5,14),axes=FALSE,ann=FALSE)
+ abline(h=seq(-5,10,5),col="#DFE8ED")
+ abline(h=0,col=ink,lty=2)
+ axis(1,at=seq(0,1,.25),mgp=c(1,.3,0),tck=0)
+ axis(2,at=seq(-5,10,5),las=1,mgp=c(1,.3,0),tck=0)
+ lines(e,v,col="#007B71",lwd=3,type="o",pch=16)
+ points(b$eta[1],0,pch=18,col="#CC4E20",cex=1.7)
+ mtext(paste("n =",format(i,big.mark=",")),3,adj=0,font=2,col=ink)
+}
+mtext("How much should we shrink toward equal spacing?",3,outer=TRUE,adj=0,line=3,font=2,col=ink,cex=1.4)
+mtext("Change in mean ISE (%) across 12 densities relative to the resolution rule (orange). Lower is better.",3,outer=TRUE,adj=0,line=1.4,col=ink)
+mtext("Shrinkage weight",1,outer=TRUE,col=ink)
+dev.off()

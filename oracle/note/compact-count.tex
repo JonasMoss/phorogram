@@ -1,0 +1,253 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=.92in]{geometry}
+\usepackage{amsmath,amssymb,graphicx}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newtheorem{theorem}{Proposition}
+\begin{document}
+\begin{center}
+{\LARGE How many bins does the sample-dependent oracle use?}\\[5pt]
+{\small Research note on compact intervals}
+\end{center}
+
+For a histogram with empirical bin masses, the rate $n^{-2/3}$ is
+attainable with $O(n^{1/3})$ bins on $[0,1]$. Attaining the optimal
+leading constant requires more bins, even if we count only occupied
+bins on a fixed interval away from the tails.
+
+\topic{Setup}
+Let $f$ be a density in $H^1$ on $[0,1]$ or $\R$. For an interval
+partition $\pi$ with bounded bins, write $H_\pi|_I=P_n(I)/|I|$ for the
+histogram of $n$ independent observations and
+$L_n(\pi)=\int(H_\pi-f)^2$. Write $L_n^*=\inf_\pi L_n(\pi)$ over
+finite partitions on $[0,1]$ or locally finite partitions on $\R$.
+The infimum is taken separately on each sample.
+
+\begin{theorem}
+Suppose that $\E[L_n(\pi_n)-L_n^*]=o(n^{-2/3})$. For any fixed compact
+interval $J$ on which $f$ is nonconstant, let $m_n(J)$ count occupied
+bins meeting $J$. Then
+\[
+                  n^{-1/3}m_n(J)\ \longrightarrow\ +\infty
+                  \qquad\text{in probability}.
+\]
+\end{theorem}
+
+The proposition includes approximate minimizers. It does not require
+the unrestricted infimum to be attained. By the grid limit in the
+proof of Theorem~1 of \emph{Histogram bin selection before and after
+sampling}, it applies on $[0,1]$ to the exact grid oracle whenever
+the mesh is $o(n^{-1/3})$. The proof on a compact domain simply omits
+the tail argument and uses blocks ending at the domain boundaries.
+It also applies to any pilot attaining the same leading risk.
+
+\topic{Grid resolution}
+On a uniform grid of $G_n=\lceil q_n n^{1/3}\rceil$ cells on $[0,1]$,
+we have $m_n\le G_n$. Any choice $q_n\to\infty$, however slow, suffices
+for the sharp risk limit. Thus the sharp risk fixes no extra power
+of $n$ in the count. Conversely, a fixed cap $A n^{1/3}$ on occupied
+bins leaves a strictly positive asymptotic gap in scaled expected loss.
+Otherwise a subsequence with vanishing gap would contradict the proposition.
+
+\begin{center}
+\includegraphics[width=\linewidth]{compact-grid.pdf}
+\parbox{.97\linewidth}{\small
+Exact grid optima for $f(x)=1/2+x$ on $[0,1]$, with 160 independent
+samples per $n$ reused across nested grids. The horizontal axis gives
+the number of candidate cells per interval of length $n^{-1/3}$ on a
+log scale. Vertical bars extend two Monte Carlo standard errors each way.}
+\end{center}
+
+\topic{Where the extra bins go}
+For any $\epsilon>0$, at most $2+|J|n^{1/3}/\epsilon$ bins meeting $J$
+have width at least $\epsilon n^{-1/3}$. Their fraction among occupied
+bins therefore tends to zero in probability. This is a statement about
+counts. At $n=4096$ and $G=32768$, bins narrower than $0.1n^{-1/3}$
+averaged $52.7\%$ of the count and $12.3\%$ of the length.
+
+\newpage
+\section*{Why a bounded number of bins fails locally}
+The argument has two steps. On a Brownian path, a finite optimal
+partition between two knots forces the path to stay on one side of
+their chord. On a typical long block the outer knots lie relatively
+near the ends. The chord condition then has small probability.
+
+\topic{A path property}
+Let $W$ be Brownian motion on $[0,T]$. Dvoretzky, Erd\H os and
+Kakutani~\cite[Theorem~2]{dek} show that almost surely, simultaneously
+at every interior time $t$,
+\[
+ \liminf_{s\to0}\frac{W(t+s)-W(t)}{s}=-\infty,\qquad
+ \limsup_{s\to0}\frac{W(t+s)-W(t)}{s}=+\infty .
+\]
+The two-sided assertion at every time matters since the knots can
+depend on the entire path.
+
+\topic{Chord lemma}
+Fix a path with this property. For arbitrary $a,b>0$ consider the cost
+\[
+ V(\pi)=\sum_{I\in\pi}
+       \left\{a^2 |I|^3/12+b(\Delta_I W)^2/|I|\right\}.
+\]
+If some finite partition of $[u,v]\subset[0,T]$ minimizes $V$ among
+all finite partitions of that interval, $W$ stays on one side of
+the chord joining its endpoints. This holds simultaneously for all $u<v$.
+
+Indeed, on each piece the path lies strictly on one side of its own
+chord in the interior. Splitting at any interior contact would preserve
+the increment term and strictly reduce the cubic term. The signs cannot
+change at an internal knot. If the path is above the left chord and
+below the right chord, the difference quotients at the knot are bounded
+above on both sides by the larger chord slope. Reversing the signs
+gives a lower bound on both sides. Both cases are impossible.
+
+Suppose the path is above every piecewise chord. At an internal knot
+$t$, let $p,r$ denote the slopes of the two successive chords.
+On the left the difference quotients are bounded above by $p$.
+The infinite upper limit must therefore come from the right.
+There are $s_j\downarrow0$ with
+\[
+ y_j=W(t+s_j)-W(t)>0,\qquad y_j/s_j\longrightarrow\infty .
+\]
+Move just this knot to $t+s_j$. The two adjacent costs are smooth in
+the knot's time and height since both lengths are positive. Their
+combined change is
+\[
+               2b(p-r)y_j+O(s_j+y_j^2).
+\]
+Optimality implies $p\ge r$. The polygon through the knots is therefore
+concave and lies above its endpoint chord. The same holds for the path.
+Apply the argument to $-W$ for the other sign.
+
+\topic{Consequence}
+Let $p_\delta$ be the probability that some $u\in[0,\delta T]$ and
+$v\in[(1-\delta)T,T]$ have a one-sided chord on $[u,v]$, for
+$0<\delta<1/2$. Scaling removes $T$. As $\delta\downarrow0$ these
+events decrease to the one-sided chord event on $[0,T]$ by continuity.
+A Brownian bridge takes both signs almost surely, so $p_\delta\to0$.
+
+\newpage
+\section*{Proof of the proposition}
+Merge consecutive empty bins meeting $J$, within each run. The loss
+is unchanged and the number of knots inside $J$ is at most
+$2m_n(J)+2$. Put $h=n^{-1/3}$. We have $\E L_n(\pi_n)\le D h^2$
+for a fixed $D$, by comparison with deterministic width $h$ (on
+$[0,1]$ use $\lceil1/h\rceil$ equal bins). Indeed the integrated
+variance is $O(1/(nh))$ and the squared bias is $O(h^2)$ by Poincar\'e.
+
+\topic{A random window}
+Choose a measurable set $E$ of positive length strictly inside $J$
+on which $|f'|\ge a_0>0$ and $f>0$. This is possible by absolute
+continuity and nonconstancy. Independently of the sample choose $X$
+uniformly on $E$. For fixed $T$ take the window $[X,X+hT]$, inside
+$J$ for large $n$. On the scale $t\in[0,T]$ put
+\[
+ g_n(t)=\frac{f(X+ht)-f(X)}{h},\qquad
+ U_n(t)=n^{2/3}(P_n-P)[X,X+ht).
+\]
+On a whole bin with rescaled interval $I$ its loss times $n$ is exactly
+\[
+ B_{g_n}(I)+(\Delta_I U_n)^2/|I|,\qquad
+ B_g(I)=\int_I(g-\bar g_I)^2 .
+\]
+For almost every fixed $X=x$, $g_n\to f'(x)t$ uniformly by
+differentiability. Also $U_n\Rightarrow\sqrt{f(x)}W$ by the local
+empirical limit. Indeed the window probability is $p\sim hTf(x)$.
+Given its binomial count $N$, the centered conditional process is
+a uniform empirical bridge at the conditional CDF, multiplied by
+$n^{-1/3}\sqrt N$. The CDF tends uniformly to $t/T$. The remaining
+term is $n^{-1/3}(N-np)$ times that CDF. The bridge limit and the
+normal count limit are independent by conditioning, and their sum has
+the asserted law. Integrating bounded continuous tests gives joint
+convergence with $X$ and the limiting slope. Right-continuous versions
+differ by at most $n^{-1/3}$ almost surely.
+
+\topic{Local optimality}
+Between the first and last knots in the window let $R_n(X)$ be the
+largest possible decrease (supremum) in $n$ times loss by replacing
+the intervening partition, zero if fewer than two knots occur.
+Rational internal replacements suffice by approximation from the left.
+For disjoint windows the improvements can be combined, so their sum
+is at most $n(L_n(\pi_n)-L_n^*)$. Integrate over translations of a
+lattice with spacing $hT$, retaining starts in $E$. This gives
+\[
+  \E R_n(X)\le \frac{hT}{|E|}\,n\,\E[L_n(\pi_n)-L_n^*]=o(1).
+\]
+This step uses neither independence of adjacent windows nor a restriction
+on how the original partition was selected.
+
+\topic{Knots near the ends}
+Let $A_n$ mean that both end strips of rescaled length $\delta T$
+contain a knot. Let $Y_n$ be $n$ times the actual integrated squared
+error inside the window. By averaging over $X$,
+$\E Y_n\le DT/|E|$. If a strip has no knot then the histogram there is
+constant and $Y_n$ is at least $B_{g_n}$ of that strip. Both strip
+biases converge in probability to $f'(X)^2(\delta T)^3/12$.
+Consequently
+\[
+ \limsup_n\Prb(A_n^c)\le
+             \frac{24D}{|E|a_0^2\delta^3 T^2}.
+\]
+
+\newpage
+\topic{Bounded counts}
+Write $N_n$ for the number of knots in the window. For every fixed
+integer $K$,
+\[
+             \limsup_n\Prb(A_n,\ N_n\le K)\le p_\delta .
+\]
+To see this, take a subsequence realizing the limsup. Record the event
+indicator and, on the event, the number and ordered positions of the
+knots, using a dummy value off the event. These extra variables take
+values in a finite union of compact spaces. Pass to a further subsequence
+and use Skorokhod representation jointly with the local processes,
+the slope, $X$ and $R_n(X)$. Process convergence is uniform since the
+limit is continuous. On the limiting event the knot count is eventually
+fixed, the positions converge and the two extreme knots have distinct
+limits $u,v$ in the end strips.
+
+Discard intervals of vanishing length. Their costs are nonnegative,
+and every surviving cost converges to the corresponding Brownian cost
+with $a=|f'(X)|$ and $b=f(X)$. The resulting finite partition between
+$u$ and $v$ is optimal. Indeed any strictly better finite competitor
+could be approximated by one with rational relative positions between
+these endpoints. Use the same relative positions between the two
+extreme sample knots. Its cost converges, contradicting $R_n(X)\to0$.
+The chord lemma now gives the probability bound.
+
+\topic{Conclusion}
+Conditionally on the sample, each knot belongs to the random window
+with probability at most $hT/|E|$. For any fixed $A>0$,
+\[
+ \limsup_n\Prb\{h m_n(J)\le A\}
+ \le \frac{2AT}{K|E|}+
+       \frac{24D}{|E|a_0^2\delta^3 T^2}+p_\delta .
+\]
+Let $K\to\infty$, then $T\to\infty$, then $\delta\downarrow0$.
+\hfill$\square$
+
+\topic{Numerical check}
+For the figure we used dynamic programming for the linear density.
+Write $z_j=N_j-nF(j/G)$, where $N_j$ counts observations below $j/G$
+and $F(x)=(x+x^2)/2$. The minimum loss multiplied by $n$ up to $j/G$ satisfies
+\[
+ D_0=0,\qquad D_j=\min_{i<j}
+ \left\{ D_i+\frac{n w^3}{12}+\frac{(z_j-z_i)^2}{n w}\right\},
+ \qquad w=(j-i)/G.
+\]
+Backtracking gives the counts. All selected bins were occupied in
+these runs. At $n=4096$, refining from $G=n$ to $8n$ added
+$24.4$ bins on average (paired standard error $0.56$) and reduced
+estimated MISE by $3.86\%$ (paired standard error $0.14$ percentage
+points). These runs do not establish an exponent for the unrestricted count.
+
+\begin{thebibliography}{1}
+\bibitem{dek}
+A. Dvoretzky, P. Erd\H os and S. Kakutani (1961).
+Nonincrease everywhere of the Brownian motion process.
+\emph{Proc. Fourth Berkeley Symp. Math. Statist. Probab.} 2, 103--116.
+\end{thebibliography}
+\end{document}
+

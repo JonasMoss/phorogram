@@ -1,0 +1,66 @@
+\section{Numerical details}\label{app:study}
+For the block experiment the R seed is $82631+n$ for each family.
+For the catalogue it is $309827+100000j+n$ for law $j$. The catalogue
+uses unit-mass versions of the densities. In particular law 12 is
+half uniform and half a rescaled $\mathrm{Beta}(4,4)$ on
+$[1/4,3/4]$. Loss for sliding fits uses 16-point Gauss--Legendre
+quadrature split at knots, projection crossings and target joins.
+The spline CV candidate counts are $1$ through $12$, then
+$14,16,18,20,24,28,32,40,48,56,64,80,96,128$, plus the constant
+model. The reflected Gaussian comparator uses 41 log-spaced bandwidths
+from $0.002$ to $0.5$ and approximate leave-one-out least squares
+with data rounded to 4096 cell midpoints and 1400 cosine modes.
+
+For the sliding variant use $y=u(x)=x$ except for the exponential
+fit, which uses $u(x)=(1-e^{-x})/(1-e^{-1})$. Set $J_u(y)=u'(u^{-1}y)$.
+Round $n^{1/(2s+3)}$ to the nearest positive integer $B$. On each of
+$B$ equal blocks of the $y$ coordinate, the pilot selects a subdivision
+factor $\ell$ among $1,2,4,8$ by the count scan below. At resolution
+$\ell$ put $b=B\ell$, $k=2^s$, and let $N_i$ be counts on $kb$ equal
+bins with midpoints $y_i$. On each window of $k$ consecutive bins,
+write $P_i=N_iJ_u(y_i)/n$ and compute
+\[
+ F=b\sum P_i,\qquad U=2^{s(s+3)/2}b^{s+1}\sum w_{s,i}P_i,
+ \qquad w_0=(1),\quad w_{j+1}=(-w_j,w_j).
+\]
+Within each bin average $F$ and $U^2$ over all covering windows.
+With $\epsilon=1/\log(en)$ the intensity in $y$ is the clipped root
+$[2sC_s\overline{U^2}/\{(\bar F+\epsilon)J_u(y_i)\}]^\alpha$ in
+$[\epsilon,1/\epsilon]$. Use the level selected for each block.
+Take quantiles at the rounded total intensity times $r$, with a
+minimum of one interval. All fitting and losses use physical $dx$.
+
+For reproducibility the scan is specified here as implemented.
+At each of $\ell=2,4,8$, slide a window of $2k$ bins by one bin.
+Let $T$ be the window count and $j$ the larger of the totals for
+the two signs of $w_{s+1}$. Let $A$ count all scanned windows across
+the three levels. For $T>0$ put
+\[
+ c=\frac{(3a-1)n-(a-1)}{a(n+1)},\quad a=4^s,\qquad
+ j_0=\left\lfloor (T+\sqrt{cT})/2\right\rfloor+1 .
+\]
+For $Z\sim\mathrm{Binomial}(T,1/2)$ write
+$W(l)=u_s\Pr(Z\ge l)+v_s(l/T)(2l-T-1)\Pr(Z=l)$, with
+$(u_s,v_s)$ equal to $(112,79)$, $(1984,1789)$ and
+$(127,123.02795704289747)$ for $s=1,2,3$. Flag a window when
+$j\ge j_0$ and $AW(j)\le W(j_0)$. Empty windows are unflagged.
+Use the finest flagged level touching each block, or one if none.
+These constants specify the experimental variant only.
+
+For each setting $i$ let $U_{ij},V_{ij}$ be paired losses with means
+$\bar U_i,\bar V_i$ over 200 replicates. We exponentiate the mean
+of $\log(\bar U_i/\bar V_i)$ over settings. On the log scale the
+estimated Monte Carlo variance is
+\[
+ \frac{1}{96^2\cdot 200}\sum_{i=1}^{96}
+ \widehat{\operatorname{Var}}_j
+ \left(\frac{U_{ij}}{\bar U_i}-\frac{V_{ij}}{\bar V_i}\right).
+\]
+We use normal intervals on this scale and exponentiate their endpoints.
+
+For an indication of computational cost, an R timing run used the
+median of three batches of 120 pre-generated samples after warm-up.
+At $n=1000$ the sliding linear, exponential and quadratic fits took
+0.75, 0.92 and 0.83 milliseconds per sample on the test machine.
+At $n=10000$ the corresponding figures were 1.17, 1.50 and 1.17
+milliseconds. Timings depend on hardware and implementation.

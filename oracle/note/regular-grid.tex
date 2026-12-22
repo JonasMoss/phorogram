@@ -1,0 +1,142 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\norm}[1]{\Vert #1\Vert_2}
+\newcommand{\reg}{\mathrm{reg}}
+\begin{document}
+\begin{center}
+{\Large Choosing the width and origin after seeing the sample}\\[4pt]
+{\large A regular histogram oracle on the real line}
+\end{center}
+
+Let $X_1,X_2,\ldots$ be iid with density $f\in H^1(\R)$. For $h>0$
+and $a\in\R$ put $I_j=[a+jh,a+(j+1)h)$, $p_j=P(I_j)$ and
+$N_j=\#\{i\le n:X_i\in I_j\}$. Let $H_{h,a}=N_j/(nh)$ on $I_j$,
+$L_n(h,a)=\norm{H_{h,a}-f}^2$ and $R=\norm{f'}^2$. Necessarily
+$0<R<\infty$, and $f$ has a bounded continuous representative.
+
+\paragraph{Proposition.}
+Even an oracle knowing both $f$ and the observations gains no first-order
+improvement by choosing the common width and origin after sampling:
+\[
+ n^{2/3}\inf_{h>0,\,a\in\R} L_n(h,a)
+ \ \longrightarrow\ K_{\reg}(f):=\frac{3}{2}\left(\frac R6\right)^{1/3}
+ \qquad\text{almost surely and in }L^1 .
+\]
+Consequently $\E\inf_{h,a}L_n(h,a)\sim\inf_{h,a}\E L_n(h,a)
+\sim K_{\reg}(f)n^{-2/3}$. Moreover, any sequence of grids with loss
+within $o(n^{-2/3})$ of the realized infimum almost surely satisfies
+$n^{1/3}h\to (6/R)^{1/3}$ almost surely. The infimum is measurable.
+For a fixed finite sample, first move the origin slightly left to put
+every observation strictly inside its assigned bin. Rational parameters
+can then approximate the grid while preserving the assignments and
+approaching the original loss.
+
+\paragraph{Background.}
+Scott \cite{scott} and Freedman and Diaconis \cite[Theorem 1.7]{fd}
+give the classical expected-loss benchmark. Stone \cite[Lemma 2]{stone}
+controls the sampling term simultaneously for polynomially many
+deterministic regular grids, allowing both width and origin to vary.
+We give a version for subsets of cells and use it on a compact interval
+to handle the continuum of grids without any moment condition on $X_1$.
+
+\paragraph{Proof.}
+Let $P_{h,a}f$ denote the population bin averages. Orthogonality gives
+\[
+ L_n(h,a)=B(h,a)+\frac{Q_n(h,a)}{nh},\qquad
+ B(h,a)=\norm{f-P_{h,a}f}^2,\qquad
+ Q_n(h,a)=\frac1n\sum_j(N_j-np_j)^2.
+\]
+For deterministic grids $\E Q_n=1-\sum_jp_j^2$. Uniformly in $a$,
+\[
+ B(h,a)/h^2\longrightarrow R/12\qquad (h\downarrow0).
+\]
+For smooth compactly supported functions this follows by linearizing
+on each cell and taking shifted Riemann sums. The cell Poincar\'e
+inequality gives $\norm{(1-P_{h,a})u}/h\le \norm{u'}$,
+so approximation in $H^1$ gives the assertion. Also
+$\inf_{h\ge\delta,a}B(h,a)>0$ for every $\delta>0$. Indeed,
+$\norm{P_{h,a}f}^2=\sum p_j^2/h\le 1/h$ at large widths.
+On a compact width range, write $a=uh$, $0\le u\le1$.
+The bias is continuous by compactly supported approximation and
+contractivity, and cannot vanish since a continuous step density on
+the line would be constant.
+
+\paragraph{Sampling on finite lists.}
+Set $r=n^{1/3}$. For any deterministic list of polynomial size of
+grids $h\le b/r$ and associated deterministic index sets $J\subseteq
+\mathbb Z$, we have almost surely
+\begin{equation}
+ \max_{\rm list}\left|
+ \frac1n\sum_{j\in J}(N_j-np_j)^2-\sum_{j\in J}p_j
+ \right|\longrightarrow0 . \label{list}
+\end{equation}
+Here $b$ is fixed. Following Stone's Poissonization argument, replace
+the counts by independent $Z_j\sim\mathrm{Pois}(\lambda_j)$ with
+$\lambda_j=np_j$ and put $Y_j=(Z_j-\lambda_j)^2-\lambda_j$.
+For integers $q\ge2$, $\E |Y_j|^q\le C_q\lambda_j
+(1+\lambda_j)^{q-1}$, since the $2q$th centered Poisson moment is a
+polynomial of degree $q$ without constant term, by expanding
+$\exp\{\lambda_j(e^t-1-t)\}$. In the $2k$th moment of the sum each
+surviving index occurs at least twice. Grouping by the number $d$
+of distinct indices, with $D=1+\max_j\lambda_j=O(n^{2/3})$, gives
+\[
+ \E\left|\frac1n\sum_{j\in J}Y_j\right|^{2k}
+ \le C_k n^{-2k}\sum_{d=1}^k n^d D^{2k-d}=O(n^{-k/3}).
+\]
+Indeed $\sum_j\lambda_j=n$. Infinite sums follow by truncation and
+Fatou's lemma, since $\sum_j\E|Y_j|\le2n$. Conditioning on
+$\sum_j Z_j=n$ costs a factor $O(\sqrt n)$ by Stirling's formula.
+Markov's inequality and a union bound now give summable probabilities
+for any fixed tolerance by choosing $k$ large enough. This proves
+\eqref{list} by Borel--Cantelli.
+
+\paragraph{All widths and origins.}
+Fix $0<c<b$ and write $h=t/r$, $a=uh$ with
+$(t,u)\in[c,b]\times[0,1]$. We claim that almost surely
+\begin{equation}
+ \liminf_n\inf_{t,u}Q_n(t/r,ut/r)\ge1 . \label{lower}
+\end{equation}
+Fix $L>0$. Keep only $|j|\le\lceil (L/c+2)r\rceil$.
+Their union covers $[-L,L]$. Apply \eqref{list} to these indices on a
+deterministic mesh of spacing at most $n^{-4}$ in both parameters
+with $O(n^8)$ points. Rounding moves every retained endpoint
+$(j+u)t/r$ by at most $C_L n^{-4}$. Almost surely, eventually no two
+observations lie within $2C_L n^{-4}$ of one another, by boundedness
+of $f$ and the summable pair bound $O(n^{-2})$. Hence each retained
+count changes by at most two, and $np_j$ changes by $O(n^{-3})$.
+The Euclidean norm of the vector of retained residuals
+$(N_j-np_j)/\sqrt n$ changes by $O(\sqrt{r/n})=o(1)$. Thus the
+liminf is at least $P([-L,L])$. Let $L$ increase through the integers.
+
+\paragraph{Localization and conclusion.}
+On this width range, $r^2L_n\ge Rt^2/12+1/t-o(1)$ uniformly.
+For $h<c/r$, group $m=\lceil c/(rh)\rceil$ successive bins at a time.
+Cauchy--Schwarz gives $Q_n(h,a)/h\ge Q_n(mh,a)/(mh)$.
+Since $rmh\in[c,2c]$, \eqref{lower} gives
+$r^2L_n\ge(1-o(1))/(2c)$. For $h>b/r$ the bias bounds give
+$\liminf_n\inf_{h>b/r,a}r^2L_n\ge Rb^2/12$.
+Choose $c$ small and $b$ large so both bounds exceed $K_{\reg}(f)$.
+The function $Rt^2/12+1/t$ has unique minimum $K_{\reg}(f)$ at
+$t_*=(6/R)^{1/3}$. The single grid $(t_*/r,0)$ attains this limit
+almost surely by \eqref{list} with all cells, and in mean by the
+exact expectation. This proves almost sure convergence and the width
+claim. Fatou's lemma and the same deterministic upper bound squeeze
+both expected risks. The scaled infimum is nonnegative, so convergence
+of its mean to the almost sure limit also gives $L^1$ convergence.
+\hfill$\square$
+
+\begin{thebibliography}{3}\small
+\bibitem{scott} D. W. Scott (1979). On optimal and data-based histograms.
+\emph{Biometrika} 66, 605--610.
+\bibitem{fd} D. Freedman and P. Diaconis (1981). On the histogram as a
+density estimator, $L_2$ theory. \emph{Z. Wahrscheinlichkeitstheorie
+verw. Gebiete} 57, 453--476.
+\bibitem{stone} C. J. Stone (1984). An asymptotically optimal histogram
+selection rule. Technical Report 34, Department of Statistics,
+University of California, Berkeley, revised June 1984.
+\end{thebibliography}
+\end{document}

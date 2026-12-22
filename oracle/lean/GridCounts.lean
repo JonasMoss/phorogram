@@ -1,0 +1,52 @@
+module
+
+public import GridCounts.GridOrder
+public import GridCounts.Coarse
+
+/-! # The number of bins on a uniform grid with G cells
+
+Density f(x) = 1/2 + x on [0,1], n iid observations. Among all partitions with
+knots in {0, 1/G, ..., 1} the exact minimizers of the integrated squared error
+have between `gridMinCount G X` and `gridMaxCount G X` occupied bins, ties
+included (definitions in Count/GridRange).
+
+Main theorems.
+
+* `gridMinCount_le_cube_root`: gridMinCount ≤ 2 (nG/4)^{1/3} + 1 for every sample.
+* `grid_max_upper`: E gridMaxCount ≤ C n^{4/15} G^{1/5}.
+* `grid_min_lower_prob`: gridMinCount ≥ c n^{4/15} G^{1/5} with probability at
+  least 1-δ. Here c depends on δ. `grid_min_lower_tendsto` is the same fact as a limit.
+* `grid_count_order`: both means are of order n^{4/15} G^{1/5} for
+  n^{1/3} ≤ G ≤ n^{3/4}.
+* `grid_count_seven_twentieths`: for G of order n^{5/12} the order is n^{7/20}.
+
+Notation: T = n^{1/3}, q = (G³/n)^{1/5} the critical bin size in cells,
+J = n^{4/15} G^{1/5}. One has J² q = T G.
+
+Plan.
+
+1. `Join`, `Seq`, `Coarse`. No merger of two adjacent bins lowers the loss.
+   In terms of counts k, k' and lengths ℓ, ℓ' in cells:
+   0 ≤ k'ℓ - kℓ' ≤ (n/G²) ℓℓ'(ℓ+ℓ').
+2. `StepSum`. Given one bin, the admissible next bins, weighted by the local
+   probabilities C/√(expected count) and by 16^{-level}, sum to at most one.
+3. `ChainSum`, `CellAtom`, `Transfer`. Sum over all chains of bins on the
+   Poisson sample. The number of bins is at most Z + 3 × (sum of levels),
+   with E Z of order log n.
+4. `Levels`, `Tree`, `GoodLeaf`, `GoodCells`, `Visited`, `VisitedGrid`.
+   The sum of levels is controlled by the number of cells of length D that
+   contain a knot. Its mean is at most A (√(TG/D) + 1).
+5. `Order`, `UpperBound`, `UpperMean`. The upper bound.
+6. `StepCell`, `Hit`, `HitProb`, `Walk`, `HalfBin`. A walk of Q = ⌈2q⌉ cells
+   that starts near the chord of the bin meets the strip of profitable splits
+   with probability at least p. In a minimizer it never does, and each such
+   avoidance can be rewarded by a factor 1/(1-p) without the mean exceeding one.
+7. `ChargedBins`, `ChargedBound`. Hence the number of such starting points is
+   at most of order Q (m + sum of levels) in a minimizer with m bins.
+8. `Strip`, `CellMax`, `GridEnergy`, `ActiveCells`, `ActiveCharged`. On the
+   other hand every minimizer has at least c √(TGQ) such points: the robust
+   crossing theorem of Count, applied to all small vertical shifts of the fit.
+9. `WalkScale`, `LowerProb`, `LowerCoarse`. The two estimates together give
+   m ≥ c √(TG/Q), which is of order J, once G ≥ D T.
+10. `SmallGrid`. For T ≤ G ≤ D T compare with the partition into all cells.
+11. `GridOrder`. The two-sided theorem and the exponent 7/20. -/

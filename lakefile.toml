@@ -1,0 +1,54 @@
+name = "Phorograms"
+defaultTargets = ["Phorograms"]
+
+[[require]]
+name = "mathlib"
+git = "https://github.com/leanprover-community/mathlib4"
+rev = "v4.37.1"
+
+[[lean_lib]]
+name = "Phorograms"
+srcDir = "splines/lean"
+roots = ["Oracle", "Phorograms", "Histogram", "Irregular", "Placement",
+         "Pilot", "PilotRisk", "Schedule", "OracleCost", "PilotLimit",
+         "Subdivision", "SinglePilot"]
+
+[[lean_lib]]
+name = "Count"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "StepCounts"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "BorelCounts"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TailCounts"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "RateLadder"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "KernelPilot"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "H1Counts"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LineSteps"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LineUpper"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GridCounts"
+srcDir = "oracle/lean"

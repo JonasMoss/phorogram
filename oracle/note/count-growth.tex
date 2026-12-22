@@ -1,0 +1,556 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=.93in]{geometry}
+\usepackage{amsmath,amssymb,graphicx}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}{Lemma}
+\begin{document}
+\begin{center}
+{\LARGE How large can the oracle histogram be?}\\[5pt]
+{\small Research draft \quad $\cdot$ \quad Compact interval, linear density}
+\end{center}
+
+\section{Three different questions}
+Take $f(x)=1/2+x$ on $[0,1]$, with CDF $F$. For a sample of size $n$
+write $H$ for an interval histogram with empirical bin masses, $A$ for
+its CDF, $m$ for its occupied bin count and $L=\int_0^1(H-f)^2$.
+Bins are left closed and right open, with 1 included in the last.
+For a uniform grid of $G$ cells let $m^-_{n,G},m^+_{n,G}$ be the smallest
+and largest counts among the partitions minimizing $L$ on this sample.
+The grid only restricts the available knots.
+
+\begin{theorem}\label{main}
+There are absolute constants $c,C,D>0$ with the following properties.
+\begin{enumerate}
+\item Every data-dependent histogram with $\E L=O(n^{-2/3})$ satisfies
+$\E m=O(n^{2/3})$, with the implicit constant allowed to depend on the risk bound.
+In particular $\E\sup_{G\ge1}m^+_{n,G}\le Cn^{2/3}$.
+\item With probability tending to one, simultaneously for all $G\ge Dn^2$,
+every grid minimizer has $m\ge c n^{2/3}$. The same lower bound holds
+for all unrestricted partitions within $c n^{-3}$ of the samplewise
+infimum.
+\end{enumerate}
+\end{theorem}
+
+Thus $\sup_G\E m^-_{n,G}$ and $\sup_G\E m^+_{n,G}$ are both of order
+$n^{2/3}$. The lower bound holds on typical samples. The sufficient
+resolution $Dn^2$ need not be the threshold.
+
+\topic{Why this is compatible with a much smaller histogram}
+The sharp risk limit in the earlier oracle calculation holds already
+on a grid with $\lceil n^{1/3}q_n\rceil$ cells for any $q_n\to\infty$.
+Such an oracle can have far fewer than $n^{2/3}$ bins. The present
+lower bound concerns much finer optimization. Its proof uses improvements
+as small as a constant times $n^{-3}$ in realized loss. No sharp risk
+constant or Brownian variational limit is used in this note.
+
+\topic{Idea}
+At each knot the empirical CDF and $A$ agree. In probability coordinates
+the difference between $A$ and $F$ has a derivative with controlled
+squared integral. We first count how often a compensated Poisson process
+can approach any such curve. For the converse we find many short regions
+where every locally optimal fit is forced close to a flat curve in
+these coordinates. Many jumps cross it, and two substantial crossings
+inside a single bin allow a profitable split.
+
+\begin{center}
+\includegraphics[width=.97\linewidth]{fine-grid.pdf}\par
+\parbox{.96\linewidth}{\small
+\textbf{Figure 1.} Grid minima on 160 samples per size, paired across resolutions.
+Bars give two Monte Carlo standard errors each way. At $n=256$,
+going from $G=n^2$ to $4n^2$ added $0.89$ occupied bins on average
+(paired standard error $0.08$) and reduced estimated MISE by $0.049\%$.}
+\end{center}
+
+\newpage
+\section{Two uniform Poisson estimates}
+On $[0,1]$ let $N$ be a Poisson process of rate $\eps^{-2}$,
+$0<\eps\le1$, and $Z(t)=\eps N(t)-t/\eps$. Write
+$e(u)=\int_0^1(u')^2$ for absolutely continuous $u$.
+The uniformity in $u$ below permits selection after seeing the path.
+The motivation is related to Brownian local times on curves
+\cite{bb}. We give the finite-jump argument since the scale of one jump
+matters here.
+
+\begin{lemma}\label{tube}
+There is a random $Q\ge1$ with all fixed moments bounded uniformly
+in $\eps$ such that for every $e(u)\le1$ and $\eps\le a\le1$,
+\[
+ \int_0^1 \ind_{\{|Z_--u|\le a\}}\,(dt+\eps^2\,dN)\le Q a .
+\]
+\end{lemma}
+\begin{lemma}\label{cross}
+There are constants $\eta,\beta,p>0$ and $B<\infty$ such that, for
+all sufficiently small $\eps$, an event of probability at least $p$
+has $\|Z\|_\infty\le B$ and the following property. Every
+$\|u\|_\infty+\sqrt{e(u)}\le\eta$ has at least $\beta/\eps$ jumps with
+\[
+                Z_- -u<-\beta\eps,\qquad Z-u>\beta\eps .
+\]
+\end{lemma}
+
+\topic{Common proof, step 1. Approximate the curves}
+Let $a_j=2^{-j}$ and choose $J$ by $\eps\le a_J<2\eps$. In the first
+lemma take $Q$ to be one plus the supremum of the displayed left side
+divided by $a$ over these dyadic scales and all admissible $u$.
+This is finite for fixed $\eps$, since the total number of jumps is finite.
+We use $Q$ only for widths at most one. Measurability follows by restricting
+$|u(0)|$ to successive integers as upper bounds, using compactness
+in the uniform norm and upper semicontinuity of the closed-tube mass.
+Rounding a width upward costs at most a factor two.
+
+For $a=a_j$, start with dyadic time cells of length $a$ and bisect a
+cell whenever $\osc u>a/4$. Each terminal length $w$ satisfies
+$a^2/32\le w\le a$ by Cauchy--Schwarz. The number at length $w$
+is at most $Cw/a^2$. Indeed each bisected parent spent at least
+$a^2/(32w)$ energy, and the initial cells satisfy the same count bound.
+These partitions are nested as $j$ increases.
+
+On each terminal cell approximate $u$ by a multiple of $a/8$.
+Start with the nearest multiple to its left value, then keep the
+previous multiple unless it differs from the new left value by more
+than $a/2$, in which case round afresh. The step function $v_j$ has
+$\|u-v_j\|_\infty\le a$ and $\tv(v_j)\le 2\tv(u)$, since between
+successive updates $u$ must move at least $7a/16$. No Poisson jump
+occurs at a dyadic time almost surely.
+
+\newpage
+\topic{Step 2. A simultaneous bound for compensated sums}
+For deterministic step functions $v$ we use
+$M(g,v)=\int_0^1 g(Z_--v)\,dZ$, interpreted as a compensated sum.
+The functions $g_j$ take values in $[0,1]$ and agree with
+$\ind_{\{x>0\}}$ outside $[-6a_j,6a_j]$. We need only the particular
+deterministic choices below. For $j\ge1$ consider the difference of
+two successive sums at $(g_j,v_j)$ and $(g_{j-1},v_{j-1})$.
+For now $j\le J$.
+
+On each fine cell the two approximants are constant. Keep only cells
+on which the difference of the integrands is ever nonzero. There
+$|Z_- -u|\le C a$ at some time, and the integrated squared difference
+over all cells is at most $C Q a$ (use the trivial bound 1 for large
+$a$). We claim that the number $k$ of retained cells satisfies
+\begin{equation}\label{cells}
+ k\le C(1+j)^2 R\, Q^{2/3}a^{-2/3},
+\end{equation}
+where $R\ge1$ here and below may increase by fixed sums, products or
+powers, and has all moments bounded uniformly in $\eps$.
+
+Indeed on all dyadic cells of length $w\ge\eps^2/32$ the oscillation
+of $Z$ is at most $R(1+|\log w|)\sqrt w$. This follows by a union
+bound over cells and levels from the exponential Poisson maximal
+inequality with threshold $C(\sqrt{wx}+\eps x)$ and tail $2e^{-x}$.
+Use $x=y+3(1+|\log w|)$ for $y\ge1$. In particular $\|Z\|_\infty\le R$.
+Throughout each retained cell, $|Z_- -u|\le C R(1+j)\sqrt w$.
+Its length counts toward the time in this wider tube. Hence the
+number at length $w$ is at most
+\[
+ C\min\{w/a^2,\ Q R(1+j)/\sqrt w\}.
+\]
+For widths exceeding 1 the second bound follows from total time 1.
+Taking the geometric mean with weights $1/3,2/3$ and summing over
+$O(1+j)$ levels gives \eqref{cells}.
+
+We detail why selecting cells from the observed path is valid.
+Enumerate deterministic lists of $k$ disjoint cells and their two
+quantized values, setting the integrand to zero elsewhere. Active
+values are at most $\|Z\|_\infty+C$ in absolute value. With an integer
+bound $b$ on those values the logarithm of the list count is at most
+$C k(1+j+\log(2+b))$, by the lower bound on cell length.
+For each fixed list the resulting integrand $H$ is predictable and
+$|H|\le1$. For $V=\int H^2dt$,
+\begin{equation}\label{bern}
+ \Prob\left\{ \left|\int H\,dZ\right|>
+ C(\sqrt{v x}+\eps x),\ V\le v\right\}\le 2e^{-x}.
+\end{equation}
+Indeed the compensated Poisson exponential has compensator
+$\eps^{-2}\int(e^{\lambda\eps H}-1-\lambda\eps H)\,dt
+\le C\lambda^2 V$ for $|\lambda|\eps\le1$.
+This follows first by conditioning on successive increments for simple
+predictable integrands and then by bounded approximation. The same
+exponential stopped at first passage gives the maximal bound above.
+
+\newpage
+Apply \eqref{bern} with $v=1,1/2,\ldots,a$ and
+$x=C k(1+j+\log(2+b))+y$ for a large absolute $C$.
+Summing over lists, $j,k,b$ and variance levels costs at most $C'e^{-y}$
+for $k,b\ge1$ (the empty list costs nothing). Select $b$ just above
+the actual range and the least available $v\ge V$, so $v\le C Q a$.
+Using \eqref{cells} and $\eps\le a$ gives, simultaneously,
+\begin{equation}\label{chain}
+ |M(g_j,v_j)-M(g_{j-1},v_{j-1})|
+ \le R(1+j)^5 Q^{5/6}a_j^{1/6}.
+\end{equation}
+Indeed the square root term is proportional to
+$(Qa\cdot Q^{2/3}a^{-2/3})^{1/2}$ and the linear term is smaller
+up to the stated factors. The base sum at $j=0$ is bounded by $R$
+by the same enumeration on a bounded number of cells if
+$|u(0)|\le\|Z\|_\infty+3$. This restriction suffices for nonempty
+tubes since $\tv(u)\le1$.
+
+\topic{Step 3. Closing the bound}
+For each $a=a_j$ let $\phi$ be convex with derivative increasing
+linearly from 0 to 1 on $[-4a,4a]$, constant outside. Put
+\[
+ g_j(x)=\tfrac12\left(\phi'(x)+
+              \frac{\phi(x+\eps)-\phi(x)}{\eps}\right),\quad
+ D(x)=\phi(x+\eps)-\phi(x)-\eps\phi'(x).
+\]
+Then $D\ge0$ and $D(x)=\eps^2/(16a)$ for $|x|\le2a$.
+For $X=Z-v_j$ the ordinary chain rule between jumps and summation
+of jumps give
+\[
+ \phi(X_1)-\phi(X_0)
+ = M(g_j,v_j)+\tfrac12\int D(X_-)(dN+\eps^{-2}dt)+E_j,
+ \qquad |E_j|\le\tv(v_j).
+\]
+The term $E_j$ is the sum of changes at steps of $v_j$. This identity
+is pathwise for the entire countable dictionary. Since
+$\|u-v_j\|_\infty\le a$, the desired tube mass divided by $a$ is at
+most $C(1+\|Z\|_\infty+|M(g_j,v_j)|)$. Summing \eqref{chain} gives
+$Q\le R(1+Q^{5/6})$, so $Q$ has all the asserted moments.
+This proves Lemma~\ref{tube}. \hfill$\square$
+
+\topic{A finite extension of the chain}
+For any fixed integer $l\ge1$ the same bound \eqref{chain} holds
+through $J+l$ with constants depending on $l$. In the proof use
+$w\ge 2^{-2l}\eps^2/32$ and enlarge tubes narrower than $\eps$
+to $\eps$. The width $Ca_j$ and $\sqrt w$ are each at least a
+fixed multiple of $\eps$ on these levels. The linear term uses
+$\eps\le2^l a_j$. These changes only affect the constants.
+
+\newpage
+\topic{Step 4. Crossings persist for small curves}
+Write $S=Z(1)_+-\int\ind_{\{Z_->0\}}\,dZ$.
+Its mean tends to $1/\sqrt{2\pi}$ by the Poisson central limit theorem
+and uniform integrability, and $\E S^2\le4$ by the martingale isometry.
+Thus for some fixed $s,p>0$, $\Prob(S>4s)>4p$ for small $\eps$.
+Choose $B$ large enough that also $\|Z\|_\infty+Q\le B$ except
+on an event of probability at most $p$.
+
+Fix a small $\theta\in(0,1/4)$ and take $l$ fixed so
+$a_{J+l}\le\theta\eps/4$. Set $v=v_{J+l}$. Apply \eqref{chain}
+with $g_j=\ind_{\{x>0\}}$ up to the penultimate level. At the last
+level use $g(x)=\ind_{\{x>-\theta\eps\}}$. This still works since
+the shift is within a fixed multiple of the last scale, with constants
+depending on $l$. For $\|u\|_\infty+\sqrt{e(u)}\le\eta$ we have
+$v_{j_0}=0$ if $\eta<a_{j_0}/16$. Choose $j_0$ sufficiently large
+and then $\eta$ sufficiently small. Summability of \eqref{chain} and
+the moment bounds just proved give
+\[
+ \left|M(g,v)-\int\ind_{\{Z_->0\}}\,dZ\right|\le s
+\]
+simultaneously for these curves except on an event of probability at
+most $p$, for all sufficiently small $\eps$.
+
+Use now $\phi(x)=(x+\theta\eps)_+$ and its left derivative $g$.
+The ordinary jump formula, with $X=Z-v$, yields
+\[
+ \sum_{\text{jumps of }N}
+ [\phi(X_-+\eps)-\phi(X_-)-\eps g(X_-)]
+ \ \ge\ S-s-2\|v\|_\infty-2\theta\eps-\tv(v)\ \ge\ 2s
+\]
+on the good event, reducing $\eta$ if needed. Each nonzero summand
+is at most $\eps$ and requires $Z_--u\le-3\theta\eps/4$ and
+$|Z_--u|\le 2\eps$. If $Z-u\le\theta\eps/2$ just after the jump,
+the summand is at most $2\theta\eps$. There are at most $C B/\eps$
+jumps in this tube by Lemma~\ref{tube}. Choose $\theta$ at the outset
+so $2CB\theta<s$. The remaining jumps number at least $s/\eps$.
+Taking $\beta<\min(s,\theta/2)$ proves Lemma~\ref{cross}. \hfill$\square$
+
+\section{From a Poisson process to the sample}
+Write $T=n^{1/3}$ and change coordinates to $t=T F(x)$ on $[0,T]$.
+For the upper bound and for constructing events, first take a Poisson
+process $N$ of rate $T^2$, and then condition on $N(T)=n$.
+On that event its points have the required law. Define
+\[
+ Z(t)=\frac{N(t)-T^2 t}{T},\qquad
+ u(t)=\frac{nA(x)-T^2 t}{T},\qquad
+ \int_0^T (u')^2 dt=n\int_0^1\frac{(H-f)^2}{f}\,dx\le2nL .
+\]
+Here $N$ is right continuous. At an interior knot $Z(t-)=u(t)$.
+On subintervals the energy identity holds with corresponding limits.
+
+\newpage
+\section{Upper bound, including all grid resolutions}
+An event or nonnegative variable determined by increments over an
+interval of length at most $T/2$ costs at most a constant factor in
+probability or expectation upon conditioning. Indeed divide the
+largest Poisson point mass on the complement by $\Prob(N(T)=n)$ and
+use Stirling's formula.
+
+Divide $[0,T]$ into $\lceil T\rceil$ equal blocks. Recursively halve
+any block with energy $\int (u')^2>1$, stopping in any case once
+length is below $2T^{-2}$. For a block of length $b$, rescale time
+to $[0,1]$ and divide both paths by $\sqrt b$, subtracting the same
+initial value of $Z$. This preserves energy and gives jump size
+$\eps=1/(T\sqrt b)$. At the last possible generation $b\ge T^{-2}$
+for large $n$.
+
+\topic{Counting on a leaf}
+Charge an occupied bin to the leaf containing its first observation.
+At most one such bin per leaf starts before the leaf. For a remaining
+bin the rescaled difference $Z_- -u$ is zero at its left boundary
+and decreases until the first observation because the fitted mass
+is increasing. If the difference there just before the jump is at
+least $-\eps$, charge the jump to the tube in Lemma~\ref{tube}.
+Otherwise the first drop by $\eps$ lies within the tube and consumes
+$\eps$ of variation from the drift $-t/\eps$ and the fitted correction
+$-u$. These initial segments are disjoint. For a leaf of energy at
+most 1 the number charged is therefore at most
+\[
+ 1+\eps^{-2}\int\ind_{\{|Z_--u|\le\eps\}}(\eps^2\,dN+dt)
+      +\eps^{-1}\tv(u)\ \le\ (Q+2)/\eps .
+\]
+At the last generation one can instead use the observation count,
+of bounded moments. Thus on each potential leaf the bound is
+$T\sqrt b\,K_b$ for a variable determined by the block increments
+with bounded fourth moment, also after conditioning. We allow the
+variable to depend on the block's position.
+
+\topic{Summing over selected leaves}
+At depth $j$ there are at most $C T2^j$ possible blocks. The expected
+number selected is $O(T)$ since each split parent has energy above
+one and $\E nL=O(T)$. By H\"older over blocks and samples, the
+expected contribution at depth $j$ is at most
+\[
+ C T 2^{-j/2}(T2^j)^{1/4}T^{3/4}=C T^2 2^{-j/4}.
+\]
+Summation proves the bound. More generally, the same estimate applies
+to the supremum of $m$ over any family having a common random upper
+bound on $nL$ of expectation $O(T)$. Indeed at each level sum the
+largest $K_b$ over at most $4\sup nL+\lceil T\rceil$ blocks.
+The factor four accounts for the energy comparison and two children
+per split. Apply the same fourth-moment inequality to that sum.
+
+\newpage
+\topic{A common comparator}
+If $G<4T$, use $m\le G$. Otherwise snap $\lceil T\rceil$ equal
+physical bins to the nearest grid edges. The resulting widths are
+between $c/T$ and $C/T$. On a physical bin $I$ of width $w$ the
+exact contribution to $nL$ is
+\begin{equation}\label{loss}
+              n w^3/12 + (\Delta Z)^2/(T w),
+\end{equation}
+with left limits at the corresponding endpoints. Each snapped bin in
+$t$ coordinates lies in a deterministic interval of bounded length,
+independent of $G$. Its cost is bounded by a constant times one plus
+the squared oscillation of $Z$ on that interval. These have uniformly
+bounded expectations by the Poisson maximal inequality and conditioning.
+Summing gives the required common comparator. The same argument
+covers partitions within $O(n^{-3})$ of the unrestricted infimum.
+
+\section{Forcing many bins by local changes}
+\topic{The split test}
+In physical coordinates consider a bin $[l,r)$ and a possible new
+knot $x$. Put $a=x-l$, $b=r-x$, $w=a+b$ and
+$z=A(x)-P_n([0,x))$. The decrease in $L$ on splitting is
+\begin{equation}\label{split}
+                        \frac{w}{ab}\,z(ab-z).
+\end{equation}
+Indeed the two heights change by $-z/a$ and $z/b$, and the true
+averages differ by $w/2$. Thus $0<z<ab$ is profitable. Equivalently,
+since the chord of $F$ exceeds $F(x)$ by $ab/2$, the test is
+\[
+ |Z(t-)-\operatorname{chord}_{x}Z|<T^2ab/2,
+\]
+where the chord uses the bin endpoints and interpolation in $x$.
+If the left side is at most $T^2ab/4$, the gain is at least $wab/8$.
+
+\topic{A local event}
+The following construction uses only the observed increments of $Z$.
+Use coordinates relative to a block, subtracting $Z(0)$ from both
+paths. Choose a small fixed $d>0$ and, on $[0,d]$, impose the event
+of Lemma~\ref{cross} after dividing the path by $\sqrt d$ and rescaling
+time to length 1. The local jump size is $1/(T\sqrt d)$. On $[d,2d]$
+require a bounded path returning to within $\gamma/2$ of zero.
+On the two buffers $[-4L_0,0]$ and $[2d,2d+4L_0]$ require $|Z|\le\gamma$.
+Here $L_0$ is a large constant, and $\gamma>0$ is chosen last.
+
+There is a fixed $B_0$, independent of $d,\gamma,L_0$, bounding the
+absolute path on this block. For example use $B_0=2B+10$ and demand
+that the return path stay within $\gamma/2$ of the line to zero.
+The event has probability bounded away from zero for large $n$ for
+any fixed choices $0<\gamma,d<1$. The centered Poisson processes on
+the buffers and return interval converge to independent Brownian
+increments. A Brownian path has positive probability to stay in any
+open uniform tube around a linear path starting at zero. Finitely many
+smaller tubes cover the required range of starting heights for the return.
+Use independent reversed increments on the left buffer.
+
+\newpage
+\topic{Forcing knots in the buffers}
+Also require that, outside the block, increments measured outwards
+from either end have magnitude at most $B_1+s$ at distance $s$.
+Here $B_1$ is a fixed large constant. The frequency of blocks satisfying
+this extra condition is verified below.
+
+Each buffer must contain an interior knot. Otherwise test a split
+near its midpoint, using the nearest grid point in the gridded problem.
+Let $A_1,A_2$ be the distances in $t$ to the enclosing bin endpoints.
+Both are at least $L_0$ for large $n$. The respective absolute endpoint
+heights of $Z$ are at most $B_0+B_1+A_i$. Since
+$1/2\le f\le3/2$, the physical interpolation weights are bounded by
+three times their counterparts in $t$. Consequently the absolute
+chord discrepancy is bounded by
+\[
+  2B_0+B_1+6\min(A_1,A_2),\qquad
+  T^2ab/4\ge A_1 A_2/9 .
+\]
+Choose $L_0$ large enough to make the first bound smaller than the
+second for all such distances. The improvement is then at least a
+constant times $1/n$ by \eqref{split}. This is impossible even within
+$n^{-3}$ of the appropriate infimum.
+
+\topic{Forcing small energy}
+Between one such knot in each buffer compare with a partition that
+bridges $[0,2d]$ in a single bin and fits the two flat buffers finely.
+More precisely, on either side subdivide the available buffer segment
+into pieces of $t$-length between $\rho$ and $2\rho$, with
+$0<\rho<d/10$. Absorb any segment shorter than $\rho$ into the bridge.
+In the grid case round internal vertices within the buffers to grid
+points, moving the two bridge edges outwards. Retained small lengths
+are then between $\rho/2$ and $3\rho$ for large $n$. The bridge
+length lies between $2d$ and $3d$. All endpoint heights are at most
+$\gamma$ in absolute value. By \eqref{loss} the sum of costs $nL$
+between the two fixed knots is at most
+\[
+ C\{d^3+\gamma^2/d+L_0(\rho^2+\gamma^2/\rho^2)\}.
+\]
+Take $\rho$ small and then $\gamma$ sufficiently small for this to be
+at most $C' d^3$, with $C'$ independent of $d$. Thus the selected
+histogram has at most $C'd^3+n^{-2}$ there, by local replacement.
+Its energy is at most twice this. Its value of $u$ at the left knot is
+within $\gamma$ of zero. By Cauchy--Schwarz,
+\[
+ \sup_{0\le t\le d}|u(t)|\le\gamma+C\sqrt{L_0}\,d^{3/2}
+\]
+for large $n$. Choose $d$ sufficiently small after $L_0$, then
+$\rho,\gamma$ as above. The curve $u(ds)/\sqrt d$ on $[0,1]$ now
+meets both smallness requirements of Lemma~\ref{cross}.
+
+\newpage
+\topic{Separating the jumps}
+There are at least $\beta T\sqrt d$ jumps in $[0,d]$ crossing from
+below $-\beta/T$ to above $\beta/T$ relative to $u$. Each such
+observation lies strictly inside a bin, since the discrepancy just
+before a knot is zero there. In physical CDF units both margins
+are at least $\beta/n$.
+
+Suppose two such observations belong to one bin of height $H_0$.
+Its entire cost is in the comparison region. We have $H_0\le3$,
+since $H_0>3$ would give $nL$ on this bin at least
+$n w H_0^2/4\ge H_0/4$, impossible for small $d$.
+Between the observations the function $z$ of \eqref{split} rises
+with slope $H_0$ and has downward jumps. It starts just after the
+first observation below $-\beta/n$ and ends just before the second
+above $\beta/n$. After its last upward passage through zero at $x_0$
+it stays positive up to the second observation. The distances of $x_0$
+to both observations are at least $\beta/(nH_0)$.
+
+Take $x$ at distance between $\kappa/(n^2H_0)$ and $2\kappa/(n^2H_0)$
+to the right of $x_0$ for a fixed small $\kappa>0$. A grid point
+exists if $G\ge Dn^2$ for $D\ge3/\kappa$. There can be no intervening
+jump since it would subtract $1/n$ and force another passage through
+zero. Hence
+\[
+ \kappa/n^2\le z\le2\kappa/n^2,\qquad
+ a,b\ge \beta/(6n).
+\]
+With $2\kappa<\beta^2/72$ this yields a gain of at least
+$\beta\kappa/(6n^3)$ by \eqref{split}. Reducing the tolerance constant
+in Theorem~\ref{main} rules this out. Thus all these observations
+belong to distinct bins. The buffer knots separate the counts from
+different disjoint blocks.
+
+\topic{Frequency of good blocks}
+Pack a deterministic positive multiple of $T$ disjoint blocks into
+the middle half of $[0,T]$. The local event on each has probability
+at least $p_0>0$ before conditioning. On each side, independently
+of that block, the probability of violating the increment bound
+$B_1+s$ anywhere is at most $C e^{-cB_1}$ by the exponential maximal
+bound on intervals $[0,k+1]$ with threshold $B_1+k$, summed over
+integers $k\ge0$. The probability of a violation beyond distance $r$
+is at most $C e^{-cr}$ for $r\ge1$.
+
+Choose $B_1$ before $L_0$ so the two guards together succeed with
+probability at least $1/2$. Truncate both guards at $r=A\log n$.
+Group blocks by index modulo $O(1+r)$ so that enlarged blocks in
+each group are disjoint. Each group consists of independent trials
+with success probabilities at least $p_0/2$. A binomial Chernoff
+bound gives a positive fraction of successes in every group except
+with probability $O((1+r)e^{-cT/(1+r)})$.
+
+The union bound for violations beyond $r$ costs $O(T e^{-cr})$.
+Take $A$ large enough that the total failure probability is
+$o(n^{-1/2})$. Conditioning on $N(T)=n$ costs only $O(\sqrt n)$.
+Thus with probability tending to one a positive multiple of $T$
+blocks each require a positive multiple of $T$ occupied bins. This
+completes the proof of Theorem~\ref{main}. \hfill$\square$
+
+\newpage
+\section{What happens at fixed sample size?}
+For each sample let $L_*$ be the unrestricted infimum. The smallest
+and largest occupied counts attainable with $L<L_*+\tau$ stabilize
+as $\tau\downarrow0$ because they are monotone integers in $[1,n]$.
+Call the limits $m^-_*,m^+_*$. All sufficiently fine grid minimizers
+have counts between them. Indeed each fixed finite partition can be
+approximated on every sufficiently fine grid by moving its internal
+knots to the left, with unchanged counts and converging loss.
+Theorem~\ref{main} gives both limiting counts order $n^{2/3}$ in
+expectation, with a lower bound of this order with high probability.
+For the upper bound use the common comparator and take the supremum
+over partitions within $n^{-3}$ of $L_*$. Measurability for strict
+tolerances follows by the same approximation with rational knots.
+
+\topic{An attainment issue}
+Let $n=2$ and $0.700<X_{(1)}<X_{(2)}<0.705$.
+A downward jump in the heights can always be improved by merging,
+by \eqref{split}. Thus it suffices to consider one or two occupied
+bins with at most an empty prefix. For one occupied bin the best
+choice is the entire interval. For two, the separating knot must obey
+$X_{(1)}<t\le X_{(2)}$. If the empty prefix ends at $v$, varying $v$
+gives loss derivative $1/[4(t-v)^2]-1/2>0$. Thus $v=0$ is optimal.
+The derivative in $t$ is then
+\[
+ \frac{1}{4(1-t)^2}-\frac{1}{4t^2}-1>0
+\]
+throughout the indicated interval. Splitting the unit bin there is
+profitable by \eqref{split}, since $0<t-1/2<t(1-t)$. The infimum
+requires $t\downarrow X_{(1)}$ and is not attained.
+
+\topic{Numerical method}
+For Figure~1 we group grid endpoints by cumulative count. Given two
+groups with fixed positive mass difference $p$, the edge cost for
+endpoints $x<y$, up to the additive integral of $f^2$, is
+$p^2/(y-x)-p(1+x+y)$. Its mixed partial derivative is
+$-2p^2/(y-x)^3<0$. Hence for increasing $y$ the leftmost minimizing
+predecessor $x$ within the earlier group is nondecreasing, even after
+adding an arbitrary prefix cost depending only on $x$. We evaluate
+the middle endpoint first and recurse on the two restricted ranges.
+An empty bin after a positive bin is dominated by merging. We also
+prune by the cubic term in \eqref{loss}. On the first four samples
+per size for every $G\le4096$, the program checks every prefix
+against a scan of all predecessor edges. Ties in the simulation are
+resolved by the first minimum encountered.
+
+\topic{Scope}
+This proof gives exponents and leaves constants unspecified. The
+linear model and strict split test are important to the lower bound.
+The growth between $G\asymp n^{1/3}$ and $G\asymp n^2$ is unresolved.
+In particular, nothing here assigns the exponent $2/3$ to the specific
+coarser implementation in the histogram paper.
+
+\begin{thebibliography}{1}
+\bibitem{bb}
+R. F. Bass and K. Burdzy (2023).
+The supremum of Brownian local times on H\"older curves, II.
+arXiv:2307.13001.
+\end{thebibliography}
+\end{document}
+

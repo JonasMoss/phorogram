@@ -1,0 +1,447 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=.9in]{geometry}
+\usepackage{amsmath,amssymb,booktabs,graphicx}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\newtheorem{theorem}{Theorem}
+\newenvironment{proof}{\par\noindent\textit{Proof.}\ }{\hfill$\square$\par}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\begin{document}
+\begin{center}
+{\LARGE Histogram bin selection before and after sampling}
+\end{center}
+
+\begin{abstract}
+How much can a histogram gain by choosing its bins from the observations
+it counts? For regular bins the leading mean integrated squared error
+is unchanged. For irregular bins it falls to about $27\%$ of the optimum
+for bins fixed in advance. A kernel pilot attains the smaller leading
+term for densities in $H^s(\R)$, $s>1$.
+\end{abstract}
+
+\section{Introduction}
+Classical calculations of the optimal bin width \cite{scott,fd} or
+partition \cite{kogure} hold the bins fixed when averaging over samples.
+In practice the observations often determine both the boundaries and
+the counts. To isolate the gain from adapting to local fluctuations,
+we compare two oracles that know the density. One fixes the bins before
+sampling. The other sees the sample first.
+
+\section{Oracle histograms}\label{oracle}
+Let $X_1,\ldots,X_n$ be independent with common density $f$, law $P$
+and empirical measure $P_n$. For a partition $\pi$ define the
+histogram and its integrated squared error by
+\[
+ H_\pi(x)=\frac{P_n(I)}{|I|}\quad(x\in I\in\pi),\qquad
+ L_n(\pi)=\norm{H_\pi-f}^2 .
+\]
+Each bar has area equal to its sample proportion. Regular partitions
+have knots $a+h\mathbb Z$, $a\in\R$, $h>0$. The irregular class
+allows every locally finite partition of $\R$ into bounded intervals
+$[a,b)$ of positive length. For either class, the deterministic and
+sample-dependent oracle risks are respectively
+\[
+ D_n=\inf_\pi\E L_n(\pi),\qquad S_n=\E\inf_\pi L_n(\pi).
+\]
+Write $R(f')=\int_\R (f')^2$, $J(f)=\int_\R |ff'|^{2/3}$ and
+$K=3/(2\sqrt[3]{6})$. By Hölder's inequality $J(f)\le R(f')^{1/3}$.
+
+\begin{theorem}\label{oracles}
+For every density $f\in H^1(\R)$, the irregular class satisfies
+$n^{2/3}D_n\to KJ(f)$ and $n^{2/3}S_n\to CJ(f)$, where the universal
+constant $C$ in \eqref{brownian} satisfies $0<C<K$.
+\end{theorem}
+
+Here $K\approx0.8255$. Simulation gives $C\approx0.219$
+(Appendix~\ref{irregular}). The limiting risk ratio $C/K\approx0.27$
+is the same for every such $f$.
+
+\begin{center}
+\includegraphics[width=.94\linewidth]{oracle-comparison.pdf}\par
+\smallskip
+\parbox{.97\linewidth}{\small
+\textbf{Figure 1.} Three irregular histograms of the same 250 standard
+normal observations. The curve is the true density. Among 1000 samples
+we chose the one closest in Euclidean distance to the three median
+ranks of integrated squared error (ISE).}
+\end{center}
+
+Nine of the first oracle's 11 interior bins are occupied. Moving
+boundaries in response to the counts gives 24 occupied bins on this
+sample. The pilot substitutes a kernel estimate for the true density.
+On the grid of Section~\ref{pilot}, the mean errors over all 1000
+samples were $0.00740$, $0.00236$ and $0.00419$, respectively.
+
+\newpage
+\topic{Remark (regular histograms)}
+Under the same assumptions, both scaled risks converge to $K R(f')^{1/3}$
+for regular bins, even when the sample determines both width and origin.
+Appendix~\ref{reg} extends Stone's argument for polynomially many
+candidate grids \cite[Lemma 2]{stone} to this continuum.
+\begin{center}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Partition & Deterministic $\lim n^{2/3}D_n$ & Sample-dependent $\lim n^{2/3}S_n$\\
+\midrule
+Regular   & $K\,R(f')^{1/3}$ & $K\,R(f')^{1/3}$\\
+Irregular & $K\,J(f)$        & $C\,J(f)$\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+\section{Pilot estimator}\label{pilot}
+The sample-dependent oracle uses $f$ only to score candidate partitions.
+Shrinking a bin around one observation drives the empirical least
+squares criterion $\norm{H_\pi}^2-2P_n H_\pi=-\sum_I P_n(I)^2/|I|$
+to $-\infty$. Likelihood has a similar problem \cite{rmg}.
+We estimate $f$ by a pilot $g$ and let $\widehat H$ minimize $\norm{H_\pi-g}^2$
+over the following finite family. This projection uses the same sample
+for the pilot and the counts.
+
+\topic{Candidate partitions}
+On $[-M,M]$ allow any subset of the interior grid points with spacing
+$1/k$, keeping both endpoints. Outside this interval use fixed bins
+of width $h$, where
+\[
+ M=\lceil2n^{1/12}\rceil,\qquad k=\lceil4n^{5/12}\rceil,\qquad
+ h=n^{-1/3}.
+\]
+Both limits in Theorem~\ref{oracles} hold on this grid
+(Appendix~\ref{irregular}). For the first oracle in Figure~1 we
+minimize the sum of $\{p(1-p)/n-p^2\}/w$ over bins of probability
+$p$ and width $w$. This is expected loss up to a constant.
+
+\begin{theorem}\label{feasible}
+If $\E\norm{g-f}^2=o(n^{-2/3})$ for a density $f\in H^1(\R)$, the
+selected histogram $\widehat H$ satisfies
+$n^{2/3}\E\norm{\widehat H-f}^2\to C J(f)$.
+A Gaussian kernel density estimate with bandwidth
+$b=n^{-1/3}\log(en)$ suffices for every $f\in H^s(\R)$, $s>1$.
+\end{theorem}
+\begin{proof}
+Let $H^*$ minimize distance to $f$ over the same finite family.
+On each sample, optimality and the triangle inequality give
+\[
+ \norm{H^*-f}\le\norm{\widehat H-f}
+ \le\norm{H^*-f}+2\norm{g-f}.
+\]
+Take root mean squares and apply the grid limit. For the Gaussian
+pilot the integrated variance is $O((nb)^{-1})$ and the squared bias
+is $O(b^{2\min(s,2)})$ by Plancherel and
+$1-e^{-v^2/2}\le\min(1,v^2/2)$. Both are $o(n^{-2/3})$.
+\end{proof}
+
+\topic{Computation}
+For grid points $t_i<t_j$ let $p_{ij}=P_n[t_i,t_j)$ and $q_{ij}=\int_{t_i}^{t_j}g$.
+Up to an additive constant the minimum loss follows the recursion
+\[
+ d_0=0,\qquad d_j=\min_{i<j}
+ \left\{d_i+\frac{p_{ij}(p_{ij}-2q_{ij})}{t_j-t_i}\right\}.
+\]
+Backtrack using the smallest minimizing index. Given cumulative masses,
+the search over $O(\sqrt n)$ cells takes $O(n)$ operations.
+
+\input{study}
+
+\subsection*{How many bins?}
+Every partition of the line has infinitely many bins. Let $m$ count
+those containing at least one observation. We report averages on the
+same grid and samples as in the risk study (1000 replications through
+$n=1000$, then 100). Monte Carlo standard errors for the six mean
+counts are below $0.8\%$ of the corresponding estimates.
+
+\begin{center}
+\small
+\begin{tabular}{@{}r rrr rrrr@{}}
+\toprule
+ & \multicolumn{3}{c}{Standard normal} & \multicolumn{4}{c}{Standard Cauchy}\\
+\cmidrule(lr){2-4}\cmidrule(lr){5-8}
+$n$ & Before & After & Pilot & Before & After & Pilot & Exterior\\
+\midrule
+\input{bin-table}
+\end{tabular}
+\end{center}
+
+\topic{Scaling}
+For $f\in H^1(\R)$, risk $O(n^{-2/3})$ requires $\E m\ge c n^{1/3}$
+for some $c>0$ and all large $n$ (Appendix~\ref{countproof}).
+For normal samples the mean count divided by $n^{1/3}$ rises from
+$2.8$ to $5.9$ for the second oracle and from $3.2$ to $6.4$ for
+the pilot. For the linear density $1/2+x$ on $[0,1]$, a grid with
+spacing of order $n^{-5/12}$ gives counts of order $n^{7/20}$. For
+standard normal samples on the grid of Section~\ref{pilot}, the count
+of the second oracle is also of order $n^{7/20}$, in mean and with
+probability tending to one. So the corresponding ratios diverge, though
+only like $n^{1/60}$. We have not proved this for the pilot.
+
+\topic{Tails}
+For standard Cauchy samples all three rules satisfy $\E m\sim 2n^{2/3}$.
+The fixed exterior bins alone give this leading term (last column),
+while the interior contains at most $2Mk=O(n^{1/2})$ bins
+(Appendix~\ref{countproof}). The pilot still uses many interior bins
+at the largest sample size shown.
+
+\section{Concluding remark}
+Adapting bin widths to the density multiplies the leading regular
+risk by $J(f)/R(f')^{1/3}$. Adapting them also to the counts gives
+a further factor $C/K$, independent of $f$. Under the conditions of
+Theorem~\ref{feasible}, the projection attains both gains using a single sample.
+
+\newpage
+\appendix
+\section{Proof of Theorem~\ref{oracles}}\label{irregular}
+We divide the line into short blocks. Within a block the density is
+approximately linear and the centered counts have a Brownian limit.
+The key step is to show that forcing bin boundaries at the ends of
+the blocks has negligible cost as the rescaled block length grows.
+
+The infimum defining $S_n$ is measurable. Retain a finite segment of
+the partition extending beyond the sample, approximate its knots from
+the left by rationals and append unit bins. Membership is preserved
+eventually, and only occupied bins contribute to $L_n-\norm{f}^2$.
+
+Let $\bar f_I$ be the bin average and $B_f(I)=\int_I(f-\bar f_I)^2$.
+For every realized partition, orthogonality gives
+\begin{equation}\label{loss}
+ L_n(\pi)=\sum_{I\in\pi}\left\{B_f(I)+
+              \frac{(P_n(I)-P(I))^2}{|I|}\right\}.
+\end{equation}
+\topic{The two constants}
+For standard Brownian motion $W$ and finite partitions of $[0,T]$ put
+\begin{equation}\label{brownian}
+ V(\pi,W)=\sum_{I\in\pi}
+  \left\{\frac{|I|^3}{12}+\frac{(\Delta_I W)^2}{|I|}\right\},
+ \qquad C=\inf_{T>0}\frac1T\E\inf_\pi V(\pi,W).
+\end{equation}
+Here $\Delta_I$ denotes an endpoint increment. For a deterministic
+partition each second term has mean one. Consequently
+\[
+ \inf_{T>0}\frac1T\inf_\pi\E V(\pi,W)
+   =\min_{t>0}\left(\frac{t^2}{12}+\frac1t\right)=K.
+\]
+In fact $C<K$. Take $T=\sqrt[3]6$ and bisect the interval only when
+this reduces the cost. Bisection saves $T^3/16$ in the first term
+and adds $(2W(T/2)-W(T))^2/T$ in the second. The latter is
+$\chi^2_1$, so the expected saving is strictly positive.
+
+\topic{Boundary terms}
+Write $A(T)$ for $\inf_\pi\E V$ or $\E\inf_\pi V$ according to the
+oracle. Its free version $D(T)$ omits the increment terms on
+the first and last pieces. We call the original cost pinned. Cutting
+a partition at block boundaries decreases the cubic sum and preserves
+all increments still charged in the free blocks. Concatenating pinned
+partitions gives the reverse comparison. Thus $A$ is subadditive and
+$D$ superadditive. Tiling by fixed blocks and bounding a remainder by
+one piece gives limits $\inf_T A(T)/T$ and $\sup_T D(T)/T$.
+For deterministic partitions $A-D\le2$.
+
+For the sample-dependent problem we show $A-D=O(1)$. By continuity
+rational internal knots suffice. For $T\ge4$ choose a measurable
+partition within one of the free infimum and retain its knots in
+$[1,T-1]$. Repair the gap of length $l$ at each end with
+$\lfloor l\rfloor-1$ unit pieces followed by a piece of length in
+$[1,2)$. If no knot remains, repair the whole block once. Each gap
+contains an old piece of length at least $(l-2)_+$.
+Reading increments from the corresponding end, put
+$U_j=2/3+\sup_{0\le u\le2}|W(j+u)-W(j)|^2$, extending the path
+if necessary. The increase per gap is at most
+\[
+ \sum_{j=0}^{\lfloor l\rfloor-1}U_j-(l-2)_+^3/12
+ \le\sum_{j\ge0}(U_j-j)_+
+    +\sup_{v\ge1}\{v^2/2-(v-2)_+^3/12\}.
+\]
+The expectation is finite by reflection, uniformly in $T$. Thus
+the pinned and free limits agree. Also $D(1)>0$. Vanishing cost
+would force the largest piece to shrink to zero, and Cauchy--Schwarz
+between the first and last internal knots would then force $W(1)=0$.
+
+\topic{Local limit}
+Set $h=n^{-1/3}$. We prove the upper bounds even for partitions
+restricted to a grid on $[-M,M]$ with mandatory endpoints, mesh
+$1/k$ and fixed exterior bins of width $h$, where
+$M=\lceil2n^{1/12}\rceil$ and $k=\lceil4n^{5/12}\rceil$.
+Fix an integer $L>0$. Divide each unit of $[-L,L]$ into
+$\lceil1/(hT)\rceil$ equal blocks and snap boundaries to the grid.
+Block lengths are $hT_n$ with $T_n\to T$ uniformly.
+
+\newpage
+At a common Lebesgue point $x$ of $f'$ and $|f'|^2$, let $z$ be
+the left endpoint of its block, $\rho=T_n/T$ and $y(t)=z+h\rho t$.
+On $[0,T]$ put
+\[
+ g_n(t)=\{f(y(t))-f(z)\}/h,\qquad
+ U_n(t)=n^{2/3}(P_n-P)[z,y(t)).
+\]
+By \eqref{loss} the loss on a rescaled piece $I$, multiplied by $n$, is
+\begin{equation}\label{piece}
+ \rho B_{g_n}(I)+(\Delta_I U_n)^2/(\rho |I|).
+\end{equation}
+Lebesgue differentiation gives $g_n\to f'(x)t$ in $H^1[0,T]$.
+Writing $a=|f'(x)|$ and $b=f(x)$, we also have
+$U_n\Rightarrow\sqrt b\,W$. Indeed for $b>0$ the block probability
+$p$ satisfies $p/h\to Tb$ and its conditional distribution function
+$q_n(t)$ tends uniformly to $t/T$. Given the binomial block count $m$,
+generate the observations using independent uniforms. Then $U_n$ is
+the standardized uniform empirical bridge at $q_n$, multiplied by
+$n^{-1/3}\sqrt m$, plus $n^{-1/3}(m-np)q_n$. The empirical process
+and binomial central limit theorems give independent bridge and linear
+Gaussian limits by conditioning on $m\to\infty$ in probability. Their
+sum has the claimed law. For $b=0$, symmetrization and the maximal
+inequality for partial sums of signs give
+$\E\sup_t|U_n(t)|\le4n^{-1/3}\sqrt{np}=o(1)$.
+
+\topic{Optimization on a block}
+By Skorokhod representation couple the processes to converge uniformly
+to the continuous limit. Right-continuous versions differ by at most
+$n^{-1/3}$ almost surely. The limiting cost of a fixed piece is
+$a^2|I|^3/12+b(\Delta_I W)^2/|I|$.
+For deterministic partitions take expectations first. The second
+term in \eqref{piece} becomes $p_I(1-p_I)/(h\rho |I|)$, where $p_I$
+is the probability of the physical bin. This tends to $b$ uniformly
+over positive lengths by continuity of $f$.
+
+For either order, testing each fixed finite partition and snapping knots
+to the grid gives the upper limit. For the lower limit merge adjacent
+pieces of combined length at most $\delta$ in a nearly optimal partition
+until no such pair remains. Cauchy--Schwarz never increases the
+increment cost, including at free ends. Each changed final piece has
+length at most $\delta$, so Poincaré bounds the total increase by
+$\rho\delta^2\norm{g_n'}^2$. At most $2T/\delta+2$ pieces remain.
+On a subsequence realizing the lower limit pass to convergent knots
+with a fixed piece count. Discard collapsed pieces, whose charges are
+nonnegative. Costs on surviving pieces converge, and a newly free end
+can only reduce the cost. Let $\delta\downarrow0$. For the random
+infimum the one-piece bound gives uniform integrability at $x$ since
+$\E(m-np)^4\le3(np)^2+np$.
+
+\topic{Summing the blocks}
+Write $A_{a,b},D_{a,b}$ for the limiting pinned and free optima
+including expectation. Cutting and concatenation apply also to
+\eqref{loss}. The sum of the scaled block optima equals the integral
+over $x$ of the corresponding expected optima for \eqref{piece}
+divided by $T_n$, since each block has length $hT_n$.
+For fixed $T$ the one-piece bound dominates these integrands by a
+constant times one plus the block average of $|f'|^2$. The averages
+converge in $L^1$ by continuous approximation and contraction. Hence
+uniform integrability gives limiting lower and upper bounds on the
+compact interval with integrands $D_{a,b}(T)/T$ and $A_{a,b}(T)/T$.
+
+For $ab>0$, Brownian scaling gives $A_{a,b}(T)=b A(T/\ell)$ with
+$\ell=(b/a^2)^{1/3}$, and likewise for $D$. As $T\to\infty$ both
+integrands tend to $(ab)^{2/3}$ times $K$ or $C$, respectively for
+deterministic or sample-dependent partitions. For $a=0$ use one piece,
+and for $b=0$ refine arbitrarily. Unit pieces and a remainder give
+domination by $2(a^2/12+b)$ for $T\ge1$.
+
+Outside $[-L,L]$ discard costs for the lower bound. For the upper
+bound use deterministic widths in $[h/2,2h]$, grouping grid cells up
+to $\pm M$ and using the prescribed bins beyond. By Poincaré and
+binomial variance the scaled tail risk is at most
+$\int_{|x|>L}(4|f'|^2+2f)$. Let $L\to\infty$. This proves both
+limits with and without the grid.\hfill$\square$
+
+\topic{Simulation of $C$}
+We simulated 1024 independent Brownian paths of length 1024. In each
+time cell of width $1/256$ we represented the simulated range by a
+grid of heights at the midpoint, with spacing at most $0.005$.
+Dynamic programming gave free and pinned mean costs
+per unit time of $0.2186$ and $0.2199$. Their midpoint was $0.2192$
+(Monte Carlo standard error $0.0005$, excluding grid and horizon
+effects), suggesting $C\approx0.22$ and $C/K\approx0.27$.
+
+\newpage
+\section{Proof of the remark on regular histograms}\label{reg}
+The regular infimum is measurable. Shift the origin slightly left to
+move the observations into bin interiors, then approximate the width
+and origin by rationals preserving bin membership. The losses converge.
+By \eqref{loss}, write $L_n=B(h,a)+Q(h,a)/(nh)$, where
+$B(h,a)=\sum_j B_f(I_j)$ and
+$Q=n^{-1}\sum_j(N_j-np_j)^2$ for counts $N_j$ and probabilities $p_j$.
+Uniformly in $a$, $B(h,a)/h^2\to R(f')/12$ as $h\downarrow0$.
+For smooth functions of compact support this follows by linearization
+and shifted Riemann sums. The bound $B(h,a)^{1/2}\le h\norm{f'}$
+by Poincaré extends the result by $H^1$ approximation. Also
+$\inf_{h\ge\delta,a}B(h,a)>0$ for each $\delta>0$. Indeed,
+$B=\norm{f}^2-\sum_jp_j^2/h$ tends uniformly to $\norm{f}^2$ at infinity.
+On compact width ranges with $0\le a\le h$, it is continuous by
+compactly supported approximation and positive since $f$ cannot be
+a continuous step density.
+
+Put $r=n^{1/3}$. For $0<c<b$ we claim that almost surely
+\begin{equation}\label{q}
+ \liminf_n\inf_{c\le t\le b,\,0\le u\le1}Q(t/r,ut/r)\ge1 .
+\end{equation}
+Fix $L>0$. Keep only $|j|\le\lceil(L/c+2)r\rceil$, covering $[-L,L]$.
+For a fixed grid use independent Poisson counts $Z_j$ with means
+$\lambda_j=np_j$, as in Stone's argument. Write $Y_j=(Z_j-\lambda_j)^2$.
+Since $\E Y_j=\lambda_j$ and $\E Y_j^2=\lambda_j+3\lambda_j^2$,
+$e^{-x}\le1-x+x^2/2$ for $x\ge0$ gives, for $s>0$,
+\[
+ \log\E\exp\{-s\textstyle\sum_j(Y_j-\lambda_j)\}
+ \le \tfrac12 s^2\sum_j(\lambda_j+3\lambda_j^2)=O(s^2n^{5/3}),
+\]
+summing over retained bins, since $f$ is bounded. Taking
+$s=\eta n^{-2/3}$ with $\eta>0$ sufficiently small bounds the
+probability of a downward deviation of $\epsilon n$ by
+$\exp(-c_\epsilon n^{1/3})$. Conditioning the full Poisson sample
+to have size $n$ costs a factor $O(\sqrt n)$.
+
+The bound is summable even over an $n^{-4}$ mesh of $(t,u)$ with
+$O(n^8)$ points. Rounding moves retained endpoints by $O_L(n^{-4})$.
+Almost surely each such displacement eventually crosses at most one
+observation, since the probability of a pair this close is $O_L(n^{-2})$.
+Thus each count changes by at most two and each $np_j$ by $O_L(n^{-3})$.
+The Euclidean norm of the retained residuals divided by $\sqrt n$
+changes by $O_L(\sqrt{r/n})$. Borel--Cantelli gives the lower bound
+$P([-L,L])$ in \eqref{q}. Let $L$ increase through the integers.
+
+For $t=rh\in[c,b]$, almost surely $r^2L_n\ge R(f')t^2/12+1/t-o(1)$
+uniformly. For $t<c$, merge groups of $\lceil c/t\rceil$ bins.
+Cauchy--Schwarz can only decrease the sampling term, so \eqref{q}
+on $[c,2c]$ gives a scaled lower bound $(1-o(1))/(2c)$.
+For $t>b$ the bias gives a limiting lower bound $R(f')b^2/12$.
+Let $c\downarrow0$ and $b\uparrow\infty$. Fatou's lemma gives the
+minimum of $R(f')t^2/12+1/t$ as a lower bound for $\liminf r^2S_n$.
+The deterministic choice $t=(6/R(f'))^{1/3}$ attains it in expectation
+since $\E Q=1-\sum_jp_j^2\to1$. As $S_n\le D_n$, this proves both
+regular limits.\hfill$\square$
+
+\newpage
+\section{Occupied bins}\label{countproof}
+\topic{Lower bound}
+Let $B=\max f$ and let $d(y)$ be the distance from $y$ to the set of
+histogram heights, including zero. There are at most $m+1$ heights.
+The continuous representative of $f\in H^1(\R)$ tends to zero at
+both ends. Apply the chain rule to a primitive of $d$ on either
+side of a maximizer to get
+\[
+ \norm{H_\pi-f}\,\norm{f'}\ \ge\ \int_\R d(f(x))|f'(x)|\,dx
+ \ \ge\ 2\int_0^B d(y)\,dy\ \ge\ \frac{B^2}{2(m+1)} .
+\]
+Indeed the set in $[0,B]$ within distance $u$ of a height has length
+at most $2(m+1)u$. Integrating the complementary length gives the
+last inequality. Squaring and applying Jensen's inequality proves
+the claim.
+
+\topic{Cauchy tails}
+For $f(x)=1/(\pi(1+x^2))$ write $p_I=P(I)$.
+On the scale $y=x/n^{1/3}$ the exterior bins have width $n^{-2/3}$.
+Define $q_n(y)=1-(1-p_I)^n$ when $n^{1/3}y$ lies in an exterior
+bin $I$, and zero otherwise. For fixed $y\ne0$, eventually the bin
+is exterior and $np_I\to1/(\pi y^2)$. Also
+$q_n(y)\le\min(1,4/(\pi y^2))$, since the entire bin is at distance
+at least $n^{1/3}|y|/2$ from zero. By dominated convergence,
+\[
+ n^{-2/3}\E m_{\rm ext}=\int_\R q_n(y)\,dy
+ \longrightarrow \int_\R (1-e^{-1/(\pi y^2)})\,dy=2,
+\]
+where the last equality follows by integration by parts.
+The interior adds at most $2Mk=O(n^{1/2})$ bins.
+
+\bibliographystyle{abbrv}
+\bibliography{histograms}
+\end{document}

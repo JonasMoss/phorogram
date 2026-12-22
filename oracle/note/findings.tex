@@ -1,0 +1,16 @@
+
+The projection had the lowest observed risk in 21 of 30 settings.
+At $n=65536$ its risk was 46.4 times the grid oracle's for Cauchy
+and 15.2 times for symmetric Pareto. For the smooth comb at
+$n=65536$, the median SJ bandwidth was $0.0252$ against a standard
+deviation of $0.0159$ for the narrowest component, and the region
+$x>2.89$ around its peak accounted for $90\%$ of the excess risk over
+the grid oracle. In a post hoc check, halving the bandwidth on the same
+samples reduced the projection-to-oracle risk ratio from $8.07$ to $1.91$.
+At $n=256$ the difference between RMG and the projection on the claw
+was smaller than one paired standard error.
+The default Wand implementation issued grid warnings on 521 Cauchy
+or symmetric Pareto samples. We retained these outputs, so its column
+reflects implementation limits on long tails. The shared exterior cells
+can make the grid comparison optimistic: the Marronite component at
+$-20$ lies outside the search interval at every tested size.

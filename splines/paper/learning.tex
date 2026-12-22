@@ -1,0 +1,163 @@
+\section{Proof of Theorem~\ref{th:plugin}}\label{app:learn}
+\subsection{Accuracy and the cost of the rounded design}
+The polynomial matching the $s+1$ bin averages on a block is unique.
+If all averages are zero its primitive takes the same value at $s+2$
+distinct points, hence is constant. On a unit block this linear inverse
+is bounded in every fixed derivative norm. Rescaling to width $h=1/B$
+costs $h^{-j}$ for derivative $j$. Subtract the degree-$s$ Taylor
+polynomial of $f$ at the left endpoint. The integral remainder on $I$
+has sup norm in derivative $j\le s$ bounded by
+$C h^{s+1/2-j}\norm{f^{(s+1)}}_{2,I}$. By the inverse bound the same
+holds for the polynomial fitted to its population averages. Squaring
+and integrating on the blocks gives $O(h)$ root error for the top
+derivative. The lower initial traces have errors $O(h^{3/2})$.
+
+Since $f$ is bounded, the binomial Bernstein inequality and a union
+bound give a maximum height error $O(\sqrt{B\log(en)/n})$ about
+population bin averages, except with probability $O(n^{-M})$ for
+any fixed $M$, with constants allowed to depend on $M$. Thus
+\[
+ \norm{F_n-f}_{H^s}+\norm{\widehat d-d}_2+
+ \max_I|\widehat f_I-\av f|
+ =O(\delta_n),\qquad
+ \delta_n=B^{-1}+\sqrt{B^{2s+1}\log(en)/n}.
+\]
+Here the top derivative and lower initial traces control the Sobolev
+norm by integration, and \eqref{eq:volterra} is bounded from $H^s$
+to $L^2$. Balancing the polynomial powers in $\delta_n$ explains our
+choice of $B$. In particular
+$\norm{\widehat d^2-d^2}_1=O(\delta_n)$ on the same event.
+
+Over block fields valued in $[1/L,L]$, estimating the coefficients of
+$J_f$ therefore changes its value uniformly by
+$O((L^{2s}+L)\delta_n)=o(1)$. Equation~\eqref{eq:block} minimizes this
+estimated cost separately on the blocks. Upward rounding increases
+the variance term by at most $B/r$ and can only decrease the bias term.
+Every fixed positive continuous intensity can be approximated uniformly
+by admissible block fields. Comparing to each and then taking their
+infimum yields
+\begin{equation}\label{eq:costlimit}
+ J_f(Q)\longrightarrow\CC_f
+\end{equation}
+uniformly over good outcomes. The lower bound follows from pointwise
+minimization and holds for every measurable positive field.
+
+For $\eta>0$, replacing $Q$ by $\max(Q,2\eta)$ costs at most $2\eta$
+in the variance term, so
+\begin{equation}\label{eq:sparse}
+ (1-2^{-2s})C_s\int_{\{Q<\eta\}}d^2Q^{-2s}\dd
+ \le J_f(Q)-\CC_f+2\eta .
+\end{equation}
+The weighted squared error of the block means on this set is bounded
+by the same weighted second moment. Elsewhere it is at most
+$\eta^{-2s}\norm{d-\bar d}_2^2$, which tends to zero for fixed $\eta$
+by density of continuous functions. Letting $\eta\downarrow0$ proves
+\eqref{eq:condition} without any assumption on the speed of approximation
+of $d$ by block means.
+
+For intensity recovery fix $0<\gamma<1$. On $f>0$, put
+$j_x(z)=C_s d(x)^2z^{-2s}+f(x)z$. Outside
+$|z-a_f|\le\gamma a_f$ one has
+\[
+ f|z-a_f|\le C_\gamma\{j_x(z)-\inf_{v>0}j_x(v)\}.
+\]
+For $a_f>0$ divide by $fa_f$ and use the unique minimum of
+$u+u^{-2s}/(2s)$ at one and its linear growth at infinity. For
+$a_f=0$ the assertion is immediate. Integrate, use \eqref{eq:costlimit}
+and send $\gamma$ to zero. Exceptional samples contribute negligibly
+since $Q\le2L$ and $\int fa_f<\infty$. This proves \eqref{eq:recover}.
+When $\min f>0$ integrate $Q$ to obtain the count limit. Each cell
+has $Q$-mass $1/r$, so the weak convergence follows by uniform
+continuity of test functions on a vanishing mesh.
+
+\subsection{Simultaneous sampling control}
+For any of the possible grids,
+\begin{equation}\label{eq:inverse}
+ \sup_x K_V(x)\le D_n=C r L^a
+\end{equation}
+for some fixed exponent $a$. Here are details for general $g$.
+For $v=a_0^*+Tw\in V$, $a_0^*=\sum\eta_j a_j\in\A$, the first-cell
+argument of Appendix~\ref{app:approx} gives
+$|\eta_j|\le C h_*^{-j-1/2}\norm v_2$. The functions $T^{-1}a_j$
+have bounded derivatives through order $j$ by the representation
+there. On each cell approximate them by Taylor polynomials of degree
+$j-1$ (zero for $j=0$), at sup cost $O(H^j)$. Hence $T^{-1}v$ differs
+on each cell from a polynomial of degree below $s$ by at most
+$C h_*^{-1/2}(1+H/h_*)^s\norm v_2$ pointwise. The polynomial inverse
+bound on that cell, $\norm{T^{-1}v}_2\le C\norm v_2$ and boundedness
+of $T$ on $L^\infty$ give \eqref{eq:inverse} by taking the supremum
+over unit vectors. For histograms $K_V$ is the reciprocal cell width.
+
+Write $\xi_V=\raw_V-\Pi_V f$. Fix a deterministic weight $0\le b_0\le1$.
+There are at most $(1+2rL)^B$ possible vectors of rounded counts. We
+claim that simultaneously over these grids, except with probability
+$O(n^{-M})$,
+\begin{equation}\label{eq:noise}
+ n\norm{\sqrt{b_0}\xi_V}_2^2=
+ \tr(M_{b_0}\Pi_V M_f\Pi_V)-\int b_0(\Pi_V f)^2\dd+o(r).
+\end{equation}
+For one deterministic grid, center the basis vector $(e_j(X_i))_j$
+and multiply by the positive square root of the matrix
+$(\int b_0 e_j e_k)_{jk}$. The result $Y_i$ has squared norm at most
+$4D_n$, covariance operator norm at most $\norm f_\infty$ and second
+moment $\mu\le D_n$, since the matrix is a contraction. Expanding gives
+the two trace and integral terms on the right as $\mu$.
+
+Let $S_j=\sum_{i\le j}Y_i$. The martingale $\norm{S_j}^2-j\mu$
+has increments $2\langle S_{j-1},Y_j\rangle+\norm{Y_j}^2-\mu$.
+Stop at the first crossing of $2nD_n$ by $\norm{S_j}^2$, including
+the crossing increment. Increments are bounded by $b=C\sqrt n D_n$.
+The sum of conditional variances is at most
+$V_0=C(n^2D_n+nD_n^2)=O(n^2D_n)$ by the covariance and fourth-moment
+bounds. For a centered increment $\Delta$ and $|\theta|\le1/b$,
+expansion of the exponential bounds its conditional moment generating
+function by $\exp(C\theta^2\E_{j-1}\Delta^2)$. Iterating with the
+conditional variance correction and choosing $|\theta|$ of order
+$\min(\sqrt{t/V_0},1/b)$ gives a two-sided deviation bound
+$C(\sqrt{V_0t}+bt)$ with failure probability at most $2e^{-t}$.
+Take $t=C_M B\log(en)$ and sum probabilities over the grids.
+The bound is $o(nr)$ since $B/r$ and $B/\sqrt n$ vanish polynomially.
+A stopped crossing would make the final stopped martingale exceed
+$nD_n$, so no stop occurred on the good event. Divide by $n$ to
+obtain \eqref{eq:noise}.
+
+Use $b_0=1$. On every sample,
+$\norm{\raw_V-f}_2^2=\norm{(I-\Pi_V)f}_2^2+\norm{\xi_V}_2^2$.
+Equations \eqref{eq:transfer}, \eqref{eq:trace}, \eqref{eq:costlimit}
+and \eqref{eq:noise} give the raw conclusion on the good event since
+$r^{2s}=n/r$. Jensen's inequality gives $\norm{\raw_V}_2^2\le D_n$
+on all samples, so taking $M$ large gives convergence in $L^1$.
+
+\subsection{Projection at zeros}
+For a measurable set $A$, split $\int_A d^2 Q^{-2s}$ at $Q=\eta$.
+By \eqref{eq:sparse} and \eqref{eq:costlimit}, the contribution below
+$\eta$ has limiting upper bound $C\eta$. Above $\eta$ use
+$\eta^{-2s}\int_A d^2$. The same bounds apply to $\bar d$ for the
+low-intensity blocks and $\bar d^2\to d^2$ in $L^1$ for the rest.
+Thus the squares of the scaled bias residuals are uniformly integrable
+in the spatial variable along good outcomes, by \eqref{eq:transfer}.
+
+We also need their mass near the zero set. The pointwise excess
+$j_x(Q)-\inf j_x$ is nonnegative and its integral vanishes. Thus the
+integral of $C_s d^2Q^{-2s}$ on $E_\delta$ is at most
+$\int_{E_\delta}\inf j_x+o(1)$. One can replace $d^2$ by $\bar d^2$
+at $o(1)$ cost by \eqref{eq:condition} and Cauchy--Schwarz. By the
+bounded Bernoulli factor in \eqref{eq:transfer} this bounds the scaled
+squared bias on $E_\delta$ up to a constant. Its successive limit is
+zero as $n\to\infty$ and $\delta\downarrow0$, since $\inf j_x=0$
+on $\{f=0\}$. For the scaled sampling error use \eqref{eq:noise} with
+$b_0=\ind_{E_\delta}$, then \eqref{eq:localtrace} and
+\eqref{eq:recover}. Its expected local contribution also vanishes.
+
+On $f>\delta$ we have $\norm{\xi_V}_\infty\le
+\sqrt{D_n}\norm{\xi_V}_2=o(1)$ on good outcomes. A negative fitted
+value there requires absolute bias above $\delta/2$, so its scaled
+squared negative part has vanishing integral by the spatial uniform
+integrability just proved. Polynomial bounds handle exceptional outcomes.
+Hence $\E r^{2s}\norm{(\raw_V)_-}_2^2\to0$. For a raw fit $v$ of unit
+mass the density $v_+/\int v_+$ is within
+$(1+\norm v_2)\norm{v_-}_2$ in norm, because $\int v_+-1=\int v_-$.
+Projection is at least as close. The scaled change therefore vanishes
+in probability. The projected loss is bounded by the raw loss, whose
+scaled version is uniformly integrable. This proves the projected
+$L^1$ statement. \hfill$\square$

@@ -1,0 +1,268 @@
+# Lean verification of sample-dependent histograms
+
+This development concerns the [bin-count draft](note/count-growth.pdf) and its [proof audit](note/count-audit.pdf) for $f(x)=1/2+x$ on $[0,1]$. The [phorogram project](../splines/LEAN.md) keeps its default build and dependency pins.
+
+**Status.** Lean verifies both parts of the main bin-count theorem for the linear density. [occupied_lower](lean/Count/BlockFrequency.lean) proves the simultaneous high-probability lower bound. [expected_grid_counts](lean/Count/GridCounts.lean) and [expected_gridSup_upper](lean/Count/Upper.lean) give matching orders in expectation for both grid extrema. [expected_free_counts](lean/Count/FreeRisk.lean) extends this conclusion to the two unrestricted limiting counts. [nonattainment_positive](lean/Count/TwoLimits.lean) gives a positive-probability example with no unrestricted optimizer.
+
+## Reproduce
+
+[Count.lean](lean/Count.lean) exports the library under `OracleCount`. Use the repository toolchain and mathlib v4.37.1. From the repository root in a fresh checkout run `lake update` and `lake exe cache get` to populate dependencies, then run
+
+```sh
+lake build Count
+lake env lean oracle/lean/CountCheck.lean
+```
+
+The build was tested in an isolated copy with the same sources, Lake configuration and toolchain, using the matching cached dependency checkouts by local path. The path override causes a Lake manifest source-kind warning. [CountCheck.lean](lean/CountCheck.lean) checks all 565 public theorems and lemmas. All reported only `propext`, `Classical.choice`, and `Quot.sound`. No PaperLib or TauCeti imports are required.
+
+## Verified results
+
+### Expected number of occupied bins
+
+[Upper](lean/Count/Upper.lean) proves part 1 of the main theorem in the [bin-count draft](note/count-growth.pdf) for iid observations from $f(x)=1/2+x$ on $[0,1]$. The count $m$ includes only bins with positive empirical mass. The loss $L$ is integrated squared error.
+
+- **expected_occupied_upper** gives, for every $A\ge0$, a constant $C(A)$ valid for every sample size and every data-dependent partition with integrable loss and almost-everywhere measurable count. If $n^{2/3}\mathbb E L\le A$, then $\mathbb E m\le C(A)n^{2/3}$.
+- **expected_gridSup_upper** proves $\mathbb E[\sup_{G\ge1}m^+_{n,G}]\le Cn^{2/3}$. [GridSup](lean/Count/GridSup.lean) takes the supremum over every grid partition attaining the minimum, including all ties. It proves measurability by countable enumeration and bounds the count by $n$ on every sample.
+- **occupied_majorant** in [Majorant](lean/Count/Majorant.lean) gives one integrable bound for all partitions satisfying $nL\le D(X)$ on the same sample, provided $D$ is nonnegative and measurable with $\mathbb E D\le A n^{1/3}$. The conclusion holds almost surely and requires no measurable choice of a maximizing histogram. This intermediate result uses $n^{1/3}\ge2$.
+
+**Charging a leaf.** [Starts](lean/Count/Starts.lean) assigns each occupied bin its first observation and remembers its left knot. [WindowKnot](lean/Count/WindowKnot.lean) subtracts the count at or before the window's left edge. [LeafCharge](lean/Count/LeafCharge.lean) uses the first time the absolute discrepancy reaches $\epsilon$ on a jump-free segment. This controls the charge even without a monotonicity assumption. [WindowCharge](lean/Count/WindowCharge.lean) allows one bin starting at or before the left edge. With the tube bound $Q$ the total is at most $(Q+2)/\epsilon$. A knot at the first observation has a zero-length gap and is counted by the jump term.
+
+**Stopping.** Put $T=n^{1/3}$. [UpperScale](lean/Count/UpperScale.lean) starts with a power of two between $T$ and $2T$ and ends at a depth where the expected count per window is in $[1,2]$. [Stopping](lean/Count/Stopping.lean) bounds the number of failed parents by their total energy. The cover uses at most $2T+4nL$ windows at each level. [Terminal](lean/Count/Terminal.lean) uses the actual observation count at the final depth. [LeafBound](lean/Count/LeafBound.lean) and [Charges](lean/Count/Charges.lean) give a common family of random costs $K_{ji}$ with uniformly bounded fourth moments.
+
+**Selection.** The summation in [LeafSum](lean/Count/LeafSum.lean) uses the elementary inequality
+
+$$
+\frac{x}{\sqrt{2^j}}\le (9/10)^j\left(1+\frac{x^4}{2^j}\right),\qquad x\ge0.
+$$
+
+For a selection of at most $R$ windows at depth $j$, sum the constant term over the selection and the fourth powers over all possible windows. If $\mathbb E R\le AT$ and $\mathbb E K_{ji}^4\le M$, summing over depths gives $(10A+20M)T^2$. The selection can depend arbitrarily on the data.
+
+**All grids.** For $T\ge16$ and $G\ge4T$, [Snap](lean/Count/Snap.lean) rounds the $\lceil T\rceil$ equal-bin knots down to the grid. Each resulting bin lies in a fixed probability window of length $4/T$ independent of $G$. [WindowMax](lean/Count/WindowMax.lean) controls the squared maximum in each window, and [SnapCost](lean/Count/SnapCost.lean) bounds the bin loss. [Comparator](lean/Count/Comparator.lean) sums these bounds once to obtain the same $D(X)$ for every such grid. Coarser grids have $m\le G$ and small samples have $m\le n$.
+
+[GridRange](lean/Count/GridRange.lean) proves measurability, integrability and attainment of the two extrema for positive grid sizes. [GridCounts](lean/Count/GridCounts.lean) gives, for all sufficiently large $n$ and all $G\ge Dn^2$,
+
+$$
+c n^{2/3}\le \mathbb E m^-_{n,G}\le\mathbb E m^+_{n,G}
+\le \mathbb E\sup_{G'\ge1}m^+_{n,G'}\le C n^{2/3}.
+$$
+
+### Unrestricted limiting counts
+
+Fix the sample first. Write $L_*$ for the infimum of integrated squared error over all finite partitions, and put
+
+$$
+S_\tau=\{m(B): L(B)<L_*+\tau\},\qquad S_*=\bigcap_{\tau>0}S_\tau .
+$$
+
+[FreeCounts](lean/Count/FreeCounts.lean) proves **nearCounts_stable**. For all sufficiently small positive $\tau$, the entire set $S_\tau$ equals $S_*$. Indeed, each excluded integer disappears below some positive tolerance and there are only finitely many integers to consider. The set is nonempty, and [FreeRange](lean/Count/FreeRange.lean) takes its minimum $m^-_*$ and maximum $m^+_*$. Both are measurable and integrable.
+
+[ApproxGrid](lean/Count/ApproxGrid.lean) rounds each knot down to the nearest grid point. With finitely many observations, each strict comparison $X_i<t$ eventually survives rounding, and equality still places the observation to the right. On all sufficiently fine grids the occupied count is unchanged and the loss converges. [FreeMeas](lean/Count/FreeMeas.lean) uses this to test strict sublevels on a countable family. It also proves that every sufficiently fine grid minimizer has count in $S_*$, including every tie. This leaves open whether grid minimizers realize every member of $S_*$.
+
+[FreeRisk](lean/Count/FreeRisk.lean) proves **free_counts_lower** and **expected_free_counts**. With probability tending to one $m^-_*\ge c n^{2/3}$. For all sufficiently large $n$ and suitable positive constants,
+
+$$
+c' n^{2/3}\le \mathbb E m^-_* \le \mathbb E m^+_* \le C n^{2/3}.
+$$
+
+The lower bound uses the tolerance $c/n^3$ in the simultaneous theorem. For the upper bound, a partition realizing $m^+_*$ exists within $1/n$ of $L_*$ for each positive $n$. Adding one unit to the common budget for $nL$ covers all such partitions. Neither argument requires choosing a measurable minimizer.
+
+### A positive-probability failure of attainment
+
+For $0.700<X_{(1)}<X_{(2)}<0.705$, [Nonattain](lean/Count/Nonattain.lean) proves the infimum formula for the ordered sample and proves that every partition has strictly larger loss. The proof subtracts the fixed integral of $f^2$ and compares just the occupied bins using [TwoCost](lean/Count/TwoCost.lean). A separating knot $t$ must satisfy $X_{(1)}<t\le X_{(2)}$. The two-bin objective is strictly increasing on this interval, so the infimum occurs in the limit from the right. [Merge](lean/Count/Merge.lean) also shows that in any exact optimum an occupied bin cannot be followed immediately by an empty one.
+
+[TwoEvent](lean/Count/TwoEvent.lean) proves the ordered event has positive probability. [TwoLimits](lean/Count/TwoLimits.lean) handles either observation order and proves $S_*=\{2\}$ despite nonattainment. In the ordered example every sufficiently fine grid minimizer has exactly two occupied bins.
+
+### Histogram and process foundations
+
+| Files | Main declarations and scope |
+|---|---|
+| [Histogram](lean/Count/Histogram.lean), [Sample](lean/Count/Sample.lean) | `binLoss_eq_integral`, `split_gain`, `gain_robust`, `sampleMass_split`, `singleton_knot`. Empirical mass uses $[l,r)$, so a knot at an observation sends it to the right. The application assumes observations in $(0,1)$. |
+| [Grid](lean/Count/Grid.lean) | `grid_extrema` attains both extreme occupied counts among all minimizers for each positive grid resolution. `NearFit.crossings_le_occupied` gives an injection from any finite set of certified robust crossings into occupied bins. Its hypotheses include low loss in those bins, the mesh and tolerance bounds, and the crossing margins. The allowed knots can include an entire fine grid, including when all knots are allowed. |
+| [Energy](lean/Count/Energy.lean), [Fit](lean/Count/Fit.lean) | `PartitionOn.totalLoss_eq` proves the integrated squared error formula for the actual fitted histogram. `PartitionOn.fitCurve_energy` and its local version give the energy budget $2nL$ for the fitted discrepancy in time $TF(x)$, $T^3=n$. `HasEnergyOn.child_width` and `child_count` apply to disjoint failed parents. |
+| [Knots](lean/Count/Knots.lean) | `PartitionOn.at_knot`, `integral_eq_fittedCDF` and `crossing_iff` identify the fitted integral with the left empirical count at every knot and with the affine bin formula throughout each closed bin. This connects crossings to the same histogram used for the energy bound. |
+| [Poisson](lean/Count/Poisson.lean), [Exp](lean/Count/Exp.lean), [Bernstein](lean/Count/Bernstein.lean) | `poisson_exp_identity`, `poisson_log_max`, `poisson_max_bernstein`. The coefficients can depend on the full strictly earlier count history. The variance budget is imposed at the crossing. |
+| [Jump](lean/Count/Jump.lean), [Limit](lean/Count/Limit.lean), [Mesh](lean/Count/Mesh.lean), [Oscillation](lean/Count/Oscillation.lean) | `fixed_list_bernstein` proves equation (1) under the stated independent Poisson mesh laws and a.s. `MeshPath` representation. `poisson_window_oscillation` controls the whole time window. `bernstein_catalogue` produces a single measurable good set for a countable deterministic list with summable failure budgets. |
+| [Tube](lean/Count/Tube.lean), [Envelope](lean/Count/Envelope.lean) | `path_identity` and `path_mass_bound` handle finite drift, jump and curve updates. `uniform_tube_bound` proves the deterministic bootstrap. `exists_tube_envelope` gives a measurable simultaneous envelope with a fourth moment **assuming** `chainControl` outside measurable failure events of exponentially small probability. `envelope_moment` covers every integer moment. |
+
+### Joint Poisson tube lemma
+
+[JointTube](lean/Count/JointTube.lean) proves **MeshLaws.fourth_moment_envelope** in the notation of Lemma 1 of the [bin-count draft](note/count-growth.pdf). Fix a jump size $0<\epsilon\le1$. Given the Poisson mesh laws stated below, there is a measurable $Q\ge1$ with $\mathbb E Q^4\le C_4$ independent of $\epsilon$. Almost surely, simultaneously for every absolutely continuous $u$ on $[0,1]$ with square-integrable derivative of energy at most one and every $\epsilon\le a\le1$,
+
+$$
+\int_0^1 \mathbf 1_{\{|Z(t-)-u(t)|\le a\}}\,dt
++\epsilon^2 \#\{t\in\tau:|Z(t-)-u(t)|\le a\}\le Q a.
+$$
+
+**MeshLaws.tube_envelope** supplies one $Q$ for all integer moments $k\ge0$, with the explicit upper bound `Tube.momentBound 12 tubeFactor k` on $\mathbb E Q^k$. It uses the disjoint-increment energy budget, which [Absolute](lean/Count/Absolute.lean) derives from the paper's assumptions. Both the curve and radius may depend on the observed configuration. No measurability of their selection is needed for this inequality. The proof uses a separate event for each jump size. It does not assert a common null set over $\epsilon$.
+
+**How the geometric construction works.** [Cuts](lean/Count/Cuts.lean) orders all jumps and leaf boundaries together with 0 and 1. On $[s,t)$, perform the jump at $s$ if present, drift for $t-s$, then apply the change $v(s)-v(t)$ of the rounded curve to the discrepancy. A jump at a knot therefore uses the new approximation and the pre-jump process value. The interval ending there uses the old approximation. Continuity of $u$ gives its error bound at the end of that drift. A jump at 1 is excluded by the count laws.
+
+[Drift](lean/Count/Drift.lean), [Triples](lean/Count/Triples.lean) and [Realize](lean/Count/Realize.lean) verify the concatenation. The total budget is exactly $1+\epsilon^2\#\tau$, the change in the approximation costs at most 2, and both the compensated integral and joint tube mass agree exactly with the physical quantities. [Family](lean/Count/Family.lean) supplies the [Bridge](lean/Count/Bridge.lean) certificates by including every coarser scale for the same curve. Curves missing the radius-two tube contribute zero. [Mass](lean/Count/Mass.lean) rounds arbitrary radii upwards, costing at most a factor two.
+
+For $y\ge1$, **MeshLaws.tube_event** bounds all the masses by $\mathrm{tubeFactor}\cdot y^{12}a$ outside a measurable event of probability at most $12e^{-y}$. Taking the first successful positive integer $y$ yields the envelope without taking a measurable supremum over curves. The constants are intended for existence proofs.
+
+### Simultaneous dyadic estimates
+
+The main results are §2–4 of the [proof audit](note/count-audit.pdf) through the increment bound and the comparison to the unshifted sign test. [Process](lean/Count/Process.lean) defines **MeshLaws** for a random finite set of jump times $\tau$ at a fixed $0<\epsilon\le1$. Almost surely all times lie in $(0,1]$. At every resolution $m>0$ the cell counts on $((i/m),(i+1)/m]$ are measurable and jointly independent Poisson variables of mean $1/(m\epsilon^2)$. Resolutions need no independence. The same configuration defines the pre-jump path $Z(t)=\epsilon\,\#\{s\in\tau:s<t\}-t/\epsilon$.
+
+**MeshLaws.smooth_event** gives one measurable event with failure probability at most $12e^{-y}$ for $y\ge1$. [Shift](lean/Count/Shift.lean) gives **MeshLaws.piecewise_event** for a fixed sequence of rules with at most countably many discontinuities. The event is simultaneous in all eligible unit-energy curves, all their rounded approximations, and all admissible scales. The rule sequence, jump size and tail parameter are fixed before taking the event.
+
+In [Chain](lean/Count/Chain.lean), write $a_j=2^{-j}$ and let $Q_J$ be the maximum of 1 and the supremum over all unit-energy curves and $j\le J$ of the time in the radius-$a_j$ tube divided by $a_j$. This is finite pathwise. Its measurability is immaterial. The predicate **DyadicEstimates** gives, for $1\le j\le J+\ell$,
+
+$$
+|M_j-M_{j-1}|\le K(C,\ell)\,y^2 Q_J^{5/6}(1+j)^3\,2^{-j/6}.
+$$
+
+Here $M_j$ is the compensated sum of the rule applied to $Z-v_j$. Each rule takes values in $[0,1]$ and equals the positive sign indicator outside $[-Ca_j,Ca_j]$. We require $\epsilon\le C a_{J+\ell}$. The smooth rule uses $C=5$ and $a_J\ge\epsilon$ with $\ell=0$. The base term is at most $K(C,\ell)y^2$ whenever the curve comes within 2 of $Z$. The explicit constants are conservative. For example, the catalogue uses $y+j+1$ in the exponent in place of $1+j+\log(1+y)$, which preserves the displayed powers.
+
+| Step | Lean implementation |
+|---|---|
+| Construct the approximation | [Dyadic](lean/Count/Dyadic.lean) proves covering, disjointness, nesting, depth $d<2j+5$ and at most $64w/a_j^2$ leaves of width $w$. [Rounding](lean/Count/Rounding.lean) proves existence with error at most $3a_j/4$ and variation at most 2. [RuleIntegral](lean/Count/RuleIntegral.lean) proves integrability. |
+| Control the path and count active cells | [LocalWindow](lean/Count/LocalWindow.lean) and [Windows](lean/Count/Windows.lean) use consecutive coordinates of a finer global mesh and give a failure budget $4e^{-y}$. [Active](lean/Count/Active.lean), [Live](lean/Count/Live.lean) and [Powers](lean/Count/Powers.lean) bound the active list length, charge variance to the narrow tube and eliminate the cell width. |
+| Form a deterministic catalogue | [Alphabet](lean/Count/Alphabet.lean) counts words recording depth, location and two rounded values. Arbitrary words may overlap. [Coding](lean/Count/Coding.lean) clips their sums to $[-1,1]$ and proves the selected word agrees exactly with the desired test on $[0,1)$. Jumps at 1 form a null event. |
+| Control every word before selection | [Compensated](lean/Count/Compensated.lean), [ListedTail](lean/Count/ListedTail.lean) and [SignTail](lean/Count/SignTail.lean) derive each test bound from the count laws. [Entropy](lean/Count/Entropy.lean) sums over scales, lengths, words and variance budgets with total failure probability at most $8e^{-y}$. [Selection](lean/Count/Selection.lean) then permits the observed active list and variance level. |
+| Shift the last sign test | **simultaneous_shift** in [Shift](lean/Count/Shift.lean) chooses $m$ using only $C,\ell,y,B,\delta$. For fixed $J,\epsilon,b$ with $m<J+\ell$ and $\max(\epsilon,|b|)\le Ca_{J+\ell}$, on the good event and **provided** $Q_J\le B$, the final shifted compensated sum differs from the ordinary unshifted one by less than $\delta$ for every eligible $\|u\|_\infty\le a_m$ and every valid terminal approximation. The joint event below handles the time-mass condition. |
+
+**Joint event.** [JointShift](lean/Count/JointShift.lean) proves **joint_shift_event**. Choose $x,y\ge1$ and $B=\mathrm{tubeFactor}\cdot x^{12}$. For $\epsilon\le a_J$ the joint tube bound implies $Q_J\le B$. The tube bound and shifted comparison therefore hold together outside an event of probability at most $12e^{-x}+12e^{-y}$. The cutoff is uniform over probability spaces and jump sizes.
+
+### Simultaneous robust crossings
+
+[Crossing](lean/Count/Crossing.lean) proves **robust_crossings_absolute**, Lemma 2 of the draft. There are universal $\eta,\beta,\epsilon_0>0$. For any model satisfying `MeshLaws` with $\epsilon<\epsilon_0$, one measurable event of probability at least $1/512$ has $\|Z\|_\infty\le129$. On this event every absolutely continuous curve with square-integrable derivative and $\|u\|_\infty+\sqrt{e(u)}\le\eta$ satisfies
+
+$$
+\#\{t\in\tau:Z(t-)-u(t)<-\beta\epsilon,\quad Z(t)-u(t)>\beta\epsilon\}
+\ge \beta/\epsilon .
+$$
+
+**robust_crossings** allows the two bounds $\|u\|_\infty\le\eta$ and $e(u)\le\eta^2$ separately, using the disjoint-increment definition of energy. The event is chosen before the curve, so this applies even when the curve depends on the jumps.
+
+1. [Moments](lean/Count/Moments.lean) and [Isometry](lean/Count/Isometry.lean) give the endpoint moments and the predictable mesh isometry. [SignMesh](lean/Count/SignMesh.lean) and [SignMoments](lean/Count/SignMoments.lean) pass to the sign integral $M$ by dominated convergence at fixed $\epsilon$. The sign test uses the pre-jump state. Its discontinuity is harmless because the set of possible hits is countable and deterministic.
+2. [Excursion](lean/Count/Excursion.lean) proves $\Pr(Z(1)_+-M>1/8)\ge1/256$. The proof uses $12z^2-z^4\le16|z|$ and completes squares. Intersecting with the joint shift and window events costs at most $28e^{-16}$.
+3. [Rounding](lean/Count/Rounding.lean) bounds the variation of the approximation by $2\eta$. [Tanaka](lean/Count/Tanaka.lean) sums the positive-part identity with the left derivative. [Margins](lean/Count/Margins.lean) charges the remainders of jumps that miss a margin to the tube of radius $2\epsilon$. Each remaining jump contributes at most $\epsilon$.
+4. The tube bound fixes the shift fraction $\theta$ first. The number of extra dyadic levels then ensures $a_{J+\ell}\le\theta\epsilon/4$. The coarse cutoff is uniform over probability spaces, which allows $\eta$ and $\epsilon_0$ to be fixed before the model and jump size.
+
+### Conditioning and fixed samples
+
+The model uses probability coordinates $y=F(x)=(x+x^2)/2$. A window $(a,a+b]$ corresponds to $(Ta,T(a+b)]$ in the paper, where $T^3=n$. Its expected count is $nb=T^2(Tb)$ and its rescaled jump size is $\epsilon=(nb)^{-1/2}$. Windows are fixed before observing the data.
+
+**[FixedSample](lean/Count/FixedSample.lean).** For iid data from $f(x)=1/2+x$ on $[0,1]$, **fixed_sample_envelope** gives one measurable envelope per window with a fourth moment bounded uniformly in $n,a,b$ whenever $1\le nb$ and $b\le1/2$. It controls the joint tube mass simultaneously for all curves of energy at most one and all radii in $[\epsilon,1]$. This permits later selection among a finite or countable family of deterministic windows. Selection still needs a bound on the sum over the selected windows.
+
+**[FixedBlocks](lean/Count/FixedBlocks.lean).** For $m$ disjoint windows, each with sufficiently small rescaled jump size, **fixed_sample_crossings** proves that at least $m/2048$ windows satisfy the full simultaneous crossing conclusion outside a measurable failure event of probability at most
+
+$$
+C\sqrt n\,\exp(-m/2048).
+$$
+
+The bound is useful when the exponential dominates the conditioning cost. The general theorem **fixed_sample_windows** applies to arbitrary events measurable in the respective window counts with Poisson probabilities at least $p>0$. It gives a fraction $p/4$ and exponent $-pm/4$. These crossing events alone give no information about the increments on either side of the window.
+
+| Step | Verified result |
+|---|---|
+| Fixed-size law | [UniformTime](lean/Count/UniformTime.lean) proves the CDF transformation on the product distribution and almost-sure simplicity. [Mixture](lean/Count/Mixture.lean) first draws a Poisson size and then an ordered iid sample. **sampleTimes_slice** identifies the restriction to size $n$ with the transformed iid law multiplied by the central Poisson mass. |
+| Poisson splitting | [Splitting](lean/Count/Splitting.lean) computes the characteristic functional and proves the Poisson count law and independence on disjoint cells. [PoissonWindow](lean/Count/PoissonWindow.lean) verifies **window_mesh_laws** at every resolution. On samples with ties the rescaled jump set is defined to be empty. Such samples have probability zero. |
+| Conditioning cost | [Atoms](lean/Count/Atoms.lean) proves both mass bounds for $n\ge1$ with $C=2e$. [LocalTransfer](lean/Count/LocalTransfer.lean) and [Condition](lean/Count/Condition.lean) give a factor $C\sqrt n$ for global failures and $C$ for nonnegative integrable local statistics when the complement has mean at least $n/2$. |
+| Local measurability | [FieldIndep](lean/Count/FieldIndep.lean), [LocalCounts](lean/Count/LocalCounts.lean) and [WindowRecord](lean/Count/WindowRecord.lean) give independence of all local counts from the outside count. [LocalEnvelope](lean/Count/LocalEnvelope.lean) and [LocalCrossing](lean/Count/LocalCrossing.lean) apply the two Poisson lemmas on the smaller $\sigma$-algebra generated by these counts. |
+| Multiple windows | [BlockChar](lean/Count/BlockChar.lean) and [Blocks](lean/Count/Blocks.lean) give mutual independence of the full count records on disjoint regions in the Poisson model. [Success](lean/Count/Success.lean) bounds the probability of too few successes. Conditioning transfers this single event without assuming independence in the fixed sample. |
+
+### Deterministic lower bound on good blocks
+
+Write $T=n^{1/3}$. Under the grid and tolerance conditions below, on a tie-free interior sample with $k$ good blocks whose central windows are disjoint, [blocks_le_occupied](lean/Count/LowerBlock.lean) proves
+
+$$
+m\ \ge\ k\beta T\sqrt d.
+$$
+
+In particular, $k\ge\alpha T$ gives $m\ge\alpha\beta\sqrt d\,n^{2/3}$. The fit and the crossing locations may depend on the data. The event is defined without selecting either. [Lower](lean/Count/Lower.lean) proves that high probability for this event implies the simultaneous bound for all $G\ge Dn^2$, every tied grid minimizer and every unrestricted fit within $c/n^3$ of the infimum. The same $c>0$ works for the tolerance and the count after taking a minimum. [BlockFrequency](lean/Count/BlockFrequency.lean) supplies the frequency hypothesis of **lower_of_tube_frequency**.
+
+1. **Path conditions.** [BufferTubes](lean/Count/BufferTubes.lean) uses forward increments on the two flat buffers of length $4L$, a crossing window of length $d$, a linear return over the next $d$, and two exterior guards of slope one. [BlockPath](lean/Count/BlockPath.lean) relates the right-continuous path to the count strictly before any knot. The difference is at most $1/T$, even at a sample-selected observation. [BufferParams](lean/Count/BufferParams.lean) chooses $d$, then $\rho$, then $\gamma$, independently of $n$.
+2. **Forcing knots and replacing bins.** [ForceKnot](lean/Count/ForceKnot.lean) tests a split near each buffer midpoint using [BufferBase](lean/Count/BufferBase.lean). [Replacement](lean/Count/Replacement.lean) cancels the exterior bins in the global loss comparison. The full patch incurs one optimization tolerance. [BufferPatch](lean/Count/BufferPatch.lean) constructs it recursively with admissible endpoints, removing pieces of transformed width in $[\rho/2,2\rho]$ and leaving a bridge of width in $[2d,3d]$.
+3. **Local energy.** In $n$ times loss, [BufferCost](lean/Count/BufferCost.lean) bounds the bridge by $24d^3$ and a short bin by $12\rho^2$ times its transformed width. The short bins together cost at most $d^3$. [FlatBlock](lean/Count/FlatBlock.lean) bounds the selected fit between the two knots by $26d^3$, including the tolerance. [BufferEnergy](lean/Count/BufferEnergy.lean) gives energy at most $52d^3$ and proves the two smallness conditions for the rescaled fitted curve.
+4. **Counting.** [PhysicalCross](lean/Count/PhysicalCross.lean) converts the two robust margins to $\beta/n$ in CDF units. Every bin meeting the central window lies between the forced knots and has scaled cost at most $3/4$. [LowerBlock](lean/Count/LowerBlock.lean) applies crossing separation once to the union of the witnesses. The outer buffers may overlap. [LowerScale](lean/Count/LowerScale.lean) verifies the grid and tolerance inequalities with constants fixed before the sample size.
+
+### Probability of buffered crossings
+
+[BlockFrequency](lean/Count/BlockFrequency.lean) proves **occupied_lower**. One measurable event with probability tending to one gives the lower bound for all eligible grids, all ties and all unrestricted near-minimizers. The constants are existential. The proof uses the following steps.
+
+- [TubeMass](lean/Count/TubeMass.lean) gives a lower bound of $cu$ for the probability that a standardized Poisson count falls within $u$ of a bounded target, for $0<u\le1$ and a sufficiently large mean. [ZoneMax](lean/Count/ZoneMax.lean) bounds the probability of excessive oscillation inside a step. [TubeSteps](lean/Count/TubeSteps.lean) chooses a fixed number of steps so the oscillation failure costs at most half the endpoint probability. [TubeProb](lean/Count/TubeProb.lean) multiplies the resulting positive lower bounds. The threshold is uniform over positions and bounded linear targets.
+- [CoreTube](lean/Count/CoreTube.lean) bounds the terminal increment of the central crossing window by 129. [ReturnTube](lean/Count/ReturnTube.lean) covers the possible increments by finitely many intervals, retains one carrying a fixed fraction of the crossing probability, and uses an independent return tube for its representative. The tolerance absorbs the error for every endpoint in the selected interval.
+- [Region](lean/Count/Region.lean) provides independence and measurability for events defined by all counts in disjoint regions. [Guards](lean/Count/Guards.lean) gives each exterior guard probability at least $1/2$ uniformly in its length. [BlockLaw](lean/Count/BlockLaw.lean) combines the crossing and return, two flat buffers and two truncated guards. Each trial succeeds with probability at least a fixed $q>0$.
+- [Packing](lean/Count/Packing.lean) uses $k^3$ groups of $k$ blocks, with $k=\lfloor(T/W)^{1/4}\rfloor$ and $W=2(8L+2d)$. Within a group the extended blocks are disjoint up to guard length $R=Wk^3/4$. [PackSuccess](lean/Count/PackSuccess.lean) applies concentration within groups and a union bound across groups. One global oscillation estimate handles **all** increments beyond $R$. This replaces the logarithmic truncation in the draft.
+
+[PackScale](lean/Count/PackScale.lean) verifies that the resulting failure bound after conditioning tends to zero,
+
+$$
+C\sqrt n\left(2e^{-k}+k^3 e^{-qk/4}\right)\longrightarrow 0.
+$$
+
+Thus at least $qT/(64W)$ blocks succeed with high probability. No independence between fixed-sample blocks is assumed.
+
+### Why raw Poisson counts suffice
+
+For independent $X_i\sim\mathrm{Pois}(r_i)$ and a real coefficient $a_i$ chosen from the earlier counts, the exponential weight has mean one,
+
+$$
+\mathbb E\exp\left(\sum_i [a_i X_i-r_i(e^{a_i}-1)]\right)=1.
+$$
+
+This follows by changing each Poisson mean to $r_i e^{a_i}$ and integrating one coordinate at a time. Setting later coefficients to zero after the first crossing proves the maximal version. For $|h_i|\le b$, put $M_k=\sum_{i<k}h_i(X_i-r_i)$ and $V_k=\sum_{i<k} r_i h_i^2$. The bound is
+
+$$
+\Pr\{\exists k\le m: |M_k|\ge\sqrt{2vx}+2bx/3,\ V_k\le v\}\le 2e^{-x}.
+$$
+
+The restriction is on the coefficient of **one jump**. A cell may contain arbitrarily many jumps. For $m$ equal cells take $h_i=\epsilon H_i$ and $r_i=1/(m\epsilon^2)$. The variance sum is exactly $m^{-1}\sum H_i^2$. The mesh uses $(i/m,(i+1)/m]$ and evaluates the test at $i/m$, so a jump on a mesh endpoint is approached strictly from the left. Dominated convergence handles the time terms under almost-everywhere left continuity. The limiting bound has a strict excess and allows $V=v$. The listed tests with countably many state discontinuities satisfy the needed representation and jump conditions by `listed_bernstein_off`.
+
+## Targets and order
+
+| Target | Statement to preserve | Milestone |
+|---|---|---|
+| A. Histogram algebra | Realized loss on each bin, exact split gain, finite-grid optimizer, ties and half-open boundaries | Verified for finite grids |
+| B. Two Poisson lemmas | A measurable envelope with a uniform fourth moment, and a single event of positive probability forcing crossings for **all** small curves | Verified, including the fixed-sample transfers |
+| C. Upper count | For the linear density, expected loss at most $K n^{-2/3}$ implies $\mathbb E m\le C(K)n^{2/3}$. Also bound $\mathbb E\sup_G m^+_{n,G}$ | Verified for every sample size |
+| D. Lower count | For sufficiently large $n$, one event of probability tending to one works for all $G\ge Dn^2$, all grid minimizers and all unrestricted fits within $c n^{-3}$ | Verified, including the block frequency after conditioning |
+| E. Consequences | Both grid extrema and both unrestricted limiting counts have order $n^{2/3}$ in expectation. The unrestricted optimum can fail to exist for two observations. | Verified |
+
+The upper bound needs only the fourth moment. The audit proves all fixed moments, so a tail bound with explicit polynomial conversion is the most reusable intermediate result. The lower bound gives a sufficient mesh size. It supplies no necessity result at $G\asymp n^2$.
+
+## What is already available
+
+### Locally checked with Lean 4.37.1
+
+The root [Lake file](../lakefile.toml) pins mathlib v4.37.1. The import probes used the existing local histogram objects and a matching cached mathlib build at commit `58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf`. The root itself has no local `.lake/packages` directory. The [probe](note/CountImports.lean) contains only `#check` and `#print axioms`. In a populated root use `lake env lean oracle/note/CountImports.lean` after building the existing targets.
+
+- [Histogram.lean](../splines/lean/Histogram.lean) supplies `Phorograms.Histogram.loss_expand` and `centered`. The latter already separates the approximation term and squared mass discrepancy for an arbitrary real mass.
+- [Irregular.lean](../splines/lean/Irregular.lean) supplies `Grid`, width and mass identities and a proof pattern for `Grid.line_loss`. That lemma bounds the loss for $2x$. We need equality for $1/2+x$. The axiom checks on `Grid.line_loss` and `Grid.exact_mise` reported only `propext`, `Classical.choice`, `Quot.sound`.
+- [Poisson masses and integrals](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Probability/Distributions/Poisson/Basic.lean) include `ProbabilityTheory.poissonMeasure_real_singleton` and `hasSum_integral_poissonMeasure`. Also checked `ProbabilityTheory.HasIndepIncrements`, [`Stirling.le_factorial_stirling` and `Stirling.tendsto_stirlingSeq_sqrt_pi`](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Analysis/SpecialFunctions/Stirling.lean). The lower factorial bound alone only gives an upper mass bound. The proof in [Atoms](lean/Count/Atoms.lean) uses monotonicity of the Stirling sequence for the other direction.
+
+**Boundary trap.** The local `hit` uses `Ioc`. The note uses `Ico` with 1 assigned to the final bin. A knot chosen at an observation changes membership under reversal. Use explicit left counts $N_<(x)$, right counts $N_{\le}(x)$ and their difference. State the pathwise sample theorem for distinct observations strictly inside $(0,1)$ and discharge this almost surely. The earlier `Sample` assumes pairwise independence. The new proof needs the full iid law. The deterministic-grid `exact_mise` does not apply after a grid is chosen from the data.
+
+### Upstream candidates from the planning review
+
+[univariateML at the inspected commit](https://github.com/JonasMoss/univariateML/tree/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean) pins Lean and mathlib 4.36.0. Its [vendor inventory and audits](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/Vendor/README.md) describe selected modules of PaperLib and TauCeti. The additional point-process and concentration modules below are outside that vendored set. Its axiom audit does not certify them.
+
+| Source | Use and limitation |
+|---|---|
+| [PaperLib PoissonLimit in univariateML](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/PaperLib/Probability/FunctionalLimit/PoissonLimit.lean) | `stdPoissonProcess`, `hasLaw_sub_stdPoissonProcess`, `indepFun_stdPoissonProcess_increments` and a functional CLT. An alternative construction. The random-measure approach below also handles conditioning. |
+| [TauCeti Poisson.Basic](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/TauCeti/Probability/Distributions/Poisson/Basic.lean) and [Asymptotics.Lattice](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/Asymptotics/Lattice/BinomialPoissonAtoms.lean) | Factorial moments, MGF, variance and `poisson_total_law` for iid sums. Useful for elementary bounds. A total count law alone does not give the conditional locations. |
+| [Asymptotics.Chaining.EnergyPeeling](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/Asymptotics/Chaining/EnergyPeeling.lean) and [PaperLib Chaining](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/PaperLib/Probability/EmpiricalProcess/Chaining.lean) | Prior patterns for probability bounds on shells and subgaussian chaining. The required tube estimate has a variance controlled by the unknown tube mass, plus a linear jump term. It needs its own argument. |
+| [PaperLib PointProcess.Conditioning](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/PaperLib/Probability/PointProcess/Conditioning.lean) | `TauCeti.Probability.IsPoissonRandomMeasure.cond_map_restrict_eq_map_pi_dirac` gives the conditional law as a sum of iid Dirac masses. `ae_restrict_isSimple_of_nullSingletonClass` handles simplicity. The local proof instead conditions the explicit mixture on sample size. |
+| [PaperLib Martingale.Concentration](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/PaperLib/Probability/Martingale/Concentration.lean) | `MeasureTheory.Martingale.measureReal_exists_abs_ge_and_predictableQuadVariation_le` is the two-sided discrete Freedman bound. It requires a deterministic almost-sure increment bound. The direct Poisson proof above supersedes this proposed route. |
+| [CenteredPoissonMaximal](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/PaperLib/Probability/PointProcess/CenteredPoissonMaximal.lean) | `measureReal_exists_abs_sub_gt_le_two_mul_exp_bennettRate` gives a raw compensated-count maximum for a constant rate on a bounded interval. Can alternatively specialize the mesh proof to the constant test. It does not cover the selected curve. |
+| [PaperLib Moments.Central](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/PaperLib/Probability/Moments/Central.lean) | `ProbabilityTheory.moment_id_map_cast_poissonMeasure` gives raw moments by Stirling numbers, enough for the fourth moment calculation. |
+| [PoissonIntegral.Process](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/PaperLib/Probability/StochasticIntegration/PoissonIntegral/Process.lean) | Has an isometry for filtered Poisson integrals. The mesh construction also supplies it for our test functions and avoids a separate proof identifying an $L^2$ representative with a pathwise sum. |
+
+### Dependency decision
+
+The current proofs use mathlib alone. The [PaperLib pin](https://github.com/google-deepmind/formal-papers/blob/7b664f60433b2251dcf2a08c1247a30110d89a99/lakefile.toml) uses Lean/mathlib 4.37.0 with [TauCeti v4.37.0](https://github.com/TauCetiProject/TauCeti/tree/8da081f38942c3b2b4930ac863f772106d6ef9d8). Two leaf modules, `PaperLib.Probability.PointProcess.PointConfiguration.Basic` and `TauCeti.MeasureTheory.MeasurableSpace.CountablyGenerated`, compiled from source against the 4.37.1 cache. The full upstream conditioning and moment modules were not imported. The explicit mixture and characteristic function proof cover the required transfer with the pinned mathlib.
+
+## Other results from the note
+
+Keep these as separate targets. They do not block the exponent proof.
+
+1. **Pilot transfer.** In a metric space, prove the pointwise bound $d(\hat H,f)\le d(H^*,f)+2d(g,f)$ on a common samplewise feasible set. Add measurability by finite selection and the $L^2$ triangle inequality. The earlier convex projection theorem has different hypotheses. A KDE bias and variance theorem is another target. It must not assume that R's bandwidth selector satisfies the deterministic bandwidth proof.
+2. **Regular oracle.** Use the same conditioning and finite-grid machinery for the Poisson lower tail, then prove the approximation of the width-origin continuum and the small-width merging argument. Keep the fixed-grid MISE identity separate from the sample-dependent minimum.
+3. **Irregular sharp constant.** Formalize the deterministic loss decomposition, Brownian block functionals, free/pinned comparisons, subadditivity, and the approximation by merging short pieces first. Then tackle the local empirical-process limit, coupling, uniform integrability and the whole-line extension. [SkorokhodRepresentation](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/PaperLib/Probability/FunctionalLimit/SkorokhodRepresentation.lean) requires a Polish Borel space. The [Donsker module](https://github.com/JonasMoss/univariateML/blob/5c23c7786120a5ebeb3dfcf8ce711a9a13e56669/dev/lean/PaperLib/Probability/FunctionalLimit/Donsker.lean) concerns random walks. The conditional empirical bridge and the topology of the local optimization still need proofs.
+4. **Divergence at the sharp constant.** The [compact-count note](note/compact-count.pdf) uses a simultaneous Brownian path property, the chord argument and a random-window limit. It is distinct from the sharp count for the linear model. [Dvoretzky, Erdős and Kakutani, Theorem 2](https://www.renyi.hu/~p_erdos/1961-08.pdf#page=14) is a separate dependency to locate or prove. The exact-count theorem does not imply this statement at an $o(n^{-2/3})$ tolerance.
+
+## Review criteria
+
+A false endpoint convention, replacing the simultaneous event by one event per curve, conditioning an unbounded family with no common comparator, or equating a fixed-sample infimum with an attained optimum would each change the claim. Include small regression examples for these distinctions. Check all newly used upstream declarations independently, scan completed files for placeholders and extra axioms, and inspect the final types as well as the axiom reports.

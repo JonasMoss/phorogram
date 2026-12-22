@@ -1,0 +1,48 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1.08in,letterpaper]{geometry}
+\usepackage{amsmath,amssymb,amsthm,booktabs,graphicx,xcolor}
+\definecolor{ink}{RGB}{14,70,82}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\hypersetup{pdftitle={How many knots, and where? Knot allocation for histogram and spline density estimation}}
+\newtheorem{theorem}{Theorem}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{corollary}[theorem]{Corollary}
+\newcommand{\R}{\mathbb R}
+\newcommand{\E}{\mathbb E}
+\newcommand{\HH}{\mathcal H}
+\newcommand{\A}{\mathcal A}
+\newcommand{\N}{\mathcal N}
+\newcommand{\LL}{\mathcal L}
+\newcommand{\CC}{\mathcal C}
+\newcommand{\dist}{\operatorname{dist}}
+\newcommand{\tr}{\operatorname{tr}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\raw}{\widetilde f}
+\newcommand{\clip}{\operatorname{clip}}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\dd}{\,dx}
+\newcommand{\av}[1]{\langle #1\rangle_I}
+\newcommand{\bb}{\mathcal B}
+\newcommand{\half}{\tfrac12}
+\setlength{\emergencystretch}{1.4em}
+\setlength{\parindent}{1.25em}
+\renewcommand{\arraystretch}{1.12}
+\makeatletter
+\newcommand{\tablerows}[1]{\@@input #1.tex }
+\makeatother
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small\sffamily\color{ink} WORKING PAPER \quad / \quad FIRST DRAFT}\par
+\medskip
+{\huge\bfseries How many knots, and where?}\par
+\smallskip
+{\large Knot allocation for histogram and spline density estimation}
+\end{center}
+\input{article}
+\appendix
+\input{proofs}
+\bibliographystyle{plain}
+\bibliography{references}
+\end{document}

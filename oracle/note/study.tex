@@ -1,0 +1,31 @@
+\topic{Kernel pilot and simulations}
+For the Gaussian pilot we used the Sheather--Jones bandwidth \cite{sj}
+from \texttt{stats::bw.SJ(x)} in R 4.5.2 and binned FFT convolution
+for cell masses. The condition of Theorem~\ref{feasible} remains
+unverified for this selector.
+
+We used the ten square-integrable Berlinet--Devroye densities with
+support $\R$ (numbers 4--7, 10, 11 and 21--24 in \cite{bd}). For each
+density and $n$ we fitted all methods to the same 1000 independent
+samples. The grid oracle minimizes integrated squared error on $\R$,
+computed from analytic bin probabilities, with the same exterior bins.
+Competitors were Freedman--Diaconis (FD) \cite{fd}, Wand \cite{wand},
+Birg\'e--Rozenholc (BR) \cite{br} and the combined regular and
+irregular rule (RMG) \cite{rmg}.
+
+\newpage
+\begin{center}
+\small
+Median ratios of mean integrated squared errors across the ten densities.
+
+\smallskip
+\begin{tabular}{rccccc}
+\toprule
+& Projection & \multicolumn{4}{c}{Competitor / projection}\\
+\cmidrule(lr){3-6}
+$n$ & / grid oracle & FD & Wand & BR & RMG\\
+\midrule
+\input{small-table}
+\end{tabular}
+\end{center}
+\input{small-findings}

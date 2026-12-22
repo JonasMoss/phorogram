@@ -1,0 +1,94 @@
+\documentclass[10pt]{article}
+\usepackage[hmargin=1in,vmargin=.86in]{geometry}
+\usepackage{booktabs,graphicx}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{2pt}
+\newcommand{\riskhead}{%
+\toprule
+& Projection & \multicolumn{4}{c}{Competitor / projection}\\
+\cmidrule(lr){3-6}
+$n$ & / grid oracle & FD & Wand & BR & RMG\\
+\midrule}
+\begin{document}
+{\large Histogram bin selection before and after sampling\par}
+\section*{Supplementary simulations}
+We used the ten densities described in the paper. FD and Wand use origin
+zero. BR and RMG use the sample range and the penalties of
+\texttt{histogram} 0.0-25. The regular search stops at
+$\min(1000,\lfloor n/\log n\rfloor)$ bins.
+The first column of ratios measures the cost of estimating the
+pilot relative to knowing the density on the same grid. In the remaining
+columns values above one favour the projection. Each entry is the median
+of ten ratios of mean integrated squared errors (MISE).
+
+\subsection*{Monte Carlo uncertainty}
+Parentheses give bootstrap standard errors from 1000 resamples. Within
+each density and sample size we resampled whole trials, preserving the
+pairing of the six fits. We then recomputed each median across the same
+ten densities. These standard errors measure simulation noise conditional
+on the observed samples and can understate uncertainty from rare losses.
+
+\begin{center}
+\small
+\begin{tabular}{rccccc}
+\riskhead
+\input{small-uncertainty}
+\end{tabular}
+\end{center}
+
+\subsection*{How often does the projection have smaller error?}
+The table gives the percentage of paired samples on which the projection
+had strictly lower integrated squared error than the indicated method.
+Each row pools 1000 trials per density with equal weights. This comparison
+ignores the size of gains and losses.
+
+\begin{center}
+\begin{tabular}{rrrrr}
+\toprule
+$n$ & FD & Wand & BR & RMG\\
+\midrule
+\input{wins}
+\end{tabular}
+\end{center}
+
+Some small samples led to very narrow bins in the combined RMG fit.
+For example, on logistic trial 16 at $n=20$, a bin of width
+$4.72\times 10^{-6}$ held two observations. Its contribution to
+the integrated square of the histogram was about 2120.
+We retained all such fits. We checked the largest RMG loss and a loss
+nearest the median in each setting against the combined selector in
+\texttt{histogram} 0.0-25.
+
+\paragraph{The cost of fixed exterior bins.}
+For the symmetric Pareto density $f(x)=(1+|x|)^{-3/2}/4$ and $n=20$,
+half the probability lies outside $[-3,3]$. Every exterior bin has
+width $h=20^{-1/3}$ and probability $p_j\le h/32$. The integrated
+variance of those bins alone is therefore
+\[
+  \frac{\sum_j p_j(1-p_j)}{20h}
+  \ \ge\ \frac{1-h/32}{40h}>0.067 .
+\]
+This cost is common to the grid oracle and the projection.
+
+\newpage
+\section*{Larger sample sizes}
+We used 100 independent trials per setting with the same default
+\texttt{stats::bw.SJ(x)} call as in the main experiment.
+Ratios and bootstrap standard errors follow the conventions on the
+preceding page.
+\begin{center}
+\small
+\begin{tabular}{rccccc}
+\riskhead
+\input{uncertainty}
+\end{tabular}
+\end{center}
+\input{findings}
+
+\begin{center}
+\includegraphics[width=\linewidth]{comb-65536.png}
+\end{center}
+The figure shows the trial closest to the median squared error of the
+original projection. The bottom panels enlarge the shaded region, using
+the same data and grid oracle. Only the pilot bandwidth changes.
+\end{document}

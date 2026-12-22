@@ -1,0 +1,123 @@
+\section{Separating count and placement}\label{sec:study}
+\subsection{A check on the opening example}
+We drew 400 samples at each of four sizes from $f(x)=3x^2$ by taking
+cube roots of independent uniform draws. For each sample we fit the
+block rule, refit on equally spaced intervals at its selected count,
+and fit on the population quantile grid from Section~\ref{sec:design}
+at the rounded population count. We used the same observations for
+all fits. Three-point Gaussian quadrature on each fitted piece, split
+at any new zero of the linear fit, integrates the squared error exactly
+up to rounding. Table~\ref{tab:block} divides each mean loss by
+$n^{-2s/(2s+1)}\CC_f$, an asymptotic reference that can exceed the
+finite-sample risk.
+
+\begin{table}[ht]
+\centering\small
+\caption{Risk relative to the limiting benchmark for $3x^2$. The count
+column gives the mean number of intervals in the block fit. Parentheses
+give Monte Carlo standard errors on the ratio scale.}
+\label{tab:block}
+\setlength{\tabcolsep}{4.5pt}
+\begin{tabular}{@{}lrrccc@{}}
+\toprule
+Family & $n$ & Count & Block & Same count, equal & Population grid\\
+\midrule
+\tablerows{block-table}
+\bottomrule
+\end{tabular}
+\end{table}
+
+At $n=100{,}000$ the histogram ratio is close to one. The linear
+spline ratio is still $1.53$. In this case the rule has six pilot
+blocks, and the population count rounds to ten intervals. Rounding
+up independently in six blocks can materially change a ten-interval
+design. The estimated count averages $12.4$. Even the equal-grid
+refit at this random count is well above the reference. The experiment
+illustrates the scale of the discrepancy without identifying rounding
+as its sole cause.
+
+\subsection{A sliding pilot on twelve densities}
+We next examine a practical variant developed on an existing simulation
+catalogue. Its windows overlap, and it rounds the total count once
+before taking quantiles of the fitted intensity. This is a different
+rule from \eqref{eq:block}. It was developed after a pilot based on
+disjoint windows missed peaks. For example, a symmetric window around
+a symmetric peak can give a vanishing signed contrast of odd order.
+The sliding version averages squared contrasts over windows covering a
+cell. Appendix~\ref{app:study} specifies the calculation.
+
+We used laws 1--4, 6--9 and 11--14 in the extended Jones--Henderson
+catalogue \cite{jh}, at $n=50,100,200,500,1000,2000,5000,10000$.
+The 96 combinations each have 200 paired replicates. For each family
+we refit at exactly the same number of intervals on an equal grid in
+its spline coordinate. This is $x$ except for exponential linear
+splines, where it is proportional to $1-e^{-x}$. Each fit uses the
+density projection. The regular linear comparator selects its count
+by leave-one-out least squares and also allows the constant model.
+Table~\ref{tab:paired} reports both comparisons.
+
+\begin{table}[ht]
+\centering\small
+\caption{Exploratory comparison over 96 settings. Mean loss is the
+arithmetic mean of integrated squared errors. Ratios are geometric
+means of setting-specific MISE ratios, with approximate 95\% paired
+Monte Carlo intervals. Wins count ratios below one. The equal linear
+row uses the sliding linear count.}
+\label{tab:paired}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrcrcr@{}}
+\toprule
+Fit & Mean loss & vs.\ CV linear & Wins & vs.\ same count, equal & Wins\\
+\midrule
+\tablerows{paired-table}
+\bottomrule
+\end{tabular}
+\end{table}
+
+For linear splines the ratio against the CV fit is $0.768$. The
+same count with equal spacing already gives $0.804$. Their quotient
+is the placement ratio $0.956$. Moving knots wins in only 22 of 96
+settings. Removing law 13, a mixture concentrated near the boundaries,
+raises this last ratio to $1.044$. Figure~\ref{fig:paired} shows how
+one law can drive the aggregate placement effect. The first comparison
+also reflects the different candidate counts available to the two rules.
+
+\begin{figure}[ht]
+\centering
+\includegraphics[width=.96\linewidth]{paired.pdf}
+\caption{Two comparisons for linear splines, by catalogue number.
+Circles give the eight sample sizes and diamonds their geometric mean.
+The horizontal axes use a log scale. Values left of the dashed line
+favor the numerator. The left panel changes the count rule and the
+right panel moves knots at a common count.}
+\label{fig:paired}
+\end{figure}
+
+The loss summary changes the ranking. The CV linear spline has
+arithmetic mean loss $0.0422$, compared with $0.0470$ for the sliding
+linear spline. On law 14, with three narrow peaks, the corresponding
+losses at $n=100$ are $0.104$ and $0.467$. An additional reflected
+Gaussian kernel comparator has arithmetic mean loss $0.0348$.
+The geometric mean ratio of sliding linear to this estimator is
+$0.899$ (Monte Carlo interval $0.887$ to $0.911$).
+The simulation draws were reused during development. These intervals
+measure replication noise for the given catalogue and omit the effects
+of tuning on that catalogue. Some targets have joins of lower smoothness
+than required by Theorem~\ref{th:plugin}.
+
+\section{Discussion}
+For a fixed model there are two reasons to estimate the intensity well.
+Its integral sets the scale of the fit, while its shape locates the
+knots. Equation~\eqref{eq:gain} quantifies the scope for improvement
+from shape alone. If the normalized squared residual resembles the
+density, the achievable gain is small even when the density is far
+from uniform. In the opening example it is zero for histograms.
+
+The simple block rule gives a way to attain a sharp asymptotic benchmark
+without a second sample. Its performance at realistic counts can be
+limited by derivative noise and by rounding. The practical comparison
+suggests reporting an equal-grid refit at the selected count whenever
+an estimated irregular design is evaluated. That comparison separates
+a useful resolution rule from the more demanding task of estimating
+where resolution is needed. Independent evaluation on fresh targets
+would help identify when the latter step pays for itself.

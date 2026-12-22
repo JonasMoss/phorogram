@@ -1,0 +1,201 @@
+\section{The local families}\label{app:local}
+In \eqref{eq:space}, suppose one $s$-dimensional space containing
+constants supplies the pieces for all partitions. On $[\epsilon,1]$
+it contains the restrictions of $g(x-t)$ for $0\le t<\epsilon$.
+Taking finite differences in $t$ and using finite-dimensional
+closedness includes the restrictions of $g,\ldots,g^{(s-1)}$. For
+small enough $\epsilon$, restriction is injective on the joint span
+of the pieces and these derivatives, by convergence of its Gram matrix
+in a basis. Hence the piece space contains all these functions globally.
+The $s$ functions $1,g,\ldots,g^{(s-2)}$ are independent by their
+distinct leading powers at zero. Consequently $g^{(s-1)}$ is a constant
+linear combination of them. Differentiating gives precisely a monic
+equation $P(D)g=0$ with $P(0)=0$. Conversely, for such an equation
+one may use $\A=\operatorname{span}\{1,g',\ldots,g^{(s-2)}\}$, with
+the derivative list empty at order two. This gives the local model
+by the argument in Section~\ref{sec:model}.
+
+Reflection preserves the family exactly when $P(-z)=(-1)^sP(z)$.
+Indeed reflection replaces $D$ by $-D$, and two monic equations of
+order $s$ with the same kernel coincide by arbitrary initial data.
+Thus the invariant families come in pairs $D Q(D^2)$ and $D^2 Q(D^2)$
+for real monic $Q$ of degree $j$ at orders $2j+1$ and $2j+2$. The
+second normalized branch is the integral of the first. At orders three
+and four, $Q(z)=z+a$ yields polynomial, trigonometric or hyperbolic
+pieces according to whether $a$ is zero, positive or negative.
+
+Inclusion of one-interval spaces is equivalent to divisibility of the
+polynomials, by division with remainder and the same initial-data
+argument. Under reflection symmetry, inclusion at every successive
+order forces the monic linear quotient to be odd, hence equal to $z$.
+Starting from constants gives ordinary polynomials. Inclusion every
+second order permits any quotient $z^2+a$. These assertions concern
+the pieces. Continuity constraints change with the order.
+
+\section{Approximation and variance}\label{app:approx}
+We give the details for the wider model \eqref{eq:space}. Write $S$
+for ordinary splines of degree $s-1$ on the same knots with matching
+through order $s-2$ and $S_0$ for those whose initial derivatives
+through $s-2$ vanish. Then
+\[
+ V=\A+TS_0,\qquad f=p_f+TJ^s d.
+\]
+Indeed $T$ takes $(x-x_i)_+^{s-1}/(s-1)!$ to the corresponding
+translate of $G$. For histograms take $S_0=S=V$, $T=I$ and $p_f=f(0)$.
+Below $H$ is the largest cell width and $h_*$ the smallest.
+Constants may depend on the fixed family and target.
+
+\subsection{Polynomial approximation}
+We use two elementary estimates. For $z\perp S_0$ the function
+$F=(J^s)^*z$ vanishes at all knots and at one, and
+$F^{(s)}=(-1)^s z$. On any run of $s$ cells each derivative through
+$s-1$ has a zero by repeated Rolle. Integration from a zero and
+Cauchy--Schwarz, followed by summation over overlapping runs, give
+$\norm{F^{(s-j)}}_2\le C H^j\norm z_2$ for $1\le j\le s$.
+Consequently
+\begin{equation}\label{eq:mesh}
+ \dist(J^s v,S_0)\le C H^s\norm v_2,\qquad
+ \dist(u,S)\le C H^j\norm{u^{(j)}}_2\quad (u\in H^j).
+\end{equation}
+For the second bound use $z\perp S$, remove the initial Taylor
+polynomial and pair the integral remainder with $z$. The estimates
+are needed only once there are at least $s$ cells.
+
+A local version on an equal run of width $h$ per cell allows matching
+the target's derivatives through $s-2$ at both ends. Group the cells
+into sets of $s$ to $2s-1$ consecutive cells. On each start with the
+Taylor polynomial of degree $s-1$ at the left endpoint, then repair
+the right traces with truncated powers of degree $s-1$ at the last
+$s-1$ interior knots. Scaling by $h$, the matrix has rows of powers
+$1,\ldots,s-1$ of distinct positive distances, up to row factors.
+It is invertible. A required correction of derivative $j$ has magnitude
+at most $C h^{s-j-1/2}\norm{u^{(s)}}_{2,\mathrm{group}}$ by the integral
+remainder. Thus the norm of the error on the run is bounded by
+$C h^s\norm{u^{(s)}}_{2,\mathrm{run}}$. For $s=1$ use cell means.
+The same repair argument works for any fixed number of adjacent cells
+of comparable widths, with the scaled distances uniformly separated.
+
+\subsection{The leading residual}
+Define $B_0=1$, $B_j'=jB_{j-1}$ and $\int_0^1B_j=0$ for $j>0$.
+For a cell $I_i$ of length $h_i$ starting at $x_i$ write
+\[
+ b(x)=d_i h_i^s B_s((x-x_i)/h_i)/s!,\qquad x\in I_i .
+\]
+We first establish, for both $S$ and $S_0$, the residual description
+\begin{equation}\label{eq:shape}
+ (I-\Pi)J^s d=b+o_{L^2}(r^{-s}).
+\end{equation}
+
+\paragraph{Continuous positive design.}
+Here $h_i\asymp r^{-1}$, $rh_iq(x_i)\to1$ uniformly and adjacent
+width ratios tend uniformly to one. Initially assume $d$ continuous
+and put $d_i=d(x_i)$. Replacing $d$ by its step values costs
+$o(r^{-s})$ in projection residual by \eqref{eq:mesh}. Subtract $b$
+from the $s$-fold integral of the step function. What remains is a
+polynomial of degree below $s$ on each cell. Since $B_k(1)=B_k(0)$
+for $k\ge2$, the mismatch in derivative $j\le s-2$ at an interior
+knot is $o(r^{j-s})$ uniformly. Correct each mismatch to the right
+on $s-1$ cells using the reflected endpoint repair above. Near the
+right boundary use fictitious cells of the last width and restrict
+back to the interval. The repairs have bounded overlap and total
+norm $o(r^{-s})$. Enforcing the initial traces for $S_0$ costs
+$O(r^{-s-1/2})$.
+
+To see that $\norm{\Pi_S b}_2=o(r^{-s})$, integrate against a spline
+$z\in S$ by parts $s$ times per cell. Take the $s$-fold primitive
+\[
+ d_i h_i^{2s}\{B_{2s}((x-x_i)/h_i)-B_{2s}(0)\}/(2s)! .
+\]
+It vanishes at the endpoints and $z^{(s)}=0$ inside the cell.
+The coefficient mismatch multiplying a shared trace $z^{(j)}$ is
+$o(r^{-s-1-j})$ for $j\le s-2$. The polynomial trace bound
+$|z^{(j)}|\le C h_i^{-j-1/2}\norm z_{2,I_i}$ and Cauchy--Schwarz
+over cells give $o(r^{-s})\norm z_2$. The outer terms contribute
+$O(r^{-s-1/2})\norm z_2$. For $s=1$ cell means suffice. This proves
+\eqref{eq:shape}. For $d\in L^2$ take cell means $d_i$ instead.
+Approximation by continuous functions, \eqref{eq:mesh} and the
+uniform boundedness of $d\mapsto r^sb$ in $L^2$ justify the extension.
+In particular $r^{2s}\norm b_2^2\to C_s\int d^2q^{-2s}$.
+
+\paragraph{Block designs.}
+For \eqref{eq:block} let $d_i=\bar d_I=\av d$ on a whole pilot
+block $I$. Assume for now that
+\begin{equation}\label{eq:condition}
+ J_f(Q)=O(1),\qquad \int(d-\bar d)^2 Q^{-2s}\dd=o(1).
+\end{equation}
+Here $1/L\le Q\le 2L$ eventually, and $B L^a/r\to0$ for every fixed
+$a$. Every block contains a diverging number of intervals. Apply the
+local bound above to $J^s(d-\bar d)$ blockwise, matching endpoint
+traces. The scaled squared error is bounded by the second term of
+\eqref{eq:condition} times a constant. For $J^s\bar d$ there are no
+internal mismatches within a block. Repair both ends of each block
+to match the integrated function. By the same trace and primitive
+estimates, each of the squared repair norm and squared norm of the
+projection of $b$ onto the space broken at block boundaries is bounded
+by $C\sum_I|\bar d_I|^2 h_I^{2s+1}$, where $h_I=1/(rQ_I)$.
+After scaling this is $O((B/r)L^{2s+1}\norm d_2^2)=o(1)$.
+This proves \eqref{eq:shape} and, by block orthogonality,
+$r^{2s}\norm b_2^2=C_s\int d^2 Q^{-2s}+o(1)$.
+
+\subsection{Transfer to the translate space}
+For either design the residual $r^sb$ is bounded and weakly null
+by its zero cell means. Since $T-I$ is Hilbert--Schmidt, the competitor
+$p_f+T\Pi_{S_0}J^s d$ has residual $b+o_{L^2}(r^{-s})$.
+For a matching lower bound write $\Pi_Vf=p_f+a+Tw$ with $a\in\A$
+and $w\in S_0$. We can omit the following transfer for histograms.
+In the basis $a_j$ of $\A$ with initial traces $\delta_{ij}$ for
+$0\le i,j\le s-2$, write $a=\sum\eta_j a_j$. On the first cell of
+width $h$, the functions $a_j(ht)/h^j$ and $g(ht)/h^{s-1}$ converge
+uniformly to distinct scaled monomials. Inverting their Gram matrix
+and using $\norm{f-p_f}_{2,(0,h)}\le C h^s$ gives
+\[
+ |\eta_j|\le C(r^{-s}+h^s)h^{-j-1/2}.
+\]
+Both $rH$ and $(rh_*)^{-1}$ grow at most logarithmically. Moreover
+$T^{-1}a_j\in H^{j+1}$ since $T^{-1}$ commutes with $J$,
+$a_j=J^j(1+J a_j^{(j+1)})$ and $T^{-1}1=1-JT^{-1}g^{(s)}$.
+By \eqref{eq:mesh},
+$\norm{(I-\Pi_S)T^{-1}a}_2\le C\sum_j|\eta_j|H^{j+1}=o(r^{-s})$.
+Also $\norm{(I-\Pi_S)(T^{-1}-I)}_{\rm op}=o(1)$ by compactness
+and strong convergence of $\Pi_S$ to the identity. Apply $I-\Pi_S$
+to $J^sd=w+T^{-1}a+T^{-1}(f-\Pi_V f)$ to obtain the lower bound.
+Pythagoras for the competitor now gives
+\begin{equation}\label{eq:transfer}
+ (I-\Pi_V)f=b+o_{L^2}(r^{-s}).
+\end{equation}
+
+\subsection{Sampling cost}
+Let $M_v$ denote multiplication by $v$. On a block design take $U$
+to be the direct sum of the polynomial spline spaces on the blocks,
+allowing discontinuities across blocks. For a continuous design group
+successive cells into runs of about $\sqrt r$ cells instead. Write
+$B'$ for the number of runs or blocks. The projection onto $U$ differs
+from $\Pi_V$ in Hilbert--Schmidt norm by $O(\sqrt{B'})$. Indeed
+passing from $U$ to $S_0$ and adding $\A$ to $TS_0$ each change rank
+by $O(B')$ through inclusions. For the intervening pair of equal ranks,
+\[
+ \norm{\Pi_{S_0}-\Pi_{TS_0}}_{\rm HS}^2
+ =2\norm{(I-\Pi_{TS_0})\Pi_{S_0}}_{\rm HS}^2
+ \le 2\norm{I-T}_{\rm HS}^2 .
+\]
+All ranks are $O(rL)$. Cauchy--Schwarz bounds the trace error for
+bounded multipliers by $O(\sqrt{B'rL})=o(r)$.
+On each run the dimension is its cell count plus $s-1$. Freezing $f$
+there costs $o(r)$ in total since $|f(x)-f(y)|\le\norm{f'}_2|x-y|^{1/2}$.
+Consequently
+\begin{equation}\label{eq:trace}
+ r^{-1}\tr(M_f\Pi_V)=\int fQ\dd+o(1),
+\end{equation}
+with $Q=q$ for a continuous design. Equations \eqref{eq:exact},
+\eqref{eq:transfer} and \eqref{eq:trace} prove Theorem~\ref{th:oracle}.
+For a block design and $E_\delta=\{f\le\delta\}$, the same replacement
+in a localized trace gives
+\begin{equation}\label{eq:localtrace}
+ r^{-1}\tr(M_{\ind_{E_\delta}}\Pi_V M_f\Pi_V)
+ \le \int_{\{f\le2\delta\}} fQ\dd+o(1).
+\end{equation}
+Only blocks meeting $E_\delta$ contribute after replacement. Drop the
+indicator there and use uniform continuity for fixed $\delta>0$.
+All block estimates are uniform if the bounds in \eqref{eq:condition}
+hold uniformly.
+\input{learning}

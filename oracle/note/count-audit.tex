@@ -1,0 +1,345 @@
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=.94in]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\newcommand{\E}{\mathbb E}
+\newcommand{\Prob}{\mathbb P}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\eps}{\varepsilon}
+\newcommand{\tv}{\operatorname{TV}}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1.}\enspace}
+\begin{document}
+\begin{center}
+{\LARGE A check of the occupied-bin proof}\\[4pt]
+{\small Companion to \emph{How large can the oracle histogram be?}}
+\end{center}
+
+\section*{Verdict and scope}
+I find no counterexample or necessary change of exponent in the linear
+model. The argument below fills in the uniformity steps in the two
+Poisson lemmas. It is a mathematical review, without independent
+refereeing or a Lean verification.
+
+\topic{Claim under review}
+For $f(x)=1/2+x$ on $[0,1]$ write $L$ for realized integrated squared
+error and $m$ for the number of occupied bins. The upper bound applies
+to any measurable empirical histogram with $\E L=O(n^{-2/3})$.
+It gives $\E m=O(n^{2/3})$. For uniform grids the draft also bounds
+$\E\sup_G m^+_{n,G}$ at that order. The lower bound applies simultaneously
+to every minimizing partition on every grid of $G\ge Dn^2$ cells and
+to every unrestricted fit within $c n^{-3}$ of the infimum, on events
+of probability tending to one. It does not extend by this argument
+to arbitrary fits with the sharp leading risk.
+
+\topic{Where a proof could go wrong}
+The fitted curve and the marked intervals used to count contacts both
+depend on future observations. Applying a martingale inequality to
+this selected integrand would be invalid. We apply the inequality to
+a deterministic countable collection, then select one of its members
+pathwise. A second issue is that a proof for Brownian paths and a
+fixed positive tube radius would lose control at a single jump.
+Bass and Burdzy~\cite{bb} give a related Brownian result for H\"older
+exponent strictly above $1/2$. The energy condition used here yields
+only exponent $1/2$ directly. The additional information comes from
+the sum of the energies on disjoint intervals.
+
+\topic{Changes to the proof}
+Pages 2--5 give a self-contained reduction of the two probabilistic
+estimates to a discrete martingale bound. In particular,
+\begin{itemize}
+\item use a deterministic tail parameter and a measurable envelope,
+so that the supremum over curves never needs a measurability theorem,
+\item use mesh occupancy indicators in the martingale bound, since raw
+counts on a deterministic time cell are unbounded,
+\item control both time and jump masses with the same convex function,
+and fix the threshold shift before refining below one jump,
+\item replace the central limit theorem by a fourth moment inequality.
+\end{itemize}
+Page 6 checks the transfer to histograms and gives an elementary
+replacement for the Brownian support argument in the buffers.
+
+\newpage
+\section*{1. The only martingale input}
+Fix $0<\eps\le1$, let $N$ have Poisson rate $\eps^{-2}$, and set
+$Z(t)=\eps N(t)-t/\eps$ on $[0,1]$. We need only integrands $H(t)$
+given on finitely many deterministic intervals by a bounded piecewise
+continuous function of $Z(t-)$ with finitely many breaks, $|H|\le1$.
+The functions used below are piecewise linear or quadratic, or indicators.
+Define
+\[
+ M(H)=\eps\sum_{\tau} H(\tau)-\eps^{-1}\int_0^1 H\,dt,\qquad
+ V(H)=\int_0^1 H^2\,dt ,
+\]
+where the sum is over jump times. For $v,x>0$,
+\begin{equation}\label{bern}
+ \Prob\{|M(H)|>\sqrt{2vx}+2\eps x/3,\ V(H)\le v\}\le 2e^{-x}.
+\end{equation}
+
+\topic{Finite mesh}
+Divide time into $r$ equal cells $(t_i,t_{i+1}]$. Let $B_i$ indicate
+a nonempty cell, $q=1-\exp(-1/(r\eps^2))$ and $H_i$ use $Z(t_i)$
+with the rule for the cell's left end (right-hand time convention).
+The $B_i$ are independent of the past, including $H_i$.
+The martingale differences $\eps H_i(B_i-q)$ are bounded by $\eps$.
+Their summed conditional variance is
+\[
+ V_r=\eps^2q(1-q)\sum_i H_i^2\le r^{-1}\sum_i H_i^2 .
+\]
+The discrete Freedman inequality in the form of \cite[Thm.~1.1]{tropp},
+following \cite{freedman}, applied in both
+directions, gives \eqref{bern} for this sum with $V_r$ in place of $V$.
+Indeed $z=\sqrt{2vx}+2\eps x/3$ satisfies $z^2\ge2x(v+\eps z/3)$.
+
+\topic{Passage to the path}
+For fixed $\eps$, almost surely there are finitely many distinct jumps.
+Eventually each occupied mesh cell has one jump. No jump occurs at a
+deterministic time break or exactly at a state threshold $b$. The latter
+would require $\tau=\eps^2 k-\eps b$ for a pre-jump count $k$.
+Exclude these countably many deterministic times for all lists at once.
+Between jumps $Z$ has nonzero slope, so the time integrals are Riemann
+limits. Thus the martingale sums converge to $M(H)$ and $V_r\to V(H)$.
+Use $v+\delta$ first and let $\delta\downarrow0$, retaining the strict
+tail event. Equivalently, each path in the target event lies eventually
+in the mesh events for some positive slack $\delta$.
+The sums are bounded in absolute value by $\eps N(1)+1/\eps$,
+square integrable at fixed $\eps$. Hence $\E M=0$ and $\E M^2=\E V$.
+
+\topic{Oscillation}
+Apply the maximal version to $H=1$ on an interval of length $w$.
+The partial sums converge at mesh endpoints with error bounded by
+$|1/\eps-r\eps q|$ once there are no multiple jumps. Right continuity
+recovers the supremum. Thus oscillation is at most
+$C(\sqrt{wx}+\eps x)$ except with probability $2e^{-x}$.
+For general interval lengths use a mesh of that interval and its
+corresponding $q$. The same argument works for outward increments.
+
+\newpage
+\section*{2. Simultaneous bounds without a random index shortcut}
+Set $a_j=2^{-j}$, $\eps\le a_J<2\eps$. Write $e(u)=\int|u'|^2$
+for absolutely continuous $u$, and let $\mu=dt+\eps^2dN$.
+For a fixed path define the finite number
+\[
+ Q_*=1+\sup_{j\le J,\ e(u)\le1}
+   a_j^{-1}\mu\{|Z_- -u|\le a_j\}.
+\]
+No expectation of $Q_*$ will be taken. For any radius between $\eps$
+and 1 round upwards, losing at most a factor two. For time mass only,
+radii above 1 are harmless. We include $l$ extra dyadic levels below
+$J$ when needed, for a fixed nonnegative integer $l$. Constants may
+depend on $l$. Radii comparable to $a_j$ or larger can always be
+rounded up to at least $\eps$ at a cost bounded in terms of $l$.
+
+\topic{Deterministic approximation}
+At scale $a=a_j$ start with time cells of length $a$, bisecting while
+$\osc u>a/4$. For length $w$, Cauchy--Schwarz gives
+$(\osc_I u)^2\le w e_I(u)$. A terminal child has $w>a^2/32$
+since its parent failed the test. At most $64w/a^2$ terminal cells
+have length $w$, counting the two children of each failed parent.
+The same bound covers the $1/a$ initial cells. Each finer partition
+refines the preceding one because the tolerance decreases and all
+cells are dyadic.
+
+Round the first left-end value to the nearest multiple of $a/8$.
+Keep it until its error at a left endpoint exceeds $a/2$, then round
+again. The step approximation $v_j$ has error at most $3a/4$.
+Between updates $u$ has moved by at least $7a/16$. The change in
+rounded values is at most this actual movement plus $a/8$, so
+$\tv(v_j)\le2\tv(u)\le2$. Use the final cell's value at 1.
+
+\topic{Counting cells}
+Fix $y\ge1$. Except on an event of probability $Ce^{-y}$, all
+dyadic cells with $w\ge 2^{-2l}\eps^2/32$ have
+$\osc Z\le C_l y(1+|\log w|)\sqrt w$, by page 2 with
+$x=y+3(1+|\log w|)$ and summation over the $1/w$ cells per level.
+In particular $\|Z\|_\infty\le C_l y$.
+
+For fixed deterministic rules $g_j\in[0,1]$ agreeing with
+$\ind_{\{x>0\}}$ outside $[-C_l a_j,C_l a_j]$, form
+$H_j=g_j(Z_--v_j)$. A cell where $H_j-H_{j-1}$ is ever nonzero
+has $|Z_--u|\le C_l a$ somewhere, hence is entirely inside the tube
+of radius $C_l y(1+j)\sqrt w$. Boundary conventions do not affect
+the integrals. There are at most
+\[
+ C_l\min\{w/a^2,\ Q_*y(1+j)/\sqrt w\}
+\]
+such cells of length $w$. The geometric mean with weights $1/3,2/3$
+eliminates $w$. Summing over $O(1+j)$ levels bounds their total by
+$k\le C_l y(1+j)^2 Q_*^{2/3}a^{-2/3}$.
+
+\topic{A simpler interface for formalization}
+It suffices to assume a finite energy budget for disjoint increments.
+For every finite family of intervals $[s_i,t_i]$ with disjoint interiors
+and positive lengths, require
+\[
+       \sum_i\frac{|u(t_i)-u(s_i)|^2}{t_i-s_i}\le E .
+\]
+This implies continuity and $\tv(u)\le\sqrt E$ on the unit interval
+by Cauchy--Schwarz. For each failed parent choose two points witnessing
+its oscillation. Their disjoint increments give exactly the parent
+count used above. For the histogram, each summand after transforming
+time is $n(\int_I(H-f))^2/\int_I f\le 2n\int_I(H-f)^2$ on the
+corresponding physical interval $I$. This avoids inverse differentiation
+and any formal definition of a Sobolev space.
+
+\newpage
+\section*{3. Entropy, variance and the tube estimate}
+\topic{Enumerate before selecting}
+The previous page is deterministic on the oscillation event. For
+fixed $j,k,y$ enumerate lists of $k$ disjoint dyadic cells with
+$w\ge a^2/32$ and two constant rounded values on each, on the meshes
+$a/8$ and $a/4$. Retain values in $[-C_l(y+1),C_l(y+1)]$.
+This range suffices wherever the difference is nonzero. There are
+$O(a^{-2})$ possible cells and at most $C_l((1+y)/a)^2$ value pairs
+per cell. Thus the list count is bounded by
+$\exp(C_l k(1+j+\log(1+y)))$. Use the difference of the two fixed
+rules on the listed cells and zero elsewhere. These are exactly the
+finite-break tests of page 2. A selected list need only agree on the
+observed path. It need not be predictable as a selection.
+
+For every list apply \eqref{bern} at $v=1,1/2,\ldots,a$ with
+$x=y+C'_l k(1+j+\log(1+y))$. The sum of failure probabilities is
+at most $C_l e^{-y}$ since $\sum_{j\ge1,k\ge1}(j+1)e^{-2k(1+j)}$
+is finite. Empty lists have zero sum. On this common success event
+choose the active list from page 3. Its variance integral satisfies
+$V\le C_l Q_*a$, because the difference can only be nonzero inside
+the narrow tube, irrespective of how wide the retained cells are.
+The smallest available $v\ge V$ is bounded by $2V+a$. This handles
+also $V=0$. The empty base case is unnecessary at $j=0$ since there
+are at most a constant number of cells. Apply the same union bound
+to the full base list for $|u(0)|\le\|Z\|_\infty+3$, which covers all
+nonempty tubes.
+
+\topic{The powers}
+For $k\ge1$ we have $x\le C_l y^2(1+j)^3 Q_*^{2/3}a^{-2/3}$.
+For the selected compensated difference, the square-root term is
+at most $C_l y(1+j)^{3/2} Q_*^{5/6}a^{1/6}$. The linear term is
+at most $C_l y^2(1+j)^3 Q_*^{2/3}a^{1/3}$ since $\eps\le2^l a$.
+Writing $M_j=M(H_j)$, we obtain
+\begin{equation}\label{chain}
+ |M_j-M_{j-1}|\le C_l y^2(1+j)^3 Q_*^{5/6}2^{-j/6}.
+\end{equation}
+
+\topic{One identity pays for both measures}
+Take $l=0$. Use a convex $\phi$ with derivative rising linearly
+from 0 to 1 on $[-4a,4a]$ and constant derivative elsewhere.
+Put $D(x)=\phi(x+\eps)-\phi(x)-\eps\phi'(x)$ and
+$g_j=\phi'+D/(2\eps)$. For $X=Z-v_j$, expanding each jump and
+integrating the linear drift gives
+\[
+ \Delta\phi(X)=M_j+\tfrac12\int D(X_-)(dN+\eps^{-2}dt)+E_j,
+ \qquad |E_j|\le\tv(v_j).
+\]
+Indeed replacing $\phi'$ by $g_j$ in the compensated sum adds
+$\tfrac12\int D(dN-\eps^{-2}dt)$. Steps of $v_j$ occur away from
+jumps almost surely. Here $D$ is nonnegative, and is $\eps^2/(16a)$
+for $|X_-|\le2a$ since $\eps\le a$. This set contains the target tube.
+
+\newpage
+\section*{4. Closing the argument and forcing crossings}
+Since $\phi$ is 1-Lipschitz, the endpoint and step terms cost
+$O(1+\|Z\|_\infty)$. Summing \eqref{chain} gives
+$Q_*\le C y^2(1+Q_*^{5/6})$, hence $Q_*\le C' y^{12}$.
+Let $Y$ be the first positive integer $y$ for which both the
+oscillation and deterministic-list bounds hold. These are measurable
+events and $\Prob(Y>m)\le C e^{-m}$ by testing just level $m$.
+The envelope $Q=2C'Y^{12}$ works at all radii in Lemma 1, with
+uniformly bounded moments of every fixed order. This avoids any
+assumption that the random maximizer over the curves is measurable.
+
+\topic{Positive probability without a central limit theorem}
+Let $S=Z(1)_+-M(\ind_{\{Z_->0\}})$. The Poisson moment identities
+give $\E Z(1)=0$, $\E Z(1)^2=1$, $\E Z(1)^4=3+\eps^2\le4$.
+Interpolating the first and fourth moments yields
+$1\le(\E|Z(1)|)^{2/3}4^{1/3}$. Thus $\E S\ge1/4$ by page 2,
+and $\E S^2\le4$. Cauchy--Schwarz gives
+$\Prob(S>1/8)\ge1/256$. Take $s=1/32$, $p=1/2048$.
+Choose $B$ so $\Prob(Q+\|Z\|_\infty>B)\le p$.
+
+\topic{Order of choices}
+Fix $0<\theta<1/4$ with $4B\theta<s$. Fix $l$ so
+$a_{J+l}\le\theta\eps/4$. Now use the sign rule $\ind_{\{x>0\}}$
+at every level except $J+l$, where the rule is $\ind_{\{x>-\theta\eps\}}$.
+The constants in \eqref{chain} can depend on $l$ since this is now
+a fixed multiple of the last scale. Choose $y$ so failure costs at
+most $p$. On $Q+\|Z\|_\infty\le B$, the sum of \eqref{chain}
+over $j>j_0$ is at most $s$ for a sufficiently large fixed $j_0$.
+Take $\eta<a_{j_0}/16$, then $\eps$ small enough for $J>j_0$.
+The base approximation at $j_0$ is identically zero for every
+$\|u\|_\infty+\sqrt{e(u)}\le\eta$.
+
+\topic{Margins on both sides}
+For $v=v_{J+l}$, take $\phi(x)=(x+\theta\eps)_+$ and its left
+derivative $g$. With $X=Z-v$ the total jump remainder
+$\sum_\tau[\phi(X_-+\eps)-\phi(X_-)-\eps g(X_-)]$ is at least
+$S-s-2\|v\|_\infty-2\theta\eps-\tv(v)\ge2s$ on this event and
+$S>4s$, shrinking $\eta,\eps$ if necessary. A positive remainder is
+at most $\eps$ and requires $-2\eps\le Z_--u\le-3\theta\eps/4$.
+If $Z-u\le\theta\eps/2$ afterwards it contributes at most $2\theta\eps$.
+There are at most $2B/\eps$ such jumps by the tube bound. Their
+total is below $s$. This leaves at least $s/\eps$ jumps with both
+margins, simultaneously for all eligible curves. Any
+$\beta<\min(s,\theta/2)$ works. This proves Lemma 2.
+
+\topic{Quantifiers}
+One event works for every eligible curve at the given jump size.
+The constants are uniform in $\eps$, and the event itself may depend
+on $\eps$. No simultaneous assertion over an uncountable collection
+of jump sizes is used. The extra levels $l$ must be fixed before
+the tail cutoff $j_0$. In particular, the bound on $Q$ is obtained
+with $l=0$ before choosing the threshold shift.
+
+\newpage
+\section*{5. Checks on the rest of the proof}
+\topic{Upper bound}
+With $T=n^{1/3}$, $t=TF(x)$ and $u=T^2(A-F)$, the derivative is
+$T(H-f)/f$. Thus the energy is $n\int(H-f)^2/f\le 2nL$.
+Center each rescaled leaf at its own initial value of $Z$, subtracting
+the same constant from $u$. An occupied bin starting in a leaf either
+has its first pre-jump discrepancy in the tube or consumes $\eps$
+of downward movement there. One bin can straddle the left end.
+The charging inequality is valid even when a knot equals an observation,
+provided counts use $[l,r)$ and the discrepancy uses the left limit.
+At depth $j$ the selected-leaf estimate is
+$CT2^{-j/2}(T2^j)^{1/4}T^{3/4}=CT^2 2^{-j/4}$. It needs a fourth
+moment on each possible leaf and a first moment of the total energy,
+without any independence of the selected leaves.
+
+\topic{Local event without a functional limit}
+For a fixed time interval of length $b$ and a linear target increment
+of magnitude at most $M$, divide it into $K$ equal steps. On each,
+require the final increment within $\gamma/(8K)$ of the target step
+and the supremum of the absolute increment below $\gamma/8$.
+For $K$ large, the first event has probability at least $c/\sqrt K$
+uniformly for small jump size, by the Poisson mass formula and Stirling.
+Indeed the Poisson mean is $\lambda=b/(K\eps^2)$, the admissible
+integers lie within $C\sqrt\lambda$ of it and their number is at least
+$c\sqrt\lambda/\sqrt K$ for sufficiently small $\eps$ after fixing $K$.
+Each mass is at least $c'/\sqrt\lambda$. Failure of the second event
+costs $O(1/K)$ by the maximal bound. Choose $K$ first so $M/K<\gamma/8$
+and the difference is positive. The product over independent steps
+is positive uniformly for small $\eps$. The total path error is below
+$\gamma/2$. This also works for the random return height by independence
+and uniformity in the starting value.
+
+\topic{Lower bound}
+The split gain is $wz(ab-z)/(ab)$, with $z=A(x)-P_n[0,x)$.
+Forcing buffer knots uses the chord in physical $x$, with endpoint
+left limits. Choose the outward guard constant before the buffer length,
+then $d$, $\rho$, $\gamma$ and finally $n$. The rescaled central curve
+has energy $O(d^3)$ and supremum $O(\gamma/\sqrt d+\sqrt{L_0}d)$.
+Two robust crossings in one bin force a split. To avoid ambiguity at a
+jump use the last zero of the right-continuous discrepancy $A-P_n[0,x]$
+between them. Its linear rise has slope $H_0\le3$, so the proposed
+interval of split locations has width at least $\kappa/(3n^2)$.
+This proves sufficiency of the stated resolution. The block failure
+probability must be $o(n^{-1/2})$ before conditioning, which the
+logarithmic guards and independent color classes supply.
+
+\begin{thebibliography}{3}
+\small
+\bibitem{bb} R. Bass and K. Burdzy (2023). The supremum of Brownian local times on H\"older curves, II. arXiv:2307.13001.
+\bibitem{freedman} D. Freedman (1975). On tail probabilities for martingales. \emph{Ann. Probab.} 3, 100--118, Theorem 1.6.
+\bibitem{tropp} J. Tropp (2011). Freedman's inequality for matrix martingales. \emph{Electron. Commun. Probab.} 16, 262--270, Theorem 1.1.
+\end{thebibliography}
+\end{document}
+

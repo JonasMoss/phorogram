@@ -1,0 +1,316 @@
+# The universal Brownian histogram constant
+
+This supplements [the oracle limit](sharp-honest-oracle.md). All infima use
+arbitrary **finite** partitions. There need not be a finite minimizer.
+
+For a continuous path W on [0,T] let
+
+    B(P) = sum h_i³/12,       Q(P) = sum (Δ_i W)²/h_i,
+    V(P) = B(P)+Q(P).
+
+Write A(T) for the expectation of the infimum for standard Brownian motion
+and D(T) for the free version omitting the first and last Q charges (once
+if there is only one piece). The constant C in the histogram theorem satisfies
+
+    0.030004 < C ≤ 3/(2 cube_root(30)) = 0.48274469… .
+
+The simulation below suggests about 0.22. Its interval is probabilistic.
+The analytic bounds above require no simulation.
+
+## 1. Existence, bounded boundary error and a scaling identity
+
+Concatenation gives subadditivity of A. Cutting gives superadditivity of
+D, since extra boundary pieces lose their Q charges and splitting decreases
+B. Both are nonnegative and bounded above by 1+T³/12. Tiling with fixed
+blocks and one remainder therefore gives limits inf A(T)/T and sup D(T)/T.
+
+In fact **A(T)-D(T) is bounded uniformly in T**. For T≥4 take a measurable
+free partition within 1 of its infimum (rational internal knots suffice).
+Retain its knots in [1,T-1]. Repair each end up to the first retained knot
+from that end. If there are no retained knots repair the entire path once.
+A repaired length L≥1 contains an original piece of length at least
+(L-2)_+, because there are no knots in the intervening interior. For
+separate end repairs these credits come from disjoint pieces.
+
+From the corresponding endpoint take floor(L)-1 unit steps and one last
+step of length in [1,2). In coordinates from this end, the cost of the
+step starting at integer j is bounded by
+
+    U_j = 2/3 + sup_{0≤s≤2} |W(j+s)-W(j)|².
+
+Use the time-reversed increment process at the right endpoint and extend
+both beyond T if needed. Both have Brownian laws. The net repair cost is at most
+
+    sum_{j=0}^{floor(L)-1} U_j - (L-2)_+³/12
+    ≤ sum_{j≥0} (U_j-j)_+ + sup_{x≥1} [x²/2-(x-2)_+³/12].
+
+The random series has finite expectation by the reflection principle
+(or sum the identical marginal tail integrals using E U_0² < infinity).
+This bound allows the repair length to depend on the entire path. All
+remaining charges were already paid. Taking expectations proves the claim.
+In particular for some finite K and all T,
+
+    D(T)/T ≤ C = lim A(T)/T ≤ A(T)/T,     A(T)-D(T) ≤ K.
+
+This controls the order of boundary effects. It does not imply that the
+two finite-size biases cancel in their midpoint.
+
+**Cost shares.** For any b>0 the limiting expected minimum per time of
+bB+Q equals b^(1/3) C, by changing the time unit to b^(-1/3) and using
+Brownian scaling. For any sequence of partitions with E V/T→C, testing
+them in the b problem gives
+
+    b^(1/3) C ≤ liminf [E V/T + (b-1) E B/T].
+
+Taking b down to 1 from above and up to 1 from below squeezes E B/T
+to C/3, hence E Q/T→2C/3. This applies to either boundary convention. It
+also holds directly for the histogram oracle after multiplying its
+approximation error by b in the local limit proof. The derivative a in
+that proof becomes sqrt(b) a. The shares refer to expected costs, not to
+the number of bins.
+
+## 2. A constructive upper bound via Brownian bridge zeros
+
+On [0,T] subtract the endpoint chord of W. In rescaled time on [0,1]
+the residual divided by sqrt(T) is a standard bridge. Place knots only
+at its zeros. Every chord then has the same slope W(T)/T, so Q is
+W(T)²/T with expectation 1, no matter how many such knots we add.
+
+Approach the full zero set with finite nested subsets dense in it. The
+sum of cubed relative lengths decreases to the sum of cubed excursion
+lengths. To see this, write the sum as the integral over three independent
+uniform times of the indicator that all three lie in one piece. Almost
+surely the zero set has zero Lebesgue measure by Fubini. Monotone limits
+of these indicators give the claim. This is a pathwise competitor bound
+on the infimum, so no measurable choice of the dense subsets is needed.
+
+For 0<s<t<1 the probability that the bridge has no zero between s and t is
+
+    p(s,t) = (2/π) asin sqrt(s(1-t)/(t(1-s))).
+
+Indeed the bridge has the law (1-u)W(u/(1-u)); by reflection the
+probability for Brownian motion between times a<b is
+P(sqrt(a)|Z_1| > sqrt(b-a)|Z_2|) for independent standard normals,
+giving the formula by rotational symmetry. Equivalently
+
+    p(s,t) = integral_{0<g<s, t<d<1} dg dd /
+             [2π sqrt(g(1-d)) (d-g)^(3/2)].
+
+Differentiate in s and integrate in d to check the identity, using
+p(0,t)=0. Integrating over the min and max of three uniforms, or
+interchanging integrals, gives the expected sum of cubes as
+
+    integral_{0<g<d<1} (d-g)^(3/2) / [2π sqrt(g(1-d))] dg dd
+      = (1/2) integral_0^1 u^(3/2) du = 1/5.
+
+Consequently A(T)/T ≤ 1/T + T²/60. Minimize at T³=30 to get the upper
+bound. The improvement over deterministic equal spacing is a factor
+5^(-1/3) in this bound alone.
+
+## 3. A deterministic lower bound from sliding windows
+
+Fix r,t>0 and L=2r+t. Slide a window [x,x+L] inside [0,T]. Let G_x be
+the distance between the vertical ranges of W on its first and last
+r units, zero if they overlap. Set λ=9r²/32. If both strips contain
+knots, the polygonal interpolant of W at the knots has derivative p
+satisfying G_x² ≤ L integral_window p² by Cauchy-Schwarz. Thus
+
+    integral_0^{T-L} min(G_x²/L², λ) dx
+        ≤ Q + 2λ sum_i (h_i-r)_+ ≤ Q+B.
+
+The first bound uses Fubini and the measure of starts whose first or
+last strip lies in a single gap. The second uses
+max_h (h-r)_+/h³ = 4/(27r²). This holds simultaneously for all pinned
+partitions. Take infimum and expectation, divide by T, send T to infinity.
+
+By reversing the left strip from its inner endpoint, taking the independent
+middle increment and reflecting the right strip as appropriate, G_x has law
+
+    (sqrt(t) |Z_0| - sqrt(r)(|Z_1|+|Z_2|))_+
+
+for independent standard normals. The sign of the middle increment
+determines which one-sided maxima are needed. Conditional on that increment,
+both maxima have the half-normal law by reflection. Integrate the survival
+probability over v in [0,λ]. Jensen applied to the convex Gaussian upper
+tail on positive arguments gives
+
+    C ≥ integral_0^λ 2 Φbar((L sqrt(v)+2 sqrt(2r/π))/sqrt(t)) dv.
+
+With r=0.78, t=7.6 the right side exceeds 0.030004. The integrand is
+convex as a decreasing convex function of a concave function. Thus
+midpoint quadrature underestimates it. [Rational arithmetic](../sim/brownian_lower.py)
+checks 128 midpoints with upward-rounded square roots and an integrated
+even Taylor polynomial majorizing exp(-x²/2). It uses π>3.14159265.
+
+## 4. How to approximate the continuum without a guessed error exponent
+
+Consider finitely many optional sites (time, height), with fixed endpoints
+and strictly increasing times. Minimize V over subsequences containing
+the endpoints. The following estimates apply also to free costs.
+Write h,k for adjacent selected lengths, p,q for their slopes with a
+free slope set to zero. **At a minimum**
+
+    |p-q| ≤ (h+k)/2.
+
+Otherwise merging reduces the cost. The increase in B is hk(h+k)/4
+and the saving in Q is hk(p-q)²/(h+k) or more if a free end is involved.
+
+Move all interior site heights at speed at most ε. On an active partition
+the absolute rate of change of V is bounded by
+2ε sum |p-q| ≤ 2ε T. This applies to the minimum since there are finitely
+many smooth competitors. Thus the minimum per time changes by at most
+2ε under such a displacement over one unit of parameter time.
+
+Next move interior times by at most η, preserving order, interpolating
+linearly. At an active knot the time derivative has magnitude
+
+    |(h²-k²)/4 - (p²-q²)| ≤ h|p|+k|q|+|h²-k²|/2.
+
+Indeed express p+q as 2(hp+kq)/(h+k)+(k-h)(p-q)/(h+k) and use the
+slope bound. The sum of the derivative magnitudes is at most
+
+    2 sqrt(TQ) + sqrt(12 TB) ≤ 4 sqrt(TV).
+
+Thus sqrt(min V/T) changes by at most 2η. The estimate extends by
+limits to collapsing times inside groups, away from the endpoints:
+along a fixed selected subsequence, unequal heights at coincident times
+give infinite cost, equal heights can be combined with zero loss.
+There are finitely many subsequences, and all collapsed internal pieces
+are charged. The same proof works when several options share a time and
+only one can be used.
+
+**Range scheme.** Divide the time axis into cells of length h. At each
+midpoint offer all heights between the minimum and maximum of the path
+over its cell. Keep the two true endpoints. Denote the minimum per time
+by R, and the true optimum per time by U. Then
+
+    |sqrt(U)-sqrt(R)| ≤ h.
+
+To prove it, take increasing finite site sets dense in every open cell,
+including endpoints 0,T separately. Collapse their internal times to
+cell midpoints. Before collapse, the optima tend to the full infimum by
+continuity. Afterwards, the available heights become dense in each
+cell range by continuity and the intermediate value theorem. The time
+displacement is h/2. Finally replace each range by a finite net including
+both extremes, with successive distances at most d. For its cost G,
+
+    R ≤ G ≤ R+d.
+
+For the second inequality include the finitely many optimizing heights
+for R among the options, then move them to nearest net levels by at most
+d/2. The height estimate applies. In particular the continuum cost is
+between (sqrt((G-d)_+)-h)_+² and (sqrt(G)+h)², deterministically.
+These bounds apply to any continuous path, regardless of roughness.
+They are conservative for the tested grids.
+
+An alternative deterministic approximation proof uses ordinary point
+grids. Move heights in dense finite sets within each cell to the path
+value at its midpoint, then collapse times. This costs at most twice
+the maximum cell oscillation in cost per time and h in root cost.
+The expected maximum oscillation tends to zero for fixed T by Brownian
+continuity and integrable domination. Explicit tail bounds follow by
+reflection and a union bound. Thus finite Gaussian integration suffices
+in principle, without assuming any convergence law from the experiments.
+
+## 5. Numerical experiment and its uncertainty
+
+The [range optimizer](../sim/brownian_range.cpp) uses independent Brownian
+increments and conditional bridge extrema. For unit duration, condition
+on displacement x≥0 by reflecting if necessary. The upper maximum m
+satisfies P(max>m|x)=exp(-2m(m-x)), m≥x. To simulate the lower extreme
+given m use the absorbing heat kernel on (l,m) divided by the unrestricted
+kernel. With D=m-l this is
+
+    sum_{k integer} exp(-2 kD(kD+x)) - exp(-2(kD-l)(kD-l+x)).
+
+This follows by reflecting the Gaussian kernel in each barrier (the image
+sum has zero boundary values and the correct initial mass). Its m
+derivative divided by 2(2m-x) exp(-2m(m-x)) gives P(min>l|max=m,x).
+The implementation truncates the image sum and uses bisection. It uses
+floating point and pseudo-random draws, not interval-certified sampling.
+
+On N independent paths put S=sqrt(mean U), using either pinned or free
+costs. As a functional of all Brownian motions, S is 1/sqrt(NT)-Lipschitz
+under Cameron-Martin shifts. For fixed partitions this is the reverse
+triangle inequality for the combined Euclidean vector of square-root
+approximation costs and standardized increments, with shift norm bounded
+by the integrated squared derivatives via Cauchy-Schwarz. Taking infima
+preserves the bound. Equivalently first prove this on finite nested grids
+of Gaussian increments and pass to the limit by one-piece domination.
+
+Gaussian concentration gives either one-sided tail about E S at radius
+s=sqrt(2 log(40)/(NT)) probability at most 1/40. Gaussian Poincare gives
+Var(S)≤1/(NT). Applying a union bound to the needed two tails, using the
+range inequalities and the triangle inequality in RMS, gives this 95%
+interval under ideal sampling (bars mean averages over paths):
+
+    [ (sqrt((Gbar_free-d)_+)-h-s)_+²,
+      (sqrt(Gbar_pinned)+h+s)² + 1/(NT) ].
+
+Indeed D(T)/T=E S_free² ≥ (E S_free)², and A(T)/T=E S_pinned²
+≤ (E S_pinned)²+1/(NT). No correction extrapolating T is required.
+
+On 768 fresh paths with T=128, h=1/128, d=0.01 the two average grid
+costs are 0.215080 and 0.224996. The resulting interval rounds outward
+to [0.1904, 0.2410]. It includes discretization and horizon effects
+under the stated probabilistic assumptions. The midpoint 0.22004 is
+a descriptive estimate, with no unbiasedness claim. Neither a closed
+form nor three-decimal precision follows.
+
+### Reproduction from the oracle project root
+
+    g++ -Ofast -march=native -fopenmp -static sim/brownian_range.cpp -o range.exe
+    ./range.exe 0
+    ./range.exe 128 > sim/brownian_range.csv
+    ./range.exe 768 long > sim/brownian_long.csv
+    Rscript sim/brownian_bounds.R
+    python sim/brownian_lower.py
+
+The sampler check uses 200,000 draws. Observed mean minimum, maximum,
+squared range and probability of staying within [-1,1] were -0.79884,
+0.79782, 2.77642, 0.37092, respectively. Reference values are
+-sqrt(2/π), sqrt(2/π), 4 log 2, and about 0.37078. The short experiment
+uses separate seeds and compares grids on identical paths.
+
+## 6. Longer independent run
+
+The [1024 paired costs](../sim/brownian_precision.csv) give means of
+0.218573 (free) and 0.219910 (pinned). Their midpoint is 0.219242
+with Monte Carlo SE 0.000497. The mean gap is 0.001337 (SE 0.000044).
+The conservative 95% interval for C under ideal sampling is
+**[0.2075, 0.2262]**, rounded outwards. The midpoint is descriptive.
+Its standard error measures sampling variation alone. See the
+[full summary](../sim/brownian_precision_summary.csv). The 12-worker run
+took 1186.4 seconds on a local Intel Core i7-12700.
+
+This experiment fixes N = 1024 paths of duration T = 1024, time step
+1/256 and maximum height spacing 0.005. Each path uses both boundary
+conventions. The Monte Carlo standard error of the midpoint is the
+sample standard deviation of the paired midpoints divided by 32.
+[The analysis](../sim/brownian_precision.R) applies the same conservative
+interval as in Section 5. It checks completeness and sorts by path ID.
+
+The [parallel solver](../sim/brownian_precision.cpp) reuses the Brownian
+range sampler. It discards a predecessor time when the minimum previous
+cost plus the cubic charge and squared distance between the two height
+ranges divided by elapsed time already exceeds a feasible cost for
+every destination height, for both boundary conventions. The greatest
+distance between the two ranges' endpoints gives such an upper bound
+when used with the cheapest predecessor. A block can also be skipped
+using just its minimum previous cost and the smallest cubic charge.
+The first and last free edges receive their cubic charges only.
+
+From the oracle project root with Rtools45 and R on PATH, run in PowerShell
+
+    g++ -Ofast -march=native -fopenmp -static sim/brownian_precision.cpp -o ../.lake/bm_prec.exe
+    ../.lake/bm_prec.exe 1 1024 1024 256 .005 12 9400000 > sim/brownian_precision.csv
+    Rscript sim/brownian_precision.R
+
+Arguments are the first path ID, path count, duration, reciprocal time
+step, maximum height spacing, worker count and seed offset. The seed is
+the offset plus the path ID. Workers can run disjoint ranges on different
+machines. Keep one CSV header when combining them and use the same
+compiler and standard library for identical pseudo-random draws.
+The numerical check against the original optimizer used 36 paths at
+the earlier resolution and eight at the new resolution, with offset
+721000. The costs agreed to the 12 significant digits saved for each.
