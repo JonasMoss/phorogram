@@ -36,7 +36,7 @@ If $M\to\infty$, $M\le n^{1/12}$ and $M=O((nb^3)^{1/3})$, count and contents are
 
 **Remarks.**
 
-1. *Why $\int\sqrt f$.* When it is finite and $nb\to\infty$, it is the constant in the $L^1$ noise of a kernel estimate, $\mathbb E\|g_b-\mathbb Eg_b\|_1\asymp(nb)^{-1/2}\int\sqrt f$. The noise adds bins of at most the order
+1. *Why $\int\sqrt f$.* When it is finite, the tails are monotone, $b\to0$ and $nb\to\infty$, it is the constant in the $L^1$ noise of a kernel estimate, $\mathbb E\|g_b-\mathbb Eg_b\|_1\asymp(nb)^{-1/2}\int\sqrt f$. The noise adds bins of at most the order
 $$
 \sqrt{n/b}\int\sqrt f=n^{2/3}(nb^3)^{-1/6}\int\sqrt f,
 $$
@@ -103,7 +103,7 @@ $$
 $$
 with $C$ absolute. The exceptional probabilities are $O(n^{-D})$ for every $D$.
 
-*Proof.* First fix $b$ and $B$. This is the argument of PT with $f$ itself in place of the power $r^{-\alpha}$. Let $S=\pm[r,2r)$, $r=2^jR$, the last one clipped at $B$. Put
+*Proof.* First fix $b$ and $B$. This is the argument of PT with $f$ itself in place of the power $r^{-\alpha}$. Let $S=\pm[r,2r)$, $r=2^jR$, the last one clipped at $B$ but with the cells of the full shell. Put
 $$
 Q=C_0\max\{r f(\pm\tfrac r2),\ (1+\|f'\|_1)\,r\,e^{-r^2/(16b^2)},\ n^{-7/8}\}.
 $$
@@ -135,7 +135,7 @@ $$
 The local part is as in PT, "Summation and the local limit". The lower half and the good blocks are A, Theorem 4(a) and §6. They need (P) and (D) on bounded intervals, which hold almost surely and uniformly over $[b_1,b_2]$ by the proof of A, Theorem 2(b), with $\varphi_b*f'$ for the bias. A, Lemma 1, also needs $\sup_b\|g_b-f\|_2\to0$, which is Proposition 5(c). A, Lemma 8(a), covers the rest of $[-R,R]$, and A, §7, the contents.
 For Theorem 2(b) use Proposition 5(b).
 
-*At $nb^3=K$.* The proof of Proposition 6 uses $b\to0$ and $nb^3\ge1$ only. So with $R$ fixed the tails hold $O(n^{2/3})$ bins, and so does the region beyond $\sqrt{nb}$. The centre $[-R,R]$ is one more shell, with $Q$ a constant $C_f$. $\blacksquare$
+*At $nb^3=K$.* The proof of Proposition 6 uses $b\to0$ and $nb^3\ge1$ only. So with $R$ fixed the tails hold $O(n^{2/3})$ bins, and so does the region beyond $\sqrt{nb}$. The centre $[-R,R]$ is one more shell. There $V_S\le3\|f'\|_1$ and $\|\xi\|_{2,S}^2\le C_f/(nb)$, so it holds at most $C_{f,R}(n^{2/3}+\sqrt{n/b})$ bins. $\blacksquare$
 
 ## 4. Necessity of $\int\sqrt f<\infty$
 
@@ -169,7 +169,7 @@ Fix $x\in E$, $f_0=f(x)$, $\gamma=(f_0/(nb^3))^{1/2}=(f_0/K)^{1/2}$. So $|f'(x)|
 $$
 \frac{n\beta(y)^2}{|R|}\le\frac{CK\omega(y)^2}{|R|} .
 $$
-If $|y-x|\le\delta$, then by (4.1) $\omega(y)^2\le C(|y-x|+b)(f'(x)^2+o(1))$ and $|y-x|\le C|R|$, so this is at most $C\varepsilon_0f_0+CK\,o_\delta(1)$, with $o_\delta(1)\to0$ as $\delta\to0$. Choose $\delta$ first, so that this error is below $f_*$. If $|y-x|>\delta$, then $|R|\ge c\delta$ and $\omega(y)\to0$ uniformly as $n\to\infty$, so the term is $o(1)$. The noise part of $\zeta$ is as in A up to distance $b\log^2n$. Further out $\zeta_{\rm noise}^2\le CF b\log n/n$, which gives at most $CF/\log n=o(1)$.
+If $|y-x|\le\delta$, then by (4.1) $\omega(y)^2\le C(|y-x|+b)(f'(x)^2+o(1))$ and $|y-x|+b\le C|R|$, so this is at most $C\varepsilon_0f_0+CK\,o_\delta(1)$, with $o_\delta(1)\to0$ as $\delta\to0$. Choose $\delta$ first, so that this error is below $f_*$. If $|y-x|>\delta$, then $|R|\ge c\delta$ and $\omega(y)\to0$ uniformly as $n\to\infty$, so the term is $o(1)$. The noise part of $\zeta$ is as in A up to distance $b\log^2n$. Further out $\zeta_{\rm noise}^2\le CF b\log n/n$, which gives at most $CF/\log n=o(1)$.
 
 *Step 1.* The gain is at least $f_0(c\lambda^2-CB^2-C\lambda^2/\lambda-C)-o(1)>0$ for $\lambda$ large. A bin of infinite length is empty and does not meet $J$, except with probability $o(1)$.
 

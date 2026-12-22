@@ -21,7 +21,7 @@ By a separate agent, condensed. Proposition 5 and the refereed parts of [attainm
 ## Issues and what was done
 
 1. **Clipped last shell. Minor gap, matters for Theorem 4.** Comparisons beyond $B$ are not allowed if knots are free only up to $B$. *Repaired:* the cells of the full shell and their envelopes serve every $B$.
-2. **Free strengthening, adopted.** The minimum with $K^2$ in Proposition 7 was superfluous. So the dichotomy holds at **fixed** $K$, and the half with $\int\sqrt f=\infty$ needs no monotone tails.
+2. **Free strengthening, adopted.** The minimum with $K^2$ in Proposition 7 was superfluous. So the dichotomy holds at **fixed** $K$, and the half with $\int\sqrt f=\infty$ needs no monotone tails, only $f'\in L^1$.
 3. **$C$ against $C_D$ in (3.1).** Cosmetic. *Repaired.*
 4. **"Extra bins".** Proposition 6 bounds the tail count, not the excess over $\kappa I(f)n^{2/3}$. The bias also moves the count, by $o(n^{2/3})$ without a rate. *Reworded.*
 5. **$L^1$ noise** needs $\int\sqrt f<\infty$. *Repaired.*
@@ -33,6 +33,12 @@ By a separate agent, condensed. Proposition 5 and the refereed parts of [attainm
 * The subdivision sum, the stopping rule, Rosenthal, de-Poissonization, and the Bousquet exponents. The tolerance is tight at $B=n^{2/3}$.
 * *The key step in Proposition 7.* The bias of $\zeta$ contributes $CK\omega^2/|R|$, and on $U_K$ the bound $Kf'^2\le\varepsilon_0f$ cancels $K$.
 * Long bins, bins with the far end where $f$ is large or zero, step 5, the tiles and independence classes, the diagonal choice.
-* Numerically: $\mathrm{TV}_S$, $P(S)$ and $\sigma^2$ stay below $0.6$ of their bounds for the normal, triangular, $e^{-x^4}$ and Cauchy densities. $\sqrt{nb}\,\|g_b-\mathbb Eg_b\|_1$ at $n=10^3,10^4,10^5$ is $0.90,0.99,1.05$ for the normal and $2.5,2.8,3.3$ for the Cauchy, one sample each.
+* Numerically: $\mathrm{TV}_S$, $P(S)$ and $\sigma^2$ stay below $0.6$ of their bounds (with $C_0=1$, without the floor $n^{-7/8}$) for the normal, triangular, $e^{-x^4}$ and Cauchy densities. $\sqrt{nb}\,\|g_b-\mathbb Eg_b\|_1$ at $n=10^3,10^4,10^5$ is $0.90,0.99,1.05$ for the normal and $2.5,2.8,3.3$ for the Cauchy, one sample each.
 
 Bin counts were not simulated.
+
+## Second reading
+
+The strengthened Theorem 3 and all repairs in sections 3 and 4 were reread and found **correct**, with one exception. In Remark 1 the relation for the $L^1$ noise also needs monotone tails and $b\to0$.
+*Example:* disjoint bumps at $x=k$ with mass $\asymp k^{-1.9}$ and width $\asymp k^{-0.9}$ have $\int\sqrt f<\infty$ and $f\in H^1$, but for $b\to0$ slowly the noise is much larger than $(nb)^{-1/2}$. *Repaired.* Three clarifications were also made. The equivalence of (T) and $\int f^{2/3}|x|^{-1/3}<\infty$ in Remark 3 was quoted, not rechecked.
+A second attempt to break the dichotomy at $b=(K/n)^{1/3}$ failed.
