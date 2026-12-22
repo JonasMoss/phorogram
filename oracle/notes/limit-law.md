@@ -1,6 +1,7 @@
 # One formula for the bin count at every bandwidth
 
-**Status.** Written proof, read by two independent referees (reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md)): no error that changes a statement. Their three gaps and all minor points are repaired here. The repairs have not had a second reading. In sections 1, 3 to 9 $K$ is the limit of $nb^3$, in the pairs $(K,u)$ it is a set of knots.
+**Status.** Written proof, read by two independent referees (reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md)): no error that changes a statement. Their three gaps and all minor points are repaired here. The repairs had a second reading by a third referee ([F](../reviews/limit-law-referee-F.md)), whose wording changes are made here. 
+In sections 1 and 3 to 9 $K$ is the limit of $nb^3$. In section 2, in $(K,u)$, $s_K$, "in $K$", "on $K$" and "off $K$" it is a set of knots.
 A = [attainment.md](attainment.md), L = [limit-theorem.md](limit-theorem.md), MC = [mean-constant.md](mean-constant.md), OR = [one-rule.md](one-rule.md), PT = [pilot-tail-upper.md](pilot-tail-upper.md), TS = [tube-scaling.md](tube-scaling.md).
 
 $g_b$ is the Gaussian kernel estimate from the sample, reflected at both ends on $[0,1]$. A *fit* is a histogram with empirical bin masses, arbitrary real knots, and $\int(H-g_b)^2$ within $\tau_n$ of its infimum. $m$ counts occupied bins. "Uniformly" means over all fits.
@@ -11,7 +12,7 @@ $g_b$ is the Gaussian kernel estimate from the sample, reflected at both ends on
 $$
 \Phi(s)\sim\kappa\,s^{1/6}\quad(s\to\infty),
 $$
-$\kappa$ the constant of the oracle count (MC, Theorem 3), such that for **every** density $f\in H^1[0,1]$ and every deterministic bandwidth with $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$ (and $b\le n^{-\delta}$ if $f$ is uniform)
+$\kappa$ the constant of the oracle count (MC, Theorem 1), such that for **every** density $f\in H^1[0,1]$ and every deterministic bandwidth with $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$ (and $b\le n^{-\delta}$ if $f$ is uniform)
 $$
 \boxed{\ m\ \sim\ \sqrt{\frac nb}\int_0^1\sqrt f\;\Phi\Bigl(\frac{nb^3f'^2}{f}\Bigr)dx\ } \tag{1.1}
 $$
@@ -132,7 +133,7 @@ $$
 $$
 n\int(H-g)^2dx=\int f\,(u'-\pi)^2dt. \tag{3.1}
 $$
-$C$ may depend on $f$, $\sup K_n$ and $\delta$. "Almost surely" statements come from Borel–Cantelli. In the Poisson model failure probabilities are $O(n^{-D})$ for every $D$, and conditioning on $N=n$ costs $C\sqrt n$.
+$C$ may depend on $f$, $\delta$ and, if $f$ is not uniform, on $\sup K_n$. "Almost surely" statements come from Borel–Cantelli. In the Poisson model failure probabilities are $O(n^{-D})$ for every $D$, and conditioning on $N=n$ costs $C\sqrt n$.
 
 With $nb^3$ bounded take $\delta<\frac13$, without loss.
 
@@ -169,14 +170,14 @@ $$
 $$
 \frac{\omega_J^2}{|J|}-|J|(\bar g_J-H_0)^2. \tag{3.5}
 $$
-Suppose a bin $[l,r)$ covers $Q=[t_0+R,t_0+2R]$. Cut out the middle third $Q'$ of $Q$ as bins $J$ of equal $t$-length close to $h_0$, a large constant chosen below. By (3.5) and (3.4), $n$ times the change is at most $f(x_0)(-(1-\epsilon)\mathcal G+\epsilon O_P(1)+o(1))$ for every $\epsilon>0$ (use $(x+o)^2\ge(1-\epsilon)x^2-o^2/\epsilon$, as $H_0$ is arbitrary), plus the noise terms $n\omega^2/|\cdot|$ of the two remaining parts, where
+Suppose a bin $[l,r)$ covers $Q=[t_0+R,t_0+2R]$. Cut out the middle third $Q'$ of $Q$ as bins $J$ of equal $t$-length close to $h_0$, a large constant chosen below. By (3.5) and (3.4), $n$ times the change is at most $f(x_0)(-(1-\epsilon)\mathcal G+\epsilon\mathcal N+o(1))$, $\mathcal N=\sum_J(\Delta_J\zeta^\circ)^2/h_0$, for every $\epsilon>0$ (use $(x+o)^2\ge(1-\epsilon)x^2-o^2/\epsilon$, as $H_0$ is arbitrary), plus the noise terms $n\omega^2/|\cdot|$ of the two remaining parts, where
 $$
 \mathcal G=\inf_{c,a}\sum_Jh_0\Bigl(\frac1{h_0}\int_J\pi^\circ-c-a\,t_J\Bigr)^2-\sum_J\frac{(\Delta_J\zeta^\circ)^2}{h_0},
 $$
 $t_J$ is the midpoint, $\pi^\circ=(g-k_b*f)/(\varepsilon f)$ and $\zeta^\circ=\varepsilon(N-n\!\int\!g)+\varepsilon n\int(k_b*f-f)$ are the noise parts. The free slope $a$ absorbs the slope of $f$.
 
 *$\mathcal G$ is large.* For fixed $R$ the pair $(\pi^\circ,\zeta^\circ)$ near $t_0$ has the Brownian limit $((\varphi_\beta*W)',W-\varphi_\beta*W)$, $\beta=f(x_0)$, $\varphi_\beta$ the $N(0,\beta^2)$ density (step 1 of Proposition 7). There $\mathbb E(\Delta_J\varphi_\beta*W)^2=h_0-O(\beta)$ and $\mathbb E(\Delta_J\zeta)^2=O(\beta)$. **Following the pilot by long bins gains one unit per bin.**
-The infimum over $c$ and $a$ removes $O(1)$ in mean, because $h_0^{-1/2}(\Delta_J\varphi_\beta*W)_J$ is a stationary sequence with spectral density bounded by a constant. For $h_0$ large the ergodic theorem gives $\mathcal G\ge R/(10h_0)$ with probability tending to one as $R\to\infty$, uniformly in $\beta\in[f_0,1/f_0]$, by scaling.
+The infimum over $c$ and $a$ removes $O(1)$ in mean, because $h_0^{-1/2}(\Delta_J\varphi_\beta*W)_J$ is a stationary sequence with spectral density bounded by a constant. For $h_0$ large the ergodic theorem gives $\mathcal G\ge R/(10h_0)$ with probability tending to one as $R\to\infty$, uniformly in $\beta\in[f_0,1/f_0]$, by scaling. In the same way $\mathcal N\le R/h_0$ with probability tending to one. Take $\epsilon\le\frac1{20}$.
 
 *The remaining parts.* Let $l'$ be the left end of $Q'$. The left part has length at least $cRb$ in $x$, and $n\omega^2/|\cdot|=b\,(\zeta(l')-\zeta(l))^2/|l'-l|$, $\zeta=\zeta^\circ-\varepsilon n\int(k_b*f-f)$.
 
@@ -224,7 +225,7 @@ $$
 $$
 exists. $|\omega_s(a)-\Phi(s)|\le C_{s_0}a^{1/14}$ for $s\le s_0$, $a\le1$. $\Phi$ is continuous and positive, and $\Phi(s)/s^{1/6}\to\kappa$.
 
-*Proof.* *Existence.* Let $f=(\alpha+\sigma x)^2$ on $[0,1]$ with $\int f=1$, $0\le\sigma\le1$, $\alpha>0$. Then $f'^2/f=4\sigma^2$ **is constant**. With $K=s/(4\sigma^2)$ Proposition 7 gives ground states for $\mu=\sqrt s$. For $s=0$ take the uniform density. $u_\mu$ is a function of $W$ that commutes with shifts, because the problem is invariant under shifts up to an affine change of $\theta'$ that is the same for all partitions. So $(W,u_\mu)$ is stationary and ergodic.
+*Proof.* *Existence.* Let $f=(\alpha+\sigma x)^2$ on $[0,1]$ with $\int f=1$, $0\le\sigma\le1$, $\alpha>0$. Then $f'^2/f=4\sigma^2$ **is constant**. With $K=s/(4\sigma^2)$ Proposition 7 gives ground states for $\mu=\sqrt s$. For $s=0$ take the uniform density. $u_\mu$ is a function of $W$ that commutes with shifts, because the problem is invariant under shifts up to one constant added to both $Y'$ and $\theta'$, which changes no cost. So $(W,u_\mu)$ is stationary and ergodic.
 
 *Energy.* For $p<q$ in $K$, $q-p\ge3$, compare with the integers in $[p+1,q-1]$ and $p,q$. By (2.1) the cost is at most $\sum_j\xi_j+C\mu^2(q-p)$, where $\xi_j$ is a stationary sequence with finite mean (squared oscillations of $\zeta$ and $\overline W'$ near $j$). Divide by $q-p\to\infty$. By the ergodic theorem, for nonnegative functionals whose mean may be infinite beforehand,
 $$
@@ -241,7 +242,7 @@ With (5.1) this gives the limit and the uniform bound.
 $$
 -\sum_Jh_0\Bigl(c-\mu t_J-\frac{\Delta_J\overline W}{h_0}\Bigr)^2+\sum_J\frac{(\Delta_J\zeta)^2}{h_0}+\sum_{\text{2 ends}}\frac{(\Delta\zeta)^2}{|\cdot|}.
 $$
-Replace the first sum by its infimum over $c$ and $\mu$. Then everything depends on $W$ only. As in Lemma 6 the first two sums are at most $-R/(10h_0)$ with probability tending to one, and the ends give at most $C(W)\log^2R/R$, as $\zeta$ is a stationary Gaussian process. So the probability of no knot in $Q$ tends to zero, **uniformly in $\mu\in\mathbb R$**. As in step 4, limits are ground states for $\mu$. By Theorem 3 $(W,u_{\mu_j})\Rightarrow(W,u_\mu)$. So $\omega_{s_j}(a)\to\omega_s(a)$ for fixed $a$, and $\Phi$ is continuous by the uniform bound.
+Replace the first sum by its infimum over $c$ and $\mu$. Then everything depends on $W$ only. As in Lemma 6 the first two sums are at most $-R/(10h_0)$ with probability tending to one, and the ends give at most $C(W)\log^2R/R$, as $\zeta$ is a stationary Gaussian process. (Each end part has length at least $R/3$.) So the probability of no knot in $Q$ tends to zero as $R\to\infty$, **uniformly in $\mu\in\mathbb R$**. The same holds for $[-2R,-R]$. As in step 4, limits are ground states for $\mu$. By Theorem 3 $(W,u_{\mu_j})\Rightarrow(W,u_\mu)$. So $\omega_{s_j}(a)\to\omega_s(a)$ for fixed $a$, and $\Phi$ is continuous by the uniform bound.
 
 *Large $s$.* Scale to curvature one: $\widetilde W(r)=\mu^{1/3}W(\mu^{-2/3}r)$, $\tilde u$ likewise. The kernel is now $\varphi_{B}$ with $B=\mu^{2/3}\to\infty$, and
 $$
@@ -251,10 +252,12 @@ The slope $(\varphi_B*\widetilde W)'$ of the target has variance of order $1/B$,
 
 *Positivity.* OR, Proposition 7, is stated on $\mathbb R$ with an absolute $\varepsilon_0$. Its proof gives more:
 
-(5.3) *Let $f=(\alpha+\sigma x)^2$ on $[0,1]$ as above, $\varepsilon_0<\infty$ and $K\ge1$ with $Kf'^2/f=4\sigma^2K\le\varepsilon_0$. For fits of the reflected pilot with $nb^3\to K$, $m\ge\frac{c_0}2K^{-1/6}n^{2/3}\int\sqrt f$ with probability tending to one, $c_0=c_0(\varepsilon_0)>0$.*
+(5.3) *Let $f=(\alpha+\sigma x)^2$ on $[0,1]$ as above, $\varepsilon_0<\infty$ and $K\ge1$ with $Kf'^2/f=4\sigma^2K\le\varepsilon_0$. For fits of the reflected pilot with $nb^3\to K$ and $\tau_n=o(n^{-7/3})$, $m\ge\frac{c_0}2K^{-1/6}n^{2/3}\int\sqrt f$ with probability tending to one, $c_0=c_0(\varepsilon_0)>0$.*
+
+Notation of A, Theorem 5, and OR, Proposition 7: $x$ is the place of the tilt, $f_0=f(x)$, $\lambda$ the size of the tilt, $B$ the noise constant in A (8.2). $\theta_0\in(0,\frac12)$ is small.
 
 * *$\varepsilon_0$.* There $\gamma=(f_0/K)^{1/2}$ and $|f'|\le\sqrt{\varepsilon_0}\gamma$. Replace $B$ by $B+\sqrt{\varepsilon_0}$. The bias part of $n\zeta^2/|R|$ is at most $C\varepsilon_0f_0+o(1)$, and the gain in its step 1 is $f_0\{c\lambda^2-C(B^2+\varepsilon_0)-C\lambda-C\varepsilon_0\}$, positive for $\lambda\ge\lambda(\varepsilon_0)$. In the other steps the drift is at most $(B+\sqrt{\varepsilon_0})\lambda^{-1/3}$, and $g'\ge\frac12\lambda\gamma$ on the tilted stretch. The tilt costs a factor $\exp(C\lambda^5)$, independent of $n$, $K$ and $f$.
-* *$[0,1]$.* Take points $x\in[\theta,1-\theta]$. The tilt lives within $2\lambda b$ of $x$. The far ends of a bin enter only through $\zeta=P_n-\int g$. With the even extension of $f$, which is in $H^1_{loc}$, the same bounds hold, and $\zeta(0)=\zeta(1)=0$. A small $\theta$ costs the factor $\frac12$.
+* *$[0,1]$.* Take points $x\in[\theta_0,1-\theta_0]$. The tilt lives within $2\lambda b$ of $x$. The far ends of a bin enter only through $\zeta=P_n-\int g$. With the even extension of $f$, which is in $H^1_{loc}$, the same bounds hold, and $\zeta(0)=\zeta(1)=0$. A small $\theta_0$ costs the factor $\frac12$.
 
 For $0<s\le\varepsilon_0$ take $\sigma$ so small that $K=s/(4\sigma^2)\ge1$. By section 7, which does not use positivity, $m/n^{2/3}\to K^{-1/6}\Phi(s)\int\sqrt f$. So $\Phi\ge c_0(\varepsilon_0)/2$ on $(0,\varepsilon_0]$, and at $0$ by continuity. $\square$
 
@@ -318,7 +321,7 @@ It remains to show that few bins contain more than one element of $\mathcal C$. 
 
 *Long pieces*, of $t$-length at least $\eta/2$: at most $2M/\eta=o(M/\varepsilon)$, because pieces are disjoint.
 
-*Short pieces with $|\Delta(v)|>\eta\lambda_nw$ for all $v\in[x_1,x_2]$.* $\Delta$ has one sign there. Let it be positive. Take the last zero of $X$ in $(x_1,x_2)$ and go to its right. $X$ falls from $0$ to below $-\vartheta\varepsilon$ before $x_2$, and no observation comes before that, since it would force a later zero. So there is a point $v$ with $\int_{-\infty}^vH-P_n(-\infty,v)=z:=\kappa_0\lambda_nn^{-2}$ for every constant $\kappa_0$, as soon as $\kappa_0\lambda_n/n=\kappa_0(nb)^{-3/2}<\vartheta$. If $\Delta<0$ use the first zero and the points to its left, with $z<0$.
+*Short pieces with $|\Delta(v)|>\eta\lambda_nw$ for all $v\in[x_1,x_2]$.* $\Delta$ has one sign there. Let it be positive. Take the last zero of $X$ in $(x_1,x_2)$ and go to its right. $X$ falls from $0$ to below $-\vartheta\varepsilon$ before $x_2$, and no observation comes before that, since it would force a later zero. So there is a point $v$ with $\int_{-\infty}^vH-P_n(-\infty,v)=z:=\kappa_0\lambda_nn^{-2}$ for every constant $\kappa_0$, as soon as $\kappa_0\lambda_n/n=\kappa_0(nb)^{-3/2}\le\vartheta/2$, that is for all large $n$. If $\Delta<0$ use the first zero and the points to its left, with $z<0$.
 The distances from $v$ to the ends of $\mathcal P$ are at least $(\vartheta-n|z|)/(C_0n)\ge\vartheta/(2C_0n)$. By A (2.3) the cut at $v$ lowers the loss by $2|z||\Delta|-z^2w/(a_1a_2)$, $a_1a_2\ge\vartheta^2/(2C_0^2n^2)$ (one distance is at least $\vartheta/(C_0n)$). With $\kappa_0=\eta\vartheta^2/(2C_0^2)$ this is at least $|z|\eta\lambda_nw\ge c\,\lambda_n^2n^{-3}=c\,n^{-4}b^{-3}$, $c=c(\eta,\vartheta,C_0)>0$. Gains add up, so there are at most $Cn^4b^3\tau_n$ such pieces. Divided by $\sqrt{n/b}$ this is $C(nb)^{7/2}\tau_n\to0$ by the condition on $\tau_n$. (If $nb^3\le C$ then $(nb)^{7/2}\le Cn^{7/3}$.)
 
 *Short pieces with $|\Delta(v)|\le\eta\lambda_nw$ for some $v$.* $\Delta(v)=\int_{\mathcal P}g'k$ with $k\ge0$ and $\int k=w/2$. So $|g'|\le2\eta\lambda_n$ at some point of $\mathcal P$. Cut $V_h$ into cells of $t$-length in $[\eta/2,\eta]$. $\mathcal P$ contains a point of $G$ and meets at most two cells. Let $\mathcal F_0$ be the set of cells that contain a point of $G$, or are next to one that does, and on which $\min|g'|\le2\eta\lambda_n$. Let $\mathcal F$ be $\mathcal F_0$ with all neighbours. Then $\mathcal P\subset\bigcup\mathcal F$, and $\mathcal P$ contains a jump counted in $S_{\bigcup\mathcal F}(u)$.
