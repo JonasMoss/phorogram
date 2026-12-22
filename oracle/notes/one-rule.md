@@ -228,6 +228,6 @@ The order is right while $n/b$ varies by a factor of 160. The ratio may still be
 
 ## 7. Open
 
-1. *A limit law at $nb^3\to K$.* The local problem has a Brownian limit, so I expect $m/n^{2/3}\to\int(f|f'|)^{1/3}\Psi(Kf'^2/f)\,dx$ with one universal $\Psi$, $\Psi(\infty)=\kappa$ and $\Psi(t)\asymp t^{-1/6}$ at $0$. This has the same form as the grid law. It would contain Theorem 3 and should show that $nb^3\to\infty$ is necessary for the oracle count.
+1. *A limit law at $nb^3\to K$.* Proved in [limit-law.md](limit-law.md), in the form $m\sim\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)\,dx$. It contains Theorem 3 for $K<\infty$. Whether $nb^3\to\infty$ is necessary for the oracle count is still open.
 2. *Tails that are not monotone.* Section 3 should work if $\sum_k\|f\|_{\mathrm{BV}[k,k+1]}^{1/2}<\infty$, where $\|f\|_{\mathrm{BV}}$ is supremum plus variation. For monotone tails this is $\int\sqrt f<\infty$. Not written.
 3. *Grids.* For the grid of the paper the same reasoning, with the local count $n^{4/15}G^{1/5}(g'^2/f)^{4/15}$, predicts an excess of order $n^{4/15}G^{1/5}(nb^3)^{-4/15}\,|\{|x|\le M,\ nfb>1\}|$. **Length replaces $\int\sqrt f$.** For the normal the length is $O(\sqrt{\log n})$, so $b=n^{-1/3}\log(en)$ should keep the order $n^{7/20}$. Heuristic.

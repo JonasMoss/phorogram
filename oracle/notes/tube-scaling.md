@@ -1,6 +1,6 @@
 # Tube counts with two scales
 
-**Status.** Written proof, not refereed. Used in [limit-law.md](limit-law.md).
+**Status.** Written proof. Sections 0 to 6 and section 7 have each been read by one referee (reports [D](../reviews/limit-law-referee-D.md), [C](../reviews/limit-law-referee-C.md)), without an error that matters. Sections 8 and 9 are commentary and were not refereed. Used in [limit-law.md](limit-law.md).
 
 Restatement of L (limit-theorem.md) sections 3 and 7, attainment.md Lemma 5 and section 7, and mean-constant.md section 3, with the time scale separated from the jump scale.
 
