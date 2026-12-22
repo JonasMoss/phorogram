@@ -3,7 +3,9 @@
 **Working proof, awaiting review.** The question here is joint attainment
 on a known compact interval. The inputs are [attainment, Theorem 1](attainment.md)
 and the [compact oracle risk argument](one-rule.md#2-the-bandwidth).
-The conclusions below are conditional on those inputs.
+The conclusions below are conditional on those inputs. The
+[Lean plan](general-pilots-lean.md) separates the pilot estimates from
+the sharp histogram theorems they use.
 
 The simplest recipe is to estimate the density by any method that beats
 the histogram's squared error rate. Project that estimate once onto
