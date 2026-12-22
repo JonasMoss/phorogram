@@ -147,7 +147,7 @@ $$
 in probability, uniformly over the fits, and the contents are Borel. $\Phi:[0,\infty)\to(0,\infty)$ is continuous and independent of $I$, $f$ and $b$, with $\Phi(s)\sim\kappa s^{1/6}$ as $s\to\infty$.
 * If $\int_I\sqrt f=\infty$ and $nb^3$ is bounded, then $m\sqrt{b/n}\to\infty$ almost surely, also without monotone tails.
 
-Other boundary corrections do not change the law. Other kernels change only $\Phi$, for bounded $nb^3$. Kernels whose width depends on the place change the weights: beta and gamma kernels are in [asymmetric-kernels.md](asymmetric-kernels.md) (written, not refereed).
+Other boundary corrections do not change the law. Other kernels change only $\Phi$, for bounded $nb^3$. Kernels whose width depends on the place change the weights: beta and gamma kernels are in [asymmetric-kernels.md](asymmetric-kernels.md) (read by one referee, repairs not reread).
 
 *Status.* **Refereed**: [limit-law.md](limit-law.md), reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md), [F](../reviews/limit-law-referee-F.md) for $[0,1]$ and $nb^3\to K$, [E](../reviews/limit-law-referee-E.md), [G](../reviews/limit-law-referee-G.md) for the rest. Repairs are made. The half-line with $nb^3\to\infty$ (section 11) is written and not refereed. Not in Lean. The two scales in the tube lemmas are treated in [tube-scaling.md](tube-scaling.md).
 
