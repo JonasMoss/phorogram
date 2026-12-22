@@ -146,7 +146,7 @@ m\sim\sqrt{\frac nb}\int\sqrt f\;\Phi\Bigl(\frac{nb^3f'^2}f\Bigr)dx
 $$
 in probability, uniformly over the fits, and the contents are Borel.
 * *Line.* Let $f\in H^1(\mathbb R)$ have eventually monotone tails and $\int\sqrt f<\infty$. Then the same formula, with $\int_{\mathbb R}$, holds for every $b\to0$, $b\ge n^{-1+\delta}$, in the same sense.
-* *Necessity.* If $f\in H^1(\mathbb R)$ and $\int\sqrt f=\infty$, then $m\sqrt{b/n}\to\infty$ almost surely whenever $nb^3$ is bounded. No condition on the tails.
+* *Necessity.* If $f\in H^1(\mathbb R)$ and $\int\sqrt f=\infty$, then $m\sqrt{b/n}\to\infty$ almost surely whenever $nb^3$ is bounded and $b\ge n^{-1+\delta}$. No condition on the tails.
 * *Other pilots.* Let $nb^3$ be bounded, or $f$ uniform. The law holds on every closed interval, also $[0,\infty)$, for the usual boundary corrections, and for symmetric kernels with compact support and Lipschitz derivative. $\Phi$ depends on the kernel and not on the correction. $\kappa$, the condition $\int\sqrt f<\infty$ and the contents stay the same.
 
 *Status.* **Refereed**: [limit-law.md](limit-law.md), reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md), [F](../reviews/limit-law-referee-F.md) for $[0,1]$ and $nb^3\to K$, [E](../reviews/limit-law-referee-E.md), [G](../reviews/limit-law-referee-G.md) for the rest. Repairs are made. Not in Lean. The two scales in the tube lemmas are treated in [tube-scaling.md](tube-scaling.md).

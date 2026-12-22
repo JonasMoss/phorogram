@@ -404,6 +404,8 @@ $$
 in probability, uniformly, with Borel contents, and almost surely if $nb^3$ is bounded or $nb^3\to\infty$.
 *Proof.* $\sqrt f\,\Phi(nb^3f'^2/f)\le C\{\sqrt f+(nb^3)^{1/6}(f|f'|)^{1/3}\}$, and both are integrable. For $nb^3\to K$ the claim is (c), (b) or OR, Theorem 3, by dominated convergence. In general pass to subsequences as in section 7. (Give the other $n$ the bandwidth $(K/n)^{1/3}$, or $n^{-1/2}$ if $K=0$ and $n^{-1/4}$ if $K=\infty$. Then the theorems for full sequences apply.) If $nb^3$ is bounded, fix a path on which the almost sure statements of section 7, Lemma 5 on the line and the tail bounds of (b), (c) hold. They concern $b_n$ and not $K$. $\blacksquare$
 
+*If $\int\sqrt f=\infty$* and $nb^3$ is bounded, $b\ge n^{-1+\delta}$, then $m\sqrt{b/n}\to\infty$ almost surely, for every $f\in H^1(\mathbb R)$. On the same path every subsequence has a further one with $nb^3\to K\in[0,\infty)$, and along it $\liminf\sqrt{b/n}\,\inf m\ge\inf\Phi\int_{-A}^A\sqrt f$ for every integer $A$. Here $\inf\Phi>0$ by Proposition 8.
+
 ## 10. Other kernels, other boundary corrections, any interval
 
 **Kernels.** Let $k$ be a symmetric probability density with support $[-1,1]$ whose derivative is Lipschitz on $\mathbb R$, for example the quartic kernel $\frac{15}{16}(1-x^2)_+^2$. $k_b=b^{-1}k(\cdot/b)$ replaces the Gaussian. $\sigma_k^2=\int x^2k$. *Case G* is the Gaussian kernel.
