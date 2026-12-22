@@ -135,7 +135,7 @@ Let $H_g$ minimize $\int(H-g)^2$ for a pilot $g\in L^2$ computed from the same s
 * If $\int\sqrt f=\infty$, some such $b$, with $nb^3\to\infty$ as slowly as one likes, gives $m^-/n^{2/3}\to\infty$ in probability.
 * At $b=(K/n)^{1/3}$, $K\ge1$ fixed, the order is at most $n^{2/3}$ if $\int\sqrt f<\infty$, and larger if $\int\sqrt f=\infty$.
 
-*Status.* **Refereed** ([A](../reviews/one-rule-referee-a.md), [B](../reviews/one-rule-referee-b.md)), repairs being reread: [one-rule.md](one-rule.md). Not in Lean. No rate: for rough $f$ the approach is very slow. The bullets below give more detail for fixed bandwidths.
+*Status.* **Refereed** ([A](../reviews/one-rule-referee-a.md), [B](../reviews/one-rule-referee-b.md)), repairs reread: [one-rule.md](one-rule.md). Not in Lean. No rate: for rough $f$ the approach is very slow. The bullets below give more detail for fixed bandwidths.
 
 
 * **Risk.** For every sample $\sqrt{L(H_g)}\le\sqrt{L_*}+2\|g-f\|_2$. So $\mathbb E\|g-f\|_2^2=o(n^{-2/3})$ gives the sharp constant of the oracle risk. For $f\in H^s(\mathbb R)$, $s>1$, a Gaussian kernel estimate with bandwidth $n^{-1/3}\log(en)$ does this. On $[0,1]$ it must be reflected at both ends, otherwise a nonzero end value ruins the rate.

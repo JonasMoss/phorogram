@@ -1,6 +1,6 @@
 # One rule for every $H^1$ density, and the exact tail condition
 
-**Status.** Refereed in [report A](../reviews/one-rule-referee-a.md) (sections 1, 2, 5) and [report B](../reviews/one-rule-referee-b.md) (sections 3, 4). The repairs are being reread.
+**Status.** Refereed in [report A](../reviews/one-rule-referee-a.md) (sections 1, 2, 5) and [report B](../reviews/one-rule-referee-b.md) (sections 3, 4). The repairs were reread by the same referees and are correct. The last small wording changes were not.
 A = [attainment.md](attainment.md), PT = [pilot-tail-upper.md](pilot-tail-upper.md), GD = [general-densities.md](general-densities.md). $T=n^{1/3}$, $I(f)=\int(f|f'|)^{1/3}$, $C$ is the constant of the oracle risk.
 
 **What is new.** A needs $f\in H^s$, $s>1$, and a chosen bandwidth to get the oracle's risk, count and contents together. PT treats power tails and bandwidths $n^{-1/3}\log^a(en)$. Here one rule without tuning works for the whole class of the oracle theorem, and one integral, $\int\sqrt f$, decides the tails.
@@ -82,7 +82,7 @@ Take $b\in[(K/n)^{1/3},2(K/n)^{1/3}]$. Then $\limsup n^{2/3}\min_bM_b\le K^{-1/3
 *(b)* $\|Z\|_{p/2}\le C_{p,F}\log(en)\,n^{-1+2/p}$. For the linear terms and the diagonal part of $\|g_b-a_b\|^2$ this is Rosenthal's inequality with $M_b\ge1/(nb)$. For $W_b$ and the off-diagonal part it is the moment inequality of Giné, Latała and Zinn. Its four terms for $W_b$ are $n^{-1}b^{-1/2}$, $n^{-1}$, $n^{-3/2}b^{-1/2}$ and $n^{-2}b^{-1}$, up to $C_{p,F}$. Their squares divided by $M_b$ are at most $C/n$.
 So with probability $1-O(n^{-D})$ $M_{\hat b}\le\mu_n$, $\mu_n=C\min_bM_b+n^{-3/4}=o(n^{-2/3})$. Then $\hat b\ge b_1:=1/(n\mu_n)$, and $nb_1^3=(n^{2/3}\mu_n)^{-3}\to\infty$. Also $B_{\hat b}^2\le\mu_n\to0$. $B_b$ is increasing in $b$ and positive for $b>0$, because $f$ is not constant. So $\hat b\le b_2:=\max\{b\in\mathfrak B_n:B_b^2\le\mu_n\}\to0$.
 
-*(c)* $\sup_{b\le b_2}B_b=B_{b_2}\to0$. As $\mathbb E\|\partial_{\log b}(g_b-a_b)\|_2^2\le C/(nb)$, summing over dyadic ranges gives $\mathbb E\sup_{b\ge b_1}\|g_b-a_b\|_2\le C(nb_1)^{-1/2}$. One observation changes this supremum by at most $C/(n\sqrt{b_1})$, so McDiarmid gives deviations above $t$ probability $\exp(-ct^2nb_1)$, and $nb_1\ge n^{2/3}$ for large $n$. $\square$
+*(c)* $\sup_{b\le b_2}B_b=B_{b_2}\to0$. As $\mathbb E\|\partial_{\log b}(g_b-a_b)\|_2^2\le C/(nb)$, summing over dyadic ranges gives $\mathbb E\sup_{b\in[b_1,b_2]}\|g_b-a_b\|_2\le C(nb_1)^{-1/2}$. One observation changes this supremum by at most $C/(n\sqrt{b_1})$, so McDiarmid gives deviations above $t$ probability $\exp(-ct^2nb_1)$, and $nb_1\ge n^{2/3}$ for large $n$. $\square$
 
 **The point.** The noise alone costs $c(nb)^{-1}$, and the best bandwidth has error $o(n^{-2/3})$. So a bandwidth of order $n^{-1/3}$ is never competitive. Cross-validation finds $n\hat b^3\to\infty$, the condition for the count, without being told.
 
@@ -91,7 +91,7 @@ So with probability $1-O(n^{-D})$ $M_{\hat b}\le\mu_n$, $\mu_n=C\min_bM_b+n^{-3/
 *The oracle on $[0,1]$.* The same limit holds for every nonuniform $f\in H^1[0,1]$. The paper's proof applies without its tail step. Tile $[0,1]$ by $\lceil n^{1/3}/s\rceil$ equal blocks. The sum of free block optima is a lower bound. Joining pinned partitions, with knots at $0$ and $1$, gives an upper bound. The local limit needs only common Lebesgue points of $f'$ and $f'^2$, and the domination by block averages of $1+f'^2$ is the same.
 The limit is positive, since $f'\ne0$ on a set of positive measure where $f>0$, and finite by Hölder. ([sharp-honest-oracle.md](sharp-honest-oracle.md) has this for $f\in C^1$ only.)
 
-*Almost surely.* By (2.2) and the bound on $Z$, $\|g_{\hat b}-f\|_2^2=o(n^{-2/3})$ almost surely. $L_*$ is at least the sum of the free block optima on a fixed interval. Truncate each at a constant times $1/n$. In the Poisson model these are independent, bounded and $\asymp n^{1/3}$ in number, with means bounded below on a fixed share of the blocks. By Hoeffding $n^{2/3}L_*\ge c_f>0$ except with probability $C\sqrt n\exp(-c_fn^{1/3})$. So $1\le\sqrt{L(\hat H)/L_*}\to1$. $\blacksquare$
+*Almost surely.* By (2.2) and the bound on $Z$, $\|g_{\hat b}-f\|_2^2=o(n^{-2/3})$ almost surely. $L_*$ is at least the sum of the free block optima on a fixed interval. Truncate each at a constant times $1/n$. In the Poisson model these are independent, bounded and $\asymp n^{1/3}$ in number, with means bounded below on a fixed share of the blocks. (Where $f|f'|>0$, at almost every point, the free optimum on a block converges in law to that of the Brownian problem with slope $|f'|$ and noise variance $f$, which is positive almost surely. By Egorov the truncated means are bounded below on a set of positive measure for all large $n$.) By Hoeffding $n^{2/3}L_*\ge c_f>0$ except with probability $C\sqrt n\exp(-c_fn^{1/3})$. So $1\le\sqrt{L(\hat H)/L_*}\to1$. $\blacksquare$
 
 **Proof of the rest of Theorem 1.** A, Theorem 2(b), holds almost surely, uniformly over $b\in[b_1,b_2]$. By (b) and Borel–Cantelli $\hat b\in[b_1,b_2]$ for large $n$. $\blacksquare$
 
