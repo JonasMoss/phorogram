@@ -1,7 +1,7 @@
 # One formula for the bin count at every bandwidth
 
-**Status.** Written proof, read by two independent referees (reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md)): no error that changes a statement. Their three gaps and all minor points are repaired here. The repairs had a second reading by a third referee ([F](../reviews/limit-law-referee-F.md)), whose wording changes are made here. Section 10 was read by a fourth ([E](../reviews/limit-law-referee-E.md)), whose repairs are made here but not reread. Theorem 2(c), section 9(c) and Corollary 13 are new and **not refereed**. 
-In sections 1 and 3 to 9 $K$ is the limit of $nb^3$. In section 2, in $(K,u)$, $s_K$, "in $K$", "on $K$" and "off $K$" it is a set of knots.
+**Status.** Written proof, read by two independent referees (reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md)): no error that changes a statement. Their three gaps and all minor points are repaired here. The repairs had a second reading by a third referee ([F](../reviews/limit-law-referee-F.md)), whose wording changes are made here. Section 10 was read by a fourth ([E](../reviews/limit-law-referee-E.md)). Its repairs, Theorem 2(c), section 9(c) and Corollary 13 were read by a fifth ([G](../reviews/limit-law-referee-G.md)): no wrong statement of a theorem. The replacement texts of G are used here. 
+In sections 1 and 3 to 9, and in Theorem 14, $K$ is the limit of $nb^3$. In section 2 and Theorem 15, in $(K,u)$, $s_K$, $K_a$, "in $K$", "on $K$" and "off $K$" it is a set of knots. $K_y$ in section 10 is a kernel.
 A = [attainment.md](attainment.md), L = [limit-theorem.md](limit-theorem.md), MC = [mean-constant.md](mean-constant.md), OR = [one-rule.md](one-rule.md), PT = [pilot-tail-upper.md](pilot-tail-upper.md), TS = [tube-scaling.md](tube-scaling.md).
 
 $g_b$ is the Gaussian kernel estimate from the sample, reflected at both ends on $[0,1]$. A *fit* is a histogram with empirical bin masses, arbitrary real knots, and $\int(H-g_b)^2$ within $\tau_n$ of its infimum. $m$ counts occupied bins. "Uniformly" means over all fits.
@@ -29,14 +29,14 @@ The integrand is $0$ where $f=0$. Three regimes:
 
 For the uniform density $m\sim\Phi(0)\sqrt{n/b}$ in all of them.
 
-**Theorem 2 (line).** Let $f\in H^1(\mathbb R)$, $nb^3\to K\in(0,\infty]$, $b\to0$, $\tau_n=o(n^{-7/3})$, $J_\infty(f)=\kappa\int(f|f'|)^{1/3}$.
+**Theorem 2 (line).** Let $f\in H^1(\mathbb R)$ be a density, $b\to0$ and $\tau_n=o(n^{-7/3})$. In (a) and (b) let $nb^3\to K\in(0,\infty]$, with $J_\infty(f)=\kappa\int(f|f'|)^{1/3}$.
 
 * (a) $\liminf_nn^{-2/3}\inf m\ge J_K(f)$ almost surely, for every $f$, with $J_K(f)=\infty$ allowed.
 * (b) Let $K<\infty$ and let the tails be eventually monotone. Then $m/n^{2/3}\to J_K(f)$ almost surely, uniformly. **$J_K(f)<\infty$ if and only if $\int\sqrt f<\infty$**, and then the contents are Borel.
 
-* (c) Let $n^{-1+\delta}\le b=o(n^{-1/3})$. Then $\liminf\sqrt{b/n}\,\inf m\ge\Phi(0)\int\sqrt f$ almost surely, for every $f$. With eventually monotone tails $m\sqrt{b/n}\to\Phi(0)\int\sqrt f\in(0,\infty]$ almost surely, uniformly, and the contents are Borel if the limit is finite.
+* (c) Let $n^{-1+\delta}\le b=o(n^{-1/3})$ for some $\delta>0$ (the case $K=0$). Then $\liminf\sqrt{b/n}\,\inf m\ge\Phi(0)\int\sqrt f$ almost surely, for every $f$. With eventually monotone tails $m\sqrt{b/n}\to\Phi(0)\int\sqrt f\in(0,\infty]$ almost surely, uniformly, and the contents are Borel if the limit is finite.
 
-**Other kernels, other boundary corrections, any closed interval:** Theorems 14 and 15 in section 10. The form of the law, $\kappa$, the criterion $\int\sqrt f<\infty$ and the contents stay the same. Only $\Phi$ depends on the kernel, and it does not depend on the correction.
+**Other kernels, other boundary corrections, any closed interval:** Theorems 14 and 15 in section 10, for bounded $nb^3$, and for the uniform density. There the form of the law, $\kappa$, the criterion $\int\sqrt f<\infty$ and the contents stay the same. Only $\Phi$ depends on the kernel, and it does not depend on the correction.
 
 So $\int\sqrt f$ enters because $\Phi(0)>0$: where the target is flat the pilot's noise makes bins at the rate $\sqrt f$. For $K=\infty$, (a) is A, Theorem 4(a), and (b) with $\int\sqrt f<\infty$ is OR, Theorem 3.
 
@@ -384,25 +384,25 @@ $$
 
 *(c)* Let $nb^3\to0$, $b\ge n^{-1+\delta}$. The unit is now $\sqrt{n/b}\gg n^{2/3}$. In (a) only Lemma 5 used $nb\ge cn^{2/3}$. With $nb\ge n^\delta$ the term $n(nb)^{-p}$ is still small for $p>1/\delta$. The rest of the proof is sections 3 to 7 with $K=0$. This gives the lower bound.
 
-Let the tails be monotone and $\int\sqrt f<\infty$. Take $B=\sqrt{nb}\le n^{1/3}$ and go through the proof of OR, Proposition 6. (3.1) there needs only $nQ\ge n^{1/8}$ and holds for these $b$. Divide (3.2) by $\sqrt{n/b}$ and sum over the $O(\log n)$ shells $R\le r\le B$:
+Let the tails be monotone and $\int\sqrt f<\infty$. Take $B=\sqrt{nb}\le n^{1/3}$ and go through the proof of OR, Proposition 6. (3.1) there needs only $b\to0$ and $nQ\ge n^{1/8}$. (3.2) has no condition on $nb^3$: OR uses $nb^3\ge1$ only when it divides by $n^{2/3}$. Divide (3.2) by $\sqrt{n/b}$ and sum over the $O(\log n)$ shells $R\le r\le B$:
 
 * $n^{7/12}\log n\,\sqrt{b/n}\to0$ and $n^{2/3}\sqrt{b/n}\sum_rQ_r^{2/3}=(nb^3)^{1/6}\sum_rQ_r^{2/3}\to0$.
 * $\sum_r\sqrt{rQ_r}\le C\int_{|x|>R/4}\sqrt f+o(1)$, as in (b).
 * $\sum_r\sqrt{bQ_r\log n}\to0$.
 * The tolerance gives $n^{3/2}\sqrt{\tau_nB}\sqrt{b/n}=n\sqrt{\tau_n}\sqrt{bB}\le n\sqrt{\tau_n}\to0$, as $bB\le1$.
 
-Beyond $B$ there are at most $2nP(|X|>B)+n^{1/2}$ observations, and $nP(|X|>B)=o(n/B)=o(\sqrt{n/b})$. So
+Beyond $B$ there are at most $2nP(|X|>B)+n^{1/2}$ observations, and $nP(|X|>B)=o(n/B)=o(\sqrt{n/b})$, $n^{1/2}=\sqrt b\,\sqrt{n/b}=o(\sqrt{n/b})$. So
 $$
 \lim_{R\to\infty}\limsup_n\sqrt{b/n}\;m_{\{|x|>R\}}=0\quad\text{a.s.}
 $$
 On $[-R,R]$ use Lemma 11 and (7.2) with $K=0$. Contents as in (b). $\blacksquare$
 
-**Corollary 13 (the line at every bandwidth).** Let $f\in H^1(\mathbb R)$ have eventually monotone tails and $\int\sqrt f<\infty$, and let $b\to0$, $b\ge n^{-1+\delta}$. Then
+**Corollary 13 (the line at every bandwidth).** Let $f\in H^1(\mathbb R)$ have eventually monotone tails and $\int\sqrt f<\infty$, let $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$, and $\tau_n=o(n^{-7/3})$. Then
 $$
 m\sim\sqrt{\frac nb}\int_{\mathbb R}\sqrt f\;\Phi\Bigl(\frac{nb^3f'^2}f\Bigr)dx
 $$
-in probability, uniformly, with Borel contents, and almost surely if $nb^3$ converges in $[0,\infty]$.
-*Proof.* $\sqrt f\,\Phi(nb^3f'^2/f)\le C\{\sqrt f+(nb^3)^{1/6}(f|f'|)^{1/3}\}$, and both are integrable. For $nb^3\to K$ the claim is (c), (b) or OR, Theorem 3, by dominated convergence. In general pass to subsequences as in section 7. $\blacksquare$
+in probability, uniformly, with Borel contents, and almost surely if $nb^3$ is bounded or $nb^3\to\infty$.
+*Proof.* $\sqrt f\,\Phi(nb^3f'^2/f)\le C\{\sqrt f+(nb^3)^{1/6}(f|f'|)^{1/3}\}$, and both are integrable. For $nb^3\to K$ the claim is (c), (b) or OR, Theorem 3, by dominated convergence. In general pass to subsequences as in section 7. (Give the other $n$ the bandwidth $(K/n)^{1/3}$, or $n^{-1/2}$ if $K=0$ and $n^{-1/4}$ if $K=\infty$. Then the theorems for full sequences apply.) If $nb^3$ is bounded, fix a path on which the almost sure statements of section 7, Lemma 5 on the line and the tail bounds of (b), (c) hold. They concern $b_n$ and not $K$. $\blacksquare$
 
 ## 10. Other kernels, other boundary corrections, any interval
 
@@ -410,14 +410,18 @@ in probability, uniformly, with Borel contents, and almost surely if $nb^3$ conv
 
 **Boundary.** Let $I\subset\mathbb R$ be a closed interval, bounded or not, and $f\in H^1(I)$ a density. $g^\sharp$ is the estimate reflected at the finite ends. The *strips* are the points of $I$ within $C_0b$ of a finite end, within $b\log n$ in case G. Let $g$ be computed from the sample with
 
-* (B1) $g=g^\sharp$ outside the strips (in case G up to $O(n^{-D})$),
+* (B1) $g=g^\sharp$ outside the strips (in case G up to $O(n^{-D})$ for every $D$, in supremum and in $L^1$),
 * (B2) $\int_I(g-f)^2\le C/(nb)$ almost surely for large $n$,
 * (B3) $\int_{\rm strips}|g-g^\sharp|\le Cn^{-1/2}$ almost surely for large $n$.
 
 For compact $k$ (B3) follows from (B2) by Cauchy and Schwarz.
 
-*Examples.* $g(y)=\frac1n\sum_iK_y(X_i)$ with $\int_IK_y=1$, $|K_y|\le C/b$, $K_y$ supported within $Cb$ of $y$, and $K_y=k_b(y-\cdot)$ outside the strips. This contains reflection, division by $\int_Ik_b(y-z)dz$ at each $y$, boundary kernels, and the linear form of the local linear estimate. (B2) holds for every $f\in H^1(I)$ if $nb^3\le C$: the bias in a strip is at most $C\sqrt b\,\|f'\|_{L^2}$, and inside $\|k_b*f-f\|_2\le Cb\|f'\|_2$. For uniform $f$ the bias is zero and (B2) holds for all $b$. In case G the same corrections satisfy (B3): the means differ by at most $C\sqrt b\,\|f'\|e^{-cd^2/b^2}$ at distance $d$, with integral $Cb^{3/2}\le Cn^{-1/2}$, and the noise part is $o(n^{-1/2})$.
-$g$ may be negative and need not have mass one. The plain estimate fails (B2) if $f$ is positive at a finite end. That does not show that its count is different.
+*Examples.* $g(y)=\frac1n\sum_iK_y(X_i)$ with $\int_IK_y=1$, $|K_y|\le C/b$, $K_y$ supported within $Cb$ of $y$, and $K_y=k_b(y-\cdot)$ outside the strips. This contains reflection, division by $\int_Ik_b(y-z)dz$ at each $y$, boundary kernels, and the linear form of the local linear estimate. (B2) holds for every $f\in H^1(I)$ if $nb^3\le C$: the bias in a strip is at most $C\sqrt b\,\|f'\|_{L^2}$, and inside $\|k_b*f-f\|_2\le Cb\|f'\|_2$. For uniform $f$ the bias is zero and (B2) holds for all $b$. 
+In case G let $k_y^\sharp$ be the reflected kernel, $d$ the distance from $y$ to the nearest finite end, and suppose $\int_IK_y=1$ and $|K_y(z)-k_y^\sharp(z)|\le\frac Cb\exp\{-c(d^2+(y-z)^2)/b^2\}$. This holds for the division by $\int_Ik_b(y-z)dz$ and for the linear form of the local linear estimate. Then (B1) holds. If $nb^3\le C$, the means of $g$ and $g^\sharp$ differ by at most $C\sqrt b\,\|f'\|e^{-cd^2/b^2}$. This has $L^2$ norm at most $Cb\le C(nb)^{-1/2}$ and integral at most $Cb^{3/2}\le Cn^{-1/2}$. For uniform $f$ the means agree. The noise satisfies (B2) as in Lemma 5, and the noise part of (B3) is $o(n^{-1/2})$.
+
+$g$ may be negative and need not have mass one.
+
+The *plain* estimate, without correction, has squared bias of order $f(a)^2b$ in the strip at a finite end $a$. So if $f(a)>0$, it fails (B2) when $nb^2\to\infty$. That does not show that its count is different. If $nb^2\le C$, or if $f=0$ at all finite ends and $nb^3\le C$, it satisfies (B1) to (B3) and Theorem 14 applies.
 
 **Theorem 14.** Let $nb^3$ be bounded and $b\ge n^{-1+\delta}$, or let $f$ be uniform and $n^{-1+\delta}\le b\le n^{-\delta}$. For these kernels and corrections Theorem 1 holds on every bounded $I$, and Theorem 2 with $K<\infty$ on every unbounded $I$, with monotone tails required at infinite ends only. $\Phi$ is replaced by a function $\Phi_k$ that depends **only on the kernel**. It is continuous and positive, and $\Phi_k(s)\sim\kappa s^{1/6}$ with the same $\kappa$.
 
@@ -428,7 +432,7 @@ $g$ may be negative and need not have mass one. The plain estimate fails (B2) if
 
 *Kernel.* The proof uses about the kernel: decay, symmetry, $\int k'^2>0$, $\mathbb E(\Delta_J k*W)^2=h-O(1)$, bounds for $\nu$ and $\nu'$, and Theorem 3.
 
-* *Lemma 12.* There $\sup_Jb|\nu'|$ may have no moments, but only the oscillation is needed. $\operatorname{osc}_J\nu\le\int_J|\nu'|$ and pointwise $\|\nu'(y)\|_p\le C_p\lambda_n/b$, so $\|\operatorname{osc}_J\nu\|_p\le C_p\eta\lambda_n$. The exponents stay.
+* *Lemma 12.* There $\sup_Jb|\nu'|$ may have no moments, but only the oscillation is needed. $\operatorname{osc}_J\nu\le\int_J|\nu'|$ and pointwise $\|\nu'(y)\|_p\le C_p\lambda_n/b$, so $\|\operatorname{osc}_J\nu\|_p\le C_p\eta\lambda_n$. The exponents stay. In case G take $g^\sharp$ for $g$ on $V_0$. This changes $\Delta(v)$ by $O(n^{-D})$, which is less than $\frac12\eta\lambda_nw$, as $w\ge\vartheta/(C_0n)$ and $\lambda_n\ge n^{-1/2}$.
 * *Positivity.* (5.3), and OR, Proposition 7, hold for $k$, with $c_0$ depending on $k$ and $\varepsilon_0$. In A (8.3) $\frac12$ becomes $\frac12\sigma_k^2$. As $\Phi_k$ does not depend on the correction, use reflection.
 * *Large $s$.* The slope of the target has variance $B^{-1}\int k^2\to0$, and the limit problem does not contain the kernel. So $\kappa$ is the same.
 * *Theorem 3* is replaced by Theorem 15. $\square$
