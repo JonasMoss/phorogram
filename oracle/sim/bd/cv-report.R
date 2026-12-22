@@ -34,7 +34,7 @@ if(final){
     m <- crossprod(replicate(B,tabulate(sample.int(r,r,TRUE),nbins=r)),v)
     cbind(m[,1]/m[,3],m[,2]/m[,3],m[,1]/m[,2]) }
   se <- t(sapply(split(d,d$n),function(e) apply(apply(simplify2array(lapply(split(e,e$id),boot)),c(1,2),median),2,sd)))
-  cell <- function(x,s) sprintf("%.2f\\,(%.2f)",x,s)
+  cell <- function(x,s) sprintf(ifelse(s<.005,"%.2f\\,(%.3f)","%.2f\\,(%.2f)"),x,s)
   end <- " \\\\"
   writeLines(c(paste0(med$n," & ",cell(med$CV_oracle,se[,1])," & ",cell(med$SJ_oracle,se[,2])," & ",cell(med$CV_SJ,se[,3])," & ",med$CV_better_than_SJ,end),"\\bottomrule"),"note/cv-supplement.tex")
   sj <- read.csv("sim/bd/small-summary.csv")

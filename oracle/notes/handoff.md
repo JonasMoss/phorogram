@@ -30,7 +30,7 @@
 2. *The study* used Sheather–Jones (SJ) only, which the theorem does not cover, and [sj-cusp.md](sj-cusp.md) (working proof, not refereed) says the exact rule can miss the rate for some $H^1$ densities. It now shows the cross-validated (CV) pilot too, on the same samples. The bandwidth grid was fixed before any result was seen. Code: [cv.R](../sim/bd/cv.R).
 3. *Results.* The median risk over the grid oracle's is $2.57$ (CV) and $2.15$ (SJ) at $n=20$, and $1.65$ and $1.81$ at $n=1000$. CV costs 9 to 17% for six of the ten densities at $n=1000$ and is better for the other four. For the Cauchy SJ has $12.6$ times the oracle's risk, CV $1.25$ times. The projection has the lowest risk of the feasible methods in 37 of 50 settings with SJ and 36 with CV.
 4. *Still SJ only:* Figure 1, the comparison with other histograms in the table, and the bin counts.
-5. *Not finished when this was written:* CV at $n=65536$, and the CV section of the supplement that depends on it.
+5. *Large samples (supplement).* At $n=65536$ the median risk over the grid oracle's is $1.15$ (CV) and $1.25$ (SJ). CV is at most 3.3% worse than SJ for every density, and SJ has $46$ times the oracle's risk for the Cauchy. From $n=1000$ on the projection with CV beats all four competitors for all ten densities, with SJ for seven of them.
 6. The count results stay out of this paper.
 
 ### Not touched
