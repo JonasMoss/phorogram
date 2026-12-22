@@ -1,0 +1,363 @@
+# One formula for the bin count at every bandwidth
+
+**Status.** Draft, not refereed. In sections 1, 3 to 9 $K$ is the limit of $nb^3$, in the pairs $(K,u)$ it is a set of knots.
+A = [attainment.md](attainment.md), L = [limit-theorem.md](limit-theorem.md), MC = [mean-constant.md](mean-constant.md), OR = [one-rule.md](one-rule.md), PT = [pilot-tail-upper.md](pilot-tail-upper.md), TS = [tube-scaling.md](tube-scaling.md).
+
+$g_b$ is the Gaussian kernel estimate from the sample, reflected at both ends on $[0,1]$. A *fit* is a histogram with empirical bin masses, arbitrary real knots, and $\int(H-g_b)^2$ within $\tau_n$ of its infimum. $m$ counts occupied bins. "Uniformly" means over all fits.
+
+## 1. Statements
+
+**Theorem 1 (compact).** There is a universal continuous function $\Phi:[0,\infty)\to(0,\infty)$ with
+$$
+\Phi(s)\sim\kappa\,s^{1/6}\quad(s\to\infty),
+$$
+$\kappa\approx0.52$ the constant of the oracle count, such that for **every** density $f\in H^1[0,1]$ and every deterministic bandwidth with $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$ (and $b\le n^{-\delta}$ if $f$ is uniform)
+$$
+\boxed{\ m\ \sim\ \sqrt{\frac nb}\int_0^1\sqrt f\;\Phi\Bigl(\frac{nb^3f'^2}{f}\Bigr)dx\ } \tag{1.1}
+$$
+in probability, uniformly. The bin contents converge to Borel(1), $p_k=e^{-k}k^{k-1}/k!$, in total variation. Both hold almost surely if $nb^3$ is bounded, or if $nb^3\to\infty$, or if $f$ is uniform.
+Tolerance: $\tau_n=o(n^{-7/3})$, and for the uniform density also $\tau_n=o((nb)^{-7/2})$.
+
+The integrand is $0$ where $f=0$. Three regimes:
+
+| $nb^3$ | $m$ |
+|---|---|
+| $\to0$ | $\Phi(0)\sqrt{n/b}\,\int\sqrt f$ |
+| $\to K$ | $n^{2/3}J_K(f)$, $\ J_K(f)=K^{-1/6}\int\sqrt f\;\Phi(Kf'^2/f)\,dx$ |
+| $\to\infty$ | $n^{2/3}\kappa\int(f\lvert f'\rvert)^{1/3}$, the oracle's count ($f$ not uniform) |
+
+For the uniform density $m\sim\Phi(0)\sqrt{n/b}$ in all of them.
+
+**Theorem 2 (line).** Let $f\in H^1(\mathbb R)$, $nb^3\to K\in(0,\infty]$, $b\to0$, $J_\infty(f)=\kappa\int(f|f'|)^{1/3}$.
+
+* (a) $\liminf_nn^{-2/3}\inf m\ge J_K(f)$ almost surely, for every $f$, with $J_K(f)=\infty$ allowed.
+* (b) Let $K<\infty$ and let the tails be eventually monotone. Then $m/n^{2/3}\to J_K(f)$ almost surely, uniformly. **$J_K(f)<\infty$ if and only if $\int\sqrt f<\infty$**, and then the contents are Borel.
+
+So $\int\sqrt f$ enters because $\Phi(0)>0$: where the target is flat the pilot's noise makes bins at the rate $\sqrt f$. For $K=\infty$, (a) is A, Theorem 4(a), and (b) with $\int\sqrt f<\infty$ is OR, Theorem 3.
+
+**What $\Phi$ is.** Let $W$ be two-sided Brownian motion, $\varphi$ the standard normal density, $\mu=\sqrt s$. Fit a curve $u$ to $W$ by bins on which $u''=-\mu$, so that $u=W$ at the knots and $\int(u'-(\varphi*W)')^2$ is locally minimal. The optimal curve $u$ on $\mathbb R$ is unique (Theorem 3) and $\Phi(s)$ is the density of the stationary variable $W(0)-u(0)$ at zero. **The noise that is fitted and the target $\varphi*W$ come from the same path.** As $s\to\infty$ the target becomes a straight slope and the oracle problem of MC returns.
+
+**Plan.** Section 2: uniqueness, the new step. Section 3: units, energy, gaps between knots. Section 4: the limit at a typical point. Section 5: properties of $\Phi$. Section 6: tube counts. Section 7: the count. Section 8: contents. Section 9: the line.
+
+## 2. The Brownian problem has one solution
+
+Fix $\mu\in\mathbb R$. Put $\overline W=\varphi*W$, $Y=W+\mu t^2/2$, $\theta=\overline W+\mu t^2/2$ and $\zeta=W-\overline W=Y-\theta$. Constants in $W$ play no role. For a finite partition $P$ of $[p,q]$ let $\Pi_PY'$ be the step function $\Delta Y/h$ on the bins and
+$$
+V(P)=\int_p^q(\Pi_PY'-\theta')^2dt=\sum_B\Bigl\{\frac{(\Delta_B\zeta)^2}{h}+\int_B(\theta'-\bar\theta'_B)^2\Bigr\}. \tag{2.1}
+$$
+
+**Definition.** A *ground state* is a pair $(K,u)$, $K\subset\mathbb R$ closed and unbounded in both directions, $u\in H^1_{loc}$, $u=W$ on $K$, $u''=-\mu$ off $K$, with
+$\int_p^q(u'-\overline W')^2\le V(P)$ for all $p<q$ in $K$ and all finite partitions $P$ of $[p,q]$.
+
+*Facts.* Almost surely $W$ agrees with no absolutely continuous function on a set of positive measure (L, Proposition 5, step 4), so $K$ is null. Then $u'=s_K-\mu t$ a.e., where $s_K=\Delta Y/h$ on each gap of $K$, and $\int_p^q(u'-\overline W')^2=\int_p^q(s_K-\theta')^2=:V(K)$.
+If $K'\ni p,q$ is any closed null set on which $W$ agrees with an $H^1$ function $v$, take finite $K_j\uparrow$ dense in $K'\cap[p,q]$. The $s_{K_j}$ are $L^2$ projections of $(v+\mu t^2/2)'$ on increasing spaces, so $s_{K_j}\to s_{K'}$ in $L^2$ and $V(K_j)\to V(K')$. So a ground state is also no worse than $K'$.
+
+**Theorem 3.** For every $\mu$ and almost every $W$ there is at most one ground state curve $u$.
+
+$(-W,-u)$ solves the problem for $-\mu$, so let $\mu\ge0$.
+
+### 2.1 Common knots
+
+**Lemma 4.** There are $\eta>0$, a short interval $S\subset(0,\eta)$ and a function $\psi$, all depending on $\mu$ only, such that for almost every $W$ there are infinitely many integers $i$ in each direction for which every ground state contains the point $t_i^*=\arg\min_{t\in i+S}\{W(t)-\psi(t-i)\}$.
+
+*Idea.* The proof of MC, Lemma 5, uses quiet stretches on which the slope of the target alone forces knots. Here the target has no slope of its own if $\mu=0$. So look at stretches where $W$ happens to follow a parabola. There $\varphi*W$ follows the same parabola, up to a constant. The target gets a slope, and the noise $\zeta$ stays small.
+
+*Proof.* Let $\Lambda=1+\mu$. Constants: $y_0=10^{-5}$, $L_0$ large and $M_0=\sqrt{L_0}$ as in MC, then $\rho,\delta,\gamma_0,\gamma_1$ small, then $\eta$ small, then $L$ large, last $\gamma'$ small. $B$ is absolute.
+$\psi(0)=0$, $\psi'(t)=t$ on $[-L,L]$, $\psi'$ returns linearly to zero on $L\le|t|\le2L$ and vanishes beyond. $S=[(\frac12-\rho)\eta,(\frac12+\rho)\eta]$. Take $i=0$, $D=W-\psi$, $D(0)=0$. The event $\mathcal A$ requires
+
+* *Quiet:* $|D|\le\gamma'$ on $[-3L,3L]\setminus[0,\eta]$.
+* *Spike:* with $z(r)=D(\eta r)/(\Lambda\eta^2)$ on $[0,1]$: $-\gamma_0/4\le z\le2M_0$, $\ z\ge M_0+1$ on $[\rho,1-\rho]\setminus S/\eta$, and with $r^*$ the minimum point on $S/\eta$, $1.1y_0\le z(r^*)\le1.9y_0$ and $z(r)\ge z(r^*)+\frac4{y_0}|r-r^*|$ on $S/\eta$.
+* *Guards:* the oscillation of $D$ on $\pm[3L+j,3L+j+1]$ is at most $B(1+\log(1+j))$ for all $j\ge0$.
+
+*$\Pr(\mathcal A)>0$.* $\psi'\in L^2$, so by Cameron and Martin $D$ may be replaced by Brownian motion. The guards are independent of the rest and have probability at least $\frac12$ for large $B$. The rest has positive probability as in MC, Lemma 5. $\mathcal A$ is an event of the increments, so its shifts occur infinitely often in both directions.
+
+*The problem on $\mathcal A$.* $|\psi-\varphi*\psi|\le\frac12$ everywhere, and it is $-\frac12$ up to $Ce^{-cL^2}$, with derivatives, on $[-\frac L2,\frac L2]$. The part of $D$ on $[0,\eta]$ is at most $2M_0\Lambda\eta^2$ and adds at most $CM_0\Lambda\eta^3$ to $\varphi*D$ and its first two derivatives. The rest adds at most $C\gamma'+CBe^{-cL^2}$ there. So for $L$ large and $\gamma'$ small, given the earlier constants:
+
+1. $(1-\gamma_1)\Lambda\le\theta''\le(1+\gamma_1)\Lambda$ on $[-\frac L2,\frac L2]$.
+2. $\tilde z(r)=(\zeta(\eta r)-\zeta(0))/(\Lambda\eta^2)$ satisfies $|\tilde z|\le\gamma_0$ for $r\notin[0,1]$, $|\eta r|\le\frac L2$, and $\tilde z-z$ is at most $\gamma_0/4$ with Lipschitz constant at most $\gamma_0$ on $[0,1]$. (The relative size of the correction is $CM_0\eta$.) So $\tilde z$ is at least $M_0$ on the walls, at most $2M_0+1$, between $y_0$ and $2y_0$ at $r^*$, and has the cone with slope $3/y_0$.
+3. $|\zeta(t)-\zeta(0)|\le C_B(1+\log(2+|t|))$ for all $|t|\ge\frac L2$.
+
+By (2.1), for bins inside $[-\frac L2,\frac L2]$, in units $t=\eta r$,
+$$
+V=\Lambda^2\eta^3\sum\Bigl\{\frac{(\Delta\tilde z)^2}{h}+\beta_B\Bigr\},\qquad(1-\gamma_1)^2\frac{h^3}{12}\le\beta_B\le(1+\gamma_1)^2\frac{h^3}{12}. \tag{2.2}
+$$
+This is the problem of MC, Lemma 5, with an error $\gamma_1$ in the bias.
+
+*Each buffer $[-4L_0,0]$, $[1,1+4L_0]$ (in $r$) contains a knot.* Suppose a gap $(l,r')$ of a ground state covers the first one. Compare with the partition of $[l,r']$ at $-3L_0,-2L_0,-L_0$. The bias falls by at least the gain on $[-3L_0,-L_0]$, which is at least $(1-\gamma_1)^2(2L_0)^3/16\ge0.4L_0^3$ in units of $\Lambda^2\eta^3$. The new noise terms are:
+
+* the two middle bins: at most $8\gamma_0^2/L_0$,
+* an end part whose far end is in $|t|\le\frac L2$: it has length at least $L_0$, and $|\Delta\tilde z|\le2M_0+2$, so at most $(2\sqrt{L_0}+2)^2/L_0\le16$,
+* an end part whose far end $t$ has $|t|>\frac L2$: at most $C_B\log^2(2+|t|)/|t|\le C_B\log^2L/L$ in the original units, below $\Lambda^2\eta^3$ for $L$ large.
+
+The sum is below $0.4L_0^3$ for $L_0\ge5$. Contradiction. The other buffer is the same.
+
+*The common knot.* So a ground state has knots $p$ and $q$ in the two buffers. Steps 1 to 4 of MC, Lemma 5, use only the costs between $p$ and $q$. They apply to (2.2): the error $\gamma_1$ is part of $\kappa'$ there, all margins are strict, and in step 4 the derivative of $\beta$ in the end point is $(\theta'(c)-\bar\theta')^2/(\Lambda\eta)^2\le(1+\gamma_1)^2h^2/4$ in these units, as before. So $\eta r^*=t_0^*\in K$. $\square$
+
+$t_i^*$ depends on the increments of $W$ in $i+S$ only.
+
+### 2.2 The slopes agree
+
+*Proof of Theorem 3.* Let $(K_1,u_1)$, $(K_2,u_2)$ be ground states of the same $W$ and let $i<j$ be such that both contain $p=t_i^*$ and $q=t_j^*$. Let $e$ be an interval with rational ends **to the right of $j+S$**, so $e\cap[p,q]=\emptyset$. Put $E(t)=\int_0^t\mathbf 1_e$ and
+$$
+W=W^\perp+\chi E,\qquad \chi=\frac1{|e|}\int_edW .
+$$
+$\chi$ is Gaussian and independent of $W^\perp$. On $[p,q]$ and near $i+S$, $j+S$ the path changes with $\chi$ by a constant only. So $p,q$ are functions of $W^\perp$. **The path between $p$ and $q$ does not see $\chi$, but the target does:** $\theta'=\theta'^\perp+\chi\,\varphi*\mathbf 1_e$. For a partition $P$ of $[p,q]$
+$$
+V_\chi(P)=\bigl\|\Pi_PY'-\theta'^\perp-\chi\,\varphi*\mathbf 1_e\bigr\|^2_{L^2(p,q)}
+$$
+is a quadratic polynomial in $\chi$ whose leading coefficient $\|\varphi*\mathbf 1_e\|^2_{L^2(p,q)}=:c_e$ does not depend on $P$. So $\Gamma(\chi)=\inf_PV_\chi(P)$ is $c_e\chi^2$ plus an infimum of affine functions. It is finite, hence differentiable off a countable set, and almost surely at the actual $\chi$.
+
+Each $K_a$ gives a polynomial $V_\chi(K_a)$, which is at least $\Gamma$ everywhere by the approximation above and equals $\Gamma$ at the actual $\chi$. So its derivative there is $\Gamma'(\chi)$:
+$$
+-2\int_p^q(s_{K_a}-\theta')\,\varphi*\mathbf 1_e\,dt=\Gamma'(\chi),\qquad a=1,2 .
+$$
+Subtract. With $d=(s_{K_1}-s_{K_2})\mathbf 1_{[p,q]}\in L^2$
+$$
+\int_e\varphi*d\,dt=0. \tag{2.3}
+$$
+This holds almost surely for all rational $e$ to the right of $j+S$ and all $i<j$ at once. So $\varphi*d$ vanishes on a half-line. **It is an entire function, since $d$ is integrable with compact support, so it vanishes identically. As $\hat\varphi$ has no zeros, $d=0$.**
+
+Hence $s_{K_1}=s_{K_2}$ a.e. on $[p,q]$, so $u_1'=u_2'$ there, and $u_1(p)=W(p)=u_2(p)$. So $u_1=u_2$ on $[p,q]$. Let $i\to-\infty$, $j\to\infty$. $\square$
+
+*Remarks.* 1. The fitted heights are unique, the knot set need not be: a point where the heights on both sides agree may be added. Only $u$ is used below. 2. The kernel enters through analyticity and $\hat\varphi\ne0$. 3. The proof fails for a target that does not see the fitted noise. MC treats that case by moving $e$ inside $[p,q]$.
+
+## 3. Units, energy, gaps
+
+**Convention.** By subsequences it is enough to treat $K_n:=nb^3\to K\in[0,\infty)$ with $f$ arbitrary, or $f$ uniform and $n^{-1+\delta}\le b\le n^{-\delta}$ (where only $K_nf'^2=0$ matters, and I put $K=0$). The case $nb^3\to\infty$, $f$ not uniform, is A, main theorem: by dominated convergence, since $\Phi(s)\le C(1+s^{1/6})$, (1.1) is then $\kappa I(f)n^{2/3}$. See section 7 for "almost surely".
+
+*Units.* $M=1/b$, $\varepsilon=(nb)^{-1/2}$. So $M,\varepsilon^{-1}\ge n^{\delta'}$ and $M/\varepsilon=\sqrt{n/b}$. Time is $t=F(x)/b\in[0,M]$, so the sample is a process $N$ of rate $\varepsilon^{-2}$, and
+$$
+Z=\varepsilon(N-\varepsilon^{-2}t),\quad u=\varepsilon(nA-\varepsilon^{-2}t),\quad X=Z-u,\quad A(x)=\int_{-\infty}^xH,\qquad u'=\frac{H-f}{\varepsilon f},\quad\pi:=\frac{g-f}{\varepsilon f},
+$$
+$$
+n\int(H-g)^2dx=\int f\,(u'-\pi)^2dt. \tag{3.1}
+$$
+$C$ may depend on $f$, $\sup K_n$ and $\delta$. "Almost surely" statements come from Borel–Cantelli. In the Poisson model failure probabilities are $O(n^{-D})$ for every $D$, and conditioning on $N=n$ costs $C\sqrt n$.
+
+*(H) Averages of local functions.* Let $\mathcal F(x)\in[0,1]$ depend on the sample within $Rb$ of $x$, $R\le n^{\delta/4}$. Then $\int\mathcal F(x)f(x)dx$ is within $\eta$ of its mean except with probability $\exp(-c\eta^2M/R)$, by Hoeffding for $O(R)$ classes of independent pieces. The kernel is cut at distance $b\log n$, with error $O(n^{-D})$.
+
+**Lemma 5 (energy).** Almost surely, for large $n$, $n\|g-f\|_2^2\le CM$ and $n\|H-g\|_2^2\le CM$ for all fits.
+
+*Proof.* $n\|\mathbb Eg-f\|^2\le Cnb^2\|f'\|^2=CK_nM\|f'\|_2^2$. (It is $0$ for the uniform density.) The noise has mean square at most $C/(nb)$, so $n\|g-\mathbb Eg\|^2$ has mean at most $CM$. In Bousquet's inequality for $\|g-\mathbb Eg\|_2$ the envelope is $Cb^{-1/2}$ and the variance at most $C$ (Young). At a deviation $t=(nb)^{-1/2}$ the exponent is at least $c\min(nt^2,n\sqrt b\,t)=c\min(M,\sqrt n)$.
+Compare with the histogram on $\lceil M\rceil$ equal cells $J$ of $[0,1]$. Its bias times $n$ is at most $CK_nM\|f'\|^2$. Its noise is $\sum_J(N(J)-nP(J))^2/(n|J|)$, independent terms with all moments bounded, as $nb\ge1$ and $f$ is bounded. So by Rosenthal it is at most $CM$. Finally $n\tau_n\to0$. $\square$
+
+No local comparison is needed here. In A the pilot had to be compared between knots, because there the energy of its error is not $O(M)$.
+
+**The good set.** Let $G\subset(0,1)$ be compact, $f_0\le f\le1/f_0$ and $|f'|\le1/f_0$ on $G$, and
+$$
+e(h)^2=\sup_{x\in G}\sup_{0<h'\le h}\frac1{h'}\int_{|y-x|\le h'}|f'(y)-f'(x)|^2dy\longrightarrow0\quad(h\to0). \tag{3.2}
+$$
+By Lebesgue's and Egorov's theorems there are such $G$ for which $\int_{[0,1]\setminus G}\{\sqrt f+(f|f'|)^{1/3}\}$ is as small as we like. $V_h$ is the closed $2h$-neighbourhood of $G$, a finite union of intervals. Take $h\le h_1$, where $V_0:=V_{h_1}\subset(0,1)$ and $f\ge f_0/2$ on $V_0$. Then $|V_h\setminus G|\to0$ as $h\to0$. By Lemma 5 there is $\Lambda=\Lambda_G$ with
+$$
+\int_{t(V_0)}(u')^2dt\le\Lambda M\quad\text{for all fits, almost surely for large }n. \tag{3.3}
+$$
+For a uniform density take $G=[2h_1,1-2h_1]$.
+
+*Consequences of (3.2)*, uniformly for $x\in G$ and $|y-x|\le Rb$, $R$ fixed:
+$$
+|f(y)-f(x)-f'(x)(y-x)|\le C e(Rb)|y-x|,\qquad|k_b*f-f|(y)\le Cb\,\tilde e(b),\qquad|k_b*f'-f'(x)|(y)+b|(k_b*f')'(y)|\le\tilde e(b), \tag{3.4}
+$$
+with $\tilde e(b)\to0$ ($R$ fixed). For the second write $f(y+z)+f(y-z)-2f(y)=\int_0^z\{f'(y+v)-f'(y-v)\}dv$ and subtract $f'(x)$ from both terms. Shifts beyond a fixed distance cost $e^{-c/b^2}$.
+
+**Lemma 6 (gaps between knots).** Let $x_0$ have the law $P(\cdot|G)$ and $t_0=t(x_0)$, for a fixed sample path. There is $\pi_G(R)\to0$ $(R\to\infty)$ such that almost surely
+$$
+\limsup_n\sup_{\rm fits}\Pr\nolimits_{x_0}\{\text{no knot in }[t_0+R,t_0+2R]\text{ or none in }[t_0-2R,t_0-R]\}\le\pi_G(R).
+$$
+*Proof.* For a new bin $J$ cut out of a bin of height $H_0$, with $\omega_J=P_n(J)-\int_Jg$, the loss changes by exactly
+$$
+\frac{\omega_J^2}{|J|}-|J|(\bar g_J-H_0)^2. \tag{3.5}
+$$
+Suppose a bin $[l,r)$ covers $Q=[t_0+R,t_0+2R]$. Cut out the middle third $Q'$ of $Q$ as bins $J$ of equal $t$-length close to $h_0$, a large constant chosen below. By (3.5) and (3.4), $n$ times the change is at most $f(x_0)(-\mathcal G+o(1))$ plus the noise terms $n\omega^2/|\cdot|$ of the two remaining parts, where
+$$
+\mathcal G=\inf_{c,a}\sum_Jh_0\Bigl(\frac1{h_0}\int_J\pi^\circ-c-a\,t_J\Bigr)^2-\sum_J\frac{(\Delta_J\zeta^\circ)^2}{h_0},
+$$
+$t_J$ is the midpoint, $\pi^\circ=(g-k_b*f)/(\varepsilon f)$ and $\zeta^\circ=\varepsilon(N-n\!\int\!g)+\varepsilon n\int(k_b*f-f)$ are the noise parts. The free slope $a$ absorbs the slope of $f$.
+
+*$\mathcal G$ is large.* For fixed $R$ the pair $(\pi^\circ,\zeta^\circ)$ near $t_0$ has the Brownian limit $((\varphi_\beta*W)',W-\varphi_\beta*W)$, $\beta=f(x_0)$, $\varphi_\beta$ the $N(0,\beta^2)$ density (step 1 of Proposition 7). There $\mathbb E(\Delta_J\varphi_\beta*W)^2=h_0-O(\beta)$ and $\mathbb E(\Delta_J\zeta)^2=O(\beta)$. **Following the pilot by long bins gains one unit per bin.**
+The infimum over $c$ and $a$ removes $O(1)$ in mean, because $h_0^{-1/2}(\Delta_J\varphi_\beta*W)_J$ is a stationary sequence with spectral density bounded by a constant. For $h_0$ large the ergodic theorem gives $\mathcal G\ge R/(10h_0)$ with probability tending to one as $R\to\infty$, uniformly in $\beta\in[f_0,1/f_0]$, by scaling.
+
+*The remaining parts.* Let $l'$ be the left end of $Q'$. The left part has length at least $cRb$ in $x$, and $n\omega^2/|\cdot|=b\,(\zeta(l')-\zeta(l))^2/|l'-l|$, $\zeta=\zeta^\circ-\varepsilon n\int(k_b*f-f)$.
+
+* *Noise.* $\zeta^\circ$ is a difference of values of $Z$ averaged at distance $b$, so its supremum over an interval of length $b$ has all moments bounded, uniformly in place. If $l$ is at distance in $[2^kRb,2^{k+1}Rb)$ the noise part exceeds $\epsilon R$ with probability at most $C_p2^kR\,(\epsilon2^kR^2)^{-p/2}$. The sum over $k$ tends to zero as $R\to\infty$. By (H) this holds for the frequency in $x_0$, for $2^kR\le n^{\delta/8}$. For larger $k$ it does not happen anywhere, with summable failure.
+* *Bias.* $\varepsilon n|\int_{-\infty}^l(k_b*f-f)|\le\varepsilon n\int\varphi_b(v)|v|\int_{|w|\le|v|}|f'(l+w)|dw\,dv\le\varepsilon nb^{3/2}\,\Omega(l)$, where $\Omega(l)^2\le C\int\varphi(v)(1+v^4)\int_{|w|\le b|v|}f'(l+w)^2dw\,dv$. As $\varepsilon^2n^2b^3=K_n/b$, the bias part is at most $CK_n\bigl(\Omega(l)^2+\Omega(l')^2\bigr)/|l'-l|$. If $|l-x_0|\le h_1$ then $\Omega(l)^2\le C_G(|l-x_0|+b)$ by (3.2), and $|l-x_0|+b\le C|l'-l|$. Otherwise $\Omega(l)^2\le C\|f'\|^2$ and $|l'-l|\ge h_1/2$. So the bias part is at most $C_G$, **independent of $R$**.
+
+The right part is the same. So for large $R$ the total change is at most $-cf_0R/h_0$, below $-n\tau_n$, except with frequency at most $\pi_G(R)$. $\square$
+
+## 4. The limit at a typical point
+
+For $x\in G$ put $\beta=f(x)$, $\gamma=\sqrt K\,f'(x)/f(x)^2$. The problem $(\gamma,\beta)$ is that of section 2 with curvature $\gamma$ and kernel $\varphi_\beta$. The scaling $W\mapsto\beta^{-1/2}W(\beta\,\cdot)$ turns it into bandwidth one and
+$$
+\mu=\gamma\beta^{3/2}=\sqrt K\,f'(x)/\sqrt{f(x)},\qquad\mu^2=s:=Kf'(x)^2/f(x). \tag{4.1}
+$$
+
+**Proposition 7.** Almost surely, for every sequence of fits, with $x_0\sim P(\cdot|G)$ and the path fixed,
+$$
+\bigl(x_0,\,Z(t_0+\cdot)-Z(t_0),\,u(t_0+\cdot)-Z(t_0)\bigr)\Rightarrow(x_0,W,u_{\gamma,\beta}),
+$$
+locally uniformly, where $W$ is a Brownian motion independent of $x_0$ and $u_{\gamma,\beta}$ is the ground state curve of $W$ for the parameters at $x_0$. In particular ground states exist for almost every $W$, for almost every parameter value that occurs.
+
+*Proof.* As Proposition 5 of L, with the pilot carried along.
+
+*Step 1 (paths).* The law of $(x_0,Z^\circ)$, $Z^\circ=Z(t_0+\cdot)-Z(t_0)$, converges to that of $(x_0,W)$, for almost every path: a countable family of test functions, (H), and the functional limit theorem for the mean. *The pilot.* $\pi^\circ$ is a fixed linear functional of $Z^\circ$, up to the change of variables $t(y)-t_0=\beta(y-x_0)/b\,(1+o(1))$, which is uniform on $G$:
+$$
+\pi^\circ(t)\approx\int\varphi_\beta'(t-r)Z^\circ(r)\,dr .
+$$
+The part from $|t-r|>R'$ has mean supremum at most $Ce^{-cR'^2}$ on a window. By (H) the frequency with which it exceeds $\eta$ is small. So $(x_0,Z^\circ,\pi^\circ)\Rightarrow(x_0,W,(\varphi_\beta*W)')$ in $C_{loc}$. The bias part of $\pi$ is $(k_b*f-f)/(\varepsilon f)=O(\varepsilon^{-1}b\,\tilde e(b))=O(\sqrt{K_n}\,\tilde e(b))\to0$ on windows, by (3.4).
+
+*Step 2 (slope of $f$).* By (3.4), $f(x)=\beta\{1+\frac{f'(x_0)}{\beta^2}b(t-t_0)+o(b)\}$ on windows, and $\varepsilon^{-1}b=\sqrt{K_n}$. So on a stretch without knots $u'$ is a constant minus $(\gamma+o(1))(t-t_0)$, plus $o(1)$.
+
+*Step 3 (tightness).* By (3.3) and Fubini the mean over $x_0$ of $\int_{t_0-R}^{t_0+R}(u')^2$ is at most $C_GR$. Lemma 6 gives knots near $t_0$, and there $|u-Z|\le\varepsilon$. So $u^\circ$ is tight locally uniformly and weakly in $H^1_{loc}$. The set of knots $K^\circ$ is tight as a closed set, and its limits are unbounded on both sides.
+
+*Step 4 (limits are ground states).* Take a subsequence with almost sure convergence. $u_\infty=W$ on $K$, $u_\infty''=-\gamma$ off $K$. Let $p<q$ in $K$, knots $p_n\to p$, $q_n\to q$, and let $P$ be a finite partition of $[p,q]$. Replace the knots between $p_n$ and $q_n$ by the inner points of $P$. By (3.1), after division by $\beta$, the old cost is $(1+o(1))\int_{p_n}^{q_n}(u'-\pi)^2$. The new one tends to $V(P)$, because the increments of $Z$ and the function $\pi$ converge uniformly. $\pi$ converges strongly and $u'$ weakly, so $\int_p^q(u_\infty'-(\varphi_\beta*W)')^2\le V(P)$. The tolerance is $n\tau_n\to0$.
+
+*Step 5 (identification).* As step 5 of L: $W$ and $x_0$ are independent, so by Fubini the null sets of Theorem 3 do no harm. Two limits, coupled conditionally independently given $(x_0,W)$, agree. So the limit is a function of $(x_0,W)$, the same for all subsequences. $\square$
+
+## 5. The function $\Phi$
+
+Let $\rho$ be a smooth symmetric probability density on $[-1,1]$ and $\rho_a=a^{-1}\rho(\cdot/a)$.
+
+**Proposition 8.** For every $\mu$ almost every $W$ has exactly one ground state curve $u_\mu$. $X_s=W-u_{\sqrt s}$ is stationary, and
+$$
+\Phi(s)=\lim_{a\to0}\omega_s(a),\qquad\omega_s(a)=\mathbb E\rho_a(X_s(0)),
+$$
+exists. $|\omega_s(a)-\Phi(s)|\le C_{s_0}a^{1/14}$ for $s\le s_0$, $a\le1$. $\Phi$ is continuous and positive, and $\Phi(s)/s^{1/6}\to\kappa$.
+
+*Proof.* *Existence.* Let $f=(\alpha+\sigma x)^2$ on $[0,1]$ with $\int f=1$, $0\le\sigma\le1$, $\alpha>0$. Then $f'^2/f=4\sigma^2$ **is constant**. With $K=s/(4\sigma^2)$ Proposition 7 gives ground states for $\mu=\sqrt s$. For $s=0$ take the uniform density. $u_\mu$ is a function of $W$ that commutes with shifts, because the problem is invariant under shifts up to an affine change of $\theta'$ that is the same for all partitions. So $(W,u_\mu)$ is stationary and ergodic.
+
+*Energy.* For $p<q$ in $K$ compare with the integers in $[p+1,q-1]$ and $p,q$. By (2.1) the cost is at most $\sum_j\xi_j+C\mu^2(q-p)$, where $\xi_j$ is a stationary sequence with finite mean (squared oscillations of $\zeta$ and $\overline W'$ near $j$). Divide by $q-p\to\infty$. By the ergodic theorem
+$$
+\mathbb E\int_0^1(u_\mu'-\overline W')^2\le C(1+\mu^2),\qquad\mathbb E\int_0^1(u_\mu')^2\le C(1+\mu^2). \tag{5.1}
+$$
+
+*Limit $a\to0$.* The tube comparison of MC, Proposition 3, passes to Brownian motion, and it holds for all curves at once, whatever they know about $W$. By TS, Corollary E3, for a stationary pair with $\mathbb E\int_0^1(u')^2\le\Lambda$ and $a,a'\le1$
+$$
+|\mathbb E\rho_a(X(0))-\mathbb E\rho_{a'}(X(0))|\le C(1+\Lambda)^{7/8}(a^{1/14}+a'^{1/14}). \tag{5.2}
+$$
+With (5.1) this gives the limit and the uniform bound.
+
+*Continuity.* Let $\mu_j\to\mu$. The curves $u_{\mu_j}$ are tight: energies by (5.1), and knots by the proof of Lemma 6, which for the Brownian problem has no bias part and is uniform in $\mu$ because of the free slope $a$. As in step 4, limits are ground states for $\mu$. By Theorem 3 $(W,u_{\mu_j})\Rightarrow(W,u_\mu)$. So $\omega_{s_j}(a)\to\omega_s(a)$ for fixed $a$, and $\Phi$ is continuous by the uniform bound.
+
+*Large $s$.* Scale to curvature one: $\widetilde W(r)=\mu^{1/3}W(\mu^{-2/3}r)$, $\tilde u$ likewise. The kernel is now $\varphi_{B}$ with $B=\mu^{2/3}\to\infty$, and
+$$
+\Phi(s)=s^{1/6}\lim_{a\to0}\mathbb E\rho_a(\widetilde W(0)-\tilde u(0)).
+$$
+The slope $(\varphi_B*\widetilde W)'$ of the target has variance of order $1/B$, and it tends to zero in mean square, locally uniformly. As in (5.1) the energy per unit length is bounded, uniformly in $B\ge1$. A stretch $[R,2R]$ without a knot has $\int(\tilde u'-(\varphi_B*\widetilde W)')^2\ge\frac12\cdot\frac{R^3}{12}-\int_R^{2R}((\varphi_B*\widetilde W)')^2$, so its probability is at most $C/R^2$. Limits of $\tilde u$ as $B\to\infty$ are therefore ground states of MC, section 4, with $\gamma=1$. By MC, Theorem 3, there is only one. So the last limit tends to $\kappa$, again because the approximation in $a$ is uniform.
+
+*Positivity.* OR, Proposition 7, holds with **any** $\varepsilon_0<\infty$ in place of the absolute one, with $c_0$ depending on $\varepsilon_0$. Its proof puts the slope $|f'|\le\sqrt{\varepsilon_0}\gamma$ into the constant $B$ and the bias term into $C\varepsilon_0f_0$, and then takes the tilt $\lambda$ large. It is local, so it applies on $[0,1]$ away from the ends. Let $f=(\alpha+\sigma x)^2$ with $\sigma$ so small that $K=s/(4\sigma^2)\ge1$. For $0<s\le\varepsilon_0$ it gives $m^-\ge\frac{c_0}2K^{-1/6}n^{2/3}\int\sqrt f$ with probability tending to one. By section 7 (which does not use positivity) $m/n^{2/3}\to K^{-1/6}\Phi(s)\int\sqrt f$. So $\Phi\ge c_0(\varepsilon_0)/2$ on $(0,\varepsilon_0]$, and at $0$ by continuity. $\square$
+
+**Corollary 9.** In Proposition 7, almost surely and uniformly, with $s(x)=Kf'(x)^2/f(x)$,
+$$
+\frac1M\int_{t(G)}\rho_a(X)\,dt\to\lambda_a(G)=\int_G\sqrt f\;\omega_{s(x)}\bigl(af^{-1/2}\bigr)dx,\qquad\lim_{a\to0}\lambda_a(G)=\int_G\sqrt f\,\Phi(s(x))\,dx .
+$$
+*Proof.* $dt/M=f\,dx$. By (4.1) $X(0)$ has at $x_0=x$ the law of $\pm f(x)^{1/2}X_{s}(0)$, and $\mathbb E\rho_a(f^{1/2}X_s(0))=f^{-1/2}\omega_s(af^{-1/2})$. The second limit is uniform, as $s$ and $1/f$ are bounded on $G$. Uniformity over fits: choose, for each $n$, a fit that is nearly extreme. $\square$
+
+## 6. Tube counts
+
+For a curve $u$ on $t(V_0)$ and $E\subset V_0$ let $S_E(u)$ be the number of observations in $E$ with $-\varepsilon\le X_-\le0$, and $S_E^\vartheta(u)$ the number of those that are not $\vartheta$-robust, that is without $X_-<-\vartheta\varepsilon$, $X>\vartheta\varepsilon$. $\mathcal U_n$ is the set of absolutely continuous $u$ with $\int_{t(V_0)}(u')^2\le\Lambda M$.
+
+**Lemma 10.** Almost surely, for rational $a,\vartheta$ and $V,E$ from countable families, uniformly over $\mathcal U_n$:
+
+1. $\limsup\bigl|\frac\varepsilon MS_V(u)-\frac1M\int_{t(V)}\rho_a(X)dt\bigr|\le C_\Lambda a^{1/14}$ and $\limsup\frac\varepsilon MS_V^\vartheta(u)\le C_\Lambda\vartheta$, for finite unions $V\subset V_0$ of intervals.
+2. $\limsup\frac\varepsilon MS_E(u)\le C_\Lambda\,\Omega(P(E)/P(V))$ for a fixed Borel set $E\subset V$, $\Omega(x)=x^{1/13}$.
+3. $|\{y\in nF(V_0):|N-y-u/\varepsilon|\le r\}|\le C_\Lambda\frac M\varepsilon r$ for all $r\ge1$ and large $n$, $y=\varepsilon^{-2}t$.
+4. *(Few short intervals, chosen after the data.)* For every dyadic $\eta$ and all $\nu>0$: $\limsup\frac\varepsilon M\sup S_{\bigcup\mathcal F}(u)\le C_\Lambda\eta^{3/8}(1+\nu^{7/8})$, the supremum over $\mathcal U_n$ and **all** families $\mathcal F$ of at most $\nu M$ intervals of $t$-length at most $\eta$.
+
+*Proof.* TS, Lemmas B and C. They restate Lemmas 3 and 4 of L with the two scales $M$ and $\varepsilon$ separated. $\square$
+
+In 4 the number of intervals may be larger than $M$. That is what Lemma 12 needs.
+
+## 7. The count
+
+$m_R$ counts occupied bins with first observation in $R$. A crossing is $\vartheta$-robust if $X_-<-\vartheta\varepsilon$, $X>\vartheta\varepsilon$.
+
+**Lemma 11 (away from $G$).** For every fixed interval $R\subset[0,1]$ almost surely
+$$
+\limsup_n\frac{\varepsilon}{M}\sup m_R\le C_*\int_R\Bigl\{\sqrt f+K^{1/6}(f|f'|)^{1/3}\Bigr\}dx,\qquad C_*\text{ absolute.}
+$$
+*Proof.* Divide $R$ into $r$ equal parts $S$, $w=|S|$, $q=P(S)$, and use PT (1), (2) on each, starting the subdivision with at least $n^{\delta/2}$ pieces instead of $n^{1/6}$. With $V_S=\int_S|f'|+\mathrm{TV}_S(k_b*f-f)=\int_S|f'|+o(1)$ this gives, except with probability $O(n^{-D})$,
+$$
+m_S\le C\Bigl[n^{1/2+\delta/4}+n^{2/3}(wqV_S)^{1/3}+n\sqrt w\,\bigl(\|g-\mathbb Eg\|_{2,S}+\sqrt{n\tau_n}\bigr)\Bigr].
+$$
+$n\,\mathbb E\|g-\mathbb Eg\|_{2,S}^2\le Cb^{-1}(q+o(1))$. By Bousquet's inequality, as in Lemma 5, $\|g-\mathbb Eg\|_{2,S}^2\le C(q+\eta)/(nb)$ almost surely for large $n$, for each rational $\eta>0$. Multiply by $\varepsilon/M=\sqrt{b/n}$. The first term is $\sqrt{b\,n^{\delta/2}}\to0$, as $b\le n^{-\delta}$ or $b\le Cn^{-1/3}$ (take $\delta<\frac13$). The second is $K_n^{1/6}(wqV_S)^{1/3}$, the third at most $C\sqrt{w(q+\eta)}$, and the tolerance adds $o(1)$. For the uniform density $V_S=0$. Let $n\to\infty$, $\eta\to0$ and then $r\to\infty$, as in L, Lemma 7. $\square$
+
+**Upper bound.** An occupied bin inside a component of $V_h$ contains an observation with $-\varepsilon\le X_-\le0$ (MC, section 2). So
+$$
+m\le S_{V_h}(u)+C_h+m_{[0,1]\setminus V_h},\qquad S_{V_h}=S_G+S_{V_h\setminus G}.
+$$
+By Lemma 10, for every $h$ and $a$, $\frac\varepsilon MS_G$ is within $C_G\{a^{1/14}+\Omega(|V_h\setminus G|)+|V_h\setminus G|/a\}$ of $\frac1M\int_{t(G)}\rho_a(X)dt$ in the limit. Let $h\to0$, then $a\to0$. With Corollary 9
+$$
+\sup_{\rm fits}\Bigl|\frac\varepsilon MS_G(u)-\int_G\sqrt f\,\Phi(s)\,dx\Bigr|\to0\quad\text{a.s.} \tag{7.1}
+$$
+With Lemma 11
+$$
+\limsup\frac\varepsilon M\sup m\le\int_G\sqrt f\,\Phi(s)+C_*\int_{[0,1]\setminus G}\bigl\{\sqrt f+K^{1/6}(f|f'|)^{1/3}\bigr\}. \tag{7.2}
+$$
+
+**Lower bound.** Let $\mathcal C$ be the $\vartheta$-robust crossings at observations in $G$, in bins of height at most $C_0=4/f_0+2$. A higher bin that meets $G$ is shorter than $h_1$ for large $n$, since otherwise it would cost at least $c_Gn$. So $H\ge2f$ on it, and these bins hold at most $4n\int(H-f)^2/C_0$ observations, which is $O(M)$ by Lemma 5. So by (7.1) and Lemma 10
+$$
+\liminf\frac\varepsilon M\inf\#\mathcal C\ge\int_G\sqrt f\,\Phi(s)-C_G\vartheta. \tag{7.3}
+$$
+It remains to show that few bins contain more than one element of $\mathcal C$. In A this follows because $g'$ is close to $f'$, so that each cut has a gain of known sign. **Here $g'$ is a random function with zeros.** The next lemma says that this does not matter.
+
+**Lemma 12.** Almost surely, uniformly, $\sum_{\rm bins}(\rho-1)_+=o(M/\varepsilon)$, $\rho$ the number of elements of $\mathcal C$ in the bin.
+
+*Proof.* As in A, section 6, insert knots at zeros of $X$, at no cost, so that a bin with $\rho\ge2$ gives $\lfloor\rho/2\rfloor$ disjoint *pieces* $\mathcal P$, each with two elements $x_1<x_2$ of $\mathcal C$ strictly inside. $\rho-1\le2\lfloor\rho/2\rfloor$, so count pieces. Let $w=|\mathcal P|$, $\lambda_n=(nb^3)^{-1/2}$ the size of the noise in $g'$, and for $v\in\mathcal P$ let $\Delta(v)$ be the mean of $g$ on $\mathcal P$ to the right of $v$ minus that to the left. Fix a small dyadic $\eta$.
+
+*Long pieces*, of $t$-length at least $\eta/2$: at most $2M/\eta=o(M/\varepsilon)$, because pieces are disjoint.
+
+*Short pieces with $|\Delta(v)|>\eta\lambda_nw$ for all $v\in[x_1,x_2]$.* $\Delta$ has one sign there. Let it be positive. Take the last zero of $X$ in $(x_1,x_2)$ and go to its right. $X$ falls from $0$ to below $-\vartheta\varepsilon$ before $x_2$, and no observation comes before that, since it would force a later zero. So there is a point $v$ with $\int_{-\infty}^vH-P_n(-\infty,v)=z:=\kappa_0\lambda_nn^{-2}$ for every constant $\kappa_0$, as soon as $\kappa_0\lambda_n/n=\kappa_0(nb)^{-3/2}<\vartheta$. If $\Delta<0$ use the first zero and the points to its left, with $z<0$.
+The distances from $v$ to the ends of $\mathcal P$ are at least $\vartheta/(C_0n)$. By A (2.3) the cut at $v$ lowers the loss by $2|z||\Delta|-z^2w/(a_1a_2)$, $a_1a_2\ge\vartheta^2/(C_0n)^2$. With $\kappa_0=\eta\vartheta^2/C_0^2$ this is at least $|z|\eta\lambda_nw\ge c\,\lambda_n^2n^{-3}=c\,n^{-4}b^{-3}$, $c=c(\eta,\vartheta,C_0)>0$. Gains add up, so there are at most $Cn^4b^3\tau_n$ such pieces. Divided by $\sqrt{n/b}$ this is $C(nb)^{7/2}\tau_n\to0$ by the condition on $\tau_n$. (If $nb^3\le C$ then $(nb)^{7/2}\le Cn^{7/3}$.)
+
+*Short pieces with $|\Delta(v)|\le\eta\lambda_nw$ for some $v$.* $\Delta(v)=\int_{\mathcal P}g'k$ with $k\ge0$ and $\int k=w/2$. So $|g'|\le2\eta\lambda_n$ at some point of $\mathcal P$. Cut $V_h$ into cells of $t$-length in $[\eta/2,\eta]$. $\mathcal P$ contains a point of $G$ and meets at most two cells. Let $\mathcal F_0$ be the set of cells that contain a point of $G$, or are next to one that does, and on which $\min|g'|\le2\eta\lambda_n$. Let $\mathcal F$ be $\mathcal F_0$ with all neighbours. Then $\mathcal P\subset\bigcup\mathcal F$, and $\mathcal P$ contains a jump counted in $S_{\bigcup\mathcal F}(u)$.
+
+*$\mathcal F_0$ is small.* On a cell of this kind, with centre $y_J$, (3.4) gives $g'=c_J+\nu+o(1)$ with a constant $c_J$ and $\nu=g'-\mathbb Eg'$. $\nu(y_J)/\lambda_n$ is asymptotically normal with variance $f(y_J)/(4\sqrt\pi)\ge c_G$, with a Berry–Esseen error $C_G(nb)^{-1/2}$. $\sup_Jb|\nu'|/\lambda_n$ has all moments bounded. $\lambda_n$ is bounded below, so the $o(1)$ is also $o(\lambda_n)$. (For the uniform density $\mathbb Eg=1$ and both $c_J$ and the $o(1)$ are exactly zero.) So for every $A\ge1$
+$$
+\Pr(J\in\mathcal F_0)\le C_G(\eta+\eta A)+o(1)+C_pA^{-p}\le C_G\eta^{7/8}+o(1)\qquad(A=\eta^{-1/8},\ p=8).
+$$
+Whatever $c_J$ is: this is anticoncentration. By (H) $\#\mathcal F\le\nu_0M$ almost surely for large $n$, with $\nu_0=C_G\eta^{-1/8}$. By Lemma 10(4)
+$$
+\limsup\frac\varepsilon MS_{\bigcup\mathcal F}(u)\le C_G\,\eta^{3/8}(1+\eta^{-7/64})\le C_G\,\eta^{1/4}.
+$$
+$\mathcal F$ depends on the sample. Lemma 10(4) allows this. Let $\eta\to0$. $\square$
+
+So $m\ge\#\mathcal C-\sum(\rho-1)_+$ gives $\liminf\frac\varepsilon M\inf m\ge\int_G\sqrt f\,\Phi(s)$, after $\vartheta\to0$. With (7.2) and $G\uparrow$,
+$$
+\sup_{\rm fits}\Bigl|\frac{m}{\sqrt{n/b}}-\int_0^1\sqrt f\,\Phi(Kf'^2/f)\,dx\Bigr|\to0. \tag{7.4}
+$$
+This is (1.1) for $nb^3\to K$, and for the uniform density, almost surely.
+
+*General sequences.* In probability: every subsequence has a further one with $nb^3\to K\in[0,\infty]$. The right side of (1.1) divided by $\sqrt{n/b}\,(1+nb^3)^{1/6}$ is continuous in $nb^3$ up to $\infty$, bounded, and bounded away from zero, by dominated convergence and Proposition 8.
+Almost surely if $nb^3$ is bounded: all almost sure statements above concern the sequence $b_n$ and not $K$. They are (H) for countably many functions, Lemmas 5, 10 and 11, step 1 and $\#\mathcal F$. So fix a path on which they hold. If (1.1) failed along some subsequence, choose a further one with $nb^3\to K$ and get a contradiction. $\blacksquare$
+
+## 8. Contents
+
+TS, Corollary D, with the components of $V_h$ between their first and last knots as spans: $\#$spans $\le C_h\le M$ and the energy is at most $\Lambda M$ by (3.3). Optimality of the fit is not used there. In its notation $m^\circ,S^\circ$ belong to occupied bins inside the spans, so $S^\circ\le S_{V_h}(u)$, and $m-m^\circ\le C_h+m_{[0,1]\setminus V_h}$. Let
+$$
+\mathcal J=\int_0^1\sqrt f\,\Phi(s)\,dx>0,\qquad\eta_2=C_*\int_{[0,1]\setminus V_h}\bigl\{\sqrt f+K^{1/6}(f|f'|)^{1/3}\bigr\}dx .
+$$
+By (7.1), Lemma 10(2), (7.4) and Lemma 11
+$$
+\limsup\frac\varepsilon M(S^\circ-m^\circ)\le\int_G\sqrt f\,\Phi(s)+C_\Lambda\Omega\Bigl(\frac{|V_h\setminus G|}{f_0^2P(G)}\Bigr)-\mathcal J+\eta_2 .
+$$
+For given $G$ let $h\to0$. The right side and $\eta_2$ become as small as $\int_{[0,1]\setminus G}\{\sqrt f+K^{1/6}(f|f'|)^{1/3}\}$, up to an absolute constant. The constant in Corollary D is absolute, although $\Lambda=\Lambda_G$ is not. So the contents tend to Borel(1) in total variation, almost surely and uniformly. The passage to general sequences is as in section 7. $\blacksquare$
+
+## 9. The line
+
+*(a)* All of sections 3 to 7 is local except Lemma 5, Lemma 11 and the far ends in Lemma 6.
+
+* *Lemma 5.* Use cells of length $b$ on $[-A,A]$, with $A$ so large, depending on the sample, that everything outside costs less than $1/n$. The noise terms $(N(J)-nP(J))^2/(nb)$ have mean $P(J)/b$, with sum at most $M$. Their variances sum to at most $C(M+M/(nb))$ and their $p$-th moments to at most $C_p(M+n(nb)^{-p})$. As $nb\ge cn^{2/3}$, Rosenthal gives $O(M)$ almost surely.
+* *Lemma 6.* The union over $k$ is infinite and still converges.
+* *Lemma 11* is not needed for the lower bound.
+
+So $\liminf n^{-2/3}\inf m\ge K^{-1/6}\int_G\sqrt f\,\Phi(s)$ for all compact $G$ as in (3.2). Let $G\uparrow$.
+
+*(b)* By Proposition 8 $c(1+s^{1/6})\le\Phi(s)\le C(1+s^{1/6})$. So
+$$
+J_K(f)<\infty\iff\int\sqrt f<\infty\ \text{ and }\int(f|f'|)^{1/3}<\infty .
+$$
+For monotone tails the first implies the second (OR, proof of Theorem 3). If $\int\sqrt f=\infty$ use (a).
+Let $\int\sqrt f<\infty$. On $[-R,R]$ use Lemma 11 and (7.2). For $|x|>R$ use OR, Proposition 6. Its proof needs $b\to0$ and $nb^3\ge c$, and it gives for $B=\sqrt{nb}$
+$$
+\limsup_nn^{-2/3}m_{\{R\le|x|<B\}}\le C\int_{|x|>R/4}\Bigl\{f^{2/3}|x|^{-1/3}+K^{-1/6}\sqrt f\Bigr\}dx .
+$$
+(The number $1$ in OR, Proposition 6, bounds terms that tend to zero: $\sum_r\sqrt{r\cdot re^{-r^2/(16b^2)}}$, and $\sum_r\sqrt{rn^{-7/8}}\le Cn^{-3/16}$ for $r\le B\le n^{1/2}$.) Beyond $B$ there are $o(\sqrt{n/b})$ observations, as there. The right side tends to zero as $R\to\infty$. Contents: section 8 on $V_h$, and the rest is a small share. $\blacksquare$
