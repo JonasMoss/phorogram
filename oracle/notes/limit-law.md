@@ -4,7 +4,7 @@
 In sections 1 and 3 to 9, and in Theorem 14, $K$ is the limit of $nb^3$. In section 2 and Theorem 15, in $(K,u)$, $s_K$, $K_a$, "in $K$", "on $K$" and "off $K$" it is a set of knots. $K_y$ in section 10 is a kernel.
 A = [attainment.md](attainment.md), L = [limit-theorem.md](limit-theorem.md), MC = [mean-constant.md](mean-constant.md), OR = [one-rule.md](one-rule.md), PT = [pilot-tail-upper.md](pilot-tail-upper.md), TS = [tube-scaling.md](tube-scaling.md).
 
-$g_b$ is the Gaussian kernel estimate from the sample, reflected at both ends on $[0,1]$. A *fit* is a histogram with empirical bin masses, arbitrary real knots, and $\int(H-g_b)^2$ within $\tau_n$ of its infimum. $m$ counts occupied bins. "Uniformly" means over all fits.
+$g_b$ is the Gaussian kernel estimate from the sample, reflected at both ends on $[0,1]$. A *fit* is a histogram on a partition of the interval in question ($[0,1]$, $[0,\infty)$, $\mathbb R$), with empirical bin masses, arbitrary real knots, and $\int(H-g_b)^2$ over that interval within $\tau_n$ of its infimum. $m$ counts occupied bins. "Uniformly" means over all fits.
 
 ## 1. Statements
 
@@ -19,7 +19,7 @@ in probability, uniformly over the fits, and the contents converge to Borel(1) i
 
 $\Phi:[0,\infty)\to(0,\infty)$ is one continuous function, $\Phi(s)\sim\kappa s^{1/6}$. So if $\int_I\sqrt f<\infty$, $nb^3\to\infty$ and $f$ is not uniform, $m\sim\kappa n^{2/3}\int_I(f|f'|)^{1/3}$, the oracle's count. Tolerance as in Theorem 1.
 
-It collects Theorem 1, Theorem 2 with Corollary 13, Theorem 14, and for $[0,\infty)$ with $nb^3\to\infty$ section 11.
+It collects Theorem 1, Theorem 2 with Corollary 13, and for $[0,\infty)$ Theorem 14 and section 11.
 
 **Theorem 1 (compact).** There is a continuous function $\Phi:[0,\infty)\to(0,\infty)$, belonging to the Gaussian kernel and independent of $f$ and $b$, with
 $$
@@ -476,14 +476,21 @@ Now $h=0$ on $(z,\infty)$, against the right end $z+1$. So $d=0$, and the curves
 
 *Remarks.* 1. The same proof works for the Gaussian, with analyticity in place of Titchmarsh's theorem. 2. *Epanechnikov.* Theorem 15 still holds, as $|(k*D)''|\le C\sup|D|$. But $\nu$ varies by $\eta^{1/2}\lambda_n$ over a cell of length $\eta$, and the bookkeeping in Lemma 12 just fails. Open. 3. For $nb^3\to\infty$ only the reflected Gaussian is covered (A, OR and section 11), and the kernels of [asymmetric-kernels.md](asymmetric-kernels.md).
 
-## 11. The half-line for $nb^3\to\infty$
+## 11. The half-line
 
-*Status: a short combination of refereed proofs, not refereed itself.*
+*Status: read by one referee ([I](../reviews/limit-law-referee-I.md)), whose text this is. Not reread.*
 
-Let $f\in H^1[0,\infty)$ have an eventually monotone tail and $\int\sqrt f<\infty$, $b\to0$, $nb^3\to\infty$. Let $\tilde f$ be the even extension. Its derivative is in $L^2(\mathbb R)$, and $\mathbb Eg=\varphi_b*\tilde f$ on $[0,\infty)$. So the proof of OR, Theorem 3, applies:
+Let $f\in H^1[0,\infty)$ be a density, $\tau_n=o(n^{-7/3})$, and $\tilde f$ the even extension of $f$. $\tilde f'\in L^2(\mathbb R)$, and $\mathbb Eg=\varphi_b*\tilde f$ on $[0,\infty)$.
 
-* *Conditions (P) and (D) of A on $[0,R]$, up to the end $0$.* $(\mathbb Eg)'=\varphi_b*\tilde f'\to f'$ in $L^2$. The noise of $g'$ is that of a kernel estimate from the sample and its mirror image, as on $[0,1]$ in A, Theorem 2. $\|g-f\|_2\to0$.
-* *The rest of $[0,R]$* is A, Lemma 8(a), with the end $0$ as on $[0,1]$.
-* *The tail.* OR, Proposition 6, works shell by shell and on each side separately. On $x\ge R$ the mirrored points contribute at most $Ce^{-cR^2/b^2}$ to $g$. So $\lim_{R\to\infty}\limsup_nn^{-2/3}m_{\{x>R\}}=0$ almost surely.
+**$nb^3\to\infty$.** Let the tail be eventually monotone, $\int\sqrt f<\infty$ and $b\to0$. Then $\int|f'|<\infty$. The proof of OR, Theorem 3, applies:
 
-Hence $m/n^{2/3}\to\kappa\int_0^\infty(f|f'|)^{1/3}$ almost surely, with Borel contents. For sequences with $nb^3$ neither bounded nor tending to infinity pass to subsequences as in Corollary 13. $\blacksquare$
+* *Conditions (P) and (D) of A on $[0,R]$, up to the end $0$.* $(\mathbb Eg)'=\varphi_b*\tilde f'\to f'$ in $L^2(0,\infty)$. The noise of $g'$ is that of a kernel estimate from the sample and its mirror image, as on $[0,1]$ in A, Theorem 2. Both conditions hold almost surely for all integers $R$.
+* *Lemma 1 of A* needs $\|g-f\|_{L^2(0,\infty)}\to0$ almost surely. This is shown as in A, Theorem 4(a): the bias is at most $\|\varphi_b*\tilde f-\tilde f\|_2\to0$, the noise has mean norm at most $C(nb)^{-1/2}$, and one observation changes it by at most $C/(n\sqrt b)$.
+* *The rest of $[0,R]$* is A, Lemma 8(a). It compares between knots inside one cell, so the end $0$ is not special.
+* *The tail.* The proof of OR, Proposition 6, works on each side separately. Use it on $S=[r,2r)$, $r\ge R\ge1$, with $\varphi_b*\tilde f$ for $\varphi_b*f$ and the reflected kernel. The mirrored points are covered by the term $(1+\|f'\|_1)\,r\,e^{-r^2/(16b^2)}$ in $Q$: they add at most $4\|f'\|_1e^{-r^2/(8b^2)}$ to $\mathrm{TV}_S(\mathbb Eg)$, at most $\frac C{nb}e^{-r^2/b^2}$ to $\mathbb E\|\xi\|_{2,S}^2$, and at most $C\|f'\|_1e^{-r^2/b^2}$ to the variance in Bousquet's inequality. So (3.1) and (3.2) there hold. (They cannot simply be dropped: if $b$ tends to zero slowly, their part of $g$ is larger than $n^{-1/3}$.) Beyond $\sqrt{nb}$ there are $o(n^{2/3})$ observations, as there. So $\lim_{R\to\infty}\limsup_nn^{-2/3}m_{\{x>R\}}=0$ almost surely.
+
+Hence $m/n^{2/3}\to\kappa\int_0^\infty(f|f'|)^{1/3}$ almost surely, uniformly over the fits, with Borel contents.
+
+**$nb^3$ bounded, $b\ge n^{-1+\delta}$.** If $nb^3$ converges this is Theorem 14. In general fix a path on which the almost sure statements behind Theorem 14 hold: those of section 7, Lemma 5 with (B2) and (B3), and the tail bounds of section 9(b), (c). They concern $b_n$ and not $K$. So, as in Corollary 13 and the paragraph after it, the law holds almost surely if $\int\sqrt f<\infty$ and the tail is eventually monotone, and $m\sqrt{b/n}\to\infty$ almost surely, for every $f\in H^1[0,\infty)$, if $\int\sqrt f=\infty$.
+
+**Other sequences.** If $nb^3$ is neither bounded nor tends to infinity, pass to subsequences as in Corollary 13. This gives the law in probability. $\blacksquare$
