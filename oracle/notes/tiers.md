@@ -19,14 +19,15 @@ whole-line scope.
 |---|---|
 | Oracle count order | Lean, including zeros. |
 | Sharp oracle risk, sharp count and Borel contents | Written for the full class. Present the order argument first. |
-| Same three conclusions for a single data-driven pilot | [Compact Theorem 1 on the research branch](https://github.com/JonasMoss/phorogram/blob/d41ec6b4e992491fd6762a6b70f7ff5f9121115a/oracle/notes/one-rule.md). Written and agent-reviewed. Audit the compact risk argument and the transfer to all fits. |
+| Same three conclusions for a single data-driven pilot | [Compact Theorem 1](one-rule.md). Written and agent-reviewed. Audit the compact risk argument and the transfer to all fits. |
 | Stability for excess loss $o(n^{-7/3})$ | [Oracle](tolerance-extension.md) and [reflected pilot](attainment.md), relative to their own objectives. The full tolerance diagram is a separate problem. |
 | Grid count and fluctuations | Retain extra hypotheses. Zeros can break the grid upper bound. The full variance and CLT question remains open even with nonzero derivative almost everywhere. |
 
-**Proposed general pilot theorem.** Use [local moment expansions](pilot-expansion.md)
-to separate slope bias, derivative consistency and stochastic error.
-The draft covers signed linear smoothers with affine reproduction and gives
-sharp expected risk plus count and contents in probability. It awaits review.
+**Proposed general pilot theorem.** [General pilots](general-pilots.md)
+gives a spline projection for any sufficiently accurate density estimate
+and direct arguments for regression splines, roughness penalties, local
+polynomial fits and beta kernels. [Local moment expansions](pilot-expansion.md) separate slope bias
+from stochastic error for linear smoothers. Both drafts await review.
 
 **Existing benchmark.** Reflect the Gaussian KDE at both endpoints, select
 the bandwidth by least-squares cross-validation on the dyadic grid in
@@ -65,7 +66,7 @@ optimization. Achieving the risk rate alone does not force this count.
 |---|---|---|
 | Compact case, including zeros, plus matching expected upper bound for $m_n^+$ | [Lean](../lean/H1Counts/Final.lean) and [written proof](compact-h1-counts.md) | Present the lower bound first. Keep the compact upper bound alongside it to show sharpness. |
 | Whole line, even a sharp almost sure lower bound | [Written proof, §10](limit-theorem.md#10-where-t-is-used-and-what-stays-open) | Extract a short proof of the order bound from the local crossing argument. Check explicitly that bins extending beyond the chosen interval cannot evade it. |
-| Sharp risk and transfer to a feasible histogram on the paper's grid | [Risk manuscript](../note/histograms.tex) and proposed [cross-validation proof, §2](https://github.com/JonasMoss/phorogram/blob/d41ec6b4e992491fd6762a6b70f7ff5f9121115a/oracle/notes/one-rule.md#2-the-bandwidth) | Check the proposed extension to all of $H^1$ against the implemented criterion. Keep this risk claim separate from the count theorem. |
+| Sharp risk and transfer to a feasible histogram on the paper's grid | [Risk manuscript](../note/histograms.tex) and proposed [cross-validation proof, §2](one-rule.md#2-the-bandwidth) | Check the proposed extension to all of $H^1$ against the implemented criterion. Keep this risk claim separate from the count theorem. |
 
 **Next compact task.** Assemble the oracle and pilot statements with the
 same conventions for endpoints, empirical masses and optimization error.
@@ -102,5 +103,5 @@ question of recovering the count across pilot bandwidths.
   and settle the missing grid lower bound for $n^{3/4}\ll G\ll n^2$.
 * **Pilot bandwidths.** Check the transition law and determine whether
   $\Phi(s)>\kappa s^{1/6}$ for every finite $s\ge0$. The
-  [branch handoff](https://github.com/JonasMoss/phorogram/blob/d41ec6b/oracle/notes/handoff.md)
+  [handoff](handoff.md)
   distinguishes simulations, open questions and proofs awaiting a second read.

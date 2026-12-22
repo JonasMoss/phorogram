@@ -6,6 +6,9 @@ are the count and contents transfer under (P) and (D). For risk use the
 projection inequality and the compact oracle risk theorem. All knots are
 free, and the fit may have excess pilot loss $\tau_n=o(n^{-7/3})$.
 
+See [general pilots](general-pilots.md) for a common selection argument
+and sufficient conditions that also allow splines and beta kernels.
+
 ## A sufficient class
 
 Let $f$ be any nonuniform density in $H^1[0,1]$. Write
@@ -96,7 +99,7 @@ $\{2^{-k}:1/n\le 2^{-k}\le n^{-1/6}\}$ for large $n$. The shrinking upper
 cutoff avoids any identifiability assumption at fixed bandwidths, since
 an affine density can be reproduced at every scale.
 
-Here is the adaptation of [Proposition 5(a)](https://github.com/JonasMoss/phorogram/blob/d41ec6b4e992491fd6762a6b70f7ff5f9121115a/oracle/notes/one-rule.md#2-the-bandwidth).
+Here is the adaptation of [Proposition 5(a)](one-rule.md#2-the-bandwidth).
 Set $M_b=\|a_b-f\|_2^2+1/(nb)$ and $L_b=\|g_b-f\|_2^2$.
 Symmetrizing the ordered pairs gives
 

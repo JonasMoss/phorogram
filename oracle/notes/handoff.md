@@ -1,5 +1,12 @@
 # Oracle histogram research handoff
 
+## Compact pilots after integration
+
+See [general pilots](general-pilots.md) for the new draft and
+[research tiers](tiers.md) for the compact count paper. The two lines of
+work are now in the same tree. The overview below records the earlier
+research branch at integration time.
+
 ## Overview for a second opinion
 
 *Everything here is on the branch `claude/optimistic-brown-l8xkws`, relative to `main` at f2dd5d7. All proofs were written and refereed by agents. No human has read them, and none of the new results are in Lean.*
