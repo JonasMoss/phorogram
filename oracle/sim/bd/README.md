@@ -61,6 +61,29 @@ each main sample size and count strict wins for the projection. Compile
 histograms.tex and supplement.tex separately in note. Check both prose
 files against updated runs if the design changes.
 
+## Cross-validated pilot
+
+cv.R refits the projection with the cross-validated bandwidth of the paper's
+Theorem 2 (grid 2^(-j/4) in [1/n,1], fixed before any result was seen) on the
+samples of both experiments. It needs neither KernSmooth nor histogram.
+It recomputes the oracle and Sheather-Jones losses. They agree with the
+stored runs to 1e-12, except one Sheather-Jones loss (Cauchy, n=1000,
+replicate 217) that differs by 1e-6. There the bandwidth differs in the last
+digit between R versions and two paths nearly tie.
+
+    g++ -O3 -march=native -ffast-math -shared -fPIC sim/bd/cv.cpp -o cv.so
+    Rscript sim/bd/cv.R paths.so cv.so 20,50,100,250 1 1000
+    Rscript sim/bd/cv.R paths.so cv.so 1000 1 1000
+    Rscript sim/bd/cv.R paths.so cv.so 256,4096,65536 1 100
+    Rscript sim/bd/cv-report.R --final
+
+On Linux delete __declspec(dllexport) from paths.cpp before compiling it.
+The replicate ranges can be split over several processes. The last command
+writes cv-runs.csv.gz, cv-summary.csv and note/cv-table.tex,
+note/cv-supplement.tex and note/cv-density.tex. CV2 uses powers of two only.
+The main table is cv-table.tex. It adds a CV column to note/small-table.tex,
+which the paper no longer reads.
+
 ## Shared conventions
 
 MISE is the arithmetic mean of whole-line integrated squared error using

@@ -123,14 +123,42 @@ $e^{-k}k^{k-1}/k!$, in total variation and almost surely, uniformly over the min
 
 Let $H_g$ minimize $\int(H-g)^2$ for a pilot $g\in L^2$ computed from the same sample. It need not be a density. Minimize over a fine finite grid, or take limits along near-minimizers.
 
+**Theorem D (one rule, no tuning).** Let $g$ be the Gaussian kernel estimate with the bandwidth of least squares cross-validation over powers of two, reflected at the ends on $[0,1]$. Let all real knots be allowed.
+
+* For **every** nonuniform $f\in H^1[0,1]$ the rule has the oracle's risk, $L(H_g)/L_*\to1$ almost surely and in the ratio of means, its count $\kappa I(f)n^{2/3}$ and its Borel contents.
+* For **every** $f\in H^1(\mathbb R)$ it has the oracle's risk. With eventually monotone tails and $\int\sqrt f<\infty$ also the count and the contents.
+* If only $\int f^{2/3}|x|^{-1/3}<\infty$, for example $\mathbb E\log(1+|X|)<\infty$, and the tails are monotone, cap the fitted region at $\pm\hat M$, chosen from the data. Then all three hold.
+
+**Theorem E ($\int\sqrt f$ is exact).** Let $f\in H^1(\mathbb R)$ have eventually monotone tails.
+
+* If $\int\sqrt f<\infty$, **every** deterministic $b\to0$ with $nb^3\to\infty$ gives the oracle's count and contents almost surely.
+* If $\int\sqrt f=\infty$, some such $b$, with $nb^3\to\infty$ as slowly as one likes, gives $m^-/n^{2/3}\to\infty$ in probability.
+* At $b=(K/n)^{1/3}$, $K\ge1$ fixed, the order is at most $n^{2/3}$ if $\int\sqrt f<\infty$, and larger if $\int\sqrt f=\infty$.
+
+*Status.* **Refereed** ([A](../reviews/one-rule-referee-a.md), [B](../reviews/one-rule-referee-b.md)), repairs reread: [one-rule.md](one-rule.md). Not in Lean. No rate: for rough $f$ the approach is very slow. The bullets below give more detail for fixed bandwidths.
+
+
+**Theorem F (one formula for the bin count of the pilot fit).** Let $I$ be $[0,1]$, $[0,\infty)$ or $\mathbb R$, and $f\in H^1(I)$ a density, eventually monotone at each infinite end. Let $g_b$ be the Gaussian kernel estimate, reflected at the finite ends of $I$, with deterministic $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$ (and $b\le n^{-\delta}$ if $f$ is uniform). Let $m$ be the number of occupied bins of any fit on a partition of $I$ whose loss $\int_I(H-g_b)^2$ is within $o(n^{-7/3})$ of the infimum, all real knots allowed. (For the uniform density: within $o(\min\{n^{-7/3},(nb)^{-7/2}\})$.)
+
+* If $\int_I\sqrt f<\infty$, which always holds on $[0,1]$, then
+$$
+m\sim\sqrt{\frac nb}\int_I\sqrt f\;\Phi\Bigl(\frac{nb^3f'^2}f\Bigr)dx
+$$
+in probability, uniformly over the fits, and the contents converge to Borel(1) in total variation. Both hold almost surely if $nb^3$ is bounded, if $nb^3\to\infty$, or if $f$ is uniform. $\Phi:[0,\infty)\to(0,\infty)$ is continuous and independent of $I$, $f$ and $b$, with $\Phi(s)\sim\kappa s^{1/6}$ as $s\to\infty$.
+* If $\int_I\sqrt f=\infty$ and $nb^3$ is bounded, then $m\sqrt{b/n}\to\infty$ almost surely, also without monotone tails.
+
+For bounded $nb^3$, and for the uniform density, two things are known beyond this. The usual boundary corrections (pointwise renormalization, boundary kernels, the linear form of the local linear estimate) do not change the law. Another symmetric kernel with compact support and Lipschitz derivative changes only $\Phi$. Kernels whose width depends on the place change the weights: beta and gamma kernels are in [asymmetric-kernels.md](asymmetric-kernels.md) (read by one referee, repairs not reread).
+
+*Status.* **Refereed**: [limit-law.md](limit-law.md), reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md), [F](../reviews/limit-law-referee-F.md) for $[0,1]$ and $nb^3\to K$, [E](../reviews/limit-law-referee-E.md), [G](../reviews/limit-law-referee-G.md) for the rest. Repairs are made. The half-line (section 11) and the collected statement were read in report [I](../reviews/limit-law-referee-I.md). Its repairs are made and were not reread. Not in Lean. The two scales in the tube lemmas are treated in [tube-scaling.md](tube-scaling.md).
+
 * **Risk.** For every sample $\sqrt{L(H_g)}\le\sqrt{L_*}+2\|g-f\|_2$. So $\mathbb E\|g-f\|_2^2=o(n^{-2/3})$ gives the sharp constant of the oracle risk. For $f\in H^s(\mathbb R)$, $s>1$, a Gaussian kernel estimate with bandwidth $n^{-1/3}\log(en)$ does this. On $[0,1]$ it must be reflected at both ends, otherwise a nonzero end value ruins the rate.
   [**Refereed**](../reviews/main-referee.md): correct ([paper draft](../note/histograms.tex), [compact](note-pilot.md), [whole line](whole-line-pilot.md)). No moments are needed. The step from pilot to oracle is in [Lean](../lean/TailCounts/Attain.lean). The rate of the Gaussian pilot is in [Lean](../lean/KernelPilot/Bandwidth.lean) as well, for $f'\in L^2$ with $\|f'(\cdot+h)-f'\|_2\le A|h|^a$, $0<a\le1$. This contains $H^{1+a}$, [in Lean](../lean/KernelPilot/Fourier.lean) with the condition $\int|\xi|^{2a}|\widehat{f'}|^2<\infty$. So for one rule that uses only the data, and every density in $H^s(\mathbb R)$, $1<s\le2$, the oracle limit is the only assumption left in Lean. By the report (issue 9, one reader so far) the bandwidth may also be data-driven, if it is kept in a slowly growing range around $n^{-1/3}\log(en)$.
 * **Count and contents on $[0,1]$.** Let $f\in H^1[0,1]$, not uniform, and let $g$ be the Gaussian kernel estimate, reflected at both ends, with deterministic bandwidth $b\to0$, $nb^3\to\infty$. Then almost surely $m^\pm(H_g)/n^{2/3}\to\kappa I(f)$ and the contents follow the Borel law. No $s>1$ is needed. What counts is that $g'$ is close to $f'$ in $L^2$.
   **Refereed** ([A](../reviews/attainment-referee-a.md) for the general theorem, [B](../reviews/attainment-referee-b.md) for kernels): correct, repairs reread ([attainment.md](attainment.md)).
 * **All at once.** For $f\in H^s[0,1]$, $s>1$, not uniform, and $b=n^{-1/3}\log(en)$ the rule has the risk constant, the count and the contents of the oracle. **Refereed**, same reports.
 * **The bandwidth matters for the risk.** Let $f\in H^2[0,1]$ with $f'(0)\ne0$ or $f'(1)\ne0$, and $nb^3\to\infty$, $b\to0$. The count and contents are always those of the oracle. The risk constant is that of the oracle if and only if $n^{2/9}b\to0$. So $b=cn^{-1/5}$ fails: the reflected estimate is flat near the end, over a length of order $b$. **Refereed**, repairs reread.
-* **On the line.** The lower half always holds, refereed. The upper half fails for the unrestricted rule with $b=n^{-1/3}\log(en)$ and tails $\asymp|x|^{-1-\alpha}$, $\alpha<1$, refereed. For the Cauchy it fails too, by a factor of at least order $\sqrt{\log n}$ (Theorem 5 of attainment.md, refereed). For the normal it is open and expected to hold.
-  With fixed cells in the tails and a core that grows slowly, depending on $f$, all three parts hold for $f\in H^s(\mathbb R)$, $s>1$, with monotone tails **and** $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. Without the moment condition the count can fail for these cells. One last cell on each side that depends on the data repairs it. **Refereed**.
+* **On the line.** The lower half always holds, refereed. The upper half fails for the unrestricted rule with $b=n^{-1/3}\log(en)$ and tails $\asymp|x|^{-1-\alpha}$, $\alpha<1$, refereed. For the Cauchy it fails too, by a factor of at least order $\sqrt{\log n}$ (Theorem 5 of attainment.md, refereed). For the normal it holds, by Theorem E. For the Cauchy and $b=n^{-1/3}\log^a(en)$ it holds exactly for $a>2$, and at $a=1$ the order is $n^{2/3}\sqrt{\log n}$ ([pilot-tail-upper.md](pilot-tail-upper.md), [refereed](../reviews/pilot-tail-referee.md)).
+  With fixed cells in the tails and a core that grows slowly (Theorem D has one that does not depend on $f$), all three parts hold for $f\in H^s(\mathbb R)$, $s>1$, with monotone tails **and** $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. Without the moment condition the count can fail for these cells. One last cell on each side that depends on the data repairs it. **Refereed**.
 * **The two need different grids.** A grid with slightly more than $n^{1/3}$ cells per unit length is enough for the risk constant. The count needs at least order $n^2$ cells (section F, linear density). So a fast rule can have the oracle's risk without having its number of bins.
 
 ## C. Fluctuations

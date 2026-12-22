@@ -1,6 +1,15 @@
-The projection had the lowest estimated risk among the five feasible
-methods in 37 of 50 settings. It lost to at least one competitor at
-every sample size for Cauchy and symmetric Pareto. Rare narrow bins
-inflated RMG's mean losses at small $n$. We retained all fits, including
+Among the five feasible methods in the table, the SJ projection had the
+lowest estimated risk in 37 of 50 settings. It lost to at least one
+competitor at every sample size for Cauchy and symmetric Pareto. Rare narrow
+bins inflated RMG's mean losses at small $n$. We retained all fits, including
 4771 Wand fits with grid warnings on these two heavy-tailed densities.
-The supplement reports Monte Carlo standard errors and results for larger $n$.
+
+With CV in place of SJ the projection had the lowest risk in 36 settings,
+including all ten densities at $n=1000$. The two bandwidths fail in different
+places. At $n=1000$ the CV risk was between $9\%$ and $17\%$ above the SJ risk
+for six densities, among them the normal. For the other four it was lower. The
+largest difference was for Cauchy, where the risk was $1.25$ times the grid
+oracle's with CV and $12.6$ times with SJ, whose bandwidth was far too small.
+At $n=20$ CV had the larger risk for nine of the ten densities. At $n=65536$
+it was at most $3.3\%$ above SJ for every density. The supplement
+reports Monte Carlo standard errors and results for larger $n$.

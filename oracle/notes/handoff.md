@@ -1,22 +1,67 @@
 # Oracle histogram research handoff
 
+## Overview for a second opinion
+
+*Everything here is on the branch `claude/optimistic-brown-l8xkws`, relative to `main` at f2dd5d7. All proofs were written and refereed by agents. No human has read them, and none of the new results are in Lean.*
+
+### Done
+
+| Result | Where | Status |
+|---|---|---|
+| Review of the pilot tail proof (the first task of the previous handoff) | [review](../reviews/pilot-tail-referee.md) | Correct |
+| **One rule without tuning.** Gaussian pilot with cross-validated bandwidth: oracle risk for every $f\in H^1(\mathbb R)$, also count and contents if the tails are monotone and $\int\sqrt f<\infty$ | [one-rule.md](one-rule.md), sections 1 and 2 | Refereed, repairs reread |
+| **$\int\sqrt f<\infty$ is the exact tail condition** for every $b\to0$ with $nb^3\to\infty$ to give the oracle's count | one-rule.md, sections 3 and 4 | Refereed, repairs reread |
+| **Limit law.** $m\sim\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ on $[0,1]$, $[0,\infty)$ and $\mathbb R$ | [limit-law.md](limit-law.md), [tube-scaling.md](tube-scaling.md) | Refereed. The repairs in section 11 (half-line) are the referee's own text and were not reread |
+| Beta and gamma kernels: same $\Phi$, other weights | [asymmetric-kernels.md](asymmetric-kernels.md) | Refereed. Four repaired proof steps are the referee's own text and were not reread |
+| Values of $\Phi$, test of the formula, $\Phi$ is not monotone | [phi-values.md](phi-values.md) | Simulation only |
+| Is $\Phi(s)>\kappa s^{1/6}$ for all $s$? | [strict-excess.md](strict-excess.md) | **Open.** True in simulations. Partial results not refereed |
+
+### Changed in this handoff
+
+* The review task under "Start here" is replaced by the new results.
+* The moment condition of the count theorem is $\mathbb E\log(1+|X|)<\infty$, not "some positive moment".
+* Priority 0 (the paper) and priority 3 (what is left of the limit law) are new. The others are the old ones.
+
+### The risk paper
+
+[histograms.tex](../note/histograms.tex) **is updated**. The new proof has had no second reading.
+
+1. *Theorem 2 (`feasible`)* now holds for every $f\in H^1(\mathbb R)$ with a Gaussian pilot whose bandwidth minimizes least squares cross-validation over $\{2^{-j/4}\}\cap[1/n,1]$. Before: $f\in H^s$, $s>1$, and $b=n^{-1/3}\log(en)$. The proof is the new Appendix B, a version of one-rule.md, Proposition 5(a), with explicit constants. A remark covers fixed bandwidths, for example $b=cn^{-1/5}$ if $s>\frac53$. Abstract and conclusion follow.
+2. *The study* used Sheather–Jones (SJ) only, which the theorem does not cover, and [sj-cusp.md](sj-cusp.md) (working proof, not refereed) says the exact rule can miss the rate for some $H^1$ densities. It now shows the cross-validated (CV) pilot too, on the same samples. The bandwidth grid was fixed before any result was seen. Code: [cv.R](../sim/bd/cv.R).
+3. *Results.* The median risk over the grid oracle's is $2.57$ (CV) and $2.15$ (SJ) at $n=20$, and $1.65$ and $1.81$ at $n=1000$. CV costs 9 to 17% for six of the ten densities at $n=1000$ and is better for the other four. For the Cauchy SJ has $12.6$ times the oracle's risk, CV $1.25$ times. The projection has the lowest risk of the feasible methods in 37 of 50 settings with SJ and 36 with CV.
+4. *Still SJ only:* Figure 1, the comparison with other histograms in the table, and the bin counts.
+5. *Large samples (supplement).* At $n=65536$ the median risk over the grid oracle's is $1.15$ (CV) and $1.25$ (SJ). CV is at most 3.3% worse than SJ for every density, and SJ has $46$ times the oracle's risk for the Cauchy. From $n=1000$ on the projection with CV beats all four competitors for all ten densities, with SJ for seven of them.
+6. The count results stay out of this paper.
+
+### Not touched
+
+1. The implemented grid (priority 1). The new count theorems allow all real knots and say nothing about it.
+2. The count manuscript and the audit of the older proof chain (priority 2). The limit law builds on that chain.
+3. The questions of priority 4.
+4. Lean.
+
+### Questions for the reader
+
+1. Is Appendix B of the paper right? It is the only new proof there. The step from the pilot to the histogram is the old one.
+2. The study shows both pilots, with SJ as the main one because it came first. Should CV be the main one, since the theorem is about it?
+3. Section 2 of limit-law.md (the Brownian ground state is unique) carries the limit law. Is it right? Next: section 11 there, and the repaired steps in sections 2 to 4 of asymmetric-kernels.md.
+4. Is the order right: paper, then grid, then count manuscript? The alternative is to audit the old chain first, since most of the count results rest on it.
+5. Is anything claimed here more strongly than its note supports?
+
 ## Start here
 
-The first task is an independent review of [the new pilot tail proof](pilot-tail-upper.md). Read [attainment.md](attainment.md), especially (5.1), §§6–8 and questions 2–3 in §10, alongside the [earlier kernel review](../reviews/attainment-referee-b.md). That review predates the new argument. The [theorem inventory](theorems.md) still lists these questions as open. Keep them open until the proof has been checked.
+The pilot tail proof has been [reviewed](../reviews/pilot-tail-referee.md) and is correct. Its statements are now corollaries of [one rule for every $H^1$ density](one-rule.md), refereed in reports [A](../reviews/one-rule-referee-a.md) and [B](../reviews/one-rule-referee-b.md).
 
-The new argument puts the variation of the deterministic KDE bias into the subdivision rule and controls the stochastic error on dyadic shells. Check the simultaneous bound for all limiting fits, conditioning on the sample size, the shell variance in (3), and the passage from local results to the count and contents limits on expanding intervals. Record any gap and the strongest justified statement in a separate review under `oracle/reviews/`.
-
-For the ordinary Gaussian KDE with $b=n^{-1/3}\log^a(en)$, the proposed conclusions include the following.
-
-* For unrestricted knots the normal has the oracle count constant and Borel contents for every fixed $a>0$.
-* For the Cauchy the same count limit holds exactly for $a>2$. At $a=1$ the proposed upper bound and the existing lower bound give order $n^{2/3}\sqrt{\log n}$. At $a=2$ the count has order $n^{2/3}$ with a strictly positive excess on that scale.
-* At $a=1$, optimizing freely inside $\pm\lceil\log(en)\rceil$ with the finite exterior rule of §8, Remark 1, should attain count and contents for $H^1(\mathbb R)$ densities with eventually monotone tails and some positive moment. For $H^s$, $s>1$, it should also attain the sharp risk. This replaces a density-dependent choice of core.
+* **One rule without tuning.** Fit the histogram to a Gaussian kernel estimate with cross-validated bandwidth. For every nonuniform $f\in H^1[0,1]$ it has the oracle's risk, count and contents. For every $f\in H^1(\mathbb R)$ it has the oracle's risk. The conditions $s>1$ and $b=n^{-1/3}\log(en)$ are gone.
+* **The exact tail condition is $\int\sqrt f<\infty$.** With eventually monotone tails it decides whether every bandwidth with $b\to0$, $nb^3\to\infty$ gives the oracle's count.
+* **One formula for every bandwidth, on all three kinds of interval.** The main theorem of [limit-law.md](limit-law.md) gives the count and contents on $[0,1]$, $[0,\infty)$ and $\mathbb R$ for all $b\to0$ with $b\ge n^{-1+\delta}$ (monotone tails, $\int\sqrt f<\infty$). **Lead with this. Applications and illustrations on $\mathbb R$ only.**
+* **Heavier tails.** A data-driven cap restores all three under $\mathbb E\log(1+|X|)<\infty$ and monotone tails.
 
 ## Results worth leading with
 
 Every bin has its empirical probability mass. Minimize realized integrated squared error against the true density, or against a pilot computed from the same sample. Count occupied bins. For arbitrary real knots the infimum can fail to be attained. At fixed sample size take the smallest and largest counts among fits within tolerance of the infimum, then let the tolerance decrease to zero to define $m_n^\pm$.
 
-The [count and contents proof](limit-theorem.md) gives, for nonuniform $H^1[0,1]$ densities and for $H^1(\mathbb R)$ densities with eventually monotone tails and some positive moment,
+The [count and contents proof](limit-theorem.md) gives, for nonuniform $H^1[0,1]$ densities and for $H^1(\mathbb R)$ densities with eventually monotone tails and $\mathbb E\log(1+|X|)<\infty$,
 
 $$
 n^{-2/3}m_n^\pm\longrightarrow\kappa\int(f|f'|)^{1/3}
@@ -26,10 +71,12 @@ almost surely and in every finite $L^p$. The empirical distribution of occupied 
 
 The [risk paper](../note/histograms.tex) gives sharp oracle MISE and pilot transfer. Sharp risk alone does not imply the count or contents laws. See [optimization tolerance](tolerance.md) and [the extension](tolerance-extension.md). The [formal proof guide](../COUNT-LEAN.md) describes the Lean results. These include the compact $H^1$ count order and linear-density grid results. The general sharp count limit is a written proof. The reviews in this repository are internal agent reviews.
 
-## Priorities after the review
+## Priorities
 
-1. **The implemented grid.** Prove or refute order $n^{7/20}$ for the same-sample KDE fit on the normal example in the paper. [Grid law, Proposition 4](grid-law.md) establishes this for the true-density oracle. Start with deterministic bandwidth and check the actual simulation bandwidth separately. The paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit on a core of radius $\lceil2n^{1/12}\rceil$ and fixed exterior widths $n^{-1/3}$. Its Cauchy example has a leading exterior count of $2n^{2/3}$, a different mechanism from the unrestricted pilot above.
+0. **The paper.** Updated, see above. Left: a second reading of Appendix B, and whether CV or SJ is the main pilot in the study.
+1. **The implemented grid.** Prove or refute order $n^{7/20}$ for the same-sample KDE fit on the normal example in the paper. A heuristic in one-rule.md, section 7, says it holds. [Grid law, Proposition 4](grid-law.md) establishes this for the true-density oracle. Start with deterministic bandwidth and check the actual simulation bandwidth separately. The paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit on a core of radius $\lceil2n^{1/12}\rceil$ and fixed exterior widths $n^{-1/3}$. Its Cauchy example has a leading exterior count of $2n^{2/3}$, a different mechanism from the unrestricted pilot above.
 2. **Consolidate the count manuscript.** Present the count and Borel laws together. Audit the proof chain from [the local constant](mean-constant.md) through [the limit theorem](limit-theorem.md), including uniformity over optimizing fits. The proposed division of papers is risk and implementation, then counts and contents, then fluctuations and discretization.
-3. **Further questions.** The linear-grid lower bound is open for $n^{3/4}\ll G\ll n^2$. A crossover law near $G\asymp n^2$ would be valuable. [Local simulations](local-model.md) give $\kappa\approx0.52$ with statistical error about $0.01$ and extrapolation uncertainty about $0.04$. Understanding the second-order mean would help assess both extrapolation and CLT centering. The [fluctuation proofs](variance-h1.md) center at $\mathbb E m_n$. The full generality of Theorem C in the inventory remains a target.
+3. **The limit law at $nb^3\to K$ is written and refereed** ([limit-law.md](limit-law.md)): $m\sim\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for every bandwidth, with the $\int\sqrt f$ criterion as a corollary. Left: a second reading of the repairs in section 11 of limit-law.md (half-line) and in [asymmetric-kernels.md](asymmetric-kernels.md) (beta kernel on $[0,1]$, gamma kernel on $[0,\infty)$: same $\Phi$, new weights), whether $\Phi(s)>\kappa s^{1/6}$ for all $s$ (then $nb^3\to\infty$ is necessary for the oracle's count; **open**, true in simulations, partial results in [strict-excess.md](strict-excess.md)), and a certified table of $\Phi$. Simulated values are in [phi-values.md](phi-values.md): $\Phi(0)\approx0.8$, the formula fits within about 3% for $b\le0.125$ and fails at large $b$, and **$\Phi$ is not monotone** (a dip of about 6% near $s=0.1$). For figures at realistic $n$ use the finite $N$ values there.
+4. **Further questions.** The linear-grid lower bound is open for $n^{3/4}\ll G\ll n^2$. A crossover law near $G\asymp n^2$ would be valuable. [Local simulations](local-model.md) give $\kappa\approx0.52$ with statistical error about $0.01$ and extrapolation uncertainty about $0.04$. Understanding the second-order mean would help assess both extrapolation and CLT centering. The [fluctuation proofs](variance-h1.md) center at $\mathbb E m_n$. The full generality of Theorem C in the inventory remains a target.
 
 Run Lake at the repository root, simulations from `oracle/` and TeX from `oracle/note/`. The [project README](../README.md) has the manuscript and replication links.

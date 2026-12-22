@@ -1,8 +1,11 @@
 \topic{Kernel pilot and simulations}
-For the Gaussian pilot we used the Sheather--Jones bandwidth \cite{sj}
-from \texttt{stats::bw.SJ(x)} in R 4.5.2 and binned FFT convolution
-for cell masses. The condition of Theorem~\ref{feasible} remains
-unverified for this selector.
+We used two bandwidths for the Gaussian pilot. One is the cross-validated
+(CV) bandwidth of Theorem~\ref{feasible}. The other is the common default of
+Sheather and Jones (SJ) \cite{sj}, from \texttt{stats::bw.SJ(x)} in R,
+for which the condition of the theorem remains unverified. Cell masses
+come from binned FFT convolution. Figure~1, the comparison with other
+histograms and the bin counts below use SJ. We added the CV fits afterwards,
+on the same samples.
 
 We used the ten square-integrable Berlinet--Devroye densities with
 support $\R$ (numbers 4--7, 10, 11 and 21--24 in \cite{bd}). For each
@@ -13,19 +16,18 @@ Competitors were Freedman--Diaconis (FD) \cite{fd}, Wand \cite{wand},
 Birg\'e--Rozenholc (BR) \cite{br} and the combined regular and
 irregular rule (RMG) \cite{rmg}.
 
-\newpage
 \begin{center}
 \small
 Median ratios of mean integrated squared errors across the ten densities.
 
 \smallskip
-\begin{tabular}{rccccc}
+\begin{tabular}{rcccccc}
 \toprule
-& Projection & \multicolumn{4}{c}{Competitor / projection}\\
-\cmidrule(lr){3-6}
-$n$ & / grid oracle & FD & Wand & BR & RMG\\
+& \multicolumn{2}{c}{Projection / grid oracle} & \multicolumn{4}{c}{Competitor / SJ projection}\\
+\cmidrule(lr){2-3}\cmidrule(lr){4-7}
+$n$ & CV & SJ & FD & Wand & BR & RMG\\
 \midrule
-\input{small-table}
+\input{cv-table}
 \end{tabular}
 \end{center}
 \input{small-findings}
