@@ -16,7 +16,7 @@ In terms of $\Phi$ the expansion below reads $\Phi(s)=\kappa s^{1/6}\{1+\frac{A/
 * *Heuristic, matched by simulation:* $\psi(B)=\kappa+A B^{-3}+o(B^{-3})$, where
 $$A=-\frac{\kappa}{36\sqrt\pi}-\Bigl(\frac1{\sqrt{2\pi}}-\frac1{8\sqrt\pi}\Bigr)f''(1),\qquad A/\kappa\approx4\text{ to }5.5 .$$
   Here $f(r)$ is the oracle count density when the data have curvature $r$ and the target has curvature $1$. So for large $B$ Question 1 becomes a
-  sign question about **one** pure oracle quantity: is $f''(1)<-0.048\,\kappa$? Numerically $f''(1)\approx-12\kappa$ to $-16\kappa$.
+  sign question about **one** pure oracle quantity: is $f''(1)<-0.048\,\kappa$? Numerically $f''(1)\approx-10\kappa$ to $-17\kappa$.
 * *Numerical:* $\psi(B)>\kappa$ at all 17 bandwidths tried in $[0.9,12]$, and $\psi$ decreases along them.
 
 Sections 1 to 4 contain proofs, except where a hypothesis is named. Section 5 is heuristic, section 6 numerical, section 7 lists what is open.
