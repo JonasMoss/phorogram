@@ -18,8 +18,8 @@
 How much can a histogram gain by choosing its bins from the observations
 it counts? For regular bins the leading mean integrated squared error
 is unchanged. For irregular bins it falls to about $27\%$ of the optimum
-for bins fixed in advance. A kernel pilot attains the smaller leading
-term for densities in $H^s(\R)$, $s>1$.
+for bins fixed in advance. A Gaussian kernel pilot with cross-validated
+bandwidth attains the smaller leading term for every density in $H^1(\R)$.
 \end{abstract}
 
 \section{Introduction}
@@ -115,12 +115,21 @@ Both limits in Theorem~\ref{oracles} hold on this grid
 minimize the sum of $\{p(1-p)/n-p^2\}/w$ over bins of probability
 $p$ and width $w$. This is expected loss up to a constant.
 
+\topic{Pilot bandwidth}
+Let $g_b=n^{-1}\sum_i\phi_b(\cdot-X_i)$, where $\phi_b$ is the
+$N(0,b^2)$ density. Least squares cross-validation \cite{rudemo,bowman}
+minimizes
+\begin{equation}\label{cv}
+ \mathrm{CV}(b)=\int_\R g_b^2-\frac2{n(n-1)}\sum_{i\ne j}\phi_b(X_i-X_j)
+\end{equation}
+over $b\in\mathcal B_n=\{2^{-j/4}:j=0,1,\ldots\}\cap[1/n,1]$.
+
 \begin{theorem}\label{feasible}
 If $\E\norm{g-f}^2=o(n^{-2/3})$ for a density $f\in H^1(\R)$, the
 selected histogram $\widehat H$ satisfies
 $n^{2/3}\E\norm{\widehat H-f}^2\to C J(f)$.
-A Gaussian kernel density estimate with bandwidth
-$b=n^{-1/3}\log(en)$ suffices for every $f\in H^s(\R)$, $s>1$.
+The condition holds for every density $f\in H^1(\R)$ if $g$ is the Gaussian
+kernel estimate with cross-validated bandwidth.
 \end{theorem}
 \begin{proof}
 Let $H^*$ minimize distance to $f$ over the same finite family.
@@ -129,11 +138,15 @@ On each sample, optimality and the triangle inequality give
  \norm{H^*-f}\le\norm{\widehat H-f}
  \le\norm{H^*-f}+2\norm{g-f}.
 \]
-Take root mean squares and apply the grid limit. For the Gaussian
-pilot the integrated variance is $O((nb)^{-1})$ and the squared bias
-is $O(b^{2\min(s,2)})$ by Plancherel and
-$1-e^{-v^2/2}\le\min(1,v^2/2)$. Both are $o(n^{-2/3})$.
+Take root mean squares and apply the grid limit.
+Appendix~\ref{cvproof} proves the second claim.
 \end{proof}
+
+\topic{Fixed bandwidths}
+A deterministic bandwidth has integrated variance at most $(nb)^{-1}$ and
+squared bias $O(b^{2\min(s,2)})$ for $f\in H^s(\R)$. So $b=cn^{-1/5}$
+also satisfies the condition if $s>5/3$, and $b=n^{-1/3}\log(en)$ if $s>1$.
+Cross-validation needs no such knowledge of $s$.
 
 \topic{Computation}
 For grid points $t_i<t_j$ let $p_{ij}=P_n[t_i,t_j)$ and $q_{ij}=\int_{t_i}^{t_j}g$.
@@ -171,7 +184,7 @@ For $f\in H^1(\R)$, risk $O(n^{-2/3})$ requires $\E m\ge c n^{1/3}$
 for some $c>0$ and all large $n$ (Appendix~\ref{countproof}).
 For normal samples the mean count divided by $n^{1/3}$ rises from
 $2.8$ to $5.9$ for the second oracle and from $3.2$ to $6.4$ for
-the pilot. For the linear density $1/2+x$ on $[0,1]$, a grid with
+the SJ pilot. For the linear density $1/2+x$ on $[0,1]$, a grid with
 spacing of order $n^{-5/12}$ gives counts of order $n^{7/20}$. For
 standard normal samples on the grid of Section~\ref{pilot}, the count
 of the second oracle is also of order $n^{7/20}$, in mean and with
@@ -188,8 +201,9 @@ at the largest sample size shown.
 \section{Concluding remark}
 Adapting bin widths to the density multiplies the leading regular
 risk by $J(f)/R(f')^{1/3}$. Adapting them also to the counts gives
-a further factor $C/K$, independent of $f$. Under the conditions of
-Theorem~\ref{feasible}, the projection attains both gains using a single sample.
+a further factor $C/K$, independent of $f$. By Theorem~\ref{feasible}
+the projection with a cross-validated pilot attains both gains for every
+density in $H^1(\R)$, using a single sample.
 
 \newpage
 \appendix
@@ -352,6 +366,67 @@ Dynamic programming gave free and pinned mean costs
 per unit time of $0.2186$ and $0.2199$. Their midpoint was $0.2192$
 (Monte Carlo standard error $0.0005$, excluding grid and horizon
 effects), suggesting $C\approx0.22$ and $C/K\approx0.27$.
+
+\section{The cross-validated pilot}\label{cvproof}
+We prove $\E\norm{g_{\hat b}-f}^2=o(n^{-2/3})$ for every density $f\in H^1(\R)$,
+where $\hat b$ is any minimizer of \eqref{cv} over $\mathcal B_n$.
+Write $a_b=\E g_b=\phi_b*f$, $B_b=\norm{a_b-f}$, $F=\sup f<\infty$ and
+$M_b=B_b^2+(nb)^{-1}$. Constants $c_f$ depend on $F$ only and can change
+between lines.
+
+\topic{Error of the criterion}
+Let $W_b$ be the completely degenerate part of the $U$-statistic with
+kernel $\phi_b(x-y)$. Hoeffding's decomposition and $\int g_bf=P_na_b$ give
+\begin{equation}\label{cverror}
+ \mathrm{CV}(b)+\norm f^2+2(P_n-P)f=\norm{g_b-f}^2-2R_b,\qquad
+ R_b=(P_n-P)(a_b-f)+W_b .
+\end{equation}
+The last term on the left does not depend on $b$. The two parts of $R_b$
+have mean zero and variances at most $FB_b^2/n$ and
+$4n^{-2}\,\E\phi_b(X_1-X_2)^2\le4F/(n^2b)$. Thus $\E R_b^2\le c_fM_b/n$.
+
+\topic{Loss and its mean}
+Let $E_b=\norm{g_b-f}^2-\E\norm{g_b-f}^2$. The mean is
+$B_b^2+(\norm{\phi_b}^2-\norm{a_b}^2)/n$, with
+$\norm{\phi_b}^2=1/(2\sqrt\pi\,b)$ and $\norm{a_b}^2\le F$. Hence
+\begin{equation}\label{cvmean}
+ \tfrac14M_b-F/n\le\E\norm{g_b-f}^2\le M_b .
+\end{equation}
+Expand $\norm{g_b-f}^2$ around $a_b$. The cross term is
+$2(P_n-P)\{\phi_b*(a_b-f)\}$, with variance at most $4FB_b^2/n$. In
+$\norm{g_b-a_b}^2$ the diagonal terms have variance at most $4F^2/n^3$.
+The others form a degenerate sum with kernel $\phi_{\sqrt2b}(x-y)$ before
+projection, so its variance is at most $2F/(n^2b)$. Since $b\le1$,
+also $\E E_b^2\le c_fM_b/n$.
+
+\topic{All bandwidths at once}
+Put $Z=\sum_{b\in\mathcal B_n}(R_b^2+E_b^2)/M_b$. Since $\mathcal B_n$ has
+$O(\log(en))$ elements, $\E Z\le c_f\log(en)/n$. For every
+$b\in\mathcal B_n$, including $\hat b$, both $|R_b|$ and $|E_b|$ are at most
+$\sqrt{ZM_b}\le M_b/24+6Z$. Let $b_*$ minimize $M_b$ over $\mathcal B_n$.
+By \eqref{cverror}, \eqref{cvmean} and the choice of $\hat b$,
+\begin{align*}
+ \tfrac14M_{\hat b}-F/n-|E_{\hat b}|\le\norm{g_{\hat b}-f}^2
+ &\le\norm{g_{b_*}-f}^2+2|R_{\hat b}|+2|R_{b_*}|\\
+ &\le M_{b_*}+|E_{b_*}|+2|R_{\hat b}|+2|R_{b_*}| .
+\end{align*}
+The terms with $\hat b$ contribute at most $M_{\hat b}/8+18Z$. So
+$M_{\hat b}\le 9M_{b_*}+8F/n+288Z$, and
+\[
+ \E\norm{g_{\hat b}-f}^2\le 2M_{b_*}+c_f\log(en)/n .
+\]
+
+\topic{The best bandwidth}
+By Plancherel, with $\hat f$ the Fourier transform of $f$,
+\[
+ \frac{B_b^2}{b^2}=\frac1{2\pi}\int_\R|\hat f(\xi)|^2
+   \frac{(1-e^{-b^2\xi^2/2})^2}{b^2}\,d\xi
+ \le\frac1{4\pi}\int_\R\xi^2|\hat f(\xi)|^2\min(1,b^2\xi^2/2)\,d\xi ,
+\]
+which tends to zero with $b$ by dominated convergence. For fixed
+$t\ge1$ and large $n$ some $b\in\mathcal B_n$ lies in
+$[tn^{-1/3},2tn^{-1/3}]$, so $M_{b_*}\le n^{-2/3}/t+o(n^{-2/3})$.
+Let $t\to\infty$.\hfill$\square$
 
 \newpage
 \section{Proof of the remark on regular histograms}\label{reg}

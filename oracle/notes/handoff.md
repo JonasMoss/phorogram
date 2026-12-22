@@ -22,14 +22,16 @@
 * The moment condition of the count theorem is $\mathbb E\log(1+|X|)<\infty$, not "some positive moment".
 * Priority 0 (the paper) and priority 3 (what is left of the limit law) are new. The others are the old ones.
 
-### In progress: the risk paper
+### The risk paper
 
-`histograms.tex` is **not edited yet**. The plan:
+[histograms.tex](../note/histograms.tex) **is updated**. The new proof has had no second reading.
 
-1. *Theorem `feasible`.* Replace "$f\in H^s$, $s>1$, $b=n^{-1/3}\log(en)$" by "every $f\in H^1(\mathbb R)$, $b$ minimizes least squares cross-validation over $\{2^{-j/4}\}\cap[1/n,1]$". The proof is that of one-rule.md, Proposition 5(a). It bounds the error of the criterion for all bandwidths at once, so any ratio below one works in the grid. A deterministic $b$ still suffices if $nb^3\to\infty$ and $b^{\min(s,2)}=o(n^{-1/3})$, $f\in H^s$. For $s>\frac53$ this includes $b=cn^{-1/5}$.
-2. *Abstract, section 3 and conclusion* follow the new theorem.
-3. *The study* uses Sheather–Jones, which the theorem does not cover, and [sj-cusp.md](sj-cusp.md) (working proof, not refereed) says the exact rule can miss the rate for some $H^1$ densities. So the study should also show the cross-validated pilot. [cv.R](../sim/bd/cv.R) runs it on the same samples. It reproduces the stored oracle and Sheather–Jones losses to $10^{-15}$ on the samples tried. The full run was in progress when this was written, so **there are no results yet**. The grid was fixed before any were seen.
-4. The count results stay out of this paper.
+1. *Theorem 2 (`feasible`)* now holds for every $f\in H^1(\mathbb R)$ with a Gaussian pilot whose bandwidth minimizes least squares cross-validation over $\{2^{-j/4}\}\cap[1/n,1]$. Before: $f\in H^s$, $s>1$, and $b=n^{-1/3}\log(en)$. The proof is the new Appendix B, a version of one-rule.md, Proposition 5(a), with explicit constants. A remark covers fixed bandwidths, for example $b=cn^{-1/5}$ if $s>\frac53$. Abstract and conclusion follow.
+2. *The study* used Sheather–Jones (SJ) only, which the theorem does not cover, and [sj-cusp.md](sj-cusp.md) (working proof, not refereed) says the exact rule can miss the rate for some $H^1$ densities. It now shows the cross-validated (CV) pilot too, on the same samples. The bandwidth grid was fixed before any result was seen. Code: [cv.R](../sim/bd/cv.R).
+3. *Results.* The median risk over the grid oracle's is $2.57$ (CV) and $2.15$ (SJ) at $n=20$, and $1.65$ and $1.81$ at $n=1000$. CV costs 9 to 17% for six of the ten densities at $n=1000$ and is better for the other four. For the Cauchy SJ has $12.6$ times the oracle's risk, CV $1.25$ times. The projection has the lowest risk of the feasible methods in 37 of 50 settings with SJ and 36 with CV.
+4. *Still SJ only:* Figure 1, the comparison with other histograms in the table, and the bin counts.
+5. *Not finished when this was written:* CV at $n=65536$, and the CV section of the supplement that depends on it.
+6. The count results stay out of this paper.
 
 ### Not touched
 
@@ -40,8 +42,8 @@
 
 ### Questions for the reader
 
-1. Is Proposition 5(a) of one-rule.md right as it stands, and does it apply to the finite family of partitions in the paper? This is the only new proof the paper needs.
-2. Should the paper's study replace Sheather–Jones by cross-validation, or show both?
+1. Is Appendix B of the paper right? It is the only new proof there. The step from the pilot to the histogram is the old one.
+2. The study shows both pilots, with SJ as the main one because it came first. Should CV be the main one, since the theorem is about it?
 3. Section 2 of limit-law.md (the Brownian ground state is unique) carries the limit law. Is it right? Next: section 11 there, and the repaired steps in sections 2 to 4 of asymmetric-kernels.md.
 4. Is the order right: paper, then grid, then count manuscript? The alternative is to audit the old chain first, since most of the count results rest on it.
 5. Is anything claimed here more strongly than its note supports?
@@ -71,7 +73,7 @@ The [risk paper](../note/histograms.tex) gives sharp oracle MISE and pilot trans
 
 ## Priorities
 
-0. **The paper.** Theorem `feasible` in [histograms.tex](../note/histograms.tex) can now cover every $f\in H^1(\mathbb R)$ with a cross-validated bandwidth. Its proof is half a page. The study uses Sheather–Jones, which no theorem here covers.
+0. **The paper.** Updated, see above. Left: a second reading of Appendix B, and whether CV or SJ is the main pilot in the study.
 1. **The implemented grid.** Prove or refute order $n^{7/20}$ for the same-sample KDE fit on the normal example in the paper. A heuristic in one-rule.md, section 7, says it holds. [Grid law, Proposition 4](grid-law.md) establishes this for the true-density oracle. Start with deterministic bandwidth and check the actual simulation bandwidth separately. The paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit on a core of radius $\lceil2n^{1/12}\rceil$ and fixed exterior widths $n^{-1/3}$. Its Cauchy example has a leading exterior count of $2n^{2/3}$, a different mechanism from the unrestricted pilot above.
 2. **Consolidate the count manuscript.** Present the count and Borel laws together. Audit the proof chain from [the local constant](mean-constant.md) through [the limit theorem](limit-theorem.md), including uniformity over optimizing fits. The proposed division of papers is risk and implementation, then counts and contents, then fluctuations and discretization.
 3. **The limit law at $nb^3\to K$ is written and refereed** ([limit-law.md](limit-law.md)): $m\sim\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for every bandwidth, with the $\int\sqrt f$ criterion as a corollary. Left: a second reading of the repairs in section 11 of limit-law.md (half-line) and in [asymmetric-kernels.md](asymmetric-kernels.md) (beta kernel on $[0,1]$, gamma kernel on $[0,\infty)$: same $\Phi$, new weights), whether $\Phi(s)>\kappa s^{1/6}$ for all $s$ (then $nb^3\to\infty$ is necessary for the oracle's count; **open**, true in simulations, partial results in [strict-excess.md](strict-excess.md)), and a certified table of $\Phi$. Simulated values are in [phi-values.md](phi-values.md): $\Phi(0)\approx0.8$, the formula fits within about 3% for $b\le0.125$ and fails at large $b$, and **$\Phi$ is not monotone** (a dip of about 6% near $s=0.1$). For figures at realistic $n$ use the finite $N$ values there.

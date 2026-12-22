@@ -1,9 +1,15 @@
-\begin{thebibliography}{1}
+\begin{thebibliography}{10}
 
 \bibitem{br}
 L.~Birg{\'e} and Y.~Rozenholc.
 \newblock How many bins should be put in a regular histogram?
 \newblock {\em ESAIM: Probability and Statistics}, 10:24--45, 2006.
+
+\bibitem{bowman}
+A.~W. Bowman.
+\newblock An alternative method of cross-validation for the smoothing of
+  density estimates.
+\newblock {\em Biometrika}, 71:353--360, 1984.
 
 \bibitem{fd}
 D.~Freedman and P.~Diaconis.
@@ -26,6 +32,11 @@ T.~Mildenberger and H.~Weinert.
 Y.~Rozenholc, T.~Mildenberger, and U.~Gather.
 \newblock Combining regular and irregular histograms by penalized likelihood.
 \newblock {\em Computational Statistics \& Data Analysis}, 54:3313--3323, 2010.
+
+\bibitem{rudemo}
+M.~Rudemo.
+\newblock Empirical choice of histograms and kernel density estimators.
+\newblock {\em Scandinavian Journal of Statistics}, 9:65--78, 1982.
 
 \bibitem{scott}
 D.~W. Scott.
