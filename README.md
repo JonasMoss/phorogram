@@ -1,4 +1,4 @@
-# Phorogram
+# ![Phorogram](assets/phorogram.png)
 
 Three projects on density estimation share a [reference library](literature/README.md) and a Lean workspace.
 
@@ -20,3 +20,6 @@ the repository root. See the [spline proof guide](splines/LEAN.md) and
 
 [Research tasks](todo.md) records progress across projects. Local reference
 PDFs, draft archives, temporary downloads and build caches stay outside Git.
+
+The [title screen](assets/logo.cjs) uses the [Colodore C64 palette](https://lospec.com/palette-list/colodore).
+Rebuild it with `node assets/logo.cjs`.
