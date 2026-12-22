@@ -1,6 +1,6 @@
 # One rule for every $H^1$ density, and the exact tail condition
 
-**Status.** Sections 1, 2 and 5: refereed in [report A](../reviews/one-rule-referee-a.md), repairs made but not reread. Sections 3 and 4: written, a second report is in progress.
+**Status.** Refereed in [report A](../reviews/one-rule-referee-a.md) (sections 1, 2, 5) and [report B](../reviews/one-rule-referee-b.md) (sections 3, 4). The repairs are being reread.
 A = [attainment.md](attainment.md), PT = [pilot-tail-upper.md](pilot-tail-upper.md), GD = [general-densities.md](general-densities.md). $T=n^{1/3}$, $I(f)=\int(f|f'|)^{1/3}$, $C$ is the constant of the oracle risk.
 
 **What is new.** A needs $f\in H^s$, $s>1$, and a chosen bandwidth to get the oracle's risk, count and contents together. PT treats power tails and bandwidths $n^{-1/3}\log^a(en)$. Here one rule without tuning works for the whole class of the oracle theorem, and one integral, $\int\sqrt f$, decides the tails.
@@ -22,20 +22,26 @@ $$
 
 **Theorem 3 ($\int\sqrt f$ is exact).** Let $f\in H^1(\mathbb R)$ be a density with eventually monotone tails. Fit to $g_b$ with a deterministic bandwidth, all real knots allowed.
 
-* If $\int\sqrt f<\infty$, then $m^\pm/n^{2/3}\to\kappa I(f)<\infty$ almost surely, with Borel contents, for **every** $b\to0$ with $nb^3\to\infty$. This is uniform over $b\in[b_1,b_2]$ if $b_2\to0$ and $nb_1^3\to\infty$.
-* If $\int\sqrt f=\infty$, then some $b\to0$ with $nb^3\to\infty$ has $m^-/n^{2/3}\to\infty$ in probability.
+* *At the critical scale* $b=(K/n)^{1/3}$, $K\ge1$ fixed:
+$$
+\int\sqrt f<\infty\ \Rightarrow\ m^+=O(n^{2/3})\ \text{a.s.},\qquad\qquad\int\sqrt f=\infty\ \Rightarrow\ m^-/n^{2/3}\to\infty\ \text{in probability}.
+$$
+* *Above it.* If $\int\sqrt f<\infty$, then $m^\pm/n^{2/3}\to\kappa I(f)<\infty$ almost surely, with Borel contents, for **every** $b\to0$ with $nb^3\to\infty$. This is uniform over $b\in[b_1,b_2]$ if $b_2\to0$ and $nb_1^3\to\infty$.
+  If $\int\sqrt f=\infty$, then for every $\omega_n\to\infty$ some $b$ with $nb^3\to\infty$, $nb^3\le\omega_n$, has $m^-/n^{2/3}\to\infty$ in probability.
+
+The statements for $\int\sqrt f=\infty$ need only $f\in H^1(\mathbb R)$ and $\int|f'|<\infty$, not monotone tails.
 
 **Theorem 4 (heavier tails: cap the fitted region).** Let $f\in H^1(\mathbb R)$ have eventually monotone tails with $\int f^{2/3}|x|^{-1/3}dx<\infty$, for example $\mathbb E\log(1+|X|)<\infty$. For an integer $M$ put knots at $\pm M$, fit freely between them, and use the $O(\sqrt n)$ fixed outer cells of section 5.
 If $M\to\infty$, $M\le n^{1/12}$ and $M=O((nb^3)^{1/3})$, count and contents are those of the oracle, for every $b\to0$ with $nb^3\to\infty$. With $b=\hat b$ and $\hat M=\min\{\lceil(n\hat b^3)^{1/6}\rceil,\lfloor n^{1/12}\rfloor\}$ one rule has the oracle's risk, count and contents for all these $f$. The risk needs monotone tails only.
 
 **Remarks.**
 
-1. *Why $\int\sqrt f$.* When it is finite and $nb\to\infty$, it is the constant in the $L^1$ noise of a kernel estimate, $\mathbb E\|g_b-\mathbb Eg_b\|_1\asymp(nb)^{-1/2}\int\sqrt f$. The number of extra bins is at most of order
+1. *Why $\int\sqrt f$.* When it is finite and $nb\to\infty$, it is the constant in the $L^1$ noise of a kernel estimate, $\mathbb E\|g_b-\mathbb Eg_b\|_1\asymp(nb)^{-1/2}\int\sqrt f$. The noise adds bins of at most the order
 $$
 \sqrt{n/b}\int\sqrt f=n^{2/3}(nb^3)^{-1/6}\int\sqrt f,
 $$
-   which is $n$ times that noise. Heuristically, one extra bin costs the pilot about one observation's worth of $L^1$ error.
-2. *What Theorem 3 does not say.* If $\int\sqrt f=\infty$ a particular bandwidth can still work. For the Cauchy, $\int_{|x|\le B}\sqrt f\asymp\log B$, so Proposition 6 gives an excess of at most order $n^{2/3}(nb^3)^{-1/6}\log n$. So $b=n^{-1/3}\log^a(en)$ works for $a>2$, and by A, Theorem 5, not for $a\le2$. These are the claims of PT. Cross-validation takes $\hat b$ of order $n^{-1/5}$ there, so the unrestricted rule works for the Cauchy as well.
+   up to $o(n^{2/3})$. This is $n$ times that $L^1$ noise. Heuristically, one extra bin costs the pilot about one observation's worth of $L^1$ error.
+2. *What Theorem 3 does not say.* If $\int\sqrt f=\infty$ a particular bandwidth can still work. For the Cauchy, $\int_{|x|\le B}\sqrt f\asymp\log B$, so by Proposition 6 the noise adds at most order $n^{2/3}(nb^3)^{-1/6}\log n$, up to $o(n^{2/3})$. So $b=n^{-1/3}\log^a(en)$ works for $a>2$, and by A, Theorem 5, not for $a\le2$. These are the claims of PT. Cross-validation takes $\hat b$ of order $n^{-1/5}$ there, so the unrestricted rule works for the Cauchy as well.
 3. *A positive moment is more than the oracle needs.* For monotone tails (T) is equivalent to $\int f^{2/3}|x|^{-1/3}<\infty$ ([tail-criterion.md](tail-criterion.md)). By Hölder $\mathbb E\log^q(1+|X|)<\infty$ for one $q>\frac12$ is enough.
 
 ## 2. The bandwidth
@@ -105,20 +111,20 @@ $$
 
 *Pilot noise.* Let $\xi=g_b-\mathbb Eg_b$. Except with probability $O(n^{-D})$
 $$
-\|\xi\|_{2,S}^2\le C_D\Bigl[\frac Q{nb}+\frac{Q\log n}{nr}\Bigr]. \tag{3.1}
+\|\xi\|_{2,S}^2\le C\frac Q{nb}+C_D\frac{Q\log n}{nr}. \tag{3.1}
 $$
 $\mathbb E\|\xi\|_{2,S}^2\le CQ/(nb)$. In Bousquet's inequality, as in PT, the envelope is $U=Cb^{-1/2}$ and the variance is at most $\sigma^2=CQ/r$. Let $t^2$ be the right side of (3.1). Then $nt^2/\sigma^2\ge c\,C_D\log n$, and $nt^2/(U\,\mathbb E\|\xi\|_{2,S})$ and $nt/U$ are at least $c\sqrt{nQ}\ge cn^{1/16}$. The second term in (3.1) is needed when $b$ tends to zero slowly.
 
 *Count.* PT (1), (2) hold with this $V_S$: they use only A (5.1), the subdivision and independence. With $\sqrt r\,\|\xi\|_{2,S}$ from (3.1)
 $$
-m_S\le C\Bigl[n^{7/12}+n^{2/3}Q^{2/3}+\sqrt{\tfrac nb}\sqrt{rQ}+\sqrt{nQ\log n}\Bigr]. \tag{3.2}
+m_S\le C\Bigl[n^{7/12}+n^{2/3}Q^{2/3}+\sqrt{\tfrac nb}\sqrt{rQ}\Bigr]+\sqrt{C_DnQ\log n}. \tag{3.2}
 $$
 *Sum.* By monotonicity $r\sqrt{f(r/2)}\le4\int_{r/4}^{r/2}\sqrt f$ and $(rf(r/2))^{2/3}\le C\int_{r/4}^{r/2}f^{2/3}x^{-1/3}$. The terms $r\,e^{-r^2/(16b^2)}$ sum to $o(1)$ as $b\to0$, also after roots and with the factor $\sqrt r$. The terms with $n^{-7/8}$ give $\sum\sqrt{rn^{-7/8}}\le Cn^{-1/16}$, as $B\le n^{2/3}$. There are $O(\log n)$ shells. The tolerance enters PT (1) through $n\sqrt{r}\sqrt{n\tau_n}\le n^{3/2}\sqrt{\tau_nB}=o(n^{2/3})$, again by $B\le n^{2/3}$.
 
-*All $b$ and $B$.* Take a net of $n^{10}$ values of $b$ in $[b_1,b_2]$. For $b$ next to the net point $b'$ write $g_b-f=(\mathbb Eg_{b'}-f)+\xi_{b'}+(g_b-g_{b'})$ in A (5.1) and use the cells of $b'$. The last term has $L^2$ norm at most $n^{-5}$. Only the dyadic values of $B$ matter for the full shells, and a clipped shell is bounded by the full one. $\square$
+*All $b$ and $B$.* Take a net of $n^{10}$ values of $b$ in $[b_1,b_2]$. For $b$ next to the net point $b'$ write $g_b-f=(\mathbb Eg_{b'}-f)+\xi_{b'}+(g_b-g_{b'})$ in A (5.1) and use the cells of $b'$. The last term has $L^2$ norm at most $n^{-5}$. For the clipped shell keep the cells $J$ of the full one. The proof of A (5.1) bounds the bins between any two knots in $J$ by the same $Y_J,K_J$. So these also serve $J\cap[r,B)$, for all $B$ at once, with at most two more bins per cell that contains $B$. $\square$
 
 **Proof of Theorem 3, first part, and Theorem 2(b).** Let $\int\sqrt f<\infty$. Monotonicity gives $x\sqrt{f(x)}\to0$. So $f(x)=o(x^{-2})$, $P(|X|>B)=o(1/B)$, and $\int_{|x|>1}f^{2/3}|x|^{-1/3}\le C\int x^{-5/3}<\infty$. Hence (T) holds and $I(f)<\infty$.
-Take $B=\sqrt{nb}\le n^{1/2}$. Beyond $B$ there are at most $2nP(|X|>B)+n^{1/2}=o(\sqrt{n/b})+n^{1/2}$ observations, except with probability $\exp(-cn^{1/2})$, and
+Take $B=\sqrt{nb}\le n^{1/2}$. Beyond $B$ there are at most $2nP(|X|>B)+n^{1/2}=o(\sqrt{n/b})+n^{1/2}$ observations, except with probability $\exp(-cn^{1/2})$. For all $b\in[b_1,b_2]$ at once use dyadic $B$ and monotonicity. Moreover
 $$
 \sqrt{n/b}=n^{2/3}(nb^3)^{-1/6}=o(n^{2/3}).
 $$
@@ -126,40 +132,44 @@ A bin that starts there contains at least one of them. With Proposition 6
 $$
 \lim_{R\to\infty}\limsup_n\sup_{b}\ n^{-2/3}m_{\{|x|>R\}}=0\quad\text{a.s.}
 $$
-The local part is as in PT, "Summation and the local limit". The lower half and the good blocks are A, Theorem 4(a) and §6. They need (P) and (D) on bounded intervals, which hold almost surely and uniformly over $[b_1,b_2]$ by the proof of A, Theorem 2(b), with $\varphi_b*f'$ for the bias. A, Lemma 8(a), covers the rest of $[-R,R]$, and A, §7, the contents.
-For Theorem 2(b) use Proposition 5(b). $\blacksquare$
+The local part is as in PT, "Summation and the local limit". The lower half and the good blocks are A, Theorem 4(a) and §6. They need (P) and (D) on bounded intervals, which hold almost surely and uniformly over $[b_1,b_2]$ by the proof of A, Theorem 2(b), with $\varphi_b*f'$ for the bias. A, Lemma 1, also needs $\sup_b\|g_b-f\|_2\to0$, which is Proposition 5(c). A, Lemma 8(a), covers the rest of $[-R,R]$, and A, §7, the contents.
+For Theorem 2(b) use Proposition 5(b).
+
+*At $nb^3=K$.* The proof of Proposition 6 uses $b\to0$ and $nb^3\ge1$ only. So with $R$ fixed the tails hold $O(n^{2/3})$ bins, and so does the region beyond $\sqrt{nb}$. The centre $[-R,R]$ is one more shell, with $Q$ a constant $C_f$. $\blacksquare$
 
 ## 4. Necessity of $\int\sqrt f<\infty$
 
 **Proposition 7.** There are absolute $c_0,\varepsilon_0>0$ such that for every density $f\in H^1(\mathbb R)$, $K\ge1$ and $\rho<\infty$, with $b=(K/n)^{1/3}$ and with probability tending to one
 $$
-m^-\ \ge\ c_0K^{-1/6}n^{2/3}\min\Bigl\{K^2,\int_{U_K\cap[-\rho,\rho]}\sqrt f\,dx\Bigr\},\qquad U_K=\{f>0,\ f'^2\le\varepsilon_0f/K\}.
+m^-\ \ge\ c_0K^{-1/6}n^{2/3}\int_{U_K\cap[-\rho,\rho]}\sqrt f\,dx,\qquad U_K=\{f>0,\ f'^2\le\varepsilon_0f/K\}.
 $$
 
-**Proof of Theorem 3, second part.** Monotone tails and $f\in H^1$ give $\int|f'|<\infty$. Off $U_K$, where $f>0$, $\sqrt f<(K/\varepsilon_0)^{1/2}|f'|$. So
+**Proof of Theorem 3, $\int\sqrt f=\infty$.** Monotone tails and $f\in H^1$ give $\int|f'|<\infty$. Nothing else about the tails is used. Off $U_K$, where $f>0$, $\sqrt f<(K/\varepsilon_0)^{1/2}|f'|$. So
 $$
 \int_{U_K^c}\sqrt f\le(K/\varepsilon_0)^{1/2}\int|f'|<\infty,
 $$
-and $\int\sqrt f=\infty$ forces $\int_{U_K}\sqrt f=\infty$ **for every $K$**. Choose $\rho_K$ with $\int_{U_K\cap[-\rho_K,\rho_K]}\sqrt f\ge K^2$. By Proposition 7 there are $n_1<n_2<\cdots$ such that for $n\ge n_K$ the bandwidth $(K/n)^{1/3}$ gives $m^-\ge c_0K^{11/6}n^{2/3}$ with probability at least $1-\frac1K$. We may take $n_K\ge K^2$.
+and $\int\sqrt f=\infty$ forces $\int_{U_K}\sqrt f=\infty$ **for every $K$**. At fixed $K$ let $\rho\to\infty$ in Proposition 7. This is the first claim.
+
+For the second choose $\rho_K$ with $\int_{U_K\cap[-\rho_K,\rho_K]}\sqrt f\ge K^2$. By Proposition 7 there are $n_1<n_2<\cdots$ such that for $n\ge n_K$ the bandwidth $(K/n)^{1/3}$ gives $m^-\ge c_0K^{11/6}n^{2/3}$ with probability at least $1-\frac1K$. We may take $n_K\ge K^2$ and $\omega_n\ge K$ for $n\ge n_K$.
 Let $K_n=\max\{K:n_K\le n\}$ and $b=(K_n/n)^{1/3}$. Then $nb^3=K_n\to\infty$, $b\to0$ and $m^-/n^{2/3}\to\infty$ in probability. $\blacksquare$
 
 **Proof of Proposition 7.** This is the proof of A, Theorem 5, with $f(x)$ and $K$ fixed instead of $x\to\infty$. I list what changes.
 
-*Points.* Choose a compact $E\subset U_K\cap[-\rho,\rho]$ with $f\ge f_*>0$ on $E$ and at least half of the integral (or $K^2$ if it is infinite), on which $f,f'$ are bounded and, uniformly in $x\in E$,
+*Points.* Choose a compact $E\subset U_K\cap[-\rho,\rho]$ with $f\ge f_*>0$ on $E$ and at least half of the integral, on which $f,f'$ are bounded and, uniformly in $x\in E$,
 $$
 \frac1h\int_{|y-x|\le h}|f'(y)-f'(x)|^2dy\to0\quad(h\to0). \tag{4.1}
 $$
-Fix $x\in E$, $f_0=f(x)$, $\gamma=(f_0/(nb^3))^{1/2}=(f_0/K)^{1/2}$. So $|f'(x)|\le\sqrt{\varepsilon_0}\,\gamma$. $N=nf_0b\to\infty$. By (4.1), on windows of radius $O(b)$, $f=f_0+O(b)$ and $\varphi_b*f'=f'(x)+o(1)$. Take $\varepsilon_0=1$.
+Fix $x\in E$, $f_0=f(x)$, $\gamma=(f_0/(nb^3))^{1/2}=(f_0/K)^{1/2}$. So $|f'(x)|\le\sqrt{\varepsilon_0}\,\gamma$. $N=nf_0b\to\infty$. By (4.1), $f=f_0+O(b\log^2n)$ on windows of radius $b\log^2n$, and $\varphi_b*f'=f'(x)+o(1)$ on windows of radius $O(b)$. Take $\varepsilon_0=1$.
 
 *Tilt.* As in A, with $\lambda$ a large absolute constant and window constant $\lambda$: $f^\lambda=f+\lambda\gamma b\,\theta((\cdot-x)/b)$. It is a density for large $n$, as $\gamma b\to0$. The second moment of the likelihood ratio is at most $\exp(C\lambda^5)$.
 
 *(8.2) of A.* Under the tilt $(\mathbb Eg)'=\lambda\gamma(1+O(e^{-c\lambda^2}))+f'(x)+o(1)$ on $J=[x-b,x+b]$. The extra slope is at most $\gamma$ and goes into $B$. $|\varphi_b*f-f|=o(b)$ on $J$.
 
-*(8.3) of A.* The new term in $\zeta$ is the bias $\beta(y)=F(y)-(\varphi_b*F)(y)$. By Cauchy–Schwarz $|\beta(y)|\le Cb^{3/2}\,\omega(y)$, where $\omega(y)$ is the $L^2$ norm of $f'$ on $[y-b\,s,y+b\,s]$ averaged over $s$ with a Gaussian weight. For an end $y$ of a part $R$ in Step 1
+*(8.3) of A.* The new term in $\zeta$ is the bias $\beta(y)=F(y)-(\varphi_b*F)(y)$. It is deterministic, so (8.3) and the local event are stated for $\zeta-\beta$. By Cauchy–Schwarz $|\beta(y)|\le Cb^{3/2}\,\omega(y)$, where $\omega(y)$ is the $L^2$ norm of $f'$ on $[y-b\,s,y+b\,s]$ averaged over $s$ with a Gaussian weight. For an end $y$ of a part $R$ in Step 1
 $$
 \frac{n\beta(y)^2}{|R|}\le\frac{CK\omega(y)^2}{|R|} .
 $$
-If $|y-x|\le\delta$, then by (4.1) $\omega(y)^2\le C(|y-x|+b)(f'(x)^2+o(1))$ and $|y-x|\le C|R|$, so this is at most $C\varepsilon_0f_0+o(1)$. If $|y-x|>\delta$, then $|R|\ge c\delta$ and $\omega(y)\to0$ uniformly, so it is $o(1)$. The noise part of $\zeta$ is as in A up to distance $b\log^2n$. Further out $\zeta_{\rm noise}^2\le CF b\log n/n$, which gives at most $CF/\log n=o(1)$.
+If $|y-x|\le\delta$, then by (4.1) $\omega(y)^2\le C(|y-x|+b)(f'(x)^2+o(1))$ and $|y-x|\le C|R|$, so this is at most $C\varepsilon_0f_0+CK\,o_\delta(1)$, with $o_\delta(1)\to0$ as $\delta\to0$. Choose $\delta$ first, so that this error is below $f_*$. If $|y-x|>\delta$, then $|R|\ge c\delta$ and $\omega(y)\to0$ uniformly as $n\to\infty$, so the term is $o(1)$. The noise part of $\zeta$ is as in A up to distance $b\log^2n$. Further out $\zeta_{\rm noise}^2\le CF b\log n/n$, which gives at most $CF/\log n=o(1)$.
 
 *Step 1.* The gain is at least $f_0(c\lambda^2-CB^2-C\lambda^2/\lambda-C)-o(1)>0$ for $\lambda$ large. A bin of infinite length is empty and does not meet $J$, except with probability $o(1)$.
 
@@ -218,6 +228,6 @@ The order is right while $n/b$ varies by a factor of 160. The ratio may still be
 
 ## 7. Open
 
-1. *A limit law at $nb^3\to K$.* The local problem has a Brownian limit, so I expect $m/n^{2/3}\to\int(f|f'|)^{1/3}\Psi(Kf'^2/f)\,dx$ with one universal $\Psi$, $\Psi(\infty)=\kappa$ and $\Psi(t)\asymp t^{-1/6}$ at $0$. This has the same form as the grid law. It would contain Theorem 3 and show that $nb^3\to\infty$ is necessary.
+1. *A limit law at $nb^3\to K$.* The local problem has a Brownian limit, so I expect $m/n^{2/3}\to\int(f|f'|)^{1/3}\Psi(Kf'^2/f)\,dx$ with one universal $\Psi$, $\Psi(\infty)=\kappa$ and $\Psi(t)\asymp t^{-1/6}$ at $0$. This has the same form as the grid law. It would contain Theorem 3 and should show that $nb^3\to\infty$ is necessary for the oracle count.
 2. *Tails that are not monotone.* Section 3 should work if $\sum_k\|f\|_{\mathrm{BV}[k,k+1]}^{1/2}<\infty$, where $\|f\|_{\mathrm{BV}}$ is supremum plus variation. For monotone tails this is $\int\sqrt f<\infty$. Not written.
 3. *Grids.* For the grid of the paper the same reasoning, with the local count $n^{4/15}G^{1/5}(g'^2/f)^{4/15}$, predicts an excess of order $n^{4/15}G^{1/5}(nb^3)^{-4/15}\,|\{|x|\le M,\ nfb>1\}|$. **Length replaces $\int\sqrt f$.** For the normal the length is $O(\sqrt{\log n})$, so $b=n^{-1/3}\log(en)$ should keep the order $n^{7/20}$. Heuristic.

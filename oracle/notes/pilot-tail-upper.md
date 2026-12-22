@@ -1,6 +1,6 @@
 # Counting bins fitted to a Gaussian pilot on the line
 
-Proof for review. This addresses questions 2 and 3 in §10 of [attainment.md](attainment.md), denoted A below. It uses A's local results, in particular (5.1). It has not had an independent check. The optimization here allows arbitrary real knots in the fitted region. The grid in the simulations is a different problem.
+This addresses questions 2 and 3 in §10 of [attainment.md](attainment.md), denoted A below. It uses A's local results, in particular (5.1). It has been [reviewed](../reviews/pilot-tail-referee.md) and found correct. [one-rule.md](one-rule.md) has the general form. The optimization here allows arbitrary real knots in the fitted region. The grid in the simulations is a different problem.
 
 ## Claims
 
