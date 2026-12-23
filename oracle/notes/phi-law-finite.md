@@ -462,22 +462,28 @@ With $\eta=N^{-1/3}$ this is $K_1N\delta\cdot N^{-1/6}$. The overshoot for $\tau
 
 This is what is left of the old Lemma 11. `slopes_agree` does not give it. There one partition $\pi'$ has to be chosen for all $k$, and the chains $Q$ of different $k$ need not fit together. To glue them one needs pins with the flatness $\gamma$, one change for each block of length $l$. Then $\vartheta$ must be small against $\frac1l$, while $l$ depends on $\gamma$, and $\gamma$ on $x(\vartheta)$. This is a circle. The argument for one interval has no such circle, since there $\gamma$ is compared with $t$ only.
 
-*Proof.* Take blocks and pins as in section 8, with even pins. Let $k$ be in the core of a block $B$ with pins $P,Q_B$, and let no bin longer than $\frac\Lambda2$ of any chain with $F_*\le V(S)+1$ meet the zones of the candidates. By Lemma 2a (`long_bin`) this fails with a small probability, for all these chains at once. Let $v_B$ be the least $F_*$ of the wholly coarse chains on $[P,Q_B]$, $F_B$ the least $F$ on the fine mesh there, and $\Delta_B=v_B-F_B$.
+*Proof.* The comparison is with the optimal chain $P(S)$ and its own pins. No coarse chain and no chain for another set $S$ is needed. Take blocks of length $l$ and pins as in section 8, with even pins. A block $B$ is good if it has two pins $P_B<Q_B$ and no chain with $F_*\le V(S)+1$ has a bin longer than $\frac\Lambda2$ near $B$. By Lemma 2a (`long_none`) the second part fails with a small probability, for all these chains at once.
 
-1. *Let $\pi$ be a chain allowed for $S$ with $F_*(\pi)\le V(S)+\gamma$. Then its excess on $B$, after the pins are put in, is at most $\Delta_B+15\gamma$.* The new knots are even, so $\hat\pi$ is allowed. Its new bins are at least $\frac\gamma2$ long, so penalty and taxes are at most $K_{\gamma,\Lambda}\sqrt\delta$, and $F_*(\hat\pi)\le V(S)+14\gamma$. Replace $\hat\pi$ on $[P,Q_B]$ by the best coarse chain. The result is allowed and costs at least $V(S)$. So $F_*(\hat\pi;[P,Q_B])\le v_B+14\gamma$.
-2. By `slope_compare` for $Q$ and $P(S)$: if $k$ is tied, then $2tr_1\sigma'\le{\rm second}_k(t)+2\Delta_B+30\gamma$. So ${\rm second}_k(t)\ge tr_1\sigma'$, or $\Delta_B\ge\gamma'$, where $\gamma'=\frac{tr_1\sigma'}8$ and $\gamma\le\frac{\gamma'}{15}$. The first has probability at most $\frac{Ct}{r_1\sigma'}$, by `second_mean`.
-3. *$\Delta_B$ is small in the mean.* Put the pins of all good blocks into the best wholly coarse chain. As in 1 and with `excess_sum`, $\sum_B\Delta_B\le V(\text{all})-\min F+14\gamma\,\#B$. By `chain_mean` the mean is at most $\varepsilon\ell+14\gamma\,\#B$. So the share of the blocks with $\Delta_B\ge\gamma'$ is at most $\frac{\varepsilon l+14\gamma}{\gamma'}$. This replaces the rounding with $\log\frac1\delta$ in the old proof of (T4).
+1. *The optimal chain with pins.* Put the pins of all good blocks into $P(S)$. The new chain $\pi_1$ has the slopes of $P(S)$ in the cores of the good blocks. The pins are even, so $\pi_1$ is allowed. The new bins are at least $\frac\gamma2$ long, so penalty and taxes are small for small $\delta$ (`pin_full`), and $F_*(\pi_1)\le V(S)+13\gamma\,\#B$ (`pin_blocks`). Let $F_B$ be the least $F$ of all partitions of $[P_B,Q_B]$, and $x_B=F_*(\pi_1;[P_B,Q_B])-F_B\ge0$. By `excess_full`
+$$\sum_Bx_B\le V(S)-\min F+13\gamma\,\#B .$$
+2. *One block (`tied_block`).* Let $Q$ be allowed for $S$ with $F_*(Q)\le V(S)+\gamma$. Put only the two pins of $B$ into $Q$. The new chain $Q_1$ is allowed and $F_*(Q_1)\le V(S)+14\gamma$. Replace its part on $[P_B,Q_B]$ by that of $\pi_1$. The result is allowed and costs at least $V(S)$. So $F_*(Q_1;[P_B,Q_B])\le F_B+x_B+14\gamma$.
+3. By `slope_compare` for $Q_1$ and $\pi_1$: if $k$ is tied and in the core of $B$, then $2tr_1\sigma'\le{\rm second}_k(t)+2x_B+14\gamma$.
+4. *The sum (`ties_bound`).* So the number of tied $k$ in the cores of good blocks is at most
+$$\frac1{2tr_1\sigma'}\Bigl(\sum_k{\rm second}_k(t)+\frac l{r_1}\bigl(2(V(S)-\min F)+40\gamma\,\#B\bigr)\Bigr).$$
+ The other $k$ are at the ends of blocks, or in blocks that are not good.
+5. *The mean (`ties_mean`).* By `second_sum` the mean of ${\rm second}_k(t)$ is at most $Ct^2$. By `chain_mean` $\mathbb E(V(S)-\min F)\le\varepsilon\ell$ for every $S$, small $\delta$ and large $\ell$. So the three terms are at most $\frac{Kt}{r_1^2\sigma'}\ell$, $\frac{Kl\varepsilon}{tr_1^2\sigma'}\ell$ and $\frac{K\gamma}{tr_1^2\sigma'}\ell$. The rest is a small share of all $k$, if there are many candidates for the pins and $l$ is large.
 
-The order is $t,\gamma',\gamma,N_0,\Lambda,l$, then $\varepsilon$ and $\delta$. $\square$
+The order is $t$, $\gamma$, the number of candidates, $l$, $\varepsilon$, $\delta$, $\ell$. In Lean $\Lambda$ grows with $l$. $\square$
 
 **9.9 Firm windows have mild knots (`firm_missing`).** *Let $E$ be the mean of $\sum_c|\{u\in(\sigma_0,U):c$ is firm at $u$, but $P(S)$ has no mild knot in $c\}|$. Then $E\le y\ell$, if $\rho\le\rho_0(U,y)$, $Y\ge Y_0(\rho,U,y)$, $h\ge h_0$, and $\delta$ is small.*
 
-*Proof.* By 9.6(d) $P=P(S)$ has a knot in $c$.
+*Proof.* A window that is not quiet counts at most $U$, and this has probability at most $\delta^4$ (`quiet_prob`). Let $c$ be quiet and firm for some $u$. By 9.6(d) $P=P(S)$ has a knot in $c$.
 
 * *One of them has $\lambda>Y$ or, with both bins at least $\rho$, a slope above $Y$.* The number of these windows is at most $K(\frac1Y+\frac1{\rho Y^2})\ell$ in the mean. Each counts at most $U$.
-* *Otherwise* take $Q$ from 9.6(d). It has no other knot at distance less than $\frac\rho4$ from $c$. Take intervals of length about $r_1=\frac\rho{64}$, and let $k,k'$ be two of them on the left and on the right of $c$, at distances in $[\frac\rho{32},\frac\rho8]$. If one of them is tied, count $U$. By 9.6(d) an interval belongs to at most $K$ firm windows. So this is at most $KU$ times the mean number of tied intervals. If none is tied, then with $\kappa_Q$ the kink of $Q$
-$$\kappa_Q\le m_{k'}(P)-m_k(P)+2\sigma'\le\sum_{p\in P,\ {\rm dist}(p,c)\le\rho/8}\kappa_p^++2\sigma' .\tag{9.5}$$
- *A knot of $P$ in $c$ has a bin shorter than $\rho$.* Then every knot in the sum has a bin shorter than $\rho$, since its distance from this one is less than $\rho$. By 9.6(d) each knot occurs for at most two firm windows. So with $|\{u\}|\le\kappa_Q+\sigma'$ these windows give at most $2\mathcal M(\rho)\ell+\frac{K\sigma'}\rho\ell$. *It has two bins that are at least $\rho$.* Then it is the only knot in the sum, and $\kappa_p\ge\kappa_Q-2\sigma'\ge\sigma_0-3\sigma'>0$. So it is mild. $\square$
+* *Otherwise* take $Q$ from 9.6(d). It has no other knot at distance less than $\frac\rho4$ from $c$. Take intervals of length about $r_1=\frac\rho{64}$, and let $k,k'$ be two of them on the left and on the right of $c$, at distances in $[\frac\rho{32},\frac\rho8]$. If one of them is tied, count $U$. Quiet firm windows are at least $\frac\rho4$ apart. So an interval belongs to at most one of them on each side, and this is at most $2U$ times the mean number of tied intervals. If none is tied, then with $\kappa_Q$ the kink of $Q$
+$$\kappa_Q\le m_{k'}(P)-m_k(P)+2\sigma'\le\sum_{p\in P,\ {\rm dist}(p,c)\le\rho/8}|\kappa_p|+2\sigma' .\tag{9.5}$$
+ Take $\sigma'=\frac{\sigma_0}4$. If $c$ is firm at $u$, then $\sigma_0<u\le\kappa_Q+\sigma'$. So these $u$ are in an interval that is at most as long as the sum in (9.5).
+ *A knot of $P$ in $c$ has a bin shorter than $\rho$.* Then every knot in the sum has a bin shorter than $\rho$, since its distance from this one is less than $\rho$. By 9.6(d) each knot occurs for at most one of these windows. So together they give at most $\mathcal M(\rho)\ell$ in the mean. *It has two bins that are at least $\rho$.* Then it is the only knot in the sum, and $\kappa_p\ge\kappa_Q-2\sigma'\ge\sigma_0-3\sigma'=\frac{\sigma_0}4>0$. So it is mild. $\square$
 
 The order is $U,\rho,Y,\sigma_0,h,N$, then $\sigma'$ and $\gamma$ for 9.8, then $\delta$. $N$ need not be large here.
 
@@ -513,7 +519,7 @@ $$\bigl|f'(\theta)-2\gamma_2\sqrt\delta\,\ell\,\mathbb E\beta(S_\theta)\bigr|\le
 | 10 | $h$ | slack of the height | $h\ge\frac{KY\sqrt e}{x\sigma_0}$ | 9.6 |
 | 11 | $K,w,K_1$ | wedge and count | defined, no $N$ | 9.6(c), 9.7(a) |
 | 12 | $N$ | cells in a window | $N\ge N_0$ in 9.7(b) with $Uy\le\epsilon\theta_0$, and $\frac KN\le\epsilon\theta_0$ | 9.7, 9.10 |
-| 13 | $\sigma';t;\gamma';\gamma;N_0;\Lambda;l$ | ties | 9.8 | 9.9 only |
+| 13 | $\sigma'=\frac{\sigma_0}4;t;\gamma;l$ | ties | 9.8 | 9.9 only |
 | 14 | $\delta$ | mesh | small | all |
 | 15 | $\ell$ | length | large | 9.1, 9.3, 9.8 |
 
