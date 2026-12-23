@@ -53,7 +53,8 @@ theorem fit_integrable (h : H1Density f) (hg : PilotRisk f g) (h0 : ∀ n, 0 ≤
   exact hX.loss_le (h0 n) (h1_memLp h) ((hg.l2 n).memLp X)
 
 /-- **The excess risk vanishes at the rate n^{-2/3}.** B is any selection of near fits to the
-pilot whose loss is measurable. The pilot may use the same sample. -/
+pilot whose loss is measurable. The pilot may use the same sample. The oracle loss is integrable
+for n ≥ 1 by `oracle_risk`, so the last integral is a true difference of risks. -/
 theorem compact_excess (h : H1Density f) (hg : PilotRisk f g) (h0 : ∀ n, 0 ≤ τ n)
     (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
     (hB : ∀ n, ∀ᵐ X ∂sampleLaw f n, PilotNear (g n X) X (B n X) (τ n))
@@ -92,7 +93,7 @@ theorem compact_excess (h : H1Density f) (hg : PilotRisk f g) (h0 : ∀ n, 0 ≤
 
 /-- **Sharp risk, conditional on the oracle limit.** The limit ℓ of the scaled oracle risk is a
 hypothesis. It is not proved here. -/
-theorem compact_risk_sharp (h : H1Density f) (hg : PilotRisk f g) (h0 : ∀ n, 0 ≤ τ n)
+theorem compact_risk_of_oracle (h : H1Density f) (hg : PilotRisk f g) (h0 : ∀ n, 0 ≤ τ n)
     (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
     (hB : ∀ n, ∀ᵐ X ∂sampleLaw f n, PilotNear (g n X) X (B n X) (τ n))
     (hm : ∀ n, AEStronglyMeasurable (fun X => histLoss f X (B n X)) (sampleLaw f n)) {ℓ : ℝ}

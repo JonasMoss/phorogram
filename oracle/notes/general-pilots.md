@@ -5,7 +5,8 @@ on a known compact interval. The inputs are [attainment, Theorem 1](attainment.m
 and the [compact oracle risk argument](one-rule.md#2-the-bandwidth).
 The conclusions below are conditional on those inputs. The
 [Lean plan](general-pilots-lean.md) separates the pilot estimates from
-the sharp histogram theorems they use.
+the sharp histogram theorems they use. For linear splines the pilot
+estimates are proved in Lean.
 
 The simplest recipe is to estimate the density by any method that beats
 the histogram's squared error rate. Project that estimate once onto

@@ -7,6 +7,13 @@ See [general pilots](general-pilots.md) for the new draft and
 work are now in the same tree. The overview below records the earlier
 research branch at integration time.
 
+**Lean.** The [plan for general pilots](general-pilots-lean.md) has reached both integration
+tests. Proved for every density in $H^1[0,1]$: any estimate with risk $o(n^{-2/3})$, projected once
+onto linear splines, gives the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins, and so does a
+cross-validated spline computed from the same sample. See the status table in the plan and the
+[inventory](../COUNT-LEAN.md#general-pilots-on-the-unit-interval). Next: the sharp constant of the oracle risk, then
+the sharp count and contents.
+
 ## Overview for a second opinion
 
 *Everything here is on the branch `claude/optimistic-brown-l8xkws`, relative to `main` at f2dd5d7. All proofs were written and refereed by agents. No human has read them, and none of the new results are in Lean.*
@@ -45,7 +52,7 @@ research branch at integration time.
 1. The implemented grid (priority 1). The new count theorems allow all real knots and say nothing about it.
 2. The count manuscript and the audit of the older proof chain (priority 2). The limit law builds on that chain.
 3. The questions of priority 4.
-4. Lean.
+4. Lean, for the results in the table above.
 
 ### Questions for the reader
 

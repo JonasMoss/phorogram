@@ -42,14 +42,16 @@ structure L2Pilot {n : ℕ} (q : (Fin n → ℝ) → ℝ → ℝ) : Prop where
   meas : Measurable (Function.uncurry q)
   memLp : ∀ X, MemLp (q X) 2 unitVol
 
-/-- **Condition (R).** The pilot beats the rate of the histogram. -/
+/-- **Condition (R).** The pilot beats the rate of the histogram. Meant for f in L²[0,1], as every
+`H1Density` is. For other f the squared distance can be a junk 0. -/
 structure PilotRisk (f : ℝ → ℝ) (q : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) : Prop where
   l2 : ∀ n, L2Pilot (q n)
   int : ∀ᶠ n in atTop, Integrable (fun X => sqDist (q n X) f) (sampleLaw f n)
   lim : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, sqDist (q n X) f ∂sampleLaw f n) atTop (𝓝 0)
 
 /-- **Condition (D).** The slope error has a deterministic part r, small in L¹, and a random
-part ν whose maximum W over windows of radius n^{-1/3} is small in probability after clipping. -/
+part ν with a measurable bound W for its supremum over windows of radius n^{-1/3}. The integral
+of min(1, W) is small in probability. -/
 structure SlopeBounds (f : ℝ → ℝ) (g : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (r : ℕ → ℝ → ℝ)
     (ν W : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) : Prop where
   ac : ∀ n X, AbsolutelyContinuousOnInterval (g n X) 0 1

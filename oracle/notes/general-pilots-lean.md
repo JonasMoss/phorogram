@@ -6,6 +6,29 @@ projection. In parallel, prove a finite cross-validation inequality.
 Join these with a data-driven example using linear splines. Neither route
 requires a KDE calculation.
 
+## Status
+
+**Both integration tests are proved**, in [GeneralPilot](../lean/GeneralPilot.lean),
+with the three standard axioms. A second agent compared the
+statements with this plan. No human has read them.
+
+| Row of the table below | Status | Declaration |
+|---|---|---|
+| `projected_pilot` | Proved | `projected_pilot`, `projected_fitsWell` |
+| `compact_excess` | Proved | `compact_excess` |
+| `compact_count_upper` | Proved | `compact_count_upper` |
+| `compact_joint` | Only the risk limit, given the oracle's limit as a hypothesis | `compact_risk_of_oracle` |
+| `cv_hats_joint` | (R), (P'), (D), excess risk and the upper count bound for a rule computed from one sample | `cvSpline_fitsWell`, `data_driven_histogram` |
+
+The sharp oracle risk, the sharp count and the contents are open in Lean.
+Differences from the plan:
+
+* The candidates are $1,2,4,\ldots$ cells up to $n^{1/3}$. The lower cutoff $n^{1/6}$ is not needed.
+* $n^{2/3}\tau_n\to0$ suffices for everything proved so far. The condition $n^{7/3}\tau_n\to0$ belongs to the sharp count and contents.
+* The density can be uniform in these results.
+* The convergence of the cell means uses density of continuous functions in $L^2$. It needs no almost everywhere limit.
+* In the lemma of [general pilots, section 4](general-pilots.md#4-choosing-the-pilot-from-the-same-sample) the constant in the diagonal term also depends on $\|T_jf\|_2^2$, which is at most a constant times $\|f\|_2^2$.
+
 ## What counts as success
 
 Fix a nonuniform $H^1[0,1]$ density $f$. Allow zeros, flat pieces and
@@ -41,7 +64,7 @@ and $p_k=e^{-k}k^{k-1}/k!$. Keep $C,\kappa>0$ common to all densities.
 The last two assertions must hold simultaneously for every near-fit on
 one high probability event. Include the oracle pilot $g=f$ as a test.
 
-**Proof status.** The table lists future declarations. Two inputs still
+**Proof status.** The first three rows are proved. Two inputs still
 have only written arguments for this generality. Pass them as explicit
 theorem hypotheses to conditional results, then discharge each separately.
 
@@ -257,7 +280,7 @@ problems.
 
 The following Lean block is a reproducible import and proof check.
 It covers the Hilbert space comparison and the deterministic final step
-of CV. The probabilistic and spline estimates above are still to be proved.
+of CV. The library now contains the probabilistic and spline estimates.
 Keep imports narrow. Both H1Counts.Local and BorelCounts.Closure declare
 `OracleCount.Near` with different argument orders. Count and KernelPilot
 also reuse `measurable_sampleMass` and `phase`. Test any added imports

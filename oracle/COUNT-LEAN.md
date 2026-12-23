@@ -211,6 +211,20 @@ $$
 
 The restriction is on the coefficient of **one jump**. A cell may contain arbitrarily many jumps. For $m$ equal cells take $h_i=\epsilon H_i$ and $r_i=1/(m\epsilon^2)$. The variance sum is exactly $m^{-1}\sum H_i^2$. The mesh uses $(i/m,(i+1)/m]$ and evaluates the test at $i/m$, so a jump on a mesh endpoint is approached strictly from the left. Dominated convergence handles the time terms under almost-everywhere left continuity. The limiting bound has a strict excess and allows $V=v$. The listed tests with countably many state discontinuities satisfy the needed representation and jump conditions by `listed_bernstein_off`.
 
+### General pilots on the unit interval
+
+[GeneralPilot](lean/GeneralPilot.lean) concerns histograms fitted to a density estimate $g$ in place of the true density, with the same sample used for both steps. Here $f$ is any density in $H^1[0,1]$, $L_f(H)=\|H-f\|_2^2$ and $L_*$ is its infimum over finite partitions at the given sample. Build and check with
+
+```sh
+lake build GeneralPilot
+lake env lean oracle/lean/GeneralPilotCheck.lean
+```
+
+- **projected_fitsWell** in [Main](lean/GeneralPilot/Main.lean). Let $q_n$ be any jointly measurable estimate with $n^{2/3}\mathbb E\|q_n-f\|_2^2\to0$. Project it onto continuous linear splines on $\lceil n^{1/3}\rceil$ equal cells and fit the histogram to the projection up to $\tau_n>0$ with $n^{2/3}\tau_n\to0$. Then $n^{2/3}\mathbb E[L_f(H)-L_*]\to0$ for every selection with measurable loss, one integrable variable with mean $O(n^{2/3})$ bounds the occupied counts of all near fits, and a measurable selection exists. The projection satisfies conditions (P') and (D) of the [plan](notes/general-pilots-lean.md).
+- **data_driven_histogram** in [Spline](lean/GeneralPilot/Spline.lean). The same conclusions for one rule that does not depend on $f$: linear spline estimates with $1,2,4,\ldots$ cells up to $n^{1/3}$, least-squares cross-validation on the same sample, then the histogram within $n^{-3}$ of the best fit.
+- **cv_risk** in [CV](lean/GeneralPilot/CV.lean). For $N$ linear estimates whose kernels have uniformly bounded $L^2$ operator norms (also for the transpose) and squared column norms at most $D_0n$, the selected estimate has risk at most $4\min_jM_j+C_fN/n$, where $M_j$ is the risk of candidate $j$. All ties are allowed.
+- **compact_risk_of_oracle** in [Excess](lean/GeneralPilot/Excess.lean) transfers a limit of $n^{2/3}\mathbb E L_*$ to the fitted histogram. **The limit is a hypothesis.** The sharp risk, count and contents are not proved in Lean.
+
 ## Targets and order
 
 | Target | Statement to preserve | Milestone |

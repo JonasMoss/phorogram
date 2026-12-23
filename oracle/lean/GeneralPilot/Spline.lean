@@ -7,7 +7,7 @@ public import GeneralPilot.CV
 
 The candidates are the projections of the sample onto continuous linear splines with
 1, 2, 4, …, 2^{top n} equal cells, where 2^{top n} is the largest power of two that is at most
-n^{1/3}. Cross-validation on the same sample selects one of them, and the histogram is fitted to
+n^{1/3} (for n ≥ 1). Cross-validation on the same sample selects one of them, and the histogram is fitted to
 it. Every candidate is a spline on the finest grid, so no projection is needed at the end. -/
 
 open MeasureTheory Set Filter
@@ -16,7 +16,8 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GeneralPilot
 
-/-- The finest dyadic level: 2^{top n} is the largest power of two that is at most n^{1/3}. -/
+/-- The finest dyadic level: 2^{top n} is the largest power of two that is at most n^{1/3},
+for n ≥ 1. -/
 def top (n : ℕ) : ℕ := Nat.log 2 ⌊(n:ℝ)^(1/3:ℝ)⌋₊
 
 /-- Kernels of the candidates: projections onto linear splines with 1, 2, 4, …, 2^{top n} cells. -/
@@ -248,10 +249,13 @@ theorem cvSpline_fitsWell {f : ℝ → ℝ} (h : H1Density f)
   fitsWell h hr (slopeClose_of_spline h top_range (fun n _ => cvSpline_coef (hs n) _) hr)
     (fun _ _ => hatSum_cont _ _) h0 hτ
 
-/-- The rule exists, with tolerance n^{-3}: a measurable choice of the number of cells and a
-measurable choice of the histogram, neither of which depends on f. -/
+/-- **The rule exists, with tolerance n^{-3}, and does not depend on f.** The number of cells is
+a measurable function of the sample, and the histogram is chosen among countably many partitions
+with measurable level sets. All expectations below are of integrable functions for large n. -/
 theorem data_driven_histogram :
     ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → Fin (top n + 1)) (B : ∀ n : ℕ, (Fin n → ℝ) → Bins),
+      (∀ n j, MeasurableSet {X | s n X = j}) ∧ (∀ n, CountableRule (B n)) ∧
+      (∀ n, Measurable fun X => (occupied X (B n X) : ℝ)) ∧
       (∀ n X j, cvScore (cand n (s n X)) X ≤ cvScore (cand n j) X) ∧
       (∀ n, 1 ≤ n → ∀ X, PilotNear (cvSpline n (s n) X) X (B n X) ((n:ℝ)^(-3:ℝ))) ∧
       ∀ f : ℝ → ℝ, H1Density f →
@@ -259,7 +263,10 @@ theorem data_driven_histogram :
         (∀ n, Measurable fun X => histLoss f X (B n X)) ∧
         Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
           ∫ X, (histLoss f X (B n X) - oracleLoss f X) ∂sampleLaw f n) atTop (𝓝 0) ∧
+        (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n) ∧
+          Integrable (oracleLoss f) (sampleLaw f n)) ∧
         ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+          Integrable (fun X => (occupied X (B n X) : ℝ)) (sampleLaw f n) ∧
           (∫ X, (occupied X (B n X) : ℝ) ∂sampleLaw f n) ≤ C * (n:ℝ)^(2/3:ℝ) := by
   choose s hs hmin using fun n : ℕ => exists_cv_index (K := cand n)
     (fun j => (hatKernel_cont (2^(j:ℕ))).measurable) n
@@ -276,15 +283,22 @@ theorem data_driven_histogram :
   have hl2 (n) : L2Pilot (cvSpline n (s n)) := l2Pilot_hatSum fun _ => cvSpline_coef (hs n) _
   choose B hB hR hBl hBh hBo using fun n =>
     exists_rule (hl2 n) (fun _ => hatSum_cont _ _) (h0 n)
-  refine ⟨s, B, hmin, fun n hn X => ?_, fun f h => ?_⟩
+  refine ⟨s, B, hs, hR, hBo, hmin, fun n hn X => ?_, fun f h => ?_⟩
   · have := hB n X
     simpa only [τ, max_eq_left (show (1:ℝ) ≤ n by exact_mod_cast hn)] using this
   · have hF := cvSpline_fitsWell h hs hmin h0 hτ
     refine ⟨hF, fun n => hBh n f h, (hF.excess B (fun n => ae_of_all _ (hB n))
-      fun n => (hBh n f h).aestronglyMeasurable).2, ?_⟩
+      fun n => (hBh n f h).aestronglyMeasurable).2, ?_, ?_⟩
+    · obtain ⟨C, -, hC⟩ := oracle_risk h
+      filter_upwards [(hF.excess B (fun n => ae_of_all _ (hB n))
+        fun n => (hBh n f h).aestronglyMeasurable).1, eventually_ge_atTop 1] with n h1 hn
+      exact ⟨h1, (hC n hn).1⟩
     obtain ⟨C, hC, hc⟩ := hF.count
-    refine ⟨C, hC, hc.mono fun n ⟨V, hVi, hVe, hV⟩ => (integral_mono_of_nonneg
-      (ae_of_all _ fun X => Nat.cast_nonneg _) hVi ?_).trans hVe⟩
+    refine ⟨C, hC, hc.mono fun n ⟨V, hVi, hVe, hV⟩ => ⟨hVi.mono' (hBo n).aestronglyMeasurable (by
+      filter_upwards [hV] with X hX
+      rw [Real.norm_of_nonneg (Nat.cast_nonneg _)]
+      exact hX _ (hB n X)), (integral_mono_of_nonneg
+      (ae_of_all _ fun X => Nat.cast_nonneg _) hVi ?_).trans hVe⟩⟩
     filter_upwards [hV] with X hX
     exact hX _ (hB n X)
 
