@@ -124,3 +124,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "Uniform"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "CountClt"
+srcDir = "oracle/lean"

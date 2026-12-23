@@ -25,7 +25,8 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 | Work | Files |
 |---|---|
 | Referee report on the normal limit for densities with finitely many inflection points ([variance-all.md](variance-all.md)). For every $f\in H^1[0,1]$ with $f'\ne0$ almost everywhere the question stays open | `oracle/reviews/variance-all-referee.md` |
-| Design for Lean: the first theorem on the variance and the normal limit | `oracle/notes/clt-lean.md` |
+| Referee report on the design for the variance and the normal limit in Lean ([clt-lean.md](clt-lean.md)) | `oracle/reviews/clt-lean-referee.md` |
+| Lean: the first independent lemmas of that design, ballot lemmas and Efron and Stein | `oracle/lean/CountClt` |
 | Referee report on the convergence of $\sqrt r(\varphi(r)-C)$ and of $s^{-5/6}(P(s)-C)$ ([limit-constants.md](limit-constants.md)) | `oracle/reviews/limit-constants-referee.md` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
 | Referee report on the number of bins within a tolerance for general $f$ ([tolerance-general.md](tolerance-general.md), task D) | `oracle/reviews/tolerance-general-referee.md` |
