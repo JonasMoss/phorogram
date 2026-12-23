@@ -1,4 +1,4 @@
-import SampleMenu.Main
+import SampleMenu
 open OracleCount.SampleMenu
 #print axioms menu_uniform
 #print axioms menu_crude
