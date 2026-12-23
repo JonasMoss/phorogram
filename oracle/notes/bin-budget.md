@@ -4,7 +4,7 @@ $f\in H^1[0,1]$ is a density that is not uniform. $T=n^{1/3}$ and $L(H)=\int_0^1
 
 In Lean already: $n^{2/3}EL_*\to C\int(f|f'|)^{2/3}$ ([SharpRisk](../lean/SharpRisk)), and $L_{K_n}/L_*\to1$ if and only if $K_n/T\to\infty$ ([threshold.md](threshold.md)). This note computes the loss at $K=\lfloor\lambda T\rfloor$.
 
-**Status.** Proof on paper only. Its author has checked it once. A second agent read all steps and recomputed the constants, and found them correct. No human has read it. Parts (1), (2) and (5) are verified in Lean (`priced_tendsto`, `budget_tendsto`, `budget_small` in [Budget](../lean/Budget), [contract](wip/budget-contract.md)). The rest is not in Lean yet, except the results that are cited by their Lean names.
+**Status.** Its author has checked it once. A second agent read all steps and recomputed the constants, and found them correct. No human has read it. Parts (1), (2) and (5) are verified in Lean (`priced_tendsto`, `budget_tendsto`, `budget_small` in [Budget](../lean/Budget), [contract](wip/budget-contract.md)). The rest is not in Lean yet, except the results that are cited by their Lean names.
 
 | Part | Status |
 |---|---|

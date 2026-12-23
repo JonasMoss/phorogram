@@ -34,6 +34,8 @@ Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound o
 
 ## 3. Open tasks, in order of preference
 
+The plan for the next five tasks is [next-plan.md](next-plan.md). Its section E corrects question (a) of Task 1 below.
+
 **Task 1. A stress test inside $H^1$ (theory, then a simulation).** The theorems hold for each fixed $f$. They are not uniform over balls in $H^1$. Take $f_n=f_0+$ bumps of random sign, width $w=bn^{-1/3}$, height $h$ with $nh^2w/f_0=\tau$ fixed. $\int f_n'^2$ stays bounded, the signs cannot be learned, and every estimate of $f_n$ has an error of order $n^{-2/3}$, like the oracle.
 Questions: (a) Is there $c>0$ such that every histogram computed from the sample has $\sup_{f\in\mathcal F}\mathbb E\|\hat H-f\|^2/\mathbb EL_*(f)\ge1+c$ for all large $n$, where $\mathcal F$ is a ball in $H^1[0,1]$? (b) What is the order of the largest ratio, and is it bounded? (c) The local Gaussian model for the worst $\tau$ and $b$. A clean statement of (a) would show that "sharp for each $f$" cannot be made uniform. Background: section 2 of [placement.md](placement.md). Nothing is proved here.
 
