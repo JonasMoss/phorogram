@@ -21,6 +21,7 @@ public import CountClt.OnePointDefect
 public import CountClt.VarianceLower
 public import CountClt.Normal
 public import CountClt.PiecesNormal
+public import CountClt.LimitVar
 
 /-! # The variance and the normal limit of the bin count
 
@@ -52,4 +53,12 @@ of the data reduces the number of bins. `run_prob` (RunProb): a row of k blocks 
 probability at most C exp(-c√k). `defect_variance` and `defect_four` (DefectVar) and `point_defect`
 (OnePointDefect): the count minus the sum of the counts of windows. `variance_lower`
 (VarianceLower): the lower bound for the variance in the Poisson model. `normal_limit`
-(NormalLimit): a normal limit from approximations. -/
+(NormalLimit): a normal limit from approximations.
+
+The limit of Var m/n. `count_clt_near` (LimitVar): if f is also continuously differentiable, then
+Var m/n converges to a number v > 0 that is the same for all these densities and for both counts.
+It has one hypothesis, `WindowNear` (LimitWindow): the scaled count of a window with L units is
+close to one function of the counts in k cells. `window_var_of` (LimitVar) is the limit of the
+variance in a window. `grid_var` and `grid_cov` (LimitGrid) are the sums over a grid, and
+`count_clt_of` (LimitClt) is the theorem from the limits in the windows. `flat_density` (LimitFlat)
+is a density for which windows of equal probability have the same number of units. -/

@@ -1,6 +1,6 @@
 # The variance and the normal limit of the bin count in Lean
 
-**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. Open is only the later part, `count_clt` (section 10).
+**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. The later part, `count_clt` (section 10), is proved from one hypothesis, `WindowNear` (Lemma 12 in probability): this is `count_clt_near` in `CountClt/LimitVar`. Open is only that lemma.
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [variance-all.md](variance-all.md) = [A], [sharp-count-lean.md](sharp-count-lean.md) = [S], [referee report](../reviews/clt-lean-referee.md) = [Ref].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.
@@ -37,7 +37,7 @@ One can write the class also as: $f$ absolutely continuous, $f\ge a>0$, $\frac1\
 | **M4** | **`count_normal`** | M1 to M3, section 8 |
 | M5 | The limit of $\operatorname{Var}m/n$ and the universal $v$ | M4, section 10 |
 
-M1 to M4 are done [L]. M5 is open.
+M1 to M4 are done [L]. M5 is proved from Lemma 12 [L: `count_clt_near`], and Lemma 12 is open in Lean.
 
 ## 2. The route in short
 
@@ -423,6 +423,12 @@ $$S-S^{\rm weak}_\beta-CE_0\le m\le S .$$
 
 ### 10.4 Proof of Proposition 12
 
+**In Lean** [L: `window_var_of`, from `WindowNear`] the proof differs in three points. The plan is in [variance-limit-lean.md](variance-limit-lean.md).
+
+* Lemma 12 is used only in probability. If $\mathbb P(|X-A|>\vartheta)\le\vartheta$, then $\mathbb E|\min(X,M)-\min(A,M)|\le\vartheta(1+M)$.
+* Let $Z$ be the standardized number of observations in the window. Then $\frac1{\sqrt k}\sum\hat g_i=Z$ for every $k$, and $Z$ is not bounded. So the covariance uses $\min(X,M)$ times $Z$ cut at $\pm M$. This is an odd function of the sum, so its mean against $A$ is zero. For $M\ge1$ the error of the cuts is at most $\frac2M(X^4+Z^4)$.
+* The bound for $\mathbb EX^4$ depends on $f$. So the proof takes two densities at a time and chooses $M$ after both bounds, then $\vartheta$, $a$, $\eta$ and $k$. Both means are close to the same number. Hence each sequence is Cauchy, and all have one limit.
+
 Let $X_n=\varepsilon m_{I_n}\ge0$. Its moments of order 4 are bounded by $C_L$, uniformly. For $A=A^+_\eta$ there is no such bound that is uniform in $\vartheta$: the bound $L/a$ grows as $a(\vartheta)\to0$. So convergence in $L^1$ does not give convergence in $L^2$ by Hölder's inequality, and the first version of this note was wrong here (R1 of [Ref]). *Repair.* Let $A_M=\min(A,M)$ with $M\ge1$. Since $x\mapsto\min(x,M)$ is a contraction on $[0,\infty)$ with values in $[0,M]$,
 $$\mathbb E|X_n-A_M|^2\le2\,\mathbb EX_n^2\mathbf 1\{X_n>M\}+2M\,\mathbb E|X_n-A|\le\frac{2\,\mathbb EX_n^4}{M^2}+2M\,\mathbb E|X_n-A| .$$
 With $M=\vartheta^{-1/3}$ the limsup is at most $2(C_L+1)\vartheta^{2/3}$ for $\vartheta\le1$. $A_M$ is bounded and continuous, and it is one function for all $f$ and all sequences. Write $A$ for $A_M$ and $\vartheta'$ for the new error in $L^2$. The mean and the variance of $A(\hat g)$ converge to those of $A(g)$, which are the same for all sequences and all $f$. So for any two sequences (also for different $f$, or $m^-$ and $m^+$)
@@ -432,6 +438,8 @@ Let $\vartheta\to0$. The limits exist and are unique. This defines $a_L,v_L$. If
 *Covariance.* $\varepsilon(\nu-\mathbb E\nu)$ is asymptotically $\sqrt\delta\sum g_i$. Add $c$ to all $g_i$: this adds a linear function to the path, changes the cost of every chain from $0$ to $L$ by the same amount, and leaves the tube mass unchanged. So $A(g)=A(g+c\mathbf 1)$. The reflection $g\mapsto g-\frac2k(\sum g_i)\mathbf 1$ is orthogonal and preserves the normal law, leaves $A$ unchanged and changes the sign of $\sum g_i$. So $\mathbb EA(g)\sum g_i=0$. $\square$
 
 ### 10.5 The limit
+
+**In Lean** [L: `count_clt_of`, `grid_var`, `grid_cov`] the windows have equal probability, not equal $H$ length. The density $f_0(x)=\frac1{(2-x)\log2}$ has $f_0'=\log2\cdot f_0^2$, so for $f_0$ such windows also have equal length in local units [L: `flat_density`]. This gives the limit $v$ of $\frac{v_L}L$. For another $f$ the lengths in local units lie between two multiples of $L$, and the limits are uniform over the windows [L: `uniform_win`].
 
 Let $H(x)=\int_0^x(f'^2/f)^{1/3}$, and cut $[0,1]$ into $K\sim H(1)n^{1/3}/L$ windows of equal $H$ length. Each has $L+o(1)$ units, uniformly. Their probabilities are not equal, but lie between $\frac cK$ and $\frac CK$. This is enough for section 8. By Proposition 12 and $\sum_aN_0(z_a)L\to n$ (Riemann sum)
 $$V\to\frac{v_L}L,\qquad\varrho\to0,\qquad\text{so }w\to\frac{v_L}L .$$
@@ -475,7 +483,7 @@ The target is proved. The statements are in the library:
 | `VarianceLow`, `variance_lower` | `NormalInput`, `VarianceLower` |
 | `window_clt` | `WindowClt` |
 
-`count_normal`, `count_normal_cdf` and `variance_upper` are as in the earlier contract, word for word. The lemmas have changed a little: `defect_variance` and `variance_lower` take a continuous $f$, and `run_prob` holds for all $n>0$. What is left is the later part. The code below elaborates with the only warning that `count_clt` uses `sorry`.
+`count_normal`, `count_normal_cdf` and `variance_upper` are as in the earlier contract, word for word. The lemmas have changed a little: `defect_variance` and `variance_lower` take a continuous $f$, and `run_prob` holds for all $n>0$. What is left is the later part. `count_clt_near` (`LimitVar`) has the statement below with the one hypothesis `WindowNear` (`LimitWindow`). The code below elaborates with the only warning that `count_clt` uses `sorry`.
 
 ```lean
 import CountClt

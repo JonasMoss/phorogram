@@ -62,3 +62,14 @@ import CountClt
 #print axioms OracleCount.CLT.Sloped.kinked
 #print axioms OracleCount.CLT.kinked_of_pieces
 #print axioms OracleCount.CLT.exists_grid_approx
+#print axioms OracleCount.CLT.flat_density
+#print axioms OracleCount.CLT.uniform_win
+#print axioms OracleCount.CLT.grid_var
+#print axioms OracleCount.CLT.grid_cov
+#print axioms OracleCount.CLT.winNoise_tendsto
+#print axioms OracleCount.CLT.tiltUp_odd
+#print axioms OracleCount.CLT.near_mean
+#print axioms OracleCount.CLT.pair_near
+#print axioms OracleCount.CLT.window_var_of
+#print axioms OracleCount.CLT.count_clt_of
+#print axioms OracleCount.CLT.count_clt_near
