@@ -10,6 +10,14 @@ both the loss attained by the histogram and the number of bins it uses.
 - [How large can the oracle histogram be?](note/count-growth.pdf) and [proof audit](note/count-audit.pdf)
 - [How many bins does the sample-dependent oracle use?](note/compact-count.pdf)
 
+## Histogram selection from counts
+
+See the [intrinsic estimator](notes/intrinsic-histogram.md), its
+[conditional Lean proof](INTRINSIC-LEAN.md) and the
+[paired experiments](sim/jh/README.md). Related notes cover
+[full-sample selection](notes/full-sample-counts.md) and
+[sharp families of histograms](notes/two-theorems.md).
+
 ## Research and replication
 
 Start with the [research tiers](notes/tiers.md) for the main claims and what
