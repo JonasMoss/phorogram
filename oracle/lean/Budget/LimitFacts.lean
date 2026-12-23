@@ -5,7 +5,7 @@ import Mathlib.Tactic
 
 /-! # G* and G compared with the constant of the oracle
 
-G*(0) is the constant of the oracle (`priceG_zero`). The gain G*(t) - G*(0) is an integral of
+G*(0) is the constant of the oracle (`priceG_free`). The gain G*(t) - G*(0) is an integral of
 P(t/f) - P(0) (`priceG_gain`), and bounds for this gain are bounds for G (`budgetG_gain_ge`,
 `budgetG_gain_le`). -/
 
@@ -18,7 +18,7 @@ open GeneralPilot SharpRisk
 
 variable {f : ℝ → ℝ} {t l : ℝ}
 
-theorem priceG_zero (f : ℝ → ℝ) : priceG f 0 =
+theorem priceG_free (f : ℝ → ℝ) : priceG f 0 =
     SharpRisk.sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ) := by
   simp only [priceG, zero_div, priceP_zero]
   rw [intervalIntegral.integral_mul_const, mul_comm]
@@ -41,12 +41,12 @@ theorem priceG_gain (h : H1Density f) (ht : 0 ≤ t) : priceG f t - priceG f 0 =
 theorem budgetG_gain_ge (h : H1Density f) (hl : 0 < l) (ht : 0 ≤ t) :
     priceG f t - priceG f 0 - l*t ≤ budgetG f l -
       SharpRisk.sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ) := by
-  rw [← priceG_zero]
+  rw [← priceG_free]
   linarith [budgetG_ge h hl ht]
 
 theorem budgetG_gain_le {M : ℝ} (hM : ∀ t, 0 ≤ t → priceG f t - priceG f 0 - l*t ≤ M) :
     budgetG f l - SharpRisk.sharpC * (∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ)) ≤ M := by
-  rw [← priceG_zero, sub_le_iff_le_add]
+  rw [← priceG_free, sub_le_iff_le_add]
   exact ciSup_le fun t => by linarith [hM t.1 t.2]
 
 end OracleCount.Budget

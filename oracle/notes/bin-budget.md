@@ -11,7 +11,7 @@ In Lean already: $n^{2/3}EL_*\to C\int(f|f'|)^{2/3}$ ([SharpRisk](../lean/SharpR
 | (1) priced limit | **in Lean** (`priced_tendsto`). Proved here by the proofs of `oracle_tendsto` and `few_bins_sure`, which are in Lean, with a price added |
 | (2) budget limit | **in Lean** (`budget_tendsto`). No corner case exists for $t>0$, see Lemma 3 |
 | (3) small prices | proved, both sides |
-| (4) order $\lambda^{-5}$ | proved. The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
+| (4) order $\lambda^{-5}$ | proved. In Lean with (3) as a hypothesis (`budget_order_of`, `budget_slow_of`), and the conditions for $Q<\infty$ without it (`budgetQ_of_pos`, `budgetQ_of_variation`, `budgetQ_of_pieces`). The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
 | (5) $\lambda\to0$ | **in Lean** (`budget_small`) |
 | (6) allocation | the exact density of bins and its order are proved. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ is conditional |
 | $s^{-5/6}(P(s)-C)$ converges | heuristic and numerical only |
@@ -226,6 +226,8 @@ The start $\lambda_0(f)$ cannot be replaced by a universal number in this proof.
 **Example with $Q=\infty$.** Let $w_k=k^{-6/5}/\zeta(6/5)$, so $\sum w_k=1$. Divide $(0,1]$ into adjacent intervals of lengths $w_1,w_2,\dots$, from right to left. On the $k$-th interval let $f$ be the tent with height $aw_k$ that is $0$ at both ends. Its slopes are $\pm2a$. Put $f(0)=0$. Then $f$ is Lipschitz, so $f\in H^1$. The integral is $\frac a2\sum w_k^2$, and $a$ is chosen so that it is $1$. One tent contributes
 $$2(2a)^{2/3}\int_0^{w_k/2}(2ax)^{-1/6}dx=\tfrac{12}5(2a)^{1/2}(w_k/2)^{5/6}$$
 to $Q$, and $\sum w_k^{5/6}=\mathrm{const}\cdot\sum k^{-1}=\infty$. $\square$
+
+Lean uses a shorter example (`exists_budgetQ_top`): $f=c\,x^6(2+\sin x^{-5})$ is Lipschitz, and near $0$ the integrand of $Q$ is at least of order $\cos^2(x^{-5})/x$ up to a bounded term.
 
 **Small budgets.** By Lemma 1(b), $h_t\ge\frac14(6t)^{2/3}|f'|^{2/3}$. So $G^*(t)\ge\frac14(6t)^{2/3}I_1$ with $I_1=\int|f'|^{2/3}$. The supremum of $\frac14(6t)^{2/3}I_1-\lambda t$ is at $t=I_1^3/(6\lambda^3)$ and equals $I_1^3/(12\lambda^2)$. For the other side, Lemma 1(b) gives for $t\ge1$
 $$G^*(t)\le\tfrac14(6t)^{2/3}I_1+(6t)^{-1/3}\int f|f'|^{2/3}\le\tfrac14(6t)^{2/3}I_1+C(f).$$
