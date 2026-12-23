@@ -1,6 +1,6 @@
 # The taut string histogram, and a factor 3
 
-*By an AI agent. The limit in section 2 is a heuristic, not a proof. Not refereed. Simulations in [sim/tautstring](../sim/tautstring).*
+*By an AI agent. The limit in section 2 has a [proof](taut-string-limit.md) on paper for densities on $[0,1]$, not refereed yet. Simulations in [sim/tautstring](../sim/tautstring).*
 
 ## 1. What it is
 
@@ -59,7 +59,7 @@ n^{2/3}\int(\hat f_n-f)^2\to G\int(f|f'|)^{2/3}\ \text{in probability},\qquad G=
 $$
 where $Z=\arg\max_t(W(t)-t^2)$ and $\operatorname{Var}Z\approx0.2636$. The oracle has $C\approx0.22$ in place of $G$, so the ratio is about $3.0$.
 
-**Expected for the taut string.** Let $f$ be smooth with finitely many strict modes, and $\varepsilon_n\sqrt n\to\infty$ slowly. Then the string has the right modes with probability tending to one, and between them it is the Grenander estimator. The bin at a mode has length of order $\varepsilon_n^{1/3}$, about $n^{-1/6}$, and loss of order the fifth power of this, about $n^{-5/6}$. So $G$ should be the constant here too. *Not proved:* the parts near the modes and in the tails.
+**The taut string has the same limit.** [Theorem](taut-string-limit.md): let $f\in H^1[0,1]$ be piecewise monotone, $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. Then the histogram has $n^{2/3}\,\mathbb E\int(h-f)^2\to G\int(f|f'|)^{2/3}$. For the whole line, as in the simulations below, this is not proved.
 
 For comparison, the best regular histogram has $(3/4)^{2/3}(\int f'^2)^{1/3}$. By Hölder $\int(f|f'|)^{2/3}\le(\int f'^2)^{1/3}$, and $0.664<0.825$, so asymptotically the taut string beats every regular histogram, for every such $f$.
 
@@ -100,6 +100,6 @@ Standard errors are at most $0.02$. All values are above $0.664$ and most still 
 
 ## 4. Questions
 
-1. Prove the limit in section 2 for the taut string, with a simple class of densities. On intervals where $f$ is monotone it is known.
+1. Prove the limit on the line. On $[0,1]$ see [taut-string-limit.md](taut-string-limit.md).
 2. Is $G$ the best constant for a method without a pilot, or for histograms with $O(n^{1/3})$ bins chosen without knowing $f$?
 3. Can the string serve as a pilot? Its own risk is of order $n^{-2/3}$, and the theorem on pilots asks for $o(n^{-2/3})$. So it would have to be smoothed first.
