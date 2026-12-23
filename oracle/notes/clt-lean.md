@@ -323,13 +323,14 @@ Lévy's theorem [Mathlib: `TendstoInDistribution.of_tendsto_charFun`] gives the 
 * `HalfGrid` is the grid of $2k$ windows of equal probability with the median at place $k$. `HalfGrid.near_iid` is (8.3), and `HalfGrid.near_poisson` with `HalfGrid.low` is (8.1).
 * `exists_approx`: for every $\vartheta>0$ there are $S$ and $w$ as in Lemma 14, with $w$ bounded and $\operatorname{Var}_n(m-S)\le\vartheta^2n$ for large $n$. It takes $L$ of order $\vartheta^{-2}$. This gives M2. If $\operatorname{Var}_{\rm Poi}(m-\beta N)\ge cn$ for all $\beta$, then also $\sqrt w\ge\sqrt c-\vartheta$.
 * `var_order` and `normal_limit` take the statement of `exists_approx` for all $\vartheta$ and give the order of the variance and the normal limit. They are for any statistic and any sequence of laws. The limit is proved along subsequences on which $\sigma_n$ converges.
-* A general $f$ of the class is replaced by a continuous one at the start (`Sloped.exists_cont`).
+* `variance_upper_of`, `count_normal_of` and `count_normal_cdf_of` do not use the class. They hold for a positive Lipschitz $H^1$ density (`Regular`) with cuts (`HasCutter`). The last two also ask for the lower bound of the variance in the Poisson model (`VarianceLow`). So a larger class of densities needs these three facts only.
+* A general $f$ of the class is replaced by a continuous one at the end (`Sloped.exists_cont`).
 
 **Second reading of section 7 of [Ref].** The claim there is correct. In particular: $V-\varrho^2$ is the right variance, by the complete square in $u$. The domination does not use the covariance. (9.3) of the old version does not use the window limit, and (9.4) holds with $w$ in place of $V_L$. The limit is at least $c$ by (8.1). The report takes subsequences along which $V$ and $\varrho$ converge for all $L$, and then the limit of $w_L$ for $L\to\infty$. This is also correct. The proof above needs neither of them: it compares with the moving normal law of variance $w_{n,L}$, and then with that of variance $\sigma_n^2$.
 
 ## 9. Lemma table for the target
 
-All lemmas are done. The numbers are lines of Lean, with the guess made before. The last five (5b, 8', M2, 13c, 15) together cost 4583 lines against a guess of 2200, so by a factor of 2.1. The factor for the earlier ones was between 1.2 and 1.9.
+All lemmas are done. The numbers are lines of Lean, with the guess made before. The last five (5b, 8', M2, 13c, 15) together cost 4611 lines against a guess of 2200, so by a factor of 2.1. The factor for the earlier ones was between 1.2 and 1.9.
 
 | | Statement | From | Lines | Risk | Needs | |
 |---|---|---|---:|---|---|---|
@@ -360,7 +361,7 @@ All lemmas are done. The numbers are lines of Lean, with the guess made before. 
 | 13c | Steps 1 and 3, `variance_lower` | | **done, 1326** (guess 550) | | | |
 | 14a | Inversion (8.2) for the mixture (`inversion`) | `SharpRisk/Weak` | **done, 115** (guess 200) | | | |
 | 14b | `window_clt` | Mathlib | **done, 1542** (guess 500) | | | |
-| 15 | `count_normal`, `count_normal_cdf` | Mathlib | **done, 1220 with M2** (guess 400) | | | |
+| 15 | `count_normal`, `count_normal_cdf` | Mathlib | **done, 1248 with M2** (guess 400) | | | |
 
 **Not needed any more for the target:** the old lines 11, 12a to 12d and 12 (about 3200 lines), and the 500 lines for a localization at fixed $n$.
 

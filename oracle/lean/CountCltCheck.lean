@@ -50,6 +50,9 @@ import CountClt
 #print axioms OracleCount.CLT.variance_lower
 #print axioms OracleCount.CLT.normal_limit
 #print axioms OracleCount.CLT.exists_approx
+#print axioms OracleCount.CLT.variance_upper_of
+#print axioms OracleCount.CLT.count_normal_of
+#print axioms OracleCount.CLT.count_normal_cdf_of
 #print axioms OracleCount.CLT.variance_upper
 #print axioms OracleCount.CLT.count_normal
 #print axioms OracleCount.CLT.count_normal_cdf

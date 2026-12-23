@@ -9,3 +9,4 @@
 7. `lawTime μ` is Mathlib's `ProbabilityTheory.cdf μ`. The name `cdf` is taken by the line density. `before` and `upto` are taken by Ballot.
 8. `wave_few` and `exists_windows` (Wave) are the inputs of 13c. `Moments.add`, `.tree`, `.const` handle moments.
 9. `normal_limit` and `var_order` (NormalLimit) are for any statistic and any sequence of laws. They can be used for other counts.
+10. For a larger class of densities prove `Regular`, `HasCutter` and `VarianceLow`, and use `count_normal_of` (Normal).

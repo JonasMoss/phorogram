@@ -12,7 +12,8 @@ import Mathlib.Tactic
 Section 8 of `oracle/notes/clt-lean.md`. For each ε the count at a fixed sample size is close to a
 sum of centred counts over about n^{1/3}/L windows (`exists_approx`). This gives the upper bound
 `variance_upper`. With the lower bound for the variance in the Poisson model (`variance_lower`) it
-gives the exact order of the variance and the normal limit (`count_normal`). -/
+gives the exact order of the variance and the normal limit (`count_normal`). The versions with `_of`
+are for any continuous density with cuts (`Regular`, `HasCutter`) and with `VarianceLow`. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology NNReal ENNReal
@@ -96,7 +97,7 @@ theorem median_small {T A : ℝ} (hn : 0 < n) (hT : T = (n:ℝ)^(1/3:ℝ)) (hε 
 
 /-- **The approximation by windows.** The rest has a standard deviation of at most ε √n. The
 variance of the normal law is bounded, and it inherits every lower bound of the count. -/
-theorem exists_approx (h : Sloped f) (hf : Continuous f) [IsProbabilityMeasure (densLaw f)]
+theorem exists_approx (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure (densLaw f)]
     (hw : IsWin win) (hε : 0 < ε) {X : ∀ n, (Fin n → ℝ) → ℝ}
     (hX : ∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) :
     ∃ (S : ∀ n, (Fin n → ℝ) → ℝ) (w : ℕ → ℝ), Approx (fun n => iidLaw (densLaw f) n) X S w ε ∧
@@ -104,15 +105,14 @@ theorem exists_approx (h : Sloped f) (hf : Continuous f) [IsProbabilityMeasure (
       ∀ c : ℝ, 0 ≤ c → (∀ᶠ n : ℕ in atTop, ∀ β : ℝ,
         c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
         ∀ᶠ n in atTop, √c - ε ≤ √(w n) := by
-  have hd := h.h1
-  obtain ⟨lo, hi, Λ, hb⟩ := h.bounds hf
+  have hf := hr.cont
+  have hd := hr.h1
+  obtain ⟨lo, hi, Λ, hb⟩ := exists_bounds hf hr.pos hr.lip
   have hhi : 0 < hi := hb.lo_pos.trans_le ((hb.low 0 (by simp)).trans (hb.high 0 (by simp)))
-  have hr := h.regular hf
-  have hK := block_cut h hf
   obtain ⟨b, C₁, hb0, hv⟩ := defect_variance hr hK
   obtain ⟨C₂, h4⟩ := defect_four hr hK
   obtain ⟨C₃, ht⟩ := defect_transfer (densLaw f)
-  obtain ⟨M, hM⟩ := envelope hf hd h.pos hr.lip one_pos
+  obtain ⟨M, hM⟩ := envelope hf hd hr.pos hr.lip one_pos
   obtain ⟨q, hq, hq2, hgrid⟩ := exists_half hb hf hd
   have h4 := h4 q hq
   let L := 1 + hi + hi*b + 24*|C₁|/ε^2
@@ -272,19 +272,18 @@ theorem IsExtreme.congr (hc : IsExtreme count) {g : ℝ → ℝ}
   · exact (h n).1
   · exact (h n).2
 
-/-- **The variance is at most of order n.** -/
-theorem variance_upper (h : Sloped f) (hc : IsExtreme count) :
+/-- The variance is at most of order n, if there are cuts. -/
+theorem variance_upper_of (hr : Regular f) (hK : HasCutter f) (hc : IsExtreme count) :
     ∃ C : ℝ, ∀ n : ℕ, Var[count f n; sampleLaw f n] ≤ C * n := by
-  obtain ⟨g, hg, hs, hl, he⟩ := h.exists_cont
-  have := hs.h1.prob
-  obtain ⟨win, hw, hX⟩ := hc.exists_win hg
-  obtain ⟨S, w, h1, ⟨D, hD⟩, -⟩ := exists_approx hs hg hw one_pos hX
-  obtain ⟨N, hN⟩ := eventually_atTop.mp (h1.upper (hc.memLp hs.h1) zero_le_one hD)
+  have := hr.h1.prob
+  obtain ⟨win, hw, hX⟩ := hc.exists_win hr.cont
+  obtain ⟨S, w, h1, ⟨D, hD⟩, -⟩ := exists_approx hr hK hw one_pos hX
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (h1.upper (hc.memLp hr.h1) zero_le_one hD)
   refine ⟨(√(D+1)+1)^2 + N, fun n => ?_⟩
-  rw [← hc.congr he n, sampleLaw, ← hl]
+  rw [sampleLaw]
   rcases Nat.eq_zero_or_pos n with rfl | hn
-  · have e : count g 0 = fun _ => 0 := funext fun x =>
-      le_antisymm (by simpa using (hc.range g 0 x).2) (hc.range g 0 x).1
+  · have e : count f 0 = fun _ => 0 := funext fun x =>
+      le_antisymm (by simpa using (hc.range f 0 x).2) (hc.range f 0 x).1
     rw [e]; simp [variance_eq_integral aemeasurable_const]
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   rcases le_total N n with h2 | h2
@@ -292,35 +291,32 @@ theorem variance_upper (h : Sloped f) (hc : IsExtreme count) :
     rw [dev_sq, div_le_iff₀ hn'] at h3
     have : (0:ℝ) ≤ N*n := by positivity
     linarith
-  · have m2 := hc.memLp hs.h1 n
-    have h3 : Var[count g n; iidLaw (densLaw g) n] ≤ (n:ℝ)^2 := by
+  · have m2 := hc.memLp hr.h1 n
+    have h3 : Var[count f n; iidLaw (densLaw f) n] ≤ (n:ℝ)^2 := by
       refine (variance_le_expectation_sq m2.aestronglyMeasurable).trans ?_
       refine (integral_mono m2.integrable_sq (integrable_const ((n:ℝ)^2)) fun x => ?_).trans
         (by simp)
-      exact pow_le_pow_left₀ (hc.range g n x).1 (hc.range g n x).2 2
+      exact pow_le_pow_left₀ (hc.range f n x).1 (hc.range f n x).2 2
     have h4 : (n:ℝ) ≤ N := by exact_mod_cast h2
     have h5 : 0 ≤ (√(D+1)+1)^2*n := by positivity
     nlinarith
 
-/-- **The normal limit of the number of bins.** The variance of the least and of the greatest
-optimal number of bins has the exact order n, and the standardized count is normal in the limit. -/
-theorem count_normal {f : ℝ → ℝ} [hF : Fact (Sloped f)] (hc : IsExtreme count) :
+/-- The order of the variance and the normal limit, for a continuous density with cuts and with the
+lower bound of the variance in the Poisson model. -/
+theorem count_normal_of [IsProbabilityMeasure (densLaw f)] (hr : Regular f) (hK : HasCutter f)
+    (hv : VarianceLow f) (hc : IsExtreme count) :
     (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
       c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
     TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
         (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
       atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) := by
-  obtain ⟨g, hg, hs, hl, he⟩ := hF.out.exists_cont
-  obtain ⟨win, hw, hX⟩ := hc.exists_win hg
-  obtain ⟨c, hc0, hlow⟩ := variance_lower hs hg
-  have e : count g = count f := funext fun n => hc.congr he n
-  have hP : IsProbabilityMeasure (densLaw g) := hs.h1.prob
+  obtain ⟨win, hw, hX⟩ := hc.exists_win hr.cont
+  obtain ⟨c, hc0, hlow⟩ := hv
   have hsq : 0 < √c := Real.sqrt_pos.mpr hc0
-  have mX (n : ℕ) : MemLp (count f n) 2 (sampleLaw f n) := hc.memLp hF.out.h1 n
+  have mX (n : ℕ) : MemLp (count f n) 2 (sampleLaw f n) := hc.memLp hr.h1 n
   have key : ∀ ε, 0 < ε → ∃ S w, Approx (fun n => sampleLaw f n) (count f) S w ε ∧
       (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧ ∀ᶠ n in atTop, √c - ε ≤ √(w n) := fun ε hε => by
-    obtain ⟨S, w, h1, h2, h3⟩ := exists_approx hs hg hw hε hX
-    simp only [sampleLaw, ← hl, ← e]
+    obtain ⟨S, w, h1, h2, h3⟩ := exists_approx hr hK hw hε hX
     exact ⟨S, w, h1, h2, h3 c hc0.le (hlow.mono fun n h => h win hw)⟩
   refine ⟨?_, normal_limit mX hsq key⟩
   obtain ⟨C, -, h1⟩ := var_order mX hsq key
@@ -332,13 +328,35 @@ theorem count_normal {f : ℝ → ℝ} [hF : Fact (Sloped f)] (hc : IsExtreme co
   rw [dev_sq] at h4 h5
   exact ⟨(le_div_iff₀ hn').mp h4, (div_le_iff₀ hn').mp h5⟩
 
-/-- The limit in elementary form. -/
-theorem count_normal_cdf {f : ℝ → ℝ} (h : Sloped f) (hc : IsExtreme count) (x : ℝ) :
+/-- **The variance is at most of order n.** -/
+theorem variance_upper (h : Sloped f) (hc : IsExtreme count) :
+    ∃ C : ℝ, ∀ n : ℕ, Var[count f n; sampleLaw f n] ≤ C * n := by
+  obtain ⟨g, hg, hs, hl, he⟩ := h.exists_cont
+  obtain ⟨C, hC⟩ := variance_upper_of (hs.regular hg) (block_cut hs hg) hc
+  exact ⟨C, fun n => by rw [← hc.congr he n, sampleLaw, ← hl]; exact hC n⟩
+
+/-- **The normal limit of the number of bins.** The variance of the least and of the greatest
+optimal number of bins has the exact order n, and the standardized count is normal in the limit. -/
+theorem count_normal {f : ℝ → ℝ} [hF : Fact (Sloped f)] (hc : IsExtreme count) :
+    (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
+      c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
+    TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
+        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
+      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) := by
+  obtain ⟨g, hg, hs, hl, he⟩ := hF.out.exists_cont
+  have := hs.h1.prob
+  have h1 := count_normal_of (hs.regular hg) (block_cut hs hg) (variance_lower hs hg) hc
+  have e : count g = count f := funext fun n => hc.congr he n
+  simpa only [sampleLaw, e, hl] using h1
+
+/-- `count_normal_of` in elementary form. -/
+theorem count_normal_cdf_of (hr : Regular f) (hK : HasCutter f) (hv : VarianceLow f)
+    (hc : IsExtreme count) (x : ℝ) :
     Tendsto (fun n : ℕ => (sampleLaw f n).real {X | count f n X ≤
       (∫ Y, count f n Y ∂sampleLaw f n) + x * √(Var[count f n; sampleLaw f n])}) atTop
       (𝓝 ((gaussianReal 0 1).real (Iic x))) := by
-  have : Fact (Sloped f) := ⟨h⟩
-  obtain ⟨⟨c, C, hc0, h1⟩, h2⟩ := count_normal (f := f) hc
+  have : IsProbabilityMeasure (densLaw f) := hr.h1.prob
+  obtain ⟨⟨c, C, hc0, h1⟩, h2⟩ := count_normal_of hr hK hv hc
   have hm := h2.forall_aemeasurable
   have h3 := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h2.tendsto
     (E := Iic x) (by
@@ -358,5 +376,15 @@ theorem count_normal_cdf {f : ℝ → ℝ} (h : Sloped f) (hc : IsExtreme count)
   ext X
   simp only [mem_preimage, mem_Iic, mem_ofPred_eq]
   rw [div_le_iff₀ hs, sub_le_iff_le_add']
+
+/-- The limit in elementary form. -/
+theorem count_normal_cdf {f : ℝ → ℝ} (h : Sloped f) (hc : IsExtreme count) (x : ℝ) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | count f n X ≤
+      (∫ Y, count f n Y ∂sampleLaw f n) + x * √(Var[count f n; sampleLaw f n])}) atTop
+      (𝓝 ((gaussianReal 0 1).real (Iic x))) := by
+  obtain ⟨g, hg, hs, hl, he⟩ := h.exists_cont
+  have h1 := count_normal_cdf_of (hs.regular hg) (block_cut hs hg) (variance_lower hs hg) hc x
+  have e : count g = count f := funext fun n => hc.congr he n
+  simpa only [sampleLaw, e, hl] using h1
 
 end OracleCount.CLT
