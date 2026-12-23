@@ -12,7 +12,7 @@ tests. Proved for every density in $H^1[0,1]$: any estimate with risk $o(n^{-2/3
 onto linear splines, gives the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins, and so does a
 cross-validated spline computed from the same sample. The [sharp oracle risk](sharp-risk-lean.md)
 $n^{2/3}\mathbb E L_*\to C\int(f|f'|)^{2/3}$ is proved too, for every such density, and with it the sharp risk of these pilots. The same risk holds on every grid with $G_n/n^{1/3}\to\infty$, so at most $\omega_n n^{1/3}$ bins are enough for any $\omega_n\to\infty$, though exact minimizers have order $n^{2/3}$ bins for nonuniform $f$. See the status table in the plan and the
-[inventory](../COUNT-LEAN.md#general-pilots-on-the-unit-interval). Next: the sharp count and contents. The order of work for everything on $[0,1]$ and for grids is in the
+[inventory](../COUNT-LEAN.md#general-pilots-on-the-unit-interval). The sharp count $m/n^{2/3}\to\kappa\int(f|f'|)^{1/3}$, in probability and in mean, and the Borel contents are proved for every such density too, for the oracle and for one rule computed from the sample (`data_driven_count`). Next: finer grids and almost sure versions. The order of work for everything on $[0,1]$ and for grids is in the
 [unit interval plan](unit-interval-plan.md).
 
 ## Overview for a second opinion

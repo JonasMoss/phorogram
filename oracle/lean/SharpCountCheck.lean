@@ -34,6 +34,16 @@ universe w
 #print axioms OracleCount.SharpCount.oracle_contents
 #print axioms OracleCount.SharpCount.cv_contents
 #print axioms OracleCount.SharpCount.data_driven_contents
+#print axioms OracleCount.SharpCount.tube_limit
+#print axioms OracleCount.SharpCount.exists_kappa
+#print axioms OracleCount.SharpCount.ups_limit
+#print axioms OracleCount.SharpCount.sharp_count
+#print axioms OracleCount.SharpCount.sharp_count_mean
+#print axioms OracleCount.SharpCount.oracle_sharp_count
+#print axioms OracleCount.SharpCount.cv_sharp_count
+#print axioms OracleCount.SharpCount.oracle_sharp_count_mean
+#print axioms OracleCount.SharpCount.cv_sharp_count_mean
+#print axioms OracleCount.SharpCount.data_driven_count
 
 /-! The statements, as fixed before the proofs. -/
 
@@ -129,3 +139,26 @@ example {a a₁ b t : ℝ} (hb : 0 < b) (ht : 0 < t) (h1 : b*t^3 = a₁^2) (ha�
     (δ η : ℝ) (m : ℕ) : tiltRisk a a₁ b δ η m =
       b * tiltRisk (a * (t^2/a₁)) 1 1 (t*δ) (η * (t/a₁)) m :=
   tiltRisk_scale hb ht h1 ha₁ δ η m
+
+example : ∃ κ : ℝ, 0 < κ ∧ Tendsto tubeDensity (𝓝[>] 0) (𝓝 κ) :=
+  exists_kappa
+
+example (h : H1Density f) {g : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hg : CloseP f g)
+    (hs : SlopeClose f g) {τ : ℕ → ℝ} (h0 : ∀ n, 0 ≤ τ n)
+    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    WHP f fun n X => ∀ B, PilotNear (g n X) X B (τ n) →
+      |(occupied X B : ℝ) / (n:ℝ)^(2/3:ℝ) -
+        countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ ε :=
+  sharp_count h hg hs h0 hτ hε
+
+example (h : H1Density f) {g : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hg : PilotRisk f g) (hs : SlopeClose f g) {τ : ℕ → ℝ} (h0 : ∀ n, 0 ≤ τ n)
+    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∃ R : ∀ n : ℕ, (Fin n → ℝ) → ℝ, (∀ᶠ n in atTop, Integrable (R n) (sampleLaw f n)) ∧
+      Tendsto (fun n => ∫ X, R n X ∂sampleLaw f n) atTop (𝓝 0) ∧
+      ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n, ∀ B, PilotNear (g n X) X B (τ n) →
+        |(occupied X B : ℝ) / (n:ℝ)^(2/3:ℝ) -
+          countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ R n X :=
+  sharp_count_mean h hg hs h0 hτ
+
+example : 0 < countC := countC_pos

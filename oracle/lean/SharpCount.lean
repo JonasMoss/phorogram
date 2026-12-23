@@ -8,8 +8,14 @@ public import SharpCount.Perturbed
 public import SharpCount.TwoBlocks
 public import SharpCount.ThinFlat
 public import SharpCount.FewWindows
+public import SharpCount.SharpMean
 
 /-! # Contents and sharp count of oracle histograms on [0,1]
+
+`sharp_count` (SharpCountMain) and `sharp_count_mean` (SharpMean): for every density f in H¹[0,1]
+the number of occupied bins of every near fit to a pilot, over n^{2/3}, tends to κ ∫ (f |f'|)^{1/3},
+in probability and in mean, with one constant κ > 0 (`exists_kappa`). `data_driven_count`: one rule
+computed from the sample has the sharp risk, the sharp count and the Borel contents.
 
 `contents_law` (Contents): for every density f in H¹[0,1] that is not uniform, the shares of the bin
 sizes tend to the Borel law in total variation, for all near fits to a pilot at once.
@@ -27,4 +33,6 @@ density, of the cross-validated spline, and of one rule computed from the sample
 * `Chains` to `Rigidity`, `GridLimit`, `Refine`, `TubeDensity`: near optimal partitions in the
   Gaussian model share most of their tube mass (`rigidity`), and the tube density.
 * `InnerStep`, `Perturbed*`, `TwoBlocks*`: the comparison with blocks when the tube mass is added as
-  a small penalty (`perturbed_compare`), and the limit of the blocks (`tilt_limit`). -/
+  a small penalty (`perturbed_compare`), and the limit of the blocks (`tilt_limit`).
+* `Kappa*`: the tube mass of near fits and the constant κ (`tube_limit`, `exists_kappa`).
+* `UpsLimit*`, `SharpCountMain`, `SharpMean`: the up-crossings, and the sharp count. -/
