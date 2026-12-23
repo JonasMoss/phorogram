@@ -242,6 +242,18 @@ lake env lean oracle/lean/SharpRiskCheck.lean
 - **few_bins_sharp**, same file. For every $\omega_n\to\infty$ one rule computed from the sample has at most $\omega_n n^{1/3}$ bins for large $n$ and this limit for every such $f$.
 - **binsNeeded_small** and **optimal_and_sufficient**, same file. With probability tending to one, at most $\omega_n n^{1/3}$ bins come within $\delta n^{-2/3}$ of the oracle loss, while for nonuniform $f$ every exact minimizer has at least $c\,n^{2/3}$ occupied bins. Lean has no matching lower bound of order $n^{1/3}$ for the first count.
 
+### Critical grids
+
+[GridGeneral](lean/GridGeneral.lean) follows [grid-general.md](notes/grid-general.md), sections 2 and 3. Build and check with
+
+```sh
+lake build GridGeneral
+lake env lean oracle/lean/GridGeneralCheck.lean
+```
+
+- **grid_critical_risk** in [Risk](lean/GridGeneral/Risk.lean). If $G_n/n^{1/3}\to\lambda\in(0,\infty)$, then $n^{2/3}$ times the mean loss of the best grid histogram tends to $\int_0^1c(|f'|,f,1/\lambda)$ for every density $f\in H^1[0,1]$. The function $c$ is an infimum of Gaussian lattice problems and does not depend on $f$. **grid_pilot_risk**: histograms fitted to a pilot with risk $o(n^{-2/3})$ have the same limit.
+- **grid_critical_count** in [Count](lean/GridGeneral/Count.lean). If also $f>0$ almost everywhere, the least and the largest number of occupied bins among exact minimizers, divided by $n^{1/3}$, both tend in mean to $\lambda\int_{\{f'\ne0\}}\psi(f'^2/(\lambda^3f))$, with one function $\psi$ with values in $(0,1]$ (**psi_mem**). $\psi$ is defined as an upper limit over the size of a window.
+
 The sharp count for general $f$ is not proved in Lean. The contents are proved for the linear density only.
 
 ## Targets and order

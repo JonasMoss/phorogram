@@ -2,7 +2,7 @@
 
 $X_1,\dots,X_n$ iid with density $f\in H^1[0,1]$. $H$ runs over histograms with empirical bin masses and knots in $\{i/G\}$. $L=\int(H-f)^2$. $m_G^-\le m_G^+$ are the extreme numbers of occupied bins among exact minimizers. $T=n^{1/3}$. $g=f'$. A *cell* is a grid cell, a *site* is a grid point.
 
-**Status.** New. Sections 2 and 3 (Theorems A and B) were read by a second reader, who found no gap. They are being formalized in `oracle/lean/GridGeneral`. Theorems D1 and D3 in section 5 were read by a referee, who repaired details in both. The repaired steps 1 to 4 of 5.3 and the quotation of the blocks at the start of 5.1 had one further partial reading. The rest of section 5 is open or heuristic, as marked. No human has read any of it. The Lean blocks in section 6 elaborate, with `sorry`. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic.
+**Status.** New. Sections 2 and 3 (Theorems A and B, Corollary A'') are verified in Lean, `oracle/lean/GridGeneral`: `grid_critical_risk`, `grid_pilot_risk`, `grid_critical_count`. Theorems D1 and D3 in section 5 were read by a referee, who repaired details in both. The repaired steps 1 to 4 of 5.3 and the quotation of the blocks at the start of 5.1 had one further partial reading. The rest of section 5 is open or heuristic, as marked. No human has read any of it. The Lean blocks in section 6 elaborate, with `sorry`. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic.
 Quoted notes: [sharp-risk-lean.md](sharp-risk-lean.md) (all of it is now verified in Lean, `SharpRisk`), [grid-law.md](grid-law.md) and [tolerance.md](tolerance.md) (refereed).
 
 ## 1. Results
@@ -75,7 +75,7 @@ For a width $D$ and $z\ge0$ let ${\rm cell}(z,D)$ be the cost matrix $c_{ij}=n\,
 
 $D=1/G$, $\delta=1/\lambda$.
 
-**Upper bound.** Use the optimal partitions of the blocks, and one bin for the remainder if it is not empty. The remainder costs in mean at most $n(m/G)^2\int g^2+\sup f=o(n^{1/3})$ in $nL$. By Lemma A2, $\limsup n^{2/3}\mathbb E\min L\le\int\frac{M(|g|,f,\delta,m)}{m\delta}dx$ for every $m$. Let $m\to\infty$ (Lemma A1(a), dominated convergence).
+**Upper bound.** Use the optimal partitions of the blocks, and one bin for the remainder if it is not empty. The remainder $Q$ costs in mean at most $n(m/G)^2\int_Qg^2+\sup f=o(n^{1/3})$ in $nL$, since $n/G^2=O(n^{1/3})$ and $\int_Qg^2\to0$. By Lemma A2, $\limsup n^{2/3}\mathbb E\min L\le\int\frac{M(|g|,f,\delta,m)}{m\delta}dx$ for every $m$. Let $m\to\infty$ (Lemma A1(a), dominated convergence).
 
 **Lower bound.** **No rounding is needed, because all knots lie on the mesh.**
 

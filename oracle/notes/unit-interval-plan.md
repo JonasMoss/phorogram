@@ -18,7 +18,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 6 | 4 and 5 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |
 | 7 | 3 to 6 at once for the cross-validated spline | follows | no |
 | 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | no |
-| 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere | [yes](grid-law.md) | no |
+| 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |
 | 10 | Grid, $T\le G\le Cn^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | only $f=\frac12+x$ |
 | 11 | Table of tolerances | [yes](tolerance.md), linear density | no |
 | 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [partly](variance-h1.md), open for general $H^1$ | no |
@@ -57,11 +57,11 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 * *A fixed family.* The grid with $G_n$ cells has the sharp risk for every density at once as soon as $G_n/T\to\infty$, so to first order no choice is needed. The grid need not be uniform or fixed: every set of knots without a gap longer than $o(n^{-1/3})$ will do, also one chosen from the sample ([any-knots.md](any-knots.md)). The best fit to a cross-validated spline on that grid has it too, and at most $G_n$ bins (`few_bins_sharp`).
 * *The smallest number of bins within a tolerance*, $K_\tau(X)=\min\{\lvert B\rvert:L(B)\le L_*+\tau\}$. For $\tau=\delta n^{-2/3}$ it is at most $\omega_nT$ with probability tending to one (`binsNeeded_small`), while exact minimizers have order $T^2$ bins. *Not in Lean:* that $K_\tau$ is at least $cT$, and its order $(n/\tau)^{1/5}$ for smaller $\tau$, see [tolerance.md](tolerance.md).
 
-**Risk, $G/T\to\lambda$: target.** A limit $\int(f\lvert f'\rvert)^{2/3}\,C\bigl(\lambda^{-1}(f'^2/f)^{1/3}\bigr)dx$, where $C(\delta)=\inf_m A(m,\delta)/(m\delta)$ in the notation of [sharp-risk-lean.md](sharp-risk-lean.md) and $C=\inf_\delta C(\delta)$.
+**Risk, $G/T\to\lambda$: verified in Lean** (`grid_critical_risk`). The limit is $\int(f\lvert f'\rvert)^{2/3}\,C\bigl(\lambda^{-1}(f'^2/f)^{1/3}\bigr)dx$, where $C(\delta)=\inf_m A(m,\delta)/(m\delta)$ in the notation of [sharp-risk-lean.md](sharp-risk-lean.md) and $C=\inf_\delta C(\delta)$.
 
 **Count.** In increasing difficulty:
 
-1. Item 9 in Lean. The limit problem lives on $\mathbb Z$ with Gaussian weights. Forced sites cut it into finite pieces, so a central limit theorem for finitely many counts is enough.
+1. Item 9 is verified in Lean (`grid_critical_count` in `GridGeneral`). The limit problem lives on $\mathbb Z$ with Gaussian weights. Forced sites cut it into finite pieces, so a central limit theorem for finitely many counts is enough.
 2. Item 10 in Lean for $\inf f>0$. The linear case is in `GridCounts`.
 3. *Open on paper.* The constant for $T\ll G\ll n^{3/4}$: is $m_G^\pm\sim c_*\,n^{4/15}G^{1/5}\int(f'^2/f)^{4/15}$? It needs $\psi(\theta)\theta^{-4/15}\to c_*$ as $\theta\to0$, then uniformity in $\theta$. The missing step is named in [grid-law.md, section 9](grid-law.md#9-quoted-heuristic-open): different fits must merge near a zero of the limit curve.
 4. For linear $f$ the order $n^{4/15}G^{1/5}$ of $m_G^-$ holds up to $G\asymp n^{8/9}$ ([grid-general.md](grid-general.md), Theorem D1). *Open on paper.* The order for $n^{8/9}\ll G\ll n^2$. The upper bound is known, and the lower bound is off by at most $n^{1/30}$ and a logarithm.
