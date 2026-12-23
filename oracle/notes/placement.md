@@ -28,6 +28,17 @@ Limiting risk divided by the oracle's $C\int(f|f'|)^{2/3}$, $C=0.219$. Uniform g
 | $t_3$ | 5 | 10.45 | 2.32 | 2.43 | 2.06 |
 | $t_3$ | 20 | 2.82 | 1.47 | 1.45 | 1.43 |
 
+*Existence and uniqueness.* Written once, not checked by a second reader, not in Lean. Let $\theta=(f'^2/f)^{1/3}$ and $r=\lambda\rho/\theta$. Since $(f|f'|)^{2/3}=\theta f$, for every price $\mu>0$
+$$\int(f|f'|)^{2/3}\varphi(r)\,dx+\mu\lambda\int\rho\,dx=\int\theta\,\bigl(f\varphi(r)+\mu r\bigr)dx$$
+on $\{\theta>0\}$, and $\rho=0$ is best where $f'=0$. So the best $r(x)$ depends on $x$ through $f(x)$ only. Let $R(t)$ be a minimizer of $t\varphi(r)+r$ over $r>0$. It exists, since $\varphi$ is continuous, $\varphi(r)\to\infty$ as $r\to0$ and $\varphi\ge C$. Then
+$$\rho^*(x)=\frac{\theta(x)}\lambda\,R\bigl(f(x)/\mu\bigr),\qquad\int\theta\,R(f/\mu)\,dx=\lambda .$$
+
+* *No convexity is needed.* $R$ is monotone in $t$ for any choice of minimizers, so the minimizer is unique except for countably many $t$. On a level set $\{f=\mu t\}$ we have $f'=0$ almost everywhere, so $\theta=0$ there. Hence $\rho^*$ is determined almost everywhere by $\mu$, and the budget $B(\mu)=\int\theta R(f/\mu)$ is continuous. The bound $R(t)\le c(t^{1/3}+t)$ and $\theta f^{1/3}=|f'|^{2/3}\in L^1$ give a majorant.
+* *Existence.* $B(\mu)\to0$ as $\mu\to\infty$. If $\varphi(r)>C$ for every finite $r$, then $R(t)\to\infty$ as $t\to\infty$, so $B(\mu)\to\infty$ as $\mu\to0$, if $f$ is not uniform. So some $\mu$ has $B(\mu)=\lambda$, and weak duality shows that $\rho^*$ is optimal.
+* *Uniqueness.* Another optimal $\rho$ has equality in weak duality with the same $\mu$. So it is a pointwise minimizer almost everywhere, that is $\rho=\rho^*$.
+* *What is used about $\varphi$:* continuity, the bounds for small $r$, and $\varphi>C$. The last one is not proved yet.
+* *The lower bound on $\rho$.* $\rho^*$ is not bounded below if $f'$ or $f$ gets small. Then it is outside the class of `placed_critical_risk`, and the infimum over that class is not attained. The mixture $(1-\varepsilon)\rho^*+\varepsilon$ is in the class, and its limit is at most $(1-\varepsilon)^{-2}$ times the optimum.
+
 *The score form.* Let $\psi=f'/f$ be the score. With $p=\frac12$ the best density of knots is
 $$\rho=\frac{f\,|\psi|^{2/3}}J,\qquad J=\int f^{1/3}|f'|^{2/3}=\mathbb E|\psi(X)|^{2/3}.$$
 So it is the density itself, tilted by the score. For the Laplace density the score is constant and the best knots are the quantiles, as in the table. For the normal density the weight is $|x|^{2/3}$, with few knots near the mode. $J\le(\mathbb E\psi^2)^{1/3}$, so $J$ is finite if the Fisher information is, also on the line, with no range and no truncation. On $[0,1]$ it is finite for every $f\in H^1$.
