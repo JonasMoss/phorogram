@@ -589,7 +589,7 @@ Stage 4 uses `stay_side` and `stay_end`, `increase_rare`, `one_side`, `mean_pric
 
 *Other proofs than in this note.* In `LongBin` the event of Lemma 2a is simpler: near $n$ the path moves by more than $c(m\Lambda)^2$ within the distance $m\Lambda$, for some $m\ge1$. In `Increase` the claim in (7.7) is proved without the scan. It is replaced by disjoint events, one for each $q$: the condition on the steps before $q$ holds, and the next $n_*$ values are at least $S_q-2a$.
 
-*Stage 5, plan.* Nothing of it is proved in Lean yet. All statements are in [wip/phi-law-stage5.lean](wip/phi-law-stage5.lean) and elaborate against `PhiFinite.ClusterMain`, with `sorry` for the proofs. The final theorem is `short_kinks_rare`, with `shortKink_mono` and `shortKink_measurable`. The parts A, B and C do not depend on each other. Part D uses only their statements, so it can be started at the same time.
+*Stage 5.* **Proved in Lean**, all 21 statements: `short_kinks_rare` in `PhiFinite/Corollary.lean`, check with `oracle/lean/PhiFiniteCheck.lean`. It took about 4600 lines. The text below is the plan from before. The statements are in [wip/phi-law-stage5.lean](wip/phi-law-stage5.lean) and elaborate against `PhiFinite.ClusterMain`, with `sorry` for the proofs. The final theorem is `short_kinks_rare`, with `shortKink_mono` and `shortKink_measurable`. The parts A, B and C do not depend on each other. Part D uses only their statements, so it can be started at the same time.
 
 | Part | Theorems | Here | Lines |
 |---|---|---|--:|
