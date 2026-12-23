@@ -89,18 +89,25 @@ theorem exists_zones (hz : ∀ z ∈ Z, ZoneVar f z) (hZ : ∀ z ∈ Z, z ∈ Ic
 
 /-- **The approximation by the windows outside of the zones.** The rest has a standard deviation of
 at most ε √n. The variance of the normal law is bounded, and it inherits every lower bound of the
-count. -/
-theorem Bumpy.exists_approx (h : Bumpy f) (hf : Continuous f) [IsProbabilityMeasure (densLaw f)]
+count. The zones can be as short as we like, and the windows can have any large length L. -/
+theorem Bumpy.exists_zone_approx (h : Bumpy f) (hf : Continuous f)
+    [IsProbabilityMeasure (densLaw f)] (hcrit : ∀ z ∈ Z, ∃ α, CritAt f z α)
+    (hK : ∀ ϑ : ℝ, 0 < ϑ → ∃ κ Λ : ℝ, 0 < κ ∧ 1 ≤ Λ ∧ KinkedAt f κ Λ (off Z ϑ))
     (hw : IsWin win) (hε : 0 < ε) {X : ∀ n, (Fin n → ℝ) → ℝ}
-    (hX : ∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) :
-    ∃ (S : ∀ n, (Fin n → ℝ) → ℝ) (w : ℕ → ℝ), Approx (fun n => iidLaw (densLaw f) n) X S w ε ∧
-      (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧
+    (hX : ∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) {ϑ₃ : ℝ} (hϑ₃ : 0 < ϑ₃) :
+    ∃ (ϑ q₁ q₂ : ℝ) (N i₁ i₂ : ℕ) (s : ℕ → ℝ), 0 < ϑ ∧ ϑ ≤ ϑ₃ ∧ N ≤ 2*Z.card+3 ∧
+      Frame Z ϑ q₁ q₂ N i₁ i₂ s ∧ ∃ L₀ : ℝ, 1 ≤ L₀ ∧ ∀ L, L₀ ≤ L →
+      ∃ (K : ℕ → ℕ) (p : ℕ → ℕ → ℝ) (r : ℕ → ℕ → ℕ),
+      (∀ᶠ n : ℕ in atTop, 0 < n ∧ IsGrid n L N s (K n) (p n) (r n)) ∧
+      Approx (fun n => iidLaw (densLaw f) n) X
+        (fun n x => total (offCen win f n Z ϑ (p n) (K n)) (draw n x))
+        (fun n => sigP (densLaw f) n (offCen win f n Z ϑ (p n) (K n))) ε ∧
+      (∃ D, ∀ᶠ n in atTop, sigP (densLaw f) n (offCen win f n Z ϑ (p n) (K n)) ≤ D) ∧
       ∀ c : ℝ, 0 ≤ c → (∀ᶠ n : ℕ in atTop, ∀ β : ℝ,
         c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
-        ∀ᶠ n in atTop, √c - ε ≤ √(w n) := by
+        ∀ᶠ n in atTop, √c - ε ≤ √(sigP (densLaw f) n (offCen win f n Z ϑ (p n) (K n))) := by
   have hr := h.regular hf
   have hd := hr.h1
-  obtain ⟨Z, hcrit, hK⟩ := h.crit
   have hZ : ∀ z ∈ Z, z ∈ Icc (0:ℝ) 1 := fun z hz => (hcrit z hz).choose_spec.1
   obtain ⟨lo, hi, Λ, hb⟩ := exists_bounds hf hr.pos hr.lip
   have hhi : 0 < hi := hb.lo_pos.trans_le ((hb.low 0 (by simp)).trans (hb.high 0 (by simp)))
@@ -114,7 +121,8 @@ theorem Bumpy.exists_approx (h : Bumpy f) (hf : Continuous f) [IsProbabilityMeas
   have hδ0 : 0 < δ := by positivity
   -- the zones
   obtain ⟨ϑ, N, i₁, i₂, s, hϑ, hϑle, hN, F, hzone⟩ := exists_zones
-    (fun z hz => (hcrit z hz).elim fun α hα => zone_variance hr hα) hZ h0 h12 h1 hq1 hq2 hϑ₂
+    (fun z hz => (hcrit z hz).elim fun α hα => zone_variance hr hα) hZ h0 h12 h1 hq1 hq2
+    (lt_min hϑ₂ hϑ₃)
     (show 0 < δ^2 by positivity)
   have hNle : (N:ℝ) ≤ N₀ := by rw [hN₀]; exact_mod_cast hN
   have hi1 : 0 < i₁ := by
@@ -125,10 +133,11 @@ theorem Bumpy.exists_approx (h : Bumpy f) (hf : Continuous f) [IsProbabilityMeas
   have hi2 : i₂ < N := F.le2.lt_of_ne fun e => by
     have := F.cut2; rw [e, F.one] at this; exact h1.ne' this
   -- the density with kinks and the length of the windows
-  obtain ⟨G, hG, hGc, hGf⟩ := hO ϑ hϑ hϑle
+  obtain ⟨G, hG, hGc, hGf⟩ := hO ϑ hϑ (hϑle.trans (min_le_left _ _))
   obtain ⟨b, C, hb0, hv⟩ := defect_variance (hG.regular hGc) (hG.hasCutter hGc)
-  set L := 1 + b + |C|/δ^2 with hLdef
   have hq : 0 ≤ |C|/δ^2 := by positivity
+  refine ⟨ϑ, q₁, q₂, N, i₁, i₂, s, hϑ, hϑle.trans (min_le_right _ _), hN, F, 1 + b + |C|/δ^2,
+    by linarith, fun L hLdef => ?_⟩
   have hL1 : 1 ≤ L := by linarith
   have hL : 0 < L := by linarith
   have hbL : b ≤ L := by linarith
@@ -210,8 +219,7 @@ theorem Bumpy.exists_approx (h : Bumpy f) (hf : Continuous f) [IsProbabilityMeas
     filter_upwards [hle] with w hle
     exact pow_le_pow_left₀ (hw.range hf hn hxz' w).1 (hle x z le_rfl le_rfl hxz win hw) 4
   obtain ⟨c1, c2, c3⟩ := Windows.clt hc hW
-  refine ⟨fun n x => total (Y n) (draw n x), fun n => sigP (densLaw f) n (Y n),
-    ⟨?_, fun t => ?_, c2, c3, ?_, ?_⟩,
+  refine ⟨K, p, r, hg, ⟨?_, fun t => ?_, c2, c3, ?_, ?_⟩,
     ⟨(1+8*(16*(|M 4| * (2*L)^4)))/gridConst lo hi L, ?_⟩, fun c hc0 hlow => ?_⟩
   · filter_upwards [hg] with n ⟨hn, g⟩
     have c := g.cuts hL F.zero F.one
@@ -295,72 +303,22 @@ theorem Bumpy.exists_approx (h : Bumpy f) (hf : Continuous f) [IsProbabilityMeas
       _ ≤ ε/4*√n := by gcongr
       _ ≤ _ := by gcongr; linarith
 
+/-- **The approximation by the windows outside of the zones**, without the details. -/
+theorem Bumpy.exists_approx (h : Bumpy f) (hf : Continuous f) [IsProbabilityMeasure (densLaw f)]
+    (hw : IsWin win) (hε : 0 < ε) {X : ∀ n, (Fin n → ℝ) → ℝ}
+    (hX : ∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) :
+    ∃ (S : ∀ n, (Fin n → ℝ) → ℝ) (w : ℕ → ℝ), Approx (fun n => iidLaw (densLaw f) n) X S w ε ∧
+      (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧
+      ∀ c : ℝ, 0 ≤ c → (∀ᶠ n : ℕ in atTop, ∀ β : ℝ,
+        c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
+        ∀ᶠ n in atTop, √c - ε ≤ √(w n) := by
+  obtain ⟨Z, hcrit, hK⟩ := h.crit
+  obtain ⟨_, _, _, _, _, _, _, -, -, -, -, L, -, h1⟩ :=
+    h.exists_zone_approx hf hcrit hK hw hε hX one_pos
+  obtain ⟨_, _, _, -, h2⟩ := h1 L le_rfl
+  exact ⟨_, _, h2⟩
+
 /-! ### The normal limit -/
-
-/-- The order of the variance and the normal limit, from approximations by windows and the lower
-bound of the variance in the Poisson model. -/
-theorem count_normal_from [IsProbabilityMeasure (densLaw f)] (hr : Regular f)
-    (ha : ∀ win, IsWin win → ∀ ε : ℝ, 0 < ε → ∀ X : ∀ n, (Fin n → ℝ) → ℝ,
-      (∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) →
-      ∃ (S : ∀ n, (Fin n → ℝ) → ℝ) (w : ℕ → ℝ), Approx (fun n => iidLaw (densLaw f) n) X S w ε ∧
-        (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧
-        ∀ c : ℝ, 0 ≤ c → (∀ᶠ n : ℕ in atTop, ∀ β : ℝ,
-          c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
-          ∀ᶠ n in atTop, √c - ε ≤ √(w n))
-    (hv : VarianceLow f) (hc : IsExtreme count) :
-    (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
-    TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
-        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
-      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) := by
-  obtain ⟨win, hw, hX⟩ := hc.exists_win hr.cont
-  obtain ⟨c, hc0, hlow⟩ := hv
-  have hsq : 0 < √c := Real.sqrt_pos.mpr hc0
-  have mX (n : ℕ) : MemLp (count f n) 2 (sampleLaw f n) := hc.memLp hr.h1 n
-  have key : ∀ ε, 0 < ε → ∃ S w, Approx (fun n => sampleLaw f n) (count f) S w ε ∧
-      (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧ ∀ᶠ n in atTop, √c - ε ≤ √(w n) := fun ε hε => by
-    obtain ⟨S, w, h1, h2, h3⟩ := ha win hw ε hε (count f) hX
-    exact ⟨S, w, h1, h2, h3 c hc0.le (hlow.mono fun n h => h win hw)⟩
-  refine ⟨?_, normal_limit mX hsq key⟩
-  obtain ⟨C, -, h1⟩ := var_order mX hsq key
-  refine ⟨(√c/4)^2, C^2, by positivity, ?_⟩
-  filter_upwards [h1, eventually_gt_atTop 0] with n ⟨h2, h3⟩ hn
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn
-  have h4 := pow_le_pow_left₀ (by positivity) h2 2
-  have h5 := pow_le_pow_left₀ (dev_nonneg _) h3 2
-  rw [dev_sq] at h4 h5
-  exact ⟨(le_div_iff₀ hn').mp h4, (div_le_iff₀ hn').mp h5⟩
-
-/-- The normal limit in elementary form. -/
-theorem cdf_of_normal [IsProbabilityMeasure (densLaw f)]
-    (h : (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
-    TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
-        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
-      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1)) (x : ℝ) :
-    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | count f n X ≤
-      (∫ Y, count f n Y ∂sampleLaw f n) + x * √(Var[count f n; sampleLaw f n])}) atTop
-      (𝓝 ((gaussianReal 0 1).real (Iic x))) := by
-  obtain ⟨⟨c, C, hc0, h1⟩, h2⟩ := h
-  have hm := h2.forall_aemeasurable
-  have h3 := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h2.tendsto
-    (E := Iic x) (by
-      have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
-      simp)
-  have h4 := (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp h3
-  simp only [Measure.map_id] at h4
-  refine Tendsto.congr' ?_ h4
-  filter_upwards [h1, eventually_gt_atTop 0] with n hn hn0
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn0
-  have hs : 0 < √(Var[count f n; sampleLaw f n]) :=
-    Real.sqrt_pos.mpr ((by positivity : 0 < c*n).trans_le hn.1)
-  simp only [Function.comp_apply, Measure.coe_toProbabilityMeasure]
-  rw [Measure.map_apply_of_aemeasurable (hm n) measurableSet_Iic]
-  congr 1
-  congr 1
-  ext X
-  simp only [mem_preimage, mem_Iic, mem_ofPred_eq]
-  rw [div_le_iff₀ hs, sub_le_iff_le_add']
 
 /-- **The normal limit for densities with critical points.** The variance of the least and of the
 greatest optimal number of bins has the exact order n, and the standardized count is normal in the

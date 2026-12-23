@@ -92,6 +92,15 @@ theorem IsGrid.count (g : IsGrid n L N s K p r) (hL : 0 < L) (h0 : s 0 = 0) (h1 
   rw [(g.cuts hL h0 h1).zero, (g.cuts hL h0 h1).one] at h
   simpa using h
 
+/-- The windows of gap i are in the gap. -/
+theorem IsGrid.sub_gap (g : IsGrid n L N s K p r) (hL : 0 < L) {i : ℕ} (hi : i < N) {a : ℕ}
+    (ha : a ∈ Finset.Ico (r i) (r (i+1))) : s i ≤ p a ∧ p (a+1) ≤ s (i+1) := by
+  obtain ⟨h1, h2⟩ := Finset.mem_Ico.mp ha
+  have h3 := g.le (i := i+1) hi
+  constructor
+  · rw [← g.eq i hi.le]; exact row_mono g.block hL h1 (by omega)
+  · rw [← g.eq (i+1) hi]; exact row_mono g.block hL h2 h3
+
 /-! ### The parts -/
 
 open Classical in
@@ -319,32 +328,33 @@ theorem IsGrid.run_sd (g : IsGrid n L N s K p r) (hL : 0 < L) (hs : ∀ i < N, s
     push_cast
     refine (add_le_add (a1.trans (add_le_add a2 a3)) a4).trans (le_of_eq (by ring))
 
-/-- No part in a zone. -/
-theorem offSum_zone (g : IsGrid n L N s K p r) (hL : 0 < L) {i : ℕ} (hi : i < N) {z : ℝ}
-    (hz : z ∈ Z) (e1 : s i = zl z ϑ) (e2 : s (i+1) = zr z ϑ) (w : Batch) :
-    offSum win f n Z ϑ p r i (i+1) w = 0 := by
-  refine Finset.sum_eq_zero fun a ha => ite_eq_right fun hoff => ?_
-  obtain ⟨h1, h2⟩ := Finset.mem_Ico.mp ha
-  have h3 := g.le (i := i+1) hi
-  have h4 : s i ≤ p a := by rw [← g.eq i hi.le]; exact row_mono g.block hL h1 (by omega)
-  have h5 : p (a+1) ≤ s (i+1) := by rw [← g.eq (i+1) hi]; exact row_mono g.block hL h2 h3
-  have h6 := (g.block a (by omega)).lt hL
+/-- No window of a zone is away from Z. -/
+theorem IsGrid.not_off (g : IsGrid n L N s K p r) (hL : 0 < L) {i : ℕ} (hi : i < N) {z : ℝ}
+    (hz : z ∈ Z) (e1 : s i = zl z ϑ) (e2 : s (i+1) = zr z ϑ) {a : ℕ}
+    (ha : a ∈ Finset.Ico (r i) (r (i+1))) : ¬Icc (p a) (p (a+1)) ⊆ off Z ϑ := by
+  intro hoff
+  obtain ⟨h1, h2⟩ := g.sub_gap hL hi ha
+  have h6 := (g.block a ((Finset.mem_Ico.mp ha).2.trans_le (g.le hi))).lt hL
   have h7 : z - ϑ ≤ s i := e1 ▸ le_max_right _ _
   have h8 : s (i+1) ≤ z + ϑ := e2 ▸ min_le_right _ _
   have h9 := hoff (show (p a + p (a+1))/2 ∈ Icc (p a) (p (a+1)) from
     ⟨by linarith, by linarith⟩) z hz
   exact h9.not_gt (abs_lt.mpr ⟨by linarith, by linarith⟩)
 
+/-- No part in a zone. -/
+theorem offSum_zone (g : IsGrid n L N s K p r) (hL : 0 < L) {i : ℕ} (hi : i < N) {z : ℝ}
+    (hz : z ∈ Z) (e1 : s i = zl z ϑ) (e2 : s (i+1) = zr z ϑ) (w : Batch) :
+    offSum win f n Z ϑ p r i (i+1) w = 0 :=
+  Finset.sum_eq_zero fun _ ha => ite_eq_right (g.not_off hL hi hz e1 e2 ha)
+
 /-- All parts away from the zones. -/
 theorem offSum_off (g : IsGrid n L N s K p r) (hL : 0 < L) {i : ℕ} (hi : i < N)
     (h : Icc (s i) (s (i+1)) ⊆ off Z ϑ) (w : Batch) : offSum win f n Z ϑ p r i (i+1) w =
       ∑ a ∈ Finset.range (r (i+1) - r i), win f n (p (r i + a)) (p (r i + (a+1))) w := by
   rw [offSum, Finset.sum_Ico_eq_sum_range]
-  refine Finset.sum_congr rfl fun a ha => ite_eq_left (subset_trans (Icc_subset_Icc ?_ ?_) h)
-  · rw [← g.eq i hi.le]
-    exact row_mono g.block hL (by omega) (by have := g.le (i := i+1) hi; simp at ha; omega)
-  · rw [← g.eq (i+1) hi]
-    exact row_mono g.block hL (by simp at ha; omega) (g.le hi)
+  refine Finset.sum_congr rfl fun a ha => ite_eq_left (subset_trans ?_ h)
+  have h1 := g.sub_gap hL hi (a := r i + a) (Finset.mem_Ico.mpr ⟨by omega, by simp at ha; omega⟩)
+  exact Icc_subset_Icc h1.1 h1.2
 
 /-- The rest of a decomposition depends on the density on the interval only. -/
 theorem rest_congr (hf : H1Density f) (hG : H1Density G) (hGc : Continuous G)
@@ -435,37 +445,5 @@ theorem IsGrid.gap_var (g : IsGrid n L N s K p r) (h0 : s 0 = 0) (h1 : s N = 1) 
     _ ≤ δ*T*T^2 := by gcongr
     _ = δ*T^3 := by ring
     _ = _ := by rw [← u2]
-
-/-- The lower bound for the variance of a sum over windows, from the one of the count. -/
-theorem total_low (hf : Continuous f) [IsProbabilityMeasure (densLaw f)] (hn : 0 < n)
-    (hw : IsWin win) {Y : Fin K → Batch → ℝ} (mS : MemLp (total Y) 2 (poissonSample (densLaw f) n))
-    {ε c : ℝ} (hc : 0 ≤ c)
-    (h1 : ∀ β : ℝ, c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n])
-    (h2 : √Var[fun w => win f n 0 1 w - total Y w; poissonSample (densLaw f) n] ≤ ε*√n) :
-    √c - ε ≤ √(sigP (densLaw f) n Y) := by
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn
-  have hs : 0 < √(n:ℝ) := Real.sqrt_pos.mpr hn'
-  set P := poissonSample (densLaw f) n
-  obtain ⟨s1, -, s2⟩ := size_facts (μ := densLaw f) (n := n)
-  have mN := four_two s1
-  have mm := four_two (hw.four (μ := densLaw f) hf hn zero_lt_one)
-  set β := covP (densLaw f) n Y with hβ
-  have e1 : cov[total Y, fun w => (w.1:ℝ); P] = β*n := by
-    rw [hβ, covP, div_mul_cancel₀ _ hn'.ne']
-  have e2 : Var[fun w => total Y w - β*(w.1:ℝ); P] = sigP (densLaw f) n Y * n := by
-    have h3 : Var[fun w => total Y w - β*(w.1:ℝ); P] = _ := variance_sub mS (mN.const_mul β)
-    rw [h3, variance_const_mul, covariance_const_mul_right, e1, s2, sigP, ← hβ, varP, sub_mul,
-      div_mul_cancel₀ _ hn'.ne']
-    ring
-  have h3 := sd_sub (mm.sub (mN.const_mul β)) (mS.sub (mN.const_mul β))
-  have e3 : (fun w => ((win f n 0 1 - fun w : Batch => β*(w.1:ℝ)) w) -
-      (total Y - fun w : Batch => β*(w.1:ℝ)) w) = fun w => win f n 0 1 w - total Y w := by
-    funext w; simp only [Pi.sub_apply]; ring
-  rw [e3] at h3
-  change √Var[fun w => win f n 0 1 w - β*(w.1:ℝ); P] ≤
-    √Var[fun w => total Y w - β*(w.1:ℝ); P] + _ at h3
-  have h4 := (Real.sqrt_le_sqrt (h1 β)).trans (h3.trans (add_le_add le_rfl h2))
-  rw [e2, Real.sqrt_mul hc, Real.sqrt_mul' _ hn'.le, ← add_mul] at h4
-  linarith [le_of_mul_le_mul_right h4 hs]
 
 end OracleCount.CLT

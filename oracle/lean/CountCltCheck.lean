@@ -113,3 +113,9 @@ import CountClt
 #print axioms OracleCount.CLT.count_clt
 #print axioms OracleCount.CLT.count_clt_pieces
 #print axioms OracleCount.CLT.count_clt_normal
+#print axioms OracleCount.CLT.PieceSmooth.peak
+#print axioms OracleCount.CLT.peak_of_deriv
+#print axioms OracleCount.CLT.SmoothOff.long_close
+#print axioms OracleCount.CLT.Frame.peak_close
+#print axioms OracleCount.CLT.count_clt_peak
+#print axioms OracleCount.CLT.count_clt_smooth

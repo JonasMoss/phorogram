@@ -30,6 +30,7 @@ public import CountClt.PiecesExample
 public import CountClt.LimitVar
 public import CountClt.LimitPieces
 public import CountClt.LimitFinal
+public import CountClt.PeakLimit
 
 /-! # The variance and the normal limit of the bin count
 
@@ -81,7 +82,10 @@ The limit of Var m/n. `count_clt` (LimitFinal): if f is also continuously differ
 Var m/n converges to a number v > 0 that is the same for all these densities and for both counts.
 `count_clt_pieces` is the same limit, with the same v, for densities with finitely many smooth
 pieces (`PieceSmooth`), for example a tent. `count_clt_normal`: for these densities the count,
-centred at its mean and divided by √(v n), is normal in the limit.
+centred at its mean and divided by √(v n), is normal in the limit. `count_clt_peak` (PeakLimit) is
+the same theorem, with the same v, for the class `PeakSmooth` (PeakClass): smooth pieces and
+finitely many critical points. `count_clt_smooth` is the case of a positive density with two
+derivatives and f'' ≠ 0 at all zeros of f'.
 
 The proof. `window_near` (LimitNear): the scaled count of a window with L units is close to one
 function of the counts in k cells. It uses `rigid_window` (LimitRigid), `winFit_count` (LimitCount),

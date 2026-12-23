@@ -35,20 +35,19 @@ theorem HalfGrid.total_memLp (g : HalfGrid f q k p) (hf : Continuous f)
     MemLp (total (HalfGrid.centred win f n p (2*k))) 4 (poissonSample (densLaw f) n) :=
   memLp_finsetSum _ fun a _ => (hw.four hf hn (g.lt a.2)).sub (memLp_const _)
 
-/-- The lower bound for the variance of the windows, from the one of the count. -/
-theorem HalfGrid.low (g : HalfGrid f q k p) (hf : Continuous f) [IsProbabilityMeasure (densLaw f)]
-    (hn : 0 < n) (hw : IsWin win) (hε : 0 ≤ ε) {c : ℝ} (hc : 0 ≤ c)
+/-- The lower bound for the variance of a sum over windows, from the one of the count. -/
+theorem total_low (hf : Continuous f) [IsProbabilityMeasure (densLaw f)] (hn : 0 < n)
+    (hw : IsWin win) {K : ℕ}
+    {Y : Fin K → Batch → ℝ} (mS : MemLp (total Y) 2 (poissonSample (densLaw f) n))
+    {c : ℝ} (hc : 0 ≤ c)
     (h1 : ∀ β : ℝ, c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n])
-    (h2 : Var[fun w => win f n 0 1 w - total (HalfGrid.centred win f n p (2*k)) w;
-      poissonSample (densLaw f) n] ≤ ε^2*n) :
-    √c - ε ≤ √(sigP (densLaw f) n (HalfGrid.centred win f n p (2*k))) := by
+    (h2 : √Var[fun w => win f n 0 1 w - total Y w; poissonSample (densLaw f) n] ≤ ε*√n) :
+    √c - ε ≤ √(sigP (densLaw f) n Y) := by
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hs : 0 < √(n:ℝ) := Real.sqrt_pos.mpr hn'
-  set Y := HalfGrid.centred win f n p (2*k)
   set P := poissonSample (densLaw f) n
   obtain ⟨s1, -, s2⟩ := size_facts (μ := densLaw f) (n := n)
   have mN := four_two s1
-  have mS := four_two (g.total_memLp hf hn hw)
   have mm := four_two (hw.four (μ := densLaw f) hf hn zero_lt_one)
   set β := covP (densLaw f) n Y with hβ
   have e1 : cov[total Y, fun w => (w.1:ℝ); P] = β*n := by
@@ -65,10 +64,20 @@ theorem HalfGrid.low (g : HalfGrid f q k p) (hf : Continuous f) [IsProbabilityMe
   rw [e3] at h3
   change √Var[fun w => win f n 0 1 w - β*(w.1:ℝ); P] ≤
     √Var[fun w => total Y w - β*(w.1:ℝ); P] + _ at h3
-  have h4 := (Real.sqrt_le_sqrt (h1 β)).trans (h3.trans (add_le_add le_rfl (Real.sqrt_le_sqrt h2)))
-  rw [e2, Real.sqrt_mul hc, Real.sqrt_mul' _ hn'.le, Real.sqrt_mul (sq_nonneg ε),
-    Real.sqrt_sq hε, ← add_mul] at h4
+  have h4 := (Real.sqrt_le_sqrt (h1 β)).trans (h3.trans (add_le_add le_rfl h2))
+  rw [e2, Real.sqrt_mul hc, Real.sqrt_mul' _ hn'.le, ← add_mul] at h4
   linarith [le_of_mul_le_mul_right h4 hs]
+
+/-- The lower bound for the variance of the windows, from the one of the count. -/
+theorem HalfGrid.low (g : HalfGrid f q k p) (hf : Continuous f) [IsProbabilityMeasure (densLaw f)]
+    (hn : 0 < n) (hw : IsWin win) (hε : 0 ≤ ε) {c : ℝ} (hc : 0 ≤ c)
+    (h1 : ∀ β : ℝ, c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n])
+    (h2 : Var[fun w => win f n 0 1 w - total (HalfGrid.centred win f n p (2*k)) w;
+      poissonSample (densLaw f) n] ≤ ε^2*n) :
+    √c - ε ≤ √(sigP (densLaw f) n (HalfGrid.centred win f n p (2*k))) := by
+  refine total_low hf hn hw (four_two (g.total_memLp hf hn hw)) hc h1
+    ((Real.sqrt_le_sqrt h2).trans (le_of_eq ?_))
+  rw [Real.sqrt_mul (sq_nonneg ε), Real.sqrt_sq hε]
 
 /-- The number of windows. -/
 theorem half_count {T L : ℝ} (hL : 1 ≤ L) (hT : 4*L ≤ T) : 0 < ⌊T/(2*L)⌋₊ ∧
@@ -320,9 +329,16 @@ theorem variance_upper_of (hr : Regular f) (hK : HasCutter f) (hc : IsExtreme co
     have h5 : 0 ≤ (√(D+1)+1)^2*n := by positivity
     nlinarith
 
-/-- The order of the variance and the normal limit, for a continuous density with cuts and with the
-lower bound of the variance in the Poisson model. -/
-theorem count_normal_of [IsProbabilityMeasure (densLaw f)] (hr : Regular f) (hK : HasCutter f)
+/-- The order of the variance and the normal limit, from approximations by windows and the lower
+bound of the variance in the Poisson model. -/
+theorem count_normal_from [IsProbabilityMeasure (densLaw f)] (hr : Regular f)
+    (ha : ∀ win, IsWin win → ∀ ε : ℝ, 0 < ε → ∀ X : ∀ n, (Fin n → ℝ) → ℝ,
+      (∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) →
+      ∃ (S : ∀ n, (Fin n → ℝ) → ℝ) (w : ℕ → ℝ), Approx (fun n => iidLaw (densLaw f) n) X S w ε ∧
+        (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧
+        ∀ c : ℝ, 0 ≤ c → (∀ᶠ n : ℕ in atTop, ∀ β : ℝ,
+          c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
+          ∀ᶠ n in atTop, √c - ε ≤ √(w n))
     (hv : VarianceLow f) (hc : IsExtreme count) :
     (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
       c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
@@ -335,7 +351,7 @@ theorem count_normal_of [IsProbabilityMeasure (densLaw f)] (hr : Regular f) (hK 
   have mX (n : ℕ) : MemLp (count f n) 2 (sampleLaw f n) := hc.memLp hr.h1 n
   have key : ∀ ε, 0 < ε → ∃ S w, Approx (fun n => sampleLaw f n) (count f) S w ε ∧
       (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧ ∀ᶠ n in atTop, √c - ε ≤ √(w n) := fun ε hε => by
-    obtain ⟨S, w, h1, h2, h3⟩ := exists_approx hr hK hw hε hX
+    obtain ⟨S, w, h1, h2, h3⟩ := ha win hw ε hε (count f) hX
     exact ⟨S, w, h1, h2, h3 c hc0.le (hlow.mono fun n h => h win hw)⟩
   refine ⟨?_, normal_limit mX hsq key⟩
   obtain ⟨C, -, h1⟩ := var_order mX hsq key
@@ -346,6 +362,17 @@ theorem count_normal_of [IsProbabilityMeasure (densLaw f)] (hr : Regular f) (hK 
   have h5 := pow_le_pow_left₀ (dev_nonneg _) h3 2
   rw [dev_sq] at h4 h5
   exact ⟨(le_div_iff₀ hn').mp h4, (div_le_iff₀ hn').mp h5⟩
+
+/-- The order of the variance and the normal limit, for a continuous density with cuts and with the
+lower bound of the variance in the Poisson model. -/
+theorem count_normal_of [IsProbabilityMeasure (densLaw f)] (hr : Regular f) (hK : HasCutter f)
+    (hv : VarianceLow f) (hc : IsExtreme count) :
+    (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
+      c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
+    TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
+        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
+      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) :=
+  count_normal_from hr (fun _ hw _ hε _ hX => exists_approx hr hK hw hε hX) hv hc
 
 /-- **The variance is at most of order n.** -/
 theorem variance_upper (h : Sloped f) (hc : IsExtreme count) :
@@ -368,6 +395,45 @@ theorem count_normal {f : ℝ → ℝ} [hF : Fact (Sloped f)] (hc : IsExtreme co
   have e : count g = count f := funext fun n => hc.congr he n
   simpa only [sampleLaw, e, hl] using h1
 
+/-- A normal limit in elementary form. The count is centred at its mean and divided by a n. -/
+theorem cdf_of_tendsto [IsProbabilityMeasure (densLaw f)] {a : ℕ → ℝ} (ha : ∀ᶠ n in atTop, 0 < a n)
+    (h : TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
+        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / a n)
+      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1)) (x : ℝ) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | count f n X ≤
+      (∫ Y, count f n Y ∂sampleLaw f n) + x * a n}) atTop
+      (𝓝 ((gaussianReal 0 1).real (Iic x))) := by
+  have h3 := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h.tendsto
+    (E := Iic x) (by
+      have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
+      simp)
+  have h4 := (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp h3
+  simp only [Measure.map_id] at h4
+  refine Tendsto.congr' ?_ h4
+  filter_upwards [ha] with n hs
+  simp only [Function.comp_apply, Measure.coe_toProbabilityMeasure]
+  rw [Measure.map_apply_of_aemeasurable (h.forall_aemeasurable n) measurableSet_Iic]
+  congr 2
+  ext X
+  simp only [mem_preimage, mem_Iic, mem_ofPred_eq]
+  rw [div_le_iff₀ hs, sub_le_iff_le_add']
+
+/-- The normal limit with the standard deviation in elementary form. -/
+theorem cdf_of_normal [IsProbabilityMeasure (densLaw f)]
+    (h : (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
+      c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
+    TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
+        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
+      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1)) (x : ℝ) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | count f n X ≤
+      (∫ Y, count f n Y ∂sampleLaw f n) + x * √(Var[count f n; sampleLaw f n])}) atTop
+      (𝓝 ((gaussianReal 0 1).real (Iic x))) := by
+  obtain ⟨⟨c, C, hc0, h1⟩, h2⟩ := h
+  refine cdf_of_tendsto ?_ h2 x
+  filter_upwards [h1, eventually_gt_atTop 0] with n hn hn0
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn0
+  exact Real.sqrt_pos.mpr ((by positivity : 0 < c*n).trans_le hn.1)
+
 /-- `count_normal_of` in elementary form. -/
 theorem count_normal_cdf_of (hr : Regular f) (hK : HasCutter f) (hv : VarianceLow f)
     (hc : IsExtreme count) (x : ℝ) :
@@ -375,26 +441,7 @@ theorem count_normal_cdf_of (hr : Regular f) (hK : HasCutter f) (hv : VarianceLo
       (∫ Y, count f n Y ∂sampleLaw f n) + x * √(Var[count f n; sampleLaw f n])}) atTop
       (𝓝 ((gaussianReal 0 1).real (Iic x))) := by
   have : IsProbabilityMeasure (densLaw f) := hr.h1.prob
-  obtain ⟨⟨c, C, hc0, h1⟩, h2⟩ := count_normal_of hr hK hv hc
-  have hm := h2.forall_aemeasurable
-  have h3 := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' h2.tendsto
-    (E := Iic x) (by
-      have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
-      simp)
-  have h4 := (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp h3
-  simp only [Measure.map_id] at h4
-  refine Tendsto.congr' ?_ h4
-  filter_upwards [h1, eventually_gt_atTop 0] with n hn hn0
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn0
-  have hs : 0 < √(Var[count f n; sampleLaw f n]) :=
-    Real.sqrt_pos.mpr ((by positivity : 0 < c*n).trans_le hn.1)
-  simp only [Function.comp_apply, Measure.coe_toProbabilityMeasure]
-  rw [Measure.map_apply_of_aemeasurable (hm n) measurableSet_Iic]
-  congr 1
-  congr 1
-  ext X
-  simp only [mem_preimage, mem_Iic, mem_ofPred_eq]
-  rw [div_le_iff₀ hs, sub_le_iff_le_add']
+  exact cdf_of_normal (count_normal_of hr hK hv hc) x
 
 /-- The limit in elementary form. -/
 theorem count_normal_cdf {f : ℝ → ℝ} (h : Sloped f) (hc : IsExtreme count) (x : ℝ) :

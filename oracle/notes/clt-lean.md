@@ -1,6 +1,6 @@
 # The variance and the normal limit of the bin count in Lean
 
-**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. **The later part is proved too**, in `CountClt/LimitFinal`: `count_clt` (section 10), `count_clt_pieces` for finitely many smooth pieces (section 10.6), and `count_clt_normal`, the normal limit with $\sqrt{vn}$ in place of the standard deviation. The extensions in the remarks of section 11 are not in Lean, except finitely many turning points where the slope jumps (`count_normal_kinked`).
+**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. **The later part is proved too**, in `CountClt/LimitFinal`: `count_clt` (section 10), `count_clt_pieces` for finitely many smooth pieces (section 10.6), and `count_clt_normal`, the normal limit with $\sqrt{vn}$ in place of the standard deviation. The same limit holds for densities with a smooth maximum: `count_clt_peak` and `count_clt_smooth` in `CountClt/PeakLimit` (section 10.7). The extensions in the remarks of section 11 are not in Lean, except finitely many turning points: with a jump of the slope (`count_normal_kinked`) or smooth (`count_normal_bumpy`).
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [variance-all.md](variance-all.md) = [A], [sharp-count-lean.md](sharp-count-lean.md) = [S], [referee report](../reviews/clt-lean-referee.md) = [Ref].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.
@@ -460,6 +460,20 @@ The slope may jump and change its sign at the breaks, as for a tent. The proof h
 3. *Long windows* [L: `LongClose`]. For every $\vartheta>0$ and all windows of at least $A(\vartheta)n^{-1/3}$ and at most $Bn^{-1/3}$ in length, $|\operatorname{Var}-v\,\mathbb E\nu|\le\vartheta\,\mathbb E\nu$ and $|\operatorname{Cov}|\le\vartheta\,\mathbb E\nu$ for large $n$, where $\nu$ is the number of observations in the window. This holds for all windows that contain none of finitely many points: the breaks and the ends of the short parts.
 4. *The sum* [L: `grid_close`]. At most one window of the grid contains a given point. By the envelope such a window adds $O(n^{2/3})$ to the variance and $O(n^{5/6})$ to the covariance. Both are $o(n)$.
 
+### 10.7 Smooth pieces and critical points
+
+> **Theorem [L: `count_clt_smooth`].** Let $f$ be a positive density on $[0,1]$ with two derivatives, and let $f''\ne0$ at all zeros of $f'$. Then $\operatorname{Var}m/n\to v$ for both extreme counts, with the same $v$ as before, and $\frac{m-\mathbb Em}{\sqrt{vn}}\Rightarrow N(0,1)$.
+
+$f''$ need not be continuous. This is a case of `count_clt_peak`, the theorem for the class `PeakSmooth`. In this class $f$ is as in [clt-class-lean.md](clt-class-lean.md), with a finite set $Z$ of critical points. Moreover, for every $\vartheta>0$ the part of $[0,1]$ at distance at least $\vartheta$ from $Z$ consists of finitely many closed pieces on which $f$ is $C^1$ with $f'\ne0$. The number of pieces may depend on $\vartheta$. The class of 10.6 is the case $Z=\emptyset$ [L: `PieceSmooth.peak`]. So $v$ is the same number.
+
+*Proof.* Let $\varepsilon>0$. The constants are chosen in this order: the zones, the length $L$ of the windows, then $n$.
+
+1. *The zones.* Lemma 9 of clt-class-lean.md holds for all small $\vartheta$ and for all $L\ge L_0(\varepsilon,\vartheta)$ [L: `Bumpy.exists_zone_approx`]. It gives a sum $S$ of centred counts over the windows outside of the zones with $\operatorname{sd}(m-S)\le\varepsilon\sqrt n$ for large $n$. There are at most $N_0=2|Z|+3$ gaps, so the zones have a probability of at most $2N_0\vartheta\max f$. Take $\vartheta$ with $v\cdot2N_0\vartheta\max f\le\varepsilon^2$.
+2. *The windows.* Outside of the zones there are finitely many pieces, now that $\vartheta$ is fixed. So `LongClose` of 10.6 holds in each gap [L: `SmoothOff.long_close`]. For $L\ge L_1(\varepsilon,\vartheta)$ and large $n$ the variance of a window is $v$ times its expected number of observations up to a factor $1\pm\frac12\varepsilon^2$, except for finitely many windows. These add $O(n^{2/3})$. The same holds for the covariance with the sample size, with $0$ in place of $v$.
+3. *The sum* [L: `Frame.peak_close`]. The windows are independent in the Poisson model. So the variance of $S$ divided by $n$ is $v$ times the probability of the windows outside of the zones, up to $\varepsilon^2$. By step 1 it is $v$ up to $2\varepsilon^2$, and the covariance divided by $n$ is at most $\varepsilon^2$. By section 8 $|\operatorname{sd}(m)/\sqrt n-\sqrt v|\le3\varepsilon$ for large $n$.
+
+Here $\varepsilon$ goes to 0 after $n\to\infty$, and no estimate is uniform in $\vartheta$. This is enough, since the statement of step 3 has only $\varepsilon$ in it. $\square$
+
 ## 11. Changes, and remarks
 
 **Changes after the referee report.**
@@ -500,6 +514,8 @@ The target is proved. The statements are in the library:
 | `rigid_window` (Lemma 11), `window_near` (Lemma 12) | `LimitRigid`, `LimitNear` |
 | `window_var_of` (Proposition 12) | `LimitVar` |
 | `count_clt`, `count_clt_pieces`, `count_clt_normal` | `LimitFinal` |
+| `PeakSmooth`, `peak_of_deriv` | `PeakClass` |
+| `count_clt_peak`, `count_clt_smooth` | `PeakLimit` |
 
 `count_normal`, `count_normal_cdf` and `variance_upper` are as in the earlier contract, word for word. The lemmas have changed a little: `defect_variance` and `variance_lower` take a continuous $f$, and `run_prob` holds for all $n>0$. The later part has this statement.
 

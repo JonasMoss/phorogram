@@ -57,6 +57,40 @@ theorem tendstoInDistribution_mul {ι Ω' : Type*} {Ω : ι → Type*} [∀ i, M
     · exact Subtype.ext (map_prod_dirac (μ i) (h.forall_aemeasurable i) (c i)).symm
     · exact Subtype.ext (map_prod_dirac ν h.aemeasurable_limit b).symm
 
+/-- If the variance divided by n converges to v > 0, one can take √(v n) in place of the standard
+deviation in the normal limit. The last line is the same limit in elementary form. -/
+theorem clt_of_limit {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)] (hd : H1Density f)
+    {count : (ℝ → ℝ) → ∀ n : ℕ, (Fin n → ℝ) → ℝ} (hc : IsExtreme count) {v : ℝ≥0} (hv : 0 < v)
+    (hl : Tendsto (fun n : ℕ => Var[count f n; sampleLaw f n]/n) atTop (𝓝 v))
+    (h1 : TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
+        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
+      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1)) :
+    TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
+        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n)/√(v*n))
+      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) ∧
+    ∀ x : ℝ, Tendsto (fun n : ℕ => (sampleLaw f n).real {X | count f n X ≤
+      (∫ Y, count f n Y ∂sampleLaw f n) + x*√(v*n)}) atTop
+      (𝓝 ((gaussianReal 0 1).real (Iic x))) := by
+  have hv' : (0:ℝ) < v := hv
+  have h2 : Tendsto (fun n : ℕ => √(Var[count f n; sampleLaw f n]/n/v)) atTop (𝓝 1) := by
+    have := (hl.div_const (v:ℝ)).sqrt
+    rwa [div_self hv'.ne', Real.sqrt_one] at this
+  have main : TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
+      (count f n X - ∫ Y, count f n Y ∂sampleLaw f n)/√(v*n))
+      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) := by
+    refine (tendstoInDistribution_mul h1 h2).congr (fun n => ?_) (ae_of_all _ fun x => mul_one x)
+    rcases (variance_nonneg (count f n) (sampleLaw f n)).eq_or_lt with h0 | h0
+    · filter_upwards [ae_eq_integral_of_variance_eq_zero (hc.memLp hd n) h0.symm] with X hX
+      rw [hX]; simp
+    · refine ae_of_all _ fun X => ?_
+      dsimp only
+      have h3 : 0 < √(Var[count f n; sampleLaw f n]) := Real.sqrt_pos.mpr h0
+      rw [div_div, mul_comm (n:ℝ), Real.sqrt_div h0.le, div_mul_div_cancel₀ h3.ne']
+  refine ⟨main, cdf_of_tendsto ?_ main⟩
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  positivity
+
 instance {f : ℝ → ℝ} [h : Fact (PieceSmooth f)] : Fact (Kinked f) := ⟨h.out.kinked⟩
 
 /-- **The normal limit with one constant.** There is one number v > 0 such that for every density
@@ -77,39 +111,7 @@ theorem count_clt_normal : ∃ v : ℝ≥0, 0 < v ∧ ∀ (f : ℝ → ℝ) [Fac
   refine ⟨v, hv, fun f hF count hc => ?_⟩
   have hf := hF.out
   have hl := hlim f hf count hc
-  have hv' : (0:ℝ) < v := hv
-  have h1 := (count_normal_kinked (f := f) hc).2
-  have h2 : Tendsto (fun n : ℕ => √(Var[count f n; sampleLaw f n]/n/v)) atTop (𝓝 1) := by
-    have := (hl.div_const (v:ℝ)).sqrt
-    rwa [div_self hv'.ne', Real.sqrt_one] at this
-  have main : TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
-      (count f n X - ∫ Y, count f n Y ∂sampleLaw f n)/√(v*n))
-      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) := by
-    refine (tendstoInDistribution_mul h1 h2).congr (fun n => ?_) (ae_of_all _ fun x => mul_one x)
-    rcases (variance_nonneg (count f n) (sampleLaw f n)).eq_or_lt with h0 | h0
-    · filter_upwards [ae_eq_integral_of_variance_eq_zero (hc.memLp hf.kinked.h1 n) h0.symm]
-        with X hX
-      rw [hX]; simp
-    · refine ae_of_all _ fun X => ?_
-      dsimp only
-      have h3 : 0 < √(Var[count f n; sampleLaw f n]) := Real.sqrt_pos.mpr h0
-      rw [div_div, mul_comm (n:ℝ), Real.sqrt_div h0.le, div_mul_div_cancel₀ h3.ne']
-  refine ⟨hl, main, fun x => ?_⟩
-  have h3 := ProbabilityMeasure.tendsto_measure_of_null_frontier_of_tendsto' main.tendsto
-    (E := Iic x) (by
-      have : NullSingletonClass (gaussianReal 0 1) := nullSingletonClass_gaussianReal one_ne_zero
-      simp)
-  have h4 := (ENNReal.tendsto_toReal (measure_ne_top _ _)).comp h3
-  simp only [Measure.map_id] at h4
-  refine Tendsto.congr' ?_ h4
-  filter_upwards [eventually_gt_atTop 0] with n hn
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn
-  have hs : 0 < √(v*n) := by positivity
-  simp only [Function.comp_apply, Measure.coe_toProbabilityMeasure]
-  rw [Measure.map_apply_of_aemeasurable (main.forall_aemeasurable n) measurableSet_Iic]
-  congr 2
-  ext X
-  simp only [mem_preimage, mem_Iic, mem_ofPred_eq]
-  rw [div_le_iff₀ hs, sub_le_iff_le_add']
+  have := hf.kinked.h1.prob
+  exact ⟨hl, clt_of_limit hf.kinked.h1 hc hv hl (count_normal_kinked (f := f) hc).2⟩
 
 end OracleCount.CLT
