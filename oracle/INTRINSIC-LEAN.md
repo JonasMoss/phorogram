@@ -11,7 +11,7 @@ lake build Intrinsic
 lake env lean oracle/lean/IntrinsicCheck.lean
 ~~~
 
-The second command audits 29 theorems in namespace
+The second command audits 48 theorems in namespace
 OracleCount.Intrinsic. They use only propext, Classical.choice and Quot.sound.
 
 ## What is checked
@@ -90,6 +90,52 @@ Theorem selected_geometry bounds $(E D/K)^2+E\alpha^2$ by
 $4n/K$ times the expected penalized bias, given $D^2\le4Kk_s$ and
 $\alpha^2\le4k_s/K$.
 
+## From the raw score to continuous affine bias
+
+[Projector](lean/Intrinsic/Projector.lean) groups the fine alphabet into
+$k$ blocks of $q\ge2$ cells of width $w=1/(kq)$. It uses
+$z_j=j+1/2-q/2$ and $D=(q^2-1)/12$ in fine-cell units. Scaling both
+coordinates by $1/q$ leaves the kernel unchanged. The checked identities
+include the two midpoint moments, symmetry, affine reproduction, and
+$$w\sum_b A(a,b)^2=A(a,a)\le4k.$$
+For $r(a)=\sum_b p_b A(a,b)$ and every blockwise affine vector $L$,
+$w\sum_a r(a)L(a)=\sum_a p_a L(a)$. In particular the fitted vector
+is affine, its squared norm equals its captured energy, and Pythagoras
+holds against every affine competitor.
+
+[Regular](lean/Intrinsic/Regular.lean) constructs the common probability
+law on $N$ cells by integrating a continuous nonnegative unit-mass density.
+For every factorization $N=kq$ the index of cell $j$ in block $i$ is
+$q i+j$. Theorems regular_masses and mass_bound give the mass identity
+and the density envelope needed by the selector.
+
+[Compact](lean/Intrinsic/Compact.lean) identifies the integrated squared
+error of the fitted step function with $B=\int f^2-\sum_a p_a r(a)$
+and proves optimality. [Transfer](lean/Intrinsic/Transfer.lean) centers
+each line at the value of the density at the block's left endpoint.
+The subdivision inequality and the anchored Sobolev estimate give a
+continuous affine extension on each block. Summed over blocks, the
+extension $L$ has the fitted midpoint values and satisfies
+$$\int_0^1(f-L)^2\le12 B+12w^2\int_0^1 g^2.$$
+The lines need not agree across block boundaries. The best blockwise
+affine approximation inherits the bound by comparison.
+
+[Resolution](lean/Intrinsic/Resolution.lean) supplies the residual bound
+by cellwise Cauchy–Schwarz and removes the auxiliary positive ridge,
+including the case of zero approximation error. For every $\varepsilon>0$
+the comparator has $B_j\le \varepsilon(q_j w)^2+C_\varepsilon w^2$
+whenever $q_j w<\delta_\varepsilon$.
+
+[Selected](lean/Intrinsic/Selected.lean) combines these results in
+**Layout.selected_affine**. In the finite-sample comparison above,
+replace the left side by
+$E[\int(f-L_s)^2+24k_s/n]$, insert the comparator bound for $b_j^2$,
+multiply the right side by 12 and add $12w^2\int g^2$. This holds for
+every selector beating the comparator in raw score, on the same sample.
+The statement uses integrals over blocks. Identifying this bound with
+the abstract Hilbert projection term in sharp_risk still requires the
+concrete subspace construction.
+
 ## What remains
 
 The [manuscript](note/histograms.tex) gives the oracle normalization
@@ -102,10 +148,7 @@ For the compact estimator the remaining steps include
 
 - identify the finite law with the cell indices of the sample and its
   expectation with the integral in sharp_risk,
-- instantiate the fine-grid projector, verify the deterministic quadratic
-  identities and bounds in grid_selection, and transfer the selected
-  discrete bias to the continuous affine space,
-- assemble the dyadic rounding, comparator and rate limits,
+- assemble the dyadic rounding and rate limits from selected_affine,
 - construct the selected subspaces and feasible minimizers, prove the
   global angle and empirical mass identities and both optimality comparisons,
 - use the regular-grid fourth moment to control scaled oracle loss and
