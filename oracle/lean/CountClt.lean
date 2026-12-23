@@ -20,13 +20,17 @@ public import CountClt.DefectVar
 public import CountClt.OnePointDefect
 public import CountClt.VarianceLower
 public import CountClt.Normal
+public import CountClt.PiecesNormal
 
 /-! # The variance and the normal limit of the bin count
 
 See `oracle/notes/clt-lean.md`. The main theorem is `count_normal` (Normal): for a density in the
 class `Sloped`, the variance of the least and of the greatest optimal number of bins has the exact
 order n, and the standardized count is normal in the limit. `count_normal_cdf` is the limit for the
-distribution function, and `variance_upper` the upper bound for all n.
+distribution function, and `variance_upper` the upper bound for all n. `count_normal_kinked`
+(PiecesNormal) has the same conclusion for the larger class `Kinked` (PiecesClass): f is positive
+and Lipschitz, and every interval has a part of a fixed fraction of its length on which f is steep.
+This covers finitely many steep pieces (`kinked_of_pieces`), for example a tent.
 
 The parts. `ballot_low` and `ballot_high` (Ballot): k uniform points stay on
 one side of a line. `expected_points` (Expected): the expected number of observations with a

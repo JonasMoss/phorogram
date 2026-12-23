@@ -1,7 +1,7 @@
 module
 
 public import CountClt.OuterCuts
-public import CountClt.Class
+public import CountClt.Stops
 public import CountClt.Wave
 public import CountClt.Covariance
 import Mathlib.Tactic
@@ -121,7 +121,7 @@ end HalfCells
 
 /-- **The mean count with the wave.** The window of the wave is [q 0, q (2L)). Outside the window
 the data keep the density f. -/
-theorem wave_outer (h : Sloped f) (hf : Continuous f) (hb : 0 < b) (hS : SideCuts f b) :
+theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
     ∃ C : ℝ, ∀ R : ℕ, 1 ≤ R → ∃ G : ℝ, ∀ᶠ n : ℕ in atTop, ∀ (L : ℕ) (q : ℕ → ℝ) (m : ℝ),
       0 < L → HalfCells f q L m → 1/2 ≤ (n:ℝ)^(1/3:ℝ)*m → (n:ℝ)^(1/3:ℝ)*m ≤ 1 →
       (0 = q 0 ∨ b ≤ (n:ℝ)^(1/3:ℝ)*(q 0 - 0)) →
@@ -131,11 +131,10 @@ theorem wave_outer (h : Sloped f) (hf : Continuous f) (hb : 0 < b) (hS : SideCut
         (∫ w, seg win f n 0 (q 0) w ∂poissonSample (densLaw f) n) +
           (∫ w, seg win f n (q (2*L)) 1 w ∂poissonSample (densLaw f) n) +
           (C*(L/R) + G)*(n:ℝ)^(1/3:ℝ) := by
-  have hd := h.h1
+  have hf := hr.cont
+  have hd := hr.h1
   have := hd.prob
-  have hlip : ∃ Λ : ℝ, ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ Λ*(y - x) := by
-    obtain ⟨Λ, -, h1⟩ := h.lip; exact ⟨Λ, h1⟩
-  obtain ⟨C, hC⟩ := wave_few hf hd h.pos hlip (b := b/4) (by positivity)
+  obtain ⟨C, hC⟩ := wave_few hf hd hr.pos hr.lip (b := b/4) (by positivity)
   refine ⟨C, fun R hR => ?_⟩
   obtain ⟨M, hM⟩ := hC R hR
   obtain ⟨C₀, c, hC₀, hc, hS⟩ := hS ((R:ℝ)^16)

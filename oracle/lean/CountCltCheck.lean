@@ -56,3 +56,9 @@ import CountClt
 #print axioms OracleCount.CLT.variance_upper
 #print axioms OracleCount.CLT.count_normal
 #print axioms OracleCount.CLT.count_normal_cdf
+#print axioms OracleCount.CLT.count_normal_kinked
+#print axioms OracleCount.CLT.count_normal_kinked_cdf
+#print axioms OracleCount.CLT.count_normal_tent
+#print axioms OracleCount.CLT.Sloped.kinked
+#print axioms OracleCount.CLT.kinked_of_pieces
+#print axioms OracleCount.CLT.exists_grid_approx

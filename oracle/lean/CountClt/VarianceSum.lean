@@ -70,19 +70,21 @@ end Grid
 
 /-- **The waves reduce the mean count.** For suitable R and L the sum of the changes of the mean is
 at most -c n^{2/3}. -/
-theorem wave_sum (h : Sloped f) (hf : Continuous f) (hS : ∃ b, 0 < b ∧ SideCuts f b)
-    (hD : ∃ b C, 0 < b ∧ PointDefect f b C) : ∃ (c : ℝ) (R L : ℕ), 0 < c ∧ 0 < L ∧
+theorem wave_sum (hr : Regular f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+    (hS : ∃ b, 0 < b ∧ SideCuts f b) (hD : ∃ b C, 0 < b ∧ PointDefect f b C) :
+    ∃ (c : ℝ) (R L : ℕ), 0 < c ∧ 0 < L ∧
       ∀ᶠ n : ℕ in atTop, ∀ (K : ℕ) (p : ℕ → ℝ), 0 < K → Grid f p L K →
         K*(L:ℝ) ≤ (n:ℝ)^(1/3:ℝ) → (n:ℝ)^(1/3:ℝ) ≤ 2*L*K → ∀ win, IsWin win →
         ∑ a : Fin K, ((∫ w, win f n 0 1 w ∂poissonSample
             (waveLaw (densLaw f) (wave (cells p L a) L ((R:ℝ)^16/(n:ℝ)^(1/3:ℝ)))) n) -
           ∫ w, win f n 0 1 w ∂poissonSample (densLaw f) n) ≤ -(c*((n:ℝ)^(1/3:ℝ))^2) := by
-  have hd := h.h1
+  have hf := hr.cont
+  have hd := hr.h1
   obtain ⟨b, hb, hS⟩ := hS
   obtain ⟨b', C, hb', hD⟩ := hD
-  obtain ⟨lo, hi, Λ, hB⟩ := h.bounds hf
-  obtain ⟨c₀, hc₀, hlow⟩ := poisson_mean_lower h hf hb' hD
-  obtain ⟨C₂, hC₂⟩ := wave_outer h hf hb hS
+  obtain ⟨lo, hi, Λ, hB⟩ := exists_bounds hf hr.pos hr.lip
+  obtain ⟨c₀, hc₀, hlow⟩ := poisson_mean_lower hr hne hb' hD
+  obtain ⟨C₂, hC₂⟩ := wave_outer hr hb hS
   obtain ⟨R, hR⟩ := exists_nat_ge (4*|C₂|/c₀+1)
   have hR1 : (1:ℝ) ≤ R := le_trans (by linarith [show 0 ≤ 4*|C₂|/c₀ by positivity]) hR
   obtain ⟨G, hG⟩ := hC₂ R (by exact_mod_cast hR1)
@@ -178,14 +180,15 @@ theorem wave_sum (h : Sloped f) (hf : Continuous f) (hS : ∃ b, 0 < b ∧ SideC
   linarith
 
 /-- **Proposition 13**, from the cuts in a row and the defect at one point. -/
-theorem variance_lower_of (h : Sloped f) (hf : Continuous f) (hS : ∃ b, 0 < b ∧ SideCuts f b)
-    (hD : ∃ b C, 0 < b ∧ PointDefect f b C) : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      ∀ win, IsWin win → ∀ β : ℝ,
+theorem variance_lower_of (hr : Regular f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
+    (hS : ∃ b, 0 < b ∧ SideCuts f b) (hD : ∃ b C, 0 < b ∧ PointDefect f b C) :
+    ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ win, IsWin win → ∀ β : ℝ,
         c*n ≤ Var[fun w => win f n 0 1 w - β*(w.1:ℝ); poissonSample (densLaw f) n] := by
-  have hd := h.h1
+  have hf := hr.cont
+  have hd := hr.h1
   have := hd.prob
-  obtain ⟨lo, hi, Λ, hB⟩ := h.bounds hf
-  obtain ⟨c, R, L, hc, hL, hsum⟩ := wave_sum h hf hS hD
+  obtain ⟨lo, hi, Λ, hB⟩ := exists_bounds hf hr.pos hr.lip
+  obtain ⟨c, R, L, hc, hL, hsum⟩ := wave_sum hr hne hS hD
   have hL1 : (1:ℝ) ≤ L := by exact_mod_cast hL
   set S := (R:ℝ)^16
   let E := Real.exp (2*L*S^2)

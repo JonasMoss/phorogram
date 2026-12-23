@@ -95,16 +95,26 @@ theorem median_small {T A : ℝ} (hn : 0 < n) (hT : T = (n:ℝ)^(1/3:ℝ)) (hε 
     _ = ε^4/16*√T^2*T^5 := by ring
     _ = _ := by rw [u5]; ring
 
-/-- **The approximation by windows.** The rest has a standard deviation of at most ε √n. The
-variance of the normal law is bounded, and it inherits every lower bound of the count. -/
-theorem exists_approx (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure (densLaw f)]
+/-- Half the number of windows, if a window has about L/n^{1/3} of the probability. -/
+def gridHalf (L : ℝ) (n : ℕ) : ℕ := ⌊(n:ℝ)^(1/3:ℝ)/(2*L)⌋₊
+
+/-- **The approximation by windows.** The windows have a probability of about L/n^{1/3}, for any L
+above some bound. The rest has a standard deviation of at most ε √n. The variance of the normal law
+is bounded, and it inherits every lower bound of the count. -/
+theorem exists_grid_approx (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure (densLaw f)]
     (hw : IsWin win) (hε : 0 < ε) {X : ∀ n, (Fin n → ℝ) → ℝ}
     (hX : ∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) :
-    ∃ (S : ∀ n, (Fin n → ℝ) → ℝ) (w : ℕ → ℝ), Approx (fun n => iidLaw (densLaw f) n) X S w ε ∧
-      (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧
+    ∃ L₀ : ℝ, 1 ≤ L₀ ∧ ∀ L, L₀ ≤ L → ∃ q, ∃ p : ℕ → ℕ → ℝ,
+      (∀ᶠ n in atTop, HalfGrid f q (gridHalf L n) (p n)) ∧
+      Approx (fun n => iidLaw (densLaw f) n) X
+        (fun n x => total (HalfGrid.centred win f n (p n) (2*gridHalf L n)) (draw n x))
+        (fun n => sigP (densLaw f) n (HalfGrid.centred win f n (p n) (2*gridHalf L n))) ε ∧
+      (∃ D, ∀ᶠ n in atTop,
+        sigP (densLaw f) n (HalfGrid.centred win f n (p n) (2*gridHalf L n)) ≤ D) ∧
       ∀ c : ℝ, 0 ≤ c → (∀ᶠ n : ℕ in atTop, ∀ β : ℝ,
         c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
-        ∀ᶠ n in atTop, √c - ε ≤ √(w n) := by
+        ∀ᶠ n in atTop,
+          √c - ε ≤ √(sigP (densLaw f) n (HalfGrid.centred win f n (p n) (2*gridHalf L n))) := by
   have hf := hr.cont
   have hd := hr.h1
   obtain ⟨lo, hi, Λ, hb⟩ := exists_bounds hf hr.pos hr.lip
@@ -115,24 +125,20 @@ theorem exists_approx (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure 
   obtain ⟨M, hM⟩ := envelope hf hd hr.pos hr.lip one_pos
   obtain ⟨q, hq, hq2, hgrid⟩ := exists_half hb hf hd
   have h4 := h4 q hq
-  let L := 1 + hi + hi*b + 24*|C₁|/ε^2
-  have hL1 : 1 ≤ L := by have : 0 ≤ hi + hi*b + 24*|C₁|/ε^2 := by positivity
-                         simp only [L]; linarith
+  have hq0 : 0 ≤ 24*|C₁|/ε^2 := by positivity
+  have hq1 : 0 ≤ hi*b := by positivity
+  refine ⟨1 + hi + hi*b + 24*|C₁|/ε^2, by linarith, fun L hL => ?_⟩
+  have hL1 : 1 ≤ L := by linarith
   have hL0 : 0 < L := by linarith
-  have hLhi : hi ≤ L := by have : 0 ≤ 1 + hi*b + 24*|C₁|/ε^2 := by positivity
-                           simp only [L]; linarith
-  have hLb : hi*b ≤ L := by have : 0 ≤ 1 + hi + 24*|C₁|/ε^2 := by positivity
-                            simp only [L]; linarith
-  have hLC : 24*|C₁| ≤ L*ε^2 := by
-    rw [← div_le_iff₀ (by positivity)]
-    have : 0 ≤ 1 + hi + hi*b := by positivity
-    simp only [L]; linarith
+  have hLhi : hi ≤ L := by linarith
+  have hLb : hi*b ≤ L := by linarith
+  have hLC : 24*|C₁| ≤ L*ε^2 := by rw [← div_le_iff₀ (by positivity)]; linarith
   have hP : ∀ k : ℕ, ∃ p : ℕ → ℝ, 0 < k → HalfGrid f q k p := fun k => by
     rcases Nat.eq_zero_or_pos k with rfl | hk
     · exact ⟨0, fun h => absurd h (lt_irrefl _)⟩
     · obtain ⟨p, hp⟩ := hgrid k hk; exact ⟨p, fun _ => hp⟩
   choose P hP using hP
-  let k (n : ℕ) : ℕ := ⌊(n:ℝ)^(1/3:ℝ)/(2*L)⌋₊
+  let k (n : ℕ) : ℕ := gridHalf L n
   let Y (n : ℕ) := HalfGrid.centred win f n (P (k n)) (2*k n)
   -- the grid for large n
   have hG : ∀ᶠ n : ℕ in atTop, 0 < n ∧ 0 < k n ∧ HalfGrid f q (k n) (P (k n)) ∧
@@ -188,9 +194,8 @@ theorem exists_approx (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure 
       _ ≤ ε^2/24*T*T^2 := by gcongr
       _ = ε^2/24*T^3 := by ring
       _ = _ := by rw [← u2]
-  refine ⟨fun n x => total (Y n) (draw n x), fun n => sigP (densLaw f) n (Y n),
-    ⟨?_, fun t => ?_, c2, c3, ?_, ?_⟩, ⟨(1+8*(16*(|M 4| * (2*L/lo)^4)))/(1/(2*L)), ?_⟩,
-    fun c hc0 hlow => ?_⟩
+  refine ⟨q, fun n => P (k n), hG.mono fun n h => h.2.2.1, ⟨?_, fun t => ?_, c2, c3, ?_, ?_⟩,
+    ⟨(1+8*(16*(|M 4| * (2*L/lo)^4)))/(1/(2*L)), ?_⟩, fun c hc0 hlow => ?_⟩
   · filter_upwards [hG] with n ⟨hn, _, g, _⟩
     exact four_two (memLp_iid (g.total_memLp hf hn hw) (g.total_meas hf hn hw))
   · simpa only [Complex.ofReal_neg] using c1 t
@@ -233,6 +238,20 @@ theorem exists_approx (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure 
           gcongr; exact le_abs_self _
       _ ≤ ε^2/24*n := hs
       _ ≤ _ := by gcongr; linarith [sq_nonneg ε]
+
+/-- **The approximation by windows.** The rest has a standard deviation of at most ε √n. The
+variance of the normal law is bounded, and it inherits every lower bound of the count. -/
+theorem exists_approx (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure (densLaw f)]
+    (hw : IsWin win) (hε : 0 < ε) {X : ∀ n, (Fin n → ℝ) → ℝ}
+    (hX : ∀ n, 0 < n → X n = fun x => win f n 0 1 (draw n x)) :
+    ∃ (S : ∀ n, (Fin n → ℝ) → ℝ) (w : ℕ → ℝ), Approx (fun n => iidLaw (densLaw f) n) X S w ε ∧
+      (∃ D, ∀ᶠ n in atTop, w n ≤ D) ∧
+      ∀ c : ℝ, 0 ≤ c → (∀ᶠ n : ℕ in atTop, ∀ β : ℝ,
+        c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
+        ∀ᶠ n in atTop, √c - ε ≤ √(w n) := by
+  obtain ⟨L, -, h⟩ := exists_grid_approx hr hK hw hε hX
+  obtain ⟨q, p, -, h⟩ := h L le_rfl
+  exact ⟨_, _, h⟩
 
 /-! ### The counts of a sample -/
 

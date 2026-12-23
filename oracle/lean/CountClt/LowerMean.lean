@@ -1,7 +1,7 @@
 module
 
 public import CountClt.OuterCuts
-public import CountClt.Class
+public import CountClt.Stops
 public import CountClt.Transfer
 import CountClt.WaveOuter
 import H1Counts.Final
@@ -161,22 +161,16 @@ theorem local_mean (μ : Measure ℝ) [IsProbabilityMeasure μ] : ∃ C : ℝ, 1
     · exact (hX.prodMk (countIn_field hS subset_rfl)).comap_le
 
 /-- **The mean count in the Poisson model has at least the order n^{2/3}.** -/
-theorem poisson_mean_lower (h : Sloped f) (hf : Continuous f) (hb : 0 < b)
+theorem poisson_mean_lower (hr : Regular f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) (hb : 0 < b)
     (hD : PointDefect f b C) : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, ∀ win, IsWin win →
       c*((n:ℝ)^(1/3:ℝ))^2 ≤ segMean win f n 0 1 := by
-  have hd := h.h1
+  have hf := hr.cont
+  have hd := hr.h1
   have := hd.prob
-  have hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1 := by
-    by_contra! h1
-    obtain ⟨Λ, hΛ, h2 | h2⟩ := h.slope
-    all_goals
-      have h3 := (h2 0 1 le_rfl zero_le_one le_rfl).1
-      simp only [h1 0 (by simp), h1 1 (by simp), sub_self, sub_zero] at h3
-      exact (div_pos one_pos hΛ).not_ge h3
   obtain ⟨c₀, _, hc₀, -, hord, -⟩ := h1_count_order hd hne
   obtain ⟨C₁, hC₁, hloc⟩ := local_mean (densLaw f)
   obtain ⟨C₂, hglob⟩ := defect_transfer (densLaw f)
-  obtain ⟨lo, hi, Λ, hB⟩ := h.bounds hf
+  obtain ⟨lo, hi, Λ, hB⟩ := exists_bounds hf hr.pos hr.lip
   -- the median
   obtain ⟨p, p1, p2, p3, p4, p5⟩ := mass_grid hB hf le_rfl zero_lt_one le_rfl hd.mass
     (J := 2) (by norm_num)

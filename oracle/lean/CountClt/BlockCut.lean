@@ -2,16 +2,19 @@ module
 
 public import CountClt.BlockCost
 public import CountClt.Cutter
+public import CountClt.PiecesClass
 public import Mathlib.Tactic
 
 /-! # Lemma 4: a cut in a block
 
-`block_cut`: on the event of `shape_prob`, and with the guards outside the block, all optimal
+`steep_cut`: on the event of `shape_prob`, and with the guards outside the block, all optimal
 partitions of every interval around the block have the knot of the shape. So it is a cut. First, the
 path moves by at most a constant plus a multiple of the distance (`Ready.height_le`). Then a long
-bin across the block is not optimal, as a split of it gains (`Ready.no_long`). So there are knots
-close to the mark on both sides (`Ready.exists_knot`), and the chain between them is a cheapest one
-(`Ready.cheapest`). The forced knot finishes the proof. -/
+bin across the block is not optimal, as it is worse than J equal parts of it (`Ready.no_long`). So
+there are knots close to the mark on both sides (`Ready.exists_knot`), and the chain between them is
+a cheapest one (`Ready.cheapest`). The forced knot finishes the proof. The density has to be steep
+in the block only. Outside it is enough that the bias of a bin has the order of the third power of
+its length (`Long`). `block_cut` is the case of a sloped density. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology NNReal
@@ -25,7 +28,6 @@ structure Ready (f : ℝ → ℝ) (Λ B K e : ℝ) (g : ℝ → ℝ) (n : ℕ) (
     Prop where
   cont : Continuous f
   dens : H1Density f
-  slope : SlopeIn Λ f ∨ SlopeIn Λ fun x => -f x
   posΛ : 0 < Λ
   posB : 0 ≤ B
   pose : 0 ≤ e
@@ -177,52 +179,141 @@ structure Around (a b c d : ℝ) : Prop where
   db : d ≤ b
   b1 : b ≤ 1
 
-/-- **No long bin across the block.** -/
+/-- The bias of a bin has the order of the third power of its length, and m is large. J is the
+number of parts of a long bin. -/
+structure Long (f : ℝ → ℝ) (Λ S β C m : ℝ) (J : ℕ) : Prop where
+  lip : ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ S*(y - x)
+  low : ∀ l r, 0 ≤ l → l < r → r ≤ 1 → β*(r-l)^3 ≤ bias f l r
+  posJ : 0 < J
+  parts : 2*S^2 ≤ β*J^2
+  one : 1 ≤ m
+  big : 8*C^2*J^2 < Λ^2*β*m^2
+
+/-- **A function with the biases of f in local units.** -/
+theorem unit_bias (hf : Continuous f) (hΛ : 0 < Λ) (hT : 0 < T) (x : ℝ) {l r : ℝ} (h : l < r) :
+    bias (fun t => (f (x + 1/T*t) - 0)/(1/(Λ*T))) (T*(l-x)) (T*(r-x)) = T^3*Λ^2*bias f l r := by
+  have e (z : ℝ) : x + 1/T*(T*(z-x)) = z := by field_simp; ring
+  rw [CountClt.bias_scale hf (by positivity) (by positivity) 0
+    (mul_lt_mul_of_pos_left (sub_lt_sub_right h x) hT), e, e]
+  field_simp
+
+/-- **No long bin across the block.** J equal parts have a smaller bias. The noise of the parts has
+only the order of the length. -/
 theorem Ready.no_long (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c d)
-    (hP : WinMin f n a b w σ P) (hp : p ∈ Ioo c d) (hm : 1 ≤ m) (hmC : 4*rough Λ B K e < m)
-    {l r : ℝ} (he : (l,r) ∈ P) (h1 : m ≤ T*(p-l)) (h2 : m ≤ T*(r-p)) : False := by
+    (hP : WinMin f n a b w σ P) (hp : p ∈ Ioo c d) {S β : ℝ} {J : ℕ}
+    (hL : Long f Λ S β (rough Λ B K e) m J) {l r : ℝ} (he : (l,r) ∈ P) (h1 : m ≤ T*(p-l))
+    (h2 : m ≤ T*(r-p)) : False := by
   have hT := h.posT
   have hn := h.posn
+  have hm := hL.one
+  have hJ : (0:ℝ) < J := by exact_mod_cast hL.posJ
   obtain ⟨h3, h4, h5⟩ := hP.part.proper _ he
   simp only at h3 h4 h5
   have hl0 := hab.a0.trans h3
   have hr1 := h5.trans hab.b1
-  have hlp : l < p := by by_contra! h6; nlinarith
-  have hpr : p < r := by by_contra! h6; nlinarith
   have hC : 0 ≤ rough Λ B K e := by
     have := h.posK; have := h.posΛ; have := h.posB; have := h.pose; unfold rough; positivity
-  obtain ⟨φ, hφ, hb⟩ := local_bias h.cont h.slope h.posΛ hT x
-  have ha' : a < b := by linarith
-  have h6 := hP.le_marked h.cont hn ha' (hP.part.split he hlp hpr) hP.left hP.right
-  have h7 := hP.part.split_sum he hlp hpr (markBin f n w σ)
-  have h8 : markBin f n w σ (l,r) ≤ markBin f n w σ (l,p) + markBin f n w σ (p,r) := by
-    change ∑ e ∈ P, markBin f n w σ e ≤ ∑ e ∈ splitBin P l p r, markBin f n w σ e at h6
+  set C := rough Λ B K e
+  obtain ⟨H, hH⟩ : ∃ H, H = T*(r-l) := ⟨_, rfl⟩
+  have hH2 : 2*m ≤ H := by rw [hH]; linarith
+  have hH0 : 0 < H := by linarith
+  -- the parts
+  let v (i : ℕ) : ℝ := l + i*((r-l)/J)
+  have hrl : 0 < (r-l)/J := div_pos (sub_pos.mpr h4) hJ
+  have hvm : Monotone v := fun i j hij => by simp only [v]; gcongr
+  have v0 : v 0 = l := by simp [v]
+  have vJ : v J = r := by simp only [v]; field_simp; ring
+  have vs (i : ℕ) : v (i+1) - v i = (r-l)/J := by simp only [v]; push_cast; ring
+  have vin (i : ℕ) (hi : i ≤ J) : l ≤ v i ∧ v i ≤ r := ⟨v0 ▸ hvm (Nat.zero_le i), vJ ▸ hvm hi⟩
+  have hs3 (φ : ℝ × ℝ → ℝ) := hP.part.sum_three he φ
+  have pA := hP.part.left_of he
+  have pB := hP.part.right_of he
+  simp only at hs3 pA pB
+  have pN : PartOn l r (seqBins v J) := seqBins_partOn hvm v0 vJ
+  have pNB := pN.union pB h4.le h5
+  have h6 := hP.le_marked h.cont hn (h3.trans_lt (h4.trans_le h5))
+    (pA.union pNB h3 (h4.le.trans h5)) hP.left hP.right
+  change ∑ e ∈ P, markBin f n w σ e ≤ ∑ e ∈ _, markBin f n w σ e at h6
+  rw [hs3, Finset.sum_union (pA.disjoint pNB), Finset.sum_union (pN.disjoint pB),
+    seqBins_sum hvm _ (fun z => by simp [markBin])] at h6
+  have h7 : markBin f n w σ (l,r) ≤ ∑ i ∈ Finset.range J, markBin f n w σ (v i, v (i+1)) := by
     linarith
-  have h9 := mul_le_mul_of_nonneg_left h8 (sq_nonneg Λ)
-  rw [mul_add, bin_step h.cont h.dens hT h.size hl0 h4 hr1 (hb _ _ hl0 h4 hr1),
-    bin_step h.cont h.dens hT h.size hl0 hlp (hpr.le.trans hr1) (hb _ _ hl0 hlp (hpr.le.trans hr1)),
-    bin_step h.cont h.dens hT h.size (hl0.trans hlp.le) hpr hr1
-      (hb _ _ (hl0.trans hlp.le) hpr hr1)] at h9
-  have i1 := h.height_le (σ := σ) hp hl0 (h4.le.trans hr1) fun _ => h4.trans_le hr1
-  have i2 := h.height_le (σ := σ) hp (hl0.trans h4.le) hr1 fun hσ => hr1.lt_of_ne fun h10 => by
-    have : r = b := le_antisymm h5 (h10 ▸ hab.b1)
-    rw [this, hP.right] at hσ
-    exact Bool.false_ne_true hσ
-  rw [abs_sub_comm, abs_sub_comm l, abs_of_pos (sub_pos.mpr hlp)] at i1
-  rw [abs_of_pos (sub_pos.mpr hpr)] at i2
-  have := split_gain hφ (l := T*(l-x)) (p := T*(p-x)) (r := T*(r-x)) (A := T*(p-l)) (D := T*(r-p))
-    (by ring) (by ring) hm hmC hC h1 h2 i1 i2
-  simp only [CountClt.step] at h9
-  rw [show T*(p-x) - T*(l-x) = T*(p-l) by ring, show T*(r-x) - T*(p-x) = T*(r-p) by ring,
-    show T*(r-x) - T*(l-x) = T*(p-l) + T*(r-p) by ring] at h9
-  rw [sub_add_sub_cancel'] at this
+  have h8 := mul_le_mul_of_nonneg_left h7 (sq_nonneg Λ)
+  have step {l r : ℝ} (a1 : 0 ≤ l) (a2 : l < r) (a3 : r ≤ 1) :=
+    bin_step (w := w) (σ := σ) h.cont h.dens hT h.size a1 a2 a3 (unit_bias h.cont h.posΛ hT x a2)
+  -- the bin
+  have h9 : Λ^2*β*H^3 ≤ Λ^2 * markBin f n w σ (l,r) := by
+    rw [step hl0 h4 hr1, CountClt.step, unit_bias h.cont h.posΛ hT x h4]
+    have a1 := mul_le_mul_of_nonneg_left (hL.low l r hl0 h4 hr1)
+      (show 0 ≤ T^3*Λ^2 by positivity)
+    have a2 : 0 ≤ (height (lawTime (densLaw f)) Λ n T w x σ r -
+        height (lawTime (densLaw f)) Λ n T w x σ l)^2/(T*(r-x) - T*(l-x)) :=
+      div_nonneg (sq_nonneg _) (by rw [← mul_sub]; exact mul_nonneg hT.le (by linarith))
+    calc _ = T^3*Λ^2*(β*(r-l)^3) := by rw [hH]; ring
+      _ ≤ _ := by simp only; linarith
+  -- one part
+  have h10 (i : ℕ) (hi : i < J) :
+      Λ^2 * markBin f n w σ (v i, v (i+1)) ≤ 16*C^2*H*J + Λ^2*S^2*H^3/J^3 := by
+    have a1 := vin i hi.le
+    have a2 := vin (i+1) hi
+    have a3 : v i < v (i+1) := by have := vs i; linarith
+    have ht (i : ℕ) (hi : i ≤ J) : |height (lawTime (densLaw f)) Λ n T w x σ (v i) -
+        height (lawTime (densLaw f)) Λ n T w x σ p| ≤ C*(2*H) := by
+      have b1 := vin i hi
+      refine (h.height_le (σ := σ) hp (hl0.trans b1.1) (b1.2.trans hr1) fun hσ =>
+        (b1.2.trans hr1).lt_of_ne fun h10 => ?_).trans (mul_le_mul_of_nonneg_left ?_ hC)
+      · have : v i = b := le_antisymm (b1.2.trans h5) (h10 ▸ hab.b1)
+        rw [this, hP.right] at hσ
+        exact Bool.false_ne_true hσ
+      · have b2 : T*|v i - p| ≤ H := by
+          rw [hH]
+          refine mul_le_mul_of_nonneg_left (abs_le.mpr ⟨?_, ?_⟩) hT.le <;> nlinarith
+        linarith
+    rw [step (hl0.trans a1.1) a3 (a2.2.trans hr1), CountClt.step, unit_bias h.cont h.posΛ hT x a3]
+    have b1 := bias_high h.cont hL.lip (hl0.trans a1.1) a3.le (a2.2.trans hr1)
+    have b2 := mul_le_mul_of_nonneg_left b1 (show 0 ≤ T^3*Λ^2 by positivity)
+    have b3 := abs_le.mp (ht i hi.le)
+    have b4 := abs_le.mp (ht (i+1) hi)
+    have b5 : (height (lawTime (densLaw f)) Λ n T w x σ (v (i+1)) -
+        height (lawTime (densLaw f)) Λ n T w x σ (v i))^2 ≤ (4*C*H)^2 :=
+      sq_le_sq' (by linarith [b3.2, b4.1]) (by linarith [b3.1, b4.2])
+    have b6 : T*(v (i+1)-x) - T*(v i-x) = H/J := by
+      rw [← mul_sub, sub_sub_sub_cancel_right, vs, hH]; ring
+    simp only
+    rw [b6]
+    rw [vs] at b2
+    refine add_le_add ((div_le_div_of_nonneg_right b5 (by positivity)).trans (le_of_eq ?_))
+      (b2.trans (le_of_eq ?_))
+    · field_simp; ring
+    · rw [hH]; ring
+  rw [Finset.mul_sum] at h8
+  have h11 := h9.trans (h8.trans (Finset.sum_le_sum fun i hi => h10 i (Finset.mem_range.mp hi)))
+  rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h11
+  have h12 : (J:ℝ)*(16*C^2*H*J + Λ^2*S^2*H^3/J^3) = 16*C^2*J^2*H + Λ^2*H^3*(S^2/J^2) := by
+    field_simp
+  have h13 : S^2/J^2 ≤ β/2 := by
+    rw [div_le_iff₀ (by positivity)]; linarith [hL.parts]
+  have h14 := mul_le_mul_of_nonneg_left h13 (show 0 ≤ Λ^2*H^3 by positivity)
+  have hβ : 0 < β := by
+    by_contra! h15
+    have := hL.big
+    have h16 : Λ^2*β*m^2 ≤ 0 :=
+      mul_nonpos_of_nonpos_of_nonneg (mul_nonpos_of_nonneg_of_nonpos (sq_nonneg _) h15)
+        (sq_nonneg _)
+    linarith [show 0 ≤ 8*C^2*(J:ℝ)^2 by positivity]
+  have h15 : (2*m)^2 ≤ H^2 := pow_le_pow_left₀ (by linarith) hH2 2
+  have h16 := mul_le_mul_of_nonneg_left h15 (show 0 ≤ Λ^2*β/2 by positivity)
+  have h17 : 16*C^2*J^2 < Λ^2*β/2*H^2 := by linarith [hL.big]
+  have h18 := mul_lt_mul_of_pos_right h17 hH0
+  rw [h12] at h11
   linarith
 
 /-- **A knot near every point of the block.** -/
 theorem Ready.exists_knot (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c d)
-    (hP : WinMin f n a b w σ P) (hm : 1 ≤ m) (hmC : 4*rough Λ B K e < m)
+    (hP : WinMin f n a b w σ P) {S β : ℝ} {J : ℕ} (hL : Long f Λ S β (rough Λ B K e) m J)
     (h1 : c < p) (h2 : p + m/T < d) : ∃ q ∈ P, T*|q.1-p| ≤ m := by
   have hT := h.posT
+  have hm := hL.one
   have hmT : 0 < m/T := by positivity
   have hpd : p < d := by linarith
   obtain ⟨q, hq, hq1, hq2⟩ := hP.part.covers p ⟨hab.ac.trans h1.le, hpd.trans_le hab.db⟩
@@ -230,7 +321,7 @@ theorem Ready.exists_knot (h : Ready f Λ B K e g n T c d x w) (hab : Around a b
   · exact ⟨q, hq, by rwa [abs_sub_comm, abs_of_nonneg (sub_nonneg.mpr hq1)]⟩
   have h4 : T*(q.2-p) < m := by
     by_contra! h5
-    exact h.no_long hab hP ⟨h1, hpd⟩ hm hmC hq (not_le.mp h3).le h5
+    exact h.no_long hab hP ⟨h1, hpd⟩ hL hq (not_le.mp h3).le h5
   have h5 : q.2 - p < m/T := by rw [lt_div_iff₀ hT]; linarith
   obtain ⟨u, hu, hu1, hu2⟩ := hP.part.covers q.2 ⟨by linarith [hab.ac], by linarith [hab.db]⟩
   have h6 : u.1 = q.2 := by
@@ -361,14 +452,16 @@ theorem Ready.cheapest (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c 
     simp only
     rw [hy i hi.le, hy (i+1) hi, hv, hv, min_eq_left hi.le, min_eq_left (Nat.succ_le_of_lt hi)]
 
-/-- **The mark is a cut.** -/
-theorem Ready.splits (h : Ready f Λ B K e g n T c d x w) (hΛ : 1 ≤ Λ) {C₁ M ρ γ : ℝ}
+/-- **The mark is a cut**, if f is steep in the block. -/
+theorem Ready.splits (h : Ready f Λ B K e g n T c d x w) (hs : SteepOn Λ f c d) (hΛ : 1 ≤ Λ)
+    {S β : ℝ} {J : ℕ} (hL : Long f Λ S β (rough Λ B K e) m J) {C₁ M ρ γ : ℝ}
     (h1 : countIn {x} w = 1) (hC : C₁ = 61*(Λ^2)^2) (hM : M = 5*(Λ^2)^2) (hρ : 0 ≤ ρ) (hγ : 0 < γ)
-    (hργ : ρ + γ ≤ 1/(11000*(Λ^2)^2)) (hm : 1 ≤ m) (hmC : 4*rough Λ B K e < m)
+    (hργ : ρ + γ ≤ 1/(11000*(Λ^2)^2))
     (hsh : CountClt.Shape (pathL (lawTime (densLaw f)) Λ n T w x)
       (pathU (lawTime (densLaw f)) Λ n T w x) C₁ M (2+2*m) ρ γ)
     (hc : c < x - (2+2*m)/T) (hd : x + (2+2*m)/T < d) : Splits f n w c d x := by
   have hT := h.posT
+  have hm := hL.one
   subst hC hM
   refine splits_of_knot h.cont h.posn ⟨h.left, h.right⟩ fun a b ha hac hdb hb σ P hP => ?_
   have hab : Around a b c d := ⟨ha, hac, hdb, hb⟩
@@ -376,9 +469,9 @@ theorem Ready.splits (h : Ready f Λ B K e g n T c d x w) (hΛ : 1 ≤ Λ) {C₁
   have hmT : 0 < m/T := by positivity
   have hmT' : 0 < (2+m)/T := by positivity
   have e2 : T*((2+m)/T) = 2+m := mul_div_cancel₀ _ hT.ne'
-  obtain ⟨q, hq, hq1⟩ := h.exists_knot (p := x - (2+m)/T) hab hP hm hmC (by linarith)
+  obtain ⟨q, hq, hq1⟩ := h.exists_knot (p := x - (2+m)/T) hab hP hL (by linarith)
     (by linarith [h.right])
-  obtain ⟨r, hr, hr1⟩ := h.exists_knot (p := x + (2+m)/T) hab hP hm hmC (by linarith [h.left])
+  obtain ⟨r, hr, hr1⟩ := h.exists_knot (p := x + (2+m)/T) hab hP hL (by linarith [h.left])
     (by linarith)
   have hq2 : -(2+2*m) ≤ T*(q.1-x) ∧ T*(q.1-x) ≤ -2 := by
     rw [← abs_of_pos hT, ← abs_mul, abs_of_pos hT] at hq1
@@ -398,13 +491,49 @@ theorem Ready.splits (h : Ready f Λ B K e g n T c d x w) (hΛ : 1 ≤ Λ) {C₁
   have hrb : r.1 < b := by
     have : r.1 - x ≤ (2+2*m)/T := by rw [le_div_iff₀ hT]; linarith
     linarith
-  obtain ⟨φ, hφ, hb'⟩ := local_bias h.cont h.slope h.posΛ hT x
-  obtain ⟨k, t, t1, t2, t3, hch, hmin⟩ := h.cheapest hab hP hb' ⟨q, hq, rfl⟩ ⟨r, hr, rfl⟩ haq
+  obtain ⟨k, t, t1, t2, t3, hch, hmin⟩ := h.cheapest hab hP
+    (φ := fun t => (f (x + 1/T*t) - 0)/(1/(Λ*T)))
+    (fun l r _ hlr _ => unit_bias h.cont h.posΛ hT x hlr) ⟨q, hq, rfl⟩ ⟨r, hr, rfl⟩ haq
     (hqx.trans hxr) hrb
-  obtain ⟨i, hi, i1, i2⟩ := CountClt.forced_knot (one_le_pow₀ hΛ) hρ hγ hργ
-    (fun s t _ h2 _ => ⟨hφ.lower s t h2, hφ.upper s t h2⟩) hsh hch
-    (by simp only [t1]; exact hq2.1) (by simp only [t1]; exact hq2.2)
-    (by simp only [t2]; exact hr2.1) (by simp only [t2]; exact hr2.2) hmin
+  -- the slopes in the block
+  have hin {t : ℝ} (h1 : -(2+2*m) ≤ t) (h2 : t ≤ 2+2*m) : c ≤ x + 1/T*t ∧ x + 1/T*t ≤ d := by
+    have h3 : 1/T*t ≤ (2+2*m)/T := by
+      rw [one_div_mul_eq_div]; exact div_le_div_of_nonneg_right h2 hT.le
+    have h4 : -((2+2*m)/T) ≤ 1/T*t := by
+      rw [one_div_mul_eq_div, ← neg_div]; exact div_le_div_of_nonneg_right h1 hT.le
+    constructor <;> linarith
+  have hloc {F : ℝ → ℝ} (hF : UpOn Λ F c d) (s t : ℝ) (h1 : -(2+2*m) ≤ s) (h2 : s ≤ t)
+      (h3 : t ≤ 2+2*m) : t - s ≤ Λ*T*(F (x + 1/T*t) - F (x + 1/T*s)) ∧
+        Λ*T*(F (x + 1/T*t) - F (x + 1/T*s)) ≤ Λ^2*(t - s) := by
+    have hΛ0 := h.posΛ
+    obtain ⟨a1, a2⟩ := hF (x + 1/T*s) (x + 1/T*t) (hin h1 (h2.trans h3)).1 (by gcongr)
+      (hin (h1.trans h2) h3).2
+    have e3 : x + 1/T*t - (x + 1/T*s) = (t-s)/T := by ring
+    rw [e3] at a1 a2
+    have a3 := mul_le_mul_of_nonneg_left a1 (show 0 ≤ Λ*T by positivity)
+    have a4 := mul_le_mul_of_nonneg_left a2 (show 0 ≤ Λ*T by positivity)
+    rw [show Λ*T*((t-s)/T/Λ) = t-s by field_simp] at a3
+    rw [show Λ*T*(Λ*((t-s)/T)) = Λ^2*(t-s) by field_simp] at a4
+    exact ⟨a3, a4⟩
+  have eφ (F : ℝ → ℝ) (s t : ℝ) : (F (x + 1/T*t) - 0)/(1/(Λ*T)) - (F (x + 1/T*s) - 0)/(1/(Λ*T)) =
+      Λ*T*(F (x + 1/T*t) - F (x + 1/T*s)) := by
+    have := h.posΛ.ne'
+    field_simp; ring
+  obtain ⟨i, hi, i1, i2⟩ : ∃ i ≤ k, T*(t i - x) = 0 ∧
+      height (lawTime (densLaw f)) Λ n T w x σ (t i) = 0 := by
+    rcases hs with hs | hs
+    · exact CountClt.forced_knot (one_le_pow₀ hΛ) hρ hγ hργ
+        (fun s t h1 h2 h3 => by rw [eφ f]; exact hloc hs s t h1 h2 h3) hsh hch
+        (by simp only [t1]; exact hq2.1) (by simp only [t1]; exact hq2.2)
+        (by simp only [t2]; exact hr2.1) (by simp only [t2]; exact hr2.2) hmin
+    · exact CountClt.forced_knot_anti (one_le_pow₀ hΛ) hρ hγ hργ
+        (fun s t h1 h2 h3 => by
+          have := hloc hs s t h1 h2 h3
+          rw [eφ f t s]
+          rwa [show -f (x + 1/T*t) - -f (x + 1/T*s) = f (x + 1/T*s) - f (x + 1/T*t) by ring]
+            at this) hsh hch
+        (by simp only [t1]; exact hq2.1) (by simp only [t1]; exact hq2.2)
+        (by simp only [t2]; exact hr2.1) (by simp only [t2]; exact hr2.2) hmin
   have hix : t i = x := by
     rcases mul_eq_zero.mp i1 with h2 | h2
     · exact absurd h2 hT.ne'
@@ -418,15 +547,30 @@ theorem Ready.splits (h : Ready f Λ B K e g n T c d x w) (hΛ : 1 ≤ Λ) {C₁
 
 end Paths
 
-/-- **Lemma 4.** Every block has, with a probability bounded below, a position that is a cut if the
-guards hold. The position and the event use the data in the block only. -/
-theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutter f := by
-  intro B hB'
-  have hd := h.h1
+/-- A cutter for the blocks in which f is steep. In other blocks the position need not be a cut. -/
+structure SteepCutter (f : ℝ → ℝ) (Λ b B p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch)
+    (τ : ℕ → ℝ → ℝ → Batch → ℝ) (n : ℕ) : Prop where
+  event : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)
+  likely : ∀ c d, IsBlock n b c d → p ≤ (poissonSample (densLaw f) n).real (G n c d)
+  own : ∀ c d, IsBlock n b c d → ∀ w w' : Batch,
+    (∀ S, MeasurableSet S → S ⊆ Ico c d → countIn S w' = countIn S w) → τ n c d w' = τ n c d w
+  middle : ∀ c d, IsBlock n b c d → ∀ w ∈ G n c d,
+    (3*c + d)/4 ≤ τ n c d w ∧ τ n c d w ≤ (c + 3*d)/4
+  cut : ∀ c d, IsBlock n b c d → SteepOn Λ f c d → ∀ w ∈ G n c d, Guard f n B c d w →
+    Splits f n w c d (τ n c d w)
+
+/-- **Lemma 4 for steep blocks.** A block in which f is steep has, with a probability bounded below,
+a position that is a cut if the guards hold. The position and the event use the data in the block
+only. Outside the block f may have kinks. -/
+theorem steep_cut {f : ℝ → ℝ} {S β Λ : ℝ} (hf : Continuous f) (hd : H1Density f)
+    (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
+    (hlip : ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ S*(y - x)) (hβ : 0 < β)
+    (hlow : ∀ l r, 0 ≤ l → l < r → r ≤ 1 → β*(r-l)^3 ≤ bias f l r) (hΛ1 : 1 ≤ Λ) {B : ℝ}
+    (hB' : 0 ≤ B) : ∃ (b p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch) (τ : ℕ → ℝ → ℝ → Batch → ℝ),
+      0 < b ∧ 0 < p ∧ ∀ᶠ n : ℕ in atTop, SteepCutter f Λ b B p G τ n := by
   have := hd.prob
-  obtain ⟨Λ, hΛ, hs⟩ := h.slope
-  have hΛ1 : 1 ≤ Λ := hs.elim (fun h => h.one_le hΛ) fun h => h.one_le hΛ
-  obtain ⟨lo, hi, Λ', hbd⟩ := h.bounds hf
+  have hΛ : 0 < Λ := by linarith
+  obtain ⟨lo, hi, Λ', hbd⟩ := exists_bounds hf hpos ⟨S, hlip⟩
   let D := (Λ^2)^2
   have hD : 1 ≤ D := one_le_pow₀ (one_le_pow₀ hΛ1)
   let C₁ := 61*D
@@ -437,10 +581,22 @@ theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutt
   have hC : 0 < C₁ := by positivity
   have hM : 0 < M := by positivity
   let K := C₁ + (M+1)/ρ + 1
-  let m := 4*rough Λ B K (ρ+Λ) + 1
-  have hm : 1 ≤ m := by
-    have : 0 ≤ rough Λ B K (ρ+Λ) := by unfold rough K; positivity
-    unfold m; linarith
+  obtain ⟨J, hJ⟩ := exists_nat_ge (max 1 (2*S^2/β))
+  have hJ1 : (1:ℝ) ≤ J := (le_max_left _ _).trans hJ
+  let u := 8*rough Λ B K (ρ+Λ)^2*J^2/(Λ^2*β)
+  have hu : 0 ≤ u := by positivity
+  let m := u + 1
+  have hm : 1 ≤ m := by unfold m; linarith
+  have hlong : Long f Λ S β (rough Λ B K (ρ+Λ)) m J :=
+    { lip := hlip, low := hlow, posJ := by exact_mod_cast one_pos.trans_le hJ1, one := hm
+      parts := by
+        have h1 := (le_max_right _ _).trans hJ
+        rw [div_le_iff₀' hβ] at h1
+        exact h1.trans (mul_le_mul_of_nonneg_left (by nlinarith) hβ.le)
+      big := by
+        have h1 : 8*rough Λ B K (ρ+Λ)^2*J^2 = Λ^2*β*u := by unfold u; field_simp
+        rw [h1]
+        exact mul_lt_mul_of_pos_left (by unfold m; nlinarith) (by positivity) }
   let b := 4*(2+2*m)+4
   have hb : 0 < b := by positivity
   obtain ⟨q, hq, hsp⟩ := shape_prob (hbd.steady hf hd) hΛ hC hM hρ hρ1 hρ hb
@@ -450,7 +606,7 @@ theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutt
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
   filter_upwards [hsp, hTlim.eventually_ge_atTop 1] with n hsp hT1
   refine ⟨fun c d hB => (hsp c d hB).1, fun c d hB => (hsp c d hB).2.1,
-    fun c d hB => (hsp c d hB).2.2.1, fun c d hB w hw => ?_, fun c d hB w hw hG => ?_⟩
+    fun c d hB => (hsp c d hB).2.2.1, fun c d hB w hw => ?_, fun c d hB hs w hw hG => ?_⟩
   · have := (hsp c d hB).2.2.2 w hw
     exact ⟨this.1, this.2.1⟩
   obtain ⟨h1, h2, h3, h4, h5⟩ := (hsp c d hB).2.2.2 w hw
@@ -463,7 +619,7 @@ theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutt
   have hR : (2+2*m)/T < (d-c)/4 := by rw [div_lt_iff₀ hT]; unfold b at hb1; linarith
   have hR0 : 0 < (2+2*m)/T := by positivity
   have hready : Ready f Λ B K (ρ+Λ) (target C₁ M ρ) n T c d x w :=
-    { cont := hf, dens := hd, slope := hs, posΛ := hΛ, posB := hB', pose := by positivity
+    { cont := hf, dens := hd, posΛ := hΛ, posB := hB', pose := by positivity
       oneT := hT1, size := hn, unit := hTdef, lo := hc, hi := hd1
       left := by linarith, right := by linarith, lip := target_lip hC hM hρ
       guard := hG
@@ -486,11 +642,23 @@ theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutt
             · exact h9 (hz2.resolve_right fun h => by simp [hσ] at h)
             · exact h8 (hz2.elim le_of_lt fun h => h.1.le)
           exact abs_le.mpr ⟨by linarith [h10.1], by linarith [h10.2]⟩ }
-  refine hready.splits hΛ1 h3 rfl rfl hρ.le hρ (le_of_eq ?_) hm (lt_add_one _)
+  refine hready.splits hs hΛ1 hlong h3 rfl rfl hρ.le hρ (le_of_eq ?_)
     (h4 _ (by linarith) (by unfold b; linarith)) (by linarith) (by linarith)
   change 1/(22000*D) + 1/(22000*D) = 1/(11000*D)
   have := (one_pos.trans_le hD).ne'
   field_simp
   norm_num
+
+/-- **Lemma 4.** Every block has, with a probability bounded below, a position that is a cut if the
+guards hold. The position and the event use the data in the block only. -/
+theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutter f := by
+  intro B hB
+  obtain ⟨Λ, hΛ, hs⟩ := h.slope
+  obtain ⟨S, -, hS⟩ := h.lip
+  obtain ⟨β, hβ, hlow⟩ := h.kinked.bias_low hf
+  obtain ⟨b, p, G, τ, hb, hp, hc⟩ := steep_cut hf h.h1 h.pos hS hβ hlow
+    (hs.elim (fun h => h.one_le hΛ) fun h => h.one_le hΛ) hB
+  refine ⟨b, p, G, τ, hb, hp, hc.mono fun n h => ⟨h.event, h.likely, h.own, h.middle, ?_⟩⟩
+  exact fun c d hB => h.cut c d hB (SteepOn.sub hs hB.1 hB.2.1)
 
 end OracleCount.CLT
