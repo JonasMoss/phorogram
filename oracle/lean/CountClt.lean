@@ -23,6 +23,10 @@ public import CountClt.Normal
 public import CountClt.PiecesNormal
 public import CountClt.PiecesLocal
 public import CountClt.PiecesCrit
+public import CountClt.PiecesLower
+public import CountClt.PiecesZone
+public import CountClt.PiecesApprox
+public import CountClt.PiecesExample
 public import CountClt.LimitVar
 public import CountClt.LimitPieces
 public import CountClt.LimitFinal
@@ -37,11 +41,19 @@ distribution function, and `variance_upper` the upper bound for all n. `count_no
 and Lipschitz, and every interval has a part of a fixed fraction of its length on which f is steep.
 This covers finitely many steep pieces (`kinked_of_pieces`), for example a tent.
 
-Densities with critical points, for example with a smooth maximum: `Bumpy` (PiecesCrit) is the class
-of positive Lipschitz densities with finitely many critical points of finite order. It contains
-`Kinked`, and every positive density with two derivatives and f'' ≠ 0 at the zeros of f'
+`count_normal_bumpy` (PiecesApprox) is the same theorem for densities with critical points, for
+example with a smooth maximum (`count_normal_cos` in PiecesExample). `Bumpy` (PiecesCrit) is the
+class of positive Lipschitz densities with finitely many critical points of finite order. It
+contains `Kinked`, and every positive density with two derivatives and f'' ≠ 0 at the zeros of f'
 (`bumpy_of_deriv`). `exists_local_cuts` (PiecesLocal) gives cuts in rows of blocks away from the
-critical points, with constants that serve all densities with the same bounds.
+critical points, with constants that serve all densities with the same bounds, and `outer_defect`
+(PiecesDefect) the size of the defect at such a place. For f in `Bumpy`, `Bumpy.mean_lower` and
+`Bumpy.variance_low` (PiecesLower) are lower bounds of order n for the mean and the variance of the
+count. The proof compares f with densities without critical points (`exists_outer` in PiecesFill).
+`zone_variance` (PiecesZone): the count of a zone of radius ϑ around a critical point has a variance
+of at most C ϑ n. The zone is cut into shells, and in suitable units the shells belong to densities
+with common bounds (`exists_shell_density` in PiecesShell, `window_variance_unif` in PiecesUniform).
+So the count is close to a sum over windows outside of short zones (`Bumpy.exists_approx`).
 
 The parts. `ballot_low` and `ballot_high` (Ballot): k uniform points stay on
 one side of a line. `expected_points` (Expected): the expected number of observations with a

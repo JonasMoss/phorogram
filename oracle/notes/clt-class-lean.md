@@ -1,6 +1,6 @@
 # A larger class of densities for the normal limit of the bin count
 
-**Status.** Part (a) is proved in Lean, without `sorry` and with the standard axioms: `count_normal_kinked` in `CountClt/PiecesNormal`. Part (b), critical points of finite order such as a smooth maximum, has a complete proof on paper in section 4 and a plan for Lean. This is its second version, after the [referee report](../reviews/clt-class-referee.md). The referee has not read this version yet. Part (c) is a list of what is missing.
+**Status.** Part (a) is proved in Lean, without `sorry` and with the standard axioms: `count_normal_kinked` in `CountClt/PiecesNormal`. Part (b), critical points of finite order such as a smooth maximum, is also proved in Lean: `count_normal_bumpy` in `CountClt/PiecesApprox`. Section 4 has the proof on paper. The [referee](../reviews/clt-class-referee.md) confirmed its second version, and the changes since then are named at the start of section 4. Part (c) is a list of what is missing.
 Sources: [clt-lean.md](clt-lean.md) = [N], [variance-all.md](variance-all.md) = [A].
 
 Marks: **[L]** in Lean, with name. **[P]** proved here, in short form. **[G]** guess.
@@ -64,7 +64,7 @@ Take $J$ with $S^2/J^2\le\beta/2$. Then for large $H$ the parts are better [L: `
 
 Third version. The [referee](../reviews/clt-class-referee.md) = [Ref] has read the second version and confirms the proof. The points N1 to N5 of the second reading are now in the text. The four gaps are closed: E1 in 4.2, E4 in 4.3, E3 in 4.4 and 4.5, E2 in 4.7. The shortcuts S1, S2 and S5 are used. The proof is now for every order $\alpha>0$.
 
-Lemma 5 and the class are proved in Lean ([L] in 4.9).
+The theorem and all lemmas of this section are proved in Lean ([L] in 4.9). Only the claim on analytic densities is not. Two things are simpler than in the version that [Ref] confirmed. Lemma 4 is now a bound for the variance with constants that serve all densities with the same bounds, and the one density $F$ for all shells is not needed. In Lemma 7 the last shell is given by $2^{j_*}\le n^{1/(4+2\alpha)}<2^{j_*+1}$.
 
 **The class (`Bumpy`).** $f>0$ is Lipschitz on $[0,1]$ and $\int f=1$. There is a finite set $Z\subset[0,1]$ of *critical points* with two properties.
 
@@ -79,7 +79,7 @@ The two sides of $x_0$ may have the same sign (an inflection), and $x_0$ may be 
 
 For the first point let $f'(x_0)=0$ and $f''(x_0)\ne0$. Then the zeros of $f'$ are isolated, so $Z$ is finite, and near $x_0$ the size of $f'(t)$ lies between $\frac12|f''(x_0)||t-x_0|$ and $2|f''(x_0)||t-x_0|$. At distance at least $\frac\vartheta2$ from $Z$ the size of $f'$ is bounded below, so a part of the interval around the given point is steep.
 
-Different orders on the two sides of one point are not in the class. The order $\alpha$ belongs to $x_0$ (`CritAt f x₀ α`). Lemma 3 and Lemma 4 must use the same $\alpha$, since $j_*$ comes from $g_j$ and the lengths in $F$ are compared with it.
+Different orders on the two sides of one point are not in the class. The order $\alpha$ belongs to $x_0$ (`CritAt f x₀ α`). The sizes $M_j$ and the last shell $j_*$ depend on it.
 
 > **Theorem.** Let $f$ be in this class. Then the theorem of section 1 holds for $f$.
 
@@ -91,7 +91,7 @@ Let $g(t+s_jx)=f(x)/f(x_0)$ for $x\in Z_j$. Then $nf(x)=n_js_j\,g(t+s_jx)$, sinc
 
 $n_j$ is an integer for every $n$, and no power of 2 is needed. The value of $g$ at the critical point is 1, for every $f(x_0)$. Different shells have different sizes $n_j$. Only the law of the data in one interval is transported. The shells are combined by the triangle inequality in $L^2$, which needs no joint law of the scaled samples.
 
-### 4.2 Four densities from one lemma
+### 4.2 The densities
 
 **Lemma 1 (filling).** Let $u<v$, $h>0$, $|a-\mu|\le\frac h4$, $|b-\mu|\le\frac h4$. There is a continuous $\varphi$ on $[u,v]$ that is linear on each third, with $\varphi(u)=a$, $\varphi(v)=b$, mean $\mu$, $|\varphi-\mu|\le2h$, and all slopes of a size between $\frac h{v-u}$ and $\frac{6h}{v-u}$.
 
@@ -107,17 +107,19 @@ $n_j$ is an integer for every $n$, and no power of 2 is needed. The value of $g$
 * $g_j(t+s_jx)=f(x)/f(x_0)$ for $x\in Z_j$,
 * every bin in $[0,1]$ that meets the image of $U_j=\{\vartheta_{j+2}\le|x-x_0|\le\vartheta_j\}$ has a steep part, with slopes in $[\frac1\Lambda,\Lambda]$, of a fraction $\kappa$ of its length.
 
-*Proof.* Put the image of $x_0$ at $\frac12$, or at the end $x_0$ if $x_0\in\{0,1\}$. The image of $Z_j$ has a length of at most $2\vartheta_0f(x_0)$. Fill the rest of $[0,1]$ by Lemma 1 with $h=\frac14$, on intervals of length between $\frac14$ and 1. The means are close to 1 and are chosen such that $\int g_j=1$. So the values are in $[\frac14,\frac74]$, and the slopes in the filling have a size between $\frac14$ and 6.
+*Proof.* Put the image of $x_0$ at $\frac12$, also if $x_0\in\{0,1\}$. The image of $Z_j$ has a length of at most $\frac14$, for $\vartheta_0f(x_0)\le\frac18$. Fill the rest of $[0,1]$ by Lemma 1 with $h=\frac14$, on two intervals of length between $\frac14$ and 1. Both have the same mean $\mu$, chosen such that $\int g_j=1$. For small $\vartheta_0$ the values on the image of $Z_j$ are in $[\frac{31}{32},\frac{33}{32}]$, so $|\mu-1|\le\frac1{32}$. The values of $g_j$ are in $[\frac14,\frac74]$, and the slopes in the filling have a size between $\frac14$ and 6.
 
 On $Z_j$ the slope of $g_j$ has the size $|x-x_0|^\alpha/(f(x_0)s_j)=|x-x_0|^\alpha M_j/f(x_0)^2$, up to $\Lambda$. Since $2^{\alpha j}\le M_j\le2\cdot2^{\alpha j}$, it is at most $2\Lambda\vartheta_0^\alpha/f(x_0)^2$ on $Z_j$, and it is at least a constant times this at distance at least $\vartheta_{j+3}$. Both bounds do not depend on $j$.
 
-Let a bin of length $H$ contain $p\in U_j$, and let $\rho=\vartheta_{j+2}$, all in the scale of $g_j$. One half of the bin lies on one side of $p$, in length at least $\frac H2$. If this side leads away from $x_0$, it consists of at most 4 steep parts, and one of them has length at least $\frac H8$. If it leads towards $x_0$, let $h\ge\frac H2$ be its length. Its first part of length $\min(h,\frac\rho2)$ is steep. If $h>\frac\rho2$, the part that is not steep has length at most $\rho$, which is at most twice the first part. So at least $\frac13$ of the side is steep, in at most 5 parts, and one of them has length at least $\frac H{30}$. $\square$
+Let a bin of length $H$ contain a point at distance at least $\rho=s_j\vartheta_{j+2}$ from $\frac12$. Take the hole $(\frac12-\frac\rho2,\frac12+\frac\rho2)$ out of the bin. If the bin lies on one side of the hole, nothing is lost. Otherwise one of the two rests has length at least $\frac\rho2$, so the longer one has length at least $\frac H4$. The hole has length $\rho$. The at most 6 marks (the ends of the image of $Z_j$ and the thirds of the fillings) cut this rest into at most 7 parts, and $g_j$ is steep on each of them. So one part has length at least $\frac H{28}$. (In Lean: $\frac H{4\cdot2^7}$.) $\square$
 
-**Lemma 4 ($F$).** For small $\vartheta_0$ there is one kinked continuous density $F$, and for each $j$ there are $t,t'$, such that $F(t+s_jx)=f(x)/f(x_0)$ on $D_j^L$ and $F(t'+s_jx)=f(x)/f(x_0)$ on $D_j^R$.
+*The two sides.* The same construction with the image of $D_j^L$ alone, or of $D_j^R$ alone, gives densities $g_j^L,g_j^R$. They have the same bounds, and there every bin in $[0,1]$ has a steep part, since no hole is needed.
 
-*Proof.* Let $\psi$ be continuous with $\psi(x_0)=0$ and slope $s_j$ on $D_j^L\cup D_j^R$. Up to constants $s_j\asymp|x-x_0|^\alpha$, so by property 1 of the class $f\circ\psi^{-1}/f(x_0)$ has slopes of one sign between two positive constants on each side of $0$. So the image of $Z_0$ consists of two steep pieces. Shift it into $[0,1]$ and fill the rest by Lemma 1. $F$ has at most 8 steep pieces, and `kinked_of_pieces` applies. $\square$
+**Lemma 4 (uniform variance).** For given $lo,hi,S,\kappa,\Lambda$ there are $b,C$ and $n_0$ such that $\operatorname{Var}m_g[u,v]\le C(v-u)n$ for all $n\ge n_0$, all $[u,v]\subset[0,1]$ with $T(v-u)\ge b$, and all continuous densities $g$ with these bounds for which every bin has a steep part of a fraction $\kappa$.
 
-*E1.* $F$ is built once, from $\vartheta_0$. The zones of the proof are $Z_J$ with $J\to\infty$. So the constants of $F$ serve all $J$. Outside of $Z_J$ the density $G_\vartheta$ with $\vartheta=\vartheta_J$ is used. Its constants may depend on $J$.
+*Proof.* This is `defect_variance`. Its proof uses two estimates only, the cuts and the envelope of a row (`Tools`). Lemma 5 with $U=[0,1]$ and `envelope_at` give both with constants that depend on $lo,hi,S,\kappa,\Lambda$ only. $\square$
+
+*E1.* The bounds of $g_j,g_j^L,g_j^R$ depend on $f$ and $\vartheta_0$ only. The zones of the proof are $Z_J$ with $J\to\infty$. So the constants of Lemma 4 to 6 serve all $j$ and all $J$. Outside of $Z_J$ the density $G_\vartheta$ with $\vartheta=\vartheta_J$ is used. Its constants may depend on $J$.
 
 ### 4.3 Cuts with uniform constants
 
@@ -137,7 +139,7 @@ This is the step that decides whether the route works, so it was proved in Lean 
 
 The old statements are special cases of the new ones ($U=[0,1]$, one $f$) and stay under their names.
 
-*E4.* The cuts for $f$ in the shell $j$ are cuts for $g_j$ at the size $n_j$. The long bins are those of $g_j$, and $b$ is chosen for the whole family. `HasCutter F` is not used for this. The bins of $g_j$ may be anywhere in $[0,1]$, since the filling is steep. So `Splits` keeps its form, and no version for a part of $[0,1]$ is needed.
+*E4.* The cuts for $f$ in the shell $j$ are cuts for $g_j$ at the size $n_j$. The long bins are those of $g_j$, and $b$ is chosen for the whole family. The bins of $g_j$ may be anywhere in $[0,1]$, since the filling is steep. So `Splits` keeps its form, and no version for a part of $[0,1]$ is needed.
 
 ### 4.4 One lemma on defects
 
@@ -158,23 +160,28 @@ For $y_1=y_2$ this is the defect at one point. For $y_1<y_2$ the count of the mi
 
 **Lemma 7.** There is $C$ such that for every $J$ and all $n\ge n_0(J)$: $\operatorname{Var}m_f(Z_J)\le C\vartheta_Jn$.
 
-*Proof.* Let $N_j=T_js_j\vartheta_{j+1}$, the length of $D_j^L$ in units of the shell $j$. Up to constants $N_j\asymp n^{1/3}2^{-j(1+2\alpha/3)}$. $N_j$ decreases in $j$. Let $j_*$ be the last $j$ with $N_j\ge\log^5n$. For $n\ge n_0(J)$ we have $j_*>J$. Moreover $2^{j_*}\le Cn^{1/(3+2\alpha)}$. So $n_j\le n^2$ for $j\le j_*$ and large $n$, and $\log^4n_j\le16\log^4n\le\frac12\log^5n$.
+*Proof.* Take $\vartheta_0\le x_0$ if $x_0>0$, and $\vartheta_0\le1-x_0$ if $x_0<1$. So each side $D_j^L$, $D_j^R$ is empty for all $j$ or has length $\vartheta_{j+1}$ for all $j$. Let $\gamma=\frac1{4+2\alpha}$ and $e=\frac1{12+6\alpha}$, and let $j_*$ be given by $2^{j_*}\le n^\gamma<2^{j_*+1}$. For $n\ge n_0(J)$ we have $j_*\ge J$. Let $q_j=s_j\vartheta_j$ be the length of the zone in the scale of $g_j$. For $j\le j_*$ (`shell_units`):
 
-*Shells.* By 4.1 $m_f(D_j^L)$ has the law of the count for $(F,n_j)$ on an interval of length $s_j\vartheta_{j+1}$, which has $N_j$ units. `defect_variance` for $F$ gives
-$$\operatorname{Var}m_f(D_j^L)\le C_F\,s_j\vartheta_{j+1}\,n_j=C_Ff(x_0)\,\vartheta_{j+1}\,n ,$$
+* $n\le n_j\le n^2$, so $\log^4n_j\le16\log^4n$,
+* $T_j\le2n^{1/2-e}$,
+* $T_jq_j\ge c\,n^e$. So for large $n$ the length $q_j$ is at least $4\log^4n_j$ units,
+* $T_j^2q_j\le C\,n^{1/2-e}$ for $j=j_*$.
+
+They follow from $2^{\alpha j}\le M_j\le2\cdot2^{\alpha j}$. For example $T_jq_j=f(x_0)\vartheta_0n^{1/3}M_j^{-2/3}2^{-j}\ge c\,n^{1/3-\gamma(1+2\alpha/3)}$, and the exponent is $e$.
+
+*Shells.* By 4.1 $m_f(D_j^L)$ has the law of the count for $(g_j^L,n_j)$ on an interval of length $s_j\vartheta_{j+1}$. Lemma 4 gives
+$$\operatorname{Var}m_f(D_j^L)\le C\,s_j\vartheta_{j+1}\,n_j=Cf(x_0)\,\vartheta_{j+1}\,n ,$$
 and the same for $D_j^R$.
 
 *Defects.* For $J\le j<j_*$ write
 $$m(Z_j)=m(D_j^L)+m(Z_{j+1})+m(D_j^R)+\Delta_j .$$
-$\Delta_j$ is a sum of two defects at one point, the inner ends of $D_j^L$ and of $D_j^R$. The rows on the two sides of such a point lie in $D_j$ and in $D_{j+1}$, so in $U_j$, and they have the length $\log^4n_j$ in units of $g_j$, since $\frac12N_j\ge\log^4n_j$. Lemma 6 for $(g_j,n_j)$ gives $\mathbb E\Delta_j^2\le C(\log^5n\;T_j)^2$.
+$\Delta_j$ is a sum of two defects at one point, the inner ends of $D_j^L$ and of $D_j^R$. The defect at the end of an empty side is zero. The rows on the two sides of such a point have the length $\log^4n_j$ in units of $g_j$. This is at most $\frac14q_j$, so they lie in $U_j$. Lemma 6 for $(g_j,n_j)$ gives $\operatorname{sd}\Delta_j\le C\log^4n_j\,T_j\le C\log^4n\;n^{1/2-e}$.
 
-*Core.* For $j=j_*$ use Lemma 6 for $(g_{j_*},n_{j_*})$ with $y_1,y_2$ the ends of $Z_{j_*+1}$. The rows lie in $D_{j_*}^L$ and $D_{j_*}^R$. The interval $[y_1,y_2]$ has at most $C\log^5n$ units, since $N_{j_*+1}<\log^5n$. So $m(Z_{j_*})-m(D_{j_*}^L)-m(D_{j_*}^R)$ has a second moment of at most $C(\log^5n\;T_{j_*})^2$. If $x_0\in\{0,1\}$, one row is replaced by $x=y_1$ or $y_2=z$.
+*Core.* For $j=j_*$ use Lemma 6 for $(g_{j_*},n_{j_*})$ with $y_1,y_2$ the ends of $Z_{j_*+1}$. So $m(Z_{j_*})-m(D_{j_*}^L)-m(D_{j_*}^R)$ has a standard deviation of at most $C(T_{j_*}^2q_{j_*}+\log^4n_{j_*}T_{j_*})\le C\log^4n\;n^{1/2-e}$. If a side is empty, its row is replaced by $x=y_1$ or $y_2=z$.
 
-*Sum.* $T_j$ increases with $j$, and
-$$T_{j_*}\le C\bigl(n\,2^{\alpha j_*}\bigr)^{1/3}\le C\,n^{\frac13\left(1+\frac\alpha{3+2\alpha}\right)}=C\,n^{\frac{1+\alpha}{3+2\alpha}},\qquad\frac{1+\alpha}{3+2\alpha}=\frac12-\frac1{2(3+2\alpha)} .$$
-There are $O(\log n)$ defects. By the triangle inequality
-$$\operatorname{sd}m_f(Z_J)\le2\sum_{j\ge J}\sqrt{C_Ff(x_0)\vartheta_{j+1}n}+C\log^6n\;n^{\frac{1+\alpha}{3+2\alpha}}\le C'\sqrt{\vartheta_Jn}+o(\sqrt n) .$$
-$C'$ depends on $F$ only. $\square$
+*Sum.* There are at most $2\log n$ steps. By the triangle inequality
+$$\operatorname{sd}m_f(Z_J)\le2\sum_{j\ge J}\sqrt{Cf(x_0)\vartheta_{j+1}n}+C\log^5n\;n^{1/2-e}\le C'\sqrt{\vartheta_Jn}+o(\sqrt n) .$$
+$C'$ does not depend on $J$. $\square$
 
 *All $\alpha$.* The bound $\alpha<\frac32$ of the first version came from the envelope at the scale $n^{-1/3}$, which is too large near $x_0$. The family $g_j$ is needed for the cuts anyway, and its envelope is right in each shell. So the case of general $\alpha$ costs nothing extra. Only $M_j=2^j$ would be a little simpler than $\lceil2^{\alpha j}\rceil$.
 
@@ -225,8 +232,8 @@ First choose $J$ such that the first item is at most $\frac\varepsilon{20}\sqrt 
 | Step | Chosen | Depends on |
 |---|---|---|
 | 1 | $Z$, $\alpha$, $R$, $\Lambda$, $lo,hi,S$ of $f$, and $q_1,q_2$ | $f$ |
-| 2 | one $\vartheta_0$ for all $x_0\in Z$: below the thresholds of Lemma 2, 3 and 4, and with disjoint zones | $f$ |
-| 3 | $F$, its constant $C_F$. Bounds of all $g_j$, then $b,C,c,n_0$ of Lemma 5 and 6 for all $g_j$ | $f,\vartheta_0$, not $j$ |
+| 2 | one $\vartheta_0$ for all $x_0\in Z$: below the thresholds of Lemma 2, 3 and 7, and with disjoint zones | $f$ |
+| 3 | bounds of all $g_j,g_j^L,g_j^R$, then $b,C,c,n_0$ of Lemma 4, 5 and 6 for all of them | $f,\vartheta_0$, not $j$ |
 | 4 | $C$ of Lemma 7 | step 3, not $J$ |
 | 5 | $c_0$, then $\vartheta_1\le\vartheta_0$, $G_{\vartheta_1}$, $c_1$, then $R$ and the number of cells $L_w$ of the waves, then $c_2$: the lower bound $c$ | $f$, not $\varepsilon$. $L_w$ is not the $L$ of step 9 |
 | 6 | $\varepsilon$ | |
@@ -239,24 +246,23 @@ Inside of Lemma 7 $j$ runs up to $j_*\asymp\log n$. This is allowed, since the c
 
 ### 4.9 Table and Lean statements
 
-The statements below were elaborated by Lean, with `sorry` for the proofs that are not done. The parts marked [L] are in the repository.
+The parts marked [L] are proved and in the repository.
 
 | Part | Statements | State | Lines [G] |
 |---|---|---|---|
 | Lemma 5 | `exists_local_cuts` and the uniform versions of 4.3 | [L] | done |
 | Scaling | `Zoomed` in `LimitZoom` | [L] | 0 |
-| Lemma 1 to 4 | `exists_fill`, `exists_outer`, `exists_shell_density`, `exists_shells`, all for a given $\alpha$ | new | 500 to 600 |
-| Lemma 6 | `outer_defect` | new, the parts exist | 150 to 200 |
-| Lemma 7 | `zone_variance`, with `Zoomed.moment` and `zone_step` | new | 250 to 350 |
-| Lemma 8 | `wave_outer_part`, `mean_windows` and `wave_sum` on $[u,v]$, `variance_lower_part`, `Bumpy.mean_lower`, `Bumpy.variance_low` | half of it is $[0,1]\to[u,v]$ | 300 to 400 |
-| Lemma 9 | `exists_quarters`, `exists_grid_through`, `Bumpy.exists_approx` | new version of `exists_grid_approx` | 300 to 350 |
+| Lemma 1, 2 | `exists_fill`, `exists_outer` (PiecesFill) | [L] | done |
+| Lemma 3 | `exists_shell_density` (PiecesShell) | [L] | done |
+| Lemma 4 | `tools_at` (Stops), `window_variance_unif` (PiecesUniform) | [L] | done |
+| Lemma 6 | `outer_defect` (PiecesDefect) | [L] | done |
+| Lemma 7 | `zone_variance` (PiecesZone) | [L] | done |
+| Lemma 8 | `wave_outer_part`, `mean_windows` and `wave_sum` on $[u,v]$, `variance_lower_part`, `Bumpy.mean_lower`, `Bumpy.variance_low` (PiecesLower) | [L] | done |
+| Lemma 9 | `exists_quarters` (LowerMean), `sd_cuts` (NormalWindows), `exists_grid_through` (PiecesGrid), `Bumpy.exists_approx` (PiecesApprox) | [L] | done |
 | Class | `Kinked.bumpy`, `bumpy_of_deriv`, `bumpy_cos` (PiecesCrit) | [L] | done |
-| Theorem, example | `count_normal_bumpy`, `count_normal_cos` | new | 100 |
-| **Sum** | | | **1600 to 2000** |
+| Theorem, example | `count_normal_bumpy`, `count_normal_bumpy_cdf` (PiecesApprox), `count_normal_cos` (PiecesExample) | [L] | done |
 
-The first version said 1600. [Ref] said 2000 to 2650. Changes in old files: `OnePoint`, `ShapeProb`, `RunProb`, `BlockCut`, `PiecesCutter` (Lemma 5), and `WaveOuter`, `VarianceSum`, `VarianceLower` (from $[0,1]$ to $[u,v]$). The old statements stay as special cases.
-
-*Order of the work.* `exists_fill` and `exists_shell_density` first, since Lemma 7 depends on them. Then `outer_defect` and `zone_variance`. The parts for Lemma 8 and Lemma 9 are close to existing proofs.
+Changes in old files: `OnePoint`, `ShapeProb`, `RunProb`, `BlockCut`, `PiecesCutter` (Lemma 5), and `WaveOuter`, `VarianceSum`, `VarianceLower` (from $[0,1]$ to $[u,v]$), and `Stops` (`exists_tools` in two steps). The old statements stay as special cases.
 
 **Lemma 5**, proved:
 
@@ -308,11 +314,15 @@ theorem bumpy_of_deriv {f' f'' : ℝ → ℝ} (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0
     (hne : ∀ x ∈ Icc (0:ℝ) 1, f' x = 0 → f'' x ≠ 0) :
     Bumpy f
 
+/-- |f y - f x| ≤ S (y-x) on [c,d]. -/
+def LipOn (S : ℝ) (f : ℝ → ℝ) (c d : ℝ) : Prop :=
+  ∀ x y, c ≤ x → x ≤ y → y ≤ d → |f y - f x| ≤ S*(y-x)
+
 theorem exists_fill {u v a b μ h : ℝ} (huv : u < v) (hh : 0 < h) (ha : |a-μ| ≤ h/4)
     (hb : |b-μ| ≤ h/4) : ∃ φ : ℝ → ℝ, Continuous φ ∧ φ u = a ∧ φ v = b ∧
       (∫ x in u..v, φ x) = μ*(v-u) ∧ (∀ x ∈ Icc u v, |φ x - μ| ≤ 2*h) ∧
-      ∀ Λ, 6*h/(v-u) ≤ Λ → (v-u)/h ≤ Λ → ∀ i ∈ ({0, 1, 2} : Set ℝ),
-        SteepOn Λ φ (u + i*((v-u)/3)) (u + (i+1)*((v-u)/3))
+      ∀ Λ, 6*h/(v-u) ≤ Λ → (v-u)/h ≤ Λ → LipOn Λ φ u v ∧ ∀ p q, u ≤ p → p < q → q ≤ v →
+        u + (v-u)/3 ∉ Ioo p q → u + 2*((v-u)/3) ∉ Ioo p q → SteepOn Λ φ p q
 
 theorem exists_outer (hr : Regular f) {Z : Finset ℝ} (hZ : ∀ z ∈ Z, z ∈ Icc (0:ℝ) 1)
     (hK : ∀ ϑ : ℝ, 0 < ϑ → ∃ κ Λ : ℝ, 0 < κ ∧ 1 ≤ Λ ∧ KinkedAt f κ Λ (off Z ϑ)) :
@@ -323,22 +333,33 @@ theorem exists_outer (hr : Regular f) {Z : Finset ℝ} (hZ : ∀ z ∈ Z, z ∈ 
 def zl (x₀ ϑ : ℝ) : ℝ := max 0 (x₀-ϑ)
 def zr (x₀ ϑ : ℝ) : ℝ := min 1 (x₀+ϑ)
 
-theorem exists_shell_density (hr : Regular f) {x₀ α : ℝ} (hx : CritAt f x₀ α) :
-    ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ lo hi S κ Λ : ℝ,
-      0 < lo ∧ 0 < hi ∧ 0 < κ ∧ 1 ≤ Λ ∧
-      ∀ j : ℕ, ∃ (g : ℝ → ℝ) (t : ℝ), Bounds g lo hi S ∧ Continuous g ∧ H1Density g ∧
-        KinkedAt g κ Λ ((fun x => t + f x₀/⌈(2:ℝ)^(α*j)⌉₊*x) ''
-          {x ∈ Icc (0:ℝ) 1 | ϑ₀/2^(j+2) ≤ |x-x₀| ∧ |x-x₀| ≤ ϑ₀/2^j}) ∧
-        ∀ n : ℕ, 0 < n → Zoomed f g n (⌈(2:ℝ)^(α*j)⌉₊*n) t (f x₀/⌈(2:ℝ)^(α*j)⌉₊)
-          (zl x₀ (ϑ₀/2^j)) (zr x₀ (ϑ₀/2^j))
+/-- The factor of the sample size in shell j. -/
+def shellM (α : ℝ) (j : ℕ) : ℕ := ⌈(2:ℝ)^(α*j)⌉₊
 
-theorem exists_shells (hr : Regular f) {x₀ α : ℝ} (hx : CritAt f x₀ α) :
-    ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ F : ℝ → ℝ,
-      Kinked F ∧ Continuous F ∧ ∀ j : ℕ, ∃ t t' : ℝ, ∀ n : ℕ, 0 < n →
-        (zl x₀ (ϑ₀/2^j) < zl x₀ (ϑ₀/2^(j+1)) → Zoomed f F n (⌈(2:ℝ)^(α*j)⌉₊*n) t
-          (f x₀/⌈(2:ℝ)^(α*j)⌉₊) (zl x₀ (ϑ₀/2^j)) (zl x₀ (ϑ₀/2^(j+1)))) ∧
-        (zr x₀ (ϑ₀/2^(j+1)) < zr x₀ (ϑ₀/2^j) → Zoomed f F n (⌈(2:ℝ)^(α*j)⌉₊*n) t'
-          (f x₀/⌈(2:ℝ)^(α*j)⌉₊) (zr x₀ (ϑ₀/2^(j+1))) (zr x₀ (ϑ₀/2^j)))
+/-- A density with fixed bounds. -/
+structure Tame (g : ℝ → ℝ) (S : ℝ) : Prop where
+  bounds : Bounds g (1/4) (7/4) S
+  cont : Continuous g
+  h1 : H1Density g
+
+theorem exists_shell_density (hr : Regular f) (hx : CritAt f x₀ α) :
+    ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ S κ Λ : ℝ, 0 < κ ∧ 1 ≤ Λ ∧ ∀ j : ℕ,
+      let s := f x₀/shellM α j
+      let t := 1/2 - s*x₀
+      (∃ g, Tame g S ∧ KinkedAt g κ Λ {y | s*(ϑ₀/2^(j+2)) ≤ |y - 1/2|} ∧ ∀ n : ℕ, 0 < n →
+        Zoomed f g n (shellM α j*n) t s (zl x₀ (ϑ₀/2^j)) (zr x₀ (ϑ₀/2^j))) ∧
+      (zl x₀ (ϑ₀/2^j) < zl x₀ (ϑ₀/2^(j+1)) → ∃ g, Tame g S ∧ KinkedAt g κ Λ univ ∧
+        ∀ n : ℕ, 0 < n →
+          Zoomed f g n (shellM α j*n) t s (zl x₀ (ϑ₀/2^j)) (zl x₀ (ϑ₀/2^(j+1)))) ∧
+      (zr x₀ (ϑ₀/2^(j+1)) < zr x₀ (ϑ₀/2^j) → ∃ g, Tame g S ∧ KinkedAt g κ Λ univ ∧
+        ∀ n : ℕ, 0 < n →
+          Zoomed f g n (shellM α j*n) t s (zr x₀ (ϑ₀/2^(j+1))) (zr x₀ (ϑ₀/2^j)))
+
+theorem window_variance_unif {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hκ : 0 < κ)
+    (hΛ : 1 ≤ Λ) : ∃ b C : ℝ, 0 < b ∧ 0 ≤ C ∧ ∀ᶠ n : ℕ in atTop,
+      ∀ f : ℝ → ℝ, Bounds f lo hi S → Continuous f → H1Density f → KinkedAt f κ Λ univ →
+        ∀ u v, 0 ≤ u → v ≤ 1 → b ≤ (n:ℝ)^(1/3:ℝ)*(v - u) → ∀ win, IsWin win →
+          Var[win f n u v; poissonSample (densLaw f) n] ≤ C*(v-u)*n
 
 theorem outer_defect {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hκ : 0 < κ) (hΛ : 1 ≤ Λ) :
     ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ∀ (f : ℝ → ℝ) (U : Set ℝ), Bounds f lo hi S → Continuous f →
@@ -350,18 +371,6 @@ theorem outer_defect {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hκ : 
         (poissonSample (densLaw f) n) ∧
       ∫ w, (seg win f n x z w - seg win f n x y₁ w - seg win f n y₂ z w)^4
         ∂poissonSample (densLaw f) n ≤ C*(T^2*(y₂-y₁) + ℓ*T)^4
-
-/-- A moment of a statistic of the data in a zoomed part, for example of the defect. -/
-theorem Zoomed.moment (h : Zoomed f φ n n' t s c d) (hf : H1Density f) (hφ : H1Density φ)
-    {Φ : Batch → ℝ} (hΦ : Measurable[countField (Ico (t+s*c) (t+s*d))] Φ) {g : ℝ → ℝ}
-    (hg : Measurable g) : ∫ w, g (Φ (zoom t s w)) ∂poissonSample (densLaw f) n =
-      ∫ w, g (Φ w) ∂poissonSample (densLaw φ) n'
-
-/-- One step of the sum over the shells: A is the zone, B the next zone, L and R the two parts. -/
-theorem zone_step {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
-    {A B L R : Ω → ℝ} (hA : MemLp A 2 P) (hB : MemLp B 2 P) (hL : MemLp L 2 P) (hR : MemLp R 2 P) :
-    √(Var[A; P]) ≤ √(Var[B; P]) + √(Var[L; P]) + √(Var[R; P]) +
-      √(∫ w, (A w - L w - B w - R w)^2 ∂P)
 
 theorem zone_variance (hr : Regular f) {x₀ α : ℝ} (hx : CritAt f x₀ α) :
     ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ C : ℝ, ∀ J : ℕ, ∀ᶠ n : ℕ in atTop,
@@ -407,8 +416,7 @@ theorem Bumpy.exists_approx (h : Bumpy f) (hf : Continuous f) [IsProbabilityMeas
         c * n ≤ Var[fun w => win f n 0 1 w - β * (w.1:ℝ); poissonSample (densLaw f) n]) →
         ∀ᶠ n in atTop, √c - ε ≤ √(w n)
 
-theorem count_normal_bumpy [Fact (Bumpy f)] [∀ n, IsProbabilityMeasure (sampleLaw f n)]
-    (hc : IsExtreme count) :
+theorem count_normal_bumpy [Fact (Bumpy f)] (hc : IsExtreme count) :
     (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
       c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
     TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
@@ -425,7 +433,7 @@ theorem count_normal_cos (hc : IsExtreme count) (x : ℝ) :
 
 ## 5. Part (c): Theorem 1′ of [A]
 
-For $f>0$ Lipschitz, piecewise monotone, with almost monotone $|f'|$ and no power law near the critical points, let $D_j$ be the level sets $\{2^{-j-1}<|f'|\le2^{-j}\}$ in place of the dyadic shells. Then $F$ is again piecewise steep, so 4.1 and Lemma 4 hold with small changes [P]. Two steps fail.
+For $f>0$ Lipschitz, piecewise monotone, with almost monotone $|f'|$ and no power law near the critical points, let $D_j$ be the level sets $\{2^{-j-1}<|f'|\le2^{-j}\}$ in place of the dyadic shells. Then the scaled density is again piecewise steep, so 4.1 and 4.2 hold with small changes [P]. Two steps fail.
 
 1. *The sum over the shells.* The lengths $|D_j|$ need not be geometric. The sum of the standard deviations is small only if $\sum_j\sqrt{|D_j|}<\infty$. This fails for $f'\approx e^{-1/y}$, where $|D_j|\approx j^{-2}$. Then one needs that the covariances of the shells decay, as in [A, Lemma 5].
 2. *Long bins.* A bin can have almost all its variation at one end. Equal parts then do not lower the bias. One needs the two candidates of [A, Lemma 2], and the bookkeeping of irregular cells in [A, section 6].
@@ -434,4 +442,4 @@ Estimate: 1500 to 2500 lines after (b) [G]. Zeros of $f$ and poles of $f'$ are n
 
 ## 6. Recommendation
 
-(b) for all $\alpha>0$ is the next step with a good ratio. The case that matters, positive $C^2$ densities with $f''\ne0$ at the critical points, is not cheaper than the general one. Lemma 5 was the part with the largest risk, and it is proved in Lean. (c) adds only densities with critical points of infinite order or without regular growth of $f'$. I would not do it.
+(b) is done, for all $\alpha>0$. It contains the case that matters, the positive densities with two derivatives and $f''\ne0$ at the critical points (`bumpy_of_deriv`). (c) adds only densities with critical points of infinite order or without regular growth of $f'$. I would not do it.
