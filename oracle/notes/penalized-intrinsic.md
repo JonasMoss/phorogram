@@ -120,4 +120,4 @@ the scaled mean integrated squared errors were 0.803 (residual),
 90 and 83 partitions respectively. These weights hurt in this example.
 The experiment checks a small implementation and offers no tuning
 recommendation. Only the inner string problem has an efficient
-standalone solver here. The outer search remains combinatorial.
+standalone solver here. For the residual and direct TV criteria, the [exact dynamic program](../sim/penalized/README.md) avoids enumeration. The auxiliary string objective still uses exhaustive search.

@@ -1,0 +1,139 @@
+# Exact capped residual histograms with optional TV
+
+This solver minimizes
+$\frac12\|(I-P_k)H\|_2^2+\gamma\sum_j|h_{j+1}-h_j|$
+over the [dyadic menu](../../notes/intrinsic-budget.md), including empty bins.
+The heights are empirical. It covers direct TV and the unpenalized rule.
+The auxiliary taut-string energy in [the penalty note](../../notes/penalized-intrinsic.md)
+is a separate objective.
+
+## Run
+
+From this directory, with a C++17 compiler, 64-bit long, GMP development
+headers, Python 3 and NumPy, run
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra rank_one.cpp -lgmpxx -lgmp -o /tmp/rank_one
+export RANK_ONE=/tmp/rank_one
+python3 check_rank.py
+python3 study.py
+```
+
+```python
+import numpy as np
+from rank_one import fit
+x = np.sqrt(np.random.default_rng(123).random(4096))
+edges, heights = fit(x, lam=1, c=1)
+```
+
+The wrapper accepts at least two observations in $[0,1)$.
+It computes the scale score with rational arithmetic, takes the smallest
+minimizing index, and uses the regular fallback when required.
+It sets $\gamma=c n^{-3/4}$ in floating point once. The solver is exact
+for the supplied coefficient, including the exact binary rational value
+of a float. For direct rational input call
+`solve(count, k, d, budget, gamma=Fraction(1,1000))` with integer cell counts,
+$k$ blocks and $d$ mandatory equal subblocks, $k\mid d\mid G$ and
+$B\ge d$. This returns exact score and grid indices. The executable
+takes one whitespace-separated row per problem, in the order
+`G k d B gamma count_1 ... count_G`. It accepts up to one billion
+observations and one million cells subject to memory and time.
+
+## Why rank one suffices
+
+The earlier [uncapped solver](../jh/intrinsic.cpp) searches an envelope
+by repeated slope queries. Here we propagate lower hulls directly through
+the capped dynamic program. There is no numerical slope search.
+
+Let $G$ be the number of cells, $q=G/k$ and $m=G/d$. Index a bin by
+its endpoints $i,j$ in cells. In a block beginning at $b$ let
+$N$ be the bin count, $u=N/(j-i)$, and $z=N(i+j-2b-q)$.
+After multiplying the objective by $2n^2/G$, its value is
+
+$$
+\sum_{\rm bins} Nu
++2n\gamma\sum_{\rm adjacent}|u-u'|
+-\sum_{\rm blocks}\left(\frac{N_{\rm block}^2}{q}
++\frac{3}{q^3}\left(\sum_{\rm block}z\right)^2\right).
+$$
+
+The block means are fixed. The sole coupling inside a block beyond
+adjacent heights is the square of a single integer moment.
+
+**State.** Fix the number of bins used, current grid position and last
+height. Store pairs $(Z,A)$ with a traceback. Here $Z$ is the current
+block's partial moment and $A$ already includes $-aZ^2$, with $a=3/q^3$.
+Adding a bin increments the cost by
+$Nu+2n\gamma|u-u'|-az(2Z+z)$ and adds $z$ to $Z$. The first bin
+pays no jump. At a block boundary reset the moment to zero and carry the
+last height forward so the boundary jump is charged. Only edges within
+one mandatory subblock are allowed. Take the best finish over all counts
+up to the cap, including paths with empty bins.
+
+**Pruning proof.** For any fixed continuation let $S$ be its remaining
+moment in the current block. The only part depending on the stored pair
+is $A-2aSZ$. A minimum of this linear functional occurs on the lower
+convex hull. The minimum and maximum feasible $S$ ignoring the budget
+come from a backward additive recursion. They bound every allowed
+continuation, so discard vertices exposed only outside that slope
+interval. Tied vertices can be dropped while preserving a minimizer.
+At block completion only the smallest cost for each state survives.
+Thus each pruning step preserves the optimal objective by induction.
+The same argument applies to an intermediate merge before appending a
+specified outgoing bin, since its moment is part of the continuation.
+
+**TV transitions.** Sort incoming and outgoing bins by height. For an
+outgoing height $u$, incoming heights $v\le u$ charge $2n\gamma(u-v)$.
+Sweep upwards, adding incoming hulls shifted by $-2n\gamma v$ to a
+running hull and shifting the query result by $2n\gamma u$. A reverse
+sweep handles $v\ge u$. Merge the two answers. With zero TV only one
+running hull is needed. This avoids a quadratic pairing of incoming
+and outgoing heights per position.
+
+**Cost.** Let $L$ bound the size of any hull, including running merges.
+Each sorted merge costs $O(L)$ arithmetic operations. The upper bound is
+$O(BGm(L+\log(m+1)))$ such operations, with $O(GmL)$ live layer
+storage plus traceback (at most $O(BGmL)$). The integer moment gives
+$L\le 2nq+1$, a loose pseudo-polynomial guarantee. Small empirical hulls
+are not a worst-case guarantee. GMP integers clear denominators with
+$\operatorname{lcm}(1,\ldots,m)q^3\operatorname{den}(\gamma)$.
+Arithmetic cost depends on bit length. The program reports the largest
+retained per-edge hull, excluding temporary sweep hulls.
+
+## Checks and timings
+
+[check_rank.py](check_rank.py) compares exact fractions against exhaustive
+enumeration on 300 seeded cases, including ties, zeros, multiple blocks,
+cross-block jumps and slack caps. Its independent objective integrates the
+squared residual on each bin. Twelve further checks exercise the selector,
+fallback and returned heights. This is executable validation, not a Lean
+verification of the program.
+
+Median milliseconds of three solves, including process startup and
+excluding formation of counts and selection of scale. Each row uses one
+sample from $2x$ with $\lambda=1$. The menu size is
+$\sum_{j=0}^{B-d}\binom{G-d}{j}$.
+
+| n | G | k | d | B | menu size | c=0 | c=1 |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 125 |16|1|2|5|470|1.96|1.68|
+| 1,000 |64|2|4|10|5.60e7|3.27|3.98|
+| 4,096 |64|1|4|16|1.84e12|4.47|6.41|
+| 32,768 |128|2|8|32|1.44e25|11.44|18.29|
+| 100,000 |256|1|8|46|1.14e45|60.41|115.15|
+| 1,000,000 |512|1|8|100|6.17e102|1082.88|1505.39|
+
+[study.csv](study.csv) gives mean $n^{2/3}$ times integrated squared
+loss over 100 paired samples per setting, $\lambda=1$.
+The densities are $2x$ and $1+0.8\cos(4\pi x)$. The grid oracle knows
+the truth, has the same cap and can omit all pins. It is a finite-grid
+benchmark. The two standard errors refer to paired TV minus residual
+differences. Fallbacks count samples where the mandatory cuts exceed
+the cap. See [study.py](study.py) for seeds and analytical integration.
+
+The last column counts samples where pins use the entire cap. On the
+wave density at 32,768 all 100 menus had only one partition for this
+reason. At 125 all 100 wave samples used the regular fallback. These
+two rows cannot discriminate between penalties. In contrast at 4,096,
+$c=1$ improved the wave mean by 0.089 (paired SE 0.016) and worsened
+the rising mean by 0.024 (SE 0.003). There is no uniform winner here.
