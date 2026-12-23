@@ -181,3 +181,91 @@ These are tests of the algebra and of single inequalities. They are not a test o
 | Lemma B with moving barrier and band, $\mu\sqrt J=1$, $J=256,1024,4096$ | $\sqrt J\,\mathbb P$ between $6.2$ and $6.8$ for bands of at least $4$ steps. For $2$ steps it grows, from $11$ to $18$. This agrees with the condition $\nu\ge\nu_0$ |
 
 The simulation of Lemma 9 in `oracle/sim/philaw` had no numbers when I finished. By (7.7) the density of flat clusters may fall only like $1/\log\frac1{d_0}$. So a slow decrease there is not evidence against the lemma.
+
+## Second reading
+
+**Are stages 1 to 4 ready for Lean? No, not as written. I found no mathematical gap in them, but exact statements are missing: the quantifiers of Lemma 9, the drift in stage 2, the choice of $\Lambda$, a rule for ties, the events for Lemma 2a and for large steps, and the bound for $\mathbb EF$. The list is in A. After it they are ready. Stage 1 can start now, and stage 2 as soon as the drift is in its statement.**
+
+Read: the note at commit 84d468c completely, and the change in 37c07da. In the new parts I found one new error, in 9.5(a) (section C). It has a short repair and does not touch stages 1 to 8. As before I worked by hand. Section E lists the few programs. Nothing was built in Lean.
+
+### A. Stages 1 to 4
+
+**The statement of Lemma 9.** The form $\omega_\rho(d_0,\sigma)+o(1)$ hides on what $o(1)$ depends. I propose this:
+
+> For all $e,\rho\in(0,1]$ and $\varepsilon>0$ there are $d_0,\sigma,\delta_0>0$ such that for every real $\delta\in(0,\delta_0]$, every even $M$ with $\delta M\ge1$ and every set $S$ of forbidden odd points in $(0,M)$:
+> $$\mathbb E\,\#\{\text{isolated clusters }C\text{ of }P(S)\text{ at threshold }\rho:\ \text{size}\le d_0,\ |\kappa_C|\le\sigma\}\le\varepsilon\,\delta M.$$
+
+* *Which $r$:* all real $r\ge r_0$. No rational ratio is needed before Proposition 5.
+* *Which $S$:* the proof never uses that $S$ consists of windows. With arbitrary sets of odd points $N$ disappears from stages 3 to 5.
+* *Smaller $d_0,\sigma$:* the count is monotone in both. So the statement holds for all smaller values with the same $\delta_0$.
+* *Slopes:* there is no $Y$ in the statement. The proof splits off slopes above $Y$ (item 9).
+
+**What is missing.**
+
+| | Where | What to add |
+|--:|---|---|
+| 1 | Ends | Say that $0$ and $\ell$ are knots, but a run that touches an end is not an isolated cluster, since it has no outer bin there. Then the cluster is at least $\rho$ from the ends, and the support of $\psi$ lies inside $[0,\ell]$ |
+| 2 | Choice of $P(S)$ | Fix a rule for ties, for example the least predecessor. Then $(\theta,g)\mapsto$ optimal chain is jointly measurable, and $\mathbb E\lvert\Gamma\rvert$, $\Gamma_{\rm irr}$ and Fubini have a meaning. Almost sure uniqueness for each $\theta$ is not needed |
+| 3 | Lemma 2a | State it with one explicit measurable event (second differences on the unit grid and oscillations) of probability at most $Ke^{-c\Lambda^3}$. Outside it, *for every $W'$ with $\sup\lvert W'-W\rvert\le2$*, no nearly optimal chain has a bin of length $\ge\Lambda$ at the interval. Section 7 needs all $\theta\in[-1,2]$ at once, and also the chain of $v^\circ$. The threshold $1+L$ is right for both |
+| 4 | (7.1) | "Then $\Lambda\to\infty$ slowly" is no statement, and $\Lambda$ is missing in the list of choices. Choose $\Lambda$ first, from $\varepsilon,\rho$, so that the exceptional event is small. Then $\eta_\delta=K\sqrt{e\delta}\Lambda\to0$ with $\delta$ alone |
+| 5 | (7.3) | $\lvert\Delta\rvert\le K_Yd$ uses the slopes inside the cluster. By Lemma 1 they are controlled through the outer bins, which are at most $\Lambda$, not at most a function of $Y$. The term is not needed: the old cluster costs at least $\frac{\Delta^2}d$ in squares, so by the same convexity the squares do not rise at all. The same remark applies to (5.2) ("at most $Y+K$" needs outer bins $\le Y$), but only from stage 5 on |
+| 6 | (5.1), (7.3) | Both need the event that all steps of $W$ near $J$ are at most $\delta^{1/4}$, say. On it the overshoot in (7.3) tends to $0$. It is not $K\sqrt\delta$ for each path |
+| 7 | Stage 2 | The table says "for a normal walk". Lemma 9 needs the drift $\mu=Y\sqrt{d_0}$. State the claim, (4.3), (4.3') and (7.8) for $\lvert\mu\rvert\sqrt{2n_*}\le1$. Say also: two-sided walk with $n_*$ steps before $0$, $k$ in a block of $\frac{n_*}4$, $a\ge1$, $n_*\ge2$ |
+| 8 | (7.6) | $\rho'=\min(\frac\rho{24},Y^{-2})$ leaves $J$ by a few cells $d_0$. Take $\frac\rho{48}$ |
+| 9 | Stage 3 | The clusters with an outer slope above $Y$ need $\mathbb EF\le K\ell$ for $\ell\ge1$. No stage has this bound. Put it here. (5.2) is not used for Lemma 9 and can go to stage 5 |
+| 10 | Mesh | $J$, $T$ and the overlapping $J_0$ need ends in the mesh. The cells need a length in $[d_0,2d_0]$ that is a multiple of $\delta$. Then $S_k$ has steps of variance $1$ after scaling |
+| 11 | (7.5) | For cells that are cut by $0$ or $1$ the conditional probability is not the stated one if $\theta$ is uniform on $[0,1]$. Take $\theta$ uniform on the union of the first cells that meet $[0,1]$ |
+
+The order of choices is then $\varepsilon,e,\rho$; $\Lambda$ and $Y$; $a$; $b$; $h_0$; $B$; $m$; $\sigma,d_0$; $\delta_0$.
+
+**What I checked and found right:** (4.3) and (4.3') with drift; (7.1) with $T$ enlarged by two points and $K_\rho=\frac{16}\rho$; (7.2); (7.3) after item 5; (7.4) with $c_1\le\frac{c_2}{16K_\rho}$ and the range $[-1,2]$; (7.5) after item 11; (7.6) with the independence of $o_q$ and both sides; the scan in (7.7); (7.8); the change of density; the overlap of the $J_0$ by half, and that $J_0$ contains at most one isolated cluster. In Lean (7.4) is easier with difference quotients of the concave function $v^\circ-K_\rho\theta^2$ than with derivatives.
+
+*A remark on (7.8).* Without drift the first probability is exactly $\frac1{2i}$ for symmetric steps without ties. For fixed sizes $|x_1|,\dots,|x_i|$ exactly $2^{i-1}(i-1)!$ of the $2^i\,i!$ orders and signs stay between $0$ and the end. This number does not change when a partial sum changes its sign (reverse that block and its signs), and for one very small $|x_j|$ it gives the factor $2(i-1)$. This is only a check. The proof in the note, with two halves, is probably the easier one in Lean.
+
+**The simulation** ([result.txt](../sim/philaw/result.txt)) agrees with Lemma 9 in the range that was tested. The density falls about like $\sqrt{d_0}$ for $e=0$, and at fixed $d_0$ not to $0$ with $\sigma$ alone. So keep "both small" in the statement.
+
+### B. The new parts
+
+| Part | Verdict | Remark |
+|---|---|---|
+| Lemma P | **Correct** | In its use the replaced parts are disjoint, because the bins that meet the zones are at most $\Lambda-1$ long. State this with *clean*, not with the lemma |
+| Step 2 of section 8, nearly optimal chains | **Correct** | The order $t,\gamma,N_0,\Lambda,l$, then $\delta$, is right |
+| *Tied*, (T1) to (T4) | **Correct** | All four are explicit and measurable |
+| Lemma 11 with two sets $S$ | **Correct** | $13\gamma+\Delta_B+o(1)\le20\gamma$. Only the coarse points are common to both sets, and only these are used |
+| (4.4), new proof | **Correct** | $e^{\lvert\mu\rvert g}\phi(g+\lvert\mu\rvert)=\phi(g)e^{-\mu^2/2}$ holds for every $\mu$, so E3 is repaired. The two end cases are right |
+| Lemma 7 with the last term, $n=0$ in 9.5(d) | **Correct** | E2 is repaired |
+| 9.4: calm insides, (9.2) for all $S'$, (9.3) | **Correct** | |
+| 9.4: explicit $\mathcal H_c$ | **Needs one more condition** | See C |
+| 9.5(a), 9.5(b) | **False as proved**, repaired | See C |
+| 9.5(c), 9.5(d), 9.6(b) | **Correct** | (d) uses only that the model chain beats $a_c$, so C does not touch it |
+| Rows 12, 13, 15 of 9.12 | **Correct after C** | The square roots are right |
+
+### C. New error: $\mathcal H_c$ is too large for 9.5(a)
+
+9.5(a) says that on $\mathcal H_c$ the outside is one-sided up to $KA\sqrt{N\delta}$. But (H2) admits chains with cost up to $V+K_2z_0$, and $z_0=K_{A,N,e,\Lambda}\sqrt\delta$ contains the term $\frac{KA^2N\Lambda}{\sqrt e}\sqrt\delta$. So (5.2) gives only the slack $K_1z_0$, and (6.1) gives
+$$\sum_c\mathbb P(\mathcal H_c)\le K_1\frac{z_0^2}{N\delta},\qquad\text{which may be as large as }K_1\frac{A^4N\Lambda^2}e,$$
+in place of $K_1A^2$. This is not cosmetic. Row 12 would then need $A$ large against $N$ and $\Lambda$, while $\Lambda$ is chosen after $\sigma'$, and $\sigma'$ after $A$. With $\mathcal H_c$ as written this is a loop.
+
+*I do not claim that the bound $K_1A^2$ is false for this $\mathcal H_c$. The proof does not give it.*
+
+*Repair.* Add a condition and keep (H2), which (9.2) needs:
+
+> (H2') There is a chain with exactly one knot in the closed window, at the place $a$ and at the height $W(a)\pm A\sqrt{N\delta}$ (the sign of its kink), with bins as in $\mathcal O_c$ and a kink of size at least $\frac\sigma2$, whose untaxed cost is at most $a_c+K_{\rho,Y}N\delta$.
+
+1. (H2') is a function of the outside.
+2. It holds if $P(S\setminus c)$ or $P(S\cup c)$ has a good knot $p$ in $c$ for some calm inside. The cost of this chain is at most $a_c$, since $V\le a_c$ for both sets. Moving $p$ to $a$ at the same height costs $K_{\rho,Y}N\delta$. Raising the height from $\sqrt\delta X_p$ to $A\sqrt{N\delta}$ (for a positive kink) lowers the cost, and changes the kink by at most $K_\rho A\sqrt{N\delta}$.
+3. Let (H2') hold with a positive kink. Move the knot to a coarse point $t$ outside $c$. This chain is in $\mathcal A_c$, so it costs at least $a_c$, and its tax is at most $8\sqrt{e\delta}Y$. So as in (5.2) $W(t)\le W(a)+A\sqrt{N\delta}+K_1(\sqrt\delta+N\delta+|t-a|)$ up to the distance $\rho'$. The slack is $KA\sqrt{N\delta}$ for small $\delta$, and (6.1) gives $K_1A^2$.
+
+Then 9.5(a) and (b), row 12 and the error $K_1\sigma'A^2$ in 9.8 hold as written. The rest of section 9 uses only that $\mathcal H_c$ is a function of the outside, that it contains the good windows of step 2 that are not tied and satisfy (H1), and (H2) for (9.2). All three remain true.
+
+### D. $\sqrt{\log N}$
+
+**The author is right.** The condition on $N$ is $K_1T/\sqrt N\le\epsilon\theta_0$, and neither $K_1$ nor $T$ depends on $A$. So with a factor $\sqrt{\log N}$ one could choose $N$ first and then $A$, that is, swap rows 12 and 13. It would be no circle. The word "circle" in 2.1 of my first report was wrong. With the second moment in (4.4) the question does not arise.
+
+### E. Checks and open points
+
+* *Stage 2 with drift* ($\mu\sqrt{2n_*}=1$; 20000 paths for $n_*=64,256$ and 4000 for $1024$). $\mathbb P(\bigcup A_k)\log n_*/(1+a)^3$ is $0.240,0.245,0.240$ for $a=\frac12$ and $0.060,0.051,0.043$ for $a=2$. The inclusion in the scan held for every path.
+* *(7.8) without drift*, $2\cdot10^6$ walks, $i\le128$: $i$ times the first probability is $0.498$ to $0.500$, and $\sqrt i$ times the second is $0.50$ to $0.56$. The count $2^{i-1}(i-1)!$ was confirmed by full enumeration for $i\le6$.
+* *Not tested:* the repair in C, (7.3) to (7.6), Lemma P.
+* *Proposition 4.* The simulation gives $D(r)$ at $0.71$ to $0.78$ of the formula, with no trend to $1$. I found no error that explains this, and the slow Corollary 10 is a possible reason, but it is not shown. This does not concern stages 1 to 4. Before stage 9 I would test the formula with the good knots only.
+* *A small slip:* the end of section 2 says that the order of the constants is in 9.8. It is in 9.12.
