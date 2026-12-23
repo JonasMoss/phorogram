@@ -6,7 +6,7 @@ Notation: $T=n^{1/3}$, $f\in H^1[0,1]$ is a density that is not uniform, $L_*$ i
 |---|---|---|---|---|
 | 1 | A. Few knots: commitment is free | proof below | **done** (`few_knots` in [FewKnots](../lean/FewKnots.lean)) | |
 | 2 | B. The cross-validated spline, almost surely | [yes](../lean/SplineSure/Plan.md) | **done** (`cvSpline_close_ae`, `data_driven_ae` in [SplineSure](../lean/SplineSure.lean)) | |
-| 3 | C. The best menu from the same sample | [yes](score-knots.md), refereed by a second agent | about 1000 lines, medium risk | now, the last step needs M7 of [menu-plan.md](menu-plan.md) |
+| 3 | C. The best menu from the same sample | [yes](score-knots.md), refereed by a second agent | **done**, [SampleMenu](../lean/SampleMenu.lean) | |
 | 4 | D. Number of bins within a tolerance | [written](tolerance-general.md), [refereed](../reviews/tolerance-general-referee.md) by a second agent | part 1 **done** (`needed_sure`, `needL_order` in [Tolerance](../lean/Tolerance.lean)), part 2 about 2350 lines | part 2 after the review |
 | 5 | E. No uniformity over balls | [written](uniformity.md), [refereed](../reviews/uniformity-referee.md) by a second agent | part 2 **done** (`uniform_compact`, `uniform_holder` in [Uniform](../lean/Uniform.lean)), part 1 in progress | |
 
