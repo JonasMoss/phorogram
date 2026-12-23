@@ -19,17 +19,18 @@ Both constants have a formula.
 | Uniform law for all curves (Lemmas 2 to 5) | proved here |
 | Thinning functional and local time (Lemmas 6 to 8) | proved here |
 | Local limit (Lemma 9) | proved here, with uniqueness quoted from mean-constant.md |
-| **Theorem P** | proved here, given the quoted uniqueness |
-| $c_P=c^*\kappa_{\rm bin}$ | proved here, given mean-constant.md |
+| **Theorem P** | proved here. The proof in section 6 uses the quoted uniqueness. The second proof (section 6.1) does not. It is new and has not been refereed |
+| $c_P=c^*\kappa_{\rm bin}$ | proved here, given mean-constant.md and the uniqueness |
 | Structure of the free optimum (Lemmas 10 to 13) | proved here |
 | Theorem H, lower half: $\liminf\ge2\gamma\beta$ | proved here, given the uniqueness |
 | Theorem H, upper half: $\limsup\le2\gamma\beta$ | proved here, given the uniqueness and section 4 of [mesh-excess.md](mesh-excess.md) with the changes listed in section 9 |
 | $\gamma=-\zeta(\frac12)/\sqrt{2\pi}$ | quoted from memory (Asmussen, Glynn, Pitman 1995). Not used |
-| Values $c^*\approx1.56$, $c_P\approx0.8$, $c_H\approx0.15$ | numerical. The last two are rough |
+| Corollaries for menus, budgets and tolerances (section 14) | proved here, given Theorems P and H. Not refereed. All limits are taken after $n\to\infty$ |
+| Values $c^*\approx1.57$, $\kappa_{\rm bin}\approx0.54\pm0.03$, $c_P\approx0.84\pm0.05$, $c_H\approx0.15$ | numerical. The errors contain a guess for an extrapolation. The last value is rough |
 
-Everything is on paper, and nothing here is in Lean. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct, and the text is being repaired. No human has read it.
+Everything is on paper, and nothing here is in Lean. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. This version contains the repairs R1 to R10 of the report. The repaired passages, section 6.1, section 14 and section 15 are newer than the report. No human has read it.
 
-**Consequences.** Hypothesis (H) of [menu-plan.md](menu-plan.md) and `ScoreWeight` holds with $c=c_H$. The conditional part of [bin-budget.md](bin-budget.md), section 7, holds with $c_0=c_P$: if $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$ and $m_\lambda/\lambda\to|f'|^{2/3}f^{-1/6}/Q$ in $L^1$.
+**Consequences** (section 14). Hypothesis (H) of [menu-plan.md](menu-plan.md) and `ScoreWeight` holds with $c=c_H$. So the score weight is the best density of a long menu, with excess $c_HJ^{3/2}\lambda^{-1/2}$. If $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$, and the least number of bins within $\delta n^{-2/3}$ of the oracle is about $5\cdot6^{-6/5}(c_PQ)^{6/5}\delta^{-1/5}n^{1/3}$ for small $\delta$. In all of them $n\to\infty$ comes first. They say nothing for a fixed sample size.
 
 **The idea for P.** Let $c$ be the piecewise linear curve through the knots, and let $Z$ be the zero set of $W-c$. Points of $Z$ can be added as knots without any change of the noise term. So the price problem reduces *exactly* to thinning the set $Z$, for one curve $c$ from above and another one from below. The set $Z$ looks like a Brownian zero set on small scales, uniformly over all curves of bounded energy. The reaction of the curve needs no separate estimate.
 
@@ -142,7 +143,7 @@ $n+1$ is a stopping time for the independent pieces. By Wald's identity the sum 
 **Lemma 8 (thinning for all curves).** Let $\sigma=s^{1/3}$. For $N_0\ge1$ let $N\in[N_0,4N_0)$ be such that $\tau=N\sigma$ is a power of $4$. For a curve $u$ on $[0,\ell]$ let $Z$ be the zero set of $W-u$ together with $0,\ell$. For every $\Lambda$ there are $\omega(N_0)\to0$ and $\omega(N_0,\sigma)$ with $\omega(N_0,\sigma)\to0$ as $\sigma\to0$, for all large $\ell$, such that
 $$\frac1\ell\,\mathbb E\sup_{\int u'^2\le\Lambda\ell}\bigl|\sigma^{-5/2}M_s(Z)-c^*T_\tau(u)\bigr|\le\omega(N_0)+\omega(N_0,\sigma).$$
 
-*Proof. Step 1 (blocks).* Let $M_J$ be $M_s(Z\cap J)$ between the first and the last zero in the block $J$, and $0$ if there is none. Let $V$ be the number of blocks with a point of $Z$. Then $|M_s(Z)-\sum_JM_J|\le2sV$. For the upper bound join the optimal sets of the blocks. The bins between two of them are gaps of $Z$ and cost at most $s$. For the lower bound add to an optimal set the first and the last point of $Z$ in each block, at most $2V$ points of cost at most $s$ each. By Lemma 5, $\sigma^{-5/2}sV=N^{-1/2}\sqrt\tau V$ has mean at most $C_\Lambda N_0^{-1/2}\ell$.
+*Proof. Step 1 (blocks).* Let $M_J$ be $M_s(Z\cap J)$ between the first and the last zero in the block $J$, and $0$ if there is none. Let $V$ be the number of blocks with a point of $Z$. Then $|M_s(Z)-\sum_JM_J|\le2sV$. For the upper bound join the optimal sets of the blocks. The bins between two of them are gaps of $Z$ and cost at most $s$. ($Z$ contains $0$ and $\ell$, and the zero set of $W-u$ need not. This changes $M_J$ in at most two blocks, by at most $C_Ns$ each. After division by $\ell$ it vanishes.) For the lower bound add to an optimal set the first and the last point of $Z$ in each block, at most $2V$ points of cost at most $s$ each. By Lemma 5, $\sigma^{-5/2}sV=N^{-1/2}\sqrt\tau V$ has mean at most $C_\Lambda N_0^{-1/2}\ell$.
 
 *Step 2 (constant level).* $M_J\le s(1+N^3/12)$. By scaling $\mathbb E[\sigma^{-5/2}M_J(W-y)|\mathcal F_{t_J}]=\sqrt\tau\,m_N(x)$, $x=(W(t_J)-y)/\sqrt\tau$. So $D_J(y)=\sigma^{-5/2}M_J(W-y)-\sqrt\tau\,m_N(x)$ satisfies (i) and (ii) of Lemma 2 with $B=C_N$. By Lemma 4 it is enough to work on $[0,1]$ with $u\in\mathcal U$ and to let $\tau\to0$. For fixed $\delta$ the bound of Lemma 2 tends to $0$. By Lemma 7 and (3.2), $\sum_J\sqrt\tau m_N$ differs from $c^*T_\tau$ by at most $C\varepsilon_NS_\tau$. Passing from $v_u$ to $u$ in $T_\tau$ costs $C\delta S_\tau$. Bad leaves cost at most $C_N\delta^{-2}\sqrt\tau\to0$.
 
@@ -186,9 +187,29 @@ The first term in the bars does not depend on $\tau_0$ or $N_0$. Let $N_0\to\inf
 $$c_P=c^*\lim_{\tau_0\to0}t(\tau_0).$$
 $c_P>0$ by (Q3). $\square$
 
-**The formula $c_P=c^*\kappa_{\rm bin}$.** MC defines $\kappa_{\rm bin}=\lim_{a\to0}\mathbb E\rho_a(W(0)-u_0(0))$ for smooth symmetric densities $\rho$ with compact support. Since then $\mathbb P(|W(0)-u_0(0)|\le ma)\le C(m+1)a$, the same limit holds for the kernel $h$. So we must compare $u_0$ with $c_0$.
+**The formula $c_P=c^*\kappa_{\rm bin}$.** MC defines $\kappa_{\rm bin}=\lim_{a\to0}\mathbb E\rho_a(W(0)-u_0(0))$ for smooth symmetric densities $\rho$ with compact support. The kernel $h$ is not smooth and has no compact support. But $h(x)e^{|x|}\to0$. So for $\eta\in(0,1)$ there is a smooth symmetric $k_\eta\ge0$ with compact support and $|h-k_\eta|\le\eta e^{-|x|}$ (cut $h$ off at $\pm m$ and smooth it). Its integral is $1+O(\eta)$. The bound $\mathbb P(|W(0)-u_0(0)|\le ma)\le C(m+1)a$ from MC gives
+$$\frac1a\mathbb E\,\eta e^{-|W(0)-u_0(0)|/a}\le\eta\sum_{m\ge1}e^{-(m-1)}C(m+1)\le C\eta .$$
+So the same limit holds for $h$. We must compare $u_0$ with $c_0$.
 
 $W-u_0$ and $W-c_0$ have the same zero set $K_0$. If $W=u_0$ at a point $x$ inside a gap, then $K_0\cup\{x\}$ has the same cost as $K_0$. It would be a second ground state. If $W=c_0$ at $x$, adding $x$ would lower the cost strictly. So neither occurs. Use Lemma 8 and Lemma 5 for $u=u_0$ and $u=c_0$ on $[0,\ell]$. Both have finite mean energy per unit length, and by the ergodic theorem energy at most $\Lambda\ell$ with probability tending to $1$. $M_s$ is the same for both. So $c^*|t(\tau_0)-\mathbb E\tau_0^{-1/2}h((W-u_0)(0)/\sqrt{\tau_0})|\le\omega(N_0)+C\tau_0^{1/20}$. $\square$
+
+### 6.1 A proof of Theorem P without the ground state
+
+This proof uses Lemmas 1 to 8 and (Q2), (Q3). It does not use Lemma 9 or (Q1). It gives the limit but not the formula. The idea is to use *one* curve for two prices.
+
+Let $A(s)=s^{-5/6}(P(s)-C)$ and $0<s'<s\le1$. Let $K'$ minimize $F+s'|K|$ on $[0,\ell]$ up to $1$. Let $c'=c_{K'}$ and $Z'=Z(W-c')$.
+
+*Price $s$ from above.* Lemma 1(a) holds for every $K_0$ if $\eta=F(K_0)-\inf F$. For $K_0=K'$ it says $\inf(F+s|K|)\le F(K')+M_s(Z')$. Also $F(K')\le\inf(F+s'|K|)+1$. So
+$$P(s)-C\le P(s')-C+\liminf_\ell\tfrac1\ell\mathbb EM_s(Z').$$
+*Price $s'$ from below.* Lemma 1(b) for $K'$ gives $\limsup_\ell\frac1\ell\mathbb EM_{s'}(Z')\le P(s')-C$.
+
+*Comparison along the curve $c'$.* Its energy is at most $4\ell$ outside an event of small probability, as in the proof above. Lemma 8 holds for all such curves at once. Use it for $c'$ with the price $s$ and with the price $s'$, with the same $N_0$. The two blocks are $\tau=N\sigma$ and $\tau'=N'\sigma'$, and by Lemma 5 $T_\tau$ and $T_{\tau'}$ differ by at most $C\max(\tau,\tau')^{1/20}\ell$ in the mean. The term $c^*T$ cancels. So
+$$\limsup_\ell\frac1\ell\bigl|s^{-5/6}\mathbb EM_s(Z')-s'^{-5/6}\mathbb EM_{s'}(Z')\bigr|\le e(s),\qquad e(s)=2\omega(N_0)+2\sup_{\rho\le\sigma}\omega(N_0,\rho)+C(N_0\sigma)^{1/20} .$$
+$e(s)$ does not depend on $s'$, and $e(s)\to0$ as $s\to0$ if $N_0=N_0(s)\to\infty$ slowly. The three steps together give
+$$A(s)\le\Bigl(1+\Bigl(\frac{s'}s\Bigr)^{5/6}\Bigr)A(s')+e(s)\qquad(0<s'<s).\tag{6.1}$$
+By (3) of bin-budget.md $A$ is bounded on $(0,1]$. Fix $s$ and let $s'\to0$ along a sequence on which $A(s')\to\liminf A$. Then $A(s)\le\liminf_0A+e(s)$. Now let $s\to0$: $\limsup_0A\le\liminf_0A$. The limit is positive by (Q3). $\square$
+
+*Remark.* The same steps give $c_P=c^*\lim_{\tau_0\to0}\lim_{s'\to0}\lim_\ell\frac1\ell\mathbb ET_{\tau_0}(c_{K'})$, with upper or lower limits inside. So the local time of $W-c'$ at $0$ has a limit density without any uniqueness. Only the step from this density to $\kappa_{\rm bin}$ needs (Q1).
 
 ## 7. The structure of the free optimum
 
@@ -216,7 +237,7 @@ So $p$ is a cone point, and Lemma 10 gives the claim on $W$. If points $t\in K_0
 
 *Different signs.* Let $W-\lambda$ be positive on the right and negative on the left. For an integer $C$ above the size of the slope of $\lambda$, $W(t)+Ct$ is larger than at $p$ on the right, and smaller on the left, near $p$. So $p$ is a point of increase of a Brownian motion with drift $C$. Almost surely there is none, for all integers $C$ at once. The other case is the same for $-W$.
 
-*Same signs.* Let both be negative, the other case is the same. Fix a rational interval $Q\ni p$ with $K_0\cap\bar Q=\{p\}$, a smooth $\psi$ with support in $Q$ and $\psi=1$ on a rational interval $Q'\ni p$, and a rational $\varepsilon>0$ with $p-p^-,p^+-p\ge\varepsilon$. One $\psi$ is fixed for each pair $(Q,Q')$, so there are countably many choices. Write $W=W^\perp+G\psi$ with $G=\int\psi'dW/\int\psi'^2$, a Gaussian variable that is independent of $W^\perp$. For fixed $W^\perp$ let $W^g=W^\perp+g\psi$. For coalescence points $a<b$ on both sides of $Q$, whose positions do not depend on $g$, let $\Gamma$ be the set of $g$ for which $a,b\in K_0(W^g)$ and the described case occurs for $W^g$ with the given $Q,Q',\varepsilon$. We show that $\Gamma$ has measure $0$ for almost every $W^\perp$. There are countably many pairs $(a,b)$, so this suffices.
+*Same signs.* Let both be negative, the other case is the same. Fix a rational interval $Q\ni p$ with $K_0\cap\bar Q=\{p\}$, a smooth $\psi$ with support in $Q$ and $\psi=1$ on a rational interval $Q'\ni p$, and a rational $\varepsilon>0$ with $p-p^-,p^+-p\ge\varepsilon$. One $\psi$ is fixed for each pair $(Q,Q')$, so there are countably many choices. Write $W=W^\perp+G\psi$ with $G=\int\psi'dW/\int\psi'^2$, a Gaussian variable. $W$ is normalized by $W=0$ at some point. If this point is outside $Q$, then $\psi=0$ there, and $G$ is independent of $W^\perp$. If it is in $Q$, use $\psi-\psi(0)$ in place of $\psi$. This differs by a constant, and a constant does not change any cost. For fixed $W^\perp$ let $W^g=W^\perp+g\psi$. For coalescence points $a<b$ on both sides of $Q$, whose positions do not depend on $g$, let $\Gamma$ be the set of $g$ for which $a,b\in K_0(W^g)$ and the described case occurs for $W^g$ with the given $Q,Q',\varepsilon$. We show that $\Gamma$ has measure $0$ for almost every $W^\perp$. There are countably many pairs $(a,b)$, so this suffices.
 
 Let $V(g)$ be the infimum of $F$ over the finite partitions of $[a,b]$ for $W^g$. For $g\in\Gamma$ it is the cost of $K_0(W^g)$ on $[a,b]$.
 
@@ -224,7 +245,11 @@ Let $V(g)$ be the infimum of $F$ over the finite partitions of $[a,b]$ for $W^g$
 
 (2) *If $g\in\Gamma$, then $V(g+h)\le V(g)-\frac{\varepsilon^2}8b(h)$ for small $h>0$*, where $b(h)$ is the first $x>0$ with $W^g(p+x)-\lambda(p+x)=-h$. Indeed $W^{g+h}$ hits $\lambda$ at $p+b(h)$, and also at a point on the left of $p$. Use these two knots in place of $p$. The squares stay the same. The cubes fall by at least $\frac{\varepsilon^2}8b(h)$ for small $h$.
 
-(3) *For a constant $C_0$ and almost every path every $p$ has arbitrarily small $x>0$ with $\sup_{0\le v\le x}|W(p+v)-W(p)|<C_0\sqrt x$.* Suppose this fails at some $p\in[0,1]$ for all $x\le x_0$. Let $Y_i$ be $2^i$ times the oscillation of $W$ on $[p+4^{-i-1},p+4^{-i}]$. Then $\sum_{i\ge j}2^{-(i-j)}Y_i\ge C_0$ for all $j\ge j_0$. Sum over $j_0\le j\le J$: $2\sum_{i\le J}Y_i+2\sum_{i>J}2^{J-i}Y_i\ge C_0(J-j_0)$. For $p$ in a cell $[e,e+\nu]$ with $\nu=4^{-2J}$ one may use $e$ in place of $p$, up to constants. There the $Y_i$ are independent with uniform Gaussian tails. So the probability is at most $(Ke^{-cC_0})^{J-j_0}$, which is less than $4^{-3J}$ for large $C_0$ and $J$. There are $4^{2J}$ cells.
+(3) *For a constant $C_0$ and almost every path every $p$ has arbitrarily small $x>0$ with $\sup_{0\le v\le x}|W(p+v)-W(p)|<C_0\sqrt x$.* Suppose this fails at some $p\in[0,1]$ for all $x\le4^{-j_0}$. Let $Y_i(p)$ be $2^i$ times the oscillation of $W$ on $[p+4^{-i-1},p+4^{-i}]$. Then $\sum_{i\ge j}2^{-(i-j)}Y_i\ge C_0$ for all $j\ge j_0$. Sum over $j_0\le j\le J$:
+$$2\sum_{i=j_0}^JY_i(p)+2\sum_{i>J}2^{J-i}Y_i(p)\ge C_0(J-j_0).$$
+*Scales $i>J$.* By Lévy's modulus of continuity there is a finite $C_W$ with $Y_i(p)\le C_W\sqrt i$ for all $p\in[0,1]$ and $i\ge1$. So the second sum is at most $C_W'\sqrt J$. For large $J$, depending on the path, it follows that $\sum_{i=j_0}^JY_i(p)\ge\frac14C_0(J-j_0)$.
+
+*Scales $j_0\le i\le J$.* Let $\nu=4^{-2J}$ and let $p$ lie in the cell $[e,e+\nu]$. Then $Y_i(p)\le\widetilde Y_i$, where $\widetilde Y_i$ is $2^i$ times the oscillation of $W$ on $[e+4^{-i-1},e+4^{-i}+\nu]$. Neighbouring intervals overlap. But for $J\ge2$ the intervals with even $i$ are disjoint, and so are those with odd $i$, since $4^{-i-2}+\nu\le4^{-i-1}$. So within each parity the $\widetilde Y_i$ are independent, with uniform Gaussian tails. By Cauchy and Schwarz $\mathbb Ee^{\sum_i\widetilde Y_i}\le K^{J-j_0+1}$. Hence $\mathbb P(\sum_{i=j_0}^J\widetilde Y_i\ge\frac14C_0(J-j_0))\le K(Ke^{-C_0/4})^{J-j_0}$. For a large absolute $C_0$ this is less than $4^{-3J}$ if $J\ge2j_0$ is large. There are at most $4^{2J}+1$ cells, and the sum over $J$ is finite. So almost surely the failure occurs for no $j_0$.
 
 Now let $g\in\Gamma$ be a density point of $\Gamma$. By (3) there are $x_j\to0$ such that $W^g$ moves by less than $C_0\sqrt{x_j}$ on $[p,p+x_j]$. The slope of $\lambda$ does not matter for small $x_j$. With $h_j=2C_0\sqrt{x_j}$ we get $b(h_j)\ge x_j=h_j^2/4C_0^2$. Fix $n$. For large $j$ there are $g=g_0<g_1<\dots<g_n=g'$ in $\Gamma$ with $g'\in[g+h_j,g+2h_j]$ and $g_{i+1}-g_i\le4h_j/n$. By (1) $V(g)-V(g')\le n\cdot\frac2\varepsilon(4h_j/n)^2=32h_j^2/(\varepsilon n)$. By (2), since $b$ is monotone, $V(g)-V(g')\ge\frac{\varepsilon^2}8b(h_j)\ge\varepsilon^2h_j^2/(32C_0^2)$. For large $n$ this is a contradiction. So $\Gamma$ has no density point. $\square$
 
@@ -238,7 +263,7 @@ and $Y$ is independent of $(R,U)$ in the limit. Also $\lim_{\rho\to\infty}\limsu
 
 *Proof.* By Denisov's theorem the two sides of $\theta$ are independent Brownian meanders, given $\theta$. A meander is a Bessel process of dimension 3 with a density that depends on its end value only. Let $\mathcal A_\delta$ be generated by $\theta$, $W(\theta)$ and $W$ outside $(\theta-\delta,\theta+\delta)$. Given $\mathcal A_\delta$, the path inside consists of two Bessel bridges from $0$. Scaled by $r$ they converge to $R$, for every end value. The last claim holds for these bridges too. The $\sigma$-fields $\mathcal A_\delta$ generate $\sigma(W)$ as $\delta\to0$, so $Y$ may be taken $\mathcal A_\delta$-measurable. For an integer $m\ne0$, $\mathbb E[Ye^{2\pi imr\theta}\mathbb E(\Phi|\mathcal A_\delta)]\to\mathbb E\Phi(R)\cdot\lim\mathbb E[Ye^{2\pi imr\theta}]=0$, by the lemma of Riemann and Lebesgue, since $\theta$ has a density. $\square$
 
-Every $p\in\mathcal K$ with $\kappa_p>0$ is $\theta_Q$ for some rational $Q$, and with $\kappa_p<0$ the same for $-W$. So Lemma 13 applies to it, with $Y$ any bounded function of $W$ that contains the indicator $\{\theta_Q\in\mathcal K\}$. Let
+Every $p\in\mathcal K$ with $\kappa_p>0$ is $\theta_Q$ for some rational $Q$, and with $\kappa_p<0$ the same for $-W$. So Lemma 13 applies to it, with $Y$ any bounded function of $W$ that contains the indicator $\{\theta_Q\in\mathcal K\}$. For $Y$ with the factor $|\kappa_p|$: on the set $\mathcal K_\varepsilon$ of section 8 it is bounded, since $|\kappa_p|\le\frac12(p^+-p^-)\le1/\varepsilon$. In section 9 truncate $|\kappa_p|$ at a large number. The rest is small in the mean, by the same inequality and since $\sum L^3$ has bounded mean per unit length. Let
 $$\gamma=\mathbb E\min_{n\in\mathbb Z}R(n-U)<\infty .$$
 
 ## 8. Theorem H, lower half
@@ -280,18 +305,18 @@ The interchange is Fatou's lemma with the bounded majorant from (9.1).
 
 *Part 1: $m(c)\ge m_0$ or $\mathcal G^c$.* At most $\omega_{\epsilon_0}(m_0)/\theta$ in the limit, by (9.1).
 
-*Part 2: $m(c)<m_0$ and $\lambda_i=L_i+L_{i+1}<\varepsilon$.* On this part $W$ oscillates by at most $K(m_0)r^{-1/2}$ on $c$. Move $k_i$ to an end of $c$. By Lemma 8 of mesh-excess.md $G_c\le K(m_0,\epsilon_0)\lambda_ir^{-1/2}$. The chord curve of $P$ has a zero of $W-c_P$ at each knot, and energy at most $4\ell$ with high probability. For $w=4^{-k}$ an interval of the grid $w\mathbb Z$ contains at most $6$ knots with $\lambda_i\ge w$. So by Lemma 5
-$$\mathbb E\sum_{\lambda_i<\varepsilon}\lambda_i\le\sum_{w=4^{-k}\leq\varepsilon}4w\cdot6\cdot Cw^{-1/2}\ell\le C\varepsilon^{1/2}\ell .$$
+*Part 2: $m(c)<m_0$ and $\lambda_i=L_i+L_{i+1}<\varepsilon$.* On this part $W$ oscillates by at most $K(m_0)r^{-1/2}$ on $c$. Move $k_i$ to an end of $c$. By Lemma 8 of mesh-excess.md $G_c\le K(m_0,\epsilon_0)\lambda_ir^{-1/2}$. The chord curve of $P$ has a zero of $W-c_P$ at each knot, and energy at most $4\ell$ with high probability. For $w=4^{-k}$ an interval of the grid $w\mathbb Z$ contains at most $6$ knots with $\lambda_i\ge w$. Lemma 5 is stated for integer $\ell$, and $\ell=u\lceil r\rceil$ need not be one. So extend $W$ to $[0,\lceil\ell\rceil]$, and the curve by a constant. The event that the energy exceeds $4\ell$ adds at most $2\ell$ times its probability, since $\sum\lambda_i\le2\ell$. So by Lemma 5
+$$\mathbb E\sum_{\lambda_i<\varepsilon}\lambda_i\le\sum_{w=4^{-k}\leq\varepsilon}4w\cdot6\cdot Cw^{-1/2}\ell\le C\varepsilon^{1/2}\ell+o(\ell) .$$
 Part 2 is at most $K(m_0,\epsilon_0)\varepsilon^{1/2}/\theta$ in the limit.
 
-*Part 3: $m(c)<m_0$, on $\mathcal G$, and $\lambda_i\ge\varepsilon$.* Again $G_c\le K\lambda_ir^{-1/2}$. A unit interval has at most $C/\varepsilon$ such knots, and $\sum L^3$ has bounded mean per unit length. So $\sqrt r$ times this part is uniformly integrable over a random unit window, and limits in probability suffice. $\mathbb EF(P)\le f(0)\le(C+o(1))\ell$, by (9.1) and the bound for $f(1)$. So Lemma 9 applies: around a random mesh point $P\to K_0(W)$. $S$ is independent of $W$.
+*Part 3: $m(c)<m_0$, on $\mathcal G$, and $\lambda_i\ge\varepsilon$.* Again $G_c\le K\lambda_ir^{-1/2}$. A unit interval has at most $C/\varepsilon$ such knots, and $\sum L^3$ has bounded mean per unit length. So $\sqrt r$ times this part is uniformly integrable over a random unit window, and limits in probability suffice. $\mathbb EF(P)\le f(0)\le(C+o(1))\ell$, by (9.1) and the bound for $f(1)$. So Lemma 9 applies: around a random mesh point $P\to K_0(W)$. The partitions $P=P(W;S)$ depend also on $S$. This is allowed, because the limit is a function of $W^\circ$ alone. $S$ is independent of $W$, and the law of $S$ does not change under shifts by mesh points. So, seen from the random mesh point, $S$ is again independent of $W^\circ$ with the same law.
 
 One of the two bins at $k_i$ is at least $\varepsilon/2$ long. So in the limit $k_i$ is near an end $p\in K_0$ of a gap of length at least $\varepsilon/2$. There are finitely many such $p$ in a window.
 
-* *$p$ is an accumulation point of $K_0$*, say from the right. By Lemma 11 $\kappa_p=0$. All bins of $P$ in $(k_i,p+\delta_1)$ have length at most $\delta_1+o(1)$. By Lemma 3 the slopes of $P$ vary by at most $2\delta_1+o(1)$ in $(k_i,p+\delta_1)$. The mean slopes there and on the left converge to those of $c_0$. So $|\kappa_i|\le|\kappa_p|+C\delta_1+o(1)$ for every small $\delta_1$, that is $\kappa_i\to0$. Lemma 3 at $k_{i+1}$ gives $L_{i+1}L_{i+2}\ge\sqrt{2\epsilon_0}r^{-1/2}$, and $L_{i+2}\to0$. So $\sqrt rL_{i+1}\to\infty$. Move $k_i$ to an end of $c$, with a change $x$ of height, $|x|\le K(m_0)r^{-1/2}$. The cost grows by at most $2|\kappa_ix|+Cx^2(\frac1\varepsilon+\frac1{L_{i+1}})+Kr^{-5/8}=o(r^{-1/2})$.
-* *$p$ is isolated.* By Lemmas 11 and 12 $\kappa_p\ne0$, say $\kappa_p>0$, and $W(t)\le W(p)-|t-p|^{0.6}$ near $p$. Let $k_1,\dots,k_m$ be the knots of $P$ near $p$ and $d=\max|k_j-p|$. There is a mesh point $t_0$ with $|t_0-p|\le\rho/r$ and $W(p)-W(t_0)\le Yr^{-1/2}$, $Y$ tight. Replace the knots near $p$ by $t_0$. By the proof of Lemma 14 and optimality $\kappa_pd^{0.6}\le CYr^{-1/2}+Cr^{-1}\rho$. So $d\le K_Yr^{-5/6}$. Different knots have distance at least $\sqrt{2\epsilon_0}r^{-5/8}$. So $m=1$ with probability tending to $1$. Both bins at $k_i$ tend to the gaps next to $p$, and $\kappa_i\to\kappa_p$.
+* *$p$ is an accumulation point of $K_0$*, say from the right. By Lemma 11 $\kappa_p=0$. Then the left side is a gap. Choose a small $\delta_1$ with $p+\delta_1\in K_0$. There are such $\delta_1\to0$. $P$ has a knot $q$ that tends to $p+\delta_1$. Only the bins of $P$ between $k_i$ and $q$ are used, so no bin crosses the end. By Lemma 3 of mesh-excess.md their slopes differ from each other by at most $\delta_1+o(1)$. Their mean slope tends to the mean slope of $c_0$ on $[p,p+\delta_1]$, and the slope of the bin on the left tends to $s_0(p-)$. The slope of $c_0$ is continuous at $p$. So $|\kappa_i|\le C\delta_1+\sup_{[p,p+\delta_1]}|s_0-s_0(p)|+o(1)$ for every such $\delta_1$, that is $\kappa_i\to0$. Lemma 3 at $k_{i+1}$ gives $L_{i+1}L_{i+2}\ge\sqrt{2\epsilon_0}r^{-1/2}$, and $L_{i+2}\to0$. So $\sqrt rL_{i+1}\to\infty$. Move $k_i$ to an end of $c$, with a change $x$ of height, $|x|\le K(m_0)r^{-1/2}$. The cost grows by at most $2|\kappa_ix|+Cx^2(\frac1\varepsilon+\frac1{L_{i+1}})+Kr^{-5/8}=o(r^{-1/2})$.
+* *$p$ is isolated.* By Lemmas 11 and 12 $\kappa_p\ne0$, say $\kappa_p>0$, and $W(t)\le W(p)-|t-p|^{0.6}$ near $p$. Let $k_1,\dots,k_m$ be the knots of $P$ near $p$ and $d=\max|k_j-p|$. There is a mesh point $t_0$ with $|t_0-p|\le\rho/r$ and $W(p)-W(t_0)\le Yr^{-1/2}$, $Y$ tight. Replace the knots near $p$ by $t_0$. Here $P$ is optimal for $F_\varepsilon$ with the penalty $\varepsilon=\epsilon_0/r$ of section 4 of mesh-excess.md, not for $F$. The penalties of the two outer bins change by $O(1/r)$, and dropping the other knots of the cluster only removes penalties. So the proof of Lemma 14 holds up to $O(1/r)$. With optimality $\kappa_pd^{0.6}\le CYr^{-1/2}+Cr^{-1}\rho$. So $d\le K_Yr^{-5/6}$. Different knots have distance at least $\sqrt{2\epsilon_0}r^{-5/8}$. So $m=1$ with probability tending to $1$. Both bins at $k_i$ tend to the gaps next to $p$, and $\kappa_i\to\kappa_p$.
 
- For a set $S$ of cells let $M_S$ be the maximum of $W$ over the allowed points within $\rho/r$ of $p$, and $c^*$ the cell in which it is attained, if it is in the interior of a cell of $S$. Moving $k_i$ to the best allowed point for $S\setminus c$ gives
+ For a set $S$ of cells let $M_S$ be the maximum of $W$ over the allowed points within $\rho/r$ of $p$, and $c^*$ the cell in which it is attained, if it is in the interior of a cell of $S$. The knot $k_i$ is only known to be within $K_Yr^{-5/6}$ of $p$, which is more than $\rho/r$. But $W(k_i)\le M_S$ with probability close to $1$ for large $\rho$: by the last claim of Lemma 13 all points at distance between $\rho/r$ and $\delta$ from $p$ have $W(p)-W>yr^{-1/2}$, while $W(p)-M_S\le Yr^{-1/2}$. On this event, moving $k_i$ to the best allowed point for $S\setminus c$ gives
  $$G_c\le2\kappa_p\bigl(M_S-M_{S\setminus c}\bigr)+o(r^{-1/2}).$$
  This is $o(r^{-1/2})$ if $c\ne c^*$.
 
@@ -311,15 +336,43 @@ These are checks, not proofs. One core, a few seconds each. The scripts were sma
 
 *The sandwich.* 12 random paths of length 6, linear between 256 points per unit, three prices. $K_0$ and $K_s$ are the optima over mesh knots, and $Z$ is the exact zero set. Two path by path statements were tested, from which Lemma 1 follows. The best thinned set $K\subset Z(W-c_{K_0})$ costs at most $F(K_0)+M_s$. And $F(Z(W-c_{K_s}))+M_s\le F(K_s)+s|K_s|$. Both held in all 36 cases. Example with $s=0.01$: the priced optimum is $0.146$ above $F(K_0)$, and $M_s$ is $0.153$ for the curve of $K_0$ and $0.150$ for that of $K_s$. The minima are over mesh knots only, so $0.146$ is not the exact excess over the free infimum.
 
-*The constant $c^*$.* The zero set was simulated from its gaps, whose number longer than $x$ per unit of local time is Poisson with mean $\sqrt{2/\pi x}$. Gaps below a cutoff were replaced by their mean. 20 runs of local time 2000. $c^*=1.571(5),1.564(6),1.565(5),1.562(5)$ for cutoffs $0.03,0.01,0.003,0.001$. The number of bins per unit of local time was $1.302$ at the smallest cutoff. By scaling it must be $\frac56c^*=1.302$.
+*The constant $c^*$.* The zero set was simulated from its gaps, whose number longer than $x$ per unit of local time is Poisson with mean $\sqrt{2/\pi x}$. Gaps below a cutoff were replaced by their mean. 20 runs of local time 2000. $c^*=1.571(5),1.564(6),1.565(5),1.562(5)$ for cutoffs $0.03,0.01,0.003,0.001$. The number of bins per unit of local time was $1.302$ at the smallest cutoff. By scaling it must be $\frac56c^*=1.302$. The program of the referee gives $c^*=1.570(6)$ and $1.308$.
 
-*$c_P$.* With $\kappa_{\rm bin}\approx0.52\pm0.04$ ([local-model.md](local-model.md)) this gives $c_P\approx0.81\pm0.06$. The table in bin-budget.md, section 8, has $0.88$ to $0.97$ for $s$ between $0.001$ and $0.1$, and the second estimate falls from $0.94$ to $0.91$ for the smallest prices. The value $0.95$ guessed there is above the prediction. The mesh must be finer than $s^{4/3}$ for a fair test. This excludes $s\le0.001$ in that table. So the data neither confirm nor refute the number.
+*$c_P$.* These numbers are from the referee's program [loctime.cpp](../sim/fewbins/loctime.cpp), output [loctime.txt](../sim/fewbins/loctime.txt). It computes the free optimum, the priced optimum, both curves of Lemma 1 and their zero sets on the same path. The allowed knots are the places of the exact maximum and minimum of $W$ in each cell. This removes the first order loss at the kinks. The columns are $s^{-5/6}M_s$ per unit length for the two curves, with standard errors, and the density at $0$ of $W-c$ for the priced curve, with the kernel $h$ at $\tau=4^{-7}$.
 
-*$c_H$.* The values $\beta(r)=0.294,0.269,0.246,0.227$ for $r=16,64,256,1024$ (menu-plan.md) fit $0.129+0.233\,r^{-1/8}$ with errors below $0.0006$. The exponent $\frac18$ is what heuristics give: on a mesh of width $1/r$ small bins stop at length $r^{-1/4}$, and the clusters cost $r^{-5/8}$. With exponent $\frac15$ the intercept is $0.177$. With $\gamma\approx0.583$ (a simulation gave $0.585(2)$) this gives $c_H\approx0.15$ for exponent $\frac18$, and $0.21$ for $\frac15$. The measured $c(r)$ is $0.194$ at $r=1024$ (menu-plan.md) and between $0.11$ and $0.17$ at $r=16384$ (kinks.txt, ten paths, large errors). So the slow convergence has an explanation. The value is rough.
+| $s$ | lower | upper | density |
+|---|--:|--:|--:|
+| 0.1 | 0.843 (0.007) | 0.924 (0.007) | 0.468 |
+| 0.01 | 0.948 (0.011) | 0.995 (0.012) | 0.499 |
+| 0.001 | 0.983 (0.015) | 1.002 (0.015) | 0.524 |
+| $10^{-4}$ | 0.980 (0.018) | 0.982 (0.018) | 0.536 |
+| $10^{-5}$ | 0.960 (0.020) | 0.959 (0.020) | 0.534 |
+
+For $s\le10^{-4}$ the columns are not strict bounds for $s^{-5/6}(P(s)-C)$, because the curves are optimal only up to their mesh error.
+
+*The scaled excess is not monotone.* It rises to about $0.99$ near $s=10^{-3}$ and then falls. So the plateau near $0.95$ in the older table of bin-budget.md, section 8, is not the limit.
+
+*The value.* The density at $0$ of $W-c_0$ is $0.558\,(0.013)$ at $\tau=4^{-7}$ and about $0.548$ at $4^{-9}$, and it still falls. Extrapolation gives $\kappa_{\rm bin}\approx0.54\pm0.03$. No bins are counted for this. It agrees with $0.52\pm0.04$ from [local-model.md](local-model.md). So $c_P=c^*\kappa_{\rm bin}\approx0.84\pm0.05$. The errors contain a guess for the extrapolation.
+
+*The correction is positive.* For the curve of the free optimum let $L$ be the measured density at $0$. Then
+
+| $s$ | $10^{-4}$ | $10^{-5}$ | $10^{-6}$ | $10^{-7}$ | $10^{-8}$ | $10^{-9}$ |
+|---|--:|--:|--:|--:|--:|--:|
+| $s^{-5/6}M_s-c^*L$ | 0.140 | 0.121 | 0.105 | 0.088 | 0.073 | 0.061 |
+| isolated contacts per unit length | 0.48 | 0.63 | 0.80 | 0.99 | 1.29 | 1.66 |
+| the same for an Ornstein-Uhlenbeck path | 0.07 | 0.13 | 0.19 | 0.28 | 0.41 | 0.56 |
+
+The standard errors of the first row are $0.006$ to $0.017$. A contact is isolated if both gaps next to it are longer than $2.3s^{1/3}$. *Heuristic reason.* A knot with a kink is an isolated point of $Z$ (Lemma 11). It has no local time, but it separates two long gaps. So it forces one more bin and costs about $s$. After division by $s^{5/6}$ this is $+s^{1/6}$ per knot. This explains more than half of the first row. In this range the correction falls only like $s^{0.07}$ to $s^{0.09}$, because the number of isolated contacts still grows. It is $10$ to $20$ percent for $s$ between $10^{-5}$ and $10^{-2}$. So values near $0.95$ at these prices are compatible with the limit $0.84$.
+
+*A test of $c^*$ and Lemmas 6 to 8.* With a stationary Ornstein-Uhlenbeck path in place of $W-c$ the same program gives $s^{-5/6}M_s-c^*L=-0.004\,(0.005)$ at $s=10^{-9}$, and about $-0.14\,s^{1/6}$ in general.
+
+*What this does not show.* At $s=10^{-9}$ the difference in the table is still $0.06$. The simulation is consistent with the limit $0$ and does not prove it.
+
+*$c_H$.* The values $\beta(r)=0.294,0.269,0.246,0.227$ for $r=16,64,256,1024$ (menu-plan.md) fit $0.129+0.233\,r^{-1/8}$ with errors below $0.0006$. The exponent $\frac18$ is what heuristics give: on a mesh of width $1/r$ small bins stop at length $r^{-1/4}$, and the clusters cost $r^{-5/8}$. With exponent $\frac15$ the intercept is $0.177$. With $\gamma\approx0.583$ (a simulation gave $0.585(2)$) this gives $c_H\approx0.15$ for exponent $\frac18$, and $0.21$ for $\frac15$. The measured $c(r)$ is $0.194$ at $r=1024$ (menu-plan.md) and between $0.11$ and $0.17$ at $r=16384$ (kinks.txt, ten paths, large errors). So the slow convergence has an explanation. The value is rough. The referee did not test $c_H$.
 
 ## 11. Attempts that failed
 
-* **A soft renormalization inequality.** $F(s)\le F(s')(1+\text{small})$ with $F(s)=s^{-5/6}(P(s)-C)$ needs a comparison of two prices along one curve. The free curve and the priced curve are different, and there is no a priori bound for the difference. Lemma 1 avoids this, because each bound uses its own curve.
+* **A soft renormalization inequality, first form.** $A(s)\le A(s')(1+\text{small})$ with $A(s)=s^{-5/6}(P(s)-C)$ needs a comparison of two prices along one curve. The first attempt used the free curve and the priced curve. They are different, and there is no a priori bound for the difference. The proof in section 6 avoids this, because each bound uses its own curve. Section 6.1 shows that the inequality does hold. The right curve is that of the *smaller* price, used for both prices.
 * **Local problem along the parabolic curve $u$.** Adding the zeros of $W-u_s$ as knots does not lower the cost at all. The gain appears only if the heights also move to the chord. With the chord curve this is automatic.
 * **Upper bound of the lower-order terms by dropping a bias term.** Thinning $K_0$ costs $|B|^3/12-\int_B(u_0'-\bar u_0')^2$. It is not clear at first that the last term may be replaced by $\sum|g|^3/12$. It may, by the inequality of Cauchy and Schwarz.
 * **Truncating the peaks of $W$ to the mesh level.** The path stays the same on the mesh, and the free optimum of the new path is a lower bound for the mesh optimum. But then knots in the truncated parts must be moved back, at a cost that is hard to control for tiny bins. It is simpler to improve $K_r$ itself (section 8).
@@ -340,20 +393,130 @@ Points where I tried to break it.
 * **The chord curve against the parabolic curve.** Only for the formula with $\kappa_{\rm bin}$ are both needed. They have the same zero set.
 * **Sign of the kink.** $\kappa_p>0$ means that $c_0$ has a corner that points down. A greater height at $p$ lowers the cost. So $W$ must have a maximum there. In the example of mesh-excess.md, section 5, $W$ touches down between two excursions. There $\kappa_p<0$ and $W$ has a minimum.
 * **Lemma 11 at a point with accumulation on one side and a gap on the other.** The cubes on the gap side grow by order $|u|$, not $o(x)$. This is why $C_1$ must be large.
+* **Lemma 12 (3), small scales.** The first version replaced $p$ by the end of its cell on all scales. This is wrong below the size of the cell. The referee found it. On these scales the proof now uses Lévy's modulus, which holds for all $p$ at once. I checked the new proof separately: the overlap of the intervals, the number of cells, and that $C_0$ is absolute.
+* **Section 6.1, is anything hidden?** The curve $c'$ depends on $s'$ and on the whole path. Lemma 8 is uniform over curves, so this is allowed. $\ell\to\infty$ is taken for fixed $s,s'$, then $s'\to0$ for fixed $s$, then $s\to0$. $e(s)$ is uniform in $s'<s$, because $\omega(N_0,\rho)$ is used only for $\rho\le\sigma$. The excess of $K'$ over $\inf F$ is not small compared with $s'^{5/6}\ell$. It enters as $P(s')-C$, and after division by $s^{5/6}$ it has the factor $(s'/s)^{5/6}$.
 * **Lemma 12, the density argument.** (1) is used at $g_{i+1}$ and leads to $g_i$. Both are in $\Gamma$. (2) is used only at $g$, with $h=g'-g$. The points $a,b$ do not change with $g$, because $\psi$ vanishes near them.
 * **The range between $\rho/r$ and $r^{-5/6}$.** The bound $|t-p|^{0.6}$ says nothing about heights of order $r^{-1/2}$ there. The last claim of Lemma 13 covers it.
 * **Wild cells.** Part 1 uses that the bound in mesh-excess.md is a sum over $m$ with a convergent series. I read steps 5 to 7 there again with $\epsilon_0/r$ in place of $1/(2r)$.
 
 **The weakest points**, in this order.
 
-1. *Section 9 depends on the proof of section 4.4 of mesh-excess.md with changed parameters.* That proof was refereed for the old parameters. The upper bound in Lean has another proof, so Lean does not cover this use. A referee should check (9.1).
-2. *Lemma 12.* It is new and delicate, and only needed for the upper half of H.
+1. *Section 9 depends on the proof of section 4.4 of mesh-excess.md with changed parameters.* The referee went through that section with the new parameters and confirms (9.1). The upper bound in Lean has another proof, so Lean does not cover this use.
+2. *Lemma 12.* It is new and delicate, and only needed for the upper half of H. The referee checked it, and the repair of (3) follows the report.
 3. *Lemma 2.* It is the engine of Theorem P. The counting of active leaves is the step to check.
-4. *Uniqueness of the ground state* (Q1). Both theorems use it. It is refereed, not in Lean.
+4. *Uniqueness of the ground state* (Q1). Theorem H and the formula for $c_P$ use it. Theorem P does not, by section 6.1. It is refereed, not in Lean.
 
 ## 13. What remains open
 
-* A second reader, for all of this note.
-* Rates of convergence. The heuristic next term in H is of relative order $r^{-1/8}$. For P I have no candidate.
-* Good values of $\kappa_{\rm bin}$, $\beta$, $c_P$, $c_H$.
+* A second reader for section 6.1, section 14 and the repaired passages.
+* Rates of convergence. The heuristic next term in H is of relative order $r^{-1/8}$. For P the candidate is the isolated contacts of section 10: a positive term of order $s^{1/6}$ times their number per unit length, which still grows in the range of the simulation.
+* Good values of $\beta$ and $c_H$, and better ones of $\kappa_{\rm bin}$ and $c_P$.
 * M10 of menu-plan.md, where $G/T\to\infty$ together with $n$. Theorem H does not give it.
+
+## 14. Corollaries
+
+$f\in H^1[0,1]$ is a density that is not uniform, $T=n^{1/3}$ and $O=C\int(f|f'|)^{2/3}$. The referee confirmed the constant in Corollary B and that Theorem H is (H). The proofs below, and part 4 of Corollary A, were not refereed.
+
+### 14.1 The best long menu
+
+A menu with $\lfloor\lambda T\rfloor$ cells and density $\rho$ has the limit risk $n^{-2/3}R(\lambda,\rho)$, with $R(\lambda,\rho)=\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$ and $\theta=(f'^2/f)^{1/3}$ ([menu-plan.md](menu-plan.md)). Let $J=\int f^{1/3}|f'|^{2/3}$ and $\rho_s=f^{1/3}|f'|^{2/3}/J$. The densities $\rho\ge0$ have $\int\rho\le1$.
+
+**Corollary A.** With $c_H=2\gamma\beta$ and no further hypothesis:
+
+1. For every choice $\rho_\lambda$, $\liminf_{\lambda\to\infty}\sqrt\lambda\,(R(\lambda,\rho_\lambda)-O)\ge c_HJ^{3/2}$.
+2. $(1-\lambda^{-1/2})\rho_s+\lambda^{-1/2}$ attains this. So $\inf_\rho R(\lambda,\rho)-O\sim c_HJ^{3/2}\lambda^{-1/2}$.
+3. A fixed density $\rho\ne\rho_s$ has a strictly larger lower limit.
+4. If $\sqrt\lambda\,(R(\lambda,\rho_\lambda)-O)\to c_HJ^{3/2}$, then $\rho_\lambda\to\rho_s$ in $L^1$. So the best density $\rho_\lambda$ of a menu tends to the score weight.
+
+*Proof.* Theorem H is hypothesis (H), that is `PhiLaw` $c_H$, with $c_H>0$. So 1, 2 and 3 are `score_lower`, `score_attains` and `score_unique` of [ScoreWeight](../lean/ScoreWeight/Main.lean), or [score-knots.md](score-knots.md), Theorem 11. The reason is short. Let $b=f^{1/2}|f'|=(J\rho_s)^{3/2}$. For fixed $\rho$, $\sqrt\lambda(f|f'|)^{2/3}(\varphi(\lambda\rho/\theta)-C)\to c_Hb\rho^{-1/2}$, and pointwise
+$$b\rho^{-1/2}+\tfrac12J^{3/2}\rho=J^{3/2}\rho_s\bigl(\tfrac32+g(\rho/\rho_s)\bigr),\qquad g(x)=x^{-1/2}+\tfrac x2-\tfrac32\ge0,\tag{14.1}$$
+with $g(x)=0$ only for $x=1$. Integrate and use $\int\rho\le1$.
+
+For 4 let $\kappa<c_H$. There is $M$ with $\varphi(r)-C\ge\kappa(r+M)^{-1/2}$ for all $r>0$ (`PhiLaw.low`). Let $D_m=\{\theta\le m\}$ and $\tilde\rho=\rho_\lambda+M\theta/\lambda$. Then by (14.1) on $D_m$
+$$\sqrt\lambda\,(R(\lambda,\rho_\lambda)-O)\ge\kappa\int_{D_m}b\tilde\rho^{-1/2}\ge\kappa J^{3/2}\Bigl(\tfrac32\int_{D_m}\rho_s+\int_{D_m}\rho_sg(\tilde\rho/\rho_s)-\tfrac12-\frac{Mm}{2\lambda}\Bigr).$$
+So $\limsup_\lambda\int_{D_m}\rho_sg(\tilde\rho/\rho_s)\le\frac{c_H}\kappa-1+\frac32\int_{D_m^c}\rho_s$. Here $\tilde\rho$ depends on $\kappa$ through $M$, but $\tilde\rho-\rho_\lambda\to0$ uniformly on $D_m$. $g$ is bounded below by a positive number away from $1$. So for each $\epsilon>0$ and $m_0\le m$ the $\rho_s$-measure of $D_{m_0}\cap\{|\rho_\lambda/\rho_s-1|>\epsilon\}$ has an upper limit of at most $C_\epsilon(\frac{c_H}\kappa-1+\frac32\int_{D_m^c}\rho_s)$. Let $\kappa\to c_H$ and $m\to\infty$, then $m_0\to\infty$. So $\rho_\lambda\to\rho_s$ in measure on $\{\rho_s>0\}$. Since $\int\rho_s=1\ge\int\rho_\lambda$, this gives $L^1$ (Scheffé). $\square$
+
+### 14.2 Few bins
+
+$G(\lambda)$ is the limit of $n^{2/3}L_K$ with $K=\lfloor\lambda T\rfloor$ bins, $G(\infty)=O$, and $m_\lambda$ is the density of the bins ([bin-budget.md](bin-budget.md), sections 1 and 7). $Q=\int|f'|^{2/3}f^{-1/6}$ over $\{f>0\}$.
+
+**Corollary B.** Let $Q<\infty$. As $\lambda\to\infty$
+$$\lambda^5\bigl(G(\lambda)-G(\infty)\bigr)\to\frac{5^5}{6^6}\,c_P^6\,Q^6,\qquad\frac{m_\lambda}\lambda\to\frac{|f'|^{2/3}f^{-1/6}}Q\ \text{ in }L^1 .$$
+
+*Proof.* Let $w=|f'|^{2/3}f^{-1/6}$, $a=c_PQ>0$ and $k(t)=G^*(t)-G^*(0)=\int(f|f'|)^{2/3}(P(t/f)-C)$. Since $(f|f'|)^{2/3}f^{-5/6}=w$, the integrand divided by $t^{5/6}$ tends to $c_Pw$ by Theorem P. It is at most $C'w$ by (3) of bin-budget.md. So $k(t)=(a+o(1))t^{5/6}$ as $t\to0$, and $k(t)\le C'Qt^{5/6}$ for all $t$. Put $t=\lambda^{-6}v$:
+$$\lambda^5(G(\lambda)-G(\infty))=\sup_{v\ge0}\bigl(\lambda^5k(\lambda^{-6}v)-v\bigr).$$
+Only $v\le(C'Q)^6$ matters. There $\lambda^5k(\lambda^{-6}v)\to av^{5/6}$ uniformly. So the supremum tends to $\sup_v(av^{5/6}-v)=\frac{5^5}{6^6}a^6$, and the maximizers $v_\lambda$ tend to $(\frac56a)^6$.
+
+$P$ is concave, so Theorem P gives $P'(s)\sim\frac56c_Ps^{-1/6}$ as $s\to0$, for one-sided derivatives too. Let $t_\lambda=\lambda^{-6}v_\lambda$. With $\theta f^{1/6}=w$ almost everywhere
+$$\frac{m_\lambda}\lambda=\frac\theta\lambda P'\Bigl(\frac{t_\lambda}f\Bigr)=(1+o(1))\,\tfrac56c_P\,v_\lambda^{-1/6}\,w\to\frac wQ .$$
+Both sides have integral $1$. So the convergence is in $L^1$ (Scheffé). $\square$
+
+### 14.3 The least number of bins for a tolerance
+
+Let $\ell(\delta)$ be `needL f δ` in [Tolerance](../lean/Tolerance/Needed.lean). It is the solution of $G(\ell)=O+\delta$. For fixed $\delta>0$ the least number of bins with loss at most $L_*+\delta n^{-2/3}$, divided by $n^{1/3}$, tends to $\ell(\delta)$ (`needed_sure`).
+
+**Corollary C.** Let $Q<\infty$. As $\delta\to0$
+$$\delta^{1/5}\ell(\delta)\to\frac5{6^{6/5}}\,(c_PQ)^{6/5}\approx0.582\,(c_PQ)^{6/5}.$$
+
+*Proof.* $\ell(\delta)\to\infty$ as $\delta\to0$ (`needL_top`). By Corollary B $\delta\,\ell(\delta)^5=\ell(\delta)^5(G(\ell(\delta))-O)\to\frac{5^5}{6^6}(c_PQ)^6$. Take the fifth root. $\square$
+
+With $c_P\approx0.84\pm0.05$ the constant is $(0.47\pm0.04)\,Q^{6/5}$. If $Q=\infty$, then $\delta^{1/5}\ell(\delta)\to\infty$ (`needL_slow`).
+
+### 14.4 A fixed sample size
+
+**The corollaries hold only after $n\to\infty$.** $R(\lambda,\rho)$, $G(\lambda)$, $m_\lambda$ and $\ell(\delta)$ are limits in $n$ for fixed $\lambda$, $\rho$ or $\delta$. Then $\lambda\to\infty$ or $\delta\to0$. For a fixed $n$ they say nothing.
+
+* *What holds for large $n$.* Fix $\varepsilon$ and one large $\lambda$ (or one small $\delta$). For $n\ge n_0(f,\lambda,\varepsilon)$ the loss, the bin density or the number of bins is within a factor $1\pm\varepsilon$ of the formula, with high probability. For the loss this means the factor for the excess over $O$. No bound for $n_0$ is known.
+* *A diagonal sequence.* So there are $\lambda_n\to\infty$ and $\delta_n\to0$ for which the formulas hold along $n$. They may have to move very slowly, depending on $f$. No rate is proved.
+* *The order of the limits matters.* By Theorem B of [sharp-count-lean.md](sharp-count-lean.md) all histograms with loss close enough to $L_*$ have at most a multiple of $n^{2/3}$ occupied bins, with probability tending to $1$. Neighbouring empty bins can be merged. So for $\lambda\ge C(f)n^{1/3}$ $L_K=L_*$, and the excess is $0$, not of order $\lambda^{-5}$. So Corollary B is false if $\lambda$ grows that fast.
+* *Joint limits.* For menus this is M10 of menu-plan.md. It is open. The menu of all multiples of $1/n^{2/3}$ is not covered.
+
+## 15. What Lean would need
+
+Nothing in this note is in Lean. In Lean already are the *orders* (`priceP_order`, `mesh_excess_order`) and Corollary A, 1 to 3, with (H) as hypothesis. The uniqueness of the ground state is not in Lean. It needs a Brownian path on the line, closed random sets and an almost sure statement. Mathlib has the definition of a Brownian motion here (`IsBrownianReal`), but I found no proof that one exists.
+
+The line numbers below are guesses for finished Lean. The plan for `Budget` guessed 3200 lines, and the folder has 7339. I have tried to include such a factor.
+
+### 15.1 Theorem P: no uniqueness is needed
+
+Section 6.1 avoids the ground state, the local limit, and any compactness. It does not even need uniqueness of the local time along subsequences. The same curve serves for both prices, so its unknown local time cancels. Rigidity is not needed either. All statements are about finite Gaussian chains, with the mesh width $d\to0$ first for fixed prices.
+
+| | Part | Lines | Risk |
+|---|---|--:|---|
+| P1 | Lemma 1 on a mesh. Zeros of $W-c$ become sign changes, with an error that vanishes as $d\to0$ for fixed $s$ | 700 | medium |
+| P2 | $M_s$, (4.1), the constant $c^*$, Lemma 7 without inverse local times. On a mesh $\mathbb E\lvert x+S\rvert-\lvert x\rvert$ is still exactly the mean of a sum of local terms (compare `Count/Tanaka`) | 1200 | high |
+| P3 | Lemma 2 for general functionals: leaves, lists, tail bound for one list. Models are `Count/ListedTail`, `Count/Entropy`, `Count/Bernstein`, which treat Poisson sign tests | 1200 | high |
+| P4 | Lemmas 3 to 5 | 900 | medium |
+| P5 | Lemma 8 with (4.2) | 900 | medium |
+| P6 | (6.1) and the limit | 400 | low |
+
+The sum is about 5300 lines. I would expect between 4500 and 7500. The formula $c_P=c^*\kappa_{\rm bin}$ is not included. Lean has the constant $\kappa$ of the bin count, but it is defined through the parabolic curve, and here the chord curve appears.
+
+*A cheap first step.* State `PriceLaw c`: $s^{-5/6}(P(s)-C)\to c$ as a hypothesis, and prove Corollaries B and C from it, as `ScoreWeight` does for (H). About 400 lines, low risk. Corollary A, part 4, is about 200 lines more.
+
+### 15.2 The lower half of Theorem H: rigidity can replace the ground state
+
+The trick of section 6.1 does not work here. The gain at a kink is $2|\kappa_p|a_p$, where $a_p$ is the missed height at the scale $1/r$. The proof needs that $a_p$ is independent of $\kappa_p$ in the limit. If there were several ground states, $K_r$ could choose among them by looking at the $a_p$. So some form of uniqueness is needed.
+
+But a finite form is enough, and most of it is in `SharpCount`:
+
+**(R)** *For $\sigma,\vartheta>0$ there are $x,d_0,M_0>0$ such that for chains of length $M\ge M_0$ and mesh $d\le d_0$: for all pairs of partitions with excess at most $xM$, the places where their chord curves differ by more than $\sigma$ have total length at most $V$, with $\mathbb EV\le\vartheta M$.*
+
+*Sketch.* This is the proof of `rigidity` without the tilt. The shift argument (`slope_compare`, `second_mean`) shows that the mean slopes agree on short cells. `close_knots` and `itp_close` then show that the curves agree on good windows (`window_prob`). `pin_cut` cuts the chain into blocks, so that a small total excess is small on most blocks. The theorem `rigidity` itself speaks only about tube mass, so (R) must be extracted from the lemmas. I have not written out this proof.
+
+*The route.* Fix a coarse mesh $1/r_0$ and let $r\gg r_0$. Compare $K_r$ with the optimum $K_{r_0}$ on the coarse mesh. By (R) and `inner_knot` they have nearly the same curve, bins and slopes at most kinks of $K_{r_0}$. And $K_{r_0}$ depends only on $W$ at the coarse mesh points. The path inside the coarse cells is a set of independent bridges, given these values. So $a_p$ is asymptotically independent of the kinks of $K_{r_0}$, with no measurable selection. The result is $\liminf\sqrt r(\varphi(r)-C)\ge2\gamma\beta_*$, where $\beta_*$ is the limit, as $\varepsilon\to0$, of the upper limit in $r_0$ of the mean kink sum of $K_{r_0}$ over the knots with a kink and two neighbours of size at least $\varepsilon$. On paper $\beta_*=\beta$, by Lemma 9.
+
+| | Part | Lines | Risk |
+|---|---|--:|---|
+| H1 | (R) from the parts of `rigidity` | 600 | medium |
+| H2 | Bins and slopes of $K_r$ and $K_{r_0}$ agree at most kinks | 500 | medium |
+| H3 | Lemmas 10 and 11 in finite form: near a kink the path is below a cone | 1100 | high |
+| H4 | The path at a maximum: the constant $\gamma$, and independence of the coarse mesh | 1200 | high |
+| H5 | Lemma 14 on a mesh. Models are `MeshExcess/LowerGain` and `LowerSwap` | 400 | low |
+| H6 | Sum over the kinks, truncation, limits | 500 | medium |
+
+The sum is about 4300 lines. I would expect between 4000 and 7000.
+
+*This half alone gives no limit.* It is an explicit lower bound. (H) needs also the upper half. That half uses Lemma 12, whose proof varies the height of the path for the exact ground state, and section 4.4 of mesh-excess.md, which is not the proof used in Lean. I have no finite form of Lemma 12, and I give no estimate for it.
+
+**Order.** First the 400 lines for Corollaries B and C. Then Theorem P. It is self-contained and gives a full limit. The lower half of H should wait until there is a plan for the upper half.

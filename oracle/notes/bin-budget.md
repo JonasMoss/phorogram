@@ -13,7 +13,7 @@ In Lean already: $n^{2/3}EL_*\to C\int(f|f'|)^{2/3}$ ([SharpRisk](../lean/SharpR
 | (3) small prices | **in Lean**, both sides (`priceP_order`) |
 | (4) order $\lambda^{-5}$ | **in Lean** (`budget_order`, `budget_slow`, and `budgetQ_of_pos`, `budgetQ_of_variation`, `budgetQ_of_pieces`, `exists_budgetQ_top` for $Q$). The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
 | (5) $\lambda\to0$ | **in Lean** (`budget_small`) |
-| (6) allocation | the exact density of bins is **in Lean** (`bins_place`). Its order is proved on paper. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ is conditional |
+| (6) allocation | the exact density of bins is **in Lean** (`bins_place`). Its order is proved on paper. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ for large $\lambda$ is proved on paper if $Q<\infty$ ([limit-constants.md](limit-constants.md), Corollary B) |
 | $s^{-5/6}(P(s)-C)$ converges | [proof on paper](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent |
 
 **Changes to the conjectures.**
@@ -37,7 +37,7 @@ $$G^*(t)=\int_0^1h_t\,dx,\qquad G(\lambda)=\sup_{t\ge0}\big(G^*(t)-\lambda t\big
 3. There are universal $0<c\le C'$ with $cs^{5/6}\le P(s)-C\le C's^{5/6}$ for $0<s\le1$. The upper bound holds for all $s>0$.
 4. $G(\infty):=C\int(f|f'|)^{2/3}$ is the limit of $n^{2/3}EL_*$. With universal $c,C'>0$: $\ G(\lambda)-G(\infty)\le C'Q^6\lambda^{-5}$ for all $\lambda>0$. If $Q<\infty$, then $G(\lambda)-G(\infty)\ge cQ^6\lambda^{-5}$ for $\lambda\ge\lambda_0(f)$. If $Q=\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\infty$. The case $Q=\infty$ occurs in $H^1$.
 5. With $I_1=\int|f'|^{2/3}$: $\ I_1^3/(12\lambda^2)\le G(\lambda)\le I_1^3/(12\lambda^2)+C(f)$ for all $\lambda>0$. So $\lambda^2G(\lambda)\to I_1^3/12$ as $\lambda\to0$.
-6. Near-optimal histograms with budget $\lambda T$ have about $T\int_u^vm_\lambda$ bins in $[u,v]$, where $m_\lambda=(f'^2/f)^{1/3}P'(t/f)$ and $t$ maximizes $G^*(t)-\lambda t$. Section 7 has the precise statement and the conditional formula.
+6. Near-optimal histograms with budget $\lambda T$ have about $T\int_u^vm_\lambda$ bins in $[u,v]$, where $m_\lambda=(f'^2/f)^{1/3}P'(t/f)$ and $t$ maximizes $G^*(t)-\lambda t$. Section 7 has the precise statement and the formula for large $\lambda$.
 
 **Notation.** $\Phi_t=\inf_B(nL(B)+t|B|)$, so $\Phi_0=nL_*$. *Sure* means that the exceptional set has probability at most $C/n^2$. $F$ is the distribution function of $f$. The *gap* of a partition with histogram $H$ is
 $$g_B(x)=n\Big(P_n[0,x)-\int_0^xH\Big).$$
@@ -253,9 +253,9 @@ The other bins with left end in $[u,v)$ begin in one of the two blocks that cont
 $$m_\lambda\le C't^{-1/6}|f'|^{2/3}f^{-1/6}\ \text{everywhere},\qquad m_\lambda\ge ct^{-1/6}|f'|^{2/3}f^{-1/6}\ \text{where }f\ge t.$$
 If $Q<\infty$ and $\lambda\ge\lambda_0(f)$, integration gives $c(Q/\lambda)^6\le t\le C'(Q/\lambda)^6$. So $m_\lambda$ lies between $c$ and $C'$ times $\lambda|f'|^{2/3}f^{-1/6}/Q$ where $f\ge t$.
 
-**The shape (conditional).** Suppose that $s^{-5/6}(P(s)-C)\to c_0$ as $s\to0$, and $Q<\infty$. $P$ is concave, so $P'(s)\sim\frac56c_0s^{-1/6}$. By dominated convergence with the bound $P'(s)\le C's^{-1/6}$, as $\lambda\to\infty$
+**The shape.** By [limit-constants.md](limit-constants.md), Theorem P, $s^{-5/6}(P(s)-C)\to c_0$ as $s\to0$, and $Q<\infty$. $P$ is concave, so $P'(s)\sim\frac56c_0s^{-1/6}$. By dominated convergence with the bound $P'(s)\le C's^{-1/6}$, as $\lambda\to\infty$
 $$\frac{m_\lambda}\lambda\to\frac{|f'|^{2/3}f^{-1/6}}Q\ \text{ in }L^1,\qquad\lambda^5\big(G(\lambda)-G(\infty)\big)\to\frac{5^5}{6^6}c_0^6\,Q^6 .$$
-The convergence for $s\to0$ is not proved here. By (3), $0<c_0<\infty$ if it exists. The heuristic reason is that near the optimum, on the scale $s^{1/3}$, only the paths near the zeros of the gap matter. They look like Brownian motion with a parabola, and the picture is the same on all small scales.
+The convergence for $s\to0$ is proved in [limit-constants.md](limit-constants.md), with $c_0=c_P$. The heuristic reason is that near the optimum, on the scale $s^{1/3}$, only the paths near the zeros of the gap matter. They look like Brownian motion with a parabola, and the picture is the same on all small scales.
 
 ## 8. Numbers
 
@@ -270,7 +270,12 @@ The simulation in [sim/fewbins](../sim/fewbins/fit.txt) has the price $s$, the n
 | 0.1 | 1.007 | 0.0313 | 0.90 | 0.82 | 0.03 |
 | 1 | 0.529 | 0.2063 | 0.74 | 0.64 | 0.01 |
 
-If $s^{-5/6}(P(s)-C)\to c_0$, columns four and five both tend to $c_0$ and $er^5\to5^5c_0^6/6^6$. The value $er^5\approx0.05$ for $1.7\le r\le2.1$ corresponds to $c_0\approx0.95$. This agrees with both columns. The first row is not reliable. The mesh is finite, so the number of bins is too small at small prices, and $e$ has only one digit. The gain formula of Lemma 5, Lemma 7 and the supremum in part 5 were checked numerically.
+If $s^{-5/6}(P(s)-C)\to c_0$, columns four and five both tend to $c_0$ and $er^5\to5^5c_0^6/6^6$. The value $er^5\approx0.05$ for $1.7\le r\le2.1$ would give $c_0\approx0.95$, and columns four and five are near this value. **This plateau is not the limit.** The limit exists ([limit-constants.md](limit-constants.md)), and the estimate is $c_0=c_P\approx0.84\pm0.05$.
+
+* *The first row has a mesh error.* The mesh is finite, so the number of bins is too small at small prices, and $e$ has only one digit. A finer program ([loctime.txt](../sim/fewbins/loctime.txt)) gives $0.957$ in place of $0.88$ at $s=0.001$, and $0.983$ to $1.002$ without the ends of the interval. So the fall from $0.97$ to $0.88$ in this table is not the approach to the limit.
+* *The scaled excess is not monotone.* In the finer runs it rises to about $0.99$ near $s=10^{-3}$ and then falls slowly. The correction to the limit is positive and is $10$ to $20$ percent for $s$ between $10^{-5}$ and $10^{-2}$ (limit-constants.md, section 10).
+
+The gain formula of Lemma 5, Lemma 7 and the supremum in part 5 were checked numerically.
 
 ## 9. Check of the proof
 
