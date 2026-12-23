@@ -169,6 +169,15 @@ theorem live_measurable (n : ℕ) : MeasurableSet {p : ℝ × (ℕ → ℝ) | Li
 theorem firstUp_measurable : Measurable fun p : ℝ × (ℕ → ℝ) => firstUp p.1 p.2 := by
   sorry
 
+/-- In stage 9 the threshold m and the end x are functions of the outside. -/
+theorem passErr_measurable (n : ℕ) :
+    Measurable fun p : (ℝ × ℝ) × (ℕ → ℝ) => passErr p.1.1 p.1.2 n p.2 := by
+  sorry
+
+theorem lastErr_measurable (n : ℕ) :
+    Measurable fun p : (ℝ × ℝ) × (ℕ → ℝ) => lastErr p.1.1 p.1.2 n p.2 := by
+  sorry
+
 theorem passErr_integrable (m x : ℝ) (n : ℕ) : Integrable (passErr m x n) gaussLaw := by
   sorry
 
@@ -186,6 +195,11 @@ theorem pass_mean : ∃ K : ℝ, 0 < K ∧ ∀ (n : ℕ) (x m : ℝ), 0 ≤ m �
     |∫ g, loss 0 m (bridge n x g) n ∂gaussLaw -
         gammaTwo * gaussLaw.real {g | Live m (bridge n x g) n}| ≤
       K * ∫ g, passErr m x n g ∂gaussLaw + ∫ g, lastErr m x n g ∂gaussLaw := by
+  sorry
+
+/-- The second moment of the error. Stage 9 uses it for the windows that are not calm. -/
+theorem passErr_sq : ∃ K : ℝ, 0 < K ∧ ∀ (n : ℕ) (x m : ℝ), 0 ≤ m →
+    ∫ g, (passErr m x n g)^2 ∂gaussLaw ≤ K * (1 + |x| / n)^2 := by
   sorry
 
 /-- **Lemma 7, the windows that are not firm.** The even times stay below m + a. -/
