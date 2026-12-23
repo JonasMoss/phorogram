@@ -55,6 +55,10 @@ example {θ : ℝ} (hθ : 0 < θ) : psi θ ∈ Ioc (0:ℝ) 1 := psi_mem hθ
 #print axioms score_placement
 #print axioms mixed_l1
 #print axioms uniform_loss
+#print axioms best_placement
+#print axioms exists_best
+#print axioms sharpC_lt_phi
+#print axioms placement_glb
 
 /-- Knots with density (1-ε) f^{1/3}|f'|^{2/3}/J + ε. -/
 example {ε : ℝ} (h : H1Density f) (hl : 0 < l) (h0 : 0 < ε) (h1 : ε ≤ 1)
