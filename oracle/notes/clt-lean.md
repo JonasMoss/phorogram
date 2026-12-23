@@ -1,6 +1,6 @@
 # The variance and the normal limit of the bin count in Lean
 
-**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. The later part, `count_clt` (section 10), is proved from one hypothesis, `WindowNear` (Lemma 12 in probability): this is `count_clt_near` in `CountClt/LimitVar`. Open is only that lemma.
+**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. The later part, `count_clt` (section 10), is proved from one hypothesis, `WindowNear` (Lemma 12 in probability): this is `count_clt_near` in `CountClt/LimitVar`. `count_clt_pieces_near` in `CountClt/LimitPieces` is the same for finitely many smooth pieces (section 10.6). Open is only that lemma.
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [variance-all.md](variance-all.md) = [A], [sharp-count-lean.md](sharp-count-lean.md) = [S], [referee report](../reviews/clt-lean-referee.md) = [Ref].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.
@@ -444,6 +444,17 @@ Let $\vartheta\to0$. The limits exist and are unique. This defines $a_L,v_L$. If
 Let $H(x)=\int_0^x(f'^2/f)^{1/3}$, and cut $[0,1]$ into $K\sim H(1)n^{1/3}/L$ windows of equal $H$ length. Each has $L+o(1)$ units, uniformly. Their probabilities are not equal, but lie between $\frac cK$ and $\frac CK$. This is enough for section 8. By Proposition 12 and $\sum_aN_0(z_a)L\to n$ (Riemann sum)
 $$V\to\frac{v_L}L,\qquad\varrho\to0,\qquad\text{so }w\to\frac{v_L}L .$$
 By (8.4) $\limsup_n|\sigma_n-\sqrt{v_L/L}|\le\sqrt{C_f/L}$ for every $L$. So $\sqrt{v_L/L}$ is Cauchy, and $\operatorname{Var}_nm/n\to v:=\lim v_L/L$. The numbers $v_L$ do not depend on $f$, on the sign of $f'$, or on the choice of $m^\pm$, so $v$ does not either. By M4 $v>0$. $\square$
+
+### 10.6 Finitely many smooth pieces
+
+> **Theorem [L: `count_clt_pieces_near`, from `WindowNear`].** Let $f$ be a positive density on $[0,1]$, and let $[0,1]$ be a union of finitely many closed intervals such that on each of them $f$ is $C^1$ with $f'\ne0$. Then $\operatorname{Var}m/n\to v$ for both extreme counts, with the same $v$ as before.
+
+The slope may jump and change its sign at the breaks, as for a tent. The proof has four steps.
+
+1. *Change of units* [L: `Zoomed`]. Let $nf(x)=n's\,\varphi(t+sx)$ for $x\in[c,d]$. Then the problem $(f,n)$ on $[c,d]$ is the problem $(\varphi,n')$ on the image: the counts of all windows are the same, and the moved data have the same law in the Poisson model. Here $n'=n$.
+2. *A short part of a piece is a part of a density in the old class* [L: `exists_zoom`]. If $f$ increases on $[c,d]$, take a large $s$ and put $\varphi(y)=\frac1sf(c+\frac ys)$ for $y\le s(d-c)\le\frac12$. There $\varphi$ is small. After that $\varphi'$ grows such that the mass is 1. If $f$ decreases, reflect. A density of the old class that equals $f$ near a window, without a change of units, does not always exist: near the top of a high tent its mass would be above 1.
+3. *Long windows* [L: `LongClose`]. For every $\vartheta>0$ and all windows of at least $A(\vartheta)n^{-1/3}$ and at most $Bn^{-1/3}$ in length, $|\operatorname{Var}-v\,\mathbb E\nu|\le\vartheta\,\mathbb E\nu$ and $|\operatorname{Cov}|\le\vartheta\,\mathbb E\nu$ for large $n$, where $\nu$ is the number of observations in the window. This holds for all windows that contain none of finitely many points: the breaks and the ends of the short parts.
+4. *The sum* [L: `grid_close`]. At most one window of the grid contains a given point. By the envelope such a window adds $O(n^{2/3})$ to the variance and $O(n^{5/6})$ to the covariance. Both are $o(n)$.
 
 ## 11. Changes, and remarks
 

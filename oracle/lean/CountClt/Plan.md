@@ -11,3 +11,5 @@
 8. `wave_few` and `exists_windows` (Wave) are the inputs of 13c. `Moments.add`, `.tree`, `.const` handle moments.
 9. `normal_limit` and `var_order` (NormalLimit) are for any statistic and any sequence of laws. They can be used for other counts.
 10. For a larger class of densities prove `Regular`, `HasCutter` and `VarianceLow`, and use `count_normal_of` (Normal).
+11. `count_clt_pieces_near` (LimitPieces) is the limit of Var m/n for finitely many smooth pieces, from `WindowNear`. The number v is the one of `count_clt_near`, since a sloped C¹ density is the case of one piece (`PieceSmooth.of_sloped`).
+12. `Zoomed` (LimitZoom) is the change of units n f(x) = n' s φ(t + s x). It is stated for two sample sizes, so it serves also section 4.1 of `oracle/notes/clt-class-lean.md` (s = k, n' = n/k). `Zoomed.law` takes statistics with values in any space, so a row of windows goes over at once.

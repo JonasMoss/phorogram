@@ -73,3 +73,13 @@ import CountClt
 #print axioms OracleCount.CLT.window_var_of
 #print axioms OracleCount.CLT.count_clt_of
 #print axioms OracleCount.CLT.count_clt_near
+#print axioms OracleCount.CLT.Zoomed.winCounts_eq
+#print axioms OracleCount.CLT.Zoomed.law
+#print axioms OracleCount.CLT.Zoomed.var
+#print axioms OracleCount.CLT.Zoomed.cov
+#print axioms OracleCount.CLT.exists_zoom
+#print axioms OracleCount.CLT.grid_close
+#print axioms OracleCount.CLT.PieceSmooth.of_sloped
+#print axioms OracleCount.CLT.pieceSmooth_tent
+#print axioms OracleCount.CLT.count_clt_pieces_of
+#print axioms OracleCount.CLT.count_clt_pieces_near
