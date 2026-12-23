@@ -104,3 +104,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "MenuLower"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FewKnots"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SplineSure"
+srcDir = "oracle/lean"
