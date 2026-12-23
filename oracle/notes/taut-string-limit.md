@@ -1,6 +1,6 @@
 # The loss of the taut string histogram
 
-*Proof by an AI agent. A second agent has not read it yet.*
+*Proof by an AI agent. A [second agent](../reviews/taut-string-limit-referee.md) refereed it and found it correct. Its small repairs are made and were not reread. No human has checked it.*
 
 The background is in [taut-string.md](taut-string.md).
 
@@ -30,7 +30,8 @@ The oracle has the limit $C\int(f|f'|)^{2/3}$ with $C\approx0.22$. So the taut s
 1. *It is a penalized histogram.* $s$ minimizes $\frac12\int g^2-\int g\,dF_n+\varepsilon\operatorname{TV}(g)$ over functions of bounded variation with $g(x)=\max\{g(x-),g(x+)\}$. *Proof.* Let $H=S-F_n$. Then $H(0)=H(1)=0$, and integration by parts gives $\int gs-\int g\,dF_n=\int g\,dH=-\int H\,dg\ge-\varepsilon\operatorname{TV}(g)$. Here $H(x-)\le\varepsilon$ is used where $g$ jumps up, and $H(x)\ge-\varepsilon$ where it jumps down. There is equality for $g=s$, since $s$ goes up only on the upper wall and down only on the lower wall. So the criterion at $g$ is at least $\frac12\int g^2-\int gs\ge-\frac12\int s^2$, which is its value at $s$. $\square$ The histogram $h$ is the refit without the shrinkage. The rule for an observation at an edge is the maximum in the criterion.
 2. *No constant has to be chosen.* $\varepsilon=cn^{-1/2}$ works for every $c>0$, and so does $\varepsilon=n^{-3/5}$. The string need not find the right number of modes.
 3. *The Grenander estimator $\hat f$ of a decreasing density with $f(0)>0$ has infinite risk*, since $\int\hat f^2\ge1/(n^2X_{(1)})$. The tube removes this. In a stretch around a point where $s\ge v$, that ends inside $(0,1)$ on some side, there are at least $\varepsilon n$ observations.
-4. For $\varepsilon=Kn^{-2/3}$ the constant is larger than $G$ in simulations (section 7).
+4. For $\varepsilon=n^{-2/3}$ the constant of the histogram is clearly larger than $G$ in simulations (section 7).
+5. *The upper condition is sharp for powers (sketch by the referee).* For $\varepsilon=n^{-\gamma}$ with $\gamma<\frac12$ and $f=c-|x-m|^a$ near $m$, with $a>\frac12$ close to $\frac12$, the scaled loss tends to infinity.
 
 ## 2. Notation and noise
 
@@ -71,7 +72,7 @@ where $c$ is the sum of a term for each end (with left limits of $F_n$ at the en
 * for $z$: $-1$ if $z=b<1$, $0$ if $z=1$, and $1$ otherwise,
 * for $y$: $-1$ if $y=a>0$, $0$ if $y=0$, and $1$ otherwise.
 
-**Pieces.** Let $f$ be non-constant. Write $[0,1]$ as a union of intervals $J$ with common ends on which $f$ is alternately nonincreasing and nondecreasing and not constant on any $J$. The uniform density is treated at the end of section 4. We bound $(s-f)_+$ on a nonincreasing piece $J=[p,q]$. All other cases, $(s-f)_+$ on nondecreasing pieces and $(s-f)_-$, follow by the reflections $x\mapsto1-x$ and $(S,F_n,f)\mapsto(-S,-F_n,-f)$. They keep all assumptions that are used.
+**Pieces.** Let $f$ be non-constant. Write $[0,1]$ as a union of intervals $J$ with common ends on which $f$ is alternately nonincreasing and nondecreasing and not constant on any $J$. The uniform density is treated at the end of section 4. We bound $(s-f)_+$ on a nonincreasing piece $J=[p,q]$. All other cases, $(s-f)_+$ on nondecreasing pieces and $(s-f)_-$, follow by the reflections $x\mapsto1-x$ and $(S,F_n,f)\mapsto(-S,-F_n,-f)$. They keep all that is used: monotonicity on a piece, bounds on $f'$ and on the oscillation of $f$, bounds on $|\Gamma(J)|$ for intervals with any kind of ends, and (2). That $f\ge0$ is not used in sections 3 and 4.
 
 For $x\in J$ let $\Delta(x)=\int_x^q(f(x)-f)$. It is continuous and nonincreasing in $x$, with $\Delta(q)=0<\Delta(p)$. Let $\operatorname{osc}_h(x)=\sup\{|f(t)-f(x)|:|t-x|\le h\}$.
 
@@ -182,7 +183,7 @@ For $t^2\le\omega$ the sum over $u$ is at most $Ct^2\omega^{-7}$, and for $t^2>\
 $$
 n^{2/3}\big(F_n(x+n^{-1/3}t)-F_n(x)-n^{-1/3}f(x)t\big)\to Y(t)=\sqrt{f(x)}\,W(t)-\tfrac\theta2t^2
 $$
-in law, uniformly. The slope at $0$ of the least concave majorant on $[-K,K]$ is almost surely continuous at $Y$, since $0$ is almost surely not a vertex. So $n^{1/3}(\widehat F'(x)-f(x))$ tends in law to this slope for $Y$. As $K\to\infty$ it tends to the slope at $0$ of the least concave majorant of $Y$ on $\mathbb R$. By scaling and the switch relation (Groeneboom 1985) this has the law of $(4f(x)\theta)^{1/3}Z$. With step 3 and $K\to\infty$, (3) follows. Finally $\mathbb EZ=0$. $\square$
+in law, uniformly. The slope at $0$ of the least concave majorant on $[-K,K]$ is almost surely continuous at $Y$, since $0$ is almost surely not a vertex. So $n^{1/3}(\widehat F'(x)-f(x))$ tends in law to this slope for $Y$. Almost surely the majorants of $Y$ on $[-K,K]$ and on $\mathbb R$ agree near $0$ for all large $K$. So as $K\to\infty$ the slope tends to that of the least concave majorant of $Y$ on $\mathbb R$. By scaling and the switch relation (Groeneboom 1985) this has the law of $(4f(x)\theta)^{1/3}Z$. Let first $n\to\infty$ and then $K\to\infty$. With step 3, (3) follows. Finally $\mathbb EZ=0$. $\square$
 
 ## 6. The histogram
 
@@ -190,7 +191,7 @@ By section 3, $h-s$ on a bin $I$ is $k\varepsilon/|I|$ with $k=2$ at a peak (upp
 $$
 \mathbb E\int(h-s)^2=o(n^{-2/3}).
 $$
-We treat the bins with $k>0$. The others follow by reflection. Let $T_I=k\varepsilon/|I|$, so $\int_I(h-s)^2=k\varepsilon T_I$. Since $h_I=\frac1{|I|}(\int_If+\Gamma(I))$,
+For the uniform density let $[0,1]$ be one piece that is both nonincreasing and nondecreasing. We treat the bins with $k>0$. The others follow by reflection. Let $T_I=k\varepsilon/|I|$, so $\int_I(h-s)^2=k\varepsilon T_I$. Since $h_I=\frac1{|I|}(\int_If+\Gamma(I))$,
 $$
 T_I=\frac{\Gamma(I)}{|I|}+\frac1{|I|}\int_If-s_I.\tag{6}
 $$
@@ -215,7 +216,7 @@ T_I=\frac{2\varepsilon}\beta\le\frac{4D_\ell(x)}{\alpha+\beta}\le R(x).
 $$
 So these bins contribute at most $\int R^2$. By reflection the same holds if $[a,b']$ is in a nondecreasing piece.
 
-*The other peaks.* For these $[a',b']$ is not in one piece, so a common end of two pieces is in its interior. For peaks $I_1<I_2<I_3$, in this order, $b_1'\le a_2<b_2\le a_3'$. So the intervals $[a_1',b_1']$ and $[a_3',b_3']$ have no common interior point, and each end of a piece is in at most two of them. The number of these peaks is at most twice the number of pieces, and (B) applies. $\square$
+*The other peaks.* For these $[a',b']$ is not in one piece, so a common end of two pieces is in its interior. For peaks $I_1<I_2<I_3$, in this order, $b_1'\le a_2<b_2\le a_3'$. So the intervals $[a_1',b_1']$ and $[a_3',b_3']$ have no common interior point, and each end of a piece is in the interior of at most two of the intervals $[a',b']$. The number of these peaks is at most twice the number of pieces, and (B) applies. $\square$
 
 ## 7. Simulation
 
@@ -230,4 +231,4 @@ $f(x)=1+0.8\cos2\pi x$, $n^{2/3}\,\mathbb E(\text{loss})/\int(f|f'|)^{2/3}$ for 
 
 Standard errors are at most $0.01$, and at most $0.04$ in the first column.
 
-The columns with $\varepsilon=Kn^{-2/3}$ are outside the theorem for fixed $K$. For $K=1$ the constant is far from $0.664$, which suggests that the lower condition on $\varepsilon$ cannot be dropped. This is not proved. The extra loss for the larger tubes is that of the bins at the mode, the dip and the ends.
+The first four columns are outside the theorem, since $n^{2/3}\varepsilon$ is fixed. For $\varepsilon=n^{-2/3}$ the value is far from $0.664$, which suggests that the lower condition on $\varepsilon$ cannot be dropped. This is not proved. The extra loss for the larger tubes is that of the bins at the mode, the dip and the ends. The slope $s$ is slower: for $\varepsilon=n^{-1/2}$ it has 1.65, 1.43, 1.24, 1.10.
