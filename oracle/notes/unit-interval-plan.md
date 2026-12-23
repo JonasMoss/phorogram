@@ -67,6 +67,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 4. For linear $f$ the order $n^{4/15}G^{1/5}$ of $m_G^-$ holds up to $G\asymp n^{8/9}$ ([grid-general.md](grid-general.md), Theorem D1). *Open on paper.* The order for $n^{8/9}\ll G\ll n^2$. The upper bound is known, and the lower bound is off by at most $n^{1/30}$ and a logarithm.
 5. Finitely many zeros of power type are allowed in item 10 ([grid-general.md](grid-general.md), Theorem D3). For powers $\alpha\ge2$ the range of $G$ is shorter. *Open on paper.* A sharp condition on the zeros. The condition cannot be dropped.
 6. Pilots on grids: the count of the fitted histogram when $f$ is replaced by a good pilot.
+7. Placement of a given number of grid points, and stress tests for the pilot: [placement.md](placement.md). Simulations after the proofs.
 
 ## 5. Rules
 
