@@ -89,3 +89,18 @@ env -u CONFIRM_TILT "$out/tilt" 4096 64 900 82091 > "$out/initial.csv"
 CONFIRM_TILT=1 "$out/tilt" 1024 256 3000 39112 > "$out/confirm.csv"
 python analyze_tilt.py "$out/initial.csv" "$out/confirm.csv" > tilt.csv
 ```
+
+## Refinements and redrawing blocks
+
+See [the stopping theorem and experiment](../../notes/greedy-refinement.md). The last five pairs of columns of blocks.csv give ratios of mean gains to the mean optimization gap and their paired Monte Carlo SEs. pair, four and eight correspond to maximum group sizes 2, 4 and 8. add_events counts replicates with improvement above 1e-10 in loss (per unit length for Brownian data). Negligible values of order floating-point roundoff are retained. size is cells per unit for Brownian rows and sample size otherwise. All pilot scores use the fitted pilot as target.
+
+```sh
+out=$(mktemp -d)
+export OPENBLAS_NUM_THREADS=1
+g++ -O3 -march=native -std=c++17 -shared -fPIC blocks.cpp -o "$out/blocks.so"
+python check_blocks.py "$out/blocks.so"
+for d in linear beta cusp wave brownian; do
+    python blocks.py "$out/blocks.so" "$d" > "$out/b_$d.csv"
+done
+python report_blocks.py "$out" > blocks.csv
+```
