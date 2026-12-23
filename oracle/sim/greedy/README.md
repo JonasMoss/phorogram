@@ -40,3 +40,18 @@ The two studies have separate random streams. Within each study all rules share 
 
 - In affine.csv, split uses unrestricted recursive splitting with the true target. stop halts on parents of at most 0.5 natural length. stop_move sweeps those cuts once and splits again with early stopping. grid8 and grid32 are exact grid optimizations. grid8_move adds a sweep and early splitting. The suffix _split continues to exhaustion. k is the normalized count. short covers lengths below 0.1 and long covers lengths above 0.5. approx is the within-bin constant approximation part of loss, computed as the sum of cubed widths divided by 12 and normalized like loss.
 - In practical.csv, truth64 is the fine-grid oracle. pilot64 and pilot8 optimize on fine and coarse grids against the same estimated spline. split and split_move operate on the fine grid, starting with one bin. hybrid moves coarse cuts then splits. compact compresses hybrid at a 5% pilot budget. equalCV selects an equal-width count by leave-one-out least squares among up to 32 choices. fixed_loss minimizes the exact expected risk over all deterministic equal-width counts using knowledge of the density. vs_fixed is relative to this latter benchmark. All risks in this table are unscaled.
+
+## Brownian phase and mesh experiment
+
+See [greedy risk](../../notes/greedy-risk.md). The output table is brownian.csv. Phase 8 doubles the base length. Phase mean excludes this duplicate phase.
+
+```sh
+out=$(mktemp -d)
+export OMP_NUM_THREADS=4
+g++ -O3 -std=c++17 check_phase.cpp -o "$out/check_phase" && "$out/check_phase"
+g++ -O3 -march=native -fopenmp -std=c++17 phase.cpp -o "$out/tree"
+"$out/tree" 4096 32 800 91365 > "$out/short.csv"
+"$out/tree" 4096 128 1000 65312 > "$out/medium.csv"
+"$out/tree" 64 512 3600 8392 > "$out/long.csv"
+python phase_summary.py "$out/short.csv" "$out/medium.csv" "$out/long.csv" > brownian.csv
+```
