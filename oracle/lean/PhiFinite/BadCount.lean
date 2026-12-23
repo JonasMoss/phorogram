@@ -55,14 +55,16 @@ theorem knotSum_points {P A : Finset ℕ} {f : ℕ → ℕ → ℕ → ℝ} {F :
 /-- The highest point of a window of two cells. -/
 theorem high_two (a : ℕ) (g : ℕ → ℝ) : high a 2 g = max 0 (g a) := by
   have h1 : psum (stepsFrom a g) 1 = g a := by simp [psum, stepsFrom]
-  refine le_antisymm (top_le_iff.2 ⟨le_max_left _ _, fun j hj => ?_⟩) (max_le (high_nonneg a 2 g) ?_)
+  refine le_antisymm (top_le_iff.2 ⟨le_max_left _ _, fun j hj => ?_⟩)
+    (max_le (high_nonneg a 2 g) ?_)
   · interval_cases j
     · rw [psum_zero]; exact le_max_left _ _
     · rw [h1]; exact le_max_right _ _
   · rw [← h1]; exact le_top le_rfl
 
 theorem step_sq_mean (k : ℕ) : ∫⁻ g, ENNReal.ofReal (g k ^ 2) ∂gaussLaw = 1 := by
-  rw [← ofReal_integral_eq_lintegral_ofReal (PriceLimit.sq_integrable k) (ae_of_all _ fun g => sq_nonneg _),
+  rw [← ofReal_integral_eq_lintegral_ofReal (PriceLimit.sq_integrable k)
+    (ae_of_all _ fun g => sq_nonneg _),
     PriceLimit.sq_mean, ENNReal.ofReal_one]
 
 /-- The path is under a wedge at a given place with a probability of at most Kδ. -/

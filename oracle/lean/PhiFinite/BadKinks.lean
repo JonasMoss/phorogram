@@ -102,7 +102,8 @@ theorem bad_kinks : ∀ e ζ : ℝ, 0 < e → e ≤ 1 → 0 < ζ → ∃ U₀ ρ
             ENNReal.ofReal (opt (finCost δ e (wall δ e S M g) g) M) +
           ENNReal.ofReal (ζ/4*(δ*M)))) ∂gaussLaw := by
         refine lintegral_mono fun g => ?_
-        refine (ENNReal.ofReal_le_ofReal (kinkSum_bad hδ he he1 (hsite g) hρ hρ' hσ hU0 hY)).trans ?_
+        refine (ENNReal.ofReal_le_ofReal (kinkSum_bad hδ he he1 (hsite g) hρ hρ' hσ hU0
+          hY)).trans ?_
         rw [← ENNReal.ofReal_mul (by positivity)]
         refine ENNReal.ofReal_add_le.trans (add_le_add le_rfl (ENNReal.ofReal_add_le.trans
           (add_le_add le_rfl (ENNReal.ofReal_le_ofReal hσl))))
