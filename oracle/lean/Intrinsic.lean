@@ -3,6 +3,8 @@ module
 public import Intrinsic.Geometry
 public import Intrinsic.Blocks
 public import Intrinsic.Selection
+public import Intrinsic.Fine
+public import Intrinsic.Grid
 public import TailCounts.Attain
 
 /-! # Risk transfer for the minimum residual histogram

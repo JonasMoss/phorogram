@@ -11,7 +11,7 @@ lake build Intrinsic
 lake env lean oracle/lean/IntrinsicCheck.lean
 ~~~
 
-The second command audits 13 theorems in namespace
+The second command audits 29 theorems in namespace
 OracleCount.Intrinsic. They use only propext, Classical.choice and Quot.sound.
 
 ## What is checked
@@ -39,6 +39,57 @@ OracleCount.Intrinsic. They use only propext, Classical.choice and Quot.sound.
   $$a^2\|C-f\|^2,\qquad\|(I-P)f\|^2,\qquad\|Q(H-f)\|^2.$$
   It concludes that the scaled expected loss of $H$ tends to $\ell$.
 
+## Compact sampling and Sobolev estimates
+
+[Sobolev](lean/Intrinsic/Sobolev.lean) assumes a continuous representative
+with $f(x)-f(l)=\int_l^x g$ on $[0,1]$ and $g\in L^2(0,1)$. For each
+$\varepsilon>0$, one continuous slope field works on all sufficiently
+fine partitions. The summed squared error of the left-anchored lines is
+at most $\varepsilon w^2$ for mesh $w$. The proof approximates $g$ in
+$L^2$ by a continuous function, builds an integrable majorant of the
+local derivative errors with small total integral, and uses Cauchy–Schwarz.
+[Fine](lean/Intrinsic/Fine.lean) proves the corresponding bound
+$\varepsilon w^2+C_\varepsilon\rho^2$ for midpoint values on subcells
+of mesh $\rho$. The constant can depend on the accuracy. For the
+comparator argument fix the coarse scale factor and accuracy first,
+then send $n$ to infinity with $n^{1/3}\rho\to0$.
+
+[Sampling](lean/Intrinsic/Sampling.lean) uses a finite alphabet of fine
+cells with probabilities $p_a$ and the exact product weights
+$\prod_i p_{x_i}$. Zero probabilities are allowed. The coordinate refresh
+identity gives the empirical variance and a bound $2n^2 V$ for the second
+moment of the unnormalized ordered sum of a symmetric canonical kernel
+of second moment at most $V$. Applying this to inner products of centered
+cell vectors yields $E\|\xi_d\|^4\le96(d/n)^2$.
+
+[Adaptive](lean/Intrinsic/Adaptive.lean) proves for any grid choice $D$
+from dimensions $d_i$ on the same data and every $t>0$
+$$n E\|\xi_D\|^2\le t E D + (96/t)\sum_i d_i.$$
+Thus $E D/K\to0$ and $\sum_i d_i\le2K$ suffice for the selected noise
+limit. No nesting is needed. For a dyadic grid index the **distinct**
+dimensions should be listed once, even when several resolutions lead
+to the same mandatory partition.
+
+[Kernel](lean/Intrinsic/Kernel.lean) proves the ordered-pair decomposition
+and contraction of the second moment under double centering.
+[Grid](lean/Intrinsic/Grid.lean) specializes the comparison to the raw
+score $2k_i/n-U_n A_i$. Write $r_i(a)=\sum_b p_b A_i(a,b)$ and
+$b_i^2=E_0-\sum_a p_a r_i(a)>0$. One may add a common arbitrarily small
+positive constant to $E_0$. For symmetric kernels, cell width $w$,
+$p_a\le Mw$, $w\sum_a(F_a-r_i(a))^2\le b_i^2$ and
+$w\sum_b A_i(a,b)^2\le4k_i$, Lean proves for any comparator $j$,
+$m$ candidates, $n\ge2$ and $t>0$
+$$
+E[b_s^2+2k_s/n]\le3(b_j^2+2k_j/n)+8mM/n+
+4\left(t+\frac{8M\sum_i k_i}{t(n-1)^2}\right).
+$$
+The pair remainder can therefore use the sum of resolutions directly.
+For dyadic candidates this gives order $\sqrt K/n$ by taking
+$t=\sqrt K/n$. The rate substitution is on paper.
+Theorem selected_geometry bounds $(E D/K)^2+E\alpha^2$ by
+$4n/K$ times the expected penalized bias, given $D^2\le4Kk_s$ and
+$\alpha^2\le4k_s/K$.
+
 ## What remains
 
 The [manuscript](note/histograms.tex) gives the oracle normalization
@@ -46,11 +97,21 @@ $r_n=n^{2/3}$ and $\ell=C_{\rm Br}\int |ff'|^{2/3}$, with simulation
 estimate $C_{\rm Br}\approx0.219$. The limit concerns empirical-mass
 histograms allowed to choose arbitrary intervals after sampling.
 
-Applying the formal results requires instantiating the concrete sample
-and selected spaces in $L^2$, including the blockwise-to-global angle
-bound, measurable choices, the mass identity and the optimality inequalities.
-It also requires the pair statistic moment estimates, Sobolev approximation,
-the selected-scale and nested-grid noise estimates, and the constrained
-oracle limit with moment control. The Brownian localization behind that
-last input remains a separate formalization task. No Lean statement here
-certifies the floating-point solver or the simulation estimate.
+The finite-law estimates and the abstract risk theorem are still separate.
+For the compact estimator the remaining steps include
+
+- identify the finite law with the cell indices of the sample and its
+  expectation with the integral in sharp_risk,
+- instantiate the fine-grid projector, verify the deterministic quadratic
+  identities and bounds in grid_selection, and transfer the selected
+  discrete bias to the continuous affine space,
+- assemble the dyadic rounding, comparator and rate limits,
+- construct the selected subspaces and feasible minimizers, prove the
+  global angle and empirical mass identities and both optimality comparisons,
+- use the regular-grid fourth moment to control scaled oracle loss and
+  pass from fixed pinned Brownian limits to random mandatory boundaries.
+
+The whole-line extension additionally requires countably many cells and
+tail control. The Brownian localization itself remains a separate
+formalization task. No Lean statement here certifies the floating-point
+solver or the simulation estimate.
