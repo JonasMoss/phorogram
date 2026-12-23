@@ -2,7 +2,8 @@
 
 [Findings and numerical audit](../../notes/linear-time-benchmarks.md) ·
 [Compact proof](../../notes/linear-time-sharp.md) ·
-[Whole-line argument](../../notes/linear-time-line.md)
+[Whole-line argument](../../notes/linear-time-line.md) ·
+[Pilot comparison and handoff](../../notes/handoff-pilot-menus.md)
 
 ## Fit on [0,1]
 
@@ -103,12 +104,16 @@ python3 -B sim/linear_time/figure.py
   standard library. `audit.py` begins with exact dense leave-one-out refits
   and exhaustive partitions for small samples. The cross-check script scores
   the 480 Python fits with the same R loss function as the original unit audit.
+* From `oracle/`, run `node sim/linear_time/pilots.mjs` with base R and
+  Node.js 18 or newer for the five-pilot comparison. This regenerates the
+  four `pilot-*.csv` files and checks the spline results against `holdout.csv`.
 * Run the Lean checks from the **repository root** with the pinned toolchain
-  and mathlib cache. The last two check additional results separately from
+  and mathlib cache. The last three check additional results separately from
   the original compact proof.
 
 ```sh
 python3 oracle/lean/LinearTime/check.py
 lake env lean oracle/lean/LinearStudy/Core.lean
 lake env lean oracle/lean/LinearStudy/Waves.lean
+lake env lean oracle/lean/LinearStudy/Half.lean
 ```
