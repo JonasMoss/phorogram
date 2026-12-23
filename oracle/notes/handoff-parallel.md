@@ -28,7 +28,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 | Lean: the forced knot for slopes in $[1,\Lambda]$, proof in section 3 of that report | `oracle/lean/CountClt/Force*.lean` |
 | Referee report on the design for the variance and the normal limit in Lean ([clt-lean.md](clt-lean.md)) | `oracle/reviews/clt-lean-referee.md` |
 | Lean: the first independent lemmas of that design, ballot lemmas and Efron and Stein | `oracle/lean/CountClt` |
-| Referee report on the convergence of $\sqrt r(\varphi(r)-C)$ and of $s^{-5/6}(P(s)-C)$ ([limit-constants.md](limit-constants.md)) | `oracle/reviews/limit-constants-referee.md` |
+| Revision of [limit-constants.md](limit-constants.md) after the [referee report](../reviews/limit-constants-referee.md): both limits stand | `oracle/notes/limit-constants.md`, `oracle/notes/bin-budget.md` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
 | Referee report on the number of bins within a tolerance for general $f$ ([tolerance-general.md](tolerance-general.md), task D) | `oracle/reviews/tolerance-general-referee.md` |
 | Revision of [uniformity.md](uniformity.md) after the [referee report](../reviews/uniformity-referee.md): all theorems stand. New headline: one rule is uniformly sharp on every Hölder class $C^{1,\alpha}$ away from the uniform density, and no histogram rule is on the Lipschitz class | `oracle/notes/uniformity.md` |

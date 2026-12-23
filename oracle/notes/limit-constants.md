@@ -27,7 +27,7 @@ Both constants have a formula.
 | $\gamma=-\zeta(\frac12)/\sqrt{2\pi}$ | quoted from memory (Asmussen, Glynn, Pitman 1995). Not used |
 | Values $c^*\approx1.56$, $c_P\approx0.8$, $c_H\approx0.15$ | numerical. The last two are rough |
 
-Everything is on paper, and nothing here is in Lean. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A referee report is in progress. No human has read it.
+Everything is on paper, and nothing here is in Lean. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct, and the text is being repaired. No human has read it.
 
 **Consequences.** Hypothesis (H) of [menu-plan.md](menu-plan.md) and `ScoreWeight` holds with $c=c_H$. The conditional part of [bin-budget.md](bin-budget.md), section 7, holds with $c_0=c_P$: if $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$ and $m_\lambda/\lambda\to|f'|^{2/3}f^{-1/6}/Q$ in $L^1$.
 
