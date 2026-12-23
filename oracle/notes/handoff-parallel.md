@@ -25,14 +25,13 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 | Work | Files |
 |---|---|
 | Referee report on the design for the variance and the normal limit in Lean ([clt-lean.md](clt-lean.md)) | `oracle/reviews/clt-lean-referee.md` |
-| Lean: the first independent lemmas of that design, ballot lemmas and Efron and Stein | `oracle/lean/CountClt` |
 | Revision of [limit-constants.md](limit-constants.md) after the [referee report](../reviews/limit-constants-referee.md): both limits stand | `oracle/notes/limit-constants.md`, `oracle/notes/bin-budget.md` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
 | Revision of [tolerance-general.md](tolerance-general.md) after the [referee report](../reviews/tolerance-general-referee.md), which confirms both bounds and has a shorter proof of the lower one. Then the lower bound in Lean | `oracle/notes/tolerance-general.md`, `oracle/lean/Tolerance` |
 | Second reading of [uniformity.md](uniformity.md), sections 1 and 2: Theorem A.2, Theorem 2', Proposition B | `oracle/reviews/uniformity-second.md` |
 | Lean: no histogram rule is uniformly sharp on the Lipschitz class (task E, part 1) | `oracle/lean/NoUniform` |
 
-Finished: one rule is uniformly sharp on Hölder classes and on compact sets (`oracle/lean/Uniform`), the forced knot for the normal limit (`oracle/lean/CountClt/Force.lean`), the number of bins within $\delta n^{-2/3}$ of the oracle (`oracle/lean/Tolerance`), few knots (`oracle/lean/FewKnots`), one rule from the sample almost surely (`oracle/lean/SplineSure`), the exact loss with at most $\lambda n^{1/3}$ bins (`oracle/lean/Budget`), the lower bound for all menus (`oracle/lean/MenuLower`), the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
+Finished: one rule is uniformly sharp on Hölder classes and on compact sets (`oracle/lean/Uniform`), the forced knot, the ballot lemmas and the passage from the Poisson model for the normal limit (`oracle/lean/CountClt`), the number of bins within $\delta n^{-2/3}$ of the oracle (`oracle/lean/Tolerance`), few knots (`oracle/lean/FewKnots`), one rule from the sample almost surely (`oracle/lean/SplineSure`), the exact loss with at most $\lambda n^{1/3}$ bins (`oracle/lean/Budget`), the lower bound for all menus (`oracle/lean/MenuLower`), the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
 
 ## 3. Open tasks, in order of preference
 
