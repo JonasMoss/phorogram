@@ -140,3 +140,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "PriceLimit"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PhiFinite"
+srcDir = "oracle/lean"
