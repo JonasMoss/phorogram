@@ -25,7 +25,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 | Work | Files |
 |---|---|
 | Lean: order of the variance and the normal limit of the standardized count, by the cheaper route, which the designer confirms ([clt-lean.md](clt-lean.md)). `Sorted.lean` may not compile, the other files do. About 7500 lines are open, see [Plan.md](../lean/CountClt/Plan.md) | `oracle/lean/CountClt` |
-| Small repairs of [limit-constants.md](limit-constants.md) after the second reading, which confirms the proof without the ground state and the corollaries. Then a Lean plan for Theorem P | `oracle/notes/limit-constants.md`, `oracle/notes/price-law-lean.md` |
+| Lean plan for the limit of $s^{-5/6}(P(s)-C)$ ([price-law-lean.md](price-law-lean.md)), written in a hurry at the end and not reviewed. Its state is at the end of the note | `oracle/notes/price-law-lean.md` |
 | Lean: the lower bound for the number of bins within a tolerance. Net lemma, stopping windows and the tube statement compile. Regions, gain and the final theorem are open, see [Plan.md](../lean/Tolerance/Plan.md) | `oracle/lean/Tolerance` |
 | Lean: no histogram rule is uniformly sharp on the Lipschitz class (task E, part 1). `Event.lean` was never compiled and has 7 `sorry`. The other files compiled, see [Plan.md](../lean/NoUniform/Plan.md) | `oracle/lean/NoUniform` |
 
