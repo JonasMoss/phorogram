@@ -1,6 +1,6 @@
 # Main theorems, one page
 
-*Draft by an AI agent. It proposes what the project is about. Every theorem below is proved in Lean on $[0,1]$. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
+*Draft by an AI agent. It proposes what the project is about. Every theorem below is proved in Lean on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
 
 **Setting.** $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$. $f$ may have zeros and flat pieces. A histogram has the height $N_I/(n|I|)$ on each bin $I$. Its loss is $L(H)=\int(H-f)^2$. The **oracle** knows $f$, sees the sample and may put the bin edges anywhere. $L_*$ is its loss, an infimum over all partitions. $C\approx0.22$ and $\kappa\approx0.52$ are universal constants (values from simulation).
 
@@ -46,7 +46,14 @@ Here $m$ is the least or the greatest number of occupied bins among histograms w
 
 ## The half-line and the line
 
-The plan is to have theorems 1 to 3 on $[0,\infty)$ and $\mathbb R$ too, with a simple condition on the tails for the count. In Lean so far: the risk limit in 1 for every density in $H^1(\mathbb R)$ and in $H^1[0,\infty)$, with the same $C$ and no condition on tails or moments (`line_sharp_risk`, `half_sharp_risk`), and one rule computed from the sample that attains it for every such density (`line_cv_rule`, `half_cv_rule`). It fits the histogram to a kernel estimate with a cross-validated width. The targets and their status are in [three-intervals.md](three-intervals.md).
+Theorems 1 to 3 hold on $I=[0,\infty)$ and $I=\mathbb R$ too, with the same $C$ and $\kappa$, also in Lean:
+
+* **Loss.** $n^{2/3}\,\mathbb EL_*\to C\int_I(f|f'|)^{2/3}$ for **every** density in $H^1(I)$. (`line_sharp_risk`, `half_sharp_risk`)
+* **A rule computed from the sample** has the same limit for **every** density in $H^1(I)$. It fits the histogram to a kernel estimate with a cross-validated width. (`line_cv_rule`, `half_cv_rule`)
+* **Number and contents of the bins.** The other two limits in 1 hold in probability if $f$ is monotone far out and $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. (`line_count_law`, `half_count_law`)
+* **Threshold.** Theorem 3 holds if $f$ is monotone far out. (`line_threshold_iff`, `half_threshold_iff`)
+
+Weaker than on $[0,1]$: convergence in mean or in probability, not almost surely. The count is proved for the oracle only, not for the rule. Details are in [three-intervals.md](three-intervals.md).
 
 ## What is missing
 

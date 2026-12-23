@@ -160,3 +160,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "HalfRisk"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LineThreshold"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LineCount"
+srcDir = "oracle/lean"
