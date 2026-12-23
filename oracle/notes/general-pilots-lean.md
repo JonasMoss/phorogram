@@ -17,10 +17,10 @@ statements with this plan. No human has read them.
 | `projected_pilot` | Proved | `projected_pilot`, `projected_fitsWell` |
 | `compact_excess` | Proved | `compact_excess` |
 | `compact_count_upper` | Proved | `compact_count_upper` |
-| `compact_joint` | Only the risk limit, given the oracle's limit as a hypothesis | `compact_risk_of_oracle` |
-| `cv_hats_joint` | (R), (P'), (D), excess risk and the upper count bound for a rule computed from one sample | `cvSpline_fitsWell`, `data_driven_histogram` |
+| `compact_joint` | The sharp risk. Count and contents are open | `pilot_sharp_risk` in [SharpRisk](../lean/SharpRisk/Pilot.lean) |
+| `cv_hats_joint` | (R), (P'), (D), the sharp risk and the upper count bound for a rule computed from one sample | `cvSpline_fitsWell`, `data_driven_sharp` |
 
-The sharp oracle risk, the sharp count and the contents are open in Lean.
+The [sharp oracle risk](sharp-risk-lean.md) is proved. The sharp count and the contents are open in Lean.
 Differences from the plan:
 
 * The candidates are $1,2,4,\ldots$ cells up to $n^{1/3}$. The lower cutoff $n^{1/6}$ is not needed.
@@ -64,8 +64,8 @@ and $p_k=e^{-k}k^{k-1}/k!$. Keep $C,\kappa>0$ common to all densities.
 The last two assertions must hold simultaneously for every near-fit on
 one high probability event. Include the oracle pilot $g=f$ as a test.
 
-**Proof status.** The first three rows are proved. Two inputs still
-have only written arguments for this generality. Pass them as explicit
+**Proof status.** The first three rows and input 1 below are proved. Input 2 still
+has only written arguments for this generality. Pass them as explicit
 theorem hypotheses to conditional results, then discharge each separately.
 
 1. **Sharp compact oracle risk.** The limit of $n^{2/3}\mathbb E L_*$

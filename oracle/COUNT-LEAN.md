@@ -223,7 +223,22 @@ lake env lean oracle/lean/GeneralPilotCheck.lean
 - **projected_fitsWell** in [Main](lean/GeneralPilot/Main.lean). Let $q_n$ be any jointly measurable estimate with $n^{2/3}\mathbb E\|q_n-f\|_2^2\to0$. Project it onto continuous linear splines on $\lceil n^{1/3}\rceil$ equal cells and fit the histogram to the projection up to $\tau_n>0$ with $n^{2/3}\tau_n\to0$. Then $n^{2/3}\mathbb E[L_f(H)-L_*]\to0$ for every selection with measurable loss, one integrable variable with mean $O(n^{2/3})$ bounds the occupied counts of all near fits, and a measurable selection exists. The projection satisfies conditions (P') and (D) of the [plan](notes/general-pilots-lean.md).
 - **data_driven_histogram** in [Spline](lean/GeneralPilot/Spline.lean). The same conclusions for one rule that does not depend on $f$: linear spline estimates with $1,2,4,\ldots$ cells up to $n^{1/3}$, least-squares cross-validation on the same sample, then the histogram within $n^{-3}$ of the best fit.
 - **cv_risk** in [CV](lean/GeneralPilot/CV.lean). For $N$ linear estimates whose kernels have uniformly bounded $L^2$ operator norms (also for the transpose) and squared column norms at most $D_0n$, the selected estimate has risk at most $4\min_jM_j+C_fN/n$, where $M_j$ is the risk of candidate $j$. All ties are allowed.
-- **compact_risk_of_oracle** in [Excess](lean/GeneralPilot/Excess.lean) transfers a limit of $n^{2/3}\mathbb E L_*$ to the fitted histogram. **The limit is a hypothesis.** The sharp risk, count and contents are not proved in Lean.
+- **compact_risk_of_oracle** in [Excess](lean/GeneralPilot/Excess.lean) transfers a limit of $n^{2/3}\mathbb E L_*$ to the fitted histogram. The limit is a hypothesis there. The next section proves it.
+
+### Sharp risk on the unit interval
+
+[SharpRisk](lean/SharpRisk.lean) follows the [written proof](notes/sharp-risk-lean.md). Build and check with
+
+```sh
+lake build SharpRisk
+lake env lean oracle/lean/SharpRiskCheck.lean
+```
+
+- **sharp_oracle_risk** in [Main](lean/SharpRisk/Main.lean). There is one $C>0$ such that $n^{2/3}\,\mathbb E L_*\to C\int_0^1(f|f'|)^{2/3}$ for every density $f\in H^1[0,1]$. Zeros, flat pieces and the uniform density are allowed. $C$ is the infimum of a Gaussian grid problem over all grids. Lean does not state that it equals the constant defined by Brownian motion in the paper.
+- **pilot_sharp_risk** in [Pilot](lean/SharpRisk/Pilot.lean). The same limit for the risk of a histogram fitted, within $o(n^{-2/3})$, to any pilot with risk $o(n^{-2/3})$.
+- **data_driven_sharp**, same file. One rule computed from the sample alone has this limit for every such $f$, and $O(n^{2/3})$ occupied bins on average.
+
+The sharp count for general $f$ is not proved in Lean. The contents are proved for the linear density only.
 
 ## Targets and order
 

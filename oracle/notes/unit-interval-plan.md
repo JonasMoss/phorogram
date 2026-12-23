@@ -10,7 +10,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 |---|---|---|---|
 | 1 | $\mathbb Em^\pm\asymp n^{2/3}$ for every nonuniform $f$ | yes | **yes** |
 | 2 | Any pilot with risk $o(n^{-2/3})$, projected onto linear splines, has the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins. A cross-validated spline is such a pilot | yes | **yes** |
-| 3 | $n^{2/3}\,\mathbb EL_*\to C\int(f\lvert f'\rvert)^{2/3}$ | [yes](sharp-risk-lean.md), read once | in progress |
+| 3 | $n^{2/3}\,\mathbb EL_*\to C\int(f\lvert f'\rvert)^{2/3}$ | [yes](sharp-risk-lean.md) | **yes**, also for the pilots in 2 |
 | 4 | $m^\pm/n^{2/3}\to\kappa\int(f\lvert f'\rvert)^{1/3}$ in $L^1$ | [yes](limit-theorem.md) | no |
 | 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ | [yes](limit-theorem.md) | only $f=\frac12+x$ |
 | 6 | 4 and 5 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |
@@ -24,7 +24,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 
 ## 2. Order of work
 
-**First: 3, 4, 5, 6, 7.** This closes `compact_joint` and `cv_hats_joint` in [general-pilots-lean.md](general-pilots-lean.md). The final statement is one theorem: one rule, computed from one sample, with the oracle's risk constant, number of bins and contents, for every nonuniform density in $H^1[0,1]$.
+**First: 4, 5, 6, 7.** Item 3 is done. This closes `compact_joint` and `cv_hats_joint` in [general-pilots-lean.md](general-pilots-lean.md). The final statement is one theorem: one rule, computed from one sample, with the oracle's risk constant, number of bins and contents, for every nonuniform density in $H^1[0,1]$.
 
 **Second: 9 and 10, and grids beyond that.** See section 4.
 

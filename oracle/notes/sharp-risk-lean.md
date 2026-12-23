@@ -1,6 +1,6 @@
 # The sharp compact oracle risk in Lean
 
-**Design, not yet formalized.** This note gives a proof of the sharp oracle risk on $[0,1]$ that avoids Brownian motion and Donsker's theorem. It is written so that each lemma can be formalized on its own. Section 2 is the full proof. I know of no gap in it, but nobody else has refereed it. The statements in section 4 elaborate under Lean 4.37.1 with mathlib v4.37.1.
+**Verified in Lean:** `sharp_oracle_risk` in [SharpRisk](../lean/SharpRisk/Main.lean), with the three standard axioms and no hypothesis besides $f\in H^1[0,1]$ being a density. This note gives the proof, which avoids Brownian motion and Donsker's theorem. Section 2 is the full argument, and the Lean files follow it lemma by lemma. Sections 3 and 4 are the design as it was before the formalization. No error was found in section 2.
 
 **Theorem.** There is $C>0$ such that for every density $f\in H^1[0,1]$
 $$
@@ -670,4 +670,4 @@ I found no error that affects the theorem in [one-rule.md, section 2](one-rule.m
 
 The plan in [general-pilots-lean.md](general-pilots-lean.md) asks for convergence of the free and of the pinned local risks to a common constant. That is not needed with the route above.
 
-**Open points.** I have no unproved step in section 2. What is not checked by Lean: every `sorry` in section 4, and with them the translation in Lemma 5 from probability time to the density $f$ and the constants in Lemmas 7, 8 and 17.
+**After the formalization.** Small differences: the bias half of Lemma 12 uses a pointwise bound instead of seminorms. Lemma 17 uses a lower bound for the indicator of $G$ by means only, with $\theta<\frac13$. The corollaries for pilots are `pilot_sharp_risk` and `data_driven_sharp` in [Pilot](../lean/SharpRisk/Pilot.lean).
