@@ -154,7 +154,8 @@ theorem block_cells {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧
   · exact (integrable_finsetSum _ fun j hj =>
       ((hF j (by have := Finset.mem_range.mp hj; omega)).1.const_mul _)).const_mul _
   · intro X
-    have := Finset.sum_nonneg fun j (hj : j ∈ Finset.range (i+1)) => mul_nonneg (by positivity : (0:ℝ) ≤ (6/5)^(i-j))
+    have := Finset.sum_nonneg fun j (hj : j ∈ Finset.range (i+1)) =>
+      mul_nonneg (by positivity : (0:ℝ) ≤ (6/5)^(i-j))
       ((hF j (by have := Finset.mem_range.mp hj; omega : j ≤ J)).2.1 X)
     linarith
   · rw [integral_const_mul, integral_finsetSum _ fun j hj =>

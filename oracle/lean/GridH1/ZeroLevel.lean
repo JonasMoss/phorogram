@@ -193,7 +193,8 @@ theorem loc_total (hD : Dens f g) (hn : 0 < n) (hG : 0 < G) {C : ℝ} (hC : 0 �
     have h2 (x : ℕ) : min ((n:ℝ)+1)
         (2*n*(gridLen G b x*√(gridLen G a x * gridE g G a x)) + 1)*massAtom f C n G b x ≤
         n+1 := by
-      calc _ ≤ ((n:ℝ)+1)*massAtom f C n G b x := mul_le_mul_of_nonneg_right (min_le_left _ _) (hat x)
+      calc _ ≤ ((n:ℝ)+1)*massAtom f C n G b x :=
+          mul_le_mul_of_nonneg_right (min_le_left _ _) (hat x)
         _ ≤ ((n:ℝ)+1)*1 := by gcongr; exact min_le_left _ _
         _ = _ := mul_one _
     refine (Finset.sum_le_card_nsmul _ _ _ fun x _ => h2 x).trans ?_
