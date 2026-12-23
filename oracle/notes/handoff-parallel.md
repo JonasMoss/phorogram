@@ -21,7 +21,6 @@ Here $\varphi(r)$ is the least cost per unit length of $\sum(L^3/12+(\Delta W)^2
 
 | Work | Files |
 |---|---|
-| Repairs after two referee reports | [score-knots.md](score-knots.md), `oracle/sim/placement` |
 | Lean: the score weight is the best placement of a long menu, if $\sqrt r(\varphi(r)-C)$ converges ([contract](wip/menu-lean-contract.md)) | `oracle/lean/ScoreWeight` |
 | Lean: $\varphi(r)-C$ has order $r^{-1/2}$ | `oracle/lean/MeshExcess` |
 
@@ -34,7 +33,7 @@ Questions: (a) Is there $c>0$ such that every histogram computed from the sample
 
 **Tasks 2 and 3: done.** $\varphi(r)>C$ and the existence and uniqueness of the best placement are verified in Lean (`sharpC_lt_phi`, `best_placement`).
 
-**Task 3b: refereed.** Two reports on [score-knots.md](score-knots.md), repairs in progress. The plan for Lean is [menu-plan.md](menu-plan.md).
+**Task 3b: refereed.** Two reports on [score-knots.md](score-knots.md), all repairs made. Three parts written afterwards have no second reader: Theorem 11(c), Lemma 5.1(c) and the lower bounds on the line at the end of Theorem 13. The plan for Lean is [menu-plan.md](menu-plan.md).
 
 **Task 4. A referee report on the statements.** Lean checks proofs, not whether the statements say what we want. Read `oracle/lean/SharpCountCheck.lean`, `data_driven_count` in `oracle/lean/SharpCount/SharpMean.lean` and all definitions below them (`H1Density`, `FreePartition`, `occupied`, `sizeCount`, `histLoss`, `sharpC`, `countC`), and compare with section 1 above. Report anything that is weaker, vacuous or different.
 

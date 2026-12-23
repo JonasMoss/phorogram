@@ -22,7 +22,7 @@ Throughout $f\in H^1[0,1]$ is a density that is not uniform.
 | M1 | $G\gg T$: every menu without long gaps reaches $O$ | [yes](any-knots.md) | **yes** (`any_knots_sharp`) |
 | M2 | $G=\lambda T$: the limit $R(\lambda,\rho)>O$, the best $\rho$ exists and is unique | [yes](placement.md) | **yes** (`placed_critical_risk`, `best_placement`, `sharpC_lt_phi`) |
 | M3 | $G\to\infty$, $G\ll T$: $G^2\,\mathbb EL\to\frac1{12}\int f'^2/\rho^2$, with minimum at $\rho\propto|f'|^{2/3}$ | no, looks routine | no |
-| M4 | (H) implies: $\liminf\sqrt\lambda[R(\lambda,\rho_\lambda)-O]\ge cJ^{3/2}$ for every choice $\rho_\lambda$. It is attained by $(1-\lambda^{-1/2})\rho_s+\lambda^{-1/2}$. Every other fixed $\rho$ is strictly worse | [yes](score-knots.md), last part being written | no |
+| M4 | (H) implies: $\liminf\sqrt\lambda[R(\lambda,\rho_\lambda)-O]\ge cJ^{3/2}$ for every choice $\rho_\lambda$. It is attained by $(1-\lambda^{-1/2})\rho_s+\lambda^{-1/2}$. Every other fixed $\rho$ is strictly worse | [yes](score-knots.md), the last claim, Theorem 11(c), has no second reader | no |
 | M5 | $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for $r\ge1$ | [yes](mesh-excess.md), refereed | no |
 | M6 | The least of $R(\lambda,\rho)-O$ over $\rho$ has order $\lambda^{-1/2}$, and $\rho_s$ (mixed as in M4) has this order. No assumption | follows from M5 | no |
 | M7 | The lower bound in M6 for every menu of at most $\lambda T$ knots, also without a density | [yes](score-knots.md), refereed | no |

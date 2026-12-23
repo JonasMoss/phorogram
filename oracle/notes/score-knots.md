@@ -1,13 +1,40 @@
 # Knots placed by an estimated score
 
-**Status.** Ready for a referee. Written by one agent, read by nobody else. Nothing here is in Lean except Theorem 1 and the results marked so. Simulations are marked and prove nothing.
+**Status.** Complete proofs on paper. Two other agents read them as referees: [report A](../reviews/score-knots-referee-a.md) (sections 0, 2, 5) and [report B](../reviews/score-knots-referee-b.md) (sections 0, 3, 4, 6, 7). Neither found a fatal error. Their repairs are made here, see the table. No human has read the proofs. The parts marked "new" in the table were written after the reports and have no second reader. Nothing here is in Lean except Theorem 1 and the results marked so. Simulations are marked and prove nothing.
+
+| Repair | Place | Done |
+|---|---|---|
+| A 3.1: placements with $o(T)$ nats of information | 2.2, Corollary 2.1 | yes |
+| A 3.2: sets from an independent sample | 2.2, Corollary 2.1 | yes |
+| A 3.3: the two definitions of $\psi$ agree | 2.3, Lemma 4.1 | yes |
+| A 3.4: the simulated excess and $r^{-5}$ | 2.3, after the table | yes |
+| A 3.5: `grid_critical_risk` | table of dependencies | yes |
+| A 4.1 to 4.4: $s>0$ in $R_*$, convexity of $\varphi_*$, points at the ends of a block, measurability | 2.1, 2.2, Theorem 2, steps 2 and 3 | yes |
+| A 4.5, 4.6: range of $\lambda$, sequences $\lambda_n$ | Theorem 11 and remarks | yes |
+| A 4.7 to 4.9: three claims in the header | header | yes |
+| B1: the bias error belongs into the perturbation lemma | Lemma 5.1(c), 3.2 | yes, new text |
+| B2: the jump of $v_j$ | Lemma 5.4 | yes |
+| B3: choice of $K_0$ | 3.3 | yes |
+| B4: the additional knots $\pm2^i$ and (R1) | Theorem 13, the middle | yes |
+| B5: $J<\infty$ and $G/T\to\lambda$ | Proposition 12(a) | yes |
+| P1: dropped points | Lemma 5.1(a) | yes |
+| P2: $\eta_1$ in the lists of parameters | 3.2, 3.3 | yes |
+| P3: the same number $k$ of phases in every block | 3.1, 3.2, 3.3 | yes |
+| P4: $A\ge1$ | Lemma 7 | yes |
+| P5: inner points of a chain | 2.1 | yes |
+| P6: Theorem 5 on $[-K,K]$ | Theorem 13, the middle | yes |
+| P7: lower bounds on the line | Theorem 13, last part | yes, new text |
+| P8: status of (E) | below (E) | yes |
+| P9: placements of Theorem 4 are not locally regular | after Corollary 9 | yes |
+| N1 to N3: limits, effect of the fixed $n$, the cut of the pilot, script | 7, [sim/placement](../sim/placement/README.txt) | yes, all numbers new |
+| Addition: no fixed density other than $\rho^*$ reaches the constant $cJ^{3/2}$ | Theorem 11(c) | new |
 
 *The question.* We may allow about $\lambda n^{1/3}$ knots. Where should they be, and can the places be computed from the same sample?
 
 *Proved here, with no input from unfinished notes.*
 
-* **Theorem 2.** A lower bound $R_*(\lambda)$ for placements that do not depend on the sample, and for a choice from the sample among $e^{o(n^{1/3})}$ fixed sets.
-* **Proposition 3.** Every such placement has excess risk at least of order $\lambda^{-1/2}$.
+* **Theorem 2.** A lower bound $R_*(\lambda)$ for placements that do not depend on the sample, for a choice from the sample among $e^{o(n^{1/3})}$ fixed sets, and (Corollary 2.1) for all placements with $o(n^{1/3})$ nats of information about the sample.
+* **Proposition 3.** For nonuniform $f$ every such placement has excess risk at least of order $\lambda^{-1/2}$.
 * **Theorem 5.** If the gaps of $S$ have locally the length $1/(Ts(x))$, the risk converges to the formula with $\varphi$, uniformly over all such $S$. So $S$ may depend on the sample in any way.
 * **Corollaries 6, 8, 9, Lemmas 7, 10.** The best limit among locally regular rules. Two rules computed from the sample. The cross-validated spline is good enough for both.
 * **Proposition 12, Theorem 13.** The line.
@@ -16,23 +43,23 @@
 
 | result | needs | from |
 |---|---|---|
-| Theorem 4(a) | count on critical grids | `grid_critical_count`, Lean |
-| Theorem 4(b) | $\psi(\theta)\to0$ as $\theta\to0$, and (E) | [grid-law.md](grid-law.md) section 3, [mesh-excess.md](mesh-excess.md) |
+| Theorem 4(a) | count and risk on critical grids | `grid_critical_count`, `grid_critical_risk`, Lean |
+| Theorem 4(b) | the lattice problem and $\psi(\theta)\to0$ as $\theta\to0$, and (E) | [grid-law.md](grid-law.md) section 3, [mesh-excess.md](mesh-excess.md) |
 | Theorem 11(a), upper bound | (E) | [mesh-excess.md](mesh-excess.md), Theorem 2, upper half (its section 4) |
-| Theorem 11(b) | (H) | nobody has a proof |
+| Theorem 11(b), (c) | (H) | nobody has a proof |
 | Lemma 10 | risk $o(n^{-2/3})$ of the spline | [general-pilots.md](general-pilots.md), Lean `cvSpline_risk` |
 
 The only inequality needed from mesh-excess.md is
 $$\varphi(r)-C\le c_2r^{-1/2}\qquad\text{for all real }r\ge1,\text{ with a finite }c_2.\tag{E}$$
-It is proved there on paper and has not been read by a referee. The lower half of that theorem is not needed. Proposition 3 gives it again, and for unequal spacing. Nothing is used from [placement.md](placement.md).
+It is proved there on paper. [A referee](../reviews/mesh-excess-referee.md) found the proof correct, and the points of that report are repaired. It is not in Lean. (Theorem 1 of that note, $\varphi(r)>\varphi(2r)\ge C$, is in Lean. It is not needed here.) The lower half of Theorem 2 there is not needed. Proposition 3 gives it again, and for unequal spacing. Nothing is used from [placement.md](placement.md).
 
 *For which rules is optimality claimed?*
 
-1. **Placements with $o(T)$ nats of information about the sample** (Theorem 2). The lower bound is $R_*(\lambda)$.
+1. **Placements with $o(T)$ nats of information about the sample** (Theorem 2, Corollary 2.1). The lower bound is $R_*(\lambda)$.
 2. **Locally regular placements**, with any dependence on the sample (Corollary 6). The lower bound is $\inf_\rho R(\lambda,\rho)$. The rule recommended below is in this class.
-3. **Not for all placements that see the sample.** They can beat every fixed $\rho$ (Theorem 4). Such a placement is the oracle with a limited number of bins.
+3. **Not for all placements that see the sample.** For $\lambda\ge\lambda_0(f)$ they can beat every fixed $\rho$ (Theorem 4). Such a placement is the oracle with a limited number of bins.
 
-*The rule.* Knots are the quantiles of $(1-\varepsilon)\hat\rho+\varepsilon$ on $[0,1]$, $\hat\rho\propto\hat g_+^{1/3}|\hat g'|^{2/3}$, $\hat g$ the cross-validated linear spline. For small $\varepsilon$ and large $\lambda$ its excess risk has the best order in both classes, given (E), and the best constant in class 2, given (H).
+*The rule.* Knots are the quantiles of $(1-\varepsilon)\hat\rho+\varepsilon$ on $[0,1]$, $\hat\rho\propto\hat g_+^{1/3}|\hat g'|^{2/3}$, $\hat g$ the cross-validated linear spline. For large $\lambda$ its excess risk has the best order in both classes, given (E), also for a fixed $\varepsilon<1$. If $\varepsilon=\varepsilon_\lambda\to0$ slowly, it has the best constant in class 2, given (H). For fixed $\varepsilon$ the constant is larger by a factor of at most $(1-\varepsilon)^{-1/2}$.
 
 ## 0. Notation
 
@@ -61,7 +88,7 @@ For a density computed from the same sample one needs the supremum over the ball
 
 ### 2.1 Blocks with free ends
 
-Fix $q\ge1$. Cut $[0,1]$ into blocks $Q_J=[Jq/T,(J+1)q/T)$, $J<N=\lfloor T/q\rfloor$, and a rest. For a finite set $S$ let $V_J^\circ(S)$ be the least cost of a chain from the left to the right end of $Q_J$ whose inner points lie in $S\cap Q_J$, where the first and the last step pay only $n\,{\rm bias}$, and the other steps also $nE^2/|I|$. If there is only one step, it pays only its bias. In the model $V^\circ_{a,b}(t)$ is defined in the same way for $t\subset[0,q]$.
+Fix $q\ge1$. Cut $[0,1]$ into blocks $Q_J=[Jq/T,(J+1)q/T)$, $J<N=\lfloor T/q\rfloor$, and a rest. For a finite set $S$ let $V_J^\circ(S)$ be the least cost of a chain from the left to the right end of $Q_J$ whose inner points lie in $S$ and in the open block, where the first and the last step pay only $n\,{\rm bias}$, and the other steps also $nE^2/|I|$. If there is only one step, it pays only its bias. In the model $V^\circ_{a,b}(t)$ is defined in the same way for $t\subset[0,q]$, with inner points in $t\cap(0,q)$.
 
 **(2.1)** For every histogram $H$ with knots in $S$, $n\int_{Q_J}(H-f)^2\ge V_J^\circ(S)$. *Proof.* Use the chain through all knots of $H$ in $Q_J$. Inner steps are bins of $H$. On the first and last step $H$ is constant, and no constant has a smaller loss than the bias. $\square$
 
@@ -69,12 +96,13 @@ Fix $q\ge1$. Cut $[0,1]$ into blocks $Q_J=[Jq/T,(J+1)q/T)$, $J<N=\lfloor T/q\rfl
 
 ### 2.2 Unequal spacing
 
-Let $\kappa_*(a,b,s)$ be the infimum of $\mathbb EV_{a,b}(t)/(t_m-t_0)$ over all finite $t$ with $m\le s\,(t_m-t_0)$. Let $\varphi_*(r)=\kappa_*(1,1,r)$. By Brownian scaling $\kappa_*(a,b,s)=(ab)^{2/3}\varphi_*(s(b/a^2)^{1/3})$. Clearly $\varphi_*\le\varphi$, and $\varphi_*$ is nonincreasing. It is convex, since patterns can be put next to each other in any proportion. Also $\varphi_*(r)\ge\frac1{12r^2}$, by convexity of $w^3$, and $\varphi_*\ge C$. (Adding points lowers the cost. By continuity of paths the least cost over all partitions of $[0,\ell]$ is the limit over fine meshes. So its mean is at least $C\ell$.) Let
-$$R_*(\lambda)=\inf\Bigl\{\int_0^1\kappa_*(|f'|,f,s(x))\,dx:\ s\ge0,\ \int s\le\lambda\Bigr\}.$$
+Let $\kappa_*(a,b,s)$ be the infimum of $\mathbb EV_{a,b}(t)/(t_m-t_0)$ over all finite $t$ with $m\le s\,(t_m-t_0)$. Let $\varphi_*(r)=\kappa_*(1,1,r)$. By Brownian scaling $\kappa_*(a,b,s)=(ab)^{2/3}\varphi_*(s(b/a^2)^{1/3})$. Clearly $\varphi_*\le\varphi$, and $\varphi_*$ is nonincreasing. It is convex, for the following reason. Put copies of two patterns with numbers of cells per unit at most $s_1$ and $s_2$ next to each other. The share $\theta$ of the length that the first one gets can be any number of a dense subset of $[0,1]$. For another $\theta$ take such $\theta_k\to\theta$ with $\theta_ks_1+(1-\theta_k)s_2\le\theta s_1+(1-\theta)s_2$, and use that $\varphi_*$ is nonincreasing. Also $\varphi_*(r)\ge\frac1{12r^2}$, by convexity of $w^3$, and $\varphi_*\ge C$. (Adding points lowers the cost. By continuity of paths the least cost over all partitions of $[0,\ell]$ is the limit over fine meshes. So its mean is at least $C\ell$.) Let
+$$R_*(\lambda)=\inf\Bigl\{\int_0^1\kappa_*(|f'|,f,s(x))\,dx:\ s>0,\ \int s\le\lambda\Bigr\}.$$
+Where $f'=0$ the integrand is zero for every $s>0$, since one long step costs almost nothing per unit.
 
 **Theorem 2.** Let $f\in H^1[0,1]$ be a density, $\lambda>0$, and let $\mathcal F_n$ be deterministic families of finite sets with $\max_{S\in\mathcal F_n}|S|\le(\lambda+o(1))T$ and $\log|\mathcal F_n|=o(T)$. Then
 $$\liminf_{n\to\infty}n^{2/3}\,\mathbb E\min_{S\in\mathcal F_n}L_S\ge R_*(\lambda).$$
-So this holds for one deterministic sequence of sets, for sets from an independent sample (condition on it), and for every choice from the sample among the members of $\mathcal F_n$.
+So this holds for one deterministic sequence of sets, and for every choice from the sample among the members of $\mathcal F_n$.
 
 *Proof.* Work first under the Poisson law. Fix $q,K,\mu>0$. Keep only the blocks with $\frac Tq\int_{Q_J}f'^2\le K$. Call the set of them $\mathcal J_n$. $J(x)$ is the block that contains $x$.
 
@@ -82,19 +110,29 @@ So this holds for one deterministic sequence of sets, for sets from an independe
 $$\liminf_n\inf_S\bigl(\mathbb EV^\circ_{J(x)}(S)+\mu|S\cap Q_{J(x)}|\bigr)\ge\inf_{t\subset[0,q]}\bigl(\mathbb EV^\circ_{a,b}(t)+\mu|t|\bigr).$$
 Use local coordinates $y=T(\cdot-z)\in[0,q]$, $z$ the left end of the block. By (2.2) with $S\cap Q_J=\emptyset$ only sets with at most $M=M(K,q,\mu)$ points in the block matter. If the claim is false, there are sets $t^n$ with a fixed number $k\le M$ of points, along a subsequence, that violate it. Pass to a subsequence with $t^n_i\to t_i$. Some limits may coincide with each other or with $0,q$. Let $Z_n(y)=T^{-1}(N-nP)[z,z+y/T)$. The cost of a step $[u,v]$ is $n\,{\rm bias}$ and $(Z_n(v)-Z_n(u))^2/(v-u)$. By differentiability $n\,{\rm bias}\to a^2(v-u)^3/12$, uniformly in $u<v$. The vector $(Z_n(t^n_i))_i$ converges in law to $(\sqrt bW(t_i))_i$: the increments are independent centred Poisson variables divided by $T$, with variances tending to $b(t_{i+1}-t_i)$. By Skorokhod's representation let the convergence be almost sure. For each chain the lower limit of its cost is at least the cost of the limit chain, where steps whose ends coincide are dropped, since they cost at least zero. If the first or last step collapses, the next step pays its variance, and in $V^\circ$ it would not. This is again in the right direction. There are finitely many chains. So $\liminf V^\circ\ge V^\circ_{a,b}(\{t_i\})$, and Fatou's lemma gives a contradiction.
 
-*Step 2, the ends are cheap.* Let $D(x,\mu)=\inf_{s>0}(\kappa_*(a,b,s)+\mu s)$. Let $t\subset[0,q]$ have $k$ points. Let the first and the last step also pay their variance. This adds at most the maximum of $bW_y^2/y$ over at most $k+1$ points, and the same at the other end. The mean of the maximum of $k+1$ variables $\chi^2_1$ is at most $4\log(k+1)+2$. Now $V_{a,b}(t\cup\{0,q\})$ has at most $k+1$ cells. So
+*Step 2, the ends are cheap.* Let $D(x,\mu)=\inf_{s>0}(\kappa_*(a,b,s)+\mu s)$. Let $t\subset[0,q]$ have $k$ points. Let the first and the last step also pay their variance. This adds at most the maximum of $bW_y^2/y$ over at most $k+1$ points $y>0$ (inner points and the other end), and the same at the other end. The mean of the maximum of $k+1$ variables $\chi^2_1$ is at most $4\log(k+1)+2$. Now $V_{a,b}(t\cup\{0,q\})$ has at most $k+1$ cells. So
 $$\mathbb EV^\circ_{a,b}(t)+\mu k\ge qD(x,\mu)-\mu-4b\,(2\log(k+1)+1).$$
 Only $k\le1+a^2q^3/(12\mu)$ matters. So the right side of step 1, divided by $q$, has a lower limit at least $D(x,\mu)$ as $q\to\infty$.
 
 *Step 3, sum.* For $S\in\mathcal F_n$, since $\sum_J|S\cap Q_J|\le(\lambda+o(1))T$,
 $$\frac1T\sum_{J\in\mathcal J_n}\mathbb EV_J^\circ(S)\ge\int_0^1\frac1q\mathbf 1_{J(x)\in\mathcal J_n}\inf_{S'}\bigl(\mathbb EV^\circ_{J(x)}(S')+\mu|S'\cap Q_{J(x)}|\bigr)dx-\mu(\lambda+o(1)),$$
-up to the rest. The right side does not depend on $S$. Use Fatou's lemma for $n\to\infty$, then for $q\to\infty$, then $K\to\infty$. So for each $\varepsilon>0$ there are $q,K$ such that for large $n$ the left side is at least $\int D(x,\mu)dx-\mu\lambda-\varepsilon$ for all $S\in\mathcal F_n$.
+up to the rest. The right side does not depend on $S$. (Measurability: the infimum over $t$ in step 1 is an infimum of continuous functions of $(a,b)$, so it is upper semicontinuous in $(f'(x),f(x))$. For fixed $n$ the integrand is constant on blocks.) Use Fatou's lemma for $n\to\infty$, then for $q\to\infty$, then $K\to\infty$. So for each $\varepsilon>0$ there are $q,K$ such that for large $n$ the left side is at least $\int D(x,\mu)dx-\mu\lambda-\varepsilon$ for all $S\in\mathcal F_n$.
 
 *Step 4, duality.* There is $\mu\ge0$ with $\int D(x,\mu)dx-\mu\lambda=R_*(\lambda)$. Indeed $R_*$ is finite, convex and nonincreasing on $(0,\infty)$. Let $-\mu$ be a slope of a supporting line at $\lambda$. Then $\int(\kappa_*(|f'|,f,s)+\mu s)\ge R_*(\lambda)+\mu\lambda$ for all bounded measurable $s>0$. The infimum over $s$ of the left side is $\int D(x,\mu)dx$: choose near-minimizers among the positive rationals, which is measurable, on a large set, and $s=1$ elsewhere. If $\mu=0$, use a small $\mu>0$ instead, with an arbitrarily small loss.
 
 *Step 5, all sets at once.* Under the Poisson law the $V_J^\circ(S)$, $J\in\mathcal J_n$, are independent and lie in $[0,q^3K]$. By Hoeffding's inequality their sum is more than $\varepsilon T$ below its mean with probability at most $e^{-cT}$, $c=c(\varepsilon,q,K)>0$. So under the sample law
 $$\Pr\Bigl(\min_{S\in\mathcal F_n}n^{2/3}L_S<R_*(\lambda)-3\varepsilon\Bigr)\le K'\sqrt n\,|\mathcal F_n|\,e^{-cT}\to0 .$$
 Since $L_S\ge0$, the claim follows. $\square$
+
+**Corollary 2.1 (placements with little information).** Let $S_n$ be random finite sets with $|S_n|\le(\lambda+o(1))T$ with probability tending to one. Let their mutual information with the sample $X$ satisfy $I(S_n;X)=o(T)$. Then $\liminf n^{2/3}\,\mathbb EL_{S_n}\ge R_*(\lambda)$.
+
+In particular this holds for sets from an independent sample, where $I=0$. A choice among $e^{o(T)}$ fixed sets has $I(S_n;X)\le\log|\mathcal F_n|$, so it is also a special case.
+
+*Proof.* There are $\delta_n\to0$ with $\Pr(|S_n|\le(\lambda+\delta_n)T)\to1$. If $S_n$ is larger, replace it by $\{0,1\}$. This is a function of $S_n$, so the information does not grow. Fix $\varepsilon>0$ and let $\mathcal A$ be the set of pairs $(S,X)$ with $n^{2/3}L_S(X)<R_*(\lambda)-3\varepsilon$. The bound in step 3 is the same for all $S$ with $|S|\le(\lambda+\delta_n)T$. So step 5 for one set gives, for all these $S$ at once,
+$$\Pr\{(S,X)\in\mathcal A\}\le q_n:=K'\sqrt n\,e^{-cT}.$$
+Hence $\mathcal A$ has a probability $q\le q_n$ under the product of the laws of $S_n$ and $X$. Let $p$ be its probability under the joint law. Mutual information is the relative entropy of the joint law to the product law. By the data processing inequality for the indicator of $\mathcal A$
+$$I(S_n;X)\ge p\log\frac pq+(1-p)\log\frac{1-p}{1-q}\ge p\log\frac1{q_n}-\log2 .$$
+So $p\le(I(S_n;X)+\log2)/\log(1/q_n)\to0$. Since $L\ge0$, and the replacement was made with probability tending to zero, the claim follows. $\square$
 
 **Proposition 3 (no fixed pattern has a small excess).** There is a universal $c_*>0$ with $\varphi_*(r)-C\ge c_*r^{-1/2}$ for all $r>0$. Hence for nonuniform $f$
 $$R_*(\lambda)-C\int(f|f'|)^{2/3}\ \ge\ c_*J^{3/2}\lambda^{-1/2}\qquad\text{for every }\lambda>0 .$$
@@ -150,6 +188,10 @@ If it is true, then $R_*(\lambda)=\inf_\rho R(\lambda,\rho)$.
 
 If the knots may depend on the sample without restriction, one can take the knots of a very good histogram. So the bound of Theorem 2 fails.
 
+**Lemma 4.1 (one function $\psi$).** The function $\psi$ of `grid_critical_count` is $\limsup_R\Pr(B_R^+)$ ([grid-general.md](grid-general.md), 3.1). It is equal to $\Pr(0\in K_\theta)$, where $K_\theta$ is the optimal set on $\mathbb Z$ ([grid-law.md](grid-law.md), Theorem 0). Hence $\psi(\theta)\to0$ as $\theta\to0$ (grid-law.md, section 3).
+
+*Proof.* The costs in the two notes are the same. Let $R\ge4$. By ergodicity the following has probability tending to one as $R\to\infty$: there are forced sites in the sense of grid-law.md in $[-2R,-R]$ and in $[R,2R]$. They belong to $K_\theta$, and between them $K_\theta$ is the least-cost chain. Its bins there have at most $4R\le R^2$ cells. Let $d_1,d_2$ be the $R^2$-forced sites in the definition of $B_R^+$. A bin of $K_\theta$ with $d_i$ in its interior could be split there with a strict gain. So $K_\theta$ passes $d_1$ and $d_2$, and between them it is a least-cost chain. On $B_R^+$ it therefore passes $0$. So $\Pr(B_R^+)\le\Pr(0\in K_\theta)+o(1)$. In the same way $\Pr(B_R^-)\le\Pr(0\notin K_\theta)+o(1)$. Since $\Pr(B_R^+)+\Pr(B_R^-)\to1$, both are equalities up to $o(1)$. $\square$
+
 **Theorem 4.** Let $f\in H^1[0,1]$ be a nonuniform density with $|\{f=0\}|=0$. Let $\Psi(\lambda')=\lambda'\int_{\{f'\ne0\}}\psi(f'^2/(\lambda'^3f))dx$ be the limit of the number of bins divided by $T$ on the uniform grid with $G/T\to\lambda'$ (`grid_critical_count`, Lean).
 
 *(a)* If $\lambda>\Psi(\lambda')$, there are sets $S_n(X)$, functions of the sample, with at most $\lambda T$ points and $\limsup n^{2/3}\,\mathbb EL_{S_n(X)}\le R(\lambda',1)$.
@@ -162,18 +204,18 @@ So they beat every fixed $\rho$ and every fixed pattern with the same number of 
 
 (b) Let $r=\lambda'(f/f'^2)^{1/3}$. For $r\ge1$ use (E), for $r<1$ use $\varphi(r)\le2r^{-2}$. This gives
 $$R(\lambda',1)-C\int(f|f'|)^{2/3}\le c_2\lambda'^{-1/2}\int f^{1/2}|f'|+2\lambda'^{-2}\int f'^2 .$$
-Take $\lambda'=M\lambda$. For $M$ large and $\lambda\ge1$ this is less than half of the lower bound $c_*J^{3/2}\lambda^{-1/2}$ in Proposition 3. Since $\psi(\theta)\to0$ as $\theta\to0$ [Q, grid-law.md, section 3] and $\psi\le1$, $\Psi(M\lambda)/(M\lambda)\to0$ as $\lambda\to\infty$. So $\Psi(M\lambda)<\lambda$ for $\lambda\ge\lambda_0(M)$, and (a) applies. $M$ is arbitrary, which gives the last claim. $\square$
+Take $\lambda'=M\lambda$. For $M$ large and $\lambda\ge1$ this is less than half of the lower bound $c_*J^{3/2}\lambda^{-1/2}$ in Proposition 3. Since $\psi(\theta)\to0$ as $\theta\to0$ (Lemma 4.1) and $\psi\le1$, $\Psi(M\lambda)/(M\lambda)\to0$ as $\lambda\to\infty$. So $\Psi(M\lambda)<\lambda$ for $\lambda\ge\lambda_0(M)$, and (a) applies. $M$ is arbitrary, which gives the last claim. $\square$
 
 *How large is the gain?* For $f=\frac12+x$ the least number of bins within $\delta n^{-2/3}$ of the oracle is of order $T\delta^{-1/5}$ [Q, [tolerance.md](tolerance.md), Theorem 1]. So the excess of the best $\lambda T$ knots that see the sample is of order $\lambda^{-5}$, against $\lambda^{-1/2}$ for fixed knots. *Simulation.* Let $\varphi_{\rm free}(r)$ be the least cost with $r$ knots per unit chosen after the path is seen (mesh 96, 40 paths of length 300, standard error 0.006, the same paths for all $r$):
 
 | $r$ | 0.565 | 0.75 | 1.05 | 1.42 | 1.60 |
 |---|---|---|---|---|---|
 | $\varphi_{\rm free}(r)$ | 0.410 | 0.319 | 0.269 | 0.253 | 0.250 |
-| $\varphi(r)$, interpolated | 0.76 | 0.65 | 0.56 | 0.49 | 0.47 |
+| $\varphi(r)$ (section 7) | 0.75 | 0.65 | 0.55 | 0.49 | 0.47 |
 
-The value at $r=\infty$ on this mesh is $0.248$, and the excess is close to $0.028r^{-5}$.
+The value at $r=\infty$ on this mesh is $0.248$. With it, $r^5$ times the excess is between $0.02$ and $0.03$ for $1.05\le r\le1.6$, and only $0.009$ and $0.017$ at $r=0.565$ and $0.75$. The mesh is too coarse for larger $r$. So the table agrees with the power $r^{-5}$ on a short range only and does not confirm it. The power comes from tolerance.md.
 
-*What such sets need.* By Theorem 2 they must be chosen among at least $e^{cT}$ sets. In practice this means solving the problem on a finer grid first. Then the restriction to few knots saves nothing.
+*What such sets need.* Along every subsequence the sets in (b) have at least $cT$ nats of information about the sample, by the proof of Corollary 2.1: there $p$ is bounded below by Markov's inequality. In practice this means solving the problem on a finer grid first. Then the restriction to few knots saves nothing.
 
 ## 3. Placements computed from the sample
 
@@ -198,16 +240,19 @@ The idea: near a typical point such a set looks like a lattice with known mesh a
 
 *Lattices.* For $\delta>0$ and $\theta\in[0,\delta)$ let $\Gamma=\Gamma_{\delta,\theta}=(\theta+\delta\mathbb Z)\cap[0,q]$. Let $\tau\le\delta/16$. A finite set $t\subset[0,q]$ is **$\tau$-matched** to $\Gamma$ if every point of $t$ is within $\tau$ of $\Gamma\cup\{0,q\}$ and every point of $\Gamma$ is within $\tau$ of $t\cup\{0,q\}$.
 
-If $t$ is $\tau$-matched to $\Gamma_{\delta,\theta}$ for some $\theta$, then it is $2\tau$-matched to $\Gamma_{\delta,\theta_j}$ for some $\theta_j=j\delta/k$, $0\le j<k$, $k=\lceil\delta/\tau\rceil$. (A lattice point that leaves $[0,q]$ or enters it is within $\tau$ of an end.)
+If $t$ is $\tau$-matched to $\Gamma_{\delta,\theta}$ for some $\theta$, then it is $2\tau$-matched to $\Gamma_{\delta,\theta_j}$ for some $\theta_j=j\delta/k$, $0\le j<k$, for every integer $k\ge\delta/\tau$. (A lattice point that leaves $[0,q]$ or enters it is within $\tau$ of an end.)
 
-**Lemma 5.1 (perturbation).** Let $Z$ be any function on $[0,q]$, $a\ge0$, and let steps cost $\frac{a^2w^3}{12}+\frac{(\Delta Z)^2}w$. Let $t$ be $\tau$-matched to $\Gamma$, $\tau\le\delta/16$, $0<\varkappa\le1$, and $o(\gamma)=\sup_{|y-\gamma|\le\tau,\,y\in[0,q]}|Z(y)-Z(\gamma)|$. There is a universal $K$ with the following properties.
+**Lemma 5.1 (perturbation).** Let $Z$ be any function on $[0,q]$, $a\ge0$, and let steps cost $\frac{a^2w^3}{12}+\frac{(\Delta Z)^2}w$. Let $t$ be $\tau$-matched to $\Gamma$, $\tau\le\delta/16$, $0<\varkappa\le1$, and $o(\gamma)=\sup_{|y-\gamma|\le\tau,\,y\in[0,q]}|Z(y)-Z(\gamma)|$. There is a universal $K$ with the following properties. (Inner points of chains are in $(0,q)$.)
 
 *(a)* For the costs $V^\circ$ with free ends
 $$V^\circ(\Gamma)\le(1+\varkappa)\Bigl(1+\frac{K\tau}\delta\Bigr)V^\circ(t)+\frac K{\varkappa\delta}\sum_{\gamma\in\Gamma}o(\gamma)^2+\frac{Ka^2\tau^3}{\varkappa^2}.$$
 *(b)* Let $\gamma^-<\gamma^+$ be points of $\Gamma$ with distance more than $\tau$ from $0$ and $q$. There are $y^\pm\in t$ with $|y^\pm-\gamma^\pm|\le\tau$ such that the least full cost of a chain in $t$ from $y^-$ to $y^+$ is at most $(1+\varkappa)(1+\frac{K\tau}\delta)$ times the least full cost of a chain in $\Gamma$ from $\gamma^-$ to $\gamma^+$, plus $\frac K{\varkappa\delta}\sum_\gamma o(\gamma)^2$.
 
-*Proof.* (a) Take the best chain for $t$, with inner points $y_1<\dots<y_k$. Replace each $y_i$ by the point of $\Gamma$ within $\tau$, which is unique. If there is none, $y_i$ is within $\tau$ of $0$ or $q$, and we drop it. Then remove repetitions. This is a chain with inner points in $\Gamma$. An inner step $[\gamma,\gamma']$ of it comes from a step $[y,y']$ of the old chain, with $w=y'-y\ge\delta-2\tau\ge\frac78\delta$ and new length $w'$, $|w'-w|\le2\tau\le\frac{16\tau}{7\delta}w$. The increment changes by at most $o(\gamma)+o(\gamma')$. Use $(d+e)^2\le(1+\varkappa)d^2+(1+\varkappa^{-1})e^2$ and $w'\ge\delta$. Each $\gamma$ occurs in at most two steps. The first new step pays only bias. The old chain has a step that covers it up to $2\tau$. If its old length is $w$, use $(w+2\tau)^3\le(1+\varkappa)w^3+K\varkappa^{-2}\tau^3$. The same for the last step. If all points are dropped, the one step $[0,q]$ is covered in the same way by an old step. Old steps without a counterpart cost at least zero.
-(b) Every point of $\Gamma$ in $[\gamma^-,\gamma^+]$ has a point of $t$ within $\tau$. Different points have different partners in the same order. Lengths are at least $\delta$ before and $\frac78\delta$ after. Estimate as in (a). $\square$
+*(c)* Let the first term of the cost of a step be not $\frac{a^2w^3}{12}$ but a number $\ge0$ that differs from it by at most $\epsilon$. Then (a) and (b) hold with the additional error $K(\frac q\delta+2)\epsilon$.
+
+*Proof.* (a) Take the best chain for $t$, with inner points $y_1<\dots<y_k$. Replace each $y_i$ by the point of $\Gamma$ within $\tau$, which is unique. If there is none, $y_i$ is within $\tau$ of $0$ or $q$, and we drop it. The dropped points form an initial and a final piece of the chain: if $y_{i'}<y_i\le\tau$ and $y_{i'}$ has the partner $\gamma$, then $\gamma$ is within $\tau$ of $y_i$ too. Then remove repetitions. This is a chain with inner points in $\Gamma$. An inner step $[\gamma,\gamma']$ of it comes from a step $[y,y']$ of the old chain, with $w=y'-y\ge\delta-2\tau\ge\frac78\delta$ and new length $w'$, $|w'-w|\le2\tau\le\frac{16\tau}{7\delta}w$. The increment changes by at most $o(\gamma)+o(\gamma')$. Use $(d+e)^2\le(1+\varkappa)d^2+(1+\varkappa^{-1})e^2$ and $w'\ge\delta$. Each $\gamma$ occurs in at most two steps. The first new step pays only bias. The old chain has a step that covers it up to $2\tau$. If its old length is $w$, use $(w+2\tau)^3\le(1+\varkappa)w^3+K\varkappa^{-2}\tau^3$. The same for the last step. If all points are dropped, the one step $[0,q]$ is covered in the same way by an old step. Old steps without a counterpart cost at least zero.
+(b) Every point of $\Gamma$ in $[\gamma^-,\gamma^+]$ has a point of $t$ within $\tau$. Different points have different partners in the same order. Lengths are at least $\delta$ before and $\frac78\delta$ after. Estimate as in (a).
+(c) The old chain in (a) may have many more than $\frac q\delta+2$ steps, if $t$ has many points near one point of $\Gamma$. But the proofs compare each new step with one old step, and each old step is used at most once. In (a) the new chain, in (b) the old one is in $\Gamma$. So at most $\frac q\delta+2$ pairs occur, and the cost is replaced in these only. All other steps cost at least zero. $\square$
 
 **Lemma 5.2 (the phase is worth nothing).** Let $a,b\ge0$, $\delta>0$, $k\ge1$, $\theta_j=j\delta/k$, and let $q\to\infty$. In the model
 $$\frac1q\,\mathbb E\min_{j<k}V^\circ_{a,b}(\Gamma_{\delta,\theta_j})\to c(a,b,\delta).$$
@@ -228,13 +273,15 @@ For 2 let $D_S$ be the exceptional set in (R1), $|D_S|\le\eta$. The blocks with 
 
 **Lemma 5.4 (one block of the sample).** Let $x$ be a point where $f$ is differentiable, $a=|f'(x)|$, $b=f(x)$, $J=J(x)$, and let $\delta_n\to\delta>0$. Let $Z_n$ be the local count process of $Q_J$ as in Theorem 2. For finitely many $\theta_j$ the costs of all chains in the lattices $\Gamma_{\delta_n,\theta_j\delta_n/\delta}$ converge jointly in law to those of the model, together with their means. For the $v_j$ this holds up to an error with mean at most $K(a^2\delta^3+b)$, which does not grow with $q$ and vanishes after division by $q$. This holds under the sample law and under the Poisson law. Moreover $\mathbb E\sup_{|y-y_0|\le\tau}|Z_n(y)-Z_n(y_0)|^2\le K(\sup f)\,\tau$ for large $n$.
 
-*Proof.* The biases converge as in Theorem 2, step 1. The increments of $Z_n$ between finitely many points converge jointly to independent normal variables, by the central limit theorem for multinomial or Poisson vectors with means of order $T^2$. A lattice point close to $q$ may enter or leave $[0,q]$. For free ends this does not matter in the limit: a chain that uses such a point costs, up to $o(1)$, at least as much as the chain without it, whose last step pays no variance. For $v_j$ the first or the last allowed point may jump by one mesh. This changes the cost by at most one or two cells, with mean at most $K(a^2\delta^3+b)$ for every $q$. The costs of lattice chains are bounded by $K(1+\sum(\Delta Z_n)^2)$ over the finitely many increments. The fourth moments of the increments are bounded, so the means converge. The last claim is (M1). $\square$
+*Proof.* The biases converge as in Theorem 2, step 1. The increments of $Z_n$ between finitely many points converge jointly to independent normal variables, by the central limit theorem for multinomial or Poisson vectors with means of order $T^2$. A lattice point close to $q$ may enter or leave $[0,q]$. For free ends this does not matter in the limit: a chain that uses such a point costs, up to $o(1)$, at least as much as the chain without it, whose last step pays no variance. For $v_j$ the first or the last allowed point may jump by one mesh. This changes the mean cost in the model by at most $K(a^2\delta^3+b)$ for every $q$. *Proof of this.* Let the first point move from $p$ to $p+\delta$. The old cost is at most the new one plus the cost of the cell $[p,p+\delta]$, which has mean $\frac{a^2\delta^3}{12}+b$. Conversely let $[p,\gamma]$ be the first step of the best old chain. If $\gamma=p+\delta$, drop it. If not, let $u=\gamma-p-\delta\ge\delta$, and let $Y$ and $U_u$ be the increments of $\sqrt bW$ over $[p,p+\delta]$ and $[p+\delta,\gamma]$. Replace the step by $[p+\delta,\gamma]$. The bias falls, and
+$$\frac{U_u^2}u-\frac{(U_u+Y)^2}{u+\delta}\le\frac{U_u^2\delta}{u(u+\delta)}+\frac{2|U_uY|}{u+\delta}\le2\delta\sup_{u\ge\delta}\frac{U_u^2}{u^2}+\frac{Y^2}\delta .$$
+By time inversion and Doob's inequality $\mathbb E\sup_{u\ge\delta}U_u^2/u^2\le4b/\delta$. So the mean of the right side is at most $9b$. The last point is treated in the same way. The costs of lattice chains are bounded by $K(1+\sum(\Delta Z_n)^2)$ over the finitely many increments. The fourth moments of the increments are bounded, so the means converge. The last claim is (M1). $\square$
 
 ### 3.2 Proof of (i)
 
-Let $R'<R_s$. The parameters are chosen in the order $K_0,\varkappa,\tau,q,\vartheta,\eta$. Work under the Poisson law first. Since $\delta_J\ge1/K_0$ and $\tau\le1/(32K_0)$, Lemma 5.1 applies with $2\tau$ in place of $\tau$. For $J\in\mathcal J_n$ let $a_J$ be the absolute value of the mean of $f'$ over $Q_J$, $k_J=\lceil\delta_J/\tau\rceil$, which is at most $k=\lceil K_0/\tau\rceil$, and let $\epsilon_J$ be the supremum of $|n\,{\rm bias}[u,v]-a_J^2(v-u)^3/12|$ over steps in the block, in local units. Lemma 5.1(a), with $2\tau$ in place of $\tau$ and an error $K(q K_0+2)\epsilon_J$ for the biases, gives
-$$V_J^\circ(S)\ \ge\ \Lambda_J:=\min\Bigl\{\Bigl[\frac{\min_{j<k_J}V_J^\circ(\Gamma_{\delta_J,\theta_j})-\mathrm{err}_J}{(1+\varkappa)(1+K\tau/\delta_J)}\Bigr]^+,\ Tq^2\int_{Q_J}f'^2\Bigr\},$$
-$$\mathrm{err}_J=\frac K{\varkappa\delta_J}\max_{j<k_J}\sum_{\gamma\in\Gamma_{\delta_J,\theta_j}}o(\gamma)^2+\frac{Ka_J^2\tau^3}{\varkappa^2}+K(qK_0+2)\epsilon_J,$$
+Let $R'<R_s$. The parameters are chosen in the order $K_0,\varkappa,\tau,q,\eta_1,\vartheta,\eta$, with $\eta_1$ from Lemma 5.3. The sets $\mathcal J_n$ depend on $\eta_1$, but the limits below do not. Work under the Poisson law first. Since $\delta_J\ge1/K_0$ and $\tau\le1/(32K_0)$, Lemma 5.1 applies with $2\tau$ in place of $\tau$. For $J\in\mathcal J_n$ let $a_J$ be the absolute value of the mean of $f'$ over $Q_J$, $k=\lceil K_0/\tau\rceil$ and $\theta_j=j\delta_J/k$, $0\le j<k$. This is allowed, since $\delta_J\le K_0$. Let $\epsilon_J$ be the supremum of $|n\,{\rm bias}[u,v]-a_J^2(v-u)^3/12|$ over steps in the block, in local units. Lemma 5.1(a) and (c), with $2\tau$ in place of $\tau$, give
+$$V_J^\circ(S)\ \ge\ \Lambda_J:=\min\Bigl\{\Bigl[\frac{\min_{j<k}V_J^\circ(\Gamma_{\delta_J,\theta_j})-\mathrm{err}_J}{(1+\varkappa)(1+K\tau/\delta_J)}\Bigr]^+,\ Tq^2\int_{Q_J}f'^2\Bigr\},$$
+$$\mathrm{err}_J=\frac K{\varkappa\delta_J}\max_{j<k}\sum_{\gamma\in\Gamma_{\delta_J,\theta_j}}o(\gamma)^2+\frac{Ka_J^2\tau^3}{\varkappa^2}+K(qK_0+2)\epsilon_J,$$
 for every $S$ that is $\tau$-matched in the block. $\Lambda_J$ does not depend on $S$. For a block that is not matched, $V_J^\circ(S)\ge0\ge\Lambda_J-Tq^2\int_{Q_J}f'^2$. So by (2.1) and Lemma 5.3, for all $S$ with (R1),
 $$n^{2/3}L_S\ \ge\ L_n^-:=\frac1T\sum_{J\in\mathcal J_n}\Lambda_J-q^2\omega(\vartheta).\tag{3.1}$$
 
@@ -251,7 +298,7 @@ Here the cut at $Tq^2\int_{Q_J}f'^2$ does nothing in the first step: it is at le
 
 ### 3.3 Proof of (ii)
 
-Let $s\ge1/A$ and $A\ge1$. Then $\kappa(x,s(x))\le\frac{A^2f'^2}3+\frac{2f}A$: choose an integer $i$ with $i/s\in[A,2A]$ and use $c(a,b,\delta)\le c(a,b,i\delta)\le\frac{a^2(i\delta)^2}{12}+\frac b{i\delta}$. So $R_s<\infty$. Take $K_0>2A$ and $q\ge40A$.
+Let $s\ge1/A$ and $A\ge1$. Then $\kappa(x,s(x))\le\frac{A^2f'^2}3+\frac{2f}A$: choose an integer $i$ with $i/s\in[A,2A]$ and use $c(a,b,\delta)\le c(a,b,i\delta)\le\frac{a^2(i\delta)^2}{12}+\frac b{i\delta}$. So $R_s<\infty$. Take $K_0>2A$ with $|\{s=K_0\}|=|\{f'^2=K_0\}|=0$, which excludes countably many values, and $q\ge40A$.
 
 *Crude cost.* Cut the local line $[0,T]$ into cells of length $A$. For cell $i$ let $\widetilde W_i$ be the interval of local length $8A$ that starts at its left end, and
 $$\Xi_i=\frac T{An}\sup_{I\subset\widetilde W_i}|N(I)-nP(I)|^2 .$$
@@ -262,11 +309,11 @@ A bin with local length in $[A,6A]$ that starts in cell $i$ costs at most $36A^2
 * *$J\in\mathcal J_n$ and $S\cap Q_J$ is $\tau$-matched.* Use the best chain in $S$ with the allowed start and end points.
 * *All other blocks.* Use steps with lengths in $[A,2A]$.
 
-*Cost of the matched blocks.* By Lemma 5.1(b), with $2\tau$ for $\tau$, it is at most
-$$U_J=\min\Bigl\{(1+\varkappa)\Bigl(1+\frac{K\tau}{\delta_J}\Bigr)\max_{j<k_J}v_{J,j}+\mathrm{err}_J,\ 36A^2T\int_{Q_J}f'^2+2\sum_{i:\,\text{cell }i\text{ meets }Q_J}\Xi_i\Bigr\},$$
+*Cost of the matched blocks.* By Lemma 5.1(b) and (c), with $2\tau$ for $\tau$, it is at most
+$$U_J=\min\Bigl\{(1+\varkappa)\Bigl(1+\frac{K\tau}{\delta_J}\Bigr)\max_{j<k}v_{J,j}+\mathrm{err}_J,\ 36A^2T\int_{Q_J}f'^2+2\sum_{i:\,\text{cell }i\text{ meets }Q_J}\Xi_i\Bigr\},$$
 where $v_{J,j}$ is the quantity $v_j$ of Lemma 5.2 for the sample in $Q_J$ and the mesh $\delta_J\le A$. The points $\gamma^\pm$ there lie in $[\frac32A,\frac52A]$ and $[q-\frac52A,q-\frac32A]$, so their partners in $S$ are allowed. As in 3.2, for almost every $x$ with $s(x)<K_0$, $f'(x)^2<K_0$,
 $$\limsup_{q\to\infty}\limsup_n\frac1q\,\mathbb EU_{J(x)}\le(1+\varkappa)\Bigl(1+\frac{K\tau}{\delta(x)}\Bigr)\kappa(x,s(x))+\frac{K_f\tau}{\varkappa\delta(x)^2}.$$
-(The estimate of the maximum over phases in $\mathrm{err}_J$ used independence. Under the sample law use instead that a nonnegative function of the observations in a set of mass at most $\frac12$ has a mean at most $K$ times its Poisson mean.) Moreover $\frac1q\mathbb EU_{J(x)}\le36A^2\frac Tq\int_{Q_{J(x)}}f'^2+K_f$. This majorant converges almost everywhere and in $L^1$ as $n\to\infty$, to a limit that does not depend on $q$. So by the reversed Fatou lemma (Pratt) the limits may be taken under the integral over $x$.
+(The estimate of the maximum over phases in $\mathrm{err}_J$ used independence. Under the sample law use instead that a nonnegative function of the observations in a set of mass at most $\frac12$ has a mean at most $K$ times its Poisson mean.) Moreover $\frac1q\mathbb EU_{J(x)}\le36A^2\frac Tq\int_{Q_{J(x)}}f'^2+K_f$. This majorant converges almost everywhere and in $L^1$ as $n\to\infty$, to a limit that does not depend on $q$. Almost every other $x$ has $s(x)>K_0$ or $f'(x)^2>K_0$. By Lebesgue's density theorem such an $x$ is in no block of $\mathcal J_n$ for large $n$. So by the reversed Fatou lemma (Pratt) the limits may be taken under the integral over $x$.
 
 *Cost of everything else, divided by $T$.*
 
@@ -275,7 +322,7 @@ $$\limsup_{q\to\infty}\limsup_n\frac1q\,\mathbb EU_{J(x)}\le(1+\varkappa)\Bigl(1
 3. *Blocks in $\mathcal J_n$ that are not matched.* Which ones depends on $S$. Their total length is at most $\vartheta$. So they meet at most $m=\frac{\vartheta T}A+\frac{2\vartheta T}q+2$ cells. By Cauchy and Schwarz the sum of $\Xi_i$ over **any** $m$ cells is at most $(m\sum_i\Xi_i^2)^{1/2}$. The mean of this is at most $K_f\sqrt\vartheta\,T$ for large $n$. The bias part is at most $36A^2T\omega(\vartheta)$.
 4. *The rest.* At most one block more, $o(1)$ after division by $T$.
 
-Let $U_n$ be the sum of $\frac1T\sum_{J\in\mathcal J_n}U_J$ and these bounds, with the random terms as they stand. It does not depend on $S$. Choose $K_0$ large, then $\varkappa$ and $\tau$ small, then $q$ large, then $\vartheta$ small, then $\eta$ by Lemma 5.3. This gives $\limsup\mathbb EU_n\le R_s+\varepsilon$. $\square$
+Let $U_n$ be the sum of $\frac1T\sum_{J\in\mathcal J_n}U_J$ and these bounds, with the random terms as they stand. It does not depend on $S$. Choose $K_0$ large, then $\varkappa$ and $\tau$ small, then $q$ large, then $\eta_1$ by Lemma 5.3, then $\vartheta$ small, then $\eta$ by Lemma 5.3. This gives $\limsup\mathbb EU_n\le R_s+\varepsilon$. $\square$
 
 ### 3.4 Proof of (iii)
 
@@ -299,7 +346,7 @@ the infimum over all densities $\rho>0$ on $[0,1]$.
 $$\Bigl|\Bigl\{x:\ \sup_{I\ni x,\ k\le T|I|\le K}\Bigl|\frac{\hat\nu(I)}{|I|}-\rho(x)\Bigr|>\eta\Bigr\}\Bigr|\to0\quad\text{in probability},\tag{Q}$$
 the supremum over open and closed intervals $I\subset[0,1]$. Let $G/T\to\lambda>0$, and let $S_n$ consist of $0$, $1$ and the points $\inf\{x:\hat\nu[0,x]\ge j/G\}$, $0<j<G$. Then $n^{2/3}L_{S_n}\to R(\lambda,\rho)$ in $L^1$.
 
-*Proof.* Let $p<p'$ be neighbours in $S_n$. Then $\hat\nu((p,p'))\le\frac1G\le\hat\nu([p,p'])$. The first inequality gives $\varepsilon(p'-p)\le1/G$, so (R2) holds with $A=2/(\varepsilon\lambda)$ for large $n$. Also $s=\lambda\rho\ge1/A$. For (R1) let $x$ be outside the set in (Q), with $\rho(x)\le K_1$, and let $I=(p,p')\ni x$. If $T|I|<k$, take a closed interval $I'\supset[p,p']$ of local length $k$. Then $\frac1G\le\hat\nu(I')\le(\rho(x)+\eta)\frac kT$, which is false for large $n$ if $k(K_1+1)<\frac1{2\lambda}$. So $k\le T|I|\le A$, and (Q) applies to $(p,p')$ and to $[p,p']$. It gives $(\rho(x)-\eta)|I|\le\frac1G\le(\rho(x)+\eta)|I|$. Since $\rho\ge\varepsilon$ and $G/T\to\lambda$, this is (R1) for $\eta$ small. The set $\{\rho>K_1\}$ has small measure. Use Theorem 5(iii). $\square$
+*Proof.* Let $p<p'$ be neighbours in $S_n$. Then $\hat\nu((p,p'))\le\frac1G\le\hat\nu([p,p'])$. The first inequality gives $\varepsilon(p'-p)\le1/G$, so (R2) holds with $A=\max(1,2/(\varepsilon\lambda))$ for large $n$. Also $s=\lambda\rho\ge1/A$. For (R1) let $x$ be outside the set in (Q), with $\rho(x)\le K_1$, and let $I=(p,p')\ni x$. If $T|I|<k$, take a closed interval $I'\supset[p,p']$ of local length $k$. Then $\frac1G\le\hat\nu(I')\le(\rho(x)+\eta)\frac kT$, which is false for large $n$ if $k(K_1+1)<\frac1{2\lambda}$. So $k\le T|I|\le A$, and (Q) applies to $(p,p')$ and to $[p,p']$. It gives $(\rho(x)-\eta)|I|\le\frac1G\le(\rho(x)+\eta)|I|$. Since $\rho\ge\varepsilon$ and $G/T\to\lambda$, this is (R1) for $\eta$ small. The set $\{\rho>K_1\}$ has small measure. Use Theorem 5(iii). $\square$
 
 Put $\rho_\varepsilon=(1-\varepsilon)\rho^*+\varepsilon$.
 
@@ -316,13 +363,13 @@ Let $\hat\nu=(1-\varepsilon)\sum_i\hat w_i\delta_{X_i}/\sum_i\hat w_i+\varepsilo
 
 *Proof.* $\mathbb Ew(X_1)=J<\infty$. By (W) and the law of large numbers $\frac1n\sum\hat w_i\to J$. So the total variation distance of $\hat\nu$ and $\nu_n=(1-\varepsilon)J^{-1}wP_n+\varepsilon\,dx$ tends to zero in probability. By (M2) it is enough to show (Q) for $\nu_n$ and $\rho_\varepsilon$. Let $w_K=\min(w,K)$. The measure $(w-w_K)P_n$ has mean mass $\int(w-w_K)f\to0$ as $K\to\infty$. Use (M2) again, and $\int(w-w_K)f\to0$ for the limit. So it is enough to treat $w_KP_n$ with limit $w_Kf$. Let $x$ be a Lebesgue point of $w_Kf$ and $h>0$ small. The points $x+ih/T$ with $|i|\le K'/h+1$ cut a window into finitely many cells of mass at most $Kh/T$. The variance of $(w_KP_n)(\text{cell})$ is at most $K^2\sup f\,h/(nT)$. So its standard deviation divided by the length $h/T$ tends to zero. Hence $(w_KP_n)(\text{cell})T/h\to w_Kf(x)$ in probability for each cell. An interval of local length at least $k$ lies between two unions of cells whose lengths differ by at most $2h/T$. Let $h\to0$. This gives convergence in probability of the supremum in (Q) at almost every $x$. By Fubini the measure of the exceptional set tends to zero in mean. $\square$
 
-**Is a knot at an observation different from an independent knot?** Not to first order. Between two neighbouring knots there are of order $T^2$ observations. So the local gaps are determined up to a factor $1+O_P(1/T)$, and one observation more in a bin changes its count error by much less than its standard deviation. The sets of Theorem 4 need gaps that differ by a fixed factor from their neighbours, in a fixed share of the places.
+**Is a knot at an observation different from an independent knot?** Not to first order. Between two neighbouring knots there are of order $T^2$ observations. So the local gaps are determined up to a factor $1+O_P(1/T)$, and one observation more in a bin changes its count error by much less than its standard deviation. The sets of Theorem 4(b) are of another kind. By Corollary 6 they are not locally regular for any $s$, since their limit is below $\inf_\rho R(\lambda,\rho)$.
 
 **Lemma 10 (the cross-validated spline).** Let $\hat g$ be continuous and linear on the dyadic cells of length $h=2^{-j}$, where $j$ may depend on the sample and $h\ge c_0/T$. Let $T\|\hat g-f\|_2\to0$ in probability. This holds for the cross-validated linear spline of [general-pilots.md](general-pilots.md) with at most $T$ dyadic cells (`cvSpline_risk`, Lean). Then
 
 *(a)* $\|\hat g'-f'\|_2\to0$ and $\sqrt T\,\|\hat g-f\|_\infty\to0$ in probability. So Corollary 8 applies.
 
-*(b)* The weights $\hat w_i=|\hat g'(X_i)|^{2/3}\max(\hat g(X_i),\kappa_n)^{-2/3}$ with $\kappa_n=2T^{-1/2}$ satisfy (W).
+*(b)* The weights $\hat w_i=|\hat g'(X_i)|^{2/3}\max(\hat g(X_i),\kappa_n)^{-2/3}$ with $\kappa_n=2T^{-1/2}$ satisfy (W). The same proof works for $\kappa_n=c_1T^{-1/2}$ with any fixed $c_1>0$.
 
 *Proof.* (a) Let $I_hf$ interpolate $f$ at the nodes. $(I_hf)'$ is the projection of $f'$ on functions constant on cells, and $\|f-I_hf\|_2\le h\|f'-(I_hf)'\|_2$ by Poincaré's inequality. For piecewise linear $v$, $\|v'\|_2\le Kh^{-1}\|v\|_2$. So
 $$\|\hat g'-(I_hf)'\|_2\le\frac Kh\|\hat g-f\|_2+K\|f'-(I_hf)'\|_2 .$$
@@ -340,7 +387,7 @@ For a fixed level, $\mathbb EA_c\le\int_cf^{1/3}\mathbf 1_{f<\alpha}\le\alpha^{1
 
 **Remarks on the rule.**
 
-1. *Which rule.* Both have the same limit. The smooth rule needs no division by $\hat g$, no cut $\kappa_n$, and (Q) is almost immediate. On a cell where $\hat g\ge0$ has slope $\sigma\ne0$, $\int\hat g^{1/3}|\hat g'|^{2/3}=\frac34|\sigma|^{-1/3}|\Delta\hat g^{4/3}|$. So the quantiles are explicit.
+1. *Which rule.* Both have the same limit. The smooth rule needs no division by $\hat g$, no cut $\kappa_n$, and (Q) is almost immediate. In the simulation of section 7 the weights with $\kappa_n=2T^{-1/2}$ are much worse at moderate $n$. On a cell where $\hat g\ge0$ has slope $\sigma\ne0$, $\int\hat g^{1/3}|\hat g'|^{2/3}=\frac34|\sigma|^{-1/3}|\Delta\hat g^{4/3}|$. So the quantiles are explicit.
 2. *The share must be uniform on $[0,1]$, not equal weights.* If $f(x)\sim x^\alpha$ at $0$, $\alpha>\frac12$, a grid of equal probability has a first gap of length $b$ with $b^{\alpha+1}$ of order $1/T$. Its bias alone gives $nL\ge cT^3b^{2\alpha+1}=c'T^{1+1/(\alpha+1)}$. This is far more than $T$.
 3. *Some share is needed.* $\kappa(x,\lambda\rho^*)\ge\frac{J^2}{12\lambda^2}|f'/f|^{2/3}$. This need not be integrable, for example if $f(x)=e^{-1/x}$ near $0$.
 4. *Mix the measures, not the grids.* The union of two grids is not locally regular in general, so Theorem 5 does not give its limit.
@@ -350,15 +397,19 @@ For a fixed level, $\mathbb EA_c\le\int_cf^{1/3}\mathbf 1_{f<\alpha}\le\alpha^{1
 Here $\lambda\to\infty$ after $n\to\infty$. Consider the hypothesis
 $$r^{1/2}(\varphi(r)-C)\to c\in(0,\infty)\qquad(r\to\infty).\tag{H}$$
 
-**Theorem 11.** Let $f\in H^1[0,1]$ be a nonuniform density, $O=C\int(f|f'|)^{2/3}$ the limit for the free oracle. Let $\varepsilon_\lambda\to0$ with $\varepsilon_\lambda^2\lambda^{3/2}\to\infty$, for example $\varepsilon_\lambda=\lambda^{-1/2}$.
+**Theorem 11.** Let $f\in H^1[0,1]$ be a nonuniform density, $O=C\int(f|f'|)^{2/3}$ the limit for the free oracle. Let $\varepsilon_\lambda\to0$ with $\varepsilon_\lambda^2\lambda^{3/2}\to\infty$, for example $\varepsilon_\lambda=\lambda^{-1/2}$, and let $\lambda$ be so large that $\varepsilon_\lambda<1$.
 
 *(a) Order.* Given (E),
 $$c_*J^{3/2}\lambda^{-1/2}\ \le\ R_*(\lambda)-O\ \le\ \inf_\rho R(\lambda,\rho)-O\ \le\ R(\lambda,\rho_{\varepsilon_\lambda})-O\ \le\ c_2J^{3/2}\lambda^{-1/2}(1+o(1)).$$
-The lower bound holds for every $\lambda>0$ and does not need (E). So the rules of Corollaries 8 and 9 with $\varepsilon=\varepsilon_\lambda$ have the best possible order among all placements in Theorem 2 and among all locally regular placements. The factor between the bounds is $c_2/c_*$ for every $f$.
+The lower bound holds for every $\lambda>0$ and does not need (E). So the rules of Corollaries 8 and 9 with $\varepsilon=\varepsilon_\lambda$ have the best possible order among all placements in Theorem 2 and among all locally regular placements. The factor between the bounds is $c_2/c_*$ for every $f$. The term $o(1)$ depends on $f$: the last bound is $(1-\varepsilon_\lambda)^{-1/2}c_2J^{3/2}\lambda^{-1/2}+2\varepsilon_\lambda^{-2}\lambda^{-2}\int f'^2$.
 
 *(b) Constant.* Given (H), also
 $$\inf_\rho R(\lambda,\rho)-O=cJ^{3/2}\lambda^{-1/2}(1+o(1)),\qquad R(\lambda,\rho_{\varepsilon_\lambda})-O=cJ^{3/2}\lambda^{-1/2}(1+o(1)).$$
 So the rule has the best constant among locally regular placements. If (H) holds for $\varphi_*$ with the same $c$, this is also true among all placements in Theorem 2.
+
+*(c) No other fixed density.* Given (H), let $\rho\ge0$ be a density on $[0,1]$ that does not depend on $\lambda$ and differs from $\rho^*$ on a set of positive measure. Then
+$$\liminf_{\lambda\to\infty}\lambda^{1/2}\bigl(R(\lambda,\rho)-O\bigr)\ \ge\ c\int_{\{f'\ne0\}}f^{1/2}|f'|\rho^{-1/2}\,dx\ >\ cJ^{3/2} .$$
+Here $\kappa(x,0)=\infty$ if $f'(x)\ne0$ and $\kappa(x,0)=0$ if $f'(x)=0$, and the middle term is $\infty$ if $\rho=0$ on a part of $\{f'\ne0\}$ with positive measure. For $\rho^*$ itself $\lambda^{1/2}(R(\lambda,\rho^*)-O)\to cJ^{3/2}$ if $\int_{\{f'\ne0\}}|f'/f|^{2/3}dx<\infty$. If this integral is infinite, $R(\lambda,\rho^*)=\infty$ for every $\lambda$, and then no fixed density reaches the constant $cJ^{3/2}$. The densities $\rho_{\varepsilon_\lambda}$ in (b) always do.
 
 *Proof.* *Upper bounds.* Let $\varepsilon=\varepsilon_\lambda$ and $r=\lambda\rho_\varepsilon(f/f'^2)^{1/3}$ on $\{ff'\ne0\}$. Then $r\ge(1-\varepsilon)\lambda f^{2/3}/J$ and $r\ge\varepsilon\lambda(f/f'^2)^{1/3}$. Where $r\ge1$, $\varphi(r)-C\le c_2r^{-1/2}$ and
 $$(f|f'|)^{2/3}r^{-1/2}\le(1-\varepsilon)^{-1/2}\lambda^{-1/2}J^{1/2}f^{1/3}|f'|^{2/3}.$$
@@ -366,9 +417,22 @@ The integral of the right side is $(1-\varepsilon)^{-1/2}J^{3/2}\lambda^{-1/2}$.
 
 *Lower bound in (a).* Proposition 3, and $\varphi_*\le\varphi$.
 
-*Lower bound in (b).* Let $\rho$ depend on $\lambda$. We may assume that $\lambda^{1/2}(R(\lambda,\rho)-O)$ is bounded. Fix $\delta>0$ and $r_\delta$ with $\varphi(r)-C\ge(c-\delta)r^{-1/2}$ for $r\ge r_\delta$. By Proposition 3 $\varphi(r)-C$ is at least a positive number for $r<r_\delta$. So the set $B$ where $r<r_\delta$ has $\int_B(f|f'|)^{2/3}\to0$. Hence also $\int_Bf^{1/3}|f'|^{2/3}\to0$, since the two integrands are positive on the same set. On the complement of $B$ use Hölder's inequality as in Proposition 3. It gives the lower bound $(c-\delta)\lambda^{-1/2}(J-\int_Bf^{1/3}|f'|^{2/3})^{3/2}$. Let $\lambda\to\infty$, then $\delta\to0$. The case of $\varphi_*$ is the same. $\square$
+*Lower bound in (b).* Let $\rho$ depend on $\lambda$. We may assume that $\lambda^{1/2}(R(\lambda,\rho)-O)$ is bounded. Fix $\delta>0$ and $r_\delta$ with $\varphi(r)-C\ge(c-\delta)r^{-1/2}$ for $r\ge r_\delta$. By Proposition 3 $\varphi(r)-C$ is at least a positive number for $r<r_\delta$. So the set $B$ where $r<r_\delta$ has $\int_B(f|f'|)^{2/3}\to0$. Hence also $\int_Bf^{1/3}|f'|^{2/3}\to0$, since the two integrands are positive on the same set. On the complement of $B$ use Hölder's inequality as in Proposition 3. It gives the lower bound $(c-\delta)\lambda^{-1/2}(J-\int_Bf^{1/3}|f'|^{2/3})^{3/2}$. Let $\lambda\to\infty$, then $\delta\to0$. The case of $\varphi_*$ is the same.
 
-* *The limits are iterated.* For each fixed $\lambda$ Corollary 8 gives the limit in $n$. So there is a sequence $\lambda_n\to\infty$ for which the statements hold along $n$, if it grows slowly enough. No rate is claimed.
+*Part (c).* Let $D=\{f'\ne0\}$. Since $f\ge0$ is absolutely continuous, $f>0$ almost everywhere on $D$. Off $D$ both $\kappa$ and the integrand of $O$ are zero, for every value of $\rho$. (The conventions agree with the limits: $\kappa(x,s)\ge\frac{f'^2}{12s^2}$, and $\kappa(x,s)=0$ for $s>0$ if $f'(x)=0$.)
+
+*Case 1: $\rho=0$ on a subset of $D$ with positive measure.* Then $R(\lambda,\rho)=\infty$ for every $\lambda$.
+
+*Case 2: $\rho>0$ almost everywhere on $D$.* Let $r=\lambda\rho(f/f'^2)^{1/3}$. For almost every $x\in D$ it tends to infinity, so by (H)
+$$\lambda^{1/2}(f|f'|)^{2/3}(\varphi(r)-C)=(f|f'|)^{2/3}\Bigl(\frac\lambda r\Bigr)^{1/2}r^{1/2}(\varphi(r)-C)\to c\,f^{1/2}|f'|\rho^{-1/2}.$$
+The left side is nonnegative. Fatou's lemma gives the first inequality. Let $A$ be the integral of $f^{1/2}|f'|\rho^{-1/2}$ over $D$. If $A=\infty$ we are done. If not, by Hölder's inequality with exponents $\frac32$ and $3$
+$$J=\int_D\bigl(f^{1/2}|f'|\rho^{-1/2}\bigr)^{2/3}\rho^{1/3}\le A^{2/3}\Bigl(\int_D\rho\Bigr)^{1/3}\le A^{2/3}.$$
+Suppose $A=J^{3/2}$. Then both inequalities are equalities. The second one gives $\int_D\rho=1$, so $\rho=0=\rho^*$ almost everywhere off $D$. The first one gives $f^{1/2}|f'|\rho^{-1/2}=k\rho$ almost everywhere on $D$ with a constant $k>0$, so $\rho=k^{-2/3}f^{1/3}|f'|^{2/3}$ there. Since $\int\rho=1$, $\rho=\rho^*$ almost everywhere. This was excluded.
+
+*The density $\rho^*$.* Here $r=\lambda f^{2/3}/J$. Where $r\ge1$ the integrand is dominated by $Kf^{1/3}|f'|^{2/3}$ as in the upper bounds, and the limit of the integral is $cJ^{3/2}$. Where $r<1$ it is at most $2(f|f'|)^{2/3}r^{-2}=2J^2\lambda^{-2}|f'/f|^{2/3}$. This gives the first claim. The second one is remark 3 in section 4. $\square$
+
+* *The limits are iterated.* For each fixed $\lambda$ Corollary 8 gives the limit in $n$. So there is a sequence $\lambda_n\to\infty$ for which the statements hold along $n$, if it grows slowly enough. This is right for one rule, and for the lower bound of Corollary 2.1 along a sequence of placements. For families $\mathcal F_n$ or placements with $o(T)$ nats the allowed speed depends on the family or placement. No rate is claimed.
+* *A fixed $\varepsilon$.* Given (H), $\lambda^{1/2}(R(\lambda,\rho_\varepsilon)-O)\to c\int f^{1/2}|f'|\rho_\varepsilon^{-1/2}$, by the dominated convergence in the proof of (b). By (c) this is larger than $cJ^{3/2}$, unless $\rho^*=1$. It is at most $(1-\varepsilon)^{-1/2}cJ^{3/2}$.
 * *If only the order of $\varphi(r)-C$ is known,* then $\rho^*$ has the best order, but it is not proved that $\rho^*$ is asymptotically the best density.
 * *Another power.* If $r^p(\varphi(r)-C)\to c$ for some $p>0$, the same Hölder argument gives $\rho\propto f^{\frac1{1+p}-\frac13}|f'|^{2/3}$ and the least excess $c\lambda^{-p}\bigl(\int f^{\frac1{1+p}-\frac13}|f'|^{2/3}\bigr)^{1+p}$. By (E) and Proposition 3 only $p=\frac12$ is possible.
 
@@ -376,7 +440,7 @@ The integral of the right side is $(1-\varepsilon)^{-1/2}J^{3/2}\lambda^{-1/2}$.
 
 Let $f\in H^1(\mathbb R)$ be a density, $J=\int f^{1/3}|f'|^{2/3}$, $\mathcal I=\int f'^2/f$. Partitions are locally finite with bounded bins.
 
-**Proposition 12.** *(a)* $J\le\mathcal I^{1/3}$. But the limiting risk for quantiles of $\rho^*$ alone is infinite for the normal, Laplace and $t$ densities, for every $\lambda$. More generally, if $f'\ne0$ almost everywhere and $\int|f'/f|^{2/3}dx=\infty$, then $n^{2/3}\mathbb EL_{S_n}\to\infty$ for them.
+**Proposition 12.** *(a)* $J\le\mathcal I^{1/3}$. But the limiting risk for quantiles of $\rho^*$ alone is infinite for the normal, Laplace and $t$ densities, for every $\lambda$. Here $G/T\to\lambda>0$. More generally, if $J<\infty$, $G/T\to\lambda$, $f'\ne0$ almost everywhere and $\int|f'/f|^{2/3}dx=\infty$, then $n^{2/3}\mathbb EL_{S_n}\to\infty$ for them.
 
 *(b)* If $\int|f'|^{2/3}dx=\infty$, then $n^{2/3}\,\mathbb EL_{S_n}\to\infty$ for every deterministic sequence of sets with $O(T)$ points. Finite Fisher information does not exclude this case.
 
@@ -394,7 +458,7 @@ The normal, Laplace and Cauchy densities and all $t$ densities with more than ha
 
 *Proof.* $f$ is bounded and tends to zero at infinity. $\kappa(x,\lambda\rho_\varepsilon)\le\frac{f'^2}{12\lambda^2\varepsilon^2\tau^2}+\lambda\rho_\varepsilon f$ is integrable. Let $K=2^{i_0}$ be large, with $\Pr(|X|>K/2)\le\frac14$.
 
-*The middle.* On $[-K,K]$ the proof of Lemma 7 works with $\varepsilon\tau\ge\varepsilon\tau(K)$ in place of $\varepsilon$. So (R1) and (R2) hold there. $\pm K\in S_n$. Theorem 5 on this interval gives that the least loss on $[-K,K]$, times $n^{2/3}$, tends to $\int_{-K}^K\kappa$ in $L^1$. For the lower bound note that (2.1) is a bound for every $H$.
+*The middle.* On $[-K,K]$ the proof of Lemma 7 works with $\varepsilon\tau\ge\varepsilon\tau(K)$ in place of $\varepsilon$. That argument does not cover gaps that end at one of the additional knots $\pm2^i$. There are at most $4(i_0+1)$ of them in $[-K,K]$, each of length at most $A/T$. So their total length is $O(1/T)$, and they may be put into the exceptional set of (R1). So (R1) and (R2) hold on $[-K,K]$, and $\pm K\in S_n$. Theorem 5 is used on this interval, where $f$ has a mass below one. As in Proposition 12 this makes no difference: the proofs use only $f\in H^1$ there, and (M1) for short intervals. It gives that the least loss on $[-K,K]$, times $n^{2/3}$, tends to $\int_{-K}^K\kappa$ in $L^1$. For the lower bound note that (2.1) is a bound for every $H$.
 
 *The shells.* Let $D_i=[2^i,2^{i+1})$, $i\ge i_0$. There $\tau\ge2^{-2i-5}$. The last quantile is at least $\varepsilon G/2-1$, since $\varepsilon\tau$ has mass $\varepsilon/(2(1+b))$ beyond $b$. So for large $n$ and $2^{i+1}\le\varepsilon G/2-1$ the gaps of $S_n$ in $D_i$ have local length at most $\ell_i=C_04^i$, $C_0=64/(\varepsilon\lambda)$. Let $i_n$ be the largest $i$ with $\ell_i/T\le2^i/8$. So $T/(8C_0)\le2^{i_n+1}\le T/(4C_0)=\varepsilon\lambda T/256$, and all $D_i$ with $i\le i_n$ are before the last quantile. For $i_0\le i\le i_n$ cut $D_i$ at points of $S_n$ into bins of local length in $[\ell_i,3\ell_i]$. The bias part of the cost of $D_i$ is at most $9\ell_i^2T\int_{D_i}f'^2\le9C_0^2T\int_{D_i}(1+x)^4f'^2$. The variance part is at most $\frac T{\ell_in}$ times a sum of $\sup_I|N(I)-nP(I)|^2$ over windows of local length $4\ell_i$ that overlap at most five times. By (M1) its mean is at most $\frac{KT}{\ell_i}P(D_i)\le\frac{KT}{C_0}P(D_i)$. The windows can be kept inside $D_i$.
 
@@ -404,7 +468,11 @@ So $n\int_b^\infty f^2\le\frac{T^3m(b)}{6b^2}\le KC_0^2\,m(b)\,T=o(T)$.
 
 *Together.* The left half line is the same. After division by $T$ the tails have a mean whose upper limit is at most $K'(\int_{|x|>K}(1+|x|)^4f'^2+\Pr(|X|>K))$, with $K'$ independent of $K$. Let $K\to\infty$. For the lower bound drop the tails. $L^1$ convergence follows as in 3.4.
 
-*Theorem 11.* The upper bounds hold with $r\ge\varepsilon\lambda\tau(f/f'^2)^{1/3}$, which gives $2\varepsilon^{-2}\lambda^{-2}\int f'^2\tau^{-2}$ for the part $r<1$. The lower bounds hold on $[-K,K]$ for each $K$. $\square$
+*Theorem 11.* The upper bounds hold with $r\ge\varepsilon\lambda\tau(f/f'^2)^{1/3}$, which gives $2\varepsilon^{-2}\lambda^{-2}\int f'^2\tau^{-2}$ for the part $r<1$. For the lower bounds let $R_*(\lambda)$ and $D(x,\mu)$ be defined as in 2.2 and in the proof of Theorem 2, with integrals over $\mathbb R$.
+
+* *Theorem 2 and Corollary 2.1 on the line.* A placement with at most $(\lambda+o(1))T$ points has at most so many in $[-K,K]$. By step 3 of the proof on $[-K,K]$ the lower limit is at least $\int_{-K}^KD(x,\mu)dx-\mu\lambda$ for each $\mu>0$. The integrand is nonnegative. Let $K\to\infty$. Then step 4 gives $\int_{\mathbb R}D(x,\mu)dx-\mu\lambda\ge R_*(\lambda)-\varepsilon$ for a suitable $\mu$. Its hypotheses hold: $R_*(\lambda)<\infty$ for every $\lambda>0$, since $\kappa(x,\lambda\tau)$ is integrable, and outside a large set use $s$ equal to a small multiple of $\tau$ in the choice of near-minimizers.
+* *Corollary 6 on the line.* Use Theorem 5(i) on $[-K,K]$ and let $K\to\infty$. The integrand $\kappa(x,s(x))$ is nonnegative.
+* *The excess.* $\varphi_*(r)-C\ge c_*r^{-1/2}$ holds at each point, and Hölder's inequality in Proposition 3 and in the lower bounds of Theorem 11 holds on $\mathbb R$, since $J<\infty$. So nothing changes. $\square$
 
 *The estimate $\hat\rho^*$.* Let $M_n\to\infty$ and let $\hat g$ satisfy $\int_{-M_n}^{M_n}(|\hat g-f|+|\hat g'-f'|)\to0$ in probability. Then $\hat\rho^*\propto\hat g_+^{1/3}|\hat g'|^{2/3}\mathbf 1_{[-M_n,M_n]}$ is allowed, by the proof of Corollary 8. If $\|\hat g-f\|_{H^1(\mathbb R)}\to0$ in probability, such $M_n$ exist, by Cauchy and Schwarz. *Not treated:* a data-driven $M_n$, and an estimated centre and scale of $\tau$.
 
@@ -412,25 +480,61 @@ So $n\int_b^\infty f^2\le\frac{T^3m(b)}{6b^2}\le KC_0^2\,m(b)\,T=o(T)$.
 
 ## 7. Simulation of the rules
 
-Truncated normal density on $[0,1]$, mean $\frac12$, standard deviation $0.15$, $\varepsilon=0.1$. Pilot: cross-validated dyadic linear spline from the same sample. Entries are means of $n^{2/3}L_S$. The limits use a simulated table of $\varphi$. 400, 400, 300 and 120 samples for the four $n$. The same samples in each row.
+Truncated normal density on $[0,1]$, mean $\frac12$, standard deviation $0.15$, $\varepsilon=0.1$. All losses come from an exact dynamic program. The scripts and their output are in [sim/placement](../sim/placement/README.txt): `phi_fine.cpp`, `phifun.py`, `limits.py`, `rules.py`.
 
-| $G/T$ | $n$ | uniform grid | $\rho_\varepsilon$ known | sample quantiles, true weights | smooth rule, pilot | sample quantiles, pilot weights | s.e. |
+**The limits.** $\varphi$ is simulated at 44 values of $r\in[0.1,150]$, with standard error at most $0.0005$ for $r\le40$ and $0.001$ above, from the difference of the costs of a long and a short interval of the same path. This removes the effect of the ends. Between the values $\log\varphi$ is interpolated by a cubic spline in $\log r$. For $r>25$ the form $C+br^{-1/2}$ is fitted. (Linear interpolation between few values is not good enough here, since $\varphi$ is steep for small $r$.) The limits are
+
+| $G/T$ | uniform grid | $\rho_\varepsilon$ |
+|---|---|---|
+| 2 | 2.317 | 2.006 |
+| 8 | 1.283 | 1.158 |
+
+**Deterministic placements and the fixed sample size.** For a fixed partition the variance part of $n^{2/3}\,\mathbb EL$ is $\frac1T\sum_IP(I)(1-P(I))/|I|$. For a Poisson number of observations with mean $n$, and bins of height $N(I)/(n|I|)$, it is $\frac1T\sum_IP(I)/|I|$. So the fixed sample size lowers the mean by $\frac1T\sum_IP(I)^2/|I|\approx\frac1T\int f^2$. Here $\int f^2=1.884$. For the best partition this is only a heuristic. But it explains almost the whole difference to the limit. Standard errors are at most $0.002$ for $n\ge10^4$ and $0.003$ for $n=10^3$.
+
+| $G/T$, placement | $n$ | mean of $n^{2/3}L_S$ | plus $\int f^2/T$ | Poisson | limit |
+|---|---|---|---|---|---|
+| 2, uniform | $10^3$ | 2.077 | 2.265 | 2.266 | 2.317 |
+| | $10^4$ | 2.214 | 2.302 | 2.300 | |
+| | $10^6$ | 2.296 | 2.315 | 2.314 | |
+| | $10^7$ | 2.306 | 2.314 | 2.315 | |
+| 2, $\rho_\varepsilon$ | $10^3$ | 1.793 | 1.981 | 1.976 | 2.006 |
+| | $10^4$ | 1.899 | 1.987 | 1.984 | |
+| | $10^6$ | 1.982 | 2.001 | 1.999 | |
+| | $10^7$ | 1.993 | 2.002 | 2.001 | |
+| 8, uniform | $10^3$ | 1.087 | 1.275 | 1.269 | 1.283 |
+| | $10^4$ | 1.189 | 1.277 | 1.276 | |
+| | $10^6$ | 1.262 | 1.281 | 1.283 | |
+| 8, $\rho_\varepsilon$ | $10^3$ | 0.969 | 1.157 | 1.151 | 1.158 |
+| | $10^4$ | 1.064 | 1.151 | 1.152 | |
+| | $10^6$ | 1.137 | 1.156 | 1.155 | |
+
+**The rules.** The pilot is a dyadic linear spline chosen by cross-validation on the same sample. Pilot (a) has $2\le2^j<2T$ cells, and its weights use $\max(\hat g,0.02)$. **This is not the cut of Lemma 10(b).** Pilot (b) has $1\le2^j\le T$ cells, and its weights use $\max(\hat g,\kappa_n)$ with $\kappa_n=2T^{-1/2}$, exactly as in Lemma 10. Entries are means of $n^{2/3}L_S$ minus the mean for the known $\rho_\varepsilon$ on the same samples, with standard errors in brackets. The proofs give the limit zero for the true weights and for both columns (b). Columns (a) are not covered word for word: `cvSpline_risk` has at most $T$ cells, and near the ends $f$ falls to $0.010$, below the cut $0.02$. The cut alone changes the limit by less than $0.0002$. The samples number 2000, 2000, 1000, 480.
+
+| $G/T$ | $n$ | uniform grid | sample quantiles, true weights | (a) smooth rule | (a) weights, cut 0.02 | (b) smooth rule | (b) weights, cut $\kappa_n$ |
 |---|---|---|---|---|---|---|---|
-| 2 | $10^3$ | 2.09 | 1.79 | 1.81 | 1.93 | 1.96 | 0.02 |
-| 2 | $10^4$ | 2.20 | 1.88 | 1.89 | 1.94 | 1.96 | 0.01 |
-| 2 | $10^5$ | 2.29 | 1.96 | 1.97 | 1.99 | 2.00 | 0.01 |
-| 2 | $10^6$ | 2.29 | 1.96 | 1.96 | 1.98 | 1.98 | 0.02 |
-| 2 | limit | 2.34 | 2.02 | 2.02 | 2.02 | 2.02 | |
-| 8 | $10^3$ | 1.08 | 0.96 | 0.97 | 0.99 | 1.00 | 0.02 |
-| 8 | $10^4$ | 1.18 | 1.05 | 1.05 | 1.07 | 1.07 | 0.01 |
-| 8 | $10^5$ | 1.25 | 1.13 | 1.13 | 1.14 | 1.14 | 0.01 |
-| 8 | $10^6$ | 1.25 | 1.12 | 1.12 | 1.13 | 1.13 | 0.01 |
-| 8 | limit | 1.29 | 1.17 | 1.17 | 1.17 | 1.17 | |
+| 2 | $10^3$ | 0.288(7) | 0.037(5) | 0.148(5) | 0.178(6) | 0.136(5) | 0.534(7) |
+| 2 | $10^4$ | 0.318(5) | 0.010(3) | 0.078(4) | 0.087(4) | 0.072(4) | 0.264(4) |
+| 2 | $10^5$ | 0.318(5) | 0.006(3) | 0.030(4) | 0.033(4) | 0.029(4) | 0.147(3) |
+| 2 | $10^6$ | 0.317(5) | 0.003(2) | 0.009(3) | 0.011(4) | 0.009(3) | 0.083(3) |
+| 2 | limit | 0.311 | 0 | (0) | (0.000) | 0 | 0 |
+| 8 | $10^3$ | 0.123(2) | 0.011(2) | 0.039(2) | 0.048(2) | 0.034(2) | 0.053(2) |
+| 8 | $10^4$ | 0.126(2) | 0.002(1) | 0.022(1) | 0.023(1) | 0.020(1) | 0.024(1) |
+| 8 | $10^5$ | 0.125(2) | $-0.001$(1) | 0.009(1) | 0.010(1) | 0.008(1) | 0.010(1) |
+| 8 | $10^6$ | 0.124(1) | $-0.001$(1) | 0.002(1) | 0.002(1) | 0.002(1) | 0.004(1) |
+| 8 | limit | 0.125 | 0 | (0) | (0.000) | 0 | 0 |
+
+The recommended rule is (b), smooth. The cut $\kappa_n=2T^{-1/2}$ is $0.63$, $0.43$, $0.29$, $0.20$ for the four $n$. This is far too large at moderate $n$: with $G/T=2$ and $n=10^3$ the weights are worse than the uniform grid.
+
+**What this does not test.**
+
+* *The supremum over $S$ in Theorem 5.* The tables have one placement per rule. A small test: take 16 shifts of the uniform grid with $G/T=2$ on the same sample, and the least of the 16 losses. Its mean is below that of a fixed shift by $0.40$, $0.29$, $0.20$, $0.14$, $0.10$ for $n=10^3,\dots,10^7$. This is $1.3$ to $1.5$ times $T^{-1/2}$. So it is consistent with Theorem 5, but the convergence over all $S$ is much slower than that for one placement.
+* *Other densities.* There is one density, which is smooth and has $\inf f>0$. Zeros of $f$, rough $f'$, and the line are not tested.
+* *The lower bounds, the class of all placements in Corollary 2.1, large $\lambda$, and (H).*
 
 ## 8. Open, and where to look first
 
 1. $\varphi_*=\varphi$, that is, equal spacing is best. Without it the two lower bounds $R_*(\lambda)$ and $\inf_\rho R(\lambda,\rho)$ may differ by a constant factor in the excess.
-2. (H). Without it $\rho^*$ is only of the best order.
+2. (H). Without it $\rho^*$ is only of the best order. With it, Theorem 11(c) says that no other fixed density reaches the constant $cJ^{3/2}$.
 3. Rates in $n$, so that $\lambda$ may grow at a given speed.
 
-**A referee should start with** the error term in 3.2 (the maximum over the phases, and the order $\tau$ before $q$), Lemma 5.3, and parts (b) to (e) in the proof of Proposition 3.
+**A next reader should start with** the parts that no one else has read: Theorem 11(c), Lemma 5.1(c) as stated here, and the lower bounds on the line at the end of Theorem 13.
