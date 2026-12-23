@@ -27,7 +27,6 @@ These continue in a few hours. Tasks 2 and 3 below were taken out of this list o
 | Lower bound for the count on grids, and densities with zeros | `oracle/lean/GridH1` |
 | Best placement in Lean | `oracle/lean/GridGeneral/Best*` |
 | Order of $\varphi(r)-C$, on paper | `mesh-excess.md` |
-| Placement by an estimated score, on paper | `score-knots.md` |
 
 ## 3. Open tasks, in order of preference
 
@@ -37,6 +36,8 @@ Questions: (a) Is there $c>0$ such that every histogram computed from the sample
 **Task 2. The strict inequality $\varphi(r)>C$ for every finite $r$.** In Lean: `gridC 1 1 d > sharpC` for $d>0$ (`oracle/lean/GridGeneral/Basic.lean`, `GridConstant.lean`, and `oracle/lean/SharpRisk`). It is enough that $\varphi(r)>\varphi(qr)$ for one integer $q\ge2$. A sketch for $q=2$ is in [wip/best-placement.md](wip/best-placement.md). Check it, then formalize it in new files `oracle/lean/GridGeneral/Strict*.lean`. The best knot density exists and is unique if this holds ([placement.md](placement.md), section 1).
 
 **Task 3. Check the argument for existence and uniqueness** in the same section. One second reader found a gap in a side claim, now repaired. Try to break the rest. The point is that no convexity of $\varphi$ is used.
+
+**Task 3b. Referee [score-knots.md](score-knots.md).** A draft that nobody but its author has read. The main claim is Theorem 3: the limit of the risk is the same if the knot density is estimated from the same sample, also with knots at observations. Steps 1 and 2 of its proof need the most care.
 
 **Task 4. A referee report on the statements.** Lean checks proofs, not whether the statements say what we want. Read `oracle/lean/SharpCountCheck.lean`, `data_driven_count` in `oracle/lean/SharpCount/SharpMean.lean` and all definitions below them (`H1Density`, `FreePartition`, `occupied`, `sizeCount`, `histLoss`, `sharpC`, `countC`), and compare with section 1 above. Report anything that is weaker, vacuous or different.
 
