@@ -101,4 +101,8 @@ LimitZoomDens). `Zoomed` (LimitZoom) is the change of units: the counts of all w
 of the data stay the same.
 
 `count_clt_analytic` (AnalyticLimit): the same for every positive density that is analytic on a
-neighbourhood of [0,1] and not uniform there, with the same v. -/
+neighbourhood of [0,1] and not uniform there, with the same v.
+
+The least and the greatest optimal number of bins, `loCount` and `hiCount`, are the least and the
+greatest number of occupied bins that occurs arbitrarily close to the least loss. The least loss is
+an infimum and need not be attained. -/

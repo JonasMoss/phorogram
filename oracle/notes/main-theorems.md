@@ -1,0 +1,60 @@
+# Main theorems, one page
+
+*Draft by an AI agent. It proposes what the project is about. Every theorem below is proved in Lean on $[0,1]$. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
+
+**Setting.** $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$. $f$ may have zeros and flat pieces. A histogram has the height $N_I/(n|I|)$ on each bin $I$. Its loss is $L(H)=\int(H-f)^2$. The **oracle** knows $f$, sees the sample and may put the bin edges anywhere. $L_*$ is its loss, an infimum over all partitions. $C\approx0.22$ and $\kappa\approx0.52$ are universal constants (values from simulation).
+
+## 1. The oracle
+
+> **One sample gives the loss, the number and the contents of the bins.** Almost surely
+> $$n^{2/3}L_*\to C\int(f|f'|)^{2/3},\qquad \frac m{n^{2/3}}\to\kappa\int(f|f'|)^{1/3},\qquad \frac{\#\{\text{bins with }k\text{ observations}\}}m\to\frac{e^{-k}k^{k-1}}{k!}.$$
+
+$m$ counts the occupied bins of any histogram with loss within $o(n^{-7/3})$ of $L_*$. The third limit is for $f$ that is not uniform. It is the same law for all of them, and 37 percent of the bins hold one observation. (`oracle_loss_ae`, `oracle_count_ae`, `oracle_contents_ae`)
+
+## 2. The data can do the same
+
+> **One rule computed from the sample has the same three limits, for every $f\in H^1[0,1]$.** It fits a histogram to a linear spline that is chosen by cross-validation on the same sample.
+
+More generally, any first estimate with risk $o(n^{-2/3})$ gives the sharp risk. Another rule has the sharp risk in at most $161n$ steps, in a model where table look-ups count as one step. (`data_driven_ae`, `pilot_sharp_risk`, `linear_time_sharp`)
+
+## 3. Far fewer bins are enough
+
+> **The threshold is $n^{1/3}$.** Let $f$ not be uniform, and let $L_K$ be the least loss with at most $K$ bins. Then $L_{K_n}/L_*\to1$ in probability **if and only if** $K_n/n^{1/3}\to\infty$.
+
+The oracle uses about $n^{2/3}$ bins, but nearly all of them buy next to nothing. To come within $\delta n^{-2/3}$ of $L_*$ takes about $\ell(\delta)n^{1/3}$ bins. If $f>0$ on $[0,1]$, then $\ell(\delta)$ grows like $\delta^{-1/5}$ as $\delta\to0$. (`threshold_iff`, `needed_sure`, `needed_limit`)
+
+## 4. Edges fixed before the data
+
+> **Where to put $\lambda n^{1/3}$ allowed edges.** Place them with density proportional to $f^{1/3}|f'|^{2/3}$, plus a small uniform share. The price of having only these edges is, as $n\to\infty$ and then $\lambda\to\infty$,
+> $$n^{-2/3}\,\frac{c}{\sqrt\lambda}\Bigl(\int f^{1/3}|f'|^{2/3}\Bigr)^{3/2},\qquad c>0\text{ universal}.$$
+> No other density does better, and every other fixed density is strictly worse.
+
+The comparison is with other densities of edges, through the limit of the risk. For densities of edges that are not bounded below, that limit is a formula and not proved. Estimating the density of the edges from the same sample costs nothing to this order. For arbitrary sets of edges the price has at least the same order, with an unknown constant. (`menu_score_attains`, `menu_score_lower`, `menu_score_unique`, `menu_sample_sharp`, `menu_lower`)
+
+## 5. How far this is uniform in $f$
+
+> **A Hölder continuous slope is enough, a bounded slope is not.** Fix $L$, $\alpha>0$ and $\eta>0$, and take the densities with $\sup f\ge1+\eta$. If $|f'|\le L$ and $|f'(x)-f'(y)|\le L|x-y|^\alpha$, the rule in 2 is within a factor $1+\varepsilon$ of the oracle's risk for all of them at once, for large $n$. If only $|f'|\le L$ is known and $\eta$ is small, every rule loses a fixed percentage on some of them.
+
+(`uniform_holder`, `no_uniform_lipschitz`)
+
+## 6. How much the number of bins varies
+
+> **The same normal limit for all smooth densities.** There is one $v>0$ such that for every analytic $f>0$ on $[0,1]$ that is not uniform,
+> $$\frac{\operatorname{Var}m}n\to v,\qquad \frac{m-\mathbb Em}{\sqrt{vn}}\Rightarrow N(0,1).$$
+
+Here $m$ is the least or the greatest number of occupied bins among histograms with loss arbitrarily close to $L_*$. The mean depends on $f$, the variance does not, to first order. (`count_clt_analytic`; `count_clt_peak` has a wider class)
+
+## Beyond $[0,1]$
+
+The risk limit in 1 holds for every density in $H^1(\mathbb R)$, with the same $C$ and no condition on tails or moments (`line_sharp_risk`, in Lean). For the count on $\mathbb R$ see [theorems.md](theorems.md), Theorems 1 and 2. That sharp limit is proved on paper only.
+
+## What is missing
+
+* **2:** the rule with few steps and the rule with the oracle's count are different. A rule that needs no first estimate is [issue 4](https://github.com/JonasMoss/phorogram/issues/4).
+* **4:** the sharp constant for arbitrary sets of edges, and more than order $n^{1/3}$ of them.
+* **6:** general $f\in H^1[0,1]$.
+* The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).
+
+## Proposal
+
+Theorems 1 to 3 are one story: the oracle uses $n^{2/3}$ bins, the data can copy it, and slightly more than $n^{1/3}$ bins would have been enough. They need no conditions besides $H^1$. Theorem 4 stands well on its own. Theorems 5 and 6 are shorter sections or supplements.
