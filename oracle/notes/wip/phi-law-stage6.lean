@@ -13,8 +13,10 @@ The chains of the two meshes δ = pd and δ' = p'd are partitions of the common 
 Their paths are `groupSum p g` and `groupSum p' g` for one path g on the mesh d.
 
 Part A: chains and slopes on cells, on every path. Part B: pins, on every path. Part C: the means,
-Step 2. Part D: the excess, Step 3, and the conclusion. A, B, C, D use only the statements of each
-other: C uses B, and the last theorem uses A, C, D and `short_kinks_rare`.
+Step 2. Part D: the excess, Step 3, and the conclusion. The last theorem uses A, C, D and
+`short_kinks_rare`. B is only a proposal for the proof of C. There one block at a time is enough,
+with `pin_local` in place of `pin_all`, `excess_sum` and `good_cells`. But `pin_replace` is needed
+in stage 9 as it stands.
 
 Two simplifications against the note. (1) Long bins are counted by their cost (`long_blocks`), with
 blocks of length about λ² for bins of length λ. So Lemma 2a and "nearly optimal" are not needed.
@@ -197,16 +199,20 @@ end
 /-! ## Part C. Step 2, the means -/
 
 /-- **Step 2.** Two partitions with a small mean excess have nearly the same mean slopes. They are
-any functions of the path. x is the bound for the excess per unit length. -/
-theorem slopes_agree : ∀ ϑ r₁ : ℝ, 0 < ϑ → 0 < r₁ → r₁ ≤ 1/2 → ∃ x δ₀ L : ℝ, 0 < x ∧ 0 < δ₀ ∧
-    ∀ (δ : ℝ) (m H : ℕ) (π π' : (ℕ → ℝ) → Finset ℕ), 0 < δ → δ ≤ δ₀ → r₁ ≤ H*δ → H*δ ≤ 2*r₁ →
-      Even m → L ≤ δ*m → (∀ g, Part (π g) m) → (∀ g, Part (π' g) m) →
-      (∀ A, MeasurableSet {g | π g = A}) → (∀ A, MeasurableSet {g | π' g = A}) →
+any functions of the path. A bounds the mean cost and x the mean excess, per unit length. -/
+theorem slopes_agree : ∀ ϑ r₁ A : ℝ, 0 < ϑ → 0 < r₁ → r₁ ≤ 1 → 0 < A →
+    ∃ x δ₀ L : ℝ, 0 < x ∧ 0 < δ₀ ∧
+    ∀ (δ : ℝ) (m H : ℕ) (π π' : (ℕ → ℝ) → Finset ℕ), 0 < δ → δ ≤ δ₀ → r₁/2 ≤ H*δ → H*δ ≤ r₁ →
+      L ≤ δ*m → (∀ g, Part (π g) m) → (∀ g, Part (π' g) m) →
+      (∀ P, MeasurableSet {g | π g = P}) → (∀ P, MeasurableSet {g | π' g = P}) →
       Integrable (fun g => tot (cst δ (path δ g)) (π g) 0 m) gaussLaw →
       Integrable (fun g => tot (cst δ (path δ g)) (π' g) 0 m) gaussLaw →
-      ∫ g, tot (cst δ (path δ g)) (π g) 0 m ∂gaussLaw +
-          ∫ g, tot (cst δ (path δ g)) (π' g) 0 m ∂gaussLaw -
-          2 * ∫ g, best (cst δ (path δ g)) 0 m ∂gaussLaw ≤ x * (δ*m) →
+      ∫ g, tot (cst δ (path δ g)) (π g) 0 m ∂gaussLaw ≤ A * (δ*m) →
+      ∫ g, tot (cst δ (path δ g)) (π' g) 0 m ∂gaussLaw ≤ A * (δ*m) →
+      ∫ g, tot (cst δ (path δ g)) (π g) 0 m ∂gaussLaw -
+          ∫ g, best (cst δ (path δ g)) 0 m ∂gaussLaw ≤ x * (δ*m) →
+      ∫ g, tot (cst δ (path δ g)) (π' g) 0 m ∂gaussLaw -
+          ∫ g, best (cst δ (path δ g)) 0 m ∂gaussLaw ≤ x * (δ*m) →
         Integrable (fun g => cellDiff δ (path δ g) (π g) (π' g) H (m/H)) gaussLaw ∧
           ∫ g, cellDiff δ (path δ g) (π g) (π' g) H (m/H) ∂gaussLaw ≤ ϑ * (δ*m) := by
   sorry
