@@ -52,3 +52,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "GridCounts"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GeneralPilot"
+srcDir = "oracle/lean"
