@@ -5,7 +5,7 @@
 * *Theorem 1:* $\varphi(r)>\varphi(2r)\ge C$ for every real $r>0$. Section 2. Short, explicit and independent of the rest.
 * *Theorem 2:* $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for all real $r\ge1$. Section 4 has the upper half, section 5 the lower half. The constants are not computed.
 * *Lemma 0:* $C$ is the constant for free partitions.
-* *Open:* the limit of $r^{1/2}(\varphi(r)-C)$.
+* *Later:* $r^{1/2}(\varphi(r)-C)$ converges to a positive constant, see [phi-law-finite.md](phi-law-finite.md).
 
 | Repair | Place | Done |
 |---|---|---|

@@ -22,12 +22,12 @@ Throughout $f\in H^1[0,1]$ is a density that is not uniform.
 | M1 | $G\gg T$: every menu without long gaps reaches $O$ | [yes](any-knots.md) | **yes** (`any_knots_sharp`) |
 | M2 | $G=\lambda T$: the limit $R(\lambda,\rho)>O$, the best $\rho$ exists and is unique | [yes](placement.md) | **yes** (`placed_critical_risk`, `best_placement`, `sharpC_lt_phi`) |
 | M3 | $G\to\infty$, $G\ll T$: $G^2\,\mathbb EL\to\frac1{12}\int f'^2/\rho^2$, with minimum at $\rho\propto|f'|^{2/3}$ | [yes](next-plan.md), section A | **yes** (`few_menu`, `few_knots`) |
-| M4 | (H) implies: $\liminf\sqrt\lambda[R(\lambda,\rho_\lambda)-O]\ge cJ^{3/2}$ for every choice $\rho_\lambda$. It is attained by $(1-\lambda^{-1/2})\rho_s+\lambda^{-1/2}$. Every other fixed $\rho$ is strictly worse | [yes](score-knots.md), the last claim, Theorem 11(c), has no second reader | **yes**, with (H) as hypothesis (`score_lower`, `score_attains`, `score_unique`) |
+| M4 | (H) implies: $\liminf\sqrt\lambda[R(\lambda,\rho_\lambda)-O]\ge cJ^{3/2}$ for every choice $\rho_\lambda$. It is attained by $(1-\lambda^{-1/2})\rho_s+\lambda^{-1/2}$. Every other fixed $\rho$ is strictly worse | [yes](score-knots.md), the last claim, Theorem 11(c), has no second reader | **yes**, no assumption (`menu_score_lower`, `menu_score_attains`, `menu_score_unique` in [LawFinal](../lean/PhiFinite/LawFinal.lean)) |
 | M5 | $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for $r\ge1$ | [yes](mesh-excess.md), refereed | **yes** (`mesh_excess_order`) |
 | M6 | The least of $R(\lambda,\rho)-O$ over $\rho$ has order $\lambda^{-1/2}$, and $\rho_s$ (mixed as in M4) has this order. No assumption | follows from M5 | **yes**, no assumption (`menu_order`) |
 | M7 | The lower bound in M6 for every menu of at most $\lambda T$ knots, also without a density | [yes](score-knots.md), refereed | **yes** (`menu_lower`), uniformly over all menus fixed in advance |
 | M8 | The menu computed from the same sample has the limit of the menu computed from $f$ | [yes](score-knots.md), refereed | **done** (`sample_menu`, `sample_menu_order` in [SampleMenu](../lean/SampleMenu.lean)) |
-| M9 | (H) itself, with $c=2\gamma\beta$ as in the last section | [proof](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent | no |
+| M9 | (H) itself, with $c=2\gamma\beta$ as in the last section | [proof](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent; a [second proof](phi-law-finite.md) with finite chains | **yes**, the limit exists and is positive (`phi_limit`, `lawC_pos`). The formula for $c$ is not stated in Lean |
 | M10 | A rate for $G\gg T$: $n^{2/3}\,\mathbb E(L_{\text{menu}}-L_*)$ has order $(G/T)^{-1/2}$, for $G$ up to some power of $n$ | **open** | no |
 
 "Refereed" means read by a second agent. No human has read these proofs.
