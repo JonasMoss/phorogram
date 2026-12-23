@@ -24,7 +24,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| The loss with at most $\lambda n^{1/3}$ bins: exact limit and its order for large $\lambda$ | `oracle/notes/bin-budget.md` |
+| Lean: the loss with at most $\lambda n^{1/3}$ bins, exact limit and its order for large $\lambda$ ([contract](wip/budget-contract.md), [proof](bin-budget.md)) | `oracle/lean/Budget` |
 
 Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
 
