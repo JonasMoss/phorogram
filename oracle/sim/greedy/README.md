@@ -1,0 +1,42 @@
+# Greedy empirical histograms
+
+See the [research note](../../notes/greedy-bins.md) for interpretation. The new work is independent of the upstream sequential code. Run in this directory. The practical fitter requires only NumPy.
+
+```python
+from practical import fit
+edges, heights = fit(x, budget=0.05)  # compact
+edges, heights = fit(x, budget=0, method="split")  # no dynamic programming
+edges, heights = fit(x, budget=0, method="split_move")
+edges, heights = fit(x, budget=0, method="exact_grid")  # pilot64
+```
+
+Input is a univariate sample on [0,1]. Bins include their left endpoints. The last bin also includes 1. Heights give exactly the empirical masses divided by width. The budget is relative to the loss against the spline pilot before compression. The fit is exploratory.
+
+## Reproduce both tables and the figure
+
+Requires g++ with OpenMP, Python 3, NumPy, pandas and Matplotlib.
+
+```sh
+export OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=4
+out=$(mktemp -d)
+g++ -O3 -std=c++17 -fopenmp affine.cpp -o "$out/affine"
+for row in '1000 1000' '10000 400' '100000 160' '1000000 24'; do
+    set -- $row
+    "$out/affine" "$1" "$2" 731 > "$out/a$1.csv"
+done
+GREEDY_DUMP=1 "$out/affine" 100000 1 731 2>"$out/knots.csv"
+python picture.py "$out/knots.csv"
+python check.py
+g++ -O2 -std=c++17 check_cuts.cpp -o "$out/check_cuts" && "$out/check_cuts"
+for density in linear beta cusp wave; do
+    for n in 1000 10000 100000; do
+        python experiment.py "$density" "$n" 150
+    done > "$out/$density.csv"
+done
+python summarize.py "$out"
+```
+
+The two studies have separate random streams. Within each study all rules share the same sample in each replicate. Standard errors for ratios use paired differences via the delta method. Width and loss shares are ratios of totals.
+
+- In affine.csv, split uses unrestricted recursive splitting with the true target. stop halts on parents of at most 0.5 natural length. stop_move sweeps those cuts once and splits again with early stopping. grid8 and grid32 are exact grid optimizations. grid8_move adds a sweep and early splitting. The suffix _split continues to exhaustion. k is the normalized count. short covers lengths below 0.1 and long covers lengths above 0.5. approx is the within-bin constant approximation part of loss, computed as the sum of cubed widths divided by 12 and normalized like loss.
+- In practical.csv, truth64 is the fine-grid oracle. pilot64 and pilot8 optimize on fine and coarse grids against the same estimated spline. split and split_move operate on the fine grid, starting with one bin. hybrid moves coarse cuts then splits. compact compresses hybrid at a 5% pilot budget. equalCV selects an equal-width count by leave-one-out least squares among up to 32 choices. fixed_loss minimizes the exact expected risk over all deterministic equal-width counts using knowledge of the density. vs_fixed is relative to this latter benchmark. All risks in this table are unscaled.
