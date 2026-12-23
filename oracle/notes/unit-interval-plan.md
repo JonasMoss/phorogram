@@ -1,0 +1,71 @@
+# Plan: every theorem on the unit interval in Lean, then grids
+
+Everything here is for $f\in H^1[0,1]$, a density, with zeros and flat pieces allowed. Statements and proofs are in the linked notes. [theorems.md](theorems.md) has the full list, [COUNT-LEAN.md](../COUNT-LEAN.md) what is verified. "Written" below means a proof in a note, read by a second agent unless said otherwise. No human has read them.
+
+$T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied bins, $p_k=e^{-k}k^{k-1}/k!$.
+
+## 1. Where we are
+
+| # | Statement on $[0,1]$ | Written | Lean |
+|---|---|---|---|
+| 1 | $\mathbb Em^\pm\asymp n^{2/3}$ for every nonuniform $f$ | yes | **yes** |
+| 2 | Any pilot with risk $o(n^{-2/3})$, projected onto linear splines, has the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins. A cross-validated spline is such a pilot | yes | **yes** |
+| 3 | $n^{2/3}\,\mathbb EL_*\to C\int(f\lvert f'\rvert)^{2/3}$ | [yes](sharp-risk-lean.md), read once | in progress |
+| 4 | $m^\pm/n^{2/3}\to\kappa\int(f\lvert f'\rvert)^{1/3}$ in $L^1$ | [yes](limit-theorem.md) | no |
+| 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ | [yes](limit-theorem.md) | only $f=\frac12+x$ |
+| 6 | 4 and 5 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |
+| 7 | 3 to 6 at once for the cross-validated spline | follows | no |
+| 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | no |
+| 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere | [yes](grid-law.md) | no |
+| 10 | Grid, $T\le G\le Cn^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | only $f=\frac12+x$ |
+| 11 | Table of tolerances | [yes](tolerance.md), linear density | no |
+| 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [partly](variance-h1.md), open for general $H^1$ | no |
+| 13 | $\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for Gaussian pilots | [yes](limit-law.md) | no |
+
+## 2. Order of work
+
+**First: 3, 4, 5, 6, 7.** This closes `compact_joint` and `cv_hats_joint` in [general-pilots-lean.md](general-pilots-lean.md). The final statement is one theorem: one rule, computed from one sample, with the oracle's risk constant, number of bins and contents, for every nonuniform density in $H^1[0,1]$.
+
+**Second: 9 and 10, and grids beyond that.** See section 4.
+
+**Third: 8, 11.** Item 8 needs concentration, not new structure.
+
+**Later: 12, 13.** Both are long. Item 12 is not finished on paper for this class.
+
+## 3. The count and the contents (4 to 6)
+
+*Do 5 and 6 through one local statement.* Work on blocks of length of order $T^{-1}$, as for the risk. Call a block good if $f$ is nearly affine on it, $f\lvert f'\rvert$ is bounded away from 0 and the pilot's slope is close to $f'$. The contents proof for the linear density needs a tube lemma, a lower count bound and local gain identities. The first does not depend on $f$. The other two should hold on good blocks with constants that depend on the block's parameters only.
+
+*What differs from the risk.* The risk is a sum of block costs, so rounding errors are cheap. The count is not a cost: two fits with nearly the same loss can have different counts. So the proof needs comparison of **contact sets**, not of losses. A mesh argument with a fixed number of cells per block cannot work, since a block has about $T$ bins.
+
+*Questions for the design.*
+
+1. The definition of $\kappa$. It should mention no density, as $C$ does. Candidates: the limit of the count for the linear density, or a Poisson problem on a long interval. Which one gives existence of the limit with the least work?
+2. Whether exact optimality on a good block, given its end knots, gives the count up to $o(T)$ regardless of the end knots.
+3. Whether a coupling of a good block of $f$ with a block of the linear density replaces every weak limit.
+4. Which parts of `BorelCounts` and `H1Counts` can be reused with a general $f$ and a pilot.
+5. The blocks that are not good: `H1Counts` bounds their share of the count for the oracle. The same is needed for all near-fits to a pilot.
+
+## 4. Grids
+
+**Risk (new, cheap).** The proof of 3 uses knots on a mesh with $k$ cells per length $T^{-1}$. So it should also give, for the best histogram on a uniform grid of $G$ cells:
+
+* $G/T\to\infty$: the risk constant of the oracle.
+* $G/T\to\lambda$: a limit $\int(f\lvert f'\rvert)^{2/3}\,C\bigl(\lambda^{-1}(f'^2/f)^{1/3}\bigr)dx$, where $C(\delta)=\inf_m A(m,\delta)/(m\delta)$ in the notation of [sharp-risk-lean.md](sharp-risk-lean.md) and $C=\inf_\delta C(\delta)$.
+
+*Status: target. The grid need not fit the blocks, so the last block needs care.* With 2 this says that a pilot fitted on a grid with slightly more than $n^{1/3}$ cells already has the sharp risk.
+
+**Count.** In increasing difficulty:
+
+1. Item 9 in Lean. The limit problem lives on $\mathbb Z$ with Gaussian weights. Forced sites cut it into finite pieces, so a central limit theorem for finitely many counts is enough.
+2. Item 10 in Lean for $\inf f>0$. The linear case is in `GridCounts`.
+3. *Open on paper.* The constant for $T\ll G\ll n^{3/4}$: is $m_G^\pm\sim c_*\,n^{4/15}G^{1/5}\int(f'^2/f)^{4/15}$? It needs $\psi(\theta)\theta^{-4/15}\to c_*$ as $\theta\to0$, then uniformity in $\theta$. The missing step is named in [grid-law.md, section 9](grid-law.md#9-quoted-heuristic-open): different fits must merge near a zero of the limit curve.
+4. *Open on paper.* The lower bound for $n^{3/4}\ll G\ll n^2$. The upper bound $n^{4/15}G^{1/5}$ is known for $m^-_G$, and exact computations follow the formula. At $G=n^2$ it meets $n^{2/3}$.
+5. *Open on paper.* A condition on the zeros of $f$ that replaces $\inf f>0$ in item 10. It cannot be dropped.
+6. Pilots on grids: the count of the fitted histogram when $f$ is replaced by a good pilot.
+
+## 5. Rules
+
+* One theorem per claim, constants defined before $f$, no hypotheses that are only there for the proof.
+* Each design is read by someone who did not write it before any agent formalizes it. Each final statement is compared with its note afterwards.
+* A result proved from an assumed limit says so in its name.
