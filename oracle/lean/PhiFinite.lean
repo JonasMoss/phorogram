@@ -1,6 +1,8 @@
 module
 
-public import PhiFinite.Defs
+public import PhiFinite.KnotMean
+public import PhiFinite.LongBin
+public import PhiFinite.OneSide
 
 /-! # The limit on fine meshes with finite chains
 

@@ -278,7 +278,8 @@ theorem wall_site {S : Set ℕ} (hδ : 0 < δ) (he : 0 < e) (hS : ∀ k ∈ S, O
 
 /-- The points of S are not used, and the chain is optimal among those that do not use them. -/
 theorem wall_avoid {δ e : ℝ} (hδ : 0 < δ) (he : 0 < e) {S : Set ℕ} (hS : ∀ k ∈ S, Odd k) {M : ℕ}
-    (hM : Even M) (g : ℕ → ℝ) (k : ℕ) (hk : k ∈ pts (finCost δ e (wall δ e S M g) g) M) : k ∉ S := by
+    (hM : Even M) (g : ℕ → ℝ) (k : ℕ) (hk : k ∈ pts (finCost δ e (wall δ e S M g) g) M) :
+    k ∉ S := by
   intro hkS
   have hb := wall_site hδ he hS M g
   have hko := hS k hkS
