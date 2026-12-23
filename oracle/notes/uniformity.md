@@ -1,13 +1,19 @@
 # Uniformly sharp on Hölder classes, on no Lipschitz class and on no ball
 
-**Status.** Paper proofs. A second agent has [refereed](../reviews/uniformity-referee.md) Theorems 1 to 5 and section 6 and found them correct. All repairs from that report are made here. **Theorem A (second half) and Theorem 2' are new since then. They come from the referee, and no second person has read them.** The refereed proof of Theorem 1 is now written as Proposition B, for general units. The argument and the constants are the same, but this text and the full proofs of Lemmas 1 and 2 also have no second reader. The first half of Theorem A and Theorem 5 for compact sets are verified in Lean ([Uniform](../lean/Uniform.lean): `uniform_holder`, `uniform_compact`, `uniform_rule`). The rest is not. This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with weaker hypotheses than stated there.
+**Status.** Paper proofs, except where Lean is mentioned.
+
+* *Read twice.* Theorems 1 to 5 and section 6 were [refereed](../reviews/uniformity-referee.md). A [second reader](../reviews/uniformity-second.md) checked sections 1 and 2: Lemmas 1 to 3, Proposition B, Theorems A, 1, 2 and 2'. Both found the statements correct. All repairs are made here.
+* *New since the second reading.* The full range of $\eta$ in Theorem A.2. For $L\le2$ it comes from the second report, and I checked it when I wrote it down. A third reader has checked Lemma 0, the case $L>2$ by scaling, the factor $1-\eta/\eta_{\max}(L)$ with an absolute $c_*$, and the bound for $\sup f$ on $[0,\Theta]$. **No second person has read** the remark at the end of section 3.
+* *Lean.* The first half of Theorem A and Theorem 5 for compact sets are verified ([Uniform](../lean/Uniform.lean): `uniform_holder`, `uniform_compact`, `uniform_rule`). The rest is not.
+
+This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with weaker hypotheses than stated there.
 
 | Claim | Status |
 |---|---|
-| One rule is uniformly sharp on every class $C^{1,\alpha}(L,\eta)$, $\alpha,\eta>0$ | Proved (Theorem A.1). A special case of Theorem 5.3 |
-| No histogram rule is uniformly sharp on $\mathrm{Lip}(L,\eta)$ for any $L>0$ and small $\eta$. The excess is at least an absolute constant | Proved (Theorem A.2). **Not read by a second person** |
+| One rule is uniformly sharp on every class $C^{1,\alpha}(L,\eta)$, $\alpha,\eta>0$ | Proved (Theorem A.1), read twice, and in Lean. A special case of Theorem 5.3 |
+| No histogram rule is uniformly sharp on $\mathrm{Lip}(L,\eta)$, as soon as the class has more than its two extreme members. The excess is at least an absolute constant if $\eta$ is at most half its largest value | Proved (Theorem A.2). Read twice for $\eta\le\frac1{16}\min(L,1)$. **The full range has no second reader for $L>2$** |
 | No histogram rule is uniformly sharp on a ball in $H^1$ | Proved and refereed (Theorem 1). $f_0$ need not be positive |
-| Lower bounds for the excess on a ball of radius $\delta$: order $\delta^2$ always, $\delta^{10/9}$ if $f_0$ is $C^2$ with a mode inside $(0,1)$, $\delta^{2/3}$ if $f_0'=0$ and $f_0>0$ on a set of positive measure | $\delta^2$, and $\delta^{2/3}$ for a flat interval: proved and refereed (Theorems 1 and 2). The rest is Theorem 2'. **Not read by a second person** |
+| Lower bounds for the excess on a ball of radius $\delta$: order $\delta^2$ always, $\delta^{10/9}$ if $f_0$ is $C^2$ with a mode inside $(0,1)$, $\delta^{2/3}$ if $f_0'=0$ and $f_0>0$ on a set of positive measure | $\delta^2$, and $\delta^{2/3}$ for a flat interval: proved and refereed (Theorems 1 and 2). The rest is Theorem 2', proved and read by a second person |
 | Upper bound for the excess on small balls: order $\delta^{1/3}$ | Proved and refereed (Theorem 3). The exact order is open |
 | The same lower bounds for step functions with any heights | False for small $\delta$ (Theorem 3) |
 | Uniform on compact sets, for the cross-validated spline | Proved and refereed (Theorem 5). No uniform version of `oracle_tendsto` is needed |
@@ -23,43 +29,65 @@ For $L,\eta>0$ and $0<\alpha\le1$ let
 * $C^{1,\alpha}(L,\eta)$ be the set of densities with $\|f\|_\infty+\|f'\|_\infty+\sup_{x\ne y}\frac{|f'(x)-f'(y)|}{|x-y|^\alpha}\le L$ and $\sup f\ge1+\eta$,
 * $\mathrm{Lip}(L,\eta)$ be the set of densities with $|f(x)-f(y)|\le L|x-y|$ and $\sup f\ge1+\eta$.
 
+For $L>0$ let
+$$
+\eta_{\max}(L)=\begin{cases}L/2,&L\le2,\\ \sqrt{2L}-1,&L\ge2.\end{cases}
+$$
+
+**Lemma 0 (the range of $\eta$).** *$\mathrm{Lip}(L,\eta)$ is infinite for $0<\eta<\eta_{\max}(L)$ and empty for $\eta>\eta_{\max}(L)$. For $\eta=\eta_{\max}(L)$ it consists of two densities, $T(x)=(1+\eta_{\max}-Lx)_+$ and its reflection $T(1-x)$.*
+
+*Proof.* Let $f$ be a density with Lipschitz constant $L$ and $f(x_0)=\sup f=S$. Then $f(x)\ge(S-L|x-x_0|)_+$. Let $V(y)=\int_0^y(S-Lv)_+dv$. So $1\ge V(x_0)+V(1-x_0)$. $V$ is concave with $V(0)=0$, and strictly concave until it is constant. So the right side is at least $V(1)$, with equality only for $x_0\in\{0,1\}$. $V(1)$ is $S-\frac L2$ if $S\ge L$ and $\frac{S^2}{2L}$ if $S\le L$. Hence $V(1)\le1$ means $S\le1+\eta_{\max}(L)$. If $S=1+\eta_{\max}(L)$, then $x_0$ is an end point and $f=(S-L|x-x_0|)_+$. For smaller $\eta$ the class is infinite by the construction below. $\square$
+
 **Theorem A.**
 
 1. *The histogram fitted to the cross-validated spline is uniformly sharp on $C^{1,\alpha}(L,\eta)$ for all $\alpha,L,\eta>0$, $\alpha\le1$. The rule does not depend on $\alpha$, $L$ or $\eta$.*
-2. *There is an absolute constant $c_*>0$ such that for all $L>0$ and $0<\eta\le\frac1{16}\min(L,1)$ there is $n_0(L)$ with*
+2. *There is an absolute constant $c_*>0$ such that for all $L>0$ and $0<\eta<\eta_{\max}(L)$ there is $n_0(L,\eta)$ with*
 $$
-\sup_{f\in\mathrm{Lip}(L,\eta)}\frac{\mathbb E\|\hat H-f\|_2^2}{\mathbb EL_*(f)}\ \ge\ 1+c_*\qquad\text{for all }n\ge n_0(L)\text{ and every histogram rule }\hat H.
+\sup_{f\in\mathrm{Lip}(L,\eta)}\frac{\mathbb E\|\hat H-f\|_2^2}{\mathbb EL_*(f)}\ \ge\ 1+c_*\Bigl(1-\frac\eta{\eta_{\max}(L)}\Bigr)\qquad\text{for all }n\ge n_0(L,\eta)\text{ and every histogram rule }\hat H.
 $$
 
-So uniformity holds with any modulus of Hölder type for $f'$ and is lost when $f'$ is only bounded. The class in part 2 is fixed. Only the bad density in it depends on $n$. The condition on $\eta$ makes the class large enough. It is empty for $\eta>\frac L2$. By Theorem 5.4 the ratio for the rule of part 1 stays bounded on $\mathrm{Lip}(L,\eta)$.
+So no histogram rule is uniformly sharp on $\mathrm{Lip}(L,\eta)$ as soon as the class has more than its two extreme members. If $\eta=\eta_{\max}(L)$, the class is finite and the rule of part 1 is uniformly sharp on it by Theorem 5.3.
+
+*The constant.* For $\eta\le\frac12\eta_{\max}(L)$ the excess is at least the absolute constant $\frac{c_*}2$, for every $L$. The bound tends to zero only as $\eta\to\eta_{\max}(L)$, where the class shrinks to the two extreme densities. It has to tend to zero there (remark at the end of section 3).
+
+So uniformity holds with any modulus of Hölder type for $f'$ and is lost when $f'$ is only bounded. The class in part 2 is fixed. Only the bad density in it depends on $n$. By Theorem 5.4 the ratio for the rule of part 1 stays bounded on $\mathrm{Lip}(L,\eta)$.
 
 *Proof of 1.* Let $f_k\in C^{1,\alpha}(L,\eta)$. By the Arzelà–Ascoli theorem a subsequence converges in $C^1[0,1]$ to some $f$. Then it also converges in $H^1[0,1]$. The limit is nonnegative with integral one, its norm is at most $L$, and $\sup f=\lim\sup f_k\ge1+\eta$. So $f$ is in the class, and the class is compact in $H^1$. The uniform density has supremum one, so it is not in the class, which is its own closure. Theorem 5.3 applies. $\square$
 
 The same proof works for the densities with $\|f\|_{H^s}\le L$ and $\sup f\ge1+\eta$, for every $s>1$. This set is relatively compact in $H^1$. The supremum is continuous on $H^1$, so the closure still has $\sup f\ge1+\eta$.
 
-*Proof of 2.* It uses Proposition B in section 2.
+*Proof of 2.* It uses Proposition B in section 2. The base is an extreme density whose top is made flatter on a piece of length $\tau$. The bumps live there.
 
-*The base.* Let $L\le1$. (For $L>1$ use $\mathrm{Lip}(1,\eta)\subset\mathrm{Lip}(L,\eta)$.) A **zigzag** of slope $s$ on an interval $I$ is the continuous function that vanishes outside $I$ and has slopes $s,-s,-s,s$ on the four quarters of $I$. Its integral is zero and its maximum is $\frac{s|I|}4$. Let
-$$
-f_1=1+\psi+\chi,
-$$
-where $\psi$ is the zigzag of slope $\lambda=\frac L{161}$ on $[0,\frac12]$ and $\chi$ the zigzag of slope $\frac L2$ on $[\frac12,1]$. Then $f_1\ge\frac{15}{16}$, $\int f_1=1$ and $\sup f_1=1+\frac L{16}$. The last value is taken in $[\frac12,1]$.
+*Scaling.* Let $\Theta=1$, $s=L$ if $L\le2$, and $\Theta=\sqrt{L/2}$, $s=2$ if $L>2$. So $\Theta\ge1$, $s\le2$ and $L=\Theta^2s$. The map $f(x)=\Theta\,g(\Theta x)$ is a bijection between the densities on $[0,1]$ and those on $[0,\Theta]$. It multiplies slopes by $\Theta^2$ and heights by $\Theta$. Scaling of the sample and the knots carries histograms with empirical heights to such histograms and multiplies $\|H-f\|_2^2$ by $\Theta$. So rules correspond to rules, and the ratio does not change. It is enough to find densities $g_\sigma$ on $[0,\Theta]$ with $|g_\sigma'|\le s$ and $\sup g_\sigma\ge(1+\eta)/\Theta$.
 
-*The bumps.* Use Proposition B with slope unit $\beta=\lambda$, $\lambda_0=\Lambda=1$, $\mathrm{lo}=\frac12$, $\Gamma=1$ and $\rho=\frac1{32}$. Let $K$ be the union of the middle halves of the four quarters of $[0,\frac12]$. Its points have distance at least $\frac1{32}$ from the kinks of $\psi$ and from $0$ and $\frac12$. So (3) holds with no remainder. Here $A_0=80$. The constants $R$, $p$, $c_1$ of the proposition are now absolute numbers, and so is $D=4R+8$. The unit of length is $\ell=\lambda^{-2/3}n^{-1/3}$. Since $|K|=\frac14$ there are at least $M\ge\frac1{8D\ell}-1\ge\frac1{16D\ell}$ admissible points for large $n$.
+*The base.* Let $\lambda=\frac s{161}$ and
+$$
+\tau=1-\sqrt{2\eta/L}\ \text{ if }L\le2,\qquad\tau=\min\Bigl\{\frac12,\ 1-\frac{1+\eta}{\sqrt{2L}}\Bigr\}\ \text{ if }L>2 .
+$$
+Then $0<\tau<1$. Let $g_1$ start at $g_1(0)=h$, have slope $-\lambda$ on $[0,\tau]$ and slope $-s$ after $\tau$, until it reaches zero or the end $\Theta$, and be zero after that. Choose $h$ such that $\int_0^\Theta g_1=1$. Put $t=g_1(\tau)=h-\lambda\tau$.
 
-*The family is in the class.* The bumps have slopes at most $2A_0\lambda=160\lambda$ and do not overlap. So $|f_\sigma'|\le161\lambda=L$ on $[0,\frac12]$ and $|f_\sigma'|=\frac L2$ on $[\frac12,1]$, for every $n$ and $\sigma$. The bumps change nothing on $[\frac12,1]$, so $\sup f_\sigma\ge1+\frac L{16}\ge1+\eta$. Also $\int f_\sigma'^2\le L^2\le1=\Gamma$, and $f_\sigma\ge\frac12$ for large $n$. So $f_\sigma\in\mathrm{Lip}(L,\eta)$.
+* *$L\le2$.* If $g_1$ does not reach zero before $1$, the integral is one for $h=1+\frac L2(1-\tau)^2+\lambda\tau-\frac{\lambda\tau^2}2$. Then $g_1(1)=1-\frac L2+\frac{(L-\lambda)\tau^2}2\ge0$, so this is the right case. $\frac L2(1-\tau)^2=\eta$ gives $h\ge1+\eta$. Also $t=h-\lambda\tau\ge1-\frac{\lambda\tau^2}2\ge\frac12$. The support has length at most one.
+* *$L>2$.* On $[0,\infty)$ the integral would be at least one, so $\tau t+\frac{\lambda\tau^2}2+\frac{t^2}4\ge1$. For $t<2-2\tau$ the left side is less than $2\tau(1-\tau)+\frac{\lambda\tau^2}2+(1-\tau)^2=1-\tau^2(1-\frac\lambda2)<1$. So $h\ge t\ge2-2\tau\ge1$, and $2-2\tau\ge\frac{2(1+\eta)}{\sqrt{2L}}=\frac{1+\eta}\Theta$. Moreover $h\le2$: otherwise $g_1(y)\ge h-2y$ would have integral more than one over $[0,1]\subset[0,\Theta]$. So the support has length at most $\tau+\frac t2\le\frac32$.
 
-*The count.* By Proposition B the mean over $\sigma$ of $\mathbb E_\sigma[\|\hat H-f_\sigma\|^2-L_*(f_\sigma)]$ is at least
-$$
-\frac{c_1M}n\ge\frac{c_1}{16D}\,\frac{\lambda^{2/3}n^{1/3}}n=c\,L^{2/3}n^{-2/3}
-$$
-with an absolute $c>0$. The grid of width about $b=L^{-2/3}n^{-1/3}$ gives
-$$
-\mathbb E_\sigma L_*(f_\sigma)\le b^2\int f_\sigma'^2+\frac2{nb}\le3L^{2/3}n^{-2/3}.
-$$
-A maximum of quotients is at least the quotient of the means. So $c_*=\frac c3$ works. $\square$
+In both cases $\sup g_1=h\ge(1+\eta)/\Theta$, $g_1\ge\frac12$ on $[0,\tau]$ and $\int g_1'^2\le\frac32s^2$.
 
-*Remark.* If $f\in\mathrm{Lip}(L,\eta)$ then $f=1$ somewhere, so $\|f-1\|_{H^1}\le\sqrt2\,L$. So on every ball around the uniform density, without its centre, the excess of every rule is at least the absolute constant $c_*$, however small the ball is.
+*The size of $\tau$.* Let $q=\eta/\eta_{\max}(L)$. If $L\le2$, then $\tau=1-\sqrt q\ge\frac{1-q}2$. If $L>2$, then $1-\frac{1+\eta}{\sqrt{2L}}=\frac{\eta_{\max}-\eta}{1+\eta_{\max}}\ge\frac{1-q}2$, because $\eta_{\max}\ge1$. So $\tau\ge\frac{1-q}2$ in all cases.
+
+*The bumps.* Use Proposition B on $[0,\Theta]$ with $f_1=g_1$, slope unit $\beta=\lambda$, $\omega_0=\Omega=1$, $\mathrm{lo}=\frac12$, $\Gamma=6$, $\rho=\frac\tau4$ and $K=[\frac\tau4,\frac{3\tau}4]$. On $[0,\tau]$ $g_1$ is linear with slope $-\lambda$. So (3) holds with no remainder. Here $A_0=80$. The constants $R$, $p$, $c_1$ of the proposition are now absolute numbers, and so is $D=4R+8$. The unit of length is $\ell=\lambda^{-2/3}n^{-1/3}$. Since $|K|=\frac\tau2$, there are at least $M\ge\frac\tau{4D\ell}-1\ge\frac\tau{8D\ell}$ admissible points for large $n$.
+
+*The family is in the class.* Call the densities of the proposition $g_\sigma$. The bumps have slopes at most $2A_0\lambda=160\lambda$, do not overlap and lie in $(0,\tau)$ for large $n$. So $|g_\sigma'|\le161\lambda=s$ on $[0,\tau]$, and $g_\sigma=g_1$ elsewhere, for every $n$ and $\sigma$. The value $g_\sigma(0)=h$ is not changed. So $\sup g_\sigma\ge(1+\eta)/\Theta$. Also $\int g_\sigma'^2\le\frac32s^2\le6=\Gamma$. After scaling back, all $f_\sigma$ are in $\mathrm{Lip}(L,\eta)$.
+
+*The count.* By Proposition B the mean over $\sigma$ of $\mathbb E_\sigma[\|\hat H-g_\sigma\|^2-L_*(g_\sigma)]$ is at least
+$$
+\frac{c_1M}n\ge\frac{c_1\tau}{8D}\,\frac{\lambda^{2/3}n^{1/3}}n=c\,\tau\,s^{2/3}n^{-2/3}
+$$
+with an absolute $c>0$. For the oracle use equal cells of width between $\frac b2$ and $b=s^{-2/3}n^{-1/3}$ on the support of $g_1$, and one empty bin on the rest, which costs nothing. This gives
+$$
+\mathbb E_\sigma L_*(g_\sigma)\le b^2\int g_\sigma'^2+\frac2{nb}\le4s^{2/3}n^{-2/3}.
+$$
+A maximum of quotients is at least the quotient of the means. So the supremum is at least $1+\frac c4\tau\ge1+\frac c8(1-q)$, and $c_*=\frac c8$ works. $\square$
+
+*Remark.* If $f\in\mathrm{Lip}(L,\eta)$ then $f=1$ somewhere, so $\|f-1\|_{H^1}\le\sqrt2\,L$. Take $\eta=\frac L4$ and small $L$. So on every ball around the uniform density, without its centre, the excess of every rule is at least $\frac{c_*}2$, however small the ball is. The size of $n$ from which this holds depends on the radius.
 
 ## 2. The theorems on balls
 
@@ -93,11 +121,11 @@ $$
 
 ### Local units
 
-Three choices of units are needed. So let $\beta>0$ be fixed, the **slope unit**, and let $\ell$ be the length with
+The unit of length depends on the slopes in use. So let $\beta>0$ be fixed, the **slope unit**, and let $\ell$ be the length with
 $$
 n\beta^2\ell^3=1,\qquad\text{that is}\quad\ell=\beta^{-2/3}n^{-1/3}.
 $$
-Theorem 1 uses $\beta=1$, and Theorem A and Theorem 2' use $\beta=\lambda$. Measure lengths near $x$ in units $\ell$ and heights in units $\beta\ell$, relative to $f(x)$. A slope $s$ becomes $s/\beta$. Since $n(\beta\ell)^2\ell=1$, $n\int(H-f)^2dx$ becomes $\int(H-f)^2du$. This **local loss** has unit $1/n$.
+Theorem 1 uses $\beta=1$. Theorems A.2 and 2' use a small slope $\beta=\lambda$. From here to the end of the proof of Proposition B all densities live on $[0,\Theta]$ with a fixed $\Theta\ge1$, and histograms have partitions of $[0,\Theta]$. Only Theorem A.2 with $L>2$ needs $\Theta>1$. Everywhere else $\Theta=1$. Measure lengths near $x$ in units $\ell$ and heights in units $\beta\ell$, relative to $f(x)$. A slope $s$ becomes $s/\beta$. Since $n(\beta\ell)^2\ell=1$, $n\int(H-f)^2dx$ becomes $\int(H-f)^2du$. This **local loss** has unit $1/n$.
 
 For a density $f$ with distribution function $F$ and a point $x$ put
 $$
@@ -108,13 +136,13 @@ $$
 \underbrace{\min_c\int_I(f-c)^2}_{\text{bias}}+\underbrace{\frac{(\Delta_IZ)^2}{a}}_{\text{charge}}. \tag{1}
 $$
 
-A density with $\int f'^2\le\Gamma$ has $\sup f\le1+\sqrt\Gamma$, because it is at most one somewhere. *In both lemmas only $n_0$ depends on $\beta$.*
+A density on $[0,\Theta]$ with $\int f'^2\le\Gamma$ has $\sup f\le1+2\sqrt\Gamma$. Indeed it is at most one somewhere. With $S=\sup f\ge1$ and $\int f^2\le S$ this gives $S^2\le1+2\int f|f'|\le1+2\sqrt{S\Gamma}\le\sqrt S\,(1+2\sqrt\Gamma)$. *In both lemmas and in Proposition B only $n_0$ depends on $\beta$ and $\Theta$.*
 
 **Lemma 1 (local paths).** Let $\Gamma,\mathrm{lo},R,\varepsilon>0$ and let $h$ be a continuous path on $[-R,R]$ with $h(0)=0$. There are $p>0$, which does not depend on $\beta$, and $n_0$ such that
 $$P\bigl(\sup_{|u|\le R}|Z(u)-h(u)|\le\varepsilon\bigr)\ge p$$
-for all $n\ge n_0$, all densities $f$ with $\int f'^2\le\Gamma$ and all $x$ with $f(x)\ge\mathrm{lo}$ and $[x-R\ell,x+R\ell]\subset[0,1]$. The same holds for one-sided ranges. If $h$ is absolutely continuous, one can take $p=\frac12\exp(-\int h'^2/(2\mathrm{lo}))\,\exp(-C_{\Gamma,\varepsilon}R)$ for $R\ge1$.
+for all $n\ge n_0$, all densities $f$ with $\int f'^2\le\Gamma$ and all $x$ with $f(x)\ge\mathrm{lo}$ and $[x-R\ell,x+R\ell]\subset[0,\Theta]$. The same holds for one-sided ranges. If $h$ is absolutely continuous with $\int h'^2<\infty$, one can take $p=\frac12\exp(-\int h'^2/(2\mathrm{lo}))\,\exp(-C_{\Gamma,\varepsilon}R)$ for $R\ge1$.
 
-*Proof.* Let $h$ be absolutely continuous with $\int h'^2<\infty$. Let $W$ be a two-sided Brownian motion, $S=1+\sqrt\Gamma$ and
+*Proof.* Let $h$ be absolutely continuous with $\int h'^2<\infty$. Let $W$ be a two-sided Brownian motion, $S=1+2\sqrt\Gamma$ and
 $$
 p=\tfrac12\exp\Bigl(-\frac{\int h'^2}{2\,\mathrm{lo}}\Bigr)\,P\bigl(\sup_{|u|\le R}\sqrt S\,|W(u)|<\varepsilon\bigr).
 $$
@@ -135,7 +163,7 @@ $$
 The second step is the Cameron–Martin formula and the symmetry of $W$, that is $\cosh\ge1$. This is a contradiction. For a general continuous $h$ take a smooth $\tilde h$ with $\tilde h(0)=0$ and $\|h-\tilde h\|_\infty\le\frac\varepsilon2$, and use the lemma for $\tilde h$ and $\frac\varepsilon2$. $\square$
 
 **Lemma 2 (growth).** Let $\sup f\le S$. There are $c,C>0$ depending on $S$ only such that for every $A\ge1$ there is $n_0=n_0(A,S,\beta)$ with, for $n\ge n_0$ and every $x$,
-$$P\bigl(|Z(u)|>A(1+|u|)^{3/4}\text{ for some }u\text{ with }x+u\ell\in[0,1]\bigr)\le Ce^{-cA^2}.$$
+$$P\bigl(|Z(u)|>A(1+|u|)^{3/4}\text{ for some }u\text{ with }x+u\ell\in[0,\Theta]\bigr)\le Ce^{-cA^2}.$$
 
 *Proof.* Let $u>0$. The other side is the same.
 
@@ -157,9 +185,9 @@ Since $2^i\le\frac1{2S\ell}$, $t_i\beta\ell\le C_SA\beta\ell^{1/4}\le1$ for $n\g
 
 ### The idea
 
-Give a bump two signs $\pm\varphi$. The oracle's local losses for the two signs are $\lambda_+$ and $\lambda_-$. For **every** function $H$,
+Give a bump two signs $\pm\varphi$. The oracle's local losses for the two signs are $v_+$ and $v_-$. For **every** function $H$,
 $$\|H-f_+\|+\|H-f_-\|\ge\|f_+-f_-\|=2\|\varphi\|. \tag{2}$$
-So whenever $\sqrt{\lambda_+}+\sqrt{\lambda_-}<2\|\varphi\|$, no $H$ is as good as the oracle for both signs. It is not necessary to study the best partitions. It is enough to find an event of positive probability on which the oracle does well for both signs. Such an event is that the noise is close to the bump $+\varphi$ itself. Let $P\varphi$ be the bin averages of $\varphi$ and let $f_0$ be flat. Then the histogram is $P\varphi$, and
+So whenever $\sqrt{v_+}+\sqrt{v_-}<2\|\varphi\|$, no $H$ is as good as the oracle for both signs. It is not necessary to study the best partitions. It is enough to find an event of positive probability on which the oracle does well for both signs. Such an event is that the noise is close to the bump $+\varphi$ itself. Let $P\varphi$ be the bin averages of $\varphi$ and let $f_0$ be flat. Then the histogram is $P\varphi$, and
 $$
 \|P\varphi-\varphi\|^2=\|\varphi\|^2-\|P\varphi\|^2,\qquad \|P\varphi+\varphi\|^2=\|\varphi\|^2+3\|P\varphi\|^2 .
 $$
@@ -169,15 +197,15 @@ This holds for every estimator on this event. Only the next step needs histogram
 
 ### Proposition B (hidden signs)
 
-*The bump.* Let $0<\lambda_0\le\Lambda$ and $A_0=80\Lambda$. Put
+*The bump.* Let $0<\omega_0\le\Omega$ and $A_0=80\Omega$. Put
 $$
 \varphi(u)=A_0(1-|2u-1|)_+-A_0(1-|2u-3|)_+ .
 $$
 It lives on $[0,2]$, $\int\varphi=0$, $\|\varphi\|_2^2=\frac23A_0^2$, $|\varphi'|\le2A_0$, $\int\varphi'^2=8A_0^2$. Its primitive $\Phi(u)=\int_{-\infty}^u\varphi$ satisfies $0\le\Phi\le A_0/2$ and vanishes outside $[0,2]$.
 
-*The base.* Let $f_1\in H^1[0,1]$ be a density, $\beta>0$, $\rho>0$, and let $K\subset[\rho,1-\rho]$ be a set such that for $x\in K$
+*The base.* Let $f_1\in H^1[0,\Theta]$ be a density, $\beta>0$, $\rho>0$, and let $K\subset[\rho,\Theta-\rho]$ be a set such that for $x\in K$
 $$
-f_1(x)\ge\mathrm{lo},\quad\lambda_0\le\frac{|f_1'(x)|}\beta\le\Lambda,\quad |f_1(y)-f_1(x)-f_1'(x)(y-x)|\le\frac{\lambda_0\beta}{32}|y-x|\ \text{ if }|y-x|\le\rho. \tag{3}
+f_1(x)\ge\mathrm{lo},\quad\omega_0\le\frac{|f_1'(x)|}\beta\le\Omega,\quad |f_1(y)-f_1(x)-f_1'(x)(y-x)|\le\frac{\omega_0\beta}{32}|y-x|\ \text{ if }|y-x|\le\rho. \tag{3}
 $$
 
 *The densities.* Let $x_1<\dots<x_M$ be points of $K$ with distances at least $D\ell$. For $\sigma\in\{-1,1\}^M$ let
@@ -189,7 +217,7 @@ $$
 \int(f_\sigma'-f_1')^2=8A_0^2\beta^2\ell M,\qquad\|f_\sigma-f_1\|_2^2=\tfrac23A_0^2\beta^2\ell^3M. \tag{4}
 $$
 
-**Proposition B.** *Let $\mathrm{lo},\Gamma>0$ and $0<\lambda_0\le\Lambda$. There are $R\ge1$ and $c_1>0$ that depend on these four numbers only, with the following property. Let $f_1,\beta,\rho,K$ satisfy (3), let $D\ge4R+8$, and let $x_1,\dots,x_M$ be as above with $\int f_\sigma'^2\le\Gamma$ for all $\sigma$. Then for all $n\ge n_0$, where $n_0$ depends on the four numbers, $\beta$ and $\rho$ only, all $f_\sigma$ are densities, and every histogram rule has*
+**Proposition B.** *Let $\mathrm{lo},\Gamma>0$ and $0<\omega_0\le\Omega$. There are $R\ge1$ and $c_1>0$ that depend on these four numbers only, with the following property. Let $f_1,\beta,\rho,K$ satisfy (3), let $D\ge4R+8$, and let $x_1,\dots,x_M$ be as above with $\int f_\sigma'^2\le\Gamma$ for all $\sigma$. Then for all $n\ge n_0$, where $n_0$ depends on the four numbers, $\beta$, $\rho$ and $\Theta$ only, all $f_\sigma$ are densities, and every histogram rule has*
 $$
 2^{-M}\sum_\sigma\mathbb E_\sigma\bigl[\|\hat H-f_\sigma\|^2-L_*(f_\sigma)\bigr]\ \ge\ \frac{c_1M}n .
 $$
@@ -200,13 +228,13 @@ The rest of this section up to (6) and the likelihood ratio is the proof. $f_1$ 
 *The event.* Let $Z_j$ be the process $Z$ at $x_j$, centred with the distribution function $F_1$ of $f_1$. Let $\varepsilon=A_0/160$ and let $G_j$ be the event
 
 * (a) $|Z_j(u)-\Phi(u)|\le\varepsilon$ for $-R-1\le u\le R+3$,
-* (b) $|Z_j(u)|\le A(1+|u|)^{3/4}$ for all $u$ with $x_j+u\ell\in[0,1]$.
+* (b) $|Z_j(u)|\le A(1+|u|)^{3/4}$ for all $u$ with $x_j+u\ell\in[0,\Theta]$.
 
 It depends on the sample only, not on $\sigma$. The number $A$ is chosen below together with $R$.
 
 ### Lemma 3 (one sample, any partition)
 
-*$R$ and $A=A(R)$ can be chosen, depending on $\mathrm{lo},\Gamma,\lambda_0,\Lambda$ only, such that the following holds for large $n$. Fix a sample, a partition $\mathcal P$ with histogram $H$ and a $\sigma$. Call $\mathcal P$ **bad for the sign $s$ at $j$** if the local loss satisfies*
+*$R$ and $A=A(R)$ can be chosen, depending on $\mathrm{lo},\Gamma,\omega_0,\Omega$ only, such that the following holds for large $n$. Fix a sample, a partition $\mathcal P$ with histogram $H$ and a $\sigma$. Call $\mathcal P$ **bad for the sign $s$ at $j$** if the local loss satisfies*
 $$
 \Bigl(n\int_{x_j}^{x_j+2\ell}(H-f_1-s\beta\ell\varphi_j)^2dx\Bigr)^{1/2}\ge N_s+\tfrac1{20}A_0,\qquad
 N_\pm=\bigl(\nu_\pm+\tfrac1{20}\bigr)A_0,\quad\nu_+=\sqrt{\tfrac4{15}},\ \nu_-=\sqrt{\tfrac23}.
@@ -224,9 +252,9 @@ $$
 
 Let $U_j=[a_j,b_j]$. The new partition $\mathcal P^*$ keeps the knots of $\mathcal P$ outside the interiors of the $U_j$ and adds all $a_j,b_j$. If $\sigma_j=+1$ it adds the knot $1$ of window $j$. If $\sigma_j=-1$ it adds no knot inside $U_j$. Some long bins are cut further below. $L_*(f_\sigma)$ is at most the loss of $\mathcal P^*$. I compare the losses on the pieces.
 
-*(i) On $U_j$.* The old local loss is at least the one over $[0,2]$, so it is at least $(N_s+\frac{A_0}{20})^2$ with $s=\sigma_j$. The new one is at most $N_s^2$. To see this write $f_1=f_1(x_j)+\beta\ell\,(\lambda u+r(u))$ with $\lambda_0\le|\lambda|\le\Lambda$ and $|r(u)|\le\frac{\lambda_0}{32}|u|$. On a new bin $I$ the local height is $\overline{(\lambda u+r)}_I+(\Delta_I\Phi+e_I)/|I|$ with $|e_I|\le2\varepsilon$, because $Z_j$ is centred with $F_1$. So $H^*-f_\sigma$ is a sum of three functions.
+*(i) On $U_j$.* The old local loss is at least the one over $[0,2]$, so it is at least $(N_s+\frac{A_0}{20})^2$ with $s=\sigma_j$. The new one is at most $N_s^2$. To see this write $f_1=f_1(x_j)+\beta\ell\,(\omega u+r(u))$ with the local slope $\omega=f_1'(x_j)/\beta$, $\omega_0\le|\omega|\le\Omega$, and $|r(u)|\le\frac{\omega_0}{32}|u|$. On a new bin $I$ the local height is $\overline{(\omega u+r)}_I+(\Delta_I\Phi+e_I)/|I|$ with $|e_I|\le2\varepsilon$, because $Z_j$ is centred with $F_1$. So $H^*-f_\sigma$ is a sum of three functions.
 
-* The part of $f_1$. The norm of $\lambda u+r$ minus its bin means is at most $|\lambda|\sqrt{2.5^3/12}+\frac{|\lambda|}{32}\cdot2.25\sqrt{2.5}\le1.26\Lambda\le2\Lambda=\frac{A_0}{40}$.
+* The part of $f_1$. The norm of $\omega u+r$ minus its bin means is at most $|\omega|\sqrt{2.5^3/12}+\frac{|\omega|}{32}\cdot2.25\sqrt{2.5}\le1.26\Omega\le2\Omega=\frac{A_0}{40}$.
 * The part of the noise error, with norm at most $2\varepsilon\sqrt2\le4\varepsilon=\frac{A_0}{40}$, since the new bins have length at least one.
 * The bump. For $s=1$ this is $P\varphi-\varphi$ with bins $[a_j,1]$ and $[1,b_j]$ of length at most $1+m$. Its squared norm is $\frac23A_0^2-\|P\varphi\|^2$ and $\|P\varphi\|^2\ge2\cdot\frac{A_0^2}4/(1+m)=\frac25A_0^2$. This leaves $\frac4{15}A_0^2$. For $s=-1$ there is one bin and $P\varphi=0$, so the norm is $\|\varphi\|=\nu_-A_0$.
 
@@ -238,20 +266,20 @@ So the gain on $U_j$ is at least $\frac{A_0}{10}N_s\ge0.056A_0^2$.
 
 *Short pieces, $a\le R$.* Keep $I$ as one bin. The other end is a knot of $\mathcal P$, since different windows $U_i,U_j$ have distance more than $R$. Both ends are in the range of (a) and outside $(0,2)$. No other bump meets this range, as $D\ge4R+8$. So $|\Delta_IZ|\le2\varepsilon$, also for the process centred with $f_\sigma$. The new loss exceeds the old one by at most $4\varepsilon^2/\frac18=32\varepsilon^2=\frac{A_0^2}{800}$.
 
-*Long pieces, $a>R$.* I show that $I$ can be cut such that its loss does not increase. The local length of $[0,1]$ is $\frac1\ell$. If $a\le\frac\rho{2\ell}$ let $a'=a$. Otherwise let $a'=\frac\rho{4\ell}$, which is more than $R$ for large $n$. Let $Q\subset I$ be the part of length $a'$ next to the cut at $j$. All points of $Q$ have distance at most $(a'+3)\ell\le\rho$ from $x_j$, so (3) holds on $Q$. Cut $I$ in the middle of $Q$ and, if $a'<a$, at the far end of $Q$. The bias decreases at least by the amount for $Q$, which is $\frac{a'}4(M_1-M_2)^2$, where $M_1,M_2$ are the means of $f_\sigma$ over the two halves of $Q$, in local heights. The linear part of $f_1$ contributes $|\lambda|\frac{a'}2\ge\lambda_0\frac{a'}2$ to $|M_1-M_2|$. The remainder contributes at most $\frac{\lambda_0}{16}(a'+3)\le\frac{\lambda_0a'}8$. The bumps have integral zero, and an end of an interval cuts at most one of them. So their integral over a half of $Q$ is at most $A_0$, and they contribute at most $4A_0/a'$. If $R\ge3$ and $R^2\ge32A_0/\lambda_0$, then $|M_1-M_2|\ge\frac{\lambda_0a'}4$ and
-$$\text{decrease of the bias}\ \ge\ \frac{\lambda_0^2a'^3}{64}.$$
-The charges are with respect to $f_\sigma$. By (b) the increment of the centred process between two points at distance at most $v+3$ from $x_j$ is at most $2A(4+v)^{3/4}+A_0$. If $a'=a$, there are two bins of length $\frac a2$, with total charge at most $C(A+A_0)^2a^{1/2}$. If $a'<a$, there are three bins of length at least $\frac\rho{8\ell}$, with total charge at most $C(A+A_0)^2\ell^{-3/2}\cdot\frac\ell\rho$. The second is less than $\frac{\lambda_0^2}{64}\bigl(\frac\rho{4\ell}\bigr)^3$ for large $n$. The first is at most $\lambda_0^2a^3/64$ for all $a\ge R$ if
+*Long pieces, $a>R$.* I show that $I$ can be cut such that its loss does not increase. The local length of $[0,\Theta]$ is $\frac\Theta\ell$. If $a\le\frac\rho{2\ell}$ let $a'=a$. Otherwise let $a'=\frac\rho{4\ell}$, which is more than $R$ for large $n$. Let $Q\subset I$ be the part of length $a'$ next to the cut at $j$. All points of $Q$ have distance at most $(a'+3)\ell\le\rho$ from $x_j$, so (3) holds on $Q$. Cut $I$ in the middle of $Q$ and, if $a'<a$, at the far end of $Q$. The bias decreases at least by the amount for $Q$, which is $\frac{a'}4(M_1-M_2)^2$, where $M_1,M_2$ are the means of $f_\sigma$ over the two halves of $Q$, in local heights. The linear part of $f_1$ contributes $|\omega|\frac{a'}2\ge\omega_0\frac{a'}2$ to $|M_1-M_2|$. The remainder contributes at most $\frac{\omega_0}{16}(a'+3)\le\frac{\omega_0a'}8$. The bumps have integral zero, and an end of an interval cuts at most one of them. So their integral over a half of $Q$ is at most $A_0$, and they contribute at most $4A_0/a'$. If $R\ge3$ and $R^2\ge32A_0/\omega_0$, then $|M_1-M_2|\ge\frac{\omega_0a'}4$ and
+$$\text{decrease of the bias}\ \ge\ \frac{\omega_0^2a'^3}{64}.$$
+The charges are with respect to $f_\sigma$. By (b) the increment of the centred process between two points at distance at most $v+3$ from $x_j$ is at most $2A(4+v)^{3/4}+A_0$. If $a'=a$, there are two bins of length $\frac a2$, with total charge at most $C(A+A_0)^2a^{1/2}$. If $a'<a$, there are three bins of length at least $\frac\rho{8\ell}$, with total charge at most $C(A+A_0)^2(\Theta/\ell)^{3/2}\cdot\frac\ell\rho$. The second is less than $\frac{\omega_0^2}{64}\bigl(\frac\rho{4\ell}\bigr)^3$ for large $n$. The first is at most $\omega_0^2a^3/64$ for all $a\ge R$ if
 $$
-C(A+A_0)^2\le\lambda_0^2R^{5/2}/64. \tag{5}
+C(A+A_0)^2\le\omega_0^2R^{5/2}/64. \tag{5}
 $$
 
 *Sum.* The gain is at least $(0.056-\frac2{800})A_0^2\,|J|\ge\frac1{20}A_0^2\,|J|$. $\square$
 
-*Choice of $R$ and $A$.* Under $f_\sigma$ the process centred with $F_1$ is $Z^\sigma+\Phi_\sigma$, where $Z^\sigma$ is centred correctly. In the range of (a) $\Phi_\sigma=\sigma_j\Phi$, and $|\Phi_\sigma|\le A_0$ everywhere. Apply Lemma 1 to $f_\sigma$ and the path $h=(1-\sigma_j)\Phi$. Here $f_\sigma(x_j)=f_1(x_j)\ge\mathrm{lo}$ and $\int h'^2\le\frac83A_0^2$, which does not depend on $R$. So (a) has probability at least $2p$ with $p=c_3e^{-C_3R}$ for large $n$. The constants depend on $\mathrm{lo},\Gamma,\Lambda$ only. By Lemma 2, applied to $Z^\sigma$ with $S=1+\sqrt\Gamma$, (b) fails with probability at most $Ce^{-c(A-A_0)^2}$. Let $A^2=C_4R$ with $C_4\ge4A_0^2$. Then $A\ge2A_0$ for $R\ge1$, and the bound is at most $Ce^{-cA^2/4}$. This is at most $p$ for all $R\ge1$ if $C_4$ is large. The number $C_4$ does not depend on $R$. Then the left side of (5) is $O(R)$ and (5) holds for large $R$. Fix such an $R$. So
+*Choice of $R$ and $A$.* Under $f_\sigma$ the process centred with $F_1$ is $Z^\sigma+\Phi_\sigma$, where $Z^\sigma$ is centred correctly. In the range of (a) $\Phi_\sigma=\sigma_j\Phi$, and $|\Phi_\sigma|\le A_0$ everywhere. Apply Lemma 1 to $f_\sigma$ and the path $h=(1-\sigma_j)\Phi$. Here $f_\sigma(x_j)=f_1(x_j)\ge\mathrm{lo}$ and $\int h'^2\le\frac83A_0^2$, which does not depend on $R$. So (a) has probability at least $2p$ with $p=c_3e^{-C_3R}$ for large $n$. The constants depend on $\mathrm{lo},\Gamma,\Omega$ only. By Lemma 2, applied to $Z^\sigma$ with $S=1+2\sqrt\Gamma$, (b) fails with probability at most $Ce^{-c(A-A_0)^2}$. This needs $A-A_0\ge1$. Let $A^2=C_4R$ with $C_4\ge4\max(1,A_0^2)$. Then $A\ge2$ and $A\ge2A_0$ for $R\ge1$. So $A-A_0\ge\frac A2\ge1$, and the bound is at most $Ce^{-cA^2/4}$. This is at most $p$ for all $R\ge1$ if $C_4$ is large. The number $C_4$ does not depend on $R$. Then the left side of (5) is $O(R)$ and (5) holds for large $R$. Fix such an $R$. So
 $$
 P_\sigma(G_j)\ge p>0\quad\text{for all }\sigma,\ j\text{ and all large }n, \tag{6}
 $$
-where $p$ depends on $\mathrm{lo},\Gamma,\lambda_0,\Lambda$ only.
+where $p$ depends on $\mathrm{lo},\Gamma,\omega_0,\Omega$ only.
 
 ### End of the proof of Proposition B
 
@@ -259,11 +287,11 @@ Let $\mathcal P$ be the partition of the rule. It is a function of the sample. B
 $$
 \frac{A_0^2}{20n}\sum_j2^{-M}\sum_\sigma P_\sigma(G_j,\ \mathcal P\text{ is bad for }\sigma_j\text{ at }j).
 $$
-Badness at $j$ for a given sign does not depend on the other signs. Fix $j$ and the other signs. Let $P_\pm$ be the two laws. Since one of the two signs is bad at every sample, the mean over $\sigma_j$ is at least $\frac12\int_{G_j}\min(dP_+,dP_-)$. The two densities $f_\pm$ differ on one bump only, and are at least $\frac12\mathrm{lo}$ there. Let $L=dP_-/dP_+$. Then
+Badness at $j$ for a given sign does not depend on the other signs. Fix $j$ and the other signs. Let $P_\pm$ be the two laws. Since one of the two signs is bad at every sample, the mean over $\sigma_j$ is at least $\frac12\int_{G_j}\min(dP_+,dP_-)$. The two densities $f_\pm$ differ on one bump only, and are at least $\frac12\mathrm{lo}$ there. Let $Y=dP_-/dP_+$. Then
 $$
-\mathbb E_+L^2=\Bigl(1+\int\frac{(f_--f_+)^2}{f_+}\Bigr)^n\le\exp\Bigl(\frac{4\cdot\frac23A_0^2}{\mathrm{lo}/2}\Bigr)=:e^{\theta},
+\mathbb E_+Y^2=\Bigl(1+\int\frac{(f_--f_+)^2}{f_+}\Bigr)^n\le\exp\Bigl(\frac{4\cdot\frac23A_0^2}{\mathrm{lo}/2}\Bigr)=:e^{\theta},
 $$
-because $n\cdot4\beta^2\ell^2\cdot\ell\|\varphi\|_2^2=\frac83A_0^2$. With $k=2e^\theta/p\ge1$, $\mathbb E_+[L;\,L>k]\le e^\theta/k=\frac p2$. So by (6) $\mathbb E_+[L\mathbf 1_{G_j};\,L\le k]\ge\frac p2$, and $\min(1,L)\ge L/k$ if $L\le k$. Hence
+because $n\cdot4\beta^2\ell^2\cdot\ell\|\varphi\|_2^2=\frac83A_0^2$. With $k=2e^\theta/p\ge1$, $\mathbb E_+[Y;\,Y>k]\le e^\theta/k=\frac p2$. So by (6) $\mathbb E_+[Y\mathbf 1_{G_j};\,Y\le k]\ge\frac p2$, and $\min(1,Y)\ge Y/k$ if $Y\le k$. Hence
 $$\int_{G_j}\min(dP_+,dP_-)\ge\frac p{2k}=\frac{p^2}{4e^\theta}.$$
 So the proposition holds with $c_1=\frac{A_0^2p^2}{160\,e^\theta}$. $\square$
 
@@ -273,7 +301,7 @@ A rule with outside randomness changes nothing. The mean in the proposition is l
 
 For $\delta>1$ use the ball of radius one. Let $\delta\le1$ and use Proposition B with $f_1=f_0$ and $\beta=1$, so $\ell=n^{-1/3}$.
 
-*The set $K$.* $f_0$ is not constant, so $\{f_0'\ne0\}$ has positive measure, and $f_0>0$ at almost every point of it. So there are $\mathrm{lo},\lambda_0,\Lambda>0$ such that $\{\lambda_0\le|f_0'|\le\Lambda,\ f_0\ge\mathrm{lo}\}$ has positive measure. The sets where (3) holds with $\rho=\frac1k$ increase to this set up to measure zero. So there are $\rho>0$ and a compact $K\subset(\rho,1-\rho)$ of positive measure with (3).
+*The set $K$.* $f_0$ is not constant, so $\{f_0'\ne0\}$ has positive measure, and $f_0>0$ at almost every point of it. So there are $\mathrm{lo},\omega_0,\Omega>0$ such that $\{\omega_0\le|f_0'|\le\Omega,\ f_0\ge\mathrm{lo}\}$ has positive measure. The sets where (3) holds with $\rho=\frac1k$ increase to this set up to measure zero. So there are $\rho>0$ and a compact $K\subset(\rho,1-\rho)$ of positive measure with (3).
 
 *The points.* Let $\Gamma=2\int f_0'^2+2$, and let $R$ be the number in Proposition B. Put
 $$D=\max(4R+8,\,16A_0^2/\delta^2).$$
@@ -303,7 +331,7 @@ If $\mu=0$ there is nothing to prove.
 * $\|\psi\|_{H^1}^2\le2\int\psi'^2\le8\lambda^2\mu\le\frac{\delta^2}4$.
 * Almost everywhere on $E_i$, $\psi'=\pm2\lambda$. So $\lambda\le|f_1'|\le3\lambda$.
 
-*The bumps.* Use Proposition B with $\beta=\lambda$, $\lambda_0=1$, $\Lambda=3$, $\frac{\mathrm{lo}}4$ in place of $\mathrm{lo}$ and $\Gamma=2\int f_0'^2+2$. So $A_0=240$, and $R$, $c_1$ depend on $f_0$ and $\mathrm{lo}$ only, not on $\lambda$ and $\delta$. As in the proof of Theorem 1 there are $\rho>0$ and a compact $K\subset E_i$ with (3) and $|K|\ge\frac\mu4$. The number $\rho$ depends on $\lambda$, $\delta$ and $f_0$. It enters only through $n_0$, and the limit inferior is taken with $\lambda$ and $\delta$ fixed. Let $D=\max(4R+8,A_0^2)$, a constant. For large $n$, $|K|/(2D\ell)-1\ge\mu/(16D\ell)$. Take exactly $M=\lfloor\mu/(16D\ell)\rfloor$ points.
+*The bumps.* Use Proposition B with $\beta=\lambda$, $\omega_0=1$, $\Omega=3$, $\frac{\mathrm{lo}}4$ in place of $\mathrm{lo}$ and $\Gamma=2\int f_0'^2+2$. So $A_0=240$, and $R$, $c_1$ depend on $f_0$ and $\mathrm{lo}$ only, not on $\lambda$ and $\delta$. As in the proof of Theorem 1 there are $\rho>0$ and a compact $K\subset E_i$ with (3) and $|K|\ge\frac\mu4$. The number $\rho$ depends on $\lambda$, $\delta$ and $f_0$. It enters only through $n_0$, and the limit inferior is taken with $\lambda$ and $\delta$ fixed. Let $D=\max(4R+8,A_0^2)$, a constant. For large $n$, $|K|/(2D\ell)-1\ge\mu/(16D\ell)$. Take exactly $M=\lfloor\mu/(16D\ell)\rfloor$ points.
 
 *The ball.* By (4) $\int(f_\sigma'-f_1')^2=8A_0^2\lambda^2\ell M\le\frac{A_0^2\lambda^2\mu}{2D}\le\frac{\lambda^2\mu}2\le\frac{\delta^2}{64}$, and $\|f_\sigma-f_1\|_2\to0$. So $\|f_\sigma-f_0\|_{H^1}\le\frac\delta2+\frac\delta8+o(1)<\delta$ for large $n$. Also $\int f_\sigma'^2\le\Gamma$.
 
@@ -327,6 +355,16 @@ So the constant in Theorem 1 must tend to zero with $\delta$. The statement is a
 *Proof.* Let $Q_b$ be the mean over the cells of a grid of width about $b=\delta^{-2/3}d$. Let $\hat g=f_0+Q_b(\text{empirical})-Q_bf_0$. Then $\hat g-f=(I-Q_b)(f_0-f)+Q_b(P_n-f)$. The first part has norm at most $b\,\|f_0'-f'\|_2\le b\delta$, and the second is the noise of at most $\frac1b+1$ cell means. So for large $n$
 $$\mathbb E\|\hat g-f\|^2\le b^2\delta^2+\frac2{nb}\le3\,\delta^{2/3}n^{-2/3}.$$
 On the ball $\int f'^2\le2\int f_0'^2+2\delta^2$ and $\sup f\ge\sup f_0-\sqrt2\,\delta$. So by Theorem 4 below $\mathbb EL_*(f)\ge cn^{-2/3}$ on the whole ball if $\delta_0$ is small. For 2 replace $f_0$ in $\hat g$ by its means over $n$ equal cells. The change is $O(1/n)$ in norm. The heights are free and can be negative. For 1 fit the histogram to $\hat g$ and use (8) below. The fit has empirical heights, because the infimum in its definition runs over such histograms only. The ratio is at most $(1+C\delta^{1/3})^2$. $\square$
+
+**Remark (the factor in Theorem A.2 has to vanish).** *Let $L$ be fixed. For $\eta<\eta_{\max}(L)$ there are histogram rules whose limiting excess over $\mathrm{Lip}(L,\eta)$ tends to zero as $\eta\to\eta_{\max}(L)$.*
+
+*Proof.* Let $T_\pm$ be the two extreme densities, $A_\pm$ their supports, and
+$$
+v=v(\eta)=\sup_{f\in\mathrm{Lip}(L,\eta)}\min_\pm\bigl(\|f-T_\pm\|_\infty+\|f'-T_\pm'\|_{L^2(A_\pm)}\bigr).
+$$
+Then $v\to0$. Indeed let $\eta_k\to\eta_{\max}$ and $f_k\in\mathrm{Lip}(L,\eta_k)$. A subsequence converges uniformly, and by Lemma 0 the limit is $T_+$ or $T_-$. The derivatives converge weakly in $L^2$, and $|f_k'|\le L=|T_\pm'|$ on $A_\pm$. So they converge strongly on $A_\pm$.
+
+For small $v$ the sample mean finds the right sign with probability at least $1-Ce^{-cn}$. Given the sign let $\hat g=T_\pm+Q(P_n-T_\pm)$, where $Q$ takes means over cells of width about $v^{-2/3}d$ on $A_\pm$ and about $v^{1/3}d$ outside. As in Theorem 3 the error on $A_\pm$ is at most $3v^{2/3}d^2$. Outside, $T_\pm=0$, $f$ has mass at most $v$, and the error is at most $L^2v^{2/3}d^2+\frac{2v}{n\,v^{1/3}d}$. So the pilot risk is at most $C_Lv^{2/3}n^{-2/3}$. A wrong sign contributes at most a power of $n$ times $e^{-cn}$. Now use (8) and Theorem 4. $\square$
 
 ## 4. A uniform lower bound for the oracle
 
@@ -379,7 +417,7 @@ Let $S_b$ be the continuous linear splines on the grid of width $b$. Let $\mathc
 
 4. $\mathrm{dist}(f,S_b)\le b\|f'\|_2$. With $b\approx d$ the pilot has risk at most $C(\Gamma)n^{-2/3}$. Use (8) and Theorem 4. $\square$
 
-So on a ball that stays away from the uniform density, and on $\mathrm{Lip}(L,\eta)$ for small $\eta$, the ratio of this rule is bounded and does not tend to one. This also answers question (b) of Task 1 in [handoff-parallel.md](handoff-parallel.md) for the order.
+So on a ball that stays away from the uniform density, and on $\mathrm{Lip}(L,\eta)$ with $\eta<\eta_{\max}(L)$, the ratio of this rule is bounded and does not tend to one. This also answers question (b) of Task 1 in [handoff-parallel.md](handoff-parallel.md) for the order.
 
 **Corollary (continuous convergence).** If $f_n\to f$ in $H^1$ and $f$ is not uniform, then the ratio at $(n,f_n)$ tends to one. The set $\{f_n\}\cup\{f\}$ is compact, up to finitely many terms.
 
@@ -399,7 +437,7 @@ I have not proved that the *histogram* then fails to be uniformly sharp. A pilot
 
 **(A) is not necessary for other rules.** Let $g_k(x)=\frac12+x+\zeta k^{-1}\sin(2\pi kx)$ for $k=2^i$, and let $g_\infty=\frac12+x$. On a cell of width $\frac1k$ the squared distance of the sine from linear functions is $\frac1k(\frac12-\frac3{\pi^2})>0$. So (A) fails. But a rule can test. Let $\hat g$ minimize $\|g\|^2-2P_ng$ over $g_\infty$ and the $g_k$ with $k\le n^{0.4}$. By Bernstein's inequality $\mathbb E\|\hat g-f\|^2\le C(\min_g\|g-f\|^2+\frac{\log n}n)$ over this list. For $k>n^{0.4}$, $\|g_k-g_\infty\|^2\le Cn^{-0.8}$. So the pilot risk is $o(n^{-2/3})$ uniformly, and Theorem 5.1 gives a uniformly sharp rule. The set is not relatively compact. So "uniformly sharp for some rule if and only if relatively compact" is false.
 
-**Uniformly integrable $f'^2$ is not sufficient.** On $\mathrm{Lip}(L,\eta)$ even $|f'|\le L$, and every rule fails for small $\eta$ (Theorem A). Another example is the union over $n$ of the finite sets in Theorem 1, with $\delta$ fixed. There $|f_\sigma'-f_0'|\le2A_0$.
+**Uniformly integrable $f'^2$ is not sufficient.** On $\mathrm{Lip}(L,\eta)$ even $|f'|\le L$, and every rule fails if $\eta<\eta_{\max}(L)$ (Theorem A). Another example is the union over $n$ of the finite sets in Theorem 1, with $\delta$ fixed. There $|f_\sigma'-f_0'|\le2A_0$.
 
 **The natural conjecture** is that under (F) some rule is uniformly sharp on $\mathcal F$ if and only if some estimator has $\sup_{\mathcal F}n^{2/3}\mathbb E\|\hat g-f\|^2\to0$. Theorem 5.1 is one direction. The other direction is open.
 
@@ -408,15 +446,17 @@ I have not proved that the *histogram* then fails to be uniformly sharp. A pilot
 *Theorems A and 2'.* These points were checked once more when they were written down here.
 
 * *Closure of the class in Theorem A.1.* The supremum is continuous under uniform convergence, so limits keep $\sup f\ge1+\eta$. Without $\eta$ the uniform density is in the closure and (F) fails.
-* *Does the class in Theorem A.2 depend on $n$?* No. The largest slope of $f_\sigma$ is $161\lambda=L$ for every $n$, because height and width of the bumps shrink together. $R$, $D$, $p$ and $c_1$ are absolute numbers. Only $n_0$ depends on $L$, through $\ell$ and $\rho/\ell$.
-* *Why the excess does not tend to zero with $L$.* The number of bumps is of order $L^{2/3}n^{1/3}$, and the oracle's risk is at most of order $L^{2/3}n^{-2/3}$. The oracle's risk must be bounded with the grid of width $L^{-2/3}n^{-1/3}$. The grid of width $n^{-1/3}$ gives only $Cn^{-2/3}$, and then the constant would be of order $L^{2/3}$.
+* *Does the class in Theorem A.2 depend on $n$?* No. The largest slope of $g_\sigma$ is $161\lambda=s$ for every $n$, because height and width of the bumps shrink together. $R$, $D$, $p$ and $c_1$ are absolute numbers. Only $n_0$ depends on $L$ and $\eta$, through $\ell$, $\tau$ and $\Theta$.
+* *Why the excess does not tend to zero with $L$.* The number of bumps is of order $\tau s^{2/3}n^{1/3}$, and the oracle's risk is at most of order $s^{2/3}n^{-2/3}$. The oracle's risk must be bounded with cells of width $s^{-2/3}n^{-1/3}$. Cells of width $n^{-1/3}$ give only $Cn^{-2/3}$, and then the constant would be of order $L^{2/3}$ for small $L$.
+* *Why it does not tend to zero for large $L$.* The class with $L>2$ is, after scaling, a class with slopes at most two on a longer interval. The densities near the extreme one have a support of length at most $\frac32$ there. The rest of the interval costs the oracle nothing.
+* *The base density.* $h\ge(1+\eta)/\Theta$, $g_1(\tau)\ge\frac12$, $\tau\ge\frac12(1-q)$, $h\le2$, the length of the support and $L=161\,\Theta^2\lambda$ were tested for 20000 random pairs with $0.01\le L\le200$ and $0<\eta<\eta_{\max}(L)$. All hold.
 * *Does the tilt in Theorem 2' leave the density positive?* It vanishes outside one component of $\{f_0>\frac{\mathrm{lo}}2\}$ and has size at most $\frac{\mathrm{lo}}4$.
 * *Is $\rho$ uniform in $\lambda$?* No, and it need not be. $\lambda$ and $\delta$ are fixed while $n\to\infty$.
-* *Consistency with Theorem 3.* For $\delta\le1$ all lower bounds are below the order $\delta^{1/3}$. Theorem A is about a class of fixed size and is not a statement on small balls around a density that is not uniform.
+* *Consistency with Theorem 3.* For $\delta\le1$ all lower bounds are below the order $\delta^{1/3}$. For $\eta$ near $\eta_{\max}(L)$ the class of Theorem A lies close to two densities, and its bound tends to zero, as it must (section 3).
 
 *Lemma 3 and Theorem 1.*
 
-* *The numbers in Lemma 3.* They only need $2\nu_->\nu_++\nu_-$ with room for the errors, that is $\nu_->\nu_+$. The room is $0.3A_0$, and the proof uses $0.2A_0$. The first version used $A_0=40\Lambda$ and left a margin of $0.0001A_0$.
+* *The numbers in Lemma 3.* They only need $2\nu_->\nu_++\nu_-$ with room for the errors, that is $\nu_->\nu_+$. The room is $0.3A_0$, and the proof uses $0.2A_0$. The first version used $A_0=40\Omega$ and left a margin of $0.0001A_0$.
 * *Very short bins.* The charge of a bin is not bounded if its length tends to zero. New bins have length at least $\frac18$. Old bins that are changed enter only through (2) and through the bias, never through their charges.
 * *Partitions with short bins that imitate $-\varphi$.* The event allows a noise error $\varepsilon$, so such a partition may have small loss for the sign $-$. This does not matter. (2) holds for all functions.
 * *Long bins.* The first version had spikes in $f$ next to each bump to force knots there. The charge of a long bin is then controlled only up to a factor $\log\log D$, and $c$ becomes $\delta^2/\log\log(1/\delta)$. The slope of $f_1$ repairs this. A long bin is cut in the middle and loses bias of order $a^3$ against a charge of order $a^{1/2}$.
@@ -427,7 +467,7 @@ I have not proved that the *histogram* then fails to be uniformly sharp. A pilot
 * *Is the ratio large only because $\mathbb EL_*$ is small?* No. $\mathbb EL_*(f)$ is of order $n^{-2/3}$ on the family, by Theorem 4 and the grid.
 * *Consistency with the sharp theorem.* For fixed $f$ the ratio tends to one. In Theorem 1 the density depends on $n$.
 
-*Numbers.* A local step check with random margins and random errors of size $\varepsilon$ (40 draws for each of four settings) gave new local losses whose square roots were at most $\nu_\pm A_0+2|\lambda|+4\varepsilon$ in all cases. The referee repeated this with 800 cases, extreme margins and an oscillating remainder. The largest roots were $0.520A_0$ and $0.825A_0$, and the proof needs $0.566A_0$ and $0.866A_0$.
+*Numbers.* A local step check with random margins and random errors of size $\varepsilon$ (40 draws for each of four settings) gave new local losses whose square roots were at most $\nu_\pm A_0+2|\omega|+4\varepsilon$ in all cases. The referee repeated this with 800 cases, extreme margins and an oscillating remainder. The largest roots were $0.520A_0$ and $0.825A_0$, and the proof needs $0.566A_0$ and $0.866A_0$.
 
 The Gaussian model was simulated with slope one and density one, bumps $\pm\varphi$ of period $P$ side by side, and slope $\kappa$ of the bumps. The rule is the best one for this prior: the histogram fitted to the posterior mean. It is optimal because $\|H-f\|^2-\|f\|^2$ is affine in $f$. The table shows its mean loss divided by the oracle's (600 runs of length 96, standard errors at most $0.004$).
 
@@ -444,16 +484,18 @@ For steeper bumps the largest value found was $1.40$, for $P=2$, $\kappa=2$ (250
 
 *Quoted.* Lindeberg's theorem, Billingsley's criterion for tightness, the Cameron–Martin formula and the small ball bound, Ottaviani, Bernstein and Dvoretzky–Kiefer–Wolfowitz. From the repository: the selection lemma (`cv_risk`). Its Lean statement has a constant that depends on $f$. The Lean proof gives $2+7C$ with $C=|E|+1$ and $E$ an explicit function (`KerData.errConst`) of a bound for $f$, of $\int f^2$ and of the two kernel constants. So the constant is uniform under (F).
 
-*Weakest points.* Part (iii) of Lemma 3 with the choice of constants (5) is the place where an error is most likely. The referee found it correct. The second half of Theorem A and Theorem 2' rest on the same Proposition B, but nobody has read them except their author, who also wrote this revision.
+*Weakest points.* Part (iii) of Lemma 3 with the choice of constants (5) is the place where an error is most likely. Two readers found it correct. The second one also compared the conclusion with the best partitions on a grid. The parts without a second reader are listed at the top.
 
 *Open.*
 
 1. The order of the best constant for small $\delta$. The upper bound is $\delta^{1/3}$ in all cases. The lower bound is $\delta^2$ in general, $\delta^{10/9}$ for $f_0\in C^2$ with a mode inside $(0,1)$, and $\delta^{2/3}$ if $f_0'=0<f_0$ on a set of positive measure. In particular, is $\delta^2$ too small if $|f_0'|$ is bounded below? The simulation in section 7 suggests this and does not prove it.
 2. Whether a uniformly sharp rule on $\mathcal F$ implies a uniformly good estimator, and whether the spline's histogram fails when (A) fails.
-3. The value of the largest ratio over a large ball, and over $\mathrm{Lip}(L,\eta)$. The range of $\eta$ in Theorem A.2: is $\frac1{16}\min(L,1)$ needed, or is every $\eta$ below the largest possible one enough?
+3. The value of the largest ratio over a large ball, and over $\mathrm{Lip}(L,\eta)$. The order in which the best excess over $\mathrm{Lip}(L,\eta)$ tends to zero as $\eta\to\eta_{\max}(L)$. The lower bound is linear in $\eta_{\max}(L)-\eta$.
 4. A uniform version of `oracle_tendsto`.
 
 ## 9. What a Lean version would need
+
+Theorem 5 for compact sets and Theorem A.1 are done ([Uniform](../lean/Uniform.lean)). The rest of this section is the plan from before.
 
 *Theorem 5 is the cheaper part.* It needs no Brownian motion if Lemma 1 is replaced by a direct bound for one event.
 
