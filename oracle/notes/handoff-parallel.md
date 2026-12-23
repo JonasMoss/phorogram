@@ -34,7 +34,7 @@ Questions: (a) Is there $c>0$ such that every histogram computed from the sample
 
 **Tasks 2 and 3: done.** $\varphi(r)>C$ and the existence and uniqueness of the best placement are verified in Lean (`sharpC_lt_phi`, `best_placement`).
 
-**Task 3b. Referee [score-knots.md](score-knots.md).** A draft that nobody but its author has read. The main claim is Theorem 3: the limit of the risk is the same if the knot density is estimated from the same sample, also with knots at observations. Steps 1 and 2 of its proof need the most care.
+**Task 3b.** A referee is reading [score-knots.md](score-knots.md).
 
 **Task 4. A referee report on the statements.** Lean checks proofs, not whether the statements say what we want. Read `oracle/lean/SharpCountCheck.lean`, `data_driven_count` in `oracle/lean/SharpCount/SharpMean.lean` and all definitions below them (`H1Density`, `FreePartition`, `occupied`, `sizeCount`, `histLoss`, `sharpC`, `countC`), and compare with section 1 above. Report anything that is weaker, vacuous or different.
 
