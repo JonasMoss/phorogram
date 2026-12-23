@@ -24,15 +24,15 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Lean: the loss with at most $\lambda n^{1/3}$ bins, exact limit and its order for large $\lambda$ ([contract](wip/budget-contract.md), [proof](bin-budget.md)) | `oracle/lean/Budget` |
 | Paper: $\operatorname{Var}m\sim vn$ and the normal limit for every $f\in H^1[0,1]$ with $f'\ne0$ almost everywhere, or a counterexample | `oracle/notes/variance-all.md` |
 | Design for Lean: the first theorem on the variance and the normal limit | `oracle/notes/clt-lean.md` |
 | Paper: convergence of $\sqrt r(\varphi(r)-C)$ and of $s^{-5/6}(P(s)-C)$ | `oracle/notes/limit-constants.md` |
-| Lean: the lower bound of order $\lambda^{-1/2}$ for every menu of $\lambda n^{1/3}$ allowed knots (M7 in [menu-plan.md](menu-plan.md)) | `oracle/lean/MenuLower` |
 | Lean: few knots, $K\ll n^{1/3}$ (task A of [next-plan.md](next-plan.md), [contract](wip/few-spline-contract.md)) | `oracle/lean/FewKnots` |
 | Lean: the cross-validated spline almost surely (task B, same contract) | `oracle/lean/SplineSure` |
+| Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
+| The number of bins within a tolerance, for general $f$ (task D) | `oracle/lean/Tolerance`, `oracle/notes/tolerance-general.md` |
 
-Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
+Finished: the exact loss with at most $\lambda n^{1/3}$ bins (`oracle/lean/Budget`), the lower bound for all menus (`oracle/lean/MenuLower`), the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
 
 ## 3. Open tasks, in order of preference
 

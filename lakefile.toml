@@ -112,3 +112,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "SplineSure"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SampleMenu"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Tolerance"
+srcDir = "oracle/lean"

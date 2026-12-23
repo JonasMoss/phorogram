@@ -4,16 +4,16 @@ $f\in H^1[0,1]$ is a density that is not uniform. $T=n^{1/3}$ and $L(H)=\int_0^1
 
 In Lean already: $n^{2/3}EL_*\to C\int(f|f'|)^{2/3}$ ([SharpRisk](../lean/SharpRisk)), and $L_{K_n}/L_*\to1$ if and only if $K_n/T\to\infty$ ([threshold.md](threshold.md)). This note computes the loss at $K=\lfloor\lambda T\rfloor$.
 
-**Status.** Its author has checked it once. A second agent read all steps and recomputed the constants, and found them correct. No human has read it. Parts (1), (2) and (5) are verified in Lean (`priced_tendsto`, `budget_tendsto`, `budget_small` in [Budget](../lean/Budget), [contract](wip/budget-contract.md)). The rest is not in Lean yet, except the results that are cited by their Lean names.
+**Status.** Parts (1) to (5) and Proposition 8 in part (6) are verified in Lean ([Budget](../lean/Budget.lean), check with `lake env lean oracle/lean/BudgetCheck.lean`). The proof on paper was read by a second agent. No human has read it. The Lean proofs follow it with some changes, listed in Section 9.
 
 | Part | Status |
 |---|---|
-| (1) priced limit | **in Lean** (`priced_tendsto`). Proved here by the proofs of `oracle_tendsto` and `few_bins_sure`, which are in Lean, with a price added |
-| (2) budget limit | **in Lean** (`budget_tendsto`). No corner case exists for $t>0$, see Lemma 3 |
-| (3) small prices | proved, both sides |
-| (4) order $\lambda^{-5}$ | proved. In Lean with (3) as a hypothesis (`budget_order_of`, `budget_slow_of`), and the conditions for $Q<\infty$ without it (`budgetQ_of_pos`, `budgetQ_of_variation`, `budgetQ_of_pieces`). The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
+| (1) priced limit | **in Lean** (`priced_tendsto`) |
+| (2) budget limit | **in Lean** (`budget_tendsto`). No corner case exists for $t>0$, see Lemma 3 (`priceG_hasDeriv`) |
+| (3) small prices | **in Lean**, both sides (`priceP_order`) |
+| (4) order $\lambda^{-5}$ | **in Lean** (`budget_order`, `budget_slow`, and `budgetQ_of_pos`, `budgetQ_of_variation`, `budgetQ_of_pieces`, `exists_budgetQ_top` for $Q$). The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
 | (5) $\lambda\to0$ | **in Lean** (`budget_small`) |
-| (6) allocation | the exact density of bins and its order are proved. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ is conditional |
+| (6) allocation | the exact density of bins is **in Lean** (`bins_place`). Its order is proved on paper. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ is conditional |
 | $s^{-5/6}(P(s)-C)$ converges | heuristic and numerical only |
 
 **Changes to the conjectures.**
@@ -288,7 +288,15 @@ Points that could fail, and why they do not.
 
 The least detailed place is the mean limit in (1). It refers to the old proof and only says what changes. The place with the most new content is step 2 in Section 5. A reader should check these two first.
 
-## 10. Plan for Lean
+**Changes in the Lean proof.**
+
+* *Step 1 in Section 5.* No $\Phi^j$ and no important cells. One near minimizer for the price $2t$ is chosen measurably from countably many partitions, and the event is that it has a knot in the cell.
+* *Pattern.* Eight parts of equal length with signs $+-\cdot+-+-$. All three passages are downward, so the gap takes the values $0$, $-y$, $0$ exactly. The probability is bounded below by tilting and Chebyshev's inequality.
+* *Lower bound in (3).* It uses only that $P$ is continuous at $0$, not the upper bound.
+* *Upper bound in (3).* Among the partitions made by merging inside cells take one with the fewest bins.
+* *Proposition 8.* Each bin gets the price of its left end. So the count on $[u,v)$ is exact and the two edge blocks need no argument.
+
+## 10. Plan for Lean (done)
 
 The order below gives a result after each stage. Risk is about surprises, not length.
 

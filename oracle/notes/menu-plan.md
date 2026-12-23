@@ -25,7 +25,7 @@ Throughout $f\in H^1[0,1]$ is a density that is not uniform.
 | M4 | (H) implies: $\liminf\sqrt\lambda[R(\lambda,\rho_\lambda)-O]\ge cJ^{3/2}$ for every choice $\rho_\lambda$. It is attained by $(1-\lambda^{-1/2})\rho_s+\lambda^{-1/2}$. Every other fixed $\rho$ is strictly worse | [yes](score-knots.md), the last claim, Theorem 11(c), has no second reader | **yes**, with (H) as hypothesis (`score_lower`, `score_attains`, `score_unique`) |
 | M5 | $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for $r\ge1$ | [yes](mesh-excess.md), refereed | **yes** (`mesh_excess_order`) |
 | M6 | The least of $R(\lambda,\rho)-O$ over $\rho$ has order $\lambda^{-1/2}$, and $\rho_s$ (mixed as in M4) has this order. No assumption | follows from M5 | **yes**, no assumption (`menu_order`) |
-| M7 | The lower bound in M6 for every menu of at most $\lambda T$ knots, also without a density | [yes](score-knots.md), refereed | no |
+| M7 | The lower bound in M6 for every menu of at most $\lambda T$ knots, also without a density | [yes](score-knots.md), refereed | **yes** (`menu_lower`), uniformly over all menus fixed in advance |
 | M8 | The menu computed from the same sample has the limit of the menu computed from $f$ | [yes](score-knots.md), refereed | no |
 | M9 | (H) itself | **open** | no |
 | M10 | A rate for $G\gg T$: $n^{2/3}\,\mathbb E(L_{\text{menu}}-L_*)$ has order $(G/T)^{-1/2}$, for $G$ up to some power of $n$ | **open** | no |
