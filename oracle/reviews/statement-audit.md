@@ -24,7 +24,7 @@ It needs the libraries SharpCount, AlmostSure, GridGeneral, GridH1, GridFine, Bo
 | 1 | fixed in Lean. The structure `FittedRule` is now part of `data_driven_contents` and `data_driven_count`: measurable, countably many values, near fit to the cross-validated spline. Integrability is in the statements too. `data_driven_integrable` was removed from StatementAudit.lean, as it is now part of the theorem |
 | 2, 3, 5, 6, 7 | wording fixed in the documentation |
 | 4 | `binsNeeded_whp` is the strong version. The same kind of event is used in the new library `Threshold` |
-| 8, and the short names in H1Counts | open. A rename rebuilds most of the project, so it waits until the current Lean work is finished |
+| 8, and the short names in H1Counts | fixed. The names are now in the namespaces `H1Counts`, `TailCounts` and `KernelPilot`, and `Near` of BorelCounts in `BorelCounts`. SharpCount and LineRisk can be imported together. `Count.Splitting` and `KernelPilot.Fourier` both still declare `OracleCount.phase` |
 
 The text below is the audit as it was written, before these changes.
 

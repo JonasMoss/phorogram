@@ -495,7 +495,7 @@ Here $\varepsilon$ goes to 0 after $n\to\infty$, and no estimate is uniform in $
 * *The lower bound for every nonuniform $H^1$ density.* (7.1) works for one good window at a time. One needs cuts near good points only, and Lemma 4 without a global lower bound for the slope. This is a good extension after M4. [G: 1500 further lines.]
 * *Finitely many turning points or inflection points* ([A], class $\mathcal K$). The new parts are bad runs in Proposition 8, long bins in Lemma 4, and unequal blocks in Lemma 5. The rest does not change.
 * *Mathlib v4.37.1.* Present: `TendstoInDistribution` with Lévy's theorem, characteristic functions, Poisson measures. Absent (searched): Lindeberg or Lyapunov theorems for arrays, Poisson processes, dependency graphs. None of the absent parts is needed.
-* *Names.* `Good`, `phi`, `level`, `budget`, `share`, `Near`, `Steep`, `regionField`, `sampleLaw` have several meanings (section 3 of the [statement audit](../reviews/statement-audit.md)). `AlmostSure.regionField a b` is `countField (Ico a b)` by definition. The contract uses `countField`. `SharpCount` and `LineRisk` cannot be imported together.
+* *Names.* `Good`, `phi`, `level`, `budget`, `share`, `Near`, `Steep`, `regionField`, `sampleLaw` have several meanings (section 3 of the [statement audit](../reviews/statement-audit.md)). `AlmostSure.regionField a b` is `countField (Ico a b)` by definition. The contract uses `countField`. In H1Counts the first six are now in the namespace `H1Counts`. `SharpCount` and `LineRisk` can now be imported together.
 
 ## 12. The Lean contract
 

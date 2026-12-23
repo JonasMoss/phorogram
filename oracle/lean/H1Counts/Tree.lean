@@ -13,7 +13,9 @@ noncomputable section
 namespace OracleCount
 
 /-- Cost of a cell with relative level r. -/
-def phi (r : ℝ) : ℝ := if r < 1 then r else 1/√r
+def H1Counts.phi (r : ℝ) : ℝ := if r < 1 then r else 1/√r
+
+open H1Counts (phi)
 
 /-- Potential for telescoping. -/
 def Phi (r : ℝ) : ℝ := if r < 1 then 12-4*r else 7/√r

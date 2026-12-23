@@ -4,7 +4,7 @@
 
 **What is assumed.** The first three need `PhiLaw c`: $\sqrt r(\varphi(r)-C)\to c$. The fourth needs `PhiOrder c₁ c₂`: $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for $r\ge1$. Both are hypotheses of the Lean theorems. Nothing in this library proves them.
 
-**A corrected definition.** At first `phi` in `PhiLaw` and `PhiOrder` meant `OracleCount.phi` (`H1Counts/Tree.lean`), not `GridGeneral.phi`, and `PhiLaw c` was false for every $c$. Now both definitions say `GridGeneral.phi`.
+**A corrected definition.** At first `phi` in `PhiLaw` and `PhiOrder` meant `OracleCount.phi` (`H1Counts/Tree.lean`, now `H1Counts.phi`), not `GridGeneral.phi`, and `PhiLaw c` was false for every $c$. Now both definitions say `GridGeneral.phi`.
 
 **Files.**
 * Phi: a bound on $\varphi-C$ for large $r$ gives $\varphi(r)-C\ge\kappa(r+M)^{-1/2}$ and $\varphi(r)-C\le\kappa r^{-1/2}+Kr^{-2}$ for all $r>0$.

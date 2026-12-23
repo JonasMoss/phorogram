@@ -22,8 +22,10 @@ def Hard (f : ℝ → ℝ) (d p q : ℕ) : Prop := 1 ≤ level' f d p q ∧ Tame
 
 def rate (f : ℝ → ℝ) (d p q : ℕ) : ℝ := if Hard f d p q then 1/√(level' f d p q)^3 else 1
 
-def share (f : ℝ → ℝ) (d p q : ℕ) (K : ℝ) : ℝ :=
+def H1Counts.share (f : ℝ → ℝ) (d p q : ℕ) (K : ℝ) : ℝ :=
   if Hard f d p q then K^4/√(level' f d p q)^3 else K
+
+open H1Counts (phi share)
 
 /-- Deterministic cost of a cell in expectation. -/
 theorem Dens.rate_le (hD : Dens f g) (hT : 0 < T) (hd : (2:ℝ)^d ≤ 2*T) (hq : q < 2^(d+p)) :

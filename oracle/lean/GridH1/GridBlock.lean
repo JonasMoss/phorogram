@@ -13,6 +13,7 @@ open scoped Classical
 noncomputable section
 @[expose] public section
 namespace OracleCount.GridH1
+open H1Counts (budget)
 open SharpRisk
 variable {f g : ℝ → ℝ} {n G : ℕ} {X : Fin n → ℝ} {P : Bins}
   {T p d lo hi A B η a H L ρ γ V κ u v c : ℝ}

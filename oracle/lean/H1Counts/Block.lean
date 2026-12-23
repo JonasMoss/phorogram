@@ -19,8 +19,10 @@ structure Buff (Z : ℝ → ℝ) (T H L d γ p : ℝ) : Prop where
   env : ∀ z ∈ Icc (p-4*L) (p+2*d+4*L), ∀ t ∈ Icc (0:ℝ) T, |Z t - Z p| ≤ H + |t-z|
 
 /-- Scaled loss of the competitor plus the tolerance. -/
-def budget (lo hi L d ρ γ V κ : ℝ) : ℝ :=
+def H1Counts.budget (lo hi L d ρ γ V κ : ℝ) : ℝ :=
   (ρ^2+(2*d/lo)^2)*V + 32*(4*L/lo)*γ^2/ρ^2 + 4*γ^2/(2*d/hi) + κ
+
+open H1Counts (Near budget)
 
 structure Par (a lo hi H L d ρ γ V κ η : ℝ) : Prop where
   wide : Wide a hi (H+1) L
@@ -36,7 +38,7 @@ structure Par (a lo hi H L d ρ γ V κ η : ℝ) : Prop where
   drift : budget lo hi L d ρ γ V κ/lo*(4*L+1) ≤ (η*√d/2)^2
   level : γ ≤ η*√d/2
 
-theorem Near.block {D : Set ℝ} (h : Near f X P ε) (hD : Dens f g) (s : Spot f lo hi A B)
+theorem H1Counts.Near.block {D : Set ℝ} (h : Near f X P ε) (hD : Dens f g) (s : Spot f lo hi A B)
     (q : Par a lo hi H L d ρ γ V κ η) (hT : 0 < T) (hn : (n:ℝ) = T^3) (hX : Reg f X)
     (hm : 1 ≤ (n:ℝ)*(d/T)) (htol : (n:ℝ)*ε ≤ κ) (hj : 1/T ≤ γ/2)
     (hu : A ≤ u) (huv : u ≤ v) (hv : v ≤ B)

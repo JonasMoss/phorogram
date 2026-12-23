@@ -379,7 +379,7 @@ The line counts are guesses from the size of similar files here.
 
 **Why Lemma 7 is the riskiest.** The mathematics is elementary, but it joins a greedy choice of knots, rounding, five cases at the ends and disjoint integrals over real partitions stored as finite sets of pairs. Prove (2.4) as a separate lemma for two knots first. Prove the three end cases as separate lemmas about `opt`. Only then do the induction.
 
-**Imports.** `H1Counts.Local` and `BorelCounts.Closure` both declare `OracleCount.Near`. Do not import both. `MeshLaws.max_envelope` is private in `WindowMax.lean`. Copy it and `fixed_sample_max` with the changed numbers to `Window.lean`, importing `Count.FixedSample`. `Dens.sup_le` can be reproved in a few lines to avoid importing `LineUpper`.
+**Imports.** `H1Counts.Local` and `BorelCounts.Closure` declare `H1Counts.Near` and `BorelCounts.Near`. `MeshLaws.max_envelope` is private in `WindowMax.lean`. Copy it and `fixed_sample_max` with the changed numbers to `Window.lean`, importing `Count.FixedSample`. `Dens.sup_le` can be reproved in a few lines to avoid importing `LineUpper`.
 
 **After the theorem.** It discharges the first sharp input in [general-pilots-lean.md](general-pilots-lean.md). With `compact_excess` it gives the sharp risk of every pilot that satisfies (R).
 

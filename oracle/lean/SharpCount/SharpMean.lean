@@ -8,8 +8,8 @@ import Mathlib.Tactic
 
 On an event of large probability Theorem B applies. Off this event the count is at most a constant
 times n^{2/3} plus a random variable of small mean, by the tails of the up-crossings and of the
-oracle loss. This gives one integrable bound for the error of all near fits at once, with mean tending to
-zero. The last theorem collects what holds for one rule computed from the sample. -/
+oracle loss. This gives one integrable bound for the error of all near fits at once, with mean
+tending to zero. The last theorem collects what holds for one rule computed from the sample. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology

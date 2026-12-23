@@ -236,7 +236,7 @@ theorem Zoomed.intensity (h : Zoomed f φ n n' t s c d) (hf : H1Density f) (hφ 
     have := zoom_Ico hs t ((a'-t)/s) ((b'-t)/s)
     rwa [e, e] at this
   rw [h3, smul_apply, smul_apply,
-    ← ENNReal.toReal_eq_toReal_iff' 
+    ← ENNReal.toReal_eq_toReal_iff'
       (by rw [ENNReal.smul_def, smul_eq_mul]; finiteness)
       (by rw [ENNReal.smul_def, smul_eq_mul]; finiteness)]
   simp only [ENNReal.smul_def, smul_eq_mul, ENNReal.toReal_mul]

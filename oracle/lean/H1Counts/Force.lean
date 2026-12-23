@@ -9,6 +9,7 @@ open scoped Classical
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open H1Counts (Near)
 variable {f g : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ} {l t r x y T ε c H L q s lo hi a A B u v : ℝ}
   {P : Bins}
 
@@ -60,8 +61,8 @@ structure Wide (a hi H L : ℝ) : Prop where
   first : 16*hi^2 ≤ |a| * L
   second : 32*H*hi^2 ≤ |a| * L^2
 
-theorem Near.force (h : Near f X P ε) (hD : Dens f g) (s : Spot f lo hi A B) (w : Wide a hi H L)
-    (hT : 0 < T) (hn : (n:ℝ) = T^3) (htol : (n:ℝ)*ε ≤ 1)
+theorem H1Counts.Near.force (h : Near f X P ε) (hD : Dens f g) (s : Spot f lo hi A B)
+    (w : Wide a hi H L) (hT : 0 < T) (hn : (n:ℝ) = T^3) (htol : (n:ℝ)*ε ≤ 1)
     (hu : A ≤ u) (huv : u ≤ v) (hv : v ≤ B)
     (hin : ∀ e ∈ P, ∀ x ∈ Icc u v, x ∈ Ico e.1 e.2 → A ≤ e.1 ∧ e.2 ≤ B)
     (hq : T*prim f u ≤ q) (hq' : q+2*L ≤ T*prim f v)

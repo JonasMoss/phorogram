@@ -14,6 +14,7 @@ open scoped Classical ENNReal
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open TailCounts (hits)
 variable {f : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ} {S S' : Set ℝ} {a b v v' : ℝ}
 
 theorem tally_hits (X : Fin n → ℝ) (S : Set ℝ) : (tally X S:ℝ) = hits X S := by

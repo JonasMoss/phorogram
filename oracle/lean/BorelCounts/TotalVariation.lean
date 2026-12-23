@@ -10,6 +10,7 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open BorelCounts (Near)
 variable {n : ℕ} {X : Fin n → ℝ} {B : Bins}
 
 theorem WithHighProbability.forall_lt {P : ℕ → ∀ n : ℕ, (Fin n → ℝ) → Prop}

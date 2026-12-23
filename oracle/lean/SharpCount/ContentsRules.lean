@@ -164,7 +164,8 @@ theorem data_driven_contents : ∃ s B, FittedRule s B ∧ ∀ f : ℝ → ℝ, 
         0 < occupied X (B n X) ∧
         Summable (fun k : ℕ =>
           |(sizeCount X (B n X) (k+1) : ℝ) / occupied X (B n X) - borelMass (k+1)|) ∧
-        ∑' k : ℕ, |(sizeCount X (B n X) (k+1) : ℝ) / occupied X (B n X) - borelMass (k+1)| ≤ ε) := by
+        ∑' k : ℕ,
+          |(sizeCount X (B n X) (k+1) : ℝ) / occupied X (B n X) - borelMass (k+1)| ≤ ε) := by
   obtain ⟨s, B, hR, H⟩ := exists_fittedRule
   refine ⟨s, B, hR, fun f h => ⟨(H f h).1.mono fun n hn => hn.1, (H f h).2, fun hne ε hε => ?_⟩⟩
   exact hR.transfer (P := fun n X C => 0 < occupied X C ∧

@@ -11,6 +11,7 @@ open scoped Classical
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open H1Counts (phi share)
 variable {f g : ℝ → ℝ}
 
 theorem uniform_majorant :

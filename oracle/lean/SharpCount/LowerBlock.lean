@@ -12,6 +12,7 @@ open scoped Classical
 noncomputable section
 @[expose] public section
 namespace OracleCount.SharpCount
+open H1Counts (budget)
 
 variable {f g : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ} {T p d lo hi A B η β a H L ρ γ V κ u v : ℝ}
   {P : Bins}

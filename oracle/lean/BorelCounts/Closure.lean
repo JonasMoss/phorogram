@@ -159,8 +159,10 @@ theorem list_limit (hf : SquareInt f) (hn : n ≠ 0)
       exact Finset.sum_congr rfl fun i hi => by simp only [hmass' i hi]
 
 /-- Partitions of loss within `τ` of every other partition. -/
-def Near (f : ℝ → ℝ) (X : Fin n → ℝ) (τ : ℝ) (B : Bins) : Prop :=
+def BorelCounts.Near (f : ℝ → ℝ) (X : Fin n → ℝ) (τ : ℝ) (B : Bins) : Prop :=
   FreePartition B ∧ ∀ C, FreePartition C → lossOf f X B ≤ lossOf f X C + τ
+
+open BorelCounts (Near)
 
 /-- The two partitions have the same occupied bin sizes, with multiplicity. -/
 def SameSizes (X : Fin n → ℝ) (B : Bins) (σ : ℝ → Bool) (C : Bins) : Prop :=

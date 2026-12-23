@@ -13,6 +13,7 @@ open MeasureTheory ProbabilityTheory Set Filter OracleCount.Dyadic
 noncomputable section
 @[expose] public section
 namespace OracleCount.SharpCount
+open H1Counts (phi share)
 open GeneralPilot SharpRisk
 
 variable {f g : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ} {B : Bins} {Z W : Set ℝ} {T : ℝ}

@@ -58,7 +58,7 @@ Take $J$ with $S^2/J^2\le\beta/2$. Then for large $H$ the parts are better [L: `
 | `BlockCut` | 664 | was 496: no slope in `Ready`, new `no_long`, `steep_cut` |
 | `WaveOuter`, `LowerMean`, `VarianceSum`, `VarianceLower` | 906 | hypotheses `Regular f` in place of `Sloped f` |
 
-`local_slope`, `local_bias` and `split_gain` in `BlockCost` are not used any more.
+`local_slope` and `local_bias` in `BlockCost` were removed. `split_gain` is not used any more but is kept.
 
 ## 4. Part (b): critical points of finite order
 

@@ -144,7 +144,8 @@ theorem lineOracle_eq (hf : Integrable f) (hf2 : Integrable fun x => f x ^ 2) (X
     simp only at hlt
     linarith
 
-theorem measurable_sampleMass (l r : ℝ) : Measurable fun X : Fin n → ℝ => sampleMass X l r := by
+theorem KernelPilot.measurable_sampleMass (l r : ℝ) :
+    Measurable fun X : Fin n → ℝ => sampleMass X l r := by
   unfold sampleMass
   refine (Finset.measurable_fun_sum _ fun k _ => ?_).div_const _
   exact Measurable.ite ((measurableSet_le measurable_const (measurable_pi_apply k)).inter
@@ -168,7 +169,7 @@ theorem measurable_lossSum {g : (Fin n → ℝ) → ℝ → ℝ} (h1 : Measurabl
     (h2 : ∀ l r, Measurable fun X => ∫ x in Ico l r, g X x) (B : Bins) :
     Measurable fun X => (∫ x, g X x ^ 2) + ∑ e ∈ B, binValue (g X) X e.1 e.2 := by
   refine h1.add (Finset.measurable_fun_sum _ fun e _ => ?_)
-  have := measurable_sampleMass (n := n) e.1 e.2
+  have := KernelPilot.measurable_sampleMass (n := n) e.1 e.2
   unfold binValue
   exact ((this.pow_const 2).sub ((this.const_mul 2).mul (h2 _ _))).div_const _
 

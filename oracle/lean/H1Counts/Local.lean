@@ -100,9 +100,11 @@ theorem Spot.hi_pos (s : Spot f lo hi a b) : 0 < hi :=
 
 /-! ### Near minimizers for the loss of f -/
 
-structure Near (f : ℝ → ℝ) (X : Fin n → ℝ) (B : Bins) (ε : ℝ) : Prop where
+structure H1Counts.Near (f : ℝ → ℝ) (X : Fin n → ℝ) (B : Bins) (ε : ℝ) : Prop where
   valid : FreePartition B
   bound : ∀ C, FreePartition C → lossOf f X B ≤ lossOf f X C + ε
+
+open H1Counts (Near)
 
 theorem Patch.lossOf_append {allowed : ℝ → Prop} (h : Patch allowed l x B)
     (k : Patch allowed x r C) (f : ℝ → ℝ) (X : Fin n → ℝ) :
@@ -118,7 +120,7 @@ theorem PartitionOn.binLossOf_le {allowed : ℝ → Prop} (h : PartitionOn allow
     (fun e he => binLossOf_nonneg (h.proper e he).2.1.le) he
 
 /-- Every single split gains at most the tolerance. -/
-theorem Near.split (h : Near f X B ε) (he : (l,r) ∈ B) (hlx : l < x) (hxr : x < r) :
+theorem H1Counts.Near.split (h : Near f X B ε) (he : (l,r) ∈ B) (hlx : l < x) (hxr : x < r) :
     binLossOf f X l r - binLossOf f X l x - binLossOf f X x r ≤ ε := by
   have h₁ : (l,x) ∉ B := by
     intro hm
@@ -137,7 +139,7 @@ theorem Near.split (h : Near f X B ε) (he : (l,r) ∈ B) (hlx : l < x) (hxr : x
   rw [← Finset.add_sum_erase B _ he, Finset.sum_insert hn, Finset.sum_insert hm] at hb
   linarith
 
-theorem Near.replace (h : Near f X B ε) (hl : 0 ≤ l) (hlr : l < r) (hr : r ≤ 1)
+theorem H1Counts.Near.replace (h : Near f X B ε) (hl : 0 ≤ l) (hlr : l < r) (hr : r ≤ 1)
     (hk : IsKnot B l) (hk' : IsKnot B r) (hp : Patch (fun _ => True) l r C) :
     lossOf f X (insideBins B l r) ≤ lossOf f X C + ε := by
   let L := insideBins B 0 l

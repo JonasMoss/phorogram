@@ -16,6 +16,7 @@ open scoped ENNReal Topology
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open TailCounts (hits hits_deviation)
 
 variable {α : Type*} {n : ℕ}
 

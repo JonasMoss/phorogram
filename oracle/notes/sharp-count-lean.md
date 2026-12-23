@@ -933,7 +933,7 @@ The Proposition also uses Lemma 3 and the long windows of Lemma 4(2) for the fla
 | `Contact`, `Closure`, `Marked`, `Enumerate` (marks) | **Not needed.** Completion replaces forced contact, and there are no limiting minimizers. |
 | `sizeCount`, `sum_sizeCount`, `sum_abs_le` | General already. |
 
-`BorelCounts.Closure` and `H1Counts.Local` both declare `OracleCount.Near`. Do not import both. The new files need only `Enumerate`, `Renewal`, `BlockRanks`, `GoodEvent` and `TubeTime`.
+`BorelCounts.Closure` and `H1Counts.Local` declare `BorelCounts.Near` and `H1Counts.Near`. The new files need only `Enumerate`, `Renewal`, `BlockRanks`, `GoodEvent` and `TubeTime`.
 
 **H1Counts and LineUpper.** Used: `Weighted` (its last theorem before the coarse step is `rounded_shift` in `UnitRounding.lean`), `ConstTest`, `Exceptional` (pattern of step 2 in Lemma 5), `Split` (`bin_gain`, `chord_slope` hold for any continuous integral function, so also for the pilot), `Localize.exists_calm`, `Major`, `Tree`, `Bound`, `Setup`, `NearOn.block`.
 

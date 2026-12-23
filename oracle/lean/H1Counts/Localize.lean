@@ -15,12 +15,14 @@ namespace OracleCount
 variable {f g : ℝ → ℝ} {a A B : ℝ}
 
 /-- A point where f is positive and f' has a nonzero Lebesgue value. -/
-structure Good (f g : ℝ → ℝ) (x : ℝ) : Prop where
+structure H1Counts.Good (f g : ℝ → ℝ) (x : ℝ) : Prop where
   mem : x ∈ Ioo (0:ℝ) 1
   pos : 0 < f x
   slope : g x ≠ 0
   first : HasDerivAt (fun y => ∫ t in (0:ℝ)..y, g t) (g x) x
   second : HasDerivAt (fun y => ∫ t in (0:ℝ)..y, g t ^ 2) (g x ^ 2) x
+
+open H1Counts (Good)
 
 theorem Dens.exists_good (h : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) : ∃ x, Good f g x := by
   have h1 := (h.int 0 1).ae_hasDerivAt_integral
@@ -72,7 +74,7 @@ theorem deriv_bound {F : ℝ → ℝ} {c x : ℝ} (h : HasDerivAt F c x) {θ : �
   have : F B - F A - c*(B-A) = (F B - F x - (B-x)*c) - (F A - F x - (A-x)*c) := by ring
   rw [this]; linarith
 
-theorem Good.mean {x : ℝ} (hg : Good f g x) (h : Dens f g) {θ : ℝ} (hθ : 0 < θ) :
+theorem H1Counts.Good.mean {x : ℝ} (hg : Good f g x) (h : Dens f g) {θ : ℝ} (hθ : 0 < θ) :
     ∃ δ > 0, ∀ A B, A ≤ x → x ≤ B → x-δ < A → B < x+δ →
       (∫ t in A..B, (g t - g x)^2) ≤ θ*(B-A) := by
   set a := g x with ha

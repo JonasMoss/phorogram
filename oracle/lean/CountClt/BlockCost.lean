@@ -86,63 +86,6 @@ theorem bin_step (hf : Continuous f) (hd : H1Density f) (hT : 0 < T) (hn : (n:�
   field_simp
   ring
 
-/-- **A function with the biases of f in local units** and slopes between 1 and Λ². -/
-theorem local_slope (hf : Continuous f) (hs : SlopeIn Λ f) (hΛ : 0 < Λ) (hT : 0 < T) (x : ℝ) :
-    ∃ φ, CountClt.Steep (Λ^2) φ ∧ ∀ l r, 0 ≤ l → l < r → r ≤ 1 →
-      bias φ (T*(l-x)) (T*(r-x)) = T^3*Λ^2*bias f l r := by
-  have hΛ1 := hs.one_le hΛ
-  let c (z : ℝ) : ℝ := max 0 (min z 1)
-  have c0 (z : ℝ) : c z ∈ Icc (0:ℝ) 1 := clip_mem z
-  have c1 {s t : ℝ} (h : s ≤ t) : c s ≤ c t ∧ c t - c s ≤ t - s := by
-    simp only [c]
-    constructor
-    · exact max_le_max le_rfl (min_le_min h le_rfl)
-    · rcases max_cases (0:ℝ) (min s 1) with a | a <;>
-        rcases max_cases (0:ℝ) (min t 1) with b | b <;>
-        rcases min_cases s 1 with d | d <;> rcases min_cases t 1 with e | e <;> linarith
-  have c2 (z : ℝ) (hz : z ∈ Icc (0:ℝ) 1) : c z = z := by
-    simp only [c, min_eq_left hz.2, max_eq_right hz.1]
-  have cc : Continuous c := by fun_prop
-  let ψ (z : ℝ) : ℝ := Λ * f (c z) + (z - c z)
-  have hψc : Continuous ψ := by fun_prop
-  have hψ {s t : ℝ} (h : s ≤ t) : t - s ≤ ψ t - ψ s ∧ ψ t - ψ s ≤ Λ^2*(t-s) := by
-    obtain ⟨a1, a2⟩ := c1 h
-    obtain ⟨b1, b2⟩ := hs _ _ (c0 s).1 a1 (c0 t).2
-    rw [div_le_iff₀ hΛ] at b1
-    have b3 := mul_le_mul_of_nonneg_left b2 hΛ.le
-    have b4 : 1 ≤ Λ^2 := one_le_pow₀ hΛ1
-    have b5 := mul_nonneg (sub_nonneg.mpr b4) (sub_nonneg.mpr a2)
-    constructor <;> simp only [ψ] <;> nlinarith
-  refine ⟨fun t => (ψ (x + 1/T*t) - 0)/(1/T), ⟨fun s t h => ?_, fun s t h => ?_⟩, ?_⟩
-  · have h1 := (hψ (show x+1/T*s ≤ x+1/T*t by gcongr)).1
-    rw [← sub_div, le_div_iff₀ (by positivity)]; linarith
-  · have h1 := (hψ (show x+1/T*s ≤ x+1/T*t by gcongr)).2
-    rw [← sub_div, div_le_iff₀ (by positivity)]; linarith
-  · intro l r h0 h1 h2
-    have e (z : ℝ) : x + 1/T*(T*(z-x)) = z := by field_simp; ring
-    rw [CountClt.bias_scale hψc (by positivity) (by positivity) 0
-      (mul_lt_mul_of_pos_left (sub_lt_sub_right h1 x) hT), e, e]
-    have h3 : bias ψ l r = Λ^2 * bias f l r := by
-      rw [CountClt.bias_mean (hψc.intervalIntegrable _ _) (hψc.intervalIntegrable _ _),
-        CountClt.bias_mean (hf.intervalIntegrable _ _) (hf.intervalIntegrable _ _),
-        ← intervalIntegral.integral_const_mul]
-      have h4 (z) (hz : z ∈ uIcc l r) : ψ z = Λ * f z := by
-        rw [uIcc_of_le h1.le] at hz
-        simp only [ψ, c2 z ⟨h0.trans hz.1, hz.2.trans h2⟩]; ring
-      rw [intervalIntegral.integral_congr h4, intervalIntegral.integral_const_mul]
-      refine intervalIntegral.integral_congr fun z hz => ?_
-      simp only [h4 z hz]; ring
-    rw [h3]; field_simp
-
-/-- The same for both signs of the slope. -/
-theorem local_bias (hf : Continuous f) (hs : SlopeIn Λ f ∨ SlopeIn Λ fun x => -f x) (hΛ : 0 < Λ)
-    (hT : 0 < T) (x : ℝ) : ∃ φ, CountClt.Steep (Λ^2) φ ∧ ∀ l r, 0 ≤ l → l < r → r ≤ 1 →
-      bias φ (T*(l-x)) (T*(r-x)) = T^3*Λ^2*bias f l r := by
-  rcases hs with hs | hs
-  · exact local_slope hf hs hΛ hT x
-  · obtain ⟨φ, h1, h2⟩ := local_slope (f := fun x => -f x) hf.neg hs hΛ hT x
-    exact ⟨φ, h1, fun l r h3 h4 h5 => by rw [h2 l r h3 h4 h5, CountClt.bias_neg]⟩
-
 end Bins
 
 /-! ### A long bin -/

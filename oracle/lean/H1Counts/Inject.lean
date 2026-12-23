@@ -32,13 +32,15 @@ theorem Calm.near (h : Calm g a A B O) (hD : Dens f g) (hl : A ≤ l) (hlr : l <
   linarith
 
 /-- Discrepancy used at the splitting point. -/
-def level (a m M : ℝ) : ℝ := min (m/2) (|a| * (m/M*(m/(2*M)))/4)
+def H1Counts.level (a m M : ℝ) : ℝ := min (m/2) (|a| * (m/M*(m/(2*M)))/4)
+
+open H1Counts (Near level)
 
 theorem level_pos (ha : a ≠ 0) (hm : 0 < m) (hM : 0 < M) : 0 < level a m M := by
   have := abs_pos.mpr ha
   unfold level; positivity
 
-theorem Near.separate (h : Near f X P ε) (hD : Dens f g) (hc : Calm g a A B O) (ha : a ≠ 0)
+theorem H1Counts.Near.separate (h : Near f X P ε) (hD : Dens f g) (hc : Calm g a A B O) (ha : a ≠ 0)
     (hm : 0 < m) (hM : 0 < M) (hε : ε < m/M*level a m M * |a|/4)
     (he : (l,r) ∈ P) (hl : A ≤ l) (hr : r ≤ B) (hh : sampleHeight X l r ≤ M)
     (hx : RobustCrossing X l r m x) (hy : RobustCrossing X l r m y)
@@ -105,7 +107,7 @@ theorem Spot.height (s : Spot f lo hi A B) (hf : Continuous f) (hn : 0 < n) (hβ
   linarith
 
 /-- Crossings from disjoint blocks inject into occupied bins. -/
-theorem Near.count (h : Near f X P ε) (hD : Dens f g) (s : Spot f lo hi A B)
+theorem H1Counts.Near.count (h : Near f X P ε) (hD : Dens f g) (s : Spot f lo hi A B)
     (hc : Calm g a A B O) (ha : a ≠ 0) (hn : 0 < n) (hβ : 0 < β) (hM : 2*hi + 4*(lo*η^2)/β ≤ M)
     (hε : ε < β/n/M*level a (β/n) M * |a|/4) {ι : Type*} (I : Finset ι) (S : ι → Finset ℝ) {c : ℝ}
     (hcard : ∀ i ∈ I, c ≤ ((S i).card:ℝ))

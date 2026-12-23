@@ -11,6 +11,7 @@ open scoped ENNReal Topology
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open TailCounts (hits)
 
 variable {n : ℕ} {X : Fin n → ℝ} {f : ℝ → ℝ} {l x r κ : ℝ}
 

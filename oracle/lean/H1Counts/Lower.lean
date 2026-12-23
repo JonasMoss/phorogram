@@ -11,6 +11,7 @@ open scoped Classical
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open H1Counts (Near level)
 variable {f g : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ}
 
 /-- Everything chosen before n. -/

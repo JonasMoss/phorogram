@@ -13,7 +13,9 @@ namespace OracleCount
 variable {α : Type*} {n : ℕ}
 
 /-- Number of observations in A. -/
-def hits (X : Fin n → α) (A : Set α) : ℝ := ∑ k, A.indicator (fun _ => (1 : ℝ)) (X k)
+def TailCounts.hits (X : Fin n → α) (A : Set α) : ℝ := ∑ k, A.indicator (fun _ => (1 : ℝ)) (X k)
+
+open TailCounts (hits)
 
 theorem indicator_one_nonneg (A : Set α) (x : α) : 0 ≤ A.indicator (fun _ => (1 : ℝ)) x :=
   indicator_nonneg (fun _ _ => zero_le_one) x
@@ -91,7 +93,7 @@ theorem variance_hits_le {A : Set α} (hA : MeasurableSet A) :
   linarith
 
 /-- Chebyshev with a deviation measured against any upper bound t for the mean. -/
-theorem hits_deviation {A : Set α} (hA : MeasurableSet A) {t : ℝ} (ht : 0 < t)
+theorem TailCounts.hits_deviation {A : Set α} (hA : MeasurableSet A) {t : ℝ} (ht : 0 < t)
     (hm : n * ν.real A ≤ t) :
     sampleLaw n ν {X | t / 50 ≤ |hits X A - n * ν.real A|} ≤ ENNReal.ofReal (5000 / t) := by
   have hLp : MemLp (fun X => hits X A) 2 (sampleLaw n ν) :=

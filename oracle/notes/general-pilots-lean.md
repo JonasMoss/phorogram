@@ -281,9 +281,11 @@ problems.
 The following Lean block is a reproducible import and proof check.
 It covers the Hilbert space comparison and the deterministic final step
 of CV. The library now contains the probabilistic and spline estimates.
-Keep imports narrow. Both H1Counts.Local and BorelCounts.Closure declare
-`OracleCount.Near` with different argument orders. Count and KernelPilot
-also reuse `measurable_sampleMass` and `phase`. Test any added imports
+Keep imports narrow. `H1Counts.Near` and `BorelCounts.Near` have
+different argument orders. Count and KernelPilot both declare
+`measurable_sampleMass`, the second one as
+`KernelPilot.measurable_sampleMass`. Both still declare `phase`, so
+`Count.Splitting` and `KernelPilot.Fourier` cannot be imported together. Test any added imports
 together before depending on a library root.
 
 From the repository root with the pinned Lean and mathlib v4.37.1, run

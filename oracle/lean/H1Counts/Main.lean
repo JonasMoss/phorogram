@@ -9,6 +9,7 @@ open scoped Classical
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open H1Counts (Near)
 variable {f g : ℝ → ℝ}
 
 theorem exists_wide {a hi H : ℝ} (ha : a ≠ 0) (hh : 1 ≤ hi) (hH : 1 ≤ H) :

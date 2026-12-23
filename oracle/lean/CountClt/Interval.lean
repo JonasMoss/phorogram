@@ -3,7 +3,7 @@ module
 public import AlmostSure.Cut
 public import CountClt.Glue
 public import H1Counts.Counts
-public import CountClt.Closure
+public import BorelCounts.Closure
 import Mathlib.Tactic
 
 /-! # The histogram problem on an interval

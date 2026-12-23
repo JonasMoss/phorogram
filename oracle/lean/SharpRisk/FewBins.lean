@@ -7,9 +7,10 @@ public import H1Counts.Final
 /-! # Few bins are enough, and a rule that finds them
 
 A grid with G cells allows at most G bins. So a grid with ω n^{1/3} cells, ω → ∞ slowly, gives the
-sharp risk of the unrestricted oracle with at most ω n^{1/3} bins, although every exact minimizer
-has order n^{2/3} occupied bins when f is not uniform. The best fit to an accurate pilot on the grid
-is an exact minimizer over a finite set, so no tolerance is needed. -/
+sharp risk of the unrestricted oracle with at most ω n^{1/3} bins. When f is not uniform, the least
+number of occupied bins in the limit of optimal fits, `loCount`, is at least c n^{2/3} with
+probability tending to one. The best fit to an accurate pilot on the grid is an exact minimizer over
+a finite set, so no tolerance is needed. -/
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -227,9 +228,10 @@ theorem binsNeeded_small (h : H1Density f) {ω : ℕ → ℝ} (hω : Tendsto ω 
     field_simp
   linarith
 
-/-- **Optimal and sufficient counts differ.** For a nonuniform density every exact minimizer has
-at least c n^{2/3} occupied bins, while ω n^{1/3} bins, for any ω → ∞, come within δ n^{-2/3} of the
-smallest loss. Both hold with probability tending to one. -/
+/-- **Optimal and sufficient counts differ.** For a nonuniform density the least number of occupied
+bins in the limit of optimal fits, `loCount`, is at least c n^{2/3}, while at most ω n^{1/3} bins,
+for any ω → ∞, come within δ n^{-2/3} of the smallest loss. Both hold with probability tending to
+one. -/
 theorem optimal_and_sufficient (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
     (∃ c > 0, Tendsto (fun n : ℕ => (sampleLaw f n).real
       {X | c * (n:ℝ)^(2/3:ℝ) ≤ loCount f X}) atTop (𝓝 1)) ∧

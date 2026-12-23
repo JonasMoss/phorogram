@@ -458,7 +458,7 @@ theorem mesh_tube {a δ ℓ D T M σ : ℝ} {w : ℝ → ℝ} (ha : 0 < a) (hℓ
   have hTw (y : ℝ) : tri a (T*y) = tri a y := by unfold tri; rw [abs_mul, hT, one_mul]
   have hi : IntervalIntegrable (fun x => tri a (w x)) volume p (p+D) := by
     refine (intervalIntegrable_const (c := 1/a)).mono_fun
-      ((tri_continuous a).measurable.comp hw).aestronglyMeasurable 
+      ((tri_continuous a).measurable.comp hw).aestronglyMeasurable
       (Eventually.of_forall fun x => ?_)
     dsimp only
     rw [Real.norm_of_nonneg (tri_nonneg ha _), Real.norm_of_nonneg (by positivity)]
@@ -475,7 +475,7 @@ theorem mesh_tube {a δ ℓ D T M σ : ℝ} {w : ℝ → ℝ} (ha : 0 < a) (hℓ
     refine intervalIntegral.norm_integral_le_of_norm_le_const fun x hx => ?_
     rw [uIoc_of_le (by linarith)] at hx
     rw [Real.norm_eq_abs, ← hTw (w x)]
-    exact (tri_lip ha _ _).trans 
+    exact (tri_lip ha _ _).trans
       (div_le_div_of_nonneg_right (h x (Ioc_subset_Icc_self hx)) (sq_nonneg a))
   have e2 : δ*tri a M - (∫ x in p..(p+D), tri a (w x))/ℓ = (δ - D/ℓ)*tri a M -
       ((∫ x in p..(p+D), tri a (w x)) - D*tri a M)/ℓ := by field_simp; ring

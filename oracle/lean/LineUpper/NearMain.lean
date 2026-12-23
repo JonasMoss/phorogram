@@ -11,6 +11,7 @@ open scoped Classical
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open H1Counts (Good)
 variable {f g : ℝ → ℝ} {n : ℕ} {X : Fin n → ℝ}
 
 /-- f stays away from all constants on [u,v] in the mean square. -/

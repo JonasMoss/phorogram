@@ -351,7 +351,7 @@ theorem poisson_window (μ : Measure ℝ) [IsProbabilityMeasure μ] {G : ℝ →
   have hlaw := mapBatch_law μ hG.measurable r
   rw [hμ] at hlaw
   have hq : QuasiMeasurePreserving (mapBatch G) (poissonSample μ r)
-      (poissonSample uniformTime r) := 
+      (poissonSample uniformTime r) :=
     ⟨hm.aemeasurable, by rw [hlaw]⟩
   refine ⟨K ∘ mapBatch G, ⟨hK.meas.comp hm, fun w => hK.nonneg _, fun k => ?_, fun k => ?_⟩, ?_⟩
   · have := hK.int k

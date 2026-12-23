@@ -12,6 +12,7 @@ open MeasureTheory Set Filter OracleCount.Dyadic
 noncomputable section
 @[expose] public section
 namespace OracleCount.SharpCount
+open H1Counts (phi share)
 
 variable {f g h : ℝ → ℝ} {W : Set ℝ} {d e k p q J : ℕ} {T : ℝ}
 

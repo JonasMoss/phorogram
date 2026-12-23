@@ -1,6 +1,7 @@
 module
 
-public import FewKnots.Meas
+public import FewKnots.Basic
+public import Budget.LimitMeas
 
 /-! # The loss on a menu and the budget loss
 

@@ -9,6 +9,7 @@ open MeasureTheory Set
 noncomputable section
 @[expose] public section
 namespace OracleCount
+open TailCounts (hits)
 
 variable {n N : ℕ} {X : Fin n → ℝ} {B : Bins} {f q : ℝ → ℝ} {x r K m τ ξ x₁ : ℝ}
 
