@@ -28,7 +28,7 @@ Both constants have a formula.
 | Corollaries for menus, budgets and tolerances (section 14) | proved here, given Theorems P and H. Refereed. Corollaries B and C are in Lean with the limit of Theorem P as hypothesis ([PriceLaw](../lean/PriceLaw.lean)). All limits are taken after $n\to\infty$ |
 | Values $c^*\approx1.57$, $\kappa_{\rm bin}\approx0.54\pm0.03$, $c_P\approx0.84\pm0.05$, $c_H\approx0.15$ | numerical. The errors contain a guess for an extrapolation. The last value is rough |
 
-Everything is on paper. In Lean are only Corollary A, 1 to 3, with (H) as hypothesis, and Corollaries B and C with the limit of Theorem P as hypothesis. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. The repairs R1 to R10 of the report are included. In a second reading it checked the repairs, section 6.1, section 14 and section 15.1 and found them correct. Its changes S1 to S5 and S7 are included. Lemmas 6 and 7 now have a new proof. The idea is from the second reading. The written form is newer and was not read again. Section 15.2 was not checked. No human has read this note.
+Everything is on paper. In Lean are only Corollary A, 1 to 3, with (H) as hypothesis, Corollaries B and C with the limit of Theorem P as hypothesis, and the last part of a proof of Theorem P ([plan](price-law-lean.md)). The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. The repairs R1 to R10 of the report are included. In a second reading it checked the repairs, section 6.1, section 14 and section 15.1 and found them correct. Its changes S1 to S5 and S7 are included. Lemmas 6 and 7 now have a new proof. The idea is from the second reading. A later agent [refereed](../reviews/price-law-referee.md) the written form, (4.1) and the [plan for Lean](price-law-lean.md), and found them correct. Section 15.2 was not checked. No human has read this note.
 
 **Consequences** (section 14). Hypothesis (H) of [menu-plan.md](menu-plan.md) and `ScoreWeight` holds with $c=c_H$. So the score weight is the best density of a long menu, with excess $c_HJ^{3/2}\lambda^{-1/2}$. If $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$, and the least number of bins within $\delta n^{-2/3}$ of the oracle is about $5\cdot6^{-6/5}(c_PQ)^{6/5}\delta^{-1/5}n^{1/3}$ for small $\delta$. In all of them $n\to\infty$ comes first. They say nothing for a fixed sample size.
 
@@ -74,6 +74,7 @@ with the sum over the bins of $K_s\subset Z$. $\square$
 $$h(x)=\mathbb E|x+g|-|x|=\int_0^1p_t(x)\,dt,\qquad T_\tau(u)=\sum_J\sqrt\tau\,h\Bigl(\frac{W(t_J)-u(t_J)}{\sqrt\tau}\Bigr).$$
 $g$ is standard normal and $p_t$ the density of $N(0,t)$. So $\sqrt\tau h(x/\sqrt\tau)$ is the mean local time at $0$ of a Brownian motion from $x$ up to time $\tau$. We have $\int h=1$, $0<h(x)\le e^{-x^2/2}$ and $|h'(x)|\le e^{-x^2/2}$. The Markov property gives for constant $y$
 $$\mathbb E\Bigl[\sum_{J'\subset J,\,|J'|=\tau/4}\sqrt{\tau/4}\;h\Bigl(\frac{W(t_{J'})-y}{\sqrt{\tau/4}}\Bigr)\Bigm|\mathcal F_{t_J}\Bigr]=\sqrt\tau\,h\Bigl(\frac{W(t_J)-y}{\sqrt\tau}\Bigr).\tag{3.1}$$
+The same holds for $R$ equal parts of length $\tau/R$ in place of four parts, for each integer $R\ge1$, by the same telescoping sum. Lemma 6 uses this.
 Let $S_\tau=\sup_{\mathcal U}T_\tau$ and $S^*_\tau=\max\{S_w:w=4^{-i}\ge\tau\}$. $S^*_\tau\ge S_1=h(0)$.
 
 *Shift trick.* $e^{-|x|}\le C\sum_{m\in\mathbb Z}e^{-|m|}h(x-m)$, and $u+m\sqrt\tau\in\mathcal U$. So for all $u\in\mathcal U$
@@ -144,7 +145,7 @@ Divide by $\sqrt N=\sqrt{RN_1}$. If $N/N_1$ is not an integer, the last block is
 
 *The limit.* Take $x=0$ in (S) for two values $N_1,N_1'$ and let $N\to\infty$. So $|a_{N_1}-a_{N_1'}|\le C(N_1^{-1/2}+N_1'^{-1/2})$.
 
-*Positive.* A bin that contains $m\ge1$ gaps longer than $3$ costs at least $1+13.5(m-1)\ge m$. So $\mathcal M_N$ is at least the number of gaps longer than $3$. From $0$, a zero in $[i,i+1]$ followed by a gap of length between $3$ and $6$ has probability at least $ci^{-1/2}$. So $m_N(0)\ge c$, and $c^*h(0)=\lim m_N(0)>0$. $\square$
+*Positive.* A bin that contains $m\ge1$ gaps longer than $3$ costs at least $1+13.5(m-1)\ge m$. So $\mathcal M_N$ is at least the number of gaps longer than $3$. From $0$, a zero in $[i,i+1]$ followed by a gap of length between $3$ and $6$ has probability at least $ci^{-1/2}$. The sum over $i$ goes to $N-7$, so that the gap ends before $N$. So $m_N(0)\ge c$, and $c^*h(0)=\lim m_N(0)>0$. $\square$
 
 *Remark (local time).* $c^*$ is the cost of thinning per unit of local time. Let $g(\lambda)$ be the mean of $M_1$ for the zeros before the local time at $0$ exceeds $\lambda$. Cutting at a zero changes $M_1$ by at most $1$. So $|g(\lambda+\mu)-g(\lambda)-g(\mu)|\le1$ and $g(\lambda)=c'\lambda+O(1)$. Cut $[0,N]$ at the inverse local times of $\lambda,2\lambda,\dots$ and use Wald's identity. This gives $\mathbb E_0\mathcal M_N=(c'+o(1))\,\mathbb E_0L_N$, and $\mathbb E_0L_N=\sqrt Nh(0)$. So $c'=c^*$. This is used only for the simulation in section 10.
 
@@ -425,7 +426,8 @@ Points where I tried to break it.
 
 ## 13. What remains open
 
-* A second reader for the new proof of Lemmas 6 and 7, for section 15.2, and for the [plan for Lean](price-law-lean.md).
+* A second reader for section 15.2.
+* Theorem P in Lean: the open statements in section 8 of the [plan for Lean](price-law-lean.md). The end of the proof is in Lean, with Lemmas C and F of the plan as hypotheses.
 * Rates of convergence. The heuristic next term in H is of relative order $r^{-1/8}$. For P the candidate is the isolated contacts of section 10: a positive term of order $s^{1/6}$ times their number per unit length, which still grows in the range of the simulation.
 * Good values of $\beta$ and $c_H$, and better ones of $\kappa_{\rm bin}$ and $c_P$.
 * M10 of menu-plan.md, where $G/T\to\infty$ together with $n$. Theorem H does not give it.
