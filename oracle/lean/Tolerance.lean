@@ -1,0 +1,16 @@
+module
+
+public import Tolerance.Needed
+
+/-! # The number of bins within a tolerance
+
+f is a density in H¹[0,1] that is not uniform, O = C ∫ (f|f'|)^{2/3} is the limit of n^{2/3} times
+the oracle loss, and G(l) is the limit of n^{2/3} times the least loss with at most l n^{1/3} bins.
+
+* `needed_sure` (Needed): the least number of bins within δ n^{-2/3} of the oracle loss, divided by
+  n^{1/3}, tends to `needL f δ`, the unique solution l of G(l) = O + δ.
+* `needL_order` (Needed): this number has order Q^{6/5} δ^{-1/5} for small δ, with
+  Q = ∫ |f'|^{2/3} f^{-1/6}, if Q is finite. `needL_slow`: if Q = ∞ it grows faster.
+* `budget_strict` (Budget): G is strictly decreasing and above its limit O.
+* `bins_place_all` (Budget): for every l, histograms with l n^{1/3} bins and nearly the least loss
+  have a deterministic density of bins. -/

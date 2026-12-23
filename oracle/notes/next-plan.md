@@ -7,8 +7,8 @@ Notation: $T=n^{1/3}$, $f\in H^1[0,1]$ is a density that is not uniform, $L_*$ i
 | 1 | A. Few knots: commitment is free | proof below | **done** (`few_knots` in [FewKnots](../lean/FewKnots.lean)) | |
 | 2 | B. The cross-validated spline, almost surely | [yes](../lean/SplineSure/Plan.md) | **done** (`cvSpline_close_ae`, `data_driven_ae` in [SplineSure](../lean/SplineSure.lean)) | |
 | 3 | C. The best menu from the same sample | [yes](score-knots.md), refereed by a second agent | about 1000 lines, medium risk | now, the last step needs M7 of [menu-plan.md](menu-plan.md) |
-| 4 | D. Number of bins within a tolerance | general $f$ is new, route below | first part about 100 lines, second part about 900 | after `priceP_order` |
-| 5 | E. No uniformity over balls | question restated, no proof | later | now, on paper |
+| 4 | D. Number of bins within a tolerance | [written](tolerance-general.md), under review | part 1 **done** (`needed_sure`, `needL_order` in [Tolerance](../lean/Tolerance.lean)), part 2 about 2350 lines | part 2 after the review |
+| 5 | E. No uniformity over balls | [written](uniformity.md), under review | part 2 in progress | |
 
 ## A. Few knots: commitment is free
 
@@ -78,6 +78,8 @@ C4 with the fit to $\hat g$ is a complete procedure from one sample. `any_knots_
 
 ## D. The number of bins within a tolerance
 
+*Part 1 is verified in Lean. Part 2 is proved on paper in [tolerance-general.md](tolerance-general.md), under review.* The lower bound there uses a union bound over all partitions with few bins in place of new observations in one cell. The text below is the plan from before.
+
 $K_\tau$ is the least number of bins of a histogram with $L\le L_*+\tau$. So far the table in [tolerance.md](tolerance.md) is for linear $f$ only.
 
 **Part 1, $\tau=\delta n^{-2/3}$: exact, for every $f$.** By `budget_tendsto`, $K_\tau/T\to G^{-1}(G(\infty)+\delta)$ in probability. $G$ is convex, nonincreasing and above its limit $G(\infty)$ by `priceP_order`, so it is strictly decreasing and continuous, and the inverse is well defined. By (4) in [bin-budget.md](bin-budget.md) this limit has order $Q^{6/5}\delta^{-1/5}$ for small $\delta$, if $Q<\infty$. This is a corollary.
@@ -97,6 +99,8 @@ Together with `count_many` and the case $K\ll T$ from A this gives the full tabl
 | $n^{-2/3}\ll\tau\ll1$ | exact, $\sim(I^3/12\tau)^{1/2}$, from A |
 
 ## E. No uniformity over balls
+
+*Both parts are proved on paper in [uniformity.md](uniformity.md), under review.* Positivity of $f_0$ is not needed. The constant $c$ in part 1 is at least $c_0\min(\delta^2,1)$ and at most of order $\delta^{1/3}$ for small $\delta$. The text below is the plan from before.
 
 The old question (a) in [handoff-parallel.md](handoff-parallel.md) asks for the ratio of the risk of a rule to the oracle's risk, over a ball in $H^1$. It is badly posed. If the ball contains densities close to the uniform one, the oracle's risk is close to zero there and the ratio is unbounded for a trivial reason. A local version has content.
 
