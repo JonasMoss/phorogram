@@ -133,14 +133,38 @@ theorem loss_anti (r : ℕ) {m m' : ℝ} (h : m ≤ m') (s : ℕ → ℝ) (n : �
   have h2 : psum s j ≤ top m s n := le_top hj
   rw [loss]; linarith
 
+/-- The sums up to n depend on the first n steps only. -/
+theorem psum_congr {s s' : ℕ → ℝ} (h : ∀ l < n, s l = s' l) (hj : j ≤ n) : psum s j = psum s' j :=
+  Finset.sum_congr rfl fun l hl => h l ((Finset.mem_range.mp hl).trans_le hj)
+
+theorem topPar_congr (r : ℕ) (m : ℝ) {s s' : ℕ → ℝ} (h : ∀ l < n, s l = s' l) :
+    topPar r m s n = topPar r m s' n :=
+  Finset.fold_congr fun _ hj => psum_congr h
+    (Nat.lt_succ_iff.mp (Finset.mem_range.mp (Finset.mem_filter.mp hj).1))
+
+theorem top_congr (m : ℝ) {s s' : ℕ → ℝ} (h : ∀ l < n, s l = s' l) : top m s n = top m s' n :=
+  Finset.fold_congr fun _ hj => psum_congr h (Nat.lt_succ_iff.mp (Finset.mem_range.mp hj))
+
+/-- A floor below 0 has no effect on the maximum over all times. -/
+theorem top_floor (hm : m ≤ 0) (s : ℕ → ℝ) (n : ℕ) : top m s n = top 0 s n := by
+  have h0 : (0:ℝ) = psum s 0 := (MeshExcess.psum_zero s).symm
+  refine le_antisymm (top_le_iff.mpr ⟨hm.trans (floor_le_top 0 s n), fun _ => le_top⟩)
+    (top_le_iff.mpr ⟨?_, fun _ => le_top⟩)
+  rw [h0]; exact le_top n.zero_le
+
+theorem topPar_floor (hm : m ≤ 0) (s : ℕ → ℝ) (n : ℕ) : topPar 0 m s n = topPar 0 0 s n := by
+  have h0 : (0:ℝ) = psum s 0 := (MeshExcess.psum_zero s).symm
+  refine le_antisymm
+    (topPar_le_iff.mpr ⟨hm.trans (floor_le_topPar 0 0 s n), fun _ => le_topPar⟩)
+    (topPar_le_iff.mpr ⟨?_, fun _ => le_topPar⟩)
+  rw [h0]; exact le_topPar n.zero_le rfl
+
+theorem loss_floor (hm : m ≤ 0) (s : ℕ → ℝ) (n : ℕ) : loss 0 m s n = loss 0 0 s n := by
+  rw [loss, loss, top_floor hm, topPar_floor hm]
+
 /-- The loss depends on the first n steps only. -/
 theorem loss_congr (r : ℕ) (m : ℝ) {s s' : ℕ → ℝ} (h : ∀ l < n, s l = s' l) :
-    loss r m s n = loss r m s' n := by
-  have h1 : ∀ j ∈ Finset.range (n+1), psum s j = psum s' j := fun j hj =>
-    Finset.sum_congr rfl fun l hl => h l (by
-      have := Finset.mem_range.mp hj; have := Finset.mem_range.mp hl; omega)
-  rw [loss, loss, top, top, topPar, topPar, Finset.fold_congr h1,
-    Finset.fold_congr fun j hj => h1 j (Finset.mem_filter.mp hj).1]
+    loss r m s n = loss r m s' n := by rw [loss, loss, top_congr m h, topPar_congr r m h]
 
 /-! ## The bridge and the inside of a window -/
 

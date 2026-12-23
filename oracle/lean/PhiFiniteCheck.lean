@@ -74,6 +74,38 @@ open OracleCount.PhiFinite
 #print axioms score_attains_of
 #print axioms score_unique_of
 #print axioms sample_menu_sharp_of
+#print axioms gammaTwo_tendsto
+#print axioms gammaTwo_pos
+#print axioms gammaTwo_le
+#print axioms bridge_psum
+#print axioms bridge_end
+#print axioms bend_out
+#print axioms bend_in
+#print axioms window_fresh
+#print axioms bridge_bend
+#print axioms loss_nonneg
+#print axioms loss_anti
+#print axioms loss_measurable
+#print axioms loss_memLp
+#print axioms loss_sum
+#print axioms loss_sum_drift
+#print axioms loss_mean
+#print axioms loss_mean_drift
+#print axioms loss_tail
+#print axioms loss_sq
+#print axioms live_measurable
+#print axioms firstUp_measurable
+#print axioms passErr_measurable
+#print axioms lastErr_measurable
+#print axioms passErr_integrable
+#print axioms lastErr_integrable
+#print axioms firstUp_spec
+#print axioms pass_mean
+#print axioms passErr_sq
+#print axioms pass_firm
+#print axioms pass_tail
+#print axioms pass_steep
+#print axioms loss_last
 
 /-- `LocalLaw` is the only hypothesis left. -/
 example (h : LocalLaw) : ∃ c : ℝ, 0 < c ∧ OracleCount.ScoreWeight.PhiLaw c :=
