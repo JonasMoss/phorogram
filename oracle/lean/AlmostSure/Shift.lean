@@ -56,7 +56,7 @@ theorem full_left {u v : ι → ℝ} (hu : Tendsto u F (𝓝 l)) (hv : Tendsto v
     by_cases h1 : 1 ≤ k
     swap
     · exact Eventually.of_forall fun i h' => (h1 h').elim
-    have hN0 : (0:ℝ) < N := by exact_mod_cast (h1.trans_lt hk)
+    have hN0 : (0:ℝ) < N := by exact_mod_cast (show 0 < N by omega)
     have hkN : (k:ℝ)/N ≤ 1 := (div_le_one hN0).mpr (by exact_mod_cast hk.le)
     have hk0 : (0:ℝ) ≤ (k:ℝ)/N := by positivity
     have e1 (x y : ℝ) : x + k*((y-x)/N) = (1 - k/N)*x + k/N*y := by ring

@@ -205,7 +205,7 @@ theorem isCount_sum {a b : ℝ} {φ : Batch → ℝ × ℝ → ℝ} (h1 : ∀ w 
 /-- **Lemma 3**, uniformly over densities with one upper bound. -/
 theorem reg_prob (M : ℝ) : ∃ C : ℝ, ∀ f g : ℝ → ℝ, Dens f g → (∀ x ∈ Icc (0:ℝ) 1, f x ≤ M) →
     ∀ n : ℕ, 0 < n → ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
-      (iidLaw (densLaw f) n).real Eᶜ ≤ C / (n:ℝ)^2 ∧ ∀ X ∈ E, RegSample f n (draw n X) := sorry
+      (iidLaw (densLaw f) n).real Eᶜ ≤ C / (n:ℝ)^3 ∧ ∀ X ∈ E, RegSample f n (draw n X) := sorry
 
 /-- (4.2) -/
 theorem binCost_le (h : Dens f g) (hn : 0 < n) (hv : 0 < v) (hR : RegAt f n v q w) {l r : ℝ}

@@ -97,9 +97,9 @@ This is the pattern of `freeLoss_lt_grid`.
 Fix $\varpi=1/25$. "Summable" below can be read as $O(n^{-2})$ everywhere. Let $\Omega_n$ be the event that for all intervals $I\subset[0,1]$ of length at least $1/T$
 $$|N(I)-nF(I)|^2\le T^{\varpi}\,n|I| . \tag{4.1}$$
 
-**Lemma 3.** $\mathbb P(\Omega_n^c)$ is summable in $n$. The same bound holds uniformly for all densities with $\sup f\le M$.
+**Lemma 3.** $\mathbb P(\Omega_n^c)\le C_Mn^{-3}$, uniformly for all densities with $\sup f\le M$.
 
-*Proof.* Take the intervals with ends in $\{0,1/n,\dots,1\}$. There are at most $(n+1)^2$. For one of them $N(I)$ is binomial with mean $\mu\le Mn|I|$. For $|s|\le1$ we have $\mathbb Ee^{s(N(I)-\mu)}\le e^{\mu s^2}$. So $\mathbb P(|N(I)-\mu|\ge\lambda)\le2\exp(-\min(\lambda^2/(4\mu),\lambda/4))$. Take $\lambda^2=\frac14T^\varpi n|I|$, where $n|I|\ge\frac12T^2$. The exponent is at least $c_MT^\varpi$. A general interval lies between two grid intervals. $N$ is monotone, and the means differ by at most $2M$. $\square$
+*Proof.* Take the intervals with ends in $\{0,1/n,\dots,1\}$. There are at most $(n+1)^2$. For one of them $N(I)$ is binomial with mean $\mu\le Mn|I|$. For $|s|\le1$ we have $\mathbb Ee^{s(N(I)-\mu)}\le e^{\mu s^2}$. So $\mathbb P(|N(I)-\mu|\ge\lambda)\le2\exp(-\min(\lambda^2/(4\mu),\lambda/4))$. Take $\lambda^2=\frac14T^\varpi n|I|$, where $n|I|\ge\frac12T^2$. The exponent is at least $c_MT^\varpi$, and $(n+1)^2e^{-c_MT^\varpi}\le C_Mn^{-3}$. (Every power of $n$ is possible. Lemma 8 needs more than $n^{-2}$.) A general interval lies between two grid intervals. $N$ is monotone, and the means differ by at most $2M$. $\square$
 
 On $\Omega_n$ a bin $b$ of length $w\ge1/T$ costs at most
 $$n\int_b(H_b-f)^2=nV_f(b)+\frac{(N(b)-nF(b))^2}{nw}\le nV_f(b)+T^\varpi . \tag{4.2}$$
@@ -164,7 +164,7 @@ Finally $\mathbb P(V>T^{2+\varpi}/K)\le C_pT^{-p\varpi}$ by Markov's inequality.
 $$R_J=C\Bigl(\frac{T^{1+\varpi}}K+T\int_{I_J}f'^2\Bigr)$$
 the events $\{|Y_J|>R_J\text{ for some }J\le K\}$ have summable probabilities.
 
-*Proof.* $m(\pi)\le U_J+24Tc(\pi)$. Let $\pi$ be optimal for $W_J^\eta$ up to $\epsilon$. Then $W_J^\eta\ge c(\pi)-\frac\eta Tm(\pi)-\epsilon\ge W_J^0-\frac\eta Tm(\pi)-\epsilon$. So $Y_J\le\frac\eta Tm(\pi)+\epsilon$. If $Y_J\ge0$ then $c(\pi)\le W_J^0+\frac\eta Tm(\pi)+\epsilon$. With $24\eta\le\frac12$ this gives $m(\pi)\le2U_J+48T(W_J^0+\epsilon)$, hence $Y_J\le\frac{2\eta}TU_J+W_J^0+C\epsilon$. In the other direction let $\pi$ be optimal for $W_J^0$ up to $\epsilon$. Then $W_J^\eta\le W_J^0+\epsilon+\frac\eta Tm(\pi)$ and $m(\pi)\le U_J+24T(W_J^0+\epsilon)$. Let $\epsilon\to0$. The last claim follows from Lemmas 3, 4 and 7 with $p$ so large that $KT^{-p\varpi}\le n^{-2}$. This needs $p\ge155$. (For summability alone $p\ge81$ is enough.) $\square$
+*Proof.* $m(\pi)\le U_J+24Tc(\pi)$. Let $\pi$ be optimal for $W_J^\eta$ up to $\epsilon$. Then $W_J^\eta\ge c(\pi)-\frac\eta Tm(\pi)-\epsilon\ge W_J^0-\frac\eta Tm(\pi)-\epsilon$. So $Y_J\le\frac\eta Tm(\pi)+\epsilon$. If $Y_J\ge0$ then $c(\pi)\le W_J^0+\frac\eta Tm(\pi)+\epsilon$. With $24\eta\le\frac12$ this gives $m(\pi)\le2U_J+48T(W_J^0+\epsilon)$, hence $Y_J\le\frac{2\eta}TU_J+W_J^0+C\epsilon$. In the other direction let $\pi$ be optimal for $W_J^0$ up to $\epsilon$. Then $W_J^\eta\le W_J^0+\epsilon+\frac\eta Tm(\pi)$ and $m(\pi)\le U_J+24T(W_J^0+\epsilon)$. Let $\epsilon\to0$. For the last claim use Lemma 4 on $\Omega_n$ and Lemma 7 in each block. The regular event in Lemma 7 belongs to the density $\tilde f$, which is another one in each block. So the failure probabilities add up to at most $\mathbb P(\Omega_n^c)+K(C_pT^{-p\varpi}+C_Mn^{-3})$ with $M=\sup f+4$, by Lemma 3. Since $K\le n^{1/15}$, the last term is $O(n^{-2})$. Take $p$ so large that $KT^{-p\varpi}\le n^{-2}$. This needs $p\ge155$. (For summability alone $p\ge81$ is enough.) $\square$
 
 The size of $p$ costs nothing, since `cell_charge` has all moments. For $\eta=0$ Lemma 4 is enough and no $p$ is needed.
 
