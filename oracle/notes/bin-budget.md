@@ -4,15 +4,15 @@ $f\in H^1[0,1]$ is a density that is not uniform. $T=n^{1/3}$ and $L(H)=\int_0^1
 
 In Lean already: $n^{2/3}EL_*\to C\int(f|f'|)^{2/3}$ ([SharpRisk](../lean/SharpRisk)), and $L_{K_n}/L_*\to1$ if and only if $K_n/T\to\infty$ ([threshold.md](threshold.md)). This note computes the loss at $K=\lfloor\lambda T\rfloor$.
 
-**Status.** Proof on paper only. Its author has checked it once. A second agent read all steps and recomputed the constants, and found them correct. No human has read it. Nothing in it is in Lean yet ([contract](wip/budget-contract.md)), except the results that are cited by their Lean names.
+**Status.** Proof on paper only. Its author has checked it once. A second agent read all steps and recomputed the constants, and found them correct. No human has read it. Parts (1), (2) and (5) are verified in Lean (`priced_tendsto`, `budget_tendsto`, `budget_small` in [Budget](../lean/Budget), [contract](wip/budget-contract.md)). The rest is not in Lean yet, except the results that are cited by their Lean names.
 
 | Part | Status |
 |---|---|
-| (1) priced limit | proved, by the proofs of `oracle_tendsto` and `few_bins_sure`, which are in Lean, with a price added |
-| (2) budget limit | proved. No corner case exists for $t>0$, see Lemma 3 |
+| (1) priced limit | **in Lean** (`priced_tendsto`). Proved here by the proofs of `oracle_tendsto` and `few_bins_sure`, which are in Lean, with a price added |
+| (2) budget limit | **in Lean** (`budget_tendsto`). No corner case exists for $t>0$, see Lemma 3 |
 | (3) small prices | proved, both sides |
 | (4) order $\lambda^{-5}$ | proved. The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
-| (5) $\lambda\to0$ | proved |
+| (5) $\lambda\to0$ | **in Lean** (`budget_small`) |
 | (6) allocation | the exact density of bins and its order are proved. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ is conditional |
 | $s^{-5/6}(P(s)-C)$ converges | heuristic and numerical only |
 

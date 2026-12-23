@@ -1,6 +1,6 @@
 # The loss with at most $\lambda n^{1/3}$ bins: contract for Lean
 
-The proof on paper is [bin-budget.md](../bin-budget.md). The definitions are in `oracle/lean/Budget/Defs.lean`. The statements below were elaborated with `sorry` as proof. They are targets. Proved so far: `priceP_zero` (`Budget/PriceConst.lean`) and `priced_tendsto` (`Budget/PriceLimit.lean`). `Sure` means: outside events of probability at most $C/n^2$.
+The proof on paper is [bin-budget.md](../bin-budget.md). The definitions are in `oracle/lean/Budget/Defs.lean`. The statements below were elaborated with `sorry` as proof. They are targets. Proved so far: `priceP_zero` (`Budget/PriceConst.lean`), `priced_tendsto` (`Budget/PriceLimit.lean`), `budget_tendsto` (`Budget/LimitBudget.lean`) and `budget_small` (`Budget/LimitFun.lean`). `Sure` means: outside events of probability at most $C/n^2$.
 
 ```lean
 import Budget.Defs
