@@ -24,6 +24,23 @@ def SpotAt (A B : ℝ) (O : Set ℝ) (G e : ℕ) : Prop :=
   ∃ x ∈ Icc (A+(B-A)/4) (B-(B-A)/4), ∃ z ∈ Icc A B, z ∉ O ∧
     |x-(e:ℝ)/G| ≤ 1/G ∧ |z-(e:ℝ)/G| ≤ 2/G
 
+/-- A bin that contains Q ≥ 2 cells on both sides of such a point lies in [A,B]. -/
+theorem SpotAt.inside {e Q l r : ℕ} (h : SpotAt A B O G e) (hG : 0 < G)
+    (hin : ∀ e ∈ P, ∀ x ∈ Icc (A+(B-A)/4) (B-(B-A)/4),
+      x ∈ Ico e.1 e.2 → A ≤ e.1 ∧ e.2 ≤ B)
+    (he : ((l:ℝ)/G, (r:ℝ)/G) ∈ P) (hQ : 2 ≤ Q) (hl : l+Q ≤ e) (hr : e+Q ≤ r) :
+    A ≤ (l:ℝ)/G ∧ (r:ℝ)/G ≤ B := by
+  have hG' : (0:ℝ) < G := by exact_mod_cast hG
+  obtain ⟨x, hx, z, hz, hO, h1, h2⟩ := h
+  have b1 : (l:ℝ)/G + 2/G ≤ (e:ℝ)/G := by
+    rw [← add_div]; exact div_le_div_of_nonneg_right (by exact_mod_cast (by omega)) hG'.le
+  have b2 : (e:ℝ)/G + 2/G ≤ (r:ℝ)/G := by
+    rw [← add_div]; exact div_le_div_of_nonneg_right (by exact_mod_cast (by omega)) hG'.le
+  have b3 : 2/(G:ℝ) = 1/G + 1/G := by ring
+  have b4 : 0 < 1/(G:ℝ) := by positivity
+  have h3 := abs_le.mp h1
+  exact hin _ he x hx ⟨by linarith [h3.1], by linarith [h3.2]⟩
+
 /-- A bin that contains Q ≥ 2 cells on both sides of such a point has slope close to a. -/
 theorem SpotAt.near {e Q l r : ℕ} (h : SpotAt A B O G e) (hD : Dens f g) (hc : Calm g a A B O)
     (hG : 0 < G) (hin : ∀ e ∈ P, ∀ x ∈ Icc (A+(B-A)/4) (B-(B-A)/4),

@@ -32,9 +32,15 @@ theorem crowd_one (n G : ℕ) (x : ℝ) : 1 ≤ crowd n G x := by
   · exact le_rfl
   · linarith [log_natCast_nonneg n]
 
+/-- The distribution function is positive in a shell. -/
+theorem Shell.prim_pos (s : Shell f g lo hi u v a ρ) (hf : Dens f g) {x : ℝ} (h0 : 0 < x)
+    (hu : u ≤ x) (hv : x ≤ v) : 0 < prim f x := by
+  have h := hf.prim_lt h0 (.inr (lt_of_lt_of_le (mul_pos s.lo_pos s.a_pos) (s.low x ⟨hu, hv⟩)))
+  rwa [prim_zero] at h
+
 /-- The visited cells bound the number of pairs. -/
 theorem pairs_cells (s : Shell f g lo hi u v a ρ) (hf : Dens f g) (hn : 0 < n) (hG : 0 < G)
-    (hF : StrictMonoOn (prim f) (Icc 0 1)) (hX : Calm f G X) (hfull : Full X G m k)
+    (hX : Calm f G X) (hfull : Full X G m k)
     (hs : GridSeq B G m k) (hJ : ShellPairs g κ₁ κ₂ u v G m k J) (hM : (n:ℝ)*width M ≤ 2) :
     (J.card:ℝ) ≤ 54*crowd n G (lo*a)*((∑ N ∈ Finset.range (M+1),
       ((J.image fun j => gridTime f G (k j)).image (cellOf N) ∩
@@ -48,12 +54,11 @@ theorem pairs_cells (s : Shell f g lo hi u v a ρ) (hf : Dens f g) (hn : 0 < n) 
     have := hk j m hj le_rfl
     rw [hs.last] at this; exact_mod_cast this
   have hpos (j) (hj : j ∈ J) : 0 < gridTime f G (k j) := by
-    obtain ⟨h0, h1, -⟩ := hJ j hj
+    obtain ⟨h0, h1, h4, h5, -⟩ := hJ j hj
     have h2 : 0 < k j := lt_of_lt_of_le ((Nat.zero_le _).trans_lt (hs.lt 0 (by omega)))
       (hk 1 j h0 (by omega))
-    have h3 := hF (left_mem_Icc.mpr zero_le_one) (hunit (by omega : j ≤ m))
-      (show (0:ℝ) < (k j:ℝ)/G by positivity)
-    rwa [prim_zero] at h3
+    exact s.prim_pos hf (show (0:ℝ) < (k j:ℝ)/G by positivity) h4
+      ((grid_le G (hk _ _ (by omega) h1)).trans h5)
   have hmon {i j} (hij : i ≤ j) (hj : j ≤ m) : gridTime f G (k i) ≤ gridTime f G (k j) :=
     gridTime_mono hf G (hk i j hij hj)
   set y := fun j => gridTime f G (k j) with hy
@@ -118,7 +123,7 @@ theorem pairs_cells (s : Shell f g lo hi u v a ρ) (hf : Dens f g) (hn : 0 < n) 
 
 theorem shell_pairs {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ, 0 ≤ A ∧
     ∀ (n G : ℕ), 0 < G → ∀ τ : ℝ, 2 ≤ τ → 1+log n ≤ τ → ∀ {f g : ℝ → ℝ}, Dens f g →
-    StrictMonoOn (prim f) (Icc 0 1) → ∀ {u v a ρ : ℝ}, Shell f g lo hi u v a ρ →
+    ∀ {u v a ρ : ℝ}, Shell f g lo hi u v a ρ →
     (n:ℝ)*a*ρ = τ^3 → ∀ {κ₁ κ₂ R : ℝ}, 0 < κ₁ → 0 < κ₂ → 0 < R →
     (ρ/(lo*κ₂))^5 + hi*ρ^3*a^2/(lo^4*κ₁) ≤ R^5 →
     ∃ V : (Fin n → ℝ) → ℝ, Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
@@ -128,7 +133,7 @@ theorem shell_pairs {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ,
   let A₀ := (137*hi+72)/(2*lo)
   obtain ⟨A, hA, hvis⟩ := shell_visits (lo := lo) (A₀ := A₀) hhi (by positivity)
   refine ⟨4*(1+hi)+54*A+26*hi, by positivity, ?_⟩
-  intro n G hG τ hτ2 hL f g hf hF u v a ρ s hnτ κ₁ κ₂ R h1 h2 hR hRR
+  intro n G hG τ hτ2 hL f g hf u v a ρ s hnτ κ₁ κ₂ R h1 h2 hR hRR
   have := hf.prob
   have ha := s.a_pos
   have hρ := s.rho_pos
@@ -212,7 +217,7 @@ theorem shell_pairs {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ,
         hlen
       obtain ⟨w, hw, hwk⟩ := local_curve s hf hn hG hreg.mem hB hs (show i < j+2 by omega) q1 p2
         q3 hC (E := E X) hCl
-      have hcells := pairs_cells s hf hn hG hF hX hfull hs hJ hMle
+      have hcells := pairs_cells s hf hn hG hX hfull hs hJ hMle
       have hv := hXV w (by convert hw using 1; field_simp) (J.image fun j => gridTime f G (k j))
         (fun y hy => by
           obtain ⟨j', hj', rfl⟩ := Finset.mem_image.mp hy
@@ -220,9 +225,8 @@ theorem shell_pairs {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ,
           have r4 : 0 < k j' := lt_of_lt_of_le ((Nat.zero_le _).trans_lt (hs.lt 0 (by omega)))
             (hk 1 j' r0 (by omega))
           have r5 : (k j':ℝ)/G ≤ 1 := (grid_le G (hk _ _ (by omega) r1)).trans (r3.trans s.right)
-          have r6 := hF (left_mem_Icc.mpr zero_le_one) ⟨by positivity, r5⟩
-            (show (0:ℝ) < (k j':ℝ)/G by positivity)
-          rw [prim_zero] at r6
+          have r6 := s.prim_pos hf (show (0:ℝ) < (k j':ℝ)/G by positivity) r2
+            ((grid_le G (hk _ _ (by omega) r1)).trans r3)
           refine ⟨⟨r6, (hf.mono r5).trans hf.prim_one.le⟩, hwk j' (J.min'_le j' hj') ?_ (by omega)⟩
           have := J.le_max' j' hj'
           omega)

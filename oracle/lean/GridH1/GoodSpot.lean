@@ -23,9 +23,9 @@ theorem wide_mono {a hi H H' L L' : ℝ} (w : Wide a hi H L) (h1 : 1 ≤ H') (h2
   · gcongr
   · gcongr
 
-theorem good_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
+theorem inner_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
     ∃ a lo hi : ℝ, a ≠ 0 ∧ 0 < lo ∧ 1 ≤ hi ∧ ∀ K θ : ℝ, 0 < K → 0 < θ → ∃ (A B c₀ : ℝ) (O : Set ℝ),
-      Spot f lo hi A B ∧ MeasurableSet O ∧ Calm g a A B O ∧ 0 < c₀ ∧
+      (0 < A ∧ B < 1) ∧ Spot f lo hi A B ∧ MeasurableSet O ∧ Calm g a A B O ∧ 0 < c₀ ∧
       (∀ (n : ℕ) (X : Fin n → ℝ) (P : Bins), FreePartition P → lossOf f X P < c₀ →
         ∀ e ∈ P, ∀ x ∈ Icc (A+(B-A)/4) (B-(B-A)/4), x ∈ Ico e.1 e.2 → A ≤ e.1 ∧ e.2 ≤ B) ∧
       K*volume.real (O ∩ Icc A B) + (∫ x in A..B, (g x - a)^2) ≤
@@ -55,10 +55,10 @@ theorem good_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
   have r2 : r < δ₂ := by
     have : min (min δ₀ δ₂) (min x₀ (1-x₀)) ≤ δ₂ := (min_le_left _ _).trans (min_le_right _ _)
     unfold r; linarith
-  have r3 : r ≤ x₀ := by
+  have r3 : r < x₀ := by
     have : min (min δ₀ δ₂) (min x₀ (1-x₀)) ≤ x₀ := (min_le_right _ _).trans (min_le_left _ _)
     unfold r; linarith [hx1.1]
-  have r4 : r ≤ 1-x₀ := by
+  have r4 : r < 1-x₀ := by
     have : min (min δ₀ δ₂) (min x₀ (1-x₀)) ≤ 1-x₀ := (min_le_right _ _).trans (min_le_right _ _)
     unfold r; linarith [hx1.2]
   let A := x₀-r
@@ -94,7 +94,8 @@ theorem good_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
     have h2 := mul_le_mul_of_nonneg_right h1 hw.le
     have h3 : 0 < |a| * (B-A) := mul_pos ha' hw
     linarith)
-  refine ⟨A, B, c₀, O, hsp, hO, hcalm, hc₀, hins, ?_⟩
+  refine ⟨A, B, c₀, O, ⟨by unfold A; linarith, by unfold B; linarith⟩, hsp, hO,
+    hcalm, hc₀, hins, ?_⟩
   have h1 := (hsp.time hD.cont zero_le_one (show A ≤ A+(B-A)/4 by linarith)
     (show A+(B-A)/4 ≤ B-(B-A)/4 by linarith) (by linarith)).1
   have h2 : lo*((B-A)/2) ≤ prim f (B-(B-A)/4) - prim f (A+(B-A)/4) := by
@@ -115,5 +116,17 @@ theorem good_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
     _ ≤ θ*lo/2*(B-A) := by gcongr
     _ = θ*(lo*((B-A)/2)) := by ring
     _ ≤ _ := by gcongr
+
+theorem good_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
+    ∃ a lo hi : ℝ, a ≠ 0 ∧ 0 < lo ∧ 1 ≤ hi ∧ ∀ K θ : ℝ, 0 < K → 0 < θ → ∃ (A B c₀ : ℝ) (O : Set ℝ),
+      Spot f lo hi A B ∧ MeasurableSet O ∧ Calm g a A B O ∧ 0 < c₀ ∧
+      (∀ (n : ℕ) (X : Fin n → ℝ) (P : Bins), FreePartition P → lossOf f X P < c₀ →
+        ∀ e ∈ P, ∀ x ∈ Icc (A+(B-A)/4) (B-(B-A)/4), x ∈ Ico e.1 e.2 → A ≤ e.1 ∧ e.2 ≤ B) ∧
+      K*volume.real (O ∩ Icc A B) + (∫ x in A..B, (g x - a)^2) ≤
+        θ*(prim f (B-(B-A)/4) - prim f (A+(B-A)/4)) := by
+  obtain ⟨a, lo, hi, ha, hlo, hhi, h⟩ := inner_spot hD hne
+  refine ⟨a, lo, hi, ha, hlo, hhi, fun K θ hK hθ => ?_⟩
+  obtain ⟨A, B, c₀, O, -, h⟩ := h K θ hK hθ
+  exact ⟨A, B, c₀, O, h⟩
 
 end OracleCount.GridH1

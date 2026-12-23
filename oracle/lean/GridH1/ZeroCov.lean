@@ -143,15 +143,15 @@ theorem shell_rough (s : Shell f g lo hi u v a ρ) {p q i : ℕ} (hu : u ≤ (p:
     rw [e]; exact hr.2
 
 /-- The levels in a shell, given a bound R₀ for the scale 0. -/
-theorem cov_shell {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ, 0 ≤ A ∧
+theorem cov_shell_dens {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ, 0 ≤ A ∧
     ∀ (n G K : ℕ), 0 < G → 0 < n → ∀ τ : ℝ, 0 < τ → ∀ {f g : ℝ → ℝ}, Dens f g →
-    StrictMonoOn (prim f) (Icc 0 1) → ∀ {u v a ρ : ℝ}, Shell f g lo hi u v a ρ →
+    ∀ {u v a ρ : ℝ}, Shell f g lo hi u v a ρ →
     (n:ℝ)*a*ρ = τ^3 → ∀ {c R : ℝ}, 0 < c → 0 < R →
     (ρ/(lo*(c*n*(lo*a)/G^2)))^5 + hi*ρ^3*a^2/(lo^4*(c*(lo*a)/(G^2*n))) ≤ R^5 →
     Cov f g c n G K u v (A*(crowd n G (lo*a)*√(τ*R) + (1+log n)^3*K)) := by
   obtain ⟨A, hA, hpair⟩ := shell_pairs hlo hhi
   refine ⟨4*A+208*hi, by positivity, ?_⟩
-  intro n G K hG hn τ hτ f g hf hF u v a ρ s hnτ c R hc hR hRR
+  intro n G K hG hn τ hτ f g hf u v a ρ s hnτ c R hc hR hRR
   have := hf.prob
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hG' : (0:ℝ) < G := by exact_mod_cast hG
@@ -182,7 +182,7 @@ theorem cov_shell {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ, 0
   push Not at hτL
   let κ₁ (i : ℕ) := c*(lo*a)/(G^2*n)*32^i
   let κ₂ (i : ℕ) := c*n*(lo*a)/G^2*2^i
-  have hκ (i : ℕ) := hpair n G hG τ (by linarith) (by linarith) hf hF s hnτ
+  have hκ (i : ℕ) := hpair n G hG τ (by linarith) (by linarith) hf s hnτ
     (κ₁ := κ₁ i) (κ₂ := κ₂ i) (R := R*(1/2)^i) (by simp only [κ₁]; positivity)
     (by simp only [κ₂]; positivity) (by positivity) (by
       have e1 : (R*(1/2)^i)^5 = R^5*(1/32^i) := by
@@ -236,5 +236,15 @@ theorem cov_shell {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ, 0
     obtain ⟨h2, h3⟩ := Finset.mem_filter.mp hj
     obtain ⟨h4, h5, h6, h7⟩ := Finset.mem_filter.mp h2
     exact ⟨h5, by have := Finset.mem_range.mp h4; omega, h6, h7, shell_rough s h6 h7 h3⟩
+
+/-- The same with a strictly increasing distribution function. -/
+theorem cov_shell {lo hi : ℝ} (hlo : 0 < lo) (hhi : 1 ≤ hi) : ∃ A : ℝ, 0 ≤ A ∧
+    ∀ (n G K : ℕ), 0 < G → 0 < n → ∀ τ : ℝ, 0 < τ → ∀ {f g : ℝ → ℝ}, Dens f g →
+    StrictMonoOn (prim f) (Icc 0 1) → ∀ {u v a ρ : ℝ}, Shell f g lo hi u v a ρ →
+    (n:ℝ)*a*ρ = τ^3 → ∀ {c R : ℝ}, 0 < c → 0 < R →
+    (ρ/(lo*(c*n*(lo*a)/G^2)))^5 + hi*ρ^3*a^2/(lo^4*(c*(lo*a)/(G^2*n))) ≤ R^5 →
+    Cov f g c n G K u v (A*(crowd n G (lo*a)*√(τ*R) + (1+log n)^3*K)) := by
+  obtain ⟨A, hA, h⟩ := cov_shell_dens hlo hhi
+  exact ⟨A, hA, fun n G K hG hn τ hτ _ _ hf _ => h n G K hG hn τ hτ hf⟩
 
 end OracleCount.GridH1

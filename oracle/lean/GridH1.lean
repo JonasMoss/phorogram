@@ -2,6 +2,7 @@ module
 
 public import GridH1.CountOrder
 public import GridH1.ZeroOrder
+public import GridH1.SpotOrder
 
 /-! # Bins on grids, densities in H¹[0,1]
 
@@ -11,4 +12,8 @@ number of bins of an exact minimizer on the grid with G cells have order n^{4/15
 for all n, also for the uniform density.
 
 `grid_upper_zero` (ZeroOrder): the upper bound in mean for densities with zeros of power type, with
-exponents in (0,2). `grid_upper_power`: the same from a pointwise bound on the derivative. -/
+exponents in (0,2). `grid_upper_power`: the same from a pointwise bound on the derivative.
+
+`grid_lower_probability_all`, `grid_lower_mean` (SpotOrder): the lower bound for every density in
+H¹[0,1] that is not uniform, with no condition on the zeros. `grid_count_order_zero`: both bounds, for
+densities with zeros of power type, exponents in (0,2). -/

@@ -7,7 +7,8 @@ public import GridH1.FitError
 
 `activeAt p X B G a` are the grid cells e with p e at whose left end the drift is at most a. An
 observation with drift at most a/4 lies in such a cell, or its cell has a large fluctuation or much
-loss. The condition p marks the cells near a point where f' is close to its value at the centre. -/
+loss. The condition p marks the cells near a point where f' is close to its value at the centre. The
+density has to be bounded below only on an interval [A,B] that contains the marked cells. -/
 
 open MeasureTheory Set Real
 open scoped Classical
@@ -15,16 +16,16 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridH1
 open SharpRisk
-variable {f g : ℝ → ℝ} {lam hi : ℝ} {n G Q : ℕ} {X : Fin n → ℝ} {B : Bins} {allowed : ℝ → Prop}
-  {K : ℕ → ℝ} {p : ℕ → Prop}
+variable {f g : ℝ → ℝ} {lam hi A₀ B₀ : ℝ} {n G Q : ℕ} {X : Fin n → ℝ} {B : Bins}
+  {allowed : ℝ → Prop} {K : ℕ → ℝ} {p : ℕ → Prop}
 
 def activeAt (p : ℕ → Prop) (X : Fin n → ℝ) (B : Bins) (G : ℕ) (a : ℝ) : Finset ℕ :=
   (Finset.range G).filter fun e => p e ∧ |drift X B ((e:ℝ)/G)| ≤ a
 
-theorem cell_count (h : PosDens f g lam) (s : Spot f lam hi 0 1) (hX : CellSup f X G hi K)
-    (hK : ∀ e, 0 ≤ K e) (hn : 0 < n) {e : ℕ} (he : e < G) :
+theorem cell_count_spot (h : Dens f g) (s : Spot f lam hi A₀ B₀) (hX : CellSupOn f X G hi A₀ B₀ K)
+    (hK : ∀ e, 0 ≤ K e) (hn : 0 < n) (hG : 0 < G) {e : ℕ} (he : InSpot A₀ B₀ G e) :
     (gridCum X G (e+1):ℝ) - gridCum X G e ≤ hi*((n:ℝ)/G) + √(hi*K e)*√((n:ℝ)/G) := by
-  have hG' : (0:ℝ) < G := by exact_mod_cast (Nat.zero_le e).trans_lt he
+  have hG' : (0:ℝ) < G := by exact_mod_cast hG
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hhi := s.hi_pos
   have h1 := hX e he (((e+1:ℕ):ℝ)/G) ⟨div_lt_div_of_pos_right (by push_cast; linarith) hG', le_rfl⟩
@@ -36,11 +37,17 @@ theorem cell_count (h : PosDens f g lam) (s : Spot f lam hi 0 1) (hX : CellSup f
     (b := √(hi*K e)*√((n:ℝ)/G)) (by
     rw [mul_pow, sq_sqrt (by have := hK e; positivity), sq_sqrt (by positivity)]
     exact h1.trans (le_of_eq (by ring))) (by positivity)
-  have h4 := mul_le_mul_of_nonneg_left (cell_mass h s he).2 hn'.le
+  have h4 := mul_le_mul_of_nonneg_left (cell_mass_spot h s hG he).2 hn'.le
   have h5 : (n:ℝ)*(hi/G) = hi*((n:ℝ)/G) := by ring
   have h6 : gridTime f G (e+1) = prim f (((e+1:ℕ):ℝ)/G) := rfl
   rw [h6] at h4
   linarith [h3.2]
+
+theorem cell_count (h : PosDens f g lam) (s : Spot f lam hi 0 1) (hX : CellSup f X G hi K)
+    (hK : ∀ e, 0 ≤ K e) (hn : 0 < n) {e : ℕ} (he : e < G) :
+    (gridCum X G (e+1):ℝ) - gridCum X G e ≤ hi*((n:ℝ)/G) + √(hi*K e)*√((n:ℝ)/G) :=
+  have hG := (Nat.zero_le e).trans_lt he
+  cell_count_spot h.toDens s (hX.on hG le_rfl) hK hn hG (inSpot_unit he)
 
 /-- In a cell with large fluctuation the count is bounded by the fluctuation. -/
 private theorem heavy {s r k H : ℝ} (hs : 0 < s) (hr : 0 < r) (hrs : r^2 ≤ H*s^2) (hH : 1 ≤ H)
@@ -64,10 +71,11 @@ private theorem heavy {s r k H : ℝ} (hs : 0 < s) (hr : 0 < r) (hrs : r^2 ≤ H
   nlinarith [mul_le_mul_of_nonneg_left hz (show 0 ≤ H*s^2 by positivity)]
 
 /-- The observations of one cell. -/
-private theorem one_cell (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1 ≤ hi)
+private theorem one_cell (h : Dens f g) (sp : Spot f lam hi A₀ B₀) (hi1 : 1 ≤ hi)
     (hB : PartitionOn allowed B) (hn : 0 < n) (hG : 0 < G) (hQ : 0 < Q)
     (hQs : (Q:ℝ) ≤ hi*(n/G))
-    (hX : CellSup f X G hi K) (hK : ∀ e, 0 ≤ K e) {e : ℕ} (he : e < G) {N : ℕ}
+    (hX : CellSupOn f X G hi A₀ B₀ K) (hK : ∀ e, 0 ≤ K e) {e : ℕ} (hp : p e → InSpot A₀ B₀ G e)
+    {N : ℕ}
     (hN : (N:ℝ) ≤ (gridCum X G (e+1):ℝ) - gridCum X G e)
     (hw : 0 < N → p e ∧ ∃ x, (e:ℝ)/G ≤ x ∧ x < ((e+1:ℕ):ℝ)/G ∧ x < 1 ∧
       |drift X B x| ≤ √((n:ℝ)/G)*√(Q:ℝ)/4) :
@@ -83,10 +91,15 @@ private theorem one_cell (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1
   have hr0 : 0 < r := by positivity
   have hrr : (Q:ℝ) = r^2 := (sq_sqrt (by positivity)).symm
   have hrs : r^2 ≤ hi*s^2 := by rw [← hrr, ← hss]; exact hQs
-  have h1 := hN.trans (cell_count h sp hX hK hn he)
-  rw [hss, sqrt_sq hs0.le] at h1
   have hKe := hK e
   have hEe : 0 ≤ (n:ℝ)*cellErr f X B G e := mul_nonneg hn'.le (cellErr_nonneg f X B G e)
+  rcases Nat.eq_zero_or_pos N with h0 | h0
+  · have : (0:ℝ) ≤ if p e ∧ |drift X B ((e:ℝ)/G)| ≤ s*r then 1 else 0 := by split <;> norm_num
+    rw [h0]; push_cast; positivity
+  have he := hp (hw h0).1
+  have heG := he.lt hG sp.right
+  have h1 := hN.trans (cell_count_spot h sp hX hK hn hG he)
+  rw [hss, sqrt_sq hs0.le] at h1
   have t1 : 0 ≤ 64*hi*K e/Q := by positivity
   have t2 : 0 ≤ 64*(n*cellErr f X B G e)/Q := by positivity
   set I : ℝ := if p e ∧ |drift X B ((e:ℝ)/G)| ≤ s*r then 1 else 0 with hI
@@ -110,9 +123,7 @@ private theorem one_cell (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1
         (N:ℝ) ≤ 2*hi*s^2*(64*hi*K e/Q + 64*(n*cellErr f X B G e)/Q + I) := by
       nlinarith [mul_le_mul_of_nonneg_left hh hhs.le]
     rcases le_or_gt ((n:ℝ)*cellErr f X B G e) (Q/64) with hq | hq
-    · rcases Nat.eq_zero_or_pos N with h0 | h0
-      · rw [h0]; push_cast; positivity
-      obtain ⟨hpe, x, hx1, hx2, hx3, hxd⟩ := hw h0
+    · obtain ⟨hpe, x, hx1, hx2, hx3, hxd⟩ := hw h0
       have hsub := drift_part hB h.cont X (by positivity) hx1 hx3.le
       have hloc : |(n:ℝ)*leftCDF X x - n*prim f x -
           (n*leftCDF X ((e:ℝ)/G) - n*prim f ((e:ℝ)/G))| ≤ s*r/8 := by
@@ -152,10 +163,11 @@ private theorem one_cell (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1
       _ ≤ 2*hi*s^2*(64*hi*K e/Q) + _ := le_add_of_nonneg_right h5
       _ = _ := by ring
 
-theorem active_count (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1 ≤ hi)
+theorem active_count_spot (h : Dens f g) (sp : Spot f lam hi A₀ B₀) (hi1 : 1 ≤ hi)
     (hB : PartitionOn allowed B) (hn : 0 < n) (hG : 0 < G) (hQ : 0 < Q)
     (hQs : (Q:ℝ) ≤ hi*(n/G))
-    (hX : CellSup f X G hi K) (hK : ∀ e, 0 ≤ K e) (hx : ∀ i, X i ∈ Ioo (0:ℝ) 1) :
+    (hX : CellSupOn f X G hi A₀ B₀ K) (hK : ∀ e, 0 ≤ K e) (hx : ∀ i, X i ∈ Ioo (0:ℝ) 1)
+    (hp : ∀ e, p e → InSpot A₀ B₀ G e) :
     ((Finset.univ.filter fun i : Fin n => p ⌊X i*G⌋₊ ∧
       |drift X B (X i)| ≤ √((n:ℝ)/G)*√(Q:ℝ)/4).card:ℝ) ≤
       2*hi*((n:ℝ)/G)*(64*hi*(∑ e ∈ Finset.range G, K e)/Q + 64*(n*lossOf f X B)/Q +
@@ -190,8 +202,8 @@ theorem active_count (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1 ≤
         exact absurd (Finset.mem_filter.mp hi').2 h3.not_gt
     have : ((N e:ℝ) + gridCum X G e) ≤ gridCum X G (e+1) := by exact_mod_cast h1
     linarith
-  have hcell (e : ℕ) (he : e ∈ Finset.range G) := one_cell (p := p) h sp hi1 hB hn hG hQ hQs hX hK
-    (Finset.mem_range.mp he) (hN e) (fun h0 => by
+  have hcell (e : ℕ) (_ : e ∈ Finset.range G) := one_cell (p := p) h sp hi1 hB hn hG hQ hQs hX hK
+    (hp e) (hN e) (fun h0 => by
       obtain ⟨i, hi⟩ := Finset.card_pos.mp h0
       obtain ⟨hiS, hie⟩ := Finset.mem_filter.mp hi
       obtain ⟨hip, hid⟩ := (Finset.mem_filter.mp hiS).2
@@ -212,5 +224,28 @@ theorem active_count (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1 ≤
   rw [Finset.card_filter]
   push_cast
   rfl
+
+theorem active_count (h : PosDens f g lam) (sp : Spot f lam hi 0 1) (hi1 : 1 ≤ hi)
+    (hB : PartitionOn allowed B) (hn : 0 < n) (hG : 0 < G) (hQ : 0 < Q)
+    (hQs : (Q:ℝ) ≤ hi*(n/G))
+    (hX : CellSup f X G hi K) (hK : ∀ e, 0 ≤ K e) (hx : ∀ i, X i ∈ Ioo (0:ℝ) 1) :
+    ((Finset.univ.filter fun i : Fin n => p ⌊X i*G⌋₊ ∧
+      |drift X B (X i)| ≤ √((n:ℝ)/G)*√(Q:ℝ)/4).card:ℝ) ≤
+      2*hi*((n:ℝ)/G)*(64*hi*(∑ e ∈ Finset.range G, K e)/Q + 64*(n*lossOf f X B)/Q +
+        (activeAt p X B G (√((n:ℝ)/G)*√(Q:ℝ))).card) := by
+  have hG' : (0:ℝ) < G := by exact_mod_cast hG
+  have h1 := active_count_spot (p := fun e => p e ∧ e < G) h.toDens sp hi1 hB hn hG hQ hQs
+    (hX.on hG le_rfl) hK hx fun e he => inSpot_unit he.2
+  have e1 : activeAt (fun e => p e ∧ e < G) X B G (√((n:ℝ)/G)*√(Q:ℝ)) =
+      activeAt p X B G (√((n:ℝ)/G)*√(Q:ℝ)) := by
+    ext e
+    simp only [activeAt, Finset.mem_filter, Finset.mem_range]
+    tauto
+  rw [e1] at h1
+  refine le_trans ?_ h1
+  exact_mod_cast Finset.card_le_card fun i hi => by
+    obtain ⟨-, h2, h3⟩ := Finset.mem_filter.mp hi
+    refine Finset.mem_filter.mpr ⟨Finset.mem_univ _, ⟨h2, ?_⟩, h3⟩
+    exact (Nat.floor_lt (mul_nonneg (hx i).1.le hG'.le)).mpr (by nlinarith [(hx i).2])
 
 end OracleCount.GridH1

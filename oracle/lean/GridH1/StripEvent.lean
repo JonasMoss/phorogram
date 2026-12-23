@@ -53,15 +53,17 @@ theorem cheap_event (hD : Dens f g) {c₀ : ℝ} (hc₀ : 0 < c₀) {δ : ℝ} (
     exact lt_of_mul_lt_mul_left ((h1.trans hl).trans_lt hX) hn'.le
 
 set_option maxHeartbeats 400000 in
-theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
-    ∃ (a : ℝ) (p : ℕ → ℕ → Prop) (c D : ℝ), a ≠ 0 ∧ 0 < c ∧ 1 ≤ D ∧ ∀ δ' > 0, ∀ᶠ n : ℕ in atTop,
+theorem strip_spot (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
+    ∃ (a lo hi A B : ℝ) (O : Set ℝ) (c D : ℝ), a ≠ 0 ∧ 0 < A ∧ B < 1 ∧ 1 ≤ hi ∧
+      Spot f lo hi A B ∧ 0 < c ∧ 1 ≤ D ∧ ∀ δ' > 0, ∀ᶠ n : ℕ in atTop,
       ∀ G : ℕ, D*(n:ℝ)^(1/3:ℝ) ≤ G → ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
       (iidLaw (densLaw f) n).real Eᶜ ≤ δ' ∧ ∀ X ∈ E, ∀ P, GridFit f X G P →
-        (∀ l r e Q : ℕ, ((l:ℝ)/G, (r:ℝ)/G) ∈ P → p G e → 2 ≤ Q → l+Q ≤ e → e+Q ≤ r →
-          NearSlope g a ((l:ℝ)/G) ((r:ℝ)/G)) ∧
+        (∀ l r e Q : ℕ, ((l:ℝ)/G, (r:ℝ)/G) ∈ P → SpotAt A B O G e → 2 ≤ Q → l+Q ≤ e → e+Q ≤ r →
+          (A ≤ (l:ℝ)/G ∧ (r:ℝ)/G ≤ B) ∧ NearSlope g a ((l:ℝ)/G) ((r:ℝ)/G)) ∧
         ∀ b : ℝ, D ≤ b → b ≤ (n:ℝ)^(1/3:ℝ) → c*b*((n:ℝ)^(1/3:ℝ))^2 ≤
-          ((Finset.univ.filter fun i : Fin n => p G ⌊X i*G⌋₊ ∧ |drift X P (X i)| ≤ b).card:ℝ) := by
-  obtain ⟨a, lo, hi, ha, hlo, hhi1, hspot⟩ := good_spot hD hne
+          ((Finset.univ.filter fun i : Fin n => SpotAt A B O G ⌊X i*G⌋₊ ∧
+            |drift X P (X i)| ≤ b).card:ℝ) := by
+  obtain ⟨a, lo, hi, ha, hlo, hhi1, hspot⟩ := inner_spot hD hne
   have hhi : 0 < hi := by linarith
   obtain ⟨A₀, η, β, δ₁, hA₀, hη, hβ, hδ₁, hblock⟩ := block_off
   obtain ⟨L₁, hw₁, hL₁⟩ := exists_wide (H := A₀+130+2) ha hhi1 (by linarith)
@@ -83,7 +85,7 @@ theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
   have hδ : 0 < δ := lt_min hδ₁ one_pos
   let W := 2*(8*L+2*(8*L+2*d))
   have hW : 0 < W := by positivity
-  obtain ⟨A, B, c₀, O, sp, hO, hcalm, hc₀, hins, hdisc⟩ := hspot (hi/(δ*d)) (q/(128*W))
+  obtain ⟨A, B, c₀, O, ⟨hA0, hB1⟩, sp, hO, hcalm, hc₀, hins, hdisc⟩ := hspot (hi/(δ*d)) (q/(128*W))
     (by positivity) (by positivity)
   let σ := prim f (B-(B-A)/4) - prim f (A+(B-A)/4)
   have hAB := sp.lt
@@ -105,7 +107,7 @@ theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
   have hDhi : hi ≤ D := (le_max_left _ _).trans (le_max_right _ _)
   have hDρ : 4/ρ ≤ D := (le_max_left _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
   have hDκ : 2/κ ≤ D := (le_max_right _ _).trans ((le_max_right _ _).trans (le_max_right _ _))
-  refine ⟨a, SpotAt A B O, q*σ/(128*W)*(κ/2)*β*√d, D, ha,
+  refine ⟨a, lo, hi, A, B, O, q*σ/(128*W)*(κ/2)*β*√d, D, ha, hA0, hB1, hhi1, sp,
     by have := sqrt_pos.mpr hd; positivity, by linarith, fun δ' hδ' => ?_⟩
   have ht : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num : (0:ℝ) < 1/3)).comp tendsto_natCast_atTop_atTop
@@ -178,7 +180,8 @@ theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
     by_contra hno; exact hXZ (hZ hno)
   have hloss := hE₀' X hX₀ P hP
   refine ⟨fun l r e Q he hp hQ hl hr =>
-    hp.near hD hcalm hG0 (hins n X P hP.1.free hloss) he hQ hl hr, fun b hb hbT => ?_⟩
+    ⟨hp.inside hG0 (hins n X P hP.1.free hloss) he hQ hl hr,
+      hp.near hD hcalm hG0 (hins n X P hP.1.free hloss) he hQ hl hr⟩, fun b hb hbT => ?_⟩
   have hosc := hE₂' _ hX₂
   rw [sub_zero] at hosc
   have hg : ∀ s ∈ Icc (0:ℝ) T, ∀ t ∈ Icc (0:ℝ) T,
@@ -212,5 +215,20 @@ theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
   have hb0 : 0 < b := by linarith
   have h6 : 0 ≤ (κ*b/2)*(β*T*√d) := by positivity
   refine le_trans (le_of_eq (by ring)) (mul_le_mul_of_nonneg_right h5 h6)
+
+theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
+    ∃ (a : ℝ) (p : ℕ → ℕ → Prop) (c D : ℝ), a ≠ 0 ∧ 0 < c ∧ 1 ≤ D ∧ ∀ δ' > 0, ∀ᶠ n : ℕ in atTop,
+      ∀ G : ℕ, D*(n:ℝ)^(1/3:ℝ) ≤ G → ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
+      (iidLaw (densLaw f) n).real Eᶜ ≤ δ' ∧ ∀ X ∈ E, ∀ P, GridFit f X G P →
+        (∀ l r e Q : ℕ, ((l:ℝ)/G, (r:ℝ)/G) ∈ P → p G e → 2 ≤ Q → l+Q ≤ e → e+Q ≤ r →
+          NearSlope g a ((l:ℝ)/G) ((r:ℝ)/G)) ∧
+        ∀ b : ℝ, D ≤ b → b ≤ (n:ℝ)^(1/3:ℝ) → c*b*((n:ℝ)^(1/3:ℝ))^2 ≤
+          ((Finset.univ.filter fun i : Fin n => p G ⌊X i*G⌋₊ ∧ |drift X P (X i)| ≤ b).card:ℝ) := by
+  obtain ⟨a, _, _, A, B, O, c, D, ha, _, _, _, _, hc, hD1, h⟩ := strip_spot hD hne
+  refine ⟨a, SpotAt A B O, c, D, ha, hc, hD1, fun δ' hδ' => ?_⟩
+  filter_upwards [h δ' hδ'] with n hn G hG
+  obtain ⟨E, h1, h2, h3⟩ := hn G hG
+  exact ⟨E, h1, h2, fun X hX P hP => ⟨fun l r e Q he hp hQ hl hr =>
+    ((h3 X hX P hP).1 l r e Q he hp hQ hl hr).2, (h3 X hX P hP).2⟩⟩
 
 end OracleCount.GridH1

@@ -2,11 +2,13 @@ module
 
 public import GridH1.Active
 public import GridH1.ChargeBound
+public import GridH1.SpotCount
 
 /-! # Grid points with small drift are rewarded
 
 A grid point with small drift is a rewarded point of its bin, unless it is within Q of an end or of
-the middle of the bin, or a window of Q cells next to it carries much loss. -/
+the middle of the bin, or a window of Q cells next to it carries much loss. For a density with
+zeros this holds for the bins whose cells lie between a₀ and b₀. -/
 
 open MeasureTheory Set Real
 open scoped Classical
@@ -44,17 +46,26 @@ theorem fitErr_bin {n G : ℕ} {X : Fin n → ℝ} (s : GridSeq B G m k) (h : Pa
   field_simp
 
 /-- The bridge of a bin is minus the drift. -/
+theorem bridge_drift_spot {n G : ℕ} {X : Fin n → ℝ} (s : GridSeq B G m k)
+    (h : PartitionOn allowed B) (hG : 0 < G) (hn : 0 < n) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1)
+    (hC : Counted f G X) {i : ℕ}
+    (hi : i < m) (dir : Bool) {y : ℕ} (h0 : 0 < y) (hy : y < k (i+1)-k i) :
+    bridge dir (binRate X G (k i) (k (i+1))) y (countIn (dirCell (gridTime f G) dir
+      (if dir then k i else k (i+1)) 0 y) (times f X)) =
+    -drift X B (((if dir then k i+y else k (i+1)-y : ℕ):ℝ)/G) := by
+  have h1 := bridge_counted hC hn hG dir h0 hy
+  unfold binRate
+  rw [h1, drift, h.integral_eq_fittedCDF (fun j => (hX j).1.le) (s.mem i hi)
+    ⟨grid_le G (by split <;> omega), grid_le G (by split <;> omega)⟩]
+  ring
+
 theorem bridge_drift (hf : PosDens f g lam) {n G : ℕ} {X : Fin n → ℝ} (s : GridSeq B G m k)
     (h : PartitionOn allowed B) (hG : 0 < G) (hn : 0 < n) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) {i : ℕ}
     (hi : i < m) (dir : Bool) {y : ℕ} (h0 : 0 < y) (hy : y < k (i+1)-k i) :
     bridge dir (binRate X G (k i) (k (i+1))) y (countIn (dirCell (gridTime f G) dir
       (if dir then k i else k (i+1)) 0 y) (times f X)) =
-    -drift X B (((if dir then k i+y else k (i+1)-y : ℕ):ℝ)/G) := by
-  have h1 := bridge_fit hf X hn hG dir h0 hy
-  unfold binRate
-  rw [h1, drift, h.integral_eq_fittedCDF (fun j => (hX j).1.le) (s.mem i hi)
-    ⟨grid_le G (by split <;> omega), grid_le G (by split <;> omega)⟩]
-  ring
+    -drift X B (((if dir then k i+y else k (i+1)-y : ℕ):ℝ)/G) :=
+  bridge_drift_spot s h hG hn hX (fun _ _ hab => gridTime_count hf X G hab) hi dir h0 hy
 
 /-- The expected counts stay close to the chord for Q cells, if the window has little loss. -/
 theorem rate_close {n G : ℕ} {X : Fin n → ℝ} (s : GridSeq B G m k) (h : PartitionOn allowed B)
@@ -119,10 +130,11 @@ theorem edge_cases {Q e i : ℕ} {k : ℕ → ℕ} (h1 : k i ≤ e) (h2 : e < k 
     by omega⟩)
 
 /-- One grid point with small drift. -/
-theorem active_point (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
-    (hτ : d.τ = gridTime f d.G) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
-    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (s : GridSeq B d.G m k) (h : PartitionOn allowed B) {i e : ℕ}
-    (hi : i < m) (h1 : k i ≤ e) (h2 : e < k (i+1)) (hE : e ∉ edgeSet d.Q k i)
+theorem active_point_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {a₀ b₀ : ℕ}
+    (hτ : Agrees f d.G d.τ a₀ b₀) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
+    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hC : Counted f d.G X) (s : GridSeq B d.G m k)
+    (h : PartitionOn allowed B) {i e : ℕ} (hi : i < m) (ha₀ : a₀ ≤ k i) (hb₀ : k (i+1) ≤ b₀)
+    (h1 : k i ≤ e) (h2 : e < k (i+1)) (hE : e ∉ edgeSet d.Q k i)
     (h3 : e ∉ steepAt f X B d.G d.Q)
     (h4 : e ∉ (steepAt f X B d.G d.Q).image fun e => e+d.Q)
     (ha : |drift X B ((e:ℝ)/d.G)| ≤ d.a) :
@@ -133,8 +145,9 @@ theorem active_point (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
   obtain ⟨k1, k2, k3⟩ := edge_cases h1 h2 hE
   rcases k3 with k3 | k3
   · refine Or.inl (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, k3, ?_, ?_⟩)
-    · have hb := bridge_drift hf s h hG hn hX hi true (y := e-k i) (by omega) (by omega)
-      rw [hτ, hb, abs_neg]
+    · have hb := bridge_drift_spot (f := f) s h hG hn hX hC hi true (y := e-k i)
+        (by omega) (by omega)
+      rw [hτ.cell ha₀ hb₀ true (Nat.zero_le _) (by omega) (by omega), hb, abs_neg]
       simp only [ite_true]
       rwa [show k i+(e-k i) = e by omega]
     · intro j hj
@@ -143,12 +156,13 @@ theorem active_point (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
       rw [← hda] at hr
       push_cast at hr
       rw [add_sub_cancel_left] at hr
-      rw [hτ]
       simp only [ite_true, dirRate]
-      rwa [show k i+(e-k i+j) = e+j by omega, show k i+(e-k i) = e by omega]
+      rwa [show k i+(e-k i+j) = e+j by omega, show k i+(e-k i) = e by omega,
+        hτ (e+j) (by omega) (by omega), hτ e (by omega) (by omega)]
   · refine Or.inr (Finset.mem_filter.mpr ⟨Finset.mem_range.mpr (by omega), by omega, k3, ?_, ?_⟩)
-    · have hb := bridge_drift hf s h hG hn hX hi false (y := k (i+1)-e) (by omega) (by omega)
-      rw [hτ, hb, abs_neg]
+    · have hb := bridge_drift_spot (f := f) s h hG hn hX hC hi false (y := k (i+1)-e)
+        (by omega) (by omega)
+      rw [hτ.cell ha₀ hb₀ false (Nat.zero_le _) (by omega) (by omega), hb, abs_neg]
       simp only [Bool.false_eq_true, ite_false]
       rwa [show k (i+1)-(k (i+1)-e) = e by omega]
     · intro j hj
@@ -157,16 +171,31 @@ theorem active_point (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
       have hr := rate_close s h hf.cont hG hn hi (c := e-d.Q) (Q := d.Q) (by omega) (by omega) hc
         (e := e-j) (e' := e) (by omega) (by omega) (by omega) hQ
       rw [← hda, Nat.cast_sub (show j ≤ e by omega), sub_sub_cancel] at hr
-      rw [hτ]
       simp only [Bool.false_eq_true, ite_false, dirRate]
-      rwa [show k (i+1)-(k (i+1)-e+j) = e-j by omega, show k (i+1)-(k (i+1)-e) = e by omega]
+      rwa [show k (i+1)-(k (i+1)-e+j) = e-j by omega, show k (i+1)-(k (i+1)-e) = e by omega,
+        hτ (e-j) (by omega) (by omega), hτ e (by omega) (by omega)]
 
-/-- **Grid points with small drift are rewarded**, up to the edges and the steep windows. -/
-theorem active_rewarded (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
+theorem active_point (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
     (hτ : d.τ = gridTime f d.G) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
-    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (s : GridSeq B d.G m k) (h : PartitionOn allowed B)
-    {p : ℕ → Prop} {N : ℕ → ℕ → Prop}
-    (hN : ∀ i < m, ∀ e, p e → k i+d.Q ≤ e → e+d.Q ≤ k (i+1) → N (k i) (k (i+1))) :
+    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (s : GridSeq B d.G m k) (h : PartitionOn allowed B) {i e : ℕ}
+    (hi : i < m) (h1 : k i ≤ e) (h2 : e < k (i+1)) (hE : e ∉ edgeSet d.Q k i)
+    (h3 : e ∉ steepAt f X B d.G d.Q)
+    (h4 : e ∉ (steepAt f X B d.G d.Q).image fun e => e+d.Q)
+    (ha : |drift X B ((e:ℝ)/d.G)| ≤ d.a) :
+    e-k i ∈ nearSet d X (times f X) k true i ∨ k (i+1)-e ∈ nearSet d X (times f X) k false i := by
+  have hC : Counted f d.G X := fun a b hab => gridTime_count hf X d.G hab
+  refine active_point_spot hf.toDens hd (a₀ := 0) (b₀ := d.G) (fun a _ _ => by rw [hτ]) hda hX
+    hC s h hi (Nat.zero_le _) ?_ h1 h2 hE h3 h4 ha
+  have := s.le_of_le (show i+1 ≤ m by omega) le_rfl
+  rwa [s.last] at this
+
+/-- `active_rewarded` for the bins between a₀ and b₀. -/
+theorem active_rewarded_spot (hf : Dens f g) {d : Walker} (hd : d.Good lam hi) {a₀ b₀ : ℕ}
+    (hτ : Agrees f d.G d.τ a₀ b₀) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
+    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hC : Counted f d.G X) (s : GridSeq B d.G m k)
+    (h : PartitionOn allowed B) {p : ℕ → Prop} {N : ℕ → ℕ → Prop}
+    (hN : ∀ i < m, ∀ e, p e → k i+d.Q ≤ e → e+d.Q ≤ k (i+1) →
+      N (k i) (k (i+1)) ∧ a₀ ≤ k i ∧ k (i+1) ≤ b₀) :
     ((activeAt p X B d.G d.a).card:ℝ) ≤ rewarded d N X (times f X) m k true +
       rewarded d N X (times f X) m k false + 6*d.Q*m + 2*(d.Q*(d.n*lossOf f X B)) := by
   have hG := hd.clock.gpos
@@ -194,9 +223,9 @@ theorem active_rewarded (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
     obtain ⟨hnC, hnW⟩ := not_or.mp (fun hh => hnP (Finset.mem_union.mpr hh))
     obtain ⟨hnC1, hnC2⟩ := not_or.mp (fun hh => hnC (Finset.mem_union.mpr hh))
     obtain ⟨k1, k2, -⟩ := edge_cases h1 h2 hnW
-    have hNi := hN i hi e hp k1 k2.le
+    obtain ⟨hNi, ha₀, hb₀⟩ := hN i hi e hp k1 k2.le
     have hCe (dir) : C dir i = nearSet d X (times f X) k dir i := ite_eq_left hNi
-    rcases active_point hf hd hτ hda hX s h hi h1 h2 hnW hnS1 hnS2 he2 with h5 | h5
+    rcases active_point_spot hf hd hτ hda hX hC s h hi ha₀ hb₀ h1 h2 hnW hnS1 hnS2 he2 with h5 | h5
     · exact hnC1 (Finset.mem_image.mpr ⟨_, (hCe true).symm ▸ h5, by omega⟩)
     · exact hnC2 (Finset.mem_image.mpr ⟨_, (hCe false).symm ▸ h5, by omega⟩)
   have hC (dir : Bool) : ∑ i ∈ Finset.range m, (C dir i).card =
@@ -222,5 +251,19 @@ theorem active_rewarded (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
       rewarded d N X (times f X) m k false + 6*d.Q*m + (St.card+St.card) := by
     exact_mod_cast hfin.trans (Nat.add_le_add_right hUc _)
   linarith
+
+/-- **Grid points with small drift are rewarded**, up to the edges and the steep windows. -/
+theorem active_rewarded (hf : PosDens f g lam) {d : Walker} (hd : d.Good lam hi)
+    (hτ : d.τ = gridTime f d.G) (hda : d.a = √((d.n:ℝ)/d.G)*√(d.Q:ℝ)) {X : Fin d.n → ℝ}
+    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (s : GridSeq B d.G m k) (h : PartitionOn allowed B)
+    {p : ℕ → Prop} {N : ℕ → ℕ → Prop}
+    (hN : ∀ i < m, ∀ e, p e → k i+d.Q ≤ e → e+d.Q ≤ k (i+1) → N (k i) (k (i+1))) :
+    ((activeAt p X B d.G d.a).card:ℝ) ≤ rewarded d N X (times f X) m k true +
+      rewarded d N X (times f X) m k false + 6*d.Q*m + 2*(d.Q*(d.n*lossOf f X B)) := by
+  have hC : Counted f d.G X := fun a b hab => gridTime_count hf X d.G hab
+  refine active_rewarded_spot hf.toDens hd (a₀ := 0) (b₀ := d.G) (fun a _ _ => by rw [hτ]) hda hX
+    hC s h fun i hi e h1 h2 h3 => ⟨hN i hi e h1 h2 h3, Nat.zero_le _, ?_⟩
+  have := s.le_of_le (show i+1 ≤ m by omega) le_rfl
+  rwa [s.last] at this
 
 end OracleCount.GridH1
