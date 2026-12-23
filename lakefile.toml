@@ -144,3 +144,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "PhiFinite"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Intrinsic"
+srcDir = "oracle/lean"
