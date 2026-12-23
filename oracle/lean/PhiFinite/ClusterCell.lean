@@ -29,9 +29,10 @@ open SharpCount.Mesh hiding psum
 
 /-! ### Definitions -/
 
-/-- The oscillation of the path over the 4m steps after u. -/
+/-- A bound for the oscillation of the path over the 4m steps after u: twice the greatest distance
+from the start, on the scale √m. -/
 def cellOsc (m u : ℕ) (g : ℕ → ℝ) : ℝ :=
-  (Finset.Icc u (u+4*m)).sup' ⟨u, Finset.mem_Icc.2 ⟨le_rfl, Nat.le_add_right _ _⟩⟩
+  2 * (Finset.Icc u (u+4*m)).sup' ⟨u, Finset.mem_Icc.2 ⟨le_rfl, Nat.le_add_right _ _⟩⟩
     (fun l => |psum g l - psum g u|) / √m
 
 /-- The coarse walk to the left. -/
@@ -116,16 +117,27 @@ theorem drift_left {m u j : ℕ} (h : m*j ≤ u) (μ s : ℝ) (g : ℕ → ℝ) 
 /-! ### The oscillation -/
 
 theorem cellOsc_nonneg (m u : ℕ) (g : ℕ → ℝ) : 0 ≤ cellOsc m u g := by
-  refine div_nonneg ?_ (Real.sqrt_nonneg _)
+  refine div_nonneg (mul_nonneg zero_le_two ?_) (Real.sqrt_nonneg _)
   exact (abs_nonneg _).trans (Finset.le_sup' (fun l => |psum g l - psum g u|)
     (Finset.mem_Icc.2 ⟨le_rfl, Nat.le_add_right u (4*m)⟩))
 
+/-- The path between two of the 4m+1 points. -/
+theorem cellOsc_le {m u l l' : ℕ} {g : ℕ → ℝ} (h1 : u ≤ l) (h2 : l ≤ u+4*m) (h3 : u ≤ l')
+    (h4 : l' ≤ u+4*m) (hm : 0 < m) : |psum g l - psum g l'| ≤ cellOsc m u g * √m := by
+  have hr : 0 < √(m:ℝ) := Real.sqrt_pos.mpr (by exact_mod_cast hm)
+  rw [cellOsc, div_mul_cancel₀ _ hr.ne']
+  have h5 := Finset.le_sup' (fun l => |psum g l - psum g u|) (Finset.mem_Icc.2 ⟨h1, h2⟩)
+  have h6 := Finset.le_sup' (fun l => |psum g l - psum g u|) (Finset.mem_Icc.2 ⟨h3, h4⟩)
+  have h7 := abs_sub_le (psum g l) (psum g u) (psum g l')
+  rw [abs_sub_comm (psum g u)] at h7
+  linarith
+
 /-- A walk of 4m steps leaves a band. -/
-def Wide (m r : ℕ) : Set (ℕ → ℝ) := {g | ∃ d ≤ 4*m, ((r:ℝ)-1/2)*√m < |psum g d|}
+def Wide (m r : ℕ) : Set (ℕ → ℝ) := {g | ∃ d ≤ 4*m, ((r:ℝ)-1/2)/2*√m < |psum g d|}
 
 theorem Wide_sig (m r : ℕ) : MeasurableSet[sig (Iio (4*m))] (Wide m r) := by
   have e : Wide m r = {g | ∀ d, d ≤ 4*m →
-      g ∈ {g | 0 ≤ ((r:ℝ)-1/2)*√m + -|psum g d|}}ᶜ := by
+      g ∈ {g | 0 ≤ ((r:ℝ)-1/2)/2*√m + -|psum g d|}}ᶜ := by
     ext g
     simp only [Wide, mem_ofPred_eq, mem_compl_iff, not_forall, not_le, exists_prop]
     refine exists_congr fun d => and_congr_right fun _ => ?_
@@ -147,49 +159,48 @@ theorem Wide_osc {m u r : ℕ} (hm : 0 < m) {g : ℕ → ℝ} (h : r ≤ cellOsc
   rw [Nat.add_sub_cancel' h2.1] at h3
   simp only [drift, zero_mul, zero_add] at h3
   rw [h3, add_sub_cancel_left] at h
-  refine lt_of_lt_of_le ?_ h
-  gcongr; linarith
+  linarith
 
 /-- Large oscillations are rare. -/
 theorem wide_prob : ∃ C : ℝ, 0 < C ∧ ∀ m r : ℕ, 0 < m →
     gaussLaw.real (Wide m r) ≤ C/(1+(r:ℝ))^5 := by
   have he : 1 ≤ Real.exp 1 := Real.one_le_exp zero_le_one
-  refine ⟨4*(8*(6*32^3*Real.exp 1)), by positivity, fun m r hm => ?_⟩
+  refine ⟨4*(8*(6*128^3*Real.exp 1)), by positivity, fun m r hm => ?_⟩
   rw [le_div_iff₀ (by positivity)]
   rcases Nat.eq_zero_or_pos r with rfl | hr
   · have := measureReal_le_one (μ := gaussLaw) (s := Wide m 0)
     simp only [Nat.cast_zero, add_zero, one_pow, mul_one]; linarith
   have hr' : (1:ℝ) ≤ r := by exact_mod_cast hr
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
-  have h1 := walk_max (t := ((r:ℝ)-1/2)*√m) (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (4*m)
-  have h2 : -(((r:ℝ)-1/2)*√m)^2/(2*((4*m:ℕ):ℝ)) ≤ -((r:ℝ)^2/32) := by
+  have h1 := walk_max (t := ((r:ℝ)-1/2)/2*√m) (mul_nonneg (by linarith) (Real.sqrt_nonneg _)) (4*m)
+  have h2 : -(((r:ℝ)-1/2)/2*√m)^2/(2*((4*m:ℕ):ℝ)) ≤ -((r:ℝ)^2/128) := by
     rw [mul_pow, Real.sq_sqrt hm'.le]
     push_cast
-    have : -(((r:ℝ)-1/2)^2*m)/(2*(4*m)) = -(((r:ℝ)-1/2)^2/8) := by field_simp; ring
+    have : -((((r:ℝ)-1/2)/2)^2*m)/(2*(4*m)) = -(((r:ℝ)-1/2)^2/32) := by field_simp; ring
     rw [this]
     nlinarith
-  have h3 : gaussLaw.real (Wide m r) ≤ 4*Real.exp (-((r:ℝ)^2/32)) :=
+  have h3 : gaussLaw.real (Wide m r) ≤ 4*Real.exp (-((r:ℝ)^2/128)) :=
     h1.trans (by gcongr)
   have h4 : (1+(r:ℝ))^5 ≤ 8*(1+(r:ℝ)^2)^3 := by
     calc (1+(r:ℝ))^5 ≤ (1+(r:ℝ))^6 := pow_le_pow_right₀ (by linarith) (by norm_num)
       _ = ((1+(r:ℝ))^2)^3 := by ring
       _ ≤ (2*(1+(r:ℝ)^2))^3 := by gcongr; nlinarith [sq_nonneg ((r:ℝ)-1)]
       _ = _ := by ring
-  have h5 : (1+(r:ℝ)^2)^3 ≤ 6*32^3*(Real.exp 1*Real.exp ((r:ℝ)^2/32)) := by
-    have h6 := Real.pow_div_factorial_le_exp ((1+(r:ℝ)^2)/32) (by positivity) 3
-    have h7 : Real.exp ((1+(r:ℝ)^2)/32) ≤ Real.exp 1*Real.exp ((r:ℝ)^2/32) := by
+  have h5 : (1+(r:ℝ)^2)^3 ≤ 6*128^3*(Real.exp 1*Real.exp ((r:ℝ)^2/128)) := by
+    have h6 := Real.pow_div_factorial_le_exp ((1+(r:ℝ)^2)/128) (by positivity) 3
+    have h7 : Real.exp ((1+(r:ℝ)^2)/128) ≤ Real.exp 1*Real.exp ((r:ℝ)^2/128) := by
       rw [← Real.exp_add]; gcongr; linarith
-    have h8 : ((1+(r:ℝ)^2)/32)^3/(Nat.factorial 3 : ℕ) = (1+(r:ℝ)^2)^3/(6*32^3) := by
+    have h8 : ((1+(r:ℝ)^2)/128)^3/(Nat.factorial 3 : ℕ) = (1+(r:ℝ)^2)^3/(6*128^3) := by
       rw [show Nat.factorial 3 = 6 from rfl]; push_cast; ring
     rw [h8, div_le_iff₀ (by positivity)] at h6
     linarith
-  have h9 : Real.exp (-((r:ℝ)^2/32))*Real.exp ((r:ℝ)^2/32) = 1 := by
+  have h9 : Real.exp (-((r:ℝ)^2/128))*Real.exp ((r:ℝ)^2/128) = 1 := by
     rw [← Real.exp_add, neg_add_cancel, Real.exp_zero]
-  calc _ ≤ 4*Real.exp (-((r:ℝ)^2/32))*
-        (8*(6*32^3*(Real.exp 1*Real.exp ((r:ℝ)^2/32)))) := by
+  calc _ ≤ 4*Real.exp (-((r:ℝ)^2/128))*
+        (8*(6*128^3*(Real.exp 1*Real.exp ((r:ℝ)^2/128)))) := by
         gcongr; exact h4.trans (by gcongr)
-    _ = 4*(8*(6*32^3*Real.exp 1))*
-        (Real.exp (-((r:ℝ)^2/32))*Real.exp ((r:ℝ)^2/32)) := by ring
+    _ = 4*(8*(6*128^3*Real.exp 1))*
+        (Real.exp (-((r:ℝ)^2/128))*Real.exp ((r:ℝ)^2/128)) := by ring
     _ = _ := by rw [h9, mul_one]
 
 /-! ### The sum over the oscillation -/
