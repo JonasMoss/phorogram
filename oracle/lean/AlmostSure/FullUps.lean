@@ -17,10 +17,11 @@ open GeneralPilot SharpRisk SharpCount
 
 variable {n : ℕ} {X : Fin n → ℝ} {B : Bins}
 
-/-- A full bin has no zero of the gap in its interior. -/
-theorem full_no_contact (hB : FreePartition B) (hX : ∀ i, 0 ≤ X i)
-    (hF : ∀ e ∈ B, Full (draw n X) e.1 e.2) : contacts X B = ∅ := by
-  refine eq_empty_iff_forall_notMem.mpr fun y ⟨e, he, ho, hy, h0⟩ => ?_
+/-- An occupied full bin has no zero of the gap in its interior. -/
+theorem full_gap_ne (hB : FreePartition B) (hX : ∀ i, 0 ≤ X i) {e : ℝ × ℝ} (he : e ∈ B)
+    (hF : Full (draw n X) e.1 e.2) (ho : 0 < sampleMass X e.1 e.2) {y : ℝ} (hy : y ∈ Ioo e.1 e.2) :
+    gap X B y ≠ 0 := by
+  intro h0
   have hn : 0 < n := by
     rcases Nat.eq_zero_or_pos n with rfl | hn
     · simp [sampleMass] at ho
@@ -40,10 +41,15 @@ theorem full_no_contact (hB : FreePartition B) (hX : ∀ i, 0 ≤ X i)
   have h4 : (k:ℝ) < N := by
     rw [h2, ← mul_div_assoc, div_lt_iff₀ hw, mul_comm (N:ℝ)]
     exact mul_lt_mul_of_pos_right (by linarith [hy.2]) hN
-  refine hF e he k (by exact_mod_cast h3) (by exact_mod_cast h4) ?_
+  refine hF k (by exact_mod_cast h3) (by exact_mod_cast h4) ?_
   rw [← hNd]
   have h5 : e.1 + k*((e.2-e.1)/N) = y := by rw [h2]; field_simp; ring
   rw [h5]
+
+theorem full_no_contact (hB : FreePartition B) (hX : ∀ i, 0 ≤ X i)
+    (hF : ∀ e ∈ B, Full (draw n X) e.1 e.2) : contacts X B = ∅ :=
+  eq_empty_iff_forall_notMem.mpr fun _ ⟨e, he, ho, hy, h0⟩ =>
+    full_gap_ne hB hX he (hF e he) ho hy h0
 
 /-- Full partitions have one up-crossing in each occupied bin. -/
 theorem full_ups (hB : FreePartition B) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1)

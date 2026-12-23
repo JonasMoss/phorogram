@@ -75,7 +75,8 @@ theorem exp_cnt_integrable (μ : Measure ℝ) [IsProbabilityMeasure μ] (s c : �
     Integrable (fun X => Real.exp (s * (cnt (draw n X) l r - c))) (iidLaw μ n) := by
   have hm := cnt_draw_measurable n l r
   refine Integrable.of_bound
-    (Real.measurable_exp.comp ((hm.sub_const c).const_mul s)).aestronglyMeasurable (Real.exp (|s| * (n + |c|)))
+    (Real.measurable_exp.comp ((hm.sub_const c).const_mul s)).aestronglyMeasurable
+    (Real.exp (|s| * (n + |c|)))
     (Eventually.of_forall fun X => ?_)
   rw [Real.norm_eq_abs, abs_of_pos (Real.exp_pos _)]
   refine Real.exp_le_exp.mpr ((le_abs_self _).trans ?_)

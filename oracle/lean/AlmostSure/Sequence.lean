@@ -32,7 +32,8 @@ theorem first_law (μ : Measure ℝ) [IsProbabilityMeasure μ] (n : ℕ) :
     · exact .univ
   have h1 : first n ⁻¹' (univ.pi s) = Set.pi (Finset.range n) t := by
     ext ω
-    simp only [mem_preimage, Set.mem_pi, mem_univ, true_imp_iff, first, Finset.coe_range, mem_Iio, t]
+    simp only [mem_preimage, Set.mem_pi, mem_univ, true_imp_iff, first, Finset.coe_range,
+      mem_Iio, t]
     constructor
     · intro h i hi; rw [dite_eq_left (mem_Iio.mp hi)]; exact h ⟨i, hi⟩
     · intro h i

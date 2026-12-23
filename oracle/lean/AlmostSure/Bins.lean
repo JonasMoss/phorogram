@@ -48,7 +48,8 @@ theorem countIn_union {S S' : Set ℝ} (h : Disjoint S S') (w : Batch) :
 /-- Number of observations to the left of x. -/
 def below (w : Batch) (x : ℝ) : ℕ := countIn (Iio x) w
 
-theorem below_mono (w : Batch) : Monotone (below w) := fun _ _ h => countIn_mono (Iio_subset_Iio h) w
+theorem below_mono (w : Batch) : Monotone (below w) :=
+  fun _ _ h => countIn_mono (Iio_subset_Iio h) w
 
 theorem below_add (h : l ≤ r) : below w r = below w l + cnt w l r := by
   rw [below, below, cnt, ← countIn_union, Iio_union_Ico_eq_Iio h]

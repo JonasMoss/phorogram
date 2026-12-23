@@ -1,6 +1,6 @@
 # Almost sure versions of the contents law and the sharp count
 
-**Status.** Proof on paper, read once by a second reader. The reader found no fatal gap. The local repairs are included here. No human has checked it. It is not formalized. The inputs marked *Lean* are proved in `oracle/lean/SharpCount`.
+**Status.** Proof on paper, read once by a second reader. The reader found no fatal gap. The local repairs are included here. No human has checked it. Sections 2 to 8 are proved in `oracle/lean/AlmostSure`, up to Theorem 3 (a) (`oracle_loss_ae`) and Theorem U (`upgrade`). The proofs in section 9 are not all formalized yet. The inputs marked *Lean* are proved in `oracle/lean/SharpCount`.
 
 **Short answer.** Both laws hold almost surely, for the oracle and for every pilot whose conditions hold almost surely. The proof does not reopen the sharp analysis. The finished theorems are used as black boxes, and only with failure probability at most one half. The new part is one upgrade theorem (Theorem U): if a count is bounded with probability one half, for all partitions of small excess at once, then it is bounded almost surely for all large $n$. It is proved by concentration of a least penalized loss. The almost sure conditions are **not** proved here for the spline chosen by cross-validation. See section 9.
 
