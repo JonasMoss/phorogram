@@ -63,7 +63,7 @@ which tends to 0 as $K\to\infty$.
 
 ## 3. Open
 
-1. **A jump at an unknown edge.** Let $f$ vanish left of $e$ and $f(e+)>0$. Then $f\notin H^1(\mathbb R)$. If the nearest knot misses $e$ by $s$, the loss is of order $f(e+)^2s$. So the knots near $e$ need a distance $o(n^{-2/3})$ from it, not $o(n^{-1/3})$. The sample minimum misses $e$ by order $1/n$. *Expected:* if $S$ contains the sample minimum and maximum and is fine between them, the loss is $L_*+o(n^{-2/3})$. Not proved. It would cover densities that are $H^1$ on an unknown interval.
-2. **The pilot at such an edge.** Kernel estimates on the line have a bias of order one near a jump. A pilot with risk $o(n^{-2/3})$ then needs the edge, estimated for example by the sample minimum.
-3. **Theorem 3 in Lean.** The limit of the oracle risk is verified on $[0,1]$ only.
-4. **Counts.** The theorems are about the loss. The number of bins does depend on the grid at the order of magnitude, see [grid-law.md](grid-law.md).
+1. **Theorem 3 in Lean.** The limit of the oracle risk is verified on $[0,1]$ only. The statements for the line are fixed in `LineRisk/Basic.lean`.
+2. **Counts.** The theorems are about the loss. The number of bins does depend on the grid at the order of magnitude, see [grid-law.md](grid-law.md).
+
+**Scope.** On the line the project is limited to densities in $H^1(\mathbb R)$. No condition on the support is needed for the risk. Densities with a jump, for example at an unknown edge of the support, are not in $H^1(\mathbb R)$ and are not treated. There a knot would have to be within $o(n^{-2/3})$ of the jump.
