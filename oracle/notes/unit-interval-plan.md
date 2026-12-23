@@ -19,7 +19,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 7 | 3 to 6 at once for one rule from the sample, a fit to the cross-validated spline (`data_driven_count`) | follows | **yes** |
 | 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | no |
 | 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |
-| 10 | Grid, $T\le G\le Cn^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | only $f=\frac12+x$ |
+| 10 | Grid, $T\le G\le Cn^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | **yes** |
 | 11 | Table of tolerances | [yes](tolerance.md), linear density | no |
 | 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [partly](variance-h1.md), open for general $H^1$ | no |
 | 13 | $\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for Gaussian pilots | [yes](limit-law.md) | no |
@@ -62,7 +62,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 **Count.** In increasing difficulty:
 
 1. Item 9 is verified in Lean (`grid_critical_count` in `GridGeneral`). The limit problem lives on $\mathbb Z$ with Gaussian weights. Forced sites cut it into finite pieces, so a central limit theorem for finitely many counts is enough.
-2. Item 10 in Lean for $\inf f>0$. The linear case is in `GridCounts`.
+2. Item 10 is verified in Lean for $\inf f>0$ and $G\le n^{3/4}$ (`grid_count_order` in `GridH1`).
 3. *Open on paper.* The constant for $T\ll G\ll n^{3/4}$: is $m_G^\pm\sim c_*\,n^{4/15}G^{1/5}\int(f'^2/f)^{4/15}$? It needs $\psi(\theta)\theta^{-4/15}\to c_*$ as $\theta\to0$, then uniformity in $\theta$. The missing step is named in [grid-law.md, section 9](grid-law.md#9-quoted-heuristic-open): different fits must merge near a zero of the limit curve.
 4. For linear $f$ the order $n^{4/15}G^{1/5}$ of $m_G^-$ holds up to $G\asymp n^{8/9}$ ([grid-general.md](grid-general.md), Theorem D1). *Open on paper.* The order for $n^{8/9}\ll G\ll n^2$. The upper bound is known, and the lower bound is off by at most $n^{1/30}$ and a logarithm.
 5. Finitely many zeros of power type are allowed in item 10 ([grid-general.md](grid-general.md), Theorem D3). For powers $\alpha\ge2$ the range of $G$ is shorter. *Open on paper.* A sharp condition on the zeros. The condition cannot be dropped.

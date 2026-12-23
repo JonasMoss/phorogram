@@ -102,7 +102,8 @@ theorem avoid_strip (c₁ c₂ K : ℝ) (hc₁ : 0 < c₁) (hc₂ : c₁ ≤ c�
       calc 2*K*S = 2*K/√(c₁/2)*(√(c₁/2)*S) := by field_simp
         _ ≤ _ := by gcongr
   let ρ (i j : ℕ) : ℝ := (h+1)*(C/(s*√((j:ℝ)-i)))
-  have hpair (i) (hi : i ∈ I) (j) (hj : j ∈ I) (hij : i < j) : P.real (A i ∩ A j) ≤ P.real (A i)*ρ i j := by
+  have hpair (i) (hi : i ∈ I) (j) (hj : j ∈ I) (hij : i < j) :
+      P.real (A i ∩ A j) ≤ P.real (A i)*ρ i j := by
     obtain ⟨hi1,hi2⟩ := hI hi
     obtain ⟨hj1,hj2⟩ := hI hj
     let M (w : Batch) : ℕ := countIn (dirCell τ dir o (y+i) (y+j)) w

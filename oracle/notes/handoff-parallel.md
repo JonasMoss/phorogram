@@ -13,7 +13,7 @@ $X_1,\dots,X_n$ are iid from a density $f\in H^1[0,1]$ ($f$ absolutely continuou
 * The share of bins with $k$ observations tends to $e^{-k}k^{k-1}/k!$, if $f$ is not uniform.
 * `data_driven_count`: one histogram computed from the sample, fitted to a linear spline chosen by cross-validation, has all three properties for every such $f$.
 * Grids with $G$ cells: the sharp risk as soon as $G/T\to\infty$. For $G/T\to\lambda$ the risk tends to $\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$, $\theta=(f'^2/f)^{1/3}$, also for allowed knots with density $\rho\ge c>0$ (`placed_critical_risk`).
-* For $T\le G\le n^{3/4}$ and $\inf f>0$: the largest count is at most $Cn^{4/15}G^{1/5}$ in mean. For $f=\frac12+x$ and $T\le G\le n^{8/9}$ the least count has exactly this order (`fine_grid_order`).
+* For $T\le G\le n^{3/4}$ and $f>0$ on $[0,1]$, not uniform: the least and the largest count both have order $n^{4/15}G^{1/5}$ in mean (`grid_count_order`). For $f=\frac12+x$ the least count has this order up to $G=n^{8/9}$ (`fine_grid_order`).
 
 Here $\varphi(r)$ is the least cost per unit length of $\sum(L^3/12+(\Delta W)^2/L)$ over partitions with ends in the mesh $\frac1r\mathbb Z$, $W$ a Brownian motion. $\varphi(r)\to C$.
 
@@ -24,7 +24,7 @@ These continue in a few hours. Tasks 2 and 3 below were taken out of this list o
 | Work | Files |
 |---|---|
 | Almost sure count and contents ([proof](almost-sure-lean.md), read by a referee) | `oracle/lean/AlmostSure` |
-| Lower bound for the count on grids, and densities with zeros | `oracle/lean/GridH1` |
+| Counts on grids for densities with zeros | `oracle/lean/GridH1` |
 | Best placement in Lean | `oracle/lean/GridGeneral/Best*` |
 | Order of $\varphi(r)-C$, on paper: draft of a proof of $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ | [mesh-excess.md](mesh-excess.md) |
 

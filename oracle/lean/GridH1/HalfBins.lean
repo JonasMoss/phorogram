@@ -23,7 +23,8 @@ def walk (dir : Bool) (o q k : ℕ) (v : ℝ) : ℕ → ℕ → ℕ → Batch �
 
 variable {d} {c₁ c₂ : ℝ}
 
-theorem walk_meas (hτ : Monotone d.τ) (dir : Bool) (o q k : ℕ) (v : ℝ) (i y U : ℕ) (hy : y+i*d.Q ≤ q) :
+theorem walk_meas (hτ : Monotone d.τ) (dir : Bool) (o q k : ℕ) (v : ℝ)
+    (i y U : ℕ) (hy : y+i*d.Q ≤ q) :
     Measurable[regionField (dirCell d.τ dir o y q)] (walk d dir o q k v i y U) := by
   induction i generalizing y U with
   | zero =>
@@ -35,12 +36,15 @@ theorem walk_meas (hτ : Monotone d.τ) (dir : Bool) (o q k : ℕ) (v : ℝ) (i 
     have hy2 : y+d.Q ≤ q := by omega
     exact (region_step 1 (dirCell_meas _ _ _ _ _) (dirCell_meas _ _ _ _ _)
       (dirCell_meas _ _ _ _ _) (dirCell_meas d.τ dir o y (y+d.Q))
-      (dirCell_disjoint hτ le_rfl) Subset.rfl (dirCell_subset hτ le_rfl hy2) (dirCell_subset hτ (by omega) le_rfl)
+      (dirCell_disjoint hτ le_rfl) Subset.rfl (dirCell_subset hτ le_rfl hy2)
+      (dirCell_subset hτ (by omega) le_rfl)
       (reward_meas hτ dir o v y U)
       (g := fun x => walk d dir o q k v i (y+d.Q) (U+x)) (fun x => ih _ _ hy')).1
 
-theorem walk_mean (hd : d.Good c₁ c₂) (dir : Bool) (o q k : ℕ) (v : ℝ) (hf : Inside d.G dir o q) (Y : ℕ) (hYq : Y ≤ q)
-    (ω : ℝ≥0∞) (hω : ∀ x : ℕ, (poissonSample uniformTime d.n) {w | countIn (dirCell d.τ dir o Y q) w = x} ≤ ω)
+theorem walk_mean (hd : d.Good c₁ c₂) (dir : Bool) (o q k : ℕ) (v : ℝ)
+    (hf : Inside d.G dir o q) (Y : ℕ) (hYq : Y ≤ q)
+    (ω : ℝ≥0∞) (hω : ∀ x : ℕ,
+      (poissonSample uniformTime d.n) {w | countIn (dirCell d.τ dir o Y q) w = x} ≤ ω)
     (i y U : ℕ) (hy : y+i*d.Q = Y) :
     ∫⁻ w, walk d dir o q k v i y U w ∂poissonSample uniformTime d.n ≤ ω := by
   induction i generalizing y U with
@@ -64,17 +68,20 @@ theorem walk_mean (hd : d.Good c₁ c₂) (dir : Bool) (o q k : ℕ) (v : ℝ) (
     have hy2 : y+d.Q ≤ q := by omega
     refine ((region_step d.n (dirCell_meas _ _ _ _ _) (dirCell_meas _ _ _ _ _)
       (dirCell_meas _ _ _ _ _) (dirCell_meas d.τ dir o y (y+d.Q))
-      (dirCell_disjoint hd.clock.mono le_rfl) Subset.rfl (dirCell_subset hd.clock.mono le_rfl hy2) (dirCell_subset hd.clock.mono (by omega) le_rfl)
+      (dirCell_disjoint hd.clock.mono le_rfl) Subset.rfl
+      (dirCell_subset hd.clock.mono le_rfl hy2) (dirCell_subset hd.clock.mono (by omega) le_rfl)
       (reward_meas hd.clock.mono dir o v y U)
       (g := fun x => walk d dir o q k v i (y+d.Q) (U+x))
-      (fun x => walk_meas hd.clock.mono dir o q k v i _ _ (by omega))).2 ω fun x => ih _ _ hy').trans ?_
+      (fun x => walk_meas hd.clock.mono dir o q k v i _ _ (by omega))).2
+      ω fun x => ih _ _ hy').trans ?_
     calc _ ≤ 1*ω := mul_le_mul_left (hd.mean dir o y q U v hy2 hf) _
       _ = ω := one_mul _
 
 /-- Half of a bin of q cells with total count k, blocks at distances φ+Q, φ+2Q, … -/
 def halfBin (d : Walker) (φ : ℕ) (dir : Bool) (o q k : ℕ) (w : Batch) : ℝ≥0∞ :=
   if 2*(φ+d.Q) ≤ q then
-    walk d dir o q k ((k:ℝ)/q) ((q/2-(φ+d.Q))/d.Q) (φ+d.Q) (countIn (dirCell d.τ dir o 0 (φ+d.Q)) w) w
+    walk d dir o q k ((k:ℝ)/q) ((q/2-(φ+d.Q))/d.Q) (φ+d.Q)
+      (countIn (dirCell d.τ dir o 0 (φ+d.Q)) w) w
   else if countIn (dirCell d.τ dir o 0 q) w = k then 1 else 0
 
 private theorem half_steps {φ Q q : ℕ} (h : 2*(φ+Q) ≤ q) : 2*(φ+Q+(q/2-(φ+Q))/Q*Q) ≤ q := by
@@ -90,7 +97,8 @@ theorem halfBin_meas (hτ : Monotone d.τ) (φ : ℕ) (dir : Bool) (o q k : ℕ)
     have h1 := (region_step 1 (f := fun _ => 1) (dirCell_meas d.τ dir o 0 (φ+d.Q))
       (dirCell_meas d.τ dir o (φ+d.Q) q) (dirCell_meas d.τ dir o 0 q)
       (dirCell_meas d.τ dir o 0 (φ+d.Q))
-      (dirCell_disjoint hτ le_rfl) Subset.rfl (dirCell_subset hτ le_rfl (by omega)) (dirCell_subset hτ (by omega) le_rfl)
+      (dirCell_disjoint hτ le_rfl) Subset.rfl (dirCell_subset hτ le_rfl (by omega))
+      (dirCell_subset hτ (by omega) le_rfl)
       measurable_const (g := fun x => walk d dir o q k ((k:ℝ)/q) ((q/2-(φ+d.Q))/d.Q) (φ+d.Q) x)
       (fun x => walk_meas hτ dir o q k _ _ _ _ (by omega))).1
     simpa only [one_mul] using h1
@@ -98,7 +106,8 @@ theorem halfBin_meas (hτ : Monotone d.τ) (φ : ℕ) (dir : Bool) (o q k : ℕ)
     exact region_count (dirCell_meas _ _ _ _ _) (dirCell_meas _ _ _ _ _) Subset.rfl
       (measurableSet_singleton k)
 
-theorem halfBin_mean : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : ℝ}, d.Good c₁ c₂ → ∀ (φ : ℕ) (dir : Bool) (o q k : ℕ),
+theorem halfBin_mean : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : ℝ}, d.Good c₁ c₂ →
+    ∀ (φ : ℕ) (dir : Bool) (o q k : ℕ),
     0 < q → Inside d.G dir o q →
     ∫⁻ w, halfBin d φ dir o q k w ∂poissonSample uniformTime d.n ≤
       min 1 (ENNReal.ofReal (C/(√c₁*(√((d.n:ℝ)/d.G)*√(q:ℝ))))) := by
@@ -132,7 +141,9 @@ theorem halfBin_mean : ∃ C : ℝ, 1 ≤ C ∧ ∀ {d : Walker} {c₁ c₂ : �
     have h1 := (region_step d.n (f := fun _ => 1) (dirCell_meas d.τ dir o 0 (φ+d.Q))
       (dirCell_meas d.τ dir o (φ+d.Q) q) (dirCell_meas d.τ dir o 0 q)
       (dirCell_meas d.τ dir o 0 (φ+d.Q))
-      (dirCell_disjoint hd.clock.mono le_rfl) Subset.rfl (dirCell_subset hd.clock.mono le_rfl (by omega)) (dirCell_subset hd.clock.mono (by omega) le_rfl)
+      (dirCell_disjoint hd.clock.mono le_rfl) Subset.rfl
+      (dirCell_subset hd.clock.mono le_rfl (by omega))
+      (dirCell_subset hd.clock.mono (by omega) le_rfl)
       measurable_const (g := fun x => walk d dir o q k ((k:ℝ)/q) ((q/2-(φ+d.Q))/d.Q) (φ+d.Q) x)
       (fun x => walk_meas hd.clock.mono dir o q k _ _ _ _ (by omega))).2 ω fun x =>
         walk_mean hd dir o q k _ hf (φ+d.Q+(q/2-(φ+d.Q))/d.Q*d.Q) (by omega) ω (key _ hs) _ _ _ rfl

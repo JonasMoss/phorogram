@@ -16,7 +16,8 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridH1
 
-private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
+private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧
+    ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
     Scales n T d J → ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) →
     Integrable D (iidLaw linearLaw n) → ∫ X, D X ∂iidLaw linearLaw n ≤ A₀*T → ∀ m ≤ J,
     ∃ V : (Fin n → ℝ) → ℝ, Integrable V (iidLaw linearLaw n) ∧ (∀ X, 0 ≤ V X) ∧
@@ -32,7 +33,8 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
   have hT' : 0 < T := by linarith
   have hn0 : (0:ℝ) < n := by rw [hs.cube]; positivity
   have hn : 0 < n := by exact_mod_cast hn0
-  have hG (i : ℕ) : ∃ F : (Fin n → ℝ) → ℝ, i ≤ m → Integrable F (iidLaw linearLaw n) ∧ (∀ X, 0 ≤ F X) ∧
+  have hG (i : ℕ) : ∃ F : (Fin n → ℝ) → ℝ, i ≤ m → Integrable F (iidLaw linearLaw n) ∧
+      (∀ X, 0 ≤ F X) ∧
       ∫ X, F X ∂iidLaw linearLaw n ≤ (A+3*R+1)*(T*√((2:ℝ)^i)) ∧
       ∀ᵐ X ∂iidLaw linearLaw n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
         (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧
@@ -76,7 +78,8 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
           exact ⟨hlt,hE3 _ hlt _ hkE,_,cellOf_mem h0,hk⟩
       have hbadS := hXZ S hSlt
       rw [nodes_cellOf _ _ (fun y hy => (hP y hy).1.1)] at hbadS
-      have hsplit := Finset.card_filter_add_card_filter_not (s := S) (fun k => sampleTimes n X ∈ E k)
+      have hsplit := Finset.card_filter_add_card_filter_not (s := S)
+        (fun k => sampleTimes n X ∈ E k)
       have hsplit' : (S.card:ℝ) = ((S.filter fun k => sampleTimes n X ∈ E k).card:ℝ) +
           ((S.filter fun k => sampleTimes n X ∉ E k).card:ℝ) := by exact_mod_cast hsplit.symm
       have hsum : ∑ l ∈ Finset.range (d+i+1), (P.image (cellOf l)).card ≤
@@ -91,7 +94,10 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
                   obtain ⟨⟨h0,h1⟩,_⟩ := hP y hy
                   exact Finset.mem_range.mpr (cellOf_lt h0 h1)
                 exact (Finset.card_le_card h2).trans (Finset.card_range _).le
-            _ ≤ _ := by rw [Nat.geomSum_eq (by norm_num)]; have := Nat.one_le_two_pow (n := d); omega
+            _ ≤ _ := by
+              rw [Nat.geomSum_eq (by norm_num)]
+              have := Nat.one_le_two_pow (n := d)
+              omega
         exact Nat.add_le_add_right (Nat.add_le_add_right h1 _) _
       have hsum' : ((∑ l ∈ Finset.range (d+i+1), (P.image (cellOf l)).card : ℕ):ℝ) ≤
           2*T + (∑ j ∈ Finset.range i, ((P.image (cellOf (d+j))).card:ℝ)) + S.card := by
@@ -102,27 +108,32 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
         Finset.sum_nonneg fun _ _ => Nat.cast_nonneg _
       have h5 := hU0 X
       have h6 := hZ0 X
-      change (S.card:ℝ) ≤ 2*(U X+Z X+T/5) + 1/5*∑ j ∈ Finset.range i, ((P.image (cellOf (d+j))).card:ℝ)
+      change (S.card:ℝ) ≤ 2*(U X+Z X+T/5) +
+        1/5*∑ j ∈ Finset.range i, ((P.image (cellOf (d+j))).card:ℝ)
       linarith
   choose F hF using hG
   refine ⟨fun X => 2*∑ i ∈ Finset.range (m+1), (6/5:ℝ)^(m-i)*F i X,?_,?_,?_,?_⟩
-  · exact (integrable_finsetSum _ fun i hi => ((hF i (Finset.mem_range_succ_iff.mp hi)).1.const_mul _)).const_mul _
+  · exact (integrable_finsetSum _ fun i hi =>
+      ((hF i (Finset.mem_range_succ_iff.mp hi)).1.const_mul _)).const_mul _
   · intro X
     have := Finset.sum_nonneg fun i hi => mul_nonneg (by positivity : (0:ℝ) ≤ (6/5)^(m-i))
       ((hF i (Finset.mem_range_succ_iff.mp hi)).2.1 X)
     linarith
-  · rw [integral_const_mul,integral_finsetSum _ fun i hi => ((hF i (Finset.mem_range_succ_iff.mp hi)).1.const_mul _)]
+  · rw [integral_const_mul,integral_finsetSum _ fun i hi =>
+      ((hF i (Finset.mem_range_succ_iff.mp hi)).1.const_mul _)]
     simp_rw [integral_const_mul]
     have h1 : ∑ i ∈ Finset.range (m+1), (6/5:ℝ)^(m-i)*∫ X, F i X ∂iidLaw linearLaw n ≤
         (A+3*R+1)*T*∑ i ∈ Finset.range (m+1), (6/5:ℝ)^(m-i)*√((2:ℝ)^i) := by
       rw [Finset.mul_sum]
       refine Finset.sum_le_sum fun i hi => ?_
       have h2 := (hF i (Finset.mem_range_succ_iff.mp hi)).2.2.1
-      calc _ ≤ (6/5:ℝ)^(m-i)*((A+3*R+1)*(T*√((2:ℝ)^i))) := mul_le_mul_of_nonneg_left h2 (by positivity)
+      calc _ ≤ (6/5:ℝ)^(m-i)*((A+3*R+1)*(T*√((2:ℝ)^i))) :=
+          mul_le_mul_of_nonneg_left h2 (by positivity)
         _ = _ := by ring
     have h2 := mul_le_mul_of_nonneg_left (geometric_past m) (by positivity : 0 ≤ (A+3*R+1)*T)
     linarith
-  · have hall : ∀ᵐ X ∂iidLaw linearLaw n, ∀ i, i ≤ m → ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
+  · have hall : ∀ᵐ X ∂iidLaw linearLaw n, ∀ i, i ≤ m → ∀ v : ℝ → ℝ,
+      HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
         (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧
           √(n:ℝ)*v y = before (sampleTimes n X) y - (n:ℝ)*y) →
         ((P.image (cellOf (d+i))).card:ℝ) ≤ 2*F i X +

@@ -5,8 +5,8 @@ public import GridCounts.Levels
 
 /-! # Two points in one stopped cell fit
 
-Points in the same stopped cell form an interval, so the number of pairs of adjacent bins that do not
-fit at a scale is at most twice the number of visited stopped cells, plus one. -/
+Points in the same stopped cell form an interval, so the number of pairs of adjacent bins that do
+not fit at a scale is at most twice the number of visited stopped cells, plus one. -/
 
 open MeasureTheory Set Real OracleCount.Dyadic
 open scoped Classical
@@ -213,7 +213,8 @@ theorem unfit_le {B : Bins} {G m k : ℕ} {t : ℕ → ℕ} (s : GridSeq B G m t
     intro h6
     have h7 := s.le_of_le (show j+2 ≤ m by omega) le_rfl
     rw [s.last] at h7
-    exact h4 (stop_fits hg hw hG (hpos h0 (by omega)) (s.le_of_le (by omega) (by omega)) h7 h1 h2 h6)
+    exact h4 (stop_fits hg hw hG (hpos h0 (by omega))
+      (s.le_of_le (by omega) (by omega)) h7 h1 h2 h6)
   have hmv := moves_two m σ fun i j l hi hij hjl hl he => by
     have h0 : (0:ℝ) < t i := by exact_mod_cast hpos hi (by omega)
     exact stop_mid hg hw (by positivity) (hle hij (by omega)) (hle hjl hl) (hone hl) he

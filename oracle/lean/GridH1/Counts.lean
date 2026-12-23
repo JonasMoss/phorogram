@@ -6,7 +6,8 @@ public import GridGeneral.Basic
 
 `gridMinOf f G X` and `gridMaxOf f G X` (in `GridGeneral/Basic`) are the least and the greatest
 numbers of occupied bins among the exact minimizers of ∫ (H - f)² over partitions with knots in
-{0, 1/G, ..., 1}. Here: both are attained, measurable, bounded by n, and depend on f on [0,1] only. -/
+{0, 1/G, ..., 1}. Here: both are attained, measurable, bounded by n, and depend on f
+on [0,1] only. -/
 
 open MeasureTheory Set Filter
 open scoped Classical Topology

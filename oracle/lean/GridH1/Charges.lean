@@ -5,9 +5,9 @@ public import GridH1.LevelBound
 
 /-! # Grid points that collect a reward
 
-`lowerBin` is the functional of one bin in the sum over chains: half of the rewards, for one phase φ,
-if the bin satisfies a given condition N, and the indicator of the count otherwise. `nearIn` counts
-the grid points of one half of a bin at which a reward is collected. -/
+`lowerBin` is the functional of one bin in the sum over chains: half of the rewards, for one phase
+φ, if the bin satisfies a given condition N, and the indicator of the count otherwise. `nearIn`
+counts the grid points of one half of a bin at which a reward is collected. -/
 
 open MeasureTheory ProbabilityTheory Set Real
 open scoped NNReal ENNReal Classical

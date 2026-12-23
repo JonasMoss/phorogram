@@ -105,7 +105,8 @@ theorem fits_exists (h1 : 0 < κ₁) (h2 : 0 < κ₂) (a b : ℕ) : ∃ k, Fits 
   refine ⟨i+j, hi.le.trans ?_, hj.le.trans ?_⟩ <;> gcongr <;> norm_num
 
 theorem level_fits (h1 : 0 < κ₁) (h2 : 0 < κ₂) (a b : ℕ) :
-    Fits g κ₁ κ₂ G (level g κ₁ κ₂ G a b) a b := Nat.sInf_mem (s := {k | Fits g κ₁ κ₂ G k a b}) (fits_exists h1 h2 a b)
+    Fits g κ₁ κ₂ G (level g κ₁ κ₂ G a b) a b :=
+    Nat.sInf_mem (s := {k | Fits g κ₁ κ₂ G k a b}) (fits_exists h1 h2 a b)
 
 theorem level_le (h : Fits g κ₁ κ₂ G k a b) : level g κ₁ κ₂ G a b ≤ k := Nat.sInf_le h
 
@@ -113,7 +114,8 @@ theorem level_le (h : Fits g κ₁ κ₂ G k a b) : level g κ₁ κ₂ G a b �
 theorem level_mono (h1 : 0 < κ₁) (h2 : 0 < κ₂)
     (hg : ∀ u v, IntervalIntegrable (fun x => g x ^ 2) volume u v) {a' b' : ℕ}
     (ha : a ≤ a') (hab : a' ≤ b') (hb : b' ≤ b) :
-    level g κ₁ κ₂ G a' b' ≤ level g κ₁ κ₂ G a b := level_le ((level_fits h1 h2 a b).sub hg ha hab hb)
+    level g κ₁ κ₂ G a' b' ≤ level g κ₁ κ₂ G a b :=
+    level_le ((level_fits h1 h2 a b).sub hg ha hab hb)
 
 theorem sum_inv_sqrt (M : ℕ) : ∑ d ∈ Finset.range M, 1/√((d:ℝ)+1) ≤ 2*√(M:ℝ) := by
   induction M with

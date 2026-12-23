@@ -131,7 +131,7 @@ theorem lower_coarse (hf : PosDens f g lam) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x 
     refine le_of_pow_le_pow_left₀ (n := 5) (by norm_num) (criticalSize_pos hn1 hG0).le ?_
     rw [criticalSize_pow, le_div_iff₀ hn0, hn]
     calc (L^2)^5*T^3 = L^10*T^3 := by ring
-      _ ≤ L^12*T^3 := by gcongr <;> first | linarith | norm_num
+      _ ≤ L^12*T^3 := by gcongr; linarith
       _ = (L^4*T)^3 := by ring
       _ ≤ _ := by gcongr
   have hlq : 1 ≤ lam*criticalSize n G := by

@@ -92,7 +92,8 @@ theorem strip_event (hD : Dens f g) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) :
       (.inl (sp.fpos ⟨by linarith, by linarith⟩))
     unfold σ; linarith
   have S : Blocks f g a lo hi A B A₀ L d ρ γ V κ₀ η δ c₀ O :=
-    ⟨sp, hcalm, hpar, hκ₀.le, by unfold L; rwa [mul_div_cancel_left₀ _ two_ne_zero], by unfold L; linarith,
+    ⟨sp, hcalm, hpar, hκ₀.le, by unfold L; rwa [mul_div_cancel_left₀ _ two_ne_zero],
+      by unfold L; linarith,
       rfl, hA₀, min_le_right _ _, hins⟩
   let κ := min (1/2) (η*√d/2)
   have hκ : 0 < κ := by unfold κ; positivity
