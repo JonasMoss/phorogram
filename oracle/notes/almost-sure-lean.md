@@ -1,6 +1,6 @@
 # Almost sure versions of the contents law and the sharp count
 
-**Status.** Proof on paper, read once by a second reader. The reader found no fatal gap. The local repairs are included here. No human has checked it. Sections 2 to 8 are proved in `oracle/lean/AlmostSure`, up to Theorem 3 (a) (`oracle_loss_ae`) and Theorem U (`upgrade`). The proofs in section 9 are not all formalized yet. The inputs marked *Lean* are proved in `oracle/lean/SharpCount`.
+**Status.** Proof on paper, read once by a second reader. The reader found no fatal gap. The local repairs are included here. No human has checked it. Theorems 1, 2, 3 and U are proved in Lean, in `oracle/lean/AlmostSure`. The names are in section 1. The inputs marked *Lean* are proved in `oracle/lean/SharpCount`.
 
 **Short answer.** Both laws hold almost surely, for the oracle and for every pilot whose conditions hold almost surely. The proof does not reopen the sharp analysis. The finished theorems are used as black boxes, and only with failure probability at most one half. The new part is one upgrade theorem (Theorem U): if a count is bounded with probability one half, for all partitions of small excess at once, then it is bounded almost surely for all large $n$. It is proved by concentration of a least penalized loss. The almost sure conditions are **not** proved here for the spline chosen by cross-validation. See section 9.
 
@@ -22,16 +22,28 @@ Then the conclusion of Theorem 1 holds for all $B$ with $\|H_B-g_n\|^2\le\inf\|H
 (a) $n^{2/3}L^*\to C_*\int(f|f'|)^{2/3}$, where $C_*=$ `sharpC`.
 (b) For every $\varepsilon$ there is a deterministic $e>0$ such that for all large $n$ the number of up-crossings $S$ satisfies $|S(B)/n^{2/3}-\kappa I|\le\varepsilon$ for all $B$ of excess at most $e$.
 
-A possible Lean form of the second half of Theorem 1:
+**Lean.** The theorems are in `AlmostSure/FinalMain.lean`, for $f$ given by `H1Density f`.
+
+| Statement | Uniform over all near fits | Limit along every sequence of near fits |
+|---|---|---|
+| Theorem 1, count | `oracle_count_uniform` | `oracle_count_ae` |
+| Theorem 1, contents | `oracle_contents_uniform` | `oracle_contents_ae` |
+| Theorem 2, count | `pilot_count_uniform` | `pilot_count_ae` |
+| Theorem 2, contents | `pilot_contents_uniform` | `pilot_contents_ae` |
+
+Theorem 3 is `oracle_loss_ae` and `ups_ae`. For example:
 ```lean
-theorem oracle_contents_ae (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) {τ : ℕ → ℝ}
-    (h0 : ∀ n, 0 ≤ τ n) (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) :
-    ∀ᵐ ω ∂Measure.infinitePi (fun _ : ℕ => densLaw f), ∀ ε > 0, ∀ᶠ n : ℕ in atTop,
-      ∀ B, PilotNear f (fun i : Fin n => ω i) B (τ n) → 0 < occupied (fun i : Fin n => ω i) B ∧
-        ∑' k : ℕ, |(sizeCount (fun i : Fin n => ω i) B (k+1) : ℝ) /
-          occupied (fun i : Fin n => ω i) B - borelMass (k+1)| ≤ ε
+theorem oracle_count_ae (h : H1Density f)
+    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∀ᵐ ω ∂seqLaw f, ∀ B : ℕ → Bins, (∀ᶠ n in atTop, PilotNear f (first n ω) (B n) (τ n)) →
+      Tendsto (fun n : ℕ => (occupied (first n ω) (B n) : ℝ) / (n:ℝ)^(2/3:ℝ)) atTop
+        (𝓝 (countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)))
 ```
-This statement was elaborated against the current library with `sorry` as its proof. So it is well formed, not proved. (Add summability as in `contents_law`.)
+* Here `seqLaw f` is the law of one infinite iid sequence and `first n ω` its first $n$ terms.
+* The condition $\tau_n\ge0$ is not needed. A near fit with $\tau_n<0$ does not exist. For $\tau_n>0$ near fits exist for every sample (`exists_near`).
+* The sum over $k$ always converges (`shares_summable`), also if no bin is occupied.
+* The conditions of Theorem 2 are the structure `PathClose f r g`. It has $W_n$ but not $\nu_n$: for almost every $y$ and all $x\in[0,1]$ with $|x-y|\le1/T$, $|g_n'(y)-f'(y)|\le r_n(y)+W_n(x)$. This is equivalent to (D), with $\nu_n(y)$ the infimum of $W_n$ over the window.
+* Theorem 1 is the case $g_n=f$, $r_n=W_n=0$ of Theorem 2.
 
 ## 2. The idea
 
@@ -259,7 +271,17 @@ Here $K_0$ is the finite set of intervals in `exists_good`, and the counts in $K
 
 *Claim.* For every $\varepsilon$ there is $\varsigma>0$ such that almost surely for all large $n$, for all $B$ of small excess, any $\varsigma T$ windows in $K_0$ contain at most $\varepsilon T^2$ up-crossings.
 
-*Proof.* Take one interval $q\in K_0$ at a time, with $\varepsilon/|K_0|$ in place of $\varepsilon$. Let $\omega_j$ be the fixed windows $\{x\in q:TF(x)\in[j,j+1)\}$, and $S_j$ the number of up-crossings in $\omega_j$. For $\lambda>0$ let $\mathcal A(B)=\sum_j(S_j-\lambda T)^+$, over the windows that lie inside one block. One full bin has one up-crossing, so $\mathcal A$ satisfies (A1). It also satisfies (A2). If $nL(B)\le\Lambda T$ then $S\le CT^2$ with high probability, so at most $CT/\lambda$ windows have $S_j>\lambda T$. By `few_windows_loss` *(Lean)* they contain at most $\varepsilon T^2$ up-crossings, if $\lambda$ is large. This is the hypothesis of Theorem U with $s=\varepsilon$. So almost surely $\mathcal A(B)\le2\varepsilon T^2$. At most $K$ windows of the grid contain an end of a block. Together they form a set $Z_n$ as in Lemma 10, since $f\ge\mathrm{lo}$ on $K_0$. Theorem U for $S(\cdot;Z_n)$ bounds them by $\varepsilon T^2$. Any $\varsigma T$ windows meet at most $2\varsigma T$ windows of the grid. These contain at most $2\varsigma T\cdot\lambda T+3\varepsilon T^2+K$ up-crossings, where $K$ counts the bins that cross ends of blocks. For $\varsigma\le\varepsilon/\lambda$ this is at most $6\varepsilon T^2$. $\square$
+*Proof.* Take one interval $q\in K_0$ at a time, with $\varepsilon/|K_0|$ in place of $\varepsilon$. Use the windows $\{x\in q:TF(x)\in[j,j+1]\}$, $0\le j\le T$. For a finite set $\mathcal S$ of windows let $Z_{\mathcal S}$ be its union, and $a_{\mathcal S}(b)=1$ if the bin $b$ has an up-crossing in $Z_{\mathcal S}$, otherwise $0$. For a price $\lambda>0$ and a block $J$ let
+$$\mathcal A_J(P)=\max_{\mathcal S}\Bigl(\sum_{b\in P}a_{\mathcal S}(b)-\lambda T|\mathcal S|\Bigr).$$
+Each sum satisfies (A1), (A2) and (A3). The maximum is over finitely many $\mathcal S$ and includes the empty set, so $\mathcal A_J$ satisfies them too.
+
+*Hypothesis of Theorem U.* With probability $\frac12$ the following holds for all $B$ of small excess: $S\le CT^2$, and any $\varsigma_0T$ windows contain at most $\varepsilon T^2$ up-crossings, by `ups_limit` and `few_windows_loss` *(Lean)*. Take $\lambda=C/\varsigma_0$. Let $\mathcal S_J$ attain the maximum in block $J$ and let $\mathcal S=\bigcup_J\mathcal S_J$. Then $\sum_J\mathcal A_J\le S(B;Z_{\mathcal S})-\lambda T|\mathcal S|$. If $|\mathcal S|\le\varsigma_0T$, this is at most $\varepsilon T^2$. Otherwise it is at most $CT^2-\lambda\varsigma_0T^2=0$. So almost surely $\sum_J\mathcal A_J\le2\varepsilon T^2$.
+
+*Use.* Any $\varsigma T$ windows are covered by a set $\mathcal S$ of at most $2\varsigma T$ windows of the grid. In block $J$ use only the windows of $\mathcal S$ that meet this block. Since $f\ge\mathrm{lo}>0$ on $q$, a window has length at most $1/(\mathrm{lo}\,T)<1/K$ for large $n$, so it meets at most two blocks. Hence
+$$S(B;Z_{\mathcal S})\le\sum_J\mathcal A_J+2\lambda T|\mathcal S|+K\le2\varepsilon T^2+4\lambda\varsigma T^2+K .$$
+Here $K$ counts the bins that cross ends of blocks. For $\varsigma=\varepsilon/(4\lambda)$ and large $n$ this is at most $4\varepsilon T^2$. $\square$
+
+*Lean:* `winCount`, `isCount_win`, `total_win_le`, `ups_win_le` and `windows_ae`. An older version of this proof used $\sum_j(S_j-\lambda T)^+$ and a separate bound for the windows at the ends of blocks. The maximum needs neither.
 
 The rest is as for Theorem 1. $\square$
 
@@ -267,7 +289,7 @@ The pilots may depend on the data in any way. One exceptional set serves all pil
 
 **What this does not give.**
 
-1. *Cross-validation.* `cvSpline_risk` gives $n^{2/3}\mathbb E\|\hat g-f\|^2\to0$ without a rate. This is (P$'$) in probability only. So Theorem 2 does not yet cover the rule in `cv_contents`. One needs concentration of $\|\hat g_j-f\|^2$ and of the cross-validation scores for all numbers of knots $j$. The scores are quadratic in local counts, so the tool of Lemma 9 may work for large $j$. I have not worked this out. Small $j$ and the choice of the rule need an own argument. I would treat this as a separate project.
+1. *Cross-validation.* `cvSpline_risk` gives $n^{2/3}\mathbb E\|\hat g-f\|^2\to0$ without a rate. This is (P$'$) in probability only. So Theorem 2 does not yet cover the rule in `cv_contents`. One needs concentration of $\|\hat g_j-f\|^2$ and of the cross-validation scores for all numbers of knots $j$. The scores are quadratic in local counts, so the tool of Lemma 9 may work for large $j$. I have not worked this out. Small $j$ and the choice of the rule need an own argument. I would treat this as a separate project. The slopes are not a problem: in Lean `spline_pathClose` derives `PathClose` from $n^{1/3}\|g_n-f\|\to0$ along the sequence, for linear splines on between $T/2$ and $2T$ cells. `cvSpline_ae` states both laws on almost every sequence with this limit. So only the almost sure limit $n^{2/3}\|\hat g-f\|^2\to0$ is missing.
 2. *Condition (P)* of [attainment.md](attainment.md) ($\|g'-f'\|\to0$ without a rate for $\|g-f\|$) is not covered, also not in probability in Lean. So the kernel pilots with $b=cn^{-1/5}$ there do not follow from Theorem 2. For a kernel pilot one must check (P$'$) almost surely. That note proves (P) and (D) almost surely, and only the mean version of (P$'$), for $f\in H^s$, $s>1$.
 3. *Rates.* Theorem U has no rate for $\varepsilon$. The summable probabilities concern the block values only.
 4. *The whole line.* Not considered.
@@ -298,6 +320,8 @@ Sizes are guesses, by comparison with the files of `SharpCount` (for example the
 | S10 | Theorem U | Lemma 11 and the conclusion | all above | 400 |
 | S11 | Oracle | up-crossings, contents, deficit, Theorem 1 | `ups_limit`, `completed_borel`, `contacts_card` | 350 |
 | S12 | Pilots | the claim on windows, Theorem 2 | `bad_pieces`, `PilotNear.attain` | 250 |
+
+All packages are done. S11 and S12 are the files `Final*.lean`. The rest of this section is the plan as it was written before the proofs.
 
 Total about 4300 lines. S1, S2, S4, S6 and S9 can start at once. The largest risk is S5 and S7 (many cases at the ends of blocks). S3 is routine but long, because independence needs measurability with respect to the counts in $I_J$.
 
