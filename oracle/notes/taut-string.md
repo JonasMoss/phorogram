@@ -11,6 +11,46 @@
 
 Details of `pmden`: edges are at observations, and a bin counts gaps, so $n$ is replaced by $n-1$. The tube is the widest that passes tests of uniformity based on generalized Kuiper metrics, followed by local squeezing. There is no pilot and no bandwidth.
 
+![The taut string and its histogram](taut-string.png)
+
+*A simulated sample with $n=200$ and $\varepsilon=0.06$. Code: [picture.R](../sim/tautstring/picture.R).*
+
+### Definition
+
+Let $X_{(1)}<\dots<X_{(n)}$, and let $F_n$ be linear between $F_n(X_{(i)})=(i-1)/(n-1)$. The string is
+$$
+S=\arg\min\Big\{\int\sqrt{1+S'(x)^2}\,dx:\ |S-F_n|\le\varepsilon,\ S=F_n\text{ at }X_{(1)}\text{ and }X_{(n)}\Big\}.
+$$
+Every strictly convex function of $S'$ gives the same minimizer. With the square, duality gives the slope $s=S'$ directly:
+$$
+s=\arg\min_{g}\Big\{\tfrac12\int g^2-\int g\,dF_n+\varepsilon\operatorname{TV}(g)\Big\}.
+$$
+The first two terms are the usual least squares criterion for a density. So the string is least squares with a penalty on total variation, and $\varepsilon$ is the penalty.
+
+**Heights.** Let $I$ be a bin, $P_I$ the increase of $F_n$ over it, and give each end the sign $+1$ on the upper wall, $-1$ on the lower wall, $0$ at the ends of the sample. Then
+$$
+s_I=\frac{P_I+\varepsilon(\sigma_{\rm right}-\sigma_{\rm left})}{|I|}.
+$$
+The correction is $0$ on monotone stretches, $-2\varepsilon$ at a peak and $+2\varepsilon$ at a dip. The histogram uses $h_I=P_I/|I|$ everywhere.
+
+### Algorithm
+
+```
+start at the first observation, on F_n
+repeat
+    L = -infinity, U = infinity              # slopes that still fit through the tube
+    for each observation t to the right:
+        a = slope from the current knot to the lower wall at t
+        b = slope from the current knot to the upper wall at t
+        if a > U:  new knot where U was set, on the upper wall; restart from it   # bends up
+        if b < L:  new knot where L was set, on the lower wall; restart from it   # bends down
+        L = max(L, a),  U = min(U, b)
+until the last observation is reached
+heights = (share of the data in the bin) / (length of the bin)
+```
+
+[string.R](../sim/tautstring/string.R) has this in base R. It agrees with `pmden` to rounding error on 400 random samples of four densities, with a tube of fixed width. Restarting makes it quadratic at worst. The version of Davies and Kovac is linear.
+
 ## 2. The loss: the oracle's functional with a constant three times as large
 
 For a decreasing density on $[0,1]$, bounded away from zero, with two continuous derivatives and $f'\ne0$, Kulikov and Lopuhaä ([Theorem 1.1](https://arxiv.org/pdf/math/0602244), $k=2$) give for the Grenander estimator
