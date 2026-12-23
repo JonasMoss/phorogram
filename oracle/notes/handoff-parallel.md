@@ -19,11 +19,11 @@ Here $\varphi(r)$ is the least cost per unit length of $\sum(L^3/12+(\Delta W)^2
 
 ## 2. In progress, please leave alone
 
-Work on these has been resumed. Tasks 2 and 3 below were taken out of this list on purpose. The files are committed as they were. They may not compile, and nothing in them is verified. Short status notes, if present, are in [wip](wip/).
-
 | Work | Files |
 |---|---|
-| Order of $\varphi(r)-C$, on paper: draft of a proof of $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ | [mesh-excess.md](mesh-excess.md) |
+| Repairs after two referee reports | [score-knots.md](score-knots.md), `oracle/sim/placement` |
+
+Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order of $\varphi(r)-C$ on paper ([mesh-excess.md](mesh-excess.md), refereed).
 
 ## 3. Open tasks, in order of preference
 
