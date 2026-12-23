@@ -427,9 +427,10 @@ theorem oracle_mean (hl : 0 < l) (h : H1Density f) :
   exact ⟨hB,ha⟩
 
 /-- Deterministic geometry only. The biased line and subblock noise
-estimates in expectation are supplied by the finite-cell results. -/
+estimates in expectation are supplied by the finite-cell results.
+At zero observations the cap forces the singleton fallback. -/
 def Geometry (h : H1Density f) : Prop :=
-  ∀ n X, ∀ A B : ℕ → ℝ,
+  ∀ n, 0 < n → ∀ X, ∀ A B : ℕ → ℝ,
     ∃ (Q : Submodule ℝ Space) (_ : Q.HasOrthogonalProjection),
       Resolves (m.trend n (rule n X)) Q (angle (rule n X)) ∧
       ‖(m.trend n (rule n X))ᗮ.starProjection ((h1_memLp h).toLp f)‖ ≤
@@ -454,7 +455,19 @@ theorem control (h : H1Density f) (hg : m.Geometry h) :
   · intro n X
     rcases m.grid.cases_paths n X with he | he
     · exact Or.inl he
-    obtain ⟨Q,hQ,h1,h2,h3⟩ := hg n X (A n (rule n X)) (B n (rule n X))
+    have hn : 0 < n := by
+      obtain ⟨P,hP⟩ := m.grid.capped.nonempty n X
+      have hk := (m.grid.capped.valid n X P hP).2.2
+      have hp := he P hP
+      rw [m.grid_paths,path_iff] at hp
+      have hcard := Regular.pins_card hp.1 hp.2.2
+      have hd : 2 ≤ (2:ℕ)^depth (rule n X) :=
+        Nat.le_self_pow (by unfold depth split; omega) 2
+      by_contra! hzero
+      have hz : n = 0 := by omega
+      simp [limitBins,hz] at hk
+      omega
+    obtain ⟨Q,hQ,h1,h2,h3⟩ := hg n hn X (A n (rule n X)) (B n (rule n X))
     right
     refine ⟨Q,hQ,h1,h2,?_⟩
     intro P hp

@@ -1,4 +1,4 @@
-import IntrinsicBudget
+import IntrinsicBudget.Sharp
 
 open OracleCount.Intrinsic
 #print axioms select_menu
@@ -37,3 +37,11 @@ open OracleCount.Intrinsic
 #print axioms OracleCount.Intrinsic.Dyadic.Model.regular_mem
 #print axioms OracleCount.Intrinsic.Dyadic.Model.reference
 #print axioms OracleCount.Intrinsic.Dyadic.Model.oracle_mean
+#print axioms OracleCount.Intrinsic.Dyadic.approx
+#print axioms OracleCount.Intrinsic.Dyadic.bias
+#print axioms OracleCount.Intrinsic.Dyadic.pinned_mass
+#print axioms OracleCount.Intrinsic.Dyadic.step_bound
+#print axioms OracleCount.Intrinsic.Dyadic.centered_eq
+#print axioms OracleCount.Intrinsic.Dyadic.fluctuation_bound
+#print axioms OracleCount.Intrinsic.Dyadic.affine_geometry
+#print axioms OracleCount.Intrinsic.Dyadic.attainment

@@ -13,7 +13,7 @@ both the loss attained by the histogram and the number of bins it uses.
 ## Histogram selection from counts
 
 See the [intrinsic estimator](notes/intrinsic-histogram.md), its
-[conditional Lean proof](INTRINSIC-LEAN.md) and the
+[Lean proof for compact densities under a bin cap](INTRINSIC-LEAN.md#pilot-free-budget-theorem) and the
 [paired experiments](sim/jh/README.md). Related notes cover
 [full-sample selection](notes/full-sample-counts.md) and
 [sharp families of histograms](notes/two-theorems.md).

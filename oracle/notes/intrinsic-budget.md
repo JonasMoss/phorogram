@@ -1,8 +1,10 @@
 # The intrinsic histogram with a hard bin budget
 
-Working proof. The [conditional Lean theorem](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
-checks the count selector, endpoint rounding, mandatory cuts and risk transfer.
-Projection geometry remains open. This note uses the compact
+The [Lean theorem](../lean/IntrinsicBudget/Sharp.lean) proves both limits
+for the count-based residual minimizer for each fixed positive budget
+multiplier. The [proof guide](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
+covers the selector, endpoint rounding, mandatory cuts, projection geometry
+and risk transfer. This note uses the compact
 [selection estimates](../INTRINSIC-LEAN.md) and the upstream
 [priced and budget limits](https://github.com/JonasMoss/phorogram/blob/cff77b5/oracle/notes/bin-budget.md)
 at cff77b5. The priced comparison below also covers the uncapped oracle

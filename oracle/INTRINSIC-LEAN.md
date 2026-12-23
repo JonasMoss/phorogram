@@ -1,9 +1,9 @@
 # Lean status of the minimum-residual histogram
 
-The [working proof](notes/intrinsic-histogram.md) concerns a concrete histogram
-on the interval or line. Lean verifies parts of the argument, culminating in
-a **conditional** transfer of the sharp risk. It does not yet prove the
-end-to-end statistical result. Run from the repository root with its pinned
+Lean proves the [pilot-free budget theorem](#pilot-free-budget-theorem)
+for every H¹ density on $[0,1]$ and each fixed positive budget multiplier.
+The [uncapped and whole-line arguments](notes/intrinsic-histogram.md)
+remain work in progress. Run from the repository root with the pinned
 Lean and mathlib v4.37.1 setup.
 
 ~~~sh
@@ -225,17 +225,18 @@ The pilot-free construction has its own [budget argument](notes/intrinsic-budget
 
 ## Pilot-free budget theorem
 
-[Dyadic.Model.attainment](lean/IntrinsicBudget.lean) is **conditional**.
-It specializes GridMenu.attainment to the count-selected dyadic grid. Fix
-$\lambda>0$ and a finite pool of intervals at each sample size. The pool
-can grow arbitrarily fast. The menu of paths and the trend subspace can
-depend on all the empirical interval masses. For
+[Dyadic.attainment](lean/IntrinsicBudget/Sharp.lean) instantiates
+[Dyadic.Model.attainment](lean/IntrinsicBudget.lean) with blockwise affine
+functions. Fix $\lambda>0$. At each sample size the rule uses a finite
+table of empirical interval masses to select a dyadic scale. Each block
+has its own intercept and slope. The mandatory cuts subdivide these blocks
+into smaller cells. For
 $B_n=\max(1,\lfloor\lambda n^{1/3}\rfloor)$, retain the paths with at most
 $B_n$ bins, including empty bins. Use the regular dyadic fallback below
 when this leaves no path. Minimize squared distance to the trend subspace.
 
 Lean constructs a measurable rule before quantifying over the density.
-For each compact H¹ density satisfying the geometry hypothesis below, it gives
+For each compact H¹ density it gives
 integrability and both limits
 
 $$
@@ -243,11 +244,22 @@ n^{2/3} E L(\widehat H_{B_n})\to G_f(\lambda),\qquad
 n^{2/3} E[L(\widehat H_{B_n})-L^*_{B_n}]\to0.
 $$
 
-The benchmark uses unrestricted real knots. **Geometry** remains to be
-verified for the proposed blockwise affine trend. Construct the trend and
-subblock spaces, prove the angle bound, compare projection bias to the
-error of any blockwise line, and identify the projected empirical masses
-on pinned partitions.
+The benchmark uses unrestricted real knots under the same cap. The
+proof imposes no lower bound on the density or its slope.
+
+[Trends](lean/IntrinsicBudget/Trends.lean) constructs the affine and
+cellwise constant spaces in $L^2[0,1]$. With $s$ mandatory cells per
+block, averaging each affine function over the cells leaves a residual
+of norm at most $1/s$ times the original norm. Orthogonal projection
+also bounds the trend bias by the error of any blockwise line.
+
+[Mass](lean/IntrinsicBudget/Mass.lean) proves that the fitted histogram
+integrates to the empirical mass on each mandatory cell. Half-open
+intervals assign observations on a cut to the cell on its right.
+Grouping the fine counts then bounds the projected error by the same
+fluctuation used in scale selection. This argument uses $n>0$. At $n=0$
+the cap is one and every pinned path needs at least two bins, so the
+fallback applies. The rule satisfies the cap for every sample.
 
 ### Regular comparator and fallback
 
@@ -282,8 +294,8 @@ $$
 convergence of the scaled expected loss of the best path on the capped
 grid, including fallback, to $G_f(\lambda)$. The regular comparator controls
 exceptional samples. This path can depend on the unknown density.
-Transferring the result to the count-based residual minimizer requires
-Geometry.
+Dyadic.affine_geometry supplies the deterministic bounds that transfer
+this result to the count-based residual minimizer.
 
 [RoundPool](lean/Intrinsic/RoundPool.lean) rounds the block nodes down.
 For fixed mesh parameter $q$, each candidate bin has length at most
@@ -313,7 +325,7 @@ positive-price witness to recover the cap. This works even when the
 maximizing price is zero. The second moment controls exceptional samples.
 
 ~~~sh
-lake build IntrinsicBudget
+lake build IntrinsicBudget.Sharp
 lake env lean oracle/lean/IntrinsicBudgetCheck.lean
 ~~~
 
@@ -357,9 +369,7 @@ $r_n=n^{2/3}$ and $\ell=C_{\rm Br}\int |ff'|^{2/3}$, with simulation
 estimate $C_{\rm Br}\approx0.219$. The limit concerns empirical-mass
 histograms allowed to choose arbitrary intervals after sampling.
 
-For the compact capped estimator the remaining input is Geometry
-above. The budget audit checks 36 results, including
-Dyadic.Model.attainment. For the uncapped estimator the corresponding
+The compact budget audit checks 44 results, including Dyadic.attainment. For the uncapped estimator the corresponding
 comparison to the unrestricted oracle still needs to be assembled.
 
 The whole-line extension additionally requires countably many cells and
