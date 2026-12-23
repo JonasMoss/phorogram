@@ -183,13 +183,45 @@ bounded and $r_n E(8\|g-f\|^2+2\tau)\to0$, then $r_n$ times the expected
 supremum tends to zero under the stated measurability and integrability
 conditions. The sets and fits can depend on the observations.
 
-For caps $M\ge\lfloor\lambda_0 n^{1/3}\rfloor$ with fixed $\lambda_0>0$,
-the regular empirical histogram at the smallest cap is a natural common
-comparator. The abstract result controls excess over the corresponding
-finite-sample oracles. Instantiating the capped partition classes, proving
-measurable selection and applying Budget.budget_tendsto remain separate
-steps. This theorem uses a pilot. The pilot-free construction has its
-own [budget argument](notes/intrinsic-budget.md).
+### The compact pilot-based budget theorem
+
+[BudgetPilot.data_driven_budget](lean/BudgetPilot.lean) selects one spline
+by cross-validation on the full sample. For every positive integer cap $K$
+and $n>0$, it fits an empirical-mass histogram to that spline within $n^{-3}$
+of the infimum of squared loss over partitions with at most $K$ bins.
+Empty bins count toward the cap. The selectors are chosen before $f$ and
+$\lambda$. For each compact H¹ density and every $\lambda>0$, put
+$J_n=\lfloor\lambda n^{1/3}\rfloor$. Write $L_{n,K}$ for the fitted
+histogram's squared error against $f$ and $L^*_{n,K}$ for the best such
+loss with the same sample and cap. The two limits in
+[Sharp](lean/BudgetPilot/Risk.lean) are
+
+$$
+n^{2/3} E L_{n,J_n}\to G_f(\lambda),\qquad
+n^{2/3} E\sup_{K\ge J_n}(L_{n,K}-L^*_{n,K})\to0.
+$$
+
+The second limit controls excess even for a sample-dependent cap above
+the floor. The first identifies the limiting risk for each fixed positive
+$\lambda$ using [budget_tendsto](lean/Budget/LimitBudget.lean).
+
+- [Rule](lean/BudgetPilot/Rule.lean) uses a countable family of partitions
+  and measurable first-success selection. The infimum allows real knots.
+- [Risk](lean/BudgetPilot/Risk.lean) identifies the constrained L² infimum
+  with budgetLoss. By monotonicity the oracle loss at $J_n$ controls all
+  larger caps in constrained_excess.
+- [Mean](lean/BudgetPilot/Mean.lean) proves integrability and transfers the
+  bound through the expected supremum. Fits.sharp works for any pilot
+  satisfying GeneralPilot.PilotRisk and vanishing scaled tolerance.
+
+Run from the repository root
+
+```sh
+lake build BudgetPilot
+lake env lean oracle/lean/BudgetPilotCheck.lean
+```
+
+The pilot-free construction has its own [budget argument](notes/intrinsic-budget.md).
 
 ## Upstream oracle comparison
 

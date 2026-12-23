@@ -18,6 +18,9 @@ See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 [full-sample selection](notes/full-sample-counts.md) and
 [sharp families of histograms](notes/two-theorems.md).
 
+The [pilot-based budget theorem](INTRINSIC-LEAN.md#the-compact-pilot-based-budget-theorem)
+uses a single cross-validated linear spline for all bin caps.
+
 ## Research and replication
 
 Start with the [research tiers](notes/tiers.md) for the main claims and what
