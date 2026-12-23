@@ -11,7 +11,7 @@ lake build Intrinsic
 lake env lean oracle/lean/IntrinsicCheck.lean
 ~~~
 
-The second command audits 48 theorems in namespace
+The second command audits 66 theorems in namespace
 OracleCount.Intrinsic. They use only propext, Classical.choice and Quot.sound.
 
 ## What is checked
@@ -85,7 +85,7 @@ E[b_s^2+2k_s/n]\le3(b_j^2+2k_j/n)+8mM/n+
 $$
 The pair remainder can therefore use the sum of resolutions directly.
 For dyadic candidates this gives order $\sqrt K/n$ by taking
-$t=\sqrt K/n$. The rate substitution is on paper.
+$t=\sqrt K/n$. The dyadic limit below uses a fixed accuracy parameter instead.
 Theorem selected_geometry bounds $(E D/K)^2+E\alpha^2$ by
 $4n/K$ times the expected penalized bias, given $D^2\le4Kk_s$ and
 $\alpha^2\le4k_s/K$.
@@ -136,6 +136,62 @@ The statement uses integrals over blocks. Identifying this bound with
 the abstract Hilbert projection term in sharp_risk still requires the
 concrete subspace construction.
 
+## Compact dyadic limits
+
+[Dyadic](lean/Intrinsic/Dyadic.lean) takes $m=\max(1,\lceil\log_8 n\rceil)$,
+$K=2^m$, and $G=2^{m+\lfloor m/4\rfloor+1}$. This fixes the constant
+in the fine grid while keeping $G$ of order $n^{5/12}$. The candidates
+are $k=2^i$, $0\le i<m$. The mandatory grid has
+$d=2^{i+\max(1,\lfloor(m-i)/2\rfloor)}$ cells. It divides $K$,
+$d^2\le4Kk$ and $(k/d)^2\le4k/K$.
+
+[Rates](lean/Intrinsic/Rates.lean) proves existence of a raw score
+minimizer on the common fine-cell sample. Every minimizer satisfies
+$$\frac nK E[B_s+2k_s/n]\longrightarrow0.$$
+For fixed $T=2^b$, $b\ge1$, eventually $K/T$ is a candidate. Use the
+comparator with accuracy $T^{-3}$ and the pair bound with $t=K/(Tn)$.
+The scaled upper bound is
+$$13/T+3C_{T^{-3}}(K/G)^2+8Mm/K+128MT/K.$$
+Thus the mesh term can vanish before sending $T$ to infinity.
+
+[ScaleLimits](lean/Intrinsic/ScaleLimits.lean) proves $G/n^{1/3}\to\infty$,
+$E[d]/K\to0$, and $E[(k_s/d)^2]\to0$.
+[CompactLimits](lean/Intrinsic/CompactLimits.lean) uses the actual coarse
+labels of fine-cell observations and proves
+$$n^{2/3} E\|\xi_d\|^2\to0,\qquad
+n^{2/3} E\int_0^1(f-L_s)^2\to0.$$
+The second integral is represented by the sum over blocks. The
+statements use the finite product law and a continuous representative
+with the integral derivative identity on $[0,1]$.
+
+## Upstream oracle comparison
+
+At [upstream cff77b5](https://github.com/JonasMoss/phorogram/tree/cff77b5/oracle/lean/SharpRisk),
+Main.lean and GridRisk.lean state sharp_oracle_risk and grid_sharp_risk
+for compact H¹ densities. The proof uses finite Gaussian chains. The
+latter theorem's growth hypothesis matches Dyadic.fine_growth exactly.
+These upstream files were inspected separately and are outside this
+build. The grid theorem allows arbitrary subsets of the fine grid.
+Requiring the selected boundaries is an additional restriction.
+
+[Pins](lean/Intrinsic/Pins.lean) proves a local estimate for adapting
+the rounded comparison in upstream GridStep.lean. Suppose a fixed cut
+splits a bin. On either side the fragment can be chosen from at most
+$r$ fixed intervals. For any choice of endpoints based on the full
+sample, the expected increase in integrated loss is at most $2rM/n$.
+Indeed the bias decreases, and each possible fragment has expected
+frequency noise cost at most $M/n$, uniformly in its positive length.
+
+A route still to formalize is to insert the deterministic $K/A$ grid
+into the rounded block comparison, for a fixed dyadic $A$. Each cut
+has finitely many possible endpoints in its block for fixed upstream
+mesh parameters. Previously inserted cuts may also supply an endpoint.
+Cuts already present cost zero. The scaled extra cost should be
+$O(rM/A)$, since $K\le2n^{1/3}$. Choose $A$ after fixing the mesh.
+When $d\le K/A$, this partition respects every required boundary by
+dyadic divisibility. Control the complementary event using the regular
+$K$-grid fourth moment and $E[d]/K\to0$.
+
 ## What remains
 
 The [manuscript](note/histograms.tex) gives the oracle normalization
@@ -148,13 +204,13 @@ For the compact estimator the remaining steps include
 
 - identify the finite law with the cell indices of the sample and its
   expectation with the integral in sharp_risk,
-- assemble the dyadic rounding and rate limits from selected_affine,
 - construct the selected subspaces and feasible minimizers, prove the
   global angle and empirical mass identities and both optimality comparisons,
 - use the regular-grid fourth moment to control scaled oracle loss and
-  pass from fixed pinned Brownian limits to random mandatory boundaries.
+  connect the upstream sharp risk comparison to random mandatory boundaries.
 
 The whole-line extension additionally requires countably many cells and
-tail control. The Brownian localization itself remains a separate
-formalization task. No Lean statement here certifies the floating-point
+tail control. The upstream route avoids needing a Brownian localization
+theorem. Identifying its Gaussian constant with the Brownian definition
+in the manuscript is a separate question. No Lean statement here certifies the floating-point
 solver or the simulation estimate.

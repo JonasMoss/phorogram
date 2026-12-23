@@ -4,7 +4,8 @@ public import Intrinsic.Geometry
 public import Intrinsic.Blocks
 public import Intrinsic.Selection
 public import Intrinsic.Fine
-public import Intrinsic.Selected
+public import Intrinsic.CompactLimits
+public import Intrinsic.Pins
 public import TailCounts.Attain
 
 /-! # Risk transfer for the minimum residual histogram
