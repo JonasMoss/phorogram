@@ -27,9 +27,10 @@ def scoreMix (f : ℝ → ℝ) (l x : ℝ) : ℝ := (1 - 1/√l) * scoreDens f x
 def freeConst (f : ℝ → ℝ) : ℝ := sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ)
 
 /-- The excess of a mesh over free knots has an exact asymptotic order. Not proved. -/
-def PhiLaw (c : ℝ) : Prop := Tendsto (fun r : ℝ => √r * (phi r - sharpC)) atTop (𝓝 c)
+def PhiLaw (c : ℝ) : Prop := Tendsto (fun r : ℝ => √r * (GridGeneral.phi r - sharpC)) atTop (𝓝 c)
 
 /-- The excess of a mesh over free knots has the order r^(-1/2). -/
-def PhiOrder (c₁ c₂ : ℝ) : Prop := ∀ r : ℝ, 1 ≤ r → c₁/√r ≤ phi r - sharpC ∧ phi r - sharpC ≤ c₂/√r
+def PhiOrder (c₁ c₂ : ℝ) : Prop := ∀ r : ℝ, 1 ≤ r →
+  c₁/√r ≤ GridGeneral.phi r - sharpC ∧ GridGeneral.phi r - sharpC ≤ c₂/√r
 
 end OracleCount.ScoreWeight

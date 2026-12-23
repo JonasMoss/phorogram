@@ -1,6 +1,6 @@
 # Long menus: Lean contract
 
-The paper proofs are [score-knots.md](../score-knots.md), section 5 (Theorem 11), and [mesh-excess.md](../mesh-excess.md), sections 3 to 5. The plan is [menu-plan.md](../menu-plan.md), packages M4, M5 and M6. The statements below were elaborated with `sorry` as proof. They are targets, not results. The definitions are in `oracle/lean/ScoreWeight/Defs.lean`.
+The paper proofs are [score-knots.md](../score-knots.md), section 5 (Theorem 11), and [mesh-excess.md](../mesh-excess.md), sections 3 to 5. The plan is [menu-plan.md](../menu-plan.md), packages M4, M5 and M6. The statements below were elaborated with `sorry` as proof. They are targets, not results. Write `GridGeneral.phi` in full: inside other namespaces plain `phi` can mean `OracleCount.phi` of `H1Counts/Tree.lean`, a different function. The first version of `Defs.lean` had this error. The definitions are in `oracle/lean/ScoreWeight/Defs.lean`.
 
 | Statement | Library | File prefix |
 |---|---|---|
