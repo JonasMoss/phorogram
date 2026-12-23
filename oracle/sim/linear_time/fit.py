@@ -45,7 +45,17 @@ def _query(inv, x, y):
     return (1 - v) * left + v * right
 
 
-def _scatter(x, m, g):
+def _grid(g):
+    """Smallest binary64 cut >= i/g, so float x < cut iff x < i/g."""
+    t = np.arange(g+1)/g
+    for i in range(1, g):
+        a, b = float(t[i]).as_integer_ratio()
+        if a*g < b*i:
+            t[i] = np.nextafter(t[i], np.inf)
+    return t
+
+
+def _scatter(x, m, g, grid=None):
     """Vectorized indexed additions. One fixed amount of work per point."""
     z = m * x
     i = z.astype(np.intp)
@@ -54,9 +64,11 @@ def _scatter(x, m, g):
     w = np.stack([np.bincount(i, weights=row, minlength=m) for row in weights], axis=1)
     # For non-dyadic grids, rounding g*x can move a point across a knot.
     # Compare with the same floating-point edges as the returned histogram.
+    if grid is None:
+        grid = _grid(g)
     cell = (g * x).astype(np.intp)
-    cell -= x < cell / g
-    cell += x >= (cell + 1) / g
+    cell -= x < grid[cell]
+    cell += x >= grid[cell + 1]
     counts = np.bincount(cell, minlength=g)
     return w.ravel(), counts
 
@@ -80,7 +92,7 @@ def _pilot(n, m, w, levels):
     return np.asarray(scores), winner, nodes
 
 
-def _fit_grid(counts, nodes, levels):
+def _fit_grid(counts, nodes, levels, grid):
     g = len(counts)
     m = len(nodes) - 1
     i = np.arange(g + 1)
@@ -102,12 +114,18 @@ def _fit_grid(counts, nodes, levels):
     while path[-1] > 0:
         path.append(parent[path[-1]])
     idx = np.array(path[::-1])
-    edges = idx / g
+    edges = grid[idx]
     return edges, np.diff(p[idx]) / np.diff(edges), float(value[g])
 
 
-def fit(sample):
-    """Select the dyadic spline by leave-one-out CV and fit the histogram."""
+def fit(sample, *, multiplier=1):
+    """Select the dyadic spline by leave-one-out CV and fit the histogram.
+
+    The default is the Lean rule. multiplier=4 multiplies both the finest
+    spline resolution and histogram grid by four, as in the holdout study.
+    """
+    if not isinstance(multiplier, int) or multiplier not in (1, 4):
+        raise ValueError("multiplier must be 1 or 4")
     x = np.asarray(sample, dtype=float)
     if x.ndim != 1 or not x.size or not np.all((0 <= x) & (x < 1)):
         raise ValueError("Expected a nonempty vector of observations in [0, 1)")
@@ -115,8 +133,10 @@ def fit(sample):
     m, levels = 1, 1
     while (2*m)**3 <= n:
         m, levels = 2*m, levels+1
+    m *= multiplier
     g = m * levels
-    w, counts = _scatter(x, m, g)
-    scores, level, nodes = _pilot(n, m, w, levels)
-    edges, heights, loss = _fit_grid(counts, nodes, levels)
+    grid = _grid(g)
+    w, counts = _scatter(x, m, g, grid)
+    scores, level, nodes = _pilot(n, m, w, m.bit_length())
+    edges, heights, loss = _fit_grid(counts, nodes, levels, grid)
     return Fit(edges, heights, scores, level, nodes, g, loss)
