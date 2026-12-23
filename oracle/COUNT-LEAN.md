@@ -294,7 +294,9 @@ lake env lean oracle/lean/SharpCountCheck.lean
 
 The almost sure sharp loss is **oracle_loss_ae** in [OracleLoss](lean/AlmostSure/OracleLoss.lean): for one infinite iid sequence from any density $f\in H^1[0,1]$, $n^{2/3}L_*\to C\int_0^1(f|f'|)^{2/3}$ with probability one, where $L_*$ is the loss of the best histogram of the first $n$ observations.
 
-The almost sure versions of the count and the contents, the variance and the count on the line are not proved in Lean.
+The count and the contents almost surely are **oracle_count_ae** and **oracle_contents_ae** in [FinalMain](lean/AlmostSure/FinalMain.lean): with probability one, every sequence of histograms within $\tau_n=o(n^{-7/3})$ of the best loss has $m/n^{2/3}\to\kappa\int_0^1(f|f'|)^{1/3}$ and, if $f$ is not uniform, contents that tend to the Borel law in total variation. **pilot_count_ae** and **pilot_contents_ae** are the same for histograms fitted to estimates $g_n$ that are close to $f$ along the sequence (`PathClose`). For linear splines with between $n^{1/3}/2$ and $2n^{1/3}$ cells, $n^{1/3}\|g_n-f\|_2\to0$ along the sequence is enough (`spline_pathClose`). That the cross-validated spline satisfies this almost surely is not proved. Check with `lake env lean oracle/lean/AlmostSureCheck.lean`.
+
+The variance and the count on the line are not proved in Lean.
 
 ## Targets and order
 

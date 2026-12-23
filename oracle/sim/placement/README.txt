@@ -10,3 +10,8 @@ rule.py       samples from four densities on the line, best histogram for f with
               (python3 rule.py <density> <n> <samples>, at most a minute; results in rule.txt)
 multilevel.cpp  phi(2), and phi(r/2)-phi(r) on common paths for r up to 4096 (same flags as couple.cpp; ./multilevel <r> <seconds>);
               multilevel.txt has r, mean, standard error, paths. Used for the constant C in brownian-constant.md, section 7
+
+kinks.cpp, kinks.txt: excess of coarser meshes over a fine mesh on the same Brownian paths, and beta, the sum of
+|jump of slope| over the knots per unit length. Arguments: mesh r, length, seconds, seed. The runs in kinks.txt are
+"16 48 8 1", "64 32 15 2", "256 32 40 3", "4096 12 75 5", "16384 8 80 6", "16384 8 80 7". The runs with r = 1024 quoted
+in ../../notes/menu-plan.md used "1024 24 60 2" in single precision. r = 16384 has only 10 paths. "r=0" means r = 1/2.

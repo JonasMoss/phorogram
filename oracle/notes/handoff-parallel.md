@@ -23,7 +23,6 @@ Work on these has been resumed. Tasks 2 and 3 below were taken out of this list 
 
 | Work | Files |
 |---|---|
-| Almost sure count and contents ([proof](almost-sure-lean.md), read by a referee) | `oracle/lean/AlmostSure` |
 | Counts on grids for densities with zeros | `oracle/lean/GridH1` |
 | Order of $\varphi(r)-C$, on paper: draft of a proof of $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ | [mesh-excess.md](mesh-excess.md) |
 
@@ -34,7 +33,7 @@ Questions: (a) Is there $c>0$ such that every histogram computed from the sample
 
 **Tasks 2 and 3: done.** $\varphi(r)>C$ and the existence and uniqueness of the best placement are verified in Lean (`sharpC_lt_phi`, `best_placement`).
 
-**Task 3b.** A referee is reading [score-knots.md](score-knots.md).
+**Task 3b: refereed.** Two reports on [score-knots.md](score-knots.md), repairs in progress. The plan for Lean is [menu-plan.md](menu-plan.md).
 
 **Task 4. A referee report on the statements.** Lean checks proofs, not whether the statements say what we want. Read `oracle/lean/SharpCountCheck.lean`, `data_driven_count` in `oracle/lean/SharpCount/SharpMean.lean` and all definitions below them (`H1Density`, `FreePartition`, `occupied`, `sizeCount`, `histLoss`, `sharpC`, `countC`), and compare with section 1 above. Report anything that is weaker, vacuous or different.
 

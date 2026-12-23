@@ -17,7 +17,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ in probability, for the oracle, for every pilot with (P') and (D), and for the cross-validated spline, uniformly over all fits within $o(n^{-7/3})$ | [yes](sharp-count-lean.md) | **yes** |
 | 6 | 4 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](sharp-count-lean.md) | **yes** |
 | 7 | 3 to 6 at once for one rule from the sample, a fit to the cross-validated spline (`data_driven_count`) | follows | **yes** |
-| 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | in progress. The sharp loss almost surely: **yes** (`oracle_loss_ae`) |
+| 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | **yes**, with the sharp loss (`oracle_loss_ae`, `oracle_count_ae`, `oracle_contents_ae`), also for pilots that are close almost surely. Open for the cross-validated spline |
 | 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |
 | 10 | Grid, $T\le G\le Cn^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | **yes** |
 | 11 | Table of tolerances | [yes](tolerance.md), linear density | no |
