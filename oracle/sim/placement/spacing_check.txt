@@ -1,0 +1,23 @@
+Lemma 1, 20000 random cases: least value of n(1-abar) minus the exact supremum: -1.1e-16
+Generating function by the linear system minus by summation: 4.3e-15
+D(equal)-gamma: 1.6e-13
+
+Patterns scaled to mean gap 1. gain(q) = E F at equal gaps - mean E F of the pattern, geometric number of steps;
+D = limit loss; low = proved lower bound for the gain, (6)
+gaps                                 gain(.5)    low(.5)  gain(.99)   low(.99)      D-gamma     low(1)
+1 1.02                               0.000003   0.000002   0.000009   0.000004   0.00001040   0.000004
+1 1.2                                0.000223   0.000177   0.000755   0.000313   0.00087853   0.000316
+1 3                                  0.007335   0.005680   0.024770   0.009826   0.02881381   0.009901
+1 100                                0.048553   0.032536   0.161739   0.051284   0.18756265   0.051593
+1 1 1 1 16                           0.050656   0.035754   0.199821   0.072620   0.24152179   0.073773
+1 2 4 8 4 2                          0.012999   0.008647   0.045304   0.015761   0.05505267   0.015919
+1 5 1 1 9 2 0.1                      0.032878   0.023036   0.116435   0.042839   0.13876551   0.043352
+1 2 3 4 5 6 7 8                      0.009914   0.006321   0.032076   0.010705   0.03860310   0.010782
+1.66 1.54 1.21 0.65                  0.003200   0.002306   0.010660   0.003898   0.01256035   0.003925
+12.92 0.73 0.94 0.46 1.86 1.22       0.045682   0.032495   0.180972   0.067834   0.22001263   0.069001
+0.65 13.74 4.64 0.22 0.65 12.3...    0.051384   0.034601   0.182915   0.062820   0.21735717   0.063545
+
+D from finite m, gaps 0.5,1.5: sqrt(2m/pi) - mean F over the two shifts (limit 0.611411)
+  m 20  0.561582   times sqrt(m) after subtracting the limit -0.2228
+  m 80  0.586401   times sqrt(m) after subtracting the limit -0.2237
+  m 320  0.598894   times sqrt(m) after subtracting the limit -0.2239

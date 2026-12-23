@@ -44,9 +44,9 @@ So a rule can match the oracle's risk for each $f$, but not uniformly over an op
 
 Here $m$ is the least or the greatest number of occupied bins among histograms with loss arbitrarily close to $L_*$. The mean depends on $f$, the variance does not, to first order. (`count_clt_analytic`; `count_clt_peak` has a wider class)
 
-## Beyond $[0,1]$
+## The half-line and the line
 
-The risk limit in 1 holds for every density in $H^1(\mathbb R)$, with the same $C$ and no condition on tails or moments (`line_sharp_risk`, in Lean). For the count on $\mathbb R$ see [theorems.md](theorems.md), Theorems 1 and 2. That sharp limit is proved on paper only.
+The plan is to have theorems 1 to 3 on $[0,\infty)$ and $\mathbb R$ too, with a simple condition on the tails for the count. In Lean so far: the risk limit in 1 for every density in $H^1(\mathbb R)$, with the same $C$ and no condition on tails or moments (`line_sharp_risk`). The targets and their status are in [three-intervals.md](three-intervals.md).
 
 ## What is missing
 
@@ -55,6 +55,8 @@ The risk limit in 1 holds for every density in $H^1(\mathbb R)$, with the same $
 * **6:** general $f\in H^1[0,1]$.
 * The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).
 
-## Proposal
+## What the paper is about
 
-Theorems 1 to 3 are one story: the oracle uses $n^{2/3}$ bins, the data can copy it, and slightly more than $n^{1/3}$ bins would have been enough. They need no conditions besides $H^1$. Theorem 4 stands well on its own. Theorems 5 and 6 are shorter sections or supplements.
+* **Core:** theorems 1 to 3 on all three kinds of interval, with the Borel law as part of theorem 1.
+* **Practice:** estimators without a first estimate, the rule in linear time, the choice of grid, and what greedy and look-ahead searches do.
+* **Role not decided:** theorem 4 on edges fixed before the data. Theorems 5 and 6 are shorter sections or supplements.
