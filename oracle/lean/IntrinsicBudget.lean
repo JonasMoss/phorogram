@@ -2,7 +2,7 @@ module
 
 public import Intrinsic
 public import Intrinsic.Capped
-public import Intrinsic.CountChoice
+public import Intrinsic.Rounded
 import Mathlib.Tactic
 
 /-! A count-based residual rule with a hard bin cap. The price and the
@@ -301,6 +301,29 @@ theorem path_iff {B : Bins} {i : Scale n} :
   exact Finset.mem_union_left _ (Finset.mem_product.mpr
     ⟨Finset.mem_insert.mpr hl.symm,Finset.mem_insert.mpr hr.symm⟩)
 
+/-- Even with count-selected mandatory cuts, the grid contains an
+asymptotically optimal witness at the exact integer cap with high
+probability. This is an oracle comparison, before residual selection. -/
+theorem capped_witness (h : H1Density f) (hl : 0 < l) {ε : ℝ} (he : 0 < ε) :
+    SharpCount.WHP f fun n X => ∃ B ∈ paths n (rule n X),
+      B.card ≤ ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊ ∧
+      |rate n * histLoss f X B - budgetG f l| ≤ ε ∧
+      rate n * (histLoss f X B - budgetLoss f X ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊) ∈ Set.Icc 0 ε := by
+  have hu := (Rounding.price_access h).capped h hl (half_pos he)
+  have hd := (budget_tendsto h hl).2 _ (half_pos he)
+  refine (hu.and (SharpCount.WHP.of_mostly fun _ hp => hd.mostly hp)).transfer ?_
+  filter_upwards with n X hx
+  obtain ⟨⟨B,hB,ha,hk,hc⟩,ho⟩ := hx
+  have hb := budgetLoss_le f X hB hk
+  have hs := mul_le_mul_of_nonneg_left hb (by positivity : 0 ≤ (n:ℝ)^(2/3:ℝ))
+  have hlow := (abs_le.mp ho).1
+  refine ⟨B,path_iff.mpr ⟨hB,ha⟩,hk,?_,?_⟩
+  · unfold rate
+    rw [abs_le]
+    constructor <;> linarith
+  · rw [rate,mul_sub]
+    exact ⟨sub_nonneg.mpr hs,by linarith⟩
+
 /-- Only the trend spaces and the deterministic fallback are parameters.
 The candidate paths, selector and empirical masses are fixed. -/
 structure Model (l : ℝ) where
@@ -374,16 +397,16 @@ theorem control (h : H1Density f) (hg : m.Geometry h) :
 theorem attainment (hl : 0 < l) :
     ∃ H, m.grid.capped.Minimizes m.grid.capped.residual H ∧
       (∀ n X, FreePartition (H n X) ∧ (H n X).card ≤ limitBins l n) ∧
-      ∀ f : ℝ → ℝ, ∀ h : H1Density f, Rounded f → m.grid.capped.Reference f → m.Geometry h →
+      ∀ f : ℝ → ℝ, ∀ h : H1Density f, m.grid.capped.Reference f → m.Geometry h →
       (∀ n, Integrable (fun X => histLoss f X (H n X)) (sampleLaw f n)) ∧
       Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
         atTop (𝓝 (budgetG f l)) ∧
       Tendsto (fun n => rate n * ∫ X, (histLoss f X (H n X) -
         budgetLoss f X (limitBins l n)) ∂sampleLaw f n) atTop (𝓝 0) := by
   obtain ⟨H,hs,hv,hr⟩ := m.grid.capped.attainment hl
-  refine ⟨H,hs,hv,fun f h hround href hg => ?_⟩
+  refine ⟨H,hs,hv,fun f h href hg => ?_⟩
   obtain ⟨a,v,w,hc⟩ := m.control h hg
-  refine hr f h (mandatoryMenu rule) (repair_count_rule h hround)
+  refine hr f h (mandatoryMenu rule) (repair_count_rule h (Rounding.rounded_h1 h))
     ?_ href a v w hc
   intro n X B hB ha hk
   apply m.grid.keep n X B _ hk

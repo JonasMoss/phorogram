@@ -235,7 +235,7 @@ $B_n$ bins, including empty bins. Use a prescribed feasible fallback when
 this leaves no path. Minimize squared distance to the trend subspace.
 
 Lean constructs a measurable rule before quantifying over the density.
-For each compact H¹ density satisfying the three hypotheses below, it gives
+For each compact H¹ density satisfying the two hypotheses below, it gives
 integrability and both limits
 
 $$
@@ -243,21 +243,42 @@ n^{2/3} E L(\widehat H_{B_n})\to G_f(\lambda),\qquad
 n^{2/3} E[L(\widehat H_{B_n})-L^*_{B_n}]\to0.
 $$
 
-The benchmark uses unrestricted real knots. The three inputs still to
+The benchmark uses unrestricted real knots. The two inputs still to
 verify for the proposed dyadic rule are
 
-1. **Rounded.** For each fixed positive price, block mesh and accuracy,
-   supply a deterministic pool on the fine grid before imposing pins.
-   Bin lengths are $O(n^{-1/3})$ and the number of candidates straddling
-   each point is bounded independently of $n$. With high probability
-   some path in the pool is within the requested scaled upper error of
-   the block construction. This is the endpoint rounding problem.
-2. **Reference.** Supply the deterministic fallback and show a feasible
+1. **Reference.** Supply the deterministic fallback and show a feasible
    count-based path has bounded second moment of scaled loss. The proposed
    witness is the regular dyadic histogram under the cap.
-3. **Geometry.** Construct the trend and subblock spaces, prove the angle
+2. **Geometry.** Construct the trend and subblock spaces, prove the angle
    bound, compare projection bias to the error of any blockwise line,
    and identify the projected empirical masses on pinned partitions.
+
+### Oracle comparison on the pinned grid
+
+[Dyadic.capped_witness](lean/IntrinsicBudget.lean) needs only the compact
+H¹ density hypothesis and positive $\lambda$ and $\varepsilon$. With
+probability tending to one, there exists a partition $P$ on the fine grid
+that includes the count-selected mandatory cuts, has at most
+$J_n=\lfloor\lambda n^{1/3}\rfloor$ bins and satisfies
+
+$$
+|n^{2/3}L(P)-G_f(\lambda)|\le\varepsilon,\qquad
+0\le n^{2/3}(L(P)-L^*_{J_n})\le\varepsilon.
+$$
+
+This partition can depend on the unknown density. Passing to the expected
+loss of the residual minimizer uses Reference and Geometry.
+
+[RoundPool](lean/Intrinsic/RoundPool.lean) rounds the block nodes down.
+For fixed mesh parameter $q$, each candidate bin has length at most
+$2q/n^{1/3}$ for large $n$. Only one block can straddle a point, giving
+at most $(q^2+1)^2$ candidates there. The proof joins priced optimal
+paths on the rounded blocks. [RoundError](lean/Intrinsic/RoundError.lean)
+bounds their cost using the single-bin rounding estimate and the expected
+squared mass errors on endpoint strips. [Rounded](lean/Intrinsic/Rounded.lean)
+proves Rounded for every compact H¹ density. The auxiliary error factor
+can be chosen after fixing the failure probability, while the pool stays
+fixed. Combining this with the mandatory cuts gives Rounding.price_access.
 
 [CellSample](lean/Intrinsic/CellSample.lean) proves the exact expectation
 identity between the finite law and the iid sample using disjoint half-open
@@ -320,8 +341,8 @@ $r_n=n^{2/3}$ and $\ell=C_{\rm Br}\int |ff'|^{2/3}$, with simulation
 estimate $C_{\rm Br}\approx0.219$. The limit concerns empirical-mass
 histograms allowed to choose arbitrary intervals after sampling.
 
-For the compact capped estimator the remaining inputs are Rounded,
-Reference and Geometry above. The budget audit checks 22 results, including
+For the compact capped estimator the remaining inputs are Reference
+and Geometry above. The budget audit checks 29 results, including
 Dyadic.Model.attainment. For the uncapped estimator the corresponding
 comparison to the unrestricted oracle still needs to be assembled.
 

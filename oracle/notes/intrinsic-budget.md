@@ -1,8 +1,8 @@
 # The intrinsic histogram with a hard bin budget
 
 Working proof. The [conditional Lean theorem](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
-checks the count selector, mandatory cuts and risk transfer. Endpoint
-rounding, the reference moment and projection geometry remain open. This note uses the compact
+checks the count selector, endpoint rounding, mandatory cuts and risk transfer.
+The reference moment and projection geometry remain open. This note uses the compact
 [selection estimates](../INTRINSIC-LEAN.md) and the upstream
 [priced and budget limits](https://github.com/JonasMoss/phorogram/blob/cff77b5/oracle/notes/bin-budget.md)
 at cff77b5. The priced comparison below also covers the uncapped oracle
@@ -34,6 +34,11 @@ the random mandatory boundaries, without the cap. Use the minimum value.
 For each fixed $t\ge0$ the unrestricted counterpart $Z_n^*(t)$ converges
 in probability and mean to $F(t)=G_f^*(t)$ by upstream. We show
 $E[Z_n(t)-Z_n^*(t)]\to0$. The difference is nonnegative.
+
+The [formal rounding proof](../lean/Intrinsic/Rounded.lean) minimizes the
+priced cost on the rounded blocks. It proves the upper comparison in
+probability needed for the exact cap. The mean comparison below is a
+stronger intermediate target in this working argument.
 
 Fix an accuracy first. Use the upper construction of section 3 of the
 upstream budget note. There are $N\asymp T$ deterministic blocks, each
