@@ -6,9 +6,9 @@ $f\in H^1[0,1]$ is a density that is not uniform. $L_*$ is the least loss over a
 
 So $L_{K_n}/L_*\to1$ if and only if $K_n/n^{1/3}\to\infty$.
 
-* (a) is in Lean up to form (`binsNeeded_small` in `SharpRisk/FewBins.lean`).
-* (c) is in Lean (`h1_lower_probability`, `optimal_and_sufficient`). The sharp constant is also in Lean (`oracle_sharp_count`).
-* (b) is proved on paper for the linear density only ([tolerance.md](../tolerance.md), Theorem 1, with the order $\lambda^{-5}$ of the excess).
+* (a) is in Lean (`bins_enough` in `Threshold/Enough.lean`).
+* (c) is in Lean (`count_many` in the same file). The sharp constant is also in Lean (`oracle_sharp_count`).
+* (b) has a complete proof on paper for every such $f$: [threshold.md](../threshold.md). Its Lean version is in progress.
 
 The statements below were elaborated with `sorry` as proof. They are targets, not results.
 
