@@ -132,9 +132,9 @@ replace the left side by
 $E[\int(f-L_s)^2+24k_s/n]$, insert the comparator bound for $b_j^2$,
 multiply the right side by 12 and add $12w^2\int g^2$. This holds for
 every selector beating the comparator in raw score, on the same sample.
-The statement uses integrals over blocks. Identifying this bound with
-the abstract Hilbert projection term in sharp_risk still requires the
-concrete subspace construction.
+The statement uses integrals over blocks. For the compact capped rule,
+[Dyadic.bias](lean/IntrinsicBudget/Trends.lean) bounds the Hilbert space
+projection error by the square root of the integrated line loss.
 
 ## Compact dyadic limits
 
@@ -225,9 +225,9 @@ The pilot-free construction has its own [budget argument](notes/intrinsic-budget
 
 ## Pilot-free budget theorem
 
-[Dyadic.attainment](lean/IntrinsicBudget/Sharp.lean) instantiates
-[Dyadic.Model.attainment](lean/IntrinsicBudget.lean) with blockwise affine
-functions. Fix $\lambda>0$. At each sample size the rule uses a finite
+[Dyadic.every_minimizer](lean/IntrinsicBudget/Sharp.lean) instantiates
+[Dyadic.Model.every_minimizer](lean/IntrinsicBudget.lean) with blockwise
+affine functions. Fix $\lambda>0$. At each sample size the rule uses a finite
 table of empirical interval masses to select a dyadic scale. Each block
 has its own intercept and slope. The mandatory cuts subdivide these blocks
 into smaller cells. For
@@ -235,8 +235,15 @@ $B_n=\max(1,\lfloor\lambda n^{1/3}\rfloor)$, retain the paths with at most
 $B_n$ bins, including empty bins. Use the regular dyadic fallback below
 when this leaves no path. Minimize squared distance to the trend subspace.
 
-Lean constructs a measurable rule before quantifying over the density.
-For each compact H¹ density it gives
+Every measurable choice among the exact residual minimizers works.
+For each sample size and partition, the event that the rule returns
+that partition must be measurable. This suffices because the candidate
+pool is finite. The tie-breaker may inspect the ordered sample, even
+when two samples have identical counts. The scale selector stays fixed.
+[Dyadic.attainment](lean/IntrinsicBudget/Sharp.lean) supplies one such
+choice that uses counts alone.
+
+For each such rule and every compact H¹ density, Lean proves
 integrability and both limits
 
 $$
@@ -260,6 +267,39 @@ Grouping the fine counts then bounds the projected error by the same
 fluctuation used in scale selection. This argument uses $n>0$. At $n=0$
 the cap is one and every pinned path needs at least two bins, so the
 fallback applies. The rule satisfies the cap for every sample.
+
+### Sufficient conditions for other designs
+
+[Design.transfer](lean/IntrinsicBudget.lean) applies to a finite pool
+at each sample size. Counts determine a nonempty menu of valid capped
+partitions and a trend subspace $P$ admitting orthogonal projection.
+The theorem requires two estimates for each density.
+
+1. **Quality of the menu** (SharpMenu). Let $R_n$ be the smallest true
+   loss in the menu. Require $n^{2/3}E R_n\to G_f(\lambda)$ and
+   $\sup_n E[(n^{2/3}R_n)^2]<\infty$. The count-based minimizer for
+   this comparison exists by Design.comparator and may depend on $f$.
+   Design.sharpMenu_of_access proves both estimates from access to
+   near-optimal paths at each positive price, retention of those paths
+   whenever they fit the cap, and a feasible reference with bounded
+   scaled second moment.
+2. **Projection bounds** (Control). On each nonsingleton menu, find a
+   subspace $Q$ such that for every $y\in P$ and every eligible
+   empirical histogram $H$,
+   $$
+   \|(I-\Pi_Q)y\|\le a\|y\|,\qquad
+   \|(I-\Pi_P)f\|\le v,\qquad
+   \|\Pi_Q(H-f)\|\le w.
+   $$
+   The bounds must read counts, with $0\le a\le 1/2$,
+   $E a^2\to0$ and $n^{2/3}E(v^2+w^2)\to0$.
+
+These imply both limits for every measurable exact residual minimizer.
+For example, changing the trend while retaining the dyadic menu preserves
+Model.sharpMenu. Only the projection bounds need to be checked again.
+Changing the menu can affect both checks, since the noise bound must
+hold for every eligible partition. Approximate minimization would
+require a further argument.
 
 ### Regular comparator and fallback
 
@@ -369,7 +409,8 @@ $r_n=n^{2/3}$ and $\ell=C_{\rm Br}\int |ff'|^{2/3}$, with simulation
 estimate $C_{\rm Br}\approx0.219$. The limit concerns empirical-mass
 histograms allowed to choose arbitrary intervals after sampling.
 
-The compact budget audit checks 44 results, including Dyadic.attainment. For the uncapped estimator the corresponding
+The compact budget audit checks 51 results, including Design.transfer,
+Dyadic.every_minimizer and Dyadic.attainment. For the uncapped estimator the corresponding
 comparison to the unrestricted oracle still needs to be assembled.
 
 The whole-line extension additionally requires countably many cells and

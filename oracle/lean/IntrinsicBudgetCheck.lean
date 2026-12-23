@@ -45,3 +45,10 @@ open OracleCount.Intrinsic
 #print axioms OracleCount.Intrinsic.Dyadic.fluctuation_bound
 #print axioms OracleCount.Intrinsic.Dyadic.affine_geometry
 #print axioms OracleCount.Intrinsic.Dyadic.attainment
+#print axioms Design.integrable_loss
+#print axioms Design.measurable_of_minimizes
+#print axioms Design.transfer
+#print axioms Design.sharpMenu_of_access
+#print axioms OracleCount.Intrinsic.Dyadic.Model.sharpMenu
+#print axioms OracleCount.Intrinsic.Dyadic.Model.every_minimizer
+#print axioms OracleCount.Intrinsic.Dyadic.every_minimizer

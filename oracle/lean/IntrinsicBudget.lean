@@ -51,6 +51,36 @@ def Minimizes (score : ∀ n, Samples n → Bins → ℝ) (H : ∀ n, Samples n 
   ∀ n, Reads (d.pool n) (H n) ∧ CountableRule (H n) ∧
     ∀ X, H n X ∈ d.paths n X ∧ ∀ B ∈ d.paths n X, score n X (H n X) ≤ score n X B
 
+/-- The finite range makes measurable fibers sufficient. Ties may depend
+on the entire ordered sample, even at fixed counts. -/
+def MeasurableMinimizer (H : ∀ n, Samples n → Bins) : Prop :=
+  ∀ n, (∀ B, MeasurableSet {X | H n X = B}) ∧
+    ∀ X, H n X ∈ d.paths n X ∧
+      ∀ B ∈ d.paths n X, d.residual n X (H n X) ≤ d.residual n X B
+
+theorem measurable_of_minimizes {H : ∀ n, Samples n → Bins}
+    (hs : d.Minimizes d.residual H) : d.MeasurableMinimizer H :=
+  fun n => ⟨(hs n).2.1.level,(hs n).2.2⟩
+
+/-- Integrate the loss by partitioning sample space according to the
+selected partition. Only the loss for a fixed partition needs to read counts. -/
+theorem integrable_loss {n : ℕ} {B : Samples n → Bins}
+    (hm : ∀ b, MeasurableSet {X | B X = b}) (hv : ∀ X, B X ∈ d.paths n X)
+    (f : ℝ → ℝ) (μ : Measure (Samples n)) [IsFiniteMeasure μ] :
+    Integrable (fun X => histLoss f X (B X)) μ := by
+  classical
+  have he : (fun X => histLoss f X (B X)) = fun X =>
+      ∑ b ∈ (d.pool n).powerset, {Y | B Y = b}.indicator (fun Y => histLoss f Y b) X := by
+    funext X
+    rw [Finset.sum_eq_single_of_mem (B X) (Finset.mem_powerset.mpr (d.valid n X _ (hv X)).1)]
+    · simp
+    intro b _ hb
+    exact Set.indicator_of_notMem (fun h : B X = b => hb h.symm) _
+  rw [he]
+  refine integrable_finsetSum _ fun b hb => Integrable.indicator ?_ (hm b)
+  have hr : Reads (d.pool n) (fun _ : Samples n => b) := fun _ _ _ => rfl
+  exact (hr.loss (fun _ => Finset.mem_powerset.mp hb) f).integrable μ
+
 theorem fit :
     ∃ H, d.Minimizes d.residual H := by
   have aux (n : ℕ) (X Y : Samples n) (he : table (d.pool n) X = table (d.pool n) Y)
@@ -137,23 +167,25 @@ theorem comparator_estimates (hl : 0 < l) (h : H1Density f)
         (keep n X B hf hB (hk'.trans (le_max_right _ _)))⟩)
   exact ⟨⟨M,hM,bound⟩,ho⟩
 
-theorem risk (hl : 0 < l) (h : H1Density f)
-    {A : Menu} (ha : PriceAccess f A)
-    (keep : ∀ n X B, FreePartition B → A n X B → B.card ≤ limitBins l n → B ∈ d.paths n X)
-    (hr : d.Reference f)
+/-- Separate the quality of the feasible menu from the projection estimates. -/
+def SharpMenu (f : ℝ → ℝ) : Prop :=
+  ∃ C, d.Minimizes (fun _ X B => histLoss f X B) C ∧
+    (∃ M : ℝ, 0 < M ∧ ∀ n, (∫ X, (rate n * histLoss f X (C n X))^2 ∂sampleLaw f n) ≤ M) ∧
+    Tendsto (fun n => rate n * ∫ X, histLoss f X (C n X) ∂sampleLaw f n)
+      atTop (𝓝 (budgetG f l))
+
+private theorem transfer_risk (h : H1Density f) (menu : d.SharpMenu f)
     {a v w : Statistic} (hc : d.Control f (h1_memLp h) a v w)
-    {H : ∀ n, Samples n → Bins} (hs : d.Minimizes d.residual H) :
+    {H : ∀ n, Samples n → Bins} (hs : d.MeasurableMinimizer H)
+    (hi : ∀ n, Integrable (fun X => histLoss f X (H n X)) (sampleLaw f n)) :
     Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
       atTop (𝓝 (budgetG f l)) := by
   have hp := sampleLaw_prob h
-  obtain ⟨C,hh⟩ := d.comparator f
-  obtain ⟨⟨M,hM,bound⟩,ho⟩ := d.comparator_estimates hl h ha keep hr hh
+  obtain ⟨C,hh,⟨M,hM,bound⟩,ho⟩ := menu
   let o : Statistic := fun n X => histLoss f X (C n X)
   let s : Statistic := fun n X => histLoss f X (H n X)
   have io (n) : Reads (d.pool n) (o n) :=
     (hh n).1.loss (fun X => (d.valid n X _ ((hh n).2.2 X).1).1) f
-  have is' (n) : Reads (d.pool n) (s n) :=
-    (hs n).1.loss (fun X => (d.valid n X _ ((hs n).2.2 X).1).1) f
   have i2 (n) : Integrable (fun X => (rate n * o n X)^2) (sampleLaw f n) :=
     Reads.integrable (D := d.pool n) (by intro X Y he; beta_reduce; rw [io n X Y he]) _
   let u : Statistic := fun n X => (a n X * √(o n X))^2
@@ -177,12 +209,12 @@ theorem risk (hl : 0 < l) (h : H1Density f)
   have small := combine_errors iu iv iw leak hc.bias hc.noise
   refine (risk_transfer (s := s) (o := o)
     (d := fun n X => 3 * (u n X + 4 * v n X ^ 2 + w n X ^ 2)) ht
-    (fun n => (is' n).integrable _) (fun n => (io n).integrable _)
+    hi (fun n => (io n).integrable _)
     (fun n => (((iu n).add ((iv n).const_mul 4)).add (iw n)).const_mul 3)
     (fun _ _ => histLoss_nonneg _ _ _) (fun _ _ => by unfold u; positivity)
-    (fun n X => ((hh n).2.2 X).2 _ ((hs n).2.2 X).1) ?_ ho small).2
+    (fun n X => ((hh n).2.2 X).2 _ ((hs n).2 X).1) ?_ ho small).2
   intro n X
-  obtain ⟨hH,hmin⟩ := (hs n).2.2 X
+  obtain ⟨hH,hmin⟩ := (hs n).2 X
   have hC := ((hh n).2.2 X).1
   rcases hc.geometry n X with he | ⟨Q,hQ,hangle,hv,hw⟩
   · have eq := Finset.card_le_one.mp he _ hH _ hC
@@ -201,6 +233,53 @@ theorem risk (hl : 0 < l) (h : H1Density f)
   generalize a n X * ‖vector X (C n X) - (h1_memLp h).toLp f‖ = z
   nlinarith only [sq_nonneg (z - 2*v n X), sq_nonneg (z - w n X), sq_nonneg (2*v n X - w n X)]
 
+/-- Any measurable residual minimizer inherits the menu oracle's limit
+under the angle, trend bias and projected noise estimates. -/
+theorem transfer (hl : 0 < l) (h : H1Density f) (menu : d.SharpMenu f)
+    {a v w : Statistic} (hc : d.Control f (h1_memLp h) a v w)
+    {H : ∀ n, Samples n → Bins} (hs : d.MeasurableMinimizer H) :
+      (∀ n, Integrable (fun X => histLoss f X (H n X)) (sampleLaw f n)) ∧
+      Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
+        atTop (𝓝 (budgetG f l)) ∧
+      Tendsto (fun n => rate n * ∫ X, (histLoss f X (H n X) -
+        budgetLoss f X (limitBins l n)) ∂sampleLaw f n) atTop (𝓝 0) := by
+  have hp := sampleLaw_prob h
+  have hi (n) := d.integrable_loss (hs n).1 (fun X => ((hs n).2 X).1) f (sampleLaw f n)
+  have ht := d.transfer_risk h menu hc hs hi
+  refine ⟨hi,ht,?_⟩
+  have he := ht.sub (budget_tendsto h hl).1
+  rw [sub_self] at he
+  obtain ⟨D, -, hD⟩ := budgetLoss_bdd h
+  refine he.congr' ?_
+  filter_upwards [cube_tendsto.eventually_ge_atTop (1/l),eventually_gt_atTop 0] with n hn hn'
+  rw [div_le_iff₀ hl] at hn
+  have hj : 0 < ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊ := Nat.floor_pos.mpr (by rw [mul_comm]; exact hn)
+  have io (K : ℕ) : Integrable (fun X => budgetLoss f X K) (sampleLaw f n) := by
+    refine (integrable_const D).mono' (measurable_budgetLoss h hn' K).aestronglyMeasurable
+      (ae_of_all _ fun X => ?_)
+    rw [Real.norm_of_nonneg (budgetLoss_nonneg _ _ _)]
+    exact hD n hn' X K
+  rw [integral_sub (hi n) (io _),limitBins,max_eq_right hj,mul_sub]
+  rfl
+
+theorem sharpMenu_of_access (hl : 0 < l) (h : H1Density f)
+    {A : Menu} (ha : PriceAccess f A)
+    (keep : ∀ n X B, FreePartition B → A n X B → B.card ≤ limitBins l n → B ∈ d.paths n X)
+    (hr : d.Reference f) : d.SharpMenu f := by
+  obtain ⟨C,hh⟩ := d.comparator f
+  exact ⟨C,hh,d.comparator_estimates hl h ha keep hr hh⟩
+
+theorem risk (hl : 0 < l) (h : H1Density f)
+    {A : Menu} (ha : PriceAccess f A)
+    (keep : ∀ n X B, FreePartition B → A n X B → B.card ≤ limitBins l n → B ∈ d.paths n X)
+    (hr : d.Reference f)
+    {a v w : Statistic} (hc : d.Control f (h1_memLp h) a v w)
+    {H : ∀ n, Samples n → Bins} (hs : d.Minimizes d.residual H) :
+    Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
+      atTop (𝓝 (budgetG f l)) := by
+  exact (d.transfer hl h (d.sharpMenu_of_access hl h ha keep hr) hc
+    (d.measurable_of_minimizes hs)).2.1
+
 /-- The estimator is fixed before choosing the density, comparison paths
 or error bounds. Both limits use the unrestricted hard-budget oracle. -/
 theorem attainment (hl : 0 < l) :
@@ -217,25 +296,8 @@ theorem attainment (hl : 0 < l) :
   obtain ⟨H,hs⟩ := d.fit
   refine ⟨H,hs,fun n X => (d.valid n X _ ((hs n).2.2 X).1).2,?_⟩
   intro f h A ha hk hr a v w hc
-  have hp := sampleLaw_prob h
-  have hi (n) := ((hs n).1.loss (fun X => (d.valid n X _ ((hs n).2.2 X).1).1) f).integrable
-    (sampleLaw f n)
-  have ht := d.risk hl h (ha.access h) hk hr hc hs
-  refine ⟨hi,ht,?_⟩
-  have he := ht.sub (budget_tendsto h hl).1
-  rw [sub_self] at he
-  obtain ⟨D, -, hD⟩ := budgetLoss_bdd h
-  refine he.congr' ?_
-  filter_upwards [cube_tendsto.eventually_ge_atTop (1/l),eventually_gt_atTop 0] with n hn hn'
-  rw [div_le_iff₀ hl] at hn
-  have hj : 0 < ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊ := Nat.floor_pos.mpr (by rw [mul_comm]; exact hn)
-  have io (K : ℕ) : Integrable (fun X => budgetLoss f X K) (sampleLaw f n) := by
-    refine (integrable_const D).mono' (measurable_budgetLoss h hn' K).aestronglyMeasurable
-      (ae_of_all _ fun X => ?_)
-    rw [Real.norm_of_nonneg (budgetLoss_nonneg _ _ _)]
-    exact hD n hn' X K
-  rw [integral_sub (hi n) (io _),limitBins,max_eq_right hj,mul_sub]
-  rfl
+  exact d.transfer hl h (d.sharpMenu_of_access hl h (ha.access h) hk hr) hc
+    (d.measurable_of_minimizes hs)
 
 end Design
 
@@ -411,6 +473,13 @@ theorem reference (hl : 0 < l) (h : H1Density f) : m.grid.capped.Reference f := 
     by positivity,fun n => ⟨fun _ _ _ => rfl,m.regular_mem n,?_⟩⟩
   exact Regular.scaled_second h hl (le_max_right _ _)
 
+theorem sharpMenu (hl : 0 < l) (h : H1Density f) : m.grid.capped.SharpMenu f := by
+  refine m.grid.capped.sharpMenu_of_access hl h (Rounding.price_access h) ?_ (m.reference hl h)
+  intro n X B hB ha hk
+  apply m.grid.keep n X B _ hk
+  rw [m.grid_paths,path_iff]
+  exact ⟨hB,ha⟩
+
 /-- The best empirical histogram on the capped, count-selected grid
 (including fallback) attains the budget curve in mean. No angle or
 projection estimates are needed for this truth-dependent choice. -/
@@ -418,13 +487,8 @@ theorem oracle_mean (hl : 0 < l) (h : H1Density f) :
     ∃ C, m.grid.capped.Minimizes (fun _ X B => histLoss f X B) C ∧
       Tendsto (fun n => rate n * ∫ X, histLoss f X (C n X) ∂sampleLaw f n)
         atTop (𝓝 (budgetG f l)) := by
-  obtain ⟨C,hC⟩ := m.grid.capped.comparator f
-  refine ⟨C,hC,(m.grid.capped.comparator_estimates hl h (Rounding.price_access h) ?_
-    (m.reference hl h) hC).2⟩
-  intro n X B hB ha hk
-  apply m.grid.keep n X B _ hk
-  rw [m.grid_paths,path_iff]
-  exact ⟨hB,ha⟩
+  obtain ⟨C,hC,_,ht⟩ := m.sharpMenu hl h
+  exact ⟨C,hC,ht⟩
 
 /-- Deterministic geometry only. The biased line and subblock noise
 estimates in expectation are supplied by the finite-cell results.
@@ -478,6 +542,19 @@ theorem control (h : H1Density f) (hg : m.Geometry h) :
     simp_rw [Real.sq_sqrt (hn _)]
     rfl
 
+theorem every_minimizer (hl : 0 < l) {H : ∀ n, Samples n → Bins}
+    (hs : m.grid.capped.MeasurableMinimizer H) :
+      (∀ n X, FreePartition (H n X) ∧ (H n X).card ≤ limitBins l n) ∧
+      ∀ f : ℝ → ℝ, ∀ h : H1Density f, m.Geometry h →
+      (∀ n, Integrable (fun X => histLoss f X (H n X)) (sampleLaw f n)) ∧
+      Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
+        atTop (𝓝 (budgetG f l)) ∧
+      Tendsto (fun n => rate n * ∫ X, (histLoss f X (H n X) -
+        budgetLoss f X (limitBins l n)) ∂sampleLaw f n) atTop (𝓝 0) := by
+  refine ⟨fun n X => (m.grid.capped.valid n X _ ((hs n).2 X).1).2,fun f h hg => ?_⟩
+  obtain ⟨a,v,w,hc⟩ := m.control h hg
+  exact m.grid.capped.transfer hl h (m.sharpMenu hl h) hc hs
+
 theorem attainment (hl : 0 < l) :
     ∃ H, m.grid.capped.Minimizes m.grid.capped.residual H ∧
       (∀ n X, FreePartition (H n X) ∧ (H n X).card ≤ limitBins l n) ∧
@@ -487,15 +564,8 @@ theorem attainment (hl : 0 < l) :
         atTop (𝓝 (budgetG f l)) ∧
       Tendsto (fun n => rate n * ∫ X, (histLoss f X (H n X) -
         budgetLoss f X (limitBins l n)) ∂sampleLaw f n) atTop (𝓝 0) := by
-  obtain ⟨H,hs,hv,hr⟩ := m.grid.capped.attainment hl
-  refine ⟨H,hs,hv,fun f h hg => ?_⟩
-  obtain ⟨a,v,w,hc⟩ := m.control h hg
-  refine hr f h (mandatoryMenu rule) (repair_count_rule h (Rounding.rounded_h1 h))
-    ?_ (m.reference hl h) a v w hc
-  intro n X B hB ha hk
-  apply m.grid.keep n X B _ hk
-  rw [m.grid_paths,path_iff]
-  exact ⟨hB,ha⟩
+  obtain ⟨H,hs⟩ := m.grid.capped.fit
+  exact ⟨H,hs,m.every_minimizer hl (m.grid.capped.measurable_of_minimizes hs)⟩
 
 end Model
 end OracleCount.Intrinsic.Dyadic

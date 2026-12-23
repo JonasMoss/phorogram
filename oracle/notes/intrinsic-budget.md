@@ -1,8 +1,9 @@
 # The intrinsic histogram with a hard bin budget
 
 The [Lean theorem](../lean/IntrinsicBudget/Sharp.lean) proves both limits
-for the count-based residual minimizer for each fixed positive budget
-multiplier. The [proof guide](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
+for every measurable choice of residual minimizer at each fixed positive
+budget multiplier. The scale selector uses counts. Residual ties can be
+resolved using the full sample. The [proof guide](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
 covers the selector, endpoint rounding, mandatory cuts, projection geometry
 and risk transfer. This note uses the compact
 [selection estimates](../INTRINSIC-LEAN.md) and the upstream
