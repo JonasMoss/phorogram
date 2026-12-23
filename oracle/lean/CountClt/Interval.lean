@@ -341,7 +341,8 @@ theorem markedLoss_aff (hn : 0 < n) (h : a < b) (ha : σ a = false) (hb : σ b =
   rw [markCost, Finset.sum_image fun e _ d _ hed => affBin_inj h hed, Finset.mul_sum]
   refine Finset.sum_congr rfl fun e he => ?_
   obtain ⟨h1, h2, h3⟩ := hC.proper e he
-  rw [show e = (e.1,e.2) from rfl, markedMass_unit h ha hb h1 h2 h3, fit_scale hn h (markCnt_le h ha hb h1 h3) h2]
+  rw [show e = (e.1,e.2) from rfl, markedMass_unit h ha hb h1 h2 h3,
+    fit_scale hn h (markCnt_le h ha hb h1 h3) h2]
   rfl
 
 theorem occ_aff (h : a < b) (hC : FreePartition C) :

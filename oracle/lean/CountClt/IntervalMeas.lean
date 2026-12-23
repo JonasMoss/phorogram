@@ -6,9 +6,9 @@ import Mathlib.Tactic
 
 /-! # The extreme counts of an interval are measurable
 
-`winLo f n a b` and `winHi f n a b` are measurable for the field of the counts in [a,b). So the counts
-of disjoint intervals are independent in the Poisson model. Partitions with rational knots suffice,
-because a partition keeps its counts if its knots move to the left by a small amount. -/
+`winLo f n a b` and `winHi f n a b` are measurable for the field of the counts in [a,b). So the
+counts of disjoint intervals are independent in the Poisson model. Partitions with rational knots
+suffice, because a partition keeps its counts if its knots move to the left by a small amount. -/
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -34,8 +34,8 @@ theorem move_ratBins (a b : ℝ) (G : ℕ) (P : Bins) : move (ratShift a b G) P 
   simp only [move, Finset.image_image, ρ]
   rfl
 
-/-- A partition can be replaced by one with rational knots, with the same number of occupied bins and
-almost the same cost. -/
+/-- A partition can be replaced by one with rational knots, with the same number of occupied bins
+and almost the same cost. -/
 theorem exists_ratBins (hf : Continuous f) (hn : 0 < n) (hab : a < b) (hP : PartOn a b P)
     (hy : winCost f n w P < y) : ∃ Q ∈ ratBins a b, PartOn a b Q ∧
       (occ w Q).card = (occ w P).card ∧ winCost f n w Q < y := by

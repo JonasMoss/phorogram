@@ -7,8 +7,6 @@ import Mathlib.Tactic
 
 /-! # Events that depend on counts only
 
-WIP: not checked after the last edits, and not imported by `CountClt`.
-
 A Borel function of the configuration that has the same value for any two configurations with the
 same counts in A is measurable for the field of these counts (`field_of_counts`). The proof uses
 the sorted list of the points in A. Its j-th entry is at most t if and only if more than j points

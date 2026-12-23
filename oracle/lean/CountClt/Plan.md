@@ -1,13 +1,9 @@
 # State and next steps
 
-1. The cheaper route (section 7 of the referee report) holds. I checked all four points. No limit in L and no subsequences are needed (section 8 of the note).
-2. `oracle/notes/clt-lean.md` is revised: target `count_normal`, wider class, R1 to R9, new table, new contract. Not proofread after assembly.
-3. The contract elaborated, except for one later change: `hm` in `window_clt` now allows comparable masses.
-4. Compile, no sorry: Closure (251), Interval (520), Splits (244), IntervalMeas (172). This is 0a and 0b. Axioms not printed yet.
-5. WIP: Sorted (108), `field_of_counts` (Lemma 3b). Last edits not checked.
-6. The root `CountClt.lean` and `CountCltCheck.lean` do not import the new files yet. Add Splits and IntervalMeas.
-7. After that the contract must drop its own `winCost` to `Splits.add`, since these names are then declared twice.
-8. `Closure` is a short copy of `BorelCounts.Closure`: both that file and `H1Counts.Local` declare `OracleCount.Near`. Rename one, then delete the copy.
-9. Next: 6a `poisson_window` (not started). Start from `local_envelope_moments`, `Starts.charge`, `tree_bound`.
-10. It must hold for every curve v, any law, Poisson size. All moments of V by Minkowski over the depths (`treeSum_moments` has two only).
-11. Then in parallel: 3c, 3d, 4a, 5a, 13a, 14a (table in section 9 of the note).
+1. Plan, statements, table: `oracle/notes/clt-lean.md`. Target `count_normal`. The contract in section 12 elaborates, with `sorry` as the only warning.
+2. Done, no sorry, standard axioms (`CountCltCheck.lean`): 0a (Closure, Interval, Splits), 0b (IntervalMeas), 3b (Sorted), 6a (Charge, PoissonWindow), and the first tools.
+3. `Closure` is a short copy of `BorelCounts.Closure`: both that file and `H1Counts.Local` declare `OracleCount.Near`. Rename one, then delete the copy.
+4. `lawTime μ` is Mathlib's `ProbabilityTheory.cdf μ`. The name `cdf` is taken by the line density.
+5. Next on the critical path: 3c `points_law`, 3d `zone_follow`, then 3e, 3f, 4b.
+6. Can run beside it, no open needs: 0c, 4a, 5a, 6b, 13a, 13b, 14a. After them: 5b (after 5a), 14b (after 14a).
+7. For 6b and 13b: build one `UpSet` for the whole partition, then use `UpSet.mono` for each block or piece. `Moments.add`, `.tree`, `.const` handle the moments.

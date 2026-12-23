@@ -24,7 +24,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Lean: order of the variance and the normal limit of the standardized count, by the cheaper route, which the designer confirms ([clt-lean.md](clt-lean.md)). `Sorted.lean` may not compile, the other files do. About 7500 lines are open, see [Plan.md](../lean/CountClt/Plan.md) | `oracle/lean/CountClt` |
+| Lean: order of the variance and the normal limit of the standardized count ([clt-lean.md](clt-lean.md), table in section 9). Three agents: 3c to 4b (the shape), 14a, 14b, 13a, 5a (inversion, covariance, guards), 6b (envelope) | `oracle/lean/CountClt` |
 | Review of the Lean plan for the limit of $s^{-5/6}(P(s)-C)$ ([price-law-lean.md](price-law-lean.md)), which has a complete paper proof on a mesh | `oracle/reviews/price-law-referee.md` |
 | Lean: the lower bound for the number of bins within a tolerance. Net lemma, stopping windows and the tube statement compile. Regions, gain and the final theorem are open, see [Plan.md](../lean/Tolerance/Plan.md) | `oracle/lean/Tolerance` |
 

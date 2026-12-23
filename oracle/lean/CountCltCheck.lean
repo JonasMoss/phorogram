@@ -9,3 +9,11 @@ import CountClt
 #print axioms OracleCount.CLT.glue_law
 #print axioms OracleCount.CountClt.forced_knot
 #print axioms OracleCount.CountClt.forced_knot_anti
+#print axioms OracleCount.CLT.mem_winCounts
+#print axioms OracleCount.CLT.winCounts_split
+#print axioms OracleCount.CLT.Splits.add
+#print axioms OracleCount.CLT.winLo_eq
+#print axioms OracleCount.CLT.win_measurable
+#print axioms OracleCount.CLT.field_of_counts
+#print axioms OracleCount.CLT.poisson_window
+#print axioms OracleCount.CLT.poisson_window_cdf

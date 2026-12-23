@@ -212,7 +212,8 @@ theorem exists_markedMin (hf : SquareInt f) (hn : n ≠ 0) :
 /-- **Transfer to near-minimizers.** On each sample there is a positive tolerance below which
 every ordinary partition has the occupied bin sizes of some marked minimizer. -/
 theorem close_counts (hf : SquareInt f) (hn : n ≠ 0) :
-    ∃ τ : ℝ, 0 < τ ∧ ∀ B, Close f X τ B → ∃ σ C, MarkedMin f X σ C ∧ occupied X B = markedOccupied X σ C := by
+    ∃ τ : ℝ, 0 < τ ∧ ∀ B, Close f X τ B → ∃ σ C, MarkedMin f X σ C ∧
+      occupied X B = markedOccupied X σ C := by
   by_contra! h
   choose B hB hbad using fun j : ℕ => h _ (Nat.one_div_pos_of_nat (n := j) (α := ℝ))
   obtain ⟨σ, C, hC, hfr⟩ := marked_limit hf hn tendsto_one_div_add_atTop_nhds_zero_nat hB
