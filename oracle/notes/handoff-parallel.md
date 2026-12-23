@@ -31,7 +31,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 | Referee report on the convergence of $\sqrt r(\varphi(r)-C)$ and of $s^{-5/6}(P(s)-C)$ ([limit-constants.md](limit-constants.md)) | `oracle/reviews/limit-constants-referee.md` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
 | Referee report on the number of bins within a tolerance for general $f$ ([tolerance-general.md](tolerance-general.md), task D) | `oracle/reviews/tolerance-general-referee.md` |
-| Referee report on uniformity: compact sets yes, balls in $H^1$ no ([uniformity.md](uniformity.md), task E) | `oracle/reviews/uniformity-referee.md` |
+| Revision of [uniformity.md](uniformity.md) after the [referee report](../reviews/uniformity-referee.md): all theorems stand. New headline: one rule is uniformly sharp on every Hölder class $C^{1,\alpha}$ away from the uniform density, and no histogram rule is on the Lipschitz class | `oracle/notes/uniformity.md` |
 | Lean: one rule is uniformly sharp on compact sets (task E, part 2) | `oracle/lean/Uniform` |
 
 Finished: the number of bins within $\delta n^{-2/3}$ of the oracle (`oracle/lean/Tolerance`), few knots (`oracle/lean/FewKnots`), one rule from the sample almost surely (`oracle/lean/SplineSure`), the exact loss with at most $\lambda n^{1/3}$ bins (`oracle/lean/Budget`), the lower bound for all menus (`oracle/lean/MenuLower`), the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).

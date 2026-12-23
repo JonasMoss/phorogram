@@ -1,6 +1,6 @@
 # The sharp theorem is uniform on compact sets and on no ball
 
-**Status.** Paper proofs, not reviewed. Nothing here is in Lean. This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with weaker hypotheses than stated there.
+**Status.** Paper proofs. A second agent has [refereed them](../reviews/uniformity-referee.md): the theorems are correct, and the text is being repaired. Nothing here is in Lean. This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with weaker hypotheses than stated there.
 
 | Claim | Status |
 |---|---|
