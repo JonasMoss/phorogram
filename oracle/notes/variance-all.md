@@ -2,7 +2,7 @@
 
 Continues [variance-h1.md](variance-h1.md) = [H1] and [variance-general.md](variance-general.md) = [V]. Also used: [variance-clt.md](variance-clt.md) = [D], [compact-h1-counts.md](compact-h1-counts.md) = [H].
 
-**Status.** The question is **not decided**. No counterexample was found, and no proof for all of $H^1$. New written proofs, not refereed, not in Lean:
+**Status.** The question is **not decided**. No counterexample was found, and no proof for all of $H^1$. New written proofs, not in Lean. A second agent has [refereed them](../reviews/variance-all-referee.md): the theorems are correct, and the text is being repaired:
 
 | | Statement | Status |
 |---|---|---|
