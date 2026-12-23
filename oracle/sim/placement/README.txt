@@ -8,3 +8,5 @@ couple.cpp    phi(r) for r = 2, 4, ..., on nested meshes of the same path (g++ -
               ./couple <seed> <paths> 4096 40); couple.py reads the output files and gives the local exponents (couple.txt)
 rule.py       samples from four densities on the line, best histogram for f with knots in a grid, five placements
               (python3 rule.py <density> <n> <samples>, at most a minute; results in rule.txt)
+multilevel.cpp  phi(2), and phi(r/2)-phi(r) on common paths for r up to 4096 (same flags as couple.cpp; ./multilevel <r> <seconds>);
+              multilevel.txt has r, mean, standard error, paths. Used for the constant C in brownian-constant.md, section 7

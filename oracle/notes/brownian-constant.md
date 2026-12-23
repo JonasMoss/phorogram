@@ -314,3 +314,11 @@ compiler and standard library for identical pseudo-random draws.
 The numerical check against the original optimizer used 36 paths at
 the earlier resolution and eight at the new resolution, with offset
 721000. The costs agreed to the 12 significant digits saved for each.
+
+## 7. A multilevel estimate
+
+Write $C=\varphi(2)-\sum_{k\ge1}(\varphi(2^k)-\varphi(2^{k+1}))$, where $\varphi(r)$ is the least cost per unit length with knots in $\frac1r\mathbb Z$. Each difference is estimated on common paths, so its variance is small, and coarse meshes are cheap. The boundary term at the start is removed by a difference of two costs on the same path. In about two minutes on four cores ([multilevel.cpp](../sim/placement/multilevel.cpp)) this gives $\varphi(4096)=0.2225$ with standard error $0.0001$, summed over all levels.
+
+The rest $\varphi(4096)-C$ is extrapolated from $cr^{-1/2}+c'r^{-e}$, fitted to $r\ge64$. It gives $C=0.2200$ for $e=\frac34$ and $0.2194$ for $e=1$, with statistical errors $0.0001$. The value $e=\frac32$ does not fit ($\chi^2=55$ with 5 degrees of freedom). So $C\approx0.2197\pm0.0005$, where the error is the choice of $e$ and is a judgment. This agrees with section 6, which uses other code and another method. The exponent $\frac12$ is assumed.
+
+*Exact shares.* Replace $L^3/12$ by $aL^3/12$. By scaling the least cost is $a^{1/3}C$. The derivative at $a=1$ shows that in the optimum the bias is exactly one third of the cost and the noise two thirds.
