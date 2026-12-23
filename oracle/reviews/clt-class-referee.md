@@ -195,3 +195,164 @@ As written, 4.4 would need `SideCuts f` and `PointDefect f`, and these are false
 * I read the proofs in Lean only where a statement is used above. "Only the order of the quantifiers changes" is from reading `point_prob`, `curve_prob`, `shape_prob`, `noise_tails` and `run_prob_two`, not from a build. I did not read `right_band` and `left_band`.
 * I did not check section 5 of the note, on part (c).
 * All line numbers are guesses.
+
+---
+
+# Second reading
+
+Subject: section 4 of [clt-class-lean.md](../notes/clt-class-lean.md) as committed in `a96394a`, read as a full proof. For Lemma 5 I checked only the statement, as asked. I ran no Lean build.
+
+## Verdict
+
+**The proof is correct.** E1 to E4 are closed. I found no gap that needs a new idea. One pair of Lean statements must change before the work starts (N1). One step that the note calls a sketch needs a small trick, or it does not fit the existing `covariance_bound` (N2). The rest are small points.
+
+| Part | Verdict |
+|---|---|
+| 4.1, family $g_j$, $n_j=M_jn$ | Correct. The direction is right, the constants are uniform |
+| Lemma 1, 2, 4 | Correct |
+| Lemma 3, fraction $\frac1{30}$ | Correct, with room to spare |
+| Lemma 5, statement | It is what Lemma 6 uses |
+| Lemma 6 | Correct |
+| Lemma 7, $j_*$ and core | Correct, for every $\alpha>0$ |
+| Lemma 8 (i), (ii), (iv) | Correct |
+| Lemma 8 (iii) | Correct. The missing steps are written below |
+| Lemma 9, two cuts $q_1,q_2$ | Correct. The fraction $\frac\varepsilon{10}$ is slightly too large if it is meant for each part (N3) |
+| Table 4.8 | The order is right. Two entries are missing (N4) |
+| Lean statements 4.9 | Sufficient, except N1. Some auxiliary statements are missing (N5) |
+
+## What must change
+
+### N1. The order $\alpha$ must be a parameter
+
+`exists_shell_density` and `exists_shells` both say "there is $\alpha$". Nothing in the statements says that it is the same number. The proof of `zone_variance` uses both with one $\alpha$: $j_*$ is defined by the units of $g_j$, and `defect_variance` for $F$ needs at least $b_F$ units in the shell $j\le j_*$. If the second $\alpha$ were larger than the first, the image of $D_j$ in $F$ could be too short. The order is unique as a mathematical fact, but Lean would ask for a proof.
+
+**Repair.** Make $\alpha$ an argument: `CritAt f x₀ α`, with `∃ α, 0 < α ∧ CritAt f x₀ α` in `Bumpy`. Both lemmas are then stated for the given $\alpha$. Nothing else changes.
+
+### N2. `covariance_bound` has the full sample size, not $N_A$
+
+`variance_lower_part` claims $\operatorname{Var}(m(A)-\beta N_A)\ge cn$. `covariance_bound` bounds $\operatorname{Var}(m-\beta N)$ with $N$ the size of the whole sample. For $m=m(A)$ this variance is
+$$\operatorname{Var}(m(A)-\beta N_A)+\beta^2\operatorname{Var}(N_{A^c}),$$
+which is the larger one. So the bound goes the wrong way.
+
+**Repair, without a change in `covariance_bound`.** Apply it to the statistic $m'=m(A)+\beta N_{A^c}$ with the same $\beta$. Then $m'-\beta N=m(A)-\beta N_A$. The waves do not change the law of the data outside $A$, so $\mathbb E_aN_{A^c}=\mathbb EN_{A^c}$, and the left side of the bound is the one for $m(A)$. In Lean: $m'$ is `fun w => win G n u v w + β*(countIn (Ico u v)ᶜ w)`, and the means agree by `waveLaw_same`.
+
+### N3. The error budget in Lemma 9
+
+`local_var` gives $\operatorname{sd}_n(E_i)\le\sqrt3\operatorname{sd}_{\mathrm{Poi}}(E_i)$. If each of the two main items is at most $\frac\varepsilon{10}\sqrt n$ in each of the three parts, the sum is $3\sqrt3\cdot\frac2{10}\varepsilon\sqrt n\approx1.04\,\varepsilon\sqrt n$. Take $\frac\varepsilon{20}$.
+
+### N4. The table 4.8
+
+The order is right, and there is no circle. $C$ of Lemma 7 is fixed in step 4, before $J$. The lower bound $c$ is fixed in step 5, before $\varepsilon$. Two entries are missing:
+
+* Step 5: the waves have their own $R$ and then their own number of cells $L_w$. This is not the $L$ of step 9. They depend on $c_1$ and $G_{\vartheta_1}$.
+* Step 7: $\vartheta_J$ must also be below the threshold of Lemma 2. This is automatic if $\vartheta_0$ in step 2 is below the thresholds of Lemma 2, 3 and 4 for all critical points at once. The zones must also be disjoint. So say in step 2 that one $\vartheta_0$ is used for all $x_0\in Z$. `zone_variance` allows this, since it holds for every $\vartheta_0\le\vartheta_1$.
+
+### N5. Auxiliary statements that are missing in 4.9
+
+* `wave_sum` and `mean_windows` on $[u,v]$. `mean_windows` has `z 0 = 0` as a hypothesis.
+* The windows by mass on $[u,v]$. `exists_windows` is for $[0,1]$, but `mass_grid` is already for $[u,v]$.
+* The moment of $\Delta_j$ under $(f,n)$ from the one under $(g_j,n_j)$. `Zoomed.var` is for one count only. `Zoomed.law` with $\Phi=\Delta_j$ and `Zoomed.win_eq` for the three counts give it.
+* The sum over the shells. I would state one step and use it by induction from $j_*$ down to $J$: $\operatorname{sd}m(Z_j)\le\operatorname{sd}m(Z_{j+1})+\operatorname{sd}m(D_j^L)+\operatorname{sd}m(D_j^R)+\|\Delta_j\|_2$.
+
+## The points that were asked
+
+### The scaling and the family $g_j$
+
+$n_js_j=M_jn\cdot f(x_0)/M_j=nf(x_0)$ for every $M_j$, so `Zoomed.eq` holds with no rounding error. The factor $M_j$ grows with $j$. So $n_j\ge n$, the image of $x\mapsto t+s_jx$ is shorter by $M_j$, and the slope is larger by $M_j$. This is the right direction, and one threshold $n\ge n_0$ serves all $j$.
+
+*Uniform constants.* The slope of $g_j$ at distance $r$ has the size $r^\alpha M_j/f(x_0)^2$, up to $\Lambda$. From $2^{\alpha j}\le M_j\le2\cdot2^{\alpha j}$:
+
+* for $r\le\vartheta_j$ it is at most $2\Lambda\vartheta_0^\alpha/f(x_0)^2$,
+* for $r\ge\vartheta_{j+3}$ it is at least $8^{-\alpha}\vartheta_0^\alpha/(\Lambda f(x_0)^2)$.
+
+Neither depends on $j$. They depend on $\vartheta_0$ and $\alpha$, which are fixed. The filling has $h=\frac14$ and lengths in $[\frac14,1]$, so its slopes are in $[\frac14,6]$, and the values are in $[\frac14,\frac74]$ for small $\vartheta_0$. So $lo,hi,S,\kappa,\Lambda$ are uniform.
+
+### Lemma 3, the fraction $\frac1{30}$
+
+Correct. The side of the bin towards $x_0$ has length $h\ge\frac H2$.
+
+* If $h\le\frac\rho2$, it is all steep, because $p$ has distance at least $\rho$.
+* If $h>\frac\rho2$, only points at distance below $\frac\rho2$ from $x_0$ are not steep. This set has length at most $\rho$. The first part has length at least $\frac\rho2$. So the steep length is at least $\frac h3$.
+
+The steep set has at most 5 parts: before $x_0$, after $x_0$, and three thirds. So one has length at least $\frac h{15}\ge\frac H{30}$. The text takes the first part of length $\min(\frac H2,\frac\rho2)$. It should be $\min(h,\frac\rho2)$, with $h$ the length of the side.
+
+*Numerical check.* 400000 random bins for $x_0=\frac12$ and as many for $x_0=0$, with $\rho$ between $10^{-6}$ and $0.03$: the smallest fraction found is $0.12$ and $0.29$. For Lemma 1: 200000 random cases, all five claims hold.
+
+### Lemma 6
+
+The three intervals are empty or at least $\min(1,\frac b4)/T$ long. The case $\kappa=x$, $\kappa'=z$ is the reason for the hypothesis $T(z-x)\ge1$. The bad event costs $(\mathbb EY'^8)^{1/2}\Pr^{1/2}\le CT^8e^{-c'\log^2n/2}$. All correct.
+
+For Lean: `outer_split` wants rows that start at $x$ and end at $z$. Take full rows by `exists_row` and use only the last or first $k$ blocks, with $2bk\le\ell$. These blocks lie in $U$. `left_cut_likely` and `right_cut_likely` ask for the row estimate for all rows. Here it holds only for rows inside $U$, so they need a version for the one row that is used. That is a few lines.
+
+### Lemma 7, $j_*$ and the core
+
+* $N_j=T_js_j\vartheta_{j+1}$ is $n^{1/3}M_j^{-2/3}2^{-j}$ up to a constant. It decreases in $j$, so "the last $j$ with $N_j\ge\log^5n$" is well defined and $N_{j_*+1}<\log^5n$. The text should say that it decreases.
+* $2^{j_*}\le Cn^{1/(3+2\alpha)}$, so $n_{j_*}\le Cn^{1+\alpha/(3+2\alpha)}\le Cn^{3/2}\le n^2$. Correct for all $\alpha$.
+* Rows: $D_{j+1}$ has $\frac12N_j$ units in the scale of $g_j$, and $\log^4n_j\le\frac12\log^5n$. So the row in $D_{j+1}$ stays at distance at least $\vartheta_{j+2}$, inside $U_j$. Correct.
+* Core: $Z_{j_*+1}$ has $2N_{j_*}$ units, and $N_{j_*}\le CN_{j_*+1}$. Correct.
+* $T_{j_*}\le Cn^{(1+\alpha)/(3+2\alpha)}$, and the exponent is $\frac12-\frac1{2(3+2\alpha)}$. Correct.
+* $C'$ depends on $F$ and $f(x_0)$ only. The defects and the core are $o(\sqrt n)$ for fixed $J$. So E1 is closed.
+
+### The two cuts in place of the median
+
+This is better than my proposal. $P[0,q_1]\in(\frac14,\frac12)$ and $P[0,q_2]\in(\frac12,\frac34)$ give three parts below $\frac12$, so `iid_transfer`, `local_mean` and `local_var` apply unchanged. The points exist because $Z$ is finite. The defects at $q_1,q_2$ give $n^{1/4}\ell^2T^2=\ell^2n^{11/12}=o(n)$. The defects at the ends of the zones are inside one part and are transferred with the factor 3. In Lemma 8 (i) the loss is $n^{1/8}\ell T=\ell n^{11/24}=o(n^{2/3})$. All correct.
+
+### Lemma 9, order of $J,L,n$
+
+Correct. The constants of $G_{\vartheta_J}$ depend on $J$, and $L$ comes after $J$. $L$ must also be at least the $b$ of `defect_variance` for $G_{\vartheta_J}$, so that its windows are long enough. The windows in the zones have $Y_a=0$ and stay in the partition. `Windows` allows this.
+
+## Lemma 8 (iii), the missing steps
+
+Let $G=G_{\vartheta_1}$, $A=[u,v]$, $P_A=\int_AG$, and let $m$ be the count for $(G,n)$. Assume $\mathbb Em[u,v]\ge c_1T^2$. $G$ is kinked, so `SideCuts G b` and `PointDefect G b' C` hold.
+
+**1. Windows.** For integers $L\ge1$ and $K=\lceil TP_A/(2L)\rceil$ cut $[u,v]$ by `mass_grid` into $2LK$ half cells of mass $\mu=P_A/(2LK)$. Then $T\mu\le1$. For large $n$ we have $TP_A/(2L)\ge1$, so $K\le TP_A/L\le T/L$ and $T\mu\ge\frac12$. Window $a$ is $[z_a,z_{a+1}]$ with $2L$ half cells. Its length is at least $L/(hi\,T)$. So $L\ge hi\max(b,b')$ makes all windows, and all distances from a window to $u$ or $v$ that are not zero, long enough.
+
+**2. One wave.** Let $\mathbb E_a$ be the mean for the density $G(1+h_a)$, with wave height $S/T$, $S=R^{16}$. `wave_outer` on $[u,v]$ gives
+$$\mathbb E_am[u,v]\le\mathbb Em[u,z_a]+\mathbb Em[z_{a+1},v]+\Bigl(C\frac LR+E_R\Bigr)T .$$
+Its proof does not change. I went through it with $0$ replaced by $u$ and $1$ by $v$:
+
+* The rows come from `exists_row` on $[u,z_a]$ and $[z_{a+1},v]$.
+* `outer_split` is already for rows that start and end anywhere in $[0,1]$.
+* The envelopes of `wave_few` are for all $0\le x\le q_0$ and $q_{2L}\le z\le1$.
+* The empty event at the last level uses the ends of the rows, now $u$ and $v$.
+* The drift is at most $S$ in the units of the note, since $T\mu\le1$.
+
+**3. Splitting the mean.** `mean_split` at $z_a$ and $z_{a+1}$ gives, with $C'=1+|C|$ of `PointDefect`,
+$$\mathbb Em[u,v]\ge\mathbb Em[u,z_a]+\mathbb Em[z_a,z_{a+1}]+\mathbb Em[z_{a+1},v]-2C'T .$$
+So $\mathbb E_am[u,v]-\mathbb Em[u,v]\le-\mathbb Em[z_a,z_{a+1}]+\bigl(C\frac LR+E_R+2C'\bigr)T$.
+
+**4. The sum.** By `mean_windows` from $u$ to $v$, $\sum_a\mathbb Em[z_a,z_{a+1}]\ge c_1T^2-KC'T$. With $KT\le T^2/L$
+$$\sum_a\bigl(\mathbb E_am[u,v]-\mathbb Em[u,v]\bigr)\le-\Bigl(c_1-\frac CR-\frac{E_R+3C'}L\Bigr)T^2 .$$
+Choose $R\ge4C/c_1$, then $L\ge4(E_R+3C')/c_1$ and $L\ge hi\max(b,b')$. The right side is at most $-\frac{c_1}2T^2$. $C$ and $C'$ do not depend on $R,L$, and $E_R$ does not depend on $L$.
+
+**5. The variance.** Apply `covariance_bound` for `densLaw G` to $m'=m[u,v]+\beta N_{A^c}$ as in N2. The waves have disjoint supports in $A$, integral zero, and $S/T\le1$ for large $n$. The energy of one wave is $n\frac{S^2}{T^2}\,2L\mu=2LS^2\,T\mu\le2LS^2$. So
+$$\Bigl(\frac{c_1}2T^2\Bigr)^2\le\operatorname{Var}(m(A)-\beta N_A)\cdot Ke^{2LS^2},\qquad K\le\frac TL,$$
+$$\operatorname{Var}(m(A)-\beta N_A)\ge\frac{c_1^2L}{4e^{2LS^2}}\,n\qquad\text{for all }\beta.\qquad\square$$
+
+The threshold for $n$ and the constant depend on $A$. There are finitely many $A$, so the smallest constant and the largest threshold serve all. This is why $A$ may depend on $n$ and on the choice of least or greatest count.
+
+## The Lean statements in 4.9, one by one
+
+* `exists_local_cuts`, `outer_defect`: right. The constants come before $f$ and $U$, and `∀ᶠ n` comes before `∀ f U`. This order is what Lemma 7 needs.
+* `exists_fill`, `exists_outer`, `exists_quarters`, `exists_grid_through`: right.
+* `exists_shell_density`: right after N1. The bounds come before `∀ j`, and $g$, $t$ come before `∀ n`.
+* `exists_shells`: right after N1. The two conditions `zl < zl` and `zr < zr` handle $x_0\in\{0,1\}$.
+* `zone_variance`: right. `∃ C, ∀ J, ∀ᶠ n` is E1.
+* `wave_outer_part`: right. $u\le q_0$ follows from the hypothesis, as $b>0$.
+* `variance_lower_part`: right. The mean is a hypothesis inside of `∀ᶠ n`, so $A$ may depend on $n$.
+* `Bumpy`, `count_normal_bumpy`: right. All conditions use $f$ on $[0,1]$ only, so the continuous extension is harmless. The uniform density is excluded, since `KinkedAt` fails for it on `off Z ϑ` with small $\vartheta$. This is needed for `h1_count_order`.
+* `count_normal_cos`: the density $1-\frac12\cos2\pi x$ is positive, has mass 1, and has the critical points $0,\frac12,1$ with $f''\ne0$. The median is $\frac12$. A good test.
+
+## Small remarks
+
+* Lemma 3: write $\min(h,\frac\rho2)$, see above.
+* Lemma 8 (ii): the zones have length $2\vartheta$, so a factor 2 is missing or hidden in $C_f$. Harmless.
+* 4.5 says $m_f(D_j^L)$ "has the law of the count for $(F,n_j)$ on an interval". This is the right wording, and it answers my remark on joint laws.
+* My "all $\alpha$ is cheap" in the first report asked for extra scaled cores. The family $g_j$ does this with no extra work. The condition $\alpha<\frac32$ is not needed any more.
+
+## What I did not check
+
+* The proof of Lemma 5, and the claim that it is built in Lean. I saw the statement only.
+* That the statements in 4.9 elaborate.
+* The line estimate. It looks plausible to me. N2 and N5 add little.
+* Section 5 of the note.
