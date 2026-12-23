@@ -75,3 +75,17 @@ python midpoint.py
 ```
 
 Run `python harmonic_plot.py` after the summary to regenerate harmonics.png (requires Matplotlib).
+
+## Approximation weight intervention
+
+See [the cancellation note](../../notes/greedy-cancellation.md). The two studies have independent seeds. Within a study all mesh and weight comparisons use the same paths. In tilt.csv, baseline is the ordinary greedy fit, change is the difference from baseline at the specified weight, and slope is the central difference about 1 with the indicated half-width. Imbalance is (mass − 2 bias)/3. Each SE is across independent pathwise quantities.
+
+```sh
+out=$(mktemp -d)
+export OMP_NUM_THREADS=4
+g++ -std=c++17 -O3 -march=native check_tilt.cpp -o "$out/check" && "$out/check"
+g++ -std=c++17 -O3 -march=native -fopenmp tilt.cpp -o "$out/tilt"
+env -u CONFIRM_TILT "$out/tilt" 4096 64 900 82091 > "$out/initial.csv"
+CONFIRM_TILT=1 "$out/tilt" 1024 256 3000 39112 > "$out/confirm.csv"
+python analyze_tilt.py "$out/initial.csv" "$out/confirm.csv" > tilt.csv
+```
