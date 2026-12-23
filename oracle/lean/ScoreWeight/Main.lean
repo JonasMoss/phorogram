@@ -6,7 +6,7 @@ public import ScoreWeight.Unique
 /-! # The score weight is the best density of allowed knots for long menus
 
 φ(r) is the cost of a mesh with r knots per unit and C = `sharpC` that of free knots. The
-hypothesis `PhiLaw c` says √r (φ(r) - C) → c. It is not proved.
+hypothesis `PhiLaw c` says √r (φ(r) - C) → c. It is proved in `PhiFinite/LawFinal.lean`.
 
 * `score_lower`: no density ρ has excess below (c J^(3/2) - ε)/√l for large l.
 * `score_attains`: the score weight with a uniform share l^(-1/2) has excess ~ c J^(3/2)/√l.

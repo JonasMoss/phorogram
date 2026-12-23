@@ -5,7 +5,7 @@ public import SampleMenu.Main
 /-! # The menu computed from the sample has the best constant
 
 The hypothesis `PhiLaw c` says √r (φ(r) - C) → c. Here φ(r) is the cost of a mesh with r knots per
-unit and C that of free knots. It is proved in the notes, not in Lean. With it the rule computed
+unit and C that of free knots. It is proved in `PhiFinite/LawFinal.lean`. With it the rule computed
 from the sample is as good for long menus as the best density of allowed knots for f, including the
 constant of the excess. -/
 

@@ -26,7 +26,8 @@ def scoreMix (f : ℝ → ℝ) (l x : ℝ) : ℝ := (1 - 1/√l) * scoreDens f x
 /-- The limit constant of the best histogram with free knots. -/
 def freeConst (f : ℝ → ℝ) : ℝ := sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ)
 
-/-- The excess of a mesh over free knots has an exact asymptotic order. Not proved. -/
+/-- The excess of a mesh over free knots has an exact asymptotic order.
+Proved for one c > 0 in `PhiFinite/LawFinal.lean`. -/
 def PhiLaw (c : ℝ) : Prop := Tendsto (fun r : ℝ => √r * (GridGeneral.phi r - sharpC)) atTop (𝓝 c)
 
 /-- The excess of a mesh over free knots has the order r^(-1/2). -/

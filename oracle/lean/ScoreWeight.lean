@@ -10,7 +10,7 @@ is not uniform. The excess of its limit constant over free knots is compared for
 `score_lower`, `score_attains`, `score_unique` (Main): if √r (φ(r) - `sharpC`) → c > 0, then no ρ
 has a smaller excess than c J^{3/2}/√l, up to o(1/√l), with J = ∫ f^{1/3}|f'|^{2/3}. The score
 weight f^{1/3}|f'|^{2/3}/J with a uniform share l^{-1/2} attains it. Every other
-fixed ρ is strictly worse. The hypothesis (`PhiLaw`) is not proved.
+fixed ρ is strictly worse. The hypothesis (`PhiLaw`) is proved in the library `PhiFinite`.
 
 `score_order` (Main): the same with two constants, from two-sided bounds of the order r^{-1/2}
 (`PhiOrder`).
