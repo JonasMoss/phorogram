@@ -59,6 +59,21 @@ def Twins (δ K w : ℝ) (g : ℕ → ℝ) (i j : ℕ) : Prop :=
 
 /-! ## Part A. Every path: what the optimal chain says -/
 
+/-- The left bin of a knot p with a right bin of length at most Y is not too short. This gives the
+least distance of the twins in part D. -/
+theorem bin_ge_left {δ e Y : ℝ} (hδ : 0 < δ) (he : 0 < e) (he1 : e ≤ 1) {b : ℕ → ℝ} (hb : Site b)
+    (g : ℕ → ℝ) {M i p j : ℕ} (h1 : Next (pts (finCost δ e b g) M) i p)
+    (h2 : Next (pts (finCost δ e b g) M) p j) (hY : δ * ((j:ℝ) - p) ≤ Y) :
+    √e / (2 * Y) * √δ ≤ δ * ((p:ℝ) - i) := by
+  sorry
+
+/-- The right bin of a knot p with a left bin of length at most Y is not too short. -/
+theorem bin_ge_right {δ e Y : ℝ} (hδ : 0 < δ) (he : 0 < e) (he1 : e ≤ 1) {b : ℕ → ℝ} (hb : Site b)
+    (g : ℕ → ℝ) {M i p j : ℕ} (h1 : Next (pts (finCost δ e b g) M) i p)
+    (h2 : Next (pts (finCost δ e b g) M) p j) (hY : δ * ((p:ℝ) - i) ≤ Y) :
+    √e / (2 * Y) * √δ ≤ δ * ((j:ℝ) - p) := by
+  sorry
+
 /-- **One point for several.** a and z are points of the chain, a' is the right neighbour of a, z'
 the left neighbour of z, and i ≤ j are points between them. All points between a and z are replaced
 by one coarse point t. The old chain is estimated from below: the squares of (a, i) and (j, z), and
