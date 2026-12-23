@@ -1,6 +1,6 @@
 # The variance and the normal limit of the bin count in Lean: design
 
-**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). Formalized so far: the forced knot, the ballot lemmas, `efron_stein`, the glue lemma, `expected_points`, `defect_transfer`, `window_tv`, the problem on an interval with its additivity and measurability, `field_of_counts`, and the window lemma `poisson_window`. The [contract](#12-the-lean-contract) elaborates with `sorry`.
+**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). Formalized so far: the forced knot, the ballot lemmas, `efron_stein`, the glue lemma, `expected_points`, `defect_transfer`, `window_tv`, the problem on an interval with its additivity and measurability, `field_of_counts`, the window lemma `poisson_window`, the envelope of the count, the probability of the shape (`shape_prob`), the tail of the guards, the covariance bound, and the normal limit over windows at a fixed sample size (`window_clt`). The [contract](#12-the-lean-contract) elaborates with `sorry`.
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [variance-all.md](variance-all.md) = [A], [sharp-count-lean.md](sharp-count-lean.md) = [S], [referee report](../reviews/clt-lean-referee.md) = [Ref].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.
@@ -65,9 +65,9 @@ $$
 
 *Global units.* Length $n^{-1/3}$, height $n^{1/3}$. Then cost and count are of order one per unit up to the factors $1$ and $n^{1/3}$. All constants depend on $f$ only through $\Lambda$, $\inf f$, $\sup f$.
 
-*Local units* at a point $x$, for the forced knot only:
-$$\ell(x)=\Bigl(\frac{\Lambda^2f(x)}n\Bigr)^{1/3},\qquad N_0=nf(x)\ell(x),\qquad\varepsilon=N_0^{-1/2}\asymp n^{-1/3}.\tag{2.2}$$
-With length $\ell$, height $\sqrt{N_0}$ and cost $f(x)$, a bin of length $h$ costs $\frac{(\Delta W)^2}h+\int(\varphi-\bar\varphi)^2$, where $\varphi(t)=\frac{\Lambda}{\ell}f(x+\ell t)$ has slopes in $[1,\Lambda^2]$, or $-\varphi$ has. This is exact. There is no error term. (The unit of cost is $f(x)$, not $nf(x)$, since `binCost` is $n$ times the loss: $n\Lambda^{-2}\ell^3=f=N_0/(n\ell)$.)
+*Local units*, for the forced knot only: let
+$$T=n^{1/3},\qquad\text{length }\frac1T,\qquad\text{height }\frac T\Lambda,\qquad\text{cost }\frac1{\Lambda^2}.\tag{2.2}$$
+In these units a bin of length $h$ costs $\frac{(\Delta W)^2}h+\int(\varphi-\bar\varphi)^2$, where $\varphi(t)=\Lambda Tf(x+\frac tT)$ has slopes in $[1,\Lambda^2]$, or $-\varphi$ has. This is exact. There is no error term. The units are the same at all points. The forced knot does not ask for variance one of the path, so the factor $f(x)$ of the first version is not needed. An observation is a jump of $\frac\Lambda T$.
 
 *The problem on $[a,b)$*: partitions of $[a,b)$, so $a,b$ are knots. `winCounts f n a b w` is the set of its limiting counts, $m^-_{ab},m^+_{ab}$ are its extremes. $m_{ab}$ is one of the two. For $a<b$ this set is not empty and lies in $\{0,\dots,|w|\}$, so `sInf` and `sSup` take no junk value.
 
@@ -90,7 +90,7 @@ For both values $z\in\{L(t),U(t)\}$
 
 **Lemma 1 [L: `forced_knot`, `forced_knot_anti`].** Let $\rho\ge0$, $\gamma>0$, $\rho+\gamma\le\frac1{11000\Lambda'^2}$, and let $\varphi$ or $-\varphi$ have slopes in $[1,\Lambda']$ on $[-R,R]$. If the path has the shape, then every cheapest chain from a knot in $[-R,-2]$ to one in $[2,R]$ contains $T=(0,0)$.
 
-The proof is Lemma F of [A], section 3. No constant depends on $R$. The shape has no upper bound for the path. Lemma 4 needs one, so it is part (d) of the event $\mathcal E$ of section 4.
+The proof is Lemma F of [A], section 3. No constant depends on $R$. The shape has no upper bound for the path near 0. Lemma 4 needs one. So the event of section 4 is stronger: the path is in a narrow band around one curve, up to both ends of the block.
 
 ## 4. The probability of a cut
 
@@ -111,58 +111,54 @@ The proof is Lemma F of [A], section 3. No constant depends on $R$. The shape ha
 
 ### 4.2 The shape
 
-Work at one block in the Poisson model, in local units at its left end. The points have the rate $\lambda(t)\varepsilon^{-2}$, and $\lambda=1+O(n^{-1/3})$ on the block. $C_1,M$ are those of section 3, and $\rho=\gamma=\frac1{22000\Lambda'^2}$.
+Work at one block $[c,d)$ in the Poisson model, in the local units (2.2). $C_1,M$ are those of section 3, and $\rho=\gamma=\frac1{22000\Lambda'^2}$. All of 4.2 is in Lean.
 
-**The event at a point.** For a position $x$ and a configuration $w$ let $\mathcal E(x;w)$ be the event that $w$ with one more point at $x$ has the shape at $x$, and that
+**The target.** One curve is enough for all blocks (`target`):
+$$g(t)=\max\Bigl(-\tfrac{|t|}4,\ \min\bigl(C_1|t|,\ M-\tfrac{M+1}\rho(|t|-1)\bigr)\Bigr).$$
+It is Lipschitz with $K=C_1+\frac{M+1}\rho+1$, $g(0)=0$, $g(t)\ge\min(C_1|t|,M)$ for $|t|\le1$, $g(t)\ge-\frac{|t|}4$ always, and $g(t)=-\frac{|t|}4$ for $|t|\ge1+\rho$.
 
-* (d) $W\le M+2$ for $|t|\le1+\rho$,
-* (e) $|W-W(x+ R)|\le1$ from $x+R$ to the right end of the block, and the same on the left with $x-R$.
+**The event at a point.** $\mathcal E(x;w)$: no point of $w$ is at $x$, and the path of $w$ with one more point at $x$, measured from its left value at $x$, satisfies $g\le W\le g+\gamma$ in the whole block (`Band`). So a point $x$ of $w$ with $\mathcal E(x;w\setminus x)$ has the shape for every $R$ with $[x-\frac RT,x+\frac RT]\subset[c,d)$ [L: `mark_shape`, `mark_close`].
 
-*(e) belongs to the event, for a reason* (R2 of [Ref]): the position $\tau$ is chosen by the data, so a tube on the rest of the block cannot be added afterwards.
+**Lemma 3 [L: `shape_prob`].** Let the law have a density between two positive numbers on $[0,1]$, and let $b>0$. There are $p_1>0$, $n_0$ such that for $n\ge n_0$ every block with $b\le T(d-c)\le2b$ has with probability at least $p_1$ an observation $x$ in its middle half with $\mathcal E(x;w\setminus x)$. This event and $x$ depend on the counts in $[c,d)$ only. The event is measurable for the field of these counts.
 
-**Lemma 3 (`shape_prob`) [P].** Let $R$ be given. There are $p_1>0$, $n_0$ such that for $n\ge n_0$ and every interval $J$ of length $\frac14$ in a block, at distance at least $R+1$ from its ends, there is with probability at least $p_1$ an observation $x\in J$ with $\mathcal E(x;w\setminus x)$.
-
-*Proof.* *At most one.* If $\tau<\tau'$ in $J$ both have the shape, (a) at $\tau$ gives $W(\tau'-)>W(\tau-)$, and (a) at $\tau'$ gives the reverse. So the probability equals the expected number, which is
+*Proof.* Let $J=(m,m+\frac jT]$ with $m$ the middle of the block and $j=\min(\frac12,\frac b8)$. *At most one* [L: `mark_unique`]. If $x<y$ in $J$ both have $\mathcal E$, then $W(y-)>W(x-)$ from the band at $x$, and the reverse from the band at $y$, since $g>0$ on $0<|t|\le j$. So the probability equals the expected number, which is
 $$n\int_J\Pr(\mathcal E(x;w))\,F(dx)\qquad\text{[L: \texttt{prob\_unique\_point}]}.\tag{4.1}$$
-For fixed $x$ the event is an intersection of one on the right and one on the left of $x$. They depend on disjoint regions. So it is enough that each has probability at least $c\,\varepsilon$: then the expected number is at least $\frac14\cdot\frac12\varepsilon^{-2}\cdot c^2\varepsilon^2$.
+For fixed $x$ the two sides of $x$ are independent. So it is enough that each has probability at least $\frac{c}T$: then the expected number is at least $T^3\cdot\frac{cj}T\cdot\frac{c^2}{T^2}$. Change the time to $TF$. Then the sample is uniform, and $g$ becomes a Lipschitz curve that depends on $x$, but its Lipschitz constant does not. So Lemma 3a finishes the proof. $\square$
 
-*Right side, near part $[0,t_0]$.* Let $t_0\le\frac1{64C_1^2}$ be fixed. Let $q=\varepsilon^{-2}\int_0^{t_0}\lambda$ and $u(t)=\varepsilon^{-2}\int_0^t\lambda/q$. Given that there are $k$ points in $(0,t_0]$, their images under $u$ are independent and uniform (*the bridge*, below). The path from $\tau$ is $W(t)=\varepsilon(1+N(u)-qu)$. Put $\kappa=q(1+2C_1\varepsilon)$. If $1+N(u+)\ge\kappa u$ for all $u$, then
-$$W(t)\ge2C_1\varepsilon^2qu\ge C_1t .$$
-**So the cone condition is the ballot event with another $\kappa$.** The bound passes to the left values of the path, since $\kappa u$ is continuous. Let $k$ satisfy $\sqrt q\le k-\kappa\le2\sqrt q$. Here $\kappa-q=2C_1\varepsilon q\le2C_1\sqrt{2t_0}\sqrt q\le\sqrt q$. So the range has length $\sqrt q$ and lies in $q+[\sqrt q,3\sqrt q]$. A Poisson variable of mean $q$ is in it with probability at least $c_1$, absolute. By Lemma 2(2) with $r=\frac1{8\varepsilon}$
-$$\Pr(\text{near part, all increments}\le1)\ \ge\ \sum_{k\text{ in range}}p_q(k)\frac{\sqrt q}{2q}\Pr(A_{k+1}(r))\ \ge\ \frac1{2\sqrt q}\Bigl(c_1-C\Pr(A^c)\Bigr).$$
-Up to a factor for the added point, $\Pr(A^c)$ is the probability that the Poisson path moves by more than $\frac18-C\sqrt{t_0}$ on $[0,t_0]$. By the fourth moment maximal bound it is at most $Ct_0^2$. Choose $t_0$ so that this is below $c_1/2$. As $q\le2t_0\varepsilon^{-2}$, the result is at least $c\,\varepsilon$. At the end $\frac12\sqrt{t_0}\le W(t_0)\le5\sqrt{t_0}$.
+**Lemma 3a [L: `right_band`, `left_band`].** Let the sample be uniform and $K,\delta>0$, $0<H_0\le H$. There are $c>0$, $n_0$ such that for $n\ge n_0$, every $K$-Lipschitz $g$ with $g(0)=0$, every $H'\in[H_0,H]$ and every $x$ with room for $H'$ the path to the right of an observation at $x$ satisfies $g\le W\le g+\delta$ on $[0,H']$ with probability at least $\frac cT$. The same holds to the left.
 
-*Right side, far part.* On $[t_0,R]$ follow a piecewise linear path: from $W(t_0)$ to $M+\frac12$ on $[t_0,2t_0]$, constant to $1$, linear to $-s(1+\rho)$ on $[1,1+\rho]$, then slope $-s$ to $R$. Then a constant path to the end of the block, with a tube of width 1. On $[t_0,R]$ use tubes of width $\delta_1=\frac1{16}\min(\sqrt{t_0},\gamma)$ divided by the number of pieces. This gives (a) to (e), as $\sqrt{t_0}\ge8C_1t_0$. The first increment $M+\frac12-W(t_0)$ depends on the near part. This is the case of Lemma 3a. All other increments are fixed, and their tubes have probability bounded below [L: `linear_tube`].
+*Near part* [L: `near_start`, `right_start`, `left_start`]. Let $h$ be small and $q=T^2h$ the mean number of points in $[0,h]$. Given that there are $k$ points, they are independent and uniform (*the bridge*, below). The path to the right is $W=\frac1T(1+N(u)-qu)$, $u=\frac th$. Put $\kappa=q+KTh$. If $1+N(u)\ge\kappa u$ for all $u$, then $W(t)\ge Kt$. **So the cone condition is the ballot event with another $\kappa$.** Let $K\sqrt h\le1$. Then $\kappa\le q+\sqrt q$. A Poisson variable of mean $q$ is in $[\kappa+\sqrt q,\kappa+2\sqrt q]$ with probability at least $c_1$, absolute [L: `tube_mass`]. By Lemma 2(2)
+$$\Pr(\text{near part, oscillation}\le B\sqrt h)\ \ge\ \sum_{k\text{ in range}}p_q(k)\,\frac1{5\sqrt q}\Pr(A_{k+1})\ \ge\ \frac1{5\sqrt q}\bigl(c_1-5\Pr(A^c)\bigr).$$
+Here $p_q(k)\le5p_q(k+1)$ in the range, and $\Pr(A^c)$ is the probability that the path of the full sample moves by more than $B'\sqrt h$. By Bernstein's maximal inequality it is small for a large absolute $B'$ [L: `flat_prob`]. As $\sqrt q=T\sqrt h$, the result is $\frac{c}{T\sqrt h}$. At the end $W(h)\ge\sqrt h$. *Left side.* Backwards in time the path falls by $\frac1T$ at a point and rises in between. With $\kappa=q-KTh$ the event $N(u)\le\kappa u$ gives $W\ge K|t|$. Use Lemma 2(1) and the range $[\kappa-2\sqrt q,\kappa-\sqrt q]$.
 
-*Left side.* Backwards in time the path falls by $\varepsilon$ at a point and rises in between. With $\kappa=q(1-2C_1\varepsilon)$ the event $N(u)\le\kappa u$ gives $W\ge C_1|t|$. Use Lemma 2(1) and the range $\sqrt q\le\kappa-k\le2\sqrt q$. The rest is the same. $\square$
+*Far part* [L: `follow`]. For $\delta'>0$ there is $q_0>0$, which depends on $K,H,\delta'$ only, such that the path in any window of length at most $H$ stays within $\delta'$ of any $K$-Lipschitz curve with probability at least $q_0$, up to a constant. This follows from `linear_tube` on a grid. Take the curve $g$ on $[h,H']$ and $\delta'=\frac12\sqrt h$. The far part is independent of the near part. It starts at $W(h)\in[\sqrt h,B\sqrt h+\frac1T]$ and not at $g(h)$. **No correction is needed**: with $K\sqrt h\le\frac12$ and $(B+1)\sqrt h+Kh\le\frac\delta2$ the error at the start fits in the band. So $g\le W\le g+\delta$ on $[0,H']$. Here $h$ depends on $K,H_0,\delta$ only. $\square$
 
-**Lemma 3a (`zone_follow`, in place of `return_tube`) [P].** Let $d,\delta,M'>0$. There are $q_0>0$ and $n_0$ such that for $n\ge n_0$ the following holds. Let $Z$ be a zone of $d$ units, let $E$ be an event of the data in a region disjoint from $Z$, and let $Y$ be a function of these data with $|Y|\le M'$ on $E$. Then there is an event $F\subset E$ with $\Pr(F)\ge q_0\Pr(E)$, on which the path in $Z$ stays within $\delta$ of the line with increment $Y$.
-*Proof.* Take a finite $\frac\delta2$-net $\mathcal C$ of $[-M',M']$. Some $y\in\mathcal C$ is the nearest net point to $Y$ on an event $E_y\subset E$ with $\Pr(E_y)\ge\Pr(E)/|\mathcal C|$. Take $F=E_y\cap\{$tube of width $\frac\delta2$ around the line with increment $y\}$. The two events are independent. $\square$
+The old line 3d (`zone_follow`, a net of targets for the far part) is therefore not needed. Neither is `return_tube` (R4 of [Ref]).
 
-The existing `return_tube` does not fit (R4 of [Ref]): its constant depends on a lower bound of $\Pr(E)$ in an unknown way, and here $\Pr(E)\asymp\varepsilon\to0$. The proof is the same.
+**The bridge [L: `move_law`, `points_law`].** Let $\varphi$ be a map to a region $A$, and let $q$ points of the law $\nu$, moved by $\varphi$, have the same mean counts in $A$ as $r$ points of the law $\mu$. Then the data in $A$ have the same law for both Poisson samples. For $\nu$ uniform on $[0,1)$ the right side is a mixture:
+$$\Pr\nolimits_{\rm Poi}(E)=\sum_kp_q(k)\Pr\bigl((\varphi(x_1),\dots,\varphi(x_k))\in E\bigr),\qquad x_i\text{ uniform on }[0,1).$$
+*Proof.* The finite families of counts have the same characteristic functions. $\square$
 
-**The bridge (`points_law`) [P].** Let $[x,y)$ have mass $\mu$ and let $u=\frac{F(\cdot)-F(x)}\mu$. For an event about the counts in $[x,y)$
-$$\Pr\nolimits_{\rm Poi}(\,\cdot\,)=\sum_kp_{n\mu}(k)\Pr\bigl(\text{the event for the configuration }u^{-1}(x_1),\dots,u^{-1}(x_k)\bigr),\qquad x_i\text{ uniform on }[0,1).$$
-*Proof.* On both sides the counts of disjoint sets are independent Poisson variables with the same means. This is the comparison in `glue_law`. The right side is `poissonSample` of the uniform law, which is a mixture by definition. $\square$
-
-**The event is measurable [P].** All conditions are closed conditions with continuous bounds. The right value of the path at $t$ is a limit of left values at rational $t'\downarrow t$, and the left value is a limit of left values at rational $t'\uparrow t$. So it is enough to ask them for the left values at rational $t$ in open ranges. For each rational $t$ the map $(x,w)\mapsto\#(w\cap[x,x+\ell t))$ is measurable. So $\{(x,w):\mathcal E(x;w)\}$ is measurable, as (4.1) needs. For the sample, "some observation in $J$ has $\mathcal E$" is then a Borel event [L: `measurable_points_sum`], and it depends on the counts in the block only. That it belongs to the field of these counts follows from a general lemma. In Lean the hypothesis is that all counts of Borel subsets of the region agree.
+**The event is measurable [L: `meas_bands`].** The conditions are closed, with continuous bounds. The path is continuous from one side. So it is enough to ask them at rational positions and at $c$. For each rational $y$ the counts in $(x,y]$ and $[y,x)$ are measurable in $(x,w)$, as (4.1) needs. That the event is in the field of the counts in the block follows from Lemma 3b.
 
 **Lemma 3b [L: `field_of_counts`].** Let $\Phi$ be a Borel function of the configuration that has the same value for any two configurations with the same counts in $[a,b)$. Then $\Phi$ is measurable for the field of the counts in $[a,b)$.
 *Proof.* Let $\sigma(w)$ be the sorted list of the points of $w$ in $[a,b)$. The $j$-th entry is at most $t$ if and only if $[a,t]\cap[a,b)$ has at least $j$ points. So $\sigma$ is measurable for the field. And $\Phi=\Phi\circ\sigma$. $\square$
 
 ### 4.3 From the shape to a cut
 
-Blocks have lengths in $[b,2b)$ global units. $b$ is so large that every block has at least $4R+8$ local units.
+Blocks have lengths in $[b,2b]$ global units, with $b>4R$.
 
-**The events.** $G_j$: block $j$ has an observation $\tau_j$ in an interval $J$ of length $\frac14$ at the middle of the block, with the event $\mathcal E$. $G_j$ and $\tau_j$ use the data of block $j$ only. *Guard*: all increments of $W$ outward from the two ends of the block are at most $B_1+s'$ at distance $s'$, up to $0$ and $1$, in global units (`Guard`). The guard uses the data outside the block only. On $G_j$, by (a) to (e), $|W|\le B_0+1$ in the whole block, measured from $W(\tau_j-)$ in local units, with $B_0:=M+2+\frac R4$.
+**The events.** $G_j$: block $j$ has an observation $\tau_j$ in its middle half with the event $\mathcal E$ of 4.2. $G_j$ and $\tau_j$ use the data of block $j$ only. *Guard* [L: `Guard`]: the increment of the path between an end of the block and a point at distance $s'$ outside is at most $B_1+s'$, up to $0$ and $1$, in global units. The guard uses the data outside the block only. On $G_j$ the path in the block is in the band around the curve $g$, which has the Lipschitz constant $K$. So for two values $z,z'$ of the path at $t,t'$ in the block, $|z-z'|\le K|t-t'|+2\gamma+\Lambda$. With the guard this holds for all $t,t'$, with constants that depend on $\Lambda$ and $B_1$:
+$$|z-z'|\le C_2(1+|t-t'|).\tag{4.2}$$
+$C_2$ does not depend on $R$ and $b$.
 
-**Lemma 4 (`block_cut`) [P].** Let $B_1$ be given. For suitable $R$, depending on $B_1$ and $f$, and for $n\ge n_0$, on $G_j\cap{}$Guard the observation $\tau_j$ is a cut in block $j$.
+**Lemma 4 (`block_cut`) [P].** Let $B_1$ be given. For suitable $R$ and $b$, depending on $B_1$ and $f$, and for $n\ge n_0$, on $G_j\cap{}$Guard the observation $\tau_j$ is a cut in block $j$.
 
-*Proof.* Let $[a,b)$ contain the block, and take a marked minimizer on $[a,b)$. By Lemma 1 it suffices to find a knot in $[2,R]$ and one in $[-R,-2]$, measured from $\tau_j$ in local units. Let a bin $[l,r]$ contain $[2,R]$. Test the midpoint $p$ of $[2,R]$, at distances $A_1,A_2\ge\frac{R-2}2$ from the ends of the bin. In local units the guard is $|{\rm increment}|\le C(B_1+s')$. So the heights at $l$ and $r$ are at most $B_0+1+C(B_1+A_1)$ and $B_0+1+C(B_1+A_2)$. The chord at $p$ gives weight $\frac{A_2}{A_1+A_2}$ to $l$. So height minus chord is at most
-$$|d|\le2(B_0+1)+CB_1+2C\min(A_1,A_2).$$
-By (2.1) the split changes the noise by $+\frac{h\,d^2}{A_1A_2}$ and the bias by $-\frac{h\Delta^2}{A_1A_2}$, $h=A_1+A_2$, where $\Delta$ is the deviation of $F$ from its chord. So it gains if $|d|<|\Delta|$. The mean of $\varphi$ on $[p,r]$ exceeds the one on $[l,p]$ by at least $\frac{A_1+A_2}2$. Hence $|\Delta|\ge\frac12A_1A_2$. As $B_0+1=M+3+\frac R4\le\min(A_1,A_2)+M+4$ and $\max(A_1,A_2)\ge\frac{R-2}2$, there is a gain for $R\ge C(M+B_1+1)$. $\square$
+*Proof.* Let $[a,b')$ contain the block, and take a marked minimizer on it. By Lemma 1 it suffices to find a knot in $[2,R]$ and one in $[-R,-2]$, measured from $\tau_j$ in local units. Let a bin $[l,r]$ contain $[2,R]$. Test the midpoint $p$ of $[2,R]$, at distances $A_1,A_2\ge\frac{R-2}2$ from the ends of the bin. The chord at $p$ gives weight $\frac{A_2}{A_1+A_2}$ to $l$ and $\frac{A_1}{A_1+A_2}$ to $r$. So by (4.2) height minus chord is at most
+$$|d|\le C_2\frac{A_2(1+A_1)+A_1(1+A_2)}{A_1+A_2}\le C_2\bigl(1+2\min(A_1,A_2)\bigr).$$
+By (2.1) the split changes the noise by $+\frac{h\,d^2}{A_1A_2}$ and the bias by $-\frac{h\Delta^2}{A_1A_2}$, $h=A_1+A_2$, where $\Delta$ is the deviation of $\int\varphi$ from its chord. So it gains if $|d|<|\Delta|$. The mean of $\varphi$ on $[p,r]$ exceeds the one on $[l,p]$ by at least $\frac{A_1+A_2}2$. Hence $|\Delta|\ge\frac12A_1A_2$. As $\max(A_1,A_2)\ge\frac{R-2}2$, there is a gain for $R\ge C\,(C_2+1)$. $\square$
 
-*Order of constants:* $M,C_1$ (from $\Lambda$), $B_1$, then $R$ and $b$, then $t_0$, $p_1$, $n_0$. $B_1$, $M$, $\rho$, $\gamma$ do not depend on $R$. No circle.
+*Order of constants:* $M,C_1,\rho,\gamma,K$ (from $\Lambda$), $B_1$, then $C_2$, then $R$ and $b$, then $h$, $p_1$, $n_0$. No circle.
 
 *No bound on long bins is needed.* This is where the class helps: Lemma 5 of [V] and Lemma 2 of [H] are not used. The bound for $|\Delta|$ holds on every bin, long or short. It is not `chord_slope`, which asks for a nearly constant slope on the whole bin. It is new and short.
 
@@ -318,7 +314,7 @@ Lévy's theorem [Mathlib: `TendstoInDistribution.of_tendsto_charFun`] gives the 
 
 ## 9. Lemma table for the target
 
-Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines against a guess of 1350, the forced knot 1048 against 900, and 0a, 0b, 6a together 1926 against 1550. So the guesses are a little low. ∥ means: needs no other open lemma of the table.
+Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines against a guess of 1350, the forced knot 1048 against 900, 0a, 0b, 6a together 1926 against 1550, and 3c to 3f together 2083 against 1400. So the guesses are low, by a factor between 1.2 and 1.5. ∥ means: needs no other open lemma of the table.
 
 | | Statement | From | Lines | Risk | Needs | |
 |---|---|---|---:|---|---|---|
@@ -333,34 +329,29 @@ Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines
 | 6a | `poisson_window` (5.1): every curve, any law, all moments | `Envelope`, `Window` | **done, 737** (guess 500) | | | |
 | 0c | The class: `Sloped.h1`, continuous extension, `sloped_of_contDiff`, example | `H1Counts/Public` | 150 | low | | ∥ |
 | 3b | Lemma 3b `field_of_counts` | new | **done, 106** | | | |
-| 3c | The bridge `points_law` | `glue_law` | 200 | low | | ∥ |
-| 3d | `zone_follow` | `ReturnTube` | 200 | low | | ∥ |
-| 3e | Near part: cone from the ballot lemma, both sides | new | 400 | medium | 3c | |
-| 3f | The event $\mathcal E$ is measurable, far part, strip, assembly of Lemma 3 | `TubeProb` | 600 | medium | 3d, 3e | |
+| 3c | The bridge `move_law`, `points_law` | `Count/Splitting` | **done, 140** (guess 200) | | | |
+| 3d | `zone_follow` | | **not needed**, see 4.2 | | | |
+| 3e | Near part: cone from the ballot lemma, both sides (`Unit`, first part of `Band`) | new | **done, 921** (guess 400) | | | |
+| 3f | Far part, bands, the event is measurable, `curve_prob`, `shape_prob` | `TubeProb` | **done, 1022** (guess 600) | | | |
 | 4a | Split at the midpoint of a long bin, $\lvert\Delta\rvert\ge\frac12A_1A_2$ | `fitLoss_split` | 150 | low | | ∥ |
-| 4b | From `winCost` to `chainCost` (2.2), `block_cut` | `H1Counts/Force` | 450 | medium | 3f, 4a | |
-| 5a | Guard tail, for a law with drift | `Guards` | 200 | low | | ∥ |
-| 5b | `run_prob` | `field_iIndep` | 400 | medium | 5a (with `Cutter` as hypothesis) | ∥ after 5a |
-| 6b | Envelope, Lemma 6 | `Charge` | 600 | medium | | ∥ |
+| 4b | From `winCost` to `chainCost` (2.2), `block_cut` | `H1Counts/Force` | 450 | medium | 4a | |
+| 5a | Guard tail, for a law with drift (`guard_tail`) | `Guards` | **done, 457** (guess 200) | | | |
+| 5b | `run_prob` | `field_iIndep` | 400 | medium | (with `HasCutter` as hypothesis) | ∥ |
+| 6b | Envelope, Lemma 6 (`envelope`, `envelope_row`) | `Charge` | **done, 1033** (guess 600) | | | |
 | 8' | `defect_variance`, moments of $D$ | new | 700 | medium | 5b, 6b | |
 | M2 | `variance_upper` | | 150 | low | 8' | |
-| 13a | Covariance bound (7.1) for general waves | new | 250 | low | | ∥ |
+| 13a | Covariance bound (7.1) for general waves (`covariance_bound`) | new | **done, 344** (guess 250) | | | |
 | 13b | Few bins for the wave, step 2 | new | 900 | **medium to high** | | ∥ |
 | 13c | Steps 1 and 3, `variance_lower` | | 550 | medium | 5b, 6b, 8', 13a, 13b | |
-| 14a | Inversion (8.2) for the mixture | `SharpRisk/Weak` | 200 | low | | ∥ |
-| 14b | `window_clt` | Mathlib | 500 | low to medium | 14a | ∥ after 14a |
+| 14a | Inversion (8.2) for the mixture (`inversion`) | `SharpRisk/Weak` | **done, 115** (guess 200) | | | |
+| 14b | `window_clt` | Mathlib | **done, 1542** (guess 500) | | | |
 | 15 | `count_normal`, cdf form | Mathlib | 400 | low | M2, 13c, 14b | |
 
-**Open: about 7000 lines** [G], or 8700 with the overrun of the last three. The new guesses are not from a referee.
+**Open: about 3850 lines** [G] (0c, 4a, 4b, 5b, 8', M2, 13b, 13c, 15), or 5000 with the overrun so far.
 
-**Order.** Critical path: 3e, 3f, 4b, then 8', then 13c, then 15. The lemma 5b can be written now with `Cutter` as a hypothesis, and 14 with abstract $Y_a$. So four lines of work can run side by side:
+**Order.** Critical path: 4a, 4b, then 8', then 13c, then 15. The statement of Lemma 4 is `HasCutter f` in `CountClt/Cutter`. So 5b, 8' and M2 can be written now with this hypothesis. 13b does not use it either.
 
-1. 3c, 3e, 3d, 3f (the shape),
-2. 4a, then 4b (needs only the statement of 3f),
-3. 5a, 5b and 6b, then 8', M2,
-4. 13a, 13b on the one hand, 14a, 14b on the other.
-
-**Riskiest.** 13b, because it has six powers of $S$ and two events per half wave. Next 3f, where three limits ($\varepsilon$, $t_0$, tubes) meet. Neither has an open mathematical question.
+**Riskiest.** 13b, because it has six powers of $S$ and two events per half wave. It has no open mathematical question.
 
 **Not needed any more for the target:** the old lines 11, 12a to 12d and 12 (about 3200 lines), and the 500 lines for a localization at fixed $n$.
 
@@ -443,9 +434,9 @@ By (8.4) $\limsup_n|\sigma_n-\sqrt{v_L/L}|\le\sqrt{C_f/L}$ for every $L$. So $\s
 | | Repair | Where |
 |---|---|---|
 | R1 | Truncation of $A$ in the step from $L^1$ to $L^2$ | 10.4 |
-| R2 | The tube on the rest of the block is part of the event at a point | 4.2 |
-| R3 | One set of constants for the forced knot, upper bound (d) of the path | 3, 4.2, 4.3 |
-| R4 | `zone_follow` in place of `return_tube` | Lemma 3a |
+| R2 | The band goes up to both ends of the block and is part of the event at a point | 4.2 |
+| R3 | One set of constants for the forced knot, upper bound of the path by the band | 3, 4.2, 4.3 |
+| R4 | No `return_tube`: the error at the start of the far part fits in the band | Lemma 3a |
 | R5 | `run_prob` with blocks of unequal length, events and cuts for each block, one cut for two data sets, second law | 5, 12 |
 | R6 | One Poisson window lemma for every curve, all moments | (5.1), done |
 | R7, R8, R9 | Last step of the mesh chain, contacts in high bins, quantifiers | 10.3 |
@@ -461,7 +452,7 @@ By (8.4) $\limsup_n|\sigma_n-\sqrt{v_L/L}|\le\sqrt{C_f/L}$ for every $L$. So $\s
 
 ## 12. The Lean contract
 
-The code below elaborated with the only warnings that declarations use `sorry`. It imports the lemmas that are done (`CountClt`), so their statements are not repeated. The problem on an interval (`winCost` to `Splits.add`) is one of these: see `CountClt/Interval`, `Splits`, `IntervalMeas`. `win_measurable` has the extra hypothesis `0 < n`, and `winLo_eq` needs `Continuous f` and no condition on the sample. `count_normal` is the main target.
+The code below elaborated with the only warnings that declarations use `sorry`. It imports the lemmas that are done (`CountClt`), so their statements are not repeated. The problem on an interval (`winCost` to `Splits.add`) is one of these: see `CountClt/Interval`, `Splits`, `IntervalMeas`. `win_measurable` has the extra hypothesis `0 < n`, and `winLo_eq` needs `Continuous f` and no condition on the sample. The interface of Lemma 4 is in `CountClt/Cutter`. `defect_variance` has now the hypothesis `Continuous f`, since `envelope` needs it. `count_normal` is the main target.
 
 ```lean
 import CountClt
@@ -535,34 +526,11 @@ theorem count_clt : ∃ v : ℝ≥0, 0 < v ∧ ∀ f, Sloped f → ContDiff ℝ 
 
 /-! ## Localization, Poisson model -/
 
-/-- Compensated number of observations in [x,y), in units of n^(1/3). -/
-def noise (f : ℝ → ℝ) (n : ℕ) (w : Batch) (x y : ℝ) : ℝ :=
-  ((cnt w x y : ℝ) - n * ∫ t in x..y, f t) / (n:ℝ)^(1/3:ℝ)
+/-! `noise` and `Guard` are in `CountClt/Guards`, `IsBlock`, `Cutter` and `HasCutter` in
+`CountClt/Cutter`. The probability of the shape is `shape_prob` in `CountClt/ShapeProb`. -/
 
-/-- Outside [c,d] the path stays in a cone. -/
-def Guard (f : ℝ → ℝ) (n : ℕ) (B c d : ℝ) (w : Batch) : Prop :=
-  (∀ s, 0 ≤ s → s ≤ c → |noise f n w s c| ≤ B + (n:ℝ)^(1/3:ℝ)*(c - s)) ∧
-  ∀ s, d ≤ s → s ≤ 1 → |noise f n w d s| ≤ B + (n:ℝ)^(1/3:ℝ)*(s - d)
-
-/-- Lengths between b and 2b, in units of n^(-1/3). -/
-def IsBlock (n : ℕ) (b c d : ℝ) : Prop :=
-  0 ≤ c ∧ d ≤ 1 ∧ b ≤ (n:ℝ)^(1/3:ℝ)*(d - c) ∧ (n:ℝ)^(1/3:ℝ)*(d - c) ≤ 2*b
-
-/-- **Lemma 4.** An event G and a position τ for each block. Both use the data in the block only.
-With the guard, τ is a cut. It lies in the middle half of the block. -/
-structure Cutter (f : ℝ → ℝ) (b B p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch)
-    (τ : ℕ → ℝ → ℝ → Batch → ℝ) (n : ℕ) : Prop where
-  event : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)
-  likely : ∀ c d, IsBlock n b c d → p ≤ (poissonSample (densLaw f) n).real (G n c d)
-  own : ∀ c d, IsBlock n b c d → ∀ w w' : Batch,
-    (∀ S, MeasurableSet S → S ⊆ Ico c d → countIn S w' = countIn S w) → τ n c d w' = τ n c d w
-  middle : ∀ c d, IsBlock n b c d → ∀ w ∈ G n c d,
-    (3*c + d)/4 ≤ τ n c d w ∧ τ n c d w ≤ (c + 3*d)/4
-  cut : ∀ c d, IsBlock n b c d → ∀ w ∈ G n c d, Guard f n B c d w → Splits f n w c d (τ n c d w)
-
-theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) {B : ℝ} (hB : 0 ≤ B) :
-    ∃ (b p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch) (τ : ℕ → ℝ → ℝ → Batch → ℝ), 0 < b ∧ 0 < p ∧
-      ∀ᶠ n : ℕ in atTop, Cutter f b B p G τ n := sorry
+/-- **Lemma 4.** -/
+theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutter f := sorry
 
 /-- W has the counts of the Poisson sample with law μ and mean size n. -/
 def HasCounts {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) (W : Ω → Batch) (μ : Measure ℝ)
@@ -589,7 +557,7 @@ theorem run_prob {f : ℝ → ℝ} [Fact (Sloped f)] (hf : Continuous f) : ∃ B
 
 /-- **Proposition 8.** The count minus the sum over K windows has variance at most C K n^{2/3},
 whatever the lengths of the windows are, if these are at least b n^{-1/3}. -/
-theorem defect_variance {f : ℝ → ℝ} (h : Sloped f) : ∃ b C : ℝ, 0 < b ∧
+theorem defect_variance {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : ∃ b C : ℝ, 0 < b ∧
     ∀ᶠ n : ℕ in atTop, ∀ (K : ℕ) (z : ℕ → ℝ), 0 ≤ z 0 → z K ≤ 1 →
       (∀ a < K, b*(n:ℝ)^(-(1/3):ℝ) ≤ z (a+1) - z a) → ∀ win, IsWin win →
       Var[fun w => win f n (z 0) (z K) w - ∑ a ∈ Finset.range K, win f n (z a) (z (a+1)) w;
@@ -601,28 +569,7 @@ theorem variance_lower {f : ℝ → ℝ} (h : Sloped f) : ∃ c : ℝ, 0 < c ∧
     ∀ win, IsWin win → ∀ β : ℝ,
       c * n ≤ Var[fun w => win f n 0 1 w - β * w.1; poissonSample (densLaw f) n] := sorry
 
-/-! ## The normal limit for fixed n, with the localization as a hypothesis -/
-
-/-- **Lemma 14.** K independent regions fill the line. Y a uses the data in region a. The sum of the
-Y a under n independent observations is close to a normal law. Its variance is V - ϱ², where V is
-the Poisson variance and ϱ the covariance with the sample size. -/
-theorem window_clt (μ : Measure ℝ) [IsProbabilityMeasure μ] {M c : ℝ} (hc : 0 < c)
-    {K : ℕ → ℕ} (hK : ∀ᶠ n : ℕ in atTop, c*(n:ℝ)^(1/3:ℝ) ≤ K n ∧ (K n : ℝ) ≤ (n:ℝ)^(1/3:ℝ)/c)
-    {A : ∀ n, Fin (K n) → Set ℝ} (hA : ∀ (n : ℕ) a, MeasurableSet (A n a))
-    (hd : ∀ n, Pairwise fun a a' => Disjoint (A n a) (A n a')) (hu : ∀ n, ⋃ a, A n a = univ)
-    (hm : ∀ (n : ℕ) a, c / K n ≤ μ.real (A n a) ∧ μ.real (A n a) ≤ 1 / (c * K n))
-    {Y : ∀ n, Fin (K n) → Batch → ℝ}
-    (hY : ∀ (n : ℕ) a, Measurable[countField (A n a)] (Y n a))
-    (h0 : ∀ (n : ℕ) a, ∫ w, Y n a w ∂poissonSample μ n = 0)
-    (h4 : ∀ (n : ℕ) a, Integrable (fun w => Y n a w ^ 4) (poissonSample μ n) ∧
-      ∫ w, Y n a w ^ 4 ∂poissonSample μ n ≤ M * (n:ℝ)^(4/3:ℝ)) :
-    let S (n : ℕ) (w : Batch) := ∑ a, Y n a w
-    let σ (n : ℕ) := (Var[S n; poissonSample μ n] -
-      cov[S n, fun w => (w.1 : ℝ); poissonSample μ n]^2 / n) / n
-    (∀ t : ℝ, Tendsto (fun n : ℕ => charFun ((iidLaw μ n).map fun X => S n (draw n X) / √n) t -
-      Complex.exp (-(σ n * t^2/2 : ℝ))) atTop (𝓝 0)) ∧
-    Tendsto (fun n : ℕ => (∫ X, S n (draw n X) ∂iidLaw μ n) / √n) atTop (𝓝 0) ∧
-    Tendsto (fun n : ℕ => (∫ X, S n (draw n X)^2 ∂iidLaw μ n) / n - σ n) atTop (𝓝 0) := sorry
+/-! The normal limit over windows for fixed n is `window_clt` in `CountClt/WindowClt`. -/
 
 end OracleCount.CLT
 ```

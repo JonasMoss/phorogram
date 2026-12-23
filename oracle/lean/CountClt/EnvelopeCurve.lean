@@ -282,14 +282,15 @@ theorem markSet_iff (hx : x ≤ r) (hσ : x < r ∨ σ r) :
   · intro h; have := h.1; split_ifs at * <;> simpa using this
   · intro h; refine ⟨?_, this⟩; split_ifs at * <;> simpa using h
 
-/-- **The up-crossings of a marked partition.** The first observations of the occupied bins are
-up-crossings of a curve whose energy is at most 1/lo times the cost, window by window. -/
-theorem exists_upSet (hf : Continuous f) (hn : 0 < n) (h : MinSlope G lo)
-    (hG : ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → G y - G x = ∫ z in x..y, f z)
-    (hP : PartOn a c P) (hσc : σ c = false) (ha : 0 ≤ a) (hc : c ≤ 1) :
+/-- **The up-crossings of a marked partition.** The function g is any drift whose integral at the
+left knots is the centred marked count in the time G. Then the first observations of the occupied
+bins are up-crossings of the curve of g. -/
+theorem exists_upSet_of {g : ℝ → ℝ} (h : MinSlope G lo) (hP : PartOn a c P) (hσc : σ c = false)
+    (ha : 0 ≤ a) (hc : c ≤ 1) (hg : ∀ e ∈ P, n * (∫ x in (0:ℝ)..e.1, g x) =
+      markBefore w σ e.1 - markBefore w σ a - n * (G e.1 - G a)) :
     ∃ s : Finset ℝ, ∃ k : ℝ → ℝ, ∃ C : ℝ, s.card = (markOcc w σ P).card ∧
       (∀ t ∈ s, t ∈ Ico a c) ∧ (∀ t ∈ s, k t ∈ Icc (0:ℝ) 1) ∧
-      ∀ u, UpSet G n C w (timeCurve G (markErr f n w σ P) n) u s k := by
+      ∀ u, UpSet G n C w (timeCurve G g n) u s k := by
   classical
   have hO {e : ℝ × ℝ} (he : e ∈ markOcc w σ P) : e ∈ P := (Finset.mem_filter.mp he).1
   choose! φ h1 h2 h3 using fun (e : ℝ × ℝ) (he : e ∈ markOcc w σ P) => exists_first he
@@ -363,9 +364,21 @@ theorem exists_upSet (hf : Continuous f) (hn : 0 < n) (h : MinSlope G lo)
       split_ifs at h10 h11
       · exact h10.trans_lt h11
       · exact h10.trans_le h11
-    have h10 := markErr_knot (w := w) (σ := σ) hf hn hP ha (hO (hβ t ht))
+    have h10 := hg _ (hO (hβ t ht))
     rw [timeCurve_eq h ⟨ha.trans h6.1, by linarith⟩, ← mul_assoc,
-      Real.mul_self_sqrt (Nat.cast_nonneg n), h10, h9, ← hG _ _ ha h6.1 (by linarith)]
+      Real.mul_self_sqrt (Nat.cast_nonneg n), h10, h9]
     ring
+
+/-- The case of the error of the heights, for the time of the density itself. The energy of this
+curve is at most 1/lo times the cost, window by window. -/
+theorem exists_upSet (hf : Continuous f) (hn : 0 < n) (h : MinSlope G lo)
+    (hG : ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → G y - G x = ∫ z in x..y, f z)
+    (hP : PartOn a c P) (hσc : σ c = false) (ha : 0 ≤ a) (hc : c ≤ 1) :
+    ∃ s : Finset ℝ, ∃ k : ℝ → ℝ, ∃ C : ℝ, s.card = (markOcc w σ P).card ∧
+      (∀ t ∈ s, t ∈ Ico a c) ∧ (∀ t ∈ s, k t ∈ Icc (0:ℝ) 1) ∧
+      ∀ u, UpSet G n C w (timeCurve G (markErr f n w σ P) n) u s k :=
+  exists_upSet_of h hP hσc ha hc fun e he => by
+    have h1 := hP.proper e he
+    rw [markErr_knot hf hn hP ha he, hG _ _ ha h1.1 (by linarith)]
 
 end OracleCount.CLT

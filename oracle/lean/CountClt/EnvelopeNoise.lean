@@ -67,20 +67,20 @@ end Moments
 
 /-- One variable for the whole path of a uniform sample in a window. -/
 theorem uniform_noise {n : ℕ} {T a b A : ℝ} (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (ha : 0 ≤ a)
-    (hab : a < b) (hb : b ≤ T) (hA : √(2*(b-a)) + 1 ≤ A) :
+    (hab : a < b) (hb : b ≤ T) (hA : √(2*(b-a)) + 1/T ≤ A) :
     ∃ U : Batch → ℝ, Moments (batchLaw n) U (Tube.momentBound 2 A) ∧
       ∀ᵐ w ∂batchLaw n, ∀ t ∈ Icc a b, |batchZ n T w t - batchZ n T w a| ≤ U w := by
   have hT0 : 0 < T := by linarith
-  have h1A : 1 ≤ A := (le_add_of_nonneg_left (Real.sqrt_nonneg _)).trans hA
+  have h1A : 0 ≤ A := le_trans (by positivity) hA
   choose E hE hP hZ using fun k : ℕ =>
     zone_max (x := (k:ℝ)+1) hT0 hn ha hab hb (by positivity)
   have hm (k : ℕ) : MeasurableSet (E k)ᶜ :=
     (region_le measurableSet_Ioc _ (hE k)).compl
   have ht (k : ℕ) : (batchLaw n).real (E k)ᶜ ≤ 2 * Real.exp (-((k:ℝ)+1)) := hP k
   refine ⟨Tube.envelope (fun k => (E k)ᶜ) A, ⟨Tube.envelope_measurable _ hm A,
-    fun w => zero_le_one.trans (Tube.envelope_ge_one _ h1A w),
-    fun k => (Tube.envelope_moment _ zero_le_two (by linarith) hm ht k).1,
-    fun k => (Tube.envelope_moment _ zero_le_two (by linarith) hm ht k).2⟩, ?_⟩
+    fun w => mul_nonneg h1A (by positivity),
+    fun k => (Tube.envelope_moment _ zero_le_two h1A hm ht k).1,
+    fun k => (Tube.envelope_moment _ zero_le_two h1A hm ht k).2⟩, ?_⟩
   have := Tube.envelope_dominates (fun k => (E k)ᶜ) (A := A)
     (ι := fun _ => Icc a b) (fun w t => |batchZ n T w t - batchZ n T w a|) ht
     fun k w hw t => by
@@ -90,22 +90,22 @@ theorem uniform_noise {n : ℕ} {T a b A : ℝ} (hT : 1 ≤ T) (hn : (n:ℝ) = T
         rw [Real.sqrt_mul (by linarith)]
         exact mul_le_mul_of_nonneg_left (Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩)
           (Real.sqrt_nonneg _)
-      have h2 : 2*(1/T)*((k:ℝ)+1)/3 ≤ (k:ℝ)+1 := by
-        have : 1/T ≤ 1 := (div_le_one hT0).mpr hT
-        nlinarith
+      have h2 : 2*(1/T)*((k:ℝ)+1)/3 ≤ 1/T*((k:ℝ)+1) := by
+        have : 0 ≤ 1/T*((k:ℝ)+1) := by positivity
+        linarith
       have h3 : (k:ℝ)+1 ≤ ((k:ℝ)+1)^12 := le_self_pow₀ hx (by norm_num)
-      calc _ ≤ (√(2*(b-a))+1)*((k:ℝ)+1) := by linarith
-        _ ≤ _ := mul_le_mul hA h3 (by positivity) (by linarith)
+      calc _ ≤ (√(2*(b-a))+1/T)*((k:ℝ)+1) := by linarith
+        _ ≤ _ := mul_le_mul hA h3 (by positivity) h1A
   filter_upwards [this] with w hw t ht
   exact hw ⟨t, ht⟩
 
-/-- **One bound for all centred counts in a window.** -/
-theorem exists_noise (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ] {n : ℕ}
+/-- **One bound for all centred counts in a window.** The constant A is small for a short window. -/
+theorem exists_noise_small (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ] {n : ℕ}
     {T p q A : ℝ} (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hpq : lawTime μ p < lawTime μ q)
-    (hA : √(2*(T*(lawTime μ q - lawTime μ p))) + 1 ≤ A) :
+    (hA : √(2*(T*(lawTime μ q - lawTime μ p))) + 1/T ≤ A) :
     ∃ U : Batch → ℝ, Moments (poissonSample μ n) U (Tube.momentBound 2 A) ∧
       ∀ᵐ w ∂poissonSample μ n, ∀ l r, p ≤ l → l ≤ r → r ≤ q →
-        |(cnt w l r : ℝ) - n * (lawTime μ r - lawTime μ l)| ≤ T * (2 * U w + 1) := by
+        |(cnt w l r : ℝ) - n * (lawTime μ r - lawTime μ l)| ≤ 2 * T * U w + 1 := by
   have hT0 : 0 < T := by linarith
   set G := lawTime μ with hG
   have hmono : Monotone G := monotone_lawTime μ
@@ -168,5 +168,17 @@ theorem exists_noise (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingleton
   rw [hc, abs_le]
   simp only [Function.comp_apply]
   constructor <;> linarith [h3.1, h3.2, h4.1, h4.2]
+
+theorem exists_noise (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ] {n : ℕ}
+    {T p q A : ℝ} (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hpq : lawTime μ p < lawTime μ q)
+    (hA : √(2*(T*(lawTime μ q - lawTime μ p))) + 1 ≤ A) :
+    ∃ U : Batch → ℝ, Moments (poissonSample μ n) U (Tube.momentBound 2 A) ∧
+      ∀ᵐ w ∂poissonSample μ n, ∀ l r, p ≤ l → l ≤ r → r ≤ q →
+        |(cnt w l r : ℝ) - n * (lawTime μ r - lawTime μ l)| ≤ T * (2 * U w + 1) := by
+  have h1 : 1/T ≤ 1 := (div_le_one (by linarith)).mpr hT
+  obtain ⟨U, hU, h⟩ := exists_noise_small μ (A := A) hT hn hpq (by linarith)
+  refine ⟨U, hU, ?_⟩
+  filter_upwards [h] with w hw l r hl hlr hr
+  exact (hw l r hl hlr hr).trans (by linarith)
 
 end OracleCount.CLT

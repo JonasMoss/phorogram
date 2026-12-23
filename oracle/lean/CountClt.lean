@@ -8,6 +8,10 @@ public import CountClt.Force
 public import CountClt.IntervalMeas
 public import CountClt.Sorted
 public import CountClt.PoissonWindow
+public import CountClt.Envelope
+public import CountClt.ShapeProb
+public import CountClt.WindowClt
+public import CountClt.Covariance
 
 /-! # Tools for the variance and the normal limit of the bin count
 
@@ -19,4 +23,10 @@ size. `winCounts_split` and `winLo_eq` (Splits): the problem on an interval, and
 counts at a common knot. `win_measurable` (IntervalMeas) and `field_of_counts` (Sorted): both
 extreme counts of an interval, and all events that depend on counts only, are measurable for the
 counts in the interval. `poisson_window` (PoissonWindow): one variable with all moments bounds the
-up-crossings of every curve in a window. -/
+up-crossings of every curve in a window. `envelope` (Envelope): the number of bins of optimal
+partitions in a window has moments of the right order. `points_law` (PointsLaw), `near_start`
+(Unit), `right_band` and `left_band` (Band), `curve_prob` (OnePoint) and `shape_prob` (ShapeProb):
+an observation with the shape of `forced_knot` in each block, with positive probability.
+`HasCutter` (Cutter) is the statement that uses it. `guard_tail` (Guards), `window_clt`
+(WindowClt) and `covariance_bound` (Covariance): the tail of the guards, the normal limit over
+windows at a fixed sample size, and a lower bound for a variance. -/
