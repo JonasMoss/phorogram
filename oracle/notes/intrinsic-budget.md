@@ -1,8 +1,8 @@
 # The intrinsic histogram with a hard bin budget
 
 Working proof. The [conditional Lean theorem](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
-checks the transfer for finite count-based menus. The three grid estimates
-for the concrete construction remain open in Lean. This note uses the compact
+checks the count selector, mandatory cuts and risk transfer. Endpoint
+rounding, the reference moment and projection geometry remain open. This note uses the compact
 [selection estimates](../INTRINSIC-LEAN.md) and the upstream
 [priced and budget limits](https://github.com/JonasMoss/phorogram/blob/cff77b5/oracle/notes/bin-budget.md)
 at cff77b5. The priced comparison below also covers the uncapped oracle
@@ -53,6 +53,12 @@ most two, irrespective of selection. The scaled noise error is
 $O(T^2(Nm+1)h/(n\epsilon D))=O(T/(G\epsilon))$ for this mesh.
 Both errors vanish. The price is nonnegative, so the factor may be
 applied to the whole objective.
+
+The [Lean proof](../lean/Intrinsic/DyadicCuts.lean) uses a sparse
+deterministic cover. It chooses the spacing larger than the maximum
+candidate length so each original bin can contain at most one new cut.
+It only needs the upper comparison in probability. The argument below
+also describes a route to a mean bound.
 
 Now fix a large dyadic $A$. For large $n$ insert all $K/A$-grid
 boundaries, from left to right. A cut already present costs nothing.

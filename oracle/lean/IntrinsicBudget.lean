@@ -2,7 +2,7 @@ module
 
 public import Intrinsic
 public import Intrinsic.Capped
-public import Intrinsic.MeshBudget
+public import Intrinsic.CountChoice
 import Mathlib.Tactic
 
 /-! A count-based residual rule with a hard bin cap. The price and the
@@ -261,5 +261,134 @@ theorem attainment (hl : 0 < l) :
   obtain ⟨H,hs,hv,hr⟩ := g.capped.attainment hl
   exact ⟨H,hs,hv,fun f h ha => hr f h _ ha (fun _ _ _ _ hb hk => restrictBins_keep _ hb hk)⟩
 
+theorem cases_paths (n : ℕ) (X : Samples n) :
+    (g.capped.paths n X).card ≤ 1 ∨ ∀ B ∈ g.capped.paths n X, B ∈ g.paths n X :=
+  (restrictBins_valid (g.valid n X) (g.safe n)).2.2
+
+theorem keep (n : ℕ) (X : Samples n) (B : Bins) (hb : B ∈ g.paths n X)
+    (hk : B.card ≤ limitBins l n) : B ∈ g.capped.paths n X :=
+  restrictBins_keep _ hb hk
+
 end GridMenu
 end OracleCount.Intrinsic
+
+namespace OracleCount.Intrinsic.Dyadic
+open GeneralPilot Budget OracleCount.Intrinsic.Cuts
+
+variable {l : ℝ} {n : ℕ} {f : ℝ → ℝ}
+
+def nodes (n : ℕ) := insert (1:ℝ) (points (level n + extra n))
+
+def pool (n : ℕ) : Bins := (nodes n ×ˢ nodes n) ∪ fineBins n
+
+theorem pool_reads (n : ℕ) : Reads (pool n) (counts (n := n)) := by
+  intro X Y he
+  apply counts_reads n X Y
+  funext e
+  exact congrFun he ⟨e.val,Finset.mem_union_right _ e.property⟩
+
+open Classical in
+@[irreducible] def paths (n : ℕ) (i : Scale n) : Finset Bins :=
+  (pool n).powerset.filter fun B => FreePartition B ∧ Intrinsic.Cuts.OnGrid n B ∧ Pinned (points (depth i)) B
+
+theorem path_iff {B : Bins} {i : Scale n} :
+    B ∈ paths n i ↔ FreePartition B ∧ Intrinsic.Cuts.OnGrid n B ∧ Pinned (points (depth i)) B := by
+  classical
+  rw [paths,Finset.mem_filter,Finset.mem_powerset]
+  refine ⟨And.right,fun h => ⟨?_,h⟩⟩
+  intro e he
+  obtain ⟨hl,hr⟩ := h.2.1 e he
+  exact Finset.mem_union_left _ (Finset.mem_product.mpr
+    ⟨Finset.mem_insert.mpr hl.symm,Finset.mem_insert.mpr hr.symm⟩)
+
+/-- Only the trend spaces and the deterministic fallback are parameters.
+The candidate paths, selector and empirical masses are fixed. -/
+structure Model (l : ℝ) where
+  trend : ∀ n, Scale n → Submodule ℝ Space
+  proj : ∀ n i, (trend n i).HasOrthogonalProjection
+  fallback : ℕ → Bins
+  safe : ∀ n, fallback n ⊆ pool n ∧ FreePartition (fallback n) ∧
+    (fallback n).card ≤ limitBins l n
+
+attribute [instance] Model.proj
+
+namespace Model
+variable (m : Model l)
+
+def grid : GridMenu l where
+  pool := pool
+  paths n X := paths n (rule n X)
+  reads n X Y he := congrArg (fun c => paths n (select n c)) (pool_reads n X Y he)
+  valid n X B hb := by
+    classical
+    refine ⟨?_,(path_iff.mp hb).1⟩
+    rw [paths] at hb
+    exact Finset.mem_powerset.mp (Finset.mem_filter.mp hb).1
+  fallback := m.fallback
+  safe := m.safe
+  P n X := m.trend n (rule n X)
+  proj n X := m.proj n _
+  trend n X Y he := congrArg (fun c => m.trend n (select n c)) (pool_reads n X Y he)
+
+theorem grid_paths (n : ℕ) (X : Samples n) : m.grid.paths n X = paths n (rule n X) := rfl
+
+/-- Deterministic geometry only. The biased line and subblock noise
+estimates in expectation are supplied by the finite-cell results. -/
+def Geometry (h : H1Density f) : Prop :=
+  ∀ n X, ∀ A B : ℕ → ℝ,
+    ∃ (Q : Submodule ℝ Space) (_ : Q.HasOrthogonalProjection),
+      Resolves (m.trend n (rule n X)) Q (angle (rule n X)) ∧
+      ‖(m.trend n (rule n X))ᗮ.starProjection ((h1_memLp h).toLp f)‖ ≤
+        √((layout (rule n X)).lineLoss (ext f) A B) ∧
+      ∀ P ∈ m.grid.paths n X, ‖Q.starProjection (vector X P - (h1_memLp h).toLp f)‖ ≤
+        fluctuation h (counts X)
+
+theorem control (h : H1Density f) (hg : m.Geometry h) :
+    ∃ a v w, m.grid.capped.Control f (h1_memLp h) a v w := by
+  obtain ⟨A,B,ht⟩ := count_bias h
+  let err (n) (i : Scale n) := (layout i).lineLoss (ext f) (A n i) (B n i)
+  refine ⟨fun n X => angle (rule n X),fun n X => √(err n (rule n X)),
+    fun _ X => fluctuation h (counts X),?_,?_,?_,count_angle h,?_,count_noise h⟩
+  · intro n
+    exact ⟨fun X Y he => congrArg (fun c => angle (select n c)) (pool_reads n X Y he),
+      fun X Y he => congrArg (fun c => √(err n (select n c))) (pool_reads n X Y he),
+      fun X Y he => congrArg (fluctuation h) (pool_reads n X Y he)⟩
+  · intro n X
+    unfold angle
+    refine ⟨by positivity,one_div_le_one_div_of_le (by norm_num) ?_⟩
+    exact le_self_pow₀ (by norm_num) (by unfold split; omega)
+  · intro n X
+    rcases m.grid.cases_paths n X with he | he
+    · exact Or.inl he
+    obtain ⟨Q,hQ,h1,h2,h3⟩ := hg n X (A n (rule n X)) (B n (rule n X))
+    right
+    refine ⟨Q,hQ,h1,h2,?_⟩
+    intro P hp
+    apply h3
+    exact he P hp
+  · refine ht.congr fun n => ?_
+    have hn (X : Samples n) : 0 ≤ err n (rule n X) := line_nonneg _ _ _
+    simp_rw [Real.sq_sqrt (hn _)]
+    rfl
+
+theorem attainment (hl : 0 < l) :
+    ∃ H, m.grid.capped.Minimizes m.grid.capped.residual H ∧
+      (∀ n X, FreePartition (H n X) ∧ (H n X).card ≤ limitBins l n) ∧
+      ∀ f : ℝ → ℝ, ∀ h : H1Density f, Rounded f → m.grid.capped.Reference f → m.Geometry h →
+      (∀ n, Integrable (fun X => histLoss f X (H n X)) (sampleLaw f n)) ∧
+      Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
+        atTop (𝓝 (budgetG f l)) ∧
+      Tendsto (fun n => rate n * ∫ X, (histLoss f X (H n X) -
+        budgetLoss f X (limitBins l n)) ∂sampleLaw f n) atTop (𝓝 0) := by
+  obtain ⟨H,hs,hv,hr⟩ := m.grid.capped.attainment hl
+  refine ⟨H,hs,hv,fun f h hround href hg => ?_⟩
+  obtain ⟨a,v,w,hc⟩ := m.control h hg
+  refine hr f h (mandatoryMenu rule) (repair_count_rule h hround)
+    ?_ href a v w hc
+  intro n X B hB ha hk
+  apply m.grid.keep n X B _ hk
+  rw [m.grid_paths,path_iff]
+  exact ⟨hB,ha⟩
+
+end Model
+end OracleCount.Intrinsic.Dyadic

@@ -225,7 +225,8 @@ The pilot-free construction has its own [budget argument](notes/intrinsic-budget
 
 ## Pilot-free budget theorem
 
-[GridMenu.attainment](lean/IntrinsicBudget.lean) is **conditional**. Fix
+[Dyadic.Model.attainment](lean/IntrinsicBudget.lean) is **conditional**.
+It specializes GridMenu.attainment to the count-selected dyadic grid. Fix
 $\lambda>0$ and a finite pool of intervals at each sample size. The pool
 can grow arbitrarily fast. The menu of paths and the trend subspace can
 depend on all the empirical interval masses. For
@@ -245,17 +246,25 @@ $$
 The benchmark uses unrestricted real knots. The three inputs still to
 verify for the proposed dyadic rule are
 
-1. **Repairs.** For each fixed positive price and block mesh, the uncapped
-   menu admits a path with priced cost at most the upstream block sum plus
-   $o_P(n^{1/3})$ in the units $nL+t\,\#\text{bins}$. This is where endpoint
-   rounding and inserting mandatory cuts enter.
-2. **Reference.** A feasible count-based path has bounded second moment
-   of scaled loss. The proposed witness is the regular dyadic histogram
-   under the cap.
-3. **Control.** Construct the trend and subblock spaces, verify their angle
-   and the common empirical masses, and transport the finite sampling
-   estimates for angle, bias and noise to the actual sample law. The
-   geometry condition is vacuous for singleton menus.
+1. **Rounded.** For each fixed positive price, block mesh and accuracy,
+   supply a deterministic pool on the fine grid before imposing pins.
+   Bin lengths are $O(n^{-1/3})$ and the number of candidates straddling
+   each point is bounded independently of $n$. With high probability
+   some path in the pool is within the requested scaled upper error of
+   the block construction. This is the endpoint rounding problem.
+2. **Reference.** Supply the deterministic fallback and show a feasible
+   count-based path has bounded second moment of scaled loss. The proposed
+   witness is the regular dyadic histogram under the cap.
+3. **Geometry.** Construct the trend and subblock spaces, prove the angle
+   bound, compare projection bias to the error of any blockwise line,
+   and identify the projected empirical masses on pinned partitions.
+
+[CellSample](lean/Intrinsic/CellSample.lean) proves the exact expectation
+identity between the finite law and the iid sample using disjoint half-open
+cell products. [CountChoice](lean/Intrinsic/CountChoice.lean) rewrites the
+ordered-pair criterion using the count vector, including the diagonal
+correction. It transports the selected depth, angle, affine bias and
+subblock noise bounds. The scale and its tie-breaking use counts alone.
 
 [Menu](lean/Intrinsic/Menu.lean) proves measurable selection and
 integrability using the finite range of the table of empirical masses.
@@ -277,8 +286,8 @@ At [upstream cff77b5](https://github.com/JonasMoss/phorogram/tree/cff77b5/oracle
 Main.lean and GridRisk.lean state sharp_oracle_risk and grid_sharp_risk
 for compact H¹ densities. The proof uses finite Gaussian chains. The
 latter theorem's growth hypothesis matches Dyadic.fine_growth exactly.
-These upstream files were inspected separately and are outside this
-build. The grid theorem allows arbitrary subsets of the fine grid.
+The budget target imports the upstream priced and capped limits.
+The grid theorem allows arbitrary subsets of the fine grid.
 Requiring the selected boundaries is an additional restriction.
 
 [Pins](lean/Intrinsic/Pins.lean) proves a local estimate for adapting
@@ -289,15 +298,20 @@ sample, the expected increase in integrated loss is at most $2rM/n$.
 Indeed the bias decreases, and each possible fragment has expected
 frequency noise cost at most $M/n$, uniformly in its positive length.
 
-A route still to formalize is to insert the deterministic $K/A$ grid
-into the rounded block comparison, for a fixed dyadic $A$. Each cut
-has finitely many possible endpoints in its block for fixed upstream
-mesh parameters. Previously inserted cuts may also supply an endpoint.
-Cuts already present cost zero. The scaled extra cost should be
-$O(rM/A)$, since $K\le2n^{1/3}$. Choose $A$ after fixing the mesh.
-When $d\le K/A$, this partition respects every required boundary by
-dyadic divisibility. Control the complementary event using the regular
-$K$-grid fourth moment and $E[d]/K\to0$.
+[Cuts](lean/Intrinsic/Cuts.lean) proves simultaneous insertion for the iid
+law. If at most $m$ possible bins straddle each cut and no candidate
+straddles two, each cut has at most $2m$ possible fragments. For price
+$t$ the sum of charges dominates the increase in $nL+t\,\#\text{bins}$
+for **every** starting partition from the pool. Its expectation is at
+most $\#\text{cuts}\,(t+2mM)$ with $M=2+\int_0^1 |f'|^2$.
+
+[DyadicCuts](lean/Intrinsic/DyadicCuts.lean) chooses a deterministic dyadic
+cover with at most $c n^{1/3}$ cells for large $n$. Taking $c$ small
+ensures the spacing condition and controls the charges by Markov's
+inequality. With high probability the selected mandatory dimension is
+below the cover threshold, so nesting supplies every required boundary.
+The theorem repair_count_rule combines this with Rounded. The cover
+appears only in the proof.
 
 ## What remains
 
@@ -306,15 +320,10 @@ $r_n=n^{2/3}$ and $\ell=C_{\rm Br}\int |ff'|^{2/3}$, with simulation
 estimate $C_{\rm Br}\approx0.219$. The limit concerns empirical-mass
 histograms allowed to choose arbitrary intervals after sampling.
 
-The finite-law estimates and the abstract risk theorem are still separate.
-For the compact estimator the remaining steps include
-
-- identify the finite law with the cell indices of the sample and its
-  expectation with the integral in sharp_risk,
-- instantiate the finite menus and selected subspaces, then prove the
-  global angle and empirical mass identities,
-- use the regular-grid fourth moment to control scaled oracle loss and
-  connect the upstream sharp risk comparison to random mandatory boundaries.
+For the compact capped estimator the remaining inputs are Rounded,
+Reference and Geometry above. The budget audit checks 22 results, including
+Dyadic.Model.attainment. For the uncapped estimator the corresponding
+comparison to the unrestricted oracle still needs to be assembled.
 
 The whole-line extension additionally requires countably many cells and
 tail control. The upstream route avoids needing a Brownian localization
