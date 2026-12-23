@@ -30,3 +30,10 @@ open OracleCount.Intrinsic
 #print axioms Rounding.rounded_h1
 #print axioms Rounding.price_access
 #print axioms OracleCount.Intrinsic.Dyadic.capped_witness
+#print axioms OracleCount.Intrinsic.Dyadic.Regular.integral_indices
+#print axioms OracleCount.Intrinsic.Dyadic.Regular.second
+#print axioms OracleCount.Intrinsic.Dyadic.Regular.feasible
+#print axioms OracleCount.Intrinsic.Dyadic.Regular.scaled_second
+#print axioms OracleCount.Intrinsic.Dyadic.Model.regular_mem
+#print axioms OracleCount.Intrinsic.Dyadic.Model.reference
+#print axioms OracleCount.Intrinsic.Dyadic.Model.oracle_mean

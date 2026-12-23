@@ -231,11 +231,11 @@ $\lambda>0$ and a finite pool of intervals at each sample size. The pool
 can grow arbitrarily fast. The menu of paths and the trend subspace can
 depend on all the empirical interval masses. For
 $B_n=\max(1,\lfloor\lambda n^{1/3}\rfloor)$, retain the paths with at most
-$B_n$ bins, including empty bins. Use a prescribed feasible fallback when
-this leaves no path. Minimize squared distance to the trend subspace.
+$B_n$ bins, including empty bins. Use the regular dyadic fallback below
+when this leaves no path. Minimize squared distance to the trend subspace.
 
 Lean constructs a measurable rule before quantifying over the density.
-For each compact H¹ density satisfying the two hypotheses below, it gives
+For each compact H¹ density satisfying the geometry hypothesis below, it gives
 integrability and both limits
 
 $$
@@ -243,15 +243,27 @@ n^{2/3} E L(\widehat H_{B_n})\to G_f(\lambda),\qquad
 n^{2/3} E[L(\widehat H_{B_n})-L^*_{B_n}]\to0.
 $$
 
-The benchmark uses unrestricted real knots. The two inputs still to
-verify for the proposed dyadic rule are
+The benchmark uses unrestricted real knots. **Geometry** remains to be
+verified for the proposed blockwise affine trend. Construct the trend and
+subblock spaces, prove the angle bound, compare projection bias to the
+error of any blockwise line, and identify the projected empirical masses
+on pinned partitions.
 
-1. **Reference.** Supply the deterministic fallback and show a feasible
-   count-based path has bounded second moment of scaled loss. The proposed
-   witness is the regular dyadic histogram under the cap.
-2. **Geometry.** Construct the trend and subblock spaces, prove the angle
-   bound, compare projection bias to the error of any blockwise line,
-   and identify the projected empirical masses on pinned partitions.
+### Regular comparator and fallback
+
+[Regular.scaled_second](lean/Intrinsic/Reference.lean) uses the largest
+power of two $b$ at most $\min(B_n,K_n)$, where $K_n=2^{\mathrm{level}(n)}$.
+If any pinned path fits, its bin count is at least the number of mandatory
+subblocks. By dyadic nesting the regular $b$-bin histogram then respects
+every pin. Otherwise this same histogram is the fallback.
+
+The proof transfers the fourth moment of the empirical noise through
+[Regular.integral_indices](lean/Intrinsic/CellSample.lean), valid for any
+positive number of cells. With $D=\int_0^1 |f'(x)|^2\,dx$, the result is
+
+$$
+E[(n^{2/3}L(H_b))^2]\le 2\big((1+2/\lambda)^2 D\big)^2+768.
+$$
 
 ### Oracle comparison on the pinned grid
 
@@ -266,8 +278,12 @@ $$
 0\le n^{2/3}(L(P)-L^*_{J_n})\le\varepsilon.
 $$
 
-This partition can depend on the unknown density. Passing to the expected
-loss of the residual minimizer uses Reference and Geometry.
+[Dyadic.Model.oracle_mean](lean/IntrinsicBudget.lean) upgrades this to
+convergence of the scaled expected loss of the best path on the capped
+grid, including fallback, to $G_f(\lambda)$. The regular comparator controls
+exceptional samples. This path can depend on the unknown density.
+Transferring the result to the count-based residual minimizer requires
+Geometry.
 
 [RoundPool](lean/Intrinsic/RoundPool.lean) rounds the block nodes down.
 For fixed mesh parameter $q$, each candidate bin has length at most
@@ -341,8 +357,8 @@ $r_n=n^{2/3}$ and $\ell=C_{\rm Br}\int |ff'|^{2/3}$, with simulation
 estimate $C_{\rm Br}\approx0.219$. The limit concerns empirical-mass
 histograms allowed to choose arbitrary intervals after sampling.
 
-For the compact capped estimator the remaining inputs are Reference
-and Geometry above. The budget audit checks 29 results, including
+For the compact capped estimator the remaining input is Geometry
+above. The budget audit checks 36 results, including
 Dyadic.Model.attainment. For the uncapped estimator the corresponding
 comparison to the unrestricted oracle still needs to be assembled.
 

@@ -37,16 +37,8 @@ theorem counts_box {X : Fin n → ℝ} {x : Sample n} (hx : X ∈ box x) : count
   · subst n; simp
   rw [mul_div_cancel₀ _ (by positivity : (n:ℝ) ≠ 0)]
   refine Finset.sum_congr rfl fun i _ => ?_
-  have hm := hx i (mem_univ _)
-  have he : X i ∈ interval a ↔ x i = a := by
-    constructor
-    · intro ha
-      have hu (b c : Fin (cells n)) (hb : X i ∈ interval b) (hc : X i ∈ interval c) : c ≤ b := by
-        by_contra! h
-        exact (not_lt.mpr (((cut_inc (cells_pos n)).monotone h).trans hc.1)) hb.2
-      exact le_antisymm (hu _ _ ha hm) (hu _ _ hm ha)
-    · intro h; rwa [← h]
-  simp only [interval,mem_Ico] at he
+  have he := Regular.cell_iff (cells_pos n) hx i a
+  simp only [Regular.interval,mem_Ico] at he
   simp only [he]
 
 theorem tally_sum (x : Sample n) (u : Fin (cells n) → ℝ) :

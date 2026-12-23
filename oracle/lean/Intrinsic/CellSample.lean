@@ -25,79 +25,115 @@ theorem compactLaw (h : H1Density f) :
       ((intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one).mp (h.dens.sq 0 1))
   ftc l x _ _ _ := h.dens.ftc l x
 
-def interval (a : Fin (cells n)) :=
-  Ico (cut (cells n) a.val) (cut (cells n) (a.val+1))
+namespace Regular
 
-def box (x : Sample n) := Set.pi univ fun i => interval (x i)
+variable {N : ℕ}
 
-theorem box_meas (x : Sample n) : MeasurableSet (box x) :=
+def dist (h : H1Density f) (hp : 0 < N) : CellLaw (Fin N) :=
+  Layout.law hp (compactLaw h).cont (compactLaw h).pos (compactLaw h).mass
+
+def interval (a : Fin N) :=
+  Ico (cut N a.val) (cut N (a.val+1))
+
+def box (x : Fin n → Fin N) := Set.pi univ fun i => interval (x i)
+
+theorem box_meas (x : Fin n → Fin N) : MeasurableSet (box x) :=
   MeasurableSet.pi countable_univ fun _ _ => measurableSet_Ico
 
-theorem box_unique {X : Fin n → ℝ} {x y : Sample n} (hx : X ∈ box x) (hy : X ∈ box y) :
-    x = y := by
-  funext i
-  have hu (a b : Fin (cells n)) (ha : X i ∈ interval a) (hb : X i ∈ interval b) : b ≤ a := by
+theorem cell_iff (hp : 0 < N) {X : Fin n → ℝ} {x : Fin n → Fin N} (hx : X ∈ box x)
+    (i : Fin n) (a : Fin N) : X i ∈ interval a ↔ x i = a := by
+  have hm := hx i (mem_univ _)
+  have hu (b c : Fin N) (hb : X i ∈ interval b) (hc : X i ∈ interval c) : c ≤ b := by
     by_contra! h
-    exact (not_lt.mpr (((cut_inc (cells_pos n)).monotone h).trans hb.1)) ha.2
-  exact le_antisymm (hu _ _ (hy i (mem_univ _)) (hx i (mem_univ _)))
-    (hu _ _ (hx i (mem_univ _)) (hy i (mem_univ _)))
+    exact (not_lt.mpr (((cut_inc hp).monotone h).trans hc.1)) hb.2
+  exact ⟨fun ha => le_antisymm (hu _ _ ha hm) (hu _ _ hm ha),fun h => h ▸ hm⟩
 
-theorem box_weight (h : H1Density f) (x : Sample n) :
-    (sampleLaw f n).real (box x) = ((compactLaw h).law n).weight x := by
+theorem box_unique (hp : 0 < N) {X : Fin n → ℝ} {x y : Fin n → Fin N}
+    (hx : X ∈ box x) (hy : X ∈ box y) : x = y :=
+  funext fun i => (cell_iff hp hx i (y i)).mp (hy i (mem_univ _))
+
+theorem box_weight (h : H1Density f) (hp : 0 < N) (x : Fin n → Fin N) :
+    (sampleLaw f n).real (box x) = (dist h hp).weight x := by
   have := h.dens.prob
   rw [sampleLaw,← h.law_ext,measureReal_def,iidLaw,box,Measure.pi_pi,ENNReal.toReal_prod]
   refine Finset.prod_congr rfl fun i _ => ?_
-  have hp := cells_pos n
-  have hl : 0 ≤ cut (cells n) (x i).val := by unfold cut; positivity
+  have hl : 0 ≤ cut N (x i).val := by unfold cut; positivity
   have hr := ((cut_inc hp).monotone (x i).isLt).trans_eq (cut_last hp)
   exact (densLaw_Ico h.dens hl ((cut_inc hp) (Nat.lt_succ_self _)).le hr).trans
     (prim_sub h.dens.cont _ _)
 
-theorem box_ae (h : H1Density f) (n : ℕ) :
-    ∀ᵐ X ∂sampleLaw f n, ∃ x : Sample n, X ∈ box x := by
+theorem box_ae (h : H1Density f) (hp : 0 < N) (n : ℕ) :
+    ∀ᵐ X ∂sampleLaw f n, ∃ x : Fin n → Fin N, X ∈ box x := by
   have := sampleLaw_prob h n
-  have hd : Pairwise (Function.onFun Disjoint (box (n := n))) :=
-    fun _ _ hne => Set.disjoint_left.mpr fun _ hx hy => hne (box_unique hx hy)
-  have h1 : (sampleLaw f n).real (⋃ x : Sample n, box x) = 1 := by
+  have hd : Pairwise (Function.onFun Disjoint (box (N := N) (n := n))) :=
+    fun _ _ hne => Set.disjoint_left.mpr fun _ hx hy => hne (box_unique hp hx hy)
+  have h1 : (sampleLaw f n).real (⋃ x : Fin n → Fin N, box x) = 1 := by
     rw [measureReal_iUnion_fintype hd box_meas]
-    simpa only [CellLaw.expect,mul_one,box_weight h] using
-      ((compactLaw h).law n).expect_const (n := n) 1
-  have h0 : (sampleLaw f n) (⋃ x : Sample n, box x)ᶜ = 0 := by
+    simpa only [CellLaw.expect,mul_one,box_weight h hp] using
+      (dist h hp).expect_const (n := n) 1
+  have h0 : (sampleLaw f n) (⋃ x : Fin n → Fin N, box x)ᶜ = 0 := by
     apply (measureReal_eq_zero_iff (by finiteness)).mp
     rw [measureReal_compl (MeasurableSet.iUnion box_meas),probReal_univ,h1,sub_self]
-  exact (ae_iff.mpr h0 : ∀ᵐ X ∂sampleLaw f n, X ∈ ⋃ x : Sample n, box x).mono
+  exact (ae_iff.mpr h0 : ∀ᵐ X ∂sampleLaw f n, X ∈ ⋃ x : Fin n → Fin N, box x).mono
     fun _ hx => mem_iUnion.mp hx
 
 open Classical in
-def indices (X : Fin n → ℝ) : Sample n :=
-  if h : ∃ x, X ∈ box x then h.choose else fun _ => ⟨0,cells_pos n⟩
+def indices (hp : 0 < N) (X : Fin n → ℝ) : Fin n → Fin N :=
+  if h : ∃ x, X ∈ box x then h.choose else fun _ => ⟨0,hp⟩
 
-theorem indices_eq {X : Fin n → ℝ} {x : Sample n} (hx : X ∈ box x) : indices X = x := by
+theorem indices_eq (hp : 0 < N) {X : Fin n → ℝ} {x : Fin n → Fin N} (hx : X ∈ box x) : indices hp X = x := by
   have h : ∃ y, X ∈ box y := ⟨x,hx⟩
   simp only [indices,h,↓reduceDIte]
-  exact box_unique h.choose_spec hx
+  exact box_unique hp h.choose_spec hx
 
 /-- Exact expectation identity for every statistic on the finite sample. -/
-theorem integral_indices (h : H1Density f) (F : Sample n → ℝ) :
-    Integrable (fun X => F (indices X)) (sampleLaw f n) ∧
-    (∫ X, F (indices X) ∂sampleLaw f n) = ((compactLaw h).law n).expect F := by
+theorem integral_indices (h : H1Density f) (hp : 0 < N) (F : (Fin n → Fin N) → ℝ) :
+    Integrable (fun X => F (indices hp X)) (sampleLaw f n) ∧
+    (∫ X, F (indices hp X) ∂sampleLaw f n) = (dist h hp).expect F := by
   classical
   have := sampleLaw_prob h n
-  have he : (fun X => F (indices X)) =ᵐ[sampleLaw f n]
-      fun X => ∑ x : Sample n, (box x).indicator (fun _ => F x) X := by
-    filter_upwards [box_ae h n] with X hx
+  have he : (fun X => F (indices hp X)) =ᵐ[sampleLaw f n]
+      fun X => ∑ x : Fin n → Fin N, (box x).indicator (fun _ => F x) X := by
+    filter_upwards [box_ae h hp n] with X hx
     obtain ⟨x,hx⟩ := hx
-    rw [indices_eq hx,Finset.sum_eq_single x]
+    rw [indices_eq hp hx,Finset.sum_eq_single x]
     · rw [indicator_of_mem hx]
-    · exact fun y _ hy => indicator_of_notMem (fun h' => hy (box_unique h' hx)) _
+    · exact fun y _ hy => indicator_of_notMem (fun h' => hy (box_unique hp h' hx)) _
     · simp
-  have hi (x : Sample n) (_ : x ∈ Finset.univ) :
+  have hi (x : Fin n → Fin N) (_ : x ∈ Finset.univ) :
       Integrable ((box x).indicator (fun _ => F x)) (sampleLaw f n) :=
     (integrable_const _).indicator (box_meas x)
   refine ⟨(integrable_finsetSum _ hi).congr he.symm,?_⟩
   rw [integral_congr_ae he,integral_finsetSum _ hi]
   refine Finset.sum_congr rfl fun x _ => ?_
-  rw [integral_indicator (box_meas x),setIntegral_const,box_weight h,smul_eq_mul]
+  rw [integral_indicator (box_meas x),setIntegral_const,box_weight h hp,smul_eq_mul]
+
+end Regular
+
+abbrev interval (a : Fin (cells n)) := Regular.interval a
+abbrev box (x : Sample n) := Regular.box x
+abbrev indices (X : Fin n → ℝ) := Regular.indices (cells_pos n) X
+
+theorem box_meas (x : Sample n) : MeasurableSet (box x) := Regular.box_meas x
+
+theorem box_unique {X : Fin n → ℝ} {x y : Sample n} (hx : X ∈ box x) (hy : X ∈ box y) :
+    x = y := Regular.box_unique (cells_pos n) hx hy
+
+theorem box_weight (h : H1Density f) (x : Sample n) :
+    (sampleLaw f n).real (box x) = ((compactLaw h).law n).weight x :=
+  Regular.box_weight h (cells_pos n) x
+
+theorem box_ae (h : H1Density f) (n : ℕ) :
+    ∀ᵐ X ∂sampleLaw f n, ∃ x : Sample n, X ∈ box x :=
+  Regular.box_ae h (cells_pos n) n
+
+theorem indices_eq {X : Fin n → ℝ} {x : Sample n} (hx : X ∈ box x) : indices X = x :=
+  Regular.indices_eq (cells_pos n) hx
+
+theorem integral_indices (h : H1Density f) (F : Sample n → ℝ) :
+    Integrable (fun X => F (indices X)) (sampleLaw f n) ∧
+    (∫ X, F (indices X) ∂sampleLaw f n) = ((compactLaw h).law n).expect F :=
+  Regular.integral_indices h (cells_pos n) F
 
 variable (s : ∀ n, Sample n → Scale n) (hs : ∀ n, Wins (s n))
 

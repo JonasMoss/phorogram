@@ -2,7 +2,7 @@
 
 Working proof. The [conditional Lean theorem](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
 checks the count selector, endpoint rounding, mandatory cuts and risk transfer.
-The reference moment and projection geometry remain open. This note uses the compact
+Projection geometry remains open. This note uses the compact
 [selection estimates](../INTRINSIC-LEAN.md) and the upstream
 [priced and budget limits](https://github.com/JonasMoss/phorogram/blob/cff77b5/oracle/notes/bin-budget.md)
 at cff77b5. The priced comparison below also covers the uncapped oracle
@@ -112,6 +112,11 @@ The same random feasible set is used at all three prices. By step 1
 and then $u\downarrow0$, $J/T\to\mu$ in probability. Thus the path
 fits under the cap with probability tending to one and its scaled loss
 converges in probability to $G_f(\mu)=F(t)-\mu t$.
+
+The [regular comparator proof](../lean/Intrinsic/Reference.lean) verifies
+the feasibility and moment argument below. The resulting
+[oracle_mean theorem](../lean/IntrinsicBudget.lean) applies to every
+compact H¹ density, including the uniform density.
 
 Let $R$ be the minimum true loss in the capped feasible set when $d\le B$,
 and the fallback loss otherwise. Always $R\ge L_B$. Always $R$ is at
