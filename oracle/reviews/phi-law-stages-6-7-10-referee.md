@@ -1,4 +1,4 @@
-# Referee report on the Lean statements of stages 7, 10 and 6
+# Referee report on the Lean statements of stages 6 to 10
 
 Read against [phi-law-finite.md](../notes/phi-law-finite.md) at commit 3d56975. The files for stages 7 and 10 were not committed when I read them, and the one for stage 6 has changed since commit 728b2f6. I read both versions of it. I built nothing in Lean.
 
@@ -7,6 +7,8 @@ Read against [phi-law-finite.md](../notes/phi-law-finite.md) at commit 3d56975. 
 | **7** | **Yes** | All statements are true. Stage 9 needs two more, `passErr_sq` and a joint measurability |
 | **10** | **Yes** | `LocalLaw` and `KinksAgree` are exactly what section 3 needs, and stages 9 and 6 can deliver them in this form |
 | **6** | **Yes** | All statements are true, and they give `KinksAgree` as stated. No correction is needed |
+| **8** | **Yes** | All statements are true. Add $\theta_0\le\varepsilon$ to `ends_small_all` |
+| **9** | **Yes** | All statements are true, and the new proof of Proposition 4 is right on paper. Two steps in the text need one more sentence |
 
 ## Stage 7
 
@@ -102,3 +104,51 @@ File: [phi-law-stage6.lean](../notes/wip/phi-law-stage6.lean), against section 8
 | `long_blocks` | 30000 | ratio 0.87 |
 
 The rise $4\gamma$ is attained for $c-p=q-c=\frac\gamma2$. So the $2.6\gamma$ in the note is not the largest rise, but $6\gamma$ is right. The test of `good_cells` is weak, since random partitions have a large excess.
+
+## Stages 8 and 9
+
+Files: [phi-law-stage8.lean](../notes/wip/phi-law-stage8.lean), [phi-law-stage9.lean](../notes/wip/phi-law-stage9.lean), and the new section 9 of the note, all in the working tree after commit 984c3ba. I checked by hand and built nothing in Lean.
+
+**I found no false statement, and the new proof of Proposition 4 is right.** One statement is a little too weak for its use, and two steps in the text have a gap that is easy to close.
+
+### What to change
+
+1. **`ends_small_all` should also give $\theta_0\le\varepsilon$.** `local_law` integrates $\beta$ over $[0,1]$, and `slope_law` covers $[\theta_0,1-\theta_0]$ only. The ends contribute up to $2\theta_0\cdot3$ times the constant. The table in 9.12 has the condition $\theta_0\le\epsilon$, the Lean statement has only $\theta_0\le\frac12$. A smaller $\theta_0$ is allowed, because $f$ increases (`winMean_deriv`, `cost_mono`, `winMean_mono`). So the statement with $\theta_0\le\varepsilon$ is true, and otherwise `local_law` has to repeat this argument.
+2. **9.6(b), second claim: the line $l_p$ may be missing in the menu.** `Menu` asks for a positive kink at the place $a$. The kink of a mild knot is positive at $p$, but it can be tiny, and then the one at $a$ can be $\le0$. So $l(m_u)\le l_p(m_u)$ does not follow from the definition of `lev`. The claim is still true. Move $p$ to $a$: this chain has no knot in the open window, so $a_c\le l_p(0)+5Y\sqrt{e\delta}+o(\sqrt\delta)$. And $l_p$ falls by at most $o(\sqrt\delta)$ up to $M'$. With $l(M')\le a_c-2\sqrt\delta\,\sigma_0h$ this contradicts $l_p(M')\le l(M')+\eta$ if $h>\frac{6Y\sqrt e}{\sigma_0}$. So only $h_0$ changes. In the first claim this does not occur, since there $\kappa_p>\sigma_0$.
+3. **9.11, from above: windows that are not quiet.** "Quiet may always be assumed" is not enough for $G_c$ itself. The trivial bound for $G_c$ grows with $\ell$, and $\ell$ is chosen after $\delta$. Use (9.1) here too: if the window has a good knot, then $G_c\le K\bigl(\sqrt\delta\,U|g_{p-1}|+\frac{2\delta}\rho g_{p-1}^2\bigr)+K_eE_p$. The first part has on the paths that are not quiet a mean of at most $K\sqrt\delta\,\delta^2$ per window, and $\sum E_p$ is $O(\delta)\ell$. Windows with a knot that is not good are covered by `bad_round` on all paths. From below nothing is needed, since $G_c\ge0$ and $D$ has moments that do not depend on $\ell$.
+
+### The seven questions
+
+1. **`LevelKnot` is right**, with the repair in point 2. Concavity is enough. The error $\eta$ consists of one tax and of $K_{\rho,Y,N}\delta^{7/8}$, and $h$ is chosen after $Y,\sigma_0,x$. In Lean $S$ is any set of odd points and may contain only a part of the window. The proof works for it with $M'$ the highest allowed point, since $M^e\le M'\le M$.
+2. **`LevelUnder` and `under_count` are right.** $l_{ij}(M)\le a_c+8Y(h+2)\sqrt\delta+o(\sqrt\delta)$ contains no $N$, and all terms with $N$ have a higher power of $\delta$. So $K$ and $w$ depend on $h$ and not on $N$. `Under` speaks of $t$ to the right of the window without the condition $t\le M$. This is harmless: the menu has $j\le M$ and $\delta(j-a)\ge\frac\rho2$, so take $w\le\frac\rho8$. In `under_count` the two walks and the window are independent. If $M<X_N$, the start on the right is at most $K$. The drift needs $K\sqrt w\le c$, and a smaller $w$ is a weaker condition on the path.
+3. **`level_err` is right.**
+   - The split at $\eta N$ with $\eta=N^{-1/3}$ gives $N^{5/6}\delta$ on both sides.
+   - For $m>h+1$ the level $m-h-1$ is passed, and $m-h-1<M$ gives $m<M+h+2$. This is where the $2$ in the hypothesis is used.
+   - For $m\le h+1$, $M\le m$ the bound is $K_hN^{1/4}\delta$, and `Under` applies since $M\ge0$.
+   - $T$ comes from `pass_tail` with $\varepsilon=x$ only. The part with $|y'|>n$ goes into $y$.
+   - `firstUp` is less than $n_1$ there, because $n_1$ is odd and an even time is above $m$.
+   - For $\mathbb E[D;\mathcal N]$ the exponent is $\frac12(\frac{17}{16}+\frac56)<1$. This is enough, but there is not much room.
+4. **There is no circle between $e$ and $\theta_0$.** $f_e\le f_{e_0}\le f_e+6\sqrt{e_0\delta}\,\ell+\frac{e_0}M$ holds for each $\theta$, and $\theta_0$ is chosen for $e_0$. `ends_small` is uniform in $N$, which is needed, because $N$ depends on the later $e$.
+5. **`Tied`, `ties_rare` and `FirmChain` are right.** $a_c\le V(S)+\gamma$ holds: with $\lambda\le Y$ there is one knot in the window, its bins are at least $\frac{\sqrt{e\delta}}{2Y}$, and on a quiet path each term of the move to $a$ is at most $K\delta^{3/8}$. In `ties_rare` the rare events of Lemma 2a do not mention $S$, so they also serve for the best coarse chain in step 3. $\gamma$ is compared with $\gamma'$ and with $yr_1$, and $\varepsilon l$ comes after $l$. I agree that `slopes_agree` is not enough, for the reason given.
+6. **The order is right.** `firm_missing` needs no $s$ after $Y$: a window with a long or steep bin counts $U$, so $Y_0$ depends on $\rho,U,y$ only. $s$ is used first in $\sigma'<\frac s3$ and in $h_0$. Both orders of $s$ and $Y$ are possible with the statement as it is. $T$ depends on $x$ only, so $Ty$ can be made small before $\rho$ is chosen. In `window_sums` take first $U$ from `bad_round` and `bad_kinks`, then $\rho$, then $\sigma$ and $Y$. `good_mono` allows this.
+7. **`round_set` and `bad_kinks` are right.** If two neighbours both move, the length of the bin between them does not change. The terms $\delta s^2$ of the two knots cancel, and the squares of the steps cost a factor $2$. So one term for each knot is enough. If $p-1$ is itself a knot, $p$ is dropped. Then $2as'\le\frac{a^2}\delta+\delta s'^2$ with $a=\sqrt\delta\,g_{p-1}$, and the last term is in $K_eE_p$, since here $L'\ge\frac12\sqrt{e/\delta}$. A bin with $L\ll\sqrt\delta$ is covered by $\frac{\delta^2s^2}L\le K_e\delta(L's'^2+\lambda^3)$.
+
+### Other points that I checked
+
+* **`lev_bend`.** $j\ge a+N$ is needed because of the second condition of the flag for odd points, and it is the reason why the last step of the window belongs to the outside. The value of `wall` depends on $W(M)$ and $\chi_M$ only, so it does not change.
+* **Walls inside of lines.** `Menu` does not exclude $i,j\in S$. Such a line costs at least $1+F_*([0,\ell])-o(1)>a_c$ on quiet paths. So it has no effect.
+* **`lev` is attained.** The set is closed. On quiet paths $\frac1\delta$ is not reached.
+* **Signs.** A window has at most one mild knot, so the bounds for the two signs may be added, and the tax occurs once. This gives $4\gamma_2$.
+* **`good_count`** is right with $K$ not depending on $U$.
+* **`dgap_cost`.** The factor $\sqrt{1/2}$ and the error $6\sqrt e$ are right.
+
+*Test* (a few seconds on one core, weak).
+
+| Statement | Cases | Result |
+|---|--:|---|
+| `round_set`, random $S$, $A$, also large steps | 341 chains | after $2\,$`moveMain` for each knot at most $0.06\,$`moveRest` is left |
+| `cost_price` | 800 | at most $0.9$ in place of $6$ |
+| `move_mass` | 800 | ratio $0.38$ |
+| `LevelKnot`, $\delta=2^{-11}$ to $2^{-13}$, $N=4$, $e=0.002$ | 28 knots | $m_u-M\le4.2$ for $u=0.8\kappa_p$, and $m_u-M\ge-2.2$ for $u=1.25\kappa_p$ |
+
+The last row agrees with `LevelKnot` for a slack $h$ of about $4$. The proof would ask for about $20$ there. The meshes are too coarse to confirm the asymptotic statements.
