@@ -273,6 +273,10 @@ Sum over the half waves. This proves the claim.
 
 *Conclusion.* $\sum_a(\mathbb E_am-\mathbb Em)\le Kn^{1/3}(C+CS^{-1/2}L+C_S')-c_0n^{2/3}$, and $Kn^{1/3}\le n^{2/3}/L$. So the sum is at most $n^{2/3}\bigl(CS^{-1/2}+C_S''/L-c_0\bigr)$. Choose $S$, then $L$. This is (7.2). $\square$
 
+**In Lean** the proof is for a part $[u,v]$ of $[0,1]$ [L: `wave_sum_part`, `variance_lower_add`]. The windows cut $[u,v]$, and the input is $\mathbb E\,m[u,v]\ge c_0n^{2/3}$. Let $\Psi$ be any statistic of the data outside of $[u,v)$ with a second moment. The waves do not change the mean of $\Psi$, so (7.1) holds for $m[u,v]+\Psi$ in place of $m$, and $\operatorname{Var}(m[u,v]+\Psi-\beta N)\ge cn$ for all $\beta$. The proposition is the case $[0,1]$ and $\Psi=0$. With $\Psi=\beta N'$, where $N'$ counts the data outside of $[u,v)$, it is the bound for $m[u,v]-\beta N[u,v]$ [L: `variance_lower_part_of`]. This is used for densities with critical points (`clt-class-lean.md`, Lemma 8).
+
+In step 3 the lower bound for $\mathbb E\,m$ uses two cuts $q_1<q_2$ in place of the median [L: `mean_lower_cuts`]. The three parts have probability at most $\frac12$. The points can be outside of any given finite set [L: `exists_quarters`], and only the defects at these two points have to be small [L: `SmallDefect`].
+
 ## 8. The normal limit for fixed $n$
 
 **Windows.** Let $L\ge1$ be an integer, $K=2\lfloor n^{1/3}/(2L)\rfloor$, and $z_0<\dots<z_K$ the points that cut $[0,1]$ into $K$ windows of probability $\frac1K$. The median is one of them. $L$ is so large that the windows are longer than $bn^{-1/3}$. Let

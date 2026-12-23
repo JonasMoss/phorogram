@@ -46,7 +46,36 @@ theorem noise_congr {A : Set ℝ} {w w' : Batch}
   unfold noise cnt
   rw [h _ measurableSet_Ico hA]
 
-/-- `guard_tail` with one constant for all laws. -/
+/-- A density of the class is bounded. -/
+theorem H1Density.exists_le (h : H1Density f) : ∃ L : ℝ, 0 ≤ L ∧ ∀ x ∈ Icc (0:ℝ) 1, f x ≤ L := by
+  have hf := h.dens
+  obtain ⟨L, hL⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1)).bddAbove_image hf.cont.continuousOn
+  have hL' : ∀ x ∈ Icc (0:ℝ) 1, ext f x ≤ L := fun x hx => hL (mem_image_of_mem _ hx)
+  exact ⟨L, (hf.nonneg 0).trans (hL' 0 ⟨le_rfl, zero_le_one⟩),
+    fun x hx => by rw [← ext_eq (f := f) hx]; exact hL' x hx⟩
+
+/-- `guard_tail` with one constant for all laws and all densities up to L. -/
+theorem noise_tails_unif {L : ℝ} (hL0 : 0 ≤ L) : ∃ Λ : ℝ, 0 ≤ Λ ∧
+    ∀ f : ℝ → ℝ, H1Density f → (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) → ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ν ≤ 2 • densLaw f → ∀ n : ℕ, 0 < n → ∀ D : ℝ,
+      (∀ x ∈ Icc (0:ℝ) 1, |ν.real (Ico 0 x) - (densLaw f).real (Ico 0 x)| * (n:ℝ)^(2/3:ℝ) ≤ D) →
+      ∀ u v, 0 ≤ u → u ≤ v → v ≤ 1 → ∀ B q : ℝ, ∃ E : Set Batch,
+        MeasurableSet[countField (Ico u v)] E ∧
+        (poissonSample ν n).real E ≤
+          2*tailConst Λ*Real.exp (-(tailRate Λ*(B + q/2 - 2*D))) ∧
+        ∀ w ∉ E, ∀ s ∈ Icc u v,
+          (q ≤ (n:ℝ)^(1/3:ℝ)*(s-u) → |noise f n w u s| ≤ B + (n:ℝ)^(1/3:ℝ)*(s-u)) ∧
+          (q ≤ (n:ℝ)^(1/3:ℝ)*(v-s) → |noise f n w s v| ≤ B + (n:ℝ)^(1/3:ℝ)*(v-s)) := by
+  refine ⟨2*L, by positivity, fun f h hL ν _ hν n hn D hD u v hu huv hv B q => ?_⟩
+  have hf := h.dens
+  have hL' : ∀ x ∈ Icc (0:ℝ) 1, ext f x ≤ L := fun x hx => by rw [ext_eq hx]; exact hL x hx
+  rw [← h.law_ext] at hν hD
+  obtain ⟨E, m, hp, c⟩ := guard_tail hf (Λ := 2*L) (by positivity) hu huv hv hn
+    (fun x y hx hxy hy => density_bound hf hL' hν (hu.trans hx) hxy (hy.trans hv)) hD B q
+  refine ⟨E, m, hp, fun w hw s hs => ?_⟩
+  have := c w hw s hs
+  rwa [noise_ext w hu hs.1 (hs.2.trans hv), noise_ext w (hu.trans hs.1) hs.2 hv] at this
+
+/-- `noise_tails_unif` for one density. -/
 theorem noise_tails (h : H1Density f) : ∃ Λ : ℝ, 0 ≤ Λ ∧
     ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ν ≤ 2 • densLaw f → ∀ n : ℕ, 0 < n → ∀ D : ℝ,
       (∀ x ∈ Icc (0:ℝ) 1, |ν.real (Ico 0 x) - (densLaw f).real (Ico 0 x)| * (n:ℝ)^(2/3:ℝ) ≤ D) →
@@ -57,17 +86,9 @@ theorem noise_tails (h : H1Density f) : ∃ Λ : ℝ, 0 ≤ Λ ∧
         ∀ w ∉ E, ∀ s ∈ Icc u v,
           (q ≤ (n:ℝ)^(1/3:ℝ)*(s-u) → |noise f n w u s| ≤ B + (n:ℝ)^(1/3:ℝ)*(s-u)) ∧
           (q ≤ (n:ℝ)^(1/3:ℝ)*(v-s) → |noise f n w s v| ≤ B + (n:ℝ)^(1/3:ℝ)*(v-s)) := by
-  have hf := h.dens
-  obtain ⟨L, hL⟩ := (isCompact_Icc (a := (0:ℝ)) (b := 1)).bddAbove_image hf.cont.continuousOn
-  have hL' : ∀ x ∈ Icc (0:ℝ) 1, ext f x ≤ L := fun x hx => hL (mem_image_of_mem _ hx)
-  have hL0 : 0 ≤ L := (hf.nonneg 0).trans (hL' 0 ⟨le_rfl, zero_le_one⟩)
-  refine ⟨2*L, by positivity, fun ν _ hν n hn D hD u v hu huv hv B q => ?_⟩
-  rw [← h.law_ext] at hν hD
-  obtain ⟨E, m, hp, c⟩ := guard_tail hf (Λ := 2*L) (by positivity) hu huv hv hn
-    (fun x y hx hxy hy => density_bound hf hL' hν (hu.trans hx) hxy (hy.trans hv)) hD B q
-  refine ⟨E, m, hp, fun w hw s hs => ?_⟩
-  have := c w hw s hs
-  rwa [noise_ext w hu hs.1 (hs.2.trans hv), noise_ext w (hu.trans hs.1) hs.2 hv] at this
+  obtain ⟨L, hL0, hL⟩ := H1Density.exists_le h
+  obtain ⟨Λ, hΛ, ht⟩ := noise_tails_unif hL0
+  exact ⟨Λ, hΛ, ht f h hL⟩
 
 /-! ### Rows of blocks -/
 
@@ -108,8 +129,8 @@ end row
 /-! ### One block with near guards -/
 
 /-- The event of a block and the guards inside [u,v). -/
-theorem near_event {G : ℕ → ℝ → ℝ → Set Batch} {τ : ℕ → ℝ → ℝ → Batch → ℝ} {B Λ : ℝ}
-    {D : ℝ} [IsProbabilityMeasure (densLaw f)] (hC : Cutter f b B p G τ n) (hp : 0 ≤ p)
+theorem near_event {G : ℕ → ℝ → ℝ → Set Batch} {B Λ : ℝ}
+    {D : ℝ} [IsProbabilityMeasure (densLaw f)] (hC : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)) (hp : 0 ≤ p)
     (hB : 2*tailConst Λ*Real.exp (-(tailRate Λ*(B - 2*D))) ≤ 1/4)
     (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
     (hT : ∀ u v, 0 ≤ u → u ≤ v → v ≤ 1 → ∃ E : Set Batch, MeasurableSet[countField (Ico u v)] E ∧
@@ -132,7 +153,7 @@ theorem near_event {G : ℕ → ℝ → ℝ → Set Batch} {τ : ℕ → ℝ →
     ⟨⟨(huc.trans hcd).trans hx.1, hx.2⟩, fun h => h.2.not_ge hx.1⟩
   have hE : MeasurableSet[countField (Ico u v \ Ico c d)] (E₁ ∪ E₂)ᶜ :=
     ((countField_mono s1 _ m1).union (countField_mono s2 _ m2)).compl
-  have hG := hC.event c d hbl
+  have hG := hC c d hbl
   have hsub : Ico c d ⊆ Ico u v := Ico_subset_Ico huc hdv
   refine ⟨G n c d ∩ (E₁ ∪ E₂)ᶜ, (countField_mono hsub _ hG).inter
     (countField_mono sdiff_subset _ hE), ?_, fun w hw => ⟨hw.1, fun s hs => ?_, fun s hs => ?_⟩⟩
@@ -170,8 +191,8 @@ theorem run_core {Λ B D₁ : ℝ} (hΛ : 0 ≤ Λ) (hB : 0 ≤ B)
         ∀ w ∉ E, ∀ s ∈ Icc u v,
           (q ≤ (n:ℝ)^(1/3:ℝ)*(s-u) → |noise f n w u s| ≤ B + (n:ℝ)^(1/3:ℝ)*(s-u)) ∧
           (q ≤ (n:ℝ)^(1/3:ℝ)*(v-s) → |noise f n w s v| ≤ B + (n:ℝ)^(1/3:ℝ)*(v-s)))
-    [IsProbabilityMeasure (densLaw f)] {G : ℕ → ℝ → ℝ → Set Batch} {τ : ℕ → ℝ → ℝ → Batch → ℝ}
-    (hb : 0 < b) (hp : 0 ≤ p) (hn : 0 < n) (hC : Cutter f b B p G τ n) {k q M : ℕ}
+    [IsProbabilityMeasure (densLaw f)] {G : ℕ → ℝ → ℝ → Set Batch}
+    (hb : 0 < b) (hp : 0 ≤ p) (hn : 0 < n) (hC : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)) {k q M : ℕ}
     (hk : (2*q+1)*M ≤ k) {y : ℕ → ℝ} (hy : ∀ j < k, IsBlock n b (y j) (y (j+1)))
     (μ : Measure ℝ) [IsProbabilityMeasure μ] (hμ : μ ≤ 2 • densLaw f)
     (hD₁ : ∀ x ∈ Icc (0:ℝ) 1,
@@ -356,11 +377,15 @@ theorem run_numbers {p α A : ℝ} (hp : 0 < p) (hp1 : p ≤ 2) (hα : 0 < α) (
 
 /-- **Lemma 5 for two laws.** The configurations W and W' have the same data in the row. Their laws
 μ and ν have bounded drifts D₁ and D against f. The height B₀ of the guards depends on D₁, the drift
-of the first law. The events of the blocks have probability at least p under μ. -/
-theorem run_prob_two (h : H1Density f) [IsProbabilityMeasure (densLaw f)] (D₁ : ℝ) :
+of the first law. The events of the blocks have probability at least p under μ. The constants serve
+all densities up to L and all events that use the data in their block only. -/
+theorem run_prob_two_unif {L : ℝ} (hL0 : 0 ≤ L) (D₁ : ℝ) :
     ∃ B₀ : ℝ, 0 ≤ B₀ ∧
-    ∀ (b p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch) (τ : ℕ → ℝ → ℝ → Batch → ℝ), 0 < b → 0 < p →
-    ∀ D : ℝ, D₁ ≤ D → ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ n : ℕ, 0 < n → Cutter f b B₀ p G τ n →
+    ∀ (b p : ℝ), 0 < b → 0 < p →
+    ∀ D : ℝ, D₁ ≤ D → ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ n : ℕ, 0 < n →
+      ∀ f : ℝ → ℝ, H1Density f → (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) → [IsProbabilityMeasure (densLaw f)] →
+      ∀ G : ℕ → ℝ → ℝ → Set Batch,
+      (∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)) →
       ∀ (k : ℕ) (y : ℕ → ℝ), (∀ j < k, IsBlock n b (y j) (y (j+1))) →
       ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ], μ ≤ 2 • densLaw f →
         (∀ x ∈ Icc (0:ℝ) 1,
@@ -373,7 +398,7 @@ theorem run_prob_two (h : H1Density f) [IsProbabilityMeasure (densLaw f)] (D₁ 
         (∀ ω S, MeasurableSet S → S ⊆ Ico (y 0) (y k) → countIn S (W' ω) = countIn S (W ω)) →
         Q.real {ω | ∀ j < k, ¬ (W ω ∈ G n (y j) (y (j+1)) ∧ Guard f n B₀ (y j) (y (j+1)) (W ω) ∧
           Guard f n B₀ (y j) (y (j+1)) (W' ω))} ≤ C * Real.exp (-(c*√k)) := by
-  obtain ⟨Λ, hΛ, hT⟩ := noise_tails h
+  obtain ⟨Λ, hΛ, hT⟩ := noise_tails_unif hL0
   have hκ := tailRate_pos hΛ
   have hc1 := tailConst_one hΛ
   have hlog : 0 ≤ Real.log (8*tailConst Λ) := Real.log_nonneg (by linarith)
@@ -390,14 +415,14 @@ theorem run_prob_two (h : H1Density f) [IsProbabilityMeasure (densLaw f)] (D₁ 
       _ = 1/4 := by
         rw [Real.exp_neg, Real.exp_log (by linarith)]
         field_simp; norm_num
-  intro b p G τ hb hp D hDD
+  intro b p hb hp D hDD
   let α := tailRate Λ*b/2
   let A := 8*tailConst Λ*Real.exp (2*tailRate Λ*D)
   have hα : 0 < α := by positivity
   have hA : 0 < A := by positivity
   refine ⟨Real.exp p + 2*A/α*Real.exp α + 1, min (p/6) (α/2), by positivity,
     lt_min (by positivity) (by positivity), ?_⟩
-  intro n hn hC k y hy μ _ hμ hD₁ hL ν _ hν hD Ω _ Q _ W W' hW hW' heq
+  intro n hn f h hfL _ G hC k y hy μ _ hμ hD₁ hL ν _ hν hD Ω _ Q _ W W' hW hW' heq
   rcases Nat.eq_zero_or_pos k with rfl | hk0
   · refine measureReal_le_one.trans ?_
     simp only [Nat.cast_zero, Real.sqrt_zero, mul_zero, neg_zero, Real.exp_zero, mul_one]
@@ -413,7 +438,7 @@ theorem run_prob_two (h : H1Density f) [IsProbabilityMeasure (densLaw f)] (D₁ 
         _ = k.sqrt*(3*(k.sqrt/3)) := by ring
         _ ≤ k.sqrt*k.sqrt := Nat.mul_le_mul_left _ h2
         _ ≤ k := h1
-  refine (run_core hΛ hB hB' hT hb hp.le hn hC hM hy μ hμ hD₁ hL ν hν hDD hD Q W W' hW hW'
+  refine (run_core hΛ hB hB' (hT f h hfL) hb hp.le hn hC hM hy μ hμ hD₁ hL ν hν hDD hD Q W W' hW hW'
     heq).trans ?_
   refine le_trans (le_of_eq ?_) ((run_numbers hp hp1 hα hA.le k).trans
     (mul_le_mul_of_nonneg_right (by linarith) (Real.exp_pos _).le))
@@ -421,6 +446,29 @@ theorem run_prob_two (h : H1Density f) [IsProbabilityMeasure (densLaw f)] (D₁ 
       Real.exp (2*tailRate Λ*D)*Real.exp (-(α*k.sqrt)) := by
     rw [← Real.exp_add]; congr 1; simp only [α]; ring
   rw [e]; simp only [A]; ring
+
+/-- **Lemma 5 for two laws** and one density. -/
+theorem run_prob_two (h : H1Density f) [IsProbabilityMeasure (densLaw f)] (D₁ : ℝ) :
+    ∃ B₀ : ℝ, 0 ≤ B₀ ∧
+    ∀ (b p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch) (τ : ℕ → ℝ → ℝ → Batch → ℝ), 0 < b → 0 < p →
+    ∀ D : ℝ, D₁ ≤ D → ∃ C c : ℝ, 0 < C ∧ 0 < c ∧ ∀ n : ℕ, 0 < n → Cutter f b B₀ p G τ n →
+      ∀ (k : ℕ) (y : ℕ → ℝ), (∀ j < k, IsBlock n b (y j) (y (j+1))) →
+      ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ], μ ≤ 2 • densLaw f →
+        (∀ x ∈ Icc (0:ℝ) 1,
+          |μ.real (Ico 0 x) - (densLaw f).real (Ico 0 x)| * (n:ℝ)^(2/3:ℝ) ≤ D₁) →
+        (∀ j < k, p ≤ (poissonSample μ n).real (G n (y j) (y (j+1)))) →
+      ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ν ≤ 2 • densLaw f →
+        (∀ x ∈ Icc (0:ℝ) 1, |ν.real (Ico 0 x) - (densLaw f).real (Ico 0 x)| * (n:ℝ)^(2/3:ℝ) ≤ D) →
+      ∀ {Ω : Type} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
+        (W W' : Ω → Batch), HasCounts Q W μ n → HasCounts Q W' ν n →
+        (∀ ω S, MeasurableSet S → S ⊆ Ico (y 0) (y k) → countIn S (W' ω) = countIn S (W ω)) →
+        Q.real {ω | ∀ j < k, ¬ (W ω ∈ G n (y j) (y (j+1)) ∧ Guard f n B₀ (y j) (y (j+1)) (W ω) ∧
+          Guard f n B₀ (y j) (y (j+1)) (W' ω))} ≤ C * Real.exp (-(c*√k)) := by
+  obtain ⟨L, hL0, hL⟩ := H1Density.exists_le h
+  obtain ⟨B₀, hB, hr⟩ := run_prob_two_unif hL0 D₁
+  refine ⟨B₀, hB, fun b p G τ hb hp D hD => ?_⟩
+  obtain ⟨C, c, hC, hc, hr⟩ := hr b p hb hp D hD
+  exact ⟨C, c, hC, hc, fun n hn hK => hr n hn f h hL G hK.event⟩
 
 /-- **Lemma 5.** In a row of k blocks, some block has its event and both guards for W and for W', up
 to a probability of C exp(-c√k). -/

@@ -347,23 +347,26 @@ theorem retime_law (hμ : Steady μ m M) (hT : 0 < T) (hg : LipK K g) {x y z : �
 
 variable [IsProbabilityMeasure μ] [NullSingletonClass μ]
 
-/-- For a fixed x with room on both sides the band has probability at least q/T². -/
-theorem point_prob (hμ : Steady μ m M) {b : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ) :
-    ∃ q N : ℝ, 0 < q ∧ ∀ (g : ℝ → ℝ) (n : ℕ) (T c d x : ℝ), LipK K g → g 0 = 0 → 0 < T → N ≤ T →
+theorem Steady.hi_pos {μ : Measure ℝ} (hμ : Steady μ m M) : 0 < M := by
+  have h0 := hμ.pos
+  have h1 := hμ.low 0 1 le_rfl zero_le_one le_rfl
+  have h2 := hμ.high 0 1 le_rfl zero_le_one le_rfl
+  linarith
+
+/-- For a fixed x with room on both sides the band has probability at least q/T². The numbers q and N
+serve all laws between m and M. -/
+theorem point_prob_unif (hm : 0 < m) (hM : 0 < M) {b : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ) :
+    ∃ q N : ℝ, 0 < q ∧ ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ], Steady μ m M →
+      ∀ (g : ℝ → ℝ) (n : ℕ) (T c d x : ℝ), LipK K g → g 0 = 0 → 0 < T → N ≤ T →
       (n:ℝ) = T^3 → 0 ≤ c → d ≤ 1 → T*(d-c) ≤ 2*b → b/4 ≤ T*(x-c) → b/4 ≤ T*(d-x) →
       q/T^2 ≤ (poissonSample μ n).real
         {w | countIn {x} w = 0 ∧ Band (lawTime μ) g δ n T c d x w} := by
-  have hm := hμ.pos
-  have hM : 0 < M := by
-    have h1 := hμ.low 0 1 le_rfl zero_le_one le_rfl
-    have h2 := hμ.high 0 1 le_rfl zero_le_one le_rfl
-    linarith
   obtain ⟨c₁, N₁, hc₁, hr⟩ := right_band (K := K/m) (H₀ := m*(b/4)) (H := M*(2*b)) (δ := δ)
     (by positivity) (by positivity) (by positivity) hδ
   obtain ⟨c₂, N₂, hc₂, hl⟩ := left_band (K := K/m) (H₀ := m*(b/4)) (H := M*(2*b)) (δ := δ)
     (by positivity) (by positivity) (by positivity) hδ
   refine ⟨c₁*c₂, max N₁ N₂, by positivity, ?_⟩
-  intro g n T c d x hg hg0 hT hN hn hc hd hlen hxc hxd
+  intro μ _ _ hμ g n T c d x hg hg0 hT hN hn hc hd hlen hxc hxd
   set F := lawTime μ with hF
   have hmono : Monotone F := monotone_lawTime μ
   have hxc' : c < x := by
@@ -444,6 +447,15 @@ theorem point_prob (hμ : Steady μ m M) {b : ℝ} (hK : 0 < K) (hb : 0 < b) (h�
       exact h5
     exact bandL_dense hFc hg.cont hT (left c hwc) fun q => left q (hwQ q)
 
+/-- `point_prob_unif` for one law. -/
+theorem point_prob (hμ : Steady μ m M) {b : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ) :
+    ∃ q N : ℝ, 0 < q ∧ ∀ (g : ℝ → ℝ) (n : ℕ) (T c d x : ℝ), LipK K g → g 0 = 0 → 0 < T → N ≤ T →
+      (n:ℝ) = T^3 → 0 ≤ c → d ≤ 1 → T*(d-c) ≤ 2*b → b/4 ≤ T*(x-c) → b/4 ≤ T*(d-x) →
+      q/T^2 ≤ (poissonSample μ n).real
+        {w | countIn {x} w = 0 ∧ Band (lawTime μ) g δ n T c d x w} := by
+  obtain ⟨q, N, hq, h⟩ := point_prob_unif hμ.pos hμ.hi_pos hK hb hδ
+  exact ⟨q, N, hq, h μ hμ⟩
+
 /-! ### Some observation in the block -/
 
 theorem mem_without {J : Set ℝ} (hJ : J ⊆ Ico c d) (i : Fin w.1) :
@@ -512,17 +524,17 @@ theorem law_strip (hμ : Steady μ m M) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
   exact ENNReal.ofReal_le_ofReal (hμ.low x y hx hxy hy)
 
 /-- **A block has an observation with a given path around it**, with a probability that does not
-depend on n, the block and the curve. -/
-theorem curve_prob (hμ : Steady μ m M) {b j : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ)
+depend on n, the block, the curve and the law between m and M. -/
+theorem curve_prob_unif (hm : 0 < m) (hM : 0 < M) {b j : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ)
     (hj : 0 < j) (hjb : j ≤ b/8) :
-    ∃ q N : ℝ, 0 < q ∧ ∀ (g : ℝ → ℝ) (n : ℕ) (T c d : ℝ), LipK K g → g 0 = 0 →
+    ∃ q N : ℝ, 0 < q ∧ ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ], Steady μ m M →
+      ∀ (g : ℝ → ℝ) (n : ℕ) (T c d : ℝ), LipK K g → g 0 = 0 →
       (∀ t, 0 < |t| → |t| ≤ j → 0 < g t) → 0 < T → N ≤ T → (n:ℝ) = T^3 → 0 ≤ c → d ≤ 1 →
       b ≤ T*(d-c) → T*(d-c) ≤ 2*b →
       q ≤ (poissonSample μ n).real (markEvent (lawTime μ) g δ n T c d j) := by
-  have hm := hμ.pos
-  obtain ⟨q, N, hq, h⟩ := point_prob hμ hK hb hδ
+  obtain ⟨q, N, hq, h⟩ := point_prob_unif hm hM hK hb hδ
   refine ⟨m*j*q, N, by positivity, ?_⟩
-  intro g n T c d hg hg0 hpos hT hN hn hc hd h1 h2
+  intro μ _ _ hμ g n T c d hg hg0 hpos hT hN hn hc hd h1 h2
   set J := strip T c d j
   have hjT : T*(j/T) = j := mul_div_cancel₀ _ hT.ne'
   have hJ (x) (hx : x ∈ J) : b/4 ≤ T*(x-c) ∧ b/4 ≤ T*(d-x) := by
@@ -567,7 +579,7 @@ theorem curve_prob (hμ : Steady μ m M) {b j : ℝ} (hK : 0 < K) (hb : 0 < b) (
       _ = ∫⁻ x in J, ENNReal.ofReal (q/T^2) ∂μ := (setLIntegral_const _ _).symm
       _ ≤ ∫⁻ x in J, poissonSample μ n {w | (x, w) ∈ E} ∂μ := by
           refine setLIntegral_mono' measurableSet_Ioc fun x hx => ?_
-          have h6 := h g n T c d x hg hg0 hT hN hn hc hd h2 (hJ x hx).1 (hJ x hx).2
+          have h6 := h μ hμ g n T c d x hg hg0 hT hN hn hc hd h2 (hJ x hx).1 (hJ x hx).2
           refine ENNReal.ofReal_le_of_le_toReal (h6.trans (le_of_eq ?_))
           congr 2
           ext w
@@ -584,5 +596,15 @@ theorem curve_prob (hμ : Steady μ m M) {b j : ℝ} (hK : 0 < K) (hb : 0 < b) (
           rw [ENNReal.ofReal_natCast]
           exact mul_le_mul_right h4 _
   exact (ENNReal.ofReal_le_iff_le_toReal (by finiteness)).mp h5
+
+/-- `curve_prob_unif` for one law. -/
+theorem curve_prob (hμ : Steady μ m M) {b j : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ)
+    (hj : 0 < j) (hjb : j ≤ b/8) :
+    ∃ q N : ℝ, 0 < q ∧ ∀ (g : ℝ → ℝ) (n : ℕ) (T c d : ℝ), LipK K g → g 0 = 0 →
+      (∀ t, 0 < |t| → |t| ≤ j → 0 < g t) → 0 < T → N ≤ T → (n:ℝ) = T^3 → 0 ≤ c → d ≤ 1 →
+      b ≤ T*(d-c) → T*(d-c) ≤ 2*b →
+      q ≤ (poissonSample μ n).real (markEvent (lawTime μ) g δ n T c d j) := by
+  obtain ⟨q, N, hq, h⟩ := curve_prob_unif hμ.pos hμ.hi_pos hK hb hδ hj hjb
+  exact ⟨q, N, hq, h μ hμ⟩
 
 end OracleCount.CLT

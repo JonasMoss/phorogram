@@ -119,17 +119,17 @@ end HalfCells
 
 /-! ### The mean count -/
 
-/-- **The mean count with the wave.** The window of the wave is [q 0, q (2L)). Outside the window
-the data keep the density f. -/
-theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
-    ∃ C : ℝ, ∀ R : ℕ, 1 ≤ R → ∃ G : ℝ, ∀ᶠ n : ℕ in atTop, ∀ (L : ℕ) (q : ℕ → ℝ) (m : ℝ),
+/-- **The mean count of [u,v) with the wave.** The window of the wave is [q 0, q (2L)). Outside the
+window the data keep the density f. -/
+theorem wave_outer_part (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
+    ∃ C : ℝ, ∀ R : ℕ, 1 ≤ R → ∃ G : ℝ, ∀ᶠ n : ℕ in atTop, ∀ (L : ℕ) (q : ℕ → ℝ) (m u v : ℝ),
       0 < L → HalfCells f q L m → 1/2 ≤ (n:ℝ)^(1/3:ℝ)*m → (n:ℝ)^(1/3:ℝ)*m ≤ 1 →
-      (0 = q 0 ∨ b ≤ (n:ℝ)^(1/3:ℝ)*(q 0 - 0)) →
-      (q (2*L) = 1 ∨ b ≤ (n:ℝ)^(1/3:ℝ)*(1 - q (2*L))) → ∀ win, IsWin win →
-      ∫ w, seg win f n 0 1 w ∂poissonSample
+      0 ≤ u → v ≤ 1 → (u = q 0 ∨ b ≤ (n:ℝ)^(1/3:ℝ)*(q 0 - u)) →
+      (q (2*L) = v ∨ b ≤ (n:ℝ)^(1/3:ℝ)*(v - q (2*L))) → ∀ win, IsWin win →
+      ∫ w, seg win f n u v w ∂poissonSample
           (waveLaw (densLaw f) (wave q L ((R:ℝ)^16/(n:ℝ)^(1/3:ℝ)))) n ≤
-        (∫ w, seg win f n 0 (q 0) w ∂poissonSample (densLaw f) n) +
-          (∫ w, seg win f n (q (2*L)) 1 w ∂poissonSample (densLaw f) n) +
+        (∫ w, seg win f n u (q 0) w ∂poissonSample (densLaw f) n) +
+          (∫ w, seg win f n (q (2*L)) v w ∂poissonSample (densLaw f) n) +
           (C*(L/R) + G)*(n:ℝ)^(1/3:ℝ) := by
   have hf := hr.cont
   have hd := hr.h1
@@ -143,7 +143,7 @@ theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
   have h1 : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
   filter_upwards [hM, hS, h1.eventually_ge_atTop ((R:ℝ)^16), eventually_gt_atTop 0]
-    with n hM hS hT1 hn L q m hL hq hm1 hm2 hq0 hq1 win hw
+    with n hM hS hT1 hn L q m u v hL hq hm1 hm2 hu hv hq0 hq1 win hw
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have e2 : (n:ℝ)^(2/3:ℝ) = ((n:ℝ)^(1/3:ℝ))^2 := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul hn'.le]; norm_num
@@ -174,8 +174,8 @@ theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
   have hqq : q 0 < q (2*L) := (hq.lt 0 (by omega)).trans_le (hq.mono (by omega) le_rfl)
   have q0 := hq.left
   have q1 := hq.right
-  obtain ⟨NL, yL, l0, l1, hyL⟩ := exists_row (n := n) hb hn le_rfl (hqq.le.trans q1) hq0
-  obtain ⟨NR, yR, r0, r1, hyR⟩ := exists_row (n := n) hb hn (q0.trans hqq.le) le_rfl hq1
+  obtain ⟨NL, yL, l0, l1, hyL⟩ := exists_row (n := n) hb hn hu (hqq.le.trans q1) hq0
+  obtain ⟨NR, yR, r0, r1, hyR⟩ := exists_row (n := n) hb hn (q0.trans hqq.le) hv hq1
   have sL : SameOn (Ico (yL 0) (yL NL)) ν (densLaw f) := by
     rw [l0, l1]; exact hq.waveLaw_same (Ico_disjoint_Ico_same)
   have sR : SameOn (Ico (yR 0) (yR NR)) ν (densLaw f) := by
@@ -206,10 +206,10 @@ theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
   have mR (i j : ℕ) (hij : i ≤ j) (hj : j ≤ NR) := row_mono hyR hb hij hj
   have mL (i j : ℕ) (hij : i ≤ j) (hj : j ≤ NL) := row_mono hyL hb hij hj
   have out (k : ℕ) := i4 (yL (NL-k)) (yR (min k NR))
-    (by rw [← l0]; exact mL _ _ (Nat.zero_le _) (by omega))
+    (hu.trans (by rw [← l0]; exact mL _ _ (Nat.zero_le _) (by omega)))
     (by rw [← l1]; exact mL _ _ (by omega) le_rfl)
     (by rw [← r0]; exact mR _ _ (Nat.zero_le _) (min_le_right _ _))
-    (by rw [← r1]; exact mR _ _ (min_le_right _ _) le_rfl)
+    (le_trans (by rw [← r1]; exact mR _ _ (min_le_right _ _) le_rfl) hv)
   choose Yout o1 o2 using out
   let A (k i : ℕ) : ℝ := |M i| * (4*b)^i*(((k:ℝ)+1)*T)^i
   have hY (k : ℕ) : Moments (poissonSample ν n) (Yout k) (A k) := by
@@ -243,7 +243,7 @@ theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
   let Y := i1.aestronglyMeasurable.mk Yin
   have mY : Measurable Y := i1.aestronglyMeasurable.stronglyMeasurable_mk.measurable
   have eY : Yin =ᵐ[poissonSample ν n] Y := i1.aestronglyMeasurable.ae_eq_mk
-  let X (w : Batch) : ℝ := seg win f n 0 1 w - seg win f n 0 (q 0) w - seg win f n (q (2*L)) 1 w
+  let X (w : Batch) : ℝ := seg win f n u v w - seg win f n u (q 0) w - seg win f n (q (2*L)) v w
   let D (w : Batch) : ℝ := max (X w - Y w) 0
   have mD : Measurable D := ((((seg_meas hw hf hn _ _).sub (seg_meas hw hf hn _ _)).sub
     (seg_meas hw hf hn _ _)).sub mY).max measurable_const
@@ -254,17 +254,17 @@ theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
       · exact absurd (by simp [F]) hF
       simp only [F, ite_eq_right hk0.ne', mem_union, mem_ofPred_eq, not_or, not_forall,
         not_not] at hF
-      obtain ⟨⟨u, hu⟩, v, hv⟩ := hF
-      have s1 := outer_split hyL hyR hb (by rw [l0]) (by rw [r1]) (by rw [l1, r0]; exact hqq.le)
-        hu hv hw hf hn
-      obtain ⟨u1, u2, u3⟩ := hu.range hyL hb
-      obtain ⟨v1, v2, v3⟩ := hv.range hyR hb
+      obtain ⟨⟨x, hx⟩, z, hz⟩ := hF
+      have s1 := outer_split hyL hyR hb (by rw [l0]; exact hu) (by rw [r1]; exact hv)
+        (by rw [l1, r0]; exact hqq.le) hx hz hw hf hn
+      obtain ⟨u1, u2, u3⟩ := hx.range hyL hb
+      obtain ⟨v1, v2, v3⟩ := hz.range hyR hb
       rw [l0, l1, r0, r1] at s1
       rw [l1] at u2 u3
       rw [r0] at v1 v3
-      have s2 := seg_nonneg hw hf hn u (q 0) w
-      have s3 := seg_nonneg hw hf hn (q (2*L)) v w
-      have s4 := hk u v u1 u2 (u3.imp_right fun h => by rwa [div_le_iff₀' hT0]) v1 v2
+      have s2 := seg_nonneg hw hf hn x (q 0) w
+      have s3 := seg_nonneg hw hf hn (q (2*L)) z w
+      have s4 := hk x z u1 u2 (u3.imp_right fun h => by rwa [div_le_iff₀' hT0]) v1 v2
         (v3.imp_right fun h => by rwa [div_le_iff₀' hT0]) win hw
       rw [seg_pos (u2.trans_lt (hqq.trans_le v1))] at s1
       have s5 := (hY k).nonneg w
@@ -286,25 +286,43 @@ theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
     simp only [pow_one]; exact (abs_of_nonneg (le_max_right _ _)).symm
   have iY : Integrable Y (poissonSample ν n) := i1.congr eY
   have d5 : ∫ w, Y w ∂poissonSample ν n ≤ C*(L/R)*T := by rw [← integral_congr_ae eY]; exact i3
-  have m1 : ∫ w, seg win f n 0 (q 0) w ∂poissonSample ν n =
-      ∫ w, seg win f n 0 (q 0) w ∂poissonSample (densLaw f) n :=
+  have m1 : ∫ w, seg win f n u (q 0) w ∂poissonSample ν n =
+      ∫ w, seg win f n u (q 0) w ∂poissonSample (densLaw f) n :=
     (hq.waveLaw_same Ico_disjoint_Ico_same).mean measurableSet_Ico n (seg_field hw hf hn _ _)
-  have m2 : ∫ w, seg win f n (q (2*L)) 1 w ∂poissonSample ν n =
-      ∫ w, seg win f n (q (2*L)) 1 w ∂poissonSample (densLaw f) n :=
+  have m2 : ∫ w, seg win f n (q (2*L)) v w ∂poissonSample ν n =
+      ∫ w, seg win f n (q (2*L)) v w ∂poissonSample (densLaw f) n :=
     (hq.waveLaw_same Ico_disjoint_Ico_same.symm).mean measurableSet_Ico n
       (seg_field hw hf hn _ _)
-  have iL := seg_int hw hf hn 0 (q 0) ν n
-  have iR := seg_int hw hf hn (q (2*L)) 1 ν n
-  have key : ∫ w, seg win f n 0 1 w ∂poissonSample ν n ≤
-      ∫ w, ((seg win f n 0 (q 0) w + seg win f n (q (2*L)) 1 w) + (Y w + D w))
+  have iL := seg_int hw hf hn u (q 0) ν n
+  have iR := seg_int hw hf hn (q (2*L)) v ν n
+  have key : ∫ w, seg win f n u v w ∂poissonSample ν n ≤
+      ∫ w, ((seg win f n u (q 0) w + seg win f n (q (2*L)) v w) + (Y w + D w))
         ∂poissonSample ν n := by
-    refine integral_mono (seg_int hw hf hn 0 1 ν n) ((iL.add iR).add (iY.add iD)) fun w => ?_
+    refine integral_mono (seg_int hw hf hn u v ν n) ((iL.add iR).add (iY.add iD)) fun w => ?_
     have := le_max_left (X w - Y w) 0
     simp only [D, X] at this ⊢
     linarith
-  rw [integral_add (f := fun w => seg win f n 0 (q 0) w + seg win f n (q (2*L)) 1 w)
+  rw [integral_add (f := fun w => seg win f n u (q 0) w + seg win f n (q (2*L)) v w)
     (g := fun w => Y w + D w) (iL.add iR) (iY.add iD), integral_add iL iR, integral_add iY iD,
     m1, m2] at key
   linarith
+
+/-- **The mean count of [0,1) with the wave.** -/
+theorem wave_outer (hr : Regular f) (hb : 0 < b) (hS : SideCuts f b) :
+    ∃ C : ℝ, ∀ R : ℕ, 1 ≤ R → ∃ G : ℝ, ∀ᶠ n : ℕ in atTop, ∀ (L : ℕ) (q : ℕ → ℝ) (m : ℝ),
+      0 < L → HalfCells f q L m → 1/2 ≤ (n:ℝ)^(1/3:ℝ)*m → (n:ℝ)^(1/3:ℝ)*m ≤ 1 →
+      (0 = q 0 ∨ b ≤ (n:ℝ)^(1/3:ℝ)*(q 0 - 0)) →
+      (q (2*L) = 1 ∨ b ≤ (n:ℝ)^(1/3:ℝ)*(1 - q (2*L))) → ∀ win, IsWin win →
+      ∫ w, seg win f n 0 1 w ∂poissonSample
+          (waveLaw (densLaw f) (wave q L ((R:ℝ)^16/(n:ℝ)^(1/3:ℝ)))) n ≤
+        (∫ w, seg win f n 0 (q 0) w ∂poissonSample (densLaw f) n) +
+          (∫ w, seg win f n (q (2*L)) 1 w ∂poissonSample (densLaw f) n) +
+          (C*(L/R) + G)*(n:ℝ)^(1/3:ℝ) := by
+  obtain ⟨C, hC⟩ := wave_outer_part hr hb hS
+  refine ⟨C, fun R hR => ?_⟩
+  obtain ⟨G, hG⟩ := hC R hR
+  refine ⟨G, ?_⟩
+  filter_upwards [hG] with n hG L q m hL hq hm1 hm2 hq0 hq1 win hw
+  exact hG L q m 0 1 hL hq hm1 hm2 le_rfl le_rfl hq0 hq1 win hw
 
 end OracleCount.CLT

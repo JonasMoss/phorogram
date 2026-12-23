@@ -29,6 +29,10 @@ def UpOn (Λ : ℝ) (f : ℝ → ℝ) (c d : ℝ) : Prop :=
 /-- f increases or decreases on [c,d] with slopes between 1/Λ and Λ. -/
 def SteepOn (Λ : ℝ) (f : ℝ → ℝ) (c d : ℝ) : Prop := UpOn Λ f c d ∨ UpOn Λ (fun x => -f x) c d
 
+/-- Every bin that meets U has a steep part of a fixed fraction of its length. -/
+def KinkedAt (f : ℝ → ℝ) (κ Λ : ℝ) (U : Set ℝ) : Prop := ∀ l r, 0 ≤ l → l < r → r ≤ 1 →
+  (∃ p ∈ U, l ≤ p ∧ p ≤ r) → ∃ p q, l ≤ p ∧ q ≤ r ∧ κ*(r-l) ≤ q - p ∧ SteepOn Λ f p q
+
 /-- A positive Lipschitz density on [0,1], such that every interval contains a steep part of a fixed
 fraction of its length. -/
 structure Kinked (f : ℝ → ℝ) : Prop where
@@ -167,6 +171,23 @@ theorem Kinked.bias_low (h : Kinked f) (hf : Continuous f) : ∃ β : ℝ, 0 < �
   calc _ = (κ*(r-l))^3/(24*Λ^2) := by ring
     _ ≤ _ := by gcongr
 
+/-- The bias of the bins that meet U. -/
+theorem KinkedAt.bias_low {κ : ℝ} {U : Set ℝ} (h : KinkedAt f κ Λ U) (hf : Continuous f)
+    (hκ : 0 < κ) (hΛ : 0 < Λ) (h1 : 0 ≤ l) (h2 : l < r) (h3 : r ≤ 1)
+    (h4 : ∃ p ∈ U, l ≤ p ∧ p ≤ r) : κ^3/(24*Λ^2)*(r-l)^3 ≤ bias f l r := by
+  obtain ⟨p, q, h5, h6, h7, h8⟩ := h l r h1 h2 h3 h4
+  have h9 : 0 ≤ κ*(r-l) := mul_nonneg hκ.le (sub_nonneg.mpr h2.le)
+  refine le_trans ?_ (h8.bias_low hf hΛ h5 (by linarith) h6)
+  calc _ = (κ*(r-l))^3/(24*Λ^2) := by ring
+    _ ≤ _ := by gcongr
+
+theorem Kinked.exists_at (h : Kinked f) :
+    ∃ κ Λ : ℝ, 0 < κ ∧ 1 ≤ Λ ∧ ∀ U, KinkedAt f κ Λ U := by
+  obtain ⟨κ, Λ, hκ, hΛ, h1⟩ := h.steep
+  refine ⟨κ, max 1 Λ, hκ, le_max_left _ _, fun U l r h2 h3 h4 _ => ?_⟩
+  obtain ⟨p, q, h5, h6, h7, h8⟩ := h1 l r h2 h3 h4
+  exact ⟨p, q, h5, h6, h7, h8.mono hΛ (le_max_right _ _)⟩
+
 theorem Kinked.congr (h : Kinked f) (hg : ∀ x ∈ Icc (0:ℝ) 1, g x = f x) : Kinked g where
   pos x hx := by rw [hg x hx]; exact h.pos x hx
   lip := by
@@ -183,8 +204,9 @@ theorem Kinked.congr (h : Kinked f) (hg : ∀ x ∈ Icc (0:ℝ) 1, g x = f x) : 
     refine (intervalIntegral.integral_congr fun x hx => hg x ?_).trans h.mass
     rwa [uIcc_of_le zero_le_one] at hx
 
-theorem Kinked.lipOn (h : Kinked f) : ∃ K : ℝ≥0, LipschitzOnWith K f (Icc 0 1) := by
-  obtain ⟨S, hS, h1⟩ := h.lip
+theorem lipOn_of (h : ∃ S : ℝ, 0 < S ∧ ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ S*(y - x)) :
+    ∃ K : ℝ≥0, LipschitzOnWith K f (Icc 0 1) := by
+  obtain ⟨S, hS, h1⟩ := h
   refine ⟨⟨S, hS.le⟩, LipschitzOnWith.of_dist_le_mul fun x hx y hy => ?_⟩
   change |f x - f y| ≤ S*|x-y|
   rcases le_total x y with h2 | h2
@@ -193,10 +215,10 @@ theorem Kinked.lipOn (h : Kinked f) : ∃ K : ℝ≥0, LipschitzOnWith K f (Icc 
   · rw [abs_of_nonneg (sub_nonneg.mpr h2)]
     exact h1 y x hy.1 h2 hx.2
 
-/-- The class is a part of H¹. -/
-theorem Kinked.h1 (h : Kinked f) : H1Density f := by
-  obtain ⟨K, hK⟩ := h.lipOn
-  refine ⟨?_, ?_, fun x hx => (h.pos x hx).le, h.mass⟩
+/-- A positive Lipschitz density is in H¹. -/
+theorem h1_of_lip (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) {K : ℝ≥0} (hK : LipschitzOnWith K f (Icc 0 1))
+    (hmass : (∫ x in (0:ℝ)..1, f x) = 1) : H1Density f := by
+  refine ⟨?_, ?_, fun x hx => (hpos x hx).le, hmass⟩
   · rw [← uIcc_of_le zero_le_one] at hK
     exact hK.absolutelyContinuousOnInterval
   · rw [intervalIntegrable_iff_integrableOn_Ioo_of_le zero_le_one]
@@ -206,6 +228,13 @@ theorem Kinked.h1 (h : Kinked f) : H1Density f := by
     have := norm_deriv_le_of_lipschitzOn (Icc_mem_nhds hx.1 hx.2) hK
     rw [norm_pow]
     exact pow_le_pow_left₀ (norm_nonneg _) this 2
+
+theorem Kinked.lipOn (h : Kinked f) : ∃ K : ℝ≥0, LipschitzOnWith K f (Icc 0 1) := lipOn_of h.lip
+
+/-- The class is a part of H¹. -/
+theorem Kinked.h1 (h : Kinked f) : H1Density f := by
+  obtain ⟨K, hK⟩ := h.lipOn
+  exact h1_of_lip h.pos hK h.mass
 
 instance {f : ℝ → ℝ} [h : Fact (Kinked f)] : IsProbabilityMeasure (densLaw f) := h.out.h1.prob
 

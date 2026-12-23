@@ -179,11 +179,11 @@ structure Around (a b c d : ℝ) : Prop where
   db : d ≤ b
   b1 : b ≤ 1
 
-/-- The bias of a bin has the order of the third power of its length, and m is large. J is the
-number of parts of a long bin. -/
-structure Long (f : ℝ → ℝ) (Λ S β C m : ℝ) (J : ℕ) : Prop where
+/-- The bias of a bin that meets the block has the order of the third power of its length, and m is
+large. J is the number of parts of a long bin. -/
+structure Long (f : ℝ → ℝ) (Λ S β C m : ℝ) (J : ℕ) (c d : ℝ) : Prop where
   lip : ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ S*(y - x)
-  low : ∀ l r, 0 ≤ l → l < r → r ≤ 1 → β*(r-l)^3 ≤ bias f l r
+  low : ∀ l r, 0 ≤ l → l < r → r ≤ 1 → (∃ p ∈ Ioo c d, l ≤ p ∧ p ≤ r) → β*(r-l)^3 ≤ bias f l r
   posJ : 0 < J
   parts : 2*S^2 ≤ β*J^2
   one : 1 ≤ m
@@ -201,7 +201,7 @@ theorem unit_bias (hf : Continuous f) (hΛ : 0 < Λ) (hT : 0 < T) (x : ℝ) {l r
 only the order of the length. -/
 theorem Ready.no_long (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c d)
     (hP : WinMin f n a b w σ P) (hp : p ∈ Ioo c d) {S β : ℝ} {J : ℕ}
-    (hL : Long f Λ S β (rough Λ B K e) m J) {l r : ℝ} (he : (l,r) ∈ P) (h1 : m ≤ T*(p-l))
+    (hL : Long f Λ S β (rough Λ B K e) m J c d) {l r : ℝ} (he : (l,r) ∈ P) (h1 : m ≤ T*(p-l))
     (h2 : m ≤ T*(r-p)) : False := by
   have hT := h.posT
   have hn := h.posn
@@ -219,6 +219,8 @@ theorem Ready.no_long (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c d
   have hH0 : 0 < H := by linarith
   -- the parts
   let v (i : ℕ) : ℝ := l + i*((r-l)/J)
+  have hlp : l ≤ p := by by_contra! h; nlinarith
+  have hpr : p ≤ r := by by_contra! h; nlinarith
   have hrl : 0 < (r-l)/J := div_pos (sub_pos.mpr h4) hJ
   have hvm : Monotone v := fun i j hij => by simp only [v]; gcongr
   have v0 : v 0 = l := by simp [v]
@@ -244,7 +246,7 @@ theorem Ready.no_long (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c d
   -- the bin
   have h9 : Λ^2*β*H^3 ≤ Λ^2 * markBin f n w σ (l,r) := by
     rw [step hl0 h4 hr1, CountClt.step, unit_bias h.cont h.posΛ hT x h4]
-    have a1 := mul_le_mul_of_nonneg_left (hL.low l r hl0 h4 hr1)
+    have a1 := mul_le_mul_of_nonneg_left (hL.low l r hl0 h4 hr1 ⟨p, hp, hlp, hpr⟩)
       (show 0 ≤ T^3*Λ^2 by positivity)
     have a2 : 0 ≤ (height (lawTime (densLaw f)) Λ n T w x σ r -
         height (lawTime (densLaw f)) Λ n T w x σ l)^2/(T*(r-x) - T*(l-x)) :=
@@ -310,7 +312,7 @@ theorem Ready.no_long (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c d
 
 /-- **A knot near every point of the block.** -/
 theorem Ready.exists_knot (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c d)
-    (hP : WinMin f n a b w σ P) {S β : ℝ} {J : ℕ} (hL : Long f Λ S β (rough Λ B K e) m J)
+    (hP : WinMin f n a b w σ P) {S β : ℝ} {J : ℕ} (hL : Long f Λ S β (rough Λ B K e) m J c d)
     (h1 : c < p) (h2 : p + m/T < d) : ∃ q ∈ P, T*|q.1-p| ≤ m := by
   have hT := h.posT
   have hm := hL.one
@@ -454,7 +456,7 @@ theorem Ready.cheapest (h : Ready f Λ B K e g n T c d x w) (hab : Around a b c 
 
 /-- **The mark is a cut**, if f is steep in the block. -/
 theorem Ready.splits (h : Ready f Λ B K e g n T c d x w) (hs : SteepOn Λ f c d) (hΛ : 1 ≤ Λ)
-    {S β : ℝ} {J : ℕ} (hL : Long f Λ S β (rough Λ B K e) m J) {C₁ M ρ γ : ℝ}
+    {S β : ℝ} {J : ℕ} (hL : Long f Λ S β (rough Λ B K e) m J c d) {C₁ M ρ γ : ℝ}
     (h1 : countIn {x} w = 1) (hC : C₁ = 61*(Λ^2)^2) (hM : M = 5*(Λ^2)^2) (hρ : 0 ≤ ρ) (hγ : 0 < γ)
     (hργ : ρ + γ ≤ 1/(11000*(Λ^2)^2))
     (hsh : CountClt.Shape (pathL (lawTime (densLaw f)) Λ n T w x)
@@ -559,18 +561,30 @@ structure SteepCutter (f : ℝ → ℝ) (Λ b B p : ℝ) (G : ℕ → ℝ → �
   cut : ∀ c d, IsBlock n b c d → SteepOn Λ f c d → ∀ w ∈ G n c d, Guard f n B c d w →
     Splits f n w c d (τ n c d w)
 
-/-- **Lemma 4 for steep blocks.** A block in which f is steep has, with a probability bounded below,
-a position that is a cut if the guards hold. The position and the event use the data in the block
-only. Outside the block f may have kinks. -/
-theorem steep_cut {f : ℝ → ℝ} {S β Λ : ℝ} (hf : Continuous f) (hd : H1Density f)
-    (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
-    (hlip : ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ S*(y - x)) (hβ : 0 < β)
-    (hlow : ∀ l r, 0 ≤ l → l < r → r ≤ 1 → β*(r-l)^3 ≤ bias f l r) (hΛ1 : 1 ≤ Λ) {B : ℝ}
-    (hB' : 0 ≤ B) : ∃ (b p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch) (τ : ℕ → ℝ → ℝ → Batch → ℝ),
-      0 < b ∧ 0 < p ∧ ∀ᶠ n : ℕ in atTop, SteepCutter f Λ b B p G τ n := by
-  have := hd.prob
+/-- The same without the bound for the bias of all bins: `cut` asks for it for the bins that meet the
+block only. -/
+structure SteepCutterAt (f : ℝ → ℝ) (Λ β b B p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch)
+    (τ : ℕ → ℝ → ℝ → Batch → ℝ) (n : ℕ) : Prop where
+  event : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)
+  likely : ∀ c d, IsBlock n b c d → p ≤ (poissonSample (densLaw f) n).real (G n c d)
+  own : ∀ c d, IsBlock n b c d → ∀ w w' : Batch,
+    (∀ S, MeasurableSet S → S ⊆ Ico c d → countIn S w' = countIn S w) → τ n c d w' = τ n c d w
+  middle : ∀ c d, IsBlock n b c d → ∀ w ∈ G n c d,
+    (3*c + d)/4 ≤ τ n c d w ∧ τ n c d w ≤ (c + 3*d)/4
+  cut : ∀ c d, IsBlock n b c d → SteepOn Λ f c d →
+    (∀ l r, 0 ≤ l → l < r → r ≤ 1 → (∃ p ∈ Ioo c d, l ≤ p ∧ p ≤ r) → β*(r-l)^3 ≤ bias f l r) →
+    ∀ w ∈ G n c d, Guard f n B c d w → Splits f n w c d (τ n c d w)
+
+/-- **Lemma 4 for steep blocks**, with constants that serve all densities with the same bounds. A
+block in which f is steep has, with a probability bounded below, a position that is a cut if the
+guards hold. The position and the event use the data in the block only. Outside the block f may
+have kinks. -/
+theorem steep_cut_unif {lo hi S β Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hβ : 0 < β) (hΛ1 : 1 ≤ Λ)
+    {B : ℝ} (hB' : 0 ≤ B) : ∃ (b p : ℝ) (G : (ℝ → ℝ) → ℕ → ℝ → ℝ → Set Batch)
+      (τ : (ℝ → ℝ) → ℕ → ℝ → ℝ → Batch → ℝ), 0 < b ∧ 0 < p ∧ ∀ᶠ n : ℕ in atTop,
+      ∀ f : ℝ → ℝ, Bounds f lo hi S → Continuous f → H1Density f →
+        [IsProbabilityMeasure (densLaw f)] → SteepCutterAt f Λ β b B p (G f) (τ f) n := by
   have hΛ : 0 < Λ := by linarith
-  obtain ⟨lo, hi, Λ', hbd⟩ := exists_bounds hf hpos ⟨S, hlip⟩
   let D := (Λ^2)^2
   have hD : 1 ≤ D := one_le_pow₀ (one_le_pow₀ hΛ1)
   let C₁ := 61*D
@@ -587,26 +601,18 @@ theorem steep_cut {f : ℝ → ℝ} {S β Λ : ℝ} (hf : Continuous f) (hd : H1
   have hu : 0 ≤ u := by positivity
   let m := u + 1
   have hm : 1 ≤ m := by unfold m; linarith
-  have hlong : Long f Λ S β (rough Λ B K (ρ+Λ)) m J :=
-    { lip := hlip, low := hlow, posJ := by exact_mod_cast one_pos.trans_le hJ1, one := hm
-      parts := by
-        have h1 := (le_max_right _ _).trans hJ
-        rw [div_le_iff₀' hβ] at h1
-        exact h1.trans (mul_le_mul_of_nonneg_left (by nlinarith) hβ.le)
-      big := by
-        have h1 : 8*rough Λ B K (ρ+Λ)^2*J^2 = Λ^2*β*u := by unfold u; field_simp
-        rw [h1]
-        exact mul_lt_mul_of_pos_left (by unfold m; nlinarith) (by positivity) }
   let b := 4*(2+2*m)+4
   have hb : 0 < b := by positivity
-  obtain ⟨q, hq, hsp⟩ := shape_prob (hbd.steady hf hd) hΛ hC hM hρ hρ1 hρ hb
-  refine ⟨b, q, shapeEvent (lawTime (densLaw f)) Λ C₁ M ρ ρ b,
-    shapeMark (lawTime (densLaw f)) Λ C₁ M ρ ρ b, hb, hq, ?_⟩
+  obtain ⟨q, hq, hsp⟩ := shape_prob_unif hlo hhi hΛ hC hM hρ hρ1 hρ hb
+  refine ⟨b, q, fun f => shapeEvent (lawTime (densLaw f)) Λ C₁ M ρ ρ b,
+    fun f => shapeMark (lawTime (densLaw f)) Λ C₁ M ρ ρ b, hb, hq, ?_⟩
   have hTlim : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
-  filter_upwards [hsp, hTlim.eventually_ge_atTop 1] with n hsp hT1
+  filter_upwards [hsp, hTlim.eventually_ge_atTop 1] with n hsp hT1 f hbd hf hd _
+  have : NullSingletonClass (densLaw f) := densLaw_null
+  replace hsp := hsp (densLaw f) (hbd.steady hf hd)
   refine ⟨fun c d hB => (hsp c d hB).1, fun c d hB => (hsp c d hB).2.1,
-    fun c d hB => (hsp c d hB).2.2.1, fun c d hB w hw => ?_, fun c d hB hs w hw hG => ?_⟩
+    fun c d hB => (hsp c d hB).2.2.1, fun c d hB w hw => ?_, fun c d hB hs hlow w hw hG => ?_⟩
   · have := (hsp c d hB).2.2.2 w hw
     exact ⟨this.1, this.2.1⟩
   obtain ⟨h1, h2, h3, h4, h5⟩ := (hsp c d hB).2.2.2 w hw
@@ -618,6 +624,16 @@ theorem steep_cut {f : ℝ → ℝ} {S β Λ : ℝ} (hf : Continuous f) (hd : H1
   have hT : 0 < T := by linarith
   have hR : (2+2*m)/T < (d-c)/4 := by rw [div_lt_iff₀ hT]; unfold b at hb1; linarith
   have hR0 : 0 < (2+2*m)/T := by positivity
+  have hlong : Long f Λ S β (rough Λ B K (ρ+Λ)) m J c d :=
+    { lip := hbd.lip, low := hlow, posJ := by exact_mod_cast one_pos.trans_le hJ1, one := hm
+      parts := by
+        have h1 := (le_max_right _ _).trans hJ
+        rw [div_le_iff₀' hβ] at h1
+        exact h1.trans (mul_le_mul_of_nonneg_left (by nlinarith) hβ.le)
+      big := by
+        have h1 : 8*rough Λ B K (ρ+Λ)^2*J^2 = Λ^2*β*u := by unfold u; field_simp
+        rw [h1]
+        exact mul_lt_mul_of_pos_left (by unfold m; nlinarith) (by positivity) }
   have hready : Ready f Λ B K (ρ+Λ) (target C₁ M ρ) n T c d x w :=
     { cont := hf, dens := hd, posΛ := hΛ, posB := hB', pose := by positivity
       oneT := hT1, size := hn, unit := hTdef, lo := hc, hi := hd1
@@ -648,6 +664,22 @@ theorem steep_cut {f : ℝ → ℝ} {S β Λ : ℝ} (hf : Continuous f) (hd : H1
   have := (one_pos.trans_le hD).ne'
   field_simp
   norm_num
+
+/-- `steep_cut_unif` for one density. -/
+theorem steep_cut {f : ℝ → ℝ} {S β Λ : ℝ} (hf : Continuous f) (hd : H1Density f)
+    (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
+    (hlip : ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ S*(y - x)) (hβ : 0 < β)
+    (hlow : ∀ l r, 0 ≤ l → l < r → r ≤ 1 → β*(r-l)^3 ≤ bias f l r) (hΛ1 : 1 ≤ Λ) {B : ℝ}
+    (hB' : 0 ≤ B) : ∃ (b p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch) (τ : ℕ → ℝ → ℝ → Batch → ℝ),
+      0 < b ∧ 0 < p ∧ ∀ᶠ n : ℕ in atTop, SteepCutter f Λ b B p G τ n := by
+  have := hd.prob
+  obtain ⟨lo, hi, _, hbd⟩ := exists_bounds hf hpos ⟨S, hlip⟩
+  have hhi : 0 < hi := hbd.lo_pos.trans_le ((hbd.low 0 (by simp)).trans (hbd.high 0 (by simp)))
+  obtain ⟨b, p, G, τ, hb, hp, h⟩ := steep_cut_unif (S := S) hbd.lo_pos hhi hβ hΛ1 hB'
+  refine ⟨b, p, G f, τ f, hb, hp, h.mono fun n h => ?_⟩
+  have h := h f ⟨hbd.lo_pos, hbd.low, hbd.high, hlip⟩ hf hd
+  exact ⟨h.event, h.likely, h.own, h.middle,
+    fun c d hB hs => h.cut c d hB hs fun l r h1 h2 h3 _ => hlow l r h1 h2 h3⟩
 
 /-- **Lemma 4.** Every block has, with a probability bounded below, a position that is a cut if the
 guards hold. The position and the event use the data in the block only. -/

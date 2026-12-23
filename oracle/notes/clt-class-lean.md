@@ -62,24 +62,24 @@ Take $J$ with $S^2/J^2\le\beta/2$. Then for large $H$ the parts are better [L: `
 
 ## 4. Part (b): critical points of finite order
 
-Second version, after the [referee report](../reviews/clt-class-referee.md) = [Ref]. The idea is the same. The four gaps are closed: E1 in 4.2, E4 in 4.3, E3 in 4.4 and 4.5, E2 in 4.7. The shortcuts S1, S2 and S5 are used. The proof is now for every order $\alpha>0$.
+Third version. The [referee](../reviews/clt-class-referee.md) = [Ref] has read the second version and confirms the proof. The points N1 to N5 of the second reading are now in the text. The four gaps are closed: E1 in 4.2, E4 in 4.3, E3 in 4.4 and 4.5, E2 in 4.7. The shortcuts S1, S2 and S5 are used. The proof is now for every order $\alpha>0$.
 
-Mark: **[S]** proved in Lean in a scratch build, with the standard axioms, but not in the repository.
+Lemma 5 and the class are proved in Lean ([L] in 4.9).
 
 **The class (`Bumpy`).** $f>0$ is Lipschitz on $[0,1]$ and $\int f=1$. There is a finite set $Z\subset[0,1]$ of *critical points* with two properties.
 
-1. For $x_0\in Z$ there are $\alpha,R,\Lambda>0$ such that on each side of $x_0$, up to the distance $R$, $f$ is monotone and
+1. For $x_0\in Z$ there is an order $\alpha>0$, and there are $R,\Lambda>0$, such that on each side of $x_0$, up to the distance $R$, $f$ is monotone and
 $$\frac1\Lambda\int_x^y|t-x_0|^\alpha dt\le|f(y)-f(x)|\le\Lambda\int_x^y|t-x_0|^\alpha dt .$$
 2. For every $\vartheta>0$ there are $\kappa,\Lambda>0$ such that every interval $[l,r]\subset[0,1]$ that contains a point of distance at least $\vartheta$ from $Z$ has a steep part of length at least $\kappa(r-l)$.
 
 The two sides of $x_0$ may have the same sign (an inflection), and $x_0$ may be $0$ or $1$. With $Z=\varnothing$ this is the class of part (a). The class contains
 
-* every positive $C^2$ density with $f''\ne0$ at all zeros of $f'$ ($\alpha=1$),
+* every positive density with two derivatives and $f''\ne0$ at all zeros of $f'$ ($\alpha=1$). $f''$ need not be continuous,
 * every positive analytic density except the uniform one.
 
 For the first point let $f'(x_0)=0$ and $f''(x_0)\ne0$. Then the zeros of $f'$ are isolated, so $Z$ is finite, and near $x_0$ the size of $f'(t)$ lies between $\frac12|f''(x_0)||t-x_0|$ and $2|f''(x_0)||t-x_0|$. At distance at least $\frac\vartheta2$ from $Z$ the size of $f'$ is bounded below, so a part of the interval around the given point is steep.
 
-Different orders on the two sides of one point are not in the class.
+Different orders on the two sides of one point are not in the class. The order $\alpha$ belongs to $x_0$ (`CritAt f x₀ α`). Lemma 3 and Lemma 4 must use the same $\alpha$, since $j_*$ comes from $g_j$ and the lengths in $F$ are compared with it.
 
 > **Theorem.** Let $f$ be in this class. Then the theorem of section 1 holds for $f$.
 
@@ -111,7 +111,7 @@ $n_j$ is an integer for every $n$, and no power of 2 is needed. The value of $g$
 
 On $Z_j$ the slope of $g_j$ has the size $|x-x_0|^\alpha/(f(x_0)s_j)=|x-x_0|^\alpha M_j/f(x_0)^2$, up to $\Lambda$. Since $2^{\alpha j}\le M_j\le2\cdot2^{\alpha j}$, it is at most $2\Lambda\vartheta_0^\alpha/f(x_0)^2$ on $Z_j$, and it is at least a constant times this at distance at least $\vartheta_{j+3}$. Both bounds do not depend on $j$.
 
-Let a bin of length $H$ contain $p\in U_j$, and let $\rho=\vartheta_{j+2}$, all in the scale of $g_j$. One half of the bin lies on one side of $p$, in length at least $\frac H2$. If this side leads away from $x_0$, it consists of at most 4 steep parts, and one of them has length at least $\frac H8$. If it leads towards $x_0$, its first part of length $\min(\frac H2,\frac\rho2)$ is steep. If $\frac H2>\frac\rho2$, the part that is not steep has length at most $\rho$, which is at most twice the first part. So at least $\frac13$ of the side is steep, in at most 5 parts, and one of them has length at least $\frac H{30}$. $\square$
+Let a bin of length $H$ contain $p\in U_j$, and let $\rho=\vartheta_{j+2}$, all in the scale of $g_j$. One half of the bin lies on one side of $p$, in length at least $\frac H2$. If this side leads away from $x_0$, it consists of at most 4 steep parts, and one of them has length at least $\frac H8$. If it leads towards $x_0$, let $h\ge\frac H2$ be its length. Its first part of length $\min(h,\frac\rho2)$ is steep. If $h>\frac\rho2$, the part that is not steep has length at most $\rho$, which is at most twice the first part. So at least $\frac13$ of the side is steep, in at most 5 parts, and one of them has length at least $\frac H{30}$. $\square$
 
 **Lemma 4 ($F$).** For small $\vartheta_0$ there is one kinked continuous density $F$, and for each $j$ there are $t,t'$, such that $F(t+s_jx)=f(x)/f(x_0)$ on $D_j^L$ and $F(t'+s_jx)=f(x)/f(x_0)$ on $D_j^R$.
 
@@ -121,9 +121,9 @@ Let a bin of length $H$ contain $p\in U_j$, and let $\rho=\vartheta_{j+2}$, all 
 
 ### 4.3 Cuts with uniform constants
 
-**Lemma 5 [S].** For given $lo,hi,S,\kappa,\Lambda$ there are $b,C,c>0$ and $n_0$ such that the following holds for all $n\ge n_0$, all densities $f$ with values in $[lo,hi]$ and the Lipschitz constant $S$, and all sets $U$, such that every bin that meets $U$ has a steep part of a fraction $\kappa$: a row of $k$ blocks of length between $b/T$ and $2b/T$, all inside of $U$, has no cut with probability at most $Ce^{-c\sqrt k}$.
+**Lemma 5 [L].** For given $lo,hi,S,\kappa,\Lambda$ there are $b,C,c>0$ and $n_0$ such that the following holds for all $n\ge n_0$, all densities $f$ with values in $[lo,hi]$ and the Lipschitz constant $S$, and all sets $U$, such that every bin that meets $U$ has a steep part of a fraction $\kappa$: a row of $k$ blocks of length between $b/T$ and $2b/T$, all inside of $U$, has no cut with probability at most $Ce^{-c\sqrt k}$.
 
-This is the step that decides whether the route works, so I proved it in Lean first (`exists_local_cuts`). The proof is the old one. What changes in each statement:
+This is the step that decides whether the route works, so it was proved in Lean first (`exists_local_cuts` in PiecesLocal). The proof is the old one. What changes in each statement:
 
 | Statement | Change | Proof |
 |---|---|---|
@@ -135,7 +135,7 @@ This is the step that decides whether the route works, so I proved it in Lean fi
 | `steep_cut` | $b,p$ and $n_0$ before $f$ | order of the quantifiers |
 | `Kinked.steep_block`, `Kinked.hasCutter` | for blocks inside of $U$ | new version, 120 lines |
 
-In the scratch build 119 lines of the old files are changed and 118 lines are new. The old statements are special cases of the new ones ($U=[0,1]$, one $f$).
+The old statements are special cases of the new ones ($U=[0,1]$, one $f$) and stay under their names.
 
 *E4.* The cuts for $f$ in the shell $j$ are cuts for $g_j$ at the size $n_j$. The long bins are those of $g_j$, and $b$ is chosen for the whole family. `HasCutter F` is not used for this. The bins of $g_j$ may be anywhere in $[0,1]$, since the filling is steep. So `Splits` keeps its form, and no version for a part of $[0,1]$ is needed.
 
@@ -148,7 +148,7 @@ In the scratch build 119 lines of the old files are changed and 118 lines are ne
 
 then $\Delta=m[x,z]-m[x,y_1]-m[y_2,z]$ satisfies $\mathbb E\Delta^4\le C\bigl(T^2(y_2-y_1)+\ell T\bigr)^4$. Here $m[x,x]=0$.
 
-*Proof.* Take $K\asymp\ell/b$ blocks on each side. By Lemma 5 there are cuts $\kappa\le y_1$ and $\kappa'\ge y_2$ in these blocks, or $\kappa=x$, or $\kappa'=z$, up to a probability $2Ce^{-c\sqrt K}\le e^{-c'\log^2n}$. If they exist, then `outer_split` gives
+*Proof.* Take $K\asymp\ell/b$ blocks on each side. By Lemma 5 there are cuts $\kappa\le y_1$ and $\kappa'\ge y_2$ in these blocks, or $\kappa=x$, or $\kappa'=z$, up to a probability $2Ce^{-c\sqrt K}\le e^{-c'\log^2n}$. Only the last or the first $K$ blocks of a row are used. They lie in $U$, so the estimate is needed for this one row only, not for all rows as in `left_cut_likely`. If they exist, then `outer_split` gives
 $$\Delta=m[\kappa,\kappa']-m[\kappa,y_1]-m[y_2,\kappa'] .$$
 Each of the three intervals is empty or has at least the length $\min(1,\frac b4)/T$. So all three terms are at most the envelope $Y$ of $[y_1-\ell/T,y_2+\ell/T]\cap[x,z]$. By `envelope_at` $\mathbb EY^4\le C(T^2(y_2-y_1)+2\ell T)^4$, with $C$ depending on $lo,hi,S$ only. On the bad event $|\Delta|\le2Y'$ with the envelope $Y'$ of $[0,1]$, and Cauchy and Schwarz give at most $Ce^{-c'\log^2n/2}T^8\le1$ for large $n$. $\square$
 
@@ -158,7 +158,7 @@ For $y_1=y_2$ this is the defect at one point. For $y_1<y_2$ the count of the mi
 
 **Lemma 7.** There is $C$ such that for every $J$ and all $n\ge n_0(J)$: $\operatorname{Var}m_f(Z_J)\le C\vartheta_Jn$.
 
-*Proof.* Let $N_j=T_js_j\vartheta_{j+1}$, the length of $D_j^L$ in units of the shell $j$. Up to constants $N_j\asymp n^{1/3}2^{-j(1+2\alpha/3)}$. Let $j_*$ be the last $j$ with $N_j\ge\log^5n$. For $n\ge n_0(J)$ we have $j_*>J$. Moreover $2^{j_*}\le Cn^{1/(3+2\alpha)}$. So $n_j\le n^2$ for $j\le j_*$ and large $n$, and $\log^4n_j\le16\log^4n\le\frac12\log^5n$.
+*Proof.* Let $N_j=T_js_j\vartheta_{j+1}$, the length of $D_j^L$ in units of the shell $j$. Up to constants $N_j\asymp n^{1/3}2^{-j(1+2\alpha/3)}$. $N_j$ decreases in $j$. Let $j_*$ be the last $j$ with $N_j\ge\log^5n$. For $n\ge n_0(J)$ we have $j_*>J$. Moreover $2^{j_*}\le Cn^{1/(3+2\alpha)}$. So $n_j\le n^2$ for $j\le j_*$ and large $n$, and $\log^4n_j\le16\log^4n\le\frac12\log^5n$.
 
 *Shells.* By 4.1 $m_f(D_j^L)$ has the law of the count for $(F,n_j)$ on an interval of length $s_j\vartheta_{j+1}$, which has $N_j$ units. `defect_variance` for $F$ gives
 $$\operatorname{Var}m_f(D_j^L)\le C_F\,s_j\vartheta_{j+1}\,n_j=C_Ff(x_0)\,\vartheta_{j+1}\,n ,$$
@@ -186,9 +186,9 @@ $C'$ depends on $F$ only. $\square$
 
 *Proof.* (i) *The mean.* $\mathbb Em_f[0,1]\ge c_0T^2$. For fixed $n$ this is `h1_count_order`. Take $q_1<q_2$ outside of $Z$ such that $[0,q_1),[q_1,q_2),[q_2,1)$ have probability at most $\frac12$. The mean count of each part for fixed $n$ is at most $C$ times the mean count in the Poisson model (`local_mean`). The defects at $q_1,q_2$ have a fourth moment of at most $C(\ell T)^4$ by Lemma 6 for $f$ itself, with $U$ the points of distance at least some $\vartheta$ from $Z$. By `defect_transfer` their mean for fixed $n$ is at most $Cn^{1/8}\ell T=o(T^2)$.
 
-(ii) *A part $A$.* By the envelope of $f$ the mean count of the zones $Z(\vartheta)$ is at most $C_f|Z|\vartheta T^2$, for each $\vartheta$ and $n\ge n_0(\vartheta)$. Fix $\vartheta=\vartheta_1$ such that this is at most $\frac{c_0}4T^2$. The defects at the ends of the zones are $O(\ell T)$. So one of the finitely many intervals $A$ between the zones has a mean count of at least $c_1T^2$. It may depend on $n$.
+(ii) *A part $A$.* By the envelope of $f$ the mean count of the zones $Z(\vartheta)$ is at most $2C_f|Z|\vartheta T^2$, for each $\vartheta$ and $n\ge n_0(\vartheta)$. Fix $\vartheta=\vartheta_1$ such that this is at most $\frac{c_0}4T^2$. The defects at the ends of the zones are $O(\ell T)$. So one of the finitely many intervals $A$ between the zones has a mean count of at least $c_1T^2$. It may depend on $n$.
 
-(iii) *Waves on $A=[u,v]$.* On $A$ we have $f=G_{\vartheta_1}$, and $G_{\vartheta_1}$ is kinked. The proof of [N, section 7] for $G_{\vartheta_1}$ works on $[u,v]$ in place of $[0,1]$: rows go from the wave to $u$ and to $v$, the windows of the waves fill $[u,v]$, and the input is the mean count $c_1T^2$ of $A$. The waves do not change the mass of a window, so the mean of $N_A$ does not change. This gives $\operatorname{Var}(m(A)-\beta N_A)\ge c_2n$ for all $\beta$.
+(iii) *Waves on $A=[u,v]$.* On $A$ we have $f=G_{\vartheta_1}$, and $G_{\vartheta_1}$ is kinked. The proof of [N, section 7] for $G_{\vartheta_1}$ works on $[u,v]$ in place of $[0,1]$: rows go from the wave to $u$ and to $v$, the windows of the waves fill $[u,v]$, and the input is the mean count $c_1T^2$ of $A$. The waves do not change the mass of a window, so the mean of $N_A$ does not change. The five steps with the constants are in [Ref], second reading. `covariance_bound` bounds $\operatorname{Var}(m-\beta N)$ with the size $N$ of the whole sample. So it is applied to $m'=m(A)+\beta N_{A^c}$ with the same $\beta$. Then $m'-\beta N=m(A)-\beta N_A$, and the waves do not change the law of the data outside of $A$, so $\mathbb EN_{A^c}$ stays the same. This gives $\operatorname{Var}(m(A)-\beta N_A)\ge c_2n$ for all $\beta$.
 
 (iv) *Independence.* $m_f[0,1]-\beta N=(m(A)-\beta N_A)+R_\beta+D$. Here $R_\beta$ depends on the data outside of $A$ only, and $D$ is the sum of two defects at the ends of $A$, with $\mathbb ED^2\le C(\ell T)^2$, and $D$ does not depend on $\beta$. So $\operatorname{sd}(m_f[0,1]-\beta N)\ge\sqrt{c_2n}-C\ell T$. $\square$
 
@@ -216,7 +216,7 @@ where $D_q$ is the sum of the defects at $q_1,q_2$, and $E_i$ depends on the dat
   * the defects at the ends of the zones, with $\operatorname{sd}\le C_J\ell T=o(\sqrt n)$ by Lemma 6 for $f$ itself,
   * the defects of the grid in the gaps. There $f=G_\vartheta$, and `defect_variance` for $G_\vartheta$ gives $\operatorname{Var}\le C_JKT^2\le C_J'n/L$.
 
-First choose $J$ such that the first item is at most $\frac\varepsilon{10}\sqrt n$, then $L$ such that the third item is at most $\frac\varepsilon{10}\sqrt n$, then $n$. The same estimate without the transfer holds in the Poisson model, so $\operatorname{sd}(S-\beta N)\ge\operatorname{sd}(m_f[0,1]-\beta N)-\varepsilon\sqrt n$ for all $\beta$. This gives the lower bound. $\square$
+First choose $J$ such that the first item is at most $\frac\varepsilon{20}\sqrt n$, then $L$ such that the third item is at most $\frac\varepsilon{20}\sqrt n$, then $n$. With three parts and the factor $\sqrt3$ of `local_var` the two items sum to at most $3\sqrt3\cdot\frac\varepsilon{10}\sqrt n<0.52\,\varepsilon\sqrt n$. $L$ is also at least the $b$ of `defect_variance` for $G_{\vartheta_J}$. The same estimate without the transfer holds in the Poisson model, so $\operatorname{sd}(S-\beta N)\ge\operatorname{sd}(m_f[0,1]-\beta N)-\varepsilon\sqrt n$ for all $\beta$. This gives the lower bound. $\square$
 
 **Proof of the theorem.** Lemma 8 and Lemma 9 are the hypotheses of `normal_limit`. The bounds for the variance come from `var_order`. A density that is continuous on $[0,1]$ only is extended as in `Kinked.exists_cont`. $\square$
 
@@ -225,48 +225,45 @@ First choose $J$ such that the first item is at most $\frac\varepsilon{10}\sqrt 
 | Step | Chosen | Depends on |
 |---|---|---|
 | 1 | $Z$, $\alpha$, $R$, $\Lambda$, $lo,hi,S$ of $f$, and $q_1,q_2$ | $f$ |
-| 2 | $\vartheta_0$ | $f$ |
+| 2 | one $\vartheta_0$ for all $x_0\in Z$: below the thresholds of Lemma 2, 3 and 4, and with disjoint zones | $f$ |
 | 3 | $F$, its constant $C_F$. Bounds of all $g_j$, then $b,C,c,n_0$ of Lemma 5 and 6 for all $g_j$ | $f,\vartheta_0$, not $j$ |
 | 4 | $C$ of Lemma 7 | step 3, not $J$ |
-| 5 | $c_0$, then $\vartheta_1$, $G_{\vartheta_1}$, $c_2$: the lower bound $c$ | $f$, not $\varepsilon$ |
+| 5 | $c_0$, then $\vartheta_1\le\vartheta_0$, $G_{\vartheta_1}$, $c_1$, then $R$ and the number of cells $L_w$ of the waves, then $c_2$: the lower bound $c$ | $f$, not $\varepsilon$. $L_w$ is not the $L$ of step 9 |
 | 6 | $\varepsilon$ | |
 | 7 | $J$ with $C\vartheta_J\ll\varepsilon^2$, and $\vartheta_J$ smaller than the distance of $q_1,q_2$ to $Z$ | steps 4, 6 |
 | 8 | $G_{\vartheta_J}$, its constants, and the constants of Lemma 6 for $f$ off $Z(\vartheta_J/2)$ | $J$ |
-| 9 | $L$ | $J,\varepsilon$ |
+| 9 | $L$, at least the $b$ of $G_{\vartheta_J}$ | $J,\varepsilon$ |
 | 10 | $n$ | all |
 
 Inside of Lemma 7 $j$ runs up to $j_*\asymp\log n$. This is allowed, since the constants and $n_0$ of step 3 do not depend on $j$ and $n_j\ge n$.
 
 ### 4.9 Table and Lean statements
 
-All statements below were elaborated by Lean together with Lemma 5, with `sorry` for the proofs that are not done.
+The statements below were elaborated by Lean, with `sorry` for the proofs that are not done. The parts marked [L] are in the repository.
 
 | Part | Statements | State | Lines [G] |
 |---|---|---|---|
-| Lemma 5 | `exists_local_cuts` and the uniform versions of 4.3 | [S] | 240, of these 120 changed |
+| Lemma 5 | `exists_local_cuts` and the uniform versions of 4.3 | [L] | done |
 | Scaling | `Zoomed` in `LimitZoom` | [L] | 0 |
-| Lemma 1 to 4 | `exists_fill`, `exists_outer`, `exists_shell_density`, `exists_shells` | new | 500 to 600 |
+| Lemma 1 to 4 | `exists_fill`, `exists_outer`, `exists_shell_density`, `exists_shells`, all for a given $\alpha$ | new | 500 to 600 |
 | Lemma 6 | `outer_defect` | new, the parts exist | 150 to 200 |
-| Lemma 7 | `zone_variance` | new | 250 to 350 |
-| Lemma 8 | `wave_outer_part`, `variance_lower_part`, `Bumpy.mean_lower`, `Bumpy.variance_low` | half of it is $[0,1]\to[u,v]$ | 300 to 400 |
+| Lemma 7 | `zone_variance`, with `Zoomed.moment` and `zone_step` | new | 250 to 350 |
+| Lemma 8 | `wave_outer_part`, `mean_windows` and `wave_sum` on $[u,v]$, `variance_lower_part`, `Bumpy.mean_lower`, `Bumpy.variance_low` | half of it is $[0,1]\to[u,v]$ | 300 to 400 |
 | Lemma 9 | `exists_quarters`, `exists_grid_through`, `Bumpy.exists_approx` | new version of `exists_grid_approx` | 300 to 350 |
-| Class, theorem, example | `Kinked.bumpy`, `bumpy_of_deriv`, `count_normal_bumpy`, `count_normal_cos` | new | 200 to 250 |
-| **Sum** | | | **1950 to 2400** |
+| Class | `Kinked.bumpy`, `bumpy_of_deriv`, `bumpy_cos` (PiecesCrit) | [L] | done |
+| Theorem, example | `count_normal_bumpy`, `count_normal_cos` | new | 100 |
+| **Sum** | | | **1600 to 2000** |
 
 The first version said 1600. [Ref] said 2000 to 2650. Changes in old files: `OnePoint`, `ShapeProb`, `RunProb`, `BlockCut`, `PiecesCutter` (Lemma 5), and `WaveOuter`, `VarianceSum`, `VarianceLower` (from $[0,1]$ to $[u,v]$). The old statements stay as special cases.
 
 *Order of the work.* `exists_fill` and `exists_shell_density` first, since Lemma 7 depends on them. Then `outer_defect` and `zone_variance`. The parts for Lemma 8 and Lemma 9 are close to existing proofs.
 
-**Lemma 5**, proved in the scratch build:
+**Lemma 5**, proved:
 
 ```lean
 /-- Every bin that meets U has a steep part of a fixed fraction of its length. -/
 def KinkedAt (f : ℝ → ℝ) (κ Λ : ℝ) (U : Set ℝ) : Prop := ∀ l r, 0 ≤ l → l < r → r ≤ 1 →
   (∃ p ∈ U, l ≤ p ∧ p ≤ r) → ∃ p q, l ≤ p ∧ q ≤ r ∧ κ*(r-l) ≤ q - p ∧ SteepOn Λ f p q
-
-theorem shape_prob' {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) {Λ C₁ M ρ γ b : ℝ} … :
-    ∃ q : ℝ, 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ]
-      [NullSingletonClass μ], Steady μ lo hi → ∀ c d, IsBlock n b c d → …  -- as in `shape_prob`
 
 theorem exists_local_cuts {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hκ : 0 < κ)
     (hΛ : 1 ≤ Λ) : ∃ b C c : ℝ, 0 < b ∧ 0 < C ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop,
@@ -289,7 +286,7 @@ def PowerOn (Λ α x₀ : ℝ) (f : ℝ → ℝ) (c d : ℝ) : Prop :=
   PowerUp Λ α x₀ f c d ∨ PowerUp Λ α x₀ (fun x => -f x) c d
 
 /-- x₀ is a critical point of order α. -/
-def CritAt (f : ℝ → ℝ) (x₀ : ℝ) : Prop := x₀ ∈ Icc (0:ℝ) 1 ∧ ∃ α R Λ : ℝ, 0 < α ∧ 0 < R ∧ 0 < Λ ∧
+def CritAt (f : ℝ → ℝ) (x₀ α : ℝ) : Prop := x₀ ∈ Icc (0:ℝ) 1 ∧ 0 < α ∧ ∃ R Λ : ℝ, 0 < R ∧ 0 < Λ ∧
   PowerOn Λ α x₀ f (max 0 (x₀-R)) x₀ ∧ PowerOn Λ α x₀ f x₀ (min 1 (x₀+R))
 
 /-- The points of distance at least ϑ from Z. -/
@@ -299,7 +296,7 @@ structure Bumpy (f : ℝ → ℝ) : Prop where
   pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x
   lip : ∃ S : ℝ, 0 < S ∧ ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |f y - f x| ≤ S*(y - x)
   mass : (∫ x in (0:ℝ)..1, f x) = 1
-  crit : ∃ Z : Finset ℝ, (∀ z ∈ Z, CritAt f z) ∧
+  crit : ∃ Z : Finset ℝ, (∀ z ∈ Z, ∃ α, CritAt f z α) ∧
     ∀ ϑ : ℝ, 0 < ϑ → ∃ κ Λ : ℝ, 0 < κ ∧ 1 ≤ Λ ∧ KinkedAt f κ Λ (off Z ϑ)
 
 theorem Kinked.bumpy (h : Kinked f) : Bumpy f
@@ -308,7 +305,7 @@ theorem bumpy_of_deriv {f' f'' : ℝ → ℝ} (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0
     (hmass : (∫ x in (0:ℝ)..1, f x) = 1)
     (h1 : ∀ x ∈ Icc (0:ℝ) 1, HasDerivWithinAt f (f' x) (Icc 0 1) x)
     (h2 : ∀ x ∈ Icc (0:ℝ) 1, HasDerivWithinAt f' (f'' x) (Icc 0 1) x)
-    (hc : ContinuousOn f'' (Icc 0 1)) (hne : ∀ x ∈ Icc (0:ℝ) 1, f' x = 0 → f'' x ≠ 0) :
+    (hne : ∀ x ∈ Icc (0:ℝ) 1, f' x = 0 → f'' x ≠ 0) :
     Bumpy f
 
 theorem exists_fill {u v a b μ h : ℝ} (huv : u < v) (hh : 0 < h) (ha : |a-μ| ≤ h/4)
@@ -317,7 +314,7 @@ theorem exists_fill {u v a b μ h : ℝ} (huv : u < v) (hh : 0 < h) (ha : |a-μ|
       ∀ Λ, 6*h/(v-u) ≤ Λ → (v-u)/h ≤ Λ → ∀ i ∈ ({0, 1, 2} : Set ℝ),
         SteepOn Λ φ (u + i*((v-u)/3)) (u + (i+1)*((v-u)/3))
 
-theorem exists_outer (hr : Regular f) {Z : Finset ℝ} (hZ : ∀ z ∈ Z, CritAt f z)
+theorem exists_outer (hr : Regular f) {Z : Finset ℝ} (hZ : ∀ z ∈ Z, z ∈ Icc (0:ℝ) 1)
     (hK : ∀ ϑ : ℝ, 0 < ϑ → ∃ κ Λ : ℝ, 0 < κ ∧ 1 ≤ Λ ∧ KinkedAt f κ Λ (off Z ϑ)) :
     ∃ ϑ₀ : ℝ, 0 < ϑ₀ ∧ ∀ ϑ, 0 < ϑ → ϑ ≤ ϑ₀ → ∃ G : ℝ → ℝ, Kinked G ∧ Continuous G ∧
       ∀ x ∈ Icc (0:ℝ) 1, x ∈ off Z ϑ → G x = f x
@@ -326,18 +323,18 @@ theorem exists_outer (hr : Regular f) {Z : Finset ℝ} (hZ : ∀ z ∈ Z, CritAt
 def zl (x₀ ϑ : ℝ) : ℝ := max 0 (x₀-ϑ)
 def zr (x₀ ϑ : ℝ) : ℝ := min 1 (x₀+ϑ)
 
-theorem exists_shell_density (hr : Regular f) {x₀ : ℝ} (hx : CritAt f x₀) :
-    ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ α lo hi S κ Λ : ℝ,
-      0 < α ∧ 0 < lo ∧ 0 < hi ∧ 0 < κ ∧ 1 ≤ Λ ∧
+theorem exists_shell_density (hr : Regular f) {x₀ α : ℝ} (hx : CritAt f x₀ α) :
+    ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ lo hi S κ Λ : ℝ,
+      0 < lo ∧ 0 < hi ∧ 0 < κ ∧ 1 ≤ Λ ∧
       ∀ j : ℕ, ∃ (g : ℝ → ℝ) (t : ℝ), Bounds g lo hi S ∧ Continuous g ∧ H1Density g ∧
         KinkedAt g κ Λ ((fun x => t + f x₀/⌈(2:ℝ)^(α*j)⌉₊*x) ''
           {x ∈ Icc (0:ℝ) 1 | ϑ₀/2^(j+2) ≤ |x-x₀| ∧ |x-x₀| ≤ ϑ₀/2^j}) ∧
         ∀ n : ℕ, 0 < n → Zoomed f g n (⌈(2:ℝ)^(α*j)⌉₊*n) t (f x₀/⌈(2:ℝ)^(α*j)⌉₊)
           (zl x₀ (ϑ₀/2^j)) (zr x₀ (ϑ₀/2^j))
 
-theorem exists_shells (hr : Regular f) {x₀ : ℝ} (hx : CritAt f x₀) :
-    ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ (α : ℝ) (F : ℝ → ℝ),
-      0 < α ∧ Kinked F ∧ Continuous F ∧ ∀ j : ℕ, ∃ t t' : ℝ, ∀ n : ℕ, 0 < n →
+theorem exists_shells (hr : Regular f) {x₀ α : ℝ} (hx : CritAt f x₀ α) :
+    ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ F : ℝ → ℝ,
+      Kinked F ∧ Continuous F ∧ ∀ j : ℕ, ∃ t t' : ℝ, ∀ n : ℕ, 0 < n →
         (zl x₀ (ϑ₀/2^j) < zl x₀ (ϑ₀/2^(j+1)) → Zoomed f F n (⌈(2:ℝ)^(α*j)⌉₊*n) t
           (f x₀/⌈(2:ℝ)^(α*j)⌉₊) (zl x₀ (ϑ₀/2^j)) (zl x₀ (ϑ₀/2^(j+1)))) ∧
         (zr x₀ (ϑ₀/2^(j+1)) < zr x₀ (ϑ₀/2^j) → Zoomed f F n (⌈(2:ℝ)^(α*j)⌉₊*n) t'
@@ -354,7 +351,19 @@ theorem outer_defect {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hκ : 
       ∫ w, (seg win f n x z w - seg win f n x y₁ w - seg win f n y₂ z w)^4
         ∂poissonSample (densLaw f) n ≤ C*(T^2*(y₂-y₁) + ℓ*T)^4
 
-theorem zone_variance (hr : Regular f) {x₀ : ℝ} (hx : CritAt f x₀) :
+/-- A moment of a statistic of the data in a zoomed part, for example of the defect. -/
+theorem Zoomed.moment (h : Zoomed f φ n n' t s c d) (hf : H1Density f) (hφ : H1Density φ)
+    {Φ : Batch → ℝ} (hΦ : Measurable[countField (Ico (t+s*c) (t+s*d))] Φ) {g : ℝ → ℝ}
+    (hg : Measurable g) : ∫ w, g (Φ (zoom t s w)) ∂poissonSample (densLaw f) n =
+      ∫ w, g (Φ w) ∂poissonSample (densLaw φ) n'
+
+/-- One step of the sum over the shells: A is the zone, B the next zone, L and R the two parts. -/
+theorem zone_step {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProbabilityMeasure P]
+    {A B L R : Ω → ℝ} (hA : MemLp A 2 P) (hB : MemLp B 2 P) (hL : MemLp L 2 P) (hR : MemLp R 2 P) :
+    √(Var[A; P]) ≤ √(Var[B; P]) + √(Var[L; P]) + √(Var[R; P]) +
+      √(∫ w, (A w - L w - B w - R w)^2 ∂P)
+
+theorem zone_variance (hr : Regular f) {x₀ α : ℝ} (hx : CritAt f x₀ α) :
     ∃ ϑ₁ : ℝ, 0 < ϑ₁ ∧ ∀ ϑ₀, 0 < ϑ₀ → ϑ₀ ≤ ϑ₁ → ∃ C : ℝ, ∀ J : ℕ, ∀ᶠ n : ℕ in atTop,
       ∀ win, IsWin win → Var[win f n (zl x₀ (ϑ₀/2^J)) (zr x₀ (ϑ₀/2^J));
         poissonSample (densLaw f) n] ≤ C*(ϑ₀/2^J)*n
@@ -425,4 +434,4 @@ Estimate: 1500 to 2500 lines after (b) [G]. Zeros of $f$ and poles of $f'$ are n
 
 ## 6. Recommendation
 
-(b) for all $\alpha>0$ is the next step with a good ratio. The case that matters, positive $C^2$ densities with $f''\ne0$ at the critical points, is not cheaper than the general one. Lemma 5 was the part with the largest risk, and it is proved in the scratch build. (c) adds only densities with critical points of infinite order or without regular growth of $f'$. I would not do it.
+(b) for all $\alpha>0$ is the next step with a good ratio. The case that matters, positive $C^2$ densities with $f''\ne0$ at the critical points, is not cheaper than the general one. Lemma 5 was the part with the largest risk, and it is proved in Lean. (c) adds only densities with critical points of infinite order or without regular growth of $f'$. I would not do it.

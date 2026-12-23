@@ -61,6 +61,11 @@ import CountClt
 #print axioms OracleCount.CLT.count_normal_tent
 #print axioms OracleCount.CLT.Sloped.kinked
 #print axioms OracleCount.CLT.kinked_of_pieces
+#print axioms OracleCount.CLT.exists_local_cutter
+#print axioms OracleCount.CLT.exists_local_cuts
+#print axioms OracleCount.CLT.Kinked.bumpy
+#print axioms OracleCount.CLT.bumpy_of_deriv
+#print axioms OracleCount.CLT.bumpy_cos
 #print axioms OracleCount.CLT.exists_grid_approx
 #print axioms OracleCount.CLT.flat_density
 #print axioms OracleCount.CLT.uniform_win

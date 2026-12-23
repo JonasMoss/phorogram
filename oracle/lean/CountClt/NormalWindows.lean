@@ -1,5 +1,6 @@
 module
 
+public import CountClt.LowerMean
 public import CountClt.NormalInput
 public import CountClt.NormalLimit
 public import CountClt.WindowClt
@@ -13,7 +14,8 @@ Section 8 of `oracle/notes/clt-lean.md`. The interval [0,1] is cut into 2k windo
 probability (`HalfGrid`). The median q is one of the cut points, for all k. The centred counts of
 the windows satisfy the hypotheses of the normal limit over windows (`HalfGrid.windows`). The count
 minus the sum over the windows has a small variance for a fixed sample size (`HalfGrid.near_iid`)
-and in the Poisson model (`HalfGrid.near_poisson`). -/
+and in the Poisson model (`HalfGrid.near_poisson`). `sd_cuts` is the step to a fixed sample size
+with two cuts in place of the median. It serves the densities whose median is a critical point. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology NNReal ENNReal
@@ -116,15 +118,15 @@ theorem memLp_iid (hX : MemLp X 4 (poissonSample μ n)) (hm : Measurable X) :
 
 /-- The variance of a local statistic at a fixed sample size. -/
 theorem local_var {A : Set ℝ} (hA : MeasurableSet A) (hp : μ.real A ≤ 1/2) (hn : 4 ≤ n)
-    (hX : Measurable[countField A] X) (h4 : MemLp X 4 (poissonSample μ n)) :
+    (hX : Measurable[countField A] X) (h2 : MemLp X 2 (poissonSample μ n)) :
     Var[fun x => X (draw n x); iidLaw μ n] ≤ 3*Var[X; poissonSample μ n] := by
   have hm : Measurable X := hX.mono (countField_le A) le_rfl
-  have h2 := four_two h4
+  have hc : AEStronglyMeasurable (fun x => X (draw n x)) (iidLaw μ n) :=
+    (hm.comp (measurable_draw n)).aestronglyMeasurable
   set m := ∫ v, X v ∂poissonSample μ n with hm'
-  have h3 := variance_sub_const (memLp_iid h4 hm).aestronglyMeasurable m
+  have h3 := variance_sub_const hc m
   rw [← h3]
-  refine (variance_le_expectation_sq
-    ((memLp_iid h4 hm).aestronglyMeasurable.sub aestronglyMeasurable_const)).trans ?_
+  refine (variance_le_expectation_sq (hc.sub aestronglyMeasurable_const)).trans ?_
   rw [variance_eq_integral hm.aemeasurable]
   have h5 : Measurable[countField A] fun w => (X w - m)^2 := by
     let _ : MeasurableSpace Batch := countField A
@@ -421,9 +423,9 @@ theorem near_iid (g : HalfGrid f q k p) (hf : Continuous f) (hd : H1Density f)
     let _ : MeasurableSpace Batch := countField (Ico q 1)
     exact Measurable.sub (hw.measurable hf hn0 hq.2) u2
   have v1 := local_var measurableSet_Ico
-    (by rw [densLaw_mass hd le_rfl hq.1.le hq.2.le, hq2]) hn f1 m1
+    (by rw [densLaw_mass hd le_rfl hq.1.le hq.2.le, hq2]) hn f1 (four_two m1)
   have v2 := local_var measurableSet_Ico
-    (by rw [densLaw_mass hd hq.1.le hq.2.le le_rfl, hq1]) hn f2 m2
+    (by rw [densLaw_mass hd hq.1.le hq.2.le le_rfl, hq1]) hn f2 (four_two m2)
   have iD := four_two (memLp_iid mD fD)
   have i1 := four_two (memLp_iid m1 (f1.mono (countField_le _) le_rfl))
   have i2 := four_two (memLp_iid m2 (f2.mono (countField_le _) le_rfl))
@@ -450,5 +452,81 @@ theorem near_iid (g : HalfGrid f q k p) (hf : Continuous f) (hd : H1Density f)
     linarith)
 
 end HalfGrid
+
+/-! ### Two cuts in place of the median -/
+
+/-- **The standard deviation at a fixed sample size with two cuts.** The points q₁ and q₂ cut [0,1]
+into parts of mass at most 1/2, the defects at q₁ and q₂ are small, and Sᵢ is a statistic of the
+data in part i. The standard deviation of the count minus S₁ + S₂ + S₃ is at most √3 times the sum
+of the three local ones in the Poisson model, up to ε√n. -/
+theorem sd_cuts (hf : Continuous f) (hd : H1Density f) [IsProbabilityMeasure (densLaw f)]
+    {q₁ q₂ : ℝ} (h0 : 0 < q₁) (h12 : q₁ < q₂) (h1 : q₂ < 1) (m1 : (∫ x in (0:ℝ)..q₁, f x) ≤ 1/2)
+    (m2 : (∫ x in q₁..q₂, f x) ≤ 1/2) (m3 : (∫ x in q₂..1, f x) ≤ 1/2)
+    (d1 : SmallDefect f 0 q₁ 1) (d2 : SmallDefect f q₁ q₂ 1) {ε : ℝ} (hε : 0 < ε) :
+    ∀ᶠ n : ℕ in atTop, ∀ win, IsWin win → ∀ S₁ S₂ S₃ : Batch → ℝ,
+      Measurable[countField (Ico 0 q₁)] S₁ → Measurable[countField (Ico q₁ q₂)] S₂ →
+      Measurable[countField (Ico q₂ 1)] S₃ → MemLp S₁ 2 (poissonSample (densLaw f) n) →
+      MemLp S₂ 2 (poissonSample (densLaw f) n) → MemLp S₃ 2 (poissonSample (densLaw f) n) →
+      √Var[fun X => win f n 0 1 (draw n X) - (S₁ (draw n X) + S₂ (draw n X) + S₃ (draw n X));
+          iidLaw (densLaw f) n] ≤
+        √3*(√Var[fun w => win f n 0 q₁ w - S₁ w; poissonSample (densLaw f) n] +
+          √Var[fun w => win f n q₁ q₂ w - S₂ w; poissonSample (densLaw f) n] +
+          √Var[fun w => win f n q₂ 1 w - S₃ w; poissonSample (densLaw f) n]) + ε*√n := by
+  filter_upwards [d1.iid hf (ε := (ε/2)^2) (by positivity),
+    d2.iid hf (ε := (ε/2)^2) (by positivity), eventually_ge_atTop 4]
+    with n b1 b2 hn win hw S₁ S₂ S₃ f1 f2 f3 l1 l2 l3
+  have hn0 : 0 < n := by omega
+  have two {X : Batch → ℝ} (hm : Measurable X) (hX : MemLp X 2 (poissonSample (densLaw f) n)) :
+      MemLp (fun x => X (draw n x)) 2 (iidLaw (densLaw f) n) := by
+    refine (memLp_two_iff_integrable_sq (hm.comp (measurable_draw n)).aestronglyMeasurable).mpr ?_
+    exact integrable_iid (X := fun w => X w ^ 2) hX.integrable_sq
+  -- one part
+  have part {u v : ℝ} (hu : 0 ≤ u) (huv : u < v) (hv : v ≤ 1) (hm : (∫ x in u..v, f x) ≤ 1/2)
+      {S : Batch → ℝ} (hS : Measurable[countField (Ico u v)] S)
+      (lS : MemLp S 2 (poissonSample (densLaw f) n)) :
+      MemLp (fun X => win f n u v (draw n X) - S (draw n X)) 2 (iidLaw (densLaw f) n) ∧
+      √Var[fun X => win f n u v (draw n X) - S (draw n X); iidLaw (densLaw f) n] ≤
+        √3*√Var[fun w => win f n u v w - S w; poissonSample (densLaw f) n] := by
+    have a1 : Measurable[countField (Ico u v)] fun w => win f n u v w - S w := by
+      let _ : MeasurableSpace Batch := countField (Ico u v)
+      exact Measurable.sub (hw.measurable hf hn0 huv) hS
+    have a2 : MemLp (fun w => win f n u v w - S w) 2 (poissonSample (densLaw f) n) :=
+      (four_two (hw.four hf hn0 huv)).sub lS
+    rw [← Real.sqrt_mul (by norm_num)]
+    exact ⟨two (a1.mono (countField_le _) le_rfl) a2,
+      Real.sqrt_le_sqrt (local_var (X := fun w => win f n u v w - S w) measurableSet_Ico
+        (by rwa [densLaw_mass hd hu huv.le hv]) hn a1 a2)⟩
+  -- one defect
+  have cut {x y z : ℝ} (h : ∫ X, cutDefect win f n x y z (draw n X) ^ 2 ∂iidLaw (densLaw f) n ≤
+      (ε/2)^2*n) : MemLp (fun X => cutDefect win f n x y z (draw n X)) 2 (iidLaw (densLaw f) n) ∧
+      √Var[fun X => cutDefect win f n x y z (draw n X); iidLaw (densLaw f) n] ≤ ε/2*√n := by
+    have a3 := two (cutDefect_meas (x := x) (y := y) (z := z) hw hf hn0)
+      (cutDefect_memLp hw hf hn0)
+    refine ⟨a3, (Real.sqrt_le_sqrt
+      ((variance_le_expectation_sq a3.aestronglyMeasurable).trans h)).trans (le_of_eq ?_)⟩
+    rw [Real.sqrt_mul (by positivity), Real.sqrt_sq (by positivity)]
+  obtain ⟨p1, p1'⟩ := part le_rfl h0 (h12.trans h1).le m1 f1 l1
+  obtain ⟨p2, p2'⟩ := part h0.le h12 h1.le m2 f2 l2
+  obtain ⟨p3, p3'⟩ := part (h0.trans h12).le h1 le_rfl m3 f3 l3
+  obtain ⟨c1, c1'⟩ := cut (b1 win hw)
+  obtain ⟨c2, c2'⟩ := cut (b2 win hw)
+  have e : (fun X => win f n 0 1 (draw n X) -
+      (S₁ (draw n X) + S₂ (draw n X) + S₃ (draw n X))) = fun X =>
+      (((cutDefect win f n 0 q₁ 1 (draw n X) + cutDefect win f n q₁ q₂ 1 (draw n X)) +
+        (win f n 0 q₁ (draw n X) - S₁ (draw n X))) +
+        (win f n q₁ q₂ (draw n X) - S₂ (draw n X))) +
+          (win f n q₂ 1 (draw n X) - S₃ (draw n X)) := by
+    funext X
+    simp only [cutDefect, seg_pos zero_lt_one, seg_pos h0, seg_pos (h12.trans h1), seg_pos h12,
+      seg_pos h1]
+    ring
+  rw [e]
+  have s1 := sd_add (((c1.add c2).add p1).add p2) p3
+  have s2 := sd_add ((c1.add c2).add p1) p2
+  have s3 := sd_add (c1.add c2) p1
+  have s4 := sd_add c1 c2
+  have s5 := s1.trans (add_le_add (s2.trans (add_le_add (s3.trans (add_le_add
+    (s4.trans (add_le_add c1' c2')) p1')) p2')) p3')
+  exact s5.trans (le_of_eq (by ring))
 
 end OracleCount.CLT

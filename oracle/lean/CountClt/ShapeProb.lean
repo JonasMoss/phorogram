@@ -223,11 +223,12 @@ def shapeMark (F : ℝ → ℝ) (Λ C₁ M ρ γ b : ℝ) (n : ℕ) (c d : ℝ) 
 
 /-- **Lemma 3.** The event uses the data in the block only and has probability at least q. The
 position x of the mark uses these data only and lies in the middle half. The path from x has the
-shape of `forced_knot`, and it is close to the target up to both ends of the block. -/
-theorem shape_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] [NullSingletonClass μ] {lo hi : ℝ}
-    (hμ : Steady μ lo hi) {Λ C₁ M ρ γ b : ℝ} (hΛ : 0 < Λ) (hC : 0 < C₁) (hM : 0 < M) (hρ : 0 < ρ)
+shape of `forced_knot`, and it is close to the target up to both ends of the block. The number q
+and the bound for n serve all laws between lo and hi. -/
+theorem shape_prob_unif {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) {Λ C₁ M ρ γ b : ℝ} (hΛ : 0 < Λ) (hC : 0 < C₁) (hM : 0 < M) (hρ : 0 < ρ)
     (hρ1 : ρ ≤ 1) (hγ : 0 < γ) (hb : 0 < b) :
-    ∃ q : ℝ, 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ c d, IsBlock n b c d →
+    ∃ q : ℝ, 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ (μ : Measure ℝ)
+      [IsProbabilityMeasure μ] [NullSingletonClass μ], Steady μ lo hi → ∀ c d, IsBlock n b c d →
       MeasurableSet[countField (Ico c d)] (shapeEvent (lawTime μ) Λ C₁ M ρ γ b n c d) ∧
       q ≤ (poissonSample μ n).real (shapeEvent (lawTime μ) Λ C₁ M ρ γ b n c d) ∧
       (∀ w w' : Batch, (∀ S, MeasurableSet S → S ⊆ Ico c d → countIn S w' = countIn S w) →
@@ -249,11 +250,11 @@ theorem shape_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] [NullSingletonCl
     exact div_le_div_of_nonneg_right (hlip s t) hΛ.le
   set j := min (1/2) (b/8)
   have hj : 0 < j := by positivity
-  obtain ⟨q, N, hq, h⟩ := curve_prob hμ hK hb (show 0 < γ/Λ by positivity) hj (min_le_right _ _)
+  obtain ⟨q, N, hq, h⟩ := curve_prob_unif hlo hhi hK hb (show 0 < γ/Λ by positivity) hj (min_le_right _ _)
   have h1 : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
   refine ⟨q, hq, ?_⟩
-  filter_upwards [h1.eventually_ge_atTop 1, h1.eventually_ge_atTop N] with n hT1 hN c d hB
+  filter_upwards [h1.eventually_ge_atTop 1, h1.eventually_ge_atTop N] with n hT1 hN μ _ _ hμ c d hB
   obtain ⟨hc, hd, hb1, hb2⟩ := hB
   have hn : (n:ℝ) = ((n:ℝ)^(1/3:ℝ))^3 := by
     rw [← Real.rpow_natCast, ← Real.rpow_mul n.cast_nonneg]; norm_num
@@ -275,7 +276,7 @@ theorem shape_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] [NullSingletonCl
   have hJ : strip T c d j ⊆ Ico c d := fun x hx => by
     obtain ⟨h3, h4⟩ := hmid x hx
     exact ⟨by linarith, by linarith⟩
-  refine ⟨markEvent_field hFc hg.cont hT hJ, h _ n T c d hg (by
+  refine ⟨markEvent_field hFc hg.cont hT hJ, h μ hμ _ n T c d hg (by
     rw [target_zero hM hρ, zero_div]) hpos hT hN hn hc hd hb1 hb2, fun w w' hw => ?_,
     fun w hw => ?_⟩
   · congr 1; ext x; exact isMark_congr hJ hw
@@ -293,6 +294,28 @@ theorem shape_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] [NullSingletonCl
     mark_close hΛ hT hFc hlip.cont hy h0 h1⟩
   have h5 : R/T < (d-c)/4 := by rw [div_lt_iff₀ hT]; linarith
   exact mark_shape hΛ hT hFc hC hM hρ hρ1 hγ hy hR (by linarith) (by linarith)
+
+/-- **Lemma 3** for one law. -/
+theorem shape_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] [NullSingletonClass μ] {lo hi : ℝ}
+    (hμ : Steady μ lo hi) {Λ C₁ M ρ γ b : ℝ} (hΛ : 0 < Λ) (hC : 0 < C₁) (hM : 0 < M) (hρ : 0 < ρ)
+    (hρ1 : ρ ≤ 1) (hγ : 0 < γ) (hb : 0 < b) :
+    ∃ q : ℝ, 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ c d, IsBlock n b c d →
+      MeasurableSet[countField (Ico c d)] (shapeEvent (lawTime μ) Λ C₁ M ρ γ b n c d) ∧
+      q ≤ (poissonSample μ n).real (shapeEvent (lawTime μ) Λ C₁ M ρ γ b n c d) ∧
+      (∀ w w' : Batch, (∀ S, MeasurableSet S → S ⊆ Ico c d → countIn S w' = countIn S w) →
+        shapeMark (lawTime μ) Λ C₁ M ρ γ b n c d w' =
+          shapeMark (lawTime μ) Λ C₁ M ρ γ b n c d w) ∧
+      ∀ w ∈ shapeEvent (lawTime μ) Λ C₁ M ρ γ b n c d,
+        let x := shapeMark (lawTime μ) Λ C₁ M ρ γ b n c d w
+        let L := pathL (lawTime μ) Λ n ((n:ℝ)^(1/3:ℝ)) w x
+        let U := pathU (lawTime μ) Λ n ((n:ℝ)^(1/3:ℝ)) w x
+        (3*c + d)/4 ≤ x ∧ x ≤ (c + 3*d)/4 ∧ countIn {x} w = 1 ∧
+        (∀ R, 2 ≤ R → R < b/4 → CountClt.Shape L U C₁ M R ρ γ) ∧
+        ∀ t, t ≠ 0 → c ≤ x + t/(n:ℝ)^(1/3:ℝ) →
+          (x + t/(n:ℝ)^(1/3:ℝ) ≤ d → target C₁ M ρ t ≤ L t ∧ L t ≤ target C₁ M ρ t + γ) ∧
+          (x + t/(n:ℝ)^(1/3:ℝ) < d → target C₁ M ρ t ≤ U t ∧ U t ≤ target C₁ M ρ t + γ) := by
+  obtain ⟨q, hq, h⟩ := shape_prob_unif hμ.pos hμ.hi_pos hΛ hC hM hρ hρ1 hγ hb
+  exact ⟨q, hq, h.mono fun n h => h μ hμ⟩
 
 /-- The densities of the class satisfy the hypothesis on the law. -/
 theorem Bounds.steady {f : ℝ → ℝ} {lo hi Λ : ℝ} (h : Bounds f lo hi Λ) (hf : Continuous f)
