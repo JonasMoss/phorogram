@@ -10,3 +10,5 @@ import Tolerance
 #print axioms OracleCount.Tolerance.bins_place_all
 #print axioms OracleCount.Tolerance.needed_small
 #print axioms OracleCount.Tolerance.few_bins_small
+#print axioms OracleCount.Tolerance.needed_small_order
+#print axioms OracleCount.Tolerance.needed_upper_at

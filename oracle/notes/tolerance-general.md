@@ -2,7 +2,7 @@
 
 $f$ is a density on $[0,1]$ with $f\in H^1$, not uniform. $L(B)=\int(H_B-f)^2$ is the loss of the histogram with partition $B$, and $L_*$ is the infimum over all partitions. $K_\tau$ is the least number of bins of a partition with $L\le L_*+\tau$. $T=n^{1/3}$. "With high probability" means with probability tending to one.
 
-**Status.** Paper proof, and a Lean proof of (L). A referee has confirmed (L), (U) and the remark on $Q=\infty$ ([report](../reviews/tolerance-general-referee.md)), and this version contains the repairs. The proof of (L) is the shorter one from section 7 of the report. It has been read by a second reader. Not simulated. (L) is formalized: `needed_small` in `Tolerance/Small.lean` (section 7). (U) is not. The case of linear $f$ is Theorem 1 of [tolerance.md](tolerance.md), by another method for the lower bound. The scale $\tau=\delta n^{-2/3}$ is formalized (`Tolerance/Needed.lean`).
+**Status.** Paper proof, and a Lean proof of (L) and of (U) in the form where the constant in (U) depends on the allowed probability of failure. A referee has confirmed (L), (U) and the remark on $Q=\infty$ ([report](../reviews/tolerance-general-referee.md)), and this version contains the repairs. The proof of (L) is the shorter one from section 7 of the report. It has been read by a second reader. Not simulated. (L) is formalized: `needed_small` in `Tolerance/Small.lean` (section 7). Both bounds together are `needed_small_order` in `Tolerance/Order.lean`. (U) as stated below, with one constant for all probabilities of failure, is not formalized. The case of linear $f$ is Theorem 1 of [tolerance.md](tolerance.md), by another method for the lower bound. The scale $\tau=\delta n^{-2/3}$ is formalized (`Tolerance/Needed.lean`).
 
 ## 1. Result
 
@@ -72,7 +72,7 @@ The first term is largest at $a_j=\nu^{1-\beta_0}$, where it is $\nu^{1/6+\beta_
 
 *Remark.* The step $\beta\mapsto\frac16+\frac\beta3$ can be repeated. Its fixed point is $\frac14$, and the last term allows the same range. So (b) holds for every $\beta<\frac14$. One step is enough here. The lower bound uses (b) for $\beta=\frac17$ only, so it uses only what is formalized.
 
-*Remark for Lean.* `rare_bernstein` and `boundary_rare` assume $\varepsilon^2\le\mu$. For an exponent above $\frac16$ the hypothesis has to be $\varepsilon\le\mu^{1-\beta}$, and the trivial case $\varepsilon>\mu^{1-\beta}$ has to be split off first.
+*Remark for Lean.* `rare_bernstein` and `boundary_rare` assume $\varepsilon^2\le\mu$. For an exponent above $\frac16$ the hypothesis has to be $\varepsilon\le\mu^{1-\beta}$, and the trivial case $\varepsilon>\mu^{1-\beta}$ has to be split off first. This is done in `wide_rare` (`Tolerance/RareAll.lean`) with $\beta=\frac{11}{50}$, from $\beta_0=\frac{33}{200}$ and $\varepsilon\le\mu^{39/50}$. The theorem itself still has the hypothesis $\varepsilon^2\le\mu$ only.
 
 ## 4. Lower bound
 
@@ -215,7 +215,7 @@ Take $r=\lceil2\log_2(1/\mu)\rceil+1$ and $\rho=C'r$ with a large $C'$. By Lemma
 
 If $\mu$ is fixed, Chebyshev's inequality gives $\sum Q_D^4\nu^{4\beta}\le C\frac Tb\mu^{4\beta}$ outside an event of probability $Cb\mu^{-8\beta}/T$. This tends to zero, also after the sum over $b$. $\square$
 
-**Remark.** The exponent in (b) matters only in the upper bound. There it has to exceed $\frac16$. The Lean theorem `visited_in` has the exponent $\frac18$, from $\beta<\frac16$ in Lemma 1(b). This is not enough if only $f'\in L^2$ is known.
+**Remark.** The exponent in (b) matters only in the upper bound. There it has to exceed $\frac16$. The Lean theorem `visited_in` has the exponent $\frac18$, from $\beta<\frac16$ in Lemma 1(b). This is not enough if only $f'\in L^2$ is known. The theorem `wide_visit` in `Tolerance/WideVisit.lean` has the exponent $\frac{17}{100}$, and this is enough.
 
 Let $f\ge\kappa>0$ on $[0,1]$ and $\Gamma=\int(f')^2$. Let $s=\tau_nn^{2/3}\le1$, and let $w=T2^{-i_0}$ be the largest number of this form with $w^{5/2}\le c_7s$. The constant $c_7\le1$ is chosen at the end. If $M_0$ is large then $w\ge T^{-2}$. Write $X=X_w$.
 
@@ -253,7 +253,7 @@ With an exponent $\beta$ in Lemma 8(b) the exponent of $2^m$ in (5.4) becomes $\
 
 If $f'$ is bounded then all cells of level $i_0$ are fine up to a constant, and Lemma 8(a) alone is enough.
 
-**Remark (mean and probability).** A bound for the mean of the number of visited cells gives $V\le C_\eta X$ with probability at least $1-\eta$. Then the constant in (U) depends on $\eta$. So one gets that $K_{\tau_n}(\tau_n/n)^{1/5}$ is bounded in probability. For (U) as stated one needs Lemma 8 with high probability, by Chebyshev's inequality for $\sum Q^4$, as in the proof above.
+**Remark (mean and probability).** A bound for the mean of the number of visited cells gives $V\le C_\eta X$ with probability at least $1-\eta$. Then the constant in (U) depends on $\eta$. So one gets that $K_{\tau_n}(\tau_n/n)^{1/5}$ is bounded in probability. For (U) as stated one needs Lemma 8 with high probability, by Chebyshev's inequality for $\sum Q^4$, as in the proof above. The Lean proof uses the mean, so its constant depends on $\eta$.
 
 ## 6. The table
 
@@ -311,6 +311,26 @@ The Lean proof differs from section 4 in five points.
 
 `PosDens` means $f\ge\text{const}>0$ on $[0,1]$. This is no loss for (U). It would be one for (L), but the proof of (L) does not use these two theorems.
 
-**New for (U).** For $f'\in L^p$ with $p>\frac83$: the cells of different size and the count, bounded in probability. For $p=2$ also Lemma 1(b) with an exponent above $\frac16$, in new files next to `GridH1/RarePower.lean` and `RareTube.lean`.
+**(U) is proved in Lean** with a constant that depends on the allowed probability of failure, for every density in $H^1$ with $f>0$ on $[0,1]$. The final theorem has both bounds. It is `needed_small_order` in `oracle/lean/Tolerance/Order.lean`, for $f$ not uniform:
 
-**Order.** First (U) for $f'\in L^p$ with $p>\frac83$, bounded in probability. Then $p=2$, and a constant that does not depend on the probability.
+> There is $c>0$ such that for every $\delta>0$ there is $K$ such that for all $\tau$ with $\tau_n>0$ for all $n$ and $n^{2/3}\tau_n\to0$, for all large $n$, with probability at least $1-\delta$,
+> $$c\min\{(n/\tau_n)^{1/5},n^{2/3}\}\le K_{\tau_n}\le K\min\{(n/\tau_n)^{1/5},n^{2/3}\}.$$
+
+The constant $c$ depends on $f$ only, and $K$ on $f$ and $\delta$. There is no lower limit for $\tau_n$. The upper bound alone (`needed_upper_at`) also holds for uniform $f$, for all $\tau$ with $0<\tau\le n^{-2/3}$, and from one $n$ on for all these $\tau$. The event depends on $\tau$.
+
+| Step | Files in `oracle/lean/Tolerance` | Main theorems |
+|---|---|---|
+| Lemma 1(b), exponent $\frac{11}{50}$ | `RareStep`, `RareTwice`, `RareEvent`, `RareAll` | `second_bernstein`, `wide_rare` |
+| Lemma 8(b), exponent $\frac{17}{100}$ | `WideWindow`, `WideGood`, `WideVisit` | `wide_good`, `wide_visit` |
+| Observations in the last cells | `TreeTally` | `tree_tally` |
+| The new partition | `CalmThin`, `CalmCells`, `CalmCount` | `calm_thin`, `rough_knots`, `thin_count` |
+| The means and the end | `CalmScales`, `CalmMean`, `Order` | `few_mean`, `needed_upper`, `needed_small_order` |
+
+The Lean proof of (U) differs from section 5 in four points.
+
+* The cells are dyadic in $x$, not in $y$. A cell of length $w$ is calm if $w\le h$ and $w^2\int(f')^2\le h^3$ over the cell. The share of the cells of depth $m$ that are not calm is at most $\min\{1,Ch^{-3}8^{-m}\}$.
+* Bins are merged as long as two adjacent bins lie in one calm cell. So each calm cell has at most two knots, and a new bin costs at most $h^3$ more. The knots are then counted by the visited cells that are not calm.
+* All depths are treated in the mean at once, and Markov's inequality is used one time at the end. There is no limit $m_0\to\infty$.
+* The length is $h=(\tau/(2s\sqrt T))^{2/5}$, where $s$ depends on $\delta$. The number of bins is at most $s\sqrt T\min\{h^{-1/2},n^{1/2}\}$. The second number gives the part $n^{2/3}$, so `budget_tight` is not needed.
+
+**Open in Lean.** One constant in (U) for all probabilities of failure. This needs Lemma 8 with high probability.

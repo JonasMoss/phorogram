@@ -2,6 +2,7 @@ module
 
 public import Tolerance.Needed
 public import Tolerance.Small
+public import Tolerance.Order
 
 /-! # The number of bins within a tolerance
 
@@ -17,4 +18,6 @@ the oracle loss, and G(l) is the limit of n^{2/3} times the least loss with at m
   have a deterministic density of bins.
 * `needed_small` (Small): for a tolerance τ far below n^{-2/3} the number of bins needed is at least
   of order min((n/τ)^{1/5}, n^{2/3}), and of order n^{2/3} for τ ≤ M n^{-7/3}. `few_bins_small`:
-  the same for every histogram within τ of the oracle. -/
+  the same for every histogram within τ of the oracle.
+* `needed_small_order` (Order): if also f > 0 on [0,1], the order min((n/τ)^{1/5}, n^{2/3}) is right
+  from both sides. The constant in the upper bound depends on the probability. -/
