@@ -6,10 +6,10 @@ import Mathlib.Tactic
 /-! # Stopping windows
 
 The indices 0,1,2,... are read in order. At the first index j with the event A j a window of M
-indices is opened, and the search goes on at j+M. If A j is known before j, and if ξ j belongs to the
-window and has mean at most one given the past, then the product of ξ over the opened windows has
-mean at most one (`stopProd_mean`). For the Poisson process the condition on the mean follows from
-independence (`region_mul`). -/
+indices is opened, and the search goes on at j+M. If A j is known before j, and if ξ j belongs to
+the window and has mean at most one given the past, then the product of ξ over the opened windows
+has mean at most one (`stopProd_mean`). For the Poisson process the condition on the mean follows
+from independence (`region_mul`). -/
 
 open MeasureTheory ProbabilityTheory Set
 open scoped ENNReal NNReal Classical
@@ -62,7 +62,8 @@ theorem stops_sep {k j i i' : ℕ} (hi : i ∈ stops A M k j ω) (hi' : i' ∈ s
     split at hi
     · next h1 =>
       rw [ite_eq_left h1] at hi'
-      rcases Finset.mem_insert.mp hi with rfl | hi <;> rcases Finset.mem_insert.mp hi' with rfl | hi'
+      rcases Finset.mem_insert.mp hi with rfl | hi <;>
+        rcases Finset.mem_insert.mp hi' with rfl | hi'
       · omega
       · exact (stops_mem hi').2
       · have := (stops_mem hi).2; omega

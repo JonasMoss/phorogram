@@ -8,3 +8,5 @@ import Tolerance
 #print axioms OracleCount.Tolerance.needL_top
 #print axioms OracleCount.Tolerance.budget_strict
 #print axioms OracleCount.Tolerance.bins_place_all
+#print axioms OracleCount.Tolerance.needed_small
+#print axioms OracleCount.Tolerance.few_bins_small

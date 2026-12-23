@@ -2,7 +2,7 @@
 
 $f$ is a density on $[0,1]$ with $f\in H^1$, not uniform. $L(B)=\int(H_B-f)^2$ is the loss of the histogram with partition $B$, and $L_*$ is the infimum over all partitions. $K_\tau$ is the least number of bins of a partition with $L\le L_*+\tau$. $T=n^{1/3}$. "With high probability" means with probability tending to one.
 
-**Status.** Paper proof. A referee has confirmed (L), (U) and the remark on $Q=\infty$ ([report](../reviews/tolerance-general-referee.md)), and this version contains the repairs. The proof of (L) is the shorter one from section 7 of the report. It has been read by a second reader. Not simulated. The Lean proof of (L) has been started (section 7). The case of linear $f$ is Theorem 1 of [tolerance.md](tolerance.md), by another method for the lower bound. The scale $\tau=\delta n^{-2/3}$ is formalized (`Tolerance/Needed.lean`).
+**Status.** Paper proof, and a Lean proof of (L). A referee has confirmed (L), (U) and the remark on $Q=\infty$ ([report](../reviews/tolerance-general-referee.md)), and this version contains the repairs. The proof of (L) is the shorter one from section 7 of the report. It has been read by a second reader. Not simulated. (L) is formalized: `needed_small` in `Tolerance/Small.lean` (section 7). (U) is not. The case of linear $f$ is Theorem 1 of [tolerance.md](tolerance.md), by another method for the lower bound. The scale $\tau=\delta n^{-2/3}$ is formalized (`Tolerance/Needed.lean`).
 
 ## 1. Result
 
@@ -268,7 +268,30 @@ For every $f\in H^1$ that is not uniform, with the upper bound in the second row
 
 ## 7. Lean
 
-**In Lean already.**
+**(L) is proved in Lean**, for every density in $H^1$ that is not uniform. The final theorem is `needed_small` in `oracle/lean/Tolerance/Small.lean`:
+
+> For every $M$ there is $c>0$ such that for all $\tau$ with $\tau_n>0$ for all $n$ and $n^{2/3}\tau_n\to0$, with probability tending to one, $K_{\tau_n}\ge c\min\{(n/\tau_n)^{1/5},n^{2/3}\}$, and $K_{\tau_n}\ge c\,n^{2/3}$ if $\tau_n\le Mn^{-7/3}$.
+
+The constant $c$ depends on $f$ and $M$ only. Neither the sequence nor the allowed probability of failure enters. $K_\tau$ is `leastBins f X τ`. The proof uses the standard axioms only.
+
+| Step | Files in `oracle/lean/Tolerance` | Main theorems |
+|---|---|---|
+| Lemma 2 | `Regions`, `Steep`, `Tube`, `Levels` | `steep_ups`, `tube_small`, `near_many` |
+| Lemma 3 | `NetSum`, `NetTree`, `NetCount`, `Net`, `NetFit` | `net_exists`, `net_fit` |
+| Fine mesh and good windows | `Regions`, `Levels` | `bad_set`, `good_near`, `spread_event` |
+| The pattern and Lemma 4 | `Stop`, `PoissonShift`, `Pattern`, `Union` | `stopProd_mean`, `pattern_exists`, `union_bound` |
+| Lemma 6 | `Local`, `Gain`, `Moves` | `gap_path`, `near_count`, `gain_windows`, `pattern_gain` |
+| Proof of (L) | `Windows`, `Step`, `Small` | `window_step`, `few_bins_small`, `needed_small` |
+
+The Lean proof differs from section 4 in five points.
+
+* Lemma 5 (rare time) and step 2 are not needed. `tube_small` bounds the up-crossings by the observations at a shifted level outside a small set, for all shifts and with one remainder.
+* The net is a countable family with weights of sum at most one. `dens_envelope` is applied to the weighted sum of the products of Lemma 4. So one variable with mean $O(\log n)$ serves all curves.
+* Instead of one interval $S$ there are finitely many intervals where $f>0$, and one of them has its share of the up-crossings.
+* The good windows come from finitely many pieces on which $f'$ is close to a constant in $L^1$, and from the maximal function, not from Lebesgue's theorem.
+* The window length need not be dyadic.
+
+**Library results from before (L).** The last column says where the note uses them. The Lean proof of (L) does not use all of them.
 
 | Name | What it says | Use |
 |---|---|---|
@@ -288,8 +311,6 @@ For every $f\in H^1$ that is not uniform, with the upper bound in the second row
 
 `PosDens` means $f\ge\text{const}>0$ on $[0,1]$. This is no loss for (U). It would be one for (L), but the proof of (L) does not use these two theorems.
 
-**New for (L).** The net (Lemma 3), the stopping windows (Lemma 4), the rare time (Lemma 5), Lemma 2 for one interval at a time, the good indices, the gain (Lemma 6), and the final proof. `dens_envelope` can carry the union bound. Apply it to $e^{-cX}$ times the sum over $V\in\mathcal F$ of the products $\Pi$, so that the mean is at most one. Then the bound has mean $O(\log n)$, and Markov's inequality gives $O(\log n/T)$.
-
 **New for (U).** For $f'\in L^p$ with $p>\frac83$: the cells of different size and the count, bounded in probability. For $p=2$ also Lemma 1(b) with an exponent above $\frac16$, in new files next to `GridH1/RarePower.lean` and `RareTube.lean`.
 
-**Order.** (L) first, for every $f$. Then (U) for $f'\in L^p$ with $p>\frac83$, bounded in probability. Then $p=2$, and a constant that does not depend on the probability.
+**Order.** First (U) for $f'\in L^p$ with $p>\frac83$, bounded in probability. Then $p=2$, and a constant that does not depend on the probability.

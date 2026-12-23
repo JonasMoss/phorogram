@@ -1,11 +1,12 @@
-# State and next steps: Lean proof of (L), `oracle/notes/tolerance-general.md`, section 4
-1. Done, no sorry: NetSum, NetTree, NetCount, Net (`net_exists`), Stop (`stopProd_mean`, `stops_sep`, `stops_cover`, `region_mul`), PoissonShift (`poisson_shift`), Pattern (`pattern_exists`, `countWt_*`, `patWt_*`), Tube (`tube_small`). Axioms were checked for `net_exists` only. The root file does not import these files yet.
-2. The note is consistent: second reading of section 7 of the report positive, shorter proof used for (L), repairs of section 9 made. Only its status line and section 7 need the state of the Lean proof.
-3. Simplification: `tube_small` treats the shifted levels bT and the small set at once. So Lemma 5 (rare time) and step 2 are not needed in Lean. The net has weights with sum at most 1 instead of a count, and covers all of [0,1].
-4. Next, Regions: `exists_steep`, a version of `exists_good` (Threshold/FewBins) with K, c, C chosen before ρ, and G inside K with |a p| ≥ c and Σ∫|f'-a p| ≤ ρ. Calm sets from `exists_rough` (measure ≤ 32ρ).
-   Fine cell j is good if there are p in G and y in the cell, y not in O_p, with the window from l_j inside p. The bad fine cells that meet G form a finite union s of intervals, chosen after n, of measure ≤ 32ρ + |G| 3h/lo. Use s in `tube_small`.
-5. Gain (Lemma 6): `Calm.near` gives NearSlope between the zeros in (y1,y2) and (y5,y6). Split at x in (y3,y4) with gap exactly -σν, then `Dens.gain_small`. Add up over disjoint windows (patterns: Threshold/Gain `gaining_length`, SharpCount/LowerReplace, LowerMoves, ContactGain).
-6. Union: apply `dens_envelope` (M=1) to Σ' i, W i · stopProd_i with countWt and with patWt, D_j(V): |Z(l_j) - √λ V| ≤ 3√λ. This gives log stopProd_i ≤ Z₀ + εX + root cost for all i at once, E Z₀ = O(log n).
-   Hence (observations near the gap) ≤ 2λν + Z₀ + εX, and log 2 · #patterns ≥ p₀ν/2 - Z₀ - εX. countWt has the exponent N - 2λ. `pattern_exists` needs √λ ≥ 1792.
-7. Small (final): pigeonhole over q in K, windows with knots ≤ θX+1, windows where U varies by more than √λ ≤ DT, then steps 3 to 5 of the note. Order of constants: K,c,p₀ → c₅ → C₆ → ε,θ → M₁, then η → ρ → G → δ,b₁ → n. Replace τ_n by max(τ_n, M₁ n^{-7/3}).
-8. Target: for nonuniform H1Density f, τ_n > 0 and τ_n n^{2/3} → 0, with high probability leastBins f X τ_n ≥ c min((n/τ_n)^{1/5}, n^{2/3}), and ≥ c n^{2/3} if τ_n ≤ M n^{-7/3}, c = c(f,M).
+# Lean proof of (L), `oracle/notes/tolerance-general.md`, section 4
+Finished, no sorry, standard axioms only. The final statement is `needed_small` in Small.lean. The root file `Tolerance.lean` still has to import `Tolerance.Small`.
+
+1. Net: NetSum, NetTree, NetCount, Net (`net_exists`), and NetFit (`net_fit`, the net for the fitted counts of a sample). The net has weights with sum at most 1 instead of a count.
+2. Poisson process: Stop (`stopProd_mean`, `region_mul`), PoissonShift, Pattern (`pattern_exists`, `countWt_mean`, `patWt_mean`), Union (`union_bound`, one variable with mean O(log n) for all curves of the net).
+3. Up-crossings: Regions (`exists_steep`, `bad_set`, `good_near`), Steep (`steep_ups`, a constant that depends on f only), Tube (`tube_small`), Levels (`near_many`, `spread_event`).
+4. One sample: Local (`gap_path`, `near_count`), Gain (`gain_windows`), Moves (`pattern_gain`).
+5. End: Windows (`good_set`, `many_patterns`), Step (`step_det`, `window_step`), Small (`few_bins_small`, `needed_small`).
+
+Differences from the note: the rare time (Lemma 5) and step 2 are not needed, since `tube_small` treats the shifted levels and the small set at once. The constant for the up-crossings in the steep pieces comes from `ups_lower`, `exists_steep` and `ups_piece` on one event of positive probability.
+
+Open: the upper bound (U).

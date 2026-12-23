@@ -1,6 +1,7 @@
 module
 
 public import Tolerance.Needed
+public import Tolerance.Small
 
 /-! # The number of bins within a tolerance
 
@@ -13,4 +14,7 @@ the oracle loss, and G(l) is the limit of n^{2/3} times the least loss with at m
   Q = ∫ |f'|^{2/3} f^{-1/6}, if Q is finite. `needL_slow`: if Q = ∞ it grows faster.
 * `budget_strict` (Budget): G is strictly decreasing and above its limit O.
 * `bins_place_all` (Budget): for every l, histograms with l n^{1/3} bins and nearly the least loss
-  have a deterministic density of bins. -/
+  have a deterministic density of bins.
+* `needed_small` (Small): for a tolerance τ far below n^{-2/3} the number of bins needed is at least
+  of order min((n/τ)^{1/5}, n^{2/3}), and of order n^{2/3} for τ ≤ M n^{-7/3}. `few_bins_small`:
+  the same for every histogram within τ of the oracle. -/
