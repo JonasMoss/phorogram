@@ -1,5 +1,7 @@
 # Three ways to sample a bin
 
+For uniform spatial locations see [the companion scale argument](typical-location.md).
+
 Working corollary for review. No Lean proof or priority claim. The count and
 contents inputs are [Theorems A and B upstream](https://github.com/JonasMoss/phorogram/blob/cff77b5/oracle/notes/sharp-count-lean.md).
 The question is about a fitted histogram held fixed when drawing a new point.
