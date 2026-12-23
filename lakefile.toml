@@ -80,3 +80,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "GridH1"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "AlmostSure"
+srcDir = "oracle/lean"
