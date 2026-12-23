@@ -50,7 +50,7 @@ Theorems 1 to 3 hold on $I=[0,\infty)$ and $I=\mathbb R$ too, with the same $C$ 
 
 * **Loss.** $n^{2/3}\,\mathbb EL_*\to C\int_I(f|f'|)^{2/3}$ for **every** density in $H^1(I)$. (`line_sharp_risk`, `half_sharp_risk`)
 * **A rule computed from the sample** has the same limit for **every** density in $H^1(I)$. It fits the histogram to a kernel estimate with a cross-validated width. (`line_cv_rule`, `half_cv_rule`)
-* **Number and contents of the bins.** The other two limits in 1 hold in probability if $f$ is monotone far out and $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. (`line_count_law`, `half_count_law`)
+* **Number and contents of the bins.** The other two limits in 1 hold in probability if $f$ is monotone far out and $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. (`line_count_law`, `half_law`)
 * **Threshold.** Theorem 3 holds if $f$ is monotone far out. (`line_threshold_iff`, `half_threshold_iff`)
 
 Weaker than on $[0,1]$: convergence in mean or in probability, not almost surely. The count is proved for the oracle only, not for the rule. Details are in [three-intervals.md](three-intervals.md).

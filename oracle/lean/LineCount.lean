@@ -1,6 +1,7 @@
 module
 
 public import LineCount.Main
+public import LineCount.Examples
 
 /-! # The sharp number of bins and the Borel law on the line and on [0,∞)
 
