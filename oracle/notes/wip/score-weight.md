@@ -2,7 +2,7 @@
 
 **Status.** `score_lower`, `score_attains`, `score_unique`, `score_order` of [menu-lean-contract.md](menu-lean-contract.md) are proved in Lean, with the definitions in `oracle/lean/ScoreWeight/Defs.lean`. No sorry, axioms propext, Classical.choice, Quot.sound. Root file `ScoreWeight.lean`, axiom check `ScoreWeightCheck.lean`. The paper proof is Theorem 11 in [score-knots.md](../score-knots.md).
 
-**What is assumed.** The first three need `PhiLaw c`: $\sqrt r(\varphi(r)-C)\to c$. The fourth needs `PhiOrder c₁ c₂`: $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for $r\ge1$. Both are hypotheses of the Lean theorems. Nothing in this library proves them.
+**What is assumed.** The first three need `PhiLaw c`: $\sqrt r(\varphi(r)-C)\to c$. The fourth needs `PhiOrder c₁ c₂`: $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for $r\ge1$. Both are hypotheses of the Lean theorems in this library. Both are now proved elsewhere: `PhiOrder` is `mesh_excess_order` in `MeshExcess`, and `PhiLaw c` for one $c>0$ is `phi_limit` in `PhiFinite/LawFinal.lean`, which also has the theorems without hypotheses.
 
 **A corrected definition.** At first `phi` in `PhiLaw` and `PhiOrder` meant `OracleCount.phi` (`H1Counts/Tree.lean`, now `H1Counts.phi`), not `GridGeneral.phi`, and `PhiLaw c` was false for every $c$. Now both definitions say `GridGeneral.phi`.
 

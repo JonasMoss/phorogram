@@ -93,7 +93,8 @@ R with |{r ≥ R} ∪ {|f'| ≥ R}| small; T (the variance and the end errors ar
 ## State and next steps
 
 * Finished. All files compile, no sorry, standard axioms only. No unfinished Lean code.
-* `Sharp.lean` has `PhiLaw c` as a hypothesis. It is proved in `notes/limit-constants.md`, not in Lean.
+* `Sharp.lean` has `PhiLaw c` as a hypothesis. It is proved in Lean in
+  `PhiFinite/LawFinal.lean`, which has `menu_sample_sharp` without hypotheses.
 * The root file `SampleMenu.lean` needs `public import SampleMenu.Sharp`.
 * Open: `menu_lower` with the same constant c for every finite set M. `PhiLaw` is only about equally
   spaced knots. Let φ_* be the least cost over all patterns (`notes/score-knots.md`, 2.2). It is

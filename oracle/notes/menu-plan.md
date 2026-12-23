@@ -13,7 +13,7 @@ Throughout $f\in H^1[0,1]$ is a density that is not uniform.
 | $\lambda$ large | $n^{-2/3}(O+\text{order }\lambda^{-1/2})$ | $\rho_s\propto f^{1/3}|f'|^{2/3}$, if (H) holds |
 | $G\gg T$ | $n^{-2/3}O$ | none to first order |
 
-(H) is the assumption $\sqrt r(\varphi(r)-C)\to c$ for some $c>0$.
+(H) is the assumption $\sqrt r(\varphi(r)-C)\to c$ for some $c>0$. It is now proved in Lean (`phi_limit` in `oracle/lean/PhiFinite/LawFinal.lean`).
 
 ## Work packages
 
