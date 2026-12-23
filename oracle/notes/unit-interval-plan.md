@@ -64,8 +64,8 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 1. Item 9 in Lean. The limit problem lives on $\mathbb Z$ with Gaussian weights. Forced sites cut it into finite pieces, so a central limit theorem for finitely many counts is enough.
 2. Item 10 in Lean for $\inf f>0$. The linear case is in `GridCounts`.
 3. *Open on paper.* The constant for $T\ll G\ll n^{3/4}$: is $m_G^\pm\sim c_*\,n^{4/15}G^{1/5}\int(f'^2/f)^{4/15}$? It needs $\psi(\theta)\theta^{-4/15}\to c_*$ as $\theta\to0$, then uniformity in $\theta$. The missing step is named in [grid-law.md, section 9](grid-law.md#9-quoted-heuristic-open): different fits must merge near a zero of the limit curve.
-4. *Open on paper.* The lower bound for $n^{3/4}\ll G\ll n^2$. The upper bound $n^{4/15}G^{1/5}$ is known for $m^-_G$, and exact computations follow the formula. At $G=n^2$ it meets $n^{2/3}$.
-5. *Open on paper.* A condition on the zeros of $f$ that replaces $\inf f>0$ in item 10. It cannot be dropped.
+4. For linear $f$ the order $n^{4/15}G^{1/5}$ of $m_G^-$ holds up to $G\asymp n^{8/9}$ ([grid-general.md](grid-general.md), Theorem D1). *Open on paper.* The order for $n^{8/9}\ll G\ll n^2$. The upper bound is known, and the lower bound is off by at most $n^{1/30}$ and a logarithm.
+5. Finitely many zeros of power type are allowed in item 10 ([grid-general.md](grid-general.md), Theorem D3). For powers $\alpha\ge2$ the range of $G$ is shorter. *Open on paper.* A sharp condition on the zeros. The condition cannot be dropped.
 6. Pilots on grids: the count of the fitted histogram when $f$ is replaced by a good pilot.
 
 ## 5. Rules
