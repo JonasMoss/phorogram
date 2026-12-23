@@ -55,3 +55,23 @@ g++ -O3 -march=native -fopenmp -std=c++17 phase.cpp -o "$out/tree"
 "$out/tree" 64 512 3600 8392 > "$out/long.csv"
 python phase_summary.py "$out/short.csv" "$out/medium.csv" "$out/long.csv" > brownian.csv
 ```
+
+## Paired test of log-periodic variation
+
+See [the experiment and midpoint comparison](../../notes/greedy-period.md). The main experiment uses overlapping Brownian paths with a randomly shifted set of eight phases. The independent nested check also varies mesh resolution within a replicate. The summary includes coefficients, Monte Carlo SEs, a joint two-sided Wald p-value, and a conservative 95% amplitude ceiling at each fixed design. The improvement column divides the estimated RMS coefficient SE for independent paths at each phase by the paired RMS SE. The midpoint calculation uses mpmath.
+
+```sh
+out=$(mktemp -d)
+export OMP_NUM_THREADS=4
+g++ -O3 -march=native -std=c++17 check_harmonics.cpp -o "$out/test" && "$out/test"
+g++ -O3 -march=native -std=c++17 -fopenmp harmonics.cpp -o "$out/harm"
+g++ -O3 -march=native -std=c++17 -fopenmp nested.cpp -o "$out/nested"
+"$out/harm" 32 512 16000 19129 > "$out/h32_512.csv"
+"$out/harm" 128 256 7000 70163 > "$out/h128_256.csv"
+"$out/harm" 64 1024 18000 96127 > "$out/h64_1024.csv"
+"$out/nested" 256 3000 54093 > "$out/hnested.csv"
+python analyze_harmonics.py "$out" > harmonics.csv
+python midpoint.py
+```
+
+Run `python harmonic_plot.py` after the summary to regenerate harmonics.png (requires Matplotlib).
