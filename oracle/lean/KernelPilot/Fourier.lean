@@ -15,15 +15,15 @@ namespace OracleCount
 abbrev L2C : Type := Lp (α := ℝ) ℂ 2 volume
 
 /-- The phase e^{2πi h ξ}. -/
-def phase (h ξ : ℝ) : ℂ := (Real.fourierChar (h * ξ) : ℂ)
+def shiftPhase (h ξ : ℝ) : ℂ := (Real.fourierChar (h * ξ) : ℂ)
 
-theorem phase_norm (h ξ : ℝ) : ‖phase h ξ‖ = 1 := Circle.norm_coe _
+theorem phase_norm (h ξ : ℝ) : ‖shiftPhase h ξ‖ = 1 := Circle.norm_coe _
 
-theorem phase_continuous (h : ℝ) : Continuous (phase h) := by
-  unfold phase
+theorem phase_continuous (h : ℝ) : Continuous (shiftPhase h) := by
+  unfold shiftPhase
   exact continuous_subtypeVal.comp (Real.continuous_fourierChar.comp (continuous_const.mul continuous_id))
 
-theorem phase_memLp (h : ℝ) (v : L2C) : MemLp (fun ξ => phase h ξ * v ξ) 2 volume := by
+theorem phase_memLp (h : ℝ) (v : L2C) : MemLp (fun ξ => shiftPhase h ξ * v ξ) 2 volume := by
   refine (Lp.memLp v).of_le ((phase_continuous h).aestronglyMeasurable.mul
     (Lp.memLp v).aestronglyMeasurable) (ae_of_all _ fun ξ => ?_)
   rw [norm_mul, phase_norm, one_mul]
@@ -87,15 +87,15 @@ theorem L2C.norm_sq (v : L2C) : ‖v‖ ^ 2 = ∫ x, ‖v x‖ ^ 2 := by
 
 /-- |e^{iθ} - 1| ≤ 2^{1-a} |θ|^a, by interpolation between the bounds 2 and |θ|. -/
 theorem phase_sub_one {a : ℝ} (ha : 0 ≤ a) (ha1 : a ≤ 1) (h ξ : ℝ) :
-    ‖phase h ξ - 1‖ ^ 2 ≤ 4 ^ (1 - a) * (2 * Real.pi) ^ (2 * a) * |h| ^ (2 * a) * |ξ| ^ (2 * a) := by
-  have e1 : ‖phase h ξ - 1‖ ≤ 2 := (norm_sub_le _ _).trans (by rw [phase_norm, norm_one]; norm_num)
-  have e2 : ‖phase h ξ - 1‖ ≤ 2 * Real.pi * |h| * |ξ| := by
+    ‖shiftPhase h ξ - 1‖ ^ 2 ≤ 4 ^ (1 - a) * (2 * Real.pi) ^ (2 * a) * |h| ^ (2 * a) * |ξ| ^ (2 * a) := by
+  have e1 : ‖shiftPhase h ξ - 1‖ ≤ 2 := (norm_sub_le _ _).trans (by rw [phase_norm, norm_one]; norm_num)
+  have e2 : ‖shiftPhase h ξ - 1‖ ≤ 2 * Real.pi * |h| * |ξ| := by
     have := Real.norm_exp_I_mul_ofReal_sub_one_le (x := 2 * Real.pi * (h * ξ))
-    rw [phase, Real.fourierChar_apply, mul_comm _ Complex.I]
+    rw [shiftPhase, Real.fourierChar_apply, mul_comm _ Complex.I]
     refine this.trans (le_of_eq ?_)
     rw [Real.norm_eq_abs, abs_mul, abs_of_pos Real.two_pi_pos, abs_mul]; ring
-  have h0 := norm_nonneg (phase h ξ - 1)
-  set m := ‖phase h ξ - 1‖
+  have h0 := norm_nonneg (shiftPhase h ξ - 1)
+  set m := ‖shiftPhase h ξ - 1‖
   have e3 : m ^ 2 = (m ^ 2) ^ (1 - a) * (m ^ 2) ^ a := by
     rw [← Real.rpow_add_of_nonneg (by positivity) (by linarith) ha, sub_add_cancel, Real.rpow_one]
   have e4 : (m ^ 2) ^ (1 - a) ≤ 4 ^ (1 - a) :=

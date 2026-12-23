@@ -1,0 +1,9 @@
+Spitzer check 1.1108376453569178 1.1108376453569175
+circle n 3 equal 0.28209479177387814 best random 0.2820947902070291
+circle n 4 equal 0.33006500308124853 best random 0.3300646809738338
+circle n 5 equal 0.36233864416835637 best random 0.3623380368659141
+line, gaps 2 least midpoint concavity 1.4234401463086854e-07
+line, gaps 3 least midpoint concavity 9.426461242245665e-06
+line, gaps 4 least midpoint concavity 8.069701885438096e-05
+circle 4 least midpoint concavity 1.431440271160156e-05
+circle 5 least midpoint concavity 6.715482153019092e-05
