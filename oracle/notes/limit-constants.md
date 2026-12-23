@@ -19,16 +19,16 @@ Both constants have a formula.
 | Uniform law for all curves (Lemmas 2 to 5) | proved here |
 | Thinning functional and local time (Lemmas 6 to 8) | proved here |
 | Local limit (Lemma 9) | proved here, with uniqueness quoted from mean-constant.md |
-| **Theorem P** | proved here. The proof in section 6 uses the quoted uniqueness. The second proof (section 6.1) does not. It is new and has not been refereed |
+| **Theorem P** | proved here. The proof in section 6 uses the quoted uniqueness. The second proof (section 6.1) does not. Refereed in the [second reading](../reviews/limit-constants-referee.md) |
 | $c_P=c^*\kappa_{\rm bin}$ | proved here, given mean-constant.md and the uniqueness |
 | Structure of the free optimum (Lemmas 10 to 13) | proved here |
 | Theorem H, lower half: $\liminf\ge2\gamma\beta$ | proved here, given the uniqueness |
 | Theorem H, upper half: $\limsup\le2\gamma\beta$ | proved here, given the uniqueness and section 4 of [mesh-excess.md](mesh-excess.md) with the changes listed in section 9 |
 | $\gamma=-\zeta(\frac12)/\sqrt{2\pi}$ | quoted from memory (Asmussen, Glynn, Pitman 1995). Not used |
-| Corollaries for menus, budgets and tolerances (section 14) | proved here, given Theorems P and H. Not refereed. All limits are taken after $n\to\infty$ |
+| Corollaries for menus, budgets and tolerances (section 14) | proved here, given Theorems P and H. Refereed. Corollaries B and C are in Lean with the limit of Theorem P as hypothesis ([PriceLaw](../lean/PriceLaw.lean)). All limits are taken after $n\to\infty$ |
 | Values $c^*\approx1.57$, $\kappa_{\rm bin}\approx0.54\pm0.03$, $c_P\approx0.84\pm0.05$, $c_H\approx0.15$ | numerical. The errors contain a guess for an extrapolation. The last value is rough |
 
-Everything is on paper, and nothing here is in Lean. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. This version contains the repairs R1 to R10 of the report. The repaired passages, section 6.1, section 14 and section 15 are newer than the report. No human has read it.
+Everything is on paper. In Lean are only Corollary A, 1 to 3, with (H) as hypothesis, and Corollaries B and C with the limit of Theorem P as hypothesis. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. The repairs R1 to R10 of the report are included. In a second reading it checked the repairs, section 6.1, section 14 and section 15.1 and found them correct. Its changes S1 to S5 and S7 are included. Lemmas 6 and 7 now have a new proof. The idea is from the second reading. The written form is newer and was not read again. Section 15.2 was not checked. No human has read this note.
 
 **Consequences** (section 14). Hypothesis (H) of [menu-plan.md](menu-plan.md) and `ScoreWeight` holds with $c=c_H$. So the score weight is the best density of a long menu, with excess $c_HJ^{3/2}\lambda^{-1/2}$. If $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$, and the least number of bins within $\delta n^{-2/3}$ of the oracle is about $5\cdot6^{-6/5}(c_PQ)^{6/5}\delta^{-1/5}n^{1/3}$ for small $\delta$. In all of them $n\to\infty$ comes first. They say nothing for a fixed sample size.
 
@@ -41,7 +41,7 @@ Everything is on paper, and nothing here is in Lean. The author has checked it o
 * **(Q3)** $0<\liminf$ in both theorems: bin-budget.md (3), mesh-excess.md Theorem 2 (in Lean). Used only for $c_P>0$, $c_H>0$. Also $\varphi(r)\to C$.
 * **(Q4)** For the upper half of H only: sections 3 and 4 of mesh-excess.md.
 * **(Q5)** Almost surely $W$ agrees with no $H^1$ function on a set of positive measure ([limit-theorem.md](limit-theorem.md), Proposition 5, step 4). For $c_P=c^*\kappa_{\rm bin}$ only: the description of $\kappa_{\rm bin}$ in MC.
-* Textbook facts: Freedman's inequality, the reflection principle, inverse local times, Denisov's decomposition at the maximum, Brownian motion has no points of increase (Dvoretzky, Erdős, Kakutani).
+* Textbook facts: Freedman's inequality, the reflection principle, Denisov's decomposition at the maximum, Brownian motion has no points of increase (Dvoretzky, Erdős, Kakutani).
 
 **Convention.** $C,K$ are constants that change from line to line. Suprema over curves are over uncountable sets. Where they are not measurable, the mean is an outer mean. Near-minimizers are chosen from partitions with rational inner knots, so they can be chosen measurably.
 
@@ -124,26 +124,38 @@ $$\frac1\ell\,\mathbb E\sup_{\int u'^2\le\Lambda\ell}|T_\tau(u)-T_{\tau_0}(u)|\l
 
 ## 4. The thinning functional
 
-**Lemma 6 (the constant $c^*$).** Let $B$ be a Brownian motion from $0$, $L$ its local time at $0$ (the occupation density), $\tau_\lambda=\inf\{t:L_t>\lambda\}$, and $g(\lambda)=\mathbb EM_1(Z(B)\cap[0,\tau_\lambda])$. Then $c^*=\lim g(\lambda)/\lambda$ exists, $|g(\lambda)-c^*\lambda|\le1$, and $0<c^*<\infty$.
+**Blocks.** For a closed set $Z$ in an interval $J$ let $M_J$ be $M_s(Z\cap J)$ between the first and the last point of $Z$ in $J$, and $0$ if there is none. Cut an interval into blocks $J$, and let $V$ be the number of blocks with a point of $Z$. Then
+$$\Bigl|M_s(Z)-\sum_JM_J\Bigr|\le2sV .\tag{4.1}$$
+For the upper bound join the optimal sets of the blocks. The bins between two of them are gaps of $Z$ and cost $s$ each. For the lower bound add to an optimal set the first and the last point of $Z$ in each block. These are at most $2V$ points of cost at most $s$ each, since one more knot in $Z$ lowers the cubes.
 
-*Proof.* If $p<q<p'$ are points of $Z$, then
-$$M_1(Z\cap[p,q])+M_1(Z\cap[q,p'])-1\le M_1(Z\cap[p,p'])\le M_1(Z\cap[p,q])+M_1(Z\cap[q,p']).\tag{4.1}$$
-Indeed one more knot in $Z$ costs at most the price $1$ and lowers the cubes. By the strong Markov property $g(\lambda+\mu)\le g(\lambda)+g(\mu)\le g(\lambda+\mu)+1$. So $g$ is subadditive and $g-1$ is superadditive.
+**Lemma 6 (the constant $c^*$).** Let $B$ be a Brownian motion from $x\sqrt N$, $N\ge1$, and let $\mathcal M_N=M_1(Z(B)\cap[0,N])$, computed between the first and the last zero in $[0,N]$, and $0$ if there is no zero. Put $m_N(x)=N^{-1/2}\mathbb E\mathcal M_N$ and $a_N=\int m_N(x)\,dx$. Then for $N\ge N_1\ge1$
+$$|m_N(x)-a_{N_1}h(x)|\le C\Bigl(N_1^{-1/2}+\Bigl(\frac{N_1}N\Bigr)^{1/2}\log\frac{2N}{N_1}\Bigr).\tag{S}$$
+$c^*=\lim a_N$ exists, $|a_N-c^*|\le CN^{-1/2}$, and $0<c^*<\infty$.
 
-*Finite.* As in (2.2), $M_1\le3$ times (one plus the number $V$ of visited unit intervals before $\tau_\lambda$). In the unit of time after the first visit of such an interval the local time grows by at least $1$ with a fixed probability. So $V$ has exponential tails, and $\mathbb EM_1^2<\infty$.
+*Proof. A first bound.* From $z$, the unit interval $[i,i+1]$ contains a zero with probability at most $C(1+i)^{-1/2}e^{-cz^2/(1+i)}$. As in (2.2) $\mathcal M_N$ is at most $3$ times the number of such intervals. So $m_N(x)\le Ce^{-cx^2}$, with constants that do not depend on $N$.
 
-*Positive.* A bin that contains $m\ge1$ gaps longer than $3$ costs at least $1+13.5(m-1)\ge m$. So $M_1$ is at least the number of gaps longer than $3$, with mean $\lambda\sqrt{2/3\pi}$. $\square$
+*Proof of (S).* First let $N=RN_1$ with an integer $R$. Put $y=x\sqrt R$, so the start is $y\sqrt{N_1}$. The number of blocks of length $N_1$ with a zero has mean at most $C\sqrt R$. By (4.1) with $s=1$ and the Markov property at the times $iN_1$
+$$\mathbb E\mathcal M_N=\sqrt{N_1}\sum_{i<R}\mathbb Em_{N_1}(y+\sqrt i\,g)+O(\sqrt R).$$
+Let $\psi=m_{N_1}-a_{N_1}h$. Then $\int\psi=0$, since $\int h=1$, and $|\psi|\le Ce^{-cx^2}$. With $\varphi_i$ the density of $N(0,i)$ and $|\varphi_i'|\le C/i$, for $i\ge1$
+$$|\mathbb E\psi(y+\sqrt i\,g)|=\Bigl|\int\psi(z)\bigl(\varphi_i(z-y)-\varphi_i(y)\bigr)dz\Bigr|\le\frac Ci\int|z\psi(z)|\,dz\le\frac Ci .$$
+And $\sum_{i<R}\mathbb Eh(y+\sqrt i\,g)=\sqrt R\,h(y/\sqrt R)=\sqrt R\,h(x)$ exactly, by (3.1) for $R$ parts. So
+$$\mathbb E\mathcal M_N=\sqrt{N_1}\bigl(a_{N_1}\sqrt R\,h(x)+O(1+\log R)\bigr)+O(\sqrt R).$$
+Divide by $\sqrt N=\sqrt{RN_1}$. If $N/N_1$ is not an integer, the last block is shorter. It changes both sides by $O(\sqrt{N_1})$ before the division.
 
-**Lemma 7 (one block).** Let $B$ start at $x\sqrt N$ and let $\mathcal M_N=M_1(Z(B)\cap[0,N])$, computed between the first and the last zero in $[0,N]$, and $0$ if there is no zero. Put $m_N(x)=N^{-1/2}\mathbb E\mathcal M_N$. Then $|m_N(x)-c^*h(x)|\le\varepsilon_Ne^{-|x|}$ with $\varepsilon_N\to0$.
+*The limit.* Take $x=0$ in (S) for two values $N_1,N_1'$ and let $N\to\infty$. So $|a_{N_1}-a_{N_1'}|\le C(N_1^{-1/2}+N_1'^{-1/2})$.
 
-*Proof.* Let $\lambda>0$, and cut at the inverse local times of $\lambda,2\lambda,\dots$. Let $M^{(j)}$ be the values of the full pieces and $n=\lfloor L_N/\lambda\rfloor$. By (4.1), if there is a zero,
-$$\Bigl|\mathcal M_N-\sum_{j\le n+1}M^{(j)}\Bigr|\le M^{(n+1)}+n+2 .$$
-$n+1$ is a stopping time for the independent pieces. By Wald's identity the sum has conditional mean $g(\lambda)\mathbb E(n+1)$, and $\mathbb EM^{(n+1)}\le(\mathbb E\sum_{j\le n+1}(M^{(j)})^2)^{1/2}\le C_\lambda(\mathbb E(n+1))^{1/2}$. Here $\mathbb E(n+1)\le C\sqrt N/\lambda+1$, given the first zero. Also $\mathbb E_{x\sqrt N}L_N=\sqrt Nh(x)$. So $|m_N(x)-c^*h(x)|\le\mathbb P(\text{a zero})(C/\lambda+C_\lambda N^{-1/4})$, and $\mathbb P(\text{a zero})\le2e^{-x^2/2}$. Take $\lambda\to\infty$ slowly. $\square$
+*Positive.* A bin that contains $m\ge1$ gaps longer than $3$ costs at least $1+13.5(m-1)\ge m$. So $\mathcal M_N$ is at least the number of gaps longer than $3$. From $0$, a zero in $[i,i+1]$ followed by a gap of length between $3$ and $6$ has probability at least $ci^{-1/2}$. So $m_N(0)\ge c$, and $c^*h(0)=\lim m_N(0)>0$. $\square$
+
+*Remark (local time).* $c^*$ is the cost of thinning per unit of local time. Let $g(\lambda)$ be the mean of $M_1$ for the zeros before the local time at $0$ exceeds $\lambda$. Cutting at a zero changes $M_1$ by at most $1$. So $|g(\lambda+\mu)-g(\lambda)-g(\mu)|\le1$ and $g(\lambda)=c'\lambda+O(1)$. Cut $[0,N]$ at the inverse local times of $\lambda,2\lambda,\dots$ and use Wald's identity. This gives $\mathbb E_0\mathcal M_N=(c'+o(1))\,\mathbb E_0L_N$, and $\mathbb E_0L_N=\sqrt Nh(0)$. So $c'=c^*$. This is used only for the simulation in section 10.
+
+**Lemma 7 (one block).** $|m_N(x)-c^*h(x)|\le\varepsilon_Ne^{-|x|}$ with $\varepsilon_N\le CN^{-1/8}(\log2N)^{1/2}$.
+
+*Proof.* (S) with $N_1=\sqrt N$ and Lemma 6 give the bound $CN^{-1/4}\log2N$ without the factor $e^{-|x|}$. Both functions are also at most $Ce^{-cx^2}$. Take the geometric mean. $\square$
 
 **Lemma 8 (thinning for all curves).** Let $\sigma=s^{1/3}$. For $N_0\ge1$ let $N\in[N_0,4N_0)$ be such that $\tau=N\sigma$ is a power of $4$. For a curve $u$ on $[0,\ell]$ let $Z$ be the zero set of $W-u$ together with $0,\ell$. For every $\Lambda$ there are $\omega(N_0)\to0$ and $\omega(N_0,\sigma)$ with $\omega(N_0,\sigma)\to0$ as $\sigma\to0$, for all large $\ell$, such that
 $$\frac1\ell\,\mathbb E\sup_{\int u'^2\le\Lambda\ell}\bigl|\sigma^{-5/2}M_s(Z)-c^*T_\tau(u)\bigr|\le\omega(N_0)+\omega(N_0,\sigma).$$
 
-*Proof. Step 1 (blocks).* Let $M_J$ be $M_s(Z\cap J)$ between the first and the last zero in the block $J$, and $0$ if there is none. Let $V$ be the number of blocks with a point of $Z$. Then $|M_s(Z)-\sum_JM_J|\le2sV$. For the upper bound join the optimal sets of the blocks. The bins between two of them are gaps of $Z$ and cost at most $s$. ($Z$ contains $0$ and $\ell$, and the zero set of $W-u$ need not. This changes $M_J$ in at most two blocks, by at most $C_Ns$ each. After division by $\ell$ it vanishes.) For the lower bound add to an optimal set the first and the last point of $Z$ in each block, at most $2V$ points of cost at most $s$ each. By Lemma 5, $\sigma^{-5/2}sV=N^{-1/2}\sqrt\tau V$ has mean at most $C_\Lambda N_0^{-1/2}\ell$.
+*Proof. Step 1 (blocks).* Use (4.1) for the blocks $J$ of length $\tau$. ($Z$ contains $0$ and $\ell$, and the zero set of $W-u$ need not. This changes $M_J$ in at most two blocks, by at most $C_Ns$ each. After division by $\ell$ it vanishes.) By Lemma 5, $\sigma^{-5/2}sV=N^{-1/2}\sqrt\tau V$ has mean at most $C_\Lambda N_0^{-1/2}\ell$.
 
 *Step 2 (constant level).* $M_J\le s(1+N^3/12)$. By scaling $\mathbb E[\sigma^{-5/2}M_J(W-y)|\mathcal F_{t_J}]=\sqrt\tau\,m_N(x)$, $x=(W(t_J)-y)/\sqrt\tau$. So $D_J(y)=\sigma^{-5/2}M_J(W-y)-\sqrt\tau\,m_N(x)$ satisfies (i) and (ii) of Lemma 2 with $B=C_N$. By Lemma 4 it is enough to work on $[0,1]$ with $u\in\mathcal U$ and to let $\tau\to0$. For fixed $\delta$ the bound of Lemma 2 tends to $0$. By Lemma 7 and (3.2), $\sum_J\sqrt\tau m_N$ differs from $c^*T_\tau$ by at most $C\varepsilon_NS_\tau$. Passing from $v_u$ to $u$ in $T_\tau$ costs $C\delta S_\tau$. Bad leaves cost at most $C_N\delta^{-2}\sqrt\tau\to0$.
 
@@ -197,15 +209,19 @@ $W-u_0$ and $W-c_0$ have the same zero set $K_0$. If $W=u_0$ at a point $x$ insi
 
 This proof uses Lemmas 1 to 8 and (Q2), (Q3). It does not use Lemma 9 or (Q1). It gives the limit but not the formula. The idea is to use *one* curve for two prices.
 
-Let $A(s)=s^{-5/6}(P(s)-C)$ and $0<s'<s\le1$. Let $K'$ minimize $F+s'|K|$ on $[0,\ell]$ up to $1$. Let $c'=c_{K'}$ and $Z'=Z(W-c')$.
+Let $A(s)=s^{-5/6}(P(s)-C)$ and $0<s'<s\le1$. Let $N_0\ge1$ and let $s$ be so small that $4N_0\sigma\le1$. Then all blocks below have length at most $1$, as Lemma 8 needs. Let $K'$ minimize $F+s'|K|$ on $[0,\ell]$ up to $1$. Let $c'=c_{K'}$ and $Z'=Z(W-c')$.
 
 *Price $s$ from above.* Lemma 1(a) holds for every $K_0$ if $\eta=F(K_0)-\inf F$. For $K_0=K'$ it says $\inf(F+s|K|)\le F(K')+M_s(Z')$. Also $F(K')\le\inf(F+s'|K|)+1$. So
 $$P(s)-C\le P(s')-C+\liminf_\ell\tfrac1\ell\mathbb EM_s(Z').$$
 *Price $s'$ from below.* Lemma 1(b) for $K'$ gives $\limsup_\ell\frac1\ell\mathbb EM_{s'}(Z')\le P(s')-C$.
 
-*Comparison along the curve $c'$.* Its energy is at most $4\ell$ outside an event of small probability, as in the proof above. Lemma 8 holds for all such curves at once. Use it for $c'$ with the price $s$ and with the price $s'$, with the same $N_0$. The two blocks are $\tau=N\sigma$ and $\tau'=N'\sigma'$, and by Lemma 5 $T_\tau$ and $T_{\tau'}$ differ by at most $C\max(\tau,\tau')^{1/20}\ell$ in the mean. The term $c^*T$ cancels. So
+*The exceptional event.* Let $E$ be the event that the energy of $c'$ exceeds $4\ell$. The energy is at most $\sum_{i\le\ell}(\frac1{12}+(W(i)-W(i-1))^2+s')+1$, with mean at most $2.1\ell+1$. So $\mathbb P(E)\to0$ as $\ell\to\infty$. By (2.2), for $\varsigma=s$ and for $\varsigma=s'$,
+$$\frac{\varsigma^{-5/6}}\ell\,\mathbb E[M_\varsigma(Z')1_E]\le3\Bigl(\varsigma^{-1/6}+\frac{\varsigma^{1/6}}\ell\Bigr)\mathbb P(E)\to0\qquad(\ell\to\infty).$$
+This is not uniform in $s'$. It need not be, since $\ell\to\infty$ is taken first, for fixed $s$ and $s'$. The same holds for $\frac1\ell\mathbb E[T_\tau1_E]\le\tau^{-1/2}\mathbb P(E)$.
+
+*Comparison along the curve $c'$.* Outside $E$ Lemma 8 holds for all such curves at once. Use it for $c'$ with the price $s$ and with the price $s'$, with the same $N_0$. The two blocks are $\tau=N\sigma$ and $\tau'=N'\sigma'$, with $N,N'\in[N_0,4N_0)$. In general $N\ne N'$. This does no harm, because $\omega(N_0)$ is a supremum over all $N\in[N_0,4N_0)$. $\tau$ is the least power of $4$ that is at least $N_0\sigma$, so $\tau'\le\tau$. By Lemma 5 $T_\tau$ and $T_{\tau'}$ differ by at most $C\tau^{1/20}\ell$ in the mean. The term $c^*T$ cancels. So
 $$\limsup_\ell\frac1\ell\bigl|s^{-5/6}\mathbb EM_s(Z')-s'^{-5/6}\mathbb EM_{s'}(Z')\bigr|\le e(s),\qquad e(s)=2\omega(N_0)+2\sup_{\rho\le\sigma}\omega(N_0,\rho)+C(N_0\sigma)^{1/20} .$$
-$e(s)$ does not depend on $s'$, and $e(s)\to0$ as $s\to0$ if $N_0=N_0(s)\to\infty$ slowly. The three steps together give
+The error at the price $s'$ is $\omega(N_0)+\omega(N_0,\sigma')$ with $\sigma'<\sigma$. So $e(s)$ does not depend on $s'$, and $e(s)\to0$ as $s\to0$ if $N_0=N_0(s)\to\infty$ slowly. The three steps together give
 $$A(s)\le\Bigl(1+\Bigl(\frac{s'}s\Bigr)^{5/6}\Bigr)A(s')+e(s)\qquad(0<s'<s).\tag{6.1}$$
 By (3) of bin-budget.md $A$ is bounded on $(0,1]$. Fix $s$ and let $s'\to0$ along a sequence on which $A(s')\to\liminf A$. Then $A(s)\le\liminf_0A+e(s)$. Now let $s\to0$: $\limsup_0A\le\liminf_0A$. The limit is positive by (Q3). $\square$
 
@@ -388,6 +404,7 @@ Points where I tried to break it.
 * **Circularity in Lemma 3.** The bound at $\tau/4$ uses $S_w$ for $w\ge\tau$ and $S_{\tau/4}$ with a factor $C\tau^{1/20}$, which is absorbed for small $\tau$. $S_{\tau/4}\le2\tau^{-1/2}$ is finite, so this is allowed.
 * **Small bins at all scales.** In P they are inside $M_s$ and $c^*$. In Lemma 4 the energy may concentrate. Hölder's inequality with fourth moments gives the factor $2^{-i/2}$.
 * **Order of limits in P.** First $\ell\to\infty$, then $s\to0$ for fixed $N_0,\tau_0$, then $N_0\to\infty$, $\tau_0\to0$. $\omega(N_0)$ does not depend on $\tau_0$.
+* **Lemmas 6 and 7, order.** (S) uses (4.1), which is a statement about one closed set, and Gaussian densities at fixed times. It does not use Lemma 8. The constants in the bound for $m_N$ do not depend on $N$. So $N_1\to\infty$ with $N$ is allowed.
 * **$Z$ may be larger than $K_s$ or not null.** The proof of Lemma 1(b) does not need that $Z$ is null.
 * **Ties at block ends.** A zero of $W-u$ at a grid point belongs to two blocks. This changes $M_s$ by no more than Step 1 allows.
 * **The chord curve against the parabolic curve.** Only for the formula with $\kappa_{\rm bin}$ are both needed. They have the same zero set.
@@ -408,14 +425,14 @@ Points where I tried to break it.
 
 ## 13. What remains open
 
-* A second reader for section 6.1, section 14 and the repaired passages.
+* A second reader for the new proof of Lemmas 6 and 7, for section 15.2, and for the [plan for Lean](price-law-lean.md).
 * Rates of convergence. The heuristic next term in H is of relative order $r^{-1/8}$. For P the candidate is the isolated contacts of section 10: a positive term of order $s^{1/6}$ times their number per unit length, which still grows in the range of the simulation.
 * Good values of $\beta$ and $c_H$, and better ones of $\kappa_{\rm bin}$ and $c_P$.
 * M10 of menu-plan.md, where $G/T\to\infty$ together with $n$. Theorem H does not give it.
 
 ## 14. Corollaries
 
-$f\in H^1[0,1]$ is a density that is not uniform, $T=n^{1/3}$ and $O=C\int(f|f'|)^{2/3}$. The referee confirmed the constant in Corollary B and that Theorem H is (H). The proofs below, and part 4 of Corollary A, were not refereed.
+$f\in H^1[0,1]$ is a density that is not uniform, $T=n^{1/3}$ and $O=C\int(f|f'|)^{2/3}$. The referee read this section in the second reading and confirms it. The gap S4 in part 4 of Corollary A is closed here. Corollaries B and C are in Lean with the limit of Theorem P as hypothesis: `few_limit`, `few_shape` and `needed_limit` in [PriceLaw](../lean/PriceLaw.lean).
 
 ### 14.1 The best long menu
 
@@ -434,7 +451,7 @@ with $g(x)=0$ only for $x=1$. Integrate and use $\int\rho\le1$.
 
 For 4 let $\kappa<c_H$. There is $M$ with $\varphi(r)-C\ge\kappa(r+M)^{-1/2}$ for all $r>0$ (`PhiLaw.low`). Let $D_m=\{\theta\le m\}$ and $\tilde\rho=\rho_\lambda+M\theta/\lambda$. Then by (14.1) on $D_m$
 $$\sqrt\lambda\,(R(\lambda,\rho_\lambda)-O)\ge\kappa\int_{D_m}b\tilde\rho^{-1/2}\ge\kappa J^{3/2}\Bigl(\tfrac32\int_{D_m}\rho_s+\int_{D_m}\rho_sg(\tilde\rho/\rho_s)-\tfrac12-\frac{Mm}{2\lambda}\Bigr).$$
-So $\limsup_\lambda\int_{D_m}\rho_sg(\tilde\rho/\rho_s)\le\frac{c_H}\kappa-1+\frac32\int_{D_m^c}\rho_s$. Here $\tilde\rho$ depends on $\kappa$ through $M$, but $\tilde\rho-\rho_\lambda\to0$ uniformly on $D_m$. $g$ is bounded below by a positive number away from $1$. So for each $\epsilon>0$ and $m_0\le m$ the $\rho_s$-measure of $D_{m_0}\cap\{|\rho_\lambda/\rho_s-1|>\epsilon\}$ has an upper limit of at most $C_\epsilon(\frac{c_H}\kappa-1+\frac32\int_{D_m^c}\rho_s)$. Let $\kappa\to c_H$ and $m\to\infty$, then $m_0\to\infty$. So $\rho_\lambda\to\rho_s$ in measure on $\{\rho_s>0\}$. Since $\int\rho_s=1\ge\int\rho_\lambda$, this gives $L^1$ (Scheffé). $\square$
+So $\limsup_\lambda\int_{D_m}\rho_sg(\tilde\rho/\rho_s)\le\frac{c_H}\kappa-1+\frac32\int_{D_m^c}\rho_s$. Here $\tilde\rho$ depends on $\kappa$ through $M$, but $\tilde\rho-\rho_\lambda\to0$ uniformly on $D_m$. So for each $\nu>0$ the quotients $\tilde\rho/\rho_s$ and $\rho_\lambda/\rho_s$ have a difference that tends to $0$ uniformly on $D_m\cap\{\rho_s\ge\nu\}$. $g$ is bounded below by a positive number away from $1$. So for each $\epsilon>0$ and $m_0\le m$ the $\rho_s$-measure of $D_{m_0}\cap\{\rho_s\ge\nu\}\cap\{|\rho_\lambda/\rho_s-1|>\epsilon\}$ has an upper limit of at most $C_\epsilon(\frac{c_H}\kappa-1+\frac32\int_{D_m^c}\rho_s)$. The set $\{\rho_s<\nu\}$, which was left out, has $\rho_s$-measure at most $\nu$. Let $\kappa\to c_H$ and $m\to\infty$, then $m_0\to\infty$ and $\nu\to0$. So $\rho_\lambda\to\rho_s$ in measure on $\{\rho_s>0\}$. Since $\int\rho_s=1\ge\int\rho_\lambda$, this gives $L^1$ (Scheffé). $\square$
 
 ### 14.2 Few bins
 
@@ -473,26 +490,22 @@ With $c_P\approx0.84\pm0.05$ the constant is $(0.47\pm0.04)\,Q^{6/5}$. If $Q=\in
 
 ## 15. What Lean would need
 
-Nothing in this note is in Lean. In Lean already are the *orders* (`priceP_order`, `mesh_excess_order`) and Corollary A, 1 to 3, with (H) as hypothesis. The uniqueness of the ground state is not in Lean. It needs a Brownian path on the line, closed random sets and an almost sure statement. Mathlib has the definition of a Brownian motion here (`IsBrownianReal`), but I found no proof that one exists.
+Theorems P and H are not in Lean. In Lean are the *orders* (`priceP_order`, `mesh_excess_order`), Corollary A, 1 to 3, with (H) as hypothesis, and Corollaries B and C with `PriceLaw c` as hypothesis. The uniqueness of the ground state is not in Lean. It needs a Brownian path on the line, closed random sets and an almost sure statement. Mathlib has the definition of a Brownian motion here (`IsBrownianReal`), but I found no proof that one exists.
 
 The line numbers below are guesses for finished Lean. The plan for `Budget` guessed 3200 lines, and the folder has 7339. I have tried to include such a factor.
 
 ### 15.1 Theorem P: no uniqueness is needed
 
-Section 6.1 avoids the ground state, the local limit, and any compactness. It does not even need uniqueness of the local time along subsequences. The same curve serves for both prices, so its unknown local time cancels. Rigidity is not needed either. All statements are about finite Gaussian chains, with the mesh width $d\to0$ first for fixed prices.
+Section 6.1 avoids the ground state, the local limit, and any compactness. It does not even need uniqueness of the local time along subsequences. The same curve serves for both prices, so its unknown local time cancels. Rigidity is not needed either. All statements are about finite Gaussian chains.
 
-| | Part | Lines | Risk |
-|---|---|--:|---|
-| P1 | Lemma 1 on a mesh. Zeros of $W-c$ become sign changes, with an error that vanishes as $d\to0$ for fixed $s$ | 700 | medium |
-| P2 | $M_s$, (4.1), the constant $c^*$, Lemma 7 without inverse local times. On a mesh $\mathbb E\lvert x+S\rvert-\lvert x\rvert$ is still exactly the mean of a sum of local terms (compare `Count/Tanaka`) | 1200 | high |
-| P3 | Lemma 2 for general functionals: leaves, lists, tail bound for one list. Models are `Count/ListedTail`, `Count/Entropy`, `Count/Bernstein`, which treat Poisson sign tests | 1200 | high |
-| P4 | Lemmas 3 to 5 | 900 | medium |
-| P5 | Lemma 8 with (4.2) | 900 | medium |
-| P6 | (6.1) and the limit | 400 | low |
+The complete proof on a fixed mesh, with a table of lemmas, is in [price-law-lean.md](price-law-lean.md). Its estimate is about 4800 lines. The riskiest part is the bound for one scale, the analogue of Lemma 2. It differs from this note in the following points.
 
-The sum is about 5300 lines. I would expect between 4500 and 7500. The formula $c_P=c^*\kappa_{\rm bin}$ is not included. Lean has the constant $\kappa$ of the bin count, but it is defined through the parabolic curve, and here the chord curve appears.
+* *Two meshes.* On a mesh of width $d$ the constant of the blocks depends on $d/\sigma$. If both prices use the same mesh, they have the constants $a_N(d/\sigma)$ and $a_N(d/\sigma')$. Then one must also show that $a_N(\rho)$ has a limit as $\rho\to0$. The plan avoids this. It takes $s=n^3s'$, the mesh $d$ for $s'$ and the mesh $nd$ for $s$. The two constants are then the same number. Other pairs of prices follow, since $P$ is increasing.
+* *Lemmas 6 and 7.* Only the comparison of $m_N$ with a multiple of $h$ is needed, not the limit $c^*$.
+* *No Lemma 4 and no moments.* The work is on $[0,\ell]$ directly. $\ell\to\infty$ comes first, for a fixed mesh and fixed prices. So there are finitely many scales, and each fails with a probability that tends to $0$. The levels are taken relative to the path at the start of a leaf.
+* *No Freedman inequality.* The functionals are nonnegative and bounded, and an elementary exponential bound is enough.
 
-*A cheap first step.* State `PriceLaw c`: $s^{-5/6}(P(s)-C)\to c$ as a hypothesis, and prove Corollaries B and C from it, as `ScoreWeight` does for (H). About 400 lines, low risk. Corollary A, part 4, is about 200 lines more.
+The hypothesis `PriceLaw c` and Corollaries B and C are done, in [PriceLaw](../lean/PriceLaw.lean). Corollary A, part 4, would need about 200 lines.
 
 ### 15.2 The lower half of Theorem H: rigidity can replace the ground state
 
@@ -519,4 +532,4 @@ The sum is about 4300 lines. I would expect between 4000 and 7000.
 
 *This half alone gives no limit.* It is an explicit lower bound. (H) needs also the upper half. That half uses Lemma 12, whose proof varies the height of the path for the exact ground state, and section 4.4 of mesh-excess.md, which is not the proof used in Lean. I have no finite form of Lemma 12, and I give no estimate for it.
 
-**Order.** First the 400 lines for Corollaries B and C. Then Theorem P. It is self-contained and gives a full limit. The lower half of H should wait until there is a plan for the upper half.
+**Order.** Corollaries B and C are done. Next is Theorem P. It is self-contained and gives a full limit. The lower half of H should wait until there is a plan for the upper half.

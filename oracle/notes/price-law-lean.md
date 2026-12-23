@@ -1,82 +1,252 @@
-# Theorem P in Lean: a plan (draft)
+# Theorem P in Lean: a plan
 
-Goal: `∃ c, PriceLaw c`, with `PriceLaw` from [Slope.lean](../lean/PriceLaw/Slope.lean): $A(s)=s^{-5/6}(P(s)-C)\to c$ as $s\to0+$. Corollaries B and C are already in Lean with this hypothesis. The proof is section 6.1 of [limit-constants.md](limit-constants.md) on a fixed mesh, with sums only.
+Goal: `∃ c, PriceLaw c`, with `PriceLaw` from [Slope.lean](../lean/PriceLaw/Slope.lean): $A(s)=s^{-5/6}(P(s)-C)\to c$ as $s\to0+$. Corollaries B and C are already in Lean with this hypothesis. The proof is section 6.1 of [limit-constants.md](limit-constants.md) on a fixed mesh, with sums only. There are no stochastic integrals, no local times, no moments of suprema and no measurable choice of a curve.
 
-**Status.** Worked out on paper by one agent, not refereed. Nothing is in Lean. Sections 2 to 5 are complete in outline, but some constants are not written out. There is no contract file yet.
+**Status.** Proof on paper by one agent, not refereed. The deterministic Lemmas A1, A4, A5 and the choice of $n$ in section 5 were also tested by a program on random examples, with no violation. Nothing is in Lean. There is no contract file. It waits for a second reader.
 
-## 1. Two simplifications
+**Order of the choices.** Given $\varepsilon$ and $Q$: $N,R$, then $\eta$, then $p_*$, then $\delta$, then $\rho_0$, then $s_0$. They depend on nothing else. Then $s\le s_0$ and $s'<s$ are fixed, then the mesh $d$, and $\ell\to\infty$ comes first of all limits. The numerical constants are not optimized. In Lean most of them can be existential.
 
-**The function $h$.** $h(x)=\mathbb E|x+g|-|x|=\mathbb E(|g|-|x|)_+$, since $\frac12(|x+g|+|x-g|)=\max(|x|,|g|)$. So $h\ge0$, $h$ is 1-Lipschitz, $|h(x)-h(x')|\le|x-x'|\,\mathbb P(|g|>\min(|x|,|x'|))$, and $\int h=\mathbb Eg^2=1$. The step (3.1) is exact for sums, because $\mathbb E|x+S_k|-|x|$ telescopes.
+## 1. Notation and the function $h$
 
-**(S) of the referee holds.** I checked it. There is a shorter form without a Riemann sum. Let $K(z)$ be the mean cost of one block of length $N_1$ from $z$, $m(x)=N_1^{-1/2}K(x\sqrt{N_1})$, $a=\int m$ and $\psi=m-ah$. Then $\int\psi=0$, $|\psi|\le Ce^{-cx^2}$, and for $i\ge1$
-$$|\mathbb E\psi(x+\sqrt i\,g)|=\Bigl|\int\psi(z)\bigl(\varphi_i(z-x)-\varphi_i(x)\bigr)dz\Bigr|\le\frac Ci .$$
-Also $\sum_{i<R}\mathbb Eh(x+\sqrt i\,g)=\sqrt R\,h(x/\sqrt R)$ exactly. So the mean cost of $R$ blocks is $\sqrt{N_1}\,(a\sqrt R\,h(x/\sqrt R)+O(1+\log R))$.
+$W=$ `path d g`, with $m$ cells of width $d$, and $\ell=md$. $\sigma=s^{1/3}$. A *curve* is a function $u$ on the mesh points with $\sum(\Delta u)^2/d\le\Lambda\ell$. We take $\Lambda=4$. Adding a constant gives a curve again.
 
-**S5 can be avoided.** Neither the comparison of $a_N$ on two meshes nor the convergence of $a_N$ is needed. Take $s=n^3s'$. Give the price $s'$ the mesh $d$ and the price $s$ the mesh $nd$. Then $d/\sigma'=nd/\sigma$, and both constants are the same number $a_N(\rho)$ by scaling. Other pairs follow from `priceP_mono`: for $s'\to0$ choose $n=q4^k$ with $Q\le q<4Q$ and $s\le n^3s'\le(1+1/Q)^3s$. The step by the factor $q$ is one use of Lemma C with a constant that depends on $Q$. The comparison of a fine and a coarse mesh does not vanish. It is inside Lemma E.
+$$h(x)=\mathbb E|x+g|-|x|=\mathbb E(|g|-|x|)_+ .$$
+The second form holds since $\frac12(|x+g|+|x-g|)=\max(|x|,|g|)$. It gives at once:
+
+* $0\le h(x)\le e^{-x^2/2}$, $h(x)\le e^{-|x|}$, $h(1)>\frac17$, and $\int h=\mathbb Eg^2=1$.
+* $|h(x)-h(x')|\le|x-x'|\,\mathbb P(|g|>\min(|x|,|x'|))\le|x-x'|\,e^{1/2+|x-x'|}e^{-|x|}$.
+* For a Gaussian walk $S$ from $0$ whose steps have variance $v$: $\sum_{i<q}\mathbb E\sqrt v\,h((z+S_i)/\sqrt v)=\sqrt{qv}\,h(z/\sqrt{qv})$. The sum of $\mathbb E|z+S_{i+1}|-\mathbb E|z+S_i|$ telescopes. (1.1)
+
+For blocks $J$ of length $\tau$ with left ends $t_J$ let $x_J(u)=(W-u)(t_J)/\sqrt\tau$ and $T_\tau(u)=\sum_J\sqrt\tau\,h(x_J(u))$.
+
+**Counting.** Suppose $T_\tau(u)\le A_0\ell$ for all curves. Then for all curves and $r\ge0$
+$$\#\{J:|x_J(u)|\le r\}\le7(r+1)A_0\ell\tau^{-1/2},\qquad\sum_Je^{-|x_J(u)|}\le25A_0\ell\tau^{-1/2}.\tag{1.2}$$
+Use the curves $u+y\sqrt\tau$. For the first bound cover $[-r,r]$ by at most $r+1$ intervals of length $2$. For the second round $x_J$ to an integer.
+
+**Two facts on walks.** Let $S$ be a Gaussian walk with $w$ the variance of its last position. *(Maximum)* $\mathbb P(\max|S_j|>y)\le2e^{-y^2/2w}$. Cut at the first passage. After it the walk ends on the outer side with probability at least $\frac12$. *(Glue)* The increments before and after a fixed index are independent: the image of `gaussLaw.prod gaussLaw` under gluing is `gaussLaw`. `gaussLaw_fine` in `GridGeneral/BestSplit` is a model.
 
 ## 2. The sandwich on the mesh
 
-$W=$ `path d g`, $\ell=md$, $c'$ is the interpolation `Itp` of an optimum $\pi'$ for $s'$, and $e=W-c'$. A cell $x$ is a *contact* if $e_xe_{x+1}\le0$. $Z'$ is the set of contacts with $0$ and $m$. It contains $\pi'$. For $Z\subset[p,q]$ with $p,q\in Z$ let $\mathrm{cub}\,Z=\sum_xd\,w_Z(x)^2/12$, with $w_Z(x)$ the width of the gap that contains the cell $x$, and
-$$M_s(Z)=\min_{p,q\in K\subset Z}\bigl(\mathrm{cub}\,K+s\cdot\#\text{bins}\bigr)-\mathrm{cub}\,Z .$$
+For a finite set $Z$ of mesh points with first point $p$ and last point $q$ let $\mathrm{cub}\,Z=\frac1{12}\sum_{\text{gaps}}|g|^3=\sum_xd\,w_Z(x)^2/12$, with $w_Z(x)$ the width of the gap that contains the cell $x$. Let
+$$M_s(Z)=\min_{p,q\in K\subset Z}\bigl(\mathrm{cub}\,K+s\cdot\#\text{bins of }K\bigr)-\mathrm{cub}\,Z .$$
+If $K\subset Y$ then $w_K\ge w_Y$ in each cell.
 
-* **Lemma A1 (separation).** $Z$ has a subset with the same ends, spacing at least $\beta$ (if $\ell\ge\beta$), and cubes at most $\mathrm{cub}\,Z+C\beta(\ell+\mathrm{cub}\,Z)$. Go from left to right and take the next point at distance at least $\beta$. Each new bin is one gap plus a slack below $\beta$.
-* **Lemma A2 (above).** $\mathrm{opt}_s\le F(\pi')+M_s(Z')+r$. Apply A1 to the optimal $K$. For the noise use $(a+b)^2\le(1+\kappa)a^2+(1+1/\kappa)b^2$, with $\kappa\ll s$.
-* **Lemma A3 (below).** $\mathrm{opt}_0\le F(\pi')+s'|\pi'|-M_{s'}(Z')+r$. Apply A1 in each bin of $\pi'$. There the cross term vanishes, because $c'$ is linear and $e=0$ at both ends (`stepOf_split`).
-* **The error.** At a contact $|e_x|\le|\Delta W_x|+|\Delta c'_x|$. Use $\sum_x(\Delta c'_x)^2\le d\cdot\text{energy}$ and $(\Delta W)^2\le\theta+(\Delta W)^4/\theta$. So $\mathbb Er/\ell\to0$ as $d\to0$ for fixed $s,s',\kappa,\beta$, uniformly in $\ell$. $r$ is an explicit measurable function of $g$.
-* **Lemma A4 (blocks).** Let $M_J=M_s((Z\cap J)\cup\{\text{ends of }J\})-s$. It is $0$ if $J$ has no contact. Then $|M_s(Z)-\sum_JM_J|\le5sV+2s$ with $V$ the number of visited blocks. The comparison holds cell by cell, for the widths. With $N=1$ this gives the crude bound $M_s(Z)\le C s(V_1+1)$.
-* **Lemma A5 (stability).** If two sets with the ends of a block of length $N\sigma$ have Hausdorff distance at most $\eta\sigma$, then $M_J$ changes by at most $C_N\eta s$. With the ends included, contacts near the end of a block need no extra estimate.
+**Lemma A1 (separation).** Let $0<\beta\le1$ and $q-p\ge\beta$. $Z$ has a subset $K$ with the same ends, all bins at least $\beta$, and $\mathrm{cub}\,K\le(1+6\beta)\,\mathrm{cub}\,Z+3\beta(q-p)$.
 
-## 3. One scale, on $[0,\ell]$
+*Proof.* From the current point go to the first point of $Z$ at distance at least $\beta$. If the last chosen point is not $q$, replace it by $q$. Each bin contains a gap $g$ with $|B|\le|g|+2\beta$, and these gaps are different. Expand $(|g|+2\beta)^3$, use $|g|^2\le|g|+|g|^3$, and that there are at most $(q-p)/\beta$ bins. $\square$
 
-Curves are $u:\mathbb N\to\mathbb R$ with $\sum(\Delta u)^2/d\le\Lambda\ell$. $T_\tau(u)=\sum_J\sqrt\tau\,h((W-u)(t_J)/\sqrt\tau)$. The trees have the lengths $4^i\tau$ up to a top length in $[\tau_1,4\tau_1)$. $\tau_1$ is a constant that depends only on $\Lambda$.
+Now let $\pi'$ be an optimum for the price $s'$, $c'$ its interpolation `Itp`, and $e=W-c'$. The cell $x$ is a *contact* if $e_xe_{x+1}\le0$. Let $Z'$ be the set of contacts with $0$ and $m$. It contains $\pi'$. We write $\mathrm{opt}_s$ for the least cost with price $s$. So $\mathrm{energy}(c')+\mathrm{cub}\,Z'\le F(\pi')\le\mathrm{opt}_{s'}$. At a contact $|e_x|\le|\Delta W_x|+|\Delta c'_x|$. For $\zeta,\theta\in(0,1]$ let
+$$r=7\zeta\,\mathrm{opt}_{s'}+60\zeta\ell+\frac{16}{\zeta^2}\Bigl[\Bigl(\frac\ell\zeta+1\Bigr)\theta+\frac1\theta\sum_x(\Delta W_x)^4+d\,\mathrm{opt}_{s'}\Bigr].$$
 
-**Lemma B1 (one list).** Let $0\le X_k\le b$ be functionals of the block $k$ and of a start that depends only on earlier blocks, with conditional mean $\mu_k$. For $0<\theta b\le1$, $\mathbb P(|\sum(X_k-\mu_k)|>\theta b\sum\mu_k+H/\theta)\le2e^{-H}$. *Proof.* $e^{\pm x}\le1\pm x+x^2$ for $|x|\le1$ gives $\mathbb E\exp(\pm\theta(X-\mu)-\theta^2b\mu)\le1$. Induction over the blocks. No Freedman inequality is needed.
+**Lemma A2 (above).** $\mathrm{opt}_s\le F(\pi')+M_s(Z')+r$ for $s\le1\le\ell$.
 
-**Lemma B2 (lists).** A list gives some tree intervals a level $W(t_I)+z\varrho$, $|z|\le Z$. This is known at the start of $I$. The tree has at most $2\ell/\tau$ nodes. By the binomial theorem the number of lists of size at most $n_*$ is at most $e^{2\ell}((2Z+1)/\tau)^{n_*}$.
+**Lemma A3 (below).** $\mathrm{opt}_0\le\mathrm{opt}_{s'}-M_{s'}(Z')+r$.
 
-**Lemma B3 (wild intervals).** Let $a=A\log(e/\tau)$. An interval of length $w$ is wild if the oscillation of $W$ on it exceeds $a\sqrt w$. The blocks in wild intervals number at most $\ell\tau^2$, outside an event whose probability tends to $0$ as $\ell\to\infty$. Use $\mathbb P(\max|S_j|>\lambda)\le4\mathbb P(S_n>\lambda)$, and B1 with the top intervals as blocks.
+*Proof.* For A2 apply A1 with $\beta=\zeta$ to an optimal $K$ in $M_s(Z')$. The noise terms are at most
+$$(1+\zeta)\,\mathrm{energy}(c')+\Bigl(1+\frac1\zeta\Bigr)\sum_B\frac{(\Delta e)^2}{|B|}\le(1+\zeta)\,\mathrm{energy}(c')+\frac8{\zeta^2}\sum_{x\in K_\zeta}e_x^2 .$$
+Then use $e_x^2\le2(\Delta W_x)^2+2(\Delta c'_x)^2$, $\sum_x(\Delta c'_x)^2\le d\,\mathrm{energy}(c')$ and $(\Delta W)^2\le\theta+(\Delta W)^4/\theta$. There are at most $\ell/\zeta+1$ points. For the cubes use $\mathrm{cub}\,K\le\mathrm{opt}_{s'}+M_s(Z')$ and (2.2) below. For A3 apply A1 in each bin of $\pi'$, and take only the ends if the bin is shorter than $\zeta$. There $c'$ is linear and $e=0$ at both ends. So the cross term vanishes exactly (`stepOf_split`), and the new set costs at most $\mathrm{energy}(c')+\mathrm{cub}\,Z'+r=F(\pi')-\mathrm{cub}\,\pi'+\mathrm{cub}\,Z'+r$. $\square$
 
-**Lemma B (one scale).** Let $X(\omega,z)$ be a block functional with $0\le X\le B\sqrt\tau$, $\mathbb EX(\cdot,z)\le B\sqrt\tau e^{-|z|/\sqrt\tau}$ and $X\le B\sqrt\tau e^{-a}$ if the path stays at distance at least $a\sqrt\tau$. Let $T_w(u)\le A_0\ell$ for all curves and all tree lengths $w\ge\tau$, with a constant $A_0$. Then outside an event whose probability tends to $0$ as $\ell\to\infty$, for all curves,
-$$\Bigl|\sum_{J\text{ in good leaves}}(X_J-\mathbb EX_J)(v_u)\Bigr|\le C\ell\,\log^C(e/\tau)\,\tau^{1/12}\delta^{-1/3}+CB\ell\tau .$$
-*Proof.* Leaves are as in limit-constants.md, section 3, with $\varrho=\delta\sqrt\tau$. Of length $w$ there are at most $C\Lambda\ell w/\varrho^2$. Of these at most $CaA_0\ell w^{-1/2}$ are active and tame. And $\min(\alpha w,\beta w^{-1/2})\le\alpha^{1/3}\beta^{2/3}$. So $n_*\le C\log^C(\delta^2\tau)^{-1/3}\ell$. Use B1 and B2 with $H=3\ell+n_*\log((2Z+1)/\tau)$, $b=B\sqrt\tau$, $\sum\mu\le CBA_0\ell$.
+*The error.* $r$ is an explicit measurable function of $g$. $\mathbb E\sum(\Delta W)^4=3d\ell$. Choose $\zeta$, then $\theta$, then $d$: $\limsup_{\ell}\mathbb Er/\ell$ is as small as we like, for given $s'$.
 
-**Lemma C (chain).** With $\delta=\tau^{1/20}$: outside an event whose probability tends to $0$, $T_\tau(u)\le A_0\ell$ on all scales, and $|T_{\tau/q}(u)-T_\tau(u)|\le C_q\tau^{1/20}\ell$. *Proof.* At the top $T\le\ell\tau_1^{-1/2}$. Then recursion: the factors $1+C\tau^{1/20}$ have a product of at most $2$ for small $\tau_1$. There are finitely many scales between $\tau_1$ and $\tau'$, since $s'$ and $d$ are fixed while $\ell\to\infty$. So no moments, no Hölder and no analogue of Lemma 4 are needed.
+**Lemma A4 (blocks).** Cut $[p,q]$ into blocks $J=[p_J,q_J]$. Let $Z_0$ be a set of mesh points in $[p,q)$, $Z=Z_0\cup\{p,q\}$, $M_J=M_s((Z_0\cap[p_J,q_J))\cup\{p_J,q_J\})-s$, and $V$ the number of blocks with a point of $Z_0$ (*visited* blocks). Then $M_J\ge0$, $M_J=0$ for the other blocks, and
+$$\Bigl|M_s(Z)-s-\sum_JM_J\Bigr|\le2sV.\tag{2.1}$$
+
+*Proof.* Let $f_J,l_J$ be the first and the last point of $Z_0$ in a visited block. *Above.* Take the optimal sets $K_J$ of the visited blocks without $p_J,q_J$, all $f_J,l_J$, and $p,q$. In cells between $f_J$ and $l_J$ the new widths are at most those of $K_J$, and the gaps are those of $Z$. In all other cells the bin is a gap of $Z$. There are at most $2$ extra bins for each visited block. *Below.* For an optimal $K\subset Z$ take $(K\cap J)\cup\{f_J,l_J,p_J,q_J\}$ in each visited block. Compare the widths cell by cell in the same way. $\square$
+
+With blocks of length $\sigma$ each $M_J$ is at most $s/12$, the cost of one bin less $s$. So with $V_1$ the number of visited blocks of length $\sigma$
+$$0\le M_s(Z)-s\le3sV_1,\qquad M_s(Z)\le3s\Bigl(\frac\ell\sigma+2\Bigr).\tag{2.2}$$
+
+**Lemma A5 (stability).** Let $Y,Y'$ be subsets of a block of length $N\sigma$ with the same ends, of Hausdorff distance at most $\eta\sigma$, $\eta\le1\le N$. Then $|M_s(Y)-M_s(Y')|\le4N^3\eta s$.
+
+*Proof.* Let $c=2\eta\sigma$. In the cells of a gap $g$ of $Y'$ that are farther than $\eta\sigma$ from its ends we have $w_Y\ge|g|-c$. So $\sum_{Y'}(|g|-c)_+^3\le\sum_Y|g|^3$. With $x^3\le(x-c)_+^3+3cx^2$ this gives $\mathrm{cub}\,Y'\le\mathrm{cub}\,Y+\frac12N^2\eta s$. An optimal $K\subset Y$ has at most $N^3/12+1$ bins. Move its points to the nearest points of $Y'$. Each bin grows by at most $c$. $\square$
+
+The ends of the block are always in the sets. So a contact near the end of a block needs no extra estimate later.
+
+## 3. One scale for all curves
+
+**Trees.** For a length $\tau$ the tree $\mathcal T_\tau$ has the intervals of length $w=4^i\tau$, $i\ge0$, up to the first length $w_{\rm top}\ge\frac14$. So $\tau\le\frac14\le w_{\rm top}<1$. $\ell$ is a multiple of $w_{\rm top}$. Let $L=\log(e/\tau)$ and $a=4L$. The tree has at most $L$ scales and at most $2\ell/\tau$ intervals.
+
+**Lemma B1 (one list).** For each block $k$ let $X_k=X(\omega_k,z_k)\in[0,b]$, where $\omega_k$ are the increments in the block and $z_k$ is a function of the earlier increments. Let $\mu_k=\mathbb EX(\cdot,z)|_{z=z_k}$. If $H>0$ and $0<\theta b\le1$, then
+$$\mathbb P\Bigl(\Bigl|\sum_k(X_k-\mu_k)\Bigr|>\theta b\sum_k\mu_k+\frac H\theta\Bigr)\le2e^{-H}.$$
+
+*Proof.* $e^{y}\le1+y+y^2$ for $|y|\le1$, and $X^2\le bX$. So $\mathbb Ee^{\pm\theta X}\le1\pm\theta\mu+\theta^2b\mu\le e^{\pm\theta\mu+\theta^2b\mu}$. By (Glue) and induction $\mathbb E\exp(\sum\pm\theta(X_k-\mu_k)-\theta^2b\mu_k)\le1$. Use Markov. $\square$
+
+**Lemma B2 (lists).** A *list* is a set of at most $n_*$ disjoint tree intervals, each with an integer $z$, $|z|\le Z$. Their number is at most $e^{2\ell}((2Z+1)/\tau)^{n_*}$.
+
+*Proof.* With $M\le2\ell/\tau$ it is at most $(2Z+1)^{n_*}\sum_{i\le n_*}\binom Mi\le(2Z+1)^{n_*}\tau^{-n_*}\sum_i\binom Mi\tau^i\le(2Z+1)^{n_*}\tau^{-n_*}(1+\tau)^M$. $\square$
+
+**Lemma B3 (wild intervals).** A tree interval $I$ of length $w$ is *wild* if $\max_I|W-W(t_I)|>a\sqrt w$. The others are *tame*. Outside an event of probability at most $e^{-\ell\tau^2/2L}$, the wild intervals contain together at most $\ell\tau$ blocks, counted with multiplicity.
+
+*Proof.* $\mathbb P(I\text{ wild})\le2e^{-a^2/2}\le2(\tau/e)^8$. So the mean number is at most $2L\frac\ell\tau(\tau/e)^8\le\frac14\ell\tau$. The parts in the top intervals are independent and at most $b_0=L/\tau$. Use B1 with the top intervals as blocks, $\theta=1/b_0$ and $H=\ell\tau/2b_0$. $\square$
+
+**Leaves.** Let $\delta\in[\tau,\frac12]$ and $\varrho=\delta\sqrt\tau$. Let $\mathcal E_I$ be the energy of $u$ on $I$. Start with the top intervals and cut $I$ into four as long as $|I|\mathcal E_I>\varrho^2$ and $|I|>\tau$. The final intervals are the leaves. A leaf is *bad* if $|I|\mathcal E_I>\varrho^2$. Then $|I|=\tau$ and $\mathcal E_I>\delta^2$. So there are at most $\Lambda\ell/\delta^2$ bad leaves. On a good leaf let $z_I$ be the integer next to $(u(t_I)-W(t_I))/\varrho$, and
+$$v_u=W(t_I)+z_I\varrho\ \text{ on }I .\qquad\text{Then }|u-v_u|\le2\varrho\ \text{ on }I,$$
+since $|u-u(t_I)|\le\sqrt{|I|\mathcal E_I}\le\varrho$. For given $z_I$ the level $v_u$ is known at the start of $I$.
+
+**Lemma B (one scale).** Let $B\ge1$ and let $X(\omega,z)$ be a functional of the path in a block of length $\tau$ that starts at height $z$, with mean $\mu(z)$. Suppose
+
+* (i) $0\le X\le B\sqrt\tau$ and $\mu(z)\le B\sqrt\tau\,e^{-|z|/\sqrt\tau}$,
+* (ii) $X\le B\sqrt\tau\,e^{-a}$ if $|z|>2a\sqrt\tau$ and the path moves by at most $a\sqrt\tau$ in the block,
+* (iii) $5\Lambda L^3\tau^{1/6}\delta^{-2/3}\le1$.
+
+Let $A_0\ge1$. There is an event $\mathcal B$ with $\mathbb P(\mathcal B)\le2e^{-\ell}+e^{-\ell\tau^2/2L}$ such that for each path outside $\mathcal B$ with $T_w(u)\le A_0\ell$ for all curves and all lengths $w$ of the tree, all curves satisfy
+$$\Bigl|\sum_{J\text{ in good leaves}}\bigl(X_J-\mu_J\bigr)(v_u)\Bigr|\le\mathcal R\,\ell,\qquad\mathcal R=800\,\Lambda A_0B\,L^2\,\tau^{1/12}\delta^{-1/3}+2B\tau^{3/2}.$$
+Here $X_J(v)$ is $X$ for the increments of $J$ and the height $W(t_J)-v$.
+
+*Proof. Leaves that are not active.* A good leaf is *active* if it is tame and contains a block with $|W(t_J)-v_u|\le2a\sqrt\tau$. Take a block in a good leaf that is not active. If the leaf or the block is wild, B3 counts the block, and $|X_J-\mu_J|\le B\sqrt\tau$. All these blocks give at most $B\sqrt\tau\cdot\ell\tau$. If both are tame, (i) and (ii) give $|X_J-\mu_J|\le B\sqrt\tau e^{-a}$. These blocks give at most $\frac\ell\tau B\sqrt\tau(\tau/e)^4\le B\ell\tau^{3/2}$.
+
+*Number of active leaves.* Let $n_w$ be the number of length $w$. (1) If $w<w_{\rm top}$, the parent has length $4w$ and energy above $\varrho^2/4w$. Parents of one length are disjoint. So $n_w\le16\Lambda\ell w/\varrho^2$. For $w=w_{\rm top}\ge\frac14$ we have $n_w\le\ell/w\le16\ell w$. So $n_w\le17\Lambda\ell w/(\delta^2\tau)$ in both cases. (2) For an active leaf $|W(t_I)-u(t_I)|\le a\sqrt w+2a\sqrt\tau+\frac12\varrho\le4a\sqrt w$. By (1.2) at the scale $w$, $n_w\le7(4a+1)A_0\ell w^{-1/2}\le35aA_0\ell w^{-1/2}$. Since $\min(\alpha w,\alpha'w^{-1/2})\le\alpha^{1/3}\alpha'^{2/3}$, each $n_w$ is at most $28\Lambda aA_0(\delta^2\tau)^{-1/3}\ell$. There are at most $L$ lengths. So the number of active leaves is at most
+$$n_*=112\,\Lambda A_0L^2(\delta^2\tau)^{-1/3}\,\ell .$$
+
+*Lists.* For an active leaf $|z_I|\le4a\sqrt w/\varrho+1$. So $Z$ can be chosen with $2Z+1\le12a/\varrho\le48L\tau^{-3/2}$, and $\log((2Z+1)/\tau)\le4L$. By B2 there are at most $e^{2\ell+4Ln_*}$ lists. Put $H=3\ell+4Ln_*\le7Ln_*$. For each list use B1 for the blocks in its intervals. The heights are $W(t_J)-W(t_I)-z_I\varrho$. They are functions of the earlier increments. The probability that B1 fails for some list is at most $2e^{-\ell}$.
+
+*The deviation.* If the list comes from $u$, then by (i), $|u-v_u|\le2\delta\sqrt\tau\le\sqrt\tau$ and (1.2)
+$$\sum\mu_J\le B\sqrt\tau\,e\cdot25A_0\ell\tau^{-1/2}\le q:=185\,BA_0\ell .$$
+Take $b=B\sqrt\tau$ and $\theta=\sqrt{H/bq}$. $q$ is not random, so $\theta$ may be fixed in advance. $\theta b\le1$ means $Hb\le q$, and this follows from (iii). The bound of B1 is $2\sqrt{Hbq}\le2\sqrt{784\cdot185\,\Lambda}\,A_0BL^{3/2}\tau^{1/4}(\delta^2\tau)^{-1/6}\ell\le800\Lambda A_0BL^2\tau^{1/12}\delta^{-1/3}\ell$. $\square$
+
+The gain is that the entropy counts only $(\delta^2\tau)^{-1/3}$ leaves per unit length, while $\tau^{-1/2}$ blocks are visited.
+
+**Lemma C (chain).** There are $\tau_1\le\frac1{16}$, $A_0=2\tau_1^{-1/2}$ and $C_\Lambda$ that depend only on $\Lambda$, and $C_{\Lambda,q}$, with the following property. Let $\tau\le\tau_1$. Outside an event whose probability tends to $0$ as $\ell\to\infty$, for fixed $\tau$, for all curves
+
+* (a) $T_w(u)\le A_0\ell$ for all lengths $w$ of $\mathcal T_\tau$,
+* (b) $|T_{w'}(u)-T_w(u)|\le C_\Lambda w^{1/20}\ell$ for lengths $w'<w$ of $\mathcal T_\tau$,
+* (c) $|T_{\tau/q}(u)-T_\tau(u)|\le C_{\Lambda,q}\tau^{1/20}\ell$ for a given integer $q\ge2$, if $\tau$ is small for $q$.
+
+*Proof.* Consider the step from $\tau$ to $\tau/q$. Let $X=\sum_{i<q}\sqrt{\tau/q}\,h((z+S_i)/\sqrt{\tau/q})$. By (1.1) $\mu(z)=\sqrt\tau h(z/\sqrt\tau)$, and $X$ satisfies (i) and (ii) with $B=\sqrt q$. Use Lemma B with $\delta=\tau^{1/20}$. (iii) holds for small $\tau$. Let $A(w)=\sup_uT_w(u)/\ell\le w^{-1/2}$. Going from $v_u$ to $u$ costs at most
+
+* $610\,\delta A(\tau)\ell$ in $T_\tau$, by the bound for $h(x)-h(x')$ and (1.2),
+* $C\sqrt q\,\delta A(\tau/q)\ell$ in $T_{\tau/q}$, if $2\delta\sqrt q\le1$. For $q=4$ the factor is $448\delta$,
+* $(1+\sqrt q)\sqrt\tau\,\Lambda\ell/\delta^2$ for the bad leaves.
+
+$A(\tau/q)$ is finite. So the second term can be moved to the left side if its factor is at most $\frac12$. All other terms are at most $C_q\Lambda A_0\tau^{1/20}$, because $L^2\tau^{1/60}$ is bounded. So $A(\tau/q)\le A(\tau)+C_q\Lambda A_0\tau^{1/20}$, and the difference of $T_{\tau/q}$ and $T_\tau$ has the same bound. This is (c), given (a).
+
+For lengths $w\ge\tau_1$ nothing is to prove: $A(w)\le w^{-1/2}\le\frac12A_0$. Let $w_*\in[\tau_1,4\tau_1)$ be the last of them. From there on use the step with $q=4$. The tree in Lemma B still goes up to $w_{\rm top}\ge\frac14$. (If the tree stopped at $w_*$, there would be too many leaves of the top length.) Suppose (a) holds down to $w\le w_*$. Then the bound at $w/4$ is at most $\frac12A_0+C_4\Lambda A_0\sum_{w\le w'\le w_*}w'^{1/20}\le A_0(\frac12+15C_4\Lambda(4\tau_1)^{1/20})$. Choose $\tau_1$ so small that this is at most $A_0$. This gives (a), and (b) by summing. For fixed $\tau$ there are finitely many scales, and each fails with a probability that tends to $0$ as $\ell\to\infty$. $\square$
 
 ## 4. Thinning for all curves
 
-**Lemma D (mean).** $m_N\le Ce^{-cx^2}$ uniformly in $N$, by A4 with $N=1$ and a bound for the visited cells. With $\tau=RN\sigma$ and section 1, the mean of $\sigma^{-5/2}\sum_{J'\subset J}M_{J'}$ is $a_N(\rho)\sqrt\tau h(x)$ up to $C\sqrt\tau\,(R^{-1/2}(1+\log R))^{1/2}e^{-|x|}$.
+**The two meshes.** The price is $s$, and $\rho=1/p$ with an integer $p$. The fine mesh is $d=\rho\sigma/j$ with an integer $j\ge1$, and every $j$-th point is a point of the *coarse* mesh $\rho\sigma$. All bounds must be uniform in $j$. $\tau=RN\sigma$ with integers $N,R\geq1$. A block $J$ of length $\tau$ consists of $R$ blocks $J'$ of length $N\sigma$. For a curve $u$ let $Z(u)$ be the set of *fine* contacts of $W-u$ with $0,m$. $M_{J'}(u)$ is defined from it as in A4. For a constant level $v$ let $M^c_{J'}(v)$ be the same with the *coarse* contacts of $W-v$: coarse points $y$ in $J'$ with $(W_y-v)(W_{y+j}-v)\le0$.
 
-**Lemma E (levels instead of curves).** Let $|u-v|\le b=2\delta\sqrt\tau$ on $J$. Outside an event $E'$ the contacts of $W-u$ on the fine mesh and of $W-v$ on the coarse mesh, with the block ends, have Hausdorff distance at most $2\eta\sigma$. And $\mathbb P(E')\le p\to0$ as $\rho\to0$, then $\delta\to0$, for fixed $\eta,N,R$, uniformly in $n$ and the start. *Proof.* Cut $J$ into intervals of length $\eta\sigma/2$. In each take the first cell whose step meets $[v-b,v+b]$, and restart there. Look at $k$ coarse times $t_i=q_0^{-i}\eta\sigma/2$. The path is above $v+b$ at one of them outside probability $(1-p_0)^k+4k/q_0$, by independent increments and Chebyshev. Below in the same way. Steps longer than $b$ are excluded by the fourth moment.
+### 4.1 The mean at a constant level
 
-**Lemma F.** For $s\le s_0$ there is an event with probability tending to $1$ as $\ell\to\infty$ on which all curves satisfy $|\sigma^{-5/2}M_s(Z(u))-a_N(\rho)T_\tau(u)|\le\varepsilon\ell$, uniformly in $n$. *Proof.* A4, then B for three functionals: the block costs, the number of visited blocks, and the indicator of $E'$. Then A5, D and E.
+$m_N(x)=N^{-1/2}s^{-1}\mathbb EM^c_{J'}$ for the start $x\sqrt{N\sigma}$. By scaling it depends only on $N$ and $\rho$, not on $s$ or $j$. Let $a_N(\rho)=\int m_N$.
+
+**Lemma D.** (a) For a walk from $z\sqrt\sigma$, the block $[i\sigma,(i+1)\sigma]$ is visited with probability at most $2(i+1)^{-1/2}e^{-z^2/2(i+1)}$. (b) $m_N(x)\le12e^{-x^2/2}$ and $a_N(\rho)\le31$. (c) With $X^M=\sigma^{-5/2}\sum_{J'\subset J}M^c_{J'}$ and $\varepsilon_R=(R^{-1/2}(1+\log R))^{1/2}$
+$$\bigl|\mathbb EX^M-a_N(\rho)\sqrt\tau\,h(x)\bigr|\le123\,\varepsilon_R\sqrt\tau\,e^{-|x|},\qquad x=\frac z{\sqrt\tau}.$$
+
+*Proof.* (a) If the block is visited, the path moves in it at least by its height at the start. So by (Maximum) the probability is at most $\int\varphi_i(w-z)\,2e^{-w^2/2}dw$, and this is the stated number. (b) By (2.2) and (a) $\mathbb EM^c_{J'}\le3s\sum_{i<N}2(i+1)^{-1/2}e^{-z^2/2(i+1)}\le12s\sqrt Ne^{-z^2/2N}$. Integrate. (c) Work in units of $\sqrt{N\sigma}$, with the start $y=x\sqrt R$. The mean is $\sqrt{N\sigma}\sum_{i<R}\mathbb Em_N(y+\sqrt i\,g)$. Let $\psi=m_N-a_Nh$. Then $\int\psi=0$ and $|\psi|\le43e^{-x^2/2}$. So for $i\ge1$
+$$|\mathbb E\psi(y+\sqrt i\,g)|=\Bigl|\int\psi(z)\bigl(\varphi_i(z-y)-\varphi_i(y)\bigr)dz\Bigr|\le\sup|\varphi_i'|\int|z\psi|\le\frac{21}i .$$
+With (1.1) for $h$ the error is at most $64(1+\log R)\sqrt{N\sigma}$. Both sides are also at most $31\sqrt\tau e^{-x^2/2}$. Take the geometric mean, and $x^2/4\ge|x|-1$. $\square$
+
+### 4.2 Constant levels in place of curves
+
+Let $b=2\delta\sqrt\tau$. A fine cell $x$ is *near* $v$ if the interval between $W_x-v$ and $W_{x+1}-v$ meets $[-b,b]$.
+
+**Lemma E.** For $N,R\ge1$, $\eta\le1$ and $p_*>0$ there are $\delta_0>0$ and, for $\delta\le\delta_0$, a number $\rho_0$, such that for $1/\rho$ a multiple of a certain integer, $\rho\le\rho_0$, all $j$, all $\sigma$ and each level $v$ there is an event $E'_J$ that depends on the path in $J$ and on $v$, with:
+
+* (a) $\mathbb P(E'_J)\le p_*$ for each start, and $E'_J$ contains only paths with a near cell in $J$. So $\mathbb P(E'_J)\le15\sqrt{p_*}\,e^{-|x|}$ with $x$ as in Lemma D.
+* (b) Let $u$ be a function on $J$ with $|u-v|\le b$. Outside $E'_J$, in each block $J'\subset J$ the fine contacts of $W-u$ and the coarse contacts of $W-v$, both with the ends of $J'$, have Hausdorff distance at most $\eta\sigma$.
+* (c) In a block $J'$ without near cells there are no such contacts at all.
+
+*Proof. (c).* If both $W_x-v$ and $W_{x+1}-v$ are above $b$, then $W-u>0$ at both points. In the same way below $-b$. So a fine contact of $W-u$ is a near cell. Between $y$ and $y+j$ with $W-v$ of different signs there is a fine cell where $W-v$ changes sign or is $0$. It is near, and at distance at most $\rho\sigma$ from $y$.
+
+*The event.* Let $\kappa=\eta\sigma/4$. Cut $J$ into intervals $G$ of length $\kappa$. Let $x_G$ be the first near cell in $G$, if there is one. $E'_J$ occurs if there is a near cell in $J$ and one of these holds:
+
+* (1) for some $G$ the interval $U=[x_G+1,x_G+1+\kappa]$ is inside $J$, and $W-v$ does not take both a value above $b$ and a value below $-b$ at coarse points of $U$,
+* (2) some fine step in $J$ is larger than $b$ in absolute value.
+
+*Proof of (b).* Suppose $E'_J$ does not occur. Let $x\in J'$ be a near cell, in $G$. Then $x_G\le x$, and $x-x_G\le\kappa$. *If $U\subset J$*, there are two coarse points in $U$ where $W-v$ is above $b$ and below $-b$. Between them $W-v$ has a coarse contact. $W-u$ has different signs there too, so it has a fine contact between them. Both are within $2\kappa$ of $x$. If such a contact is not in $J'$, an end of $J'$ lies between it and $x$. *If $U\not\subset J$*, the right end of $J$ is within $2\kappa$ of $x$, and the right end of $J'$ is not farther. So $x$ has a point of each of the two sets within $2\kappa$. Each contact is within $\rho\sigma$ of a near cell in $J'$ by (c). So the Hausdorff distance is at most $2\kappa+\rho\sigma\le\eta\sigma$.
+
+*Proof of (a), large steps.* By the fourth moment (2) has probability at most $\frac\tau d\cdot\frac{3d^2}{b^4}=\frac{3d}{16\delta^4\tau}\le\frac\rho{4\delta^4}$.
+
+*Restart.* Without (2), $|W_{x_G+1}-v|\le2b$. The event that $x$ is the first near cell of $G$ depends on the steps before $x+1$. Let $D_x$ be the event that the later steps, from a start in $[-2b,2b]$, fail to reach both sides at coarse points within time $\kappa$. By monotonicity in the start it is enough to take the worst start for each side. Then $D_x$ depends only on later steps. So $\mathbb P(\exists x:x=x_G,D_x)=\sum_x\mathbb P(x=x_G)\mathbb P(D_x)\le p_0$ if $\mathbb P(D_x)\le p_0$ for all $x$. There are $4RN/\eta$ intervals $G$.
+
+*Bound for $p_0$.* Let $k\ge1$ and $q_0\ge4$ be integers and $\theta_i=\frac\kappa2q_0^{-i}$ for $0\le i\le k$. Let $1/\rho$ be a multiple of $8q_0^k/\eta$, with $1/\eta$ an integer. Then all $\theta_i$ are multiples of $\rho\sigma$. Let $y_0$ be the first coarse point from $x+1$ on. It is at distance less than $\rho\sigma\le\theta_k$. The points $y_0+\theta_i$ are coarse and in $U$. For $i<k$ let
+
+* $U_i$: $W(y_0+\theta_i)-W(y_0+\theta_{i+1})\ge\sqrt{\theta_i}$. The variance is at least $\frac34\theta_i$, so $\mathbb P(U_i)\ge\frac19$. These events are independent.
+* $V_i$: $|W(y_0+\theta_{i+1})-W(x+1)|\le\frac12\sqrt{\theta_i}$. The variance is at most $2\theta_{i+1}=2\theta_i/q_0$. So $\mathbb P(V_i^c)\le8/q_0$ by Chebyshev.
+
+On $U_i\cap V_i$ the height above $v$ at $y_0+\theta_i$ is at least $\frac12\sqrt{\theta_i}-2b>b$, if $\sqrt{\theta_k}\ge6b$. All $U_i$ fail with probability at most $(\frac89)^k$. The other side is the same. So $p_0\le2(\frac89)^k+16k/q_0$, and
+$$\mathbb P(E'_J)\le\frac{4RN}\eta\Bigl(2\bigl(\tfrac89\bigr)^k+\frac{16k}{q_0}\Bigr)+\frac\rho{4\delta^4}.$$
+Choose $k$, then $q_0$, so that each of the first two terms is at most $p_*/3$. $\sqrt{\theta_k}\ge6b$ means $\delta^2\le\eta/(1152\,RNq_0^k)$. This is $\delta_0$, together with $\delta_0\le\frac12$. Then $\rho_0=\frac43\delta^4p_*$. None of these depends on $\sigma$ or $j$.
+
+*The decay.* If there is a near cell in $J$, the path moves in $J$ by at least $|z|-b$. With $b\le\sqrt\tau$ the probability is at most $2e^{-(|x|-1)_+^2/2}\le3.3\,e^{-x^2/4}$. Take the geometric mean with $p_*$, and $x^2/8\ge|x|-2$. $\square$
+
+**Visited blocks.** Let $X^V(v)=\sqrt{N\sigma}\cdot\#\{J'\subset J:J'\text{ has a near cell}\}$. Let $\delta\le\frac1{2\sqrt R}$, so that $b\le\sqrt{N\sigma}$. As in Lemma D(a), $J'_i$ has a near cell with probability at most $5(i+2)^{-1/2}\exp(-x^2R/2(i+2))$. Sum over $i<R$:
+$$\mathbb EX^V\le10\sqrt\tau\,e^{-x^2/4}\le28\sqrt\tau\,e^{-|x|},\qquad X^V\le\sqrt R\sqrt\tau .\tag{4.1}$$
+The factor $28$ does not depend on $N$ or $R$. This matters below.
+
+### 4.3 The main lemma
+
+**Lemma F.** For each $\varepsilon>0$ there are $N,R$, a $\rho_0>0$, an integer $p_0$ and $s_0>0$ with the following property. Let $1/\rho$ be a multiple of $p_0$, $\rho\le\rho_0$, $s\le s_0$ and $j\ge1$. Outside an event whose probability tends to $0$ as $\ell\to\infty$, for all curves
+$$\bigl|\sigma^{-5/2}M_s(Z(u))-a_N(\rho)\,T_\tau(u)\bigr|\le\varepsilon\ell,\qquad\tau=RN\sigma .$$
+
+*Proof.* Use Lemma C for $\mathcal T_\tau$, and Lemma B for $X^M$, $X^V$ and $X^{E}=\sqrt\tau1_{E'_J}$, with one fixed $\delta$ and $B=28+\sqrt RN^{5/2}$ (and $B\ge40$). Conditions (i): $M^c_{J'}\le N^3s/12$ gives $X^M\le\sqrt RN^{5/2}\sqrt\tau$, and $\mathbb EX^M\le24\sqrt\tau e^{-x^2/2}\le40\sqrt\tau e^{-|x|}$. (ii): if the path starts above $2a\sqrt\tau$ and moves by at most $a\sqrt\tau$, there is no near cell, since $a\ge4$, and all three functionals are $0$. (iii) holds for small $\tau$. The steps, each divided by $\ell$:
+
+1. *Blocks.* By (2.1) $\sigma^{-5/2}M_s(Z(u))$ differs from $\sigma^{-5/2}\sum M_{J'}(u)$ by $2\sqrt\sigma\,V(u)+\sqrt\sigma$. On good leaves a visited block has a near cell for $v_u$. So $\sqrt{N\sigma}\,V(u)\le\sum X^V_J(v_u)$ there. By (4.1), (1.2) and Lemma B this is at most $(2000A_0+\mathcal R)\ell$. The error is at most $2N^{-1/2}(2000A_0+\mathcal R)$.
+2. *From $u$ to $v_u$.* Outside $E'_J$ use Lemma E and A5: $\sigma^{-5/2}\cdot4N^3\eta s=4N^{5/2}\eta\sqrt{N\sigma}$ for each block with a near cell. This gives $4N^{5/2}\eta(2000A_0+\mathcal R)$. On $E'_J$ the difference in $J$ is at most $\sqrt RN^{5/2}\sqrt\tau$. By Lemmas E(a) and B this gives $\sqrt RN^{5/2}(15\sqrt{p_*}\cdot70A_0+\mathcal R)$.
+3. *The mean.* Lemma B for $X^M$ gives $\mathcal R$. Lemma D(c) gives $123\varepsilon_R\cdot70A_0$.
+4. *From $T_\tau(v_u)$ to $T_\tau(u)$:* at most $31\cdot610\,\delta A_0$, as in Lemma C.
+5. *Bad leaves.* At most $C\sqrt\tau\,(\sqrt RN^{5/2}+31)\Lambda/\delta^2$.
+
+$\mathcal R$, the bad leaves and $\sqrt\sigma/\ell$ tend to $0$ as $s\to0$ for fixed $N,R,\eta,p_*,\delta$, and they do not depend on $\rho$ or $j$. So choose $N$ and $R$ for 1 and 3, then $\eta$, then $p_*$ for 2, then $\delta\le\delta_0$ for 4, then $\rho_0,p_0$ by Lemma E, then $s_0$. $\square$
 
 ## 5. The end of the proof
 
-Let $G$ be the good event, with energy at most $\Lambda\ell$. On $G$, pathwise,
-$$\mathrm{opt}_s\le\mathrm{opt}_{s'}+(s/s')^{5/6}(\mathrm{opt}_{s'}-\mathrm{opt}_0+r)+r+s^{5/6}\varepsilon\ell .$$
-Always $\mathrm{opt}_s\le\mathrm{opt}_{s'}+Cs(\ell/\sigma+1)+r$. The optimum $\pi'$ has disappeared, so no measurable choice is needed. Take means. `priceP_mul_le` bounds $\mathbb E\,\mathrm{opt}_s$ and $\mathbb E\,\mathrm{opt}_0$ from below, `priceRisk_near` bounds $\mathbb E\,\mathrm{opt}_{s'}$ from above, and `priceP_zero` gives $P(0)=C$. First $\ell\to\infty$ for fixed $d$, then $d\to0$. This is (6.1) for $s=n^3s'$. With `priceP_mono` and `priceP_order`, $\limsup A\le\liminf A<\infty$. Positivity is `PriceLaw.pos`.
+**Two prices with the ratio $n^3$.** Let $s=n^3s'$, so $\sigma=n\sigma'$. Take the mesh $d=\rho\sigma'$. For the price $s'$ use Lemma F with $j=1$, for the price $s$ with $j=n$. The coarse mesh for $s$ is $nd=\rho\sigma$. So both prices have the same $N,R,\rho$, and the constants are the same number $a_N(\rho)$, exactly. It is not necessary that $a_N(\rho)$ has a limit for $\rho\to0$ or $N\to\infty$. So the comparison of two meshes, S5 of the [second reading](../reviews/limit-constants-referee.md), is not needed. The passage from the fine to the coarse mesh is inside Lemma E.
+
+**The numbers $n=q4^k$.** Let $Q\ge2$ be an integer, $n=q4^k$, $k\ge0$, $Q\le q\le4Q$. Then $\tau=RN\sigma=q4^k\tau'$. The two trees $\mathcal T_\tau$ and $\mathcal T_{\tau'}$ have no common length in general. But $\tau/q=4^k\tau'$ is a length of $\mathcal T_{\tau'}$, since it is below $\frac14$. So Lemma C(c) for $\mathcal T_\tau$ and C(b) for $\mathcal T_{\tau'}$ give
+$$|T_\tau(u)-T_{\tau'}(u)|\le(C_{\Lambda,Q}+C_\Lambda)\tau^{1/20}\ell,\qquad C_{\Lambda,Q}=\max_{q\le4Q}C_{\Lambda,q}.\tag{5.1}$$
+
+**Lemma G.** For $\varepsilon>0$ and $Q\ge2$ there is $s_0$ such that for $s\le s_0$ and $s=n^3s'$ with $n$ as above
+$$A(s)\le(1+n^{-5/2})\,A(s')+\varepsilon .$$
+
+*Proof.* Let $\mathcal G$ be the event that $\mathrm{opt}_{s'}\le\Lambda\ell$ and that Lemma F for both prices and (5.1) hold with $\frac\varepsilon4$, for small $s$. Its probability tends to $1$ as $\ell\to\infty$ for fixed $s,s',d$. For $\mathrm{opt}_{s'}$ compare with bins of $\lceil1/d\rceil$ cells, of length in $[1,2)$. Their cost has mean below $3\ell$ and variance at most $C\ell$. So $\Lambda=4$ is enough. On $\mathcal G$ the curve $c'$ is allowed, with $Z'=Z(c')$ for both prices, and
+$$\sigma^{-5/2}M_s(Z')\le\sigma'^{-5/2}M_{s'}(Z')+\varepsilon\ell .$$
+Insert this into A2 and use A3 for $M_{s'}(Z')$. On $\mathcal G$, pathwise,
+$$\mathrm{opt}_s\le\mathrm{opt}_{s'}+n^{5/2}\bigl(\mathrm{opt}_{s'}-\mathrm{opt}_0+r\bigr)+r+s^{5/6}\varepsilon\ell .$$
+For every path A2 and (2.2) give $\mathrm{opt}_s\le\mathrm{opt}_{s'}+3s(\ell/\sigma+2)+r$. In both bounds the optimum $\pi'$ has disappeared. So no measurable choice of $\pi'$ is needed. Take means, with a measurable set inside $\mathcal G$ (`ind` in `SharpCount/BlockMean`). Note $r\ge0$ and $\mathrm{opt}_{s'}\ge\mathrm{opt}_0$. Now
+
+* $\mathbb E\,\mathrm{opt}_s\ge P(s)\ell$ and $\mathbb E\,\mathrm{opt}_0\ge C\ell$ by `priceP_mul_le` and `priceP_zero`,
+* $\mathbb E\,\mathrm{opt}_{s'}\le(P(s')+\varepsilon')\ell$ for small $d$ and large $\ell$ by `priceRisk_near`.
+
+Let $\ell\to\infty$ through common multiples of the top lengths and of $\lceil1/d\rceil d$. Then let $1/\rho\to\infty$ through multiples of $p_0$, so $d\to0$, for fixed $s,s'$. This gives $P(s)\le P(s')+n^{5/2}(P(s')-C)+s^{5/6}\varepsilon$. Subtract $C$ and divide by $s^{5/6}=n^{5/2}s'^{5/6}$. $\square$
+
+**All pairs of prices.** Let $s\le s_0/8$ and $s'<s$ with $r_0=(s/s')^{1/3}\ge Q$. Choose $k\ge0$ with $4^kQ\le r_0<4^{k+1}Q$, and $q=\lceil r_0/4^k\rceil$, $n=q4^k$. Then $Q\le q\le4Q$ and
+$$r_0\le n<r_0+4^k\le\Bigl(1+\frac1Q\Bigr)r_0 .$$
+So $\bar s=n^3s'$ satisfies $s\le\bar s\le(1+\frac1Q)^3s\le s_0$. $P$ is increasing (`priceP_mono`). Hence
+$$A(s)\le\Bigl(\frac{\bar s}s\Bigr)^{5/6}A(\bar s)\le\Bigl(1+\frac1Q\Bigr)^{5/2}\Bigl[\bigl(1+n^{-5/2}\bigr)A(s')+\varepsilon\Bigr].$$
+Fix $s$ and let $s'\to0$ along a sequence with $A(s')\to\liminf_0A$. Then $n\to\infty$. So $A(s)\le(1+\frac1Q)^{5/2}(\liminf_0A+\varepsilon)$ for all $s\le s_0(\varepsilon,Q)/8$. Therefore $\limsup_0A\le(1+\frac1Q)^{5/2}(\liminf_0A+\varepsilon)$ for all $Q$ and $\varepsilon$. By `priceP_order` $A$ is bounded on $(0,1]$. So $A$ converges. The limit is positive by `PriceLaw.pos`. $\square$
 
 ## 6. Lemmas, lines and risk
 
 | Part | Needs | Lines | Risk | In `oracle/lean` |
 |---|---|--:|---|---|
-| A1 to A3, error | | 700 | medium | `stepOf_split`, `exists_best`, `Itp`, `energy_le` fit |
-| A4, A5 | | 400 | medium | `lo`, `hi`, `tot` give the widths. No functional over subsets of $Z$ exists |
-| $h$, section 1, D | A4 | 450 | medium | `gaussLaw_sum`. `Count/Tanaka` not compared |
-| B1 to B3 | | 650 | medium | `sig_indep`. `block_max` has only fourth moments, too weak for B3 |
-| B, C | B1 to B3, $h$ | 1100 | **high** | `Count/Entropy`, `Count/ListedTail` are for Poisson paths on $[0,1]$. Only a model |
-| E | | 400 | medium | `sig_indep`, `no_pin` as a model |
-| F | A, B, C, D, E | 500 | medium | |
-| Section 5 | A, F | 300 | low | all of `Budget` fits. `ind` in `SharpCount/BlockMean` |
+| A1 to A3, the error $r$ | | 700 | medium | `stepOf_cst`, `stepOf_split`, `exists_best`, `Itp`, `energy_le` fit. `cell_pow` gives the fourth moment |
+| A4, A5 | | 450 | medium | `lo`, `hi`, `tot` in `SharpCount/Chains` give the widths. There is no optimum over subsets of a given set |
+| $h$, (1.1), (1.2), (Maximum), (Glue) | | 400 | low | `gaussLaw_sum`, `path_group`, `sig_indep`. `block_max` has only fourth moments, too weak for B3 |
+| B1, B2, B3 | (Glue), (Maximum) | 450 | medium | `Count/Entropy`, `Count/Bernstein` are for Poisson paths on $[0,1]$. Models only |
+| B | B1 to B3, (1.2) | 700 | **high** | `Count/Active`, `Count/Coding` as models |
+| C | B | 350 | medium | |
+| D | A4, (1.1) | 350 | medium | Gaussian convolution |
+| E, (4.1) | (Maximum) | 450 | medium | `sig_indep`, `cell_pow`. `no_pin` as a model |
+| F | A4, A5, B, C, D, E | 500 | medium | |
+| G and the limit | A2, A3, F, C | 450 | low | `Budget` fits: `priceP_mul_le`, `priceRisk_near`, `priceP_zero`, `priceP_mono`, `priceP_order`, `optP_measurable` |
 
-The sum is about 4500 lines, a guess. I would expect 4000 to 7000. A, ($h$, D), (B1 to B3) and E can run in parallel. The riskiest step is Lemma B, the count of active leaves with relative levels.
+The sum is 4800 lines. This is a guess. I would expect between 4500 and 7500. The formula $c_P=c^*\kappa_{\rm bin}$ is not included.
+
+*In parallel:* A1 to A3; A4 with A5; the facts on $h$ and walks. After the third part: B1 to B3, D (it also needs A4) and E. Then B, C, F, G in this order.
+
+*The riskiest step* is Lemma B. The path outside the good event, the leaves of an arbitrary curve and the finite set of lists must fit together, and the levels are relative to $W(t_I)$. I expect no gap in the mathematics, but most of the bookkeeping is there.
+
+## 7. Points for a second reader
+
+* Lemma B: the count (2) uses $T_w\le A_0\ell$ for all longer lengths $w$ of the *same* tree. The set of lists is fixed before the path is seen. Only the number $q$ enters $\theta$.
+* Lemma E: the intervals $U$ may leave the block $J'$, and near the end of $J$ there is no condition. The ends of $J'$ in both sets are meant to cover this.
+* Lemma F: $\mathcal R$ must not depend on $\rho$ and $j$, and in step 1 the constant $2000A_0$ must not depend on $N$ and $R$.
+* Section 5: for $s$ the contacts of $c'$ are those on the fine mesh $d$. Only the constant levels use the coarse mesh.
+* Order of the limits: $\ell\to\infty$, then $\rho\to0$ for fixed $s,s'$, then $s'\to0$, then $s\to0$, then $Q\to\infty$ and $\varepsilon\to0$. $\tau_1$ and $A_0$ depend only on $\Lambda=4$.
 
 ## State and next steps
 
-* Done here: the check of (S), the shortcut on $[0,\ell]$, a way around S5, the lemma table.
-* Not done: the contract in Lean. No draft exists and no Lean was run. Start with `hat`, `contacts`, `cub`, `thin`, `locT`, `aN` and the statements of A2, A3, B1, B, F and section 5.
-* Not done: S1 to S5 and S7 in limit-constants.md. That file is unchanged. The text for them is in the [second reading](../reviews/limit-constants-referee.md). Its status lines still say "not refereed" for section 6.1 and section 14.
-* Next in limit-constants.md: put (S), in the form of section 1, in place of the proofs of Lemmas 6 and 7. The simulation of $c^*$ uses inverse local times, so keep one remark that $c^*=\lim g(\lambda)/\lambda$.
-* Section 15.1 there should point here, and say that Corollaries B and C are now in `oracle/lean/PriceLaw`.
-* Still to read: exact statements in `Count/Bernstein`, `Count/LeafSum` and `Count/Tanaka`.
-* A second reader should check Lemmas B and E and the use of $n=q4^k$ before any Lean work.
+* Done: the complete proof on the mesh with constants, and the lemma table.
+* Next: a second reader, with section 7. Then the contract in Lean, with definitions and statements of A2 to A5, B1, B, C, D, E, F and G. Corollaries B and C need no further work.
