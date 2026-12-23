@@ -12,6 +12,29 @@ edges, heights = fit(x, budget=0, method="exact_grid")  # pilot64
 
 Input is a univariate sample on [0,1]. Bins include their left endpoints. The last bin also includes 1. Heights give exactly the empirical masses divided by width. The budget is relative to the loss against the spline pilot before compression. The fit is exploratory.
 
+## Redrawing greedy bins
+
+See [the results and optimality check](../../notes/greedy-redraw.md). The sample-only fitter uses the same spline pilot and fine grid as above. It does no compression.
+
+```python
+from redraw import fit
+edges, heights = fit(x, method="span", k=8)      # each bin crosses at most seven old cuts
+edges, heights = fit(x, method="verified", k=8)  # check full-grid optimality, retry if needed
+```
+
+Run the checks and reproduce the paired experiment with NumPy and pandas.
+
+```sh
+export OPENBLAS_NUM_THREADS=1
+python check_redraw.py
+out=$(mktemp -d)
+for name in linear beta cusp wave spike uniform; do
+    python redraw_risk.py "$name" 100 > "$out/rd_$name.csv"
+done
+python summarize_redraw.py "$out" > redraw_results.csv
+python bench_redraw.py > redraw_timing.csv
+```
+
 ## Reproduce both tables and the figure
 
 Requires g++ with OpenMP, Python 3, NumPy, pandas and Matplotlib.
