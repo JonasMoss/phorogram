@@ -1,6 +1,8 @@
 # The intrinsic histogram with a hard bin budget
 
-Working proof, not independently reviewed or formalized. Uses the compact
+Working proof. The [conditional Lean theorem](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
+checks the transfer for finite count-based menus. The three grid estimates
+for the concrete construction remain open in Lean. This note uses the compact
 [selection estimates](../INTRINSIC-LEAN.md) and the upstream
 [priced and budget limits](https://github.com/JonasMoss/phorogram/blob/cff77b5/oracle/notes/bin-budget.md)
 at cff77b5. The priced comparison below also covers the uncapped oracle
@@ -78,6 +80,13 @@ This proves the priced comparison and hence convergence in probability
 of $Z_n(t)$ to $F(t)$.
 
 ## 2. Recover the budget with slack
+
+The [Lean argument](../lean/Intrinsic/Budget.lean) simplifies this step.
+Only the upper witness uses the constrained menu. Lower comparisons at
+both neighboring prices hold for every partition by the unrestricted
+oracle law. When the maximizing price is zero, use a small positive price
+for the upper witness and compare to zero for the lower bound. This also
+covers the uniform density. The following is the original argument.
 
 Fix $0<\mu<\lambda$. For nonuniform $f$, take the positive maximizing
 price $t$ for $F(t)-\mu t$ from the upstream budget argument (positivity

@@ -1,0 +1,265 @@
+module
+
+public import Intrinsic
+public import Intrinsic.Capped
+public import Intrinsic.MeshBudget
+import Mathlib.Tactic
+
+/-! A count-based residual rule with a hard bin cap. The price and the
+truth comparator enter only in the proof of risk. -/
+
+open MeasureTheory Filter
+open scoped Topology RealInnerProductSpace
+noncomputable section
+@[expose] public section
+namespace OracleCount.Intrinsic
+open GeneralPilot Budget
+
+abbrev Samples (n : ℕ) := Fin n → ℝ
+abbrev Statistic := ∀ n : ℕ, Samples n → ℝ
+abbrev Space := Lp ℝ 2 unitVol
+def rate (n : ℕ) := (n:ℝ)^(2/3:ℝ)
+def limitBins (l : ℝ) (n : ℕ) := max 1 ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊
+def vector {n : ℕ} (X : Samples n) (B : Bins) : Space :=
+  (histogram_memLp X B).toLp (histogram X B)
+
+theorem root_loss {n : ℕ} {f : ℝ → ℝ} (hf : MemLp f 2 unitVol) (X : Samples n) (B : Bins) :
+    √(histLoss f X B) = ‖vector X B - hf.toLp f‖ :=
+  sqrt_sqDist (histogram_memLp X B) hf
+
+/-- A singleton menu implements the regular fallback. -/
+structure Design (l : ℝ) where
+  pool : ℕ → Bins
+  paths : ∀ n, Samples n → Finset Bins
+  reads : ∀ n, Reads (pool n) (paths n)
+  nonempty : ∀ n X, (paths n X).Nonempty
+  valid : ∀ n X B, B ∈ paths n X → B ⊆ pool n ∧ FreePartition B ∧ B.card ≤ limitBins l n
+  P : ∀ n, Samples n → Submodule ℝ Space
+  proj : ∀ n X, (P n X).HasOrthogonalProjection
+  trend : ∀ n, Reads (pool n) (P n)
+
+attribute [instance] Design.proj
+
+namespace Design
+variable {l : ℝ} (d : Design l) {f : ℝ → ℝ}
+
+def residual (n : ℕ) (X : Samples n) (B : Bins) :=
+  ‖(d.P n X)ᗮ.starProjection (vector X B)‖^2
+
+def Minimizes (score : ∀ n, Samples n → Bins → ℝ) (H : ∀ n, Samples n → Bins) : Prop :=
+  ∀ n, Reads (d.pool n) (H n) ∧ CountableRule (H n) ∧
+    ∀ X, H n X ∈ d.paths n X ∧ ∀ B ∈ d.paths n X, score n X (H n X) ≤ score n X B
+
+theorem fit :
+    ∃ H, d.Minimizes d.residual H := by
+  have aux (n : ℕ) (X Y : Samples n) (he : table (d.pool n) X = table (d.pool n) Y)
+      (B) (hb : B ∈ d.paths n X) : d.residual n X B = d.residual n Y B := by
+    have hv : vector X B = vector Y B := by
+      unfold vector
+      exact MemLp.toLp_congr _ _ (EventuallyEq.of_eq (same_hist he (d.valid n X B hb).1))
+    have hp := d.trend n X Y he
+    unfold residual
+    rw [hv]
+    congr 3
+    have aux (P Q : Submodule ℝ Space) [P.HasOrthogonalProjection] [Q.HasOrthogonalProjection]
+        (h : P = Q) : Pᗮ.starProjection = Qᗮ.starProjection := by subst Q; rfl
+    exact aux _ _ hp
+  choose H hr hc hm using fun n => select_menu _ _ (d.reads n) (d.nonempty n)
+    (d.residual n) (aux n)
+  exact ⟨H, fun n => ⟨hr n,hc n,hm n⟩⟩
+
+theorem comparator (f : ℝ → ℝ) :
+    ∃ C, d.Minimizes (fun _ X B => histLoss f X B) C := by
+  choose C hr hc hm using fun n => select_menu _ _ (d.reads n) (d.nonempty n)
+    (fun X B => histLoss f X B) (by
+      intro X Y he B hb
+      unfold histLoss
+      rw [same_hist he (d.valid n X B hb).1])
+  exact ⟨C, fun n => ⟨hr n,hc n,hm n⟩⟩
+
+/-- A single feasible reference path controls the second moment. -/
+def Reference (f : ℝ → ℝ) : Prop :=
+  ∃ (R : ∀ n, Samples n → Bins) (M : ℝ), 0 < M ∧ ∀ n,
+    Reads (d.pool n) (R n) ∧ (∀ X, R n X ∈ d.paths n X) ∧
+    (∫ X, (rate n * histLoss f X (R n X))^2 ∂sampleLaw f n) ≤ M
+
+/-- On singleton menus all errors can be set to zero. Otherwise the trend
+is resolved by Q, whose projection of each eligible error is bounded by w. -/
+structure Control (f : ℝ → ℝ) (hf : MemLp f 2 unitVol) (a v w : Statistic) : Prop where
+  reads : ∀ n, Reads (d.pool n) (a n) ∧ Reads (d.pool n) (v n) ∧ Reads (d.pool n) (w n)
+  angle : ∀ n X, 0 ≤ a n X ∧ a n X ≤ 1/2
+  geometry : ∀ n X, (d.paths n X).card ≤ 1 ∨
+    ∃ (Q : Submodule ℝ Space) (_ : Q.HasOrthogonalProjection),
+      Resolves (d.P n X) Q (a n X) ∧ ‖(d.P n X)ᗮ.starProjection (hf.toLp f)‖ ≤ v n X ∧
+      ∀ B ∈ d.paths n X, ‖Q.starProjection (vector X B - hf.toLp f)‖ ≤ w n X
+  small : Tendsto (fun n => ∫ X, (a n X)^2 ∂sampleLaw f n) atTop (𝓝 0)
+  bias : Tendsto (fun n => rate n * ∫ X, (v n X)^2 ∂sampleLaw f n) atTop (𝓝 0)
+  noise : Tendsto (fun n => rate n * ∫ X, (w n X)^2 ∂sampleLaw f n) atTop (𝓝 0)
+
+theorem risk (hl : 0 < l) (h : H1Density f)
+    {A : Menu} (ha : PriceAccess f A)
+    (keep : ∀ n X B, FreePartition B → A n X B → B.card ≤ limitBins l n → B ∈ d.paths n X)
+    (hr : d.Reference f)
+    {a v w : Statistic} (hc : d.Control f (h1_memLp h) a v w)
+    {H : ∀ n, Samples n → Bins} (hs : d.Minimizes d.residual H) :
+    Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
+      atTop (𝓝 (budgetG f l)) := by
+  have hp := sampleLaw_prob h
+  obtain ⟨C,hh⟩ := d.comparator f
+  obtain ⟨R,M,hM,hR⟩ := hr
+  let o : Statistic := fun n X => histLoss f X (C n X)
+  let s : Statistic := fun n X => histLoss f X (H n X)
+  have io (n) : Reads (d.pool n) (o n) :=
+    (hh n).1.loss (fun X => (d.valid n X _ ((hh n).2.2 X).1).1) f
+  have is' (n) : Reads (d.pool n) (s n) :=
+    (hs n).1.loss (fun X => (d.valid n X _ ((hs n).2.2 X).1).1) f
+  have i2 (n) : Integrable (fun X => (rate n * o n X)^2) (sampleLaw f n) :=
+    Reads.integrable (D := d.pool n) (by intro X Y he; beta_reduce; rw [io n X Y he]) _
+  have bound (n) : (∫ X, (rate n * o n X)^2 ∂sampleLaw f n) ≤ M := by
+    have ir := (hR n).1.loss (fun X => (d.valid n X _ ((hR n).2.1 X)).1) f
+    refine le_trans (integral_mono (i2 n) (Reads.integrable (D := d.pool n) ?_ _) ?_) (hR n).2.2
+    · intro X Y he
+      have eq : histLoss f X (R n X) = histLoss f Y (R n Y) := ir X Y he
+      beta_reduce
+      rw [eq]
+    · intro X
+      have ht : 0 ≤ rate n := by unfold rate; positivity
+      exact pow_le_pow_left₀ (mul_nonneg ht (histLoss_nonneg _ _ _))
+        (mul_le_mul_of_nonneg_left (((hh n).2.2 X).2 _ ((hR n).2.1 X)) ht) 2
+  have ho := ha.mean h hl o hM (Eventually.of_forall fun n =>
+    ⟨(io n).integrable _,i2 n,bound n⟩) (by
+      filter_upwards [cube_tendsto.eventually_ge_atTop (1/l)] with n hn
+      rw [div_le_iff₀ hl] at hn
+      have hj : 0 < ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊ := Nat.floor_pos.mpr (by rw [mul_comm]; exact hn)
+      refine ae_of_all _ fun X => ?_
+      obtain ⟨_,hb,hk⟩ := d.valid n X _ ((hh n).2.2 X).1
+      rw [limitBins,max_eq_right hj] at hk
+      exact ⟨budgetLoss_le f X hb hk,fun B hf hB hk' => ((hh n).2.2 X).2 B
+        (keep n X B hf hB (hk'.trans (le_max_right _ _)))⟩)
+  let u : Statistic := fun n X => (a n X * √(o n X))^2
+  have iu (n) : Integrable (u n) (sampleLaw f n) :=
+    Reads.integrable (D := d.pool n) (by
+      intro X Y he
+      unfold u
+      rw [(hc.reads n).1 X Y he,io n X Y he]) _
+  have ia (n) : Integrable (fun X => a n X ^ 2) (sampleLaw f n) :=
+    Reads.integrable (D := d.pool n) (by intro X Y he; beta_reduce; rw [(hc.reads n).1 X Y he]) _
+  have iv (n) : Integrable (fun X => v n X ^ 2) (sampleLaw f n) :=
+    Reads.integrable (D := d.pool n) (by intro X Y he; beta_reduce; rw [(hc.reads n).2.1 X Y he]) _
+  have iw (n) : Integrable (fun X => w n X ^ 2) (sampleLaw f n) :=
+    Reads.integrable (D := d.pool n) (by intro X Y he; beta_reduce; rw [(hc.reads n).2.2 X Y he]) _
+  have ht (n) : 0 ≤ rate n := by unfold rate; positivity
+  have osq (n X) : √(o n X)^2 = o n X := Real.sq_sqrt (histLoss_nonneg _ _ _)
+  have leak := leakage_limit a (fun n X => √(o n X)) M hM
+    (fun n X => (hc.angle n X).2.trans (by norm_num)) (fun n X => (hc.angle n X).1) ia
+    (fun n => by simp only [osq]; exact i2 n) iu ht hc.small
+    (fun n => by simp only [osq]; exact bound n)
+  have small := combine_errors iu iv iw leak hc.bias hc.noise
+  refine (risk_transfer (s := s) (o := o)
+    (d := fun n X => 3 * (u n X + 4 * v n X ^ 2 + w n X ^ 2)) ht
+    (fun n => (is' n).integrable _) (fun n => (io n).integrable _)
+    (fun n => (((iu n).add ((iv n).const_mul 4)).add (iw n)).const_mul 3)
+    (fun _ _ => histLoss_nonneg _ _ _) (fun _ _ => by unfold u; positivity)
+    (fun n X => ((hh n).2.2 X).2 _ ((hs n).2.2 X).1) ?_ ho small).2
+  intro n X
+  obtain ⟨hH,hmin⟩ := (hs n).2.2 X
+  have hC := ((hh n).2.2 X).1
+  rcases hc.geometry n X with he | ⟨Q,hQ,hangle,hv,hw⟩
+  · have eq := Finset.card_le_one.mp he _ hH _ hC
+    unfold s o
+    rw [eq]
+    exact le_add_of_nonneg_right (by positivity)
+  have hb := root_bound (d.P n X) Q (f := (h1_memLp h).toLp f)
+    (H := vector X (H n X)) (C := vector X (C n X))
+    (hc.angle n X).1 (hc.angle n X).2 hangle (hmin _ hC)
+  unfold s u o
+  rw [root_loss (h1_memLp h),root_loss (h1_memLp h)]
+  refine hb.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left ?_ (by norm_num)))
+  refine le_trans (add_le_add (add_le_add le_rfl (mul_le_mul_of_nonneg_left hv
+    (by norm_num : (0:ℝ) ≤ 2))) (hw _ hH)) ?_
+  apply Real.le_sqrt_of_sq_le
+  generalize a n X * ‖vector X (C n X) - (h1_memLp h).toLp f‖ = z
+  nlinarith only [sq_nonneg (z - 2*v n X), sq_nonneg (z - w n X), sq_nonneg (2*v n X - w n X)]
+
+/-- The estimator is fixed before choosing the density, comparison paths
+or error bounds. Both limits use the unrestricted hard-budget oracle. -/
+theorem attainment (hl : 0 < l) :
+    ∃ H, d.Minimizes d.residual H ∧
+      (∀ n X, FreePartition (H n X) ∧ (H n X).card ≤ limitBins l n) ∧
+      ∀ f : ℝ → ℝ, ∀ h : H1Density f, ∀ A : Menu, Repairs f A →
+      (∀ n X B, FreePartition B → A n X B → B.card ≤ limitBins l n → B ∈ d.paths n X) →
+      d.Reference f → ∀ a v w, d.Control f (h1_memLp h) a v w →
+      (∀ n, Integrable (fun X => histLoss f X (H n X)) (sampleLaw f n)) ∧
+      Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
+        atTop (𝓝 (budgetG f l)) ∧
+      Tendsto (fun n => rate n * ∫ X, (histLoss f X (H n X) -
+        budgetLoss f X (limitBins l n)) ∂sampleLaw f n) atTop (𝓝 0) := by
+  obtain ⟨H,hs⟩ := d.fit
+  refine ⟨H,hs,fun n X => (d.valid n X _ ((hs n).2.2 X).1).2,?_⟩
+  intro f h A ha hk hr a v w hc
+  have hp := sampleLaw_prob h
+  have hi (n) := ((hs n).1.loss (fun X => (d.valid n X _ ((hs n).2.2 X).1).1) f).integrable
+    (sampleLaw f n)
+  have ht := d.risk hl h (ha.access h) hk hr hc hs
+  refine ⟨hi,ht,?_⟩
+  have he := ht.sub (budget_tendsto h hl).1
+  rw [sub_self] at he
+  obtain ⟨D, -, hD⟩ := budgetLoss_bdd h
+  refine he.congr' ?_
+  filter_upwards [cube_tendsto.eventually_ge_atTop (1/l),eventually_gt_atTop 0] with n hn hn'
+  rw [div_le_iff₀ hl] at hn
+  have hj : 0 < ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊ := Nat.floor_pos.mpr (by rw [mul_comm]; exact hn)
+  have io (K : ℕ) : Integrable (fun X => budgetLoss f X K) (sampleLaw f n) := by
+    refine (integrable_const D).mono' (measurable_budgetLoss h hn' K).aestronglyMeasurable
+      (ae_of_all _ fun X => ?_)
+    rw [Real.norm_of_nonneg (budgetLoss_nonneg _ _ _)]
+    exact hD n hn' X K
+  rw [integral_sub (hi n) (io _),limitBins,max_eq_right hj,mul_sub]
+  rfl
+
+end Design
+
+/-- Input before imposing the cap. The fallback need not contain the
+mandatory cuts. It is used only when no admissible path fits. -/
+structure GridMenu (l : ℝ) where
+  pool : ℕ → Bins
+  paths : ∀ n, Samples n → Finset Bins
+  reads : ∀ n, Reads (pool n) (paths n)
+  valid : ∀ n X B, B ∈ paths n X → B ⊆ pool n ∧ FreePartition B
+  fallback : ℕ → Bins
+  safe : ∀ n, fallback n ⊆ pool n ∧ FreePartition (fallback n) ∧
+    (fallback n).card ≤ limitBins l n
+  P : ∀ n, Samples n → Submodule ℝ Space
+  proj : ∀ n X, (P n X).HasOrthogonalProjection
+  trend : ∀ n, Reads (pool n) (P n)
+
+namespace GridMenu
+variable {l : ℝ} (g : GridMenu l)
+
+def capped : Design l where
+  pool := g.pool
+  paths n X := restrictBins (g.paths n X) (limitBins l n) (g.fallback n)
+  reads n := (g.reads n).restrict _ _
+  nonempty n X := (restrictBins_valid (g.valid n X) (g.safe n)).1
+  valid n X := (restrictBins_valid (g.valid n X) (g.safe n)).2.1
+  P := g.P
+  proj := g.proj
+  trend := g.trend
+
+/-- The same rule works for all densities satisfying the three grid estimates. -/
+theorem attainment (hl : 0 < l) :
+    ∃ H, g.capped.Minimizes g.capped.residual H ∧
+      (∀ n X, FreePartition (H n X) ∧ (H n X).card ≤ limitBins l n) ∧
+      ∀ f : ℝ → ℝ, ∀ h : H1Density f,
+      Repairs f (fun n X B => B ∈ g.paths n X) → g.capped.Reference f →
+      ∀ a v w, g.capped.Control f (h1_memLp h) a v w →
+      (∀ n, Integrable (fun X => histLoss f X (H n X)) (sampleLaw f n)) ∧
+      Tendsto (fun n => rate n * ∫ X, histLoss f X (H n X) ∂sampleLaw f n)
+        atTop (𝓝 (budgetG f l)) ∧
+      Tendsto (fun n => rate n * ∫ X, (histLoss f X (H n X) -
+        budgetLoss f X (limitBins l n)) ∂sampleLaw f n) atTop (𝓝 0) := by
+  obtain ⟨H,hs,hv,hr⟩ := g.capped.attainment hl
+  exact ⟨H,hs,hv,fun f h ha => hr f h _ ha (fun _ _ _ _ hb hk => restrictBins_keep _ hb hk)⟩
+
+end GridMenu
+end OracleCount.Intrinsic

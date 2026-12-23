@@ -223,6 +223,54 @@ lake env lean oracle/lean/BudgetPilotCheck.lean
 
 The pilot-free construction has its own [budget argument](notes/intrinsic-budget.md).
 
+## Pilot-free budget theorem
+
+[GridMenu.attainment](lean/IntrinsicBudget.lean) is **conditional**. Fix
+$\lambda>0$ and a finite pool of intervals at each sample size. The pool
+can grow arbitrarily fast. The menu of paths and the trend subspace can
+depend on all the empirical interval masses. For
+$B_n=\max(1,\lfloor\lambda n^{1/3}\rfloor)$, retain the paths with at most
+$B_n$ bins, including empty bins. Use a prescribed feasible fallback when
+this leaves no path. Minimize squared distance to the trend subspace.
+
+Lean constructs a measurable rule before quantifying over the density.
+For each compact H¹ density satisfying the three hypotheses below, it gives
+integrability and both limits
+
+$$
+n^{2/3} E L(\widehat H_{B_n})\to G_f(\lambda),\qquad
+n^{2/3} E[L(\widehat H_{B_n})-L^*_{B_n}]\to0.
+$$
+
+The benchmark uses unrestricted real knots. The three inputs still to
+verify for the proposed dyadic rule are
+
+1. **Repairs.** For each fixed positive price and block mesh, the uncapped
+   menu admits a path with priced cost at most the upstream block sum plus
+   $o_P(n^{1/3})$ in the units $nL+t\,\#\text{bins}$. This is where endpoint
+   rounding and inserting mandatory cuts enter.
+2. **Reference.** A feasible count-based path has bounded second moment
+   of scaled loss. The proposed witness is the regular dyadic histogram
+   under the cap.
+3. **Control.** Construct the trend and subblock spaces, verify their angle
+   and the common empirical masses, and transport the finite sampling
+   estimates for angle, bias and noise to the actual sample law. The
+   geometry condition is vacuous for singleton menus.
+
+[Menu](lean/Intrinsic/Menu.lean) proves measurable selection and
+integrability using the finite range of the table of empirical masses.
+[Capped](lean/Intrinsic/Capped.lean) handles filtering and fallback.
+[MeshBudget](lean/Intrinsic/MeshBudget.lean) shows how to choose a fixed
+block mesh at a given accuracy and failure probability. [Budget](lean/Intrinsic/Budget.lean)
+uses unrestricted lower bounds at neighboring prices and a single
+positive-price witness to recover the cap. This works even when the
+maximizing price is zero. The second moment controls exceptional samples.
+
+~~~sh
+lake build IntrinsicBudget
+lake env lean oracle/lean/IntrinsicBudgetCheck.lean
+~~~
+
 ## Upstream oracle comparison
 
 At [upstream cff77b5](https://github.com/JonasMoss/phorogram/tree/cff77b5/oracle/lean/SharpRisk),
@@ -263,8 +311,8 @@ For the compact estimator the remaining steps include
 
 - identify the finite law with the cell indices of the sample and its
   expectation with the integral in sharp_risk,
-- construct the selected subspaces and feasible minimizers, prove the
-  global angle and empirical mass identities and both optimality comparisons,
+- instantiate the finite menus and selected subspaces, then prove the
+  global angle and empirical mass identities,
 - use the regular-grid fourth moment to control scaled oracle loss and
   connect the upstream sharp risk comparison to random mandatory boundaries.
 
