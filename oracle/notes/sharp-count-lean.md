@@ -1,12 +1,12 @@
 # The sharp bin count and the bin contents in Lean
 
-**Status.** Theorem A and Lemmas 1 to 17 are verified in Lean, in `oracle/lean/SharpCount`, without `sorry` and without further axioms. Each lemma names its theorem and its file, and the written proof follows the Lean proof. Not verified are the last part of section 5, from the Proposition on: the Proposition and its corollary, Lemmas 18 and 19, and Theorems B and C. Their proofs are complete on paper to the best of my knowledge, and no human has read them. Section 9 lists the packages. Section 10 lists the proved theorems and the open statements, which compile with `sorry`. Two small simulations are reported in section 8.
+**Status.** Everything in this note is verified in Lean: Theorems A, B and C and Lemmas 1 to 21. The files are in `oracle/lean/SharpCount`. There is no `sorry` and there are no further axioms. Each statement names its theorem and its file, and the written proof follows the Lean proof. Section 9 lists the packages, and section 10 lists all theorems with their files. Two small simulations are reported in section 8.
 
 The input is `sharp_oracle_risk` and its block comparison in [SharpRisk](../lean/SharpRisk/Main.lean), which are proved, and the tube estimates of [Count](../lean/Count.lean) and [H1Counts](../lean/H1Counts.lean).
 
 ## 1. The theorems
 
-$f$ is a density in $H^1[0,1]$, not uniform. Zeros and flat pieces are allowed. $T=n^{1/3}$. Histograms have finitely many real knots and empirical bin masses. $L_g(H)=\|H-g\|_2^2$ and $L_g^*$ is its infimum. $m$ is the number of occupied bins and $D_k$ the number of bins with $k$ observations. $p_k=e^{-k}k^{k-1}/k!$. Pilots $g_n$ come from the same sample and satisfy
+$f$ is a density in $H^1[0,1]$. Theorem A needs that $f$ is not uniform. Theorems B and C hold for the uniform density too, with limit zero. Zeros and flat pieces are allowed. $T=n^{1/3}$. Histograms have finitely many real knots and empirical bin masses. $L_g(H)=\|H-g\|_2^2$ and $L_g^*$ is its infimum. $m$ is the number of occupied bins and $D_k$ the number of bins with $k$ observations. $p_k=e^{-k}k^{k-1}/k!$. Pilots $g_n$ come from the same sample and satisfy
 
 * (P') $\|g_n-f\|_2=o_P(n^{-1/3})$,
 * (D) the slope condition `SlopeClose` of [Basic](../lean/GeneralPilot/Basic.lean).
@@ -27,7 +27,7 @@ $$
 
 **Theorem A does not need the sharp count.** It is proved first, in section 3. It uses the sharp *risk*, which is available.
 
-**The upper half of B needs neither (D) nor the small tolerance.** If only $L_f(H)\le L_f^*+o(n^{-2/3})$, then $m\le(\kappa\int(f|f'|)^{1/3}+o(1))n^{2/3}$.
+**The upper half of B needs neither (D) nor the small tolerance.** If only $L_f(H)\le L_f^*+o(n^{-2/3})$, then $m\le(\kappa\int(f|f'|)^{1/3}+o(1))n^{2/3}$ in probability. This is Lemma 19 with $m\le S$ (`ups_limit_seq`, `occupied_le_ups`).
 
 ## 2. The route
 
@@ -716,41 +716,173 @@ The optimum is continuous in the costs (`opt_lip`), so $A_J$ is close in mean to
 
 *Two points* (`pair_limit` in `TwoBlocksMean.lean`, `pair_tendsto` in `TwoBlocksLaw.lean`). For $x\ne y$ the blocks are different for large $n$. The vector of the $2Mk$ normalized counts converges to a vector of independent normal variables. Its characteristic function is that of a sum of $n$ functions of single observations, and `charFun_row` applies to it. The variance in one block is computed as in `cellLin_var_tendsto`. An observation lies in at most one cell. So for cells of the two blocks with probabilities $p_l,q_l$ and weights $t_l,s_l$ the mixed second moment is $-(\sum_lt_lp_l)(\sum_ls_lq_l)$ for each observation (`cellLin_mixed`). After normalization it is of order $1/N$. So the limit of $\mathbb EA_{J(x)}A_{J(y)}$ is the product of the limits. $\square$
 
-**Proposition.** For every fixed $a$
+### 5.1 The tube mass of near fits
+
+For $x$ with $f(x)>0$ put
 $$
-\sup\Bigl\{\Bigl|\frac1T\int_{TF(G)}\rho_a(Y/T)\,dt-\lambda_a(G)\Bigr|:\ H\text{ has excess }\le e_n\Bigr\}\to0\text{ in probability if }e_n\to0,
+w_a(x)=(f|f'|)^{1/3}\,\omega\Bigl(a\,\bigl(|f'|/f^2\bigr)^{1/3}\Bigr)
 $$
-$$\lambda_a(G)=\int_G(f|f'|)^{1/3}\,\omega\Bigl(a\,\bigl(|f'|/f^2\bigr)^{1/3}\Bigr)dx .$$
+and $w_a(x)=0$ where $f'(x)=0$ (`tubeRate` in `KappaPoint.lean`). Since $\omega(a)\le1/a$, we have $0\le w_a\le f/a$.
 
-*Proof.* Lemma 16 and $nL_f(H)\le nL_f^*+e_nT$ give for $\eta>0$
+**Proposition** (`tube_limit` in `KappaLimit.lean`). Let $f>0$ on $[l,r]\subset[0,1]$, and let $a,\vartheta,\delta>0$. There is $e>0$ such that for large $n$, outside an event of probability at most $\delta$, for all $H$ of excess at most $e$
 $$
-\Phi_{\mathcal J}(H)\ge\sum_{\mathcal J}\frac{V_J^\eta-V_J}\eta-\frac{\mathcal R+2e_nT}\eta-\mathrm{Err}',\qquad \mathcal R=(1+3\varepsilon)nL_f^*-\sum_JV_J+\mathrm{Err}\ge0 .
+\Bigl|\frac1T\int_{TF([l,r])}\rho_a(Y/T)\,dt-\int_l^rw_a\,dx\Bigr|\le\vartheta .
 $$
-By `sharp_oracle_risk`, `average_limit` and `mesh_ge`, $\mathbb E\mathcal R\le(C\varepsilon+2\varsigma_1)T$ for large $n$. The same with $-\eta$ gives the upper bound for $\Phi_{\mathcal J}(H)$ with $V_J-V_J^{-\eta}$.
 
-Fix $\vartheta$. For almost every $x\in G$ the function $f$ is positive, and where $f'(x)\ne0$ Lemmas 13 and 15 give a number $\eta(x)>0$ such that $d_{\pm\eta}(|f'|,f)$ is within $\vartheta$ of the integrand of $\lambda_a$ for all $\eta\le\eta(x)$ and all $M\ge M_0(x,\eta)$, $k\ge k_0(x,\eta)$. (For $\eta<\eta(x)$ use that $A^+_\eta$ decreases and $A_\eta^-$ increases with $\eta$, by concavity.) The set $G\cap\{f'=0\}$ has measure at most $\varsigma/c$. All functions are at most $\mathrm{hi}/a$. Choose $\eta$ so small that $\eta(x)<\eta$ on a set of small measure only. Then $M_0$ and $k_0$ are bounded off another small set. Now choose $\varsigma_1$ and $\varepsilon$ in Lemma 16 so small that $\varsigma_1/\eta$ and $\varepsilon/\eta$ are small. This needs a small $\varsigma$, that is, a finer choice of the intervals $I_i$. The region $G$ then depends on $\varsigma$. This is harmless: two choices of $G$ with the same $K$ and $c$ differ by a set of measure at most $C\varsigma/c$ plus $\{|\,|f'|-c|\le\varsigma^{1/2}\}$, and the integrands are bounded. For fixed $G$ one may also refine the intervals $I_i$ inside $G$. $\square$
+The excess $e$ is chosen after $\delta$. The proof does not give one $e$ for all $\delta$.
 
-*Remark on the choice of $G$.* To avoid the last point in Lean, fix $K$, $c$ and a finite union $G$ first, and use an atlas whose intervals $I_i$ refine $G$, with numbers $|a_i|\ge c/2$. A refinement with small $\varsigma$ exists after removing from $G$ a finite union of intervals of measure at most $C\varsigma/c$. Lemma 16 is then used with $\mathcal J$ the blocks inside the atlas. The removed part has at most $C\varsigma T/(ac)$ of tube mass.
+**Corollary** (`tube_limit_seq` in `KappaLimit.lean`). If $e_n\to0$, the supremum of the left side over all $H$ of excess at most $e_n$ tends to zero in probability.
 
-**Corollary (flat parts).** The Proposition holds with $G$ replaced by any interval $[l,r]$ on which $f>0$.
+*Proof of the corollary.* Given $\vartheta$ and $\delta$ take $e$ from the Proposition. For large $n$ we have $e_n\le e$. $\square$
 
-*Proof.* Take $K=[l,r]$. The integrand of $\lambda_a$ is at most $f/a$ and is zero where $f'=0$. So its integral over $\mathcal F$ tends to zero as $c,\varsigma\to0$ with $a$ fixed, by dominated convergence. For each $\delta>0$ the tube mass on $\mathcal F$ is at most $\varepsilon T$ outside an event of probability at most $\delta$, if $c$ and $\varsigma$ are small, $e_n\to0$ and $n$ is large. This is Lemma 4(2) with Markov's inequality. No bound for $\omega$ near zero is used. $\square$
+**The bound in the mean** (`tube_limit_mean` in `KappaTube.lean`). Let $f,l,r,a$ be as in the Proposition. For every $\vartheta>0$ there is $D\ge0$ such that for large $n$ there is a random variable $W\ge0$ with $\mathbb EW\le\vartheta$ and the following property. Almost surely, for all $e\in[0,1]$ and all $H$ of excess at most $e$, the left side is at most $W+De$.
 
-**Lemma 18 (the constant).** The limit $\kappa=\lim_{a\to0}\omega(a)$ exists and is positive and finite. $\omega$ is bounded.
+This implies the Proposition. Use it with $\delta\vartheta/2$ in place of $\vartheta$. By Markov's inequality $W\le\vartheta/2$ outside an event of probability at most $\delta$. Then take $e\le1$ with $De\le\vartheta/2$. The number $D$ depends on $\delta$, so $e$ does.
 
-*Proof.* Let $f_0(x)=1/(\alpha+x)$ on $[0,1]$ with $\alpha=1/(e-1)$. This is a density in $H^1[0,1]$ with $|f_0'|=f_0^2$. So $\lambda_a([0,1])=\omega(a)\int f_0=\omega(a)$ and $G=K=[0,1]$. Let $H_n$ be any choice with excess tending to zero. By the Proposition and Lemma 6, for every $\delta$ there is $a_0$ such that for each $a\le a_0$, with probability at least $\frac34$ for large $n$, $|S(H_n)/T^2-\omega(a)|\le\delta$. If $a,a'\le a_0$ then both events hold together with positive probability. So $|\omega(a)-\omega(a')|\le2\delta$. The limit exists and is finite. For $a\ge a_0$, $\omega(a)\le1/a_0$. So $\omega$ is bounded. By the same comparison $S(H_n)/T^2\to\kappa$ in probability. By Lemma 10 for $f_0$, $\kappa\ge c_{f_0}>0$. $\square$
+*Proof of the bound in the mean.* Let $\varrho>0$ be small. Let $f\ge\mathrm{lo}>0$ on $[l,r]$ and $f\le\mathrm{hi}$ on $[0,1]$. All sets $\mathcal J$ below are sets of blocks inside an atlas.
 
-**Lemma 19 (crossings).** If $e_n\to0$, then $\sup|S(H)/T^2-\kappa\int(f|f'|)^{1/3}|\to0$ in probability, over $H$ of excess at most $e_n$.
+*Step 1, monotonicity in the tilt* (`gain_anti`, `gainRisk_anti` in `KappaOpt.lean`). Let $V^\theta=\mathrm{opt}(c+\theta\varphi,m)$ for real $\theta$, and $A_\theta=(V^\theta-V^0)/\theta$ for $\theta\ne0$. So $A_\theta=A^+_\theta$ for $\theta>0$ and $A_\theta=A^-_{|\theta|}$ for $\theta<0$. The function $\theta\mapsto V^\theta$ is a minimum of affine functions, hence concave. So $A_\theta$ decreases in $\theta$ on $\mathbb R\setminus\{0\}$. The same holds for the means $d_\theta$ of Lemma 17. Since $0\le\rho_a\le1/a$, also $0\le d_\theta(a_1,b)\le b/a$.
 
-*Proof.* Let $\varepsilon,\delta>0$. Choose $\theta,c,\varsigma$, depending on $\delta$, such that for large $n$ and outside an event of probability at most $\delta$ we have $S(\mathcal Z)+S(\mathcal F)\le\varepsilon T^2$ for all $H$ of excess at most $e_n$, and $\kappa\int_{G^c}(f|f'|)^{1/3}\le\varepsilon$. The first is Lemma 4(3) with mean $\frac12\delta\varepsilon T^2$ and Markov's inequality, since $Ce_n\le\varepsilon/2$ for large $n$. By Lemma 6 and the Proposition $S(G)/T^2$ is within $2\varepsilon$ of $\lambda_a(G)$ for small $a$. As $a\to0$, $\lambda_a(G)\to\kappa\int_G(f|f'|)^{1/3}$ by dominated convergence, since $\omega$ is bounded and $|f'|/f^2$ is finite. $\square$
+*Step 2, one point* (`rate_point` in `KappaPoint.lean`). Let $f(x)>0$ and $f'(x)\ne0$. By Lemma 14 for the width $a(|f'|/f^2)^{1/3}$ and Lemma 15, for each $\vartheta_1>0$ there are $\eta_0>0$ and $M_0,k_0$ such that $d_{\eta_0}(|f'|,f)$ and $d_{-\eta_0}(|f'|,f)$ are within $\vartheta_1$ of $w_a(x)$ for all $M\ge M_0$ and $k\ge k_0$. By step 1, for $0<|\theta|\le\eta_0$
+$$
+d_{\eta_0}\le d_\theta\le d_{-\eta_0}.
+$$
+So the same $M_0$ and $k_0$ serve all $\theta$ with $0<|\theta|\le\eta_0$. In other words, $d_\theta(|f'|,f)\to w_a(x)$ as $\theta\to0$ and $M,k\to\infty$ jointly.
 
-**Proof of Theorem B.** $m\le m(B')=S$ by Lemma 1. $m\ge S-\varepsilon T^2$ by Lemma 8. Use Lemma 19. $\square$
+*Step 3, all points* (`gain_mean_near` in `KappaMean.lean`). All functions are at most $f/a$. By dominated convergence there are $\eta>0$ and $M_0$ such that for $0<|\theta|\le\eta$ and $M,k\ge M_0$
+$$
+\int_{[l,r]\cap\{f'\ne0\}}|d_\theta(|f'|,f)-w_a|\,dx\le\varrho .
+$$
+The function $w_a$ is measurable as a limit of the $d_\theta$. Nothing about the regularity of $\omega$ is needed.
 
-**Proof of Theorem C.** Let $\mathcal S$ be the supremum of $S/T^2$ over all near fits, and $I=\int(f|f'|)^{1/3}$. `Dens.majorant`, applied to $B'$, and the loss bound for near fits give
-$$S\le V+24T\,nL_f(H),\qquad nL_f(H)\le2nL_f^*+8n\cdot\mathrm{pilotErr}.$$
-The last term divided by $T$ tends to zero in mean (`pilotErr_lim`). $nL_f^*/T$ is at most the loss of about $T$ equal bins divided by $T$, which has bounded second moments. $V/T^2$ has bounded second moments by the next remark. So $\mathcal S$ is uniformly integrable. The positive part of $\mathcal S-\kappa I$ tends to zero in probability by Lemma 19, hence in mean. The positive part of $\kappa I-m/T^2$ is at most $\kappa I$ and tends to zero in probability, uniformly over near fits, by Theorem B. $\square$
+*Step 4, steep and flat pieces* (`exists_split` in `KappaAtlas.lean`, `split_rate` in `KappaCompare.lean`). There is $c>0$ such that for every $\varsigma>0$ the interval $[l,r]$ is a finite union of intervals $I_i$ without common interior points, with numbers $\alpha_i$ and $\sum_i\int_{I_i}|f'-\alpha_i|\le\varsigma$. For $G=\bigcup_{|\alpha_i|\ge c}I_i$ and $\mathcal F=\bigcup_{|\alpha_i|<c}I_i$
+$$
+|G\cap\{f'=0\}|\le\varrho,\qquad|\mathcal F\cap\{f'\ne0\}|\le\varrho,\qquad\int_{\mathcal F}(f|f'|)^{2/3}\le\varrho .
+$$
+To see this, choose $c$ such that $|\{x\in[l,r]:0<|f'|<2c\}|\le\varrho/2$ and $(2c\,\mathrm{hi})^{2/3}\le\varrho/2$. We may make $\varsigma$ smaller. On $G\cap\{f'=0\}$ and on $\mathcal F\cap\{|f'|\ge2c\}$ we have $|f'-\alpha_i|\ge c$. By Markov's inequality these sets have measure at most $\varsigma/c\le\varrho/2$. This gives the first two bounds. On $\mathcal F$ the third integrand is at most $\varrho/2$ where $|f'|<2c$, and elsewhere it is at most a constant that depends on $c$ and hi times $|f'-\alpha_i|$.
 
-*Remark on the majorant.* `Dens.majorant` gives $\mathbb EV\le CT^2$. **This does not give uniform integrability.** But $V$ is a sum of cell terms $\mathrm{share}(K)$, where $K$ enters with power at most four and has a bounded fourth moment only. The envelope `tube_envelope` has all moments, and `iid_transfer` preserves them. With a bounded eighth moment of $K$ the second moment of $V/T^2$ is bounded by Minkowski's inequality. So Theorem C needs an envelope with a bounded eighth moment, `general_charge_moments` in `Envelope.lean`.
+Since $w_a=0$ on $\{f'=0\}$, step 3 gives for $0<|\theta|\le\eta$ and $M,k\ge M_0$
+$$
+\Bigl|\int_Gd_\theta(|f'|,f)\,dx-\int_l^rw_a\,dx\Bigr|\le\varrho+\frac{2\,\mathrm{hi}}a\,\varrho . \tag{5.3}
+$$
+The numbers $c,\eta,M_0$ do not depend on $\varsigma$. This is needed in step 7.
+
+*Step 5, the flat part* (`flat_tube` in `KappaFlat.lean`). Let $b\ge1$. Cut $\mathcal F$ into cells whose length in time is about $b$, as in the proof of Lemma 4(2). For large $n$ there is $V\ge0$ with $\mathbb EV\le Cb^{-1/2}T$ such that for every partition
+$$
+\int_{TF(\mathcal F)}\rho_a(Y/T)\,dt\le V+L\,n\int_{\mathcal F}(H-f)^2,\qquad L=\frac{C\sqrt b}{\mathrm{lo}} .
+$$
+Choose $b$ with $Cb^{-1/2}\le\varrho$. This fixes $L$. By Lemma 3 the loss on $\mathcal F$ is at most $R_{\mathcal F}+eT$ with $\mathbb ER_{\mathcal F}\le T\bigl(C_*\int_{\mathcal F}(f|f'|)^{2/3}+\varsigma'\bigr)$. Use step 4 with a smaller $\varrho$, depending on $L$, and a small $\varsigma'$, so that $L\,\mathbb ER_{\mathcal F}\le\varrho T$. Then the tube mass on $\mathcal F$ is at most $V+LR_{\mathcal F}+LeT$, and the first two terms have mean at most $2\varrho T$.
+
+*Step 6, the two-sided bound on $G$* (`tilt_sandwich` in `KappaSandwich.lean`, `slack_mean` and `inside_sum` in `KappaRisk.lean`). Let $\mathcal J$ be the set of the blocks inside the atlas of $G$. Put
+$$
+\mathcal R=(1+3\varepsilon)nL_f^*-\sum_JV_J+\mathrm{Err}.
+$$
+Lemma 16 with $\mathcal J=\emptyset$ and partitions of excess tending to zero gives $\mathcal R\ge0$. Let $H$ have excess at most $e\le1$. Then $(1+3\varepsilon)nL_f(H)\le(1+3\varepsilon)nL_f^*+2eT$. Lemma 16 with the tilts $\eta$ and $-\eta$ gives
+$$
+\sum_{J\in\mathcal J}\frac{V_J^\eta-V_J}\eta-\frac{\mathcal R+2eT}\eta-\mathrm{Err}'\le\Phi_{\mathcal J}(H)\le\sum_{J\in\mathcal J}\frac{V_J-V_J^{-\eta}}\eta+\frac{\mathcal R+2eT}\eta+\mathrm{Err}' .
+$$
+By `oracle_tendsto`, `blockSum_tendsto` and `mesh_ge`
+$$
+\mathbb E\mathcal R\le\Bigl(3\varepsilon\,C_*\int_0^1(f|f'|)^{2/3}+4\varsigma_1\Bigr)T
+$$
+for large $n$. The blocks that meet $G$ and are not inside have total length at most $2|I|/N$, where $|I|$ is the number of intervals. So $\Phi_{\mathcal J}(H)$ differs from the tube mass on $G$ by at most $\frac{\mathrm{hi}}a\cdot\frac{2|I|}NT$, which is at most $\varrho T$ for large $n$. By Lemma 17 the two sums, divided by $T$, converge in $L^2$ to $\int_Gd_{\pm\eta}(|f'|,f)\,dx$. By (5.3) these limits are close to $\int_l^rw_a$. For a deviation $y$ in Lemma 17 use $|y|\le\varrho+y^2/\varrho$.
+
+*Step 7, order of choice.* First $\varrho$, then $b$, then $c,\eta,M_0$ from step 4. Then $\varepsilon\le\frac13$ and $\varsigma_1\le\varrho$ with $\mathbb E\mathcal R\le\varrho\eta T$. Lemma 16 now gives $\varsigma$ and the lengths. Choose $M\ge M_0$, then $k\ge M_0$. Then choose the intervals $I_i$ for this $\varsigma$, and let $n\to\infty$. Add the bounds for $G$ and $\mathcal F$ (`tube_assemble`). The factor of $e$ is $D=2/\eta+L$. All other terms have a mean of at most $C\varrho$, where $C$ depends on $a$ and hi. $\square$
+
+### 5.2 The constant
+
+**Up-crossings on an interval** (`ups_rate` in `KappaLimit.lean`). Let $f>0$ on $[l,r]$ and $\vartheta,\delta>0$. There is $a_0>0$ such that for each $a\in(0,a_0]$ there is $e>0$ with the following property. For large $n$, outside an event of probability at most $\delta$, $|S([l,r])/T^2-\int_l^rw_a|\le\vartheta$ for all $H$ of excess at most $e$.
+
+*Proof.* Since $nL_f^*/T$ is bounded in probability (`budget_tight`), there is $\Lambda$ such that $nL_f(H)\le\Lambda T$ for all $H$ of excess at most one, outside an event of probability at most $\delta/3$. Lemma 6 for this $\Lambda$ gives $a_0$, and $|S([l,r])/T^2-\frac1T\int_{TF([l,r])}\rho_a(Y/T)dt|\le\vartheta/2$ outside another such event. Use the Proposition with $\vartheta/2$ and $\delta/3$. $\square$
+
+**Lemma 18 (the constant)** (`exists_kappa` in `KappaConst.lean`). The limit $\kappa=\lim_{a\to0}\omega(a)$ exists, and $0<\kappa<\infty$. Moreover $\omega$ is bounded (`tubeDensity_bounded`).
+
+In Lean $\kappa$ is `countC`.
+
+*Proof.* Let $f_0(x)=1/(\alpha+x)$ on $[0,1]$ with $\alpha=1/(e-1)$, where here $e$ is Euler's number. This is a density in $H^1[0,1]$ with $|f_0'|=f_0^2$ (`expDens_h1`). So $w_a=f_0\,\omega(a)$ and $\int_0^1w_a=\omega(a)$ (`expDens_rate`).
+
+Let $\vartheta>0$, and take $a_0$ from `ups_rate` for $f_0$, $[0,1]$ and $\delta=\frac14$. Let $a,a'\le a_0$. The two events have a common sample for some large $n$, since each fails with probability at most $\frac14$. For this sample take one $H$ whose excess is below both bounds. It exists, because $L_f^*$ is an infimum (`exists_excess`). Then $S(H)/T^2$ is within $\vartheta$ of $\omega(a)$ and of $\omega(a')$. So $|\omega(a)-\omega(a')|\le2\vartheta$. The left side does not depend on $H$ or $n$, and $\omega$ has a finite limit at zero by Cauchy's criterion.
+
+The density $f_0$ is not uniform. By Lemma 10 there is $c>0$ such that $S(H)\ge cT^2$ for all $H$ of excess at most $c$, with probability tending to one. The same argument with $\vartheta=c/2$ gives $\omega(a)\ge c/2$ for all small $a$. So $\kappa\ge c/2>0$.
+
+Finally $\omega\le\kappa+1$ on some $(0,a_1]$, and $\omega(a)\le1/a\le1/a_1$ for $a>a_1$. $\square$
+
+### 5.3 All up-crossings
+
+**Lemma 19 (crossings)** (`ups_limit` in `UpsLimit.lean`). Let $\varepsilon,\delta>0$. There is $e>0$ such that for large $n$, outside an event of probability at most $\delta$, for all $H$ of excess at most $e$
+$$
+\Bigl|\frac{S(H)}{T^2}-\kappa\int_0^1(f|f'|)^{1/3}\Bigr|\le\varepsilon .
+$$
+If $e_n\to0$, the supremum of the left side over all $H$ of excess at most $e_n$ tends to zero in probability (`ups_limit_seq`).
+
+*Proof.* *One interval* (`tubeRate_lim`, `ups_piece`). Let $f>0$ on $[l,r]$. As $a\to0$, $w_a\to\kappa(f|f'|)^{1/3}$ at every point of $[l,r]$. Since $\omega$ is bounded, $w_a\le C(f|f'|)^{1/3}$, which is integrable. So $\int_l^rw_a\to\kappa\int_l^r(f|f'|)^{1/3}$. Choose one small $a$ and use `ups_rate`. This gives the lemma with $S([l,r])$ and $\int_l^r$ in place of $S(H)$ and $\int_0^1$.
+
+*All intervals.* By Lemma 4(1) and the choice of $K$ in section 2.3 there are finitely many disjoint closed intervals in $\{f>0\}$ with union $K$ such that
+
+* $S([0,1]\setminus K)\le\frac\varepsilon4T^2$ for large $n$, outside an event of probability at most $\delta/2$, for all $H$ of excess at most one. The set $K$ depends on $\delta$, because Lemma 4(1) bounds a mean.
+* $\kappa\int_{[0,1]\setminus K}(f|f'|)^{1/3}\le\frac\varepsilon4$. This holds if $|\{f>0\}\setminus K|$ is small, since the integrand is zero where $f=0$ (`countRate_split`).
+
+Let $q$ be the number of intervals. Use the result for one interval on each of them, with accuracy $\varepsilon/(4(q+1))$ and failure probability $\delta/(2(q+1))$. Let $e\le1$ be the smallest of the $q$ bounds for the excess. The intervals are disjoint, so the up-crossings add up (`ups_split`). The flat part of $K$ needs no separate treatment here. It is contained in the Proposition. The second statement follows as in the corollary of the Proposition. $\square$
+
+### 5.4 Theorem B
+
+**Theorem B** (`sharp_count` in `SharpCountMain.lean`). *Proof.* By Lemma 1, $m\le m(B')=S$ for every partition (`occupied_le_ups`). By Lemma 8, $S-m\le\frac\varepsilon2T^2$ for all near fits, with probability tending to one. For each $e>0$ all near fits have excess at most $e$, with probability tending to one (`near_excess`). Let $\delta>0$ and take $e$ from Lemma 19 for $\varepsilon/2$ and $\delta/2$. Then the error is at most $\varepsilon$ outside an event of probability at most $\delta$ for large $n$. $\square$
+
+The upper half uses only $m\le S$ and Lemma 19. So it holds for all partitions whose excess tends to zero.
+
+The cases of the oracle and of the spline chosen by cross-validation are `oracle_sharp_count` and `cv_sharp_count` in the same file.
+
+### 5.5 Theorem C
+
+The two lemmas of this section give uniform integrability for all near fits at once.
+
+**Lemma 20 (tail of the up-crossings)** (`ups_tail` in `UpsLimitTail.lean`). For every $\varrho>0$ there is $\mathcal A\ge0$ such that for large $n$ there is $V\ge0$ with $\mathbb EV\le\varrho T^2$, and almost surely, for every partition,
+$$
+S(H)\le V+\mathcal A\,T\,nL_f(H).
+$$
+
+*Proof.* Every $H$ has excess at most $nL_f(H)/T$, since $L_f^*\ge0$. Take $\theta$ from Lemma 4(1) with $\varrho/2$ in place of $\varepsilon$, and $K$ as in section 2.3 for this $\theta$. Then
+$$S([0,1]\setminus K)\le V_1+\tfrac\varrho2\,T\,nL_f(H),\qquad\mathbb EV_1\le\tfrac\varrho2T^2 .$$
+On each of the finitely many intervals of $K$ use windows of length $b$ in time, as in the proof of Lemma 4(2) (`ups_long`). Their noise has mean at most $Cb^{-1/2}T^2$, and the factor of $T\,nL_f(H)$ is $C\sqrt b/\mathrm{lo}$. Choose $b$ so large that the sum of the means is at most $\frac\varrho2T^2$. $\square$
+
+**Lemma 21 (tail of the oracle loss)** (`oracle_tail` in `UpsLimitLoss.lean`). For every $\varrho>0$ there is $\mathcal A'\ge0$ such that for every $n\ge1$ there is $Z\ge0$ with $\mathbb EZ\le\varrho T$ and $nL_f^*\le\mathcal A'T+Z$.
+
+*Proof.* *Fourth moments* (`sum_exp`, `sum_fourth`). Let $\xi_1,\dots,\xi_n$ be independent with the same law, $|\xi_i|\le1$, $\mathbb E\xi_i=0$ and $\mathbb E\xi_i^2\le p$. Let $\Xi=\sum\xi_i$. Since $e^x\le1+x+x^2$ for $|x|\le1$, $\mathbb Ee^{s\Xi}\le e^{ns^2p}$ for $|s|\le1$. Take $s=\pm(1+np)^{-1/2}$ and use $x^4\le24e^{|x|}$. This gives
+$$\mathbb E\,\Xi^4\le144(1+np)^2 .$$
+
+*Equal bins* (`dens_loss_tail`). Let $N=\lceil T\rceil$, so $T\le N\le2T$. Let $J_1,\dots,J_N$ be the equal bins and $y_i=nN\,((P_n-F)(J_i))^2$. The scaled loss of the equal bins is at most
+$$\frac n{N^2}\int_0^1f'^2+\sum_{i=1}^Ny_i,$$
+and the first term is at most $T\int f'^2$. The probability of $J_i$ is at most $\mathrm{hi}/N$, and $N\le2n$. So the fourth moments give $\mathbb Ey_i^2\le\mathcal M:=144(2+\mathrm{hi})^2$. For $\mathcal A_0>0$ we have $y_i\le\mathcal A_0+y_i^2/\mathcal A_0$. Hence
+$$\sum_iy_i\le2\mathcal A_0T+Z,\qquad Z=\frac1{\mathcal A_0}\sum_iy_i^2,\qquad\mathbb EZ\le\frac{2\mathcal M}{\mathcal A_0}T .$$
+Take $\mathcal A_0=2\mathcal M/\varrho$ and $\mathcal A'=\int f'^2+2\mathcal A_0$. $\square$
+
+**Theorem C** (`sharp_count_mean` in `SharpMean.lean`). *Proof.* Let $I=\int(f|f'|)^{1/3}$ and $\varrho>0$. We construct one bound with mean at most $5\varrho$ for large $n$ (`count_mean_step`).
+
+By `PilotNear.loss_le` every near fit satisfies
+$$nL_f(H)\le2nL_f^*+8nP,\qquad P=2\|g_n-f\|_2^2+\tfrac12\tau_n .$$
+Insert this in Lemma 20 and use Lemma 21 with $\varrho/(2(\mathcal A+1))$ in place of $\varrho$. Since $m\le S$ and $n=T^3$, almost surely for all near fits
+$$
+\frac m{T^2}\le2\mathcal A\mathcal A'+U,\qquad U=\frac V{T^2}+\frac{2\mathcal A}TZ+8\mathcal A\,T^2P .
+$$
+By assumption $T^2\,\mathbb E\|g_n-f\|_2^2\to0$, and $T^2\tau_n\to0$. So $\mathbb EU\le3\varrho$ for large $n$. The number $\mathcal K=2\mathcal A\mathcal A'+\kappa I$ depends on $\varrho$ and not on $n$.
+
+Let $\delta=\varrho/(\mathcal K+1)$. By Theorem B there is, for large $n$, an event $E$ with $\mathbb P(E^c)\le\delta$ on which $|m/T^2-\kappa I|\le\varrho$ for all near fits. Off $E$ the error is at most $m/T^2+\kappa I\le\mathcal K+U$. So
+$$
+R=\varrho+\mathcal K\,\mathbf 1_{E^c}+U
+$$
+bounds the error of all near fits, and $\mathbb ER\le\varrho+\mathcal K\delta+3\varrho\le5\varrho$.
+
+*One sequence* (`exists_diag`). For each $n$ consider all integrable $R\ge0$ that bound the error of all near fits almost surely. Let $R_n$ be one whose mean is within $1/(n+1)$ of the infimum of the means. By the first part the infimum tends to zero. So $\mathbb ER_n\to0$. $\square$
+
+The proof uses joint measurability of the pilot nowhere. So it also covers $g_n=f$ for every $f$ (`oracle_sharp_count_mean`). The case of the spline is `cv_sharp_count_mean`.
+
+**One rule from the sample** (`data_driven_count` in `SharpMean.lean`). There is one histogram computed from the sample alone, the same for all densities, such that for every density $f\in H^1[0,1]$
+
+* $T^2\,\mathbb E\|H-f\|_2^2\to C_*\int(f|f'|)^{2/3}$,
+* $\mathbb E\,m/T^2\to\kappa\int(f|f'|)^{1/3}$, and $m/T^2$ converges to the same limit in probability,
+* if $f$ is not uniform, $\sum_k|D_k/m-p_k|\to0$ in probability.
+
+*Proof.* Take a measurable near fit to the spline chosen by cross-validation, with $\tau_n=n^{-3}$. It has the sharp risk (`data_driven_histogram`). Use Theorems A, B and C for this pilot. $\square$
 
 ## 6. Dependencies
 
@@ -776,8 +908,15 @@ The last term divided by $T$ tends to zero in mean (`pilotErr_lim`). $nL_f^*/T$ 
                                         |                     |     |
                                    Proposition -> kappa (18) -+     |
                                                       |             |
-                                            crossings (19) -> THEOREM B, C
+                                            crossings (19) -> THEOREM B
+                                                              |
+ thin region (4) + long windows -> tail of crossings (20) --+ |
+ equal bins, fourth moments -> tail of the loss (21) -------+ |
+                                                            v v
+                                                         THEOREM C
 ```
+
+The Proposition also uses Lemma 3 and the long windows of Lemma 4(2) for the flat pieces. Lemma 18 uses Lemma 10. Lemma 19 uses Lemma 4(1), Lemma 6 and the Proposition. Theorem B uses Lemmas 1, 8 and 19.
 
 ## 7. What exists and what is new
 
@@ -835,11 +974,11 @@ Difficulty is relative: 1 is routine, 3 is like a typical file of H1Counts, 5 is
 | W12 | Lemmas 14 and 15 | W11 | 2 | proved: `TubeDensity` |
 | W13 | Lemma 16 | nothing | 4 | proved: `InnerStep`, `Perturbed` |
 | W14 | Lemma 17 | nothing | 3 | proved: `TwoBlocks` |
-| W15 | Proposition, Lemmas 18 and 19, Theorems B and C | all | 3 | open |
+| W15 | Proposition, Lemmas 18 to 21, Theorems B and C | all | 3 | proved: `KappaLimit`, `KappaConst`, `UpsLimit`, `UpsLimitTail`, `UpsLimitLoss`, `SharpCountMain`, `SharpMean` |
 
 ## 10. Lean statements
 
-**Proved.** The theorems are in the namespace `OracleCount.SharpCount`, those of sections 4.1 and 4.2 in `OracleCount.SharpCount.Mesh`. The files are in `oracle/lean/SharpCount`. The definitions `WHP`, `gap`, `ups`, `Excess`, `tri`, `CloseP`, `unitUps`, `tubeStep`, `tiltRisk`, `blockTube`, `tiltOpt` and `histTube` are in `Basic.lean`, and `tubeDensity` is in `TubeDensity.lean`.
+The theorems are in the namespace `OracleCount.SharpCount`, those of sections 4.1 and 4.2 in `OracleCount.SharpCount.Mesh`. The files are in `oracle/lean/SharpCount`. The definitions `WHP`, `gap`, `ups`, `Excess`, `tri`, `CloseP`, `unitUps`, `tubeStep`, `tiltRisk`, `blockTube`, `tiltOpt` and `histTube` are in `Basic.lean`, `tubeDensity` is in `TubeDensity.lean`, and the constant `countC` is in `KappaConst.lean`. The file `oracle/lean/SharpCount.lean` imports everything.
 
 | | Theorem | File |
 |---|---|---|
@@ -869,116 +1008,21 @@ Difficulty is relative: 1 is routine, 3 is like a typical file of H1Counts, 5 is
 | Lemma 16, inner step | `step_tube`, `inner_step` | `InnerStep` |
 | Lemma 16 | `perturbed_compare` | `Perturbed` |
 | Lemma 17 | `tilt_limit`, `dens_tilt_limit` | `TwoBlocks` |
-
-**Block.** The block imports these files and checks that the proved theorems exist. Then it states the Proposition with its corollary, Lemmas 18 and 19 and Theorems B and C with `sorry`. Extract it and check it from the repository root with
-
-```sh
-awk '/^```lean$/ {p=1; next} /^```$/ {p=0} p' oracle/notes/sharp-count-lean.md | lake env lean --stdin
-```
-
-```lean
-import SharpCount.CompletionSplit
-import SharpCount.FewWindows
-import SharpCount.Regions
-import SharpCount.ThinFlat
-import SharpCount.UnitWindow
-import SharpCount.UnitSmall
-import SharpCount.SampleScale
-import SharpCount.ContactGain
-import SharpCount.Contents
-import SharpCount.Rigidity
-import SharpCount.TubeDensity
-import SharpCount.Perturbed
-import SharpCount.TwoBlocks
-
-open MeasureTheory ProbabilityTheory Set Filter
-open scoped Topology
-noncomputable section
-namespace OracleCount.SharpCount
-open GeneralPilot SharpRisk
-
-variable {n : ℕ} {f : ℝ → ℝ}
-
-/-! ### Proved: Theorem A and Lemmas 1 to 17 -/
-
-example := @exists_completion
-example := @ups_eq
-example := @window_ups
-example := @window_tube
-example := @window_bounds
-example := @few_windows
-example := @few_windows_loss
-example := @region_loss
-example := @region_loss_closed
-example := @exists_regions
-example := @regions_calm
-example := @thin_region
-example := @flat_region
-example := @thin_flat
-example := @thin_cover
-example := @unit_tube
-example := @unit_robust
-example := @unit_small
-example := @sample_tube
-example := @sample_robust
-example := @sample_small
-example := @contact_gain
-example := @deficit
-example := @completed_borel
-example := @ups_lower
-example := @contents_law
-example := @Mesh.short_bin
-example := @Mesh.energy_bound
-example := @Mesh.pin_cut
-example := @Mesh.flat_prob
-example := @Mesh.stay_prob
-example := @rigidity
-example := @exists_tubeDensity
-example := @tiltRisk_scale
-example := @step_tube
-example := @inner_step
-example := @perturbed_compare
-example := @tilt_limit
-example := @dens_tilt_limit
-
-/-! ### Open: the rest of section 5 -/
-
-/-- The Proposition and its corollary, on an interval where f > 0. -/
-theorem tube_limit (h : H1Density f) {a : ℝ} (ha : 0 < a) {l r : ℝ} (hl : 0 ≤ l) (hlr : l < r)
-    (hr : r ≤ 1) (hp : ∀ x ∈ Icc l r, 0 < f x) {ϑ : ℝ} (hϑ : 0 < ϑ) :
-    ∃ e : ℝ, 0 < e ∧ WHP f fun n X => ∀ B, Excess f X B e →
-      |histTube a f X B l r / (n:ℝ)^(1/3:ℝ) - ∫ x in l..r, (f x * |deriv f x|)^(1/3:ℝ) *
-        tubeDensity (a * (|deriv f x| / f x^2)^(1/3:ℝ))| ≤ ϑ := by sorry
-
-/-- Lemma 18. -/
-theorem exists_kappa : ∃ κ : ℝ, 0 < κ ∧ Tendsto tubeDensity (𝓝[>] 0) (𝓝 κ) := by sorry
-
-/-- The universal constant of the count. -/
-def countC : ℝ := exists_kappa.choose
-
-/-- Lemma 19. -/
-theorem ups_limit (h : H1Density f) {ε : ℝ} (hε : 0 < ε) : ∃ e : ℝ, 0 < e ∧
-    WHP f fun n X => ∀ B, Excess f X B e →
-      |(ups X B univ : ℝ) / (n:ℝ)^(2/3:ℝ) -
-        countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ ε := by sorry
-
-/-- **Theorem B.** -/
-theorem sharp_count (h : H1Density f) {g : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hg : CloseP f g)
-    (hs : SlopeClose f g) {τ : ℕ → ℝ} (h0 : ∀ n, 0 ≤ τ n)
-    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
-    WHP f fun n X => ∀ B, PilotNear (g n X) X B (τ n) →
-      |(occupied X B : ℝ) / (n:ℝ)^(2/3:ℝ) -
-        countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ ε := by sorry
-
-/-- **Theorem C.** -/
-theorem sharp_count_mean (h : H1Density f) {g : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
-    (hg : PilotRisk f g) (hs : SlopeClose f g) {τ : ℕ → ℝ} (h0 : ∀ n, 0 ≤ τ n)
-    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) :
-    ∃ R : ∀ n : ℕ, (Fin n → ℝ) → ℝ, (∀ᶠ n in atTop, Integrable (R n) (sampleLaw f n)) ∧
-      Tendsto (fun n => ∫ X, R n X ∂sampleLaw f n) atTop (𝓝 0) ∧
-      ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n, ∀ B, PilotNear (g n X) X B (τ n) →
-        |(occupied X B : ℝ) / (n:ℝ)^(2/3:ℝ) -
-          countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ R n X := by sorry
-
-end OracleCount.SharpCount
-```
+| Proposition and corollary | `tube_limit`, `tube_limit_seq` | `KappaLimit` |
+| Proposition, in the mean | `tube_limit_mean` | `KappaTube` |
+| Proposition, step 1 | `gain_anti`, `gainRisk_anti` | `KappaOpt` |
+| Proposition, step 2 | `rate_point` | `KappaPoint` |
+| Proposition, step 3 | `gain_mean_near` | `KappaMean` |
+| Proposition, step 4 | `exists_split`, `split_rate` | `KappaAtlas`, `KappaCompare` |
+| Proposition, step 5 | `flat_tube` | `KappaFlat` |
+| Proposition, step 6 | `tilt_sandwich`, `slack_mean`, `inside_sum` | `KappaSandwich`, `KappaRisk` |
+| Up-crossings on an interval | `ups_rate` | `KappaLimit` |
+| Lemma 18 | `exists_kappa`, `tubeDensity_bounded` | `KappaConst` |
+| Lemma 19 | `ups_limit`, `ups_limit_seq` | `UpsLimit` |
+| Lemma 20 | `ups_tail` | `UpsLimitTail` |
+| Lemma 21 | `oracle_tail`, `sum_fourth` | `UpsLimitLoss` |
+| Theorem B | `sharp_count` | `SharpCountMain` |
+| Theorem B, oracle and spline | `oracle_sharp_count`, `cv_sharp_count` | `SharpCountMain` |
+| Theorem C | `sharp_count_mean` | `SharpMean` |
+| Theorem C, oracle and spline | `oracle_sharp_count_mean`, `cv_sharp_count_mean` | `SharpMean` |
+| One rule from the sample | `data_driven_count` | `SharpMean` |
