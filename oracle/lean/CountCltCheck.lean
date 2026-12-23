@@ -42,3 +42,14 @@ import CountClt
 #print axioms OracleCount.CLT.block_cut
 #print axioms OracleCount.CLT.wave_few
 #print axioms OracleCount.CLT.exists_windows
+#print axioms OracleCount.CLT.run_prob
+#print axioms OracleCount.CLT.run_prob_two
+#print axioms OracleCount.CLT.defect_variance
+#print axioms OracleCount.CLT.defect_four
+#print axioms OracleCount.CLT.point_defect
+#print axioms OracleCount.CLT.variance_lower
+#print axioms OracleCount.CLT.normal_limit
+#print axioms OracleCount.CLT.exists_approx
+#print axioms OracleCount.CLT.variance_upper
+#print axioms OracleCount.CLT.count_normal
+#print axioms OracleCount.CLT.count_normal_cdf

@@ -21,7 +21,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |
 | 10 | Grid, $T\le G\le n^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | **yes** |
 | 11 | Table of tolerances | [linear density](tolerance.md), [general $f$](tolerance-general.md) | the row $\tau=\delta n^{-2/3}$ (`needed_sure`) |
-| 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [yes](variance-all.md), [refereed](../reviews/variance-all-referee.md) by a second agent, for every bounded density that is piecewise convex or concave with finitely many pieces and constant on no interval. Open for general $H^1$ | started, [design](clt-lean.md) |
+| 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [yes](variance-all.md), [refereed](../reviews/variance-all-referee.md) by a second agent, for every bounded density that is piecewise convex or concave with finitely many pieces and constant on no interval. Open for general $H^1$ | **done** for $f>0$ with slope of one sign between $1/\Lambda$ and $\Lambda$: `count_normal` in [CountClt](../lean/CountClt.lean), order of the variance and normal limit ([proof](clt-lean.md)). Open: $\operatorname{Var}m/n\to v$ and the larger class |
 | 13 | $\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for Gaussian pilots | [yes](limit-law.md) | no |
 
 ## 2. Order of work

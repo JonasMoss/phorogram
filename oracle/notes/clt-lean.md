@@ -1,6 +1,6 @@
-# The variance and the normal limit of the bin count in Lean: design
+# The variance and the normal limit of the bin count in Lean
 
-**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). Formalized so far: the forced knot, the ballot lemmas, `efron_stein`, the glue lemma, `expected_points`, `defect_transfer`, `window_tv`, the problem on an interval with its additivity and measurability, `field_of_counts`, the window lemma `poisson_window`, the envelope of the count, the probability of the shape (`shape_prob`), the class of densities, a cut in each block with positive probability (`block_cut`), the few bins for the wave (`wave_few`), the tail of the guards, the covariance bound, and the normal limit over windows at a fixed sample size (`window_clt`). The [contract](#12-the-lean-contract) elaborates with `sorry`.
+**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. Open is only the later part, `count_clt` (section 10).
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [variance-all.md](variance-all.md) = [A], [sharp-count-lean.md](sharp-count-lean.md) = [S], [referee report](../reviews/clt-lean-referee.md) = [Ref].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.
@@ -11,7 +11,7 @@ Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** 
 $$\frac{y-x}\Lambda\le f(y)-f(x)\le\Lambda(y-x)\qquad(0\le x\le y\le1).$$
 No derivative is needed. The $C^1$ densities with $f>0$ and $f'\ne0$ on $[0,1]$ are in the class, by compactness [L: `sloped_of_contDiff`].
 
-> **Theorem (`count_normal`).** Let $f$ be sloped, and let $m$ be the least or the greatest optimal count for $n$ independent observations. There are $c,C>0$ with $cn\le\operatorname{Var}m\le Cn$ for large $n$, and
+> **Theorem (`count_normal`) [L].** Let $f$ be sloped, and let $m$ be the least or the greatest optimal count for $n$ independent observations. There are $c,C>0$ with $cn\le\operatorname{Var}m\le Cn$ for large $n$, and
 > $$\frac{m-\mathbb Em}{\operatorname{sd}(m)}\Rightarrow N(0,1).$$
 
 Here $m=$ `loCount f X` or `hiCount f X`. Both functions are measurable and lie in $[0,n]$ [L: `H1Density.counts_measurable`, `counts_range`].
@@ -37,7 +37,7 @@ One can write the class also as: $f$ absolutely continuous, $f\ge a>0$, $\frac1\
 | **M4** | **`count_normal`** | M1 to M3, section 8 |
 | M5 | The limit of $\operatorname{Var}m/n$ and the universal $v$ | M4, section 10 |
 
-M2 is the first public milestone. It is short to state and new in Lean.
+M1 to M4 are done [L]. M5 is open.
 
 ## 2. The route in short
 
@@ -172,7 +172,7 @@ So the split gains, and the partition is not optimal.
 
 ## 5. Runs without a cut
 
-**Lemma 5 (`run_prob`) [P].** Poisson model, $n\ge n_0$, and a row of $k$ consecutive blocks. Let $w'$ be another configuration with the same data in the row. Outside the row its data have a law whose mean path $n(F'-F)$ differs from zero by at most $D$ in units of $n^{1/3}$, and $F'\le2F$ as measures. Then
+**Lemma 5 [L: `run_prob`, `run_prob_two`].** Poisson model, and a row of $k$ consecutive blocks. Let $w'$ be another configuration with the same data in the row. Outside the row its data have a law whose mean path $n(F'-F)$ differs from zero by at most $D$ in units of $n^{1/3}$, and $F'\le2F$ as measures. Then
 $$\Pr\bigl(\text{for no }j<k:\ G_j\text{ and both guards, for }w\text{ and for }w'\bigr)\le C_De^{-c_D\sqrt k}.$$
 
 If block $j$ is good in this sense, $\tau_j$ is one cut for $w$ **and** for $w'$, because $\tau_j$ depends on block $j$ only. With $w'=w$ this is the statement for one configuration. With $w'$ equal to $w$ up to new data in one block, or in a whole window with the density $f(1+h_a)$, it is what sections 6 and 7 use. No relation between $w$ and $w'$ outside the row is needed.
@@ -187,7 +187,7 @@ $$\#\{\text{up-crossings of }v\text{ in }S\}\le\sqrt{r\beta}\,(K+30E).\tag{5.1}$
 
 This is one lemma for Lemma 6 and for the wave of section 7 (R6 of [Ref]). `window_ups` does not fit either of them: it is for fixed $n$, for a continuous density, and only for the fitted curve.
 
-**Lemma 6 (envelope) [P].** Poisson model. For each block $i$ and $k\ge0$ there is $Y_{i,k}$ with $\|Y_{i,k}\|_p\le C_p(k+1)n^{1/3}$ for all $p$, such that for every interval problem and every two cuts or window ends $\kappa_-<\kappa_+$ in the blocks $i-k,\dots,i+k$ the counts of $[\kappa_-,\kappa_+)$ are at most $Y_{i,k}$.
+**Lemma 6 [L: `envelope`, `envelope_row`].** Poisson model. For each block $i$ and $k\ge0$ there is $Y_{i,k}$ with $\|Y_{i,k}\|_p\le C_p(k+1)n^{1/3}$ for all $p$, such that for every interval problem and every two cuts or window ends $\kappa_-<\kappa_+$ in the blocks $i-k,\dots,i+k$ the counts of $[\kappa_-,\kappa_+)$ are at most $Y_{i,k}$.
 
 *Proof.* Compare with the partition of $[\kappa_-,\kappa_+)$ at the block ends. All its bins have at least $\frac b4$ units of length, since cuts lie in the middle half of a block. So the cost of the minimizer is at most $C\sum(1+\operatorname{osc}^2)$ over the $2k+1$ blocks. This bounds the energy of its fitted curve, bias included. Every occupied bin has an up-crossing, so (5.1) for each block gives the claim. Two window ends in one block do not occur, since windows consist of blocks. $\square$
 
@@ -201,7 +201,7 @@ This is one lemma for Lemma 6 and for the wave of section 7 (R6 of [Ref]). `wind
 
 ### 6.2 The defect of a decomposition
 
-**Proposition 8 (`defect_variance`) [P].** Let $z_0<\dots<z_K$ in $[0,1]$ with gaps at least $bn^{-1/3}$ ($b$ from Lemma 4), and
+**Proposition 8 [L: `defect_variance`].** Let $z_0<\dots<z_K$ in $[0,1]$ with gaps at least $bn^{-1/3}$ ($b$ from Lemma 4), and
 $$T=m_{z_0z_K}-\sum_{a<K}m_{z_az_{a+1}}.$$
 In the Poisson model $\operatorname{Var}T\le CKn^{2/3}$ and $\operatorname{Var}m_{z_0z_K}\le C(z_K-z_0)n+Cn^{2/3}$. $C$ depends on neither $K$ nor $z$.
 
@@ -213,7 +213,7 @@ In one window the sum over $i$ is at most $Cn^{2/3}$. Use Lemma 8. For the secon
 
 This form avoids charging bins to blocks and a measurable choice of a minimizer.
 
-**Remark (first moment) [P].** $\mathbb E|T|\le CKn^{1/3}$, and $\mathbb ET^4\le C_Kn^{4/3}$. Take the cuts nearest to each $z_a$. Then $T$ is a sum over the inner points $z_a$ of differences of counts between the two neighbouring cuts, if every window contains a cut. If windows without a cut follow each other, treat them as one run. The run lengths have summable tails by Lemma 5.
+**Remark (moments) [P]**, in Lean for one inner point, with the fourth moment [L: `point_defect`]**.** $\mathbb E|T|\le CKn^{1/3}$, and $\mathbb ET^4\le C_Kn^{4/3}$. Take the cuts nearest to each $z_a$. Then $T$ is a sum over the inner points $z_a$ of differences of counts between the two neighbouring cuts, if every window contains a cut. If windows without a cut follow each other, treat them as one run. The run lengths have summable tails by Lemma 5.
 
 ### 6.3 Fixed $n$
 
@@ -225,14 +225,14 @@ This form avoids charging bins to blocks and a measurable choice of a minimizer.
 $$|\mathbb E_n\Phi-\mathbb E_{\rm Poi}\Phi|\le\sqrt{2\bigl(\mu(S)+\tfrac1n\bigr)\,\mathbb E_{\rm Poi}\Phi^2},$$
 and the same with $\operatorname{Var}_{\rm Poi}\Phi$ in place of $\mathbb E_{\rm Poi}\Phi^2$.
 
-**Two halves.** Cut $[0,1]$ at the median $q$ of $f$. A part of probability exactly $\frac12$ is allowed in Lemma 9(a). Let $m^1,m^2$ be the counts of the two problems and $D=m-m^1-m^2$. As in the remark, $D$ is a difference of counts between the cuts next to $q$. So $\mathbb E_{\rm Poi}D^4\le Cn^{4/3}$ by Lemmas 5 and 6 (this uses $\|Y_{i,k}\|_8$), and by (b)
+**Two halves.** Cut $[0,1]$ at the median $q$ of $f$. A part of probability exactly $\frac12$ is allowed in Lemma 9(a). Let $m^1,m^2$ be the counts of the two problems and $D=m-m^1-m^2$. As in the remark, $D$ is a difference of counts between the cuts next to $q$. So $\mathbb E_{\rm Poi}D^4\le Cn^{4/3}$ by Lemmas 5 and 6 (this uses $\|Y_{i,k}\|_8$) [L: `defect_four`], and by (b)
 $$\mathbb E_nD^2\le C\,n^{\frac14+\frac23}=Cn^{11/12}=o(n).\tag{6.1}$$
 
-**Theorem M2 (`variance_upper`) [P].** $\operatorname{Var}_nm\le Cn$. *Proof.* By (a) and Proposition 8, $\mathbb E_n(m^i-\mathbb E_{\rm Poi}m^i)^2\le C\operatorname{Var}_{\rm Poi}m^i\le Cn$. Add the two halves and (6.1). For small $n$ use $m\le n$. $\square$
+**Theorem M2 [L: `variance_upper`].** $\operatorname{Var}_nm\le Cn$. *Proof.* By (a) and Proposition 8, $\mathbb E_n(m^i-\mathbb E_{\rm Poi}m^i)^2\le C\operatorname{Var}_{\rm Poi}m^i\le Cn$. Add the two halves and (6.1). For small $n$ use $m\le n$. $\square$ In Lean the bound comes from the approximation of section 8 with one fixed $L$.
 
 ## 7. Lower bound
 
-**Proposition 13 (`variance_lower`) [P].** In the Poisson model $\operatorname{Var}(m-\beta N)\ge cn$ for $n\ge n_0$ and **all real $\beta$**, with one $c>0$.
+**Proposition 13 [L: `variance_lower`].** In the Poisson model $\operatorname{Var}(m-\beta N)\ge cn$ for $n\ge n_0$ and **all real $\beta$**, with one $c>0$.
 
 *Windows by mass.* Let $L$ be a large integer, $K=\lfloor n^{1/3}/L\rfloor$, and cut $[0,1]$ into $K$ windows $I_a$ of probability $\frac1K$. Cut each window into $L$ cells of probability $\frac1{KL}$. In this section one unit is one cell. So time is $KL\,F(x)$, a cell has $N_0=\frac n{KL}\in[n^{2/3},2n^{2/3}]$ expected observations, heights are in units of $\sqrt{N_0}$, and $\varepsilon=N_0^{-1/2}$. The length of a cell is between two multiples of $n^{-1/3}$. (Equal length in local units is not needed, and all identities below are exact.)
 
@@ -286,7 +286,7 @@ $$nw=\operatorname{Var}_{\rm Poi}\Bigl(\sum_a(Y_a-\varrho U_a)\Bigr)=\operatorna
 By Proposition 13 with $\beta=\varrho$, and Proposition 8 with $K\le n^{1/3}/L$,
 $$\sqrt w\ge\sqrt c-\sqrt{C_f/L}.\tag{8.1}$$
 
-**Lemma 14 (`window_clt`) [P].** For fixed $L$, as $n\to\infty$,
+**Lemma 14 [L: `window_clt`].** For fixed $L$, as $n\to\infty$,
 $$\mathbb E_ne^{itS/\sqrt n}-e^{-wt^2/2}\to0\ \text{ for every }t,\qquad\frac{\mathbb E_nS}{\sqrt n}\to0,\qquad\frac{\mathbb E_nS^2}n-w\to0 .$$
 
 *Proof.* $N$ is an integer. So with $\Phi_n(t,u)=\mathbb E_{\rm Poi}\exp\frac{i}{\sqrt n}\bigl(t\sum Y_a+u\sum U_a\bigr)$
@@ -307,7 +307,7 @@ Compare with the first claim and $e^{-wt^2/2}=1-\frac{wt^2}2+O(t^4)$. The real p
 
 *Remarks.* `window_tv` alone gives only $\mathbb E_nS=O(\sqrt n)$. The step with small $t$ replaces uniform integrability and subsequences.
 
-**Proof of `count_normal`.** *The rest.* $T=T^1+T^2+D$, where $T^i$ is the defect of half $i$ and $D$ is from (6.1). By Proposition 8 and Lemma 9(a) $\mathbb E_n(T^i-\mathbb E_{\rm Poi}T^i)^2\le CKn^{2/3}\le\frac{C_f}Ln$. So
+**Proof of `count_normal` [L].** *The rest.* $T=T^1+T^2+D$, where $T^i$ is the defect of half $i$ and $D$ is from (6.1). By Proposition 8 and Lemma 9(a) $\mathbb E_n(T^i-\mathbb E_{\rm Poi}T^i)^2\le CKn^{2/3}\le\frac{C_f}Ln$. So
 $$\limsup_n\frac1n\operatorname{Var}_nT\le\frac{C_f}L .\tag{8.3}$$
 *Variance.* Let $\sigma_n^2=\frac1n\operatorname{Var}_nm$. $\sigma_n\le C$ by M2. $m-S-T$ is a constant. So by Lemma 14 and (8.3)
 $$\limsup_n|\sigma_n-\sqrt w|\le\sqrt{C_f/L}.\tag{8.4}$$
@@ -318,11 +318,18 @@ The left side does not depend on $L$, so it is zero. The convergence is uniform 
 $$\mathbb E_n\exp\Bigl(is\frac{m-\mathbb E_nm}{\operatorname{sd}_n(m)}\Bigr)\to e^{-s^2/2}.$$
 Lévy's theorem [Mathlib: `TendstoInDistribution.of_tendsto_charFun`] gives the claim. $\blacksquare$
 
+**The proof in Lean.** The order is a little different.
+
+* `HalfGrid` is the grid of $2k$ windows of equal probability with the median at place $k$. `HalfGrid.near_iid` is (8.3), and `HalfGrid.near_poisson` with `HalfGrid.low` is (8.1).
+* `exists_approx`: for every $\vartheta>0$ there are $S$ and $w$ as in Lemma 14, with $w$ bounded and $\operatorname{Var}_n(m-S)\le\vartheta^2n$ for large $n$. It takes $L$ of order $\vartheta^{-2}$. This gives M2. If $\operatorname{Var}_{\rm Poi}(m-\beta N)\ge cn$ for all $\beta$, then also $\sqrt w\ge\sqrt c-\vartheta$.
+* `var_order` and `normal_limit` take the statement of `exists_approx` for all $\vartheta$ and give the order of the variance and the normal limit. They are for any statistic and any sequence of laws. The limit is proved along subsequences on which $\sigma_n$ converges.
+* A general $f$ of the class is replaced by a continuous one at the start (`Sloped.exists_cont`).
+
 **Second reading of section 7 of [Ref].** The claim there is correct. In particular: $V-\varrho^2$ is the right variance, by the complete square in $u$. The domination does not use the covariance. (9.3) of the old version does not use the window limit, and (9.4) holds with $w$ in place of $V_L$. The limit is at least $c$ by (8.1). The report takes subsequences along which $V$ and $\varrho$ converge for all $L$, and then the limit of $w_L$ for $L\to\infty$. This is also correct. The proof above needs neither of them: it compares with the moving normal law of variance $w_{n,L}$, and then with that of variance $\sigma_n^2$.
 
 ## 9. Lemma table for the target
 
-Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines against a guess of 1350, the forced knot 1048 against 900, 0a, 0b, 6a together 1926 against 1550, 3c to 3f together 2083 against 1400, 4a and 4b 743 against 600, and 13b 1676 against 900. So the guesses are low, by a factor between 1.2 and 1.9. ∥ means: needs no other open lemma of the table.
+All lemmas are done. The numbers are lines of Lean, with the guess made before. The last five (5b, 8', M2, 13c, 15) together cost 4583 lines against a guess of 2200, so by a factor of 2.1. The factor for the earlier ones was between 1.2 and 1.9.
 
 | | Statement | From | Lines | Risk | Needs | |
 |---|---|---|---:|---|---|---|
@@ -344,22 +351,16 @@ Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines
 | 4a | A split of a long bin gains (`split_gain`, `Ready.no_long`) | `Steep.bias_split` | **done, with 4b** (guess 150) | | | |
 | 4b | From `winCost` to `chainCost` (2.2), `block_cut` | `H1Counts/Force` | **done, 743 with 4a** (guess 450) | | | |
 | 5a | Guard tail, for a law with drift (`guard_tail`) | `Guards` | **done, 457** (guess 200) | | | |
-| 5b | `run_prob` | `field_iIndep` | 400 | medium |  | ∥ |
+| 5b | `run_prob`, `run_prob_two` | `field_iIndep` | **done, 448** (guess 400) | | | |
 | 6b | Envelope, Lemma 6 (`envelope`, `envelope_row`) | `Charge` | **done, 1033** (guess 600) | | | |
-| 8' | `defect_variance`, moments of $D$ | new | 700 | medium | 5b, 6b | |
-| M2 | `variance_upper` | | 150 | low | 8' | |
+| 8' | `defect_variance`, `defect_four`, `point_defect` | new | **done, 1589** (guess 700) | | | |
+| M2 | `variance_upper` | | **done, with 15** (guess 150) | | | |
 | 13a | Covariance bound (7.1) for general waves (`covariance_bound`) | new | **done, 344** (guess 250) | | | |
 | 13b | Few bins for the wave, step 2 (`wave_few`) | new | **done, 1676** (guess 900) | | | |
-| 13c | Steps 1 and 3, `variance_lower` | | 550 | medium | 5b, 6b, 8', 13a, 13b | |
+| 13c | Steps 1 and 3, `variance_lower` | | **done, 1326** (guess 550) | | | |
 | 14a | Inversion (8.2) for the mixture (`inversion`) | `SharpRisk/Weak` | **done, 115** (guess 200) | | | |
 | 14b | `window_clt` | Mathlib | **done, 1542** (guess 500) | | | |
-| 15 | `count_normal`, cdf form | Mathlib | 400 | low | M2, 13c, 14b | |
-
-**Open: about 2200 lines** [G] (5b, 8', M2, 13c, 15), or 3300 with an overrun by the factor 1.5.
-
-**Order.** Critical path: 5b, then 8', then 13c, then 15. M2 follows from 8'. Lemma 4 is done (`block_cut`), so the hypothesis `HasCutter f` can be removed everywhere.
-
-**Riskiest.** 8' and 13c, since they join many parts. They have no open mathematical question.
+| 15 | `count_normal`, `count_normal_cdf` | Mathlib | **done, 1220 with M2** (guess 400) | | | |
 
 **Not needed any more for the target:** the old lines 11, 12a to 12d and 12 (about 3200 lines), and the 500 lines for a localization at fixed $n$.
 
@@ -460,103 +461,34 @@ By (8.4) $\limsup_n|\sigma_n-\sqrt{v_L/L}|\le\sqrt{C_f/L}$ for every $L$. So $\s
 
 ## 12. The Lean contract
 
-The code below elaborated with the only warnings that declarations use `sorry`. It imports the lemmas that are done (`CountClt`), so their statements are not repeated. The problem on an interval (`winCost` to `Splits.add`) is one of these: see `CountClt/Interval`, `Splits`, `IntervalMeas`. `win_measurable` has the extra hypothesis `0 < n`, and `winLo_eq` needs `Continuous f` and no condition on the sample. The class is in `CountClt/Class`, and Lemma 4 in `CountClt/BlockCut` with its interface in `CountClt/Cutter`. `defect_variance` has now the hypothesis `Continuous f`, since `envelope` needs it. `count_normal` is the main target.
+The target is proved. The statements are in the library:
+
+| Statement | File in `CountClt` |
+|---|---|
+| `Sloped`, `Sloped.exists_cont`, `sloped_of_contDiff` | `Class` |
+| `IsExtreme`, `variance_upper`, `count_normal`, `count_normal_cdf` | `Normal` |
+| `winCounts`, `winLo`, `winHi`, `IsWin`, `Splits` | `Interval`, `Splits`, `IntervalMeas` |
+| `Cutter`, `HasCutter`, `block_cut` | `Cutter`, `BlockCut` |
+| `HasCounts`, `run_prob`, `run_prob_two` | `RunProb` |
+| `defect_variance`, `defect_four`, `point_defect` | `DefectVar`, `OnePointDefect` |
+| `VarianceLow`, `variance_lower` | `NormalInput`, `VarianceLower` |
+| `window_clt` | `WindowClt` |
+
+`count_normal`, `count_normal_cdf` and `variance_upper` are as in the earlier contract, word for word. The lemmas have changed a little: `defect_variance` and `variance_lower` take a continuous $f$, and `run_prob` holds for all $n>0$. What is left is the later part. The code below elaborates with the only warning that `count_clt` uses `sorry`.
 
 ```lean
 import CountClt
-import H1Counts
-import AlmostSure.Basic
-import Mathlib.Probability.CentralLimitTheorem
-import Mathlib.Probability.Moments.Covariance
 
-/-! Contract for `oracle/notes/clt-lean.md`: the fluctuations of the number of bins.
-All proofs are `sorry`. The lemmas that are already proved are in `CountClt`. -/
+/-! Contract for the later part of `oracle/notes/clt-lean.md`. -/
 
-open MeasureTheory ProbabilityTheory Set Filter
-open scoped Topology NNReal Pointwise
-noncomputable section
+open MeasureTheory ProbabilityTheory Filter
+open scoped Topology NNReal
 namespace OracleCount.CLT
-open GeneralPilot OracleCount.AlmostSure
-
-/-! ## Class and final theorems -/
-
-/-! `SlopeIn`, `Sloped`, `Sloped.h1`, the instance for `densLaw f` and `sloped_of_contDiff` are in
-`CountClt/Class`. -/
-
-/-- `count` is one of the two extreme counts. -/
-def IsExtreme (count : (ℝ → ℝ) → ∀ n : ℕ, (Fin n → ℝ) → ℝ) : Prop :=
-  (count = fun f _ X => loCount f X) ∨ count = fun f _ X => hiCount f X
-
-/-- **Milestone M2.** The variance is at most of order n. -/
-theorem variance_upper {f : ℝ → ℝ} (h : Sloped f) {count} (hc : IsExtreme count) :
-    ∃ C : ℝ, ∀ n : ℕ, Var[count f n; sampleLaw f n] ≤ C * n := sorry
-
-/-- **Main target (M4).** The variance has the exact order n, and the standardized count is normal
-in the limit. -/
-theorem count_normal {f : ℝ → ℝ} [Fact (Sloped f)] {count} (hc : IsExtreme count) :
-    (∃ c C : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-      c * n ≤ Var[count f n; sampleLaw f n] ∧ Var[count f n; sampleLaw f n] ≤ C * n) ∧
-    TendstoInDistribution (fun (n : ℕ) (X : Fin n → ℝ) =>
-        (count f n X - ∫ Y, count f n Y ∂sampleLaw f n) / √(Var[count f n; sampleLaw f n]))
-      atTop (id : ℝ → ℝ) (fun n => sampleLaw f n) (gaussianReal 0 1) := sorry
-
-/-- The limit in elementary form. -/
-theorem count_normal_cdf {f : ℝ → ℝ} (h : Sloped f) {count} (hc : IsExtreme count) (x : ℝ) :
-    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | count f n X ≤
-      (∫ Y, count f n Y ∂sampleLaw f n) + x * √(Var[count f n; sampleLaw f n])}) atTop
-      (𝓝 ((gaussianReal 0 1).real (Iic x))) := sorry
+open GeneralPilot
 
 /-- **Later part (M5).** One constant v > 0 for all C¹ densities of the class and both counts. -/
 theorem count_clt : ∃ v : ℝ≥0, 0 < v ∧ ∀ f, Sloped f → ContDiff ℝ 1 f → ∀ count, IsExtreme count →
     Tendsto (fun n : ℕ => Var[count f n; sampleLaw f n] / n) atTop (𝓝 v) := sorry
-
-/-! The problem on an interval (`winCounts`, `winLo`, `winHi`, `IsWin`, `Splits`, `Splits.add`,
-`winLo_eq`, `win_measurable`) is in `CountClt/Interval`, `Splits` and `IntervalMeas`. -/
-
-/-! ## Localization, Poisson model -/
-
-/-! `noise` and `Guard` are in `CountClt/Guards`, `IsBlock`, `Cutter` and `HasCutter` in
-`CountClt/Cutter`. The probability of the shape is `shape_prob` in `CountClt/ShapeProb`, and
-Lemma 4 is `block_cut` in `CountClt/BlockCut`. -/
-
-/-- W has the counts of the Poisson sample with law μ and mean size n. -/
-def HasCounts {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) (W : Ω → Batch) (μ : Measure ℝ)
-    [IsProbabilityMeasure μ] (n : ℕ) : Prop :=
-  Measurable[_, countField (Ico 0 1)] W ∧
-    ∀ E, MeasurableSet[countField (Ico 0 1)] E → Q (W ⁻¹' E) = poissonSample μ n E
-
-/-- **Lemma 5.** A row of k blocks. W has density f. W' has the same data in the row, and outside
-the row a law ν whose mean path differs by at most D. With high probability one block of the row
-has the same cut for W and for W'. -/
-theorem run_prob {f : ℝ → ℝ} [Fact (Sloped f)] (hf : Continuous f) : ∃ B₀ : ℝ, 0 ≤ B₀ ∧
-    ∀ (b p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch) (τ : ℕ → ℝ → ℝ → Batch → ℝ), 0 < b → 0 < p →
-    ∀ D : ℝ, ∃ C c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop, Cutter f b B₀ p G τ n →
-      ∀ (k : ℕ) (y : ℕ → ℝ), (∀ j < k, IsBlock n b (y j) (y (j+1))) →
-      ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ν ≤ 2 • densLaw f →
-        (∀ x ∈ Icc (0:ℝ) 1, |ν.real (Ico 0 x) - (densLaw f).real (Ico 0 x)| * (n:ℝ)^(2/3:ℝ) ≤ D) →
-      ∀ {Ω : Type} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q]
-        (W W' : Ω → Batch), HasCounts Q W (densLaw f) n → HasCounts Q W' ν n →
-        (∀ ω S, MeasurableSet S → S ⊆ Ico (y 0) (y k) → countIn S (W' ω) = countIn S (W ω)) →
-        Q.real {ω | ∀ j < k, ¬ (W ω ∈ G n (y j) (y (j+1)) ∧ Guard f n B₀ (y j) (y (j+1)) (W ω) ∧
-          Guard f n B₀ (y j) (y (j+1)) (W' ω))} ≤ C * Real.exp (-(c*√k)) := sorry
-
-/-! ## Bounds for the variance -/
-
-/-- **Proposition 8.** The count minus the sum over K windows has variance at most C K n^{2/3},
-whatever the lengths of the windows are, if these are at least b n^{-1/3}. -/
-theorem defect_variance {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : ∃ b C : ℝ, 0 < b ∧
-    ∀ᶠ n : ℕ in atTop, ∀ (K : ℕ) (z : ℕ → ℝ), 0 ≤ z 0 → z K ≤ 1 →
-      (∀ a < K, b*(n:ℝ)^(-(1/3):ℝ) ≤ z (a+1) - z a) → ∀ win, IsWin win →
-      Var[fun w => win f n (z 0) (z K) w - ∑ a ∈ Finset.range K, win f n (z a) (z (a+1)) w;
-        poissonSample (densLaw f) n] ≤ C * K * (n:ℝ)^(2/3:ℝ) := sorry
-
-/-- **Proposition 13.** The lower bound in the Poisson model. The part that is linear in the sample
-size cannot explain the variance. -/
-theorem variance_lower {f : ℝ → ℝ} (h : Sloped f) : ∃ c : ℝ, 0 < c ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ win, IsWin win → ∀ β : ℝ,
-      c * n ≤ Var[fun w => win f n 0 1 w - β * w.1; poissonSample (densLaw f) n] := sorry
-
-/-! The normal limit over windows for fixed n is `window_clt` in `CountClt/WindowClt`. -/
 
 end OracleCount.CLT
 ```

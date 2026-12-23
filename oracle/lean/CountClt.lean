@@ -15,10 +15,20 @@ public import CountClt.BlockCut
 public import CountClt.WindowClt
 public import CountClt.Covariance
 public import CountClt.Wave
+public import CountClt.RunProb
+public import CountClt.DefectVar
+public import CountClt.OnePointDefect
+public import CountClt.VarianceLower
+public import CountClt.Normal
 
-/-! # Tools for the variance and the normal limit of the bin count
+/-! # The variance and the normal limit of the bin count
 
-See `oracle/notes/clt-lean.md`. `ballot_low` and `ballot_high` (Ballot): k uniform points stay on
+See `oracle/notes/clt-lean.md`. The main theorem is `count_normal` (Normal): for a density in the
+class `Sloped`, the variance of the least and of the greatest optimal number of bins has the exact
+order n, and the standardized count is normal in the limit. `count_normal_cdf` is the limit for the
+distribution function, and `variance_upper` the upper bound for all n.
+
+The parts. `ballot_low` and `ballot_high` (Ballot): k uniform points stay on
 one side of a line. `expected_points` (Expected): the expected number of observations with a
 property. `efron_stein` (Efron) and `efron_stein_blocks` (Glue): the variance and one block drawn
 again. `defect_transfer` and `window_tv` (Transfer): from the Poisson model to a fixed sample
@@ -34,4 +44,8 @@ an observation with the shape of `forced_knot` in each block, with positive prob
 with positive probability (`HasCutter` in Cutter). `guard_tail` (Guards), `window_clt` (WindowClt)
 and `covariance_bound` (Covariance): the tail of the guards, the normal limit over windows at a
 fixed sample size, and a lower bound for a variance. `wave_few` (Wave): a fast wave in the density
-of the data reduces the number of bins. -/
+of the data reduces the number of bins. `run_prob` (RunProb): a row of k blocks has no cut with
+probability at most C exp(-c√k). `defect_variance` and `defect_four` (DefectVar) and `point_defect`
+(OnePointDefect): the count minus the sum of the counts of windows. `variance_lower`
+(VarianceLower): the lower bound for the variance in the Poisson model. `normal_limit`
+(NormalLimit): a normal limit from approximations. -/
