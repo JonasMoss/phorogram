@@ -1,0 +1,62 @@
+# The taut string histogram, and a factor 3
+
+*By an AI agent. The limit in section 2 is a heuristic, not a proof. Not refereed. Simulations in [sim/tautstring](../sim/tautstring).*
+
+## 1. What it is
+
+[Davies and Kovac (2004)](https://arxiv.org/pdf/math/0410071). $F_n$ is the empirical distribution function. Take the tube $|S-F_n|\le\varepsilon$ and pull a string tight through it, from the start of $F_n$ to its end. The string $S$ is piecewise linear, and its slope is a step function. It has the fewest modes among all functions in the tube.
+
+* **Between modes** the string touches one side of the tube only. Where $f$ decreases it is the least concave majorant of $F_n-\varepsilon$, and where $f$ increases the greatest convex minorant of $F_n+\varepsilon$. The shift does not change slopes. So there it is locally the Grenander estimator, and the height of a bin is $N_I/(n|I|)$.
+* **At a local extreme** the string crosses the tube. At a peak its slope is $(N_I-2\varepsilon n)/(n|I|)$, too low. The program `pmden` replaces it by $N_I/(n|I|)$ (`extrema.mean=TRUE`, the default). With that it is a histogram in the usual sense.
+
+Details of `pmden`: edges are at observations, and a bin counts gaps, so $n$ is replaced by $n-1$. The tube is the widest that passes tests of uniformity based on generalized Kuiper metrics, followed by local squeezing. There is no pilot and no bandwidth.
+
+## 2. The loss: the oracle's functional with a constant three times as large
+
+For a decreasing density on $[0,1]$, bounded away from zero, with two continuous derivatives and $f'\ne0$, Kulikov and Lopuhaä ([Theorem 1.1](https://arxiv.org/pdf/math/0602244), $k=2$) give for the Grenander estimator
+$$
+n^{2/3}\int(\hat f_n-f)^2\to G\int(f|f'|)^{2/3}\ \text{in probability},\qquad G=4^{2/3}\operatorname{Var}Z\approx0.664,
+$$
+where $Z=\arg\max_t(W(t)-t^2)$ and $\operatorname{Var}Z\approx0.2636$. The oracle has $C\approx0.22$ in place of $G$, so the ratio is about $3.0$.
+
+**Expected for the taut string.** Let $f$ be smooth with finitely many strict modes, and $\varepsilon_n\sqrt n\to\infty$ slowly. Then the string has the right modes with probability tending to one, and between them it is the Grenander estimator. The bin at a mode has length of order $\varepsilon_n^{1/3}$, about $n^{-1/6}$, and loss of order the fifth power of this, about $n^{-5/6}$. So $G$ should be the constant here too. *Not proved:* the parts near the modes and in the tails.
+
+For comparison, the best regular histogram has $(3/4)^{2/3}(\int f'^2)^{1/3}$. By Hölder $\int(f|f'|)^{2/3}\le(\int f'^2)^{1/3}$, and $0.664<0.825$, so asymptotically the taut string beats every regular histogram, for every such $f$.
+
+**It cannot be sharp.** The Grenander estimator has of order $n^{1/3}$ bins, and by the [threshold theorem](threshold.md) so few bins always lose a fixed percentage.
+
+## 3. Simulations
+
+**The constant.** $n^{2/3}\,\mathbb EL/\int(f|f'|)^{2/3}$ with $\varepsilon=n^{-1/2}$ and corrected heights at the modes. Limit if section 2 is right: $0.664$. 400, 200 and 60 samples.
+
+| Density | $n=10^3$ | $n=10^4$ | $n=10^5$ |
+|---|---|---|---|
+| normal | 0.828 | 0.769 | 0.699 |
+| logistic | 0.803 | 0.719 | 0.718 |
+| Laplace | 0.867 | 0.833 | 0.811 |
+
+Standard errors are about $0.01$.
+
+Convergence is slow, as the bins at the modes suggest: their share is of order $n^{-1/6}$. `pmden` with its own choice of tube is worse for $n\le10^4$, for the normal density 1.05 and 0.94.
+
+**Against the other methods.** The ten densities and the samples of [sim/bd](../sim/bd), 1000 samples for each density and $n$ (100 for $n=4096$). Median over the densities of the mean loss divided by that of the oracle on a fixed grid.
+
+| $n$ | 20 | 50 | 100 | 250 | 1000 | 4096 |
+|---|---|---|---|---|---|---|
+| Kernel, cross-validated | 2.57 | 2.41 | 2.13 | 2.06 | 1.65 | 1.41 |
+| Kernel, Sheather–Jones | 2.15 | 1.95 | 1.73 | 1.87 | 1.81 | 1.44 |
+| **Taut string** | 7.10 | 4.65 | 3.44 | 4.06 | 3.49 | 3.08 |
+| Freedman–Diaconis | 2.96 | 2.97 | 2.90 | 3.79 | 3.84 | 3.63 |
+| Birgé–Rozenholc | 2.68 | 3.47 | 3.48 | 4.92 | 4.81 | 4.44 |
+| Regular and irregular (RMG) | 30.47 | 19.24 | 6.96 | 5.15 | 3.75 | 4.03 |
+
+* The factor for the taut string is close to $3$ for large $n$. The fit to a kernel estimate with cross-validated width has a smaller mean loss for at least eight of the ten densities at every $n$, and for nine from $n=250$ on.
+* The exception is the density with tails $|x|^{-3/2}$. There the taut string beats even the oracle on the grid, whose bins far out are fixed. This is a weakness of the grid in our program.
+* The taut string is stable: its ratio is never above $6.0$ for $n\ge1000$. The Sheather–Jones width fails for heavy tails.
+* For small $n$ it is poor.
+
+## 4. Questions
+
+1. Prove the limit in section 2 for the taut string, with a simple class of densities. On intervals where $f$ is monotone it is known.
+2. Is $G$ the best constant for a method without a pilot, or for histograms with $O(n^{1/3})$ bins chosen without knowing $f$?
+3. Can the string serve as a pilot? Its own risk is of order $n^{-2/3}$, and the theorem on pilots asks for $o(n^{-2/3})$. So it would have to be smoothed first.

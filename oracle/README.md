@@ -29,5 +29,5 @@ record checks on individual arguments. See [Lean verification](COUNT-LEAN.md)
 for formal statements and build instructions.
 
 Run simulation commands from this directory. See the [whole-line study](sim/whole/README.md),
-[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md).
+[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md). The [taut string](notes/taut-string.md), a histogram without a pilot, has about three times the oracle's loss.
 The comparison scripts use the estimators in the adjacent [spline project](../splines/sim/README.md).
