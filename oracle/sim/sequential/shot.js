@@ -1,0 +1,1 @@
+const {chromium}=require('playwright');(async()=>{const b=await chromium.launch();const p=await b.newPage({viewport:{width:1000,height:795},deviceScaleFactor:2});await p.goto('file://'+process.cwd()+'/bins.svg');await p.screenshot({path:'bins.png'});await b.close()})()
