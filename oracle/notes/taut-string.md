@@ -29,15 +29,18 @@ For comparison, the best regular histogram has $(3/4)^{2/3}(\int f'^2)^{1/3}$. B
 
 **The constant.** $n^{2/3}\,\mathbb EL/\int(f|f'|)^{2/3}$ with $\varepsilon=n^{-1/2}$ and corrected heights at the modes. Limit if section 2 is right: $0.664$. 400, 200 and 60 samples.
 
-| Density | $n=10^3$ | $n=10^4$ | $n=10^5$ |
-|---|---|---|---|
-| normal | 0.828 | 0.769 | 0.699 |
-| logistic | 0.803 | 0.719 | 0.718 |
-| Laplace | 0.867 | 0.833 | 0.811 |
+| Density | Tube | $n=10^3$ | $n=10^4$ | $n=10^5$ |
+|---|---|---|---|---|
+| normal | $n^{-1/2}$ | 0.83 | 0.77 | 0.70 |
+| | automatic | 1.05 | 0.94 | 0.82 |
+| logistic | $n^{-1/2}$ | 0.80 | 0.72 | 0.72 |
+| | automatic | 0.95 | 0.84 | 0.79 |
+| Laplace | $n^{-1/2}$ | 0.87 | 0.83 | 0.81 |
+| | automatic | 0.98 | 0.93 | 0.88 |
+| skewed bimodal | $n^{-1/2}$ | 1.11 | 1.07 | 0.86 |
+| | automatic | 1.40 | 0.88 | 0.79 |
 
-Standard errors are about $0.01$.
-
-Convergence is slow, as the bins at the modes suggest: their share is of order $n^{-1/6}$. `pmden` with its own choice of tube is worse for $n\le10^4$, for the normal density 1.05 and 0.94.
+Standard errors are at most $0.02$. All values are above $0.664$ and most still fall at $n=10^5$, so the limit is supported and not shown. Slow convergence is expected. The share of the bin at a smooth mode is of order $n^{-1/6}$. The Laplace density has a cusp, where the bin has length of order $\varepsilon^{1/2}$ and a share of order $n^{-1/12}$. For the skewed bimodal density the tube $n^{-1/2}$ is too wide to show the second mode in most samples with $n\le10^4$. The automatic tube is that of `pmden`.
 
 **Against the other methods.** The ten densities and the samples of [sim/bd](../sim/bd), 1000 samples for each density and $n$ (100 for $n=4096$). Median over the densities of the mean loss divided by that of the oracle on a fixed grid.
 
