@@ -11,7 +11,7 @@ lake build Intrinsic
 lake env lean oracle/lean/IntrinsicCheck.lean
 ~~~
 
-The second command audits 66 theorems in namespace
+The second command audits 69 theorems in namespace
 OracleCount.Intrinsic. They use only propext, Classical.choice and Quot.sound.
 
 ## What is checked
@@ -163,6 +163,33 @@ n^{2/3} E\int_0^1(f-L_s)^2\to0.$$
 The second integral is represented by the sum over blocks. The
 statements use the finite product law and a continuous representative
 with the integral derivative identity on $[0,1]$.
+
+## Pilot comparison across budgets
+
+[PilotBudget](lean/Intrinsic/PilotBudget.lean) treats the companion
+pilot-based problem. For each sample let $S_i$ be a family of nonempty
+constraint sets in the same seminormed space. Suppose each contains a
+common comparator $C$, and $H_i$ fits the same pilot $g$ to squared-loss
+tolerance $\tau$ within $S_i$. Write $L_i^*=\inf_{u\in S_i}\|u-f\|^2$.
+For every $\eta>0$, simultaneous_excess gives
+
+$$
+\sup_i |\|H_i-f\|^2-L_i^*|
+\le \eta\|C-f\|^2+(1+1/\eta)(8\|g-f\|^2+2\tau).
+$$
+
+Theorem pilot_menu_limit takes expectations. If $r_n E\|C-f\|^2$ stays
+bounded and $r_n E(8\|g-f\|^2+2\tau)\to0$, then $r_n$ times the expected
+supremum tends to zero under the stated measurability and integrability
+conditions. The sets and fits can depend on the observations.
+
+For caps $M\ge\lfloor\lambda_0 n^{1/3}\rfloor$ with fixed $\lambda_0>0$,
+the regular empirical histogram at the smallest cap is a natural common
+comparator. The abstract result controls excess over the corresponding
+finite-sample oracles. Instantiating the capped partition classes, proving
+measurable selection and applying Budget.budget_tendsto remain separate
+steps. This theorem uses a pilot. The pilot-free construction has its
+own [budget argument](notes/intrinsic-budget.md).
 
 ## Upstream oracle comparison
 
