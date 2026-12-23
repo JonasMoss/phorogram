@@ -26,14 +26,14 @@ These continue in a few hours. Tasks 2 and 3 below were taken out of this list o
 | Almost sure count and contents ([proof](almost-sure-lean.md), read by a referee) | `oracle/lean/AlmostSure` |
 | Lower bound for the count on grids, and densities with zeros | `oracle/lean/GridH1` |
 | Best placement in Lean | `oracle/lean/GridGeneral/Best*` |
-| Order of $\varphi(r)-C$, on paper | `mesh-excess.md` |
+| Order of $\varphi(r)-C$, on paper: draft of a proof of $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ | [mesh-excess.md](mesh-excess.md) |
 
 ## 3. Open tasks, in order of preference
 
 **Task 1. A stress test inside $H^1$ (theory, then a simulation).** The theorems hold for each fixed $f$. They are not uniform over balls in $H^1$. Take $f_n=f_0+$ bumps of random sign, width $w=bn^{-1/3}$, height $h$ with $nh^2w/f_0=\tau$ fixed. $\int f_n'^2$ stays bounded, the signs cannot be learned, and every estimate of $f_n$ has an error of order $n^{-2/3}$, like the oracle.
 Questions: (a) Is there $c>0$ such that every histogram computed from the sample has $\sup_{f\in\mathcal F}\mathbb E\|\hat H-f\|^2/\mathbb EL_*(f)\ge1+c$ for all large $n$, where $\mathcal F$ is a ball in $H^1[0,1]$? (b) What is the order of the largest ratio, and is it bounded? (c) The local Gaussian model for the worst $\tau$ and $b$. A clean statement of (a) would show that "sharp for each $f$" cannot be made uniform. Background: section 2 of [placement.md](placement.md). Nothing is proved here.
 
-**Task 2. The strict inequality $\varphi(r)>C$ for every finite $r$.** In Lean: `gridC 1 1 d > sharpC` for $d>0$ (`oracle/lean/GridGeneral/Basic.lean`, `GridConstant.lean`, and `oracle/lean/SharpRisk`). It is enough that $\varphi(r)>\varphi(qr)$ for one integer $q\ge2$. A sketch for $q=2$ is in [wip/best-placement.md](wip/best-placement.md). Check it, then formalize it in new files `oracle/lean/GridGeneral/Strict*.lean`. The best knot density exists and is unique if this holds ([placement.md](placement.md), section 1).
+**Task 2. The strict inequality $\varphi(r)>C$ for every finite $r$.** In Lean: `gridC 1 1 d > sharpC` for $d>0$ (`oracle/lean/GridGeneral/Basic.lean`, `GridConstant.lean`, and `oracle/lean/SharpRisk`). It is enough that $\varphi(r)>\varphi(qr)$ for one integer $q\ge2$. A sketch for $q=2$ is in [wip/best-placement.md](wip/best-placement.md). The draft [mesh-excess.md](mesh-excess.md) claims the stronger bound $\varphi(r)-\varphi(2r)\ge c_1r^{-1/2}$ for $r\ge r_0$, not reviewed. Check the sketch, then formalize it in new files `oracle/lean/GridGeneral/Strict*.lean`. The best knot density exists and is unique if this holds ([placement.md](placement.md), section 1).
 
 **Task 3. Check the argument for existence and uniqueness** in the same section. One second reader found a gap in a side claim, now repaired. Try to break the rest. The point is that no convexity of $\varphi$ is used.
 
