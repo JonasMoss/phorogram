@@ -2,7 +2,7 @@
 
 *Written by an AI agent (Claude). No human has read or checked it.*
 
-$W$ is standard Brownian motion, $F(g)=F(g_1,\dots,g_m)=\mathbb E\max_{0\le k\le m}W(t_k)$ with $t_k=g_1+\dots+g_k$, $t_0=0$, and $\gamma=-\zeta(\frac12)/\sqrt{2\pi}\approx0.5826$. This is about question 1 of issue 5 and about [score-knots.md](score-knots.md), 2.2. A [second agent](../reviews/equal-spacing-referee.md) refereed sections 2 to 4 and found them correct. Its repairs are made and were not reread.
+$W$ is standard Brownian motion, $F(g)=F(g_1,\dots,g_m)=\mathbb E\max_{0\le k\le m}W(t_k)$ with $t_k=g_1+\dots+g_k$, $t_0=0$, and $\gamma=-\zeta(\frac12)/\sqrt{2\pi}\approx0.5826$. This is about question 1 of issue 5 and about [score-knots.md](score-knots.md), 2.2. A [second agent](../reviews/equal-spacing-referee.md) refereed sections 2 to 4 and found them correct. Its repairs are made and were not reread. Theorem 1 and Proposition 2 are proved in Lean (`equal_spacing`, `swept_le` in [EqualSpacing](../lean/EqualSpacing.lean)).
 
 ## 1. Results
 
@@ -123,6 +123,6 @@ Lemma 1 is finite algebra plus concavity of $\tanh$ on $[0,\infty)$. It can also
 4. The identity (3) for the walk, by Fubini, then $M\to\infty$.
 5. Theorem 2 needs Lemma 3, where the meander and Denisov's theorem are the expensive part. For a menu proof it may be cheaper to use Theorem 1 directly in the form it has, or to pass to the limit with the tools already used for `phi_limit`.
 
-Steps 1 to 4 look moderate. I have not started them.
+Steps 1 to 4 are done, with small changes ([EqualSpacing](../lean/EqualSpacing.lean), about 1000 lines). Step 5 is not started.
 
 *Literature.* Two short web searches found the expansion for equally spaced times (Janssen and van Leeuwaarden 2009) and work on other grids for crossing probabilities, but no statement that equal spacing is best. The referee's search found none either. Nearest: Ritter (1990), the order $n^{-1/2}$ for the best nonadaptive points, to be checked first. Al-Mharmah and Calvin (1996), the best independent random points. Asmussen, Glynn and Pitman (1995), the error for equal spacing. Only summaries were read.
