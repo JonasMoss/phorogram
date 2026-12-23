@@ -119,3 +119,12 @@ import CountClt
 #print axioms OracleCount.CLT.Frame.peak_close
 #print axioms OracleCount.CLT.count_clt_peak
 #print axioms OracleCount.CLT.count_clt_smooth
+#print axioms OracleCount.CLT.critAt_of_pow
+#print axioms OracleCount.CLT.bumpy_of_zeros
+#print axioms OracleCount.CLT.Bumpy.peak
+#print axioms OracleCount.CLT.bumpy_of_analytic
+#print axioms OracleCount.CLT.bumpy_iff_of_analytic
+#print axioms OracleCount.CLT.peak_of_analytic
+#print axioms OracleCount.CLT.peak_quartic
+#print axioms OracleCount.CLT.count_normal_analytic
+#print axioms OracleCount.CLT.count_clt_analytic

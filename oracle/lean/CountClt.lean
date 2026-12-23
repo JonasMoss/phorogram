@@ -31,6 +31,7 @@ public import CountClt.LimitVar
 public import CountClt.LimitPieces
 public import CountClt.LimitFinal
 public import CountClt.PeakLimit
+public import CountClt.AnalyticLimit
 
 /-! # The variance and the normal limit of the bin count
 
@@ -97,4 +98,7 @@ probability have the same number of units. `count_clt_near` (LimitVar) and `coun
 (LimitPieces) are the theorems with `WindowNear`, the statement of `window_near`, as a hypothesis.
 For pieces, a short part of a piece is a part of a smooth density in other units (`exists_zoom` in
 LimitZoomDens). `Zoomed` (LimitZoom) is the change of units: the counts of all windows and the law
-of the data stay the same. -/
+of the data stay the same.
+
+`count_clt_analytic` (AnalyticLimit): the same for every positive density that is analytic on a
+neighbourhood of [0,1] and not uniform there, with the same v. -/
