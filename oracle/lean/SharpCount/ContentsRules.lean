@@ -6,7 +6,8 @@ public import SharpRisk.Pilot
 /-! # The contents law for the oracle and for one rule computed from the sample
 
 `contents_law` holds for every pilot with (P') and (D). Here are the two main cases: the true
-density itself, so exact oracle histograms, and the spline chosen by cross-validation. -/
+density itself, so histograms close to the oracle loss, and the spline chosen by cross-validation.
+`FittedRule` describes the histogram that is computed from the sample. -/
 
 open MeasureTheory Set Filter
 open scoped Topology
@@ -86,11 +87,77 @@ theorem cv_contents (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1)
   contents_law h hne (closeP_of_risk h hr)
     (slopeClose_of_spline h top_range (fun n _ => cvSpline_coef (hs n) _) hr) h0 hτ hε
 
-/-- **One rule for risk and contents.** One histogram computed from the sample alone has, for every
-density in H¹[0,1], the sharp risk of the oracle, and for every such density that is not uniform its
-bin contents follow the Borel law. -/
-theorem data_driven_contents : ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
-    (∀ n X, FreePartition (B n X)) ∧ ∀ f : ℝ → ℝ, H1Density f →
+/-- **The rule.** B n X is a partition of [0,1) for every sample. It is chosen among countably many
+partitions, each on a measurable event, so its loss and its number of bins are measurable. For n ≥ 1
+its histogram is within n^{-3} of the best fit to the linear spline whose number of cells minimizes
+the cross-validation score of the same sample. Nothing here depends on the density. -/
+structure FittedRule (s : ∀ n : ℕ, (Fin n → ℝ) → Fin (top n + 1))
+    (B : ∀ n : ℕ, (Fin n → ℝ) → Bins) : Prop where
+  index : ∀ n j, MeasurableSet {X | s n X = j}
+  score : ∀ n X j, cvScore (cand n (s n X)) X ≤ cvScore (cand n j) X
+  countable : ∀ n, CountableRule (B n)
+  free : ∀ n X, FreePartition (B n X)
+  near : ∀ n, 1 ≤ n → ∀ X, PilotNear (cvSpline n (s n) X) X (B n X) ((n:ℝ)^(-3:ℝ))
+
+/-- The rule exists. For every density in H¹[0,1] its loss and its number of occupied bins are
+integrable for large n, and it has the sharp risk. -/
+theorem exists_fittedRule : ∃ s B, FittedRule s B ∧ ∀ f : ℝ → ℝ, H1Density f →
+    (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n) ∧
+      Integrable (fun X => (occupied X (B n X) : ℝ)) (sampleLaw f n)) ∧
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
+      (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
+  obtain ⟨s, B, hs, hcr, -, hcv, hB, H⟩ := data_driven_histogram
+  obtain ⟨B₀, hB₀⟩ : ∃ B₀ : Bins, FreePartition B₀ := ⟨_, (hB 1 le_rfl fun _ => 0).1⟩
+  let B' (n : ℕ) (X : Fin n → ℝ) : Bins := if 1 ≤ n then B n X else B₀
+  have hB' {n : ℕ} (hn : 1 ≤ n) : B' n = B n := funext fun X => ite_eq_left hn
+  have hB0 {n : ℕ} (hn : ¬ 1 ≤ n) : B' n = fun _ => B₀ := funext fun X => ite_eq_right hn
+  refine ⟨s, B', ⟨hs, hcv, fun n => ?_, fun n X => ?_, fun n hn X => ?_⟩, fun f h => ⟨?_, ?_⟩⟩
+  · by_cases hn : 1 ≤ n
+    · rw [hB' hn]; exact hcr n
+    · rw [hB0 hn]
+      exact ⟨(countable_singleton B₀).mono (by rintro _ ⟨X, rfl⟩; rfl),
+        fun b => MeasurableSet.const _⟩
+  · by_cases hn : 1 ≤ n
+    · rw [hB' hn]; exact (hB n hn X).1
+    · rw [hB0 hn]; exact hB₀
+  · rw [hB' hn]; exact hB n hn X
+  · obtain ⟨-, -, -, hi, C, -, hC⟩ := H f h
+    filter_upwards [hi, hC, eventually_ge_atTop 1] with n h1 h2 hn
+    rw [hB' hn]; exact ⟨h1.1, h2.1⟩
+  · obtain ⟨-, -, hl, hi, -⟩ := H f h
+    have h1 := hl.add (oracle_tendsto h)
+    rw [zero_add] at h1
+    refine h1.congr' ?_
+    filter_upwards [hi, eventually_ge_atTop 1] with n hn hn1
+    rw [hB' hn1, integral_sub hn.1 hn.2]; ring
+
+/-- The tolerance n^{-3} of the rule is o(n^{-7/3}). -/
+theorem rule_tol : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * (n:ℝ)^(-3:ℝ)) atTop (𝓝 0) := by
+  have h1 := (tendsto_rpow_neg_atTop (show (0:ℝ) < 2/3 by norm_num)).comp
+    (tendsto_natCast_atTop_atTop (R := ℝ))
+  refine h1.congr' ?_
+  filter_upwards [eventually_ge_atTop 1] with n hn
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  simp only [Function.comp_apply]
+  rw [← Real.rpow_add hn']
+  norm_num
+
+/-- What holds for all near fits holds for the rule. -/
+theorem FittedRule.transfer {s : ∀ n : ℕ, (Fin n → ℝ) → Fin (top n + 1)}
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins} (hR : FittedRule s B)
+    {P : ∀ n : ℕ, (Fin n → ℝ) → Bins → Prop}
+    (hP : WHP f fun n X => ∀ C, PilotNear (cvSpline n (s n) X) X C ((n:ℝ)^(-3:ℝ)) → P n X C) :
+    WHP f fun n X => P n X (B n X) := by
+  intro δ hδ
+  filter_upwards [hP δ hδ, eventually_ge_atTop 1] with n hn hn1
+  obtain ⟨E, hE, hE', hE''⟩ := hn
+  exact ⟨E, hE, hE', fun X hX => hE'' X hX _ (hR.near n hn1 X)⟩
+
+/-- **One rule for risk and contents.** One histogram computed from the sample alone, fitted to a
+linear spline chosen by cross-validation, has, for every density in H¹[0,1], the sharp risk of the
+oracle, and for every such density that is not uniform its bin contents follow the Borel law. -/
+theorem data_driven_contents : ∃ s B, FittedRule s B ∧ ∀ f : ℝ → ℝ, H1Density f →
+      (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
         (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) ∧
       ((∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) → ∀ ε : ℝ, 0 < ε → WHP f fun n X =>
@@ -98,35 +165,11 @@ theorem data_driven_contents : ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
         Summable (fun k : ℕ =>
           |(sizeCount X (B n X) (k+1) : ℝ) / occupied X (B n X) - borelMass (k+1)|) ∧
         ∑' k : ℕ, |(sizeCount X (B n X) (k+1) : ℝ) / occupied X (B n X) - borelMass (k+1)| ≤ ε) := by
-  obtain ⟨s, B, hs, -, -, hcv, hB, H⟩ := data_driven_histogram
-  have hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * (n:ℝ)^(-3:ℝ)) atTop (𝓝 0) := by
-    have h1 := (tendsto_rpow_neg_atTop (show (0:ℝ) < 2/3 by norm_num)).comp
-      (tendsto_natCast_atTop_atTop (R := ℝ))
-    refine h1.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn' : (0:ℝ) < n := by exact_mod_cast hn
-    simp only [Function.comp_apply]
-    rw [← Real.rpow_add hn']
-    norm_num
-  obtain ⟨B₀, hB₀⟩ : ∃ B₀ : Bins, FreePartition B₀ := ⟨_, (hB 1 le_rfl fun _ => 0).1⟩
-  refine ⟨fun n X => if 1 ≤ n then B n X else B₀, fun n X => ?_, fun f h => ⟨?_, fun hne ε hε => ?_⟩⟩
-  · dsimp only
-    split_ifs with hn
-    · exact (hB n hn X).1
-    · exact hB₀
-  · obtain ⟨-, -, hl, hi, -⟩ := H f h
-    have h1 := hl.add (oracle_tendsto h)
-    rw [zero_add] at h1
-    refine h1.congr' ?_
-    filter_upwards [hi, eventually_ge_atTop 1] with n hn hn1
-    simp only [ite_eq_left hn1]
-    rw [integral_sub hn.1 hn.2]; ring
-  · intro δ hδ
-    filter_upwards [cv_contents h hne hs hcv (fun n => by positivity) hτ hε δ hδ,
-      eventually_ge_atTop 1] with n hn hn1
-    obtain ⟨E, hE, hE', hE''⟩ := hn
-    refine ⟨E, hE, hE', fun X hX => ?_⟩
-    simp only [ite_eq_left hn1]
-    exact hE'' X hX _ (hB n hn1 X)
+  obtain ⟨s, B, hR, H⟩ := exists_fittedRule
+  refine ⟨s, B, hR, fun f h => ⟨(H f h).1.mono fun n hn => hn.1, (H f h).2, fun hne ε hε => ?_⟩⟩
+  exact hR.transfer (P := fun n X C => 0 < occupied X C ∧
+    Summable (fun k : ℕ => |(sizeCount X C (k+1) : ℝ) / occupied X C - borelMass (k+1)|) ∧
+    ∑' k : ℕ, |(sizeCount X C (k+1) : ℝ) / occupied X C - borelMass (k+1)| ≤ ε)
+    (cv_contents h hne hR.index hR.score (fun n => by positivity) rule_tol hε)
 
 end OracleCount.SharpCount

@@ -19,7 +19,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 7 | 3 to 6 at once for one rule from the sample, a fit to the cross-validated spline (`data_driven_count`) | follows | **yes** |
 | 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | **yes**, with the sharp loss (`oracle_loss_ae`, `oracle_count_ae`, `oracle_contents_ae`), also for pilots that are close almost surely. Open for the cross-validated spline |
 | 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |
-| 10 | Grid, $T\le G\le Cn^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | **yes** |
+| 10 | Grid, $T\le G\le n^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | **yes** |
 | 11 | Table of tolerances | [yes](tolerance.md), linear density | no |
 | 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [partly](variance-h1.md), open for general $H^1$ | no |
 | 13 | $\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for Gaussian pilots | [yes](limit-law.md) | no |
@@ -54,8 +54,8 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 
 **Which partitions should be allowed?** For a family $\mathcal P$ let $L_{\mathcal P}$ be the smallest loss over $\mathcal P$. An oracle that also chooses $\mathcal P$ is the unrestricted oracle again. Two versions of the question have content.
 
-* *A fixed family.* The grid with $G_n$ cells has the sharp risk for every density at once as soon as $G_n/T\to\infty$, so to first order no choice is needed. The grid need not be uniform or fixed: every set of knots without a gap longer than $o(n^{-1/3})$ will do, also one chosen from the sample ([any-knots.md](any-knots.md)). The best fit to a cross-validated spline on that grid has it too, and at most $G_n$ bins (`few_bins_sharp`).
-* *The smallest number of bins within a tolerance*, $K_\tau(X)=\min\{\lvert B\rvert:L(B)\le L_*+\tau\}$. For $\tau=\delta n^{-2/3}$ it is at most $\omega_nT$ with probability tending to one (`binsNeeded_small`), while exact minimizers have order $T^2$ bins. *Not in Lean:* that $K_\tau$ is at least $cT$, and its order $(n/\tau)^{1/5}$ for smaller $\tau$, see [tolerance.md](tolerance.md).
+* *A fixed family.* The grid with $G_n$ cells has the sharp risk for every density at once as soon as $G_n/T\to\infty$, so to first order no choice is needed. The grid need not be uniform or fixed: every set of knots without a gap longer than $o(n^{-1/3})$ will do, also one chosen from the sample ([any-knots.md](any-knots.md)). The best fit to a cross-validated spline on that grid has it too, and at most $G_n$ bins (`grid_pilot_sharp` with `cvSpline_risk`; `few_bins_sharp` says only that such a rule exists).
+* *The smallest number of bins within a tolerance*, $K_\tau(X)=\min\{\lvert B\rvert:L(B)\le L_*+\tau\}$. For $\tau=\delta n^{-2/3}$ it is at most $\omega_nT$ with probability tending to one (`binsNeeded_small`), while histograms close enough to $L_*$ have order $T^2$ bins. *Not in Lean:* that $K_\tau$ is at least $cT$, and its order $(n/\tau)^{1/5}$ for smaller $\tau$, see [tolerance.md](tolerance.md).
 
 **Risk, $G/T\to\lambda$: verified in Lean** (`grid_critical_risk`). The limit is $\int(f\lvert f'\rvert)^{2/3}\,C\bigl(\lambda^{-1}(f'^2/f)^{1/3}\bigr)dx$, where $C(\delta)=\inf_m A(m,\delta)/(m\delta)$ in the notation of [sharp-risk-lean.md](sharp-risk-lean.md) and $C=\inf_\delta C(\delta)$.
 

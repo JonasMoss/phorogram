@@ -4,7 +4,7 @@ This page is self-contained. It lists what is finished, what is paused and shoul
 
 ## 1. The setting
 
-$X_1,\dots,X_n$ are iid from a density $f\in H^1[0,1]$ ($f$ absolutely continuous, $\int f'^2<\infty$, zeros allowed). A histogram $H$ has any finite set of knots and the empirical bin masses. The oracle minimizes $\|H-f\|_2^2$ over all knots, with knowledge of $f$ and the sample. $T=n^{1/3}$, $m$ is the number of occupied bins, $L_*$ the least loss.
+$X_1,\dots,X_n$ are iid from a density $f\in H^1[0,1]$ ($f$ absolutely continuous, $\int f'^2<\infty$, zeros allowed). A histogram $H$ has any finite set of knots and the empirical bin masses. The oracle minimizes $\|H-f\|_2^2$ over all knots, with knowledge of $f$ and the sample. $T=n^{1/3}$, $L_*$ is the infimum of the loss. It is often not attained, so $m$ is the number of occupied bins of any histogram within $o(n^{-7/3})$ of $L_*$. On a grid minimizers exist.
 
 **Proved in Lean** ([inventory](../COUNT-LEAN.md), no `sorry`, standard axioms only, no human has read the proofs):
 
@@ -15,7 +15,9 @@ $X_1,\dots,X_n$ are iid from a density $f\in H^1[0,1]$ ($f$ absolutely continuou
 * Grids with $G$ cells: the sharp risk as soon as $G/T\to\infty$. For $G/T\to\lambda$ the risk tends to $\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$, $\theta=(f'^2/f)^{1/3}$, also for allowed knots with density $\rho\ge c>0$ (`placed_critical_risk`).
 * For $T\le G\le n^{3/4}$ and $f>0$ on $[0,1]$, not uniform: the least and the largest count both have order $n^{4/15}G^{1/5}$ in mean (`grid_count_order`). The lower bound holds for every nonuniform $f$, with no condition on the zeros (`grid_lower_mean`). The upper bound allows zeros of power type with exponent below 2 (`grid_count_order_zero`). For $f=\frac12+x$ the least count has this order up to $G=n^{8/9}$ (`fine_grid_order`).
 
-Here $\varphi(r)$ is the least cost per unit length of $\sum(L^3/12+(\Delta W)^2/L)$ over partitions with ends in the mesh $\frac1r\mathbb Z$, $W$ a Brownian motion. $\varphi(r)\to C$.
+Here $\varphi(r)$ is the least cost per unit length of $\sum(L^3/12+(\Delta W)^2/L)$ over partitions with ends in the mesh $\frac1r\mathbb Z$, $W$ a Brownian motion, and $C$ is the same without the mesh. $\varphi(r)\to C$ (`phi_tendsto` in [StatementAudit](../lean/StatementAudit.lean), and `placed_limit_words` there is the limit above in this form). *Lean defines $C$, $\kappa$ and $\varphi$ with sums of independent normal variables on lattices. That these are the constants of the Brownian problem is proved on paper only.*
+
+The statements were audited by a second agent: [statement-audit](../reviews/statement-audit.md).
 
 ## 2. In progress, please leave alone
 

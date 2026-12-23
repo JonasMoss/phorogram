@@ -213,12 +213,14 @@ theorem cv_sharp_count_mean (h : H1Density f)
 
 /-! ### One rule computed from the sample -/
 
-/-- **One rule for risk, count and contents.** One histogram computed from the sample alone has, for
-every density in H¹[0,1], the sharp risk of the oracle and the sharp number of occupied bins, in
-probability and in the mean. For every such density that is not uniform its bin contents follow the
-Borel law. -/
-theorem data_driven_count : ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
-    (∀ n X, FreePartition (B n X)) ∧ ∀ f : ℝ → ℝ, H1Density f →
+/-- **One rule for risk, count and contents.** One histogram computed from the sample alone, fitted
+to a linear spline chosen by cross-validation (`FittedRule`), has, for every density in H¹[0,1], the
+sharp risk of the oracle and the sharp number of occupied bins, in probability and in the mean. For
+every such density that is not uniform its bin contents follow the Borel law. The loss and the count
+are integrable for large n. -/
+theorem data_driven_count : ∃ s B, FittedRule s B ∧ ∀ f : ℝ → ℝ, H1Density f →
+      (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n) ∧
+        Integrable (fun X => (occupied X (B n X) : ℝ)) (sampleLaw f n)) ∧
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
         (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) ∧
       Tendsto (fun n : ℕ => (∫ X, (occupied X (B n X) : ℝ) ∂sampleLaw f n) / (n:ℝ)^(2/3:ℝ)) atTop
@@ -231,60 +233,27 @@ theorem data_driven_count : ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
           |(sizeCount X (B n X) (k+1) : ℝ) / occupied X (B n X) - borelMass (k+1)|) ∧
         ∑' k : ℕ, |(sizeCount X (B n X) (k+1) : ℝ) / occupied X (B n X) - borelMass (k+1)|
           ≤ ε) := by
-  obtain ⟨s, B, hs, -, -, hcv, hB, H⟩ := data_driven_histogram
-  have hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * (n:ℝ)^(-3:ℝ)) atTop (𝓝 0) := by
-    have h1 := (tendsto_rpow_neg_atTop (show (0:ℝ) < 2/3 by norm_num)).comp
-      (tendsto_natCast_atTop_atTop (R := ℝ))
-    refine h1.congr' ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn
-    have hn' : (0:ℝ) < n := by exact_mod_cast hn
-    simp only [Function.comp_apply]
-    rw [← Real.rpow_add hn']
-    norm_num
+  obtain ⟨s, B, hR, H⟩ := exists_fittedRule
   have hτ0 (n : ℕ) : 0 ≤ (n:ℝ)^(-3:ℝ) := by positivity
-  obtain ⟨B₀, hB₀⟩ : ∃ B₀ : Bins, FreePartition B₀ := ⟨_, (hB 1 le_rfl fun _ => 0).1⟩
-  let B' (n : ℕ) (X : Fin n → ℝ) : Bins := if 1 ≤ n then B n X else B₀
-  have hB' {n : ℕ} (hn : 1 ≤ n) (X : Fin n → ℝ) : B' n X = B n X := by
-    simp only [B', ite_eq_left hn]
-  -- a statement for all near fits holds for the rule
-  have hrule {f : ℝ → ℝ} {P : ∀ n : ℕ, (Fin n → ℝ) → Bins → Prop}
-      (hP : WHP f fun n X => ∀ C, PilotNear (cvSpline n (s n) X) X C ((n:ℝ)^(-3:ℝ)) → P n X C) :
-      WHP f fun n X => P n X (B' n X) := by
-    refine hP.transfer ?_
-    filter_upwards [eventually_ge_atTop 1] with n hn X hX
-    rw [hB' hn]; exact hX _ (hB n hn X)
-  refine ⟨B', fun n X => ?_, fun f h => ⟨?_, ?_, fun ε hε => ?_, fun hne ε hε => ?_⟩⟩
-  · simp only [B']
-    split_ifs with hn
-    · exact (hB n hn X).1
-    · exact hB₀
-  · obtain ⟨-, -, hl, hi, -⟩ := H f h
-    have h1 := hl.add (oracle_tendsto h)
-    rw [zero_add] at h1
-    refine h1.congr' ?_
-    filter_upwards [hi, eventually_ge_atTop 1] with n hn hn1
-    simp only [hB' hn1]
-    rw [integral_sub hn.1 hn.2]; ring
-  · obtain ⟨-, -, -, -, C, -, hC⟩ := H f h
-    obtain ⟨R, hRi, hRl, hR⟩ := cv_sharp_count_mean h hs hcv hτ0 hτ
+  refine ⟨s, B, hR, fun f h => ⟨(H f h).1, (H f h).2, ?_, fun ε hε => ?_, fun hne ε hε => ?_⟩⟩
+  · obtain ⟨R, hRi, hRl, hR'⟩ := cv_sharp_count_mean h hR.index hR.score hτ0 rule_tol
     rw [tendsto_iff_norm_sub_tendsto_zero]
     refine squeeze_zero' (Eventually.of_forall fun _ => norm_nonneg _) ?_ hRl
-    filter_upwards [hC, hRi, hR, eventually_ge_atTop 1] with n hn hRi hR hn1
+    filter_upwards [(H f h).1, hRi, hR', eventually_ge_atTop 1] with n hn hRi hR' hn1
     have := sampleLaw_prob h n
-    simp only [hB' hn1]
-    have e1 := integral_sub (hn.1.div_const ((n:ℝ)^(2/3:ℝ))) (integrable_const (countC *
+    have e1 := integral_sub (hn.2.div_const ((n:ℝ)^(2/3:ℝ))) (integrable_const (countC *
       ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)))
     rw [integral_div, integral_const, probReal_univ, one_smul] at e1
     rw [← e1]
     refine norm_integral_le_of_norm_le hRi ?_
-    filter_upwards [hR] with X hX
-    exact hX _ (hB n hn1 X)
-  · exact hrule (P := fun n X C => |(occupied X C : ℝ) / (n:ℝ)^(2/3:ℝ) -
+    filter_upwards [hR'] with X hX
+    exact hX _ (hR.near n hn1 X)
+  · exact hR.transfer (P := fun n X C => |(occupied X C : ℝ) / (n:ℝ)^(2/3:ℝ) -
       countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ ε)
-      (cv_sharp_count h hs hcv hτ0 hτ hε)
-  · exact hrule (P := fun n X C => 0 < occupied X C ∧
+      (cv_sharp_count h hR.index hR.score hτ0 rule_tol hε)
+  · exact hR.transfer (P := fun n X C => 0 < occupied X C ∧
       Summable (fun k : ℕ => |(sizeCount X C (k+1) : ℝ) / occupied X C - borelMass (k+1)|) ∧
       ∑' k : ℕ, |(sizeCount X C (k+1) : ℝ) / occupied X C - borelMass (k+1)| ≤ ε)
-      (cv_contents h hne hs hcv hτ0 hτ hε)
+      (cv_contents h hne hR.index hR.score hτ0 rule_tol hε)
 
 end OracleCount.SharpCount
