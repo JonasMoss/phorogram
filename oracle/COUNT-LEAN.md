@@ -292,7 +292,9 @@ lake env lean oracle/lean/SharpCountCheck.lean
 - **rigidity**, **exists_tubeDensity** in [Rigidity](lean/SharpCount/Rigidity.lean) and [TubeDensity](lean/SharpCount/TubeDensity.lean). In the Gaussian model a small reward or penalty for time near the fit changes the least cost by the same amount to first order, so the time per unit length has a limit.
 - **perturbed_compare**, **tilt_limit** in [Perturbed](lean/SharpCount/Perturbed.lean) and [TwoBlocks](lean/SharpCount/TwoBlocks.lean). The comparison with blocks when that penalty is added, and the limit of the blocks.
 
-Almost sure versions, the variance and the count on the line are not proved in Lean.
+The almost sure sharp loss is **oracle_loss_ae** in [OracleLoss](lean/AlmostSure/OracleLoss.lean): for one infinite iid sequence from any density $f\in H^1[0,1]$, $n^{2/3}L_*\to C\int_0^1(f|f'|)^{2/3}$ with probability one, where $L_*$ is the loss of the best histogram of the first $n$ observations.
+
+The almost sure versions of the count and the contents, the variance and the count on the line are not proved in Lean.
 
 ## Targets and order
 
