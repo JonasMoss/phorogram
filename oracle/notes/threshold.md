@@ -2,13 +2,13 @@
 
 $f\in H^1[0,1]$ is a density that is not uniform. $T=n^{1/3}$. $L(H)=\int_0^1(H-f)^2$. Histograms have finitely many real knots in $[0,1]$ and empirical bin masses. $|B|$ is the number of bins of the partition $B$, empty bins included. $L_*$ is the infimum of $L$ over all histograms of the sample. $L_K$ is the infimum over histograms with at most $K\ge1$ bins.
 
-**Status.** (a) and (c) are verified in Lean. (b) is a paper proof. Its author has checked it once. A second agent read all steps and recomputed the constants, and found them correct. No human has read it. It is not formalized.
+**Status.** All parts are verified in Lean, without `sorry` and with the three standard axioms only. The final theorems are `bin_threshold` and `threshold_iff` in [Threshold/Final.lean](../lean/Threshold/Final.lean). The proof of (b) on paper is below. A second agent read it before the formalization and recomputed the constants. No human has read it.
 
 | Part | Lean |
 |---|---|
 | (a) | `bins_enough` in [Threshold/Enough.lean](../lean/Threshold/Enough.lean) |
-| (b) | open. Target `bins_not_enough` in the [contract](wip/threshold-contract.md). The linear density with a rate is on paper in [tolerance.md](tolerance.md) |
-| (c) | `count_many` in the same file, from `h1_lower_probability`. The sharp constant is `oracle_sharp_count` |
+| (b) | `bins_not_enough` in [Threshold/Final.lean](../lean/Threshold/Final.lean), with probability $1-C/n^2$ in `bins_not_enough_sure`, almost surely in `bins_not_enough_ae`. The linear density with a rate is on paper in [tolerance.md](tolerance.md) |
+| (c) | `count_many` in [Threshold/Enough.lean](../lean/Threshold/Enough.lean), from `h1_lower_probability`. The sharp constant is `oracle_sharp_count` |
 
 ## 1. The theorem
 
@@ -24,7 +24,7 @@ The number in (c) is `loCount`. An exact minimizer over free knots often does no
 
 The proof of (b) gives more. The complement of the event has probability at most $C/n^2$ (`Sure`). So (b) also holds almost surely for all large $n$ when the samples are the first $n$ terms of one sequence (`Sure.ae`).
 
-**Corollary.** Let $K_n\ge1$ be integers. Then $K_n/n^{1/3}\to\infty$ if and only if for every $\delta>0$, with probability tending to one, $L_{K_n}\le(1+\delta)L_*$. In short, $L_{K_n}/L_*\to1$ in probability if and only if $K_n/n^{1/3}\to\infty$.
+**Corollary** (`threshold_iff`)**.** Let $K_n\ge1$ be integers. Then $K_n/n^{1/3}\to\infty$ if and only if for every $\delta>0$, with probability tending to one, $L_{K_n}\le(1+\delta)L_*$. In short, $L_{K_n}/L_*\to1$ in probability if and only if $K_n/n^{1/3}\to\infty$.
 
 *Proof.* There is $a>0$ with $L_*\ge an^{-2/3}$ outside events of probability $C/n^2$ (`oracle_floor`). So the ratio is defined there, and it is at least one. "If" the bins grow faster than $n^{1/3}$, use (a). For the other direction suppose that $K_n/n^{1/3}$ does not tend to infinity. Then there are a finite $\lambda$ and an infinite set $N$ with $K_n\le\lambda n^{1/3}$ for $n\in N$. Take $\eta$ from (b) for this $\lambda$. For large $n\in N$ there is an event of probability at least $2/3$ with $L_*>0$ and $L_{K_n}\ge(1+\eta)L_*$. If $L_{K_n}\le(1+\eta/2)L_*$ held with probability tending to one, the two events would meet for large $n\in N$. That is impossible. $\square$
 
@@ -81,7 +81,7 @@ The event does not depend on $b$.
 
 ### 3.3 The sum over the cells
 
-Let $[l,r]$ be an interval with $f\ge lo>0$. Cut the times $(F(l),F(r)]$ into cells with the times $(p_j,p_j+h]$, $p_j=F(l)+jh$. The last piece may be shorter. The existing lemmas cover it by the last window of full length.
+Let $[l,r]$ be an interval with $f\ge lo>0$. Cut the times $(F(l),F(r)]$ into cells with the times $(p_j,p_j+h]$, $p_j=F(l)+jh$. The last piece may be shorter than $h$. It is not a full cell, and nothing is assumed about it.
 
 **Lemma 3 (few cells).** There is a universal $C$ with the following property. Let $D,\Lambda\ge0$, $L=\Lambda/lo$ and $Tw^4\ge1$. There is $R'\ge0$ with $ER'\le C(1+L+D)wT^2$ such that almost surely, for all $B$ with $n\int_l^r(H_B-f)^2\le\Lambda T$ and all sets $J$ of at most $DT$ full cells, $\sum_{j\in J}\mathrm{ups}_B(\text{cell }j)\le R'$.
 
@@ -90,7 +90,9 @@ $$R'=Tw^4\Bigl(\frac{DT}{w^2}+w^6\sum_{j<N}(Q_j^4+V_j)+\frac{C}{w^3}LT\Bigr),\qq
 
 **Lemma 4 (few quiet up-crossings).** Let $lo,\Lambda,D,\delta>0$. There are $w\in(0,1]$ and $b_1>0$, which depend on these four numbers only, such that for every such interval $[l,r]$ and all large $n$ there is $R\ge0$ with $ER\le\delta T^2$ and the following property. Almost surely, for all $B$ with $n\int_l^r(H_B-f)^2\le\Lambda T$, all sets $S\subset[0,1]$, all $b\in(0,b_1]$ and all sets $J$ of at most $DT$ cells: suppose that each full cell $j\notin J$ does not meet $S$, or has $\mathrm{ups}^b_B=0$, or has $\mathrm{ups}^{-b}_B=0$. Then $\mathrm{ups}_B((l,r]\cap S)\le R$.
 
-*Proof.* Let $U$ be the union of the cells in $J$. Apply `grid_sum` with no exceptional cells to $Z(I)=\mathrm{ups}_B(\{x\in S\setminus U:F(x)\in I\})$, with the good events of Lemma 2 and $b_1=b_0w^4$. $Z$ is additive and at most the number of up-crossings with time in $I$. It is zero on each cell in $J$ and on each cell that does not meet $S$. On the other cells of energy at most one it is at most $Tw^4w^5$ on the good event, by Lemma 2. So $Z(\text{all})\le R_0$ with $ER_0\le C(1+L)wT^2$. The cells in $J$ add at most $R'$ of Lemma 3. Take $R=R_0+R'$ and $w$ with $2C(1+L+D)w\le\delta$. $\square$
+*Proof.* Let $U$ be the union of the cells in $J$. Apply `grid_sum` with no exceptional cells to $Z(I)=\mathrm{ups}_B(\{x\in S\setminus U:F(x)\in I\})$, with the good events of Lemma 2 and $b_1=b_0w^4$. $Z$ is additive and at most the number of up-crossings with time in $I$. It is zero on each cell in $J$ and on each cell that does not meet $S$. On the other cells of energy at most one it is at most $Tw^4w^5$ on the good event, by Lemma 2. So $Z(\text{all})\le R_0$ with $ER_0\le C(1+L)wT^2$. The cells in $J$ add at most $R'$ of Lemma 3.
+
+The last, shorter piece needs no quietness. It lies in the window $(F(r)-h,F(r)]$ of full length, which need not be a cell of the partition. `cell_bounds` bounds the up-crossings of this window by $Tw^4(Q+Cw^{-3}e+w^6V)$, where $e\le LT$ is the energy on it and $EQ,EV\le C$. The mean is at most $2CTw^4+CLwT^2\le C(2+L)wT^2$, since $T\ge1$. This term is already a part of $R_0$ in `grid_sum`. Take $R=R_0+R'$ and $w$ with $2C(1+L+D)w\le\delta$. $\square$
 
 `grid_sum` holds for every $w$. `spot_sum` chooses its own $w$, so it cannot be used here.
 
@@ -190,28 +192,28 @@ This is more than Proposition B claims. $\square$
 
 The present route seems the shortest. It uses `level_event`, `grid_sum`, `exists_good`, `ups_lower`, `concentrate` and `oracle_near` without changes.
 
-## 6. What to prove in Lean
+## 6. The proof in Lean
 
-Lines are rough guesses. **Risky** means that the bookkeeping can cost much more than planned.
+All files are in [Threshold](../lean/Threshold). The exact statements of the pinned values are in [PinSpec.md](../lean/Threshold/PinSpec.md).
 
-| | Lemma | Content | Lines | Risk |
-|---|---|---|---|---|
-| 1 | `unit_shift` | Lemma 1, from `level_event` | 40 | low |
-| 2 | `shift_cell`, `quiet_cell` | Lemma 2, like `cell_robust` | 70 | low |
-| 3 | `few_cells` | Lemma 3, like the proof of `sum_cells` | 120 | low |
-| 4 | `quiet_sum` | Lemma 4, `grid_sum` with $S\setminus U$ | 110 | medium |
-| 5 | `gain_level` | Lemma 5, from `Dens.gain_small` | 50 | low |
-| 6 | `gaining_length` | (1), from `gains_le` and `split_patch` | 70 | low |
-| 7 | `cells_in_set`, `cells_near_knots` | cells in a set of given measure, cells near given points (`cells_hit`) | 80 | medium |
-| 8 | `bad_cells` | $\lvert J\rvert\le DT$ for the five kinds, and the other cells are quiet | 200 | **risky** |
-| 9 | `few_bins_excess` | Proposition A, order of the constants, four events | 180 | **risky** |
-| 10 | `pinVal`, `pinVal_measurable` | step 1 | 110 | medium |
-| 11 | `pinVal_bound` | step 2 | 50 | low |
-| 12 | `pin_paste` | step 5, induction over the blocks | 50 | low |
-| 13 | `pin_cut_block`, `pin_cut` | step 6 | 190 | **risky** |
-| 14 | `centre_gap`, `few_bins_sure` | steps 3, 4, 7 and 8, in the form `Sure` | 110 | medium |
-| 15 | `bins_not_enough`, its almost sure form, `bin_threshold`, `threshold_iff` | (b) with `WHP` by `Sure.mostly`, the final theorem, the corollary | 90 | low |
+| File | Main statements | Part of this note |
+|---|---|---|
+| `Enough` | `bins_enough`, `oracle_floor`, `count_many` | (a), (c) |
+| `Shift` | `unit_shift`, `quiet_cell` | Lemmas 1 and 2 |
+| `FewCells` | `few_cells` | Lemma 3 |
+| `QuietSum` | `quiet_sum` | Lemma 4 |
+| `Gain` | `gain_level`, `gaining_length` | Lemma 5 and (1) |
+| `Cells` | `Cuts.card_le`, `cells_near` | cells in a set of given measure, cells near given points |
+| `BadCells`, `QuietCells` | `bad_cells`, `quiet_cells` | section 3.6 |
+| `FewBins` | `quiet_event`, `few_bins_excess` | Proposition A |
+| `PinVal` | `pinBlock_measurable`, `pinBlock_sure`, `pin_concentrate` | section 4, steps 1 to 3 |
+| `PinPaste` | `pin_paste` | step 5 |
+| `PinClip`, `PinCut` | `pin_cut` | step 6 |
+| `Final` | `centre_gap`, `few_bins_sure`, `bins_not_enough`, `bin_threshold`, `threshold_iff` | steps 4, 7 and 8, the theorem, the corollary |
 
-Together about 1500 lines. Items 1 to 9 and items 10 to 13 are independent of each other. Item 14 uses the statement of 9.
+Four details differ from the text above. They do not change the argument.
 
-For item 13 the additive quantity $n\int_I(f-H_B)^2$ is easier to handle than free cells. `IsState.cut` and `IsState.trim` cannot be used directly, because the bins of a state must be full (`Full`). Completing a partition to full bins adds bins, so it destroys the hypothesis on $|B|$. For the same reason `upgrade` cannot replace section 4.
+* The ends of the bins are counted twice, so $D=6\lambda'+4$ in place of $3\lambda'+5$.
+* $E^+$ is the set of all bins that satisfy the hypotheses of Lemma 5 with some slope. They need not lie in one $p\in G$.
+* The cells of kind 5 are those inside $p$ within the distance $m=w^8/(2(|G|+1)hi)$ of an end of $p$. This $m$ does not depend on $n$. If the bin of a cell is not contained in $p$, then its part in $p$ is shorter than $m$ for large $n$.
+* `few_bins_sure` has the excess $\frac{3e}{16}T$ of step 8, so $\eta=3e/(16M)$.

@@ -11,6 +11,7 @@ $X_1,\dots,X_n$ are iid from a density $f\in H^1[0,1]$ ($f$ absolutely continuou
 * $n^{2/3}\,\mathbb E L_*\to C\int(f|f'|)^{2/3}$, on $[0,1]$ and for $H^1(\mathbb R)$. $C\approx0.219$ by simulation.
 * $m/n^{2/3}\to\kappa\int(f|f'|)^{1/3}$ in probability and in mean. $\kappa\approx0.52$ by simulation.
 * The share of bins with $k$ observations tends to $e^{-k}k^{k-1}/k!$, if $f$ is not uniform.
+* $L_{K_n}/L_*\to1$ in probability if and only if $K_n/n^{1/3}\to\infty$, where $L_K$ is the least loss with at most $K$ bins (`threshold_iff`). Yet histograms close enough to $L_*$ have at least $cn^{2/3}$ occupied bins.
 * `data_driven_count`: one histogram computed from the sample, fitted to a linear spline chosen by cross-validation, has all three properties for every such $f$.
 * Grids with $G$ cells: the sharp risk as soon as $G/T\to\infty$. For $G/T\to\lambda$ the risk tends to $\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$, $\theta=(f'^2/f)^{1/3}$, also for allowed knots with density $\rho\ge c>0$ (`placed_critical_risk`).
 * For $T\le G\le n^{3/4}$ and $f>0$ on $[0,1]$, not uniform: the least and the largest count both have order $n^{4/15}G^{1/5}$ in mean (`grid_count_order`). The lower bound holds for every nonuniform $f$, with no condition on the zeros (`grid_lower_mean`). The upper bound allows zeros of power type with exponent below 2 (`grid_count_order_zero`). For $f=\frac12+x$ the least count has this order up to $G=n^{8/9}$ (`fine_grid_order`).
@@ -23,8 +24,6 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| $n^{1/3}$ is the exact threshold for the number of bins ([contract](wip/threshold-contract.md)) | `oracle/lean/Threshold`, `threshold.md` |
-| Audit of the main Lean statements (task 4) | `oracle/reviews/statement-audit.md` |
 | Lean: $\varphi(r)-C$ has order $r^{-1/2}$ | `oracle/lean/MeshExcess` |
 
 Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order of $\varphi(r)-C$ on paper ([mesh-excess.md](mesh-excess.md), refereed).

@@ -6,11 +6,9 @@ $f\in H^1[0,1]$ is a density that is not uniform. $L_*$ is the least loss over a
 
 So $L_{K_n}/L_*\to1$ if and only if $K_n/n^{1/3}\to\infty$.
 
-* (a) is in Lean (`bins_enough` in `Threshold/Enough.lean`).
-* (c) is in Lean (`count_many` in the same file). The sharp constant is also in Lean (`oracle_sharp_count`).
-* (b) has a complete proof on paper for every such $f$: [threshold.md](../threshold.md). Its Lean version is in progress.
+**Fulfilled.** All three parts and the equivalence are in Lean: `bin_threshold` and `threshold_iff` in [Threshold/Final.lean](../../lean/Threshold/Final.lean). The proof on paper is [threshold.md](../threshold.md).
 
-The statements below were elaborated with `sorry` as proof. They are targets, not results.
+The statements below were elaborated with `sorry` as proof. They were the targets.
 
 ```lean
 import SharpCount.SharpCountMain
