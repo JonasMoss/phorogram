@@ -84,3 +84,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "AlmostSure"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ScoreWeight"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "MeshExcess"
+srcDir = "oracle/lean"
