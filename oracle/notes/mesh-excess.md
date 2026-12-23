@@ -1,6 +1,6 @@
 # The excess of a mesh over the free optimum
 
-**Status.** Complete proofs on paper. Theorem 1 is verified in Lean (`phi_double`, `sharpC_lt_phi` in `GridGeneral/BestStrict.lean`), without the explicit constant. No referee has read the rest, and it is not in Lean.
+**Status.** Complete proofs on paper. Theorem 1 is verified in Lean (`phi_double`, `sharpC_lt_phi` in `GridGeneral/BestStrict.lean`), without the explicit constant. Theorem 2 was read by [a referee](../reviews/mesh-excess-referee.md), who found it correct up to presentation (P1 to P10). It is not in Lean, and no human has read it.
 
 * *Theorem 1:* $\varphi(r)>\varphi(2r)\ge C$ for every real $r>0$. Section 2. Short, explicit and independent of the rest. This is the part for Lean.
 * *Theorem 2:* $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for all real $r\ge1$. Section 4 has the upper half, section 5 the lower half. The constants are not computed.
