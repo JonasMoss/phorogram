@@ -101,5 +101,5 @@ Standard errors are at most $0.02$. All values are above $0.664$ and most still 
 ## 4. Questions
 
 1. Prove the limit on the line. On $[0,1]$ see [taut-string-limit.md](taut-string-limit.md).
-2. Is $G$ the best constant for a method without a pilot, or for histograms with $O(n^{1/3})$ bins chosen without knowing $f$?
+2. A penalty with the oracle's constant is in [penalized-sharp.md](penalized-sharp.md). It has a smoothing parameter. Is $G$ the best constant for a method without a pilot, or for histograms with $O(n^{1/3})$ bins chosen without knowing $f$?
 3. Can the string serve as a pilot? Its own risk is of order $n^{-2/3}$, and the theorem on pilots asks for $o(n^{-2/3})$. So it would have to be smoothed first.
