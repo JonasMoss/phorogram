@@ -100,7 +100,7 @@ Together with `count_many` and the case $K\ll T$ from A this gives the full tabl
 
 ## E. No uniformity over balls
 
-*Both parts are proved on paper in [uniformity.md](uniformity.md), under review.* Positivity of $f_0$ is not needed. The constant $c$ in part 1 is at least $c_0\min(\delta^2,1)$ and at most of order $\delta^{1/3}$ for small $\delta$. The text below is the plan from before.
+*Both parts are proved on paper in [uniformity.md](uniformity.md) and [refereed](../reviews/uniformity-referee.md). Part 2 is also in Lean ([Uniform](../lean/Uniform.lean)).* Positivity of $f_0$ is not needed. The constant $c$ in part 1 is at least $c_0\min(\delta^2,1)$ and at most of order $\delta^{1/3}$ for small $\delta$. The lower bound is better if $f_0$ has small slopes: $\delta^{10/9}$ for a $C^2$ density with a mode inside, $\delta^{2/3}$ if $f_0$ is constant on an interval (no second reader yet). The text below is the plan from before.
 
 The old question (a) in [handoff-parallel.md](handoff-parallel.md) asks for the ratio of the risk of a rule to the oracle's risk, over a ball in $H^1$. It is badly posed. If the ball contains densities close to the uniform one, the oracle's risk is close to zero there and the ratio is unbounded for a trivial reason. A local version has content.
 
