@@ -269,3 +269,87 @@ Then 9.5(a) and (b), row 12 and the error $K_1\sigma'A^2$ in 9.8 hold as written
 * *Not tested:* the repair in C, (7.3) to (7.6), Lemma P.
 * *Proposition 4.* The simulation gives $D(r)$ at $0.71$ to $0.78$ of the formula, with no trend to $1$. I found no error that explains this, and the slow Corollary 10 is a possible reason, but it is not shown. This does not concern stages 1 to 4. Before stage 9 I would test the formula with the good knots only.
 * *A small slip:* the end of section 2 says that the order of the constants is in 9.8. It is in 9.12.
+
+## Third reading
+
+**Are stages 1 to 4 ready for Lean? Yes.** I found no false statement in [phi-law-stages.lean](../notes/wip/phi-law-stages.lean). `flat_clusters_rare` says exactly Lemma 9, and the statements of stages 1 to 3 are enough for section 7. Three small slips in the text of section 7 are in B. They change no statement. (H2') with the new 9.5(a) is correct.
+
+Read: commit 658f17c, namely the Lean file, all changes in the note, and section 7 again. I did not build the Lean file. That it elaborates is the author's claim.
+
+### A. The Lean statements
+
+| Theorem | Verdict | Edge cases |
+|---|---|---|
+| `rotation` | **True** | Total sum $\le0$: the minimum includes $j=k$, so both sides are $0$. Total $>0$: the terms telescope |
+| `mean_min` | **True** | Every $\mu$, $k\ge1$ |
+| `stay_side`, `stay_end` | **True** | $J=1$ is trivial with $K\ge1$. $y,z\ge0$ is assumed, so the right sides are positive |
+| `increase_rare` | **True** | $k\ge n\ge i$, so $k-i$ is never cut off. $n\ge2$ gives $\log n>0$. $a=1$ and small $n$ are covered by $K$ |
+| `flag_left` | **True** | $k=1$: the left side is `flagF g 0` $=0$. For $k\ge3$ the step $g_{k-2}$ is the second condition of $k$. $g(k-2)$ is guarded by $2\le k$ |
+| `wall_avoid` | **True** | $M=0$: the chain is $\{0\}$, and $0\notin S$. The end $M$ is even, so it has no wall. If all odd points are in $S$, the chain is the coarse one |
+| `knot_shape` | **True** | The units are right in all three parts. $p$ may be odd: its site cost only falls when it is removed |
+| `one_side` | **True** | With $32\sqrt{e\delta}\le\rho u$ the proof gives even $0.21\rho u$ in place of $\frac{\rho u}6$. It needs only $u\le\frac L2$ |
+| `mean_price` | **True** | $\delta M=1$ is one bin. The proof gives $3.8$. If `b` is not measurable in $g$, the `lintegral` is still at most that of the measurable upper bound |
+| `long_bin` | **True** | $\delta\le\frac1K$ and $K\le\Lambda$ give an even point inside the bin. For $n>\delta M$ nothing is claimed |
+| `flatCount_mono`, `flatCount_measurable` | **True** | |
+| `flat_clusters_rare`, `flat_clusters_site` | **True, if section 7 is** | See below |
+
+*Division by zero and `prev`.* `opt` and `prev` use only $i<j$. So $\frac e{j-i}$, `slope` and `baseCost` with $i=j$ never enter. In `saving` $i<q<j$ is part of the conclusion.
+
+**`flat_clusters_rare` is Lemma 9.**
+
+* The first knot $p$ determines the last knot $q$: the inner bins are shorter than $\rho$ and the outer one is not. So each cluster is counted once.
+* `Next P i p` and `Next P q j` exclude $p=0$ and $q=M$. So runs that touch an end are not counted.
+* $p=q$ is the single knot, and the condition on inner bins is empty.
+* `slope` differs from the slope of the note by the factor $\sqrt\delta$, so $\sigma\sqrt\delta$ is right.
+* $S$ may contain odd numbers above $M$. They do nothing.
+* For $\delta M<2\rho$ there is no isolated cluster, and the statement is empty.
+
+**Do stages 1 to 3 suffice for section 7? Yes.** I went through the uses:
+
+* (2.2) and (7.0): `mean_price` with `binSum_self`.
+* The bins at $J\cup T$ for all $\theta$ at once: `long_bin` with $h=W^\theta$. The place of its $q$ is not given, but that does no harm. The penalty of an insertion is at most $e\bigl(1+\frac1{b(b+1)}\bigr)$, where $b$ is the longer part in cells, and the taxes are at most $\sqrt{e\delta}L$. Together this is below $1+L$ for small $\delta$. It also holds for the chain of $v^\circ$.
+* The signs of the path: `one_side` for the shifted path, with its own flags.
+* (7.6): `stay_side` with $\mu=\pm Y\sqrt\delta$. (7.7): `stay_side` and `increase_rare`.
+* `stay_end` and `knot_shape` are not used in section 7. They are for stage 5 and later. So stage 4 can begin without them.
+
+What remains inside stage 4 are standard facts: Gaussian tails of the oscillation, leaving a strip, and independence of blocks. They need no statement of their own beforehand.
+
+**Advice: prove `flat_clusters_site` first.** With fixed site costs the walls do not move with $\theta$, and $v^\circ$ needs no version of `wall_avoid`. Then `flat_clusters_rare` follows by Fatou. Take the site cost $R$ on $S$ and let $R\to\infty$. For each path the chain is the same as with `wall` as soon as $R\ge1+F_*([0,M])$. *Reason:* for a point $m$ of an optimal chain `opt c m` is at most the cost of the one bin $[0,M]$, which is below both walls. So the last knots that attain `opt c m` are the same for both costs, and also the least of them. The constants $d_0,\sigma,\delta_0$ do not depend on $R$.
+
+*Comment only:* the text above `wall_avoid` also says that the chain is optimal among those that avoid $S$. This is true, by `opt_le_binSum`, but it is not in the theorem.
+
+### B. Section 7, Lemma 2a and (2.2)
+
+| Part | Verdict |
+|---|---|
+| Order of the choices, conclusion | **Correct.** The parts add up to at most $\frac{10}{16}\varepsilon'$ plus terms that vanish with $\delta$. $\delta_0$ does not depend on $M$, $S$ or $J$ |
+| Intervals, $\mathcal X(J)$ | **Correct** after slips 1 and 2 |
+| Measurability, change of density, (7.0) | **Correct.** $\theta\in\Gamma_*$ depends only on $W^\theta$, and this is why $\Gamma_*$ is needed beside $\Gamma$ |
+| (7.1) | **Correct** |
+| (7.3) | **Correct** after slip 3. The squares do not rise, and $\delta^{1/4}(1+\delta^{-1/8})\to0$ |
+| (7.5), (7.6), (7.7) with the new cells | **Correct** |
+| Lemma 2a | **Correct.** $\frac{L^3}{16}-\frac{L^3}{90}$ leaves enough room |
+| (2.2) | **Correct.** The sum of the four bounds is $0.95+1+0.17+1.60=3.72<4$ |
+
+Three slips:
+
+1. *Room at the ends.* The note asks $w+w'+2\delta<\rho$. The cluster may lie at the far side of $J_0$, so the right condition is $2w+w'+2\delta<\rho$. It holds: the left side is about $\frac{5\rho}{24}$. The same number is needed in (7.2).
+2. *$T_+$ in $\mathcal X$.* The unit intervals in $\mathcal X$ should be those that meet $J\cup T_+$, not $J\cup T$. (7.1) uses the bins at the two extra points.
+3. *Coarse points in (7.3).* "Regular" speaks of the path, and $x_\pm$ are "the first coarse points at which $W^\theta$ has reached the depth $h$". If an odd point reaches the depth $h$ and its even neighbours do not, the first even point with depth $\ge h$ may come much later. Take for $x_\pm$ the first even point at or after the first passage. Its height is off by one step, which the bound $5\delta^{1/4}$ covers. Or define "regular" with even points only. Then (7.6) is about the walk on the even points and holds in the same way.
+
+### C. (H2') and 9.5(a)
+
+**Correct.** I rederived both.
+
+* (H2') is a function of the outside: the height at $a$ is prescribed, the other knots lie outside $c$, and so does everything in $a_c$.
+* A good knot with a calm inside gives (H2'). The kink falls by at most $2A\sqrt{N\delta}\cdot\frac4\rho=\frac8\rho A\sqrt{N\delta}$. So it stays positive on the whole way, and raising the height lowers the cost.
+* In 9.5(a) the new chain is in $\mathcal A_c$, so $a_c$ is the right comparison. The slack is $KA\sqrt{N\delta}$ and contains neither $\Lambda$ nor $z_0$. The two sides are independent, and with (H1) the right side may start at $W(b)$. This gives $K_1A^2N\delta$ for each window and $K_1A^2$ in total.
+* 9.5(b) uses that $\mathcal H_c$ depends only on the outside. This still holds. The order of the rows 12 to 16 is now right.
+
+### D. Checks by program, and open points
+
+* The deterministic statements were tested on 1500 optimal chains with $M\le150$, $\delta$ from $0.003$ to $\frac18$ and $e$ from $0.001$ to $1$. There were large steps, random site costs, and all or half of the odd points forbidden. `knot_shape` at 3538 knots, `one_side` at 5271 points and `wall_avoid` had no violation. In all 1000 cases with walls the chain was the same with the site cost $10^7$ in place of `wall`.
+* `mean_price` with all odd points forbidden and $e=1$, 600 paths each: $\frac1\ell\mathbb E$ of the least cost is $1.26$ for $\delta=\frac18,M=8$, and at most $1.2$ in three other cases.
+* *Not tested:* (7.3) to (7.6), (H2'). The probability in `long_bin` is only checked by hand.
+* *A leftover:* section 10 says that the Lean statements are in a file outside the repository. They are in `notes/wip/phi-law-stages.lean`.
+* Stages 5 to 10 have no exact statements yet. My "yes" is only for stages 1 to 4.
