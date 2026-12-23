@@ -33,9 +33,9 @@ The comparison is with other densities of edges, through the limit of the risk. 
 
 ## 5. How far this is uniform in $f$
 
-> **A Hölder continuous slope is enough, a bounded slope is not.** Fix $L$, $\alpha>0$ and $\eta>0$, and take the densities with $\sup f\ge1+\eta$. If $|f'|\le L$ and $|f'(x)-f'(y)|\le L|x-y|^\alpha$, the rule in 2 is within a factor $1+\varepsilon$ of the oracle's risk for all of them at once, for large $n$. If only $|f'|\le L$ is known and $\eta$ is small, every rule loses a fixed percentage on some of them.
+> **A Hölder continuous slope is enough, a bounded slope is not.** Fix $L$, $\alpha>0$ and $\eta>0$, and take the densities with $\sup f\ge1+\eta$. If $|f'|\le L$ and $|f'(x)-f'(y)|\le L|x-y|^\alpha$, the rule in 2 is within a factor $1+\varepsilon$ of the oracle's risk for all of them at once, for large $n$. If only $|f'|\le L$ is known and $\eta$ is small, every rule loses a fixed percentage on some of them. The same happens in every ball in $H^1[0,1]$, however small and around any density: every rule loses a percentage that depends on the ball only.
 
-(`uniform_holder`, `no_uniform_lipschitz`)
+So a rule can match the oracle's risk for each $f$, but not uniformly over an open set in $H^1$. (`uniform_holder`, `no_uniform_lipschitz`, `no_uniform_ball`)
 
 ## 6. How much the number of bins varies
 

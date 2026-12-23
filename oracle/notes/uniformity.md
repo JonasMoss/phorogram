@@ -4,7 +4,7 @@
 
 * *Read twice.* Theorems 1 to 5 and section 6 were [refereed](../reviews/uniformity-referee.md). A [second reader](../reviews/uniformity-second.md) checked sections 1 and 2: Lemmas 1 to 3, Proposition B, Theorems A, 1, 2 and 2'. Both found the statements correct. All repairs are made here.
 * *New since the second reading.* The full range of $\eta$ in Theorem A.2. For $L\le2$ it comes from the second report, and I checked it when I wrote it down. A third reader has checked Lemma 0, the case $L>2$ by scaling, the factor $1-\eta/\eta_{\max}(L)$ with an absolute $c_*$, and the bound for $\sup f$ on $[0,\Theta]$. **No second person has read** the remark at the end of section 3.
-* *Lean.* The first half of Theorem A and Theorem 5 for compact sets are verified ([Uniform](../lean/Uniform.lean): `uniform_holder`, `uniform_compact`, `uniform_rule`). The second half is verified with an absolute constant for some $\eta>0$ that depends on $L$, not for the full range of $\eta$ ([NoUniform](../lean/NoUniform.lean): `no_uniform_lipschitz`). The Lean proof is simpler than the one below and does not check Lemmas 1 to 3. The rest is not in Lean.
+* *Lean.* The first half of Theorem A and Theorem 5 for compact sets are verified ([Uniform](../lean/Uniform.lean): `uniform_holder`, `uniform_compact`, `uniform_rule`). The second half is verified with an absolute constant for some $\eta>0$ that depends on $L$, not for the full range of $\eta$ ([NoUniform](../lean/NoUniform.lean): `no_uniform_lipschitz`). The Lean proof is simpler than the one below and does not check Lemmas 1 to 3. Theorem 1 is verified, also for uniform $f_0$ (`no_uniform_ball` in [BallMain](../lean/NoUniform/BallMain.lean)), by a proof that differs from the one below. The rest is not in Lean.
 
 This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with weaker hypotheses than stated there.
 
@@ -12,7 +12,7 @@ This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with we
 |---|---|
 | One rule is uniformly sharp on every class $C^{1,\alpha}(L,\eta)$, $\alpha,\eta>0$ | Proved (Theorem A.1), read twice, and in Lean. A special case of Theorem 5.3 |
 | No histogram rule is uniformly sharp on $\mathrm{Lip}(L,\eta)$, as soon as the class has more than its two extreme members. The excess is at least an absolute constant if $\eta$ is at most half its largest value | Proved (Theorem A.2). Read twice for $\eta\le\frac1{16}\min(L,1)$. **The full range has no second reader for $L>2$** |
-| No histogram rule is uniformly sharp on a ball in $H^1$ | Proved and refereed (Theorem 1). $f_0$ need not be positive |
+| No histogram rule is uniformly sharp on a ball in $H^1$ | Proved and refereed (Theorem 1), and in Lean. $f_0$ need not be positive |
 | Lower bounds for the excess on a ball of radius $\delta$: order $\delta^2$ always, $\delta^{10/9}$ if $f_0$ is $C^2$ with a mode inside $(0,1)$, $\delta^{2/3}$ if $f_0'=0$ and $f_0>0$ on a set of positive measure | $\delta^2$, and $\delta^{2/3}$ for a flat interval: proved and refereed (Theorems 1 and 2). The rest is Theorem 2', proved and read by a second person |
 | Upper bound for the excess on small balls: order $\delta^{1/3}$ | Proved and refereed (Theorem 3). The exact order is open |
 | The same lower bounds for step functions with any heights | False for small $\delta$ (Theorem 3) |
@@ -495,7 +495,7 @@ For steeper bumps the largest value found was $1.40$, for $P=2$, $\kappa=2$ (250
 
 ## 9. What a Lean version would need
 
-Theorem 5 for compact sets and Theorem A.1 are done ([Uniform](../lean/Uniform.lean)). The rest of this section is the plan from before.
+Theorem 5 for compact sets and Theorem A.1 are done ([Uniform](../lean/Uniform.lean)), and so are Theorem 1 and a form of Theorem A.2 ([NoUniform](../lean/NoUniform.lean)). The rest of this section is the plan from before.
 
 *Theorem 5 is the cheaper part.* It needs no Brownian motion if Lemma 1 is replaced by a direct bound for one event.
 
