@@ -92,3 +92,47 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "MeshExcess"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Threshold"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Budget"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "MenuLower"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FewKnots"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SplineSure"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SampleMenu"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Tolerance"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Uniform"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "CountClt"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "NoUniform"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PriceLaw"
+srcDir = "oracle/lean"
