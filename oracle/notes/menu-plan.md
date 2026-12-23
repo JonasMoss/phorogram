@@ -27,7 +27,7 @@ Throughout $f\in H^1[0,1]$ is a density that is not uniform.
 | M6 | The least of $R(\lambda,\rho)-O$ over $\rho$ has order $\lambda^{-1/2}$, and $\rho_s$ (mixed as in M4) has this order. No assumption | follows from M5 | **yes**, no assumption (`menu_order`) |
 | M7 | The lower bound in M6 for every menu of at most $\lambda T$ knots, also without a density | [yes](score-knots.md), refereed | **yes** (`menu_lower`), uniformly over all menus fixed in advance |
 | M8 | The menu computed from the same sample has the limit of the menu computed from $f$ | [yes](score-knots.md), refereed | **done** (`sample_menu`, `sample_menu_order` in [SampleMenu](../lean/SampleMenu.lean)) |
-| M9 | (H) itself, with $c=2\gamma\beta$ as in the last section | [proof](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent; a [second proof](phi-law-finite.md) with finite chains | **yes**, the limit exists and is positive (`phi_limit`, `lawC_pos`). The formula for $c$ is not stated in Lean |
+| M9 | (H) itself, with $c=2\gamma\beta$ as in the last section | [proof](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent; a [second proof](phi-law-finite.md) with finite chains | **yes**, the limit exists and is positive (`phi_limit`, `lawC_pos`). Also $c=2\gamma\beta$ (`lawC_eq_zeta` in [ConstZeta](../lean/PhiFinite/ConstZeta.lean)), with $\beta$ defined through a penalty on short bins that tends to zero last |
 | M10 | A rate for $G\gg T$: $n^{2/3}\,\mathbb E(L_{\text{menu}}-L_*)$ has order $(G/T)^{-1/2}$, for $G$ up to some power of $n$ | **open** | no |
 
 "Refereed" means read by a second agent. No human has read these proofs.

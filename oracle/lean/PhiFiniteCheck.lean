@@ -153,6 +153,18 @@ open OracleCount.PhiFinite
 #print axioms menu_score_attains
 #print axioms menu_score_unique
 #print axioms menu_sample_sharp
+#print axioms local_law_small
+#print axioms kinkLim_spec
+#print axioms kinkLim_unique
+#print axioms kinkLim_pos
+#print axioms kinkLim_near
+#print axioms lawC_eq
+#print axioms gammaTwo_eq_zeta
+#print axioms zeta_half_real
+#print axioms lawC_eq_zeta
+#print axioms plainChain_near
+#print axioms plain_cells
+#print axioms plain_kinks_ge
 
 /-- The limit law, written out. -/
 example : 0 < lawC ∧ Filter.Tendsto
