@@ -132,3 +132,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "NoUniform"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PriceLaw"
+srcDir = "oracle/lean"

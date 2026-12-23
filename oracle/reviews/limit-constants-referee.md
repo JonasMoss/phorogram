@@ -186,3 +186,120 @@ R1 and R2 are repairs of an argument. R3 to R9 add a condition or a sentence. R1
 * The proofs behind (Q1) beyond the statements, definitions and the last step of MC, Theorem 3. They have two referee reports.
 * Section 5 of mesh-excess.md and the Lean files.
 * The simulations quoted in section 10 for $c_H$ and $\beta$.
+
+# Second reading
+
+Read: commit `6d0585c` of [limit-constants.md](../notes/limit-constants.md), the new parts only. These are section 6.1, section 14, section 15.1, and the passages changed for R1 to R9. For section 14 I also read the Lean statements `PhiLaw.low`, `needL`, `needed_sure`, `needL_top` and `priceP_order`. Nothing was built.
+
+## 8. Verdict
+
+| Part | Verdict |
+|---|---|
+| Section 6.1, Theorem P without the ground state | **Correct.** Three conditions should be written out (S1 to S3) |
+| The remark at the end of 6.1 | **Correct** |
+| Corollary A, parts 1 to 3 | **Correct**, they are the Lean theorems with (H) supplied |
+| Corollary A, part 4 | **Correct**, one small omission (S4) |
+| Corollaries B and C, section 14.4 | **Correct** |
+| Repairs R1 to R9 | **All done, all correct** |
+| Section 15.1, plan for Lean | **Sound in outline.** One lemma is missing (S5). P2 and P4 can be much shorter, see section 12 |
+
+So Theorem P no longer depends on (Q1). It depends on Lemmas 1 to 8 and on the bounds (3) of bin-budget.md, which are in Lean.
+
+## 9. Section 6.1
+
+**The three inequalities.**
+
+* *From above.* Lemma 1(a) holds with $\eta=F(K')-\inf F$, so $\inf(F+s|K|)\le F(K')+M_s(Z')$ for each path. With $F(K')\le\inf(F+s'|K|)+1$ this is the claim. The slack $1$ vanishes after division by $\ell$.
+* *From below.* Lemma 1(b) for $K'$ at its own price. It gives the upper limit in $\ell$. The first step has a lower limit. These are the right sides: $\liminf a_\ell\le\limsup b_\ell+\limsup|a_\ell-b_\ell|$.
+* *Sum.* $A(s)\le(\frac{s'}s)^{5/6}A(s')+s^{-5/6}\liminf\frac1\ell\mathbb EM_s(Z')$, and the last term is at most $A(s')+e(s)$. This is (6.1).
+
+**Lemma 8 for this curve and both prices.** Yes. Lemma 8 is a bound for the mean of a supremum over all curves of energy at most $\Lambda\ell$. The curve $c'$ may depend on the whole path and on $s'$. Both prices are treated on the same path with the same curve, each by its own supremum. The constant $c^*$ is the same for both.
+
+**Is the error free of $s'$?** Yes. The error at $s'$ is $\omega(N_0)+\omega(N_0,\sigma')$, and $\sigma'<\sigma$. $\omega(N_0)$ is a supremum over all $N\in[N_0,4N_0)$, so it does not matter that $N\ne N'$. $\tau$ is the least power of $4$ above $N_0\sigma$, so $\tau'\le\tau<4N_0\sigma$. Lemma 5 compares $T_\tau$ and $T_{\tau'}$ with an error $C\tau^{1/20}$ for every $\tau'\le\tau$. The number of scales between them does not enter, because the errors form a geometric series.
+
+**Order of the limits.** $\ell\to\infty$ for fixed $s,s',N_0$. Then $s'\to0$ for fixed $s$, along a sequence with $A(s')\to\liminf A$. Then $s\to0$. This is consistent. $\sup_{\rho\le\sigma}\omega(N_0,\rho)\to0$ as $\sigma\to0$ for fixed $N_0$, so $N_0(s)\to\infty$ can be chosen slowly.
+
+**The exceptional event.** Let $E$ be the event that the energy of $c'$ exceeds $4\ell$. The energy is at most $\sum_i(\frac1{12}+(\Delta_iW)^2+s')+1$, with mean at most $2.1\ell+1$. So $\mathbb P(E)\to0$ as $\ell\to\infty$. By (2.2)
+$$\frac{s^{-5/6}}\ell\,\mathbb E[M_s(Z')1_E]\le3\Bigl(s^{-1/6}+\frac{s^{1/6}}\ell\Bigr)\mathbb P(E),$$
+and the same with $s'$. For fixed $s'$ this tends to $0$. The bound is not uniform in $s'$, and it need not be, since $\ell\to\infty$ comes first.
+
+**Hidden use of the ground state.** None. Lemma 1 is about one path. Lemmas 2 to 5 use the Markov property, Freedman's inequality and the class $\mathcal U$. Lemmas 6 and 7 are about a Brownian motion from a point. Lemma 8 uses only these. $X_0$, $c_0$, $K_0(W)$, stationarity and (Q5) first occur in section 5. (3) of bin-budget.md is proved with visited cells and does not use uniqueness. (Q2) is subadditivity.
+
+**The remark.** Correct. (6.1) before the last step also gives $s'^{-5/6}\liminf_\ell\frac1\ell\mathbb EM_{s'}(Z')\ge A(s)-(\frac{s'}s)^{5/6}A(s')-e(s)$. So $s'^{-5/6}\frac1\ell\mathbb EM_{s'}(Z')\to c_P$ for upper and lower limits in $\ell$, and Lemma 8 turns this into the statement about $T_{\tau_0}$.
+
+## 10. Section 14
+
+**Corollary A, part 4.** (14.1) is right, with $b=(J\rho_s)^{3/2}$ and $\theta^{1/2}(f|f'|)^{2/3}=b$. With $r=\lambda\rho/\theta$ the bound of `PhiLaw.low` is $\kappa(\theta/\lambda)^{1/2}\tilde\rho^{-1/2}$. The constants add up: $\frac{c_H}\kappa+\frac12-\frac32\int_{D_m}\rho_s=\frac{c_H}\kappa-1+\frac32\int_{D_m^c}\rho_s$. The order of the limits is right: first $\lambda$, then $\kappa\to c_H$ ($M$ changes, but $\lambda\to\infty$ is already taken), then $m$, then $m_0$. The last step uses only $\int\rho_\lambda\le1=\int\rho_s$. S4 is the only gap.
+
+**Corollary B.** $\sup_v(av^{5/6}-v)=\frac15(\frac56a)^6=\frac{5^5}{6^6}a^6$. The restriction to $v\le(C'Q)^6$ is right. $P'(s)\sim\frac56c_Ps^{-1/6}$ follows from concavity. $\frac56c_Pv_\lambda^{-1/6}\to1/Q$, and $\theta f^{1/6}=w$. $\int m_\lambda=\lambda$ needs a maximizer $t>0$, which bin-budget.md has.
+
+**Corollary C.** $\delta^{1/5}\ell(\delta)\to(\frac{5^5}{6^6})^{1/5}a^{6/5}=5\cdot6^{-6/5}a^{6/5}$, and $5\cdot6^{-6/5}=0.582$. The number $0.47\pm0.04$ is right. `needL`, `needed_sure` and `needL_top` say what is used.
+
+**Section 14.4.** The warnings are right and needed.
+
+## 11. The repaired passages
+
+* **R1.** The intervals $[e+4^{-i-1},e+4^{-i}+\nu]$ of one parity are disjoint, since $4^{-i-2}+\nu\le4^{-i-1}$ for $i+2\le J$. The step from $C_0(J-j_0)$ to $\frac14C_0(J-j_0)$ is right for large $J$. The probability is below $4^{-3J}$ for large $C_0$, because $J-j_0\ge J/2$. Correct.
+* **R2.** $\delta_1$ with $p+\delta_1\in K_0$, and only bins between $k_i$ and $q$. Correct.
+* **R3 to R5.** Integer length, $W(k_i)\le M_S$, dependence on $S$, penalties. Correct.
+* **R6, R7, R8, R9.** Correct. In R9 the sum over $m$ is right.
+
+## 12. The plan for Lean, and shorter ways
+
+**Is the plan sound?** Yes, with one missing lemma. On a mesh of width $d$ the constant of the blocks depends on $d/\sigma$. The two prices share the mesh, so they have the constants $a_N(d/\sigma)$ and $a_N(d/\sigma')$. These are different, and the cancellation in 6.1 needs that they agree in the limit $d\to0$. This is not an invariance principle. Compare the zero sets of one walk on the meshes $\frac dn$ and $d$: they are close in the Hausdorff distance with high probability, by the argument for $E'_J$ in Lemma 8, and then (4.2) applies. Put this lemma into P1 or P2.
+
+**Must $c^*$ be a limit?** Its *value* is not needed, and its existence comes free. Lemmas 6 and 7 can be replaced by an argument at deterministic times. No inverse local times, no strong Markov property and no Wald identity are needed. Here is the proof.
+
+Let $K(z)=\mathbb E_zM_1(Z(B)\cap[0,N_1])$ and $a_{N_1}=N_1^{-1}\int K(z)\,dz$. Let $N=kN_1$ and start at $y=x\sqrt N$.
+
+1. By Step 1 of Lemma 8 with $s=1$, $\mathcal M_N$ differs from the sum over the $k$ blocks by at most twice the number of visited blocks. This number has mean at most $C\sqrt k$. After division by $\sqrt N$ the error is $CN_1^{-1/2}$.
+2. The mean of block $i\ge1$ is $\int\varphi_{iN_1}(z-y)K(z)\,dz$, with $\varphi_t$ the density of $N(0,t)$. Since $|\varphi_t'|\le C/t$, this is $\varphi_{iN_1}(y)N_1a_{N_1}$ up to $\frac C{iN_1}\int|z|K(z)\,dz\le\frac{C\sqrt{N_1}}i$. Here $K(z)\le C\sqrt{N_1}e^{-cz^2/N_1}$. Block $0$ gives at most $C\sqrt{N_1}$.
+3. $\sum_{i<k}N_1\varphi_{iN_1}(y)=\sqrt N\,h(x)+O(\sqrt{N_1})$, because $t\mapsto\varphi_t(y)$ is unimodal.
+
+Together
+$$|m_N(x)-a_{N_1}h(x)|\le C\bigl(N_1^{-1/2}+(N_1/N)^{1/2}\log(2N/N_1)\bigr).\tag{S}$$
+Take $x=0$ and let $N\to\infty$ for two values of $N_1$: $|a_{N_1}-a_{N_1'}|\le C(N_1^{-1/2}+N_1'^{-1/2})$. (If $N/N_1$ is not an integer, the last block is shorter and costs $O(\sqrt{N_1})$.) So $a_N$ converges, to $c^*$. With $N_1=\sqrt N$ this is Lemma 7 with the rate $N^{-1/4}\log N$. The factor $e^{-|x|}$ comes from the geometric mean of (S) and the bound $Ce^{-cx^2}$, with $\varepsilon_N$ replaced by its square root. Only the one-dimensional Gaussian densities at fixed times are used. On a mesh these are the laws of partial sums, which Lean has. The positivity of $c^*$ is not needed, since $c_P>0$ is `priceP_order`.
+
+A small simulation agrees: $a_N=1.12(2),1.23(4),1.38(7),1.49(11)$ and $m_N(0)/h(0)=1.10,1.29,1.40,1.50$ for $N=4,16,64,256$. Both rise towards $1.566$.
+
+**Is scaling alone enough?** On paper almost. If $s/s'=n^3$ with an integer $n$, one can take the same $N$ for both prices, and the block means are the same function $m_N$. Then nothing about different $N$ is needed. General $s'$ follow, since the ratios $(n+1)^3/n^3$ tend to $1$ and $P-C$ is monotone. But one still needs that $\sum_J\sqrt\tau m_N(x_J)$ and $a_NT_\tau$ are close, because $m_N$ is not a multiple of $h$. This is the content of (S). And (S) already gives the limit of $a_N$. So scaling saves nothing. On a mesh the scaling is not exact anyway.
+
+**Can Lemma 2 be avoided?** I do not see how, and I think not in substance. $c'$ depends on the path at all scales down to $s'^{1/3}$, and $s'\to0$ while $s$ is fixed. The claim is that $T_\tau(c')$ and $T_{\tau'}(c')$ are close. A curve that is chosen after the path and has no regularity can violate this. So some bound over a class of curves is needed. Independence does not help directly: a curve that depends only on a coarse mesh is close to $c'$ in height, but the local time at $0$ is not continuous in the curve without a uniform bound. The rigidity theorem has the same defect.
+
+But the way from Lemma 2 to Lemma 8 can be shorter.
+
+* *Work on $[0,\ell]$ directly.* For Theorem P only $\limsup_\ell\frac1\ell\mathbb E$ is needed, with $\tau$, $\tau'$, $\delta$, $N$ fixed. Between $\tau_1$ and $\tau'$ there are finitely many scales. So it is enough that each scale has a probability of failure that tends to $0$ as $\ell\to\infty$. On the failure event use the trivial bound $T_\tau\le\ell\tau^{-1/2}$. Then Lemma 4, Hölder's inequality and all moments in Lemma 3 are not needed. The count of leaves is the same with $\ell$ as a factor: at most $\ell+C\Lambda\ell w/\varrho^2$ leaves of length $w\le1$, and at most $\Lambda\ell/\delta^2$ bad ones. Take $\max(S^*_\tau,\ell)$ in place of $S^*_\tau$.
+* *What changes in Lemma 2.* The event $\Omega$ fails on long intervals. Instead leave out the leaves on which the oscillation of $W$ exceeds $a\sqrt w$. A union over the dyadic intervals shows that their blocks contribute at most $C_q\ell\tau^q$ in the mean. The levels must be coded relative to $W(t_I)$, so that no $\log\ell$ enters. This is allowed: $W(t_I)$ is known at the start of the leaf, so the terms are still martingale differences. Code the leaves as subtrees of the $\ell$ dyadic trees. The number of lists is then $e^{Ca\,n}$ with $n$ proportional to $\ell$.
+
+I checked this variant only as a sketch.
+
+*An alternative that I do not recommend.* On a mesh $K'$ is an exact minimizer, also with the price, so $|\kappa_i|\le\frac12\lambda_i$ and the slopes of $c'$ have total variation at most $\ell$. Lines in place of constants then need only $C\ell(\delta^2\tau)^{-1/4}$ leaves, without the notion of an active leaf. The gain is still $\tau^{1/8}$. But the slopes must be listed too, and each $D_J$ gets a drift. `Count/Active` and `Count/LeafSum` already have the version with constants as a model.
+
+**Effect on the table.** These are guesses, like those in the note.
+
+| | Change | Lines before | Lines after | Risk |
+|---|---|--:|--:|---|
+| P1 | plus the comparison of two meshes | 700 | 900 | medium |
+| P2 | (S) in place of Lemmas 6 and 7 | 1200 | 500 | medium |
+| P3 | on $[0,\ell]$, relative levels | 1200 | 1300 | **high** |
+| P4 | no moments, no Lemma 4 | 900 | 400 | low |
+| P5 | unchanged | 900 | 900 | medium |
+| P6 | unchanged | 400 | 400 | low |
+
+The sum falls from 5300 to about 4400 lines. The main gain is that only P3 is of high risk. The order proposed in the note (first `PriceLaw` with Corollaries B and C, then Theorem P) is right.
+
+## 13. Needed changes
+
+| # | Where | Change |
+|---|---|---|
+| S1 | 6.1, comparison | Write the bound for the exceptional event: the terms are at most $3(s^{-1/6}+s'^{-1/6})\mathbb P(E)+o(1)$, and $\mathbb P(E)\to0$ as $\ell\to\infty$ for fixed $s,s'$. "As in the proof above" hides that this is not uniform in $s'$ |
+| S2 | 6.1, $e(s)$ | Say that $s$ must be so small that $4N_0\sigma\le1$, since $\tau\le1$ in Lemma 8. (6.1) is used for small $s$ only |
+| S3 | 6.1 | Say that $\tau'\le\tau$, and that $\omega(N_0)$ is a supremum over $N\in[N_0,4N_0)$, so $N\ne N'$ does no harm |
+| S4 | 14.1, part 4 | "$\tilde\rho-\rho_\lambda\to0$ uniformly" does not give that $\tilde\rho/\rho_s-\rho_\lambda/\rho_s\to0$ uniformly, where $\rho_s$ is small. Add: the set $\{\rho_s<\eta\}$ has $\rho_s$-measure at most $\eta$. Leave it out and let $\eta\to0$ at the end |
+| S5 | 15.1, P1 or P2 | Add the lemma that $a_N(d/\sigma)$ has a limit as $d\to0$, by comparing two meshes on one path |
+| S6 | 15.1 | Consider (S) and the direct work on $[0,\ell]$. (S) can also replace Lemmas 6 and 7 in the note itself |
+| S7 | Status table | Section 6.1, section 14 and the repairs now have a second reader |
+
+S1 to S4 are sentences. No argument has to be replaced.
+
+**Not checked in this reading:** section 15.2, except that I agree with its first claim: the trick of 6.1 gives nothing for Theorem H.
