@@ -60,3 +60,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "SharpRisk"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SharpCount"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GridGeneral"
+srcDir = "oracle/lean"
