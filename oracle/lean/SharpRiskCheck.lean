@@ -17,7 +17,15 @@ open scoped Topology
 #print axioms sharp_oracle_risk
 #print axioms pilot_sharp_risk
 #print axioms data_driven_sharp
+#print axioms grid_sharp_risk
+#print axioms grid_pilot_sharp
+#print axioms few_bins_sharp
+#print axioms binsNeeded_small
+#print axioms optimal_and_sufficient
 #check @sharp_oracle_risk
+#check @grid_sharp_risk
+#check @few_bins_sharp
+#check @optimal_and_sufficient
 #check @pilot_sharp_risk
 #check @data_driven_sharp
 
@@ -37,3 +45,15 @@ example : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, oracleLoss density 
 example (h : H1Density fun _ => 1) : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
     ∫ X, oracleLoss (fun _ => 1) X ∂sampleLaw (fun _ => 1) n) atTop (𝓝 0) := by
   simpa using oracle_tendsto h
+
+/-- A grid with n^{2/5} cells, far fewer than the n^{2/3} bins of an exact minimizer, is fine enough. -/
+example {f : ℝ → ℝ} (h : H1Density f) : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+    ∫ X, gridLoss f X ⌈(n:ℝ)^(2/5:ℝ)⌉₊ ∂sampleLaw f n) atTop
+    (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
+  refine grid_sharp_risk h (tendsto_atTop_mono' atTop ?_
+    ((tendsto_rpow_atTop (by norm_num : (0:ℝ) < 1/15)).comp tendsto_natCast_atTop_atTop))
+  filter_upwards [eventually_gt_atTop 0] with n hn
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  rw [Function.comp_apply, le_div_iff₀ (by positivity), ← Real.rpow_add hn']
+  norm_num
+  exact Nat.le_ceil _

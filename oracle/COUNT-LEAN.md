@@ -237,6 +237,9 @@ lake env lean oracle/lean/SharpRiskCheck.lean
 - **sharp_oracle_risk** in [Main](lean/SharpRisk/Main.lean). There is one $C>0$ such that $n^{2/3}\,\mathbb E L_*\to C\int_0^1(f|f'|)^{2/3}$ for every density $f\in H^1[0,1]$. Zeros, flat pieces and the uniform density are allowed. $C$ is the infimum of a Gaussian grid problem over all grids. Lean does not state that it equals the constant defined by Brownian motion in the paper.
 - **pilot_sharp_risk** in [Pilot](lean/SharpRisk/Pilot.lean). The same limit for the risk of a histogram fitted, within $o(n^{-2/3})$, to any pilot with risk $o(n^{-2/3})$.
 - **data_driven_sharp**, same file. One rule computed from the sample alone has this limit for every such $f$, and $O(n^{2/3})$ occupied bins on average.
+- **grid_sharp_risk** in [GridRisk](lean/SharpRisk/GridRisk.lean). The best histogram with knots in $\{0,1/G_n,\dots,1\}$ has the same limit for every $G_n$ with $G_n/n^{1/3}\to\infty$. The grid is fixed in advance and does not depend on $f$. **grid_pilot_sharp** in [FewBins](lean/SharpRisk/FewBins.lean) gives the same for the best fit to an accurate pilot on the grid.
+- **few_bins_sharp**, same file. For every $\omega_n\to\infty$ one rule computed from the sample has at most $\omega_n n^{1/3}$ bins for large $n$ and this limit for every such $f$.
+- **binsNeeded_small** and **optimal_and_sufficient**, same file. With probability tending to one, at most $\omega_n n^{1/3}$ bins come within $\delta n^{-2/3}$ of the oracle loss, while for nonuniform $f$ every exact minimizer has at least $c\,n^{2/3}$ occupied bins. Lean has no matching lower bound of order $n^{1/3}$ for the first count.
 
 The sharp count for general $f$ is not proved in Lean. The contents are proved for the linear density only.
 

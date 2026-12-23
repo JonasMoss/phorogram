@@ -11,6 +11,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 1 | $\mathbb Em^\pm\asymp n^{2/3}$ for every nonuniform $f$ | yes | **yes** |
 | 2 | Any pilot with risk $o(n^{-2/3})$, projected onto linear splines, has the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins. A cross-validated spline is such a pilot | yes | **yes** |
 | 3 | $n^{2/3}\,\mathbb EL_*\to C\int(f\lvert f'\rvert)^{2/3}$ | [yes](sharp-risk-lean.md) | **yes**, also for the pilots in 2 |
+| 3b | The same limit on every grid with $G/T\to\infty$, and for one rule from the sample with at most $\omega_nT$ bins, any $\omega_n\to\infty$ | section 4 | **yes** |
 | 4 | $m^\pm/n^{2/3}\to\kappa\int(f\lvert f'\rvert)^{1/3}$ in $L^1$ | [yes](limit-theorem.md) | no |
 | 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ | [yes](limit-theorem.md) | only $f=\frac12+x$ |
 | 6 | 4 and 5 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |
@@ -48,12 +49,14 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 
 ## 4. Grids
 
-**Risk (new, cheap).** The proof of 3 uses knots on a mesh with $k$ cells per length $T^{-1}$. So it should also give, for the best histogram on a uniform grid of $G$ cells:
+**Risk, $G/T\to\infty$: verified in Lean.** The best histogram on the grid $\{i/G_n\}$ has the risk constant of the oracle for every $G_n$ with $G_n/T\to\infty$ (`grid_sharp_risk`). *Proof.* Take the best mesh partition of each block in [sharp-risk-lean.md](sharp-risk-lean.md), with $N\approx T/q$ blocks of $q^2$ cells for a fixed $q$, and round every knot down to the grid. A knot moves by at most $1/G$. The squared bias grows by at most $(\text{length}/G)\int f'^2$ per bin. The count between a knot and its rounded version has variance $O(1/(nG))$, and the knots of the mesh are fixed in advance, so no supremum is needed. Both errors are $O_q(T/G)$ relative to the risk. Then let $q\to\infty$. The grid need not fit the blocks.
 
-* $G/T\to\infty$: the risk constant of the oracle.
-* $G/T\to\lambda$: a limit $\int(f\lvert f'\rvert)^{2/3}\,C\bigl(\lambda^{-1}(f'^2/f)^{1/3}\bigr)dx$, where $C(\delta)=\inf_m A(m,\delta)/(m\delta)$ in the notation of [sharp-risk-lean.md](sharp-risk-lean.md) and $C=\inf_\delta C(\delta)$.
+**Which partitions should be allowed?** For a family $\mathcal P$ let $L_{\mathcal P}$ be the smallest loss over $\mathcal P$. An oracle that also chooses $\mathcal P$ is the unrestricted oracle again. Two versions of the question have content.
 
-*Status: target. The grid need not fit the blocks, so the last block needs care.* With 2 this says that a pilot fitted on a grid with slightly more than $n^{1/3}$ cells already has the sharp risk.
+* *A fixed family.* The grid with $G_n$ cells has the sharp risk for every density at once as soon as $G_n/T\to\infty$, so to first order no choice is needed. The best fit to a cross-validated spline on that grid has it too, and at most $G_n$ bins (`few_bins_sharp`).
+* *The smallest number of bins within a tolerance*, $K_\tau(X)=\min\{\lvert B\rvert:L(B)\le L_*+\tau\}$. For $\tau=\delta n^{-2/3}$ it is at most $\omega_nT$ with probability tending to one (`binsNeeded_small`), while exact minimizers have order $T^2$ bins. *Not in Lean:* that $K_\tau$ is at least $cT$, and its order $(n/\tau)^{1/5}$ for smaller $\tau$, see [tolerance.md](tolerance.md).
+
+**Risk, $G/T\to\lambda$: target.** A limit $\int(f\lvert f'\rvert)^{2/3}\,C\bigl(\lambda^{-1}(f'^2/f)^{1/3}\bigr)dx$, where $C(\delta)=\inf_m A(m,\delta)/(m\delta)$ in the notation of [sharp-risk-lean.md](sharp-risk-lean.md) and $C=\inf_\delta C(\delta)$.
 
 **Count.** In increasing difficulty:
 

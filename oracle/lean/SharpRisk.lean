@@ -1,6 +1,6 @@
 module
 
-public import SharpRisk.Pilot
+public import SharpRisk.FewBins
 
 /-! # The sharp risk of oracle histograms on [0,1]
 
@@ -13,6 +13,9 @@ for histograms fitted to an accurate estimate, and for one rule computed from th
 * `Window`, `Errors`: the count errors in that comparison are small on average.
 * `Weak`, `Scales`, `BlockBias`, `BlockCounts`, `BlockLimit`, `Average`: the limit for a fixed mesh.
 * `Joining`, `UpperBound`, `LowerParts`, `LowerBound`: the two bounds.
+* `GridStep`, `GridRisk`: every grid with G/n^{1/3} → ∞ has the same sharp risk (`grid_sharp_risk`).
+* `FewBins`: one rule from the sample with at most ω n^{1/3} bins and the sharp risk
+  (`few_bins_sharp`), and the number of bins needed for a tolerance (`binsNeeded_small`).
 * `MassVar`, `LinearBlock`, `Positive`: the constant is positive.
 
 The proof is written out in `oracle/notes/sharp-risk-lean.md`. -/
