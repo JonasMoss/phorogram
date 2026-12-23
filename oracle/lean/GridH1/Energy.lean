@@ -93,7 +93,7 @@ theorem knots_patch (h : Dens f g) (X : Fin n → ℝ) (hG : 0 < G) {a : ℕ →
     simpa [lossOf] using h.loss_le (X := X) hlt
 
 /-- A partition on the grid with small loss. -/
-theorem grid_cheap (h : Dens f g) (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hG : 2*T ≤ G) :
+theorem grid_cheap_all (h : Dens f g) (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hG : T ≤ G) :
     ∃ D : (Fin n → ℝ) → ℝ, Measurable D ∧ (∀ X, 0 ≤ D X) ∧ Integrable D (iidLaw (densLaw f) n) ∧
       (∫ X, D X ∂iidLaw (densLaw f) n) ≤ (4*(∫ x in (0:ℝ)..1, g x ^ 2) + 4)*T ∧
       ∀ X, ∃ C, PartitionOn (OnGrid G) C ∧ (n:ℝ)*lossOf f X C ≤ D X := by
@@ -108,7 +108,7 @@ theorem grid_cheap (h : Dens f g) (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hG : 2*T 
   have hN2 : (N:ℝ) ≤ 2*T := by have := Nat.ceil_lt_add_one hT0.le; linarith
   have hN' : (0:ℝ) < N := by linarith
   have hN0 : 0 < N := by exact_mod_cast hN'
-  have hNG : N ≤ G := by exact_mod_cast hN2.trans hG
+  have hNG : N ≤ G := Nat.ceil_le.mpr hG
   let a (i : ℕ) : ℕ := i*G/N
   let Γ := ∫ x in (0:ℝ)..1, g x ^ 2
   have hΓ : 0 ≤ Γ := intervalIntegral.integral_nonneg_of_forall zero_le_one fun _ => sq_nonneg _
@@ -204,5 +204,11 @@ theorem grid_cheap (h : Dens f g) (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hG : 2*T 
       rw [← one_div]
       have := one_div_le_one_div_of_le (by positivity) (hxl i)
       simpa using this
+
+theorem grid_cheap (h : Dens f g) (hT : 1 ≤ T) (hn : (n:ℝ) = T^3) (hG : 2*T ≤ G) :
+    ∃ D : (Fin n → ℝ) → ℝ, Measurable D ∧ (∀ X, 0 ≤ D X) ∧ Integrable D (iidLaw (densLaw f) n) ∧
+      (∫ X, D X ∂iidLaw (densLaw f) n) ≤ (4*(∫ x in (0:ℝ)..1, g x ^ 2) + 4)*T ∧
+      ∀ X, ∃ C, PartitionOn (OnGrid G) C ∧ (n:ℝ)*lossOf f X C ≤ D X :=
+  grid_cheap_all h hT hn (by linarith)
 
 end OracleCount.GridH1
