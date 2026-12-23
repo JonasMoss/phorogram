@@ -172,10 +172,11 @@ theorem ends_small : ∀ e ε : ℝ, 0 < e → e ≤ 1 → 0 < ε →
 
 /-- **9.11 for a smaller tax.** θ₀ depends on ε only, and every small e may be used. By the price
 both ends for e differ from those for a fixed e₀ = cε² by little. This breaks the circle between
-the tax and θ₀. -/
-theorem ends_small_all : ∀ ε : ℝ, 0 < ε → ∃ θ₀ e₀ : ℝ, 0 < θ₀ ∧ θ₀ ≤ 1/2 ∧ 0 < e₀ ∧ e₀ ≤ 1 ∧
-    ∃ δ₀ L : ℝ, 0 < δ₀ ∧ 1 ≤ L ∧ ∀ (e δ : ℝ) (N m : ℕ), 0 < e → e ≤ e₀ → 0 < δ → δ ≤ δ₀ →
-      0 < N → Even N → L ≤ δ*(N*m : ℕ) →
+the tax and θ₀. θ₀ ≤ ε is for the integral of β over the two ends in `local_law`. A smaller θ₀ is
+allowed, since the mean increases with θ. -/
+theorem ends_small_all : ∀ ε : ℝ, 0 < ε → ∃ θ₀ e₀ : ℝ, 0 < θ₀ ∧ θ₀ ≤ 1/2 ∧ θ₀ ≤ ε ∧
+    0 < e₀ ∧ e₀ ≤ 1 ∧ ∃ δ₀ L : ℝ, 0 < δ₀ ∧ 1 ≤ L ∧ ∀ (e δ : ℝ) (N m : ℕ), 0 < e → e ≤ e₀ →
+      0 < δ → δ ≤ δ₀ → 0 < N → Even N → L ≤ δ*(N*m : ℕ) →
         let F := fun T => meanCost δ e (odds N T) (N*m)
         winMean m θ₀ F - F ∅ ≤ ε * √δ * (δ*(N*m : ℕ)) ∧
           F (Finset.range m) - winMean m (1 - θ₀) F ≤ ε * √δ * (δ*(N*m : ℕ)) := by
