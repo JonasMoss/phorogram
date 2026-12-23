@@ -127,8 +127,8 @@ theorem kinks_split (δ : ℝ) (g : ℕ → ℝ) (P : Finset ℕ) :
       rw [h2, h]; simp
     · rw [ite_eq_left h, ite_eq_right (by linarith), add_zero]
   · have : ¬ (Next P x.1 x.2.1 ∧ Next P x.2.1 x.2.2 ∧ True) := fun h => h1 ⟨h.1, h.2.1⟩
-    rw [ite_eq_right this, ite_eq_right fun h => h1 ⟨h.1, h.2.1⟩, ite_eq_right fun h => h1 ⟨h.1, h.2.1⟩,
-      add_zero]
+    rw [ite_eq_right this, ite_eq_right fun h => h1 ⟨h.1, h.2.1⟩,
+      ite_eq_right fun h => h1 ⟨h.1, h.2.1⟩, add_zero]
 
 /-- **The positive kinks are half of all kinks**, in the mean. -/
 theorem kinks_pos_half (hδ : 0 < δ) (he : 0 < e) (he1 : e ≤ 1) (hS : ∀ k ∈ S, Odd k) {M : ℕ}
