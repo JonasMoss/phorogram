@@ -4,3 +4,7 @@ cusps.py      risk of the best linear spline against the limiting oracle risk, f
 fitted.cpp    same samples: risk of the best dyadic spline, of the histogram fitted to it and of the oracle histogram
               (g++ -O3 -march=native -ffast-math; ./fitted <normal|alpha> <n> <samples>; results in fitted.txt)
 score.py      the tail formula c(G/T)^(-1/2) E|score|^(2/3)^(3/2) for the excess risk of a grid (results in score.txt)
+couple.cpp    phi(r) for r = 2, 4, ..., on nested meshes of the same path (g++ -O3 -march=native -ffast-math -fopenmp-simd;
+              ./couple <seed> <paths> 4096 40); couple.py reads the output files and gives the local exponents (couple.txt)
+rule.py       samples from four densities on the line, best histogram for f with knots in a grid, five placements
+              (python3 rule.py <density> <n> <samples>, at most a minute; results in rule.txt)

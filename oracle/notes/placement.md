@@ -10,7 +10,7 @@ For uniform $\rho$ on $[0,1]$ this is `grid_critical_risk`, proved in Lean. The 
 
 *Best placement.* Minimize over $\rho\ge0$ with $\int\rho=1$. With $r(x)=\lambda\rho(f'^2/f)^{-1/3}$ the condition is
 $$-\varphi'(r(x))\,f(x)=\mu .$$
-If $\varphi(r)-C\approx cr^{-p}$, then $r\propto f^{1/(1+p)}$. A knot moved by $w$ near a crossing suggests $p=\frac12$. The simulated values fit $p\approx0.6$. With $p=\frac12$
+If $\varphi(r)-C\approx cr^{-p}$, then $r\propto f^{1/(1+p)}$. A knot moved by $w$ near a crossing suggests $p=\frac12$. The values in the table fit $p\approx0.6$. On nested meshes of the same path (`couple.cpp`), which need no value of $C$, the local exponent falls from $0.73$ at $r=2$ to between $0.52$ and $0.60$ for $64\le r\le1024$. So $p=\frac12$ fits the data, and it is not proved. With $p=\frac12$
 $$\rho\propto f^{1/3}|f'|^{2/3}.$$
 
 | $r$ | 0.55 | 1 | 2 | 4 | 8 | 16 | 32 | 96 |
@@ -38,7 +38,22 @@ and a uniform grid on an interval of length $\ell$ has $c\,\ell^{1/2}\int f^{1/2
 
 *Other budgets.* If $\varphi(r)-C$ falls like $r^{-p}$ locally, then $\rho\propto f^{a}|f'|^{2/3}$ with $a=\frac1{1+p}-\frac13$. Small budgets have $p=2$ and $a=0$, the classical density $|f'|^{2/3}$ for approximation by step functions. Large budgets have $a=\frac13$. Only the power of $f$ changes.
 
-*Estimation.* The cross-validated spline satisfies (D), so its slope is consistent, and $\rho$ can be estimated from it. By the score form the knots can be quantiles of the sample, where $X_i$ has weight $|\hat g'(X_i)/\hat g(X_i)|^{2/3}$. Mix $\rho$ with a small share of a uniform grid, so that no gap is too long. This is not tested. If $G/T\to\infty$ the choice of $\rho$ does not matter to first order (`any_knots`).
+*Estimation.* The cross-validated spline satisfies (D), so its slope is consistent, and $\rho$ can be estimated from it. By the score form the knots can be quantiles of the sample, where $X_i$ has weight $|\hat g'(X_i)/\hat g(X_i)|^{2/3}$. Mix $\rho$ with a small share of a uniform grid, so that no gap is too long. If $G/T\to\infty$ the choice of $\rho$ does not matter to first order (`any_knots`).
+
+*A first test* (`rule.py`). Samples from four densities on the line. The knots are the ends of the sample and $G-1$ points placed in between. The histogram is the best one for the true $f$ with these knots, so only the placement is tested. The score is estimated from the same sample, by a Gaussian kernel estimate with the normal reference bandwidth for the derivative, and $\rho$ has a share $0.1$ of equal weights. Mean risk divided by $C\int(f|f'|)^{2/3}n^{-2/3}$, $n=10^4$, 60 samples, standard errors about $0.05$, the same samples in each row.
+
+| density | $G/T$ | uniform on the range | quantiles | estimated score | true score |
+|---|---|---|---|---|---|
+| normal | 5 | 2.16 | 2.49 | 1.84 | 1.83 |
+| normal | 20 | 1.35 | 1.30 | 1.21 | 1.20 |
+| Laplace | 5 | 3.80 | 2.11 | 2.07 | 2.10 |
+| Laplace | 20 | 1.91 | 1.35 | 1.35 | 1.34 |
+| $t_3$ | 5 | 14.4 | 2.15 | 2.04 | 2.06 |
+| $t_3$ | 20 | 2.90 | 1.30 | 1.28 | 1.27 |
+| mixture | 5 | 2.78 | 3.14 | 2.31 | 2.27 |
+| mixture | 20 | 1.68 | 1.63 | 1.50 | 1.48 |
+
+The mixture is $0.6\,N(-1.5,1)+0.4\,N(1.5,0.4^2)$. The estimated score does about as well as the true one. The gain over quantiles is large for a small budget and small for a large one, and there is none for Laplace, as the formula says.
 
 ## 2. Stress test
 

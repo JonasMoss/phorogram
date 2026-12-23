@@ -1,0 +1,80 @@
+laplace  n=  1000 G/T= 5 quantiles         1.909 +- 0.046
+laplace  n=  1000 G/T= 5 score, estimated  1.884 +- 0.049
+laplace  n=  1000 G/T= 5 score, true f     1.860 +- 0.046
+laplace  n=  1000 G/T= 5 true quantiles    1.864 +- 0.046
+laplace  n=  1000 G/T= 5 uniform           2.779 +- 0.061
+laplace  n=  1000 G/T=20 quantiles         1.224 +- 0.042
+laplace  n=  1000 G/T=20 score, estimated  1.223 +- 0.043
+laplace  n=  1000 G/T=20 score, true f     1.193 +- 0.041
+laplace  n=  1000 G/T=20 true quantiles    1.193 +- 0.041
+laplace  n=  1000 G/T=20 uniform           1.579 +- 0.048
+laplace  n= 10000 G/T= 5 quantiles         2.113 +- 0.051
+laplace  n= 10000 G/T= 5 score, estimated  2.069 +- 0.050
+laplace  n= 10000 G/T= 5 score, true f     2.095 +- 0.050
+laplace  n= 10000 G/T= 5 true quantiles    2.097 +- 0.050
+laplace  n= 10000 G/T= 5 uniform           3.797 +- 0.082
+laplace  n= 10000 G/T=20 quantiles         1.345 +- 0.047
+laplace  n= 10000 G/T=20 score, estimated  1.354 +- 0.048
+laplace  n= 10000 G/T=20 score, true f     1.338 +- 0.047
+laplace  n= 10000 G/T=20 true quantiles    1.337 +- 0.046
+laplace  n= 10000 G/T=20 uniform           1.905 +- 0.054
+mixture  n=  1000 G/T= 5 quantiles         2.507 +- 0.054
+mixture  n=  1000 G/T= 5 score, estimated  2.073 +- 0.054
+mixture  n=  1000 G/T= 5 score, true f     1.958 +- 0.053
+mixture  n=  1000 G/T= 5 true quantiles    2.468 +- 0.053
+mixture  n=  1000 G/T= 5 uniform           2.389 +- 0.063
+mixture  n=  1000 G/T=20 quantiles         1.414 +- 0.048
+mixture  n=  1000 G/T=20 score, estimated  1.335 +- 0.048
+mixture  n=  1000 G/T=20 score, true f     1.277 +- 0.046
+mixture  n=  1000 G/T=20 true quantiles    1.381 +- 0.048
+mixture  n=  1000 G/T=20 uniform           1.427 +- 0.048
+mixture  n= 10000 G/T= 5 quantiles         3.137 +- 0.051
+mixture  n= 10000 G/T= 5 score, estimated  2.312 +- 0.050
+mixture  n= 10000 G/T= 5 score, true f     2.274 +- 0.051
+mixture  n= 10000 G/T= 5 true quantiles    3.122 +- 0.053
+mixture  n= 10000 G/T= 5 uniform           2.781 +- 0.057
+mixture  n= 10000 G/T=20 quantiles         1.626 +- 0.047
+mixture  n= 10000 G/T=20 score, estimated  1.501 +- 0.047
+mixture  n= 10000 G/T=20 score, true f     1.482 +- 0.047
+mixture  n= 10000 G/T=20 true quantiles    1.614 +- 0.047
+mixture  n= 10000 G/T=20 uniform           1.684 +- 0.049
+normal   n=  1000 G/T= 5 quantiles         2.163 +- 0.047
+normal   n=  1000 G/T= 5 score, estimated  1.752 +- 0.045
+normal   n=  1000 G/T= 5 score, true f     1.724 +- 0.046
+normal   n=  1000 G/T= 5 true quantiles    2.083 +- 0.047
+normal   n=  1000 G/T= 5 uniform           1.945 +- 0.048
+normal   n=  1000 G/T=20 quantiles         1.253 +- 0.042
+normal   n=  1000 G/T=20 score, estimated  1.176 +- 0.042
+normal   n=  1000 G/T=20 score, true f     1.152 +- 0.041
+normal   n=  1000 G/T=20 true quantiles    1.219 +- 0.042
+normal   n=  1000 G/T=20 uniform           1.229 +- 0.042
+normal   n= 10000 G/T= 5 quantiles         2.487 +- 0.046
+normal   n= 10000 G/T= 5 score, estimated  1.841 +- 0.041
+normal   n= 10000 G/T= 5 score, true f     1.830 +- 0.045
+normal   n= 10000 G/T= 5 true quantiles    2.461 +- 0.045
+normal   n= 10000 G/T= 5 uniform           2.158 +- 0.046
+normal   n= 10000 G/T=20 quantiles         1.300 +- 0.038
+normal   n= 10000 G/T=20 score, estimated  1.211 +- 0.040
+normal   n= 10000 G/T=20 score, true f     1.204 +- 0.039
+normal   n= 10000 G/T=20 true quantiles    1.291 +- 0.040
+normal   n= 10000 G/T=20 uniform           1.346 +- 0.040
+t3       n=  1000 G/T= 5 quantiles         2.088 +- 0.053
+t3       n=  1000 G/T= 5 score, estimated  1.947 +- 0.054
+t3       n=  1000 G/T= 5 score, true f     1.928 +- 0.051
+t3       n=  1000 G/T= 5 true quantiles    2.047 +- 0.051
+t3       n=  1000 G/T= 5 uniform           4.874 +- 0.269
+t3       n=  1000 G/T=20 quantiles         1.293 +- 0.048
+t3       n=  1000 G/T=20 score, estimated  1.248 +- 0.048
+t3       n=  1000 G/T=20 score, true f     1.220 +- 0.047
+t3       n=  1000 G/T=20 true quantiles    1.263 +- 0.047
+t3       n=  1000 G/T=20 uniform           1.969 +- 0.061
+t3       n= 10000 G/T= 5 quantiles         2.149 +- 0.042
+t3       n= 10000 G/T= 5 score, estimated  2.043 +- 0.043
+t3       n= 10000 G/T= 5 score, true f     2.057 +- 0.041
+t3       n= 10000 G/T= 5 true quantiles    2.149 +- 0.042
+t3       n= 10000 G/T= 5 uniform           14.433 +- 1.188
+t3       n= 10000 G/T=20 quantiles         1.303 +- 0.039
+t3       n= 10000 G/T=20 score, estimated  1.278 +- 0.039
+t3       n= 10000 G/T=20 score, true f     1.274 +- 0.038
+t3       n= 10000 G/T=20 true quantiles    1.302 +- 0.039
+t3       n= 10000 G/T=20 uniform           2.904 +- 0.100
