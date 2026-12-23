@@ -21,7 +21,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |
 | 10 | Grid, $T\le G\le n^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | **yes** |
 | 11 | Table of tolerances | [yes](tolerance.md), linear density | no |
-| 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [partly](variance-h1.md), open for general $H^1$ | no |
+| 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [yes](variance-all.md) if $f$ has finitely many inflection points (under review), open for general $H^1$ | no |
 | 13 | $\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for Gaussian pilots | [yes](limit-law.md) | no |
 
 ## 2. Order of work

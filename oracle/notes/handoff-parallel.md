@@ -24,7 +24,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Paper: $\operatorname{Var}m\sim vn$ and the normal limit for every $f\in H^1[0,1]$ with $f'\ne0$ almost everywhere, or a counterexample | `oracle/notes/variance-all.md` |
+| Referee report on the normal limit for densities with finitely many inflection points ([variance-all.md](variance-all.md)). For every $f\in H^1[0,1]$ with $f'\ne0$ almost everywhere the question stays open | `oracle/reviews/variance-all-referee.md` |
 | Design for Lean: the first theorem on the variance and the normal limit | `oracle/notes/clt-lean.md` |
 | Referee report on the convergence of $\sqrt r(\varphi(r)-C)$ and of $s^{-5/6}(P(s)-C)$ ([limit-constants.md](limit-constants.md)) | `oracle/reviews/limit-constants-referee.md` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
