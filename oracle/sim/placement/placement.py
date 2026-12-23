@@ -30,4 +30,4 @@ for nm in ('linear','normal','laplace','t3'):
         for _ in range(40):
             mid=(lo+hi)/2; r=best(10**mid/f); G=(r*th*dx).sum(); lo,hi=(mid,hi) if G>lam else (lo,mid)
         opt=(w*phi(r)).sum()/(C*I)
-        print(f'  G/T={lam:3d} uniform {risk(np.ones_like(x)):.2f} equal-prob {risk(f):.2f} natural {risk(th):.2f} f^(1/3)|f'|^(2/3) {risk(th*f**(2/3)):.2f} optimal {opt:.2f}')
+        print(f"  G/T={lam:3d} uniform {risk(np.ones_like(x)):.2f} equal-prob {risk(f):.2f} natural {risk(th):.2f} f^(1/3)|f'|^(2/3) {risk(th*f**(2/3)):.2f} optimal {opt:.2f}")

@@ -28,7 +28,17 @@ Limiting risk divided by the oracle's $C\int(f|f'|)^{2/3}$, $C=0.219$. Uniform g
 | $t_3$ | 5 | 10.45 | 2.32 | 2.43 | 2.06 |
 | $t_3$ | 20 | 2.82 | 1.47 | 1.45 | 1.43 |
 
-*Estimation.* The cross-validated spline satisfies (D), so its slope is consistent, and $\rho$ can be estimated from it. Mix $\rho$ with a small share of a uniform grid, so that no gap is too long. If $G/T\to\infty$ the choice of $\rho$ does not matter to first order (`any_knots`).
+*The score form.* Let $\psi=f'/f$ be the score. With $p=\frac12$ the best density of knots is
+$$\rho=\frac{f\,|\psi|^{2/3}}J,\qquad J=\int f^{1/3}|f'|^{2/3}=\mathbb E|\psi(X)|^{2/3}.$$
+So it is the density itself, tilted by the score. For the Laplace density the score is constant and the best knots are the quantiles, as in the table. For the normal density the weight is $|x|^{2/3}$, with few knots near the mode. $J\le(\mathbb E\psi^2)^{1/3}$, so $J$ is finite if the Fisher information is, also on the line, with no range and no truncation. On $[0,1]$ it is finite for every $f\in H^1$.
+
+*Excess risk.* If $\varphi(r)-C\approx cr^{-1/2}$, the best placement has
+$$n^{2/3}\,\mathbb E\min_HL-C\int(f|f'|)^{2/3}\approx c\,J^{3/2}\Bigl(\frac GT\Bigr)^{-1/2},$$
+and a uniform grid on an interval of length $\ell$ has $c\,\ell^{1/2}\int f^{1/2}|f'|$ in place of $cJ^{3/2}$. The first is at most the second by Hölder's inequality. For a unimodal $f$ that vanishes at both ends $\int f^{1/2}|f'|=\frac43(\max f)^{3/2}$. A fit to the table of $\varphi$ gives $c\approx0.25$. The relative excess is then about $1.8(G/T)^{-1/2}$ for the normal density, $1.95(G/T)^{-1/2}$ for Laplace and $1.85(G/T)^{-1/2}$ for $t_3$. At $G/T=20$ this is $0.40$, $0.43$, $0.42$, and the table has $0.40$, $0.45$, $0.43$. At $G/T=5$ the formula is too small ($0.80$ against $0.98$ for the normal density).
+
+*Other budgets.* If $\varphi(r)-C$ falls like $r^{-p}$ locally, then $\rho\propto f^{a}|f'|^{2/3}$ with $a=\frac1{1+p}-\frac13$. Small budgets have $p=2$ and $a=0$, the classical density $|f'|^{2/3}$ for approximation by step functions. Large budgets have $a=\frac13$. Only the power of $f$ changes.
+
+*Estimation.* The cross-validated spline satisfies (D), so its slope is consistent, and $\rho$ can be estimated from it. By the score form the knots can be quantiles of the sample, where $X_i$ has weight $|\hat g'(X_i)/\hat g(X_i)|^{2/3}$. Mix $\rho$ with a small share of a uniform grid, so that no gap is too long. This is not tested. If $G/T\to\infty$ the choice of $\rho$ does not matter to first order (`any_knots`).
 
 ## 2. Stress test
 
@@ -36,7 +46,7 @@ Limiting risk divided by the oracle's $C\int(f|f'|)^{2/3}$, $C=0.219$. Uniform g
 $$n^{(1-2\alpha)/(6(\alpha+1))}.$$
 This tends to zero exactly when $\alpha>\frac12$. The pilot fails there, not the oracle. In $H^s$, $1<s\le2$, the ratio is of order $n^{-2(s-1)/(3(2s+1))}$ at most. Linear splines gain nothing beyond $s=2$.
 
-Risk of the best dyadic spline (the mesh is chosen with knowledge of $f$) divided by $C\int(f|f'|)^{2/3}n^{-2/3}$. The cusp is at $0.4$ on $[0,1]$. For the jump the integral is zero and the entry is the risk times $n^{2/3}$.
+The next table does not compare histograms. It is the risk of the *pilot*, the best dyadic spline (the mesh is chosen with knowledge of $f$), divided by the limiting risk of the oracle *histogram*, $C\int(f|f'|)^{2/3}n^{-2/3}$. A spline is not a histogram, so values below one are possible. The sharp theorem needs this ratio to tend to zero. The cusp is at $0.4$ on $[0,1]$. For the jump the integral is zero and the entry is the risk times $n^{2/3}$.
 
 | density | $n=10^3$ | $10^4$ | $10^6$ | $10^8$ | $10^{10}$ | exponent |
 |---|---|---|---|---|---|---|
@@ -46,6 +56,17 @@ Risk of the best dyadic spline (the mesh is chosen with knowledge of $f$) divide
 | $\alpha=0.5$ | 2.77 | 2.27 | 2.40 | 2.55 | 2.68 | $0$ |
 | $\alpha=0.25$ | 2.99 | 3.56 | 4.36 | 5.22 | 8.51 | $0.067$ |
 | jump | 2.33 | 3.61 | 6.48 | 14.10 | 35.73 | $0.167$ |
+
+*The fitted histogram against the oracle.* This ratio is at least one in every sample. Both are computed on the same samples, over all partitions with ends at the observations or midway between them (`fitted.cpp`). Entries are ratios of mean risks to the oracle's mean risk at the same $n$, and the standard errors of the second number are between $0.04$ and $0.17$.
+
+| density | $n=300$: pilot, fit | $n=1000$: pilot, fit | $n=3000$: pilot, fit |
+|---|---|---|---|
+| normal shape | 1.60, 1.79 | 1.54, 1.83 | 1.21, 1.54 |
+| $\alpha=1$ | 2.20, 2.42 | 2.33, 2.49 | 2.34, 2.67 |
+| $\alpha=0.5$ | 3.17, 3.21 | 3.00, 3.08 | 2.58, 2.72 |
+| $\alpha=0.25$ | 3.68, 3.69 | 3.55, 3.58 | 3.32, 3.41 |
+
+The oracle's mean risk is $0.66$ to $0.83$ times its limiting value here. With only 12 samples at $n=3000$ these are rough numbers. At these $n$ the fitted histogram is slightly worse than its own pilot, and far from the limit one.
 
 *Inside the class.* The limit theorems hold for each fixed $f\in H^1$, not uniformly over balls. Add bumps of random sign with width $w=bn^{-1/3}$ and height $h$, $nh^2w/f=\tau$. Then $\int f_n'^2$ stays bounded, the signs cannot be learned, and the error of every estimate is of order $n^{-2/3}$, like the oracle's risk. The ratio is a function of $\tau$ and $b$ in a local model. *Open:* its supremum, and the excess risk of the fitted histogram.
 

@@ -1,0 +1,4 @@
+c for p=1/2, C fixed: 0.25269143599182464
+normal I 0.465 J=E|score|^(2/3) 0.802 relative excess, best placement, G/T=5,20,50: [np.float64(0.8), np.float64(0.4), np.float64(0.25)] uniform: [np.float64(1.12), np.float64(0.56), np.float64(0.35)]
+laplace I 0.595 J=E|score|^(2/3) 1.000 relative excess, best placement, G/T=5,20,50: [np.float64(0.87), np.float64(0.43), np.float64(0.27)] uniform: [np.float64(1.83), np.float64(0.91), np.float64(0.58)]
+t3 I 0.430 J=E|score|^(2/3) 0.785 relative excess, best placement, G/T=5,20,50: [np.float64(0.83), np.float64(0.42), np.float64(0.26)] uniform: [np.float64(2.52), np.float64(1.26), np.float64(0.8)]
