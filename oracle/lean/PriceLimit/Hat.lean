@@ -272,8 +272,8 @@ theorem abs_mean : ∫ z, |z| ∂γ = 2*(√(2*Real.pi))⁻¹ := by
   rw [gauss_dens]
   have h1 := integral_comp_abs (f := fun x => (√(2*Real.pi))⁻¹ * (x^(1:ℝ) *
     Real.exp (-(1/2)*x^(2:ℝ))))
-  rw [integral_const_mul (μ := volume.restrict (Ioi 0)), integral_rpow_mul_exp_neg_mul_rpow (by norm_num) (by norm_num)
-    (by norm_num)] at h1
+  rw [integral_const_mul (μ := volume.restrict (Ioi 0)),
+    integral_rpow_mul_exp_neg_mul_rpow (by norm_num) (by norm_num) (by norm_num)] at h1
   have h2 : ((1/2:ℝ)^(-((1:ℝ)+1)/2) * (1/2) * Real.Gamma ((1+1)/2)) = 1 := by
     norm_num [Real.Gamma_one, Real.rpow_neg_one]
   rw [h2, mul_one] at h1
@@ -414,7 +414,8 @@ theorem count_le (hd : 0 < d) (hb : 0 < b) (hr : 0 ≤ r)
       linarith
   have h1 := (Finset.card_le_card hsub).trans Finset.card_biUnion_le
   have h2 : (F.card : ℝ) ≤ ∑ _k ∈ Finset.range n, 7*A*(m*d)/√(b*d) :=
-    (Nat.cast_le.2 h1).trans (by push_cast; exact Finset.sum_le_sum fun k _ => count_one hd hb _ (h _))
+    (Nat.cast_le.2 h1).trans (by
+      push_cast; exact Finset.sum_le_sum fun k _ => count_one hd hb _ (h _))
   rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at h2
   have h0 : 0 ≤ 7*A*(m*d)/√(b*d) := (Nat.cast_nonneg _).trans (count_one hd hb 0 (h _))
   calc _ ≤ _ := h2

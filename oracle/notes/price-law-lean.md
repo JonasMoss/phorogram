@@ -233,20 +233,20 @@ Fix $s$ and let $s'\to0$ along a sequence with $A(s')\to\liminf_0A$. Then $n\to\
 | A1 to A3, the error $r$ | | 640 | | **Done**: `Thin`, `Sandwich` |
 | G and the limit | A2, A3, F, C | 765 | | **Done**: `Sure`, `Step`, `Limit`, `Main` |
 | A4, A5 | | 450 | medium | `Thin` has `exists_mrg`, `mrg_le_of`, `wid_mono`, `cub_mono` |
-| $h$, (1.1), (1.2), (Maximum), (Glue) | | 400 | low | `gaussLaw_sum`, `path_group`, `sig_indep`. `block_max` has only fourth moments, too weak for B3 |
-| B1, B2, B3 | (Glue), (Maximum) | 450 | medium | `Count/Entropy`, `Count/Bernstein` are for Poisson paths on $[0,1]$. Models only |
-| B | B1 to B3, (1.2) | 700 | **high** | `Count/Active`, `Count/Coding` as models |
+| $h$, (1.1), (1.2), (Maximum), (Glue) | | 819 | | **Done**: `Hat`, `Walk` |
+| B1, B2, B3 | (Glue), (Maximum) | 497 | | **Done**: `OneList`, `Wild` |
+| B | B1 to B3, (1.2) | 1017 | | **Done**: `Leaves`, `Lists`, `OneScale` |
 | C | B, (1.1), (1.2) | 350 | medium | |
 | $m_N$: measurable, integrable, $0\le m_N\le12e^{-x^2/2}$ | (2.2), (Maximum) | 100 | low | $m_N$ and $h$ are functions on $\mathbb R$, and $a_N(\rho)$ is an integral over $\mathbb R$ |
 | D | $m_N$, (1.1) | 300 | medium | Gaussian convolution, densities $\varphi_i$ |
 | E, (4.1) | (Maximum) | 450 | medium | `sig_indep`, `cell_pow`. `no_pin` as a model |
 | F | A4, A5, B, C, D, E | 500 | medium | |
 
-The first two numbers are real (the files have 1400 lines). The others are guesses, together 3700 lines. The formula $c_P=c^*\kappa_{\rm bin}$ is not included.
+The numbers of the parts that are done are real. The others are guesses. The formula $c_P=c^*\kappa_{\rm bin}$ is not included.
 
-*In parallel now:* A4 with A5; the facts on $h$ and walks; B1 and B2; E. After the facts on walks: B3, $m_N$, D and (4.1). C and F can start at once with their inputs as hypotheses, since `LemB`, `LemC`, `LemD`, `LemE` and `LemV` are definitions in [Blocks.lean](../lean/PriceLimit/Blocks.lean) and [Defs.lean](../lean/PriceLimit/Defs.lean).
+C and F can use their inputs as hypotheses, since `LemB`, `LemC`, `LemD`, `LemE` and `LemV` are definitions in [Blocks.lean](../lean/PriceLimit/Blocks.lean) and [Defs.lean](../lean/PriceLimit/Defs.lean).
 
-*The riskiest step* is Lemma B. The path outside the good event, the leaves of an arbitrary curve and the finite set of lists must fit together, and the levels are relative to $W(t_I)$. I expect no gap in the mathematics, but most of the bookkeeping is there.
+*Lemma B* was the riskiest step. It is proved exactly as stated in the contract, with the constants of section 3. In Lean the tree has no recursion: the leaf of a block is the largest interval of the tree that contains the block and has length times energy at most $\varrho^2$. So the next larger interval has product above $\varrho^2$, and that is all the count uses.
 
 ## 7. Points that were checked
 
@@ -260,8 +260,8 @@ The referee checked these points and found them correct. They are easy to lose i
 
 ## State and next steps
 
-* Done: the complete proof on the mesh with constants, the referee's report with its repairs, the contract, and in Lean A1 to A3, G and the limit.
-* Next: the open statements of section 8. The table in section 6 says which can be done now.
+* Done: the complete proof on the mesh with constants, the referee's report with its repairs, the contract, and in Lean A1 to A3, G, the limit, the facts on $h$ and walks, B1 to B3 and Lemma B.
+* Next: the open statements of section 8. These are A4, A5, C, D, E, (4.1), F and the facts on $m_N$.
 
 ## 8. The contract in Lean
 
@@ -269,10 +269,12 @@ The definitions are in [Defs.lean](../lean/PriceLimit/Defs.lean) (`mrg`, `zer`, 
 
 ```lean
 import PriceLimit.Main
-import PriceLimit.Blocks
+import PriceLimit.OneScale
 
 /-! Contract for Theorem P. Definitions are in PriceLimit/Defs.lean and PriceLimit/Blocks.lean.
-Proved: A1 (`exists_sep`), A2 (`lemA2`), A3 (`lemA3`), G (`lemG_of`), the limit (`priceLaw_of_two`).
+Proved: A1 (`exists_sep`), A2 (`lemA2`), A3 (`lemA3`), G (`lemG_of`), the limit (`priceLaw_of_two`),
+the facts on h and walks (Hat.lean, Walk.lean), B1 and B2 (OneList.lean), B3 (Wild.lean),
+Lemma B (`lemB` in OneScale.lean).
 All statements with sorry are open. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -313,74 +315,7 @@ theorem mrg_stable {d σ η N : ℝ} {Y Y' : Finset ℕ} {p q : ℕ} (hd : 0 < d
     (hp' : p ∈ Y') (hq' : q ∈ Y') (h : Close d (η*σ) Y Y') :
     |mrg (σ^3) d Y p q - mrg (σ^3) d Y' p q| ≤ 4*N^3*η*σ^3 := sorry
 
-/-! ### The function h, and walks -/
-
-theorem hat_nonneg (x : ℝ) : 0 ≤ hat x := sorry
-theorem hat_continuous : Continuous hat := sorry
-theorem hat_le_sq (x : ℝ) : hat x ≤ Real.exp (-x^2/2) := sorry
-theorem hat_le (x : ℝ) : hat x ≤ 2*Real.exp (-|x|) := sorry
-theorem hat_one : 1/7 < hat 1 := sorry
-theorem hat_lip (x y : ℝ) :
-    |hat x - hat y| ≤ |x-y| * Real.exp (1/2 + |x-y|)*Real.exp (-|x|) := sorry
-theorem hat_integrable : Integrable hat := sorry
-theorem hat_integral : ∫ x, hat x = 1 := sorry
-
-/-- (1.1): the mean does not change with the scale. -/
-theorem hat_walk {d : ℝ} {b : ℕ} (hd : 0 < d) (hb : 0 < b) (k : ℕ) (z : ℝ) :
-    ∑ i ∈ Finset.range k, ∫ g, √(b*d)*hat ((z + path d g (i*b))/√(b*d)) ∂gaussLaw =
-      √(k*b*d)*hat (z/√(k*b*d)) := sorry
-
-/-- (1.2), first part. -/
-theorem count_le {d A r : ℝ} {b m : ℕ} {e : ℕ → ℝ} (hd : 0 < d) (hb : 0 < b) (hr : 0 ≤ r)
-    (h : ∀ y, locT d b m (fun x => e x - y) ≤ A*(m*d)) :
-    (((Finset.range (m/b)).filter fun i => |e (i*b)| ≤ r*√(b*d)).card : ℝ) ≤
-      7*(r+1)*A*(m*d)/√(b*d) := sorry
-
-/-- (1.2), second part. -/
-theorem exp_sum_le {d A : ℝ} {b m : ℕ} {e : ℕ → ℝ} (hd : 0 < d) (hb : 0 < b)
-    (h : ∀ y, locT d b m (fun x => e x - y) ≤ A*(m*d)) :
-    ∑ i ∈ Finset.range (m/b), Real.exp (-(|e (i*b)| / √(b*d))) ≤ 25*A*(m*d)/√(b*d) := sorry
-
-/-- (Maximum). -/
-theorem path_max {d y : ℝ} {n : ℕ} (hd : 0 < d) (hn : 0 < n) (hy : 0 ≤ y) :
-    gaussLaw.real {g | ∃ k ≤ n, y < |path d g k|} ≤ 2*Real.exp (-y^2/(2*(n*d))) := sorry
-
-/-- (Glue). -/
-theorem gaussLaw_glue (n : ℕ) : (gaussLaw.prod gaussLaw).map
-    (fun w : (ℕ → ℝ) × (ℕ → ℝ) => fun l => if l < n then w.1 l else w.2 (l-n)) = gaussLaw :=
-  sorry
-
-/-! ### B1, B2, B3 -/
-
-/-- B1: one list. S is the set of blocks in the list, z k is the height at the start of block k. -/
-theorem one_list {b : ℕ} {B θ H : ℝ} {X : (ℕ → ℝ) → ℝ → ℝ} {z : ℕ → (ℕ → ℝ) → ℝ}
-    (hX : Measurable (Function.uncurry X)) (hdep : ∀ y, DependsOn (fun g => X g y) (Iio b))
-    (h0 : ∀ g y, 0 ≤ X g y) (hB : ∀ g y, X g y ≤ B) (hz : ∀ k, Measurable (z k))
-    (hzd : ∀ k, DependsOn (z k) (Iio (k*b))) (hθ : 0 < θ) (hθB : θ*B ≤ 1) (hH : 0 < H)
-    (S : Finset ℕ) :
-    gaussLaw.real {g | θ*B*(∑ k ∈ S, ∫ g', X g' (z k g) ∂gaussLaw) + H/θ <
-      |∑ k ∈ S, (X (shft (k*b) g) (z k g) - ∫ g', X g' (z k g) ∂gaussLaw)|} ≤
-        2*Real.exp (-H) := sorry
-
-/-- B2: the number of lists with at most n of M intervals and K levels. -/
-theorem lists_le (M n : ℕ) {K t : ℝ} (hK : 1 ≤ K) (ht : 0 < t) (ht1 : t ≤ 1) :
-    ∑ i ∈ Finset.range (n+1), (M.choose i : ℝ)*K^i ≤ (K/t)^n*Real.exp (M*t) := sorry
-
-/-- The k-th interval of 4^i b cells is wild. -/
-def Wild (d : ℝ) (b i : ℕ) (g : ℕ → ℝ) (k : ℕ) : Prop := ∃ x, k*(4^i*b) ≤ x ∧
-  x ≤ (k+1)*(4^i*b) ∧ 4*lgt (b*d)*√(4^i*b*d) < |path d g x - path d g (k*(4^i*b))|
-
-open Classical in
-/-- B3: wild intervals contain few blocks. -/
-theorem wild_le {d : ℝ} {b I M : ℕ} (hd : 0 < d) (hb : 0 < b) (hM : 0 < M)
-    (h1 : 1/4 ≤ 4^I*b*d) (h2 : 4^I*b*d < 1) :
-    gaussLaw.real {g | (M*4^I*b:ℕ)*d*(b*d) < ∑ i ∈ Finset.range (I+1),
-      (((Finset.range (M*4^(I-i))).filter (Wild d b i g)).card : ℝ)*4^i} ≤
-        2*Real.exp (-((M*4^I*b:ℕ)*d*(b*d)^2/(2*lgt (b*d)))) := sorry
-
 /-! ### B, C, D, E, (4.1), F -/
-
-theorem lemB {Λ : ℝ} (hΛ : 1 ≤ Λ) : LemB Λ := sorry
 
 theorem lemC {Λ : ℝ} (hΛ : 1 ≤ Λ) (hB : LemB Λ) : LemC Λ := sorry
 
