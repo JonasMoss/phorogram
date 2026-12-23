@@ -211,13 +211,13 @@ The number is monotone in $d_0$ and $\sigma$. So the statement holds for all sma
 
 *Order of the choices.* $e,\rho\in(0,1]$ and $\varepsilon>0$ are given. Choose $\Lambda$ and $Y$; then $a$ in (7.7); $b$ in (7.6); $h_0$ and $B$; $m$ in (7.5); then $\sigma$ and $d_0$; at last $\delta_0$. Each choice depends only on the ones before. "For small $\delta$" means $\delta\le\delta_0$, where $\delta_0$ may depend on all other constants, but not on $M$, $S$ or $J$.
 
-*Intervals.* Let $w$ be the least multiple of $4\delta$ with $w\ge\frac\rho{24}$, and $w'$ the least multiple of $2\delta$ with $w'\ge\frac\rho8$. Let $J_0=[x,x+w]$ with $x\in\frac w2\mathbb Z$ and $J=[x-w,x+2w]$. Let $T$ be the two intervals of length $w'$ next to $J$, and $T_+$ be $T$ with two more points at the right end of each part. Only those $J_0$ are used for which $T_+$ and $J$ lie in $[0,\ell]$. An isolated cluster of size at most $d_0\le\frac\rho{48}$ lies in one of these $J_0$, because it has distance at least $\rho$ from the ends, and $w+w'+2\delta<\rho$. Since $w<\rho$, there is at most one isolated cluster in $J_0$. There are at most $\frac{49}\rho\ell$ of these intervals.
+*Intervals.* Let $w$ be the least multiple of $4\delta$ with $w\ge\frac\rho{24}$, and $w'$ the least multiple of $2\delta$ with $w'\ge\frac\rho8$. Let $J_0=[x,x+w]$ with $x\in\frac w2\mathbb Z$ and $J=[x-w,x+2w]$. Let $T$ be the two intervals of length $w'$ next to $J$, and $T_+$ be $T$ with two more points at the right end of each part. Only those $J_0$ are used for which $T_+$ and $J$ lie in $[0,\ell]$. An isolated cluster of size at most $d_0\le\frac\rho{48}$ lies in one of these $J_0$, because it has distance at least $\rho$ from the ends, and $2w+w'+2\delta<\rho$. Since $w<\rho$, there is at most one isolated cluster in $J_0$. There are at most $\frac{49}\rho\ell$ of these intervals.
 
 Let $\psi=1$ on $J$, $\psi=0$ outside $J\cup T$, and linear on both parts of $T$. So $|\psi'|\le\frac8\rho$ and $\int\psi'^2=\frac2{w'}\le\frac{16}\rho$. For $\theta\in[-1,2]$ let $W^\theta=W+\theta\psi$ and let $v(\theta)$ be the least $F_*$ for $W^\theta$ over allowed chains, with the flags $\chi$ of $W^\theta$.
 
-*The exceptional event* $\mathcal X=\mathcal X(J)$ is the union of: $\mathcal L_\Lambda(n)$ of Lemma 2a for the unit intervals $[n,n+1]$ that meet $J\cup T$; a step of $W$ above $\delta^{1/4}$ at distance at most $\rho$ from $J$; an oscillation of $W$ over $J$ above $\delta^{-1/8}$. So
+*The exceptional event* $\mathcal X=\mathcal X(J)$ is the union of: $\mathcal L_\Lambda(n)$ of Lemma 2a for the unit intervals $[n,n+1]$ that meet $J\cup T_+$; a step of $W$ above $\delta^{1/4}$ at distance at most $\rho$ from $J$; an oscillation of $W$ over $J$ above $\delta^{-1/8}$. So
 $$\mathbb P(\mathcal X)\le Ke^{-c\Lambda^3}+\frac K\delta e^{-c\delta^{-1/2}}+Ke^{-c\delta^{-1/4}} .$$
-Outside $\mathcal X$ the following holds for all $\theta\in[-1,2]$ at once, since $|W^\theta-W|\le2$: the bins of an optimal chain for $W^\theta$ that meet $J\cup T$ are shorter than $\Lambda$, and the steps of $W^\theta$ near $J$ are at most $2\delta^{1/4}$.
+Outside $\mathcal X$ the following holds for all $\theta\in[-1,2]$ at once, since $|W^\theta-W|\le2$: the bins of an optimal chain for $W^\theta$ that meet $J\cup T_+$ are shorter than $\Lambda$, and the steps of $W^\theta$ near $J$ are at most $2\delta^{1/4}$.
 
 *The set $\Gamma$.* On $\mathcal X$ let $\Gamma=\emptyset$. Outside $\mathcal X$ let $\Gamma$ be the set of $\theta\in[0,1]$ for which the chosen optimal chain of $F_*$ for $W^\theta$ has in $J_0$ a cluster as in Lemma 9 with both outer slopes at most $Y$. By the rule for ties this is measurable in $(\theta,W)$, and so are the subsets of $\Gamma$ below.
 
@@ -234,7 +234,7 @@ By (5.1) the path minus the chord has a sign on each side of the cluster at dist
 
 **(7.3)** *Both signs negative.* Let $h\le h_0(b,\rho)$ and $d_0\le cb\rho^2h^2$. Call the cluster *regular at scale $h$* if on both sides the path first reaches the depth $h$ under the chord at a distance in $[bh^2,\frac{h^2}b]$. In this case
 $$v(\theta+h)\le v(\theta)-c\rho^2bh^2 .$$
-*Proof.* Let $h_0^2\le c\,b\rho$, so that $\frac{h^2}b\le\frac\rho{48}$ and all points below are in $J$, where $W^{\theta+h}=W^\theta+h$. Let $x_-,x_+$ be the distances of the first coarse points at which $W^\theta$ has reached the depth $h$. There $W^{\theta+h}$ is at the old chord, up to two steps and the change of the chord, so up to $5\delta^{1/4}$. Use these two points in place of the cluster. First suppose that $W^{\theta+h}$ is at the chord exactly. In the outer bins the slopes stay. The middle bin has the length $x_-+d+x_+$ and the rise $sx_-+\Delta+s'x_+$, where $\Delta$ is the rise over the old cluster. By convexity its square term is at most $s^2x_-+s'^2x_++\frac{\Delta^2}d$. The outer bins lose $s^2x_-+s'^2x_+$, and the bins of the old cluster cost at least $\frac{\Delta^2}d$ in squares, again by convexity. So the squares do not rise. (For $d=0$ there is no term $\Delta$.) No bound for the slopes inside the cluster is needed. The cubes of the outer bins fall by at least $\frac{\rho^2}{16}(x_-+x_+)$, and the new cube is at most $\frac{(x_-+x_++d)^3}{12}$, which is less than half of this for $h_0$ small. So the cost falls by at least $\frac{\rho^2}{16}bh^2$. *The two steps.* The three new bins have length at least $bh^2$, slopes at most $Y$ in the outer ones and rise at most $K_Y+\delta^{-1/8}$ in the middle one. So the error $5\delta^{1/4}$ of the heights changes the squares by at most $K_{Y,b,h}\delta^{1/4}(1+\delta^{-1/8})$. The new penalty and taxes are at most $K_{b,h}\Lambda\sqrt\delta$. Both tend to $0$ with $\delta$. $\square$
+*Proof.* Let $h_0^2\le c\,b\rho$, so that $\frac{h^2}b\le\frac\rho{48}$ and all points below are in $J$, where $W^{\theta+h}=W^\theta+h$. Let $x_-,x_+$ be the distances of the first coarse points at or after the first passage of the depth $h$. There $W^{\theta+h}$ is at the old chord, up to two steps and the change of the chord, so up to $5\delta^{1/4}$. Use these two points in place of the cluster. First suppose that $W^{\theta+h}$ is at the chord exactly. In the outer bins the slopes stay. The middle bin has the length $x_-+d+x_+$ and the rise $sx_-+\Delta+s'x_+$, where $\Delta$ is the rise over the old cluster. By convexity its square term is at most $s^2x_-+s'^2x_++\frac{\Delta^2}d$. The outer bins lose $s^2x_-+s'^2x_+$, and the bins of the old cluster cost at least $\frac{\Delta^2}d$ in squares, again by convexity. So the squares do not rise. (For $d=0$ there is no term $\Delta$.) No bound for the slopes inside the cluster is needed. The cubes of the outer bins fall by at least $\frac{\rho^2}{16}(x_-+x_+)$, and the new cube is at most $\frac{(x_-+x_++d)^3}{12}$, which is less than half of this for $h_0$ small. So the cost falls by at least $\frac{\rho^2}{16}bh^2$. *The two steps.* The three new bins have length at least $bh^2$, slopes at most $Y$ in the outer ones and rise at most $K_Y+\delta^{-1/8}$ in the middle one. So the error $5\delta^{1/4}$ of the heights changes the squares by at most $K_{Y,b,h}\delta^{1/4}(1+\delta^{-1/8})$. The new penalty and taxes are at most $K_{b,h}\Lambda\sqrt\delta$. Both tend to $0$ with $\delta$. $\square$
 
 For $\Gamma^+$ the same holds with $\theta-h$ in place of $\theta+h$.
 
@@ -490,7 +490,7 @@ Every stage ends with a theorem that is worth having alone. The files of a stage
 
 In earlier plans of this project the files became up to one and a half times as long. So I expect 14000 to 21000 lines. The version before the review said 13000 to 20000. New are Lemma P, the general statement of Lemma 11 and the explicit events.
 
-*The statements of stages 1 to 4 in Lean.* They were written in a file outside the repository and elaborate against `MeshExcess/UpperCost` and `MeshExcess/LowerWalk`, with `sorry` for all proofs. The choices made there:
+*The statements of stages 1 to 4 in Lean.* They are in [wip/phi-law-stages.lean](wip/phi-law-stages.lean), with `sorry` for all proofs, and elaborate against `MeshExcess/UpperCost` and `MeshExcess/LowerWalk`. The definitions are in `PhiFinite/Defs`. The choices made there:
 
 * Lengths are counted in cells, with $\eta=\delta^{3/2}$, `psum`, `baseCost`, `slope` and `prev` as they are. $\delta$ is a real number. The flags have the new condition for odd points.
 * A forbidden point has the site cost $1+F_*([0,\ell])$. The theorems of stage 3 allow every nonnegative site cost that vanishes at the even points, also one that depends on the path. So they cover forbidden sets.
@@ -500,9 +500,37 @@ In earlier plans of this project the files became up to one and a half times as 
 
 The deterministic statements of stage 3 (Lemma 1, (5.1) with the constants $\frac16$ and $32$) were tested on $720$ optimal chains with random site costs and also with large steps, and (2.2) on the $360$ of them with normal steps. All held.
 
+*Stage 4 in Lean.* Lemma 9 is proved, in `PhiFinite/Cluster*.lean`, with the four statements of the wip file: `flatCount_mono`, `flatCount_measurable`, `flat_clusters_site` and `flat_clusters_rare`. First `flat_clusters_site`, with a fixed site cost $b$. Then `flat_clusters_rare` by Fatou with $b=R1_S$, $R\to\infty$. The proof is that of section 7 with four simplifications.
+
+1. *All scales are regular.* In (7.6) take only what (7.3) needs: at some cell end at distance about $bh^2$ the depth is at most $h$, and at one at distance about $\frac{h^2}b$ it is at least $h$. A cluster fails this at one scale with relative probability at most $Kb^{3/2}$. The number of scales needed is $m=O(\frac1{c_1}\log\frac1{\varepsilon'})$ with $c_1=c(\rho)b$. So the relative probability that one of the $m$ scales fails is $O(\sqrt b\log\frac1{\varepsilon'})$, small for small $b$. There is no Markov inequality, no first passage and no strong Markov property.
+2. *No nested grids.* (7.5) is replaced by an induction over intervals: if for every $\theta\in\Gamma$ some interval of length $c_1h$ in $[\theta,\theta+3h]$ does not meet $\Gamma$, then an interval of length $L$ is cut into at most $\frac L{4h}+1$ pairs of intervals, each pair of total length $(4-c_1)h$. With scales chosen one after the other, $|\Gamma|\le(1-\frac{c_1}4)^m+\varepsilon'$. The scales need no fixed ratio.
+3. *No derivative of $v^\circ$.* In (7.4) one of $N$ equal pieces $[t,t+s]$ of $[\theta,\theta+h]$ has $v^\circ(t+s)-v^\circ(t)\le-ch\,s$. By concavity the difference quotients of $v^\circ-K_\rho\theta^2$ after $t+s$ are not larger. The gap is $[t+2s,t+3s]$.
+4. *Bad events do not depend on $\theta$.* On $J$ the paths $W^\theta$ and $W$ differ by a constant. So there is one event $\mathcal B(J)$ of $W$, with small probability, such that $|\Gamma|\le\varepsilon'$ outside it, for all $\theta$ at once. This replaces Fubini in (7.6) and (7.7). The change of density is done twice, once for each part of $T$. This gives a fourth root in place of the square root in (7.0).
+
+| File | Content | Section | Lines |
+|---|---|---|--:|
+| `ClusterCount` | the chain as a set of points, cut and paste, `flatCount_mono`, `flatCount_measurable` | 2 | 300 |
+| `ClusterShift` | the path with the height $\theta$ on $J$ (`lift`), the change of the law: $\mathbb P(A)^4\le e^{3/w'}\,\mathbb E\lvert\{\theta\in[0,1]:g^\theta\in A\}\rvert$, with $w'$ the length of one part of $T$ | 7, opening | 260 |
+| `ClusterGap` | gaps from a drop (`gap_of_drop`), gaps at many scales (`gap_cover`) | (7.4), (7.5) | 230 |
+| `ClusterConcave` | $v^\circ$, its concavity, and $v^\circ\le v\le v^\circ+\eta_\delta$ | (7.1) | 270 |
+| `ClusterMove` | the same chain at another height, and the new chain at a regular scale | (7.2), (7.3) | 400 |
+| `ClusterWalk` | the height of a walk that stays on one side | (7.6) | 430 |
+| `ClusterCell` | one coarse cell: oscillation and the walks on both sides | (7.6) | 530 |
+| `ClusterOpp` | opposite signs, from `increase_rare` | (7.7) | 170 |
+| `ClusterSign` | the signs of the path at a cluster, the drop at a regular scale | (5.1), (7.3) | 530 |
+| `ClusterGood`, `ClusterHere` | outside the bad event $\lvert\Gamma\rvert$ is small | (7.4) | 410 |
+| `ClusterBad` | the bad event is rare | (7.6), (7.7) | 260 |
+| `ClusterSum` | from one block to the number of clusters | (7.0) | 310 |
+| `ClusterConst` | the choice of the constants | conclusion | 540 |
+| `ClusterWall`, `ClusterMain` | the limit $R\to\infty$, Lemma 9 | | 210 |
+
+Stage 4 uses `stay_side` and `stay_end`, `increase_rare`, `one_side`, `mean_price` and `long_bin`. It does not use `knot_shape`.
+
+*Other proofs than in this note.* In `LongBin` the event of Lemma 2a is simpler: near $n$ the path moves by more than $c(m\Lambda)^2$ within the distance $m\Lambda$, for some $m\ge1$. In `Increase` the claim in (7.7) is proved without the scan. It is replaced by disjoint events, one for each $q$: the condition on the steps before $q$ holds, and the next $n_*$ values are at least $S_q-2a$.
+
 *Order and decisions.*
 
-* **Stages 1 to 4 first.** They are the least that is needed for Lemma 9, about 4100 lines. Stages 2 and 3 do not depend on each other. If stage 4 fails, only stages 1, 2, 3 and 7 keep their value, and the whole plan stops. So nothing else should be started before it, except stages 7 and 10.
+* **Stages 1 to 4 first.** (Done.) They are the least that is needed for Lemma 9, about 4100 lines. Stages 2 and 3 do not depend on each other. If stage 4 fails, only stages 1, 2, 3 and 7 keep their value, and the whole plan stops. So nothing else should be started before it, except stages 7 and 10.
 * **Stage 5** is the second risk. After it Corollary 10 is available and what remains is long but of a known kind. Here one can decide again whether the full Theorem H is worth another 7000 to 10000 lines. The referee remarks that slow variation of $\sqrt r(\varphi(r)-C)$ would be enough for the best density, but that it does not save work on this route.
 * **Stage 10** can be written at once with Propositions 4 and 5 as hypotheses. It fixes the two statements. It is cheap and shows that they are the right ones.
 * **Stage 7** is elementary and independent. It can fill gaps at any time.
