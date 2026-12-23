@@ -6,15 +6,18 @@ public import PhiFinite.Increase
 public import PhiFinite.ClusterMain
 public import PhiFinite.Corollary
 public import PhiFinite.LawBeta
+public import PhiFinite.LawFinal
 public import PhiFinite.LawMenu
 public import PhiFinite.LossOver
 public import PhiFinite.SlopesKinks
 
 /-! # The limit on fine meshes with finite chains
 
-Stages 1 to 7 and 10 of `oracle/notes/phi-law-finite.md`, section 10. The goal of all ten stages
-is the hypothesis `PhiLaw c` of the library `ScoreWeight`. Stage 9 has to prove `LocalLaw`, which
-is still a hypothesis here.
+The proof in `oracle/notes/phi-law-finite.md`, all ten stages of section 10. The main result is
+`phi_limit` (LawFinal): √r (φ(r) - C) tends to a constant `lawC`, and `lawC_pos`: it is positive.
+This is the hypothesis `PhiLaw c` of the library `ScoreWeight`, so its results on long menus of
+allowed knots hold without hypotheses: `menu_score_lower`, `menu_score_attains`,
+`menu_score_unique` and `menu_sample_sharp`.
 
 `stay_side` and `stay_end` (OneSide): a normal walk with small drift stays on one side of a line
 for J steps with probability of order (1+y)/√J. `increase_rare` (Increase): points of increase are
@@ -35,5 +38,12 @@ above a threshold.
 
 `slopes_agree` (Slopes): two partitions with nearly the least cost have nearly the same mean slopes.
 `kinks_agree` (SlopesKinks): the sum of the kinks per unit length is nearly the same on all fine
-meshes. `phi_law_of` (LawMain): `LocalLaw` and `KinksAgree` give `PhiLaw c` for some c > 0. The four
-theorems in LawMenu are the results on long menus with these two in place of `PhiLaw`. -/
+meshes. `phi_law_of` (LawMain): `LocalLaw` and `KinksAgree` give `PhiLaw c` for some c > 0.
+
+`round_set` (RoundSet), `bad_round` (BadRound): the price of moving the knots off forbidden points.
+`ends_small_all` (EndsSmall): the two ends of the interpolation between the meshes. `lev_bend`
+(LevOutside): for each size u the level of a window depends on the path outside only.
+`window_shape` (WedgeShape): the kink of a knot and the level of its window agree. `level_err`
+(LevelErr): the mean loss in a window is `gammaTwo` times the chance of passing the level.
+`window_sums` (SumsMain): the sum over the windows. `local_law` (SumsMain): halving the mesh costs
+`gammaTwo` times the mean kink, to first order. -/

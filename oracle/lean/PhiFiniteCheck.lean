@@ -106,7 +106,55 @@ open OracleCount.PhiFinite
 #print axioms pass_tail
 #print axioms pass_steep
 #print axioms loss_last
+#print axioms cost_price
+#print axioms cost_mono_e
+#print axioms cost_mono
+#print axioms cost_integrable
+#print axioms winMean_deriv
+#print axioms winMean_mem
+#print axioms winMean_mono
+#print axioms dgap_cost
+#print axioms knot_mass
+#print axioms move_mass
+#print axioms rest_sum
+#print axioms round_set
+#print axioms good_mono
+#print axioms good_count
+#print axioms bad_round
+#print axioms bad_kinks
+#print axioms ends_small
+#print axioms ends_small_all
+#print axioms move_even
+#print axioms move_fine
+#print axioms firm_apart
+#print axioms window_shape
+#print axioms lev_nonneg
+#print axioms lev_measurable
+#print axioms lev_bend
+#print axioms lev_win
+#print axioms levelKink_win
+#print axioms quiet_prob
+#print axioms under_count
+#print axioms level_err
+#print axioms ties_rare
+#print axioms firm_missing
+#print axioms level_means
+#print axioms kink_upper_of
+#print axioms kink_lower_of
+#print axioms sum_above_of
+#print axioms sum_below_of
+#print axioms window_sums
+#print axioms slope_law_of
+#print axioms local_law
+#print axioms phi_law
+#print axioms lawC_pos
+#print axioms phi_limit
+#print axioms menu_score_lower
+#print axioms menu_score_attains
+#print axioms menu_score_unique
+#print axioms menu_sample_sharp
 
-/-- `LocalLaw` is the only hypothesis left. -/
-example (h : LocalLaw) : ∃ c : ℝ, 0 < c ∧ OracleCount.ScoreWeight.PhiLaw c :=
-  phi_law_of h kinks_agree
+/-- The limit law, written out. -/
+example : 0 < lawC ∧ Filter.Tendsto
+    (fun r : ℝ => √r * (OracleCount.GridGeneral.phi r - OracleCount.SharpRisk.sharpC))
+    Filter.atTop (nhds lawC) := ⟨lawC_pos, phi_limit⟩
