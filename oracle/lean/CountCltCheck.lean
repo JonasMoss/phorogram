@@ -33,3 +33,12 @@ import CountClt
 #print axioms OracleCount.CLT.window_clt
 #print axioms OracleCount.CLT.covariance_bound
 #print axioms OracleCount.CLT.guard_tail
+#print axioms OracleCount.CLT.Sloped.h1
+#print axioms OracleCount.CLT.Sloped.exists_cont
+#print axioms OracleCount.CLT.sloped_of_contDiff
+#print axioms OracleCount.CLT.sloped_example
+#print axioms OracleCount.CLT.bin_step
+#print axioms OracleCount.CLT.split_gain
+#print axioms OracleCount.CLT.block_cut
+#print axioms OracleCount.CLT.wave_few
+#print axioms OracleCount.CLT.exists_windows

@@ -9,9 +9,12 @@ public import CountClt.IntervalMeas
 public import CountClt.Sorted
 public import CountClt.PoissonWindow
 public import CountClt.Envelope
+public import CountClt.Class
 public import CountClt.ShapeProb
+public import CountClt.BlockCut
 public import CountClt.WindowClt
 public import CountClt.Covariance
+public import CountClt.Wave
 
 /-! # Tools for the variance and the normal limit of the bin count
 
@@ -27,6 +30,8 @@ up-crossings of every curve in a window. `envelope` (Envelope): the number of bi
 partitions in a window has moments of the right order. `points_law` (PointsLaw), `near_start`
 (Unit), `right_band` and `left_band` (Band), `curve_prob` (OnePoint) and `shape_prob` (ShapeProb):
 an observation with the shape of `forced_knot` in each block, with positive probability.
-`HasCutter` (Cutter) is the statement that uses it. `guard_tail` (Guards), `window_clt`
-(WindowClt) and `covariance_bound` (Covariance): the tail of the guards, the normal limit over
-windows at a fixed sample size, and a lower bound for a variance. -/
+`Sloped` (Class) is the class of densities, and `block_cut` (BlockCut) gives a cut in each block
+with positive probability (`HasCutter` in Cutter). `guard_tail` (Guards), `window_clt` (WindowClt)
+and `covariance_bound` (Covariance): the tail of the guards, the normal limit over windows at a
+fixed sample size, and a lower bound for a variance. `wave_few` (Wave): a fast wave in the density
+of the data reduces the number of bins. -/

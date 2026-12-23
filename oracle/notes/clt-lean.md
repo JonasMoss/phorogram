@@ -1,6 +1,6 @@
 # The variance and the normal limit of the bin count in Lean: design
 
-**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). Formalized so far: the forced knot, the ballot lemmas, `efron_stein`, the glue lemma, `expected_points`, `defect_transfer`, `window_tv`, the problem on an interval with its additivity and measurability, `field_of_counts`, the window lemma `poisson_window`, the envelope of the count, the probability of the shape (`shape_prob`), the tail of the guards, the covariance bound, and the normal limit over windows at a fixed sample size (`window_clt`). The [contract](#12-the-lean-contract) elaborates with `sorry`.
+**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). Formalized so far: the forced knot, the ballot lemmas, `efron_stein`, the glue lemma, `expected_points`, `defect_transfer`, `window_tv`, the problem on an interval with its additivity and measurability, `field_of_counts`, the window lemma `poisson_window`, the envelope of the count, the probability of the shape (`shape_prob`), the class of densities, a cut in each block with positive probability (`block_cut`), the few bins for the wave (`wave_few`), the tail of the guards, the covariance bound, and the normal limit over windows at a fixed sample size (`window_clt`). The [contract](#12-the-lean-contract) elaborates with `sorry`.
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [variance-all.md](variance-all.md) = [A], [sharp-count-lean.md](sharp-count-lean.md) = [S], [referee report](../reviews/clt-lean-referee.md) = [Ref].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.
@@ -9,7 +9,7 @@ Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** 
 
 **Class.** A density $f$ on $[0,1]$ is *sloped* if $f>0$ on $[0,1]$ and there is $\Lambda$ such that $f$ or $-f$ satisfies
 $$\frac{y-x}\Lambda\le f(y)-f(x)\le\Lambda(y-x)\qquad(0\le x\le y\le1).$$
-No derivative is needed. The $C^1$ densities with $f>0$ and $f'\ne0$ on $[0,1]$ are in the class, by compactness.
+No derivative is needed. The $C^1$ densities with $f>0$ and $f'\ne0$ on $[0,1]$ are in the class, by compactness [L: `sloped_of_contDiff`].
 
 > **Theorem (`count_normal`).** Let $f$ be sloped, and let $m$ be the least or the greatest optimal count for $n$ independent observations. There are $c,C>0$ with $cn\le\operatorname{Var}m\le Cn$ for large $n$, and
 > $$\frac{m-\mathbb Em}{\operatorname{sd}(m)}\Rightarrow N(0,1).$$
@@ -152,15 +152,23 @@ Blocks have lengths in $[b,2b]$ global units, with $b>4R$.
 $$|z-z'|\le C_2(1+|t-t'|).\tag{4.2}$$
 $C_2$ does not depend on $R$ and $b$.
 
-**Lemma 4 (`block_cut`) [P].** Let $B_1$ be given. For suitable $R$ and $b$, depending on $B_1$ and $f$, and for $n\ge n_0$, on $G_j\cap{}$Guard the observation $\tau_j$ is a cut in block $j$.
+**Lemma 4 [L: `block_cut`].** Let $B_1$ be given. For suitable $R$ and $b$, depending on $B_1$ and $f$, and for $n\ge n_0$, on $G_j\cap{}$Guard the observation $\tau_j$ is a cut in block $j$.
 
-*Proof.* Let $[a,b')$ contain the block, and take a marked minimizer on it. By Lemma 1 it suffices to find a knot in $[2,R]$ and one in $[-R,-2]$, measured from $\tau_j$ in local units. Let a bin $[l,r]$ contain $[2,R]$. Test the midpoint $p$ of $[2,R]$, at distances $A_1,A_2\ge\frac{R-2}2$ from the ends of the bin. The chord at $p$ gives weight $\frac{A_2}{A_1+A_2}$ to $l$ and $\frac{A_1}{A_1+A_2}$ to $r$. So by (4.2) height minus chord is at most
-$$|d|\le C_2\frac{A_2(1+A_1)+A_1(1+A_2)}{A_1+A_2}\le C_2\bigl(1+2\min(A_1,A_2)\bigr).$$
-By (2.1) the split changes the noise by $+\frac{h\,d^2}{A_1A_2}$ and the bias by $-\frac{h\Delta^2}{A_1A_2}$, $h=A_1+A_2$, where $\Delta$ is the deviation of $\int\varphi$ from its chord. So it gains if $|d|<|\Delta|$. The mean of $\varphi$ on $[p,r]$ exceeds the one on $[l,p]$ by at least $\frac{A_1+A_2}2$. Hence $|\Delta|\ge\frac12A_1A_2$. As $\max(A_1,A_2)\ge\frac{R-2}2$, there is a gain for $R\ge C\,(C_2+1)$. $\square$
+*Proof.* Let $[a,b')$ contain the block, and take a marked minimizer on it. Let $C_2\ge0$ be the constant of (4.2), $m\ge1$, $m>4C_2$, and let $p$ be a point of the block.
+
+*No bin contains $p$ with both ends at distance $\ge m$ from $p$* [L: `split_gain`, `Ready.no_long`]. Let the ends $l,r$ have the distances $A_1,A_2\ge m$ from $p$, let $h=A_1+A_2$, and let $d_1,d_2$ be the increments of the path on $[l,p]$ and $[p,r]$. A split at $p$ changes the noise by $\frac{(A_2d_1-A_1d_2)^2}{A_1A_2h}$. It reduces the bias by at least $\frac{A_1A_2h}4$, since $\varphi$ or $-\varphi$ has slopes $\ge1$. By (4.2)
+$$|A_2d_1-A_1d_2|\le C_2(h+2A_1A_2)\le4C_2A_1A_2<mA_1A_2\le\tfrac12A_1A_2h .$$
+So the split gains, and the partition is not optimal.
+
+*Two knots.* So there is a knot at distance at most $m$ from $p$ [L: `Ready.exists_knot`]. Take $p$ at $\pm(2+m)$ from $\tau_j$. This gives a knot in $[2,R]$ and one in $[-R,-2]$ with $R=2+2m$. The block contains these points if $b>4R$.
+
+*The chain.* By (2.2) the marked cost is the cost of a chain through the heights of the path [L: `bin_step`]. A cheaper chain between the two knots gives a cheaper marked partition: put its marks between the two knots and keep the others [L: `Ready.cheapest`]. So the chain is a cheapest one, and Lemma 1 gives the knot $\tau_j$ with the left value. $\square$
 
 *Order of constants:* $M,C_1,\rho,\gamma,K$ (from $\Lambda$), $B_1$, then $C_2$, then $R$ and $b$, then $h$, $p_1$, $n_0$. No circle.
 
-*No bound on long bins is needed.* This is where the class helps: Lemma 5 of [V] and Lemma 2 of [H] are not used. The bound for $|\Delta|$ holds on every bin, long or short. It is not `chord_slope`, which asks for a nearly constant slope on the whole bin. It is new and short.
+*No bound on long bins is needed.* This is where the class helps: Lemma 5 of [V] and Lemma 2 of [H] are not used. The gain in the bias holds on every bin, long or short [L: `Steep.bias_split`]. It is not `chord_slope`, which asks for a nearly constant slope on the whole bin.
+
+*Values outside $[0,1]$.* In Lean `block_cut` asks for a continuous $f$ on $\mathbb R$. This is no restriction: every $f$ of the class agrees on $[0,1]$ with a continuous $g$, and the law and both counts are the same for $f$ and $g$ [L: `Sloped.exists_cont`].
 
 ## 5. Runs without a cut
 
@@ -314,7 +322,7 @@ Lévy's theorem [Mathlib: `TendstoInDistribution.of_tendsto_charFun`] gives the 
 
 ## 9. Lemma table for the target
 
-Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines against a guess of 1350, the forced knot 1048 against 900, 0a, 0b, 6a together 1926 against 1550, and 3c to 3f together 2083 against 1400. So the guesses are low, by a factor between 1.2 and 1.5. ∥ means: needs no other open lemma of the table.
+Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines against a guess of 1350, the forced knot 1048 against 900, 0a, 0b, 6a together 1926 against 1550, 3c to 3f together 2083 against 1400, 4a and 4b 743 against 600, and 13b 1676 against 900. So the guesses are low, by a factor between 1.2 and 1.9. ∥ means: needs no other open lemma of the table.
 
 | | Statement | From | Lines | Risk | Needs | |
 |---|---|---|---:|---|---|---|
@@ -327,31 +335,31 @@ Lines are guesses [G] unless the lemma is done. The first lemmas cost 1397 lines
 | 0a | Marked closure on $[a,b)$, any configuration size, `winLo_eq`, additivity at a common knot | `Marked`, `Closure` | **done, 1017** (guess 700) | | | |
 | 0b | `win_measurable` for the field of the interval | `AlmostSure/Measurable` | **done, 172** (guess 350) | | | |
 | 6a | `poisson_window` (5.1): every curve, any law, all moments | `Envelope`, `Window` | **done, 737** (guess 500) | | | |
-| 0c | The class: `Sloped.h1`, continuous extension, `sloped_of_contDiff`, example | `H1Counts/Public` | 150 | low | | ∥ |
+| 0c | The class: `Sloped.h1`, continuous extension, `sloped_of_contDiff`, example | `H1Counts/Public` | **done, 153** (guess 150) | | | |
 | 3b | Lemma 3b `field_of_counts` | new | **done, 106** | | | |
 | 3c | The bridge `move_law`, `points_law` | `Count/Splitting` | **done, 140** (guess 200) | | | |
 | 3d | `zone_follow` | | **not needed**, see 4.2 | | | |
 | 3e | Near part: cone from the ballot lemma, both sides (`Unit`, first part of `Band`) | new | **done, 921** (guess 400) | | | |
 | 3f | Far part, bands, the event is measurable, `curve_prob`, `shape_prob` | `TubeProb` | **done, 1022** (guess 600) | | | |
-| 4a | Split at the midpoint of a long bin, $\lvert\Delta\rvert\ge\frac12A_1A_2$ | `fitLoss_split` | 150 | low | | ∥ |
-| 4b | From `winCost` to `chainCost` (2.2), `block_cut` | `H1Counts/Force` | 450 | medium | 4a | |
+| 4a | A split of a long bin gains (`split_gain`, `Ready.no_long`) | `Steep.bias_split` | **done, with 4b** (guess 150) | | | |
+| 4b | From `winCost` to `chainCost` (2.2), `block_cut` | `H1Counts/Force` | **done, 743 with 4a** (guess 450) | | | |
 | 5a | Guard tail, for a law with drift (`guard_tail`) | `Guards` | **done, 457** (guess 200) | | | |
-| 5b | `run_prob` | `field_iIndep` | 400 | medium | (with `HasCutter` as hypothesis) | ∥ |
+| 5b | `run_prob` | `field_iIndep` | 400 | medium |  | ∥ |
 | 6b | Envelope, Lemma 6 (`envelope`, `envelope_row`) | `Charge` | **done, 1033** (guess 600) | | | |
 | 8' | `defect_variance`, moments of $D$ | new | 700 | medium | 5b, 6b | |
 | M2 | `variance_upper` | | 150 | low | 8' | |
 | 13a | Covariance bound (7.1) for general waves (`covariance_bound`) | new | **done, 344** (guess 250) | | | |
-| 13b | Few bins for the wave, step 2 | new | 900 | **medium to high** | | ∥ |
+| 13b | Few bins for the wave, step 2 (`wave_few`) | new | **done, 1676** (guess 900) | | | |
 | 13c | Steps 1 and 3, `variance_lower` | | 550 | medium | 5b, 6b, 8', 13a, 13b | |
 | 14a | Inversion (8.2) for the mixture (`inversion`) | `SharpRisk/Weak` | **done, 115** (guess 200) | | | |
 | 14b | `window_clt` | Mathlib | **done, 1542** (guess 500) | | | |
 | 15 | `count_normal`, cdf form | Mathlib | 400 | low | M2, 13c, 14b | |
 
-**Open: about 3850 lines** [G] (0c, 4a, 4b, 5b, 8', M2, 13b, 13c, 15), or 5000 with the overrun so far.
+**Open: about 2200 lines** [G] (5b, 8', M2, 13c, 15), or 3300 with an overrun by the factor 1.5.
 
-**Order.** Critical path: 4a, 4b, then 8', then 13c, then 15. The statement of Lemma 4 is `HasCutter f` in `CountClt/Cutter`. So 5b, 8' and M2 can be written now with this hypothesis. 13b does not use it either.
+**Order.** Critical path: 5b, then 8', then 13c, then 15. M2 follows from 8'. Lemma 4 is done (`block_cut`), so the hypothesis `HasCutter f` can be removed everywhere.
 
-**Riskiest.** 13b, because it has six powers of $S$ and two events per half wave. It has no open mathematical question.
+**Riskiest.** 8' and 13c, since they join many parts. They have no open mathematical question.
 
 **Not needed any more for the target:** the old lines 11, 12a to 12d and 12 (about 3200 lines), and the 500 lines for a localization at fixed $n$.
 
@@ -452,7 +460,7 @@ By (8.4) $\limsup_n|\sigma_n-\sqrt{v_L/L}|\le\sqrt{C_f/L}$ for every $L$. So $\s
 
 ## 12. The Lean contract
 
-The code below elaborated with the only warnings that declarations use `sorry`. It imports the lemmas that are done (`CountClt`), so their statements are not repeated. The problem on an interval (`winCost` to `Splits.add`) is one of these: see `CountClt/Interval`, `Splits`, `IntervalMeas`. `win_measurable` has the extra hypothesis `0 < n`, and `winLo_eq` needs `Continuous f` and no condition on the sample. The interface of Lemma 4 is in `CountClt/Cutter`. `defect_variance` has now the hypothesis `Continuous f`, since `envelope` needs it. `count_normal` is the main target.
+The code below elaborated with the only warnings that declarations use `sorry`. It imports the lemmas that are done (`CountClt`), so their statements are not repeated. The problem on an interval (`winCost` to `Splits.add`) is one of these: see `CountClt/Interval`, `Splits`, `IntervalMeas`. `win_measurable` has the extra hypothesis `0 < n`, and `winLo_eq` needs `Continuous f` and no condition on the sample. The class is in `CountClt/Class`, and Lemma 4 in `CountClt/BlockCut` with its interface in `CountClt/Cutter`. `defect_variance` has now the hypothesis `Continuous f`, since `envelope` needs it. `count_normal` is the main target.
 
 ```lean
 import CountClt
@@ -472,27 +480,8 @@ open GeneralPilot OracleCount.AlmostSure
 
 /-! ## Class and final theorems -/
 
-/-- f increases on [0,1] with slopes between 1/Λ and Λ. -/
-def SlopeIn (Λ : ℝ) (f : ℝ → ℝ) : Prop :=
-  ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → (y - x)/Λ ≤ f y - f x ∧ f y - f x ≤ Λ*(y - x)
-
-/-- A positive density on [0,1], increasing or decreasing with slopes between two positive
-bounds. No derivative is needed. -/
-structure Sloped (f : ℝ → ℝ) : Prop where
-  pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x
-  slope : ∃ Λ : ℝ, 0 < Λ ∧ (SlopeIn Λ f ∨ SlopeIn Λ fun x => -f x)
-  mass : (∫ x in (0:ℝ)..1, f x) = 1
-
-/-- The C¹ densities with f > 0 and f' ≠ 0 on [0,1] are in the class. -/
-theorem sloped_of_contDiff {f : ℝ → ℝ} (hf : ContDiff ℝ 1 f) (h0 : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x)
-    (h1 : ∀ x ∈ Icc (0:ℝ) 1, deriv f x ≠ 0) (hm : (∫ x in (0:ℝ)..1, f x) = 1) : Sloped f := sorry
-
-/-- The class is not empty. -/
-example : Sloped fun x => 1/2 + x := sorry
-
-theorem Sloped.h1 {f : ℝ → ℝ} (h : Sloped f) : H1Density f := sorry
-
-instance {f : ℝ → ℝ} [h : Fact (Sloped f)] : IsProbabilityMeasure (densLaw f) := h.out.h1.prob
+/-! `SlopeIn`, `Sloped`, `Sloped.h1`, the instance for `densLaw f` and `sloped_of_contDiff` are in
+`CountClt/Class`. -/
 
 /-- `count` is one of the two extreme counts. -/
 def IsExtreme (count : (ℝ → ℝ) → ∀ n : ℕ, (Fin n → ℝ) → ℝ) : Prop :=
@@ -527,10 +516,8 @@ theorem count_clt : ∃ v : ℝ≥0, 0 < v ∧ ∀ f, Sloped f → ContDiff ℝ 
 /-! ## Localization, Poisson model -/
 
 /-! `noise` and `Guard` are in `CountClt/Guards`, `IsBlock`, `Cutter` and `HasCutter` in
-`CountClt/Cutter`. The probability of the shape is `shape_prob` in `CountClt/ShapeProb`. -/
-
-/-- **Lemma 4.** -/
-theorem block_cut {f : ℝ → ℝ} (h : Sloped f) (hf : Continuous f) : HasCutter f := sorry
+`CountClt/Cutter`. The probability of the shape is `shape_prob` in `CountClt/ShapeProb`, and
+Lemma 4 is `block_cut` in `CountClt/BlockCut`. -/
 
 /-- W has the counts of the Poisson sample with law μ and mean size n. -/
 def HasCounts {Ω : Type*} [MeasurableSpace Ω] (Q : Measure Ω) (W : Ω → Batch) (μ : Measure ℝ)

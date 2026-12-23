@@ -24,7 +24,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Lean: order of the variance and the normal limit of the standardized count ([clt-lean.md](clt-lean.md), table in section 9). Three agents: 3c to 4b (the shape), 14a, 14b, 13a, 5a (inversion, covariance, guards), 6b (envelope) | `oracle/lean/CountClt` |
+| Lean: order of the variance and the normal limit of the standardized count ([clt-lean.md](clt-lean.md), table in section 9). Done: the common cut (`block_cut`), the envelope, the CLT over windows, the wave (`wave_few`). Three agents: 5b, 8', M2 (upper bound), 13c (lower bound), 15 (assembly) | `oracle/lean/CountClt` |
 | Lean: the limit of $s^{-5/6}(P(s)-C)$ ([price-law-lean.md](price-law-lean.md)). The end of the proof is done (`priceLaw_of_two` in `PriceLimit/Main.lean`: the limit from Lemmas C and F and a bound for $a_N$). Two agents: walks, B, C (first), blocks, E, F (second). Contract in section 8 of the note | `oracle/lean/PriceLimit` |
 | Lean: the upper bound for the number of bins within a tolerance $\tau\ll n^{-2/3}$ ([tolerance-general.md](tolerance-general.md), (U)) | `oracle/lean/Tolerance` |
 
