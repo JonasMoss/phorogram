@@ -120,3 +120,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "Tolerance"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Uniform"
+srcDir = "oracle/lean"
