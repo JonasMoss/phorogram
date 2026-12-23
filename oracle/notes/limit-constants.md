@@ -25,10 +25,10 @@ Both constants have a formula.
 | Theorem H, lower half: $\liminf\ge2\gamma\beta$ | proved here, given the uniqueness |
 | Theorem H, upper half: $\limsup\le2\gamma\beta$ | proved here, given the uniqueness and section 4 of [mesh-excess.md](mesh-excess.md) with the changes listed in section 9 |
 | $\gamma=-\zeta(\frac12)/\sqrt{2\pi}$ | quoted from memory (Asmussen, Glynn, Pitman 1995). Not used |
-| Corollaries for menus, budgets and tolerances (section 14) | proved here, given Theorems P and H. Refereed. Corollaries B and C are in Lean with the limit of Theorem P as hypothesis ([PriceLaw](../lean/PriceLaw.lean)). All limits are taken after $n\to\infty$ |
+| Corollaries for menus, budgets and tolerances (section 14) | proved here, given Theorems P and H. Refereed. Corollaries B and C are in Lean without hypothesis (`few_bins` in [PriceLimit](../lean/PriceLimit.lean)). All limits are taken after $n\to\infty$ |
 | Values $c^*\approx1.57$, $\kappa_{\rm bin}\approx0.54\pm0.03$, $c_P\approx0.84\pm0.05$, $c_H\approx0.15$ | numerical. The errors contain a guess for an extrapolation. The last value is rough |
 
-Everything is on paper. In Lean are only Corollary A, 1 to 3, with (H) as hypothesis, Corollaries B and C with the limit of Theorem P as hypothesis, and the last part of a proof of Theorem P ([plan](price-law-lean.md)). The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. The repairs R1 to R10 of the report are included. In a second reading it checked the repairs, section 6.1, section 14 and section 15.1 and found them correct. Its changes S1 to S5 and S7 are included. Lemmas 6 and 7 now have a new proof. The idea is from the second reading. A later agent [refereed](../reviews/price-law-referee.md) the written form, (4.1) and the [plan for Lean](price-law-lean.md), and found them correct. Section 15.2 was not checked. No human has read this note.
+In Lean are Theorem P (`exists_priceLaw` in [PriceLimit](../lean/PriceLimit.lean), [proof](price-law-lean.md)), Corollaries B and C (`few_bins`), and Corollary A, 1 to 3, with (H) as hypothesis. The rest is on paper. The author has checked it once (section 12). A second agent read sections 2 to 8 step by step, recomputed the exponents and found no error. It did not check (9.1) against section 4 of mesh-excess.md. A third agent has [refereed it](../reviews/limit-constants-referee.md): both theorems are correct. The repairs R1 to R10 of the report are included. In a second reading it checked the repairs, section 6.1, section 14 and section 15.1 and found them correct. Its changes S1 to S5 and S7 are included. Lemmas 6 and 7 now have a new proof. The idea is from the second reading. A later agent [refereed](../reviews/price-law-referee.md) the written form, (4.1) and the [plan for Lean](price-law-lean.md), and found them correct. Section 15.2 was not checked. No human has read this note.
 
 **Consequences** (section 14). Hypothesis (H) of [menu-plan.md](menu-plan.md) and `ScoreWeight` holds with $c=c_H$. So the score weight is the best density of a long menu, with excess $c_HJ^{3/2}\lambda^{-1/2}$. If $Q<\infty$, then $\lambda^5(G(\lambda)-G(\infty))\to\frac{5^5}{6^6}c_P^6Q^6$, and the least number of bins within $\delta n^{-2/3}$ of the oracle is about $5\cdot6^{-6/5}(c_PQ)^{6/5}\delta^{-1/5}n^{1/3}$ for small $\delta$. In all of them $n\to\infty$ comes first. They say nothing for a fixed sample size.
 
@@ -427,14 +427,13 @@ Points where I tried to break it.
 ## 13. What remains open
 
 * A second reader for section 15.2.
-* Theorem P in Lean: the open statements in section 8 of the [plan for Lean](price-law-lean.md). The end of the proof is in Lean, with Lemmas C and F of the plan as hypotheses.
 * Rates of convergence. The heuristic next term in H is of relative order $r^{-1/8}$. For P the candidate is the isolated contacts of section 10: a positive term of order $s^{1/6}$ times their number per unit length, which still grows in the range of the simulation.
 * Good values of $\beta$ and $c_H$, and better ones of $\kappa_{\rm bin}$ and $c_P$.
 * M10 of menu-plan.md, where $G/T\to\infty$ together with $n$. Theorem H does not give it.
 
 ## 14. Corollaries
 
-$f\in H^1[0,1]$ is a density that is not uniform, $T=n^{1/3}$ and $O=C\int(f|f'|)^{2/3}$. The referee read this section in the second reading and confirms it. The gap S4 in part 4 of Corollary A is closed here. Corollaries B and C are in Lean with the limit of Theorem P as hypothesis: `few_limit`, `few_shape` and `needed_limit` in [PriceLaw](../lean/PriceLaw.lean).
+$f\in H^1[0,1]$ is a density that is not uniform, $T=n^{1/3}$ and $O=C\int(f|f'|)^{2/3}$. The referee read this section in the second reading and confirms it. The gap S4 in part 4 of Corollary A is closed here. Corollaries B and C are in Lean: `few_bins` in [PriceLimit](../lean/PriceLimit.lean).
 
 ### 14.1 The best long menu
 
@@ -492,7 +491,7 @@ With $c_P\approx0.84\pm0.05$ the constant is $(0.47\pm0.04)\,Q^{6/5}$. If $Q=\in
 
 ## 15. What Lean would need
 
-Theorems P and H are not in Lean. In Lean are the *orders* (`priceP_order`, `mesh_excess_order`), Corollary A, 1 to 3, with (H) as hypothesis, and Corollaries B and C with `PriceLaw c` as hypothesis. The uniqueness of the ground state is not in Lean. It needs a Brownian path on the line, closed random sets and an almost sure statement. Mathlib has the definition of a Brownian motion here (`IsBrownianReal`), but I found no proof that one exists.
+Theorem P is in Lean (`exists_priceLaw`), with Corollaries B and C (`few_bins`). Theorem H is not. In Lean are also the *orders* (`priceP_order`, `mesh_excess_order`) and Corollary A, 1 to 3, with (H) as hypothesis. The uniqueness of the ground state is not in Lean. It needs a Brownian path on the line, closed random sets and an almost sure statement. Mathlib has the definition of a Brownian motion here (`IsBrownianReal`), but I found no proof that one exists.
 
 The line numbers below are guesses for finished Lean. The plan for `Budget` guessed 3200 lines, and the folder has 7339. I have tried to include such a factor.
 
@@ -500,14 +499,14 @@ The line numbers below are guesses for finished Lean. The plan for `Budget` gues
 
 Section 6.1 avoids the ground state, the local limit, and any compactness. It does not even need uniqueness of the local time along subsequences. The same curve serves for both prices, so its unknown local time cancels. Rigidity is not needed either. All statements are about finite Gaussian chains.
 
-The complete proof on a fixed mesh, with a table of lemmas, is in [price-law-lean.md](price-law-lean.md). Its estimate is about 4800 lines. The riskiest part is the bound for one scale, the analogue of Lemma 2. It differs from this note in the following points.
+The complete proof on a fixed mesh, with a table of lemmas, is in [price-law-lean.md](price-law-lean.md). It is now in Lean, in about 8400 lines. The riskiest part is the bound for one scale, the analogue of Lemma 2. It differs from this note in the following points.
 
 * *Two meshes.* On a mesh of width $d$ the constant of the blocks depends on $d/\sigma$. If both prices use the same mesh, they have the constants $a_N(d/\sigma)$ and $a_N(d/\sigma')$. Then one must also show that $a_N(\rho)$ has a limit as $\rho\to0$. The plan avoids this. It takes $s=n^3s'$, the mesh $d$ for $s'$ and the mesh $nd$ for $s$. The two constants are then the same number. Other pairs of prices follow, since $P$ is increasing.
 * *Lemmas 6 and 7.* Only the comparison of $m_N$ with a multiple of $h$ is needed, not the limit $c^*$.
 * *No Lemma 4 and no moments.* The work is on $[0,\ell]$ directly. $\ell\to\infty$ comes first, for a fixed mesh and fixed prices. So there are finitely many scales, and each fails with a probability that tends to $0$. The levels are taken relative to the path at the start of a leaf.
 * *No Freedman inequality.* The functionals are nonnegative and bounded, and an elementary exponential bound is enough.
 
-The hypothesis `PriceLaw c` and Corollaries B and C are done, in [PriceLaw](../lean/PriceLaw.lean). Corollary A, part 4, would need about 200 lines.
+Theorem P and Corollaries B and C are done, in [PriceLimit](../lean/PriceLimit.lean) and [PriceLaw](../lean/PriceLaw.lean). Corollary A, part 4, would need about 200 lines.
 
 ### 15.2 The lower half of Theorem H: rigidity can replace the ground state
 

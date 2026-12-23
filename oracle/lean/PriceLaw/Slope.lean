@@ -20,7 +20,8 @@ open Budget
 
 variable {φ : ℝ → ℝ} {c p s ε : ℝ}
 
-/-- The cost of a small price per bin has an exact asymptotic order. Not proved. -/
+/-- The cost of a small price per bin has an exact asymptotic order. The library
+`PriceLimit` proves this for some c > 0. -/
 def PriceLaw (c : ℝ) : Prop :=
   Tendsto (fun s : ℝ => s^(-(5/6):ℝ) * (priceP s - SharpRisk.sharpC)) (𝓝[>] 0) (𝓝 c)
 

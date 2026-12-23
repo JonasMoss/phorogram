@@ -1,8 +1,8 @@
-# Theorem P in Lean: a plan
+# Theorem P in Lean
 
-Goal: `∃ c, PriceLaw c`, with `PriceLaw` from [Slope.lean](../lean/PriceLaw/Slope.lean): $A(s)=s^{-5/6}(P(s)-C)\to c$ as $s\to0+$. Corollaries B and C are already in Lean with this hypothesis. The proof is section 6.1 of [limit-constants.md](limit-constants.md) on a fixed mesh, with sums only. There are no stochastic integrals, no local times, no moments of suprema and no measurable choice of a curve.
+**Theorem P is proved in Lean**, without hypotheses: `exists_priceLaw : ∃ c, 0 < c ∧ PriceLaw c` in [Law.lean](../lean/PriceLimit/Law.lean), with `PriceLaw` from [Slope.lean](../lean/PriceLaw/Slope.lean): $A(s)=s^{-5/6}(P(s)-C)\to c$ as $s\to0+$. Corollaries B and C are in Lean with `PriceLaw c` as hypothesis, so they now hold for this $c$. The proof is section 6.1 of [limit-constants.md](limit-constants.md) on a fixed mesh, with sums only. There are no stochastic integrals, no local times, no moments of suprema and no measurable choice of a curve.
 
-**Status.** Proof on paper by one agent. A second agent [refereed it](../reviews/price-law-referee.md): the proof is correct. The repairs E1 to E3 and the points L1 to L10 of the report are included. The deterministic Lemmas A1, A4, A5 and the choice of $n$ in section 5 were also tested by a program on random examples, with no violation. No human has read it. In Lean, without `sorry`: A1 to A3, Lemma G and the limit, from Lemma C, Lemma F and a bound for the constants $a_N(\rho)$ as hypotheses (`priceLaw_of_two` in [Main.lean](../lean/PriceLimit/Main.lean)). The other statements are elaborated in Lean, but not proved. They are the contract in section 8.
+**Status.** Proof on paper by one agent. A second agent [refereed it](../reviews/price-law-referee.md): the proof is correct. The repairs E1 to E3 and the points L1 to L10 of the report are included. The deterministic Lemmas A1, A4, A5 and the choice of $n$ in section 5 were also tested by a program on random examples, with no violation. No human has read it. In Lean all of it is proved, without `sorry` and with the standard axioms only. Check with `lake env lean oracle/lean/PriceLimitCheck.lean`. The value of $c$ is not computed in Lean.
 
 **Lengths in Lean (L3).** All lengths are numbers of cells: $\sigma$ has $pj$ cells, $J'$ has $Npj$, $J$ has $RNpj$, and a tree interval has $4^iRNpj$. So divisibility is part of the notation. The number $m$ of cells runs through the multiples of some $D$.
 
@@ -226,27 +226,30 @@ So $\bar s=n^3s'$ satisfies $s\le\bar s\le(1+\frac1Q)^3s\le s_0$. $P$ is increas
 $$A(s)\le\Bigl(\frac{\bar s}s\Bigr)^{5/6}A(\bar s)\le\Bigl(1+\frac1Q\Bigr)^{5/2}\Bigl[\bigl(1+n^{-5/2}\bigr)A(s')+\varepsilon\Bigr].$$
 Fix $s$ and let $s'\to0$ along a sequence with $A(s')\to\liminf_0A$. Then $n\to\infty$. So $A(s)\le(1+\frac1Q)^{5/2}(\liminf_0A+\varepsilon)$ for all $s\le s_0(\varepsilon,Q)/8$. Therefore $\limsup_0A\le(1+\frac1Q)^{5/2}(\liminf_0A+\varepsilon)$ for all $Q$ and $\varepsilon$. By `priceP_order` $A$ is bounded on $(0,1]$. So $A$ converges. The limit is positive by `PriceLaw.pos`. $\square$
 
-## 6. Lemmas, lines and risk
+## 6. Lemmas and files
 
-| Part | Needs | Lines | Risk | State, and what is in `oracle/lean` |
-|---|---|--:|---|---|
-| A1 to A3, the error $r$ | | 640 | | **Done**: `Thin`, `Sandwich` |
-| G and the limit | A2, A3, F, C | 765 | | **Done**: `Sure`, `Step`, `Limit`, `Main` |
-| A4, A5 | | 450 | medium | `Thin` has `exists_mrg`, `mrg_le_of`, `wid_mono`, `cub_mono` |
-| $h$, (1.1), (1.2), (Maximum), (Glue) | | 819 | | **Done**: `Hat`, `Walk` |
-| B1, B2, B3 | (Glue), (Maximum) | 497 | | **Done**: `OneList`, `Wild` |
-| B | B1 to B3, (1.2) | 1017 | | **Done**: `Leaves`, `Lists`, `OneScale` |
-| C | B, (1.1), (1.2) | 350 | medium | |
-| $m_N$: measurable, integrable, $0\le m_N\le12e^{-x^2/2}$ | (2.2), (Maximum) | 100 | low | $m_N$ and $h$ are functions on $\mathbb R$, and $a_N(\rho)$ is an integral over $\mathbb R$ |
-| D | $m_N$, (1.1) | 300 | medium | Gaussian convolution, densities $\varphi_i$ |
-| E, (4.1) | (Maximum) | 450 | medium | `sig_indep`, `cell_pow`. `no_pin` as a model |
-| F | A4, A5, B, C, D, E | 500 | medium | |
+All files are in `oracle/lean/PriceLimit`. The definitions are in `Defs` and `Blocks` (241 lines).
 
-The numbers of the parts that are done are real. The others are guesses. The formula $c_P=c^*\kappa_{\rm bin}$ is not included.
+| Part | Needs | Files | Lines |
+|---|---|---|--:|
+| A1 to A3, the error $r$ | | `Thin`, `Sandwich` | 640 |
+| A4, A5 | | `BinCount`, `CutBlocks`, `Stable` | 830 |
+| $h$, (1.1), (1.2), (Maximum), (Glue) | | `Hat`, `Walk` | 819 |
+| B1, B2, B3 | (Glue), (Maximum) | `OneList`, `Wild` | 497 |
+| B | B1 to B3, (1.2) | `Leaves`, `Lists`, `OneScale` | 1017 |
+| C | B, (1.1), (1.2) | `OneStep`, `Chain` | 775 |
+| D, with the facts on $m_N$ | (1.1), (4.1), (Maximum) | `MeanContact`, `MeanContactScale`, `MeanContactD` | 691 |
+| E | (Glue), (Maximum) | `Contacts`, `Escape`, `Constant` | 751 |
+| (4.1) | (Maximum) | `VisitMean` | 299 |
+| F | A4, A5, B, C, D, E, (4.1) | `LocalX`, `Reduce`, `AllCurves` | 1014 |
+| G and the limit | A2, A3, C, F | `Sure`, `Step`, `Limit`, `Main` | 765 |
+| Theorem P | all | `Law` | 23 |
 
-C and F can use their inputs as hypotheses, since `LemB`, `LemC`, `LemD`, `LemE` and `LemV` are definitions in [Blocks.lean](../lean/PriceLimit/Blocks.lean) and [Defs.lean](../lean/PriceLimit/Defs.lean).
+Together about 8400 lines. The formula $c_P=c^*\kappa_{\rm bin}$ is not included.
 
-*Lemma B* was the riskiest step. It is proved exactly as stated in the contract, with the constants of section 3. In Lean the tree has no recursion: the leaf of a block is the largest interval of the tree that contains the block and has length times energy at most $\varrho^2$. So the next larger interval has product above $\varrho^2$, and that is all the count uses.
+*Lemma B* was the riskiest step. It is proved exactly as stated, with the constants of section 3. In Lean the tree has no recursion: the leaf of a block is the largest interval of the tree that contains the block and has length times energy at most $\varrho^2$. So the next larger interval has product above $\varrho^2$, and that is all the count uses.
+
+*Lemma F* is cut into three steps. `LocalX` shows that $X^M$, $X^V$ and $X^E$ satisfy the conditions of Lemma B, and compares the fine and the coarse contacts in one block. `one_path` in `Reduce` is the sum over the blocks for one path and one curve, with the error `errF`. `AllCurves` chooses the parameters. Lemma B is used with the one constant $B=40+\sqrt RN^{5/2}$ for the three functionals. The bound for $\rho$ is part of the number $p_0$ of Lemma E.
 
 ## 7. Points that were checked
 
@@ -260,99 +263,31 @@ The referee checked these points and found them correct. They are easy to lose i
 
 ## State and next steps
 
-* Done: the complete proof on the mesh with constants, the referee's report with its repairs, the contract, and in Lean A1 to A3, G, the limit, the facts on $h$ and walks, B1 to B3 and Lemma B.
-* Next: the open statements of section 8. These are A4, A5, C, D, E, (4.1), F and the facts on $m_N$.
+* Done: the complete proof on the mesh with constants, the referee's report with its repairs, and all of it in Lean.
+* Possible next: Corollaries B and C with the $c$ of `exists_priceLaw` in place of the hypothesis `PriceLaw c`. The value of $c$, which needs the ground state of [limit-constants.md](limit-constants.md).
 
-## 8. The contract in Lean
+## 8. The statements in Lean
 
-The definitions are in [Defs.lean](../lean/PriceLimit/Defs.lean) (`mrg`, `zer`, `locT`, `Curve`, `Sure`, `LemA2`, `LemA3`, `LemC`, `LemF`, `LemG`) and [Blocks.lean](../lean/PriceLimit/Blocks.lean) (`Local`, `LemB`, `XM`, `XV`, `mN`, `aN`, `LemD`, `LemE`, `LemV`). `mrg s d Z p q` is $M_s(Z)$, `zer e j p q` is the set of contacts of $e$ on every $j$-th point with the ends, `locT d b m e` is $T_{bd}$ on $m$ cells. `Sure Q` means: for each $\varepsilon$ there is $D$ such that for all large multiples $m$ of $D$, $Q$ holds outside a measurable set of probability at most $\varepsilon$. The file below elaborates. All statements with `sorry` are open. The last theorem follows from them.
+The definitions are in [Defs.lean](../lean/PriceLimit/Defs.lean) (`mrg`, `zer`, `locT`, `Curve`, `Sure`, `LemA2`, `LemA3`, `LemC`, `LemF`, `LemG`) and [Blocks.lean](../lean/PriceLimit/Blocks.lean) (`Local`, `LemB`, `XM`, `XV`, `mN`, `aN`, `LemD`, `LemE`, `LemV`). `mrg s d Z p q` is $M_s(Z)$, `zer e j p q` is the set of contacts of $e$ on every $j$-th point with the ends, `locT d b m e` is $T_{bd}$ on $m$ cells. `Sure Q` means: for each $\varepsilon$ there is $D$ such that for all large multiples $m$ of $D$, $Q$ holds outside a measurable set of probability at most $\varepsilon$.
 
-```lean
-import PriceLimit.Main
-import PriceLimit.OneScale
+| Statement | Name | File |
+|---|---|---|
+| **Theorem P** | `exists_priceLaw` | `Law` |
+| A1, A2, A3 | `exists_sep`, `lemA2`, `lemA3` | `Sandwich` |
+| A4 | `mrg_blocks`, `mrg_visited`, `le_mrg`, `mrg_le_one` | `CutBlocks`, `BinCount` |
+| A5 | `mrg_stable` | `Stable` |
+| The function $h$ | `hat_le`, `hat_le_sq`, `hat_lip`, `hat_one`, `hat_integral` | `Hat` |
+| (1.1), (1.2) | `hat_walk`, `count_le`, `exp_sum_le` | `Walk`, `Hat` |
+| (Maximum), (Glue) | `path_max`, `gaussLaw_glue` | `Walk` |
+| B1, B2, B3 | `one_list`, `lists_le`, `wild_le` | `OneList`, `Wild` |
+| Lemma B | `lemB` | `OneScale` |
+| Lemma C | `lemC` | `Chain` |
+| Facts on $m_N$ and $a_N$ | `mN_measurable`, `mN_le`, `mN_integrable`, `aN_bounds` | `MeanContact` |
+| Lemma D | `lemD` | `MeanContactD` |
+| Lemma E | `lemE`, `zer_of_not_near` | `Constant`, `Contacts` |
+| (4.1) | `lemV` | `VisitMean` |
+| $X^M$, $X^V$, $X^E$ satisfy the conditions of B | `local_XM`, `local_XV`, `local_XE` | `LocalX` |
+| Lemma F | `lemF` | `AllCurves` |
+| Lemma G, the limit | `lemG_of`, `priceLaw_of`, `priceLaw_of_two` | `Limit`, `Main` |
 
-/-! Contract for Theorem P. Definitions are in PriceLimit/Defs.lean and PriceLimit/Blocks.lean.
-Proved: A1 (`exists_sep`), A2 (`lemA2`), A3 (`lemA3`), G (`lemG_of`), the limit (`priceLaw_of_two`),
-the facts on h and walks (Hat.lean, Walk.lean), B1 and B2 (OneList.lean), B3 (Wild.lean),
-Lemma B (`lemB` in OneScale.lean).
-All statements with sorry are open. -/
-
-open MeasureTheory ProbabilityTheory Set Filter
-noncomputable section
-namespace OracleCount.PriceLimit
-open SharpRisk SharpCount.Mesh
-
-/-! ### A4 and A5 -/
-
-/-- One bin is always there. -/
-theorem le_mrg {s d : ℝ} {Z : Finset ℕ} {p q : ℕ} (hs : 0 ≤ s) (hd : 0 < d) (hp : p ∈ Z)
-    (hq : q ∈ Z) (h : p < q) : s ≤ mrg s d Z p q := sorry
-
-/-- One bin is enough. -/
-theorem mrg_le_one {s d : ℝ} {Z : Finset ℕ} {p q : ℕ} (hd : 0 < d) (hp : p ∈ Z) (hq : q ∈ Z)
-    (h : p < q) : mrg s d Z p q ≤ s + wid d p q ^ 3 / 12 := sorry
-
-/-- A4, (2.1): k blocks of b cells. Y is the set of contacts without the ends. -/
-theorem mrg_blocks {s d : ℝ} {b k : ℕ} (hs : 0 ≤ s) (hd : 0 < d) (hb : 0 < b) (hk : 0 < k)
-    (Y : Finset ℕ) (hY : Y ⊆ Finset.range (k*b)) :
-    let r := mrg s d (insert 0 (insert (k*b) Y)) 0 (k*b) - s - ∑ i ∈ Finset.range k,
-      (mrg s d (insert (i*b) (insert ((i+1)*b) (Y ∩ Finset.Ico (i*b) ((i+1)*b))))
-        (i*b) ((i+1)*b) - s)
-    0 ≤ r ∧ r ≤ 2*s*((Finset.range k).filter fun i =>
-      (Y ∩ Finset.Ico (i*b) ((i+1)*b)).Nonempty).card := sorry
-
-/-- A4, (2.2): blocks of length σ. -/
-theorem mrg_visited {d : ℝ} {b k : ℕ} (hd : 0 < d) (hb : 0 < b) (hk : 0 < k)
-    (Y : Finset ℕ) (hY : Y ⊆ Finset.range (k*b)) :
-    mrg ((b*d)^3) d (insert 0 (insert (k*b) Y)) 0 (k*b) ≤ (b*d)^3 +
-      3*(b*d)^3*((Finset.range k).filter fun i =>
-        (Y ∩ Finset.Ico (i*b) ((i+1)*b)).Nonempty).card := sorry
-
-/-- A5: stability. -/
-theorem mrg_stable {d σ η N : ℝ} {Y Y' : Finset ℕ} {p q : ℕ} (hd : 0 < d) (hσ : 0 < σ)
-    (hη : 0 ≤ η) (hη1 : η ≤ 1) (hN : 1 ≤ N) (hpq : p < q) (hw : wid d p q ≤ N*σ)
-    (hY : Y ⊆ Finset.Icc p q) (hY' : Y' ⊆ Finset.Icc p q) (hp : p ∈ Y) (hq : q ∈ Y)
-    (hp' : p ∈ Y') (hq' : q ∈ Y') (h : Close d (η*σ) Y Y') :
-    |mrg (σ^3) d Y p q - mrg (σ^3) d Y' p q| ≤ 4*N^3*η*σ^3 := sorry
-
-/-! ### B, C, D, E, (4.1), F -/
-
-theorem lemC {Λ : ℝ} (hΛ : 1 ≤ Λ) (hB : LemB Λ) : LemC Λ := sorry
-
-theorem mN_measurable (N p : ℕ) : Measurable (mN N p) := sorry
-theorem mN_nonneg {N p : ℕ} (hN : 0 < N) (hp : 0 < p) (x : ℝ) : 0 ≤ mN N p x := sorry
-theorem mN_le {N p : ℕ} (hN : 0 < N) (hp : 0 < p) (x : ℝ) :
-    mN N p x ≤ 12*Real.exp (-x^2/2) := sorry
-theorem mN_integrable {N p : ℕ} (hN : 0 < N) (hp : 0 < p) : Integrable (mN N p) := sorry
-theorem lemD : LemD := sorry
-
-/-- E(c): without near cells there are no contacts. -/
-theorem zer_of_not_near {r : ℝ} {e u : ℕ → ℝ} {j p q : ℕ} (hj : 0 < j) (hr : 0 ≤ r)
-    (hp : j ∣ p) (hq : j ∣ q) (h : ∀ x, p ≤ x → x < q → ¬ Near r e x)
-    (hu : ∀ x, p ≤ x → x ≤ q → |u x| ≤ r) :
-    zer (fun x => e x - u x) 1 p q = {p, q} ∧ zer e j p q = {p, q} := sorry
-
-theorem lemE : LemE := sorry
-theorem lemV : LemV := sorry
-
-/-- The functionals satisfy the conditions of Lemma B, with B = 28 + √R N^{5/2}. -/
-theorem local_XM {N R p j : ℕ} {σ d : ℝ} (hN : 0 < N) (hR : 0 < R) (hp : 0 < p) (hj : 0 < j)
-    (hσ : 0 < σ) (hd : p*j*d = σ) (h1 : R*N*σ < 1) :
-    Local d (R*(N*p*j)) (40 + √R*N^(5/2:ℝ)) (XM σ d R (N*p*j) j) := sorry
-theorem local_XV {N R p j : ℕ} {σ d δ : ℝ} (hN : 0 < N) (hR : 0 < R) (hp : 0 < p) (hj : 0 < j)
-    (hσ : 0 < σ) (hd : p*j*d = σ) (h1 : R*N*σ < 1) (hδ : 0 < δ) (hδ1 : δ ≤ 1/(2*√R))
-    (hV : LemV) : Local d (R*(N*p*j)) (28 + √R) (XV d (2*δ*√(R*N*σ)) R (N*p*j)) := sorry
-
-theorem lemF {Λ : ℝ} (hΛ : 1 ≤ Λ) (hB : LemB Λ) (hC : LemC Λ) (hD : LemD) (hE : LemE)
-    (hV : LemV) : LemF aN Λ := sorry
-
-/-! ### The theorem -/
-
-theorem exists_priceLaw : ∃ c, 0 < c ∧ PriceLaw c := by
-  have hΛ : (1:ℝ) ≤ 4 := by norm_num
-  have hB := lemB hΛ
-  have hC := lemC hΛ hB
-  exact priceLaw_of_two hC lemD.1 (lemF hΛ hB hC lemD lemE lemV)
-
-end OracleCount.PriceLimit
-```
+All open statements of the earlier contract are proved exactly as they were stated there. This was checked in Lean statement by statement.
