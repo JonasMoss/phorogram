@@ -322,7 +322,7 @@ theorem ncard_le_add_one {ι : Type*} [Finite ι] {s t : Set ι} (h : (s \ t).Su
 
 /-- On an interval the up-crossings and the occupied bins of the completed partition that start
 there differ by at most one. -/
-theorem ups_interval (hC : FreePartition C) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1)
+theorem ups_bins (hC : FreePartition C) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1)
     (hi : Function.Injective X) (h0 : contacts X C = ∅) {I : Set ℝ} (hI : I.OrdConnected) :
     ups X C I ≤ {e | e ∈ C ∧ 0 < sampleMass X e.1 e.2 ∧ e.1 ∈ I}.ncard + 1 ∧
       {e | e ∈ C ∧ 0 < sampleMass X e.1 e.2 ∧ e.1 ∈ I}.ncard ≤ ups X C I + 1 := by

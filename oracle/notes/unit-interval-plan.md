@@ -14,8 +14,8 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 3b | The same limit on every grid with $G/T\to\infty$, and for one rule from the sample with at most $\omega_nT$ bins, any $\omega_n\to\infty$ | section 4 | **yes** |
 | 3c | The same for every set of allowed knots without gaps longer than $o(n^{-1/3})$, uniformly, so also for knots chosen from the sample | [yes](any-knots.md) | **yes** |
 | 4 | $m^\pm/n^{2/3}\to\kappa\int(f\lvert f'\rvert)^{1/3}$ in $L^1$ | [yes](limit-theorem.md) | no |
-| 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ | [yes](limit-theorem.md) | only $f=\frac12+x$ |
-| 6 | 4 and 5 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |
+| 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ in probability, for the oracle, for every pilot with (P') and (D), and for the cross-validated spline, uniformly over all fits within $o(n^{-7/3})$ | [yes](sharp-count-lean.md) | **yes** |
+| 6 | 4 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |
 | 7 | 3 to 6 at once for the cross-validated spline | follows | no |
 | 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | no |
 | 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |

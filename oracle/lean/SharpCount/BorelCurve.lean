@@ -80,7 +80,7 @@ theorem spotCurve_energy (s : Spot f lo hi l r) (hD : Dens f g) (hT : 0 < T)
   simp only [zero_add, sub_zero] at h4
   exact h4
 
-theorem root_cube (hT : 0 < T) (hn : (n:ℝ) = T^3) : √(n:ℝ) = T*√T := by
+theorem root_mul (hT : 0 < T) (hn : (n:ℝ) = T^3) : √(n:ℝ) = T*√T := by
   rw [hn, show T^3 = T^2*T by ring, Real.sqrt_mul (sq_nonneg _), Real.sqrt_sq hT.le]
 
 /-- On [l,r] the curve gives the fitted count. -/
@@ -92,7 +92,7 @@ theorem spotCurve_fit (s : Spot f lo hi l r) (hD : Dens f g) (hT : 0 < T) (hn : 
     ⟨mul_le_mul_of_nonneg_left (hD.mono hx.1) hT.le, mul_le_mul_of_nonneg_left (hD.mono hx.2) hT.le⟩
   have h2 : √T ≠ 0 := (Real.sqrt_pos.mpr hT).ne'
   rw [fitAt, mul_div_cancel_left₀ _ hn0.ne', spotCurve, clamp_eq h1, s.curve_eq hD hT hx,
-    root_cube hT hn, hn]
+    root_mul hT hn, hn]
   field_simp
   ring
 

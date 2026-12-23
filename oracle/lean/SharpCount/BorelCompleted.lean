@@ -8,7 +8,7 @@ import Mathlib.Tactic
 
 On an interval where f is positive the bins of the completed partition have nearly the Borel
 contents, uniformly over all fits of excess at most one. If few up-crossings lie outside finitely
-many such intervals, this holds on [0,1]. -/
+many such intervals, this carries over to [0,1]. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology
@@ -143,13 +143,13 @@ theorem borel_on_interval (h : H1Density f) (hl : 0 ≤ l) (hr : r ≤ 1)
 /-! ### Bins outside the good intervals -/
 
 /-- The bins that lie in no interval of s. -/
-def outside (C : Bins) (s : Finset (ℝ × ℝ)) : Bins :=
+def outBins (C : Bins) (s : Finset (ℝ × ℝ)) : Bins :=
   C.filter fun e => ∀ p ∈ s, ¬ (p.1 ≤ e.1 ∧ e.2 ≤ p.2)
 
 /-- A sum over the bins splits into the intervals and the rest. -/
 theorem sum_inside {s : Finset (ℝ × ℝ)} (hC : FreePartition C)
     (hs : (s : Set (ℝ × ℝ)).PairwiseDisjoint fun p => Icc p.1 p.2) (φ : ℝ × ℝ → ℕ) :
-    ∑ e ∈ C, φ e = ∑ p ∈ s, ∑ e ∈ inside C p.1 p.2, φ e + ∑ e ∈ outside C s, φ e := by
+    ∑ e ∈ C, φ e = ∑ p ∈ s, ∑ e ∈ inside C p.1 p.2, φ e + ∑ e ∈ outBins C s, φ e := by
   classical
   have hd : (s : Set (ℝ × ℝ)).PairwiseDisjoint fun p => inside C p.1 p.2 := by
     intro p hp p' hp' hne
@@ -167,7 +167,7 @@ theorem sum_inside {s : Finset (ℝ × ℝ)} (hC : FreePartition C)
     tauto
   · refine Finset.sum_congr ?_ fun _ _ => rfl
     ext e
-    simp only [outside, Finset.mem_filter]
+    simp only [outBins, Finset.mem_filter]
     push Not
     rfl
 
@@ -175,14 +175,14 @@ theorem sum_inside {s : Finset (ℝ × ℝ)} (hC : FreePartition C)
 an end point of one of them. -/
 theorem occupied_outside (hC : FreePartition C) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1)
     (hi : Function.Injective X) (h0 : contacts X C = ∅) (s : Finset (ℝ × ℝ)) :
-    occupied X (outside C s) ≤ ups X C (⋃ p ∈ s, Icc p.1 p.2)ᶜ + 2*s.card := by
+    occupied X (outBins C s) ≤ ups X C (⋃ p ∈ s, Icc p.1 p.2)ᶜ + 2*s.card := by
   classical
   obtain ⟨b, h1, h2, h3⟩ := exists_index hC hX hi h0
-  have he : occupied X (outside C s) = {e | e ∈ C ∧ 0 < sampleMass X e.1 e.2 ∧
+  have he : occupied X (outBins C s) = {e | e ∈ C ∧ 0 < sampleMass X e.1 e.2 ∧
       ∀ p ∈ s, ¬ (p.1 ≤ e.1 ∧ e.2 ≤ p.2)}.ncard := by
     rw [occupied, ← ncard_coe_finset]
     congr 1; ext e
-    simp only [outside, Finset.coe_filter, Finset.mem_filter, mem_ofPred_eq]
+    simp only [outBins, Finset.coe_filter, Finset.mem_filter, mem_ofPred_eq]
     tauto
   rw [he, index_card h1 h2 h3 fun e => ∀ p ∈ s, ¬ (p.1 ≤ e.1 ∧ e.2 ≤ p.2)]
   -- up-crossings whose bin contains the point x
@@ -214,74 +214,49 @@ theorem occupied_outside (hC : FreePartition C) (hX : ∀ i, X i ∈ Ioo (0:ℝ)
   refine Finset.sum_le_card_nsmul _ _ _ fun p _ =>
     (ncard_union_le _ _).trans (Nat.add_le_add (hA _) (hA _))
 
-/-- **Lemma 9 from few up-crossings in the thin region.** The hypothesis says that for every ε
-there are finitely many disjoint closed intervals where f is positive, with at most ε n^{2/3}
-up-crossings outside for every fit of excess at most one. -/
-theorem completed_borel_of_thin (h : H1Density f)
-    (hthin : ∀ ε : ℝ, 0 < ε → ∃ s : Finset (ℝ × ℝ),
-      (∀ p ∈ s, 0 ≤ p.1 ∧ p.2 ≤ 1 ∧ ∀ x ∈ Icc p.1 p.2, 0 < f x) ∧
-      ((s : Set (ℝ × ℝ)).PairwiseDisjoint fun p => Icc p.1 p.2) ∧
-      WHP f fun n X => ∀ B, Excess f X B 1 →
-        (ups X B (⋃ p ∈ s, Icc p.1 p.2)ᶜ : ℝ) ≤ ε * (n:ℝ)^(2/3:ℝ))
-    (hk : 1 ≤ k) {ε : ℝ} (hε : 0 < ε) :
-    WHP f fun n X => ∀ B C, Excess f X B 1 → FreePartition C →
-      (∀ x ∈ Ico (0:ℝ) 1, histogram X C x = histogram X B x) → occupied X C = ups X B univ →
-      |(sizeCount X C k : ℝ) - borelMass k * occupied X C| ≤ ε * (n:ℝ)^(2/3:ℝ) := by
+theorem borelMass_le_one (hk : 1 ≤ k) : borelMass k ≤ 1 :=
+  (Finset.single_le_sum (f := borelMass) (fun j _ => borelMass_nonneg j)
+    (Finset.mem_Icc.mpr ⟨hk, le_rfl⟩)).trans (borel_partial_le k)
+
+/-- The contents of all bins, from those inside finitely many intervals and a bound for the
+up-crossings outside. -/
+theorem borel_parts (hC : FreePartition C) (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1)
+    (hi : Function.Injective X) (hh : ∀ x ∈ Ico (0:ℝ) 1, histogram X C x = histogram X B x)
+    (hocc : occupied X C = ups X B univ) (hk : 1 ≤ k) {s : Finset (ℝ × ℝ)}
+    (hd : (s : Set (ℝ × ℝ)).PairwiseDisjoint fun p => Icc p.1 p.2) {η U : ℝ}
+    (h1 : ∀ p ∈ s, |(sizeCount X (inside C p.1 p.2) k : ℝ) -
+      borelMass k * occupied X (inside C p.1 p.2)| ≤ η)
+    (h2 : (ups X B (⋃ p ∈ s, Icc p.1 p.2)ᶜ : ℝ) ≤ U) :
+    |(sizeCount X C k : ℝ) - borelMass k * occupied X C| ≤ s.card*η + U + 2*s.card := by
   classical
-  obtain ⟨s, hs, hd, hups⟩ := hthin (ε/4) (by linarith)
-  let ε' := ε/(4*(s.card+1))
-  have hε' : 0 < ε' := by positivity
-  have hin := WHP.ball s fun p hp => borel_on_interval (k := k) h (hs p hp).1 (hs p hp).2.1
-    (hs p hp).2.2 hk hε'
-  refine ((hin.and hups).and (WHP.of_ae (sample_regular h))).transfer ?_
-  filter_upwards [cube_atTop.eventually_ge_atTop 1,
-    cube_atTop.eventually_ge_atTop (8*s.card/ε)] with n hT1 hT X ⟨⟨h1, h2⟩, hreg, _⟩
-    B C hB hC hh hocc
-  have hX (i) : X i ∈ Ioo (0:ℝ) 1 := hreg.mem i
-  have h0 := noContact_of_card hC hX (reg_injective hreg) hh hocc
-  have h3 : (occupied X (outside C s) : ℝ) ≤ ups X B (⋃ p ∈ s, Icc p.1 p.2)ᶜ + 2*s.card := by
+  have h0 := noContact_of_card hC hX hi hh hocc
+  have h3 : (occupied X (outBins C s) : ℝ) ≤ ups X B (⋃ p ∈ s, Icc p.1 p.2)ᶜ + 2*s.card := by
     rw [← ups_eq_of_histogram hX hh]
-    exact_mod_cast occupied_outside hC hX (reg_injective hreg) h0 s
-  have h4 := h2 B hB
+    exact_mod_cast occupied_outside hC hX hi h0 s
   have hsplit := sum_inside hC hd fun e => if (n:ℝ)*sampleMass X e.1 e.2 = k then 1 else 0
   have hsplit' := sum_inside hC hd fun e => if 0 < sampleMass X e.1 e.2 then 1 else 0
   simp only [← Finset.card_filter] at hsplit hsplit'
   change sizeCount X C k = ∑ p ∈ s, sizeCount X (inside C p.1 p.2) k +
-    sizeCount X (outside C s) k at hsplit
-  change occupied X C = ∑ p ∈ s, occupied X (inside C p.1 p.2) + occupied X (outside C s) at hsplit'
-  have h5 : (sizeCount X (outside C s) k : ℝ) ≤ occupied X (outside C s) := by
-    have : sizeCount X (outside C s) k ≤ occupied X (outside C s) := by
+    sizeCount X (outBins C s) k at hsplit
+  change occupied X C = ∑ p ∈ s, occupied X (inside C p.1 p.2) + occupied X (outBins C s) at hsplit'
+  have h5 : (sizeCount X (outBins C s) k : ℝ) ≤ occupied X (outBins C s) := by
+    have : sizeCount X (outBins C s) k ≤ occupied X (outBins C s) := by
       refine Finset.card_le_card (Finset.monotone_filter_right _ fun e _ he => ?_)
       have hk0 : (0:ℝ) < k := by exact_mod_cast hk
       rw [← he] at hk0
       exact pos_of_mul_pos_right hk0 (Nat.cast_nonneg n)
     exact_mod_cast this
-  have hp0 := borelMass_nonneg k
-  have hp1 : borelMass k ≤ 1 :=
-    (Finset.single_le_sum (f := borelMass) (fun j _ => borelMass_nonneg j)
-      (Finset.mem_Icc.mpr ⟨hk, le_rfl⟩)).trans (borel_partial_le k)
-  -- the bins inside the intervals
   have h6 : |∑ p ∈ s, ((sizeCount X (inside C p.1 p.2) k : ℝ) -
-      borelMass k * occupied X (inside C p.1 p.2))| ≤ ε/4*(n:ℝ)^(2/3:ℝ) := by
-    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun p hp =>
-      h1 p hp B C hB hC hh hocc).trans ?_)
-    rw [Finset.sum_const, nsmul_eq_mul, ← mul_assoc]
-    refine mul_le_mul_of_nonneg_right ?_ (by positivity)
-    simp only [ε']
-    rw [← mul_div_assoc, div_le_div_iff₀ (by positivity) (by norm_num)]
-    nlinarith
-  have h7 : (2*s.card : ℝ) ≤ ε/4*(n:ℝ)^(2/3:ℝ) := by
-    rw [cube_sq]
-    have h8 : cube n ≤ cube n^2 := le_self_pow₀ hT1 (by norm_num)
-    rw [div_le_iff₀ hε] at hT
-    have := mul_le_mul_of_nonneg_right h8 hε.le
-    linarith
+      borelMass k * occupied X (inside C p.1 p.2))| ≤ s.card*η := by
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum h1).trans_eq ?_)
+    rw [Finset.sum_const, nsmul_eq_mul]
   rw [Finset.sum_sub_distrib, ← Finset.mul_sum] at h6
   rw [hsplit, hsplit']
   push_cast
-  have ho0 : (0:ℝ) ≤ occupied X (outside C s) := by positivity
-  have hz0 : (0:ℝ) ≤ sizeCount X (outside C s) k := by positivity
-  have h9 := mul_le_mul_of_nonneg_right hp1 ho0
+  have hp0 := borelMass_nonneg k
+  have ho0 : (0:ℝ) ≤ occupied X (outBins C s) := by positivity
+  have hz0 : (0:ℝ) ≤ sizeCount X (outBins C s) k := by positivity
+  have h9 := mul_le_mul_of_nonneg_right (borelMass_le_one hk) ho0
   have h10 := mul_nonneg hp0 ho0
   have h11 := abs_le.mp h6
   rw [abs_le]

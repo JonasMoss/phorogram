@@ -254,7 +254,23 @@ lake env lean oracle/lean/GridGeneralCheck.lean
 - **grid_critical_risk** in [Risk](lean/GridGeneral/Risk.lean). If $G_n/n^{1/3}\to\lambda\in(0,\infty)$, then $n^{2/3}$ times the mean loss of the best grid histogram tends to $\int_0^1c(|f'|,f,1/\lambda)$ for every density $f\in H^1[0,1]$. The function $c$ is an infimum of Gaussian lattice problems and does not depend on $f$. **grid_pilot_risk**: histograms fitted to a pilot with risk $o(n^{-2/3})$ have the same limit.
 - **grid_critical_count** in [Count](lean/GridGeneral/Count.lean). If also $f>0$ almost everywhere, the least and the largest number of occupied bins among exact minimizers, divided by $n^{1/3}$, both tend in mean to $\lambda\int_{\{f'\ne0\}}\psi(f'^2/(\lambda^3f))$, with one function $\psi$ with values in $(0,1]$ (**psi_mem**). $\psi$ is defined as an upper limit over the size of a window.
 
-The sharp count for general $f$ is not proved in Lean. The contents are proved for the linear density only.
+### Contents of the bins, and parts of the sharp count
+
+[SharpCount](lean/SharpCount.lean) follows [sharp-count-lean.md](notes/sharp-count-lean.md). Build and check with
+
+```sh
+lake build SharpCount
+lake env lean oracle/lean/SharpCountCheck.lean
+```
+
+- **contents_law** in [Contents](lean/SharpCount/Contents.lean). For every density $f\in H^1[0,1]$ that is not uniform, and every pilot with $n^{1/3}\|g_n-f\|_2\to0$ in probability and the slope condition (D): with probability tending to one, every histogram within $\tau_n=o(n^{-7/3})$ of the best fit to $g_n$ has $\sum_{k\ge1}|D_k/m-p_k|\le\varepsilon$. Here $D_k$ is the number of bins with $k$ observations, $m$ the number of occupied bins, and $p_k=e^{-k}k^{k-1}/k!$ the Borel law.
+- **oracle_contents**, **cv_contents**, **data_driven_contents** in [ContentsRules](lean/SharpCount/ContentsRules.lean). The cases $g_n=f$ (exact oracle histograms) and $g_n$ the linear spline chosen by cross-validation on the same sample. The last theorem gives one rule computed from the sample that has both the sharp risk and these contents, for every such $f$.
+- **deficit** in [Deficit](lean/SharpCount/Deficit.lean). The number of occupied bins of such a histogram is the number of up-crossings of the empirical over the fitted distribution function, up to $o(n^{2/3})$.
+- **sample_tube** in [SampleScale](lean/SharpCount/SampleScale.lean). The number of up-crossings is $n^{1/3}$ times the time spent near the fit, for all histograms of bounded scaled loss at once.
+- **rigidity**, **exists_tubeDensity** in [Rigidity](lean/SharpCount/Rigidity.lean) and [TubeDensity](lean/SharpCount/TubeDensity.lean). In the Gaussian model a small reward or penalty for time near the fit changes the least cost by the same amount to first order, so the time per unit length has a limit.
+- **perturbed_compare**, **tilt_limit** in [Perturbed](lean/SharpCount/Perturbed.lean) and [TwoBlocks](lean/SharpCount/TwoBlocks.lean). The comparison with blocks when that penalty is added, and the limit of the blocks.
+
+The sharp count for general $f$ is not proved in Lean yet. What remains is to put these parts together.
 
 ## Targets and order
 
