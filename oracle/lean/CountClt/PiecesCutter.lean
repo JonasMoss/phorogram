@@ -66,7 +66,8 @@ theorem Guard.inner (hf : Continuous f) {B B₁ c c' d d' : ℝ}
 height B serves all densities up to L. -/
 theorem exists_cones {L : ℝ} (hL : 0 ≤ L) :
     ∃ (B : ℝ) (E : (ℝ → ℝ) → ℕ → ℝ → ℝ → Set Batch), 0 ≤ B ∧ ∀ f : ℝ → ℝ, H1Density f →
-      (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) → [IsProbabilityMeasure (densLaw f)] → ∀ n : ℕ, 0 < n → ∀ u v, 0 ≤ u → u ≤ v → v ≤ 1 →
+      (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) → [IsProbabilityMeasure (densLaw f)] → ∀ n : ℕ, 0 < n →
+      ∀ u v, 0 ≤ u → u ≤ v → v ≤ 1 →
       MeasurableSet[countField (Ico u v)] (E f n u v) ∧
       (poissonSample (densLaw f) n).real (E f n u v) ≤ 1/4 ∧
       ∀ w ∉ E f n u v, ∀ s ∈ Icc u v, |noise f n w u s| ≤ B + (n:ℝ)^(1/3:ℝ)*(s-u) ∧
@@ -80,12 +81,13 @@ theorem exists_cones {L : ℝ} (hL : 0 ≤ L) :
   obtain ⟨B, hB, hB0⟩ := ((h1.eventually_le_const (show (0:ℝ) < 1/4 by norm_num)).and
     (eventually_ge_atTop 0)).exists
   have key : ∀ (f : ℝ → ℝ) (n : ℕ) (u v : ℝ), ∃ E : Set Batch, H1Density f →
-      (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) → [IsProbabilityMeasure (densLaw f)] → 0 < n → 0 ≤ u → u ≤ v → v ≤ 1 →
-      MeasurableSet[countField (Ico u v)] E ∧ (poissonSample (densLaw f) n).real E ≤ 1/4 ∧
+      (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) → [IsProbabilityMeasure (densLaw f)] → 0 < n → 0 ≤ u → u ≤ v →
+      v ≤ 1 → MeasurableSet[countField (Ico u v)] E ∧ (poissonSample (densLaw f) n).real E ≤ 1/4 ∧
       ∀ w ∉ E, ∀ s ∈ Icc u v, |noise f n w u s| ≤ B + (n:ℝ)^(1/3:ℝ)*(s-u) ∧
         |noise f n w s v| ≤ B + (n:ℝ)^(1/3:ℝ)*(v-s) := by
     intro f n u v
-    by_cases hc : (H1Density f ∧ (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) ∧ IsProbabilityMeasure (densLaw f)) ∧ 0 < n ∧ 0 ≤ u ∧ u ≤ v ∧ v ≤ 1
+    by_cases hc : (H1Density f ∧ (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) ∧ IsProbabilityMeasure (densLaw f)) ∧
+        0 < n ∧ 0 ≤ u ∧ u ≤ v ∧ v ≤ 1
     · obtain ⟨⟨h1, h2, _⟩, hn, hu, huv, hv⟩ := hc
       obtain ⟨E, m, p, c⟩ := ht f h1 h2 (densLaw f) (fun S => by
         simp only [two_smul]; exact le_self_add) n hn 0
@@ -173,7 +175,8 @@ theorem exists_local_cutter {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) 
   replace hE := hE f hd hbd.high n hn
   replace hs := hs f U hU n hn
   -- the shorter block
-  have sub {c d : ℝ} (hbl : IsBlock n (2*b₁/κ) c d) (hcU : Icc c d ⊆ U) : c ≤ (s f U n c d).1 ∧ (s f U n c d).2 ≤ d := by
+  have sub {c d : ℝ} (hbl : IsBlock n (2*b₁/κ) c d) (hcU : Icc c d ⊆ U) :
+      c ≤ (s f U n c d).1 ∧ (s f U n c d).2 ≤ d := by
     have h1 := hs c d hbl hcU
     have h2 : c < d := IsBlock.lt (by positivity) hbl
     exact ⟨by linarith [h1.1], by linarith [h1.2.2.1]⟩
@@ -188,11 +191,12 @@ theorem exists_local_cutter {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) 
       ⟨⟨(h1.trans h3).trans hx.1, hx.2⟩, fun h => h.2.not_ge hx.1⟩
     exact ((countField_mono s1 _ (hE _ _ hbl.1 h1 ((h3.trans h2).trans hbl.2.1)).1).union
       (countField_mono s2 _ (hE _ _ (hbl.1.trans (h1.trans h3)) h2 hbl.2.1).1)).compl
-  refine ⟨fun c d hbl hcU => ?_, fun c d hbl hcU => ?_, fun c d hbl hcU w w' hw => ?_, fun c d hbl hcU w hw => ?_,
-    fun c d hbl hcU w hw hG => ?_⟩
+  refine ⟨fun c d hbl hcU => ?_, fun c d hbl hcU => ?_, fun c d hbl hcU w w' hw => ?_,
+    fun c d hbl hcU w hw => ?_, fun c d hbl hcU w hw hG => ?_⟩
   · obtain ⟨h1, h2⟩ := sub hbl hcU
     exact (countField_mono (Ico_subset_Ico h1 h2) _
-      (hc.event _ _ (hs c d hbl hcU).2.2.2.1)).inter (countField_mono sdiff_subset _ (hfield hbl hcU))
+      (hc.event _ _ (hs c d hbl hcU).2.2.2.1)).inter
+        (countField_mono sdiff_subset _ (hfield hbl hcU))
   · obtain ⟨h1, h2⟩ := sub hbl hcU
     have h3 := (hs c d hbl hcU).2.1
     have hbl' := (hs c d hbl hcU).2.2.2.1
@@ -200,7 +204,8 @@ theorem exists_local_cutter {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) 
     have g1 := hc.likely _ _ hbl'
     have g2 := (hE _ _ hbl.1 h1 ((h3.trans h2).trans hbl.2.1)).2.1
     have g3 := (hE _ _ (hbl.1.trans (h1.trans h3)) h2 hbl.2.1).2.1
-    have g4 : P.real (G f n (s f U n c d).1 (s f U n c d).2 ∩ (E f n c (s f U n c d).1 ∪ E f n (s f U n c d).2 d)ᶜ) =
+    have g4 : P.real (G f n (s f U n c d).1 (s f U n c d).2 ∩
+          (E f n c (s f U n c d).1 ∪ E f n (s f U n c d).2 d)ᶜ) =
         P.real (G f n (s f U n c d).1 (s f U n c d).2) *
           P.real (E f n c (s f U n c d).1 ∪ E f n (s f U n c d).2 d)ᶜ := by
       simp only [Measure.real, ← ENNReal.toReal_mul]

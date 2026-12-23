@@ -67,23 +67,28 @@ theorem densLaw_outside (h : H1Density f) : densLaw f (Ico (0:ℝ) 1)ᶜ = 0 := 
   rw [h1, sub_self] at h2
   exact (measureReal_eq_zero_iff (measure_ne_top _ _)).mp h2
 
-/-- **Both estimates hold for large n.** -/
-theorem exists_tools (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure (densLaw f)] :
-    ∃ (b C c : ℝ) (M : ℕ → ℝ), 0 < b ∧ 0 < C ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop, Tools f b C c M n := by
-  obtain ⟨B, hB, hrun⟩ := run_prob hr.h1
-  obtain ⟨b, p, G, τ, hb, hp, hC⟩ := hK B hB
-  obtain ⟨C, c, hC0, hc0, hrun⟩ := hrun b p G τ hb hp 0
-  obtain ⟨M, hM⟩ := envelope_row hr.cont hr.h1 hr.pos hr.lip (b := b/4) (by positivity) (2*b)
-  refine ⟨b, C, c, M, hb, hC0, hc0, ?_⟩
-  filter_upwards [hC, hM, eventually_gt_atTop 0] with n hC hM hn
+/-- Both estimates for one n, from the cuts in the blocks and the envelope of a row. -/
+theorem tools_at (hf : Continuous f) (hd : H1Density f) [IsProbabilityMeasure (densLaw f)]
+    {B p C c : ℝ} {G : ℕ → ℝ → ℝ → Set Batch} {τ : ℕ → ℝ → ℝ → Batch → ℝ} {M : ℕ → ℝ} (hb : 0 < b)
+    (hn : 0 < n) (hC : Cutter f b B p G τ n)
+    (hrun : ∀ (k : ℕ) (y : ℕ → ℝ), (∀ j < k, IsBlock n b (y j) (y (j+1))) →
+      ∀ {Ω : Type} [MeasurableSpace Ω] (Q : Measure Ω) [IsProbabilityMeasure Q] (W W' : Ω → Batch),
+        HasCounts Q W (densLaw f) n → HasCounts Q W' (densLaw f) n →
+        (∀ ω S, MeasurableSet S → S ⊆ Ico (y 0) (y k) → countIn S (W' ω) = countIn S (W ω)) →
+        Q.real {ω | ∀ j < k, ¬ (W ω ∈ G n (y j) (y (j+1)) ∧ Guard f n B (y j) (y (j+1)) (W ω) ∧
+          Guard f n B (y j) (y (j+1)) (W' ω))} ≤ C * Real.exp (-(c*√k)))
+    (hM : ∀ (k : ℕ) (y : ℕ → ℝ), 0 ≤ y 0 → y k ≤ 1 →
+      (∀ j < k, y (j+1) - y j ≤ 2*b*(n:ℝ)^(-(1/3):ℝ)) → b/4*(n:ℝ)^(-(1/3):ℝ) ≤ y k - y 0 →
+      ∃ Y : Batch → ℝ, Moments (poissonSample (densLaw f) n) Y
+          (fun q => M q * (k*(n:ℝ)^(1/3:ℝ))^q) ∧
+        ∀ᵐ w ∂poissonSample (densLaw f) n, ∀ a c, y 0 ≤ a → c ≤ y k →
+          b/4*(n:ℝ)^(-(1/3):ℝ) ≤ c-a → ∀ win, IsWin win → win f n a c w ≤ Y w) :
+    Tools f b C c M n := by
   have hT0 : 0 < (n:ℝ)^(1/3:ℝ) := Real.rpow_pos_of_pos (by exact_mod_cast hn) _
   have hT : (n:ℝ)^(-(1/3):ℝ) = ((n:ℝ)^(1/3:ℝ))⁻¹ := Real.rpow_neg (by positivity) _
   refine ⟨hn, ?_, ?_⟩
   · intro k y hy Ω _ Q _ W W' hW hW' he
-    have hself : densLaw f ≤ 2 • densLaw f := by
-      rw [two_smul]; exact Measure.le_add_right le_rfl
-    refine (measureReal_mono ?_).trans
-      (hrun n hn hC k y hy (densLaw f) hself (fun x _ => by simp) Q W W' hW hW' he)
+    refine (measureReal_mono ?_).trans (hrun k y hy Q W W' hW hW' he)
     intro ω hω j hj hgood
     obtain ⟨g1, g2, g3⟩ := hgood
     have hbl := hy j hj
@@ -108,19 +113,33 @@ theorem exists_tools (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure (
         push_cast at this
         nlinarith)
     obtain ⟨Z, z1, z2, E, e1, e2, e3⟩ := moments_field (A := Ico (0:ℝ) 1) measurableSet_Ico
-      (densLaw_outside hr.h1) (H := fun w Y => ∀ u v, y 0 ≤ u → v ≤ y k →
+      (densLaw_outside hd) (H := fun w Y => ∀ u v, y 0 ≤ u → v ≤ y k →
         b/4 ≤ (n:ℝ)^(1/3:ℝ)*(v - u) → ∀ win, IsWin win → win f n u v w ≤ Y)
       (fun w w' Y he h u v hu hv huv win hwin => by
         have h2 : u < v := by
           have h3 : 0 < (n:ℝ)^(1/3:ℝ)*(v - u) := lt_of_lt_of_le (by positivity) huv
           linarith [pos_of_mul_pos_right h3 hT0.le]
-        rw [hwin.congr hr.cont hn h2 fun S hS hs => he S hS
+        rw [hwin.congr hf hn h2 fun S hS hs => he S hS
           (hs.trans (Ico_subset_Ico (h0.1.trans hu) (hv.trans h1.2)))]
         exact h u v hu hv huv win hwin) hY (by
         filter_upwards [hw] with w hw u v hu hv huv win hwin
         refine hw u v hu hv ?_ win hwin
         rwa [hT, ← div_eq_mul_inv, div_le_iff₀' hT0])
     exact ⟨Z, z1, z2, E, e1, e2, e3⟩
+
+/-- **Both estimates hold for large n.** -/
+theorem exists_tools (hr : Regular f) (hK : HasCutter f) [IsProbabilityMeasure (densLaw f)] :
+    ∃ (b C c : ℝ) (M : ℕ → ℝ), 0 < b ∧ 0 < C ∧ 0 < c ∧ ∀ᶠ n : ℕ in atTop, Tools f b C c M n := by
+  obtain ⟨B, hB, hrun⟩ := run_prob hr.h1
+  obtain ⟨b, p, G, τ, hb, hp, hC⟩ := hK B hB
+  obtain ⟨C, c, hC0, hc0, hrun⟩ := hrun b p G τ hb hp 0
+  obtain ⟨M, hM⟩ := envelope_row hr.cont hr.h1 hr.pos hr.lip (b := b/4) (by positivity) (2*b)
+  refine ⟨b, C, c, M, hb, hC0, hc0, ?_⟩
+  filter_upwards [hC, hM, eventually_gt_atTop 0] with n hC hM hn
+  have hself : densLaw f ≤ 2 • densLaw f := by
+    rw [two_smul]; exact Measure.le_add_right le_rfl
+  exact tools_at hr.cont hr.h1 hb hn hC (fun k y hy _ _ Q _ W W' hW hW' he =>
+    hrun n hn hC k y hy (densLaw f) hself (fun x _ => by simp) Q W W' hW hW' he) hM
 
 /-! ### Stops -/
 

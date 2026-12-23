@@ -225,7 +225,8 @@ def shapeMark (F : ℝ → ℝ) (Λ C₁ M ρ γ b : ℝ) (n : ℕ) (c d : ℝ) 
 position x of the mark uses these data only and lies in the middle half. The path from x has the
 shape of `forced_knot`, and it is close to the target up to both ends of the block. The number q
 and the bound for n serve all laws between lo and hi. -/
-theorem shape_prob_unif {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) {Λ C₁ M ρ γ b : ℝ} (hΛ : 0 < Λ) (hC : 0 < C₁) (hM : 0 < M) (hρ : 0 < ρ)
+theorem shape_prob_unif {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) {Λ C₁ M ρ γ b : ℝ}
+    (hΛ : 0 < Λ) (hC : 0 < C₁) (hM : 0 < M) (hρ : 0 < ρ)
     (hρ1 : ρ ≤ 1) (hγ : 0 < γ) (hb : 0 < b) :
     ∃ q : ℝ, 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ (μ : Measure ℝ)
       [IsProbabilityMeasure μ] [NullSingletonClass μ], Steady μ lo hi → ∀ c d, IsBlock n b c d →
@@ -250,7 +251,8 @@ theorem shape_prob_unif {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) {Λ C₁ M �
     exact div_le_div_of_nonneg_right (hlip s t) hΛ.le
   set j := min (1/2) (b/8)
   have hj : 0 < j := by positivity
-  obtain ⟨q, N, hq, h⟩ := curve_prob_unif hlo hhi hK hb (show 0 < γ/Λ by positivity) hj (min_le_right _ _)
+  obtain ⟨q, N, hq, h⟩ := curve_prob_unif hlo hhi hK hb (show 0 < γ/Λ by positivity) hj
+    (min_le_right _ _)
   have h1 : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ)) atTop atTop :=
     (tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop
   refine ⟨q, hq, ?_⟩
@@ -297,7 +299,8 @@ theorem shape_prob_unif {lo hi : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) {Λ C₁ M �
 
 /-- **Lemma 3** for one law. -/
 theorem shape_prob {μ : Measure ℝ} [IsProbabilityMeasure μ] [NullSingletonClass μ] {lo hi : ℝ}
-    (hμ : Steady μ lo hi) {Λ C₁ M ρ γ b : ℝ} (hΛ : 0 < Λ) (hC : 0 < C₁) (hM : 0 < M) (hρ : 0 < ρ)
+    (hμ : Steady μ lo hi) {Λ C₁ M ρ γ b : ℝ}
+    (hΛ : 0 < Λ) (hC : 0 < C₁) (hM : 0 < M) (hρ : 0 < ρ)
     (hρ1 : ρ ≤ 1) (hγ : 0 < γ) (hb : 0 < b) :
     ∃ q : ℝ, 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ c d, IsBlock n b c d →
       MeasurableSet[countField (Ico c d)] (shapeEvent (lawTime μ) Λ C₁ M ρ γ b n c d) ∧

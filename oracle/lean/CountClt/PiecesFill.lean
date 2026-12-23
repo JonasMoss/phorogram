@@ -156,7 +156,8 @@ theorem exists_fill (huv : u < v) (hh : 0 < h) (ha : |a-μ| ≤ h/4) (hb : |b-μ
     simp only [φ]; rw [splice_right e1' hx, splice_left hx']
   have p3 (x : ℝ) (hx : u+2*w ≤ x) : φ x = f3 x := by
     simp only [φ]; rw [splice_right e1' (by linarith), splice_right e2 hx]
-  have hc : Continuous φ := splice_cont (by fun_prop) (splice_cont (by fun_prop) (by fun_prop) e2) e1'
+  have hc : Continuous φ := splice_cont (by fun_prop) (splice_cont (by fun_prop) (by fun_prop) e2)
+    e1'
   refine ⟨φ, hc, ?_, ?_, ?_, ?_, ?_⟩
   · rw [p1 u (by linarith)]; simp [f1]
   · rw [p3 v (by linarith), hv]; simp only [f3]; field_simp; ring
@@ -321,7 +322,8 @@ theorem fill_zone {m z : ℝ} (hf : Continuous f) (hg : Continuous g) (hz : z �
   have hμm : m ≤ μ := by
     rw [le_div_iff₀ (by linarith)]
     have := intervalIntegral.integral_mono_on (μ := volume) huv.le
-      (intervalIntegrable_const (c := m)) (hf.intervalIntegrable u v) fun x hx => hm x ⟨hu.trans hx.1, hx.2.trans hv⟩
+      (intervalIntegrable_const (c := m)) (hf.intervalIntegrable u v)
+      fun x hx => hm x ⟨hu.trans hx.1, hx.2.trans hv⟩
     rwa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] at this
   obtain ⟨φ, h1, h2, h3, h4, h5, h6⟩ := exists_fill huv (h := 8*S*ϑ) (by positivity)
     (near u ⟨le_rfl, huv.le⟩) (near v ⟨huv.le, le_rfl⟩)

@@ -241,8 +241,8 @@ theorem outer_defect_row {lo hi S β r u v : ℝ} {NL NR : ℕ} {yL yR : ℕ →
   let A (j q : ℕ) : ℝ := if j = 2 then 2^q*((T^2*(1-0)/β)^q * envCell lo hi S β q) else
     2^q*((T^2*(v-u)/β)^q * envCell lo hi S β q)
   let P (j : ℕ) : ℝ := if j = 0 then 1 else 2*r
-  obtain ⟨i1, i2⟩ := levels (Q := poissonSample (densLaw f) n) mD (F := F) (U := V) (A := A) (p := P)
-    (N := 2) (h := 0) four_ne_zero (fun j _ => by
+  obtain ⟨i1, i2⟩ := levels (Q := poissonSample (densLaw f) n) mD (F := F) (U := V) (A := A)
+    (p := P) (N := 2) (h := 0) four_ne_zero (fun j _ => by
       by_cases hj : j = 2
       · simp only [V, A, hj, ite_true]; exact hY'.const_mul zero_le_two
       · simp only [V, A, hj, ite_false]; exact hY.const_mul zero_le_two) (by simp [F])
@@ -388,8 +388,8 @@ theorem outer_defect {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hκ : 
       have h3 := mL (show j+1 ≤ NL from hj) le_rfl
       rw [l0] at h2; rw [l1] at h3
       linarith
-    · exact (Icc_subset_Icc (nearL j hj.le hk) ((mL (show j+1 ≤ NL from hj) le_rfl).trans_eq l1)).trans
-        h.2
+    · exact (Icc_subset_Icc (nearL j hj.le hk) ((mL (show j+1 ≤ NL from hj)
+        le_rfl).trans_eq l1)).trans h.2
   have UR (j : ℕ) (hj : j < NR) (hk : j < k) : Icc (yR j) (yR (j+1)) ⊆ U := by
     rcases hR with h | h
     · have h1 := (hyR j hj).lt hb
@@ -405,8 +405,8 @@ theorem outer_defect {lo hi S κ Λ : ℝ} (hlo : 0 < lo) (hhi : 0 < hi) (hκ : 
   subst l0 l1 r0 r1
   have hv2 := nearR (min k NR) (min_le_right _ _) (min_le_left _ _)
   have hu2 := nearL (NL-k) (Nat.sub_le _ _) (by omega)
-  obtain ⟨i1, i2⟩ := outer_defect_row hbd hf hd hb hβ hβ1 hβ2 hn hTe hT2 hn' hlarge hk0 hyL hyR hx hz
-    hy hxz rfl rfl pL pR hw
+  obtain ⟨i1, i2⟩ := outer_defect_row hbd hf hd hb hβ hβ1 hβ2 hn hTe hT2 hn' hlarge hk0 hyL hyR hx
+    hz hy hxz rfl rfl pL pR hw
   have e4 (x : ℝ) : |x|^4 = x^4 := Even.pow_abs (by decide) x
   simp only [e4] at i1 i2
   refine ⟨i1, i2.trans ?_⟩

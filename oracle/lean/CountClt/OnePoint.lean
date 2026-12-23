@@ -353,10 +353,11 @@ theorem Steady.hi_pos {μ : Measure ℝ} (hμ : Steady μ m M) : 0 < M := by
   have h2 := hμ.high 0 1 le_rfl zero_le_one le_rfl
   linarith
 
-/-- For a fixed x with room on both sides the band has probability at least q/T². The numbers q and N
-serve all laws between m and M. -/
+/-- For a fixed x with room on both sides the band has probability at least q/T². The numbers q and
+N serve all laws between m and M. -/
 theorem point_prob_unif (hm : 0 < m) (hM : 0 < M) {b : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ) :
-    ∃ q N : ℝ, 0 < q ∧ ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ], Steady μ m M →
+    ∃ q N : ℝ, 0 < q ∧ ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ],
+      Steady μ m M →
       ∀ (g : ℝ → ℝ) (n : ℕ) (T c d x : ℝ), LipK K g → g 0 = 0 → 0 < T → N ≤ T →
       (n:ℝ) = T^3 → 0 ≤ c → d ≤ 1 → T*(d-c) ≤ 2*b → b/4 ≤ T*(x-c) → b/4 ≤ T*(d-x) →
       q/T^2 ≤ (poissonSample μ n).real
@@ -527,7 +528,8 @@ theorem law_strip (hμ : Steady μ m M) {x y : ℝ} (hx : 0 ≤ x) (hxy : x ≤ 
 depend on n, the block, the curve and the law between m and M. -/
 theorem curve_prob_unif (hm : 0 < m) (hM : 0 < M) {b j : ℝ} (hK : 0 < K) (hb : 0 < b) (hδ : 0 < δ)
     (hj : 0 < j) (hjb : j ≤ b/8) :
-    ∃ q N : ℝ, 0 < q ∧ ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ], Steady μ m M →
+    ∃ q N : ℝ, 0 < q ∧ ∀ (μ : Measure ℝ) [IsProbabilityMeasure μ] [NullSingletonClass μ],
+      Steady μ m M →
       ∀ (g : ℝ → ℝ) (n : ℕ) (T c d : ℝ), LipK K g → g 0 = 0 →
       (∀ t, 0 < |t| → |t| ≤ j → 0 < g t) → 0 < T → N ≤ T → (n:ℝ) = T^3 → 0 ≤ c → d ≤ 1 →
       b ≤ T*(d-c) → T*(d-c) ≤ 2*b →

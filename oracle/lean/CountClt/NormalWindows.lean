@@ -211,12 +211,31 @@ def centred (win : (ℝ → ℝ) → ℕ → ℝ → ℝ → Batch → ℝ) (f :
     (a : Fin K) (w : Batch) : ℝ :=
   win f n (p a) (p (a+1)) w - ∫ v, win f n (p a) (p (a+1)) v ∂poissonSample (densLaw f) n
 
-theorem sub_unit (g : HalfGrid f q k p) {j : ℕ} (hj : j < 2*k) :
-    Ico (p j) (p (j+1)) ⊆ Ico 0 1 :=
+end HalfGrid
+
+/-- The points p 0 < … < p K divide [0,1] into K windows. -/
+structure Cuts (p : ℕ → ℝ) (K : ℕ) : Prop where
+  zero : p 0 = 0
+  one : p K = 1
+  lt : ∀ j < K, p j < p (j+1)
+
+namespace Cuts
+variable {K : ℕ}
+open HalfGrid
+
+theorem mono (g : Cuts p K) {i j : ℕ} (hij : i ≤ j) (hj : j ≤ K) : p i ≤ p j := by
+  induction j, hij using Nat.le_induction with
+  | base => exact le_rfl
+  | succ j hij ih => exact (ih (by omega)).trans (g.lt j (by omega)).le
+
+theorem mem (g : Cuts p K) {j : ℕ} (hj : j ≤ K) : p j ∈ Icc (0:ℝ) 1 :=
+  ⟨g.zero ▸ g.mono (Nat.zero_le j) hj, g.one ▸ g.mono hj le_rfl⟩
+
+theorem sub_unit (g : Cuts p K) {j : ℕ} (hj : j < K) : Ico (p j) (p (j+1)) ⊆ Ico 0 1 :=
   Ico_subset_Ico (g.mem hj.le).1 (g.mem hj).2
 
-theorem region_mass (g : HalfGrid f q k p) (hd : H1Density f) (a : Fin (2*k)) :
-    (densLaw f).real (region p (2*k) a) = 1/(2*k:ℝ) := by
+theorem region_mass (g : Cuts p K) (hd : H1Density f) (a : Fin K) :
+    (densLaw f).real (region p K a) = ∫ x in p a..p (a+1), f x := by
   have := hd.prob
   have h1 : densLaw f (Ico (0:ℝ) 1)ᶜ = 0 := by
     have h1 : (densLaw f).real (Ico 0 1) = 1 := by
@@ -230,18 +249,17 @@ theorem region_mass (g : HalfGrid f q k p) (hd : H1Density f) (a : Fin (2*k)) :
     · exact h1
     · exact measure_empty
   rw [region, measureReal_congr (union_ae_eq_left_of_ae_eq_empty (ae_eq_empty.mpr h2)),
-    densLaw_mass hd (g.mem a.2.le).1 (g.mono (Nat.le_succ _)) (g.mem a.2).2, g.step a a.2]
+    densLaw_mass hd (g.mem a.2.le).1 (g.lt a a.2).le (g.mem a.2).2]
 
-theorem region_disj (g : HalfGrid f q k p) :
-    Pairwise fun a b : Fin (2*k) => Disjoint (region p (2*k) a) (region p (2*k) b) := by
-  have key (a b : Fin (2*k)) (hab : a.1 < b.1) :
-      Disjoint (region p (2*k) a) (region p (2*k) b) := by
+theorem region_disj (g : Cuts p K) :
+    Pairwise fun a b : Fin K => Disjoint (region p K a) (region p K b) := by
+  have key (a b : Fin K) (hab : a.1 < b.1) : Disjoint (region p K a) (region p K b) := by
     rw [disjoint_left]
     intro x hx hx'
     have hb : b.1 ≠ 0 := by omega
     rw [region, ite_eq_right hb, union_empty] at hx'
     rcases hx with hx | hx
-    · exact (hx.2.trans_le (g.mono hab)).not_ge hx'.1
+    · exact (hx.2.trans_le (g.mono hab b.2.le)).not_ge hx'.1
     · split_ifs at hx
       · exact hx (g.sub_unit b.2 hx')
       · exact hx
@@ -250,13 +268,34 @@ theorem region_disj (g : HalfGrid f q k p) :
   · exact key a b h
   · exact (key b a h).symm
 
-theorem region_cover (g : HalfGrid f q k p) (hk : 0 < k) : ⋃ a, region p (2*k) a = univ := by
+theorem region_cover (g : Cuts p K) (hK : 0 < K) : ⋃ a, region p K a = univ := by
   refine eq_univ_of_forall fun x => mem_iUnion.mpr ?_
   by_cases hx : x ∈ Ico (0:ℝ) 1
-  · obtain ⟨j, hj, h1⟩ := cell (p := p) (x := x) (by rw [g.zero]; exact hx.1) (2*k)
+  · obtain ⟨j, hj, h1⟩ := HalfGrid.cell (p := p) (x := x) (by rw [g.zero]; exact hx.1) K
       (by rw [g.one]; exact hx.2)
     exact ⟨⟨j, hj⟩, .inl h1⟩
-  · exact ⟨⟨0, by omega⟩, .inr (by simpa using hx)⟩
+  · exact ⟨⟨0, hK⟩, .inr (by simpa using hx)⟩
+
+end Cuts
+
+theorem region_measurable (p : ℕ → ℝ) (K : ℕ) (a : Fin K) :
+    MeasurableSet (HalfGrid.region p K a) := by
+  unfold HalfGrid.region
+  split_ifs
+  · exact measurableSet_Ico.union measurableSet_Ico.compl
+  · exact measurableSet_Ico.union .empty
+
+namespace HalfGrid
+
+theorem cuts (g : HalfGrid f q k p) : Cuts p (2*k) := ⟨g.zero, g.one, fun _ hj => g.lt hj⟩
+
+theorem region_disj (g : HalfGrid f q k p) :
+    Pairwise fun a b : Fin (2*k) => Disjoint (region p (2*k) a) (region p (2*k) b) :=
+  g.cuts.region_disj
+
+theorem region_mass (g : HalfGrid f q k p) (hd : H1Density f) (a : Fin (2*k)) :
+    (densLaw f).real (region p (2*k) a) = 1/(2*k:ℝ) := by
+  rw [g.cuts.region_mass hd, g.step a a.2]
 
 /-- The centred counts satisfy all hypotheses of the normal limit. -/
 theorem windows (g : HalfGrid f q k p) (h : Bounds f lo hi Λ) (hf : Continuous f) (hd : H1Density f)
@@ -279,17 +318,13 @@ theorem windows (g : HalfGrid f q k p) (h : Bounds f lo hi Λ) (hf : Continuous 
   have e4 : (n:ℝ)^(4/3:ℝ) = T^4 := by
     rw [hT, ← Real.rpow_natCast, ← Real.rpow_mul hn'.le]; norm_num
   have mL (a : Fin (2*k)) := hw.four (μ := densLaw f) hf hn (g.lt a.2)
-  refine ⟨?_, ?_, fun a => ?_, g.region_disj, g.region_cover hk, fun a => ?_, fun a => ?_,
-    fun a => ?_, fun a => ?_⟩
+  refine ⟨?_, ?_, region_measurable _ _, g.cuts.region_disj, g.cuts.region_cover (by omega),
+    fun a => ?_, fun a => ?_, fun a => ?_, fun a => ?_⟩
   · push_cast; rw [one_div_mul_eq_div]; exact k1
   · push_cast
     refine k2.trans (div_le_div_of_nonneg_left hT0.le (by positivity) ?_)
     rw [div_le_iff₀ (by positivity)]
     nlinarith
-  · unfold region
-    split_ifs
-    · exact measurableSet_Ico.union measurableSet_Ico.compl
-    · exact measurableSet_Ico.union .empty
   · rw [g.region_mass hd]
     push_cast
     have h1 : 1/(2*L) ≤ 1 := by rw [div_le_one (by positivity)]; linarith

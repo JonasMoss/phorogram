@@ -561,8 +561,8 @@ structure SteepCutter (f : ℝ → ℝ) (Λ b B p : ℝ) (G : ℕ → ℝ → �
   cut : ∀ c d, IsBlock n b c d → SteepOn Λ f c d → ∀ w ∈ G n c d, Guard f n B c d w →
     Splits f n w c d (τ n c d w)
 
-/-- The same without the bound for the bias of all bins: `cut` asks for it for the bins that meet the
-block only. -/
+/-- The same without the bound for the bias of all bins: `cut` asks for it for the bins that meet
+the block only. -/
 structure SteepCutterAt (f : ℝ → ℝ) (Λ β b B p : ℝ) (G : ℕ → ℝ → ℝ → Set Batch)
     (τ : ℕ → ℝ → ℝ → Batch → ℝ) (n : ℕ) : Prop where
   event : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)

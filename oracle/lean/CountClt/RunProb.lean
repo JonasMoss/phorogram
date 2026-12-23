@@ -56,7 +56,8 @@ theorem H1Density.exists_le (h : H1Density f) : ∃ L : ℝ, 0 ≤ L ∧ ∀ x �
 
 /-- `guard_tail` with one constant for all laws and all densities up to L. -/
 theorem noise_tails_unif {L : ℝ} (hL0 : 0 ≤ L) : ∃ Λ : ℝ, 0 ≤ Λ ∧
-    ∀ f : ℝ → ℝ, H1Density f → (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) → ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ν ≤ 2 • densLaw f → ∀ n : ℕ, 0 < n → ∀ D : ℝ,
+    ∀ f : ℝ → ℝ, H1Density f → (∀ x ∈ Icc (0:ℝ) 1, f x ≤ L) →
+      ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν], ν ≤ 2 • densLaw f → ∀ n : ℕ, 0 < n → ∀ D : ℝ,
       (∀ x ∈ Icc (0:ℝ) 1, |ν.real (Ico 0 x) - (densLaw f).real (Ico 0 x)| * (n:ℝ)^(2/3:ℝ) ≤ D) →
       ∀ u v, 0 ≤ u → u ≤ v → v ≤ 1 → ∀ B q : ℝ, ∃ E : Set Batch,
         MeasurableSet[countField (Ico u v)] E ∧
@@ -130,7 +131,8 @@ end row
 
 /-- The event of a block and the guards inside [u,v). -/
 theorem near_event {G : ℕ → ℝ → ℝ → Set Batch} {B Λ : ℝ}
-    {D : ℝ} [IsProbabilityMeasure (densLaw f)] (hC : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)) (hp : 0 ≤ p)
+    {D : ℝ} [IsProbabilityMeasure (densLaw f)]
+    (hC : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)) (hp : 0 ≤ p)
     (hB : 2*tailConst Λ*Real.exp (-(tailRate Λ*(B - 2*D))) ≤ 1/4)
     (ρ : Measure ℝ) [IsProbabilityMeasure ρ]
     (hT : ∀ u v, 0 ≤ u → u ≤ v → v ≤ 1 → ∃ E : Set Batch, MeasurableSet[countField (Ico u v)] E ∧
@@ -192,7 +194,8 @@ theorem run_core {Λ B D₁ : ℝ} (hΛ : 0 ≤ Λ) (hB : 0 ≤ B)
           (q ≤ (n:ℝ)^(1/3:ℝ)*(s-u) → |noise f n w u s| ≤ B + (n:ℝ)^(1/3:ℝ)*(s-u)) ∧
           (q ≤ (n:ℝ)^(1/3:ℝ)*(v-s) → |noise f n w s v| ≤ B + (n:ℝ)^(1/3:ℝ)*(v-s)))
     [IsProbabilityMeasure (densLaw f)] {G : ℕ → ℝ → ℝ → Set Batch}
-    (hb : 0 < b) (hp : 0 ≤ p) (hn : 0 < n) (hC : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)) {k q M : ℕ}
+    (hb : 0 < b) (hp : 0 ≤ p) (hn : 0 < n)
+    (hC : ∀ c d, IsBlock n b c d → MeasurableSet[countField (Ico c d)] (G n c d)) {k q M : ℕ}
     (hk : (2*q+1)*M ≤ k) {y : ℕ → ℝ} (hy : ∀ j < k, IsBlock n b (y j) (y (j+1)))
     (μ : Measure ℝ) [IsProbabilityMeasure μ] (hμ : μ ≤ 2 • densLaw f)
     (hD₁ : ∀ x ∈ Icc (0:ℝ) 1,

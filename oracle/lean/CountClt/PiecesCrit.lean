@@ -102,7 +102,8 @@ theorem Bumpy.exists_cont (h : Bumpy f) :
 
 /-- A point outside of Z has a positive distance from Z. -/
 theorem exists_off (hx : x ∉ Z) : ∃ ϑ : ℝ, 0 < ϑ ∧ x ∈ off Z ϑ := by
-  obtain ⟨ϑ, hϑ, h⟩ := Metric.isOpen_iff.mp Z.finite_toSet.isClosed.isOpen_compl x (by simpa using hx)
+  obtain ⟨ϑ, hϑ, h⟩ := Metric.isOpen_iff.mp Z.finite_toSet.isClosed.isOpen_compl x
+    (by simpa using hx)
   refine ⟨ϑ, hϑ, fun z hz => ?_⟩
   by_contra! h1
   exact h (Metric.mem_ball.mpr (by rwa [Real.dist_eq, abs_sub_comm])) (Finset.mem_coe.mpr hz)
@@ -144,7 +145,8 @@ theorem deriv_between {m M : ℝ → ℝ} (hx : 0 ≤ x) (hxy : x ≤ y) (hy : y
     (fun t ht => ((h1 t (hs ht)).mono hs).continuousWithinAt)
     (fun t ht => (h1 t (hs (Ioo_subset_Icc_self ht))).hasDerivAt
       (Icc_mem_nhds (hx.trans_lt ht.1) (ht.2.trans_le hy))) hi]
-  exact ⟨intervalIntegral.integral_mono_on hxy (hm.intervalIntegrable _ _) hi fun t ht => (h t ht).1,
+  exact ⟨intervalIntegral.integral_mono_on hxy (hm.intervalIntegrable _ _) hi
+      fun t ht => (h t ht).1,
     intervalIntegral.integral_mono_on hxy hi (hM.intervalIntegrable _ _) fun t ht => (h t ht).2⟩
 
 /-- The size of the derivative near x₀ gives a critical point of order one. -/
@@ -290,8 +292,8 @@ theorem kinkedAt_of_deriv (h1 : ∀ t ∈ Icc (0:ℝ) 1, HasDerivWithinAt f (f' 
     have := hΛ t (hsub ht)
     rwa [abs_of_neg (hs t ht)] at this
 
-/-- **Densities with two derivatives.** A positive density is in the class if f'' ≠ 0 at all zeros of
-f'. The second derivative need not be continuous. -/
+/-- **Densities with two derivatives.** A positive density is in the class if f'' ≠ 0 at all zeros
+of f'. The second derivative need not be continuous. -/
 theorem bumpy_of_deriv (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < f x) (hmass : (∫ x in (0:ℝ)..1, f x) = 1)
     (h1 : ∀ x ∈ Icc (0:ℝ) 1, HasDerivWithinAt f (f' x) (Icc 0 1) x)
     (h2 : ∀ x ∈ Icc (0:ℝ) 1, HasDerivWithinAt f' (f'' x) (Icc 0 1) x)
