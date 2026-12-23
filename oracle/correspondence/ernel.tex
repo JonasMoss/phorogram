@@ -1,0 +1,130 @@
+% Anonymous FTP, pub/replies/short.tex
+% Heinrich, if you are reading the source, the footnote stays.
+\documentclass[11pt]{article}
+\usepackage[a4paper,margin=26mm]{geometry}
+\usepackage{amsmath,amssymb,booktabs}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,microtype,fancyhdr}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\small\scshape Department of Nonparametric Statistics}
+\fancyhead[R]{\small Discussion paper \quad 1 of 1}
+\fancyfoot[L]{\small K. Ernel \quad / \quad Correspondence concerning the Oracle}
+\fancyfoot[R]{\thepage}
+\setlength{\headheight}{15pt}
+\setlength{\parindent}{1.2em}
+\newcommand{\topic}[1]{\par\medskip\noindent\textbf{#1}\enspace}
+\begin{document}
+\begin{center}
+{\LARGE On the disappearance of the pilot}\\[7pt]
+{\large K. Ernel}\\[4pt]
+\textit{A discussion of the papers on sample-dependent histograms}\\
+\end{center}
+\noindent Dear authors,
+
+I have received eleven pages from G\"ottingen explaining what happens
+when a gentleman selects a rectangle uniformly at random. May I introduce
+a fourth gentleman? He has selected a sample uniformly at random from
+your fifty thousand trials. He wishes to see the estimate you had
+\emph{immediately before you made it into a histogram}.
+
+I have had to tell him that you did not keep its score.\footnote{At our
+first joint seminar, in 1987, Professor Histogram erased my curve in order
+to draw his rectangles. I had supposed this a consequence of the small
+blackboard.}
+
+\topic{The missing column.}
+I opened \texttt{small-runs.csv}. Upon seeing \texttt{SJ} I was briefly
+reassured. This is the loss of the histogram fitted to a Gaussian kernel
+estimate with a Sheather--Jones bandwidth. The initials of two distinguished
+statisticians have survived the operation. The curve has gone.
+
+Your reported 37 victories in 50 settings stand. The question you asked
+was which of five feasible histograms did best. An excellent question,
+especially if the purchaser has specified a histogram. I ask you to quote
+him a price for this stipulation.
+
+\topic{A calculation for the purchasing department.}
+Write $g$ for the pilot, $H_g$ for its closest empirical-mass histogram
+and $L_*$ for the infimum of the squared distance from the truth $f$ to
+that same class. Take limits where required. On every sample,
+\[
+  \sqrt{L_*}\ \leq\ \|H_g-f\|_2\
+       \leq\ \sqrt{L_*}+2\|g-f\|_2 .
+\]
+I give this argument full marks. You may use the sample twice.
+Anyone demanding independence here must tell me which of the two
+applications of the triangle inequality requires it.
+
+Now suppose $\mathbb E L_*\sim A_f n^{-2/3}$ with $A_f>0$ and
+$\mathbb E\|g-f\|_2^2=o(n^{-2/3})$. Squaring and taking expectations gives
+\[
+ \mathbb E\!\left[\|H_g-f\|_2^2-\|g-f\|_2^2\right]
+       \sim A_f n^{-2/3}.
+\]
+Thus, under the very hypotheses that make your transfer argument work,
+\emph{the entire leading risk of the delivered estimate is the price
+of putting the pilot into rectangles.}
+
+I have sent Heinrich this calculation on a postcard. There was room
+on the other side for a view of the cathedral.
+
+\newpage
+\topic{An admission concerning my own department.}
+I had drafted a paragraph recommending that you simply use the usual
+bandwidth. I then read your boundary calculation. I have destroyed the
+paragraph.
+
+Take $f(x)=\tfrac12+x$ on $[0,1]$. Reflection extends the left end
+as $\tfrac12+|x|$. For a Gaussian pilot of bandwidth $b$, the mean at
+zero consequently exceeds the truth by about $b\sqrt{2/\pi}$.
+The injury extends a distance of order $b$ into the interval. Its
+integrated square is of order $b^3$. At $b=c n^{-1/5}$ this is
+$n^{-3/5}$ up to a constant. Compare it with $n^{-2/3}$.
+
+Your result that the projected histogram can get the bin count and
+the Borel proportions right while missing the sharp risk constant is
+particularly nasty. I congratulate you. Please put the example in
+the main text, where it can do some damage.
+
+\topic{Exhibit A.}
+I copied the following from your supplement. The denominator is the
+risk of the grid oracle. The sample size is $65\,536$ throughout.
+\begin{center}
+\begin{tabular}{@{}llr@{}}
+\toprule
+Density & Pilot used for the projection & Risk ratio\\
+\midrule
+Cauchy & Default SJ & 46.4\\
+Symmetric Pareto & Default SJ & 15.2\\
+Smooth comb & Default SJ & 8.07\\
+Smooth comb & Half the SJ bandwidth, post hoc & 1.91\\
+\bottomrule
+\end{tabular}
+\end{center}
+On the comb, nine tenths of the excess was traced to the region
+$x>2.89$. This is how I like to see a simulation reported. You found
+the address at which the error lived. Halving the bandwidth after
+visiting that address is a useful diagnosis. Try mailing the prescription
+to a fresh sample before you announce a cure.
+
+\topic{The experiment I would fund.}
+Keep the same draws. Score the pilot, its projection and the grid oracle
+on each draw. Report the paired mean and standard error of the projection
+loss minus the pilot loss, together with the fraction of samples on which
+the projection helps. I want to know how often I lose as well as how much
+I lose on average. On the Cauchy, repeat after multiplying every observation
+and the target scale by ten. Transform the estimates back. Your search
+uses a default physical unit of one. Let us see how much of the catastrophe
+belongs to the ruler.
+
+\topic{A private matter.}
+Heinrich has invited the discoverer of the Borel law to dinner. I have
+independently obtained the same limiting singleton proportion, $1/e$,
+by reading your proof twice. I should be obliged if you would ascertain
+whether this qualifies me for dessert.
+\begin{flushright}
+Yours sincerely,\\[3pt]
+\textit{K. Ernel}
+\end{flushright}
+% I shall bring the wine. He still has my corkscrew.
+\end{document}
