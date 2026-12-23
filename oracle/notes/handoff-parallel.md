@@ -27,12 +27,11 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 | Paper: $\operatorname{Var}m\sim vn$ and the normal limit for every $f\in H^1[0,1]$ with $f'\ne0$ almost everywhere, or a counterexample | `oracle/notes/variance-all.md` |
 | Design for Lean: the first theorem on the variance and the normal limit | `oracle/notes/clt-lean.md` |
 | Paper: convergence of $\sqrt r(\varphi(r)-C)$ and of $s^{-5/6}(P(s)-C)$ | `oracle/notes/limit-constants.md` |
-| Lean: few knots, $K\ll n^{1/3}$ (task A of [next-plan.md](next-plan.md), [contract](wip/few-spline-contract.md)) | `oracle/lean/FewKnots` |
-| Lean: the cross-validated spline almost surely (task B, same contract) | `oracle/lean/SplineSure` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
 | The number of bins within a tolerance, for general $f$ (task D) | `oracle/lean/Tolerance`, `oracle/notes/tolerance-general.md` |
+| Paper: the sharp theorem is uniform on compact sets and on no ball in $H^1$ (task E) | `oracle/notes/uniformity.md` |
 
-Finished: the exact loss with at most $\lambda n^{1/3}$ bins (`oracle/lean/Budget`), the lower bound for all menus (`oracle/lean/MenuLower`), the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
+Finished: few knots (`oracle/lean/FewKnots`), one rule from the sample almost surely (`oracle/lean/SplineSure`), the exact loss with at most $\lambda n^{1/3}$ bins (`oracle/lean/Budget`), the lower bound for all menus (`oracle/lean/MenuLower`), the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
 
 ## 3. Open tasks, in order of preference
 

@@ -4,13 +4,15 @@ Notation: $T=n^{1/3}$, $f\in H^1[0,1]$ is a density that is not uniform, $L_*$ i
 
 | Order | Task | Paper | Lean | Can start |
 |---|---|---|---|---|
-| 1 | A. Few knots: commitment is free | proof below | about 400 lines, low risk | now |
-| 2 | B. The cross-validated spline, almost surely | route below | about 600 lines, medium risk | now |
+| 1 | A. Few knots: commitment is free | proof below | **done** (`few_knots` in [FewKnots](../lean/FewKnots.lean)) | |
+| 2 | B. The cross-validated spline, almost surely | [yes](../lean/SplineSure/Plan.md) | **done** (`cvSpline_close_ae`, `data_driven_ae` in [SplineSure](../lean/SplineSure.lean)) | |
 | 3 | C. The best menu from the same sample | [yes](score-knots.md), refereed by a second agent | about 1000 lines, medium risk | now, the last step needs M7 of [menu-plan.md](menu-plan.md) |
 | 4 | D. Number of bins within a tolerance | general $f$ is new, route below | first part about 100 lines, second part about 900 | after `priceP_order` |
 | 5 | E. No uniformity over balls | question restated, no proof | later | now, on paper |
 
 ## A. Few knots: commitment is free
+
+*Verified in Lean.* `few_knots` takes the best menu of $K$ cells for each $n$, not only menus given by a density. The Lean proof of the lower bound uses Fatou's lemma in place of steps 1 to 3 below. A second agent read the proof below. One step was too short: the scaled cell lengths of a menu converge to $1/\rho$ only almost everywhere, and the limit of the bias follows by dominated convergence, since they are at most $1/c$ for $\rho\ge c$.
 
 **Theorem A.** Let $K_n\to\infty$ and $K_n/T\to0$. Then $K_n^2L_{K_n}\to I^3/12$ in the mean and in probability. For the menu with $K_n$ cells and a density $\rho$ that is bounded below, $K_n^2L\to\frac1{12}\int f'^2/\rho^2$. The infimum over $\rho$ is $I^3/12$, with $\rho\propto|f'|^{2/3}$. So with few knots, knots chosen after seeing the sample are no better to first order than knots fixed before.
 
@@ -44,6 +46,8 @@ The ratio tends to one at both ends. For few knots both losses are the same bias
 **Lean.** `best_steps_lower` (steps 1 to 3, no probability), `menu_bias_limit`, `menu_noise`, `few_knots_limit`. Piecewise linear approximation of $f'$ in $L^2$ is in the repository in the form of nodal interpolation. Statement: one theorem with both limits.
 
 ## B. The cross-validated spline, almost surely
+
+*Verified in Lean, by a simpler route* ([Plan.md](../lean/SplineSure/Plan.md)). The centered sums and the degenerate pair sums are martingales in $n$ along the sequence. Doob's inequality bounds them for all $n\in[2^m,2^{m+1}]$ at once, with failure probability $C(m+2)2^{-m/3}$, which is summable. So second moments are enough. The sketch below is not used.
 
 **Target.** $n^{2/3}\|\hat g-f\|^2\to0$ almost surely for the spline of `cvSpline_risk`. Then `cvSpline_ae` gives the count and the contents almost surely with no condition, and with `oracle_loss_ae` the sharp loss too. The final theorem is `data_driven_count` with almost sure limits.
 
