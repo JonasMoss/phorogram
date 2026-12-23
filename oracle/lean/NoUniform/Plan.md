@@ -34,3 +34,19 @@ Units: n b^2 l^3 = 1, where l is the unit of length. Losses are multiples of 1/n
 | `Tube.lean` | the tube around a point with probability at least 1/2 | 220 |
 | `Repair.lean` | the change of a partition in one window | 330 |
 | `Main.lean` | upper bound for the oracle, points, sum, final statement | 250 |
+
+## State and next steps (WIP)
+
+- Done, no sorry: Signs, Ratio, Bump, Family (split off from Bump), Tube, Repair.
+- `Event.lean` is WIP: statements with sorry and proof sketches, never compiled. It also holds the
+  target `no_uniform_lipschitz`, which can move to `Main.lean`.
+- Not needed: Lemma 1, the exponential tails of Lemma 2, zigzags, Egorov. The event is typical under
+  the sign +, y is large, and the partition is repaired window by window.
+- Next: `copy`, `typical_of_tube`, `window_of_typical`, `likely`, `oracle_fam`, `average`.
+- Then the target: y = y₀ of `exists_tube`, D = 400y+5, b = min(L,1)/(1+24y³), η = b/2 (`fam_one`),
+  l = (n b²)^(-1/3), M = ⌊1/(D l)⌋ ≥ 1/(2Dl), H j = union over σ with σ j = true of the sets of
+  `exists_tube`. Transfer a.e. to unitVol by `ae_withDensity_iff` (the densities are positive).
+- By contradiction: a bad majorant G_σ for every σ, g σ = (G_σ).toReal, then `average` and
+  `oracle_fam`. With q = 1/(4(1+exp(96/5·y⁶))), K₀ = (1+24y³)²+2: c = y⁶q/(40·D·K₀).
+- 0 < oracle risk: `Uniform.oracle_lower` with Γ = 1; integrability: `GeneralPilot.oracle_risk`.
+- Then: axiom check, corollaries for a measurable or integrable loss, update the file table above.

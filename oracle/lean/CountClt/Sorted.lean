@@ -2,10 +2,12 @@ module
 
 public import CountClt.Glue
 public import AlmostSure.Bins
-import Mathlib.Data.Fin.Tuple.Sort
+public import Mathlib.Data.Fin.Tuple.Sort
 import Mathlib.Tactic
 
 /-! # Events that depend on counts only
+
+WIP: not checked after the last edits, and not imported by `CountClt`.
 
 A Borel function of the configuration that has the same value for any two configurations with the
 same counts in A is measurable for the field of these counts (`field_of_counts`). The proof uses
@@ -51,9 +53,9 @@ theorem nth_le {j : ℕ} (h : j < countIn A w) :
     nth A j w ≤ t ↔ j < countIn (Iic t ∩ A) w := by
   classical
   have hs : j < (sorted A w).1 := by rw [← inside_size] at h; exact h
-  have h1 := Tuple.lt_card_le_iff_apply_le_of_monotone (sorted A w).2 t
-    (Tuple.monotone_sort (inside A w).2) ⟨j, hs⟩
-  rw [nth, dite_eq_left hs, ← h1, ← countIn_sorted, countIn_eq, Fintype.card_subtype]
+  have h1 := Tuple.lt_card_le_iff_apply_le_of_monotone (f := (sorted A w).2) (a := t)
+    (j := ⟨j, hs⟩) (Tuple.monotone_sort (inside A w).2)
+  rw [nth, dite_eq_left hs, ← h1, ← countIn_sorted, countIn_eq]
   simp only [mem_Iic]
 
 /-- The sorted list is a function of the counts. -/
@@ -91,7 +93,7 @@ theorem measurable_sorted (hA : MeasurableSet A) :
     rw [← h2]
   rw [h]
   exact .iUnion fun N => (hc (measurableSet_singleton N)).inter
-    ((Measurable.of_eval fun j => h1 j) ((measurable_draw N) hE))
+    ((Measurable.of_eval fun j : Fin N => h1 j) ((measurable_draw N) hE))
 
 /-- **A Borel function that depends on the counts in A only is measurable for their field.** -/
 theorem field_of_counts {α : Type*} [MeasurableSpace α] (hA : MeasurableSet A) {Φ : Batch → α}

@@ -1,6 +1,7 @@
 module
 
 public import SampleMenu.Main
+public import SampleMenu.Sharp
 
 /-! # The menu computed from the same sample as the histogram
 

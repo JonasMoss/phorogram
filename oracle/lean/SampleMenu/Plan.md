@@ -88,3 +88,17 @@ R with |{r ≥ R} ∪ {|f'| ≥ R}| small; T (the variance and the end errors ar
 | Weight, Pilot | `weight`, `mixOf`, convergence of the placement, `sample_menu` |
 | Rule | `MenuRule`, `exists_menuRule`, `menuRule_risk` |
 | Main | `sample_menu_order` |
+| Sharp | `sample_menu_sharp`, `exists_sharp_menu`, under `PhiLaw c` |
+
+## State and next steps
+
+* Finished. All files compile, no sorry, standard axioms only. No unfinished Lean code.
+* `Sharp.lean` has `PhiLaw c` as a hypothesis. It is proved in `notes/limit-constants.md`, not in Lean.
+* The root file `SampleMenu.lean` needs `public import SampleMenu.Sharp`.
+* Open: `menu_lower` with the same constant c for every finite set M. `PhiLaw` is only about equally
+  spaced knots. Let φ_* be the least cost over all patterns (`notes/score-knots.md`, 2.2). It is
+  enough that liminf √r (φ_*(r) - C) ≥ c. Whether φ_* = φ is open.
+* Idea, not checked: the excess comes from the height between each kink and the best menu point near
+  it. If only the two neighbours counted, a gap g would cost const g^(3/2), and equal gaps would be
+  best by convexity. The points further away are the missing part.
+* Not in Lean: a limit theorem for the risk of a density ρ that is not bounded below.
