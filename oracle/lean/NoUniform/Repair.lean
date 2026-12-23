@@ -29,7 +29,8 @@ theorem swap_free {l r : ℝ} (h : FreePartition P) (hl : 0 ≤ l) (hlr : l ≤ 
     (hk : OracleCount.IsKnot P l) (hk' : OracleCount.IsKnot P r)
     (hp : Patch (fun _ => True) l r C) : FreePartition (swap P l r C) ∧
       ∀ (f : ℝ → ℝ) (X : Fin n → ℝ),
-        lossOf f X (swap P l r C) = lossOf f X P - lossOf f X (insideBins P l r) + lossOf f X C := by
+        lossOf f X (swap P l r C) =
+          lossOf f X P - lossOf f X (insideBins P l r) + lossOf f X C := by
   have h0 : OracleCount.IsKnot P 0 := fun e he ht => (ht.not_ge (h.proper _ he).1).elim
   have h1 : OracleCount.IsKnot P 1 := fun e he _ => (h.proper _ he).2.2
   have hL := h.inside_patch le_rfl (hlr.trans hr) h0 hk

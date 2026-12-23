@@ -4,7 +4,7 @@
 
 * *Read twice.* Theorems 1 to 5 and section 6 were [refereed](../reviews/uniformity-referee.md). A [second reader](../reviews/uniformity-second.md) checked sections 1 and 2: Lemmas 1 to 3, Proposition B, Theorems A, 1, 2 and 2'. Both found the statements correct. All repairs are made here.
 * *New since the second reading.* The full range of $\eta$ in Theorem A.2. For $L\le2$ it comes from the second report, and I checked it when I wrote it down. A third reader has checked Lemma 0, the case $L>2$ by scaling, the factor $1-\eta/\eta_{\max}(L)$ with an absolute $c_*$, and the bound for $\sup f$ on $[0,\Theta]$. **No second person has read** the remark at the end of section 3.
-* *Lean.* The first half of Theorem A and Theorem 5 for compact sets are verified ([Uniform](../lean/Uniform.lean): `uniform_holder`, `uniform_compact`, `uniform_rule`). The rest is not.
+* *Lean.* The first half of Theorem A and Theorem 5 for compact sets are verified ([Uniform](../lean/Uniform.lean): `uniform_holder`, `uniform_compact`, `uniform_rule`). The second half is verified with an absolute constant for some $\eta>0$ that depends on $L$, not for the full range of $\eta$ ([NoUniform](../lean/NoUniform.lean): `no_uniform_lipschitz`). The Lean proof is simpler than the one below and does not check Lemmas 1 to 3. The rest is not in Lean.
 
 This settles both parts of Conjecture E in [next-plan.md](next-plan.md), with weaker hypotheses than stated there.
 

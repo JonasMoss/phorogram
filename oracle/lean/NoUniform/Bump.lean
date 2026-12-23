@@ -101,7 +101,8 @@ theorem step_deriv (u : ℝ) : HasDerivAt step (hat u) u := by
     have : hat v = 0 := by simp [hat, clip_of_ge hv]
     rw [this]
     exact (hasDerivWithinAt_const v (Ici 1) (1:ℝ)).congr
-      (fun w hw => by simp [step, clip_of_ge hw]; norm_num) (by simp [step, clip_of_ge hv]; norm_num)
+      (fun w hw => by simp [step, clip_of_ge hw]; norm_num)
+      (by simp [step, clip_of_ge hv]; norm_num)
   rcases lt_trichotomy u 0 with h | rfl | h
   · exact (h0 h.le).hasDerivAt (Iic_mem_nhds h)
   · refine ((h0 le_rfl).union (h1 ⟨le_rfl, zero_le_one⟩)).hasDerivAt ?_
@@ -176,7 +177,8 @@ theorem int_bump_sq : ∫ u in (0:ℝ)..2, bump u^2 = 12/5 := by
     Continuous.intervalIntegrable (by fun_prop) _ _
   rw [← intervalIntegral.integral_add_adjacent_intervals (b := 1) (hi _ _) (hi _ _)]
   have e1 : ∫ u in (0:ℝ)..1, bump u^2 = 6/5 := by
-    rw [intervalIntegral.integral_congr (g := fun u => 36*u^4 + (-72)*u^3 + 36*u^2 + 0*u + 0) fun u hu => by
+    rw [intervalIntegral.integral_congr
+      (g := fun u => 36*u^4 + (-72)*u^3 + 36*u^2 + 0*u + 0) fun u hu => by
       rw [uIcc_of_le zero_le_one] at hu; simp only [bump_left hu.1 hu.2]; ring]
     rw [int_poly]; norm_num
   have e2 : ∫ u in (1:ℝ)..2, bump u^2 = 6/5 := by

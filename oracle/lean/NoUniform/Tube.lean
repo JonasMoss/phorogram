@@ -30,7 +30,8 @@ theorem all_small {Ω ι : Type*} [MeasurableSpace Ω] {P : Measure Ω} [IsProba
     exact Finset.measurableSet_biInter _ fun i hi => measurableSet_le (hm i hi) measurable_const
   refine ⟨hms, ?_⟩
   have h1 : P.real {ω | ∀ i ∈ F, K i ω ≤ r i}ᶜ ≤ ∑ i ∈ F, δ i := by
-    refine (measureReal_mono (s₂ := ⋃ i ∈ F, {ω | r i ≤ K i ω}) (h₂ := measure_ne_top _ _) fun ω hω => ?_).trans
+    refine (measureReal_mono (s₂ := ⋃ i ∈ F, {ω | r i ≤ K i ω})
+      (h₂ := measure_ne_top _ _) fun ω hω => ?_).trans
       ((measureReal_biUnion_finset_le _ _).trans (Finset.sum_le_sum fun i hiF => ?_))
     · simp only [mem_compl_iff, mem_ofPred_eq, not_forall, not_le] at hω
       obtain ⟨i, hi, hlt⟩ := hω

@@ -37,7 +37,8 @@ theorem sum_flip (j : Fin M) (F : (Fin M → Bool) → ℝ) : ∑ σ, F (flip j 
   Fintype.sum_equiv ⟨flip j, flip j, flip_flip j, flip_flip j⟩ _ _ fun _ => rfl
 
 /-- **Improvement for one of two signs.** The loss of every admissible state is at least L. At every
-step in S an admissible state can be improved by c for all signs that have a certain value s at j. -/
+step in S an admissible state can be improved by c for all signs that have a certain value s at
+j. -/
 theorem signs_average {α : Type*} {ok : α → Prop} {loss : α → (Fin M → Bool) → ℝ}
     {L w : (Fin M → Bool) → ℝ} (hw : ∀ σ, 0 ≤ w σ) {c : ℝ} (hc : 0 ≤ c)
     (low : ∀ P, ok P → ∀ σ, L σ ≤ loss P σ) (S : Finset (Fin M))
