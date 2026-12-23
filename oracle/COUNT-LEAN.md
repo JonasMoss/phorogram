@@ -299,6 +299,8 @@ The count and the contents almost surely are **oracle_count_ae** and **oracle_co
 
 **Long menus of allowed knots** (`oracle/lean/ScoreWeight`, check with `lake env lean oracle/lean/ScoreWeightCheck.lean`). A menu has about $\lambda n^{1/3}$ allowed knots with density $\rho$. *Hypothesis, not proved:* $\sqrt r(\varphi(r)-C)\to c>0$. Then **score_lower**: for large $\lambda$ no $\rho$ has a smaller excess of the limiting risk over free knots than $(cJ^{3/2}-\varepsilon)\lambda^{-1/2}$, $J=\int f^{1/3}|f'|^{2/3}$. **score_attains**: $\rho_s=f^{1/3}|f'|^{2/3}/J$ with a uniform share $\lambda^{-1/2}$ attains $cJ^{3/2}\lambda^{-1/2}$. **score_unique**: every other fixed $\rho$ is strictly worse. **score_order**: the same bounds with two constants from $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$, which is proved on paper only.
 
+**The excess of a mesh, upper half** (`oracle/lean/MeshExcess/UpperMain.lean`). **mesh_excess_upper**: there is $K$ with $\varphi(r)-C\le Kr^{-1/2}$ for all real $r\ge1$. No value of $K$ is given. The lower half is in progress.
+
 The variance and the count on the line are not proved in Lean.
 
 ## Targets and order

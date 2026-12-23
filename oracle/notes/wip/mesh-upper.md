@@ -1,6 +1,6 @@
 # Upper bound for the mesh excess: the route for Lean
 
-**Status.** Complete proof on paper, written for the formalization in `oracle/lean/MeshExcess/Upper*.lean`. A second agent read all steps and recomputed the constants, and found them correct. No human has read it. Not in Lean yet. It replaces section 4 and Lemmas 4, 5, 7 and 8 of [mesh-excess.md](../mesh-excess.md) by a shorter argument.
+**Status.** Proved in Lean: `mesh_excess_upper` in `oracle/lean/MeshExcess/UpperMain.lean`. A second agent read all steps on paper and recomputed the constants, and found them correct. No human has read it. It replaces section 4 and Lemmas 4, 5, 7 and 8 of [mesh-excess.md](../mesh-excess.md) by a shorter argument.
 
 **Theorem.** There is $K$ with $\varphi(r)-C\le K r^{-1/2}$ for all real $r\ge1$.
 
@@ -89,7 +89,7 @@ where $U^Z$ is the sum along the optimal chain of $c_1^Z$.
 $$\mathrm{opt}(c_1^Z)\le\mathrm{opt}(c_1^g)-\eta\lambda_k(g).$$
 Now use the chain of $Z$ for $g$. Let $x_q=S(q)-S^Z(q)$. This is $0$ unless $k-R<q<k+R$. The flags differ only for $k-R<q\le k+R$, so not at $0$ or $M$. By (2.4) and Lemma 2 for $Z$
 $$\mathrm{opt}(c_1^g)-\mathrm{opt}(c_1^Z)\le-2U^Z(\kappa x)+U^Z\bigl(2x^2(\tfrac1n+\tfrac1{n'})\bigr)+U^Z(\eta\lambda1_{\text{window}})\le\eta\,(3H+4H^2+1)\,\Lambda_k(Z).$$
-Add the two. $\square$
+Add the two, and use $3H+4H^2+1\le3+6H^2$, which is $2H^2-3H+2\ge0$. $\square$
 
 The factor $\eta$ cancels. This is the point of the tax.
 
@@ -98,14 +98,16 @@ The factor $\eta$ cancels. This is the point of the tax.
 **Proposition 7.** There are $K,\delta_0$ with
 $$\mathbb E\,U(\lambda g_{k-1}^2)\le K\Bigl(M+\frac1\delta\mathbb EF\Bigr)\qquad(\delta\le\delta_0,\ \text{all }M).$$
 
-*Scales.* Let $L\ge1$ with $2^{16L}\le\frac1\delta<2^{16(L+1)}$ and $\delta_0=2^{-16}$. For $1\le m\le L$ let $R_m=16^m$. The path is *calm at level $m$* at $k$ if the sums of $g$ over $[k-R_m,k)$ and $[k,k+R_m)$ are at most $4\cdot8^m$ in absolute value. Otherwise it is *wild at level $m$*.
+*Scales.* Let $L\ge1$ with $2^{16L}\le\frac1\delta<2^{16(L+1)}$ and $\delta_0=2^{-16}$. For $1\le m\le L$ let $R_m=16^m$. The path is *calm at level $m$* at $k$ if the sums of $g$ over $[k-R_m,k)$ and $[k,k+R_m)$ are at most $4\cdot8^m$ in absolute value. Otherwise it is *wild at level $m$*. Both words are used only for $R_m\le k\le M-R_m$, where the window lies in $[0,M]$.
 
 *Cases.* Let $k$ be an interior knot. One of these holds.
 
 1. $|g_{k-1}|\le4$.
 2. $\delta\lambda>2^L$ and $|g_{k-1}|\le2^L$.
-3. $|g_{k-1}|>2^L$, or $k$ is wild at level $L$.
-4. $\chi_k=1$, $\delta\lambda\le2^L$, and there is a least $m\in[1,L]$ at which $k$ is calm. If $m\ge2$, then $k$ is wild at level $m-1$.
+3. $|g_{k-1}|>2^L$, or $R_L\le k\le M-R_L$ and $k$ is wild at level $L$.
+4. $\chi_k=1$, $\delta\lambda\le2^L$, the window of level $L$ lies in $[0,M]$, and there is a least $m\in[1,L]$ at which $k$ is calm. If $m\ge2$, then $k$ is wild at level $m-1$.
+
+These are all cases. If 1, 2 and 3 fail, then $\delta\lambda\le2^L$. The bound for $n$ and $n'$ in case 4 puts the window of level $L$ inside $[0,M]$, and $k$ is calm at level $L$.
 
 *Case 1* gives at most $16U(\lambda)\le32M$.
 
@@ -153,12 +155,21 @@ Here $\delta^2\le\eta$. Divide by the length $\delta M$ and let $M\to\infty$. Si
 
 | File | Content |
 |---|---|
-| `Basic.lean` | Section 2: chain, $T$, $U$, (2.1) to (2.4) |
+| `Basic.lean` | Section 2: chain, $T$, $U$, (2.1) to (2.4), measurability |
 | `UpperCost.lean` | Lemmas 2 and 3 |
 | `UpperRound.lean` | Lemma 4 |
-| `UpperSwap.lean` | Lemma 5 |
-| `UpperCompare.lean` | Lemma 6 |
-| `UpperMeas.lean` | Measurability of the chain, of $T$ and $U$ |
-| `UpperTail.lean` | Normal tails and moments of section 6 |
-| `UpperRare.lean`, `UpperLevels.lean` | Proposition 7 |
+| `UpperSwap.lean` | Lemma 5 for one block |
+| `UpperCompare.lean` | Lemma 6 for a general second path |
+| `UpperFresh.lean` | The fresh path on two blocks, its law, Lemma 6 for it |
+| `UpperTail.lean` | Moments and tails, the event $\mathcal B$ |
+| `UpperRare.lean` | Case 4 for one knot and one level |
+| `UpperLevels.lean` | The inner mean, the sum over the points |
+| `UpperPoint.lean` | The four cases for every path, the bad points |
+| `UpperMean.lean` | Proposition 7 |
 | `UpperMain.lean` | Section 7 and the theorem |
+
+Lean differs from the text in these constants and tails:
+
+* The tax flag is 1 if $|g_{k-1}|>8$, not 4, and $\mathcal B$ has $|h_{k-1}-\bar h|\le4$, not 2. Case 1 gives at most $128M$.
+* The tails come from the moments of order 32 and 64, not from an exponential bound. So $p_m\le K2^{-64(m-1)}$ and $\mathbb P(\text{bad})\le K2^{-32L}$, and both are enough.
+* The products in case 3 and in the inner mean are bounded by $2xy\le ax^2+\frac{y^2}a$, not by Cauchy and Schwarz.
