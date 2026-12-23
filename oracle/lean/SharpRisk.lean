@@ -1,6 +1,7 @@
 module
 
 public import SharpRisk.FewBins
+public import SharpRisk.KnotPilot
 
 /-! # The sharp risk of oracle histograms on [0,1]
 
@@ -16,6 +17,8 @@ for histograms fitted to an accurate estimate, and for one rule computed from th
 * `GridStep`, `GridRisk`: every grid with G/n^{1/3} → ∞ has the same sharp risk (`grid_sharp_risk`).
 * `FewBins`: one rule from the sample with at most ω n^{1/3} bins and the sharp risk
   (`few_bins_sharp`), and the number of bins needed for a tolerance (`binsNeeded_small`).
+* `KnotStep`, `KnotRisk`, `KnotPilot`: one error bound for all sets of allowed knots without a gap
+  longer than o(n^{-1/3}), and for all fits to an accurate pilot (`knots_uniform`, `any_knots`).
 * `MassVar`, `LinearBlock`, `Positive`: the constant is positive.
 
 The proof is written out in `oracle/notes/sharp-risk-lean.md`. -/

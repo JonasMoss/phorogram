@@ -12,6 +12,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 2 | Any pilot with risk $o(n^{-2/3})$, projected onto linear splines, has the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins. A cross-validated spline is such a pilot | yes | **yes** |
 | 3 | $n^{2/3}\,\mathbb EL_*\to C\int(f\lvert f'\rvert)^{2/3}$ | [yes](sharp-risk-lean.md) | **yes**, also for the pilots in 2 |
 | 3b | The same limit on every grid with $G/T\to\infty$, and for one rule from the sample with at most $\omega_nT$ bins, any $\omega_n\to\infty$ | section 4 | **yes** |
+| 3c | The same for every set of allowed knots without gaps longer than $o(n^{-1/3})$, uniformly, so also for knots chosen from the sample | [yes](any-knots.md) | **yes** |
 | 4 | $m^\pm/n^{2/3}\to\kappa\int(f\lvert f'\rvert)^{1/3}$ in $L^1$ | [yes](limit-theorem.md) | no |
 | 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ | [yes](limit-theorem.md) | only $f=\frac12+x$ |
 | 6 | 4 and 5 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |
@@ -53,7 +54,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 
 **Which partitions should be allowed?** For a family $\mathcal P$ let $L_{\mathcal P}$ be the smallest loss over $\mathcal P$. An oracle that also chooses $\mathcal P$ is the unrestricted oracle again. Two versions of the question have content.
 
-* *A fixed family.* The grid with $G_n$ cells has the sharp risk for every density at once as soon as $G_n/T\to\infty$, so to first order no choice is needed. The best fit to a cross-validated spline on that grid has it too, and at most $G_n$ bins (`few_bins_sharp`).
+* *A fixed family.* The grid with $G_n$ cells has the sharp risk for every density at once as soon as $G_n/T\to\infty$, so to first order no choice is needed. The grid need not be uniform or fixed: every set of knots without a gap longer than $o(n^{-1/3})$ will do, also one chosen from the sample ([any-knots.md](any-knots.md)). The best fit to a cross-validated spline on that grid has it too, and at most $G_n$ bins (`few_bins_sharp`).
 * *The smallest number of bins within a tolerance*, $K_\tau(X)=\min\{\lvert B\rvert:L(B)\le L_*+\tau\}$. For $\tau=\delta n^{-2/3}$ it is at most $\omega_nT$ with probability tending to one (`binsNeeded_small`), while exact minimizers have order $T^2$ bins. *Not in Lean:* that $K_\tau$ is at least $cT$, and its order $(n/\tau)^{1/5}$ for smaller $\tau$, see [tolerance.md](tolerance.md).
 
 **Risk, $G/T\to\lambda$: target.** A limit $\int(f\lvert f'\rvert)^{2/3}\,C\bigl(\lambda^{-1}(f'^2/f)^{1/3}\bigr)dx$, where $C(\delta)=\inf_m A(m,\delta)/(m\delta)$ in the notation of [sharp-risk-lean.md](sharp-risk-lean.md) and $C=\inf_\delta C(\delta)$.

@@ -22,10 +22,18 @@ open scoped Topology
 #print axioms few_bins_sharp
 #print axioms binsNeeded_small
 #print axioms optimal_and_sufficient
+#print axioms knots_uniform
+#print axioms any_knots
+#print axioms any_knots_sharp
+#print axioms any_knots_data
+#print axioms fine_lattice
 #check @sharp_oracle_risk
 #check @grid_sharp_risk
 #check @few_bins_sharp
 #check @optimal_and_sufficient
+#check @knots_uniform
+#check @any_knots
+#check @any_knots_sharp
 #check @pilot_sharp_risk
 #check @data_driven_sharp
 
@@ -57,3 +65,9 @@ example {f : ℝ → ℝ} (h : H1Density f) : Tendsto (fun n : ℕ => (n:ℝ)^(2
   rw [Function.comp_apply, le_div_iff₀ (by positivity), ← Real.rpow_add hn']
   norm_num
   exact Nat.le_ceil _
+
+/-- A grid with origin and spacing computed from the sample, with the observations as extra knots. -/
+example {n : ℕ} (a s : (Fin n → ℝ) → ℝ) (d : ℝ) (h0 : ∀ X, 0 < s X) (h1 : ∀ X, s X ≤ d)
+    (X : Fin n → ℝ) :
+    FineKnots (({0, 1} ∪ Set.range fun k : ℤ => a X + k * s X) ∪ Set.range X) d :=
+  (fine_lattice (a X) (h0 X) (h1 X)).mono Set.subset_union_left
