@@ -100,3 +100,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "Budget"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "MenuLower"
+srcDir = "oracle/lean"

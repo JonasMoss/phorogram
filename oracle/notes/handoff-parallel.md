@@ -25,6 +25,10 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 | Work | Files |
 |---|---|
 | Lean: the loss with at most $\lambda n^{1/3}$ bins, exact limit and its order for large $\lambda$ ([contract](wip/budget-contract.md), [proof](bin-budget.md)) | `oracle/lean/Budget` |
+| Paper: $\operatorname{Var}m\sim vn$ and the normal limit for every $f\in H^1[0,1]$ with $f'\ne0$ almost everywhere, or a counterexample | `oracle/notes/variance-all.md` |
+| Design for Lean: the first theorem on the variance and the normal limit | `oracle/notes/clt-lean.md` |
+| Paper: convergence of $\sqrt r(\varphi(r)-C)$ and of $s^{-5/6}(P(s)-C)$ | `oracle/notes/limit-constants.md` |
+| Lean: the lower bound of order $\lambda^{-1/2}$ for every menu of $\lambda n^{1/3}$ allowed knots (M7 in [menu-plan.md](menu-plan.md)) | `oracle/lean/MenuLower` |
 
 Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
 
@@ -41,7 +45,7 @@ Questions: (a) Is there $c>0$ such that every histogram computed from the sample
 
 **Task 5. A complete simulation of score-weighted knots.** `oracle/sim/placement/rule.py` tests the placement only: the histogram is fitted to the true $f$. Missing is the full procedure, where the same pilot gives the weights $|\hat g'/\hat g|^{2/3}(X_i)$ and is the target of the fit. Compare with uniform grids and quantiles at the same $G$, and with the oracle at the same $n$.
 
-**Task 6. Fluctuations of the count.** The order of $\operatorname{Var}m$ and a normal limit for general $f$. This is open. See [unit-interval-plan.md](unit-interval-plan.md).
+**Task 6. Fluctuations of the count.** The order of $\operatorname{Var}m$ and a normal limit for general $f$. This is open. In progress, see section 2. See [unit-interval-plan.md](unit-interval-plan.md).
 
 ## 4. Practical
 
