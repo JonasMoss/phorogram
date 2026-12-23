@@ -1,6 +1,6 @@
 # The variance and the normal limit of the bin count in Lean: design
 
-**Status.** Design, under review. **Decision:** `forced_knot` is to be stated for slopes in $[1,\Lambda]$, so that the first half of the work also serves the larger class of [variance-all.md](variance-all.md). It waits for the referee report on that note. The ballot lemmas and `efron_stein` start now, in `oracle/lean/CountClt`. Nothing here is formalized. The paper proof below is new in several places and has not been refereed. The contract in [section 12](#12-the-lean-contract) elaborates with `sorry`.
+**Status.** Design, under review. **Decision:** `forced_knot` is to be stated for slopes in $[1,\Lambda]$, so that the first half of the work also serves the larger class of [variance-all.md](variance-all.md). The proof with $\Lambda$ is section 3 of that note. The ballot lemmas and `efron_stein` start now, in `oracle/lean/CountClt`. Nothing here is formalized. The paper proof below is new in several places and has not been refereed. The contract in [section 12](#12-the-lean-contract) elaborates with `sorry`.
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [sharp-count-lean.md](sharp-count-lean.md) = [S].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.

@@ -24,7 +24,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Revision of [variance-all.md](variance-all.md) after the [referee report](../reviews/variance-all-referee.md): all theorems stand. New headline: the normal limit for every bounded density that is piecewise convex or concave with finitely many pieces and constant on no interval | `oracle/notes/variance-all.md` |
+| Second reading of the revised [variance-all.md](variance-all.md), sections 1, 6 and 8 | `oracle/reviews/variance-all-referee.md` |
 | Lean: the forced knot for slopes in $[1,\Lambda]$, proof in section 3 of that report | `oracle/lean/CountClt/Force*.lean` |
 | Referee report on the design for the variance and the normal limit in Lean ([clt-lean.md](clt-lean.md)) | `oracle/reviews/clt-lean-referee.md` |
 | Lean: the first independent lemmas of that design, ballot lemmas and Efron and Stein | `oracle/lean/CountClt` |
