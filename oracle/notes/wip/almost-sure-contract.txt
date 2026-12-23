@@ -1,0 +1,365 @@
+import SharpCount
+import Mathlib.Probability.ProductMeasure
+
+/-! # Contract for the almost sure laws
+
+All definitions and the statement of every package of `oracle/notes/almost-sure-lean.md`,
+section 11, with sorry. The definitions are those of `oracle/lean/AlmostSure/Basic.lean`. -/
+
+open MeasureTheory ProbabilityTheory Set Filter
+open scoped Topology
+noncomputable section
+namespace OracleCount.AlmostSure
+open GeneralPilot SharpRisk SharpCount
+
+/-! ## Definitions -/
+
+/-- Number of observations in [l,r). -/
+def cnt (w : Batch) (l r : ℝ) : ℕ := countIn (Ico l r) w
+
+/-- The bin [l,r) is full: the gap has no zero in its interior. See (3.1). -/
+def Full (w : Batch) (l r : ℝ) : Prop :=
+  ∀ k : ℕ, 1 ≤ k → k < cnt w l r → cnt w l (l + k * ((r - l) / cnt w l r)) ≠ k
+
+/-- Finite partitions of [a,b) into half-open bins. -/
+structure PartOn (a b : ℝ) (P : Bins) : Prop where
+  proper : ∀ e ∈ P, a ≤ e.1 ∧ e.1 < e.2 ∧ e.2 ≤ b
+  sep : ∀ e ∈ P, ∀ d ∈ P, e = d ∨ e.2 ≤ d.1 ∨ d.2 ≤ e.1
+  covers : ∀ t ∈ Ico a b, ∃ e ∈ P, t ∈ Ico e.1 e.2
+
+/-- n times the loss of a bin, for the sample size n. The configuration may have another size. -/
+def binCost (f : ℝ → ℝ) (n : ℕ) (w : Batch) (e : ℝ × ℝ) : ℝ :=
+  n * ∫ x in e.1..e.2, (f x - cnt w e.1 e.2 / (n * (e.2 - e.1))) ^ 2
+
+/-- n times the loss of the best constant on [l,r). -/
+def freeCost (f : ℝ → ℝ) (n : ℕ) (l r : ℝ) : ℝ :=
+  n * ∫ x in l..r, (f x - (prim f r - prim f l) / (r - l)) ^ 2
+
+/-- Candidates for a state: bins on [left,right), and free cells on both sides. -/
+structure Cells where
+  left : ℝ
+  right : ℝ
+  bins : Bins
+
+/-- A state on the block [a,b). The left end may be free if L holds, the right end if R holds. -/
+structure IsState (w : Batch) (a b : ℝ) (L R : Prop) (s : Cells) : Prop where
+  le_left : a ≤ s.left
+  le_mid : s.left ≤ s.right
+  le_right : s.right ≤ b
+  eq_left : ¬L → s.left = a
+  eq_right : ¬R → s.right = b
+  part : PartOn s.left s.right s.bins
+  full : ∀ e ∈ s.bins, Full w e.1 e.2
+
+/-- The occupied bins. -/
+def occ (w : Batch) (P : Bins) : Bins := P.filter fun e => 0 < cnt w e.1 e.2
+
+def stateCost (f : ℝ → ℝ) (n : ℕ) (w : Batch) (a b : ℝ) (s : Cells) : ℝ :=
+  freeCost f n a s.left + freeCost f n s.right b + ∑ e ∈ s.bins, binCost f n w e
+
+/-- The cost minus the price t for the count A. -/
+def stateVal (f : ℝ → ℝ) (n : ℕ) (t : ℝ) (A : Batch → Bins → ℝ) (w : Batch) (a b : ℝ)
+    (s : Cells) : ℝ :=
+  stateCost f n w a b s - t * A w (occ w s.bins)
+
+/-- The value of a block. -/
+def blockVal (f : ℝ → ℝ) (n : ℕ) (t : ℝ) (A : Batch → Bins → ℝ) (a b : ℝ) (L R : Prop)
+    (w : Batch) : ℝ :=
+  ⨅ s : {s // IsState w a b L R s}, stateVal f n t A w a b s.1
+
+/-- Disjoint full occupied bins inside [a,b). -/
+structure Good (w : Batch) (a b : ℝ) (P : Bins) : Prop where
+  proper : ∀ e ∈ P, a ≤ e.1 ∧ e.1 < e.2 ∧ e.2 ≤ b
+  sep : ∀ e ∈ P, ∀ d ∈ P, e = d ∨ e.2 ≤ d.1 ∨ d.2 ≤ e.1
+  full : ∀ e ∈ P, Full w e.1 e.2
+  occ : ∀ e ∈ P, 0 < cnt w e.1 e.2
+
+/-- The counts of all Borel subsets of [a,b). -/
+abbrev regionField (a b : ℝ) : MeasurableSpace Batch :=
+  MeasurableSpace.comap
+    (fun w (S : {S : Set ℝ // MeasurableSet S ∧ S ⊆ Ico a b}) => countIn S.1 w) inferInstance
+
+/-- Move both ends of each bin by the map s. -/
+def move (s : ℝ → ℝ) (P : Bins) : Bins := P.image fun e => (s e.1, s e.2)
+
+/-- (A1), (A2) and (A3) for a count on the block [a,b). -/
+structure IsCount (a b : ℝ) (A : Batch → Bins → ℝ) : Prop where
+  empty : ∀ w, A w ∅ = 0
+  lip : ∀ w P Q, Good w a b P → Good w a b Q → |A w P - A w Q| ≤ (symmDiff P Q).card
+  shift : ∀ w P, Good w a b P → ∃ δ : ℝ, 0 < δ ∧ ∀ s : ℝ → ℝ,
+    (∀ e ∈ P, (e.1 - δ ≤ s e.1 ∧ s e.1 ≤ e.1 ∧ a ≤ s e.1) ∧ e.2 - δ ≤ s e.2 ∧ s e.2 ≤ e.2) →
+      A w (move s P) = A w P
+  meas : ∀ P : Bins, (∀ e ∈ P, a ≤ e.1 ∧ e.1 < e.2 ∧ e.2 ≤ b) →
+    Measurable[regionField a b] fun w => A w P
+
+/-! ### Blocks -/
+
+/-- Block ends 0 = z 0 < z 1 < … < z K = 1 with gaps of length at least v. -/
+structure IsBlocks (K : ℕ) (z : ℕ → ℝ) (v : ℝ) : Prop where
+  pos : 0 < K
+  zero : z 0 = 0
+  one : z K = 1
+  gap : ∀ J < K, z J + v ≤ z (J+1)
+
+/-- The value of the block [z J, z (J+1)) among K blocks. -/
+def val (f : ℝ → ℝ) (n : ℕ) (t : ℝ) (A : ℕ → Batch → Bins → ℝ) (K : ℕ) (z : ℕ → ℝ) (J : ℕ)
+    (w : Batch) : ℝ :=
+  blockVal f n t (A J) (z J) (z (J+1)) (J ≠ 0) (J+1 ≠ K) w
+
+/-- A state on each block. -/
+def States (w : Batch) (K : ℕ) (z : ℕ → ℝ) (s : ℕ → Cells) : Prop :=
+  ∀ J < K, IsState w (z J) (z (J+1)) (J ≠ 0) (J+1 ≠ K) (s J)
+
+/-- The bins of P inside [a,b). -/
+def within (a b : ℝ) (P : Bins) : Bins := P.filter fun e => a ≤ e.1 ∧ e.2 ≤ b
+
+/-- The count of a partition: the sum over the blocks. -/
+def total (A : ℕ → Batch → Bins → ℝ) (K : ℕ) (z : ℕ → ℝ) (w : Batch) (B : Bins) : ℝ :=
+  ∑ J ∈ Finset.range K, A J w (occ w (within (z J) (z (J+1)) B))
+
+/-- The count zero, for the values without a price. -/
+def noCount : ℕ → Batch → Bins → ℝ := fun _ _ _ => 0
+
+/-- Points within v of an inner block end. -/
+def edges (K : ℕ) (z : ℕ → ℝ) (v : ℝ) : Set ℝ :=
+  ⋃ J ∈ Finset.Ico 1 K, Icc (z J - v) (z J + v)
+
+/-- Number of blocks at sample size n: the integer part of T^{1/5}. -/
+def blockNum (n : ℕ) : ℕ := ⌊(n:ℝ)^(1/15:ℝ)⌋₊
+
+/-- Ends of the equal blocks. -/
+def ends (n J : ℕ) : ℝ := (J:ℝ) / blockNum n
+
+/-! ### Events -/
+
+/-- All intervals of length at least v have nearly the expected number of observations. -/
+def RegAt (f : ℝ → ℝ) (n : ℕ) (v q : ℝ) (w : Batch) : Prop :=
+  ∀ l r, 0 ≤ l → r ≤ 1 → v ≤ r - l →
+    ((cnt w l r : ℝ) - n * (prim f r - prim f l)) ^ 2 ≤ q * (n * (r - l))
+
+/-- The regular event (4.1), with 1/T = n^{-1/3} and T^{1/25} = n^{1/75}. -/
+def RegSample (f : ℝ → ℝ) (n : ℕ) (w : Batch) : Prop :=
+  RegAt f n ((n:ℝ)^(-(1/3):ℝ)) ((n:ℝ)^(1/75:ℝ)) w
+
+/-- Failure probability at most C/n². -/
+def Sure (f : ℝ → ℝ) (P : ∀ n : ℕ, (Fin n → ℝ) → Prop) : Prop :=
+  ∃ C : ℝ, ∀ᶠ n : ℕ in atTop, ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
+    (sampleLaw f n).real Eᶜ ≤ C / (n:ℝ)^2 ∧ ∀ X ∈ E, P n X
+
+/-- The law of one infinite iid sequence. -/
+abbrev seqLaw (f : ℝ → ℝ) : Measure (ℕ → ℝ) := Measure.infinitePi fun _ : ℕ => densLaw f
+
+/-- The first n observations. -/
+def first (n : ℕ) (ω : ℕ → ℝ) : Fin n → ℝ := fun i => ω i
+
+variable {f g : ℝ → ℝ} {n K : ℕ} {z : ℕ → ℝ} {t v q η : ℝ} {w : Batch}
+
+/-! ## S1. One infinite sequence -/
+
+theorem Sure.ae (h : H1Density f) {P : ∀ n : ℕ, (Fin n → ℝ) → Prop} (hP : Sure f P) :
+    ∀ᵐ ω ∂seqLaw f, ∀ᶠ n in atTop, P n (first n ω) := sorry
+
+/-! ## S2. States and cutting -/
+
+/-- Completion inside an interval, for every configuration. -/
+theorem complete {a b : ℝ} {P : Bins} (hP : PartOn a b P) (hn : 0 < n) (w : Batch) :
+    ∃ Q, PartOn a b Q ∧ (∀ e ∈ Q, Full w e.1 e.2) ∧
+      (∀ e ∈ Q, ∃ d ∈ P, d.1 ≤ e.1 ∧ e.2 ≤ d.2) ∧ (∀ e ∈ P, Full w e.1 e.2 → e ∈ Q) ∧
+      ∀ f, Continuous f → ∑ e ∈ Q, binCost f n w e = ∑ e ∈ P, binCost f n w e := sorry
+
+/-- The cost of a partition is n times its loss. -/
+theorem cost_eq (hf : Continuous f) (hn : 0 < n) (X : Fin n → ℝ) {B : Bins}
+    (hB : FreePartition B) : ∑ e ∈ B, binCost f n (draw n X) e = n * histLoss f X B := sorry
+
+/-- For samples without ties, full partitions have one up-crossing in each occupied bin. -/
+theorem full_ups {X : Fin n → ℝ} {B : Bins} (hB : FreePartition B)
+    (hX : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hi : Function.Injective X)
+    (hF : ∀ e ∈ B, Full (draw n X) e.1 e.2) : occupied X B = ups X B univ := sorry
+
+/-- **Lemma 1.** -/
+theorem cut (hf : Continuous f) (hz : IsBlocks K z v) (hv : 0 < v) (ht : 0 ≤ t)
+    {A : ℕ → Batch → Bins → ℝ} (hA : ∀ J < K, IsCount (z J) (z (J+1)) (A J)) {B : Bins}
+    (hB : FreePartition B) (hF : ∀ e ∈ B, Full w e.1 e.2) :
+    ∑ J ∈ Finset.range K, val f n t A K z J w ≤
+      ∑ e ∈ B, binCost f n w e - t * total A K z w B := sorry
+
+/-! ## S3. Measurability -/
+
+/-- **Lemma 2.** -/
+theorem val_measurable (hf : Continuous f) (hz : IsBlocks K z v) (hv : 0 < v) (hn : 0 < n)
+    (ht : 0 ≤ t) {A : ℕ → Batch → Bins → ℝ} {J : ℕ} (hJ : J < K)
+    (hA : IsCount (z J) (z (J+1)) (A J)) :
+    Measurable[regionField (z J) (z (J+1))] (val f n t A K z J) := sorry
+
+/-- Sums over the bins of a function of the bin and the data in it. -/
+theorem isCount_sum {a b : ℝ} {φ : Batch → ℝ × ℝ → ℝ} (h1 : ∀ w e, |φ w e| ≤ 1)
+    (h2 : ∀ w (e : ℝ × ℝ), a ≤ e.1 → e.1 < e.2 → e.2 ≤ b → 0 < cnt w e.1 e.2 → Full w e.1 e.2 →
+      ∃ δ : ℝ, 0 < δ ∧ ∀ d : ℝ × ℝ, e.1 - δ ≤ d.1 → d.1 ≤ e.1 → a ≤ d.1 → e.2 - δ ≤ d.2 →
+        d.2 ≤ e.2 → φ w d = φ w e)
+    (h3 : ∀ e : ℝ × ℝ, a ≤ e.1 → e.1 < e.2 → e.2 ≤ b →
+      Measurable[regionField a b] fun w => φ w e) :
+    IsCount a b fun w P => ∑ e ∈ P, φ w e := sorry
+
+/-! ## S4. The regular event -/
+
+/-- **Lemma 3**, uniformly over densities with one upper bound. -/
+theorem reg_prob (M : ℝ) : ∃ C : ℝ, ∀ f g : ℝ → ℝ, Dens f g → (∀ x ∈ Icc (0:ℝ) 1, f x ≤ M) →
+    ∀ n : ℕ, 0 < n → ∃ E : Set (Fin n → ℝ), MeasurableSet E ∧
+      (iidLaw (densLaw f) n).real Eᶜ ≤ C / (n:ℝ)^2 ∧ ∀ X ∈ E, RegSample f n (draw n X) := sorry
+
+/-- (4.2) -/
+theorem binCost_le (h : Dens f g) (hn : 0 < n) (hv : 0 < v) (hR : RegAt f n v q w) {l r : ℝ}
+    (hl : 0 ≤ l) (hr : r ≤ 1) (hlr : v ≤ r - l) :
+    binCost f n w (l,r) ≤ freeCost f n l r + q := sorry
+
+theorem freeCost_le (h : Dens f g) {l r : ℝ} (hlr : l ≤ r) :
+    freeCost f n l r ≤ n * (r-l)^2 * ∫ x in l..r, g x ^ 2 := sorry
+
+/-- **Lemma 4.** -/
+theorem val_zero_le (h : Dens f g) (hn : 0 < n) (hz : IsBlocks K z v) (hv : 0 < v)
+    (hR : RegAt f n v q w) {J : ℕ} (hJ : J < K) :
+    0 ≤ val f n 0 noCount K z J w ∧ val f n 0 noCount K z J w ≤
+      q * ((z (J+1) - z J) / v) + 4 * n * v^2 * ∫ x in z J..z (J+1), g x ^ 2 := sorry
+
+/-! ## S5. Paste -/
+
+/-- **Lemma 5**, for general blocks. With E = ∅ all states are cut. The bins of the blocks in E
+are kept. -/
+theorem paste (h : Dens f g) (hn : 0 < n) (hz : IsBlocks K z (4*v)) (hv : 0 < v) (hq : 0 ≤ q)
+    (hR : RegAt f n v q w) {s : ℕ → Cells} (hs : States w K z s) {E : Set ℕ}
+    (hE : ∀ J ∈ E, J+1 ∉ E) :
+    ∃ B, FreePartition B ∧
+      ∑ e ∈ B, binCost f n w e ≤ ∑ J ∈ Finset.range K, stateCost f n w (z J) (z (J+1)) (s J) +
+        3 * K * q + 16 * n * v^2 * ∫ x in Ioc 0 1 ∩ edges K z (2*v), g x ^ 2 ∧
+      (∀ J ∈ E, J < K → (s J).bins ⊆ B) ∧
+      (∃ D : Bins, D.card ≤ 2*K ∧ ∀ J < K, ∀ e ∈ (s J).bins,
+        e ∈ B ∨ Icc e.1 e.2 ⊆ edges K z (2*v) ∨ e ∈ D) ∧
+      ∃ D : Bins, D.card ≤ 2*K ∧ ∀ e ∈ B,
+        (∃ J < K, e ∈ (s J).bins) ∨ Icc e.1 e.2 ⊆ edges K z (2*v) ∨ e ∈ D := sorry
+
+/-- **Corollary 6.** -/
+theorem oracle_blocks (h : H1Density f) : ∃ ρ : ℕ → ℝ, Tendsto ρ atTop (𝓝 0) ∧
+    ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, RegSample f n (draw n X) →
+      |n * oracleLoss f X - ∑ J ∈ Finset.range (blockNum n),
+        val (ext f) n 0 noCount (blockNum n) (ends n) J (draw n X)| ≤ ρ n * (n:ℝ)^(1/3:ℝ) := sorry
+
+/-! ## S6. Moments of the thin majorant -/
+
+theorem thin_moments (p : ℕ) (hp : 1 ≤ p) : ∃ C : ℝ, 0 < C ∧ ∀ (f g : ℝ → ℝ), Dens f g →
+    ∀ (n : ℕ) (T : ℝ), 2 ≤ T → (n:ℝ) = T^3 → ∀ A : ℝ, 0 < A → A ≤ 1 → ∀ Z W : Set ℝ,
+    MeasurableSet W → SharpCount.Near f T Z W →
+    ∃ V : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ V X) ∧ AEStronglyMeasurable V (iidLaw (densLaw f) n) ∧
+      Integrable (fun X => V X ^ p) (iidLaw (densLaw f) n) ∧
+      (∫ X, V X ^ p ∂iidLaw (densLaw f) n) ≤
+        (C/A^3*(T^2*((∫ x in Ioc 0 1 ∩ W, f x) + volume.real (Ioc 0 1 ∩ Pos f W)) +
+          T*√T*√√T*((∫ x in (0:ℝ)..1, |g x|) + 1)))^p ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ B, FreePartition B →
+        (ups X B Z : ℝ) ≤ V X + 24*A*T*(n*∫ x in Ioc 0 1 ∩ W, (histogram X B x - f x)^2) := sorry
+
+/-! ## S7. Tails of the priced block values -/
+
+/-- The bound R_J, up to the constant. -/
+def blockBound (f : ℝ → ℝ) (n J : ℕ) : ℝ :=
+  (n:ℝ)^(1/3:ℝ) * ((n:ℝ)^(1/75:ℝ) / blockNum n + ∫ x in ends n J..ends n (J+1), deriv f x ^ 2)
+
+/-- **Lemmas 7 and 8.** -/
+theorem price_tail (h : H1Density f) (h0 : 0 ≤ η) (h1 : η ≤ 1/48) :
+    ∃ C : ℝ, 0 < C ∧ ∀ A : ℕ → ℕ → Batch → Bins → ℝ,
+      (∀ n, ∀ J < blockNum n, IsCount (ends n J) (ends n (J+1)) (A n J)) →
+      Sure f fun n X => ∀ J < blockNum n,
+        |val (ext f) n 0 noCount (blockNum n) (ends n) J (draw n X) -
+          val (ext f) n (η/(n:ℝ)^(1/3:ℝ)) (A n) (blockNum n) (ends n) J (draw n X)| ≤
+            C * blockBound f n J := sorry
+
+/-! ## S8. Concentration -/
+
+/-- **Lemma 9**, for any local functions of the blocks with the bound R_J. -/
+theorem concentrate (h : H1Density f) {Y : ℕ → ℕ → Batch → ℝ} {C : ℝ}
+    (hm : ∀ᶠ n in atTop, ∀ J < blockNum n, Measurable[regionField (ends n J) (ends n (J+1))] (Y n J))
+    (hY : Sure f fun n X => ∀ J < blockNum n, |Y n J (draw n X)| ≤ C * blockBound f n J) :
+    ∃ c : ℕ → ℝ, ∀ ε : ℝ, 0 < ε → Sure f fun n X =>
+      |∑ J ∈ Finset.range (blockNum n), Y n J (draw n X) - c n| ≤ ε * (n:ℝ)^(1/3:ℝ) := sorry
+
+/-- **Theorem 3 (a).** The sharp oracle loss, almost surely. -/
+theorem oracle_loss_ae (h : H1Density f) : ∀ᵐ ω ∂seqLaw f,
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * oracleLoss f (first n ω)) atTop
+      (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := sorry
+
+/-! ## S9. Moving sets and few bins -/
+
+/-- **Lemma 10, part 1.** -/
+theorem few_moving (h : H1Density f) {Λ ε δ : ℝ} (hΛ : 0 ≤ Λ) (hε : 0 < ε) (hδ : 0 < δ)
+    {Z : ℕ → Finset (ℝ × ℝ)}
+    (h1 : Tendsto (fun n => ((Z n).card : ℝ) / (n:ℝ)^(1/3:ℝ)) atTop (𝓝 0))
+    (h2 : Tendsto (fun n => volume.real (⋃ p ∈ Z n, Icc p.1 p.2)) atTop (𝓝 0)) :
+    Mostly f δ fun n X => ∀ B, FreePartition B → n * histLoss f X B ≤ Λ * (n:ℝ)^(1/3:ℝ) →
+      (ups X B (⋃ p ∈ Z n, Icc p.1 p.2) : ℝ) ≤ ε * (n:ℝ)^(2/3:ℝ) := sorry
+
+/-- **Lemma 10, part 2.** -/
+theorem few_bins (h : H1Density f) {ε δ : ℝ} (hε : 0 < ε) (hδ : 0 < δ) :
+    ∃ e₁ : ℝ, 0 < e₁ ∧ Mostly f δ fun n X => ∀ B, Excess f X B e₁ → ∀ S ⊆ B,
+      S.card ≤ 4 * blockNum n → (ups X B (⋃ e ∈ S, Ico e.1 e.2) : ℝ) ≤ ε * (n:ℝ)^(2/3:ℝ) := sorry
+
+/-! ## S10. The upgrade theorem -/
+
+/-- **Theorem U.** -/
+theorem upgrade (h : H1Density f) {A : ℕ → ℕ → Batch → Bins → ℝ}
+    (hA : ∀ n, ∀ J < blockNum n, IsCount (ends n J) (ends n (J+1)) (A n J)) {s e : ℝ}
+    (he : 0 < e) (hyp : Mostly f (1/2) fun n X => ∀ B, Excess f X B e →
+      (∀ b ∈ B, Full (draw n X) b.1 b.2) →
+      total (A n) (blockNum n) (ends n) (draw n X) B ≤ s * (n:ℝ)^(2/3:ℝ)) {ε : ℝ} (hε : 0 < ε) :
+    ∃ e' : ℝ, 0 < e' ∧ ∀ᵐ ω ∂seqLaw f, ∀ᶠ n in atTop, ∀ B, Excess f (first n ω) B e' →
+      (∀ b ∈ B, Full (draw n (first n ω)) b.1 b.2) →
+      total (A n) (blockNum n) (ends n) (draw n (first n ω)) B ≤ (s+ε) * (n:ℝ)^(2/3:ℝ) := sorry
+
+/-! ## S11. The oracle -/
+
+/-- **Theorem 3 (b).** -/
+theorem ups_ae (h : H1Density f) {ε : ℝ} (hε : 0 < ε) : ∃ e : ℝ, 0 < e ∧
+    ∀ᵐ ω ∂seqLaw f, ∀ᶠ n in atTop, ∀ B, Excess f (first n ω) B e →
+      |(ups (first n ω) B univ : ℝ) / (n:ℝ)^(2/3:ℝ) -
+        countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ ε := sorry
+
+/-- **Theorem 1, the count.** -/
+theorem oracle_count_ae (h : H1Density f) {τ : ℕ → ℝ} (h0 : ∀ n, 0 ≤ τ n)
+    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∀ᵐ ω ∂seqLaw f, ∀ ε > 0, ∀ᶠ n in atTop, ∀ B, PilotNear f (first n ω) B (τ n) →
+      |(occupied (first n ω) B : ℝ) / (n:ℝ)^(2/3:ℝ) -
+        countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ ε := sorry
+
+/-- **Theorem 1, the contents.** -/
+theorem oracle_contents_ae (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) {τ : ℕ → ℝ}
+    (h0 : ∀ n, 0 ≤ τ n) (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∀ᵐ ω ∂seqLaw f, ∀ ε > 0, ∀ᶠ n in atTop, ∀ B, PilotNear f (first n ω) B (τ n) →
+      0 < occupied (first n ω) B ∧
+      Summable (fun k : ℕ => |(sizeCount (first n ω) B (k+1) : ℝ) / occupied (first n ω) B -
+        borelMass (k+1)|) ∧
+      ∑' k : ℕ, |(sizeCount (first n ω) B (k+1) : ℝ) / occupied (first n ω) B -
+        borelMass (k+1)| ≤ ε := sorry
+
+/-! ## S12. Pilots -/
+
+/-- Conditions (P') and (D) on one path. -/
+structure PathClose (f : ℝ → ℝ) (r : ℕ → ℝ → ℝ) (g : ℕ → ℝ → ℝ) : Prop where
+  l2 : ∀ᶠ n in atTop, MemLp (g n) 2 unitVol
+  close : Tendsto (fun n : ℕ => (n:ℝ)^(1/3:ℝ) * √(sqDist (g n) f)) atTop (𝓝 0)
+  ac : ∀ᶠ n in atTop, AbsolutelyContinuousOnInterval (g n) 0 1
+  slope : ∃ ν W : ℕ → ℝ → ℝ, (∀ n x, 0 ≤ ν n x) ∧ (∀ n x, 0 ≤ W n x) ∧ (∀ n, Measurable (W n)) ∧
+    (∀ᶠ n in atTop, ∀ᵐ x ∂unitVol, |deriv (g n) x - deriv f x| ≤ r n x + ν n x) ∧
+    (∀ᶠ n : ℕ in atTop, ∀ x ∈ Icc (0:ℝ) 1, ∀ y ∈ Icc (0:ℝ) 1,
+      |y - x| ≤ (n:ℝ)^(-(1/3):ℝ) → ν n y ≤ W n x) ∧
+    Tendsto (fun n => ∫ x in (0:ℝ)..1, min 1 (W n x)) atTop (𝓝 0)
+
+/-- **Theorem 2.** One null set for all pilots with the same r. -/
+theorem pilot_ae (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x ≠ 1) {τ : ℕ → ℝ}
+    (h0 : ∀ n, 0 ≤ τ n) (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(7/3:ℝ) * τ n) atTop (𝓝 0))
+    {r : ℕ → ℝ → ℝ} (hr0 : ∀ n x, 0 ≤ r n x) (hri : ∀ n, IntervalIntegrable (r n) volume 0 1)
+    (hr : Tendsto (fun n => ∫ x in (0:ℝ)..1, r n x) atTop (𝓝 0)) :
+    ∀ᵐ ω ∂seqLaw f, ∀ g : ℕ → ℝ → ℝ, PathClose f r g → ∀ ε > 0, ∀ᶠ n in atTop, ∀ B,
+      PilotNear (g n) (first n ω) B (τ n) →
+      |(occupied (first n ω) B : ℝ) / (n:ℝ)^(2/3:ℝ) -
+        countC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(1/3:ℝ)| ≤ ε ∧
+      ∑' k : ℕ, |(sizeCount (first n ω) B (k+1) : ℝ) / occupied (first n ω) B -
+        borelMass (k+1)| ≤ ε := sorry
+
+end OracleCount.AlmostSure

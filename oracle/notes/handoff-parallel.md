@@ -13,19 +13,18 @@ $X_1,\dots,X_n$ are iid from a density $f\in H^1[0,1]$ ($f$ absolutely continuou
 * The share of bins with $k$ observations tends to $e^{-k}k^{k-1}/k!$, if $f$ is not uniform.
 * `data_driven_count`: one histogram computed from the sample, fitted to a linear spline chosen by cross-validation, has all three properties for every such $f$.
 * Grids with $G$ cells: the sharp risk as soon as $G/T\to\infty$. For $G/T\to\lambda$ the risk tends to $\int(f|f'|)^{2/3}\varphi(\lambda\rho/\theta)$, $\theta=(f'^2/f)^{1/3}$, also for allowed knots with density $\rho\ge c>0$ (`placed_critical_risk`).
-* For $T\le G\le n^{3/4}$ and $\inf f>0$: the largest count is at most $Cn^{4/15}G^{1/5}$ in mean.
+* For $T\le G\le n^{3/4}$ and $\inf f>0$: the largest count is at most $Cn^{4/15}G^{1/5}$ in mean. For $f=\frac12+x$ and $T\le G\le n^{8/9}$ the least count has exactly this order (`fine_grid_order`).
 
 Here $\varphi(r)$ is the least cost per unit length of $\sum(L^3/12+(\Delta W)^2/L)$ over partitions with ends in the mesh $\frac1r\mathbb Z$, $W$ a Brownian motion. $\varphi(r)\to C$.
 
 ## 2. Paused, please leave alone
 
-These continue in a few hours. The files are committed as they were. They may not compile, and nothing in them is verified. Short status notes, if present, are in [wip](wip/).
+These continue in a few hours. Tasks 2 and 3 below were taken out of this list on purpose. The files are committed as they were. They may not compile, and nothing in them is verified. Short status notes, if present, are in [wip](wip/).
 
 | Work | Files |
 |---|---|
 | Almost sure count and contents ([proof](almost-sure-lean.md), read by a referee) | `oracle/lean/AlmostSure` |
 | Lower bound for the count on grids, and densities with zeros | `oracle/lean/GridH1` |
-| Grids up to $n^{8/9}$ for $f=\frac12+x$ | `oracle/lean/GridFine` |
 | Best placement in Lean | `oracle/lean/GridGeneral/Best*` |
 | Order of $\varphi(r)-C$, on paper | `mesh-excess.md` |
 | Placement by an estimated score, on paper | `score-knots.md` |
@@ -35,9 +34,9 @@ These continue in a few hours. The files are committed as they were. They may no
 **Task 1. A stress test inside $H^1$ (theory, then a simulation).** The theorems hold for each fixed $f$. They are not uniform over balls in $H^1$. Take $f_n=f_0+$ bumps of random sign, width $w=bn^{-1/3}$, height $h$ with $nh^2w/f_0=\tau$ fixed. $\int f_n'^2$ stays bounded, the signs cannot be learned, and every estimate of $f_n$ has an error of order $n^{-2/3}$, like the oracle.
 Questions: (a) Is there $c>0$ such that every histogram computed from the sample has $\sup_{f\in\mathcal F}\mathbb E\|\hat H-f\|^2/\mathbb EL_*(f)\ge1+c$ for all large $n$, where $\mathcal F$ is a ball in $H^1[0,1]$? (b) What is the order of the largest ratio, and is it bounded? (c) The local Gaussian model for the worst $\tau$ and $b$. A clean statement of (a) would show that "sharp for each $f$" cannot be made uniform. Background: section 2 of [placement.md](placement.md). Nothing is proved here.
 
-**Task 2. The strict inequality $\varphi(r)>C$ for every finite $r$.** In Lean: `gridC 1 1 d > sharpC` for $d>0$ (`oracle/lean/GridGeneral/Basic.lean`, `GridConstant.lean`, and `oracle/lean/SharpRisk`). It is enough that $\varphi(r)>\varphi(qr)$ for one integer $q\ge2$. The best knot density exists and is unique if this holds ([placement.md](placement.md), section 1).
+**Task 2. The strict inequality $\varphi(r)>C$ for every finite $r$.** In Lean: `gridC 1 1 d > sharpC` for $d>0$ (`oracle/lean/GridGeneral/Basic.lean`, `GridConstant.lean`, and `oracle/lean/SharpRisk`). It is enough that $\varphi(r)>\varphi(qr)$ for one integer $q\ge2$. A sketch for $q=2$ is in [wip/best-placement.md](wip/best-placement.md). Check it, then formalize it in new files `oracle/lean/GridGeneral/Strict*.lean`. The best knot density exists and is unique if this holds ([placement.md](placement.md), section 1).
 
-**Task 3. Check the argument for existence and uniqueness** in the same section. It was written once and nobody has checked it. Try to break it. The point is that no convexity of $\varphi$ is used.
+**Task 3. Check the argument for existence and uniqueness** in the same section. One second reader found a gap in a side claim, now repaired. Try to break the rest. The point is that no convexity of $\varphi$ is used.
 
 **Task 4. A referee report on the statements.** Lean checks proofs, not whether the statements say what we want. Read `oracle/lean/SharpCountCheck.lean`, `data_driven_count` in `oracle/lean/SharpCount/SharpMean.lean` and all definitions below them (`H1Density`, `FreePartition`, `occupied`, `sizeCount`, `histLoss`, `sharpC`, `countC`), and compare with section 1 above. Report anything that is weaker, vacuous or different.
 

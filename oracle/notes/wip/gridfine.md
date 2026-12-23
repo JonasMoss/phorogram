@@ -1,5 +1,6 @@
 # GridFine (Theorem D1 (i) of grid-general.md, density 1/2 + x): state at the pause
-Files: `oracle/lean/GridFine/`, namespace `OracleCount.GridFine`. Nothing is committed.
+**Finished.** Built, axioms checked and committed after this page was written. The checks listed below are done, except the axioms of the single lemmas.
+Files: `oracle/lean/GridFine/`, namespace `OracleCount.GridFine`.
 
 Proved, all four targets; `lake build GridFine.FineOrder` completed before the last style pass:
 - D2(a) `height_hits` (Heights), D2(b) `height_sum` (HeightSum).
