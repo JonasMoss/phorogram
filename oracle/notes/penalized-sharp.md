@@ -91,7 +91,7 @@ repeat
 until h does not change
 ```
 
-The criterion goes down in every step, but this need not find the global minimum. From $g=1$ it stays at a single bin. From the start above it took about six steps, and the result had a smaller criterion than the oracle's histogram in all samples.
+The criterion goes down in every step, but this need not find the global minimum. From $g=1$ it stays at a single bin. From the start above it took between four and five steps on average, and the result had a smaller criterion than the oracle's histogram in all but 3 of 1556 runs.
 
 ## 5. Simulation
 
