@@ -1,11 +1,25 @@
 # The excess of a mesh over the free optimum
 
-**Status.** Complete proofs on paper. Theorem 1 is verified in Lean (`phi_double`, `sharpC_lt_phi` in `GridGeneral/BestStrict.lean`), without the explicit constant. Theorem 2 was read by [a referee](../reviews/mesh-excess-referee.md), who found it correct up to presentation (P1 to P10). It is not in Lean, and no human has read it.
+**Status.** Complete proofs on paper. Theorem 1 is verified in Lean (`phi_double`, `sharpC_lt_phi` in `GridGeneral/BestStrict.lean`), without the explicit constant. Theorem 2 is not in Lean. Another agent read sections 1 and 3 to 5 as [a referee](../reviews/mesh-excess-referee.md) and found the proof correct. Its ten points of presentation (P1 to P10) are repaired here, see the table. No human has read the proof. Lemma 0 was added after the report and has no second reader.
 
-* *Theorem 1:* $\varphi(r)>\varphi(2r)\ge C$ for every real $r>0$. Section 2. Short, explicit and independent of the rest. This is the part for Lean.
+* *Theorem 1:* $\varphi(r)>\varphi(2r)\ge C$ for every real $r>0$. Section 2. Short, explicit and independent of the rest.
 * *Theorem 2:* $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for all real $r\ge1$. Section 4 has the upper half, section 5 the lower half. The constants are not computed.
+* *Lemma 0:* $C$ is the constant for free partitions.
 * *Open:* the limit of $r^{1/2}(\varphi(r)-C)$.
-* *Where a referee should look first:* section 4.4, and there the bound for $\lambda_c$ and the use of one set $S$ for all cells. Then step (e) of Lemma 9.
+
+| Repair | Place | Done |
+|---|---|---|
+| P1: $\lambda_c$ is defined for all paths, as a sum over the knots in $c$ | 4.4, Steps 1 and 7 | yes |
+| P2: $E\subset[0,\ell]$ is a condition on the pair $(c,m)$ | 4.4, end of Step 1, Step 6 | yes |
+| P3: the bound for $B_1$ needs $\lvert\Delta_D\rvert\le n\sqrt{w_D}$ | 4.4, Step 4 | yes |
+| P4: the left end of $D$ is a free place for the knot | 4.4, Step 4 | yes |
+| P5: the bad events for $X$, summed over $m$ | 4.4, Step 6 | yes |
+| P6: source of $\varphi(r)\le\mathbb EV_r(\ell)/\ell$, and $\varphi(r)=C(1/r)$ | 1, (A1) | yes |
+| P7: order of $K_1$ and $r_0$ | 4.2, Lemma 7 | yes |
+| P8: the conditioning of $X$ is dropped first | 4.4, Step 5 (iii) | yes |
+| P9: conditions 1 and 2 at $t=\sigma$ | 5.1 | yes |
+| P10: choice of the point $g$ | 5.2, Lemma 9 (c) | yes |
+| $C$ is the constant of [brownian-constant.md](brownian-constant.md) | 1, Lemma 0 | yes |
 
 ## 1. Statements
 
@@ -13,11 +27,15 @@ $W$ is a Brownian motion. A partition $P$ of $[0,\ell]$ has knots $0=k_0<\dots<k
 $$F_\varepsilon(P,W)=\sum_i\Bigl(\frac{L_i^3}{12}+\frac{D_i^2+\varepsilon}{L_i}\Bigr),\qquad F=F_0 .$$
 For $\ell\in\frac1r\mathbb N$ let $V_r(\ell)$ be the minimum of $F$ over partitions with knots in $\frac1r\mathbb Z$. Let $\varphi(r)=\lim_\ell\mathbb EV_r(\ell)/\ell$ and $C=\inf_{r>0}\varphi(r)$.
 
-These facts are used. They are Lemma A1 of [grid-general.md](grid-general.md), and are in Lean (`GridGeneral/BestPhi.lean`, `GridConstant.lean`).
+These facts are used. They are Lemma A1 of [grid-general.md](grid-general.md), where $\varphi(r)$ is called $C(\frac1r)$, and are in Lean (`GridGeneral/BestPhi.lean`, `GridConstant.lean`).
 
-* (A1) The limit exists, and $\varphi(r)\le\mathbb EV_r(\ell)/\ell$ for every $\ell$.
+* (A1) The limit exists, and $\varphi(r)\le\mathbb EV_r(\ell)/\ell$ for every $\ell$. Both follow from subadditivity by Fekete's lemma, since the limit is the infimum (`gridC_tendsto`, `gridC_le`).
 * (A2) $\mathbb EV_r(\ell)\le K_r\ell$ with $K_r=\frac1{12r^2}+r$ (one cell per bin).
 * (A3) $\varphi(r)\ge C$, $\varphi(qr)\le\varphi(r)$ for integers $q\ge1$, and $\varphi(r)\to C$ as $r\to\infty$.
+
+**Lemma 0.** $C$ is the constant for free partitions, $\lim_TA(T)/T=\inf_TA(T)/T$ with $A(T)=\mathbb E\inf_PF(P,W)$ over all finite partitions $P$ of $[0,T]$ ([brownian-constant.md](brownian-constant.md), section 1).
+
+*Proof.* A partition on a mesh is a free partition, so $\mathbb EV_r(\ell)\ge A(\ell)$ and $\varphi(r)\ge\inf_TA(T)/T$. For the converse let $T\in\mathbb N$. The minima $V_{2^j}(T)$ fall as $j$ grows. Round the knots of a fixed finite partition $P$ to $2^{-j}\mathbb Z$. Its bins have positive length and $W$ is continuous, so the cost tends to $F(P,W)$. Hence $V_{2^j}(T)\downarrow\inf_PF(P,W)$ for every path. $V_1(T)$ is integrable, so $\mathbb EV_{2^j}(T)\to A(T)$, and by (A1) $C\le A(T)/T$. Let $T\to\infty$. $\square$
 
 **Split identity.** Cut a bin of length $w=\alpha+\beta$ at distance $\alpha$ from its left end. Let $D$ be $W$ minus the chord at that point. Then the cost $F$ falls by
 $$\frac{\alpha\beta w}4-\frac{D^2w}{\alpha\beta}=\frac w{\alpha\beta}\Bigl(\frac{\alpha^2\beta^2}4-D^2\Bigr).\tag{1.1}$$
@@ -128,7 +146,7 @@ Let $M$ be the first index with $n_M^2\ge K_1\log r$. Then $M\le K\log\log r$ an
 * (G2) for every $S$, all bins of $P(W;S)$ are at most $r^{1/8}$ long;
 * (G3) $\mathrm{lev}_M(c)<n_M$ and $\mathrm{lev}_{M+1}(c)<n_{M+1}$ for all $c$.
 
-**Lemma 7.** (a) $\mathbb P(\mathcal G^c)\le Kr^{-20}$ if $K_1$ is large. The bound does not depend on $q$. (b) On (G1) and (G2), for every $S$, the bins and slopes of $P(W;S)$ satisfy
+**Lemma 7.** (a) $\mathbb P(\mathcal G^c)\le Kr^{-20}$ if $K_1\ge43$ and $r\ge r_0$. Here $K_1$ is fixed first, and then $r_0$. The bound does not depend on $q$. (b) On (G1) and (G2), for every $S$, the bins and slopes of $P(W;S)$ satisfy
 $$L_i\ge r^{-5/8},\qquad|s_i|\le r^{11/32}.\tag{4.1}$$
 
 *Proof.* (G1). For $0\le i<j\le r\ell$ the oscillation of $W$ on $[\frac ir,\frac jr]$ exceeds $\frac12r^{1/32}(\frac{j-i}r)^{1/2}$ with probability at most $4e^{-r^{1/16}/32}$. There are at most $Kr^3$ pairs. Two points with $|t-s|\ge\frac1r$ lie in such an interval of length at most $|t-s|+\frac2r\le3|t-s|$, and $\frac{\sqrt3}2<1$.
@@ -137,7 +155,7 @@ $$L_i\ge r^{-5/8},\qquad|s_i|\le r^{11/32}.\tag{4.1}$$
 $$\frac{L^3}{12}\le\frac{13}2L+2\sum_{j\in J}O_j^2,\qquad\text{so}\quad\sum_{j\in J}O_j^2\ge\frac{L^3}{48},$$
 where $J$ is a run of $n$ lattice intervals with $\frac L2\le n\le2L$. Now $O_j$ is at most twice the supremum of a Brownian motion on $[0,2]$, so $\mathbb P(O_j^2\ge32y)\le4e^{-2y}$ and $\mathbb Ee^{O_j^2/32}\le5$. For a fixed run the probability is at most $5^ne^{-L^3/1536}\le5^ne^{-n^3/12288}$. If a bin is longer than $r^{1/8}$, then $n\ge\frac12r^{1/8}$. There are at most $Kr$ runs. The sum is less than $Kr^{-20}$.
 
-(G3). $\mathbb P(\mathrm{lev}_m(c)\ge n)\le4e^{-n^2/2}$, and there are at most $4r^{3/2}$ cells.
+(G3). $\mathbb P(\mathrm{lev}_m(c)\ge n)\le4e^{-n^2/2}$, and there are at most $4r^{3/2}$ cells. With $n^2\ge K_1\log r$ the sum is at most $32\,r^{3/2-K_1/2}\le32\,r^{-20}$.
 
 (b) $\ell\ge\sqrt r>r^{1/8}$, so there is an interior knot, and every bin has a neighbour. By Lemma 3 $L_i\ge r^{-1/2}/r^{1/8}$. By (G1) $|s_i|\le r^{1/32}L_i^{-1/2}\le r^{1/32+5/16}$. $\square$
 
@@ -170,7 +188,11 @@ Fix $\theta$ and write $S=S_\theta$. Take a cell $c$. On $\mathcal G$ let $m=m(c
 $$D=C_{m+1}(c),\qquad E=C_{m+2}(c),\qquad n=n_{m+1}.$$
 So $\mathrm{lev}_{m+1}(c)<n$ and $\mathrm{lev}_{m+2}(c)<2n$. The lengths are $w_D=w_{m+1}$ and $w_E=w_{m+2}\ge10^4n^4w_D$, and both are at most $r^{1/32-1}<r^{-5/8}$.
 
-**Step 1: the knot.** Let $\mathcal G$ hold and $G_c>0$. Then $P^+=P(W;S\cup c)$ has a knot $k$ inside $c$. By (4.1) it has no other knot in $E$, and $E\subset[0,\ell]$, because $0$ and $\ell$ are also knots. Let $\lambda_c$ be the $\lambda$ of $k$.
+**Step 1: the knot.** Let $\mathcal G$ hold and $G_c>0$. Then $P^+=P(W;S\cup c)$ has a knot $k$ inside $c$. By (4.1) it has no other knot in $E$, and $E\subset[0,\ell]$, because $0$ and $\ell$ are also knots.
+
+*Definition of $\lambda_c$.* For every path let $\lambda_c$ be the sum of $\lambda_i(W;S\cup c)$ over all knots of $P(W;S\cup c)$ in the interior of $c$. In the case above it is the $\lambda$ of $k$.
+
+*A fixed pair $(c,m)$.* The intervals $D$ and $E$ depend on $c$ and $m$ only, not on the path. From here to the end of Step 5 fix $c$ and $m\in\{-1,\dots,M-1\}$ with $E\subset[0,\ell]$. For all other pairs $G_c1_{\mathcal G}1_{m(c)=m}=0$, as just shown. The objects $X$, $\psi$, $G^0$, $\bar B_1$ and $\bar B_2$ below are defined for every path. Since $E\subset[0,\ell]$, the function $\psi$ is $0$ at $0$ and $\ell$, and $X=W$ there. The inequalities of Steps 3 and 4 up to (4.3) are claimed on $\mathcal G\cap\{m(c)=m\}\cap\{G_c>0\}$.
 
 **Step 2: a typical path.** On $D$ the path is $W=\text{chord}+b$ with a Brownian bridge $b$ that is independent of $W$ outside the interior of $D$. Let $b'$ be a bridge on $D$, conditioned to $\sup|b'|\le2\sqrt{w_D}$, and independent of everything else. The condition has probability at least $1-2e^{-8}\ge\frac12$. Let $X$ be $W$ outside $D$ and $\text{chord}+b'$ on $D$.
 
@@ -185,11 +207,11 @@ $$G_c\le\underbrace{G^0-V(X;S)}_{B_1}+\underbrace{V(X;S)-V(X+h^*\psi;S)}_{B_2}+K
 *Bound for $B_2$.* The function $h\mapsto V(X+h\psi;S)$ is a minimum of finitely many polynomials. Where it is differentiable, its derivative is that of $F_\varepsilon(P,X+h\psi)$ for any minimizer $P$. By parts this is $-2\sum_i\kappa_i\psi(k_i)$. So
 $$B_2\le\bar B_2:=\int_{-H}^H2\sum_{k_i\in E}|\kappa_i(X+h\psi;S)|\,dh .$$
 
-*Bound for $B_1$.* Suppose (G1) and (G2) hold for $X$. By (4.1) $P(X;S)$ has at most one knot inside $D$. If there is none, $B_1=0$. If there is one, move it to the left end of $D$. The value changes by at most $(n+2)\sqrt{w_D}$, so $y=(n+2)\rho_{m+1}^{1/2}$ in Lemma 8, and
+*Bound for $B_1$.* Let $\Delta_D$ be the increment of $W$ over $D$, which is also that of $X$. Suppose $|\Delta_D|\le n\sqrt{w_D}$, and that (G1) and (G2) hold for $X$. The first condition holds on $\mathcal G\cap\{m(c)=m\}$. By (4.1) for $X$ the points $0$, $\ell$ and the knots of $P(X;S)$ are at least $r^{-5/8}>w_D$ apart. So $P(X;S)$ has at most one knot inside $D$. If there is none, $B_1=0$. If there is one, move it to the left end of $D$. This point is in the coarse mesh, it is not $0$, and it is not yet a knot, since it is closer than $w_D$ to the moved knot. The value changes by at most $|\Delta_D|+2\sqrt{w_D}\le(n+2)\sqrt{w_D}$, so $y=(n+2)\rho_{m+1}^{1/2}$ in Lemma 8, and
 $$B_1\le\bar B_1:=Kn^2\rho_{m+1}r^{-1/2}\sum_{k_i\in D}\lambda_i(X;S).$$
-If (G1) or (G2) fails for $X$, use $B_1\le Q(W)$, see (4.2). By (i) below the law of $X$ has a density at most $2$ with respect to that of $W$. So this event has probability at most $Kr^{-20}$.
+If (G1) or (G2) fails for $X$, use $B_1\le Q(W)$, see (4.2). By (i) below the law of $X$ has a density at most $2$ with respect to that of $W$. So this event has probability at most $Kr^{-20}$, for each pair $(c,m)$.
 
-**Step 5: the mean for one cell.** Fix $m\ge-1$. The following three facts are used. Let $\mathcal F$ be generated by $W$ outside the interior of $D$, by $S$ and by $b'$. Then $X$, $\bar B_1$ and $\bar B_2$ are $\mathcal F$-measurable, and $b$ is independent of $\mathcal F$. Let $\Delta_D$ be the increment of $W$ over $D$, and
+**Step 5: the mean for one pair.** The following three facts are used. Let $\mathcal F$ be generated by $W$ outside the interior of $D$, by $S$ and by $b'$. Then $X$, $\Delta_D$, $\bar B_1$ and $\bar B_2$ are $\mathcal F$-measurable, and $b$ is independent of $\mathcal F$. The height $h^*$ depends on $b$, but $\bar B_2$ does not contain it. Let
 $$\mathcal N=\Bigl\{\sup_{t\in E}|X(t)-X(\text{left end of }E)|\le3n\sqrt{w_E}\Bigr\}.$$
 On $\mathcal G\cap\{m(c)=m\}$ we have $\mathrm{lev}_m(c)\ge n_m$ (if $m\ge0$), $|\Delta_D|\le n\sqrt{w_D}$, and $\mathcal N$. For $\mathcal N$: outside $D$ the bound is $2n\sqrt{w_E}$, and on $D$ the chord lies between two such values and $|b'|\le2\sqrt{w_D}$.
 
@@ -197,19 +219,19 @@ On $\mathcal G\cap\{m(c)=m\}$ we have $\mathrm{lev}_m(c)\ge n_m$ (if $m\ge0$), $
 * (ii) *Rare levels.* If $|\Delta_D|\le n\sqrt{w_D}$, then $\mathbb P(\mathrm{lev}_m(c)\ge n_m\mid\mathcal F)\le p_m:=6e^{-n_m^2/32}$ for $m\ge0$. Put $p_{-1}=1$. *Proof.* Over $C_m\subset D$ the chord changes by at most
 $$n\sqrt{w_D}\,\frac{w_m}{w_{m+1}}=2n_m\sqrt{w_m}\Bigl(\frac{\rho_m}{\rho_{m+1}}\Bigr)^{1/2}\le\frac{2n_m}{100n_m^2}\sqrt{w_m}\le\tfrac14n_m\sqrt{w_m}.$$
  So $b$ changes by at least $\frac34n_m\sqrt{w_m}$ from the left end of $C_m$. Write $b(t)=B(t)-\frac t{w_D}B(w_D)$ with a Brownian motion $B$. Then $B$ changes by $\frac12n_m\sqrt{w_m}$ on $C_m$, with probability at most $4e^{-n_m^2/8}$, or $|B(w_D)|\frac{w_m}{w_D}\ge\frac14n_m\sqrt{w_m}$, which implies $|B(w_D)|\ge\frac14n_m\sqrt{w_D}$ and has probability at most $2e^{-n_m^2/32}$.
-* (iii) *Shifted paths.* For $\Phi\ge0$ and $|h|\le H$ we have $\mathbb E[\Phi(X+h\psi,S)1_{\mathcal N}(X)]\le K\,\mathbb E\Phi(W,S)$. *Proof.* $X$ is $W$ conditioned on a property of $b$, and $b$ does not change if $h\psi$ is added, because $\psi$ is constant on $D$. By the Cameron and Martin formula the left side is at most
+* (iii) *Shifted paths.* For $\Phi\ge0$ and $|h|\le H$ we have $\mathbb E[\Phi(X+h\psi,S)1_{\mathcal N}(X)]\le K\,\mathbb E\Phi(W,S)$. *Proof.* By (i), applied to $w\mapsto\Phi(w+h\psi,S)1_{\mathcal N}(w)$, the left side is at most $2\,\mathbb E[\Phi(W+h\psi,S)1_{\mathcal N}(W)]$. By the Cameron and Martin formula this equals
 $$2\,\mathbb E\bigl[\Phi(W,S)1_{\mathcal N}(W-h\psi)e^{N-\sigma^2/2}\bigr],\qquad N=h\int\psi'\,dW .$$
- The two legs of $\psi$ have length $\frac{w_E-w_D}2\ge\frac{w_E}4$. If $W-h\psi\in\mathcal N$, the increments of $W$ over the legs are at most $3n\sqrt{w_E}+|h|$ and $6n\sqrt{w_E}+|h|$. So
+ The two legs of $\psi$ have length $\frac{w_E-w_D}2\ge\frac{w_E}4$. If the indicator is $1$, the increments of $W$ over the legs are at most $3n\sqrt{w_E}+|h|$ and $6n\sqrt{w_E}+|h|$. So
 $$|N|\le\frac{4H}{w_E}\bigl(9n\sqrt{w_E}+2H\bigr)=108n^2\Bigl(\frac{w_D}{w_E}\Bigr)^{1/2}+72n^2\frac{w_D}{w_E}\le2 .$$
 
-By (4.3), (ii), (i) and (iii), apart from the bad events,
+Use (4.3), then (ii) given $\mathcal F$, then (i) for $\bar B_1$ and (iii) for $\bar B_2$. Apart from the bad events,
 $$\mathbb E\bigl[G_c1_{\mathcal G}1_{m(c)=m}\bigr]\le Kp_m\,\mathbb E\Bigl[n^2\rho_{m+1}r^{-1/2}\sum_{k_i\in D(c)}\lambda_i(W;S)+H\sum_{k_i\in E(c)}|\kappa_i(W;S)|\Bigr]+Kr^{-5/8}\,\mathbb E\bigl[\lambda_c1_{m(c)=m}1_{\mathcal G}\bigr].$$
 
-**Step 6: the sum over the cells.** All sums on the right are taken for the same partition $P(W;S)$. A knot lies in at most $2\rho_{m+2}$ of the intervals $E(c)$ and in at most $2\rho_{m+1}$ of the $D(c)$. For every path $\sum_i\lambda_i\le2\ell$, and $\sum_i|\kappa_i|\le\ell$ by Lemma 3. With $H=3n\rho_{m+1}^{1/2}r^{-1/2}$ and the bad events
+**Step 6: the sum over the pairs.** Sum over the cells $c$ and over $-1\le m\le M-1$. Pairs with $E\not\subset[0,\ell]$ contribute nothing on $\mathcal G$. The bad event for $X$ contributes at most $Kr^{3/2-10}$ for each pair. There are at most $4r^{3/2}(M+1)\le Kr^{3/2}\log\log r$ pairs, so this is at most $Kr^{-6}$ in total. The event $\mathcal G^c$ also gives at most $Kr^{-6}$, by 4.2. All sums on the right are taken for the same partition $P(W;S)$. A knot lies in at most $2\rho_{m+2}$ of the intervals $E(c)$ and in at most $2\rho_{m+1}$ of the $D(c)$. For every path $\sum_i\lambda_i\le2\ell$, and $\sum_i|\kappa_i|\le\ell$ by Lemma 3. With $H=3n\rho_{m+1}^{1/2}r^{-1/2}$ and the bad events
 $$-f'(\theta)\le K\ell r^{-1/2}\sum_{m\ge-1}p_m\,n_{m+1}^2\rho_{m+2}^2+Kr^{-5/8}\,\mathbb E\sum_c\lambda_c+Kr^{-5}.$$
 Here $p_m=6e^{-4^{m+1}/32}$ and $\rho_{m+2}\le(K2^{4m})^{m+2}$ for $m\ge1$. So the series converges.
 
-**Step 7: the bound for $\lambda_c$.** $\lambda_c$ belongs to a knot of $P(W;S_\theta\cup c)$ inside $c$, and is $0$ if there is none. The event $c\in S_\theta$ is independent of $W$ and of the other cells, and on it $S_\theta\cup c=S_\theta$. So
+**Step 7: the bound for $\lambda_c$.** By its definition $\lambda_c$ is a function of $W$ and $S_\theta\cup c$, for every path. The event $c\in S_\theta$ is independent of $W$ and of the other cells, and on it $S_\theta\cup c=S_\theta$. So
 $$\mathbb E\sum_c\lambda_c=\frac1\theta\,\mathbb E\sum_c\lambda_c1_{c\in S_\theta}\le\frac1\theta\,\mathbb E\sum_i\lambda_i(W;S_\theta)\le\frac{2\ell}\theta .$$
 Therefore
 $$-f'(\theta)\le K\ell r^{-1/2}+\frac{K\ell r^{-5/8}}\theta+Kr^{-5}.$$
@@ -221,7 +243,7 @@ We show $\varphi(r)-\varphi(2r)\ge c\,r^{-1/2}$ for $r\ge r_0$ with some $c>0$. 
 
 ### 5.1 A local event
 
-Fix $\theta=\frac15$, $T=20$, $c_0=\frac1{40}$ and $B=600$. Let $\varrho\le\frac1{120}$ be a small constant, chosen in Lemma 9. Then $B\varrho\le5$. Let $\sigma=\frac1r\le\varrho^2$. For $e\in\sigma\mathbb Z$ let $\widetilde W(t)=W(e+t)-W(e)$. The event $A_e$ says for the mesh points $t\in\sigma\mathbb Z$, on both sides of $0$:
+Fix $\theta=\frac15$, $T=20$, $c_0=\frac1{40}$ and $B=600$. Let $\varrho\le\frac1{120}$ be a small constant, chosen in Lemma 9. Then $B\varrho\le5$. Let $\sigma=\frac1r$ with $\sigma\le\varrho^2$ and $B\sigma\le\frac12\sigma^{1/2}$, which holds for $r\ge r_0(\varrho)$. By the second bound condition 2 below holds at $t=\pm\sigma$ whenever condition 1 does. For $e\in\sigma\mathbb Z$ let $\widetilde W(t)=W(e+t)-W(e)$. The event $A_e$ says for the mesh points $t\in\sigma\mathbb Z$, on both sides of $0$:
 
 1. $\widetilde W(\pm\sigma)\in[\sigma^{1/2},2\sigma^{1/2}]$;
 2. $\widetilde W(t)\ge B|t|$ for $0<|t|\le\varrho$;
@@ -234,7 +256,7 @@ So the path has an excursion on each side of $e$, touches down at $e$ at height 
 **Lemma 9a.** For fixed $\varrho$ there are $c>0$ and $r_0$ with $\mathbb P(A_e)\ge c\sigma$ for $r\ge r_0$.
 
 *Proof.* The two sides are independent and have the same law. We show that one side, $t>0$, has probability at least $c\sigma^{1/2}$. Condition 1 has a fixed probability. Let $t_1\le\frac\varrho2$ be a small constant with $2Bt_1\le\min(\frac1{10}\sqrt{t_1},\frac1{10})$. Put
-$$Y(v)=\widetilde W(\sigma+v)-B(\sigma+v),\qquad y_0=Y(0)\in[\tfrac12\sigma^{1/2},2\sigma^{1/2}]\quad\text{for small }\sigma .$$
+$$Y(v)=\widetilde W(\sigma+v)-B(\sigma+v),\qquad y_0=Y(0)\in[\tfrac12\sigma^{1/2},2\sigma^{1/2}].$$
 
 *Near the touching point.* Consider first a Brownian motion $Y$ without drift from $y_0$. By reflection, with $x=y_0/\sqrt{t_1}\le1$, it stays positive on $[0,t_1]$ and ends in $[\sqrt{t_1},2\sqrt{t_1}]$ with probability
 $$\int_1^2\sqrt{\tfrac2\pi}\,e^{-(x^2+y^2)/2}\sinh(xy)\,dy\ge x\sqrt{\tfrac2\pi}\,e^{-1/2}\int_1^2ye^{-y^2/2}dy\ge0.2\,x .$$
@@ -263,7 +285,7 @@ The old section costs at least $\frac{x^3+x'^3}{12}$ plus its squares $\sum D_i^
 $$m(x)=\frac{x^3+1}{12}+\frac{\theta^2}{1+x}.$$
 *There is a section with the same $A^*,B^*$, the knot $0$, and cost at most $m(x)+m(x')+K\sqrt\varrho$.* Consider the left side.
 
-* Let $x\ge\sqrt\varrho$. Take a mesh point $g\in[-1-\sigma,-1+\varrho]$ whose height is within $\varrho$ of $-\frac\theta{1+x}$. It exists: near $-1$ the height is at most $-\theta+\varrho$, near $-1+\varrho$ it is at least $5$, and by condition 5 the steps are at most $\varrho$. With the knots $A^*,g,0$ the squares are at most
+* Let $x\ge\sqrt\varrho$. Take a mesh point $g\in[-1-\sigma,-1+\varrho]$ whose height is within $\varrho$ of $-\frac\theta{1+x}$. To find it, start at the last mesh point $\le-1$. Its height is at most $-\theta+\varrho$. If this is more than $-\frac\theta{1+x}$, take $g$ there: then the height is within $\varrho$ of $-\frac\theta{1+x}\ge-\theta$. If not, let $g$ be the last mesh point before the first later one whose height is above $-\frac\theta{1+x}$. There is one, since the height is at least $5$ next to $-1+\varrho$. By condition 5 the step is at most $\varrho$, so the height at $g$ is within $\varrho$ of $-\frac\theta{1+x}$. Also $g>A^*$, since $A^*\le-1-\sqrt\varrho$. With the knots $A^*,g,0$ the squares are at most
 $$\frac{(\theta-\frac\theta{1+x}+2\varrho)^2}{x-\sigma}+\frac{(\frac\theta{1+x}+\varrho)^2}{1-\varrho}\le\frac{\theta^2x}{(1+x)^2}+\frac{\theta^2}{(1+x)^2}+K\sqrt\varrho=\frac{\theta^2}{1+x}+K\sqrt\varrho .$$
  The cubes are at most $\frac{x^3+1}{12}+K\varrho$.
 * Let $x<\sqrt\varrho$. With the knots $A^*,0$ the cost is at most $\frac{(1+x)^3}{12}+\frac{(\theta+\varrho)^2}{1+x}\le m(x)+K\sqrt\varrho$.
@@ -341,7 +363,7 @@ There is no clear growth. A growth like $\sqrt{\log r}$ is not excluded by so sh
 
 ## 8. What suits Lean
 
-* **Section 2, now.** It has four parts: the split identity (4.1 of [sharp-count-lean.md](sharp-count-lean.md) is the same identity), the law of the halved cells from two independent copies of `gaussLaw`, the inequality of step 2 for one bin, and the sum along an optimal chain. The target is `sharpC < gridC 1 1 d` for $d>0$, which is the hypothesis of `best_unbounded` in `GridGeneral/BestMin.lean`. In the variables of `modelCost` the increment over $n$ cells is $\sqrt h\sum g_l$, and the last sum in (2.2) is $h\sum g_l^2$.
+* Section 2 is done: `GridGeneral/BestStrict.lean` has $\varphi(2r)<\varphi(r)$ (`phi_double`) and `sharpC < gridC 1 1 d` for $d>0$ (`sharpC_lt_gridC`).
 * Lemmas 3 and 4 and the identity in Lemma 8 are finite and deterministic.
 * Lemma 5 is close to the block lemmas for `gridC`.
 * Section 5: Lemma 9 is elementary but long. Lemma 9a needs the reflection principle.
