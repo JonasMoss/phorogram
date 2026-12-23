@@ -20,7 +20,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 8 | 4 and 5 almost surely | [yes](count-almost-sure.md) | **yes**, with the sharp loss (`oracle_loss_ae`, `oracle_count_ae`, `oracle_contents_ae`), also for pilots that are close almost surely. For the cross-validated spline and one rule from the sample: `data_driven_ae` |
 | 9 | Grid, $G/T\to\lambda$: $m_G^\pm/T\to\lambda\int\psi(f'^2/(\lambda^3f))$ if $f>0$ almost everywhere, and the risk for every density | [yes](grid-general.md) | **yes** |
 | 10 | Grid, $T\le G\le n^{3/4}$: $m_G^\pm\asymp n^{4/15}G^{1/5}$ if $\inf f>0$ | [yes](grid-law.md) | **yes** |
-| 11 | Table of tolerances | [linear density](tolerance.md), [general $f$](tolerance-general.md) under review | the row $\tau=\delta n^{-2/3}$ (`needed_sure`) |
+| 11 | Table of tolerances | [linear density](tolerance.md), [general $f$](tolerance-general.md) | the row $\tau=\delta n^{-2/3}$ (`needed_sure`) |
 | 12 | $\operatorname{Var}m\sim vn$ and the normal limit | [yes](variance-all.md), [refereed](../reviews/variance-all-referee.md) by a second agent, for every bounded density that is piecewise convex or concave with finitely many pieces and constant on no interval. Open for general $H^1$ | started, [design](clt-lean.md) |
 | 13 | $\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for Gaussian pilots | [yes](limit-law.md) | no |
 

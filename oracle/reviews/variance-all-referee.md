@@ -254,17 +254,17 @@ So the list after Theorem 1 is right. One sentence is too broad: "*Not covered:*
 | $f'=2^{\lfloor\log_2x\rfloor}$, $f(0)>0$ | 0.34 | 0.15 | 0.068 | 0.038 |
 | $f=\frac32-(1-x)^{0.6}$ | 0.10 | 0.028 | 0.007 | 0.003 |
 
-The first row falls only like a power of $1/\log n$. The proof predicts the order $(\log n)^{-1/2}$. The longest run of steps there has 4 to 8 members. So Theorem 1 is an asymptotic statement in this case, and a paper should say so.
+The first row falls only like a power of $1/\log n$. The proof predicts the order $(\log n)^{-1/2}$. The longest run of steps there has 4 to 8 members. So the *error bound of the proof* is that slow in this case, and a paper should say so. The table says nothing about the true speed of convergence (see the second reading).
 
 ## 6. A larger class and a simpler statement
 
-**A definition without $k$.** The condition "$k\le|f'|\le Ak$ with $k$ monotone" is equivalent to: $|f'|$ is *almost monotone* on $U$, that is
+**A definition without $k$.** *(Corrected in the second reading: the first version did not say that $f$ is monotone on $U$.)* Keep the first condition of class $\mathcal K$: **$f$ is monotone on each $U$**. The second condition, "$k\le|f'|\le Ak$ with $k$ monotone", is equivalent to: $|f'|$ is *almost monotone* on $U$, that is
 $$
 |f'(x)|\le A\,|f'(y)|\quad\text{for almost all }x<y\text{ in }U\qquad(\text{or for almost all }x>y),\qquad f'\ne0\text{ a.e.}
 $$
-Take $k(y)=A^{-1}\operatorname{ess\,sup}_{x\le y}|f'(x)|$ for the converse. I recommend this form.
+Take $k(y)=A^{-1}\operatorname{ess\,sup}_{x\le y}|f'(x)|$ for the converse. I recommend this form. The second condition alone is too wide: $f'=\pm c$ with infinitely many changes of sign satisfies it with $A=1$, and that case is open.
 
-**$H^1$ is not needed.** The proof works word for word for a bounded density on $[0,1]$ that is **absolutely continuous on each closed piece $U$** and satisfies this condition. Jumps between the pieces are allowed. $H^1$ is used in three places:
+**$H^1$ is not needed.** The proof works word for word for a bounded density on $[0,1]$ that is **monotone and absolutely continuous on each closed piece $U$** and satisfies this condition. Jumps between the pieces are allowed. $H^1$ is used in three places:
 
 1. *Top.* With $V=\int_{\rm top}|f'|\to0$, [H, (1)] gives $\mu_n\le C[P+F^{2/3}n^{1/3}w_n^{4/3}V^{2/3}]$, and $n^{1/3}w_n^{4/3}=n^{-1/9}\log^{4/3}n\to0$. (This is the bound of the remark in [H1, section 8].)
 2. *Few observations.* In place of $k^2(\beta-y)\le E$ use $k(y)(\beta-y)\le\int_y^\beta|f'|\le F$. So $k\le F/w_n$ on $[\alpha,\beta-w_n]$. For $f$ increasing with $f(\alpha)>0$ this gives $N^{3/2}\ge c_fnw_n$, which exceeds $\Lambda_n^{3/2}$. There are still $O(\log n)$ levels $A_j$.
@@ -303,4 +303,72 @@ This covers $f\sim x^a$ at an end for every $a>0$, for example all bounded Beta 
 4. Add Lemma R, and the choice of good blocks near $x_0$ in item 1 of Theorem 2.
 5. R5: choose $K_n$ first and use $\sigma_n^2\to vp$.
 6. R6, R1, R4, the sentence on plateaus, and the range of $e$ in the table for Theorem 3.
-7. Recommended: the statement of section 6 as headline, with absolute continuity in place of $H^1$.
+7. Recommended: the statement of section 6 as headline, with absolute continuity on each piece, where $f$ is monotone, in place of $H^1$.
+
+# Second reading
+
+Reread: the revised note (commit 0a9c2e8). Read in full: section 1, the set-up in section 2, sections 6 to 9 and 13. Sections 3 to 5 were compared with the first version and with my proof. Section 12 was read as a plan. Section and equation numbers below are those of the revised note.
+
+**Outcome. All repairs are correct, and R1 to R6 are closed. Theorems 1, 1′, 2 and 3 are correct as now stated. I agree with the author on both points of difference.** No change of a statement or a proof is needed. Three remarks on wording are at the end. The absolute continuity extension and Lemma R were my own proposals. For these this is a recheck by their author, after a check by the author of the note.
+
+## The two points of difference
+
+**1. Monotone $f$ on each piece. The author is right, and my section 6 was too wide.** It replaced the class by "absolutely continuous on each $U$, $|f'|$ almost monotone". Then $f'=\pm c$ with infinitely many changes of sign would be in the class with $A=1$. The proof does not cover it: $\varphi$ is then not monotone on a block, so $\varphi'\in[1,2A]$ fails and Lemmas 2 and F do not apply. The example in [H1, section 9] is of this kind, and it is open. I have corrected section 6 above.
+Theorem 1 is not affected. A convex or concave piece on which $f$ is constant on no interval has at most one turning point. After the cut there $f$ is monotone.
+
+**2. Speed for $f'=ce^{-1/x}$. The author is right.** What is proved is an upper bound for the error, and this bound is slow. It contains $P([0,1]\setminus\bigcup I_a)\ge P[0,\lambda_0]\sim\frac{2f(0)}{\log n}$. The proof gives no lower bound for $|\operatorname{Var}m/n-v|$. My table shows a term of the bound, not an error of the theorem. The sentence after the table was open to the wrong reading, and I have changed it.
+The heuristic in the note is plausible to me: $\ell(x)=x$ gives $\frac2x\sim\log n$, and $\ell$ changes by a constant factor when $x$ changes by $O(x^2)$, so the change from flat to sloping is sharp. It is correctly marked as heuristic, and a proof would need $v\ne2-\frac\pi2$ or third moments, as the note says.
+
+## Verdict per item
+
+| Item | Verdict |
+|---|---|
+| Theorem 1 from Theorem 1′ | **Correct** |
+| Theorem 1′, class $\mathcal K$, equivalent form with $k$ | **Correct** |
+| (2.1) and "Used of $f$" | Correct |
+| Replacement 1, top of $U$, pole of $f'$ | **Correct**, and $V\le F$ is indeed enough |
+| Replacement 2, few observations | **Correct** in all three cases |
+| Replacement 3, windows | **Correct** |
+| Jumps of $f$ | **Correct** |
+| Section 6, $z_0$ (R2), reflected $U$ (R4) | Correct |
+| Section 7, blocks near $x_0$ (R3) | Correct |
+| Sections 2 to 5: order of constants, Lemma F, $s$ in the left guard (R1) | Correct |
+| Section 8, Lemma R and item 1 | **Correct** |
+| Section 8, $K_n$ fixed first, (8.1) to (8.3), items 2 and 3 | **Correct** |
+| Section 9, Theorem 3 (R6) | **Correct** |
+| Section 1, "The convergence can be very slow" | Correct, proved and heuristic parts are separated. Remark (a) |
+| Section 12, tails and poles | A plan, marked as such. The computations are right |
+
+## What I checked
+
+**Theorem 1 from 1′.** For convex $f$ on an interval $f'$ is nondecreasing, so $\{f'=0\}$ is an interval up to a null set, and $f$ is constant on it. $\int|f'|\le2\operatorname{osc}f$ gives absolute continuity up to the ends. The part on which $f$ falls and the part on which it rises each have monotone $|f'|$.
+
+**Equivalent form.** $k(y)\le|f'(y')|$ for almost all $y'>y$ gives $k<\infty$ in $U^\circ$. $f'\ne0$ a.e. gives $k>0$. The right-continuous version differs from $k$ in a countable set only.
+
+**Top.** With $q\le Fw_n$, $\frac1n\bigl(\sqrt{nq}+n^{2/3}(w_nqV)^{1/3}\bigr)^2\le2Fw_n+2n^{1/3}(Fw_n^2V)^{2/3}$, and $n^{1/3}w_n^{4/3}=n^{-1/9}\log^{4/3}n$. So a pole of $f'$ of any integrable kind costs $o(\sqrt n)$. Left of $\beta-w_n$ the greedy cells end because $k\le F/w_n$. Steps still shrink geometrically, and the number of pieces is still at most $Cn$. An interior pole is the top of two sets $U$. The two tops lie in one gap and their norms add.
+
+**Few observations.** $f$ increasing, $f(\alpha)>0$: $N^{3/2}\ge nf(\alpha)^2w_n/F=c_fn^{2/3}\log n$. $f$ decreasing: $f(y)\ge k(y)(\beta-y)$ holds also if $f(\beta)>0$, that is with a jump at $\beta$, and gives $N^{3/2}\ge c_fnw_n^2$. $f(\alpha)=0$: $\frac4{An}\le k\le F/w_n$, so there are $O(\log n)$ levels. All three exceed $\Lambda_n^{3/2}$, or are treated by $T'$.
+
+**Jumps.** Right of a block a bin sees $f$ only up to $r\le\beta$, by Lemma 1, whose noise bound uses $F$ only. Left of it $f$ enters $V$ and $M_1$ only, and $V\le CH_1|g|$ holds for every bounded $f$. The case $f(\alpha+)=0<f(\alpha-)$ is included. Cells and envelopes live inside one $U$, and windows lie in $G\subset\bigcup U^\circ$.
+
+**Windows.** $f$ is differentiable with $f'\ne0$ a.e. and positive inside each $U$. So $P(\mathcal D)=1$, and [H1, section 4 and Lemma 5] apply. In [H1, section 6] the part $\sum_a\hat m_a$ uses the windows only, and the part $T$ is Lemma 5 of the note. So nothing there needs $H^1$.
+
+**Theorem 2.**
+
+* *Lemma R.* The left-out guards are counted for each of the two data sets, which have the same law. The hulls of the remaining trials do not meet the resampled piece. So the bound holds for the pair.
+* *Choice of $K_n$.* All conditions concern $f,L,G,n$ only and hold for fixed $L,G$ up to errors that vanish later. So a diagonal choice exists, for both models at once, and no $b_n$ occurs in it.
+* *(8.1).* $\limsup\mathbb E\sigma_n^2\le vp$ is the decomposition of $\operatorname{Var}\tilde m(K_n)$, the lower bound is [H1, section 7], and $\operatorname{Var}\sigma_n^2\to0$.
+* *(8.2).* $\operatorname{Var}\tilde m(K_n)=\operatorname{Var}m(K_n)+o(n)$, since $\Pr(\Xi)=O(n^{-9})$. So $\operatorname{Var}R_n=vpn-vpn+o(n)$.
+* *Items 2, 3.* The conditional law is close to $N(Y_n,vp)$ in Kolmogorov distance, also if $|Y_n|\to\infty$. So limits on $[-\infty,\infty]$ are $N(0,vp)*\nu$. The equivalences follow in both directions with the same $K_n$.
+
+**Theorem 3.** $\nu_k\ge4^k-1\ge15$ for $k\ge2$, so $\log\nu_k\ge1$, hence $\nu_ke_k\ge1$ and $\nu_k\ge16^k$. The points of $[0,\frac14]$ have distance at least $\frac1{12}$ from $\frac13$, which is larger than $d_n\ell\le C\log^{-9}\nu_k$. Between a piece in $[0,\frac19]$ and the counts in $[\frac14,\frac34]$ there are at least $c\log^{10}\nu_k$ good blocks. The table and the text now name the range of $n$.
+
+**Section 12.** (12.1) holds for normal, exponential and power tails. For $1/(x\log^ax)$ one has $\frac{f^2}{|f'|}\sim\log^{-a}x$ and $P(X>x)\sim\frac{\log^{1-a}x}{a-1}$. So $P\{N<\Lambda_n\}=(\log^Cn/n)^{(a-1)/a}$, which is $o(n^{-1/2})$ exactly for $a>2$. The plan is not a proof, and the note says so.
+
+## Remaining remarks, wording only
+
+(a) *Section 1, heuristic with $2-\frac\pi2$ "[V, Theorem 1]".* In [V] this constant belongs to $m^+$ on an exactly flat piece. For $m^-$ the flat piece contributes $0$ there, because ties can be broken towards few bins. Here $f'\ne0$, so every split at a crossing gains strictly and there are no ties. So the heuristic with $2-\frac\pi2$ is meant for both $m^+$ and $m^-$. One sentence should say this, since the headline is for $m^\pm$.
+
+(b) *Section 1, "it is not better than $C/\log n$".* Write $c/\log n$ with $c>0$, as this is a bound from below for the bound. The proof in fact gives the order $(\log n)^{-1/2}$ for $\operatorname{Var}m/n$, since $\operatorname{Var}T\le C\epsilon n$ enters through the covariance with $\sum_a\hat m_a$ as $\sqrt\epsilon\,n$.
+
+(c) *Status paragraph and "Weakest points" (b), (c).* "They have not been reread by the referee" and "nobody else has read it" can now be updated.

@@ -6,7 +6,7 @@ Continues [variance-h1.md](variance-h1.md) = [H1] and [variance-general.md](vari
 > $$\operatorname{Var}m^\pm\sim v\,n,\qquad\frac{m^\pm-\mathbb Em^\pm}{\sqrt n}\Rightarrow N(0,v).$$
 > Jumps between the pieces are allowed.
 
-**Status.** Written proofs, not in Lean. [Refereed](../reviews/variance-all-referee.md) by a second agent, who found all theorems correct and asked for repairs. The repairs are made here and listed in [section 13](#13-changes-after-the-referee-report). They have not been reread by the referee. The extension from $H^1$ to bounded densities was proposed by the referee, and I checked it.
+**Status.** Written proofs, not in Lean. [Refereed](../reviews/variance-all-referee.md) by a second agent, who found all theorems correct and asked for repairs. The repairs are made here and listed in [section 13](#13-changes-after-the-referee-report). The referee has reread them and agrees. The extension from $H^1$ to bounded densities was proposed by the referee, and I checked it.
 **The question for all of $H^1[0,1]$ is not decided.** There is no counterexample and no proof.
 
 | | Statement | Status |
@@ -51,8 +51,8 @@ Theorem 2 of [H1] does not contain Theorem 1 or 1′: condition (R) there asks t
 
 **The convergence can be very slow.** Let $f'(x)=c\,e^{-1/x}$ near $0$ and $f(0)>0$. The local unit $\ell(x)=(f/(nf'^2))^{1/3}$ equals $x$ at $x=\lambda_0\sim\frac2{\log n}$. Left of this point a sample of size $n$ does not see the slope. This part has probability about $\frac{2f(0)}{\log n}$.
 
-* *Proved:* the error bound for $\operatorname{Var}m/n$ in the proof below contains this probability. So it is not better than $C/\log n$ for this $f$, and a flatter $f$, such as $f'=\exp(-e^{1/x})$, makes it still slower. **Theorem 1 has no rate that holds for all its densities by this proof.**
-* *Heuristic:* the true rate is of this order too. The part left of $\lambda_0$ should behave like a flat piece, with $2-\frac\pi2$ in place of $v$ [V, Theorem 1]. This gives
+* *Proved:* the error bound for $\operatorname{Var}m/n$ in the proof below contains this probability. So it is not better than $c/\log n$ with a $c>0$ for this $f$. (The covariance term makes it of order $(\log n)^{-1/2}$.) And a flatter $f$, such as $f'=\exp(-e^{1/x})$, makes it still slower. **Theorem 1 has no rate that holds for all its densities by this proof.**
+* *Heuristic:* the true rate is of this order too. The part left of $\lambda_0$ should behave like a flat piece, with $2-\frac\pi2$ in place of $v$ [V, Theorem 1]. There this constant belongs to $m^+$ on an exactly flat piece. Here $f'\ne0$ breaks the ties, so it is meant for both $m^\pm$. This gives
 $$
 \frac{\operatorname{Var}m}n\approx v+\Bigl(2-\frac\pi2-v\Bigr)\frac{2f(0)}{\log n},
 $$
@@ -460,7 +460,7 @@ A second run for $s=0.3$, $K=400$ with bins of up to 120 plateaus gave $1.29$ $(
 | Theorem 3: the energy of the planted pieces | $\sum2^ke_k<\infty$ by $e_k\le16^{-k}$. For this reason $e\to0$ is needed in the statement |
 | Theorem 3: the variance of $m(g_k)$ could come from the shoulders | Step 1. They contribute at most $C\nu_k$ |
 
-**Weakest points.** (a) Lemma 4, case (ii), and the accounting in section 6 have several cases. The referee rederived both. (b) The step from $H^1$ to absolute continuity was proposed by the referee and checked by me, and nobody else has read it. (c) Section 8 is rewritten after the report, and Lemma R has been read by its author and by me only.
+**Weakest points.** (a) Lemma 4, case (ii), and the accounting in section 6 have several cases. The referee rederived both. (b) The step from $H^1$ to absolute continuity and Lemma R were proposed by the referee and checked by me. Nobody else has read them. (c) Section 8 is rewritten after the report. The referee has reread it.
 
 ## 12. Quoted and open
 

@@ -24,13 +24,12 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Second reading of the revised [variance-all.md](variance-all.md), sections 1, 6 and 8 | `oracle/reviews/variance-all-referee.md` |
 | Lean: the forced knot for slopes in $[1,\Lambda]$, proof in section 3 of that report | `oracle/lean/CountClt/Force*.lean` |
 | Referee report on the design for the variance and the normal limit in Lean ([clt-lean.md](clt-lean.md)) | `oracle/reviews/clt-lean-referee.md` |
 | Lean: the first independent lemmas of that design, ballot lemmas and Efron and Stein | `oracle/lean/CountClt` |
 | Revision of [limit-constants.md](limit-constants.md) after the [referee report](../reviews/limit-constants-referee.md): both limits stand | `oracle/notes/limit-constants.md`, `oracle/notes/bin-budget.md` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
-| Referee report on the number of bins within a tolerance for general $f$ ([tolerance-general.md](tolerance-general.md), task D) | `oracle/reviews/tolerance-general-referee.md` |
+| Revision of [tolerance-general.md](tolerance-general.md) after the [referee report](../reviews/tolerance-general-referee.md), which confirms both bounds and has a shorter proof of the lower one. Then the lower bound in Lean | `oracle/notes/tolerance-general.md`, `oracle/lean/Tolerance` |
 | Revision of [uniformity.md](uniformity.md) after the [referee report](../reviews/uniformity-referee.md): all theorems stand. New headline: one rule is uniformly sharp on every Hölder class $C^{1,\alpha}$ away from the uniform density, and no histogram rule is on the Lipschitz class | `oracle/notes/uniformity.md` |
 | Lean: one rule is uniformly sharp on compact sets (task E, part 2) | `oracle/lean/Uniform` |
 
