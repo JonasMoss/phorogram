@@ -44,3 +44,24 @@ example (h : H1Density f) (hz : volume {x ∈ Icc (0:ℝ) 1 | f x = 0} = 0) (hl 
   grid_critical_count h hz hl hG
 
 example {θ : ℝ} (hθ : 0 < θ) : psi θ ∈ Ioc (0:ℝ) 1 := psi_mem hθ
+
+/-! ### Nonuniform grids -/
+#print axioms placed_critical_risk
+#print axioms placed_risk
+#print axioms placed_uniform
+#print axioms placed_weak_duality
+#print axioms placed_optimal
+#print axioms placed_risk_indep
+#print axioms score_placement
+#print axioms mixed_l1
+#print axioms uniform_loss
+
+/-- Knots with density (1-ε) f^{1/3}|f'|^{2/3}/J + ε. -/
+example {ε : ℝ} (h : H1Density f) (hl : 0 < l) (h0 : 0 < ε) (h1 : ε ≤ 1)
+    (hJ : 0 < ∫ x in (0:ℝ)..1, f x ^ (1/3:ℝ) * |deriv f x| ^ (2/3:ℝ))
+    (hG : Tendsto (fun n : ℕ => (G n:ℝ) / (n:ℝ)^(1/3:ℝ)) atTop (𝓝 l)) :
+    let ρ := mixed (fun x => f x ^ (1/3:ℝ) * |deriv f x| ^ (2/3:ℝ)) ε
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+      ∫ X, SharpRisk.knotLoss f X (placed ρ (G n)) ∂sampleLaw f n) atTop
+      (𝓝 (∫ x in (0:ℝ)..1, gridC |deriv f x| (f x) (1 / (l * ρ x)))) :=
+  placed_critical_risk h h0 hl (score_placement h hJ h1) hG

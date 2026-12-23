@@ -6,9 +6,9 @@
 
 The local unit of length is $\ell(x)=(f/(nf'^2))^{1/3}$. Let $\varphi(r)$ be the least cost per unit length in the Gaussian model on a mesh with $r$ cells per unit, so $\varphi(r)=C(1/r)$ in [grid-general.md](grid-general.md), $\varphi(r)\to C$ as $r\to\infty$ and $\varphi(r)\approx r+\frac1{12r^2}$ for small $r$. On a grid with $G\sim\lambda T$ cells and density of knots $\rho$ the risk should satisfy
 $$n^{2/3}\,\mathbb E\min_HL\to\int(f|f'|)^{2/3}\,\varphi\Bigl(\lambda\rho\,(f'^2/f)^{-1/3}\Bigr)dx .$$
-For uniform $\rho$ on $[0,1]$ this is `grid_critical_risk`, proved in Lean. The general case is not proved.
+This is proved in Lean for every $f\in H^1[0,1]$ and every integrable $\rho$ that is bounded below by a positive number (`placed_critical_risk`), also for a $\rho$ estimated from an independent sample (`placed_risk_indep`). It is open for a $\rho$ estimated from the same sample. The constant there is written as `gridC`.
 
-*Best placement.* Minimize over $\rho\ge0$ with $\int\rho=1$. With $r(x)=\lambda\rho(f'^2/f)^{-1/3}$ the condition is
+*Best placement.* This is a heuristic, but `placed_optimal` (Lean) proves that a $\rho$ bounded below that satisfies the pointwise condition is the best one of its class. Minimize over $\rho\ge0$ with $\int\rho=1$. With $r(x)=\lambda\rho(f'^2/f)^{-1/3}$ the condition is
 $$-\varphi'(r(x))\,f(x)=\mu .$$
 If $\varphi(r)-C\approx cr^{-p}$, then $r\propto f^{1/(1+p)}$. A knot moved by $w$ near a crossing suggests $p=\frac12$. The values in the table fit $p\approx0.6$. On nested meshes of the same path (`couple.cpp`), which need no value of $C$, the local exponent falls from $0.73$ at $r=2$ to between $0.52$ and $0.60$ for $64\le r\le1024$. So $p=\frac12$ fits the data, and it is not proved. With $p=\frac12$
 $$\rho\propto f^{1/3}|f'|^{2/3}.$$
@@ -87,7 +87,7 @@ The oracle's mean risk is $0.66$ to $0.83$ times its limiting value here. With o
 
 ## 3. Questions
 
-1. The limit for nonuniform grids (the proof of `grid_critical_risk` should carry over).
+1. The limit for nonuniform grids that depend on the same sample.
 2. The order of $\varphi(r)-C$.
 3. The same with an estimated $\rho$, in simulations with real samples.
 4. The excess of the fitted histogram, in place of the error of the pilot, in both stress tests.

@@ -266,6 +266,7 @@ lake env lean oracle/lean/GridGeneralCheck.lean
 ```
 
 - **grid_critical_risk** in [Risk](lean/GridGeneral/Risk.lean). If $G_n/n^{1/3}\to\lambda\in(0,\infty)$, then $n^{2/3}$ times the mean loss of the best grid histogram tends to $\int_0^1c(|f'|,f,1/\lambda)$ for every density $f\in H^1[0,1]$. The function $c$ is an infimum of Gaussian lattice problems and does not depend on $f$. **grid_pilot_risk**: histograms fitted to a pilot with risk $o(n^{-2/3})$ have the same limit.
+- **placed_critical_risk** in [PlacedLimit](lean/GridGeneral/PlacedLimit.lean). The same for nonuniform grids. If the allowed knots have density $\rho$, integrable and at least $c>0$, the limit has the local mesh $1/(\lambda\rho(x))$. $\rho$ may be unbounded and discontinuous, for example $f^{1/3}|f'|^{2/3}$ mixed with a uniform share (**score_placement**). **placed_risk_indep** in [PlacedSample](lean/GridGeneral/PlacedSample.lean) is the case of a $\rho$ estimated from an independent sample. **placed_optimal** in [PlacedDual](lean/GridGeneral/PlacedDual.lean) shows that a pointwise condition with one multiplier makes a placement the best one.
 - **grid_critical_count** in [Count](lean/GridGeneral/Count.lean). If also $f>0$ almost everywhere, the least and the largest number of occupied bins among exact minimizers, divided by $n^{1/3}$, both tend in mean to $\lambda\int_{\{f'\ne0\}}\psi(f'^2/(\lambda^3f))$, with one function $\psi$ with values in $(0,1]$ (**psi_mem**). $\psi$ is defined as an upper limit over the size of a window.
 
 ### Sharp count and contents of the bins
