@@ -135,7 +135,7 @@ Let $H_g$ minimize $\int(H-g)^2$ for a pilot $g\in L^2$ computed from the same s
 * If $\int\sqrt f=\infty$, some such $b$, with $nb^3\to\infty$ as slowly as one likes, gives $m^-/n^{2/3}\to\infty$ in probability.
 * At $b=(K/n)^{1/3}$, $K\ge1$ fixed, the order is at most $n^{2/3}$ if $\int\sqrt f<\infty$, and larger if $\int\sqrt f=\infty$.
 
-*Status.* **Refereed** ([A](../reviews/one-rule-referee-a.md), [B](../reviews/one-rule-referee-b.md)), repairs reread: [one-rule.md](one-rule.md). Not in Lean. No rate: for rough $f$ the approach is very slow. The bullets below give more detail for fixed bandwidths.
+*Status.* **Refereed** ([A](../reviews/one-rule-referee-a.md), [B](../reviews/one-rule-referee-b.md)), repairs reread: [one-rule.md](one-rule.md). In Lean: the risk in mean for every $f\in H^1(\mathbb R)$ (`line_cv_rule` in [KernelCv](../lean/KernelCv.lean)). The rest is not in Lean for this pilot. No rate: for rough $f$ the approach is very slow. The bullets below give more detail for fixed bandwidths.
 
 
 **Theorem F (one formula for the bin count of the pilot fit).** Let $I$ be $[0,1]$, $[0,\infty)$ or $\mathbb R$, and $f\in H^1(I)$ a density, eventually monotone at each infinite end. Let $g_b$ be the Gaussian kernel estimate, reflected at the finite ends of $I$, with deterministic $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$ (and $b\le n^{-\delta}$ if $f$ is uniform). Let $m$ be the number of occupied bins of any fit on a partition of $I$ whose loss $\int_I(H-g_b)^2$ is within $o(n^{-7/3})$ of the infimum, all real knots allowed. (For the uniform density: within $o(\min\{n^{-7/3},(nb)^{-7/2}\})$.)

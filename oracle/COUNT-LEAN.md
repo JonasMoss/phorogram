@@ -254,7 +254,9 @@ lake env lean oracle/lean/LineRiskCheck.lean
 - **line_sharp_risk** in [Risk](lean/LineRisk/Risk.lean). $n^{2/3}\,\mathbb E L_*\to C\int_{\mathbb R}(f|f'|)^{2/3}$ for every density $f\in H^1(\mathbb R)$, with the same $C$ as on $[0,1]$. The integral is finite and positive. There is no condition on the support, the zeros or the moments.
 - **line_any_knots** in [Knots](lean/LineRisk/Knots.lean). One error $R_n$ with $\mathbb ER_n=o(n^{-2/3})$ for all sets of allowed knots with gaps at most $d_n=o(n^{-1/3})$ on $[-K_n,K_n]$, $K_n\to\infty$, and at most $An^{-1/3}$ elsewhere, and all fits within $o(n^{-2/3})$ to an accurate pilot.
 - **line_scale_knots** in [Scale](lean/LineRisk/Scale.lean). The case of a grid with location and scale computed from the sample, if these stay in a compact set with probability close to one.
-- **gauss_pilot_sharp** in [PilotRule](lean/LineRisk/PilotRule.lean). One rule computed from the sample with a Gaussian kernel estimate has this limit for every density in the modulus class of `KernelPilot`.
+- **gauss_pilot_sharp** in [PilotRule](lean/LineRisk/PilotRule.lean). One rule computed from the sample with a Gaussian kernel estimate has this limit for every density in the modulus class of `KernelPilot`. The next theorem needs no modulus.
+- **line_cv_rule** in [KernelCv](lean/KernelCv.lean) (check with `lake env lean oracle/lean/KernelCvCheck.lean`). One rule computed from the sample alone has this limit for **every** density in $H^1(\mathbb R)$, and its mean excess over the oracle is $o(n^{-2/3})$. It fits the histogram to a kernel estimate from the same sample. The width is one of $1,\frac12,\frac14,\dots$ down to about $1/n$, chosen by least-squares cross-validation. The kernel is any symmetric probability density $k$ with $\int k^2$ and $\int u^2k$ finite, for example the normal density (`gauss_cv_rule`). No condition on tails, moments or further smoothness.
+- **half_cv_pilot** in [Half](lean/KernelCv/Half.lean). On $[0,\infty)$ the same estimate, with the kernel reflected at $0$, has risk $o(n^{-2/3})$ for every density in $H^1[0,\infty)$, also if $f(0)>0$.
 
 ### Critical grids
 

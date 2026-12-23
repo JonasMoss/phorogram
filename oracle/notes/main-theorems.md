@@ -46,7 +46,7 @@ Here $m$ is the least or the greatest number of occupied bins among histograms w
 
 ## The half-line and the line
 
-The plan is to have theorems 1 to 3 on $[0,\infty)$ and $\mathbb R$ too, with a simple condition on the tails for the count. In Lean so far: the risk limit in 1 for every density in $H^1(\mathbb R)$, with the same $C$ and no condition on tails or moments (`line_sharp_risk`). The targets and their status are in [three-intervals.md](three-intervals.md).
+The plan is to have theorems 1 to 3 on $[0,\infty)$ and $\mathbb R$ too, with a simple condition on the tails for the count. In Lean so far: the risk limit in 1 for every density in $H^1(\mathbb R)$, with the same $C$ and no condition on tails or moments (`line_sharp_risk`), and one rule computed from the sample that attains it for every such density (`line_cv_rule`). It fits the histogram to a kernel estimate with a cross-validated width. The targets and their status are in [three-intervals.md](three-intervals.md).
 
 ## What is missing
 

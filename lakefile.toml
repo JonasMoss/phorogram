@@ -152,3 +152,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "EqualSpacing"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "KernelCv"
+srcDir = "oracle/lean"

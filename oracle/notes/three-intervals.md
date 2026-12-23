@@ -12,7 +12,7 @@ $I$ is one of $[0,1]$, $[0,\infty)$, $\mathbb R$, and $f\in H^1(I)$ is a density
 | 1b | Count: $m/n^{2/3}\to\kappa\int_I(f\lvert f'\rvert)^{1/3}$ in probability, tame tails | Lean | paper, **track 3** | paper, not refereed, **track 3** |
 | 1c | Contents: the Borel law in probability, tame tails | Lean | paper, **track 3** | paper, not refereed, **track 3** |
 | 2a | Any pilot with risk $o(n^{-2/3})$ gives 1a | Lean | Lean (`line_any_knots`) | **Track 1** |
-| 2b | One rule computed from the sample gives 1a for every $f\in H^1(I)$ | Lean | Lean for $f\in H^s$, $s>1$, paper for all, **track 2** | **Track 2** |
+| 2b | One rule computed from the sample gives 1a for every $f\in H^1(I)$ | Lean | Lean (`line_cv_rule`) | Estimate in Lean (`half_cv_pilot`), the histogram follows with 2a |
 | 3 | $n^{1/3}$ is the threshold for the number of bins, tame tails | Lean | later | later |
 
 On $[0,1]$ 1b and 1c hold almost surely as well. For the other two intervals convergence in probability is enough here.
