@@ -24,7 +24,7 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Referee report on the design for the variance and the normal limit in Lean ([clt-lean.md](clt-lean.md)) | `oracle/reviews/clt-lean-referee.md` |
+| Revision of the Lean design for the variance and the normal limit ([clt-lean.md](clt-lean.md)) after the [referee report](../reviews/clt-lean-referee.md), with a cheaper route to a normal limit for the standardized count. Then its next lemmas | `oracle/notes/clt-lean.md`, `oracle/lean/CountClt` |
 | Revision of [limit-constants.md](limit-constants.md) after the [referee report](../reviews/limit-constants-referee.md): both limits stand | `oracle/notes/limit-constants.md`, `oracle/notes/bin-budget.md` |
 | Lean: the best menu from the same sample (task C) | `oracle/lean/SampleMenu` |
 | Revision of [tolerance-general.md](tolerance-general.md) after the [referee report](../reviews/tolerance-general-referee.md), which confirms both bounds and has a shorter proof of the lower one. Then the lower bound in Lean | `oracle/notes/tolerance-general.md`, `oracle/lean/Tolerance` |
