@@ -1,6 +1,6 @@
 # The limit of the variance in Lean (M5)
 
-This is the plan for the last milestone of `clt-lean.md`, the theorem `count_clt`. The paper proof is section 10 of that note. [S] = `sharp-count-lean.md`.
+**Status: done.** `count_clt`, `count_clt_pieces` and `count_clt_normal` are proved in `CountClt/LimitFinal.lean`, without `sorry` and with the standard axioms. This was the plan for the last milestone of `clt-lean.md`. The paper proof is section 10 of that note. [S] = `sharp-count-lean.md`.
 
 Done: Lemma 11 (`rigid_window`, `LimitRigid.lean`), the definitions (`LimitDefs.lean`), `exists_winFit` (`LimitFit.lean`), `winFit_count` (`LimitCount.lean`), all in `oracle/lean/CountClt/`. So are `winFit_cost` and `winFit_chain` (`LimitStep.lean`, `LimitMesh.lean`, `LimitChain.lean`); section 4 has the full proof.
 
@@ -27,29 +27,29 @@ The riskiest line was 4 (`winFit_chain`), which is done. Its proof is written ou
 
 ## 2. Table
 
-The sizes are guesses. They include a factor of about 1.4 on my first guess. The last five lines of the main target took 2.1 times their guess, so 5000 lines in all are possible.
+The sizes are those of the Lean files.
 
 | | Statement | From | Lines | Risk | Needs |
 |---|---|---|---:|---|---|
 | 1 | `rigid_window` (Lemma 11) | `slope_compare`, `second_mean`, `inner_knot`, `bump_close`, `Mesh.cell_tube` | **done, 311** | | |
 | 2a | `exists_winFit` | `winCounts`, `PartOn` | **done, 144** | | |
 | 2b | `winFit_count` (10.3, step 1) | `exists_index`, `contact_piece`, `contact_gain` | **done, 365** | | |
-| 3 | `winFit_tube` (step 2) | `cell_bounds`, `SampleCell.cell_tube`, `cell_robust`, `unit_tube`, `unit_robust`; a version of `sum_cells` for one window | 500 | medium | |
+| 3 | `winFit_tube` (step 2) | `cell_bounds`, `SampleCell.cell_tube`, `cell_robust`, `unit_tube`, `unit_robust`; a version of `sum_cells` for one window | **done, 517** | | |
 | 4 | `winFit_cost`, `winFit_chain` (step 3) | `split_square`, `charge_round`, `bias_near`, `window_pairs`; the pattern of `point_close` and `from_knot` | **done, 1565** | | |
-| 5 | `winNoise_tendsto` | `charFun_row`, the pattern of `cellVec_tendsto` | 250 | low | |
-| 6 | `window_near` (Lemma 12) | `best_tilt_le`, `gapOf_eq` | 250 | medium | 1 to 5 |
-| 7 | `tiltUp_const`, `tiltUp_sum` | `slope_average`, `gaussLaw_fin` | 120 | low | |
-| 8 | `window_var` (Proposition 12) | `window_tv`, `envelope` | 350 | medium | 5, 6, 7 |
-| 9a | `flat_density` | | 60 | low | |
-| 9b | `grid_var`, `grid_cov` | `HalfGrid`, `moments_field` | 350 | medium | |
-| 9c | `exists_grid_approx` | the proof of `exists_approx` | 60 | low | |
-| 10 | `count_clt` | `Approx.dev_sub`, `Approx.var`, `count_normal` | 200 | low | 8, 9 |
+| 5 | `winNoise_tendsto` | `charFun_row`, the pattern of `cellVec_tendsto` | **done, 249** | | |
+| 6 | `window_near` (Lemma 12) | `best_tilt_le`, `gapOf_eq` | **done, 184** | | 1 to 5 |
+| 7 | `tiltUp_const`, `tiltUp_sum` | `slope_average`, `gaussLaw_fin` | **done, 183** | | |
+| 8 | `window_var` (Proposition 12) | `window_tv`, `envelope` | **done**, as `window_var_of` | | 5, 6, 7 |
+| 9a | `flat_density` | | **done, 105** | | |
+| 9b | `grid_var`, `grid_cov` | `HalfGrid`, `moments_field` | **done** | | |
+| 9c | `exists_grid_approx` | the proof of `exists_approx` | **done** | | |
+| 10 | `count_clt` | `Approx.dev_sub`, `Approx.var`, `count_normal` | **done** | | 8, 9 |
 
-Open lines in all, without lines 1, 2 and 4: about 2150 by the guesses of the table. Lines 3, 5, 7 and 9 do not depend on each other. In 9c only the first lines of the proof of `exists_approx` change: $L$ is now any number above the present value, and the grid is part of the statement. It is best done in `Normal.lean` itself.
+All lines are done. The files `Limit*.lean` have 6802 lines in all, with the extension to finitely many pieces.
 
 ## 3. Statements
 
-The code elaborates with `sorry` as the only warning. It needs `CountClt.LimitRigid`, `CountClt.DefectVar`, `CountClt.Normal`, `SharpCount.SharpCountMain`, `SharpCount.SampleTube` and `SharpRisk.Weak`, and it is in the namespace `OracleCount.CLT` with `GeneralPilot`, `SharpRisk`, `SharpCount`, `SharpCount.Mesh` and `OracleCount.AlmostSure` open.
+These are the statements of the plan, with small corrections made during the work. The files have the final form; `window_var` is `window_var_of` there, with the hypothesis `WindowNear`. It needs `CountClt.LimitRigid`, `CountClt.DefectVar`, `CountClt.Normal`, `SharpCount.SharpCountMain`, `SharpCount.SampleTube` and `SharpRisk.Weak`, and it is in the namespace `OracleCount.CLT` with `GeneralPilot`, `SharpRisk`, `SharpCount`, `SharpCount.Mesh` and `OracleCount.AlmostSure` open.
 
 Units: `unitLen` is $\ell(x)$, `unitMass` is $N_0(x)$. $n\int_{I_n}(\hat f_B-f)^2$ divided by $f(x_n)$ is the cost in local units. `tiltUp` is $A^+_\eta$, and `gapOf`$/\eta$ is $A^-_\eta-A^+_\eta$. `winNoise` is the vector $\hat g$ with the common factor of point 3.
 

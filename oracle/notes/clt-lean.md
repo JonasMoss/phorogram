@@ -1,6 +1,6 @@
 # The variance and the normal limit of the bin count in Lean
 
-**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are now a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. The later part, `count_clt` (section 10), is proved from one hypothesis, `WindowNear` (Lemma 12 in probability): this is `count_clt_near` in `CountClt/LimitVar`. `count_clt_pieces_near` in `CountClt/LimitPieces` is the same for finitely many smooth pieces (section 10.6). Open is only that lemma.
+**Status.** Second version, after the [referee report](../reviews/clt-lean-referee.md). The main target has changed to `count_normal`, by the cheaper route of section 7 of that report. I was its second reader: the route holds, and one step gets shorter (section 8). The class of densities is wider than before, at little cost. All repairs R1 to R9 are included. The limit of $\operatorname{Var}m/n$ and its universal value are a later part (section 10). **The target is proved in Lean**, without `sorry` and with the standard axioms: `count_normal`, `count_normal_cdf` and `variance_upper` in `CountClt/Normal`, `variance_lower` in `CountClt/VarianceLower`. **The later part is proved too**, in `CountClt/LimitFinal`: `count_clt` (section 10), `count_clt_pieces` for finitely many smooth pieces (section 10.6), and `count_clt_normal`, the normal limit with $\sqrt{vn}$ in place of the standard deviation. The extensions in the remarks of section 11 are not in Lean, except finitely many turning points where the slope jumps (`count_normal_kinked`).
 Sources: [variance-clt.md](variance-clt.md) = [D], [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H], [variance-all.md](variance-all.md) = [A], [sharp-count-lean.md](sharp-count-lean.md) = [S], [referee report](../reviews/clt-lean-referee.md) = [Ref].
 
 Marks: **[P]** proved here in full. **[L]** already in Lean, with name. **[Q]** quoted from a note or from standard theory. **[G]** guess.
@@ -16,7 +16,7 @@ No derivative is needed. The $C^1$ densities with $f>0$ and $f'\ne0$ on $[0,1]$ 
 
 Here $m=$ `loCount f X` or `hiCount f X`. Both functions are measurable and lie in $[0,n]$ [L: `H1Density.counts_measurable`, `counts_range`].
 
-**Later part (`count_clt`).** For $f\in C^1$ also $\operatorname{Var}m/n\to v$, with one number $v>0$ for all these $f$ and for both counts.
+**Later part (`count_clt`) [L].** For $f\in C^1$ also $\operatorname{Var}m/n\to v$, with one number $v>0$ for all these $f$ and for both counts. So $\frac{m-\mathbb Em}{\sqrt{vn}}\Rightarrow N(0,1)$ [L: `count_clt_normal`].
 
 **Why this class.** The first version took $f\in C^1$ with $f'\ne0$, because $f$ had to look linear in every window. The new target has no window limit. So this is not needed any more. What the proof uses is
 
@@ -37,7 +37,7 @@ One can write the class also as: $f$ absolutely continuous, $f\ge a>0$, $\frac1\
 | **M4** | **`count_normal`** | M1 to M3, section 8 |
 | M5 | The limit of $\operatorname{Var}m/n$ and the universal $v$ | M4, section 10 |
 
-M1 to M4 are done [L]. M5 is proved from Lemma 12 [L: `count_clt_near`], and Lemma 12 is open in Lean.
+M1 to M5 are done [L]. Lemma 12 is `window_near`, in probability.
 
 ## 2. The route in short
 
@@ -447,7 +447,7 @@ By (8.4) $\limsup_n|\sigma_n-\sqrt{v_L/L}|\le\sqrt{C_f/L}$ for every $L$. So $\s
 
 ### 10.6 Finitely many smooth pieces
 
-> **Theorem [L: `count_clt_pieces_near`, from `WindowNear`].** Let $f$ be a positive density on $[0,1]$, and let $[0,1]$ be a union of finitely many closed intervals such that on each of them $f$ is $C^1$ with $f'\ne0$. Then $\operatorname{Var}m/n\to v$ for both extreme counts, with the same $v$ as before.
+> **Theorem [L: `count_clt_pieces`].** Let $f$ be a positive density on $[0,1]$, and let $[0,1]$ be a union of finitely many closed intervals such that on each of them $f$ is $C^1$ with $f'\ne0$. Then $\operatorname{Var}m/n\to v$ for both extreme counts, with the same $v$ as before. Also $\frac{m-\mathbb Em}{\sqrt{vn}}\Rightarrow N(0,1)$ [L: `count_clt_normal`].
 
 The slope may jump and change its sign at the breaks, as for a tent. The proof has four steps.
 
@@ -493,22 +493,14 @@ The target is proved. The statements are in the library:
 | `defect_variance`, `defect_four`, `point_defect` | `DefectVar`, `OnePointDefect` |
 | `VarianceLow`, `variance_lower` | `NormalInput`, `VarianceLower` |
 | `window_clt` | `WindowClt` |
+| `rigid_window` (Lemma 11), `window_near` (Lemma 12) | `LimitRigid`, `LimitNear` |
+| `window_var_of` (Proposition 12) | `LimitVar` |
+| `count_clt`, `count_clt_pieces`, `count_clt_normal` | `LimitFinal` |
 
-`count_normal`, `count_normal_cdf` and `variance_upper` are as in the earlier contract, word for word. The lemmas have changed a little: `defect_variance` and `variance_lower` take a continuous $f$, and `run_prob` holds for all $n>0$. What is left is the later part. `count_clt_near` (`LimitVar`) has the statement below with the one hypothesis `WindowNear` (`LimitWindow`). The code below elaborates with the only warning that `count_clt` uses `sorry`.
+`count_normal`, `count_normal_cdf` and `variance_upper` are as in the earlier contract, word for word. The lemmas have changed a little: `defect_variance` and `variance_lower` take a continuous $f$, and `run_prob` holds for all $n>0$. The later part has this statement.
 
 ```lean
-import CountClt
-
-/-! Contract for the later part of `oracle/notes/clt-lean.md`. -/
-
-open MeasureTheory ProbabilityTheory Filter
-open scoped Topology NNReal
-namespace OracleCount.CLT
-open GeneralPilot
-
-/-- **Later part (M5).** One constant v > 0 for all C¹ densities of the class and both counts. -/
+/-- One constant v > 0 for all C¹ densities of the class and both counts. -/
 theorem count_clt : ∃ v : ℝ≥0, 0 < v ∧ ∀ f, Sloped f → ContDiff ℝ 1 f → ∀ count, IsExtreme count →
-    Tendsto (fun n : ℕ => Var[count f n; sampleLaw f n] / n) atTop (𝓝 v) := sorry
-
-end OracleCount.CLT
+    Tendsto (fun n : ℕ => Var[count f n; sampleLaw f n]/n) atTop (𝓝 v)
 ```

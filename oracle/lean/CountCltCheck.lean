@@ -83,3 +83,13 @@ import CountClt
 #print axioms OracleCount.CLT.pieceSmooth_tent
 #print axioms OracleCount.CLT.count_clt_pieces_of
 #print axioms OracleCount.CLT.count_clt_pieces_near
+#print axioms OracleCount.SharpCount.Mesh.rigid_window
+#print axioms OracleCount.CLT.exists_winFit
+#print axioms OracleCount.CLT.winFit_count
+#print axioms OracleCount.CLT.winFit_tube
+#print axioms OracleCount.CLT.winFit_cost
+#print axioms OracleCount.CLT.winFit_chain
+#print axioms OracleCount.CLT.window_near
+#print axioms OracleCount.CLT.count_clt
+#print axioms OracleCount.CLT.count_clt_pieces
+#print axioms OracleCount.CLT.count_clt_normal

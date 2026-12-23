@@ -23,6 +23,7 @@ public import CountClt.Normal
 public import CountClt.PiecesNormal
 public import CountClt.LimitVar
 public import CountClt.LimitPieces
+public import CountClt.LimitFinal
 
 /-! # The variance and the normal limit of the bin count
 
@@ -56,15 +57,20 @@ probability at most C exp(-c√k). `defect_variance` and `defect_four` (DefectVa
 (VarianceLower): the lower bound for the variance in the Poisson model. `normal_limit`
 (NormalLimit): a normal limit from approximations.
 
-The limit of Var m/n. `count_clt_near` (LimitVar): if f is also continuously differentiable, then
+The limit of Var m/n. `count_clt` (LimitFinal): if f is also continuously differentiable, then
 Var m/n converges to a number v > 0 that is the same for all these densities and for both counts.
-It has one hypothesis, `WindowNear` (LimitWindow): the scaled count of a window with L units is
-close to one function of the counts in k cells. `window_var_of` (LimitVar) is the limit of the
-variance in a window. `grid_var` and `grid_cov` (LimitGrid) are the sums over a grid, and
-`count_clt_of` (LimitClt) is the theorem from the limits in the windows. `flat_density` (LimitFlat)
-is a density for which windows of equal probability have the same number of units.
+`count_clt_pieces` is the same limit, with the same v, for densities with finitely many smooth
+pieces (`PieceSmooth`), for example a tent. `count_clt_normal`: for these densities the count,
+centred at its mean and divided by √(v n), is normal in the limit.
 
-`count_clt_pieces_near` (LimitPieces) is the same limit, with the same v, for densities with
-finitely many smooth pieces (`PieceSmooth`), for example a tent. A short part of a piece is a part
-of a smooth density in other units (`exists_zoom` in LimitZoomDens). `Zoomed` (LimitZoom) is the
-change of units: the counts of all windows and the law of the data stay the same. -/
+The proof. `window_near` (LimitNear): the scaled count of a window with L units is close to one
+function of the counts in k cells. It uses `rigid_window` (LimitRigid), `winFit_count` (LimitCount),
+`winFit_tube` (LimitTube) and `winFit_chain` (LimitChain) for nearly optimal partitions of the
+window. `window_var_of` (LimitVar) is the limit of the variance in a window. `grid_var` and
+`grid_cov` (LimitGrid) are the sums over a grid, and `count_clt_of` (LimitClt) is the theorem from
+the limits in the windows. `flat_density` (LimitFlat) is a density for which windows of equal
+probability have the same number of units. `count_clt_near` (LimitVar) and `count_clt_pieces_near`
+(LimitPieces) are the theorems with `WindowNear`, the statement of `window_near`, as a hypothesis.
+For pieces, a short part of a piece is a part of a smooth density in other units (`exists_zoom` in
+LimitZoomDens). `Zoomed` (LimitZoom) is the change of units: the counts of all windows and the law
+of the data stay the same. -/
