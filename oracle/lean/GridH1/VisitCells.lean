@@ -1,0 +1,153 @@
+module
+
+public import GridH1.CurveCells
+public import GridH1.VisitGood
+public import GridH1.VisitRare
+
+/-! # Visited cells of a small fixed set
+
+Let S₀ be a set of dyadic cells of depth N with share at most μ. For all curves of bounded energy at
+once, the number of cells of S₀ that contain a knot is at most A √(T 2^N) μ^(1/8) in mean, up to a
+logarithm. Quiet cells are counted by the time in the tube. The number of the other cells is at most
+a small multiple of the number of ancestors. The r levels next to the leaves have at most r times
+the number of leaves as ancestors, and the levels above them are small because r is about
+log(1/μ). -/
+
+open MeasureTheory Set Real OracleCount.Dyadic
+open scoped Classical
+noncomputable section
+@[expose] public section
+namespace OracleCount.GridH1
+variable {f g : ℝ → ℝ} {lam : ℝ}
+
+/-- The curve v agrees with the centered count at the points of P. -/
+def Knots (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) (v : ℝ → ℝ) (P : Finset ℝ) : Prop :=
+  ∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧ √(n:ℝ)*v y = before (times f X) y - (n:ℝ)*y
+
+theorem image_cell_lt {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y ∧ y ≤ 1) (N : ℕ) :
+    P.image (cellOf N) ⊆ Finset.range (2^N) := fun k hk => by
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp hk
+  exact Finset.mem_range.mpr (cellOf_lt (hP y hy).1 (hP y hy).2)
+
+theorem geometric_sqrt (k : ℕ) : ∑ i ∈ Finset.range k, √((2:ℝ)^i) ≤ 3*√((2:ℝ)^k) := by
+  have hs : (4/3:ℝ) ≤ √2 := by apply le_sqrt_of_sq_le; norm_num
+  induction k with
+  | zero => simp
+  | succ k ih =>
+    rw [Finset.sum_range_succ, pow_succ, sqrt_mul (by positivity)]
+    nlinarith [sqrt_nonneg ((2:ℝ)^k)]
+
+/-- Visited cells of every depth up to d+J, with one bound for all depths. -/
+theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ),
+    1 ≤ T → T ≤ 2^d → Scales n T d J → ∀ {f g : ℝ → ℝ} {lam : ℝ}, PosDens f g lam →
+    ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) → Integrable D (iidLaw (densLaw f) n) →
+    ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T →
+    ∃ H : ℕ → (Fin n → ℝ) → ℝ, (∀ i ≤ d+J, Integrable (H i) (iidLaw (densLaw f) n) ∧
+      (∀ X, 0 ≤ H i X) ∧ ∫ X, H i X ∂iidLaw (densLaw f) n ≤ A*(√T*√((2:ℝ)^i))) ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
+        Knots f X v P → ∀ i ≤ d+J, ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
+  obtain ⟨A, hA, h⟩ := curve_cells A₀ hA₀
+  refine ⟨A+2, by positivity, fun n T d J hT hTd hs {f g lam} hf D hD hD0 hDi hDm => ?_⟩
+  have := hf.prob
+  have hT' : 0 < T := by linarith
+  have key (i : ℕ) (hi : i ≤ d+J) : ∃ V : (Fin n → ℝ) → ℝ,
+      Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
+      ∫ X, V X ∂iidLaw (densLaw f) n ≤ (A+2)*(√T*√((2:ℝ)^i)) ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
+        Knots f X v P → ((P.image (cellOf i)).card:ℝ) ≤ V X := by
+    have hp : 0 ≤ √T*√((2:ℝ)^i) := by positivity
+    rcases lt_or_ge i d with hid | hid
+    · refine ⟨fun _ => 2^i, integrable_const _, fun _ => by positivity, ?_, ?_⟩
+      · rw [integral_const, probReal_univ, one_smul]
+        have h1 : (2:ℝ)^i ≤ 2*(√T*√((2:ℝ)^i)) := by
+          have h2 : √((2:ℝ)^i) ≤ 2*√T := by
+            rw [sqrt_le_left (by positivity), mul_pow, sq_sqrt hT'.le]
+            have : (2:ℝ)^i ≤ 2^d := pow_le_pow_right₀ (by norm_num) hid.le
+            linarith [hs.root]
+          calc (2:ℝ)^i = √((2:ℝ)^i)*√((2:ℝ)^i) := (mul_self_sqrt (by positivity)).symm
+            _ ≤ 2*√T*√((2:ℝ)^i) := by gcongr
+            _ = _ := by ring
+        nlinarith
+      · refine ae_of_all _ fun X v _ P hP => ?_
+        have := Finset.card_le_card (image_cell_lt (fun y hy => (hP y hy).1) i)
+        rw [Finset.card_range] at this
+        change _ ≤ (2:ℝ)^i
+        exact_mod_cast this
+    · obtain ⟨m, rfl⟩ := Nat.exists_eq_add_of_le hid
+      obtain ⟨V, h1, h2, h3, h4⟩ := h n T d J hT hs hf D hD hD0 hDi hDm m (by omega)
+      refine ⟨V, h1, h2, h3.trans ?_, h4⟩
+      have h5 : T*√((2:ℝ)^m) ≤ √T*√((2:ℝ)^(d+m)) := by
+        rw [pow_add, sqrt_mul (by positivity), ← mul_assoc]
+        refine mul_le_mul_of_nonneg_right ?_ (sqrt_nonneg _)
+        calc T = √T*√T := (mul_self_sqrt hT'.le).symm
+          _ ≤ _ := by gcongr
+      nlinarith [mul_le_mul_of_nonneg_left h5 hA]
+  choose! H hH using key
+  refine ⟨H, fun i hi => ⟨(hH i hi).1, (hH i hi).2.1, (hH i hi).2.2.1⟩, ?_⟩
+  have hall : ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ i, i ≤ d+J → ∀ v : ℝ → ℝ,
+      HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ, Knots f X v P →
+      ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
+    refine ae_all_iff.mpr fun i => ?_
+    by_cases hi : i ≤ d+J
+    · filter_upwards [(hH i hi).2.2.2] with X hX _ using hX
+    · exact ae_of_all _ fun X h => (hi h).elim
+  filter_upwards [hall] with X hX v hv P hP i hi using hX i hi v hv P hP
+
+/-- The ancestors of a subset W of the visited cells. -/
+theorem nodes_split_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N : ℕ} {W : Finset ℕ}
+    (hW : W ⊆ P.image (cellOf N)) {H : ℕ → ℝ} (hH0 : ∀ i ≤ N, 0 ≤ H i)
+    (hH : ∀ i ≤ N, ((P.image (cellOf i)).card:ℝ) ≤ H i) (r : ℕ) :
+    (nodes N W:ℝ) ≤ r*(W.card:ℝ) + ∑ i ∈ Finset.range (N+1-r), H i := by
+  have h1 (j : ℕ) : ((W.image fun l => l/2^j).card:ℝ) ≤ W.card := by
+    exact_mod_cast Finset.card_image_le
+  have h2 (j : ℕ) (hj : j ≤ N) : ((W.image fun l => l/2^j).card:ℝ) ≤ H (N-j) := by
+    refine le_trans ?_ (hH (N-j) (by omega))
+    refine Nat.cast_le.mpr (Finset.card_le_card fun k hk => ?_)
+    obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp (hW hl)
+    exact Finset.mem_image.mpr ⟨y, hy, (cellOf_div hj (hP y hy)).symm⟩
+  unfold nodes
+  push_cast
+  rcases le_total r (N+1) with hr | hr
+  · obtain ⟨k, hk⟩ := Nat.exists_eq_add_of_le hr
+    rw [show N+1-r = k by omega, hk, Finset.sum_range_add]
+    refine add_le_add ?_ ?_
+    · refine (Finset.sum_le_sum fun j _ => h1 j).trans ?_
+      simp
+    · rw [← Finset.sum_range_reflect]
+      refine Finset.sum_le_sum fun i hi => ?_
+      have hi := Finset.mem_range.mp hi
+      refine (h2 (r+(k-1-i)) (by omega)).trans (le_of_eq ?_)
+      congr 1; omega
+  · refine (Finset.sum_le_sum fun j _ => h1 j).trans ?_
+    have h3 : 0 ≤ ∑ i ∈ Finset.range (N+1-r), H i := Finset.sum_nonneg fun i hi =>
+      hH0 i (by have := Finset.mem_range.mp hi; omega)
+    have h4 : ((N+1:ℕ):ℝ) ≤ r := by exact_mod_cast hr
+    simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
+    nlinarith [Nat.cast_nonneg (α := ℝ) W.card]
+
+/-- The number of levels that are treated by their number of leaves. -/
+def skip (μ : ℝ) : ℕ := ⌈log (1/μ)⌉₊
+
+theorem skip_small {μ : ℝ} (h0 : 0 < μ) (h1 : μ ≤ 1) : (1/2:ℝ)^(skip μ) ≤ μ^(1/4:ℝ) := by
+  have h2 : log (1/μ) ≤ skip μ := Nat.le_ceil _
+  have h3 : 0 ≤ log (1/μ) := log_nonneg (by rw [le_div_iff₀ h0]; linarith)
+  rw [← rpow_natCast, rpow_def_of_pos (by norm_num), rpow_def_of_pos h0, exp_le_exp, one_div,
+    log_inv]
+  rw [one_div, log_inv] at h2 h3
+  nlinarith [log_two_gt_d9]
+
+theorem skip_le {μ : ℝ} (h0 : 0 < μ) (h1 : μ ≤ 1) :
+    ((skip μ:ℝ)+1)*μ^(3/20:ℝ) ≤ 42*μ^(1/8:ℝ) := by
+  have h3 : 0 ≤ log (1/μ) := log_nonneg (by rw [le_div_iff₀ h0]; linarith)
+  have h2 : (skip μ:ℝ) ≤ log (1/μ)+1 := (Nat.ceil_lt_add_one h3).le
+  have h4 := log_le_rpow_div (x := 1/μ) (by positivity) (show (0:ℝ) < 1/40 by norm_num)
+  have h5 : (1:ℝ) ≤ (1/μ)^(1/40:ℝ) :=
+    one_le_rpow (by rw [le_div_iff₀ h0]; linarith) (by norm_num)
+  have h6 : (skip μ:ℝ)+1 ≤ 42*(1/μ)^(1/40:ℝ) := by linarith
+  have h7 : (1/μ)^(1/40:ℝ)*μ^(3/20:ℝ) = μ^(1/8:ℝ) := by
+    rw [one_div, inv_rpow h0.le, ← rpow_neg h0.le, ← rpow_add h0]; norm_num
+  calc _ ≤ 42*(1/μ)^(1/40:ℝ)*μ^(3/20:ℝ) := by gcongr
+    _ = _ := by rw [mul_assoc, h7]
+
+end OracleCount.GridH1
