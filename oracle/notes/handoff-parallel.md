@@ -24,9 +24,9 @@ The statements were audited by a second agent: [statement-audit](../reviews/stat
 
 | Work | Files |
 |---|---|
-| Lean: $\varphi(r)-C$ has order $r^{-1/2}$ | `oracle/lean/MeshExcess` |
+| The loss with at most $\lambda n^{1/3}$ bins: exact limit and its order for large $\lambda$ | `oracle/notes/bin-budget.md` |
 
-Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order of $\varphi(r)-C$ on paper ([mesh-excess.md](mesh-excess.md), refereed).
+Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order $r^{-1/2}$ of $\varphi(r)-C$ with its consequence for long menus (`oracle/lean/MeshExcess`, `mesh_excess_order`, `menu_order`).
 
 ## 3. Open tasks, in order of preference
 

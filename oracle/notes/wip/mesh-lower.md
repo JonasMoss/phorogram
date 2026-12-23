@@ -1,6 +1,6 @@
 # The lower bound φ(r) − C ≥ c r^(-1/2): route for Lean
 
-**Status.** Complete proof on paper, written for formalization. Checked line by line once by its author, and numerically as described in section 7. A second agent read all steps and recomputed the numbers, and found them correct. No human has read it. No Lean yet.
+**Status.** Complete proof on paper, written for formalization. Checked line by line once by its author, and numerically as described in section 7. A second agent read all steps and recomputed the numbers, and found them correct. No human has read it. All of sections 1 to 6 is proved in Lean, in `oracle/lean/MeshExcess/Lower*.lean`.
 
 **Goal.** `mesh_excess_lower : ∃ c > 0, ∀ r ≥ 1, c/√r ≤ phi r - sharpC`.
 
@@ -115,11 +115,11 @@ The second condition holds if $v_{k+1}\le0$ outside $D_{k+1}$ and $v_k(y)\le\mat
 **Lemma 7 (staying above a line).** Let $b\ge0$, $Y_k=S_k-bt_k$ and $0<y=Y_0\le\sqrt\tau$. Then
 $$\mathbb P\bigl(Y_k>0\text{ for }k\le n,\ Y_n\in[\sqrt\tau,2\sqrt\tau]\bigr)\ge0.2\,e^{-2b\sqrt\tau-b^2\tau/2}\,\frac y{\sqrt\tau}.$$
 
-*Proof.* Put $J=[\sqrt\tau,2\sqrt\tau]$ and $H_k(z)=\mathbb P(z+\sqrt{\tau-t_k}\,g\in J)-\mathbb P(z+\sqrt{\tau-t_k}\,g\in-J)$. $H_k$ is odd, and $H_k\ge0$ on $(0,\infty)$, since the density is larger at the nearer point. So $H_k\le0$ on $(-\infty,0]$. Also $H_k(z)=\mathbb EH_{k+1}(z+a_kg)$. Take for the walk $Y$
+*Proof.* Put $J=[\sqrt\tau,2\sqrt\tau]$. For $Y$ the sets of Lemma 4 are $D_k=(0,\infty)$ for $k<n$ and $D_n=J$. Put $H_k(z)=\mathbb P(z+\sqrt{\tau-t_k}\,g\in J)-\mathbb P(z+\sqrt{\tau-t_k}\,g\in-J)$. $H_k$ is odd, and $H_k\ge0$ on $(0,\infty)$, since the density is larger at the nearer point. So $H_k\le0$ on $(-\infty,0]$. Also $H_k(z)=\mathbb EH_{k+1}(z+a_kg)$. Take for the walk $Y$
 $$v_k(z)=e^{-2b\sqrt\tau-b^2\tau/2}\;e^{bz+b^2t_k/2}H_k(z).$$
 With $s=a_k^2$ and $\mathbb E[e^{b\sqrt sg}F(g)]=e^{b^2s/2}\mathbb EF(g+b\sqrt s)$,
 $$\mathbb E\bigl[e^{b(z-bs+\sqrt sg)+b^2(t_k+s)/2}H_{k+1}(z-bs+\sqrt sg)\bigr]=e^{bz+b^2t_k/2}\,\mathbb EH_{k+1}(z+\sqrt sg)=e^{bz+b^2t_k/2}H_k(z).$$
-At $k=n$, $v_n\le1_J$ on $(0,\infty)$. So Lemma 4 gives the bound $v_0(y)\ge e^{-2b\sqrt\tau-b^2\tau/2}H_0(y)$. With $\xi=y/\sqrt\tau\le1$
+At $k=n$, $v_n\le1$ on $J$, $v_n=0$ on $(0,\infty)\setminus J$, and $v_n\le0$ on $(-\infty,0]$. So $v_n\le0$ outside $D_n$. So Lemma 4 gives the bound $v_0(y)\ge e^{-2b\sqrt\tau-b^2\tau/2}H_0(y)$. With $\xi=y/\sqrt\tau\le1$
 $$H_0(y)=\int_1^2\sqrt{\tfrac2\pi}\,e^{-(\xi^2+z^2)/2}\sinh(\xi z)\,dz\ge\xi\sqrt{\tfrac2\pi}\,e^{-1/2}\int_1^2ze^{-z^2/2}dz\ge0.2\,\xi .\quad\square$$
 
 *Why this suffices.* At a mesh point the walk may already be far below zero. That only helps, since $H_{k+1}\le0$ there. So no overshoot has to be estimated.
@@ -139,7 +139,7 @@ Fix $\tau\in(0,\varrho/8]$ with $3\sqrt{2\tau}+2B\tau\le1$, then $\rho=\min(\sqr
 
 *Stage 1.* The first step has $w(r)\in[\sqrt r,2\sqrt r]$ with probability $\mathbb P(1\le g\le2)$. Then $Y(t):=w(t)-\frac12\sqrt r-Bt$ starts at time $r$ with $\frac14\sqrt r\le Y\le2\sqrt r$.
 
-*Stage 2.* Let $t_*$ be the first mesh point with $t_*-r\ge\tau$. By Lemma 7 with $b=B$ and duration $\tau_*=t_*-r\in[\tau,2\tau]$, $Y>0$ up to $t_*$ and $Y(t_*)\in[1,2]\sqrt{\tau_*}$, with probability at least $c\sqrt r$. This is condition 1 up to $t_*$. The height $h=w(t_*)$ is at least $\frac12\sqrt r+Bt_*+\sqrt\tau$ and at most $1$.
+*Stage 2.* Let $t_*$ be the first mesh point with $t_*-r\ge\tau$. By Lemma 7 with $b=B$ and duration $\tau_*=t_*-r\in[\tau,2\tau]$ (as $\mu\le\tau$), so $t_*\le r+2\tau$, and with $y=Y(r)\le2\sqrt r\le\sqrt\tau\le\sqrt{\tau_*}$ (as $4\mu\le\tau$), $Y>0$ up to $t_*$ and $Y(t_*)\in[1,2]\sqrt{\tau_*}$, with probability at least $c\sqrt r$. This is condition 1 up to $t_*$. The height $h=w(t_*)$ is at least $\frac12\sqrt r+Bt_*+\sqrt\tau$ and at most $1$.
 
 *Stage 3.* Let $f$ start at $t_*$ with $f=h$, rise linearly to $6$ at $\varrho$, stay at $6$ until $1-\varrho$, fall linearly to $-\theta$ at $1$, and stay there. Its slopes are at most $\Lambda=16/\varrho$, whatever $h$ is, since $\varrho-t_*\ge\frac\varrho2$. The slope of the first piece is at least $5/\varrho\ge B$. Let $t_{**}$ be the first mesh point $\ge21$. By Lemma 8 with $T=22$ the path stays within $\rho$ of $f$ from $t_*$ to $t_{**}$ with probability at least $c$, for $\mu\le\mu_0$. Then on $[t_*,\varrho]$, $w\ge h-\rho+B(t-t_*)\ge\frac12\sqrt r+Bt$. On $(\varrho,1-\varrho)$, $w\ge5$. On $[1-\varrho,1]$, $w\ge-\theta-\eta$. On $[1,t_{**}]$, $|w+\theta|\le\eta$.
 
@@ -167,20 +167,23 @@ They prove nothing.
 * An exact dynamic program on 240 random paths with conditions 1 to 3, for three sizes of the small constants. There was always a knot with $|t|\le\varrho$, both neighbours were lower than $-0.09$ and at distance at most $1$. The least gain was $0.33\sqrt{r_e}$.
 * Sections 4 and 5 were not simulated.
 
-## 8. Plan for Lean
+## 8. Lean
 
-| File | Content | Lines, a guess |
-|---|---|---|
-| `LowerHalf.lean` | Lemmas 4 and 7 | 280 |
-| `LowerTube.lean` | Lemmas 5, 6, 8 | 260 |
-| `LowerEvent.lean` | Proposition 9 | 330 |
-| `LowerCost.lean` | Costs on a mesh, Cauchy, flat pieces, local optimality | 250 |
-| `LowerLocal.lean` | Section 3, (a) to (d) | 350 |
-| `LowerSwap.lean` | (e), Lemma 2, Proposition 1 | 250 |
-| `LowerMain.lean` | Section 6 and the theorem | 180 |
+| File | Content |
+|---|---|
+| `LowerWalk.lean` | `stay`: probability that a walk stays in given sets. `barrier` (Lemma 4) |
+| `LowerHalf.lean` | `stay_line` (Lemma 7) |
+| `LowerTube.lean` | `stay_block`, `stay_cone`, `stay_tube` (Lemmas 5, 6, 8) |
+| `LowerCost.lean` | Mesh, costs, the event `Good`, Cauchy, flat pieces, least partitions |
+| `LowerSide.lean` | `side_prob`: one side of the peak, stages 1 to 4 |
+| `LowerEvent.lean` | `peak_prob` (Proposition 9) |
+| `LowerScalar.lean` | Inequalities between numbers in section 3 |
+| `LowerLocal.lean` | Section 3, (a) to (c) |
+| `LowerGain.lean` | Section 3, (d) and (e): `Site.gain` (Lemma 3) |
+| `LowerSwap.lean` | `peaks_apart` (Lemma 2), `swap_all` (Proposition 1) |
+| `LowerMean.lean` | `mean_excess` (Corollary 10) |
+| `LowerMain.lean` | Section 6 and `mesh_excess_lower` |
 
-Available: `SharpCount/Chains.lean` (partitions as finite sets, `tot`, `best`, `chain_induct`, `tot_congr`), `gaussLaw_shift`, `gaussLaw_comp`, `gaussLaw_neg`, `gaussLaw_group`, `sharpC_mul_le`, `gridC_tendsto`, `phi_refine`, `gaussianReal_conv_gaussianReal`.
-
-**Order.** `LowerHalf`, `LowerLocal`, `LowerEvent` first. They carry the risk.
+**Differences from the text.** In Lean a mesh is an infinite sequence with all gaps in $(0,\mu]$, and only the first $M$ cells are used. A finite mesh can be continued. The event `Good` leaves out $\sqrt r\le w(\pm r)$ and $w(-r)\le2\sqrt r$, which the proof does not use. The barrier for one block of Lemma 8 contains Lemma 5. The upper bound (3.1) is $0.2503$.
 
 **What M7 (any fixed pattern) still needs.** Corollary 10 is the main part. Missing: the choice of the intervals and centres from a pattern, with extra mesh points where gaps are long, and $\mathbb E\min_\pi\mathrm{tot}(\pi)\ge C\ell$ on an uneven mesh, which needs continuity in the positions of the points.
