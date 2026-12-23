@@ -21,7 +21,8 @@ Here $\varphi(r)$ is the least cost per unit length of $\sum(L^3/12+(\Delta W)^2
 
 | Work | Files |
 |---|---|
-| Lean: the score weight is the best placement of a long menu, if $\sqrt r(\varphi(r)-C)$ converges ([contract](wip/menu-lean-contract.md)) | `oracle/lean/ScoreWeight` |
+| $n^{1/3}$ is the exact threshold for the number of bins ([contract](wip/threshold-contract.md)) | `oracle/lean/Threshold`, `threshold.md` |
+| Audit of the main Lean statements (task 4) | `oracle/reviews/statement-audit.md` |
 | Lean: $\varphi(r)-C$ has order $r^{-1/2}$ | `oracle/lean/MeshExcess` |
 
 Finished: the almost sure theorems (`oracle/lean/AlmostSure`), the lower bound on grids for densities with zeros (`oracle/lean/GridH1`), and the order of $\varphi(r)-C$ on paper ([mesh-excess.md](mesh-excess.md), refereed).

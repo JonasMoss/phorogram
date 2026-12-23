@@ -92,3 +92,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "MeshExcess"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Threshold"
+srcDir = "oracle/lean"

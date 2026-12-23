@@ -297,6 +297,8 @@ The almost sure sharp loss is **oracle_loss_ae** in [OracleLoss](lean/AlmostSure
 
 The count and the contents almost surely are **oracle_count_ae** and **oracle_contents_ae** in [FinalMain](lean/AlmostSure/FinalMain.lean): with probability one, every sequence of histograms within $\tau_n=o(n^{-7/3})$ of the best loss has $m/n^{2/3}\to\kappa\int_0^1(f|f'|)^{1/3}$ and, if $f$ is not uniform, contents that tend to the Borel law in total variation. **pilot_count_ae** and **pilot_contents_ae** are the same for histograms fitted to estimates $g_n$ that are close to $f$ along the sequence (`PathClose`). For linear splines with between $n^{1/3}/2$ and $2n^{1/3}$ cells, $n^{1/3}\|g_n-f\|_2\to0$ along the sequence is enough (`spline_pathClose`). That the cross-validated spline satisfies this almost surely is not proved. Check with `lake env lean oracle/lean/AlmostSureCheck.lean`.
 
+**Long menus of allowed knots** (`oracle/lean/ScoreWeight`, check with `lake env lean oracle/lean/ScoreWeightCheck.lean`). A menu has about $\lambda n^{1/3}$ allowed knots with density $\rho$. *Hypothesis, not proved:* $\sqrt r(\varphi(r)-C)\to c>0$. Then **score_lower**: for large $\lambda$ no $\rho$ has a smaller excess of the limiting risk over free knots than $(cJ^{3/2}-\varepsilon)\lambda^{-1/2}$, $J=\int f^{1/3}|f'|^{2/3}$. **score_attains**: $\rho_s=f^{1/3}|f'|^{2/3}/J$ with a uniform share $\lambda^{-1/2}$ attains $cJ^{3/2}\lambda^{-1/2}$. **score_unique**: every other fixed $\rho$ is strictly worse. **score_order**: the same bounds with two constants from $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$, which is proved on paper only.
+
 The variance and the count on the line are not proved in Lean.
 
 ## Targets and order
