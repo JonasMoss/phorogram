@@ -12,7 +12,7 @@ $T=n^{1/3}$, $L_*$ is the oracle loss, $m^\pm$ the extreme numbers of occupied b
 | 2 | Any pilot with risk $o(n^{-2/3})$, projected onto linear splines, has the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins. A cross-validated spline is such a pilot | yes | **yes** |
 | 3 | $n^{2/3}\,\mathbb EL_*\to C\int(f\lvert f'\rvert)^{2/3}$ | [yes](sharp-risk-lean.md) | **yes**, also for the pilots in 2 |
 | 3b | The same limit on every grid with $G/T\to\infty$, and for one rule from the sample with at most $\omega_nT$ bins, any $\omega_n\to\infty$ | section 4 | **yes** |
-| 3c | The same for every set of allowed knots without gaps longer than $o(n^{-1/3})$, uniformly, so also for knots chosen from the sample | [yes](any-knots.md) | **yes** |
+| 3c | The same for every set of allowed knots without gaps longer than $o(n^{-1/3})$, uniformly, so also for knots chosen from the sample. Also on $\mathbb R$ for every density in $H^1(\mathbb R)$ | [yes](any-knots.md) | **yes** |
 | 4 | $m^\pm/n^{2/3}\to\kappa\int(f\lvert f'\rvert)^{1/3}$ in $L^1$ | [yes](limit-theorem.md) | no |
 | 5 | Contents: $\sum_k\lvert D_k/m-p_k\rvert\to0$ in probability, for the oracle, for every pilot with (P') and (D), and for the cross-validated spline, uniformly over all fits within $o(n^{-7/3})$ | [yes](sharp-count-lean.md) | **yes** |
 | 6 | 4 for every pilot with (P') and (D), all fits within $o(n^{-7/3})$ | [yes](attainment.md) | no |

@@ -242,6 +242,20 @@ lake env lean oracle/lean/SharpRiskCheck.lean
 - **few_bins_sharp**, same file. For every $\omega_n\to\infty$ one rule computed from the sample has at most $\omega_n n^{1/3}$ bins for large $n$ and this limit for every such $f$.
 - **binsNeeded_small** and **optimal_and_sufficient**, same file. With probability tending to one, at most $\omega_n n^{1/3}$ bins come within $\delta n^{-2/3}$ of the oracle loss, while for nonuniform $f$ every exact minimizer has at least $c\,n^{2/3}$ occupied bins. Lean has no matching lower bound of order $n^{1/3}$ for the first count.
 
+### Sharp risk on the line
+
+[LineRisk](lean/LineRisk.lean) follows [any-knots.md](notes/any-knots.md), section 2. Build and check with
+
+```sh
+lake build LineRisk
+lake env lean oracle/lean/LineRiskCheck.lean
+```
+
+- **line_sharp_risk** in [Risk](lean/LineRisk/Risk.lean). $n^{2/3}\,\mathbb E L_*\to C\int_{\mathbb R}(f|f'|)^{2/3}$ for every density $f\in H^1(\mathbb R)$, with the same $C$ as on $[0,1]$. The integral is finite and positive. There is no condition on the support, the zeros or the moments.
+- **line_any_knots** in [Knots](lean/LineRisk/Knots.lean). One error $R_n$ with $\mathbb ER_n=o(n^{-2/3})$ for all sets of allowed knots with gaps at most $d_n=o(n^{-1/3})$ on $[-K_n,K_n]$, $K_n\to\infty$, and at most $An^{-1/3}$ elsewhere, and all fits within $o(n^{-2/3})$ to an accurate pilot.
+- **line_scale_knots** in [Scale](lean/LineRisk/Scale.lean). The case of a grid with location and scale computed from the sample, if these stay in a compact set with probability close to one.
+- **gauss_pilot_sharp** in [PilotRule](lean/LineRisk/PilotRule.lean). One rule computed from the sample with a Gaussian kernel estimate has this limit for every density in the modulus class of `KernelPilot`.
+
 ### Critical grids
 
 [GridGeneral](lean/GridGeneral.lean) follows [grid-general.md](notes/grid-general.md), sections 2 and 3. Build and check with

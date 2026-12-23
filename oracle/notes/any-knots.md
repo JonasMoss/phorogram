@@ -2,7 +2,7 @@
 
 The oracle may use every partition. In practice the knots come from a grid, and the grid has an origin, a spacing and a range that somebody computes from the data. This note shows that none of this matters to first order. The only condition is that the allowed knots leave no long gap.
 
-Status. Section 1 is verified in Lean. Section 2 is a written proof, read by a referee whose repairs are included. The remark on the sample range was proved by the referee and read by the first author. Section 3 is open. No human has read any of it.
+Status. Sections 1 and 2 are verified in Lean (section 2: Theorem 3 and its corollary for an estimated location and scale that stay bounded, in `oracle/lean/LineRisk`; that the median and the interquartile range stay bounded is not formalized). The remark on the sample range was proved by the referee and read by the first author. Section 3 is open. No human has read any of it.
 
 Notation: $h=n^{-1/3}$, $P_n$ the empirical measure, $L(B)=\lVert H_B-f\rVert^2$, $L_*=\inf_BL(B)$ over all partitions, $L_S=\inf L(B)$ over partitions with knots in $S$.
 
@@ -70,7 +70,7 @@ So $m$ equal cells between the sample minimum and maximum are enough if the rang
 
 ## 3. Open
 
-1. **Theorem 3 in Lean.** The limit of the oracle risk is verified on $[0,1]$ only. The statements for the line are fixed in `LineRisk/Basic.lean`.
+1. **The remark on the sample range in Lean.** Theorem 3 is done: `line_sharp_risk`, `line_knots_uniform`, `line_any_knots`, `line_scale_knots`.
 2. **Counts.** The theorems are about the loss. The number of bins does depend on the grid at the order of magnitude, see [grid-law.md](grid-law.md).
 
 **Scope.** On the line the project is limited to densities in $H^1(\mathbb R)$. No condition on the support is needed for the risk. Densities with a jump, for example at an unknown edge of the support, are not in $H^1(\mathbb R)$ and are not treated. There a knot would have to be within $o(n^{-2/3})$ of the jump.
