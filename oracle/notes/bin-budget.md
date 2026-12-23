@@ -14,7 +14,7 @@ In Lean already: $n^{2/3}EL_*\to C\int(f|f'|)^{2/3}$ ([SharpRisk](../lean/SharpR
 | (4) order $\lambda^{-5}$ | **in Lean** (`budget_order`, `budget_slow`, and `budgetQ_of_pos`, `budgetQ_of_variation`, `budgetQ_of_pieces`, `exists_budgetQ_top` for $Q$). The lower bound holds for $\lambda\ge\lambda_0(f)$ only |
 | (5) $\lambda\to0$ | **in Lean** (`budget_small`) |
 | (6) allocation | the exact density of bins is **in Lean** (`bins_place`). Its order is proved on paper. The simple shape $m\propto|f'|^{2/3}f^{-1/6}$ is conditional |
-| $s^{-5/6}(P(s)-C)$ converges | heuristic and numerical only |
+| $s^{-5/6}(P(s)-C)$ converges | [proof on paper](limit-constants.md), under review |
 
 **Changes to the conjectures.**
 
