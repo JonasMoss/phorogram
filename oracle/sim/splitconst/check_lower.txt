@@ -1,5 +1,6 @@
-smallest slack 0.01413469820585131  weights decrease upwards True
+smallest slack 0.025553879459092377  weights decrease upwards True
 random sequences: largest (left - right)/N 2.254
-climbing, N = 30: 2.014
+climbing, N = 30: 1.984
 climbing, N = 100: 2.177
-climbing, N = 300: 1.882
+climbing, N = 300: 1.853
+2^15-1 equal cells of length 1: 2.363

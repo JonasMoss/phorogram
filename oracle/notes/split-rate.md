@@ -1,6 +1,6 @@
 # How fast a finer set of split fractions approaches free knots
 
-*By an AI agent. Paper proofs, not in Lean. One referee, also an AI agent, has read them and found every proved statement correct ([report](../reviews/split-rate-referee.md)). Its repairs are included. No human has checked them. Notation as in [split-constants.md](split-constants.md) and [brownian-constant.md](brownian-constant.md).* The two steps of the lower bound that are easy to get wrong are tested in [check_lower.py](../sim/splitconst/check_lower.py).
+*By an AI agent. Theorem 1 and Corollary 2 are in Lean: `counting_bound`, `fraction_price`, `fraction_profile` and `fraction_liminf` in [CountGap](../lean/CountGap.lean). Theorem 3 is on paper. One referee, also an AI agent, has read the first version and found every proved statement correct ([report](../reviews/split-rate-referee.md)). Its repairs are included. Step 4 and the choice of the top cell in step 1 are new since then. They are simpler, and Lean has checked them. No human has checked the note. Notation as in [split-constants.md](split-constants.md) and [brownian-constant.md](brownian-constant.md).* The two steps of the lower bound that are easy to get wrong are tested in [check_lower.py](../sim/splitconst/check_lower.py).
 
 ## 1. Results
 
@@ -8,14 +8,14 @@ $W$ is a Brownian motion on $[0,L]$. A partition $P$ with cells $I$ costs $F(P)=
 
 **Theorem 1 (counting bound).** There is an absolute $\kappa>0$ such that the following holds. Let $A\ge1$, and for each $L$ let $\mathcal T_L$ be a family of partitions of $[0,L]$, fixed before $W$ is seen, with at most $A^N$ members that have $N$ inner knots, for each $N\ge1$. Then
 $$\liminf_{L\to\infty}\frac1L\,\mathbb E\inf_{T\in\mathcal T_L}F(T)\ \ge\ C+\frac\kappa{A^2}.$$
-The constant is tiny: the proof gives about $10^{-19}$. So the content is the power of $A$.
+The constant is tiny: the proof gives about $10^{-18}$. So the content is the power of $A$. The version in Lean holds for every $L\ge1$, with the lower bound $(C+\frac\kappa{A^2})L-K$ for the mean of the infimum and absolute $\kappa>0$ and $K$.
 
 **Corollary 2.** For every set $S$ of $q$ split fractions the profile satisfies $P_S\ge C+\kappa/q^2$, with a new absolute $\kappa>0$. So $C_S\ge C+\kappa/q^2$ if $P_S$ is constant, and in all cases
 $$\liminf_n n^{2/3}\,\mathbb EL_n^*\ge\Bigl(C+\frac\kappa{q^2}\Bigr)\int_0^1(f|f'|)^{2/3}\qquad\text{for every fixed }f\in H^1[0,1].$$
 
 *Proof.* A tree with $N$ cuts is a binary tree with $N$ inner nodes, of which there are at most $4^N$, with a label from $S$ at each. So $A=4q$. The second claim is (1) of split-constants.md. $\square$
 
-The bound in Lean was $\kappa(q+1)^{-10}$. The same proof covers menus that depend on the node, on $L$ or on the path of cuts that led to the node, as long as each node offers at most $q$ choices fixed in advance. It also covers $q$ patterns that cut a cell into any number of pieces: plane trees with $N+1$ leaves and no node with a single child number at most $6^N$, so $A=6q$. All these statements are for the Brownian model. The passage to samples is proved only for sets $S$ of fractions.
+The first bound in Lean was $\kappa(q+1)^{-10}$. The same proof covers menus that depend on the node, on $L$ or on the path of cuts that led to the node, as long as each node offers at most $q$ choices fixed in advance. It also covers $q$ patterns that cut a cell into any number of pieces: plane trees with $N+1$ leaves and no node with a single child number at most $6^N$, so $A=6q$. All these statements are for the Brownian model. The passage to samples is proved only for sets $S$ of fractions.
 
 **Theorem 3 (upper bound).** Let $\delta\le\frac14$ be the largest gap between neighbours in $S\cup\{0,1\}$. Then
 $$P_S\le C+K\Bigl(\delta\log\frac2\delta\Bigr)^{1/4}.$$
@@ -35,7 +35,7 @@ since $\frac{\eta L}\varepsilon=\frac L6<N+1$. The partition without inner knots
 
 **Proof of Proposition 4.** Let $h_1,\dots,h_{N+1}$ be the lengths of the cells of $T$. The path is determined by two independent parts: the increments of $W$ over the cells, and the bridges inside the cells, which are independent of one another. I bound $E(T)$ from below by removing knots, which uses only the increments, and by adding knots, which uses only the bridges.
 
-**Step 1: a merge tree.** Put $\hat h_i=h_i\varepsilon^{-1/3}$, $x_i=\log^+\hat h_i$ and call $\lfloor x_i\rfloor$ the level of cell $i$. A block is a set of consecutive cells. For each block of at least two cells choose its *top* $c$: among its cells of the highest level, listed in order, the middle one. The rest are a left block $A$ and a right block $D$, one of which may be empty. Merge $A$ and $D$ into single cells recursively. Then merge the shorter of the two with $c$, and then the longer one with the result. Starting from the block of all cells this removes the $N$ knots one by one. Let $w$ run over these $N$ merges.
+**Step 1: a merge tree.** Put $\hat h_i=h_i\varepsilon^{-1/3}$ and $x_i=\log^+\hat h_i$. A block is a set of consecutive cells. For each block of at least two cells choose its *top* $c$: a cell with the largest value of $\frac15x_c+\log d_c$, where $d_c$ is the position of $c$ in the block, counted from the nearer end, starting at 1. So the top is long, or near the middle. The rest are a left block $A$ and a right block $D$, one of which may be empty. Merge $A$ and $D$ into single cells recursively. Then merge the shorter of the two with $c$, and then the longer one with the result. Starting from the block of all cells this removes the $N$ knots one by one. Let $w$ run over these $N$ merges.
 
 At a merge $w$ two adjacent intervals of lengths $a,b$ with standardized increments $Z_a,Z_b$ become one. As in Proposition 1 of split-constants.md the noise falls by $Y_w^2$ and the bias grows by $b_w=\frac{ab(a+b)}4$, where $Y_w$ is standard normal and independent of the increment of the merged interval. So $(Y_w)_w$ are independent standard normals. They are an orthonormal system in the increments.
 
@@ -56,17 +56,24 @@ $$\mathbb Ee^{-E(T)/\varepsilon}\le\prod_w\mathbb E\exp\Bigl(-\frac{u_w}{2\varep
 In the first product $\frac{u_wb_w}{2\varepsilon}\le\frac18$, so a factor is at most $e^{1/8}(1+\frac{u_w}\varepsilon)^{-1/2}\le e^{1/8}\sqrt{\max(\varepsilon,\beta_w)}$. In the second, $\mathbb Ee^{-\theta\zeta}=\int_0^\infty\theta e^{-\theta s}\,\mathbb P(\zeta\le s)\,ds\le\frac2{\theta h}$ gives at most $\min\bigl(1,\frac{32\varepsilon}{h_i^3}\bigr)$. In the units of step 1, with $\hat\beta_w=\beta_w/\varepsilon=\hat\ell\,\hat\ell_v^2$,
 $$\mathbb Ee^{-E(T)/\varepsilon}\le K^{N+1}\varepsilon^{N/2}\exp\Bigl(\sum_w\tfrac12\log^+\hat\beta_w-3\sum_ix_i\Bigr).\tag{3}$$
 
-**Step 4: the exponent in (3) is at most $K(N+1)$.** Each cell $c$ is the top of exactly one block $v(c)$, where a block of one cell has itself as top. Let $n_v$ be the number of cells of a block. All cells of $v$ have $x_i\le x_c+1$, where $c$ is its top. So $\log^+\hat\ell_v\le x_c+1+\log n_v$. If $a$ is the top of the side $A$, then in the same way $\log^+\hat\ell_A\le x_a+1+\log n_A$. A merge of $A$ at $v$ costs
-$$\tfrac12\log^+\hat\beta_w\le\tfrac12\log^+\hat\ell_A+\log^+\hat\ell_v\le\tfrac12x_a+x_c+\tfrac32(1+\log n_v).$$
-Sum over all merges. Each $x_c$ occurs at most twice with weight 1, for the two sides of its own block, and at most once with weight $\frac12$, when its block is a side of another one. Hence
-$$\sum_w\tfrac12\log^+\hat\beta_w\le\tfrac52\sum_ix_i+3\sum_c(1+\log n_{v(c)}).\tag{4}$$
-There is a margin of $\frac12\sum x_i$, and it pays for the logarithms. Fix a level $\theta$ and let $M_\theta$ be the number of cells of this level. Take a maximal block $V$ of cells of level at most $\theta$, with $m\ge1$ cells of level $\theta$. (A block that arises in the recursion with top level $\theta$ lies in one such $V$, and its tops of level $\theta$ are found by halving the list of the $m$ cells.) At depth $d$ of the halving there are $m_d\le2^d$ disjoint blocks, with $\sum_dm_d=m$. By concavity
-$$\sum_{c}\log n_{v(c)}\le\sum_dm_d\log\frac{n_V}{m_d}=m\log\frac{n_V}m+\sum_dm_d\log\frac m{m_d}\le m\log\frac{n_V}m+Km .$$
-For the last step note that halving fills the depths: $m_d=2^d$ except at the last depth, and $\sum_d2^d\log\frac m{2^d}\le Km$ over $2^d\le m$. Sum over the blocks $V$ of level $\theta$, which are disjoint, by concavity again, and then over $\theta$:
-$$\sum_c\log n_{v(c)}\le\sum_\theta M_\theta\log\frac{N+1}{M_\theta}+K(N+1).$$
-The first sum is $N+1$ times the entropy of the distribution $p_\theta=\frac{M_\theta}{N+1}$ of the levels. By Gibbs' inequality against a geometric distribution an entropy on $\{0,1,2,\dots\}$ is at most $\frac16\sum_\theta\theta p_\theta+\log\frac1{1-e^{-1/6}}$. So $3\sum_c\log n_{v(c)}\le\frac12\sum_ix_i+K(N+1)$. With (4) the exponent in (3) is at most $K(N+1)$, and $K^{N+1}\le K^{2N}$ since $N\ge1$. $\square$
+**Step 4: the exponent in (3) is at most $13(N+1)$.** For a block $v$ of $n$ cells with length $\ell_v$ let $\Sigma_v$ be the sum of $\frac12\log^+\hat\beta_w$ over the merges inside $v$. I show by induction on $n$ that
+$$\Sigma_v+\tfrac12\log^+\hat\ell_v+15\log(n+1)\le\sum_{i\in v}(3x_i+13).\tag{4}$$
+The block of all cells then gives the claim.
 
-*Tests.* On 300 random paths and partitions, with free optima on a mesh by dynamic programming, (1) and a mesh version of (2) hold and the weights are monotone. The quotient $\bigl(\sum_w\frac12\log^+\hat\beta_w-3\sum x_i\bigr)/(N+1)$ stayed below $2.3$ in my runs with up to 300 cells. The referee found $2.36$ for $2^{17}-1$ equal cells with $x_i=0$, and nothing larger. The referee also simulated Proposition 4 for 49 choices of cells and $\varepsilon$. The $N$-th root of the mean was at most $0.75\sqrt\varepsilon$, and between $0.66\sqrt\varepsilon$ and $0.75\sqrt\varepsilon$ for cells of length $\varepsilon^{1/3}$. So $\sqrt\varepsilon$ per knot is sharp for one fixed partition.
+Let $c$ be the top, with $a$ cells to its left and $b$ to its right, $a+1+b=n$. The merge of the side $A$ costs $\frac12\log^+\hat\beta_w\le\frac12\log^+\hat\ell_A+\log^+\hat\ell_v$. The first term is the one that (4) for $A$ pays for. The same holds for $D$. An empty side costs nothing. So (4) for $v$ follows from (4) for $A$ and $D$ and
+$$\tfrac52\log^+\hat\ell_v+15\log(n+1)\le3x_c+13+15\log(a+1)+15\log(b+1).\tag{5}$$
+With $a=b=0$ it also implies (4) for a single cell. To prove (5), put $y=\log d_c$. By the choice of $c$
+
+* $x_j\le x_c+5y$ for all cells $j$ of $v$, as $d_j\ge1$. So $\log^+\hat\ell_v\le x_c+5y+\log n$.
+* $\log\frac n2\le\frac15x_c+y$, since a cell in the middle has $d_j\ge\frac n2$ and $x_j\ge0$.
+
+One of $a+1$, $b+1$ is $d_c$. The other one is at least $\frac{n+1}2$, as the two add up to $n+1$. So the right side of (5) is at least $3x_c+13+15y+15\log(n+1)-15\log2$. The left side is at most
+$$\tfrac52x_c+\tfrac{25}2y+\tfrac52\log n+15\log(n+1)\le3x_c+15y+\tfrac52\log2+15\log(n+1),$$
+and $\frac{35}2\log2<13$. This proves (5). In (3) this leaves $K^{N+1}\le K^{2N}$, since $N\ge1$. $\square$
+
+*What is different in Lean.* The path lives on a mesh, and real knots are reached by rounding. In step 2 the arcsine law is replaced by an argument with cyclic shifts: the steps of the bridge on $n$ points are exchangeable, and among the $n$ cyclic shifts of a path at most $2d$ are positive at all distances at least $d$ from the ends, since two such shifts are at distance less than $d$. So the bridge has no sign change at distance $d$ or more from the ends with probability at most $\frac{4d}n$. The term $(\inf F-2L)^+$ is bounded in mean by a constant, through the variance of a sum of squares.
+
+*Tests.* On 300 random paths and partitions, with free optima on a mesh by dynamic programming, (1) and a mesh version of (2) hold and the weights are monotone. The quotient $\bigl(\sum_w\frac12\log^+\hat\beta_w-3\sum x_i\bigr)/(N+1)$ was at most $2.26$ in my runs, and $2.36$ for $2^{15}-1$ equal cells with $x_i=0$. For the earlier choice of the top the referee found the same $2.36$ and nothing larger. The referee also simulated Proposition 4 for 49 choices of cells and $\varepsilon$. The $N$-th root of the mean was at most $0.75\sqrt\varepsilon$, and between $0.66\sqrt\varepsilon$ and $0.75\sqrt\varepsilon$ for cells of length $\varepsilon^{1/3}$. So $\sqrt\varepsilon$ per knot is sharp for one fixed partition.
 
 ## 3. Proof of Theorem 3
 
@@ -77,7 +84,7 @@ Let $\Lambda=\log\frac2\delta$, $\ell\ge1$ a length to be chosen, and $L$ large.
 **A good partition of a block.** Let $P_0$ be the optimal partition of the block with knots in a fine finite mesh that contains the ends of the block. As the mesh is refined its mean cost tends to that of the free optimum. By the first claim of Lemma 3 of [mesh-excess.md](mesh-excess.md), whose proof holds for $\varepsilon=0$, the jump of the slope at an inner knot is at most half the sum of the two adjacent cells. So $\sum_p|\kappa_p|\le T$.
 
 Let $0<\rho\le1$. Go from left to right and merge cells until the length is at least $\rho$, then start again. A last piece shorter than $\rho$ joins the group before it. Call the result $P_\rho$. All cells have length at least $\rho$. Noise does not increase. A group consists of a run of total length below $\rho$ and one cell of length $h$, so its bias grows by at most $\frac14\rho(\rho+h)^2\le\frac12\rho(\rho^2+h^2)$. There are at most $\frac T\rho$ groups, and $h^2\le h+h^3$. The last group can contain runs of total length up to $2\rho$ and is treated in the same way. So
-$$F(P_\rho)\le F(P_0)+K\rho\,(T+F(P_0)).\tag{5}$$
+$$F(P_\rho)\le F(P_0)+K\rho\,(T+F(P_0)).\tag{6}$$
 The slope of a group is a weighted mean of the slopes of its cells. Means over consecutive groups do not increase the total variation. So $\sum_p|\kappa_p|\le T$ also holds for $P_\rho$.
 
 **A tree close to it.** Let $\sigma=4\delta\ell$ and suppose $4\sigma\le\rho$. Start with the block as a node. If the node contains a knot $p$ of $P_\rho$ that has not been used, cut at the allowed point $t_p$ nearest to $p$. Since $p$ lies between two neighbours of $S\cup\{0,1\}$ in the coordinates of the node, $|t_p-p|\le\delta\cdot4\ell=\sigma$. Repeat in the children. By induction each node is an interval whose ends are within $\sigma$ of knots of $P_\rho$, and it contains exactly the unused knots between these two. They are at distance at least $3\sigma$ from its ends, so $t_p$ is at least $2\sigma$ inside, and the order of the knots is kept, because $\rho\ge4\sigma$. The final tree has cells $h'$ with $|h'-h|\le2\sigma$.
@@ -85,9 +92,9 @@ The slope of a group is a weighted mean of the slopes of its cells. Means over c
 Let $M$ be the largest $|W(s)-W(t)|$ in the block with $|s-t|\le\sigma$. Then $\mathbb EM^2\le K\sigma\Lambda$, as $\frac{8\ell}\sigma=\frac2\delta$. Put $e_p=W(t_p)-W(p)$, $|e_p|\le M$, with $e=0$ at the ends of the block. A cell with increment $\Delta$ and slope $s=\frac\Delta h$ gets the increment $\Delta+d$, where $d$ is the difference of $e$ at its ends. So
 $$\sum\frac{(\Delta+d)^2}{h'}\le\Bigl(1+\frac{4\sigma}\rho\Bigr)\sum\Bigl(\frac{\Delta^2}h+2sd+\frac{d^2}h\Bigr),\qquad\sum sd=-\sum_p\kappa_pe_p\le MT,\qquad\sum\frac{d^2}h\le\frac T\rho\cdot\frac{4M^2}\rho,$$
 and $h'^3\le(1+\frac{2\sigma}\rho)^3h^3\le(1+\frac{10\sigma}\rho)h^3$. Together
-$$F(\text{tree})\le\Bigl(1+\frac{10\sigma}\rho\Bigr)\Bigl(F(P_\rho)+2MT+\frac{4M^2T}{\rho^2}\Bigr).\tag{6}$$
+$$F(\text{tree})\le\Bigl(1+\frac{10\sigma}\rho\Bigr)\Bigl(F(P_\rho)+2MT+\frac{4M^2T}{\rho^2}\Bigr).\tag{7}$$
 
-**Choice of the parameters.** Take means in (5) and (6), divide by $T$ and sum over the blocks. Since $\mathbb EF(P_0)\le KT$, the excess per unit length is at most
+**Choice of the parameters.** Take means in (6) and (7), divide by $T$ and sum over the blocks. Since $\mathbb EF(P_0)\le KT$, the excess per unit length is at most
 $$K\Bigl(\frac1\ell+\rho+\frac\sigma\rho+\sqrt{\sigma\Lambda}+\frac{\sigma\Lambda}{\rho^2}\Bigr).$$
 With $\rho=(\sigma\Lambda)^{1/3}$ this is at most $K(\frac1\ell+(\sigma\Lambda)^{1/3})$ for $\sigma\Lambda\le1$. With $\ell=(\delta\Lambda)^{-1/4}$ we get $\sigma\Lambda=4(\delta\Lambda)^{3/4}$, so both terms are of order $(\delta\Lambda)^{1/4}$. For small $\delta$ also $4\sigma\le\rho$. $\square$
 
@@ -106,4 +113,4 @@ So the heuristic range for the exponent is $\frac12$ to $2$. The measured expone
 ## 5. Open
 
 * The order of $C_S-C$ for equally spaced $S$, and for the best $S$ of size $q$.
-* Theorem 1 in Lean. It needs the orthonormal merges, the zero law of the bridge and step 4, which is finite combinatorics. The union bound and the count of trees are there already for the exponent 10.
+* Theorem 3 in Lean.

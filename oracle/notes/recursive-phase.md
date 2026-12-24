@@ -264,6 +264,9 @@ $$
 Indeed, apply the obstruction to just the linear density $1/2+x$, pass
 to the limit and divide by its positive J. The resulting constant applies
 to every fixed density because the Gaussian profile is universal.
+A sharper argument gives $\kappa/|S|^2$ in place of
+$\kappa/(|S|+1)^{10}$, for all dictionaries of fractions
+([note](split-rate.md), [Lean](../lean/CountGap.lean)).
 For example, $S=\{2/5,3/5\}$ has a unique leading constant and a strict
 gap above the unrestricted oracle. The gap in leading *risk* vanishes
 for the uniform density since $J=0$.

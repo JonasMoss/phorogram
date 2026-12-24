@@ -2,18 +2,18 @@
 1. For random partitions K of random Brownian paths: the two lower bounds for the excess
    (removing knots along the merge tree with weights u_w, and adding one zero per cell)
    never exceed F(K) - min F, where the minimum is over all mesh partitions.
-2. The combinatorial inequality: sum of (1/2) log+ beta_w <= sum log+ h^3 + K N.
+2. The combinatorial inequality: sum of (1/2) log+ beta_w <= sum log+ h^3 + 13 (N+1), for N+1 cells.
 """
 import numpy as np
 rng = np.random.default_rng(5)
 
 def merge_tree(h):
     """list of merges (lo, mid, hi, beta) of the cells h[0..], children before parents"""
-    lev = np.maximum(np.log(np.maximum(h, 1e-300)), 0).astype(int)
+    x = np.maximum(np.log(np.maximum(h, 1e-300)), 0)
     cum = np.concatenate([[0], np.cumsum(h)]); out = []
     def build(i, j):                      # block of cells i..j-1
         if j-i <= 1: return
-        top = [k for k in range(i, j) if lev[k] == lev[i:j].max()]; c = top[len(top)//2]
+        k = np.arange(i, j); c = i+int((x[i:j]/5+np.log(np.minimum(k-i+1, j-k))).argmax())
         build(i, c); build(c+1, j)
         l, a, d = cum[j]-cum[i], cum[c]-cum[i], cum[j]-cum[c+1]
         left, right = (i, c, c+1), (c, c+1, j)
@@ -80,3 +80,4 @@ for N in (30, 100, 300):                 # hill climbing for a bad sequence
         w = slack(y)
         if w >= v: x, v = y, w
     print('climbing, N = %d: %.3f' % (N, v))
+print('2^15-1 equal cells of length 1: %.3f' % slack(np.zeros(2**15-1)))
