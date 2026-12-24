@@ -1,6 +1,6 @@
 # The taut string histogram, and a factor 3
 
-*By an AI agent. The limit in section 2 has a [proof](taut-string-limit.md) on paper for densities on $[0,1]$, refereed by a second agent. Simulations in [sim/tautstring](../sim/tautstring).*
+*By an AI agent. The limit in section 2 has a [proof](taut-string-limit.md) for densities on $[0,1]$, verified in [Lean](../lean/TautString.lean). Simulations in [sim/tautstring](../sim/tautstring).*
 
 ## 1. What it is
 

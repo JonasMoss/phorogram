@@ -1,6 +1,6 @@
 # The loss of the taut string histogram
 
-*Proof by an AI agent. A [second agent](../reviews/taut-string-limit-referee.md) refereed it and found it correct. Its small repairs are made and were not reread. No human has checked it.*
+*Proof by AI agents. **The theorem is verified in [Lean](../lean/TautString.lean)** (`taut_string_risk`, and `taut_string_rule` for one measurable rule), and so are Remark 1 (`string_minimizes`) and $G=4^{2/3}\operatorname{Var}Z$ (`chernoff_constant`, for every two-sided Brownian motion $W$). The value $0.664$, Remarks 3 to 5 and section 7 are not verified. A [second agent](../reviews/taut-string-limit-referee.md) refereed the text below before that.*
 
 The background is in [taut-string.md](taut-string.md).
 
@@ -46,12 +46,12 @@ $$
 R(x)=\sup_\ell\frac{8}{\ell}D_\ell(x)\mathbf 1\{D_\ell(x)\ge\varepsilon/2\},\qquad
 R_h(x)=\sup\Big\{\frac{|\Gamma([y,z])|}{z-y}:y\le x\le z,\ z-y\ge h\Big\},
 $$
-the first supremum over $\ell\in\{2^{-k}\}$, $k\ge0$. If $x\in[y,z]$ and $z-y\le\ell<2(z-y)$, then $[y,z]\subset[x-\ell,x+\ell]$. So for all $y\le x\le z$
+the first supremum over $\ell\in\{2^{-k}\}$, $k\ge0$. If $x\in[y,z]$ and $z-y\le\ell<2(z-y)$, then $[y,z]\subset[x-\ell,x+\ell]$. So for all $y\le x\le z$, if the observations are distinct and $\varepsilon>2/n$,
 $$
 \frac{(|\Gamma([y,z])|-\varepsilon)_+}{z-y}\le R(x).\tag{1}
 $$
 
-**Lemma 1.** For $p\ge2$ and $h\ge1/n$: $\mathbb ER(x)^p\le C_p(n\varepsilon)^{-p}$ and $\mathbb ER_h(x)^p\le C_p(nh)^{-p/2}$. For every $\kappa>0$, $\mathbb E\sup_xR(x)+\mathbb E\sup_xR_{n^{-1/3}}(x)\le C_\kappa n^{\kappa-1/3}$.
+**Lemma 1.** For $p\ge2$, $h\ge1/n$ and $n\varepsilon\ge N_0(f,p)$: $\mathbb ER(x)^p\le C_p(n\varepsilon)^{-p}$ and $\mathbb ER_h(x)^p\le C_p(nh)^{-p/2}$. For every $\kappa>0$, $\mathbb E\sup_xR(x)+\mathbb E\sup_xR_{n^{-1/3}}(x)\le C_\kappa n^{\kappa-1/3}$.
 
 *Proof.* By (N) with exponents $p$ and $4p$,
 $$
@@ -153,7 +153,7 @@ $$
 
 **Step 2. No upper vertices near.** *Let $K>0$. With probability tending to one, no upper vertex is within $Kn^{-1/3}$ of $x$, and no end of the bin with $x$ is an upper vertex.*
 
-Let $c$ be an upper vertex as in one of the two claims. By step 1 we may assume $|c-x|\le\delta$. Let $y_0<c<z_0$ be the nearest lower vertices on both sides, or $0$ and $1$. $S$ is convex on $[y_0,z_0]$. Let $y=\max(y_0,c-\delta)$, $z=\min(z_0,c+\delta)$, $\alpha=c-y$, $\beta=z-c$. By convexity $(\alpha+\beta)S(c)\le\beta S(y)+\alpha S(z)$. Here $S(c)=F_n(c-)+\varepsilon$. If $\alpha<\delta$, then $S(y)=F_n(y)-\varepsilon$, and always $S(y)\le F_n(y)+\varepsilon$. The same holds for $z$. Suppose $\alpha\le\beta$. The other case is the same. Then with $g_1=|\Gamma([y,c])|$, $g_2=|\Gamma([c,z])|$
+Let $c$ be an upper vertex as in one of the two claims. By step 1 we may assume $|c-x|\le\delta$. Let $y_0<c<z_0$ be the nearest lower vertices on both sides, or $0$ and $1$. $S$ is convex on $[y_0,z_0]$. Let $y=\max(y_0,c-\delta)$, $z=\min(z_0,c+\delta)$, $\alpha=c-y$, $\beta=z-c$. By convexity $(\alpha+\beta)S(c)\le\beta S(y)+\alpha S(z)$. Here $S(c)=F_n(c-)+\varepsilon$. If $\alpha<\delta$, then $y=y_0>0$, since $c-\delta>0$, and $S(y)=F_n(y)-\varepsilon$. Always $S(y)\le F_n(y)+\varepsilon$. The same holds for $z$. Suppose $\alpha\le\beta$. The other case is the same. Then with $g_1=|\Gamma([y,c])|$, $g_2=|\Gamma([c,z])|$
 $$
 g_1+\frac\alpha\beta g_2\ge k(y,c,z)+\varepsilon\mathbf 1\{\alpha<\delta\}.\tag{5}
 $$
@@ -163,7 +163,7 @@ $$
 * (i) $g_1\ge\frac12(\varepsilon+c_1\alpha\beta)$,
 * (ii) $\frac\alpha\beta g_2\ge\frac12(\varepsilon+c_1\alpha\beta)$, and then $g_2\ge\frac14(\varepsilon+c_1\beta^2)$.
 
-Round $\alpha=tn^{-1/3}$ and $\beta=un^{-1/3}$ to powers of two. In (ii), $D_{2\beta}(x)\ge c(\varepsilon+\beta^2)$. By (N) the probability of this for some $u$ is at most
+Round $\alpha=tn^{-1/3}$ and $\beta=un^{-1/3}$ to powers of two. Lengths below $1/n$ are covered by (S). In (ii), $D_{2\beta}(x)\ge c(\varepsilon+\beta^2)$. By (N) the probability of this for some $u$ is at most
 $$
 C_p\sum_u\Big(\frac{u^{1/2}}{\omega+u^2}\Big)^p\le C_p\,\omega^{-3p/4}\to0.
 $$
@@ -177,7 +177,7 @@ For $t^2\le\omega$ the sum over $u$ is at most $Ct^2\omega^{-7}$, and for $t^2>\
 
 **Step 3. The bin with $x$ has length at most $Kn^{-1/3}$, except on an event with $\limsup_n$ probability at most $CK^{-3}$.** By steps 1 and 2 we may assume that its ends $e_1,e_2$ are lower vertices and its length is $\ell\le\delta$. Let $c$ be the midpoint. $S$ is linear on the bin, $S(e_i)=F_n(e_i)-\varepsilon$ and $S(c)\ge F_n(c)-\varepsilon$. So $2D_\ell(x)\ge k(e_1,c,e_2)\ge c_1\ell^2/4$ by (4). For lengths $\ell\ge Kn^{-1/3}$ this has probability at most $C\sum_{u\ge K}(u^{1/2}/u^2)^2\le CK^{-3}$.
 
-**Step 4. The string is the least concave majorant.** On the good events of steps 2 and 3, let $V=[x-Kn^{-1/3},x+Kn^{-1/3}]$. $S$ is concave on $V$ and lies above $F_n-\varepsilon$. The bin $[e_1,e_2]$ with $x$ is in $V$, and $S=F_n-\varepsilon$ at $e_1$ and $e_2$. Let $\widehat F$ be the least concave majorant of $F_n$ on $V$. Then $\widehat F-\varepsilon\le S$ on $V$, with equality at $e_1$ and $e_2$, and so on $[e_1,e_2]$, where $S$ is linear. Hence $s(x)=\widehat F'(x)$.
+**Step 4. The string is the least concave majorant.** On the good events of steps 2 and 3, let $V=[x-Kn^{-1/3},x+Kn^{-1/3}]$. $S$ is concave on $V$ and lies above $F_n-\varepsilon$. The bin $[e_1,e_2]$ with $x$ is in $V$, $x$ is almost surely in its interior, and $S=F_n-\varepsilon$ at $e_1$ and $e_2$. Let $\widehat F$ be the least concave majorant of $F_n$ on $V$. Then $\widehat F-\varepsilon\le S$ on $V$, with equality at $e_1$ and $e_2$, and so on $[e_1,e_2]$, where $S$ is linear. Hence $s(x)=\widehat F'(x)$.
 
 **Step 5. The limit.** On $[-K,K]$
 $$

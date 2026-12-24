@@ -144,21 +144,32 @@ theorem path_cells (hy : StrictMono y) (h0 : y 0 = 0) (h1 : y N = 1) (hV : V 0 =
 
 /-! ### The observations in order -/
 
-/-- 0, the observations in order, 1, 2, … -/
-theorem exists_order (hX : Function.Injective X) (hX1 : ∀ i, X i ∈ Ioo (0:ℝ) 1) :
-    ∃ y : ℕ → ℝ, StrictMono y ∧ y 0 = 0 ∧ y (n+1) = 1 ∧ ∀ φ : ℝ → ℝ,
-      ∑ i, φ (X i) = ∑ j ∈ Finset.range n, φ (y (j+1)) := by
+/-- 0, the observations in the order π, 1, 2, … -/
+def knot (X : Fin n → ℝ) (π : Equiv.Perm (Fin n)) (i : ℕ) : ℝ :=
+  if i = 0 then 0 else if h : i-1 < n then X (π ⟨i-1, h⟩) else (i:ℝ) - n
+
+/-- y is 0, the observations in order, 1, 2, … -/
+structure Order (X : Fin n → ℝ) (y : ℕ → ℝ) : Prop where
+  mono : StrictMono y
+  zero : y 0 = 0
+  one : y (n+1) = 1
+  sum : ∀ φ : ℝ → ℝ, ∑ i, φ (X i) = ∑ j ∈ Finset.range n, φ (y (j+1))
+  obs : ∀ i, ∃ j < n, X i = y (j+1)
+
+theorem order_sort (hX : Function.Injective X) (hX1 : ∀ i, X i ∈ Ioo (0:ℝ) 1) :
+    Order X (knot X (Tuple.sort X)) := by
   let π := Tuple.sort X
   have hm : StrictMono (X ∘ π) := (Tuple.monotone_sort X).strictMono_of_injective
     (hX.comp π.injective)
-  let y : ℕ → ℝ := fun i => if i = 0 then 0 else if h : i-1 < n then X (π ⟨i-1, h⟩) else (i:ℝ) - n
-  have h1 (j) (hj : j < n) : y (j+1) = X (π ⟨j, hj⟩) := by simp [y, hj]
+  let y := knot X π
+  have h1 (j) (hj : j < n) : y (j+1) = X (π ⟨j, hj⟩) := by simp [y, knot, hj]
   have h2 (i) (hi : n < i) : y i = (i:ℝ) - n := by
-    simp only [y, show i ≠ 0 by omega, show ¬ i-1 < n by omega, ite_false, dite_false]
-  refine ⟨y, strictMono_nat_of_lt_succ fun i => ?_, by simp [y], by rw [h2 _ (by omega)]; simp,
-    fun φ => ?_⟩
-  · rcases Nat.eq_zero_or_pos i with rfl | h3
-    · have : y 0 = 0 := by simp [y]
+    simp only [y, knot, show i ≠ 0 by omega, show ¬ i-1 < n by omega, ite_false, dite_false]
+  refine ⟨strictMono_nat_of_lt_succ fun i => ?_, by simp [knot],
+    by change y (n+1) = 1; rw [h2 _ (by omega)]; simp, fun φ => ?_, fun i => ?_⟩
+  · change y i < y (i+1)
+    rcases Nat.eq_zero_or_pos i with rfl | h3
+    · have : y 0 = 0 := by simp [y, knot]
       rw [this]
       rcases Nat.eq_zero_or_pos n with h4 | h4
       · rw [h2 _ (by omega), h4]; simp
@@ -172,15 +183,32 @@ theorem exists_order (hX : Function.Injective X) (hX1 : ∀ i, X i ∈ Ioo (0:�
       rw [h5]; exact this
     · rw [h2 _ h4, h2 _ (by omega)]; push_cast; linarith
   · rw [← Equiv.sum_comp π fun i => φ (X i), Finset.sum_range]
-    exact Finset.sum_congr rfl fun j _ => by rw [h1 j j.2]
+    exact Finset.sum_congr rfl fun j _ => by change _ = φ (y _); rw [h1 j j.2]
+  · exact ⟨π.symm i, (π.symm i).2, by change _ = y _; rw [h1 _ (π.symm i).2]; simp⟩
 
-/-- **The string exists**, for distinct observations in (0,1) and ε ≥ 1/(2n). -/
-theorem string_exists' (hn : 0 < n) (hX : Function.Injective X) (hX1 : ∀ i, X i ∈ Ioo (0:ℝ) 1)
-    (hε : 1/n ≤ 2*ε) : ∃ B v, IsString X ε B v := by
+/-- The box: bounds for the path at the terms of y. -/
+def boxLo (n : ℕ) (ε : ℝ) (i : ℕ) : ℝ := if i = 0 then 0 else if i ≤ n then i/n - ε else 1
+def boxHi (n : ℕ) (ε : ℝ) (i : ℕ) : ℝ := if i = 0 then 0 else if i ≤ n then (i:ℝ)/n - 1/n + ε else 1
+
+/-- V is in the box and turns only at its walls. -/
+def InBox (n : ℕ) (ε : ℝ) (y V : ℕ → ℝ) : Prop :=
+  (∀ i, V i ∈ Icc (boxLo n ε i) (boxHi n ε i)) ∧ ∀ i, i+1 < n+1 →
+    (cellSlope y V i < cellSlope y V (i+1) → V (i+1) = boxHi n ε (i+1)) ∧
+    (cellSlope y V (i+1) < cellSlope y V i → V (i+1) = boxLo n ε (i+1))
+
+theorem exists_inBox (hy : StrictMono y) (hε : 1/n ≤ 2*ε) : ∃ V, InBox n ε y V :=
+  exists_box_min (N := n+1) hy fun i => by
+    simp only [boxLo, boxHi]; split_ifs <;> linarith
+
+/-- The path through the points (y i, V i) is a string, after merging bins with equal slopes. -/
+theorem InBox.string (hV : InBox n ε y V) (hO : Order X y) (hn : 0 < n) (hε : 1/n ≤ 2*ε) :
+    ∃ B v, IsString X ε B v ∧ stepFn B v = stepFn (cells y (n+1)) (cellFn y V) ∧
+      ∀ i ≤ n+1, path B v (y i) = V i := by
   classical
+  obtain ⟨hy, hy0, hy1, hsum, -⟩ := hO
+  obtain ⟨hV, hturn⟩ := hV
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have h1n : 0 < 1/(n:ℝ) := by positivity
-  obtain ⟨y, hy, hy0, hy1, hsum⟩ := exists_order hX hX1
   have hcount (r : ℕ) (hr : r ≤ n) (p : ℕ → Prop) (hp : ∀ j < n, p j ↔ j < r) :
       ∑ j ∈ Finset.range n, (if p j then (1:ℝ) else 0) = r := by
     rw [Finset.sum_congr rfl fun j hj => by rw [if_congr (hp j (Finset.mem_range.mp hj)) rfl rfl],
@@ -201,18 +229,15 @@ theorem string_exists' (hn : 0 < n) (hX : Function.Injective X) (hX1 : ∀ i, X 
       have := hy.lt_iff_lt.mp (h.trans hx.2); omega
     · refine hup _ _ hi fun j _ => ⟨fun h => ?_, fun h => ((hy.monotone (by omega)).trans_lt hx.1).le⟩
       have := hy.lt_iff_lt.mp (h.trans_lt hx.2); omega
-  let lo : ℕ → ℝ := fun i => if i = 0 then 0 else if i ≤ n then i/n - ε else 1
-  let hi : ℕ → ℝ := fun i => if i = 0 then 0 else if i ≤ n then (i:ℝ)/n - 1/n + ε else 1
-  obtain ⟨V, hV, hturn⟩ := exists_box_min (N := n+1) (lo := lo) (hi := hi) hy fun i => by
-    simp only [lo, hi]; split_ifs <;> linarith
-  have hV0 : V 0 = 0 := by have := hV 0; simp only [lo, hi, ite_true] at this; exact le_antisymm this.2 this.1
+  have hV0 : V 0 = 0 := by
+    have := hV 0; simp only [boxLo, boxHi, ite_true] at this; exact le_antisymm this.2 this.1
   have hV1 : V (n+1) = 1 := by
     have := hV (n+1)
-    simp only [lo, hi, Nat.succ_ne_zero, show ¬ n+1 ≤ n by omega, ite_false] at this
+    simp only [boxLo, boxHi, Nat.succ_ne_zero, show ¬ n+1 ≤ n by omega, ite_false] at this
     exact le_antisymm this.2 this.1
   have hVi (i) (hi' : i < n) : V (i+1) ∈ Icc ((i:ℝ)/n + 1/n - ε) (i/n + ε) := by
     have := hV (i+1)
-    simp only [lo, hi, Nat.succ_ne_zero, show i+1 ≤ n by omega, ite_false, ite_true] at this
+    simp only [boxLo, boxHi, Nat.succ_ne_zero, show i+1 ≤ n by omega, ite_false, ite_true] at this
     rw [show (i:ℝ)/n + 1/n = ((i+1:ℕ):ℝ)/n by push_cast; ring,
       show (i:ℝ)/n + ε = ((i+1:ℕ):ℝ)/n - 1/n + ε by push_cast; ring]
     exact this
@@ -235,10 +260,10 @@ theorem string_exists' (hn : 0 < n) (hX : Function.Injective X) (hX1 : ∀ i, X 
     rw [hpath hi1, hloy i hi2, hupy i hi2]
     refine ⟨fun h => ?_, fun h => ?_⟩
     · rw [(hturn i hj1).1 h]
-      simp only [hi, Nat.succ_ne_zero, show i+1 ≤ n by omega, ite_false, ite_true]
+      simp only [boxHi, Nat.succ_ne_zero, show i+1 ≤ n by omega, ite_false, ite_true]
       push_cast; ring
     · rw [(hturn i hj1).2 h]
-      simp only [lo, Nat.succ_ne_zero, show i+1 ≤ n by omega, ite_false, ite_true]
+      simp only [boxLo, Nat.succ_ne_zero, show i+1 ≤ n by omega, ite_false, ite_true]
       push_cast; ring
   -- the walls
   have hwall : ∀ x ∈ Ioo (0:ℝ) 1, upCdf X x - ε ≤ path B₀ v₀ x ∧ path B₀ v₀ x ≤ loCdf X x + ε := by
@@ -282,11 +307,20 @@ theorem string_exists' (hn : 0 < n) (hX : Function.Injective X) (hX1 : ∀ i, X 
   obtain ⟨C, u, h1, h2, h3⟩ := merge_all hP (up := fun x => path B₀ v₀ x = loCdf X x + ε)
     (lo := fun x => path B₀ v₀ x = upCdf X x - ε) ht
   have h4 : path C u = path B₀ v₀ := by funext x; rw [path, path, h2]
-  refine ⟨C, u, h1, ?_, fun x hx => ?_, fun x hx => ?_, fun e he e' he' hee => ?_⟩
+  refine ⟨C, u, ⟨h1, ?_, fun x hx => ?_, fun x hx => ?_, fun e he e' he' hee => ?_⟩, h2,
+    fun i hi => by rw [h4, hpath hi]⟩
   · rw [h4, ← hy1, hpath le_rfl, hV1, hy1]
   · rw [h4]; exact (hwall x hx).1
   · rw [h4]; exact (hwall x hx).2
   · rw [h4]; exact h3 e he e' he' hee
+
+/-- **The string exists**, for distinct observations in (0,1) and ε ≥ 1/(2n). -/
+theorem string_exists' (hn : 0 < n) (hX : Function.Injective X) (hX1 : ∀ i, X i ∈ Ioo (0:ℝ) 1)
+    (hε : 1/n ≤ 2*ε) : ∃ B v, IsString X ε B v := by
+  have hO := order_sort hX hX1
+  obtain ⟨V, hV⟩ := exists_inBox hO.mono hε
+  obtain ⟨B, v, h, -⟩ := hV.string hO hn hε
+  exact ⟨B, v, h⟩
 
 /-- **Target (A), existence.** For distinct observations in (0,1) and ε > 1/n there is a string. -/
 theorem string_exists (hn : 0 < n) (hX : Function.Injective X) (hX1 : ∀ i, X i ∈ Ioo (0:ℝ) 1)

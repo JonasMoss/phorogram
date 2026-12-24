@@ -29,5 +29,5 @@ record checks on individual arguments. See [Lean verification](COUNT-LEAN.md)
 for formal statements and build instructions.
 
 Run simulation commands from this directory. See the [whole-line study](sim/whole/README.md),
-[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md). The [taut string](notes/taut-string.md), a histogram without a pilot, has about three times the oracle's loss. A histogram with a penalty on its [high frequencies](notes/penalized-sharp.md) has the oracle's constant for every density in $H^1[0,1]$ (verified in Lean).
+[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md). The [taut string](notes/taut-string.md), a histogram without a pilot, has about three times the oracle's loss (limit verified in Lean, the number is numerical). A histogram with a penalty on its [high frequencies](notes/penalized-sharp.md) has the oracle's constant for every density in $H^1[0,1]$ (verified in Lean).
 The comparison scripts use the estimators in the adjacent [spline project](../splines/sim/README.md).
