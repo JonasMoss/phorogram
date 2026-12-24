@@ -204,3 +204,11 @@ python3 adaptive_plot.py
 
 The plot requires Matplotlib. Calling adaptive.fit(x, lam=1) returns
 histogram edges, empirical heights and the selected trend knots.
+
+## Geometric trend costs
+
+See [the local identities, proof and study](../../notes/knot-price.md).
+With WIDTH_SOLVER set as above run `python3 check_geometry.py` and
+`python3 geometry_study.py`. Use `adaptive.fit(x, geometry="haar")` for
+the uncapped one-reference-bin charge, or `geometry="residual"` for a
+quarter of it. The default remains the earlier capped rule.

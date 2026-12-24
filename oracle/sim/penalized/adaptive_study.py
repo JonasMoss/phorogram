@@ -9,7 +9,7 @@ from relax_study import sample
 from wave import oracle
 
 
-def trial(args):
+def trial(args, methods=None):
     rep,law,x,shift = args
     n = len(x)
     x = (x+shift)%1
@@ -32,8 +32,10 @@ def trial(args):
     best = loss(oracle(count,B,mass,G))
     base,flag = relaxed(*params)
     rows = []
-    for method,opts in [('regular',None),('fixed',dict(fixed=True)),
-                        ('variable',dict(steep=0)),('adaptive',{})]:
+    if methods is None:
+        methods = [('regular',None),('fixed',dict(fixed=True)),
+                   ('variable',dict(steep=0)),('adaptive',{})]
+    for method,opts in methods:
         if opts is None:
             idx,guard = base,flag
             knots = np.arange(0,G+1,G//min(k,2**(min(B,K).bit_length()-2)))
@@ -46,8 +48,8 @@ def trial(args):
     return rows
 
 
-def draws():
-    rng = np.random.default_rng(15673)
+def draws(seed=15673):
+    rng = np.random.default_rng(seed)
     for n in (4096,1000,32768):
         for i in range(100):
             x = sample(rng,n,True)

@@ -4,7 +4,7 @@ from rank_one import design
 from relaxed import heights, solve_width
 
 
-def trend(count, k, *, fixed=False, charge=6., steep=16.):
+def trend(count, k, *, fixed=False, charge=6., steep=16., hidden=None, radius=None, weight=1.):
     """Optimize empirical affine energy on a 4k lattice, using cell midpoints."""
     if k < 1 or len(count) % (4*k) or charge < 0 or steep < 0:
         raise ValueError("need 4k dividing grid size and nonnegative penalties")
@@ -12,13 +12,21 @@ def trend(count, k, *, fixed=False, charge=6., steep=16.):
     L, h = 4*k, G//(4*k)
     mass = np.r_[0., np.cumsum(count)/n]
     moment = np.r_[0., np.cumsum(np.asarray(count)*(np.arange(G)+.5))/(n*G)]
+    if radius is not None and (not isinstance(radius, (int, np.integer)) or radius < 1):
+        raise ValueError("radius must be a positive number of cells")
+    if weight < 0:
+        raise ValueError("negative contrast weight")
+    if hidden is not None and not 1 <= hidden <= G:
+        raise ValueError("hidden width must be in grid cells")
     # Charge interior knots for an empirical contrast between adjacent windows.
     fee = np.zeros(L+1)
-    for i in range(1,L):
-        x = i*h
-        r = min(2*h,x,G-x)
-        diff = mass[x+r]-2*mass[x]+mass[x-r]
-        fee[i] = min(steep/n,diff**2*G/(2*r))
+    if hidden is None:
+        limit = 2*h if radius is None else min(radius,2*h)
+        for i in range(1,L):
+            x = i*h
+            r = min(limit,x,G-x)
+            diff = mass[x+r]-2*mass[x]+mass[x-r]
+            fee[i] = min(steep/n,weight*diff**2*G/(2*r))
     # Cost of a segment is minus the integrated squared affine projection
     # plus its block penalty and the fee at its left endpoint.
     edge = np.full((L+1,9), np.inf)
@@ -29,7 +37,13 @@ def trend(count, k, *, fixed=False, charge=6., steep=16.):
             p = mass[b]-mass[a]
             z = moment[b]-moment[a]-(a+b)*p/(2*G)
             width = length/L
-            edge[j,length] = -p*p/width-12*z*z/width**3+fee[i]+charge/n
+            slope_energy = 12*z*z/width**3
+            discount = 0.
+            if hidden is not None:
+                # Worst fraction of slope energy hidden by aligned binning.
+                full,rem = divmod(b-a,hidden)
+                discount = ((full*hidden**3+rem**3)/(b-a)**3)**2
+            edge[j,length] = -p*p/width-(1-discount)*slope_energy+fee[i]+charge/n
     layers = k if fixed else 1
     best = np.full((layers+1,L+1),np.inf)
     prev = np.zeros_like(best,dtype=int)
@@ -50,7 +64,11 @@ def trend(count, k, *, fixed=False, charge=6., steep=16.):
     return np.array(knots[::-1])*h
 
 
-def select(params, *, fixed=False, charge=6., steep=16., factor=1.5):
+def select(params, *, fixed=False, charge=6., steep=16., factor=1.5, geometry=None):
+    """Use the original capped fee, or slope, haar or residual geometry.
+
+    Explicit geometry replaces the steep cap. The charge per piece remains.
+    """
     count,k,d,B,K = params
     G,n = len(count),sum(count)
     b = 2**(min(B,K).bit_length()-1)
@@ -58,9 +76,16 @@ def select(params, *, fixed=False, charge=6., steep=16., factor=1.5):
     if B==1:
         return ref,np.array([0,G]),True
     k0 = min(k,b//2)
-    knots = trend(count,k0,fixed=fixed,charge=charge,steep=steep)
     q = G//k0
     m = min(3*q//4,max(G//b,int(factor*G/d)))
+    if geometry not in (None, 'slope', 'haar', 'residual'):
+        raise ValueError("unknown trend geometry")
+    hidden = m if geometry == 'slope' else None
+    radius = G//b if geometry in ('haar','residual') else None
+    weight = .25 if geometry == 'residual' else 1.
+    knots = trend(count,k0,fixed=fixed,charge=charge,
+                  steep=steep if radius is None else np.inf,
+                  hidden=hidden,radius=radius,weight=weight)
     _,cuts = solve_width(count,len(knots)-1,B,m,knots=knots)
     if d>B or k0!=k or 256*m>q or m*d<G:
         delta = (np.repeat(heights(count,cuts),np.diff(cuts))-
