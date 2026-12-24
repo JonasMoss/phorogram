@@ -231,3 +231,7 @@ maxSynthPendingDepth = 3
 [[lean_lib]]
 name = "CountGap"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "MenuStrict"
+srcDir = "oracle/lean"
