@@ -429,7 +429,7 @@ Points where I tried to break it.
 * A second reader for section 15.2.
 * Rates of convergence. The heuristic next term in H is of relative order $r^{-1/8}$. For P the candidate is the isolated contacts of section 10: a positive term of order $s^{1/6}$ times their number per unit length, which still grows in the range of the simulation.
 * Good values of $\beta$ and $c_H$, and better ones of $\kappa_{\rm bin}$ and $c_P$.
-* M10 of menu-plan.md, where $G/T\to\infty$ together with $n$. Theorem H does not give it.
+* The constant when $G/T\to\infty$ together with $n$. The order is proved for $G\le n$ in [many-knots-rate.md](many-knots-rate.md) (M10 of menu-plan.md).
 
 ## 14. Corollaries
 

@@ -1,0 +1,2 @@
+knots 2172 least y (claim >= 1/2) 0.6427758638527075  largest |kappa|/|kappa_f| (claim <= 2) 1.0618549891065803
+largest slope/(4V) (claim <= 1) 0.05487860988617174  price ratio (claim <= 1) 0.09999285908866798  Lemma 8 ratio (claim <= 1) 1.0

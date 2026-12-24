@@ -1,0 +1,12 @@
+# u=0.03 theta=2.700e-05 N=1000000 Lmax=210
+0 psi=0.056811 ratio=0.9392 maxlen=135
+1 psi=0.056765 ratio=0.9384 maxlen=133
+2 psi=0.056540 ratio=0.9347 maxlen=125
+# u=0.011 theta=1.331e-06 N=1000000 Lmax=555
+0 psi=0.025743 ratio=0.9496 maxlen=338
+1 psi=0.025555 ratio=0.9427 maxlen=317
+2 psi=0.025770 ratio=0.9506 maxlen=318
+# u=0.005 theta=1.250e-07 N=1000000 Lmax=1210
+0 psi=0.013527 ratio=0.9377 maxlen=667
+1 psi=0.013686 ratio=0.9487 maxlen=785
+2 psi=0.013872 ratio=0.9616 maxlen=644

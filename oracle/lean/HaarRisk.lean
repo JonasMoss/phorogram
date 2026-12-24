@@ -12,6 +12,8 @@ public import HaarRisk.MeanBound
 public import HaarRisk.MacroRisk
 public import HaarRisk.GaussianLimit
 public import HaarRisk.EmpiricalGap
+public import HaarRisk.KmtAdapter
+public import HaarRisk.EmpiricalUnconditional
 public import HaarRisk.Block
 public import HaarRisk.Band
 public import HaarRisk.Kakutani

@@ -208,3 +208,18 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "SlopeBudget"
 srcDir = "oracle/lean"
+
+# Excerpts for the Komlós–Major–Tusnády theorem. See vendor/kmt/README.md.
+[[lean_lib]]
+name = "TauCeti"
+srcDir = "vendor/kmt"
+globs = ["TauCeti.+"]
+
+[[lean_lib]]
+name = "PaperLib"
+srcDir = "vendor/kmt"
+globs = ["PaperLib.+"]
+[lean_lib.leanOptions]
+autoImplicit = false
+relaxedAutoImplicit = false
+maxSynthPendingDepth = 3

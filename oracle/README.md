@@ -30,7 +30,7 @@ uses a single cross-validated linear spline for all bin caps.
 partition learns with what a tree learns when pruning is free. It links the Haar,
 Kakutani and translated-tree proofs, the local 40–60 construction and
 [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies the main information theorem](notes/information-lean.md).
-The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and the empirical mean transfer under the uniform KMT coupling.
+The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored.
 
 ## Research and replication
 

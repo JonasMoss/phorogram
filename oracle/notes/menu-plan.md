@@ -26,15 +26,16 @@ Throughout $f\in H^1[0,1]$ is a density that is not uniform.
 | M5 | $c_1r^{-1/2}\le\varphi(r)-C\le c_2r^{-1/2}$ for $r\ge1$ | [yes](mesh-excess.md), refereed | **yes** (`mesh_excess_order`) |
 | M6 | The least of $R(\lambda,\rho)-O$ over $\rho$ has order $\lambda^{-1/2}$, and $\rho_s$ (mixed as in M4) has this order. No assumption | follows from M5 | **yes**, no assumption (`menu_order`) |
 | M7 | The lower bound in M6 for every menu of at most $\lambda T$ knots, also without a density | [yes](score-knots.md), refereed | **yes** (`menu_lower`), uniformly over all menus fixed in advance |
+| M7b | The *constant* in M4 for every menu of at most $\lambda T$ knots, also without a density. So $\rho_s$ is asymptotically best among all fixed menus | [yes](uneven-menus.md), [refereed](../reviews/uneven-menus-referee.md) | no |
 | M8 | The menu computed from the same sample has the limit of the menu computed from $f$ | [yes](score-knots.md), refereed | **done** (`sample_menu`, `sample_menu_order` in [SampleMenu](../lean/SampleMenu.lean)) |
 | M9 | (H) itself, with $c=2\gamma\beta$ as in the last section | [proof](limit-constants.md), [refereed](../reviews/limit-constants-referee.md) by a second agent; a [second proof](phi-law-finite.md) with finite chains | **yes**, the limit exists and is positive (`phi_limit`, `lawC_pos`). Also $c=2\gamma\beta$ (`lawC_eq_zeta` in [ConstZeta](../lean/PhiFinite/ConstZeta.lean)), with $\beta$ defined through a penalty on short bins that tends to zero last |
-| M10 | A rate for $G\gg T$: $n^{2/3}\,\mathbb E(L_{\text{menu}}-L_*)$ has order $(G/T)^{-1/2}$, for $G$ up to some power of $n$ | **open** | no |
+| M10 | A rate for $G\gg T$: $n^{2/3}\,\mathbb E(L_{\text{menu}}-L_*)$ has order $(G/T)^{-1/2}$ for $T\le G\le n$. Unscaled $\mathbb E(L_{\text{menu}}-L_*)\asymp(nG)^{-1/2}$. The lower bound holds for every menu fixed in advance, the upper bound for every menu without gaps longer than $\frac1G$ | [yes](many-knots-rate.md), refereed | no |
 
 "Refereed" means read by a second agent. No human has read these proofs.
 
 **Order.** M4 first. It takes (H) as a hypothesis and is only analysis: Hölder, Fatou, dominated convergence. M3 is independent and short. M5 is the main piece, and M6 is then a short consequence. The upper half of M5 (section 4.4 of the note) is the hardest part. M8 is independent of M5. M7 comes after M5 and needs a version for uneven spacing.
 
-M9 and M10 need a paper proof first. M10 is what a statement about $G=n^{2/3}$ needs: M4 to M6 let $n\to\infty$ before $\lambda\to\infty$.
+M10 is what a statement about $G=n^{2/3}$ needs: M4 to M6 let $n\to\infty$ before $\lambda\to\infty$. It gives the order, not the constant.
 
 ## A candidate for the constant in (H)
 

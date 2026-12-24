@@ -533,7 +533,7 @@ The recommended rule is (b), smooth. The cut $\kappa_n=2T^{-1/2}$ is $0.63$, $0.
 
 ## 8. Open, and where to look first
 
-1. $\varphi_*=\varphi$, that is, equal spacing is best. Without it the two lower bounds $R_*(\lambda)$ and $\inf_\rho R(\lambda,\rho)$ may differ by a constant factor in the excess.
+1. $\varphi_*=\varphi$, that is, equal spacing is best at every $r$. To first order as $r\to\infty$ this is proved on paper ([uneven-menus.md](uneven-menus.md)), so the lower bounds $R_*(\lambda)$ and $\inf_\rho R(\lambda,\rho)$ have the same first order excess.
 2. (H). Without it $\rho^*$ is only of the best order. With it, Theorem 11(c) says that no other fixed density reaches the constant $cJ^{3/2}$.
 3. Rates in $n$, so that $\lambda$ may grow at a given speed.
 
