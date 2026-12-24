@@ -156,3 +156,98 @@ $$
 * Whether the unbiased rule for $m$ has the two properties in section 3 for all $f\in H^1$. The method of Proposition 5 in one-rule.md looks suitable.
 * The proposition above has been checked by me only. Its steps (a) and (b) deserve a second reader. I did no simulation of it: the limits are too slow to see at $n\le10^5$.
 * I did not run the full simulation again, and I made no search of the literature.
+
+---
+
+# Second report: Theorems 3 and 4
+
+*Written by the same AI agent as the first report. No human has checked it. Version read: commit 52338ac. Equation numbers are those of that version.*
+
+## Verdict
+
+| Statement | Verdict |
+|---|---|
+| Lemma (the choice of $m$), with (6) | Correct. The proof is complete. |
+| The bad event | Correct, in both theorems. |
+| Theorem 3 | Correct for every density $f\in H^1[0,1]$, also the uniform one. |
+| Theorem 4 | Correct. The list of places where $m$ enters is complete. |
+| Repairs of issues 1 to 8 | All made, and made correctly. One new sentence is wrong as written (issue 9). |
+| Sections 5 to 7 | No overclaim about what is proved. Wording: issues 9, 10 and 12. |
+| `rule.R`, `setup.R`, last table | The code computes the rule of Theorem 3 on a grid, with the alternating algorithm. The table is right. |
+
+I tried to break the two theorems and did not find a gap. All issues below are minor. The statement "not refereed" at the top can be changed for Theorems 3 and 4. Section 3 is the text of my first report with only references and numbers changed (I compared the two files). So it has been read by its author and by one other agent.
+
+## Issues
+
+**9. (Minor, wrong as written) Section 5, "The choice of $m$".** "$n^{1/3}\|f-P_mf\|$ can go to zero as slowly as one likes." For a sequence $m_n=n^{1/3}/\beta_n$ fixed in advance it need not go to zero at all. Only $m_n\|f-P_{m_n}f\|\to0$ is sure, and $n^{1/3}\|f-P_{m_n}f\|$ is $\beta_n$ times that, so for some $f$ it is unbounded. *Repair:* "since $m\|f-P_mf\|$ can go to zero as slowly as one likes, so that $n^{1/3}\|f-P_mf\|$ need not go to zero". The rest of the bullet is right, and it says correctly that the failure of fixed sequences is only outlined.
+
+**10. (Minor, wording) "No constant is left to choose", and "it has two parameters. Theorem 3 chooses both".** The rule has a third parameter, the bound on the bins. The factor $4$ in $\Lambda=4\hat\beta$, the power $\frac14$ in the bound and the weight $1$ of $m/n$ in (4) were chosen by the authors, and the proof works for others. *Repair:* "every constant is fixed in advance, and other values give the same limit". Say also that $\Lambda$ plays no role in Theorem 3: the proof holds with $\delta=0$, so the rule that minimizes the penalty $\|h-P_{\hat m}h\|^2$ alone under the same bound is sharp too. The least squares term matters in Theorem 4 only.
+
+**11. (Typo level) Notation.** $\kappa$ is $\sqrt\theta$ in section 3 and $1/\beta_0$ in section 4, and the proof of Theorem 4 uses both parts. $T$ is $n^{1/3}$ in section 4 and the length of a block in step 4. $C$ is the oracle's constant in the theorems and any constant in the proofs. In the Lemma, say that $\mathcal G$ and $n_0$ are defined after $\eta=\kappa/16$ is fixed.
+
+**12. (Typo level) Section 7.** Give the grids of the last table (2000, 8000, 20000 and 40000 cells). Say that the oracle there has bins of at most $12n^{-1/3}$, which changes nothing in the 96 samples I tried. For the kinks and $n=10^3$, $\hat m$ reaches its bound $n^{1/3}=10$ in some samples, and $\hat\beta$ is close to $1$. There the theorem says little.
+
+## What I rederived
+
+*(6).* With $\phi_k=(\phi_k-c_k)+c_k$ in both arguments, $u_k=c_k^2+2c_k\int\phi_k\,d\Gamma+(\text{degenerate part})$. The sum of the middle terms is $2\int P_mf\,d\Gamma$, since constants have $\int1\,d\Gamma=0$. So all signs in (6) are right.
+
+*Linear term.* The first condition in $\mathcal G$ is $|\int g\,d\Gamma|\le y$ with $y=\frac14b_m^2+\frac12\eta\varepsilon^2$. Bernstein's exponent is $ny^2/(2\sup f\,b_m^2+C\|g\|_\infty y)\ge c\,ny$, since $b_m^2\le4y$. For tiny $b_m$ the bound rests on $y\ge\frac12\eta\varepsilon^2$ and stays $e^{-c\eta n^{1/3}}$. For $b_m=0$, $g=0$ and there is nothing to show. $\|g\|_\infty\le\sqrt2\sum|c_k(f)|<\infty$ holds by Cauchy and Schwarz.
+
+*U-statistic.* $|K_m|\le8m$. Centering does not raise the second moment, so $\mathbb EK_m^2\le(\sup f)^2m$. For fixed $x$, $\mathbb EK_m(x,X_1)^2\le\sup f\sum_{k\le m}(\phi_k(x)-c_k)^2\le8m\sup f$ by Bessel. The four terms of the inequality, divided by $(n(n-1))^p$, against $(\sqrt m/n)^p$:
+
+| Term | Size | Ratio to the first |
+|---|---|---|
+| $(n^2\mathbb EK^2)^{p/2}$ | $(\sqrt m/n)^p$ | $1$ |
+| $(n\|K\|_{L^2\to L^2})^p$ | at most the first, by the Hilbert-Schmidt norm | at most $C$ |
+| $n^{1+p/2}\,\mathbb E_x(\mathbb E_yK^2)^{p/2}$ | $n^{1-3p/2}m^{p/2}$ | $n^{1-p/2}$ |
+| $n^2\,\mathbb E\lvert K\rvert^p$, with $\mathbb E\lvert K\rvert^p\le(Cm)^{p-2}Cm$ | $n^{2-2p}m^{p-1}$ | $(\sqrt m/n)^{p-2}$ |
+
+The inequality is stated for decoupled statistics, and decoupling costs a factor that depends on $p$ only. For $p=12$ and $m\le n^{1/3}$: $m^6n^{-12}\le n^{-10}$, Markov gives $\eta^{-12}n^{-2}$, and the union over $m\le n^{1/3}$ gives $n^{-5/3}$. Larger $p$ gives any power, so nothing hangs on the exponent.
+
+*Comparison.* The errors add up to $4\eta\varepsilon^2$ (two from each side). With $\frac1A=\frac\kappa4$ and $4\eta=\frac\kappa4$ the right side is $\frac\kappa2\varepsilon^2+o(\varepsilon^2)\le\kappa\varepsilon^2$. This gives both claims, as $n^{1/3}/n=\varepsilon^2$. $n_0$ depends on $f$ through $b_{m_0}$ and on $\kappa$ through $m_0\ge1$. This is harmless, since $f$ and $\kappa$ are fixed before $n\to\infty$.
+
+*Bad event.* Theorem 3: $(\Lambda-1)\|\widehat H\|^2\le\Lambda(1+2\hat m)+\Lambda\lceil n^{1/3}\rceil$ up to the tolerance, and $\Lambda/(\Lambda-1)\le\frac43$ for every $\Lambda\ge4$, so the bound does not depend on the random $\Lambda$. The regular histogram with $\lceil n^{1/3}\rceil$ bins has bins of length at most $n^{-1/3}\le\hat\beta^{1/4}n^{-1/3}$, and $\|h\|^2\le\lceil n^{1/3}\rceil\sum(N_I/n)^2\le\lceil n^{1/3}\rceil$. Theorem 4: the single bin has the criterion $-1$. The cost is $n^{2/3+1/3-5/3}=n^{-2/3}$. Small $n$ and $\hat\beta$ close to $1$ are covered by this event.
+
+*Theorem 3.*
+* On $\mathcal G$, $\hat\beta\ge\beta_0$, so only $j\ge J$ occur. For $2^j\le\hat\beta<2^{j+1}$, $\hat m\le2^{-j}n^{1/3}$ and the bound on the bins is at most $w_j$. The bound can never exceed $1$, as $\hat\beta\le n^{1/3}$.
+* $\mathbb E\sup_h\|G\|^2\le C(w_j/n+w_j^4)=C\varepsilon^4(2^{(j+1)/4}+2^{j+1})$. Times $4^{-j}\varepsilon^{-2}$ the sum over $j\ge J$ is at most $C\varepsilon^22^{-J}$. The supremum over $j$ is at most the sum, pathwise. So the bound holds at the random $j$, whatever $\hat m$ depends on.
+* $\|P_md\Gamma\|$ increases with $m$, so $m=\lfloor n^{1/3}/\beta_0\rfloor$ covers all smaller ones, and this gives $2\varepsilon^2/\beta_0$. The bias comes from the Lemma.
+* $4\delta q=q/\hat\beta\le2^{-j}q_j\le q_0$, and $\sum_{j\ge J}2^{-j}2^{(j+1)/8}\le C2^{-7J/8}$. The note has $4q_0$, which is more than needed.
+* $h_*$ is defined from a deterministic tiling and does not depend on $\hat m$. Its bins are at most $T_0n^{-1/3}\le\beta_0^{1/4}n^{-1/3}$, so on $\mathcal G$ it is allowed for every value of $\hat m$. The bound (2) applies to it for the same reason.
+* Order: $n\to\infty$ with $t,T_0,\beta_0$ fixed (the probability of $\mathcal G^c$ depends on $\beta_0$, but tends to zero), then $\beta_0\to\infty$, which removes $\rho_0^2/t$ and $q_0$, then $t$ and $T_0$. The left side does not depend on these. Right.
+
+*Theorem 4.* I went through section 3 with $m$ random, $m\le n^{1/3}/\beta_0$, and $\omega=\beta_0^{1/4}$.
+* The class of long bins, the blocks, $a$ as a function of $v$, and all grids depend on $n,\beta_0,\delta$ only.
+* In (a) $m$ enters through $f-P_mf$ and through $\|v''\|$. The blocks are shorter than needed if $\hat m$ is much smaller than $n^{1/3}/\beta_0$, which does no harm. The three remainders use only $\|a\|\le2\|r\|$, $G$ and $\Gamma$. The bias enters as $\|f-P_{\hat m}f\|^2/\theta\le2\varepsilon^2/(\beta_0\theta)$. It is no longer $o(\varepsilon^2)$ for fixed $\beta_0$, as it was in Theorem 1, but the definition of "small" allows this.
+* (b) and (d) are statements about $\Gamma$ and $f'$ for all partitions. No $m$.
+* (c) and (e) use $\operatorname{pen}$ with the same $\hat m$ on both sides, and (2) for histograms without long bins.
+* (f) uses step 4 for a deterministic class. Expectations are over $\mathcal G$ only, and the right sides are nonnegative, so the indicator can be dropped there.
+
+So the list of four places is complete.
+
+*The repairs.* Issue 1: the new step 4 cites the right places, and the bound has the right form. Issue 4: (3') and the changed step 3 are right (with $\Lambda\ge4$, $t\le\frac14$ the factor on the left is still at least $\frac14$). Issue 5 is replaced by Theorem 3. Issue 6: the new sentence on the total variation is right. Issues 2, 3, 7, 8: done as proposed. The numbers quoted from my first report are quoted correctly.
+
+## Numerical checks
+
+* *(6)* holds to $3\cdot10^{-16}$ for all $m\le n^{1/3}$ in every sample tried: the uniform density, $1+0.8\cos2\pi x$, and a rough density with $c_k\approx\pm c\,k^{-3/2}/\log k$, which is in $H^1$ and in no $H^s$, $s>1$.
+* *The size of $U_m$.* The 12th root of the mean of $|nU_m/\sqrt m|^{12}$ at the largest $m$ is between $2.2$ and $4.3$ and shows no growth in $n$ (from $10^3$ to $6.4\cdot10^4$, 60 to 200 samples, so it is a rough check).
+* *The choice.* The mean of $\hat m/n^{1/3}$ falls as $n$ goes from $1000$ to $8000$ to $64000$: $0.17,0.10,0.04$ (uniform) and $0.29,0.16,0.08$ (cosine). For the rough density it goes from $0.28$ to $0.26$ and the mean of $n^{2/3}b_{\hat m}^2$ from $0.16$ to $0.12$ ($n=1000$ and $8000$). This fits a limit of zero with no rate, but at these sizes single samples still have $\hat m$ close to $n^{1/3}$.
+* *Code.* The shortest path with a bound on the bins agrees with a search over all partitions of 12 cells for bounds 2, 3 and 5. $u_k$, $\hat m$, $\Lambda=4\hat\beta$ and the bound are those of the note. The bound is rounded down to the grid. Nine rows that I ran again agree with `rule.csv`.
+* *Last table.* All ratios, standard errors, means of $\hat m$ and of $\Lambda$ follow from `rule.csv` (660 rows, sample sizes as stated). The oracle's scaled loss is $0.19$ to $0.25$.
+* *Exact minimizer and the bound.* I used the same samples with other starts (40 for $n=10^3$, 10 for $n=10^4$) on coarser grids. The entries are mean losses divided by that of the oracle.
+
+| Density | $n$ | Samples | Rule as in the note | Best criterion found | Same without the bound | Oracle under the bound |
+|---|---|---|---|---|---|---|
+| cosine | $10^3$ | 40 | 1.28 | 1.28 | 1.26 | 1.01 |
+| cosine | $10^4$ | 10 | 1.03 | 1.03 | 1.02 | 1.01 |
+| kinks | $10^3$ | 40 | 2.37 | 2.46 | 2.38 | 1.02 |
+| kinks | $10^4$ | 10 | 1.93 | 2.02 | 1.93 | 1.01 |
+
+For the kinks better starts exist in 29 of 40 and 6 of 10 samples, but they change the loss by less than 5 percent. So the last table is close to the exact rule, unlike the column $\Lambda=100$ in the first one. The bound on the bins costs at most 2 percent. The distance from $1$ comes from the estimated low frequencies.
+
+## What I did not check
+
+* The moment inequality for U-statistics itself. I used its standard form as I know it and did not open the paper.
+* The outline that no sequence $m_n$ fixed in advance works for all of $H^1$. It is still an outline.
+* A rule with growing $\Lambda$ and no bound on the bins. The note says correctly that this is not covered.
+* I did not run the full simulation again, and only the 9 rows above. There are 6 samples for $n=10^6$, so a ratio like $1.44$ is rough, as its standard error says.

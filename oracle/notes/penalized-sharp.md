@@ -1,8 +1,8 @@
 # A penalized histogram with the oracle's constant
 
-*Proof by AI agents. A [second agent](../reviews/penalized-sharp-referee.md) refereed the version with a bound on the bins (Theorem 2), found it correct and wrote the proof without the bound (Theorem 1). The author of this note then read that proof line by line and found it correct. The repairs were not reread. **Theorems 3 and 4, on the choice of $m$ from the data, are new and not refereed.** No human has checked anything here.*
+*Proof by AI agents. A [second agent](../reviews/penalized-sharp-referee.md) refereed the version with a bound on the bins (Theorem 2), found it correct and wrote the proof without the bound (Theorem 1). The author of this note then read that proof line by line and found it correct. In a second report the same referee checked the repairs and Theorems 3 and 4, on the choice of $m$ from the data, and found them correct. The last small changes were not reread. No human has checked anything here.*
 
-The taut string histogram is a penalized least squares fit, and its risk has three times the oracle's constant ([taut-string.md](taut-string.md)). Here is a penalty that gives the oracle's constant. It has two parameters. Theorem 3 chooses both from the same sample, and the rule has the oracle's constant for every density in $H^1[0,1]$. The idea to score a histogram by its distance to its own smooth part is from [intrinsic-histogram.md](intrinsic-histogram.md). New here are the form as a penalized fit, where the least squares term takes the place of the forced cuts, and a short proof.
+The taut string histogram is a penalized least squares fit, and its risk has three times the oracle's constant ([taut-string.md](taut-string.md)). Here is a penalty that gives the oracle's constant. It has two parameters and, in most of the proofs, a bound on the length of the bins. Theorem 3 chooses all three from the same sample, and the rule has the oracle's constant for every density in $H^1[0,1]$. The idea to score a histogram by its distance to its own smooth part is from [intrinsic-histogram.md](intrinsic-histogram.md). New here are the form as a penalized fit, where the least squares term takes the place of the forced cuts, and a short proof.
 
 ## 1. The estimator
 
@@ -44,7 +44,9 @@ $$
 > $$
 > n^{2/3}\,\mathbb E\|\widehat H-f\|^2\to C\int(f|f'|)^{2/3},
 > $$
-> the limit of the oracle. The rule uses the sample only, and no constant is left to choose.
+> the limit of the oracle. The rule uses the sample only.
+
+The numbers $4$ and $\frac14$ and the weight of $m/n$ in (4) are fixed in advance. They are not tuned, and the same proof works for others. $\Lambda$ plays no role in Theorem 3: under the bound on the bins the penalty alone, that is $\Lambda=\infty$, has the same limit. So the shortest version of the rule is: *among the histograms with bins of length at most $\hat\beta^{1/4}n^{-1/3}$ take the one that is closest to its own first $\hat m$ frequencies.*
 
 > **Theorem 4.** Let $\widehat H$ minimize (1) with $m=\hat m$ and a fixed $\Lambda$ over **all** histograms. Then for every density $f\in H^1[0,1]$ the limit superior of $n^{2/3}\,\mathbb E\|\widehat H-f\|^2$ tends to $C\int(f|f'|)^{2/3}$ as $\Lambda\to\infty$.
 
@@ -139,7 +141,7 @@ The least squares term is used only in (b) to (e), to exclude long bins.
 
 ## 4. Proof of Theorems 3 and 4
 
-$T=n^{1/3}$, $\varepsilon=n^{-1/3}$, so $T/n=\varepsilon^2$. $b_m=\|f-P_mf\|$. $\phi_k=\sqrt2\cos(\pi kx)$.
+$T=n^{1/3}$, $\varepsilon=n^{-1/3}$, so $T/n=\varepsilon^2$. $\kappa$ is not the $\kappa$ of section 3, and $C$ in a bound is a constant that depends on $f$. $b_m=\|f-P_mf\|$. $\phi_k=\sqrt2\cos(\pi kx)$.
 
 **Lemma (the choice of $m$).** For every $\kappa>0$ there are events $\mathcal G=\mathcal G_{n,\kappa}$ with $\Pr(\mathcal G^c)\le C_\kappa n^{-5/3}$ such that for $n\ge n_0(f,\kappa)$ on $\mathcal G$
 $$
@@ -150,7 +152,7 @@ $$
 $$
 \frac mn-\sum_{k\le m}u_k+\|f\|^2-1+2\int f\,d\Gamma=\frac mn+b_m^2+2\int(f-P_mf)\,d\Gamma-U_m,\tag{6}
 $$
-where $U_m=\frac1{n(n-1)}\sum_{i\ne j}K_m(X_i,X_j)$ with $K_m(x,y)=\sum_{k\le m}(\phi_k(x)-c_k(f))(\phi_k(y)-c_k(f))$. The left side is the criterion in (4) plus a term that does not depend on $m$. Let $\eta>0$, and let $\mathcal G$ be the event that for all $1\le m\le T$
+where $U_m=\frac1{n(n-1)}\sum_{i\ne j}K_m(X_i,X_j)$ with $K_m(x,y)=\sum_{k\le m}(\phi_k(x)-c_k(f))(\phi_k(y)-c_k(f))$. The left side is the criterion in (4) plus a term that does not depend on $m$. Let $A=4/\kappa$ and $\eta=\kappa/16$, and let $\mathcal G$ be the event that for all $1\le m\le T$
 $$
 \Big|2\int(f-P_mf)\,d\Gamma\Big|\le\tfrac12b_m^2+\eta\varepsilon^2\qquad\text{and}\qquad|U_m|\le\eta\varepsilon^2 .
 $$
@@ -168,11 +170,11 @@ $$
 $$
 (The other terms of the inequality are $n^{1-3p/2}m^{p/2}$, $n^{2-2p}m^{p-1}$ and one that is bounded by the first. All are at most $C(\sqrt m/n)^p$ here.) The sum over $m\le T$ is $C_\eta n^{-5/3}$.
 
-*Comparison.* On $\mathcal G$ compare $\hat m$ with $m_0=\lfloor T/A\rfloor$, $A$ fixed. By (6)
+*Comparison.* On $\mathcal G$ compare $\hat m$ with $m_0=\lfloor T/A\rfloor$. By (6)
 $$
 \frac{\hat m}n+\tfrac12b_{\hat m}^2\le\frac{m_0}n+\tfrac32b_{m_0}^2+4\eta\varepsilon^2\le\Big(\frac1A+4\eta\Big)\varepsilon^2+o(\varepsilon^2),
 $$
-since $b_{m_0}^2=o(m_0^{-2})$ and $A$ is fixed. Take $A=4/\kappa$ and $\eta=\kappa/16$. $\square$
+since $b_{m_0}^2=o(m_0^{-2})$ and $A$ is fixed. Here $\frac1A+4\eta=\frac\kappa2$. $\square$
 
 The rate at which $b_m$ tends to zero enters only through $n_0$. This is why one rule works for all of $H^1$.
 
@@ -212,7 +214,7 @@ So on $\mathcal G$ all bounds hold, with "small" for $\beta_0\to\infty$. The bad
 
 * *The factor.* For fixed large $\Lambda$ the risk in Theorem 2 is at most the oracle's limit plus $C_f(\Lambda^{-1}+\beta^{-1/2})$ and the error of step 4.
 * *What the least squares term does.* One single bin has penalty zero. The least squares term removes this solution, since $\gamma_n=-\int h^2$ is larger there by about $\int(f-1)^2$. For this $\Lambda$ has to be small compared with $n^{2/3}$. In Theorem 2 the bound on the bins does this work, and there the penalty alone is enough.
-* *The choice of $m$.* A sequence $m_n$ fixed in advance does not seem to work for all of $H^1$, since $n^{1/3}\|f-P_mf\|$ can go to zero as slowly as one likes. The referee outlines a proof of this. The rule (4) finds the speed.
+* *The choice of $m$.* A sequence $m_n$ fixed in advance does not seem to work for all of $H^1$, since $m\|f-P_mf\|$ can go to zero as slowly as one likes, and then $n^{1/3}\|f-P_{m_n}f\|$ need not go to zero. The referee outlines a proof of this. The rule (4) finds the speed.
 * *Exact constant without a bound on the bins.* Theorem 4 has a fixed $\Lambda$ and then $\Lambda\to\infty$. A rule that lets $\Lambda$ grow with the sample, without a bound on the bins, is not covered.
 * *Is it a pilot in disguise?* To first order yes: step 1 says that $P_mh$ is almost $P_mdF_n$ for all histograms with short bins. It seems that something of this kind is needed: to know $f$ within $o(n^{-1/3})$ one has to average over lengths that are large compared with $n^{-1/3}$. That every sharp rule contains such an estimate is not proved. The taut string, on a stretch where $f$ is strictly monotone, uses only observations at distances of order $n^{-1/3}$.
 
@@ -253,7 +255,7 @@ There are only 6 samples for $n=10^5$. For the cosine density the standard error
 
 With the kinks $P_mdF_n$ itself has a loss of order $n^{-3/4}$, only a factor $n^{-1/12}$ below the oracle's. So the ratio goes to $1$ very slowly. This is the price of not knowing $f$, and the pilot rule pays the same.
 
-**The rule of Theorem 3**, computed with the algorithm of section 6 (so again not necessarily the exact minimizer), without any constant to choose. Code: [rule.R](../sim/penalized/rule.R).
+**The rule of Theorem 3**, computed with the algorithm of section 6 (so again not necessarily the exact minimizer). The referee searched from other starts, and the mean loss changed by less than 5 percent. The grids have $2000$, $8000$, $20000$ and $40000$ cells. The bins of the oracle here are at most $12n^{-1/3}$ long, which changed nothing in 96 samples. For the kinks and $n=10^3$, $\hat m$ often reaches its bound $10$. Code: [rule.R](../sim/penalized/rule.R).
 
 | Density | $n$ | Samples | Loss / oracle's loss | Standard error | Mean $\hat m$ | Mean $\Lambda$ |
 |---|---|---|---|---|---|---|
