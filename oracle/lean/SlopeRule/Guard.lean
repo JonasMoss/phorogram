@@ -98,19 +98,19 @@ theorem guard_consistent (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) →
       linarith [hAp n]
 
 /-- **A slope that is consistent in probability is enough**, once it is guarded. -/
-theorem guarded_sharp (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+theorem guarded_sharp {a : ℝ} (ha : 1 ≤ a) (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
     (hs : ∀ n X, MemLp (s n X) 2 unitVol)
     (hp : ∀ η : ℝ, 0 < η → Tendsto (fun n =>
       (sampleLaw f n).real {X | η < sqDist (s n X) (deriv f)}) atTop (𝓝 0))
     {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
     {B : ∀ n : ℕ, (Fin n → ℝ) → Bins} (hm : ∀ n, Measurable fun X => histLoss f X (B n X))
-    (hB : ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n, SlopeFit X (dataWidth X (guard X (s n X)))
+    (hB : ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n, SlopeFit X (dataWidth a X (guard X (s n X)))
       (guard X (s n X)) (τ n) (B n X)) :
     (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
         (𝓝 (limitRisk f)) := by
   obtain ⟨E, e1, e2, e3⟩ := guard_consistent h hs hp
-  refine data_cap h (s := fun n X => guard X (s n X)) (fun n X => ?_) e1 e2 e3 hτ hm hB
+  refine data_cap ha h (s := fun n X => guard X (s n X)) (fun n X => ?_) e1 e2 e3 hτ hm hB
   unfold guard
   split_ifs
   · exact hs n X

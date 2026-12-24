@@ -74,7 +74,9 @@ Let $n\to\infty$, then $\kappa'\to0$, $\delta\to0$, $\kappa\to0$ and $T_0\to\inf
 
 **In Lean.** `data_cap` is Theorem 2, `spline_data_cap` the case of the linear spline with $J_n\to\infty$, $J_n^3/n\to0$. `adaptive_sharp` says that a measurable rule of this kind exists for $\hat s=\hat s_m$ that does not depend on $f$. The definitions are written out in [SlopeRuleCheck](../lean/SlopeRuleCheck.lean).
 
-**For real $n$ this cap is $n^{-1/3}$.** Since $A\ge n^{-1/6}$, $\hat\beta\le n^{1/48}$, and $\hat\beta=1$ for all $n<2^{48}$. The theorem says that a cap from the data can work, not that this one is good.
+**A constant in the cap.** The theorem holds with bins of length at most $c\hat\beta n^{-1/3}$ for every fixed $c\ge1$. In the proof $\hat\beta$ becomes $c\hat\beta$ in the bounds and the terms with $\hat\beta^4\|\cdot\|^2$ get a factor $c^4$, which $\kappa'$ absorbs. For large $n$, $c\hat\beta n^{-1/3}\le1$. All Lean theorems about the cap have this constant (`a` in `dataWidth a X s`).
+
+**For real $n$ this cap is $c\,n^{-1/3}$.** Since $A\ge n^{-1/6}$, $\hat\beta\le n^{1/48}$, and $\hat\beta=1$ for all $n<2^{48}$ (`dataWidth_small`). So with $c=12$ it is the bound of the simulations. A larger $c$ is not better: in [simulations](../sim/slope/duel/README.md#the-bound-on-the-bins-and-the-guard) $c=1$ protects the string slope where a density has flat and steep parts.
 
 An earlier version of the rule had $\hat s=(P_mdF_n)'$ with $m=\lfloor n^{1/9}\rfloor$ and $\hat\beta=\max\{1,((\sum_{m<k\le M}(\pi k)^2u_k)_++n^{-1/32})^{-1/8}\}$, $M=\lfloor n^{3/8}\rfloor$. It is bad for real $n$. On [eight densities](../sim/slope/duel/README.md) its loss is 1.1 to 14 times the oracle's at $n=10^5$, about four times on average, no better than the taut string. Choosing the pilot by the error of its slope, or making its slope 15% steeper, does not help on average either. An ordinary cross-validated spline or cosine pilot gives 1.26 on average.
 

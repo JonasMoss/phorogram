@@ -130,11 +130,11 @@ example : let k := fun n : ℕ => ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊
 
 /-- **One rule for all densities**, with r = 1/2, z = 1, k = n^{1/6}, rounded, and tolerance 1/(n+1).
 s is the slope of the string, for samples of distinct observations in (0,1) and large n. -/
-example : ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (B : ∀ n : ℕ, (Fin n → ℝ) → Bins),
+example {a : ℝ} (ha : 1 ≤ a) : ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (B : ∀ n : ℕ, (Fin n → ℝ) → Bins),
     (∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Function.Injective X ∧ (∀ i, X i ∈ Ioo (0:ℝ) 1) →
       IsStringSlope X (1/2/√n) ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊ 1 (s n X)) ∧
     (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
-      SlopeRule.SlopeFit X (SlopeRule.dataWidth X (SlopeRule.guard X (s n X)))
+      SlopeRule.SlopeFit X (SlopeRule.dataWidth a X (SlopeRule.guard X (s n X)))
         (SlopeRule.guard X (s n X)) (1/((n:ℝ)+1)) (B n X)) ∧
     ∀ f : ℝ → ℝ, H1Density f →
       (∀ n, Measurable fun X => ∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) ∧
@@ -142,5 +142,5 @@ example : ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (B : ∀ n : �
         (fun X => ∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) (sampleLaw f n)) ∧
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
         ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) ∂sampleLaw f n) atTop
-        (𝓝 (FrequencyRule.limitRisk f)) := sixth_string
+        (𝓝 (FrequencyRule.limitRisk f)) := sixth_string ha
 end

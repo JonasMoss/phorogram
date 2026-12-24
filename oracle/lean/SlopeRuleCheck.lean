@@ -30,6 +30,7 @@ open scoped Topology
 #print axioms slope_compare_low
 #print axioms data_cap_fits
 #print axioms data_cap
+#print axioms dataWidth_small
 #print axioms spline_data_cap
 #print axioms cosSlope_consistent
 #print axioms adaptive_sharp
@@ -161,8 +162,8 @@ def score {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
   (∫ x in (0:ℝ)..1, (s x - cosineSlope X x) ^ 2) + max (energy X) 0 + 1 / √((n:ℝ)^(1/3:ℝ))
 
 /-- The bound on the bins. -/
-def width {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
-  2 ^ Nat.log 2 ⌊score X s ^ (-(1/8):ℝ)⌋₊ * (1 / (n:ℝ)^(1/3:ℝ))
+def width {n : ℕ} (a : ℝ) (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
+  a * 2 ^ Nat.log 2 ⌊score X s ^ (-(1/8):ℝ)⌋₊ * (1 / (n:ℝ)^(1/3:ℝ))
 
 theorem phi_eq {k : ℕ} (hk : 0 < k) : FrequencyRule.cosB k = φ k := by
   funext x; simp [FrequencyRule.cosB, φ, hk.ne']
@@ -180,12 +181,12 @@ theorem energy_eq {n : ℕ} (X : Fin n → ℝ) :
   refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun k hk => ?_
   rw [phi_eq (by have := (Finset.mem_Ioc.mp hk).1; omega)]
 
-theorem width_eq {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : dataWidth X s = width X s := by
+theorem width_eq {n : ℕ} (a : ℝ) (X : Fin n → ℝ) (s : ℝ → ℝ) : dataWidth a X s = width a X s := by
   have : capScore X s = score X s := by rw [capScore, slope_eq, energy_eq]; rfl
   rw [dataWidth, capLevel, this]; rfl
 
 /-- **Any consistent slope, with the bound computed from the sample.** -/
-example {f : ℝ → ℝ} (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+example {a : ℝ} (ha : 1 ≤ a) {f : ℝ → ℝ} (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
     (hs : ∀ n X, MemLp (s n X) 2 (volume.restrict (Ioc (0:ℝ) 1)))
     (hi : ∀ᶠ n in atTop, Integrable
       (fun X => ∫ x in (0:ℝ)..1, (s n X x - deriv f x) ^ 2) (sampleLaw f n))
@@ -194,31 +195,31 @@ example {f : ℝ → ℝ} (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) �
     {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
     {B : ∀ n : ℕ, (Fin n → ℝ) → Bins} (hm : ∀ n, Measurable fun X => histLoss f X (B n X))
     (hB : ∀ᶠ n in atTop, ∀ X, FreePartition (B n X) ∧
-      (∀ e ∈ B n X, e.2 - e.1 ≤ width X (s n X)) ∧
-      ∀ C, FreePartition C → (∀ e ∈ C, e.2 - e.1 ≤ width X (s n X)) →
+      (∀ e ∈ B n X, e.2 - e.1 ≤ width a X (s n X)) ∧
+      ∀ C, FreePartition C → (∀ e ∈ C, e.2 - e.1 ≤ width a X (s n X)) →
         K X (s n X) (B n X) ≤ K X (s n X) C + τ n) :
     Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
       ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x) ^ 2) ∂sampleLaw f n) atTop
       (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
-  refine (data_cap h hs (Eventually.of_forall fun _ _ => le_rfl) hi hl hτ hm ?_).2
+  refine (data_cap ha h hs (Eventually.of_forall fun _ _ => le_rfl) hi hl hτ hm ?_).2
   refine hB.mono fun n hn => ae_of_all _ fun X => ?_
   rw [width_eq]
   exact ⟨⟨(hn X).1, (hn X).2.1⟩, fun C hC => (hn X).2.2 C hC.1 hC.2⟩
 
 /-- **One rule for all densities.** -/
-example {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
+example {a : ℝ} (ha : 1 ≤ a) {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
     (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :
     ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
       (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
-        FreePartition (B n X) ∧ (∀ e ∈ B n X, e.2 - e.1 ≤ width X (cosineSlope X)) ∧
-        ∀ C, FreePartition C → (∀ e ∈ C, e.2 - e.1 ≤ width X (cosineSlope X)) →
+        FreePartition (B n X) ∧ (∀ e ∈ B n X, e.2 - e.1 ≤ width a X (cosineSlope X)) ∧
+        ∀ C, FreePartition C → (∀ e ∈ C, e.2 - e.1 ≤ width a X (cosineSlope X)) →
           K X (cosineSlope X) (B n X) ≤ K X (cosineSlope X) C + τ n) ∧
       ∀ f : ℝ → ℝ, H1Density f →
         (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
         Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
           ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x) ^ 2) ∂sampleLaw f n) atTop
           (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
-  obtain ⟨B, h1, h2⟩ := adaptive_sharp hτ0 hτ
+  obtain ⟨B, h1, h2⟩ := adaptive_sharp ha hτ0 hτ
   refine ⟨B, fun n hn X hX => ?_, fun f h => ⟨(h2 f h).2.1, (h2 f h).2.2⟩⟩
   have := h1 n hn X hX
   rw [slope_eq, width_eq] at this

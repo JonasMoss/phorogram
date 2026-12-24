@@ -31,4 +31,20 @@ The exploration tried $k\in\{3,5,8,12,20\}$, $z\in\{0,1\}$ and $k$ by cross-vali
 
 The slope is [consistent](../../../notes/string-slope.md) for every $f\in H^1[0,1]$ (verified in [Lean](../../../lean/StringSlope.lean)).
 
+### The bound on the bins, and the guard
+
+[flat.py](flat.py), results in [flat.txt](flat.txt): bins of at most $c\,n^{-1/3}$, for `data+1`, $r=\frac12$, and for the same slope with the guard of the theorem. Five densities with flat stretches: `uniform`, `gentle` ($1+0.1(x-\frac12)$), `steps` (three levels joined by ramps), `plateau` (flat, then a ramp on $[0.8,1]$), `bump` (flat with a narrow bump), and five of the old ones. Entries are $n^{2/3}$ times the mean loss, since the oracle's loss is zero for `uniform`. 200 and 60 samples.
+
+| $n=10^4$ | uniform | gentle | steps | plateau | bump |
+|---|---|---|---|---|---|
+| oracle | 0.00 | 0.02 | 0.25 | 0.32 | 0.50 |
+| oracle, $c=1$ | 0.29 | 0.29 | 0.43 | 0.48 | 0.66 |
+| string slope, $c=1$ | 0.33 | 0.30 | 2.03 | 0.83 | 2.73 |
+| string slope, $c=2$ | 0.23 | 0.17 | 4.77 | 1.72 | 8.97 |
+| string slope, $c=12$ | 0.25 | 0.12 | 15.44 | 5.12 | 29.85 |
+| cosine pilot, no bound | 0.19 | 0.19 | 0.92 | 0.90 | 1.18 |
+
+* **Flat stretches next to steep ones are bad for the string slope,** and a loose bound makes it much worse. $c=1$ is the best of the values tried for these three densities, and for the other seven it is at most 0.18 worse than the best of them. The oracle loses up to 0.29 by it, for uniform and almost uniform densities.
+* **The guard is bad for real $n$.** The threshold 1 for $\|\hat s-\hat s_c\|^2$ is small against $\|f'\|^2$, so the guard was active in every sample at $n=10^4$ for seven of the ten densities. The rule then uses a cosine slope with four frequencies. For `laplace` this gives 15 to 109, against 2.1 without the guard. Only for `wave` at $n=10^4$ does the guard help clearly.
+
 Run: `./string_slope wave 10000 4096 100 dat 1` for all settings, then `tab.py` without `main` files.

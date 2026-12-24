@@ -35,7 +35,7 @@ theorem radius_ok {r : ℝ} (hr : 0 < r) : ∀ᶠ n : ℕ in atTop, 0 < n ∧ 1/
     _ = 2*r*n := by rw [← mul_assoc, h3]; ring
 
 /-- **One measurable rule from the taut string.** -/
-theorem adaptive_string {r z : ℝ} (hr : 0 < r) (hz : 0 ≤ z) {k : ℕ → ℕ}
+theorem adaptive_string {a : ℝ} (ha : 1 ≤ a) {r z : ℝ} (hr : 0 < r) (hz : 0 ≤ z) {k : ℕ → ℕ}
     (hk1 : Tendsto (fun n => (k n : ℝ) / Real.log n) atTop atTop)
     (hk2 : Tendsto (fun n => (k n : ℝ)^2 * √(Real.log n / n)) atTop (𝓝 0))
     {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
@@ -45,7 +45,7 @@ theorem adaptive_string {r z : ℝ} (hr : 0 < r) (hz : 0 ≤ z) {k : ℕ → ℕ
       (∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, TautString.Good X →
         IsStringSlope X (r/√n) (k n) z (s n X)) ∧
       (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
-        SlopeFit X (dataWidth X (guard X (s n X))) (guard X (s n X)) (τ n) (B n X)) ∧
+        SlopeFit X (dataWidth a X (guard X (s n X))) (guard X (s n X)) (τ n) (B n X)) ∧
       ∀ f : ℝ → ℝ, H1Density f →
         (∀ n, Measurable fun X => histLoss f X (B n X)) ∧
         (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
@@ -62,18 +62,20 @@ theorem adaptive_string {r z : ℝ} (hr : 0 < r) (hz : 0 ≤ z) {k : ℕ → ℕ
   choose s hs hL hS using key
   have hS' : ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, TautString.Good X →
       IsStringSlope X (r/√n) (k n) z (s n X) := (radius_ok hr).mono fun n hn => hS n hn
-  obtain ⟨B, hB, hf⟩ := guarded_rule hs hL hτ0 hτ
+  obtain ⟨B, hB, hf⟩ := guarded_rule ha hs hL hτ0 hτ
   refine ⟨s, B, hs, hS', hB, fun f h => ⟨(hf f h).1, (hf f h).2 fun η hη => ?_⟩⟩
   refine string_slope_consistent h hz hr hk1 hk2 (hS'.mono fun n hn => ?_) hη
   filter_upwards [sample_regular h n] with X hX
   exact hn X ⟨reg_injective hX.1, hX.1.mem⟩
 
-/-- The rule with the settings of the simulation: r = 1/2, z = 1 and k = n^{1/6}, rounded. -/
-theorem sixth_string : ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (B : ∀ n : ℕ, (Fin n → ℝ) → Bins),
+/-- The rule with the settings of the simulation: r = 1/2, z = 1 and k = n^{1/6}, rounded. With
+a = 12 the bound on the bins is that of the simulation for n < 2^48 (`dataWidth_small`). -/
+theorem sixth_string {a : ℝ} (ha : 1 ≤ a) :
+    ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (B : ∀ n : ℕ, (Fin n → ℝ) → Bins),
     (∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, TautString.Good X →
       IsStringSlope X (1/2/√n) (sixth n) 1 (s n X)) ∧
     (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
-      SlopeFit X (dataWidth X (guard X (s n X))) (guard X (s n X)) (1/((n:ℝ)+1)) (B n X)) ∧
+      SlopeFit X (dataWidth a X (guard X (s n X))) (guard X (s n X)) (1/((n:ℝ)+1)) (B n X)) ∧
     ∀ f : ℝ → ℝ, H1Density f →
       (∀ n, Measurable fun X => histLoss f X (B n X)) ∧
       (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
@@ -88,7 +90,7 @@ theorem sixth_string : ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (B
     calc (n:ℝ)^(2/3:ℝ) * (1/((n:ℝ)+1)) ≤ (n:ℝ)^(2/3:ℝ) * (1/(n:ℝ)) := by gcongr; linarith
       _ = (n:ℝ)^(2/3:ℝ) * (n:ℝ)^(-1:ℝ) := by rw [Real.rpow_neg_one, one_div]
       _ = _ := by rw [← Real.rpow_add hn0]; norm_num
-  obtain ⟨s, B, -, h⟩ := adaptive_string (r := 1/2) (z := 1) (by norm_num) zero_le_one window_ok.1
+  obtain ⟨s, B, -, h⟩ := adaptive_string ha (r := 1/2) (z := 1) (by norm_num) zero_le_one window_ok.1
     window_ok.2 (τ := fun n => 1/((n:ℝ)+1)) (fun n => by positivity) hτ
   exact ⟨s, B, h⟩
 

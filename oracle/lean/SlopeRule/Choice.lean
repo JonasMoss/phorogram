@@ -7,7 +7,7 @@ import Mathlib.Tactic
 
 Let s X x be measurable in (X, x). `exists_measurable_fit`: there is a rule B with countably many
 values and measurable level sets that minimizes, up to τ, the criterion with the slope s X over the
-partitions with bins of length at most `dataWidth X (s X)`. So the loss of its histogram is
+partitions with bins of length at most `dataWidth a X (s X)`. So the loss of its histogram is
 measurable (`fit_measurable`).
 
 By parts, the criterion is a finite sum of masses and of values of the double integral of the slope,
@@ -226,10 +226,10 @@ theorem measurable_capLevel' (hs : Measurable fun p : (Fin n → ℝ) × ℝ => 
     (Nat.measurable_floor.comp (h2.pow_const _))
 
 /-- **A measurable near minimizer**, with the bound on the bins from the sample. -/
-theorem exists_measurable_fit (hn : 1 ≤ n) (hs : Measurable fun p : (Fin n → ℝ) × ℝ => s p.1 p.2)
+theorem exists_measurable_fit {a : ℝ} (ha : 1 ≤ a) (hn : 1 ≤ n) (hs : Measurable fun p : (Fin n → ℝ) × ℝ => s p.1 p.2)
     (hL : ∀ X, MemLp (s X) 2 unitVol) (hτ : 0 < τ) :
     ∃ B : (Fin n → ℝ) → Bins, CountableRule B ∧ ∀ X, (∀ i, X i ∈ Ico (0:ℝ) 1) →
-      SlopeFit X (dataWidth X (s X)) (s X) τ (B X) := by
+      SlopeFit X (dataWidth a X (s X)) (s X) τ (B X) := by
   have hT := cbrt_ge_one hn
   let L := Nat.log 2 ⌊cbrt n⌋₊ + 1
   let l (X : Fin n → ℝ) : Fin L := ⟨capLevel X (s X), Nat.lt_succ_iff.mpr (capLevel_le hn X _)⟩
@@ -237,9 +237,9 @@ theorem exists_measurable_fit (hn : 1 ≤ n) (hs : Measurable fun p : (Fin n →
     have e : {X | l X = j} = (fun X => capLevel X (s X)) ⁻¹' {(j:ℕ)} := by
       ext X; simp [l, Fin.ext_iff]
     rw [e]; exact measurable_capLevel' hs (MeasurableSet.singleton _)
-  have h1 (j : Fin L) := exists_potFit (w := 2 ^ (j:ℕ) * (1 / cbrt n)) hs hL (by positivity)
+  have h1 (j : Fin L) := exists_potFit (w := a * 2 ^ (j:ℕ) * (1 / cbrt n)) hs hL (by positivity)
     ⟨_, (cbrtBins_short hn).mono (le_mul_of_one_le_left (by positivity)
-      (one_le_pow₀ (by norm_num)))⟩ hτ
+      (one_le_mul_of_one_le_of_one_le ha (one_le_pow₀ (by norm_num))))⟩ hτ
   choose b b1 b2 using h1
   refine ⟨fun X => b (l X) X, select_rule b1 hl, fun X hX => ⟨(b2 (l X) X).1, fun C hC => ?_⟩⟩
   rw [slopeCrit_pot hn hX (b2 (l X) X).1.1 (hL X), slopeCrit_pot hn hX hC.1 (hL X)]
@@ -271,13 +271,13 @@ theorem guard_memLp {u : ℝ → ℝ} (hu : MemLp u 2 unitVol) (X : Fin n → �
 /-- **One measurable rule.** For measurable slopes s n that do not depend on f there is a measurable
 rule that minimizes, up to τ n, the criterion with the guarded slope. For every density in H¹[0,1]
 for which s n is consistent in probability, it has the oracle's constant. -/
-theorem guarded_rule {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+theorem guarded_rule {a : ℝ} (ha : 1 ≤ a) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
     (hs : ∀ n, Measurable fun p : (Fin n → ℝ) × ℝ => s n p.1 p.2)
     (hL : ∀ n X, MemLp (s n X) 2 unitVol) {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
     (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :
     ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
       (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
-        SlopeFit X (dataWidth X (guard X (s n X))) (guard X (s n X)) (τ n) (B n X)) ∧
+        SlopeFit X (dataWidth a X (guard X (s n X))) (guard X (s n X)) (τ n) (B n X)) ∧
       ∀ f : ℝ → ℝ, H1Density f →
         (∀ n, Measurable fun X => histLoss f X (B n X)) ∧
         ((∀ η : ℝ, 0 < η → Tendsto (fun n =>
@@ -287,16 +287,16 @@ theorem guarded_rule {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
             (𝓝 (limitRisk f))) := by
   have key (n : ℕ) : ∃ B : (Fin n → ℝ) → Bins, CountableRule B ∧ (1 ≤ n → ∀ X : Fin n → ℝ,
       (∀ i, X i ∈ Ico (0:ℝ) 1) →
-        SlopeFit X (dataWidth X (guard X (s n X))) (guard X (s n X)) (τ n) (B X)) := by
+        SlopeFit X (dataWidth a X (guard X (s n X))) (guard X (s n X)) (τ n) (B X)) := by
     rcases Nat.eq_zero_or_pos n with h0 | hn
     · refine ⟨fun _ => ∅, ⟨(countable_singleton ∅).mono ?_, fun b => .const _⟩, fun h => by omega⟩
       rintro _ ⟨X, rfl⟩; rfl
-    · obtain ⟨B, h1, h2⟩ := exists_measurable_fit hn (guard_joint (hs n))
+    · obtain ⟨B, h1, h2⟩ := exists_measurable_fit ha hn (guard_joint (hs n))
         (fun X => guard_memLp (hL n X) X) (hτ0 n)
       exact ⟨B, h1, fun _ => h2⟩
   choose B hR hB using key
   refine ⟨B, hB, fun f h => ⟨fun n => fit_measurable h (hR n), fun hp => ?_⟩⟩
-  refine guarded_sharp h hL hp hτ (fun n => fit_measurable h (hR n)) ?_
+  refine guarded_sharp ha h hL hp hτ (fun n => fit_measurable h (hR n)) ?_
   filter_upwards [eventually_ge_atTop 1] with n hn
   have hreg := h.dens.reg n
   rw [h.law_ext] at hreg

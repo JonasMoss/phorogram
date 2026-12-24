@@ -66,18 +66,18 @@ theorem taut_slope_consistent (h : H1Density f) (hz : 0 ≤ z) (hr0 : 0 < r0)
   string_slope_consistent h hz hr0 hk1 hk2 (tautSlope_spec h hr0) hη
 
 /-- **Histograms from the slope of the taut string have the oracle's constant.** -/
-theorem string_sharp (h : H1Density f) (hz : 0 ≤ z) (hr0 : 0 < r0)
+theorem string_sharp {a : ℝ} (ha : 1 ≤ a) (h : H1Density f) (hz : 0 ≤ z) (hr0 : 0 < r0)
     (hk1 : Tendsto (fun n => (k n : ℝ) / Real.log n) atTop atTop)
     (hk2 : Tendsto (fun n => (k n : ℝ)^2 * √(Real.log n / n)) atTop (𝓝 0))
     {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
     {B : ∀ n : ℕ, (Fin n → ℝ) → Bins} (hm : ∀ n, Measurable fun X => histLoss f X (B n X))
     (hB : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
-      SlopeFit X (dataWidth X (guard X (tautSlope X (r0/√n) (k n) z)))
+      SlopeFit X (dataWidth a X (guard X (tautSlope X (r0/√n) (k n) z)))
         (guard X (tautSlope X (r0/√n) (k n) z)) (τ n) (B n X)) :
     (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
         (𝓝 (limitRisk f)) :=
-  guarded_sharp h (s := fun n X => tautSlope X (r0/√n) (k n) z)
+  guarded_sharp ha h (s := fun n X => tautSlope X (r0/√n) (k n) z)
     (fun n X => tautSlope_memLp X _ _ _)
     (fun _ hη => taut_slope_consistent h hz hr0 hk1 hk2 hη) hτ hm hB
 

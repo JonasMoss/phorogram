@@ -14,7 +14,8 @@ public import SlopeRule.Choice
 length at most β n^{-1/3} with β large. `slope_sharp_grow`: the exact limit, if β grows slowly.
 `slope_steep`, `slope_flat`: a slope that is wrong by a factor.
 
-`data_cap`: the bound on the bins can be computed from the sample, for any consistent slope.
+`data_cap`: the bound on the bins can be computed from the sample, for any consistent slope, with any
+constant factor a ≥ 1. `dataWidth_small`: for n < 2^48 it is a n^{-1/3}.
 `adaptive_sharp`: one measurable rule has the oracle's constant for every density in H¹[0,1].
 
 `guarded_sharp`: consistency in probability is enough, if the slope is guarded by the cosine slope.

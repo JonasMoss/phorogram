@@ -17,7 +17,7 @@ The Lean proof needs $k/\log n\to\infty$ only. $k=\operatorname{round}(n^{1/6})$
 
 > **Corollary.** Let $\tilde s=\hat s$ if $\int(\hat s-\hat s_c)^2\le1$, and $\tilde s=\hat s_c$ otherwise, where $\hat s_c$ is the cosine slope of [Theorem 2](knot-density-slope.md). Minimize $K_{\tilde s}$ over bins of length at most the bound of Theorem 2, computed with $\tilde s$, up to $o(n^{-2/3})$. The risk has the constant of the oracle.
 
-The guard is needed only because the theorem is in probability and the risk is a mean. It is active with probability tending to zero. The simulated rule has no guard and the fixed bound $12n^{-1/3}$, so the corollary is not about it word for word.
+The guard is needed only because the theorem is in probability and the risk is a mean. It is active with probability tending to zero. The simulated rule has no guard, so the corollary is not about it word for word. Its bound $12n^{-1/3}$ is covered: Theorem 2 allows a constant factor in the bound, and with the factor 12 the two agree for $n<2^{48}$. For real $n$ the guard with the threshold 1 is [much too strict](../sim/slope/duel/README.md#the-bound-on-the-bins-and-the-guard).
 
 ## 2. Notation and one uniform bound
 
@@ -129,7 +129,7 @@ The identity $\mathbb E2^V=m+1$ was also simulated for $m=1,2,5,20,60$: $2.00$, 
 
 `string_slope_consistent` is the theorem for every density in $H^1[0,1]$, every $r>0$ and $z\ge0$, if $k/\log n\to\infty$ and $k^2(\log n/n)^{1/2}\to0$. The definitions are written out in [StringSlopeCheck](../lean/StringSlopeCheck.lean). It is about any taut string of the sample. For large $n$ one exists almost surely. `string_sharp` is the corollary. It assumes that the loss of the chosen histogram is a measurable function of the sample.
 
-**One measurable rule.** `adaptive_string` removes this assumption: for given $r$, $z$ and $k_n$ there is one rule, which does not depend on $f$, whose loss is measurable and whose risk has the oracle's constant for every density in $H^1[0,1]$. `sixth_string` is the case $r=\frac12$, $z=1$, $k=\operatorname{round}(n^{1/6})$. Two steps:
+**One measurable rule.** `adaptive_string` removes this assumption: for given $r$, $z$, $k_n$ and a constant factor $c\ge1$ in the bound on the bins there is one rule, which does not depend on $f$, whose loss is measurable and whose risk has the oracle's constant for every density in $H^1[0,1]$. `sixth_string` is the case $r=\frac12$, $z=1$, $k=\operatorname{round}(n^{1/6})$. Two steps:
 
 * *The slope* (`exists_measurable_slope`). The values of the string at the observations are measurable, since the string is unique. For a fixed order of the sample and a fixed set of observations at which the string has knots, the knots, the windows and $\hat s(x)$ are measurable in $(X,x)$. There are finitely many cases.
 * *The bins* (`guarded_rule`, for any slope that is measurable in $(X,x)$). With $P=\int_0^\cdot\hat s$, $K_{\hat s}(H)$ is $\int H^2-2\int HP$ plus a term without $H$. So it is a finite sum of masses and values of $\int_0^\cdot P$ at the edges, and rounding the edges to a countable set costs as little as one likes. The rule takes the first partition in a list that is good enough.

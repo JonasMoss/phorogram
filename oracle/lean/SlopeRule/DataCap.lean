@@ -31,8 +31,9 @@ def capScore {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
 def capLevel {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℕ :=
   Nat.log 2 ⌊capScore X s ^ (-(1/8):ℝ)⌋₊
 
-/-- The bound on the length of the bins. -/
-def dataWidth {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ := 2 ^ capLevel X s * (1 / cbrt n)
+/-- The bound on the length of the bins, with a constant factor a ≥ 1. -/
+def dataWidth {n : ℕ} (a : ℝ) (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
+  a * 2 ^ capLevel X s * (1 / cbrt n)
 
 /-! ### Comparison on one sample -/
 
@@ -194,6 +195,45 @@ theorem capLevel_le (hn : 1 ≤ n) (X : Fin n → ℝ) (s : ℝ → ℝ) :
   calc b ≤ b ^ 8 := le_self_pow₀ hb (by norm_num)
     _ ≤ √(cbrt n) := h1
     _ ≤ cbrt n := Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
+
+theorem capLevel_root (hn : 1 ≤ n) (X : Fin n → ℝ) (s : ℝ → ℝ) :
+    ((2:ℝ) ^ capLevel X s) ^ 8 ≤ √(cbrt n) := by
+  have hT := cbrt_ge_one hn
+  rcases capLevel_spec hn X s with h0 | h0
+  · rw [h0]; simpa using Real.one_le_sqrt.mpr hT
+  have hS : 0 < √(cbrt n) := by positivity
+  have h1 := (mul_le_mul_of_nonneg_left (capScore_ge X s)
+    (by positivity : 0 ≤ ((2:ℝ) ^ capLevel X s) ^ 8)).trans h0
+  rwa [mul_one_div, div_le_one hS] at h1
+
+/-- For large n the bound is at most 1. -/
+theorem capLevel_le_div {a : ℝ} (hn : 1 ≤ n) (ha : 1 ≤ a) (haT : a ^ 2 ≤ cbrt n) (X : Fin n → ℝ)
+    (s : ℝ → ℝ) : capLevel X s ≤ Nat.log 2 ⌊cbrt n / a⌋₊ := by
+  have hT := cbrt_ge_one hn
+  refine Nat.le_log_of_pow_le (by norm_num) (Nat.le_floor ?_)
+  push_cast
+  have h1 : a ≤ √(cbrt n) := Real.le_sqrt_of_sq_le haT
+  have h2 : (2:ℝ) ^ capLevel X s ≤ √(cbrt n) :=
+    (le_self_pow₀ (one_le_pow₀ (by norm_num)) (by norm_num)).trans (capLevel_root hn X s)
+  rw [le_div_iff₀ (by linarith)]
+  calc _ ≤ √(cbrt n) * √(cbrt n) := by gcongr
+    _ = cbrt n := Real.mul_self_sqrt (by linarith)
+
+/-- For n < 2^48 the bound is a n^{-1/3}. -/
+theorem dataWidth_small (hn : 1 ≤ n) (h : n < 2 ^ 48) (a : ℝ) (X : Fin n → ℝ) (s : ℝ → ℝ) :
+    dataWidth a X s = a * (1 / cbrt n) := by
+  have h0 : capLevel X s = 0 := by
+    by_contra hne
+    have h1 := capLevel_root hn X s
+    have h2 : (2:ℝ) ^ 1 ≤ 2 ^ capLevel X s := pow_le_pow_right₀ (by norm_num) (by omega)
+    have h3 : ((2:ℝ) ^ 1) ^ 8 ≤ √(cbrt n) := (by gcongr : ((2:ℝ) ^ 1) ^ 8 ≤ _).trans h1
+    have h4 : (((2:ℝ) ^ 1) ^ 8) ^ 2 ≤ cbrt n := (Real.le_sqrt' (by positivity)).mp h3
+    have h5 : ((((2:ℝ) ^ 1) ^ 8) ^ 2) ^ 3 ≤ cbrt n ^ 3 := by gcongr
+    rw [← cbrt_cube n] at h5
+    have h6 : (n:ℝ) < 2 ^ 48 := by exact_mod_cast h
+    norm_num at h5 h6
+    linarith
+  rw [dataWidth, h0, pow_zero, mul_one]
 
 /-- What the bound does to the errors that the score sees. -/
 theorem cap_seen {b A S κ Δ x : ℝ} (hb : b = 1 ∨ b ^ 8 * A ≤ 1) (hS : 0 < S) (hA : 1 / S ≤ A)
