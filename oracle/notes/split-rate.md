@@ -120,3 +120,5 @@ So the heuristic range for the exponent is $\frac12$ to $2$. The measured expone
 ## 5. Open
 
 * The order of $C_S-C$ for equally spaced $S$, and for the best $S$ of size $q$.
+
+Each further fraction lowers the constant strictly: see [split-strict.md](split-strict.md).
