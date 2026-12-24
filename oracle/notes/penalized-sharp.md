@@ -256,3 +256,40 @@ With the kinks $P_mdF_n$ itself has a loss of order $n^{-3/4}$, only a factor $n
 | kinks | $10^4$ | 100 | 2.08 | 0.05 | 13.0 | 7 |
 | kinks | $10^5$ | 24 | 1.76 | 0.06 | 26.1 | 8 |
 | kinks | $10^6$ | 6 | 1.44 | 0.04 | 43.3 | 10 |
+
+## 8. Blockwise trends in place of the cosines
+
+*Simulation only. No theorem covers this rule.* Replace $P_m$ in (1) by the projection $\Pi_k$ on functions that are affine on each of $k$ equal blocks, as in the [rule with a bin budget](intrinsic-budget.md), and let the block edges be bin edges. The number $k$ minimizes the unbiased estimate of the risk of $\Pi_kdF_n$, and $\Lambda=4n^{1/3}/(2k)$. There is no bound on the bins.
+
+**The minimizer on a grid can be computed exactly.** The blocks separate. In one block the criterion is $A-Z^2$, where $A$ and $Z$ are sums over the bins ($Z$ is the scaled slope of the histogram). For fixed $s$, $A-2sZ$ is minimized by a shortest path, and the minimum of $A-Z^2$ is among the minimizers for real $s$. Bounds on the convex hull leave about 12 shortest paths per block. The program agreed with the enumeration of all partitions in 302 small problems. Code: [blocks.c](../sim/penalized/blocks.c), [blocks.R](../sim/penalized/blocks.R), [blocks.csv](../sim/penalized/blocks.csv).
+
+Mean loss divided by the mean loss of the oracle, on the same samples. *Cosines* is the rule of Theorem 3. *KDE* is the histogram closest to a reflected Gaussian kernel estimate with the Sheather and Jones bandwidth, which is computed without regard to the edges of $[0,1]$ and may be too small there. *String* is the taut string with $\varepsilon=n^{-1/2}$. *Regular* is the best regular histogram for the sample, chosen with $f$ known. *Edges* is the best histogram with the block edges among its bin edges, also with $f$ known. The last two columns are the losses of $\Pi_kdF_n$ and $P_{\hat m}dF_n$ themselves.
+
+| Density | $n$ | Samples | Trends | Cosines | KDE | String | Regular | Edges | $\Pi_kdF_n$ | $P_{\hat m}dF_n$ |
+|---|---|---|---|---|---|---|---|---|---|---|
+| cosine | $10^3$ | 200 | 2.27 | 1.37 | 2.14 | 3.96 | 2.88 | 1.23 | 2.02 | 0.88 |
+| cosine | $10^4$ | 100 | 2.34 | 1.16 | 2.12 | 3.47 | 3.15 | 1.38 | 1.85 | 0.49 |
+| cosine | $10^5$ | 24 | 1.88 | 1.06 | 2.31 | 3.20 | 3.30 | 1.31 | 1.40 | 0.30 |
+| cosine | $10^6$ | 6 | 1.65 | 1.00 | 2.44 | 2.99 | 3.45 | 1.28 | 1.21 | 0.07 |
+| wave | $10^3$ | 200 | 2.17 | 1.30 | 1.74 | 4.76 | 3.02 | 1.22 | 1.62 | 0.73 |
+| wave | $10^4$ | 100 | 2.42 | 1.09 | 1.67 | 4.20 | 3.40 | 1.31 | 2.04 | 0.38 |
+| wave | $10^5$ | 24 | 2.14 | 1.07 | 1.72 | 3.55 | 3.40 | 1.36 | 1.47 | 0.30 |
+| wave | $10^6$ | 6 | 1.82 | 1.00 | 1.82 | 3.48 | 3.73 | 1.26 | 1.11 | 0.08 |
+| bumps | $10^3$ | 200 | 4.53 | 1.89 | 1.58 | 4.91 | 3.42 | 1.26 | 7.46 | 1.13 |
+| bumps | $10^4$ | 100 | 2.50 | 1.31 | 1.28 | 3.94 | 3.40 | 1.31 | 2.85 | 0.59 |
+| bumps | $10^5$ | 24 | 2.06 | 1.11 | 1.16 | 3.40 | 3.38 | 1.27 | 1.52 | 0.40 |
+| bumps | $10^6$ | 6 | 1.75 | 1.03 | 1.09 | 3.22 | 3.59 | 1.26 | 1.14 | 0.19 |
+| expo | $10^3$ | 200 | 2.23 | 2.44 | 2.50 | 3.95 | 2.91 | 1.28 | 1.81 | 2.08 |
+| expo | $10^4$ | 100 | 1.84 | 1.94 | 2.44 | 3.44 | 2.93 | 1.30 | 1.39 | 1.60 |
+| expo | $10^5$ | 24 | 1.58 | 1.52 | 2.68 | 3.52 | 3.33 | 1.27 | 1.14 | 1.22 |
+| expo | $10^6$ | 6 | 1.30 | 1.60 | 3.03 | 3.62 | 3.58 | 1.18 | 0.65 | 1.20 |
+| kinks | $10^3$ | 200 | 3.63 | 2.74 | 2.00 | 8.24 | 3.42 | 1.50 | 2.77 | 2.00 |
+| kinks | $10^4$ | 100 | 2.43 | 2.08 | 1.59 | 5.36 | 3.29 | 1.36 | 2.08 | 1.67 |
+| kinks | $10^5$ | 24 | 2.27 | 1.76 | 1.41 | 4.67 | 3.29 | 1.35 | 1.61 | 1.38 |
+| kinks | $10^6$ | 6 | 1.34 | 1.44 | 1.30 | 4.74 | 3.60 | 1.16 | 0.62 | 1.03 |
+
+*Wave*: $1+0.8\cos4\pi x$. *Bumps*: a mixture of two normal densities. *Expo*: proportional to $e^{-3x}$. The first two densities favour the cosines, since they are cosines. The standard errors for the trends and the cosines are at most $0.19$ for $n=10^3$ and at most $0.12$ for larger $n$. There are only 6 samples for $n=10^6$.
+
+* The trends are worse than the cosines in 16 of 20 rows. The exceptions are three rows for the exponential density, where the cosines have the wrong slope at the edges, and the kinks with $n=10^6$. For $n=10^4$ and three of the densities, other choices of $k$ and $\Lambda$ made after seeing the loss did not change this much.
+* *Why.* The loss above the oracle's follows the loss of the smooth part. $\Pi_kdF_n$ has $2k$ free coefficients and jumps at the block edges. The forced edges cost $16$ to $50$ percent on their own.
+* The exact computation is not what is missing. For the cosines the algorithm of section 6 is within a few percent of the best criterion found.
