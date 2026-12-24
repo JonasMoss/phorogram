@@ -1,0 +1,107 @@
+# The histogram needs the slope, and the knot density is the slope
+
+*By an AI agent. Proofs on paper, not refereed and not in Lean. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
+
+**Question.** Can the knot density $a=(f'^2/(6f))^{1/3}$ help a rule without a pilot to reach the oracle's constant $C\approx0.22$?
+
+**Answer.** Not as a place to put the knots. That gives $3/(2\cdot6^{1/3})\approx0.83$, which is $3.8\,C$. But the search for the best histogram uses $f$ through $f'$ only, and $f'=\pm\sqrt{6fa^3}$. So the knot density with a sign is what the search needs to know, and a consistent estimate is enough if long bins are excluded. No rate is needed.
+
+Notation: $\varepsilon=n^{-1/3}$, $\Gamma=F_n-F$, $L(H)=\int(H-f)^2$, $H$ has heights $N_I/(n|I|)$, $f\in H^1[0,1]$ is a density. $G_H(x)=F_n(x)-\int_0^xH$, which is zero at the edges.
+
+## 1. The identity
+
+For a function $s$ let
+$$
+K_s(H)=\int H^2-2\int G_H\,s=\sum_I\Big\{\frac{N_I^2}{n^2|I|}+\frac2n\sum_{X_i\in I}s_I\,(X_i-\operatorname{mid}I)\Big\},
+$$
+the second form if $s=s_I$ is constant on each bin. Integration by parts gives $\int Hf=\int f\,dF_n+\int G_Hf'$, so
+$$
+L(H)=K_{f'}(H)+\int f^2-2\int f\,dF_n .\tag{1}
+$$
+The last two terms do not depend on $H$. For any $s$ and $e=s-f'$, up to the same constant,
+$$
+L(H)=K_s(H)+2\int G_H\,e .\tag{2}
+$$
+$K_s$ is additive over bins, so a shortest path finds its minimum. The [intrinsic histogram](intrinsic-histogram.md) minimizes over $H$ and one slope per block together. That a constant may be added to the pilot is in [general-pilots.md](general-pilots.md).
+
+## 2. A consistent slope is enough
+
+> **Theorem 1.** Let $\hat s$ be computed from the same sample, with $\mathbb E\|\hat s-f'\|_2^2\to0$. Let $\widehat H_\beta$ minimize $K_{\hat s}$ over the histograms with bins of length at most $\beta\varepsilon$, up to $o(\varepsilon^2)$. Then
+> $$\lim_{\beta\to\infty}\limsup_{n\to\infty}n^{2/3}\,\mathbb EL(\widehat H_\beta)=C\int(f|f'|)^{2/3}.$$
+
+*Proof.* Let $h$ be a histogram with such bins. By (2) and the choice of $\widehat H_\beta$, $L(\widehat H_\beta)\le L(h)+2\int(G_{\widehat H_\beta}-G_h)e+o(\varepsilon^2)$. For bins of length at most $w=\beta\varepsilon$, on each bin $G_H$ is $\Gamma$ minus its linear interpolation plus the same for $F$. So $\|G_H\|^2\le8\int D_w^2+2w^4\|f'\|^2$, where $D_w(x)$ is the largest $|\Gamma|$ of an interval in $[x-w,x+w]$, and $\mathbb ED_w^2\le C_fw/n$. Hence $\mathbb E\sup_H\|G_H\|^2\le C_f\beta^4\varepsilon^4$ for $\beta\ge1$, and the error has mean at most $C_f\beta^2\varepsilon^2(\mathbb E\|e\|^2)^{1/2}=o(\varepsilon^2)$. Let $h$ be the best histogram whose edges include the ends of $\lceil1/(\beta\varepsilon)\rceil$ equal blocks. Its limit tends to the oracle's as $\beta\to\infty$ by the upper bound for the oracle ([paper](../note/histograms.tex), appendix). The lower bound is the oracle's. $\square$
+
+**Remarks.**
+
+* *Compare with the condition $\|g-f\|=o(n^{-1/3})$ on a pilot $g$.* Here $g=\int\hat s$ may be much worse. The two conditions do not imply each other.
+* *Some bound on the bins is needed.* Let $f'=\alpha\ne0$ on a stretch of length $\eta_n\to0$, let $\hat s=0$ there and $\hat s=f'$ elsewhere. Then $\|\hat s-f'\|^2=\alpha^2\eta_n\to0$. By Jensen $K_{\hat s}$ does not grow when two bins inside the stretch are merged. So there is a minimizer with at most two edges inside, and one of its bins covers a third of the stretch. The loss is at least of order $\alpha^2\eta_n^3$, which is not $O(n^{-2/3})$ if $\eta_n\gg n^{-2/9}$.
+* *In terms of the knot density.* If $\hat q$, $\hat f$ and a sign $\hat\sigma$ are such that $\hat\sigma(6\hat f\hat q^3)^{1/2}\to f'$ in $L^2$, the theorem applies.
+
+**One rule for every $f$, with a pilot of the wrong rate.** $\phi_k=\sqrt2\cos\pi kx$, $c_k=\int f\phi_k$, and $u_k$ is the U-statistic for $c_k^2$. Let $m=\lfloor n^{1/9}\rfloor$, $M=\lfloor n^{3/8}\rfloor$, $\hat s=(P_mdF_n)'$ and
+$$
+\hat\omega^2=\Big(\sum_{m<k\le M}(\pi k)^2u_k\Big)_+,\qquad\hat\beta=\max\{1,(\hat\omega^2+n^{-1/32})^{-1/8}\}.
+$$
+
+> **Theorem 2.** Let $\widehat H$ minimize $K_{\hat s}$ over the histograms with bins of length at most $\hat\beta\varepsilon$, up to a deterministic $o(\varepsilon^2)$. Then $n^{2/3}\,\mathbb EL(\widehat H)\to C\int(f|f'|)^{2/3}$ for every density $f\in H^1[0,1]$.
+
+Here $\hat s$ is the slope of $P_mdF_n$. For a density with kinks the squared error of $P_mdF_n$ is of order $n^{-1/3}$, far above the oracle's $n^{-2/3}$.
+
+*Proof.* Split $e=N-R_1-R_2$: the noise $N$, the part $R_1$ of $f'$ with frequencies in $(m,M]$, and the part $R_2$ above $M$. Let $\omega=\|R_1\|$, so $\omega\to0$.
+
+*High frequencies.* By parts $\int(G_{\widehat H}-G_h)R_2=\int(h-\widehat H)(f-P_Mf)$ up to sign, at most $(\sqrt{L(\widehat H)}+\sqrt{L(h)})\,\|f-P_Mf\|$, and $\|f-P_Mf\|=o(1/M)=o(\varepsilon)$.
+
+*The rest* is at most $(\|G_{\widehat H}\|+\|G_h\|)(\|N\|+\omega)$. As $\hat\beta\ge1$, a sum over dyadic lengths gives $\|G_H\|\le\hat\beta^2\varepsilon^2X$ for all allowed $H$ at once, where $X$ has bounded moments. Also $\mathbb E\|N\|^4\le C(m^3/n)^2$, $m^3/n\le n^{-2/3}$ and $\hat\beta^2\le n^{1/128}$. So $\hat\beta^2\|N\|$ is negligible.
+
+*The estimate $\hat\omega$.* The error of $\sum(\pi k)^2u_k$ has a linear part with variance at most $CM^2\omega^2/n$ and a degenerate part with variance at most $CM^5/n^2=Cn^{-1/8}$. So it is at most $\frac12n^{-1/32}$ outside an event $\mathcal B$ with $\Pr(\mathcal B)\le Cn^{-1/16}$. Outside $\mathcal B$, $\hat\omega^2+n^{-1/32}\ge\omega^2$, hence $\hat\beta^2\omega\le\max(\omega,\sqrt\omega)\to0$, and $\hat\beta$ is at least a deterministic sequence that tends to infinity. So the best histogram that contains the ends of $\lceil1/(T_0\varepsilon)\rceil$ equal blocks is allowed for each fixed $T_0$. Use it as $h$.
+
+*On $\mathcal B$* let $h$ be the regular histogram with $\lceil1/\varepsilon\rceil$ bins. $L(h)/\varepsilon^2$ has a bounded second moment, and the error is at most $\varepsilon^2n^{1/128}X'$ with $X'$ of bounded second moment. By Cauchy and Schwarz $\mathcal B$ contributes at most $C\varepsilon^2n^{1/128-1/32}$.
+
+So $\limsup n^{2/3}\mathbb EL(\widehat H)$ is at most the limit for $h$. Let $T_0\to\infty$. $\square$
+
+This is an existence result. Nothing suggests that these exponents are good for real $n$.
+
+## 3. A wrong slope, and why the taut string loses a factor 3
+
+Let $\hat s=\sigma f'$ and let $H_\sigma$ minimize $K_{\sigma f'}$ over a fixed finite set of partitions.
+
+> **Proposition 3.** On every sample $L(H_\sigma)$ is nonincreasing in $\sigma$ for $\sigma\le1$ and nondecreasing for $\sigma\ge1$. If $f'>0$ and the set contains the partition of the greatest convex minorant of $F_n$ and has edges at points of the graph of $F_n$, then for large $\sigma$ the minimizer $H_\sigma$ is the slope of that minorant, the Grenander estimator.
+
+*Proof.* By (2) $K_{\sigma f'}=L-2(\sigma-1)\int G_Hf'$ up to a constant. Add the two optimality inequalities for $1\le\sigma<\sigma'$: $\int G_Hf'$ is not smaller at $\sigma'$. Put this into the one at $\sigma$: $L$ is not smaller at $\sigma'$. For $\sigma\le1$ the same. For large $\sigma$ the largest $\int G_Hf'$ decides, that is the least $\int F_Hf'$ with $F_H=\int_0^\cdot H$. $F_H$ is a polygon with vertices on the graph of $F_n$, so it is nowhere below the minorant. $\square$
+
+So on a monotone stretch **the taut string is this rule with the right sign and an infinite slope**, and its constant is $G\approx0.664$ ([Kulikov and Lopuhaä](https://arxiv.org/pdf/math/0602244)). What it lacks to be sharp is the size of the slope, that is the knot density.
+
+In the Brownian model a bin of length $w$ has the bias term $(2\sigma-1)w^3/12$ in $K_\sigma$ in place of $w^3/12$. For $\sigma\le\frac12$ nothing stops long bins. Loss divided by that for $\sigma=1$ on the same paths, mesh $1/64$, bins at most $10$ units:
+
+| $\sigma$ | 0.45 | 0.55 | 0.65 | 0.75 | 1 | 1.5 | 3 | 10 | 1000 |
+|---|---|---|---|---|---|---|---|---|---|
+| ratio | 23 | 12 | 4.4 | 2.2 | 1 | 1.7 | 2.5 | 2.7 | 2.7 |
+
+The first two entries depend on the largest bin allowed. The last ones tend to $G/C\approx3.0$ for finer meshes and longer paths: the minorant itself has loss $0.663$ to $0.665$ (standard error up to $0.003$) away from the ends of the path. So **too steep costs at most a factor of about 3, too flat has no bound.** For small errors the excess is about $2.5(\sigma-1)^2$ in units where the oracle has $0.22$.
+
+## 4. How long a stretch the slope needs
+
+The unit of length is $\ell=(f/(nf'^2))^{1/3}$. A nominal knot spacing is $6^{1/3}\ell\approx1.8\,\ell$. A line fitted to a stretch of $A$ units has slope error $\sqrt{12/A^3}$ relative to $f'$. With section 3 this predicts an excess of $30/A^3$, again in units where the oracle has $0.22$. Same model, mesh $1/48$, relative excess over the oracle:
+
+| Stretch $A$ | 6 | 8 | 12 | 16 | 24 |
+|---|---|---|---|---|---|
+| Slope only | 55% | 20% | 6.6% | 2.8% | 1.0% |
+| Line with its level, as target | 57% | 31% | 14% | 7.3% | 3.4% |
+
+The jumps between neighbouring lines cost about $5/A^2$, more than the slopes do. They can be left out. So about 7 nominal knots per fitted slope are enough for 7 percent, if $f$ is straight there.
+
+**A rule that did not work well.** At each $x$ widen a window until its slope is $z$ standard errors from zero. That is a fixed number of nominal knots per window. Ratio of mean loss to the oracle's, standard errors in brackets:
+
+| Density | $n$ | Cosine pilot, $m$ from the data | $z=4$ | $z=6$ | $z=8$ |
+|---|---|---|---|---|---|
+| cosine | $10^3$ | 1.27 (0.05) | 1.67 (0.03) | 1.47 (0.02) | 1.48 (0.02) |
+| cosine | $10^4$ | 1.17 (0.08) | 1.70 (0.05) | 1.44 (0.03) | 1.40 (0.03) |
+| kinks | $10^3$ | 2.04 (0.04) | 2.98 (0.15) | 4.25 (0.22) | 4.32 (0.23) |
+| kinks | $10^4$ | 1.84 (0.04) | 2.08 (0.05) | 2.91 (0.13) | 3.86 (0.18) |
+
+It is worse than the cosine pilot in every row. A likely reason is that windows across a kink or a mode give a slope that is too flat, the expensive direction. The cosine density also favours the cosine pilot. For fixed $z$ the rule is not sharp either.
+
+## 5. Open
+
+1. *A taut string with finite slope.* It gives the signs. Take the size of the slope from its own slopes, smoothed over several bins and rounded up, and minimize $K_{\hat s}$ once more. By Theorem 1 this is sharp if the smoothed slope is consistent. Not tried.
+2. *Is a slope estimate necessary?* The model suggests that a rule is sharp only if it acts as if it knew $f'$ up to $o(1)$ on most of $\{ff'\ne0\}$. Not proved.
+3. *Excess risk.* If the quadratic law holds in the sample, a slope with relative error $r_n$ costs $r_n^2$. For smooth $f$ away from modes that is $n^{-2/5}$, against the bound $n^{-1/15}$ from the triangle inequality with a pilot of risk $n^{-4/5}$. Heuristic.
