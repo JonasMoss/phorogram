@@ -1,6 +1,6 @@
 # The gap between the greatest and the least number of bins
 
-*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/count-gap-referee.md) by a second agent: correct after small repairs. The repairs are made here, and the referee has not reread them.* Lemmas 1 and 2 are proved here in full. Section 4 uses results of the notes below.
+*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/count-gap-referee.md) by a second agent: correct after small repairs. The repairs are made here, and the referee has not reread them. The corollary on visible bins and Proposition 3 were added after the report and are not refereed.* Lemmas 1 and 2 are proved here in full. Section 4 uses results of the notes below.
 
 Continues [normal-limit.md](normal-limit.md) = [NL]. Also used: [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V].
 
@@ -27,6 +27,10 @@ The convergence is joint with $(m^--\mathbb Em^-)/\sqrt n\Rightarrow\sigma G$, w
 
 > **Theorem 2 (uniqueness).** Let $f$ be a density on $[0,1]$ that is strictly monotone, and convex or concave. Let $f\ge c>0$ and $c\le|f'|\le1/c$ almost everywhere. Let the bins partition $[0,1]$. Then for fixed $n$ the minimizer is unique with probability at least $1-C_fn^{-8}$. On this event $m^+=m^-$.
 
+> **Corollary (visible bins).** For a minimizer $H$ let $m^{\rm vis}(H)$ be the number of maximal intervals on which $H$ is constant and positive. This is the number of bins that a plot of $H$ shows. Under the assumptions of Theorem 1
+> $$m^-\le m^{\rm vis}(H)\ \text{ for every }H,\qquad\Bigl\|\sup_H\bigl(m^{\rm vis}(H)-m^-\bigr)\Bigr\|_2=o(\sqrt n),\qquad\frac{m^{\rm vis}(H)-\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G$$
+> for every choice of $H$ among the minimizers. So the Rayleigh terms count edges between bins of equal height, and nothing else. The proof is at the end of [section 4.3](#43-end-of-the-proof).
+
 **Exact equality fails in general.** It is false that $m^+=m^-$ almost surely for every $f$ that is constant on no interval.
 
 > **Example.** Let $f(x)=1+\epsilon\cos2\pi x$ on $[0,1]$ with small $\epsilon>0$, $n=2$, bins that partition $[0,1]$. If each half holds one observation, which has probability $\frac12$, then $m^-=1$ and $m^+=2$.
@@ -34,6 +38,25 @@ The convergence is joint with $(m^--\mathbb Em^-)/\sqrt n\Rightarrow\sigma G$, w
 *Proof.* For adjacent bins of a minimizer (2.3) below gives $|\Delta H|\le2\operatorname{osc}f=4\epsilon$. There are at most $5$ bins and $\int H=1$, so $|H-1|\le C\epsilon$. So for small $\epsilon$ no bin is empty. The candidates are one bin, and $\{0,t,1\}$ with one observation on each side of $t$. By (2.2) the second costs more than the first by $\frac{1}{t(1-t)}(d^2-g^2)$ with $d=\frac12-F(t)$, $g=t-F(t)$. Here $F(t)=t+\frac\epsilon{2\pi}\sin2\pi t$. So $d^2-g^2=(\frac12-t)(d+g)$, where $|g|\le\epsilon|\frac12-t|$ and $d$ is between $(1-\epsilon)(\frac12-t)$ and $(1+\epsilon)(\frac12-t)$. Hence $d^2-g^2\ge(1-2\epsilon)(\frac12-t)^2$. This is positive for $t\ne\frac12$, and at $t=\frac12$ the two losses are equal. $\square$
 
 Here the free knot is a contact in a bin on which $f$ is not monotone. Such bins cost at most $o(\sqrt n)$ in Theorem 1.
+
+The example is one case of this.
+
+> **Proposition 3 (ties without flat pieces).** Let $\psi$ be Lipschitz on $[0,1]$ with $\psi(0)=\psi(1)=0$, and let $\psi(\frac jn)=0$ for some $0<j<n$. Then for small $\kappa>0$, depending on $\psi$ and $n$, the density $f=1+\kappa\psi'$ has $m^-=1$ and $m^+=2$ with positive probability.
+
+* *Symmetry.* If $f$ is symmetric about $\frac12$, then $\psi(\frac12)=0$. So every even $n$ has ties: for a symmetric triangle, a symmetric quadratic and a cosine alike, if they are close enough to uniform. (How close depends on $n$.)
+* *Without symmetry.* For the quadratic density with $\psi(x)=x(x-1)(x-r)$, $r=\frac jq$ rational, every multiple $n$ of $q$ has ties for small $\kappa$. If $r$ is irrational, this kind of tie does not occur.
+
+*Proof.* Let $L\ge1$ be the Lipschitz constant. Let the first $j$ observations lie in $(0,\frac1{2n})$ and the others in $(1-\frac1{2n},1)$. This has positive probability. At a knot $t$ with count $c$ let $e=\frac cn-t$. For a partition let $\Delta e$, $\Delta\psi$ be the increments over a bin of length $h$. Then $H-1=\Delta e/h$, and the loss minus the loss of the single bin is
+$$
+D=\sum\frac{\Delta e\,(\Delta e-2\kappa\Delta\psi)}h .
+$$
+Let $D\le0$. Then $\|H-1\|_2\le2\kappa L$, so $|e|\le2\kappa L$ at all knots. For small $\kappa$ this leaves only the counts $0,j,n$, at places within $2\kappa L$ of $0,\frac jn,1$: another count $c$ occurs only at $t<\frac1{2n}$ or $t>1-\frac1{2n}$, where $|e|\ge\frac1{2n}$, and so does $j$ at such places. An empty bin has $\Delta e=-h$ and $|\Delta\psi|\le Lh$. So its term is at least $\frac12(\Delta e)^2/h$. An occupied bin has $h\ge\frac1{2n}$. As $\psi=0$ at $0,\frac jn,1$, there $|\psi|\le L|e|$ at both ends, and the term is at least $(\Delta e)^2/h-16n\kappa L\max e^2$. There are at most two occupied bins. So
+$$
+D\ge\tfrac12\int(H-1)^2-32n\kappa L\max e^2\ge\bigl(\tfrac12-32n\kappa L\bigr)\max e^2 ,
+$$
+since $e$ is a primitive of $H-1$, up to sign, at the knots. For small $\kappa$ this is positive unless $e=0$ at all knots. So the minimizers are the single bin and $\{0,\frac jn,1\}$, and no others. $\square$
+
+**What can tie.** By Lemma 1 all minimizers share their knots with nonzero force. In Proposition 3 all knots inside $(0,1)$ are stationary. Their places depend on the counts only, not on the sample, and this is why a tie can have positive probability. For non-constant analytic pieces I expect that ties need this, since a knot at an observation would have to satisfy an equation that has probability zero. Such partitions, with no knot at an observation, should be very rare for large $n$. Neither statement is proved here. Theorem 2 covers monotone convex or concave densities that are bounded away from $0$, with $|f'|$ bounded away from $0$ and $\infty$.
 
 **Key idea.** Move one observation. The derivative of the least loss is the force on the knot at this observation. So almost surely all minimizers have the same knots with nonzero force (Lemma 1). Between two such knots every knot is stationary. Then the slopes are nearly rigid: two different stationary solutions would differ by at most $72\,\frac{\operatorname{osc}f}{\inf f}$ times their own difference (Lemma 2). So they are equal where $f$ varies little, and this is the case between neighbouring forced knots.
 
@@ -202,14 +225,32 @@ m^+-m^-=\sum_km^+_{S_k}+O(Z_n+3K). \tag{4.2}
 $$
 By [NL, section 3.3 and 3.4] $(m^+_{S_k}/\sqrt n)_k\Rightarrow(\sqrt{p_k}R_k)_k$ with independent limits, in both models. The squares are uniformly integrable by [V, Lemma 1], used with a higher exponent. So first and second moments converge. In [NL, section 3.4] the normal part comes from the windows, which are asymptotically independent of the data in the flat intervals. This gives the joint statement. $\blacksquare$
 
+*Proof of the corollary.* Merge all adjacent bins of equal height in a minimizer. $H$ does not change. So the new partition $P'$ is a minimizer too, with $m^{\rm vis}(H)$ occupied bins, and $m^{\rm vis}(H)\ge m^-$. On $S_k$ $f$ is a constant $c$. Dropping the knots between the first and the last one in $S_k$ is free. The loss there is $\sum h_i(H_i-c)^2$, and the mean height is kept. So by strict convexity the bins between these knots have equal heights, and $P'$ has at most one such bin. So $P'$ has at most three bins with first observation in $S_k$. The claim for $P'$ and $Q$ gives $m^{\rm vis}(H)-m^-\le Z_n+3K$ for all $H$ at once. The limit is that of $m^-$. $\square$
+
 ## 5. Checks
 
 * **Search for a tie that Lemma 2 forbids.** $f_t(x)=1+t(x^2+\frac x2-\frac7{12})$ on $[0,1]$ with a fixed sample. When $t$ moves, the minimizer changes its type at some values of $t$. There two types tie. Both were found by dynamic programming on a grid of knots in the gaps, then refined by numerical minimization and bisection in $t$. In all 320 ties found ($n=3,6,10$, $0.02\le t\le1.6$) at least one of the two minimizers had a knot with nonzero force that the other does not have. In 271 of them the numbers of knots differ. So ties do occur at special parameters, and Lemma 1 is what gives them probability zero. All these $t$ are outside the range $\operatorname{osc}f<\frac1{72}\inf f$. So this tests more than Lemma 2 claims, and the constant $72$ is probably far from necessary. At $t=0$, the uniform density, the program does find ties with stationary knots only, as it should. This is a numerical check with rounding, not a proof.
 * **The example of section 1** was checked for $\epsilon=0.1$ on 300 samples, on a grid of knots. One bin was optimal in all of them, among them all 160 with one observation in each half.
 
+* **Ties without flat pieces** ([program](../sim/ties/ties.cpp)). Share of samples with $m^+>m^-$, bins on $[0,1]$. The edges lie on a grid of 800 cells for $n=2$ (1000 samples) and 2400 cells for $n=4$ (800) and $n=8$ (500).
+
+| Density | $n=2$ | $n=4$ | $n=8$ |
+|---|---:|---:|---:|
+| Line $1+0.8(x-\frac12)$ | 0 | 0 | 0 |
+| Triangle with peak at $0.37$, zero at the ends | 0 | 0 | 0.004 |
+| Quadratic, $\psi=x(x-1)(x-r)$, $\kappa=0.8$, $r=0.309\ldots$ irrational | 0 | 0 | 0.002 |
+| The same, $r=\frac14$ | 0 | 0.060 | 0.010 |
+| The same, $r=\frac12$ (symmetric) | 0.497 | 0.053 | 0.030 |
+| $6x(1-x)$ (symmetric) | 0.441 | 0.103 | 0.026 |
+| Symmetric triangle, zero at the ends | 0.444 | 0.006 | 0.002 |
+| Symmetric triangle, from $0.8$ to $1.2$ | 0.476 | 0.136 | 0.018 |
+
+  These numbers are rough. The grid makes some false ties and misses some true ones: on 800 cells the last row has $0.065$ at $n=4$. The entries $0.002$ and $0.004$ are one or two samples and may be false. At $n=16$ on 800 cells even the line shows $0.015$, so nothing is reported there.
+
 ## 6. What is open
 
 * **Regular ends without (S)**, for example the tail $1/(x\log^ax)$ with $1<a\le2$. (4.1) gives only $\|\cdot\|_2=O(n^{1/a})$. What is missing concerns shells with a bounded number of expected observations. There are about $n^{1/a}\ge\sqrt n$ of them, and $f$ is not nearly constant between forced knots. Lemma 2 says nothing there. It would be enough to show that ties between different counts have probability zero there too. The [report](../reviews/count-gap-referee.md), section 2, has a proof of this for $1/(x\log^ax)$, every $a>1$, by analytic continuation. Nobody has checked it yet.
 * **Almost sure uniqueness for each $n$** if $f$ is strictly monotone. Lemma 1 reduces it to minimizers that differ only by stationary knots. I have neither a proof nor a counterexample when $\operatorname{osc}f$ is not small. Take bins on $[0,1]$. The loss of a partition with stationary knots only does not change if the observations move a little inside the gaps. So a tie between two such minimizers, if it occurs for some $f$ and one sample, has positive probability for this $f$. I cannot exclude it. For linear densities $1+t(x-\frac12)$, $0<|t|<\frac12$, the report, section 3, has an argument for uniqueness for all but countably many $t$. It is not checked either.
+* **Ties for large $n$.** For tame $f$ that is constant on no interval, does $\Pr(m^+\ne m^-)$ tend to $0$, and how fast? It is expected ([section 1](#1-result)), but Theorem 1 gives $o(\sqrt n)$ only.
 * **A rate.** For general $f$ the proof gives none, because of the bottom of $U$. If $f\ge c$ and $c\le|f'|\le1/c$ on every piece in $[0,1]$, the same proof gives $\|m^+-m^-\|_2\le n^{1/3}\log^Cn$, and all of it comes from the ends of the pieces.
 * **Weakest step.** Section 4.1, which relies on the accounting of cells in [A, section 6]. Lemmas 1 and 2 are self-contained.
