@@ -1,13 +1,14 @@
 # How fast a finer set of split fractions approaches free knots
 
-*By an AI agent. Paper proofs, not refereed, not in Lean. Notation as in [split-constants.md](split-constants.md) and [brownian-constant.md](brownian-constant.md).* The two steps of the lower bound that are easy to get wrong are tested in [check_lower.py](../sim/splitconst/check_lower.py).
+*By an AI agent. Paper proofs, not in Lean. One referee, also an AI agent, has read them and found every proved statement correct ([report](../reviews/split-rate-referee.md)). Its repairs are included. No human has checked them. Notation as in [split-constants.md](split-constants.md) and [brownian-constant.md](brownian-constant.md).* The two steps of the lower bound that are easy to get wrong are tested in [check_lower.py](../sim/splitconst/check_lower.py).
 
 ## 1. Results
 
 $W$ is a Brownian motion on $[0,L]$. A partition $P$ with cells $I$ costs $F(P)=\sum_I\bigl(\frac{|I|^3}{12}+\frac{W(I)^2}{|I|}\bigr)$, and $\frac1L\mathbb E\inf_PF(P)\to C$ over all finite partitions. $K,\kappa$ without further mention are absolute constants that may change between lines.
 
 **Theorem 1 (counting bound).** There is an absolute $\kappa>0$ such that the following holds. Let $A\ge1$, and for each $L$ let $\mathcal T_L$ be a family of partitions of $[0,L]$, fixed before $W$ is seen, with at most $A^N$ members that have $N$ inner knots, for each $N\ge1$. Then
-$$\liminf_{L\to\infty}\frac1L\,\mathbb E\min_{T\in\mathcal T_L}F(T)\ \ge\ C+\frac\kappa{A^2}.$$
+$$\liminf_{L\to\infty}\frac1L\,\mathbb E\inf_{T\in\mathcal T_L}F(T)\ \ge\ C+\frac\kappa{A^2}.$$
+The constant is tiny: the proof gives about $10^{-19}$. So the content is the power of $A$.
 
 **Corollary 2.** For every set $S$ of $q$ split fractions the profile satisfies $P_S\ge C+\kappa/q^2$, with a new absolute $\kappa>0$. So $C_S\ge C+\kappa/q^2$ if $P_S$ is constant, and in all cases
 $$\liminf_n n^{2/3}\,\mathbb EL_n^*\ge\Bigl(C+\frac\kappa{q^2}\Bigr)\int_0^1(f|f'|)^{2/3}\qquad\text{for every fixed }f\in H^1[0,1].$$
@@ -19,7 +20,7 @@ The bound in Lean was $\kappa(q+1)^{-10}$. The same proof covers menus that depe
 **Theorem 3 (upper bound).** Let $\delta\le\frac14$ be the largest gap between neighbours in $S\cup\{0,1\}$. Then
 $$P_S\le C+K\Bigl(\delta\log\frac2\delta\Bigr)^{1/4}.$$
 
-For $q$ equally spaced fractions this gives
+For $q\ge2$ equally spaced fractions $\frac j{q+1}$ the group of split-constants.md contains $\log(q+1)$ and $\log\frac{q+1}q$, so also $\log q$. The ratio of $\log q$ and $\log(q+1)$ is irrational, so the group is dense and $P_S=C_S$ is constant. The two theorems give
 $$\frac\kappa{q^2}\le C_S-C\le K\Bigl(\frac{\log q}q\Bigr)^{1/4},\qquad q\ge3 .$$
 So the price of a finite menu is a power of $q$, up to the logarithm. The simulation has local exponents between $0.8$ and $1$ for $5\le q\le31$. Section 4 says why this need not be the limit.
 
@@ -30,7 +31,7 @@ $$\mathbb E\exp\Bigl(-\frac1\varepsilon\bigl(F(T)-\inf_PF(P)\bigr)\Bigr)\le(K_1\
 
 *Proposition 4 implies Theorem 1.* Let $E(T)=F(T)-\inf F$. Put $\varepsilon=(e^3AK_1)^{-2}$, where $K_1\ge1$, and $\eta=\frac\varepsilon6$. If $T$ has at most $\frac L6$ cells, then $F(T)\ge\frac{L^3}{12(L/6)^2}=3L$, by convexity. By cutting $[0,L]$ into long blocks and the law of large numbers, $\inf F\le(C+1)L\le2L$ with probability tending to 1. Then these $T$ have $E(T)\ge L>\eta L$. The others have $N+1>\frac L6$. By Markov's inequality and Proposition 4
 $$\mathbb P\bigl(\exists T\in\mathcal T_L,\ N>\tfrac L6-1:\ E(T)\le\eta L\bigr)\le\sum_{N>L/6-1}A^Ne^{\eta L/\varepsilon}(K_1\sqrt\varepsilon)^N\le\sum_{N>L/6-1}e^{N+1}e^{-3N}\to0,$$
-since $\frac{\eta L}\varepsilon=\frac L6<N+1$. So $\min_TE(T)\ge\eta L$ with probability tending to 1. $E\ge0$ always, so $\mathbb E\min_TF(T)\ge\mathbb E\inf F+(1-o(1))\eta L$. $\square$
+since $\frac{\eta L}\varepsilon=\frac L6<N+1$. The partition without inner knots is among those with few cells. So $\inf_TE(T)\ge\eta L$ with probability tending to 1. $E\ge0$ always, so $\mathbb E\inf_TF(T)\ge\mathbb E\inf F+(1-o(1))\eta L$. $\square$
 
 **Proof of Proposition 4.** Let $h_1,\dots,h_{N+1}$ be the lengths of the cells of $T$. The path is determined by two independent parts: the increments of $W$ over the cells, and the bridges inside the cells, which are independent of one another. I bound $E(T)$ from below by removing knots, which uses only the increments, and by adding knots, which uses only the bridges.
 
@@ -65,7 +66,7 @@ For the last step note that halving fills the depths: $m_d=2^d$ except at the la
 $$\sum_c\log n_{v(c)}\le\sum_\theta M_\theta\log\frac{N+1}{M_\theta}+K(N+1).$$
 The first sum is $N+1$ times the entropy of the distribution $p_\theta=\frac{M_\theta}{N+1}$ of the levels. By Gibbs' inequality against a geometric distribution an entropy on $\{0,1,2,\dots\}$ is at most $\frac16\sum_\theta\theta p_\theta+\log\frac1{1-e^{-1/6}}$. So $3\sum_c\log n_{v(c)}\le\frac12\sum_ix_i+K(N+1)$. With (4) the exponent in (3) is at most $K(N+1)$, and $K^{N+1}\le K^{2N}$ since $N\ge1$. $\square$
 
-*Test.* On 300 random paths and partitions, with free optima by dynamic programming, (1) and (2) hold and the weights are monotone. Over 4000 random sequences of cells and a search for bad ones, with up to 300 cells, $\bigl(\sum_w\frac12\log^+\hat\beta_w-3\sum x_i\bigr)/(N+1)$ stays below $2.3$.
+*Tests.* On 300 random paths and partitions, with free optima on a mesh by dynamic programming, (1) and a mesh version of (2) hold and the weights are monotone. The quotient $\bigl(\sum_w\frac12\log^+\hat\beta_w-3\sum x_i\bigr)/(N+1)$ stayed below $2.3$ in my runs with up to 300 cells. The referee found $2.36$ for $2^{17}-1$ equal cells with $x_i=0$, and nothing larger. The referee also simulated Proposition 4 for 49 choices of cells and $\varepsilon$. The $N$-th root of the mean was at most $0.75\sqrt\varepsilon$, and between $0.66\sqrt\varepsilon$ and $0.75\sqrt\varepsilon$ for cells of length $\varepsilon^{1/3}$. So $\sqrt\varepsilon$ per knot is sharp for one fixed partition.
 
 ## 3. Proof of Theorem 3
 
@@ -73,13 +74,13 @@ Let $\Lambda=\log\frac2\delta$, $\ell\ge1$ a length to be chosen, and $L$ large.
 
 **Blocks.** While a node is longer than $4\ell$, cut it at the fraction nearest to $\frac12$. It lies in $[\frac14,\frac34]$. This ends with blocks of lengths in $[\ell,4\ell]$ that do not depend on $W$. For a block of length $T$ the mean of the free optimum with both ends forced is at most $CT+K$ (brownian-constant.md, section 1). So the forced ends cost at most $\frac K\ell$ per unit length.
 
-**A good partition of a block.** Let $P_0$ be the optimal partition of the block with knots in a fine finite mesh. As the mesh is refined its mean cost tends to that of the free optimum. By Lemma 3 of [mesh-excess.md](mesh-excess.md), whose proof holds for $\varepsilon=0$, the jump of the slope at an inner knot is at most half the sum of the two adjacent cells. So $\sum_p|\kappa_p|\le T$.
+**A good partition of a block.** Let $P_0$ be the optimal partition of the block with knots in a fine finite mesh that contains the ends of the block. As the mesh is refined its mean cost tends to that of the free optimum. By the first claim of Lemma 3 of [mesh-excess.md](mesh-excess.md), whose proof holds for $\varepsilon=0$, the jump of the slope at an inner knot is at most half the sum of the two adjacent cells. So $\sum_p|\kappa_p|\le T$.
 
-Let $0<\rho\le1$. Go from left to right and merge cells until the length is at least $\rho$, then start again. A last piece shorter than $\rho$ joins the group before it. Call the result $P_\rho$. All cells have length at least $\rho$. Noise does not increase. A group consists of a run of total length below $\rho$ and one cell of length $h$, so its bias grows by at most $\frac14\rho(\rho+h)^2\le\frac12\rho(\rho^2+h^2)$. There are at most $\frac T\rho$ groups, and $h^2\le h+h^3$. The last piece is treated in the same way. So
+Let $0<\rho\le1$. Go from left to right and merge cells until the length is at least $\rho$, then start again. A last piece shorter than $\rho$ joins the group before it. Call the result $P_\rho$. All cells have length at least $\rho$. Noise does not increase. A group consists of a run of total length below $\rho$ and one cell of length $h$, so its bias grows by at most $\frac14\rho(\rho+h)^2\le\frac12\rho(\rho^2+h^2)$. There are at most $\frac T\rho$ groups, and $h^2\le h+h^3$. The last group can contain runs of total length up to $2\rho$ and is treated in the same way. So
 $$F(P_\rho)\le F(P_0)+K\rho\,(T+F(P_0)).\tag{5}$$
 The slope of a group is a weighted mean of the slopes of its cells. Means over consecutive groups do not increase the total variation. So $\sum_p|\kappa_p|\le T$ also holds for $P_\rho$.
 
-**A tree close to it.** Let $\sigma=4\delta\ell$ and suppose $4\sigma\le\rho$. Start with the block as a node. If the node contains a knot $p$ of $P_\rho$ that has not been used, cut at the allowed point $t_p$ nearest to $p$. Since $p$ lies between two neighbours of $S\cup\{0,1\}$ in the coordinates of the node, $|t_p-p|\le\delta\cdot4\ell=\sigma$. Repeat in the children. By induction each node is an interval whose ends are within $\sigma$ of knots of $P_\rho$, and the order of the knots is kept, because $\rho\ge4\sigma$. The final tree has cells $h'$ with $|h'-h|\le2\sigma$.
+**A tree close to it.** Let $\sigma=4\delta\ell$ and suppose $4\sigma\le\rho$. Start with the block as a node. If the node contains a knot $p$ of $P_\rho$ that has not been used, cut at the allowed point $t_p$ nearest to $p$. Since $p$ lies between two neighbours of $S\cup\{0,1\}$ in the coordinates of the node, $|t_p-p|\le\delta\cdot4\ell=\sigma$. Repeat in the children. By induction each node is an interval whose ends are within $\sigma$ of knots of $P_\rho$, and it contains exactly the unused knots between these two. They are at distance at least $3\sigma$ from its ends, so $t_p$ is at least $2\sigma$ inside, and the order of the knots is kept, because $\rho\ge4\sigma$. The final tree has cells $h'$ with $|h'-h|\le2\sigma$.
 
 Let $M$ be the largest $|W(s)-W(t)|$ in the block with $|s-t|\le\sigma$. Then $\mathbb EM^2\le K\sigma\Lambda$, as $\frac{8\ell}\sigma=\frac2\delta$. Put $e_p=W(t_p)-W(p)$, $|e_p|\le M$, with $e=0$ at the ends of the block. A cell with increment $\Delta$ and slope $s=\frac\Delta h$ gets the increment $\Delta+d$, where $d$ is the difference of $e$ at its ends. So
 $$\sum\frac{(\Delta+d)^2}{h'}\le\Bigl(1+\frac{4\sigma}\rho\Bigr)\sum\Bigl(\frac{\Delta^2}h+2sd+\frac{d^2}h\Bigr),\qquad\sum sd=-\sum_p\kappa_pe_p\le MT,\qquad\sum\frac{d^2}h\le\frac T\rho\cdot\frac{4M^2}\rho,$$
@@ -94,9 +95,13 @@ The exponent $\frac14$ is not optimized. A proof with nodes of all sizes, in pla
 
 ## 4. What the true rate might be (heuristic)
 
-The counting bound asks when some tree can have a small excess at all. For a knot between two cells of length about one, a fixed position is within $\varepsilon$ of optimal with probability about $\varepsilon^{3/2}$: the jump of the slope must be below $\sqrt\varepsilon$, and the path must have no zero on either side between distance $\varepsilon$ and distance one. With $q$ positions per node this gives $\varepsilon\approx q^{-2/3}$. But a tree may also use extra cuts that are nearly free. A cut that makes cells of length $\varepsilon^{1/3}$ costs only $\varepsilon$ with probability about $\sqrt\varepsilon$, so for $\varepsilon\gg q^{-2}$ there are many such cuts, and each one gives a new set of positions for the next cut. The factor $\sqrt\varepsilon$ in Proposition 4 is attained by these cells. If the choices they open up are nearly independent, a few extra cuts per knot give an excess close to $q^{-2}$.
+*Without extra cuts the exponent should be $\frac12$.* A typical knot of the free optimum has a jump of the slope of order one. A position near it costs at most $\varepsilon$ more only if the path there is within about $\varepsilon$ of its local extreme. The time spent there is about $\varepsilon^2$. A node offers positions at distance about $\frac1q$, so $\varepsilon\approx q^{-1/2}$. The same holds for a mesh of width $\frac1r$, where $r^{-1/2}$ is the proved order (Theorem 2 of mesh-excess.md).
 
-So the heuristic range for the exponent is $\frac23$ to $2$. The measured exponent near $0.86$ for $q\le31$ lies inside and may still grow with $q$. I do not know the limit.
+The first moment alone is misleading here. A fixed position between two cells of about equal length, of order one, is within $\varepsilon$ of optimal with probability about $\varepsilon^{3/2}$, but rare knots with a jump below $\sqrt\varepsilon$ dominate this number. It would predict $\frac23$, also for the mesh, where that is wrong. An earlier version of this section made this mistake.
+
+*Extra cuts can raise the exponent, at most to 2.* A cut that makes cells of length $\varepsilon^{1/3}$ costs only $\varepsilon$ with probability about $\sqrt\varepsilon$. So for $\varepsilon\gg q^{-2}$ there are many such cuts, and each one gives a new set of positions for the next cut. If these choices are nearly independent, a few extra cuts per knot give an excess close to $q^{-2}$, which is the bound of Corollary 2.
+
+So the heuristic range for the exponent is $\frac12$ to $2$. The measured exponent near $0.86$ for $q\le31$ lies inside. It is above $\frac12$, which suggests that the choice among trees does help, and it may still change with $q$. I do not know the limit.
 
 ## 5. Open
 
