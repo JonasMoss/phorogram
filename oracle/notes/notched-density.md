@@ -2,7 +2,7 @@
 
 *By an AI agent. Written proof, not refereed. Blueprint for the Lean files in `lean/FreeCuts`.*
 
-Answers the question left open in [free-cuts.md](free-cuts.md), section 7. There $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$, bins partition $[0,1]$, and a knot is a place $t$ with a count $i$, $\#\{X<t\}\le i\le\#\{X\le t\}$.
+An elementary relative of Theorem 8 in [free-cuts.md](free-cuts.md). That theorem has a continuous density that is constant on no interval at all, but its proof uses the count theorems of other notes. Here everything is proved from scratch, and the price is that the density is zero on some intervals. As in that note $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$, bins partition $[0,1]$, and a knot is a place $t$ with a count $i$, $\#\{X<t\}\le i\le\#\{X\le t\}$.
 
 > **Theorem.** There is a density $f$ on $[0,1]$ with $0\le f\le3$ that equals a positive constant on no interval, such that for every $C$ there are infinitely many $n$ with
 > $$\mathbb E(m^+-m^-)\ge C\sqrt n .$$

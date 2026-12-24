@@ -1,18 +1,18 @@
 # Free cuts: when the number of bins is ambiguous
 
-*By an AI agent. Written proof, not refereed, not in Lean. Statements marked "expected" or "conjecture" are not proved.*
+*By an AI agent. [Refereed](../reviews/free-cuts-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Theorem 8 and the case $a,b>1$ of Proposition 6(c) are the referee's own and have no second check. Statements marked "expected" or "conjecture" are not proved.*
 
 Continues [count-gap.md](count-gap.md) = [CG], and contains its Proposition 3 as a special case. $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$. This note explains where the difference comes from when $f$ is not constant on any interval, solves the case of densities close to uniform, and works out the Beta family.
 
 ## 1. Results
 
-**Conventions.** $f$ is a density on $[0,1]$, $F$ its distribution function, and bins partition $[0,1]$. A knot at an observation may use the left or the right count. The loss is $\int H^2-2\int Hf$, so $f\notin L^2$ is allowed where minimizers exist. $X_{(1)}<\dots<X_{(n)}$ are the ordered observations.
+**Conventions.** $f$ is a density on $[0,1]$, $F$ its distribution function, and bins partition $[0,1]$. A knot at an observation may use the left or the right count. The loss is $\int H^2-2\int Hf$, so $f\notin L^2$ is allowed. Minimizers always exist on $[0,1]$ (section 2). $X_{(1)}<\dots<X_{(n)}$ are the ordered observations.
 
 **Meetings.** Let $[l,r)$ be a bin with $c$ observations and height $H=\frac c{n(r-l)}$, and let $0<j<c$. If exactly $j$ of the $c$ observations lie to the left of
 $$z=l+\tfrac jc(r-l),$$
 then $z$ is a *meeting*. (If $z$ is an observation, it may be counted on either side.) It is *balanced* if $f$ has the same mean on $[l,z)$ and $[z,r)$.
 
-> **Proposition 1.** A cut inside a bin leaves the histogram unchanged and gives two occupied parts exactly if it is made at a meeting. Let $f$ be continuous off a closed null set. Then almost surely every meeting of every minimizer is balanced.
+> **Proposition 1.** A cut inside a bin leaves the histogram unchanged and gives two occupied parts exactly if it is made at a meeting. Let $f$ be continuous at almost every point, and locally bounded on an open set of full measure. Then almost surely every meeting of every minimizer is balanced.
 
 > **Corollary.** If $f$ is strictly monotone on $(0,1)$, then almost surely no minimizer has a free cut, and no two adjacent occupied bins of a minimizer have the same height. So $m^+\ne m^-$ is possible only if two different histograms are optimal.
 
@@ -35,10 +35,10 @@ So a cut can be redundant only if its point $(\frac in,\psi(\frac in))$ lies on 
 |---|---|
 | Uniform, $\psi=0$ | All |
 | $f$ constant on an interval | All inside it with both neighbours inside |
-| $f$ symmetric about $\frac12$ | The centre, if its neighbours are mirror images |
+| $f$ symmetric about $\frac12$ | The centre, if its neighbours are mirror images, and perhaps others |
 | $f$ strictly monotone, $\psi$ strictly convex or concave | None |
 
-**The uniform density is singular.** It has $m^-=1$ and $m^+=1+|A|$, of order $\sqrt n$. Any small tilt without such coincidences has $m^-=m^+=1+|A|$. In this sense $m^+$ is the stable count.
+**The uniform density is singular.** It has $m^-=1$ and $m^+=1+|A|$, of order $\sqrt n$. Any small tilt without such coincidences has $m^-=m^+=1+|A|$. In this sense $m^+$ is the stable count. (For fixed $n$, with probability tending to $1$.)
 
 > **Theorem 3 (symmetric densities).** Let $n$ be even, $f_\kappa=1+\kappa\psi'$ with $\psi\in C^2[0,1]$, $\psi(0)=\psi(1)=0$ and $\psi(1-x)=-\psi(x)$. Then
 > $$
@@ -46,11 +46,17 @@ So a cut can be redundant only if its point $(\frac in,\psi(\frac in))$ lies on 
 > $$
 > The sum is over all compositions of $\frac n2$. As $n\to\infty$, $P_n\sim\dfrac8{\sqrt{2\pi}(1-\rho)^2}\,n^{-5/2}\approx4.58\,n^{-5/2}$ with $\rho=\sum b_k^2\approx0.1654$.
 
-$P_n$ is the probability that $A$ is symmetric and contains $\frac n2$, that is, that the whole pattern of bin contents is a palindrome with an edge in the middle. $P_2=\frac12$, $P_4=\frac3{16}$, $P_8\approx0.0399$. Equality in the limit is expected if $\psi$ has no other coincidences. Section 6 agrees with it.
+$P_n$ is the probability that $A$ is symmetric and contains $\frac n2$, that is, that the whole pattern of bin contents is a palindrome with an edge in the middle. $P_2=\frac12$, $P_4=\frac3{16}$, $P_8\approx0.0399$. Equality in the limit is expected for most $\psi$. For $\sin2\pi x$ and a cubic it holds numerically for $n=4,6,8$ (section 6).
 
-**How large can the gap be?** For $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$, which is constant on no interval, $(m^-,m^+)$ has exactly the same law as for the uniform density (Proposition 7). So the bound $o(\sqrt n)$ of [CG] for fixed $f$ is not uniform in $f$.
+**How large can the gap be?** (Section 7.) Let $f$ be constant on no interval.
 
-**The Beta family** is in section 5. In short: monotone Beta densities have no free cuts. For the others there is one crossing point $x^*(a,b)\in(0,1)$, and the simplest kind of tie occurs exactly if it is rational with a denominator that divides $n$. Symmetry is the case $x^*=\frac12$.
+| Density | Gap |
+|---|---|
+| $f$ may change with $n$ | As for the uniform density: exactly the same law of $(m^-,m^+)$ for $1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$ |
+| One continuous $f$ with $r$ turning points | At most $r$ free cuts, for every $n$. For generic $f$ also $m^+-m^-\le r$ |
+| One continuous $f$, no other condition | $(m^+-m^-)/\sqrt n\to\infty$ along a sequence of $n$ is possible |
+
+**The Beta family** is in section 5. In short: monotone Beta densities have no free cuts, and the others have at most one, for every $n$. If $a,b>1$, or if $a,b<1$ and $\min f>\frac12$, there is one crossing point $x^*(a,b)\in(0,1)$, and the simplest kind of tie can occur only if it is rational with a denominator that divides $n$. Symmetric densities have $x^*=\frac12$.
 
 ## 2. Proof of Proposition 1
 
@@ -62,7 +68,11 @@ $$
 $$
 $\gamma$ is continuous. If $z$ is not an observation, the cut is allowed for all $t$ near $z$. If $\gamma(z)\ne0$, (2.1) is negative on one side of $z$, against minimality. So $\gamma(z)=0$, and this is balance.
 
-*If $z$ is an observation.* The cut at $z$ gives a second minimizer. It has a knot at an observation that the first one does not have. By [CG, Lemma 1] almost surely all minimizers have the same knots with nonzero force, so the force at $z$ is $0$. (Almost surely all observations are points of continuity.) As both heights are $H$, the force is $-2H$ times the difference of the two means of $f$ [CG, (2.1)]. So the means agree. $\square$
+*If $z$ is an observation.* The cut at $z$ gives a second minimizer. It has a knot at an observation that the first one does not have. By the lemma below almost surely the force at $z$ is $0$. As both heights are $H$, the force is $-2H$ times the difference of the two means of $f$ [CG, (2.1)]. So the means agree. $\square$
+
+> **Lemma 1'.** Let $f$ be as in Proposition 1. Almost surely, if one minimizer has a knot at $X_{(i)}$ with force $\phi\ne0$, then every minimizer has a knot at $X_{(i)}$.
+
+For bounded $f$ this is [CG, Lemma 1]. *Proof.* Almost surely all observations are points of continuity of $f$ in the open set $O$ where $f$ is locally bounded. Let $V(x)$ be the least loss for the ordered sample $x$. An occupied bin with $c$ observations and length $h$ costs $\frac c{nh}(\frac cn-2P(B))$, and $P(B)\to0$ uniformly as $h\to0$. So for small $h$ the cost is at least $\frac{c^2}{2n^2h}$, and otherwise it is bounded below. So occupied bins of minimizers have length bounded below, locally uniformly in $x$. (By compactness this also gives a minimizer for every density on $[0,1]$.) Take a compact neighbourhood $N\subset O$ of the sample. The map $\varphi$ in the proof of [CG, Lemma 1] can be the identity off $N$. Then knots off $N$ do not move, and $P$ of a bin changes by at most $2\sup_Nf\cdot|x-x'|$. So $V$ is Lipschitz near $x$, and the rest is the old proof. $\square$
 
 *Corollary.* If $f$ is strictly monotone, its means on two adjacent intervals differ. So there is no meeting. If two adjacent occupied bins have the same height, merge them. $H$ does not change, so the result is a minimizer, and the old knot is a meeting in it. $\square$
 
@@ -92,7 +102,7 @@ The last step holds because $(I_S\psi)'$ is the orthogonal projection of $\psi'$
 
 Together $\|(I_S\psi)'\|\ge\|(I_A\psi)'\|$. As $S\subset A$, $I_S\psi=I_S(I_A\psi)$, a projection of $I_A\psi$. So $I_S\psi=I_A\psi$, and all corners of $I_A\psi$ are in $S$. There are finitely many sets $S$, so $V\subset S$ for every minimizer and all small $\kappa$. $\square$
 
-*Remark (what decides at the next order).* If $i\in A\setminus S$, the level $\frac in$ is reached inside an occupied bin, and this gives a meeting. By Proposition 1 it is exactly balanced. So a point on a chord only makes a free cut possible. For most $\kappa$ the balance fails at a higher order, and the cut is used.
+*Remark (what decides at the next order).* If $i\in A\setminus S$, the level $\frac in$ is reached inside an occupied bin, and this gives a meeting. By Proposition 1 it is exactly balanced. So a point on a chord only makes a free cut possible. Whether the balance holds is decided at a higher order. For analytic $\psi$ it holds for all small $\kappa$ or for none (section 6).
 
 ## 4. Proof of Theorem 3
 
@@ -100,7 +110,7 @@ Together $\|(I_S\psi)'\|\ge\|(I_A\psi)'\|$. As $S\subset A$, $I_S\psi=I_S(I_A\ps
 $$
 \Pr(A=\{s_1,\dots,s_{r-1}\})=\frac1{u_n}\prod_{i=1}^rb_{k_i} . \tag{4.1}
 $$
-*Proof.* The numbers $N_i$ of $U$ in $[\frac{i-1}n,\frac in)$ are multinomial, that is, independent Poisson(1) variables given that their sum is $n$, an event of probability $u_n$. So $i\in A$ exactly if the walk $\sum(N_i-1)$ is at $0$ at time $i$. The excursions are independent, and the first return to $0$ is at time $k$ with probability $b_k$. For this probability let $c_k$ be the first return probability. Then $1-1/\sum_{k\ge0}u_kx^k=\sum c_kx^k$, and with the tree function $T(x)=\sum\frac{k^{k-1}}{k!}x^k$ we have $\sum\frac{k^k}{k!}x^k=\frac1{1-T(x)}$. So $\sum c_kx^k=T(x/e)$ and $c_k=b_k$. $\square$
+*Proof.* The numbers $N_i$ of $U$ in $[\frac{i-1}n,\frac in)$ are multinomial, that is, independent Poisson(1) variables given that their sum is $n$, an event of probability $u_n$. So $i\in A$ exactly if the walk $\sum(N_i-1)$ is at $0$ at time $i$. The excursions are independent, and the first return to $0$ is at time $k$ with probability $b_k$. To see this, let $c_k$ be the first return probability. Then $1-1/\sum_{k\ge0}u_kx^k=\sum c_kx^k$, and with the tree function $T(x)=\sum\frac{k^{k-1}}{k!}x^k$ we have $\sum\frac{k^k}{k!}x^k=\frac1{1-T(x)}$. So $\sum c_kx^k=T(x/e)$ and $c_k=b_k$. $\square$
 
 So the probability that $A=n-A$ and $\frac n2\in A$ is $P_n$.
 
@@ -112,13 +122,15 @@ So the probability that $A=n-A$ and $\frac n2\in A$ is $P_n$.
 
 *Symmetry.* The reflection $x\mapsto1-x$, $i\mapsto n-i$ maps partitions with counts $A$ to such partitions and keeps the loss, as $f_\kappa$ is symmetric. Both are allowed by the sample for small $\kappa$, by the definition of $A$. So the minimizer is symmetric, and its knot with count $\frac n2$ is at $\frac12$. The two bins next to it are mirror images. So they have the same height and can be merged for free. So $m^-<m^+$. $\square$
 
-**The size of $P_n$.** Let $v_m=\sum\prod b_{k_i}^2$ over the compositions of $m$. $b_k^2\sim\frac1{2\pi}k^{-3}$ and $\rho=\sum b_k^2<1$. For such sequences $v_m\sim b_m^2/(1-\rho)^2$ (Chover, Ney and Wainger 1973, quoted from memory). With $m=\frac n2$ and $u_n\sim(2\pi n)^{-1/2}$ this gives the claim. $\square$
+**The size of $P_n$.** Let $v_m=\sum\prod b_{k_i}^2$ over the compositions of $m$. $b_k^2\sim\frac1{2\pi}k^{-3}$ and $\rho=\sum b_k^2<1$. Let $a_k=b_k^2$ with convolution powers $a^{*r}$. One of $r$ parts of $m$ is at least $\frac mr$, so $a_m^{*r}\le Cr^4\rho^{r-1}a_m$. For fixed $r$ $a_m^{*r}/a_m\to r\rho^{r-1}$, since all parts but one stay bounded. By dominated convergence $v_m/a_m\to\sum_rr\rho^{r-1}=(1-\rho)^{-2}$. With $m=\frac n2$ and $u_n\sim(2\pi n)^{-1/2}$ this gives the claim. $\square$
 
 ## 5. The Beta family
 
 $f=f_{a,b}$ is the density of Beta$(a,b)$, $f'/f=\frac{a-1}x-\frac{b-1}{1-x}$.
 
 **Monotone: $a\le1\le b$ or $b\le1\le a$, not both $1$.** $f$ is strictly monotone. By the corollary of Proposition 1 there is no free cut, for any $n$.
+
+**All others, $(a,b)\ne(1,1)$.** $f$ has one turning point. By Theorem 7' below there is at most one free cut, for any $n$.
 
 **One occupied bin.** Let all $n$ observations be in one bin $[l,r)$, with empty bins outside it. The loss is $\frac{1-2P[l,r]}{r-l}$. Its best choice does not depend on $n$.
 
@@ -129,11 +141,11 @@ $f=f_{a,b}$ is the density of Beta$(a,b)$, $f'/f=\frac{a-1}x-\frac{b-1}{1-x}$.
 *Proof.* The best interval maximizes $(2P-1)/(r-l)$. If the maximum is $M$, then $\int_l^r(2f-M)\le1$ for all intervals, with equality for the best ones. For (a) $\int(2f-M)_+$ falls strictly and continuously from $2$ at $M=0$ to $0$. So there is one $M$ with value $1$. $f$ is unimodal, so $\{2f>M\}$ is an interval, and up to its ends it is the only set on which $\int(2f-M)$ is maximal. $f=0$ at $0$ and $1$. For (b) $\int_l^r(2f-1)<\int_0^1(2f-1)=1$ for all other intervals.
 (c) $f-\bar f$ has the signs $-,+,-$ on $[l,r]$ in (a), since $f=\frac M2=\bar f-\frac H2$ at the ends, and $+,-,+$ in (b). So $\gamma(t)=F(t)-F(l)-(t-l)\bar f$, which is $0$ at both ends, has exactly one zero inside, and there $\gamma'=f-\bar f\ne0$. In (a) $M$, $l$, $r$ are analytic by the implicit function theorem, as $f'\ne0$ at $l$ and $r$. $\square$
 
-> **Proposition 5.** In the cases of Lemma 4 let the best one-bin partition be optimal for a sample whose observations are all inside $(l,r)$. It has a free cut exactly if $x^*=\frac jn$ for some $j$ and exactly $j$ observations lie to the left of $l+x^*(r-l)$.
+> **Proposition 5.** In the cases of Lemma 4 let the best one-bin partition be optimal for a sample whose observations are all inside $(l,r)$. Almost surely it has a free cut exactly if $x^*=\frac jn$ for some $j$ and exactly $j$ observations lie to the left of $l+x^*(r-l)$.
 
 *Proof.* Proposition 1: a free cut is a balanced meeting, $\gamma(z)=0$ with $z=l+\frac jn(r-l)$. $\square$
 
-So ties of this kind need a rational $x^*$, $x^*=\frac pq$ in lowest terms with $q$ dividing $n$.
+So ties of this kind need a rational $x^*$, $x^*=\frac pq$ in lowest terms with $q$ dividing $n$. The converse needs a sample for which the one-bin partition is optimal. Numerically such samples exist for all pairs tried ([report](../reviews/free-cuts-referee.md), finding 2). Near $(1,1)$ this is Proposition 6(c).
 
 **Near $(1,1)$.** Let $a=1+\kappa\alpha$, $b=1+\kappa\beta$. Then $f=1+\kappa(\psi'+r_\kappa)$, $r_\kappa\to0$ in $L^2$, with
 $$
@@ -144,7 +156,7 @@ $$
 > **Proposition 6.** Fix $n$ and let $\kappa\to0$.
 > (a) $\Pr(m^+=1+|A|)\to1$ for every direction $(\alpha,\beta)\ne0$, and also if $(a,b)\to(1,1)$ in any other way.
 > (b) $\Pr(m^-=m^+)\to1$ for all directions but finitely many ratios $\alpha/\beta>0$.
-> (c) Let $0<j<n$, and let $(a,b)\to(1,1)$ with $a,b<1$ and $x^*(a,b)=\frac jn$. Then $\liminf\Pr(m^+\ne m^-)\ge\dfrac{b_jb_{n-j}}{u_n}$.
+> (c) Let $0<j<n$, and let $(a,b)\to(1,1)$ with $a,b<1$, or with $a,b>1$, and $x^*(a,b)=\frac jn$. Then $\liminf\Pr(m^+\ne m^-)\ge\dfrac{b_jb_{n-j}}{u_n}$.
 
 *Proof.* (a) $f_{a,b}\to1$ in $L^2$.
 (b) $x\log x$ is strictly convex, $(1-x)\log(1-x)$ too. Three points of the graph of $\psi$ at $i<j<k$ are on a line exactly if $\alpha c_1=\beta c_2$, where $c_1,c_2>0$ are the distances of the two convex functions from their chords at $j$. So each triple excludes one positive ratio, and if $\alpha\beta\le0$ none is excluded.
@@ -152,13 +164,13 @@ $$
 $$
 (t-z)^2\Bigl(1+\frac{2\gamma(t)}{t-z}\Bigr),\qquad\frac{\gamma(t)}{t-z}=\frac{\gamma(t)-\gamma(z)}{t-z}\ge\min f-1>-\tfrac12 .
 $$
-So it is at least $0$, and $\{0,1\}$ is a minimizer. So $m^-=1$. $\square$
+So it is at least $0$, and $\{0,1\}$ is a minimizer. So $m^-=1$. The proof for $a,b>1$, where empty strips at the ends must be handled, is in section 2 of the [report](../reviews/free-cuts-referee.md). $\square$
 
 For fixed $x=\frac jn$ the curve $x^*=x$ leaves $(1,1)$ in the direction
 $$
 \frac\alpha\beta=\frac{(1-x)\log(1-x)}{x\log x},
 $$
-which increases from $0$ to $\infty$, and is $1$ for $x=\frac12$ and $0.6226$ for $x=\frac14$. (For $a,b>1$ this is expected. The empty strips at the ends are extremely thin near $(1,1)$.)
+which increases from $0$ to $\infty$, and is $1$ for $x=\frac12$ and $0.6226$ for $x=\frac14$. ($F_{a,b}(x)-x$ is analytic near $(1,1)$ with gradient $(x\log x,-(1-x)\log(1-x))\ne0$. For $a,b>1$ see the report.)
 
 **Almost every Beta density (expected).** Longer patterns of bins without a knot at an observation give more equations in $(a,b)$, but only countably many, and patterns with a knot at an observation should have a balanced meeting with probability zero. So $m^+=m^-$ almost surely, for all $n$, is expected for almost every $(a,b)$. This is not proved. It would also need that two different histograms do not tie.
 
@@ -182,20 +194,24 @@ Programs: [tilt.cpp](../sim/ties/tilt.cpp) and [beta.cpp](../sim/ties/beta.cpp).
 | Density | $n=2$ | $n=4$ | $n=6$ | $n=8$ |
 |---|---:|---:|---:|---:|
 | $P_n$ | 0.5000 | 0.1875 | 0.0810 | 0.0399 |
-| $\psi=x(x-1)(x-\frac12)$, $\kappa=0.01$ | 0.499 | 0.188 | see below | see below |
-| $\psi=\frac{\sin2\pi x}{2\pi}$, $\kappa=0.003$ | | | | 0.040 |
+| $\psi=x(x-1)(x-\frac12)$, $\kappa=0.01$ | 0.499 | 0.188 | not usable | not usable |
+| $\psi=\frac{\sin2\pi x}{2\pi}$ and the cubic, exact patterns, $\kappa=0.01$ | | 0.1875 | 0.0810 | 0.0399 |
 | Beta$(0.98,0.98)$ | 0.503 | 0.185 | 0.076 | 0.045 |
 | Beta$(0.8,0.8)$ | 0.500 | 0.142 | 0.046 | 0.018 |
 | Beta$(2,2)$ | 0.449 | 0.099 | 0.023 | 0.006 |
 | Beta$(5,5)$ | 0.399 | 0.076 | 0.018 | 0.005 |
 
-For the cubic $\psi$ many triples $\frac in$ are on a line for $n=6$ and $8$. Then the program cannot separate exact ties from differences of a higher order in $\kappa$. It gave $0.132$ and between $0.048$ and $0.125$. These values are not evidence for or against equality.
+*Samples cannot test equality for $n\ge6$.* The centre is on a chord as soon as its two neighbours in $A$ are mirror images, also if the rest of $A$ is not symmetric. Then the two losses differ only at order $\kappa^6$, which is below double precision. (An earlier version gave $0.040$ for the sine at $n=8$. That was an accident of the grid.)
+
+*Exact patterns.* Let $\psi$ be analytic. For a set $A$ let $\lambda_A(\kappa)$ be the least loss with the counts $A$ at places near $\frac in$. It is analytic near $0$. So for small $\kappa$ there is a tie on $A$ exactly if $\lambda_{A\setminus\{i\}}\equiv\lambda_A$ for some $i$. So the limit of $\Pr(m^+\ne m^-)$ exists, and it is the sum of (4.1) over these $A$. The referee computed all differences with 50 digits at $\kappa=0.01$. They vanish exactly for the palindromes that contain $\frac n2$, for the sine and for the cubic. This is numerical evidence for equality, not a proof.
+
+*Beta$(a,a)$ with $a\uparrow1$.* Theorem 3 holds there too, although $\psi\notin C^2[0,1]$: $f\ge1-o(1)$ excludes empty bins, and $(F-x)/\kappa$ converges in $C^2$ on compact subsets of $(0,1)$.
 
 **Beta densities that are not symmetric.** 10,000 samples each. The parameters $b$ in the first five rows were found by solving $x^*(a,b)=\frac14$.
 
 | Density | $x^*$ | $n=4$ | $n=8$ |
 |---|---|---:|---:|
-| Limit in Proposition 6(c) | $\frac14$ | 0.1406 | 0.0260 |
+| Lower bound in Proposition 6(c) | $\frac14$ | 0.1406 | 0.0260 |
 | Beta$(0.99,0.9840)$ | $\frac14$ | 0.131 | 0.025 |
 | Beta$(0.95,0.9207)$ | $\frac14$ | 0.114 | 0.016 |
 | Beta$(0.8,0.6970)$ | $\frac14$ | 0.064 | 0.0033 |
@@ -226,16 +242,27 @@ So $H=1$ is the only optimal histogram. The knots that it allows are the points 
 
 The same proof works for $1+g$, where $g$ has period $\frac1n$, mean zero and $|g|\le\kappa<\frac12$. Each $f_n$ is tame and constant on no interval. The density moves with $n$, so this does not contradict [CG].
 
-**For one fixed $f$ (not proved).**
+**One fixed $f$ with turning points.**
 
-* *Tame.* On a piece where $f$ is strictly monotone there are no free cuts (Proposition 1, applied inside the piece). A bin that contains exactly one turning point has at most one: on such a bin $f-\bar f$ changes sign at most twice, so $F$ meets its chord at most once inside. So for tame $f$ that is constant on no interval the number of free cuts is bounded by a number that depends on $f$ only. What remains is ties between different histograms. If these have probability zero, the true size of $m^+-m^-$ is $O(1)$.
-* *Not tame.* Let $K\subset[0,1]$ be a fat Cantor set, $f=1$ on $K$, and in each gap of $K$ let $f-1$ be a small bump with mean zero that is constant on no interval. Then $F(x)=x$ on $K$, though $f$ is constant on no interval. A meeting $z\in K$ of a bin with both ends in $K$ is exactly balanced. If the bumps get small fast enough, I expect order $\sqrt n$ for this fixed $f$, at least along a sequence of $n$. So $o(\sqrt n)$ should fail without some regularity, and tameness is not only for convenience.
+> **Theorem 7'.** Let $f$ be continuous on $(0,1)$ and strictly monotone between $r$ turning points. Then almost surely every minimizer has at most $r$ free cuts, for every $n$.
+
+*Proof.* Merge equal neighbours. On a bin that contains $p$ turning points $f-\bar f$ changes sign at most $p+1$ times. Between two neighbouring zeros of $\gamma$ (ends included) there is a sign change. So $\gamma$ has at most $p$ zeros inside, and by Proposition 1 all meetings are zeros of $\gamma$. Sum over the bins. $\square$
+
+*Two different histograms can still tie.* For generic $f$ they do not. By [cantor-densities.md](cantor-densities.md), Lemma 2, for $f_\theta=f+\sum\theta_i\varphi_i$ and almost every $\theta$ the optimal histogram is almost surely unique for all $n$. Choose the $\varphi_i$ so that $f_\theta$ has as many turning points as $f$. Then $m^+-m^-\le r$ for all $n$.
+
+**One fixed $f$ without such a condition.**
+
+> **Theorem 8.** There is a continuous density $f$ on $[0,1]$ with $\frac12\le f\le\frac32$ that is constant on no interval, such that $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$.
+
+So $o(\sqrt n)$ in [CG] needs some regularity of $f$. *Idea.* Start with $f=1$. Choose $n_1$, then cut small gaps into $[0,1]$ and change $f$ there without changing the mass of any gap. The loss depends on $F$ at the knots only. If the gaps avoid the places where knots and free cuts for $n_1$ can be, nothing changes for $n_1$. Then choose $n_2$, and so on. In the limit $f=1$ on a fat Cantor set, and $F(x)=x$ there. The proof is in section 3 of the [report](../reviews/free-cuts-referee.md).
+
+A second construction, with an elementary proof written for Lean, is in [notched-density.md](notched-density.md). That density is zero on some intervals.
 
 ## 8. The critical window (conjecture)
 
-How small must the tilt be? Compare the cost $\kappa^2$ of ignoring the slope with the noise $\frac1n$. This gives $\kappa=\lambda/\sqrt n$. Let $\mathcal B$ be a Brownian bridge. Among the closed sets $K\ni0,1$ let $u$ be equal to $\mathcal B+\lambda\psi$ on $K$, affine off $K$, and such that $\int(u'-\lambda\psi')^2$ is least.
+How small must the tilt be? Compare the cost $\kappa^2$ of ignoring the slope with the noise $\frac1n$. This gives $\kappa=\lambda/\sqrt n$. Let $\mathcal B$ be a Brownian bridge. Among the closed sets $K\ni0,1$ let $u\in H^1$ be equal to $\mathcal B+\lambda\psi$ on $K$, affine off $K$, and such that $\int(u'-\lambda\psi')^2$ is least.
 
-> **Conjecture.** For $f=1+\frac\lambda{\sqrt n}\psi'$ without points on a chord, both $m^\pm/\sqrt n$ converge in law to the local time at $0$ of $\mathcal B+\lambda\psi-u$, suitably normalized. For $\lambda\to0$ this is the Rayleigh law of the uniform density. For $\lambda\to\infty$ its mean grows like $\lambda^{1/3}$, and its fluctuations become normal with variance $v\approx0.375$.
+> **Conjecture.** Let $\psi$ be affine on no interval, and $f=1+\frac\lambda{\sqrt n}\psi'$. Then $u$ is unique, and both $m^\pm/\sqrt n$ converge in law to the occupation density $\lim_{\epsilon\to0}\frac1{2\epsilon}|\{t:|\mathcal B+\lambda\psi-u|<\epsilon\}|$. For $\lambda\to0$ this is the Rayleigh law of the uniform density. For $\lambda\to\infty$ its mean grows like $\lambda^{1/3}$, and its fluctuations become normal with variance $v\approx0.375$.
 
 For a line, $\psi=\frac{x(x-1)}2$, $n=400$, 400 samples, counted by the meetings of the fitted curve with the empirical distribution function (for monotone $f$ all meetings are knots):
 
@@ -249,8 +276,7 @@ The standard errors of the means are about $0.03$. The Rayleigh law has mean $1.
 ## 9. What is open
 
 * Equality in Theorem 3 for a given $\psi$, for example $\sin2\pi x$, and for all $n$.
-* Proposition 6(c) for $a,b>1$.
 * Whether two different histograms can tie with positive probability if $f$ is strictly monotone. (See [CG, section 6].)
 * $\Pr(m^+\ne m^-)\to0$ as $n\to\infty$ for a fixed tame density that is constant on no interval.
-* The fixed density on a Cantor set in section 7.
+* Theorem 8 for a given fat Cantor set with small changes of $f$ in its gaps, and for all large $n$ and not only a sequence.
 * The conjecture of section 8.

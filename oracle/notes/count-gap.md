@@ -1,6 +1,6 @@
 # The gap between the greatest and the least number of bins
 
-*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/count-gap-referee.md) by a second agent: correct after small repairs. The repairs are made here, and the referee has not reread them. The corollary on visible bins and Proposition 3 were added after the report and are not refereed.* Lemmas 1 and 2 are proved here in full. Section 4 uses results of the notes below.
+*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/count-gap-referee.md) by a second agent: correct after small repairs. The repairs are made here, and the referee has not reread them. The corollary on visible bins and Proposition 3 were added later and [checked](../reviews/free-cuts-referee.md) by another agent: correct.* Lemmas 1 and 2 are proved here in full. Section 4 uses results of the notes below.
 
 Continues [normal-limit.md](normal-limit.md) = [NL]. Also used: [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V].
 
