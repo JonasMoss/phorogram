@@ -58,7 +58,7 @@ Here $\hat s$ is the slope of $P_mdF_n$. For a density with kinks the squared er
 
 So $\limsup n^{2/3}\mathbb EL(\widehat H)$ is at most the limit for $h$. Let $T_0\to\infty$. $\square$
 
-This is an existence result. Nothing suggests that these exponents are good for real $n$.
+This is an existence result, and the rule is bad for real $n$. On [eight densities](../sim/slope/duel/README.md) its loss is 1.1 to 14 times the oracle's at $n=10^5$, about four times on average, no better than the taut string. Choosing the pilot by the error of its slope, or making its slope 15% steeper, does not help on average either. An ordinary cross-validated spline or cosine pilot gives 1.26 on average.
 
 ## 3. A wrong slope, and why the taut string loses a factor 3
 
