@@ -1,21 +1,23 @@
 # The number of bins for tame densities
 
-*By an AI agent. Written proof, given the refereed results quoted below. Not refereed yet, not in Lean.*
+*By an AI agent. Written proof, given the results quoted below. [Refereed](../reviews/normal-limit-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Section 2.3 was added after the report. Not in Lean.*
 
 Puts together [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V] and [variance-h1.md](variance-h1.md) = [H1].
 
 ## 1. The theorem
 
-**Tame densities.** A density is *tame* if it is definable in an o-minimal expansion of the field of real numbers. In plain words: it is given by a formula, with finitely many case distinctions, built from arithmetic, powers, $\exp$, $\log$, analytic functions on compact intervals, and integrals $\int_0^x$ of such functions. ([Section 2](#2-what-is-tame) has the references and what is not tame.)
+**Tame densities.** Fix an o-minimal expansion $\mathcal R$ of the field of real numbers. A density is *tame* if it is definable in $\mathcal R$. The standard choice is the Pfaffian closure of the real field with $\exp$ and all analytic functions on compact boxes. The theorem holds for every $\mathcal R$.
+
+For example, $f$ is tame for the standard choice if it is given by a formula built in finitely many steps from arithmetic, real powers, $\exp$, $\log$, analytic functions restricted to a compact interval, integrals $\int_0^x$ of functions already built, and case distinctions by equations and inequalities between such functions. ($\sin$ on a bounded interval is allowed, $\sin$ on $\mathbb R$ is not.) Implicit functions and more are allowed too. [Section 2](#2-what-is-tame) has the references.
 
 $m^-\le m^+$ are the least and the greatest number of occupied bins of the oracle histogram.
 
-> **Theorem 1.** Let $X$ have a bounded tame density $f$. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant and positive, so that $P\{f'(X)=0\}=p_1+\dots+p_K$. Then
+> **Theorem 1.** Let $X$ have a density $f$ that is bounded and tame. Change $f$ at finitely many points so that it is right-continuous, and let $p_1,\dots,p_K$ be the probabilities of the maximal intervals on which $f$ is constant and positive, so that $P\{f'(X)=0\}=p_1+\dots+p_K$. Then
 > $$\frac{m^--\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G,\qquad \frac{m^+-\mathbb Em^+}{\sqrt n}\Rightarrow\sigma G+\sum_{k=1}^K\sqrt{p_k}\,\bigl(R_k-\sqrt{\pi/2}\bigr),\qquad \sigma^2=v\,P\{f'(X)\ne0\}.$$
 > Here $G$ is standard normal, the $R_k$ are standard Rayleigh, all are independent, and $v>0$ is the same number for all $f$. The variances converge too:
 > $$\frac{\operatorname{Var}m^-}n\to v\,P\{f'(X)\ne0\},\qquad \frac{\operatorname{Var}m^+}n\to v\,P\{f'(X)\ne0\}+\Bigl(2-\frac\pi2\Bigr)P\{f'(X)=0\}.$$
 
-* **There are no exceptions and no condition on the tails.** The support may be bounded, a half-line or the line. The bins may partition the support or a larger interval.
+* **There are no exceptions and no condition on the tails.** The support may be bounded, a half-line or the line. The bins may partition the smallest interval that contains the support, or a larger interval.
 * The uniform density has $\sigma=0$ and one Rayleigh term. A step density has several. The normal density has only the normal term.
 * If $f$ is constant on no interval, both limits are $N(0,v)$.
 
@@ -24,7 +26,7 @@ The proof uses only the shape of $f$, and gives this.
 > **Theorem 2.** The conclusion of Theorem 1 holds for every bounded density $f$ on an interval $I$ such that $I$ is a finite union of intervals on each of which $f$ is convex or concave, and such that at each infinite end of $I$ one of these holds:
 >
 > * *light:* $\int_E|x|^\delta f<\infty$ for some $\delta>0$ and a neighbourhood $E$ of this end,
-> * *regular:* near this end $f$ is $C^1$ and positive and $a\le|xf'(x)|/f(x)\le b$ with constants $0<a\le b$.
+> * *regular:* near this end $f$ is $C^1$ and positive and $a\le|xf'(x)|/f(x)\le b$ with constants $0<a\le b$. (Then $f'$ has one sign there, and $f$ decreases towards the end, since it is integrable.)
 
 If $f=0$ near an infinite end, it is light. "$f'(X)=0$" means that $X$ lies in an interval on which $f$ is constant. Changes of $f$ at finitely many points do not matter.
 
@@ -37,29 +39,45 @@ This is where tameness pays twice: it rules out Cantor sets and infinitely many 
 
 ## 2. What is tame
 
-*References.* The field of real numbers with $\exp$ and all analytic functions on compact boxes is o-minimal (van den Dries, Miller, *Israel J. Math.* 1994). Every o-minimal expansion of the real field has a larger one that is closed under antiderivatives ([Speissegger, *The Pfaffian closure of an o-minimal structure*](https://arxiv.org/abs/math/9710220)). The monotonicity theorem is in van den Dries, *Tame topology and o-minimal structures*, 1998, chapter 3 and, with derivatives, chapter 7.
+*References.* The field of real numbers with $\exp$ and all analytic functions on compact boxes is o-minimal (van den Dries, Miller, *Israel J. Math.* 1994). Every o-minimal expansion of the real field has a larger one in which solutions of Pfaffian equations with definable $C^1$ coefficients are definable ([Speissegger, *The Pfaffian closure of an o-minimal structure*](https://arxiv.org/abs/math/9710220)). Antiderivatives are such solutions: $y'=g(x)$ with $g$ definable, which is $C^1$ off finitely many points. The monotonicity theorem is in van den Dries, *Tame topology and o-minimal structures*, 1998, chapter 3 and, with derivatives, chapter 7. At most the abstracts of these sources were opened. The rest is quoted from memory.
+
+### 2.1 Examples
 
 | Tame | Not tame, or not clear |
 |---|---|
-| Normal, logistic, Laplace, Cauchy, Student, Pareto, lognormal, Weibull, Gamma, Beta, uniform | $f\propto(2+\sin x)e^{-x^2}$ on $\mathbb R$: infinitely many wiggles |
+| Normal, logistic, Laplace, Cauchy, Student, Pareto, lognormal, Weibull, Gamma, Beta, uniform | $f\propto(2+\sin x)/(1+x^2)$ on $\mathbb R$: infinitely many wiggles |
 | Skew normal $2\varphi(x)\Phi(ax)$ | A histogram-like density with infinitely many steps |
-| Truncations, finite mixtures, powers, monotone changes of variable by tame functions | Densities that are zero on a Cantor set, or have zero slope on one |
+| Truncations, finite mixtures, powers and monotone changes of variable, all in the same $\mathcal R$ | Densities that are zero on a Cantor set, or have zero slope on one |
 | Step densities, splines, tents, trigonometric densities on a bounded interval | Infinite mixtures and convolutions: not automatic |
+
+**One structure for all.** $\mathcal R$ is fixed because there is no largest o-minimal expansion (Rolin, Speissegger and Wilkie, *J. Amer. Math. Soc.* 2003, abstract only). Two densities that are tame in different structures may have a mixture that is not tame in any.
+
+**Theorem 2 covers more.** $f\propto(2+\sin x)e^{-x^2}$ on $\mathbb R$ is not tame, since $\frac{f'}f+2x=\frac{\cos x}{2+\sin x}$ has infinitely many isolated zeros. But $f$ is monotone for $|x|\ge1$ and convex for $|x|>\frac32$, so Theorem 2 applies.
 
 Weibull, Gamma and Beta densities with a pole are tame but not bounded, and the theorem does not cover them. A tame density with a pole at one end of its support is often covered by [T].
 
-**Other ways to say "all densities one cares about".**
+### 2.2 Generic densities
 
 * **$f'(X)\ne0$ almost surely** is the natural condition for $\operatorname{Var}m\sim vn$. It holds for most densities in each of the usual senses.
-  * *Measure (prevalence).* Let $f$ and $\varphi$ be in $H^1[0,1]$, with $\varphi'\ne0$ almost everywhere, for example $\varphi(x)=x-\frac12$. Then $(f+t\varphi)'\ne0$ almost everywhere for all but countably many $t$. *Proof.* The sets $\{f'=-t\varphi'\}$ are disjoint up to null sets, so only countably many have positive measure. $\square$ So the exceptional $f$ form a shy set in the sense of [Hunt, Sauer and Yorke](https://arxiv.org/abs/math/9210220).
+  * *Measure (prevalence).* Let $f$ and $\varphi$ be in the vector space $H^1[0,1]$, with $\varphi'\ne0$ almost everywhere, for example $\varphi(x)=x-\frac12$. Then $(f+t\varphi)'\ne0$ almost everywhere for all but countably many $t$. *Proof.* The sets $\{f'=-t\varphi'\}$ are disjoint up to null sets, so only countably many have positive measure. $\square$ So the exceptional $f$ form a shy set in the sense of [Hunt, Sauer and Yorke](https://arxiv.org/abs/math/9210220). (They are a Borel set by the next item.) $x-\frac12$ has mean zero, so the same holds in the plane $\int f=1$, in which the positive densities are an open set.
   * *Category.* The exceptional $f$ form a meagre set in $H^1[0,1]$ and in $C^k[0,1]$, $k\ge1$. *Proof.* If $f_j\to f$ and $|\{f_j'=0\}|\ge\epsilon$ for all $j$, pass to a subsequence with $f_j'\to f'$ almost everywhere. Almost every point that lies in infinitely many of the sets $\{f_j'=0\}$ has $f'=0$, and these points have measure at least $\epsilon$. So $\{f:|\{f'=0\}|\ge\epsilon\}$ is closed. By the first item its complement is dense. Take $\epsilon=\frac1j$. $\square$
 
   **But the limit theorem under this condition alone is open.** So "for a generic density in $H^1$" would be a conjecture, not a theorem. In the uniform topology the statement would even be doubtful: a generic continuous density is differentiable nowhere.
-* **Generic in $C^2[0,1]$ is a theorem, in Lean.** Let $f\in C^2[0,1]$ be positive. By Sard's theorem, for almost every $t$ the density $f+t(x-\frac12)$, as long as it is positive, has $f''\ne0$ at every zero of its derivative. So `count_clt_smooth` applies to it. These densities also form an open and dense set in $C^2[0,1]$. This version excludes the uniform, the steps, the Laplace density and all infinite intervals.
+* **Generic in $C^2[0,1]$ is a theorem.** Let $f\in C^2[0,1]$ be positive. By Sard's theorem, for almost every $t$ the density $f+t(x-\frac12)$, as long as it is positive, has $f''\ne0$ at every zero of its derivative. So `count_clt_smooth` applies to it. These densities form an open and dense subset of the positive densities in $C^2[0,1]$. The limit theorem for them is in Lean. That they are generic is the written argument here. This version excludes the uniform, the steps, the Laplace density and all infinite intervals.
+
+### 2.3 The theorem is pointwise in $f$
+
+$v$ is the same for all $f$, but the convergence is not uniform, not even over linear densities.
+
+> **Proposition 3.** Let $f_t(x)=1+t(x-\frac12)$ on $[0,1]$. There are $t_n\downarrow0$ such that for $f=f_{t_n}$ and both $m=m^\pm$
+> $$\frac{m-\mathbb Em}{\sqrt n}\Rightarrow R-\sqrt{\pi/2},\qquad\frac{\operatorname{Var}m}n\to2-\frac\pi2 .$$
+> For each fixed $t\in(0,2)$ the limit is $N(0,v)$.
+
+*Proof.* Fix $n$, and couple the samples from $f_t$ so that they converge to a uniform sample as $t\to0$. For the uniform density the only optimal histogram is $H=1$, with $A(x)=x$. It meets the empirical distribution function at the points $\frac kn$ with exactly $k$ observations to the left. Almost surely none of these is an observation, and $m^+$ is the number of $k\in\{1,\dots,n\}$ for which this holds. Minimizers for $f_t$ have $A_t\to A$ uniformly, so near each such point $A_t$ meets the empirical distribution function in the same gap. $f_t$ is strictly monotone, so by Lemma 1 of [cantor-densities.md](cantor-densities.md) this meeting is a knot. There are no other meetings for small $t$. So $m^\pm(f_t)\to m^+(1)$ almost surely. All counts are at most $n$, so law and moments converge too. Choose $t_n$ so small that they are within $\frac1n$, and use Theorem 1 for the uniform density. $\square$
 
 ## 3. Proof of Theorem 2
 
-Constants $C$ do not depend on $n$. $U$ runs through the intervals of class $\mathcal K$ of [A], section 1, on which $f$ is strictly monotone, $S_1,\dots,S_K$ through the flat intervals, and $T_1,T_2$ through at most two regular ends. A convex or concave function is constant on at most one interval inside a piece, up to its closure. So a piece splits into at most two intervals $U$ and one flat one.
+Constants $C$ do not depend on $n$. $U$ runs through the intervals of class $\mathcal K$ of [A], section 1, on which $f$ is strictly monotone, $S_1,\dots,S_K$ through the maximal flat intervals with $f>0$, and $T_1,T_2$ through at most two regular ends. A convex or concave function is constant on at most one interval inside a piece, up to its closure. So a piece splits into at most two intervals $U$ and one flat one. Intervals with $f=0$ hold no observations. No bin is charged to them, and they join the gaps.
 
 ### 3.1 The middle
 
@@ -71,7 +89,9 @@ Fix $\Theta$. At a regular end cut off the part $E_\Theta$ beyond $\pm\Theta$. T
 $$
 \operatorname{Var}T\le Cn\Bigl[P\bigl(\textstyle\bigcup U\setminus\bigcup I_a\bigr)+\frac1L\Bigr]+o(n). \tag{3.1}
 $$
-$C$ depends on the number of the $U$ only, and **not on $\Theta$**. The rate of the $o(n)$ may depend on $\Theta$. Light ends are treated as in [A], section 14.
+$C$ and the $o(n)$ may depend on $\Theta$, which is fixed here.
+
+*Light ends* are treated as in [A], section 14. Theorem 4 there asks for a moment at both ends and for no flat interval, but its proof needs less. The moment enters only through $z_0$ and $k(z_0)$, for one end at a time. The bound $nP(B)\le C_0\log n$ for unbounded bins uses nothing about $f$. The guards are events for $W$ in the time $V$ and do not see $f$.
 
 ### 3.2 The regular ends
 
@@ -96,12 +116,12 @@ The window counts $\hat m_a$ depend on the data in the windows, and the bridges 
 $$
 n^{-1/2}\sum_a(\hat m_a-\mathbb E\hat m_a)\Rightarrow N\Bigl(0,\frac{v_L}L\lim P\bigl(\textstyle\bigcup I_a\bigr)\Bigr)
 $$
-with second moments. Let $n\to\infty$, then $L\to\infty$ and $G\uparrow$, then $\Theta\to\infty$. By (3.1) and (3.2) $T$ and $m_E$ contribute $O(\sqrt{\epsilon n})$ in $L^2$ with $\epsilon\to0$. The variance of the normal part tends to $vP(\bigcup U)=v\,P\{f'(X)\ne0\}$. The flat part gives $\sum\sqrt{p_k}R_k$. This is Theorem 2 in the Poisson model.
+with second moments. Let $n\to\infty$, then $L\to\infty$ and $G\uparrow$, then $\Theta\to\infty$. For fixed $\Theta$ the bound (3.1) divided by $n$ tends to $0$ in the first two limits. The bound (3.2) divided by $n$ is $CP(E_\Theta)$ in the limit and tends to $0$ in the third, because $C$ is free of $\Theta$. The variance of the normal part tends to $vP(\bigcup U)=v\,P\{f'(X)\ne0\}$. The flat part gives $\sum\sqrt{p_k}R_k$. This is Theorem 2 in the Poisson model.
 
 **Fixed $n$, some $U$ present.** Let $\mathcal K$ contain the counts $\nu_a$ of the windows, all data in the flat intervals, and $N$. Given $\mathcal K$ the $\hat m_a$ are independent with the laws of [H1, Lemma 5], the same in both models. By [H1, section 6] the conditional law of $n^{-1/2}\sum(\hat m_a-\mathbb E\hat m_a)$ tends to the normal law above, in probability. The limit does not depend on $\mathcal K$. **So this sum is asymptotically independent of the flat data.** Given $N=n$ the bridges on different flat intervals are independent, and (3.3) holds for fixed $n$ [V, section 7].
-For $T$ cut at a density point $x_0$ of $G$, as in [A], section 7. Each side uses data of probability at most $1-c(x_0)$, so conditioning costs a constant factor. Flat intervals and $E_\Theta$ lie on one side of $x_0$ and are pieces there. For $m_E$ use [T], section 6, "Fixed $n$": one-sided problems, for each end separately.
+For $T$ cut at a density point $x_0$ of $G$, as in [A], section 7. ($x_0$ is a density point of one set $G_0$, chosen first. All later $G$ contain $G_0$.) Each side uses data of probability at most $1-c(x_0)$, so conditioning costs a constant factor. Flat intervals and $E_\Theta$ lie on one side of $x_0$ and are pieces there. For $m_E$ use [T], section 6, "Fixed $n$": one-sided problems, for each end separately.
 
-**Fixed $n$, no $U$.** Then $f$ is a step density. [step-counts.md](step-counts.md) has this case for bins that partition the support, and [V, Theorem 1] for the line. $\blacksquare$
+**Fixed $n$, no $U$.** There is no regular end, since $f'\ne0$ there. So almost surely all observations lie in $\bigcup S_k$, and $m^\pm=\sum_km^\pm_{S_k}$ exactly. (3.3) and [V, Lemma 1] hold for fixed $n$ directly. Given $N=n$ the scaled bridges of $W$ on the $S_k$ are independent in the limit. So $m^+/\sqrt n\Rightarrow\sum\sqrt{p_k}R_k$. Squares are uniformly integrable, so means and variances converge. And $m^-\le3K$. $\blacksquare$
 
 ## 4. What is open
 
