@@ -1,6 +1,7 @@
 module
 
 public import SlopeBudget.Strings
+public import SlopeBudget.Mean
 
 /-! # Slope fits under a bin budget
 

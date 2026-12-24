@@ -25,6 +25,16 @@ open scoped Topology
 #print axioms mean_budget
 #print axioms string_budget_mean
 #print axioms mean_budget_mean
+#print axioms crude_loss
+#print axioms fit_mean_to
+#print axioms string_mean
+#print axioms noise_second
+#print axioms cosine_mean
+#print axioms average_mean
+#print axioms budget_free
+#print axioms oracle_free
+#print axioms gridExp_le
+#print axioms slopes_free
 
 /-! The theorems with the definitions written out. -/
 
@@ -144,4 +154,24 @@ example {f : ℝ → ℝ} (h : H1Density f) {l a κ : ℝ} (hl : 0 < l) (ha : 1 
       ⨅ C : {C : Bins // FreePartition C ∧ C.card ≤ ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊}, loss f X C.1)
         ∂sampleLaw f n) atTop (𝓝 0) :=
   (mean_budget_mean h hl ha hκ hu hv hm
+    (hB.mono fun _ hn => hn.mono fun _ hX => fits_iff (G := fun n => 2 ^ gridExp n).mp hX)).2
+
+/-- **In mean without a guard**, for the string slope u, the cosine slope with the level from
+cross-validation, and the mean of the two, on the grid of the program. -/
+example {f : ℝ → ℝ} (h : H1Density f) {l a : ℝ} (hl : 0 < l) (ha : 1 ≤ a)
+    {u : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} {m : ∀ n : ℕ, (Fin n → ℝ) → ℕ}
+    (hu : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      IsStringSlope X (1/2/√n) ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊ 1 (u n X))
+    (hv : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n, m n X ≤ ⌊(n:ℝ)^(1/3:ℝ)⌋₊ ∧
+      ∀ j, 1 ≤ j → j ≤ ⌊(n:ℝ)^(1/3:ℝ)⌋₊ → SlopeRule.levelCrit (m n X) X ≤ SlopeRule.levelCrit j X)
+    {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hs : s = u ∨ (s = fun n X => SlopeRule.cosSlope (m n X) X) ∨
+      s = fun n X x => (u n X x + SlopeRule.cosSlope (m n X) X x) / 2)
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins} (hm : ∀ n, Measurable fun X => loss f X (B n X))
+    (hB : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      Fits a (2 ^ Nat.clog 2 ⌈32 * √(n:ℝ)⌉₊) ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊ X (s n X) 0 (B n X)) :
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, (loss f X (B n X) -
+      ⨅ C : {C : Bins // FreePartition C ∧ C.card ≤ ⌊l*(n:ℝ)^(1/3:ℝ)⌋₊}, loss f X C.1)
+        ∂sampleLaw f n) atTop (𝓝 0) :=
+  (slopes_free h hl ha hu hv hs hm
     (hB.mono fun _ hn => hn.mono fun _ hX => fits_iff (G := fun n => 2 ^ gridExp n).mp hX)).2

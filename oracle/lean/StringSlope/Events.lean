@@ -29,12 +29,35 @@ variable {n : ℕ} {f : ℝ → ℝ} {X : Fin n → ℝ} {u v s t y z M : ℝ}
 def Likely (f : ℝ → ℝ) (P : ∀ n : ℕ, (Fin n → ℝ) → Prop) : Prop :=
   Tendsto (fun n => (sampleLaw f n).real {X | ¬ P n X}) atTop (𝓝 0)
 
-theorem Likely.of_bound {P : ∀ n : ℕ, (Fin n → ℝ) → Prop} {q : ℕ → ℝ}
+/-- P fails with probability O(n^{-2}). -/
+def Rare (f : ℝ → ℝ) (P : ∀ n : ℕ, (Fin n → ℝ) → Prop) : Prop :=
+  ∃ C : ℝ, 0 ≤ C ∧ ∀ᶠ n : ℕ in atTop, (sampleLaw f n).real {X | ¬ P n X} ≤ C / (n:ℝ)^2
+
+theorem Rare.of_bound {P : ∀ n : ℕ, (Fin n → ℝ) → Prop} {q : ℕ → ℝ} {C : ℝ} (hC : 0 ≤ C)
     (hb : ∀ᶠ n in atTop, sampleLaw f n {X | ¬ P n X} ≤ ENNReal.ofReal (q n))
-    (hq0 : ∀ᶠ n in atTop, 0 ≤ q n) (hq : Tendsto q atTop (𝓝 0)) : Likely f P := by
-  refine squeeze_zero' (Eventually.of_forall fun _ => measureReal_nonneg) ?_ hq
-  filter_upwards [hb, hq0] with n h1 h2
-  exact ENNReal.toReal_le_of_le_ofReal h2 h1
+    (hq0 : ∀ᶠ n in atTop, 0 ≤ q n) (hq : ∀ᶠ n : ℕ in atTop, q n ≤ C / (n:ℝ)^2) : Rare f P := by
+  refine ⟨C, hC, ?_⟩
+  filter_upwards [hb, hq0, hq] with n h1 h2 h3
+  exact (ENNReal.toReal_le_of_le_ofReal h2 h1).trans h3
+
+theorem Rare.likely {P : ∀ n : ℕ, (Fin n → ℝ) → Prop} (hP : Rare f P) : Likely f P := by
+  obtain ⟨C, -, h⟩ := hP
+  refine squeeze_zero' (.of_forall fun _ => measureReal_nonneg) h ?_
+  exact ((tendsto_pow_atTop (by norm_num : (2:ℕ) ≠ 0)).comp
+    tendsto_natCast_atTop_atTop).const_div_atTop C
+
+theorem Rare.and (h : H1Density f) {P Q : ∀ n : ℕ, (Fin n → ℝ) → Prop} (hP : Rare f P)
+    (hQ : Rare f Q) : Rare f fun n X => P n X ∧ Q n X := by
+  obtain ⟨C, hC, h1⟩ := hP
+  obtain ⟨D, hD, h2⟩ := hQ
+  refine ⟨C + D, by positivity, ?_⟩
+  filter_upwards [h1, h2] with n k1 k2
+  have := sampleLaw_prob h n
+  rw [add_div]
+  refine ((measureReal_mono ?_).trans (measureReal_union_le _ _)).trans (add_le_add k1 k2)
+  intro X hX
+  simp only [mem_union, mem_ofPred_eq] at hX ⊢
+  tauto
 
 theorem Likely.and (h : H1Density f) {P Q : ∀ n : ℕ, (Fin n → ℝ) → Prop} (hP : Likely f P)
     (hQ : Likely f Q) : Likely f fun n X => P n X ∧ Q n X := by
@@ -86,12 +109,13 @@ def NoRun (f : ℝ → ℝ) (K n : ℕ) (X : Fin n → ℝ) : Prop :=
     ∀ a : ℝ, 0 < a → ∫ x in (i/(n^2:ℕ) : ℝ)..(j/(n^2:ℕ)), f x = a * (j/(n^2:ℕ) - i/(n^2:ℕ)) →
       a * K / 2 < n * ∫ x in (i/(n^2:ℕ) : ℝ)..(j/(n^2:ℕ)), (f x - a)^2
 
-theorem runs_event (h : H1Density f) {K : ℕ → ℕ}
+theorem runs_rare (h : H1Density f) {K : ℕ → ℕ}
     (hK : Tendsto (fun n : ℕ => (K n : ℝ) / Real.log n) atTop atTop) :
-    Likely f fun n => NoRun f (K n) n := by
+    Rare f fun n => NoRun f (K n) n := by
   let e (n : ℕ) : ℝ := Real.exp (K n) * runBound n (K n) + Real.exp (-((K n : ℝ)/2))
   have he0 (n) : 0 ≤ e n := by have := runBound_nonneg n (K n); positivity
-  refine .of_bound (q := fun n => ((n^2+1:ℕ) * (n^2+1:ℕ) * 2 : ℕ) * e n) ?_
+  refine .of_bound (q := fun n => ((n^2+1:ℕ) * (n^2+1:ℕ) * 2 : ℕ) * e n)
+    (show 0 ≤ 8 * (Real.exp 9 + 1) by positivity) ?_
     (.of_forall fun n => mul_nonneg (Nat.cast_nonneg _) (he0 n)) ?_
   · filter_upwards [eventually_ge_atTop 1] with n hn
     have hN : (0:ℝ) < (n^2:ℕ) := by positivity
@@ -134,26 +158,27 @@ theorem runs_event (h : H1Density f) {K : ℕ → ℕ}
           rw [Finset.card_pair (by norm_num)]
         rw [Finset.sum_const, hc, nsmul_eq_mul, ENNReal.ofReal_mul (Nat.cast_nonneg _),
           ENNReal.ofReal_natCast]
-  · -- the bound tends to zero
-    refine squeeze_zero' (.of_forall fun n => mul_nonneg (Nat.cast_nonneg _) (he0 n)) ?_
-      (g := fun n : ℕ => (8 * (Real.exp 9 + 1)) * (n:ℝ)⁻¹)
-      (by simpa using (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul (8 * (Real.exp 9 + 1)))
+  · -- the size of the bound
     filter_upwards [hK.eventually_ge_atTop 20, eventually_ge_atTop 3] with n h1 hn
     have hn' : (3:ℝ) ≤ n := by exact_mod_cast hn
     have hl : 0 < Real.log n := Real.log_pos (by linarith)
     rw [le_div_iff₀ hl] at h1
-    have e5 : Real.exp (-(5 * Real.log n)) = ((n:ℝ)^5)⁻¹ := by
-      rw [Real.exp_neg, show (5:ℝ) = (5:ℕ) by norm_num, Real.exp_natCast_mul,
+    have e5 : Real.exp (-(6 * Real.log n)) = ((n:ℝ)^6)⁻¹ := by
+      rw [Real.exp_neg, show (6:ℝ) = (6:ℕ) by norm_num, Real.exp_natCast_mul,
         Real.exp_log (by linarith)]
-    have h2 : e n ≤ (Real.exp 9 + 1) * ((n:ℝ)^5)⁻¹ := by
+    have h2 : e n ≤ (Real.exp 9 + 1) * ((n:ℝ)^6)⁻¹ := by
       rw [← e5, add_mul, one_mul, ← Real.exp_add]
       refine add_le_add ((runBound_le (by omega) _).trans (Real.exp_le_exp.mpr ?_))
         (Real.exp_le_exp.mpr ?_) <;> linarith
     have h3 : (((n^2+1) * (n^2+1) * 2 : ℕ) : ℝ) ≤ 8 * (n:ℝ)^4 := by
       push_cast; nlinarith [sq_nonneg ((n:ℝ)^2), sq_nonneg (n:ℝ), one_le_pow₀ (n := 2) (by linarith : (1:ℝ) ≤ n)]
-    calc _ ≤ 8 * (n:ℝ)^4 * ((Real.exp 9 + 1) * ((n:ℝ)^5)⁻¹) :=
+    calc _ ≤ 8 * (n:ℝ)^4 * ((Real.exp 9 + 1) * ((n:ℝ)^6)⁻¹) :=
           mul_le_mul h3 h2 (he0 n) (by positivity)
       _ = _ := by field_simp
+
+theorem runs_event (h : H1Density f) {K : ℕ → ℕ}
+    (hK : Tendsto (fun n : ℕ => (K n : ℝ) / Real.log n) atTop atTop) :
+    Likely f fun n => NoRun f (K n) n := (runs_rare h hK).likely
 
 /-! ### The empirical masses -/
 
@@ -264,11 +289,11 @@ theorem cnt_tail (h : H1Density f) (hu : 0 ≤ u) (huv : u ≤ v) (hv : v ≤ 1)
 def GridErr (f : ℝ → ℝ) (n : ℕ) (X : Fin n → ℝ) : Prop :=
   ∀ i j : ℕ, i ≤ j → j ≤ n^2 →
     |cnt X (i/(n^2:ℕ)) (j/(n^2:ℕ)) - n * ∫ x in (i/(n^2:ℕ) : ℝ)..(j/(n^2:ℕ)), f x| ≤
-      2 * √(n * (∫ x in (i/(n^2:ℕ) : ℝ)..(j/(n^2:ℕ)), f x) * (5 * Real.log n)) + 10 * Real.log n
+      2 * √(n * (∫ x in (i/(n^2:ℕ) : ℝ)..(j/(n^2:ℕ)), f x) * (6 * Real.log n)) + 12 * Real.log n
 
-theorem gridErr_event (h : H1Density f) : Likely f fun n => GridErr f n := by
-  refine .of_bound (q := fun n => ((n^2+1:ℕ) * (n^2+1:ℕ) * 2 : ℕ) * Real.exp (-(5 * Real.log n)))
-    ?_ (.of_forall fun n => by positivity) ?_
+theorem gridErr_rare (h : H1Density f) : Rare f fun n => GridErr f n := by
+  refine .of_bound (q := fun n => ((n^2+1:ℕ) * (n^2+1:ℕ) * 2 : ℕ) * Real.exp (-(6 * Real.log n)))
+    (show (0:ℝ) ≤ 8 by norm_num) ?_ (.of_forall fun n => by positivity) ?_
   · filter_upwards [eventually_ge_atTop 2] with n hn
     have hn' : (2:ℝ) ≤ n := by exact_mod_cast hn
     have hl : 0 < Real.log n := Real.log_pos (by linarith)
@@ -276,8 +301,8 @@ theorem gridErr_event (h : H1Density f) : Likely f fun n => GridErr f n := by
     let I : Finset ((ℕ × ℕ) × ℝ) :=
       (Finset.range (n^2+1) ×ˢ Finset.range (n^2+1)) ×ˢ {1, -1}
     let E (q : (ℕ × ℕ) × ℝ) : Set (Fin n → ℝ) := {X | q.1.1 ≤ q.1.2 ∧
-      2 * √(n * (∫ x in (q.1.1/(n^2:ℕ) : ℝ)..(q.1.2/(n^2:ℕ)), f x) * (5 * Real.log n)) +
-        2 * (5 * Real.log n) ≤ q.2 * (cnt X (q.1.1/(n^2:ℕ)) (q.1.2/(n^2:ℕ)) -
+      2 * √(n * (∫ x in (q.1.1/(n^2:ℕ) : ℝ)..(q.1.2/(n^2:ℕ)), f x) * (6 * Real.log n)) +
+        2 * (6 * Real.log n) ≤ q.2 * (cnt X (q.1.1/(n^2:ℕ)) (q.1.2/(n^2:ℕ)) -
           n * ∫ x in (q.1.1/(n^2:ℕ) : ℝ)..(q.1.2/(n^2:ℕ)), f x)}
     have h1 : {X | ¬ GridErr f n X} ⊆ ⋃ q ∈ I, E q := by
       intro X hX
@@ -289,7 +314,7 @@ theorem gridErr_event (h : H1Density f) : Likely f fun n => GridErr f n := by
       rcases lt_abs.mp hlt with h3 | h3
       · exact mem_iUnion₂.mpr ⟨((i, j), 1), hI 1 (.inl rfl), hij, by linarith⟩
       · exact mem_iUnion₂.mpr ⟨((i, j), -1), hI (-1) (.inr rfl), hij, by linarith⟩
-    have h2 : ∀ q ∈ I, sampleLaw f n (E q) ≤ ENNReal.ofReal (Real.exp (-(5 * Real.log n))) := by
+    have h2 : ∀ q ∈ I, sampleLaw f n (E q) ≤ ENNReal.ofReal (Real.exp (-(6 * Real.log n))) := by
       intro q hq
       simp only [I, Finset.mem_product, Finset.mem_range, Finset.mem_insert,
         Finset.mem_singleton] at hq
@@ -304,25 +329,25 @@ theorem gridErr_event (h : H1Density f) : Likely f fun n => GridErr f n := by
           exact fun hX => hc hX.1
         rw [this, measure_empty]; exact zero_le
     calc _ ≤ ∑ q ∈ I, sampleLaw f n (E q) := (measure_mono h1).trans (measure_biUnion_finset_le _ _)
-      _ ≤ ∑ _q ∈ I, ENNReal.ofReal (Real.exp (-(5 * Real.log n))) := Finset.sum_le_sum h2
+      _ ≤ ∑ _q ∈ I, ENNReal.ofReal (Real.exp (-(6 * Real.log n))) := Finset.sum_le_sum h2
       _ = _ := by
         have hc : I.card = (n^2+1) * (n^2+1) * 2 := by
           simp only [I, Finset.card_product, Finset.card_range]
           rw [Finset.card_pair (by norm_num)]
         rw [Finset.sum_const, hc, nsmul_eq_mul, ENNReal.ofReal_mul (Nat.cast_nonneg _),
           ENNReal.ofReal_natCast]
-  · refine squeeze_zero' (.of_forall fun n => by positivity) ?_ (g := fun n : ℕ => 8 * (n:ℝ)⁻¹)
-      (by simpa using (tendsto_inv_atTop_nhds_zero_nat (𝕜 := ℝ)).const_mul 8)
-    filter_upwards [eventually_ge_atTop 3] with n hn
+  · filter_upwards [eventually_ge_atTop 3] with n hn
     have hn' : (3:ℝ) ≤ n := by exact_mod_cast hn
-    have e5 : Real.exp (-(5 * Real.log n)) = ((n:ℝ)^5)⁻¹ := by
-      rw [Real.exp_neg, show (5:ℝ) = (5:ℕ) by norm_num, Real.exp_natCast_mul,
+    have e5 : Real.exp (-(6 * Real.log n)) = ((n:ℝ)^6)⁻¹ := by
+      rw [Real.exp_neg, show (6:ℝ) = (6:ℕ) by norm_num, Real.exp_natCast_mul,
         Real.exp_log (by linarith)]
     have h3 : (((n^2+1) * (n^2+1) * 2 : ℕ) : ℝ) ≤ 8 * (n:ℝ)^4 := by
       push_cast; nlinarith [sq_nonneg ((n:ℝ)^2), sq_nonneg (n:ℝ), one_le_pow₀ (n := 2) (by linarith : (1:ℝ) ≤ n)]
     rw [e5]
-    calc _ ≤ 8 * (n:ℝ)^4 * ((n:ℝ)^5)⁻¹ := by gcongr
+    calc _ ≤ 8 * (n:ℝ)^4 * ((n:ℝ)^6)⁻¹ := by gcongr
       _ = _ := by field_simp
+
+theorem gridErr_event (h : H1Density f) : Likely f fun n => GridErr f n := (gridErr_rare h).likely
 
 /-- The bound for the error of an interval of mass p. -/
 def errBound (n : ℕ) (p : ℝ) : ℝ := √(p * (Real.log n / n)) + Real.log n / n
@@ -375,8 +400,8 @@ theorem GridErr.gapErr (h : H1Density f) (hM : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ 
           rw [div_le_iff₀ hn0]; nlinarith
     have h5 : p' ≤ p + 2*M*ℓ := by linarith [(abs_le.mp hd).2]
     have h6 : 0 ≤ p' := (hP (by positivity) hij' hj1).1
-    have h7 : √(n * p' * (5 * Real.log n)) ≤ n * (3 * √(p*ℓ) + 4*M*ℓ) := by
-      have e1 : n * p' * (5 * Real.log n) = (n:ℝ)^2 * (5 * (p' * ℓ)) := by
+    have h7 : √(n * p' * (6 * Real.log n)) ≤ n * (3 * √(p*ℓ) + 4*M*ℓ) := by
+      have e1 : n * p' * (6 * Real.log n) = (n:ℝ)^2 * (6 * (p' * ℓ)) := by
         simp only [ℓ]; field_simp
       rw [e1, Real.sqrt_mul (by positivity), Real.sqrt_sq hn0.le]
       gcongr
@@ -386,7 +411,7 @@ theorem GridErr.gapErr (h : H1Density f) (hM : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ 
       have h10 : p'*ℓ ≤ p*ℓ + 2*M*ℓ^2 := by nlinarith
       have h11 : M*ℓ^2 ≤ M^2*ℓ^2 := by nlinarith [sq_nonneg ℓ, mul_nonneg (sub_nonneg.mpr hM1) (by positivity : 0 ≤ M*ℓ^2)]
       nlinarith [mul_nonneg h9 (by positivity : 0 ≤ M*ℓ)]
-    have h8 : |cnt X (i/N) (j/N) / n - p'| ≤ 6 * √(p*ℓ) + 18*M*ℓ := by
+    have h8 : |cnt X (i/N) (j/N) / n - p'| ≤ 6 * √(p*ℓ) + 20*M*ℓ := by
       have e2 : cnt X (i/N) (j/N) / n - p' = (cnt X (i/N) (j/N) - n*p')/n := by field_simp
       rw [e2, abs_div, abs_of_pos hn0, div_le_iff₀ hn0]
       refine h1.trans ?_
@@ -395,7 +420,7 @@ theorem GridErr.gapErr (h : H1Density f) (hM : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ 
       nlinarith
     have h9 := Real.sqrt_nonneg (p*ℓ)
     calc _ ≤ |cnt X (i/N) (j/N) / n - p'| + |p' - p| := abs_sub_le _ _ _
-      _ ≤ (6 * √(p*ℓ) + 18*M*ℓ) + 2*M*ℓ := add_le_add h8 (hd.trans h4)
+      _ ≤ (6 * √(p*ℓ) + 20*M*ℓ) + 2*M*ℓ := add_le_add h8 (hd.trans h4)
       _ ≤ _ := by simp only [errBound]; nlinarith [mul_nonneg (sub_nonneg.mpr hM1) h9, mul_nonneg (by linarith : 0 ≤ M) h9, mul_nonneg (by linarith : 0 ≤ M) hℓ0.le]
   -- the outer interval
   set i := ⌊y*N⌋₊
