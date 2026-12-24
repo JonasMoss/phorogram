@@ -140,4 +140,4 @@ The first-order formula $0.599\,r^{2/3}$ is within 5 percent over this range. Th
 
 ## 6. What this says
 
-A tree with free pruning pays twice at small budgets. It starts higher, since the widths are powers of two. And its near ties fill only a fraction of order $\theta$ of the line, while a grid can be shifted everywhere. The exponent $\frac12$ requires ties on a set of positive measure.
+A tree with free pruning pays twice at small budgets. It starts higher, since the widths are powers of two. And its near ties fill only a fraction of order $\theta$ of the line, while a grid can be shifted everywhere. The exponent $\frac12$ requires ties on a set of positive measure. [menu-rate.md](menu-rate.md) treats other cuts and menus of several cuts.
