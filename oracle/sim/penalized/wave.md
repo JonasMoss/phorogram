@@ -65,3 +65,56 @@ approximation and squared count errors) and loss = mean_error +
 slope_error + remainder (orthogonal error components). The residual is
 the squared norm outside the trend space of the histogram itself.
 It differs from the remainder, which uses histogram minus truth.
+
+## Can adaptive knot placement help?
+
+[wave_knots.py](wave_knots.py) replays the 100 samples at 4,096,
+also rotating them by 1/16 modulo one. The menu always has 64 cells,
+a cap of 16 and maximum width 6. Only the **trend** changes. A knot
+allows an independent affine fit to begin. It does not force a bin edge
+or impose continuity. Knots are quantiles of an intensity, rounded to
+distinct grid indices in order. No TV or reference safeguard is used.
+
+The [spline project](../../../splines/sim/spline_knots.R) uses
+$(f''^2/f)^{1/5}$ for linear pieces and $(f'^2/f)^{1/3}$ for histograms,
+up to normalization. These are design criteria for different estimators.
+Here we test them as heuristics. Population rows use the true derivatives.
+The aligned and sliding rows adapt the R count pilot and
+[refinement threshold](../../../splines/sim/quarter_hist.R) in Python
+for orders 1 and 2. The fixed-count runs replace the chosen count by eight.
+The count runs also import the linear spline pilot's suggested number of
+pieces. The R implementation was not run to check parity. The irregular
+solver was checked against 200 additional small exhaustive problems.
+Both equal-block baselines reproduce the original losses to within
+$2\times10^{-13}$ on the unshifted samples.
+
+| Trend | Original wave | Shifted wave |
+|---|---:|---:|
+| Equal, 4 | 4.486 | 6.471 |
+| Equal, 8 | 6.675 | 5.368 |
+| Population linear intensity, 8 | 5.811 | 4.699 |
+| Population histogram intensity, 8 | 6.718 | 7.486 |
+| Estimated linear, aligned, 8 | 6.366 | 6.068 |
+| Estimated linear, sliding, 8 | 6.577 | 5.257 |
+| Estimated histogram, aligned, 8 | 7.155 | 7.161 |
+| Estimated linear, aligned, selected count | 7.242 | 6.724 |
+| Estimated linear, sliding, selected count | 8.090 | 7.728 |
+
+On the original wave, the population linear rule moves the four
+inflection-point knots from indices 8, 24, 40, 56 to 10, 22, 42, 54.
+The other three stay at 16, 32, 48. The estimated count averages 10.75
+aligned and 11.02 sliding. More independent trends can absorb genuine
+histogram error. There is no oracle guarantee here for irregular trends.
+
+Run `python3 wave_knots.py` with the rebuilt width solver and NumPy and
+SciPy. [Raw results](wave_knots.csv) include knots, counts and scaled losses.
+
+**Exploratory pilot check.** After inspecting those results, I tested
+a periodic pilot on the same data. It keeps the first eight empirical
+Fourier harmonics whose coefficient magnitudes exceed
+$\sqrt{\log(n)/n}$, using fine-cell midpoints, and plugs the fitted
+curvature and density (floored at 0.05) into the linear intensity.
+With eight blocks, losses were 5.811 and 4.657. Paired SEs of differences
+from equal eight were 0.075 and 0.056. The periodic assumption suits
+these examples especially well. This is an in-sample diagnostic, with
+no claim about general densities or a pilot-free rule.
