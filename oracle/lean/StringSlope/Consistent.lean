@@ -137,8 +137,8 @@ theorem sizes_eventually (hM : 1 ≤ M) (hz : 0 ≤ z) (hr0 : 0 < r0)
 
 /-! ### The event -/
 
-theorem nice_event (h : H1Density f) (hk1 : Tendsto (fun n => (k n : ℝ) / Real.log n) atTop atTop) :
-    Likely f fun n => Nice f n (k n) := by
+theorem nice_rare (h : H1Density f) (hk1 : Tendsto (fun n => (k n : ℝ) / Real.log n) atTop atTop) :
+    Rare f fun n => Nice f n (k n) := by
   have hK : Tendsto (fun n : ℕ => ((2*k n - 3 : ℕ) : ℝ) / Real.log n) atTop atTop := by
     refine tendsto_atTop_mono' _ ?_ hk1
     filter_upwards [hk1.eventually_ge_atTop 3, eventually_ge_atTop 3] with n h1 hn
@@ -150,14 +150,17 @@ theorem nice_event (h : H1Density f) (hk1 : Tendsto (fun n => (k n : ℝ) / Real
     have h3 : 3 ≤ k n := by exact_mod_cast h2
     gcongr
     omega
-  have h1 : Likely f fun n X => GridErr f n X ∧ NoRun f (2*k n-3) n X :=
-    (gridErr_event h).and h (runs_event h hK)
-  refine squeeze_zero (fun _ => measureReal_nonneg) (fun n => ?_) h1
+  obtain ⟨C, hC, h1⟩ : Rare f fun n X => GridErr f n X ∧ NoRun f (2*k n-3) n X :=
+    (gridErr_rare h).and h (runs_rare h hK)
+  refine ⟨C, hC, h1.mono fun n hn => le_trans ?_ hn⟩
   have hprob := sampleLaw_prob h n
   refine ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
   filter_upwards [sample_regular h n] with X hX hN
   change ¬ _ at hN ⊢
   exact fun h2 => hN ⟨hX.1.mem, reg_injective hX.1, h2.1, h2.2⟩
+
+theorem nice_event (h : H1Density f) (hk1 : Tendsto (fun n => (k n : ℝ) / Real.log n) atTop atTop) :
+    Likely f fun n => Nice f n (k n) := (nice_rare h hk1).likely
 
 /-! ### Consistency -/
 

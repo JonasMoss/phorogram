@@ -326,6 +326,8 @@ So the expected number of surviving chains tends to $0$ for $N\le\eta'J_w/\log(2
 
 ### 5.2 What is missing between $n^{8/9}$ and $n^2$
 
+*Update.* [fine-grid-counts.md](fine-grid-counts.md) removes the logarithms of Theorem D1 (Theorem F there, refereed). The gap is now a factor of at most $n^{1/30}$. It also localizes the missing lemma to windows close to the ends of bins that are not long (Lemma M there).
+
 **Missing lemma [open].** *Let $n^{8/9}\ll G\ll n^2$, $W=C_*q_b$, $w=C_*b$. With probability tending to one, for every minimizer, the bins with bad height contain at most half of the tube time at width $\sqrt w$.*
 
 Given this lemma, 5.1 gives $m_G^-\ge cn^{4/15}G^{1/5}$ on the whole range, without a logarithm. [P: nothing else in 5.1 uses the range.]

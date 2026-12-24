@@ -1,0 +1,4 @@
+gain >= 2 kappa max(y,y') - C d with C = 2max(s^2)+s_l^2+s_r^2+((a+d)^2+(b+d)^2)/4: 0 failures in 200000, least slack 3.40e-09
+zeta 0.0625  maxima per unit 5.1924 (0.0712)  1/(pi zeta) 5.0930   mean of exp(-depth^2/2zeta) right 0.518 left 0.517 (1/2)  correlation -0.007 (0), error 0.014
+zeta 0.25    maxima per unit 1.2753 (0.0353)  1/(pi zeta) 1.2732   mean of exp(-depth^2/2zeta) right 0.515 left 0.510 (1/2)  correlation -0.007 (0), error 0.028
+zeta 1       maxima per unit 0.3222 (0.0178)  1/(pi zeta) 0.3183   mean of exp(-depth^2/2zeta) right 0.520 left 0.499 (1/2)  correlation -0.052 (0), error 0.055

@@ -95,6 +95,39 @@ theorem Rich.free (h : H1Density f) : Rich f fun _ _ => True := by
     exact ⟨C, hC, cbrtBins, (eventually_ge_atTop 1).mono fun n hn =>
       ⟨trivial, cbrtBins_short hn, (hY n hn).2.1, (hY n hn).2.2⟩⟩
 
+/-- `Rich` for any limit ℓ in place of that of the oracle, and with a fixed partition with bins of
+length at most v n. -/
+structure RichTo (f : ℝ → ℝ) (ℓ : ℝ) (v : ℕ → ℝ) (𝒜 : ℕ → Bins → Prop) : Prop where
+  near : ∀ η : ℝ, 0 < η → ∃ T₀ : ℕ, 0 < T₀ ∧ ∃ U : ∀ n : ℕ, (Fin n → ℝ) → ℝ,
+    (∀ n X, 0 ≤ U n X) ∧ (∀ᶠ n in atTop, Integrable (U n) (sampleLaw f n)) ∧
+    (∀ᶠ n : ℕ in atTop, (n:ℝ)^(2/3:ℝ) * ∫ X, U n X ∂sampleLaw f n ≤ ℓ + η) ∧
+    ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, ∃ P, 𝒜 n P ∧ Short (2 ^ T₀ / cbrt n) P ∧
+      histLoss f X P ≤ U n X
+  cheap : ∃ C : ℝ, 0 < C ∧ ∃ E : ℕ → Bins, ∀ᶠ n : ℕ in atTop, 𝒜 n (E n) ∧
+    Short (v n) (E n) ∧ Integrable (fun X => histLoss f X (E n) ^ 2) (sampleLaw f n) ∧
+    ∫ X, histLoss f X (E n) ^ 2 ∂sampleLaw f n ≤ C / cbrt n ^ 4
+
+theorem Rich.to {𝒜 : ℕ → Bins → Prop} (h : Rich f 𝒜) :
+    RichTo f (limitRisk f) (fun n => 1 / cbrt n) 𝒜 := ⟨h.near, h.cheap⟩
+
+/-- A bound W on the bins, computed from the sample and the slope: at least v, and `dataWidth` up to
+constant factors 1 and a. -/
+def WidthOk (a : ℝ) (v : ℕ → ℝ) (W : ∀ n : ℕ, (Fin n → ℝ) → (ℝ → ℝ) → ℝ) : Prop :=
+  ∀ᶠ n : ℕ in atTop, ∀ (X : Fin n → ℝ) (s : ℝ → ℝ),
+    2 ^ capLevel X s / cbrt n ≤ W n X s ∧ v n ≤ W n X s ∧ W n X s ≤ dataWidth a X s
+
+theorem dataWidth_ok {a : ℝ} (ha : 1 ≤ a) :
+    WidthOk a (fun n => 1 / cbrt n) fun _ X s => dataWidth a X s := by
+  filter_upwards [eventually_ge_atTop 1] with n hn X s
+  have hT := cbrt_ge_one hn
+  have hb : (1:ℝ) ≤ 2 ^ capLevel X s := one_le_pow₀ (by norm_num)
+  have h1 : (2:ℝ) ^ capLevel X s / cbrt n ≤ dataWidth a X s := by
+    rw [dataWidth, mul_one_div]
+    gcongr
+    exact le_mul_of_one_le_left (by positivity) ha
+  refine ⟨h1, le_trans ?_ h1, le_rfl⟩
+  gcongr
+
 /-- The bound on one sample. -/
 theorem cap_sample {a : ℝ} (ha : 1 ≤ a) (h : H1Density f) (hn : 2 ≤ n) {X : Fin n → ℝ} (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
     (hs : MemLp s 2 unitVol) {C τ κ δ ε e u v : ℝ} {V : (Fin n → ℝ) → ℝ} {D : (Fin n → ℝ) → ℝ → ℝ}
@@ -102,8 +135,9 @@ theorem cap_sample {a : ℝ} (ha : 1 ≤ a) (h : H1Density f) (hn : 2 ≤ n) {X 
     (hκ : 0 < κ) (hδ : 0 < δ) (hε : 0 < ε) (he : sqDist s (deriv f) ≤ e) {T₀ : ℕ} {𝒜 : Bins → Prop}
     {P : Bins} (hPA : 𝒜 P) (hP : Short (2 ^ T₀ / cbrt n) P) (hP' : histLoss f X P ≤ u) (hu : 0 ≤ u)
     (hv : cbrt n ^ 8 / (a * 2 ^ capLevel X s) ^ 5 * V X ^ 2 ≤ v)
-    {Q₀ : Bins} (hQA : 𝒜 Q₀) (hQ₀ : Short (1 / cbrt n) Q₀)
-    {B : Bins} (hB : FitOn 𝒜 X (dataWidth a X s) s τ B) :
+    {w : ℝ} (hw1 : 2 ^ capLevel X s / cbrt n ≤ w) (hw2 : w ≤ dataWidth a X s)
+    {Q₀ : Bins} (hQA : 𝒜 Q₀) (hQ₀ : Short w Q₀)
+    {B : Bins} (hB : FitOn 𝒜 X w s τ B) :
     (1 - κ) * (cbrt n ^ 2 * histLoss f X B) ≤
       capEnv (a ^ 4) (cbrt n) κ δ ε (1 / (2 ^ T₀) ^ 8) (∫ x in (0:ℝ)..1, deriv f x ^ 2)
         (sqDist (lowSlope (lowFreq n) f) (deriv f)) (sqDist (lowPart ⌊cbrt n⌋₊ f) f) τ u
@@ -195,19 +229,18 @@ theorem cap_sample {a : ℝ} (ha : 1 ≤ a) (h : H1Density f) (hn : 2 ≤ n) {X 
       _ ≤ _ := by linarith
   -- The competitor.
   have hLc := histLoss_nonneg f X Q₀
-  obtain ⟨Q, hQB, hQ, hQL⟩ : ∃ Q, 𝒜 Q ∧ Short (dataWidth a X s) Q ∧ T ^ 2 * histLoss f X Q ≤
+  obtain ⟨Q, hQB, hQ, hQL⟩ : ∃ Q, 𝒜 Q ∧ Short w Q ∧ T ^ 2 * histLoss f X Q ≤
       T ^ 2 * u + κ * (T ^ 4 * histLoss f X Q₀ ^ 2) + A / (κ * (1 / (2 ^ T₀) ^ 8)) := by
     by_cases hj : ((2:ℝ) ^ T₀) ^ 8 * A ≤ 1
     · refine ⟨P, hPA, hP.mono ?_, ?_⟩
       · have h2 : (2:ℝ) ^ T₀ ≤ b := pow_le_pow_right₀ (by norm_num) (capLevel_ge hn1 hj)
-        rw [ew]
-        gcongr; linarith
+        refine le_trans ?_ hw1
+        gcongr
       · have h1 := mul_le_mul_of_nonneg_left hP' (by positivity : 0 ≤ T ^ 2)
         have h2 : 0 ≤ κ * (T ^ 4 * histLoss f X Q₀ ^ 2) := by positivity
         have h3 : 0 ≤ A / (κ * (1 / (2 ^ T₀) ^ 8)) := by positivity
         linarith
-    · refine ⟨Q₀, hQA, hQ₀.mono ?_, ?_⟩
-      · rw [ew]; gcongr; linarith
+    · refine ⟨Q₀, hQA, hQ₀, ?_⟩
       · have h1 : 1 / κ ≤ A / (κ * (1 / (2 ^ T₀) ^ 8)) := by
           have : A / (κ * (1 / ((2:ℝ) ^ T₀) ^ 8)) = 1 / κ * ((2 ^ T₀) ^ 8 * A) := by field_simp
           rw [this]
@@ -221,7 +254,8 @@ theorem cap_sample {a : ℝ} (ha : 1 ≤ a) (h : H1Density f) (hn : 2 ≤ n) {X 
           linarith
         linarith
   have hw0 : 0 ≤ dataWidth a X s := by rw [ew]; positivity
-  have k := slope_compare_low h (by omega) hX hs hD (hw.memLp X) hw0 hB.1 hQ (hB.2 Q hQB hQ) M hκ
+  have k := slope_compare_low h (by omega) hX hs hD (hw.memLp X) hw0 (hB.1.mono hw2)
+    (hQ.mono hw2) (hB.2 Q hQB hQ) M hκ
   rw [ew] at k
   have k' := excess_bound (t := τ) (θ := δ / (a * b) ^ 4) (q := sqDist s (lowSlope M f)) hT
     (by positivity : 0 < a * b)
@@ -325,10 +359,10 @@ theorem window_family_mul (h : H1Density f) {a : ℝ} (ha : 1 ≤ a) : ∃ C : �
   choose V D hVD using hex
   exact ⟨V, D, hVD⟩
 
-/-- **One random variable bounds the loss of all fits**, and its scaled mean is at most the limit
-of the oracle risk plus η. -/
-theorem data_cap_fits_on {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : ℝ} (ha : 1 ≤ a)
-    (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+/-- **One random variable bounds the loss of all fits**, and its scaled mean is at most ℓ + η, for
+any family of partitions that reaches the limit ℓ with short bins. -/
+theorem fits_to {𝒜 : ℕ → Bins → Prop} {ℓ : ℝ} {vn : ℕ → ℝ} (hA : RichTo f ℓ vn 𝒜) {a : ℝ}
+    (ha : 1 ≤ a) {Wd : ∀ n : ℕ, (Fin n → ℝ) → (ℝ → ℝ) → ℝ} (hWd : WidthOk a vn Wd) (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
     (hs : ∀ n X, MemLp (s n X) 2 unitVol)
     {E : ∀ n : ℕ, (Fin n → ℝ) → ℝ} (he : ∀ᶠ n in atTop, ∀ X, sqDist (s n X) (deriv f) ≤ E n X)
     (hi : ∀ᶠ n in atTop, Integrable (E n) (sampleLaw f n))
@@ -337,9 +371,9 @@ theorem data_cap_fits_on {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : 
     {η : ℝ} (hη : 0 < η) :
     ∃ U : ∀ n : ℕ, (Fin n → ℝ) → ℝ,
       (∀ᶠ n in atTop, Integrable (U n) (sampleLaw f n)) ∧
-      (∀ᶠ n : ℕ in atTop, (n:ℝ)^(2/3:ℝ) * ∫ X, U n X ∂sampleLaw f n ≤ limitRisk f + η) ∧
+      (∀ᶠ n : ℕ in atTop, (n:ℝ)^(2/3:ℝ) * ∫ X, U n X ∂sampleLaw f n ≤ ℓ + η) ∧
       ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n, ∀ B : Bins,
-        FitOn (𝒜 n) X (dataWidth a X (s n X)) (s n X) (τ n) B → histLoss f X B ≤ U n X := by
+        FitOn (𝒜 n) X (Wd n X (s n X)) (s n X) (τ n) B → histLoss f X B ≤ U n X := by
   have hp := sampleLaw_prob h
   obtain ⟨T₀, hT₀, Ua, a0, ai, al, ab⟩ := hA.near (η / 8) (by positivity)
   have ha0 : 0 < a := by linarith
@@ -348,7 +382,6 @@ theorem data_cap_fits_on {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : 
   obtain ⟨C₅, hC₅, hE⟩ := midEnergy_error h
   set J := ∫ x in (0:ℝ)..1, deriv f x ^ 2
   have hJ : 0 ≤ J := intervalIntegral.integral_nonneg_of_forall zero_le_one fun _ => sq_nonneg _
-  set ℓ := limitRisk f
   let δ := η / (64 * (2 * C + 1 + 2 * J))
   have hδ : 0 < δ := by positivity
   have hδ' : 8 * δ * (2 * C + 1 + 2 * J) = η / 8 := by simp only [δ]; field_simp; ring
@@ -527,7 +560,7 @@ theorem data_cap_fits_on {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : 
       mul_inv_cancel₀ (by positivity), one_mul, inv_mul_le_iff₀ hκ2]
     exact hn.2
   filter_upwards [eventually_ge_atTop 2, FrequencyRule.cbrt_tendsto.eventually_ge_atTop (a ^ 2),
-    he, hY, ab] with n hn haT hEn hYn hab
+    he, hY, ab, hWd] with n hn haT hEn hYn hab hwn
   have hreg := h.dens.reg n
   rw [h.law_ext] at hreg
   have hnear : ∀ᵐ X ∂sampleLaw f n, ∀ j : Fin (jm n + 1),
@@ -537,14 +570,30 @@ theorem data_cap_fits_on {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : 
   have hT := cbrt_ge_one (by omega : 1 ≤ n)
   have hj : capLevel X (s n X) < jm n + 1 := Nat.lt_succ_iff.mpr (capLevel_le_div (by omega) ha haT X _)
   obtain ⟨P, b0, b1, b2⟩ := hab X
+  obtain ⟨w1, w2, w3⟩ := hwn X (s n X)
   have k := cap_sample ha h hn (fun i => Ioo_subset_Ico_self (hr.mem i)) (hs n X)
     (hVD n ⟨hn, haT⟩ _ (Nat.lt_succ_iff.mp hj)) (hX ⟨_, hj⟩) hκ hδ hε (hEn X) b0 b1 b2 (a0 n X)
     (v := v n X) (Finset.single_le_sum (f := fun j => cbrt n ^ 8 / (a * (2:ℝ) ^ j) ^ 5 * V n j X ^ 2)
-      (fun j _ => by positivity) (Finset.mem_range.mpr hj)) hYn.1 hYn.2.1 hB
+      (fun j _ => by positivity) (Finset.mem_range.mpr hj)) w1 w3 hYn.1 (hYn.2.1.mono w2) hB
   have hκ2 : 0 < 1 - κ := by linarith
   have hT2 : 0 < cbrt n ^ 2 := by positivity
   rw [le_inv_mul_iff₀ hT2, le_inv_mul_iff₀ hκ2]
   exact k
+
+theorem data_cap_fits_on {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : ℝ} (ha : 1 ≤ a)
+    (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hs : ∀ n X, MemLp (s n X) 2 unitVol)
+    {E : ∀ n : ℕ, (Fin n → ℝ) → ℝ} (he : ∀ᶠ n in atTop, ∀ X, sqDist (s n X) (deriv f) ≤ E n X)
+    (hi : ∀ᶠ n in atTop, Integrable (E n) (sampleLaw f n))
+    (hl : Tendsto (fun n => ∫ X, E n X ∂sampleLaw f n) atTop (𝓝 0))
+    {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
+    {η : ℝ} (hη : 0 < η) :
+    ∃ U : ∀ n : ℕ, (Fin n → ℝ) → ℝ,
+      (∀ᶠ n in atTop, Integrable (U n) (sampleLaw f n)) ∧
+      (∀ᶠ n : ℕ in atTop, (n:ℝ)^(2/3:ℝ) * ∫ X, U n X ∂sampleLaw f n ≤ limitRisk f + η) ∧
+      ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n, ∀ B : Bins,
+        FitOn (𝒜 n) X (dataWidth a X (s n X)) (s n X) (τ n) B → histLoss f X B ≤ U n X :=
+  fits_to hA.to ha (dataWidth_ok ha) h hs he hi hl hτ hη
 
 theorem data_cap_fits {a : ℝ} (ha : 1 ≤ a) (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
     (hs : ∀ n X, MemLp (s n X) 2 unitVol)

@@ -111,7 +111,7 @@ For $j=i+1$ the bracket is $\alpha\delta+1/g_j$. Let $\Lambda$ be the least eige
 
 ## 7. What it means for uneven menus
 
-The step in the heuristic reduction of issue 5 that was missing, a lower bound for the mean loss at a single knot with an arbitrary menu, is Theorem 3: with at most $r$ points per unit length the mean loss is at least that of equal spacing. It holds for the path seen from its maximum, on average over the place of the maximum. The reduction itself, $\liminf\sqrt r(\varphi_*(r)-C)\ge c$, is still not proved. For it one has to show that the excess is, to first order, a sum of single losses with kink weights that are independent of the place of the knot relative to the menu, also for arbitrary menus.
+The step in the heuristic reduction of issue 5 that was missing, a lower bound for the mean loss at a single knot with an arbitrary menu, is Theorem 3: with at most $r$ points per unit length the mean loss is at least that of equal spacing. It holds for the path seen from its maximum, on average over the place of the maximum. The reduction itself, $\liminf\sqrt r(\varphi_*(r)-C)\ge c$, is proved on paper in [uneven-menus.md](uneven-menus.md). For it one has to show that the excess is, to first order, a sum of single losses with kink weights that are independent of the place of the knot relative to the menu, also for arbitrary menus.
 
 ## 8. Lean
 

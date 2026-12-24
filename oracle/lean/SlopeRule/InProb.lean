@@ -37,21 +37,29 @@ theorem FitOn.mono {𝒜 : Bins → Prop} {X : Fin n → ℝ} {w τ τ' : ℝ} {
     (h : FitOn 𝒜 X w s τ B) (hτ : τ ≤ τ') : FitOn 𝒜 X w s τ' B :=
   ⟨h.1, fun C hC hC' => (h.2 C hC hC').trans (by linarith)⟩
 
-/-- **The rule without a guard has the loss of the oracle to first order, in probability.** -/
-theorem fit_prob {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : ℝ} (ha : 1 ≤ a) (h : H1Density f)
+/-- **The rule without a guard, for any limit ℓ.** O n X is a lower bound for the losses in the family
+whose scaled mean is close to ℓ. The loss of the rule minus O is of smaller order than n^{-2/3} in
+probability. -/
+theorem fit_prob_to {𝒜 : ℕ → Bins → Prop} {ℓ : ℝ} {vn : ℕ → ℝ} (hA : RichTo f ℓ vn 𝒜) {a : ℝ}
+    (ha : 1 ≤ a) {Wd : ∀ n : ℕ, (Fin n → ℝ) → (ℝ → ℝ) → ℝ} (hWd : WidthOk a vn Wd)
+    (h : H1Density f) {O : ∀ n : ℕ, (Fin n → ℝ) → ℝ}
+    (hO : ∀ᶠ n in atTop, Integrable (O n) (sampleLaw f n))
+    (hOl : ∀ κ : ℝ, 0 < κ → ∀ᶠ n : ℕ in atTop,
+      ℓ - κ ≤ (n:ℝ)^(2/3:ℝ) * ∫ X, O n X ∂sampleLaw f n)
+    (hOA : ∀ᶠ n in atTop, ∀ (X : Fin n → ℝ) (B : Bins), FreePartition B → 𝒜 n B →
+      O n X ≤ histLoss f X B)
     {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hs : ∀ n X, MemLp (s n X) 2 unitVol)
     (hp : ∀ η : ℝ, 0 < η → Tendsto (fun n =>
       (sampleLaw f n).real {X | η < sqDist (s n X) (deriv f)}) atTop (𝓝 0))
     {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
     {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
     (hB : ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n,
-      FitOn (𝒜 n) X (dataWidth a X (s n X)) (s n X) (τ n) (B n X)) {η : ℝ} (hη : 0 < η) :
+      FitOn (𝒜 n) X (Wd n X (s n X)) (s n X) (τ n) (B n X)) {η : ℝ} (hη : 0 < η) :
     Tendsto (fun n : ℕ => (sampleLaw f n).real
-      {X | η < (n:ℝ)^(2/3:ℝ) * (histLoss f X (B n X) - oracleLoss f X)}) atTop (𝓝 0) := by
+      {X | η < (n:ℝ)^(2/3:ℝ) * (histLoss f X (B n X) - O n X)}) atTop (𝓝 0) := by
   have hprob := sampleLaw_prob h
   obtain ⟨E, e1, e2, e3⟩ := guard_consistent h hs hp
   obtain ⟨D, d1, d2, d3⟩ := cosSlope_consistent h
-  obtain ⟨C, -, hC⟩ := oracle_risk h
   have hgs (n : ℕ) (X : Fin n → ℝ) : MemLp (guard X (s n X)) 2 unitVol := by
     unfold guard; split_ifs
     · exact hs n X
@@ -77,13 +85,13 @@ theorem fit_prob {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : ℝ} (ha
   rw [Metric.tendsto_atTop]
   intro δ hδ
   have hκ : 0 < δ * η / 8 := by positivity
-  obtain ⟨U, u1, u2, u3⟩ := data_cap_fits_on hA ha h hgs e1 e2 e3 hσ hκ
+  obtain ⟨U, u1, u2, u3⟩ := fits_to hA ha hWd h hgs e1 e2 e3 hσ hκ
   have hq : (0:ℝ) < 1/4 := by norm_num
   refine eventually_atTop.mp ?_
-  filter_upwards [u1, u2, u3, hB, hQ, oracle_lower h hκ, eventually_ge_atTop 1, d1, d2,
+  filter_upwards [u1, u2, u3, hB, hQ, hOl _ hκ, hO, hOA, hWd, eventually_ge_atTop 1, d1, d2,
     (hp _ hq).eventually_lt_const (show 0 < δ/4 by positivity),
     d3.eventually_lt_const (show 0 < δ/16 by positivity)]
-    with n h1 h2 h3 h4 h5 h6 hn h7 h8 h9 h10
+    with n h1 h2 h3 h4 h5 h6 hOi hOn hWn hn h7 h8 h9 h10
   have hT := cbrt_ge_one hn
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hr := h.dens.reg n
@@ -91,37 +99,33 @@ theorem fit_prob {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : ℝ} (ha
   set μ := sampleLaw f n
   set t := (n:ℝ)^(2/3:ℝ) with ht
   have ht0 : 0 < t := by positivity
-  have hUO : ∀ᵐ X ∂μ, 0 ≤ t * (U n X - oracleLoss f X) := by
+  have hUO : ∀ᵐ X ∂μ, 0 ≤ t * (U n X - O n X) := by
     filter_upwards [h3, hr] with X hX hR
-    have hw : ∃ A, 𝒜 n A ∧ Short (dataWidth a X (guard X (s n X))) A := by
-      refine ⟨Q n, h5.1, h5.2.1.mono ?_⟩
-      rw [dataWidth]
-      refine le_mul_of_one_le_left (by positivity) ?_
-      exact one_le_mul_of_one_le_of_one_le ha (one_le_pow₀ (by norm_num))
-    obtain ⟨A, -, hA'⟩ := exists_fitOn hn (fun i => Ioo_subset_Ico_self (hR.mem i)) (hgs n X)
+    have hw : ∃ A, 𝒜 n A ∧ Short (Wd n X (guard X (s n X))) A := by
+      exact ⟨Q n, h5.1, h5.2.1.mono (hWn X _).2.1⟩
+    obtain ⟨A, hAA, hA'⟩ := exists_fitOn hn (fun i => Ioo_subset_Ico_self (hR.mem i)) (hgs n X)
       (hσ0 n) hw
-    have := (oracleLoss_le f X hA'.1.1).trans (hX A hA')
+    have := (hOn X A hA'.1.1 hAA).trans (hX A hA')
     exact mul_nonneg ht0.le (by linarith)
-  have hi : Integrable (fun X => t * (U n X - oracleLoss f X)) μ :=
-    (h1.sub (hC n hn).1).const_mul _
-  have hmean : ∫ X, t * (U n X - oracleLoss f X) ∂μ ≤ δ * η / 4 := by
-    rw [integral_const_mul, integral_sub h1 (hC n hn).1, mul_sub]
-    change limitRisk f - _ ≤ _ at h6
+  have hi : Integrable (fun X => t * (U n X - O n X)) μ :=
+    (h1.sub hOi).const_mul _
+  have hmean : ∫ X, t * (U n X - O n X) ∂μ ≤ δ * η / 4 := by
+    rw [integral_const_mul, integral_sub h1 hOi, mul_sub]
     linarith
-  have m1 : μ.real {X | η ≤ t * (U n X - oracleLoss f X)} ≤ δ/4 := by
+  have m1 : μ.real {X | η ≤ t * (U n X - O n X)} ≤ δ/4 := by
     have := mul_meas_ge_le_integral_of_nonneg hUO hi η
-    have h11 : η * μ.real {X | η ≤ t * (U n X - oracleLoss f X)} ≤ η * (δ/4) := by linarith
+    have h11 : η * μ.real {X | η ≤ t * (U n X - O n X)} ≤ η * (δ/4) := by linarith
     exact le_of_mul_le_mul_left h11 hη
   have m2 : μ.real {X | 1/4 ≤ D n X} ≤ δ/4 := by
     have := mul_meas_ge_le_integral_of_nonneg
       (ae_of_all μ fun X => (sqDist_nonneg _ _).trans (h7 X)) h8 (1/4)
     linarith
-  have hsub : μ.real {X | η < t * (histLoss f X (B n X) - oracleLoss f X)} ≤
-      μ.real ({X | η ≤ t * (U n X - oracleLoss f X)} ∪ {X | 1/4 ≤ D n X} ∪
+  have hsub : μ.real {X | η < t * (histLoss f X (B n X) - O n X)} ≤
+      μ.real ({X | η ≤ t * (U n X - O n X)} ∪ {X | 1/4 ≤ D n X} ∪
         {X | 1/4 < sqDist (s n X) (deriv f)}) := by
     refine ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
     filter_upwards [h3, h4] with X hX hF hlt
-    change η < t * (histLoss f X (B n X) - oracleLoss f X) at hlt
+    change η < t * (histLoss f X (B n X) - O n X) at hlt
     by_cases c1 : 1/4 ≤ D n X
     · exact Or.inl (Or.inr c1)
     by_cases c2 : 1/4 < sqDist (s n X) (deriv f)
@@ -137,11 +141,28 @@ theorem fit_prob {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : ℝ} (ha
     have k3 := hX _ (hF.mono (show τ n ≤ σ n from (le_abs_self _).trans
       (le_add_of_nonneg_right (by positivity))))
     exact hlt.le.trans (by gcongr)
-  have m3 := measureReal_union_le (μ := μ) ({X | η ≤ t * (U n X - oracleLoss f X)} ∪
+  have m3 := measureReal_union_le (μ := μ) ({X | η ≤ t * (U n X - O n X)} ∪
     {X | 1/4 ≤ D n X}) {X | 1/4 < sqDist (s n X) (deriv f)}
-  have m4 := measureReal_union_le (μ := μ) {X | η ≤ t * (U n X - oracleLoss f X)}
+  have m4 := measureReal_union_le (μ := μ) {X | η ≤ t * (U n X - O n X)}
     {X | 1/4 ≤ D n X}
   rw [Real.dist_eq, sub_zero, abs_of_nonneg measureReal_nonneg]
   linarith
+
+/-- **The rule without a guard has the loss of the oracle to first order, in probability.** -/
+theorem fit_prob {𝒜 : ℕ → Bins → Prop} (hA : Rich f 𝒜) {a : ℝ} (ha : 1 ≤ a) (h : H1Density f)
+    {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ} (hs : ∀ n X, MemLp (s n X) 2 unitVol)
+    (hp : ∀ η : ℝ, 0 < η → Tendsto (fun n =>
+      (sampleLaw f n).real {X | η < sqDist (s n X) (deriv f)}) atTop (𝓝 0))
+    {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hB : ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n,
+      FitOn (𝒜 n) X (dataWidth a X (s n X)) (s n X) (τ n) (B n X)) {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real
+      {X | η < (n:ℝ)^(2/3:ℝ) * (histLoss f X (B n X) - oracleLoss f X)}) atTop (𝓝 0) := by
+  obtain ⟨C, -, hC⟩ := oracle_risk h
+  refine fit_prob_to hA.to ha (dataWidth_ok ha) h
+    ((eventually_ge_atTop 1).mono fun n hn => (hC n hn).1) (fun κ hκ => ?_)
+    (.of_forall fun n X B hB _ => oracleLoss_le f X hB) hs hp hτ hB hη
+  exact (oracle_lower h hκ).mono fun n hn => hn
 
 end OracleCount.SlopeRule
