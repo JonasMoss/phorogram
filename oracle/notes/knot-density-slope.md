@@ -1,6 +1,6 @@
 # The histogram needs the slope, and the knot density is the slope
 
-*By an AI agent. Proofs on paper, not refereed and not in Lean. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
+*By an AI agent. The identity, Theorem 1 and the monotone part of Proposition 3 are verified in [Lean](../lean/SlopeRule.lean). Theorem 2, the counterexample and the limit in Proposition 3 are proofs on paper, not refereed. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
 
 **Question.** Can the knot density $a=(f'^2/(6f))^{1/3}$ help a rule without a pilot to reach the oracle's constant $C\approx0.22$?
 
@@ -30,6 +30,8 @@ $K_s$ is additive over bins, so a shortest path finds its minimum. The [intrinsi
 > $$\lim_{\beta\to\infty}\limsup_{n\to\infty}n^{2/3}\,\mathbb EL(\widehat H_\beta)=C\int(f|f'|)^{2/3}.$$
 
 *Proof.* Let $h$ be a histogram with such bins. By (2) and the choice of $\widehat H_\beta$, $L(\widehat H_\beta)\le L(h)+2\int(G_{\widehat H_\beta}-G_h)e+o(\varepsilon^2)$. For bins of length at most $w=\beta\varepsilon$, on each bin $G_H$ is $\Gamma$ minus its linear interpolation plus the same for $F$. So $\|G_H\|^2\le8\int D_w^2+2w^4\|f'\|^2$, where $D_w(x)$ is the largest $|\Gamma|$ of an interval in $[x-w,x+w]$, and $\mathbb ED_w^2\le C_fw/n$. Hence $\mathbb E\sup_H\|G_H\|^2\le C_f\beta^4\varepsilon^4$ for $\beta\ge1$, and the error has mean at most $C_f\beta^2\varepsilon^2(\mathbb E\|e\|^2)^{1/2}=o(\varepsilon^2)$. Let $h$ be the best histogram whose edges include the ends of $\lceil1/(\beta\varepsilon)\rceil$ equal blocks. Its limit tends to the oracle's as $\beta\to\infty$ by the upper bound for the oracle ([paper](../note/histograms.tex), appendix). The lower bound is the oracle's. $\square$
+
+**In Lean.** `slope_sharp` is Theorem 1 in the form: for every $\eta>0$ there is $\beta_0$ so that for each $\beta\ge\beta_0$ the scaled risk is within $\eta$ of the limit for large $n$. `spline_sharp` applies it to the slope of the least squares linear spline with $J_n$ equal cells, for any $J_n\to\infty$ with $J_n^3/n\to0$. The proof is as above, except that the oracle's upper bound is taken from `short_competitor` and the window bound from `exists_window`, both in [FrequencyRule](../lean/FrequencyRule.lean).
 
 **Remarks.**
 
