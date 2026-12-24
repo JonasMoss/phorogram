@@ -15,7 +15,7 @@ $$\liminf_n n^{2/3}\,\mathbb EL_n^*\ge\Bigl(C+\frac\kappa{q^2}\Bigr)\int_0^1(f|f
 
 *Proof.* A tree with $N$ cuts is a binary tree with $N$ inner nodes, of which there are at most $4^N$, with a label from $S$ at each. So $A=4q$. The second claim is (1) of split-constants.md. $\square$
 
-The first bound in Lean was $\kappa(q+1)^{-10}$. The same proof covers menus that depend on the node, on $L$ or on the path of cuts that led to the node, as long as each node offers at most $q$ choices fixed in advance. It also covers $q$ patterns that cut a cell into any number of pieces: plane trees with $N+1$ leaves and no node with a single child number at most $6^N$, so $A=6q$. All these statements are for the Brownian model. The passage to samples is proved only for sets $S$ of fractions.
+The first bound in Lean was $\kappa(q+1)^{-10}$. The same proof covers menus that depend on the node, on $L$ or on the path of cuts that led to the node, as long as each node offers at most $q$ choices fixed in advance. It also covers $q$ patterns that cut a cell into any number of pieces: plane trees with $N+1$ leaves and no node with a single child number at most $6^N$, so $A=6q$. All these statements are for the Brownian model. The passage to samples is in Lean only for sets $S$ of fractions. For patterns it is on paper ([split-patterns.md](split-patterns.md)).
 
 **Theorem 3 (upper bound).** Let $\delta\le\frac14$ be the largest gap between neighbours in $S\cup\{0,1\}$. Then
 $$P_S\le C+K\sqrt\delta\,\Bigl(\log\frac2\delta\Bigr)^5 .$$

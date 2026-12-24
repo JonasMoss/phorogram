@@ -1,0 +1,29 @@
+pattern                        constant  /free   coarser grid   coarser grid, longer interval
+0.5 0.5                        0.7217   3.29   0.72173        0.72173
+0.333 0.333 0.333              0.8221   3.74   0.82207        0.82207
+0.25 0.25 0.25 0.25            0.8968   4.08   0.89676        0.89676
+0.2 0.2 0.2 0.2 0.2            0.9591   4.37   0.95914        0.95914
+10 equal                       1.1975   5.45   1.19752        1.19752
+0.4 0.6                        0.7358   3.35   0.73574        0.73574
+0.3 0.4 0.3                    0.8274   3.77   0.82737        0.82737
+0.25 0.5 0.25                  0.8546   3.89   0.85464        0.85464
+0.2 0.6 0.2                    0.9086   4.14   0.90862        0.90863
+0.4 0.2 0.4                    0.8484   3.86   0.84840        0.84840
+0.1 0.8 0.1                    1.1786   5.36   1.17859        1.17859
+0.45 0.1 0.45                  0.9264   4.22   0.92641        0.92641
+0.2 0.3 0.5                    0.8618   3.92   0.86175        0.86175
+0.1 0.3 0.6                    0.9566   4.35   0.95660        0.95660
+
+pieces that are powers of 1/b: the profile over 96 phases, and the relative swing of the risk
+b=2   k=2   min 0.7197 max 0.7238 mean 0.7217  largest swing 0.28%  f=1/2+x 0.19%
+             lengths 5.113 and 7.231, mean from longer cells and a coarser grid 0.7217
+b=2   k=3   min 0.8508 max 0.8585 mean 0.8546  largest swing 0.45%  f=1/2+x 0.30%
+             lengths 5.378 and 7.661, mean from longer cells and a coarser grid 0.8546
+b=3   k=3   min 0.7931 max 0.8519 mean 0.8221  largest swing 3.57%  f=1/2+x 3.05%
+             lengths 6.149 and 3.591, mean from longer cells and a coarser grid 0.8221
+b=4   k=4   min 0.8166 max 0.9879 mean 0.8968  largest swing 9.49%  f=1/2+x 8.60%
+             lengths 7.551 and 3.830, mean from longer cells and a coarser grid 0.8968
+b=5   k=5   min 0.8231 max 1.1282 mean 0.9591  largest swing 15.63%  f=1/2+x 14.49%
+             lengths 1.830 and 4.091, mean from longer cells and a coarser grid 0.9591
+b=10  k=10  min 0.8255 max 1.7913 mean 1.1975  largest swing 36.91%  f=1/2+x 35.37%
+             lengths 1.808 and 5.195, mean from longer cells and a coarser grid 1.1975

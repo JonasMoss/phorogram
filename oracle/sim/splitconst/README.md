@@ -6,6 +6,8 @@ Programs for [split-constants.md](../../notes/split-constants.md). Python needs 
 |---|---|
 | [one_fraction.py](one_fraction.py) | $C_{\{p\}}$ and the midpoint profile from the recursion for the law of the gain. No simulation |
 | [one_fraction_table.py](one_fraction_table.py), [one_fraction.txt](one_fraction.txt) | the table over $p$, the profile, and changes of the numerical settings (about a minute) |
+| [patterns.py](patterns.py), [patterns.txt](patterns.txt) | one pattern with several pieces: constants, phases and swings for [split-patterns.md](../../notes/split-patterns.md) (a few seconds) |
+| [add_pattern.py](add_pattern.py), [add_pattern.txt](add_pattern.txt) | halving with a second pattern, on the same paths (a few seconds) |
 | [certify.py](certify.py), [certify.txt](certify.txt) | two-sided bounds for Theorem 3 in exact integer arithmetic. `python3 certify.py` takes about a minute, `python3 certify.py 500` a second |
 | [check_lower.py](check_lower.py), [check_lower.txt](check_lower.txt) | tests of two steps in the lower bound of [split-rate.md](../../notes/split-rate.md) (a few seconds) |
 | [menus.cpp](menus.cpp) | several fractions: Brownian paths, all mesh intervals, free knots on the same paths |
