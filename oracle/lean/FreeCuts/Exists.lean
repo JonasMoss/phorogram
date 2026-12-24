@@ -85,7 +85,8 @@ theorem binLoss_lower (hf : IsDensity f) (hn : 0 < n) : ∃ δ C : ℝ, 0 < δ �
     have := Nat.cast_nonneg (α := ℝ) p.2
     linarith
   have key : binLoss f n p q =
-      ((q.2 : ℝ) - p.2) * (((q.2 : ℝ) - p.2) / n - 2 * ∫ x in p.1..q.1, f x) / (n * (q.1 - p.1)) := by
+      ((q.2 : ℝ) - p.2) * (((q.2 : ℝ) - p.2) / n - 2 * ∫ x in p.1..q.1, f x) /
+        (n * (q.1 - p.1)) := by
     unfold binLoss height; field_simp
   have short : q.1 - p.1 < δ → 1 / (2 * (n : ℝ) ^ 2 * (q.1 - p.1)) ≤ binLoss f n p q := by
     intro hs
@@ -143,7 +144,8 @@ theorem IsTail.le {p : Knot} {s : List Knot} (h : IsTail X p s) : p.1 ≤ 1 ∧ 
 theorem IsTail.tail {p q : Knot} {s : List Knot} (h : IsTail X p (q :: s)) : IsTail X q s :=
   ⟨(List.isChain_cons_cons.1 h.chain).2, by simpa using h.last, fun a ha => h.count a (by simp_all)⟩
 
-theorem IsTail.cons {p q : Knot} {s : List Knot} (h : IsTail X q s) (h1 : p.1 < q.1) (h2 : p.2 ≤ q.2)
+theorem IsTail.cons {p q : Knot} {s : List Knot} (h : IsTail X q s) (h1 : p.1 < q.1)
+    (h2 : p.2 ≤ q.2)
     (h3 : below X p.1 ≤ p.2 ∧ p.2 ≤ upto X p.1) : IsTail X p (q :: s) :=
   ⟨List.isChain_cons_cons.2 ⟨⟨h1, h2⟩, h.chain⟩, by simpa using h.last, fun a ha => by
     rcases List.mem_cons.1 ha with rfl | ha
@@ -158,7 +160,8 @@ def reach (f : ℝ → ℝ) (X : Fin n → ℝ) (i : ℕ) : Set (ℝ × ℝ) :=
 /-- Split off the first occupied bin. -/
 theorem mem_reach {i : ℕ} (hi : i < n) {t v : ℝ} : (t, v) ∈ reach f X i ↔
     0 ≤ t ∧ (below X t ≤ i ∧ i ≤ upto X t) ∧ ∃ j ∈ Finset.Ioc i n, ∃ a b : ℝ, t ≤ a ∧ a < b ∧
-      b ≤ 1 ∧ (below X a ≤ i ∧ i ≤ upto X a) ∧ (b, v - binLoss f n (a, i) (b, j)) ∈ reach f X j := by
+      b ≤ 1 ∧ (below X a ≤ i ∧ i ≤ upto X a) ∧
+      (b, v - binLoss f n (a, i) (b, j)) ∈ reach f X j := by
   constructor
   · rintro ⟨h0, s, hs, hl⟩
     simp only at h0 hs hl
@@ -252,7 +255,8 @@ theorem closed_reach (hf : IsDensity f) (hn : 0 < n) (hX : below X 1 ≤ n ∧ n
   | _ k ih =>
   rcases hi.eq_or_lt with rfl | hlt
   · rw [reach_done hX]
-    exact (((isClosed_Ici.preimage continuous_fst).inter (isClosed_Iic.preimage continuous_fst)).inter
+    exact (((isClosed_Ici.preimage continuous_fst).inter
+      (isClosed_Iic.preimage continuous_fst)).inter
       ((closed_upto X i).preimage continuous_fst)).inter (isClosed_Ici.preimage continuous_snd)
   refine IsSeqClosed.isClosed fun x y hx hy => ?_
   have hx' := fun k => (mem_reach (f := f) (X := X) hlt (t := (x k).1) (v := (x k).2)).1 (hx k)
@@ -311,7 +315,8 @@ theorem closed_reach (hf : IsDensity f) (hn : 0 < n) (hX : below X 1 ≤ n ∧ n
       have e := fun u v => integral_eq_cdf hf u v
       rw [e a₀ b₀]
       refine Tendsto.congr (fun k => (e (a (φ k)) (b (φ k))).symm) ?_
-      exact (((continuous_cdf hf).tendsto b₀).comp lb).sub (((continuous_cdf hf).tendsto a₀).comp la)
+      exact (((continuous_cdf hf).tendsto b₀).comp lb).sub
+        (((continuous_cdf hf).tendsto a₀).comp la)
     unfold binLoss
     exact ((hh.pow 2).mul (lb.sub la)).sub ((hh.const_mul 2).mul hP)
   have cl (t : ℕ → ℝ) (t₀ : ℝ) (ht : Tendsto t atTop (𝓝 t₀))
