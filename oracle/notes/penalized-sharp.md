@@ -1,8 +1,8 @@
 # A penalized histogram with the oracle's constant
 
-*Proof by AI agents. A [second agent](../reviews/penalized-sharp-referee.md) refereed the version with a bound on the bins (Theorem 2), found it correct and wrote the proof without the bound (Theorem 1). The author of this note then read that proof line by line and found it correct. The repairs were not reread. No human has checked anything here.*
+*Proof by AI agents. A [second agent](../reviews/penalized-sharp-referee.md) refereed the version with a bound on the bins (Theorem 2), found it correct and wrote the proof without the bound (Theorem 1). The author of this note then read that proof line by line and found it correct. The repairs were not reread. **Theorems 3 and 4, on the choice of $m$ from the data, are new and not refereed.** No human has checked anything here.*
 
-The taut string histogram is a penalized least squares fit, and its risk has three times the oracle's constant ([taut-string.md](taut-string.md)). Here is a penalty that gives the oracle's constant. It has two parameters, and how fast they may grow depends on $f$. So this is not yet a rule computed from the data alone. The idea to score a histogram by its distance to its own smooth part is from [intrinsic-histogram.md](intrinsic-histogram.md). New here are the form as a penalized fit, where the least squares term takes the place of the forced cuts, and a short proof.
+The taut string histogram is a penalized least squares fit, and its risk has three times the oracle's constant ([taut-string.md](taut-string.md)). Here is a penalty that gives the oracle's constant. It has two parameters. Theorem 3 chooses both from the same sample, and the rule has the oracle's constant for every density in $H^1[0,1]$. The idea to score a histogram by its distance to its own smooth part is from [intrinsic-histogram.md](intrinsic-histogram.md). New here are the form as a penalized fit, where the least squares term takes the place of the forced cuts, and a short proof.
 
 ## 1. The estimator
 
@@ -34,6 +34,19 @@ So there are $\beta_n\to\infty$ and $\Lambda_n\to\infty$, that depend on $f$, fo
 > $$
 
 **Explicit parameters.** In Theorem 2 one may take $\beta_n=\Lambda_n=\log n$ for every $f$ with $\sum k^{2s}c_k(f)^2<\infty$ for some $s>1$. The proof needs $\beta_n\to\infty$, $\beta_n=o(n^{1/3})$, $\Lambda_n\to\infty$ with $\beta_n^{1/8}/\Lambda_n\to0$, and $n^{1/3}\|f-P_mf\|\to0$.
+
+**Both parameters from the data.** Let $u_k=\frac1{n(n-1)}\sum_{i\ne j}2\cos(\pi kX_i)\cos(\pi kX_j)$, the unbiased estimate of $c_k(f)^2$, and
+$$
+\hat m=\arg\min_{1\le m\le n^{1/3}}\Big\{\frac mn-\sum_{k\le m}u_k\Big\},\qquad\hat\beta=\frac{n^{1/3}}{\hat m}\ge1 .\tag{4}
+$$
+
+> **Theorem 3.** Let $\widehat H$ minimize (1) with $m=\hat m$ and $\Lambda=4\hat\beta$ over the histograms with bins of length at most $\hat\beta^{1/4}n^{-1/3}$. Then for **every** density $f\in H^1[0,1]$
+> $$
+> n^{2/3}\,\mathbb E\|\widehat H-f\|^2\to C\int(f|f'|)^{2/3},
+> $$
+> the limit of the oracle. The rule uses the sample only, and no constant is left to choose.
+
+> **Theorem 4.** Let $\widehat H$ minimize (1) with $m=\hat m$ and a fixed $\Lambda$ over **all** histograms. Then for every density $f\in H^1[0,1]$ the limit superior of $n^{2/3}\,\mathbb E\|\widehat H-f\|^2$ tends to $C\int(f|f'|)^{2/3}$ as $\Lambda\to\infty$.
 
 ## 2. Proof of Theorem 2
 
@@ -109,7 +122,7 @@ All three are small. This proves (a).
 
 **(c) First bounds.** On short bins (3') gives $-2\|r\|_S^2-Q\le\gamma_S^\circ\le2\|r\|_S^2+Q$ with $\limsup\varepsilon^{-2}\mathbb EQ\le C$. Let $h_*$ be the best histogram without long bins. By (2), $K(h_*)\le(1+\theta)\|r_*\|^2+\text{small}+2\delta\|r_*\|^2+\delta Q$. With (a), (b) and $K(\widehat H)\le K(h_*)$
 $$
-(1-3\delta)\|\hat r\|_S^2+\tfrac\delta2\|\hat r\|_L^2\le(1+3\delta)\|r_*\|^2+2\delta Q+\text{small}.\tag{4}
+(1-3\delta)\|\hat r\|_S^2+\tfrac\delta2\|\hat r\|_L^2\le(1+3\delta)\|r_*\|^2+2\delta Q+\text{small}.\tag{5}
 $$
 So $\mathbb E\|\hat r\|_S^2\le C\varepsilon^2$ and $\mathbb E\|\hat r\|_L^2\le C\varepsilon^2/\delta$ in the limit. The factor $1/\delta$ has to be removed.
 
@@ -120,18 +133,90 @@ $$
 \big(\tfrac34\delta-C\theta\big)\|\hat r\|_L^2\le C\theta\|\hat r\|_S^2+\text{small},\qquad\text{so}\quad\limsup_{\beta}\limsup_n\varepsilon^{-2}\,\mathbb E\|\hat r\|_L^2\le C\delta .
 $$
 
-**(f) End.** (4) without the term on $L$, step 4 for $h_*$, and (e) give the upper bound $(1+C\delta)C_0\int(f|f'|)^{2/3}+C\delta$, where $C_0\approx0.22$ is the oracle's constant. Let $\delta\to0$. The lower bound is the oracle's. $\square$
+**(f) End.** (5) without the term on $L$, step 4 for $h_*$, and (e) give the upper bound $(1+C\delta)C_0\int(f|f'|)^{2/3}+C\delta$, where $C_0\approx0.22$ is the oracle's constant. Let $\delta\to0$. The lower bound is the oracle's. $\square$
 
 The least squares term is used only in (b) to (e), to exclude long bins.
 
-## 4. What is proved and what is not
+## 4. Proof of Theorems 3 and 4
+
+$T=n^{1/3}$, $\varepsilon=n^{-1/3}$, so $T/n=\varepsilon^2$. $b_m=\|f-P_mf\|$. $\phi_k=\sqrt2\cos(\pi kx)$.
+
+**Lemma (the choice of $m$).** For every $\kappa>0$ there are events $\mathcal G=\mathcal G_{n,\kappa}$ with $\Pr(\mathcal G^c)\le C_\kappa n^{-5/3}$ such that for $n\ge n_0(f,\kappa)$ on $\mathcal G$
+$$
+\hat m\le\kappa T\qquad\text{and}\qquad b_{\hat m}^2\le2\kappa\varepsilon^2 .
+$$
+
+*Proof.* Center $\phi_k$ in both arguments of the U-statistic. With $\sum_{k\le m}c_k(f)^2=\|f\|^2-1-b_m^2$ this gives
+$$
+\frac mn-\sum_{k\le m}u_k+\|f\|^2-1+2\int f\,d\Gamma=\frac mn+b_m^2+2\int(f-P_mf)\,d\Gamma-U_m,\tag{6}
+$$
+where $U_m=\frac1{n(n-1)}\sum_{i\ne j}K_m(X_i,X_j)$ with $K_m(x,y)=\sum_{k\le m}(\phi_k(x)-c_k(f))(\phi_k(y)-c_k(f))$. The left side is the criterion in (4) plus a term that does not depend on $m$. Let $\eta>0$, and let $\mathcal G$ be the event that for all $1\le m\le T$
+$$
+\Big|2\int(f-P_mf)\,d\Gamma\Big|\le\tfrac12b_m^2+\eta\varepsilon^2\qquad\text{and}\qquad|U_m|\le\eta\varepsilon^2 .
+$$
+
+*The linear term.* $g=f-P_mf$ is bounded by a constant $C$, since $\sum|c_k(f)|<\infty$ for $f\in H^1$. The variance of $g(X_1)$ is at most $\sup f\;b_m^2$. Let $y=\frac14b_m^2+\frac12\eta\varepsilon^2$. By Bernstein's inequality
+$$
+\Pr\Big(\Big|\int g\,d\Gamma\Big|>y\Big)\le2\exp\Big(-\frac{ny^2}{C(b_m^2+y)}\Big)\le2e^{-c\,ny}\le2e^{-c\,\eta n^{1/3}},
+$$
+as $b_m^2\le4y$. The sum over $m\le T$ is smaller than every power of $n$.
+
+*The quadratic term.* $K_m$ is degenerate, $|K_m|\le Cm$, $\mathbb EK_m^2\le Cm$ and $\sup_x\mathbb EK_m(x,X_1)^2\le Cm$, because $\iint(\sum_{k\le m}\phi_k(x)\phi_k(y))^2dx\,dy=m$ and $f$ is bounded. The moment inequality for degenerate U-statistics (Giné, Latała and Zinn 2000) gives for $p=12$ and $m\le n^{1/3}$
+$$
+\mathbb E|U_m|^{12}\le C\Big(\frac{\sqrt m}n\Big)^{12}\le Cn^{-10},
+\qquad\Pr(|U_m|>\eta\varepsilon^2)\le C_\eta n^{-10+8}=C_\eta n^{-2}.
+$$
+(The other terms of the inequality are $n^{1-3p/2}m^{p/2}$, $n^{2-2p}m^{p-1}$ and one that is bounded by the first. All are at most $C(\sqrt m/n)^p$ here.) The sum over $m\le T$ is $C_\eta n^{-5/3}$.
+
+*Comparison.* On $\mathcal G$ compare $\hat m$ with $m_0=\lfloor T/A\rfloor$, $A$ fixed. By (6)
+$$
+\frac{\hat m}n+\tfrac12b_{\hat m}^2\le\frac{m_0}n+\tfrac32b_{m_0}^2+4\eta\varepsilon^2\le\Big(\frac1A+4\eta\Big)\varepsilon^2+o(\varepsilon^2),
+$$
+since $b_{m_0}^2=o(m_0^{-2})$ and $A$ is fixed. Take $A=4/\kappa$ and $\eta=\kappa/16$. $\square$
+
+The rate at which $b_m$ tends to zero enters only through $n_0$. This is why one rule works for all of $H^1$.
+
+**The bad event costs nothing.** *In Theorems 3 and 4, $\|\widehat H\|^2\le CT$ for every sample* (with $C$ depending on $\Lambda>1$ in Theorem 4). As $|c_k(h)|\le\sqrt2$ for a histogram, the criterion at $h$ is at least $(\Lambda-1)\|h\|^2-\Lambda(1+2\hat m)$. In Theorem 4 it is $-1$ at the single bin. In Theorem 3 the regular histogram with $\lceil T\rceil$ bins is allowed, as $\hat\beta\ge1$. Its norm squared is at most $\lceil T\rceil$ and its criterion at most $\Lambda\lceil T\rceil$. Divide by $\Lambda-1$. So
+$$
+n^{2/3}\,\mathbb E\big[\|\widehat H-f\|^2\mathbf 1_{\mathcal G^c}\big]\le Cn^{2/3}\,n^{1/3}\,n^{-5/3}\to0 .
+$$
+
+**Proof of Theorem 3.** Let $\beta_0=2^J$ and $\kappa=1/\beta_0$. On $\mathcal G$, $\hat\beta\ge\beta_0$. We redo section 2 with bounds that hold for all $\hat\beta\ge\beta_0$ at once. If $2^j\le\hat\beta<2^{j+1}$, then $\hat m\le2^{-j}T$, and the bins have length at most $w_j=2^{(j+1)/4}\varepsilon$ (and at most $1$). By step 1 the supremum of $\|P_{\hat m}h-f\|$ over the allowed $h$ is on $\mathcal G$ at most
+$$
+\rho_0=\sup_{j\ge J}\,\pi2^{-j}T\sup_{h}\|G\|+\|P_{\lfloor T/\beta_0\rfloor}d\Gamma\|+(2\kappa)^{1/2}\varepsilon ,
+$$
+where the inner supremum is over the histograms with bins of length at most $w_j$, and $P_md\Gamma=P_mdF_n-P_mf$ has a norm that increases with $m$. Replace the supremum over $j$ of the squares by the sum:
+$$
+\mathbb E\rho_0^2\le C\varepsilon^2\sum_{j\ge J}4^{-j}\big(2^{(j+1)/4}+2^{j+1}\big)+\frac{C\varepsilon^2}{\beta_0}\le\frac{C\varepsilon^2}{\beta_0}.
+$$
+With $\delta=1/\Lambda=1/(4\hat\beta)$ and $q_j=2\int|f'|D_{w_j}$ the error of step 2 is at most
+$$
+\sup_{j\ge J}2^{-j}q_j=:q_0,\qquad\mathbb Eq_0\le C\varepsilon^2\sum_{j\ge J}2^{-j}2^{(j+1)/8}\le C\varepsilon^2\beta_0^{-7/8}.
+$$
+Fix $T_0\ge1$ and let $\beta_0\ge T_0^4$. Let $h_*$ be the best histogram whose partition contains all ends of $\lceil T/T_0\rceil$ equal blocks. On $\mathcal G$ it is allowed. Step 3 with a fixed $t\le\frac14$ gives on $\mathcal G$
+$$
+\Big(1-t-\frac1{4\beta_0}\Big)\|\hat r\|^2\le\Big(1+t+\frac1{4\beta_0}\Big)\|h_*-f\|^2+\frac3t\rho_0^2+4q_0 .
+$$
+No independence of $\hat m$ and the rest is used. Take expectations and $n\to\infty$. By step 4 $\limsup n^{2/3}\mathbb E\|h_*-f\|^2\le\int_0^1A_{|f'|,f}(T_0)/T_0\,dx$. Then let $\beta_0\to\infty$, $t\to0$ and $T_0\to\infty$ in this order. With the bad event this is the upper bound. The lower bound is the oracle's. $\square$
+
+**Proof of Theorem 4.** Fix $\beta_0$ and work on $\mathcal G$ with $\kappa=1/\beta_0$. The proof in section 3 holds with $\beta_0$ in place of $\beta$ for all $m\le T/\beta_0$ at once. It uses $m$ in four places only:
+
+* *The bias.* $\|f-P_{\hat m}f\|^2\le2\varepsilon^2/\beta_0$ on $\mathcal G$, so it is small.
+* *Step (a).* $v=P_mH-P_mf$ is a cosine polynomial of degree at most $T/\beta_0$, so $\|v''\|\le(\pi T/\beta_0)^2\|v\|$. Take $\lceil T/(\beta_0\sqrt\theta)\rceil$ blocks, whatever $m$ is. The three remainders depend on the blocks and not on $m$.
+* *The bound (2)*, used for $h_*$ and $\tilde H$. With $m\le T/\beta_0$, $\pi m\|G\|\le\pi(T/\beta_0)\|G\|$ and $\|P_md\Gamma\|\le\|P_{\lfloor T/\beta_0\rfloor}d\Gamma\|$.
+* *The comparisons* $K(\widehat H)\le K(h_*)$ and $K(\widehat H)\le K(\tilde H)$ are made for the same $\hat m$ on both sides.
+
+So on $\mathcal G$ all bounds hold, with "small" for $\beta_0\to\infty$. The bad event costs nothing. Let $n\to\infty$, then $\beta_0\to\infty$, then $\Lambda\to\infty$. $\square$
+
+## 5. What is proved and what is not
 
 * *The factor.* For fixed large $\Lambda$ the risk in Theorem 2 is at most the oracle's limit plus $C_f(\Lambda^{-1}+\beta^{-1/2})$ and the error of step 4.
 * *What the least squares term does.* One single bin has penalty zero. The least squares term removes this solution, since $\gamma_n=-\int h^2$ is larger there by about $\int(f-1)^2$. For this $\Lambda$ has to be small compared with $n^{2/3}$. In Theorem 2 the bound on the bins does this work, and there the penalty alone is enough.
-* *The choice of $m$ is open.* $m$ is a smoothing parameter. For all of $H^1$ it has to depend on $f$, since $n^{1/3}\|f-P_mf\|$ can go to zero as slowly as one likes. The referee outlines why no fixed sequence should work for every $f\in H^1$. The proof of Theorem 2 works for a data-driven $m$ if $\mathbb E\|P_mdF_n-f\|^2=o(n^{-2/3})$ and $\mathbb Em^4=o(n^{4/3})$, with $w$ growing slowly enough. The simulation takes the $m$ that minimizes the unbiased estimate of the risk of $P_mdF_n$. That this rule has the two properties for every $f\in H^1$ is not proved here.
+* *The choice of $m$.* A sequence $m_n$ fixed in advance does not seem to work for all of $H^1$, since $n^{1/3}\|f-P_mf\|$ can go to zero as slowly as one likes. The referee outlines a proof of this. The rule (4) finds the speed.
+* *Exact constant without a bound on the bins.* Theorem 4 has a fixed $\Lambda$ and then $\Lambda\to\infty$. A rule that lets $\Lambda$ grow with the sample, without a bound on the bins, is not covered.
 * *Is it a pilot in disguise?* To first order yes: step 1 says that $P_mh$ is almost $P_mdF_n$ for all histograms with short bins. It seems that something of this kind is needed: to know $f$ within $o(n^{-1/3})$ one has to average over lengths that are large compared with $n^{-1/3}$. That every sharp rule contains such an estimate is not proved. The taut string, on a stretch where $f$ is strictly monotone, uses only observations at distances of order $n^{-1/3}$.
 
-## 5. Computation
+## 6. Computation
 
 (1) is the minimum over $h$ and $g\in\operatorname{span}\{\cos\pi kx:k\le m\}$ of
 $$
@@ -149,9 +234,9 @@ until h does not change
 
 The criterion goes down in every step, but this need not find the global minimum. From $g=1$ it stays at a single bin. From the start above it took between four and five steps on average, and the result had a smaller criterion than the oracle's histogram in all but 3 of 1556 runs.
 
-## 6. Simulation
+## 7. Simulation
 
-**The table is for the algorithm in section 5 started at the cosine series of the sample, not for the exact minimizer of (1).** Ratio of the mean loss to that of the oracle on the same grid. There is no bound on the bins, and $m\le60$, which was never reached. *Cosine:* $f=1+0.8\cos2\pi x$. *Kinks:* a piecewise linear density with three kinks. The pilot column is the histogram closest to $P_mdF_n$. Code: [study.R](../sim/penalized/study.R).
+**The table is for the algorithm in section 6 started at the cosine series of the sample, not for the exact minimizer of (1).** Ratio of the mean loss to that of the oracle on the same grid. There is no bound on the bins, and $m\le60$, which was never reached. *Cosine:* $f=1+0.8\cos2\pi x$. *Kinks:* a piecewise linear density with three kinks. The pilot column is the histogram closest to $P_mdF_n$. Code: [study.R](../sim/penalized/study.R).
 
 | Density | $n$ | Samples | $\Lambda=1.5$ | $\Lambda=3$ | $\Lambda=10$ | $\Lambda=100$ | Pilot |
 |---|---|---|---|---|---|---|---|
@@ -167,3 +252,16 @@ There are only 6 samples for $n=10^5$. For the cosine density the standard error
 *$\Lambda=100$ is too large for $n=10^3$.* There the single bin has a smaller criterion than the result of the algorithm in 12 of 150 samples (cosine) and 68 of 150 (kinks). The referee searched from 60 other starts on 12 samples. The best criterion found had mean loss $0.084$ (cosine) and $0.055$ (kinks), against $0.006$ and $0.015$ for the algorithm. So there the good start helps, and the exact minimizer is much worse than the table. For $\Lambda=3$ and $10$, and for $n=10^4$, the difference in mean loss was small.
 
 With the kinks $P_mdF_n$ itself has a loss of order $n^{-3/4}$, only a factor $n^{-1/12}$ below the oracle's. So the ratio goes to $1$ very slowly. This is the price of not knowing $f$, and the pilot rule pays the same.
+
+**The rule of Theorem 3**, computed with the algorithm of section 6 (so again not necessarily the exact minimizer), without any constant to choose. Code: [rule.R](../sim/penalized/rule.R).
+
+| Density | $n$ | Samples | Loss / oracle's loss | Standard error | Mean $\hat m$ | Mean $\Lambda$ |
+|---|---|---|---|---|---|---|
+| cosine | $10^3$ | 200 | 1.37 | 0.06 | 2.7 | 17 |
+| cosine | $10^4$ | 100 | 1.16 | 0.05 | 3.0 | 38 |
+| cosine | $10^5$ | 24 | 1.06 | 0.03 | 3.8 | 71 |
+| cosine | $10^6$ | 6 | 1.00 | 0.00 | 2.3 | 178 |
+| kinks | $10^3$ | 200 | 2.74 | 0.07 | 7.4 | 6 |
+| kinks | $10^4$ | 100 | 2.08 | 0.05 | 13.0 | 7 |
+| kinks | $10^5$ | 24 | 1.76 | 0.06 | 26.1 | 8 |
+| kinks | $10^6$ | 6 | 1.44 | 0.04 | 43.3 | 10 |
