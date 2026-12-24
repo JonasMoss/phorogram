@@ -2,7 +2,7 @@
 
 See [the information threshold theorem](information-theorem.md) for the main statement, proof dependencies and open questions.
 
-Working mathematical proofs, pending review and Lean verification. See [fixed Haar](wavelet-oracle.md), [translated trees](translated-haar.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8). All results are pointwise for iid data X from a fixed density $f\in H^1[0,1]$. Put $m=n^{1/3}$, $A=f'^2$, $J=\int (Af^2)^{1/3}$, $K=3/(2\sqrt[3]6)$, $Z\sim N(0,1)$. Information is measured in nats. Multiply bits by $\log 2$. All selections are measurable.
+See [Lean verification and remaining steps](haar-risk-lean.md) for the geometry lower bound and the adaptive Gaussian comparison. See [fixed Haar](wavelet-oracle.md), [translated trees](translated-haar.md) and [issue 8](https://github.com/JonasMoss/phorogram/issues/8). All results are pointwise for iid data X from a fixed density $f\in H^1[0,1]$. Put $m=n^{1/3}$, $A=f'^2$, $J=\int (Af^2)^{1/3}$, $K=3/(2\sqrt[3]6)$, $Z\sim N(0,1)$. Information is measured in nats. Multiply bits by $\log 2$. All selections are measurable.
 
 ## Three results
 
@@ -69,7 +69,7 @@ C_2=\frac{1+T^3/12-H_0+E\min(H_0,Z_1^2,Z_2^2)}{T},
 \qquad H_0=T^3q/4.
 $$
 
-Numerically $C_2\approx0.67562$. The [rational certificate](../sim/haar_adaptive/certificate.py) proves $C_2<0.678<0.682<K E|Z|^{4/3}$. To see why it works, rotate to independent standard normals U,V so $Z_{1,2}=(\sqrt5 U\pm V)/\sqrt6$. Fold the angle into $[0,\pi/2]$. The minimum square is radius squared times $v=(\sqrt5\cos\theta-\sin\theta)^2/6$. Integrating the exponential radius squared gives $2v(1-e^{-H_0/(2v)})$, increasing in v, zero at zero. Substitute $r=\tan(\theta/2)$, with probability weight $4/[\pi(1+r^2)]$. The expression inside the square decreases, so either endpoint bounds its absolute maximum. The script rounds outward, uses $(1-x)^k\le e^{-kx}$ and classical bounds $3.14159<\pi<22/7$. The lower bound uses Jensen for the $7/6$ moment of a Gamma(20,1) variable and the gamma recurrence.
+Numerically $C_2\approx0.67562$. The [rational certificate](../sim/haar_adaptive/certificate.py) proves $C_2<0.678<0.682<K E|Z|^{4/3}$. To see why it works, rotate to independent standard normals U,V so $Z_{1,2}=(\sqrt5 U\pm V)/\sqrt6$. Fold the angle into $[0,\pi/2]$. The minimum square is radius squared times $v=(\sqrt5\cos\theta-\sin\theta)^2/6$. Integrating the exponential radius squared gives $2v(1-e^{-H_0/(2v)})$, increasing in v, zero at zero. Substitute $r=\tan(\theta/2)$, with probability weight $4/[\pi(1+r^2)]$. The expression inside the square decreases, so either endpoint bounds its absolute maximum. The script rounds $H_0/(2vm)$ upward to bound the exponential from below (using zero if the rounded value reaches one), uses $(1-x)^k\le e^{-kx}$ and classical bounds $3.14159<\pi<22/7$. The lower bound uses Jensen for the $7/6$ moment of a Gamma(20,1) variable and the gamma recurrence.
 
 ## Budget and data-driven selection
 

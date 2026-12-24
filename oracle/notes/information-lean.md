@@ -1,6 +1,6 @@
 # The information threshold in Lean
 
-**Status.** Lean 4.37.1 checks [Theorem 1](information-theorem.md) and the arbitrary-budget equivalence for empirical histograms. [Main.lean](../lean/Information/Main.lean) contains the profile statement and [Information.lean](../lean/Information.lean) exports the library and two corollaries. The geometry proposition about Haar and Kakutani trees remains separate. See [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
+**Status.** Lean 4.37.1 checks [Theorem 1](information-theorem.md) and the arbitrary-budget equivalence for empirical histograms. [Main.lean](../lean/Information/Main.lean) contains the profile statement and [Information.lean](../lean/Information.lean) exports the library and two corollaries. The [Haar and Kakutani geometry results](haar-risk-lean.md) are verified separately. See [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
 
 From the repository root run
 

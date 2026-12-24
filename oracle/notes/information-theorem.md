@@ -1,6 +1,6 @@
 # The information threshold for empirical histograms
 
-Research draft for [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies Theorem 1 and the budget equivalence](information-lean.md) using moments for the converse and partial grid search for achievability. The alternative proof below and the tree proposition await independent review. The grid and unrestricted risk limits are inputs from the project. The constants below are pointwise, with no uniformity over a Sobolev ball.
+Research draft for [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies Theorem 1 and the budget equivalence](information-lean.md) using moments for the converse and partial grid search for achievability. See [the Lean geometry results](haar-risk-lean.md) for the tree proposition and exact scope of verification. The grid and unrestricted risk limits are inputs from the project. The constants below are pointwise, with no uniformity over a Sobolev ball.
 
 ## 1. The theorem
 
@@ -24,7 +24,7 @@ The infimum is over sequences, with f fixed. Let $D_f^{\rm menu}(r)$ use instead
   $$CJ\le D_f(r)\le D_f^{\rm menu}(r)<KJ.$$
 * **Endpoints.** Both functions are nonincreasing, right-continuous at zero and tend to $CJ$ as $r\to\infty$, where C is the unrestricted samplewise Brownian constant. For every $\omega_n\to\infty$ one can attain $CJ$ with $\log|\mathcal P_n|\le m\omega_n$ eventually.
 
-In particular, for any nonnegative budget sequence $b_n$, a fixed strict improvement in **limsup expected scaled loss** under $I_f(X;\widehat P_n)\le b_n$ eventually is possible **if and only if** $\liminf b_n/m>0$. The same holds for a log menu budget. A positive rate need only give a small improvement. Whether a finite rate attains the unrestricted endpoint is open here.
+In particular, for any nonnegative budget sequence $b_n$, a fixed strict improvement in **limsup expected scaled loss** under $I_f(X;\widehat P_n)\le b_n$ eventually is possible **if and only if** $\liminf b_n/m>0$. The same holds for a log menu budget. A positive rate need only give a small improvement. A [subsequent paper proof](finite-rate-gap.md) gives a strictly positive gap at every finite rate, with partial Lean verification.
 
 The menu condition implies the information condition by entropy. The converse is not assumed. For a deterministic discrete selector mutual information equals output entropy. With randomization it can be smaller. An exact continuous knot can carry infinite information. The theorem is about statistical dependence under f, not runtime, floating-point storage or how many real parameters appear. For the uniform law the one-bin fit has zero loss at every n and there is no strict improvement.
 
@@ -94,5 +94,5 @@ This proposition is a second application of the lemma. It does not follow by bou
 
 1. Check the estimated-pilot implementation separately from the Lean oracle theorem. The verified converse uses fourth moments in place of a CLT.
 2. Formalize the tangent inequality and telescoping before the Haar band CLT, then handle translations separately. Check the rational certificate and local Gaussian limit.
-3. Determine the positive-rate profile and whether any finite rate achieves $CJ$. Separate menu size, mutual information and number of occupied bins.
+3. Determine the positive-rate profile and formalize the [finite-rate lower bound](finite-rate-gap.md). Separate menu size, mutual information and number of occupied bins.
 4. Compare recursive local 40–60, greedy trees followed by exact pruning, and unrestricted optimization on paired samples. Keep the [linear experiment](../sim/haar_adaptive/paired.csv) separate from a general pilot benchmark. Check the [literature leads](wavelet-oracle.md#literature-map) before claiming priority.

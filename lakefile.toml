@@ -152,3 +152,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "Information"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "HaarRisk"
+srcDir = "oracle/lean"

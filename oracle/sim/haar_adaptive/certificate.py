@@ -17,8 +17,8 @@ def z(i,b):
 total = 0
 for i in range(N):
     v = max(z(i,1)**2,z(i+1,0)**2)/6
-    # Round H/(2vm) down. (1-x)^m <= exp(-mx) on [0,1].
-    x = min(D, H*D//(2*v*m))
+    # Round H/(2vm) up so (1-x/D)^m <= exp(-H/(2v)). At x=D use zero.
+    x = min(D, (H*D/(2*v*m)).__ceil__())
     lo = (D-x)**m//D**(m-1) if x<D else 0
     val = 2*v*(1-Q(lo,D))
     total += (D*val*N*N/(N*N+i*i)).__ceil__()
