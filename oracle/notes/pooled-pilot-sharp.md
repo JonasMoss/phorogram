@@ -66,6 +66,14 @@ the limit is zero. The rule uses at most $G$ bins on every sample.
 [`spline_regular_sharp`](../lean/SharpRisk/DyadicPool.lean) gives the
 same conclusion for the two-family pool of splines and regular histograms.
 
+**Any orthonormal systems.** [`any_series_sharp`](../lean/SharpRisk/AnySeries.lean)
+gives the same conclusion for linear splines pooled with any finite list of
+continuous orthonormal systems $e_0,e_1,\ldots$ on $[0,1]$, if
+$\sum_{k\le J}e_k(t)^2\le DJ^2$ for all $J\ge1$ and $t\in(0,1]$. The candidate at
+level $J$ is the series with the first $J+1$ functions. The Legendre
+polynomials $\sqrt{2k+1}\,P_k(2t-1)$ satisfy this with $D=4$, since $|P_k|\le1$ and
+$\sum_{k\le J}(2k+1)=(J+1)^2$. This last step is not in Lean.
+
 ## What the selection costs
 
 Use $L_j(X)=\|q_j(X)-f\|_2^2$. Write $R_{\rm cv}=\mathbb E L_{\hat j}(X)$
@@ -162,11 +170,11 @@ spline implementation does not bound the work for all five families.
 From the repository root with the pinned Lean toolchain and mathlib cache,
 
 ```sh
-lake build SharpRisk.FivePilots:olean SharpRisk.PooledFinite:olean
+lake build SharpRisk.AnySeries:olean SharpRisk.PooledFinite:olean
 lake env lean oracle/lean/PooledCheck.lean
 ```
 
-[The audit](../lean/PooledCheck.lean) checks 23 declarations. The only
+[The audit](../lean/PooledCheck.lean) checks 24 declarations. The only
 reported axioms are `propext`, `Classical.choice` and `Quot.sound`.
 Tracking issue [#6](https://github.com/JonasMoss/phorogram/issues/6)
 also records the proposed fresh-sample and timing comparisons.

@@ -1,7 +1,8 @@
+import SharpRisk.AnySeries
 import SharpRisk.FivePilots
 import SharpRisk.PooledFinite
 
-/-! Run `lake build SharpRisk.FivePilots:olean SharpRisk.PooledFinite:olean` and then
+/-! Run `lake build SharpRisk.AnySeries:olean SharpRisk.PooledFinite:olean` and then
 `lake env lean oracle/lean/PooledCheck.lean` from the repository root. -/
 
 open OracleCount.GeneralPilot OracleCount.SharpRisk
@@ -29,3 +30,4 @@ open OracleCount.GeneralPilot OracleCount.SharpRisk
 #print axioms five_good
 #print axioms five_ok
 #print axioms five_sharp
+#print axioms any_series_sharp
