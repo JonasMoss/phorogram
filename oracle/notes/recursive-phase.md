@@ -7,8 +7,8 @@
 
 **Status.** Lean verifies the convergence argument for a recursive model
 on a random field with measure-preserving child restrictions. This includes uniform convergence to a continuous profile in the lattice case.
-The Brownian instance and transfer to empirical histograms below are a
-mathematical proof draft for review. The risk is integrated squared
+The Brownian instance, empirical transfer and almost sure result below
+are arguments on paper. They remain to be formalized. The risk is integrated squared
 error with empirical heights and exact split fractions. Rounding and fitted
 pilots require separate arguments.
 
@@ -29,6 +29,14 @@ $$
  P_S\!\left(\log m+\tfrac13\log\frac{|f'(x)|^2}{f(x)}\right)dx+o(1).
  \tag{1}
 $$
+The same expansion holds with $m^2 L_n^*$ on the left and a remainder
+converging to zero almost surely and in $L^1$ (Section 5). The left side
+before taking expectations is [dictLoss](../lean/HaarRisk/DictOracle.lean)
+with [fractionCuts S](../lean/HaarRisk/Fractions.lean) and balance
+parameter zero. Each labelled shape gives such a tree by drawing the
+cut at $l+p(r-l)$, and conversely each allowed split supplies such a p.
+The scale factor $m^2$ is already included in dictLoss.
+
 Define the integrand as zero where $w=0$. If H is dense, $P_S$ is constant,
 giving $C_S J$. Otherwise $H=h\mathbb Z$ with $h>0$ and $P_S$ is continuous
 and h-periodic. A constant function qualifies. Neither nonconstancy of
@@ -55,7 +63,9 @@ $$
  \qquad B([u,v])=B(v)-B(u).
 $$
 T denotes the terminal intervals of a legal tree. This uses one process
-for all choices. The relative child fields are $B(pt)/\sqrt p$ and
+for all choices. Take Wiener measure on continuous paths
+starting at zero, with the Borel sigma algebra of the uniform norm.
+Evaluation and both child maps below are continuous. The relative child fields are $B(pt)/\sqrt p$ and
 $(B(p+(1-p)t)-B(p))/\sqrt{1-p}$, each with the original law by Brownian
 scaling. With $Z=B(1)$ these are precisely the inputs to the Lean
 **SplitField** recursion. Multiplying a child's cost at $x+\log p$ by p
@@ -81,7 +91,7 @@ Let $L=\limsup_{x\to\infty}g(x)$. A drop to $g(x)\le c<L$ sufficiently
 far out implies $g(x+a)\le c_a<L$ for each fixed $a\in A$. Indeed one
 child has value at most c, with positive weight, and the other has value
 at most $L+\epsilon$. Iterate for any finite sum of delays. If a low
-interval of width $s>0$ recurs arbitrarily late, with $s\in H$, write
+half-open interval of width $s>0$ recurs arbitrarily late, with $s\in H$, write
 $s=a-b$ with a and b nonnegative sums of delays. Choose N with $Ns>W$.
 The $N+1$ delays
 $$
@@ -115,7 +125,9 @@ $$
 $$
 where W is isonormal white noise and $\Pi_T$ averages on each leaf.
 Write $V_m(u,v)=\inf_T R_m(T;u,v)$. Throughout u is absolutely continuous
-with square integrable derivative and v is bounded measurable. The empirical
+with square integrable derivative and $v\in L^2[0,1]$.
+We use a common probability-one event for additivity on the countably
+many legal intervals and coefficient pairs used in the comparisons. The empirical
 scaled loss has exactly this form with $u=f$ and $W(v1_I)$ replaced by
 $\sqrt n(P_n-P)(I)$, by orthogonality.
 
@@ -132,7 +144,10 @@ CDF and a Brownian bridge. The fixed-n exponential tail version gives
 an $L^2$ bound $O(\log n/\sqrt n)$ on the supremum error for the
 $\sqrt n$-scaled empirical process (Komlós, Major and Tusnády, 1975,
 *An approximation of partial sums of independent RV's, and the sample DF. I*).
-Apply the quantile transform and take left limits for half-open cells.
+Take $X_i=F^{-1}(U_i)$ using the generalized inverse. For $0<U_i<1$,
+$X_i\le x$ iff $U_i\le F(x)$. Take left limits in x to obtain the
+half-open convention of [sampleMass](../lean/Count/Sample.lean).
+Continuity of F and the bridge suffices even on flat pieces.
 For a fixed minimum $\delta/m$, the difference between the two square
 roots of the restricted infima is bounded by
 $$
@@ -158,50 +173,70 @@ For any $s\in(0,1]$ the following bound is simultaneous over disjoint
 intervals chosen using W:
 $$
  E\sup_{\mathcal I}\sum_{I\in\mathcal I}
-   \frac{W(v1_I)^2}{|I|}\le C\|v\|_\infty^2/s,
+   \frac{W(v1_I)^2}{|I|}\le 48\|v\|_2^2/s,
  \qquad s\le |I|\le 2s.
  \tag{3}
 $$
 Group left endpoints by grid cells of width s. At most one starts in
 each half-open cell. Each increment is bounded by twice the largest
 absolute increment from the grid cell's left end over the next $3s$,
-clipped at 1. The martingale maximal inequality bounds the expected
-square by $C s\|v\|_\infty^2$. Summing proves (3). Use the continuous
-version of the stochastic primitive, or restrict to the countable endpoints
-used here.
+clipped at 1. On the window $D_j=[js,\min(1,(j+3)s)]$ Doob's
+inequality bounds the expected squared maximum from the left end by
+$4\int_{D_j}v^2$. The windows overlap at most three times a.e. Hence
+the bound is $4\cdot4\cdot3\|v\|_2^2/s$. It suffices to use finite
+families with legal endpoints and then monotone convergence over
+countably many families. The window bound also works for arbitrary
+endpoints using the continuous Brownian primitive on clock $\int_0^t v^2$.
 
 Impose the upper width $L/m$ by further splitting any larger leaf with
 a fixed fraction until the first width at most $L/m$. Bias decreases.
 New intervals have lengths in $[\eta L/m,L/m]$. By (3) summed over
 dyadic scales their entire expected noise contribution is at most
-$C_\eta\|v\|_\infty^2/L$, uniformly even for the optimizing tree. Combined
+$C_\eta\|v\|_2^2/L$, uniformly even for the optimizing tree. Combined
 with truncation, imposing the band $[\eta\rho/m,L/m]$ increases the mean by
-at most $\rho^2\|u'\|_2^2+C_\eta\|v\|_\infty^2/L$ for $L\ge1\ge\rho$.
+at most $\rho^2\|u'\|_2^2+C_\eta\|v\|_2^2/L$ for $L\ge1\ge\rho$.
 
 On that band, compare two coefficient pairs using the same W. The
 $L^2$ distance between the square roots of the two restricted infima is
 at most
 $$
  L\|u'-\tilde u'\|_2+
- C_\eta\rho^{-1/2}\|v-\tilde v\|_\infty .
+ C_\eta\rho^{-1/2}\|v-\tilde v\|_2 .
 $$
 For bias use Poincaré on every leaf and for noise sum (3) on dyadic scales
 starting at $\eta\rho/m$. This proves a uniform approximation principle.
-First choose small $\rho$ and large L, then approximate $u'$ by step
-functions in $L^2$ and v uniformly by step functions on a common finite
-interval partition. Here $v=\sqrt f$ is continuous. Integrate the first
+In particular, writing $U_m=\sqrt{V_m}$ and using
+$(\sqrt y-\sqrt x)^2\le y-x$ for $y\ge x\ge0$ to remove both bands,
+$$
+ \|U_m(u,v)-U_m(\tilde u,\tilde v)\|_{L^2(\Omega)}
+ \le C_\eta\big[
+ \rho(\|u'\|_2+\|\tilde u'\|_2)+L^{-1/2}(\|v\|_2+\|\tilde v\|_2)
+ +L\|u'-\tilde u'\|_2+\rho^{-1/2}\|v-\tilde v\|_2\big].
+ \tag{4}
+$$
+This holds for $m\ge L\ge1\ge\rho>0$. The unrestricted root norms
+are bounded by $\|u'\|_2+\eta^{-1/2}\|v\|_2$ using the deterministic
+$1/m$ tree. Thus (4) controls differences of expected costs too.
+Approximate both $u'$ and v in $L^2$ by steps on a common finite
+interval partition. Integrate the first
 step function to get a continuous piecewise affine signal. The coefficient
 pairs need not themselves be densities.
 
 ## 4. Localizing without assuming deterministic macro splits
 
 For fixed step coefficients require every branch to continue until its
-first node of width at most $\gamma$, with $\gamma>0$ fixed. By the same
+first node of width at most $\gamma$, with $0<\gamma<1$ fixed. By the same
 refinement estimate (3) this costs $O_\eta(\|v\|_\infty^2/(m\gamma))$ in
 mean. There are only finitely many possible first-crossing layouts for
 fixed $\gamma$, since widths decay at least geometrically. Each of their
 blocks has length in $[\eta\gamma,\gamma]$. Below that frontier allow
 arbitrary legal subtrees.
+
+Write $V_F$ for the optimum with a fixed frontier F. Pathwise the
+forced optimum is $\min_F V_F$ and $V_F$ is the sum of the separate
+block infima. To see the latter, distribute an arbitrary positive
+error budget equally among the finitely many blocks and graft their
+near-minimizers. This requires neither attainment nor independence.
 
 For a fixed layout the square root of its optimum is $\|v\|_\infty/\sqrt m$-Lipschitz
 under Cameron–Martin shifts by Bessel's inequality for the normalized
@@ -211,9 +246,15 @@ to minima over finitely many trees in their finite Gaussian span, then
 pass to the countable infimum by domination by one fixed admissible tree.
 The root variance is at most $\|v\|_\infty^2/m$. The expected layout
 cost is bounded for large m by continuing each block to size $1/m$.
-Cauchy–Schwarz therefore gives $o(1)$ mean absolute deviation of each
-layout cost from its mean. For finitely many layouts, taking the minimum
-after seeing the data changes the minimum of their means by $o(1)$.
+With $U_F=\sqrt{V_F}$, Cauchy–Schwarz gives
+$$
+ 0\le\min_F EV_F-E\min_F V_F
+ \le\sum_F E|V_F-EV_F|
+ \le\sum_F \left(2\sqrt{EV_F\,\operatorname{Var} U_F}
+                  +\operatorname{Var} U_F\right)=o(1).
+$$
+Here we insert $(EU_F)^2$ inside each absolute difference.
+The number of layouts can be enormous but is fixed as m grows.
 No independence of competing layouts is needed.
 
 On a block of length b with constant slope a and constant noise amplitude
@@ -230,7 +271,7 @@ cases. The result is additive regardless of which layout was chosen.
 Only blocks containing a step discontinuity in their interior are
 unaccounted for. Their total length is at most the number of breakpoints
 times $\gamma$. The target integral there is bounded by a constant times
-that length. For the actual mean cost, refining to width at most $1/m$
+that length. For $m\ge1/(\eta\gamma)$, refining to width at most $1/m$
 bounds it above by the local derivative energy plus a constant times
 length, and zero bounds it below. Step slopes are bounded for this fixed
 approximation. Send m to infinity first, then $\gamma$ to zero.
@@ -239,10 +280,157 @@ Finally choose step approximations converging almost everywhere as well
 as in the norms of Section 3. The limiting integrand with parameters
 $(a,v)$ is continuous uniformly in the log phase away from the axes
 by uniform continuity of the periodic profile. At either axis use the
-bound $C |a|^{2/3}|v|^{4/3}$. These bounds are uniformly integrable since
-the slopes are bounded in $L^2$ and the amplitudes in $L^\infty$.
-Vitali applied to the supremum of the integrand difference over phase
-completes (1), including densities with zeros.
+bound $C |a|^{2/3}|v|^{4/3}$. By weighted AM–GM the bound is at most
+$C(a^2+2v^2)/3$. Both sequences of squares converge in $L^1$ by strong
+$L^2$ convergence, hence are uniformly integrable. The supremum of the
+absolute integrand difference over phase is measurable by restricting
+to rational phases. Vitali gives convergence in $L^1$ of this supremum.
+
+Explicitly, hold $\rho,L$ and the step approximation fixed. Take the
+limsup in m, then send $\gamma$ to zero for that approximation. The
+step formula now has zero limiting error. Send the approximation index
+to infinity in (4) and the integral estimate, then let $\rho\downarrow0$
+and $L\uparrow\infty$. This proves (1), including densities with zeros.
+No uniform choice of frontier over all approximations is needed.
+
+## 5. Tracking the profile on a single sample sequence
+
+Let $A_m$ denote the integral in (1), uniformly bounded since the
+profile is bounded. Fix $0<\rho\le1$, set $\delta=\eta\rho$, and let
+$D_n,G_n$ be the square roots of the empirical and Gaussian scaled
+optima restricted to minimum width $\delta/m$. These minima are over
+a finite class since each child shrinks by a factor at most $1-\eta$.
+
+The fixed-n KMT tail used in Section 2 bounds the probability that the
+supremum error exceeds $(C\log n+t)/\sqrt n$ by $K e^{-ct}$ for
+$t\ge0$. Taking $t$ a sufficiently large multiple of $\log n$ makes
+the probabilities summable, and $\sqrt{m/n}\log n\to0$. The normal
+bridge correction has summable tails at each fixed positive tolerance
+as well. Thus for every $\epsilon>0$ the couplings satisfy
+$\sum_n\Pr(|D_n-G_n|>\epsilon)<\infty$.
+
+The finite Gaussian minimum has the same root Lipschitz bound as in
+Section 4, with $v=\sqrt f$. Gaussian concentration gives
+$$
+ \Pr(|G_n-EG_n|>\epsilon)
+ \le 2\exp\{-m\epsilon^2/(2\|f\|_\infty)\}.
+$$
+Consequently the probabilities for $|D_n-EG_n|>2\epsilon$ are summable
+under the original sample law. Only the marginal probability for each
+n enters this argument. Borel–Cantelli along the original iid sequence
+gives $D_n-EG_n\to0$ a.s. Section 2 and the variance bound give the same
+convergence in $L^2$. Since $EG_n$ is bounded and
+$\operatorname{Var} G_n=O(1/m)$, we get $D_n^2-E[G_n^2]\to0$ a.s.
+and in $L^1$.
+
+Both squared restricted optima exceed their unrestricted counterparts
+by amounts in $[0,\rho^2\|f'\|_2^2]$. Therefore the limsup of
+$|m^2 L_n^*-A_m|$, and also the limsup of its expectation, are bounded
+by $\rho^2\|f'\|_2^2$ using Sections 3–4. Intersect the full-measure
+events for $\rho=1/k$ and send k to infinity.
+
+**Every phase pays a price.** Fix once and for all the normalized
+$f_0(x)=c(1+x)^2$ and put $d=\frac13\log(4c)$. For any phase r in the
+lattice case take $n_k$ to be the nearest integer to
+$\exp(3(kh+r-d))$. Then $\log m_k+d=kh+r+o(1)$ and the scaled sample
+loss converges a.s. to $J(f_0)P_S(r)$. In the dense case use the full
+sequence. Applying the almost sure part of
+[finite_dictionary_gap](dictionary-gap.md) at this one density gives
+$$
+ \inf_r P_S(r)\ \ge\ C+\frac{c_{f_0}}{J(f_0)(|S|+1)^{10}},
+$$
+where C is the unrestricted oracle constant. The same two full-measure
+events work for every subsequence at fixed S. If two Haar phases differ, the same density thus gives two distinct
+subsequential limits for both the mean and realized scaled losses.
+
+## 6. Stress test with a moving density
+
+The mean remainder in (1) is uniform on every strongly compact set of
+$H^1$ densities. To see this, let $f_j\to f$ strongly and $n_j\to\infty$.
+The empirical comparison in Section 2 is uniform along this sequence
+by the common bounds on $\|f_j'\|_2$ and $\|f_j\|_\infty$ and the
+distribution-free uniform coupling. Also
+$\|\sqrt{f_j}-\sqrt f\|_2^2\le\|f_j-f\|_1$. Apply (4) at fixed
+$\rho,L$ and then remove the band to compare the Gaussian means to
+those at f. The phase-uniform integral comparison of Section 4 works
+along every a.e. converging subsequence of the coefficient pairs,
+and every subsequence has a further one of this kind. Thus the moving
+remainder tends to zero by the fixed-f result. Compactness now gives
+the claim by contradiction.
+
+A bounded $H^1$ ball alone fails even for densities bounded away from
+zero. Fix $0<d<1/2$ and take $f_n(x)=1+(d/n)\sin(2\pi n x)$. The
+one-bin empirical height is one almost surely, so
+$$
+ 0\le m^2 L_n^*(f_n)\le d^2 n^{-4/3}/2 .
+$$
+Yet $\|f_n'\|_2^2=2\pi^2d^2$ and
+$J(f_n)\ge(\pi d)^{2/3}\int_0^1|\cos(2\pi x)|^{2/3}\,dx>0$.
+Section 5 bounds the predicted integral away from zero for every n.
+The oscillations carry derivative energy at a scale where simply
+ignoring them already costs less than the proposed leading term.
+
+## Alternative to KMT for the mean transfer
+
+For a future Lean proof the mean comparison needs only a scalar CLT
+and moment bounds. Here is a second derivation that also checks how
+much freedom the data-dependent endpoints can exploit. Fix the minimum
+width $\delta/m$. For additive increment errors e the squared root-cost
+difference is bounded by
+$$
+ Q(e)=\sup_T\frac1m\sum_{I\in T}e(I)^2/|I|.
+$$
+The square root of Q is subadditive. All endpoint sets needed at
+fixed n are finite.
+
+**Poissonization.** Take $N\sim\operatorname{Pois}(n)$ independently
+of the iid sequence. Compare the first n and first N counts, both
+centered at $nP$ and divided by $\sqrt n$. Conditional on N the
+difference, up to sign, counts $k=|N-n|$ iid points divided by
+$\sqrt n$. Expand the square. The diagonal costs at most $k/(\delta n)$.
+For each ordered pair in a common leaf, its reciprocal length is at
+most $\min(m/\delta,1/|X_i-X_j|)$. The expectation of this bound is
+$O_{f,\delta}(1+\log m)$ by integrating against a bounded density.
+Since $Ek\le\sqrt n$ and $Ek^2=n$, we have
+$EQ(e)=O_{f,\delta}(n^{-1/2}+(1+\log m)/m)$.
+
+**Whole grid cells.** Fix $K>2/\delta$ and use $G=\lceil Km\rceil$
+equal spatial cells with probabilities $p_j$. Couple each independent
+Poisson cell total to a normal via common quantiles, independently
+across cells. Conditional on each total draw the point locations from
+the conditional density and fill the Gaussian primitive with a bridge
+on probability time. Zero-mass cells give zero increments. This
+constructs the two required marginal laws. The scaled centered increment
+difference $d_j$ has second moment $p_j r(np_j)$ where r is the mean
+squared quantile difference between standardized Poisson and standard
+normal. We have $r\le4$ and $r(\lambda)\to0$ by the scalar CLT,
+a.e. quantile convergence and the standardized fourth moment
+$3+1/\lambda$. For each leaf sum errors from cells contained in it.
+Cauchy–Schwarz and disjointness bound their contribution to Q by
+$(G/m)\sum_j d_j^2$. Its expectation tends to zero at fixed K since
+cells with $np_j<M$ have combined probability at most $GM/n$, and
+$\sup_{\lambda\ge M}r(\lambda)\to0$.
+
+**Partial grid cells.** Let $H_j$ be the sum of the two within-cell
+maxima of absolute centered increments from the left endpoint, in
+the same scaling. Doob's fourth-moment inequality for each marginal
+and the Poisson and Gaussian fourth moments give
+$$
+ \sum_j EH_j^4\le C\sum_j(p_j/n+p_j^2)
+ \le C(1/n+\|f\|_\infty/G).
+$$
+A partial increment costs at most $2H_j$ in absolute value. Each leaf
+has at most two partial cells, and each grid cell is used at most twice
+since its width is below the minimum leaf width. Thus the partial-cell
+contribution to Q is bounded simultaneously by
+$$
+ \frac{C}{\delta}\sqrt{(m/\delta)\sum_j H_j^4}.
+$$
+Its expected limsup is $O_{f,\delta}(K^{-1/2})$. Send K to infinity.
+The two comparisons can be made separately on different probability
+spaces, using the common Poisson marginal. This recovers the mean
+transfer of Section 2 without any strong approximation. The almost
+sure argument of Section 5 still uses the exponential coupling bound.
 
 ## What remains
 
