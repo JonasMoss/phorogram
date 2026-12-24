@@ -57,7 +57,7 @@ Weaker than on $[0,1]$: convergence in mean or in probability, not almost surely
 
 ## What is missing
 
-* **2:** the rule with few steps and the rule with the oracle's count are different. A rule that needs no first estimate is [issue 4](https://github.com/JonasMoss/phorogram/issues/4).
+* **2:** the rule with few steps and the rule with the oracle's count are different. Two rules that do not fit the histogram to a first estimate have the oracle's constant too, for every $f\in H^1[0,1]$: the [penalized rule](penalized-sharp.md) (`penalized_sharp`), and the [residual rule](../INTRINSIC-LEAN.md#the-rule-without-a-budget), which compares each histogram with its own lines (`residual_sharp`).
 * **4:** the sharp constant for arbitrary sets of edges, and more than order $n^{1/3}$ of them.
 * **6:** general $f\in H^1[0,1]$.
 * The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).

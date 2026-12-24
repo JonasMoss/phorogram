@@ -184,3 +184,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "IntrinsicBudget"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ResidualRule"
+srcDir = "oracle/lean"

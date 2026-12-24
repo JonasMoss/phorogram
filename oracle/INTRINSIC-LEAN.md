@@ -1,9 +1,10 @@
 # Lean status of the minimum-residual histogram
 
-Lean proves the [pilot-free budget theorem](#pilot-free-budget-theorem)
-for every H¹ density on $[0,1]$ and each fixed positive budget multiplier.
-The [uncapped and whole-line arguments](notes/intrinsic-histogram.md)
-remain work in progress. Run from the repository root with the pinned
+Lean proves that the rule attains the oracle's constant for every H¹ density
+on $[0,1]$, [without a bound on the number of bins](#the-rule-without-a-budget).
+It also proves the [budget theorem](#pilot-free-budget-theorem) for each fixed
+positive budget multiplier. The [whole-line argument](notes/intrinsic-histogram.md)
+remains work in progress. Run from the repository root with the pinned
 Lean and mathlib v4.37.1 setup.
 
 ~~~sh
@@ -268,6 +269,59 @@ fluctuation used in scale selection. This argument uses $n>0$. At $n=0$
 the cap is one and every pinned path needs at least two bins, so the
 fallback applies. The rule satisfies the cap for every sample.
 
+## The rule without a budget
+
+[Dyadic.residual_sharp](lean/ResidualRule.lean) is the theorem for the rule
+of [the note](notes/intrinsic-histogram.md) itself. Take every partition on the
+fine grid with all forced cuts, however many bins it has. Let $\widehat H_n$ be
+any measurable choice among the exact residual minimizers. For every compact
+H¹ density, with zeros, flat pieces and the uniform density included,
+
+$$
+n^{2/3} E L(\widehat H_n)\to C\int_0^1(f|f'|)^{2/3},\qquad
+n^{2/3} E[L(\widehat H_n)-L_*]\to0,
+$$
+
+where $L_*$ is the infimum over all partitions of $[0,1)$ for the same sample.
+[Dyadic.exists_rule](lean/ResidualRule.lean) gives one such rule that uses the
+counts of the fine cells only.
+
+*Proof.* Fix $\lambda$. Let $C_\lambda$ be the best capped histogram of the
+budget theorem, so $n^{2/3}E L(C_\lambda)\to G_f(\lambda)$.
+
+1. *The forced cuts fit the budget.* Then $C_\lambda$ is one of the partitions
+   the rule may choose. The geometry holds for all of them, so
+   $\sqrt{L(\widehat H)}\le\sqrt{L(C_\lambda)}+2(a\sqrt{L(C_\lambda)}+2v+w)$.
+2. *They do not fit.* Then there are $d>\lambda n^{1/3}$ forced cells. Compare with
+   the regular histogram on them. Its loss is at most
+   $d^{-2}\int f'^2+w^2\le\lambda^{-2}n^{-2/3}\int f'^2+w^2$, and $a\le\frac12$ gives
+   $L(\widehat H)\le12\lambda^{-2}n^{-2/3}\int f'^2+48v^2+24w^2$.
+
+Since $n^{2/3}E[(a^2L(C_\lambda)+v^2+w^2)]\to0$, for every $\eta>0$
+
+$$
+\limsup_n n^{2/3}E L(\widehat H_n)\le(1+\eta)G_f(\lambda)+\frac{12}{\lambda^2}\int_0^1 f'^2 .
+$$
+
+Let $\lambda\to\infty$ and $\eta\to0$. Then $G_f(\lambda)\to C\int(f|f'|)^{2/3}$ by
+[budget_top](lean/Tolerance/Budget.lean). The lower bound is the oracle's
+own limit. $\square$
+
+~~~sh
+lake build +ResidualRule:olean
+lake env lean oracle/lean/ResidualRuleCheck.lean
+~~~
+
+The audit file states the theorem for one rule fixed before the density, the
+menu with its forced cuts, and the choice of the number of blocks. It uses only
+propext, Classical.choice and Quot.sound.
+
+**What it does not say.** The grid has $G$ of order $n^{5/12}$ cells. An evenly
+spaced grid costs a fraction of order $(G/n^{1/3})^{-1/2}$, here $n^{-1/24}$.
+In [simulations](sim/jh/README.md#the-grid-of-the-theorem) with $n=10^6$ the
+rule has 2.0 to 2.3 times the oracle's loss on this grid, and 1.3 to 1.5 times
+on a grid 16 times finer. The theorem is stated for the first grid only.
+
 ### Sufficient conditions for other designs
 
 [Design.transfer](lean/IntrinsicBudget.lean) applies to a finite pool
@@ -410,8 +464,8 @@ estimate $C_{\rm Br}\approx0.219$. The limit concerns empirical-mass
 histograms allowed to choose arbitrary intervals after sampling.
 
 The compact budget audit checks 51 results, including Design.transfer,
-Dyadic.every_minimizer and Dyadic.attainment. For the uncapped estimator the corresponding
-comparison to the unrestricted oracle still needs to be assembled.
+Dyadic.every_minimizer and Dyadic.attainment. The
+[estimator without a budget](#the-rule-without-a-budget) has its own audit.
 
 The whole-line extension additionally requires countably many cells and
 tail control. The upstream route avoids needing a Brownian localization

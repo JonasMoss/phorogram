@@ -1,6 +1,7 @@
 # Selecting a histogram by its own local variation
 
-Working proof, not independently refereed. The simulation is on $[0,1]$.
+Working proof, not independently refereed. The simulation is on $[0,1]$. On $[0,1]$ the theorem is now
+[proved in Lean](../INTRINSIC-LEAN.md#the-rule-without-a-budget), by a shorter way.
 The argument uses the [paper's local oracle limit](../note/histograms.tex).
 
 ## What the two earlier estimators have in common

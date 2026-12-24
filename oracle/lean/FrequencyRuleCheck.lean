@@ -14,6 +14,7 @@ open scoped Topology
 #print axioms freq_fits
 #print axioms low_fits
 #print axioms penalized_sharp
+#print axioms excess_of_sharp
 #print axioms free_fits
 #print axioms free_bound
 #print axioms free_cv_fits
@@ -50,10 +51,12 @@ example {τ : ℕ → ℝ} (h0 : ∀ n, 0 < τ n)
             ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) ∂sampleLaw f n) atTop
           (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) ∧
         Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, oracleLoss f X ∂sampleLaw f n) atTop
-          (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
+          (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) ∧
+        Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+          ∫ X, (histLoss f X (B n X) - oracleLoss f X) ∂sampleLaw f n) atTop (𝓝 0) := by
   obtain ⟨s, B, -, hB, h⟩ := penalized_sharp h0 hτ
   refine ⟨fun n X => 2^(s n X : ℕ), B, fun n X hn => ?_, fun f hf => ⟨(h f hf).2.1, (h f hf).2.2,
-    oracle_tendsto hf⟩⟩
+    oracle_tendsto hf, excess_of_sharp hf (h f hf).2.1 (h f hf).2.2⟩⟩
   obtain ⟨⟨h1, h2⟩, h3⟩ := hB n hn X
   refine ⟨?_, h1, h2, fun C hC hC' => h3 C ⟨hC, hC'⟩⟩
   have h5 : ⌊cbrt n⌋₊ ≠ 0 := (Nat.floor_pos.2 (cbrt_ge_one hn)).ne'

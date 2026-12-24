@@ -130,4 +130,21 @@ theorem penalized_sharp {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
   · filter_upwards [up (half_pos (sub_pos.mpr ha))] with n hn
     linarith [hn.2]
 
+/-- The distance to the oracle. If the scaled risk of a rule has the limit of the oracle risk, then
+n^(2/3) times its expected excess over the best histogram for the same sample tends to 0. This also
+says something when the limit is 0, that is for the uniform density. -/
+theorem excess_of_sharp {f : ℝ → ℝ} (h : H1Density f) {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hi : ∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n))
+    (ht : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
+      (𝓝 (limitRisk f))) :
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+      ∫ X, (histLoss f X (B n X) - oracleLoss f X) ∂sampleLaw f n) atTop (𝓝 0) := by
+  obtain ⟨C, -, hC⟩ := oracle_risk h
+  have hd := ht.sub (oracle_tendsto h)
+  rw [show limitRisk f = sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ) from rfl,
+    sub_self] at hd
+  refine hd.congr' ?_
+  filter_upwards [hi, eventually_ge_atTop 1] with n h1 hn
+  rw [integral_sub h1 (hC n hn).1, mul_sub]
+
 end OracleCount.FrequencyRule

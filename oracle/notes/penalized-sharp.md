@@ -1,6 +1,6 @@
 # A penalized histogram with the oracle's constant
 
-*Proof by AI agents. **Theorems 1, 4 and 5 are verified in [Lean](../lean/FrequencyRule.lean)**, for minimizers up to a tolerance $o(n^{-2/3})$. Another agent [refereed](../reviews/penalized-sharp-referee.md) Theorems 2 and 3 and an older, longer proof of Theorem 1. No human has checked Theorems 2 and 3.*
+*Proof by AI agents. **Theorems 1, 4 and 5 are verified in [Lean](../lean/FrequencyRule.lean)**, for minimizers up to a tolerance $o(n^{-2/3})$. For the rule of Theorem 5, $n^{2/3}\mathbb E[L-L_*]\to0$ follows (`excess_of_sharp`). Another agent [refereed](../reviews/penalized-sharp-referee.md) Theorems 2 and 3 and an older, longer proof of Theorem 1. No human has checked Theorems 2 and 3.*
 
 The taut string histogram is a penalized least squares fit, and its risk has three times the oracle's constant ([taut-string.md](taut-string.md)). Here is a penalty that gives the oracle's constant. It has two parameters and, in most of the proofs, a bound on the length of the bins. Theorem 3 chooses all three from the same sample, and the rule has the oracle's constant for every density in $H^1[0,1]$. The idea to score a histogram by its distance to its own smooth part is from [intrinsic-histogram.md](intrinsic-histogram.md). New here are the form as a penalized fit, where the least squares term takes the place of the forced cuts, and a short proof.
 
