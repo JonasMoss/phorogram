@@ -66,6 +66,18 @@ $n^{2/3}$ times the mean loss at $n=10^4$ for the densities with flat stretches:
 * The steeper slope does not help.
 * With bins of at most $12n^{-1/3}$ the string rule alone fails for `steps`: 5.2, 16.0 and 12.4 for the three $n$, where the oracle has 0.3. The mean has 1.5, 1.3 and 1.4.
 
+### Extra terms for the ends
+
+A cosine series has slope zero at $0$ and $1$. [ends.cpp](ends.cpp) adds $x$ and $x^2$ to the cosines (least squares in the span, number of cosines by the same cross-validation), results in [ends.txt](ends.txt). `auto`: cross-validation also chooses between no extra term, $x$, and both. Fresh samples, geometric mean and maximum of loss / oracle over the eight densities, bins of at most $n^{-1/3}$:
+
+| $n$ | Cosine | $+x+x^2$ | `auto` | Mean with string: cosine | $+x+x^2$ | `auto` |
+|---|---|---|---|---|---|---|
+| $10^3$ | 1.82, 2.73 | 1.82, 2.66 | 1.77, 2.70 | 1.61, 1.97 | 1.61, 1.94 | 1.59, 1.96 |
+| $10^4$ | 1.47, 2.20 | 1.37, 2.18 | 1.36, 2.20 | 1.34, 1.53 | 1.31, 1.53 | 1.31, 1.53 |
+| $10^5$ | 1.27, 1.62 | 1.18, 1.60 | 1.19, 1.59 | 1.21, 1.29 | 1.18, 1.27 | 1.18, 1.28 |
+
+Alone the extra terms reduce the loss by 7% on average from $n=10^4$ on, in the mean with the string slope by 2.5% (standard errors below 1%). The gain is for densities that are steep at the ends: for `exponential` at $n=10^4$ from 1.56 to 1.09. Waves lose at small $n$, and `laplace` and `kinks` do not change. There is no Lean theorem for the extra terms. Consistency for a fixed number of cosines has a short argument on paper.
+
 ## A taut string with a finite slope
 
 [string_slope.cpp](string_slope.cpp), results in [string_slope.txt](string_slope.txt). The string of radius $r\,n^{-1/2}$ cuts $[0,1]$ into monotone stretches at the middles of its extreme pieces. On each piece the size of the slope is a least squares slope over $2k+1$ neighbouring pieces, moved inside the stretch at its ends. It is taken from the string (`string`) or from the sample (`data`). A wrong sign gives zero, then $z$ standard errors $(12\hat q/n)^{1/2}/w^2$ are added ($w$ the length of the window, $\hat q$ its mass). Then $K_{\hat s}$ is minimized, bins of at most $12n^{-1/3}$. Entry names are `source+z`.
