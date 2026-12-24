@@ -699,8 +699,8 @@ sure argument of Section 5 still uses the exponential coupling bound.
 
 ## What remains
 
-Formalize the single-sequence result. Determine
-whether the lattice profile is genuinely nonconstant. Even in the dense
-case, identifying $C_S$ and proving strict improvement under enlargement
-of S are separate problems. The one-level [40–60 separation](haar-risk-lean.md)
+Formalize the single-sequence result. For midpoints the lattice profile is
+not constant, by a computed two-sided bound, and [split-constants.md](split-constants.md)
+gives numerical values of $C_S$. A formal proof of the first, the rate of $C_S\to C$
+for larger S, and strict improvement under enlargement of S are open. The one-level [40–60 separation](haar-risk-lean.md)
 does not compare the two recursive constants.
