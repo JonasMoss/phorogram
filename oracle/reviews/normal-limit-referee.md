@@ -161,3 +161,77 @@ I could open only abstract pages and search results.
 **$m^-$, $m^+$, ties.** Common knots are knots of all limiting minimizers, so extreme counts split there. (3.1) and (3.2) hold for both. $m^-_{S_k}\le3$, because knots between the first and the last one in $S_k$ lie on one line and can be dropped at no cost. The lexicographic rule respects the splitting.
 
 **Partition of a larger interval.** No quoted lemma uses where the partitioned interval ends, after the repair in finding 1.
+
+# Second round
+
+Reread: the whole of normal-limit.md (commit 6ae38c7), Lemma 1 of [cantor-densities.md](../notes/cantor-densities.md), and the two passages that point to the note.
+
+**Verdict: Theorems 1 and 2 are correct as they now stand. Proposition 3 is correct, and its proof needs three added sentences (S1).** All eleven findings are repaired. No repair broke anything. What is left is wording (S2 to S6), and one wrong cross-reference in variance-all.md (S5).
+
+## Findings 1 to 11
+
+| Finding | State |
+|---|---|
+| 1. Fixed $n$, no $U$ | Repaired correctly. The paragraph covers gaps and larger intervals |
+| 2. Maximal intervals | Repaired correctly. $f$ is bounded and has one-sided limits, so the right-continuous version exists |
+| 3. $(2+\sin x)e^{-x^2}$ | Repaired correctly. The new example has infinitely many wiggles. The old one is now an example for Theorem 2 |
+| 4. Mixtures | Repaired correctly, with one fixed $\mathcal R$. One sentence needs a source, see S3 |
+| 5. Plain words | Repaired correctly. It is now a sufficient condition, and $\sin$ on $\mathbb R$ is excluded. One word to add, see S2 |
+| 6. Order of limits | Repaired correctly. The text now says which constant must be free of $\Theta$, and why |
+| 7. Light ends | Repaired correctly. One sentence is too broad, see S4 |
+| 8. $f=0$ | Repaired correctly, in section 3 and in the first bullet after Theorem 1 |
+| 9. Decreasing end | Repaired correctly |
+| 10. Prevalence, category, Sard, Lean | Repaired correctly |
+| 11. Literature | Repaired correctly. The note says what was not opened |
+
+The repairs of [A], section 14 that finding 7 mentions are correct. Its header can now say that they were reread.
+
+## Proposition 3
+
+**It is true.** I looked for a failure at each of these places and found none.
+
+**Lemma 1 of cantor-densities.md is correct.** I derived it again without the split identity. Let $B$ have height $H>0$ and a contact at $x$, strictly inside a gap. Cut at $x$. Both parts have height $H$ and lengths $h_1,h_2$. Now move the cut by $\delta$, with the two counts fixed. The terms $H_i^2h_i$ change by $-H^2\delta+H^2\delta=0$ to first order. The terms $-2H_iP_i$ change by $2H(\bar f_1-\bar f_2)\delta$. The sign of $\delta$ is free, so $\bar f_1=\bar f_2$. $H>0$ holds because $B$ is occupied, and this is needed. This agrees with (2.1) of borel-law.md.
+
+**Convergence of minimizers.** $L\ge0$, and $L=0$ for $f=1$ only if $H=1$. Occupied bins cannot collapse along bounded loss, and there are at most $2n+1$ bins. So every sequence of minimizers for $f_{t_j}$, $t_j\to0$, has a subsequence that converges in the closed class to a minimizer for $f=1$. So $A_t\to x$ uniformly, over all minimizers at once.
+
+**Meetings.** A knot in the closed class is a point $(x,A(x))$ on the graph of the empirical distribution function, with the left or the right value at an observation. Call the number of observations to its left its *level*. **The number of occupied bins is the number of different levels in $\{1,\dots,n\}$ at the knots,** with the right end $1$ included. This makes the count easy to check:
+
+* *None is lost.* Let $\frac kn$, $k<n$, lie strictly inside the gap of level $k$. For small $t$, $A_t$ is below $\frac kn$ at $\frac kn-\epsilon$ and above it at $\frac kn+\epsilon$, both in the gap. So there is a meeting at level $k$. By Lemma 1 it is not inside an occupied bin. So level $k$ occurs at a knot, for **every** minimizer. This is why $m^-$ gets all of them.
+* *None is new.* Knots of $P_t$ can only tend to points where the line $y=x$ meets the closed graph. Almost surely no observation is of the form $\frac kn$, so these are the points $\frac kn$ above and the two ends. Levels are integers and are constant near such a point. So no other level occurs for small $t$.
+* *At observations.* The limit points have a positive distance from the observations. So no meeting of $A_t$ is at an observation, with either count.
+* *Exactly one knot for each level.* This is not needed for the count. It is true for small $t$: two knots of one level bound an empty bin, and the limit has $H=1$. So its length tends to $0$. Closing it, that is extending the neighbour of height near $1$ over it, lowers the loss.
+
+**Coupling and moments.** $X_i^t=F_t^{-1}(V_i)\to V_i$ works, and the order of the points is kept. The counts are integers that converge almost surely, so they agree for small $t$. They are at most $n$, so means and variances converge. For each $n$ one may take $t_n<t_{n-1}$. Then $\mathbb Em$ and $\operatorname{Var}m$ differ from those of $m^+(1)$ by at most $\frac1n$, and the case of the uniform density gives the limit.
+
+**Fixed $t\in(0,2)$.** $f_t$ is linear, positive and not constant. Theorem 1 gives $N(0,v)$.
+
+**Exact check for small $n$.** For each sample I minimized the loss for each set of levels in $\{1,\dots,n-1\}$, with the knots free in their gaps, ends included. (Each set was solved numerically from three starting points. Partitions with an empty bin were left out.) I compared the set of levels of the best partition with the meetings for the uniform density on the coupled sample.
+
+| $n$ | Samples | $t=0.1$ | $t=0.01$ | $t=0.001$ |
+|---:|---:|---:|---:|---:|
+| 4 | 300 | 279 | 299 | 300 |
+| 6 | 100 | 90 | 97 | 99 |
+
+The entries are the numbers of samples in which the two sets are equal. The second best set always had a loss at least 2.8% larger. So there were no ties, and $m^-=m^+$ in all cases. This is what the proposition says.
+
+## What still needs a change
+
+**S1. Three steps in the proof of Proposition 3. Minor.** The text says "near each such point $A_t$ meets the empirical distribution function in the same gap", "this meeting is a knot", and "There are no other meetings". The reasons are missing, and "a meeting is a knot" gives the count only with the remark on levels. Replace the part from "Minimizers for $f_t$" to "for small $t$" by
+
+> Minimizers for $f_t$ have $A_t\to A$ uniformly, over all minimizers, because the class is closed. The number of occupied bins is the number of different values $k\in\{1,\dots,n\}$ of the left count at the knots. Let $\frac kn$ be one of the points above, $k<n$. $A_t-\frac kn$ changes sign near it, inside the gap, so there is a meeting with left count $k$. $f_t$ is strictly monotone, so by Lemma 1 of cantor-densities.md this meeting is a knot or lies in an empty bin, whose ends are knots with left count $k$. The point $1$ is a knot with left count $n$. Knots are meetings, and for small $t$ all meetings are near the points $\frac kn$ above or near the ends. So no other values $k\ge1$ occur.
+
+Also say what is not uniform. **The law is not uniform:** $N(0,v)$ and $R-\sqrt{\pi/2}$ are different laws, whatever $v$ is. For $\operatorname{Var}m/n$ it follows only if $v\ne2-\frac\pi2$, which is not proved.
+
+**S2. "Integrals $\int_0^x$ of functions already built". Minor.** Write "of functions **of one variable** already built". With a parameter, such as $\int_0^xg(s,x)\,ds$, this would contain convolutions. The table rightly says that they are not automatic.
+
+**S3. "Two densities that are tame in different structures may have a mixture that is not tame in any." Minor.** This does not follow from "there is no largest o-minimal expansion", which is what the source is quoted for. It follows from a theorem of Mandelbrojt together with Rolin, Speissegger and Wilkie: every $C^\infty$ function on a compact interval is a sum of two functions from quasianalytic Denjoy and Carleman classes. Search results describe the theorem of Mandelbrojt in these words, and say that these authors have $h_1,h_2$ with $\mathbb R_{h_1}$ and $\mathbb R_{h_2}$ o-minimal and $\mathbb R_{h_1,h_2}$ not. I did not open the papers. Add "by a theorem of Mandelbrojt, quoted from memory", or drop the sentence.
+
+**S4. Section 3.1, light ends: "The guards are events for $W$ in the time $V$ and do not see $f$." Minor.** This is true for the left guard, which reaches into the tail. The right guard contains $\int_J\varphi$, so it uses $f$ inside $U$. Write "The left guard, which reaches into the end, is an event for $W$ in the time $V$ and does not see $f$."
+
+**S5. variance-all.md, end of the open list in section 12. A wrong reference.** "Flat intervals and power-like tails together with Theorems 3 and 4". Theorem 3 there is the uniform bound for almost flat densities, and normal-limit.md says nothing about it. It should be **Theorems 1 and 4**. The line also stands under "Open", and it is not open. Proposal:
+
+> *Not open any more:* Theorems 1 and 4 with flat intervals and power-like tails allowed. See [normal-limit.md](../notes/normal-limit.md).
+
+**S6. main-theorems.md, section 6, "On paper, not in Lean". Correct, but incomplete. Minor.** The box above it promises a normal limit for the least and the greatest count. With flat pieces this is false for the greatest count. Also, one structure has to be fixed. Proposal:
+
+> On paper, not in Lean: one statement for all bounded densities definable in a fixed o-minimal expansion of the real field, on all three kinds of interval. If $f$ is constant on some intervals, the least count still has a normal limit, with $v\,P\{f'(X)\ne0\}$ in place of $v$. The greatest count gets an independent Rayleigh term for each such interval. See [normal-limit.md](../notes/normal-limit.md).

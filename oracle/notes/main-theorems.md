@@ -46,7 +46,7 @@ So a rule can match the oracle's risk for each $f$, but not uniformly over an op
 
 Here $m$ is the least or the greatest number of occupied bins among histograms with loss arbitrarily close to $L_*$. The mean depends on $f$, the variance does not, to first order. (`count_clt_analytic`; `count_clt_peak` has a wider class)
 
-On paper, not in Lean: one statement for all bounded densities definable in an o-minimal structure, on all three kinds of interval, with flat pieces. See [normal-limit.md](normal-limit.md).
+On paper, not in Lean: one statement for all bounded densities definable in a fixed o-minimal expansion of the real field, on all three kinds of interval. If $f$ is constant on some intervals, the least count still has a normal limit, with $v\,P\{f'(X)\ne0\}$ in place of $v$. The greatest count gets an independent Rayleigh term for each such interval. See [normal-limit.md](normal-limit.md).
 
 ## The half-line and the line
 

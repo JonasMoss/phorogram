@@ -483,7 +483,7 @@ A second run for $s=0.3$, $K=400$ with bins of up to 120 plateaus gave $1.29$ $(
 5. Densities with poles. Tails are treated in section 14.
 6. $f'=0$ on a set of positive probability that contains no interval. [cantor-densities.md](cantor-densities.md) has an example with normal limits and, if $v\ne2-\frac\pi2$, no limit of $\operatorname{Var}m/n$.
 
-Flat intervals and power-like tails together with Theorems 3 and 4: [normal-limit.md](normal-limit.md).
+*Not open any more:* Theorems 1 and 4 with flat intervals and power-like tails allowed. See [normal-limit.md](normal-limit.md).
 
 **Tails and poles (the first plan).** *Tails are now proved in [section 14](#14-infinite-intervals), without condition (12.1). Poles are open.* Let $f$ be a density on $\mathbb R$ with finitely many inflection points. *Tails look easy under one condition.* A tail is convex and decreasing, so $|f'|$ is monotone, and the end at infinity is the bottom of a set $U$ of infinite length. Lemmas 2 and 4 ask nothing on that side. An unbounded bin has height $0$, and Lemma 2 for it needs a few lines: a cut at $p$ gives the part on the block its own height and leaves the rest at $0$.
 What changes is the set with $N<\Lambda_n$, because there may be many observations in it. If
@@ -512,7 +512,7 @@ Numbers are those of the [report](../reviews/variance-all-referee.md). I checked
 
 ## 14. Infinite intervals
 
-*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/variance-line-referee.md) by a second agent: correct after repairs. The repairs are made here: the exchange for unbounded bins (one sentence was false), bounded pieces longer than 1, and a shorter bound for $k(z_0)$. The referee has not reread them.*
+*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/variance-line-referee.md) by a second agent: correct after repairs. The repairs are made here: the exchange for unbounded bins (one sentence was false), bounded pieces longer than 1, and a shorter bound for $k(z_0)$. Another agent reread them and found them correct.*
 
 > **Theorem 4.** Let $I$ be $[0,1]$, $[0,\infty)$ or $\mathbb R$. Let $f$ be a bounded density on $I$ with $\int|x|^\delta f<\infty$ for some $\delta>0$. Let $I$ be a finite union of intervals on each of which $f$ is convex or concave, and let $f$ be constant on no interval on which $f>0$. Then, with the same $v$ as in Theorem 1,
 > $$\operatorname{Var}m^\pm\sim v\,n,\qquad\frac{m^\pm-\mathbb Em^\pm}{\sqrt n}\Rightarrow N(0,v).$$

@@ -1,6 +1,6 @@
 # The number of bins for tame densities
 
-*By an AI agent. Written proof, given the results quoted below. [Refereed](../reviews/normal-limit-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Section 2.3 was added after the report. Not in Lean.*
+*By an AI agent. Written proof, given the results quoted below. [Refereed](../reviews/normal-limit-referee.md) by a second agent: correct after repairs. The repairs were reread and found correct. Section 2.3 was refereed in a second round, and its wording follows that report. Not in Lean.*
 
 Puts together [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V] and [variance-h1.md](variance-h1.md) = [H1].
 
@@ -8,7 +8,7 @@ Puts together [variance-all.md](variance-all.md) = [A], [variance-tails.md](vari
 
 **Tame densities.** Fix an o-minimal expansion $\mathcal R$ of the field of real numbers. A density is *tame* if it is definable in $\mathcal R$. The standard choice is the Pfaffian closure of the real field with $\exp$ and all analytic functions on compact boxes. The theorem holds for every $\mathcal R$.
 
-For example, $f$ is tame for the standard choice if it is given by a formula built in finitely many steps from arithmetic, real powers, $\exp$, $\log$, analytic functions restricted to a compact interval, integrals $\int_0^x$ of functions already built, and case distinctions by equations and inequalities between such functions. ($\sin$ on a bounded interval is allowed, $\sin$ on $\mathbb R$ is not.) Implicit functions and more are allowed too. [Section 2](#2-what-is-tame) has the references.
+For example, $f$ is tame for the standard choice if it is given by a formula built in finitely many steps from arithmetic, real powers, $\exp$, $\log$, analytic functions restricted to a compact interval, integrals $\int_0^x$ of functions of one variable already built, and case distinctions by equations and inequalities between such functions. ($\sin$ on a bounded interval is allowed, $\sin$ on $\mathbb R$ is not.) Implicit functions and more are allowed too. [Section 2](#2-what-is-tame) has the references.
 
 $m^-\le m^+$ are the least and the greatest number of occupied bins of the oracle histogram.
 
@@ -50,7 +50,7 @@ This is where tameness pays twice: it rules out Cantor sets and infinitely many 
 | Truncations, finite mixtures, powers and monotone changes of variable, all in the same $\mathcal R$ | Densities that are zero on a Cantor set, or have zero slope on one |
 | Step densities, splines, tents, trigonometric densities on a bounded interval | Infinite mixtures and convolutions: not automatic |
 
-**One structure for all.** $\mathcal R$ is fixed because there is no largest o-minimal expansion (Rolin, Speissegger and Wilkie, *J. Amer. Math. Soc.* 2003, abstract only). Two densities that are tame in different structures may have a mixture that is not tame in any.
+**One structure for all.** $\mathcal R$ is fixed because there is no largest o-minimal expansion (Rolin, Speissegger and Wilkie, *J. Amer. Math. Soc.* 2003, abstract only). So for two densities that are tame in different structures the theorem says nothing about their mixture.
 
 **Theorem 2 covers more.** $f\propto(2+\sin x)e^{-x^2}$ on $\mathbb R$ is not tame, since $\frac{f'}f+2x=\frac{\cos x}{2+\sin x}$ has infinitely many isolated zeros. But $f$ is monotone for $|x|\ge1$ and convex for $|x|>\frac32$, so Theorem 2 applies.
 
@@ -67,13 +67,13 @@ Weibull, Gamma and Beta densities with a pole are tame but not bounded, and the 
 
 ### 2.3 The theorem is pointwise in $f$
 
-$v$ is the same for all $f$, but the convergence is not uniform, not even over linear densities.
+$v$ is the same for all $f$, but the convergence in law is not uniform, not even over linear densities. For $\operatorname{Var}m/n$ the same follows only if $v\ne2-\frac\pi2$, which is not proved.
 
 > **Proposition 3.** Let $f_t(x)=1+t(x-\frac12)$ on $[0,1]$. There are $t_n\downarrow0$ such that for $f=f_{t_n}$ and both $m=m^\pm$
 > $$\frac{m-\mathbb Em}{\sqrt n}\Rightarrow R-\sqrt{\pi/2},\qquad\frac{\operatorname{Var}m}n\to2-\frac\pi2 .$$
 > For each fixed $t\in(0,2)$ the limit is $N(0,v)$.
 
-*Proof.* Fix $n$, and couple the samples from $f_t$ so that they converge to a uniform sample as $t\to0$. For the uniform density the only optimal histogram is $H=1$, with $A(x)=x$. It meets the empirical distribution function at the points $\frac kn$ with exactly $k$ observations to the left. Almost surely none of these is an observation, and $m^+$ is the number of $k\in\{1,\dots,n\}$ for which this holds. Minimizers for $f_t$ have $A_t\to A$ uniformly, so near each such point $A_t$ meets the empirical distribution function in the same gap. $f_t$ is strictly monotone, so by Lemma 1 of [cantor-densities.md](cantor-densities.md) this meeting is a knot. There are no other meetings for small $t$. So $m^\pm(f_t)\to m^+(1)$ almost surely. All counts are at most $n$, so law and moments converge too. Choose $t_n$ so small that they are within $\frac1n$, and use Theorem 1 for the uniform density. $\square$
+*Proof.* Fix $n$, and couple the samples from $f_t$ so that they converge to a uniform sample as $t\to0$. For the uniform density the only optimal histogram is $H=1$, with $A(x)=x$. It meets the empirical distribution function at the points $\frac kn$ with exactly $k$ observations to the left. Almost surely none of these is an observation, and $m^+$ is the number of $k\in\{1,\dots,n\}$ for which this holds. Minimizers for $f_t$ have $A_t\to A$ uniformly, over all minimizers, because the class is closed. The number of occupied bins is the number of different values $k\in\{1,\dots,n\}$ of the left count at the knots. Let $\frac kn$ be one of the points above, $k<n$. $A_t-\frac kn$ changes sign near it, inside the gap, so there is a meeting with left count $k$. $f_t$ is strictly monotone, so by Lemma 1 of [cantor-densities.md](cantor-densities.md) this meeting is a knot or lies in an empty bin, whose ends are knots with left count $k$. The point $1$ is a knot with left count $n$. Knots are meetings, and for small $t$ all meetings are near the points $\frac kn$ above or near the ends. So no other values $k\ge1$ occur. So $m^\pm(f_t)\to m^+(1)$ almost surely. All counts are at most $n$, so law and moments converge too. Choose $t_n$ so small that they are within $\frac1n$, and use Theorem 1 for the uniform density. $\square$
 
 ## 3. Proof of Theorem 2
 
@@ -91,7 +91,7 @@ $$
 $$
 $C$ and the $o(n)$ may depend on $\Theta$, which is fixed here.
 
-*Light ends* are treated as in [A], section 14. Theorem 4 there asks for a moment at both ends and for no flat interval, but its proof needs less. The moment enters only through $z_0$ and $k(z_0)$, for one end at a time. The bound $nP(B)\le C_0\log n$ for unbounded bins uses nothing about $f$. The guards are events for $W$ in the time $V$ and do not see $f$.
+*Light ends* are treated as in [A], section 14. Theorem 4 there asks for a moment at both ends and for no flat interval, but its proof needs less. The moment enters only through $z_0$ and $k(z_0)$, for one end at a time. The bound $nP(B)\le C_0\log n$ for unbounded bins uses nothing about $f$. The left guard, which reaches into the end, is an event for $W$ in the time $V$ and does not see $f$.
 
 ### 3.2 The regular ends
 
