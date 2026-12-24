@@ -64,7 +64,7 @@ theorem mean_bound (h : BandData D η (1/m) (1/m)) (hf : SobolevSignal f g)
     exact le_of_eq (by field_simp)
   · exact (div_le_div_of_nonneg_right ha (mul_pos hη h.small).le).trans_eq (by field_simp)
 
-private theorem unroot {x y K ε : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hk : x ≤ K)
+theorem unroot {x y K ε : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hk : x ≤ K)
     (_he : 0 < ε) (h : |√x - √y| ≤ min 1 (ε/(2*√K+1))) : |x-y| ≤ ε := by
   have hs : √x + √y ≤ 2*√K+1 := by
     linarith [(abs_le.mp (h.trans (min_le_left _ _))).1,Real.sqrt_le_sqrt hk]

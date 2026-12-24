@@ -10,8 +10,9 @@ fixed $H^1$ density and every nonempty finite dictionary in $(0,1)$.
 See [gaussian_profile and gaussian_rational_limit](../lean/HaarRisk/GaussianLimit.lean).
 [white_macro_regret](../lean/HaarRisk/WhiteLocalization.lean) also proves
 that prescribing an adaptive coarse tree costs $o(1)$ on this scale.
-The transfer to empirical counts and the almost sure result remain on
-paper. The empirical target uses exact fractions and empirical heights.
+Lean also proves the empirical mean formula given the classical
+fixed-n uniform KMT coupling. The coupling theorem itself and almost
+sure tracking remain outside the formalization. The empirical target uses exact fractions and empirical heights.
 Rounding and fitted pilots require separate arguments.
 
 ## Statement
@@ -24,7 +25,7 @@ $$
  A=\{-\log p,-\log(1-p):p\in S\},\qquad
  H=\operatorname{span}_{\mathbb Z} A .
 $$
-For each fixed density $f\in H^1[0,1]$ the proposed formula is
+For each fixed density $f\in H^1[0,1]$ the mean formula is
 $$
  m^2 E L_n^*
  =\int_0^1 w(x)\,
@@ -202,6 +203,58 @@ every sample. The Gaussian choice would be $B(t)=W(v1_{[0,t)})/\sqrt m$.
   change in the unrestricted root optimum from adding $z F$ by
   $|z|\|f\|_2$, with no width condition. Take $z=Z/\sqrt m$ for the
   bridge correction. The construction and law of the coupling are separate.
+
+### Lean transfer to the actual sample
+
+[UniformKMT](../lean/HaarRisk/KmtCoupling.lean) is the sole external
+probability hypothesis in [empirical_profile](../lean/HaarRisk/EmpiricalLimit.lean).
+For each positive n it asks for iid uniforms U, a standard Gaussian
+bridge B, and a measurable upper bound $D_n$ on
+$$
+ \sup_{0\le t\le1}
+ \left|\sum_i 1_{U_i<t}-nt-\sqrt n B(t)\right|,
+ \qquad
+ \Pr(D_n>C\log n+x)\le C e^{-cx}\quad(x\ge0).
+$$
+Here $C\ge0$, $c>0$ are independent of n. The strict inequality follows
+on paper by taking left limits in the usual continuous-bridge version.
+There is no assumption about a histogram, the density, or any dependence
+across sample sizes. The Lean theorem takes this statement as an argument.
+
+[UniformQuantile](../lean/HaarRisk/UniformQuantile.lean) chooses the rightmost
+inverse $Q(u)=\max\{x\in[0,1]:F(x)\le u\}$. It gives the sample law and
+$Q(u)<x\iff u<F(x)$ even at the level of a flat segment.
+[BridgeLaw](../lean/HaarRisk/BridgeLaw.lean) proves that completing the
+time-changed bridge with a fresh normal endpoint yields exactly the Gaussian
+law used in Section 4. [KmtRate](../lean/HaarRisk/KmtRate.lean) integrates
+the tail to bound $E(D_n/m)^2$ by $r_n=O((1+\log^2 n)/m^2)$.
+
+Write $A_n=m^2 E L_n^*$ and $G_m=EV_m(f,\sqrt f)$.
+[comparison_bound](../lean/HaarRisk/EmpiricalMean.lean) gives a dictionary
+constant $\eta>0$ such that for $0<\eta\rho\le m$,
+$$
+ |\sqrt{A_n}-\sqrt{G_m}|^2
+ \le \frac{16r_n}{\eta^2\rho^2}
+       +4\rho^2\|f'\|_2^2+\frac{2\|f\|_2^2}{m}.
+$$
+The comparison only needs $r_n\to0$. Hold $\rho$ fixed, then send it
+to zero. The deterministic competitor bounding $G_m$ lets us remove
+the square roots. This proves $A_n-G_m\to0$ even when the leading
+term oscillates.
+
+**A consequence for the constant.** Under the same KMT input,
+[shared_gap](../lean/HaarRisk/EmpiricalGap.lean) combines this transfer
+with the [finite dictionary obstruction](dictionary-gap.md). For one
+universal $\kappa>0$, every dictionary with dense log-step group satisfies
+$$
+ C_S\ge C_{\rm free}+\frac{\kappa}{(|S|+1)^{10}}.
+$$
+Indeed, apply the obstruction to just the linear density $1/2+x$, pass
+to the limit and divide by its positive J. The resulting constant applies
+to every fixed density because the Gaussian profile is universal.
+For example, $S=\{2/5,3/5\}$ has a unique leading constant and a strict
+gap above the unrestricted oracle. The gap in leading *risk* vanishes
+for the uniform density since $J=0$.
 
 ## 3. Uniform approximation by simple coefficients
 
@@ -634,7 +687,7 @@ sure argument of Section 5 still uses the exponential coupling bound.
 
 ## What remains
 
-Formalize the empirical transfer and the single-sequence result. Determine
+Discharge UniformKMT or supply a weaker mean comparison, and formalize the single-sequence result. Determine
 whether the lattice profile is genuinely nonconstant. Even in the dense
 case, identifying $C_S$ and proving strict improvement under enlargement
 of S are separate problems. The one-level [40–60 separation](haar-risk-lean.md)

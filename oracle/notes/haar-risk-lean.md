@@ -99,7 +99,7 @@ The [finite dictionary obstruction](dictionary-gap.md) covers arbitrary finite d
 
 For all exact rational fractions of denominator at most $D_n$, [rational_sharp_iff](../lean/HaarRisk/RationalRisk.lean) proves that expected oracle risk is sharp exactly when $D_n$ tends to infinity, for every nonconstant $H^1$ density.
 
-The [recursive phase theorem](recursive-phase.md) derives a single limit or a continuous periodic profile in a self-similar random field. The empirical transfer for this result remains on paper.
+The [recursive phase theorem](recursive-phase.md) derives a single limit or a continuous periodic profile in a self-similar random field. Lean verifies the [empirical mean transfer](../lean/HaarRisk/EmpiricalLimit.lean) under the classical fixed-n uniform KMT coupling hypothesis.
 
 ## Reproduce
 
