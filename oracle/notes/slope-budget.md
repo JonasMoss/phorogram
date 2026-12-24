@@ -1,13 +1,13 @@
 # A slope fit with at most $\lambda n^{1/3}$ bins attains the budget curve
 
-*By an AI agent. Paper proof, not refereed and not assembled in Lean. Inputs that are in Lean are named. This is the theory target of [issue 10](https://github.com/JonasMoss/phorogram/issues/10).*
+*By an AI agent. Theorems 1 and 2 and the guard are proved in Lean, in [SlopeBudget](../lean/SlopeBudget.lean). The text is a paper version of the same proof and is not refereed. This is the theory target of [issue 10](https://github.com/JonasMoss/phorogram/issues/10).*
 
 **Answer.** Yes, for every density $f\in H^1[0,1]$ and every fixed $\lambda>0$, with zeros and flat stretches.
 
 | Rule | Excess over the budget oracle | Status |
 |---|---|---|
-| String slope, cosine slope by cross-validation, or their mean. No guard | $o(n^{-2/3})$ in probability | Theorem 1, paper |
-| The same with a guard on the slope | $o(n^{-2/3})$ in mean | Theorem 2, paper |
+| String slope, cosine slope by cross-validation, or their mean. No guard | $o(n^{-2/3})$ in probability | Theorem 1, Lean |
+| The same with a guard on the slope | $o(n^{-2/3})$ in mean | Theorem 2, Lean |
 | No guard, in mean | open | a sufficient condition is in section 5 |
 
 The bins need a bound on their length as well as on their number (section 6). The bound used here is *not* a fixed multiple of $n^{-1/3}$ in the limit, although it is one for all real $n$.
@@ -110,9 +110,9 @@ $R$ has a fixed partition with $b\ge K/2$ bins, so $T^2L(R)$ has a bounded secon
 
 | Slope | Consistent in probability |
 |---|---|
-| String, $r=\frac12$, $z=1$, $k=\operatorname{round}(n^{1/6})$ | in Lean, [`string_slope_consistent`](https://github.com/JonasMoss/phorogram/blob/15a1a55/oracle/lean/StringSlope.lean) |
-| Cosine, number of terms by cross-validation | in Lean, [`level_consistent`](https://github.com/JonasMoss/phorogram/blob/15a1a55/oracle/lean/SlopeRule/Level.lean) |
-| Their mean, or anything between them | in Lean, [`between_consistent`](https://github.com/JonasMoss/phorogram/blob/15a1a55/oracle/lean/StringSlope/Mix.lean) |
+| String, $r=\frac12$, $z=1$, $k=\operatorname{round}(n^{1/6})$ | in Lean, [`string_slope_consistent`](../lean/StringSlope.lean) |
+| Cosine, number of terms by cross-validation | in Lean, [`level_consistent`](../lean/SlopeRule/Level.lean) |
+| Their mean, or anything between them | in Lean, [`between_consistent`](../lean/StringSlope/Mix.lean) |
 
 So **Theorem 1 covers the pure and the mixed slope without a guard**, with the exact string of the sample, the count cap, and $\hat w$ as above.
 
@@ -128,7 +128,7 @@ $$\|\tilde s-f'\|^2\le2\kappa(1+\|\hat s_m\|^2)+2e_m\le2\kappa(1+2J)+(4\kappa+2)
 and otherwise it is $e_m$. So $\mathbb E\|\tilde s-f'\|^2\le\eta_n+2\kappa(1+2J)\eta_n+(4\kappa+3)\mathbb Ee_m\to0$. $\square$
 
 * The guard is active with probability tending to zero, so asymptotically it does not change the rule.
-* **At real $n$ it may.** The earlier guard has the fixed threshold 1 and was active in every sample at $n=10^4$ for seven of ten densities ([simulations](https://github.com/JonasMoss/phorogram/blob/15a1a55/oracle/sim/slope/duel/README.md#the-bound-on-the-bins-and-the-guard)). The threshold here grows with the size of the slope, and $\kappa$ can be any constant. A large $\kappa$ should make the guard rare, but this has not been simulated.
+* **At real $n$ it may.** The earlier guard has the fixed threshold 1 and was active in every sample at $n=10^4$ for seven of ten densities ([simulations](../sim/slope/duel/README.md#the-bound-on-the-bins-and-the-guard)). The threshold here grows with the size of the slope, and $\kappa$ can be any constant. A large $\kappa$ should make the guard rare, but this has not been simulated.
 * A benchmark without the guard is evidence about the rule of Theorem 1, not that of the corollary.
 
 ### Without the guard
@@ -159,11 +159,21 @@ At $\lambda=1$ the two terms of $\hat w$ with $a=1$ are:
 
 So for $a=1$ the term $2/K$ decides at the sample sizes of the benchmark.
 
-## 7. What a Lean proof needs
+## 7. The Lean proof
 
-Most parts exist. Those of the slope rule are on `claude/ecstatic-lamport-5ahq7o` (15a1a55), not yet on `main`.
+Check with `lake build SlopeBudget` and `lake env lean oracle/lean/SlopeBudgetCheck.lean`. The check file states the theorems with the definitions written out. Only the three standard axioms are used.
 
-1. *The competitor.* `rounded_h1` ([Intrinsic/Rounded.lean](../lean/Intrinsic/Rounded.lean)) has the menu with bins of length at most $\mathrm{const}/T$ on a dyadic grid. `PriceAccess.capped` ([Intrinsic/Budget.lean](../lean/Intrinsic/Budget.lean)) turns access to all prices into a histogram with at most $\lfloor\lambda T\rfloor$ bins and loss close to $G_f(\lambda)$. Missing: a version that keeps the bound on the length, where the constant may depend on the price and the accuracy.
-2. *The comparison.* `FitOn` and `cap_sample` ([SlopeRule/CapSharp.lean](https://github.com/JonasMoss/phorogram/blob/15a1a55/oracle/lean/SlopeRule/CapSharp.lean)) allow any family of partitions, so also the grid with a count cap. But `Rich.near` asks for a competitor with the limit without a cap. It has to be replaced by Lemma 3 with $G_f(\lambda)$.
-3. *The length.* `dataWidth` has no term $2/K$. For $a\ge4/\lambda$ and large $n$ it is not needed, since then $a\hat\beta/T\ge2/K$. This is the shortest way to a first theorem.
-4. *Uniform integrability* from (2) and the regular histogram, as in `PriceAccess.mean`.
+| Here | In Lean |
+|---|---|
+| Theorem 1 | `budget_prob` (excess), `budget_limit` (limit) |
+| Theorem 2 | `budget_mean` |
+| Corollary, the guard with $\kappa(1+\|\hat s_m\|^2)$ | `guardBy_consistent`, `budget_guarded` |
+| String slope, and its mean with the cosine slope | `string_budget`, `mean_budget`, in mean `string_budget_mean`, `mean_budget_mean` |
+| Lemma 3 | `access`, `reach` |
+| $\mathcal C$ is not empty, exact minimizers exist | `capped_nonempty`, `exists_budgetFit` |
+
+* **The rule is that of section 1**, with the term $2/K$, any $a\ge1$ and any grid of $2^{b_n}$ cells with $2^{b_n}/T\to\infty$. $K=\lfloor\lambda T\rfloor$, which is positive for large $n$. The class is then nonempty on every sample.
+* **Lemma 3 has another proof there.** `access` shows that for every $w_n$ with $Tw_n\to\infty$ the partitions on the grid with bins of length at most $w_n$ reach every price. `PriceAccess.capped` then gives at most $K$ bins. If no fixed $\ell$ worked, there would be $w_n$ with $Tw_n\to\infty$ too slowly for this, a contradiction. So $\ell$ is not explicit.
+* **The comparison** is the one of `SlopeRule`, now for any limit and any bound on the bins between $\hat\beta/T$ and a multiple of it (`RichTo`, `WidthOk`, `fits_to`, `fit_prob_to`). The theorems without a cap are special cases.
+* **Assumed, not proved:** in mean, that $L(\widehat H)$ is measurable. In probability nothing is assumed about it, and the probabilities are outer ones.
+* **Not in Lean:** section 6, and the two sufficient conditions for the mean without a guard.

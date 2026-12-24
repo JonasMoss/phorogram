@@ -16,7 +16,7 @@ See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 [Lean proof for compact densities under a bin cap](INTRINSIC-LEAN.md#pilot-free-budget-theorem) and the
 [paired experiments](sim/jh/README.md). Its criterion uses the
 density through its slope only, see [what the knot density is good for](notes/knot-density-slope.md).
-A consistent slope also attains the [whole curve of bin budgets](notes/slope-budget.md) (paper proof).
+A consistent slope also attains the [whole curve of bin budgets](notes/slope-budget.md), with a Lean proof.
 Related notes cover
 [full-sample selection](notes/full-sample-counts.md) and
 [sharp families of histograms](notes/two-theorems.md).
