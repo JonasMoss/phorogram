@@ -32,7 +32,7 @@ No fatal error and no major gap. Two of the issues matter for what the note clai
 
 *Repair:* cite these two places. Also "their risk has the limit $\int A_T$" should read: $\limsup n^{2/3}\mathbb E(\cdot)\le\int_0^1A_{|f'|,f}(T)/T\,dx$. The rest of step 4 is right: $\lceil n^{1/3}/T\rceil$ blocks have length at most $Tn^{-1/3}=w$, so every pinned partition is allowed.
 
-**2. (Minor for the theorem, but it changes how section 5 reads) The table is for the alternating algorithm, not for the minimizer (1).** Section 4 says that the algorithm need not find the global minimum. For $\Lambda=100$, $n=10^3$ it does not. In `study.csv` the single bin has a smaller criterion than the result in 68 of 150 samples (kinks) and in 12 of 150 (cosine). I also ran the alternation from 60 other starts on the first 12 samples, on a grid of 1000 cells:
+**2. (Minor for the theorem, but it changes how section 5 reads) The table is for the alternating algorithm, not for the minimizer (1).** Section 4 says that the algorithm need not find the global minimum. For $\Lambda=100$, $n=10^3$ it does not. In `study-frequency.csv` the single bin has a smaller criterion than the result in 68 of 150 samples (kinks) and in 12 of 150 (cosine). I also ran the alternation from 60 other starts on the first 12 samples, on a grid of 1000 cells:
 
 | Density, $n=10^3$ | $\Lambda$ | Better start found | Mean loss, algorithm | Mean loss, best criterion found |
 |---|---|---|---|---|
@@ -146,7 +146,7 @@ $$
 
 * *Identities.* Six random samples of size 2000 with 27 to 940 bins, edges at observations, shortest bin $10^{-8}$: the identity in step 2 holds to $4\cdot10^{-15}$, the integration by parts to $4\cdot10^{-6}$ (quadrature), and (3), the bound on $\|G\|^2$ and the bound $\pi m\|G\|$ hold in every case.
 * *Code.* `path` agrees with a search over all $2^{11}$ partitions of 12 cells. The loss formula agrees with direct integration to 8 digits, and $\int(f|f'|)^{2/3}$ for the kinks is $2.6665$ in both. The estimate used for $m$ is the usual unbiased one. The columns "oracle" and "pilot" are what the note says: closest to $f$ and to $P_mdF_n$ among grid histograms.
-* *Table.* All 22 ratios and the pilot column follow from `study.csv`. 24 rows that I ran again agree. The numbers 1556, 3 and "between four and five steps" ($4.49$) are right. The oracle's scaled loss is $0.19$ to $0.25$, in line with $C\approx0.22$.
+* *Table.* All 22 ratios and the pilot column follow from `study-frequency.csv`. 24 rows that I ran again agree. The numbers 1556, 3 and "between four and five steps" ($4.49$) are right. The oracle's scaled loss is $0.19$ to $0.25$, in line with $C\approx0.22$.
 * *Other starts* and *a wave above $m$:* issues 2 and 3.
 
 ## What I did not check

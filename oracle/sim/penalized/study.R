@@ -25,7 +25,7 @@ plan <- list(list("kinks",1e3,2000,L,all,150), list("kinks",1e4,6000,L,"pilot",4
 jobs <- do.call(c, lapply(plan, function(p) lapply(seq_len(p[[6]]), function(r) c(p,r))))
 jobs <- jobs[order(-sapply(jobs, `[[`, 3))]
 out <- do.call(rbind, parallel::mclapply(jobs, function(p) one(p[[1]],p[[2]],p[[3]],p[[4]],31000000+p[[7]],p[[5]]), mc.cores=cores, mc.preschedule=FALSE))
-write.csv(out, "oracle/sim/penalized/study.csv", row.names=FALSE)
+write.csv(out, "oracle/sim/penalized/study-frequency.csv", row.names=FALSE)
 a <- aggregate(cbind(loss,oracle,pilot,bins,m,worse_than_oracle=crit>crit_oracle,worse_than_one=crit> -1+1e-9)~start+Lam+n+density+I, out, mean)
 a$ratio <- a$loss/a$oracle; a$ratio_pilot <- a$pilot/a$oracle; a$scaled <- a$loss*a$n^(2/3)/a$I; a$oracle_scaled <- a$oracle*a$n^(2/3)/a$I
 print(a[,c("density","n","Lam","start","ratio","ratio_pilot","scaled","oracle_scaled","bins","m","worse_than_oracle","worse_than_one")],digits=3,row.names=FALSE)
