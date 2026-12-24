@@ -34,6 +34,8 @@ open scoped Topology
 #print axioms cosSlope_consistent
 #print axioms adaptive_sharp
 #print axioms guarded_sharp
+#print axioms exists_measurable_fit
+#print axioms guarded_rule
 
 /-! The main theorem with the definitions written out. -/
 

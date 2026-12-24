@@ -1,6 +1,6 @@
 module
 
-public import StringSlope.Sharp
+public import StringSlope.One
 
 /-! # The slope of the taut string
 
@@ -9,8 +9,11 @@ of the string, a line is fitted to the sample in windows of 2k+1 parts (`stringS
 
 `string_slope_consistent`: its squared error tends to zero in probability for every density in
 H¹[0,1], if k/log n → ∞ and k²(log n/n)^{1/2} → 0. `window_ok`: k = n^{1/6}, rounded, is allowed.
-`string_sharp`: histograms that are chosen with this slope have the oracle's constant.
+`string_sharp`: histograms that are chosen with this slope have the oracle's constant, if their loss is
+measurable. `adaptive_string`: there is one such rule for all densities, and it is measurable.
+`sixth_string`: the case r = 1/2, z = 1, k = n^{1/6}, rounded.
 
 Steps: `run_count`, `run_rare`, `runs_event` (long runs of faces are rare), `gridErr_event` (the
 errors of all intervals), `maxFn_sq` (the maximal inequality), `stretch_run` (the string gives a
-run), `noise_window`, `sign_bound`, `long_bound`, `point_bound`. -/
+run), `noise_window`, `sign_bound`, `long_bound`, `point_bound`,
+`exists_measurable_slope`. -/
