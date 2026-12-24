@@ -33,7 +33,7 @@ are the four laws where the cosine rule fails. [cap.cpp](cap.cpp) allows $cn^{1/
 | $4n^{1/3}$, the 12 laws of the first benchmark | 0.93 / 0.91 | 12 / 12 | 1.04 / 0.99 |
 
 * **The last row was not used to find the change.** Factor 4 and the criteria were fixed before it was computed. But the terms $x$ and $x^2$ were
-  chosen on these samples, so it is not a clean test either.
+  chosen on these samples, so it is not a clean test either. The clean one is the [third benchmark](../budget3/README.md), which the rule with $4n^{1/3}$ terms passes.
 * **The price** where few terms are enough is up to 12% ($n=500$, law 11 of the first benchmark).
 * **The mean with the string slope does not profit as much.** With $4n^{1/3}$ terms it still has $R=1.62$ and $1.58$ on laws 3 and 6. The string
   averages over neighbouring pieces and is itself bad on narrow peaks ($R$ up to 5.93).
