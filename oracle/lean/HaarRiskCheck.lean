@@ -177,3 +177,13 @@ open OracleCount.HaarRisk
 #print axioms left_of_rat
 #print axioms exists_bridge
 #print axioms ClassicalKMT.uniform
+#print axioms ProbabilityTheory.tusnady_empirical_bridge_coupling
+#print axioms exists_classicalKMT
+#print axioms exists_uniformKMT
+#print axioms empirical_profile
+#print axioms empirical_dense_limit
+#print axioms empirical_rational_limit
+#print axioms empirical_shared_gap
+#print axioms empirical_two_fifths
+#print axioms empirical_forty_sixty
+#print axioms empirical_midpoint

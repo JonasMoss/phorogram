@@ -10,9 +10,10 @@ fixed $H^1$ density and every nonempty finite dictionary in $(0,1)$.
 See [gaussian_profile and gaussian_rational_limit](../lean/HaarRisk/GaussianLimit.lean).
 [white_macro_regret](../lean/HaarRisk/WhiteLocalization.lean) also proves
 that prescribing an adaptive coarse tree costs $o(1)$ on this scale.
-Lean also proves the empirical mean formula given the classical
-fixed-n KMT coupling in its textbook form. The coupling theorem itself and almost
-sure tracking remain outside the formalization. The empirical target uses exact fractions and empirical heights.
+Lean also proves the empirical mean formula, without further hypotheses.
+See [EmpiricalUnconditional.lean](../lean/HaarRisk/EmpiricalUnconditional.lean).
+The KMT coupling it needs is [vendored](../../vendor/kmt/README.md). Almost
+sure tracking remains outside the formalization. The empirical target uses exact fractions and empirical heights.
 Rounding and fitted pilots require separate arguments.
 
 ## Statement
@@ -206,8 +207,8 @@ every sample. The Gaussian choice would be $B(t)=W(v1_{[0,t)})/\sqrt m$.
 
 ### Lean transfer to the actual sample
 
-[UniformKMT](../lean/HaarRisk/KmtCoupling.lean) is the sole external
-probability hypothesis in [empirical_profile](../lean/HaarRisk/EmpiricalLimit.lean).
+[UniformKMT](../lean/HaarRisk/KmtCoupling.lean) is the only
+probability input of [empirical_profile](../lean/HaarRisk/EmpiricalLimit.lean).
 For each positive n it asks for iid uniforms U, a standard Gaussian
 bridge B, and a measurable upper bound $D_n$ on
 $$
@@ -219,7 +220,8 @@ $$
 Here $C\ge0$, $c>0$ are independent of n. The strict inequality follows
 on paper by taking left limits in the usual continuous-bridge version.
 There is no assumption about a histogram, the density, or any dependence
-across sample sizes. The Lean theorem takes this statement as an argument.
+across sample sizes. The theorems in EmpiricalLimit.lean take this statement
+as an argument.
 
 [ClassicalKMT.uniform](../lean/HaarRisk/KmtAdapter.lean) derives it from the
 theorem in its usual form: iid uniforms, a Brownian motion $W$ with almost
@@ -227,8 +229,9 @@ surely continuous paths, right-continuous counts, and the supremum over
 rational times against $W(t)-tW(1)$. With constants $A,K,c$ there, one can take
 $C=\max(A,K)$ and the same $c$. The proof handles the passage to strict-left
 counts at every time, ties included, and gives measurable versions with one
-exceptional null set. So what remains outside the formalization is exactly
-the 1975 theorem (`ClassicalKMT`), stated with Mathlib notions only.
+exceptional null set. [exists_uniformKMT](../lean/HaarRisk/PaperKmt.lean)
+gets the 1975 theorem from a proof in PaperLib, of which this repository has
+[an excerpt](../../vendor/kmt/README.md). So no hypothesis remains.
 
 [UniformQuantile](../lean/HaarRisk/UniformQuantile.lean) chooses the rightmost
 inverse $Q(u)=\max\{x\in[0,1]:F(x)\le u\}$. It gives the sample law and
@@ -251,7 +254,7 @@ to zero. The deterministic competitor bounding $G_m$ lets us remove
 the square roots. This proves $A_n-G_m\to0$ even when the leading
 term oscillates.
 
-**A consequence for the constant.** Under the same KMT input,
+**A consequence for the constant.** With the same coupling,
 [shared_gap](../lean/HaarRisk/EmpiricalGap.lean) combines this transfer
 with the [finite dictionary obstruction](dictionary-gap.md). For one
 universal $\kappa>0$, every dictionary with dense log-step group satisfies
@@ -696,7 +699,7 @@ sure argument of Section 5 still uses the exponential coupling bound.
 
 ## What remains
 
-Discharge UniformKMT or supply a weaker mean comparison, and formalize the single-sequence result. Determine
+Formalize the single-sequence result. Determine
 whether the lattice profile is genuinely nonconstant. Even in the dense
 case, identifying $C_S$ and proving strict improvement under enlargement
 of S are separate problems. The one-level [40–60 separation](haar-risk-lean.md)
