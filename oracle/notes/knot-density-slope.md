@@ -87,7 +87,7 @@ The unit of length is $\ell=(f/(nf'^2))^{1/3}$. A nominal knot spacing is $6^{1/
 | Slope only | 55% | 20% | 6.6% | 2.8% | 1.0% |
 | Line with its level, as target | 57% | 31% | 14% | 7.3% | 3.4% |
 
-The jumps between neighbouring lines cost about $5/A^2$, more than the slopes do. They can be left out. So about 7 nominal knots per fitted slope are enough for 7 percent, if $f$ is straight there.
+The jumps between neighbouring lines cost about $5/A^2$, more than the slopes do. In this model the slope is constant and they can simply be left out. If $f$ is curved this can hurt, and a continuous spline is better (section 5). So about 7 nominal knots per fitted slope are enough for 7 percent, if $f$ is straight there.
 
 **A rule that did not work well.** At each $x$ widen a window until its slope is $z$ standard errors from zero. That is a fixed number of nominal knots per window. Ratio of mean loss to the oracle's, standard errors in brackets:
 
@@ -100,7 +100,26 @@ The jumps between neighbouring lines cost about $5/A^2$, more than the slopes do
 
 It is worse than the cosine pilot in every row. A likely reason is that windows across a kink or a mode give a slope that is too flat, the expensive direction. The cosine density also favours the cosine pilot. For fixed $z$ the rule is not sharp either.
 
-## 5. Open
+## 5. Relation to the other rules without a density pilot
+
+* **[Residual to the histogram's own lines](relaxed-cuts.md)** ($\|(I-P)H\|^2$, $P$ on broken lines). The same cap on the bins. The slope is that of the candidate $H$, not of the sample.
+* **Penalty on high frequencies** (`penalized-sharp.md` on the branch `claude/optimistic-brown-l8xkws`, one version in Lean). It uses the same integration by parts to show that $P_mH$ is close to $P_mdF_n$. Its condition is on the level, $\|f-P_mf\|=o(n^{-1/3})$, and it does not say that only the slope counts.
+* **[Taut string as an added penalty](penalized-intrinsic.md)**. There the string smooths each candidate, and its weight tends to zero. Section 3 is about the string of the sample.
+
+**The wave.** [wave.md](../sim/penalized/wave.md) finds that broken lines distort the fit at the ends of the blocks. Here the same samples and menus are used with three targets: the candidate's own broken line, the broken line fitted to the sample, and the continuous linear spline fitted to the sample. Mean scaled loss, 100 samples, bins of at most 6 cells. In brackets the slope of the fitted histogram on the blocks relative to that of $f$ (1 is right).
+
+| $n$ | Blocks | Own line | Line of the sample | Spline of the sample |
+|---|---|---|---|---|
+| 4,096 | 4 | 4.49 (0.96) | 4.40 (0.96) | 4.36 (0.96) |
+| 4,096 | 8 | 6.68 (0.63) | 4.86 (0.82) | 4.43 (1.02) |
+| 4,096 | 16 | 5.12 (0.00) | 4.90 (0.79) | 4.42 (1.05) |
+| 32,768 | 4 | 4.79 (0.99) | 4.77 (0.99) | 4.75 (0.99) |
+| 32,768 | 8 | 5.37 (0.93) | 5.16 (0.94) | 4.77 (1.01) |
+| 32,768 | 16 | 5.63 (0.72) | 4.58 (0.91) | 4.33 (1.02) |
+
+Paired standard errors of the differences from the first column are at most $0.08$. So there are two effects. A histogram that is too flat has a flat line of its own, and the score does not see it. This is the expensive direction of section 3. And the jumps between blocks cost something as well. The number of blocks is given here, not chosen. The spline is a pilot, but a crude one: 4 to 16 pieces. Code: [sample_target.py](../sim/penalized/sample_target.py).
+
+## 6. Open
 
 1. *A taut string with finite slope.* It gives the signs. Take the size of the slope from its own slopes, smoothed over several bins and rounded up, and minimize $K_{\hat s}$ once more. By Theorem 1 this is sharp if the smoothed slope is consistent. Not tried.
 2. *Is a slope estimate necessary?* The model suggests that a rule is sharp only if it acts as if it knew $f'$ up to $o(1)$ on most of $\{ff'\ne0\}$. Not proved.
