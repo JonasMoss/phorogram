@@ -8,7 +8,7 @@ public import TautString.Symm
 `upProb u` is the limit of the probability in the Gaussian model that the right side wins, first
 for finer meshes and then for longer windows. It is P(argmax(W(t) - t²) > u) for two-sided Brownian
 motion W, see `Chernoff.lean`; here no Brownian motion is needed. That the limits exist follows from
-the comparison with the samples from one density (`compare`), which do not depend on the mesh.
+the comparison with the samples from one density (`sample_compare`), which do not depend on the mesh.
 
 * `window_limit`: the limit of the events for the sample, for a fixed window.
 * `right_limit`, `left_limit`: the same for large windows, with one function `upProb`.
@@ -72,7 +72,7 @@ theorem win_tendsto (hK : 0 < K) (u : ℝ) :
     Tendsto (fun l => cross K l u) atTop (𝓝 (winProb K u)) := by
   refine CauchySeq.tendsto_limUnder (Metric.cauchySeq_iff.mpr fun ε hε => ?_)
   obtain ⟨g, lam, h⟩ := fall_falls
-  obtain ⟨N, hN⟩ := eventually_atTop.mp (compare h hK u (show 0 < ε/3 by positivity))
+  obtain ⟨N, hN⟩ := eventually_atTop.mp (sample_compare h hK u (show 0 < ε/3 by positivity))
   refine ⟨N, fun a ha b hb => ?_⟩
   obtain ⟨n, h1, h2⟩ := ((hN a ha).and (hN b hb)).exists
   have h1 := abs_le.mp h1.1
@@ -86,7 +86,7 @@ theorem window_limit (h : Falls f g x θ lam) (hK : 0 < K) (u : ℝ) :
       (line f x θ lam u n)}) atTop (𝓝 (winProb K u)) ∧
     Tendsto (fun n : ℕ => (iidLaw (densLaw f) n).real {X | LeftUp (upCdf X) x (width lam K n)
       (line f x θ lam u n)}) atTop (𝓝 (1 - winProb K u)) := by
-  have key {ε : ℝ} (hε : 0 < ε) := ((compare h hK u (show 0 < ε/3 by positivity)).and
+  have key {ε : ℝ} (hε : 0 < ε) := ((sample_compare h hK u (show 0 < ε/3 by positivity)).and
     (Metric.tendsto_nhds.mp (win_tendsto hK u) (ε/3) (by positivity))).exists
   constructor <;> refine Metric.tendsto_nhds.mpr fun ε hε => ?_ <;>
   · obtain ⟨l, h1, h2⟩ := key hε

@@ -5,7 +5,7 @@ public import TautString.Gap
 
 /-! # The sample against the Gaussian model
 
-`compare`: for a fixed window and all fine meshes, the probabilities of the events of
+`sample_compare`: for a fixed window and all fine meshes, the probabilities of the events of
 `Majorant.lean` for the sample are close to those of the Gaussian model, when n is large. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -110,7 +110,7 @@ theorem sample_sandwich (h : Falls f g x θ lam) (hn : 0 < n) (hK : 0 < K) (hl :
   simpa only [RightUp, LeftUp, mesh_mid, mesh_first hl, mesh_last hl, mul_lt_mul_iff_right₀ hρ] using key
 
 /-- **Comparison with the Gaussian model.** -/
-theorem compare (h : Falls f g x θ lam) (hK : 0 < K) (u : ℝ) {ε : ℝ} (hε : 0 < ε) :
+theorem sample_compare (h : Falls f g x θ lam) (hK : 0 < K) (u : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ l : ℕ in atTop, ∀ᶠ n : ℕ in atTop,
       |(iidLaw (densLaw f) n).real {X | RightUp (upCdf X) x (width lam K n)
         (line f x θ lam u n)} - cross K l u| ≤ ε ∧
