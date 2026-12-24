@@ -62,12 +62,12 @@ open NodalGrid
 
 def nodalTarget (J : ℕ) (f P : ℝ → ℝ) (m t : ℝ) := ∫ x in (0:ℝ)..t, step J f P m x
 
-private theorem step_int (J : ℕ) (f P : ℝ → ℝ) (m u v : ℝ) :
+theorem step_int (J : ℕ) (f P : ℝ → ℝ) (m u v : ℝ) :
     IntervalIntegrable (step J f P m) volume u v := by
   rw [intervalIntegrable_iff]
   exact integrable_finsetSum _ fun i _ => (integrableOn_const (by simp)).indicator measurableSet_Ioo
 
-private theorem step_on (hi : i < J) {x : ℝ} (hx : x ∈ NodalGrid.cell J i) (f P : ℝ → ℝ) (m : ℝ) :
+theorem step_on (hi : i < J) {x : ℝ} (hx : x ∈ NodalGrid.cell J i) (f P : ℝ → ℝ) (m : ℝ) :
     step J f P m x = price P m (side J f i) (side J (amp f) i ^ 2) := by
   unfold step
   rw [Finset.sum_eq_single_of_mem i (Finset.mem_range.mpr hi),indicator_of_mem hx]
@@ -81,7 +81,7 @@ private theorem step_on (hi : i < J) {x : ℝ} (hx : x ∈ NodalGrid.cell J i) (
   · have hn : (i:ℝ)+1 ≤ k := by exact_mod_cast h
     exact (not_lt.mpr (div_le_div_of_nonneg_right hn hJ.le)) (hk'.1.trans hx.2)
 
-private theorem nodal_bound (J : ℕ) (f : ℝ → ℝ) :
+theorem nodal_bound (J : ℕ) (f : ℝ → ℝ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ u v, u ≤ v →
       (∫ x in u..v, deriv (nodal J f) x ^ 2) ≤ K*(v-u) := by
   obtain ⟨L,hL⟩ := hatSum_lipschitz J (fun i => f (i/J))
@@ -93,10 +93,9 @@ private theorem nodal_bound (J : ℕ) (f : ℝ → ℝ) :
   rw [Real.norm_eq_abs,abs_of_nonneg (sub_nonneg.mpr huv)] at h
   exact (le_abs_self _).trans h
 
-private theorem target_bound [IsProbabilityMeasure ν] (hp : FieldProfile F P) (J : ℕ) (f : ℝ → ℝ) :
+theorem target_bound {C : ℝ} (hC : 0 ≤ C) (hp : ∀ x, |P x| ≤ C) (J : ℕ) (f : ℝ → ℝ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ m u v, u ≤ v →
       |nodalTarget J f P m v - nodalTarget J f P m u| ≤ K*(v-u) := by
-  obtain ⟨C,hC,hp⟩ := hp.bound
   let k := fun i => |weight (side J f i) (side J (amp f) i ^ 2)| * C
   refine ⟨∑ i ∈ Finset.range J, k i,Finset.sum_nonneg fun i _ =>
     mul_nonneg (abs_nonneg _) hC,fun m u v huv => ?_⟩
@@ -113,7 +112,7 @@ private theorem target_bound [IsProbabilityMeasure ν] (hp : FieldProfile F P) (
   · rw [indicator_of_notMem h,abs_zero]
     exact mul_nonneg (abs_nonneg _) hC
 
-private theorem one_cell (hJ : 0 < J) (hu : 0 ≤ u) (huv : u < v) (hv : v ≤ 1)
+theorem one_cell (hJ : 0 < J) (hu : 0 ≤ u) (huv : u < v) (hv : v ≤ 1)
     (hb : ¬ ∃ x ∈ (Finset.range (J+1)).image (fun i : ℕ => (i:ℝ)/J), u < x ∧ x < v) :
     ∃ i : ℕ, i < J ∧ (i:ℝ)/J ≤ u ∧ v ≤ ((i:ℝ)+1)/J := by
   have hj : 0 < (J:ℝ) := by exact_mod_cast hJ
@@ -126,7 +125,7 @@ private theorem one_cell (hJ : 0 < J) (hu : 0 ≤ u) (huv : u < v) (hv : v ≤ 1
   refine ⟨i,hil,(div_le_iff₀ hj).mpr hi,le_of_not_gt fun h => hb ⟨_,?_,(lt_div_iff₀ hj).mpr hi',h⟩⟩
   exact Finset.mem_image.mpr ⟨i+1,Finset.mem_range.mpr (by omega),by push_cast; rfl⟩
 
-private theorem target_diff (hi : i < J) (huv : u ≤ v) (hu : (i:ℝ)/J ≤ u)
+theorem target_diff (hi : i < J) (huv : u ≤ v) (hu : (i:ℝ)/J ≤ u)
     (hv : v ≤ ((i:ℝ)+1)/J) (f P : ℝ → ℝ) (m : ℝ) :
     nodalTarget J f P m v - nodalTarget J f P m u =
       (v-u)*price P m (side J f i) (side J (amp f) i ^ 2) := by
@@ -138,21 +137,41 @@ private theorem target_diff (hi : i < J) (huv : u ≤ v) (hu : (i:ℝ)/J ≤ u)
     exact fun x hx => step_on hi ⟨hu.trans_lt hx.1,hx.2.trans_le hv⟩ f P m
   rw [intervalIntegral.integral_congr_uIoo hc,intervalIntegral.integral_const,smul_eq_mul]
 
-private theorem clock_diff (hi : i < J) (huv : u ≤ v) (hu : (i:ℝ)/J ≤ u)
-    (hv : v ≤ ((i:ℝ)+1)/J) (hu0 : 0 ≤ u) (hv1 : v ≤ 1) (f : ℝ → ℝ) (m : ℝ) :
-    nodalClock J f m v - nodalClock J f m u =
-      (side J (amp f) i ^ 2/m)*(v-u) := by
-  have hsq : ∀ a b, IntervalIntegrable (fun x => nodalNoise J f x ^ 2) volume a b := (nodal_signal (amp f) J).sq
-  have hc : EqOn (fun x => nodalNoise J f x ^ 2) (fun _ => side J (amp f) i ^ 2)
-      (uIoo u v) := by
+theorem energy_on (hi : i < J) (huv : u ≤ v) (hu : (i:ℝ)/J ≤ u) (hv : v ≤ ((i:ℝ)+1)/J)
+    (f : ℝ → ℝ) : (∫ x in u..v, deriv (nodal J f) x ^ 2) = side J f i ^ 2*(v-u) := by
+  have hc : EqOn (fun x => deriv (nodal J f) x ^ 2) (fun _ => side J f i ^ 2) (uIoo u v) := by
     rw [uIoo_of_le huv]
     intro x hx
     exact congrArg (fun z : ℝ => z ^ 2)
-      (hatSum_hasDerivAt hi (fun k => amp f (k/J)) ⟨hu.trans_lt hx.1,hx.2.trans_le hv⟩).deriv
+      (hatSum_hasDerivAt hi (fun k => f (k/J)) ⟨hu.trans_lt hx.1,hx.2.trans_le hv⟩).deriv
+  rw [intervalIntegral.integral_congr_uIoo hc,intervalIntegral.integral_const,smul_eq_mul]
+  ring
+
+theorem nodal_affine (hi : i < J) (hu : (i:ℝ)/J ≤ u) (hv : v ≤ ((i:ℝ)+1)/J) (f : ℝ → ℝ) :
+    ∃ c, ∀ x ∈ Icc u v, nodal J f x = c+side J f i*x := by
+  refine ⟨f (i/J) - (f (((i+1:ℕ):ℝ)/J) - f (i/J))*i,fun x hx => ?_⟩
+  have hj : 0 < (J:ℝ) := by exact_mod_cast (Nat.zero_le i).trans_lt hi
+  have hxl := (div_le_iff₀ hj).mp (hu.trans hx.1)
+  have hxr := (le_div_iff₀ hj).mp (hx.2.trans hv)
+  rw [mul_comm] at hxl hxr
+  rw [nodal,hatSum_cell hi _ hxl hxr]
+  unfold side
+  ring
+
+theorem clock_step (huv : u ≤ v) (hu : 0 ≤ u) (hv : v ≤ 1) (J : ℕ) (f : ℝ → ℝ) (m : ℝ) :
+    nodalClock J f m v - nodalClock J f m u = (∫ x in u..v, deriv (nodal J (amp f)) x ^ 2)/m := by
+  have hsq : ∀ a b, IntervalIntegrable (fun x => nodalNoise J f x ^ 2) volume a b :=
+    (nodal_signal (amp f) J).sq
   unfold nodalClock
-  rw [whiteEnd_eq ⟨hu0.trans huv,hv1⟩,whiteEnd_eq ⟨hu0,huv.trans hv1⟩,← sub_div,
-    intervalIntegral.integral_interval_sub_left (hsq 0 v) (hsq 0 u),
-    intervalIntegral.integral_congr_uIoo hc,intervalIntegral.integral_const,smul_eq_mul]
+  rw [whiteEnd_eq ⟨hu.trans huv,hv⟩,whiteEnd_eq ⟨hu,huv.trans hv⟩,← sub_div,
+    intervalIntegral.integral_interval_sub_left (hsq 0 v) (hsq 0 u)]
+  rfl
+
+theorem clock_diff (hi : i < J) (huv : u ≤ v) (hu : (i:ℝ)/J ≤ u)
+    (hv : v ≤ ((i:ℝ)+1)/J) (hu0 : 0 ≤ u) (hv1 : v ≤ 1) (f : ℝ → ℝ) (m : ℝ) :
+    nodalClock J f m v - nodalClock J f m u =
+      (side J (amp f) i ^ 2/m)*(v-u) := by
+  rw [clock_step huv hu0 hv1,energy_on hi huv hu hv]
   ring
 
 theorem nodal_pieces [IsProbabilityMeasure ν] (hJ : 0 < J) (hp : FieldProfile F P)
@@ -163,7 +182,8 @@ theorem nodal_pieces [IsProbabilityMeasure ν] (hJ : 0 < J) (hp : FieldProfile F
     ∃ B K, Piecewise μ F P (nodal J f) (deriv (nodal J f)) X (nodalClock J f) (nodalTarget J f P) B K := by
   obtain ⟨L,hL,hl⟩ := nodal_bound J f
   obtain ⟨N,hN,hn⟩ := nodal_bound J (amp f)
-  obtain ⟨M,hM,ht⟩ := target_bound hp J f
+  obtain ⟨C,hC,hc⟩ := hp.bound
+  obtain ⟨M,hM,ht⟩ := target_bound hC hc J f
   let K := max L (max N M)
   have hL' : L ≤ K := le_max_left _ _
   have hN' : N ≤ K := le_max_of_le_right (le_max_left _ _)
@@ -178,11 +198,7 @@ theorem nodal_pieces [IsProbabilityMeasure ν] (hJ : 0 < J) (hp : FieldProfile F
     exact (hl _ _ h).trans (mul_le_mul_of_nonneg_right hL' (sub_nonneg.mpr h))
   · intro m h1 e he
     obtain ⟨hu,huv,hv⟩ := proper he
-    have hsq : ∀ a b, IntervalIntegrable (fun x => nodalNoise J f x ^ 2) volume a b :=
-      (nodal_signal (amp f) J).sq
-    unfold nodalClock
-    rw [whiteEnd_eq ⟨hu.trans huv.le,hv⟩,whiteEnd_eq ⟨hu,huv.le.trans hv⟩,← sub_div,
-      intervalIntegral.integral_interval_sub_left (hsq 0 e.2) (hsq 0 e.1)]
+    rw [clock_step huv.le hu hv]
     exact div_le_div_of_nonneg_right ((hn _ _ huv.le).trans
       (mul_le_mul_of_nonneg_right hN' (sub_nonneg.mpr huv.le))) (zero_le_one.trans h1)
   · intro m _ e he
@@ -193,16 +209,7 @@ theorem nodal_pieces [IsProbabilityMeasure ν] (hJ : 0 < J) (hp : FieldProfile F
   obtain ⟨i,hi,h1,h2⟩ := one_cell hJ hu huv hv hgood
   let a := side J f i
   let b := side J (amp f) i ^ 2
-  let c := f (i/J) - (f (((i+1:ℕ):ℝ)/J) - f (i/J))*i
-  have hf : ∀ x ∈ Icc e.1 e.2, nodal J f x = c+a*x := by
-    intro x hx
-    have hj : 0 < (J:ℝ) := by exact_mod_cast hJ
-    have hxl := (div_le_iff₀ hj).mp (h1.trans hx.1)
-    have hxr := (le_div_iff₀ hj).mp (hx.2.trans h2)
-    rw [mul_comm] at hxl hxr
-    rw [nodal,hatSum_cell hi _ hxl hxr]
-    unfold c a side
-    ring
+  obtain ⟨c,hf⟩ : ∃ c, ∀ x ∈ Icc e.1 e.2, nodal J f x = c+a*x := nodal_affine hi h1 h2 f
   have hr (m : ℝ) := target_diff hi huv.le h1 h2 f P m
   have hc (m : ℝ) (x y : ℝ) (hx : e.1 ≤ x) (hxy : x ≤ y) (hy : y ≤ e.2) :
       nodalClock J f m y - nodalClock J f m x = b/m*(y-x) :=

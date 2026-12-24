@@ -243,3 +243,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "Halving"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Patterns"
+srcDir = "oracle/lean"

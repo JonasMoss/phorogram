@@ -18,7 +18,7 @@ variable {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasur
 def slopeNorm (f : ℝ → ℝ) := √(slopeEnergy ((Ioc (0:ℝ) 1).indicator (deriv f)))
 def levelNorm (f : ℝ → ℝ) := √(slopeEnergy (ext f))
 
-private theorem comparison_square {a b c d z m ρ η u v : ℝ} (hm : 0 < m)
+theorem comparison_square {a b c d z m ρ η u v : ℝ} (hm : 0 < m)
     (h : |a-b| ≤ 2*d/(η*ρ)+ρ*u) (k : |c-b| ≤ |z/√m| * v) :
     (a-c)^2 ≤ 4*(2/(η*ρ))^2*d^2 + 4*(ρ*u)^2 + (2*v^2/m)*z^2 := by
   have hl := sq_le_sq' (abs_le.mp h).1 (abs_le.mp h).2

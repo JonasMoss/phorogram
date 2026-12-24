@@ -1,6 +1,6 @@
 # Cutting into several pieces at once
 
-*By an AI agent. Sections 1 to 5 are proofs on paper. They are not in Lean. The case of cuts into two pieces with a finite menu is in Lean (see [recursive-phase.md](recursive-phase.md)). The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The proof for thirds and the idea of the proof of Theorem 9 are the referee's. The general form of Theorem 9 is new since then. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
+*By an AI agent. The mean version of Theorem 1 and Corollary 2 is in Lean for every finite menu ([Patterns](../lean/Patterns.lean)). The rest of sections 1 to 5 is on paper, including almost sure convergence, infinite menus, the claim about rational pieces, and Theorems 5 and 9. The tables in section 4 are numerical. One referee, also an AI agent, has checked an earlier version ([report](../reviews/split-patterns-referee.md)). It found the proofs correct and one false statement, that halving makes the partition $(\frac14,\frac12,\frac14)$. That is corrected. The proof for thirds and the idea of the proof of Theorem 9 are the referee's. The general form of Theorem 9 is new since then. No human has checked the note.* Notation as in [split-constants.md](split-constants.md). Code: [patterns.py](../sim/splitconst/patterns.py), [output](../sim/splitconst/patterns.txt).
 
 ## 1. Setting and results
 
@@ -21,6 +21,8 @@ $H$ is dense unless all pieces of all patterns are powers $r^a$, $a\in\mathbb N$
 *Proof for rational pieces.* If $H$ is discrete, $H=h\mathbb Z$, and $r=e^{-h}$ is a product of integer powers of pieces, so it is rational. Let $r=\frac ub$ in lowest terms, and let $(r^{a_1},\dots,r^{a_k})$ be a pattern in $\mathcal S$, with $a=\max a_i$. Then $\sum_iu^{a_i}b^{a-a_i}=b^a$. All $a_i\ge1$, so $u$ divides $b^a$, and $u=1$. $\square$
 
 So the exceptions are menus such as $(\frac12,\frac12)$, $(\frac14,\frac12,\frac14)$, $(\frac13,\frac13,\frac13)$, or $(\frac13,\frac13,\frac19,\frac19,\frac19)$. With irrational pieces there are others, such as $(r,r^2)$ with $r=\frac{\sqrt5-1}2$.
+
+*In Lean, for finite menus:* `pattern_profile` is $n^{2/3}\,\mathbb EL_n^*-\int(f|f'|)^{2/3}P(\cdot)\to0$ with $P$ continuous and every $\log p$ a period. `pattern_limit` says that all pieces are natural powers of one number in $(0,1)$, or $n^{2/3}\,\mathbb EL_n^*\to C_{\mathcal S}\int(f|f'|)^{2/3}$ for all $f$, with $C_{\mathcal S}>C$. `pattern_gap` says that for every finite menu and every non-uniform $f$ the scaled mean risk is eventually above $C\int(f|f'|)^{2/3}$ by a fixed margin.
 
 **Corollary 3 (when there is no limit).** If $P$ is not constant, then for every density $f(x)=\alpha+cx$ on $[0,1]$ with $c\ne0$ the sequence $n^{2/3}\,\mathbb EL_n^*$ has no limit. This is Corollary 4 of split-constants.md. Its proof uses only that $P$ is continuous and periodic.
 
@@ -203,4 +205,4 @@ If the old menu has several patterns, step 2 fails. The places of the nodes then
 * **Is the profile nonconstant for every discrete group?** Proved for $k$ equal pieces, for every $k\ge2$.
 * **Menus without (0).** For each finite submenu $\mathcal S'$ the risk is asymptotically at most the integral in (1) with $P_{\mathcal S'}$. With arbitrarily small pieces the lower bound needs a new way to handle very thin cells, and that a profile exists is itself open.
 * **Is halving the best single pattern?**
-* **Lean.** The finite menu needs trees with several children in place of binary trees. The probability part (coupling, (5), concentration) does not change.
+* **Lean.** Almost sure convergence, infinite menus with (0), and Theorems 5 and 9 are not in Lean.

@@ -19,7 +19,7 @@ open Information
 def phaseIntegral (P f : ℝ → ℝ) (m : ℝ) :=
   ∫ x in (0:ℝ)..1, NodalGrid.price P m (deriv f x) (densityAmp f x ^ 2)
 
-private theorem uniform_phase {D : ℕ → ℝ → ℝ}
+theorem uniform_phase {D : ℕ → ℝ → ℝ}
     (h : ∀ m : ℕ → ℝ, Tendsto (fun n => D n (m n)) atTop (𝓝 0))
     {ε : ℝ} (he : 0 < ε) : ∀ᶠ n in atTop, ∀ m, |D n m| < ε := by
   have aux (n : ℕ) : ∃ m, |D n m| < ε → ∀ t, |D n t| < ε := by
@@ -54,15 +54,11 @@ private theorem gaussian_sandwich (hf : H1Density f) (hp : FieldProfile (whiteFi
   rw [abs_lt] at hb ⊢
   constructor <;> linarith only [ha,hb,hc]
 
-/-- The same profile works for every fixed H¹ density, including densities with zeros. -/
-theorem gaussian_phase_limit (hf : H1Density f) (hc : Continuous P)
-    (hp : FieldProfile (whiteField hs) P) :
-    Tendsto (fun m => gaussianRisk S f m - phaseIntegral P f m) atTop (𝓝 0) := by
-  apply gaussian_sandwich hf hp
-  intro m
-  let law := (whiteField hs).delay hp.cut
-  obtain ⟨s,h⟩ := law.active
-  have hper : Function.Periodic P s := hp.periods s (AddSubgroup.subset_closure h)
+/-- The price of the nodal approximation converges, uniformly in the scale. -/
+theorem nodal_price (hf : H1Density f) (hc : Continuous P) {s : ℝ} (hs : 0 < s)
+    (hper : Function.Periodic P s) (m : ℕ → ℝ) : Tendsto (fun J =>
+      (nodalTarget J f P (m J) 1 - nodalTarget J f P (m J) 0) - phaseIntegral P f (m J))
+      atTop (𝓝 0) := by
   have hv := densityAmp_cont hf
   have hw : Tendsto (fun J : ℕ =>
       ∫ x in (0:ℝ)..1, (nodalNoise J f x - densityAmp f x)^2) atTop (𝓝 0) := by
@@ -71,7 +67,7 @@ theorem gaussian_phase_limit (hf : H1Density f) (hc : Continuous P)
     intro x _
     exact sub_sq_comm _ _
   have hl := price_integrals (u := fun J => deriv (nodal J f)) (w := fun J => nodalNoise J f)
-    hc (law.pos _ h) hper hf.ac.intervalIntegrable_deriv hf.sq (hv.intervalIntegrable 0 1)
+    hc hs hper hf.ac.intervalIntegrable_deriv hf.sq (hv.intervalIntegrable 0 1)
     ((hv.pow 2).intervalIntegrable 0 1) (fun J => (nodal_signal f J).int 0 1)
     (fun J => (nodal_signal f J).sq 0 1)
     (fun J => (nodal_signal (NodalGrid.amp f) J).int 0 1)
@@ -81,6 +77,14 @@ theorem gaussian_phase_limit (hf : H1Density f) (hc : Continuous P)
   filter_upwards [eventually_gt_atTop (0:ℕ)] with J hJ
   rw [nodalTarget_eq hJ]
   rfl
+
+/-- The same profile works for every fixed H¹ density, including densities with zeros. -/
+theorem gaussian_phase_limit (hf : H1Density f) (hc : Continuous P)
+    (hp : FieldProfile (whiteField hs) P) :
+    Tendsto (fun m => gaussianRisk S f m - phaseIntegral P f m) atTop (𝓝 0) := by
+  obtain ⟨s,h⟩ := ((whiteField hs).delay hp.cut).active
+  exact gaussian_sandwich hf hp (nodal_price hf hc
+    (((whiteField hs).delay hp.cut).pos _ h) (hp.periods s (AddSubgroup.subset_closure h)))
 
 theorem gaussian_profile (hne : S.Nonempty) (hs : ∀ p ∈ S, p ∈ Ioo (0:ℝ) 1) :
     ∃ P : ℝ → ℝ, Continuous P ∧ (∀ s ∈ AddSubgroup.closure (logSteps S),

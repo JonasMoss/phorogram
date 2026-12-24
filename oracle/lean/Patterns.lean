@@ -1,0 +1,29 @@
+module
+
+public import Patterns.Example
+
+/-! # The recursive oracle that cuts into several pieces
+
+A pattern (p₁,…,pₖ) with k ≥ 2 cuts an interval into k pieces with these relative lengths. The
+oracle has a finite menu of patterns. It starts at [0,1], and at each node it stops or cuts by one
+pattern of the menu. It knows the density and the sample.
+
+* `pattern_profile`: one continuous profile gives the scaled mean risk at every H¹ density. The
+  logarithm of each piece is a period.
+* `pattern_limit`: either all pieces are natural powers of one number, or the scaled risk
+  converges to L ∫ (f|f'|)^(2/3) with one constant L for all densities, and L exceeds the constant
+  of the free oracle.
+* `pattern_gap`: every finite menu loses to the free oracle by a fixed margin.
+* `half_third_sixth`: an example with one constant.
+
+The files are:
+
+* `Tree`: patterns, trees, and a binary tree with the same bins (`PTree.embed_in`), so that facts
+  about one fixed binary tree carry over from `HaarRisk`.
+* `Prune`, `Value`: short nodes can be pruned, wide bins can be cut, and few trees remain.
+* `Transfer`: the risk changes little if the signal and the noise change little.
+* `Renewal`: a function below a two-term mean of its earlier values follows a periodic profile.
+* `Field`: the recursion for Brownian noise on an interval, its profile, and its concentration.
+* `Layout`: block limits give the limit for the oracle.
+* `White`: the limit in Gaussian noise.
+* `Empirical`: the limit for samples. -/
