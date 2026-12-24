@@ -20,3 +20,10 @@ for n in (1000,10000,100000):
     print('   slope error, a=12, mean of |s-f\'|^2/|f\'|^2')
     for s in ['theory','slope-ref','slope-CV','SJ-slope','density-CV','SJ','slope-best']:print(f'{s:>10}       '+' '.join(f"{np.mean([x[2] for x in bw[d,n,s,'12']]):11.3f}" for d in laws))
     print('   number of bins: oracle, theory a=12\n'+'\n'.join(' '*17+' '.join(f"{np.mean([x[0] for x in bw[d,n,s,c]]):11.0f}" for d in laws) for s,c in [('oracle','inf'),('theory','12')]))
+    print('   mean loss / mean loss of SJ on the same samples, a=12')
+    for s in ['slope-CV','SJ-slope','density-CV','slope-best']:
+        l=[];v=0;t=''
+        for d in laws:
+            a=D[d,n,s,'12'];b=D[d,n,'SJ','12'];x=np.array([a[k] for k in b]);y=np.array([b[k] for k in b]);r=x.mean()/y.mean();e=(x-r*y).std(ddof=1)/len(x)**.5/y.mean();t+=f'{r:5.2f} ({e:.2f})'.rjust(12)
+            if d!='cauchy':l.append(np.log(r));v+=(e/r)**2
+        g=np.exp(np.mean(l));print(f'{s:>10}      '+t+f'  gm {g:.3f} ({g*v**.5/10:.3f})')
