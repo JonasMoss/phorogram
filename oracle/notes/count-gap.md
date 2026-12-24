@@ -56,6 +56,8 @@ D\ge\tfrac12\int(H-1)^2-32n\kappa L\max e^2\ge\bigl(\tfrac12-32n\kappa L\bigr)\m
 $$
 since $e$ is a primitive of $H-1$, up to sign, at the knots. For small $\kappa$ this is positive unless $e=0$ at all knots. So the minimizers are the single bin and $\{0,\frac jn,1\}$, and no others. $\square$
 
+**More.** [free-cuts.md](free-cuts.md) treats all densities close to uniform and the Beta family.
+
 **What can tie.** By Lemma 1 all minimizers share their knots with nonzero force. In Proposition 3 all knots inside $(0,1)$ are stationary. Their places depend on the counts only, not on the sample, and this is why a tie can have positive probability. For non-constant analytic pieces I expect that ties need this, since a knot at an observation would have to satisfy an equation that has probability zero. Such partitions, with no knot at an observation, should be very rare for large $n$. Neither statement is proved here. Theorem 2 covers monotone convex or concave densities that are bounded away from $0$, with $|f'|$ bounded away from $0$ and $\infty$.
 
 **Key idea.** Move one observation. The derivative of the least loss is the force on the knot at this observation. So almost surely all minimizers have the same knots with nonzero force (Lemma 1). Between two such knots every knot is stationary. Then the slopes are nearly rigid: two different stationary solutions would differ by at most $72\,\frac{\operatorname{osc}f}{\inf f}$ times their own difference (Lemma 2). So they are equal where $f$ varies little, and this is the case between neighbouring forced knots.
