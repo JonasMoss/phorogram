@@ -9,7 +9,7 @@ Linear splines compete with any finite list of continuous orthonormal systems on
 keep the risk of the chosen pilot small, so nothing is assumed about how well the systems
 approximate a density. `legendre_sharp` is the case of the cosines and the Legendre polynomials. -/
 
-open MeasureTheory Set
+open MeasureTheory Set Filter
 noncomputable section
 @[expose] public section
 namespace OracleCount.SharpRisk
@@ -77,5 +77,35 @@ theorem legendre_sharp (b : ℕ) :
       have h := legendre_sum J (Ioc_subset_Icc_self ht)
       change ∑ k ∈ Finset.range (J+1), legendre k t ^ 2 ≤ _
       nlinarith
+
+/-- The five families of `five`, and the Legendre series as `none`. -/
+def six : Option Family → ℕ → ℝ → ℝ → ℝ
+  | none => fun J => seriesKernel legendre (fun _ => 1) J
+  | some a => five a
+
+/-- **Any pool of the six families that contains the splines,** on any grid with G/n^(1/3) → ∞. -/
+theorem six_sharp {β : Type} [Fintype β] (g : β → Option Family) {i : β}
+    (hi : g i = some .spline) (b : ℕ) {G : ℕ → ℕ} (h0 : ∀ n, 0 < G n)
+    (hG : Tendsto (fun n : ℕ => (G n:ℝ) / (n:ℝ)^(1/3:ℝ)) atTop atTop) :
+    ∃ s B, SharpPooledRule (dyadicPool (fun j => six (g j)) b) G s B := by
+  have hc : (4:ℝ) ≤ 4 + 72 / Real.pi := le_add_of_nonneg_right (by positivity)
+  refine MenuOK.sharp (dyadic_ok b (D := 4 + 72 / Real.pi) (by positivity) ?_ ?_)
+    (fun n j => ⟨(i,⟨j, by omega⟩), ?_⟩) h0 hG
+  · intro j J hJ
+    have hj : (1:ℝ) ≤ J := by exact_mod_cast hJ
+    change GoodKernel 1 _ (six (g j) J)
+    cases g j with
+    | some a => exact five_good a J hJ
+    | none =>
+      refine Series.good legendre_cont legendre_ortho (fun _ => ⟨zero_le_one, le_rfl⟩) fun t ht => ?_
+      simp only [one_mul]
+      have h := legendre_sum J (Ioc_subset_Icc_self ht)
+      nlinarith [mul_le_mul_of_nonneg_right hc (sq_nonneg (J:ℝ))]
+  · intro j J _ t
+    cases g j with
+    | some a => exact five_cols a J t
+    | none => exact Series.column legendre_cont _ _ t
+  · change six (g i) (2^(j:ℕ)) = hatKernel (2^(j:ℕ))
+    rw [hi]; rfl
 
 end OracleCount.SharpRisk

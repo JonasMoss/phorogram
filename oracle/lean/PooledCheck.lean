@@ -34,6 +34,7 @@ open OracleCount.GeneralPilot OracleCount.SharpRisk
 #print axioms OracleCount.GeneralPilot.legendre_ortho
 #print axioms OracleCount.GeneralPilot.Legendre.leg_sq_le
 #print axioms legendre_sharp
+#print axioms six_sharp
 
 /-- `legendre k` is √(2k+1) times the shifted Legendre polynomial of mathlib. -/
 example (k : ℕ) (x : ℝ) : legendre k x =
