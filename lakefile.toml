@@ -231,3 +231,7 @@ globs = ["PaperLib.+"]
 autoImplicit = false
 relaxedAutoImplicit = false
 maxSynthPendingDepth = 3
+
+[[lean_lib]]
+name = "CountGap"
+srcDir = "oracle/lean"

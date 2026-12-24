@@ -20,7 +20,7 @@ $$
  R^*_n(S)\ge B+\delta\quad\text{eventually almost surely},\qquad
  E R^*_n(S)\ge B+\delta/2\quad\text{for all sufficiently large }n .
 $$
-The sample threshold may depend on S. The exponent 10 is a bound.
+The sample threshold may depend on S. The exponent 10 is a bound. For dictionaries of fixed fractions the limit constant has the better bound $\kappa/q^2$ ([split-rate.md](split-rate.md)).
 The sharp dependence on q is unknown.
 
 **rounded_dictionary_gap** proves the same result for the [rounded

@@ -1,18 +1,18 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** Written by one agent. The proofs in sections 2, 4 and 5 are on paper and have no second reader. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. Nothing here is in Lean. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** Written by one agent. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. Nothing here is in Lean. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
-Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,\ell]$ has bins of length $L$, slopes $s=\Delta W/L$, and at an interior knot $p$ the kink $\kappa_p=s_{p+}-s_{p-}$ and $\lambda_p=L_{p-}+L_{p+}$. $F(K)=\sum(\frac{L^3}{12}+\frac{(\Delta W)^2}L)$, with the bias part $\sum\frac{L^3}{12}$ and the noise part $\sum\frac{(\Delta W)^2}L=\sum s^2L$. $K_r$ is an optimal chain with knots in $\frac1r\mathbb Z$, and $\beta(r)=\lim_\ell\frac1\ell\mathbb E\sum_{K_r}|\kappa_p|$ (a lower or upper limit will do). $(K_0,c_0)$ is the ground state, $s_0=c_0'$, $\mathcal K$ the set of isolated points of $K_0$, and $\beta=\mathbb E\sum_{p\in\mathcal K\cap[0,1)}|\kappa_p|$. $\gamma=-\zeta(\frac12)/\sqrt{2\pi}=0.58260$.
+Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,\ell]$ has bins of length $L$, slopes $s=\Delta W/L$, and at an interior knot $p$ the kink $\kappa_p=s_{p+}-s_{p-}$ and $\lambda_p=L_{p-}+L_{p+}$. $F(K)=\sum(\frac{L^3}{12}+\frac{(\Delta W)^2}L)$, with the bias part $\sum\frac{L^3}{12}$ and the noise part $\sum\frac{(\Delta W)^2}L=\sum s^2L$. $K_r$ is an optimal chain with knots in $\frac1r\mathbb Z$, and $\beta(r)=\lim_\ell\frac1\ell\mathbb E\sum_{K_r}|\kappa_p|$ (a lower or upper limit will do, with $\ell_r\ge r$ chosen so that the mean at $\ell_r$ is within $\frac1r$ of it). $(K_0,c_0)$ is the ground state, $s_0=c_0'$, $\mathcal K$ the set of isolated points of $K_0$, and $\beta=\mathbb E\sum_{p\in\mathcal K\cap[0,1)}|\kappa_p|$. $\gamma=-\zeta(\frac12)/\sqrt{2\pi}=0.58260$.
 
 | | Statement | Basis |
 |---|---|---|
 | A | $c=0.152\pm0.005$, $\beta=0.1305\pm0.004$ | simulation. The sampling error of $\beta$ is $0.0005$, the rest is my range for the limit $r\to\infty$ and then $\rho\to0$ |
-| A | a second route, through differences of $\varphi$: $c=0.151\pm0.010$ | simulation, same paths, no kinks used |
+| A | a second route, through differences of $\varphi$: $c=0.151\pm0.015$ | simulation, same paths, no kinks used |
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
-| B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and fits the simulation |
+| B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and compatible with the simulation if a second term is allowed |
 | C | $3.3\cdot10^{-4}<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
 | C | $c<2\gamma$ | proved, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | proved, section 5, with the uniqueness |
@@ -28,7 +28,7 @@ In Lean $c=2\gamma\cdot$`kinkLim`, where `kinkLim` is the limit of the kinks of 
 
 *What is used.* Theorem H and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), so also the uniqueness of the ground state, and Lemma 3 of [mesh-excess.md](mesh-excess.md): $|\kappa_p|\le\frac12\lambda_p$ in $K_r$. No penalty is used.
 
-*Proof.* $\mathbb EF(K_r)\le\ell\varphi(r)+K$ and $\varphi(r)\to C$. So Lemma 9 applies: seen from a random mesh point, $K_r\to K_0$ as closed sets and the chord curves converge locally uniformly, in probability. Pass to a subsequence with almost sure convergence. Let $S_r$ be the sum of $|\kappa_p|$ over $K_r\cap[0,1)$.
+*Proof.* $\mathbb EF(K_r)\le\ell\varphi(r)+K$ and $\varphi(r)\to C$. So Lemma 9 applies: seen from a random mesh point, $K_r\to K_0$ as closed sets and the chord curves converge locally uniformly, in probability. The path $W^\circ$ seen from the random mesh point has the same law for all $r$. Realize it as one path $W$, and draw $K_r$ from its conditional law given $W^\circ=W$. The origin is a mesh point, so the mesh is $\frac1r\mathbb Z$ in these coordinates, as Lemma 13 needs. Pass to a subsequence with almost sure convergence. Let $S_r$ be the sum of $|\kappa_p|$ over $K_r\cap[0,1)$.
 
 *Uniform integrability.* $S_r\le\frac12\sum_{p\in[0,1)}\lambda_p\le1+\frac12(L+L')$, where $L,L'$ are the bins that contain $0$ and $1$. $\mathbb EL^2\le\frac1\ell\mathbb E\sum L^3+o(1)$ is bounded. So $S_r$ is bounded in $L^2$, and convergence in probability is enough.
 
@@ -46,6 +46,8 @@ In Lean $c=2\gamma\cdot$`kinkLim`, where `kinkLim` is the limit of the kinks of 
 $$\max\bigl(W(p)-W(k_1),W(p)-W(k_m)\bigr)\le(1+o(1))\,a_r+O(1/r)=a_r+o(r^{-1/2}).$$
 
 So all of $k_1,k_m,t_0$ are within $o(r^{-1/2})$ of the largest value of $W$ on the mesh. By Lemma 13 the values $\sqrt r(W(p)-W)$ on the mesh points near $p$ converge to $R(n-U)$, $n\in\mathbb Z$, with a Bessel process $R$ of dimension 3, and points at distance $\gg1/r$ do not count. The least of these numbers is attained once, almost surely. So $k_1=k_m=t_0$ with probability tending to $1$.
+
+Lemma 13 is stated for the maximum $\theta_Q$ on one rational interval $Q$, while here $K_0$ chooses $p$. For $\eta>0$ finitely many $Q$ give all isolated points in $[0,1)$ that are ends of a gap in $\mathcal G$, with probability at least $1-\eta$. For each of them use Lemma 13 with $Y=1\{\theta_Q\in\mathcal K,\kappa>0\}$, and the same for $-W$. Then let $\eta\to0$.
 
 *Sum.* Every knot of $K_r$ in $[0,1)$ is in one of the three classes. So $\limsup_r|S_r-\sum_{p}|\kappa_p||\le\varepsilon+\sum'|\kappa_p|$, where $\sum'$ is over the points of $\mathcal K\cap[0,1)$ that are the end of no gap in $\mathcal G$. By $|\kappa_p|\le\frac12\lambda_p$ this is at most $\varepsilon$. Let $\varepsilon\to0$.
 
@@ -80,11 +82,13 @@ The exponent $\frac18$ in limit-constants.md came from $L\approx r^{-1/4}$. This
 
 *Tests.* (a) 40 paths with 13 inner points against all $2^{13}$ partitions: the same optimum, bias, noise and kinks. (b) 130 paths of length 26 with all mesh points up to $r=2^{11}$: the chain is not optimal in at most 5 of 130 paths per level. The mean loss is at most $2.8\cdot10^{-5}$ per unit length, the change of $\beta(r)$ at most $6\cdot10^{-4}$, that of $\beta_{1/8}(r)$ below at most $1.3\cdot10^{-4}$. (c) $\beta(64)=0.2689(3)$ and $\beta(256)=0.2454(3)$ agree with $0.2686(3)$ and $0.2462(6)$ from `kinks.cpp`, and the differences of $\varphi$ with `multilevel.txt`.
 
-*Runs.* $2709$ paths up to $r=2^{12}$, $755$ up to $2^{15}$ and $161$ up to $2^{18}$, each with a window of length $100$, and $35$ up to $2^{21}$ with length $50$. The short runs are control variates for the long ones. Standard errors are in brackets, in units of the last digit.
+*Runs.* $2709$ paths up to $r=2^{12}$, $755$ up to $2^{15}$ and $161$ up to $2^{18}$, each with a window of length $100$, and $35$ up to $2^{21}$ with length $50$. The short runs are control variates for the long ones. Standard errors are in brackets, in units of the last digit. The kinks are counted at distance at least 3 from the ends, where the ends still raise $\beta(r)$ by $0.00015$ to $0.0003$.
 
 **Route 1: net kinks.** Let $\beta_\rho(r)$ be the total variation, per unit length, of the sequence of the slopes of those bins of $K_r$ that have length at least $\rho$. So a run of shorter bins counts only with its net change of slope. For fixed $\rho$ finitely many bins per unit length matter.
 
-**Lemma 8.** For all but countably many $\rho$, $\beta_\rho(r)$ converges as $r\to\infty$ to the same number $\beta_\rho$ for the gaps of $K_0$. $\beta_\rho\uparrow\beta$ as $\rho\downarrow0$. *Proof.* A gap has the length exactly $\rho$ with positive probability for at most countably many $\rho$. For the others the bins of length at least $\rho$ in a window converge to the gaps, with their slopes. The sums are at most those of all $|\kappa_p|$, which are uniformly integrable by section 2. A smaller $\rho$ adds slopes to the sequence, and this cannot lower the total variation. The slopes of the gaps are values of $s_0$, at places that become dense as $\rho\to0$, since $K_0$ is null. So the total variation of the sequence tends to that of $s_0$, which is $\beta$ by Corollary 2. $\square$
+**Lemma 8.** For all but countably many $\rho$, $\beta_\rho(r)$ converges as $r\to\infty$ to the same number $\beta_\rho$ for the gaps of $K_0$. $\beta_\rho\uparrow\beta$ as $\rho\downarrow0$. *Proof.* A gap has the length exactly $\rho$ with positive probability for at most countably many $\rho$. For the others the bins of length at least $\rho$ in a window converge to the gaps, with their slopes. Uniform integrability needs care, since a jump between two long bins is bounded by the kinks of the whole run between them, and this run can leave the window. Let $J(p)$ be the jump of the run of $p$ and $T(p)$ the sum of $|\kappa|$ over this run, so $|J(p)|\le T(p)$. Put
+$$X_r=\sum_{p\in K_r\cap[0,1)}|\kappa_p|\,\frac{|J(p)|}{T(p)}\le S_r ,$$
+with the term $0$ if $T(p)=0$. Summed over all knots this is the total variation of the sequence, so $\mathbb EX_r=\beta_\rho(r)+o(1)$. $X_r$ is uniformly integrable, because $S_r$ is. Let $\rho$ be so small that gaps longer than $\rho$ occur. By ergodicity $K_0$ has them on both sides of $[0,1)$, so the runs that meet $[0,1)$ have tight length. Theorem 1 holds for every rational interval in place of $[0,1)$, by the same proof. Cut inside the long gaps. Then the sum of $|\kappa_p|$ over each run, and over its part in $[0,1)$, converges to its value for $K_0$. So $X_r$ converges in probability and in $L^1$. A smaller $\rho$ adds slopes to the sequence, and this cannot lower the total variation. The slopes of the gaps are values of $s_0$, at places that become dense as $\rho\to0$, since $K_0$ is null. So the total variation of the sequence tends to that of $s_0$, which is $\beta$ by Corollary 2. $\square$
 
 So the order of limits is $r\to\infty$ first, then $\rho\to0$, and the second limit is monotone. $\beta(r)$ takes both at once, and this makes it slow.
 
@@ -98,9 +102,9 @@ So the order of limits is $r\to\infty$ first, then $\rho\to0$, and the second li
 | $2^{21}$ | 0.1080 | 0.1241 | 0.1295 | 0.1314 | 0.1328 | 0.1345 | 0.1577(8) |
 | limit, by a fit from $2^{16}$ | 0.1080 | 0.1238 | 0.1290 | 0.1300 | 0.1306 | | |
 
-The standard errors in the last row of data are $0.0005$ to $0.0006$. They are almost the same error in every entry, so differences are much better. The fits are $\beta_\rho+ar^{-e}$ with free $e$, which comes out between $0.4$ and $0.5$ for $\rho\le\frac14$. With $e=\frac25$ fixed the limits for $\rho=\frac18,\frac1{16},\frac1{32}$ are $0.1287,0.1296,0.1290$. With $e=\frac15$ they are $0.1268,0.1257,0.1214$, with residuals 2 to 7 times larger. These numbers fall in $\rho$, which contradicts the monotonicity. So $e=\frac15$ is excluded for $\beta_\rho$.
+The standard errors in the last row of data are $0.0005$ to $0.0006$. They are almost the same error in every entry, so differences are much better. The fits are $\beta_\rho+ar^{-e}$ with free $e$, which comes out between $0.4$ and $0.5$ for $\rho\le\frac14$. With $e=\frac25$ fixed the limits for $\rho=\frac18,\frac1{16},\frac1{32}$ are $0.1287,0.1296,0.1290$. With $e=\frac15$ they are $0.1268,0.1257,0.1214$, with residuals 2 to 7 times larger. These numbers fall in $\rho$, which contradicts the monotonicity. The fall for $e=\frac25$ is within the error, the one for $e=\frac15$ is not. So $e=\frac15$ is excluded for $\beta_\rho$. With $e=\frac12$ the limits for $\rho=\frac12,\dots,\frac1{32}$ are $0.1080,0.1239,0.1290,0.1304,0.1305$, which is monotone, with the best or nearly the best residuals. This exponent has a heuristic reason: at an isolated knot with bins $L,L'$ the mesh knot misses the height by $a_r\approx\gamma r^{-1/2}$ in the mean, and this changes $|\kappa|$ by $a_r(\frac1L+\frac1{L'})$.
 
-The gains from $\rho$ to $\frac\rho2$ are $0.0158,0.0052,0.0010,0.0006$. So $\beta=0.1305$, and the rest beyond $\rho=\frac1{32}$ should be below $0.001$. I give the range $0.1265$ to $0.1345$. It contains all fits with $e=\frac25$ or free $e$, the sampling error twice, and the errors of the solver. With $2\gamma=1.1652$ this is
+The gains from $\rho$ to $\frac\rho2$ are $0.0158,0.0052,0.0010,0.0006$. So $\beta=0.1305$, and the rest beyond $\rho=\frac1{32}$ should be below $0.001$. (Heuristic reason: an isolated point at scale $\rho$ needs an excursion of $W-c_0$ of length about $\rho$ that comes back to within $\rho^2$. There are about $\rho^{-1/2}$ excursions, each has probability about $\rho^{3/2}$, and the kink is about $\rho$. So $\beta-\beta_\rho$ is of order $\rho^2$.) I give the range $0.1265$ to $0.1345$. It contains all fits with $e=\frac25$ or free $e$, the sampling error twice, and the errors of the solver. With $2\gamma=1.1652$ this is
 $$c=0.152\pm0.005 .$$
 
 *A lower bound that hardly needs an extrapolation.* $\beta\ge\beta_{1/4}$. $\beta_{1/4}(r)$ is $0.1241(5)$ at $r=2^{21}$ and has fallen by $0.0004$ in the last three doublings. This gives $\beta>0.122$, $c>0.142$, unless the function starts to fall again.
@@ -121,7 +125,7 @@ $c+ar^{-e}$ fitted to $c(r,2r)$ for $2^8\le r\le2^{20}$, 11 degrees of freedom:
 | $c$ | 0.138(3) | 0.147(2) | 0.153(2) | 0.159(2) | 0.165(1) |
 | $\chi^2$ | 12.9 | 11.7 | 11.4 | 12.3 | 16.4 |
 
-From $r=2^6$ on, $\chi^2$ is $15.6,12.0,12.7,20.2,45.3$ on 13 degrees of freedom. The best $e$ is near $0.27$ with $c=0.150$. I read this as $0.151\pm0.010$. The solver loses a little more on finer meshes, which can lower $c(r,2r)$ by about $0.002$. The routes agree. This is a test of $c=2\gamma\beta$, but not a sharp one: route 2 has an error of 7 percent. Both routes use the same paths and the same solver, so an error in the solver would affect both.
+From $r=2^6$ on, $\chi^2$ is $15.6,12.0,12.7,20.2,45.3$ on 13 degrees of freedom. The best $e$ is near $0.27$ with $c=0.150$. The data do not fix the exponent: from $e=0.2$ to $0.5$ the values run from $0.138$ to $0.165$, all with acceptable $\chi^2$. I read this as $0.151\pm0.015$. The solver loses a little more on finer meshes, which can lower $c(r,2r)$ by about $0.002$. The routes agree. This is a test of $c=2\gamma\beta$, but not a sharp one: route 2 has an error of 10 percent. Both routes use the same paths and the same solver, so an error in the solver would affect both.
 
 $c(r,2r)$ is far below $2\gamma\beta(r)$ ($0.1654$ against $0.2246$ at $r=2^{14}$). So the extra kinks of the short bins do not cost $2\gamma|\kappa|r^{-1/2}$. In a stretch with many zeros of $W-c_0$ the chain can choose among many mesh points.
 
@@ -164,7 +168,7 @@ So $\beta$ is the least total variation of the slope among all asymptotically op
 
 * (a) $r^2\varphi(r)$ is nondecreasing and $\varphi(r)/r$ is nonincreasing on $(0,\infty)$.
 * (b) $\varphi$ is locally Lipschitz, and $-r\varphi'(r)=2B(r)-N(r)$ wherever $\varphi$ is differentiable, so for almost every $r$.
-* (c) The excess over $C$ is half bias and half noise, in the mean over $r$:
+* (c) Where $\varphi$ is differentiable $B(r)=\frac13(\varphi-r\varphi')$ for every subsequence, so $B$ and $N$ are full limits for almost every $r$. The excess over $C$ is half bias and half noise, in the mean over $r$:
 $$\frac1R\int_R^{2R}\sqrt r\Bigl(B(r)-\frac C3\Bigr)dr\to\frac c2,\qquad\frac1R\int_R^{2R}\sqrt r\Bigl(N(r)-\frac{2C}3\Bigr)dr\to\frac c2,\qquad\frac1R\int_R^{2R}\sqrt r\,\bigl(2B(r)-N(r)\bigr)dr\to\frac c2 .$$
 
 *Proof.* Stretch time by $\mu>0$ and $W$ by $\sqrt\mu$. A partition with bias $b$ and noise $n$ per unit length gets $\mu^2b$ and $\mu^{-1}n$. So $\varphi(r/\mu)=\inf(\mu^2b+\mu^{-1}n)$ over the mean shares $(b,n)$ of chains on the mesh $\frac1r$. For $\mu\ge1$ this gives $\mu^{-1}\varphi(r)\le\varphi(r/\mu)\le\mu^2\varphi(r)$, which is (a). (a) implies that $\varphi$ is locally Lipschitz. $K_r$ is one of the chains, so $\varphi(r/\mu)\le\mu^2B(r)+\mu^{-1}N(r)$ with equality at $\mu=1$. Where $\varphi$ is differentiable both sides have the same derivative at $\mu=1$. This is (b). So $B=\frac13(\varphi-r\varphi')$. Integrate by parts:
@@ -180,5 +184,3 @@ The third form in (c) needs no value of $C$. As an estimator $2B-N$ is useless: 
 * **A better lower bound.** (4.2) is of order $C^{3/2}$, and gives $c$ above about $0.008$ for the true $C$. So a proof of $C>0.1$ would give about six times more, and no choice of $h$ and $M$ gives the true order $0.15$. The kinks should be weighted with the sign of $W-c_0$, not with $\sup|Y|$.
 * **Monotonicity** of $\sqrt r(\varphi(r)-C)$. The simulation shows a decrease from $r=2^5$ to $2^{14}$. I have no proof. Proposition 7(a) is much weaker.
 * **In Lean.** The lower bound in Theorem 4 needs Lemma 5, the shares $\frac13,\frac23$, a tail bound for a bridge and `kinkLim`. The upper bound needs `plain_kinks_ge` and Lemma 3 of mesh-excess.md. These look short. Theorem 1 does not, since it uses the ground state. With finite chains it would need the count of near ties at a maximum, and Lemma 9 of phi-law-finite.md without a penalty.
-
-**What a referee should check first.** In section 2 the step $m=1$ at an isolated point: the comparison with $t_0$, and that near ties of the mesh values have probability tending to $0$. Then the bound for $\sum_{p\in J}\lambda_p$ and the mean over $U$ in section 4. In section 3 the claim that $\beta_\rho(r)$ has almost reached its limit.
