@@ -1,6 +1,6 @@
 # A penalized histogram with the oracle's constant
 
-*Proof by AI agents. A [second agent](../reviews/penalized-sharp-referee.md) refereed the version with a bound on the bins (Theorem 2), found it correct and wrote the proof without the bound (Theorem 1). The author of this note then read that proof line by line and found it correct. In a second report the same referee checked the repairs and Theorems 3 and 4, on the choice of $m$ from the data, and found them correct. The last small changes were not reread. No human has checked anything here.*
+*Proof by AI agents. A [second agent](../reviews/penalized-sharp-referee.md) refereed the version with a bound on the bins (Theorem 2), found it correct and wrote the proof without the bound (Theorem 1). The author of this note then read that proof line by line and found it correct. In a second report the same referee checked the repairs and Theorems 3 and 4, on the choice of $m$ from the data, and found them correct. The last small changes were not reread. **Theorem 5 is verified in [Lean](../lean/FrequencyRule/Rule.lean).** No human has checked the other proofs.*
 
 The taut string histogram is a penalized least squares fit, and its risk has three times the oracle's constant ([taut-string.md](taut-string.md)). Here is a penalty that gives the oracle's constant. It has two parameters and, in most of the proofs, a bound on the length of the bins. Theorem 3 chooses all three from the same sample, and the rule has the oracle's constant for every density in $H^1[0,1]$. The idea to score a histogram by its distance to its own smooth part is from [intrinsic-histogram.md](intrinsic-histogram.md). New here are the form as a penalized fit, where the least squares term takes the place of the forced cuts, and a short proof.
 
@@ -49,6 +49,21 @@ $$
 The numbers $4$ and $\frac14$ and the weight of $m/n$ in (4) are fixed in advance. They are not tuned, and the same proof works for others. $\Lambda$ plays no role in Theorem 3: under the bound on the bins the penalty alone, that is $\Lambda=\infty$, has the same limit. So the shortest version of the rule is: *among the histograms with bins of length at most $\hat\beta^{1/4}n^{-1/3}$ take the one that is closest to its own first $\hat m$ frequencies.*
 
 > **Theorem 4.** Let $\widehat H$ minimize (1) with $m=\hat m$ and a fixed $\Lambda$ over **all** histograms. Then for every density $f\in H^1[0,1]$ the limit superior of $n^{2/3}\,\mathbb E\|\widehat H-f\|^2$ tends to $C\int(f|f'|)^{2/3}$ as $\Lambda\to\infty$.
+
+**The version verified in Lean.** It has a simpler choice of $m$. Let $\hat m$ be the power of two up to $n^{1/3}$ for which the cosine series $P_mdF_n$ has the smallest least squares cross-validation score, and $\hat\beta=n^{1/3}/\hat m$.
+
+> **Theorem 5 (Lean, `penalized_sharp`).** Let $\tau_n>0$ with $n^{2/3}\tau_n\to0$. There is one rule computed from the sample that minimizes (1), up to $\tau_n$, with this $\hat m$ and $\Lambda=4\hat\beta$ over the histograms with bins of length at most $\hat\beta^{1/4}n^{-1/3}$. For every density $f\in H^1[0,1]$ its risk satisfies
+> $$
+> n^{2/3}\,\mathbb E\|\widehat H-f\|^2\to C\int(f|f'|)^{2/3}.
+> $$
+
+The upper bound holds for all approximate minimizers at once, for every $\Lambda\ge4\hat\beta$ (`freq_fits`), and for the penalty alone (`low_fits`).
+
+*Why the choice is easier.* Let $M(m)$ be the risk of $P_mdF_n$. It is at least $\|f-P_mf\|^2+(m-C\sqrt m)/n$. The cross-validation bound for a fixed number of candidates $J$ is
+$$
+\mathbb E\|P_{\hat m}dF_n-f\|^2+\mathbb EM(\hat m)\le4\min_mM(m)+\frac{CJ}n .
+$$
+With powers of two $J=O(\log n)$, and $\min_mM(m)=o(n^{-2/3})$ since $m\|f-P_mf\|\to0$. So $\mathbb E\|P_{\hat m}dF_n-f\|^2=o(n^{-2/3})$ and $\mathbb E\hat m=o(n^{1/3})$. Only second moments are used. The rest is as in the proof of Theorem 3. The plan is in [Plan.md](../lean/FrequencyRule/Plan.md).
 
 ## 2. Proof of Theorem 2
 
@@ -255,7 +270,7 @@ There are only 6 samples for $n=10^5$. For the cosine density the standard error
 
 With the kinks $P_mdF_n$ itself has a loss of order $n^{-3/4}$, only a factor $n^{-1/12}$ below the oracle's. So the ratio goes to $1$ very slowly. This is the price of not knowing $f$, and the pilot rule pays the same.
 
-**The rule of Theorem 3**, computed with the algorithm of section 6 (so again not necessarily the exact minimizer). The referee searched from other starts, and the mean loss changed by less than 5 percent. The grids have $2000$, $8000$, $20000$ and $40000$ cells. The bins of the oracle here are at most $12n^{-1/3}$ long, which changed nothing in 96 samples. For the kinks and $n=10^3$, $\hat m$ reaches its bound $10$ in 14 of 200 samples. Code: [rule.R](../sim/penalized/rule.R).
+**The rule of Theorem 3** (not the one of Theorem 5), computed with the algorithm of section 6 (so again not necessarily the exact minimizer). The referee searched from other starts, and the mean loss changed by less than 5 percent. The grids have $2000$, $8000$, $20000$ and $40000$ cells. The bins of the oracle here are at most $12n^{-1/3}$ long, which changed nothing in 96 samples. For the kinks and $n=10^3$, $\hat m$ reaches its bound $10$ in 14 of 200 samples. Code: [rule.R](../sim/penalized/rule.R).
 
 | Density | $n$ | Samples | Loss / oracle's loss | Standard error | Mean $\hat m$ | Mean $\Lambda$ |
 |---|---|---|---|---|---|---|
