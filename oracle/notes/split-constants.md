@@ -45,6 +45,8 @@ With $D(h)=\mathbb E\bigl(\frac{pq}4h^3-\chi^2_1+G'+G''\bigr)^-$ and $e(h)=h\,g(
 $$e(h)=e(ph)+e(qh)-D(h),\qquad 0\le D(h)\le\mathbb E\Bigl(\chi^2_1-\frac{pq}4h^3\Bigr)^+\le2e^{-pqh^3/8}.\tag{3}$$
 So a long interval is cut except with probability at most $e^{-pqh^3/8}$, and the recursion is linear up to an error that is smaller than any exponential.
 
+Equations of this kind are known as recursive distributional equations of max type. A close relative is the model of Derrida and Retaux ([sources](split-literature-kakutani.md), section C).
+
 **Proposition 2.** Let $\mu=-p\log p-q\log q$ and
 $$A(x)=p\int_{x+\log p}^{x}g+q\int_{x+\log q}^{x}g .$$
 Then $A'(x)=-e^{-x}D(e^x)$, and if $\log p/\log q$ is irrational, $C_{\{p\}}=\lim A(x)/\mu$. In the lattice case $\lim A(x)/\mu$ is the mean of $P_S$ over a period.
@@ -60,6 +62,8 @@ So $C_{\{p\}}$ needs the laws of $G$ only for $h$ up to about 8. [one_fraction.p
 For every entry a longer interval or more quadrature nodes changes the value by less than $10^{-6}$, and a grid twice as coarse by at most $3\cdot10^{-5}$. The smallest width that may be cut was varied for $p=0.5$ and $0.4$ only, with no visible effect. So 0.7217 is the least value found, at $p=\frac12$, and the curve is flat there: every single fraction between 0.4 and 0.6 costs 3.3 to 3.35 times the free optimum. That $\frac12$ is the best single fraction is read off the numbers. It is not proved.
 
 ## 3. Halving only: the risk oscillates
+
+A periodic factor of this kind is known for the minimax Bayes risk of dyadic wavelet methods over Besov balls (Donoho and Johnstone 1998, as quoted by Cai 2012, see [split-literature-trees.md](split-literature-trees.md), section B). Here the density is fixed, and the factor is shown not to be constant.
 
 For $S=\{\frac12\}$ the group is $\log2\cdot\mathbb Z$, and $P=P_S$ is continuous with period $\log2$. The computation gives
 $$P(x)\approx0.72175+0.00204\cos\bigl(2\pi(\log_2h-\log_27.25)\bigr),\qquad h=e^x,$$
@@ -125,4 +129,4 @@ A mesh of two to four cells per unit hides most of the loss. Gentle has about 8 
 
 * **The rate in $q$.** [split-rate.md](split-rate.md) proves $C_S-C\ge\kappa q^{-2}$ for every $S$, and $C_S-C\le K(\log q)^5q^{-1/2}$ for equally spaced fractions. Both are in Lean (`fraction_price` and `equal_price` in [CountGap](../lean/CountGap.lean)). The simulation suggests an order near $q^{-1}$ for equally spaced fractions. The local exponents between neighbouring rows from 5 to 31 are $0.98,0.85,0.84,0.82,0.86$, so another power below 1 is possible. Better menus of $q$ fractions were not searched for.
 * **$\frac12$ is the best single fraction.** Only numerical.
-* **Patterns with several pieces**, as in generalized Kakutani splitting, are treated in [split-patterns.md](split-patterns.md).
+* **Patterns with several pieces** are treated in [split-patterns.md](split-patterns.md).

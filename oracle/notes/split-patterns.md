@@ -4,7 +4,7 @@
 
 ## 1. Setting and results
 
-A *pattern* is a vector $\pi=(p_1,\dots,p_k)$ with $k\ge2$, $p_i>0$ and $\sum p_i=1$. It cuts an interval of length $\ell$ into $k$ intervals of lengths $p_1\ell,\dots,p_k\ell$, from left to right. A *menu* $\mathcal S$ is a nonempty set of patterns. The oracle starts with $[0,1]$. At each interval it stops or cuts by a pattern from $\mathcal S$. It knows the sample and $f$, and minimizes the integrated squared error with empirical heights over all finite trees. $L_n^*$ is the least loss. A fraction $p$ is the pattern $(p,1-p)$. These are the partitions of generalized Kakutani splitting, where a fixed rule in place of an oracle decides which interval is cut next.
+A *pattern* is a vector $\pi=(p_1,\dots,p_k)$ with $k\ge2$, $p_i>0$ and $\sum p_i=1$. It cuts an interval of length $\ell$ into $k$ intervals of lengths $p_1\ell,\dots,p_k\ell$, from left to right. A *menu* $\mathcal S$ is a nonempty set of patterns. The oracle starts with $[0,1]$. At each interval it stops or cuts by a pattern from $\mathcal S$. It knows the sample and $f$, and minimizes the integrated squared error with empirical heights over all finite trees. $L_n^*$ is the least loss. A fraction $p$ is the pattern $(p,1-p)$. For one pattern these are the finite partitions into $\rho$-adic intervals, in the terms of Volčič. Generalized Kakutani splitting gives one sequence of them, by always cutting the longest intervals.
 
 The menu may be infinite. The only condition is
 $$\text{all pieces of all patterns in }\mathcal S\text{ have length at least some }\eta>0 .\tag{0}$$
@@ -60,6 +60,8 @@ Let $G=\limsup_{x\to\infty}g(x)$. *Drops move.* If $g(x)\le c<G$ with $x$ large,
 *Dense $H$.* Suppose $\liminf g<G$. By uniform continuity there are $c<G$ and $s_0>0$ and arbitrarily late intervals of length $s_0$ on which $g\le c$. Choose $s\in H$ with $0<s\le s_0$ and write $s=a-b$ with finite sums $a,b$ of delays. Let $Ns>w$. The delays $ia+(N-i)b=Nb+is$ for $i=0,\dots,N$ move an interval of length $s$ to $N+1$ adjacent intervals. They cover a window of length more than $w$, on which $g\le c'<G$ with a fixed $c'$. This bound holds at all later points, a contradiction. So $g$ converges.
 
 *Discrete $H=h\mathbb Z$.* For fixed $r$ the function $x\mapsto g(r+h\lfloor x/h\rfloor)$ satisfies (2) as well, since all delays are multiples of $h$. The argument above with $s=h$ shows that it converges. So $g(r+jh)$ converges as $j\to\infty$ for each $r$. The functions $r\mapsto g(r+jh)$ on $[0,h]$ are equicontinuous, so the convergence is uniform. The limit is continuous and has period $h$. $\square$
+
+*Relation to known results.* That the answer depends on whether the pieces are powers of one number is classical for the number of cells, and Proposition 6 follows from the theorem of Choquet and Deny. Since (2) holds for every pattern at every $x$, it can be averaged over the menu into $g\le\mu*g$ with one probability measure $\mu$. Then $A(x)=\int\mu(ds)\int_{x-s}^xg$ decreases, and for dense $H$ this gives $C_{\mathcal S}=\lim A(x)/\int s\,\mu(ds)$. The proof and the sources are in [split-literature-kakutani.md](split-literature-kakutani.md), sections A and B. The proof above is longer but uses no theorem, and it is the one in Lean, in a form where the other delays may depend on $x$ ([Renewal](../lean/Patterns/Renewal.lean)).
 
 ## 3. Proof of Theorem 1
 
