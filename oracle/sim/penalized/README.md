@@ -221,3 +221,12 @@ fixed-partition correction. Numeric charge values still give a constant
 divided by sample size. Run python3 check_price.py for exact checks,
 python3 price_study.py for the paired study with WIDTH_SOLVER set, and
 python3 search_study.py for the independent trend diagnostic.
+
+## Search degrees of freedom
+
+See [the deletion formula and finite-sample counterexample](../../notes/search-df.md).
+For the full Haar trend with budget multiplier one, call
+search_df.search_df(count) on counts of n+1 observations binned on
+the grid for n. The three components sum to the search estimate.
+Run python3 check_df.py and python3 df_study.py to reproduce the checks
+and simulation. The latter uses search.csv for the independent comparison.
