@@ -72,7 +72,10 @@ continuous orthonormal systems $e_0,e_1,\ldots$ on $[0,1]$, if
 $\sum_{k\le J}e_k(t)^2\le DJ^2$ for all $J\ge1$ and $t\in(0,1]$. The candidate at
 level $J$ is the series with the first $J+1$ functions. The Legendre
 polynomials $\sqrt{2k+1}\,P_k(2t-1)$ satisfy this with $D=4$, since $|P_k|\le1$ and
-$\sum_{k\le J}(2k+1)=(J+1)^2$. This last step is not in Lean.
+$\sum_{k\le J}(2k+1)=(J+1)^2$. [`legendre_sharp`](../lean/SharpRisk/AnySeries.lean)
+is the theorem for splines, cosines and Legendre polynomials in one list.
+The polynomials are those of mathlib. [Legendre.lean](../lean/GeneralPilot/Legendre.lean)
+proves that they are orthonormal and that $|P_k|\le1$ on $[0,1]$.
 
 ## What the selection costs
 
@@ -174,7 +177,7 @@ lake build SharpRisk.AnySeries:olean SharpRisk.PooledFinite:olean
 lake env lean oracle/lean/PooledCheck.lean
 ```
 
-[The audit](../lean/PooledCheck.lean) checks 24 declarations. The only
+[The audit](../lean/PooledCheck.lean) checks 27 declarations. The only
 reported axioms are `propext`, `Classical.choice` and `Quot.sound`.
 Tracking issue [#6](https://github.com/JonasMoss/phorogram/issues/6)
 also records the proposed fresh-sample and timing comparisons.
