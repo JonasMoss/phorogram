@@ -247,3 +247,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "Patterns"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ClassRule"
+srcDir = "oracle/lean"
