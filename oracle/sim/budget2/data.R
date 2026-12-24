@@ -1,6 +1,6 @@
 # Samples, laws and the spline reference, in the format of ../budget/data.R. Run from splines/.
 # Arguments: output directory, seed, repetitions, cores.
-source("sim/methods.R"); source("../oracle/sim/budget2/laws.R")
+source("sim/methods.R"); source(Sys.getenv("LAWS","../oracle/sim/budget2/laws.R"))
 a <- commandArgs(TRUE); dir <- a[1]; seed <- as.integer(a[2]); R <- as.integer(a[3])
 M <- 16384L; G <- 256L
 primitive <- function(fit,t) {
