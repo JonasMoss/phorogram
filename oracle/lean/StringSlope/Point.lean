@@ -431,6 +431,8 @@ theorem point_bound (P : Sizes n k M z ε g lam mu del r) (Q : Nice f n k X) (h 
   · -- a long window
     have h3 := window_error (z := z) h hM P.M1 P.n3 Q.err h0 huv h9 (dir_or w a) P.z0 0
     simp only [mul_zero, lt_irrefl, ite_false, sub_zero, add_zero] at h3
+    have h40 : 0 ≤ ∫ y in u..v, |deriv f y| :=
+      intervalIntegral.integral_nonneg huv.le fun _ _ => abs_nonneg _
     have h4 : 3/(2*(v-u)) * (∫ y in u..v, |deriv f y|) ≤ 3/(2*del)*B := by gcongr
     have h5 : |deriv f x| ≤ th' + (badSet m t mu k N J).indicator (fun x => |deriv f x|) x := by
       rcases le_or_gt mu (t (j+1) - t j) with h6 | h6

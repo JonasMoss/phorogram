@@ -1,6 +1,6 @@
 # The slope of the taut string is consistent, after smoothing
 
-*By an AI agent. The proof is on paper and has not been refereed. Only the last step, from consistency in probability to the sharp risk, is verified in [Lean](../lean/SlopeRule/Guard.lean) (`guarded_sharp`).*
+*By an AI agent. The theorem and the corollary are verified in [Lean](../lean/StringSlope.lean) (`string_slope_consistent`, `string_sharp`), by a shorter proof with a weaker condition on $k$ (section 9). The proof in sections 2 to 6 is the first one, on paper, and has not been refereed.*
 
 ## 1. The rule and the result
 
@@ -13,7 +13,7 @@ $f\in H^1[0,1]$ is a density, $P$ its distribution, $F$ its distribution functio
 
 > **Theorem.** Let $f\in H^1[0,1]$ be any density. If $k/\log^2n\to\infty$ and $k^2\,(\log n/n)^{1/2}\to0$, then $\int_0^1(\hat s-f')^2\to0$ in probability.
 
-$k=\operatorname{round}(n^{1/6})$ is allowed. $f$ can have zeros and infinitely many modes.
+The Lean proof needs $k/\log n\to\infty$ only. $k=\operatorname{round}(n^{1/6})$ is allowed. $f$ can have zeros and infinitely many modes.
 
 > **Corollary.** Let $\tilde s=\hat s$ if $\int(\hat s-\hat s_c)^2\le1$, and $\tilde s=\hat s_c$ otherwise, where $\hat s_c$ is the cosine slope of [Theorem 2](knot-density-slope.md). Minimize $K_{\tilde s}$ over bins of length at most the bound of Theorem 2, computed with $\tilde s$, up to $o(n^{-2/3})$. The risk has the constant of the oracle.
 
@@ -124,3 +124,14 @@ $\int(\hat s-f')^2/\int f'^2$ for $r=\frac12$, $k=\operatorname{round}(n^{1/6})$
 | $10^7$ | 0.001 | 0.011 | 0.021 | 0.024 | 0.021 |
 
 The identity $\mathbb E2^V=m+1$ was also simulated for $m=1,2,5,20,60$: $2.00$, $3.00$, $6.00$, $21.02$, $61.13$.
+
+## 9. The proof in Lean
+
+`string_slope_consistent` is the theorem for every density in $H^1[0,1]$, every $r>0$ and $z\ge0$, if $k/\log n\to\infty$ and $k^2(\log n/n)^{1/2}\to0$. The definitions are written out in [StringSlopeCheck](../lean/StringSlopeCheck.lean). It is about any taut string of the sample. For large $n$ one exists almost surely. `string_sharp` is the corollary. It assumes that the loss of the chosen histogram is a measurable function of the sample.
+
+All bounds are pointwise in $x$, which removes the sums over overlapping windows and one factor $\log n$. Let $G(x)$ be a constant times the maximal function of $|f'|$ at $x$, so that $\int_I|f'|\le G(x)|I|$ for all $I\ni x$ and $\|G\|\le C\|f'\|$.
+
+* **Runs** (`run_count`, `run_rare`, `runs_event`). Faces of a minorant are consecutive blocks of gaps, each with its beginnings below their share, with decreasing means. By the cycle lemma, at most a share $(m+1)H_m^K/K!$ of the orders of $m$ gaps contains $K$ such blocks. The density is compared with a constant on the interval only. A union over a grid of mesh $n^{-2}$ replaces the union over pairs of observations. Result: with probability tending to one, an interval $I$ of the grid with $K$ faces and mean $a$ has $n\int_I(f-a)^2>aK/2$.
+* **Noise** (`noise_window`). So a window with $2k+1$ parts has squared noise at most $C(\log n/k)\,G(x)^2$. For a whole stretch with hull $|H|\le(\log n)^{-2}$ the two extreme pieces give $\varepsilon\le2G(x)|H|^2$, and the noise is $o(1)\,G(x)$. For longer stretches it is $o(1)$.
+* **Sign** (`sign_bound`). Let $\theta(x)$ bound the means of $|f'-f'(x)|$ over the intervals of length at most $\delta$ that contain $x$. It can be made small in $L^2$. If $f'(x)$ has the wrong sign, then $|f'(x)|\le4\theta(x)+o(1)$: on an interval of length $(\log n)^{-2}$ the string is convex or concave in the other direction, and it is within $C(\log n/n)^{1/2}$ of $F$. If the hull is shorter than this, the two extreme pieces give the claim. The zoom at the scale $n^{-1/4}$ is not needed.
+* **Bias** (`long_bound`, `window_int`, `point_bound`). As in section 5. The short pieces with long windows are all within $2k$ places of a piece that contains one of finitely many fixed points.
