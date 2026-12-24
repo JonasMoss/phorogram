@@ -5,8 +5,9 @@ Programs for [split-constants.md](../../notes/split-constants.md). Python needs 
 | File | What it does |
 |---|---|
 | [one_fraction.py](one_fraction.py) | $C_{\{p\}}$ and the midpoint profile from the recursion for the law of the gain. No simulation |
-| [one_fraction_table.py](one_fraction_table.py), [one_fraction.txt](one_fraction.txt) | the table over $p$, the profile, and changes of the numerical settings (about 10 s) |
-| [certify.py](certify.py), [certify.txt](certify.txt) | two-sided bounds for Theorem 3 (about 20 s) |
+| [one_fraction_table.py](one_fraction_table.py), [one_fraction.txt](one_fraction.txt) | the table over $p$, the profile, and changes of the numerical settings (about a minute) |
+| [certify.py](certify.py), [certify.txt](certify.txt) | two-sided bounds for Theorem 3 in exact integer arithmetic. `python3 certify.py` takes about a minute, `python3 certify.py 500` a second |
+| [check_lower.py](check_lower.py), [check_lower.txt](check_lower.txt) | tests of two steps in the lower bound of [split-rate.md](../../notes/split-rate.md) (a few seconds) |
 | [menus.cpp](menus.cpp) | several fractions: Brownian paths, all mesh intervals, free knots on the same paths |
 | [menus.py](menus.py), [combine.py](combine.py) | tables of the raw output, and the estimates of $C_S-C$ |
 | [summary.txt](summary.txt) | output of combine.py |

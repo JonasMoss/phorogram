@@ -30,7 +30,7 @@ uses a single cross-validated linear spline for all bin caps.
 partition learns with what a tree learns when pruning is free. It links the Haar,
 Kakutani and translated-tree proofs, the local 40–60 construction and
 [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies the main information theorem](notes/information-lean.md).
-The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored. [Numerical constants](notes/split-constants.md): halving only costs 3.3 times the free optimum and its risk oscillates in $\log n$, 40–60 costs 2.0 times and five equally spaced fractions 1.43 times.
+The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored. [Numerical constants](notes/split-constants.md): halving only costs 3.3 times the free optimum, and for some densities its scaled risk oscillates in $\log n$ without a limit. 40–60 costs 2.0 times and five equally spaced fractions 1.43 times. [Rate in the number of fractions](notes/split-rate.md), on paper: $q$ fractions cost at least $\kappa/q^2$ more than free knots, by a bound for any family with at most $A^N$ partitions with $N$ knots.
 
 ## Research and replication
 
