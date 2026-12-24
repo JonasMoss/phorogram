@@ -188,3 +188,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "ResidualRule"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SlopeRule"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "StringSlope"
+srcDir = "oracle/lean"
