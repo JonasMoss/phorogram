@@ -174,3 +174,6 @@ open OracleCount.HaarRisk
 #print axioms UniformKMT.empirical_dense_limit
 #print axioms UniformKMT.empirical_rational_limit
 #print axioms UniformKMT.shared_gap
+#print axioms left_of_rat
+#print axioms exists_bridge
+#print axioms ClassicalKMT.uniform

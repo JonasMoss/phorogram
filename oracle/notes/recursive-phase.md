@@ -11,7 +11,7 @@ See [gaussian_profile and gaussian_rational_limit](../lean/HaarRisk/GaussianLimi
 [white_macro_regret](../lean/HaarRisk/WhiteLocalization.lean) also proves
 that prescribing an adaptive coarse tree costs $o(1)$ on this scale.
 Lean also proves the empirical mean formula given the classical
-fixed-n uniform KMT coupling. The coupling theorem itself and almost
+fixed-n KMT coupling in its textbook form. The coupling theorem itself and almost
 sure tracking remain outside the formalization. The empirical target uses exact fractions and empirical heights.
 Rounding and fitted pilots require separate arguments.
 
@@ -220,6 +220,15 @@ Here $C\ge0$, $c>0$ are independent of n. The strict inequality follows
 on paper by taking left limits in the usual continuous-bridge version.
 There is no assumption about a histogram, the density, or any dependence
 across sample sizes. The Lean theorem takes this statement as an argument.
+
+[ClassicalKMT.uniform](../lean/HaarRisk/KmtAdapter.lean) derives it from the
+theorem in its usual form: iid uniforms, a Brownian motion $W$ with almost
+surely continuous paths, right-continuous counts, and the supremum over
+rational times against $W(t)-tW(1)$. With constants $A,K,c$ there, one can take
+$C=\max(A,K)$ and the same $c$. The proof handles the passage to strict-left
+counts at every time, ties included, and gives measurable versions with one
+exceptional null set. So what remains outside the formalization is exactly
+the 1975 theorem (`ClassicalKMT`), stated with Mathlib notions only.
 
 [UniformQuantile](../lean/HaarRisk/UniformQuantile.lean) chooses the rightmost
 inverse $Q(u)=\max\{x\in[0,1]:F(x)\le u\}$. It gives the sample law and
