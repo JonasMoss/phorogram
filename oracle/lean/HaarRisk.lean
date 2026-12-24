@@ -3,6 +3,7 @@ public import HaarRisk.Aggregate
 public import HaarRisk.FiniteRate
 public import HaarRisk.HighInformation
 public import HaarRisk.Dictionary
+public import HaarRisk.RationalRisk
 public import HaarRisk.Block
 public import HaarRisk.Band
 public import HaarRisk.Kakutani

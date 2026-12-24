@@ -97,6 +97,8 @@ The [high-rate theorem](high-information.md) proves matching orders for both pro
 
 The [finite dictionary obstruction](dictionary-gap.md) covers arbitrary finite depth and sample-dependent pruning, including nearest-grid rounding. See [Dictionary.lean](../lean/HaarRisk/Dictionary.lean).
 
+For all exact rational fractions of denominator at most $D_n$, [rational_sharp_iff](../lean/HaarRisk/RationalRisk.lean) proves that expected oracle risk is sharp exactly when $D_n$ tends to infinity, for every nonconstant $H^1$ density.
+
 ## Reproduce
 
     lake build HaarRisk

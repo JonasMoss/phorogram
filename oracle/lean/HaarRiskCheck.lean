@@ -45,3 +45,9 @@ open OracleCount.HaarRisk
 #print axioms dictionary_obstruction
 #print axioms finite_dictionary_gap
 #print axioms rounded_dictionary_gap
+#print axioms rational_tree
+#print axioms rational_scale
+#print axioms rational_lower
+#print axioms rational_upper
+#print axioms rational_sharp
+#print axioms rational_sharp_iff

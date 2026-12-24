@@ -1,6 +1,6 @@
 # When can recursive split dictionaries reach the free oracle?
 
-**Verified in Lean for fixed finite dictionaries.** See
+**Verified in Lean for fixed finite dictionaries and [growing rational dictionaries](#growing-rational-dictionaries).** See
 [Dictionary.lean](../lean/HaarRisk/Dictionary.lean), the
 [benchmark](recursive-haar.md) and the [localized price theorem](finite-rate-gap.md).
 
@@ -104,13 +104,56 @@ From the repository root run
     lake build HaarRisk
     lake env lean oracle/lean/HaarRiskCheck.lean
 
-## Further questions on growing dictionaries
+## Growing rational dictionaries
 
-The following arguments are on paper. For the nested dictionaries
-$\mathcal A_D=\{i/j:1\le i<j\le D\}$ the proposed criterion for sharpness
-is $D_n\to\infty$. Necessity follows by comparison with one fixed dictionary
-on any bounded subsequence. Cardinality alone is a weaker condition for
-general dictionaries.
+**Verified in Lean.** For a denominator cap D let
+$\mathcal A_D=\{i/j:1\le i<j\le D\}$. For every fixed nonconstant
+$H^1[0,1]$ density and every deterministic sequence of natural numbers $D_n$,
+[rational_sharp_iff](../lean/HaarRisk/RationalRisk.lean) proves
+$$
+ E R^*_n(\mathcal A_{D_n}) \longrightarrow CJ(f)
+ \quad\Longleftrightarrow\quad D_n\longrightarrow\infty.
+$$
+Here the fractions are exact, the heights are empirical and the risk is
+already scaled by $n^{2/3}$. No monotonicity is needed. On any subsequence
+with $D_n\le D$, the [nested dictionaries](../lean/HaarRisk/RationalBase.lean)
+give risk at least that of $\mathcal A_D$. The fixed-dictionary obstruction
+therefore proves necessity. Sufficiency includes the uniform density.
+
+### How to realize a sharp tree
+
+Take $2\le K\le D$ and $G=2^a K\le n$. Divide the G-cell grid into
+$2^a$ blocks of K cells each by repeatedly cutting at the midpoint.
+Inside each block find the optimal grid partition. If its final bin begins
+after i of the j remaining cells, split at $i/j$ and recurse on the left,
+or stop if there is only one bin. All denominators are at most K.
+[rational_tree](../lean/HaarRisk/RationalTree.lean) proves that one
+allowed tree realizes the sum of the block optima for every sample.
+
+The expected cost of requiring the block boundaries comes from
+[grid_mean_ge](../lean/GridGeneral/Risk.lean). With $m=n^{1/3}$ and
+$L_G$ the unscaled full grid loss, **rational_upper** gives
+$$
+ E R^*_n(\mathcal A_D)
+ \le m^2 E L_G + C_f\frac{G}{m\sqrt K}.
+$$
+The unrestricted oracle supplies the lower bound. To make both terms
+work together, [rational_scale](../lean/HaarRisk/RationalScale.lean)
+takes $K=\min(D_n,\lfloor m\rfloor)$ and rounds $mK^{1/4}$ down to
+the largest grid size of the form $2^a K$. Eventually
+$$
+ \tfrac12 K^{1/4}\le G/m\le K^{1/4},
+ \qquad G/(m\sqrt K)\le K^{-1/4}.
+$$
+Any divergence of the cap makes the [fine grid](../lean/SharpRisk/GridRisk.lean)
+sharp and the extra term vanish. The latter bound controls only the cost
+of the forced boundaries. It gives no rate for convergence of the grid
+risk itself. The result concerns expected oracle risk. Choosing a tree
+using a fitted pilot is a separate statistical question.
+
+## Beyond the rational family
+
+The following argument about general growing sets is on paper.
 
 **Why cardinality alone is insufficient.** Even allow all fractions within
 $n^{-3}$ of one half. Truncate first as above with fixed $\tau$. Replacing
@@ -126,29 +169,3 @@ width changes by $O_\tau(m^2 n^{-3})$, and each average density changes by
 $O_{f,\tau}(m n^{-3})$ by the bound on f. Since $\sum\hat p^2\le1$,
 the scaled change is $o(1)$ uniformly. Choose $\tau$ so that truncation
 costs less than half the fixed midpoint gap. This proves the assertion.
-
-### Sufficiency for growing rational dictionaries
-
-Suppose $D_n\to\infty$. Take $w=\min(D_n,m)^{1/8}$, a dyadic grid size G
-in $[mw,2mw)$, and a power of two K in $[w^4,2w^4)$. Eventually $K\le D_n$
-and $K\le G$, so K divides G. The full G-grid oracle is sharp by the
-fine-grid theorem since $G/m\to\infty$. Force cuts every K grid cells.
-The resulting histogram is available in the dictionary. First bisect down
-to blocks of K grid cells, then implement the desired partition in each
-block by successive cuts with denominators at most K.
-
-Here is a uniform expected bound on the cost of forcing those cuts. Bias
-decreases. Every changed piece touches a forced boundary, has length at most
-$K/G$, and is a grid interval. For a fixed such interval D of length h,
-write $Z_D=(N_D-np_D)^2/(nh)$. The binomial fourth moment gives
-$E Z_D^2\le 3\|f\|_\infty^2+\|f\|_\infty G/n=O_f(1)$.
-The expected maximum over at most 2K pieces anchored at a boundary is at most
-$O_f(\sqrt K)$ by bounding the squared maximum by the sum of squares.
-At most two changed pieces abut each boundary. Even for a data-selected
-partition, the extra expected scaled noise is at most
-$O_f(G/(Km)\sqrt K)=O_f(w/\sqrt K)=o(1)$. The unrestricted lower bound
-finishes the argument. Necessity follows from the fixed-dictionary result
-on any bounded subsequence.
-
-The existing [grid_mean_ge](../lean/GridGeneral/Risk.lean) gives the same
-forced-boundary estimate for the expected block sum directly.
