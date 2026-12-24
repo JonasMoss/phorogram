@@ -97,7 +97,8 @@ theorem high_parts (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:�
 /-- **Comparison on one sample.** The error of the slope counts only up to the frequency M. -/
 theorem slope_compare_low (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
     (hs : MemLp s 2 unitVol) {w τ κ : ℝ} {D : ℝ → ℝ} (hD : ErrBound f X w D)
-    (hD2 : MemLp D 2 unitVol) (hw : 0 ≤ w) (hB : SlopeFit X w s τ B) (hC : Short w C) (M : ℕ)
+    (hD2 : MemLp D 2 unitVol) (hw : 0 ≤ w) (hB : Short w B) (hC : Short w C)
+    (hBC : slopeCrit X s B ≤ slopeCrit X s C + τ) (M : ℕ)
     (hκ : 0 < κ) :
     (1 - κ) * histLoss f X B ≤ (1 + κ) * histLoss f X C + 2 / κ * sqDist (lowPart M f) f + (τ +
       4 * (√(8 * (∫ x in (0:ℝ)..1, D x ^ 2) + 8 * w ^ 4 * ∫ x in (0:ℝ)..1, deriv f x ^ 2) *
@@ -133,13 +134,13 @@ theorem slope_compare_low (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ic
           2 * (√(histLoss f X A) * √(sqDist (lowPart M f) f)) := by field_simp; ring
     rw [h2, Real.sq_sqrt (histLoss_nonneg _ _ _), Real.sq_sqrt (sqDist_nonneg _ _)] at h1
     linarith
-  have k1 := (abs_le.mp (cs hB.1)).2
+  have k1 := (abs_le.mp (cs hB)).2
   have k2 := (abs_le.mp (cs hC)).1
-  have k3 := high_parts h hn hX hB.1.1 hC.1 M
-  have k4 := hB.2 C hC
-  have k5 := histLoss_slope h hn hX hB.1.1
+  have k3 := high_parts h hn hX hB.1 hC.1 M
+  have k4 := hBC
+  have k5 := histLoss_slope h hn hX hB.1
   have k6 := histLoss_slope h hn hX hC.1
-  rw [e hB.1.1] at k5
+  rw [e hB.1] at k5
   rw [e hC.1] at k6
   have k7 : 2 / κ * sqDist (lowPart M f) f = 2 * (1 / κ * sqDist (lowPart M f) f) := by ring
   rw [k7]

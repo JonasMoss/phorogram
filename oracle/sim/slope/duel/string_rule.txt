@@ -1,0 +1,24 @@
+
+n = 1000, 200 samples: n^(2/3) mean loss; last two columns: geometric mean and maximum of loss / oracle over the first eight
+               linear exponent   normal  laplace   cosine     wave  bimodal    kinks  uniform    steps  plateau     bump     mean     max
+oracle          0.296    0.900    0.611    1.336    0.512    0.876    1.072    0.568    0.000    0.292    0.301    0.463     1.00    1.00
+string c=1      0.433    1.308    1.231    2.907    0.902    1.468    2.772    1.086    0.432    2.387    1.185    4.839     1.85    2.59
+string c=12     0.418    1.331    1.244    3.261    0.920    1.471    3.359    1.251    0.486    5.182    3.804   11.482     1.96    3.13
+cosine c=1      0.622    1.753    0.823    3.732    0.719    1.029    2.499    1.184    0.339    1.233    1.008    1.934     1.83    2.79
+cosine c=12     0.686    1.755    0.841    3.749    0.714    1.029    2.500    1.185    0.269    1.229    1.007    1.934     1.85    2.81
+
+n = 10000, 100 samples: n^(2/3) mean loss; last two columns: geometric mean and maximum of loss / oracle over the first eight
+               linear exponent   normal  laplace   cosine     wave  bimodal    kinks  uniform    steps  plateau     bump     mean     max
+oracle          0.339    0.852    0.738    1.345    0.501    0.846    1.153    0.609    0.004    0.239    0.289    0.458     1.00    1.00
+string c=1      0.419    0.991    1.151    1.889    0.762    1.359    1.972    0.853    0.261    1.967    0.807    2.100     1.44    1.71
+string c=12     0.386    0.993    1.142    1.895    0.758    1.360    2.103    1.078    0.187   12.896    3.937   15.683     1.48    1.82
+cosine c=1      0.549    1.470    0.894    3.039    0.582    0.901    1.435    1.168    0.259    0.865    0.857    1.109     1.48    2.26
+cosine c=12     0.576    1.472    0.902    3.050    0.561    0.897    1.439    1.175    0.117    0.863    0.855    1.109     1.48    2.27
+
+n = 100000, 10 samples: n^(2/3) mean loss; last two columns: geometric mean and maximum of loss / oracle over the first eight
+               linear exponent   normal  laplace   cosine     wave  bimodal    kinks  uniform    steps  plateau     bump     mean     max
+oracle          0.318    0.989    0.715    1.517    0.533    0.726    1.188    0.630    0.011    0.251    0.279    0.443     1.00    1.00
+string c=1      0.364    1.049    0.932    1.725    0.689    1.063    1.717    0.743    0.261    1.524    0.669    1.080     1.25    1.46
+string c=12     0.338    1.048    0.939    1.726    0.691    1.074    1.829    1.019    0.103   22.247    5.820    5.049     1.30    1.62
+cosine c=1      0.424    1.433    0.766    2.499    0.561    0.746    1.374    0.971    0.258    0.923    0.773    0.822     1.27    1.65
+cosine c=12     0.448    1.433    0.752    2.499    0.535    0.727    1.369    0.985    0.044    0.924    0.760    0.815     1.26    1.65

@@ -12,6 +12,36 @@ All rules get the same samples and empirical heights. Entries in [result.txt](re
 
 Run: `mkdir dat; ./duel wave 10000 4096 100 dat; python3 main_rule.py wave 10000 100 2 > dat/wave_10000.main; python3 tab.py` (all settings are needed for the table). The Python scripts need `sim/penalized` on the path and its `width` executable.
 
+## Which rule has which theorem
+
+[string_rule.cpp](string_rule.cpp) does what the theorems are about: the exact taut string of the sample, cosine sums at the observations, bin ends $i/G$ with $G$ the least power of two $\ge32\sqrt n$, no guard. Each string is checked against the conditions in the Lean definition. [string_rule.py](string_rule.py) runs it, results in [string_rule.txt](string_rule.txt). Bins of at most $c\,n^{-1/3}$, $c=1$ and $c=12$.
+
+| Rule | Theorem in Lean, for every density in $H^1[0,1]$ |
+|---|---|
+| String slope, $r=\frac12$, $z=1$, $k=\operatorname{round}(n^{1/6})$ | `string_program` |
+| Cosine pilot, number of terms by cross-validation | `level_program` |
+| `Theorem 2 literally` | none for that version. `adaptive_sharp` is about the present version, which was not simulated |
+| Cosine pilot, number of terms by the error of the slope | none |
+| Linear spline, equal pieces, number by cross-validation | none. `spline_data_cap` needs a number of pieces that is fixed in advance |
+| `slope x1.15` | none. The slope is wrong by 15% on purpose |
+
+`string_program` and `level_program` say that $n^{2/3}$ times the loss of the rule minus the loss of the best histogram for the same sample tends to zero in probability. They do not cover:
+
+* *The mean loss.* That needs the guard, or a bound for rare bad samples.
+* *The bound on the bins for $n\ge2^{48}$.* The theorems have the bound `dataWidth`, which is $c\,n^{-1/3}$ for $n<2^{48}$.
+* *Rounding errors, and the code itself.* That the dynamic program finds a minimizer is not proved in Lean.
+* *The other programs here.* `duel.cpp` and `string_slope.cpp` round the sample to a grid.
+
+Geometric mean and maximum of loss / oracle over the eight densities (200, 100 and 10 samples):
+
+| $n$ | String, $c=1$ | String, $c=12$ | Cosine, $c=1$ | Cosine, $c=12$ |
+|---|---|---|---|---|
+| $10^3$ | 1.85, 2.59 | 1.96, 3.13 | 1.83, 2.79 | 1.85, 2.81 |
+| $10^4$ | 1.44, 1.71 | 1.48, 1.82 | 1.48, 2.26 | 1.48, 2.27 |
+| $10^5$ | 1.25, 1.46 | 1.30, 1.62 | 1.27, 1.65 | 1.26, 1.65 |
+
+**The theorem says nothing about how large $n$ must be.** For `steps` the scaled loss of the string rule with $c=12$ still grows: 5.2, 12.9, 22.2 for the three $n$, where the oracle has 0.3. With $c=1$ it is 2.4, 2.0, 1.5, and with the cosine pilot 1.2, 0.9, 0.9.
+
 ## A taut string with a finite slope
 
 [string_slope.cpp](string_slope.cpp), results in [string_slope.txt](string_slope.txt). The string of radius $r\,n^{-1/2}$ cuts $[0,1]$ into monotone stretches at the middles of its extreme pieces. On each piece the size of the slope is a least squares slope over $2k+1$ neighbouring pieces, moved inside the stretch at its ends. It is taken from the string (`string`) or from the sample (`data`). A wrong sign gives zero, then $z$ standard errors $(12\hat q/n)^{1/2}/w^2$ are added ($w$ the length of the window, $\hat q$ its mass). Then $K_{\hat s}$ is minimized, bins of at most $12n^{-1/3}$. Entry names are `source+z`.

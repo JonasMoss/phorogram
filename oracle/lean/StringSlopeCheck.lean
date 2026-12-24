@@ -24,6 +24,10 @@ open scoped Topology
 #print axioms exists_measurable_slope
 #print axioms adaptive_string
 #print axioms sixth_string
+#print axioms string_prob
+#print axioms string_program
+#print axioms gridExp_ok
+#print axioms program_width
 
 /-! The consistency theorem with the definitions written out. -/
 
@@ -143,4 +147,29 @@ example {a : ℝ} (ha : 1 ≤ a) : ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ
       Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
         ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) ∂sampleLaw f n) atTop
         (𝓝 (FrequencyRule.limitRisk f)) := sixth_string ha
+
+/-- **The program** `sim/slope/duel/string_rule.cpp`. s is the slope of a taut string of the sample,
+and B minimizes ∫ H² - 2 ∫ (F_n - ∫ H) s over the partitions with ends i/G, G the least power of two
+with G ≥ 32 √n, and bins of length at most `dataWidth a X s`, which is a n^{-1/3} for n < 2^48. The
+infimum is over all partitions. -/
+example {f : ℝ → ℝ} (h : H1Density f) {a : ℝ} (ha : 1 ≤ a) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hs : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      IsStringSlope X (1/2/√n) ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊ 1 (s n X))
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hB : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      let G := 2 ^ Nat.clog 2 ⌈32 * √(n:ℝ)⌉₊
+      let ok (A : Bins) : Prop := FreePartition A ∧ (∀ e ∈ A, OnGrid G e.1 ∧ OnGrid G e.2) ∧
+        ∀ e ∈ A, e.2 - e.1 ≤ SlopeRule.dataWidth a X (s n X)
+      let K (A : Bins) : ℝ := (∫ x in (0:ℝ)..1, histogram X A x ^ 2) - 2 * ∫ x in (0:ℝ)..1,
+        (leftCDF X x - ∫ t in (0:ℝ)..x, histogram X A t) * s n X x
+      ok (B n X) ∧ ∀ C, ok C → K (B n X) ≤ K C) {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | η < (n:ℝ)^(2/3:ℝ) *
+      ((∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) -
+        ⨅ C : {C : Bins // FreePartition C}, ∫ x in (0:ℝ)..1, (histogram X C.1 x - f x)^2)})
+      atTop (𝓝 0) := by
+  refine string_program h ha gridExp_ok hs (τ := fun _ => 0) (by simp) (hB.mono fun n hn => ?_) hη
+  filter_upwards [hn] with X hX
+  refine ⟨⟨hX.1.1, hX.1.2.2⟩, fun C hC hC' => ?_⟩
+  rw [add_zero]
+  exact hX.2 C ⟨hC'.1, hC.knots, hC'.2⟩
 end

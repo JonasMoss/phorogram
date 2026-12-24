@@ -37,6 +37,11 @@ open scoped Topology
 #print axioms guarded_sharp
 #print axioms exists_measurable_fit
 #print axioms guarded_rule
+#print axioms data_cap_fits_on
+#print axioms Rich.grid
+#print axioms fit_prob
+#print axioms level_consistent
+#print axioms level_program
 
 /-! The main theorem with the definitions written out. -/
 
@@ -224,4 +229,57 @@ example {a : ℝ} (ha : 1 ≤ a) {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
   have := h1 n hn X hX
   rw [slope_eq, width_eq] at this
   exact ⟨this.1.1, this.1.2, fun C hC hC' => this.2 C ⟨hC, hC'⟩⟩
+
+/-- **The cosine rule of the program** `sim/slope/duel/string_rule.cpp`. a_k and b_k are the sums of
+φ_k and φ_k² over the sample. The number m of frequencies minimizes
+∑_{k ≤ m} (1/n - (a_k² - b_k)/(n(n-1))) over 1 ≤ m ≤ n^{1/3}, and the slope is that of the series
+1 + ∑_{k ≤ m} (a_k/n) φ_k. The ends of the bins are i/2^b. The infimum is over all partitions. -/
+example {f : ℝ → ℝ} (h : H1Density f) {a : ℝ} (ha : 1 ≤ a) {b : ℕ → ℕ}
+    (hG : Tendsto (fun n : ℕ => ((2 ^ b n : ℕ):ℝ) / (n:ℝ)^(1/3:ℝ)) atTop atTop)
+    {m : ∀ n : ℕ, (Fin n → ℝ) → ℕ}
+    (hm : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      let crit (j : ℕ) : ℝ := ∑ k ∈ Finset.Icc 1 j,
+        (1/(n:ℝ) - ((∑ i, φ k (X i))^2 - ∑ i, φ k (X i)^2) / ((n:ℝ) * (n - 1)))
+      (1 ≤ m n X ∧ (m n X : ℝ) ≤ (n:ℝ)^(1/3:ℝ)) ∧
+        ∀ j : ℕ, 1 ≤ j → (j:ℝ) ≤ (n:ℝ)^(1/3:ℝ) → crit (m n X) ≤ crit j)
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hB : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      let s (x : ℝ) : ℝ := ∑ k ∈ Finset.Icc 1 (m n X),
+        (∑ i, φ k (X i)) / n * (-(√2 * (Real.pi * k) * Real.sin (Real.pi * k * x)))
+      let ok (A : Bins) : Prop := FreePartition A ∧ (∀ e ∈ A, OnGrid (2 ^ b n) e.1 ∧
+        OnGrid (2 ^ b n) e.2) ∧ ∀ e ∈ A, e.2 - e.1 ≤ width a X s
+      ok (B n X) ∧ ∀ C, ok C → K X s (B n X) ≤ K X s C) {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | η < (n:ℝ)^(2/3:ℝ) *
+      ((∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) -
+        ⨅ C : {C : Bins // FreePartition C}, ∫ x in (0:ℝ)..1, (histogram X C.1 x - f x)^2)})
+      atTop (𝓝 0) := by
+  have hf (n j : ℕ) : (j:ℝ) ≤ (n:ℝ)^(1/3:ℝ) ↔ j ≤ ⌊FrequencyRule.cbrt n⌋₊ :=
+    (Nat.le_floor_iff (Real.rpow_nonneg (Nat.cast_nonneg n) _)).symm
+  have hc (n : ℕ) (X : Fin n → ℝ) (j : ℕ) : ∑ k ∈ Finset.Icc 1 j,
+      (1/(n:ℝ) - ((∑ i, φ k (X i))^2 - ∑ i, φ k (X i)^2) / ((n:ℝ) * (n - 1))) =
+      levelCrit j X := by
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [coefSq, pairMean, phi_eq (Finset.mem_Icc.mp hk).1]
+    congr 2
+    rw [sq, Finset.sum_mul_sum, ← Finset.sum_product',
+      ← Finset.diag_union_offDiag, Finset.sum_union (Finset.disjoint_diag_offDiag _),
+      Finset.sum_diag]
+    simp [sq]
+  have hs (n m : ℕ) (X : Fin n → ℝ) : (fun x => ∑ k ∈ Finset.Icc 1 m,
+      (∑ i, φ k (X i)) / n * (-(√2 * (Real.pi * k) * Real.sin (Real.pi * k * x)))) =
+      cosSlope m X := by
+    funext x
+    rw [cosSlope, sinePoly]
+    refine Finset.sum_congr rfl fun k hk => ?_
+    rw [empCoef, phi_eq (Finset.mem_Icc.mp hk).1, FrequencyRule.sinB]; ring
+  refine level_program h ha hG (m := m) (hm.mono fun n hn => ?_) (τ := fun _ => 0) (by simp)
+    (hB.mono fun n hn => ?_) hη
+  · filter_upwards [hn] with X hX
+    simp only [hc, hf] at hX
+    exact ⟨hX.1.2, hX.2⟩
+  · filter_upwards [hn] with X hX
+    simp only [hs, ← width_eq] at hX
+    refine ⟨⟨hX.1.1, hX.1.2.2⟩, fun C hC hC' => ?_⟩
+    rw [add_zero]
+    exact hX.2 C ⟨hC'.1, hC.knots, hC'.2⟩
 end
