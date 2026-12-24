@@ -1,6 +1,6 @@
 # A penalized histogram with the oracle's constant
 
-*Proof by AI agents. A [second agent](../reviews/penalized-sharp-referee.md) refereed the version with a bound on the bins (Theorem 2), found it correct and wrote the proof without the bound (Theorem 1). The author of this note then read that proof line by line and found it correct. In a second report the same referee checked the repairs and Theorems 3 and 4, on the choice of $m$ from the data, and found them correct. The last small changes were not reread. **Theorem 5 is verified in [Lean](../lean/FrequencyRule/Rule.lean).** No human has checked the other proofs.*
+*Proof by AI agents. **Theorems 1, 4 and 5 are verified in [Lean](../lean/FrequencyRule.lean)**, for minimizers up to a tolerance $o(n^{-2/3})$. Another agent [refereed](../reviews/penalized-sharp-referee.md) Theorems 2 and 3 and an older, longer proof of Theorem 1. No human has checked Theorems 2 and 3.*
 
 The taut string histogram is a penalized least squares fit, and its risk has three times the oracle's constant ([taut-string.md](taut-string.md)). Here is a penalty that gives the oracle's constant. It has two parameters and, in most of the proofs, a bound on the length of the bins. Theorem 3 chooses all three from the same sample, and the rule has the oracle's constant for every density in $H^1[0,1]$. The idea to score a histogram by its distance to its own smooth part is from [intrinsic-histogram.md](intrinsic-histogram.md). New here are the form as a penalized fit, where the least squares term takes the place of the forced cuts, and a short proof.
 
@@ -48,9 +48,12 @@ $$
 
 The numbers $4$ and $\frac14$ and the weight of $m/n$ in (4) are fixed in advance. They are not tuned, and the same proof works for others. $\Lambda$ plays no role in Theorem 3: under the bound on the bins the penalty alone, that is $\Lambda=\infty$, has the same limit. So the shortest version of the rule is: *among the histograms with bins of length at most $\hat\beta^{1/4}n^{-1/3}$ take the one that is closest to its own first $\hat m$ frequencies.*
 
-> **Theorem 4.** Let $\widehat H$ minimize (1) with $m=\hat m$ and a fixed $\Lambda$ over **all** histograms. Then for every density $f\in H^1[0,1]$ the limit superior of $n^{2/3}\,\mathbb E\|\widehat H-f\|^2$ tends to $C\int(f|f'|)^{2/3}$ as $\Lambda\to\infty$.
+> **Theorem 4 (Lean, `free_cv_sharp`).** Let $\hat m$ be chosen by cross-validation as in Theorem 5 below, and let $\widehat H$ minimize (1) with $m=\hat m$ and a fixed $\Lambda\ge8$ over **all** histograms. For every density $f\in H^1[0,1]$ there is $K_f$ such that
+> $$
+> C\int(f|f'|)^{2/3}\le\liminf_n n^{2/3}\,\mathbb E\|\widehat H-f\|^2\le\limsup_n n^{2/3}\,\mathbb E\|\widehat H-f\|^2\le\Big(1+\frac8\Lambda\Big)C\int(f|f'|)^{2/3}+\frac{K_f}\Lambda .
+> $$
 
-**The version verified in Lean.** It has a simpler choice of $m$. Let $\hat m$ be the power of two up to $n^{1/3}$ for which the cosine series $P_mdF_n$ has the smallest least squares cross-validation score, and $\hat\beta=n^{1/3}/\hat m$.
+**A simpler choice of $m$.** Let $\hat m$ be the power of two up to $n^{1/3}$ for which the cosine series $P_mdF_n$ has the smallest least squares cross-validation score, and $\hat\beta=n^{1/3}/\hat m$.
 
 > **Theorem 5 (Lean, `penalized_sharp`).** Let $\tau_n>0$ with $n^{2/3}\tau_n\to0$. There is one rule computed from the sample that minimizes (1), up to $\tau_n$, with this $\hat m$ and $\Lambda=4\hat\beta$ over the histograms with bins of length at most $\hat\beta^{1/4}n^{-1/3}$. For every density $f\in H^1[0,1]$ its risk satisfies
 > $$
@@ -111,52 +114,32 @@ with $C$ not depending on $\beta$. Step 3 with $Q$ in place of $2q$ (and one mor
 
 **Step 4. The bound on the length costs nothing.** The upper bound for the oracle is proved with partitions that contain all ends of $\lceil n^{1/3}/T\rceil$ equal blocks. With $T=\beta^{1/4}$ all their bins have length at most $w$. For $f\in H^1[0,1]$ their risk satisfies $\limsup n^{2/3}\mathbb E(\cdot)\le\int_0^1A_{|f'|,f}(T)/T\,dx$, where $A_{a,b}(T)$ is the cost of the pinned local problem of length $T$. This tends to $C\int(f|f'|)^{2/3}$ as $T\to\infty$ (oracle constant). See the appendix of [the paper](../note/histograms.tex) and "The oracle on $[0,1]$" in [one-rule.md](one-rule.md). [sharp-honest-oracle.md](sharp-honest-oracle.md) has the argument for $f\in C^1$. $\square$
 
-## 3. Proof of Theorem 1
+## 3. Proof of Theorems 1 and 4
 
-The idea: bound the penalty from below by the loss on short bins, show that long bins can only lie where $f'$ is nearly zero, and compare the minimizer with itself after its long bins are cut.
+This is the proof in Lean ([Long.lean](../lean/FrequencyRule/Long.lean), [Free.lean](../lean/FrequencyRule/Free.lean)). Let $\varepsilon=n^{-1/3}$, $v=2^i\varepsilon$ and $w=2^J\varepsilon$ with $w^2\ge7000\Lambda^2v^2$. Let $H=\widehat H$. Cut each bin of $H$ longer than $w$ into equal pieces of length between $v/2$ and $v$. Let $H'$ be the histogram on the new partition, $d=H'-H$, $L$ the union of the bins that were cut, $A=\|H'-f\|_L^2$ and $\rho=\|P_mH'-f\|$. $\operatorname{pen}(h)=\|h-P_mh\|^2$, and $\operatorname{crit}$ is the criterion (1).
 
-*Notation.* $\varepsilon=n^{-1/3}$, $\delta=1/\Lambda$, $\theta=c\delta^2$ with a small $c$ that depends on $f$, $\kappa=\sqrt\theta$, $\omega=\beta^{1/4}$. A bin is *long* if its length is above $\omega\varepsilon$. $S$ and $L$ are the unions of the short and of the long bins. For a histogram $H$ let $r=H-f$, $\|\cdot\|_S$ the norm on $S$, $B_I=\int_I(f-\bar f)^2$, $B_L=\sum_{I\subset L}B_I$, $\operatorname{pen}=\|H-P_mH\|^2$, and
+**(a) $H$ against $H'$.** $d$ has integral zero on every bin of $H$, so $\|H'\|^2=\|H\|^2+\|d\|^2$. Also $\operatorname{pen}(H')\le\operatorname{pen}(H)+2\langle H'-P_mH',d\rangle$, and $d=0$ outside $L$. On $L$ the norm of $H'-P_mH'$ is at most $\sqrt A+\rho$. As $\gamma_n(h)=-\|h\|^2$ for histograms,
 $$
-\gamma^\circ=\gamma_n(H)+\|f\|^2+2\int f\,d\Gamma=\sum_I\Big\{B_I-\frac{\Gamma(I)^2}{|I|}-2\int_I(\bar f-f)\,d\Gamma\Big\}.
+\operatorname{crit}(H')\le\operatorname{crit}(H)-\|d\|^2+2\Lambda(\sqrt A+\rho)\|d\|\le\operatorname{crit}(H)-\tfrac12\|d\|^2+4\Lambda^2(A+\rho^2).
 $$
-This is a sum over bins. $\widehat H$ minimizes $K=\operatorname{pen}+\delta\gamma^\circ$. *Small* means: a random variable $X$ that is the same for all histograms, with $\limsup_n\varepsilon^{-2}\mathbb EX\to0$ as $\beta\to\infty$ for fixed $\delta$. $C$ depends on $f$ only.
+$H$ is a minimizer up to $\tau$, so $\|d\|^2\le2\tau+8\Lambda^2(A+\rho^2)$.
 
-**(a) For all histograms at once, $\operatorname{pen}\ge\|r\|_S^2-C\theta\|r\|^2-\text{small}$.**
-Let $v=P_mH-P_mf$. It is a cosine polynomial of degree $m$ with $\|v\|\le\|r\|$ and $\|v''\|\le(\pi m)^2\|v\|$. Cut $[0,1]$ into $\lceil m/\kappa\rceil$ equal blocks $J$ of length $\lambda\approx\kappa\beta\varepsilon$, and let $a$ be the best affine function for $v$ on each block. For large $\beta$, $\lambda$ is above $\omega\varepsilon$. Then $\|v-a\|\le C\kappa^2\|r\|$ and $\|a\|\le2\|r\|$. As $H-P_mH=r-v+(f-P_mf)$ and $\|f-P_mf\|^2$ is small,
+**(b) $f$ is nearly flat on $L$.** Cut $L$ into pieces of length between $w/2$ and $w$. On each piece $H$ is constant, and $f'$ is close to a constant for most pieces, since $w\to0$ and $f'\in L^2$. So
 $$
-\operatorname{pen}\ge(1-\theta)\|r-a\|_S^2-\tfrac C\theta\kappa^4\|r\|^2-\text{small}\ \ge\ \|r\|_S^2-2\Big|\int_Sra\Big|-C\theta\|r\|^2-\text{small}.
+w^2\int_Lf'^2\le384(A+\|d\|^2)+o(\varepsilon^2),\qquad A\le v^2\int_Lf'^2+\frac4{v^2}\int D_v^2 .
 $$
-With $G=F_n-\int_0^\cdot H$ we have $r\,dx=d\Gamma-dG$. $G$ vanishes at the edges of the bins, so $-\int_Sa\,dG=\int_SGa'+\sum_tG(t)[a]_t$, where $t$ runs over the ends of blocks inside short bins and $[a]_t$ is the jump of $a$. On $J$, $|a|\le C\lambda^{-1/2}\|a\|_J$ and $|a'|\le C\lambda^{-3/2}\|a\|_J$. By $2xy\le\theta x^2+y^2/\theta$ each of the three terms is at most $\theta\|a\|^2$ plus:
-* $C\lambda^{-2}\|G\|_S^2/\theta$, with mean at most $C\varepsilon^2(\omega+\omega^4)/(\kappa\beta)^2/\theta$ by step 1,
-* $C\sum_tG(t)^2/(\theta\lambda)$, with mean at most $C\varepsilon^2(\omega/(\kappa\beta)^2+\omega^3/(\kappa\beta))/\theta$,
-* for $\int_Sa\,d\Gamma$: $S\cap J$ consists of at most $CK$ runs $R$, $K=\lambda/(\omega\varepsilon)$, that are separated by long bins. On each $|\int_Ra\,d\Gamma|\le3\sup_J|a|\,D(R)$, where $D(R)$ is the largest $|\Gamma|$ of an interval in $R$. So the remainder is $\frac C{\theta\lambda}\sum_JK\sum_{R\subset J}D(R)^2$. Enlarge the runs to unions of cells of a grid of width $\omega\varepsilon$. Their total length in $J$ is at most $C\lambda$, so $\sum_RD(R)^2\le C\lambda\max_QD(Q)^2/|Q|$ over the at most $CK^2$ grid intervals $Q$ in $J$. With moments of order 32 the mean of the maximum is at most $CK^{1/8}/n$. In total $C\varepsilon^2K^{1/8}/(\theta\omega)\le C\varepsilon^2\beta^{-1/8}/\theta$.
-
-All three are small. This proves (a).
-
-**(b) $\gamma^\circ$ on long bins: $\gamma^\circ_L\ge\frac34B_L-\text{small}$, and $\|r\|_L^2\le B_L+\text{small}$.** For $\ell<|I|\le2\ell$ we have $\Gamma(I)^2/|I|\le\ell^{-2}\int_ID_{2\ell}^2$. The sum over dyadic $\ell\ge\omega\varepsilon/2$ has mean at most $C\varepsilon^2/\omega$. For $\int_I(f-\bar f)\,d\Gamma$ take the largest interval $I'\subset I$ with ends in a grid of width $\mu=\varepsilon^2/\ell\ge1/n$.
-* For fixed $I'$ the variance is at most $\sup f\,B_{I'}/n$, and $B_{I'}\le B_I$. By Bernstein $|\int_{I'}(f-\bar f)\,d\Gamma|\le\frac18B_I+Cy/n$ except with probability $2e^{-y}$. There are at most $C(\ell/\varepsilon)^4$ choices of $I'$ in a window of length $4\ell$, and $C/\ell$ windows. This gives $\frac C{n\ell}\log(2+\ell/\varepsilon)$, in total $C\varepsilon^2\log\omega/\omega$. *No $\log n$ appears.*
-* The two end pieces cost at most $C(\ell\int_If'^2)^{1/2}D_\mu$ near the ends of $I$. By Cauchy and Schwarz over the bins of this scale, and moments for the choice of the ends, this is at most $C\varepsilon^2(\varepsilon/\ell)^{1/4}$ in mean, in total $C\varepsilon^2\omega^{-1/4}$. The change of $\bar f$ costs less.
-
-**(c) First bounds.** On short bins (3') gives $-2\|r\|_S^2-Q\le\gamma_S^\circ\le2\|r\|_S^2+Q$ with $\limsup\varepsilon^{-2}\mathbb EQ\le C$. Let $h_*$ be the best histogram without long bins. By (2), $K(h_*)\le(1+\theta)\|r_*\|^2+\text{small}+2\delta\|r_*\|^2+\delta Q$. With (a), (b) and $K(\widehat H)\le K(h_*)$
+With (a) and $w^2\ge7000\Lambda^2v^2$, $v^2\int_Lf'^2$ is at most $\frac12A$ plus the errors. Hence
 $$
-(1-3\delta)\|\hat r\|_S^2+\tfrac\delta2\|\hat r\|_L^2\le(1+3\delta)\|r_*\|^2+2\delta Q+\text{small}.\tag{5}
-$$
-So $\mathbb E\|\hat r\|_S^2\le C\varepsilon^2$ and $\mathbb E\|\hat r\|_L^2\le C\varepsilon^2/\delta$ in the limit. The factor $1/\delta$ has to be removed.
-
-**(d) Long bins lie where $f$ is nearly flat.** Cut the long bins of $\widehat H$ into pieces $P$ of length between $\frac12\omega\varepsilon$ and $\omega\varepsilon$. The best constants do not get worse, so $\sum_PB_P\le B_L$. As for (3'), $(\omega\varepsilon)^2\int_Lf'^2\le CB_L+o(\varepsilon^2)$. Hence $\mathbb E\int_Lf'^2\le C/(\delta\omega^2)+o(1)$.
-
-**(e) Comparison with $\widehat H$ itself.** Let $\tilde H$ be $\widehat H$ with each long bin cut into pieces of length between $t\varepsilon$ and $2t\varepsilon$, $t=\sqrt\omega/2$. Its loss on $L$ is at most $C(t\varepsilon)^2\int_Lf'^2+C(t\varepsilon)^{-2}\int D_{2t\varepsilon}^2$, with mean at most $C\varepsilon^2(\frac1{\delta\omega}+\omega^{-1/2})$. This is small. Since $2|f'|D_{2t\varepsilon}\le(t\varepsilon)^2f'^2+(t\varepsilon)^{-2}D_{2t\varepsilon}^2$, $\gamma^\circ_L(\tilde H)$ is small too. On $S$ the two histograms are equal, so $\gamma_S^\circ$ cancels in $K(\widehat H)\le K(\tilde H)$. $\tilde H$ has no long bins, so (2) applies to it, and $\operatorname{pen}(\tilde H)\le(1+\theta)\|\hat r\|_S^2+\text{small}$. With (a) and (b)
-$$
-\big(\tfrac34\delta-C\theta\big)\|\hat r\|_L^2\le C\theta\|\hat r\|_S^2+\text{small},\qquad\text{so}\quad\limsup_{\beta}\limsup_n\varepsilon^{-2}\,\mathbb E\|\hat r\|_L^2\le C\delta .
+A\le C\Big(\rho^2+\tau+\frac1{v^2}\int D_v^2\Big)+o(\varepsilon^2),\qquad\mathbb E\frac1{v^2}\int D_v^2\le\frac{C\varepsilon^2}{2^i}.
 $$
 
-**(f) End.** (5) without the term on $L$, step 4 for $h_*$, and (e) give the upper bound $(1+C\delta)C_0\int(f|f'|)^{2/3}+C\delta$, where $C_0\approx0.22$ is the oracle's constant. Let $\delta\to0$. The lower bound is the oracle's. $\square$
+**(c) End.** The bins of $H'$ are at most $w$ long, so step 1 bounds $\rho$: $\varepsilon^{-2}\,\mathbb E\rho^2$ is small if $\beta$ is large, for fixed $J$, and tends to zero for the $\hat m$ of Theorem 4. So for fixed $\Lambda$ first choose $i$ and then $J$ large, then $\beta$ and $n$. Then $\Lambda^2A$, $\Lambda^2\rho^2$ and $\|d\|^2$ are small compared with $\varepsilon^2$. By (a) $H'$ minimizes the criterion up to a small error among the histograms with bins of length at most $w$. Section 2, with (3') for the least squares term, gives the bound for $H'$, and $\|H-H'\|=\|d\|$ is small. The constant in (3') does not depend on $w$ and leads to $K_f/\Lambda$. $\square$
 
-The least squares term is used only in (b) to (e), to exclude long bins.
+No separate argument for rare events is needed, and only second moments of $\int D^2$ are used. The least squares term is used in (a), to exclude long bins.
 
-## 4. Proof of Theorems 3 and 4
+## 4. Proof of Theorem 3
 
-$T=n^{1/3}$, $\varepsilon=n^{-1/3}$, so $T/n=\varepsilon^2$. $\kappa$ is not the $\kappa$ of section 3, and $C$ in a bound is a constant that depends on $f$. $b_m=\|f-P_mf\|$. $\phi_k=\sqrt2\cos(\pi kx)$.
+$T=n^{1/3}$, $\varepsilon=n^{-1/3}$, so $T/n=\varepsilon^2$. $C$ in a bound is a constant that depends on $f$. $b_m=\|f-P_mf\|$. $\phi_k=\sqrt2\cos(\pi kx)$.
 
 **Lemma (the choice of $m$).** For every $\kappa>0$ there are events $\mathcal G=\mathcal G_{n,\kappa}$ with $\Pr(\mathcal G^c)\le C_\kappa n^{-5/3}$ such that for $n\ge n_0(f,\kappa)$ on $\mathcal G$
 $$
@@ -193,7 +176,7 @@ since $b_{m_0}^2=o(m_0^{-2})$ and $A$ is fixed. Here $\frac1A+4\eta=\frac\kappa2
 
 The rate at which $b_m$ tends to zero enters only through $n_0$. This is why one rule works for all of $H^1$.
 
-**The bad event costs nothing.** *In Theorems 3 and 4, $\|\widehat H\|^2\le CT$ for every sample* (with $C$ depending on $\Lambda>1$ in Theorem 4). As $|c_k(h)|\le\sqrt2$ for a histogram, the criterion at $h$ is at least $(\Lambda-1)\|h\|^2-\Lambda(1+2\hat m)$. In Theorem 4 it is $-1$ at the single bin. In Theorem 3 the regular histogram with $\lceil T\rceil$ bins is allowed, as $\hat\beta\ge1$. Its norm squared is at most $\lceil T\rceil$ and its criterion at most $\Lambda\lceil T\rceil$. Divide by $\Lambda-1$. So
+**The bad event costs nothing.** *$\|\widehat H\|^2\le CT$ for every sample.* As $|c_k(h)|\le\sqrt2$ for a histogram, the criterion at $h$ is at least $(\Lambda-1)\|h\|^2-\Lambda(1+2\hat m)$. The regular histogram with $\lceil T\rceil$ bins is allowed, as $\hat\beta\ge1$. Its norm squared is at most $\lceil T\rceil$ and its criterion at most $\Lambda\lceil T\rceil$. Divide by $\Lambda-1$. So
 $$
 n^{2/3}\,\mathbb E\big[\|\widehat H-f\|^2\mathbf 1_{\mathcal G^c}\big]\le Cn^{2/3}\,n^{1/3}\,n^{-5/3}\to0 .
 $$
@@ -215,15 +198,6 @@ $$
 \Big(1-t-\frac1{4\beta_0}\Big)\|\hat r\|^2\le\Big(1+t+\frac1{4\beta_0}\Big)\|h_*-f\|^2+\frac3t\rho_0^2+4q_0 .
 $$
 No independence of $\hat m$ and the rest is used. Take expectations and $n\to\infty$. By step 4 $\limsup n^{2/3}\mathbb E\|h_*-f\|^2\le\int_0^1A_{|f'|,f}(T_0)/T_0\,dx$. Then let $\beta_0\to\infty$, $t\to0$ and $T_0\to\infty$ in this order. With the bad event this is the upper bound. The lower bound is the oracle's. $\square$
-
-**Proof of Theorem 4.** Fix $\beta_0$ and work on $\mathcal G$ with $\kappa=1/\beta_0$. The proof in section 3 holds with $\beta_0$ in place of $\beta$ for all $m\le T/\beta_0$ at once. It uses $m$ in four places only:
-
-* *The bias.* $\|f-P_{\hat m}f\|^2\le2\varepsilon^2/\beta_0$ on $\mathcal G$, so it is small.
-* *Step (a).* $v=P_mH-P_mf$ is a cosine polynomial of degree at most $T/\beta_0$, so $\|v''\|\le(\pi T/\beta_0)^2\|v\|$. Take $\lceil T/(\beta_0\sqrt\theta)\rceil$ blocks, whatever $m$ is. The three remainders depend on the blocks and not on $m$.
-* *The bound (2)*, used for $h_*$ and $\tilde H$. With $m\le T/\beta_0$, $\pi m\|G\|\le\pi(T/\beta_0)\|G\|$ and $\|P_md\Gamma\|\le\|P_{\lfloor T/\beta_0\rfloor}d\Gamma\|$.
-* *The comparisons* $K(\widehat H)\le K(h_*)$ and $K(\widehat H)\le K(\tilde H)$ are made for the same $\hat m$ on both sides.
-
-So on $\mathcal G$ all bounds hold, with "small" for $\beta_0\to\infty$. The bad event costs nothing. Let $n\to\infty$, then $\beta_0\to\infty$, then $\Lambda\to\infty$. $\square$
 
 ## 5. What is proved and what is not
 

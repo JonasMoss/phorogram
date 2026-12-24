@@ -29,8 +29,9 @@ theorem weight_fits (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → Fin 
       (∀ᶠ n in atTop, Integrable (U n) (sampleLaw f n)) ∧
       (∀ᶠ n : ℕ in atTop, (n:ℝ)^(2/3:ℝ) * ∫ X, U n X ∂sampleLaw f n ≤ limitRisk f + η) ∧
       ∀ᶠ n in atTop, ∀ᵐ X ∂sampleLaw f n, ∀ (δ : ℝ) (B : Bins), 0 ≤ δ →
-        4 * δ * ratio n (2^(s n X : ℕ)) ≤ 1 → WeightFit X (2^(s n X : ℕ)) δ (τ n) B →
-          histLoss f X B ≤ U n X := by
+        4 * δ * ratio n (2^(s n X : ℕ)) ≤ 1 →
+          WeightFit X (maxBin n (2^(s n X : ℕ))) (2^(s n X : ℕ)) δ (τ n) B →
+            histLoss f X B ≤ U n X := by
   have hp := sampleLaw_prob h
   obtain ⟨C, hC, hS⟩ := exists_errors h
   obtain ⟨K, hK, hW⟩ := cbrtBins_loss h

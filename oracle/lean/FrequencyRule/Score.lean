@@ -98,13 +98,11 @@ theorem bin_parts (h : H1Density f) (X : Fin n → ℝ) (h0 : 0 ≤ e.1) (he : e
 /-! ### One bin -/
 
 /-- The least squares criterion on one bin against the loss on it. -/
-theorem bin_score (h : H1Density f) (hB : Short w B) (hD : ErrBound f X w D)
-    (hD2 : MemLp D 2 unitVol) (he : e ∈ B) :
+theorem bin_score (h : H1Density f) (h0 : 0 ≤ e.1) (h1 : e.1 < e.2) (h2 : e.2 ≤ 1)
+    (hw : e.2 - e.1 ≤ w) (hD : ErrBound f X w D) (hD2 : MemLp D 2 unitVol) :
     |-(sampleMass X e.1 e.2 ^ 2 / (e.2 - e.1)) - (∫ t in e.1..e.2, ext f t ^ 2) +
         2 * binSum (ext f) X e| ≤
       binLossOf (ext f) X e.1 e.2 + 2 * (2 * ∫ t in e.1..e.2, |deriv f t| * D t) := by
-  obtain ⟨h0, h1, h2⟩ := hB.1.proper e he
-  have hw := hB.2 e he
   have hl := sub_pos.mpr h1
   have hc := h.dens.cont
   have hs : uIcc e.1 e.2 ⊆ uIcc 0 1 := by
@@ -204,28 +202,32 @@ def score (X : Fin n → ℝ) (B : Bins) : ℝ :=
 def scoreBase (f : ℝ → ℝ) (X : Fin n → ℝ) : ℝ :=
   2 * ((∑ i, ext f (X i)) / n) - ∫ x in (0:ℝ)..1, ext f x ^ 2
 
+theorem score_bins (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (h : H1Density f) (hB : FreePartition B) :
+    score X B + scoreBase f X = ∑ e ∈ B, (-(sampleMass X e.1 e.2 ^ 2 / (e.2 - e.1)) -
+      (∫ t in e.1..e.2, ext f t ^ 2) + 2 * binSum (ext f) X e) := by
+  rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← histogram_sq hB,
+    bins_sum hB (φ := fun t => ext f t ^ 2) ((h.dens.cont.pow 2).intervalIntegrable 0 1),
+    ← Finset.mul_sum, sum_bins hX hB, score, scoreBase, histogram_mean hB]
+  ring
+
 /-- **The least squares term** is of the size of the loss. -/
 theorem score_bounds (h : H1Density f) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) (hB : Short w B)
     (hD : ErrBound f X w D) (hD2 : MemLp D 2 unitVol) :
     |score X B + scoreBase f X| ≤
       histLoss f X B + 2 * (2 * ∫ x in (0:ℝ)..1, |deriv f x| * D x) := by
-  have e1 : score X B + scoreBase f X = ∑ e ∈ B, (-(sampleMass X e.1 e.2 ^ 2 / (e.2 - e.1)) -
-      (∫ t in e.1..e.2, ext f t ^ 2) + 2 * binSum (ext f) X e) := by
-    rw [Finset.sum_add_distrib, Finset.sum_sub_distrib, Finset.sum_neg_distrib, ← histogram_sq hB.1,
-      bins_sum hB.1 (φ := fun t => ext f t ^ 2) ((h.dens.cont.pow 2).intervalIntegrable 0 1), ← Finset.mul_sum,
-      sum_bins hX hB.1, score, scoreBase, histogram_mean hB.1]
-    ring
-  rw [e1, ← histLoss_ext, hB.1.histLoss_cont X h.dens.cont, lossOf,
+  rw [score_bins hX h hB.1, ← histLoss_ext, hB.1.histLoss_cont X h.dens.cont, lossOf,
     ← bins_sum hB.1 (φ := fun x => |deriv f x| * D x) (mul_int (deriv_memLp h).abs hD2), Finset.mul_sum, Finset.mul_sum,
     ← Finset.sum_add_distrib]
   exact (Finset.abs_sum_le_sum_abs _ _).trans
-    (Finset.sum_le_sum fun e he => bin_score h hB hD hD2 he)
+    (Finset.sum_le_sum fun e he =>
+      bin_score h (hB.1.proper e he).1 (hB.1.proper e he).2.1 (hB.1.proper e he).2.2 (hB.2 e he)
+        hD hD2)
 
 /-! ### Comparison -/
 
-/-- B minimizes penalty + δ · criterion up to τ. -/
-def WeightFit {n : ℕ} (X : Fin n → ℝ) (m : ℕ) (δ τ : ℝ) (B : Bins) : Prop :=
-  Short (maxBin n m) B ∧ ∀ C, Short (maxBin n m) C →
+/-- B minimizes penalty + δ · criterion up to τ over the bins of length at most w. -/
+def WeightFit {n : ℕ} (X : Fin n → ℝ) (w : ℝ) (m : ℕ) (δ τ : ℝ) (B : Bins) : Prop :=
+  Short w B ∧ ∀ C, Short w C →
     highEnergy m (histogram X B) + δ * score X B ≤
       highEnergy m (histogram X C) + δ * score X C + τ
 
@@ -233,6 +235,30 @@ def WeightFit {n : ℕ} (X : Fin n → ℝ) (m : ℕ) (δ τ : ℝ) (B : Bins) :
 def lowErr (f : ℝ → ℝ) (X : Fin n → ℝ) (m : ℕ) (w V : ℝ) : ℝ :=
   2 * ((Real.pi * m) ^ 2 * (8 * V + 8 * w ^ 4 * ∫ x in (0:ℝ)..1, deriv f x ^ 2)) +
     2 * sqDist (linPilot (cosKer m) X) f
+
+/-- The low frequencies of all histograms with short bins are close to f. -/
+theorem low_err (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
+    (hB : Short w B) (hD : ErrBound f X w D) (hD2 : MemLp D 2 unitVol) (hw : 0 ≤ w) {V : ℝ}
+    (hV : ∫ x in (0:ℝ)..1, D x ^ 2 ≤ V) (m : ℕ) :
+    sqDist (lowPart m (histogram X B)) f ≤ lowErr f X m w V := by
+  have hP : MemLp (lowPart m (histogram X B)) 2 unitVol :=
+    cont_memLp (lowPart_cont (histogram_memLp X B) m)
+  have hL : MemLp (linPilot (cosKer m) X) 2 unitVol :=
+    cont_memLp (by rw [linPilot_cos]; fun_prop)
+  set a := sqDist (lowPart m (histogram X B)) (linPilot (cosKer m) X)
+  set b := sqDist (linPilot (cosKer m) X) f
+  set c := sqDist (lowPart m (histogram X B)) f
+  have ha : 0 ≤ a := sqDist_nonneg _ _
+  have hb : 0 ≤ b := sqDist_nonneg _ _
+  have hc : 0 ≤ c := sqDist_nonneg _ _
+  have t1 : √c ≤ √a + √b := sqrt_sqDist_tri hP hL (h1_memLp h)
+  have h1 : a ≤ (Real.pi * m) ^ 2 * (8 * V + 8 * w ^ 4 * ∫ x in (0:ℝ)..1, deriv f x ^ 2) := by
+    refine (low_close hn hX hB.1 m).trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
+    linarith [gap_sq h hX hB hD hD2 hw]
+  have t2 := pow_le_pow_left₀ (Real.sqrt_nonneg _) t1 2
+  rw [Real.sq_sqrt hc] at t2
+  rw [lowErr]
+  nlinarith [sq_nonneg (√a - √b), Real.sq_sqrt ha, Real.sq_sqrt hb]
 
 /-- The energy above m is close to the loss. -/
 theorem energy_close (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
@@ -244,19 +270,9 @@ theorem energy_close (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:
   have hh := histogram_memLp X B
   have hf := h1_memLp h
   have hP : MemLp (lowPart m (histogram X B)) 2 unitVol := cont_memLp (lowPart_cont hh m)
-  have hL : MemLp (linPilot (cosKer m) X) 2 unitVol :=
-    cont_memLp (by rw [linPilot_cos]; fun_prop)
-  set a := sqDist (lowPart m (histogram X B)) (linPilot (cosKer m) X)
-  set b := sqDist (linPilot (cosKer m) X) f
-  have ha : 0 ≤ a := sqDist_nonneg _ _
-  have hb : 0 ≤ b := sqDist_nonneg _ _
-  have t1 : √(sqDist (lowPart m (histogram X B)) f) ≤ √a + √b := sqrt_sqDist_tri hP hL hf
-  refine ⟨√a + √b, by positivity, ?_, ?_, ?_⟩
-  · have h1 : a ≤ (Real.pi * m) ^ 2 * (8 * V + 8 * w ^ 4 * ∫ x in (0:ℝ)..1, deriv f x ^ 2) := by
-      refine (low_close hn hX hB.1 m).trans (mul_le_mul_of_nonneg_left ?_ (sq_nonneg _))
-      linarith [gap_sq h hX hB hD hD2 hw]
-    rw [lowErr]
-    nlinarith [sq_nonneg (√a - √b), Real.sq_sqrt ha, Real.sq_sqrt hb]
+  have h0 := sqDist_nonneg (lowPart m (histogram X B)) f
+  refine ⟨√(sqDist (lowPart m (histogram X B)) f), Real.sqrt_nonneg _, ?_, ?_, ?_⟩
+  · rw [Real.sq_sqrt h0]; exact low_err h hn hX hB hD hD2 hw hV m
   · have := sqrt_sqDist_tri hh hP hf
     rw [histLoss_eq_sqDist, highEnergy]; linarith
   · have := sqrt_sqDist_tri hh hf hP
@@ -280,18 +296,20 @@ theorem sq_up {a e ρ t : ℝ} (he : 0 ≤ e) (ht : 0 < t)
   rw [h3] at h2
   nlinarith
 
-/-- **Comparison** of a fit with any other histogram with short bins. Here δ ≤ δ₀, t + δ₀ ≤ 1/2. -/
-theorem fit_compare (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) {δ δ₀ τ t V : ℝ}
-    (hw : 0 ≤ maxBin n m) (hD : ErrBound f X (maxBin n m) D) (hD2 : MemLp D 2 unitVol)
-    (hV : ∫ x in (0:ℝ)..1, D x ^ 2 ≤ V) (hδ : 0 ≤ δ) (hδ₀ : δ ≤ δ₀) (ht : 0 < t)
-    (htδ : t + δ₀ ≤ 1/2) (hτ : 0 ≤ τ) (hB : WeightFit X m δ τ B) (hC : Short (maxBin n m) C) :
-    histLoss f X B ≤ (1 + 4 * (t + δ₀)) * histLoss f X C + 6 / t * lowErr f X m (maxBin n m) V +
-      8 * (δ * (2 * ∫ x in (0:ℝ)..1, |deriv f x| * D x)) + 2 * τ := by
-  obtain ⟨ρ, r0, r1, r2, -⟩ := energy_close h hn hX hB.1 hD hD2 hw hV m
+/-- **Comparison** of two histograms with short bins, when the criterion of the first is at most
+that of the second plus τ. The least squares term is bounded by k · loss + Q. -/
+theorem compare_core (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
+    {δ δ₀ τ t V k Q z : ℝ} (hw : 0 ≤ w) (hD : ErrBound f X w D) (hD2 : MemLp D 2 unitVol)
+    (hV : ∫ x in (0:ℝ)..1, D x ^ 2 ≤ V) (hδ : 0 ≤ δ) (hδ₀ : δ * k ≤ δ₀) (hδ₁ : 0 ≤ δ₀) (ht : 0 < t)
+    (htδ : t + δ₀ ≤ 1/2) (hτ : 0 ≤ τ) (hQ : 0 ≤ Q) (hB : Short w B) (hC : Short w C)
+    (hfit : highEnergy m (histogram X B) + δ * score X B ≤
+      highEnergy m (histogram X C) + δ * score X C + τ)
+    (g1 : -(k * histLoss f X B + Q) ≤ score X B + z)
+    (g2 : score X C + z ≤ k * histLoss f X C + Q) :
+    histLoss f X B ≤ (1 + 4 * (t + δ₀)) * histLoss f X C + 6 / t * lowErr f X m w V +
+      4 * (δ * Q) + 2 * τ := by
+  obtain ⟨ρ, r0, r1, r2, -⟩ := energy_close h hn hX hB hD hD2 hw hV m
   obtain ⟨σ, s0, s1, -, s2⟩ := energy_close h hn hX hC hD hD2 hw hV m
-  have g1 := (abs_le.mp (score_bounds h hX hB.1 hD hD2)).1
-  have g2 := (abs_le.mp (score_bounds h hX hC hD hD2)).2
-  have k := hB.2 C hC
   have hb := histLoss_nonneg f X B
   have hc := histLoss_nonneg f X C
   have k1 := sq_low (Real.sqrt_nonneg _) (Real.sqrt_nonneg _) r0 ht (by linarith) r2
@@ -299,30 +317,23 @@ theorem fit_compare (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:�
   have hE (A : Bins) : 0 ≤ highEnergy m (histogram X A) := sqDist_nonneg _ _
   rw [Real.sq_sqrt hb, Real.sq_sqrt (hE B)] at k1
   rw [Real.sq_sqrt hc, Real.sq_sqrt (hE C)] at k2
-  have hq : 0 ≤ 2 * ∫ x in (0:ℝ)..1, |deriv f x| * D x := by
-    refine mul_nonneg zero_le_two (intervalIntegral.integral_nonneg zero_le_one fun x hx => ?_)
-    exact mul_nonneg (abs_nonneg _) ((abs_nonneg _).trans
-      (hD x x x hx.1 le_rfl hx.2 (by simpa using hw) (by simpa using hw)))
-  set q := 2 * ∫ x in (0:ℝ)..1, |deriv f x| * D x
   set a := histLoss f X B
   set c := histLoss f X C
-  set R := lowErr f X m (maxBin n m) V
+  set R := lowErr f X m w V
   have hR : 0 ≤ R := (sq_nonneg ρ).trans r1
   have g3 := mul_le_mul_of_nonneg_left g1 hδ
   have g4 := mul_le_mul_of_nonneg_left g2 hδ
   have k3 : ρ ^ 2 / t ≤ 1/t * R := by rw [div_eq_mul_one_div, mul_comm]; gcongr
   have k4 : (1 + 1/t) * σ ^ 2 ≤ (1 + 1/t) * R := by gcongr
   have k5 : R ≤ 1/t * R := le_mul_of_one_le_left hR ((one_le_div ht).mpr (by linarith))
-  have main : (1 - t - δ) * a ≤ (1 + t + δ) * c + 3 * (1/t * R) + 4 * (δ * q) + τ := by
+  have d1 : δ * (k * a) ≤ δ₀ * a := by rw [← mul_assoc]; gcongr
+  have d2 : δ * (k * c) ≤ δ₀ * c := by rw [← mul_assoc]; gcongr
+  have main2 : (1 - (t + δ₀)) * a ≤ (1 + (t + δ₀)) * c + (3 * (1/t * R) + 2 * (δ * Q) + τ) := by
     nlinarith
-  have d1 : δ * a ≤ δ₀ * a := by gcongr
-  have d2 : δ * c ≤ δ₀ * c := by gcongr
   set x := t + δ₀
   have hx : 0 ≤ x := by simp only [x]; linarith
-  have main2 : (1 - x) * a ≤ (1 + x) * c + (3 * (1/t * R) + 4 * (δ * q) + τ) := by
-    simp only [x]; linarith
-  have hE : 0 ≤ 3 * (1/t * R) + 4 * (δ * q) + τ := by positivity
-  set E := 3 * (1/t * R) + 4 * (δ * q) + τ
+  have hE : 0 ≤ 3 * (1/t * R) + 2 * (δ * Q) + τ := by positivity
+  set E := 3 * (1/t * R) + 2 * (δ * Q) + τ
   have main3 : a ≤ (1 + 4 * x) * c + 2 * E := by
     have h1 : (1 + x) * c + E ≤ (1 - x) * ((1 + 4 * x) * c + 2 * E) := by
       nlinarith [mul_nonneg (mul_nonneg hx hc) (sub_nonneg.mpr htδ),
@@ -330,5 +341,22 @@ theorem fit_compare (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:�
     exact le_of_mul_le_mul_left (main2.trans h1) (by linarith)
   refine main3.trans_eq ?_
   simp only [E]; ring
+
+/-- **Comparison** of a fit with any other histogram with short bins. Here δ ≤ δ₀, t + δ₀ ≤ 1/2. -/
+theorem fit_compare (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1) {δ δ₀ τ t V : ℝ}
+    (hw : 0 ≤ w) (hD : ErrBound f X w D) (hD2 : MemLp D 2 unitVol)
+    (hV : ∫ x in (0:ℝ)..1, D x ^ 2 ≤ V) (hδ : 0 ≤ δ) (hδ₀ : δ ≤ δ₀) (ht : 0 < t)
+    (htδ : t + δ₀ ≤ 1/2) (hτ : 0 ≤ τ) (hB : WeightFit X w m δ τ B) (hC : Short w C) :
+    histLoss f X B ≤ (1 + 4 * (t + δ₀)) * histLoss f X C + 6 / t * lowErr f X m w V +
+      8 * (δ * (2 * ∫ x in (0:ℝ)..1, |deriv f x| * D x)) + 2 * τ := by
+  have g1 := (abs_le.mp (score_bounds h hX hB.1 hD hD2)).1
+  have g2 := (abs_le.mp (score_bounds h hX hC hD hD2)).2
+  have hq : 0 ≤ 2 * ∫ x in (0:ℝ)..1, |deriv f x| * D x := by
+    refine mul_nonneg zero_le_two (intervalIntegral.integral_nonneg zero_le_one fun x hx => ?_)
+    exact mul_nonneg (abs_nonneg _) ((abs_nonneg _).trans
+      (hD x x x hx.1 le_rfl hx.2 (by simpa using hw) (by simpa using hw)))
+  refine (compare_core h hn hX hw hD hD2 hV hδ (k := 1) (by linarith) (hδ.trans hδ₀) ht htδ hτ
+    (mul_nonneg zero_le_two hq) hB.1 hC (hB.2 C hC) (by rwa [one_mul]) (by rwa [one_mul])).trans_eq ?_
+  ring
 
 end OracleCount.FrequencyRule

@@ -14,6 +14,11 @@ open scoped Topology
 #print axioms freq_fits
 #print axioms low_fits
 #print axioms penalized_sharp
+#print axioms free_fits
+#print axioms free_bound
+#print axioms free_cv_fits
+#print axioms free_sharp
+#print axioms free_cv_sharp
 
 /-! The main theorem with the definitions of the rule written out. The constant is the one in the
 sharp oracle risk. -/
@@ -55,4 +60,20 @@ example {τ : ℕ → ℝ} (h0 : ∀ n, 0 < τ n)
   have h4 : 2^(s n X : ℕ) ≤ ⌊cbrt n⌋₊ :=
     (Nat.pow_le_pow_right two_pos (Nat.lt_succ_iff.1 (s n X).isLt)).trans (Nat.pow_log_le_self 2 h5)
   exact (Nat.cast_le.2 h4).trans (Nat.floor_le (zero_le_one.trans (cbrt_ge_one hn)))
+
+/-- Without a bound on the bins: one rule for each Λ, over all finite partitions of [0,1]. -/
+example {τ : ℕ → ℝ} (h0 : ∀ n, 0 < τ n)
+    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∃ (m : ∀ n : ℕ, (Fin n → ℝ) → ℕ) (B : ℝ → ∀ n : ℕ, (Fin n → ℝ) → Bins),
+      (∀ Λ, 1 ≤ Λ → ∀ n X, FreePartition (B Λ n X) ∧ ∀ C, FreePartition C →
+        crit X (m n X) Λ (B Λ n X) ≤ crit X (m n X) Λ C + τ n) ∧
+      ∀ f : ℝ → ℝ, H1Density f → ∃ K : ℝ, 0 < K ∧ ∀ Λ, 8 ≤ Λ → ∀ η : ℝ, 0 < η →
+        ∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B Λ n X)) (sampleLaw f n) ∧
+          limitRisk f - η ≤ (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B Λ n X) ∂sampleLaw f n ∧
+          (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B Λ n X) ∂sampleLaw f n ≤
+            (1 + 8/Λ) * limitRisk f + K/Λ + η := by
+  obtain ⟨s, B, -, hB, h⟩ := free_cv_sharp h0 hτ
+  refine ⟨fun n X => 2^(s n X : ℕ), B, fun Λ hΛ n X => hB Λ hΛ n X, fun f hf => ?_⟩
+  obtain ⟨-, K, hK, hb⟩ := h f hf
+  exact ⟨K, hK, hb⟩
 end
