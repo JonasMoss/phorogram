@@ -33,6 +33,6 @@ $\sum_{k>m}8(t_2^2+(t_1+t_2)^2)/(\pi k)^2\le81\pi^2m^2\int g^2$. Together $\int 
 
 ## What is not proved
 
-* No rate, and no reason to prefer $c=4$. That is [a simulation](../sim/budget2/README.md): on narrow peaks $c=1$ is much too small at $n=2000$. The theorem says that $c$ does not matter in the limit.
+* No rate, and no reason to prefer $c=4$. That is simulation: on narrow peaks $c=1$ is [much too small](../sim/budget2/README.md) at $n=2000$, and $c=4$ [passed a frozen test](../sim/budget3/README.md) against a spline pilot. The theorem says that $c$ does not matter in the limit.
 * In mean without a guard this is proved only for $c=1$ and no extra terms.
 * The simulations compute on 128 cells. The theorem needs a dyadic grid that is finer than $n^{-1/3}$ in the limit.

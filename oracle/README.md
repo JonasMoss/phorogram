@@ -18,8 +18,9 @@ See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 density through its slope only, see [what the knot density is good for](notes/knot-density-slope.md).
 A consistent slope is enough for the sharp constant, also on the [whole line](notes/knot-density-slope.md#2-a-consistent-slope-is-enough), for every density in $H^1(\mathbb R)$, with a Lean proof. The bound on the bins, the bandwidth and the scale can be computed from the sample, so one rule covers all of them.
 A consistent slope also attains the [whole curve of bin budgets](notes/slope-budget.md), with a Lean proof. One such slope is that of [a cosine series with $x$ and $x^2$](notes/slope-series.md).
-At real sample sizes neither this nor the residual rule is safe enough to replace a spline pilot, see the
-[benchmark with few bins](sim/budget/README.md) and a [second one](sim/budget2/README.md).
+At real sample sizes most such slopes are not safe enough to replace a spline pilot, nor is the residual rule
+([first](sim/budget/README.md) and [second](sim/budget2/README.md) benchmark with few bins). The series with $x$, $x^2$ and up to $4n^{1/3}$ cosines
+[passed a frozen test](sim/budget3/README.md) on 16 new densities, with about the same loss as the spline.
 Related notes cover
 [full-sample selection](notes/full-sample-counts.md) and
 [sharp families of histograms](notes/two-theorems.md).
