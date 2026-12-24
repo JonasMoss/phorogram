@@ -1,6 +1,6 @@
 # The first bits are worth the most
 
-*By an AI agent. Proof on paper, with [numerical checks](../sim/small_rate/check.py) of both constants. Not in Lean. A second agent has checked the proof and found no gap. No human has read it. No search for earlier work has been made.*
+*By an AI agent. Proof on paper, with [numerical checks](../sim/small_rate/check.py) of both constants. Not in Lean. A second agent has checked the proof and found no gap. No human has read it. Section 6 compares with earlier work.*
 
 The [information threshold](information-theorem.md) shows that a histogram whose partition carries $rn^{1/3}$ nats about its own sample beats the best fixed partition for every $r>0$. This note finds by how much when $r$ is small. The gain is of order $\sqrt r$, with an explicit constant, and it is the same for mutual information and for menus.
 
@@ -114,4 +114,23 @@ A cruder menu shows the order without any coding: for each stretch of $B$ bins c
 1. Lean. The crude menu is the natural first target for the order of the upper bound. The clipped inequality in information-theorem.md, with its truncation error of order $1/M$, seems to give only $r^{1/3}$. The order $\sqrt r$ should follow from (2) with $g=0$, with a constant $\sqrt3$ too large.
 2. Whether $D_f=D_f^{\rm menu}$ at every rate. Coding over many independent blocks suggests it.
 3. The next term. The end bins in section 2 suggest that it is not much smaller than the first at practical rates.
-4. Relation to generalization bounds by mutual information (Russo and Zou, Xu and Raginsky) and to rate distortion theory. The first inequality in information-theorem.md is of the former kind and should be cited.
+
+## 6. Earlier work
+
+Search of December 2026 on the web and arXiv. Papers marked * were opened, at least the statements used here. The others are known from abstracts or search results only.
+
+**The square root is a general fact.** $D_f(r)$ is a distortion-rate function: the source is the sample, the reproduction is the partition and the distortion is the loss. The order $\sqrt r$ comes from ties at zero rate and not from histograms. Here is the finite case.
+
+*Proposition.* Let $d(X,y)$ be bounded with $y$ in a finite set, and let $E\,d(X,y)=D(0)$ for every $y$. Then, as $R\downarrow0$,
+$$D(0)-D(R)\sim\sqrt{2RV},\qquad V=\max_qE\operatorname{Var}_{y\sim q}d(X,y).$$
+*Proof.* Let $q$ be the marginal law of $y$ under some joint law with mutual information at most $R$. All letters have the same mean, so the gain is $E\sum_y(q(y)-p(y|X))\,d(X,y)$. For each value of $X$ the variational formula with base $q$ bounds it by $\theta^{-1}D(p(\cdot|X)\|q)+\frac\theta2\operatorname{Var}_qd(X,\cdot)+O(\theta^2)$. Take means and $\theta=\sqrt{2R/V}$. The tilt $p(y|x)\propto q(y)e^{-\theta d(x,y)}$ attains it. $\square$
+
+A fair coin with Hamming distortion has $V=\frac14$, and $R=\log2-H(D)$ does give $\sqrt{R/2}$. We have not found the proposition stated, but it is elementary and should be assumed known. For histograms the work lies in the rest: infinitely many partitions, of which none need be exactly optimal, no fixed $q$, and a passage to the limit from the sample. The variance $\int w$ is the value of $V$ per unit of $m$.
+
+**The information inequality is known.** The first inequality in [information-theorem.md](information-theorem.md) is Lemma 1 of Xu and Raginsky* ([2017](https://arxiv.org/abs/1705.07809)), which generalizes Russo and Zou* ([2020](https://arxiv.org/abs/1511.05219), Proposition 1): the bias from selection is at most $\sigma\sqrt{2I}$. Russo and Zou also show that it is tight for selecting the largest of many Gaussian variables. Jiao, Han and Weissman* ([2017](https://arxiv.org/abs/1612.05845)) treat variables that are not sub-Gaussian. These papers bound the bias of a selected quantity. They do not subtract a function of the sample as in (2), which is what gains the factor $\sqrt3$ here.
+
+**The closest statistical result** is by Zhu and Lafferty* ([2018](https://arxiv.org/abs/1503.07368)), who extend Pinsker's theorem to estimators stored in $B$ bits. They have the same three regimes: with fewer bits than the order of the number of coefficients the rate is lost, at that order the constant is worse, and above it the constant is Pinsker's. Two differences matter. They charge the whole estimator and we charge the partition only, so our risk at zero rate has the right order. They take the worst case over an ellipsoid and we fix $f$.
+
+**Value of information.** In economics a little information is often worth nothing to first order (Radner and Stiglitz 1984, Chade and Schlee 2002). That is the case without ties. With the cost measured by entropy the value is concave (Whitmeyer* [2024](https://arxiv.org/abs/2404.01190)), so it is steepest at zero. Stratonovich's *Theory of Information and its Value* (English edition 2020) studies the same function under the name value of information. We have not read it, and it is the likeliest place for the proposition.
+
+**Histograms.** We found no paper that charges the partition of a histogram for its information about the sample, and none with the constant above. That the origin of the grid matters is old (averaged shifted histograms, Scott 1985). The search was short and does not cover papers behind a paywall, so this is no claim of priority.
