@@ -5,17 +5,14 @@
 [Rational splits](../lean/HaarRisk/RationalPhase.lean) ·
 [Finite dictionary gap](dictionary-gap.md)
 
-**Status.** Lean verifies the convergence argument for a recursive model
-on a random field with measure-preserving child restrictions. This includes uniform convergence to a continuous profile in the lattice case.
-Lean also verifies the deterministic tree and perturbation bounds
-in Section 2, the Gaussian maximal inequality and the uniform nodal
-approximation in Section 3. Section 4 now includes a Lean proof of
-localization under explicit field and coupling hypotheses. Construction
-of the Brownian instance and the coupled processes, the empirical
-coupling, the final integral limit and almost sure convergence remain
-on paper. The risk is integrated squared
-error with empirical heights and exact split fractions. Rounding and fitted
-pilots require separate arguments.
+**Status.** Lean proves the **Gaussian mean** version of (1) for every
+fixed $H^1$ density and every nonempty finite dictionary in $(0,1)$.
+See [gaussian_profile and gaussian_rational_limit](../lean/HaarRisk/GaussianLimit.lean).
+[white_macro_regret](../lean/HaarRisk/WhiteLocalization.lean) also proves
+that prescribing an adaptive coarse tree costs $o(1)$ on this scale.
+The transfer to empirical counts and the almost sure result remain on
+paper. The empirical target uses exact fractions and empirical heights.
+Rounding and fitted pilots require separate arguments.
 
 ## Statement
 
@@ -311,8 +308,8 @@ $$
  \sup_{m\ge1}|EV_m(f,\sqrt f)-EV_m(u_J,v_J)|\longrightarrow0 .
 $$
 Precisely, the Lean bound holds for all processes obeying the stated
-conditions on a given probability space. Common white noise gives these
-clocks on paper. Constructing that coupling in Lean is a separate step.
+conditions on a given probability space. [white_approx](../lean/HaarRisk/WhiteLocalization.lean)
+instantiates it using a common Gaussian process indexed by $L^2[0,1]$.
 The grid depends on f and the desired tolerance. It places no constraint
 on the oracle's own splits.
 
@@ -396,7 +393,7 @@ of these block optima and $V_m$ for the optimum with no prescribed
 splits. [blockValue_extensions](../lean/HaarRisk/BlockOracle.lean)
 proves that the sum is exactly the infimum over trees extending T.
 
-For any fixed $a>0$, [h1_macro_regret](../lean/HaarRisk/MacroRisk.lean)
+For any fixed $a>0$, [white_macro_regret](../lean/HaarRisk/WhiteLocalization.lean)
 gives a single integrable envelope $E_m$ with $EE_m\to0$ such that
 $$
  0\le V_{m,T}-V_m\le E_m
@@ -459,18 +456,42 @@ limiting means agree by the piecewise argument. The two approximation
 errors tend to zero as the mesh is refined. This proves vanishing regret
 without needing to identify the final integral for general f.
 
-**Hypotheses still to instantiate.** The homogeneous result only needs
-a split field with law-preserving child maps. For the general result,
-[FieldProfile](../lean/HaarRisk/PiecewiseLimit.lean) adds a fourth moment
-and uncorrelated sibling optima at one split. Lean derives the required
-profile from these data. [NodalCoupling](../lean/HaarRisk/MacroRisk.lean)
-requires Gaussian primitives for the signal and nodal approximations,
-the common-noise difference bound, and the [piecewise data](../lean/HaarRisk/Piecewise.lean)
-for those approximations. These include the normalized restriction maps
-on regular blocks, bounded coefficient energies and a bounded additive
-target with the stated local phase formula. The hypotheses do not assume
-convergence of the adaptive oracle. The concrete white-noise realization
-and transfer to the original empirical sample remain open in Lean.
+### From Gaussian clocks to the risk integral in Lean
+
+[GaussianKernel](../lean/HaarRisk/GaussianKernel.lean) constructs a centered
+Gaussian law from a positive semidefinite kernel by consistent finite
+marginals. We use it twice.
+
+* [WhiteField](../lean/HaarRisk/WhiteField.lean) uses the Brownian covariance
+  on clamped times. [WhiteZoom](../lean/HaarRisk/WhiteZoom.lean) normalizes
+  increments on subintervals. The child maps preserve the law and disjoint
+  increments give independent sibling processes. The argument uses coordinate
+  laws and requires no sample path continuity.
+* [WhiteProcess](../lean/HaarRisk/WhiteProcess.lean) uses the inner product
+  kernel. Evaluating the same process at $v1_{(0,t]}$ and $u1_{(0,t]}$
+  and scaling by $1/\sqrt m$ gives the difference clock
+  $m^{-1}\int_0^t(v-u)^2$. This is where the choice of coupling matters.
+
+[NodalPieces](../lean/HaarRisk/NodalPieces.lean) identifies the integrated
+target for the interpolants. [white_coupling](../lean/HaarRisk/WhiteLocalization.lean)
+then supplies all hypotheses of [h1_macro_regret](../lean/HaarRisk/MacroRisk.lean).
+The clock on each positive variance block is linear, so its normalized
+restriction has the same law as the homogeneous field.
+
+One more limit is needed for (1). The local price
+$$
+ (|a|v^2)^{2/3} P_S(\theta+\tfrac13\log(a^2/v^2))
+$$
+extends by zero across both axes. [price_continuity](../lean/HaarRisk/PriceContinuity.lean)
+gives $L^1$ convergence when the slopes and noise coefficients converge
+in $L^2$, even along an arbitrary sequence of phases. Thus one mesh
+controls the price error for every m. The same mesh can control the
+mean risk error by white_approx. Holding that mesh fixed and applying
+piecewise localization proves [gaussian_profile](../lean/HaarRisk/GaussianLimit.lean)
+for $E V_m(f,\sqrt f)$. In particular, if S contains $i/(i+j)$ for
+unequal positive coprime integers i and j, there exists **one** $C_S\ge0$
+such that $E V_m(f,\sqrt f)\to C_S J(f)$ for every fixed $H^1$ density.
+This does not give uniform convergence over a Sobolev ball.
 
 ## 5. Tracking the profile on a single sample sequence
 
@@ -613,7 +634,7 @@ sure argument of Section 5 still uses the exponential coupling bound.
 
 ## What remains
 
-Formalize the white-noise instance and the empirical transfer. Determine
+Formalize the empirical transfer and the single-sequence result. Determine
 whether the lattice profile is genuinely nonconstant. Even in the dense
 case, identifying $C_S$ and proving strict improvement under enlargement
 of S are separate problems. The one-level [40–60 separation](haar-risk-lean.md)

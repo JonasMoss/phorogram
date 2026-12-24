@@ -10,6 +10,7 @@ public import HaarRisk.BridgeShift
 public import HaarRisk.ContinuousMax
 public import HaarRisk.MeanBound
 public import HaarRisk.MacroRisk
+public import HaarRisk.GaussianLimit
 public import HaarRisk.Block
 public import HaarRisk.Band
 public import HaarRisk.Kakutani
