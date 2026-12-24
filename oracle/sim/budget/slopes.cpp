@@ -1,5 +1,6 @@
 // All rules except the residual ones. The slopes are those of ../slope/duel/string_rule.cpp.
 // slopes check | slopes dir law n widths...     (rows to standard output)
+// With SHOW=r only draw r is fitted, and the edges of each histogram go to standard error.
 // A width a means bins of at most max(a n^{-1/3}, 2/B); 0 means no limit on the length.
 #define main duel_main
 #include "../slope/duel/string_rule.cpp"
@@ -25,9 +26,10 @@ int main(int c,char**v){if(c==2){check();return 0;}CHECK(c>=4);string dir=v[1],l
  ifstream f(dir+"/x_"+law+"_"+to_string(n),ios::binary);double h[2];f.read((char*)h,16);int R=h[0],G0=h[1];const int G=128;CHECK(G0==256);double T=cbrt(n);
  auto now=[](){return chrono::duration<double,milli>(chrono::steady_clock::now().time_since_epoch()).count();};
  for(int q=0;q<R;q++){V x(n),S0(G0+1),S,S2=S0;double tm;f.read((char*)x.data(),8*n);f.read((char*)S0.data(),8*(G0+1));for(int i=0;i<=G0;i+=2)S.push_back(S0[i]);S2=S0;f.read((char*)&tm,8);CHECK(f.good());sort(x.begin(),x.end());
+  const char*show=getenv("SHOW");if(show&&atoi(show)!=q+1)continue;
   // loss of the histogram with given edges and empirical heights, bins [a,b)
   auto put=[&](string lam,string s,V t,double ms,int forced){double L=n2,mass=0,w=0;for(size_t i=1;i<t.size();i++){int a=lower_bound(x.begin(),x.end(),t[i-1])-x.begin(),b=i+1==t.size()?n:lower_bound(x.begin(),x.end(),t[i])-x.begin();
-    double D=(b-a)/(double)n,d=t[i]-t[i-1];CHECK(d>0);L+=D/d*(D-2*(cdf(t[i])-cdf(t[i-1])));mass+=D;w=max(w,d);}CHECK(fabs(mass-1)<1e-12&&L>-1e-9);
+    double D=(b-a)/(double)n,d=t[i]-t[i-1];CHECK(d>0);L+=D/d*(D-2*(cdf(t[i])-cdf(t[i-1])));mass+=D;w=max(w,d);}if(show){fprintf(stderr,"%s,%s",lam.c_str(),s.c_str());for(double z:t)fprintf(stderr,",%.6g",z);fprintf(stderr,"\n");}CHECK(fabs(mass-1)<1e-12&&L>-1e-9);
    printf("%s,%d,%d,%s,%s,%.10g,%zu,%.5f,%d,%.4g\n",law.c_str(),n,q+1,lam.c_str(),s.c_str(),L,t.size()-1,w,forced,ms);return L;};
   auto ed=[](const vector<int>&e,int G){V t;for(int i:e)t.push_back((double)i/G);return t;};
   auto cdfs=[&](int G){V r(G+1);for(int i=0;i<=G;i++)r[i]=cdf((double)i/G);return r;};
