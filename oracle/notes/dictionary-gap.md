@@ -97,6 +97,8 @@ risk below $B+2bs\le B+1$. Yet the price inequality forces its risk
 to be at least $B+4bs-bs/2-bs$. This contradiction gives the gap
 $bs=(A/4)^6/b^5$.
 
+For the separate question of convergence of the risk, see the [recursive phase theorem and empirical proof draft](recursive-phase.md).
+
 ## Verification
 
 From the repository root run

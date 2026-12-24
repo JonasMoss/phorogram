@@ -51,3 +51,12 @@ open OracleCount.HaarRisk
 #print axioms rational_upper
 #print axioms rational_sharp
 #print axioms rational_sharp_iff
+#print axioms DelayLaw.no_dip
+#print axioms DelayLaw.nonarithmetic
+#print axioms DelayLaw.arithmetic
+#print axioms SplitField.delay
+#print axioms SplitField.dense_limit
+#print axioms SplitField.lattice_limit
+#print axioms rational_dense
+#print axioms SplitField.pair_limit
+#print axioms SplitField.lattice_profile
