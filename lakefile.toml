@@ -176,3 +176,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "TautString"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "BudgetPilot"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "IntrinsicBudget"
+srcDir = "oracle/lean"

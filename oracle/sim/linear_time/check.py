@@ -11,7 +11,9 @@ def check_boundaries():
         a = edges[1:-1]
         for x in [a, np.nextafter(a, 0.), np.nextafter(a, 1.)]:
             _, counts = _scatter(x, m, g)
-            np.testing.assert_array_equal(counts, np.histogram(x, edges)[0])
+            # Independent exact floor of g*x for binary64 inputs.
+            ix = [a*g//b for a,b in (t.as_integer_ratio() for t in x)]
+            np.testing.assert_array_equal(counts, np.bincount(ix,minlength=g))
 
 
 def hats(j, x):
@@ -34,11 +36,11 @@ def direct_cv(x, j):
     return score, coef
 
 
-def check(x):
-    result = fit(x)
+def check(x, multiplier=1):
+    result = fit(x,multiplier=multiplier)
     scores, coefs = [], []
     j = 1
-    while j**3 <= len(x):
+    while j**3 <= len(x)*multiplier**3:
         s, c = direct_cv(x, j)
         scores.append(s)
         coefs.append(c)
@@ -58,9 +60,10 @@ def check(x):
     t = ((np.arange(g)[:, None] + offsets) / g).ravel()
     q = (hats(j, t) @ coef).reshape(g, 2)
     edge = np.zeros((g+1, g+1))
+    exact = np.array([a*g//b for a,b in (t.as_integer_ratio() for t in x)])
     for a in range(g):
         for b in range(a+1, g+1):
-            height = np.mean((a/g <= x) & (x < b/g)) * g / (b-a)
+            height = np.mean((a <= exact) & (exact < b)) * g / (b-a)
             edge[a, b] = np.sum((q[a:b]-height)**2) / (2*g)
     idx = np.rint(result.edges*g).astype(int)
     loss = edge[idx[:-1], idx[1:]].sum()
@@ -87,4 +90,8 @@ if __name__ == "__main__":
         ]:
             partitions += check(sample)
             samples += 1
-    print(f"{samples} samples passed, {partitions} partitions checked exhaustively.")
+    print(f"{samples} original fits passed, {partitions} partitions checked exhaustively.")
+    extra = 0
+    for n in [1, 3, 7, 8, 63, 64, 100, 500, 512]:
+        extra += check(rng.beta(2, 3, size=n),multiplier=4)
+    print(f"9 enlarged fits passed, {extra} partitions checked exhaustively.")

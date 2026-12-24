@@ -6,6 +6,7 @@ public import Intrinsic.Selection
 public import Intrinsic.Fine
 public import Intrinsic.CompactLimits
 public import Intrinsic.Pins
+public import Intrinsic.PilotBudget
 public import TailCounts.Attain
 
 /-! # Risk transfer for the minimum residual histogram
