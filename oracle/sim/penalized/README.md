@@ -156,7 +156,7 @@ The optional `pin=True` retains trend boundaries. TV is zero in both
 cases. The input convention is the same as above. The width solver uses
 long double arithmetic. Its recurrence optimizes globally in exact
 arithmetic, but it has no rounding certificate. [check_width.py](check_width.py)
-tests the output with exact rational scoring on 300 small exhaustive
+tests the output with exact rational scoring on 500 small exhaustive
 problems and checks heights on four more fits.
 
 The extra state in [width.cpp](width.cpp) is the bin entering a block.
