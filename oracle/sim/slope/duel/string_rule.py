@@ -1,16 +1,16 @@
-"""Run string_rule.cpp for all settings and print the table.
+"""Run string_rule.cpp for all settings (ten minutes on four cores) and print the table.
 Usage: python3 string_rule.py [directory with finished csv files]"""
 import csv,math,os,subprocess,sys,tempfile
 from concurrent.futures import ThreadPoolExecutor
-S=((1000,200),(10000,100),(100000,10))
+S=((1000,400),(10000,200),(100000,20))
 here=os.path.dirname(os.path.abspath(__file__))
 A="linear exponential normal laplace cosine wave bimodal kinks".split();D=A+"uniform steps plateau bump".split()
 dat=sys.argv[1] if len(sys.argv)>1 else tempfile.mkdtemp()
 if len(sys.argv)<2:
   subprocess.check_call(["g++","-O2","-std=c++17",here+"/string_rule.cpp","-o",dat+"/r"])
-  run=lambda j:subprocess.check_call([dat+"/r",j[0],str(j[1]),str(j[2]),dat,"21"])
+  run=lambda j:subprocess.check_call([dat+"/r",j[0],str(j[1]),str(j[2]),dat,"22"])
   with ThreadPoolExecutor(os.cpu_count()) as e:list(e.map(run,[(d,n,r) for n,r in S[::-1] for d in D]))
-nm=["oracle","string c=1","string c=12","cosine c=1","cosine c=12"]
+nm=["oracle"]+[a+b for b in(" c=1"," c=12") for a in("string","cosine","mean","steeper","choice")]
 for n,r in S:
   R={}
   for d in D:

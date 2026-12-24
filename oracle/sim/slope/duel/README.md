@@ -20,29 +20,51 @@ Run: `mkdir dat; ./duel wave 10000 4096 100 dat; python3 main_rule.py wave 10000
 |---|---|
 | String slope, $r=\frac12$, $z=1$, $k=\operatorname{round}(n^{1/6})$ | `string_program` |
 | Cosine pilot, number of terms by cross-validation | `level_program` |
+| The mean of the two slopes, or a choice between them | `mix_program` |
 | `Theorem 2 literally` | none for that version. `adaptive_sharp` is about the present version, which was not simulated |
 | Cosine pilot, number of terms by the error of the slope | none, benchmark only |
 | Linear spline, equal pieces, number by cross-validation | none, benchmark only. `spline_data_cap` needs a number of pieces that is fixed in advance |
 | `slope x1.15` | none, benchmark only. The slope is wrong by 15% on purpose |
 
-*Benchmark only* means that the rule is here for comparison and is not proposed. The rules to use are the first two.
+*Benchmark only* means that the rule is here for comparison and is not proposed. The rules to use are the first three.
 
-`string_program` and `level_program` say that $n^{2/3}$ times the loss of the rule minus the loss of the best histogram for the same sample tends to zero in probability. They do not cover:
+`string_program`, `level_program` and `mix_program` say that $n^{2/3}$ times the loss of the rule minus the loss of the best histogram for the same sample tends to zero in probability. They do not cover:
 
 * *The mean loss.* That needs the guard, or a bound for rare bad samples.
 * *The bound on the bins for $n\ge2^{48}$.* The theorems have the bound `dataWidth`, which is $c\,n^{-1/3}$ for $n<2^{48}$.
 * *Rounding errors, and the code itself.* That the dynamic program finds a minimizer is not proved in Lean.
 * *The other programs here.* `duel.cpp` and `string_slope.cpp` round the sample to a grid.
 
-Geometric mean and maximum of loss / oracle over the eight densities (200, 100 and 10 samples):
+### The two slopes combined
 
-| $n$ | String, $c=1$ | String, $c=12$ | Cosine, $c=1$ | Cosine, $c=12$ |
+A slope that lies between two consistent slopes at each point is consistent, however it is chosen from the sample: $(s-f')^2\le(s_1-f')^2+(s_2-f')^2$. So the theorem holds for every such combination (`mix_program`). Three were fixed before the runs:
+
+* `mean`: $(\hat s_1+\hat s_2)/2$ for the string slope $\hat s_1$ and the cosine slope $\hat s_2$.
+* `choice`: one of the two for the whole interval, by five-fold cross-validation of the final histogram.
+* `steeper`: at each point the one that is larger in absolute value, since a slope that is too flat costs more.
+
+Geometric mean and maximum of loss / oracle over the eight densities, bins of at most $n^{-1/3}$, 400, 200 and 20 fresh samples:
+
+| $n$ | String | Cosine | `mean` | `choice` | `steeper` |
+|---|---|---|---|---|---|
+| $10^3$ | 1.85, 2.51 | 1.83, 2.78 | 1.61, 2.00 | 1.74, 2.28 | 1.82, 2.08 |
+| $10^4$ | 1.45, 1.77 | 1.45, 2.21 | 1.34, 1.55 | 1.33, 1.55 | 1.48, 1.60 |
+| $10^5$ | 1.25, 1.42 | 1.26, 1.58 | 1.20, 1.27 | 1.16, 1.26 | 1.28, 1.36 |
+
+$n^{2/3}$ times the mean loss at $n=10^4$ for the densities with flat stretches:
+
+| | uniform | steps | plateau | bump |
 |---|---|---|---|---|
-| $10^3$ | 1.85, 2.59 | 1.96, 3.13 | 1.83, 2.79 | 1.85, 2.81 |
-| $10^4$ | 1.44, 1.71 | 1.48, 1.82 | 1.48, 2.26 | 1.48, 2.27 |
-| $10^5$ | 1.25, 1.46 | 1.30, 1.62 | 1.27, 1.65 | 1.26, 1.65 |
+| oracle | 0.01 | 0.25 | 0.27 | 0.45 |
+| string | 0.31 | 2.09 | 0.77 | 2.06 |
+| cosine | 0.30 | 0.90 | 0.86 | 1.13 |
+| `mean` | 0.30 | 1.30 | 0.74 | 1.23 |
+| `choice` | 0.30 | 0.95 | 0.78 | 1.30 |
 
-**The theorem says nothing about how large $n$ must be.** For `steps` the scaled loss of the string rule with $c=12$ still grows: 5.2, 12.9, 22.2 for the three $n$, where the oracle has 0.3. With $c=1$ it is 2.4, 2.0, 1.5, and with the cosine pilot 1.2, 0.9, 0.9.
+* The mean is better than both on average, and it has nothing to tune. It is between the two for most densities. At $n=10^3$ it beats both for `laplace`, `bimodal` and `kinks`.
+* The choice is worse than the mean at $n=10^3$, equal at $10^4$, and maybe better at $10^5$, where there are only 20 samples. It costs five more fits, and it is better for `steps`.
+* The steeper slope does not help.
+* With bins of at most $12n^{-1/3}$ the string rule alone fails for `steps`: 5.2, 16.0 and 12.4 for the three $n$, where the oracle has 0.3. The mean has 1.5, 1.3 and 1.4.
 
 ## A taut string with a finite slope
 
