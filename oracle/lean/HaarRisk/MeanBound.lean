@@ -12,7 +12,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
     {D : ℝ → ℝ → Finset ℝ} {η m a b l r : ℝ} {f g : ℝ → ℝ}
     {X : ℝ → Ω → ℝ} {A : ℝ → ℝ} {T : Tree}
 
-private theorem fixed_mean (hf : SobolevSignal f g) (hx : GaussianClock μ X A)
+theorem fixed_mean (hf : SobolevSignal f g) (hx : GaussianClock μ X A)
     (hv : T.Valid η l r) (ha : 0 < a)
     (hw : ∀ e ∈ T.bins l r, a ≤ e.2-e.1 ∧ e.2-e.1 ≤ b) :
     Integrable (fun ω => T.fold (fun _ _ _ => 0) (treeCost f (fun x => X x ω) m) l r) μ ∧
@@ -76,6 +76,31 @@ private theorem unroot {x y K ε : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) (hk : x �
 
 /-- Direct mean-risk approximation for all scales m ≥ 1, including
 densities that vanish on intervals. -/
+theorem nodal_mean_menu (μ : Measure Ω) [IsProbabilityMeasure μ]
+    {f : ℝ → ℝ} (hf : H1Density f) {D : ℝ → ℝ → Finset ℝ} {η : ℝ}
+    (hη : 0 < η) (hη' : η ≤ 1)
+    (hb : ∀ d b, 0 < d → η*d ≤ 1 → d ≤ b → BandData D η d b) {ε : ℝ} (he : 0 < ε) :
+    ∀ᶠ J : ℕ in atTop, ∀ m : ℝ, 1 ≤ m →
+      ∀ (X Y : ℝ → Ω → ℝ) (A C H : ℝ → ℝ),
+      GaussianClock μ X A → GaussianClock μ Y C →
+      GaussianClock μ (fun t ω => X t ω - Y t ω) H →
+      A 1 - A 0 ≤ 1/m →
+      H 1 - H 0 ≤ (∫ x in (0:ℝ)..1, (√(ext f x)-nodalNoise J f x)^2)/m →
+      |meanValue μ D (ext f) X m -
+        meanValue μ D (nodal J f) Y m| ≤ ε := by
+  let K := slopeEnergy ((Ioc (0:ℝ) 1).indicator (deriv f)) + 1/η
+  have hd : 0 < min 1 (ε/(2*√K+1)) := by positivity
+  filter_upwards [nodal_transfer_menu μ hf hη hη' hb hd] with J hj
+  intro m hm X Y A C H hx hy hxy ha hh
+  have hm' := zero_lt_one.trans_le hm
+  have h := hb (1/m) (1/m) (by positivity) (by
+    rw [← mul_div_assoc,mul_one,div_le_iff₀ hm',one_mul]
+    exact hη'.trans hm) le_rfl
+  exact unroot (integral_nonneg fun _ => oracle_nonneg _ _ _ _)
+    (integral_nonneg fun _ => oracle_nonneg _ _ _ _)
+    (mean_bound h hf.dens.toSignal hx ha hm') he (hj m hm X Y A C H hx hy hxy ha hh).2
+
+/-- Specialization to exact split fractions. -/
 theorem nodal_mean_transfer (μ : Measure Ω) [IsProbabilityMeasure μ]
     {f : ℝ → ℝ} (hf : H1Density f) (S : Finset ℝ) (hne : S.Nonempty)
     (hs : ∀ p ∈ S, p ∈ Ioo (0:ℝ) 1) {ε : ℝ} (he : 0 < ε) :
@@ -92,16 +117,6 @@ theorem nodal_mean_transfer (μ : Measure Ω) [IsProbabilityMeasure μ]
     have h := hb (1/η) (1/η) (by positivity) (by field_simp; exact le_rfl) le_rfl
     obtain ⟨t,_,_,ht,h₁,_⟩ := h.split 0 1 le_rfl zero_lt_one le_rfl
     linarith
-  let K := slopeEnergy ((Ioc (0:ℝ) 1).indicator (deriv f)) + 1/η
-  have hd : 0 < min 1 (ε/(2*√K+1)) := by positivity
-  filter_upwards [nodal_transfer μ hf S hne hs hd] with J hj
-  intro m hm X Y A C H hx hy hxy ha hh
-  have hm' := zero_lt_one.trans_le hm
-  have h := hb (1/m) (1/m) (by positivity) (by
-    rw [← mul_div_assoc,mul_one,div_le_iff₀ hm',one_mul]
-    exact hη'.trans hm) le_rfl
-  exact unroot (integral_nonneg fun _ => oracle_nonneg _ _ _ _)
-    (integral_nonneg fun _ => oracle_nonneg _ _ _ _)
-    (mean_bound h hf.dens.toSignal hx ha hm') he (hj m hm X Y A C H hx hy hxy ha hh).2
+  exact nodal_mean_menu μ hf hη hη' hb he
 
 end OracleCount.HaarRisk

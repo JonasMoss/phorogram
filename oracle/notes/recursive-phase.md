@@ -9,9 +9,10 @@
 on a random field with measure-preserving child restrictions. This includes uniform convergence to a continuous profile in the lattice case.
 Lean also verifies the deterministic tree and perturbation bounds
 in Section 2, the Gaussian maximal inequality and the uniform nodal
-approximation in Section 3. The Brownian instance of the recursion,
-construction of the coupled processes, empirical coupling, localization
-and almost sure convergence remain
+approximation in Section 3. Section 4 now includes a Lean proof of
+localization under explicit field and coupling hypotheses. Construction
+of the Brownian instance and the coupled processes, the empirical
+coupling, the final integral limit and almost sure convergence remain
 on paper. The risk is integrated squared
 error with empirical heights and exact split fractions. Rounding and fitted
 pilots require separate arguments.
@@ -331,7 +332,8 @@ block infima. To see the latter, distribute an arbitrary positive
 error budget equally among the finitely many blocks and graft their
 near-minimizers. This requires neither attainment nor independence.
 
-For a fixed layout the square root of its optimum is $\|v\|_\infty/\sqrt m$-Lipschitz
+One proof on paper uses Gaussian concentration. For a fixed layout
+the square root of its optimum is $\|v\|_\infty/\sqrt m$-Lipschitz
 under Cameron–Martin shifts by Bessel's inequality for the normalized
 leaf indicators, applied after multiplying the shift by v.
 Apply Gaussian Poincaré first
@@ -385,6 +387,90 @@ step formula now has zero limiting error. Send the approximation index
 to infinity in (4) and the integral estimate, then let $\rho\downarrow0$
 and $L\uparrow\infty$. This proves (1), including densities with zeros.
 No uniform choice of frontier over all approximations is needed.
+
+### What the Lean localization theorem says
+
+Fix a legal tree T. In every terminal block, allow a fresh optimization
+over **all** finite legal continuations. Write $V_{m,T}$ for the sum
+of these block optima and $V_m$ for the optimum with no prescribed
+splits. [blockValue_extensions](../lean/HaarRisk/BlockOracle.lean)
+proves that the sum is exactly the infimum over trees extending T.
+
+For any fixed $a>0$, [h1_macro_regret](../lean/HaarRisk/MacroRisk.lean)
+gives a single integrable envelope $E_m$ with $EE_m\to0$ such that
+$$
+ 0\le V_{m,T}-V_m\le E_m
+ \qquad\text{for every legal T with minimum terminal width at least }a .
+$$
+The inequality holds pointwise. It covers a sample-dependent initial
+tree, including a choice that maximizes the regret in this class.
+For example, in a dictionary with cuts at 40% and 60%, one can fix
+the first three generations before observing the sample, or let the
+sample select their orientations. Every such tree has minimum width
+at least $0.4^3$. The result compares these choices **within the same
+dictionary**, with full optimization below the prescribed cuts. It
+gives no analogous guarantee for greedy continuation, a width floor
+shrinking with m, or a starting partition at arbitrary locations.
+
+**Why this works.** For the homogeneous model, a fixed initial shape
+costs $o(1)$ extra in mean by [commit_regret](../lean/HaarRisk/ProfileL1.lean).
+Each legal child shift preserves the limiting profile, so forcing one
+split loses $o(1)$ in expectation. Induction extends this to a fixed
+shape using just the child marginal laws. This also works for Haar
+even if the leading term oscillates.
+
+For varying coefficients we need a bound on the cost of selecting
+among different layouts. Lean proves this via a variance argument.
+Let $Y_x$ be the random homogeneous optimum, $g(x)=EY_x$, $q=1-p$,
+and $U_x$ the cost when the split at p is forced. Since
+$0\le Y_x\le U_x$, uncorrelated child optima at one legal split give
+$$
+ \operatorname{Var}Y_x\le
+ p^2\operatorname{Var}Y_{x+\log p}
+ +q^2\operatorname{Var}Y_{x+\log q}
+ +(EU_x)^2-g(x)^2 .
+$$
+The final difference tends to zero by profile invariance. A fourth
+moment for the unit noise gives a [bounded second moment](../lean/HaarRisk/SplitMoment.lean)
+for $Y_x$ on the positive tail. Since $p^2+q^2<1$, the variance tends
+to zero by [self_average](../lean/HaarRisk/SelfAverage.lean). Thus the
+homogeneous optimum tracks its profile in mean absolute error. No
+independence of competing layouts is needed.
+
+[HomogeneousBlock](../lean/HaarRisk/HomogeneousBlock.lean) matches
+the shape recursion to the exact interval-tree objective.
+[LocalProfile](../lean/HaarRisk/LocalProfile.lean) transfers the limit
+on each homogeneous block, including separate proofs for flat signals
+and silent noise. For a fixed coarse width, [adaptive_lower](../lean/HaarRisk/LayoutLower.lean)
+sums the good-block errors over a finite family of possible frontiers.
+[layout_upper](../lean/HaarRisk/LayoutUpper.lean) refines a prescribed
+layout until each block straddling a coefficient change is short.
+Together they prove [piecewise_localization](../lean/HaarRisk/PiecewiseLimit.lean),
+including the mean expansion with the additive target specified by
+the piecewise coefficients.
+
+For general $H^1$, [prefix_menu](../lean/HaarRisk/PrefixMenu.lean)
+restricts each prescribed internal node to its required cut, leaving
+all choices below the terminal blocks free. This still permits early
+stopping. [prefix_recovery](../lean/HaarRisk/PrefixRecovery.lean)
+bounds its benefit by refining long leaves. Apply the nodal approximation
+to both the restricted and unrestricted menus. For a fixed mesh their
+limiting means agree by the piecewise argument. The two approximation
+errors tend to zero as the mesh is refined. This proves vanishing regret
+without needing to identify the final integral for general f.
+
+**Hypotheses still to instantiate.** The homogeneous result only needs
+a split field with law-preserving child maps. For the general result,
+[FieldProfile](../lean/HaarRisk/PiecewiseLimit.lean) adds a fourth moment
+and uncorrelated sibling optima at one split. Lean derives the required
+profile from these data. [NodalCoupling](../lean/HaarRisk/MacroRisk.lean)
+requires Gaussian primitives for the signal and nodal approximations,
+the common-noise difference bound, and the [piecewise data](../lean/HaarRisk/Piecewise.lean)
+for those approximations. These include the normalized restriction maps
+on regular blocks, bounded coefficient energies and a bounded additive
+target with the stated local phase formula. The hypotheses do not assume
+convergence of the adaptive oracle. The concrete white-noise realization
+and transfer to the original empirical sample remain open in Lean.
 
 ## 5. Tracking the profile on a single sample sequence
 

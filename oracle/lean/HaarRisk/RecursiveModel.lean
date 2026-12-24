@@ -54,10 +54,10 @@ private theorem cost_nonneg (x : ℝ) (ω : Ω) (T : Shape S) : 0 ≤ F.cost x �
     exact add_nonneg (mul_nonneg (F.interior p).1.le (ih _ _))
       (mul_nonneg (sub_nonneg.mpr (F.interior p).2.le) (jh _ _))
 
-private theorem best_le (x : ℝ) (ω : Ω) (T : Shape S) : F.best x ω ≤ F.cost x ω T :=
+theorem best_le (x : ℝ) (ω : Ω) (T : Shape S) : F.best x ω ≤ F.cost x ω T :=
   ciInf_le ⟨0,forall_mem_range.mpr (F.cost_nonneg x ω)⟩ T
 
-private theorem best_nonneg (x : ℝ) (ω : Ω) : 0 ≤ F.best x ω :=
+theorem best_nonneg (x : ℝ) (ω : Ω) : 0 ≤ F.best x ω :=
   le_ciInf (F.cost_nonneg x ω)
 
 private theorem cost_meas (x : ℝ) (T : Shape S) : Measurable (fun ω => F.cost x ω T) := by
@@ -69,6 +69,21 @@ private theorem cost_meas (x : ℝ) (T : Shape S) : Measurable (fun ω => F.cost
     simp only [cost]
     exact (measurable_const.mul ((ih _).comp (F.leftLaw p).measurable)).add
       (measurable_const.mul ((jh _).comp (F.rightLaw p).measurable))
+
+theorem best_meas (x : ℝ) : Measurable (F.best x) := Measurable.iInf (F.cost_meas x)
+
+theorem best_split (x : ℝ) (p : S) (ω : Ω) :
+    F.best x ω ≤ p.val * F.best (x+log p.val) (F.left p ω) +
+      (1-p.val) * F.best (x+log (1-p.val)) (F.right p ω) := by
+  refine le_of_forall_pos_lt_add fun ε hε => ?_
+  obtain ⟨L,hl⟩ := exists_lt_of_ciInf_lt
+    (show F.best (x+log p.val) (F.left p ω) < _ from lt_add_of_pos_right _ hε)
+  obtain ⟨R,hr⟩ := exists_lt_of_ciInf_lt
+    (show F.best (x+log (1-p.val)) (F.right p ω) < _ from lt_add_of_pos_right _ hε)
+  refine (F.best_le x ω (.fork p L R)).trans_lt ?_
+  rw [cost]
+  linarith only [mul_lt_mul_of_pos_left hl (F.interior p).1,
+    mul_lt_mul_of_pos_left hr (sub_pos.mpr (F.interior p).2)]
 
 variable [IsProbabilityMeasure μ]
 
@@ -128,17 +143,13 @@ private theorem risk_split (x : ℝ) (p : S) :
     ← integral_add (il.const_mul _) (ir.const_mul _)]
   refine integral_mono (F.best_int x) ((il.const_mul _).add (ir.const_mul _)) (fun ω => ?_)
   simp only [Function.comp_apply]
-  refine le_of_forall_pos_lt_add fun ε hε => ?_
-  obtain ⟨L,hl⟩ := exists_lt_of_ciInf_lt
-    (show F.best (x+log p.val) (F.left p ω) < _ from lt_add_of_pos_right _ hε)
-  obtain ⟨R,hr⟩ := exists_lt_of_ciInf_lt
-    (show F.best (x+log (1-p.val)) (F.right p ω) < _ from lt_add_of_pos_right _ hε)
-  refine (F.best_le x ω (.fork p L R)).trans_lt ?_
-  rw [cost]
-  linarith only [mul_lt_mul_of_pos_left hl (F.interior p).1,
-    mul_lt_mul_of_pos_left hr (sub_pos.mpr (F.interior p).2)]
+  exact F.best_split x p ω
 
-theorem delay (hS : S.Nonempty) : DelayLaw (logSteps S) F.risk := by
+omit [IsProbabilityMeasure μ] in
+include F in
+theorem delay_of_split (hS : S.Nonempty) (g : ℝ → ℝ)
+    (hs : ∀ x (p : S), g x ≤ p.val * g (x+log p.val) +
+      (1-p.val)*g (x+log (1-p.val))) : DelayLaw (logSteps S) g := by
   obtain ⟨q,hq⟩ := hS
   refine ⟨⟨-log q,q,hq,Or.inl rfl⟩,?_,?_⟩
   · rintro a ⟨p,hp,h|h⟩
@@ -150,11 +161,14 @@ theorem delay (hS : S.Nonempty) : DelayLaw (logSteps S) F.risk := by
   · rintro a ⟨p,hp,h|h⟩
     · refine ⟨-log (1-p),⟨p,hp,Or.inr rfl⟩,p,F.interior ⟨p,hp⟩,fun x => ?_⟩
       rw [h,sub_neg_eq_add,sub_neg_eq_add]
-      exact F.risk_split x ⟨p,hp⟩
+      exact hs x ⟨p,hp⟩
     · have h' : p ∈ Ioo (0:ℝ) 1 := F.interior ⟨p,hp⟩
       refine ⟨-log p,⟨p,hp,Or.inl rfl⟩,1-p,⟨by linarith [h'.2],by linarith [h'.1]⟩,fun x => ?_⟩
       rw [h,sub_neg_eq_add,sub_neg_eq_add,sub_sub_cancel,add_comm ((1-p)*_)]
-      exact F.risk_split x ⟨p,hp⟩
+      exact hs x ⟨p,hp⟩
+
+theorem delay (hS : S.Nonempty) : DelayLaw (logSteps S) F.risk :=
+  F.delay_of_split hS F.risk F.risk_split
 
 theorem dense_limit (hS : S.Nonempty)
     (ha : Dense (AddSubgroup.closure (logSteps S) : Set ℝ)) :
