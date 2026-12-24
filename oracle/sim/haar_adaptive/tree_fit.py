@@ -3,11 +3,12 @@ from functools import lru_cache
 import numpy as np
 
 
-def spline_cdf(x, grid):
-    """Least-squares CV over linear spline spaces of 1, 2, 4 and 8 intervals."""
+def spline_cdf(x, grid, *, wide=False):
+    """Least-squares CV over linear spline spaces of 1, 2, 4 and 8 intervals, optionally 16 and 32."""
     best = np.inf
     n = len(x)
-    for j in (1, 2, 4, 8):
+    sizes = (1, 2, 4, 8, 16, 32) if wide else (1, 2, 4, 8)
+    for j in sizes:
         b = np.maximum(1-np.abs(x[:, None]*j-np.arange(j+1)), 0.)
         gram = (np.diag([2]+[4]*(j-1)+[2]) + np.eye(j+1,k=1)+np.eye(j+1,k=-1))/(6*j)
         a = b @ np.linalg.inv(gram)
@@ -22,9 +23,10 @@ def spline_cdf(x, grid):
     return q
 
 
-def fit(sample, *, grid=64, tenths=(3,5,7), method="Optimal", pilot=None):
+def fit(sample, *, grid=64, tenths=(3,5,7), method="Optimal", pilot=None, wide=False):
     """Return bin edges and empirical heights. Optional pilot is its primitive on the grid.
 
+    wide=True extends the built-in spline CV search to 16 and 32 intervals.
     Optimal tries all reachable trees. Prune grows one greedy tree then prunes.
     Stop requires positive immediate gain. Empty tenths allow all interior cuts.
     """
@@ -37,7 +39,7 @@ def fit(sample, *, grid=64, tenths=(3,5,7), method="Optimal", pilot=None):
         raise ValueError("Use integer tenths from 1 through 9")
     knots = np.arange(grid+1)/grid
     p = np.searchsorted(np.sort(x),knots,side="left")/len(x)
-    q = spline_cdf(x,grid) if pilot is None else np.asarray(pilot,dtype=float)
+    q = spline_cdf(x,grid,wide=wide) if pilot is None else np.asarray(pilot,dtype=float)
     if q.shape!=p.shape or not np.isfinite(q).all():
         raise ValueError("Invalid pilot primitive")
     eps = 2e-14

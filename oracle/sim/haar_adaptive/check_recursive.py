@@ -24,3 +24,25 @@ with tempfile.TemporaryDirectory() as tmp:
                         score=(h*h)@np.diff(edges)-2*h@np.diff(cdf[np.rint(edges*g).astype(int)])
                         np.testing.assert_allclose(score,z[i],atol=1e-11)
 print("All 189 reconstruction checks passed.")
+
+# Check pilot selection as well as reconstruction against the batch benchmark.
+from recursive import pilots
+
+with tempfile.TemporaryDirectory() as tmp:
+    evaluate = compile_fit(tmp)
+    for n,g in ((125,40),(500,64),(2000,102)):
+        x = np.vstack((rng.random(n),rng.beta(2,1,n),
+                       np.mod(rng.normal(.5,.03,n),1)))
+        F = np.linspace(0,1,g+1)**2
+        p,qs = pilots(x,g,F,np.zeros(1),0,np.zeros(1),np.ones(1))
+        for wide,tag in ((False,"SplineCV"),(True,"SplineWide")):
+            z = evaluate(p,qs[tag],F,"Triple","Optimal")
+            for row,sample in enumerate(x):
+                q = qs[tag][row]
+                np.testing.assert_allclose(spline_cdf(sample,g,wide=wide),q,atol=1e-12)
+                edges,h = fit(sample,grid=g,wide=wide)
+                np.testing.assert_allclose(h@np.diff(edges),1.)
+                for i,cdf in enumerate((q,F)):
+                    score = (h*h)@np.diff(edges)-2*h@np.diff(cdf[np.rint(edges*g).astype(int)])
+                    np.testing.assert_allclose(score,z[row,i],atol=1e-11)
+print("All 18 pilot and tree comparisons passed.")

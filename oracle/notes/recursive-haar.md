@@ -116,3 +116,46 @@ fit needs only NumPy. From sim/haar_adaptive/ use
 The default spline pilot uses the same CV criterion. Supply a pilot primitive
 on the grid for other targets. The checker independently reconstructs 189 fits
 and compares objectives, truth loss, counts and mass normalization.
+
+## Does 30–50–70 hold up at other sample sizes?
+
+[Scaling experiment](../sim/haar_adaptive/scaling.py) · [Paired estimates and standard errors](../sim/haar_adaptive/scaling.csv)
+
+For each of the six laws and each sample size, use 1,000 independent draws
+and fit all three rules on each draw. Use optimal pruning for Haar, optimal
+tree search for 30–50–70 and unrestricted prefix optimization for Full.
+Grid sizes follow $64(n/500)^{1/3}$ rounded to the nearest integer. The
+middle setting reuses the original test samples. Its mean ISEs reproduce
+the earlier results within $10^{-14}$, including Full under the separate
+prefix implementation. The other two settings use fresh draws.
+
+Each entry is the equal-weight average of six within-law ratios of mean
+ISE. The numerator is 30–50–70 with the indicated target. Its denominator
+uses the same target. Wide CV adds 16 and 32 to the original resolutions.
+
+| n | Grid | Truth / Haar | Spline CV / Haar | Wide spline / Haar | Wide spline / Full | Wide cosine / Haar | Wide cosine / Full |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 125 | 40 | .603 | .769 | .795 | 1.008 | .823 | 1.007 |
+| 500 | 64 | .601 | .791 | .757 | 1.012 | .787 | 1.011 |
+| 2000 | 102 | .609 | .883 | .728 | 1.027 | .736 | 1.027 |
+
+With either wide pilot, the tree had lower mean ISE than Haar on every law
+at all three sizes. Its average proximity to Full hides some differences.
+On Gentle at 2,000 observations the wide spline tree was 11.8% above Full.
+On Modes it was within one paired standard error of Full.
+
+**Pilot choice can reverse the comparison.** On Modes at 2,000 observations,
+extending the spline search reduced tree mean ISE from .07578 to .02698.
+The paired tree-minus-Haar difference changed from +.03075 (SE .00034)
+to −.00700 (SE .00014). The wider pilot also increased the tree's mean ISE
+on four other laws at that size. A ratio to Haar alone cannot select a pilot.
+These are exploratory comparisons. Grid resolution varies with n and the
+experiment gives no asymptotic efficiency or computational speed guarantee.
+
+Run from oracle/ with
+
+    OPENBLAS_NUM_THREADS=1 python sim/haar_adaptive/scaling.py
+
+Use the wider spline search in the NumPy estimator with
+
+    edges, heights = fit(x, grid=102, wide=True)
