@@ -236,10 +236,10 @@ private theorem tot_inc {δ : ℝ} {W W' : ℕ → ℝ} {m : ℕ} {π : Finset �
   rw [cst, cst, slp, slp, show W (hi π x) - W (lo π x) = W' (hi π x) - W' (lo π x) by linarith]
 
 /-- A finite sequence, continued by zeros. -/
-private def pad {m : ℕ} (v : Fin m → ℝ) (l : ℕ) : ℝ := if hl : l < m then v ⟨l, hl⟩ else 0
+def pad {m : ℕ} (v : Fin m → ℝ) (l : ℕ) : ℝ := if hl : l < m then v ⟨l, hl⟩ else 0
 
 /-- The normalized increments over the cells of a mesh are independent and standard normal. -/
-private theorem cells_law (hX : GaussianClock μ X A') (hA : ∀ t ∈ Icc 0 h, A' t = t) {δ : ℝ}
+theorem cells_law (hX : GaussianClock μ X A') (hA : ∀ t ∈ Icc 0 h, A' t = t) {δ : ℝ}
     (hδ : 0 < δ) {m : ℕ} (hm : m*δ ≤ h) :
     μ.map (fun ω (l : Fin m) => (√δ)⁻¹ * (X (((l:ℕ)+1)*δ) ω - X ((l:ℕ)*δ) ω)) =
       Measure.pi fun _ => gaussianReal 0 1 := by

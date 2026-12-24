@@ -151,7 +151,7 @@ theorem shape_count (hS : S.Nonempty) (s : Finset (Shape S)) (N : ℕ) :
 
 /-! ### The cost of a tree -/
 
-private theorem listCost_append (B : ℝ → ℝ) (e m a : ℝ) (l r : List ℝ) :
+theorem listCost_append (B : ℝ → ℝ) (e m a : ℝ) (l r : List ℝ) :
     listCost B e a (l ++ m :: r) = listCost B m a l + listCost B e m r := by
   induction l generalizing a with
   | nil => rfl
@@ -194,7 +194,7 @@ private theorem cost_knots (hs : ∀ p ∈ S, p ∈ Ioo (0:ℝ) 1) {h : ℝ} (hh
     ring
 
 /-- √h w(t/h) is a Brownian motion on [0,h]. -/
-private theorem scaled_clock {h : ℝ} (hh : 0 < h) :
+theorem scaled_clock {h : ℝ} (hh : 0 < h) :
     GaussianClock pathLaw (fun t w => √h * w (t/h)) (fun t => h * whiteEnd (t/h)) := by
   refine ⟨(path_clock.gaussian.comp_right (· / h)).smul fun _ => √h,
     fun t => measurable_const.mul (measurable_pi_apply _), fun t => ?_, fun s t => ?_⟩
@@ -206,6 +206,31 @@ private theorem scaled_clock {h : ℝ} (hh : 0 < h) :
 
 variable {κ K : ℝ}
 
+/-- The risk at scale x is the mean least cost of a tree on [0,exp x] for a Brownian motion. -/
+theorem risk_eq (hs : ∀ p ∈ S, p ∈ Ioo (0:ℝ) 1) (x : ℝ) :
+    ∫ w, ⨅ T : Shape S, listCost (fun t => √(exp x) * w (t/exp x)) (exp x) 0 (knots T 0 (exp x))
+      ∂pathLaw = exp x * (whiteField hs).risk x := by
+  have hh := exp_pos x
+  have hp := path_zoom (l := 0) (r := 1) le_rfl zero_lt_one le_rfl
+  have h2 : ∫ w, (whiteField hs).best x (zoom 1 0 1 w) ∂pathLaw = (whiteField hs).risk x := by
+    have := (whiteField hs).best_meas x
+    rw [← integral_map (φ := zoom 1 0 1) (f := (whiteField hs).best x)
+      hp.measurable.aemeasurable this.aestronglyMeasurable, hp.map_eq]
+    rfl
+  have h3 (w : ℝ → ℝ) : ⨅ T : Shape S, listCost (fun t => √(exp x) * w (t/exp x)) (exp x) 0
+      (knots T 0 (exp x)) = exp x * (whiteField hs).best x (zoom 1 0 1 w) := by
+    rw [SplitField.best, Real.mul_iInf_of_nonneg hh.le]
+    refine iInf_congr fun T => ?_
+    have := cost_knots hs hh w T le_rfl hh le_rfl
+    rw [sub_zero, log_exp, zero_div, div_self hh.ne'] at this
+    exact this.symm
+  simp only [h3]
+  rw [integral_const_mul, h2]
+
+/-- The clock of √h w(t/h) on [0,h]. -/
+theorem scaled_end {h : ℝ} (hh : 0 < h) : ∀ t ∈ Icc 0 h, h * whiteEnd (t/h) = t := fun t ht => by
+  rw [whiteEnd_eq ⟨div_nonneg ht.1 hh.le, (div_le_one hh).2 ht.2⟩, mul_div_cancel₀ _ hh.ne']
+
 /-- The risk of the recursive oracle in the white noise model at every scale. -/
 theorem risk_gap (hm : MeshGap κ K) (hS : S.Nonempty) (hs : ∀ p ∈ S, p ∈ Ioo (0:ℝ) 1) {x : ℝ}
     (hx : 0 ≤ x) :
@@ -213,30 +238,15 @@ theorem risk_gap (hm : MeshGap κ K) (hS : S.Nonempty) (hs : ∀ p ∈ S, p ∈ 
   have hh := exp_pos x
   have hq : (1:ℝ) ≤ S.card := Nat.one_le_cast.2 hS.card_pos
   have h1 := family_gap (T := fun T : Shape S => knots T 0 (exp x)) hm (scaled_clock hh)
-    (fun t ht => ?_) (one_le_exp hx) (show 1 ≤ 4*(S.card:ℝ) by linarith)
+    (scaled_end hh) (one_le_exp hx) (show 1 ≤ 4*(S.card:ℝ) by linarith)
     (fun T => (knots_sorted hs T hh).1) (fun T => (knots_sorted hs T hh).2)
     (fun s N => by simpa only [knots_length] using shape_count hS s N)
-  · have hp := path_zoom (l := 0) (r := 1) le_rfl zero_lt_one le_rfl
-    have h2 : ∫ w, (whiteField hs).best x (zoom 1 0 1 w) ∂pathLaw = (whiteField hs).risk x := by
-      have := (whiteField hs).best_meas x
-      rw [← integral_map (φ := zoom 1 0 1) (f := (whiteField hs).best x)
-        hp.measurable.aemeasurable this.aestronglyMeasurable, hp.map_eq]
-      rfl
-    have h3 (w : ℝ → ℝ) : ⨅ T : Shape S, listCost (fun t => √(exp x) * w (t/exp x)) (exp x) 0
-        (knots T 0 (exp x)) = exp x * (whiteField hs).best x (zoom 1 0 1 w) := by
-      rw [SplitField.best, Real.mul_iInf_of_nonneg hh.le]
-      refine iInf_congr fun T => ?_
-      have := cost_knots hs hh w T le_rfl hh le_rfl
-      rw [sub_zero, log_exp, zero_div, div_self hh.ne'] at this
-      exact this.symm
-    simp only [h3] at h1
-    rw [integral_const_mul, h2] at h1
-    have h4 : exp (-x) * exp x = 1 := by rw [← exp_add]; simp
-    have h5 := mul_le_mul_of_nonneg_left h1 (exp_pos (-x)).le
-    rw [← mul_assoc, h4, one_mul] at h5
-    refine le_trans (le_of_eq ?_) h5
-    linear_combination (-(sharpC + κ/16/(S.card:ℝ)^2)) * h4
-  · rw [whiteEnd_eq ⟨div_nonneg ht.1 hh.le, (div_le_one hh).2 ht.2⟩, mul_div_cancel₀ _ hh.ne']
+  rw [risk_eq hs] at h1
+  have h4 : exp (-x) * exp x = 1 := by rw [← exp_add]; simp
+  have h5 := mul_le_mul_of_nonneg_left h1 (exp_pos (-x)).le
+  rw [← mul_assoc, h4, one_mul] at h5
+  refine le_trans (le_of_eq ?_) h5
+  linear_combination (-(sharpC + κ/16/(S.card:ℝ)^2)) * h4
 
 /-- Every limiting profile of the recursive oracle lies above the free constant. -/
 theorem field_gap (hm : MeshGap κ K) {hs : ∀ p ∈ S, p ∈ Ioo (0:ℝ) 1} {P : ℝ → ℝ}
