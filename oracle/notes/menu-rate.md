@@ -204,7 +204,7 @@ In the unit model, with [check.py](../sim/menu_rate/check.py):
 
 ## 7. What is left
 
-1. **All finite menus.** Part 3 should hold for every finite dense menu with $\rho_S$ the limit of $1/h$ times the squared radius of the set of $Q_T$ with $b(T)\le(P_0+\epsilon)h$, first $h\to\infty$, then $\epsilon\to0$. The upper bound on the gain in Lemma 7 works for every menu. The lower bound needs enough trees that are optimal exactly, or almost, on blocks of a fixed length. If $\rho_S=0$ the gain is $o(\sqrt r)$.
+1. **All finite menus.** An earlier version conjectured that part 3 holds for every finite dense menu, with $\rho_S$ the limit of $1/h$ times the squared radius of the set of $Q_T$ with $b(T)\le(P_0+\epsilon)h$, first $h\to\infty$, then $\epsilon\to0$. This is only an upper bound on the gain. [menu-arithmetic.md](menu-arithmetic.md) shows that halving with 25–75 attains it and that halving with 40–60 gains only $r$ times a power of $\log\frac1r$.
 2. Mirror images are not needed for exact ties. Cutting by $p$ and then both pieces by $q$ gives the same lengths as $q$ first and then $p$, in another order. Whether optimal trees contain such nodes with positive density depends on the menu. A dynamic program run by a referee found them clearly for 35 with 45 and for 30 with 40, and only rarely for 40 with 50. The script is not in the repository.
 3. Equality in Lemma 8.
 4. Infinite menus. If all fractions in $[\eta,1-\eta]$, $\eta\le\frac13$, are allowed, trees can make the shifted grids of small-rate.md up to a bounded number of bins per block. Then the sharp constant should be the one for all partitions.
