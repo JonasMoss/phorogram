@@ -1,0 +1,23 @@
+import Halving
+#print axioms OracleCount.Halving.linear_no_limit
+#print axioms OracleCount.Halving.half_add_no_limit
+#print axioms OracleCount.Halving.linear_density
+#print axioms OracleCount.Halving.profile_gap
+#print axioms OracleCount.Halving.profile_near
+#print axioms OracleCount.Halving.risk_step
+#print axioms OracleCount.Halving.cert_lo
+#print axioms OracleCount.Halving.cert_up
+#print axioms OracleCount.Halving.mg_lo
+#print axioms OracleCount.Halving.mg_up
+#print axioms OracleCount.Halving.gain_law
+#print axioms OracleCount.Halving.risk_gain
+#print axioms OracleCount.Halving.Lo.step
+#print axioms OracleCount.Halving.Up.step
+#print axioms OracleCount.Halving.fin_lo
+#print axioms OracleCount.Halving.fin_up
+#print axioms OracleCount.Halving.chi_inc
+#print axioms OracleCount.Halving.tabLo_spec
+#print axioms OracleCount.Halving.tabUp_spec
+#print axioms OracleCount.Halving.phase_linear
+#print axioms OracleCount.Halving.phase_const
+#print axioms OracleCount.Halving.bounded_const

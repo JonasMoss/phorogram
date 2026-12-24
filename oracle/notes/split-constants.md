@@ -1,6 +1,6 @@
 # What a fixed set of split fractions costs
 
-*By an AI agent. The proofs in sections 2 and 3 are on paper, with a computed bound in section 3. They are not in Lean. Section 4 is a simulation. One referee, also an AI agent, has checked the note ([report](../reviews/split-constants-referee.md)). It found two wrong statements, about the fraction $(3-\sqrt5)/2$ and about oscillation for every $f$. Both are corrected, and its other points are included. No human has checked them. The limit theorem behind it is in Lean: `empirical_profile`, `empirical_dense_limit` and `empirical_shared_gap` in [EmpiricalUnconditional.lean](../lean/HaarRisk/EmpiricalUnconditional.lean).* Code and output: [sim/splitconst](../sim/splitconst/README.md).
+*By an AI agent. That the halving profile is not constant, and Corollary 4, are in Lean ([Halving](../lean/Halving.lean)), with Proposition 1 for $p=\frac12$. The rest of sections 2 and 3 is on paper, including the sharper numbers of Theorem 3. Section 4 is a simulation. One referee, also an AI agent, has checked the note ([report](../reviews/split-constants-referee.md)). It found two wrong statements, about the fraction $(3-\sqrt5)/2$ and about oscillation for every $f$. Both are corrected, and its other points are included. No human has checked them. The limit theorem behind it is in Lean: `empirical_profile`, `empirical_dense_limit` and `empirical_shared_gap` in [EmpiricalUnconditional.lean](../lean/HaarRisk/EmpiricalUnconditional.lean).* Code and output: [sim/splitconst](../sim/splitconst/README.md).
 
 ## 1. Setting and results
 
@@ -30,7 +30,7 @@ In brackets is a range in units of the last digit, with a judgement on the extra
 * The price of few fractions is large in the limit. Halving more than triples the leading risk, and 40–60 doubles it.
 * For $q$ equally spaced fractions $C_S-C$ is about $0.5/q$ in the range computed. So a loss of 10 percent takes about 30 fractions.
 * With one fraction the oracle does not gain from an uneven cut. With two, the exact place hardly matters between 30–70 and 40–60.
-* For some densities, such as $f=\frac12+x$, the scaled risk of the halving oracle oscillates forever in $\log n$. For others it converges (section 3, proved with a computed bound).
+* For every linear density that is not uniform, such as $f=\frac12+x$, the scaled risk of the halving oracle oscillates forever in $\log n$ (section 3, in Lean). For some other densities it converges.
 
 ## 2. One fraction: a recursion for the law
 
@@ -74,15 +74,25 @@ $$P(\log5.12)\in[0.719670,\,0.719738],\qquad P(\log7.24)\in[0.723734,\,0.723808]
 
 The program uses integers only. Masses are multiples of $2^{-80}$, products are exact, and the mass lost in cutting back goes to the safe side. The law of $\chi^2_1$ comes from its Taylor series with 256 bits and an explicit margin. This takes a minute. The coarse grid $\delta=\frac1{500}$ takes a second and already gives $P(\log5.12)<0.7209<0.7221<P(\log7.24)$, so that $P$ is not constant. An earlier version used floating point. The method and most of the code are the referee's.
 
-**Corollary 4 (no limit).** Let $f(x)=\frac12+x$ on $[0,1]$. For the oracle that may only halve, $n^{2/3}\,\mathbb EL_n^*$ has no limit. It approaches a nonconstant function of $\log n$ with period $3\log2$: the risk pattern repeats when $n$ grows by a factor of 8.
+**In Lean** (`profile_gap`). $P(\frac13\log16)\le0.7214$ and $P(\frac13\log48)\ge0.7227$. The proof is the one above with less computation. The choice $\frac{h^3}{16}\in\{1,3\}$ fits the grid $\delta=\frac1{512}$ at all levels, so the bias is not rounded. Three and four levels are enough. The sum of the $D(2^kh)$ is bounded by hand, with $\mathbb E(\chi^2_1-24)^+\le2.5\cdot10^{-4}$. The table of the $\chi^2_1$ law uses that its distribution function $F$ satisfies
+$$\sqrt{\tfrac2\pi}\,(\sqrt t-\sqrt s)\,e^{-t/2}\le F(t)-F(s)\le\sqrt{\tfrac2\pi}\,(\sqrt t-\sqrt s)\,e^{-s/2},\qquad s\le t .$$
+The kernel of Lean runs the recursion on lists of natural numbers in about 8 seconds. No compiled code is trusted.
 
-*Proof.* By (1) it is $R(\frac13\log n)+o(1)$ with $R(\theta)=\int_{1/2}^{3/2}u^{2/3}P(\theta-\frac13\log u)\,du$. Let $c_k$ be the Fourier coefficients of $P$ and $\omega=2\pi/\log2$. Those of $R$ are
-$$c_k\int_{1/2}^{3/2}u^{2/3-ik\omega/3}du=c_k\,\frac{(\frac32)^{a}-(\frac12)^{a}}a,\qquad a=\tfrac53-\tfrac{ik\omega}3 .$$
-The two powers have different moduli, so the factor is never zero. By Theorem 3 some $c_k$ with $k\ne0$ is not zero. So $R$ is continuous, periodic and not constant. The steps of $\frac13\log n$ tend to zero, so $\frac13\log n$ comes arbitrarily close to every phase, infinitely often. $\square$
+**Corollary 4 (no limit).** Let $f(x)=\alpha+cx$ be a density on $[0,1]$ with $c\ne0$. For the oracle that may only halve, $n^{2/3}\,\mathbb EL_n^*$ has no limit (`linear_no_limit`). It approaches a nonconstant function of $\log n$ with period $3\log2$: the risk pattern repeats when $n$ grows by a factor of 8.
+
+*Proof.* Write $\beta=\alpha+c$. By (1) the scaled risk is $R(\frac13\log n)+o(1)$ with
+$$R(\theta)=|c|^{2/3}\int_0^1f^{2/3}\,P\bigl(\theta+\tfrac13\log\tfrac{c^2}f\bigr)dx .$$
+$R$ is continuous with period $\log2$, and $\frac13\log n$ comes arbitrarily close to every phase, infinitely often. So a limit would make $R$ constant. Let $w(u)=u^{2/3}P(-\frac13\log u)$. With $s=e^{-3\theta}/c^2$ and $u=sf(x)$ a constant $R$ means
+$$\int_{s\alpha}^{s\beta}w(u)\,du=k\,s^{5/3}\qquad\text{for all }s>0 .$$
+Take the derivative in $s$ and divide by $s^{2/3}$. With $\sigma=-\frac13\log s$,
+$$\beta^{5/3}P(\sigma-\tfrac13\log\beta)-\alpha^{5/3}P(\sigma-\tfrac13\log\alpha)=\tfrac53k\qquad\text{for all }\sigma .$$
+Here $\alpha,\beta\ge0$ and $\alpha\ne\beta$. Subtract the constant solution $p$ from $P$. If $\alpha<\beta$, then $\sup|P-p|\le(\alpha/\beta)^{5/3}\sup|P-p|$, so $P=p$. The case $\alpha>\beta$ is the same. This contradicts Theorem 3. $\square$
+
+So the limit theorem for a constant $C_S$ needs a condition on $S$. The dense group cannot simply be left out.
 
 **How it depends on $f$.** By (1) the limit behaviour is that of $R(\theta)=\int_0^1(f|f'|)^{2/3}P\bigl(\theta+\frac13\log\frac{f'^2}f\bigr)dx$. Two extremes, both found by the referee:
 
-* For $f=c(a+bx)^2$ with $a,b>0$ the ratio $f'^2/f$ is constant. So $R$ is a multiple of a shifted $P$, and the oscillation has its largest relative size, $\pm0.28$ percent. Here "no limit" follows from Theorem 3 without Fourier coefficients.
+* For $f=c(a+bx)^2$ with $a,b>0$ the ratio $f'^2/f$ is constant. So $R$ is a multiple of a shifted $P$, and the oscillation has its largest relative size, $\pm0.28$ percent.
 * For $f=c(1-bx)^{-1/4}$ with $b=1-2^{-4/3}$ the risk converges. Here $f'=\lambda f^5$ for a constant $\lambda$, so $(f|f'|)^{2/3}dx=\lambda^{-1/3}\,d\log f$, and the phase is $3\log f$ plus a constant. As $\frac{f(1)}{f(0)}=2^{1/3}$, the phase runs over exactly one period with uniform weight, and $R$ is constant.
 
 So the oscillation is not a property of every density. It is also tiny. For $f=\frac12+x$ it is $\pm0.19$ percent of the risk.
@@ -114,6 +124,5 @@ A mesh of two to four cells per unit hides most of the loss. Gentle has about 8 
 ## 5. Open
 
 * **The rate in $q$.** [split-rate.md](split-rate.md) proves $C_S-C\ge\kappa q^{-2}$ for every $S$, and $C_S-C\le K(\log q)^5q^{-1/2}$ for equally spaced fractions. Both are in Lean (`fraction_price` and `equal_price` in [CountGap](../lean/CountGap.lean)). The simulation suggests an order near $q^{-1}$ for equally spaced fractions. The local exponents between neighbouring rows from 5 to 31 are $0.98,0.85,0.84,0.82,0.86$, so another power below 1 is possible. Better menus of $q$ fractions were not searched for.
-* **Theorem 3 in Lean.** The recursion (2) on a finite grid is a finite computation, and the grid $\frac1{500}$ is enough.
 * **$\frac12$ is the best single fraction.** Only numerical.
 * **Patterns with several pieces** in place of one cut, as in generalized Kakutani splitting. Proposition 1 extends: a cut into $k$ pieces costs $\chi^2_{k-1}$. So a single pattern can be computed without simulation too.

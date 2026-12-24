@@ -235,3 +235,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "MenuStrict"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Halving"
+srcDir = "oracle/lean"
