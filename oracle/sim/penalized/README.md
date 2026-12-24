@@ -137,3 +137,56 @@ reason. At 125 all 100 wave samples used the regular fallback. These
 two rows cannot discriminate between penalties. In contrast at 4,096,
 $c=1$ improved the wave mean by 0.089 (paired SE 0.016) and worsened
 the rising mean by 0.024 (SE 0.003). There is no uniform winner here.
+
+## Replacing mandatory cuts by a width limit
+
+See the [width theorem](../../notes/relaxed-cuts.md) for the statistical
+argument. Build both executables, then run the following from this directory.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra width.cpp -o /tmp/width
+export WIDTH_SOLVER=/tmp/width
+export RANK_ONE=/tmp/rank_one
+python3 check_width.py
+python3 relax_study.py > relax.csv
+```
+
+Use `from relaxed import fit` and `edges, heights = fit(x, lam=1)`.
+The optional `pin=True` retains trend boundaries. TV is zero in both
+cases. The input convention is the same as above. The width solver uses
+long double arithmetic. Its recurrence optimizes globally in exact
+arithmetic, but it has no rounding certificate. [check_width.py](check_width.py)
+tests the output with exact rational scoring on 300 small exhaustive
+problems and checks heights on four more fits.
+
+The extra state in [width.cpp](width.cpp) is the bin entering a block.
+Fixing it fixes the difference between fitted and empirical mass at
+each subsequent knot in that block. The profile cost thus has a single
+free moment again. In cell coordinates write $v$ for a height in counts
+per cell. A piece from local coordinates $l$ to $r$ contributes
+$v(r-l)$ to the mass, $v(r-l)(l+r-q)$ to the moment and $v^2(r-l)$
+to the energy. The same lower-hull argument applies since any continuation
+adds a concave quadratic in the moment at fixed prefix mass.
+
+Charge the full energy of a crossing bin when it opens. At an exit,
+subtract the completed block's mean and slope terms. Any intervening
+complete blocks have constant height and zero residual. Keep the best
+path per exit bin and total count. The unfinished part's energy is
+already charged, so it must be included when computing the next
+block's moments. As a lower bound on a partial solution, refit a line
+on just the completed prefix of its current block. This can only
+decrease the final residual. For the last block a backward sweep shares
+suffix hulls across incoming bins. Crossing states can still cost much
+more than in the original pinned solver.
+
+[relax.csv](relax.csv) uses the same samples as [study.csv](study.csv).
+The two SE columns describe paired differences from the original.
+Guard columns count replacements by the regular reference, changed
+counts differing partitions between the two width variants, and crossed
+counts free fits omitting any original trend boundary (including cases
+where the number of trend blocks was reduced).
+
+Run `python3 width_sweep.py` for the [wave sensitivity study](width_sweep.csv).
+The factor multiplies $G/d$ before rounding and clipping. The coarser
+row also halves the trend count once when the original mandatory cells
+exhaust the cap and at least two blocks are available.
