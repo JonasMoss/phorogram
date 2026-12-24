@@ -6,6 +6,7 @@ public import HaarRisk.Dictionary
 public import HaarRisk.RationalRisk
 public import HaarRisk.RecursiveModel
 public import HaarRisk.RationalPhase
+public import HaarRisk.BridgeShift
 public import HaarRisk.Block
 public import HaarRisk.Band
 public import HaarRisk.Kakutani

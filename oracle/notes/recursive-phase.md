@@ -7,8 +7,10 @@
 
 **Status.** Lean verifies the convergence argument for a recursive model
 on a random field with measure-preserving child restrictions. This includes uniform convergence to a continuous profile in the lattice case.
-The Brownian instance, empirical transfer and almost sure result below
-are arguments on paper. They remain to be formalized. The risk is integrated squared
+Lean also verifies the deterministic tree and perturbation bounds
+in Section 2 and the refinement step of Section 3. The Brownian instance,
+probabilistic transfer, localization and almost sure convergence remain
+on paper. The risk is integrated squared
 error with empirical heights and exact split fractions. Rounding and fitted
 pilots require separate arguments.
 
@@ -117,7 +119,7 @@ $i=1$. Likewise $j=1$. This is **rational_dense** in Lean.
 
 ## 2. Empirical counts to Gaussian noise
 
-The rest of this note is on paper. Use the continuous representative of f.
+Use the continuous representative of f.
 For a signal u and noise coefficient v define the Gaussian objective
 $$
  R_m(T;u,v)=m^2\|u-\Pi_T u\|_2^2+
@@ -166,6 +168,39 @@ most $m/\eta$ noise terms of bounded mean before division by m. The same
 comparison applies to the restricted infima for small $\rho$. Thus the
 square-root comparisons also compare means by Cauchy–Schwarz. Send m to
 infinity and then $\rho$ to zero. It suffices to evaluate $EV_m(f,\sqrt f)$.
+
+### Deterministic results verified in Lean
+
+[treeCost](../lean/HaarRisk/TreeBias.lean) absorbs the noise scaling
+into a single primitive B, so the noise cost is $(B(r)-B(l))^2/(r-l)$.
+[empirical_fold](../lean/HaarRisk/EmpiricalFold.lean) takes
+$B=m(F_n-F)$ with left limits and proves the exact loss identity for
+every sample. The Gaussian choice would be $B(t)=W(v1_{[0,t)})/\sqrt m$.
+
+* [truncate_tree](../lean/HaarRisk/Truncate.lean) and **treeCost_short**
+  give one pruning that works for all noise primitives simultaneously.
+  [floorTrees_finite](../lean/HaarRisk/FiniteTrees.lean) proves finiteness
+  for any positive minimum width and locally finite cut menus.
+* [band_competes](../lean/HaarRisk/WidthBand.lean) first takes a minimum
+  over the finite class and then uses [refine_band](../lean/HaarRisk/Refine.lean).
+  For each primitive it gives one band-limited competitor against every
+  unrestricted tree. The entire extra charge beyond the derivative energy
+  is noise on a single family of disjoint leaves of widths in
+  $[\eta L/m,L/m]$. The expected bound for this random family still needs (3).
+* [empirical_transport](../lean/HaarRisk/OraclePerturb.lean) uses
+  [tree_perturb](../lean/HaarRisk/TreePerturb.lean) to compare the **unrestricted**
+  optima. For any B within $\epsilon$ of $m(F_n-F)$ uniformly on the unit
+  interval, and $\rho>0$ with $\eta\rho\le m$, Lean proves
+  $$
+  \left|\sqrt{m^2L_n^*}-\sqrt{\inf_T R_m(T;f,B)}\right|
+  \le \frac{2m\epsilon}{\eta\rho}+\rho\|f'\|_2 ,
+  $$
+  where here $R_m(T;f,B)$ uses the already scaled primitive. Thus a
+  supremum error e on the $\sqrt n$ scale enters as $\epsilon=e/\sqrt m$.
+* [oracle_bridge_shift](../lean/HaarRisk/BridgeShift.lean) bounds the
+  change in the unrestricted root optimum from adding $z F$ by
+  $|z|\|f\|_2$, with no width condition. Take $z=Z/\sqrt m$ for the
+  bridge correction. The construction and law of the coupling are separate.
 
 ## 3. Uniform approximation by simple coefficients
 
