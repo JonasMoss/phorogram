@@ -1,6 +1,6 @@
 # The histogram needs the slope, and the knot density is the slope
 
-*By an AI agent. The identity, Theorem 1 and the monotone part of Proposition 3 are verified in [Lean](../lean/SlopeRule.lean). Theorem 2, the counterexample and the limit in Proposition 3 are proofs on paper, not refereed. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
+*By an AI agent. The identity, Theorem 1, the counterexample to it without a cap, and Proposition 3 are verified in [Lean](../lean/SlopeRule.lean). Theorem 2 is a proof on paper, not refereed. The constants of section 3 are not part of what is verified. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
 
 **Question.** Can the knot density $a=(f'^2/(6f))^{1/3}$ help a rule without a pilot to reach the oracle's constant $C\approx0.22$?
 
@@ -37,6 +37,7 @@ $K_s$ is additive over bins, so a shortest path finds its minimum. The [intrinsi
 
 * *Compare with the condition $\|g-f\|=o(n^{-1/3})$ on a pilot $g$.* Here $g=\int\hat s$ may be much worse. The two conditions do not imply each other.
 * *Some bound on the bins is needed.* Let $f'=\alpha\ne0$ on a stretch of length $\eta_n\to0$, let $\hat s=0$ there and $\hat s=f'$ elsewhere. Then $\|\hat s-f'\|^2=\alpha^2\eta_n\to0$. By Jensen $K_{\hat s}$ does not grow when two bins inside the stretch are merged. So there is a minimizer with at most two edges inside, and one of its bins covers a third of the stretch. The loss is at least of order $\alpha^2\eta_n^3$, which is not $O(n^{-2/3})$ if $\eta_n\gg n^{-2/9}$.
+  In Lean (`cap_needed`) this is shown for $f(x)=2x$, $\hat s=0$ on $[0,\eta_n]$, $\hat s=2$ elsewhere, and for *every* near minimizer: on every sample in $[0,1)$, $K_{\hat s}(H)\le\inf K_{\hat s}+\tau$ gives $L(H)\ge\eta_n^3/48-\tau$ (`flat_loss`). To see this, merge all bins left of the one that contains $\eta_n$. The new $H'$ has a bin of length at least $\eta_n/2$, so $L(H')\ge\eta_n^3/24$, and $K_{\hat s}(H)=K_{\hat s}(H')+\|H-H'\|^2$. With $\eta_n=n^{-1/9}$ the scaled loss tends to infinity, though $\|\hat s-f'\|^2=4\eta_n\to0$.
 * *In terms of the knot density.* If $\hat q$, $\hat f$ and a sign $\hat\sigma$ are such that $\hat\sigma(6\hat f\hat q^3)^{1/2}\to f'$ in $L^2$, the theorem applies.
 
 **One rule for every $f$, with a pilot of the wrong rate.** $\phi_k=\sqrt2\cos\pi kx$, $c_k=\int f\phi_k$, and $u_k$ is the U-statistic for $c_k^2$. Let $m=\lfloor n^{1/9}\rfloor$, $M=\lfloor n^{3/8}\rfloor$, $\hat s=(P_mdF_n)'$ and
@@ -69,6 +70,8 @@ Let $\hat s=\sigma f'$ and let $H_\sigma$ minimize $K_{\sigma f'}$ over a fixed 
 > **Proposition 3.** On every sample $L(H_\sigma)$ is nonincreasing in $\sigma$ for $\sigma\le1$ and nondecreasing for $\sigma\ge1$. If $f'>0$ and the set contains the partition of the greatest convex minorant of $F_n$ and has edges at points of the graph of $F_n$, then for large $\sigma$ the minimizer $H_\sigma$ is the slope of that minorant, the Grenander estimator.
 
 *Proof.* By (2) $K_{\sigma f'}=L-2(\sigma-1)\int G_Hf'$ up to a constant. Add the two optimality inequalities for $1\le\sigma<\sigma'$: $\int G_Hf'$ is not smaller at $\sigma'$. Put this into the one at $\sigma$: $L$ is not smaller at $\sigma'$. For $\sigma\le1$ the same. For large $\sigma$ the largest $\int G_Hf'$ decides, that is the least $\int F_Hf'$ with $F_H=\int_0^\cdot H$. $F_H$ is a polygon with vertices on the graph of $F_n$, so it is nowhere below the minorant. $\square$
+
+**In Lean.** `slope_steep` and `slope_flat` are the first sentence. `steep_limit` is the second, for the histograms with edges in any finite set that contains $0$, $1$ and the sample: a histogram whose integral is the greatest convex minorant exists, every minimizer equals it for $\sigma\ge\sigma_0$, and for $\sigma\ge1$ no minimizer has a larger loss than it. $f'>0$ is needed almost everywhere only. $\sigma_0$ depends on the sample. Bins are closed on the left, so for decreasing $f$ and the concave majorant one has to reflect the interval. That case is not in Lean.
 
 So on a monotone stretch **the taut string is this rule with the right sign and an infinite slope**, and its constant is $G\approx0.664$ ([Kulikov and Lopuhaä](https://arxiv.org/pdf/math/0602244)). What it lacks to be sharp is the size of the slope, that is the knot density.
 
