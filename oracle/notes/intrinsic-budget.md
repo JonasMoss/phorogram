@@ -1,6 +1,11 @@
 # The intrinsic histogram with a hard bin budget
 
-Working proof, not independently reviewed or formalized. Uses the compact
+The [Lean theorem](../lean/IntrinsicBudget/Sharp.lean) proves both limits
+for every measurable choice of residual minimizer at each fixed positive
+budget multiplier. The scale selector uses counts. Residual ties can be
+resolved using the full sample. The [proof guide](../INTRINSIC-LEAN.md#pilot-free-budget-theorem)
+covers the selector, endpoint rounding, mandatory cuts, projection geometry
+and risk transfer. This note uses the compact
 [selection estimates](../INTRINSIC-LEAN.md) and the upstream
 [priced and budget limits](https://github.com/JonasMoss/phorogram/blob/cff77b5/oracle/notes/bin-budget.md)
 at cff77b5. The priced comparison below also covers the uncapped oracle
@@ -33,6 +38,11 @@ For each fixed $t\ge0$ the unrestricted counterpart $Z_n^*(t)$ converges
 in probability and mean to $F(t)=G_f^*(t)$ by upstream. We show
 $E[Z_n(t)-Z_n^*(t)]\to0$. The difference is nonnegative.
 
+The [formal rounding proof](../lean/Intrinsic/Rounded.lean) minimizes the
+priced cost on the rounded blocks. It proves the upper comparison in
+probability needed for the exact cap. The mean comparison below is a
+stronger intermediate target in this working argument.
+
 Fix an accuracy first. Use the upper construction of section 3 of the
 upstream budget note. There are $N\asymp T$ deterministic blocks, each
 with a fixed number $m$ of equal cells. Minimize the priced cost in
@@ -51,6 +61,12 @@ most two, irrespective of selection. The scaled noise error is
 $O(T^2(Nm+1)h/(n\epsilon D))=O(T/(G\epsilon))$ for this mesh.
 Both errors vanish. The price is nonnegative, so the factor may be
 applied to the whole objective.
+
+The [Lean proof](../lean/Intrinsic/DyadicCuts.lean) uses a sparse
+deterministic cover. It chooses the spacing larger than the maximum
+candidate length so each original bin can contain at most one new cut.
+It only needs the upper comparison in probability. The argument below
+also describes a route to a mean bound.
 
 Now fix a large dyadic $A$. For large $n$ insert all $K/A$-grid
 boundaries, from left to right. A cut already present costs nothing.
@@ -79,6 +95,13 @@ of $Z_n(t)$ to $F(t)$.
 
 ## 2. Recover the budget with slack
 
+The [Lean argument](../lean/Intrinsic/Budget.lean) simplifies this step.
+Only the upper witness uses the constrained menu. Lower comparisons at
+both neighboring prices hold for every partition by the unrestricted
+oracle law. When the maximizing price is zero, use a small positive price
+for the upper witness and compare to zero for the lower bound. This also
+covers the uniform density. The following is the original argument.
+
 Fix $0<\mu<\lambda$. For nonuniform $f$, take the positive maximizing
 price $t$ for $F(t)-\mu t$ from the upstream budget argument (positivity
 also follows from the small-price lower bound on a region with positive
@@ -92,6 +115,11 @@ The same random feasible set is used at all three prices. By step 1
 and then $u\downarrow0$, $J/T\to\mu$ in probability. Thus the path
 fits under the cap with probability tending to one and its scaled loss
 converges in probability to $G_f(\mu)=F(t)-\mu t$.
+
+The [regular comparator proof](../lean/Intrinsic/Reference.lean) verifies
+the feasibility and moment argument below. The resulting
+[oracle_mean theorem](../lean/IntrinsicBudget.lean) applies to every
+compact H¹ density, including the uniform density.
 
 Let $R$ be the minimum true loss in the capped feasible set when $d\le B$,
 and the fallback loss otherwise. Always $R\ge L_B$. Always $R$ is at

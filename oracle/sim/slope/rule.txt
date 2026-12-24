@@ -1,0 +1,32 @@
+cosine n=1000 oracle                     scaled 0.265 ratio 1.000 (0.000) bins 41.5
+cosine n=1000 sign only (slope x1000)    scaled 1.084 ratio 4.094 (0.151) bins 32.9
+cosine n=1000 cosine pilot, U-stat m     scaled 0.337 ratio 1.273 (0.048) bins 44.2
+cosine n=1000 cosine pilot, no cap       scaled 0.338 ratio 1.275 (0.048) bins 44.1
+cosine n=1000 knot-count window z=4      scaled 0.441 ratio 1.666 (0.034) bins 48.2
+cosine n=1000 knot-count window z=6      scaled 0.388 ratio 1.467 (0.024) bins 47.1
+cosine n=1000 knot-count window z=8      scaled 0.390 ratio 1.475 (0.024) bins 43.5
+cosine n=1000 knot-count window z=11     scaled 0.434 ratio 1.641 (0.033) bins 38.8
+cosine n=10000 oracle                     scaled 0.261 ratio 1.000 (0.000) bins 97.0
+cosine n=10000 sign only (slope x1000)    scaled 0.893 ratio 3.422 (0.161) bins 69.3
+cosine n=10000 cosine pilot, U-stat m     scaled 0.305 ratio 1.168 (0.083) bins 101.3
+cosine n=10000 cosine pilot, no cap       scaled 0.304 ratio 1.167 (0.083) bins 101.2
+cosine n=10000 knot-count window z=4      scaled 0.442 ratio 1.696 (0.046) bins 109.0
+cosine n=10000 knot-count window z=6      scaled 0.375 ratio 1.437 (0.026) bins 108.8
+cosine n=10000 knot-count window z=8      scaled 0.365 ratio 1.401 (0.032) bins 104.6
+cosine n=10000 knot-count window z=11     scaled 0.372 ratio 1.427 (0.034) bins 100.7
+kinks n=1000 oracle                     scaled 0.217 ratio 1.000 (0.000) bins 47.1
+kinks n=1000 sign only (slope x1000)    scaled 1.363 ratio 6.275 (0.188) bins 43.3
+kinks n=1000 cosine pilot, U-stat m     scaled 0.443 ratio 2.040 (0.036) bins 49.7
+kinks n=1000 cosine pilot, no cap       scaled 0.443 ratio 2.042 (0.036) bins 49.6
+kinks n=1000 knot-count window z=4      scaled 0.648 ratio 2.983 (0.146) bins 39.8
+kinks n=1000 knot-count window z=6      scaled 0.922 ratio 4.245 (0.220) bins 33.1
+kinks n=1000 knot-count window z=8      scaled 0.939 ratio 4.323 (0.225) bins 31.6
+kinks n=1000 knot-count window z=11     scaled 0.938 ratio 4.321 (0.225) bins 31.6
+kinks n=10000 oracle                     scaled 0.243 ratio 1.000 (0.000) bins 114.6
+kinks n=10000 sign only (slope x1000)    scaled 1.025 ratio 4.213 (0.151) bins 84.9
+kinks n=10000 cosine pilot, U-stat m     scaled 0.447 ratio 1.836 (0.040) bins 115.8
+kinks n=10000 cosine pilot, no cap       scaled 0.447 ratio 1.839 (0.040) bins 115.8
+kinks n=10000 knot-count window z=4      scaled 0.506 ratio 2.078 (0.049) bins 107.6
+kinks n=10000 knot-count window z=6      scaled 0.707 ratio 2.907 (0.125) bins 91.9
+kinks n=10000 knot-count window z=8      scaled 0.939 ratio 3.860 (0.182) bins 81.0
+kinks n=10000 knot-count window z=11     scaled 1.336 ratio 5.490 (0.255) bins 70.9

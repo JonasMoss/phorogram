@@ -143,3 +143,58 @@ Only the compact interval was simulated.
 The entries are medians over densities of mean loss divided by mean
 oracle loss. The intrinsic rule improved on the original in 33 of 36
 settings and on the spline histogram in 13 of 36 by observed mean.
+
+## The grid of the theorem
+
+The [Lean theorem](../../INTRINSIC-LEAN.md#the-rule-without-a-budget) is about
+the grid with $G=2^{m+\lfloor m/4\rfloor+1}$ cells, $m=\lceil\log_8n\rceil$. The
+study above uses the same $K$, the same candidates for $k$ and the same $s$, but
+finer grids:
+
+| n | G in the theorem | G in the study |
+|---:|---:|---:|
+| 100 | 16 | 128 |
+| 500 | 16 | 128 |
+| 2000 | 64 | 256 |
+
+The program also searches slopes in floating point and takes the first best
+path found. The theorem is about any exact minimizer.
+
+    oracle/sim/jh/grid_check.sh
+
+runs the rule on $G$, $4G$ and $16G$ cells (two and a half minutes on 4 cores).
+Mean loss divided by the mean loss of the best histogram on $16G$ cells:
+
+| f | n | G | best on G | with forced cuts | rule on G | on 4G | on 16G |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| $\frac12+x$ | 100 | 16 | 1.80 | 4.37 | 4.82 | 4.45 | 4.34 |
+| $\frac12+x$ | 500 | 16 | 1.87 | 2.71 | 2.91 | 2.40 | 2.23 |
+| $\frac12+x$ | 2000 | 64 | 1.47 | 2.32 | 2.42 | 2.15 | 2.03 |
+| $1+0.8\cos2\pi x$ | 100 | 16 | 1.79 | 2.42 | 2.60 | 2.25 | 2.10 |
+| $1+0.8\cos2\pi x$ | 500 | 16 | 2.14 | 2.36 | 2.57 | 2.01 | 1.77 |
+| $1+0.8\cos2\pi x$ | 2000 | 64 | 1.64 | 2.19 | 2.68 | 2.37 | 2.23 |
+| $1+0.8\cos2\pi x$ | 16000 | 128 | 1.66 | 2.27 | 2.57 | 2.23 | 2.05 |
+| $1+0.8\cos2\pi x$ | 131072 | 256 | 1.66 | 2.16 | 2.45 | 2.05 | 1.88 |
+| $1+0.8\cos2\pi x$ | 1048576 | 512 | 1.64 | 1.94 | 2.08 | 1.66 | 1.49 |
+| $1+0.8\cos4\pi x$ | 100 | 16 | 1.96 | 2.63 | 2.73 | 2.43 | 2.22 |
+| $1+0.8\cos4\pi x$ | 500 | 16 | 2.45 | 2.71 | 2.78 | 2.00 | 1.69 |
+| $1+0.8\cos4\pi x$ | 2000 | 64 | 1.83 | 2.23 | 2.59 | 2.11 | 1.91 |
+| $1+0.8\cos4\pi x$ | 16000 | 128 | 1.84 | 2.47 | 2.74 | 2.29 | 2.11 |
+| $1+0.8\cos4\pi x$ | 131072 | 256 | 1.85 | 2.20 | 2.55 | 2.04 | 1.83 |
+| $1+0.8\cos4\pi x$ | 1048576 | 512 | 1.86 | 2.14 | 2.26 | 1.73 | 1.51 |
+| exponential, rate 4 | 100 | 16 | 2.17 | 2.77 | 3.36 | 2.87 | 2.62 |
+| exponential, rate 4 | 500 | 16 | 2.50 | 2.70 | 3.12 | 2.30 | 1.96 |
+| exponential, rate 4 | 2000 | 64 | 1.87 | 2.33 | 2.70 | 2.18 | 1.97 |
+| exponential, rate 4 | 16000 | 128 | 1.79 | 2.16 | 2.31 | 1.84 | 1.64 |
+| exponential, rate 4 | 131072 | 256 | 1.81 | 2.10 | 2.20 | 1.67 | 1.47 |
+| exponential, rate 4 | 1048576 | 512 | 1.81 | 1.99 | 2.03 | 1.46 | 1.26 |
+
+Paired standard errors are at most 0.08, except 0.2 for the line at $n=100$.
+There are 1000 samples for $n\le500$, then 400, 200, 100 and 24.
+
+* **The grid of the theorem is too coarse in practice.** The best histogram on it
+  has 1.6 to 1.9 times the best loss at $n=10^6$, much as at $n=2000$. The reason
+  is that $G/n^{1/3}$ is about 5 at both. The price of an evenly spaced grid is
+  of order $(G/n^{1/3})^{-1/2}$, here $n^{-1/24}$.
+* **On $16G$ cells** the rule has 1.3 to 1.5 times the best loss at $n=10^6$.
+  This grid is not covered by the theorem.

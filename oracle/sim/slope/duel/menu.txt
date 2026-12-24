@@ -1,0 +1,8 @@
+bimodal      G=128 B=43 menu best 3.01 | own trend 4.87 | spline, same menu 5.59 (diff se 0.11) | spline, no width cap 5.45 | mean width/block 0.75
+exponential  G=128 B=43 menu best 1.79 | own trend 2.32 | spline, same menu 1.96 (diff se 0.06) | spline, no width cap 1.96 | mean width/block 0.75
+kinks        G=128 B=43 menu best 1.12 | own trend 2.44 | spline, same menu 1.56 (diff se 0.06) | spline, no width cap 1.56 | mean width/block 0.75
+laplace      G=128 B=43 menu best 3.39 | own trend 4.37 | spline, same menu 3.67 (diff se 0.07) | spline, no width cap 3.59 | mean width/block 0.75
+normal       G=128 B=43 menu best 1.37 | own trend 2.36 | spline, same menu 1.60 (diff se 0.09) | spline, no width cap 1.60 | mean width/block 0.75
+wave         G=128 B=43 menu best 1.71 | own trend 2.88 | spline, same menu 2.02 (diff se 0.06) | spline, no width cap 1.98 | mean width/block 0.75
+linear       G=128 B=43 menu best 0.48 | own trend 0.54 | spline, same menu 0.51 (diff se 0.03) | spline, no width cap 0.51 | mean width/block 0.39
+cosine       G=128 B=43 menu best 0.76 | own trend 1.29 | spline, same menu 0.98 (diff se 0.05) | spline, no width cap 0.97 | mean width/block 0.75

@@ -69,3 +69,6 @@ open OracleCount.Intrinsic
 #print axioms OracleCount.Intrinsic.CellLaw.fragment
 #print axioms OracleCount.Intrinsic.CellLaw.fragment_menu
 #print axioms OracleCount.Intrinsic.CellLaw.pin_bound
+#print axioms OracleCount.Intrinsic.constrained_excess
+#print axioms OracleCount.Intrinsic.simultaneous_excess
+#print axioms OracleCount.Intrinsic.pilot_menu_limit

@@ -150,6 +150,54 @@ name = "Intrinsic"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "EqualSpacing"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "KernelCv"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "HalfRisk"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LineThreshold"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LineCount"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FrequencyRule"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TautString"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "BudgetPilot"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "IntrinsicBudget"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "ResidualRule"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "SlopeRule"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "StringSlope"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "Information"
 srcDir = "oracle/lean"
 

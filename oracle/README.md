@@ -13,10 +13,15 @@ both the loss attained by the histogram and the number of bins it uses.
 ## Histogram selection from counts
 
 See the [intrinsic estimator](notes/intrinsic-histogram.md), its
-[conditional Lean proof](INTRINSIC-LEAN.md) and the
-[paired experiments](sim/jh/README.md). Related notes cover
+[Lean proof for compact densities under a bin cap](INTRINSIC-LEAN.md#pilot-free-budget-theorem) and the
+[paired experiments](sim/jh/README.md). Its criterion uses the
+density through its slope only, see [what the knot density is good for](notes/knot-density-slope.md).
+Related notes cover
 [full-sample selection](notes/full-sample-counts.md) and
 [sharp families of histograms](notes/two-theorems.md).
+
+The [pilot-based budget theorem](INTRINSIC-LEAN.md#the-compact-pilot-based-budget-theorem)
+uses a single cross-validated linear spline for all bin caps.
 
 ## Information and adaptive partitions
 
@@ -24,11 +29,11 @@ See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 partition learns with what a tree learns when pruning is free. It links the Haar,
 Kakutani and translated-tree proofs, the local 40–60 construction and
 [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies the main information theorem](notes/information-lean.md).
-The extensions to trees remain research drafts.
+The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and the empirical mean transfer under the uniform KMT coupling.
 
 ## Research and replication
 
-Start with the [research tiers](notes/tiers.md) for the main claims and what
+The [main theorems](notes/main-theorems.md) are on one page (draft). Next come the [research tiers](notes/tiers.md) for the main claims and what
 remains to prove. The [oracle handoff](notes/handoff.md) tracks work in progress.
 
 Start with the [theorem overview](notes/theorems.md), [count law](notes/count-law.md)
@@ -37,5 +42,5 @@ record checks on individual arguments. See [Lean verification](COUNT-LEAN.md)
 for formal statements and build instructions.
 
 Run simulation commands from this directory. See the [whole-line study](sim/whole/README.md),
-[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md).
+[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md). Greedy splitting has its own [notes](notes/greedy-bins.md) and [simulations](sim/greedy/README.md). For linear densities a slowly growing number of greedy starts, recombined, has the oracle's constant ([paper proof](notes/greedy-many-theory.md), [partly in Lean](notes/greedy-sufficiency-lean.md)). The [taut string](notes/taut-string.md), a histogram without a pilot, has about three times the oracle's loss (limit verified in Lean, the number is numerical). A histogram with a penalty on its [high frequencies](notes/penalized-sharp.md) has the oracle's constant for every density in $H^1[0,1]$ (verified in Lean).
 The comparison scripts use the estimators in the adjacent [spline project](../splines/sim/README.md).

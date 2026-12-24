@@ -6,8 +6,8 @@ public import PhiFinite.LawMenu
 /-! # The limit on fine meshes and long menus, without hypotheses
 
 `local_law` and `kinks_agree` give the limit of √r (φ(r) - C). The limit is `lawC` and it is
-positive. The four theorems on long menus of allowed knots follow, with this constant. Its value
-is not known here, only that it exists and is positive. -/
+positive. The four theorems on long menus of allowed knots follow, with this constant. `lawC_eq_zeta`
+(ConstZeta) is a formula for it. Its numerical value is not known. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology ENNReal

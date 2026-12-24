@@ -8,8 +8,8 @@ import Mathlib.Tactic
 /-! # The reduction to two propositions
 
 Section 3 of `oracle/notes/phi-law-finite.md`. `LocalLaw` is Proposition 4 and `KinksAgree` is
-Proposition 5. They are hypotheses here and are not proved in Lean. `phi_law_of`: the two together
-give `PhiLaw c` for some c > 0. -/
+Proposition 5. They are hypotheses in this file, proved as `local_law` in SumsMain and as
+`kinks_agree` in SlopesKinks. `phi_law_of`: the two together give `PhiLaw c` for some c > 0. -/
 
 open MeasureTheory ProbabilityTheory Set Filter
 open scoped Topology

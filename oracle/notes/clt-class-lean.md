@@ -64,7 +64,7 @@ Take $J$ with $S^2/J^2\le\beta/2$. Then for large $H$ the parts are better [L: `
 
 Third version. The [referee](../reviews/clt-class-referee.md) = [Ref] has read the second version and confirms the proof. The points N1 to N5 of the second reading are now in the text. The four gaps are closed: E1 in 4.2, E4 in 4.3, E3 in 4.4 and 4.5, E2 in 4.7. The shortcuts S1, S2 and S5 are used. The proof is now for every order $\alpha>0$.
 
-The theorem and all lemmas of this section are proved in Lean ([L] in 4.9). Only the claim on analytic densities is not. Two things are simpler than in the version that [Ref] confirmed. Lemma 4 is now a bound for the variance with constants that serve all densities with the same bounds, and the one density $F$ for all shells is not needed. In Lemma 7 the last shell is given by $2^{j_*}\le n^{1/(4+2\alpha)}<2^{j_*+1}$.
+The theorem and all lemmas of this section are proved in Lean ([L] in 4.9). So is the claim on analytic densities (`bumpy_iff_of_analytic`, `peak_of_analytic`, `count_clt_analytic` in [AnalyticLimit](../lean/CountClt/AnalyticLimit.lean)). Two things are simpler than in the version that [Ref] confirmed. Lemma 4 is now a bound for the variance with constants that serve all densities with the same bounds, and the one density $F$ for all shells is not needed. In Lemma 7 the last shell is given by $2^{j_*}\le n^{1/(4+2\alpha)}<2^{j_*+1}$.
 
 **The class (`Bumpy`).** $f>0$ is Lipschitz on $[0,1]$ and $\int f=1$. There is a finite set $Z\subset[0,1]$ of *critical points* with two properties.
 

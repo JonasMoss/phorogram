@@ -7,6 +7,8 @@ public import PhiFinite.ClusterMain
 public import PhiFinite.Corollary
 public import PhiFinite.LawBeta
 public import PhiFinite.LawFinal
+public import PhiFinite.ConstZeta
+public import PhiFinite.ConstPlain
 public import PhiFinite.LawMenu
 public import PhiFinite.LossOver
 public import PhiFinite.SlopesKinks
@@ -46,4 +48,9 @@ meshes. `phi_law_of` (LawMain): `LocalLaw` and `KinksAgree` give `PhiLaw c` for 
 `window_shape` (WedgeShape): the kink of a knot and the level of its window agree. `level_err`
 (LevelErr): the mean loss in a window is `gammaTwo` times the chance of passing the level.
 `window_sums` (SumsMain): the sum over the windows. `local_law` (SumsMain): halving the mesh costs
-`gammaTwo` times the mean kink, to first order. -/
+`gammaTwo` times the mean kink, to first order.
+
+`lawC_eq_zeta` (ConstZeta): the constant is 2γβ with γ = -ζ(1/2)/√(2π). β is `kinkLim`
+(ConstDensity), the limit of the mean sum of the kinks per unit length, for a penalty on short bins
+that tends to 0 last. `plain_cells` (ConstPlain): β is also the limit of the mean variation of the
+mean slopes on cells for every nearly optimal chain without a penalty. -/
