@@ -36,7 +36,9 @@ The results are pointwise oracle claims. The menus can depend on f. No estimated
 | [expected_histogram](../lean/Information/ExpectedHistogram.lean) | Finite-sample lower bound given a lower bound on each deterministic clipped mean. |
 | [classical_floor](../lean/Information/Floor.lean) | Supplies that deterministic input asymptotically for all finite partitions including arbitrarily short bins. |
 | [positive_rate_menu](../lean/Information/Achieve.lean) | Constructs menus beating the classical risk for any positive normalized budget. |
-| [small_rate](../lean/Information/SmallRate.lean) | There are $c,r_0>0$ with both profiles at most $KJ-c\sqrt r$ for $0<r<r_0$. See [the paper proof](small-rate.md) for the sharp constant, which is not in Lean. |
+| [small_rate](../lean/Information/SmallRate.lean) | There are $c,r_0>0$ with both profiles at most $KJ-c\sqrt r$ for $0<r<r_0$. |
+| [lower_rate](../lean/Information/SmallRateLower.lean) | If $f\le F$ then $D_f(r)\ge KJ-\sqrt{\frac{25}2F\,KJ\,r}$ for all $r\ge0$. |
+| [exact_rate](../lean/Information/SmallRateLower.lean) | Both profiles leave $KJ$ at the exact order $\sqrt r$. See [the paper proof](small-rate.md) for the sharp constant, which is not in Lean. |
 
 ### Two differences from the paper draft
 

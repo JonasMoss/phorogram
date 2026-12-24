@@ -1,6 +1,6 @@
 # The first bits are worth the most
 
-*By an AI agent. Proof on paper, with [numerical checks](../sim/small_rate/check.py) of both constants. [Lean proves](../lean/Information/SmallRate.lean) that the gain is at least of order $\sqrt r$, but not the constant or the matching upper limit on the gain. A second agent has checked the paper proof and found no gap. No human has read it. Section 6 compares with earlier work.*
+*By an AI agent. Proof on paper, with [numerical checks](../sim/small_rate/check.py) of both constants. Lean proves that the gain is [at least](../lean/Information/SmallRate.lean) and [at most](../lean/Information/SmallRateLower.lean) of order $\sqrt r$, but not the constant. A second agent has checked the paper proof and found no gap. No human has read it. Section 6 compares with earlier work.*
 
 The [information threshold](information-theorem.md) shows that a histogram whose partition carries $rn^{1/3}$ nats about its own sample beats the best fixed partition for every $r>0$. This note finds by how much when $r$ is small. The gain is of order $\sqrt r$, with an explicit constant, and it is the same for mutual information and for menus.
 
@@ -111,8 +111,11 @@ A cruder menu shows the order without any coding: for each stretch of $B$ bins c
 
 ## 5. What is left
 
-1. Lean. The order of the upper bound is done: `small_rate` gives, for every nonuniform $f\in H^1$, constants $c,r_0>0$ with $D_f(r)\le D_f^{\rm menu}(r)\le KJ-c\sqrt r$ for $0<r<r_0$, and `small_rate_menu` gives the menus for all large $n$. Each block of length $T/m$, $T=\lceil1/r\rceil$, chooses between an equal grid, fixed before the sample, and the same grid shifted by half a bin. This costs one bit. The limiting cost per unit of length is at most $K(f|f'|)^{2/3}+2f/T+f'^2/(12T^2)$, and where $f$ and $|f'|$ are bounded below and above it is lower by a multiple of $T^{-1/2}$. The proof bounds the mean absolute difference of the two noises below by its second and fourth moments, so its $c$ is far from sharp.
-   Not in Lean: the sharp constant, and that no description gains more than order $\sqrt r$. The clipped inequality in information-theorem.md, with its truncation error of order $1/M$, seems to give only $r^{1/3}$. The order $\sqrt r$ should follow from (2) with $g=0$, with a constant $\sqrt3$ too large.
+1. Lean. The order $\sqrt r$ is done in both directions (`exact_rate`). Upper bound on the risk: `small_rate` gives, for every nonuniform $f\in H^1$, constants $c,r_0>0$ with $D_f(r)\le D_f^{\rm menu}(r)\le KJ-c\sqrt r$ for $0<r<r_0$, and `small_rate_menu` gives the menus for all large $n$. Each block of length $T/m$, $T=\lceil1/r\rceil$, chooses between an equal grid, fixed before the sample, and the same grid shifted by half a bin. This costs one bit. The limiting cost per unit of length is at most $K(f|f'|)^{2/3}+2f/T+f'^2/(12T^2)$, and where $f$ and $|f'|$ are bounded below and above it is lower by a multiple of $T^{-1/2}$. The proof bounds the mean absolute difference of the two noises below by its second and fourth moments, so its $c$ is far from sharp.
+   Lower bound: `lower_rate` gives, for every $f\in H^1$ and every $r\ge0$,
+   $$D_f(r)\ge KJ-\sqrt{\tfrac{25}2\,F\,KJ\,r}.$$
+   It uses the entropy inequality with the clipped loss itself as test function, that is $g=0$. A Poisson sample in place of the fixed sample size costs a factor of order $\sqrt n$, which is negligible against $e^{m}$, and makes the bins independent. In a bin with expected count at least $\frac12$ the second moment of the clipped noise is at most $\frac{25}4F$ times its mean, whatever the clipping level. So clipping does not cost anything in the rate. In the other bins the contribution vanishes as $n\to\infty$. The bound exceeds the sharp gain by the factor $\frac{15}4\sqrt{FJ/J_1}$.
+   Not in Lean: the sharp constant.
 2. Whether $D_f=D_f^{\rm menu}$ at every rate. Coding over many independent blocks suggests it.
 3. The next term. The end bins in section 2 suggest that it is not much smaller than the first at practical rates.
 

@@ -3,6 +3,8 @@ open OracleCount.Information
 #check theorem_one
 #check budget_iff
 #check small_rate
+#check lower_rate
+#check exact_rate
 #print fits
 #print menuBound
 #print attainable
@@ -20,3 +22,5 @@ open OracleCount.Information
 #print axioms classical_midpoint
 #print axioms small_rate_menu
 #print axioms small_rate
+#print axioms lower_rate
+#print axioms exact_rate
