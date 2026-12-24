@@ -25,7 +25,7 @@ The exploration tried $k\in\{3,5,8,12,20\}$, $z\in\{0,1\}$ and $k$ by cross-vali
 | $10^5$ | 1.27, 1.48 | 1.25, 1.59 | 3.00, 3.36 |
 
 * One standard error helps in the mean over the densities for both sources, both radii and all three $n$. At $n=10^3$ the mean goes from 5.31 to 2.07, at $n=10^5$ from 1.38 to 1.27.
-* Short windows without the standard error fail badly (loss up to 600 times the oracle's): some slopes come out near zero and long bins follow.
+* Short windows without the standard error fail badly ($k=3$, $n=10^4$: loss up to 25 times the oracle's): some slopes come out near zero and long bins follow.
 * Cross-validation of $k$ did not beat the best fixed $k$.
 * For smooth and wavy densities the cosine pilot is better, for linear, exponential, Laplace and kinks the string slope (from $n=10^4$ on).
 
