@@ -4,6 +4,7 @@ public import Information.Main
 public import Information.Diagonal
 public import Information.Midpoint
 public import Information.SmallRateLower
+public import Information.SharpRate
 
 /-! # How much information must an empirical histogram use?
 

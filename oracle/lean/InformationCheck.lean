@@ -5,6 +5,7 @@ open OracleCount.Information
 #check small_rate
 #check lower_rate
 #check exact_rate
+#check sharp_rate
 #print fits
 #print menuBound
 #print attainable
@@ -24,3 +25,6 @@ open OracleCount.Information
 #print axioms small_rate
 #print axioms lower_rate
 #print axioms exact_rate
+#print axioms sharp_lower
+#print axioms sharp_upper
+#print axioms sharp_rate

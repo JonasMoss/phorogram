@@ -38,7 +38,8 @@ The results are pointwise oracle claims. The menus can depend on f. No estimated
 | [positive_rate_menu](../lean/Information/Achieve.lean) | Constructs menus beating the classical risk for any positive normalized budget. |
 | [small_rate](../lean/Information/SmallRate.lean) | There are $c,r_0>0$ with both profiles at most $KJ-c\sqrt r$ for $0<r<r_0$. |
 | [lower_rate](../lean/Information/SmallRateLower.lean) | If $f\le F$ then $D_f(r)\ge KJ-\sqrt{\frac{25}2F\,KJ\,r}$ for all $r\ge0$. |
-| [exact_rate](../lean/Information/SmallRateLower.lean) | Both profiles leave $KJ$ at the exact order $\sqrt r$. See [the paper proof](small-rate.md) for the sharp constant, which is not in Lean. |
+| [exact_rate](../lean/Information/SmallRateLower.lean) | Both profiles leave $KJ$ at the exact order $\sqrt r$. |
+| [sharp_rate](../lean/Information/SharpRate.lean) | $(KJ-D_f(r))/\sqrt r$ and $(KJ-D_f^{\rm menu}(r))/\sqrt r$ tend to $\sqrt{\frac89KJ_1}$ as $r\downarrow0$, with $J_1=\int f^{5/3}\lvert f'\rvert^{2/3}$. See [the note](small-rate.md). |
 
 ### Two differences from the paper draft
 

@@ -1,6 +1,6 @@
 # The first bits are worth the most
 
-*By an AI agent. Proof on paper, with [numerical checks](../sim/small_rate/check.py) of both constants. Lean proves that the gain is [at least](../lean/Information/SmallRate.lean) and [at most](../lean/Information/SmallRateLower.lean) of order $\sqrt r$, but not the constant. A second agent has checked the paper proof and found no gap. No human has read it. Section 6 compares with earlier work.*
+*By an AI agent. The theorem in section 1 is [verified in Lean](../lean/Information/SharpRate.lean), constant included. The Lean proof differs from the paper proof below in several steps, see section 5. There are also [numerical checks](../sim/small_rate/check.py) of both constants. A second agent has checked the paper proof and found no gap. No human has read it. Section 6 compares with earlier work.*
 
 The [information threshold](information-theorem.md) shows that a histogram whose partition carries $rn^{1/3}$ nats about its own sample beats the best fixed partition for every $r>0$. This note finds by how much when $r$ is small. The gain is of order $\sqrt r$, with an explicit constant, and it is the same for mutual information and for menus.
 
@@ -109,15 +109,21 @@ Since $D_f\le D_f^{\rm menu}$, the two bounds prove the theorem for both curves.
 
 A cruder menu shows the order without any coding: for each stretch of $B$ bins choose between the grid and the grid shifted by half a bin. The gain is $E|\Delta|/2$ with $\operatorname{Var}\Delta\approx2B$, so gain$/\sqrt r\to1/\sqrt{\pi t_0\log2}\approx0.503$ in the same model.
 
-## 5. What is left
+## 5. The Lean proof and what is left
 
-1. Lean. The order $\sqrt r$ is done in both directions (`exact_rate`). Upper bound on the risk: `small_rate` gives, for every nonuniform $f\in H^1$, constants $c,r_0>0$ with $D_f(r)\le D_f^{\rm menu}(r)\le KJ-c\sqrt r$ for $0<r<r_0$, and `small_rate_menu` gives the menus for all large $n$. Each block of length $T/m$, $T=\lceil1/r\rceil$, chooses between an equal grid, fixed before the sample, and the same grid shifted by half a bin. This costs one bit. The limiting cost per unit of length is at most $K(f|f'|)^{2/3}+2f/T+f'^2/(12T^2)$, and where $f$ and $|f'|$ are bounded below and above it is lower by a multiple of $T^{-1/2}$. The proof bounds the mean absolute difference of the two noises below by its second and fourth moments, so its $c$ is far from sharp.
-   Lower bound: `lower_rate` gives, for every $f\in H^1$ and every $r\ge0$,
-   $$D_f(r)\ge KJ-\sqrt{\tfrac{25}2\,F\,KJ\,r}.$$
-   It uses the entropy inequality with the clipped loss itself as test function, that is $g=0$. A Poisson sample in place of the fixed sample size costs a factor of order $\sqrt n$, which is negligible against $e^{m}$, and makes the bins independent. In a bin with expected count at least $\frac12$ the second moment of the clipped noise is at most $\frac{25}4F$ times its mean, whatever the clipping level. So clipping does not cost anything in the rate. In the other bins the contribution vanishes as $n\to\infty$. The bound exceeds the sharp gain by the factor $\frac{15}4\sqrt{FJ/J_1}$.
-   Not in Lean: the sharp constant.
-2. Whether $D_f=D_f^{\rm menu}$ at every rate. Coding over many independent blocks suggests it.
-3. The next term. The end bins in section 2 suggest that it is not much smaller than the first at practical rates.
+`sharp_rate` in [SharpRate.lean](../lean/Information/SharpRate.lean) states that for every density $f\in H^1[0,1]$ both $(KJ-D_f(r))/\sqrt r$ and $(KJ-D_f^{\rm menu}(r))/\sqrt r$ tend to $\sqrt{\frac89KJ_1}$ as $r\downarrow0$. The uniform density is allowed, and there the limit is $0$. Both halves take a different route from the paper proof.
+
+* **Upper bound on the risk** (`sharp_upper`). No tilting and no codebooks. Cut a block into sub-blocks indexed by the words of length $N$ over $\{0,\dots,p-1\}$. Candidate $i\le N$ shifts the grid on sub-block $u$ by digit $i$ of $u$. After subtracting the mean over the shifts the noises of the $N$ candidates are exactly uncorrelated. By the central limit theorem the best of them gains nearly $\sqrt{2\log N}$ standard deviations, for $\log N$ nats. $N$ depends on the location, with $\log N$ roughly proportional to $w$.
+* **Lower bound on the risk** (`sharp_lower`). The test function is as in section 3, but with $p$ shifted grids of windows in place of all shifts, and with each window's noise capped instead of the sum. There is no weak limit of the partitions and no determinant. For $\theta=q^4$ and blocks of scaled length $q^{-6}$, a second-order expansion of the exponential moment under the Poisson law, with exact covariances $2(nP(I\cap I'))^2+nP(I\cap I')$ of the squared centered counts, gives a bound with explicit remainders that is uniform over all partitions of the block. Bins shorter than $t_0/5$ are split off by Hölder's inequality. The rest is the identity $\frac{x^3}2+1-\frac32x=\frac12(x-1)^2(x+2)$ for a bin of scaled length $xt_0$.
+
+Two weaker statements were proved first. `small_rate` gets a gain of order $\sqrt r$ from one bit per block, a choice between a grid and the same grid shifted by half a bin. `lower_rate` gives, for every $r\ge0$,
+$$D_f(r)\ge KJ-\sqrt{\tfrac{25}2\,F\,KJ\,r},$$
+which exceeds the sharp gain by the factor $\frac{15}4\sqrt{FJ/J_1}$.
+
+Open:
+
+1. Whether $D_f=D_f^{\rm menu}$ at every rate. Coding over many independent blocks suggests it.
+2. The next term. The end bins in section 2 suggest that it is not much smaller than the first at practical rates.
 
 ## 6. Earlier work
 
