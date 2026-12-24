@@ -264,6 +264,9 @@ $$
 Indeed, apply the obstruction to just the linear density $1/2+x$, pass
 to the limit and divide by its positive J. The resulting constant applies
 to every fixed density because the Gaussian profile is universal.
+A sharper argument gives $\kappa/|S|^2$ in place of
+$\kappa/(|S|+1)^{10}$, for all dictionaries of fractions
+([note](split-rate.md), [Lean](../lean/CountGap.lean)).
 For example, $S=\{2/5,3/5\}$ has a unique leading constant and a strict
 gap above the unrestricted oracle. The gap in leading *risk* vanishes
 for the uniform density since $J=0$.
@@ -699,8 +702,8 @@ sure argument of Section 5 still uses the exponential coupling bound.
 
 ## What remains
 
-Formalize the single-sequence result. Determine
-whether the lattice profile is genuinely nonconstant. Even in the dense
-case, identifying $C_S$ and proving strict improvement under enlargement
-of S are separate problems. The one-level [40–60 separation](haar-risk-lean.md)
+Formalize the single-sequence result. For midpoints the lattice profile is
+not constant, by a computed two-sided bound, and [split-constants.md](split-constants.md)
+gives numerical values of $C_S$. A formal proof of the first, the rate of $C_S\to C$
+for larger S, and strict improvement under enlargement of S are open. The one-level [40–60 separation](haar-risk-lean.md)
 does not compare the two recursive constants.

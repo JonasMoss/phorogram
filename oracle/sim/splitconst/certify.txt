@@ -1,0 +1,6 @@
+step 1/500: P(log 5.12) in [0.7181836910, 0.7208543309], P(log 7.24) in [0.7221591500, 0.7250701458], 1 s
+  not constant: True   bounds of Theorem 3: False
+step 1/2000: P(log 5.12) in [0.7192767484, 0.7199429222], P(log 7.24) in [0.7234498141, 0.7241773531], 5 s
+  not constant: True   bounds of Theorem 3: False
+step 1/20000: P(log 5.12) in [0.7196709138, 0.7197375162], P(log 7.24) in [0.7237348703, 0.7238076277], 61 s
+  not constant: True   bounds of Theorem 3: True
