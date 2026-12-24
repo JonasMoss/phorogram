@@ -18,7 +18,42 @@ def treeEnergy (g : ℝ → ℝ) (m d l r : ℝ) :=
 
 variable {f g : ℝ → ℝ} {m d η l t r : ℝ} {T : Tree}
 
-theorem treeEnergy_add (hD : Dens f g) (l t r : ℝ) :
+/-- An absolutely continuous signal with locally square-integrable derivative.
+It need not be normalized or nonnegative. -/
+structure SobolevSignal (f g : ℝ → ℝ) : Prop where
+  cont : Continuous f
+  int : ∀ a b, IntervalIntegrable g volume a b
+  sq : ∀ a b, IntervalIntegrable (fun x => g x ^ 2) volume a b
+  ftc : ∀ a b, f b - f a = ∫ x in a..b, g x
+
+theorem _root_.OracleCount.Dens.toSignal (h : Dens f g) : SobolevSignal f g :=
+  ⟨h.cont,h.int,h.sq,h.ftc⟩
+
+theorem SobolevSignal.incr_sq (h : SobolevSignal f g) {x : ℝ} (hx : x ∈ Icc l r) :
+    (f x-f l)^2 ≤ (r-l) * ∫ t in l..r, g t ^ 2 := by
+  have hlr := hx.1.trans hx.2
+  rcases hx.1.eq_or_lt with h₁|h₁
+  · rw [h₁.symm,sub_self,zero_pow two_ne_zero]
+    exact mul_nonneg (sub_nonneg.mpr hlr)
+      (intervalIntegral.integral_nonneg_of_forall hlr fun _ => sq_nonneg _)
+  rw [h.ftc]
+  exact (integral_cauchy h₁ (h.int l x) (h.sq l x)).trans
+    (mul_le_mul (by linarith [hx.2]) (intervalIntegral.integral_mono_interval
+      le_rfl h₁.le hx.2 (Filter.Eventually.of_forall fun _ => sq_nonneg _) (h.sq l r))
+      (intervalIntegral.integral_nonneg_of_forall h₁.le fun _ => sq_nonneg _)
+      (sub_nonneg.mpr hlr))
+
+theorem SobolevSignal.bias_le_energy (h : SobolevSignal f g) (hlr : l ≤ r) :
+    bias f l r ≤ (r-l)^2 * ∫ x in l..r, g x ^ 2 := by
+  refine (bias_le h.cont hlr (f l)).trans ?_
+  have hi : IntervalIntegrable (fun x => (f l-f x)^2) volume l r :=
+    ((continuous_const.sub h.cont).pow 2).intervalIntegrable _ _
+  have hb : (∫ x in l..r, (f l-f x)^2) ≤ ∫ _ in l..r, (r-l) * ∫ x in l..r, g x ^ 2 :=
+    intervalIntegral.integral_mono_on hlr hi intervalIntegrable_const
+      (fun x hx => by rw [sub_sq_comm]; exact h.incr_sq hx)
+  rwa [intervalIntegral.integral_const,smul_eq_mul,← mul_assoc,← pow_two] at hb
+
+theorem treeEnergy_add (hD : SobolevSignal f g) (l t r : ℝ) :
     treeEnergy g m d l t + treeEnergy g m d t r = treeEnergy g m d l r := by
   unfold treeEnergy
   rw [← mul_add, intervalIntegral.integral_add_adjacent_intervals (hD.sq l t) (hD.sq t r)]
@@ -58,14 +93,14 @@ theorem increment_le_fold (B : ℝ → ℝ) (hv : T.Valid η l r) :
 
 /-- Stopping at any node of width at most d costs at most its local
 derivative energy multiplied by (m d)², uniformly in the increments. -/
-theorem treeCost_short (hD : Dens f g) (B : ℝ → ℝ) (hv : T.Valid η l r) (hd : r-l ≤ d) :
+theorem treeCost_short (hD : SobolevSignal f g) (B : ℝ → ℝ) (hv : T.Valid η l r) (hd : r-l ≤ d) :
     treeCost f B m l r ≤ T.fold (fun _ _ _ => 0) (treeCost f B m) l r + treeEnergy g m d l r := by
   rw [treeCost,add_comm]
   refine add_le_add (increment_le_fold B hv) ?_
   rw [treeEnergy,mul_assoc]
   have he : 0 ≤ ∫ x in l..r, g x^2 :=
     intervalIntegral.integral_nonneg_of_forall hv.lt.le fun _ => sq_nonneg _
-  exact mul_le_mul_of_nonneg_left ((bias_le_energy hD hv.lt.le).trans
+  exact mul_le_mul_of_nonneg_left ((hD.bias_le_energy hv.lt.le).trans
     (mul_le_mul_of_nonneg_right (pow_le_pow_left₀ (sub_nonneg.mpr hv.lt.le) hd 2) he))
     (sq_nonneg _)
 

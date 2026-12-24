@@ -44,7 +44,7 @@ private theorem weighted_change (f : ℝ → ℝ) (m : ℝ) (hv : T.Valid η l r
     rw [Tree.fold,Tree.fold,zero_add,zero_add,← hadd l t r]
     linarith only [left,right]
 
-private theorem sqrt_bound {u v K : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hk : 0 ≤ K)
+theorem tree_sqrt_bound {u v K : ℝ} (hu : 0 ≤ u) (hv : 0 ≤ v) (hk : 0 ≤ K)
     (h : ∀ y z : ℝ, 0 < y → 0 < z → y*z*u ≤ (y+z)*(z*v+y*K^2)) :
     Real.sqrt u - Real.sqrt v ≤ K := by
   by_contra! bad
@@ -79,7 +79,7 @@ theorem tree_energy_perturb (f : ℝ → ℝ) (m : ℝ) (hv : T.Valid η 0 1)
       ((P e.2-P e.1)-(Q e.2-Q e.1))^2/(e.2-e.1) ≤ E e.1 e.2) :
       √(T.fold (fun _ _ _ => 0) (treeCost f P m) 0 1) -
       √(T.fold (fun _ _ _ => 0) (treeCost f Q m) 0 1) ≤ √(E 0 1) := by
-    refine sqrt_bound (pos P) (pos Q) (Real.sqrt_nonneg _) fun y z hy hz => ?_
+    refine tree_sqrt_bound (pos P) (pos Q) (Real.sqrt_nonneg _) fun y z hy hz => ?_
     refine (weighted_change f m hv E hadd hh hy hz).trans ?_
     have he : E 0 1 ≤ (√(E 0 1))^2 := by
       rcases le_total 0 (E 0 1) with h₁|h₁

@@ -38,7 +38,7 @@ theorem oracle_le (f B : ℝ → ℝ) (m : ℝ) {T : Tree}
   refine ciInf_le (f := fun U : {U : Tree // U.Valid 0 0 1 ∧ U.Allowed D 0 1} => objective f B m U.val) ?_ ⟨T,hv.zero_balance,ha⟩
   exact ⟨0,forall_mem_range.mpr fun U => objective_nonneg f B m U.property.1⟩
 
-theorem oracle_finite_approx (hD : Dens f g) (B : ℝ → ℝ) (m : ℝ)
+theorem oracle_finite_approx (hD : SobolevSignal f g) (B : ℝ → ℝ) (m : ℝ)
     (hη : 0 < η) (hd : 0 < d) (hw : η*d ≤ 1)
     (hs : ∀ T : Tree, T.Allowed D 0 1 → T.Valid η 0 1) :
     ∃ U ∈ floorTrees D η (η*d) 0 1,
@@ -50,7 +50,7 @@ theorem oracle_finite_approx (hD : Dens f g) (B : ℝ → ℝ) (m : ℝ)
   exact fun T => sub_le_iff_le_add.mpr
     (floor_competes hD B m hη hw ho (hs T.val T.property.2) T.property.2)
 
-private theorem sqrt_sum (x y : ℝ) : √(x+y) ≤ √x + √y := by
+theorem root_add_le (x y : ℝ) : √(x+y) ≤ √x + √y := by
   apply Real.sqrt_le_iff.mpr
   refine ⟨by positivity,?_⟩
   have aux (t : ℝ) : t ≤ (√t)^2 := by
@@ -60,7 +60,7 @@ private theorem sqrt_sum (x y : ℝ) : √(x+y) ≤ √x + √y := by
   nlinarith [aux x,aux y,
     mul_nonneg (Real.sqrt_nonneg x) (Real.sqrt_nonneg y)]
 
-theorem oracle_perturb (hD : Dens f g) (m : ℝ)
+theorem oracle_perturb (hD : SobolevSignal f g) (m : ℝ)
     (hη : 0 < η) (hd : 0 < d) (hw : η*d ≤ 1)
     (hs : ∀ T : Tree, T.Allowed D 0 1 → T.Valid η 0 1)
     (he : ∀ x ∈ Icc (0:ℝ) 1, |B x-C x| ≤ ε) :
@@ -73,7 +73,7 @@ theorem oracle_perturb (hD : Dens f g) (m : ℝ)
     have hp : √(objective f P m U) - √(objective f Q m U) ≤ 2*ε/(η*d) :=
       (abs_le.mp (tree_perturb f m hv (mul_pos hη hd) hf h)).2
     have h1 := Real.sqrt_le_sqrt (oracle_le f P m hv ha)
-    have h2 := (Real.sqrt_le_sqrt hu).trans (sqrt_sum _ _)
+    have h2 := (Real.sqrt_le_sqrt hu).trans (root_add_le _ _)
     linarith
   exact abs_sub_le_iff.mpr ⟨one B C he,one C B fun x hx => by rw [abs_sub_comm]; exact he x hx⟩
 
@@ -102,7 +102,7 @@ theorem empirical_transport (S : Finset ℝ) (hs : ∀ p ∈ S, p ∈ Ioo (0:ℝ
   have hw' : η*(ρ/widthScale n) ≤ 1 := by
     rw [← mul_div_assoc,div_le_iff₀ hm,one_mul]
     exact hw
-  have h := oracle_perturb hf.dens (widthScale n) hη (div_pos hρ hm) hw'
+  have h := oracle_perturb hf.dens.toSignal (widthScale n) hη (div_pos hρ hm) hw'
     (fun T => hbal T 0 1 zero_lt_one) he
   rw [treeEnergy,div_pow,← mul_div_assoc,mul_comm (widthScale n ^ 2),
     div_mul_cancel₀ _ (pow_ne_zero 2 hm.ne'),Real.sqrt_mul (sq_nonneg ρ),

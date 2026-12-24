@@ -8,8 +8,10 @@
 **Status.** Lean verifies the convergence argument for a recursive model
 on a random field with measure-preserving child restrictions. This includes uniform convergence to a continuous profile in the lattice case.
 Lean also verifies the deterministic tree and perturbation bounds
-in Section 2 and the refinement step of Section 3. The Brownian instance,
-probabilistic transfer, localization and almost sure convergence remain
+in Section 2, the Gaussian maximal inequality and the uniform nodal
+approximation in Section 3. The Brownian instance of the recursion,
+construction of the coupled processes, empirical coupling, localization
+and almost sure convergence remain
 on paper. The risk is integrated squared
 error with empirical heights and exact split fractions. Rounding and fitted
 pilots require separate arguments.
@@ -186,7 +188,8 @@ every sample. The Gaussian choice would be $B(t)=W(v1_{[0,t)})/\sqrt m$.
   For each primitive it gives one band-limited competitor against every
   unrestricted tree. The entire extra charge beyond the derivative energy
   is noise on a single family of disjoint leaves of widths in
-  $[\eta L/m,L/m]$. The expected bound for this random family still needs (3).
+  $[\eta L/m,L/m]$. [band_recovery](../lean/HaarRisk/BandRecovery.lean)
+  applies (3) to this random family.
 * [empirical_transport](../lean/HaarRisk/OraclePerturb.lean) uses
   [tree_perturb](../lean/HaarRisk/TreePerturb.lean) to compare the **unrestricted**
   optima. For any B within $\epsilon$ of $m(F_n-F)$ uniformly on the unit
@@ -256,6 +259,61 @@ Approximate both $u'$ and v in $L^2$ by steps on a common finite
 interval partition. Integrate the first
 step function to get a continuous piecewise affine signal. The coefficient
 pairs need not themselves be densities.
+
+### Lean results for the Gaussian approximation
+
+[GaussianClock](../lean/HaarRisk/GaussianClock.lean) assumes a centered
+Gaussian process X with measurable evaluations and covariance $A(\min(s,t))$.
+Lean derives orthogonality of the future increment to functions of any
+finite past from Gaussian independence. [window_max](../lean/HaarRisk/WindowMax.lean)
+then proves the local $L^2$ maximal inequality with constant 4.
+[window_charge and window_energy](../lean/HaarRisk/WindowGrid.lean)
+account for the other factors 4 and 3.
+
+[gaussian_maximal](../lean/HaarRisk/GaussianMax.lean) constructs a
+single integrable random upper bound for every disjoint subfamily of
+any finite pool, with mean at most $48(A(1)-A(0))/s$. The same bound
+holds for [countably many families](../lean/HaarRisk/CountableNoise.lean).
+With a.s. continuous paths, [gaussian_maximal_continuous](../lean/HaarRisk/ContinuousMax.lean)
+covers **all real endpoints simultaneously** on one full-measure event
+for fixed s. Its proof takes a countable dense subset of the admissible
+configurations for each cardinality. Doubling the scales yields 96
+in place of 48 for all lengths at least s. The tree application only
+needs the finite version.
+
+[sobolev_transfer](../lean/HaarRisk/SobolevTransfer.lean) proves a
+squared version of (4) for signals satisfying the integral FTC with
+locally square-integrable derivatives. Positivity and unit mass are
+unnecessary for the comparison. For primitives X, Y and X−Y assume
+Gaussian clocks with total increments $a,c,h$ respectively. With
+$d=\rho/m$, $b=L/m$ and derivatives $g,\tilde g$, the bound on the
+mean squared difference of the two unrestricted root costs is
+$$
+ 3\left[m^2 b^2\|g-\tilde g\|_2^2+\frac{96h}{\eta d}
+ +m^2 d^2(\|g\|_2^2+\|\tilde g\|_2^2)+\frac{96(a+c)}{\eta b}\right].
+$$
+[transfer_rate](../lean/HaarRisk/TransferRate.lean) takes $\rho=t$ and
+$L=t^{-2}$ for $0<t\le1$. When $ma\le1$, $mh\le t^3$ and
+$\|g-\tilde g\|_2^2\le t^6$, this is bounded by
+$3(3+3\|g\|_2^2+576/\eta)t^2$, uniformly for $m\ge1$.
+
+For a fixed $H^1$ density take $u_J$ to interpolate f on J equal cells
+and $v_J$ to be the derivative of the interpolant of the primitive of
+$\sqrt f$, hence the cell averages of $\sqrt f$ a.e.
+[NodalSignal](../lean/HaarRisk/NodalSignal.lean) proves the two
+$L^2$ approximations. Under the clock hypotheses with $ma\le1$ and
+$mh\le\|\sqrt f-v_J\|_2^2$, [nodal_transfer](../lean/HaarRisk/NodalTransfer.lean)
+controls the random root costs in $L^2$ and the square roots of their
+means. [nodal_mean_transfer](../lean/HaarRisk/MeanBound.lean) gives
+the direct consequence for the Gaussian objectives
+$$
+ \sup_{m\ge1}|EV_m(f,\sqrt f)-EV_m(u_J,v_J)|\longrightarrow0 .
+$$
+Precisely, the Lean bound holds for all processes obeying the stated
+conditions on a given probability space. Common white noise gives these
+clocks on paper. Constructing that coupling in Lean is a separate step.
+The grid depends on f and the desired tolerance. It places no constraint
+on the oracle's own splits.
 
 ## 4. Localizing without assuming deterministic macro splits
 

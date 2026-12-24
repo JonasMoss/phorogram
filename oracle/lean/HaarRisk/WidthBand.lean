@@ -30,7 +30,7 @@ theorem floor_min (D : ℝ → ℝ → Finset ℝ) (η : ℝ) {a : ℝ} (ha : 0 
   exact ⟨U,h.mem_toFinset.mp hU,fun T ht => hu T (h.mem_toFinset.mpr ht)⟩
 
 /-- Every minimizer over the finite class competes against all finite trees. -/
-theorem floor_competes (hD : Dens f g) (B : ℝ → ℝ) (m : ℝ)
+theorem floor_competes (hD : SobolevSignal f g) (B : ℝ → ℝ) (m : ℝ)
     (hη : 0 < η) (hw : η*d ≤ 1) {U T : Tree}
     (ho : ∀ V ∈ floorTrees D η (η*d) 0 1, objective f B m U ≤ objective f B m V)
     (hv : T.Valid η 0 1) (ha : T.Allowed D 0 1) :
@@ -43,7 +43,7 @@ theorem floor_competes (hD : Dens f g) (B : ℝ → ℝ) (m : ℝ)
 
 /-- The additional noise charge is a single disjoint family, even when the
 comparison ranges over all unrestricted competitors. -/
-theorem band_competes (hD : Dens f g) (B : ℝ → ℝ) (m : ℝ)
+theorem band_competes (hD : SobolevSignal f g) (B : ℝ → ℝ) (m : ℝ)
     (hη : 0 < η) (hd : 0 < d) (hw : η*d ≤ 1) (hb : d ≤ b)
     (hs : ∀ x y : ℝ, 0 ≤ x → x < y → y ≤ 1 → ∃ t ∈ D x y,
       x < t ∧ t < y ∧ η*(y-x) ≤ t-x ∧ η*(y-x) ≤ y-t) :

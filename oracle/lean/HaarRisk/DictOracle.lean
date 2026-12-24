@@ -22,7 +22,7 @@ def dictLoss (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) (D : ℝ → ℝ �
   ⨅ T : {T : Tree // T.Valid η 0 1 ∧ T.Allowed D 0 1},
     widthScale n^2 * lossOf f X (T.val.bins 0 1)
 
-private theorem dict_countable (D : ℝ → ℝ → Finset ℝ) (η : ℝ) :
+theorem dict_countable (D : ℝ → ℝ → Finset ℝ) (η : ℝ) :
     Countable {T : Tree // T.Valid η 0 1 ∧ T.Allowed D 0 1} := by
   let S := fun (k : ℕ) (l r : ℝ) => {T : Tree | T.Allowed D l r ∧ sizeOf T ≤ k}
   have hS (k : ℕ) (l r : ℝ) : (S k l r).Countable := by
