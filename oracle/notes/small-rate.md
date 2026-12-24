@@ -124,6 +124,7 @@ Open:
 
 1. Whether $D_f=D_f^{\rm menu}$ at every rate. Coding over many independent blocks suggests it.
 2. The next term. The end bins in section 2 suggest that it is not much smaller than the first at practical rates.
+3. The same question for restricted classes of partitions. For prunings of the dyadic tree see [halving-rate.md](halving-rate.md).
 
 ## 6. Earlier work
 
