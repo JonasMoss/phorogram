@@ -2,6 +2,7 @@ import Information
 open OracleCount.Information
 #check theorem_one
 #check budget_iff
+#check small_rate
 #print fits
 #print menuBound
 #print attainable
@@ -17,3 +18,5 @@ open OracleCount.Information
 #print axioms positive_rate_menu
 #print axioms graph_info_le_log_card
 #print axioms classical_midpoint
+#print axioms small_rate_menu
+#print axioms small_rate
