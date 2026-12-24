@@ -130,4 +130,20 @@ theorem spline_sharp (h : H1Density f) {J : ℕ → ℕ} (hJ : Tendsto J atTop a
   obtain ⟨E, e1, e2, e3⟩ := spline_slope h hJ hJn
   exact slope_sharp h (fun n X => splineSlope_memLp (J n) X) e1 e2 e3 hτ hη
 
+/-- **The exact limit from a pilot of any slower rate.** For each density some growing bounds on the
+bins give the oracle's constant. How fast they may grow depends on the density. -/
+theorem spline_sharp_grow (h : H1Density f) {J : ℕ → ℕ} (hJ : Tendsto J atTop atTop)
+    (hJn : Tendsto (fun n : ℕ => (J n:ℝ) ^ 3 / n) atTop (𝓝 0)) :
+    ∃ β : ℕ → ℝ, Tendsto β atTop atTop ∧
+      ∀ τ : ℕ → ℝ, Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0) →
+      ∀ B : ∀ n : ℕ, (Fin n → ℝ) → Bins, (∀ n, Measurable fun X => histLoss f X (B n X)) →
+      (∀ᶠ n in atTop, ∀ X, SlopeFit X (β n / cbrt n) (splineSlope (J n) X) (τ n) (B n X)) →
+      Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
+        (𝓝 (limitRisk f)) := by
+  obtain ⟨E, e1, e2, e3⟩ := spline_slope h hJ hJn
+  obtain ⟨β, b1, b2⟩ := exists_grow e3 (e1.mono fun n hn =>
+    integral_nonneg fun X => (sqDist_nonneg _ _).trans (hn X))
+  exact ⟨β, b1, fun τ hτ B hm hB =>
+    (slope_sharp_grow h (fun n X => splineSlope_memLp (J n) X) e1 e2 hτ b1 b2 hm hB).2⟩
+
 end OracleCount.SlopeRule

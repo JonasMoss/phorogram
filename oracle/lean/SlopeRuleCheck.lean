@@ -12,8 +12,11 @@ open scoped Topology
 #print axioms slope_flat
 #print axioms slope_fits
 #print axioms slope_sharp
+#print axioms slope_sharp_grow
+#print axioms exists_grow
 #print axioms spline_slope
 #print axioms spline_sharp
+#print axioms spline_sharp_grow
 #print axioms exists_slopeFit
 #print axioms flat_loss
 #print axioms cap_needed
@@ -58,6 +61,26 @@ example {f : ℝ → ℝ} (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) �
   obtain ⟨β₀, h0, H⟩ := slope_sharp h hs (Eventually.of_forall fun _ _ => le_rfl) hi hl hτ hη
   refine ⟨β₀, h0, fun β hβ B hm hB => (H β hβ B hm ?_).mono fun n hn => hn.2⟩
   exact hB.mono fun n hn X => ⟨⟨(hn X).1, (hn X).2.1⟩, fun C hC => (hn X).2.2 C hC.1 hC.2⟩
+
+/-- A growing bound on the bins gives the exact limit. -/
+example {f : ℝ → ℝ} (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hs : ∀ n X, MemLp (s n X) 2 (volume.restrict (Ioc (0:ℝ) 1)))
+    (hi : ∀ᶠ n in atTop, Integrable
+      (fun X => ∫ x in (0:ℝ)..1, (s n X x - deriv f x) ^ 2) (sampleLaw f n))
+    {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
+    {β : ℕ → ℝ} (hβ : Tendsto β atTop atTop)
+    (hl : Tendsto (fun n => β n ^ 4 *
+      ∫ X, (∫ x in (0:ℝ)..1, (s n X x - deriv f x) ^ 2) ∂sampleLaw f n) atTop (𝓝 0))
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins} (hm : ∀ n, Measurable fun X => histLoss f X (B n X))
+    (hB : ∀ᶠ n in atTop, ∀ X, FreePartition (B n X) ∧
+      (∀ e ∈ B n X, e.2 - e.1 ≤ β n / (n:ℝ)^(1/3:ℝ)) ∧
+      ∀ C, FreePartition C → (∀ e ∈ C, e.2 - e.1 ≤ β n / (n:ℝ)^(1/3:ℝ)) →
+        K X (s n X) (B n X) ≤ K X (s n X) C + τ n) :
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+      ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x) ^ 2) ∂sampleLaw f n) atTop
+      (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) :=
+  (slope_sharp_grow h hs (Eventually.of_forall fun _ _ => le_rfl) hi hτ hβ hl hm
+    (hB.mono fun _ hn X => ⟨⟨(hn X).1, (hn X).2.1⟩, fun C hC => (hn X).2.2 C hC.1 hC.2⟩)).2
 
 /-- Without a bound on the bins a consistent slope is not enough. The density is 2x. -/
 example : ∃ s : ℕ → ℝ → ℝ, (∀ n, MemLp (s n) 2 (volume.restrict (Ioc (0:ℝ) 1))) ∧
