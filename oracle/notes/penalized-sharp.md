@@ -288,7 +288,7 @@ Mean loss divided by the mean loss of the oracle, on the same samples. *Cosines*
 | kinks | $10^5$ | 24 | 2.27 | 1.76 | 1.41 | 4.67 | 3.29 | 1.35 | 1.61 | 1.38 |
 | kinks | $10^6$ | 6 | 1.34 | 1.44 | 1.30 | 4.74 | 3.60 | 1.16 | 0.62 | 1.03 |
 
-*Wave*: $1+0.8\cos4\pi x$. *Bumps*: a mixture of two normal densities. *Expo*: proportional to $e^{-3x}$. The first two densities favour the cosines, since they are cosines. The standard errors for the trends and the cosines are at most $0.19$ for $n=10^3$ and at most $0.12$ for larger $n$. There are only 6 samples for $n=10^6$.
+*Wave*: $1+0.8\cos4\pi x$. *Bumps*: a mixture of two normal densities. *Expo*: proportional to $e^{-3x}$. The first two densities favour the cosines, since they are cosines. The standard errors for the trends and the cosines are at most $0.19$. There are only 6 samples for $n=10^6$.
 
 * The trends are worse than the cosines in 16 of 20 rows. The exceptions are three rows for the exponential density, where the cosines have the wrong slope at the edges, and the kinks with $n=10^6$. For $n=10^4$ and three of the densities, other choices of $k$ and $\Lambda$ made after seeing the loss did not change this much.
 * *Why.* The loss above the oracle's follows the loss of the smooth part. $\Pi_kdF_n$ has $2k$ free coefficients and jumps at the block edges. The forced edges cost $16$ to $50$ percent on their own.
