@@ -23,3 +23,5 @@ job() { f=$OUT/rows_$1_$2_$3_$4; [ -e "$f" ] && return
 export -f job
 xargs -P "$CORES" -L1 bash -c 'job "$@"' _ < "$OUT/jobs"
 python3 report.py "$OUT"
+python3 plot.py
+python3 fits.py "$OUT"
