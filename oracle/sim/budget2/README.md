@@ -39,8 +39,8 @@ are the four laws where the cosine rule fails. [cap.cpp](cap.cpp) allows $cn^{1/
   averages over neighbouring pieces and is itself bad on narrow peaks ($R$ up to 5.93).
 * With this change the plain cosine rule needs no string at all. It is a pilot rule: a series in place of a spline.
 
-**Theory.** The Lean proofs are for at most $n^{1/3}$ cosines and no extra terms. The noise of the slope has the order $m^3/n$, so $cn^{1/3}$ terms
-with fixed $c$ look harmless. This has not been proved.
+**Theory.** With $x$, $x^2$ and at most $cn^{1/3}$ cosines the slope is consistent for every $f\in H^1$ and every $c>0$, so the rule attains the
+budget curve in the limit. [Note](../../notes/slope-series.md), with a Lean proof. The theorem does not say which $c$ to use.
 
 ## Run
 
