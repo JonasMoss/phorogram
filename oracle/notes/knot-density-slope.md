@@ -1,6 +1,6 @@
 # The histogram needs the slope, and the knot density is the slope
 
-*By an AI agent. The identity, Theorem 1 with its corollary, the counterexample to it without a cap, Theorem 2 and Proposition 3 (for increasing $f$) are verified in [Lean](../lean/SlopeRule.lean). The constants of section 3 are not part of what is verified. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
+*By an AI agent. The identity, Theorem 1 with its corollary, the counterexample to it without a cap, Theorem 2 and Proposition 3 (for increasing $f$) are verified in [Lean](../lean/SlopeRule.lean), and the versions of both theorems on the whole line in [LineSlope](../lean/LineSlope.lean). The constants of section 3 are not part of what is verified. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
 
 **Question.** Can the knot density $a=(f'^2/(6f))^{1/3}$ help a rule without a pilot to reach the oracle's constant $C\approx0.22$?
 
@@ -45,6 +45,18 @@ The error in the proof is at most $C_f\beta_n^2\varepsilon^2(\mathbb E\|e\|^2)^{
   In Lean (`cap_needed`) this is shown for $f(x)=2x$, $\hat s=0$ on $[0,\eta_n]$, $\hat s=2$ elsewhere, and for *every* near minimizer: on every sample in $[0,1)$, $K_{\hat s}(H)\le\inf K_{\hat s}+\tau$ gives $L(H)\ge\eta_n^3/48-\tau$ (`flat_loss`). To see this, merge all bins left of the one that contains $\eta_n$. The new $H'$ has a bin of length at least $\eta_n/2$, so $L(H')\ge\eta_n^3/24$, and $K_{\hat s}(H)=K_{\hat s}(H')+\|H-H'\|^2$. With $\eta_n=n^{-1/9}$ the scaled loss tends to infinity, though $\|\hat s-f'\|^2=4\eta_n\to0$.
 * *In terms of the knot density.* If $\hat q$, $\hat f$ and a sign $\hat\sigma$ are such that $\hat\sigma(6\hat f\hat q^3)^{1/2}\to f'$ in $L^2$, the theorem applies.
 
+**On the whole line.** Let $f\in H^1(\mathbb R)$ be a density. $H$ has finitely many bins that contain all observations and is zero elsewhere, so stretches without observations need no bin. $G_H=F_n-\int_{-\infty}^\cdot H$ is zero at the edges and outside the bins. So (1) and (2) hold with integrals over $\mathbb R$, without a boundary term (`lineLoss_slope`).
+
+> **Theorem 1 on the line.** There is a universal $A$ such that for $n\ge2$ and $3w(\int f^2+1)\le\frac14$ the following holds. There is a random variable $S\ge0$ with $\mathbb ES\le A/n$ so that almost surely, for all $\hat s\in L^2(\mathbb R)$ and every $\widehat H$ that minimizes $K_{\hat s}$ up to $\tau$ over the histograms with bins of length at most $w$,
+> $$L(\widehat H)\le L_*+\frac{4S}w+\tau+4\big(8wS+8w^4\|f'\|^2\big)^{1/2}\|\hat s-f'\|,$$
+> where $L_*$ is the oracle's loss, without a bound on the bins. So Theorem 1 and its corollary hold for every density in $H^1(\mathbb R)$, if also $\beta_n\varepsilon\to0$.
+
+*Proof.* Divide the line into cells of length $w$. In each window of three cells the squared count errors of all intervals are at most $Z_i$, with $\mathbb EZ_i\le A'p_i/n$ where $p_i$ is the mass of the window. There is no extra term $1/n$, so $S=\sum_iZ_i$ has mean at most $3A'/n$ although there are infinitely many cells. As before this gives $\|G_H\|^2\le8wS+8w^4\|f'\|^2$ for all allowed $H$ at once.
+
+*The competitor.* Take any histogram and cut each bin longer than $w$ into equal pieces of length in $(w/2,w]$. The squared bias does not grow, and the count errors of the pieces cost at most $4S/w$ together. So near every histogram there is one with short bins that is worse by at most $4S/w$, which has mean $O(n^{-2/3}/\beta)$ for $w=\beta\varepsilon$ (`refine_loss`). No partition into blocks and no treatment of the tails is needed. $\square$
+
+In Lean this is `line_slope_oracle`, with `line_slope_sharp` for large $\beta$ and `line_slope_sharp_grow` for $\beta_n\to\infty$. `gauss_slope_sharp` is a complete rule. The slope is the derivative of a normal kernel estimate with bandwidth $b_n\to0$, $nb_n^3\to\infty$, for example $n^{-1/6}$. It needs no correction at a boundary, and its risk is at most $\rho_f(b)+c/(nb^3)$ with $\rho_f(b)\to0$. A measurable minimizer exists for every measurable slope (`exists_slope_rule`). As in the corollary, the growth of $\beta_n$ may depend on $f$. The cap from the data below removes this. The number of bins is not controlled, only the loss.
+
 **The cap from the data.** $\phi_k=\sqrt2\cos\pi kx$, $c_k=\int f\phi_k$, and $u_k$ is the U-statistic for $c_k^2$. Let $T=n^{1/3}$, $M=\lfloor T\rfloor$, $m=\lfloor\sqrt M\rfloor$, and let $\hat s_m=(P_mdF_n)'$ be the slope of the cosine series estimate with $m$ frequencies. For any slope $\hat s$ from the same sample put
 $$
 A=\|\hat s-\hat s_m\|^2+\Big(\sum_{m<k\le M}(\pi k)^2u_k\Big)_++T^{-1/2},\qquad\hat\beta=\max\{2^j:j=0\text{ or }2^j\le A^{-1/8}\}.
@@ -73,6 +85,20 @@ and $\hat\beta^4N\le(1+\sqrt T)N$. As $\mathbb E\sqrt T|\Delta|\le C$, the last 
 Let $n\to\infty$, then $\kappa'\to0$, $\delta\to0$, $\kappa\to0$ and $T_0\to\infty$. The lower bound is the oracle's. $\square$
 
 **In Lean.** `data_cap` is Theorem 2, `spline_data_cap` the case of the linear spline with $J_n\to\infty$, $J_n^3/n\to0$. `adaptive_sharp` says that a measurable rule of this kind exists for $\hat s=\hat s_m$ that does not depend on $f$. The definitions are written out in [SlopeRuleCheck](../lean/SlopeRuleCheck.lean).
+
+**The cap from the data on the line.** There is no cosine basis on $\mathbb R$, so two bandwidths of the normal kernel $\varphi_b$ take the place of $m$ and $M$. Let $p=T^{-1/2}=n^{-1/6}$ and $\varepsilon=T^{-1}=n^{-1/3}$, let $\hat s_p=\varphi_p'*dF_n$ be the slope of the kernel estimate, and let
+$$
+q=\frac1{n(n-1)}\sum_{i\ne j}\int(\varphi_p'-\varphi_\varepsilon')(x-X_i)\,(\varphi_p'-\varphi_\varepsilon')(x-X_j)\,dx,
+$$
+$$
+A=\|\hat s-\hat s_p\|^2+q_++T^{-1/2},\qquad\hat\beta=\max\{2^j:j=0\text{ or }2^j\le A^{-1/8}\}.
+$$
+
+> **Theorem 2 on the line.** Theorem 2 holds with this $\hat\beta$ for every density $f\in H^1(\mathbb R)$, also with $a\hat\beta\varepsilon$ in place of $\hat\beta\varepsilon$ for a constant $a\ge1$.
+
+*Proof.* As for Theorem 2, with four changes. $q$ is unbiased for $\omega^2=\|(\varphi_p-\varphi_\varepsilon)*f'\|^2\to0$, with $\mathbb E(q-\omega^2)^2\le C(n^{-2}\varepsilon^{-5}+n^{-1}\varepsilon^{-2})=2C/T$ (`energy_error`). The noise of $\hat s_p$ is at most $c/(np^3)=cT^{-3/2}$. $\varphi_\varepsilon*f$ takes the place of $P_Mf$, and $\|\varphi_\varepsilon*f-f\|^2=o(\varepsilon^2)$. The count errors come from the variables $S$ of Theorem 1 on the line at $w_j=a2^j\varepsilon$, summed over $j$ with weights $2^{-j}$. Only first moments are needed. The competitor is a near-oracle histogram cut into bins of length at most $w$ if $\hat\beta\ge2^{T_0}$. If not, it is the equal bins of a grid of width about $\varepsilon$ that contain observations, with $\mathbb ET^4L^2\le C$ (`grid_second`). $\square$
+
+In Lean this is `line_data_cap`. `line_rule` says that one measurable rule, chosen before $f$, has the oracle's constant for every density in $H^1(\mathbb R)$. Its slope is the derivative of a normal kernel estimate with bandwidth $b_n\to0$, $nb_n^3\to\infty$. The definitions are written out in [LineSlopeCheck](../lean/LineSlopeCheck.lean). The result is asymptotic. Since $A\ge n^{-1/6}$, $\hat\beta\le n^{1/48}$, so $\hat\beta=1$ until $n\ge2^{48}$ and in practice the cap is the constant $a$.
 
 **A constant in the cap.** The theorem holds with bins of length at most $c\hat\beta n^{-1/3}$ for every fixed $c\ge1$. In the proof $\hat\beta$ becomes $c\hat\beta$ in the bounds and the terms with $\hat\beta^4\|\cdot\|^2$ get a factor $c^4$, which $\kappa'$ absorbs. For large $n$, $c\hat\beta n^{-1/3}\le1$. All Lean theorems about the cap have this constant (`a` in `dataWidth a X s`).
 

@@ -74,6 +74,10 @@ name = "LineRisk"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "LineSlope"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "GridFine"
 srcDir = "oracle/lean"
 
