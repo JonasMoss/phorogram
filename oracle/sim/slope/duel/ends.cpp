@@ -57,7 +57,7 @@ Two slopes(const V&x,int G){int n=x.size();Two r;r.q=slope(x,taut(x,.5/sqrt((dou
 V counts(const V&x,int G){V N(G+1);for(int i=0;i<=G;i++)N[i]=(lower_bound(x.begin(),x.end(),(double)i/G)-x.begin())/(double)x.size();return N;}
 // Integral at i/G of the least squares series with 1, x, .., x^p and cos(pi k x), k<=m; m by cross-validation.
 struct Ser{V P;double crit;int m;};
-Ser series(const V&x,int G,int p){int n=x.size(),K=cbrt(n)+1e-9,d=p+1+K;const double r2=sqrt(2.);
+Ser series(const V&x,int G,int p,double cap=1){int n=x.size(),K=cap*cbrt(n)+1e-9,d=p+1+K;const double r2=sqrt(2.);
  vector<V> A(d,V(d)),L(d,V(d,0.)),M(d,V(d,0.)),T(d,V(d,0.));
  auto ip=[&](int i,int j){if(i>j)swap(i,j);if(j<=p)return 1./(i+j+1);int k=j-p;if(i>p)return i==j?1.:0.;if(i==0)return 0.;double q=M_PI*M_PI*k*k,s=k%2?-1:1;return i==1?r2*(s-1)/q:r2*2*s/q;};
  V a(d,0.),g(d);for(double y:x){g[0]=1;for(int i=1;i<=p;i++)g[i]=g[i-1]*y;for(int k=1;k<=K;k++)g[p+k]=r2*cos(M_PI*k*y);for(int i=0;i<d;i++){a[i]+=g[i];for(int j=0;j<=i;j++)M[i][j]+=g[i]*g[j];}}

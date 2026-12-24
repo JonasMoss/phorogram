@@ -2,6 +2,7 @@ module
 
 public import LineSlope.Kernel
 public import LineSlope.CapSharp
+public import LineSlope.AnyRule
 
 /-! # A consistent slope is enough on the whole line
 
@@ -20,4 +21,10 @@ growth of β may depend on f.
 
 `lineWidth`: a bound on the length of the bins, computed from the sample and the slope.
 `line_data_cap`: with this bound every consistent slope gives the constant of the oracle, for every
-density in H¹(ℝ). `line_rule`: a measurable rule of this kind that does not depend on f. -/
+density in H¹(ℝ). `line_rule`: a measurable rule of this kind that does not depend on f.
+
+`any_band_sharp`: the same for the slope of a normal kernel estimate with any bandwidth, also one
+computed from the sample, that stays between lo n and hi n, where hi n → 0 and n (lo n)³ → ∞.
+`scale_transfer`: a rule that is sharp for all densities stays sharp if the sample is first divided
+by a scale 2^k computed from it. `median_tight`: the median distance between observations is such a
+scale. `any_rule`: one rule with this scale and any measurable choice of the bandwidth. -/
