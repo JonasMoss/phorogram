@@ -44,18 +44,13 @@ theorem measurable_scaledLoss_of_score {n : ℕ} {Y : Type} [MeasurableSpace Y]
   simp only [scaledLoss, score, lossOf, Finset.mul_sum]
   exact Finset.sum_congr rfl fun e he => (min_eq_left (hk e he)).symm
 
-/-- The joint law may randomize, and its description space need not be finite. -/
-theorem profile_gap (hf : H1Density f) (hr : 0 ≤ r) (hC : 0 ≤ C) (hd : 0 < δ)
-    (hg : GoodSets f r C δ) : C + δ/4 ≤ D f r := by
-  apply le_csInf
-  · exact ⟨baseline f, fun e he => (baseline_mem hf hr e he).mono fun _ hn =>
-      fits_of_menu hf hn⟩
-  intro R hR
-  let ε := min (1/2 : ℝ) (δ/8)
-  have hε : 0 < ε := by unfold ε; positivity
-  obtain ⟨n, ⟨⟨S,hS,hs,hlo,ht⟩,hfit⟩,hm,hm'⟩ :=
-    ((hg.and (hR ε hε)).and (scale_top.eventually
-      ((eventually_gt_atTop 0).and (eventually_ge_atTop (2 * Real.log 2))))).exists
+private theorem eventual_gap_slack (hr : 0 ≤ r) (hC : 0 ≤ C) (hd : 0 < δ)
+    (hg : GoodSets f r C δ) {ε : ℝ} (hε : ε ≤ 1/2) (hε' : ε ≤ δ/8) :
+    ∀ᶠ n : ℕ in atTop, ∀ R : ℝ, fits f n (widthScale n * (r+ε)) (R+ε) → C + δ/4 ≤ R := by
+  filter_upwards [hg, scale_top.eventually (eventually_gt_atTop 0),
+    scale_top.eventually (eventually_ge_atTop (2 * Real.log 2))] with n h hm hm'
+  obtain ⟨S,hS,hs,hlo,ht⟩ := h
+  intro R hfit
   obtain ⟨Y,m,ρ,hρ,bins,hx,hk,hp,hscore,hi,hc,he⟩ := hfit
   let U : Set ((Fin n → ℝ) × Y) := Prod.fst ⁻¹' S
   let A := U ∩ {z | scaledLoss f bins z < C+δ}
@@ -68,7 +63,7 @@ theorem profile_gap (hf : H1Density f) (hr : 0 ≤ r) (hC : 0 ≤ C) (hd : 0 < �
       rw [hx]
       exact ht _ (hp y))
     apply le_of_mul_le_mul_right _ (show 0 < 4*(r+1)*widthScale n by positivity)
-    have hh := mul_le_mul_of_nonneg_left (show ε ≤ 1/2 from min_le_left _ _) hm.le
+    have hh := mul_le_mul_of_nonneg_left hε hm.le
     linarith
   have hlarge : C+δ-δ/10 ≤ ρ.real U * (C+δ) := by
     have hp' : 0 < C+δ := by positivity
@@ -99,6 +94,26 @@ theorem profile_gap (hf : H1Density f) (hr : 0 ≤ r) (hC : 0 ≤ C) (hd : 0 < �
   rw [integral_sub h1 h2, integral_indicator_const _ hU, integral_indicator_const _ hA,
     smul_eq_mul, smul_eq_mul] at hlow
   have hh := mul_le_mul_of_nonneg_right hsmall (show 0 ≤ 5*δ/4 by positivity)
-  linarith [show ε ≤ δ/8 from min_le_right _ _]
+  linarith
+
+/-- Uniform finite-sample lower bound along any bounded-rate subsequence. -/
+theorem eventual_gap (_hf : H1Density f) (hr : 0 ≤ r) (hC : 0 ≤ C) (hd : 0 < δ)
+    (hg : GoodSets f r C δ) :
+    ∀ᶠ n : ℕ in atTop, ∀ R : ℝ, fits f n (widthScale n * r) R → C + δ/4 ≤ R := by
+  simpa only [add_zero] using
+    eventual_gap_slack hr hC hd hg (ε := 0) (by norm_num) (by positivity)
+
+/-- The joint law may randomize, and its description space need not be finite. -/
+theorem profile_gap (hf : H1Density f) (hr : 0 ≤ r) (hC : 0 ≤ C) (hd : 0 < δ)
+    (hg : GoodSets f r C δ) : C + δ/4 ≤ D f r := by
+  apply le_csInf
+  · exact ⟨baseline f, fun e he => (baseline_mem hf hr e he).mono fun _ hn =>
+      fits_of_menu hf hn⟩
+  intro R hR
+  let ε := min (1/2 : ℝ) (δ/8)
+  have hε : 0 < ε := by unfold ε; positivity
+  obtain ⟨n, hn, hfit⟩ := ((eventual_gap_slack hr hC hd hg (ε := ε)
+    (min_le_left _ _) (min_le_right _ _)).and (hR ε hε)).exists
+  exact hn R hfit
 
 end OracleCount.HaarRisk

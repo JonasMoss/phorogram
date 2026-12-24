@@ -2,11 +2,15 @@
 
 **Status.** Lean 4.37.1 checks [Theorem 1](information-theorem.md) and the arbitrary-budget equivalence for empirical histograms. [Main.lean](../lean/Information/Main.lean) contains the profile statement and [Information.lean](../lean/Information.lean) exports the library and two corollaries. The [Haar and Kakutani geometry results](haar-risk-lean.md) are verified separately. See [issue 8](https://github.com/JonasMoss/phorogram/issues/8).
 
+The [finite-rate extension](finite-rate-gap.md) strengthens the lower inequality in Theorem 1 to a strict one and proves the arbitrary-budget equivalence for attaining the unrestricted oracle. Its [Lean entry point](../lean/HaarRisk/FiniteRate.lean) builds on Information and the localized price theorem.
+
 From the repository root run
 
 ~~~sh
 lake build Information
 lake env lean oracle/lean/InformationCheck.lean
+lake build HaarRisk
+lake env lean oracle/lean/HaarRiskCheck.lean
 ~~~
 
 The second command prints the theorem types, budget predicates and axiom dependencies. The checked declarations use only propext, Classical.choice and Quot.sound. The proof contains no numerical estimate of the Brownian constant.

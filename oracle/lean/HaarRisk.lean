@@ -1,4 +1,5 @@
 module
+public import HaarRisk.FiniteRate
 public import HaarRisk.Block
 public import HaarRisk.Band
 public import HaarRisk.Kakutani

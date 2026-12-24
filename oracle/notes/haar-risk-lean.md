@@ -74,11 +74,10 @@ with free pruning and knowledge of the target, or a sufficiently accurate pilot.
 
 ## Finite positive information
 
-[Finite-rate gap](finite-rate-gap.md) gives a paper proof for the unrestricted
-partition problem. Lean verifies the independent Poisson product estimate and
-the implication from a common high-probability sample set with exponentially
-rare fixed-partition success to a gap for the information profile. The proof
-of that sample-set hypothesis still needs formalization.
+The [finite-rate theorem](finite-rate-gap.md) is verified for arbitrary empirical
+partitions. For each nonconstant density there is $c_f>0$ with
+$D_f(r)\ge CJ(f)+c_f/(1+r)^5$ for all $r\ge0$. The [Lean proof](../lean/HaarRisk/FiniteRate.lean)
+also gives the exact budget criterion for attaining the unrestricted oracle.
 
 ## Reproduce
 

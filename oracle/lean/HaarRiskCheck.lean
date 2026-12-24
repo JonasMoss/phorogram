@@ -11,3 +11,11 @@ open OracleCount.HaarRisk
 #print axioms Adaptive.gaussian_separation
 #print axioms poisson_occTest_pi
 #print axioms profile_gap
+#print axioms iid_count_transfer
+#print axioms merge_local
+#print axioms rare_occupied
+#print axioms localized_price
+#print axioms finite_good_sets
+#print axioms finite_rate_gap
+#print axioms sharp_budget_iff
+#print axioms interior_profiles

@@ -1,13 +1,11 @@
 # A finite information rate leaves a positive oracle gap
 
-Proof draft for [the information profiles](information-theorem.md). This argument
-uses the [bin-budget limits](bin-budget.md) for fixed densities. The one-bin
-Poisson estimate is [verified in Lean](../lean/HaarRisk/Occupancy.lean).
-Lean also verifies [the lift from typical sets to the risk profile](../lean/HaarRisk/Gap.lean).
-The bridge between them, including conditioning and the localized bin count,
-still needs formalization. This is a paper argument pending human review.
+**Verified in Lean** for the [information profiles](information-theorem.md).
+The [main declarations](../lean/HaarRisk/FiniteRate.lean) are in the
+OracleCount.HaarRisk namespace. The proof uses the [localized bin prices](bin-budget.md)
+and applies to arbitrary finite empirical partitions.
 
-**Claim.** For any fixed nonconstant $H^1[0,1]$ density there is $c_f>0$ such that
+**Theorem.** For any fixed nonconstant $H^1[0,1]$ density there is $c_f>0$ such that
 for every finite $r\ge0$,
 $$
  D_f^{\rm menu}(r)\ \ge\ D_f(r)\ \ge\ C J(f)+c_f(1+r)^{-5}.
@@ -27,6 +25,30 @@ $$
 $$
 The typical set matters. A fixed coarse partition can get unusually lucky on
 an atypical sample.
+
+## What is verified
+
+* **finite_rate_gap** proves the displayed inequality and an eventual
+  finite-sample lower bound at each fixed rate, uniform over all admissible
+  selectors. The threshold sample size can depend on f and r.
+* **interior_profiles** combines this with the strict improvement at positive
+  rates. For $0<r<\infty$ we have $CJ<D_f(r)\le D_f^{\rm menu}(r)<KJ$.
+* **sharp_budget_iff** handles any budget sequence $b_n$ in nats. There are
+  achievable scaled expected risk bounds tending to $CJ$ if and only if
+  $b_n/n^{1/3}\to\infty$. This holds separately for mutual information and
+  log menu size. It concerns the existence of good rules under the budget.
+* The proof of **finite_good_sets** uses the [Poisson estimate](../lean/HaarRisk/Occupancy.lean),
+  [conditioning](../lean/HaarRisk/Condition.lean), [fixed-partition tail](../lean/HaarRisk/Test.lean),
+  [empty-bin merge](../lean/HaarRisk/Merge.lean), [price gain](../lean/HaarRisk/Price.lean),
+  [typical sets](../lean/HaarRisk/Typical.lean) and [parameter choices](../lean/HaarRisk/Parameters.lean).
+  [Gap](../lean/HaarRisk/Gap.lean) transfers the resulting bound to data-dependent selection.
+  For a fixed gap the formal statement only needs the typical set probability
+  to be at least $1-\delta/(10(B+\delta))$.
+
+To reproduce from the repository root, run
+
+    lake build HaarRisk
+    lake env lean oracle/lean/HaarRiskCheck.lean
 
 ## Information charges for occupied cells
 
@@ -74,6 +96,9 @@ Here P in the integrand denotes the Brownian price function. The
 [small-price bound](../lean/Budget/SmallLower.lean) gives
 $A=c_0\int_I |f'|^{2/3} f^{-1/6}>0$, finite by the lower density bound
 and positive by absolute continuity and nonconstancy on I.
+Lean uses the equally sufficient constant
+$c_0 M^{-5/6}\int_I(f|f'|)^{2/3}$ for a local upper bound $M$ on f.
+It finds I around an interior point in the support of the positive risk weight.
 The same theorem at zero price gives the common lower bound $B-\xi$.
 
 Given an arbitrary original partition, merge each run of consecutive empty

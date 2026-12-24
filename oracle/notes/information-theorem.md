@@ -21,10 +21,10 @@ The infimum is over sequences, with f fixed. Let $D_f^{\rm menu}(r)$ use instead
 
 * **Zero rate.** $D_f(0)=D_f^{\rm menu}(0)=KJ$. In fact for every $\epsilon>0$, $I_f(X;\widehat P_n)=o(m)$ implies $P_f(m^2L<KJ-\epsilon)\to0$.
 * **Any positive rate.** For every $r>0$,
-  $$CJ\le D_f(r)\le D_f^{\rm menu}(r)<KJ.$$
+  $$CJ<D_f(r)\le D_f^{\rm menu}(r)<KJ.$$
 * **Endpoints.** Both functions are nonincreasing, right-continuous at zero and tend to $CJ$ as $r\to\infty$, where C is the unrestricted samplewise Brownian constant. For every $\omega_n\to\infty$ one can attain $CJ$ with $\log|\mathcal P_n|\le m\omega_n$ eventually.
 
-In particular, for any nonnegative budget sequence $b_n$, a fixed strict improvement in **limsup expected scaled loss** under $I_f(X;\widehat P_n)\le b_n$ eventually is possible **if and only if** $\liminf b_n/m>0$. The same holds for a log menu budget. A positive rate need only give a small improvement. A [subsequent paper proof](finite-rate-gap.md) gives a strictly positive gap at every finite rate, with partial Lean verification.
+In particular, for any nonnegative budget sequence $b_n$, a fixed strict improvement in **limsup expected scaled loss** under $I_f(X;\widehat P_n)\le b_n$ eventually is possible **if and only if** $\liminf b_n/m>0$. The same holds for a log menu budget. A positive rate need only give a small improvement. The [finite-rate theorem](finite-rate-gap.md) proves $D_f(r)-CJ\ge c_f/(1+r)^5$ with $c_f>0$. Attaining $CJ$ is possible **if and only if** $b_n/m\to\infty$ for either budget.
 
 The menu condition implies the information condition by entropy. The converse is not assumed. For a deterministic discrete selector mutual information equals output entropy. With randomization it can be smaller. An exact continuous knot can carry infinite information. The theorem is about statistical dependence under f, not runtime, floating-point storage or how many real parameters appear. For the uniform law the one-bin fit has zero loss at every n and there is no strict improvement.
 
@@ -93,6 +93,6 @@ This proposition is a second application of the lemma. It does not follow by bou
 ## 5. What is left
 
 1. Check the estimated-pilot implementation separately from the Lean oracle theorem. The verified converse uses fourth moments in place of a CLT.
-2. Formalize the tangent inequality and telescoping before the Haar band CLT, then handle translations separately. Check the rational certificate and local Gaussian limit.
-3. Determine the positive-rate profile and formalize the [finite-rate lower bound](finite-rate-gap.md). Separate menu size, mutual information and number of occupied bins.
+2. Extend the [verified geometry results](haar-risk-lean.md) to continuous translations and the joint empirical 40–60 limit.
+3. Determine the positive-rate profile and whether the [finite-rate lower bound](finite-rate-gap.md) has the optimal exponent. Separate menu size, mutual information and number of occupied bins.
 4. Compare recursive local 40–60, greedy trees followed by exact pruning, and unrestricted optimization on paired samples. Keep the [linear experiment](../sim/haar_adaptive/paired.csv) separate from a general pilot benchmark. Check the [literature leads](wavelet-oracle.md#literature-map) before claiming priority.
