@@ -481,6 +481,7 @@ A second run for $s=0.3$, $K=400$ with bins of up to 120 plateaus gave $1.29$ $(
 3. The converse of Theorem 3: whether a uniform bound for all almost flat densities would give the statement for all $f$. I did not prove it. The ends of a run are not forced knots, so the bound would be needed for general conditions at the ends.
 4. A proof that the convergence in Theorem 1 is really as slow as in the heuristic of section 1. It would need $v\ne2-\frac\pi2$ or a control of third moments.
 5. Densities with poles. Tails are treated in section 14.
+6. $f'=0$ on a set of positive probability that contains no interval. [cantor-densities.md](cantor-densities.md) has an example with normal limits and, if $v\ne2-\frac\pi2$, no limit of $\operatorname{Var}m/n$.
 
 **Tails and poles (the first plan).** *Tails are now proved in [section 14](#14-infinite-intervals), without condition (12.1). Poles are open.* Let $f$ be a density on $\mathbb R$ with finitely many inflection points. *Tails look easy under one condition.* A tail is convex and decreasing, so $|f'|$ is monotone, and the end at infinity is the bottom of a set $U$ of infinite length. Lemmas 2 and 4 ask nothing on that side. An unbounded bin has height $0$, and Lemma 2 for it needs a few lines: a cut at $p$ gives the part on the block its own height and leaves the rest at $0$.
 What changes is the set with $N<\Lambda_n$, because there may be many observations in it. If
