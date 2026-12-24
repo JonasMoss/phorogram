@@ -113,7 +113,7 @@ A mesh of two to four cells per unit hides most of the loss. Gentle has about 8 
 
 ## 5. Open
 
-* **The rate in $q$.** [split-rate.md](split-rate.md) proves $C_S-C\ge\kappa q^{-2}$ for every $S$, also in Lean (`fraction_price` in [CountGap](../lean/CountGap.lean)), and on paper an upper bound of order $(\log q/q)^{1/4}$ for equally spaced fractions. The simulation suggests an order near $q^{-1}$ for equally spaced fractions. The local exponents between neighbouring rows from 5 to 31 are $0.98,0.85,0.84,0.82,0.86$, so another power below 1 is possible. Better menus of $q$ fractions were not searched for.
+* **The rate in $q$.** [split-rate.md](split-rate.md) proves $C_S-C\ge\kappa q^{-2}$ for every $S$, and $C_S-C\le K(\log q)^5q^{-1/2}$ for equally spaced fractions. Both are in Lean (`fraction_price` and `equal_price` in [CountGap](../lean/CountGap.lean)). The simulation suggests an order near $q^{-1}$ for equally spaced fractions. The local exponents between neighbouring rows from 5 to 31 are $0.98,0.85,0.84,0.82,0.86$, so another power below 1 is possible. Better menus of $q$ fractions were not searched for.
 * **Theorem 3 in Lean.** The recursion (2) on a finite grid is a finite computation, and the grid $\frac1{500}$ is enough.
 * **$\frac12$ is the best single fraction.** Only numerical.
 * **Patterns with several pieces** in place of one cut, as in generalized Kakutani splitting. Proposition 1 extends: a cut into $k$ pieces costs $\chi^2_{k-1}$. So a single pattern can be computed without simulation too.

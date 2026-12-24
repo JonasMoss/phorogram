@@ -1,6 +1,6 @@
 # How fast a finer set of split fractions approaches free knots
 
-*By an AI agent. Theorem 1 and Corollary 2 are in Lean: `counting_bound`, `fraction_price`, `fraction_profile` and `fraction_liminf` in [CountGap](../lean/CountGap.lean). Theorem 3 is on paper. One referee, also an AI agent, has read the first version and found every proved statement correct ([report](../reviews/split-rate-referee.md)). Its repairs are included. Step 4 and the choice of the top cell in step 1 are new since then. They are simpler, and Lean has checked them. No human has checked the note. Notation as in [split-constants.md](split-constants.md) and [brownian-constant.md](brownian-constant.md).* The two steps of the lower bound that are easy to get wrong are tested in [check_lower.py](../sim/splitconst/check_lower.py).
+*By an AI agent. All results are in Lean, in [CountGap](../lean/CountGap.lean): Theorem 1 is `counting_bound`, Corollary 2 is `fraction_price`, `fraction_profile` and `fraction_liminf`, and Theorem 3 is `net_price` and `equal_price`. One referee, also an AI agent, has read the first version and found every proved statement correct ([report](../reviews/split-rate-referee.md)). Its repairs are included. Step 4 and the choice of the top cell in step 1 are new since then. They are simpler, and Lean has checked them. Section 3 is also new, with a better exponent, and is the proof that Lean has checked. No human has checked the note. Notation as in [split-constants.md](split-constants.md) and [brownian-constant.md](brownian-constant.md).* The two steps of the lower bound that are easy to get wrong are tested in [check_lower.py](../sim/splitconst/check_lower.py).
 
 ## 1. Results
 
@@ -18,11 +18,12 @@ $$\liminf_n n^{2/3}\,\mathbb EL_n^*\ge\Bigl(C+\frac\kappa{q^2}\Bigr)\int_0^1(f|f
 The first bound in Lean was $\kappa(q+1)^{-10}$. The same proof covers menus that depend on the node, on $L$ or on the path of cuts that led to the node, as long as each node offers at most $q$ choices fixed in advance. It also covers $q$ patterns that cut a cell into any number of pieces: plane trees with $N+1$ leaves and no node with a single child number at most $6^N$, so $A=6q$. All these statements are for the Brownian model. The passage to samples is proved only for sets $S$ of fractions.
 
 **Theorem 3 (upper bound).** Let $\delta\le\frac14$ be the largest gap between neighbours in $S\cup\{0,1\}$. Then
-$$P_S\le C+K\Bigl(\delta\log\frac2\delta\Bigr)^{1/4}.$$
+$$P_S\le C+K\sqrt\delta\,\Bigl(\log\frac2\delta\Bigr)^5 .$$
+It is enough that every point of $[0,1]$ is within $\delta$ of an element of $S$. This is the condition in Lean.
 
 For $q\ge2$ equally spaced fractions $\frac j{q+1}$ the group of split-constants.md contains $\log(q+1)$ and $\log\frac{q+1}q$, so also $\log q$. The ratio of $\log q$ and $\log(q+1)$ is irrational, so the group is dense and $P_S=C_S$ is constant. The two theorems give
-$$\frac\kappa{q^2}\le C_S-C\le K\Bigl(\frac{\log q}q\Bigr)^{1/4},\qquad q\ge3 .$$
-So the price of a finite menu is a power of $q$, up to the logarithm. The simulation has local exponents between $0.8$ and $1$ for $5\le q\le31$. Section 4 says why this need not be the limit.
+$$\frac\kappa{q^2}\le C_S-C\le K\,\frac{(\log q)^5}{\sqrt q},\qquad q\ge3 .$$
+So the exponent of the price in $q$ lies between $\frac12$ and $2$. The simulation has local exponents between $0.8$ and $1$ for $5\le q\le31$. Section 4 says why this need not be the limit.
 
 ## 2. Proof of Theorem 1
 
@@ -77,32 +78,38 @@ and $\frac{35}2\log2<13$. This proves (5). In (3) this leaves $K^{N+1}\le K^{2N}
 
 ## 3. Proof of Theorem 3
 
-Let $\Lambda=\log\frac2\delta$, $\ell\ge1$ a length to be chosen, and $L$ large. It is enough to treat small $\delta$: for $\delta\le\frac14$ one can always cut within $\frac14$ of the middle, down to lengths of order one, and this has bounded cost per unit length.
+This is the proof in Lean ([Upper](../lean/CountGap/Upper.lean) and the files with the prefix `Up`). It replaces an earlier one with blocks of one size, which gave the exponent $\frac14$. Let $\Lambda=\log\frac2\delta$ and $\nu=\sqrt{2\delta}$. There is a subset $S'\subseteq S$ with at most $\frac1\delta+2$ elements such that every point of $[0,1]$ is within $\nu^2$ of $S'$: take a nearest element of $S$ to each multiple of about $\delta$. Trees use only cuts from $S'$.
 
-**Blocks.** While a node is longer than $4\ell$, cut it at the fraction nearest to $\frac12$. It lies in $[\frac14,\frac34]$. This ends with blocks of lengths in $[\ell,4\ell]$ that do not depend on $W$. For a block of length $T$ the mean of the free optimum with both ends forced is at most $CT+K$ (brownian-constant.md, section 1). So the forced ends cost at most $\frac K\ell$ per unit length.
+**Step 1 (one block is enough).** Let $r(x)$ be the least mean cost of a tree on an interval of length $e^x$, divided by $e^x$. As $\delta\le\frac14$, some $p\in S$ lies in $[\frac14,\frac34]$, and
+$$r(x)\le p\,r(x+\log p)+(1-p)\,r(x+\log(1-p)).$$
+So a bound for $r$ on $[\log\ell,\log4\ell]$ holds for all $x\ge\log\ell$, and then for $P_S$. With $\ell=1$ and the tree without cuts this gives $P_S\le3$, which is enough if $\delta$ is not small. For small $\delta$ take $\ell=\nu^{-1}$. Fix $T\in[\ell,4\ell]$.
 
-**A good partition of a block.** Let $P_0$ be the optimal partition of the block with knots in a fine finite mesh that contains the ends of the block. As the mesh is refined its mean cost tends to that of the free optimum. By the first claim of Lemma 3 of [mesh-excess.md](mesh-excess.md), whose proof holds for $\varepsilon=0$, the jump of the slope at an inner knot is at most half the sum of the two adjacent cells. So $\sum_p|\kappa_p|\le T$.
+**Step 2 (a good partition).** Take a mesh on $[0,T]$ of width $h\le\nu^2$ with $m\le\nu^{-4}$ cells. Let $0<\theta\le1$, and let $0=p_0<\dots<p_n=T$ be the optimal partition with knots in the mesh when a cell of length $L$ costs $\theta^2/L$ extra. The price raises the optimum by at most $6\theta T+\frac{\theta^2}T$. Write $a_r=p_{r+1}-p_r$, and $s_r$ for the slope of $W$ on this cell. Suppose that
+$$(W(x)-W(y))^2\le R\,|x-y|\tag{6}$$
+for all points $x,y$ that are used below, where $R\ge1$. Let $H^3\ge150R$, $H\ge1$. Then
+$$\theta\le a_{r-1}a_r,\qquad|s_r-s_{r-1}|\le\tfrac12(a_{r-1}+a_r),\qquad\frac\theta H\le a_r\le H.$$
+The first two hold since removing a knot does not pay. A cell longer than $H$ would be cut near its middle, since this saves a multiple of $H^3$ and costs at most a multiple of $R$.
 
-Let $0<\rho\le1$. Go from left to right and merge cells until the length is at least $\rho$, then start again. A last piece shorter than $\rho$ joins the group before it. Call the result $P_\rho$. All cells have length at least $\rho$. Noise does not increase. A group consists of a run of total length below $\rho$ and one cell of length $h$, so its bias grows by at most $\frac14\rho(\rho+h)^2\le\frac12\rho(\rho^2+h^2)$. There are at most $\frac T\rho$ groups, and $h^2\le h+h^3$. The last group can contain runs of total length up to $2\rho$ and is treated in the same way. So
-$$F(P_\rho)\le F(P_0)+K\rho\,(T+F(P_0)).\tag{6}$$
-The slope of a group is a weighted mean of the slopes of its cells. Means over consecutive groups do not increase the total variation. So $\sum_p|\kappa_p|\le T$ also holds for $P_\rho$.
+**Step 3 (a tree close to it).** In a node longer than $16H$, cut near the knot $p_r$ closest to the middle, and let $e_r$ be the length of the node. The children have at most $\frac34$ of its length, so there are $k\le K\Lambda$ such levels. In a shorter node cut near the knot in the middle of the list, and put $e_r=16H$. This takes at most $\log_2m+1$ further levels. The cut $t_r$ is at distance at most $\nu^2e_r$ from $p_r$. The nodes of one level have total length $T$, and two adjacent cells have length at most $2H$. So
+$$\sum_r(a_{r-1}+a_r)\,e_r\le(2k+32)HT.\tag{7}$$
+This is where nodes of all sizes help: long nodes are inaccurate, but they are few.
 
-**A tree close to it.** Let $\sigma=4\delta\ell$ and suppose $4\sigma\le\rho$. Start with the block as a node. If the node contains a knot $p$ of $P_\rho$ that has not been used, cut at the allowed point $t_p$ nearest to $p$. Since $p$ lies between two neighbours of $S\cup\{0,1\}$ in the coordinates of the node, $|t_p-p|\le\delta\cdot4\ell=\sigma$. Repeat in the children. By induction each node is an interval whose ends are within $\sigma$ of knots of $P_\rho$, and it contains exactly the unused knots between these two. They are at distance at least $3\sigma$ from its ends, so $t_p$ is at least $2\sigma$ inside, and the order of the knots is kept, because $\rho\ge4\sigma$. The final tree has cells $h'$ with $|h'-h|\le2\sigma$.
+**Step 4 (the cost of moving the knots).** Suppose that $\nu^2e_r\le\frac\theta{4H}$. By (6) the path moves by at most $\nu\sqrt{Re_r}$ at $p_r$. As in summation by parts, the first order term in the noise is the jump of the slope times this movement. With the bounds of step 2, (7), and $\nu\le\theta$,
+$$F(\text{tree})\le F(p)+13RH\nu\sum_r(a_{r-1}+a_r)e_r\le F(p)+13RH^2(2k+32)\,\nu\,T.\tag{8}$$
 
-Let $M$ be the largest $|W(s)-W(t)|$ in the block with $|s-t|\le\sigma$. Then $\mathbb EM^2\le K\sigma\Lambda$, as $\frac{8\ell}\sigma=\frac2\delta$. Put $e_p=W(t_p)-W(p)$, $|e_p|\le M$, with $e=0$ at the ends of the block. A cell with increment $\Delta$ and slope $s=\frac\Delta h$ gets the increment $\Delta+d$, where $d$ is the difference of $e$ at its ends. So
-$$\sum\frac{(\Delta+d)^2}{h'}\le\Bigl(1+\frac{4\sigma}\rho\Bigr)\sum\Bigl(\frac{\Delta^2}h+2sd+\frac{d^2}h\Bigr),\qquad\sum sd=-\sum_p\kappa_pe_p\le MT,\qquad\sum\frac{d^2}h\le\frac T\rho\cdot\frac{4M^2}\rho,$$
-and $h'^3\le(1+\frac{2\sigma}\rho)^3h^3\le(1+\frac{10\sigma}\rho)h^3$. Together
-$$F(\text{tree})\le\Bigl(1+\frac{10\sigma}\rho\Bigr)\Bigl(F(P_\rho)+2MT+\frac{4M^2T}{\rho^2}\Bigr).\tag{7}$$
+**Step 5 (which paths satisfy (6)).** The points used are the mesh and the possible cuts of trees of depth $K\Lambda$ with cuts in $S'$. Each level multiplies the number of points by at most $2|S'|+1$. So there are at most $e^{K\Lambda^2}$ of them, and this set is fixed before $W$ is seen. Let $V$ be the maximum of $\frac{(W(x)-W(y))^2}{|x-y|}$ over it. As $\mathbb Ee^{g^2/4}=\sqrt2$ for a standard normal $g$, we have $\mathbb Ee^{V/4}\le e^{K\Lambda^2}$. Take $R=K\Lambda^2$ with a large $K$. If $V>R$, use the tree without cuts. Its cost is at most $\frac{T^3}{12}+V$, and the mean of this on $\{V>R\}$ is at most $K\nu$.
 
-**Choice of the parameters.** Take means in (6) and (7), divide by $T$ and sum over the blocks. Since $\mathbb EF(P_0)\le KT$, the excess per unit length is at most
-$$K\Bigl(\frac1\ell+\rho+\frac\sigma\rho+\sqrt{\sigma\Lambda}+\frac{\sigma\Lambda}{\rho^2}\Bigr).$$
-With $\rho=(\sigma\Lambda)^{1/3}$ this is at most $K(\frac1\ell+(\sigma\Lambda)^{1/3})$ for $\sigma\Lambda\le1$. With $\ell=(\delta\Lambda)^{-1/4}$ we get $\sigma\Lambda=4(\delta\Lambda)^{3/4}$, so both terms are of order $(\delta\Lambda)^{1/4}$. For small $\delta$ also $4\sigma\le\rho$. $\square$
+**Step 6 (the free optimum on a finite mesh).** Let $a(m)$ be the mean optimum on $m$ cells of width $h$. Forcing a knot at the middle of $2m$ cells replaces a cell with increment $\Delta_1+\Delta_2$ by two, and the extra cost is at most $\frac{\Delta_1^2}{L_1}+\frac{\Delta_2^2}{L_2}$. So $2a(m)\le a(2m)+K(1+\log m)$, by the same bound for the maximum of squared normal variables. Iterate this and divide by the length:
+$$a(m)\le C_h\,mh+K(1+\log m),$$
+where $C_h$ is the constant of the free optimum on the infinite mesh. And $C_h\le C+K\sqrt h$ by Theorem 2 of [mesh-excess.md](mesh-excess.md).
 
-The exponent $\frac14$ is not optimized. A proof with nodes of all sizes, in place of blocks of one size, should give $\frac12$ up to logarithms. I have not written it.
+**Choice of the parameters.** Take $H=K\Lambda$ and $\theta=K\Lambda\nu$. Since $e_r\le4\nu^{-1}$ or $e_r=16H$, the condition of step 4 holds. Per unit length the excess is at most
+$$K\Bigl(\theta+RH^2\Lambda\,\nu+\frac\Lambda T+\sqrt h+\frac\nu T\Bigr)\le K\,\nu\,\Lambda^5 .$$
+The power 5 comes from $R\sim\Lambda^2$, $H^2\sim\Lambda^2$ and $k\sim\Lambda$. It is not optimized. $\square$
 
 ## 4. What the true rate might be (heuristic)
 
-*Without extra cuts the exponent should be $\frac12$.* A typical knot of the free optimum has a jump of the slope of order one. A position near it costs at most $\varepsilon$ more only if the path there is within about $\varepsilon$ of its local extreme. The time spent there is about $\varepsilon^2$. A node offers positions at distance about $\frac1q$, so $\varepsilon\approx q^{-1/2}$. The same holds for a mesh of width $\frac1r$, where $r^{-1/2}$ is the proved order (Theorem 2 of mesh-excess.md).
+*Without extra cuts the exponent should be $\frac12$.* The proof in section 3 makes no use of extra cuts, and it gets this exponent. A typical knot of the free optimum has a jump of the slope of order one. A position near it costs at most $\varepsilon$ more only if the path there is within about $\varepsilon$ of its local extreme. The time spent there is about $\varepsilon^2$. A node offers positions at distance about $\frac1q$, so $\varepsilon\approx q^{-1/2}$. The same holds for a mesh of width $\frac1r$, where $r^{-1/2}$ is the proved order (Theorem 2 of mesh-excess.md).
 
 The first moment alone is misleading here. A fixed position between two cells of about equal length, of order one, is within $\varepsilon$ of optimal with probability about $\varepsilon^{3/2}$, but rare knots with a jump below $\sqrt\varepsilon$ dominate this number. It would predict $\frac23$, also for the mesh, where that is wrong. An earlier version of this section made this mistake.
 
@@ -113,4 +120,3 @@ So the heuristic range for the exponent is $\frac12$ to $2$. The measured expone
 ## 5. Open
 
 * The order of $C_S-C$ for equally spaced $S$, and for the best $S$ of size $q$.
-* Theorem 3 in Lean.
