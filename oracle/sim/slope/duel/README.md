@@ -78,6 +78,26 @@ A cosine series has slope zero at $0$ and $1$. [ends.cpp](ends.cpp) adds $x$ and
 
 Alone the extra terms reduce the loss by 7% on average from $n=10^4$ on, in the mean with the string slope by 2.5% (standard errors below 1%). The gain is for densities that are steep at the ends: for `exponential` at $n=10^4$ from 1.56 to 1.09. Waves lose at small $n$, and `laplace` and `kinks` do not change. There is no Lean theorem for the extra terms. Consistency for a fixed number of cosines has a short argument on paper.
 
+### Variants of the string slope
+
+[mods.cpp](mods.cpp), results in [mods.txt](mods.txt). Fixed before the runs, $k=\operatorname{round}(n^{1/6})$:
+
+* `local K`: for each piece the widest of the windows $k/2$, $k$, $2k$ whose slope is within $K$ standard errors of the slopes of the shorter ones.
+* `radii`: mean of the slopes for the string radii $r=\frac14,\frac12,1$.
+* `fill`: the cosine slope on pieces where the least squares slope has the wrong sign.
+
+Mean of each with the cosine slope, geometric mean and maximum of loss / oracle over the eight densities, and $n^{2/3}$ times the loss for `steps` and `bump`, bins of at most $n^{-1/3}$, 400, 200 and 20 fresh samples:
+
+| | $10^3$ | $10^4$ | $10^5$ | `steps`, $10^4$ | `bump`, $10^4$ |
+|---|---|---|---|---|---|
+| present rule | 1.62, 2.01 | 1.34, 1.53 | 1.22, 1.28 | 1.30 | 1.30 |
+| `local 1` | 1.71, 2.30 | 1.41, 1.64 | 1.24, 1.39 | 1.15 | 1.00 |
+| `local 2` | 1.70, 2.51 | 1.38, 1.70 | 1.22, 1.35 | 1.22 | 1.04 |
+| `radii` | 1.75, 2.24 | 1.34, 1.48 | 1.21, 1.26 | 1.24 | 1.25 |
+| `fill` | 1.62, 2.00 | 1.34, 1.53 | 1.22, 1.28 | 1.30 | 1.30 |
+
+None is better overall, so the rule stays as it is. A local window helps where flat and steep parts meet, and costs more on the eight densities. The reason for the loss for `steps` is the window: a straight ramp is a few pieces of the string only, so $2k+1$ pieces reach into the flat parts. At $n=10^4$ (40 samples) 97% of the slopes on the first fifth of the rising ramp are below half of the true slope, and 36% on its middle.
+
 ## A taut string with a finite slope
 
 [string_slope.cpp](string_slope.cpp), results in [string_slope.txt](string_slope.txt). The string of radius $r\,n^{-1/2}$ cuts $[0,1]$ into monotone stretches at the middles of its extreme pieces. On each piece the size of the slope is a least squares slope over $2k+1$ neighbouring pieces, moved inside the stretch at its ends. It is taken from the string (`string`) or from the sample (`data`). A wrong sign gives zero, then $z$ standard errors $(12\hat q/n)^{1/2}/w^2$ are added ($w$ the length of the window, $\hat q$ its mass). Then $K_{\hat s}$ is minimized, bins of at most $12n^{-1/3}$. Entry names are `source+z`.
