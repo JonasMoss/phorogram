@@ -1,6 +1,6 @@
 # The histogram needs the slope, and the knot density is the slope
 
-*By an AI agent. The identity, Theorem 1 with its corollary, the counterexample to it without a cap, and Proposition 3 are verified in [Lean](../lean/SlopeRule.lean). Theorem 2 is a proof on paper, not refereed. The constants of section 3 are not part of what is verified. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
+*By an AI agent. The identity, Theorem 1 with its corollary, the counterexample to it without a cap, Theorem 2 and Proposition 3 (for increasing $f$) are verified in [Lean](../lean/SlopeRule.lean). The constants of section 3 are not part of what is verified. Numbers are simulations ([sim/slope](../sim/slope/README.md)).*
 
 **Question.** Can the knot density $a=(f'^2/(6f))^{1/3}$ help a rule without a pilot to reach the oracle's constant $C\approx0.22$?
 
@@ -36,7 +36,7 @@ $K_s$ is additive over bins, so a shortest path finds its minimum. The [intrinsi
 > **Corollary (growing cap).** If $\beta_n\to\infty$ and $\beta_n^4\,\mathbb E\|\hat s-f'\|_2^2\to0$, then for bins of length at most $\beta_n\varepsilon$
 > $$n^{2/3}\,\mathbb EL(\widehat H_{\beta_n})\to C\int(f|f'|)^{2/3}.$$
 
-The error in the proof is at most $C_f\beta_n^2\varepsilon^2(\mathbb E\|e\|^2)^{1/2}$. A cap above $n^{1/3}$ is no cap, so $\beta_n$ needs no upper bound of its own. In Lean this is `slope_sharp_grow`, and Theorem 1 is the same theorem (`slope_sharp_cap`) for constant $\beta$. For every consistent slope there is such a $\beta_n$ (`exists_grow`), for example $\beta_n=(\mathbb E\|e\|^2+1/n)^{-1/8}$, but it depends on how fast the slope converges, hence on $f$. One sequence serves all $f$ whose slope error has a common known rate. For all of $H^1[0,1]$ at once the cap has to come from the data, as in Theorem 2.
+The error in the proof is at most $C_f\beta_n^2\varepsilon^2(\mathbb E\|e\|^2)^{1/2}$. A cap above $n^{1/3}$ is no cap, so $\beta_n$ needs no upper bound of its own. In Lean this is `slope_sharp_grow`, and Theorem 1 is the same theorem (`slope_sharp_cap`) for constant $\beta$. For every consistent slope there is such a $\beta_n$ (`exists_grow`), for example $\beta_n=(\mathbb E\|e\|^2+1/n)^{-1/8}$, but it depends on how fast the slope converges, hence on $f$. One sequence serves all $f$ whose slope error has a common known rate. Theorem 2 computes the cap from the data and serves all of $H^1[0,1]$ at once.
 
 **Remarks.**
 
@@ -45,28 +45,38 @@ The error in the proof is at most $C_f\beta_n^2\varepsilon^2(\mathbb E\|e\|^2)^{
   In Lean (`cap_needed`) this is shown for $f(x)=2x$, $\hat s=0$ on $[0,\eta_n]$, $\hat s=2$ elsewhere, and for *every* near minimizer: on every sample in $[0,1)$, $K_{\hat s}(H)\le\inf K_{\hat s}+\tau$ gives $L(H)\ge\eta_n^3/48-\tau$ (`flat_loss`). To see this, merge all bins left of the one that contains $\eta_n$. The new $H'$ has a bin of length at least $\eta_n/2$, so $L(H')\ge\eta_n^3/24$, and $K_{\hat s}(H)=K_{\hat s}(H')+\|H-H'\|^2$. With $\eta_n=n^{-1/9}$ the scaled loss tends to infinity, though $\|\hat s-f'\|^2=4\eta_n\to0$.
 * *In terms of the knot density.* If $\hat q$, $\hat f$ and a sign $\hat\sigma$ are such that $\hat\sigma(6\hat f\hat q^3)^{1/2}\to f'$ in $L^2$, the theorem applies.
 
-**One rule for every $f$, with a pilot of the wrong rate.** $\phi_k=\sqrt2\cos\pi kx$, $c_k=\int f\phi_k$, and $u_k$ is the U-statistic for $c_k^2$. Let $m=\lfloor n^{1/9}\rfloor$, $M=\lfloor n^{3/8}\rfloor$, $\hat s=(P_mdF_n)'$ and
+**The cap from the data.** $\phi_k=\sqrt2\cos\pi kx$, $c_k=\int f\phi_k$, and $u_k$ is the U-statistic for $c_k^2$. Let $T=n^{1/3}$, $M=\lfloor T\rfloor$, $m=\lfloor\sqrt M\rfloor$, and let $\hat s_m=(P_mdF_n)'$ be the slope of the cosine series estimate with $m$ frequencies. For any slope $\hat s$ from the same sample put
 $$
-\hat\omega^2=\Big(\sum_{m<k\le M}(\pi k)^2u_k\Big)_+,\qquad\hat\beta=\max\{1,(\hat\omega^2+n^{-1/32})^{-1/8}\}.
+A=\|\hat s-\hat s_m\|^2+\Big(\sum_{m<k\le M}(\pi k)^2u_k\Big)_++T^{-1/2},\qquad\hat\beta=\max\{2^j:j=0\text{ or }2^j\le A^{-1/8}\}.
 $$
 
-> **Theorem 2.** Let $\widehat H$ minimize $K_{\hat s}$ over the histograms with bins of length at most $\hat\beta\varepsilon$, up to a deterministic $o(\varepsilon^2)$. Then $n^{2/3}\,\mathbb EL(\widehat H)\to C\int(f|f'|)^{2/3}$ for every density $f\in H^1[0,1]$.
+> **Theorem 2.** Let $\hat s$ be computed from the sample, with $\mathbb E\|\hat s-f'\|^2\to0$ at any rate. Let $\widehat H$ minimize $K_{\hat s}$ over the histograms with bins of length at most $\hat\beta\varepsilon$, up to a deterministic $o(\varepsilon^2)$. Then $n^{2/3}\,\mathbb EL(\widehat H)\to C\int(f|f'|)^{2/3}$ for every density $f\in H^1[0,1]$.
 
-Here $\hat s$ is the slope of $P_mdF_n$. For a density with kinks the squared error of $P_mdF_n$ is of order $n^{-1/3}$, far above the oracle's $n^{-2/3}$.
+The cap does not use $f$ or the rate of $\hat s$. With $\hat s=\hat s_m$ this is one rule for all of $H^1[0,1]$ (`adaptive_sharp`). $P_mdF_n$ itself is a bad density estimate: for a density with kinks its squared error is of order $m^{-3}=n^{-1/2}$, far above the oracle's $n^{-2/3}$.
 
-*Proof.* Split $e=N-R_1-R_2$: the noise $N$, the part $R_1$ of $f'$ with frequencies in $(m,M]$, and the part $R_2$ above $M$. Let $\omega=\|R_1\|$, so $\omega\to0$.
+*Proof.* Let $J=\|f'\|^2$, let $N=\|\hat s_m-(P_mf)'\|^2$ be the noise of the pilot, $\omega^2=\sum_{m<k\le M}(\pi kc_k)^2$, and $\Delta$ the error of $\sum(\pi k)^2u_k$ as an estimate of $\omega^2$. Then $\mathbb EN\le20m^3/n\le20/T$ and $\omega\to0$. $\Delta$ has a linear part with variance at most $CM^2/n$ and a degenerate part with variance at most $CM^5/n^2$, so $\mathbb E\Delta^2\le C/T$ (`midEnergy_error`).
 
-*High frequencies.* By parts $\int(G_{\widehat H}-G_h)R_2=\int(h-\widehat H)(f-P_Mf)$ up to sign, at most $(\sqrt{L(\widehat H)}+\sqrt{L(h)})\,\|f-P_Mf\|$, and $\|f-P_Mf\|=o(1/M)=o(\varepsilon)$.
+*One sample* (`slope_compare_low`). Let $h$ be a histogram that is allowed. In (2) split $e=\hat s-f'$ into $\hat s-(P_Mf)'$ and $(P_Mf-f)'$. By parts the second gives $\int(\widehat H-h)(P_Mf-f)$, at most $(\sqrt{L(\widehat H)}+\sqrt{L(h)})\|f-P_Mf\|$. So for every $\kappa>0$
+$$
+(1-\kappa)L(\widehat H)\le(1+\kappa)L(h)+\tfrac2\kappa\|f-P_Mf\|^2+4\,(8V+8\hat\beta^4\varepsilon^4J)^{1/2}\,\|\hat s-(P_Mf)'\|+o(\varepsilon^2),
+$$
+where $V=\int D_w^2$ at $w=\hat\beta\varepsilon$ as in Theorem 1, and $\|f-P_Mf\|^2=o(\varepsilon^2)$.
 
-*The rest* is at most $(\|G_{\widehat H}\|+\|G_h\|)(\|N\|+\omega)$. As $\hat\beta\ge1$, a sum over dyadic lengths gives $\|G_H\|\le\hat\beta^2\varepsilon^2X$ for all allowed $H$ at once, where $X$ has bounded moments. Also $\mathbb E\|N\|^4\le C(m^3/n)^2$, $m^3/n\le n^{-2/3}$ and $\hat\beta^2\le n^{1/128}$. So $\hat\beta^2\|N\|$ is negligible.
+*The cap against the error.* By Young's inequality with weight $\delta\hat\beta^{-4}$ the third term is at most $\varepsilon^2$ times
+$$8\delta\hat\beta^{-5}T^8V^2+8\delta+16\delta J+\tfrac2\delta\,\hat\beta^4\|\hat s-(P_Mf)'\|^2.$$
+Sum the first term over all $2^j\le T$ in place of $\hat\beta$. Since $\mathbb EV^2\le C(w/n)^2$, the sum has mean at most $C\delta$. For the last term, $\|\hat s-(P_Mf)'\|^2\le2\|\hat s-\hat s_m\|^2+2N+2\omega^2$. Either $\hat\beta=1$ or $\hat\beta^8A\le1$, and $2\hat\beta^4\le\kappa'\hat\beta^8+1/\kappa'$. Since $\|\hat s-\hat s_m\|^2\le A$ and $\omega^2\le A+|\Delta|$, both
+$$\hat\beta^4\|\hat s-\hat s_m\|^2\le\kappa'+(1+\tfrac1{\kappa'})\|\hat s-\hat s_m\|^2,\qquad\hat\beta^4\omega^2\le\kappa'(1+\sqrt T|\Delta|)+(1+\tfrac1{\kappa'})\omega^2 ,$$
+and $\hat\beta^4N\le(1+\sqrt T)N$. As $\mathbb E\sqrt T|\Delta|\le C$, the last term has a mean of at most $C\kappa'/\delta+o(1)$.
 
-*The estimate $\hat\omega$.* The error of $\sum(\pi k)^2u_k$ has a linear part with variance at most $CM^2\omega^2/n$ and a degenerate part with variance at most $CM^5/n^2=Cn^{-1/8}$. So it is at most $\frac12n^{-1/32}$ outside an event $\mathcal B$ with $\Pr(\mathcal B)\le Cn^{-1/16}$. Outside $\mathcal B$, $\hat\omega^2+n^{-1/32}\ge\omega^2$, hence $\hat\beta^2\omega\le\max(\omega,\sqrt\omega)\to0$, and $\hat\beta$ is at least a deterministic sequence that tends to infinity. So the best histogram that contains the ends of $\lceil1/(T_0\varepsilon)\rceil$ equal blocks is allowed for each fixed $T_0$. Use it as $h$.
+*The competitor.* Fix $T_0$. If $\hat\beta\ge T_0$, let $h$ be the best histogram that contains the ends of $\lceil T/T_0\rceil$ equal blocks. If not, then $A\ge c(T_0)$, and $h$ has $\lceil T\rceil$ equal bins. There $T^2L(h)\le\kappa T^4L(h)^2+A/(\kappa c)$, with $\mathbb ET^4L(h)^2\le C$ and $\mathbb EA\to0$.
 
-*On $\mathcal B$* let $h$ be the regular histogram with $\lceil1/\varepsilon\rceil$ bins. $L(h)/\varepsilon^2$ has a bounded second moment, and the error is at most $\varepsilon^2n^{1/128}X'$ with $X'$ of bounded second moment. By Cauchy and Schwarz $\mathcal B$ contributes at most $C\varepsilon^2n^{1/128-1/32}$.
+Let $n\to\infty$, then $\kappa'\to0$, $\delta\to0$, $\kappa\to0$ and $T_0\to\infty$. The lower bound is the oracle's. $\square$
 
-So $\limsup n^{2/3}\mathbb EL(\widehat H)$ is at most the limit for $h$. Let $T_0\to\infty$. $\square$
+**In Lean.** `data_cap` is Theorem 2, `spline_data_cap` the case of the linear spline with $J_n\to\infty$, $J_n^3/n\to0$. `adaptive_sharp` says that a measurable rule of this kind exists for $\hat s=\hat s_m$ that does not depend on $f$. The definitions are written out in [SlopeRuleCheck](../lean/SlopeRuleCheck.lean).
 
-This is an existence result, and the rule is bad for real $n$. On [eight densities](../sim/slope/duel/README.md) its loss is 1.1 to 14 times the oracle's at $n=10^5$, about four times on average, no better than the taut string. Choosing the pilot by the error of its slope, or making its slope 15% steeper, does not help on average either. An ordinary cross-validated spline or cosine pilot gives 1.26 on average.
+**For real $n$ this cap is $n^{-1/3}$.** Since $A\ge n^{-1/6}$, $\hat\beta\le n^{1/48}$, and $\hat\beta=1$ for all $n<2^{48}$. The theorem says that a cap from the data can work, not that this one is good.
+
+An earlier version of the rule had $\hat s=(P_mdF_n)'$ with $m=\lfloor n^{1/9}\rfloor$ and $\hat\beta=\max\{1,((\sum_{m<k\le M}(\pi k)^2u_k)_++n^{-1/32})^{-1/8}\}$, $M=\lfloor n^{3/8}\rfloor$. It is bad for real $n$. On [eight densities](../sim/slope/duel/README.md) its loss is 1.1 to 14 times the oracle's at $n=10^5$, about four times on average, no better than the taut string. Choosing the pilot by the error of its slope, or making its slope 15% steeper, does not help on average either. An ordinary cross-validated spline or cosine pilot gives 1.26 on average.
 
 ## 3. A wrong slope, and why the taut string loses a factor 3
 

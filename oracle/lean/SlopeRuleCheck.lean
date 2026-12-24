@@ -24,6 +24,15 @@ open scoped Topology
 #print axioms IsMinorant.convexOn
 #print axioms IsMinorant.greatest
 #print axioms steep_limit
+#print axioms sin_parseval
+#print axioms lowSlope_tendsto
+#print axioms midEnergy_error
+#print axioms slope_compare_low
+#print axioms data_cap_fits
+#print axioms data_cap
+#print axioms spline_data_cap
+#print axioms cosSlope_consistent
+#print axioms adaptive_sharp
 
 /-! The main theorem with the definitions written out. -/
 
@@ -124,4 +133,91 @@ example {f : ℝ → ℝ} (h : H1Density f) {n : ℕ} (hn : 0 < n) {X : Fin n �
           ∫ x in (0:ℝ)..1, (histogram X B x - f x) ^ 2) := by
   obtain ⟨B, hB, H⟩ := steep_limit h hn hX hf hV hV0 hV1 hVX
   exact ⟨B, hB.part, hB.convexOn, hB.below, fun g hg hle x hx => hB.greatest hX hg hle hx, H⟩
+
+/-! The bound from the data, with the definitions written out. -/
+
+/-- √2 cos πkx, for k ≥ 1. -/
+def φ (k : ℕ) (x : ℝ) : ℝ := √2 * Real.cos (Real.pi * k * x)
+
+/-- The mean of φ k over the sample. -/
+def c {n : ℕ} (X : Fin n → ℝ) (k : ℕ) : ℝ := (∑ i, φ k (X i)) / n
+
+/-- The number of frequencies of the pilot. -/
+def lo (n : ℕ) : ℕ := Nat.sqrt ⌊(n:ℝ)^(1/3:ℝ)⌋₊
+
+/-- The slope of the cosine series estimate. -/
+def cosineSlope {n : ℕ} (X : Fin n → ℝ) (x : ℝ) : ℝ :=
+  ∑ k ∈ Finset.Icc 1 (lo n), -(Real.pi * k) * c X k * (√2 * Real.sin (Real.pi * k * x))
+
+/-- The mean over the pairs i ≠ j of Σ (πk)² φ_k(X_i) φ_k(X_j), k from lo n + 1 to n^{1/3}. -/
+def energy {n : ℕ} (X : Fin n → ℝ) : ℝ :=
+  (∑ p ∈ (Finset.univ : Finset (Fin n)).offDiag, ∑ k ∈ Finset.Ioc (lo n) ⌊(n:ℝ)^(1/3:ℝ)⌋₊,
+    (Real.pi * k) ^ 2 * (φ k (X p.1) * φ k (X p.2))) / (n * (n - 1))
+
+def score {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
+  (∫ x in (0:ℝ)..1, (s x - cosineSlope X x) ^ 2) + max (energy X) 0 + 1 / √((n:ℝ)^(1/3:ℝ))
+
+/-- The bound on the bins. -/
+def width {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
+  2 ^ Nat.log 2 ⌊score X s ^ (-(1/8):ℝ)⌋₊ * (1 / (n:ℝ)^(1/3:ℝ))
+
+theorem phi_eq {k : ℕ} (hk : 0 < k) : FrequencyRule.cosB k = φ k := by
+  funext x; simp [FrequencyRule.cosB, φ, hk.ne']
+
+theorem slope_eq {n : ℕ} (X : Fin n → ℝ) : cosSlope (lowFreq n) X = cosineSlope X := by
+  funext x
+  rw [cosSlope, sinePoly, cosineSlope]
+  refine Finset.sum_congr rfl fun k hk => ?_
+  rw [empCoef, phi_eq (Finset.mem_Icc.mp hk).1]; rfl
+
+theorem energy_eq {n : ℕ} (X : Fin n → ℝ) :
+    midEnergy (lowFreq n) ⌊FrequencyRule.cbrt n⌋₊ X = energy X := by
+  rw [midEnergy, pairMean, energy]
+  congr 1
+  refine Finset.sum_congr rfl fun p _ => Finset.sum_congr rfl fun k hk => ?_
+  rw [phi_eq (by have := (Finset.mem_Ioc.mp hk).1; omega)]
+
+theorem width_eq {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : dataWidth X s = width X s := by
+  have : capScore X s = score X s := by rw [capScore, slope_eq, energy_eq]; rfl
+  rw [dataWidth, capLevel, this]; rfl
+
+/-- **Any consistent slope, with the bound computed from the sample.** -/
+example {f : ℝ → ℝ} (h : H1Density f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hs : ∀ n X, MemLp (s n X) 2 (volume.restrict (Ioc (0:ℝ) 1)))
+    (hi : ∀ᶠ n in atTop, Integrable
+      (fun X => ∫ x in (0:ℝ)..1, (s n X x - deriv f x) ^ 2) (sampleLaw f n))
+    (hl : Tendsto (fun n => ∫ X, (∫ x in (0:ℝ)..1, (s n X x - deriv f x) ^ 2) ∂sampleLaw f n)
+      atTop (𝓝 0))
+    {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins} (hm : ∀ n, Measurable fun X => histLoss f X (B n X))
+    (hB : ∀ᶠ n in atTop, ∀ X, FreePartition (B n X) ∧
+      (∀ e ∈ B n X, e.2 - e.1 ≤ width X (s n X)) ∧
+      ∀ C, FreePartition C → (∀ e ∈ C, e.2 - e.1 ≤ width X (s n X)) →
+        K X (s n X) (B n X) ≤ K X (s n X) C + τ n) :
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+      ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x) ^ 2) ∂sampleLaw f n) atTop
+      (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
+  refine (data_cap h hs (Eventually.of_forall fun _ _ => le_rfl) hi hl hτ hm ?_).2
+  refine hB.mono fun n hn => ae_of_all _ fun X => ?_
+  rw [width_eq]
+  exact ⟨⟨(hn X).1, (hn X).2.1⟩, fun C hC => (hn X).2.2 C hC.1 hC.2⟩
+
+/-- **One rule for all densities.** -/
+example {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
+    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
+      (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
+        FreePartition (B n X) ∧ (∀ e ∈ B n X, e.2 - e.1 ≤ width X (cosineSlope X)) ∧
+        ∀ C, FreePartition C → (∀ e ∈ C, e.2 - e.1 ≤ width X (cosineSlope X)) →
+          K X (cosineSlope X) (B n X) ≤ K X (cosineSlope X) C + τ n) ∧
+      ∀ f : ℝ → ℝ, H1Density f →
+        (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
+        Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+          ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x) ^ 2) ∂sampleLaw f n) atTop
+          (𝓝 (sharpC * ∫ x in (0:ℝ)..1, (f x * |deriv f x|)^(2/3:ℝ))) := by
+  obtain ⟨B, h1, h2⟩ := adaptive_sharp hτ0 hτ
+  refine ⟨B, fun n hn X hX => ?_, fun f h => ⟨(h2 f h).2.1, (h2 f h).2.2⟩⟩
+  have := h1 n hn X hX
+  rw [slope_eq, width_eq] at this
+  exact ⟨this.1.1, this.1.2, fun C hC hC' => this.2 C ⟨hC, hC'⟩⟩
 end

@@ -30,7 +30,7 @@ private theorem young4 {a b θ : ℝ} (ha : 0 ≤ a) (hb : 0 ≤ b) (hθ : 0 < �
   linarith
 
 /-- The excess over a competitor: v bounds the noise, e the error of the slope. -/
-private def excess (T β θ J v e t : ℝ) : ℝ :=
+def excess (T β θ J v e t : ℝ) : ℝ :=
   8 * θ * T ^ 6 / β * v ^ 2 + 2 / θ / T ^ 2 * e + (t + (8 * θ * β + 16 * θ * β^4 * J) / T ^ 2)
 
 private theorem excess_mean {μ : Measure (Fin n → ℝ)} [IsProbabilityMeasure μ] {T β θ J C t : ℝ}
@@ -59,7 +59,7 @@ private theorem excess_mean {μ : Measure (Fin n → ℝ)} [IsProbabilityMeasure
       2 / θ * ∫ X, E X ∂μ + (8 * θ * β + 16 * θ * β^4 * J) := by field_simp
   linarith
 
-private theorem excess_bound {T β θ J v e t d q : ℝ} (hT : 0 < T) (hβ : 0 < β) (hθ : 0 < θ)
+theorem excess_bound {T β θ J v e t d q : ℝ} (hT : 0 < T) (hβ : 0 < β) (hθ : 0 < θ)
     (hJ : 0 ≤ J) (hv : 0 ≤ v) (hd : d ≤ v) (hq : q ≤ e) (he : 0 ≤ e) :
     t + 4 * (√(8 * d + 8 * (β / T) ^ 4 * J) * √q) ≤ excess T β θ J v e t := by
   have k1 : √(8 * d + 8 * (β / T) ^ 4 * J) ≤ √(8 * v + 8 * (β / T) ^ 4 * J) :=
