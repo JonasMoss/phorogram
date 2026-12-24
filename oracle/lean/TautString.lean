@@ -1,0 +1,15 @@
+module
+
+public import TautString.Risk
+public import TautString.Chernoff
+public import TautString.Penalty
+
+/-! # The taut string histogram on [0,1]
+
+* `string_exists`, `string_unique`: the string of radius ε exists for ε > 1/n and is unique.
+* `string_minimizes` (Penalty): its slope is the total variation penalized least squares fit.
+* `taut_string_risk`, `taut_string_rule` (Risk): for a piecewise monotone density f in H¹[0,1] and
+  every radius ε with n^{2/3} ε → ∞ and ε = O(n^{-1/2}), n^{2/3} times the risk of the histogram, and
+  of the slope, tends to G ∫ (f |f'|)^{2/3}.
+* `chernoff_constant` (Chernoff): G = 4^{2/3} Var argmax (W(t) - t²) for every two-sided Brownian
+  motion W. -/

@@ -25,7 +25,7 @@ uses a single cross-validated linear spline for all bin caps.
 
 ## Research and replication
 
-Start with the [research tiers](notes/tiers.md) for the main claims and what
+The [main theorems](notes/main-theorems.md) are on one page (draft). Next come the [research tiers](notes/tiers.md) for the main claims and what
 remains to prove. The [oracle handoff](notes/handoff.md) tracks work in progress.
 
 Start with the [theorem overview](notes/theorems.md), [count law](notes/count-law.md)
@@ -34,5 +34,5 @@ record checks on individual arguments. See [Lean verification](COUNT-LEAN.md)
 for formal statements and build instructions.
 
 Run simulation commands from this directory. See the [whole-line study](sim/whole/README.md),
-[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md).
+[Berlinet–Devroye comparison](sim/bd/README.md) and [local model](notes/local-model.md). The [taut string](notes/taut-string.md), a histogram without a pilot, has about three times the oracle's loss (limit verified in Lean, the number is numerical). A histogram with a penalty on its [high frequencies](notes/penalized-sharp.md) has the oracle's constant for every density in $H^1[0,1]$ (verified in Lean).
 The comparison scripts use the estimators in the adjacent [spline project](../splines/sim/README.md).
