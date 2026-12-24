@@ -19,3 +19,9 @@ open OracleCount.HaarRisk
 #print axioms finite_rate_gap
 #print axioms sharp_budget_iff
 #print axioms interior_profiles
+#print axioms Adaptive.pair_limit
+#print axioms Adaptive.pair_total_limit
+#print axioms Adaptive.model_lt_haar
+#print axioms Adaptive.pair_menu
+#print axioms Adaptive.adaptive_separation
+#print axioms Adaptive.layout_separation

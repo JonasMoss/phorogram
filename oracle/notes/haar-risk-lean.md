@@ -66,11 +66,26 @@ angle substitution, rational enclosures and a Gamma lower bound. The finer
 [Python enclosure](../sim/haar_adaptive/certificate.py) gives $<0.676122$.
 Both round the argument of the exponential bound upward.
 
-The [statistical passage](geometry-information.md) from the paired empirical
-contrasts to this joint Gaussian law and the summation over a varying schedule
-are still paper arguments. The single-contrast CLT used in the converse alone
-would miss the correlation. The adaptive claim concerns one split per block
-with free pruning and knowledge of the target, or a sufficiently accurate pilot.
+**The empirical separation now checks in Lean.**
+[PairLimit](../lean/HaarRisk/PairLimit.lean) uses two orthogonal combinations
+of the three cell counts in proportions 2:1:2. This proves the joint clipped
+limit including zero density. [Cell](../lean/HaarRisk/Cell.lean) controls
+the separate deterministic gains by differentiability.
+[Aggregate](../lean/HaarRisk/Aggregate.lean) proves **layout_separation**.
+For every nonconstant fixed $H^1$ density there exist a positive integer M
+and deterministic subdivisions of each of $\lceil n^{1/3}/M\rceil$ equal
+macroblocks into 1 through $M^2$ equal cells such that the expected scaled
+loss of the three-action cell oracle converges to some $L<HJ$.
+[Optimize](../lean/HaarRisk/Optimize.lean) removes the width approximation
+error by taking M sufficiently large before n. [PairMenu](../lean/HaarRisk/PairMenu.lean)
+and **adaptive_separation** give actual finite menus at some finite rate.
+The ceiling and the bounded number of cells are part of this construction.
+The bound $0.681$ above is on the Gaussian coefficient. The final fixed
+layout theorem asserts a strict improvement over $HJ$.
+
+The deterministic layout and selector can use f. The pilot implementation
+in [the earlier notes](geometry-information.md) and the [recursive benchmark](recursive-haar.md)
+are separate. Neither is an assumption in the empirical oracle proof.
 
 ## Finite positive information
 

@@ -71,6 +71,10 @@ $$
 
 Numerically $C_2\approx0.67562$. The [rational certificate](../sim/haar_adaptive/certificate.py) proves $C_2<0.678<0.682<K E|Z|^{4/3}$. To see why it works, rotate to independent standard normals U,V so $Z_{1,2}=(\sqrt5 U\pm V)/\sqrt6$. Fold the angle into $[0,\pi/2]$. The minimum square is radius squared times $v=(\sqrt5\cos\theta-\sin\theta)^2/6$. Integrating the exponential radius squared gives $2v(1-e^{-H_0/(2v)})$, increasing in v, zero at zero. Substitute $r=\tan(\theta/2)$, with probability weight $4/[\pi(1+r^2)]$. The expression inside the square decreases, so either endpoint bounds its absolute maximum. The script rounds $H_0/(2vm)$ upward to bound the exponential from below (using zero if the rounded value reaches one), uses $(1-x)^k\le e^{-kx}$ and classical bounds $3.14159<\pi<22/7$. The lower bound uses Jensen for the $7/6$ moment of a Gamma(20,1) variable and the gamma recurrence.
 
+The [verified statistical construction](haar-risk-lean.md) chooses a deterministic
+integer subdivision count per macroblock and proves strict oracle separation.
+The pilot and enumeration arguments below use a different implementation.
+
 ## Budget and data-driven selection
 
 For fixed integer B at least 1 enumerate rational dyadic step schedules with $t\ge1/B$. Use the first $\lfloor\log(n+2)\rfloor$ schedules with at most m step cells, including t=1. For each, fit the allowed histogram closest in squared distance to the same pilot, then choose the best fit over schedules. The number of blocks is at most $(B+1)m$. Joining the dyadic step cells and recursively halving the list of blocks within each cell realizes every candidate in a tree with child fractions at least 1/3. The step cells can always be refined in the enumeration to one common dyadic level per schedule. Thus both geometry and final partition have entropy $O_B(m)$. No smoothness of the data-dependent partition is presumed.
