@@ -1,6 +1,6 @@
 # The information threshold for empirical histograms
 
-Research draft for [issue 8](https://github.com/JonasMoss/phorogram/issues/8). The information results are written proofs awaiting independent review and Lean formalization. The grid and unrestricted risk limits are inputs from the project. The constants below are pointwise, with no uniformity over a Sobolev ball.
+Research draft for [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies Theorem 1 and the budget equivalence](information-lean.md) using moments for the converse and partial grid search for achievability. The alternative proof below and the tree proposition await independent review. The grid and unrestricted risk limits are inputs from the project. The constants below are pointwise, with no uniformity over a Sobolev ball.
 
 ## 1. The theorem
 
@@ -92,7 +92,7 @@ This proposition is a second application of the lemma. It does not follow by bou
 
 ## 5. What is left
 
-1. Verify the clipping, KL event bound and partition lower limit separately in Lean. The CLT is a distinct dependency. Reuse the grid theorems for the high-rate endpoint.
+1. Check the estimated-pilot implementation separately from the Lean oracle theorem. The verified converse uses fourth moments in place of a CLT.
 2. Formalize the tangent inequality and telescoping before the Haar band CLT, then handle translations separately. Check the rational certificate and local Gaussian limit.
 3. Determine the positive-rate profile and whether any finite rate achieves $CJ$. Separate menu size, mutual information and number of occupied bins.
 4. Compare recursive local 40–60, greedy trees followed by exact pruning, and unrestricted optimization on paired samples. Keep the [linear experiment](../sim/haar_adaptive/paired.csv) separate from a general pilot benchmark. Check the [literature leads](wavelet-oracle.md#literature-map) before claiming priority.

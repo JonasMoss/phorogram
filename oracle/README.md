@@ -23,7 +23,8 @@ See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 [The information threshold](notes/information-theorem.md) compares what the final
 partition learns with what a tree learns when pruning is free. It links the Haar,
 Kakutani and translated-tree proofs, the local 40–60 construction and
-[issue 8](https://github.com/JonasMoss/phorogram/issues/8). These are research drafts.
+[issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies the main information theorem](notes/information-lean.md).
+The extensions to trees remain research drafts.
 
 ## Research and replication
 
