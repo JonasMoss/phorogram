@@ -6,12 +6,18 @@ from relaxed import heights, solve_width
 
 def trend(count, k, *, fixed=False, charge=6., steep=16., hidden=None, radius=None, weight=1.):
     """Optimize empirical affine energy on a 4k lattice, using cell midpoints."""
-    if k < 1 or len(count) % (4*k) or charge < 0 or steep < 0:
+    if isinstance(charge,str) and charge != 'ure':
+        raise ValueError("unknown block price")
+    if k < 1 or len(count) % (4*k) or (charge != 'ure' and charge < 0) or steep < 0:
         raise ValueError("need 4k dividing grid size and nonnegative penalties")
     G, n = len(count), sum(count)
     L, h = 4*k, G//(4*k)
     mass = np.r_[0., np.cumsum(count)/n]
     moment = np.r_[0., np.cumsum(np.asarray(count)*(np.arange(G)+.5))/(n*G)]
+    if charge == 'ure':
+        if n < 2:
+            raise ValueError("sample variance requires at least two observations")
+        second = np.r_[0., np.cumsum(np.asarray(count)*((np.arange(G)+.5)/G)**2)/n]
     if radius is not None and (not isinstance(radius, (int, np.integer)) or radius < 1):
         raise ValueError("radius must be a positive number of cells")
     if weight < 0:
@@ -43,7 +49,16 @@ def trend(count, k, *, fixed=False, charge=6., steep=16., hidden=None, radius=No
                 # Worst fraction of slope energy hidden by aligned binning.
                 full,rem = divmod(b-a,hidden)
                 discount = ((full*hidden**3+rem**3)/(b-a)**3)**2
-            edge[j,length] = -p*p/width-(1-discount)*slope_energy+fee[i]+charge/n
+            energy = p*p/width+slope_energy
+            if charge == 'ure':
+                # Twice the estimated variance of the two sample means.
+                mid = (a+b)/(2*G)
+                q = second[b]-second[a]-2*mid*z-mid**2*p
+                diagonal = p/width+12*q/width**3
+                price = 2*max(0.,diagonal-energy)/(n-1)
+            else:
+                price = charge/n
+            edge[j,length] = -p*p/width-(1-discount)*slope_energy+fee[i]+price
     layers = k if fixed else 1
     best = np.full((layers+1,L+1),np.inf)
     prev = np.zeros_like(best,dtype=int)
@@ -67,7 +82,8 @@ def trend(count, k, *, fixed=False, charge=6., steep=16., hidden=None, radius=No
 def select(params, *, fixed=False, charge=6., steep=16., factor=1.5, geometry=None):
     """Use the original capped fee, or slope, haar or residual geometry.
 
-    Explicit geometry replaces the steep cap. The charge per piece remains.
+    Explicit geometry replaces the steep cap. Use charge='ure' for the
+    fixed-partition unbiased risk correction or a number for price times n.
     """
     count,k,d,B,K = params
     G,n = len(count),sum(count)

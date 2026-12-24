@@ -212,3 +212,12 @@ With WIDTH_SOLVER set as above run `python3 check_geometry.py` and
 `python3 geometry_study.py`. Use `adaptive.fit(x, geometry="haar")` for
 the uncapped one-reference-bin charge, or `geometry="residual"` for a
 quarter of it. The default remains the earlier capped rule.
+
+## Trend block prices
+
+See [block prices and search optimism](../../notes/block-price.md).
+Use adaptive.fit(x, geometry="haar", charge="ure") for the local
+fixed-partition correction. Numeric charge values still give a constant
+divided by sample size. Run python3 check_price.py for exact checks,
+python3 price_study.py for the paired study with WIDTH_SOLVER set, and
+python3 search_study.py for the independent trend diagnostic.
