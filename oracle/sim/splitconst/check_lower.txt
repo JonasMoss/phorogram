@@ -1,0 +1,5 @@
+smallest slack 0.01413469820585131  weights decrease upwards True
+random sequences: largest (left - right)/N 2.254
+climbing, N = 30: 2.014
+climbing, N = 100: 2.177
+climbing, N = 300: 1.882
