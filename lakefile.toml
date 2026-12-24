@@ -213,6 +213,10 @@ srcDir = "oracle/lean"
 name = "SlopeBudget"
 srcDir = "oracle/lean"
 
+[[lean_lib]]
+name = "SlopeSeries"
+srcDir = "oracle/lean"
+
 # Excerpts for the Komlós–Major–Tusnády theorem. See vendor/kmt/README.md.
 [[lean_lib]]
 name = "TauCeti"
@@ -230,4 +234,8 @@ maxSynthPendingDepth = 3
 
 [[lean_lib]]
 name = "CountGap"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "MenuStrict"
 srcDir = "oracle/lean"

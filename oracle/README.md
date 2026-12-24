@@ -17,9 +17,9 @@ See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 [paired experiments](sim/jh/README.md). Its criterion uses the
 density through its slope only, see [what the knot density is good for](notes/knot-density-slope.md).
 A consistent slope is enough for the sharp constant, also on the [whole line](notes/knot-density-slope.md#2-a-consistent-slope-is-enough), for every density in $H^1(\mathbb R)$, with a Lean proof. The bound on the bins, the bandwidth and the scale can be computed from the sample, so one rule covers all of them.
-A consistent slope also attains the [whole curve of bin budgets](notes/slope-budget.md), with a Lean proof.
+A consistent slope also attains the [whole curve of bin budgets](notes/slope-budget.md), with a Lean proof. One such slope is that of [a cosine series with $x$ and $x^2$](notes/slope-series.md).
 At real sample sizes neither this nor the residual rule is safe enough to replace a spline pilot, see the
-[benchmark with few bins](sim/budget/README.md).
+[benchmark with few bins](sim/budget/README.md) and a [second one](sim/budget2/README.md).
 Related notes cover
 [full-sample selection](notes/full-sample-counts.md) and
 [sharp families of histograms](notes/two-theorems.md).
@@ -33,7 +33,7 @@ uses a single cross-validated linear spline for all bin caps.
 partition learns with what a tree learns when pruning is free. It links the Haar,
 Kakutani and translated-tree proofs, the local 40–60 construction and
 [issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies the main information theorem](notes/information-lean.md).
-The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored. [Numerical constants](notes/split-constants.md): halving only costs 3.3 times the free optimum, and for some densities its scaled risk oscillates in $\log n$ without a limit. 40–60 costs 2.0 times and five equally spaced fractions 1.43 times. [Rate in the number of fractions](notes/split-rate.md): $q$ fractions cost at least $\kappa/q^2$ more than free knots, by a bound for any family with at most $A^N$ partitions with $N$ knots. For $q$ equally spaced fractions the price is at most of order $(\log q)^5/\sqrt q$. All of this is in Lean ([CountGap](lean/CountGap.lean)).
+The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored. [Numerical constants](notes/split-constants.md): halving only costs 3.3 times the free optimum, and for some densities its scaled risk oscillates in $\log n$ without a limit. 40–60 costs 2.0 times and five equally spaced fractions 1.43 times. [Rate in the number of fractions](notes/split-rate.md): $q$ fractions cost at least $\kappa/q^2$ more than free knots, by a bound for any family with at most $A^N$ partitions with $N$ knots. For $q$ equally spaced fractions the price is at most of order $(\log q)^5/\sqrt q$. All of this is in Lean ([CountGap](lean/CountGap.lean)). [Each further fraction](notes/split-strict.md) lowers the risk strictly, for every non-uniform density in $H^1[0,1]$, also in Lean ([MenuStrict](lean/MenuStrict.lean)).
 
 ## Research and replication
 

@@ -81,8 +81,8 @@ steep at the ends. It should have been a candidate here and was left out. [extra
 | Mean of string and cosine $+x+x^2$ | 0.84 / 0.86 | 12 / 12 | 1.20 / 1.14 |
 | Gaussian kernel without boundary correction | 1.14 / 1.32 | 7 / 5 | 1.60 / 2.05 |
 
-With the extra terms both rules would have met the criteria. That needs a frozen test on new densities, since these twelve have now
-been seen. Such a rule has a pilot, a series in place of a spline, and there is no Lean proof for the extra terms.
+With the extra terms both rules would have met the criteria. These twelve laws had been seen, so this needed a frozen test on new
+densities. **[Both failed it](../budget2/README.md)**, on narrow peaks. Such a rule has a pilot, a series in place of a spline, and there is no Lean proof for the extra terms.
 The kernel is what one would use on the whole line. It fails on $[0,1]$ where the density does not go to zero at the ends.
 For the string slope, detecting flat stretches inside a monotone one has not been tried.
 
