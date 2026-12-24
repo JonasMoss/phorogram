@@ -141,6 +141,6 @@ Paired standard errors of the differences from the first column are at most $0.0
 
 ## 6. Open
 
-1. *A taut string with finite slope.* It gives the signs. Take the size of the slope from its own slopes, smoothed over several bins and rounded up, and minimize $K_{\hat s}$ once more. By Theorem 1 this is sharp if the smoothed slope is consistent. Not tried.
+1. *A taut string with finite slope.* The string gives the signs. The size is the least squares slope of the sample over $2k+1$ pieces of the string, $k=\operatorname{round}(n^{1/6})$, plus one standard error. Then $K_{\hat s}$ is minimized. In [simulations](../sim/slope/duel/README.md#a-taut-string-with-a-finite-slope) this brings the string from 3.0 to 1.27 times the oracle's loss at $n=10^5$, on average over eight densities, level with the cosine pilot (1.25) and with a smaller worst case (1.48 against 1.59). By Theorem 1 it is sharp if the slope is consistent. That is not proved.
 2. *Is a slope estimate necessary?* The model suggests that a rule is sharp only if it acts as if it knew $f'$ up to $o(1)$ on most of $\{ff'\ne0\}$. Not proved.
 3. *Excess risk.* If the quadratic law holds in the sample, a slope with relative error $r_n$ costs $r_n^2$. For smooth $f$ away from modes that is $n^{-2/5}$, against the bound $n^{-1/15}$ from the triangle inequality with a pilot of risk $n^{-4/5}$. Heuristic.
