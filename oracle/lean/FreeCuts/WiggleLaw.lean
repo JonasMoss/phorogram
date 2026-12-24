@@ -205,7 +205,7 @@ theorem IsWiggle.prob_level (hf : IsWiggle f n κ) {i : ℕ} (h0 : 0 < i) (h1 : 
     ← ENNReal.ofReal_mul (by positivity), ← ENNReal.ofReal_mul (by positivity)] at h
   exact h
 
-theorem measurable_below (t : ℝ) : Measurable fun X : Fin n → ℝ => below X t := by
+theorem measurable_below_at (t : ℝ) : Measurable fun X : Fin n → ℝ => below X t := by
   simp only [below, Finset.card_filter]
   exact Finset.measurable_sum _ fun j _ =>
     Measurable.ite (measurable_pi_apply j measurableSet_Iio) measurable_const measurable_const
@@ -217,7 +217,7 @@ theorem IsWiggle.gap (hn : 2 ≤ n) (hκ : κ < 1 / 2) (hf : IsWiggle f n κ) :
   have e : ∫⁻ X, ((mMax f X : ℝ≥0∞) - (mMin f X : ℝ≥0∞)) ∂sampleLaw f n =
       ∑ i ∈ Finset.Ioo 0 n, sampleLaw f n {X | below X ((i : ℝ) / n) = i} := by
     have h1 : ∀ i : ℕ, MeasurableSet {X : Fin n → ℝ | below X ((i : ℝ) / n) = i} := fun i =>
-      measurable_below _ (measurableSet_singleton i)
+      measurable_below_at _ (measurableSet_singleton i)
     calc _ = ∫⁻ X, ∑ i ∈ Finset.Ioo 0 n,
           {X : Fin n → ℝ | below X ((i : ℝ) / n) = i}.indicator 1 X ∂sampleLaw f n := by
           refine lintegral_congr_ae ?_

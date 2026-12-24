@@ -113,7 +113,7 @@ theorem excess_eq_zero (s : List Knot) (h : ∀ p ∈ s, dev n p = 0) : excess f
         h q (by simp)]
       simp
 
-theorem IsPartition.mem_Icc (h : IsPartition X s) : ∀ p ∈ s, p.1 ∈ Icc (0 : ℝ) 1 := by
+theorem IsPartition.place_mem (h : IsPartition X s) : ∀ p ∈ s, p.1 ∈ Icc (0 : ℝ) 1 := by
   have hc : s.IsChain fun p q => p.1 < q.1 := h.chain.imp fun _ _ h => h.1
   have : IsTrans Knot fun p q => p.1 < q.1 := ⟨fun _ _ _ h1 h2 => lt_trans h1 h2⟩
   have hp := List.isChain_iff_pairwise.1 hc
@@ -146,7 +146,7 @@ theorem IsWiggle.isOptimal_iff (hn : 0 < n) (hκ : κ < 1 / 2) (hf : IsWiggle f 
       (excess f n s ≤ 0 → ∀ p ∈ s, dev n p = 0) := by
     intro s hs
     obtain ⟨t, rfl⟩ := List.head?_eq_some_iff.1 hs.first
-    have := hf.excess_nonneg hn hκ t _ hs.chain hs.mem_Icc
+    have := hf.excess_nonneg hn hκ t _ hs.chain hs.place_mem
     simpa [dev] using this
   constructor
   · intro h
