@@ -2,8 +2,8 @@
 
 All rules get the same samples and empirical heights. Entries in [result.txt](result.txt) are mean loss divided by mean loss of the oracle, with standard errors in parentheses, then the geometric mean and the worst case over the densities. 200, 100 and 40 samples for $n=10^3,10^4,10^5$. Bins of at most $12n^{-1/3}$ unless the rule has its own bound.
 
-* `cosine pilot (level)`: cosine series, number of terms by cross-validation. `(slope)`: number of terms by an unbiased estimate of the error of the slope.
-* `spline`: continuous linear spline, equal pieces, number by cross-validation. `slope x1.15`: the same with all slopes 15% steeper. The 15% and both variants were fixed before the runs.
+* `cosine pilot (level)`: cosine series, number of terms by cross-validation. `(slope)`: number of terms by an unbiased estimate of the error of the slope (benchmark, [no theorem](#which-rule-has-which-theorem)).
+* `spline`: continuous linear spline, equal pieces, number by cross-validation (benchmark, no theorem). `slope x1.15`: the same with all slopes 15% steeper. The 15% and both variants were fixed before the runs.
 * `penalized`: Theorem 3 of `penalized-sharp.md` on `claude/optimistic-brown-l8xkws`, by an alternating algorithm that may miss the minimum.
 * `Theorem 2 literally`: the earlier version of the rule of Theorem 2 in [knot-density-slope.md](../../../notes/knot-density-slope.md), described after its proof.
 * `residual (main)`: [relaxed.py](../../penalized/relaxed.py) with bin budget $\lambda n^{1/3}$. Its target is the best loss with that budget, not the oracle here. **Some runs timed out:** 62 of 100 for cosine, $n=10^4$, $\lambda=4$. At $n=10^5$ it has 10 samples at most, 3 for cosine and 2 for exponential. Its ratio uses the oracle on the samples that finished.
@@ -21,9 +21,11 @@ Run: `mkdir dat; ./duel wave 10000 4096 100 dat; python3 main_rule.py wave 10000
 | String slope, $r=\frac12$, $z=1$, $k=\operatorname{round}(n^{1/6})$ | `string_program` |
 | Cosine pilot, number of terms by cross-validation | `level_program` |
 | `Theorem 2 literally` | none for that version. `adaptive_sharp` is about the present version, which was not simulated |
-| Cosine pilot, number of terms by the error of the slope | none |
-| Linear spline, equal pieces, number by cross-validation | none. `spline_data_cap` needs a number of pieces that is fixed in advance |
-| `slope x1.15` | none. The slope is wrong by 15% on purpose |
+| Cosine pilot, number of terms by the error of the slope | none, benchmark only |
+| Linear spline, equal pieces, number by cross-validation | none, benchmark only. `spline_data_cap` needs a number of pieces that is fixed in advance |
+| `slope x1.15` | none, benchmark only. The slope is wrong by 15% on purpose |
+
+*Benchmark only* means that the rule is here for comparison and is not proposed. The rules to use are the first two.
 
 `string_program` and `level_program` say that $n^{2/3}$ times the loss of the rule minus the loss of the best histogram for the same sample tends to zero in probability. They do not cover:
 
