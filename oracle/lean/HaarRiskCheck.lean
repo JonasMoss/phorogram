@@ -34,3 +34,14 @@ open OracleCount.HaarRisk
 #print axioms sparse_budget_upper
 #print axioms high_information
 #print axioms high_information_slow
+#print axioms dict_truncate
+#print axioms dict_code_quant
+#print axioms poisson_laplace
+#print axioms dict_test_quant
+#print axioms dict_budget
+#print axioms dictLoss_measurable
+#print axioms dictLoss_integrable
+#print axioms dictionary_sure
+#print axioms dictionary_obstruction
+#print axioms finite_dictionary_gap
+#print axioms rounded_dictionary_gap

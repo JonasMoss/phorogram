@@ -95,6 +95,8 @@ $D_f(r)\ge CJ(f)+c_f/(1+r)^5$ for all $r\ge0$. The [Lean proof](../lean/HaarRisk
 also gives the exact budget criterion for attaining the unrestricted oracle.
 The [high-rate theorem](high-information.md) proves matching orders for both profiles when Q is finite and a slower decay when Q is infinite.
 
+The [finite dictionary obstruction](dictionary-gap.md) covers arbitrary finite depth and sample-dependent pruning, including nearest-grid rounding. See [Dictionary.lean](../lean/HaarRisk/Dictionary.lean).
+
 ## Reproduce
 
     lake build HaarRisk

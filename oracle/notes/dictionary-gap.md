@@ -1,83 +1,116 @@
 # When can recursive split dictionaries reach the free oracle?
 
-Paper argument for empirical histograms, pending human review and Lean verification. See [the benchmark](recursive-haar.md), [localized prices](finite-rate-gap.md)
-and [fine grids](grid-general.md). Use $m=n^{1/3}$, $R=m^2L$, $B=CJ(f)$.
-Fix a nonconstant $H^1[0,1]$ density. Trees have finite depth on each sample,
-with arbitrary choices of the splits and of the pruning. Fractions here are
-exact. Grid rounding in experiments defines a different family.
+**Verified in Lean for fixed finite dictionaries.** See
+[Dictionary.lean](../lean/HaarRisk/Dictionary.lean), the
+[benchmark](recursive-haar.md) and the [localized price theorem](finite-rate-gap.md).
 
-**Proposed dichotomy.** Every fixed finite dictionary of interior split
-fractions leaves a strict positive gap above B, even for the samplewise
-oracle. For the nested dictionaries
-$\mathcal A_D=\{i/j:1\le i<j\le D\}$, attaining B is possible exactly when
-$D_n\to\infty$. The second assertion concerns this specific family. A growing
-number of almost identical fractions alone carries no such guarantee.
+## What even the best tree cannot do
 
-## Lower bound, including unbounded sample-dependent depth
+Fix a nonconstant $H^1[0,1]$ density, possibly zero on parts of the interval.
+Write $m=n^{1/3}$, $R=m^2 L$ and $B=CJ(f)$. For a fixed finite set
+$S\subset(0,1)$ of $q$ allowed fractions, let $R^*_n(S)$ be the infimum
+of scaled integrated squared error over finite trees rooted at $[0,1]$.
+At each node the oracle can stop or split at any fraction from S. Bin
+heights are empirical. The oracle sees both the full sample and f.
+There is no common bound on depth, number of leaves or computation.
 
-More generally, each node can have at most q prescribed choices, each with
-both child fractions at least $\eta>0$. The list may depend on n and on the
-choices along that node's ancestral path. The root interval is fixed. A
-split decision can use the full sample. This distinction keeps the number
-of possible descriptions under control.
-
-Take an interior interval $I=[u,v]$ with $f\ge d>0$ and positive risk weight.
-Let $A>0$ be the local price constant. For every fixed $0<s\le d$ and
-$\xi>0$ the following holds with probability tending to one, for all
-partitions Q simultaneously, by the localized price theorem,
+**finite_dictionary_gap** gives $c_f>0$ independent of S. With
+$\delta=c_f/(q+1)^{10}$,
 $$
- R(Q)+s\,M_I(Q)/m\ \ge\ B+A s^{5/6}-\xi ,
+ R^*_n(S)\ge B+\delta\quad\text{eventually almost surely},\qquad
+ E R^*_n(S)\ge B+\delta/2\quad\text{for all sufficiently large }n .
 $$
-where $M_I$ counts left endpoints in $[u,v)$. Fix $R_0=B+1$.
+The sample threshold may depend on S. The exponent 10 is a bound.
+The sharp dependence on q is unknown.
 
-For fixed $\tau>0$ truncate any chosen tree at the first node of width
-$\le\tau/m$ on each branch, leaving earlier stops alone. Call the result Q.
-Every leaf has width at least $\eta\tau/m$ for large n. The scaled noise
-term can only decrease under merging by Cauchy–Schwarz. The scaled bias
-increase is at most $\tau^2\int |f'|^2$ by the interval Poincaré inequality
-on the truncated nodes. Choose $\tau$ small enough that this is at most one.
+**rounded_dictionary_gap** proves the same result for the [rounded
+fractions](../lean/HaarRisk/Fractions.lean) of the benchmark. Round to
+the nearest site, break ties to the right and clamp to leave at least
+one cell per side. Any deterministic sequence of grid sizes is allowed.
+Each child retains at least half the smallest exact child fraction because
+rounding moves the cut by at most one step and each child has at least one
+step. This covers the mathematical rule, without any assumptions about
+floating-point arithmetic.
 
-**Claim.** With probability tending to one, every such Q with
-$R(Q)\le R_0+1$ has at most $K m$ leaves wholly in I, with K independent of
-$\tau$. The onset in n may depend on $\tau$.
+Thus refining a grid alone cannot make 30–50–70 sharp. This is compatible
+with a small finite-sample difference from full grid optimization, especially
+when both procedures use fitted pilots. The theorem compares to the free
+oracle and gives no practical estimate of the gap at a given n.
 
-1. The maximum possible truncated depth is $O_\eta(\log(m/\tau)+1)$ since
-   the larger child has relative width at most $1-\eta$. To describe the
-   leaves wholly inside I, keep all internal nodes straddling either endpoint
-   of I, stop exploration outside I and encode the subtrees inside I. There
-   are at most two straddling nodes at each depth. With j leaves wholly in I
-   the resulting binary code tree has at most $j+O_\eta(\log(m/\tau)+1)$
-   internal nodes. Encode each shape by preorder stop/split bits and each split
-   by one of q labels. Thus there are at most
-   $\exp(O_{q,\eta,\tau}(\log m))(4q)^j$ distinct lists for $m\ge2$.
-   Endpoints coinciding with a cut cause no extra straddling nodes.
-2. For a fixed list use independent Poisson counts $N_i$ of means
-   $\lambda_i=np_i\ge d\eta\tau m^2$. Put $W_i=(N_i-\lambda_i)^2/\lambda_i$.
-   The local noise contribution to $nL$ is at least $d\sum_i W_i$.
-   For every fixed $\theta>0$,
-   $E\exp(-\theta d W_i)\to(1+2\theta d)^{-1/2}$
-   uniformly over these means as n grows, by the Poisson CLT and bounded
-   continuity. Choose $\theta$ so that the expectations are eventually at
-   most $1/(8q)$. This choice is independent of $\tau$. Conditioning on
-   total count n, including the complement, costs at most $O(\sqrt n)$.
-   The probability that the list has local noise at most $(R_0+1)m$ in
-   units of n times loss is at most
-   $O(\sqrt n)\exp(\theta(R_0+1)m)(8q)^{-j}$.
-3. Sum over lists and $j>Km$. Any $K>\theta(R_0+1)/\log 2$ works, proving
-   the claim. In particular K can be chosen $O_f(q^2)$.
+**dictionary_obstruction** allows a prescribed menu $D_n(l,r)$ of at most
+q absolute cut locations on each interval, subject to a common positive
+lower bound $\eta$ on both child fractions. The coefficient $c_f$ is
+independent of $\eta$. Menus can vary with n and the interval. The theorem
+does not allow the sample to generate new candidates or distinguish two
+histories leading to the same interval. **dictionary_sure** gives a
+simultaneous inequality for all legal trees outside an event of probability
+$O(n^{-2})$. [DictOracle](../lean/HaarRisk/DictOracle.lean) proves the
+infimum is measurable and integrable for positive n, and transfers the
+bound to the mean and to one infinite iid sequence.
 
-There is at most one extra leaf starting in I and ending beyond I. Fix K
-large enough and set $s=(A/(4K))^6\le d$, with $Ks<1$. Take $\xi=Ks/2$
-and now fix $\tau$ so small that the truncation penalty is at most $Ks/2$.
-On the common events any original tree of risk at most $R_0$ has
+## Why unbounded depth does not remove the gap
+
+Choose an interior interval $I=[u,v]$ with $f\ge d>0$ carrying positive
+risk weight. For every fixed $0<s\le d$ and $\xi>0$, the price theorem
+gives a common event on which all partitions P satisfy
 $$
- R\ge B+4Ks-\xi-(K+1/m)s-Ks/2\ \ge B+Ks
+ R(P)+s M_I(P)/m\ge B+A s^{5/6}-\xi
 $$
-for large n. Larger losses already satisfy this bound. This proves a strict
-gap in probability and hence in mean. The argument yields a lower bound of
-order at least $c_f q^{-10}$ for each fixed q. There is no claim of sharpness.
-A subexponential number $\exp(o(m))$ of alternative single-root systems with common q and balance is also
-absorbed by the union bound.
+for some $A>0$. Here $M_I$ counts left endpoints in $[u,v)$.
+Small s forces many such endpoints if R is very close to B.
+
+1. [Truncation](../lean/HaarRisk/DictTruncate.lean) stops a branch once
+   its width reaches $\rho/m$ or less. For any prescribed $\epsilon>0$
+   choose $\rho=\sqrt{\epsilon/(1+\int |f'|^2)}$. The new leaves have
+   width at least $\tau/m$ with $\tau=\eta\rho$ for large n. Merging reduces
+   count noise by Cauchy–Schwarz. Poincaré bounds the total scaled bias
+   penalty by $\epsilon$.
+2. [Local coding](../lean/HaarRisk/DictLocal.lean) prunes away subtrees
+   outside I when their root width is at least a fixed w. This second
+   pruning is for counting only. It preserves all priced leaves. Choose w
+   small enough by uniform continuity that every retained leaf shorter than
+   w lies where $f\ge d/2$. Indeed the first ancestor shorter than w has a
+   parent intersecting I of width at most $w/\eta$. All short leaves are
+   original leaves of the truncated tree. There are at most $1/w$ others.
+3. [Counting](../lean/HaarRisk/DictCode.lean) uses at most $2j$ bits for
+   tree shape and j labels from an alphabet of size $q+1$ for the cuts.
+   Hence there are at most $z^j$ descriptions with j leaves, $z=4(q+1)$.
+4. [The Poisson bound](../lean/HaarRisk/DictQuantTest.lean) gives
+   $E\exp(-t^2 W)\le H/t$ for $0<t\le\sqrt\mu$ and
+   $W=(N-\mu)^2/\mu$, $N\sim\mathrm{Pois}(\mu)$. Use the maximal atom
+   bound within $2\sqrt\mu/t$ of the mean. Outside, the exponential
+   is at most a quarter of its value at $t/2$. Iterating yields the bound.
+   For fixed $\tau,z$, all short leaves have $\mu\ge d\tau m^2/2$.
+   Taking t proportional to z, using independence and conditioning on
+   total n bounds the chance of scaled loss at most $B+1$ on a fixed
+   list of $k\ge H_f z^2 m$ short leaves by
+   $\exp(-(\log z+2)k-m)$. Crucially $H_f$ is independent of $\tau$.
+5. [The union bound](../lean/HaarRisk/DictBound.lean) absorbs the
+   $j-k\le 1/w$ extra leaves for large n and sums a geometric series.
+   Thus any truncated tree of scaled loss at most $B+1$ has
+   $M_I/m\le K_f(q+1)^2$ on the common event.
+
+Take $b=H_f'(q+1)^2$ large enough to dominate this last budget,
+$s=(A/(4b))^6$, $\epsilon=bs\le1/2$ and $\xi=bs/2$.
+If an original tree had risk below $B+bs$, its truncation would have
+risk below $B+2bs\le B+1$. Yet the price inequality forces its risk
+to be at least $B+4bs-bs/2-bs$. This contradiction gives the gap
+$bs=(A/4)^6/b^5$.
+
+## Verification
+
+From the repository root run
+
+    lake build HaarRisk
+    lake env lean oracle/lean/HaarRiskCheck.lean
+
+## Further questions on growing dictionaries
+
+The following arguments are on paper. For the nested dictionaries
+$\mathcal A_D=\{i/j:1\le i<j\le D\}$ the proposed criterion for sharpness
+is $D_n\to\infty$. Necessity follows by comparison with one fixed dictionary
+on any bounded subsequence. Cardinality alone is a weaker condition for
+general dictionaries.
 
 **Why cardinality alone is insufficient.** Even allow all fractions within
 $n^{-3}$ of one half. Truncate first as above with fixed $\tau$. Replacing
@@ -94,7 +127,7 @@ $O_{f,\tau}(m n^{-3})$ by the bound on f. Since $\sum\hat p^2\le1$,
 the scaled change is $o(1)$ uniformly. Choose $\tau$ so that truncation
 costs less than half the fixed midpoint gap. This proves the assertion.
 
-## Sufficiency for growing rational dictionaries
+### Sufficiency for growing rational dictionaries
 
 Suppose $D_n\to\infty$. Take $w=\min(D_n,m)^{1/8}$, a dyadic grid size G
 in $[mw,2mw)$, and a power of two K in $[w^4,2w^4)$. Eventually $K\le D_n$

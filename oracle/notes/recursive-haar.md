@@ -39,7 +39,7 @@ the true density with analytic bin probabilities and squared norm.
 Keep the current choice for improvements of at most $2\times10^{-14}$, trying
 cuts in increasing order. This is a recursive finite-grid experiment. The
 [Lean separation](haar-risk-lean.md) instead concerns one optional exact
-40–60 split in each of many predesigned cells.
+40–60 split in each of many predesigned cells. The [finite-dictionary obstruction](dictionary-gap.md) now also covers the recursive rounded rule. For each fixed dictionary of interior fractions, even the best compatible tree stays strictly above the free oracle asymptotically.
 
 ## Results
 
