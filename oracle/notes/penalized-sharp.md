@@ -255,7 +255,7 @@ There are only 6 samples for $n=10^5$. For the cosine density the standard error
 
 With the kinks $P_mdF_n$ itself has a loss of order $n^{-3/4}$, only a factor $n^{-1/12}$ below the oracle's. So the ratio goes to $1$ very slowly. This is the price of not knowing $f$, and the pilot rule pays the same.
 
-**The rule of Theorem 3**, computed with the algorithm of section 6 (so again not necessarily the exact minimizer). The referee searched from other starts, and the mean loss changed by less than 5 percent. The grids have $2000$, $8000$, $20000$ and $40000$ cells. The bins of the oracle here are at most $12n^{-1/3}$ long, which changed nothing in 96 samples. For the kinks and $n=10^3$, $\hat m$ often reaches its bound $10$. Code: [rule.R](../sim/penalized/rule.R).
+**The rule of Theorem 3**, computed with the algorithm of section 6 (so again not necessarily the exact minimizer). The referee searched from other starts, and the mean loss changed by less than 5 percent. The grids have $2000$, $8000$, $20000$ and $40000$ cells. The bins of the oracle here are at most $12n^{-1/3}$ long, which changed nothing in 96 samples. For the kinks and $n=10^3$, $\hat m$ reaches its bound $10$ in 14 of 200 samples. Code: [rule.R](../sim/penalized/rule.R).
 
 | Density | $n$ | Samples | Loss / oracle's loss | Standard error | Mean $\hat m$ | Mean $\Lambda$ |
 |---|---|---|---|---|---|---|
