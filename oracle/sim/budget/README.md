@@ -65,9 +65,26 @@ trend pieces much longer than the bins, and at these $n$ there is no room for th
 $R=0.18$ on the uniform and 0.69 on $2x$ at $n=500$ (diagnostics, not part of the decision). On its own dyadic grid the
 median and largest $R$ are much the same.
 
-For the slope rules the failures suggest two changes: a string slope that detects flat stretches inside a
-monotone one, and a smooth slope without the boundary condition of the cosines. Neither has been tried. A changed rule
-needs new densities, since these twelve have now been seen.
+## Exploratory: a cosine series with $x$ and $x^2$
+
+*Computed after the results, on the same samples, so it is not part of the decision.* The mixed slope fails because a
+cosine series is flat at the ends. Adding $x$ and $x^2$ to the series
+[was tried earlier](../slope/duel/README.md#extra-terms-for-the-ends) on other densities and helped where they are
+steep at the ends. It should have been a candidate here and was left out. [extra.cpp](extra.cpp), all laws in
+[extra.txt](extra.txt), nothing tuned:
+
+| Slope | Median $R$, $n=500$ / $2000$ | Laws with $R\le1.25$ | Largest $R$ |
+|---|---|---|---|
+| Cosine | 0.92 / 0.96 | 11 / 11 | 1.63 / 3.43 |
+| Cosine $+x+x^2$ | 0.84 / 0.87 | 12 / 12 | 1.14 / 0.96 |
+| Mean of string and cosine | 0.87 / 0.93 | 12 / 11 | 1.21 / 1.95 |
+| Mean of string and cosine $+x+x^2$ | 0.84 / 0.86 | 12 / 12 | 1.20 / 1.14 |
+| Gaussian kernel without boundary correction | 1.14 / 1.32 | 7 / 5 | 1.60 / 2.05 |
+
+With the extra terms both rules would have met the criteria. That needs a frozen test on new densities, since these twelve have now
+been seen. Such a rule has a pilot, a series in place of a spline, and there is no Lean proof for the extra terms.
+The kernel is what one would use on the whole line. It fails on $[0,1]$ where the density does not go to zero at the ends.
+For the string slope, detecting flat stretches inside a monotone one has not been tried.
 
 ## Theory
 
@@ -97,5 +114,5 @@ About 70 minutes on 4 cores and 300 MB of disk. `RESEARCH_DIR` is a checkout of 
 is checked. Finished jobs in `OUT` are kept if the script is restarted.
 
 **Added after the freeze.** The figures (`plot.py`, `fits.py`), an option in `slopes.cpp` that prints the edges of one draw,
-their calls in `run.sh`, and this note. No fit, table or cutoff was changed. The explanations of the failures were made
+their calls in `run.sh`, the exploratory section, and this note. No fit, table or cutoff was changed. The explanations of the failures were made
 after the results were seen.
