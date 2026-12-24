@@ -29,6 +29,6 @@ The exploration tried $k\in\{3,5,8,12,20\}$, $z\in\{0,1\}$ and $k$ by cross-vali
 * Cross-validation of $k$ did not beat the best fixed $k$.
 * For smooth and wavy densities the cosine pilot is better, for linear, exponential, Laplace and kinks the string slope (from $n=10^4$ on).
 
-There is no proof that this slope is consistent.
+The slope is [consistent](../../../notes/string-slope.md) for every $f\in H^1[0,1]$ (proof on paper).
 
 Run: `./string_slope wave 10000 4096 100 dat 1` for all settings, then `tab.py` without `main` files.

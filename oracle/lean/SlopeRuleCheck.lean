@@ -33,6 +33,7 @@ open scoped Topology
 #print axioms spline_data_cap
 #print axioms cosSlope_consistent
 #print axioms adaptive_sharp
+#print axioms guarded_sharp
 
 /-! The main theorem with the definitions written out. -/
 

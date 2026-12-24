@@ -4,6 +4,7 @@ public import SlopeRule.Spline
 public import SlopeRule.CapNeeded
 public import SlopeRule.Minorant
 public import SlopeRule.CosRule
+public import SlopeRule.Guard
 
 /-! # A consistent slope is enough
 
@@ -14,6 +15,8 @@ length at most β n^{-1/3} with β large. `slope_sharp_grow`: the exact limit, i
 
 `data_cap`: the bound on the bins can be computed from the sample, for any consistent slope.
 `adaptive_sharp`: one measurable rule has the oracle's constant for every density in H¹[0,1].
+
+`guarded_sharp`: consistency in probability is enough, if the slope is guarded by the cosine slope.
 
 `cap_needed`: without a bound on the bins a consistent slope is not enough. `steep_limit`: if the
 density increases, a very steep slope gives the greatest convex minorant. -/
