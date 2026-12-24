@@ -17,6 +17,8 @@ $m$ counts the occupied bins of any histogram with loss within $o(n^{-7/3})$ of 
 
 More generally, any first estimate with risk $o(n^{-2/3})$ gives the sharp risk. Another rule has the sharp risk in at most $161n$ steps, in a model where table look-ups count as one step. (`data_driven_ae`, `pilot_sharp_risk`, `linear_time_sharp`)
 
+Jumps are the limit of this. If $f$ has a jump, a kernel first estimate with a fixed bandwidth gives order $n^{-1/2}$ at best, while the oracle keeps order $n^{-2/3}$ or better. [pilot-jumps.md](pilot-jumps.md) has the exact constant. That is a written and refereed proof, not in Lean.
+
 The search uses $f$ through its slope only, and any consistent estimate $\hat s$ of $f'$ will do, however slow, if long bins are excluded: with bins of length at most $\beta_nn^{-1/3}$, $\beta_n\to\infty$ and $\beta_n^4\,\mathbb E\|\hat s-f'\|^2\to0$, the risk is sharp. The bound can be computed from the sample, in the same way for every $f$ and every $\hat s$. Without a bound on the bins the claim is false. (`slope_sharp_grow`, `data_cap`, `adaptive_sharp`, `cap_needed`)
 
 ## 3. Far fewer bins are enough
