@@ -293,3 +293,41 @@ Mean loss divided by the mean loss of the oracle, on the same samples. *Cosines*
 * The trends are worse than the cosines in 16 of 20 rows. The exceptions are three rows for the exponential density, where the cosines have the wrong slope at the edges, and the kinks with $n=10^6$. For $n=10^4$ and three of the densities, other choices of $k$ and $\Lambda$ made after seeing the loss did not change this much.
 * *Why.* The loss above the oracle's follows the loss of the smooth part. $\Pi_kdF_n$ has $2k$ free coefficients and jumps at the block edges. The forced edges cost $16$ to $50$ percent on their own.
 * The exact computation is not what is missing. For the cosines the algorithm of section 6 is within a few percent of the best criterion found.
+
+## 9. Other smooth spaces: Legendre polynomials, and cosines with $x$ and $x^2$
+
+*Simulation only. No theorem covers the spaces other than the cosines.* $P_m$ in (1) is now the projection on the constants and the first $m$ functions of an orthonormal system. *Legendre*: polynomials of degree at most $m$. *Plus*: $x,x^2,\cos\pi x,\cos2\pi x,\dots$, made orthonormal in this order. *CV* chooses the system among the three with the same score that chooses $m$, the unbiased estimate of the risk of $P_mdF_n$, with $1\le m\le n^{1/3}$. The rest is as in Theorem 3, with the algorithm of section 6. Densities, samples and oracle are those of section 8. Code: [bases.R](../sim/penalized/bases.R), [bases.csv](../sim/penalized/bases.csv).
+
+Mean loss divided by the mean loss of the oracle. The last three columns are the losses of $P_mdF_n$ itself.
+
+| Density | $n$ | Samples | Cosines | Legendre | Plus | CV | Cosine series | Legendre series | Plus series |
+|---|---|---|---|---|---|---|---|---|---|
+| cosine | $10^3$ | 200 | 1.37 | 2.13 | 2.00 | 1.77 | 0.88 | 1.56 | 1.44 |
+| cosine | $10^4$ | 100 | 1.16 | 1.48 | 1.29 | 1.20 | 0.49 | 0.93 | 0.74 |
+| cosine | $10^5$ | 24 | 1.06 | 1.27 | 1.18 | 1.17 | 0.30 | 0.64 | 0.48 |
+| cosine | $10^6$ | 6 | 1.00 | 1.04 | 1.03 | 1.00 | 0.07 | 0.22 | 0.21 |
+| wave | $10^3$ | 200 | 1.30 | 2.20 | 1.70 | 1.55 | 0.74 | 1.45 | 1.08 |
+| wave | $10^4$ | 100 | 1.09 | 1.43 | 1.16 | 1.12 | 0.38 | 0.75 | 0.50 |
+| wave | $10^5$ | 24 | 1.07 | 1.19 | 1.17 | 1.10 | 0.30 | 0.50 | 0.42 |
+| wave | $10^6$ | 6 | 1.00 | 1.04 | 1.01 | 1.00 | 0.08 | 0.21 | 0.12 |
+| bumps | $10^3$ | 200 | 1.89 | 1.82 | 1.88 | 1.92 | 1.13 | 1.61 | 1.07 |
+| bumps | $10^4$ | 100 | 1.31 | 1.46 | 1.37 | 1.34 | 0.59 | 0.64 | 0.60 |
+| bumps | $10^5$ | 24 | 1.11 | 1.20 | 1.14 | 1.15 | 0.40 | 0.44 | 0.41 |
+| bumps | $10^6$ | 6 | 1.03 | 1.04 | 1.03 | 1.03 | 0.19 | 0.18 | 0.19 |
+| expo | $10^3$ | 200 | 2.44 | 1.95 | 1.83 | 2.14 | 2.08 | 1.44 | 1.39 |
+| expo | $10^4$ | 100 | 1.94 | 1.28 | 1.28 | 1.40 | 1.60 | 0.73 | 0.73 |
+| expo | $10^5$ | 24 | 1.52 | 1.06 | 1.02 | 1.07 | 1.22 | 0.23 | 0.24 |
+| expo | $10^6$ | 6 | 1.60 | 1.01 | 1.01 | 1.01 | 1.20 | 0.14 | 0.09 |
+| kinks | $10^3$ | 200 | 2.75 | 2.93 | 2.94 | 2.87 | 2.00 | 2.31 | 2.20 |
+| kinks | $10^4$ | 100 | 2.08 | 1.88 | 1.94 | 1.99 | 1.67 | 1.44 | 1.50 |
+| kinks | $10^5$ | 24 | 1.76 | 1.77 | 1.65 | 1.68 | 1.38 | 1.32 | 1.22 |
+| kinks | $10^6$ | 6 | 1.44 | 1.49 | 1.42 | 1.43 | 1.03 | 1.02 | 0.97 |
+
+The standard errors are at most $0.18$.
+
+* *Why it helps.* Every cosine has slope zero at $0$ and $1$. If $f$ is smooth and $f'\ne0$ at an edge, then $c_k$ is of order $k^{-2}$ only. Polynomials have no such condition, and $x,x^2$ can take up any two slopes at the edges.
+* *What a proof for Legendre polynomials needs.* $\|f-P_mf\|=o(1/m)$ holds for every $f\in H^1[0,1]$, as for cosines. Step 1 of section 2 uses $\|p'\|\le\pi m\|p\|$. For polynomials of degree $m$ this fails near the edges, where the right order is $m^2$. The substitute is
+$$
+\int_0^1x(1-x)p'(x)^2\,dx\le m(m+1)\|p\|^2,
+$$
+so the counts near the edges need a bound with the weight $1/(x(1-x))$. This has not been worked out.
