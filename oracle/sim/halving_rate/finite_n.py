@@ -4,6 +4,8 @@ f = 1/2 + x, theta = 0.3. Prints m^2 E L and the information bound sum KL / m
 against their limits. A sample of fixed size lowers the noise by int f^2 / m, which is
 added back in the last column. Run python finite_n.py (under a minute).
 """
+import sys
+
 import numpy as np
 from check import linear, linear_blind, node, window
 from scipy.optimize import brentq
@@ -61,7 +63,22 @@ def run(K, phase, reps=400, seed=1):
     return n, risk.mean() / m, risk.std() / m / reps**0.5, info.mean() / m, info.std() / m / reps**0.5, tree
 
 
-if __name__ == "__main__":
+def fresh():
+    """Largest n again, with seeds of its own for each phase."""
+    from concurrent.futures import ProcessPoolExecutor
+    for phase, seeds in ((0.408, [1000 * w + s for w in (1, 2, 3) for s in range(45)]),
+                         (0.25, [7000 * w + s for w in (1, 2) for s in range(45)])):
+        with ProcessPoolExecutor(3) as ex:
+            out = np.array(list(ex.map(run, [9] * len(seeds), [phase] * len(seeds),
+                                       [400] * len(seeds), seeds)))
+        n, R, I = out[0, 0], out[:, 1] + 13 / 12 / out[0, 0] ** (1 / 3), out[:, 3]
+        print(f"phase {phase} n {n:.0f}: corrected risk {R.mean():.5f}"
+              f" ({R.std(ddof=1) / len(R) ** 0.5:.5f}) rate {I.mean():.5f}")
+
+
+if __name__ == "__main__" and sys.argv[1:] == ["fresh"]:
+    fresh()
+elif __name__ == "__main__":
     for phase in (0.408, 0.25):
         g, r = linear(phase, THETA)
         b = linear_blind(phase)

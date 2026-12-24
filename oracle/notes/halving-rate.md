@@ -1,12 +1,12 @@
 # A fixed tree gains more slowly from its first bits
 
-*By an AI agent. Proof on paper, with numerical checks of the [formulas](../sim/halving_rate/check.py) ([output](../sim/halving_rate/check.txt)) and of the [rule in section 4 on samples](../sim/halving_rate/finite_n.py) ([output](../sim/halving_rate/finite_n.txt)). Not in Lean. Nobody else has checked it.*
+*By an AI agent. Proof on paper, with numerical checks of the [formulas](../sim/halving_rate/check.py) ([output](../sim/halving_rate/check.txt)) and of the [rule in section 4 on samples](../sim/halving_rate/finite_n.py) ([output](../sim/halving_rate/finite_n.txt)). Not in Lean. One referee, also an AI agent, has checked it. It found the theorems and constants correct and two gaps in the proofs, in the argument for menus and in part 3 of Theorem 2, which are repaired here. No human has checked it.*
 
 For all partitions the gain at a small information rate $r$ is of order $\sqrt r$ ([small-rate.md](small-rate.md)). It comes from sliding the grid, which costs nothing on average and changes the noise. A tree fixed in advance cannot slide. For pruned halving the typical order is $r^{2/3}$.
 
 ## 1. Setting
 
-The partition must be a pruning of the dyadic tree on $[0,1]$. Otherwise everything is as in small-rate.md: $m=n^{1/3}$, the rule knows $f\in H^1$ and the sample, and $I(X;\widehat P)\le rm$. A node of length $2^{-k}$ has scaled length $h=m2^{-k}$. The values of $h$ depend on $n$ through the phase $\varphi_n=\log_2m\bmod1$, so the limits below are along sequences of $n$ with $\varphi_n\to\varphi\in[0,1]$. $D_\varphi(r)$ and $D_\varphi^{\rm menu}(r)$ are the least limsup of $m^2E L$ along such a sequence, under $\limsup I/m\le r$ and for menus with $\limsup m^{-1}\log|\mathcal P_n|\le r$. Put
+The partition must be a pruning of the dyadic tree on $[0,1]$. Otherwise everything is as in small-rate.md: $m=n^{1/3}$, the rule knows $f\in H^1$ and the sample, and $I(X;\widehat P)\le rm$. A node of length $2^{-k}$ has scaled length $h=m2^{-k}$. The values of $h$ depend on $n$ through the phase $\varphi_n=\log_2m\bmod1$, so the limits below are along sequences of $n$ with $\varphi_n\to\varphi\in[0,1]$. $D_\varphi(r)$ and $D_\varphi^{\rm menu}(r)$ are the least limsup of $m^2E L$, over all such sequences and all rules along them, under $\limsup I/m\le r$ and for menus with $\limsup m^{-1}\log|\mathcal P_n|\le r$. Put
 $$u=\frac{f'^2h^3}{16f}.$$
 
 **One node.** Cutting a node near $x$ lowers the scaled bias by $fu$ and raises the noise by $fZ^2$, where $Z$ is its standardized Haar contrast. In the model with constant $f$ and $f'$ the $Z$ of different nodes are independent. Up to the same constant for all trees, the loss is
@@ -40,7 +40,7 @@ Where $f=0$, which forces $f'=0$ almost everywhere, the integrand is zero. Let $
 
 The proof is in section 4. With the gain
 $$G_\varphi(\theta)=\int_0^1\sum_j\frac f{h_j}\bigl\{\min(1,u_j)-\psi_{\theta f}(u_j)\bigr\}dx,$$
-the theorem says that the least risk is the blind risk minus $\min_\theta\{G_\varphi(\theta)+r/\theta\}$ for small $r$.
+the theorem says that the least risk is the blind risk minus $\min_\theta\{G_\varphi(\theta)+r/\theta\}$ for $0<r\le R_\varphi(0.498/F)$, if this is positive. ($\Lambda_\varphi$ is concave in $1/\theta$, so the minimum over all $\theta$ is at the $\theta$ with $R_\varphi(\theta)=r$.) It is positive if there is a tie on a set of positive measure or a smooth crossing as in section 3.
 
 ## 3. The rate at small $r$
 
@@ -50,21 +50,22 @@ By (3) the gain depends on how much of $[0,1]$ is near a tie.
 $$G_\varphi(\theta)\sim c\,\theta^2,\qquad c=\sum_i\frac{f(x_i)^3}{6\,h_i\kappa_i},$$
 and minimizing $c\theta^2+r/\theta$ gives
 $$\boxed{\ \text{gain}\sim3\,(c/4)^{1/3}\,r^{2/3}\ }$$
-**On average over the phase** ($\log n$ uniform, the budget $r$ also on average) this holds for every nonuniform $f$. Then $\log u$ is uniform over a period of length $\log8$, and
+**On average over the phase** this holds for every nonuniform $f$. That is, minimize $\int_0^1D_\varphi(r_\varphi)\,d\varphi$ subject to $\int_0^1r_\varphi\,d\varphi\le r$. The same $\theta$ is optimal for all phases. Then $\log u$ is uniform over a period of length $\log8$, and
+the averaged gain at $x$ is at most $C\theta^2f^{8/3}|f'|^{2/3}$ for small $\theta$, which is integrable, and
 $$c=\frac1{18\cdot16^{1/3}\log2}\int_0^1f^{8/3}|f'|^{2/3},\qquad \text{gain}\sim0.599\Bigl(\int_0^1f^{8/3}|f'|^{2/3}\Bigr)^{1/3}r^{2/3}.$$
 
-**Other exponents.** The exponent is not the same for all $f$ and all phases. If the part of $[0,1]$ with $|v|<s$ has measure of order $s^a$, then $G\asymp\theta^{1+a}$ and the gain has order $r^{(1+a)/(2+a)}$.
+**Other exponents.** The exponent is not the same for all $f$ and all phases. Suppose that $f$ is bounded away from zero near the ties and that the measure of the part of $[0,1]$ with $|v|<s$, summed over the levels, is of order $s^a$. Then $G\asymp\theta^{1+a}$ and the gain has order $r^{(1+a)/(2+a)}$.
 
 | near a tie | $a$ | gain | example |
 |---|---|---|---|
 | a set of positive measure tied | $0$ | $r^{1/2}$ | $f=(\alpha+\beta x)^2$ at its tie phase, since $f'^2/f$ is constant |
 | smooth crossing | $1$ | $r^{2/3}$ | $f=\frac12+x$, at 53 percent of the phases |
-| $\log u$ has a quadratic extremum at the tie | $\frac12$ | $r^{3/5}$ | |
-| no tie | | at most $r$ | $f=\frac12+x$, the other phases |
+| $\log u$ has a quadratic extremum at the tie | $\frac12$ | $r^{3/5}$ | $f'^2/f$ has a nondegenerate interior extremum, at the phase with $u=1$ there |
+| no $u_j(x)$ close to $1$ | | at most $r$ | $f=\frac12+x$, the other phases |
 
-Without a tie, (2) is empty for $\theta$ below some $\theta_0>0$, so the gain is at most $r/\theta_0$.
+If $|u_j(x)-1|$ is bounded away from zero over all $x$ and $j$, then (2) is empty for $\theta$ below some $\theta_0>0$, so the gain is at most $r/\theta_0$. If $f>0$ and $f'\ne0$ are continuous it is enough that no $u_j(x)$ equals $1$.
 
-If the risk is defined by a limsup over all $n$, as for $D_f$, the phase with the largest blind risk decides. For $f=\frac12+x$ this phase, $0.408$, has a tie, so the order there is $r^{2/3}$.
+If the risk is defined by a limsup over all $n$, as for $D_f$, the phases with nearly the largest blind risk decide. For $f=\frac12+x$ the blind risk has a single maximum, by computation on a grid of phases, at $0.408$. There is a tie there and $c$ is continuous near it, so the order is $r^{2/3}$.
 
 ## 4. From the sample to the model
 
@@ -103,13 +104,13 @@ independently given the sample. On a cell where $\tilde f=0$ take $\tilde q_\nu=
 
 *Information.* Compare with the law under which the nodes are cut independently with probabilities $\tilde q_\nu$. This gives $I(X;\widehat P)\le\sum_\nu E\,k_\nu$, where $k_\nu$ is the relative entropy of the Bernoulli laws with parameters $\tilde p_\nu(V_\nu)$ and $\tilde q_\nu$.
 
-*Limit in $n$.* For a fixed design the levels $|j|\le M$ contribute to $m^2E\,L$ and to $I/m$ integrals over $x$ of $h_j^{-1}$ times quantities at the node that contains $x$. By (a) with $\varphi_n\to\varphi$ and by (b) and (c), which allow dominated convergence, they converge to the values with $V=f(x)Z^2$ and $a=f'(x)^2h_j^3/16$. The relative entropies are bounded since the design has finitely many $\tilde q$, and at a limit point where $\tilde q$ passes to $0$ or $1$ they tend to zero. By (b) the levels $j>M$ cost at most $\sum_{j>M}F/h_j\le F2^{-M}$. By the second inequality in (c) summed over the nodes of level $-M-1$, the levels $j<-M$ cost at most $4^{1-M}\int f'^2$.
+*Limit in $n$.* For a fixed design the levels $|j|\le M$ contribute to $m^2E\,L$ and to $I/m$ integrals over $x$ of $h_j^{-1}$ times quantities at the node that contains $x$. By (a) with $\varphi_n\to\varphi$ and by (b) and (c), which allow dominated convergence, they converge to the values with $V=f(x)Z^2$ and $a=f'(x)^2h_j^3/16$. The relative entropies satisfy $k_\nu\le\theta(V_\nu+\tilde a_\nu)$, shown below, which gives domination, and where $\tilde q$ passes to $0$ or $1$ with the phase they tend to zero. By (b) the levels $j>M$ cost at most $\sum_{j>M}F/h_j\le F2^{-M}$. By the second inequality in (c) summed over the nodes of level $-M-1$, the levels $j<-M$ cost at most $4^{1-M}\int f'^2$.
 
 *Limit in the design.* Refine the cells with $M$ fixed. Then $\tilde f\to f$ and $\tilde A\to f'^2$ almost everywhere and in $L^1$. Where $f>0$, $\tilde q$ and $\tilde p$ converge to the optimal choice at $\theta f$, by continuity of the minimizer. The loss at a node is at most $V+a$. For the relative entropy
 $$k_\nu=-\theta\{\tilde p_\nu V_\nu+(1-\tilde p_\nu)\tilde a_\nu\}-\log\bigl(\tilde q_\nu e^{-\theta V_\nu}+(1-\tilde q_\nu)e^{-\theta\tilde a_\nu}\bigr)\le\theta(V_\nu+\tilde a_\nu),$$
 the last step by Jensen's inequality. Both bounds are uniformly integrable, and both tend to zero where $f=0$ almost everywhere. So the limits are the sums over $|j|\le M$ in $D_\varphi(\theta)$ and $R_\varphi(\theta)$. For $M$ large the total is within $\epsilon$. This proves the claim.
 
-*Menus.* Let $Q$ be the product law of the design and $k=\sum_\nu k_\nu(S)$ the log likelihood ratio $\log\frac{dP(S|X)}{dQ(S)}$, now at the chosen $S$. Divided by $m$, both $k$ and the loss are averages over the blocks. By (a) for two blocks at different points $x\ne y$, which are independent in the limit, the variances of the averages, truncated at a large constant, tend to zero. So both concentrate at their means in probability, up to $\epsilon$. Draw $N=\lceil e^{m(R_\varphi(\theta)+3\epsilon)}\rceil$ trees from $Q$. Call $S$ good for $X$ if $m^2L\le D_\varphi(\theta)+2\epsilon$ and $k\le m(R_\varphi(\theta)+2\epsilon)$. Then $Q(\text{good}|X)\ge e^{-m(R_\varphi(\theta)+2\epsilon)}P(\text{good}|X)$, and by $(1-ps)^N\le1-p+e^{-Ns}$ for $p,s\in[0,1]$ the probability that no drawn tree is good is at most $P(\text{not good})+\exp(-e^{\epsilon m})\to0$. Some fixed list is as good as the average. Add the tree that cuts exactly the levels $j>M$ to it, and use it when no tree is good. Its loss $m^2L$ is bounded in $L^2$ by (b), so these events contribute $o(1)$. Hence the risk is at most $D_\varphi(\theta)+2\epsilon+o(1)$.
+*Menus.* Let $Q$ be the product law of the design and $k=\sum_\nu k_\nu(S)$ the log likelihood ratio $\log\frac{dP(S|X)}{dQ(S)}$, now at the chosen $S$. Here $|k_\nu(S)|\le\theta\max(V_\nu,\tilde a_\nu)$. Divided by $m$, $k$ and the part of the loss from the levels $|j|\le M$ are averages over the blocks. So is, for any fixed $M'>M$ and blocks of level $M'$, the part of the loss from $M<j\le M'$. The levels $j>M'$ have mean at most $F2^{-M'}$, and the levels $j<-M$ are deterministic. By (a) for two blocks at different points $x\ne y$, which are independent in the limit, the variances of the averages, truncated at a large constant, tend to zero. Let $n\to\infty$ and then $M'\to\infty$. So both $k$ and the loss concentrate at their means in probability. Draw $N=\lceil e^{m(R_\varphi(\theta)+3\epsilon)}\rceil$ trees from $Q$. Call $S$ good for $X$ if $m^2L\le D_\varphi(\theta)+2\epsilon$ and $k\le m(R_\varphi(\theta)+2\epsilon)$. Then $Q(\text{good}|X)\ge e^{-m(R_\varphi(\theta)+2\epsilon)}P(\text{good}|X)$, and by $(1-ps)^N\le1-p+e^{-Ns}$ for $p,s\in[0,1]$ the probability that no drawn tree is good is at most $P(\text{not good})+\exp(-e^{\epsilon m})\to0$. Some fixed list is as good as the average. Add the tree that cuts exactly the levels $j>M$ to it, and use it when no tree is good. Its loss $m^2L$ is bounded in $L^2$ by (b), so these events contribute $o(1)$. Hence the risk is at most $D_\varphi(\theta)+2\epsilon+o(1)$.
 
 *Matching the rate.* $R_\varphi$ is continuous on $(0,0.498/F]$, since the minimizers are, with dominated convergence: loss plus information$/\theta$ at a node is at most $f\min(1,u_j)$, so the information is at most $\theta f\min(1,u_j)$, and $\sum_jf\min(1,u_j)/h_j\le C(f|f'|)^{2/3}$. The same bound gives $R_\varphi(0+)=0$, and $D_\varphi(\theta)$ is continuous too. $R_\varphi$ is nondecreasing and $D_\varphi(\theta)$ nonincreasing, as always for a minimum of loss plus information$/\theta$. Let $0<r\le R_\varphi(0.498/F)$ and let $\theta$ be the least value with $R_\varphi(\theta)=r$. For $\theta'<\theta$ the rate $R_\varphi(\theta')<r$, so the claim gives $D^{\rm menu}_\varphi(r)\le D_\varphi(\theta')$. Let $\theta'\uparrow\theta$. With part 1,
 $$D_\varphi(\theta)=\Lambda_\varphi(\theta)-\frac r\theta\le D_\varphi(r)\le D^{\rm menu}_\varphi(r)\le D_\varphi(\theta).$$
@@ -117,7 +118,7 @@ Any other $\theta$ with $R_\varphi(\theta)=r$ has the same loss $D_\varphi(\thet
 
 ### All $n$ (part 3)
 
-For each $n$ let $\rho_n(r)$ be the least $m^2E\,L$ under $I\le rm$. Phases converge along subsequences, because $[0,1]$ is compact. Along a subsequence with $\varphi_n\to\varphi$, part 1 gives $\liminf\rho_n(r)\ge D_\varphi(r)$. This also holds for rules with $\limsup I/m\le r$, so no rule has a limsup below $\sup_\varphi D_\varphi(r)$. Conversely choose a subsequence that attains $\limsup\rho_n(r)$ and along which $\varphi_n\to\varphi$. The rules above with $\theta'<\theta$ have $I\le rm$ eventually, so $\limsup\rho_n(r)\le D_\varphi(\theta')\to D_\varphi(r)$. This uses $r\le R_\varphi(0.498/F)$. For the other phases $\limsup\rho_n(r)\le b(\varphi)<\sup_\varphi D_\varphi(r)$ by assumption. $\square$
+For each $n$ let $\rho_n(r)$ be the least $m^2E\,L$ under $I\le rm$. For each $\varphi$ there is a sequence of $n$ with $\varphi_n\to\varphi$, and the limsup over all $n$ is at least the limsup along it. So by definition no rule with $\limsup I/m\le r$ has a limsup below $\sup_\varphi D_\varphi(r)$. Phases converge along subsequences, because $[0,1]$ is compact. Conversely choose a subsequence that attains $\limsup\rho_n(r)$ and along which $\varphi_n\to\varphi$. The rules above with $\theta'<\theta$ have $I\le rm$ eventually, so $\limsup\rho_n(r)\le D_\varphi(\theta')\to D_\varphi(r)$. This uses $r\le R_\varphi(0.498/F)$. For the other phases $\limsup\rho_n(r)\le b(\varphi)<\sup_\varphi D_\varphi(r)$ by assumption. $\square$
 
 ## 5. Numbers
 
@@ -134,7 +135,7 @@ The first-order formula $0.599\,r^{2/3}$ is within 5 percent over this range. Th
 
 * **Check of the tree.** For the five trees of depth two, minimizing over all laws on trees with the Blahut–Arimoto algorithm agrees with Proposition 1 to within $10^{-7}$ for $\theta\le0.45$.
 * **Check of the crossing formula.** For $f=\frac12+x$ at two phases the ratio to the boxed formula tends to $1$. At phase $0.8$, without a tie, the gain is zero up to $\theta=0.2$.
-* **Check on samples.** For $f=\frac12+x$ and $\theta=0.3$ the rule in section 4, with the actual $n\beta_\nu^2$ and $\bar f_\nu$ in place of step functions, was run on multinomial samples with $n$ from $10^3$ to $3\cdot10^8$. All chosen sets were trees. The risk and the information bound approach the predicted limits. A sample of fixed size lowers the noise by exactly $\int f^2/m$. After that correction the values at the two largest $n$ are within $0.0011$ of the limits. At the largest $n$ the first run was about three standard errors low at both phases, which used the same random numbers. Fresh runs of the same size or larger gave $0.8541(2)$ at phase $0.408$, where the limit is $0.8543$, and $0.8590(2)$ at phase $0.25$, where it is $0.8587$.
+* **Check on samples.** For $f=\frac12+x$ and $\theta=0.3$ the rule in section 4, with the actual $n\beta_\nu^2$ and $\bar f_\nu$ in place of step functions, was run on multinomial samples with $n$ from $10^3$ to $3\cdot10^8$. All chosen sets were trees. The risk and the information bound approach the predicted limits. A sample of fixed size lowers the noise by $\int f^2/m$ to leading order. After that correction the values at the two largest $n$ are within $0.0011$ of the limits. At the largest $n$ the first run was about three standard errors low at both phases, which used the same random numbers. [Fresh runs](../sim/halving_rate/fresh.txt) with other seeds (`python finite_n.py fresh`) gave $0.8541(2)$ at phase $0.408$, where the limit is $0.8543$, and $0.8590(2)$ at phase $0.25$, where it is $0.8587$.
 * **What the oracle spends.** The best pruning for each sample has risk $0.7217$ on average ([split-constants.md](split-constants.md)). Coding each decision with its frequency at its level shows that it spends at most about $0.69$ nats per unit of $m$. The lower bound curve requires at least $0.42$. Without the tree condition the best choice of cut nodes has risk $0.8588\,E|Z|^{4/3}=0.7135$, so the tree condition costs the oracle about one percent.
 
 ## 6. What this says
