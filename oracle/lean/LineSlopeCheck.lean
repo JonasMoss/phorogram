@@ -29,6 +29,11 @@ open scoped Topology
 #print axioms line_data_cap
 #print axioms exists_line_rule
 #print axioms line_rule
+#print axioms any_band_sharp
+#print axioms scale_transfer
+#print axioms median_tight
+#print axioms any_rule
+#print axioms wide_window
 
 /-! The main statements with the definitions written out. -/
 
@@ -141,3 +146,31 @@ example {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
     (fun n => by positivity) sixth_root.1 sixth_root.2 hτ0 hτ
   exact ⟨B, fun n hn X => ⟨(h1 n hn X).1.1, (h1 n hn X).1.2, fun C hC hw hq =>
     (h1 n hn X).2 C ⟨hC, hw⟩ hq⟩, fun f hf => (h2 f hf).2⟩
+
+/-- The median distance between two observations, rounded up to 2^level. -/
+def level {n : ℕ} (X : Fin n → ℝ) : ℤ := open Classical in
+  sInf {j : ℤ | n * (n - 1) ≤ 2 * ∑ a, (Finset.univ.filter fun b => b ≠ a ∧ |X a - X b| ≤ 2 ^ j).card}
+
+/-- One rule, chosen before f, with the scale and the bandwidth from the sample. β is any measurable
+function of the sample divided by its scale. It is moved into a window that contains n^{-1/5}. -/
+example {β : ∀ n : ℕ, (Fin n → ℝ) → ℝ} (hβ : ∀ n, Measurable (β n)) {τ : ℕ → ℝ}
+    (hτ0 : ∀ n, 0 < τ n) (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
+      (∀ n : ℕ, 1 ≤ n → ∀ X, let Y : Fin n → ℝ := fun i => 2 ^ (-level X) * X i
+        let b := max (((n:ℝ) + 1) ^ (-(3/10):ℝ) / 10) (min (β n Y) (((n:ℝ) + 1) ^ (-(1/10):ℝ)))
+        let s := kerSlope b Y
+        ∃ C, (∀ e, e ∈ B n X ↔ ∃ d ∈ C, (2 ^ level X * d.1, 2 ^ level X * d.2) = e) ∧
+          LineFit Y C ∧ (∀ e ∈ C, e.2 - e.1 ≤ width Y s) ∧
+          ∀ D, LineFit Y D → (∀ e ∈ D, e.2 - e.1 ≤ width Y s) →
+            (∀ e ∈ D, (∃ q : ℚ, (q:ℝ) = e.1) ∧ ∃ q : ℚ, (q:ℝ) = e.2) →
+            K Y s C ≤ K Y s D + τ n) ∧
+      ∀ f : ℝ → ℝ, LineH1 f →
+        Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, (∫ x, (histogram X (B n X) x - f x) ^ 2)
+          ∂(Measure.pi fun _ : Fin n => tailLaw f)) atTop
+          (𝓝 (sharpC * ∫ x, (f x * |deriv f x|)^(2/3:ℝ))) := by
+  obtain ⟨w1, w2, w3, w4⟩ := wide_window
+  obtain ⟨B, h1, h2⟩ := any_rule (a := 1) le_rfl w1 w2 w3 w4 hβ hτ0 hτ
+  refine ⟨B, fun n hn X => ?_, fun f hf => (h2 f hf).2⟩
+  obtain ⟨C, hC, hm⟩ := h1 n hn X
+  exact ⟨C, fun e => by rw [hC]; exact mem_scaleBins, hm.1.1, hm.1.2, fun D hD hw hq =>
+    hm.2 D ⟨hD, hw⟩ hq⟩

@@ -16,7 +16,7 @@ See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 [Lean proof for compact densities under a bin cap](INTRINSIC-LEAN.md#pilot-free-budget-theorem) and the
 [paired experiments](sim/jh/README.md). Its criterion uses the
 density through its slope only, see [what the knot density is good for](notes/knot-density-slope.md).
-A consistent slope is enough for the sharp constant, also on the [whole line](notes/knot-density-slope.md#2-a-consistent-slope-is-enough), for every density in $H^1(\mathbb R)$, with a Lean proof. The bound on the bins can be computed from the sample, so one rule covers all of them.
+A consistent slope is enough for the sharp constant, also on the [whole line](notes/knot-density-slope.md#2-a-consistent-slope-is-enough), for every density in $H^1(\mathbb R)$, with a Lean proof. The bound on the bins, the bandwidth and the scale can be computed from the sample, so one rule covers all of them.
 A consistent slope also attains the [whole curve of bin budgets](notes/slope-budget.md), with a Lean proof. One such slope is that of [a cosine series with $x$ and $x^2$](notes/slope-series.md).
 At real sample sizes most such slopes are not safe enough to replace a spline pilot, nor is the residual rule
 ([first](sim/budget/README.md) and [second](sim/budget2/README.md) benchmark with few bins). The series with $x$, $x^2$ and up to $4n^{1/3}$ cosines
