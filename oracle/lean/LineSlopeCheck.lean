@@ -22,6 +22,13 @@ open scoped Topology
 #print axioms slope_consistent
 #print axioms sixth_root
 #print axioms gauss_slope_sharp
+#print axioms energy_error
+#print axioms grid_second
+#print axioms line_compare_low
+#print axioms line_cap_sample
+#print axioms line_data_cap
+#print axioms exists_line_rule
+#print axioms line_rule
 
 /-! The main statements with the definitions written out. -/
 
@@ -73,3 +80,64 @@ example {f : ℝ → ℝ} (h : LineH1 f) {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < �
     (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :=
   gauss_slope_sharp h (b := fun n => ((n:ℝ) + 1) ^ (-(1/6):ℝ)) (fun n => by positivity)
     sixth_root.1 sixth_root.2 hτ0 hτ
+
+/-! The bound from the data, written out. The normal density with standard deviation b has the
+derivative k_b. -/
+
+def k (b u : ℝ) : ℝ := -(u / b ^ 2) * (Real.exp (-(u / b) ^ 2 / 2) / (b * √(2 * Real.pi)))
+
+/-- The slope of the kernel estimate. -/
+def kerSlope {n : ℕ} (b : ℝ) (X : Fin n → ℝ) (x : ℝ) : ℝ := (∑ i, k b (x - X i)) / n
+
+/-- The estimate of the energy between the bandwidths p and h, from pairs i ≠ j. -/
+def energy {n : ℕ} (p h : ℝ) (X : Fin n → ℝ) : ℝ :=
+  (∑ q ∈ (Finset.univ : Finset (Fin n)).offDiag,
+    ∫ x, (k p (x - X q.1) - k h (x - X q.1)) * (k p (x - X q.2) - k h (x - X q.2))) /
+      ((n:ℝ) * (n - 1))
+
+/-- The score, with T = n^{1/3}. -/
+def score {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
+  let T : ℝ := (n:ℝ) ^ (1/3:ℝ)
+  (∫ x, (s x - kerSlope (1 / √T) X x) ^ 2) + max (energy (1 / √T) (1 / T) X) 0 + 1 / √T
+
+/-- The bound on the length of the bins. -/
+def width {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
+  1 * 2 ^ Nat.log 2 ⌊score X s ^ (-(1/8):ℝ)⌋₊ * (1 / (n:ℝ) ^ (1/3:ℝ))
+
+/-- Every consistent slope, for every density. -/
+example {f : ℝ → ℝ} (h : LineH1 f) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hs : ∀ n X, MemLp (s n X) 2 volume)
+    (hi : ∀ᶠ n in atTop, Integrable (fun X => ∫ x, (s n X x - deriv f x) ^ 2)
+      (Measure.pi fun _ : Fin n => tailLaw f))
+    (hl : Tendsto (fun n => ∫ X, (∫ x, (s n X x - deriv f x) ^ 2)
+      ∂(Measure.pi fun _ : Fin n => tailLaw f)) atTop (𝓝 0))
+    {τ : ℕ → ℝ} (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0))
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hm : ∀ n, Measurable fun X => ∫ x, (histogram X (B n X) x - f x) ^ 2)
+    (hB : ∀ n X, LineFit X (B n X) ∧ (∀ e ∈ B n X, e.2 - e.1 ≤ width X (s n X)) ∧
+      ∀ C, LineFit X C → (∀ e ∈ C, e.2 - e.1 ≤ width X (s n X)) →
+        K X (s n X) (B n X) ≤ K X (s n X) C + τ n) :
+    Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, (∫ x, (histogram X (B n X) x - f x) ^ 2)
+      ∂(Measure.pi fun _ : Fin n => tailLaw f)) atTop
+      (𝓝 (sharpC * ∫ x, (f x * |deriv f x|)^(2/3:ℝ))) :=
+  (line_data_cap (a := 1) le_rfl h hs (Eventually.of_forall fun _ => ae_of_all _ fun _ => le_rfl)
+    hi hl hτ hm (Eventually.of_forall fun n => ae_of_all _ fun X =>
+      ⟨⟨(hB n X).1, (hB n X).2.1⟩, fun C hC _ => (hB n X).2.2 C hC.1 hC.2⟩)).2
+
+/-- One rule, chosen before f. -/
+example {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
+    (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :
+    ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
+      (∀ n : ℕ, 1 ≤ n → ∀ X, let s := kerSlope (((n:ℝ) + 1) ^ (-(1/6):ℝ)) X
+        LineFit X (B n X) ∧ (∀ e ∈ B n X, e.2 - e.1 ≤ width X s) ∧
+        ∀ C, LineFit X C → (∀ e ∈ C, e.2 - e.1 ≤ width X s) →
+          (∀ e ∈ C, (∃ q : ℚ, (q:ℝ) = e.1) ∧ ∃ q : ℚ, (q:ℝ) = e.2) →
+          K X s (B n X) ≤ K X s C + τ n) ∧
+      ∀ f : ℝ → ℝ, LineH1 f →
+        Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, (∫ x, (histogram X (B n X) x - f x) ^ 2)
+          ∂(Measure.pi fun _ : Fin n => tailLaw f)) atTop
+          (𝓝 (sharpC * ∫ x, (f x * |deriv f x|)^(2/3:ℝ))) := by
+  obtain ⟨B, h1, h2⟩ := line_rule (a := 1) le_rfl (b := fun n => ((n:ℝ) + 1) ^ (-(1/6):ℝ))
+    (fun n => by positivity) sixth_root.1 sixth_root.2 hτ0 hτ
+  exact ⟨B, fun n hn X => ⟨(h1 n hn X).1.1, (h1 n hn X).1.2, fun C hC hw hq =>
+    (h1 n hn X).2 C ⟨hC, hw⟩ hq⟩, fun f hf => (h2 f hf).2⟩
