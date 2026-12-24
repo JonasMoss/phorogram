@@ -1,6 +1,6 @@
 # The gap between the greatest and the least number of bins
 
-*By an AI agent. Written proof, not refereed, not in Lean.* Lemmas 1 and 2 are proved here in full. Section 4 uses results of the notes below.
+*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/count-gap-referee.md) by a second agent: correct after small repairs. The repairs are made here, and the referee has not reread them.* Lemmas 1 and 2 are proved here in full. Section 4 uses results of the notes below.
 
 Continues [normal-limit.md](normal-limit.md) = [NL]. Also used: [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V].
 
@@ -91,7 +91,7 @@ $$
 \psi(x)-\psi(y)=2\int_y^xf'\,dD. \tag{2.5}
 $$
 
-*Step 2: cells.* For a bin $B=[l,r)$ let $G_B(x)=\int_l^x(\bar f_B-f)\ge0$. Let $t$ be a knot of $Q$ inside a bin $B$ of $P$. Then $\omega_Q(t)=W(t)$, and $\omega_P$ is the chord of $W$ over $B$. $P$ is a minimizer. So (2.2) gives
+*Step 2: cells.* For a bin $B=[l,r)$ let $G_B(x)=\int_l^x(\bar f_B-f)\ge0$. Let $t$ be a knot of $Q$ inside a bin $B$ of $P$. Then $\omega_Q(t)=W(t)$, and $\omega_P$ is the chord of $W$ over $B$. (If $P$ and $Q$ have a knot at the same place with different counts, this place is an end of a bin for both, and $G_P=G_Q=0$ there.) $P$ is a minimizer. So (2.2) gives
 $$
 G_B(t)\le|\rho(t)|\le c. \tag{2.6}
 $$
@@ -129,7 +129,7 @@ So $c=0$. Then (2.6) gives $G_B(t)=0$ for a knot $t$ of $Q$ inside a bin $B$ of 
 
 *Remarks.* The lemma does not use $n$. A contact inside a bin gives a second minimizer, with one more knot. So Lemmas 1 and 2 together also exclude contacts. Convexity is used only in step 4.
 
-**Lemma 3 (use).** Let $f$ be convex or concave and strictly monotone on $J^*=[a,b]\subset O$, with $\operatorname{osc}_{J^*}f<\frac1{80}\inf_{J^*}f$ and $F_n(b)-F_n(a)\ge\frac34P(J^*)$. Almost surely any two minimizers with common knots at $a$ and $b$ agree on $J^*$.
+**Lemma 3 (use).** Let $f$ be convex or concave and strictly monotone on $J^*=[a,b]$, and continuous there, with $(a,b)\subset O$, with $\operatorname{osc}_{J^*}f<\frac1{80}\inf_{J^*}f$ and $F_n(b)-F_n(a)\ge\frac34P(J^*)$. Almost surely any two minimizers with common knots at $a$ and $b$ agree on $J^*$.
 
 *Proof.* Let $\mathfrak m^*=\inf_{J^*}f$. The mean of $H_P$ over $J^*$ is at least $\frac34\mathfrak m^*$. So some bin in $J^*$ has at least this height. By (2.3) heights differ by at most $2\operatorname{osc}_{J^*}f\le\frac1{40}\mathfrak m^*$. So all heights are at least $0.72\,\mathfrak m^*$. Cut $J^*$ at all common knots with nonzero force. By Lemma 1 all other knots in $J^*$ are stationary, for $P$ and for $Q$. On each part $J$, $\mathfrak m\le\frac{81}{80}\mathfrak m^*$, so all heights are at least $\frac12\mathfrak m$. Lemma 2 applies to $J$. $\square$
 
@@ -161,7 +161,7 @@ By reflection $k=|f'|$ is nondecreasing on $U=(\alpha,\beta)$, $\alpha\ge-\infty
 
 *What is left in a component:* the cells up to the first and from the last block with $S_I$. At each end these are at most $u_0+1$ tame blocks and as many runs. A block or a run that starts at $y$ has a count of norm at most $C\sqrt{N(y)}$. For a run after a block, $N(y)\le2N$ of this block.
 
-* *At the top.* Fix $x_1\in U$. For $y\ge x_1$, $\ell(y)\le C_fn^{-1/3}$, so $N(y)\le C_fn^{2/3}$. For large $n$ the last $u_0+1$ tame blocks below $\beta-w_n$ lie to the right of $x_1$. Their total norm is at most $n^{1/3}\log^Cn$.
+* *At the top.* Fix $x_1\in U$. For $y\ge x_1$, $\ell(y)\le C_fn^{-1/3}$, so $N(y)\le C_fn^{2/3}$. In a run of steps $\ell$ falls geometrically. So a block and the run after it have together length at most $C_fn^{-1/3}$, and there are at least $c_fn^{1/3}$ tame blocks right of $x_1$. ($T'$ does not come there for large $n$.) For large $n$ the last $u_0+1$ tame blocks below $\beta-w_n$ lie to the right of $x_1$. Their total norm is at most $n^{1/3}\log^Cn$.
 * *Next to $T'$.* Only if $f$ is increasing and $f(\alpha)=0$. On and to the left of $T'$, $f^2\le2k\Lambda_n^{3/2}/n$ at some point further right with $k\le\sup f/w_n$. So $f\le n^{-1/3}\log^Cn$. The probability of $\{x\in U:f(x)\le s\}$ is at most $C_fs^{\eta}$ with some $\eta>0$, since $U$ is bounded or has a moment. A tame block has $N\le CnP(I)$. So all blocks left of the last component of $T'$ have $N\le n^{1-\eta/4}$ for large $n$. To the right of the last component $N\le2\Lambda_n$ at the start, and $f$ changes little over $u_0+1$ blocks, while $k$ does not fall. So $N\le4\Lambda_n$ there. The total norm is at most $\log^Cn\cdot n^{1/2-\eta/8}$.
 * *At the bottom $y_0$*, if $f(\alpha)>0$ or $f$ is decreasing. [A] gives $N(y_0)=o(n)$. As before $N\le2N(y_0)$ on the first $u_0+1$ blocks and runs. By [A, Lemma 4] the first $i$ blocks all fail to have $S_I$ with probability at most $Ce^{-ci^{1/8}}+Cn^{-20}$. By Hölder's inequality, with $L^3$ norms of counts, the norm is at most
 $$
@@ -174,7 +174,7 @@ $$
 
 Notation of [T, sections 2 to 5]: $\lambda(x)=n|x|f(x)$, A-blocks with $y_j\asymp N_j=\lambda_j^{2/3}$ where $\lambda\ge\kappa_0$, B-blocks with $1\le y_j\le G_0$. $y_j$ is the expected number of observations. By [T, Lemma 6] none of $u$ consecutive blocks is decoupling with probability at most $Ce^{-c\sqrt u}$. The count in a block has $L^3$ norm at most $C\sqrt{y_j}$.
 
-*A-blocks with $\lambda_j\ge\kappa_1$.* By [T, (3.1)] $f$ varies on an A-block by at most $C\lambda^{-1/3}f$, and its length is $C|x|\lambda^{-1/3}$. So there is a small $c_1(a,b)$ such that $f$ varies by at most a factor $1+\frac1{100}$ over the $u_j=\lfloor c_1\lambda_j^{1/3}\rfloor$ blocks on each side of block $j$, and all of them are A-blocks. Let $\mathcal E_j$ be the event that there is a decoupling block among the $u_j$ blocks on each side, and that $W(J)\ge-\frac14P(J)$ for all intervals $J$ that contain block $j$ and end in these blocks. By the exponential inequality
+*A-blocks with $\lambda_j\ge\kappa_1$.* By [T, (3.1)] $f$ varies on an A-block by at most $C\lambda^{-1/3}f$, and its length is $C|x|\lambda^{-1/3}$. Let $u_j=\lfloor c_1\lambda_j^{1/3}\rfloor$. Over all $2u_j+1$ blocks from $j-u_j$ to $j+u_j$ together, $f$ varies by a relative amount of at most $C(2c_1+\kappa_1^{-1/3})$. So for $c_1(a,b)$ small, and then $\kappa_1$ large with $c_1\kappa_1^{1/3}\ge1$, it varies by at most a factor $1+\frac1{100}$ over all of them, and all of them are A-blocks. Let $\mathcal E_j$ be the event that there is a decoupling block among the $u_j$ blocks on each side, and that $W(J)\ge-\frac14P(J)$ for all intervals $J$ that contain block $j$ and end in these blocks. By the exponential inequality
 $$
 \Pr(\mathcal E_j^c)\le Ce^{-c\lambda_j^{1/6}} .
 $$
@@ -182,7 +182,7 @@ On $\mathcal E_j$, if no bin contains $K_E$, all minimizers have the forced knot
 
 *Blocks closer than $u_j$ to $K_E$.* Use the $i$ blocks between $j$ and $K_E$ in place of $u_j$. They add at most $C_fn^{1/3}\sum_ie^{-c\sqrt i}\le C_fn^{1/3}$.
 
-*Other blocks.* The remaining A-blocks have $\lambda_j\le\kappa_1$ and add at most $C$ per shell. The B-blocks and the last piece hold at most $nP\{\lambda\le K_0\}+C$ expected observations, and each full B-block at least one. So they add at most $C(nP\{\lambda\le K_0\}+1)$.
+*Other blocks.* The remaining A-blocks have $\lambda_j\le\kappa_1$ and add at most $C$ per shell. The B-blocks and the last piece hold at most $nP\{\lambda\le K_0\}+C$ expected observations, and each B-block at least one, short ones too [T, section 2]. So they add at most $C(nP\{\lambda\le K_0\}+1)$.
 
 *Sum.* Let $P_i$ be the probability of the shell $2^i\le|x|<2^{i+1}$. There $\lambda\asymp nP_i$. The norm of the difference in the outer part is at most
 $$
@@ -190,13 +190,13 @@ C_f\Bigl(1+n^{1/3}+\sum_i\min(1,nP_i)\Bigr). \tag{4.1}
 $$
 Now $\min(1,nP_i)\le\sqrt{nP_i}\cdot\min\bigl((nP_i)^{1/2},(nP_i)^{-1/2}\bigr)$. The last factor is at most $1$ and tends to $0$ for each $i$. By (S) $\sum\sqrt{P_i}<\infty$. So the sum is $o(\sqrt n)$ by dominated convergence.
 
-*Fixed $n$.* The guards of [T] refer to the end only. So everything above except "no bin contains $K_E$" depends on data beyond $K_E$. Choose $K_E$ with some probability of the end left on the inner side. Then these data have probability at most $1-c$, and conditioning costs a constant factor. The exception has probability $Cn^{-9}$, and there counts are at most $n$.
+*Fixed $n$.* Let $\kappa_-$ be the inner end point of $K_E$. If no bin contains $K_E$, every bin that meets the outer part starts beyond $\kappa_-$, and the proofs of [T, Lemmas 2 and 4] use the left guard only at the left end of such a bin. So ask for the guards only from $\kappa_-$ on. The events become larger, and the bounds of [T, Lemma 6] remain. Then everything above except "no bin contains $K_E$" depends on data beyond $\kappa_-$. Choose $K_E$ with some probability of the end left on the inner side. Then these data have probability at most $1-c$, and conditioning costs a constant factor. The exception has probability $Cn^{-9}$, and there counts are at most $n$.
 
 ### 4.3 End of the proof
 
 The sum of the parts in 4.1 and 4.2 is $Z_n$. Intervals with $f=0$ hold no observations. This proves the claim.
 
-Take for $P$ a minimizer with $m^+$ bins, and for $Q$ one with $m^-$ bins. $P$ uses every meeting, since a knot there is free. So $m_{S_k}(P)$ is the count of [NL, (3.3)]. $Q$ has at most three bins with first observation in $S_k$, since dropping the knots between the first and the last one in $S_k$ is free [V, section 7]. Hence
+Take for $P$ a minimizer with $m^+$ bins, and for $Q$ one with $m^-$ bins. $P$ uses every meeting: a knot there is free, both parts have the old height and are occupied, and so $m$ would grow. So $m_{S_k}(P)$ is the count of [NL, (3.3)]. $Q$ has at most three bins with first observation in $S_k$, since dropping the knots between the first and the last one in $S_k$ is free [V, section 7]. Hence
 $$
 m^+-m^-=\sum_km^+_{S_k}+O(Z_n+3K). \tag{4.2}
 $$
@@ -209,7 +209,7 @@ By [NL, section 3.3 and 3.4] $(m^+_{S_k}/\sqrt n)_k\Rightarrow(\sqrt{p_k}R_k)_k$
 
 ## 6. What is open
 
-* **Regular ends without (S)**, for example the tail $1/(x\log^ax)$ with $1<a\le2$. (4.1) gives only $\|\cdot\|_2=O(n^{1/a})$. What is missing concerns shells with a bounded number of expected observations. There are about $n^{1/a}\ge\sqrt n$ of them, and $f$ is not nearly constant between forced knots. Lemma 2 says nothing there. It would be enough to show that ties between different counts have probability zero there too.
-* **Almost sure uniqueness for each $n$** if $f$ is strictly monotone. Lemma 1 reduces it to minimizers that differ only by stationary knots. I have neither a proof nor a counterexample when $\operatorname{osc}f$ is not small. Take bins on $[0,1]$. The loss of a partition with stationary knots only does not change if the observations move a little inside the gaps. So a tie between two such minimizers, if it occurs for some $f$ and one sample, has positive probability for this $f$. I cannot exclude it.
+* **Regular ends without (S)**, for example the tail $1/(x\log^ax)$ with $1<a\le2$. (4.1) gives only $\|\cdot\|_2=O(n^{1/a})$. What is missing concerns shells with a bounded number of expected observations. There are about $n^{1/a}\ge\sqrt n$ of them, and $f$ is not nearly constant between forced knots. Lemma 2 says nothing there. It would be enough to show that ties between different counts have probability zero there too. The [report](../reviews/count-gap-referee.md), section 2, has a proof of this for $1/(x\log^ax)$, every $a>1$, by analytic continuation. Nobody has checked it yet.
+* **Almost sure uniqueness for each $n$** if $f$ is strictly monotone. Lemma 1 reduces it to minimizers that differ only by stationary knots. I have neither a proof nor a counterexample when $\operatorname{osc}f$ is not small. Take bins on $[0,1]$. The loss of a partition with stationary knots only does not change if the observations move a little inside the gaps. So a tie between two such minimizers, if it occurs for some $f$ and one sample, has positive probability for this $f$. I cannot exclude it. For linear densities $1+t(x-\frac12)$, $0<|t|<\frac12$, the report, section 3, has an argument for uniqueness for all but countably many $t$. It is not checked either.
 * **A rate.** For general $f$ the proof gives none, because of the bottom of $U$. If $f\ge c$ and $c\le|f'|\le1/c$ on every piece in $[0,1]$, the same proof gives $\|m^+-m^-\|_2\le n^{1/3}\log^Cn$, and all of it comes from the ends of the pieces.
 * **Weakest step.** Section 4.1, which relies on the accounting of cells in [A, section 6]. Lemmas 1 and 2 are self-contained.
