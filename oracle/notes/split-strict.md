@@ -37,7 +37,7 @@ Here $s_0=\min_{s\in T}\min(s,1-s)$, and $\varepsilon$ depends only on $S$ and $
 
 *Upper bound.* Take a nearly optimal tree for $B_0$ and follow the nodes that contain $c$ down to length at most 1. A leaf that is longer can be cut at no extra cost, since the path is flat. Put $w$ on this node $K$, and use the tree of step 1 there. So $e_{\mathcal A'}(B_0+w)\le e_{\mathcal A}(B_0)+\beta+$ small. The node $K$ depends on the tree (`base`), but it is within a small distance of one from a finite list, and $w$ is taken for that one (`gain`).
 
-*Lower bound.* Take any $\mathcal A$-tree for $B_0+w$. Consider the largest nodes in the block that meet $K$. There are one or two, and only $S$ is used in them. By step 2 they cost at least $\beta+\rho$. For $B_0$ the same nodes have trees of cost close to zero, with many small cells. So $e_{\mathcal A}(B_0+w)\ge e_{\mathcal A}(B_0)+\beta+\rho-$ small. If instead a long leaf meets $K$, one cut in it saves at least 1 (`items`).
+*Lower bound.* Take any $\mathcal A$-tree for $B_0+w$. Consider the largest nodes in the block that meet $K$. There are one or two, and only $S$ is used in them. By step 2 they cost at least $\beta+\rho$. For $B_0$ the same nodes have trees of cost close to zero, with many small cells. So $e_{\mathcal A}(B_0+w)\ge e_{\mathcal A}(B_0)+\beta+\rho-$ small. If instead only longer leaves meet $K$, cutting them saves at least 1 in total, which is more than $\beta+\rho$ (`items`).
 
 **Step 4 (positive probability).** *There are $q,\varepsilon>0$, independent of $L$, of $c$ and of the rules outside the block, with*
 $$P\bigl(e_{\mathcal A'}(W)+\varepsilon\le e_{\mathcal A}(W)\bigr)\ge q .$$
