@@ -19,7 +19,8 @@ Continues [variance-h1.md](variance-h1.md) = [H1] and [variance-general.md](vari
 | **Lemma 9** | For chains fixed in advance, a difference of mean counts is paid for by a difference of energies | proved |
 | Rate of convergence | It can be as slow as a power of $1/\log n$ | heuristic. Proved is only that the present error bound is that slow |
 | All $f\in H^1[0,1]$ with $f'\ne0$ a.e. | $\operatorname{Var}m\sim vn$, also $\operatorname{Var}m\le C_fn$ | **open**, simulations suggest that it is true |
-| Tails and poles | Finitely many inflection points on $\mathbb R$ | not proved, plan in section 12 |
+| **Theorem 4** | Theorem 1 on $[0,\infty)$ and $\mathbb R$, if $\mathbb E\lvert X\rvert^\delta<\infty$ for some $\delta>0$ | proved in section 14, given Theorem 1 |
+| Poles | Unbounded densities | not proved, plan in section 12 |
 
 ## 1. Results
 
@@ -479,9 +480,9 @@ A second run for $s=0.3$, $K=400$ with bins of up to 120 plateaus gave $1.29$ $(
 2. In particular: $f'=\pm c$ with infinitely many changes of sign, and monotone $f$ with infinitely many alternations of steps and plateaus with unbounded ratios of slopes.
 3. The converse of Theorem 3: whether a uniform bound for all almost flat densities would give the statement for all $f$. I did not prove it. The ends of a run are not forced knots, so the bound would be needed for general conditions at the ends.
 4. A proof that the convergence in Theorem 1 is really as slow as in the heuristic of section 1. It would need $v\ne2-\frac\pi2$ or a control of third moments.
-5. Densities with tails or poles.
+5. Densities with poles. Tails are treated in section 14.
 
-**Tails and poles (plan, not proved).** Let $f$ be a density on $\mathbb R$ with finitely many inflection points. *Tails look easy under one condition.* A tail is convex and decreasing, so $|f'|$ is monotone, and the end at infinity is the bottom of a set $U$ of infinite length. Lemmas 2 and 4 ask nothing on that side. An unbounded bin has height $0$, and Lemma 2 for it needs a few lines: a cut at $p$ gives the part on the block its own height and leaves the rest at $0$.
+**Tails and poles (the first plan).** *Tails are now proved in [section 14](#14-infinite-intervals), without condition (12.1). Poles are open.* Let $f$ be a density on $\mathbb R$ with finitely many inflection points. *Tails look easy under one condition.* A tail is convex and decreasing, so $|f'|$ is monotone, and the end at infinity is the bottom of a set $U$ of infinite length. Lemmas 2 and 4 ask nothing on that side. An unbounded bin has height $0$, and Lemma 2 for it needs a few lines: a cut at $p$ gives the part on the block its own height and leaves the rest at $0$.
 What changes is the set with $N<\Lambda_n$, because there may be many observations in it. If
 $$
 \frac{f(x)^2}{|f'(x)|}\ge c\,P(X>x)\quad\text{far out}, \tag{12.1}
@@ -508,34 +509,37 @@ Numbers are those of the [report](../reviews/variance-all-referee.md). I checked
 
 ## 14. Infinite intervals
 
-*New, by an AI agent. **Not refereed yet.***
+*By an AI agent. Written proof, not in Lean. [Refereed](../reviews/variance-line-referee.md) by a second agent: correct after repairs. The repairs are made here: the exchange for unbounded bins (one sentence was false), bounded pieces longer than 1, and a shorter bound for $k(z_0)$. The referee has not reread them.*
 
-> **Theorem 4.** Let $I$ be $[0,1]$, $[0,\infty)$ or $\mathbb R$. Let $f$ be a bounded density on $I$ with $\int|x|^\delta f<\infty$ for some $\delta>0$. Let $I$ be a finite union of intervals on each of which $f$ is convex or concave, and let $f$ be constant on no interval. Then, with the same $v$ as in Theorem 1,
+> **Theorem 4.** Let $I$ be $[0,1]$, $[0,\infty)$ or $\mathbb R$. Let $f$ be a bounded density on $I$ with $\int|x|^\delta f<\infty$ for some $\delta>0$. Let $I$ be a finite union of intervals on each of which $f$ is convex or concave, and let $f$ be constant on no interval on which $f>0$. Then, with the same $v$ as in Theorem 1,
 > $$\operatorname{Var}m^\pm\sim v\,n,\qquad\frac{m^\pm-\mathbb Em^\pm}{\sqrt n}\Rightarrow N(0,v).$$
 
-The bins partition $I$. An unbounded bin has height $0$ and may hold observations, as in [H1, section 7]. Both statements hold for fixed $n$ and in the Poisson model. The normal, logistic, exponential, Laplace, Cauchy, Student, lognormal and Pareto densities are covered, the last two on their own support, and all bounded Gamma densities. Condition (12.1) is not needed.
+The bins partition $I$. An unbounded bin has height $0$ and may hold observations, as in [H1, section 7]. Both statements hold for fixed $n$ and in the Poisson model. The normal, logistic, exponential, Laplace, Cauchy, Student, lognormal and Pareto densities are covered, and all bounded Beta and Gamma densities except the uniform. The bins may partition the support of $f$ or a larger interval. Condition (12.1) is not needed.
 
-**The tails.** An unbounded piece at $-\infty$ is convex, and $f$ is increasing there with $f\to0$. (A concave function that is positive on a half-line and integrable does not exist.) So $U=(-\infty,\beta)$, $f$ increasing, $k=f'$ nondecreasing and positive, $A=1$. It is positive because $f'(y)=0$ would give $f\le0$ to the left of $y$, by convexity and $f\to0$. The case $+\infty$ is the reflection. All other pieces are as in Theorem 1.
+**The tails.** An unbounded piece at $-\infty$ is convex, and $f$ is increasing there with $f\to0$. (A concave function that is positive on a half-line and integrable does not exist.) So $U=(-\infty,\beta)$, $f$ increasing, $k=f'$ nondecreasing and positive, $A=1$. It is positive because $f'(y)=0$ would give $f\le0$ to the left of $y$, by convexity and $f\to0$. The case $+\infty$ is the reflection. All other pieces are as in Theorem 1. So in the direction in which $k$ increases the infinite end is always the left end. The right guards and the runs of shrinking steps go towards the finite end.
+
+**Intervals with $f=0$** hold no observations and no bins are charged to them, so they join the gaps. Lemma 1 at a top next to such an interval compares two means inside $U$, and Lemma 2 allows any $f$ to the left of the block.
 
 *Proof.* This is the proof of Theorem 1′ with $\alpha=-\infty$ allowed when $f$ is increasing on $U$. I go through the places where $\alpha>-\infty$ or the bounded interval was used.
 
 *Section 2.* The left guard is asked for all intervals $J\subset I$ with right end $y$. (2.1) holds, as $f\le F$. In Lemma 1 the noise of a bounded part of length $h\ge w_n/4$ is at most $C(nP\log n+\log^2n)/h\le C(nF\log n+w_n^{-1}\log^2n)$, also if $h$ is large.
 
-*Unbounded bins (Lemmas 1 and 2).* Let $B$ be an unbounded bin and $J\subset B$ a bounded interval with $nP(J)\ge C_0\log n$. Off $\Xi$, $|W(J)|<nP(J)$ if $C_0$ is large, so $0<N(J)<2nP(J)$. Give $J$ its own height $\frac{N(J)}{n|J|}$ and leave $0$ on the rest of $B$. The loss changes by
+*Unbounded bins (Lemmas 1 and 2).* **Off $\Xi$, every unbounded bin $B$ of every limiting minimizer has $nP(B)\le C_0\log n$.** If not, there is a bounded interval $J\subset B$ with $nP(J)\ge C_0\log n$. If $B$ has a finite end, enlarge $J$ up to this end. $J$ is still bounded. Off $\Xi$, $|W(J)|<nP(J)$ if $C_0$ is large, so $0<N(J)<2nP(J)$. Give $J$ its own height $\frac{N(J)}{n|J|}$ and leave $0$ on the rest of $B$, which is one unbounded bin, or two if $B=\mathbb R$. The loss changes by
 $$\frac{N(J)}{n|J|}\Bigl(\frac{N(J)}n-2P(J)\Bigr)<0 .$$
-So off $\Xi$ no limiting minimizer has an unbounded bin that contains such a $J$. If the rest of $B$ has a bounded component next to $J$, it is a bin with height $0$, and its own empirical height is no worse. For Lemma 1 take $J=[\beta-w_n,\beta]$. If $f$ increases on $U$, $P(J)\ge c_fw_n$. If it decreases, $f(y)\ge k_1(\beta-y)$ near $\beta$ and $P(J)\ge c_fw_n^2$. In both cases $nP(J)\ge c_fn^{1/3}\log^2n$. For Lemma 2 take the part of $I$ within $\frac R4$ units of $x'$ on the side where $I$ is longer. It has $nP(J)\ge cN(y)\ge c\Lambda_n$. So Lemmas 1 and 2 hold for unbounded bins, and Lemma 3 follows as before.
+So $B$ was not a bin of a limiting minimizer.
+For Lemma 1 take $J=[\beta-w_n,\beta]$. If $f$ increases on $U$, $P(J)\ge c_fw_n$. If it decreases, $f(y)\ge k_1(\beta-y)$ near $\beta$ and $P(J)\ge c_fw_n^2$. In both cases $nP(J)\ge c_fn^{1/3}\log^2n$. For Lemma 2 take the part of $I$ within $\frac R4$ units of $x'$ on the side where $I$ is longer. It has $nP(J)\ge cN(y)\ge c\Lambda_n$. So Lemmas 1 and 2 hold for unbounded bins, and Lemma 3 follows as before.
 
 *Section 5.* Nothing changes. A violation of the left guard beyond $I_{j-q}$ is an event for the process on a half-line, and the bound $Ce^{-cs}$ for it does not use the length of the half-line.
 
-*Section 6, few observations.* Only the case $f$ increasing, $f(-\infty)=0$ is new. Let $nP(-\infty,z_0]=4$. What was used of $\alpha$ is that $k$ and $f$ take at most $C\log n$ dyadic values on $[z_0,\beta-w_n]$. The upper bounds are $f\le F$ and $k\le F/w_n$. The lower bounds are now $f(z_0)\ge n^{-C}$ and $k(z_0)\ge n^{-C}$ for $n\ge n_0(f)$, with $C$ depending on $\delta$:
+*Section 6, few observations.* If $U$ is bounded, $f$ increasing and $f(\alpha)=0$, the bounds in section 6 become $f\ge\frac4{n|U|}$ and $k\ge\frac4{An|U|^2}$, and the number of levels is still at most $C\log n$ for $n\ge n_0(f)$. Only the case $f$ increasing, $f(-\infty)=0$ is new. Let $nP(-\infty,z_0]=4$. What was used of $\alpha$ is that $k$ and $f$ take at most $C\log n$ dyadic values on $[z_0,\beta-w_n]$. The upper bounds are $f\le F$ and $k\le F/w_n$. The lower bounds are now $f(z_0)\ge n^{-C}$ and $k(z_0)\ge n^{-C}$ for $n\ge n_0(f)$, with $C$ depending on $\delta$:
 
 * By Markov's inequality $P(-\infty,-M]\le\frac1n$ for $M=C_fn^{1/\delta}$. So $\frac3n\le\int_{-M}^{z_0}f\le f(z_0)\,(M+|z_0|)$, and $z_0\ge-M$. So $f(z_0)\ge n^{-C}$.
-* $f$ is increasing on $U$, so $1\ge\int_{-M'}^{-M'/2}f\ge\frac{M'}2f(-M')$ and $f(-M')\le\frac2{M'}$, if $-\frac{M'}2\in U$. Take $M'$ to be the larger of $4/f(z_0)$ and a constant of $f$. Then $\frac12f(z_0)\le f(z_0)-f(-M')\le k(z_0)(z_0+M')$, and $k(z_0)\ge n^{-C}$.
+* At $z_0$ the bound $f(z_0-u)\ge f(z_0)-k(z_0)u$ holds for $0\le u\le f(z_0)/k(z_0)$. So $\frac4n=P(-\infty,z_0]\ge\frac{f(z_0)^2}{2k(z_0)}$, and $k(z_0)\ge\frac n8f(z_0)^2\ge n^{-C}$.
 
-The rest of the claim is unchanged. At $z_0$ the bound $f(z_0-u)\ge f(z_0)-k(z_0)u$ holds for $0\le u\le f(z_0)/k(z_0)$, and gives $nf(z_0)^2/k(z_0)\le8$. The part of $A_j\cap T'$ with $2^i\le f<2^{i+1}$ has length at most $2^{i-j}$, since $f'\ge2^j$ there. The interval $(-\infty,z_0]$ holds a Poisson number of observations with mean $4$. So the count on $T'$ has norm at most $\log^{C'}n$, with $C'$ depending on $\delta$.
+The rest of the claim is unchanged. The second bullet also says $nf(z_0)^2/k(z_0)\le8$, so $z_0$ is not the right end of a component. The part of $A_j\cap T'$ with $2^i\le f<2^{i+1}$ has length at most $2^{i-j}$, since $f'\ge2^j$ there. The interval $(-\infty,z_0]$ holds a Poisson number of observations with mean $4$. So the count on $T'$ has norm at most $\log^{C'}n$, with $C'$ depending on $\delta$.
 
 *What this says about a tail.* The points with $N<\Lambda_n$ have together probability at most $\log^{C'}n/n$. This is where convexity is used in place of (12.1).
 
-*Section 6, rest, and section 7.* The cells start to the right of $z_0$, where the set $U$ is bounded. $G$ is compact, and on a compact set $N\to\infty$, so windows miss $T'$ for large $n$. The errors in Lemma 5 use $m\le CN$ and at most $Cn$ pieces, which hold. The cut at $x_0$ for fixed $n$ is local. $\blacksquare$
+*Section 6, rest, and section 7.* The cells start to the right of $z_0$, where the set $U$ is bounded. $G$ is compact, and on a compact set $N\to\infty$, so windows miss $T'$ for large $n$. The errors in Lemma 5 use $m\le N$ and at most $Cn$ pieces, which hold. The cut at $x_0$ for fixed $n$ is local. $\blacksquare$
 
-**What the moment does.** It enters only through the number of dyadic levels. For the heavier tails $1/(x\log^ax)$ use [variance-tails.md](variance-tails.md).
+**What the moment does.** It enters only through the number of dyadic levels, and it can be weakened (referee, finding 4). On $T'$ both $f$ and $k$ are nondecreasing, so the number of dyadic pairs $(i,j)$ that occur is at most the sum of the numbers of levels, not their product. If $\mathbb E\log^p(1+|X|)<\infty$ with $p>2$, this sum is $O(n^{1/p})=o(\sqrt n)$ up to logarithms, and the proof goes through. I do not know whether the theorem needs any condition at all. For the heavier tails $1/(x\log^ax)$ use [variance-tails.md](variance-tails.md).
