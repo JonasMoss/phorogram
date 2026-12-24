@@ -1,6 +1,6 @@
 # Free cuts: when the number of bins is ambiguous
 
-*By an AI agent. [Refereed](../reviews/free-cuts-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Theorem 8 and the case $a,b>1$ of Proposition 6(c) are the referee's own and have no second check. Statements marked "expected" or "conjecture" are not proved.*
+*By an AI agent. [Refereed](../reviews/free-cuts-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Proposition 1 now has a simpler proof that needs no condition on $f$. It was found while writing the Lean proof. Theorem 8 and the case $a,b>1$ of Proposition 6(c) are the referee's own and have no second check. Statements marked "expected" or "conjecture" are not proved.*
 
 Continues [count-gap.md](count-gap.md) = [CG], and contains its Proposition 3 as a special case. $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$. This note explains where the difference comes from when $f$ is not constant on any interval, solves the case of densities close to uniform, and works out the Beta family.
 
@@ -12,7 +12,7 @@ Continues [count-gap.md](count-gap.md) = [CG], and contains its Proposition 3 as
 $$z=l+\tfrac jc(r-l),$$
 then $z$ is a *meeting*. (If $z$ is an observation, it may be counted on either side.) It is *balanced* if $f$ has the same mean on $[l,z)$ and $[z,r)$.
 
-> **Proposition 1.** A cut inside a bin leaves the histogram unchanged and gives two occupied parts exactly if it is made at a meeting. Let $f$ be continuous at almost every point, and locally bounded on an open set of full measure. Then almost surely every meeting of every minimizer is balanced.
+> **Proposition 1.** A cut inside a bin leaves the histogram unchanged and gives two occupied parts exactly if it is made at a meeting. For every density $f$, almost surely every meeting of every minimizer is balanced.
 
 > **Corollary.** If $f$ is strictly monotone on $(0,1)$, then almost surely no minimizer has a free cut, and no two adjacent occupied bins of a minimizer have the same height. So $m^+\ne m^-$ is possible only if two different histograms are optimal.
 
@@ -68,11 +68,9 @@ $$
 $$
 $\gamma$ is continuous. If $z$ is not an observation, the cut is allowed for all $t$ near $z$. If $\gamma(z)\ne0$, (2.1) is negative on one side of $z$, against minimality. So $\gamma(z)=0$, and this is balance.
 
-*If $z$ is an observation.* The cut at $z$ gives a second minimizer. It has a knot at an observation that the first one does not have. By the lemma below almost surely the force at $z$ is $0$. As both heights are $H$, the force is $-2H$ times the difference of the two means of $f$ [CG, (2.1)]. So the means agree. $\square$
+*If $z$ is an observation* $X_{(i)}$, move this observation to $x'$ near $z$ and keep the others. Let $V(x')$ be the least loss of the new sample. The minimizer is still allowed, so $V(x')\le V(z)$. Cut its bin at $x'$, with the same $j$ observations on the left. If $\gamma(z)\ne0$, then by (2.1) $V(x')<V(z)$ for all $x'\ne z$ close to $z$ on one side. So $V$ has a local maximum at $z$ that is strict on one side. Two such places with the same strict side cannot be close to each other. So the set of samples where this happens has infinitely many disjoint small translates in direction $i$ (for a fixed size of the neighbourhood and a fixed side). So it is a null set. ($V$ is measurable, as an infimum over partitions with rational knots.) $\square$
 
-> **Lemma 1'.** Let $f$ be as in Proposition 1. Almost surely, if one minimizer has a knot at $X_{(i)}$ with force $\phi\ne0$, then every minimizer has a knot at $X_{(i)}$.
-
-For bounded $f$ this is [CG, Lemma 1]. *Proof.* Almost surely all observations are points of continuity of $f$ in the open set $O$ where $f$ is locally bounded. Let $V(x)$ be the least loss for the ordered sample $x$. An occupied bin with $c$ observations and length $h$ costs $\frac c{nh}(\frac cn-2P(B))$, and $P(B)\to0$ uniformly as $h\to0$. So for small $h$ the cost is at least $\frac{c^2}{2n^2h}$, and otherwise it is bounded below. So occupied bins of minimizers have length bounded below, locally uniformly in $x$. (By compactness this also gives a minimizer for every density on $[0,1]$.) Take a compact neighbourhood $N\subset O$ of the sample. The map $\varphi$ in the proof of [CG, Lemma 1] can be the identity off $N$. Then knots off $N$ do not move, and $P$ of a bin changes by at most $2\sup_Nf\cdot|x-x'|$. So $V$ is Lipschitz near $x$, and the rest is the old proof. $\square$
+*Minimizers exist* for every density on $[0,1]$. An occupied bin with $c$ observations and length $h$ costs $\frac c{nh}(\frac cn-2P(B))$, and $P(B)\to0$ uniformly as $h\to0$. So occupied bins of good partitions have length bounded below, and the claim follows by compactness.
 
 *Corollary.* If $f$ is strictly monotone, its means on two adjacent intervals differ. So there is no meeting. If two adjacent occupied bins have the same height, merge them. $H$ does not change, so the result is a minimizer, and the old knot is a meeting in it. $\square$
 
@@ -246,7 +244,7 @@ The same proof works for $1+g$, where $g$ has period $\frac1n$, mean zero and $|
 
 > **Theorem 7'.** Let $f$ be continuous on $(0,1)$ and strictly monotone between $r$ turning points. Then almost surely every minimizer has at most $r$ free cuts, for every $n$.
 
-*Proof.* Merge equal neighbours. On a bin that contains $p$ turning points $f-\bar f$ changes sign at most $p+1$ times. Between two neighbouring zeros of $\gamma$ (ends included) there is a sign change. So $\gamma$ has at most $p$ zeros inside, and by Proposition 1 all meetings are zeros of $\gamma$. Sum over the bins. $\square$
+*Proof.* In each bin $f$ takes its mean value at some place. By balance the means are equal on both sides of a free cut. So $f$ has equal values at the two places next to it, and there is a turning point between them. These intervals are disjoint for different free cuts. $\square$
 
 *Two different histograms can still tie.* For generic $f$ they do not. By [cantor-densities.md](cantor-densities.md), Lemma 2, for $f_\theta=f+\sum\theta_i\varphi_i$ and almost every $\theta$ the optimal histogram is almost surely unique for all $n$. Choose the $\varphi_i$ so that $f_\theta$ has as many turning points as $f$. Then $m^+-m^-\le r$ for all $n$.
 
