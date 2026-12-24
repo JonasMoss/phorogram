@@ -251,3 +251,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "ClassRule"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FreeCuts"
+srcDir = "oracle/lean"
