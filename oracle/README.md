@@ -23,6 +23,14 @@ Related notes cover
 The [pilot-based budget theorem](INTRINSIC-LEAN.md#the-compact-pilot-based-budget-theorem)
 uses a single cross-validated linear spline for all bin caps.
 
+## Information and adaptive partitions
+
+[The information threshold](notes/information-theorem.md) compares what the final
+partition learns with what a tree learns when pruning is free. It links the Haar,
+Kakutani and translated-tree proofs, the local 40–60 construction and
+[issue 8](https://github.com/JonasMoss/phorogram/issues/8). [Lean verifies the main information theorem](notes/information-lean.md).
+The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and the empirical mean transfer under the uniform KMT coupling.
+
 ## Research and replication
 
 The [main theorems](notes/main-theorems.md) are on one page (draft). Next come the [research tiers](notes/tiers.md) for the main claims and what
