@@ -190,3 +190,17 @@ Run `python3 width_sweep.py` for the [wave sensitivity study](width_sweep.csv).
 The factor multiplies $G/d$ before rounding and clipping. The coarser
 row also halves the trend count once when the original mandatory cells
 exhaust the cap and at least two blocks are available.
+
+## Adaptive trend knots
+
+See the [rule, proof and paired results](../../notes/adaptive-trends.md).
+With the width solver built and WIDTH_SOLVER set as above, run
+
+~~~sh
+python3 check_adaptive.py
+python3 adaptive_study.py
+python3 adaptive_plot.py
+~~~
+
+The plot requires Matplotlib. Calling adaptive.fit(x, lam=1) returns
+histogram edges, empirical heights and the selected trend knots.
