@@ -93,6 +93,7 @@ The [finite-rate theorem](finite-rate-gap.md) is verified for arbitrary empirica
 partitions. For each nonconstant density there is $c_f>0$ with
 $D_f(r)\ge CJ(f)+c_f/(1+r)^5$ for all $r\ge0$. The [Lean proof](../lean/HaarRisk/FiniteRate.lean)
 also gives the exact budget criterion for attaining the unrestricted oracle.
+The [high-rate theorem](high-information.md) proves matching orders for both profiles when Q is finite and a slower decay when Q is infinite.
 
 ## Reproduce
 

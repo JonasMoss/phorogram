@@ -94,5 +94,5 @@ This proposition is a second application of the lemma. It does not follow by bou
 
 1. Check the estimated-pilot implementation separately from the Lean oracle theorem. The verified converse uses fourth moments in place of a CLT.
 2. Extend the [verified geometry results](haar-risk-lean.md) to continuous translations and study the [recursive dictionary conjecture](dictionary-gap.md). The one-level joint empirical 40–60 result is verified.
-3. Determine the positive-rate profile and check the [proposed logarithmic correction](high-information.md). Separate menu size, mutual information and number of occupied bins.
+3. Determine the positive-rate profile and sharpen the [verified high-rate bounds](high-information.md) to a leading constant. Separate menu size, mutual information and number of occupied bins.
 4. Extend the [paired recursive comparison](recursive-haar.md) across sample sizes. Keep the [linear experiment](../sim/haar_adaptive/paired.csv) separate from a general pilot benchmark. Check the [literature leads](wavelet-oracle.md#literature-map) before claiming priority.

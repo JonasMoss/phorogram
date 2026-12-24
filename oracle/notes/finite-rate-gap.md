@@ -13,7 +13,7 @@ $$
 Consequently attaining unrestricted expected risk requires $I(X;P)/n^{1/3}$
 to tend to infinity, by the same argument on any bounded-rate subsequence.
 The diverging-budget construction gives the converse. The power here is a
-lower bound only. The [subsequent high-rate draft](high-information.md) proposes matching bounds with a logarithmic correction. That extension is outside the Lean theorem.
+lower bound only. The [high-rate theorem](high-information.md) proves matching orders with a logarithmic correction for finite Q and a slower decay for infinite Q.
 
 Write $m=n^{1/3}$, $R=m^2L$, $B=CJ(f)$. We prove a useful stronger intermediate
 statement. For every sufficiently large fixed $k$, there are measurable sample

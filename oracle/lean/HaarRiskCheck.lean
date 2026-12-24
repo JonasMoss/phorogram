@@ -25,3 +25,12 @@ open OracleCount.HaarRisk
 #print axioms Adaptive.pair_menu
 #print axioms Adaptive.adaptive_separation
 #print axioms Adaptive.layout_separation
+#print axioms coarsen
+#print axioms high_test
+#print axioms superlevel_price
+#print axioms high_converse
+#print axioms sparse_log
+#print axioms round_risk
+#print axioms sparse_budget_upper
+#print axioms high_information
+#print axioms high_information_slow
