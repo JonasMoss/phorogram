@@ -6,9 +6,15 @@ import numpy as np
 from rank_one import design
 
 
-def solve_width(count, k, B, m, pin=False):
+def solve_width(count, k, B, m, pin=False, knots=None):
     exe = os.environ.get('WIDTH_SOLVER', Path(__file__).with_name('width'))
     row = [len(count), k, B, m, int(pin), *count]
+    if knots is not None:
+        if (len(knots)!=k+1 or knots[0]!=0 or knots[-1]!=len(count)
+                or any(int(i)!=i for i in knots) or min(np.diff(knots))<=0):
+            raise ValueError("need k+1 increasing grid indices including endpoints")
+        row[1] = -k
+        row.extend(map(int, knots[1:-1]))
     text = subprocess.check_output([exe], input=' '.join(map(str, row))+'\n', text=True)
     score, *ends = text.split()
     return float(score), np.array([0, *map(int, ends)])

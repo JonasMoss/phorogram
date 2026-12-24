@@ -205,6 +205,10 @@ srcDir = "oracle/lean"
 name = "HaarRisk"
 srcDir = "oracle/lean"
 
+[[lean_lib]]
+name = "SlopeBudget"
+srcDir = "oracle/lean"
+
 # Excerpts for the Komlós–Major–Tusnády theorem. See vendor/kmt/README.md.
 [[lean_lib]]
 name = "TauCeti"

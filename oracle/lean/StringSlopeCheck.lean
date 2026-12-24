@@ -21,6 +21,15 @@ open scoped Topology
 #print axioms taut_slope_consistent
 #print axioms string_sharp
 #print axioms window_ok
+#print axioms exists_measurable_slope
+#print axioms adaptive_string
+#print axioms sixth_string
+#print axioms string_prob
+#print axioms string_program
+#print axioms gridExp_ok
+#print axioms program_width
+#print axioms between_consistent
+#print axioms mix_program
 
 /-! The consistency theorem with the definitions written out. -/
 
@@ -124,4 +133,82 @@ example {f : ℝ → ℝ} (h : H1Density f) {z r : ℝ} (hz : 0 ≤ z) (hr : 0 <
 example : let k := fun n : ℕ => ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊
     Tendsto (fun n => (k n : ℝ) / Real.log n) atTop atTop ∧
     Tendsto (fun n => (k n : ℝ)^2 * √(Real.log n / n)) atTop (𝓝 0) := window_ok
+
+/-- **One rule for all densities**, with r = 1/2, z = 1, k = n^{1/6}, rounded, and tolerance 1/(n+1).
+s is the slope of the string, for samples of distinct observations in (0,1) and large n. -/
+example {a : ℝ} (ha : 1 ≤ a) : ∃ (s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ) (B : ∀ n : ℕ, (Fin n → ℝ) → Bins),
+    (∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Function.Injective X ∧ (∀ i, X i ∈ Ioo (0:ℝ) 1) →
+      IsStringSlope X (1/2/√n) ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊ 1 (s n X)) ∧
+    (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
+      SlopeRule.SlopeFit X (SlopeRule.dataWidth a X (SlopeRule.guard X (s n X)))
+        (SlopeRule.guard X (s n X)) (1/((n:ℝ)+1)) (B n X)) ∧
+    ∀ f : ℝ → ℝ, H1Density f →
+      (∀ n, Measurable fun X => ∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) ∧
+      (∀ᶠ n : ℕ in atTop, Integrable
+        (fun X => ∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) (sampleLaw f n)) ∧
+      Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) *
+        ∫ X, (∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) ∂sampleLaw f n) atTop
+        (𝓝 (FrequencyRule.limitRisk f)) := sixth_string ha
+
+/-- **The program** `sim/slope/duel/string_rule.cpp`. s is the slope of a taut string of the sample,
+and B minimizes ∫ H² - 2 ∫ (F_n - ∫ H) s over the partitions with ends i/G, G the least power of two
+with G ≥ 32 √n, and bins of length at most `dataWidth a X s`, which is a n^{-1/3} for n < 2^48. The
+infimum is over all partitions. -/
+example {f : ℝ → ℝ} (h : H1Density f) {a : ℝ} (ha : 1 ≤ a) {s : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    (hs : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      IsStringSlope X (1/2/√n) ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊ 1 (s n X))
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hB : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      let G := 2 ^ Nat.clog 2 ⌈32 * √(n:ℝ)⌉₊
+      let ok (A : Bins) : Prop := FreePartition A ∧ (∀ e ∈ A, OnGrid G e.1 ∧ OnGrid G e.2) ∧
+        ∀ e ∈ A, e.2 - e.1 ≤ SlopeRule.dataWidth a X (s n X)
+      let K (A : Bins) : ℝ := (∫ x in (0:ℝ)..1, histogram X A x ^ 2) - 2 * ∫ x in (0:ℝ)..1,
+        (leftCDF X x - ∫ t in (0:ℝ)..x, histogram X A t) * s n X x
+      ok (B n X) ∧ ∀ C, ok C → K (B n X) ≤ K C) {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | η < (n:ℝ)^(2/3:ℝ) *
+      ((∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) -
+        ⨅ C : {C : Bins // FreePartition C}, ∫ x in (0:ℝ)..1, (histogram X C.1 x - f x)^2)})
+      atTop (𝓝 0) := by
+  refine string_program h ha gridExp_ok hs (τ := fun _ => 0) (by simp) (hB.mono fun n hn => ?_) hη
+  filter_upwards [hn] with X hX
+  refine ⟨⟨hX.1.1, hX.1.2.2⟩, fun C hC hC' => ?_⟩
+  rw [add_zero]
+  exact hX.2 C ⟨hC'.1, hC.knots, hC'.2⟩
+
+/-- **The mean of the two slopes**, as in the program: u is the slope of a taut string and v that of
+the cosine series with the number of terms chosen by cross-validation. -/
+example {f : ℝ → ℝ} (h : H1Density f) {a : ℝ} (ha : 1 ≤ a) {u : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    {m : ∀ n : ℕ, (Fin n → ℝ) → ℕ}
+    (hu : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      IsStringSlope X (1/2/√n) ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊ 1 (u n X))
+    (hu0 : ∀ n X, Measurable (u n X))
+    (hm : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n, m n X ≤ ⌊(n:ℝ)^(1/3:ℝ)⌋₊ ∧
+      ∀ j, 1 ≤ j → j ≤ ⌊(n:ℝ)^(1/3:ℝ)⌋₊ → SlopeRule.levelCrit (m n X) X ≤ SlopeRule.levelCrit j X)
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hB : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      let s (x : ℝ) : ℝ := (u n X x + SlopeRule.cosSlope (m n X) X x) / 2
+      let G := 2 ^ Nat.clog 2 ⌈32 * √(n:ℝ)⌉₊
+      let ok (A : Bins) : Prop := FreePartition A ∧ (∀ e ∈ A, OnGrid G e.1 ∧ OnGrid G e.2) ∧
+        ∀ e ∈ A, e.2 - e.1 ≤ SlopeRule.dataWidth a X s
+      let K (A : Bins) : ℝ := (∫ x in (0:ℝ)..1, histogram X A x ^ 2) - 2 * ∫ x in (0:ℝ)..1,
+        (leftCDF X x - ∫ t in (0:ℝ)..x, histogram X A t) * s x
+      ok (B n X) ∧ ∀ C, ok C → K (B n X) ≤ K C) {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | η < (n:ℝ)^(2/3:ℝ) *
+      ((∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) -
+        ⨅ C : {C : Bins // FreePartition C}, ∫ x in (0:ℝ)..1, (histogram X C.1 x - f x)^2)})
+      atTop (𝓝 0) := by
+  refine mix_program h ha gridExp_ok hu hm
+    (s := fun n X x => (u n X x + SlopeRule.cosSlope (m n X) X x) / 2)
+    (fun n X => (((hu0 n X).add (SlopeRule.sinePoly_cont _ _).measurable).div_const
+      2).aestronglyMeasurable)
+    (.of_forall fun n => ae_of_all _ fun X x => ?_) (τ := fun _ => 0) (by simp)
+    (hB.mono fun n hn => ?_) hη
+  · rw [mem_uIcc]
+    rcases le_total (u n X x) (SlopeRule.cosSlope (m n X) X x) with h | h
+    · exact Or.inl ⟨by linarith, by linarith⟩
+    · exact Or.inr ⟨by linarith, by linarith⟩
+  filter_upwards [hn] with X hX
+  refine ⟨⟨hX.1.1, hX.1.2.2⟩, fun C hC hC' => ?_⟩
+  rw [add_zero]
+  exact hX.2 C ⟨hC'.1, hC.knots, hC'.2⟩
 end

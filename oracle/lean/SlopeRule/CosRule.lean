@@ -201,18 +201,18 @@ theorem measurable_capLevel (n : ℕ) :
 /-- **One rule for all densities.** The rule B is measurable and does not depend on f. It minimizes,
 up to τ n, the criterion with the cosine slope over all partitions with bins of length at most
 `dataWidth`. For every density in H¹[0,1] its scaled risk tends to the limit of the oracle risk. -/
-theorem adaptive_sharp {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
+theorem adaptive_sharp {a : ℝ} (ha : 1 ≤ a) {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
     (hτ : Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * τ n) atTop (𝓝 0)) :
     ∃ B : ∀ n : ℕ, (Fin n → ℝ) → Bins,
       (∀ n, 1 ≤ n → ∀ X : Fin n → ℝ, (∀ i, X i ∈ Ico (0:ℝ) 1) →
-        SlopeFit X (dataWidth X (cosSlope (lowFreq n) X)) (cosSlope (lowFreq n) X) (τ n) (B n X)) ∧
+        SlopeFit X (dataWidth a X (cosSlope (lowFreq n) X)) (cosSlope (lowFreq n) X) (τ n) (B n X)) ∧
       ∀ f : ℝ → ℝ, H1Density f →
         (∀ n, Measurable fun X => histLoss f X (B n X)) ∧
         (∀ᶠ n : ℕ in atTop, Integrable (fun X => histLoss f X (B n X)) (sampleLaw f n)) ∧
         Tendsto (fun n : ℕ => (n:ℝ)^(2/3:ℝ) * ∫ X, histLoss f X (B n X) ∂sampleLaw f n) atTop
           (𝓝 (limitRisk f)) := by
   have key (n : ℕ) : ∃ B : (Fin n → ℝ) → Bins, CountableRule B ∧ (1 ≤ n → ∀ X : Fin n → ℝ,
-      (∀ i, X i ∈ Ico (0:ℝ) 1) → SlopeFit X (dataWidth X (cosSlope (lowFreq n) X))
+      (∀ i, X i ∈ Ico (0:ℝ) 1) → SlopeFit X (dataWidth a X (cosSlope (lowFreq n) X))
         (cosSlope (lowFreq n) X) (τ n) (B X)) := by
     rcases Nat.eq_zero_or_pos n with h0 | hn
     · refine ⟨fun _ => ∅, ⟨(countable_singleton ∅).mono ?_, fun b => .const _⟩, fun h => by omega⟩
@@ -225,9 +225,9 @@ theorem adaptive_sharp {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
       have e : {X | l X = j} = (fun X => capLevel X (cosSlope (lowFreq n) X)) ⁻¹' {(j:ℕ)} := by
         ext X; simp [l, Fin.ext_iff]
       rw [e]; exact measurable_capLevel n (MeasurableSet.singleton _)
-    have h1 (j : Fin L) := exists_cosFit (w := 2 ^ (j:ℕ) * (1 / cbrt n)) (by positivity)
+    have h1 (j : Fin L) := exists_cosFit (w := a * 2 ^ (j:ℕ) * (1 / cbrt n)) (by positivity)
       ⟨_, (cbrtBins_short hn).mono (le_mul_of_one_le_left (by positivity)
-        (one_le_pow₀ (by norm_num)))⟩ (hτ0 n) n (lowFreq n)
+        (one_le_mul_of_one_le_of_one_le ha (one_le_pow₀ (by norm_num))))⟩ (hτ0 n) n (lowFreq n)
     choose b b1 b2 using h1
     refine ⟨fun X => b (l X) X, select_rule b1 hl, fun _ X hX => ⟨(b2 (l X) X).1, fun C hC => ?_⟩⟩
     rw [cosCrit_eq hn hX (b2 (l X) X).1.1, cosCrit_eq hn hX hC.1]
@@ -238,7 +238,7 @@ theorem adaptive_sharp {τ : ℕ → ℝ} (hτ0 : ∀ n, 0 < τ n)
     (hR n).measurable_comp (measurable_histLoss_fixed (by
       have := h.ac.continuousOn; rwa [uIcc_of_le zero_le_one] at this))
   obtain ⟨E, e1, e2, e3⟩ := cosSlope_consistent h
-  refine ⟨hm, data_cap h (s := fun n X => cosSlope (lowFreq n) X) (fun _ _ => sinePoly_memLp _ _)
+  refine ⟨hm, data_cap ha h (s := fun n X => cosSlope (lowFreq n) X) (fun _ _ => sinePoly_memLp _ _)
     e1 e2 e3 hτ hm ?_⟩
   filter_upwards [eventually_ge_atTop 1] with n hn
   have hreg := h.dens.reg n

@@ -31,8 +31,9 @@ def capScore {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
 def capLevel {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℕ :=
   Nat.log 2 ⌊capScore X s ^ (-(1/8):ℝ)⌋₊
 
-/-- The bound on the length of the bins. -/
-def dataWidth {n : ℕ} (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ := 2 ^ capLevel X s * (1 / cbrt n)
+/-- The bound on the length of the bins, with a constant factor a ≥ 1. -/
+def dataWidth {n : ℕ} (a : ℝ) (X : Fin n → ℝ) (s : ℝ → ℝ) : ℝ :=
+  a * 2 ^ capLevel X s * (1 / cbrt n)
 
 /-! ### Comparison on one sample -/
 
@@ -96,7 +97,8 @@ theorem high_parts (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:�
 /-- **Comparison on one sample.** The error of the slope counts only up to the frequency M. -/
 theorem slope_compare_low (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ico (0:ℝ) 1)
     (hs : MemLp s 2 unitVol) {w τ κ : ℝ} {D : ℝ → ℝ} (hD : ErrBound f X w D)
-    (hD2 : MemLp D 2 unitVol) (hw : 0 ≤ w) (hB : SlopeFit X w s τ B) (hC : Short w C) (M : ℕ)
+    (hD2 : MemLp D 2 unitVol) (hw : 0 ≤ w) (hB : Short w B) (hC : Short w C)
+    (hBC : slopeCrit X s B ≤ slopeCrit X s C + τ) (M : ℕ)
     (hκ : 0 < κ) :
     (1 - κ) * histLoss f X B ≤ (1 + κ) * histLoss f X C + 2 / κ * sqDist (lowPart M f) f + (τ +
       4 * (√(8 * (∫ x in (0:ℝ)..1, D x ^ 2) + 8 * w ^ 4 * ∫ x in (0:ℝ)..1, deriv f x ^ 2) *
@@ -132,13 +134,13 @@ theorem slope_compare_low (h : H1Density f) (hn : 0 < n) (hX : ∀ i, X i ∈ Ic
           2 * (√(histLoss f X A) * √(sqDist (lowPart M f) f)) := by field_simp; ring
     rw [h2, Real.sq_sqrt (histLoss_nonneg _ _ _), Real.sq_sqrt (sqDist_nonneg _ _)] at h1
     linarith
-  have k1 := (abs_le.mp (cs hB.1)).2
+  have k1 := (abs_le.mp (cs hB)).2
   have k2 := (abs_le.mp (cs hC)).1
-  have k3 := high_parts h hn hX hB.1.1 hC.1 M
-  have k4 := hB.2 C hC
-  have k5 := histLoss_slope h hn hX hB.1.1
+  have k3 := high_parts h hn hX hB.1 hC.1 M
+  have k4 := hBC
+  have k5 := histLoss_slope h hn hX hB.1
   have k6 := histLoss_slope h hn hX hC.1
-  rw [e hB.1.1] at k5
+  rw [e hB.1] at k5
   rw [e hC.1] at k6
   have k7 : 2 / κ * sqDist (lowPart M f) f = 2 * (1 / κ * sqDist (lowPart M f) f) := by ring
   rw [k7]
@@ -194,6 +196,45 @@ theorem capLevel_le (hn : 1 ≤ n) (X : Fin n → ℝ) (s : ℝ → ℝ) :
   calc b ≤ b ^ 8 := le_self_pow₀ hb (by norm_num)
     _ ≤ √(cbrt n) := h1
     _ ≤ cbrt n := Real.sqrt_le_iff.mpr ⟨by linarith, by nlinarith⟩
+
+theorem capLevel_root (hn : 1 ≤ n) (X : Fin n → ℝ) (s : ℝ → ℝ) :
+    ((2:ℝ) ^ capLevel X s) ^ 8 ≤ √(cbrt n) := by
+  have hT := cbrt_ge_one hn
+  rcases capLevel_spec hn X s with h0 | h0
+  · rw [h0]; simpa using Real.one_le_sqrt.mpr hT
+  have hS : 0 < √(cbrt n) := by positivity
+  have h1 := (mul_le_mul_of_nonneg_left (capScore_ge X s)
+    (by positivity : 0 ≤ ((2:ℝ) ^ capLevel X s) ^ 8)).trans h0
+  rwa [mul_one_div, div_le_one hS] at h1
+
+/-- For large n the bound is at most 1. -/
+theorem capLevel_le_div {a : ℝ} (hn : 1 ≤ n) (ha : 1 ≤ a) (haT : a ^ 2 ≤ cbrt n) (X : Fin n → ℝ)
+    (s : ℝ → ℝ) : capLevel X s ≤ Nat.log 2 ⌊cbrt n / a⌋₊ := by
+  have hT := cbrt_ge_one hn
+  refine Nat.le_log_of_pow_le (by norm_num) (Nat.le_floor ?_)
+  push_cast
+  have h1 : a ≤ √(cbrt n) := Real.le_sqrt_of_sq_le haT
+  have h2 : (2:ℝ) ^ capLevel X s ≤ √(cbrt n) :=
+    (le_self_pow₀ (one_le_pow₀ (by norm_num)) (by norm_num)).trans (capLevel_root hn X s)
+  rw [le_div_iff₀ (by linarith)]
+  calc _ ≤ √(cbrt n) * √(cbrt n) := by gcongr
+    _ = cbrt n := Real.mul_self_sqrt (by linarith)
+
+/-- For n < 2^48 the bound is a n^{-1/3}. -/
+theorem dataWidth_small (hn : 1 ≤ n) (h : n < 2 ^ 48) (a : ℝ) (X : Fin n → ℝ) (s : ℝ → ℝ) :
+    dataWidth a X s = a * (1 / cbrt n) := by
+  have h0 : capLevel X s = 0 := by
+    by_contra hne
+    have h1 := capLevel_root hn X s
+    have h2 : (2:ℝ) ^ 1 ≤ 2 ^ capLevel X s := pow_le_pow_right₀ (by norm_num) (by omega)
+    have h3 : ((2:ℝ) ^ 1) ^ 8 ≤ √(cbrt n) := (by gcongr : ((2:ℝ) ^ 1) ^ 8 ≤ _).trans h1
+    have h4 : (((2:ℝ) ^ 1) ^ 8) ^ 2 ≤ cbrt n := (Real.le_sqrt' (by positivity)).mp h3
+    have h5 : ((((2:ℝ) ^ 1) ^ 8) ^ 2) ^ 3 ≤ cbrt n ^ 3 := by gcongr
+    rw [← cbrt_cube n] at h5
+    have h6 : (n:ℝ) < 2 ^ 48 := by exact_mod_cast h
+    norm_num at h5 h6
+    linarith
+  rw [dataWidth, h0, pow_zero, mul_one]
 
 /-- What the bound does to the errors that the score sees. -/
 theorem cap_seen {b A S κ Δ x : ℝ} (hb : b = 1 ∨ b ^ 8 * A ≤ 1) (hS : 0 < S) (hA : 1 / S ≤ A)
