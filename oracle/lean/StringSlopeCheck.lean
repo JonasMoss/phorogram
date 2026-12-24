@@ -28,6 +28,8 @@ open scoped Topology
 #print axioms string_program
 #print axioms gridExp_ok
 #print axioms program_width
+#print axioms between_consistent
+#print axioms mix_program
 
 /-! The consistency theorem with the definitions written out. -/
 
@@ -168,6 +170,43 @@ example {f : ℝ → ℝ} (h : H1Density f) {a : ℝ} (ha : 1 ≤ a) {s : ∀ n 
         ⨅ C : {C : Bins // FreePartition C}, ∫ x in (0:ℝ)..1, (histogram X C.1 x - f x)^2)})
       atTop (𝓝 0) := by
   refine string_program h ha gridExp_ok hs (τ := fun _ => 0) (by simp) (hB.mono fun n hn => ?_) hη
+  filter_upwards [hn] with X hX
+  refine ⟨⟨hX.1.1, hX.1.2.2⟩, fun C hC hC' => ?_⟩
+  rw [add_zero]
+  exact hX.2 C ⟨hC'.1, hC.knots, hC'.2⟩
+
+/-- **The mean of the two slopes**, as in the program: u is the slope of a taut string and v that of
+the cosine series with the number of terms chosen by cross-validation. -/
+example {f : ℝ → ℝ} (h : H1Density f) {a : ℝ} (ha : 1 ≤ a) {u : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ}
+    {m : ∀ n : ℕ, (Fin n → ℝ) → ℕ}
+    (hu : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      IsStringSlope X (1/2/√n) ⌊(n:ℝ)^(1/6:ℝ) + 1/2⌋₊ 1 (u n X))
+    (hu0 : ∀ n X, Measurable (u n X))
+    (hm : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n, m n X ≤ ⌊(n:ℝ)^(1/3:ℝ)⌋₊ ∧
+      ∀ j, 1 ≤ j → j ≤ ⌊(n:ℝ)^(1/3:ℝ)⌋₊ → SlopeRule.levelCrit (m n X) X ≤ SlopeRule.levelCrit j X)
+    {B : ∀ n : ℕ, (Fin n → ℝ) → Bins}
+    (hB : ∀ᶠ n : ℕ in atTop, ∀ᵐ X ∂sampleLaw f n,
+      let s (x : ℝ) : ℝ := (u n X x + SlopeRule.cosSlope (m n X) X x) / 2
+      let G := 2 ^ Nat.clog 2 ⌈32 * √(n:ℝ)⌉₊
+      let ok (A : Bins) : Prop := FreePartition A ∧ (∀ e ∈ A, OnGrid G e.1 ∧ OnGrid G e.2) ∧
+        ∀ e ∈ A, e.2 - e.1 ≤ SlopeRule.dataWidth a X s
+      let K (A : Bins) : ℝ := (∫ x in (0:ℝ)..1, histogram X A x ^ 2) - 2 * ∫ x in (0:ℝ)..1,
+        (leftCDF X x - ∫ t in (0:ℝ)..x, histogram X A t) * s x
+      ok (B n X) ∧ ∀ C, ok C → K (B n X) ≤ K C) {η : ℝ} (hη : 0 < η) :
+    Tendsto (fun n : ℕ => (sampleLaw f n).real {X | η < (n:ℝ)^(2/3:ℝ) *
+      ((∫ x in (0:ℝ)..1, (histogram X (B n X) x - f x)^2) -
+        ⨅ C : {C : Bins // FreePartition C}, ∫ x in (0:ℝ)..1, (histogram X C.1 x - f x)^2)})
+      atTop (𝓝 0) := by
+  refine mix_program h ha gridExp_ok hu hm
+    (s := fun n X x => (u n X x + SlopeRule.cosSlope (m n X) X x) / 2)
+    (fun n X => (((hu0 n X).add (SlopeRule.sinePoly_cont _ _).measurable).div_const
+      2).aestronglyMeasurable)
+    (.of_forall fun n => ae_of_all _ fun X x => ?_) (τ := fun _ => 0) (by simp)
+    (hB.mono fun n hn => ?_) hη
+  · rw [mem_uIcc]
+    rcases le_total (u n X x) (SlopeRule.cosSlope (m n X) X x) with h | h
+    · exact Or.inl ⟨by linarith, by linarith⟩
+    · exact Or.inr ⟨by linarith, by linarith⟩
   filter_upwards [hn] with X hX
   refine ⟨⟨hX.1.1, hX.1.2.2⟩, fun C hC hC' => ?_⟩
   rw [add_zero]

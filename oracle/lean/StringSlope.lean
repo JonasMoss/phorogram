@@ -2,6 +2,7 @@ module
 
 public import StringSlope.One
 public import StringSlope.Program
+public import StringSlope.Mix
 
 /-! # The slope of the taut string
 
@@ -21,4 +22,7 @@ probability.
 Steps: `run_count`, `run_rare`, `runs_event` (long runs of faces are rare), `gridErr_event` (the
 errors of all intervals), `maxFn_sq` (the maximal inequality), `stretch_run` (the string gives a
 run), `noise_window`, `sign_bound`, `long_bound`, `point_bound`,
-`exists_measurable_slope`. -/
+`exists_measurable_slope`.
+
+`between_consistent`, `mix_program`: every slope between that of the string and that of the cosine
+series at each point, chosen from the sample in any way, has the same property. -/

@@ -50,6 +50,24 @@ vector<int> fit(const V&N,const V&P,double cap){int G=N.size()-1,W=min((double)G
  vector<int>e{G};while(e.back()>0)e.push_back(p[e.back()]);reverse(e.begin(),e.end());return e;}
 int grid(int n){int G=1;while(G<32*sqrt((double)n))G*=2;return G;}
 
+struct Two{V a,b;Pil q;V cc;int m;}; // integrals of the string slope and of the cosine slope at i/G, and the slopes
+Two slopes(const V&x,int G){int n=x.size();Two r;r.q=slope(x,taut(x,.5/sqrt((double)n)),lround(pow(n,1/6.)),1);r.a=twice(r.q,G);
+ int K=cbrt(n)+1e-9;r.m=1;r.cc.assign(K+1,0.);double b1=1e300,s1=0;for(int j=1;j<=K;j++){double a=0,b=0;for(double y:x){double z=sqrt(2.)*cos(M_PI*j*y);a+=z;b+=z*z;}
+  r.cc[j]=a/n;s1+=1./n-(a*a-b)/(n*(n-1.));if(s1<b1)b1=s1,r.m=j;}
+ r.b.resize(G+1);for(int i=0;i<=G;i++){double z=(double)i/G,y=z;for(int j=1;j<=r.m;j++)y+=r.cc[j]*sqrt(2.)*sin(M_PI*j*z)/(M_PI*j);r.b[i]=y;}
+ return r;}
+V mean(const Two&t){V P=t.a;for(size_t i=0;i<P.size();i++)P[i]=(P[i]+t.b[i])/2;return P;}
+// at each point the slope that is larger in absolute value; midpoint rule with D points in a cell
+V steeper(const Two&t,int G){const int D=8;V P(G+1,0.);double g=0,p=0,h=1./G/D;int i=0;for(int j=0;j<G*D;j++){double x=(j+.5)*h;while(t.q.u[i+1]<=x)i++;
+  double c=0;for(int k=1;k<=t.m;k++)c-=t.cc[k]*sqrt(2.)*M_PI*k*sin(M_PI*k*x);double s=fabs(t.q.s[i])>fabs(c)?t.q.s[i]:c;
+  p+=g*h+s*h*h/2;g+=s*h;if(j%D==D-1)P[j/D+1]=p;}return P;}
+V counts(const V&x,int G){V N(G+1);for(int i=0;i<=G;i++)N[i]=(lower_bound(x.begin(),x.end(),(double)i/G)-x.begin())/(double)x.size();return N;}
+// five-fold cross-validation of the two final histograms: true for the string
+bool choose(const V&x,double c,mt19937_64&g){int n=x.size();vector<int>f(n);for(int i=0;i<n;i++)f[i]=i%5;shuffle(f.begin(),f.end(),g);double d=0;
+ for(int k=0;k<5;k++){V a,b;for(int i=0;i<n;i++)(f[i]==k?b:a).push_back(x[i]);int G=grid(a.size());V N=counts(a,G),M=counts(b,G);Two t=slopes(a,G);
+  for(int w:{0,1}){auto e=fit(N,w?t.b:t.a,c/cbrt((double)a.size()));for(size_t i=1;i<e.size();i++){double D=N[e[i]]-N[e[i-1]],h=D*G/(e[i]-e[i-1]);d+=(w?-1:1)*(h*D-2*h*(M[e[i]]-M[e[i-1]]));}}}
+ return d<=0;}
+
 int main(int c,char**v){CHECK(c==6);string dn=v[1];int n=atof(v[2]),R=atoi(v[3]);string dir=v[4];mt19937_64 g(hash<string>{}(dn)+n+1000003ull*atoi(v[5]));uniform_real_distribution<double>U;
  auto ga=[](double x,double m,double s){return exp(-.5*pow((x-m)/s,2))/s;};
  auto f0=[&](double x)->double{auto ramp=[&](double a,double b){return x<a?0.:x>b?1.:(x-a)/(b-a);};
@@ -66,9 +84,6 @@ int main(int c,char**v){CHECK(c==6);string dn=v[1];int n=atof(v[2]),R=atoi(v[3])
   sort(x.begin(),x.end());V N(G+1);for(int i=0;i<=G;i++)N[i]=(lower_bound(x.begin(),x.end(),(double)i/G)-x.begin())/(double)n;
   auto put=[&](string s,const vector<int>&e){double L=n2;for(size_t i=1;i<e.size();i++){double D=N[e[i]]-N[e[i-1]],h=D*G/(e[i]-e[i-1]);L+=h*D-2*h*(F[e[i]]-F[e[i-1]]);}out<<dn<<","<<n<<","<<q<<","<<s<<","<<L*T*T<<","<<e.size()-1<<"\n";};
   put("oracle",fit(N,F,12/T));
-  Str r=taut(x,.5/sqrt((double)n));V P=twice(slope(x,r,lround(pow(n,1/6.)),1),G);
-  put("string c=1",fit(N,P,1/T));put("string c=12",fit(N,P,12/T));
-  {int K=T+1e-9,m1=1;V cc(K+1,0.);double b1=1e300,s1=0;for(int j=1;j<=K;j++){double a=0,b=0;for(double y:x){double z=sqrt(2.)*cos(M_PI*j*y);a+=z;b+=z*z;}
-    cc[j]=a/n;s1+=1./n-(a*a-b)/(n*(n-1.));if(s1<b1)b1=s1,m1=j;}
-   V P(G+1);for(int i=0;i<=G;i++){double z=(double)i/G,y=z;for(int j=1;j<=m1;j++)y+=cc[j]*sqrt(2.)*sin(M_PI*j*z)/(M_PI*j);P[i]=y;}
-   put("cosine c=1",fit(N,P,1/T));put("cosine c=12",fit(N,P,12/T));}}}
+  Two t=slopes(x,G);V m=mean(t),l=steeper(t,G);
+  for(int c:{1,12}){string e=" c="+to_string(c);auto A=fit(N,t.a,c/T),B=fit(N,t.b,c/T);put("string"+e,A);put("cosine"+e,B);
+   put("mean"+e,fit(N,m,c/T));put("steeper"+e,fit(N,l,c/T));mt19937_64 h(q+1);put("choice"+e,choose(x,c,h)?A:B);}}}
