@@ -156,7 +156,7 @@ The optional `pin=True` retains trend boundaries. TV is zero in both
 cases. The input convention is the same as above. The width solver uses
 long double arithmetic. Its recurrence optimizes globally in exact
 arithmetic, but it has no rounding certificate. [check_width.py](check_width.py)
-tests the output with exact rational scoring on 300 small exhaustive
+tests the output with exact rational scoring on 500 small exhaustive
 problems and checks heights on four more fits.
 
 The extra state in [width.cpp](width.cpp) is the bin entering a block.
@@ -190,3 +190,43 @@ Run `python3 width_sweep.py` for the [wave sensitivity study](width_sweep.csv).
 The factor multiplies $G/d$ before rounding and clipping. The coarser
 row also halves the trend count once when the original mandatory cells
 exhaust the cap and at least two blocks are available.
+
+## Adaptive trend knots
+
+See the [rule, proof and paired results](../../notes/adaptive-trends.md).
+With the width solver built and WIDTH_SOLVER set as above, run
+
+~~~sh
+python3 check_adaptive.py
+python3 adaptive_study.py
+python3 adaptive_plot.py
+~~~
+
+The plot requires Matplotlib. Calling adaptive.fit(x, lam=1) returns
+histogram edges, empirical heights and the selected trend knots.
+
+## Geometric trend costs
+
+See [the local identities, proof and study](../../notes/knot-price.md).
+With WIDTH_SOLVER set as above run `python3 check_geometry.py` and
+`python3 geometry_study.py`. Use `adaptive.fit(x, geometry="haar")` for
+the uncapped one-reference-bin charge, or `geometry="residual"` for a
+quarter of it. The default remains the earlier capped rule.
+
+## Trend block prices
+
+See [block prices and search optimism](../../notes/block-price.md).
+Use adaptive.fit(x, geometry="haar", charge="ure") for the local
+fixed-partition correction. Numeric charge values still give a constant
+divided by sample size. Run python3 check_price.py for exact checks,
+python3 price_study.py for the paired study with WIDTH_SOLVER set, and
+python3 search_study.py for the independent trend diagnostic.
+
+## Search degrees of freedom
+
+See [the deletion formula and finite-sample counterexample](../../notes/search-df.md).
+For the full Haar trend with budget multiplier one, call
+search_df.search_df(count) on counts of n+1 observations binned on
+the grid for n. The three components sum to the search estimate.
+Run python3 check_df.py and python3 df_study.py to reproduce the checks
+and simulation. The latter uses search.csv for the independent comparison.

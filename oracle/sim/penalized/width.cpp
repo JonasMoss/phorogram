@@ -35,7 +35,10 @@ void prune(Hull& h) {
 }
 
 void solve(int G,int k,int B,int m,int pin) {
-    if (G<=0 || k<=0 || G%k || B<1 || m<1) throw invalid_argument("bad design");
+    // A negative block count requests k-1 explicit interior trend knots.
+    bool custom=k<0;
+    if(custom) k=-k;
+    if (G<=0 || k<=0 || k>G || (!custom && G%k) || B<1 || m<1) throw invalid_argument("bad design");
     vector<Real> p(G+1);
     for(int i=1;i<=G;++i) {
         Real v;
@@ -43,8 +46,18 @@ void solve(int G,int k,int B,int m,int pin) {
         p[i]=p[i-1]+v;
     }
     if (!p[G]) throw invalid_argument("no observations");
-    const int q=G/k;
-    const Real a=3.L/q/q/q;
+    vector<int> knots(k+1),left(G+1),span(G+1);
+    knots[k]=G;
+    for(int t=1;t<k;++t) {
+        if(custom) cin>>knots[t];
+        else knots[t]=t*(G/k);
+        if(knots[t]<=knots[t-1] || knots[t]>=G) throw invalid_argument("bad knots");
+    }
+    for(int t=0;t<k;++t) for(int j=knots[t];j<knots[t+1];++j) {
+        left[j]=knots[t];
+        span[j]=knots[t+1]-knots[t];
+    }
+    left[G]=G;
     // At each position group paths by the most recent crossing bin.
     // Process one trend block at a time. At its exit only the best path
     // for each outgoing crossing and total bin count need survive.
@@ -53,10 +66,12 @@ void solve(int G,int k,int B,int m,int pin) {
     starts[0][0].push_back({0,{{0,0,nullptr}}});
     // A feasible regular width gives an incumbent for branch and bound.
     Real bound=numeric_limits<Real>::infinity();
-    for(int w=1;w<=min(m,q);++w) {
-        if(q%w || G/w>B) continue;
+    for(int w=1;w<=min(m,G/k);++w) {
+        if(G/w>B || any_of(knots.begin(),knots.end(),[w](int x){return x%w!=0;})) continue;
         Real total=0;
-        for(int b=0;b<G;b+=q) {
+        for(int b=0;b<G;b+=span[b]) {
+            const int q=span[b];
+            const Real a=3.L/q/q/q;
             Real z=0, mass=p[b+q]-p[b];
             total-=mass*mass/q;
             for(int i=b;i<b+q;i+=w) {
@@ -71,7 +86,9 @@ void solve(int G,int k,int B,int m,int pin) {
     // Slack only weakens pruning. Each prefix can refit its own line.
     bound+=1e-13L*(1+p[G]*p[G]);
     Point best{0,numeric_limits<Real>::infinity(),nullptr};
-    for(int b=0;b<G;b+=q) {
+    for(int b=0;b<G;b+=span[b]) {
+        const int q=span[b];
+        const Real a=3.L/q/q/q;
         const int r=b+q;
         // Work backwards on the final block once for all entry bins.
         // A suffix starts at a knot, so its mass at fixed i is known.
@@ -149,7 +166,7 @@ void solve(int G,int k,int B,int m,int pin) {
                                     Real dz=v*(r-i)*(i-b);
                                     // Any complete intermediate blocks have zero
                                     // residual, since this bin is constant there.
-                                    Real base=energy-mass*mass/q-v*v*((j-r)/q*q);
+                                    Real base=energy-mass*mass/q-v*v*(left[j]-r);
                                     auto& dst=exits[j-r][u][i-max(b,j-m)];
                                     for(auto& t:h) {
                                         Real z=t.z+dz, cost=t.cost+base-a*z*z;
@@ -173,9 +190,9 @@ void solve(int G,int k,int B,int m,int pin) {
                 auto& t=row[s];
                 if(!t.path) continue;
                 if(j==G) { if(t.cost<best.cost) best=t; continue; }
-                int i=s+max(b,j-m), l=j%q;
+                int i=s+max(b,j-m), l=j-left[j];
                 Real v=(p[j]-p[i])/(j-i);
-                t.z=v*l*(l-q);
+                t.z=v*l*(l-span[j]);
                 if(l==0) {
                     auto& dest=starts[j][u];
                     if(dest.empty()) dest.push_back({0,{t}});
