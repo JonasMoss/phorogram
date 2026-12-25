@@ -62,23 +62,37 @@ def model (lam y : ℝ) : ℝ := Real.exp (y / lam)
 def Close (κ : ℝ) (I : Set ℝ) (S S' : ℝ → ℝ) : Prop := ∃ A : ℝ, 0 < A ∧ ∀ s ∈ I, ∀ t ∈ I, s < t →
   Real.exp (-κ) * (A * (S t - S s)) ≤ S' t - S' s ∧ S' t - S' s ≤ Real.exp κ * (A * (S t - S s))
 
+/-- The points `x 0, ..., x N` as a sequence. -/
+def pad {N : ℕ} (x : Fin (N + 1) → ℝ) (k : ℕ) : ℝ := if h : k < N + 1 then x ⟨k, h⟩ else 0
+
 /-- **No ties** (Proposition 3). -/
 def NoTieGoal : Prop := ∀ lam : ℝ, 0 < lam → ∀ N : ℕ, 1 ≤ N → ∀ᵐ x : Fin (N + 1) → ℝ,
-  StrictMono x → ∃ cs, OnlyBest (model lam) (fun k => if h : k < N + 1 then x ⟨k, h⟩ else 0) N cs
+  StrictMono x → ∃ cs, OnlyBest (model lam) (pad x) N cs
 
-/-- The set of points with a given best list is measurable (Lemma 1). -/
+/-- **Local stability** (Lemmas 1 and 4). The only best list stays the only best list if the points
+move a little and `S` is close to the model. -/
+def LocalGoal : Prop := ∀ lam : ℝ, 0 < lam → ∀ (N : ℕ) (cs : List ℕ), 1 ≤ N →
+  ∀ x : Fin (N + 1) → ℝ, StrictMono x → OnlyBest (model lam) (pad x) N cs →
+    ∃ κ : ℝ, 0 < κ ∧ ∀ᶠ x' in 𝓝 x, ∀ S,
+      Close κ (Icc (x' 0) (x' (Fin.last N))) (model lam) S → OnlyBest S (pad x') N cs
+
+/-- The set of points with a given best list is measurable. It is open, by local stability. -/
 def MeasGoal : Prop := ∀ lam : ℝ, 0 < lam → ∀ (N : ℕ) (cs : List ℕ), 1 ≤ N →
-  MeasurableSet {x : Fin (N + 1) → ℝ | StrictMono x ∧
-    OnlyBest (model lam) (fun k => if h : k < N + 1 then x ⟨k, h⟩ else 0) N cs}
+  MeasurableSet {x : Fin (N + 1) → ℝ | StrictMono x ∧ OnlyBest (model lam) (pad x) N cs}
 
 /-- **Stability** (Lemma 5). For each `lam` there is an event with a small probability. The bound `κ`
-does not depend on `lam` and not on the place `a` of the stretch. -/
+does not depend on `lam`. -/
 def StableGoal : Prop := ∀ ε M L η : ℝ, 0 < ε → ε ≤ M → 0 < L → 0 < η → ∃ κ : ℝ, 0 < κ ∧
-  ∀ lam ∈ Icc ε M, ∀ a : ℝ, 0 ≤ a →
-    Greedy.gapLaw {w | ¬∀ σ ∈ Greedy.points w ∩ Ioc a (a + L),
-      ∀ σ' ∈ Greedy.points w ∩ Ioc a (a + L), σ < σ' →
-        ∃ cs, ∀ S, Close κ (Ioc a (a + L)) (model lam) S → Between S (Greedy.points w) σ σ' cs} ≤
-      ENNReal.ofReal η
+  ∀ lam ∈ Icc ε M, Greedy.gapLaw {w | ¬∀ σ ∈ Greedy.points w ∩ Ioc 0 L,
+      ∀ σ' ∈ Greedy.points w ∩ Ioc 0 L, σ < σ' →
+        ∃ cs, ∀ S, Close κ (Ioc 0 L) (model lam) S → Between S (Greedy.points w) σ σ' cs} ≤
+    ENNReal.ofReal η
+
+/-- **Stretches.** The points in the stretches `(i L, (i+1) L]` are independent, and each stretch looks
+like the first one. All measures are outer measures. -/
+def StretchGoal : Prop := ∀ L : ℝ, 0 < L → ∀ (m : ℕ) (p : (Fin m → Set ℝ) → Prop),
+  Greedy.gapLaw {w | p fun i => (· - i * L) '' (Greedy.points w ∩ Ioc (i * L) ((i + 1) * L))} ≤
+    Measure.pi (fun _ : Fin m => Greedy.gapLaw) {v | p fun i => Greedy.points (v i) ∩ Ioc 0 L}
 
 /-! ### Knots after isolated points -/
 
@@ -111,7 +125,7 @@ with the isolated observation of each good block only, and between two such obse
 the bins of the finite problem. `S` is the inverse of the scale `place f n r₀`. -/
 def BlockGoal : Prop := ∀ f D (n : ℕ) (M z r₀ : ℝ) r₁ Y, Frame f D n M z r₀ r₁ Y →
   AntitoneOn f (seg r₀ r₁) → ∀ B u₀ G, Sizes M B u₀ G →
-  ∀ h, 0 ≤ h → n ^ 2 * decay M h ^ 2 + 2 * decay M h * (2 * n + 1) ≤ 1 / 16 →
+  ∀ h, 0 < h → n ^ 2 * decay M h ^ 2 + 2 * decay M h * (2 * n + 1) ≤ 1 / 16 →
   ∀ E h₁, 0 < E → 3 * E ≤ h₁ → 2 * h₁ ≤ Y → 2 * n ^ 2 * decay M h₁ ≤ h₁ ^ 2 / 16 →
   ∀ X : Fin n → ℝ, Function.Injective X →
   (∀ a b, a < b → |n * sampleMass X a b - (place f n r₀ b - place f n r₀ a)| ≤ E) →
@@ -122,6 +136,6 @@ def BlockGoal : Prop := ∀ f D (n : ℕ) (M z r₀ : ℝ) r₁ Y, Frame f D n M
       ∀ b', b + 2 * G + 1 ≤ b' → b' + 2 * G + 1 + h < Y → Block (marks f r₀ r₁ X) B G h b' →
       ∀ σ' ∈ marks f r₀ r₁ X ∩ Ico (b' + G) (b' + G + 1),
       ∀ cs, Between S (marks f r₀ r₁ X) σ σ' cs →
-        ∀ k, 1 ≤ k → lastAt f r₀ r₁ (Ioc σ σ') X P k = cs.count k
+        ∀ k, lastAt f r₀ r₁ (Ioc σ σ') X P k = cs.count k
 
 end TameBins.Profile

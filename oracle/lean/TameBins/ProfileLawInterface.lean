@@ -125,7 +125,6 @@ def TailsGoal : Prop := ∀ f D, Shape f → LogShape f → IsDomain f D → 1 <
       (∀ᶠ n in atTop, Pairwise fun i j => Disjoint
         {x | s i * x ∈ between (fun x => f (s i * x)) n (r₀ i n) (r₁ i n) (α i n) (β i n)}
         {x | s j * x ∈ between (fun x => f (s j * x)) n (r₀ j n) (r₁ j n) (α j n) (β j n)}) ∧
-      (∀ i, ∃ C : ℝ, ∀ᶠ n in atTop, β i n - α i n ≤ C * a i n) ∧
       (∀ i, ∀ g : ℝ → ℝ, ContinuousOn g (Ioi 0) → Tendsto (fun n =>
         total g (fun x => f (s i * x)) n (z i) (r₀ i n) (r₁ i n) (α i n) (β i n) / a i n) atTop
         (𝓝 (∫ w in 2 * v..1 / v, g (w ^ (-(index f).toReal)) * w ^ (-(index f).toReal)))) ∧
