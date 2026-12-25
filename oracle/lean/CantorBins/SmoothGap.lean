@@ -17,7 +17,7 @@ open Set Filter MeasureTheory ProbabilityTheory
 open scoped Topology ENNReal NNReal
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 open FlatPiece (rayleigh_sq rayleigh_mean)
 
@@ -118,7 +118,7 @@ theorem Fine.wide_likely (j : ℕ) (hε : 0 < ε) : ∃ ℓ : ℝ, 0 < ℓ ∧ �
     (u : ℝ → ℝ), κ ≤ 1 / 100 → Fine κ G u →
       (∀ x y, 0 ≤ x → y ≤ 1 → ℓ ≤ y - x → ∃ J ∈ G, (Ioo x y ∩ Ioo J.1 (J.1 + J.2)).Nonempty) →
         ∀ᶠ n : ℕ in atTop, 1 - ε ≤ (samples (dens u) n).real (wide (dens u) n (j * √n)) := by
-  obtain ⟨ρ, hρ, H⟩ := CantorBins.wide_likely j hε
+  obtain ⟨ρ, hρ, H⟩ := Bumps.wide_likely j hε
   refine ⟨(1 / (4 * ρ)) ^ 2, by positivity, fun κ G u hκ h hd => ?_⟩
   obtain ⟨h1, h2⟩ := h.shape hκ
   obtain ⟨K, F, hF⟩ := exists_flats h1
@@ -127,4 +127,4 @@ theorem Fine.wide_likely (j : ℕ) (hε : 0 < ε) : ∃ ℓ : ℝ, 0 < ℓ ∧ �
   field_simp
   exact le_rfl
 
-end CantorBins
+end CantorBins.Bumps

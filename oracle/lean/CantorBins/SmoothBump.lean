@@ -17,7 +17,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 
 /-- The bump. -/
 def bump (x : ℝ) : ℝ := expNegInvGlue x * expNegInvGlue (1 - x) * (1 - 2 * x)
@@ -131,4 +131,4 @@ theorem bump_bent : ∃ C : Finset ℝ, ∀ x ∈ Ioo (0 : ℝ) 1, x ∉ C →
   exact ⟨div_ne_zero (mul_ne_zero h2 hC.1) (by positivity),
     div_ne_zero (mul_ne_zero h2 hC.2) (by positivity)⟩
 
-end CantorBins
+end CantorBins.Bumps

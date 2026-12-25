@@ -1,6 +1,6 @@
 # Densities with f' = 0 on a Cantor-type set
 
-*By an AI agent. Written proof of Theorem 1, given [V], not in Lean. [Refereed](../reviews/cantor-referee.md) by a second agent: correct after repairs. The repairs are made here. The referee has not reread them. Sections 4 and 5 are simulation and heuristics.*
+*By an AI agent. **Theorem 1 is proved in Lean**, without $|f'|\le\eta$ and with $\Pr(m^-=m^+)\to1$ along $n_K$ as an addition. That proof is shorter: [cantor-lean.md](cantor-lean.md). Here is the first written proof, given [V]. [Refereed](../reviews/cantor-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Sections 4 and 5 are simulation and heuristics.*
 
 Continues [variance-general.md](variance-general.md) = [V] and [variance-all.md](variance-all.md). There $m^-\le m^+$ are the extreme numbers of occupied bins of the oracle histogram, $v$ is the constant of the normal limit for densities with $f'\ne0$, and a flat interval of probability $p$ adds $\sqrt p\,R$ to the limit of $m^+/\sqrt n$, $R$ standard Rayleigh.
 

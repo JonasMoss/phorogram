@@ -19,11 +19,11 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 
 /-- **The gap law needs more than C^∞.** -/
-theorem smoothLargeGap : SmoothLargeGap := by
+theorem _root_.CantorBins.smoothLargeGap : SmoothLargeGap := by
   intro η₀ hη₀ _
   set η := min η₀ (1 / 100) with hη
   have hη0 : 0 < η := lt_min hη₀ (by norm_num)
@@ -147,4 +147,4 @@ theorem smoothLargeGap : SmoothLargeGap := by
     simpa using ((tendsto_pow_atTop_nhds_zero_of_lt_one (by norm_num : (0 : ℝ) ≤ 1 / 2)
       (by norm_num)).const_mul 3).const_sub 1
 
-end CantorBins
+end CantorBins.Bumps

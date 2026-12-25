@@ -11,6 +11,8 @@ This replaces the proof in [section 3 of this report](../reviews/free-cuts-theor
 * The gap law `Last.gapLaw` replaces Lemmas C, D and E (section 3).
 * The limit needs no estimate for the minimizers of $f$ (section 5).
 
+The names below are in the namespace `CantorBins.Bumps`, except `stable`, `close_laws` and `hist_close` (`CantorBins`) and `Last.gapLaw` (`TameBins`).
+
 Notation: $G(x)=\int_0^xg$. A histogram has knots $T_0<\dots<T_r$ in $[0,1]$ and shares $q_i$ of the observations, the heights are $H_i=q_i/h_i$ with $h_i=T_{i+1}-T_i$, and the loss is $\sum_i\bigl(q_i^2/h_i-2H_i(G(T_{i+1})-G(T_i))\bigr)$. *Best* means least loss for the given sample. On $[0,1]$ every best list of contents belongs to a best histogram (`exists_top`).
 
 ## 1. At most one best histogram for each list of contents

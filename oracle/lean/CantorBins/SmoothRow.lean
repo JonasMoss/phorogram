@@ -22,7 +22,7 @@ with the slope of the density.
 open Set
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 
 /-- The integral of `g` from 0 to `x`. -/
 def prim (g : ℝ → ℝ) (x : ℝ) : ℝ := ∫ t in (0 : ℝ)..x, g t
@@ -252,4 +252,4 @@ theorem close_rows (hg : Mild g) (hg' : Mild g') (hδ : 0 ≤ δ)
   have : S * δ ≤ S * (S / 3) := by gcongr; linarith
   nlinarith
 
-end CantorBins
+end CantorBins.Bumps

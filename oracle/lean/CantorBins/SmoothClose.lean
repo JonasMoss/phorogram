@@ -16,7 +16,7 @@ open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 open FreeCuts (Knot below upto loss binLoss height)
 
@@ -182,4 +182,4 @@ theorem Top.length_le (h : Top g X s) (hg : Mild g) (hn : 0 < n) : s.length ≤ 
   rw [(hist_row.1 h.1).2.1] at this
   omega
 
-end CantorBins
+end CantorBins.Bumps

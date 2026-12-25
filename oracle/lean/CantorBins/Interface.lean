@@ -8,7 +8,7 @@ public import TameBins.NormalLimitAll
 
 The limit theorems for tame densities fail for two densities on [0,1]. Both are close to 1 and
 constant on no interval, and both look flat on a closed set without interior of probability
-almost 1. Plan: `oracle/notes/cantor-lean.md`.
+almost 1. Proofs: `oracle/notes/cantor-lean.md`.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -57,9 +57,10 @@ def TwoLimits : Prop := ∀ η : ℝ, 0 < η → η < 1 / 2 → ∃ f, NearOne �
   ∃ N N' : ℕ → ℕ, StrictMono N ∧ StrictMono N' ∧ NormalAlong N limitVar f ∧
     NormalAlong N' (mixedVar (slopeMass f)) f
 
-/-- **The gap law needs more than C^∞.** The density is smooth on the whole of [0,1] and constant on
-no interval, but it equals 1 on a closed set of measure at least `1 - η`. Along some sample sizes the
-greatest and the least number of bins of a best histogram differ by more than any multiple of `√n`. -/
+/-- **The gap law needs more than C^∞.** The density is smooth on the whole of [0,1] and constant
+on no interval, but it equals 1 on a closed set of measure at least `1 - η`. Along some sample sizes
+the greatest and the least number of bins of a best histogram differ by more than any multiple of
+`√n`. -/
 def SmoothLargeGap : Prop := ∀ η : ℝ, 0 < η → η < 1 / 2 → ∃ f, NearOne η f ∧
   ContDiffOn ℝ ∞ f (Icc 0 1) ∧
   (∀ a b c : ℝ, 0 ≤ a → a < b → b ≤ 1 → ¬ ∀ x ∈ Ioo a b, f x = c) ∧

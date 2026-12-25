@@ -17,6 +17,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 | Loss, count, contents, the rule from the sample, $n^{1/3}$ bins as the threshold | Lean on $[0,1]$, $[0,\infty)$ and $\mathbb R$ ([table](three-intervals.md)) |
 | Knots fixed before the data, the price of $\lambda n^{1/3}$ knots | Lean on $[0,1]$. Uneven menus and the rate for many knots: paper, refereed |
 | Tame densities, any interval, poles, jumps and flat parts allowed: count and contents almost surely, normal limit, gap $m^+-m^-$ | Lean. That the usual structures are o-minimal is cited, not proved ([details](main-theorems.md#what-tame-means-and-what-lean-assumes)) |
+| Where the tame theorems stop: a $C^1$ density with two normal limits, a $C^\infty$ density with a large gap | Lean: [cantor-lean.md](cantor-lean.md), [smooth-gap-lean.md](smooth-gap-lean.md) |
 | Tree histograms and split fractions | Lean, constants from simulation |
 | Count for every bandwidth of a kernel pilot, the function $\Phi$ | Paper, refereed: [limit-law.md](limit-law.md), [one-rule.md](one-rule.md) |
 | Counts on grids | Partly Lean, partly paper: [grid-general.md](grid-general.md), [grid-pilots.md](grid-pilots.md) |
@@ -38,7 +39,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 **Checks**
 
 * A human reading of the *statements* in Lean. The definitions of the tame part are in [Defs](../lean/TameBins/Defs.lean), [Goals](../lean/TameBins/Goals.lean) and [Definable](../lean/TameBins/Definable.lean).
-* Repairs that were never reread, on paper only: section 11 of limit-law.md, four steps in [asymmetric-kernels.md](asymmetric-kernels.md), cantor-densities.md, grid-pilots.md.
+* Repairs that were never reread, on paper only: section 11 of limit-law.md, four steps in [asymmetric-kernels.md](asymmetric-kernels.md), grid-pilots.md. (Those of cantor-densities.md do not matter any more: its theorem is in Lean.)
 * The literature check ([issue 3](https://github.com/JonasMoss/phorogram/issues/3)). Nothing should be called new before it.
 
 **Manuscripts** (on hold)

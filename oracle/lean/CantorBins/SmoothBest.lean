@@ -18,7 +18,7 @@ open MeasureTheory Set Filter
 open scoped Topology
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 open FreeCuts (Knot below upto loss binLoss height)
 
@@ -358,4 +358,4 @@ theorem Top.isRow (h : Top g X (row T m r)) (hg : Mild g) (hn : 0 < n) : Row T (
   rw [sum_part hn h0 h1, Finset.sum_range_sub, e0, e1] at k
   norm_num at k
 
-end CantorBins
+end CantorBins.Bumps

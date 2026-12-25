@@ -15,7 +15,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 open FreeCuts (loss)
 
@@ -175,4 +175,4 @@ theorem exists_stages {η : ℝ} (hη : 0 < η) (hη' : η ≤ 1 / 100) :
   exact ⟨h.inside, h.apart, h.smooth, h.off, h.on, h.level, fun x => (h.size x).trans hb,
     fun x => (h.slope x).trans hb, h.width.trans hb⟩
 
-end CantorBins
+end CantorBins.Bumps

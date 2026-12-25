@@ -254,6 +254,8 @@ The same proof works for $1+g$, where $g$ has period $\frac1n$, mean zero and $|
 
 > **Theorem 8.** Let $0<\eta\le\frac12$. There are a density $f\in C^\infty[0,1]$ with $|f-1|\le\eta$ that is constant on no interval, and $n_1<n_2<\cdots$, such that $\Pr\bigl(m^+-m^-\ge k\sqrt{n_k}\bigr)\to1$ for samples of size $n_k$.
 
+This is `smoothLargeGap` in Lean, with a shorter proof: [smooth-gap-lean.md](smooth-gap-lean.md). There also $f=1$ on a set of measure at least $1-\eta$.
+
 So smoothness is not enough for $o(\sqrt n)$ in [CG]. Analytic is enough, since analytic densities on $[0,1]$ are tame. What this $f$ lacks is a finite number of convex or concave pieces. *Idea.* Start with $f=1$. Choose $n_1$, then cut small gaps into $[0,1]$ and change $f$ there without changing the mass of any gap. The loss depends on $F$ at the knots only. There are only finitely many places where knots and free cuts for $n_1$ can be, for almost every sample. If the gaps are small and avoid these places with high probability, the count for $n_1$ is not disturbed. Then choose $n_2$, and so on. In the limit $f=1$ on a fat Cantor set, and $F(x)=x$ there. To count free cuts, take the best histogram without knots in the middle halves of the flat intervals. It depends on the data there only through their number, so its free cuts there can be counted with binomial probabilities. The proof is in section 3 of the [report](../reviews/free-cuts-theorem8.md). The first proof, for continuous $f$, is in section 3 of the [first report](../reviews/free-cuts-referee.md). It is correct after the repairs listed in the second one.
 
 A second construction, proved in Lean, is in [notched-density.md](notched-density.md). That density is zero on some intervals.

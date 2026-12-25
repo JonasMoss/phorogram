@@ -93,7 +93,7 @@ The second one covers every positive analytic density that is not uniform. The r
 
 > **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
 
-On paper the last statement holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval. So smooth is not enough, and analytic is.
+The last statement holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval (`smoothLargeGap`). So smooth is not enough, and analytic is.
 
 (`wiggle_law_eq_uniform`, `exists_density_large_gap`, [free-cuts.md](free-cuts.md), [notched-density.md](notched-density.md))
 
@@ -142,8 +142,8 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 
 | Theorem | Density | What happens | Status |
 |---|---|---|---|
-| Normal limit, with variance $v\,P\{f'(X)\ne0\}$ | strictly increasing, $C^1$ on $[0,1]$, close to $1$, with $f'=0$ on a **fat Cantor set** of probability $p$ as close to $1$ as we like | $\operatorname{Var}m/n$ tends to $v$ along one sequence of $n$, and to $(1-p)v+p(2-\frac\pi2)$ along another. The theorem would say $(1-p)v$, and neither is | paper, refereed: [cantor-densities.md](cantor-densities.md) |
-| Gap $o(\sqrt n)$ without flat parts | $C^\infty$ on $[0,1]$, close to $1$, and $f=1$ on a **fat Cantor set** | $m^+-m^-\ge k\sqrt{n_k}$ with probability tending to one along some $n_k$ | paper, checked: [free-cuts.md](free-cuts.md), Theorem 8 |
+| Normal limit, with variance $v\,P\{f'(X)\ne0\}$ | strictly increasing, $C^1$ on $[0,1]$, close to $1$, with $f'=0$ on a **fat Cantor set** of probability $p$ as close to $1$ as we like | $\operatorname{Var}m/n$ tends to $v$ along one sequence of $n$, and to $(1-p)v+p(2-\frac\pi2)$ along another. The theorem would say $(1-p)v$, and neither is | Lean, `slow_slope` and `two_limits`: [cantor-lean.md](cantor-lean.md) |
+| Gap $o(\sqrt n)$ without flat parts | $C^\infty$ on $[0,1]$, close to $1$, and $f=1$ on a **fat Cantor set** | $m^+-m^-\ge k\sqrt{n_k}$ with probability tending to one along some $n_k$ | Lean, `smoothLargeGap`: [smooth-gap-lean.md](smooth-gap-lean.md) |
 | the same | $f\le3$ on $[0,1]$, $f=1$ outside countably many small notches | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean, `exists_density_large_gap` |
 | Some rate for the count | smooth, symmetric and decreasing on $\mathbb R$, chosen after a given sequence $r_n=o(n)$ | $m^-/r_n\to\infty$ in probability | Lean, `no_sublinear_rate` |
 

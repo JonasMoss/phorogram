@@ -18,7 +18,7 @@ open MeasureTheory Set Filter
 open scoped Topology ENNReal
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 open FreeCuts (Knot below upto loss binLoss height)
 
@@ -237,4 +237,4 @@ theorem keep (hg : Nice g) (F : Finset ℕ) (hF : ∀ n ∈ F, 0 < n) (hε : 0 <
   rw [probReal_compl_eq_one_sub₀ (null_wide hg.density.integrable g n t)] at h3
   linarith [hk n hn, hρF n hn]
 
-end CantorBins
+end CantorBins.Bumps

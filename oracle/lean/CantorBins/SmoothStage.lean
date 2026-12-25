@@ -18,7 +18,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 
 variable {u : ℝ → ℝ} {κ : ℝ} {G : Finset (ℝ × ℝ)} {J J' : ℝ × ℝ} {x y : ℝ}
@@ -304,4 +304,4 @@ theorem Fine.roots (h : Fine κ G u) (hκ : κ ≤ 1 / 100) {ℓ : ℝ} (hℓ : 
   rw [div_le_iff₀ (by positivity)]
   nlinarith
 
-end CantorBins
+end CantorBins.Bumps

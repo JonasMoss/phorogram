@@ -17,7 +17,7 @@ open Set Filter MeasureTheory
 open scoped Topology ContDiff
 noncomputable section
 @[expose] public section
-namespace CantorBins
+namespace CantorBins.Bumps
 open TameBins
 
 variable {u : ℝ → ℝ} {κ κ' σ ℓ ε α : ℝ} {G H : Finset (ℝ × ℝ)} {J J' : ℝ × ℝ} {x y : ℝ}
@@ -273,4 +273,4 @@ theorem Fine.step (h : Fine κ G u) (hκ : κ < κ') (hκ' : κ' ≤ 1 / 100) (F
   · rw [dens_eq hx, dens_eq hx, add_sub_add_left_eq_sub, add_sub_cancel_left]
     exact (s0 x).trans (min_le_right _ _)
 
-end CantorBins
+end CantorBins.Bumps
