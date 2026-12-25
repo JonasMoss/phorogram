@@ -97,7 +97,7 @@ The last one covers every positive analytic density that is not uniform. The rea
 
 > **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
 
-> **Without flat parts there is no gap for large $n$.** Let $f$ be tame, continuous on its support $D$, positive inside of $D$, and constant on no interval. $D$ may be an interval, a half-line or the line. Then $\Pr(m^-=m^+)\to1$. For example the normal, Cauchy, Laplace and exponential densities, and every Beta$(a,b)$ with $a,b\ge1$, not both $1$. (`oneNumber`, [unique-ends.md](unique-ends.md))
+> **Without flat parts there is no gap for large $n$.** Let $f$ be tame, continuous on its support $D$, positive inside of $D$, and constant on no interval. $D$ may be an interval, a half-line or the line. Then $\Pr(m^-=m^+)\to1$. For example every normal, Cauchy and exponential density, every gamma density with a shape of at least $1$, and every Beta$(a,b)$ with $a,b\ge1$, not both $1$. (`oneNumber`, `named_sameNumber`, [unique-ends.md](unique-ends.md))
 
 For positive $C^2$ densities on $[0,1]$ with finitely many turning points more is true: the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$, also as a list of edges, so even $\mathbb E(m^+-m^-)\to0$ (`one_list`, [unique.md](unique.md)). For $f(x)=2x$ it is almost surely unique at every $n$ (`ramp_unique`).
 
