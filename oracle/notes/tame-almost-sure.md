@@ -1,6 +1,6 @@
 # The count and the contents of the bins, almost surely
 
-*By an AI agent. Status: for index in $[1,3/2)$ the theorem is proved here and in Lean, for all densities of the class that are not piecewise constant (`sure_total`, `sure_contents`, `sure_ae`, `tame_sure_ae`; no `sorry`, only the usual three axioms). For index above $3/2$, and for $3/2$, section 8 gives a plan only, with the open steps named. The table in section 9 connects the lemmas with the Lean files. Nobody has refereed this note.*
+*By an AI agent. Status: proved here and in Lean for all densities of the class that are not piecewise constant and have an index other than $3/2$, and for index $3/2$ if $\int(f|f'|)^{1/3}<\infty$ (`sure_count_law`, `sure_total_all`, `sure_contents_all`, `sure_all_ae`, `tame_all_ae`; no `sorry`, only the usual three axioms). Index $3/2$ with an infinite integral is open, see section 8.7. The table in section 9 connects the lemmas with the Lean files. Nobody has refereed this note.*
 
 Notation as in [one-formula.md](one-formula.md). $f$ satisfies `Shape` and `LogShape`, $D$ is its domain, $\rho_k$ is the profile, $\theta=d|f'|/f$, and
 $$N_k(n)=n\int f\,\rho_k(n\,d f)\,\theta^{1/3}\,dx .$$
@@ -8,13 +8,13 @@ $P$ is the law with density $f$, $X=(X_1,\dots,X_n)$ is a sample. *Near fits* ar
 
 ## 1. The theorem
 
-> **Theorem.** Let the index $p$ of $f$ be in $[1,3/2)$, and let $f'\ne0$ somewhere. Then for each $\varepsilon>0$
+> **Theorem.** Let $f'\ne0$ somewhere, and let the index $p$ of $f$ be different from $3/2$, or let $\int(f|f'|)^{1/3}<\infty$. Then for each $\varepsilon>0$
 > $$\sum_n \Pr\Big(\text{for some best histogram } \Big|\frac{m}{N_0(n)}-1\Big|+\frac1{N_0(n)}\sum_{k\ge1}|m_k-N_k(n)|>\varepsilon\Big)<\infty .$$
 > The same holds for the event that there is no best histogram.
 
 By Borel and Cantelli the distance tends to 0 almost surely, whatever the dependence between the samples of different sizes. In particular this holds for one infinite sequence of independent observations. The count is then $m\sim N_0(n)$, and the shares of the bins tend to $\pi_p$ in total variation.
 
-**What this covers.** The contents law for $1\le p<\frac32$ (for $p=1$ this is the sparse law), and in this range the count in the form $m\sim N_0(n)$. The count law with $\int(f|f'|)^{1/3}<\infty$ and the scale $n^{2/3}$ is **not** covered, because that integral is infinite when $p<\frac32$. The contents law for $p\ge\frac32$ is not covered either, except for the densities in $H^1[0,1]$ of [almost-sure-lean.md](almost-sure-lean.md).
+**What this covers.** The contents law for each index $p\ne\frac32$: the sparse law for $p=1$, the laws $\pi_p$ for $1<p<\frac32$, and the Borel law for $p>\frac32$. The count in the form $m\sim N_0(n)$ in the same cases. The count law with the scale $n^{2/3}$, that is $m\sim\kappa n^{2/3}\int(f|f'|)^{1/3}$, whenever this integral is finite. For these densities `LogShape` is not needed, and $p=\frac32$ is allowed. Not covered is only $p=\frac32$ with an infinite integral. Sections 3 to 7 are the proof for $1\le p<\frac32$, and section 8 is the proof for a finite integral.
 
 **The centre costs nothing.** The formula holds in probability for all densities of the class (`Total.total_law`). Suppose that for each $\varepsilon$ there are numbers $T_n>0$ such that $|m/T_n-\gamma|\le\varepsilon$ and $\sum_k|\text{share}_k-q_k|\le\varepsilon$ hold with summable failure probabilities, with fixed $\gamma>0$ and a probability $q$. For large $n$ there is a sample for which this and the formula in probability both hold. So the numbers $\gamma T_n/N_0(n)$ and $N_k(n)/N_0(n)$ are within $O(\varepsilon)$ of $1$ and $q_k$, and the theorem follows (`sure_holds_of`). So any scale $T_n$ will do, and it may depend on $\varepsilon$.
 
@@ -124,26 +124,98 @@ $$\sum_{k\ge1}\Big|\#\{\text{bins with $k$ observations that end in the region}\
 
 So off a rare event the number of bins is within $O(\varepsilon)$ of $\frac{\sqrt e}2\sum Y_i$, relatively, and the shares are within $O(\varepsilon)$ of $\text{sparse}_k$ in total variation (`one_sure`). With $T_n=\sum_iY_{i,n}$, which depends on $\delta$ and so on $\varepsilon$, the remark on the centre in section 1 gives the theorem for $p=1$ (`one_holds`). $\square$
 
-## 8. The other densities: plan
+## 8. Finite integral
 
-These parts are not proved here.
+In this section $I=\int(f|f'|)^{1/3}<\infty$ and $f'\ne0$ somewhere. The scale is $T=n^{2/3}$. In probability the number of bins divided by $T$ tends to $\kappa I$, and the shares tend to the Borel law $\beta$ (`Finite.likely`). `Shape` is enough here, `LogShape` is not used.
 
-**Finite integral $\int(f|f'|)^{1/3}<\infty$ (count and contents, scale $n^{2/3}$).** There are three steps.
+> **Theorem 2.** For each $\varepsilon>0$, off a rare event there is a best histogram, and all best histograms have $|m/T-\kappa I|\le\varepsilon$ and $\sum_k|m_k/m-\beta_k|\le\varepsilon$.
 
-1. *The pieces with $\nu\le n^{1-c}$.* No sharp bound is needed for one piece. By Proposition 4 cut the $U_J$ off at $\nu^{\kappa}$. Lemma 2 gives for the sum over disjoint pieces the mean $C\sum\nu_i^{2/3}$ plus $(\sum\nu_i^{2\kappa})^{1/2}\log n\le(n^{(1-c)(2\kappa-2/3)}\sum\nu_i^{2/3})^{1/2}\log n\ll n^{2/3}$, if $\kappa$ is close to $\frac23$.
-2. *The pieces with $n^{1-c}<\nu\le\delta n$.* Here one needs
-   > (S) $\Pr(m(J)>C\nu^{2/3})\le C_r\nu^{-r}$ for all $r$, with a universal $C$, for flat pieces.
+The idea: a compact window splits into many blocks. What a best histogram does in a block is, up to few bins, a best solution of a problem on the block, which depends only on the observations in the block. So the greatest possible number of bins in the window is close to a sum of independent variables, and this sum is close to a number. The same holds for the greatest possible value of each sum over the bins. The number is known from the law in probability. The rest of the line has few bins.
 
-   Proposition 4 loses a power $\nu^{\kappa-2/3}$, because each cut costs a constant and $\nu^{2/3}$ is not linear in $\nu$. What exists in Lean: all moments of the majorant $V$ of the thin bins have the right size, $EV^r\le C_r\nu^{2r/3}$ (`thin_majorant_moments`, `thin_majorant_tail`). This is not (S), because Markov at the level $C\nu^{2/3}$ only gives a constant probability. What is missing is that $V$ is concentrated. The route I would try: with the scale $T=\nu^{1/3}$ of the *whole* piece, write a bound for $V$ as a sum of local block sums, about $T$ of them up to logarithms, each at most $T\nu^{\epsilon}$ off a rare event. Hoeffding gives the deviation $T^{3/2+\epsilon}\ll T^2$. One must check the cost to combine the runs of different blocks, and a tail bound for the loss of the fit that is compared. I have not checked this, and this is the doubtful step.
-3. *Finitely many macroscopic windows.* The theorem for $H^1$ densities on $[0,1]$ (`AlmostSure/Upgrade.lean`) must be applied to the conditional density of a window, with a random number of observations, and with a comparison at both ends of the window. It is stated as "almost surely for all large $n$". Its proof seems to have summable failure probabilities inside, so a complete version should be possible, but I have not extracted it.
+One argument gives the number and the contents. For a weight $g$ on the sizes $1,2,\dots$ with $|g|\le1$ and a list $c$ of contents let $g(c)=\sum_{m\in c}g(m)$. The weights $\pm1$ give the number of bins, and $\pm1_{\{k\}}$ gives the number of bins with $k$ observations.
 
-Lemma 1 for the count itself, or for a least loss with a price per bin, does not give this case: one observation can change $n$ times the least loss by a constant, so the error is $\sqrt n$, and the whole of this quantity is only of order $n^{1/3}$.
+### 8.1 Sums of local numbers
 
-**Index 3/2 with an infinite integral.** The scale is $n^{2/3}$ times a slowly varying factor that tends to infinity. The cells with $n\,d f\ge\Lambda$ have few observations compared with $n$, but the proof in probability compares whole near fits on a cell. To use Lemma 1 or 2 one needs that "the cell is good" is a property of the observations in a neighbourhood of the cell. I do not have a proof of this.
+**Lemma 8.** Let $J_1,\dots,J_M$ be disjoint intervals. Let $W_i\ge0$ be a function of the observations in $J_i$, and let $EW_i^k\le A_ks_i^k$ in the Poisson model with $n$ expected observations. Let $\lambda>0$, $V\ge\lambda^2\sum s_i^2$ and $c=\sum_iE\min(W_i,\lambda s_i)$. For $n$ observations and $t\ge0$
+$$\Pr\Big(\Big|\sum_iW_i-c\Big|\ge t\Big)\le C\sqrt n\Big(MA_k\lambda^{-k}+2e^{-t^2/(2V)}\Big),$$
+where $C$ depends on $f$ only. Also $c\le(1+A_2)\sum_is_i$.
+
+*Proof.* In the Poisson model the $W_i$ are independent. By Markov all $W_i$ are at most $\lambda s_i$, except with probability $MA_k\lambda^{-k}$. Hoeffding's inequality for $\min(W_i,\lambda s_i)$ gives the second term. An event has for $n$ observations at most $C\sqrt n$ times its probability in the Poisson model (`outer_transfer`). The last claim follows from $w\le s+w^2/s$. $\square$
+
+**Corollary.** Let $\rho,A,\theta>0$. If $M\le n$, $s_i\le n^{-\rho}T'$ and $\sum s_i\le AT'$ for some $T'>0$, then the deviation is at least $\theta T'$ with probability at most $n^{-3}$, for $n\ge n_0(f,\rho,A,\theta,(A_k))$. (Take $\lambda=n^{\rho/4}$, $V=An^{-\rho/2}T'^2$ and $k\ge20/\rho$.) Here $n_0$ does not depend on the intervals and on $T'$.
+
+### 8.2 The envelope
+
+Let $\varphi/4\le f\le\varphi$ on $[a,b]$, with slope at most $S$ and $S(b-a)\le8\varphi$. Put $\nu=n\varphi(b-a)$, $\delta=S(b-a)/\varphi$, and let $K=(\nu\delta^2)^{1/3}$ be the number of local units. `Envelope.zonePoisson` gives a function $Z$ of the observations in $[a,b)$ with $EZ^k\le A_ks^k$, $s=\sqrt{(1+K)\nu}$, if $(1+K)\nu\ge1$ and $k\ge2$. The $A_k$ are absolute. For almost every sample $Z$ bounds the number of occupied bins between any two knots in $[a,b]$ of each best histogram, for each domain that contains $[a,b]$. It also bounds this number for the best partitions of $[a,b)$ itself.
+
+**Lemma 9.** Almost surely at most $Z+2$ bins of a near fit meet $[a,b)$.
+
+*Proof.* A sample has only finitely many lists of contents. So for small $\tau$ each near fit has the contents of a best histogram, and the bins that meet a set are determined by the contents and the ranks of the observations. The contents of a best histogram are attained by a list $s$ of knots with the least loss, where a knot at an observation may count it to the left or to the right (`Gap.exists_core`). At most two of the bins of $s$ that meet $[a,b)$ are not between two knots in $[a,b]$, and at most $Z$ are. $\square$
+
+### 8.3 Flat pieces, with the exact exponent
+
+**Proposition 10.** There is an absolute $C$ with the following property. Let $f$ be flat on $J=[u,u+w)$ as in section 4, and also convex or concave there. Let $0<\theta\le1$ and $|f(u+w)-f(u)|\le\theta^3f(u)$, and let $\nu=nP(J)\ge n^{1/8}$ and $n\ge n_0(f,\theta)$. Then
+$$\Pr\big(m(J)>C\theta\nu^{2/3}\big)\le 3n^{-3}.$$
+
+For $\theta=1$ the condition on $f(u+w)$ holds for every flat piece.
+
+*Proof.* Let $\varphi=2f(u)$ and $\mu=n\varphi w$, so $\nu\le\mu\le4\nu$. Cut $J$ into $M=\lceil\mu^{1/5}\rceil+2$ blocks of the same length $\ell$. For the first and the last block use Proposition 4 with $\kappa=\frac7{10}$: each has at most $C(4\mu^{4/5})^{7/10}\le\theta\mu^{2/3}$ bins, off an event of probability $n^{-3}$. Let $\Delta_i$ be the change of $f$ over block $i$. Since $f$ is convex or concave, the slopes of all chords in an inner block $i$ lie between $\Delta_{i-1}/\ell$ and $\Delta_{i+1}/\ell$. So the block has slope at most
+$$S_i=\frac1\ell\Big(|\Delta_{i-1}|+|\Delta_{i+1}|+\varphi\frac{\theta^3}M\Big).$$
+Put $\delta_i=S_i\ell/\varphi$. Since $f$ is monotone, $\sum_i|\Delta_i|\le\theta^3f(u)$, so $\sum_i\delta_i\le2\theta^3$. Also $\delta_i\ge\theta^3/M$, so $\delta_i^{1/3}\le\delta_i\,(M/\theta^3)^{2/3}$. With $\nu_i=\mu/M$ observations in each block
+$$s_i\le\sqrt{\nu_i}+\nu_i^{2/3}\delta_i^{1/3},\qquad\sum_is_i\le\sqrt{M\mu}+\mu^{2/3}\theta^{-2}\sum_i\delta_i\le\sqrt{M\mu}+2\theta\mu^{2/3}\le3\theta\mu^{2/3}.$$
+Also $s_i\le3\nu_i^{2/3}\le3\mu^{8/15}\le n^{-1/120}\mu^{2/3}$. Now use Lemma 9 and the corollary of Lemma 8 with $T'=\mu^{2/3}$. The $2M$ extra bins are at most $\theta\mu^{2/3}$. $\square$
+
+In the first version of this note the exact exponent was the doubtful step. It holds for convex and concave pieces. In the class `Shape` all pieces are of this kind, up to finitely many points.
+
+**Corollary.** (a) An interval on which $f$ is constant and positive meets at most $\theta T$ bins, off a rare event, for each $\theta>0$. (b) An interval of length $l$ on which $f$ is smooth, positive, monotone and at most $M$ has a price $C_f(nlM)^{2/3}$ in the sense of section 5.
+
+*Proof.* (b) For a flat convex or concave piece with $\nu\ge n^{1/8}$ the price is a constant, by Proposition 10 with $\theta=1$. For $\nu\le n^{1/8}$ it is the one of section 5. The proof of section 5 with dyadic levels gives intervals on which $f$ is convex or concave. In general cut the interval at the points where $f$ may stop to be convex or concave. Their number depends on $f$ only. (a) Use Proposition 10 with small $\theta$ in the middle, and (b) for two short pieces at the ends. $\square$
+
+### 8.4 The rest of the line
+
+`exhaust_goal` gives for each $\eta>0$: finitely many disjoint compact windows near which $f$ is $C^1$ with $f>0$ and $f'\ne0$, finitely many flat intervals, and a sequence of intervals $S_k$ as in (b) with $f\le M_k$ on $S_k$ and $\sum_k(|S_k|M_k)^{2/3}\le\eta$. They cover almost all of the density.
+
+**Proposition 11.** There is a $C_f$ such that, off a rare event, at most $C_f\eta T$ bins meet $R=\bigcup S_k$.
+
+*Proof.* Each $S_k$ has the price $C(n|S_k|M_k)^{2/3}$ with a weight on $S_k$. For given $n$ take finitely many $S_k$ such that the others have at most one expected observation outside of these. Take a smallest part of this finite set with the same union. Then each point lies in at most two of the intervals: if three intervals have a common point, the one that begins first and the one that ends last cover the third. So the weights add up to at most twice one weight, and $R$ has the price $C\eta T+1$ with a bounded weight. Use Lemma 5. $\square$
+
+### 8.5 Blocks
+
+A *block* for $n$ and $\rho>0$ is an interval $[a,b]$ with $P([a,b])\le\frac12$ on which $\varphi/4\le f\le\varphi$, $f$ is monotone with slopes between $s$ and $8s$, and such that there are $K\ge n^\rho$ local units, the logarithmic factor in `side` is at most $n$, and $\sigma=\sqrt{(1+4K)\,n\varphi(b-a)}\le n^{-\rho}T$.
+
+For a block and a weight $g$ let $W$ be the greatest value of $g(c)$ over the contents $c$ of the best partitions of $[a,b)$. This is a measurable function of the observations in the block, and $|W|\le Z$ with the envelope $Z$ of the block. (In Lean `top` is defined through partitions with nearly least loss. These sets of contents are measurable, and they are constant for small excess.)
+
+**Lemma 12.** Let $n$ be large, and let finitely many blocks with disjoint interiors and a sample be given. Let $h$ be $K^{1/8}$ local units. Suppose that in both end parts of each block, of length $3h$ each, there is a cut in the middle third, and each best histogram has a knot in both outer thirds. Let $Y,Y'$ be the envelopes of the two end parts. Let $E=\sum(4(Y+Y')+3)$, summed over the blocks, and let $y$ be a bound for the number of bins of the best histograms that meet the complement of the blocks. Then
+$$g(c)\le\sum W+E+y\ \text{ for all best } c,\qquad g(c)\ge\sum W-E-y\ \text{ for some best } c.$$
+
+*Proof.* Consider one block, and a best histogram $s$. A best partition of the block and $s$ can both be changed inside the end parts, without a change of the loss, so that they have the same two cuts as knots (this is the meaning of a cut, `Gap.Cuts`). Between the two cuts the parts are now solutions of the same problem and may be exchanged. The bins in the end parts number at most $Y+Y'$ for each of the lists. This gives two facts. First, the part of $s$ in the block has $g\le W+4(Y+Y')+1$, since otherwise the exchange gives a partition of the block that is better than the greatest one. Second, $s$ can be changed inside of the block, without a change of the loss, so that the part in the block has $g\ge W-4(Y+Y')-1$. The second step leaves the knots outside of the block as they are, so it can be done in all blocks one after the other. The bins of $s$ that do not lie in a block meet the complement of the blocks or contain an end of a block. There are at most $y$ plus two for each block. $\square$
+
+**Proposition 13.** Let $\rho,A,\theta>0$, and let $n\ge n_0(f,g,\rho,A,\theta)$. For each finite set of blocks with disjoint interiors and $\sum\sigma\le AT$ there is a number $c$ such that, with probability at least $1-n^{-2}$, Lemma 12 holds with $c$ in place of $\sum W$ and $\theta T$ in place of $E$.
+
+*Proof.* By `side` (it uses `Long.noLongBin` and `Zone.zoneCuts`) the assumption of Lemma 12 on the end parts fails in a block with probability at most $Cn\,e^{-c\sqrt{K^{1/8}}}\le Cn\,e^{-cn^{\rho/16}}\le n^{-4}$. Since $\sigma\ge K\ge n^\rho$, the number of blocks is at most $An^{-\rho}T\le n$, and it is $\ll T$. An end part has $3K^{1/8}$ units, so its envelope has the size $\le4K^{-7/8}\sigma$. The corollary of Lemma 8 gives $\sum(Y+Y')\le\theta'T$ off an event of probability $2n^{-3}$. The corollary for $W+Z\in[0,2Z]$ and for $Z$ gives $|\sum W-c|\le2\theta'T$ for a number $c$, off an event of probability $2n^{-3}$. $\square$
+
+**Blocks in a window.** Cut each window into $M=\lceil n^{1/12}\rceil$ parts of the same length. By uniform continuity of $f$ and $f'$ these are blocks with $\rho=\frac1{24}$ for large $n$: the number of units is of the order $n^{1/3}/M$, and $\sigma\le(A/M)T$. So $\sum\sigma\le AT$. $\square$
+
+### 8.6 End of the proof
+
+Let $|g|\le1$, and suppose that $g(c)/T\to t$ in probability, for all best histograms. By 8.4, the corollary (a) and Proposition 13 there are numbers $c_n$ such that, off a rare event, $g(c)\le c_n+\theta T$ for all best $c$, and $g(c)\ge c_n-\theta T$ for some best $c$. For large $n$ there is a sample with this property and with $|g(c)/T-t|\le\theta$ for all best $c$. So $c_n\le(t+2\theta)T$, and hence $g(c)\le(t+3\theta)T$ for all best histograms off a rare event. The same for $-g$ gives $|g(c)/T-t|\le3\theta$ off a rare event.
+
+With $g=1$ and $t=\kappa I$ this is the count. With $g=1_{\{k\}}$ and $t=\kappa I\beta_k$ it gives the numbers $m_k$. Finitely many $k$ and the count give the distance in total variation, since $\beta$ is a probability. $\square$
+
+With `sure_holds_of` this gives $m\sim N_0$ and $\sum_k|m_k-N_k|\ll N_0$ almost surely for all densities with $I<\infty$, and so for each index above $\frac32$.
+
+### 8.7 Index 3/2 with an infinite integral
+
+This case is open. The scale is $T=n^{2/3}L(n)$ with $L$ slowly varying and unbounded. Lemma 8, Lemma 12 and the proof of 8.6 do not use the scale. Two things are missing.
+
+1. *Blocks with a bounded number of units.* A dyadic shell of the arm at distance $d$ has about $(nd f)^{1/3}$ units and $(nd f)^{2/3}$ bins. Proposition 13 needs a power of $n$, or at least a power of $\log n$, for the number of units, since the bad events are summed over the blocks. The shells with $M\le nd f\le(\log n)^{C}$ can have a share of the bins that does not tend to zero. An example is a tail for which the shells up to $\log d=v$ have about $n^{2/3}\exp(\log v/\log\log v)$ bins. This is allowed by `Shape` and `LogShape`, and it is definable with the exponential function. If the greatest $v$ is divided by $(\log v)^C$, the number is multiplied by about $e^{-C}$. So for these shells one has to use that a bad block costs at most its envelope, and that few blocks are bad. For this the bad event has to be replaced by one that depends on the observations in the block only. `Zone.zoneCuts_poisson` should give it.
+2. *The rest.* The shells with $nd f\le M$ have to have few bins, off a rare event. The prices of section 5 with $\kappa$ near $\frac23$ and Lemma 8 should give this, as in Proposition 6. The bounded part of the line and the arms of other orders are as in 8.4.
+
+I have not written this out.
 
 ## 9. Lemmas, Lean, and estimates
 
-All files are in `oracle/lean/TameBins`, 22 files with 5300 lines. The names are in `TameBins.Sure`.
+All files are in `oracle/lean/TameBins`, 37 files `Sure*.lean` with about 9300 lines. The names are in `TameBins.Sure`.
 
 | Statement | Lean | Status |
 |---|---|---|
@@ -167,9 +239,21 @@ All files are in `oracle/lean/TameBins`, 22 files with 5300 lines. The names are
 | The other places for $p=1$ | `far_regions` in `SureOne` | proved |
 | Theorem for $p=1$ | `one_sure`, `one_holds` in `SureOne` | proved |
 | Theorem for $1\le p<\frac32$ | `sure_total`, `sure_contents`, `sure_ae`, `tame_sure_ae` in `SureOne` | proved |
-| Finite integral, step 1 | none; from `weak_all` and `window_hoeffding` | about 150 lines |
-| Finite integral, step 2, (S) | none | about 400 lines, if the route works |
-| Finite integral, step 3 and the end | none | about 500 lines |
-| Index $\frac32$ with infinite integral | none | no proof |
+| Lemma 8 and its corollary | `poisson_dev`, `centre_le` in `SureSum`, `sum_dev` in `SureEnv` | proved |
+| The envelope with its moments | `env` in `SureEnv` | proved |
+| Near fits have best contents, bins that meet a set | `best_of_near`, `atMost_of_best`, `hit_core` in `SureHit` | proved |
+| Lemma 9 | `atMost_env` in `SureSharp` | proved |
+| Slopes from chords, sizes of the blocks | `chord`, `Cutting.sizes_sum` in `SureChord` | proved |
+| Proposition 10 | `sharp_tail`, `sharp_flats` in `SureSharp` | proved |
+| Corollary, (a) and (b) | `flat_few` in `SureCentre`, `mono_price` in `SureRest` | proved |
+| Proposition 11 | `thin_cover`, `Price.overlap`, `rest_few` in `SureRest` | proved |
+| Greatest value in a block | `parts_measurable` in `SureParts`, `top`, `top_measurable`, `block_top` in `SureTop` | proved |
+| Lemma 12 | `block_swap` in `SureSwap`, `glue` in `SureGlue` | proved |
+| Proposition 13 | `Blk.ends` in `SureBlocks`, `blocks` in `SureBlocksMain` | proved |
+| Blocks in a window | `window_blocks` in `SureWindow` | proved |
+| Section 8.6 | `central_all`, `surely_tot` in `SureCentre` | proved |
+| Theorem 2 | `finite_sure`, `sure_count_law`, `finite_ae` in `SureFinite` | proved |
+| The theorem of section 1 | `sure_total_all`, `sure_contents_all`, `sure_all_ae`, `tame_all_ae` in `SureFinite` | proved |
+| Index $\frac32$ with infinite integral | none | open, about 1200 to 2000 lines if the route of 8.7 works |
 
-`tame_sure_ae` is for densities that are definable in an o-minimal structure with the exponential function. The other theorems are for `Shape` and `LogShape`.
+`tame_sure_ae` and `tame_all_ae` are for densities that are definable in an o-minimal structure with the exponential function. `finite_sure`, `sure_count_law`, `finite_holds` and `finite_ae` are for `Shape`. The other theorems are for `Shape` and `LogShape`.

@@ -320,3 +320,13 @@ numbers. -/
 #print axioms named_gap
 #print axioms Agree.gapLaw_root
 #print axioms Agree.gapLaw_of_analytic
+#check @Sure.sure_count_law
+#check @Sure.sure_total_all
+#check @Sure.sure_contents_all
+#check @Sure.tame_all_ae
+#check @Sure.finite_ae
+#print axioms Sure.sure_count_law
+#print axioms Sure.sure_total_all
+#print axioms Sure.sure_contents_all
+#print axioms Sure.tame_all_ae
+#print axioms Sure.finite_ae

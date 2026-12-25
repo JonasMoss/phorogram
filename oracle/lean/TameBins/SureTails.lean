@@ -50,7 +50,7 @@ theorem shells_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C �
         rw [e.f_pt f u]
         exact mul_le_mul (hm2 u hu) (h.antitone h3 (hsub hu) hu.1.le) (psi_nonneg hf e u) hm0
       rw [h4] at h6 h7 ⊢
-      refine (h1 D f hf hD.interval b c _ hbc ⟨h6.pos, h6.smooth,
+      refine (h1 D f hf hD b c _ hbc ⟨h6.pos, h6.smooth,
         h6.monotone isOpen_Ioo ordConnected_Ioo⟩ h7).weaken hf subset_rfl (by norm_num) le_rfl
           (le_of_eq ?_)
       rw [h5, ← mul_assoc |Real.exp _ - _|, hm1, one_mul]
@@ -271,7 +271,7 @@ theorem cheap_piece (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Density f) (hD : 
   refine (ord_price (S := S) (M := 3) hf (by positivity) hn (by norm_num) hSo
     ⟨b, fun x hx => hx.1.1.le⟩ ⟨c, fun x hx => hx.1.2.le⟩ fun α β hαβ hin hout => ?_).mono hf
       subset_rfl .univ (wt_mono (subset_univ _) (by norm_num) le_rfl) le_rfl
-  refine (h1 D f hf hD.interval α β C hαβ (Few.monoPiece_mono h fun x hx => (hin hx).1)
+  refine (h1 D f hf hD α β C hαβ (Few.monoPiece_mono h fun x hx => (hin hx).1)
     fun x hx => (hin hx).2).weaken hf subset_rfl (by norm_num) le_rfl ?_
   have h3 : β - α ≤ |c - b| := by
     rcases hαβ.eq_or_lt with h | h

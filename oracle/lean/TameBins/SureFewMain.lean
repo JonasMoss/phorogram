@@ -19,17 +19,27 @@ namespace TameBins.Sure
 open TameBins.Few (law_le monoPiece_mono)
 open OracleCount (tailLaw)
 open OracleCount.LineCount (Win FlatOn)
-variable {f : ℝ → ℝ} {D : Set ℝ} {n : ℕ} {α β m u w κ : ℝ}
+variable {f : ℝ → ℝ} {D : Set ℝ} {n : ℕ} {α β m u w κ : ℝ} {Q : (ℝ → ℝ) → Set ℝ → Prop}
+
+/-- Flat pieces with the property `Q` have a price with the exponent `κ`. -/
+def Flats (κ : ℝ) (Q : (ℝ → ℝ) → Set ℝ → Prop) : Prop := ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+  ∀ (D : Set ℝ) (f : ℝ → ℝ), Density f → IsDomain f D → ∀ u w, Good f u w →
+    Q f (Icc u (u + w)) →
+      Price D f n (Ico u (u + w)) (Ico u (u + w)) (C * size f n u w ^ κ) 3
+
+/-- The property holds on smaller intervals. -/
+def Down (Q : (ℝ → ℝ) → Set ℝ → Prop) : Prop :=
+  ∀ f S S', S' ⊆ S → S'.OrdConnected → Q f S → Q f S'
 
 /-- An interval on which f changes by a factor of at most two. -/
-theorem open_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ (D : Set ℝ) (f : ℝ → ℝ), Density f → D.OrdConnected → ∀ α β m : ℝ, α ≤ β → MonoPiece f α β →
+theorem open_price (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hQ : Down Q) (hpiece : Flats κ Q) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    ∀ (D : Set ℝ) (f : ℝ → ℝ), Density f → IsDomain f D → ∀ α β m : ℝ, α ≤ β → MonoPiece f α β →
+      Q f (Ioo α β) →
       (∀ x ∈ Ioo α β, f x ≤ m) → (∀ x ∈ Ioo α β, ∀ y ∈ Ioo α β, f x ≤ 2 * f y) →
         Price D f n (Ioo α β) (Ioo α β) (C * (n * ((β - α) * m)) ^ κ) 3 := by
-  obtain ⟨C, hC, hpiece⟩ := flat_price hκ hκ1
-  have hκ0 : 0 < κ := by linarith
+  obtain ⟨C, hC, hpiece⟩ := hpiece
   refine ⟨C + 1, by positivity, ?_⟩
-  filter_upwards [hpiece, eventually_gt_atTop 0] with n hpiece hn D f hf hO α β m hab hp hm hr
+  filter_upwards [hpiece, eventually_gt_atTop 0] with n hpiece hn D f hf hO α β m hab hp hPf hm hr
   have htal : ∀ {S : Set ℝ} {c : ℝ}, MeasurableSet S → n * (tailLaw f).real S ≤ c →
       Price D f n S S c 3 := fun hS hc =>
     (price_tally hf D hn hS).weaken hf subset_rfl zero_le_one (by norm_num) hc
@@ -103,7 +113,7 @@ theorem open_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧
     · rcases lt_or_ge x (u + w) with h3 | h3
       · exact .inl ⟨h2, h3⟩
       · exact .inr (.inr ⟨h3, hx.2⟩)
-  have key := (hpiece D f hf hO u w hG).disj hf (htal hAm le_rfl) hdis
+  have key := (hpiece D f hf hO u w hG (hQ _ _ _ hsub ordConnected_Icc hPf)).disj hf (htal hAm le_rfl) hdis
   rw [hcov] at key
   refine key.weaken hf subset_rfl (by norm_num) le_rfl ?_
   have h2 : size f n u w ^ κ ≤ P ^ κ :=
@@ -137,18 +147,18 @@ theorem ord_price (hf : Density f) {n : ℕ} {S : Set ℝ} {c M : ℝ} (hc : 0 �
     · exact .inl ⟨h5, h6⟩
 
 /-- **The price of a short interval.** -/
-theorem few_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ (D : Set ℝ) (f : ℝ → ℝ), Density f → D.OrdConnected → ∀ a b M : ℝ, a ≤ b → MonoPiece f a b →
+theorem few_price' (hκ0 : 0 < κ) (hκ1 : κ ≤ 1) (hQ : Down Q) (hpiece : Flats κ Q) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    ∀ (D : Set ℝ) (f : ℝ → ℝ), Density f → IsDomain f D → ∀ a b M : ℝ, a ≤ b → MonoPiece f a b →
+      Q f (Ioo a b) →
       (∀ x ∈ Ioo a b, f x ≤ M) →
         Price D f n (Ioo a b) (Ioo a b) (C * (n * ((b - a) * M)) ^ κ) 3 := by
-  obtain ⟨C, hC, hpiece⟩ := open_price hκ hκ1
-  have hκ0 : 0 < κ := by linarith
+  obtain ⟨C, hC, hpiece⟩ := open_price hκ0 hκ1 hQ hpiece
   let ρ : ℝ := (1 / 2) ^ κ
   have hρ0 : 0 < ρ := by positivity
   have hρ1 : ρ < 1 := Real.rpow_lt_one (by norm_num) (by norm_num) hκ0
   have h1ρ : 0 < 1 - ρ := by linarith
   refine ⟨C * (1 / (1 - ρ)) + 1, by positivity, ?_⟩
-  filter_upwards [hpiece, eventually_gt_atTop 0] with n hpiece hn D f hf hD a b M hab hp hM
+  filter_upwards [hpiece, eventually_gt_atTop 0] with n hpiece hn D f hf hD a b M hab hp hPf hM
   have htal : ∀ {S : Set ℝ} {c : ℝ}, MeasurableSet S → n * (tailLaw f).real S ≤ c →
       Price D f n S S c 3 := fun hS hc =>
     (price_tally hf D hn hS).weaken hf subset_rfl zero_le_one (by norm_num) hc
@@ -185,7 +195,8 @@ theorem few_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧ 
     refine ord_price hf (by positivity) hn (by norm_num) (hSo k) ⟨a, fun x hx => hx.1.1.le⟩
       ⟨b, fun x hx => hx.1.2.le⟩ fun α β hαβ hin hout => ?_
     have h2 := hpiece D f hf hD α β (M * (1 / 2) ^ k) hαβ
-      (monoPiece_mono hp fun x hx => (hin hx).1) (fun x hx => (hin hx).2.2)
+      (monoPiece_mono hp fun x hx => (hin hx).1)
+      (hQ _ _ _ (fun x hx => (hin hx).1) ordConnected_Ioo hPf) (fun x hx => (hin hx).2.2)
       (fun x hx y hy => by
         have h3 := (hin hx).2.2
         have h4 := (hin hy).2.1
@@ -251,5 +262,15 @@ theorem few_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧ 
       _ ≤ _ := hm.le
   calc _ ≤ C * P ^ κ * (1 / (1 - ρ)) + P ^ κ := add_le_add h1 h2
     _ = _ := by ring
+
+theorem few_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    ∀ (D : Set ℝ) (f : ℝ → ℝ), Density f → IsDomain f D → ∀ a b M : ℝ, a ≤ b → MonoPiece f a b →
+      (∀ x ∈ Ioo a b, f x ≤ M) →
+        Price D f n (Ioo a b) (Ioo a b) (C * (n * ((b - a) * M)) ^ κ) 3 := by
+  obtain ⟨C, hC, h⟩ := few_price' (Q := fun _ _ => True) (by linarith) hκ1
+    (fun _ _ _ _ _ _ => trivial) (by
+      obtain ⟨C, hC, h⟩ := flat_price hκ hκ1
+      exact ⟨C, hC, h.mono fun n h D f hf hD u w hg _ => h D f hf hD.interval u w hg⟩)
+  exact ⟨C, hC, h.mono fun n h D f hf hD a b M hab hp => h D f hf hD a b M hab hp trivial⟩
 
 end TameBins.Sure
