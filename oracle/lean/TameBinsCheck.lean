@@ -24,3 +24,33 @@ open TameBins
 #print axioms greatest_line
 #print axioms aemeasurable_least
 #print axioms aemeasurable_greatest
+
+/-! The class: densities that are in it, one that is not, and what the hypotheses of the goals say. -/
+
+#check @normal_inClass
+#check @cauchy_inClass
+#check @exponential_inClass
+#check @uniform_inClass
+#check @twoStep_inClass
+#check @rootPole_inClass
+#check @logSq_inClass
+#check @logLog_inClass
+#check @wiggle_not_shape
+#check @logSq_index
+#check @logLog_index
+#check @exists_slope_iff
+#check @exists_flats
+
+#print axioms normal_inClass
+#print axioms cauchy_inClass
+#print axioms exponential_inClass
+#print axioms uniform_inClass
+#print axioms twoStep_inClass
+#print axioms rootPole_inClass
+#print axioms logSq_inClass
+#print axioms logLog_inClass
+#print axioms wiggle_not_shape
+#print axioms logSq_index
+#print axioms logLog_index
+#print axioms exists_slope_iff
+#print axioms exists_flats

@@ -4,3 +4,6 @@ public import TameBins.Defs
 public import TameBins.Goals
 public import TameBins.LinksHalf
 public import TameBins.Measurable
+public import TameBins.ExampleIndex
+public import TameBins.ExampleWiggle
+public import TameBins.ExampleFlats
