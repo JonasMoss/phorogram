@@ -37,7 +37,7 @@ Jumps are the limit of this. If $f$ has a jump, a kernel first estimate with a f
 
 > **With jumps the oracle's loss has the same limit, and a rule attains it.** For every density $f$ of bounded variation on $[0,1)$, $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}$, where $f'$ is the derivative almost everywhere, so that jumps cost nothing. One rule computed from the sample has the same limit for all these $f$: fit a histogram to piecewise lines on a dyadic tree, which half of the sample chooses with a penalty.
 
-This contains $H^1[0,1]$, any number of jumps, and an unknown support inside of $[0,1)$. The limit of the oracle's loss is in Lean (`oracleLimit`), the rule is on paper: [jumps-rule.md](jumps-rule.md). The rules without a first estimate fail if $f$ has a jump. In a simulation with two jumps the tree rule is close to the oracle only for $n\ge10^7$.
+This contains $H^1[0,1]$, any number of jumps, and an unknown support inside of $[0,1)$. Both are in Lean (`oracleLimit`, `oneRule`): [jumps-rule.md](jumps-rule.md). The rules without a first estimate fail if $f$ has a jump. In a simulation with two jumps the tree rule is close to the oracle only for $n\ge10^7$.
 
 The search uses $f$ through its slope only, and any consistent estimate $\hat s$ of $f'$ will do, however slow, if long bins are excluded: with bins of length at most $\beta_nn^{-1/3}$, $\beta_n\to\infty$ and $\beta_n^4\,\mathbb E\|\hat s-f'\|^2\to0$, the risk is sharp. The bound can be computed from the sample, in the same way for every $f$ and every $\hat s$. Without a bound on the bins the claim is false. (`slope_sharp_grow`, `data_cap`, `adaptive_sharp`, `cap_needed`)
 
@@ -168,7 +168,7 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 * **4:** the sharp constant for arbitrary sets of edges, and more than order $n^{1/3}$ of them.
 * **6:** general $f\in H^1[0,1]$.
 * **7:** two *different* histograms can tie with positive probability, even for an analytic, strictly monotone $f$. For each $n\ge2$ there is such an $f$ with $m^-=1<2\le m^+$ with positive probability. For generic $f$ this does not happen: the best histogram is almost surely unique for every $n$. (The first is `ties_exist` in Lean, the second on paper, refereed: [ties.md](ties.md).) For a positive $C^2$ density on $[0,1]$ with finitely many turning points and no flat part, $\Pr(m^+\ne m^-)\to0$ ([unique.md](unique.md), `one_list` in Lean). The same holds for all continuous tame densities without flat parts, with any zeros at the ends and any tails (`oneNumber` in Lean). Open: poles, and jumps and zeros inside.
-* **Jumps:** a rule with the oracle's constant exists ([jumps-rule.md](jumps-rule.md), on paper), but it is poor for $n\le10^6$. Open: a rule that is good at practical sizes, and one without a first estimate.
+* **Jumps:** a rule with the oracle's constant exists ([jumps-rule.md](jumps-rule.md), `oneRule` in Lean), but it is poor for $n\le10^6$. Open: a rule that is good at practical sizes, and one without a first estimate.
 * The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).
 
 ## What the paper is about

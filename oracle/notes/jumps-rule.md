@@ -1,6 +1,6 @@
 # A rule with the oracle's constant for densities with jumps
 
-*By an AI agent. The first part of Theorem 1 is in Lean (`oracleLimit` in [JumpRisk](../lean/JumpRisk/Oracle/Main.lean)), and so is the last step of Theorem 2 (`oneRule_of`). The rest is a written proof. A second AI agent checked sections 2 to 6 (Theorems 1 and 2) line by line and found no error, and in section 7 only the main computation (6). There is no separate referee report. No literature check was made, and nothing here is claimed to be new. Penalized dyadic trees and their approximation properties are standard tools.*
+*By an AI agent. In Lean ([JumpRisk](../lean/JumpRisk/Main.lean)): the first part of Theorem 1 (`oracleLimit`) and Theorem 2 with free edges and a slightly different first estimate (`oneRule`). The versions with edges on a grid, Proposition 3 and the variants are written proofs. A second AI agent checked sections 2 to 6 (Theorems 1 and 2) line by line and found no error, and in section 7 only the main computation (6). There is no separate referee report. No literature check was made, and nothing here is claimed to be new. Penalized dyadic trees and their approximation properties are standard tools.*
 
 The answer is one rule for all densities of bounded variation. It covers $H^1[0,1]$, finitely many jumps, infinitely many jumps, and singular parts, with one proof. The known last step stays the same: take the histogram closest to a first estimate. Only the first estimate changes. It is piecewise linear on a dyadic tree, so its pieces can get short at a jump.
 
@@ -197,4 +197,4 @@ For $n=10^6$ the best bandwidth is the smallest one in the list, so a smaller on
 * **The line and poles.** The proofs use $\sup f<\infty$ and a bounded interval, both in the oracle's upper bound and in the choice of the tree.
 * **Outside bounded variation** nothing is claimed.
 
-*Weakest point of the proofs.* The part that is not in Lean yet: the first estimate (sections 4 and 5), and in Theorem 1 the grid. In Section 7 the uniform bound for short bins next to $\theta-s$ is the most delicate step, but Theorems 1 and 2 do not use it.
+*Weakest point of the proofs.* The edges on a grid in Theorem 1, which is not in Lean. In Section 7 the uniform bound for short bins next to $\theta-s$ is the most delicate step, but Theorems 1 and 2 do not use it.
