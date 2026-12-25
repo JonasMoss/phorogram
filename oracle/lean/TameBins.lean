@@ -7,3 +7,5 @@ public import TameBins.Measurable
 public import TameBins.ExampleIndex
 public import TameBins.ExampleWiggle
 public import TameBins.ExampleFlats
+public import TameBins.Definable
+public import TameBins.WindowLaw

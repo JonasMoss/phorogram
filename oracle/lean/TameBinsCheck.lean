@@ -54,3 +54,8 @@ open TameBins
 #print axioms logLog_index
 #print axioms exists_slope_iff
 #print axioms exists_flats
+
+/-! The count law: the law of the bins inside a window. -/
+
+#check (window_goal : WindowGoal)
+#print axioms window_goal
