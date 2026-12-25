@@ -62,6 +62,8 @@ With one candidate, the best tree that does not look at the noise has 1.022, and
 | **Many candidates.** As $M\to\infty$ the greedy constant tends to the average over the possible cycle of plain greedy splitting ([note](random-candidates.md)). | refereed, given two drafts |
 | **Memory.** For $M$ candidates the scale is forgotten if $M\ll\sqrt{\log l}$, where $l$ is the starting length in natural units. If $M\gg\sqrt{\log l}$, greedy splitting has the cycle of plain greedy splitting, which may be trivial. For a tested middle rule the scale is then really remembered ([note](random-candidates-memory.md)). | refereed |
 | **Plain greedy, linear $f$, one bin.** The rate is $n^{-2/3}$, and the constant is a continuous function of $\log_2 n$ modulo a period, perhaps constant ([note](greedy-risk.md)). | draft |
+| **Plain greedy, one bin, other densities: the rate.** With all cuts, one bin is enough for $n^{-2/3}$ if $f$ has finitely many pieces, peaks, dips and flat stretches. It does not get stuck, where $M$ random candidates can ([note](greedy-one-bin.md)). | draft |
+| **The same: the constant.** The first cuts follow the greedy tree of $f$ itself, and each of its cuts nearly halves $\int\lvert f'\rvert^{2/3}$. The loss is $n^{-2/3}\int(f\lvert f'\rvert)^{2/3}P$, where the phase of $P$ depends on $x$. If $P$ is constant, there is one constant for all these densities ([note](greedy-one-bin.md)). | draft, given two drafts |
 | **Many greedy trees.** The best histogram from the pooled cuts of a slowly growing number of greedy starts has the best constant 0.220 ([note](greedy-many-general.md)). It needs no knowledge of $f$. | draft |
 | **How much the noise is worth.** For one fixed fraction the first $r$ units of information about the sample lower the loss by order $r^{2/3}$, for a menu with mirror images by order $r^{1/2}$ ([note](menu-rate.md)). | refereed, first part in Lean |
 
@@ -109,7 +111,7 @@ What this looks like for real sample sizes, at $n=10^5$:
 ## Open
 
 * Trees by the largest gain: a proof that the best pruning is worse than equal bins, and that it gets worse without limit as the number of candidates grows.
-* Is the constant of plain greedy splitting really constant? What happens from one bin for densities that are not linear?
+* Is the constant of plain greedy splitting really constant? This is now the question for curved densities too.
 * $M$ growing with $n$, for samples, and the conditions that $M=2,3,4$ need for densities with bumps.
 * Why does the shortcut for $k$ work, and does its $k$ tend to infinity?
 * A way to average that uses only the string and is as good as a kernel at $n\le10^5$. The width of the tube matters more than the choice of $k$ ([note](string-pilot-k.md)).
