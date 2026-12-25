@@ -4,7 +4,7 @@
 
 **The rule.** For each number $m$ of bins take the partition with the best fit to the data in least squares, without knowing $f$. Then an oracle that knows $f$ keeps the $m$ with the least true loss. This is a perfect AIC, for the best partitions and not only for a greedy tree.
 
-**The answer.** Bins need a least width $\delta$: without one, a bin can shrink to a single observation and the fit is unbounded. As $\delta\to0$ the loss grows without bound, like $(\log\frac1\delta)^{2/3}$, with an explicit constant. This suggests that there is no constant at the rate $n^{-2/3}$ for samples (open, see the end). For ordinary $\delta$ the rule loses to equal bins in simulations. The oracle chooses the *number* only. If it may also drop single cuts, the logarithm disappears (section "What an oracle for single cuts can do").
+**The answer.** Bins need a least width $\delta$: without one, a bin can shrink to a single observation and the fit is unbounded. As $\delta\to0$ the loss grows without bound, like $(\log\frac1\delta)^{2/3}$, with an explicit constant. This suggests that there is no constant at the rate $n^{-2/3}$ for samples (open, see the end). For ordinary $\delta$ the rule loses to equal bins in simulations. The oracle chooses the *number* only. If it may also drop single cuts, the cost is $o((\log\frac1\delta)^{2/3})$ (section "What an oracle for single cuts can do").
 
 ## The theorem
 
@@ -112,7 +112,7 @@ An earlier version said here that pruning is not what makes CART fail. That does
 
 *Proof.* Let $\lambda=\rho\Lambda$ with $\frac12<\rho<1$. By the theorem of [the next note](price-per-bin.md) the bias of $\hat\pi_\lambda$ is $(1+o(1))\kappa(2\rho-1)^{2/3}\Lambda^{2/3}L$. The bins of length at most $\sigma$ have a total length of $o(1)L$. Merge each run of them into a neighbour if its length is below 1, and otherwise into bins of lengths between 1 and 2. This changes the bias by a factor $1+o(1)$ and by $o(1)L$. Now all bins are longer than $\sigma$, and there are $O(L\Lambda^{-1/3})$ of them. By Lemma 1(1) their noise is at most $Ce\Lambda^{2/3}L+R$. So the cost is at most $(\kappa(2\rho-1)^{2/3}+o(1))\Lambda^{2/3}L$. Let $\rho\downarrow\frac12$. $\square$
 
-So a least squares partition with a low price contains the good cuts. What fails is to choose only how many there are. In the referee's simulation with $\delta=2^{-12}$ the partition with the price $0.4\Lambda$ costs 165, the best partition from its cuts 0.27, the partition with the best price 3.0, and the best partition of all 0.22. CART is different, since it may only drop cuts from the bottom of its tree. Its theorem there has its own proof.
+So a least squares partition with a low price contains good cuts, and it fails to choose only how many there are. Whether the cost after dropping cuts stays bounded as $\delta\to0$ is not proved. In the simulations it does. In the referee's simulation with $\delta=2^{-12}$ the partition with the price $0.4\Lambda$ costs 165, the best partition from its cuts 0.27, the partition with the best price 3.0, and the best partition of all 0.22. CART is different, since it may only drop cuts from the bottom of its tree. Its theorem there has its own proof.
 
 ## What it should mean for samples
 
