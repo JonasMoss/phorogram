@@ -295,3 +295,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "PilotCv"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PilotLower"
+srcDir = "oracle/lean"
