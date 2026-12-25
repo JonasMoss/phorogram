@@ -8,9 +8,9 @@ This note treats bins at places with high density. Let $\rho_k(\lambda)$ be the 
 
 **Corollary.** $\pi^{(p)}_k\to p_k$ as $p\uparrow3/2$ (`lawOf`).
 
-**Theorem A** (section 3) is a window law for a sequence of windows. It is statement (U) of [contents-critical.md](contents-critical.md), with one more hypothesis: cuts at the ends of the windows are cheap. Lemma C (section 5) proves this hypothesis for the windows that are needed.
+**Theorem A** (section 3) is a window law for a sequence of windows. It has the conclusion of statement (U) of [contents-critical.md](contents-critical.md), and one more hypothesis: cuts at the ends of the windows are cheap. Lemmas C, D and E (section 5) prove this hypothesis for all windows that are needed, at infinity and at poles. So the contents law at index $3/2$ (Theorem F2 of contents-critical.md) holds for all critical arms (section 6.1).
 
-**Status.** The proofs below are complete on paper, given theorems in Lean and Lemma 4 of contents-critical.md. I read the proof of that lemma and found no error. Exceptions are marked: section 5 has a remark on poles that is only a sketch. Nothing here is in Lean.
+**Status.** The proofs below are complete on paper, given theorems in Lean and Lemma 3 of contents-critical.md (the tail lemma). A referee found that lemma correct, as Lemma 4 of the earlier version ([report](../reviews/contents-critical-referee.md)). This note itself has not been refereed, and nothing here is in Lean.
 
 ## 1. The constant
 
@@ -37,12 +37,16 @@ $$n^2\cdot\text{split cost}=\frac{h_1h_2}{h}\big[(\bar e_1-\bar e_2)^2-(\bar p_1
 $$\frac{f(a_i+w_is)}{f(a_i)}\to\varphi(s)\ \text{ in }C^1[0,1],\qquad\varphi>0,\ \varphi'\ne0,\qquad\nu_i=n_i\int_{J_i}f\to\infty.$$
 Assume
 
-(C) for every $\kappa'>0$, with probability tending to 1, all bins $[l,r)$ that contain $v=a_i$ or $v=a_i+w_i$ in the interior have a split cost at $v$ of at most $\kappa'\nu_i^{4/3}/(n_i^2w_i)$.
+(C) for every $\kappa'>0$, with probability tending to 1, all bins $[l,r)$ of near fits that contain $v=a_i$ or $v=a_i+w_i$ in the interior have a split cost at $v$ of at most $\kappa'\nu_i^{4/3}/(n_i^2w_i)$.
 
 Let $w_i^*=n_i^{2/3}\int_{J_i}(f|f'|)^{1/3}$. Then for all $\varepsilon,\delta,K$ and all large $i$, with probability at least $1-\delta$, all near fits have
 $$\big||\text{bins inside }J_i|-\kappa w_i^*\big|\le\varepsilon w_i^*,\qquad\big||\text{bins inside }J_i\text{ with }k\text{ observations}|-\kappa p_kw_i^*\big|\le\varepsilon w_i^*\quad(k\le K).$$
 
 "Bins" are occupied bins. Nothing is assumed outside of the windows except (C). The density may also depend on $i$.
+
+The error is relative to $w_i^*$. This is what sums over many cells need. In Lean it is `InsideLaw f u w (ε * ∫ x in u..u + w, rate f x) K`, and not `InsideLaw f u w ε K`, whose error $\varepsilon n^{2/3}$ says nothing for a moving window.
+
+(C) is a statement about one window. Its bad event is part of the bad event of the cell. So in a sum over cells it is treated like the other bad events, by Lemma T, and no event is needed that is common to all cells.
 
 ### 3.1 The law on $[0,1]$
 
@@ -99,13 +103,15 @@ Now Proposition A1 applies to $P$. The bins of $B$ inside $J$ and the bins of $P
 
 ## 4. Bad cells
 
-The limit law allows a cell to be bad with small probability. The number of cells grows with $n$, so one needs a bound for the mean count on bad events. Lemma 4 of contents-critical.md gives it:
+The limit law allows a cell to be bad with small probability. The number of cells grows with $n$, so one needs a bound for the mean count on bad events. Lemma 3 of contents-critical.md gives it:
 
 **Lemma T.** For every $\varrho>0$ there are $K_\varrho,\nu_0$ such that for every density and every window $J$ with `Win`, `FlatOn` and $\nu=n\int_Jf\ge\nu_0$ there is $U\ge0$ with $EU\le\varrho\nu^{2/3}$, and almost surely all near fits have at most $K_\varrho\nu^{2/3}+U$ bins that meet $J$.
 
 `few_goal` alone gives the first moment only, and this is not enough. I had a second proof, with higher moments of the majorants. Lemma T is shorter.
 
 ## 5. Cuts are cheap
+
+### 5.1 Arms at infinity
 
 **Lemma C.** Let $f$ fall on $[x_1,\infty)$ with $x f(x)$ falling there too, and let $\int_{x_1}^\infty f>0$. Let $f$ be arbitrary to the left of $x_1$. Suppose that $f(vy)/f(v)\to1/y$ uniformly on $[\frac12,2]$ as $v\to\infty$. Put $\lambda=nvf(v)$. For every $\kappa'>0$ there are $C,v_0,\Lambda$ such that for $v\ge v_0$, $\lambda\ge\Lambda$, with probability at least $1-C\lambda^{-1/3}\log\lambda$, all bins that contain $v$ in the interior have a split cost at $v$ of at most $\kappa'\lambda^{4/3}/(n^2v)$.
 
@@ -131,13 +137,68 @@ The mirror image holds at $-\infty$. The windows in F1 and F2 are cells $[v,\sqr
 
 **Why `CutOK` is not enough.** `cut_cheap` bounds $e_1^2/h_1+e_2^2/h_2$ for all $l$ and $r$. At this scale the bound is false. A left part that reaches to the centre has $e_1^2\approx n$, much more than $\lambda^{4/3}$. The negative term in (1) is needed.
 
-**Poles (sketch).** Let the arm go to a pole at $0$, and let $v\downarrow0$. If $f=0$ on the other side of the pole, the proof changes little. For $l>0$ case (i) applies. For $l\le0$ the error $e_1$ is that of $[0,v)$, one random number, and in case (ii) $e_1^2/h_1\le1.38\lambda e_1^2/p_1$. On the right the sum of (expected count)/(length) over dyadic lengths is $O(\lambda)$ because $xf$ varies slowly in $\log x$. If there is mass on both sides, the errors at all lengths on the other side must be added. This works if $|x|\,|f'|/f$ has a limit there. I have not written this out. F1 does not need poles. F2 does, for densities with a critical arm at a pole.
+### 5.2 No bin reaches over a pole
+
+Let $0$ be a pole and let an arm go to $0$ from the right. We assume:
+
+- $f$ falls on $(0,x_1]$. With $u=\log(1/x)$ and $\psi=xf$ we have $\psi\to0$, $\psi'/\psi\to0$ and $-u\psi'/\psi\to p_*<\infty$ as $u\to\infty$. (These hold on every live arm with $p_*<\infty$.)
+- On the other side, on $[-x_2,0)$, $f$ falls away from $0$ or is bounded. (The other side is live or not.)
+- Elsewhere $f$ is arbitrary.
+
+**Lemma D.** There are $C,y_0$, which depend on $f$, such that for $0<y\le y_0$ and all $n$ with $\lambda:=n\psi(y)\ge1$, with probability at least $1-C/\lambda$, no near fit has a bin $[l,r)$ with $l\le0$ and $r>2y$.
+
+*Idea.* Such a bin contains the spike $[-y,y)$ and the low part $[y,2y)$. It is better to cut the spike out.
+
+*Notation.* Let $q=n\int_0^yf$ and $m=n\int_{-y}^0f$, and let $P=(q+m)/(2y)$ be the mean of $nf$ over $[-y,y)$. The bounds needed are:
+
+- (a) $q\ge c_0u\lambda$ with $u=\log(1/y)$. For $s>p_*$ the function $u^s\psi$ rises for large $u$, and $q=n\int_u^\infty\psi$. So $K:=q/\lambda\ge6$ for small $y$.
+- (b) The mean of $nf$ over $[y,r)$ is at most $nf(y)=\lambda/y$ for all $r>2y$. If $r\le x_1$, this holds since $f$ falls. If $r>x_1$, the mean is at most $n/(x_1-y)\le2n/x_1$, and $f(y)\ge2/x_1$ for small $y$.
+- (c) $y/\psi(y)\to0$, even after multiplication by any power of $u$. For $\psi(y)$ is at least a power of $1/u$, and $y=e^{-u}$.
+
+*Three events.* Their complements have probability at most $C/\lambda$ together. We use (4), which holds for intervals with one fixed end and any density.
+
+1. $|e|\le p/10$ for all intervals $[-s,y)$ with $s\ge0$. Here $p$ is the expected count and $e$ the error. All these intervals have $p\ge q$. Double the expected counts. The failure probability is at most $C/q$.
+2. $e^2/h\le q^2/(400y)$ for all intervals $[y,y+h)$ with $h\ge y$. For $2^jy\le h\le2^{j+1}y$ inside $(0,x_1]$ the expected count is at most $C\lambda2^{j/2}$, because $\psi$ varies slowly in $u$. By (4) the failure probability is at most $C\lambda2^{j/2}\,2^{-j}q^{-2}$. The sum is at most $C\lambda/q^2$. For intervals that reach beyond $x_1$ we have $h\ge x_1/2$ and expected count at most $n$. The failure probability is at most $Cny/(x_1q^2)=C\lambda q^{-2}\,y/(x_1\psi(y))\le C\lambda/q^2$ by (c).
+3. $e^2/h\le yP^2/50$ for all intervals $[-y-h,-y)$ with $h\ge y$.
+ - If $f$ falls away from $0$ on the left, then $nf\le m/y$ at distance at least $y$. So the expected count for $h\le2^{j+1}y$ is at most $2^{j+1}m$, and the failure probability for this $j$ is at most $Cm/(yP)^2=4Cm/(q+m)^2\le C/q$. There are at most $Cu$ values of $j$ before $x_2$. The sum is at most $Cu/q\le C/\lambda$ by (a).
+ - If $f\le B$ on the left, the sum is at most $CunBy/q^2=CBu\,\lambda q^{-2}\,y/\psi(y)\le C/\lambda$ by (c).
+ - Beyond $x_2$ the failure probability is at most $Cny/(x_2q^2)\le C/\lambda$, as in 2.
+
+Now let $[l,r)$ be a bin with $l=-s\le0$ and $r>2y$. We show that some division of it has a smaller loss, by at least a fixed positive amount for given $n,y$. Then the bin is not in a near fit.
+
+*Case $s\le2y$.* Cut at $y$. Here $h_1=s+y\le3y$ and $h_2\ge y$. We have $\bar p_1\ge q/(3y)$ and by (b) $\bar p_2\le\lambda/y\le\frac3K\bar p_1\le\frac12\bar p_1$. By event 1, $|\bar e_1|\le\bar p_1/6$. By event 2, $\bar e_2^2\le q^2/(400y^2)$, so $|\bar e_2|\le q/(20y)\le\bar p_1/6$. By (1)
+$$n^2\cdot\text{split cost}\le\frac{h_1h_2}h\Big[\frac19-\frac14\Big]\bar p_1^2<0 .$$
+
+*Case $s>2y$.* Cut at $-y$ and at $y$. The parts are $[l,-y)$, $[-y,y)$, $[y,r)$, with lengths $h_1\ge y$, $h_2=2y$, $h_3\ge y$. For counts $c_i=p_i+e_i$ and totals $p,e,h$ the loss of the bin minus the loss of the parts is, in units of $n^{-2}$,
+$$\Big[\sum_i\frac{p_i^2}{h_i}-\frac{p^2}h\Big]+\frac{e^2}h-\sum_i\frac{e_i^2}{h_i}.$$
+The bracket is the variance of the three means with weights $h_i$. It is at least the part from the second and third interval alone:
+$$\Big[\dots\Big]\ge\frac{h_2h_3}{h_2+h_3}(\bar p_2-\bar p_3)^2\ge\frac{2y}3\Big(\frac P2\Big)^2=\frac{yP^2}6 ,$$
+since $\bar p_2=P$ and $\bar p_3\le\lambda/y\le2P/K\le P/2$. The errors are at most
+$$\frac{e_1^2}{h_1}\le\frac{yP^2}{50},\qquad\frac{e_2^2}{h_2}\le\frac{(2yP/10)^2}{2y}=\frac{yP^2}{50},\qquad\frac{e_3^2}{h_3}\le\frac{q^2}{400y}\le\frac{yP^2}{100}.$$
+So the gain is at least $(\frac16-\frac1{20})yP^2>0$. $\square$
+
+**Remarks.**
+
+- Nothing is said about the mean over $[l,-y)$. It may be as large as $2P$. The gain comes from the right side only.
+- Another idea is to use many good blocks on the arm, where $n\psi$ is bounded (`Lln.core`). The probability there is no problem: it is at most $\zeta$ for each $\zeta>0$. But `Window` asks for $24n^{2/3}\le\alpha_n$. At a pole with $\psi=u^{-3/2}(\log u)^{-1}$ there are only $o(n^{2/3})$ observations between the pole and a place with bounded $n\psi$. So the hypothesis fails exactly for some critical arms. Lemma D does not need blocks.
+
+### 5.3 Arms at a pole
+
+**Lemma E.** Let the arm be as in 5.2. For every $\kappa'>0$ there are $C,v_0,\Lambda$ such that for $0<v\le v_0$ and $\lambda=n\psi(v)\ge\Lambda$, with probability at least $1-C\lambda^{-1/3}\log\lambda$, all bins of near fits that contain $v$ in the interior have a split cost at $v$ of at most $\kappa'\lambda^{4/3}/(n^2v)$.
+
+*Proof.* Apply Lemma D with $y=v/2$. A bin $[l,r)$ of a near fit with $l<v<r$ has $r>2y$, so $l>0$. Here $n\psi(v/2)\ge\lambda/2$ for small $v$.
+
+*Left side.* Now $0<l<v$, and $f$ falls on $(0,v]$. If $v-l\le v/2$, then $nf\le3\lambda/v$ there, and $e_1^2/h_1\le\kappa''\lambda^{4/3}/v$ as in Lemma C. If $v-l>v/2$, then $\bar p_1$ is at least the mean of $nf$ over $[v/2,v)$, which is close to $2\lambda\log2/v$. By 5.2 (b) with $v$ in place of $y$, $\bar p_2\le\lambda/v$ (for $r\ge2v$ as there, and for $r<2v$ since $f$ falls). So we are in case (i) of Lemma C, and the cost is at most $2e_2^2/h_2$. The event $|e_1|\le p_1/6$ is as there.
+
+*Right side.* We need $e_2^2/h_2\le\kappa''\lambda^{4/3}/v$ for all $r>v$. For $h_2\le v$ this is as in Lemma C, since $nf\le\lambda/v$. For $2^jv\le h_2\le2^{j+1}v$ with $r\le x_1$ the expected count is at most $C\lambda2^{j/2}$, and by (4) the failure probabilities sum to at most $\sum_jC2^{-j/2}\lambda^{-1/3}/\kappa''$. For $r>x_1$ we have $h_2\ge x_1/2$ and expected count at most $n$. The failure probability is at most
+$$\frac{2A\,n\,v}{x_1\kappa''\lambda^{4/3}}=\frac{2A}{x_1\kappa''}\cdot\frac v{\psi(v)}\cdot\lambda^{-1/3}\le C\lambda^{-1/3}$$
+by (c). So the density beyond the arm does not matter, for every $v\le v_0$, and other poles there do no harm. $\square$
 
 ## 6. Proof of F1
 
 Take `ex s` with $s=5/4$, that is $f(x)=\frac14x^{-1}(\log x)^{-5/4}$ for $x\ge e$ and $0$ elsewhere. Let $\psi=xf$, a function of $u=\log x$. Lemma C applies, with $x_1=e$. For $v\to\infty$ and $n\psi(v)\to\infty$ the cells $[v,\sqrt2v]$ satisfy Theorem A, with $\varphi(s)\propto1/(1+(\sqrt2-1)s)$. By contradiction along sequences:
 
-**Lemma U.** For all $\varepsilon,\delta,K$ there are $\Lambda,v_0$ such that the conclusion of Theorem A holds for all $n$ and all cells with $v\ge v_0$ and $n\psi(v)\ge\Lambda$.
+**Lemma U.** For all $\varepsilon,\delta,K$ there are $\Lambda,v_0$ such that the conclusion of Theorem A holds, with probability at least $1-\delta$, for all $n$ and every single cell $[v,\sqrt2v]$ with $v\ge v_0$ and $n\psi(v)\ge\Lambda$.
 
 *Assembly.* Fix $K$ and $\omega>0$. Let $\lambda\ge\Lambda$ and $b\in(\lambda,2\lambda)$. Let $J_n$ be the set of places with $\lambda<n\psi<b$. In $u$ this is an interval of length $V_n\to\infty$, and $J_n$ moves to infinity. Divide it into cells and at most two rests. Let $w_j^*$ be as in Theorem A, and $A=\sum w_j^*=(1+o(1))\int_{J_n}(n\psi)^{2/3}du$. Let $D_k$ be the number of bins with $k$ observations and last observation in $J_n$, with $D_0$ for all occupied bins, and $p_0=1$.
 
@@ -152,6 +213,18 @@ By `Approx.example_law`, with probability at least $\frac34$ all near fits have 
 $$\big|\lambda^{1/3}\rho_k(\lambda)-\kappa p_k\big|\le\omega\qquad\text{for all }\lambda\ge\Lambda,\ 0\le k\le K.\qquad\square$$
 
 The limits are taken in the order $n\to\infty$, then $\lambda\to\infty$. This is allowed because $\Lambda$ does not depend on $n$.
+
+### 6.1 The contents law at index 3/2
+
+**Lemma U for all arms.** Let $f$ satisfy `Shape` and `LogShape`, and let $D$ be a domain. Let $e$ be a live arm with $p_*<\infty$, at infinity or at a pole, and let $t$ be $|x|$ or the distance to the pole. For all $\varepsilon,\delta,K$ there are $\Lambda,u_0$ such that for all $n$ and all $v$ with $|\log v|\ge u_0$ and $n\psi(v)\ge\Lambda$, the conclusion of Theorem A holds for the window $\{v\le t\le\sqrt2v\}$ with probability at least $1-\delta$.
+
+*Proof.* Otherwise there is a sequence of windows where it fails, with $|\log v_i|\to\infty$ and $n_i\psi(v_i)\to\infty$. Since $\psi$ is bounded, $n_i\to\infty$. By Lemma 2 of contents-critical.md, $f(a_i+w_is)/f(a_i)\to1/(1+cs)$ in $C^1$, where $c=\sqrt2-1$ if $x$ grows with $t$, and $c=1/\sqrt2-1$ otherwise. Moreover $\nu_i\asymp n_i\psi(v_i)$ and $w_i\asymp v_i$. Lemma C or Lemma E at $t=v_i$ and at $t=\sqrt2v_i$, or its mirror image, gives (C). The hypotheses hold: on a live arm $f$ falls away from the pole or towards infinity, $\psi$ falls towards the end, $\psi'/\psi\to0$ for $p_*<\infty$, and a side of a pole that is not live has bounded $f$ near the pole. This contradicts Theorem A. $\square$
+
+**Theorem F2 without (U).** In contents-critical.md, (U) is used in the proof of Lemma 4 there, and only for the cells of Lemma U: arms with $p_*<\infty$, far out, with $n\psi\ge\Lambda$. Lemma U gives the same bound there. So Theorem F2 holds for all densities with `Shape` and `LogShape`, index $3/2$ and $I(f)=\infty$, **with critical arms at infinity or at poles**, and (U) is not assumed. The same is true for section 7 and Lemma 7 there.
+
+**The form of (U).** (U), and `MovingWindowGoal` in Lean, are stated for every density $f$ and every window of the right shape. I do not prove this. Outside of the window $f$ is arbitrary there, and then I have no proof that long bins can be cut cheaply. The statement to use is Lemma U, with `Shape`, `LogShape` and a live arm in the hypotheses.
+
+The sum over cells needs no change. For each cell it uses one bad event of probability at most $\delta$ and Lemma T. The events of Lemmas C, D and E are parts of this bad event.
 
 ## 7. A shorter route to F1 alone
 
@@ -196,6 +269,8 @@ The limit in the last row is the estimate of $\kappa$ in [limit-constants.md](li
 
 **Cuts.** The identity (1) held in $10^6$ random cases up to rounding. For exact intensity $\lambda/x$ on $(0,\infty)$ I computed the bound $\sup2e_1^2/h_1+\sup2e_2^2/h_2$ of Lemma C, in units of $\lambda^{4/3}$. The median was 2.1, 1.09 and 0.59 for $\lambda=10^3,10^4,10^5$. So it tends to 0, slowly. The $\Lambda$ of the proof is very large.
 
+**Poles.** I tested the three events of Lemma D by simulation, for $\psi=u^{-3/2}$ on the right, $\log(1/y)=20$ and $100$, and four kinds of other sides: the same arm, nothing, $f=|x|^{-1/2}$ and $f$ constant. For $\lambda=100$ and $300$ samples each, the 99% quantiles of $|e_2|/p_2$ were at most $0.041$ (needed: $0.1$). Those of $e_3^2/h_3$ and $e_1^2/h_1$ were at most $2\cdot10^{-4}yP^2$ (needed: $0.01$ and $0.02$). For $\lambda=10$ and $\log(1/y)=20$ the first event can fail. The two gain inequalities held in $4\cdot10^5$ random configurations.
+
 ## 10. Plan for Lean
 
 The line counts are guesses.
@@ -206,7 +281,7 @@ The line counts are guesses.
 | 2 | Lemma C | `win_sup`, `side_err`, `mostly_empty` | 300 |
 | 3 | Lemma P, loss and law under a perturbation | `win_transfer` | 120 |
 | 4 | Lemma P, the window argument with explicit bounds | `unit_law`, `budget_tight`, `excess_of_near`, `first_knot`, `last_knot`, `NearD.between`, `unit_to_inside`; copy of `inside_law` | 230 |
-| 5 | Lemma T | as in contents-critical.md, section 11, rows 1 to 3 | 285 |
+| 5 | Lemma T | as in contents-critical.md, section 12, parts 1 to 3 | 285 |
 | 6 | Section 6 | `few_goal`, `Approx.example_law`, `exists_fit`, `fail_and`, `meet_markov`, `le_of_avg`, `ge_of_avg`; pattern of `Approx.large` | 260 |
 | 7 | Section 8 | `int_near`, `int_far`, `weight_pos`; pattern of `ProfileLawsNear` | 130 |
 | | **F1 and the continuity at 3/2, short route** | | **1,405** |
@@ -217,15 +292,25 @@ The line counts are guesses.
 | 12 | Step 5 | `inside_deviation`, `good_sample`, `near_budget`, `exists_completion` | 70 |
 | 13 | Theorem A from A1 | row 4 with A1 in place of `unit_law` | 80 |
 | | **Theorem A, in addition** | | **880** |
+| 14 | (4) for intervals with one fixed end and any density | `sup_stat`, `fixed_sample_max` (`LineUpper/Sup`), `tally_moments` | 50 |
+| 15 | Bounds (a), (b), (c) and the dyadic sums at a pole | `rpow_monotone`, `rpow_antitone`, `End.f_pt`, `exists_drop_lim` | 90 |
+| 16 | Lemma D | (1), `exists_replace`-type cuts, rows 14 and 15 | 200 |
+| 17 | Lemma E, given Lemma C | row 2 | 70 |
+| 18 | Lemma U for all arms | row 13, Lemma 2 of contents-critical.md | 60 |
+| | **Poles and Lemma U, in addition** | | **470** |
 
 If F2 is wanted anyway, prove Theorem A and use Lemma U in section 6. Then row 3 is not needed. Rows 1, 2 and 5 are common to both routes and can start now.
+
+Lemma U for all arms needs rows 1, 2, 4 and 8 to 18, without the tail lemma. This is $80+300+230+880+470=1960$ lines. The plan in contents-critical.md has 1,430 lines for the full `ContentsLaw`, given (U), with the tail lemma, F1 and the limit $p\uparrow3/2$. Together about 3,390 lines from what is in Lean now.
 
 **Points to watch.**
 
 - `good_sample`, `near_budget`, `dens_tube` and `dens_robust` have the form "for each density, for all large $n$". The proofs give bounds on $n$ that do not depend on the density, but the statements do not say so. The files would need a new statement, or the proofs must be repeated.
-- `win_sup` is stated for `Win`. Case (ii) of Lemma C needs (4) for intervals with an arbitrary density. For `ex` this case is simple, since $f=0$ to the left of $e$, and then $e_1$ does not depend on $l<e$.
+- `unit_to_inside` ends in `InsideLaw` with an absolute error. Rows 4 and 13 need the relative form of section 3.
+- `win_sup` is stated for `Win`. Case (ii) of Lemma C and Lemma D need (4) for intervals with an arbitrary density (row 14). For `ex` this case is simple, since $f=0$ to the left of $e$, and then $e_1$ does not depend on $l<e$.
 
 ## 11. What is open
 
-- Lemma C for a pole with mass on both sides (section 5). Until this is written, F2 is proved from these two notes for critical arms at infinity only.
+- This note needs a referee, above all Proposition A1 (the uniformity of the Lean lemmas in the density) and Lemmas C, D and E.
+- (U) in full generality, with an arbitrary density outside of the windows, is not proved (section 6.1). F1 and F2 do not need it.
 - F1 gives no rate. The numerics suggest that the convergence is slow.
