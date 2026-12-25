@@ -2,6 +2,7 @@ module
 
 public import TameBins.Defs
 public import BorelCounts.Renewal
+public import Mathlib.Topology.MetricSpace.HausdorffDistance
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
@@ -48,6 +49,19 @@ def ContentsLaw : Prop := ∃ π : ℝ≥0∞ → ℕ → ℝ,
   (∀ k, 1 ≤ k → ContinuousOn (fun p => π p k) (Ici 1)) ∧
   ∀ f D, Shape f → LogShape f → IsDomain f D → (∃ x, deriv f x ≠ 0) →
     ∀ ε : ℝ, 0 < ε → Likely f D fun _ c => ∑' k, |share c (k + 1) - π (index f) (k + 1)| ≤ ε
+
+/-- The probability of the places so far out that `n t f(t) ≤ 1`. Here `t` is the distance to the
+nearest pole, or to 0. -/
+def farMass (f : ℝ → ℝ) (n : ℕ) : ℝ :=
+  (law f).real {x | n * (Metric.infDist x (insert 0 (poles f)) * f x) ≤ 1}
+
+/-- **The heaviest tails and poles**: `ell f` has no finite moment of positive order. Then the number
+of bins is about `√e / 2` times the expected number of observations that are far out, and the
+contents follow the sparse law. -/
+def SparseLaw : Prop := ∀ f D, Shape f → LogShape f → IsDomain f D → index f = 1 →
+  ∀ ε : ℝ, 0 < ε → Likely f D fun n c =>
+    |(c.length : ℝ) / (n * farMass f n) - √(Real.exp 1) / 2| ≤ ε ∧
+    ∑' k, |share c (k + 1) - sparse (k + 1)| ≤ ε
 
 /-- The standard Rayleigh law, with density `x e^(-x²/2)` on `x > 0`. -/
 def rayleigh : Measure ℝ :=
