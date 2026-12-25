@@ -87,13 +87,15 @@ structure Shared (f : ℝ → ℝ) (X : Fin n → ℝ) (a b : ℝ) (K : List Kno
   step : K.IsChain fun p q => p.1 + a ≤ q.1 ∧ q.1 ≤ p.1 + b
   mem : ∀ s, IsOptimal f X s → ∀ z ∈ K, z ∈ s
 
-/-- **Part C.** If `f'` has no zero, then with high probability there are shared knots whose
-distances are at least of order `n^(-1/3)` and as short as we like. The bound of the probability is
-for the outer measure. -/
-def SharedKnots : Prop := ∀ (f f' f'' : ℝ → ℝ), Smooth2 f f' f'' →
-  (∀ x ∈ Icc (0 : ℝ) 1, f' x ≠ 0) → ∃ c : ℝ, 0 < c ∧ ∀ δ : ℝ, 0 < δ → ∀ k : ℕ, ∀ᶠ n : ℕ in atTop,
-    (sampleLaw f n).real {X | ¬ ∃ K, Shared f X (c * (n : ℝ) ^ (-(1/3) : ℝ)) δ K} ≤
-      ((n : ℝ) ^ k)⁻¹
+/-- `f` is strictly monotone on [0,1]. Its derivative may have zeros. -/
+def Monotonic (f : ℝ → ℝ) : Prop := StrictMonoOn f (Icc 0 1) ∨ StrictAntiOn f (Icc 0 1)
+
+/-- **Part C.** If `f` is strictly monotone, then with high probability there are shared knots whose
+distances lie between two constants, the larger one as small as we like. The bound of the
+probability is for the outer measure. -/
+def SharedKnots : Prop := ∀ (f f' f'' : ℝ → ℝ), Smooth2 f f' f'' → Monotonic f →
+  ∀ δ : ℝ, 0 < δ → ∃ a C c : ℝ, 0 < a ∧ 0 < c ∧ ∀ n : ℕ,
+    (sampleLaw f n).real {X | ¬ ∃ K, Shared f X a δ K} ≤ C * Real.exp (-(c * (n : ℝ) ^ (1/6 : ℝ)))
 
 /-- **Part D.** Two shared knots at a small distance, with enough observations between them. If `f`
 is strictly monotone there, all best histograms agree between them. -/
@@ -107,10 +109,10 @@ def Agreement : Prop := ∀ (f f' f'' : ℝ → ℝ), Smooth2 f f' f'' → ∃ �
 
 /-! ## The first goal -/
 
-/-- **Uniqueness.** If `f > 0` is twice continuously differentiable on [0,1] and `f'` has no zero,
-the best histogram is unique with a probability that tends to one faster than any power. -/
-def UniqueBest : Prop := ∀ (f f' f'' : ℝ → ℝ), Smooth2 f f' f'' → (∀ x ∈ Icc (0 : ℝ) 1, f' x ≠ 0) →
-  ∀ k : ℕ, ∀ᶠ n : ℕ in atTop,
-    (sampleLaw f n).real {X | ¬ ∃! s, IsOptimal f X s} ≤ ((n : ℝ) ^ k)⁻¹
+/-- **Uniqueness.** If `f > 0` is twice continuously differentiable and strictly monotone on [0,1],
+the best histogram is unique with a probability of at least `1 - C exp(-c n^(1/6))`. -/
+def UniqueBest : Prop := ∀ (f f' f'' : ℝ → ℝ), Smooth2 f f' f'' → Monotonic f →
+  ∃ C c : ℝ, 0 < c ∧ ∀ n : ℕ,
+    (sampleLaw f n).real {X | ¬ ∃! s, IsOptimal f X s} ≤ C * Real.exp (-(c * (n : ℝ) ^ (1/6 : ℝ)))
 
 end Rigid

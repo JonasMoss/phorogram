@@ -18,19 +18,17 @@ noncomputable section
 namespace Rigid
 open FreeCuts
 
-/-- A positive Lipschitz density on [0,1] with finitely many critical points of finite order. It is
-strictly monotone on each interval without a critical point inside. -/
+/-- A positive continuously differentiable density on [0,1] and a finite set `Z` of critical points
+of finite order. Between neighbouring points of `Z` it is strictly monotone. There `g'` may have more
+zeros, of any kind. -/
 structure Arcs (g : ℝ → ℝ) : Prop where
   pos : ∀ x ∈ Icc (0:ℝ) 1, 0 < g x
-  lip : ∃ S : ℝ, 0 < S ∧ ∀ x y, 0 ≤ x → x ≤ y → y ≤ 1 → |g y - g x| ≤ S*(y - x)
+  smooth : ∃ g' : ℝ → ℝ, ContinuousOn g' (Icc 0 1) ∧
+    ∀ x ∈ Icc (0:ℝ) 1, HasDerivWithinAt g (g' x) (Icc 0 1) x
   mass : (∫ x in (0:ℝ)..1, g x) = 1
   crit : ∃ Z : Finset ℝ, (∀ z ∈ Z, ∃ α, CritAt g z α) ∧
-    (∀ ϑ : ℝ, 0 < ϑ → ∃ κ Λ : ℝ, 0 < κ ∧ 1 ≤ Λ ∧ KinkedAt g κ Λ (off Z ϑ)) ∧
     ∀ a b, 0 ≤ a → a < b → b ≤ 1 → (∀ z ∈ Z, z ∉ Ioo a b) →
       StrictMonoOn g (Icc a b) ∨ StrictAntiOn g (Icc a b)
-
-theorem Arcs.bumpy {g : ℝ → ℝ} (h : Arcs g) : Bumpy g :=
-  ⟨h.pos, h.lip, h.mass, h.crit.imp fun _ h => ⟨h.1, h.2.1⟩⟩
 
 /-- Neighbouring cuts between which all best histograms agree: they are close, `g` is strictly
 monotone between them, and there are enough observations. -/
@@ -62,14 +60,10 @@ def FewHard : Prop := ∀ g : ℝ → ℝ, Continuous g → Arcs g → ∃ e : �
     (poissonSample (densLaw g) n).real
       {w | ¬ ∃ K, CutList g n w K ∧ hardCount g n δ w K ≤ Y w} ≤ ((n:ℝ)^q)⁻¹
 
-/-- `f'` has finitely many zeros in [0,1], and all have finite order. -/
-def FiniteOrder (f f' : ℝ → ℝ) : Prop := ∃ Z : Finset ℝ, (∀ z ∈ Z, ∃ α, CritAt f z α) ∧
-  ∀ x ∈ Icc (0:ℝ) 1, f' x = 0 → x ∈ Z
-
-/-- **The gap is small.** Let `f > 0` be twice continuously differentiable on [0,1], and let `f'`
-have finitely many zeros, all of finite order. Then the greatest and the least number of bins of
-the best histograms differ on average by at most `n^(1/2-ε)`. -/
-def SmallGap : Prop := ∀ f f' f'' : ℝ → ℝ, Smooth2 f f' f'' → FiniteOrder f f' →
+/-- **The gap is small.** Let `f > 0` be twice continuously differentiable on [0,1] with finitely many
+local extrema, all of finite order, and strictly monotone between them. Then the greatest and the
+least number of bins of the best histograms differ on average by at most `n^(1/2-ε)`. -/
+def SmallGap : Prop := ∀ f f' f'' : ℝ → ℝ, Smooth2 f f' f'' → Arcs f →
   ∃ ε : ℝ, 0 < ε ∧ ∀ᶠ n : ℕ in atTop,
     Integrable (fun X : Fin n → ℝ => (mMax f X : ℝ) - mMin f X) (FreeCuts.sampleLaw f n) ∧
     ∫ X, ((mMax f X : ℝ) - mMin f X) ∂FreeCuts.sampleLaw f n ≤ (n:ℝ)^(1/2 - ε : ℝ)

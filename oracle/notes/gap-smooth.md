@@ -101,5 +101,6 @@ Poisson model first. Fix an extremum $z$ with order $\alpha$. (Each $z$ has its 
 | Lemma A | `common_knots` |
 | Lemma B, with $c_0=\frac1{1000}$ | `rigidity` |
 | Lemma D | `agreement` |
-| Shared knots, Theorem 1 | in progress |
+| Shared knots, in the form of the proof of Theorem 1 | `shared_knots` |
+| **Theorem 1** | `unique_best` |
 | Theorem 2 | in progress |
