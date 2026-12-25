@@ -1,6 +1,6 @@
 # Uniqueness at the ends: only the bins next to a common knot matter
 
-*By an AI agent. A second AI agent read sections 1 to 4 and found no error, and another one found the same proof on its own for $f(x)=2x$, where it is in Lean (`equal_edge`, `same_bin` in `oracle/lean/LinearZero`). The general theorems are not in Lean yet. "Lemma H" is a lemma of an earlier version of [unique.md](unique.md): for $f(x)=sx$, two different stationary chains with free starts and the same last knot are never both best. It is a special case of Lemma 1, and is no longer stated there.*
+*By an AI agent. A second AI agent read sections 1 to 4 and found no error, and another one found the same proof on its own for $f(x)=2x$, where it is in Lean (`equal_edge`, `same_bin` in `oracle/lean/LinearZero`). Lemmas 1 and 2 and the consequence for large $n$ (Theorem C) are in Lean too. "Lemma H" is a lemma of an earlier version of [unique.md](unique.md): for $f(x)=sx$, two different stationary chains with free starts and the same last knot are never both best. It is a special case of Lemma 1, and is no longer stated there.*
 
 **In one sentence.** If two best histograms have a common knot at an observation $T$, then almost surely they are equal on the whole side of $T$ on which $f$ goes down to an end, for every sample size and for every zero or tail (powers, exponential, normal, power tails, no condition on the shape), so that among the ends only poles remain open.
 
@@ -15,6 +15,10 @@ Notation as in [unique.md](unique.md) = [U]. $A_P$ is the polygon of $P$, $H=A_P
 > **Theorem A (ends).** Let $f$ be continuous, and strictly increasing on $(\alpha,\beta)$, where $\alpha\ge-\infty$ is the left end of the support. For every $n$, almost surely: if two best histograms have a common knot, with the same count, at an observation $T\in(\alpha,\beta)$, then they have the same knots to the left of $T$. For decreasing $f$ the same holds to the right of $T$.
 
 > **Theorem B (inside).** Let $f$ be a continuous density. For every $n$, almost surely: if two best histograms have a common knot, with the same count, at an observation, and if $H>2\operatorname{osc}_Bf$ in every bin $B$ of both, then they are the same function. If $f$ is also strictly monotone between finitely many turning points, they differ at most by free cuts in bins with a turning point.
+
+> **Theorem C (large $n$, in Lean).** Let $f$ be a tame density with the support $D$, an interval, a half-line or the line. Let $f$ be continuous on $D$, positive inside of $D$, and constant on no interval. Then $\Pr(m^-=m^+)\to1$.
+
+This is `oneNumber` in [OneCount/Main.lean](../lean/OneCount/Main.lean). Here *tame* is the class `Shape`: finitely many pieces on which $f$ is $C^2$, strictly monotone, and convex or concave, and an order of decay at the ends that has a limit. It covers the normal, logistic, Cauchy, Laplace and exponential densities, and all Beta$(a,b)$ with $a,b\ge1$, not both $1$. Kinks are allowed. The proof is: a shared knot at an observation on both sides of each turning point, Theorem A towards the ends, Lemma 1 between the turning points, where all bins are high, and Lemma F of [U] in its local version against free cuts. It counts bins and does not compare lists, since best histograms can still differ by empty bins at the ends.
 
 No equality of losses is used in Lemma 1. Theorem A has no condition such as convex, concave or log-concave. Lemma H of [U] has the same assumptions as Lemma 1 and more. There $f(x)=sx$, and $E=2sA$ gives $E_P(T)=E_Q(T)=2sA(T)>0$ for free. So Lemma H is a special case, and only the last bins matter in it.
 

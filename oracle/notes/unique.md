@@ -76,7 +76,7 @@ So on the straight path from $(l,r)$ to $(l',r')$ $\varphi$ increases at each of
 
 **The null set.** There are finitely many cases: the counts, the observations at the knots, the bin, and the count of the free cut. The set $S$ of the samples of one case contains no two samples with $X_i<X_i'$ for all $i$. So $S$ is a part of the boundary of $\{x:\ x_i\ge y_i\text{ for all }i\text{, for some }y\in S\}$. The boundary of a set that is closed upwards has measure $0$. (In Lean: `IsUpperSet.null_frontier`. $S$ need not be measurable.) $\square$
 
-*Remark (local version).* It is enough that $H>4\operatorname{osc}f$ in the bins between two knots $u<v$ of $R$ at observations, with the free cut in one of these bins. Exchange only the knots between them. As $u<u'$ and $v<v'$, the parts outside do not notice it: $\min(u,u')=u$ and $\max(u,u')=u'$, and the same for $v$. The rest of the proof is unchanged. This is used in section 6.
+*Remark (local version).* It is enough that $H>4\operatorname{osc}f$ in the bins between two knots $u<v$ of $R$ at observations, with the free cut in one of these bins. Exchange only the knots between them. As $u<u'$ and $v<v'$, the parts outside do not notice it: $\min(u,u')=u$ and $\max(u,u')=u'$, and the same for $v$. The rest of the proof is unchanged. This is used in section 6. In Lean it is `free_null` in `OneCount/Free`, with a shorter proof that all knots move: take the first knot between $u$ and $v$ that does not move to the right. As nothing crosses, it is at the same place $x$ in both lists. As $X_i<X_i'$ for all $i$, its count allows it to move to the left for $X$ and to the right for $X'$. So $E(x-)\ge E(x+)$ in the smaller list, and $E(x-)\le E(x+)$ in the larger one. But its left neighbour moves, so $E(x-)$ grows strictly from the smaller to the larger list, and $E(x+)$ does not grow. This is a contradiction.
 
 **In words.** If all observations move to the right, all knots move to the right. This moves both ends of the bin, and both raise $\varphi$. So the balance is destroyed at once. *Symmetry of $f$ does not matter.* It helps only if the whole histogram has no knot at an observation. This is the case of the simulations: for $n=2,4,8$ the numbers $0.44$, $0.10$, $0.03$ for $6x(1-x)$ come from histograms in which all knots are free.
 
@@ -140,7 +140,7 @@ So ties are possible for a strictly monotone analytic density at every fixed $n$
 | Case | State |
 |---|---|
 | Positive $C^2$ on $[0,1]$ | One function: proved, any $f$ (Lean). One list of knots: proved for finitely many turning points (Lean) |
-| Zeros and tails of any kind | Unique with probability $\to1$: [unique-ends.md](unique-ends.md), section 4, on paper. This covers the normal, the exponential and Beta$(a,b)$ with $a,b\ge1$, not both $1$ |
+| Zeros at the ends, and tails of any kind | $\Pr(m^-=m^+)\to1$ (Lean): [unique-ends.md](unique-ends.md), Theorem C. This covers the normal, the exponential and Beta$(a,b)$ with $a,b\ge1$, not both $1$ |
 | $2x$ and $2(1-x)$ | Unique almost surely at every $n$ (Theorem 4, Lean) |
 | Poles, so Beta$(a,b)$ with $a<1$ or $b<1$ | $m^+-m^-$ is tight for order not $1$ (Theorem 3). Uniqueness is open, with a conjecture in [unique-ends.md](unique-ends.md), section 7 |
 | A jump inside, or a zero inside | Open |
