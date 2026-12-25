@@ -75,3 +75,14 @@ open TameBins
 #check (assembly_goal : AssemblyGoal)
 #print axioms exhaust_goal
 #print axioms assembly_goal
+
+/-! The count law and its version for tame densities. -/
+
+#check (few_goal : FewGoal)
+#check (flat_goal : FlatGoal)
+#check (count_law : CountLaw)
+#check @tame_count_law
+#print axioms few_goal
+#print axioms flat_goal
+#print axioms count_law
+#print axioms tame_count_law

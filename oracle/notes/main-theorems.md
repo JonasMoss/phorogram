@@ -21,7 +21,7 @@ For tame densities nothing else is needed for the count and the contents. *Tame*
 >
 > If $I(f)=\int(f|f'|)^{1/3}<\infty$, then $m\sim\kappa I(f)n^{2/3}$ almost surely.
 
-This finiteness holds for $p>\frac32$, so for every tame density with a moment of $\ell(X)$ of order above $\frac12$. If $I(f)=\infty$, the note has the first order of $m$ too. For $p=1$ it is $\frac{\sqrt e}2$ times the expected number of observations so far out that they are isolated. (On paper and refereed, [contents-tame.md](contents-tame.md).)
+This finiteness holds for $p>\frac32$, so for every tame density with a moment of $\ell(X)$ of order above $\frac12$. If $I(f)=\infty$, the note has the first order of $m$ too. For $p=1$ it is $\frac{\sqrt e}2$ times the expected number of observations so far out that they are isolated. (On paper and refereed, [contents-tame.md](contents-tame.md). In Lean: the count and the Borel law for $I(f)<\infty$, in probability, `tame_count_law`.)
 
 ## 2. The data can do the same
 
