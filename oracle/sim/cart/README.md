@@ -9,7 +9,7 @@ g++ -O3 -march=native -std=c++17 samples.cpp -o samples
 ./samples 0 10000 200 5 5                                 # f=2x, n=10^4, 200 samples, seed 5, at least 5 observations in a bin
 ```
 
-`theory.cpp` and `critical.py` are separate code for the numbers in [the note with the proofs](../../notes/grow-and-prune.md).
+`selection.cpp` is for the table in [why trees fail when they choose cuts from the data](../../notes/why-cart-fails.md). `theory.cpp` and `critical.py` are separate code for the numbers in [the note with the proofs](../../notes/grow-and-prune.md).
 
 `model.csv` and `samples.csv` have everything. Rows with the same mesh and $L$ in one job use the same paths. All methods are explained at the top of the two files.
 

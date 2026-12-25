@@ -37,7 +37,7 @@ For a fixed bin $\sup_pG=\infty$ almost surely, by the law of the iterated logar
 
 *Proof.* The chosen candidate has $|\sqrt a-Z|\ge\max_j|Z_j|-\frac{l^{3/2}}4$. As $\sup_p|Z_p|=\infty$ and $p\mapsto Z_p$ is continuous inside, $\max_j|Z_j|\to\infty$ in probability, and so does $|Z|$ at the chosen cut. A pruning that contains the root cut has noise at least $Z^2$. So with probability tending to one the best pruning is the root alone. The cost is at most $c(I)$, so the means converge. $\square$
 
-This is the known preference of CART for cuts near the ends, and here not even a pruning with $f$ known repairs it. The growth is like $\log\log M$, so it is not visible for ordinary $M$. It suggests $C_M^{\rm prune}\to\infty$, of order $(\log\log M)^{2/3}$, which is not proved: the limits in $l$ and $M$ are not interchanged.
+This is the known preference of CART for cuts near the ends, and here not even a pruning with $f$ known repairs it. The growth is like $\log\log M$, so it is not visible for ordinary $M$. So the limits in $l$ and $M$ are not interchanged here. That $C_M^{\rm prune}\ge c(\log\log M)^{2/3}\to\infty$ is proved in [a later note](why-cart-fails.md).
 
 The alternative is to allow all fractions in $[\eta,1-\eta]$. Then the best pruning has bounded cost per length: prune at the first length at most one, so that the bias is at most $\frac1{12}$ and the noise per length is bounded by oscillations of $W$ over intervals with length in $[\eta,1]$. But long bins are cut close to the middle, so a cycle in $\log l$ is possible, as for [plain greedy splitting](greedy-risk.md). A finite $M$ removes the cycle, and we use that.
 
@@ -205,7 +205,7 @@ $$\lim_{A\to\infty}\limsup_{n\to\infty}\bigl|m^2E\,L-C_M^{\rm prune}J(f)\bigr|=0
 
 **Open.**
 
-* A proof that $C_M^{\rm prune}>0.825$, or that it tends to infinity with $M$.
+* A proof that $C_M^{\rm prune}>0.825$ for ordinary $M$. For very large $M$ it follows from [the later note](why-cart-fails.md).
 * (b) from one bin. With the empirical gain the errors at long bins are larger than for known $f$ (Lemma 1), and for densities with bumps the best pruning can skip bad first cuts, which early stopping cannot.
 * The price rule for samples. The price has to be scaled with the height of the bin.
 * All cuts with fractions in $[\eta,1-\eta]$, and a strict inequality there. Lemma 2 needs candidates that do not depend on the data.

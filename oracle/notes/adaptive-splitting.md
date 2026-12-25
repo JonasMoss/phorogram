@@ -10,7 +10,7 @@ A histogram is built by splitting: start with one bin, cut it or stop, and go on
 2. **If $f$ is known, greedy splitting is nearly good enough.** Its constant is about 0.29. Its one weakness is that it can stop too early, in a large bin where no single cut helps.
 3. **If only the data are known, the natural greedy tree is the taut string,** at least between the peaks and dips. Cut where the data are furthest below the chord, until nothing is below. The constant is 0.664, three times the best.
 4. **The factor three cannot be won back by more cuts.** Where $f$ is monotone, no cut inside a bin of the string lowers the loss, even with knowledge of $f$. The string cuts where the noise is extreme. The best cuts are where the noise has nearly the same level.
-   **Growing a large tree and pruning it, as in CART, does not help either.** If the cuts are chosen by the largest gain, even the best pruning, with $f$ known, has 0.85 to 1.3 in simulations. That is worse than equal bins.
+   **Growing a large tree and pruning it, as in CART, does not help either.** If the cuts are chosen by the largest gain, even the best pruning, with $f$ known, has 0.85 to 1.3 in simulations. That is worse than equal bins. There is one reason for both sides: with known $f$ a greedy cut maximizes $a-Z^2$, signal minus noise, and avoids noise. From the data it maximizes $(\sqrt a-Z)^2$ and looks for noise. With more possible cuts the first loss stays bounded and the second tends to infinity, whatever the pruning ([note](why-cart-fails.md)).
 5. **The data do contain what is needed.** Average the slope of the string over $k$ of its own bins, forget its cuts, and fit the best histogram to the result. For a slowly growing $k$ this has the best constant, 0.22. A rule of this kind with an explicit $k$ is verified in [Lean](../lean/StringSlope.lean).
 6. **So finding the cuts is not the hard part. Knowing the slope of $f$ is,** and that takes an average over many bins. For the samples we tried, a kernel estimate does this averaging as well or better than the string alone in nearly all cases.
 
@@ -85,6 +85,7 @@ In the local model, testing is worse: the best values found are about 1.2 to 1.7
 | **The string has $C\approx0.664$** for every piecewise monotone $f\in H^1$ ([note](taut-string-limit.md)). | Lean, the number is numerical |
 | **No extra cut helps** where $f$ is monotone and the string has the same direction ([note](raw-trees.md)). At peaks and dips it can. | refereed |
 | **Pruning cannot rescue a tree.** With $M$ random candidates in each bin, the best pruning with $f$ known has one constant, which is strictly above 0.220 for every $M$. This holds however the tree is grown ([note](grow-and-prune.md)). | draft |
+| **Why the data tree fails.** With $M$ candidates in each bin, or all cuts with a least length $1/M$, the data tree costs at least $c(\log\log M)^{2/3}$ in the local model, for every pruning, even with $f$ and the noise known. Greedy splitting with known $f$ costs at most $C$ for all $M\ge2$ ([note](why-cart-fails.md)). $c$ is tiny, so this gives the reason and not the size. | draft |
 | **A price per bin** has to be higher for pruning a large tree than for stopping early. For $M=1$ the usual price 2 gives infinite mean loss if the tree is grown without limit. Pruning at a price keeps every cut that stopping early makes ([note](grow-and-prune.md)). | draft |
 | **Gains are not enough.** For $M=1$ no pruning rule that sees only the gains and the lengths comes near the best pruning, because a gain does not show the sign of the signal ([note](grow-and-prune.md)). | draft |
 | **The more choice, the worse.** For the best pruning: midpoint 0.73, 4 candidates 0.87, 16 candidates 0.95, all cuts 1.30 and growing as the mesh gets finer ([simulation](../sim/cart/README.md)). | simulation |
@@ -110,7 +111,7 @@ What this looks like for real sample sizes, at $n=10^5$:
 
 ## Open
 
-* Trees by the largest gain: a proof that the best pruning is worse than equal bins, and that it gets worse without limit as the number of candidates grows.
+* Trees by the largest gain: a proof that the best pruning is worse than equal bins for an ordinary number of candidates, and the same for samples from one bin.
 * Is the constant of plain greedy splitting really constant? This is now the question for curved densities too.
 * $M$ growing with $n$, for samples, and the conditions that $M=2,3,4$ need for densities with bumps.
 * Why does the shortcut for $k$ work, and does its $k$ tend to infinity?
