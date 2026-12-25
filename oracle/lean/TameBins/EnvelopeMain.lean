@@ -59,7 +59,8 @@ theorem envelopeNear : EnvelopeNear := by
         _ ≤ |hi| * 1 := by gcongr
         _ = _ := mul_one _
     refine ⟨_, (hcount f lo Λ hbd hf hd n x z hx hxz hz h3).weaken fun q => ?_,
-      ae_of_all _ fun w a c h4 _ h6 P hP => Nat.cast_le.mpr (card_window hP.part h4 h6 w)⟩
+      ae_of_all _ fun w a c h4 _ h6 P hP =>
+        Nat.cast_le.mpr (card_window hP.part h4 h6 Ico_subset_Icc_self w)⟩
     have h4 : C q*(n*ℓ + size T ℓ ^ q) ≤ (C q + A q + L q)*(n*ℓ + size T ℓ ^ q) := by
       have := hA q; have := hL0 q
       gcongr; linarith

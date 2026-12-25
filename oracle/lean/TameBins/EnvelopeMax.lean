@@ -114,8 +114,8 @@ theorem poisson_pow {μ : ℝ} (hμ : 0 ≤ μ) : ∃ A : ℕ → ℝ, (∀ q, 0
   exact ⟨h1.1, mul_le_mul_of_nonneg_left (key q).2 r.coe_nonneg⟩
 
 /-- The number of occupied bins is at most the number of observations. -/
-theorem card_window {a c x z : ℝ} {P : Bins} (hP : PartOn a c P) (hxa : x ≤ a) (hcz : c ≤ z)
-    (w : Batch) : (occ w P).card ≤ countIn (Icc x z) w := by
+theorem card_window {a c x z : ℝ} {P : Bins} {S : Set ℝ} (hP : PartOn a c P) (hxa : x ≤ a)
+    (hcz : c ≤ z) (hS : Ico x z ⊆ S) (w : Batch) : (occ w P).card ≤ countIn S w := by
   classical
   rw [countIn_eq]
   refine Finset.card_le_card_of_forall_subsingleton (fun e i => w.2 i ∈ Ico e.1 e.2)
@@ -123,41 +123,50 @@ theorem card_window {a c x z : ℝ} {P : Bins} (hP : PartOn a c P) (hxa : x ≤ 
   · obtain ⟨he, h1⟩ := Finset.mem_filter.mp he
     obtain ⟨i, hi⟩ := countIn_pos.mp h1
     have h2 := hP.proper e he
-    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hxa.trans (h2.1.trans hi.1),
-      hi.2.le.trans (h2.2.2.trans hcz)⟩, hi⟩
+    exact ⟨i, Finset.mem_filter.mpr ⟨Finset.mem_univ i, hS ⟨hxa.trans (h2.1.trans hi.1),
+      hi.2.trans_le (h2.2.2.trans hcz)⟩⟩, hi⟩
   · rcases hP.sep e (Finset.mem_filter.mp he.1).1 d (Finset.mem_filter.mp hd.1).1 with h | h | h
     · exact h
     · exact (he.2.2.not_ge (h.trans hd.2.1)).elim
     · exact (hd.2.2.not_ge (h.trans he.2.1)).elim
 
-/-- **The number of observations in a window** with at most μ expected ones. -/
-theorem count_window {hi μ : ℝ} (hμ : 0 ≤ μ) : ∃ A : ℕ → ℝ, (∀ q, 0 ≤ A q) ∧
-    ∀ (f : ℝ → ℝ) (lo Λ : ℝ), Bounds f lo hi Λ → Continuous f → H1Density f → ∀ (n : ℕ) (x z : ℝ),
-      0 ≤ x → x ≤ z → z ≤ 1 → n*(hi*(z-x)) ≤ μ →
-      Moments (poissonSample (densLaw f) n) (fun w => (countIn (Icc x z) w : ℝ))
-        fun q => if q = 0 then 1 else n*(hi*(z-x)) * A (q-1) := by
+/-- **The number of observations in a set** with at most μ expected ones. -/
+theorem count_moments {μ : ℝ} (hμ : 0 ≤ μ) : ∃ A : ℕ → ℝ, (∀ q, 0 ≤ A q) ∧
+    ∀ (ν : Measure ℝ) [IsProbabilityMeasure ν] (S : Set ℝ) (n : ℕ) (r : ℝ), MeasurableSet S →
+      n * ν.real S ≤ r → r ≤ μ → Moments (poissonSample ν n) (fun w => (countIn S w : ℝ))
+        fun q => if q = 0 then 1 else r * A (q-1) := by
   obtain ⟨A, hA, h⟩ := poisson_pow hμ
-  refine ⟨A, hA, fun f lo Λ hb hf hd n x z hx hxz hz hn => ?_⟩
-  have := hd.prob
-  have hm := measurable_countIn (S := Icc x z) measurableSet_Icc
-  have hlaw : (poissonSample (densLaw f) n).map (countIn (Icc x z)) =
-      poissonMeasure (rate (densLaw f) n (Icc x z)) := countIn_law _ n measurableSet_Icc
-  have hr : (rate (densLaw f) n (Icc x z) : ℝ) ≤ n*(hi*(z-x)) := by
-    rw [rate_coe, measureReal_congr Ico_ae_eq_Icc.symm, densLaw_mass hd hx hxz hz]
-    gcongr; exact (hb.mass hf hx hxz hz).2
+  refine ⟨A, hA, fun ν _ S n r hS hr hrμ => ?_⟩
+  have hm := measurable_countIn hS
+  have hlaw : (poissonSample ν n).map (countIn S) = poissonMeasure (rate ν n S) :=
+    countIn_law _ n hS
+  have hr' : (rate ν n S : ℝ) ≤ r := by rwa [rate_coe]
   refine .of_le ((measurable_of_countable (fun k : ℕ => (k:ℝ))).comp hm)
     (fun w => Nat.cast_nonneg _) fun q => ?_
   rcases q with _ | q
   · exact ⟨fun _ => 1, integrable_const _, fun w => by simp, by simp⟩
-  obtain ⟨h1, h2⟩ := h _ (hr.trans hn) q
+  obtain ⟨h1, h2⟩ := h _ (hr'.trans hrμ) q
   rw [← hlaw] at h1
-  have h3 := integral_map (φ := countIn (Icc x z)) (μ := poissonSample (densLaw f) n)
+  have h3 := integral_map (φ := countIn S) (μ := poissonSample ν n)
     hm.aemeasurable h1.aestronglyMeasurable
   rw [hlaw] at h3
   refine ⟨_, h1.comp_measurable hm, fun w => le_rfl, ?_⟩
   simp only [Function.comp_apply, Nat.add_eq_zero_iff, one_ne_zero, and_false, ite_false,
     add_tsub_cancel_right]
   rw [← h3]
-  exact h2.trans (mul_le_mul_of_nonneg_right hr (hA q))
+  exact h2.trans (mul_le_mul_of_nonneg_right hr' (hA q))
+
+/-- **The number of observations in a window** of the unit interval. -/
+theorem count_window {hi μ : ℝ} (hμ : 0 ≤ μ) : ∃ A : ℕ → ℝ, (∀ q, 0 ≤ A q) ∧
+    ∀ (f : ℝ → ℝ) (lo Λ : ℝ), Bounds f lo hi Λ → Continuous f → H1Density f → ∀ (n : ℕ) (x z : ℝ),
+      0 ≤ x → x ≤ z → z ≤ 1 → n*(hi*(z-x)) ≤ μ →
+      Moments (poissonSample (densLaw f) n) (fun w => (countIn (Icc x z) w : ℝ))
+        fun q => if q = 0 then 1 else n*(hi*(z-x)) * A (q-1) := by
+  obtain ⟨A, hA, h⟩ := count_moments hμ
+  refine ⟨A, hA, fun f lo Λ hb hf hd n x z hx hxz hz hn => ?_⟩
+  have := hd.prob
+  refine h _ _ n _ measurableSet_Icc ?_ hn
+  rw [measureReal_congr Ico_ae_eq_Icc.symm, densLaw_mass hd hx hxz hz]
+  gcongr; exact (hb.mass hf hx hxz hz).2
 
 end TameBins.Envelope

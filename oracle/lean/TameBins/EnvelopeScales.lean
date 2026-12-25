@@ -72,7 +72,8 @@ theorem one_scale (hi Λ : ℝ) {lo ε κ : ℝ} (hlo : 0 < lo) (hε : 0 ≤ ε)
         _ ≤ 2*|hi| * 1 := by gcongr
         _ = _ := mul_one _
     refine ⟨_, (hc f lo Λ hb hf hd n x z hx (by linarith) hz h2).weaken fun q => ?_,
-      ae_of_all _ fun w a c h4 _ h6 _ P hP => Nat.cast_le.mpr (card_window hP.part h4 h6 w)⟩
+      ae_of_all _ fun w a c h4 _ h6 _ P hP =>
+        Nat.cast_le.mpr (card_window hP.part h4 h6 Ico_subset_Icc_self w)⟩
     have h3 : √(2*(n*δ))^q * C q ≤ √(2*(n*δ))^q * (S q + C q) := by
       gcongr; exact le_add_of_nonneg_left (abs_nonneg _)
     refine le_trans ?_ h3
