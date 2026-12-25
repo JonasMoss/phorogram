@@ -424,3 +424,18 @@ A false endpoint convention, replacing the simultaneous event by one event per c
 * **Tilt.** For almost every uniform sample and all small $\kappa>0$, all optimal histograms for $1+\kappa(2x-1)$ have the same number of bins, the greatest number for the uniform density (`tilt_unambiguous`, `uniform_ambiguous`).
 
 *Limits.* The second row bounds free cuts in one histogram. It bounds $m^+-m^-$ only if all optimal partitions draw the same histogram (`mMax_le_mMin_add_card`). The density in the third row is zero on some intervals. A smooth density that is constant on no interval is Theorem 8 of [free-cuts.md](notes/free-cuts.md), which is a written proof.
+
+**When is the best histogram unique?** (`oracle/lean/Rigid`, check with `lake env lean oracle/lean/RigidCheck.lean`). Note: [gap-smooth.md](notes/gap-smooth.md). Let $f$ be a density on $[0,1]$, positive and $C^2$ there.
+
+| Density | Result | Theorem |
+|---|---|---|
+| Strictly monotone | The best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$ | `unique_best` |
+| Finitely many local extrema of finite order, strictly monotone between them | $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$ | `small_gap` |
+| $f''\ne0$ wherever $f'=0$ | the same | `gap_of_second_deriv` |
+| Not constant, and equal on $[0,1]$ to a function that is analytic near $[0,1]$ | the same | `gap_of_analytic` |
+
+* **Common knots.** Almost surely, a knot with nonzero force in one best histogram belongs to all of them (`common_knots`).
+* **Rigidity.** On a short interval with $f$ strictly monotone there is at most one best partition with stationary inner knots (`rigidity`). This has no probability in it.
+* **Agreement.** So all best histograms agree between two nearby common knots (`agreement`).
+
+**Tame densities: definitions and goals** (`oracle/lean/TameBins`, check with `lake env lean oracle/lean/TameBinsCheck.lean`). Plan: [tame-lean-plan.md](notes/tame-lean-plan.md). One definition of the best histograms for every closed interval that contains the support, also for unbounded $f$. They exist (`best_nonempty`), $m^\pm$ are measurable (`aemeasurable_least`, `aemeasurable_greatest`), and the definition agrees with those of the other libraries on $[0,1]$ and on the line (`least_unit`, `counts_half`, `least_line`). [Goals](lean/TameBins/Goals.lean) states the count law, the contents law, the normal limit and the gap law. **These four are not proved in Lean.** The class of densities contains the normal, Cauchy, exponential and uniform densities, a density with a pole and two with very heavy tails, and it does not contain $\frac{2+\sin x}{2\pi(1+x^2)}$.

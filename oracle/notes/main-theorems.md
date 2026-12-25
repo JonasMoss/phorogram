@@ -81,6 +81,12 @@ Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins o
 
 So a monotone density has none, and a Beta density has at most one unless it is uniform. The reason is a balance: at a free cut $f$ has the same mean over the two bins, for every density $f$. (`at_most_one_free_cut_per_turning_point`, `beta_at_most_one_free_cut`, `balance`)
 
+> **A strictly monotone density has one best histogram.** Let $f$ on $[0,1]$ be positive, $C^2$ and strictly monotone. Then the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$.
+
+> **Ambiguity comes from peaks and valleys.** Let $f$ on $[0,1]$ be positive and $C^2$, with finitely many local extrema of finite order, and strictly monotone between them. Then $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$.
+
+The second one covers every positive analytic density that is not uniform. The reason for both: between two nearby edges that all best histograms share, a monotone piece of $f$ leaves only one choice. (`unique_best`, `small_gap`, `gap_of_analytic`, [gap-smooth.md](gap-smooth.md))
+
 > **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
 
 On paper the last statement holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval. So smooth is not enough, and analytic is.

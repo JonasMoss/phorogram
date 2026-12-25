@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan. Stage 0 is done (`oracle/lean/TameBins`), stage 3 is in progress (`oracle/lean/Rigid`), the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stage 0 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
@@ -50,7 +50,7 @@ What stays outside Lean, and is quoted from the literature in the text:
 | 0 | Class of layer 1, loss $\int H^2-2\int Hf$, counts and their measurability, all final statements | | 2 to 3 | low |
 | 1 | **Tame implies the class of layer 1** | 0 | 3 to 5 | low |
 | 2 | **Count and Borel law for tame $f$ with $I(f)<\infty$**, in probability | 0 | 5 to 8 | low |
-| 3 | **Uniqueness, and $m^+-m^-=o(\sqrt n)$**, for smooth positive $f$ on $[0,1]$ | | 4 to 6 | medium |
+| 3 | **Uniqueness, and $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$**, for smooth positive $f$ on $[0,1]$ (done) | | 4 to 6 | medium |
 | 4 | **The sparse law, $p=1$** | 0 | 7 to 10 | medium |
 | 5 | The laws $\pi^{(p)}$ for $1<p<\frac32$ | 4 | 6 to 9 | medium |
 | 6 | Forced knots in every tame piece: critical points and zeros of any order, infinite ends, poles | 0 | 12 to 18 | high |

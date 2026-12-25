@@ -1,6 +1,6 @@
 # Unique best histograms, and the gap for smooth positive densities
 
-*By an AI agent. The first version was [refereed](../reviews/gap-smooth-referee.md) by a second agent. It found a gap and an error in section 5, and stronger theorems. This version has the repairs and the stronger theorems. Section 6 says what is in Lean.*
+*By an AI agent. The first version was [refereed](../reviews/gap-smooth-referee.md) by a second agent. It found a gap and an error in section 5, and stronger theorems. This version has the repairs and the stronger theorems. Both theorems are in Lean, see section 6.*
 
 A shorter proof of a special case of [count-gap.md](count-gap.md) = [CG], built from what is already in Lean. It gives more than [CG] there: no convexity, and a power of $n$. It does not treat flat pieces, zeros, poles or infinite ends.
 
@@ -103,4 +103,9 @@ Poisson model first. Fix an extremum $z$ with order $\alpha$. (Each $z$ has its 
 | Lemma D | `agreement` |
 | Shared knots, in the form of the proof of Theorem 1 | `shared_knots` |
 | **Theorem 1** | `unique_best` |
-| Theorem 2 | in progress |
+| Section 5, steps 1 and 3 (Poisson model) | `few_hard` |
+| **Theorem 2**, with some $\varepsilon>0$ | `small_gap` |
+| Special case: $f''\ne0$ wherever $f'=0$ | `gap_of_second_deriv` |
+| Special case: $f>0$ not constant, and equal on $[0,1]$ to a function that is analytic near $[0,1]$ | `gap_of_analytic` |
+
+Check with `lake env lean oracle/lean/RigidCheck.lean`. All use the three standard axioms only. Not in Lean: which $\varepsilon$ are allowed (section 1).

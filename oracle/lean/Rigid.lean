@@ -9,3 +9,5 @@ public import Rigid.Unique
 public import Rigid.Main
 public import Rigid.GapExamples
 public import Rigid.GapMean
+public import Rigid.HardFinal
+public import Rigid.GapMain
