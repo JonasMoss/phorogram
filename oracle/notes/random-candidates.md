@@ -24,7 +24,7 @@ $$\lim_{M\to\infty}C_M^{\rm gr}=\int_0^1P(s)\,ds.$$
 
 So a little randomness gives greedy splitting a single constant. It also shows where the possible cycle of plain greedy comes from. A long bin is cut almost exactly in the middle, so the lengths remember $\log_2l$. With $M$ candidates each cut lowers $\log l$ by $\log2$ plus a random error of order $1/M$, and after many cuts the phase is uniform.
 
-All statements are about the Brownian model with slope one. The step to samples has not been written.
+All statements are about the Brownian model with slope one. For samples see [the sequel](random-candidates-samples.md).
 
 ## 2. Greedy splitting stops
 
@@ -165,4 +165,4 @@ because $P$ has period one. $\square$
 * **A bound.** Summing the best decision at each node separately gives $\frac32E(\frac{pq}4)^{1/3}/\mu_1=1.002$. This is a lower bound for trees that do not use the noise.
 * A [separate program](../sim/candidates/check_independent.py) for $M=1$ gives 0.897 (0.002) for the best tree at length 32, against 0.897 (0.001) here.
 
-**Open.** The rate in $M$, the best tree for $M\ge2$ (the number of candidate trees grows too fast for this program), and the step to samples.
+**Open.** The rate in $M$, and the best tree for $M\ge2$ (the number of candidate trees grows too fast for this program).
