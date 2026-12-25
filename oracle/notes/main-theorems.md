@@ -58,10 +58,10 @@ Here $m$ is the least or the greatest number of occupied bins among histograms w
 
 Several histograms can have the same least loss.
 
-> **To first order only flat parts make the number ambiguous.** Let $f$ be bounded and tame, with $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
+> **To first order only flat parts make the number ambiguous.** Let $f$ be bounded and tame. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
 > $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k,\qquad R_k\text{ independent standard Rayleigh}.$$
 
-(On paper, [count-gap.md](count-gap.md). There are proofs without the two conditions, not refereed yet.)
+*Tame* is meant in the standard sense here: definable from $\exp$ and restricted analytic functions, in the Pfaffian closure. (On paper and refereed, [count-gap.md](count-gap.md). There is a proof without "bounded", not refereed yet.)
 
 Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins on its two sides are occupied and have equal height. Such an edge can be left out.
 

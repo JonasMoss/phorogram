@@ -1,6 +1,6 @@
 # Referee report: dropping (S) for heavy tails (count-gap-referee.md, section 2)
 
-*By an AI agent.*
+*By an AI agent. Section 4 was [refereed](count-gap-tame-referee.md) later: correct. That report also has better references for section 4.6 and a shorter proof of Lemma M.*
 
 **Verdict: correct. The repairs are small, and I give them.** Proposition A of [count-gap-referee.md](count-gap-referee.md), section 2, is proved. So (S) is not needed in Theorem 1 of [count-gap.md](../notes/count-gap.md) for tails proportional to $1/(x\log^ax)$, every $a>1$.
 
@@ -270,7 +270,7 @@ For analytic regular ends that are not tame, for example with oscillating $xf'/f
 ## 5. Attempts to break it
 
 * **Identities (4.1) and (4.2).** Compared with central differences of the exact bin map for $f=1/(x\log^Ax)$, 60 random bins, $10\le a\le10^{40}$, $b/a$ up to $10^6$, 60 digits. Largest relative error $2\cdot10^{-31}$.
-* **Lemma M far outside its hypotheses.** Chains of up to 7 bins, $b/a$ up to $10^8$ in one bin, right energies pushed down to $10^{-12}E_l$. For $f=1/(x\log^Ax)$, $1.05\le A\le5$, starting between $1.01$ and $10^{60}$: 16860 bins, no failure. For $f=x^{-\theta}$, $\theta=1.2,2,3$: 12222 bins, no failure. So the constant $10^{-16}$ comes from the proof, not from the problem. But the kinked $f$ in section 4.2 does fail (2231 of 552336 bins).
+* **Lemma M far outside its hypotheses.** Chains of up to 7 bins, $b/a$ up to $10^8$ in one bin, right energies pushed down to $10^{-12}E_l$. For $f=1/(x\log^Ax)$, $1.05\le A\le5$, starting between $1.01$ and $10^{60}$: 16860 bins, no failure. For $f=x^{-\theta}$, $\theta=1.2,2,3$: 12222 bins, no failure. So the constant $10^{-16}$ comes from the proof, not from the problem. **[Correction, added later: this conclusion is wrong. The [next referee](count-gap-tame-referee.md), finding 1, has chains for $f=x^{-2}$ and $1/(x\log^5x)$ where Lemma M fails. Some smallness of $\epsilon$ is needed. The proofs are not affected.]** But the kinked $f$ in section 4.2 does fail (2231 of 552336 bins).
 * **Small $n$, exact ties.** Take $f=1/(x\log^2x)$ on $[e,\infty)$ and common knots $a,b$ at observations. A composition that refines another one by one cut has strictly smaller least loss, by (2.2): cut where $W$ meets its chord. So the first candidates have four observations. I looked for ties between the least losses as $b$ varies, $a=10$ and $1000$, $\lambda=1$ and $5$, for three pairs. $\lambda=nxf$ at $a$, energies in units $(an)^{-2}$:
 
 | $a$ | $\lambda$ | Counts | Tie at $b/a$ | Energies at $a$ |

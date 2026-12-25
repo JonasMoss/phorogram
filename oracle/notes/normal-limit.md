@@ -20,9 +20,9 @@ $m^-\le m^+$ are the least and the greatest number of occupied bins of the oracl
 * **There are no exceptions, and no condition on the tails or on poles.** For bounded $f$ the proof is in this note. For unbounded $f$ it is in [unbounded-densities.md](unbounded-densities.md), refereed too. If $f\notin L^2$, the loss is $\int H^2-2\int Hf$. The support may be bounded, a half-line or the line. The bins may partition the smallest interval that contains the support, or a larger interval.
 * The uniform density has $\sigma=0$ and one Rayleigh term. A step density has several. The normal density has only the normal term.
 * If $f$ is constant on no interval, both limits are $N(0,v)$.
-* **The gap.** If also $f$ is bounded and $\mathbb E|X|^\delta<\infty$ for some $\delta>0$, then
+* **The gap.** If also $f$ is bounded, and $\mathcal R$ is the standard choice or $\mathbb E|X|^\delta<\infty$ for some $\delta>0$, then
 $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k ,$$
-jointly with the limit of $m^-$, and with the same $R_k$ independent of $G$. So on the scale $\sqrt n$ the number of bins is ambiguous on the flat pieces only. This has its own proof, [count-gap.md](count-gap.md), which needs less than a moment.
+jointly with the limit of $m^-$, and with the same $R_k$ independent of $G$. So on the scale $\sqrt n$ the number of bins is ambiguous on the flat pieces only. This has its own proof, [count-gap.md](count-gap.md).
 * **Visible bins.** Under the same condition count only the bins that a plot shows, so that adjacent bins of equal height are one. This number is the same for all oracle histograms up to $o(\sqrt n)$, and
 $$\frac{m^{\rm vis}-\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G .$$
 So the Rayleigh terms count invisible edges, and nothing else. (Corollary in [count-gap.md](count-gap.md), checked by a second agent.)
@@ -133,5 +133,5 @@ For $T$ cut at a density point $x_0$ of $G$, as in [A], section 7. ($x_0$ is a d
 ## 4. What is open
 
 * All of $H^1[0,1]$ with $f'\ne0$ almost everywhere. See [variance-all.md](variance-all.md), sections 10 and 12.
-* The gap $m^+-m^-$ for unbounded tame densities, and for tails without a logarithmic moment. There are written proofs, not refereed yet: section 5 of [this report](../reviews/unbounded-densities-referee.md) for poles, and section 4 of [this one](../reviews/count-gap-heavy-tails.md) for tails.
+* The gap $m^+-m^-$ for unbounded tame densities. There is a written proof, not refereed yet: section 5 of [this report](../reviews/unbounded-densities-referee.md).
 * Densities with $f'=0$ on a set of positive probability without intervals: the limit has another form, see [cantor-densities.md](cantor-densities.md).

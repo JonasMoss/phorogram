@@ -198,7 +198,7 @@ Status: the bound, the law and both asymptotic formulas are in Lean, the moments
 
 | Density | Result | Status | Source |
 |---|---|---|---|
-| Bounded, tame, $\mathbb E\lvert X\rvert^\delta<\infty$ | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$ | [Refereed](../reviews/count-gap-referee.md), repairs not reread | [count-gap.md](count-gap.md) |
+| Bounded, tame in the standard sense | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$ | Refereed: [light tails](../reviews/count-gap-referee.md), repairs not reread, [very heavy tails](../reviews/count-gap-tame-referee.md) | [count-gap.md](count-gap.md) |
 | Continuous on $(0,1)$ with $r$ turning points | at most $r$ free cuts, almost surely for every $n$ | Lean | [free-cuts.md](free-cuts.md) |
 | $1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$ | $(m^-,m^+)$ has the law of the uniform density | Lean | same |
 | One $f\le3$ that equals a positive constant on no interval | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean | [notched-density.md](notched-density.md) |
