@@ -119,3 +119,5 @@ numbers. -/
 #check (Sparse.ends_goal : Sparse.EndsGoal)
 #print axioms Sparse.sparse_step
 #print axioms Sparse.ends_goal
+#check (Sparse.prob_goal : Sparse.ProbGoal)
+#print axioms Sparse.prob_goal
