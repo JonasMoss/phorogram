@@ -1,6 +1,6 @@
 # The contents law for index below 3/2: a proof made for Lean
 
-*By an AI agent. Not refereed yet. Nothing here is in Lean unless it says so.*
+*By an AI agent. Sections 0 to 2 are refereed ([report A](../reviews/contents-proof-referee-a.md)) and repaired, sections 3 to 7 are not yet. Nothing here is in Lean unless it says so.*
 
 Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
@@ -11,7 +11,7 @@ Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](c
 
 $p=1$ is `sparse_law`. So let $1<p<\frac32$. $P$ runs through all fits within $\tau$ of the least loss, with $\tau\downarrow0$ first, for a fixed sample.
 
-**The scale $y$.** Fix a region $(r_0,r_1)$ to the right of $z$, as in [S]: $V(x)=n\int_{r_0}^xf$, $Y=V(r_1)$, and $n(x-z)f(x)\le M$ in the region. Here $M$ is any constant, not a small one. $f$ is nonincreasing in the region. Put $S(y)=V^{-1}(y)-z$ on $(0,Y)$ and $\lambda(y)=n(x-z)f(x)$ at $x=V^{-1}(y)$. Then
+**The scale $y$.** Fix a region $(r_0,r_1)$ to the right of $z$, as in [S]: $V(x)=n\int_{r_0}^xf$, $Y=V(r_1)$, and $n(x-z)f(x)\le M$ in the region. Here $M$ is any constant, not a small one. $f$ is nonincreasing in the region (this is not in `Frame` or `Chart`, so it is a separate assumption). The $V(X_i)$ in the region are different, almost surely. Put $S(y)=V^{-1}(y)-z$ on $(0,Y)$ and $\lambda(y)=n(x-z)f(x)$ at $x=V^{-1}(y)$. Then
 $$
 (\log S)'=\frac1\lambda\ge\frac1M,\qquad S'=\frac1{nf}\ \text{ is nondecreasing.} \tag{0.1}
 $$
@@ -21,17 +21,19 @@ $D_k(P;J)$ is the number of bins of $P$ with $k$ observations whose last observa
 
 ## 1. The finite problem
 
-Let $S$ be continuous and strictly increasing on $[0,L]$, and let $\xi_0<\xi_1<\dots<\xi_N$ be points in $[0,L]$, $N\ge1$. For a list $\mathbf c=(c_1,\dots,c_r)$ with $c_i\ge1$ and $\sum c_i=N$ put $K_i=c_1+\dots+c_i$. A *packing* with this list is a sequence of intervals $(l_i,r_i)$, $l_i<r_i\le l_{i+1}$, with
+Let $S$ be continuous and strictly increasing on $[0,L]$. Data: points $\xi_1<\dots<\xi_N$, $N\ge1$, and ends $s\le\xi_1$, $s'\ge\xi_N$, $s<s'$, all in $[0,L]$. For a list $\mathbf c=(c_1,\dots,c_r)$ with $c_i\ge1$ and $\sum c_i=N$ put $K_i=c_1+\dots+c_i$. A *packing* with this list is a sequence of intervals $(l_i,r_i)$, $l_i<r_i\le l_{i+1}$, with
 $$
-\xi_{K_{i-1}}\le l_i\le\xi_{K_{i-1}+1},\qquad \xi_{K_i}\le r_i\le\xi_{K_i+1}\ (i<r),\qquad r_r=\xi_N .
+\xi_{K_{i-1}}\le l_i\le\xi_{K_{i-1}+1},\qquad \xi_{K_i}\le r_i\le\xi_{K_i+1},\qquad \xi_0:=s,\ \ \xi_{N+1}:=s' .
 $$
 So bin $i$ has the points number $K_{i-1}+1$ to $K_i$, and a point at an end may be counted on the side that is prescribed. The cost is $\sum_i\frac{c_i(c_i-2(r_i-l_i))}{S(r_i)-S(l_i)}$. $W_{\mathbf c}$ is the infimum over the packings with the list $\mathbf c$, $W=\min_{\mathbf c}W_{\mathbf c}$.
 
-**Lemma 1.** $W_{\mathbf c}$ is attained. For fixed $S$ it is a measurable function of the points.
+The *standard case* is $s'=\xi_N$: the end $s=\xi_0$ is a point that is not counted, and the last point is counted.
 
-*Proof.* The conditions with $l_i\le r_i$ describe a compact set. If $r_i-l_i\to0$, the cost of bin $i$ tends to $+\infty$ and the other bins cost at least $-\sum_j\frac{(r_j-l_j)^2}{S(r_j)-S(l_j)}$. This is bounded below if $\frac{t-s}{S(t)-S(s)}$ is bounded, which holds under (0.1). Elsewhere the cost is continuous. For the second claim write $l_i,r_i$ as fixed fractions of the gaps in which they lie. For fixed rational fractions the cost is continuous in the points, and $W_{\mathbf c}$ is the infimum of countably many such functions. $\square$
+**Lemma 1.** $W_{\mathbf c}$ is attained. For fixed $S$ it is a measurable function of the points and the ends.
 
-**Lemma 2 (no gaps).** Let $S'$ be nondecreasing. If a packing has cost $W$, then $l_1=\xi_0$ and $r_i=l_{i+1}$ for all $i$.
+*Proof.* The conditions with $l_i\le r_i$ describe a compact set. $r_i-l_i\to0$ is possible only if $c_i=1$, and then the cost of bin $i$ tends to $+\infty$. A bin costs less than $0$ only if $r_i-l_i>\frac12$, and then $S(r_i)-S(l_i)$ is at least the minimum of $S(t+\frac12)-S(t)$, which is positive. So the other bins are bounded below. Elsewhere the cost is continuous. For the second claim write $l_i,r_i$ as fixed fractions of the gaps in which they lie. For fixed rational fractions the cost is continuous in the points, and $W_{\mathbf c}$ is the infimum of countably many such functions. $\square$
+
+**Lemma 2 (no gaps).** Let $S'$ be nondecreasing. If a packing has cost $W$, then $l_1=s$ and $r_i=l_{i+1}$ for all $i$. In the standard case also $r_r=s'$.
 
 *Proof.* Otherwise there is an empty stretch of length $h_1>0$ (in $x$) just before a bin of length $h_2$ and height $H>0$. Extend the bin to the left over it. The list does not change. By the split identity the cost falls by
 $$
@@ -39,21 +41,25 @@ $$
 $$
 where $\Delta\ge0$ is the mean of $nf$ over the stretch minus the mean over the bin. $\square$
 
-**Proposition 3 (no ties).** Let $S(y)=e^{y/\lambda}$, any $\lambda>0$. For almost all $(\xi_0,\dots,\xi_N)$ there is exactly one list with $W_{\mathbf c}=W$.
+**Proposition 3 (no ties).** Let $S(y)=e^{y/\lambda}$, any $\lambda>0$. In the standard case, for almost all $(\xi_0,\dots,\xi_N)$ there is exactly one list with $W_{\mathbf c}=W$.
 
 *Proof.* Use $x=e^{y/\lambda}$. Then $nf=\lambda/x$, and null sets are preserved. $x_j$ is the place of $\xi_j$. A best packing $P$ has no gaps. So it is a sequence of knots $(t,K)$, a place and the number of points to the left, $x_K\le t\le x_{K+1}$, which starts with $(x_0,0)$ and ends with $(x_N,N)$. The *force* at an inner knot is the derivative of the cost if the knot moves to the right alone.
 
-*Fact (kinks).* For any function $W:\mathbb R\to\mathbb R$ there are only countably many $x$ at which for some $\alpha<\beta$ and all small $r>0$ both $W(x+r)\le W(x)+\alpha r$ and $W(x-r)\le W(x)-\beta r$. (In Lean, used in `common_knots`.)
+*Fact (kinks).* Let $W:\mathbb R^m\to(-\infty,\infty]$ be measurable, $e$ a unit vector, $K\in\mathbb N$ and $\beta\in\mathbb Q$. Let $E$ be the set of all $x$ with $W(x)<\infty$ and, for all rational $t\in(0,\frac1{K+1})$,
+$$W(x+te)-\beta t<W(x),\qquad W(x-te)+\beta t\le W(x).$$
+Then $E$ is a null set. Indeed $E$ is measurable, and $x,x+te\in E$ is impossible: the second condition at $x+te$ contradicts the first one at $x$. So the translates of $E$ by $te$, $t\in(0,\frac1{K+1})$ rational, are disjoint (`null_of_shift` in Lean, where $\beta=0$ is `ae_not_slope`). $\square$
 
-*Step 1 (knots with a force are common).* Let $P$ have the inner knot $(t,K)$ with force $F<0$. Moving it to the right alone is not allowed, so $t=x_{K+1}$. Let $Q$ be a best packing without this knot. Move $x_{K+1}$ to the right by $r$, and the knot of $P$ with it. So $W(\cdot)\le W-\frac{|F|}2r$ for small $r$. Move $x_{K+1}$ to the left by $r$ instead. $Q$ stays admissible, since its knots with number $K$ are strictly to the left of $x_{K+1}$ and those with number $K+1$ are at $x_{K+1}$ or to the right. So $W$ does not rise. This is a kink in the variable $x_{K+1}$, with $\alpha=-\frac{|F|}2$, $\beta=0$. By Fubini it does not happen, for almost all points. For $F>0$ reflect.
+So almost surely $W$ does not have slopes $\le\alpha$ to the right and $\ge\alpha'$ to the left (in the sense $W(x-te)\le W(x)-\alpha't$) with $\alpha<\alpha'$. If a shift leaves the order of the points, put $W=\infty$.
 
-*Step 2 (cut).* Let $P,Q$ be best with different lists. Cut both at all inner knots at which $P$ or $Q$ has a force. These are common, so on one of the parts the lists differ. Say this part goes from $(x_i,\cdot)$ to $(x_j,\cdot)$. $P$ and $Q$ are both best on it, for the given ends and numbers, and all their inner knots have force zero.
+*Step 1 (knots with a force are common).* Let $P$ have the inner knot $(t,K)$ with force $F<0$. Moving it to the right alone is not allowed, so $t=x_{K+1}$. Let $Q$ be a best packing without this knot. Move $x_{K+1}$ to the right by $r$, and the knot of $P$ with it. So $W$ falls to at most $W-\frac{|F|}2r$ for small $r$. Move $x_{K+1}$ to the left by $r$ instead. $Q$ stays admissible, since its knots with number $K$ are strictly to the left of $x_{K+1}$ and those with number $K+1$ are at $x_{K+1}$ or to the right. So $W$ does not rise. This is excluded for almost all points, by the fact with $\beta=0$. For $F>0$ reflect.
 
-*Step 3 (last energies).* Let $U$ be the least cost on this part, as a function of $x_j$ alone. Both $P$ and $Q$ stay admissible if $x_j$ and the last knot move together a little, in both directions. The derivative of the cost is $-E_r$, $E_r$ the energy of the last bin at its right end. If $E_r(P)\ne E_r(Q)$, then $U$ has a kink at $x_j$. This is excluded for almost all points.
+*Step 2 (cut).* Let $P,Q$ be best with different lists. Cut both at all inner knots at which $P$ or $Q$ has a force. These are common, so on one of the parts the lists differ. This part goes from $(x_i,K')$ to $(x_j,K'')$ with $K'\in\{i-1,i\}$ and $K''\in\{j-1,j\}$, because a knot with a force is at a point. $P$ and $Q$ are both best on it for the problem with the ends $s=x_i$, $s'=x_j$ and the points number $K'+1,\dots,K''$, and all their inner knots have force zero.
 
-*Step 4 (chains).* So both parts are chains of stationary bins from $x_j$ to $x_i$ with the same last energy and different lists. By Lemma A of [contents-lean.md, section 2](contents-lean.md) $x_i/x_j$ lies in a countable set that depends on $\lambda$ and on the lists only. This is a null set. There are finitely many $i,j$, sides and lists. $\square$
+*Step 3 (last energies).* Let $U$ be the least cost of this problem, as a function of all points. It is measurable by Lemma 1. Both $P$ and $Q$ stay admissible if $x_j$ and the last knot move together a little, in both directions. For $K''=j$ the inner knots with number $j-1$ are strictly to the left of $x_j$. For $K''=j-1$ the inner knots have numbers at most $j-2$, so $x_j$ is no constraint for them. The derivative of the cost is $-E_r$, $E_r$ the energy of the last bin at its right end. If $E_r(P)\ne E_r(Q)$, take a rational $\beta$ strictly between $-E_r(P)$ and $-E_r(Q)$. This is excluded for almost all points by the fact.
 
-So for almost all points the *gap* $g_\lambda(\xi)=\min_{\mathbf c\ne\mathbf c^*}W_{\mathbf c}-W$ is positive, where $\mathbf c^*=\mathbf c^*_\lambda(\xi)$ is the best list. (If $N=1$ there is one list only.)
+*Step 4 (chains).* So both parts are chains of stationary bins from $x_j$ to $x_i$ with the same last energy and different lists. By Lemma A of [contents-lean.md, section 2](contents-lean.md) (in Lean, `chain_goal`) $x_i/x_j$ lies in a countable set that depends on $\lambda$ and on the lists only. This is a null set. There are finitely many $i,j,K',K''$, sides and lists. $\square$
+
+So for almost all points the *gap* $g_\lambda(\xi)=\min_{\mathbf c\ne\mathbf c^*}W_{\mathbf c}-W$ is positive, where $\mathbf c^*=\mathbf c^*_\lambda(\xi)$ is the best list. If $N=1$ there is one list only, and we put $g_\lambda=1$. From here on we are in the standard case.
 
 **Lemma 4 (stability).** Say that $\tilde S$ is $\kappa$-close to $S$ if for some $A>0$
 $$e^{-\kappa}\le\frac{\tilde S(t)-\tilde S(s)}{A\,(S(t)-S(s))}\le e^\kappa\qquad(0\le s<t\le L).$$
@@ -63,17 +69,19 @@ Let $S(y)=e^{y/\lambda}$ and $g_\lambda(\xi)>0$. There is $\kappa_0(\xi)>0$, mea
 $$
 A\tilde W_{\mathbf c^*}\le W+\eta(W+2B_0),\qquad A\tilde W_{\mathbf c}\ge(1-\eta)W_{\mathbf c}-2\eta B_0\ge(1-\eta)(W+g)-2\eta B_0 .
 $$
-The second is larger than the first if $\eta(2W+g+4B_0)<g$. ($W+2B_0\ge0$, so the bracket is positive.) $\square$
+The second is larger than the first if $\eta(2W+g+4B_0)<g$. ($W+2B_0\ge0$, so the bracket is positive.) So $e^{\kappa_0}-1=\frac12\min\bigl(1,\frac g{2W+g+4L\lambda}\bigr)$ will do. $\square$
 
-**Lemma 5 (uniform stability).** Let $\Xi$ be a Poisson process of rate one on $[0,L]$, and let $0<\varepsilon<M$. The points $\xi_0<\dots<\xi_N$ are those between two points of $\Xi$ that are chosen by any rule. For each $\eta>0$ there is $\kappa>0$ such that for all $\lambda\in[\varepsilon,M]$, off an event of probability $\eta$: for all pairs of points of $\Xi$ and all $\tilde S$ that are $\kappa$-close to $e^{y/\lambda}$ there is only one best list, and it is $\mathbf c^*_\lambda$.
+**Lemma 5 (uniform stability).** Let $\Xi$ be a Poisson process of rate one on $[0,L]$, and let $0<\varepsilon<M$. The points $\xi_0<\dots<\xi_N$ are those between two points of $\Xi$ that are chosen by any rule. For each $\eta>0$ there is $\kappa>0$ such that for **each** $\lambda\in[\varepsilon,M]$ there is an event $A_\lambda$ of probability at most $\eta$, off which the following holds: for all pairs of points of $\Xi$ and all $\tilde S$ that are $\kappa$-close to $e^{y/\lambda}$ there is only one best list, and it is $\mathbf c^*_\lambda$.
 
-*Proof.* Given the number of points, they have a density, so Proposition 3 holds for all pairs at once, almost surely. For one $\lambda_0$ the least $\kappa_0$ over all pairs is positive almost surely and measurable. So there is $\kappa$ with $\Pr(\kappa_0<2\kappa)\le\eta$. If $\lambda$ is close to $\lambda_0$, then $e^{y/\lambda}$ is $\kappa$-close to $e^{y/\lambda_0}$ on $[0,L]$. So the claim holds with this $\kappa$ for $\lambda$ in a neighbourhood of $\lambda_0$. Finitely many of these cover $[\varepsilon,M]$. $\square$
+*Proof.* Given the number of points, they have a density, so Proposition 3 holds for all pairs at once, almost surely. For one $\lambda_0$ the least $\kappa_0$ over all pairs is positive almost surely and measurable. So there is $\kappa$ with $\Pr(\kappa_0<2\kappa)\le\eta$. If $\lambda$ is close to $\lambda_0$, then $e^{y/\lambda}$ is $\kappa$-close to $e^{y/\lambda_0}$ on $[0,L]$. So the claim holds with this $\kappa$ for $\lambda$ in a neighbourhood of $\lambda_0$. Finitely many of these cover $[\varepsilon,M]$. Take the least $\kappa$. $\square$
+
+*Remark.* One event for all $\lambda$ at once is impossible: the best list changes with $\lambda$, and where it changes there is a tie.
 
 ## 2. Knots after isolated points
 
-Here $\Xi$ is any finite set and the setting is that of section 0. $D$ is the domain. Empty bins of $P$ may be dropped. $q=n^2\tau$ is the tolerance on the scale of the costs.
+Here $\Xi$ is any finite set and the setting is that of section 0. $D$ is the domain. We drop the empty bins of $P$. Then $P$ is still a fit (it has to cover the observations only) with the same loss and the same $D_k$. So a place that is not inside an occupied bin may be used as a knot. $q=n^2\tau$ is the tolerance on the scale of the costs.
 
-**Constants.** $M$ is given, and $B\ge1$ will be a constant from section 3. $\mu=\frac18$ and $\rho(u)=(e^{u/M}-1)^{-1}$. Choose $u_0=u_0(M,B)$ with
+**Constants.** $M$ is given, and $B\ge1$ will be a constant from section 3. $\mu=\frac18$ and $\rho(u)=(e^{u/M}-1)^{-1}$. Choose $u_0=u_0(M,B)>0$ with
 $$
 (B+1+2u)^2\rho(u)^2+2\rho(u)(3u+B+2)\le\frac\mu2\qquad(u\ge u_0), \tag{2.1}
 $$
@@ -87,15 +95,15 @@ then an integer $G\ge B+8+2u_0+2M$, and $T=2G+1$. Let $h_n$ be such that $n^2\rh
 
 It is *inner* for $P$ if no bin of $P$ that starts to the left of $r_0$ reaches a place with $V\ge b$, and if $b+T+h_n<Y$.
 
-**Lemma 6.** If $q$ is small enough (depending on the sample), the following holds for each $P$ and each good block $b$ that is inner. There is an occupied bin $[l,r)$ of $P$ whose only observation is the one at $\sigma=\sigma_b$, and $V(r)<b+T$. There is a place $a\le l$ with $V(a)\le b+G-2M-2$ such that no occupied bin of $P$ meets $(a,l)$, and $a$ is not inside a bin.
+**Lemma 6.** If $q$ is small enough (depending on the sample), the following holds for each $P$ and each good block $b$ that is inner. There is an occupied bin $[l,r)$ of $P$ whose only observation is the one at $\sigma=\sigma_b$, and $V(r)<b+T$. There is a place $a$, $r_0\le a\le l$, with $V(a)\le b+G-2M-2$ such that no occupied bin of $P$ meets $(a,l)$, and $a$ is not inside a bin.
 
-*Proof.* Recall `not_late` ([S, Lemma D2], in Lean): let $a$ be a knot, $[l,r)$ the first occupied bin after $a$, $a<w<r$, $c$ the number of observations in $[a,w)$, $A=V(w)-V(a)$, $u=V(r)-V(w)$. If $1\le c\le2A-\mu(1+A)$ and $w-z\le\rho\,(r-w)$ and $c'^2\rho^2+2\rho(u+c'+1)\le\frac\mu2$ with $c'$ the number of observations in $[w,r)$, then $q(w-z)\ge\frac\mu2$. So for small $q$ this does not occur. By (0.1) $w-z\le\rho(u)(r-w)$ as long as $V(r)\le Y$, and with $\min(u,Y-V(w))$ in place of $u$ in general.
+*Proof.* Recall `not_late` ([S, Lemma D2], in Lean): let $a$ be a knot, $[l,r)$ the first occupied bin after $a$, $a<w<r$, $c$ the number of observations in $[a,w)$, $A=V(w)-V(a)$, $u=V(r)-V(w)$. If $1\le c\le2A-\mu(1+A)$ and $w-z\le\rho\,(r-w)$ and $c'^2\rho^2+2\rho(u+c'+1)\le\frac\mu2$ with $c'$ the number of observations in $[w,r)$, then $q(w-z)\ge\frac\mu2$. So for small $q$ this does not occur. (One $q$ works for all blocks, since $w-z$ is bounded for a fixed sample. Only finitely many $c'$ matter.) By (0.1) $w-z\le\rho(u)(r-w)$ as long as $V(r)\le Y$, and with $\min(u,Y-V(w))$ in place of $u$ in general.
 
 *First gap.* Let $V(w)=b+B+4$. Suppose an occupied bin $[a,r)$ has an observation to the left of $w$ and $r>w$. Its start $a$ is not to the left of $r_0$, since the block is inner. The observations in $[a,w)$ have $y\le b$. So with $A=b-V(a)+B+4$ (H1) gives $c\le\frac32(b-V(a))+B=\frac32A-\frac B2-6$, and
 $$2A-\mu(1+A)-c\ge\tfrac38A-\tfrac18+\tfrac B2+6>0 .$$
-If $u\ge u_0$, then by (H0) and (H2) $c'\le1+B+2u$ for $u\le h_n$, and $c'\le n$ in general. So (2.1) or the choice of $h_n$ gives a contradiction. So $V(r)<b+B+4+u_0$.
+If $u\ge u_0$, then by (H0) and (H2) $c'\le1+B+2u$ for $u\le h_n$, and $c'\le n$ in general. So (2.1) or the choice of $h_n$ gives a contradiction. So $V(r)<b+B+4+u_0$. (If there is an observation exactly at $r_0$, $c$ may be larger by one. The margin allows this.)
 
-*The place $a$.* Let $[l,r)$ be the bin of $P$ with the observation at $\sigma$. By the first step it has no observation to the left of $w$, so $\sigma$ is its first observation. If there is an occupied bin with an observation to the left, let $a$ be the right end of the last such bin. If this bin starts to the left of $r_0$, it ends at $V(a)<b$. Otherwise the first step gives $V(a)<b+B+4+u_0$. If there is no such bin, let $a$ be the smaller one of $l$ and $w$. In all cases $V(a)\le b+B+4+u_0\le b+G-2M-2$, by the choice of $G$, and $a$ is not inside an occupied bin.
+*The place $a$.* Let $[l,r)$ be the bin of $P$ with the observation at $\sigma$. By the first step it has no observation to the left of $w$, so $\sigma$ is its first observation. If there is an occupied bin with an observation to the left, let $a$ be the larger one of $r_0$ and the right end of the last such bin. If this bin starts to the left of $r_0$, then $a=r_0$ or $V(a)<b$. Otherwise the first step gives $V(a)<b+B+4+u_0$. If there is no such bin, let $a$ be the smaller one of $l$ and $w$. In all cases $V(a)\le b+B+4+u_0\le b+G-2M-2$, by the choice of $G$, and $a$ is not inside an occupied bin. $r_0\le a\le l$ holds because the block is inner.
 
 *Second gap.* Let $w'$ be the place with $V(w')=b+G+1$. $[l,r)$ is the first occupied bin after $a$. Suppose $r>w'$ and $u=V(r)-V(w')\ge u_0$. We have $c=1$ and $A\ge2M+3$, so $c\le2A-\frac18(1+A)$. Again $c'\le B+2u$ for $u\le h_n$. This is a contradiction. So $V(r)<b+G+1+u_0\le b+T$. $\square$
 
@@ -116,9 +124,7 @@ because $2A-1\ge2M$. $\square$
 $$
 {\rm cost}[l,r)+C\le{\rm cost}[a,x]+W+2q .
 $$
-By Lemma 7 $C\le W+2q$. (In Lemma 6 $V(x)-V(a)\ge2M+2$.) Now replace in the list of $P$ the bin $[l',r')$ by $[a',x']$. If the bin before is $[l,r)$, take $r$ for $a'$. This gives a packing of the finite problem with the same list $\mathbf c$. By Lemma 7 its cost is at most $C$. So $W_{\mathbf c}\le W+2q$. There are finitely many lists, so $\mathbf c=\mathbf c^*$ if $q$ is small. $\square$
-
-*Remark.* If $a'=r$ then $V(x')-V(r)\ge b'+G-(b+T)\ge G$, so Lemma 7 applies too.
+By Lemma 7 $C\le W+2q$. (In Lemma 6 $V(x)-V(a)\ge2M+2$.) Now replace in the list of $P$ the bin $[l',r')$ by $[a',x']$. By Lemma 6 all occupied bins before $[l',r')$ end at $a'$ or to the left of it. This gives a packing of the finite problem with the same list $\mathbf c$. By Lemma 7 its cost is at most $C$. So $W_{\mathbf c}\le W+2q$. There are finitely many lists, so $\mathbf c=\mathbf c^*$ if $q$ is small. $\square$
 
 **Lemma 9 (no bin from outside).** Let $|\#\{i:X_i\in[a,b)\}-(V(b)-V(a))|\le E$ for all $a<b$, $h\ge3E$, $2h\le Y$ and $2n^2\rho(h)\le\frac{h^2}{16}$. If the tolerance is small, no bin of $P$ that starts to the left of $r_0$ reaches a place with $V\ge2h$.
 
