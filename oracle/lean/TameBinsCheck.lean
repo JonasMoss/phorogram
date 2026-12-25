@@ -130,3 +130,33 @@ numbers. -/
 #check @logLog_farMass_limit
 #check @logLog_sparse
 #print axioms logLog_sparse
+#check (Profile.chain_goal : Profile.ChainGoal)
+#print axioms Profile.chain_goal
+#check (Profile.low_contents_law : Profile.LowContentsLaw)
+#check @Profile.low_laws
+#check @Profile.ex_index
+#print axioms Profile.no_tie_goal
+#print axioms Profile.stretch_goal
+#print axioms Profile.block_goal
+#print axioms Profile.tails_goal
+#print axioms Profile.error_law_goal
+#print axioms Profile.many_goal
+#print axioms Profile.profile_goal
+#print axioms Profile.laws_goal
+#print axioms Profile.low_contents_law
+#print axioms Profile.low_laws
+#check @Profile.tame_low_law
+#print axioms Profile.tame_low_law
+#print axioms Profile.ex_index
+#check (contents_law : ContentsLaw)
+#check @tame_contents_law
+#check (Profile.Tails.critical_law : Profile.Tails.CriticalLaw)
+#check (Profile.Tails.profile_high : Profile.Tails.ProfileHigh)
+#check (Profile.Tails.laws_high : Profile.Tails.LawsHigh)
+#print axioms contents_law
+#print axioms tame_contents_law
+#print axioms Profile.Tails.cell_goal
+#print axioms Profile.Tails.tail_goal
+#print axioms Profile.Tails.critical_law
+#print axioms Profile.Tails.profile_high
+#print axioms Profile.Tails.laws_high

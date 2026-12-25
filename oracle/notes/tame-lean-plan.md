@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan. Stages 0, 1, 2 and 4 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stages 0, 1, 2, 4 and 5 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
@@ -99,7 +99,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * Concentration over cells. Here the Poisson part of `CountClt` can be used.
 * $m\sim\frac{\sqrt e}2nP(\text{far out})$. Example: $c/(x\log x(\log\log x)^2)$ has $\frac{\sqrt e}2cn/\log n$ bins.
 
-**Stage 5.** [CT, sections 4 and 7].
+**Stage 5.** Done, in 11,300 lines: `low_contents_law`, `tame_low_law`. It follows a newer and shorter plan, [contents-lean.md](contents-lean.md). The case $p=\frac32$, $I(f)=\infty$ of stage 9 is done too, in 8,400 lines more, and with it the full contents law: `contents_law`, `tame_contents_law`. The first plan was: [CT, sections 4 and 7].
 
 * The Poisson process with intensity $\lambda dx/x$: windows, $\psi_k(\lambda)$.
 * Uniqueness for almost every $\lambda$ (Lemma 5): analytic chains, and that the zero set of an analytic function of two variables is a null set. I did not find the last fact in Mathlib.
@@ -120,7 +120,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 
 **Stage 8.** [CG, section 4], and [Lemma M](../reviews/count-gap-heavy-tails.md) and [M*](../reviews/unbounded-densities-referee.md) for the heaviest tails and poles. The case with a positive moment comes first and needs neither.
 
-**Stage 9.** The almost sure versions follow the present `AlmostSure` files, made local. For $p=\frac32$ with $I(f)=\infty$ the count law on $[0,1]$ is needed for a sequence of densities that converges in $C^1$. The present proof is for one fixed density. This corner is the one with the least gain for its price.
+**Stage 9.** The almost sure versions follow the present `AlmostSure` files, made local. *The contents for $p=\frac32$ with $I(f)=\infty$ are done, see stage 5. The first estimate was:* For $p=\frac32$ with $I(f)=\infty$ the count law on $[0,1]$ is needed for a sequence of densities that converges in $C^1$. The present proof is for one fixed density. This corner is the one with the least gain for its price.
 
 ## 6. Rules
 

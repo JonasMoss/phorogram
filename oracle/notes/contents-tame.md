@@ -1,6 +1,6 @@
 # The contents of the bins for every tame density
 
-By an AI agent. Written proof, not in Lean. [Refereed](../reviews/contents-tame-referee.md) by another agent: correct, after repairs in Lemma 11 and small ones elsewhere. The repairs are included below. Nobody has reread them.
+By an AI agent. Written proof. The law of the contents is in Lean, in probability, for every tame density (`tame_contents_law`, by [another](contents-proof.md) [proof](contents-critical.md)), and the first order of $m$ for $I(f)<\infty$ (`tame_count_law`) and for $p=1$ (`tame_sparse_law`). Not in Lean: the first order of $m$ for $1<p\le\frac32$, $I(f)=\infty$, and convergence almost surely. [Refereed](../reviews/contents-tame-referee.md) by another agent: correct, after repairs in Lemma 11 and small ones elsewhere. The repairs are included below. Nobody has reread them.
 
 Sources: [L] = [limit-theorem.md](limit-theorem.md), [T] = [variance-tails.md](variance-tails.md), [V] = [variance-general.md](variance-general.md), [D] = [variance-clt.md](variance-clt.md), [B] = [borel-law.md](borel-law.md), [U] = [unbounded-densities.md](unbounded-densities.md), [NL] = [normal-limit.md](normal-limit.md), [C] = [tail-criterion.md](tail-criterion.md). Section 9 says what is quoted from where, and with which status.
 
@@ -413,7 +413,7 @@ Standard errors of $m$ are between 0.5 and 2 percent, by the variance theorem ($
 
 ## 10. What is open
 
-* Uniqueness of the minimizer in $S(\lambda)$ for **every** $\lambda$, and whether $\psi$ is continuous everywhere. Not needed here.
+* Uniqueness of the minimizer in $S(\lambda)$ for **every** $\lambda$, and whether $\psi$ is continuous everywhere. Not needed here. (*Later:* [contents-lean.md, section 2](contents-lean.md) has a short proof. It is not refereed.)
 * Any formula for $\psi(\lambda)$ or $\pi^{(p)}$ for $1<p<\frac32$.
 * Rates. The simulations suggest that the limits are reached slowly.
 * The law of neighbouring bins. In the sparse limit they are independent, by Lemma 7. For $1<p<\frac32$ the limit is a mixture over $\lambda$, so I expect that neighbours are dependent. Not worked out.
