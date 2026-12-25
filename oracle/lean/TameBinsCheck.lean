@@ -174,3 +174,22 @@ numbers. -/
 #print axioms Total.finite_scaled
 #print axioms Total.ex_count
 #print axioms Total.ex_critical
+#check (normalLimit_of_rest : RestSmall → NormalLimit)
+#check (Normal.window_normal : ∃ v : NNReal, 0 < v ∧ WindowNormal v)
+#check (FlatPiece.flat_limit : FlatLimit)
+#check (Gap.gapLaw_of_rest : RestSmall → Gap.GapRest → GapLaw)
+#check @Gap.common_knots
+#check @Gap.agree_window
+#print axioms normalLimit_of_rest
+#print axioms Normal.window_normal
+#print axioms FlatPiece.flat_limit
+#print axioms Gap.gapLaw_of_rest
+#print axioms Gap.gap_of_small
+#print axioms Gap.exists_core
+#print axioms Gap.IsBest.mem_best
+#print axioms Gap.common_knots
+#print axioms Gap.agree
+#print axioms Gap.cut_shared
+#print axioms Gap.knot_inside
+#print axioms Gap.shared_likely
+#print axioms Gap.agree_window

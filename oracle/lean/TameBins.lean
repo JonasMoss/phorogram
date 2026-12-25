@@ -24,3 +24,6 @@ public import TameBins.ProfileMain
 public import TameBins.CriticalMain
 public import TameBins.TotalMain
 public import TameBins.TotalExample
+public import TameBins.NormalMain
+public import TameBins.GapMain
+public import TameBins.GapWindow
