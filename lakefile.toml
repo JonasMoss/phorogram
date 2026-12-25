@@ -271,3 +271,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "KernelSlope"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PilotFine"
+srcDir = "oracle/lean"

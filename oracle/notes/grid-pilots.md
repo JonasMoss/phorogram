@@ -1,6 +1,6 @@
 # The bin count of a pilot on every grid
 
-**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. **Corollary 3 is proved in Lean**, in [KernelSlope](../lean/KernelSlope.lean), except that cross-validation stays in the range. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
+**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. **Corollary 3 is proved in Lean**, in [KernelSlope](../lean/KernelSlope.lean), except that cross-validation stays in the range. **Theorem 2(b) is proved in Lean**, in [PilotFine](../lean/PilotFine.lean). Theorem 2(a) is on paper only. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
 GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 
 **Question.** On a grid of $G$ cells, $n^{1/3}\lesssim G\le C_0n^{3/4}$, the oracle uses about $n^{4/15}G^{1/5}$ bins if $\inf f>0$. Does the fit to a pilot, made from the same sample, use as many? Is the ratio of the two counts close to one on every grid?
@@ -11,7 +11,7 @@ GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 |---|---|---|---|
 | $G\asymp T$ | the same cuts up to $o(m_f)$, ratio $\to1$ | $f>0$ a.e. | Theorem 1(a), Lean |
 | $1\ll G\ll T$ | the same | $f'\ne0$ a.e., false otherwise | Theorem 1(b), Lean |
-| $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2 |
+| $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2, upper bound in Lean |
 | the same | ratio $\to1$ | | open, section 5 |
 | $n^{3/4}\ll G\le Cn^2$ | order and ratio | | open |
 | $G\gg n^2$ | ratio $\to1$, both $\sim\kappa I(f)n^{2/3}$ | see A | A, section 8 (a sketch) |
@@ -96,6 +96,12 @@ $$\mathbb E\,\ell\sum_j\sup_j\xi^2\le\frac{C_f}{nb^3}\bigl(1+(nb^3)^{-2/3}\bigr)
 The derivatives in $\log b$ obey the same bounds. So the supremum over $b\in[b',2b']$ does too, and the sum over dyadic $b'\ge b_1$ is at most $C_f/(nb_1^3)$. $\square$
 
 **In Lean.** Check with `lake build KernelSlope` and `lake env lean oracle/lean/KernelSlopeCheck.lean`. `kernel_condS_data` is (S) for a bandwidth chosen from the sample in $[b_1,b_2]$, `kernel_tight` the case $nb^3\ge c$. With Theorem 1 it gives `kernel_cuts`: on a grid $G/T\to\lambda$, with probability tending to one, the kernel pilots with *all* $b\in[b_1,b_2]$ at once have the oracle's cuts up to $\epsilon m_f$, and its count up to a factor $1\pm\epsilon$. That cross-validation stays in such a range is a hypothesis there.
+
+**Theorem 2(b) in Lean.** Check with `lake build PilotFine` and `lake env lean oracle/lean/PilotFineCheck.lean`. `pilot_upper_probability` is (b), `kernel_upper` is the case of kernel pilots with $b\to0$, $nb^3\ge c>0$, and `pilot_vs_oracle` says $m_g\le Cm_f$ for all minimizers of both.
+* *The pilot need not be close to $f$.* It is enough that $\|r_n\|_2=O(1)$ and that the $\bar\nu_j$ have bounded mean square. So on these grids a pilot can only have too many bins, by more than a constant factor, if its slope is too large.
+* $G\ge T$ is enough for the upper bound, $G\gg T$ is not needed.
+* The bound holds in mean, with one random variable for all pilots with given $r$ and bound on the mean square of the $\bar\nu_j$ (`pilot_upper_all`).
+* The union over profiles is needed only for the number of chains. In step 2 one Hölder bound covers all sets of blocks of a given share, so there is no sum over $\kappa$.
 
 ## 4. Proof of Theorem 2
 
