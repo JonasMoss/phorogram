@@ -291,3 +291,8 @@ numbers. -/
 #print axioms Edge.poleKnot
 #check (Edge.Out.outerEnd : Edge.OuterEnd)
 #print axioms Edge.Out.outerEnd
+#check (Edge.denseCell : Edge.DenseCell)
+#check (Edge.rowGoal : Edge.RowGoal)
+#check (Edge.normalLimit_of_error : Edge.EdgeError → NormalLimit)
+#print axioms Edge.denseCell
+#print axioms Edge.normalLimit_of_error
