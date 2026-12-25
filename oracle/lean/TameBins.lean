@@ -27,3 +27,5 @@ public import TameBins.TotalExample
 public import TameBins.NormalMain
 public import TameBins.GapMain
 public import TameBins.GapWindow
+public import TameBins.RestMain
+public import TameBins.RestFlat

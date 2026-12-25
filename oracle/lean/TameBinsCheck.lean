@@ -193,3 +193,7 @@ numbers. -/
 #print axioms Gap.knot_inside
 #print axioms Gap.shared_likely
 #print axioms Gap.agree_window
+#check (Rest.restSmall_of_parts : Rest.ArmSmall → Rest.WindowClose → Rest.FlatClose → RestSmall)
+#check (Rest.normalLimit_of_arms : Rest.ArmSmall → Rest.WindowClose → Rest.FlatCompare → NormalLimit)
+#print axioms Rest.restSmall_of_parts
+#print axioms Rest.normalLimit_of_arms
