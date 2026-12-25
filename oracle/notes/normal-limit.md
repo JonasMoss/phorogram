@@ -133,5 +133,5 @@ For $T$ cut at a density point $x_0$ of $G$, as in [A], section 7. ($x_0$ is a d
 ## 4. What is open
 
 * All of $H^1[0,1]$ with $f'\ne0$ almost everywhere. See [variance-all.md](variance-all.md), sections 10 and 12.
-* Unbounded tame densities. Poles at one end of the support are covered by [T] if they are regular and the rest satisfies (C). Poles inside the support are not covered. I expect that "bounded" can be dropped from Theorem 1.
+* Unbounded tame densities. [unbounded-densities.md](unbounded-densities.md) has a proof of Theorem 1 without the word "bounded". It is not refereed yet. Interior poles of power or logarithmic type, and $1/(|x|\log^a(1/|x|))$ with $a>2$, were covered before by [V, Theorem 1 and Lemma 2], if the rest of the density satisfies (C) there.
 * Densities with $f'=0$ on a set of positive probability without intervals: the limit has another form, see [cantor-densities.md](cantor-densities.md).
