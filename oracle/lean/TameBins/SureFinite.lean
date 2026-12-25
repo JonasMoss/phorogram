@@ -39,27 +39,26 @@ theorem tot_single (k : ℕ) (c : List ℕ) : tot (fun j => if j = k then 1 else
 theorem borel_le_one (k : ℕ) : borelMass (k + 1) ≤ 1 :=
   le_hasSum borel_sum k fun _ _ => borelMass_nonneg _
 
-/-- **The count and the contents off rare events.** -/
-theorem finite_sure (hf : Shape f) (hD : IsDomain f D) (hs : ∃ x, deriv f x ≠ 0)
-    (hi : Integrable (rate f)) {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c =>
-      |(c.length : ℝ) / (n : ℝ) ^ (2 / 3 : ℝ) - countC * ∫ x, rate f x| ≤ ε ∧
-      ∑' k, |share c (k + 1) - borelMass (k + 1)| ≤ ε := by
-  have hd := hf.density
-  have hI := Finite.rate_pos hf hi hs
-  set J := countC * ∫ x, rate f x with hJ
-  have hJ0 : 0 < J := mul_pos countC_pos hI
-  have base {ε : ℝ} (hε : 0 < ε) : Likely f D fun n c => |(c.length : ℝ) / scal n - J| ≤ ε ∧
+/-- **From sums with a centre to the count and the contents**, for any scale. The limits in probability
+are limits off rare events. -/
+theorem sure_of_centred (hd : Density f) (hD : IsDomain f D) {T : ℕ → ℝ} (hT : ∀ᶠ n in atTop, 0 < T n)
+    (hC : ∀ g : ℕ → ℝ, (∀ k, |g k| ≤ 1) → Centred f D g T) {J : ℝ} (hJ0 : 0 < J)
+    (h1 : ∀ ε : ℝ, 0 < ε → Likely f D fun n c => |(c.length : ℝ) / T n - J| ≤ ε)
+    (h2 : ∀ ε : ℝ, 0 < ε → Likely f D fun _ c => ∑' k, |share c (k + 1) - borelMass (k + 1)| ≤ ε)
+    {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c =>
+      |(c.length : ℝ) / T n - J| ≤ ε ∧ ∑' k, |share c (k + 1) - borelMass (k + 1)| ≤ ε := by
+  have base {ε : ℝ} (hε : 0 < ε) : Likely f D fun n c => |(c.length : ℝ) / T n - J| ≤ ε ∧
       ∑' k, |share c (k + 1) - borelMass (k + 1)| ≤ ε :=
-    Finite.likely hf hD hi hI window_goal few_goal flat_goal exhaust_goal hε
+    Total.likely_of hd (h1 ε hε) (h2 ε hε) (.of_forall fun _ _ a b => ⟨a, b⟩)
   have w1 {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c =>
-      |(c.length : ℝ) - J * scal n| ≤ ε * scal n := by
-    have := surely_tot (g := fun _ => 1) (t := J) hf hD hi (fun _ => by simp) (fun ε hε => by
+      |(c.length : ℝ) - J * T n| ≤ ε * T n := by
+    have := surely_tot (g := fun _ => 1) (t := J) hd hD hT hC (fun _ => by simp) (fun ε hε => by
       simp only [tot_one]; exact likely_mono hd (base hε) fun n c h => h.1) hε
     simpa only [tot_one] using this
   have w2 (k : ℕ) {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c =>
-      |(c.count (k + 1) : ℝ) - J * borelMass (k + 1) * scal n| ≤ ε * scal n := by
-    have := surely_tot (g := fun j => if j = k + 1 then 1 else 0) (t := J * borelMass (k + 1)) hf hD hi
-      (fun _ => by split_ifs <;> simp) (fun ε hε => by
+      |(c.count (k + 1) : ℝ) - J * borelMass (k + 1) * T n| ≤ ε * T n := by
+    have := surely_tot (g := fun j => if j = k + 1 then 1 else 0) (t := J * borelMass (k + 1)) hd hD hT
+      hC (fun _ => by split_ifs <;> simp) (fun ε hε => by
         simp only [tot_single]
         refine likely_mono hd (base (show 0 < min 1 (ε / (J + 2)) by positivity)) fun n c h => ?_
         obtain ⟨h1, h2⟩ := h
@@ -71,10 +70,10 @@ theorem finite_sure (hf : Shape f) (hD : IsDomain f D) (hs : ∃ x, deriv f x �
             fun _ _ => abs_nonneg _).trans h2
         have h4 := borel_le_one k
         have h5 := borelMass_nonneg (k + 1)
-        set r := (c.length : ℝ) / scal n
+        set r := (c.length : ℝ) / T n
         have hr : |r| ≤ J + 1 := by
           have := abs_le.1 h1; exact abs_le.2 ⟨by linarith [this.1], by linarith [this.2]⟩
-        have e : (c.count (k + 1) : ℝ) / scal n - J * borelMass (k + 1) =
+        have e : (c.count (k + 1) : ℝ) / T n - J * borelMass (k + 1) =
             r * (share c (k + 1) - borelMass (k + 1)) + (r - J) * borelMass (k + 1) := by
           rw [Total.count_eq_share]; simp only [r]; ring
         rw [e]
@@ -98,15 +97,13 @@ theorem finite_sure (hf : Shape f) (hD : IsDomain f D) (hs : ∃ x, deriv f x �
       rw [mul_div_assoc', div_le_iff₀ hJ0]
       nlinarith
   refine ((w1 hδ).and hd (AllBut.forall_finset hd (Finset.range K) fun k _ => w2 k hδ)).transfer hd ?_
-  filter_upwards [eventually_gt_atTop 0] with n hn
+  filter_upwards [eventually_gt_atTop 0, hT] with n hn hT
   filter_upwards [Finite.ae_links hd hD n] with X hX ⟨k1, k2⟩
   refine ⟨k1.1, fun c hc => ?_⟩
-  have hT := scal_pos hn
-  have h1 : |(c.length : ℝ) - J * scal n| ≤ δ * scal n := k1.2 c hc
+  have h1 : |(c.length : ℝ) - J * T n| ≤ δ * T n := k1.2 c hc
   obtain ⟨B, -, hocc, hsize⟩ := hX.2 c hc 1 one_pos
   constructor
-  · have e : (c.length : ℝ) / scal n - J = (c.length - J * scal n) / scal n := by field_simp
-    change |(c.length : ℝ) / scal n - J| ≤ ε
+  · have e : (c.length : ℝ) / T n - J = (c.length - J * T n) / T n := by field_simp
     rw [e, abs_div, abs_of_pos hT, div_le_iff₀ hT]
     exact h1.trans (by gcongr)
   · have h2 : 0 < OracleCount.occupied X B := by
@@ -117,16 +114,30 @@ theorem finite_sure (hf : Shape f) (hD : IsDomain f D) (hs : ∃ x, deriv f x �
       rw [show J * mass₀ 0 = J by simp [mass₀], mass₀, ite_eq_right k.succ_ne_zero,
         mul_div_cancel_left₀ _ hJ0.ne']
     have e0 : J * mass₀ 0 = J := by simp [mass₀]
-    have h3 := Assembly.shares_law (W := fun k => J * mass₀ k) (A := scal n) (δ := δ) (ε := ε) (K := K)
+    have h3 := Assembly.shares_law (W := fun k => J * mass₀ k) (A := T n) (δ := δ) (ε := ε) (K := K)
       hn h2 hT (by simpa only [e0] using hJ0) (fun k => by rw [e1]; exact borelMass_nonneg _)
       (by simpa only [e1] using borel_sum) (by simpa only [e1] using hK) (by simpa only [e0] using hδ2)
       (by simpa only [e0] using hδ3) (by simpa only [e0, hocc] using h1) fun k hk => by
-        have h4 : |(c.count (k + 1) : ℝ) - J * borelMass (k + 1) * scal n| ≤ δ * scal n :=
+        have h4 : |(c.count (k + 1) : ℝ) - J * borelMass (k + 1) * T n| ≤ δ * T n :=
           (k2 k (Finset.mem_range.2 hk)).2 c hc
         rw [hsize (k + 1) (by omega)]
         simpa [mass₀] using h4
     refine le_of_eq_of_le (tsum_congr fun k => ?_) h3
     rw [e1, hsize (k + 1) (by omega), hocc, share]
+
+/-- **The count and the contents off rare events.** -/
+theorem finite_sure (hf : Shape f) (hD : IsDomain f D) (hs : ∃ x, deriv f x ≠ 0)
+    (hi : Integrable (rate f)) {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c =>
+      |(c.length : ℝ) / (n : ℝ) ^ (2 / 3 : ℝ) - countC * ∫ x, rate f x| ≤ ε ∧
+      ∑' k, |share c (k + 1) - borelMass (k + 1)| ≤ ε := by
+  have hd := hf.density
+  have hI := Finite.rate_pos hf hi hs
+  have base (ε : ℝ) (hε : 0 < ε) := Finite.likely hf hD hi hI window_goal few_goal flat_goal
+    exhaust_goal hε
+  exact sure_of_centred (T := scal) hd hD (eventually_gt_atTop 0 |>.mono fun n hn => scal_pos hn)
+    (fun g hg => central_all hf hD hi hg) (mul_pos countC_pos (Finite.rate_pos hf hi hs))
+    (fun ε hε => likely_mono hd (base ε hε) fun n c h => h.1)
+    (fun ε hε => likely_mono hd (base ε hε) fun n c h => h.2) hε
 
 /-- **The count law, off events whose probabilities have a finite sum.** -/
 theorem sure_count_law : SureCountLaw :=

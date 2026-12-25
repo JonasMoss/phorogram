@@ -344,3 +344,17 @@ numbers. -/
 #print axioms gapLaw_all
 #print axioms GapAudit.gap_mean
 #print axioms GapAudit.mix_gap
+#check (Sure.sure_contents_law : Sure.SureContentsLaw)
+#check @Sure.sure_total_law
+#check @Sure.critical_ae
+#check @Sure.total_ae
+#check @Sure.contents_ae
+#check @Sure.tame_total_ae
+#check @Sure.tame_contents_ae
+#print axioms Sure.sure_total_law
+#print axioms Sure.sure_contents_law
+#print axioms Sure.critical_ae
+#print axioms Sure.total_ae
+#print axioms Sure.contents_ae
+#print axioms Sure.tame_total_ae
+#print axioms Sure.tame_contents_ae

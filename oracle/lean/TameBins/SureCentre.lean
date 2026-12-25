@@ -124,11 +124,16 @@ theorem hits_of {S S' : Set ℝ} {X : Fin n → ℝ} (h : ∀ k, X k ∈ S → X
     hits X S c ≤ hits X S' c :=
   hit_mono (fun _ ⟨i, h1, h2⟩ => ⟨i, h i h1, h2⟩) 0 c
 
-/-- **All best histograms have nearly the same sums from above, and one is nearly attained.** -/
+/-- **All best histograms have nearly the same sums from above, and one is nearly attained**, for the
+scale `T`. -/
+def Centred (f : ℝ → ℝ) (D : Set ℝ) (g : ℕ → ℝ) (T : ℕ → ℝ) : Prop := ∀ θ : ℝ, 0 < θ →
+  ∃ c : ℕ → ℝ, AllBut f fun n X => (∀ c' ∈ best f D X, tot g c' ≤ c n + θ * T n) ∧
+    ((best f D X).Nonempty → ∃ c' ∈ best f D X, c n - θ * T n ≤ tot g c')
+
+/-- **A finite integral.** -/
 theorem central_all (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f))
-    (hg : ∀ k, |g k| ≤ 1) {θ : ℝ} (hθ : 0 < θ) : ∃ c : ℕ → ℝ, AllBut f fun n X =>
-      (∀ c' ∈ best f D X, tot g c' ≤ c n + θ * scal n) ∧
-        ((best f D X).Nonempty → ∃ c' ∈ best f D X, c n - θ * scal n ≤ tot g c') := by
+    (hg : ∀ k, |g k| ≤ 1) : Centred f D g scal := by
+  intro θ hθ
   classical
   have hd := hf.density
   obtain ⟨C, hC, hrest⟩ := rest_few hf
@@ -140,7 +145,9 @@ theorem central_all (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f)
       exact flat_few hf hD h1 h2 h3 (by positivity)
   -- the blocks
   have hW (p : ℝ × ℝ) : ∃ A : ℝ, 0 < A ∧ ∀ᶠ n : ℕ in atTop, p ∈ W → ∃ m : ℕ, 0 < m ∧ ∃ φ s : ℕ → ℝ,
-      (∀ j < m, Blk f n (1 / 24) (φ j) (s j) (p.1 + j * (p.2 / m)) (p.1 + j * (p.2 / m) + p.2 / m)) ∧
+      (∀ j < m, Blk f n (1 / 24) (φ j) (s j) (p.1 + j * (p.2 / m)) (p.1 + j * (p.2 / m) + p.2 / m) ∧
+        esize n (φ j) (8 * s j) (p.1 + j * (p.2 / m)) (p.1 + j * (p.2 / m) + p.2 / m) ≤
+          (n : ℝ) ^ (-(1 / 24) : ℝ) * scal n) ∧
       ∑ j ∈ Finset.range m, esize n (φ j) (8 * s j) (p.1 + j * (p.2 / m))
         (p.1 + j * (p.2 / m) + p.2 / m) ≤ A * scal n := by
     by_cases hp : p ∈ W
@@ -155,12 +162,14 @@ theorem central_all (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f)
   have hBl := blocks (g := g) hd hD hg (show (0 : ℝ) < 1 / 24 by norm_num) hA'
     (show 0 < θ / 3 by positivity)
   have key : ∀ᶠ n : ℕ in atTop, ∃ c, (samples f n).real {X | ¬Central f D g
-      (⋃ p ∈ W, Ico p.1 (p.1 + p.2)) c (θ / 3 * scal n) X} ≤ (n : ℝ) ^ (-2 : ℝ) := by
+      (⋃ p ∈ W, Ico p.1 (p.1 + p.2)) c (θ / 3 * scal n) X} ≤ 2 * (n : ℝ) ^ (-2 : ℝ) := by
     filter_upwards [hBl, (Finset.eventually_all W).2 fun p _ => hW p, eventually_gt_atTop 0]
       with n hBl hW hn
     have hW' (p : ℝ × ℝ) : ∃ m : ℕ, ∃ φ s : ℕ → ℝ, p ∈ W → 0 < m ∧
         (∀ j < m, Blk f n (1 / 24) (φ j) (s j) (p.1 + j * (p.2 / m))
-          (p.1 + j * (p.2 / m) + p.2 / m)) ∧
+          (p.1 + j * (p.2 / m) + p.2 / m) ∧
+          esize n (φ j) (8 * s j) (p.1 + j * (p.2 / m)) (p.1 + j * (p.2 / m) + p.2 / m) ≤
+            (n : ℝ) ^ (-(1 / 24) : ℝ) * scal n) ∧
         ∑ j ∈ Finset.range m, esize n (φ j) (8 * s j) (p.1 + j * (p.2 / m))
           (p.1 + j * (p.2 / m) + p.2 / m) ≤ A p * scal n := by
       by_cases hp : p ∈ W
@@ -187,7 +196,8 @@ theorem central_all (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f)
       exact mem_iUnion₂.2 ⟨⟨p, j⟩, by simp [I, hp], hj⟩
     rw [← hU]
     refine hBl _ I (fun i => φ i.1 i.2) (fun i => s i.1 i.2) a b (fun i hi j hj hij => ?_)
-      (fun i hi => (h _ (hI i hi).1).2.1 _ (hI i hi).2) ?_
+      (fun i hi => ((h _ (hI i hi).1).2.1 _ (hI i hi).2).1)
+      (fun i hi => ((h _ (hI i hi).1).2.1 _ (hI i hi).2).2) ?_
     · by_cases hp : i.1 = j.1
       · obtain ⟨p, i⟩ := i
         obtain ⟨p', j⟩ := j
@@ -207,8 +217,8 @@ theorem central_all (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f)
   have key' : ∃ c : ℕ → ℝ, AllBut f fun n X => Central f D g (⋃ p ∈ W, Ico p.1 (p.1 + p.2)) (c n)
       (θ / 3 * scal n) X := by
     refine ⟨fun n => if h : ∃ c, (samples f n).real {X | ¬Central f D g
-      (⋃ p ∈ W, Ico p.1 (p.1 + p.2)) c (θ / 3 * scal n) X} ≤ (n : ℝ) ^ (-2 : ℝ) then h.choose else 0,
-      AllBut.of_bound (Real.summable_nat_rpow.2 (by norm_num : (-2 : ℝ) < -1)) ?_⟩
+      (⋃ p ∈ W, Ico p.1 (p.1 + p.2)) c (θ / 3 * scal n) X} ≤ 2 * (n : ℝ) ^ (-2 : ℝ) then h.choose else 0,
+      AllBut.of_bound ((Real.summable_nat_rpow.2 (by norm_num : (-2 : ℝ) < -1)).mul_left 2) ?_⟩
     filter_upwards [key] with n hn
     rw [dite_eq_left hn]
     exact hn.choose_spec
@@ -242,17 +252,15 @@ theorem central_all (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f)
     exact ⟨c', h1, by linarith⟩⟩
 
 /-- **A limit in probability is a limit off rare events**, from above. -/
-theorem surely_above (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f))
-    (hg : ∀ k, |g k| ≤ 1) {t : ℝ} (ht : ∀ ε : ℝ, 0 < ε → Likely f D fun n c => |tot g c / scal n - t| ≤ ε)
-    {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c => tot g c ≤ (t + ε) * scal n := by
-  have hd := hf.density
-  obtain ⟨c, hc⟩ := central_all hf hD hi hg (show 0 < ε / 4 by positivity)
-  have h1 : ∀ᶠ n : ℕ in atTop, c n ≤ (t + ε / 2) * scal n := by
+theorem surely_above (hd : Density f) (hD : IsDomain f D) {T : ℕ → ℝ} (hT : ∀ᶠ n in atTop, 0 < T n)
+    (hC : Centred f D g T) {t : ℝ} (ht : ∀ ε : ℝ, 0 < ε → Likely f D fun n c => |tot g c / T n - t| ≤ ε)
+    {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c => tot g c ≤ (t + ε) * T n := by
+  obtain ⟨c, hc⟩ := hC (ε / 4) (by positivity)
+  have h1 : ∀ᶠ n : ℕ in atTop, c n ≤ (t + ε / 2) * T n := by
     have h2 := hc.tendsto.add (ht (ε / 4) (by positivity))
     rw [add_zero] at h2
-    filter_upwards [h2.eventually_lt_const one_pos, eventually_gt_atTop 0] with n hn h0
+    filter_upwards [h2.eventually_lt_const one_pos, hT] with n hn h0
     have := hd.prob_samples n
-    have hT := scal_pos h0
     by_contra h3
     refine hn.not_ge (((probReal_univ (μ := samples f n)).symm.trans_le
       (measureReal_mono (fun X _ => ?_) (measure_ne_top _ _))).trans (measureReal_union_le _ _))
@@ -261,13 +269,12 @@ theorem surely_above (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f
     obtain ⟨⟨-, k1⟩, k2, k3⟩ := h4
     obtain ⟨c', k4, k5⟩ := k1 k2
     have k6 := (abs_le.1 (k3 c' k4)).2
-    have k7 : tot g c' ≤ (t + ε / 4) * scal n := by
-      rw [← div_le_iff₀ hT]; linarith
+    have k7 : tot g c' ≤ (t + ε / 4) * T n := by
+      rw [← div_le_iff₀ h0]; linarith
     exact h3 (by linarith)
   refine hc.transfer hd ?_
-  filter_upwards [h1, eventually_gt_atTop 0] with n h1 h0
+  filter_upwards [h1, hT] with n h1 h0
   filter_upwards [ae_best_nonempty hd hD n] with X hne hX
-  have hT := scal_pos h0
   exact ⟨hne.1, fun c' hc' => (hX.1 c' hc').trans (by nlinarith)⟩
 
 theorem tot_neg (g : ℕ → ℝ) (c : List ℕ) : tot (fun k => -g k) c = -tot g c := by
@@ -275,19 +282,20 @@ theorem tot_neg (g : ℕ → ℝ) (c : List ℕ) : tot (fun k => -g k) c = -tot 
   | nil => simp [tot]
   | cons a c ih => simp only [tot, List.map_cons, List.sum_cons] at ih ⊢; rw [ih]; ring
 
-theorem surely_tot (hf : Shape f) (hD : IsDomain f D) (hi : Integrable (rate f))
-    (hg : ∀ k, |g k| ≤ 1) {t : ℝ} (ht : ∀ ε : ℝ, 0 < ε → Likely f D fun n c => |tot g c / scal n - t| ≤ ε)
-    {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c => |tot g c - t * scal n| ≤ ε * scal n := by
-  have h1 := surely_above hf hD hi hg ht hε
-  have h2 := surely_above (g := fun k => -g k) (t := -t) hf hD hi (fun k => by rw [abs_neg]; exact hg k)
+theorem surely_tot (hd : Density f) (hD : IsDomain f D) {T : ℕ → ℝ} (hT : ∀ᶠ n in atTop, 0 < T n)
+    (hC : ∀ g : ℕ → ℝ, (∀ k, |g k| ≤ 1) → Centred f D g T) (hg : ∀ k, |g k| ≤ 1) {t : ℝ} (ht : ∀ ε : ℝ, 0 < ε → Likely f D fun n c => |tot g c / T n - t| ≤ ε)
+    {ε : ℝ} (hε : 0 < ε) : Surely f D fun n c => |tot g c - t * T n| ≤ ε * T n := by
+  have h1 := surely_above hd hD hT (hC g hg) ht hε
+  have h2 := surely_above (g := fun k => -g k) (t := -t) hd hD hT
+    (hC _ fun k => by rw [abs_neg]; exact hg k)
     (fun ε hε => by
       refine (ht ε hε).congr fun n => ?_
       congr 2; ext X
       simp only [tot_neg, neg_div, neg_sub_neg]
       simp only [abs_sub_comm]) hε
-  refine (h1.and hf.density h2).mono hf.density (.of_forall fun n X ⟨k1, k2⟩ => ⟨k1.1, fun c hc => ?_⟩)
-  have a1 : tot g c ≤ (t + ε) * scal n := k1.2 c hc
-  have a2 : tot (fun k => -g k) c ≤ (-t + ε) * scal n := k2.2 c hc
+  refine (h1.and hd h2).mono hd (.of_forall fun n X ⟨k1, k2⟩ => ⟨k1.1, fun c hc => ?_⟩)
+  have a1 : tot g c ≤ (t + ε) * T n := k1.2 c hc
+  have a2 : tot (fun k => -g k) c ≤ (-t + ε) * T n := k2.2 c hc
   rw [tot_neg] at a2
   exact abs_le.2 ⟨by linarith, by linarith⟩
 

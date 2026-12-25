@@ -182,7 +182,7 @@ theorem low_sure (hρ : IsProfile ρ) (hf : Shape f) (hl : LogShape f) (hD : IsD
       ((((hH e).1 he).1.falls).and (((hH e).1 he).1.power hf ((hH e).1 he).2 hp1 hp2))))).exists
   have hlev : ∀ e ∈ H, IsLevel (e.psi f) a (A e) := fun e he => (hA e he).isLevel a
   choose! K₁ hK0 hK₁ using fun e he =>
-    lead_price hκ hκ1 hκp hd hD (hfacts e he).1 (hfacts e he).2.2 (hlev e he)
+    lead_price (pieces hd hD hκ hκ1) hκp hd (hfacts e he).1 (hfacts e he).2.2 (hlev e he)
   let N := H.card
   let g : Fin N ≃ H := H.equivFin.symm
   let E (i : Fin N) : End := (g i).1

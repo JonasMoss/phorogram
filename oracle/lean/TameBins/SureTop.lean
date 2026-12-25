@@ -24,7 +24,7 @@ open OracleCount (Bins Batch draw)
 open OracleCount.CLT (countField)
 open Rigid (IsSeg)
 open Gap (knots seg_lower seg_split seg_cons seg_one seg_sum seg_le knots_limit loss_nil)
-open Zone (Setting Envelops)
+open Zone (Envelops)
 
 variable {n : ℕ} {f F : ℝ → ℝ} {a b y ε : ℝ} {w : Batch} {X : Fin n → ℝ} {D : Set ℝ}
   {s t : List Knot} {c : Multiset ℕ} {g : ℕ → ℝ} {Z : Batch → ℝ}
@@ -200,14 +200,14 @@ theorem exists_top (hg : ∀ k, |g k| ≤ 1) (hZ : Dominates Z f n a b w)
     linarith [(abs_le.1 (totM_le hg c')).1, hZ.2 c' hc']
 
 /-- **Best histograms in a block** (Lemma 12). -/
-theorem block_top {a₃ b₃ Y₁ Y₂ : ℝ} (hg : ∀ k, |g k| ≤ 1) (h : Setting f D X a b a₃ b₃ Y₁ Y₂)
+theorem block_top {Y : ℝ} (hg : ∀ k, |g k| ≤ 1) (hf : Density f) (hD : IsClosed D) (hn : 0 < n)
+    (hX : Function.Injective X) (hI : Icc a b ⊆ D) (h : Swap f D g X a b Y)
     (hab : a < b) (hF : Continuous F) (hFf : ∀ x ∈ Icc a b, f x = F x) (ha : ∀ i, X i ≠ a)
     (hb : ∀ i, X i ≠ b) (hZ : Dominates Z F n a b (draw n X)) {s : List Knot}
     (hs : Gap.IsBest f D X s) :
-    tot g (cont (Icc a b) s) ≤ top g F n a b Z (draw n X) + 4 * (Y₁ + Y₂) ∧
+    tot g (cont (Icc a b) s) ≤ top g F n a b Z (draw n X) + Y ∧
     ∃ s', Gap.IsBest f D X s' ∧ (∀ z : Knot, z.1 ∉ Ioo a b → (z ∈ s ↔ z ∈ s')) ∧
-      top g F n a b Z (draw n X) - (4 * (Y₁ + Y₂) + 1) ≤ tot g (cont (Icc a b) s') := by
-  obtain ⟨hf, hD, hn, hX, hI, -⟩ := id h
+      top g F n a b Z (draw n X) - (Y + 1) ≤ tot g (cont (Icc a b) s') := by
   -- there is a best part
   obtain ⟨u, hu⟩ : ∃ u, Rigid.IsBest f n (knots D X) (a, below X a) (b, below X b) u := by
     obtain ⟨t, ht, -⟩ := list_of_part (X := X) hab (OracleCount.AlmostSure.PartOn.single hab) hI
@@ -216,13 +216,13 @@ theorem block_top {a₃ b₃ Y₁ Y₂ : ℝ} (hg : ∀ k, |g k| ≤ 1) (h : Set
       (ht : Rigid.IsBest f n (knots D X) (a, below X a) (b, below X b) t) :=
     parts_of_best hf hn hX ha hb hF hFf hab hI ht
   constructor
-  · obtain ⟨⟨t, ht, h1⟩, -⟩ := block_swap hg h hs hu
+  · obtain ⟨⟨t, ht, h1⟩, -⟩ := h _ _ hs hu
     have := le_top hg hZ (mem ht)
     rw [totM_coe] at this
     linarith [(abs_le.1 h1).2]
   · obtain ⟨c, hc, h1⟩ := exists_top hg hZ ⟨_, mem hu⟩
     obtain ⟨t, ht, rfl⟩ := best_of_parts hf hn hF hFf hab hD hI hX ha hb hc
-    obtain ⟨-, s', h2, h3, h4⟩ := block_swap hg h hs ht
+    obtain ⟨-, s', h2, h3, h4⟩ := h _ _ hs ht
     rw [totM_coe] at h1
     exact ⟨s', h2, h3, by linarith [(abs_le.1 h4).1]⟩
 

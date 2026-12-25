@@ -198,7 +198,9 @@ theorem window_blocks (hf : Density f) {u w ρ : ℝ} (hw : 0 < w) (hρ : 0 < ρ
     (hs : ContDiffOn ℝ 1 f (Ioo (u - ρ) (u + w + ρ)))
     (hp : ∀ x ∈ Ioo (u - ρ) (u + w + ρ), 0 < f x ∧ deriv f x ≠ 0) :
     ∃ A : ℝ, 0 < A ∧ ∀ᶠ n : ℕ in atTop, ∃ m : ℕ, 0 < m ∧ ∃ φ s : ℕ → ℝ,
-      (∀ j < m, Blk f n (1 / 24) (φ j) (s j) (u + j * (w / m)) (u + j * (w / m) + w / m)) ∧
+      (∀ j < m, Blk f n (1 / 24) (φ j) (s j) (u + j * (w / m)) (u + j * (w / m) + w / m) ∧
+        esize n (φ j) (8 * s j) (u + j * (w / m)) (u + j * (w / m) + w / m) ≤
+          (n : ℝ) ^ (-(1 / 24) : ℝ) * scal n) ∧
       ∑ j ∈ Finset.range m, esize n (φ j) (8 * s j) (u + j * (w / m)) (u + j * (w / m) + w / m) ≤
         A * scal n := by
   set J := Icc u (u + w) with hJ
@@ -231,8 +233,10 @@ theorem window_blocks (hf : Density f) {u w ρ : ℝ} (hw : 0 < w) (hρ : 0 < ρ
     have h3 := mul_le_mul_of_nonneg_right h0 hl.le
     rw [mul_div_cancel₀ _ hm'.ne'] at h3
     exact Icc_subset_Icc (le_add_of_nonneg_right (by positivity)) (by linarith)
-  have hj {j : ℕ} (hj : j < m) : Blk f n (1 / 24) (2 * f (u + j * (w / m)))
+  have hj {j : ℕ} (hj : j < m) : (Blk f n (1 / 24) (2 * f (u + j * (w / m)))
       (|deriv f (u + j * (w / m))| / 2) (u + j * (w / m)) (u + j * (w / m) + w / m) ∧
+      esize n (2 * f (u + j * (w / m))) (8 * (|deriv f (u + j * (w / m))| / 2)) (u + j * (w / m))
+        (u + j * (w / m) + w / m) ≤ (n : ℝ) ^ (-(1 / 24) : ℝ) * scal n) ∧
       esize n (2 * f (u + j * (w / m))) (8 * (|deriv f (u + j * (w / m))| / 2)) (u + j * (w / m))
         (u + j * (w / m) + w / m) ≤ A / m * scal n := by
     have hS := hsubj hj
@@ -252,7 +256,7 @@ theorem window_blocks (hf : Density f) {u w ρ : ℝ} (hw : 0 < w) (hρ : 0 < ρ
       (by linarith [isMinOn_iff.1 i0 a (hS ha)]) (by linarith [isMaxOn_iff.1 i1 a (hS ha)])
       (by linarith [isMinOn_iff.1 i2 a (hS ha)]) (by linarith [isMaxOn_iff.1 i3 a (hS ha)])
       (by ring)
-    refine ⟨⟨hZ, ?_, k1, k2, k3⟩, k4⟩
+    refine ⟨⟨⟨hZ, ?_, k1, k2⟩, k3⟩, k4⟩
     refine (Few.law_le (m := 2 * f x₁) hf measurableSet_Icc subset_rfl fun x hx =>
       (hZ.top x hx).trans (by linarith [isMaxOn_iff.1 i1 a (hS ha)])).trans ?_
     rwa [Real.volume_real_Icc_of_le (by linarith), add_sub_cancel_left]

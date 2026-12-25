@@ -22,14 +22,27 @@ open OracleCount (tailLaw)
 
 variable {f ψ φ : ℝ → ℝ} {e : End} {D S S' : Set ℝ} {a b c p q s v x κ B C V R : ℝ} {A : ℕ → ℝ}
 
+/-- The price of monotone pieces with the exponent `κ`. -/
+structure Pieces (D : Set ℝ) (f : ℝ → ℝ) (κ : ℝ) : Prop where
+  pos : 0 < κ
+  le_one : κ ≤ 1
+  price : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ a b M : ℝ, a ≤ b → MonoPiece f a b →
+    (∀ x ∈ Ioo a b, f x ≤ M) →
+      Price D f n (Ioo a b) (Ioo a b) (C * (n * ((b - a) * M)) ^ κ) 3
+
+theorem pieces (hf : Density f) (hD : IsDomain f D) (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) :
+    Pieces D f κ := by
+  obtain ⟨C, hC, h⟩ := few_price hκ hκ1
+  exact ⟨by linarith, hκ1, C, hC, h.mono fun n h => h D f hf hD⟩
+
 /-- The price of the first `K` shells. -/
-theorem shells_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ (D : Set ℝ) (f : ℝ → ℝ) (e : End) (a : ℝ), Density f → IsDomain f D → Arm f e a → ∀ K : ℕ,
+theorem shells_price (hf : Density f) (hP : Pieces D f κ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    ∀ (e : End) (a : ℝ), Arm f e a → ∀ K : ℕ,
       Price D f n (e.pt '' Ioo a (a + K * Real.log 2)) (e.pt '' Ioo a (a + K * Real.log 2))
         (C * ∑ k ∈ Finset.range K, (n * e.psi f (a + k * Real.log 2)) ^ κ) 3 := by
-  obtain ⟨C, hC, h1⟩ := few_price hκ hκ1
+  obtain ⟨-, -, C, hC, h1⟩ := hP
   refine ⟨C, hC, ?_⟩
-  filter_upwards [h1, eventually_gt_atTop 0] with n h1 hn D f e a hf hD h K
+  filter_upwards [h1, eventually_gt_atTop 0] with n h1 hn e a h K
   have h0 : 0 < Real.log 2 := by linarith [log_two_ge]
   induction K with
   | zero => simpa using price_empty hf D hn (show (1 : ℝ) ≤ 3 by norm_num)
@@ -50,7 +63,7 @@ theorem shells_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C �
         rw [e.f_pt f u]
         exact mul_le_mul (hm2 u hu) (h.antitone h3 (hsub hu) hu.1.le) (psi_nonneg hf e u) hm0
       rw [h4] at h6 h7 ⊢
-      refine (h1 D f hf hD b c _ hbc ⟨h6.pos, h6.smooth,
+      refine (h1 b c _ hbc ⟨h6.pos, h6.smooth,
         h6.monotone isOpen_Ioo ordConnected_Ioo⟩ h7).weaken hf subset_rfl (by norm_num) le_rfl
           (le_of_eq ?_)
       rw [h5, ← mul_assoc |Real.exp _ - _|, hm1, one_mul]
@@ -69,12 +82,12 @@ theorem shells_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C �
         (image_mono (Ioo_subset_Ioo_left h3))
 
 /-- The part `a < u ≤ v` of an arm. -/
-theorem part_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
-    ∀ (D : Set ℝ) (f : ℝ → ℝ) (e : End) (a : ℝ), Density f → IsDomain f D → Arm f e a → ∀ v : ℝ,
+theorem part_price (hf : Density f) (hP : Pieces D f κ) : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop,
+    ∀ (e : End) (a : ℝ), Arm f e a → ∀ v : ℝ,
       Price D f n (e.pt '' Ioc a v) univ (C * ∑ k ∈ Finset.range (shells a v),
         (n * e.psi f (a + k * Real.log 2)) ^ κ) 3 := by
-  obtain ⟨C, hC, h⟩ := shells_price hκ hκ1
-  refine ⟨C, hC, h.mono fun n h D f e a hf hD h1 v => (h D f e a hf hD h1 _).mono hf ?_ .univ
+  obtain ⟨C, hC, h⟩ := shells_price hf hP
+  refine ⟨C, hC, h.mono fun n h e a h1 v => (h e a h1 _).mono hf ?_ .univ
     (wt_mono (subset_univ _) (by norm_num) le_rfl) le_rfl⟩
   exact image_mono fun u hu => ⟨hu.1, hu.2.trans_lt (lt_shells a v)⟩
 
@@ -159,12 +172,12 @@ theorem inside_sum (hκ : 0 < κ) (hκp : κ * (p / 2 + 3 / 4) < 1) (h : Power �
   linear_combination 2 / (1 - κ * t) * x ^ (1 - κ * t) * h8
 
 /-- **The inside and the outside part** of a leading end. -/
-theorem lead_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hκp : κ * (p / 2 + 3 / 4) < 1) (hf : Density f)
-    (hD : IsDomain f D) (harm : Arm f e a) (h : Power (e.psi f) p a) (hA : IsLevel (e.psi f) a A) :
+theorem lead_price (hP : Pieces D f κ) (hκp : κ * (p / 2 + 3 / 4) < 1) (hf : Density f)
+    (harm : Arm f e a) (h : Power (e.psi f) p a) (hA : IsLevel (e.psi f) a A) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ v ∈ Ioo (0 : ℝ) (1 / 4), ∀ᶠ n : ℕ in atTop,
       Price D f n (e.pt '' Ioc a (A n * (2 * v)) ∪ e.pt '' Ici (A n * (1 / v))) univ
         (K * ((2 * v) ^ (1 - κ * (p / 2 + 3 / 4)) + v ^ ((p - 1) / 2)) * A n) 4 := by
-  obtain ⟨C₀, hC₀, h1⟩ := part_price hκ hκ1
+  obtain ⟨C₀, hC₀, h1⟩ := part_price hf hP
   have hp := h.one_lt
   set β := 1 - κ * (p / 2 + 3 / 4) with hβ
   have hβ0 : 0 < β := by linarith
@@ -172,10 +185,10 @@ theorem lead_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hκp : κ * (p / 2 + 3 
   have hc' : 0 ≤ 2 / (p - 1) := div_nonneg two_pos.le (by linarith)
   refine ⟨C₀ * (2 / β) + 2 / (p - 1), add_nonneg hc hc', fun v hv => ?_⟩
   have hv0 := hv.1
-  filter_upwards [h1, inside_sum (by linarith) hκp h hA (show 0 < 2 * v by linarith)
+  filter_upwards [h1, inside_sum hP.pos hκp h hA (show 0 < 2 * v by linarith)
     (by linarith [hv.2]), h.outside hA, hA, eventually_gt_atTop 0] with n h1 h2 h3 h4 hn
   have h0 : 0 < A n := h.a_pos.trans_le h4.1
-  refine ((h1 D f e a hf hD harm _).union hf (tally_price hf D hn
+  refine ((h1 e a harm _).union hf (tally_price hf D hn
     (e.measurableSet_slice measurableSet_Ici))).weaken hf subset_rfl (by norm_num) (by norm_num) ?_
   rw [e.setIntegral_slice measurableSet_Ici, integral_Ici_eq_integral_Ioi]
   have h5 := mul_le_mul_of_nonneg_left h2 hC₀.le
@@ -188,12 +201,12 @@ theorem lead_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hκp : κ * (p / 2 + 3 
   linarith
 
 /-- An end below a power with exponent `-q` has the price `K n ^ (1 / q)`. -/
-theorem other_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Density f) (hD : IsDomain f D)
+theorem other_price (hP : Pieces D f κ) (hf : Density f)
     (h : Arm f e a) (hC : 0 ≤ C) (hq : 1 < q) (hq' : κ * q < 1)
     (hb : ∀ u ∈ Ici a, e.psi f u ≤ C * u ^ (-q)) :
     ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, Price D f n (e.arm a) univ (K * (n : ℝ) ^ (1 / q)) 4 := by
-  obtain ⟨C₀, hC₀, h1⟩ := part_price hκ hκ1
-  have hκ0 : 0 < κ := by linarith
+  obtain ⟨C₀, hC₀, h1⟩ := part_price hf hP
+  have hκ0 := hP.pos
   have ha0 : 0 < a := one_pos.trans_le h.one_le
   have hq0 : 0 < q := by linarith
   have hV : Tendsto (fun n : ℕ => (n : ℝ) ^ (1 / q)) atTop atTop :=
@@ -206,7 +219,7 @@ theorem other_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Density f) (hD : 
   have hV0 : 0 < V := ha0.trans_le h2
   have hpow : ∀ t, V ^ t = (n : ℝ) ^ (1 / q * t) := fun t => by rw [hVn, ← Real.rpow_mul hn.le]
   rw [End.arm, ← Ioc_union_Ioi_eq_Ioi h2, image_union]
-  refine ((h1 D f e a hf hD h V).union hf (tally_price hf D h3
+  refine ((h1 e a h V).union hf (tally_price hf D h3
     (e.measurableSet_slice measurableSet_Ioi))).weaken hf subset_rfl (by norm_num) (by norm_num) ?_
   rw [add_mul]
   refine add_le_add ?_ ?_
@@ -255,9 +268,9 @@ theorem cheap_null (hf : Density f) (h0 : ∀ᵐ x, x ∈ S → f x = 0) : Cheap
   exact ((price_empty hf D hn le_rfl).union_null hf h0).mono hf subset_union_right .univ
     (wt_mono (empty_subset _) zero_le_one le_rfl) (by simp)
 
-theorem cheap_piece (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Density f) (hD : IsDomain f D)
+theorem cheap_piece (hP : Pieces D f κ) (hf : Density f)
     (h : MonoPiece f b c) (hC : 0 ≤ C) : Cheap D f κ (Ioo b c ∩ {x | f x ≤ C}) := by
-  obtain ⟨K, hK, h1⟩ := few_price hκ hκ1
+  obtain ⟨hκ0, -, K, hK, h1⟩ := hP
   set S := Ioo b c ∩ {x | f x ≤ C}
   have hSo : S.OrdConnected := by
     refine ⟨fun x hx y hy z hz => ?_⟩
@@ -271,7 +284,7 @@ theorem cheap_piece (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Density f) (hD : 
   refine (ord_price (S := S) (M := 3) hf (by positivity) hn (by norm_num) hSo
     ⟨b, fun x hx => hx.1.1.le⟩ ⟨c, fun x hx => hx.1.2.le⟩ fun α β hαβ hin hout => ?_).mono hf
       subset_rfl .univ (wt_mono (subset_univ _) (by norm_num) le_rfl) le_rfl
-  refine (h1 D f hf hD α β C hαβ (Few.monoPiece_mono h fun x hx => (hin hx).1)
+  refine (h1 α β C hαβ (Few.monoPiece_mono h fun x hx => (hin hx).1)
     fun x hx => (hin hx).2).weaken hf subset_rfl (by norm_num) le_rfl ?_
   have h3 : β - α ≤ |c - b| := by
     rcases hαβ.eq_or_lt with h | h
@@ -283,7 +296,7 @@ theorem cheap_piece (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Density f) (hD : 
   gcongr
 
 /-- One side of a point, where `f ≤ C`. -/
-theorem cheap_side (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Shape f) (hD : IsDomain f D)
+theorem cheap_side (hP : Pieces D f κ) (hf : Shape f)
     (hC : 0 ≤ C) (hρ : e.ρ = -1) : ∃ a, Cheap D f κ (e.arm a ∩ {x | f x ≤ C}) := by
   obtain ⟨a, -, h⟩ := near_end hf e
   refine ⟨a, ?_⟩
@@ -292,14 +305,14 @@ theorem cheap_side (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Shape f) (hD : IsD
   · rcases hk.eq_or_lt with h3 | h3
     · exact cheap_null hf.density (.of_forall fun x hx => by rw [h2 x hx.1, h3])
     · rw [h1] at h2 ⊢
-      exact cheap_piece hκ hκ1 hf.density hD ⟨fun x hx => by rw [h2 x hx]; exact h3,
+      exact cheap_piece hP hf.density ⟨fun x hx => by rw [h2 x hx]; exact h3,
         contDiffOn_const.congr h2, .inl fun x hx y hy _ => by rw [h2 x hx, h2 y hy]⟩ hC
   · have h3 := h2.monotone (e.isOpen_arm a) (e.ordConnected_arm a)
     rw [h1] at h2 h3 ⊢
-    exact cheap_piece hκ hκ1 hf.density hD ⟨h2.pos, h2.smooth, h3⟩ hC
+    exact cheap_piece hP hf.density ⟨h2.pos, h2.smooth, h3⟩ hC
 
 /-- **The bounded part**, by compactness. -/
-theorem cheap_rest (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Shape f) (hD : IsDomain f D) {Q : Set ℝ}
+theorem cheap_rest (hP : Pieces D f κ) (hf : Shape f) {Q : Set ℝ}
     (hC : 0 ≤ C) (hQ : ∀ x ∈ Q, f x ≤ C) (hR : ∀ x ∈ Q, x ∉ Icc (-R) R → f x = 0) :
     Cheap D f κ Q := by
   have hd := hf.density
@@ -309,8 +322,8 @@ theorem cheap_rest (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1) (hf : Shape f) (hD : IsD
     · exact fun s t hst ht => ht.mono hd (inter_subset_inter_left _ hst)
     · exact fun s t hs ht => (hs.union hd ht).mono hd (union_inter_distrib_right _ _ _).subset
     intro z _
-    obtain ⟨c, hc⟩ := cheap_side (e := sideOf z 1 (.inl rfl)) hκ hκ1 hf hD hC rfl
-    obtain ⟨c', hc'⟩ := cheap_side (e := sideOf z (-1) (.inr rfl)) hκ hκ1 hf hD hC rfl
+    obtain ⟨c, hc⟩ := cheap_side (e := sideOf z 1 (.inl rfl)) hP hf hC rfl
+    obtain ⟨c', hc'⟩ := cheap_side (e := sideOf z (-1) (.inr rfl)) hP hf hC rfl
     have hz : Cheap D f κ ({z} : Set ℝ) := by
       refine cheap_null hd ?_
       filter_upwards [compl_mem_ae_iff.2 (measure_singleton z)] with x hx hx' using (hx hx').elim

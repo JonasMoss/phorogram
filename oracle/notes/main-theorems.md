@@ -1,6 +1,6 @@
 # Main theorems, one page
 
-*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 5 and 8 are proved in Lean, apart from the tame case of 1, on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. The normal limit in 6 is proved in Lean. The other statements on tame densities in 1 and 7 are written and refereed proofs, and most of them are in Lean too, see the list. The rest of 6 and 7 is in Lean, except where noted. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
+*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 5 and 8 are proved in Lean on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. The statements on tame densities in 1, 6 and 7 are proved in Lean too. The rest of 6 and 7 is in Lean, except where noted. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
 
 **Setting.** $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$. $f$ may have zeros and flat pieces. A histogram has the height $N_I/(n|I|)$ on each bin $I$. Its loss is $L(H)=\int(H-f)^2$. The **oracle** knows $f$, sees the sample and may put the bin edges anywhere. $L_*$ is its loss, an infimum over all partitions. $C\approx0.22$ and $\kappa\approx0.52$ are universal constants (values from simulation).
 
@@ -21,11 +21,11 @@ For tame densities nothing else is needed for the count and the contents. *Tame*
 >
 > If $I(f)=\int(f|f'|)^{1/3}<\infty$, then $m\sim\kappa I(f)n^{2/3}$ almost surely.
 
-> **One formula for the number of bins, finite integral or not.** Let $d(x)$ be the distance to $0$ or to the nearest pole, and $\theta=d\,|f'|/f$. There are functions $\rho_1,\rho_2,\dots$ on $(0,\infty)$, the same for all densities, with sum $\rho$, such that for every tame density that is not a step density, in probability,
+> **One formula for the number of bins, finite integral or not.** Let $d(x)$ be the distance to $0$ or to the nearest pole, and $\theta=d\,|f'|/f$. There are functions $\rho_1,\rho_2,\dots$ on $(0,\infty)$, the same for all densities, with sum $\rho$, such that for every tame density that is not a step density, almost surely,
 > $$m\sim n\int f\,\rho\bigl(n\,d\,f\bigr)\,\theta^{1/3}\,dx,$$
-> and the number $m_k$ of bins with $k$ observations is given by the same integral with $\rho_k$, with a total error over all $k$ of $o(m)$. Since $\rho_k(\lambda)\sim\kappa p_k\lambda^{-1/3}$ for large $\lambda$, with the Borel law $p$, this contains $m\sim\kappa I(f)n^{2/3}$. (In Lean, `tame_total_law`, proof in [one-formula.md](one-formula.md).)
+> and the number $m_k$ of bins with $k$ observations is given by the same integral with $\rho_k$, with a total error over all $k$ of $o(m)$. Since $\rho_k(\lambda)\sim\kappa p_k\lambda^{-1/3}$ for large $\lambda$, with the Borel law $p$, this contains $m\sim\kappa I(f)n^{2/3}$. (In Lean, `tame_total_ae`, proof in [one-formula.md](one-formula.md) and [tame-almost-sure.md](tame-almost-sure.md).)
 
-This finiteness holds for $p>\frac32$, so for every tame density with a moment of $\ell(X)$ of order above $\frac12$. If $I(f)=\infty$, the note has the first order of $m$ too. For $p=1$ it is $\frac{\sqrt e}2$ times the expected number of observations so far out that they are isolated. (On paper and refereed, [contents-tame.md](contents-tame.md). In Lean: the count and the Borel law for $I(f)<\infty$, in probability, `tame_count_law`, with the condition on the moment, `rate_integrable_of_moment`, and for the normal, Cauchy, Gamma and Beta densities, `named_countLaw`. The case where no positive moment of $\ell(X)$ is finite, with the count, in probability, `tame_sparse_law`. For example $f(x)=1/(x\log x(\log\log x)^2)$ far out has about $\frac{\sqrt e}2n/\log n$ bins, `logLog_sparse`. The statement on the contents for every tame density, with one family $\pi^{(p)}$, $1\le p\le\infty$, continuous in $p$, in probability, `tame_contents_law`. Here tame means definable in an o-minimal structure with $\exp$. The density $\frac{s-1}{x\log^sx}$ on $x>e$ has $p=s$, `ex_index`. The first order of $m$ in all cases, in probability, `tame_total_law`. Not in Lean are the almost sure versions.)
+This finiteness holds for $p>\frac32$, so for every tame density with a moment of $\ell(X)$ of order above $\frac12$. If $I(f)=\infty$, the note has the first order of $m$ too. For $p=1$ it is $\frac{\sqrt e}2$ times the expected number of observations so far out that they are isolated. (In Lean: `tame_contents_ae`, `tame_total_ae`, `finite_ae`, with proofs in [contents-tame.md](contents-tame.md) and [tame-almost-sure.md](tame-almost-sure.md). Here tame means definable in an o-minimal structure with $\exp$. For the count and the Borel law with $I(f)<\infty$ any o-minimal structure will do. The condition on the moment is `rate_integrable_of_moment`. The normal, Cauchy, Gamma and Beta densities are in `named_countLaw`. The density $\frac{s-1}{x\log^sx}$ on $x>e$ has $p=s$, `ex_index`. For example $f(x)=1/(x\log x(\log\log x)^2)$ far out has about $\frac{\sqrt e}2n/\log n$ bins, `logLog_sparse`.)
 
 ## 2. The data can do the same
 
@@ -77,7 +77,7 @@ Several histograms can have the same least loss.
 > **To first order only flat parts make the number ambiguous.** Let $f$ be tame. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
 > $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k,\qquad R_k\text{ independent standard Rayleigh}.$$
 
-*Tame* is meant in the standard sense here: definable from $\exp$ and restricted analytic functions, in the Pfaffian closure. (On paper and refereed, [count-gap.md](count-gap.md). In Lean: `gapLaw_tame`, for all o-minimal structures whose functions are analytic off finitely many points.)
+*Tame* is meant in the standard sense here: definable from $\exp$ and restricted analytic functions, in the Pfaffian closure. (In Lean: `gapLaw_tame`, for all o-minimal structures whose functions are analytic off finitely many points. Another proof on paper: [count-gap.md](count-gap.md).)
 
 Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins on its two sides are occupied and have equal height. Such an edge can be left out.
 
@@ -112,7 +112,7 @@ Theorems 1 to 3 hold on $I=[0,\infty)$ and $I=\mathbb R$ too, with the same $C$ 
 * **Number and contents of the bins.** The other two limits in 1 hold in probability if $f$ is monotone far out and $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. (`line_count_law`, `half_law`)
 * **Threshold.** Theorem 3 holds if $f$ is monotone far out. (`line_threshold_iff`, `half_threshold_iff`)
 
-Weaker than on $[0,1]$: convergence in mean or in probability, not almost surely. The count is proved for the oracle only, not for the rule. Details are in [three-intervals.md](three-intervals.md).
+Weaker than on $[0,1]$: convergence in mean or in probability. For tame densities the number and the contents converge almost surely here too, see 1. The count is proved for the oracle only, not for the rule. Details are in [three-intervals.md](three-intervals.md).
 
 ## What is missing
 

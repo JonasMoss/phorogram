@@ -1,6 +1,6 @@
 # The count and the contents of the bins, almost surely
 
-*By an AI agent. Status: proved here and in Lean for all densities of the class that are not piecewise constant and have an index other than $3/2$, and for index $3/2$ if $\int(f|f'|)^{1/3}<\infty$ (`sure_count_law`, `sure_total_all`, `sure_contents_all`, `sure_all_ae`, `tame_all_ae`; no `sorry`, only the usual three axioms). Index $3/2$ with an infinite integral is open, see section 8.7. The table in section 9 connects the lemmas with the Lean files. Nobody has refereed this note.*
+*By an AI agent. Status: proved here and in Lean for all densities of the class that are not piecewise constant (`sure_total_law`, `sure_contents_law`, `sure_count_law`, `total_ae`, `contents_ae`, `tame_total_ae`, `tame_contents_ae`; no `sorry`, only the usual three axioms). The last case, index $3/2$ with $\int(f|f'|)^{1/3}=\infty$, is in section 8.8. The table in section 9 connects the lemmas with the Lean files. Nobody has refereed this note.*
 
 Notation as in [one-formula.md](one-formula.md). $f$ satisfies `Shape` and `LogShape`, $D$ is its domain, $\rho_k$ is the profile, $\theta=d|f'|/f$, and
 $$N_k(n)=n\int f\,\rho_k(n\,d f)\,\theta^{1/3}\,dx .$$
@@ -8,13 +8,13 @@ $P$ is the law with density $f$, $X=(X_1,\dots,X_n)$ is a sample. *Near fits* ar
 
 ## 1. The theorem
 
-> **Theorem.** Let $f'\ne0$ somewhere, and let the index $p$ of $f$ be different from $3/2$, or let $\int(f|f'|)^{1/3}<\infty$. Then for each $\varepsilon>0$
+> **Theorem.** Let $f'\ne0$ somewhere. Then for each $\varepsilon>0$
 > $$\sum_n \Pr\Big(\text{for some best histogram } \Big|\frac{m}{N_0(n)}-1\Big|+\frac1{N_0(n)}\sum_{k\ge1}|m_k-N_k(n)|>\varepsilon\Big)<\infty .$$
 > The same holds for the event that there is no best histogram.
 
 By Borel and Cantelli the distance tends to 0 almost surely, whatever the dependence between the samples of different sizes. In particular this holds for one infinite sequence of independent observations. The count is then $m\sim N_0(n)$, and the shares of the bins tend to $\pi_p$ in total variation.
 
-**What this covers.** The contents law for each index $p\ne\frac32$: the sparse law for $p=1$, the laws $\pi_p$ for $1<p<\frac32$, and the Borel law for $p>\frac32$. The count in the form $m\sim N_0(n)$ in the same cases. The count law with the scale $n^{2/3}$, that is $m\sim\kappa n^{2/3}\int(f|f'|)^{1/3}$, whenever this integral is finite. For these densities `LogShape` is not needed, and $p=\frac32$ is allowed. Not covered is only $p=\frac32$ with an infinite integral. Sections 3 to 7 are the proof for $1\le p<\frac32$, and section 8 is the proof for a finite integral.
+**What this covers.** The contents law for each index $p\ge1$: the sparse law for $p=1$, the laws $\pi_p$ for $1<p<\frac32$, and the Borel law for $p\ge\frac32$. The count in the form $m\sim N_0(n)$ for each index. The count law with the scale $n^{2/3}$, that is $m\sim\kappa n^{2/3}\int(f|f'|)^{1/3}$, whenever this integral is finite. For these densities `LogShape` is not needed. If the integral is infinite and $p=\frac32$, then $m\sim\kappa n^{2/3}\int_{\{n\,gf\ge1\}}(f|f'|)^{1/3}$, where $g$ is the distance to 0 and the poles (`critical_ae`). Sections 3 to 7 are the proof for $1\le p<\frac32$, section 8 up to 8.6 is the proof for a finite integral, and 8.8 is the rest.
 
 **The centre costs nothing.** The formula holds in probability for all densities of the class (`Total.total_law`). Suppose that for each $\varepsilon$ there are numbers $T_n>0$ such that $|m/T_n-\gamma|\le\varepsilon$ and $\sum_k|\text{share}_k-q_k|\le\varepsilon$ hold with summable failure probabilities, with fixed $\gamma>0$ and a probability $q$. For large $n$ there is a sample for which this and the formula in probability both hold. So the numbers $\gamma T_n/N_0(n)$ and $N_k(n)/N_0(n)$ are within $O(\varepsilon)$ of $1$ and $q_k$, and the theorem follows (`sure_holds_of`). So any scale $T_n$ will do, and it may depend on $\varepsilon$.
 
@@ -204,18 +204,94 @@ With $g=1$ and $t=\kappa I$ this is the count. With $g=1_{\{k\}}$ and $t=\kappa 
 
 With `sure_holds_of` this gives $m\sim N_0$ and $\sum_k|m_k-N_k|\ll N_0$ almost surely for all densities with $I<\infty$, and so for each index above $\frac32$.
 
-### 8.7 Index 3/2 with an infinite integral
+### 8.7 Index 3/2 with an infinite integral: two routes
 
-This case is open. The scale is $T=n^{2/3}L(n)$ with $L$ slowly varying and unbounded. Lemma 8, Lemma 12 and the proof of 8.6 do not use the scale. Two things are missing.
+Let $p=\frac32$ and $\int(f|f'|)^{1/3}=\infty$. The scale is $T=n^{2/3}\int_{\{n\,gf\ge1\}}(f|f'|)^{1/3}$, where $g$ is the distance to 0 and the poles, and $T/n^{2/3}\to\infty$. In the coordinate $u=|\log d|$ of a critical arm let $\psi(u)=d f(d)$. A *cell* is a piece of $u$ of length $\frac12\log2$. With $\lambda=n\psi$ it has about $\lambda$ observations, $\lambda^{1/3}$ units and $\lambda^{2/3}$ bins. By section 1 it is enough to show for each weight $g:\mathbb N\to[-1,1]$ and each $\theta>0$:
 
-1. *Blocks with a bounded number of units.* A dyadic shell of the arm at distance $d$ has about $(nd f)^{1/3}$ units and $(nd f)^{2/3}$ bins. Proposition 13 needs a power of $n$, or at least a power of $\log n$, for the number of units, since the bad events are summed over the blocks. The shells with $M\le nd f\le(\log n)^{C}$ can have a share of the bins that does not tend to zero. An example is a tail for which the shells up to $\log d=v$ have about $n^{2/3}\exp(\log v/\log\log v)$ bins. This is allowed by `Shape` and `LogShape`, and it is definable with the exponential function. If the greatest $v$ is divided by $(\log v)^C$, the number is multiplied by about $e^{-C}$. So for these shells one has to use that a bad block costs at most its envelope, and that few blocks are bad. For this the bad event has to be replaced by one that depends on the observations in the block only. `Zone.zoneCuts_poisson` should give it.
-2. *The rest.* The shells with $nd f\le M$ have to have few bins, off a rare event. The prices of section 5 with $\kappa$ near $\frac23$ and Lemma 8 should give this, as in Proposition 6. The bounded part of the line and the arms of other orders are as in 8.4.
+> **(C)** There are numbers $c_n$ such that, off a rare event, $\sum_{b}g(k_b)\le c_n+\theta T$ for all best histograms, and $\sum_bg(k_b)\ge c_n-\theta T$ for one of them. ($k_b$ is the number of observations in the bin $b$.)
 
-I have not written this out.
+**Route A, blocks.** Let $\rho_0$ be a small power, for example $\frac1{100}$.
+
+- (A1) *Rest.* The complement of the critical arms meets at most $Cn^{2/3}$ bins, and the cells with $\lambda\le\Lambda$ hold at most $\theta T$ observations, both off a rare event.
+- (A2) *Near cells*, $\lambda\ge n^{\rho_0}$. Divide each of them into $n^{\rho_0/12}$ equal blocks. Each block has a power of $n$ of units, so 8.5 applies with $T$ in place of $n^{2/3}$.
+- (A3) *Far cells*, $\Lambda\le\lambda\le n^{\rho_0}$. A block is a row of $n^{4\rho_0}$ consecutive cells. In the first $n^{\rho_0}$ cells of the row there is a cell with a cut that all best histograms and all best parts can take, off an event with probability $C\exp(-cn^{\rho_0/2})$, and the same at the other end. The error of the block is at most a constant times the number of observations in these $2n^{\rho_0}$ cells.
+- (A4) *Sums.* (A2) and (A3) give independent local numbers, and Lemma 8 applies to all blocks at once.
+
+The point that I had missed is in (A3): **the waste can be counted in observations.** The ends of all far blocks hold at most $n^{-4\rho_0}J\cdot2n^{\rho_0}\cdot n^{\rho_0}\ll T$ observations, where $J\le T$ is the number of far cells. So no envelope for a cell with a bounded number of units is needed, a bad cell needs no price, and the blocks with $\lambda\le(\log n)^C$ are not special. The only thing to prove about cells with a bounded number of units is the bound for runs of bad cells. This is `Edge.runBound`, and its input is `Long.tame`, `Long.tame_far` and `Zone.zoneCuts_poisson`. These three do not depend on the direction of the arm.
+
+**Route B, moments.** One would need for the count $Y$ of the row, for a weight $g$, and with $\nu\le n$ the number of expected observations:
+
+- (B1) $E\,|\Phi-E\Phi|^8\le C\nu^4$ for the extreme sum $\Phi$ over the row. `efronCuts` has the exponent 2. For the exponent 8 one needs an inequality of Rosenthal or Burkholder type for the martingale of the cuts, with $E(\sum_j(M_j+1)1\{\text{bad run}\})^8$. `CellSize` has third moments of $M_j$ only.
+- (B2) The same for weights. `Site` and `RowCut` say that the *number* of bins changes by at most $M_j$. For a weight they would have to say that the *list* changes only near the cut. The statements `RowGoal` and `Passes` do not say this, so they would have to be proved again in a stronger form.
+- (B3) The passage from the row to best histograms on the whole line with a failure probability that is summable. `outerEnd` and `edgeError` have $\delta/n$ and an $L^2$ error.
+- (B4) The bounded part of the line and the arms of other orders, for which one needs (A1) or a moment bound again.
+
+Route B would work, I think, and it gives a good rate. But (B1) to (B3) change several files on the critical ends, and I estimate 2000 lines or more. Route A uses these files as they are, or rather the three theorems named above and `runBound` and `poleKnot`. I estimate 1700 lines. **I take route A.** Section 8.8 has the proof. The exponents there are a little different, and the Lean files for it have 3500 lines, because (A3) needs the change of coordinates in 8.8.1 and the exchange for blocks without an envelope.
+
+### 8.8 Index 3/2 with an infinite integral: the proof
+
+Here $T=T_n=n^{2/3}\int_{\{n\,gf\ge1\}}(f|f'|)^{1/3}$. By `critical_scaled`, which is proved in the files on the formula, $m/T\to\kappa$ and the shares tend to $\beta$ in probability. By the argument of 8.6, which works for any scale (`sure_of_centred`), it is enough to prove (C). From `Arms.size` I use that $n^{2/3}=o(T)$ and that the *row ends* $U_e$, defined below, are $o(T)$.
+
+**8.8.1 The coordinate $t$.** Let $e$ be an end with limit $\frac32$. It is at a point $z$ with a direction $\sigma=\pm1$, and it is a pole ($t=\sigma(x-z)\downarrow0$) or a tail ($z=0$, $t=\sigma x\uparrow\infty$). Let $h(t)=f(z+\sigma t)$, $u=|\log t|$ and $\psi(u)=t\,h(t)$. For large $a$, on $[a,\infty)$, $\psi$ is positive, $u^{5/4}\psi(u)$ falls and $u^2\psi(u)$ grows (the limit $\frac32$ lies between $\frac54$ and $2$).
+
+**Lemma 14.** If $a\ge16$, then on the arm $h(t)t^{7/8}$ falls and $h(t)t^{9/8}$ grows.
+
+*Proof.* In a tail $h\,t^{7/8}=\psi(u)e^{-u/8}$ and $h\,t^{9/8}=\psi(u)e^{u/8}$, with $u=\log t$. The first one falls. For $a\le w\le u$ we have $\psi(w)\le\psi(u)(u/w)^2$ and $\frac uw\le1+\frac{u-w}{16}\le e^{(u-w)/16}$. So $\psi(w)e^{w/8}\le\psi(u)e^{u/8}$. In a pole $u=-\log t$, and the two functions change their roles. $\square$
+
+This is the assumption `Edge.Slow` of the files on the critical ends. I use the arms with $u\ge b=m\log2$ for a large integer $m$, so large that the arms are disjoint also for a slightly smaller $b$, that each has probability at most $\frac12$, and that the rest is as in 8.8.2. The *shells* are $\{v_j\le u\le v_{j+1}\}$ with $v_j=(m+j)\log2$. In the coordinate $t$ they are dyadic intervals $[t_j,2t_j]$. Let $\lambda_j=n\,t_jh(t_j)$. It falls in $j$ and lies between $n\psi(v_{j+1})$ and $n\psi(v_j)$. The shell holds between $\lambda_j/4$ and $\lambda_j$ expected observations (`Edge.Dense.shell_mass`), and has about $\lambda_j^{1/3}$ units and $\lambda_j^{2/3}$ bins.
+
+Let $\Lambda$ be a large constant, and let $U$ be the first number of the form $b+\frac i2\log2$ with $n\psi(U)<\Lambda$. Let $N$ be the greatest integer for which $v_N$ is before $U$ on this grid. For large $n$:
+
+1. $n\psi(v_N)\ge\Lambda$, so $\lambda_j\ge\Lambda$ for $j<N$, and $U\le2v_N$, $N\le2U=o(T)$.
+2. $N\ge n^{1/4}$, since $\Lambda>n\psi(U)\ge n\psi(b)(b/U)^2$ gives $U\ge c\sqrt n$.
+3. $\sum_{j<N}\lambda_j^{2/3}\le8n^{2/3}\int_b^{v_N}(f|f'|)^{1/3}t\,du\le 16T$. For $t(f|f'|)^{1/3}\ge\frac12\psi^{2/3}$, and $\psi$ changes at most by the factor 2 in a shell.
+4. $n\int_{v_N}^\infty\psi\,du\le4n\,v_N\psi(v_N)\le16\Lambda U=o(T)$, since $u^{5/4}\psi$ falls and $\psi(v_N)\le4\psi(U)$.
+5. For a pole, the shells $N,\dots,2N-1$ hold at least $N/8\ge n^{1/4}/8$ expected observations, since $\psi(v_{2N})\ge\frac14\psi(v_N)$.
+
+**8.8.2 The rest.** The complement of the critical arms has the price $Cn^{2/3}$, with a constant weight. The bounded part is 8.3 (b) for finitely many monotone pieces. An arm with a limit above $\frac32$ (or an infinite one) has $\psi(u)\le Cu^{-q}$ for some $q>\frac32$. By 8.3 (b) its shells have together the price $C\sum_k(n\psi(v_k))^{2/3}\le C'n^{2/3}\sum_kk^{-2q/3}$, a convergent sum, and the part beyond $u=n^{1/(q-1)}$ holds at most a constant number of expected observations. (Below $\frac32$ there is no limit, because the index is $\frac32$.) So by Lemma 5 and $n^{2/3}=o(T)$ the bins that meet the complement are at most $\theta T$, off a rare event. By 4 the same is true for the bins that meet $\{u\ge v_N\}$.
+
+**8.8.3 Common knots.** Let $[t_j,2t_j]$ be a shell with $\lambda_j\ge\Lambda$. Let $S_j$ be the event that there is a local cut in the shell (`Rigid.LocalCut`: a place where the best lists can take a certain knot, if they have knots on both sides of it in the shell) and that `Long.Tame` holds on both sides of the shell, on the whole arm. The files on the critical ends give two facts.
+
+- *Runs* (`Edge.runBound`, with `Edge.Dense.exists_event` and `Edge.Dense.blocks_far`): for $N$ observations with a Poisson number of mean $n$, the probability that $S_j$ fails for all shells in a run of $i$ shells is at most $Ce^{-c\sqrt i}$, with absolute constants.
+- *Pole* (`Edge.poleKnot`): off an event of probability $n^{-2}$ each best histogram has a knot between the pole and a place with at most $4(B\log n)^2$ expected observations. By 5 this place is beyond the shell $N-1$.
+
+**Lemma 15.** On $S_j$ there is one knot in $(t_j,2t_j)$ with the following property. Each best list on the arm that begins before the shell, and either ends after it or does not end, can be changed inside of the shell only, without a change of the loss, so that it has this knot.
+
+*Proof.* `Long.Tame` says that a best list has no long bin over the shell, so it has knots in both outer thirds of the zone of the local cut. Insert the common knot by the definition of a local cut. $\square$
+
+**Lemma 16.** Off an event of probability $3n^{-2}$, for all best histograms of the sample: in each run of $R=\lceil n^{1/10}\rceil$ shells among the shells $1,\dots,N-1$ there is one shell in which Lemma 15 holds for all best histograms, and for all best partitions of any interval of the arm that contains the shell.
+
+*Proof.* There are at most $n$ runs. With a Poisson number of observations each fails with probability $Ce^{-cn^{1/20}}$. The number is equal to $n$ with probability at least $c/\sqrt n$, so for $n$ observations the bound is $C\sqrt n\,e^{-cn^{1/20}}\le n^{-3}$. For partitions of an interval Lemma 15 applies as it is. A best histogram of the whole line has a knot in the shell 0, which is a block of 8.5 for large $n$. In a tail its part to the right of this knot is a best list on the arm that does not end. In a pole its part between the knot of `poleKnot` and the knot in the shell 0 is a best list on the arm. Use Lemma 15 for this part. The other knots stay. $\square$
+
+**8.8.4 Exchange without an envelope.**
+
+**Lemma 17.** Let $[\alpha,\beta]$ be an interval with two shells as in Lemma 16, one in $[\alpha,\alpha']$ and one in $[\beta',\beta]$, $\alpha'\le\beta'$. Let $Y$ be the number of observations in $[\alpha,\alpha']\cup[\beta',\beta]$, and let $|g|\le1$. Let $s$ be a best histogram and $\tau$ a best partition of $[\alpha,\beta)$. Then there is a best partition $\tau'$ with $|g(s\text{ in }[\alpha,\beta])-g(\tau')|\le2(Y+2)$, and there is a best histogram $s'$ with the same knots as $s$ outside of $(\alpha,\beta)$ and $|g(s'\text{ in }[\alpha,\beta])-g(\tau)|\le2(Y+2)$.
+
+*Proof.* Change $s$ and $\tau$ in the two shells so that both have the two common knots. The parts between the two knots are best solutions of the same problem and may be exchanged. The sums between $\alpha'$ and $\beta'$ are then equal for the pairs that are compared. The number of bins of a list in a set is at most the number of observations there, since each bin of a best list holds an observation. So each other part has a sum of at most the number of observations, plus one for each of the two places where a list is divided. $\square$
+
+So the error is a number of observations. It has all moments, and no bound for the number of bins in bad shells is needed.
+
+**8.8.5 The blocks.** Let $l=n^{1/10}$, $q=\lceil n^{1/100}\rceil$, $M=\lceil n^{3/10}\rceil$ and $R=\lceil n^{1/10}\rceil$. Let $N_1$ be the number of $j<N$ with $\lambda_j\ge l$. These are the first ones.
+
+- *Near blocks.* Divide each shell $j<N_1$ into $q$ equal parts. For large $n$ each part is a block of 8.5 with at least $n^{1/100}$ units, since $25(q\,n^{1/100})^3\le l$, and it has $\sigma\le3\lambda_j^{2/3}/q$. The error has the size $8n^{-7/800}\sigma$, as in the proof of Proposition 13.
+- *Far blocks.* The shells $N_1\le j<N_2$ are divided into $w$ rows of $M$ shells each, and fewer than $M$ shells, $N_2\le j<N$, are left. In a far block the first $R$ shells and the last $R$ shells have a shell as in Lemma 16. (The shell 0 is never in a far block, since $\lambda_0\ge l$ for large $n$.) The number of bins is at most the number of observations, which has mean at most $Ml$. The error of Lemma 17 has the size $2Rl$.
+- *Left over.* The shells $N_2\le j<N$ hold at most $Ml\le2n^{2/5}=o(T)$ expected observations. Their price is this number.
+
+**Proposition 18.** For $\theta>0$ there are a number $c_n$ and an event of probability at most $Cn^{-2}$, such that off this event $g(c)\le c_n+\theta T+y$ for all best histograms and $g(c)\ge c_n-\theta T-y$ for one of them. Here $y$ is a bound for the number of bins of the best histograms that meet the complement of the blocks of all critical ends.
+
+*Proof.* All blocks are disjoint intervals. As in Lemma 12, the exchange in one block does not change the knots outside, so it can be done in all blocks one after the other. This gives (C) with $\sum W$ in place of $c_n$, where $W$ is the greatest sum over the best partitions of the block, with an error of the sum of the local errors and three for each block. The $W$ and the errors are functions of the observations in their blocks with moments of all orders at the scales above. So by Lemma 8 and its corollary it is enough that, for a small $\varepsilon$ and large $n$:
+
+- the number of blocks is at most $\varepsilon T$: $N_1q\,l^{2/3}\le q\sum\lambda_j^{2/3}\le16qT$ and $q\ll l^{2/3}$; $w\le N/M$;
+- the sum of the squares of the sizes is at most $\varepsilon n^{-1/200}T^2$: for the near blocks it is at most $9\sum_j\lambda_j^{4/3}/q\le9(16T)^2/q$, and for the far blocks $w(Ml)^2\le CTn^{3/10+2/10}$, and $n^{1/2}\le n^{-1/6}T$;
+- the sum of the sizes of the errors is at most $\varepsilon T$: for the near blocks it is at most $Cn^{-7/800}T$, and for the far blocks $2wRl\le CTn^{-3/10+2/10}$.
+
+The exceptional events have the probabilities $n^{-4}$ for each near block, and $3n^{-2}$ for each end from Lemma 16. $\square$
+
+By 8.8.2 and *Left over* we have $y\le\theta T$ off a rare event. This is (C), and the proof of the theorem of section 1 is complete. $\square$
 
 ## 9. Lemmas, Lean, and estimates
 
-All files are in `oracle/lean/TameBins`, 37 files `Sure*.lean` with about 9300 lines. The names are in `TameBins.Sure`.
+All files are in `oracle/lean/TameBins`, 56 files `Sure*.lean` with about 12700 lines. The names are in `TameBins.Sure`.
 
 | Statement | Lean | Status |
 |---|---|---|
@@ -253,7 +329,18 @@ All files are in `oracle/lean/TameBins`, 37 files `Sure*.lean` with about 9300 l
 | Blocks in a window | `window_blocks` in `SureWindow` | proved |
 | Section 8.6 | `central_all`, `surely_tot` in `SureCentre` | proved |
 | Theorem 2 | `finite_sure`, `sure_count_law`, `finite_ae` in `SureFinite` | proved |
-| The theorem of section 1 | `sure_total_all`, `sure_contents_all`, `sure_all_ae`, `tame_all_ae` in `SureFinite` | proved |
-| Index $\frac32$ with infinite integral | none | open, about 1200 to 2000 lines if the route of 8.7 works |
+| Theorem except for $p=\frac32$ with an infinite integral | `sure_total_all`, `sure_contents_all`, `sure_all_ae`, `tame_all_ae` in `SureFinite` | proved |
+| Lemma 14, shells of an end | `Bal.slow`, `Bal.lam_place` in `SureEnds` | proved |
+| 1 to 5 in 8.8.1 | `exists_row`, `Bal.row_sum`, `Bal.tail_mass`, `Bal.pole_mass` in `SureEndSum` | proved |
+| The rest, 8.8.2 | `light_price`, `critical_rest` in `SureLight` | proved |
+| Lemma 15 | `take_shell`, `cut_shell` in `SureShell` | proved |
+| Runs of shells, Lemma 16 | `run_shells` in `SureRuns`, `row_good` in `SureRow`, `far_good` in `SureGood` | proved |
+| Lemma 17 | `Cut.swap`, `Cut.flip` in `SureCut`, `cut_link` in `SureObs` | proved |
+| Many blocks of any kind | `chain` in `SureChain`, `Fam.centre` in `SureFam` | proved |
+| Near and far blocks | `shell_part` in `SureZone`, `far_block` in `SureView`, `SureSpan`, `near_all`, `far_all` in `SureNear` | proved |
+| Blocks of an arm, the exponents | `params`, `arm_fam` in `SureArm`, `end_fam` in `SureCritEnd` | proved |
+| Proposition 18 and (C) | `central_step`, `central_critical` in `SureCritical` | proved |
+| Theorem for $p=\frac32$ with an infinite integral | `critical_sure` in `SureCritical`, `critical_ae` in `SureAll` | proved |
+| The theorem of section 1 | `sure_total_law` in `SureCritical`, `sure_contents_law`, `total_ae`, `contents_ae`, `tame_total_ae`, `tame_contents_ae` in `SureAll` | proved |
 
-`tame_sure_ae` and `tame_all_ae` are for densities that are definable in an o-minimal structure with the exponential function. `finite_sure`, `sure_count_law`, `finite_holds` and `finite_ae` are for `Shape`. The other theorems are for `Shape` and `LogShape`.
+`tame_sure_ae`, `tame_all_ae`, `tame_total_ae` and `tame_contents_ae` are for densities that are definable in an o-minimal structure with the exponential function. `finite_sure`, `sure_count_law`, `finite_holds` and `finite_ae` are for `Shape`. The other theorems are for `Shape` and `LogShape`.

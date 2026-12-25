@@ -8,12 +8,11 @@ public import TameBins.LongMain
 import Mathlib.Tactic
 
 /-!
-# Many blocks
+# Blocks
 
-The blocks are disjoint zones with at least `n ^ ρ` units each. There is a number `c` such that, off an
-event with probability at most `n ^ (-2)`, the sum of the weights over the bins is at most `c` for all
-best histograms, and nearly `c` for one of them, up to `θ n ^ (2/3)` and the number of bins that meet
-the complement of the blocks (`blocks`).
+A block is a zone with at least `n ^ ρ` units (`Blk`). Its ends are small against the block
+(`Blk.ends`). `Central` says that the sums over the bins of all best histograms have a centre, up to
+an error and the number of bins outside of a set.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -28,13 +27,12 @@ open Zone (IsZone Setting units unit few logs Envelops units_eight)
 
 variable {f : ℝ → ℝ} {D : Set ℝ} {n : ℕ} {ρ φ s a b : ℝ} {g : ℕ → ℝ}
 
-/-- A block: a zone with many units that has a small part of all bins. -/
+/-- A block: a zone with many units. -/
 structure Blk (f : ℝ → ℝ) (n : ℕ) (ρ φ s a b : ℝ) : Prop where
   zone : IsZone f φ s a b
   mass : (law f).real (Icc a b) ≤ 1 / 2
   many : (n : ℝ) ^ ρ ≤ units n φ s a b
   log : logs n φ s ≤ n
-  part : esize n φ (8 * s) a b ≤ (n : ℝ) ^ (-ρ) * scal n
 
 /-- The numbers of a block. `H` is `few`, `N` is the number of observations in one unit. -/
 theorem Blk.ends (h : Blk f n ρ φ s a b) (hn : 0 < n) (hρ : 256 ≤ (n : ℝ) ^ ρ) :
@@ -127,14 +125,14 @@ def Central (f : ℝ → ℝ) (D : Set ℝ) (g : ℕ → ℝ) (U : Set ℝ) (c e
 
 /-- The moments of the sum of the greatest value and the envelope. -/
 theorem top_mom {M : ℕ → ℝ} {F : ℝ → ℝ} {Z : Batch → ℝ} {σ : ℝ} (hg : ∀ k, |g k| ≤ 1)
-    (hn : 0 < n) (hab : a < b) (hF : Continuous F) (hFf : ∀ x ∈ Icc a b, f x = F x)
-    (hZ : IsEnv f n a b Z) (hM : Mom f n Z M σ) :
+    (hn : 0 < n) (hab : a < b) (hF : Continuous F)
+    (hZ : Measurable[countField (Ico a b)] Z) (hdom : ∀ w, Dominates Z F n a b w) (hM : Mom f n Z M σ) :
     Measurable[countField (Ico a b)] (fun w => top g F n a b Z w + Z w) ∧
     (∀ w, 0 ≤ top g F n a b Z w + Z w) ∧
     Mom f n (fun w => top g F n a b Z w + Z w) (fun k => 2 ^ k * M k) σ := by
   have hm : Measurable[countField (Ico a b)] (fun w => top g F n a b Z w + Z w) :=
-    (top_measurable hF hn hab hZ.meas).add hZ.meas
-  have h0 (w) := abs_le.1 (top_abs hg (hZ.dom F hF hFf w))
+    (top_measurable hF hn hab hZ).add hZ
+  have h0 (w) := abs_le.1 (top_abs hg (hdom w))
   refine ⟨hm, fun w => by linarith [(h0 w).1], fun k hk => ?_⟩
   obtain ⟨h1, h2⟩ := hM k hk
   have h3 (w) : (top g F n a b Z w + Z w) ^ k ≤ 2 ^ k * Z w ^ k := by

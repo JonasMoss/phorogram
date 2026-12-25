@@ -100,13 +100,21 @@ theorem exp_small {c α : ℝ} (hc : 0 < c) (hα : 0 < α) (C : ℝ) (r : ℝ) {
   calc _ = C * (Real.exp (-c * (n : ℝ) ^ α) * (n : ℝ) ^ r) := by rw [neg_mul]; ring
     _ ≤ ε := hn.le
 
-/-- **Sums of local numbers for `n` observations.** -/
-theorem sum_dev (hf : Density f) {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {ρ A θ : ℝ} (hρ : 0 < ρ)
+theorem sq_sum_le {ι : Type*} {I : Finset ι} {s : ι → ℝ} {q A T : ℝ} (hs : ∀ i ∈ I, 0 < s i)
+    (h : ∀ i ∈ I, s i ≤ q * T) (hq : 0 ≤ q * T) (h' : ∑ i ∈ I, s i ≤ A * T) :
+    ∑ i ∈ I, s i ^ 2 ≤ A * q * T ^ 2 := by
+  calc _ ≤ ∑ i ∈ I, (q * T) * s i := Finset.sum_le_sum fun i hi => by
+        rw [sq]; exact mul_le_mul_of_nonneg_right (h i hi) (hs i hi).le
+    _ ≤ (q * T) * (A * T) := by rw [← Finset.mul_sum]; gcongr
+    _ = _ := by ring
+
+/-- **Sums of local numbers for `n` observations**, with a bound for the sum of the squares. -/
+theorem sum_dev_sq (hf : Density f) {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {ρ A θ : ℝ} (hρ : 0 < ρ)
     (hA : 0 < A) (hθ : 0 < θ) : ∀ᶠ n : ℕ in atTop, ∀ (T : ℝ), 0 < T → ∀ (ι : Type) (I : Finset ι) (V : ι → Set ℝ)
       (W : ι → Batch → ℝ) (s : ι → ℝ), (∀ i ∈ I, ∀ j ∈ I, i ≠ j → Disjoint (V i) (V j)) →
       (∀ i ∈ I, Measurable[countField (V i)] (W i)) → (∀ i ∈ I, ∀ w, 0 ≤ W i w) →
       (∀ i ∈ I, 0 < s i) → (∀ i ∈ I, Mom f n (W i) a (s i)) → I.card ≤ n →
-      (∀ i ∈ I, s i ≤ (n : ℝ) ^ (-ρ) * T) → ∑ i ∈ I, s i ≤ A * T →
+      ∑ i ∈ I, s i ^ 2 ≤ A * (n : ℝ) ^ (-ρ) * T ^ 2 →
       ∃ c, c ≤ (1 + a 2) * ∑ i ∈ I, s i ∧
         (samples f n).real {X | θ * T ≤ |∑ i ∈ I, W i (draw n X) - c|} ≤ (n : ℝ) ^ (-3 : ℝ) := by
   have := hf.prob
@@ -120,8 +128,7 @@ theorem sum_dev (hf : Density f) {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {ρ A
     ((tendsto_rpow_atTop (by norm_num)).comp tendsto_natCast_atTop_atTop).eventually_ge_atTop _
   have e2 := exp_small (show 0 < θ ^ 2 / (2 * A) by positivity) (show 0 < ρ / 2 by positivity)
     (2 * C) (1 / 2 + 3) (show (0 : ℝ) < 1 / 2 by norm_num)
-  filter_upwards [e1, e2, eventually_ge_atTop 1] with n e1 e2 hn T hT ι I V W s hd hm h0 hs hM hcard hsm
-    hsum
+  filter_upwards [e1, e2, eventually_ge_atTop 1] with n e1 e2 hn T hT ι I V W s hd hm h0 hs hM hcard hsum
   have hn0 : 0 < n := hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn0
   have hn1 : (1 : ℝ) ≤ n := by exact_mod_cast hn
@@ -129,13 +136,9 @@ theorem sum_dev (hf : Density f) {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {ρ A
   refine ⟨centre (law f) n I W s ((n : ℝ) ^ (ρ / 4)), centre_le _ _ _ h0 hs hl
     (fun i hi => (hM i hi 2 le_rfl).1) fun i hi => (hM i hi 2 le_rfl).2, ?_⟩
   have hV : ((n : ℝ) ^ (ρ / 4)) ^ 2 * ∑ i ∈ I, s i ^ 2 ≤ A * (n : ℝ) ^ (-(ρ / 2)) * T ^ 2 := by
-    have h1 : ∑ i ∈ I, s i ^ 2 ≤ ((n : ℝ) ^ (-ρ) * T) * (A * T) := by
-      calc _ ≤ ∑ i ∈ I, ((n : ℝ) ^ (-ρ) * T) * s i := Finset.sum_le_sum fun i hi => by
-            rw [sq]; exact mul_le_mul_of_nonneg_right (hsm i hi) (hs i hi).le
-        _ ≤ _ := by rw [← Finset.mul_sum]; gcongr
     have h2 : ((n : ℝ) ^ (ρ / 4)) ^ 2 * (n : ℝ) ^ (-ρ) = (n : ℝ) ^ (-(ρ / 2)) := by
       rw [← Real.rpow_natCast, ← Real.rpow_mul hn'.le, ← Real.rpow_add hn']; congr 1; push_cast; ring
-    calc _ ≤ ((n : ℝ) ^ (ρ / 4)) ^ 2 * (((n : ℝ) ^ (-ρ) * T) * (A * T)) := by gcongr
+    calc _ ≤ ((n : ℝ) ^ (ρ / 4)) ^ 2 * (A * (n : ℝ) ^ (-ρ) * T ^ 2) := by gcongr
       _ = (((n : ℝ) ^ (ρ / 4)) ^ 2 * (n : ℝ) ^ (-ρ)) * A * T ^ 2 := by ring
       _ = _ := by rw [h2]; ring
   have h1 := poisson_dev (law f) n I hd hm h0 hs hl (fun i hi => (hM i hi k hk2).1)
@@ -180,5 +183,17 @@ theorem sum_dev (hf : Density f) {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {ρ A
       _ ≤ _ := by gcongr
   rw [mul_add]
   linarith
+
+/-- The same with a bound for each size and for their sum. -/
+theorem sum_dev (hf : Density f) {a : ℕ → ℝ} (ha : ∀ k, 0 ≤ a k) {ρ A θ : ℝ} (hρ : 0 < ρ)
+    (hA : 0 < A) (hθ : 0 < θ) : ∀ᶠ n : ℕ in atTop, ∀ (T : ℝ), 0 < T → ∀ (ι : Type) (I : Finset ι) (V : ι → Set ℝ)
+      (W : ι → Batch → ℝ) (s : ι → ℝ), (∀ i ∈ I, ∀ j ∈ I, i ≠ j → Disjoint (V i) (V j)) →
+      (∀ i ∈ I, Measurable[countField (V i)] (W i)) → (∀ i ∈ I, ∀ w, 0 ≤ W i w) →
+      (∀ i ∈ I, 0 < s i) → (∀ i ∈ I, Mom f n (W i) a (s i)) → I.card ≤ n →
+      (∀ i ∈ I, s i ≤ (n : ℝ) ^ (-ρ) * T) → ∑ i ∈ I, s i ≤ A * T →
+      ∃ c, c ≤ (1 + a 2) * ∑ i ∈ I, s i ∧
+        (samples f n).real {X | θ * T ≤ |∑ i ∈ I, W i (draw n X) - c|} ≤ (n : ℝ) ^ (-3 : ℝ) := by
+  filter_upwards [sum_dev_sq hf ha hρ hA hθ] with n h T hT ι I V W s hd hm h0 hs hM hcard hsm hsum
+  refine h T hT ι I V W s hd hm h0 hs hM hcard (sq_sum_le hs hsm (by positivity) hsum)
 
 end TameBins.Sure

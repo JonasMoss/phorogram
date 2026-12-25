@@ -21,7 +21,6 @@ noncomputable section
 namespace TameBins.Sure
 open FreeCuts (Knot below upto loss)
 open OracleCount (Bins Batch draw)
-open Zone (Setting)
 
 variable {n : ℕ} {f : ℝ → ℝ} {X : Fin n → ℝ} {D R : Set ℝ} {s : List Knot} {p q : Knot}
   {g : ℕ → ℝ} {ι : Type*} {I : Finset ι} {a b : ι → ℝ}
@@ -210,8 +209,8 @@ theorem glue {F : ι → ℝ → ℝ} {Z : ι → Batch → ℝ} {E : ι → ℝ
     (hf : Density f) (hD : IsClosed D) (hn : 0 < n) (hX : Function.Injective X)
     (hd : ∀ i ∈ I, ∀ j ∈ I, i ≠ j → Disjoint (Ico (a i) (b i)) (Ico (a j) (b j)))
     (hR : ∀ k, X k ∈ R ∨ ∃ i ∈ I, X k ∈ Ico (a i) (b i))
-    (hB : ∀ i ∈ I, a i < b i ∧ (∃ a₃ b₃ Y₁ Y₂, Setting f D X (a i) (b i) a₃ b₃ Y₁ Y₂ ∧
-      4 * (Y₁ + Y₂) + 1 ≤ E i) ∧ Continuous (F i) ∧ (∀ x ∈ Icc (a i) (b i), f x = F i x) ∧
+    (hB : ∀ i ∈ I, a i < b i ∧ Icc (a i) (b i) ⊆ D ∧ (∃ Y, Swap f D g X (a i) (b i) Y ∧
+      Y + 1 ≤ E i) ∧ Continuous (F i) ∧ (∀ x ∈ Icc (a i) (b i), f x = F i x) ∧
       Dominates (Z i) (F i) n (a i) (b i) (draw n X))
     (hX' : ∀ i ∈ I, ∀ k, X k ≠ a i ∧ X k ≠ b i) (hy : ∀ c ∈ best f D X, (hits X R c : ℝ) ≤ y) :
     (∀ c ∈ best f D X, tot g c ≤ ∑ i ∈ I, top g (F i) n (a i) (b i) (Z i) (draw n X) +
@@ -226,8 +225,8 @@ theorem glue {F : ι → ℝ → ℝ} {Z : ι → Batch → ℝ} {E : ι → ℝ
     have h2 : ∑ i ∈ I, tot g (cont (Icc (a i) (b i)) s) ≤
         ∑ i ∈ I, (top g (F i) n (a i) (b i) (Z i) (draw n X) + E i) := by
       refine Finset.sum_le_sum fun i hi => ?_
-      obtain ⟨k1, ⟨a₃, b₃, Y₁, Y₂, k2, k3⟩, k4, k5, k6⟩ := hB i hi
-      have := (block_top hg k2 k1 k4 k5 (fun k => (hX' i hi k).1) (fun k => (hX' i hi k).2) k6 hs).1
+      obtain ⟨k1, k0, ⟨Y, k2, k3⟩, k4, k5, k6⟩ := hB i hi
+      have := (block_top hg hf hD hn hX k0 k2 k1 k4 k5 (fun k => (hX' i hi k).1) (fun k => (hX' i hi k).2) k6 hs).1
       linarith
     rw [Finset.sum_add_distrib] at h2
     linarith [hy _ hc, (abs_le.1 h1).2]
@@ -243,9 +242,9 @@ theorem glue {F : ι → ℝ → ℝ} {Z : ι → Batch → ℝ} {E : ι → ℝ
         intro hJ
         obtain ⟨s, h1, h2⟩ := ih ((Finset.subset_insert _ _).trans hJ)
         have hiI := hJ (Finset.mem_insert_self _ _)
-        obtain ⟨k1, ⟨a₃, b₃, Y₁, Y₂, k2, k3⟩, k4, k5, k6⟩ := hB i hiI
+        obtain ⟨k1, k0, ⟨Y, k2, k3⟩, k4, k5, k6⟩ := hB i hiI
         obtain ⟨s', h3, h4, h5⟩ :=
-          (block_top hg k2 k1 k4 k5 (fun k => (hX' i hiI k).1) (fun k => (hX' i hiI k).2) k6 h1).2
+          (block_top hg hf hD hn hX k0 k2 k1 k4 k5 (fun k => (hX' i hiI k).1) (fun k => (hX' i hiI k).2) k6 h1).2
         refine ⟨s', h3, fun j hj => ?_⟩
         rcases Finset.mem_insert.1 hj with rfl | hj
         · linarith

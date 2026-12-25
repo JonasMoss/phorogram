@@ -201,14 +201,23 @@ theorem seg_swap (h : Rigid.IsBest f n A p q (u ++ x :: (m ++ y :: v)))
 
 /-- **Exchange in a block.** `s` is a best histogram and `t` is a best part on the block `[a,b]`. There
 are a best part `t'` that looks like `s` in the block, and a best histogram `s'` that looks like `t` in
-the block and like `s` outside. -/
-theorem block_swap (hg : ∀ k, |g k| ≤ 1) (h : Setting f D X a b a₃ b₃ Y₁ Y₂)
-    (hs : Gap.IsBest f D X s)
-    (ht : Rigid.IsBest f n (Gap.knots D X) (a, below X a) (b, below X b) t) :
+the block and like `s` outside. `Y` bounds the error of the sums. -/
+def Swap (f : ℝ → ℝ) (D : Set ℝ) (g : ℕ → ℝ) (X : Fin n → ℝ) (a b Y : ℝ) : Prop :=
+  ∀ s t, Gap.IsBest f D X s → Rigid.IsBest f n (Gap.knots D X) (a, below X a) (b, below X b) t →
     (∃ t', Rigid.IsBest f n (Gap.knots D X) (a, below X a) (b, below X b) t' ∧
-      |tot g (cont (Icc a b) s) - tot g (contents t')| ≤ 4 * (Y₁ + Y₂)) ∧
+      |tot g (cont (Icc a b) s) - tot g (contents t')| ≤ Y) ∧
     ∃ s', Gap.IsBest f D X s' ∧ (∀ z : Knot, z.1 ∉ Ioo a b → (z ∈ s ↔ z ∈ s')) ∧
-      |tot g (cont (Icc a b) s') - tot g (contents t)| ≤ 4 * (Y₁ + Y₂) := by
+      |tot g (cont (Icc a b) s') - tot g (contents t)| ≤ Y
+
+theorem Swap.mono {Y' : ℝ} (h : Swap f D g X a b Y) (hY : Y ≤ Y') : Swap f D g X a b Y' :=
+  fun s t hs ht => by
+    obtain ⟨⟨t', h1, h2⟩, s', h3, h4, h5⟩ := h s t hs ht
+    exact ⟨⟨t', h1, h2.trans hY⟩, s', h3, h4, h5.trans hY⟩
+
+/-- **A block with a cut near each end.** -/
+theorem block_swap (hg : ∀ k, |g k| ≤ 1) (h : Setting f D X a b a₃ b₃ Y₁ Y₂) :
+    Swap f D g X a b (4 * (Y₁ + Y₂)) := by
+  intro s t hs ht
   obtain ⟨hf, hD, hn, hX, hI, -, l, ⟨p₁, q₁, H1⟩, p₂, q₂, H2⟩ := h
   obtain ⟨-, a1, a2, a3⟩ := H1.place
   obtain ⟨b1, b2, b3, -⟩ := H2.place
