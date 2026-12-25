@@ -100,3 +100,15 @@ numbers. -/
 #print axioms Greedy.map_renewal
 #print axioms Greedy.greedy_points
 #print axioms Greedy.greedy_window
+
+/-! The moment condition, and the count law for named densities. -/
+
+#check @rate_integrable_of_moment
+#check @rate_integrable_of_index
+#print HasCountLaw
+#check @named_countLaw
+#print axioms rate_integrable_of_moment
+#print axioms count_law_of_index
+#print axioms gamma_inClass
+#print axioms beta_inClass
+#print axioms named_countLaw

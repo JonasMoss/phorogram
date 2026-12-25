@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan. Stages 0, 1 and 2 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, up to the corollaries of stage 2 for named densities. Stage 4 is in progress, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stages 0, 1 and 2 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done. Stage 4 is in progress, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
@@ -78,7 +78,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * Monotonicity theorem, following van den Dries, chapter 3. $C^2$ version: the points where a definable function of one variable is not $C^2$ are finitely many.
 * $\theta$ has a limit, and integrability gives $\theta_*\ge1$ at infinite ends and $\theta_*\le1$ at poles.
 
-**Stage 2.** The theorem is done, in about 4,500 lines: `count_law` and `tame_count_law` in [CountMain](../lean/TameBins/CountMain.lean), from the four parts in [CountInterface](../lean/TameBins/CountInterface.lean). The last item below is open. The plan was: [CT, section 2] and the proof of `line_count_law`.
+**Stage 2.** Done, in about 5,800 lines: `count_law` and `tame_count_law` in [CountMain](../lean/TameBins/CountMain.lean), from the four parts in [CountInterface](../lean/TameBins/CountInterface.lean). The named densities and the moment condition are in [NamedMain](../lean/TameBins/NamedMain.lean) and [MomentMain](../lean/TameBins/MomentMain.lean). The proof of the moment condition needs no shells: $(f|f'|)^{1/3}$ is the geometric mean of $u^qf$, $tu^q|f'|$ and $1/(tu^{2q})$ with $u=|\log t|$, and all three are integrable at an end. The plan was: [CT, section 2] and the proof of `line_count_law`.
 
 * Shells: $\sum_jw_j^{2/3}<\infty$ from $I(f)<\infty$ and the limit of $\theta$.
 * `flat_piece` and `cut_cheap` for $f$ that is in $H^1$ only near the window. Short intervals around jumps, zeros and poles hold few bins.
