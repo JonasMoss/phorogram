@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan. Stages 0, 1, 2, 4 and 5 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stages 0, 1, 2, 4 and 5 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, and so is goal 2 below, the normal limit (`normalLimit` in `oracle/lean/TameBins/NormalLimitAll.lean`). Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 

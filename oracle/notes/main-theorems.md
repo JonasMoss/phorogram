@@ -1,6 +1,6 @@
 # Main theorems, one page
 
-*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 5 and 8 are proved in Lean, apart from the tame case of 1, on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. The statements on tame densities in 1, 6 and 7 are written and refereed proofs. The rest of 6 and 7 is in Lean, except where noted. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
+*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 5 and 8 are proved in Lean, apart from the tame case of 1, on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. The normal limit in 6 is proved in Lean. The other statements on tame densities in 1 and 7 are written and refereed proofs, and most of them are in Lean too, see the list. The rest of 6 and 7 is in Lean, except where noted. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
 
 **Setting.** $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$. $f$ may have zeros and flat pieces. A histogram has the height $N_I/(n|I|)$ on each bin $I$. Its loss is $L(H)=\int(H-f)^2$. The **oracle** knows $f$, sees the sample and may put the bin edges anywhere. $L_*$ is its loss, an infimum over all partitions. $C\approx0.22$ and $\kappa\approx0.52$ are universal constants (values from simulation).
 
@@ -63,7 +63,7 @@ So a rule can match the oracle's risk for each $f$, but not uniformly over an op
 > $$\frac{m^--\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G,\qquad\frac{m^+-\mathbb Em^+}{\sqrt n}\Rightarrow\sigma G+\sum_{k=1}^K\sqrt{p_k}\,\bigl(R_k-\sqrt{\pi/2}\bigr),\qquad\sigma^2=v\,P\{f'(X)\ne0\},$$
 > with $G$ standard normal, $R_k$ standard Rayleigh, all independent, and one $v>0$ for all $f$.
 
-There is no condition on tails, poles or zeros. $m^-\le m^+$ are the least and the greatest number of occupied bins of the best histograms. All densities in common use are tame. (On paper and refereed: [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md).) A part is in Lean:
+There is no condition on tails, poles or zeros. $m^-\le m^+$ are the least and the greatest number of occupied bins of the best histograms. All densities in common use are tame. (In Lean: `normalLimit`, for densities with finitely many pieces and an order at every special point and at every end, which includes all tame ones. The step from *definable* to this class is on paper. Written proofs: [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md).) An older theorem for $[0,1]$:
 
 > There is one $v>0$ such that for every analytic $f>0$ on $[0,1]$ that is not uniform,
 > $$\frac{\operatorname{Var}m}n\to v,\qquad \frac{m-\mathbb Em}{\sqrt{vn}}\Rightarrow N(0,1).$$

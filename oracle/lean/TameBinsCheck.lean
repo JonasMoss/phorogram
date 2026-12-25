@@ -296,3 +296,9 @@ numbers. -/
 #check (Edge.normalLimit_of_error : Edge.EdgeError → NormalLimit)
 #print axioms Edge.denseCell
 #print axioms Edge.normalLimit_of_error
+#check (Edge.edgeError : Edge.EdgeError)
+#check (normalLimit : NormalLimit)
+#check @normalLimit_classic
+#check (Agree.gapLaw_of_critical Zone.armCritical : Agree.GapCritical → GapLaw)
+#print axioms normalLimit
+#print axioms normalLimit_classic
