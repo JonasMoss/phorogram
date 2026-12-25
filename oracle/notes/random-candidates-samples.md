@@ -118,4 +118,4 @@ Scaled loss $n^{2/3}E\,L$ of greedy splitting, against the limit $C_M^{\rm gr}J$
 
 From one bin about 0.30 and 0.08 of the samples end with a single bin at $n=3\cdot10^4$, against the bounds $2^{-M}=0.25$ and $0.06$. With 32 starting bins 16 lie in the flat half, where each costs about $1/m$. That adds 0.16 at $n=10^6$, which explains most of the distance to the limit there. This cost is the $2f/A$ of section 2.
 
-**Open.** For which densities greedy splitting from one bin has the limit of Theorem C. By Proposition D not for all, and for $M=1$ it should fail whenever $\int_0^p(f-1)$ changes sign with a nonzero slope inside $(0,1)$: the chance to stop at once is then of order $m^{-3/2}$, and the loss is of order $m^2$.
+**Open.** [Theorem E](random-candidates-monotone.md) extends Theorem C to monotone densities with slope bounded away from zero. For which other densities greedy splitting from one bin has the same limit is open. By Proposition D not for all, and for $M=1$ it should fail whenever $\int_0^p(f-1)$ changes sign with a nonzero slope inside $(0,1)$: the chance to stop at once is then of order $m^{-3/2}$, and the loss is of order $m^2$.
