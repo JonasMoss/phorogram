@@ -1,6 +1,6 @@
 # Free cuts: when the number of bins is ambiguous
 
-*By an AI agent. [Refereed](../reviews/free-cuts-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Proposition 1 now has a simpler proof that needs no condition on $f$. It was found while writing the Lean proof. Theorem 8 and the case $a,b>1$ of Proposition 6(c) are the referee's own and have no second check. Statements marked "expected" or "conjecture" are not proved.*
+*By an AI agent. [Refereed](../reviews/free-cuts-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Proposition 1 now has a simpler proof that needs no condition on $f$. It was found while writing the Lean proof. In Lean ([list](../COUNT-LEAN.md), last section): Proposition 1, its corollary and the existence of minimizers, Proposition 7 with an explicit bound for the mean, Theorem 7', the free cuts of the Beta densities, a part of Theorem 3, and Theorem 2 for small linear tilts. Theorem 8 and the case $a,b>1$ of Proposition 6(c) are the referee's own and have no second check. Statements marked "expected" or "conjecture" are not proved.*
 
 Continues [count-gap.md](count-gap.md) = [CG], and contains its Proposition 3 as a special case. $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$. This note explains where the difference comes from when $f$ is not constant on any interval, solves the case of densities close to uniform, and works out the Beta family.
 
@@ -254,7 +254,7 @@ The same proof works for $1+g$, where $g$ has period $\frac1n$, mean zero and $|
 
 So $o(\sqrt n)$ in [CG] needs some regularity of $f$. *Idea.* Start with $f=1$. Choose $n_1$, then cut small gaps into $[0,1]$ and change $f$ there without changing the mass of any gap. The loss depends on $F$ at the knots only. If the gaps avoid the places where knots and free cuts for $n_1$ can be, nothing changes for $n_1$. Then choose $n_2$, and so on. In the limit $f=1$ on a fat Cantor set, and $F(x)=x$ there. The proof is in section 3 of the [report](../reviews/free-cuts-referee.md).
 
-A second construction, with an elementary proof written for Lean, is in [notched-density.md](notched-density.md). That density is zero on some intervals.
+A second construction, proved in Lean, is in [notched-density.md](notched-density.md). That density is zero on some intervals.
 
 ## 8. The critical window (conjecture)
 

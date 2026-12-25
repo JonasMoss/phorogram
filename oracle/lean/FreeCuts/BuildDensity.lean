@@ -17,7 +17,7 @@ namespace FreeCuts
 
 /-- The shape of a notch, scaled to [0,1], minus 1. -/
 def shape (y : ℝ) : ℝ :=
-  if y ∈ Ioo (0 : ℝ) 1 then (if y ∈ Icc (1/4 : ℝ) (3/4) then 4 * y - 1 else -1) - 0 else 0
+  if y ∈ Icc (0 : ℝ) 1 then (if y ∈ Ioo (1/4 : ℝ) (3/4) then 4 * y - 1 else -1) - 0 else 0
 
 /-- The shape on the interval `[J.1, J.2]`. -/
 def notch (J : ℝ × ℝ) (x : ℝ) : ℝ := shape ((x - J.1) / (J.2 - J.1))
@@ -44,18 +44,18 @@ theorem shape_bound (y : ℝ) : -1 ≤ shape y ∧ shape y ≤ 2 := by
 
 theorem shape_meas : Measurable shape := by
   unfold shape
-  exact Measurable.ite measurableSet_Ioo (((Measurable.ite measurableSet_Icc (by fun_prop)
+  exact Measurable.ite measurableSet_Icc (((Measurable.ite measurableSet_Ioo (by fun_prop)
     measurable_const)).sub measurable_const) measurable_const
 
 theorem notch_meas (K : ℝ × ℝ) : Measurable (notch K) := shape_meas.comp (by fun_prop)
 
-theorem notch_zero (hK : K.1 < K.2) (hx : x ∉ Ioo K.1 K.2) : notch K x = 0 := by
+theorem notch_zero (hK : K.1 < K.2) (hx : x ∉ Icc K.1 K.2) : notch K x = 0 := by
   have h : 0 < K.2 - K.1 := sub_pos.2 hK
   unfold notch shape
   rw [ite_eq_right]
   rintro ⟨h1, h2⟩
-  rw [lt_div_iff₀ h] at h1
-  rw [div_lt_iff₀ h] at h2
+  rw [le_div_iff₀ h] at h1
+  rw [div_le_iff₀ h] at h2
   exact hx ⟨by linarith, by linarith⟩
 
 theorem shape_integral : ∫ y in (0:ℝ)..1, shape y = 0 := by
@@ -70,18 +70,18 @@ theorem shape_integral : ∫ y in (0:ℝ)..1, shape y = 0 := by
   have e1 : ∫ y in (0:ℝ)..(1/4), shape y = ∫ y in (0:ℝ)..(1/4), (-1 : ℝ) := by
     refine intervalIntegral.integral_congr_Ioo_of_le (by norm_num) fun y hy => ?_
     unfold shape
-    rw [ite_eq_left ⟨hy.1, by linarith [hy.2]⟩,
-      ite_eq_right fun h => absurd h.1 (not_le.2 hy.2)]; norm_num
+    rw [ite_eq_left ⟨hy.1.le, by linarith [hy.2]⟩,
+      ite_eq_right fun h => absurd h.1 (not_lt.2 hy.2.le)]; norm_num
   have e2 : ∫ y in (1/4:ℝ)..(3/4), shape y = ∫ y in (1/4:ℝ)..(3/4), (4 * y - 1) := by
     refine intervalIntegral.integral_congr_Ioo_of_le (by norm_num) fun y hy => ?_
     unfold shape
     rw [ite_eq_left ⟨by linarith [hy.1], by linarith [hy.2]⟩,
-      ite_eq_left ⟨hy.1.le, hy.2.le⟩, sub_zero]
+      ite_eq_left ⟨hy.1, hy.2⟩, sub_zero]
   have e3 : ∫ y in (3/4:ℝ)..1, shape y = ∫ y in (3/4:ℝ)..1, (-1 : ℝ) := by
     refine intervalIntegral.integral_congr_Ioo_of_le (by norm_num) fun y hy => ?_
     unfold shape
-    rw [ite_eq_left ⟨by linarith [hy.1], hy.2⟩,
-      ite_eq_right fun h => absurd h.2 (not_le.2 hy.1)]; norm_num
+    rw [ite_eq_left ⟨by linarith [hy.1], hy.2.le⟩,
+      ite_eq_right fun h => absurd h.2 (not_lt.2 hy.1.le)]; norm_num
   have e4 : ∫ y in (1/4:ℝ)..(3/4), 4 * y = 1 := by
     rw [intervalIntegral.integral_const_mul, integral_id]; norm_num
   have e5 : IntervalIntegrable (fun y : ℝ => 4 * y) volume (1/4) (3/4) :=
@@ -133,15 +133,14 @@ theorem unique (h : Notches J) {i : ℕ} (hi : x ∈ Icc (J i).1 (J i).2) (hj : 
 
 theorem sum_eq (h : Notches J) {i : ℕ} (hi : x ∈ Icc (J i).1 (J i).2) :
     ∑' j, notch (J j) x = notch (J i) x :=
-  tsum_eq_single i fun _ hj => notch_zero (h.lt _) fun hx =>
-    h.unique hi hj (Ioo_subset_Icc_self hx)
+  tsum_eq_single i fun _ hj => notch_zero (h.lt _) fun hx => h.unique hi hj hx
 
-theorem sum_zero (h : Notches J) (hx : ∀ j, x ∉ Ioo (J j).1 (J j).2) :
+theorem sum_zero (h : Notches J) (hx : ∀ j, x ∉ Icc (J j).1 (J j).2) :
     ∑' j, notch (J j) x = 0 := by
   simp [fun j => notch_zero (h.lt j) (hx j)]
 
 /-- Outside the notches the density is 1. -/
-theorem eq_one (h : Notches J) (h01 : x ∈ Icc (0:ℝ) 1) (hx : ∀ j, x ∉ Ioo (J j).1 (J j).2) :
+theorem eq_one (h : Notches J) (h01 : x ∈ Icc (0:ℝ) 1) (hx : ∀ j, x ∉ Icc (J j).1 (J j).2) :
     notched J x = 1 := by
   rw [notched, ite_eq_left h01, h.sum_zero hx, add_zero]
 
@@ -153,39 +152,39 @@ theorem eq_notch (h : Notches J) (hx : x ∈ Icc (J j).1 (J j).2) :
   rw [notched, ite_eq_left (h.mem_Icc hx), h.sum_eq hx]
 
 /-- The dips. -/
-theorem eq_zero (h : Notches J) (hx : x ∈ Ioo (J j).1 (J j).2)
-    (hd : x < (J j).1 + ((J j).2 - (J j).1) / 4 ∨ (J j).2 - ((J j).2 - (J j).1) / 4 < x) :
+theorem eq_zero (h : Notches J) (hx : x ∈ Icc (J j).1 (J j).2)
+    (hd : x ≤ (J j).1 + ((J j).2 - (J j).1) / 4 ∨ (J j).2 - ((J j).2 - (J j).1) / 4 ≤ x) :
     notched J x = 0 := by
   have hl : 0 < (J j).2 - (J j).1 := sub_pos.2 (h.lt j)
-  rw [h.eq_notch (Ioo_subset_Icc_self hx), notch, shape, ite_eq_left, ite_eq_right]
+  rw [h.eq_notch hx, notch, shape, ite_eq_left, ite_eq_right]
   · norm_num
   · rintro ⟨h1, h2⟩
-    rw [le_div_iff₀ hl] at h1
-    rw [div_le_iff₀ hl] at h2
+    rw [lt_div_iff₀ hl] at h1
+    rw [div_lt_iff₀ hl] at h2
     rcases hd with h3 | h3 <;> linarith
   · constructor
-    · exact div_pos (sub_pos.2 hx.1) hl
-    · rw [div_lt_one hl]; linarith [hx.2]
+    · exact div_nonneg (sub_nonneg.2 hx.1) hl.le
+    · rw [div_le_one hl]; linarith [hx.2]
 
 /-- The ramps. -/
-theorem eq_ramp (h : Notches J) (h1 : (J j).1 + ((J j).2 - (J j).1) / 4 ≤ x)
-    (h2 : x ≤ (J j).2 - ((J j).2 - (J j).1) / 4) :
+theorem eq_ramp (h : Notches J) (h1 : (J j).1 + ((J j).2 - (J j).1) / 4 < x)
+    (h2 : x < (J j).2 - ((J j).2 - (J j).1) / 4) :
     notched J x = 4 * ((x - (J j).1) / ((J j).2 - (J j).1)) := by
   have hl : 0 < (J j).2 - (J j).1 := sub_pos.2 (h.lt j)
   rw [h.eq_notch ⟨by linarith, by linarith⟩, notch, shape, ite_eq_left, ite_eq_left]
   · ring
   · constructor
-    · rw [le_div_iff₀ hl]; linarith
-    · rw [div_le_iff₀ hl]; linarith
+    · rw [lt_div_iff₀ hl]; linarith
+    · rw [div_lt_iff₀ hl]; linarith
   · constructor
-    · exact div_pos (by linarith) hl
-    · rw [div_lt_one hl]; linarith
+    · exact div_nonneg (by linarith) hl.le
+    · rw [div_le_one hl]; linarith
 
 theorem bound (h : Notches J) (x : ℝ) : 0 ≤ notched J x ∧ notched J x ≤ 3 := by
   by_cases h01 : x ∈ Icc (0:ℝ) 1
-  · by_cases hx : ∃ j, x ∈ Ioo (J j).1 (J j).2
+  · by_cases hx : ∃ j, x ∈ Icc (J j).1 (J j).2
     · obtain ⟨j, hj⟩ := hx
-      rw [h.eq_notch (Ioo_subset_Icc_self hj)]
+      rw [h.eq_notch hj]
       have := shape_bound ((x - (J j).1) / ((J j).2 - (J j).1))
       unfold notch; constructor <;> linarith
     · push Not at hx; rw [h.eq_one h01 hx]; norm_num
@@ -193,10 +192,10 @@ theorem bound (h : Notches J) (x : ℝ) : 0 ≤ notched J x ∧ notched J x ≤ 
 
 theorem hasSum (h : Notches J) (x : ℝ) : HasSum (fun j => notch (J j) x) (∑' j, notch (J j) x) := by
   refine Summable.hasSum ?_
-  by_cases hx : ∃ j, x ∈ Ioo (J j).1 (J j).2
+  by_cases hx : ∃ j, x ∈ Icc (J j).1 (J j).2
   · obtain ⟨i, hi⟩ := hx
     exact (hasSum_single i fun j hj => notch_zero (h.lt j) fun hx =>
-      h.unique (Ioo_subset_Icc_self hi) hj (Ioo_subset_Icc_self hx)).summable
+      h.unique hi hj hx).summable
   · push Not at hx
     simp [fun j => notch_zero (h.lt j) (hx j)]
 
@@ -214,9 +213,9 @@ theorem cdf_eq (h : Notches J) (h01 : x ∈ Icc (0:ℝ) 1) (hx : ∀ j, x ∉ Io
     refine intervalIntegral.integral_congr_Ioo_of_le h01.1 fun y hy => ?_
     rw [notched, ite_eq_left ⟨hy.1.le, hy.2.le.trans h01.2⟩]
   have hb : ∀ y, ‖∑' j, notch (J j) y‖ ≤ 2 := fun y => by
-    by_cases hy : ∃ j, y ∈ Ioo (J j).1 (J j).2
+    by_cases hy : ∃ j, y ∈ Icc (J j).1 (J j).2
     · obtain ⟨j, hj⟩ := hy
-      rw [h.sum_eq (Ioo_subset_Icc_self hj), Real.norm_eq_abs, abs_le]
+      rw [h.sum_eq hj, Real.norm_eq_abs, abs_le]
       have := shape_bound ((y - (J j).1) / ((J j).2 - (J j).1))
       unfold notch; constructor <;> linarith
     · push Not at hy; rw [h.sum_zero hy]; norm_num
@@ -230,13 +229,13 @@ theorem cdf_eq (h : Notches J) (h01 : x ∈ Icc (0:ℝ) 1) (hx : ∀ j, x ∉ Io
         intervalIntegrable_const
         (Eventually.of_forall fun y _ => (h.hasSum y).tendsto_sum_nat)
       refine Eventually.of_forall fun N => Eventually.of_forall fun y _ => ?_
-      by_cases hy : ∃ i, i < N ∧ y ∈ Ioo (J i).1 (J i).2
+      by_cases hy : ∃ i, i < N ∧ y ∈ Icc (J i).1 (J i).2
       · obtain ⟨i, hiN, hi⟩ := hy
         rw [Finset.sum_eq_single i, Real.norm_eq_abs, abs_le]
         · have := shape_bound ((y - (J i).1) / ((J i).2 - (J i).1))
           unfold notch; constructor <;> linarith
         · exact fun j _ hj => notch_zero (h.lt j) fun hy' =>
-            h.unique (Ioo_subset_Icc_self hi) hj (Ioo_subset_Icc_self hy')
+            h.unique hi hj hy'
         · exact fun hc => absurd (Finset.mem_range.2 hiN) hc
       · push Not at hy
         rw [Finset.sum_eq_zero fun j hj => notch_zero (h.lt j) (hy j (Finset.mem_range.1 hj))]
@@ -295,10 +294,10 @@ theorem not_flat (h : Notches J)
   rw [max_lt_iff] at hp1
   rw [lt_min_iff] at hp2 hq2
   have ramp : ∀ x, x ∈ Ioo a b → x ∈ Ioo (J j).1 (J j).2 →
-      (J j).1 + ((J j).2 - (J j).1) / 4 ≤ x ∧ x ≤ (J j).2 - ((J j).2 - (J j).1) / 4 := by
+      (J j).1 + ((J j).2 - (J j).1) / 4 < x ∧ x < (J j).2 - ((J j).2 - (J j).1) / 4 := by
     intro x hx hx'
     by_contra hcc
-    have : notched J x = 0 := h.eq_zero hx' (by
+    have : notched J x = 0 := h.eq_zero (Ioo_subset_Icc_self hx') (by
       by_contra h5; push Not at h5; exact hcc h5)
     rw [hc x hx] at this; exact hv.ne' this
   have hp := ramp p ⟨hp1.1, hp2.1⟩ ⟨hp1.2, hp2.2⟩
