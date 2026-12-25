@@ -25,7 +25,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 
 **Theorems**
 
-* Can two different best histograms tie if $f$ is strictly monotone? If not, $m^+=m^-$ almost surely for every $n$. There are no free cuts, so only a tie of two different histograms is left ([free-cuts.md](free-cuts.md)). Does $\Pr(m^+\ne m^-)$ tend to $0$ for tame $f$ without flat parts?
+* Two different best histograms can tie if $f$ is strictly monotone and analytic, but not for generic $f$ ([ties.md](ties.md), not refereed yet). Open: ties for the named densities, and whether $\Pr(m^+\ne m^-)$ tends to $0$ for tame $f$ without flat parts.
 * Normal limit for every $f\in H^1[0,1]$ that is constant on no interval. The variance is then not always $vn$, see [cantor-densities.md](cantor-densities.md). No proof and no counterexample for the normal law itself.
 * Nothing is written on the normal limit for a rule computed from the sample.
 * Useful proved intervals for $C$, $\kappa$, $c$ and $v$. All values are from simulation, and the proved bounds are wide or missing.

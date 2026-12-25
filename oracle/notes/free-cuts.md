@@ -276,7 +276,7 @@ The standard errors of the means are about $0.03$. The Rayleigh law has mean $1.
 ## 9. What is open
 
 * Equality in Theorem 3 for a given $\psi$, for example $\sin2\pi x$, and for all $n$.
-* Whether two different histograms can tie with positive probability if $f$ is strictly monotone. (See [CG, section 6].)
+* Two different histograms can tie with positive probability if $f$ is strictly monotone, for special $f$ and not for generic $f$: [ties.md](ties.md). Open: named densities.
 * $\Pr(m^+\ne m^-)\to0$ as $n\to\infty$ for a fixed tame density that is constant on no interval.
 * Theorem 8 for a given fat Cantor set with small changes of $f$ in its gaps, and for all large $n$ and not only a sequence.
 * The conjecture of section 8.
