@@ -39,3 +39,4 @@ public import TameBins.ArmThin
 public import TameBins.FlatTheorem
 public import TameBins.RestAll
 public import TameBins.SureOne
+public import TameBins.LongMonoMain
