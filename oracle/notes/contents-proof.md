@@ -1,6 +1,6 @@
 # The contents law for index below 3/2: a proof made for Lean
 
-*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: Proposition 3. Nothing else here is in Lean unless it says so.*
+*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: Proposition 3 and section 6. Nothing else here is in Lean unless it says so.*
 
 Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
@@ -253,6 +253,8 @@ $$
 **Lemma 18 (the rest).** All other places together meet $o(\min_ia_n^{(i)})$ bins in mean, the minimum over the leading ends.
 
 *Proof.* Bounded sets away from the ends: $O(n^{2/3})$ by `few_goal`, as in [S, section 5]. An end with $p_*>p$: choose $p<p'<\min(p_*,\frac32)$. Then $\psi(u)\le C(1+u)^{-p'}$. With $a'=n^{1/p'}$ the part $u\le a'$ meets at most $C\sum_{u\le a'}(nu^{-p'})^{2/3}+C\le C'a'$ bins, and the part beyond has at most $Cn(a')^{1-p'}=Ca'$ observations. $a'=o(n^{1/(p+\sigma)})$ if $p+\sigma<p'$. $\square$
+
+*In Lean:* `tails_goal` (`ProfileTails*.lean`). It is shorter in three places. The two exponents $\frac{p+1}2$ and $\frac p2+\frac34$ are enough for the inside and the outside part. (6.2) is needed pointwise only, since $\psi$ is monotone. (3.1) follows from two facts: $u^2\psi(u)$ increases, and places at a distance of at most $L$ have $|u-u'|\le\frac L\varepsilon$.
 
 ## 7. The end of the proof
 
