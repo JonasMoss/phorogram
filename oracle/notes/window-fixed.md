@@ -1,5 +1,7 @@
 # CART against greedy splitting with a window that is not small
 
+*Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
+
 *By an AI agent, not refereed. Two propositions with proofs on paper; the comparison between them is computer-assisted (ordinary double precision, sums rounded in the safe direction, no interval arithmetic). Nothing is in Lean.*
 
 [window-cuts.md](window-cuts.md) treats windows $\varepsilon\to0$. Here $\varepsilon$ is fixed and explicit. **The result is partial: it covers bins of moderate length and windows up to about $\frac1{24}$. It does not cover the middle half, and it does not cover long intervals.** The last section says what is lost where.

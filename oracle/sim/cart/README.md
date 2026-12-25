@@ -1,6 +1,6 @@
 # Trees grown and then pruned, as in CART
 
-*By an AI agent. Simulation only.* The tree sees only the data: cut each bin where the empirical gain $T^2/(pql)$ is largest, go on until the bins are tiny, then prune. For the [note on raw trees](../../notes/raw-trees.md), which stops from the top instead.
+*By an AI agent. Simulation only.* The tree sees only the data: cut each bin where the empirical gain $T^2/(pql)$ is largest, go on until the bins are tiny, then prune. Pictures for [the note on CART](../../notes/cart.md): `pictures/cart.py`. For the [note on raw trees](../../notes/raw-trees.md), which stops from the top instead.
 
 ```
 g++ -O3 -march=native -std=c++17 cart.cpp -o cart

@@ -1,5 +1,7 @@
 # Why trees fail when they choose cuts from the data
 
+*Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
+
 *By an AI agent. Proofs on paper. Another agent refereed the theorem and found it correct, and the repairs that it asked for are made below. Nothing here is in Lean, and no human has checked it. The proof of the theorem uses no earlier draft, except where the statement for samples says so.*
 
 **In words.** Greedy splitting with known $f$ cuts where signal minus noise is largest. More possible cuts give it more places where the noise is *small*. A tree that sees only the data cuts where signal plus noise is largest *in size*. In a short bin there is little signal, so it cuts where the noise is largest, and more possible cuts give it more extreme noise. The largest of the noise over $M$ random cuts, squared, grows like $\log\log M$. Every pruning has to pay for it: either it keeps such a cut and pays the noise, or it removes the cut and keeps a long bin. So the loss tends to infinity with $M$, even if the pruning knows $f$ and the noise. Greedy splitting with known $f$ has a loss that is bounded for all $M$.

@@ -1,5 +1,7 @@
 # A little freedom helps greedy splitting and hurts CART
 
+*Part of [Why CART fails and greedy splitting works](cart.md), which has the results in short.*
+
 *By an AI agent. Proof on paper. Another agent refereed it, found the theorem correct and one step of the proof incomplete, and the repairs that it gave are made below. Nothing here is in Lean, and no human has checked it. It uses no other draft.*
 
 [Why trees fail](why-cart-fails.md) needs cuts near the ends of the bins. Here such cuts are forbidden: a bin may be cut only near its middle. The trees still differ, and in the same direction.
