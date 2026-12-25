@@ -267,3 +267,13 @@ numbers. -/
 #check (Agree.gapLaw_of_critical : Zone.ArmCritical → Agree.GapCritical → GapLaw)
 #print axioms Agree.gapRest_plain
 #print axioms Agree.gapLaw_of_critical
+#check (Edge.armMove : Edge.ArmMove)
+#check (Edge.slowEnd : Edge.SlowEnd)
+#check (Edge.tipExists : Edge.TipExists)
+#check (Edge.division : Edge.Division)
+#check (Edge.rowCut : Edge.RowCut)
+#print axioms Edge.armMove
+#print axioms Edge.slowEnd
+#print axioms Edge.tipExists
+#print axioms Edge.division
+#print axioms Edge.rowCut

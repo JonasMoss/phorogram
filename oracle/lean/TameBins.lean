@@ -48,3 +48,7 @@ public import TameBins.EdgeEfron
 public import TameBins.EdgePartsCut
 public import TameBins.EdgeSparseKnot
 public import TameBins.GapRestMain
+public import TameBins.EdgeMove
+public import TameBins.EdgeSlow
+public import TameBins.EdgeDivision
+public import TameBins.EdgeRowCut
