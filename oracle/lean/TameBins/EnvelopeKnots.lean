@@ -198,44 +198,28 @@ theorem exists_near (hf : Density f) (hn : 0 < n) (hX : Function.Injective X)
   have h6 : (n : ℝ) * (ε / n / 2) = ε / 2 := by field_simp
   nlinarith
 
-/-- **From near-best partitions to all best parts and best histograms.** -/
-theorem envelops_of (hf : Density f) (hn : 0 < n) (hX : Function.Injective X)
-    (ha : ∀ i, X i ≠ a) (hb : ∀ i, X i ≠ b) (hF : Continuous F) (h : ∀ x ∈ Icc a b, f x = F x)
-    (hε : 0 < ε) (hy : 0 ≤ y) (H : ∀ a' ∈ ends a b, ∀ c' ∈ ends a b, a ≤ a' → a' < c' → c' ≤ b →
-      ∀ P, NearBest F n (draw n X) a' c' ε P → ((occ (draw n X) P).card : ℝ) ≤ y) :
-    Zone.Envelops f X a b y := by
+/-- **The bins in a window** are the bins between its first knot and its last one. -/
+theorem inside_eq (hst : Steps s) : Rest.inside (Icc a b) s = 0 ∨ ∃ u p m q v,
+    s = u ++ p :: (m ++ q :: v) ∧ a ≤ p.1 ∧ q.1 ≤ b ∧
+      Rest.inside (Icc a b) s = (contents (p :: (m ++ [q]))).length := by
   classical
-  have part : ∀ D : Set ℝ, Icc a b ⊆ D → ∀ (p q : Knot) (l : List Knot), a ≤ p.1 → q.1 ≤ b →
-      Rigid.IsBest f n (knots D X) p q l → ((contents l).length : ℝ) ≤ y := by
-    intro D hI p q l hp hq hs
-    by_cases hpq : p.1 < q.1
-    · obtain ⟨a', h1, c', h2, h3, h4, h5, P, h6, h7⟩ :=
-        exists_near hf hn hX ha hb hF h hI hs hp hq hpq hε
-      rw [← h7]; exact H a' h1 c' h2 h3 h4 h5 P h6
-    · obtain ⟨t, rfl⟩ := List.head?_eq_some_iff.1 hs.1.first
-      rcases t with - | ⟨z, t⟩
-      · simpa [contents] using hy
-      · have h1 := (List.isChain_cons_cons.1 hs.1.chain).1.1
-        exact absurd (h1.trans_le (Gap.seg_le (Gap.seg_tail hs.1)).1) hpq
-  refine ⟨part, fun D hI s hs => ?_⟩
-  -- the knots in the window
-  have hst := hs.1.chain
   set t := s.filter (fun z => z.1 ∈ Icc a b) with ht
   have h1 : Rest.inside (Icc a b) s = bins t := by
     rw [Rest.inside_filter ordConnected_Icc _ hst, Rest.inside_univ]
   have hmem {z : Knot} : z ∈ t ↔ z ∈ s ∧ z.1 ∈ Icc a b := by simp [ht]
   have hts : t.Pairwise fun a b => a.1 < b.1 ∧ a.2 ≤ b.2 := (Rest.steps_iff.1 hst).filter _
   rcases List.eq_nil_or_concat t with h2 | ⟨l, q, h2⟩
-  · simpa [h1, h2, bins] using hy
+  · exact .inl (by simp [h1, h2, bins])
   rw [List.concat_eq_append] at h2
   rcases l with - | ⟨p, l⟩
-  · simpa [h1, h2, bins] using hy
+  · exact .inl (by simp [h1, h2, bins])
   rw [h2] at hts
   have hps := hmem.1 (h2 ▸ (by simp) : p ∈ t)
   have hqs := hmem.1 (h2 ▸ (by simp) : q ∈ t)
   have h3 := List.pairwise_append.1 hts
   have hpq : p.1 < q.1 := (h3.2.2 p (by simp) q (by simp)).1
   obtain ⟨u, m, v, rfl⟩ := Gap.exists_split hst hps.1 hqs.1 hpq
+  refine .inr ⟨u, p, m, q, v, rfl, hps.2.1, hqs.2.2, ?_⟩
   have h4 : Rest.inside (Icc a b) (u ++ p :: (m ++ q :: v)) =
       Rest.inside (Icc p.1 q.1) (u ++ p :: (m ++ q :: v)) := by
     rw [Rest.inside_filter ordConnected_Icc _ hst, Rest.inside_filter ordConnected_Icc _ hst]
@@ -252,6 +236,28 @@ theorem envelops_of (hf : Density f) (hn : 0 < n) (hX : Function.Injective X)
       · exact (h3.2.2 z h7 q (by simp)).1.le
       · simp only [List.mem_singleton] at h7; rw [h7]
   rw [h4, Rest.inside_part hst, ← contents_length]
-  exact part D hI p q _ hps.2.1 hqs.2.2 (Gap.isBest_part hs)
+
+/-- **From near-best partitions to all best parts and best histograms.** -/
+theorem envelops_of (hf : Density f) (hn : 0 < n) (hX : Function.Injective X)
+    (ha : ∀ i, X i ≠ a) (hb : ∀ i, X i ≠ b) (hF : Continuous F) (h : ∀ x ∈ Icc a b, f x = F x)
+    (hε : 0 < ε) (hy : 0 ≤ y) (H : ∀ a' ∈ ends a b, ∀ c' ∈ ends a b, a ≤ a' → a' < c' → c' ≤ b →
+      ∀ P, NearBest F n (draw n X) a' c' ε P → ((occ (draw n X) P).card : ℝ) ≤ y) :
+    Zone.Envelops f X a b y := by
+  have part : ∀ D : Set ℝ, Icc a b ⊆ D → ∀ (p q : Knot) (l : List Knot), a ≤ p.1 → q.1 ≤ b →
+      Rigid.IsBest f n (knots D X) p q l → ((contents l).length : ℝ) ≤ y := by
+    intro D hI p q l hp hq hs
+    by_cases hpq : p.1 < q.1
+    · obtain ⟨a', h1, c', h2, h3, h4, h5, P, h6, h7⟩ :=
+        exists_near hf hn hX ha hb hF h hI hs hp hq hpq hε
+      rw [← h7]; exact H a' h1 c' h2 h3 h4 h5 P h6
+    · obtain ⟨t, rfl⟩ := List.head?_eq_some_iff.1 hs.1.first
+      rcases t with - | ⟨z, t⟩
+      · simpa [contents] using hy
+      · have h1 := (List.isChain_cons_cons.1 hs.1.chain).1.1
+        exact absurd (h1.trans_le (Gap.seg_le (Gap.seg_tail hs.1)).1) hpq
+  refine ⟨part, fun D hI s hs => ?_⟩
+  rcases inside_eq hs.1.chain with h0 | ⟨u, p, m, q, v, rfl, h1, h2, h3⟩
+  · rw [h0]; simpa using hy
+  · rw [h3]; exact part D hI p q _ h1 h2 (Gap.isBest_part hs)
 
 end TameBins.Envelope
