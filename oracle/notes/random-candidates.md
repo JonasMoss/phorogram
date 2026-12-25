@@ -24,7 +24,7 @@ $$\lim_{M\to\infty}C_M^{\rm gr}=\int_0^1P(s)\,ds.$$
 
 So a little randomness gives greedy splitting a single constant. It also shows where the possible cycle of plain greedy comes from. A long bin is cut almost exactly in the middle, so the lengths remember $\log_2l$. With $M$ candidates each cut lowers $\log l$ by $\log2$ plus a random error of order $1/M$, and after many cuts the phase is uniform.
 
-All statements are about the Brownian model with slope one. For samples see [the sequel](random-candidates-samples.md).
+All statements are about the Brownian model with slope one. For samples see [the sequel](random-candidates-samples.md). [How fast $M$ may grow](random-candidates-memory.md) before the phase is remembered is a separate note.
 
 ## 2. Greedy splitting stops
 
