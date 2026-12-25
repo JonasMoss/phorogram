@@ -1,6 +1,6 @@
 # A rule with the oracle's constant for densities with jumps
 
-*By an AI agent. In Lean ([JumpRisk](../lean/JumpRisk/Main.lean)): the first part of Theorem 1 (`oracleLimit`) and Theorem 2 with free edges and a slightly different first estimate (`oneRule`). The versions with edges on a grid, Proposition 3 and the variants are written proofs. A second AI agent checked sections 2 to 6 (Theorems 1 and 2) line by line and found no error, and in section 7 only the main computation (6). There is no separate referee report. No literature check was made, and nothing here is claimed to be new. Penalized dyadic trees and their approximation properties are standard tools.*
+*By an AI agent. In Lean ([JumpRisk](../lean/JumpRisk/Main.lean)): the first part of Theorem 1 (`oracleLimit`), the first estimate with the proofs of sections 4 and 5 (`onePilot`), and Theorem 2 (`oneRule`). The versions with edges on a grid, Proposition 3 and the variants are written proofs. A second AI agent checked an earlier version of sections 2 to 6 line by line and found no error, and in section 7 only the main computation (6). There is no separate referee report. No literature check was made, and nothing here is claimed to be new. Penalized dyadic trees and their approximation properties are standard tools.*
 
 The answer is one rule for all densities of bounded variation. It covers $H^1[0,1]$, finitely many jumps, infinitely many jumps, and singular parts, with one proof. The known last step stays the same: take the histogram closest to a first estimate. Only the first estimate changes. It is piecewise linear on a dyadic tree, so its pieces can get short at a jump.
 
@@ -14,12 +14,13 @@ The answer is one rule for all densities of bounded variation. It covers $H^1[0,
 
 The integral is at most $M_0^{2/3}V^{2/3}$ by Hölder. If $f$ is piecewise $H^1$ with finitely many jumps, then $f'$ is the usual derivative on the pieces.
 
-**The rule.** Let $N$ be the power of two with $n/2<N\le n$. *Dyadic interval* means $[i2^{-j},(i+1)2^{-j})$ with $2^j\le N$. A *dyadic partition* $\pi$ is a partition of $[0,1)$ into dyadic intervals, and $|\pi|$ is the number of its pieces. Let $\kappa\ge60$ be fixed.
+**The rule.** Cut $[0,1)$ into halves, some of the halves into halves, and so on. The pieces are the leaves of a binary tree $\pi$, and $|\pi|$ is their number. Trees of depth at most $n$ are allowed. Let $n\ge2$, $n_1=\lfloor n/2\rfloor$, $m=n-n_1$. $F_A$ is the empirical law of the first $n_1$ observations, $F_B$ that of the other $m$.
 
-1. *Split.* $A$ is the first $n_1=\lceil n/2\rceil$ observations, $B$ the other $n_2=\lfloor n/2\rfloor$, with empirical laws $F_A,F_B$. Let $M$ be twice the largest height of the regular histogram of $A$ with $2^{j_0}$ bins, where $\frac12\sqrt n<2^{j_0}\le\sqrt n$.
-2. *First estimate.* For a dyadic partition $\pi$ let $g_\pi$ be the least squares line of $A$ on each piece, clipped to $[0,M]$. (The line $\ell$ on $I$ minimizes $\int_I\ell^2-2\int_I\ell\,dF_A$.) Take
-$$\hat g=g_{\hat\pi},\qquad\hat\pi=\arg\min_\pi\Bigl\{\int g_\pi^2-2\int g_\pi\,dF_B+\kappa M\frac{|\pi|}n\Bigr\}.\tag{1}$$
-3. *Histogram.* $\widehat H$ is the histogram of the **full** sample, with edges at multiples of $1/N$, that is closest to $\hat g$ in $L^2$.
+1. *Bound on the heights.* Let $K=\lfloor n^{1/24}\rfloor$ and let $h_1,\dots,h_K$ be the heights of the regular histogram of the **full** sample with $K$ bins. Put $\widehat M=2+\max_i\lceil h_i\rceil$, an integer.
+2. *First estimate.* For an integer $M$ and a tree $\pi$ let $g_\pi$ be the least squares line of $F_A$ on each piece, clipped to $[0,M]$. (The line $\ell$ on $I$ minimizes $\int_I\ell^2-2\int_I\ell\,dF_A$.) Let
+$$\hat g_M=g_{\hat\pi},\qquad\hat\pi=\arg\min_\pi\Bigl\{\int g_\pi^2-2\int g_\pi\,dF_B+32M\frac{|\pi|}m\Bigr\},\tag{1}$$
+and take $\hat g=\hat g_{\widehat M}$.
+3. *Histogram.* $\widehat H$ is a histogram of the **full** sample whose squared distance to $\hat g$ is within $\frac1{n+1}$ of the infimum.
 
 > **Theorem 2 (the rule).** For every density $f$ of bounded variation on $[0,1)$
 > $$n^{2/3}\,\mathbb E\|\widehat H-f\|^2\to C\int_0^1(f|f'|)^{2/3},\qquad n^{2/3}\,\mathbb E\{L(\widehat H)-L_*\}\to0.$$
@@ -29,7 +30,8 @@ $$\hat g=g_{\hat\pi},\qquad\hat\pi=\arg\min_\pi\Bigl\{\int g_\pi^2-2\int g_\pi\,
 * The rule knows nothing about $f$: not whether it has jumps, nor where, how many or how large. Zeros, flat pieces and step densities are allowed. For step densities both sides are $0$.
 * Splitting the sample costs nothing to first order, because the histogram itself uses all observations. Only the first estimate loses, and it does not enter the limit.
 * The support need not be known. If $f$ lives on an unknown interval inside $[0,1)$, its ends are jumps.
-* Both minimizations are finite. (1) is solved from the bottom of the tree upwards, since the criterion is a sum over the pieces. Step 3 is a shortest path.
+* (1) is solved from the bottom of the tree upwards, since the criterion is a sum over the pieces. A piece without observations from $A$ has the line $0$ and need not be cut.
+* *Edges on a grid.* If the edges in step 3 must be multiples of $1/N_n$ with $n^{-2/3}N_n\to\infty$, for example $N_n=n$, then step 3 is a shortest path. Theorem 2 stays true, but its proof then needs the version of Theorem 1 on the grid, which is not in Lean.
 
 **The rules without a first estimate do not work with jumps.** Let $P_m$ be the projection on $1,\cos\pi x,\dots,\cos\pi mx$, and $\Pi_k$ the projection on functions that are affine on each of $k$ equal blocks.
 
@@ -59,9 +61,6 @@ $$\|\widehat H-f\|\le\|H-f\|+2\|g-f\|.\tag{2}$$
 
 *Proof.* $v(x)=V([a,x])$ is nondecreasing and right-continuous with $v(a)=0$. Let $c_i=\inf\{x:v(x)\ge iV(I)/m\}$, $0\le i<m$. Then $v(c_i)\ge iV(I)/m$, and $v(x)<(i+1)V(I)/m$ for $x<c_{i+1}$. Drop empty intervals. $\square$
 
-**Good points.** $f$ is differentiable almost everywhere. By Egorov's theorem, for each $\eta\in(0,1)$ there are a measurable $G\subset(0,1)$ with $|G|\ge1-\eta$, a number $R$, and a function $\omega(r)\to0$ as $r\to0$, with
-$$|f'(x)|\le R,\qquad|f(y)-f(x)-f'(x)(y-x)|\le\omega(r)\,|y-x|\qquad(x\in G,\ |y-x|\le r).\tag{3}$$
-
 ## 3. Proof of Theorem 1
 
 Let $W$ be a Brownian motion, $a\ge0$, $b\ge0$. For a partition $\pi$ of $[0,T]$ let $\mathcal V_{a,b}(\pi)=\sum_{I\in\pi}\{\frac{a^2|I|^3}{12}+b\frac{(\Delta_IW)^2}{|I|}\}$. $A_{a,b}(T)$ is the mean of the infimum over $\pi$. $D_{a,b}(T)$ is the same without the noise terms of the first and the last piece. From the appendix of [the paper](../note/histograms.tex), and with no $f$ involved: $A_{a,b}(T)/T$ and $D_{a,b}(T)/T$ tend to $C(ab)^{2/3}$ as $T\to\infty$, and $A_{a,b}(T)/T\le2(a^2/12+b)$ for $T\ge1$.
@@ -90,51 +89,70 @@ Let $\mathcal P$ grow to all partitions with rational edges, then $T\to\infty$, 
 
 *Why it works.* A cut-off makes dominated convergence trivial, and above the cut-off the cost of a block is linear in its variation, with a small factor. So the steep blocks and the jumps are paid by $\eta V$. For $f\in H^1$ the paper dominates the blocks by averages of $1+f'^2$ and uses Lebesgue points of $f'^2$. Here differentiability almost everywhere is enough.
 
-## 4. Dyadic trees approximate every $f$ of bounded variation
+## 4. Trees approximate every $f$ of bounded variation
 
-**Lemma 2.** Let $f$ have bounded variation. There are $\varepsilon_b\to0$ such that for each power of two $b$ there is a dyadic partition $\pi_b$ with at most $(1+\varepsilon_b)b$ pieces, each of length at least $\min\{\frac1b,\frac1{2V^2b^3}\}$, and a function $p$ that is affine on each piece, with
+**Lemma 2.** Let $f$ have bounded variation. There are $\varepsilon_b\to0$ such that for each power of two $b$ there is a tree with at most $(1+\varepsilon_b)b$ pieces, and a function $p$ that is affine on each piece, with
 $$\|f-p\|^2\le\varepsilon_bb^{-2}.$$
 
-*Proof.* Fix $\eta$ and take (3). Start with the $b$ blocks of length $1/b$. *Blocks that contain a point of $G$* are left alone. The line at this point has squared error at most $b^{-1}(\omega(1/b)/b)^2$. The sum is at most $\omega(1/b)^2b^{-2}$. *The other blocks* are at most $\eta b$ in number. In them cut an interval $I$ into halves as long as $|I|V(I)^2>b^{-3}$. An interval that is cut has $|I|>1/(V^2b^3)$. This gives the bound on the length, and the procedure ends. Use constants. Each final piece has squared error at most $b^{-3}$.
+*Proof.* **Cutting by variation.** Let $e>0$. Cut an interval $I$ into halves as long as $|I|V(I)^2>e$, and use constants. This ends, and each piece has squared error at most $e$. There are at most
+$$1+4V(I)\sqrt{|I|/e}$$
+pieces. The proof is by induction. If $I$ is cut, then $x=V(I)\sqrt{|I|/e}>1$. The bounds for the halves add up to at most $2+4x/\sqrt2\le1+4x$, since $V$ is superadditive.
 
-Count the cuts of intervals of length $2^{-i}/b$. There are at most $\eta b2^i$ such intervals. Those that are cut have $V(I)>2^{i/2}/b$, so there are at most $Vb2^{-i/2}$. The number of cuts is therefore at most
-$$b\sum_{i\ge0}\min(\eta2^i,V2^{-i/2})\le6\,\eta^{1/3}V^{2/3}\,b.$$
-(Split the sum at $2^i=(V/\eta)^{2/3}$. The first part is at most $2\eta^{1/3}V^{2/3}$, the second at most $3.42\,\eta^{1/3}V^{2/3}$.) With $\zeta=\eta+6\eta^{1/3}V^{2/3}$ there are at most $\zeta b$ final pieces in these blocks, with total error at most $\zeta b^{-2}$, and at most $(1+\zeta)b$ pieces in all. As $\eta$ is arbitrary, the claim follows. $\square$
+If $I$ is first cut into $2^s$ equal intervals, then each piece has error at most $e$ again, and by adding up there are at most
+$$2^s+4\cdot2^{-s/2}\,V(I)\sqrt{|I|/e}\tag{3}$$
+pieces.
 
-A jump needs of order $\log b$ cuts. The lemma says that all jumps and singular parts together need only $o(b)$ cuts.
+**Good points.** Fix $\omega>0$. Let $G_h$ be the set of all $x\in[0,1)$ for which there is a number $\beta$ with
+$$|f(y)-f(x)-\beta(y-x)|\le\omega\,|y-x|\qquad\text{whenever }|y-x|\le h .$$
+$G_h$ grows as $h\to0$, and the union contains every point at which $f$ is differentiable, hence almost every point. So $\mu_h=|[0,1)\setminus G_h|\to0$.
+
+**Blocks.** Let $h=1/b$, and start with the $b$ blocks $J$ of length $h$. If $J$ meets $G_h$, it is one piece, and a line has squared error at most $h(\omega h)^2$. If not, use (3) with $e=h^3$. In this case $|J\setminus G_h|/h=1$. So in both cases there are at most
+$$1+2^s\,\frac{|J\setminus G_h|}h+4\cdot2^{-s/2}\,\frac{V(J)}h$$
+pieces, and the squared error is at most $h^3$ times $\omega^2$ plus the last two terms. Now add over the blocks. With $\theta=2^s\mu_h+4\cdot2^{-s/2}V$ there are at most $(1+\theta)b$ pieces, and the squared error is at most $(\omega^2+\theta)b^{-2}$. Choose $\omega$ small and $s$ large, then let $h\to0$. $\square$
+
+The bound for a block is additive, in length and in variation. So there are no bad blocks to count, and Egorov's theorem is not needed. A jump needs of order $\log b$ cuts. The lemma says that all jumps and singular parts together need only $o(b)$ cuts.
 
 ## 5. The first estimate
 
-**Lemma 3 (selection).** Let $A$ be fixed, and let $f\le M$. For every dyadic partition $\pi_0$ and $n\ge2$
-$$\mathbb E\bigl[\|\hat g-f\|^2\,\big|\,A\bigr]\le3\|g_{\pi_0}-f\|^2+2\kappa M\frac{|\pi_0|}n+\frac{120M}n .$$
+**Few trees.** *For $0\le z\le\frac14$ the sum of $z^{|\pi|}$ over all trees of depth at most $d$ is at most $2z$.* For these sums $S_d$ satisfy $S_0=z$ and $S_{d+1}=z+S_d^2$, and $z+4z^2\le2z$.
 
-*Proof.* Let $\Gamma_B=F_B-F$ and $g_0=g_{\pi_0}$. Since $\int g^2-2\int g\,dF_B+\|f\|^2=\|g-f\|^2-2\int g\,d\Gamma_B$, optimality in (1) gives
-$$\|\hat g-f\|^2+\kappa M\frac{|\hat\pi|}n\le\|g_0-f\|^2+\kappa M\frac{|\pi_0|}n+2\int(\hat g-g_0)\,d\Gamma_B.\tag{5}$$
-Fix $\pi$ and let $d=\|g_\pi-g_0\|$. The variable $(g_\pi-g_0)(X)$ lies in $[-M,M]$ and has variance at most $Md^2$. By Bernstein's inequality, except with probability $e^{-x}$,
-$$2\int(g_\pi-g_0)\,d\Gamma_B\le2\sqrt{\frac{2Md^2x}{n_2}}+\frac{4Mx}{3n_2}\le\frac{d^2}4+\frac{10Mx}{n_2}\le\tfrac12\|g_\pi-f\|^2+\tfrac12\|g_0-f\|^2+\frac{30Mx}n,$$
-since $n_2\ge n/3$. Take $x=2|\pi|+t$. There are at most $4^{l}/4$ dyadic partitions with $l$ pieces (Catalan numbers), so the exceptional probabilities add up to at most $\frac14e^{-t}\sum_l(4e^{-2})^l\le e^{-t}$. Otherwise (5) gives
-$$\tfrac12\|\hat g-f\|^2+(\kappa-60)M\frac{|\hat\pi|}n\le\tfrac32\|g_0-f\|^2+\kappa M\frac{|\pi_0|}n+\frac{30Mt}n .$$
-Integrate over $t$. $\square$
+**Lemma 3 (known bound).** Let $I$ be a bounded interval, $M>0$, and $f\le M$ on $I$. Let $\hat g_M$ be the estimate in (1) with $I$ in place of $[0,1)$. Then for each tree $\pi$ of depth at most $n$ and each function $p$ that is affine on its pieces
+$$\mathbb E\int_I(\hat g_M-f)^2\le3\int_I(p-f)^2+300\,M\,\frac{|\pi|}n .$$
 
-**Lemma 4 (the bound $M$).** $M_0\le M\le4M_0$ except with probability $C_fe^{-c\sqrt n}$ for $n\ge n_0(f)$. Always $M\le2\sqrt n$.
+The mass of $I$ need not be $1$. This is used for [the line](jumps-line.md).
 
-*Proof.* The last claim is clear. The mean number in a cell is at most $\mu=n_12^{-j_0}M_0$, which is at least $\frac12\sqrt n$. By Chernoff's bound a cell has more than $2\mu$ observations with probability at most $e^{-\mu/3}$, and there are at most $\sqrt n$ cells. Otherwise $M\le4M_0$. As $f$ is right-continuous, $f\ge\frac34M_0$ on some interval, which contains a cell for large $n$. The mean number there is at least $\frac34\mu$. With probability at least $1-e^{-c\mu}$ there are at least $\frac12\mu$, and then $M\ge M_0$. $\square$
+*Proof.* Norms are on $I$. *Fit.* Without clipping $g_\pi$ is the projection of $F_A$ on a space with an orthonormal basis $(\phi_i)$ of $2|\pi|$ functions, and $\operatorname{Var}\int\phi_i\,dF_A\le\frac1{n_1}\int\phi_i^2f\le\frac M{n_1}$, however short the pieces are. Clipping does not increase the distance to $f$. So
+$$\mathbb E\|g_\pi-f\|^2\le\|p-f\|^2+\frac{2M|\pi|}{n_1}.$$
+
+*Selection.* Let $A$ be fixed, $\Gamma_B=F_B-F$, $g_0=g_\pi$ for the given $\pi$, and for each tree $\pi'$ with estimate $g$
+$$W_{\pi'}=2\int(g-g_0)\,d\Gamma_B-\tfrac12\|g-f\|^2-\tfrac12\|g_0-f\|^2-32M\frac{|\pi'|}m .$$
+Since $\int g^2-2\int g\,dF_B+\|f\|^2=\|g-f\|^2-2\int g\,d\Gamma_B$, the choice in (1) gives
+$$\|\hat g_M-f\|^2\le3\|g_0-f\|^2+64M\frac{|\pi|}m+2W_{\hat\pi}.\tag{5}$$
+Let $\sigma=\frac m{16M}$. Then $W_{\hat\pi}\le\frac1\sigma\sum_{\pi'}e^{\sigma W_{\pi'}}$, so it is enough to bound the mean of each term. $2\sigma\int(g-g_0)\,d\Gamma_B$ is the sum of $m$ independent centred copies of $\varphi(X)$, $\varphi=(g-g_0)/(8M)$, and $|\varphi|\le\frac18$. From $e^v\le1+v+v^2$ for $|v|\le1$ the exponential of the sum has mean at most
+$$\exp\Bigl(m\int\varphi^2f\Bigr)\le\exp\Bigl(\frac{m\|g-g_0\|^2}{64M}\Bigr)\le\exp\Bigl(\frac\sigma2\bigl(\|g-f\|^2+\|g_0-f\|^2\bigr)\Bigr).$$
+The squared distances cancel, and $\mathbb E\,e^{\sigma W_{\pi'}}\le e^{-2|\pi'|}$. As $e^{-2}<\frac14$, the sum over all trees is at most $\frac12$. So the last term in (5) has mean at most $\frac{16M}m$. Now $n_1,m\ge n/3$. $\square$
+
+**Lemma 4 (the bound $\widehat M$).** Let $M$ be the least integer with $f\le M$ almost everywhere. For large $n$, $M\le\widehat M\le M+3$ except with probability at most $K^3/n$. Always $\widehat M\le K+2$.
+
+*Proof.* The last claim is clear. By Chebyshev's inequality all bins $I$ satisfy $|F_n(I)-F(I)|\le1/K$, except with probability at most $K\cdot K^2/n$. Then the heights differ by at most $1$ from the mean heights $KF(I)$, which are at most $M$. So $\widehat M\le M+3$. Since $f$ is continuous almost everywhere, there is a point with $f>M-1$ in a neighbourhood. For large $K$ this contains a bin. Its mean height is at least $M-1$, so $\max_i\lceil h_i\rceil\ge M-2$. $\square$
 
 **Proposition 5.** For every density $f$ of bounded variation $n^{2/3}\,\mathbb E\|\hat g-f\|^2\to0$.
 
-*Proof.* On the bad event of Lemma 4, $\|\hat g-f\|^2\le4n+M_0^2$, so this event does not matter. Fix $\beta\ge1$ with $\beta^3\ge2V^2$, let $b$ be the power of two in $(\frac{n^{1/3}}{2\beta},\frac{n^{1/3}}\beta]$, and $\pi_0=\pi_b$ from Lemma 2. Its pieces have length at least $\min(\frac1b,\frac{\beta^3}{2V^2n})\ge\frac1n$, so it is allowed. ($2^{j}\le n$ and $2^j\le N$ are the same for integers $j$.) Without clipping $g_{\pi_0}$ is the projection of $F_A$ on a space with an orthonormal basis $(\phi_i)$ of $2|\pi_0|$ functions, and $\operatorname{Var}\int\phi_i\,dF_A\le\frac1{n_1}\int\phi_i^2f\le\frac{2M_0}n$. If $M\ge M_0$, clipping does not increase the distance to $f$. So with Lemma 2, on the good event,
-$$\mathbb E\|g_{\pi_0}-f\|^2\le\varepsilon_bb^{-2}+\frac{4M_0|\pi_0|}n .$$
-By Lemma 3 with $M\le4M_0$ and $|\pi_0|\le2b$ for large $n$
-$$n^{2/3}\,\mathbb E\|\hat g-f\|^2\le12\beta^2\varepsilon_b+\frac{C\kappa M_0}\beta+o(1).$$
-Let $n\to\infty$, then $\beta\to\infty$. $\square$
+*Proof.* First let $M$ be fixed, with $f\le M$. Fix $\beta\ge1$, let $b$ be the power of two in $(\frac{n^{1/3}}{2\beta},\frac{n^{1/3}}\beta]$, and take the tree of Lemma 2. It has at most $2b\le n$ pieces for large $n$, so its depth is less than $n$. By Lemma 3
+$$n^{2/3}\,\mathbb E\|\hat g_M-f\|^2\le12\beta^2\varepsilon_b+\frac{600M}\beta .$$
+Let $n\to\infty$, then $\beta\to\infty$. So the claim holds for $\hat g_M$.
 
-*Why trees.* If the breaks may be anywhere on the grid, there are about $n^{l}$ partitions with $l$ breaks, and each piece costs $\frac{\log n}n$ in place of $\frac1n$. This is too much for $n^{1/3}/\beta$ pieces, since $\varepsilon_b$ may tend to zero slowly. There are only $4^l$ trees with $l$ pieces, so there is no logarithm.
+$\widehat M$ depends on both halves of the sample, but it is an integer. With $M$ from Lemma 4
+$$\|\hat g-f\|^2\le\sum_{k=M}^{M+3}\|\hat g_k-f\|^2+(K+2+M)^2\,\mathbf 1\{\widehat M\notin[M,M+3]\}.$$
+The means of the four terms are $o(n^{-2/3})$. The last term has mean $O(K^5/n)=O(n^{-19/24})$. $\square$
+
+*Why trees.* If the breaks may be anywhere on a grid of mesh $1/n$, there are about $n^{l}$ partitions with $l$ breaks, and each piece costs $\frac{\log n}n$ in place of $\frac1n$. This is too much for $n^{1/3}/\beta$ pieces, since $\varepsilon_b$ may tend to zero slowly. There are only $4^l$ trees with $l$ pieces, so there is no logarithm.
 
 ## 6. Proof of Theorem 2
 
-Let $H_*$ be the best histogram for the sample with edges at multiples of $1/N$. $N>n/2$, so by Theorem 1 $n^{2/3}\mathbb EL(H_*)\to\ell:=C\int(f|f'|)^{2/3}$. By (2) and Minkowski's inequality
-$$(\mathbb E\|\widehat H-f\|^2)^{1/2}\le(\mathbb EL(H_*))^{1/2}+2(\mathbb E\|\hat g-f\|^2)^{1/2}.$$
-Proposition 5 gives $\limsup n^{2/3}\mathbb E\|\widehat H-f\|^2\le\ell$. Also $L(\widehat H)\ge L_*$ for every sample, and $n^{2/3}\mathbb EL_*\to\ell$. Both claims follow. $\blacksquare$
+Let $H$ be a histogram with $L(H)\le L_*+\frac1{n+1}$. By (2), with the tolerance in step 3, and Minkowski's inequality
+$$(\mathbb E\|\widehat H-f\|^2)^{1/2}\le(\mathbb EL_*)^{1/2}+2(\mathbb E\|\hat g-f\|^2)^{1/2}+2n^{-1/2}.$$
+Theorem 1 and Proposition 5 give $\limsup n^{2/3}\,\mathbb E\|\widehat H-f\|^2\le C\int(f|f'|)^{2/3}$. Also $L(\widehat H)\ge L_*$ for every sample, and $n^{2/3}\,\mathbb EL_*$ has the same limit. Both claims follow. $\blacksquare$
 
 ## 7. Proof of Proposition 3
 
@@ -168,7 +186,7 @@ The other side is symmetric. $\blacksquare$
 
 ## 8. Variants
 
-**A small penalty chosen by the data.** $\kappa\ge60$ is what the simple proof needs. It is far too large in practice. Cut the sample into three parts, fit on the first, solve (1) on the second for each $\kappa$ in a finite list $\mathcal K$ that contains one $\kappa\ge60$, and let the third choose $\kappa$ with the criterion $\int g^2-2\int g\,dF_3$. *Theorem 2 holds for this rule too.* The proof of Lemma 3 with $x=\log|\mathcal K|+t$ and no penalty gives a risk of at most $3\min_\kappa\mathbb E\|\hat g_\kappa-f\|^2+C\,\mathbb EM\,(1+\log|\mathcal K|)/n$. Other constants change, and nothing else.
+**A small penalty chosen by the data.** The factor $32$ in (1) is what the simple proof needs. It is far too large in practice. Cut the sample into three parts, fit on the first, solve (1) on the second with $\kappa$ in place of $32$, for each $\kappa$ in a finite list $\mathcal K$ that contains one $\kappa\ge32$, and let the third choose $\kappa$ with the criterion $\int g^2-2\int g\,dF_3$. *Theorem 2 holds for this rule too.* For fixed $M$ the proof of Lemma 3 without a penalty gives a risk of at most $3\min_\kappa\mathbb E\|\hat g_\kappa-f\|^2+CM|\mathcal K|/n$. Other constants change, and nothing else.
 
 **Finitely many jumps, without trees.** Let the candidates be affine between the multiples of $1/k$, $k\le n$, and at most $\log n$ further breaks on the grid $\{i/n\}$, clipped as before. There are at most $n(n+1)^{\log n}$ of them. Then the second half of the sample can choose without any penalty, because the choice costs $CM\log^2n/n=o(n^{-2/3})$. With a break next to each jump the squared bias is $o(k^{-2})+O(1/n)$. So Theorem 2 holds for piecewise $H^1$ densities with finitely many jumps, with this first estimate. This is "detect the jumps, then use a known rule" in one step. It is no simpler than the tree and covers less.
 
@@ -176,7 +194,7 @@ The other side is symmetric. $\blacksquare$
 
 ## 9. A small simulation
 
-$f$ is proportional to $\frac12+\frac32x$, then $2-\frac32(x-0.3)$, then $0.4$, with jumps at $2571/8192\approx0.314$ and $5793/8192\approx0.707$. The program was a throwaway and is not in the repository. All edges are on a grid with $8192$ cells, and the jumps are on this grid. The oracle has the same grid. *Tree* is the rule in three parts with $\mathcal K=\{\frac18,\frac14,\frac12,1,2,4,8,64\}$. *Kernel* is the histogram closest to a reflected Gaussian kernel estimate, with the best of seven bandwidths between $0.0005$ and $0.032$ for the mean loss, chosen with $f$ known. The entries are mean losses divided by the oracle's. For the limit, $C\int(f|f'|)^{2/3}\approx0.23$.
+$f$ is proportional to $\frac12+\frac32x$, then $2-\frac32(x-0.3)$, then $0.4$, with jumps at $2571/8192\approx0.314$ and $5793/8192\approx0.707$. The program was a throwaway and is not in the repository. *It used an older version of the rule*, with $M$ equal to twice the largest height of a histogram with about $\sqrt n$ bins, penalty $\kappa M|\pi|/n$, and dyadic pieces of length at least $\frac1n$. All edges are on a grid with $8192$ cells, and the jumps are on this grid. The oracle has the same grid. *Tree* is this rule in three parts with $\mathcal K=\{\frac18,\frac14,\frac12,1,2,4,8,64\}$. *Kernel* is the histogram closest to a reflected Gaussian kernel estimate, with the best of seven bandwidths between $0.0005$ and $0.032$ for the mean loss, chosen with $f$ known. The entries are mean losses divided by the oracle's. For the limit, $C\int(f|f'|)^{2/3}\approx0.23$.
 
 | $n$ | Samples | $n^{2/3}\,\times$ oracle's loss | Tree (SE) | Kernel |
 |---:|---:|---:|---:|---:|
@@ -194,7 +212,7 @@ For $n=10^6$ the best bandwidth is the smallest one in the list, so a smaller on
 * **Practice.** A first estimate for jumps that is good at $n=10^3$ to $10^5$. Candidates: use the full sample in (1) with a U-statistic, average over shifts of the dyadic grid, or continuous splines with a few free breaks. Any of them keeps the theorem if its risk is $o(n^{-2/3})$, by (2).
 * **A rule without a first estimate** that works with jumps. Proposition 3 excludes trend spaces with fixed breaks. A penalty that compares $h$ with its own best tree of lines might work. I have not tried to prove this.
 * **Convergence almost surely**, the number of bins of the rule, and rates. Nothing is uniform in $f$ here.
-* **The line and poles.** The proofs use $\sup f<\infty$ and a bounded interval, both in the oracle's upper bound and in the choice of the tree.
+* **The line** has its own rule: [jumps-line.md](jumps-line.md). **Poles** are open. The proofs use $\sup f<\infty$.
 * **Outside bounded variation** nothing is claimed.
 
 *Weakest point of the proofs.* The edges on a grid in Theorem 1, which is not in Lean. In Section 7 the uniform bound for short bins next to $\theta-s$ is the most delicate step, but Theorems 1 and 2 do not use it.
