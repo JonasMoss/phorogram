@@ -40,3 +40,5 @@ public import TameBins.FlatTheorem
 public import TameBins.RestAll
 public import TameBins.SureOne
 public import TameBins.LongMonoMain
+public import TameBins.ArmPlainMain
+public import TameBins.EdgeInterface

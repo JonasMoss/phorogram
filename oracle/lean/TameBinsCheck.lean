@@ -231,3 +231,10 @@ numbers. -/
 #print axioms Sure.sure_contents
 #print axioms Sure.sure_ae
 #print axioms Sure.tame_sure_ae
+#check (Zone.armPlain : Zone.ArmPlain)
+#check @Zone.armSmall_of_not_critical
+#check (Zone.armSmall_of_parts Zone.armPlain Zone.armThin : Zone.ArmCritical → Rest.ArmSmall)
+#check (Edge.armCritical_of_parts : _ → _ → _ → _ → _ → _ → Zone.ArmCritical)
+#print axioms Zone.armPlain
+#print axioms Zone.armSmall_of_not_critical
+#print axioms Edge.armCritical_of_parts
