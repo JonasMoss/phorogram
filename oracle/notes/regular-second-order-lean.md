@@ -33,4 +33,4 @@ $\Gamma_n/\gamma_n\to1$ under (S), and the pilot rule. This needs KMT, which is 
 
 ## Stage 3: $H^{3/2}$
 
-Conjecture: the threshold is $\frac16$. A paper proof is being attempted. To be formalized if it succeeds.
+There is now a [paper proof](regular-second-order-tails.md) that the order is $\frac1{4\sigma}$ in $H^\sigma$, so $\frac16$ in $H^{3/2}$, endpoint included. Statements in [GoalsHalf](../lean/RegularSecond/GoalsHalf.lean), again only as definitions. Pieces enter only through $x_i\le CP_i^{1-\alpha}a_i^\alpha$, $\varphi_i\le CP_i^{1-2\alpha}a_i^{2\alpha}$ and $\sum a_i^2<\infty$, with $\alpha=\frac1{1+2\sigma}$. So the probability part can be one theorem with parameter $\alpha$, and $H^1$ and $H^{3/2}$ special cases of it.

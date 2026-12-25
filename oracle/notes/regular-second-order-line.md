@@ -167,6 +167,6 @@ The pilot in this table chooses from the same mesh as the oracle, not from the i
 
 ## Open
 
-- $f\in H^{3/2}$ with $\frac16\le\theta<\frac14$. The Hölder step in Q3 suggests that $\theta>\frac16$ is enough for $H^{3/2}$, but the cutoff argument there does not reach it.
+- (S) with (T$_{1/6}$) but without $f\in H^{3/2}$. For $f\in H^{3/2}$ the condition (T$_{1/6}$) suffices and is sharp, and in $H^\sigma$ the order is $\frac1{4\sigma}$ for every $\sigma\ge1$, see [regular-second-order-tails.md](regular-second-order-tails.md).
 - The size of the gain for heavier tails.
 - A human referee, or Lean.
