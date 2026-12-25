@@ -69,6 +69,8 @@ $$
 $$
 Both sums are $O(n^{-2/3})$ in the best histogram, and $T_j$ changes each of them by a factor $1+o(1)$. So a best histogram for $\varphi_j$ becomes one for $\varphi$ whose loss is within $o(n^{-2/3})$ of the least one. The Lean theorem `unit_law` holds for all histograms within $e\,n^{-2/3}$ of the least loss. So it applies, and no old proof has to be read again.
 
+*Correction.* This has a gap. `unit_law` also needs that the histogram is almost optimal between any two of its knots (`NearBetween`, with an error of order $n^{-3}$), and the transport does not keep this. A small excess alone does not fix the count, since bins of almost equal height can be merged at almost no cost. [contents-high.md](contents-high.md), sections 2 and 3, explains this and repairs it: the transport is used for one step only, the time in a tube.
+
 ## 4. What is there
 
 | Needed | In Lean |
