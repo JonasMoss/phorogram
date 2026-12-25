@@ -1,0 +1,10 @@
+phase 0.408: blind 0.8796, limits: risk 0.8543 rate 0.00478
+  n       1196: risk 0.7550 (0.0022) rate 0.00481 (0.00006) trees True  corrected risk 0.8571
+  n      76544: risk 0.8321 (0.0015) rate 0.00486 (0.00003) trees True  corrected risk 0.8577
+  n    4898810: risk 0.8472 (0.0006) rate 0.00479 (0.00002) trees True  corrected risk 0.8536
+  n  313523860: risk 0.8518 (0.0003) rate 0.00479 (0.00001) trees True  corrected risk 0.8534
+phase 0.25: blind 0.8674, limits: risk 0.8587 rate 0.00171
+  n        861: risk 0.7479 (0.0022) rate 0.00151 (0.00003) trees True  corrected risk 0.8617
+  n      55109: risk 0.8317 (0.0016) rate 0.00171 (0.00002) trees True  corrected risk 0.8602
+  n    3526975: risk 0.8520 (0.0007) rate 0.00170 (0.00001) trees True  corrected risk 0.8591
+  n  225726413: risk 0.8558 (0.0004) rate 0.00172 (0.00000) trees True  corrected risk 0.8576

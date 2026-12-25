@@ -1,0 +1,44 @@
+1. Phase average, f=|f'|=1. Blind risk 0.8588, constant 0.5988
+  theta      rate      gain  gain/(C r^(2/3))   risk
+   0.01  6.36e-08  9.54e-06     1.0000      0.8588
+   0.03  1.72e-06  8.58e-05     0.9998      0.8587
+    0.1  6.28e-05  0.000944     0.9977      0.8579
+    0.2  0.000484   0.00366     0.9914      0.8551
+    0.3   0.00154   0.00785     0.9820      0.8510
+    0.4    0.0034    0.0131     0.9702      0.8457
+   0.49   0.00579    0.0185     0.9582      0.8403
+    0.7    0.0136    0.0316     0.9271      0.8272   lower bound for trees
+      1    0.0275    0.0481     0.8813      0.8107   lower bound for trees
+      2    0.0749    0.0811     0.7630      0.7777   lower bound for trees
+      5     0.175     0.113     0.6027      0.7457   lower bound for trees
+     20     0.391     0.136     0.4238      0.7232   lower bound for trees
+    100       0.7     0.143     0.3031      0.7156   lower bound for trees
+   1000      1.19     0.145     0.2158      0.7138   lower bound for trees
+  limit of the last column: 0.7135
+2. Blahut-Arimoto over the five trees of depth 2, minus the product formula
+  theta 0.1 u 1.0: 2.950384 3.1e-15
+  theta 0.3 u 0.9: 2.754430 5.8e-13
+  theta 0.3 u 1.2: 2.965344 1.8e-10
+  theta 0.45 u 1.0: 2.797508 -5.6e-10
+  theta 0.45 u 1.5: 2.979192 4.6e-08
+  theta 2 u 0.6: 2.101148 5.5e-04
+3. f = 1/2 + x
+  blind risk 0.8255 to 0.8796, largest at phase 0.408, ties for phases 0 to 1.528 mod 1
+  phase 0.408 theta 0.02: r 1.86e-06 gain 0.00014 ratio to C r^(2/3) 0.9998
+  phase 0.408 theta 0.05: r 2.89e-05 gain 0.000868 ratio to C r^(2/3) 0.9988
+  phase 0.408 theta 0.1: r 0.000227 gain 0.00342 ratio to C r^(2/3) 0.9955
+  phase 0.408 theta 0.2: r 0.00171 gain 0.013 ratio to C r^(2/3) 0.9844
+  phase 0.408 theta 0.3: r 0.00478 gain 0.0253 ratio to C r^(2/3) 0.9655
+  phase 0.250 theta 0.02: r 5.6e-07 gain 4.2e-05 ratio to C r^(2/3) 0.9999
+  phase 0.250 theta 0.05: r 8.73e-06 gain 0.000262 ratio to C r^(2/3) 0.9994
+  phase 0.250 theta 0.1: r 6.91e-05 gain 0.00104 ratio to C r^(2/3) 0.9976
+  phase 0.250 theta 0.2: r 0.000532 gain 0.00403 ratio to C r^(2/3) 0.9911
+  phase 0.250 theta 0.3: r 0.00171 gain 0.00869 ratio to C r^(2/3) 0.9823
+  phase 0.800 theta 0.02: no gain
+  phase 0.800 theta 0.05: no gain
+  phase 0.800 theta 0.1: no gain
+  phase 0.800 theta 0.2: no gain
+  phase 0.800 theta 0.3: r 0.000161 gain 0.000571 gain/r 3.553
+4. The pruned halving oracle: risk, upper bound on its rate
+  0.7212  0.690
+  the lower bound curve is at 0.7217 for rate 0.423

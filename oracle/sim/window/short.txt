@@ -1,0 +1,36 @@
+L=4 K=32 middle tree: best pruning 0.4728, slope in sqrt(eps): data +0.032 (0.000), greedy 0.4738 with slope -1.251
+data   eps=0.0000 cost 0.4737 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+data   eps=0.0010 cost 0.4758 (0.0020) minus middle +0.0021 (0.0002) /sqrt(eps) +0.067
+data   eps=0.0039 cost 0.4801 (0.0020) minus middle +0.0064 (0.0005) /sqrt(eps) +0.102
+data   eps=0.0156 cost 0.4946 (0.0021) minus middle +0.0209 (0.0009) /sqrt(eps) +0.167
+greedy eps=0.0000 cost 0.4744 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+greedy eps=0.0010 cost 0.4398 (0.0020) minus middle -0.0346 (0.0002) /sqrt(eps) -1.108
+greedy eps=0.0039 cost 0.4061 (0.0019) minus middle -0.0683 (0.0004) /sqrt(eps) -1.092
+greedy eps=0.0156 cost 0.3434 (0.0018) minus middle -0.1310 (0.0007) /sqrt(eps) -1.048
+L=4 K=32 middle tree: best pruning 0.4732, slope in sqrt(eps): data +0.032 (0.000), greedy 0.4738 with slope -1.251
+data   eps=0.0000 cost 0.4750 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+data   eps=0.0010 cost 0.4769 (0.0020) minus middle +0.0019 (0.0002) /sqrt(eps) +0.061
+data   eps=0.0039 cost 0.4813 (0.0020) minus middle +0.0063 (0.0005) /sqrt(eps) +0.101
+data   eps=0.0156 cost 0.4952 (0.0021) minus middle +0.0202 (0.0009) /sqrt(eps) +0.162
+greedy eps=0.0000 cost 0.4759 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+greedy eps=0.0010 cost 0.4402 (0.0020) minus middle -0.0357 (0.0002) /sqrt(eps) -1.143
+greedy eps=0.0039 cost 0.4060 (0.0019) minus middle -0.0699 (0.0004) /sqrt(eps) -1.118
+greedy eps=0.0156 cost 0.3432 (0.0018) minus middle -0.1328 (0.0007) /sqrt(eps) -1.062
+L=4 K=32 middle tree: best pruning 0.4733, slope in sqrt(eps): data +0.032 (0.000), greedy 0.4738 with slope -1.251
+data   eps=0.0000 cost 0.4731 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+data   eps=0.0010 cost 0.4755 (0.0020) minus middle +0.0024 (0.0002) /sqrt(eps) +0.077
+data   eps=0.0039 cost 0.4801 (0.0020) minus middle +0.0071 (0.0005) /sqrt(eps) +0.113
+data   eps=0.0156 cost 0.4939 (0.0021) minus middle +0.0209 (0.0009) /sqrt(eps) +0.167
+greedy eps=0.0000 cost 0.4737 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+greedy eps=0.0010 cost 0.4387 (0.0020) minus middle -0.0350 (0.0002) /sqrt(eps) -1.121
+greedy eps=0.0039 cost 0.4048 (0.0019) minus middle -0.0689 (0.0004) /sqrt(eps) -1.102
+greedy eps=0.0156 cost 0.3414 (0.0017) minus middle -0.1324 (0.0007) /sqrt(eps) -1.059
+L=4 K=32 middle tree: best pruning 0.4737, slope in sqrt(eps): data +0.032 (0.000), greedy 0.4738 with slope -1.251
+data   eps=0.0000 cost 0.4779 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+data   eps=0.0010 cost 0.4799 (0.0020) minus middle +0.0020 (0.0002) /sqrt(eps) +0.064
+data   eps=0.0039 cost 0.4839 (0.0020) minus middle +0.0060 (0.0005) /sqrt(eps) +0.096
+data   eps=0.0156 cost 0.4979 (0.0021) minus middle +0.0200 (0.0009) /sqrt(eps) +0.160
+greedy eps=0.0000 cost 0.4787 (0.0020) minus middle +0.0000 (0.0000) /sqrt(eps) +0.000
+greedy eps=0.0010 cost 0.4436 (0.0020) minus middle -0.0352 (0.0002) /sqrt(eps) -1.125
+greedy eps=0.0039 cost 0.4094 (0.0019) minus middle -0.0693 (0.0004) /sqrt(eps) -1.109
+greedy eps=0.0156 cost 0.3460 (0.0018) minus middle -0.1327 (0.0007) /sqrt(eps) -1.062

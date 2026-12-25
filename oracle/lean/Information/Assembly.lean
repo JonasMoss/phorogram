@@ -107,7 +107,7 @@ private theorem equal_patch (f : ℝ → ℝ) (n : ℕ) (hN : 0 < N) (hb : 0 < M
     rw [hC.lossOf_append hs, mul_add, hc, Finset.sum_range_succ, lossOf, Finset.sum_singleton]
 
 /-- Concatenate finite block menus. The log menu size is subadditive. -/
-private theorem concatenate (f : ℝ → ℝ) (n : ℕ)
+public theorem concatenate (f : ℝ → ℝ) (n : ℕ)
     (cost : ℕ → (Fin n → ℝ) → ℝ) (cap : ℕ → ℕ) (J : ℕ)
     (h : ∀ j < J, ∃ L : Finset Bins,
       (∀ C ∈ L, Patch (fun _ => True) ((j:ℝ)/N) (((j:ℝ)+1)/N) C) ∧

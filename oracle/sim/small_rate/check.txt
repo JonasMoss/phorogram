@@ -1,0 +1,13 @@
+K=0.82548  claimed limit gain/sqrt(rate)=0.8566, with 8 phases 0.8499
+upper bound (tilted phases)
+  B=   64 theta=0.0500 rate=4.210e-04 ratio before end bins=0.8385 (mcse 0.0041) net ratio=0.5749
+  B=  256 theta=0.0250 rate=1.073e-04 ratio before end bins=0.8426 (mcse 0.0040) net ratio=0.7121
+  B= 1024 theta=0.0125 rate=2.735e-05 ratio before end bins=0.8482 (mcse 0.0074) net ratio=0.7835
+  B= 4096 theta=0.0050 rate=4.395e-06 ratio before end bins=0.8460 (mcse 0.0074) net ratio=0.8057
+lower bound: (K - price)/theta at the worst width, limit 0.1834
+  length=40 t0 theta=0.050 worst width/t0=1.000 ratio=0.1839
+  length=40 t0 theta=0.010 worst width/t0=1.000 ratio=0.1868
+  length=80 t0 theta=0.050 worst width/t0=1.000 ratio=0.1814
+  length=80 t0 theta=0.010 worst width/t0=1.000 ratio=0.1841
+  length=160 t0 theta=0.050 worst width/t0=1.000 ratio=0.1801
+  length=160 t0 theta=0.010 worst width/t0=1.000 ratio=0.1828
