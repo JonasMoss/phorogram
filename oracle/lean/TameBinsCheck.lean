@@ -277,3 +277,9 @@ numbers. -/
 #print axioms Edge.tipExists
 #print axioms Edge.division
 #print axioms Edge.rowCut
+#check (Edge.runBound : Edge.RunBound)
+#check (Edge.lineBound : Edge.LineBound)
+#check (Edge.smallCell : Edge.SmallCell)
+#print axioms Edge.runBound
+#print axioms Edge.lineBound
+#print axioms Edge.smallCell

@@ -52,3 +52,6 @@ public import TameBins.EdgeMove
 public import TameBins.EdgeSlow
 public import TameBins.EdgeDivision
 public import TameBins.EdgeRowCut
+public import TameBins.EdgeRuns
+public import TameBins.EdgeNoise
+public import TameBins.EdgeSmall
