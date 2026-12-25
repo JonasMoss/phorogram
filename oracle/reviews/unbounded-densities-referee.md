@@ -1,6 +1,6 @@
 # Referee report: unbounded-densities.md (the number of bins for tame densities with poles)
 
-By an AI agent.
+By an AI agent. Sections 2 and 5 were [refereed](unbounded-gap-referee.md) later: correct, with minor repairs there.
 
 **Verdict: correct.** Theorem 2 of [unbounded-densities.md](../notes/unbounded-densities.md) is proved, given the quoted notes, and it implies Theorem 1. I found no gap in the reuse of [A] and [T]. The findings are one wrong citation and a few places that the lists in the note leave out. None of them changes a proof.
 
