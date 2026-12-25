@@ -1,5 +1,7 @@
 # What do we want to prove about oracle histograms?
 
+> **Older plan, kept for the record.** The current state is in [main-theorems.md](main-theorems.md) and [handoff.md](handoff.md).
+
 **Proposed priorities.** Tiers rank the questions by their role in the argument.
 The [theorem inventory](theorems.md) records assumptions and proof status.
 Here “written” means a proof is in the notes. Reviews in this repository are

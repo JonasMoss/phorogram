@@ -1,5 +1,7 @@
 # Work for a second person or model, in parallel
 
+> **Older plan, kept for the record.** The current state is in [main-theorems.md](main-theorems.md) and [handoff.md](handoff.md).
+
 This page is self-contained. It lists what is finished, what is paused and should be left alone, and tasks that nobody works on. Branch: `claude/optimistic-brown-l8xkws`. Please work on a new branch that starts from it, in new files, and do not edit the files of the paused packages.
 
 ## 1. The setting

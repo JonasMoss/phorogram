@@ -1,0 +1,21 @@
+import FreeCuts
+#print axioms FreeCuts.isOptimal_iff
+#print axioms FreeCuts.exists_optimal
+#print axioms FreeCuts.balance
+#print axioms FreeCuts.wiggle_bins
+#print axioms FreeCuts.wiggle_law_eq_uniform
+#print axioms FreeCuts.wiggle_gap
+#print axioms FreeCuts.wiggle_not_const
+#print axioms FreeCuts.at_most_one_free_cut_per_turning_point
+#print axioms FreeCuts.adjacent_heights_ne_of_monotone
+#print axioms FreeCuts.no_free_cut_of_monotone
+#print axioms FreeCuts.mMax_le_mMin_add_card
+#print axioms FreeCuts.good_meetings
+#print axioms FreeCuts.mMin_add_meetings_le
+#print axioms FreeCuts.exists_density_large_gap
+#print axioms FreeCuts.beta_no_free_cut
+#print axioms FreeCuts.beta_at_most_one_free_cut
+#print axioms FreeCuts.symmetric_two
+#print axioms FreeCuts.symmetric_even
+#print axioms FreeCuts.uniform_ambiguous
+#print axioms FreeCuts.tilt_unambiguous

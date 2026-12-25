@@ -21,6 +21,8 @@ A consistent slope also attains the [whole curve of bin budgets](notes/slope-bud
 At real sample sizes most such slopes are not safe enough to replace a spline pilot, nor is the residual rule
 ([first](sim/budget/README.md) and [second](sim/budget2/README.md) benchmark with few bins). The series with $x$, $x^2$ and up to $4n^{1/3}$ cosines
 [passed a frozen test](sim/budget3/README.md) on 16 new densities, with about the same loss as the spline.
+[Implied pilots](notes/implied-pilots.md) (draft, parked) says when a pilot is good enough and what its errors cost. For the choice of pilot this changes nothing: pooled CV stays.
+[The bin count of a pilot on every grid](notes/grid-pilots.md) (refereed, not in Lean) shows that on coarse grids, for densities without flat pieces, a pilot with a consistent slope finds the oracle's cuts, and on finer ones a bin count of the same order.
 Related notes cover
 [full-sample selection](notes/full-sample-counts.md) and
 [sharp families of histograms](notes/two-theorems.md).
@@ -40,8 +42,7 @@ The [recursive split dictionary results](notes/recursive-phase.md) include the G
 
 ## Research and replication
 
-The [main theorems](notes/main-theorems.md) are on one page (draft). Next come the [research tiers](notes/tiers.md) for the main claims and what
-remains to prove. The [oracle handoff](notes/handoff.md) tracks work in progress.
+The [main theorems](notes/main-theorems.md) are on one page (draft), with the tame, free cut and tree results. The [handoff](notes/handoff.md) has the state of the project and what is open.
 
 Start with the [theorem overview](notes/theorems.md), [count law](notes/count-law.md)
 and [risk calculation](notes/sharp-honest-oracle.md). The [reviews](reviews/)
