@@ -1,6 +1,6 @@
 # Second order on $[0,1]$, $[0,\infty)$ and $\mathbb R$
 
-Status: paper proof, nothing in Lean. Two AI referees checked it and this version includes their repairs, the main one in Q9. No human has refereed it. It extends [regular-second-order.md](regular-second-order.md), whose steps are cited as P1 to P8.
+Status: paper proof, nothing in Lean. Two AI referees checked an earlier version, which assumed $\int|x|^\epsilon f<\infty$. **The weaker tail condition is newer and has not been refereed**: this concerns Q3, Q4, the second bullet of Q6, Q9 and the use of the list in Q10. No human has refereed any of it. It extends [regular-second-order.md](regular-second-order.md), whose steps are cited as P1 to P8.
 
 ## Setting
 
@@ -14,21 +14,25 @@ $\hat f_G$ is the histogram, $f_G$ the bin averages, $L(G)=\|\hat f_G-f\|_2^2$, 
 $$\Gamma_n=\inf_GM(G)-\mathbb E\inf_GL(G),\qquad\gamma_n=\frac{\|f\|_2\sqrt{m_0\log m_0}}n.$$
 
 - **(S)** the $L^2$ modulus of $f'$ on $\Omega$ is $O(\delta^{1/2})$. It holds for $f\in H^{3/2}(\Omega)$, and when $f'$ has bounded variation.
-- **(T)** $\int|x|^\epsilon f<\infty$ for some $\epsilon>0$. Empty on $[0,1]$.
+- **(T$_\theta$)** $\int(\log^+|x|)^\theta f\,dx<\infty$. Empty on $[0,1]$.
 
 ## Theorem (all three domains)
 
-1. Under (T), $\limsup\Gamma_n/\gamma_n\le2/\sqrt3$ for every such $f\in H^1(\Omega)$.
-2. Under (S) and (T), $\Gamma_n/\gamma_n\to1$, and $(\inf M-\inf L)/\gamma_n\to1$ in probability. On $\mathbb R$ the constant is the same with a fixed and with a free origin.
-3. For every $s<3/2$ there are $f\in H^s(\Omega)$ satisfying (T) and $n_j\to\infty$ with $\Gamma_{n_j}/\gamma_{n_j}\to0$.
-4. On $[0,\infty)$ and $\mathbb R$, (T) cannot be dropped: some $f\in H^{3/2}(\Omega)$ has $\Gamma_n\ge n^{-5/6+1/20}$ for all large $n$.
-5. **Pilots.** Assume (T). Let $\hat G$ minimize $\|\hat f_G-g\|^2$ within $1/n$ over $n^{-1/3}/\log n\le h\le n^{-1/3}\log n$.
-   - If $g\in H^1(\Omega)$ depends on the sample in any way and $\|g'-f'\|=o_p(n^{-1/6}\sqrt{\log n})$, then $L(\hat G)-\inf L=o_p(\gamma_n)$.
-   - Under (S) this conclusion holds when $g$ is the least squares linear spline on $\Omega$ with equal knot spacing $\delta\asymp n^{-1/4}$, from the same sample. The knots start at $0$ on $[0,\infty)$ and divide $[0,1]$ into equal cells. On an infinite knot set this means the minimizer of $\|g\|^2-2P_ng$ over the splines in $L^2(\Omega)$.
+1. Let (T$_\theta$) hold for some $\theta>\frac14$. Then $\limsup\Gamma_n/\gamma_n\le2/\sqrt3$ for every such $f\in H^1(\Omega)$.
+2. Let (S) hold, and (T$_\theta$) for some $\theta>\frac14$. Then $\Gamma_n/\gamma_n\to1$, and $(\inf M-\inf L)/\gamma_n\to1$ in probability. On $\mathbb R$ the constant is the same with a fixed and with a free origin. The lower bound $\liminf\Gamma_n/\gamma_n\ge1$ needs no tail condition.
+3. For every $s<3/2$ there are $f\in H^s(\Omega)$ with compact support and $n_j\to\infty$ with $\Gamma_{n_j}/\gamma_{n_j}\to0$.
+4. **The $\frac14$ is sharp.** On $[0,\infty)$ and $\mathbb R$, for every $\theta<\frac14$ some $f\in H^1(\Omega)$ satisfies (T$_\theta$) and has $\Gamma_n\ge n^{-5/6+c}$ for all large $n$, with $c=c(\theta)>0$. For every $\theta<\frac16$ there is such an $f$ in $H^{3/2}(\Omega)$.
+5. **Pilots, no tail condition.** Let $\hat G$ minimize $\|\hat f_G-g\|^2$ over the finite menu of grids with origin $0$ and $1/h$ an integer in $[n^{1/3}/\log n,\,n^{1/3}\log n]$. Let (S) hold.
+   - If $g\in H^1(\Omega)$ depends on the sample in any way and $\|g'-f'\|=o_p(n^{-1/6}\sqrt{\log n})$, then $L(\hat G)\le\inf M-(1-o_p(1))\gamma_n$.
+   - The same holds when $g$ is the least squares linear spline on $\Omega$ with equal knot spacing $\delta\asymp n^{-1/4}$, from the same sample. The knots start at $0$ on $[0,\infty)$ and divide $[0,1]$ into equal cells. On an infinite knot set this means the minimizer of $\|g\|^2-2P_ng$ over the splines in $L^2(\Omega)$.
 
-So the three domains share one answer, except that the unbounded ones need (T).
+   With (T$_\theta$), $\theta>\frac14$, this is the full gain of the oracle over all grids, by part 2.
 
-**Why (T).** All bins have the same width, but the position of the grid at a point $x$ is $x/h$ mod $1$. For enormous $x$ this can be changed at will by an invisible change of $h$. Far-out pieces of the density give the oracle extra free choices, one each. With a small moment there are too few of them to matter.
+So the three domains share one answer. A tail condition enters only to cap what the oracle over *all* grids can do, and any power of $\log|X|$ above $\frac14$ will do.
+
+**Why tails matter.** All bins have the same width, but the position of the grid at a point $x$ is $x/h$ mod $1$. For enormous $x$ this can be changed at will by an invisible change of $h$. Far-out pieces of the density give the oracle extra free choices, one each. The rule in part 5 has a menu of about $n^{1/3}$ grids and cannot use them, but it does not need them to gain $\gamma_n$.
+
+**Why $\frac14$.** A far piece of mass $p$ and slope energy $a^2$ is worth about $(\int f^2)^{1/2}\le Cp^{2/3}a^{1/3}$ to the oracle, in units of $\sqrt{m_0}/n$. Within distance $e^s$ about $s$ pieces can be chosen freely. By Hölder their total is at most $Cs^{1/6}(\text{mass})^{2/3}$, which stays bounded exactly when the mass is $O(s^{-1/4})$.
 
 ## Proofs
 
@@ -40,15 +44,33 @@ Up to $O(\sqrt{\log n/n}/(nh))$ it is a degenerate U-statistic with kernel $h^{-
 $$\sup|D_B(G)|\le C\,\Big(\int_Bf^2\Big)^{1/2}\frac{\sqrt{m_0\log n}}n+o\Big(\frac{\sqrt{m_0}}n\Big)$$
 off an event of probability $n^{-C}$. No tail condition is used here. The same holds for differences $D(G)-D(G')$, with their own standard deviation times $\sqrt{\log n}$ in front and the same remainder $o(\sqrt{m_0}/n)$. For $n^{-1/3}/\log n\le h\le$ a small constant the same inequality gives $|D|=o(\frac1{nh}+h^2)$ over a list.
 
-**Q3. From all grids to a list.** By (T) choose $L=n^{C}$ with $P(|X|>L)\le n^{-2}$.
-- *Beyond $L$.* Squares are nonnegative, so bins beyond $L$ contribute at least $-P(|X|>L)/(nh)$ to $D$. This is negligible in the only direction that helps the oracle.
-- *Within $L$.* Take a mesh of grids (in $h$ and $a$) of spacing $n^{-C'}$, $C'$ large. A given mesh cell moves the edges in $[-L,L]$ by at most $n^{-C''}$, so the chance that $r$ observations change bins is at most $n^{-cr}$. With $r$ a large constant and a union bound, off an event of probability $n^{-C}$ at most $r$ observations change bins in any mesh cell. That changes $D$ by $O(r\,n^{1/3}\sqrt{\log n}/n)/(nh)=o(\sqrt{m_0}/n)$.
+**Q3. Far bins.** Only a lower bound on $D$ is needed in parts 1 and 2, and it has a better tail than Q2.
 
-So for all grids with $h\asymp n^{-1/3}$ at once, $D(G)\ge D_B(G')-o(\sqrt{m_0}/n)$, where $G'$ is the mesh grid near $G$ and $B$ its bins meeting $[-L,L]$. This lower bound is all that Q4 and Q6 need. Since no observation lies beyond $L$ with probability tending to one, statements in probability may use the reduction in both directions. The rounding step also works for the wider range of $h$ in Q2.
+*One-sided bound.* Let a deterministic list contain at most $e^s$ pairs $(G,B)$ with $h\asymp n^{-1/3}$ and $B$ a set of whole bins, $s\ge C\log n$. Off an event of probability $e^{-s}$,
+$$-D_B(G)\le C\sqrt s\Big[\frac{\sqrt{m_0}}n\Big(\int_Bf^2\Big)^{1/2}+n^{-7/6}P(B)^{1/2}\Big]\quad\text{on the list.}$$
+Indeed $-D_B(G)\le\frac1{n^2h}\sum_{j\in B}(\lambda_j-Y_j)$ with $\lambda_j=np_j$, $Y_j=(N_j-\lambda_j)^2$. For independent Poisson counts the $Y_j\ge0$ are independent with $\mathbb EY_j=\lambda_j$ and $\mathbb EY_j^2=3\lambda_j^2+\lambda_j$, and sums of independent nonnegative variables have lower tail $\exp(-t^2/(2\sum\mathbb EY_j^2))$. Conditioning on the total costs a factor $O(\sqrt n)$. Finally $\sum\lambda_j^2\le n^2h\int_Bf^2$ and $\sum\lambda_j=nP(B)$.
+
+*From grids to a list.* For bins meeting $\{|x|\le e^{s}\}$, take a mesh of $e^{C's}$ grids, $C'$ large. The edges move by at most $e^{-cs}$ within a mesh cell, so off an event of probability $e^{-s}$ at most a constant number $r$ of observations change bins in any cell. By a uniform bound on $|N_j-\lambda_j|$ this changes $D$ by at most
+$$\frac{C}{n^2h}\big(\sqrt{\lambda s}+s\big),\qquad\lambda=\max\lambda_j,$$
+which is $O(n^{-1})$ for $s\le n^{2/3}$. If the bins considered lie in a given interval of length one, wherever it is, a grid matters only through $h$ and its first edge there. Then $s=C\log n$ is enough.
+
+*Pieces.* Divide $\Omega$ into unit intervals $i$, and let $P_i$, $x_i=(\int_if^2)^{1/2}$, $a_i^2=\int_i(f'^2+f^2)$ and $\varphi_i=\max_if$ (over slightly enlarged intervals, so that each bin belongs to one). By Gagliardo-Nirenberg $x_i\le CP_i^{2/3}a_i^{1/3}$ and $\varphi_i\le Ca_i$. Here $\sum a_i^2<\infty$.
+
+*Shells.* Let $s_k=2^kC\log n$, let shell $k$ be the pieces in $e^{s_k}<|x|\le e^{s_{k+1}}$, and stop at the first $s_k\ge n^{2/3-c}$, with $c>0$ so small that $\theta(\frac23-c)>\frac16$. Let $Q_k$ be the mass of shell $k$, so $Q_k\le Cs_k^{-\theta}$.
+- *Beyond the last shell* the mass is $o(n^{-1/6})$, and since squares are nonnegative $-D\le\text{mass}/(nh)=o(\sqrt{m_0}/n)$.
+- *Norms.* By Hölder $\big(\sum_{i\in k}x_i^{6/5}\big)^{5/6}\le CQ_k^{2/3}$.
+- *The $\lceil s_k\rceil$ largest $x_i$ in shell $k$.* Bound each piece by itself with $s=C\log n$. The sum of the bounds is at most
+$$C\sqrt{\log n}\,\frac{\sqrt{m_0}}n\sum_ix_i+C\sqrt{\log n}\,n^{-7/6}\sum_iP_i^{1/2}+\frac{Cn^{1/3}}{n^2}\sum_i\Big(\sqrt{n^{2/3}\varphi_i\log n}+\log n\Big).$$
+Hölder gives $\sum x_i\le Cs_k^{1/6}Q_k^{2/3}\le Cs_k^{(1-4\theta)/6}$. The second term is at most $\sqrt{\log n}\,n^{-7/6}s_k^{1/2}$, a power below $n^{-5/6}$. So is the third, since $\sum\sqrt{\varphi_i}\le s_k^{3/4}(\sum\varphi_i^2)^{1/4}\le Cn^{1/2-3c/4}$.
+- *The other pieces of shell $k$.* Bound them together with $s=Cs_k$. Their $x_i$ have $\ell^2$ norm at most $s_k^{1/2-5/6}CQ_k^{2/3}$, so the bound is $Cs_k^{(1-4\theta)/6}\sqrt{m_0}/n$ plus powers below $n^{-5/6}$.
+
+Since $\theta>\frac14$ the sum over shells is geometric, and the total is
+$$O\big((\log n)^{\frac12-\frac{4\theta-1}6}\big)\frac{\sqrt{m_0}}n=o(\gamma_n).$$
+So uniformly over all grids with $h\asymp n^{-1/3}$, the bins beyond $n^C$ contribute at least $-o(\gamma_n)$ to $D$, off an event of probability $n^{-C}$. Within $|x|\le n^C$ a mesh of polynomial size serves for Q2 as well.
 
 *Measurability of $\inf L$ with a fixed origin.* Almost surely no $X_i$ is $0$ and no ratio $X_i/X_k$, $i\ne k$, is rational, so at most one observation lies on an edge. A small change of $h$ of the right sign moves the edge off it without changing any count. Rational $h$ then give the same infimum.
 
-**Q4. Localization.** As in P4: for $h$ between $n^{-1/3}/\log n$ and a small constant, Q2 and Q3 bound $D$ by $o(M)$. For smaller $h$ group successive bins as in [regular-grid.tex](../note/regular-grid.tex), and for larger $h$ use $L\ge\|f-f_G\|^2\ge c$. So near-minimizers have $h=h_0(1+o(1))$ off an event of probability $n^{-C}$, which costs at most $\inf M\cdot n^{-C}$ in $\Gamma_n$.
+**Q4. Localization.** No tail condition is needed. Since squares are nonnegative, $L(G)\ge\|f-f_G\|^2+\frac1{nh}Q(G)$, where $Q(G)=\frac1n\sum(N_j-np_j)^2$ over the bins in a fixed $[-R,R]$. Given $\eta>0$ take $R$ with $P(|X|>R)<\eta$. For $n^{-1/3}/\log n\le h\le$ a small constant, Q2 and a polynomial mesh give $Q(G)\ge1-2\eta$ off an event of probability $n^{-C}$. For smaller $h$ group successive bins as in [regular-grid.tex](../note/regular-grid.tex), and for larger $h$ use $L\ge\|f-f_G\|^2\ge c$. So near-minimizers have $h=h_0(1+o(1))$ off an event of probability $n^{-C}$, which costs at most $\inf M\cdot n^{-C}$ in $\Gamma_n$.
 
 **Q5. Correlation.** Write $\theta$ for the difference of $1/h$ and $b$ for the difference of the phases at $0$. For $\theta=o(m_0)$ the correlation of two noise terms tends to
 $$\rho(\theta,b)=\int f^2\,v(\theta x-b)\,dx\Big/\int f^2,\qquad v(u)=u^2+(1-u)^2\ \text{on }[0,1],\text{ periodic}.$$
@@ -56,12 +78,12 @@ Here $f^2\in L^1$, so by Riemann-Lebesgue $\rho\to\frac23$ as $|\theta|\to\infty
 
 **Q6. Parts 1 and 2, upper bounds.** Fix $\epsilon>0$. Cover the grids with $|1/h-m_0|\le w$ by $C_\epsilon w$ grids such that each grid has correlation at least $1-\epsilon$ with one of them. Three pieces:
 - On the cover, restricted to bins in a fixed $[-R,R]$, P2 (KMT) applies since there are finitely many bins per unit length. P3 and P4 give a maximum of at most $\sigma\sqrt{2\log(C_\epsilon w)}(1+o(1))$ with $\sigma^2=\frac{2m_0\|f\|^2}{3n^2}$, after removing the average of these noise terms over the cover. That average is deterministic in its weights, has mean $0$ and standard deviation $O(\sqrt{m_0}/n)$, so restricting to a good event changes its mean negligibly.
-- The bins outside $[-R,R]$ contribute at most $C(\int_{|x|>R}f^2)^{1/2}\sqrt{m_0\log n}/n$ by Q2.
-- Passing from the cover to the polynomial list costs at most $C\sqrt\epsilon\sqrt{m_0\log n}/n$ by Q2 for differences.
+- To $-D$, the bins between $R$ and $n^C$ contribute at most $C(\int_{|x|>R}f^2)^{1/2}\sqrt{m_0\log n}/n$ by Q2, and those beyond $n^C$ at most $o(\gamma_n)$ by Q3. This is the only use of (T$_\theta$).
+- Within $[-R,R]$, passing from the cover to the polynomial list costs at most $C\sqrt\epsilon\sqrt{m_0\log n}/n$ by Q2 for differences.
 
 Let $n\to\infty$, then $R\to\infty$ and $\epsilon\to0$. Constants $C_\epsilon$ vanish in the logarithm. On $H^1$ we have $w\le m_0$, giving $2/\sqrt3$. Under (S) the shells of P4 leave $w=m_0^{3/4+o(1)}$, giving $1$.
 
-**Q7. Part 2, lower bound.** Use origin $0$ and $1/h=m_0+Tk$ within $m_0^{3/4-\eta}$ of $m_0$. P5 applies to the bins in $[-R,R]$, with pairwise correlations at most $\frac23+o(1)$ as $T\to\infty$. The rest is bounded as in Q6. A free origin can only add, and Q6 caps it at the same constant. $\inf M$ differs between fixed and free origin by $O(n^{-5/6})=o(\gamma_n)$.
+**Q7. Part 2, lower bound.** Use origin $0$ and $1/h=m_0+Tk$ within $m_0^{3/4-\eta}$ of $m_0$. P5 applies to the bins in $[-R,R]$, with pairwise correlations at most $\frac23+o(1)$ as $T\to\infty$. All bins outside $[-R,R]$, however far, contribute at most $C(\int_{|x|>R}f^2)^{1/2}\sqrt{m_0\log n}/n$ on this finite list by Q2, so no tail condition is used. A free origin can only add, and Q6 caps it at the same constant under (T$_\theta$). $\inf M$ differs between fixed and free origin by $O(n^{-5/6})=o(\gamma_n)$.
 
 **Q8. Part 3.** Let $f_0$ be a smooth compactly supported density with $f_0,f_0'>0$ on the support of a smooth bump $0\le\chi\le1$. Take $s\in(1,\frac32)$, which is enough. With $s-1<\beta<\frac12$, let
 $$f=f_0+\sum_jw_j,\qquad w_j=\gamma_j\chi(x)\frac{\sin(2\pi N_jx)}{2\pi N_j},\quad\gamma_j=N_j^{-\beta},$$
@@ -73,22 +95,28 @@ The well has depth $\gamma_jN_j^{-2}\gg\gamma_n$, so grids with $t^2+b^2\ge1$ ar
 
 This also explains the condition in P6: the interactions between waves are the oscillation of $u_j$, and all that is needed is that the total slope keeps its sign. (With continuous $h$ the gain is $o(\sqrt{m_0}/n)$ and not smaller than every power, unlike on $[0,1]$.)
 
-**Q9. Part 4.** Let $f=\sum_k\frac{p_k}{w_k}\psi\big(\frac{x-x_k}{w_k}\big)$ with $\psi$ a density in $C_c^\infty(0,1)$, $0<\epsilon<\frac1{40}$, $p_k\propto k^{-1-\epsilon}$, $w_k=k^{-1/4}$. The squared $H^{3/2}$ seminorm is of order $\sum p_k^2w_k^{-4}\asymp\sum k^{-1-2\epsilon}<\infty$ (the cross terms of this nonlocal norm are summable because the distances grow exponentially). So (S) holds. Let $x_{k+1}/x_k\ge e^{k+1}$. Fix a small $\alpha>0$, and consider bumps $n^\alpha\le k\le K=n^{1/2}$.
+**Q9. Part 4.** Let
+$$f=\sum_k\frac{p_k}{w_k}\psi\Big(\frac{x-x_k}{w_k}\Big),\qquad\psi\text{ a density in }C_c^\infty(0,1),\quad p_k\propto k^{-1-\theta'},\quad\frac{x_{k+1}}{x_k}=e^{\log^2(k+2)},$$
+with $\theta<\theta'$. Then $\log x_k\le Ck\log^2k$, so (T$_\theta$) holds. Take a small $\epsilon>0$ and widths as follows.
+- *For $H^1$, $\theta'<\frac14$:* $w_k^3=p_k^2k^{1+\epsilon}$, so $\|f'\|^2\asymp\sum p_k^2w_k^{-3}<\infty$. Then $p_kw_k^{-1/2}\asymp k^{-5/6-2\theta'/3-\epsilon/6}$.
+- *For $H^{3/2}$, $\theta'<\frac16$:* $w_k^4=p_k^2k^{1+\epsilon}$, so $\sum p_k^2w_k^{-4}<\infty$. This controls the $H^{3/2}$ seminorm, whose cross terms are summable because the distances grow fast. Then $p_kw_k^{-1/2}\asymp k^{-7/8-3\theta'/4-\epsilon/8}$.
 
-- *Free phases.* Go through $k\ge n^\alpha$ in increasing order. Changing $1/h$ by at most $1/x_k$ gives bump $k$ any phase. For $k\le K$ let the data choose the phase in $\{0,\frac12\}$, and **for every $k>K$ set it to $0$**. The changes are summable, so $1/h$ converges, with $|1/h-m_0|\le1$. All changes after step $k$ alter the phase of bump $k$ by $O(e^{-k})$, and bumps $k<n^\alpha$ move by $O(e^{-n^\alpha})$. Off an event of probability $O(ne^{-n^\alpha})$, summed over all bumps, no observation is close enough to an edge to notice these errors.
-- *Gain.* Bump $k$ has about $w_km_0\to\infty$ bins with $np_k/(w_km_0)\ge n^{1/4}$ observations each. Its noise $D_k$ at the two phases differs by a variable of standard deviation $s_k\asymp\frac{p_k}{\sqrt{w_k}}\frac{\sqrt{m_0}}n$ with fourth moment $O(s_k^4)$. Hence $\mathbb E\max(-D_k(0),-D_k(\frac12))=\frac12\mathbb E|D_k(0)-D_k(\tfrac12)|\ge cs_k$. Choosing each phase by the data gives in total
-$$c\,\frac{\sqrt{m_0}}n\sum_{n^\alpha\le k\le K}k^{-1-\epsilon+1/8}\ge c'\,\frac{\sqrt{m_0}}n\,n^{(1/8-\epsilon)/2}.$$
-- *Rest.* The bumps $k<n^\alpha$ and $k>K$ therefore see one fixed deterministic partition, and their noise has mean $0$. (Without the adjustments beyond $K$ this fails: $x_{K+1}/x_K$ is huge, so the phases of later bumps would depend on the data in an uncontrolled way, and those bumps hold a share $K^{-\epsilon}$ of the mass.) By (S) and Q1 the bias varies by $O(n^{-5/6})$, which also covers the comparison with $\inf M$. The exponent $\frac1{16}-\frac\epsilon2$ exceeds $\frac1{20}$. $\square$
+In both cases $\sum_{k\le K}p_kw_k^{-1/2}\ge K^{c'}$ with $c'>0$ for small $\epsilon$. Fix a small $\alpha>0$, let $K=n^{1/2}$, and consider bumps $n^\alpha\le k\le K$. There $w_k\ge n^{-1/4}$. Start from a grid $G^*$ with $M(G^*)\le\inf M+n^{-2}$.
+
+- *Free phases.* Go through $k\ge n^\alpha$ in increasing order. Changing $1/h$ by at most $1/x_k$ gives bump $k$ any phase. For $k\le K$ let the data choose between the phase in $G^*$ and that phase plus $\frac12$, and **for every $k>K$ restore the phase in $G^*$**. The changes are summable, so $1/h$ converges. All changes after step $k$ alter the phase of bump $k$ by $O(e^{-\log^2k})$, and bumps $k<n^\alpha$ move by less than any power of $n^{-1}$. Off an event of probability smaller than any power of $n^{-1}$, summed over all bumps, no observation is close enough to an edge to notice these errors.
+- *Gain.* Bump $k\le K$ has about $w_km_0\ge n^{1/12-o(1)}$ bins with $np_k/(w_km_0)\ge n^{1/4}$ observations each. Its noise $D_k$ at the two phases differs by a variable of standard deviation $s_k\asymp\frac{p_k}{\sqrt{w_k}}\frac{\sqrt{m_0}}n$ with fourth moment $O(s_k^4)$. Hence the expected larger of the two values of $-D_k$ is $\frac12\mathbb E|D_k(\varphi)-D_k(\varphi+\tfrac12)|\ge cs_k$. Choosing each phase by the data gives at least $c\,n^{c'/2}\sqrt{m_0}/n$ in total, up to the part $k<n^\alpha$ of the sum, which is smaller by a power when $\alpha<\frac12$.
+- *Bias.* For $k\le K$ the bias of a bump depends on its phase only through aliasing. Since $\psi\in C_c^\infty$ this is smaller than any power of $(w_km_0)^{-1}$, hence of $n^{-1}$. So $M$ stays within $O(n^{-2})$ of $\inf M$. Condition (S) is not used.
+- *Rest.* The bumps $k<n^\alpha$ and $k>K$ see the fixed partition $G^*$, so their noise has mean $0$. (Without the adjustments beyond $K$ this fails: $x_{K+1}/x_K$ is large, so the phases of later bumps would depend on the data in an uncontrolled way.) $\square$
 
 Only $h$ was changed, so the origin may be fixed. On $[0,\infty)$ the same density works.
 
-**Q10. Part 5.** The identity P7 holds on $\Omega$ with $e=g-f\in H^1(\Omega)$, and so does the integration by parts. In a bin with probability $p$, $\mathrm{Var}(H-H^{\rm lin})\le Cp/n$, so $\mathbb E\|H-H^{\rm lin}_G\|^2\le Ch/n$ with no tail condition. This is the norm of a mean of independent Hilbert space elements bounded by $\sqrt h$ with weak variance $O(h^2)$. Talagrand's inequality makes it uniform over a polynomial list, and Q3 over all grids: the $r$ observations that move change it by $O(\sqrt h/n)$, and with probability tending to one no observation lies beyond $L$, where $H-H^{\rm lin}$ is then negligible. This gives the first claim.
+**Q10. Part 5.** The identity P7 holds on $\Omega$ with $e=g-f\in H^1(\Omega)$, and so does the integration by parts. In a bin with probability $p$, $\mathrm{Var}(H-H^{\rm lin})\le Cp/n$, so $\mathbb E\|H-H^{\rm lin}_G\|^2\le Ch/n$ with no tail condition. This is the norm of a mean of independent Hilbert space elements bounded by $\sqrt h$ with weak variance $O(h^2)$. Talagrand's inequality makes it uniform over the menu, which is a deterministic list of $O(n^{1/3}\log n)$ grids. So $L(\hat G)-\min_{\rm menu}L=o_p(\gamma_n)$. The menu contains the grids $1/h=m_0+Tk$ of Q7 (rounded to integers), so $\min_{\rm menu}L\le\inf M-(1-o_p(1))\gamma_n$ by Q7, which has no tail condition. This gives the first claim.
 
 For the spline, let $\delta\asymp n^{-1/4}$ be the knot spacing and $\phi_l$ an orthonormal basis of the splines in $L^2(\Omega)$, with projection kernel $k(x,y)=\sum_l\phi_l(x)\phi_l(y)$. It decays exponentially in $|x-y|/\delta$, with $\int k(x,y)^2dy\le C/\delta$ and $\int(\partial_xk)^2dy\le C/\delta^3$. So:
 - $\mathbb E\sum_l\xi(\phi_l)^2\le C/(n\delta)$, and the slope noise is $O_p(\delta^{-3/2}n^{-1/2})=O_p(n^{-1/8})$, the order of the bias $\omega(\delta)$.
 - $\mathbb E\sum_l\xi(\phi_l-(\phi_l)_G)^2\le C\frac{h^2}{\delta^3n}$.
 
-These are the bounds used in P8 with $K=1/\delta$, and they are free of the length of $\Omega$. The rest of P8 carries over: a bin holds at most one knot since $h\ll\delta$, the squared jumps of $g'$ still sum to $O_p(1)$, and in the stochastic terms an observation that changes bins under Q3 costs $O(\sqrt h/n)$ for the bias of the pilot and $O(h\delta^{-3/2}/n)$ in the second factor above. With a free origin the leading term $-\kappa h^2/6$ does not depend on the origin. $\square$
+These are the bounds used in P8 with $K=1/\delta$, and they are free of the length of $\Omega$. The rest of P8 carries over: a bin holds at most one knot since $h\ll\delta$, the squared jumps of $g'$ still sum to $O_p(1)$, and all stochastic terms are needed only on the menu. $\square$
 
 ## Checks
 
@@ -108,7 +136,11 @@ These are the bounds used in P8 with $K=1/\delta$, and they are free of the leng
 
 The rows with $m_0=150$ on $\mathbb R$ rest on 8 samples each. The table is consistent with the limit $1$ but does not pin it down.
 
-[far.py](../sim/regular/far.py): the sum over bumps in Q9, in units of $\|f\|\sqrt{m_0}/n$, with $K=\sqrt n$. It should beat $\sqrt{\log m_0}$, the scale of $\gamma_n$.
+The pilot in this table chooses from the same mesh as the oracle, not from the integer menu in part 5.
+
+[tail.py](../sim/regular/tail.py): the one-sided bound in Q3 holds in simulation for $\lambda$ from $0.05$ to $200$. For one $C_c^\infty$ bump the bias varies with the phase by a relative 5e-5, 2e-8 and 2e-12 at 16, 32 and 64 bins, as used in Q9.
+
+[far.py](../sim/regular/far.py): the sum over bumps in Q9 for $p_k\propto k^{-1.02}$, $w_k=k^{-1/4}$, in units of $\|f\|\sqrt{m_0}/n$, with $K=\sqrt n$. It should beat $\sqrt{\log m_0}$, the scale of $\gamma_n$.
 
 | $n$ | far gain | $\sqrt{\log m_0}$ |
 |---|---|---|
@@ -119,6 +151,7 @@ The rows with $m_0=150$ on $\mathbb R$ rest on 8 samples each. The table is cons
 
 ## Open
 
-- **Weakening (T).** For parts 1 and 2 it seems enough that $\mathbb E\log^+|X|<\infty$ (suggested by a referee, exponents checked, not written out). Split the tail into shells $e^{s_k}<|x|\le e^{2s_k}$ with $s_k=2^kC\log n$, up to $s_k\approx n^{1/6}$, and use a separate mesh of $e^{O(s_k)}$ grids for each. Q2 at level $e^{-s_k}$ bounds shell $k$ by about $\sqrt{s_km_0P(\text{shell }k)}/n$. There are $O(\log n)$ shells and $\sum_ks_kP(\text{shell }k)\to0$, so the total is $o(\gamma_n)$. The density in Q9 has $\mathbb E\log^+|X|=\infty$. Part 5 has not been examined under this condition.
+- $f\in H^{3/2}$ with $\frac16\le\theta\le\frac14$, and $\theta=\frac14$ in $H^1$. The Hölder step in Q3 suggests that $\theta>\frac16$ is enough for $H^{3/2}$, but the cutoff argument there does not reach it.
+- An independent check of the parts named at the top.
 - The size of the gain for heavier tails.
 - A human referee, or Lean.
