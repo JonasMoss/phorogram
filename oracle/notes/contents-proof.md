@@ -275,3 +275,5 @@ So $D_k(P)/m(P)\to\pi_k^{(p)}$ for each $k$. Both are probability vectors, so th
 The proof also gives the count: $m(P)\sim\frac{\Phi_*(p)}p\sum_ia_n^{(i)}$ in probability.
 
 *In Lean:* `low_of` (`ProfileAssembly*.lean`): `LowContentsLaw` follows from `ProfileGoal` (section 4) and `LawsGoal` (section 5). The case $k=*$ needs no argument of its own, since it is the sum over $k\ge1$.
+
+**Examples and uniqueness.** For $s>1$ the density $f_s(x)=\frac{s-1}{x\log^sx}$, $x>e$, is in the class and has index $s$. So each $p\in(1,\frac32)$ occurs, and the theorem determines the laws $\pi^{(p)}$, $1\le p<\frac32$. *In Lean:* `ex_index`, `ex_law`, `low_law_unique` (`ProfileExample.lean`). `ex_law` takes the theorem as a hypothesis.
