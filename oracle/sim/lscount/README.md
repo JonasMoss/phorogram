@@ -19,3 +19,12 @@ g++ -O3 -march=native -ffast-math -std=c++17 penalty.cpp -o penalty
 ```
 
 `penalty.csv`: n, density, least width times n, rule, loss, standard error, mean number of bins, samples. `check.R` compares with the R package `histogram` 0.0-25.
+
+For [the referee report](../../reviews/logarithm-referee.md), an independent exact solver for the local model with a price per bin:
+
+```
+g++ -O3 -march=native -std=c++17 referee.cpp -o referee
+./referee 128 16 1 2 1 16.636 22.181   # L, log2(1/delta), mesh steps per delta, paths, seed, prices per bin
+```
+
+`referee.txt` is a part of its output. "pruned" is the least cost of a partition that uses only the cuts of the one found. `BRUTE=1` compares with plain dynamic programming, for small problems. `SIG` is the length below which a bin counts as short.
