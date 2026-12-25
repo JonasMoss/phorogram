@@ -255,3 +255,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "FreeCuts"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "Rigid"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TameBins"
+srcDir = "oracle/lean"

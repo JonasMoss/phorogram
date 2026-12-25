@@ -141,17 +141,17 @@ theorem winCounts_split (hf : Continuous f) (hn : 0 < n) (ha : a < τ) (hb : τ 
       rw [h3.1]
       exact (parts_le hf hn ha hb h₁ h₂ hP.part hP.left hP.right hτ hk).trans (hP.best Q hQ)
 
-/-- τ cuts every problem on an interval that contains [c,d]. -/
+/-- τ cuts every problem on an interval that contains [c,d]: every marked minimizer has the knot τ,
+with the count of the observations to the left of τ. -/
 def Splits (f : ℝ → ℝ) (n : ℕ) (w : Batch) (c d τ : ℝ) : Prop :=
-  τ ∈ Ioo c d ∧ ∀ a b, 0 ≤ a → a ≤ c → d ≤ b → b ≤ 1 →
-    winCounts f n a b w = winCounts f n a τ w + winCounts f n τ b w
+  τ ∈ Ioo c d ∧ ∀ a b, 0 ≤ a → a ≤ c → d ≤ b → b ≤ 1 → ∀ σ P, WinMin f n a b w σ P →
+    σ τ = false ∧ ∃ e ∈ P, e.1 = τ
 
-/-- A knot that all marked minimizers share is a cut. -/
-theorem splits_of_knot (hf : Continuous f) (hn : 0 < n) (hτ : τ ∈ Ioo c d)
-    (h : ∀ a b, 0 ≤ a → a ≤ c → d ≤ b → b ≤ 1 → ∀ σ P, WinMin f n a b w σ P →
-      σ τ = false ∧ ∃ e ∈ P, e.1 = τ) : Splits f n w c d τ :=
-  ⟨hτ, fun a b h1 h2 h3 h4 => winCounts_split hf hn (h2.trans_lt hτ.1) (hτ.2.trans_le h3)
-    (h a b h1 h2 h3 h4)⟩
+/-- The limiting counts are additive at a cut. -/
+theorem Splits.counts (h : Splits f n w c d τ) (hf : Continuous f) (hn : 0 < n) (ha : 0 ≤ a)
+    (hac : a ≤ c) (hdb : d ≤ b) (hb : b ≤ 1) :
+    winCounts f n a b w = winCounts f n a τ w + winCounts f n τ b w :=
+  winCounts_split hf hn (hac.trans_lt h.1.1) (h.1.2.trans_le hdb) (h.2 a b ha hac hdb hb)
 
 theorem winCounts_bdd (hf : Continuous f) (hn : 0 < n) (h : a < b) (w : Batch) :
     BddAbove (winCounts f n a b w) := ⟨cnt w a b, fun _ hm => winCounts_le hf hn h hm⟩
@@ -174,7 +174,7 @@ theorem IsWin.range {win} (hw : IsWin win) (hf : Continuous f) (hn : 0 < n) (h :
 theorem Splits.add (h : Splits f n w c d τ) (hf : Continuous f) (hn : 0 < n) (ha : 0 ≤ a)
     (hac : a ≤ c) (hdb : d ≤ b) (hb : b ≤ 1) {win} (hw : IsWin win) :
     win f n a b w = win f n a τ w + win f n τ b w := by
-  have h0 := h.2 a b ha hac hdb hb
+  have h0 := h.counts hf hn ha hac hdb hb
   have h1 := hac.trans_lt h.1.1
   have h2 := h.1.2.trans_le hdb
   have n1 := winCounts_nonempty hf hn h1 w

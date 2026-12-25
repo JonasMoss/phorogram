@@ -465,7 +465,7 @@ theorem Ready.splits (h : Ready f Λ B K e g n T c d x w) (hs : SteepOn Λ f c d
   have hT := h.posT
   have hm := hL.one
   subst hC hM
-  refine splits_of_knot h.cont h.posn ⟨h.left, h.right⟩ fun a b ha hac hdb hb σ P hP => ?_
+  refine ⟨⟨h.left, h.right⟩, fun a b ha hac hdb hb σ P hP => ?_⟩
   have hab : Around a b c d := ⟨ha, hac, hdb, hb⟩
   have e1 : (2+2*m)/T = (2+m)/T + m/T := by rw [← add_div]; congr 1; ring
   have hmT : 0 < m/T := by positivity
