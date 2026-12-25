@@ -13,6 +13,12 @@ Both are stated for densities in $H^1(\mathbb R)$. That includes densities on $[
 
 This stage gives up the constant. It then needs only the one-sided bound: $\inf M-L(G)\le-D(G)$ for every grid. No KMT, no two-sided chaos bound and no comparison of maxima.
 
+**No localization of $h$ is needed for the order.** Let $g_\lambda(N)=N-(N-\lambda)^2$. Since $\sum N_j=n$,
+$$L(G)\ge M(G)-\frac1{n^2h}\sum_jg_{\lambda_j}(N_j)\quad\text{for every grid},\qquad g_\lambda(N)\le2\lambda.$$
+For $h\ge n^{-1/6}$ this gives $L\ge M-2n^{-5/6}$ at once. For $h<H=cn^{-1/3}$ merge successive bins into a grid $G'$ with $h'\in[H,2H]$. Then
+$$L(G)\ge\|\hat f_{G'}-f_{G'}\|^2=\frac1{nh'}-\frac1{n^2h'}\sum_jg_{\lambda'_j}(N'_j),$$
+which exceeds $\inf M$ for small $c$. So the noise is bounded only for $H\le h\le n^{-1/6}$, and nothing is needed about the bias except $\inf M\le Cn^{-2/3}$.
+
 | Step | Paper | Status |
 |---|---|---|
 | Definitions | Setting | [Basic](../lean/RegularSecond/Basic.lean) |
@@ -23,7 +29,7 @@ This stage gives up the constant. It then needs only the one-sided bound: $\inf 
 | Poisson counts, conditioning on the total, list bound | Q3 | open |
 | From all grids to a list | Q3 | open |
 | Shells and summation | Q3 | open |
-| Very small and very large $h$ | Q4 | open |
+| Very small and very large $h$ | above | open |
 | Measurability of the best loss | Q3 | open |
 | The bumps, free phases, gain per bump | Q9 | open |
 
