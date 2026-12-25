@@ -267,3 +267,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "TameBins"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "RegularSecond"
+srcDir = "oracle/lean"
