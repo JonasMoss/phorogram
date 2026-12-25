@@ -1,0 +1,66 @@
+# Trees grown and then pruned, as in CART
+
+*By an AI agent. Simulation only.* The tree sees only the data: cut each bin where the empirical gain $T^2/(pql)$ is largest, go on until the bins are tiny, then prune. For the [note on raw trees](../../notes/raw-trees.md), which stops from the top instead.
+
+```
+g++ -O3 -march=native -std=c++17 cart.cpp -o cart
+./cart 64 64 400 11 low mid cand:4 half all:16 all:80     # mesh 1/64, L=64, 400 paths, seed 11
+g++ -O3 -march=native -std=c++17 samples.cpp -o samples
+./samples 0 10000 200 5 5                                 # f=2x, n=10^4, 200 samples, seed 5, at least 5 observations in a bin
+```
+
+`theory.cpp` and `critical.py` are separate code for the numbers in [the note with the proofs](../../notes/grow-and-prune.md).
+
+`model.csv` and `samples.csv` have everything. Rows with the same mesh and $L$ in one job use the same paths. All methods are explained at the top of the two files.
+
+## Local model
+
+Loss per unit of length, middle half, mesh $1/64$, $L=64$, 400 paths. Standard errors 0.007 to 0.02 (0.11 for one candidate, stopped). $\delta$ is the least length of a bin. `Best subtree` knows $f$ and the noise, so no way to prune this tree does better on average. The next two columns have the best $\lambda$ in brackets.
+
+| Cuts | Best subtree, $f$ known | Pruned with penalty $\lambda$ per bin | Stopped at $\lambda$ |
+|:--|--:|--:|--:|
+| midpoint | 0.73 | 1.42 (5) | 1.25 (3) |
+| 1 random candidate | 0.90 | 1.60 (5) | 1.98 (2) |
+| 2 candidates | 0.86 | 1.59 (6) | 1.54 (4) |
+| 4 candidates | 0.87 | 1.59 (6) | 1.51 (5) |
+| 16 candidates | 0.95 | 1.70 (7) | 1.60 (6) |
+| all cuts in the middle half | 0.89 | 1.79 (8) | 1.66 (5) |
+| all cuts, $\delta=1/64$ | 1.30 | 2.03 (10) | 2.01 (10) |
+| all cuts, $\delta=1/4$ | 1.08 | 1.91 (8) | 1.85 (7) |
+| all cuts, $\delta=1$ | 0.89 | 1.54 (4) | 1.51 (3) |
+| all cuts, $\delta=1.75$ | 0.98 | 1.10 (0) | 1.10 (0) |
+| lowest point (string) | 0.66 | 0.67 (0) | 0.67 (0) |
+
+Best partition on the same mesh: 0.245 (0.234 on mesh $1/256$, the limit is 0.220).
+
+* **Checks.** The string has 0.669 (0.007), 0.660 (0.013) on mesh $1/256$, 0.661 (0.006) for $L=256$, against 0.664. The best midpoint subtree has 0.728 (0.009), 0.719 (0.008) and 0.726 (0.008) for $L=64$, 90.5 and 256, against the exact mean 0.7217 for halving. One candidate has 0.902 (0.009) against 0.898.
+* **No limit for all cuts.** The best subtree gets worse as the mesh gets finer: 1.10, 1.20, 1.30, 1.47 (0.03) for mesh $1/16$, $1/32$, $1/64$, $1/256$, and 1.64 (0.05) for $1/1024$ with $L=32$. Cuts in the middle half only: 0.89, 0.90, 0.92 (0.04) for $1/64$, $1/256$, $1/1024$, so stable.
+* **Length.** $L=64$, 90.5 and 256 agree within about two standard errors for the best subtrees. The penalized rules differ by up to 0.08.
+
+**Bad cuts or the tree?** The fully grown tree has nearly every point as a cut, so the best histogram on *any* subset of its cuts is just the best partition. A fair comparison needs equally many cuts. Prune with $\lambda$ until 1.25 cuts per length are left (as many as the string has, interpolated in $\lambda$), then use $f$ and the noise to choose among them:
+
+| Cuts | Any subset | Subtree |
+|:--|--:|--:|
+| string | 0.60 | 0.66 |
+| midpoint | 0.88 | 0.97 |
+| 4 candidates | 0.92 | 1.09 |
+| middle half | 0.97 | 1.10 |
+| all, $\delta=1/64$ | 0.98 | 1.37 |
+| all, $\delta=1/4$ | 0.71 | 1.11 |
+| all, $\delta=1/2$ | 0.58 | 0.98 |
+
+## Samples
+
+$n^{2/3}$ times the loss, divided by $\int(f|f'|)^{2/3}$, at least 5 observations in a bin. The penalty is $\lambda$ times the height of the bin over $n$, or classical: the same for every bin. $\lambda$ is chosen by 10-fold cross-validation. Standard errors at most 0.045.
+
+| $n$, density | Best partition | Best subtree | Pruned, height, CV | Pruned, classical, CV | Stopped, height, CV |
+|:--|--:|--:|--:|--:|--:|
+| $10^4$, $f=2x$ | 0.23 | 1.25 | 2.10 | 2.50 | 2.07 |
+| $10^4$, one peak | 0.23 | 1.16 | 1.86 | 2.42 | 1.86 |
+| $10^4$, two peaks | 0.24 | 1.11 | 1.83 | 2.27 | 1.81 |
+| $10^5$, $f=2x$ | 0.25 | 1.26 | 2.09 | 2.57 | 2.05 |
+| $10^5$, one peak | 0.24 | 1.19 | 1.92 | 2.37 | 1.89 |
+| $10^5$, two peaks | 0.26 | 1.14 | 1.87 | 2.32 | 1.80 |
+
+* Cross-validation costs 0.03 to 0.13 against the best fixed $\lambda$ here. The rest of the loss comes from the tree and the penalty.
+* At least $\frac12n^{2/3}$ observations in a bin (the only other value tried) does not help: the best subtree gets worse (1.44 to 1.88) and the rules with the height penalty get worse too, for the larger $n$ clearly. With the classical penalty the change is small. This is a bound on the count, not on the length as in the table for the model.
