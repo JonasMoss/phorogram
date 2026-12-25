@@ -1,8 +1,8 @@
 # Small regions add little to the variance: a short proof
 
-*By an AI agent. Written proof, given the results quoted in section 2. Sections 1 to 5, 8 and 10 are repaired after [referee report A](../reviews/tame-variance-soft-referee-a.md), which found them correct after repairs. Sections 6 and 7 (critical ends) are the first version: [report B](../reviews/tame-variance-soft-referee-b.md) finds them correct after repairs, and these are not done yet. The statements of sections 2 to 5 are in Lean as definitions, not as theorems (section 10). Not covered: flat intervals (section 8).*
+*By an AI agent. Written proof, given the results quoted in section 2. Sections 1 to 5, 8 and 10 are repaired after [referee report A](../reviews/tame-variance-soft-referee-a.md), which found them correct after repairs. Sections 6 and 7 (critical ends) are rewritten after [referee report B](../reviews/tame-variance-soft-referee-b.md), which found them correct after repairs and has the proof for exactly $n$ observations. The new text has not been read by a referee. What the normal limit needs of Theorem A and Theorem B is proved in Lean (section 10). Not covered: flat intervals (section 8).*
 
-Goal: the part `ArmSmall` of [RestInterface.lean](../lean/TameBins/RestInterface.lean), the last large part of `RestSmall` in [NormalInterface.lean](../lean/TameBins/NormalInterface.lean). The note replaces most of [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T] and [unbounded-densities.md](unbounded-densities.md) = [U] in the proof of the normal limit. Also used: [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H1], [sparse-lean.md](sparse-lean.md).
+Goal: the part `ArmSmall` of [RestInterface.lean](../lean/TameBins/RestInterface.lean), a large part of `RestSmall` in [NormalInterface.lean](../lean/TameBins/NormalInterface.lean). The note replaces most of [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T] and [unbounded-densities.md](unbounded-densities.md) = [U] in the proof of the normal limit. Also used: [variance-general.md](variance-general.md) = [V], [variance-h1.md](variance-h1.md) = [H1], [sparse-lean.md](sparse-lean.md).
 
 ## 1. Results
 
@@ -25,8 +25,12 @@ Nothing is assumed about $f$ outside of $U$, and $C$ is absolute. With $O=U$ and
 
 **Critical arm.** $f$ decreases in $t$ and $\frac78\le\theta(t)\le\frac98$ on $U$, $\theta=t|f'|/f$.
 
-> **Theorem B** (Poisson model). Let $U$ be a critical arm. Then $\operatorname{Var}m(\bar U)\le C\,(nP(U)+1)$.
-> If $P$ is as in Theorem A and $f,U$ are fixed, then $\|N_P(U)-m(\bar U)\|_2=o(\sqrt n)$.
+> **Theorem B.** Let $U$ be a critical arm.
+>
+> 1. *Poisson model.* If $J\subset\bar U$ is a compact interval between two powers of 2, then $\operatorname{Var}m(J)\le C\,(nP(U)+1)$.
+> 2. *Exactly $n$ observations.* Let $f$ and $U$ be fixed, $P(U)\le\frac12$. For large $n$ there is a power of 2 $a_n$ in $U$, not random, such that with the interval $I_n$ between $a_n$ and the outer end of $U$, and with $P$ as in Theorem A, $\|N_P(U)-m(I_n)\|_2=o(\sqrt n)$.
+
+$U$ may have a pole as its end, and then $f$ is arbitrary on the other side of the pole. With $O=\bar U$ and $Y=m(I_n)$ this is `SmallArm` for each $\delta>0$, if the arm is so short that $CP(U)\le\frac\delta2$. $Y$ is `winLo` or `winHi` on a compact interval, on which $f$ is continuous and positive. No problem with a pole or on an unbounded interval is used.
 
 The consequence for all of the line is in section 8.
 
@@ -47,7 +51,7 @@ The consequence for all of the line is in section 8.
 2. *No long bins.* A bin that contains a stretch of $H$ local units can be cut inside of the stretch at a profit, with probability $1-Ce^{-cH^3}$ up to a logarithm, for **every** density outside of the stretch. For monotone $f$ the logarithm disappears. The proofs have a few lines and replace the guards in changing units of [A, sections 4, 5]. (Section 3.)
 3. *For critical ends: Efron and Stein with cuts for the same data.* A resampled piece changes the count only through the piece and through the effect of a cut at its two ends. (Section 6.)
 
-Forced knots are used only where they are in Lean already: inside of a stretch on which, after an affine map, $f$ lies between two constants and $f'$ too. The only new forced knot is the one in section 7, for the region where the observations are sparse.
+Forced knots are used only where they are in Lean already: inside of a stretch on which, after an affine map, $f$ lies between two constants and $f'$ too. The only other forced knot is the one of Lemma 6, for the region where the observations are sparse.
 
 ## 2. Tools
 
@@ -104,7 +108,7 @@ $$
 *More units.* Let $\kappa>1$. The hypothesis $S|J|\le8\varphi$ says $\kappa^3\le64\nu$. So a unit has $\frac\nu\kappa\ge\frac{\kappa^2}{64}$ expected observations. Divide $J$ into at most $\kappa+1$ parts with at most one unit. $Y_J$ is the sum of the bounds of the parts, plus one for each inner end. By Minkowski $\|Y_J\|_q\le C_q\kappa(\sqrt{\nu/\kappa}+1)\le C_q\sqrt{\kappa\nu}$ if $\nu\ge\kappa$. If $\nu<\kappa$, then $\kappa^2<64$ and $\nu<8$.
 *Knots with right counts.* A part between two such knots is a limit of histograms on intervals with left counts at the ends, but only of nearly best ones. So the quoted fact is needed for all histograms whose cost is within a fixed number of the least one. The proof of `envelope_at` gives this: it uses that the histogram is best only once, in the comparison with a single bin per cell, and a fixed number more changes the constants. $\square$
 
-In Lean the quoted fact for all lengths and with a tolerance is `EnvelopeNear` in [EnvelopeInterface.lean](../lean/TameBins/EnvelopeInterface.lean) (stated, proof in progress). $J$ becomes a part of $[0,1]$ for a density with slope at most a constant and with $n'\asymp\nu^{3/2}$ if $\kappa\le1$, and $n'\asymp(\nu/\kappa)^{3/2}$ if $\kappa>1$. The variable there is a function of all data. Its mean over the data outside of the window, given those in the window, is a bound too, with the same moments.
+In Lean the quoted fact for all lengths and with a tolerance is `EnvelopeNear` in [EnvelopeInterface.lean](../lean/TameBins/EnvelopeInterface.lean) (theorem `envelopeNear`). $J$ becomes a part of $[0,1]$ for a density with slope at most a constant and with $n'\asymp\nu^{3/2}$ if $\kappa\le1$, and $n'\asymp(\nu/\kappa)^{3/2}$ if $\kappa>1$. The variable there is a function of all data. Its mean over the data outside of the window, given those in the window, is a bound too, with the same moments.
 
 *Notation.* $M(J)=Y_J+2\cdot\mathbf 1\{N(J)\ge1\}$, or a sum of such terms over a partition of $J$. This bounds all counts $N_P(J)$, and $m(J')$ for $J'\subset J$, and also the occupied bins with first observation in $J$. (At most one of them starts to the left of $J$, and at most one ends to the right.) For a part $J$ of a zone $Z$ take $S=8s$, which changes the unit by the factor $\frac14$. So
 
@@ -229,145 +233,193 @@ The sum over $k$ is at most $C\sqrt n\,\sqrt q(1+\log^+\frac1q)^{1/2}\le C\sqrt 
 
 ## 6. Proof of Theorem B: the variance
 
-Here norms cannot be added: $\sum_T\sqrt{\hat p(T)}$ may be infinite, for example for $f\sim\frac1{x\log^2x}$. Lemma 2 takes their place.
+Here norms cannot be added: $\sum_T\sqrt{\hat p(T)}$ may be infinite, for example for $f\sim\frac1{x\log^2x}$. Lemma 2 takes their place. This section and section 7 are written after [report B](../reviews/tame-variance-soft-referee-b.md) and follow the statements in [EdgeInterface.lean](../lean/TameBins/EdgeInterface.lean).
 
 Let $U$ be a critical arm, $F=nf$, $\lambda(t)=t\,F(t)$, and $V$ the mass $n\int f$. $F$ decreases in $t$. By $|\theta-1|\le\frac18$, for $t<t'$ in $U$
 $$
-2^{-1/8}\le\frac{\lambda(2t)}{\lambda(t)}\le2^{1/8},\qquad\lambda(t')\le\lambda(t)\Bigl(\frac{t'}t\Bigr)^{1/8},\qquad\frac{f(t)}{f(t')}\ge\Bigl(\frac{t'}t\Bigr)^{7/8}.\tag{6.1}
+\Bigl(\frac{t'}t\Bigr)^{-1/8}\le\frac{\lambda(t')}{\lambda(t)}\le\Bigl(\frac{t'}t\Bigr)^{1/8},\qquad\frac{f(t)}{f(t')}\ge\Bigl(\frac{t'}t\Bigr)^{7/8}.\tag{6.1}
+$$
+As $V$ has the density $\lambda$ with respect to $\frac{dt}t$, integration gives $V(0,t)\ge8\lambda(t)$ at a pole and $V(t,\infty)\ge8\lambda(t)$ at an infinite end.
+
+**A shell is one zone.** On $\{T\le t\le2T\}$ in $U$ we have $\frac{f(T)}{f(2T)}\le2^{9/8}<4$, and $\frac{|f'(T)|}{|f'(2T)|}\le\frac97\cdot2\cdot2^{9/8}<8$. So it is a zone with $\varphi=f(T)$, with $K\asymp\lambda(T)^{1/3}$ and $N\asymp\lambda(T)^{2/3}$.
+
+**The row of cells.** Let $J=[2^i,2^j]$ be a compact interval in $U$, in the coordinate $t$. The absolute constants are chosen in the order $L\ge1$ (large, for dense shells), then $M_0\ge L$ (for sparse blocks). A shell in $J$ is *dense* if $\lambda\ge L$ somewhere on it.
+
+* Take a maximal run of shells that are not dense. If its mass is at least $M_0$, divide it into *sparse cells* with a mass between $M_0$ and $2M_0$. On them $\lambda\le L$.
+* If its mass is less than $M_0$, join it to the dense shell before it, or to the one after it if there is none before. So a *dense cell* is a dense shell with at most the mass $M_0$ added on each side.
+
+If there is no dense shell and $V(J)<M_0$, nothing is divided. Then $\operatorname{Var}m(J)\le\mathbb EN(J)^2\le M_0+M_0^2$, and there is nothing to prove. Otherwise $J$ is a row of finitely many cells $1,\dots,k$, numbered in the direction of $t$. Each cell $j$ has mass at least $\frac12$, and its right end is at least twice its left end: for a sparse cell the mass is at most $L\log$ of this quotient, and $M_0\ge L$. Put
+$$
+a_j^2=1+\text{mass of cell }j,\qquad\text{so}\qquad\sum_ja_j^2\le3V(J)\le3nP(U).
 $$
 
-**Cells and sites.** The absolute constants are chosen in the order $\lambda_0$, $B=12$, $g$, $M=2g+1$, $M\ge\lambda_0$.
+**Good cells.** For each cell $j=[c,d]$ there are an event $S_j$ of the data in $\bar U$ (*in all of $\bar U$, and not only in $J$*) and a variable $M_j\ge0$ of these data with the following properties.
 
-* *Dense shell:* a shell on which $\lambda\ge\lambda_0$ somewhere. It is a bounded number of zones with $K\asymp\lambda^{1/3}$ and $N\asymp\lambda^{2/3}$, since $f$ and $f'$ vary by a bounded factor. For simplicity I write as if it were one zone. It is a cell and a *site*.
-* *Runs of other shells.* Take a maximal run of shells that are not dense. If its mass is less than $M$ it is one cell, and not a site. Otherwise divide it into *sparse blocks* of mass between $M$ and $2M$. Each is a cell and a site. $\lambda\le\lambda_0$ on it. (At an infinite end and at a pole there is a last run with infinitely many shells. It has finite mass.)
+* **(S1)** On $S_j$ there are two places $\tau_j\le\tau_j'$ in the cell, with counts, that depend on the data in the cell only. Let $P$ be a best histogram on an interval in $\bar U$ that contains the cell, or a part of such a histogram between two of its knots with the cell in between, with any counts at the ends. Then $P$ can be changed into a best histogram with the knot $\tau_j$, and also into one with the knot $\tau_j'$, and the number of bins changes by at most $M_j$. The number of bins of $P$ between $c$ and $\tau_j$, and between $\tau_j'$ and $d$, is at most $M_j$. Off $S_j$ the number of bins of $P$ in the cell is at most $M_j$.
+* **(S2)** Let $l,r\in\bar U$ with $l\le\frac c2$ and $r\ge2d$. There is an event $S'$ of the data in $[l,r]$ with $\Pr(S')\ge p_0>0$ and $\Pr(S'\setminus S_j)\le C(e^{-\kappa V(l,c)}+e^{-\kappa V(d,r)})$.
+* **(S3)** $\|M_j\|_3\le Ca_j$, and $\operatorname{Var}m(\text{cell }j)\le Ca_j^2$.
 
-Every site has mass at least $1$. Number the sites in the direction of $t$. Let $a_j=\sqrt{\text{mass}}$ for a cell $j$ that is a site and $a_j=1$ for the other cells. A cell that is not a site has a dense shell next to it, or it is all of $U$, and then Theorem B is trivial. So $\sum a_j^2\le C(nP(U)+1)$.
+*Why (S1) does not say that all best histograms share a knot.* In a dense cell the cuts of (Q1) are for knots with left counts. A knot of $P$ may have the right count, and then only the exchange (2.5) is available. In a sparse cell the knot is shared, and $\tau_j=\tau_j'$.
 
-**Good sites.** For each site $i$ there will be an event $S_i$ with these properties.
+**Runs.** *The probability that $S_j$ fails for $u$ consecutive cells is at most $Ce^{-c\sqrt u}$.* Proof: let $q=\lceil\sqrt u\,\rceil$. In the run choose at least $c\sqrt u-2$ cells at mutual distance at least $2q+1$, and at distance at least $q$ from the ends of the run. For each of them take $S'$ for the data within $q$ cells. These events are independent. All of them fail with probability at most $(1-p_0)^{c\sqrt u-2}$. Otherwise $S'\setminus S_j$ holds for one of them, and this has a probability of at most $C\sqrt u\,e^{-\kappa q/2}$, since each cell has mass at least $\frac12$. $\square$
 
-* **(S1)** If $S_i$ holds, then all best histograms on all intervals $I'\subset\bar U$ that contain site $i$ share a knot in site $i$, with the same count. In a dense shell they share one near each end: with $H=K^{1/8}$, within $2H$ units of the end.
-* **(S2)** There are events $S_i^{(q)}$, $q\ge3$, that depend on the data in the sites $i-q,\dots,i+q$ and the cells between them, with $\Pr(S_i^{(q)})\ge p_1>0$ and $\Pr(S_i^{(q)}\setminus S_i)\le Ce^{-cq}$.
-* **(S3)** $\Pr(S_i^c)\le C\lambda_i^{-6}$ for a dense shell with $\lambda\asymp\lambda_i$.
-
-**Rows.** *The probability that $S_i$ fails for $u$ consecutive sites is at most $Ce^{-c\sqrt u}$.* Proof: let $q=\lceil\sqrt u\,\rceil$. Among the $u$ sites choose at least $c\sqrt u$ at mutual distance $2q+1$. Their events $S_i^{(q)}$ are independent. All fail with probability at most $(1-p_1)^{c\sqrt u}$. Otherwise $S_i^{(q)}\setminus S_i$ holds for one of them. $\square$
-
-**Conclusion.** Let $y$ be the point between the cells $i$ and $i+1$, in a problem on a union $I'$ of cells, and $\Delta(y)$ as in the proof of Lemma 1. By (S1) only the cells up to the first good site on each side count, and in a good dense shell only $2H$ units next to its end. So
+**One cut.** Let $I'$ be a union of consecutive cells, $y$ a point between two of them, and $\Delta(y)$ as in the proof of Lemma 1. Then
 $$
-|\Delta(y)|\le\sum_j2\,\mathbf 1\{\text{all sites between }y\text{ and }j\text{ fail}\}\,\bigl(M(\text{end of }j)+M(j)\mathbf 1_{S_j^c}\bigr).
+|\Delta(y)|\le4\sum_j\mathbf 1\{\text{all cells strictly between }y\text{ and }j\text{ fail}\}\,(M_j+1),\tag{6.2}
 $$
-For a dense shell $\|M(\text{end})\|_6\le CK^{1/8}\sqrt N\le Ca_j$, and $\|M(j)\|_6\,\Pr(S_j^c)^{1/6}\le CK\sqrt N\,\lambda_j^{-1}\le Ca_j$, as $K\sqrt N\asymp\lambda^{2/3}$. For all other cells $M(j)$ is the number of observations, with a bounded norm. By Hölder with three factors
-$$
-\|\Delta(y)\|_2\le C\sum_je^{-c\sqrt{|i-j|}}a_j,\qquad\sum_y\|\Delta(y)\|_2^2\le C\sum_ja_j^2 .
-$$
-(Between two sites there is at most one cell that is not a site.) Moreover $\operatorname{Var}m(j)\le Ca_j^2$, by Lemma 1 for a dense shell and by $m\le N(j)$ otherwise. Lemma 2 gives $\operatorname{Var}m(\bar U)\le C(nP(U)+1)$.
+where the sum is over the cells in $I'$.
 
-**Dense shells.** Use the six stretches of section 4. $S_i$: for each of them, with midpoint $p$,
-$$
-|W(l,p)|<\Phi(l),\qquad|W(p,r)|<\Phi(r)
-$$
-for all $l,r\in\bar U$ on the two sides of the stretch, and there are cuts in $E_2$ and in $E_2'$. (S1) is Lemma 4 with the proof of Lemma 5. $S_i^{(q)}$ asks for the cuts, and for $|W|\le\frac12\Phi$ only if $l$ and $r$ are within $q$ sites. By Lemma 4 and (Q1) $\Pr(S_i^{(q)})\ge1-Ce^{-cK^{1/16}}$. This is at least $\frac12$ for $\lambda_0$ large. The same bound holds for $S_i$, which gives (S3).
+*Proof.* Let $j$ be the first good cell to the right of $y$ in $I'$, and $\tau=\tau_j$. For a problem on $I''\ni\tau$ let $m_\tau(I'')$ be the least count of the best histograms with the knot $\tau$. It is the sum of the least counts of the problems on the two sides of $\tau$. By (S1) $m\le m_\tau\le m+M_j$, for $I'$ and for its part to the right of $y$. The part of the problem beyond $\tau$ is the same for both. Do the same to the left of $y$, with $\tau_{j'}'$ in the first good cell $j'$ on that side. (If there is no good cell on one side, use the end of $I'$.) What remains are the bins between the two knots, and by (S1) they are bounded by the $M$ of the two good cells and of the bad cells between them. One bin may contain $y$, or the end of a cell. This is the term $+1$. For the greatest count the signs are reversed. $\square$
 
-*Far away.* Let $z_q$ be the outer end of site $i-q$ or of site $i+q$, and $l$ beyond $z_q$. (The notation is for smaller $t$.) The sites $i-2,i-3,\dots$ lie at $t\le\frac12t(p)$, because site $i-1$ contains a full shell, or has mass $\ge M\ge\lambda_0$ with $\lambda\le\lambda_0$. There $f\ge1.8f(p)$ by (6.1), so $|f-f(p)|\ge\frac f3$. In the other direction $f\le2^{-7/8}f(p)$ and again $|f-f(p)|\ge\frac f3$. So
+**Conclusion.** By Hölder, (S3) and the bound for runs,
 $$
-\Phi(z_q)\ge\tfrac13(q-1),\qquad\Phi(l)\ge\Phi(z_q)+\tfrac13V(l,z_q).
+\|\Delta(y)\|_2\le C\sum_j\|M_j+1\|_3\Pr(\text{all cells between fail})^{1/6}\le C\sum_je^{-c\sqrt{|i-j|}}a_j\qquad(y\text{ between }i\text{ and }i+1),
 $$
-If $|W(z_q,p)|\le\frac12\Phi(z_q)$ and $|W(l,p)|\ge\Phi(l)$, then $|W(l,z_q)|\ge\frac16(q-1)+\frac13V(l,z_q)$. By (2.2) this happens for some $l$ with probability at most $2e^{-(q-1)/18}$. This is (S2). The sparse blocks are in section 7.
+and $\sum_y\|\Delta(y)\|_2^2\le C\sum_ja_j^2$ by the inequality of Cauchy and Schwarz. Lemma 2 with (S3) gives $\operatorname{Var}m(J)\le C(nP(U)+1)$. This is the first part of Theorem B, given (S1) to (S3).
 
-## 7. The forced knot where observations are sparse
-
-Let $[x,x_2]$ be an interval in a sparse block. (So $\lambda\le\lambda_0$ on it. $t$ grows to the right.) Let $\tau$ be its only observation, with $V(x,\tau)\ge g$ and $V(\tau,x_2)\ge g$. For an interval $I'\supset[x,x_2]$ in $\bar U$ assume for all $a\le x$ and $r\ge x_2$ in $I'$
+**Dense cells.** Let $T$ be the start of the dense shell of the cell $[c,d]$, so $K\ge cL^{1/3}$. Use the six stretches of section 4 in this shell, with $H=K^{1/8}$. $S_j$ is the event that for each of them, with midpoint $p$,
 $$
-N[a,x)\le\tfrac32V(a,x)+B,\qquad N(\tau,r)\le2V(\tau,r)+B .\tag{7.1}
+|W(l,p)|<\Phi(l),\qquad|W(p,r)|<\Phi(r)\qquad\text{for all }l,r\in\bar U\text{ on the two sides of the stretch},\tag{6.3}
 $$
+and that there are cuts $\tau_j$ in $E_2$ and $\tau_j'$ in $E_2'$.
 
-**Lemma 6.** There is $g_0(\lambda_0,B)$ such that for $g\ge g_0$ every best histogram on $I'$ has a knot at $\tau$ with the right count.
+*(S1).* By Lemma 4 $P$ has a knot in each stretch, so (2.5) changes $P$ only inside of $E=E_1\cup E_2\cup E_3$ into a best histogram with the knot $\tau_j$. The same holds for $\tau_j'$ and $E'$. Let $N_*$ be the number of observations in the cell but outside of the shell. Put $M_j=C(M(E)+M(E')+N_*+1)$ on $S_j$, and $M_j=C(M(\text{shell})+N_*+1)$ off $S_j$.
 
-*Facts.* (i) $hF(r)\le\lambda(r)$ for a bin $[l,r)$, since $h\le t(r)$. (ii) *Growth:* let $\lambda(w)\le\lambda_0$, $w<r$, $R=\frac{t(r)}{t(w)}$ and $y=V(w,r)$. By (6.1) $y\le\lambda_0R^{1/8}\log R\le8\lambda_0R^{1/4}$. So $R\ge(\frac y{8\lambda_0})^4$. In particular, for $y\ge\frac g2$, $\rho=\frac1{R-1}=\frac{t(w)}{t(r)-t(w)}$ and $g\ge g_0$
+*(S3).* By Lemma 4 and (Q1) $\Pr(S_j^c)\le Ce^{-cK^{1/16}}$. The norms in $L^3$ are at most $CH\sqrt N\le Ca_j$ for $M(E)$, bounded for $N_*$, and $\|M(\text{shell})\|_6\Pr(S_j^c)^{1/6}\le CK\sqrt N\,e^{-cK^{1/16}}\le C\sqrt N$ for the bad event. For the variance compare the problem on the cell with the problem on its shell. On $S_j$ best histograms for both problems can be changed so that they have the knots $\tau_j,\tau_j'$. So $|m(\text{cell})-m(\text{shell})|\le CM_j$, and this is clear off $S_j$. So $\operatorname{Var}m(\text{cell})\le2\operatorname{Var}m(\text{shell})+C\|M_j\|_2^2\le Ca_j^2$ by Lemma 1.
+
+*(S2).* $S'$ asks for the two cuts, and for (6.3) with $\frac12\Phi$ in place of $\Phi$ and only for places in $[l,r]$. By Lemma 4 and (Q1) $\Pr(S')\ge\frac12$ if $L$ is large. For places outside of $[l,r]$ let $x<l\le\frac c2$ (the other side is the same). By (6.1) $F(t)-F(p)\ge F(t)\bigl(1-(\frac tp)^{7/8}\bigr)$ for $t<p$. This is at least $\frac13F(t)$ for $t\le\frac p2$, and at least $\frac15F(t)$ for $t\le\frac34c$, because $c\le p$. As $l\le\frac c2$, the mass of $[\frac34c,c]$ is at most a constant times the mass of $[\frac c2,\frac34c]$. So with an absolute $c_1>0$
 $$
-(2y+B+1)^2\rho^2+2\rho\,(3y+B+2)\le\tfrac18 .\tag{7.2}
+\Phi(l)\ge c_1V(l,c),\qquad\Phi(x)\ge\Phi(l)+\tfrac13V(x,l).
 $$
-(iii) *Cutting $[l,r)$ at $w$:* let $c_1\ge1,y_1,h_1$ and $c_2,y_2,h_2$ belong to the two parts, $h_1\le t(w)$. The cost of the second part minus the cost of the whole bin is at most
+If $|W(l,p)|\le\frac12\Phi(l)$ and $|W(x,p)|\ge\Phi(x)$, then $|W(x,l)|\ge\frac12\Phi(l)+\frac13V(x,l)$. By (2.2) this happens for some $x$ with probability at most $2e^{-\Phi(l)/6}\le2e^{-c_1V(l,c)/6}$. On the other side $F(p)-F(t)\ge F(t)\bigl((\frac tp)^{7/8}-1\bigr)$, which is at least $\frac13F(t)$ for $t\ge2p$, and the rest is the same. This is (S2).
+
+*There are no guards outside of $\bar U$.* (6.3) stops at the ends of $\bar U$. So the $S_j$ and $M_j$ are functions of the data in $\bar U$, and $P$ has to be best on an interval in $\bar U$. Section 7 provides this.
+
+## 7. Sparse cells, and exactly $n$ observations
+
+**Lemma 6 (the knot in a sparse block).** For all $L>0$, $B\ge0$ there are $G\ge1$, $A\ge2$ with the following property. Let $[x_1,x_2]\subset\bar U$ with $x_1>0$ and $\lambda\le L$ on it. Suppose that it contains exactly one observation $\tau$, that $V(x_1,\tau)\ge G$ and $x_2\ge A\tau$, and that for all $l\le x_1$ and $r\ge x_2$ in $\bar U$
 $$
-\frac{c_1(1+y_1)}{t(w)}\bigl[c_2^2\rho^2+2\rho(y_2+c_2+1)\bigr],\qquad\rho=\frac{t(w)}{h_2}.
+N[l,x_1)\le\tfrac32V(l,x_1)+B,\qquad N(x_2,r]\le2V(x_2,r)+B .\tag{7.1}
 $$
-This is in the proof of Lemma D2 of [sparse-lean.md](sparse-lean.md): $\frac1{h_2}-\frac1h\le\frac{t(w)}{h_2^2}$, and $c_2(c_2-2y_2)-(c_1+c_2)(c_1+c_2-2y_1-2y_2)\le2c_1y_2+2(c_1+c_2)y_1\le2c_1(1+y_1)(y_2+c_2+1)$.
+Then every best histogram on an interval $I'\supset[x_1,x_2]$ in $\bar U$ (as in (S1)) has the knot $\tau$ with the right count. This includes the parts of best histograms between two knots, with any counts at the ends.
 
-*Step 1: there is a knot $a'$ with $V(a',\tau)\ge\frac g2$ and no observation in $[a',\tau)$.* Let $V(w,\tau)=\frac g2$. If $w$ is a knot, take $a'=w$. Otherwise let $[l,r)$ be the bin with $l<w<r$, $c_1=N[l,w)$ and $y_1=V(l,w)$. If $c_1=0$, take $a'=l$. Suppose $c_1\ge1$. Then $l<x$, $y_1\ge\frac g2$ and by (7.1) $c_1\le\frac32(y_1-\frac g2)+B\le\frac32y_1-\frac g2$, for $g\ge4B$.
+This is Lemma 8 of [tame-cuts.md](tame-cuts.md), with the proof there. In Lean it is `sparseKnot` in [EdgeSparseKnot.lean](../lean/TameBins/EdgeSparseKnot.lean). The idea: suppose that the bin with $\tau$ goes on behind $\tau$. There are few observations behind $\tau$ within a multiple of $\tau$, so the bin is low there. If the last knot before $\tau$ is far away, a cut at $\tau$ gains. If it is close, replace the knots just before $\tau$ by $q'$ and $\tau$, where $V(q',\tau)=\frac G2$. The bin $[q',\tau]$ costs at most $-\frac{G-1}\tau$, and all changes elsewhere cost at most $\frac{CL}\tau$. Both are exchanges of finitely many bins. No knot is moved by a small amount.
 
-* *Let $r\le\tau$, with the left count if $r=\tau$.* All $c_1$ observations of the bin are left of $x$. Move $r$ to the left by a little. With $y=V(l,r)\ge y_1$ the cost of the bin has the derivative $\frac{c_1(2y-c_1-2hF(r))}{h^2}\ge\frac{c_1}{h^2}(\frac34g-2\lambda_0)>0$ in $r$. The next bin $[r,r')$, with $c',y',h'$, has the derivative $\frac{c'(c'-2y'+2F(r)h')}{h'^2}\ge0$ in $r$, since $y'\le F(r)h'$. So the cost falls. This is a contradiction.
-* *Let $r>\tau$, or $r=\tau$ with the right count.* In the second case the claim of the lemma holds. In the first cut at $w$. Here $c_2\le1+2y_2+B$ and $y_2\ge\frac g2$. By (iii) and (7.2) the cost changes by at most $\frac{c_1}{t(w)}\bigl[-(\frac12y_1+\frac12g)+\frac18(1+y_1)\bigr]<0$. This is a contradiction.
+*The lemma is for best histograms and not for near fits.* If the bin with $\tau$ ends a little behind $\tau$, the gain of the exchange tends to $0$. So no fixed tolerance is possible here, other than in Lemma 3. For near fits one could prove only that the bin with $\tau$ has no observation behind $\tau$, which is enough for counts. It is not needed, because best histograms are attained in the setting with knots with left and right counts.
 
-*Step 2.* Let $[l,r)$ be the bin with the observation $\tau$. So $a'\le l$. Suppose that $r>\tau$. Put $A=V(a',\tau)\ge\frac g2$, $c_2=N(\tau,r)$, $y_2=V(\tau,r)$. Replace the bins between $a'$ and $r$ by $[a',\tau]$ and $(\tau,r)$. The first one costs $\frac{1-2A}{h_a}$, $h_a=\tau-a'\le t(\tau)$.
+**The event for a sparse cell** $[x_1,x_2]$. Let $B=12$, take $G,A$ from Lemma 6, and $M_0=G+1+L\log A$. $S_j$: the cell has exactly one observation $\tau$, with $G\le V(x_1,\tau)\le G+1$, and (7.1) holds for all $l,r\in\bar U$. The mass from $\tau$ to $x_2$ is at least $L\log A$, and $\lambda\le L$. So $x_2\ge A\tau$, and Lemma 6 gives (S1) with $\tau_j=\tau_j'=\tau$ and $M_j=N(\text{cell})+1$. (S3) is clear, since the mass is at most $2M_0$ and $m\le N$.
 
-* *$c_2\ge1$.* Then $y_2\ge g$. By (iii) at $\tau$, with $c_1=1$ and $y_1=V(l,\tau)\le A$, the cost changes by at most $\frac1{t(\tau)}[1-2A+\frac18(1+A)]<0$.
-* *$c_2=0$.* The second new bin costs $0$. The old one costs $-Q$ with
-$$
-Q=\frac{2V(l,\tau)-1+2y_2}{(\tau-l)+(r-\tau)}.
-$$
-  Here $y_2\le F(\tau)(r-\tau)$ and $2F(\tau)\le\frac{2\lambda_0}{t(\tau)}<\frac{2A-1}{h_a}$. And $\frac{2V(l,\tau)-1}{\tau-l}\le\frac{2A-1}{h_a}$, because this quotient grows if $l$ moves to the left: $F$ to the left of $l$ is at least the mean of $F$ on $[l,\tau]$. So $Q<\frac{2A-1}{h_a}$, and the replacement gains.
-
-So $r=\tau$ with the right count. $\square$
-
-**The events for a sparse block.** Let $x$ be the start of the block. $S_i$: no observation in the first $g$ units of mass, exactly one in the next unit, none in the $g$ units after that, and (7.1) for all $a,r\in\bar U$. (S1) is Lemma 6. $S_i^{(q)}$: the same with (7.1) replaced by $N[a,x)\le\frac54V(a,x)+B$ and $N(\tau,r)\le\frac32V(\tau,r)+B$, for $a$ and $r$ within $q$ sites. The three parts of the event use disjoint data. By (2.2) the guards fail with probability at most $4e^{-B/4}<\frac14$. So $\Pr(S_i^{(q)})\ge\frac34e^{-(2g+1)}$. If $a$ is beyond the end $z_q$ of site $i-q$ and (7.1) fails, then $W(a,z_q)\ge\frac12V(a,z_q)+\frac14V(z_q,x)$ and $V(z_q,x)\ge q-1$. By (2.2) this has probability at most $2e^{-(q-1)/8}$. The right side is the same. This is (S2). The first part of Theorem B is proved. $\blacksquare$
+*(S2).* $S'$ is the same event, with (7.1) replaced by $N[a,x_1)\le\frac54V(a,x_1)+B$ and $N(x_2,b]\le\frac32V(x_2,b)+B$ for $a,b\in[l,r]$. The three parts of $S'$ use disjoint data. This is why the right guard starts at $x_2$ and not at $\tau$. The pattern in the cell has a probability of at least $e^{-2M_0}$. By (2.2) the guards fail with probability at most $4e^{-B/4}<\frac14$. So $\Pr(S')\ge\frac34e^{-2M_0}$. If $S'$ holds and the first part of (7.1) fails at some $a<l$, then $W(a,l)\ge\frac12V(a,l)+\frac14V(l,x_1)$. By (2.2) this has probability at most $2e^{-V(l,x_1)/8}$. On the right $W(r,b)\ge\frac12V(r,b)+\frac12V(x_2,r)$ in the same way, with probability at most $2e^{-V(x_2,r)/4}$. This is (S2), and the first part of Theorem B is proved. $\blacksquare$
 
 *At a pole $t$ also grows away from the pole.* So the pole is the left end in this section, and Lemma 6 covers both kinds of critical arms.
 
-**Second part of Theorem B.** $f$ and $U$ are fixed, $n\to\infty$. $P$ is best on $I\supset U$.
+### Where the arm is cut off
 
-*The end of $U$ away from $z$ or $\infty$.* There $\lambda\asymp n$. The six stretches with $H=n^{1/24}$, Lemma 3 and (Q1) give a shared knot, off an event of probability $Ce^{-n^c}$. The error is $O(n^{\frac1{24}+\frac13})$, as for windows. For an infinite end nothing else is needed.
+Let $U$ be fixed, with $P(U)\le\frac12$ and with $2^J$ as its outer end, and let $n\to\infty$. Put $\Lambda=C_0\log n$ with a large absolute $C_0$. The *tip* $a_n$ is a power of 2.
 
-*A pole $z$.* $P$ may have a bin $[l,r)$ with $l<z<r$. Let $V(x)=n\int_z^xf$, $V_*=n^{2/5}$, and $V(w)=V_*$. **Claim:** there is a place $r_*$, not random, with $V(r_*)\le CV_*$ such that $r\le r_*$ off an event of probability $Cn^{-9}$. Note that $\lambda(w)\le CV_*$ by (6.1).
+* *Pole.* $V(0,\frac12a_n)\ge\Lambda^2$ and $V(0,a_n)\le4\Lambda^2$. This exists for large $n$: take the least power of 2 with the first property. By $V(0,t)\ge8\lambda(t)$ and (6.1) $V(0,2t)\le1.2\,V(0,t)$.
+* *Infinite end.* $V(a_n,\infty)\le4$, for example the least such power of 2 above the outer end.
 
-* *$\lambda(w)\ge\log^6n$.* Let $w$ be in the shell $T$. Lemma 3 for a stretch of $c\lambda(w)^{1/3}$ units in the next shell shows that $t(r)\le4T$, off an event of probability $C\log n\,e^{-c\log^6n}$.
-* *$\lambda(w)<\log^6n$.* By (6.1) $V(w,2^kw)\le C2^{k/8}\log^6n$, with $2^kw$ for the place with $t=2^kt(w)$. Let $r_*$ be the place with $V(w,r_*)=V_*$. Then $t(r_*)\ge n^3t(w)$ for large $n$. Off an event of probability $Cn^{-9}$ there are at most $2n$ observations, and by (2.2)
+$I_n$ is the compact interval between $a_n$ and the outer end, and $Y=m(I_n)$. $Y$ depends on the data in $I_n$ only. By the first part $\operatorname{Var}Y\le C(nP(U)+1)$ in the Poisson model. Number the cells $j=1,2,\dots$ of $I_n$ from $a_n$ towards the outer end. Then
 $$
-|W(l',q)|\le\tfrac12V(l',q)+C\log n\qquad\text{for all }l'<q,\ q\in\{z,w\}.
+a_j\le C\Lambda\,2^{j/16}.\tag{7.2}
 $$
-  Suppose $r>r_*$. If $z-l\le t(w)$ cut at $w$. The part $[l,w)$ has mass $y_1\ge V_*$, so $W_1^2-y_1^2\le-\frac12y_1^2$, and it costs at most $-\frac{V_*^2}{4t(w)}$. If $z-l>t(w)$ cut at $z$ and $w$. The part $[z,w)$ costs at most $-\frac{V_*^2}{2t(w)}$. For $[l,z)$, with $c_0,y_0,h_0$, we have $c_0(c_0-2y_0)=W_0^2-y_0^2\le C\log^2n$. So its cost is at most $\frac{C\log^2n}{t(w)}+\frac{c_0(c_0-2y_0)}h$, $h=r-l$. All that remains, the part right of $w$ and the terms with $\frac1h$, is at most $\frac{Cn^2}{t(r)}\le\frac{C}{n\,t(w)}$. So the cuts gain in both cases. (This is Lemma D1 of [sparse-lean.md](sparse-lean.md).)
+*Proof.* A sparse cell has mass at most $2M_0$. For a dense cell with the shell $T$ go back towards $a_n$ from $T$ as long as the shells are dense. These are at most $j$ shells, one in each cell. Where they begin, $\lambda\le L$ or the place is $a_n$. So $\lambda\le C(L+\lambda(a_n))2^{j/8}$ on the shell $T$ by (6.1), and $\lambda(a_n)\le\frac12\Lambda^2$ at a pole and $\lambda(a_n)\le\frac12$ at an infinite end. $\square$
 
-Right of $r$ the histogram $P$ is best on an interval in $\bar U$. So it shares a knot with the best histograms on $\bar U$ in the first good site after $r_*$. Let $j_0$ be the first site that starts after $r_*$. The difference of the counts, in $L^2$, is at most $CV_*$ plus $C\sum_{j\ge j_0}e^{-c\sqrt{j-j_0}}a_j$. By (6.1) $a_j\le C2^{(j-j_0)/16}\sqrt{V_*}$, and always $a_j\le C\sqrt n$. The terms with $j-j_0\le\log_2n$ add up to at most $Cn^{\frac1{16}+\frac15}\log n$, the others to $Ce^{-c\sqrt{\log n}}\sqrt n$. So the sum is $o(\sqrt n)$. On the event of probability $Cn^{-9}$ all counts are at most the number of observations. $\blacksquare$
+(*Not* by (6.1) alone: a sparse cell may cover any number of shells. But after it $\lambda$ starts again from at most $L$.)
+
+### No bin over a pole
+
+**Lemma 7.** Let $z=0$ be a pole of the critical arm $U$, and $q=\frac12a_n$, so $V(0,q)\ge\Lambda^2$. For large $n$, off an event with a probability of at most $n^{-2}$ for exactly $n$ observations, every best histogram on every interval $I\supset U$ has a knot in $[0,2q]$. $f$ is arbitrary outside of $U$, and $n$ is large independently of $f$ if $2^J\ge4q$.
+
+This is Lemma 7 of [tame-cuts.md](tame-cuts.md) with the repair in [its report](../reviews/tame-cuts-referee.md). In Lean it is `poleKnot` in [EdgePole.lean](../lean/TameBins/EdgePole.lean), with $(\log n)^2$ in place of $\Lambda^2$.
+
+*Proof.* *Event.* For all intervals $Q$ with one end in $\{0,q,2q\}$ and $n\int_Qf<\infty$
+$$
+W(Q)^2\le\Lambda\Bigl(n\int_Qf+\Lambda\Bigr).
+$$
+By (2.3) for $n\int_Qf\in[2^{k-1},2^k)$, and for $n\int_Qf<1$, this fails in the Poisson model with probability at most $C\log n\,e^{-c\Lambda}$. For exactly $n$ observations it is at most $C\sqrt n$ times larger, since $\Pr(\operatorname{Poi}(n)=n)\ge\frac c{\sqrt n}$. For large $C_0$ and $n$ this is less than $n^{-2}$.
+
+*Cuts.* If there is no knot in $[0,2q]$, a bin $[l,r)$ has $l<0$ and $r>2q$. (It may be infinite, or empty.) Cut it at $q$, also at $2q$ if $r\ge3q$, and also at $0$ if $|l|>q$. All pieces have length at least $q$ and an end in $\{0,q,2q\}$. Let $\mu_1=\frac{V(0,q)}q$. The piece that ends at $q$ has the mean $\mu_1$, or it has length at most $2q$ and mean at least $\frac12\mu_1$. The piece that starts at $q$ lies in $[q,3q)$, so its mean is at most $F(q)=\frac{\lambda(q)}q\le\frac18\mu_1$. (If $r<3q$, it is in $U$ because $4q\le2^J$.) Let $\mu_*$ be the largest mean, so $\mu_*\ge\frac12\mu_1$. In (2.1) the last sum is at least
+$$
+\frac q2\Bigl(\mu_*-\frac{\mu_1}8\Bigr)^2\ge\frac q2\Bigl(\frac34\mu_*\Bigr)^2\ge0.28\,q\mu_*^2\ge0.14\,\Lambda^2\mu_*,
+$$
+since $q\mu_*\ge\frac12\Lambda^2$. There are at most four pieces, and on the event the first sum in (2.1) is at most
+$$
+4\Lambda\mu_*+\frac{4\Lambda^2}q\le(4\Lambda+8)\mu_*.
+$$
+This is smaller for $\Lambda\ge40$, so the cuts gain. $\square$
+
+### Second part of Theorem B
+
+Exactly $n$ observations. Let $P$ be a best histogram on $I\supset U$ with the least count. (For the greatest one the proof is the same.)
+
+*The outer end.* Let $E^\circ$ be the union of three stretches of $n^{1/24}$ units next to the outer end of $U$, as $E'$ in section 4. By Lemma 3 and (Q1), off an event with a probability of at most $C_fe^{-n^{c}}$, $P$ has a knot in each of them, and there is a cut $\tau^\circ$ in the middle one. Best histograms on $I_n$ have the knot $\tau^\circ$, since the outer end is a knot with a left count for them. By (2.6) $\|M(E^\circ)\|_2\le C_fn^{\frac1{24}+\frac13}=C_fn^{3/8}$.
+
+*The bad event* $B$ is this one and, at a pole, that of Lemma 7. So $\Pr(B)\le2n^{-2}$ for large $n$.
+
+*Off $B$: from $P$ to a problem in $\bar U$.* At a pole $P$ has a knot $\kappa\in[0,a_n]$, and at an infinite end put $\kappa=\infty$. **Let $R\subset\bar U$ be the interval between $\kappa$ and the outer end of $U$.** It contains $I_n$. Let $m(R)$ be the least count of the problem on $R$, where $\kappa$ has its count in $P$. As in the proof of Lemma 5, with $\tau^\circ$ at one end only,
+$$
+|N_P(R)-m(R)|\le C(M(E^\circ)+1).
+$$
+In detail: let $m_0$ be the least count of the problem between $\kappa$ and $\tau^\circ$. By (2.5) $P$ can be changed inside of $E^\circ$ into a best histogram with the knot $\tau^\circ$, and its part between $\kappa$ and $\tau^\circ$ may be replaced by one with $m_0$ bins. This does not lower the count of $P$, so $|N_P(R)-m_0|\le C(M(E^\circ)+1)$. Lemma 3 and (2.5) also hold for the problem on $R$, so $|m(R)-m_0|\le CM(E^\circ)$.
+
+*From $R$ to $I_n$.* (S1) applies to the problems on $R$ and on $I_n$ and to all cells. In the first good cell $j$, counted from $a_n$, let $\tau=\tau_j$ (or $\tau_j'$ at an infinite end, the one that faces $a_n$). With $m_\tau$ as in the proof of (6.2), $m_\tau-m\in[0,M_j]$ for both problems, and the part between $\tau$ and the outer end is the same for both. On the other side of $\tau$ count the bins. So
+$$
+|N_P(U)-Y|\le E_1+n\mathbf 1_B,\qquad E_1=C\Bigl[N(\bar U\setminus I_n)+M(E^\circ)+\sum_j\mathbf 1\{\text{cells }1,\dots,j-1\text{ fail}\}(M_j+1)+1\Bigr].\tag{7.3}
+$$
+If no cell is good, the sum covers all of $I_n$. Beyond $a_n$ the bins are counted by the observations.
+
+*The norm of $E_1$ in the Poisson model.* $\|N(\bar U\setminus I_n)\|_2\le C\Lambda^2$. By Hölder, as in section 6, and (S3) the sum has the norm $C\sum_je^{-c\sqrt j}a_j$. For $j\le\log_2n$ use (7.2). These terms add up to at most $Cn^{1/16}\Lambda$. For the others $a_j\le C\sqrt n$, and they add up to at most $C\sqrt n\,\sqrt{\log n}\,e^{-c\sqrt{\log n}}$. So $\|E_1\|_2=o(\sqrt n)$.
+
+*Exactly $n$ observations.* $E_1$ is a function of the data in $\bar U$, and $P(U)\le\frac12$. So (2.4) gives $\mathbb E_{\text{fixed }n}E_1^2\le C\,\mathbb E_{\text{Poisson}}E_1^2=o(n)$. And $n^2\Pr(B)\le2=o(n)$. So $\mathbb E(N_P(U)-Y)^2=o(n)$. $\blacksquare$
+
+*Why no guards at a large distance are needed.* Each $S_j$ stops at the ends of $\bar U$. All that depends on data outside of $\bar U$ is in $B$, and $B$ is so rare that $n^2\Pr(B)$ is small. The error $E_1+n\mathbf 1_B$ is *not* a function of the data in $\bar U$, and it cannot be replaced by one (section 12 of tame-cuts.md). This is why `SmallArm` in [RestInterface.lean](../lean/TameBins/RestInterface.lean) asks only for $Y$ to be such a function.
+
+*In the Poisson model* the same proof gives the same result. There $n\mathbf 1_B$ is replaced by the number of observations on $B$.
 
 ## 8. All of the line, and what is not covered
 
 Let $f$ satisfy `Shape`, and let $z_1,z_2,\dots$ be the finitely many ends of its pieces, with $\pm\infty$. Let $J_k$ be the maximal flat intervals.
 
-> **Corollary (exactly $n$ observations).** Suppose that all infinite ends and poles are of order $\ne1$. For every $\varepsilon>0$ there are finitely many disjoint windows $W_i$, as in `IsWindow`, that carry all of $P\{f'\ne0\}$ but $\varepsilon$, such that for large $n$
+> **Corollary (exactly $n$ observations).** For every $\varepsilon>0$ there are finitely many disjoint windows $W_i$, as in `IsWindow`, that carry all of $P\{f'\ne0\}$ but $\varepsilon$, such that for large $n$
 > $$\operatorname{Var}\Bigl(m-\sum_iN_P(W_i)-\sum_kN_P(J_k)\Bigr)\le\varepsilon n,\qquad\Bigl\|\sum_i\bigl(N_P(W_i)-m(W_i)\bigr)\Bigr\|_2=o(\sqrt n).$$
 
-*Proof.* For each side of each end on which $f$ is curved take a thin arm $U$ with $\Lambda(U)\le\varepsilon'\le1$. The rest of the curved pieces consists of finitely many windows $W_i$. Intervals with $f=0$ have no observations. So
+*Proof.* For each side of each end on which $f$ is curved take an arm $U$ that is thin with $\Lambda(U)\le\varepsilon'\le1$, or critical with $P(U)\le\varepsilon'\le\frac12$. The rest of the curved pieces consists of finitely many windows $W_i$. Intervals with $f=0$ have no observations. So
 $$
 m-\sum_iN_P(W_i)-\sum_kN_P(J_k)=\sum_UN_P(U)+O(1),
 $$
-where the last term counts the bins with an end point of a piece inside, at most one for each. By Theorem A and (2.4) each $N_P(U)$ is within $C\sqrt{\varepsilon'n}$ of a constant, in $L^2$. The number of arms depends on $f$ only. So the variance is at most $C_f\varepsilon'n+C_f$. The windows are at the end of section 5. $\blacksquare$
+where the last term counts the bins with an end point of a piece inside, at most one for each. By Theorem A, Theorem B and (2.4) each $N_P(U)$ is within $C\sqrt{\varepsilon'n}$ of a constant, in $L^2$, for large $n$. The number of arms depends on $f$ only. So the variance is at most $C_f\varepsilon'n+C_f$. The windows are at the end of section 5. $\blacksquare$
 
 *No independence of the arms is used.* The errors are added in $L^2$. In Lean this is `var_of_close` and `restSmall_of_parts` in [RestFixed.lean](../lean/TameBins/RestFixed.lean) and [RestMain.lean](../lean/TameBins/RestMain.lean).
-
-*Critical ends.* Theorem B is stated for the Poisson model. The first sections of report B say that it gives `SmallArm` for fixed $n$ too, with a constant factor. With this the Corollary holds without the condition on the orders. This has to be written down with the repairs of sections 6 and 7.
 
 **The form with gaps.** For the separate problem on a gap $[u,w]$ around $z$, or $[\Theta,\infty)$, the same holds with $I$ = gap, since $I$ is arbitrary in Theorem A and in the second part of Theorem B. So $\operatorname{Var}m(\text{gap})\le\varepsilon n$ for small gaps without flat intervals and large $n$.
 
 **Not covered.**
 
 1. *Flat intervals.* `RestSmall` also needs $\|N_P(J_k)-m(J_k)\|_2\le\varepsilon\sqrt n$ (`FlatClose`). This is a statement on the bins near the two ends of $J_k$. There are no forced knots inside of $J_k$, and a knot that is inserted at an end of $J_k$ may change the histogram on a fixed part of $J_k$. Written proofs are Theorem B of [flat-rayleigh.md](flat-rayleigh.md) and [V, section 7, Lemma 10]. Theorem A applies to the arms next to $J_k$ without a change.
-2. *Critical ends at fixed $n$*, see above.
-3. (Q1) and (Q2) are quoted. (Q1) is a theorem in Lean for the class on $[0,1]$. (Q2) is a theorem in Lean for that class as `envelope_at`, for best histograms on intervals that are not shorter than a fixed number of units. The version of section 2 is stated in Lean as `EnvelopeNear`.
+2. (Q1) and (Q2) are quoted. (Q1) is a theorem in Lean for the class on $[0,1]$. (Q2) is a theorem in Lean for that class as `envelope_at`, for best histograms on intervals that are not shorter than a fixed number of units. The version of section 2 is `envelopeNear` in Lean.
 
 ## 9. One inequality for all monotone densities?
 
-**Simulation.** Optimal histograms of Poisson samples by dynamic programming. The candidates for knots are both sides of each observation and places in the gaps, which are refined in six rounds. So the result is numerical, and a better free place may be missed. Check: for the uniform density the greatest count has mean $25.2$ at $n=400$ and variance $0.42n$. The limits are $\sqrt{\pi n/2}=25.07$ and $(2-\frac\pi2)n=0.43n$. The table has $\operatorname{Var}(m_S)/(nP(S))$ for the greatest count, $n=300$, 150 samples. So each number has an error of about 12%, and a maximum over many $S$ is too large for this reason.
+**Simulation.** Optimal histograms of Poisson samples by dynamic programming, with a program that finds the free knots without a fixed grid. The candidates are both sides of each observation and places in the gaps. In each of 12 rounds the program computes, for every place, the least excess of a histogram with a knot there. It keeps the places with a small excess and their neighbours, and halves the distances. The table has $\operatorname{Var}(m_S)/(nP(S))$ for the greatest count and $n=300$. It is the mean of the values from three groups of 100 samples, so a single variance has an error of about 8%. A maximum over many $S$ is too large for this reason. Program and output: [free_knot_variance](../sim/free_knot_variance/README.md).
 
-| Density | $S$ = all | largest value, $P(S)=\frac18$ | same, $P(S)=\frac1{128}$ | $S$ = every second of 32 intervals |
-|---|---:|---:|---:|---:|
-| uniform | 0.41 | 0.39 | 0.27 | 0.22 |
-| $2x$ | 0.39 | 0.41 | 0.39 | 0.28 |
-| $\propto(1+x)^{-1.2}$ on $x>0$ | 0.37 | 0.38 | 0.55 | 0.35 |
-| $\propto x^{-0.9}$ on $(0,1)$ | 0.36 | 0.38 | 0.56 | 0.32 |
-| $1/(x\log^2x)$ on $x>e$ | 0.41 | 0.41 | 0.61 | 0.33 |
-| pole $1/(x(1-\log x)^2)$ on $(0,1)$ | 0.31 | 0.40 | 0.66 | 0.24 |
+| Density | mean of $m$ | $S$ = all | largest value, $P(S)=\frac18$ | same, $P(S)=\frac1{128}$ | $S$ = every second of 32 intervals |
+|---|---:|---:|---:|---:|---:|
+| uniform (exact formula) | 21.4 | 0.40 | 0.36 | 0.28 | 0.25 |
+| $2x$ | 41.5 | 0.36 | 0.38 | 0.43 | 0.25 |
+| $\propto(1+x)^{-1.2}$ on $x>0$ | 93.5 | 0.37 | 0.40 | 0.55 | 0.36 |
+| $\propto x^{-0.9}$ on $(0,1)$ | 104.9 | 0.37 | 0.39 | 0.57 | 0.32 |
+| $1/(x\log^2x)$ on $x>e$ | 90.9 | 0.34 | 0.40 | 0.66 | 0.33 |
+| pole $1/(x(1-\log x)^2)$ on $(0,1)$ | 61.1 | 0.40 | 0.40 | 0.68 | 0.30 |
 
-The intervals of each length divide the line into parts of equal probability. In 62 random monotone densities with up to 12 pieces (steps, plateaus, slopes, $f(1)/f(0)$ between 1 and about 8, half of them below 1.4, $n=120$ and $400$, greatest or least count) the variance of the full count was never above $0.44n$. An earlier run of 57 gave $0.49n$ at most, with $n=150$. The larger values for small $S$ are natural: if $nP(S)\le1$, the count is nearly the number of observations, and the ratio is up to 1. **So there is no sign of a counterexample with $C=1$.** (A first version of the program gave ratios up to 16 at poles and tails. They went away when the costs were added from the other side, the small ones first. So I take them for an effect of rounding and of the tolerance for ties: costs at distance $t$ are of the size $1/t$.)
+*Checks.* For the uniform density a histogram is best if and only if all its heights are equal to $N$, the number of observations. So the greatest count has a knot at each $\frac kN$ that has exactly $k$ observations to its left. No program for free knots is used in this row. (The ties are exact there, and the program does not find all of them.) For each other density the count was computed again for 8 samples with twice as many places at the start, 15 rounds, a larger tolerance, and the *least* count in place of the greatest one. It was the same in 39 of 40 cases. In the last four rows samples with an observation in the outer $0.0002$ of the probability on either side are changed there, to avoid numbers that are too large.
 
-Lemma 6 was tested on $F=\lambda/t$ with planted isolated observations, about 330 to 490 windows per setting for $\lambda=0.3$ and 130 to 200 for $\lambda=1$. With $g=3$ and $B=2$ the knot was always there, for both values. With $g=1$ and $B=4$ it was missing in 101 of 480 and in 90 of 197 windows.
+*An earlier table.* The first version of this table came from a grid with refinement. Report B did not confirm it: the program of the referee gave $0.15$ for the pole, where the table had $0.31$, and $0.14$ to $0.20$ for $2x$, where it had $0.39$. On the same 15 samples of $2x$ that program finds 28 to 31 bins on average, and the program here 38. On 15 samples for the pole it finds 48 to 52, and the older program here 59. Its count grows when its grid gets finer, and for $2x$ its histograms cost more in most of the samples. So its grid is too coarse where $f$ is nearly flat, as report B supposed. The new values agree with the first table up to the error of the simulation. The largest change is at the pole.
+
+The intervals of each length divide the line into parts of equal probability. In 62 random monotone densities with up to 12 pieces (steps, plateaus, slopes, $f(1)/f(0)$ between 1 and about 8, half of them below 1.4, $n=120$ and $400$, greatest or least count) the variance of the full count was never above $0.44n$. An earlier run of 57 gave $0.49n$ at most, with $n=150$. The larger values for small $S$ are natural: if $nP(S)\le1$, the count is nearly the number of observations, and the ratio is up to 1. **So there is no sign of a counterexample with $C=1$.** (These two runs used the older program with a grid. A first version of it gave ratios up to 16 at poles and tails. They went away when the costs were added from the other side, the small ones first. So I take them for an effect of rounding and of the tolerance for ties: costs at distance $t$ are of the size $1/t$.)
+
+The knot of Lemma 6 was tested on $F=\lambda/t$ with planted isolated observations, with the mass $g$ on both sides, about 330 to 490 windows per setting for $\lambda=0.3$ and 130 to 200 for $\lambda=1$. With $g=3$ and $B=2$ the knot was always there, for both values. With $g=1$ and $B=4$ it was missing in 101 of 480 and in 90 of 197 windows.
 
 **What the proof gives.** Let $f$ be monotone on $[0,1]$ and nothing else. Divide it into good zones and *runs* between them. If one uses Lemma 2 and Lemma 4 for all good zones, as in section 6, the result has the form
 $$
@@ -385,7 +437,7 @@ In each case one needs that two best histograms for the same data meet in a comm
 
 ## 10. Lean plan
 
-**The interface.** The statements of sections 2 to 5 are in [ZoneInterface.lean](../lean/TameBins/ZoneInterface.lean) (namespace `TameBins.Zone`) and [LongInterface.lean](../lean/TameBins/LongInterface.lean). They compile. They are definitions of propositions, and each may be used as a hypothesis for the next. All are for exactly $n$ observations but `ZoneVariance`. The proofs of `ZoneMap`, `WinParts`, `NoLongBin` and `ArmThin` need none of the others.
+**The interface.** The statements of sections 2 to 5 are in [ZoneInterface.lean](../lean/TameBins/ZoneInterface.lean) (namespace `TameBins.Zone`) and [LongInterface.lean](../lean/TameBins/LongInterface.lean). They are definitions of propositions, and each may be used as a hypothesis for the next. All of them are now theorems (`noLongBin`, `zoneMap`, `zoneCuts`, `zoneVariance`, `zoneEnvelope`, `winParts`, `zoneCompare`, `armPlain`, `armThin`). The table and the text below are the plan from before. All are for exactly $n$ observations but `ZoneVariance`. The proofs of `ZoneMap`, `WinParts`, `NoLongBin` and `ArmThin` need none of the others.
 
 | Statement | Content | Follows from | Lines |
 |---|---|---|---:|
@@ -400,7 +452,7 @@ In each case one needs that two best histograms for the same data meet in a comm
 | `ArmThin` | $\Lambda(U)\to0$ at the ends that are not critical | `Shape` | 250 to 400 |
 | | **All ends that are not critical** | | **2,900 to 4,600** |
 
-The proof of `EnvelopeNear` is not in this table. `armSmall_of_parts` (proved) says that `ArmPlain`, `ArmThin` and `ArmCritical` give `Rest.ArmSmall`. `ArmCritical` is `SmallArm` at the critical ends, which sections 6 and 7 have to give. `smallArm_of_plain` (proved) is the part without critical ends.
+`armSmall_of_parts` (proved) says that `ArmPlain`, `ArmThin` and `ArmCritical` give `Rest.ArmSmall`. `ArmCritical` is `SmallArm` at the critical ends, by sections 6 and 7. `smallArm_of_plain` (proved) is the part without critical ends.
 
 **How each step follows.**
 
@@ -413,13 +465,28 @@ The proof of `EnvelopeNear` is not in this table. `armSmall_of_parts` (proved) s
 * *`ArmPlain`.* Section 5, with the last remark there. The bound (4.2) is `fuzz`. $Y$ is the finite sum of the `winLo`, or `winHi`, of the good zones. They are independent by `field_iIndep`. Observations at the finitely many division points have probability 0.
 * *`ArmThin`.* The four cases in section 1. Near the end $f$ is monotone. The bound $f\le Ct^{-L'}$ comes from $\theta$ by integration of $(\log f)'$.
 
-**Critical ends** (estimates from the first version, to be revised with report B): Lemma 2 and Lemma 4, 250 to 400 lines. Lemma 6, 300 to 450. Cells, sites, rows, 600 to 900. Theorem B, first part 300 to 500, second part 350 to 500. In all 1,800 to 2,750 lines.
+**Critical ends.** The statements are in [EdgeInterface.lean](../lean/TameBins/EdgeInterface.lean) (namespace `TameBins.Edge`). There `armCritical_of_parts` is proved: `ArmMove`, `SlowEnd`, `TipExists`, `RowGoal`, `RowVar` and `EdgeError` give `Zone.ArmCritical`. Also proved is `rowGoal_of_parts`: `SmallCell`, `DenseCell`, `SparseCell`, `Division` and `RunBound` give `RowGoal`. All statements on best histograms are for lists of knots, for a sample of any size and for a mass function that is not tied to this size. So they serve the Poisson model and exactly $n$ observations. All rows of the table are theorems now, by several agents (files `Edge*.lean`, `LongMono*.lean`). With them [NormalLimitAll.lean](../lean/TameBins/NormalLimitAll.lean) has `Zone.armCritical`, `Rest.armSmall` and `normalLimit`.
+
+| Statement | Content | Section |
+|---|---|---|
+| `ArmMove`, `SlowEnd` | All ends in the coordinate $t$, and (6.1) from $\theta\in[\frac78,\frac98]$ | 1, 6 |
+| `PartsWin`, `OptExists`, `CutInsert` | Counts of a window, existence, the exchange (2.5) | 2 |
+| `LineBound`, `PoissonEnvelope` | (2.2), and (Q2) for data in the Poisson model | 2 |
+| `Long.tame`, `Long.tame_far` | Lemma 4, with a fixed gain | 3 |
+| `SparseKnot` | Lemma 6 | 7 |
+| `SmallCell`, `DenseCell`, `SparseCell` | (S1), (S2), (S3) | 6, 7 |
+| `Division`, `RunBound` | The row of cells with (7.2), and runs of bad cells | 6, 7 |
+| `RowCut` | (6.2) | 6 |
+| `EfronCuts`, `RowVar` | Lemma 2, and the first part of Theorem B | 2, 6 |
+| `TipExists`, `PoleKnot` | $a_n$, and Lemma 7 | 7 |
+| `OuterEnd` | The knot $\tau^\circ$ at the outer end | 7 |
+| `EdgeError` | (7.3), the norm of $E_1$ and the transfer | 7 |
 
 Stage 6 of [tame-lean-plan.md](tame-lean-plan.md) was estimated at 12,000 to 18,000 lines.
 
 **Points to watch.**
 
 * *Tolerance.* Lemma 3 has a gain of at least $\frac{\mathcal H}{300}$ for all bins and all samples. So no random tolerance is needed. (`LongInterface.lean` has $\frac{\mathcal H}{256n^2}$ as the bound, in the units of the loss. This asks for a smaller $\vartheta_0$ than in section 3: the gain is $\frac{\mathcal H}{128}$ minus four times $\vartheta_0\mathcal H$, so $\vartheta_0<\frac1{1024}$ is enough.)
-* *Lemma 6 has no gain that is bounded below* (report B, finding 3). An earlier version of this section said the contrary. In step 2 with $c_2=0$ the gain tends to 0 if the bin ends directly behind $\tau$. For near fits one should prove instead that the bin with $\tau$ has no observation behind $\tau$. This has a fixed gain and is enough for counts. In step 1 the knot is moved to a fixed place. The other way is to work with best cores (`Gap.IsBest`), which are attained, so that a strict gain is enough. `ZoneInterface.lean` does this.
+* *Lemma 6 has no gain that is bounded below* (report B, finding 3), see section 7. It is used for best histograms (`Gap.IsBest`), which are attained, so a strict gain is enough.
 * *Order of quantifiers.* `exists_local_cuts` has $C,c$ first and then "for all large $n$", uniformly over the class. This is what is needed.
 * *Constants.* $K_0$ is very large. With $\vartheta_0=\frac1{1000}$ the bound of Lemma 3 is less than 1 only for $H^3$ of the order $10^4$ or more.

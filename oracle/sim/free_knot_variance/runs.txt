@@ -1,0 +1,24 @@
+unif n=300 R=100 g=4 tau=0.3 rounds=12 max mean=10.30 0:0.116 3:0.101 7:0.116 alt=0.071 M=7857 time 42.4s
+lin n=300 R=100 g=4 tau=0.3 rounds=12 max mean=40.96 0:0.393 3:0.371 7:0.426 alt=0.294 M=3384 time 31.9s
+pareto.2 n=300 R=100 g=4 tau=0.3 rounds=12 max mean=93.68 0:0.388 3:0.399 7:0.565 alt=0.434 M=2928 time 44.6s
+beta.1 n=300 R=100 g=4 tau=0.3 rounds=12 max mean=105.32 0:0.427 3:0.413 7:0.646 alt=0.339 M=2986 time 43.2s
+log2tail n=300 R=100 g=4 tau=0.3 rounds=12 max mean=91.65 0:0.354 3:0.418 7:0.635 alt=0.398 M=3277 time 50.6s
+log2pole n=300 R=100 g=4 tau=0.3 rounds=12 max mean=61.11 0:0.456 3:0.425 7:0.835 alt=0.336 M=3297 time 43.7s
+unif n=300 R=100 g=4 tau=0.3 rounds=12 max mean=10.31 0:0.115 3:0.096 7:0.111 alt=0.075 M=5581 time 39.1s
+lin n=300 R=100 g=4 tau=0.3 rounds=12 max mean=41.50 0:0.327 3:0.362 7:0.431 alt=0.231 M=8625 time 37.1s
+pareto.2 n=300 R=100 g=4 tau=0.3 rounds=12 max mean=94.07 0:0.380 3:0.414 7:0.578 alt=0.326 M=3604 time 46.6s
+beta.1 n=300 R=100 g=4 tau=0.3 rounds=12 max mean=105.48 0:0.315 3:0.367 7:0.527 alt=0.329 M=2730 time 43.8s
+log2tail n=300 R=100 g=4 tau=0.3 rounds=12 max mean=91.56 0:0.336 3:0.432 7:0.650 alt=0.287 M=3442 time 52.5s
+log2pole n=300 R=100 g=4 tau=0.3 rounds=12 max mean=61.27 0:0.341 3:0.396 7:0.564 alt=0.261 M=3059 time 46.8s
+unif n=300 R=100 g=4 tau=0.3 rounds=12 max mean=10.33 0:0.132 3:0.079 7:0.134 alt=0.071 M=4389 time 58.4s
+lin n=300 R=100 g=4 tau=0.3 rounds=12 max mean=42.05 0:0.363 3:0.409 7:0.437 alt=0.224 M=3200 time 41.0s
+pareto.2 n=300 R=100 g=4 tau=0.3 rounds=12 max mean=92.86 0:0.351 3:0.383 7:0.504 alt=0.315 M=2602 time 53.1s
+beta.1 n=300 R=100 g=4 tau=0.3 rounds=12 max mean=103.91 0:0.366 3:0.392 7:0.528 alt=0.296 M=13807 time 48.0s
+log2tail n=300 R=100 g=4 tau=0.3 rounds=12 max mean=89.49 0:0.314 3:0.362 7:0.688 alt=0.308 M=3531 time 61.1s
+log2pole n=300 R=100 g=4 tau=0.3 rounds=12 max mean=60.90 0:0.397 3:0.391 7:0.650 alt=0.310 M=3216 time 58.4s
+lin n=300 R=8 g=4 tau=0.3 rounds=12 max mean=42.75 0:0.276 3:0.468 7:0.731 alt=0.132 M=3465 time 35.8s  same count 8 of 8, largest rel cost diff 3.8e-11
+beta.1 n=300 R=8 g=4 tau=0.3 rounds=12 max mean=101.88 0:0.497 3:0.516 7:0.907 alt=0.280 M=2465 time 32.3s  same count 7 of 8, largest rel cost diff 5.8e-10
+pareto.2 n=300 R=8 g=4 tau=0.3 rounds=12 max mean=92.38 0:0.260 3:0.541 7:1.219 alt=0.305 M=2499 time 29.0s  same count 8 of 8, largest rel cost diff 8.0e-11
+log2tail n=300 R=8 g=4 tau=0.3 rounds=12 max mean=92.38 0:0.335 3:0.483 7:1.554 alt=0.413 M=2350 time 37.8s  same count 8 of 8, largest rel cost diff 9.9e-11
+log2pole n=300 R=8 g=4 tau=0.3 rounds=12 max mean=62.12 0:0.280 3:0.524 7:0.724 alt=0.177 M=2251 time 29.4s  same count 8 of 8, largest rel cost diff 7.8e-07
+unif n=300 R=100 g=4 tau=0.3 rounds=12 max mean=10.95 0:0.105 3:0.101 7:0.124 alt=0.072 M=4040 time 46.7s
