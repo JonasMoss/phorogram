@@ -40,6 +40,29 @@ Near the turns the error of the pilot grows with $k$, but the final histogram do
 
 This is a warning for the choice of widths too, but for the kernel the effect is small in these simulations.
 
+## Scores that aim at the right target
+
+Two repairs of cross-validation, on the same samples. Code: [score.cpp](../sim/stringpilot/score.cpp), results: [score.csv](../sim/stringpilot/score.csv).
+
+* **Without turns.** The score leaves out the bins of the string that are a peak, a dip or an end.
+* **Final histogram.** Five-fold cross-validation of the histogram that is fitted to the pilot, in place of the pilot.
+
+| $n=10^3,10^4,10^5$ | one peak | two peaks | uneven peaks |
+|---|---|---|---|
+| Ten-fold | 0.39, 0.40, 0.40 | 0.61, 0.52, 0.49 | 0.69, 0.54, 0.54 |
+| Ten-fold without turns | 0.38, 0.37, 0.36 | 0.69, 0.47, 0.43 | 0.98, 0.51, 0.47 |
+| Final histogram, five-fold | 0.39, 0.40, 0.38 | 0.61, 0.48, 0.44 | 0.70, 0.51, 0.49 |
+| Shortcut | 0.36, 0.35, 0.36 | 0.62, 0.47, 0.43 | 0.69, 0.49, 0.48 |
+| Shortcut without turns | 0.37, 0.35, 0.35 | 0.71, 0.46, 0.42 | 1.24, 0.52, 0.46 |
+| Best fixed $k$ in hindsight | 0.35, 0.35, 0.35 | 0.61, 0.46, 0.42 | 0.70, 0.50, 0.46 |
+
+* Leaving out the turns brings ten-fold cross-validation from 0.40, 0.49, 0.54 to 0.36, 0.43, 0.47 at $n=10^5$, which is close to the best fixed $k$. This supports the explanation above.
+* At $n=10^3$ it is harmful for two peaks and much worse for uneven peaks. There the bins at the turns cover much of the density, and what is left does not show that a large $k$ is bad. Leaving out two or four more bins on each side is no better, and mostly worse.
+* Cross-validation of the final histogram needs no choice of what to leave out and never fails badly. At $n=10^5$ it is about 0.02 worse than the shortcut on average.
+* The shortcut on the whole interval is still the best choice over all nine cases.
+
+**The choice of $k$ is no longer what limits the method.** The best fixed $k$ itself is at 0.35, 0.42, 0.46 for $n=10^5$, against 0.31, 0.33, 0.37 for the kernel and 0.27, 0.28, 0.30 for the oracle on the grid. A better score cannot close that gap.
+
 ## Against the kernel
 
 The kernel with cross-validated width is better in nearly all of the nine cases. A fourth density in `choose.csv` has one wide peak and a very narrow one, with a ratio of 12 between their widths. A single width should suffer there. The string with the shortcut has 0.67, 0.58, 0.64 and the kernel 0.71, 0.58, 0.58. So the string is slightly ahead only at $n=10^3$. For $n\ge10^4$ this comparison is not reliable: the kernel takes the smallest width allowed, and the grid for the cuts is coarse for the narrow peak.
