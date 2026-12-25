@@ -279,3 +279,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "OneFunction"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GridPilot"
+srcDir = "oracle/lean"
