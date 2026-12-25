@@ -2,13 +2,16 @@ module
 
 public import OneCut.Example
 public import OneCut.Attain
+public import OneCut.Samples
 
 /-! # A tree with one pattern and a little information
 
 The tree cuts every interval by the same pattern, such as 40 and 60 percent, and may stop anywhere.
 In the model with constant density and slope the loss splits over the nodes. This library finds
-what information is worth at a small price. It is the calculation in section 4 of
-oracle/notes/menu-rate.md.
+what information is worth at a small price, first in that model and then for samples from a density
+with a square-integrable derivative. The result is Theorem 2 of oracle/notes/menu-rate.md.
+
+In the model:
 
 * `Renewal`: the renewal theorem with its constant, `nodeSum_limit`.
 * `Node`: the gain at one node, `gain_zero` and `gain_expand`.
@@ -24,4 +27,16 @@ oracle/notes/menu-rate.md.
 * `Attain`: for small θ a rule attains it, `node_sum`. So `gain_rate` is the gain of the best rule
   from information at price 1/θ, `info_worth`.
 
-Not here yet: the step from the model to samples. -/
+For samples:
+
+* `Fit`: rules, their information, and how they move between two models on one space.
+* `Fixed`: the best tree without information, `fixed_limit`.
+* `Gain`: the best price as a function of θ is continuous.
+* `Glue`, `Blocks`, `Cells`: white noise with a piecewise linear density. Blocks inside the cells
+  are independent and follow the model, `nodal_lower` and `nodal_upper`.
+* `Move`: samples, white noise and its piecewise linear approximations have the same rules in the
+  limit, `sample_moves` and `nodal_moves`.
+* `Limit`: the best price for a density, and its expansion for small θ, `worth_small`.
+* `Curve`: from best prices to the least risk at a given rate.
+* `Samples`: the risk without information, `risk_zero`, and the gain from the first nats,
+  `risk_rate`. The constant is positive unless the density is uniform, `rate_pos`. -/

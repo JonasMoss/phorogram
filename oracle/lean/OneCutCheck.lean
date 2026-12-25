@@ -35,3 +35,24 @@ open OracleCount.OneCut
 #print axioms lower
 #print axioms node_sum
 #print axioms info_worth
+#check @fixed_limit
+#check @rate_cont
+#check @nodal_lower
+#check @nodal_upper
+#check @nodal_moves
+#check @sample_moves
+#check @worth_small
+#check @sample_lower
+#check @sample_upper
+#check @risk_zero
+#check @risk_rate
+#check @rate_pos
+#check @forty_rate
+#print Fit
+#print sampleLoss
+#print treePlan
+#print treeRisk
+#print axioms risk_zero
+#print axioms risk_rate
+#print axioms rate_pos
+#print axioms forty_rate
