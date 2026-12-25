@@ -1,6 +1,6 @@
 # The sharp tail exponent for $f\in H^\sigma$ is $\frac1{4\sigma}$; for $H^{3/2}$ it is $\frac16$, endpoint included
 
-Status: paper proof by an AI. One further AI reading found no error, but it has not been refereed separately, and no human has read it. It is to be verified in Lean, see the [plan](regular-second-order-lean.md).
+Status: paper proof by an AI. One further AI reading found no error, but it has not been refereed separately, and no human has read it. Lean verifies both theorems for $\sigma=1$ and $\sigma=\frac32$ with the order of $\Gamma_n$ in place of the limit constants, by shorter arguments, see [regular-second-order-lean.md](regular-second-order-lean.md).
 
 Setting, notation ($\Omega$, $L,M,D,h_0,m_0,\Gamma_n,\gamma_n$, (S), (T$_\theta$)) and steps Q1–Q10 are those of [regular-second-order-line.md](regular-second-order-line.md). $\Omega$ is $[0,\infty)$ or $\mathbb R$. For $\sigma\ge1$ put
 $$\theta_\sigma=\frac1{4\sigma},\qquad \alpha=\frac1{1+2\sigma}.$$

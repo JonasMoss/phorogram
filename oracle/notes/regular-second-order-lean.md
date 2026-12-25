@@ -1,17 +1,33 @@
-# Lean plan: second order for regular histograms
+# Lean: second order for regular histograms
 
 Paper proofs: [unit interval](regular-second-order.md) and [line](regular-second-order-line.md). Library: [RegularSecond](../lean/RegularSecond.lean). One set of definitions serves $\mathbb R$, $[0,\infty)$ and $[0,1]$, since a density on a smaller domain is a density on $\mathbb R$ that vanishes elsewhere.
 
-## Stage 1: the tail threshold
+## Done: the tail thresholds
 
-Statements in [Goals](../lean/RegularSecond/Goals.lean), as definitions, so nothing is claimed there.
+All four statements are proved, with no hypothesis left and only the axioms `propext`, `Classical.choice` and `Quot.sound` ([check file](../lean/RegularSecondCheck.lean)). $\Gamma_n$ is the gain of the best grid in hindsight over the best grid fixed in advance, for grids with free origin and with origin $0$.
 
-- `ThresholdUpper`: if $f\in H^1$ and $\mathbb E(\log^+|X|)^{1/4}<\infty$, then $\Gamma_n\le Cn^{-5/6}\sqrt{\log n}$.
-- `ThresholdSharp`: for every $\theta<\frac14$ some $f\in H^1$ with $\mathbb E(\log^+|X|)^\theta<\infty$ has $\Gamma_n\ge n^{-5/6+c}$.
+| Statement | Lean |
+|---|---|
+| $f\in H^1(\mathbb R)$, $\mathbb E(\log^+\lvert X\rvert)^{1/4}<\infty$: $\Gamma_n\le Cn^{-5/6}\sqrt{\log n}$ | [threshold_upper](../lean/RegularSecond/Upper/Threshold.lean) |
+| For $\theta<\frac14$ some $f\in H^1$ with $\mathbb E(\log^+\lvert X\rvert)^\theta<\infty$ has $\Gamma_n\ge n^{-5/6+c}$ | [threshold_sharp](../lean/RegularSecond/Sharp/Moment.lean) |
+| The first statement with $H^{3/2}$ and $\frac16$ | [threshold_upper_half](../lean/RegularSecond/Half/Main.lean) |
+| The second statement with $H^{3/2}$ and $\frac16$ | [threshold_sharp_half](../lean/RegularSecond/Sharp/Half.lean) |
 
-Both are stated for densities in $H^1(\mathbb R)$. That includes densities on $[0,\infty)$ with $f(0)=0$, and the example in `ThresholdSharp` is one. The version of the upper bound with a jump at $0$ is still to be stated. On $[0,1]$ the tail condition is empty.
+The statements are in [Goals](../lean/RegularSecond/Goals.lean) and [GoalsHalf](../lean/RegularSecond/GoalsHalf.lean). That the best loss is measurable is part of each. A human should read those two files and [Basic](../lean/RegularSecond/Basic.lean).
 
-This stage gives up the constant. It then needs only the one-sided bound: $\inf M-L(G)\le-D(G)$ for every grid. No KMT, no two-sided chaos bound and no comparison of maxima.
+**Not covered.**
+- The constants, that is $\Gamma_n/\gamma_n\to1$ and $2/\sqrt3$.
+- Densities on $[0,\infty)$ with $f(0)>0$. On $[0,1]$ the tail condition is empty.
+- $H^\sigma$ for other $\sigma$.
+
+Build and check:
+
+```sh
+lake build RegularSecond
+lake env lean oracle/lean/RegularSecondCheck.lean
+```
+
+### The proofs are shorter than on paper
 
 **No localization of $h$ is needed for the order.** Let $g_\lambda(N)=N-(N-\lambda)^2$. Since $\sum N_j=n$,
 $$L(G)\ge M(G)-\frac1{n^2h}\sum_jg_{\lambda_j}(N_j)\quad\text{for every grid},\qquad g_\lambda(N)\le2\lambda.$$
@@ -19,24 +35,16 @@ For $h\ge n^{-1/6}$ this gives $L\ge M-2n^{-5/6}$ at once. For $h<H=cn^{-1/3}$ m
 $$L(G)\ge\|\hat f_{G'}-f_{G'}\|^2=\frac1{nh'}-\frac1{n^2h'}\sum_jg_{\lambda'_j}(N'_j),$$
 which exceeds $\inf M$ for small $c$. So the noise is bounded only for $H\le h\le n^{-1/6}$, and nothing is needed about the bias except $\inf M\le Cn^{-2/3}$.
 
-| Step | Paper | Status |
-|---|---|---|
-| Definitions | Setting | [Basic](../lean/RegularSecond/Basic.lean) |
-| Lower tail of sums of nonnegative variables | Q3 | proved, [LowerTail](../lean/RegularSecond/LowerTail.lean) |
-| Few large and many small pieces, Hölder | Q3 | proved, [Pieces](../lean/RegularSecond/Pieces.lean) |
-| Gagliardo-Nirenberg on a unit piece | Q3 | open |
-| Risk identity $M=\|f-f_G\|^2+\frac1{nh}-\frac1h\sum p_j^2/n$ | Q1 | open |
-| Poisson counts, conditioning on the total, list bound | Q3 | open |
-| From all grids to a list | Q3 | open |
-| Shells and summation | Q3 | open |
-| Very small and very large $h$ | above | open |
-| Measurability of the best loss | Q3 | open |
-| The bumps, free phases, gain per bump | Q9 | open |
+**One fixed rule for large pieces in $H^1$.** Let piece $i$ have peak $\varphi$, mass $P$ and energy $e$. Put $x=\sqrt{\varphi P}$, $\ell=\log(|i|+2)$ and $z=\ell^{1/4}P+e$. Then $\varphi^3\le8Pe$ gives $\ell x^6\le8z^5$, and $\sum z<\infty$ is the log-moment. Call the piece large if $x\ell\ge1$. Large pieces have $x\le2z$, so their sum over the whole line is finite. Small pieces have $\ell x^2\le2z$. No Hölder, no ranking of pieces, and the rule does not depend on $n$.
 
-## Stage 2: the constant
+**$H^{3/2}$.** Only $\varphi_i\le\frac32\sqrt{P_ia_i}$ is needed. It follows from the second difference of $f$ at one point, without Fourier transform or interpolation. In the far rest the gain is at most $\frac{2\varphi}n$ times the number of observations there, for every grid.
+
+**The counterexample.** The bumps are $30t^2(1-t)^2$ at powers of two, $x_j=2^{e_j}$. Then $1/h=1/h^*+\sum_{k\in F}\frac1{2x_k}$ moves exactly the bumps in $F$ by half a bin, since $x_j/(2x_k)$ is an integer for $k<j$. All $2^K$ grids are fixed in advance, nothing has to be restored, and the origin does not move. The bias changes by $O(h^3)$ per bump, by comparing pairs of points, with no aliasing. The noise is bounded below with random signs and Khintchine's inequality.
+
+## Next: the constant
 
 $\Gamma_n/\gamma_n\to1$ under (S), and the pilot rule. This needs KMT, which is [vendored](../../vendor/kmt/README.md), and a lower bound for the maximum of nearly Gaussian quadratic forms. The paper cites Koike 2019 for the latter. That and Sudakov-Fernique are not in Mathlib, so this is the hardest part.
 
-## Stage 3: $H^{3/2}$
+## Also open
 
-There is now a [paper proof](regular-second-order-tails.md) that the order is $\frac1{4\sigma}$ in $H^\sigma$, so $\frac16$ in $H^{3/2}$, endpoint included. Statements in [GoalsHalf](../lean/RegularSecond/GoalsHalf.lean), again only as definitions. Pieces enter only through $x_i\le CP_i^{1-\alpha}a_i^\alpha$, $\varphi_i\le CP_i^{1-2\alpha}a_i^{2\alpha}$ and $\sum a_i^2<\infty$, with $\alpha=\frac1{1+2\sigma}$. So the probability part can be one theorem with parameter $\alpha$, and $H^1$ and $H^{3/2}$ special cases of it.
+The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. A proof of the ranking of rules in [regular-without-pilot.md](regular-without-pilot.md) is being written.
