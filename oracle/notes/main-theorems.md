@@ -93,11 +93,11 @@ Nothing else is asked: $f$ may be constant on intervals. So for large $n$ all am
 
 > **Ambiguity comes from peaks and valleys.** Let $f$ on $[0,1]$ be positive and $C^2$, with finitely many local extrema of finite order, and strictly monotone between them. Then $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$.
 
-The second one covers every positive analytic density that is not uniform. The reason for both: between two nearby edges that all best histograms share, a monotone piece of $f$ leaves only one choice. (`unique_best`, `small_gap`, `gap_of_analytic`, [gap-smooth.md](gap-smooth.md))
+The last one covers every positive analytic density that is not uniform. The reason for all three: between two nearby edges that all best histograms share, a monotone piece of $f$ leaves only one choice. (`unique_best`, `small_gap`, `gap_of_analytic`, [gap-smooth.md](gap-smooth.md))
 
 > **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
 
-*On paper, refereed ([unique.md](unique.md)):* under the conditions of "peaks and valleys", without the finite order, the best histogram is unique with probability at least $1-Ce^{-cn^{1/9}}$, also as a list of edges. So even $\mathbb E(m^+-m^-)\to0$. For $f(x)=2x$ it is almost surely unique at every $n$.
+*On paper, refereed ([unique.md](unique.md)):* under the conditions of "peaks and valleys", without the finite order, the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$, also as a list of edges. So even $\mathbb E(m^+-m^-)\to0$. For $f(x)=2x$ it is almost surely unique at every $n$.
 
 The last statement in the box holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval (`smoothLargeGap`). So smooth is not enough, and analytic is.
 

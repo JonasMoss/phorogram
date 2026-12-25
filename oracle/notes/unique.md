@@ -1,8 +1,8 @@
 # Is the best histogram unique for large $n$?
 
-*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. Nobody has checked the repairs of the proof of Theorem 3 a second time. **Theorem 1 is proved in Lean** (`one_histogram` in [OneFunction/Main.lean](../lean/OneFunction/Main.lean)). The rest is not, except for the lemmas that are cited from there. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). Lemma H and Theorem 4 (linear zero) use only [ties.md](ties.md).*
+*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. The report is about an earlier and longer proof of Lemma G. The one here is in Lean. Nobody has checked the repairs of the proof of Theorem 3 a second time. **Theorem 1 is proved in Lean** (`one_histogram` in [OneFunction/Main.lean](../lean/OneFunction/Main.lean)), and so is Lemma G. The rest is not, except for the lemmas that are cited from there. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). Lemma H and Theorem 4 (linear zero) use only [ties.md](ties.md).*
 
-**In one sentence.** For a positive $C^2$ density on $[0,1]$ the best histogram is unique as a function, with probability at least $1-Ce^{-cn^{1/6}}$, and if the density has finitely many turning points and is constant on no interval, then also its list of knots is unique, with probability at least $1-Ce^{-cn^{1/9}}$, so that $m^-=m^+$.
+**In one sentence.** For a positive $C^2$ density on $[0,1]$ the best histogram is unique as a function, with probability at least $1-Ce^{-cn^{1/6}}$, and if the density has finitely many turning points and is constant on no interval, then also its list of knots is unique, with probability at least $1-Ce^{-cn^{1/6}}$, so that $m^-=m^+$.
 
 For zeros, poles and tails the question is reduced to a problem with finitely many observations. That problem is open in general. For a linear zero it is solved: for $f(x)=2x$ on $[0,1]$ the best histogram is almost surely unique at every $n$ (Theorem 4 in section 6).
 
@@ -14,9 +14,9 @@ Notation as in [gap-smooth.md](gap-smooth.md) = [GS], [count-gap.md](count-gap.m
 
 Nothing else is asked. $f$ may be constant on intervals, or have infinitely many turning points. So for these densities all ambiguity comes from *free cuts*: knots between two bins of equal height. On this event $m^-$ is the number of bins that one sees in the plot of $H$, and $m^+-m^-$ is the greatest number of free cuts in $H$. This fits [FC], Theorem 8: there is a $C^\infty$ density, constant on no interval, with $m^+-m^-\ge k\sqrt{n_k}$. By Theorem 1 these are free cuts of one function.
 
-> **Theorem 2 (one list of knots).** Let in addition $f$ be strictly monotone between finitely many turning points. Then with probability at least $1-Ce^{-cn^{1/9}}$ there is only one best histogram, also as a list of knots. In particular $\Pr(m^-=m^+)\to1$.
+> **Theorem 2 (one list of knots).** Let in addition $f$ be strictly monotone between finitely many turning points. Then with probability at least $1-Ce^{-cn^{1/6}}$ there is only one best histogram, also as a list of knots. In particular $\Pr(m^-=m^+)\to1$.
 
-The turning points can have any order. As $m^+-m^-\le n$, also $\mathbb E(m^+-m^-)\le Cne^{-cn^{1/9}}\to0$. This replaces the bound $n^{1/2-\varepsilon}$ of [GS] for these densities. Symmetric $f$ are allowed. The exponent $\frac19$ is not optimal.
+The turning points can have any order. As $m^+-m^-\le n$, also $\mathbb E(m^+-m^-)\le Cne^{-cn^{1/6}}\to0$. This replaces the bound $n^{1/2-\varepsilon}$ of [GS] for these densities. Symmetric $f$ are allowed.
 
 > **Theorem 3 (ends).** Let $f$ be tame, positive and $C^2$ inside an interval, and strictly monotone between finitely many turning points. Let each end of the interval be one of these: a finite end at which $f$ is positive and $C^2$ up to the end, or a pole or an infinite tail with (R) of [variance-tails.md] and $\theta=\frac{|x||f'|}f$ bounded away from $1$. Then for every $\eta>0$ there is $K$ such that for all large $n$, with probability at least $1-\eta$, all best histograms have the same knots, except beyond a common knot with at most $K$ expected observations beyond it, at each pole or tail. So the sequence $m^+-m^-$ is tight.
 
@@ -83,29 +83,15 @@ where $w_l$ is the component at $l$, with $w_l=0$ if $l=u$, and $w_r=\xi$ if $r=
 
 Work on the event of Theorem 1. Let $\delta$ be so small that $|x-y|\le2\delta$ implies $|f(x)-f(y)|\le\frac1{64}\mathfrak m$, and that turning points have distances of more than $4\delta$. $f$ is constant on no interval, so $W$ is strictly increasing. So for large $M$ all cells of section 3 are shorter than $\delta$. So every bin has length at most $2\delta$, contains at most one turning point, and $H\ge\frac12\mathfrak m>2\operatorname{osc}f$ on it. A bin without a turning point has no free cut, by (4.1). So by Lemma F: *if there is a free cut, then almost surely the coarsest best histogram $R$ has no knot at an observation in $(0,1)$. So all its knots are stationary.* It remains to show that this is unlikely.
 
-> **Lemma G.** Let $U=[u_0,u_1]\subset(0,1)$ with $|f'|\ge\kappa>0$ on $U$. The probability that some best histogram has only stationary knots in $U$ and none of them at an observation is at most $Ce^{-cn^{1/9}}$.
+> **Lemma G.** Let $f$ be a positive $C^2$ density on $[0,1]$ and $U\subset(0,1)$ an interval with $f'(x)\ne0$ for some $x$ inside. With probability at least $1-Ce^{-cn^{1/6}}$ there is an observation in $U$ that is a knot of every best histogram.
 
-*Proof.* Let $\varepsilon=n^{-1/18}$. Let $R$ be such a histogram, $H$ its height, $D=A_R-F$ and $L=\int(H-f)^2$.
+*Proof* (Lean: `shared_observation` in `UniqueKnots/ObsMain`). This is the lemma on shared knots of section 2, with one more look at its proof. The shared knot there is a cut in one of about $n^{1/3}$ blocks. In each block the cut is the mark of a certain shape of the data ([clt-lean.md](clt-lean.md), Lemmas 3 and 4), and this mark is an observation. $\square$
 
-*Size of $L$.* $L$ is at most the error of the histogram with equal bins of width about $n^{-1/3}$. Its $L^2$ distance to $f$ has mean at most $Cn^{-1/3}$, and it changes by at most $\sqrt2n^{-5/6}$ if one observation moves. By McDiarmid's inequality
-$$\Pr(L>\varepsilon n^{-1/2})\le e^{-c\varepsilon n^{1/6}}=e^{-cn^{1/9}} .$$
+*Remark.* An earlier proof was longer and gave the rate $n^{1/9}$. Its idea may be useful elsewhere. If no knot in $U$ is at an observation, then $E$ is continuous on $U$. With $D=A_R-F$ and $g=\frac12D'^2-(HG)'$ the equations $E=H^2-2(HG)'$ and $E'=2Hf'$ say
+$$fD''=-g' .$$
+So at the knots $D=F_n-F$ is an affine function up to the size of the loss. The empirical process is not that close to affine functions.
 
-*Bins in $U$.* Let $x_0<x_1$ be the first and the last knot in $U$. If a bin $B$ of length $h$ lies in $U$, then $L_B:=\int_B(H-f)^2\ge ch^3$, as $|f'|\ge\kappa$. So $h\le CL^{1/3}$. The same bound holds for the parts in $U$ of the bins at its ends. In $B$ also $|G|\le Ch^2$ and $Hh\le Ch+\sqrt{hL_B}$. So $\int_BH|G|\le Ch^3+Ch^{5/2}L_B^{1/2}\le C(h^3+L_B)$, and
-$$\int_{x_0}^{x_1}H|G|\le CL .$$
-
-*An equation for $D$.* All knots in $U$ are stationary, so $E$ is continuous, with $E'=2Hf'$ off the knots, and $E=H^2-2(HG)'$. Put $H=f+D'$ and $g=\frac12D'^2-(HG)'$. Then $\frac12E=\frac12f^2+fD'+g$, and its derivative is $ff'+f'D'$. So
-$$fD''=-g'$$
-in the sense of distributions, and with constants $c_1,c_2$
-$$D(t)=c_1+c_2t-\int_{x_0}^t\frac gf+\int_{x_0}^t\!\int_{x_0}^xg\Bigl(\frac1f\Bigr)'dy\,dx . \tag{5.1}$$
-Integrate the terms with $(HG)'$ by parts. $HG$ is zero at the knots, $f$ is $C^2$ and positive, $\int D'^2\le L$ and $\int H|G|\le CL$. So at every knot $t\in U$ the two integrals are at most $CL$. No knot in $U$ is at an observation, so $D=W:=F_n-F$ at the knots. So
-$$|W(t)-c_1-c_2t|\le C\varepsilon n^{-1/2}\quad\text{at every knot }t\in U . \tag{5.2}$$
-*In words: at the knots the empirical process is almost affine.*
-
-*This is unlikely.* Let $\vartheta=K\varepsilon^2$, with a large constant $K$. Divide $U$ into blocks of $5$ cells of length $\vartheta$. As $CL^{1/3}\le C\varepsilon^{1/3}n^{-1/6}=Cn^{-10/54}$ is less than $\vartheta=Kn^{-6/54}$ for large $n$, each cell contains a knot. Let $t_1,t_3,t_5$ be knots in the cells $1,3,5$ of a block. By (5.2)
-$$\sqrt n\,\bigl|W(t_3)-\text{chord of }W\text{ over }[t_1,t_5]\text{ at }t_3\bigr|\le C'\varepsilon , \tag{5.3}$$
-where $C'$ does not depend on $K$. In the Poisson model $\sqrt n\,(W-W(\text{left end}))/\sqrt\vartheta$ on a block is close in law to a Brownian motion with a variance between two constants, plus a linear term that (5.3) does not see. So with a probability $p>0$, which does not depend on the block, it is less than $\frac14$ in absolute value on the cells $1$ and $5$ and more than $1$ on cell $3$. Then the left side of (5.3) is at least $\frac12\sqrt\vartheta=\frac12\sqrt K\varepsilon$ for all choices of $t_1,t_3,t_5$ in these cells. For $K>4C'^2$ this contradicts (5.3). There are at least $c\varepsilon^{-2}=cn^{1/9}$ independent blocks. So the probability that (5.3) is possible in all of them is at most $(1-p)^{cn^{1/9}}$. For fixed $n$ it grows by a factor $C\sqrt n$ at most. $\square$
-
-*Proof of Theorem 2.* Use Lemma G for one interval $U$. If there is a free cut, $R$ is as in Lemma G, off a null set and the event of Theorem 1. $\blacksquare$
+*Proof of Theorem 2.* By Lemma G there is a shared knot at an observation, so there is no free cut, off a null set and an event of probability $Ce^{-cn^{1/6}}$. $\blacksquare$
 
 So also histograms of type $\alpha$ of [Ties], without any knot at an observation, have a probability that tends to $0$ here. This was expected in [Ties].
 
@@ -115,7 +101,7 @@ So also histograms of type $\alpha$ of [Ties], without any knot at an observatio
 
 *The middle part.* It consists of finitely many pieces on which $f$ is strictly monotone and convex or concave. With probability $\to1$ there are shared knots close to both sides of each point where two pieces meet ([gap-lean.md](gap-lean.md), Theorem 6), so Lemma B' gives one function there.
 
-*Lemma G between two shared knots $a<b$ in the middle part.* Only the bound for $L$ changes, since the knots are random and $f$ need not be in $L^2$ outside. Fix a grid of width $n^{-1/3}$ on the middle part. Between $a$ and $b$ use its cells as bins, and join the two cut cells at the ends to their neighbours. The whole cells have together an error of $O_P(n^{-2/3})$, for all $a,b$ at once. The two end bins add at most $C(n^{-1}+n^{1/3}\max(\Delta W)^2)$, where the maximum is over intervals of length at most $2n^{-1/3}$. This is $O_P(\frac{\log n}n)$. So $L\le\varepsilon n^{-1/2}$ with probability $\to1$. Use this for one interval $U$ on each side of all turning points. Then there is a knot at an observation on both sides, in the middle part, where all bins are short and all heights are bounded below. So Lemma F excludes free cuts. $\blacksquare$
+*Lemma G in the middle part.* The shared knots of that theorem are cuts of the same blocks, so they are observations. So there is a shared knot at an observation on each side of all turning points, in the middle part, where all bins are short and all heights are bounded below. So Lemma F excludes free cuts. $\blacksquare$
 
 At a pole or tail of order exactly $1$ there are too many shells with bounded $\lambda$, and this argument gives nothing.
 
