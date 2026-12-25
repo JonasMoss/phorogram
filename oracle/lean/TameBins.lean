@@ -31,6 +31,7 @@ public import TameBins.RestMain
 public import TameBins.RestFlat
 public import TameBins.RestWindow
 public import TameBins.EnvelopeZone
+public import TameBins.ZoneCuts
 public import TameBins.ZoneVar
 public import TameBins.ZoneComp
 public import TameBins.LongMain
