@@ -1,8 +1,8 @@
 # Lean plan for the contents law
 
-*By an AI agent. A plan. The new steps for $\lambda\to\infty$ (section 3 and part F) are not in Lean. Line counts are estimates.*
+*By an AI agent. This was the plan. Line counts are estimates.*
 
-*Status: Milestone 1 is done. The contents law for index $1\le p<\frac32$ is proved in Lean, `TameBins.Profile.low_contents_law` in [ProfileMain.lean](../lean/TameBins/ProfileMain.lean), 11,300 lines with Lemma A (`chain_goal`). The written proof is [contents-proof.md](contents-proof.md). Open: part F, that is index exactly $\frac32$ with $I(f)=\infty$, and continuity of $\pi^{(p)}$ at $\frac32$ from the left.*
+*Status: done. `ContentsLaw` is proved in Lean, `TameBins.contents_law` in [CriticalMain.lean](../lean/TameBins/CriticalMain.lean). Milestone 1: The contents law for index $1\le p<\frac32$ is proved in Lean, `TameBins.Profile.low_contents_law` in [ProfileMain.lean](../lean/TameBins/ProfileMain.lean), 11,300 lines with Lemma A (`chain_goal`). The written proof is [contents-proof.md](contents-proof.md). Part F, that is index exactly $\frac32$ with $I(f)=\infty$ and continuity of $\pi^{(p)}$ at $\frac32$ from the left, took 8,400 lines more. The written proofs are [contents-critical.md](contents-critical.md) and [contents-high.md](contents-high.md).*
 
 Goal: `ContentsLaw` in [Goals.lean](../lean/TameBins/Goals.lean), the laws $\pi^{(p)}$ of the contents of the bins for every tame density. The written proof is [contents-tame.md](contents-tame.md) = [CT]. The plan here has fewer steps, and it gives one formula for all cases.
 
@@ -114,7 +114,7 @@ So between two such blocks the problem is a finite one, with fixed ends and coun
 
 **Part E.** With $n\,d\,f=\lambda_n(u)$ and $\lambda_n(a_n)=1$: $\lambda_n(a_nv)\to v^{-p}$ uniformly on compact sets of $v$, by integration of $\frac{uL'}L\to p$. Where $\lambda\ge M$ use `few_goal`, and where $\lambda\le\varepsilon$ the number of observations. Both are at most $\delta(\varepsilon,M)\,a_n$ in mean. Ends with a larger index and the rest of the line have $o(a_n)$ bins.
 
-**Part F.** *Written out and refereed since, but not in Lean:* [contents-critical.md](contents-critical.md) has the case of index $\frac32$ and the continuity there, [contents-high.md](contents-high.md) the windows with $\lambda\to\infty$. Both have a plan for Lean. The first idea was: For index $\frac32$ and $I(f)=\infty$ most bins lie where $\lambda\to\infty$. Section 3 gives the count and the Borel law in probability in each window, and the triangle inequality adds the windows. No independence is needed. One more fact is needed for the upper bound: the mean of the number of bins does not sit on rare events. `few_goal` bounds the first moment only, so a bound for the second moment has to be added. I have not checked how much work this is.
+**Part F.** *Written out, refereed and proved in Lean since:* [contents-critical.md](contents-critical.md) has the case of index $\frac32$ and the continuity there, [contents-high.md](contents-high.md) the windows with $\lambda\to\infty$. The first idea was: For index $\frac32$ and $I(f)=\infty$ most bins lie where $\lambda\to\infty$. Section 3 gives the count and the Borel law in probability in each window, and the triangle inequality adds the windows. No independence is needed. One more fact is needed for the upper bound: the mean of the number of bins does not sit on rare events. `few_goal` bounds the first moment only, so a bound for the second moment has to be added. I have not checked how much work this is.
 
 **Weak points of this plan.**
 

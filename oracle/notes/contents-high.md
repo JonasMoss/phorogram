@@ -1,6 +1,6 @@
 # Windows with many observations
 
-*By an AI agent. [Refereed](../reviews/contents-high-referee.md) by a second agent: correct after small repairs, with two gaps. The repairs are made here, and the proof of Proposition A1 is shorter. The repairs have not been reread.*
+*By an AI agent. [Refereed](../reviews/contents-high-referee.md) by a second agent: correct after small repairs, with two gaps. The repairs are made here, and the proof of Proposition A1 is shorter. [Reread](../reviews/contents-critical-reading.md) by a third agent after the repairs, with small corrections. **The results are proved in Lean**: `unit_unif`, `window_cut`, `cell_goal` and `profile_high` in [CriticalMain.lean](../lean/TameBins/CriticalMain.lean).*
 
 This note treats bins at places with high density. Let $\rho_k(\lambda)$ be the number of bins with $k$ observations per observation where the local intensity $nxf(x)$ is $\lambda$, and $\rho_*=\rho_0$ the same for all occupied bins (`IsProfile`). Let $\kappa$ be `countC` and $p_k=e^{-k}k^{k-1}/k!$.
 
@@ -10,7 +10,7 @@ This note treats bins at places with high density. Let $\rho_k(\lambda)$ be the 
 
 **Theorem A** (section 3) is a window law for a sequence of windows. It has the conclusion of statement (U) of [contents-critical.md](contents-critical.md), and one more hypothesis: cuts at the ends of the windows are cheap. Lemmas C, D and E (section 5) prove this hypothesis for all windows that are needed, at infinity and at poles. So the contents law at index $3/2$ (Theorem F2 of contents-critical.md) holds for all critical arms (section 6.1).
 
-**Status.** The proofs below are complete on paper, given theorems in Lean and Lemma 3 of contents-critical.md (the tail lemma). A referee found that lemma correct, as Lemma 4 of the earlier version ([report](../reviews/contents-critical-referee.md)). The [referee report](../reviews/contents-high-referee.md) on this note found two gaps, both with short repairs. Sections 3 and 5.3 are changed accordingly. No second agent has read the new version. Nothing here is in Lean.
+**Status.** The proofs below are complete on paper, given theorems in Lean and Lemma 3 of contents-critical.md (the tail lemma). A referee found that lemma correct, as Lemma 4 of the earlier version ([report](../reviews/contents-critical-referee.md)). The [referee report](../reviews/contents-high-referee.md) on this note found two gaps, both with short repairs. Sections 3 and 5.3 are changed accordingly. The new version has been [reread](../reviews/contents-critical-reading.md), and F1, its corollary and (U) for the cells are in Lean.
 
 ## 1. The constant
 
@@ -510,7 +510,6 @@ Block G is then: from `WindowCut` for the two functions `cellLimit`, from `CutAr
 
 ## 11. What is open
 
-- *Second reading.* The repairs after the referee report have not been reread. The new parts are Proposition A1 (Steps 2 to 5 and the order of the constants), (C) for intervals inside bins, and Lemma E in two parts.
-- *Lean.* The statements are in `lean/TameBins/CriticalUnit.lean` and `lean/TameBins/CriticalInterface.lean`. The proofs are in the files `Critical*.lean` next to them.
+- *Lean.* Nothing that F1 and F2 need. The proofs are in the files `Critical*.lean` in `lean/TameBins`. They are shorter than this note in places. In Step 3 of A1 the constant $L$ and the normal bins are not needed, since the bound $\sum h^3\le C\cdot\mathrm{loss}$ covers long bins directly. In section 5, Lemma C and part 1 of Lemma E are one lemma in the distance to the end, for infinity and poles and both directions.
 - (U) in full generality, with an arbitrary density outside of the windows, is not proved (section 6.1). F1 and F2 do not need it.
 - F1 gives no rate. The numerics suggest that the convergence is slow.

@@ -1,10 +1,10 @@
 # The contents law at index 3/2
 
-*By an AI agent. [Refereed](../reviews/contents-critical-referee.md) by a second agent: correct given (U), with a gap in the count of bins and a wrong scale in the Lean form of (U). Both are repaired here, and the proof is shorter. The repairs have not been reread.*
+*By an AI agent. [Refereed](../reviews/contents-critical-referee.md) by a second agent: correct given (U), with a gap in the count of bins and a wrong scale in the Lean form of (U). Both are repaired here, and the proof is shorter. [Reread](../reviews/contents-critical-reading.md) by a third agent after the repairs, with small corrections. **The theorem and the full contents law are proved in Lean**: `critical_law` and `contents_law` in [CriticalMain.lean](../lean/TameBins/CriticalMain.lean). The Lean proof is simpler in places, so it does not check each line of this note.*
 
 This note treats densities with index exactly $3/2$ for which $I(f)=\int(f|f'|)^{1/3}$ is infinite. It proves that the contents follow the Borel law, from one statement (U) about cells with many observations. It also gives the continuity of the limit laws at $3/2$ and the full `ContentsLaw`. The last sections have numerics and a plan for Lean.
 
-**Status.** Everything below is proved on paper, given (U) and theorems that are already in Lean. (U) is Lemma U of [contents-high.md](contents-high.md), section 6.1, for arms at infinity and at poles. So the two notes together prove F2 for all critical arms, and the full `ContentsLaw`. contents-high.md is [refereed](../reviews/contents-high-referee.md) too, and repaired. In both notes the repairs have not been reread.
+**Status.** Everything below is proved on paper, given (U) and theorems that are already in Lean. (U) is Lemma U of [contents-high.md](contents-high.md), section 6.1, for arms at infinity and at poles. So the two notes together prove F2 for all critical arms, and the full `ContentsLaw`. contents-high.md is [refereed](../reviews/contents-high-referee.md) too, and repaired. Both are in Lean now. Only section 7 (the first order of $m$) is not.
 
 ## 1. The theorem
 
@@ -306,6 +306,5 @@ Row 3 there is only for the short route to the limit of $\rho_k$ and is not need
 
 ## 13. What is open
 
-- *(U).* It is proved for the cells that are used, and that proof is refereed, but its repairs have not been reread. F2, section 7 and Lemma 7 depend on (U), and so does the continuity at $3/2$.
-- *Second reading.* The proof in sections 3 and 5 to 8 was restructured after the report, and no second agent has read the new version.
-- *Lean.* The proofs are in the files `Critical*.lean` in `lean/TameBins`. The theorems of the project that it uses are cited by their statements.
+- *Lean.* Section 7, the first order of $m$ at index $3/2$, is not in Lean. The rest is, in the files `Critical*.lean` in `lean/TameBins`.
+- *Convergence almost surely* is not proved here.
