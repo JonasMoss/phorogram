@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan. Stages 0, 1, 2 and 4 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stages 0, 1, 2, 4 and 5 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
@@ -99,7 +99,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * Concentration over cells. Here the Poisson part of `CountClt` can be used.
 * $m\sim\frac{\sqrt e}2nP(\text{far out})$. Example: $c/(x\log x(\log\log x)^2)$ has $\frac{\sqrt e}2cn/\log n$ bins.
 
-**Stage 5.** There is a newer and shorter plan, [contents-lean.md](contents-lean.md). It covers the case $p=\frac32$, $I(f)=\infty$ of stage 9 too. The first plan was: [CT, sections 4 and 7].
+**Stage 5.** Done, in 11,300 lines: `low_contents_law`, `tame_low_law`. It follows a newer and shorter plan, [contents-lean.md](contents-lean.md). It covers the case $p=\frac32$, $I(f)=\infty$ of stage 9 too. The first plan was: [CT, sections 4 and 7].
 
 * The Poisson process with intensity $\lambda dx/x$: windows, $\psi_k(\lambda)$.
 * Uniqueness for almost every $\lambda$ (Lemma 5): analytic chains, and that the zero set of an analytic function of two variables is a null set. I did not find the last fact in Mathlib.

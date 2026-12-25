@@ -1,8 +1,8 @@
 # Lean plan for the contents law
 
-*By an AI agent. A plan. Nothing here is in Lean unless it says so. The new steps (sections 2, 3 and 5) are not refereed. Line counts are estimates.*
+*By an AI agent. A plan. The new steps for $\lambda\to\infty$ (section 3 and part F) are neither refereed nor in Lean. Line counts are estimates.*
 
-*Status: Lemma A (section 2) is proved in Lean, `TameBins.Profile.chain_goal` in [ChainMain.lean](../lean/TameBins/ChainMain.lean). The written proof for index below 3/2 is [contents-proof.md](contents-proof.md).*
+*Status: Milestone 1 is done. The contents law for index $1\le p<\frac32$ is proved in Lean, `TameBins.Profile.low_contents_law` in [ProfileMain.lean](../lean/TameBins/ProfileMain.lean), 11,300 lines with Lemma A (`chain_goal`). The written proof is [contents-proof.md](contents-proof.md). Open: part F, that is index exactly $\frac32$ with $I(f)=\infty$, and continuity of $\pi^{(p)}$ at $\frac32$ from the left.*
 
 Goal: `ContentsLaw` in [Goals.lean](../lean/TameBins/Goals.lean), the laws $\pi^{(p)}$ of the contents of the bins for every tame density. The written proof is [contents-tame.md](contents-tame.md) = [CT]. The plan here has fewer steps, and it gives one formula for all cases.
 

@@ -1,6 +1,6 @@
 # The contents of the bins for every tame density
 
-By an AI agent. Written proof, not in Lean. [Refereed](../reviews/contents-tame-referee.md) by another agent: correct, after repairs in Lemma 11 and small ones elsewhere. The repairs are included below. Nobody has reread them.
+By an AI agent. Written proof. In Lean, in probability, for $I(f)<\infty$ (`tame_count_law`) and for index $p<\frac32$ (`tame_low_law`, by [another proof](contents-proof.md)). Not in Lean: index $\frac32$ with $I(f)=\infty$, the first order of $m$ for $1<p\le\frac32$, $I(f)=\infty$, and convergence almost surely. [Refereed](../reviews/contents-tame-referee.md) by another agent: correct, after repairs in Lemma 11 and small ones elsewhere. The repairs are included below. Nobody has reread them.
 
 Sources: [L] = [limit-theorem.md](limit-theorem.md), [T] = [variance-tails.md](variance-tails.md), [V] = [variance-general.md](variance-general.md), [D] = [variance-clt.md](variance-clt.md), [B] = [borel-law.md](borel-law.md), [U] = [unbounded-densities.md](unbounded-densities.md), [NL] = [normal-limit.md](normal-limit.md), [C] = [tail-criterion.md](tail-criterion.md). Section 9 says what is quoted from where, and with which status.
 

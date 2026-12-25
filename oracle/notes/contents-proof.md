@@ -1,6 +1,6 @@
 # The contents law for index below 3/2: a proof made for Lean
 
-*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: everything except section 3 (the law of large numbers), which the rest takes as a hypothesis.*
+*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. **The theorem is proved in Lean**: `low_contents_law`, and `tame_low_law` for tame densities ([ProfileMain.lean](../lean/TameBins/ProfileMain.lean)), without further hypotheses. The Lean proof takes other routes in places, see the remarks. So it does not check each line of this note, and the repairs have not been read by a referee.*
 
 Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
@@ -184,6 +184,8 @@ The mean of the right side is at most $\eta_1L+2L\sqrt{2\eta_1}$. Sum over $I$ a
 
 *Proof.* By Lemma 5, as $\lambda\to\lambda_0$ the best lists for $\lambda$ and $\lambda_0$ agree for all pairs of points off an event of small probability. Use $Z\le N_I$ and the Cauchy-Schwarz inequality. $\square$
 
+*In Lean:* `error_law_goal` and `many_goal` (`ProfileLln*.lean`), all of this section, both from one event (`Lln.core`). The route differs: guards are checked on unit cells, and far guards by a union bound, so their independence is not needed. The first and the last isolated point of a stretch replace the estimate at the edges. Bad stretches are handled with $N\le aN^2/L+L/(4a)$.
+
 ## 4. The functions $\rho_k$
 
 $L$ is still there. It goes away by applying Proposition 11 to one density with two values of $L$.
@@ -276,4 +278,4 @@ The proof also gives the count: $m(P)\sim\frac{\Phi_*(p)}p\sum_ia_n^{(i)}$ in pr
 
 *In Lean:* `low_of` (`ProfileAssembly*.lean`): `LowContentsLaw` follows from `ProfileGoal` (section 4) and `LawsGoal` (section 5). The case $k=*$ needs no argument of its own, since it is the sum over $k\ge1$.
 
-**Examples and uniqueness.** For $s>1$ the density $f_s(x)=\frac{s-1}{x\log^sx}$, $x>e$, is in the class and has index $s$. So each $p\in(1,\frac32)$ occurs, and the theorem determines the laws $\pi^{(p)}$, $1\le p<\frac32$. *In Lean:* `ex_index`, `ex_law`, `low_law_unique` (`ProfileExample.lean`). `ex_law` takes the theorem as a hypothesis.
+**Examples and uniqueness.** For $s>1$ the density $f_s(x)=\frac{s-1}{x\log^sx}$, $x>e$, is in the class and has index $s$. So each $p\in(1,\frac32)$ occurs, and the theorem determines the laws $\pi^{(p)}$, $1\le p<\frac32$. *In Lean:* `ex_index`, `ex_law`, `low_law_unique` (`ProfileExample.lean`). `low_laws` puts existence and uniqueness together.
