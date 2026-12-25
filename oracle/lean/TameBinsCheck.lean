@@ -330,3 +330,11 @@ numbers. -/
 #print axioms Sure.sure_contents_all
 #print axioms Sure.tame_all_ae
 #print axioms Sure.finite_ae
+#check (Last.gapLaw : GapLaw)
+#check @gapLaw_tame
+#check @logSq_smallGap
+#check @logPole_smallGap
+#print axioms Last.gapLaw
+#print axioms gapLaw_tame
+#print axioms logSq_smallGap
+#print axioms logPole_smallGap

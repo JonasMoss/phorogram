@@ -1,8 +1,8 @@
 # The gap at critical ends with an analytic density
 
-By an AI agent. Status: sections 2 to 8 have full proofs on paper, not reviewed. Sections 9 and 10 are plans. In Lean, the definitions, the statements and the composition are in `GapLastInterface.lean`, and `gapAnalytic_of_parts` is proved there. The parts themselves are not proved in Lean yet.
+By an AI agent. Status: everything here is proved in Lean, without `sorry` and without additional axioms. `gapAnalytic : Agree.GapAnalytic` and `gapLaw : GapLaw` are in `GapLastMain.lean`. The written proofs are complete, but no one else has reviewed them. Section 11 says where the Lean proofs are different.
 
-This note is about `Agree.GapAnalytic`, the last open part of the gap law ([gap-lean.md](gap-lean.md), section 9). It replaces section 4 of [count-gap-heavy-tails.md](../reviews/count-gap-heavy-tails.md) and section 3 of [count-gap-tame-referee.md](../reviews/count-gap-tame-referee.md). What is new here:
+This note is about `Agree.GapAnalytic`, the last part of the gap law ([gap-lean.md](gap-lean.md), section 9). It replaces section 4 of [count-gap-heavy-tails.md](../reviews/count-gap-heavy-tails.md) and section 3 of [count-gap-tame-referee.md](../reviews/count-gap-tame-referee.md). What is new here:
 
 * Exact agreement is needed only once, between one common knot at the base of the arm and one near the tip. What happens in the cells between them does not matter.
 * The central inequality for one bin (Lemma 4) has a proof without cases for $b/a$.
@@ -154,17 +154,29 @@ Here $\bar f$ is the mean of $f$ on $[lx,x]$.
 
 **Theorem 11 (`SureAgree`).** Almost surely the following holds. Let $s,s'$ be best histograms with two common knots $p,q$ (with the same left counts) whose places are observations in $Z$, and let all bins of $s$ and $s'$ between $p$ and $q$ be occupied. Then $s$ and $s'$ are equal between $p$ and $q$.
 
-*Proof.* Almost surely the observations are different, so the left count of a knot at $X_i$ is the number of observations to the left without or with $X_i$. An inner knot that is not at an observation can move a little with the same counts, so there is no force at it. So between two neighbouring knots at observations, $s$ is a stationary list with positive contents, and by Lemma 6 its loss is $L_c$. So the loss of $s$ between $p$ and $q$ is a sum of terms $L_c(X_i,X_j)$ over neighbouring knots at observations. It is a function of the *type* of $s$: the labels $i$ of the knots at observations, whether $X_i$ is counted to the left, and the contents $c$ between them. For each $n$ there are countably many types. The parts of $s$ and $s'$ between $p$ and $q$ have the same loss, since each can replace the other. If they have the same type, they are equal by Lemma 6. Let the types be different.
+In Lean this is `sureAgree_of`, from `ChainLeast` and `ChainDiffer` (`GapLastAgreeNull.lean`, `GapLastAgreeList.lean`, `GapLastAgree.lean`).
 
-*Case 1: $X_l$ is a knot of $s$, but no knot of $s'$, or the other way round.* Fix all other observations. Let $o<X_l<o'$ be the knots of $s$ at observations next to $X_l$. As a function of $x=X_l\in(o,o')$ the loss of the type of $s$ is $L_{c^1}(o,x)+L_{c^2}(x,o')$ plus a constant. The loss of the type of $s'$ is constant. The difference is analytic on $(o,o')$, and it tends to $\infty$ for $x\to o$ by the bounds in Lemma 6. So it has countably many zeros.
+Zeros of an analytic function of one variable are isolated. This is all we need for the null sets, by the following lemma. We need neither Fubini nor analytic functions of several variables.
 
-*Case 2: the knots at observations are at the same places, but the contents of $s$ and $s'$ between two neighbours have different sums.* Take the first such pair $o<X_l$, from the left. $X_l$ is not $q$, as otherwise the count at $q$ would be different. Fix all other observations. The difference of the losses is analytic in $x=X_l$ between the two neighbours, and for $x\to o$ it is $(C^2-C'^2)/(x-o)+O(1)$. So again it has countably many zeros.
+**Lemma 11a (`null_right`).** Let $N\subset\mathbb R^n$ be measurable, and let $e$ be a coordinate vector. Suppose that for each $X\in N$ there is a $u>0$ with $X+te\notin N$ for $0<t<u$. Then $N$ is a null set.
 
-*Case 3: the sums are equal too.* Then the left counts at the knots at observations are equal, so these are common knots. In at least one gap between neighbours $X_i<X_j$ the contents are $c\ne c'$. Both parts are best between common knots, so $L_c(X_i,X_j)=L_{c'}(X_i,X_j)$. By Theorem 10 $L_c-L_{c'}$ is not zero on the connected open set $\{a<b\}$. So its zeros are a null set in the plane (below).
+*Proof.* Let $N_K$ be the set of all $X\in N$ that satisfy this with $u=1/K$. Then $N=\bigcup_KN_K$, and $N_K$ is disjoint from $N_K-te$ for $0<t<1/K$. But $|A\cap(A-te)|\to|A|$ for $t\to0$ and each bounded measurable set $A$. So $|N_K|=0$. $\square$
 
-In each case the set of samples is a null set for each pair of types: in cases 1 and 2 by Fubini in $X_l$, whose law has a density, and in case 3 since $(X_i,X_j)$ has a density. $\square$
+*Proof of the theorem.* Almost surely the observations are different. An inner knot that is not at an observation can move a little with the same counts, so there is no force at it (`force_zero`). So between two neighbouring knots at observations, $s$ is a stationary list with positive contents, and by Lemma 6 its loss is $L_c$. Write the part of $s$ between $p$ and $q$ as a sequence of *steps* $(c,j)$: the contents $c$ up to the next knot at an observation, and the label $j$ of this observation. This is the *type* of the part. Together with the first knot it gives the places and the left counts of all knots at observations. The loss of the part is the sum of $L_c(X_i,X_j)$ over its steps. For each $n$ there are countably many types.
 
-*The null set in case 3.* Let $F=L_c-L_{c'}$ on $\{a<b\}\subset Z^2$. For fixed $b$ the function $F(\cdot,b)$ is zero, or it has countably many zeros. Let $B$ be the set of all $b$ for which it is zero. If $B$ is countable, the zeros of $F$ are a null set by Fubini. If $B$ is not countable, it contains an accumulation point $b_0$ of $B$. For each $a<b_0$ in $Z$ the analytic function $F(a,\cdot)$ on $\{b>a\}$ is zero at points of $B$ that accumulate at $b_0$, so it is zero. So $F(a,b)=0$ for $a<\min(b_0,b)$, and for fixed $b$ then for all $a<b$. This is false. So only one variable at a time is needed.
+The parts of $s$ and $s'$ are both best between $p$ and $q$, so they have the same loss. We show that they are equal by induction on the number of steps. Let the first steps be $(c,j)$ and $(c',j')$, both from $p=X_i$. For samples outside of countably many null sets there are only the following cases.
+
+*Case 1: $X_j<X_{j'}$, or the other way round.* Then $X_j$ is not $q$, and $s$ has a next step $(d,m)$. Move $x=X_j$ and fix all other observations. The loss of the type of $s$ is $L_c(X_i,x)+L_d(x,X_m)$ plus a constant, and the loss of the type of $s'$ is constant. The difference is analytic in $x\in(X_i,X_m)$, and it tends to $\infty$ for $x\to X_i$ by the bounds in Lemma 6. So it is not zero everywhere, its zeros are isolated, and by Lemma 11a this case is a null set (`null_jump`).
+
+*Case 2: $j=j'$, but $\sum c\ne\sum c'$.* Again $X_j$ is not $q$, as otherwise the counts at $q$ would be different, and both lists have a next step. The difference of the losses is analytic in $x=X_j$, and for $x\to X_i$ it is $(C^2-C'^2)/(x-X_i)+o(1/(x-X_i))$ with the sums $C\ne C'$. So again this is a null set (`null_sum`).
+
+*Case 3: $j=j'$ and $\sum c=\sum c'$, but $c\ne c'$.* Now the first steps end at a common knot. Both are best between common knots, so $L_c(X_i,X_j)=L_{c'}(X_i,X_j)$. This is a null set by Theorem 10 and Lemma 11b (`null_pair`).
+
+*Case 4: the first steps are equal.* Then the lists are equal on this step by Lemma 6. The rest of both lists is best between $X_j$ and $q$, and the induction applies. $\square$
+
+**Lemma 11b (`null_two`).** Let $F$ be analytic on $\{(a,b)\in Z^2:a<b\}$ and not zero everywhere, and let $i\ne j$. Then the samples with $X_i<X_j$ in $Z$ and $F(X_i,X_j)=0$ are a null set.
+
+*Proof.* Let $B$ be the set of all $b\in Z$ with $F(\cdot,b)=0$ on $\{a<b\}$. If $X_j\notin B$, the zeros of $F(\cdot,X_j)$ are isolated. Move $X_i$, and use Lemma 11a. For $X_j\in B$ we move $X_j$. It is enough that no point $b_0\in B$ is a limit of points of $B$ from the right. Suppose that it is one. For each $a<b_0$ in $Z$ the function $F(a,\cdot)$ on $\{b>a\}$ is zero at points of $B$ that tend to $b_0$, so it is zero. So $F(a,b)=0$ for $a<\min(b_0,b)$, and for fixed $b$ then for all $a<b$, which is false. $\square$
 
 ## 7. Empty bins and infinite bins
 
@@ -182,40 +194,86 @@ Infinite bins have the loss 0 and lie beyond the last knot. We never compare two
 
 *Proof.* Move to the coordinate $t$. Let the arm begin at $c\in Z$. Take three disjoint windows in $Z$ on the other side of $c$. By `BaseKnot` each has a common knot at an observation, with probability $\to1$. By `TipKnot`, with probability at least $1-\delta/3$ for large $n$, there are two common knots at observations in the arm, the first of them with at most $\frac\delta3\sqrt n$ observations beyond it. The counts at the first and the last of the three knots in the windows are different, and so are the counts at the two knots near the tip. By section 7 all bins between the base and the tip are occupied, and by Theorem 11 all best histograms are equal there. Beyond the knot at the tip there are at most as many occupied bins as observations. So in the arm the numbers of bins differ by at most $\frac\delta3\sqrt n+1$ (the 1 is only for a simple lemma on unions). $\square$
 
-## 9. Knots near the tip (plan)
+## 9. Knots near the tip
 
-`TipKnot`: with probability at least $1-\delta$ for large $n$, all best histograms have two common knots at observations $X_i,X_j$, counted to the left, with $X_j$ beyond $X_i$ and at most $\delta\sqrt n$ observations beyond $X_i$.
+**Theorem 13a (`tipKnot : TipKnot`, proved in Lean).** For each $\delta>0$ and all large $n$, with probability at least $1-\delta$, all best histograms have two common knots at observations $X_i,X_j$, counted to the left, with $X_j$ beyond $X_i$ and at most $\delta\sqrt n$ observations beyond $X_i$.
 
-Let $\Psi(x)$ be the integral of $f$ between the end and $x$. As $\psi$ varies slowly, $\psi/\Psi\to0$ at the end. Let $n\Psi(x)=m$. Then $\lambda(x)=n\psi(x)=m\psi(x)/\Psi(x)$. For a fixed $m$ this tends to 0 for $n\to\infty$. So for each $m_1$ and all large $n$ the part of the arm with $n\Psi\le m_1$ has $\lambda\le1$, and it can be divided into about $m_1/M_0$ sparse cells of `Edge.SparseCell`. In a sparse cell the good event is `Edge.Sparse.Good`: one observation in the middle and guards on both sides. By `Edge.sparseKnot` this observation is a knot of all best lists over the cell. By `RunBound` the probability that a run of $u$ cells has no good one is at most $C'e^{-c'\sqrt u}$. Two such runs give the two knots. The rest is the change from the Poisson model to $n$ observations for events of the data in the arm, as in `EdgeError`.
+The files are `GapLastTipPole.lean`, `GapLastTipCells.lean`, `GapLastTipPlace.lean` and `GapLastTip.lean`. As $\delta$ is fixed, it is enough to work where the expected number of observations beyond is a large constant. There $\lambda=n\psi\le1$.
 
-*What is not covered by existing files.* (1) `CellSize` only says that best lists can be changed to have the knot. But the proof of `sparseCell` shows that they have it. This has to be stated. (2) At a pole a best histogram needs a knot between the pole and the cell. `Edge.poleKnot` gives one with $n\Psi$ of the order $\log^2n$. There $\lambda$ need not be bounded. So either the cells are taken where $\lambda\le L$ and $n\Psi\ge C\log^2n$, which is not always possible, or one needs a version of `poleKnot` with a large constant instead of $\log^2n$ and a probability near 1. Its proof should be the same, with fewer events.
+**Sparse places (`pole_place`, `tail_place`).** Let $\Psi(x)$ be the integral of $f$ between the end and $x$, and let $\epsilon>0$. Near the end $|x\psi'|\le\epsilon\psi$, so $|\psi'|\le\epsilon f=\epsilon|\Psi'|$. So $\epsilon\Psi-\psi$ does not fall as $x$ moves away from the end. Its limit at the end is 0, so $\psi\le\epsilon\Psi$ (`pole_small`, `tail_small`). Fix $m$ and take $\epsilon=1/m$. For large $n$ all $x$ with $n\Psi(x)\le m$ are so near the end that $\lambda(x)=n\psi(x)\le\epsilon\,n\Psi(x)\le1$.
 
-## 10. A knot at the base (plan)
+**Two common knots in a row of sparse cells (`two_pinned`).** In a good sparse cell (`Edge.Sparse.Good`) there is one observation in the middle, and there are guards on both sides. By `Edge.sparseKnot` this observation is a knot of all best lists over the cell (`pinned_of_good`). Take an interval $[c,d]$ with $\lambda\le1$, divided into $2N$ cells with the same expected number $M_0$. By `Edge.runBound` the probability that the first $N$ cells have no good one is at most $Ce^{-\kappa\sqrt N}$, and the same holds for the last $N$. The constants do not depend on $n$. So for large $N$ there are two such observations in $[c,d]$, with a probability near 1. The event depends only on the data in the arm, and `Zone.Cut.transfer_event` gives it for $n$ observations, with another constant (`pinned_event`).
 
-`BaseKnot`: if $f$ is curved on $(a,b)$, then with probability $\to1$ there is an observation in $(a,b)$ that is a knot of all best histograms, with the same left count.
+**A knot next to a pole.** A best histogram also needs a knot between the pole and $c$. `Edge.poleKnot` gives one only for $n\Psi$ of the order $\log^2n$, where $\lambda$ need not be bounded. The following version needs only a large constant. Let $V(x)=n\int_0^xf$, also for $x<0$. For $B\ge0$ let `Guard` be the event that for each interval between 0 and a place $x\le b$ the number of observations in it differs from $|V(x)|$ by at most $|V(x)|/32+B$.
 
-By `Gap.common_knots`, almost surely each inner knot with a force is a knot of all best cores. A knot with a force is at an observation. So it is enough that a best core has a knot with a force in $(a,b)$, with probability $\to1$.
+**Lemma 13b (`Guard.knot`).** Let `Guard` hold, and let $V(x/2)>64B$. Then each best histogram with a knot in $(x,b]$ has a knot in $[0,x]$.
 
-*Plan.* Suppose that there is no force at any knot in a fixed closed interval $W\subset(a,b)$. With probability $\to1$ all bins that meet $W$ have at most the length $\eta=n^{-3/10}$. Work with $f$ and $H=c/(nh)$, and let $d=H-\bar f$ in a bin. At a knot $x$
-$$E_r=(d+f(x))^2-(\bar f-f(x))^2 ,$$
-and the same holds for $E_l$. So for neighbouring bins $|(d_-+f(x))^2-(d_++f(x))^2|\le C(h_-^2+h_+^2)$, and if the energy is bounded below, $|d_+-d_-|\le C\eta(h_-+h_+)$. The energy is bounded below on a block of length $\rho=n^{-1/5}$: some bin there has a height of at least half of the least value of $f$, and over one bin the energy changes by at most $2H|f(a)-f(b)|\le Cc/n$. So on such a block $d=d_0+O(\eta\rho)$. The counts between knots in the block are $n\int f+nd_0\cdot\text{length}+O(n\eta\rho^2)$, with $n\eta\rho^2=n^{3/10}$. Take two neighbouring intervals $I_1,I_2$ in the block with the same expected number $\mu\asymp n\rho=n^{4/5}$. Then
-$$|N(I_1)-N(I_2)|\le n^{7/20+o(1)}:$$
-the ends of $I_1,I_2$ are at most $\eta$ away from knots, and this costs at most $n^{7/20+o(1)}$ observations more or less than expected, and $n|d_0|\eta\le n^{3/10+o(1)}$, as $n|d_0|\rho\le n^{2/5+o(1)}$. But $N(I_1)-N(I_2)$ has a standard deviation of the order $n^{2/5}$, and given $N(I_1\cup I_2)=M$ the probability of each value is at most $C/\sqrt M$. So the probability of this event tends to 0.
+*Proof.* Suppose that it has none. Let $r=2q$ be its first knot to the right of $x$, and $p$ the last one to the left of 0. Let $M=V(q)$ and $A=M/q$. Then $q>x/2$, so $M>64B$. As $x^{7/8}f$ falls, $M\ge8nqf(q)$, and $V(r)-V(q)=w\le nqf(q)\le M/8$. Let $k,y,z$ be the numbers of observations in $[p,0)$, $[0,q)$ and $[0,r)$, the last one with the count of the knot at $r$. The guards give
+$$y\ge\tfrac{31}{32}M-B\ge\tfrac{61}{64}M,\qquad z\le\tfrac{33}{32}(M+w)+B .$$
 
-*A shorter way?* On a window inside $(a,b)$ all best cores agree with probability $\to1$ (`Gap.agree_window`). So it is enough to look at one of them. This does not exclude that this best core has no force in the window. Theorem 11 itself cannot be used with a common knot $p$ that is not an observation: $p$ then depends on the data on the other side of $p$, and to replace $p$ by the last knot at an observation one needs analyticity as far as there. So some lower bound for the noise is needed, and I see no way around it. The argument above uses it only once, in one block.
+*No $p$.* If $r$ is the first knot and the domain is bounded to the left, the left count of $r$ is 0, but $z>0$. If the domain is not bounded, a new knot at 0 adds the bin $[0,r)$ with $n^2$ times the loss $z(z-2(M+w))/r<0$. Both are false.
+
+*One cut.* Let $p=-s$. A bin with the count $c$, the length $h$ and the expected number $v$ has $n^2$ times the loss $c(c-2v)/h$. Put $H=c/h$ and $e=H-2v/h$. If the bin is cut into two parts, the loss times $n^2$ falls by (`cut_gain`)
+$$\frac{h_1h_2}{h_1+h_2}\,(H_1-H_2)(e_2-e_1).$$
+So it is enough to find a cut with $H_1>H_2$ and $e_1<e_2$, or with both the other way round (`one_cut`). Let $L=-V(p)$.
+
+*Case 1: $k+y\ge\frac A3(s+q)$.* Cut at $q$. Then $H_1\ge A/3$. On the right $z-y\le\frac{33}{32}\cdot\frac98M-\frac{31}{32}M+2B<\frac M3$, so $H_2<A/3$, and $z\ge y$ gives $e_2\ge-2w/q\ge-\frac A4$. The guards give $k+y\le\frac{33}{32}(L+M)+2B$, so $2(L+M)-(k+y)\ge\frac78(k+y)-\frac M{24}$. With $s+q>q$ this gives $e_1\le-\frac78H_1+\frac M{24(s+q)}<-\frac7{24}A+\frac A{24}=-\frac A4\le e_2$.
+
+*Case 2: $k+y<\frac A3(s+q)$.* Cut at $0$. From $y\ge\frac{61}{64}Aq$ we get $k<\frac A3s-\frac{119}{192}Aq$, so $H_1<\frac A3$. But $H_2=\frac z{2q}\ge\frac{61}{128}A>\frac A3$. For the other factor, $z-2(M+w)\le-\frac{31}{32}(M+w)+B\le-\frac{61}{64}M$, so $e_2\le-\frac{61}{128}A$. The guards give $L\le\frac{32}{31}(k+B)$, so $2L-k\le\frac98k+\frac M{24}$. With the bound for $k$ this is less than $\frac38As$. So $e_1>-\frac38A>e_2$. $\square$
+
+*The probability of the guards (`guard_event`).* In the Poisson model `Edge.lineBound` bounds the probability that the guards fail on one side of 0 by $4e^{-B/32}$. The law of $f$ gives $(-\infty,0)$ and $[0,b]$ each a probability less than 1. So `Zone.Cut.transfer_event` can be used on each side separately, with a constant $C$ that does not depend on $B$. For a large $B$ the guards hold for $n$ observations with a probability near 1.
+
+*Proof of Theorem 13a.* By `Gap.shared_likely` all best histograms have a common knot $\tau$ in a fixed window of the zone, with probability $\to1$.
+
+*Pole.* Choose $B$ for the guards, then $N$, and put $W=2NM_0$ and $m=2(64B+1)+W$. For large $n$ let $V(c)=2(64B+1)$ and $V(d)=m$. Then $\lambda\le1$ on $[c,d]$, $d<\tau$, and $V(c/2)\ge\frac89V(c)>64B$. By Lemma 13b each best histogram has a knot in $[0,c]$. Its part between this knot and $\tau$ is a best list (`part_some`), so it has the two knots in $[c,d]$. $X_i$ is the one farther from the pole.
+
+*Tail.* Let $n\Psi(d)=1$ and $n\Psi(c)=m=W+1$. For large $n$, $\lambda\le1$ on $[c,d]$ and $\tau<c$. The part of a best histogram beyond $\tau$ is a best list without a last knot (`part_none`), so it has the two knots. $X_i$ is the one nearer to the base.
+
+In both cases all observations beyond $X_i$ are in $[c,d]$ or beyond it, where the expected number is $m$. By Markov's inequality (`few_event`) their number is at most $\delta\sqrt n$, except with probability $m/(\delta\sqrt n)\to0$. Each of the at most four events fails with probability at most $\delta/4$. $\square$
+
+## 10. A knot at the base
+
+**Theorem 14 (`BaseKnot`).** If $f$ is curved on $(a,b)$, then with probability $\to1$ some observation in $(a,b)$ is a knot of all best histograms, with the same left count.
+
+*Proof.* A knot of a best histogram with a force, at a place where $f$ is continuous, is at an observation, as otherwise it could move to both sides with the same count (`obs_of_force`). Almost surely it is a knot of all best histograms (`Gap.common_knots`). So we show that with probability $\to1$ a best histogram has a knot with a force in $(a,b)$. Suppose that there is none. Work with $f$ and $H=c/(nh)$.
+
+*One bin.* On a compact window let $f\ge\gamma>0$ and $|f'|,|f''|\le C$. A bin $[x,y]$ of length $h$ has a height $H$ and a mean $m$ of $f$. Let $E_x=H^2-2Hm+2Hf(x)$ and $E_y$ be its energies, $u=\sqrt{E_x}$ and $v=\sqrt{E_y}$. Then $v^2-u^2=2H(f(y)-f(x))$ and
+$$\Bigl(\frac{u+v}2\Bigr)^2+\Bigl(\frac{v-u}2\Bigr)^2=H^2-2H\tau,\qquad\tau=m-\frac{f(x)+f(y)}2=O(h^2).$$
+If $u\ge\gamma/2$ or $v\ge\gamma/2$, and $h$ is small, then $v-u=O(h)$. So $H=\frac{u+v}2+O(h^2)$ and
+$$v-u=\frac{2H}{u+v}(f(y)-f(x))=f(y)-f(x)+O(h^3).$$
+
+*The row.* Without a force the energies of neighbouring bins are equal at their common knot. So $\sqrt E-f$ changes by $O(h^3)$ in each bin. Let all bins have lengths at most $\eta$. If one bin has $H\ge m-\gamma/8$, then by induction to both sides $\sqrt E-f=g+O(\eta^2)$ at all knots of the window, with one number $g$, and $H-m=g+O(\eta^2)$ in all bins. There is such a bin if the total count in the window is not much too small. Let $W(x)$ be the number of observations to the left of $x$ minus $n\int_{-\infty}^xf$, with the count of the knot if $x$ is a knot. Then for all knots $x<y$ in the window
+$$W(y)-W(x)=ng\,(y-x)+O(n\eta^2).$$
+
+*The noise.* Take $t_1<t_2<t_3$ in the window with equal distances. With probability $\to1$
+
+* all bins there have lengths at most $\eta=n^{-3/10}$, so there are knots $k_i\in(t_i,t_i+\eta)$,
+* $(W(x)-W(t_i))^2\le K\max\bigl(K,n\,|\int_{t_i}^xf|\bigr)$ for all $x$, with $K=1536\log n$ (`Edge.Pole.calm_three`).
+
+So $W(k_i)-W(t_i)$ is at most $n^{7/20+o(1)}$ and $W(t_3)-W(t_1)$ at most $n^{1/2+o(1)}$. Hence $ng$ is at most $n^{1/2+o(1)}$ and $ng\eta$ at most $n^{1/5+o(1)}$. As $(k_3-k_2)-(k_2-k_1)=O(\eta)$,
+$$W(t_1)-2W(t_2)+W(t_3)=O(n^{2/5}).$$
+But the left side is a sum of $n$ independent centred bounded variables with the same law, which are not constant. By the central limit theorem the probability that it is at most $\varepsilon\sqrt n$ in size has a $\limsup$ that tends to 0 with $\varepsilon$. $\square$
+
+*Remark.* On a window inside $(a,b)$ all best histograms agree with probability $\to1$ (`Gap.agree_window`), so it is enough to look at one of them. This does not exclude that it has no force in the window. Theorem 11 itself cannot be used with a common knot $p$ that is not an observation, since $p$ then depends on the data on its other side. So I see no way without some lower bound for the noise.
 
 ## 11. Statements and length
 
 All statements are in `GapLastInterface.lean`, in the namespace `TameBins.Last`.
 
-| statement | sections | guess, lines |
-|---|---|---|
-| `NearEnd` | 1 | 150 |
-| `ChainLeast` | 2, 3 | 700 |
-| `ChainDiffer` | 4, 5 | 250 |
-| `SureAgree` | 6 | 430 |
-| `NoEmpty` | 7 | 60 |
-| `TipKnot` | 9 | 200 |
-| `BaseKnot` | 10 | 250 |
+| statement | sections | files | lines |
+|---|---|---|---|
+| `NearEnd` | 1 | `GapLastNear` | 397 |
+| `ChainLeast` | 2, 3 | `GapLastChainIneq`, `Bin`, `Move`, `Tools`, `Root`, `GapLastChain`, `Best`, `Least` | 1923 |
+| `ChainDiffer` | 4, 5 | `GapLastDifferLimit`, `GapLastDiffer`, `GapLastDifferMain` | 870 |
+| `SureAgree` | 6 | `GapLastAgreeNull`, `GapLastAgreeList`, `GapLastAgree` | 803 |
+| `NoEmpty` | 7 | `GapLastEmpty` | 90 |
+| `TipKnot` | 9 | `GapLastTipPole`, `TipCells`, `TipPlace`, `GapLastTip` | 1078 |
+| `BaseKnot` | 10 | `GapBase*` | 1313 |
 
-**Numerical checks.** The recursion of Lemma 3 against difference quotients: for tails and poles, five knots, relative errors below $10^{-19}$. The claims $\dot a>0$ and $s\ge\Phi$ of Lemma 4 for $1/(x\log^Ax)$ and the same poles, $A$ from 1.05 to 5: 2533 bins at tails and 2453 at poles, no violation. The bound $G\ge W/32$, with the better coefficients of the proof, on $10^6$ random points: no violation. The limit in Lemma 8 for five lists of contents and two values of $l$: agreement to six digits or more.
+**Where Lean is different.**
+
+* *Section 3, larger energies (`dom_up`).* Lean needs no limit of chains. Let $(x(t),E(t))$ be the state at the right end of a bin, and $a$ the left end at the start. Then $E(t)-E_r(a,x(t))$ is 0 at the start, and it can cross zero only upwards by Lemma 4. So it stays positive, and there is a left end for each larger $t$, to the right of $a$.
+* *Section 3, the least loss (`best`).* Lean needs no compactness. The proof is by induction on the contents. Let $V(z)$ be the least loss from $z$ to $b$ with the other contents, and $e(z)$ the energy of its chain at $z$. Then $V'=e$, so the loss with the first inner knot at $z$ has the derivative $e(z)-E_r(a,z)$. This is negative near $a$ and positive near $b$, and as above it crosses zero only upwards. So there is one chain, and it has the least loss.
+* *Section 5.* Lean takes $l=u/(u+C)$ for each $u>0$, so $G_c=G_{c'}$ holds on $(0,\infty)$ from the start.
+
+**Numerical checks.** The recursion of Lemma 3 against difference quotients: for tails and poles, five knots, relative errors of about $10^{-20}$, and $10^{-9}$ to $10^{-15}$ in runs with fewer steps of bisection. The claims $\dot a>0$ and $s\ge\Phi$ of Lemma 4 for $1/(x\log^Ax)$ and the same poles, $A$ from 1.05 to 5: 2533 bins at tails and 2453 at poles, no violation. The bound $G\ge W/32$, with the better coefficients of the proof, on $10^6$ random points: no violation. The limit in Lemma 8 for five lists of contents and two values of $l$: agreement to six digits or more.

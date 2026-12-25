@@ -64,3 +64,4 @@ public import TameBins.NormalLimitAll
 public import TameBins.NormalAudit
 public import TameBins.GapEdgeMain
 public import TameBins.SureFinite
+public import TameBins.GapAll
