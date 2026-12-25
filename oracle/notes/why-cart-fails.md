@@ -1,10 +1,12 @@
 # Why trees fail when they choose cuts from the data
 
-*By an AI agent. Proofs on paper, not refereed, and nothing in it is in Lean. No human has checked it. It uses no earlier draft, except where the statement for samples says so.*
+*By an AI agent. Proofs on paper. Another agent refereed the theorem and found it correct, and the repairs that it asked for are made below. Nothing here is in Lean, and no human has checked it. The proof of the theorem uses no earlier draft, except where the statement for samples says so.*
 
 **In words.** Greedy splitting with known $f$ cuts where signal minus noise is largest. More possible cuts give it more places where the noise is *small*. A tree that sees only the data cuts where signal plus noise is largest *in size*. In a short bin there is little signal, so it cuts where the noise is largest, and more possible cuts give it more extreme noise. The largest of the noise over $M$ random cuts, squared, grows like $\log\log M$. Every pruning has to pay for it: either it keeps such a cut and pays the noise, or it removes the cut and keeps a long bin. So the loss tends to infinity with $M$, even if the pruning knows $f$ and the noise. Greedy splitting with known $f$ has a loss that is bounded for all $M$.
 
-Nothing here needs a limiting constant or its period in $\log l$. The bounds hold for every length.
+The theorem needs no limiting constant and no period in $\log l$. (a) holds for every $l\ge10(\log\log M)^{1/3}$ and (b) for every $l\ge1$, with constants that do not depend on $l$.
+
+**What it does not explain.** The loss tends to infinity because cuts may come close to the ends of a bin. If cuts are allowed only at fractions in $[\eta,1-\eta]$, the largest $|Z|$ is finite and the best pruning has a bounded loss ([grow-and-prune.md](grow-and-prune.md), section 1). In simulations it still loses to equal bins: 0.89 to 0.92 for cuts in the middle half. For that, and for ordinary $M$, there is no proof.
 
 ## The theorem
 
@@ -23,15 +25,17 @@ This is true even if the pruning is the best one for the path. The bound also ho
 
 (b) the greedy tree has $E[\text{cost}]\le C\,l$. This holds for all $M\ge2$ and $l\ge1$, and for all cuts without a least length.
 
-So $C_M^{\rm prune}\to\infty$ as $M\to\infty$. In particular growing by the largest gain and pruning, however it is done, is in the end worse than equal bins of the best width (0.825) and than the taut string (0.664).
+So $C_M^{\rm prune}\to\infty$ as $M\to\infty$, where the constant exists by Theorem 2 of [grow-and-prune.md](grow-and-prune.md). In particular growing by the largest gain and pruning, however it is done, is in the end worse than equal bins of the best width (0.825) and than the taut string (0.664).
 
-**Corollary (samples).** Let $f\in H^1[0,1]$, $m_n=n^{1/3}$, $J=\int(f|f'|)^{2/3}>0$. Start from equal bins of width between $\frac A{2m_n}$ and $\frac A{m_n}$, with $M$ candidates in each bin. For every $K$ there is $M_K$, and for $M\ge M_K$ and $A$ large $\liminf_n n^{2/3}E\,L\ge KJ$ for every pruning of the data tree. For the greedy tree, for every $M\ge2$, $\limsup_nn^{2/3}E\,L\le C'J$ for $A$ large, with an absolute constant $C'$.
+**Corollary (samples).** Let $f\in H^1[0,1]$, $m_n=n^{1/3}$, $J=\int(f|f'|)^{2/3}>0$. Start from equal bins of width between $\frac A{2m_n}$ and $\frac A{m_n}$, with $M$ candidates in each bin. For every $K$ there is $M_K$ such that for all $M\ge M_K$ there is $A_0(f,M,K)$ with $\liminf_n n^{2/3}E\,L\ge KJ$ for all $A\ge A_0$ and every pruning of the data tree. There is an absolute constant $C'$ such that for all $M\ge2$ there is $A_1(f,M)$ with $\limsup_nn^{2/3}E\,L\le C'J$ for the greedy tree and all $A\ge A_1$.
 
-*Proof.* The first part is Theorem 7(b) of [grow-and-prune.md](grow-and-prune.md), a draft, with (a). The second is Theorem B of [the note on samples](random-candidates-samples.md) with (b). $\square$
+*Proof.* For the first part we use only that the cost of the best pruning in a starting bin converges in law, which is the first half of the proof of Theorem 7(b) of [grow-and-prune.md](grow-and-prune.md), a draft. Put $g=(f|f'|)^{2/3}$ and $\lambda=(f/f'^2)^{1/3}$. By Fatou's lemma and (a)
+$$\liminf_n n^{2/3}E\,L\ \ge\ \int_{ff'\ne0}g\inf_{a\in[A/2,A]}V_M(a/\lambda)\,dx\ \ge\ c(\log\log M)^{2/3}\int g\,1\Bigl\{\frac A{2\lambda}\ge10(\log\log M)^{1/3}\Bigr\}dx ,$$
+and the last integral tends to $J$ as $A\to\infty$. The second is Theorem B of [the note on samples](random-candidates-samples.md) with (b). $\square$
 
 ## A look at the selection
 
-The first bins of length at most 2 (and at least $\frac14$) in trees on $[0,32]$, all cuts on a mesh. Mean of $Z^2$ at the cut chosen in them, standard errors at most 0.12. *Fresh* is a new path on a bin of the same length. [Code](../sim/cart/selection.cpp).
+The first bins of length at most 2 (and at least $\frac14$) in trees on $[0,32]$, all cuts on a mesh. Mean of $Z^2$ at the cut chosen in them, standard errors at most 0.12. *Fresh* is a new path on a bin of the same length as in the data tree. The last column averages over the bins that greedy splitting does cut. [Code](../sim/cart/selection.cpp).
 
 | mesh | data tree | fresh path | greedy, known $f$ |
 |:--|--:|--:|--:|
@@ -42,7 +46,7 @@ The first bins of length at most 2 (and at least $\frac14$) in trees on $[0,32]$
 | $1/4096$ | 7.29 | 6.09 | 0.01 |
 | $1/16384$ | 8.03 | 6.34 | 0.01 |
 
-A cut at random has mean 1. The bins of the data tree are not calmer than fresh ones, which is the point where the proof needs care.
+A cut at random has mean 1. On the coarsest mesh the bins of the data tree are a little calmer than fresh ones, and from $1/256$ on they are noisier. That is the point where the proof needs care. The table illustrates it and tests no step.
 
 ## Proof of (a)
 
@@ -66,7 +70,7 @@ Let $I$ be a visited bin of length $r>\Lambda$, not $\mathcal O$, and let there 
 $$|Z|\ge(0.216-0.047-0.080)\,r^{3/2}\ge0.08\,\Lambda^{3/2}=0.01\,m .$$
 So $x$ is good in cases 1 and 3.
 
-With $M$ candidates there may be none with $pq\ge\frac3{16}$, with probability at most $2^{-M}$ at each bin, independent of $W$ and of the past. For case 1 the bin is one of the first $K_0=150$ visited bins with length in $(\Lambda,40\Lambda]$, since all earlier cuts there were balanced and each of them shortens the bin by a factor at most $\frac{39}{40}$. So this costs $150\cdot2^{-M}$. For case 3 the piece around $x$ has length at most $\Lambda$ with probability at most $2\Lambda/r$, given the bin and the cut. The mean number of visited bins with length in $[b,2b)$ is at most $CM$: with probability at least $\frac12$ all candidates have $\min(p,q)\ge\frac1{4M}$, so $\log r$ falls by at least $c/M$ in the mean at each cut, whichever is chosen. The sum over dyadic $b\ge40\Lambda$ is at most $CM2^{-M}$.
+With $M$ candidates there may be none with $pq\ge\frac3{16}$, with probability at most $2^{-M}$ at each bin, independent of $W$ and of the past. For case 1 the bin is one of the first $K_0=150$ visited bins with length in $(\Lambda,40\Lambda]$, since all earlier cuts there were balanced and each of them shortens the bin by a factor at most $\frac{39}{40}$. So this costs $150\cdot2^{-M}$. For case 3 the piece around $x$ has length at most $\Lambda$ with probability at most $2\Lambda/r$, given the bin and the cut. The mean number of visited bins with length in $[b,2b)$ is at most $CM$: with probability at least $\frac12$ all candidates have $\min(p,q)\ge\frac1{4M}$, and then $x$ is in the larger piece with probability at least $\frac12$, whichever cut is chosen, so that $\log r$ falls by between $\frac1{4M}$ and $\log2$. So the fall, truncated at 1, has mean at least $\frac1{16M}$ at each visit, and over the visits to $[b,2b)$ the truncated falls add up to at most $1+\log2$. The sum over dyadic $b\ge40\Lambda$ is at most $CM2^{-M}$.
 
 **Step 3. Case 2, reduction to one point of the path.** Let $A$ be the bin with the balanced cut $\alpha$, and $I_1$ the piece around $x$. One end of $I_1$ is $\alpha$. Suppose that $x$ is not good. The chosen cut in $I_1$ has $|Z|<\sqrt{c_0}\,m$ and $\sqrt a\le\frac14\Lambda^{3/2}=\frac m{32}$. It has the largest $|\sqrt a-Z|$. So **every** allowed cut in $I_1$ has
 $$|Z|\le2\cdot\tfrac m{32}+\tfrac m{100}<\tfrac m8 .\tag{1}$$
@@ -76,10 +80,10 @@ The path is calm near $\alpha$ at all scales. For a fixed point this is very unl
 $$\sigma\bigl(W(\beta)-W(\alpha)\bigr)\le\kappa|\beta-\alpha|\quad\text{for all allowed cuts }\beta\text{ of }A\text{ with }|\beta-\alpha|\le h_1:=\kappa^{-2}.\tag{2}$$
 So $\alpha$ is nearly a local maximum of $\sigma W$, **from both sides**.
 
-*From cuts to all points.* Let $\eta=(\log M)^3/M$ and $y=(\log M)^3M^{-1/2}$. Up to probability $M^{-5}$, $|W(s)-W(t)|\le y$ for all $|s-t|\le2\eta$ within $100\Lambda$ of $x$. With $M$ candidates, given the bin and $\alpha$, each cell of length $\eta$ within $h_1$ of $\alpha$ contains one of the other candidates of $A$, and in $I_1$ one of the candidates of $I_1$, up to probability $Me^{-c(\log M)^3/\Lambda}\le M^{-10}$. With all cuts this is trivial. (The cuts are at least $\delta=1/M\le\eta$ away from the ends.) So (1) and (2) give, for large $M$, with $h_0=M^{-1/2}$ and $\tau=\pm1$ the side of $I_1$,
+*From cuts to all points.* Let $\eta=(\log M)^3/M$ and $y=(\log M)^3M^{-1/2}$. Up to probability $M^{-5}$, $|W(s)-W(t)|\le y$ for all $|s-t|\le2\eta$ within $100\Lambda$ of $x$. Fix a grid of cells of length $\eta$. With $M$ candidates, those of $A_k$, one of the first 150 visited bins in $(\Lambda,40\Lambda]$, are independent and uniform given $A_k$ and $W$. So every cell inside $A_k$ contains one, up to probability $C\frac\Lambda\eta e^{-c(\log M)^3/\Lambda}\le M^{-10}$. The same holds for $I_1$ given $I_1$ and $W$. If $\alpha$ is the only one in its cell, use that the increment over the cell is at most $y$. With all cuts this is trivial. (The cuts are at least $\delta=1/M\le\eta$ away from the ends.) So (1) and (2) give, for large $M$, with $h_0=M^{-1/2}$ and $\tau=\pm1$ the side of $I_1$,
 $$\sigma\bigl(W(\alpha\pm h)-W(\alpha)\bigr)\le\kappa h+2y\quad(0\le h\le h_1),\tag{3}$$
 $$\bigl|W(\alpha+\tau h)-W(\alpha)\bigr|\le\tfrac38m\sqrt h\quad(h_0\le h\le h_1).\tag{4}$$
-In (4) the slope of the chord of $I_1$ adds at most $\kappa h\le\sqrt h$. Let $\mathcal G(\alpha)$ be the event (3) and (4) with some $\sigma,\tau$. It depends on $W$ near $\alpha$ only, and not on the bins.
+We use (3) and (4) up to $2h_1$, which changes nothing in the proof. In (4) the slope of the chord of $I_1$ is at most $\mathrm{osc}_A/|I_1|\le\frac{r^2}{50}\cdot\frac{40}r\le32\Lambda\le\kappa$, since $|I_1|\ge\frac r{40}$. So it adds at most $\kappa h\le2\sqrt h$. Let $\mathcal G(\alpha)$ be the event (3) and (4) with some $\sigma,\tau$. It depends on $W$ near $\alpha$ only, and not on the bins.
 
 **Step 4. Counting.** The bin $A$ is one of the first 150 visited bins in $(\Lambda,40\Lambda]$. Fix the index $k$ and let $A_k$ be this bin. It depends on $W$ and on earlier candidates.
 
@@ -107,7 +111,7 @@ Let $j$ be the allowed cut nearest the middle, with $\beta=pq$ there. It has the
 $$V(\hat\jmath)\le V(j)\le\frac{\mathrm{osc}_I^2}{r\beta},\qquad B(\hat\jmath)\ge B(j)-V(j),$$
 and if it stops, $B(j)\le V(j)$. **Only the noise at one cut matters, and the place of this cut was not chosen by looking at $W$.**
 
-Going on lowers the cost, so for a bound we may stop earlier. Stop at bins with $r<1$, with bias at most $\frac{r}{12}$. For $r\ge1$ and $\Pr(\beta\le t)\le(4t)^M\le(4t)^2$ when $4t\le1$:
+With all cuts the tree may be infinite. Its cost is then the limit over the depth, which exists since each cut lowers the cost. A best cut exists whenever a cut helps, since $\limsup(a-Z^2)\le0$ at the ends. Going on lowers the cost, so for a bound we may stop earlier. Stop at bins with $r<1$, with bias at most $\frac{r}{12}$. For $r\ge1$ and $\Pr(\beta\le t)\le(4t)^M\le(4t)^2$ when $4t\le1$:
 
 * *It stops.* Then $\frac{r^3\beta}4\le\frac{\mathrm{osc}^2}{r\beta}$, so $\beta\le2\,\mathrm{osc}/r^2$. This has probability at most $64\,\mathrm{osc}^2/r^4$ given $W$ and the past, and costs $\frac{r^3}{12}$. The mean is at most $C\,\mathrm{osc}^2/r$.
 * *$\beta\ge\frac3{16}$ and $B(\hat\jmath)<\frac12B(j)$.* Then $B(j)\le2V(j)$ and the whole bias is at most $CV(j)\le C\,\mathrm{osc}^2/r$. Stop here.
@@ -120,9 +124,9 @@ For all cuts $\beta=\frac14$ always. $\square$
 
 ## Remarks
 
-* **Where the difference comes from.** In (b) the noise at the chosen cut is at most that at the middle, in (a) it is at least about the maximum. This is one sign in the criterion: $a-Z^2$ against $(\sqrt a-Z)^2$, the square of what the data show.
-* **Constants.** The proof gives $c$ of order $10^{-6}$ and an $M_0$ that is far beyond any real number of cuts. It explains the direction and the reason, not the size. In [simulations](../sim/cart/README.md) the best pruning, $f$ known, has 0.87, 0.95 and 1.03 for $M=4$, 16 and 64, and 1.10 to 1.64 for all cuts when the mesh goes from $\frac1{16}$ to $\frac1{1024}$. In between $(\log\log M)^{2/3}$ grows by a factor $1.5$ for the meshes, and so does the simulated cost.
+* **Where the difference comes from.** In (b) the noise at the chosen cut is at most that at the middle, in (a) it is at least about the maximum. The criterion has $-Z^2$ in one case, $a-Z^2$, and $+Z^2$ in the other, $(\sqrt a-Z)^2=a-2\sqrt aZ+Z^2$.
+* **Constants.** The proof gives $c$ of order $10^{-6}$ and an $M_0$ that is far beyond any real number of cuts. It explains the direction and the reason, not the size. In [simulations](../sim/cart/README.md) the best pruning, $f$ known, has 0.87, 0.95 and 1.03 for $M=4$, 16 and 64, and 1.10 to 1.64 for all cuts when the mesh goes from $\frac1{16}$ to $\frac1{1024}$. For the meshes $(\log\log M)^{2/3}$ grows by a factor $1.5$, and so does the simulated cost. For $M=4$ to 64 it grows by $2.7$ and the simulated cost by $1.2$. So these sizes say nothing about the power.
 * **The power is probably right.** Pruning at the first length below $C'(\log\log M)^{1/3}$ should cost at most $C''(\log\log M)^{2/3}$ per length: longer bins have enough signal to be cut near the middle. That needs a proof that the ends of the bins are not unusually *noisy* points either. The same counting should give it for bins up to powers of $\log M$, but for longer ones the slope in (2) has to be bounded better. I have not written it out.
-* **The taut string escapes.** It cuts at the lowest point of $T$, not of $T$ divided by $\sqrt{r\,pq}$, and does not favour the ends of a bin.
+* **Why the taut string may escape (not a proof).** It cuts at the lowest point of $T$, not of $T$ divided by $\sqrt{r\,pq}$, and does not favour the ends of a bin.
 
 **Not proved.** The upper bound of order $(\log\log M)^{2/3}$. The lower bound for samples from one bin, or with $M$ or the least bin size depending on $n$ in a given way. That $C_M^{\rm prune}>0.825$ for any ordinary $M$.
