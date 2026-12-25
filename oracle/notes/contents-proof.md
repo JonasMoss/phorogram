@@ -1,6 +1,6 @@
 # The contents law for index below 3/2: a proof made for Lean
 
-*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: sections 1, 2 and 6. Nothing else here is in Lean unless it says so.*
+*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: everything except section 3 (the law of large numbers), which the rest takes as a hypothesis.*
 
 Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
@@ -227,6 +227,8 @@ $$
 **Lemma 16.** $0<\Phi_*(p)<\infty$, $\sum_{k\ge1}\pi_k^{(p)}=1$, and $p\mapsto\pi_k^{(p)}$ is continuous on $[1,\frac32)$.
 
 *Proof.* Near 0 use $\rho\le1$ and $\frac1p<1$. Near $\infty$ use Lemma 14 and $\frac13+\frac1p>1$. Continuity for $p>1$ by dominated convergence. Let $p\downarrow1$. $\int_1^\infty\rho_*s^{-1/p}ds$ stays bounded. For small $\delta$ and $\kappa$ cut $(0,\delta)$ into the intervals $[(1-\kappa)^{j+1}\delta,(1-\kappa)^j\delta]$. On each of them $s^{-1/p}/w(s)$ is constant up to a factor $1+O(\kappa)$. So by Lemma 15 $\int_0^\delta\rho_ks^{-1/p}ds=\bigl(\frac{\sqrt e}2q_k+O(\kappa)+o_\delta(1)\bigr)\int_0^\delta s^{-1/p}ds$, and the last integral tends to $\infty$ as $p\downarrow1$. So $\pi_k^{(p)}\to q_k$. $\square$
+
+*In Lean:* `profile_of` (`ProfileRho*.lean`, section 4) and `laws_goal` (`ProfileLaws*.lean`, section 5). In the examples $n$ times the mass to the right of a place is a constant times $\lambda_n^{1-1/s}$, exactly. So the comparison with means over $\lambda$ is an equation for each $n$. Near $p=1$ the clean statement is $(1-\frac1p)\,\Phi_k(p)\to\frac{\sqrt e}2q_k$.
 
 ## 6. The ends
 
