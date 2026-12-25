@@ -1,6 +1,6 @@
 # Main theorems, one page
 
-*Draft by an AI agent. It proposes what the project is about. Every theorem below is proved in Lean on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
+*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 6 and 8 are proved in Lean on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. In 7 the first statement is a written and refereed proof, and the rest is in Lean. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
 
 **Setting.** $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$. $f$ may have zeros and flat pieces. A histogram has the height $N_I/(n|I|)$ on each bin $I$. Its loss is $L(H)=\int(H-f)^2$. The **oracle** knows $f$, sees the sample and may put the bin edges anywhere. $L_*$ is its loss, an infimum over all partitions. $C\approx0.22$ and $\kappa\approx0.52$ are universal constants (values from simulation).
 
@@ -48,7 +48,32 @@ So a rule can match the oracle's risk for each $f$, but not uniformly over an op
 
 Here $m$ is the least or the greatest number of occupied bins among histograms with loss arbitrarily close to $L_*$. The mean depends on $f$, the variance does not, to first order. (`count_clt_analytic`; `count_clt_peak` has a wider class)
 
-On paper, not in Lean: one statement for all bounded densities definable in a fixed o-minimal expansion of the real field, on all three kinds of interval. If $f$ is constant on some intervals, the least count still has a normal limit, with $v\,P\{f'(X)\ne0\}$ in place of $v$. The greatest count gets an independent Rayleigh term for each such interval. See [normal-limit.md](normal-limit.md).
+On paper, not in Lean: one statement for all bounded densities definable in a fixed o-minimal expansion of the real field, on all three kinds of interval. If $f$ is constant on some intervals, the least count still has a normal limit, with $v\,P\{f'(X)\ne0\}$ in place of $v$. The greatest count gets an independent Rayleigh term for each such interval, the same as in 7. See [normal-limit.md](normal-limit.md).
+
+## 7. How ambiguous the number of bins is
+
+Several histograms can have the same least loss. $m^-\le m^+$ are the least and the greatest number of occupied bins among them.
+
+> **To first order only flat parts make the number ambiguous.** Let $f$ be bounded and tame, with $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
+> $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k,\qquad R_k\text{ independent standard Rayleigh}.$$
+
+*Tame* means definable in a fixed o-minimal expansion of the real field. All densities in common use are tame, on the line, the half-line or an interval. (On paper, [count-gap.md](count-gap.md).)
+
+Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins on its two sides are occupied and have equal height. Such an edge can be left out.
+
+> **At most one free cut per turning point.** Let $f$ be continuous on $(0,1)$ with $r$ turning points. Almost surely every best histogram has at most $r$ free cuts, for every $n$.
+
+So a monotone density has none, and a Beta density has at most one unless it is uniform. The reason is a balance: at a free cut $f$ has the same mean over the two bins, for every density $f$. (`at_most_one_free_cut_per_turning_point`, `beta_at_most_one_free_cut`, `balance`)
+
+> **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
+
+(`wiggle_law_eq_uniform`, `exists_density_large_gap`, [free-cuts.md](free-cuts.md), [notched-density.md](notched-density.md))
+
+## 8. Histograms from trees
+
+> **Every finite menu of cuts costs a fixed percentage, and every new cut lowers it.** A tree histogram starts from $[0,1]$ and cuts recursively at fractions from a finite set $S$. Let the logarithms of the fractions and of their complements generate a dense group. Then the best tree for the sample has $n^{2/3}\,\mathbb EL\to C_S\int(f|f'|)^{2/3}$ with $C_S>C$, the same for all $f$. If $S\subsetneq T$, then $C_T<C_S$.
+
+Cutting at the middle only is the exception: there the scaled risk goes up and down forever for every linear density that is not uniform. One cross-validated spline from the same sample has the risk of the tree oracle for every menu. (`pattern_limit`, `strict_constant`, `linear_no_limit`, `tree_rule`) One page with numbers: [tree-histograms.md](tree-histograms.md).
 
 ## The half-line and the line
 
@@ -66,10 +91,12 @@ Weaker than on $[0,1]$: convergence in mean or in probability, not almost surely
 * **2:** the rule with few steps and the rule with the oracle's count are different. Two rules that do not fit the histogram to a first estimate have the oracle's constant too, for every $f\in H^1[0,1]$: the [penalized rule](penalized-sharp.md) (`penalized_sharp`), and the [residual rule](../INTRINSIC-LEAN.md#the-rule-without-a-budget), which compares each histogram with its own lines (`residual_sharp`).
 * **4:** the sharp constant for arbitrary sets of edges, and more than order $n^{1/3}$ of them.
 * **6:** general $f\in H^1[0,1]$.
+* **7:** the bound on free cuts does not exclude that two *different* histograms tie. For strictly monotone $f$ it is open whether that can have positive probability. If not, then $m^-=m^+$ almost surely for every $n$. Also open: does $\Pr(m^+\ne m^-)$ tend to $0$ for tame $f$ without flat parts?
+* **Jumps:** a rule computed from the sample with the oracle's constant if $f$ has jumps.
 * The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).
 
 ## What the paper is about
 
 * **Core:** theorems 1 to 3 on all three kinds of interval, with the Borel law as part of theorem 1.
 * **Practice:** estimators without a first estimate, the rule in linear time, the choice of grid, and what greedy and look-ahead searches do.
-* **Role not decided:** theorem 4 on edges fixed before the data. Theorems 5 and 6 are shorter sections or supplements.
+* **Role not decided:** theorem 4 on edges fixed before the data. Theorems 5 to 7 are shorter sections or supplements. Theorem 8 could be a paper of its own.

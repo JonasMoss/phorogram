@@ -38,7 +38,7 @@ The [recursive split dictionary results](notes/recursive-phase.md) include the G
 
 ## Research and replication
 
-The [main theorems](notes/main-theorems.md) are on one page (draft). Next come the [research tiers](notes/tiers.md) for the main claims and what
+The [main theorems](notes/main-theorems.md) are on one page (draft), with the tame, free cut and tree results. Next come the [research tiers](notes/tiers.md) for the main claims and what
 remains to prove. The [oracle handoff](notes/handoff.md) tracks work in progress.
 
 Start with the [theorem overview](notes/theorems.md), [count law](notes/count-law.md)

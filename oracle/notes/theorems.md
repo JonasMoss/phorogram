@@ -1,6 +1,6 @@
-# Target theorems for the oracle bin count
+# Theorems on the oracle bin count, in detail
 
-One page of statements with their conditions and status. Proofs are in the linked notes.
+The inventory of statements with their conditions and status. Proofs are in the linked notes. The main results on one page are in [main-theorems.md](main-theorems.md).
 
 **Status words.** *Lean*: checked by Lean. *Refereed*: written proof, checked by a separate agent.
 *Written*: a proof exists, nobody else has checked it. *Target*: not yet proved in this form.
@@ -58,7 +58,7 @@ Without the slope condition $I(f)<\infty$ is necessary but not sufficient (stair
 * *Last row of the table.* Theorem 1 of [tail-criterion.md](tail-criterion.md) gives the order $\int\min\{nf,(nf)^{2/3}x^{-1/3}\}dx$, up to constant factors and $O(n^{2/3})$. Strict monotonicity gives it for $m^-$ too. With $y=\log x$ and $f=1/(xL(y))$ the two terms meet where $yL_0(y)\asymp n$, $L=yL_0$, at $y=Y$. Beyond it there are $n\Pr(\log X>Y)\asymp n/\log_{k-1}Y\asymp n/\log_{k-1}n$ observations. Below it the integral is $O(Y)=o(n/\log_{k-1}n)$. The report has a second proof, which repeats the argument for $n/\log n$.
 * *Remark.* $\int_r^{2r}(f|f'|)^{1/3}\ge c^{1/3}\int_r^{2r}f^{2/3}x^{-1/3}dx\ge c'(rf(2r))^{2/3}$. So $I(f)<\infty$ gives $\sum_jw_j^{2/3}<\infty$, which is (T). If $I(f)=\infty$ use Theorem 2.
 
-*Status.* [**Refereed**](../reviews/main-referee.md): Theorems 1 and 2, the table and the remark are correct, given the refereed results they use. The wording follows its repairs. In [Lean](../lean/H1Counts/Final.lean): for **every** non-uniform $f\in H^1[0,1]$, zeros allowed, there are $c,C>0$ with $cn^{2/3}\le\mathbb Em^-\le\mathbb Em^+\le Cn^{2/3}$ for large $n$ and $\Pr(m^-\ge cn^{2/3})\to1$. The constants depend on $f$. The sharp constant $\kappa I(f)$ is in [Lean](../lean/SharpCount/SharpCountMain.lean) too (`oracle_sharp_count`). The upper bound holds for every $n$ and for the uniform density too. The law of the contents is in Lean for $f=1/2+x$.
+*Status.* [**Refereed**](../reviews/main-referee.md): Theorems 1 and 2, the table and the remark are correct, given the refereed results they use. The wording follows its repairs. In [Lean](../lean/H1Counts/Final.lean): for **every** non-uniform $f\in H^1[0,1]$, zeros allowed, there are $c,C>0$ with $cn^{2/3}\le\mathbb Em^-\le\mathbb Em^+\le Cn^{2/3}$ for large $n$ and $\Pr(m^-\ge cn^{2/3})\to1$. The constants depend on $f$. The sharp constant $\kappa I(f)$ is in [Lean](../lean/SharpCount/SharpCountMain.lean) too (`oracle_sharp_count`). The upper bound holds for every $n$ and for the uniform density too. Both limits of Theorem 1, the count and the contents, are in Lean almost surely for every nonuniform $f\in H^1[0,1]$ ([AlmostSure](../lean/AlmostSure/FinalMain.lean): `oracle_count_ae`, `oracle_contents_ae`), and in probability on $\mathbb R$ and $[0,\infty)$ under the conditions of the theorem ([LineCount](../lean/LineCount.lean): `line_count_law`, `half_law`).
 Also in [Lean](../lean/TailCounts/Examples.lean): for $f\propto1/(s\log^ps)$, $p>1$, some $c>0$ gives $\Pr(m^-\ge cn^{1/p})\to1$, and the same with $n/\log n$ for $f\propto1/(s\log s(\log\log s)^2)$. So every exponent in $(\frac23,1)$ occurs as a **lower** bound, on the whole line and with unrestricted knots. [No universal rate](../lean/RateLadder/Sublinear.lean) is in Lean too: for every $r_n>0$ with $r_n/n\to0$ one $f$, smooth, symmetric, decreasing on $x>0$ and in $H^1(\mathbb R)$, has $\Pr(m^-\ge Mr_n)\to1$ for every $M$ and $\mathbb Em^-/r_n\to\infty$. So is the [ladder](../lean/RateLadder/Ladder.lean): for every $k\ge1$ an explicit density of the same kind with at least $cn/\log_kn$ bins, $\log_k$ the $k$-fold logarithm. The **matching upper bounds** are in [Lean](../lean/LineUpper/TwoSided.lean) as well: $n^{1/p}$ for $1<p<\frac32$, $n/\log n$ and $n/\log_kn$ are the exact orders of $m^-$ and $m^+$. So is [$\mathbb Em^+=o(n)$](../lean/LineUpper/Sublinear.lean) for every $f\in H^1(\mathbb R)$. The row $p=\frac32$ is not in Lean.
 Order $n^{2/3}$ on the line in [Lean](../lean/LineUpper/Order.lean): the lower bound for **every** $f\in H^1(\mathbb R)$. The upper bound for bounded support, for the normal, the Cauchy and $1/(s\log^ps)$ with $p>\frac32$, and whenever $\mathbb E|X|^\delta<\infty$ and $|f'|\le L|x|^{a-1}f$ in the tails with $0\le a<2\delta$. With monotone tails and a moment alone, as in Theorem 1, the sharp count and the Borel law are in [Lean](../lean/LineCount/Main.lean) too, on $\mathbb R$ and on $[0,\infty)$, in probability (`line_count_law`, `half_law`). Measurability of the counts on the line is not proved, so upper bounds there are for upper integrals and lower bounds for lower integrals. For every $f\in H^1(\mathbb R)$, $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'(X)\ne0\}$, refereed. The matching upper bound and the normal limit (section C) need more than $H^1$ in the present proof.
 
@@ -106,6 +106,8 @@ So (T) is needed only for the upper bound and the limit. In particular $I(f)=\in
 | Limit in $L^1$ | bounded interval, piecewise $C^1$, $\inf f>0$ | Refereed, repairs reread | [mean-constant.md](mean-constant.md) |
 | Limit in $L^1$ | $C^1$ near almost every point with $f\lvert f'\rvert>0$ | Refereed, given the line above | general-densities.md, section 9 |
 | Limit almost surely and in $L^1$ | $H^1$ on a bounded interval | [Refereed](../reviews/almost-sure-referee.md) | [count-almost-sure.md](count-almost-sure.md) |
+| Limit almost surely | $H^1[0,1]$ | Lean | [AlmostSure](../lean/AlmostSure/FinalMain.lean) |
+| Limit in probability | $H^1(\mathbb R)$ or $H^1[0,\infty)$, monotone far out, $\mathbb E\lvert X\rvert^\delta<\infty$ | Lean | [LineCount](../lean/LineCount.lean) |
 | **Theorem A as stated**, in every $L^p$ | none | [**Refereed**](../reviews/limit-referee-a.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
 
 ## B. Bin contents
@@ -116,6 +118,8 @@ $e^{-k}k^{k-1}/k!$, in total variation and almost surely, uniformly over the min
 | Part | Extra condition now | Status | Source |
 |---|---|---|---|
 | Linear density | | **Lean** | [BorelCounts](../lean/BorelCounts/TotalVariation.lean), [written proof](borel-law.md) |
+| Every nonuniform $f\in H^1[0,1]$, almost surely | none | **Lean** | [AlmostSure](../lean/AlmostSure/FinalMain.lean) |
+| $H^1(\mathbb R)$ or $H^1[0,\infty)$, in probability | monotone far out, $\mathbb E\lvert X\rvert^\delta<\infty$ | **Lean** | [LineCount](../lean/LineCount.lean) |
 | General | strict monotonicity as above | Refereed | general-densities.md, section 8 |
 | **Theorem B as stated**, and almost surely | none | [**Refereed**](../reviews/limit-referee-b.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
 
@@ -135,7 +139,7 @@ Let $H_g$ minimize $\int(H-g)^2$ for a pilot $g\in L^2$ computed from the same s
 * If $\int\sqrt f=\infty$, some such $b$, with $nb^3\to\infty$ as slowly as one likes, gives $m^-/n^{2/3}\to\infty$ in probability.
 * At $b=(K/n)^{1/3}$, $K\ge1$ fixed, the order is at most $n^{2/3}$ if $\int\sqrt f<\infty$, and larger if $\int\sqrt f=\infty$.
 
-*Status.* **Refereed** ([A](../reviews/one-rule-referee-a.md), [B](../reviews/one-rule-referee-b.md)), repairs reread: [one-rule.md](one-rule.md). In Lean: the risk in mean for every $f\in H^1(\mathbb R)$ (`line_cv_rule` in [KernelCv](../lean/KernelCv.lean)). The rest is not in Lean for this pilot. No rate: for rough $f$ the approach is very slow. The bullets below give more detail for fixed bandwidths.
+*Status.* **Refereed** ([A](../reviews/one-rule-referee-a.md), [B](../reviews/one-rule-referee-b.md)), repairs reread: [one-rule.md](one-rule.md). In Lean: the risk in mean for every $f\in H^1(\mathbb R)$ (`line_cv_rule` in [KernelCv](../lean/KernelCv.lean)). The rest is not in Lean for this pilot. For the histogram fitted to the cross-validated linear spline all three limits are in Lean, almost surely, for every nonuniform $f\in H^1[0,1]$ (`data_driven_ae` in [SplineSure](../lean/SplineSure.lean)). No rate: for rough $f$ the approach is very slow. The bullets below give more detail for fixed bandwidths.
 
 
 **Theorem F (one formula for the bin count of the pilot fit).** Let $I$ be $[0,1]$, $[0,\infty)$ or $\mathbb R$, and $f\in H^1(I)$ a density, eventually monotone at each infinite end. Let $g_b$ be the Gaussian kernel estimate, reflected at the finite ends of $I$, with deterministic $b\to0$, $b\ge n^{-1+\delta}$ for some $\delta>0$ (and $b\le n^{-\delta}$ if $f$ is uniform). Let $m$ be the number of occupied bins of any fit on a partition of $I$ whose loss $\int_I(H-g_b)^2$ is within $o(n^{-7/3})$ of the infimum, all real knots allowed. (For the uniform density: within $o(\min\{n^{-7/3},(nb)^{-7/2}\})$.)
@@ -152,7 +156,7 @@ For bounded $nb^3$, and for the uniform density, two things are known beyond thi
 *Status.* **Refereed**: [limit-law.md](limit-law.md), reports [C](../reviews/limit-law-referee-C.md), [D](../reviews/limit-law-referee-D.md), [F](../reviews/limit-law-referee-F.md) for $[0,1]$ and $nb^3\to K$, [E](../reviews/limit-law-referee-E.md), [G](../reviews/limit-law-referee-G.md) for the rest. Repairs are made. The half-line (section 11) and the collected statement were read in report [I](../reviews/limit-law-referee-I.md). Its repairs are made and were not reread. Not in Lean. The two scales in the tube lemmas are treated in [tube-scaling.md](tube-scaling.md).
 
 * **Risk.** For every sample $\sqrt{L(H_g)}\le\sqrt{L_*}+2\|g-f\|_2$. So $\mathbb E\|g-f\|_2^2=o(n^{-2/3})$ gives the sharp constant of the oracle risk. For $f\in H^s(\mathbb R)$, $s>1$, a Gaussian kernel estimate with bandwidth $n^{-1/3}\log(en)$ does this. On $[0,1]$ it must be reflected at both ends, otherwise a nonzero end value ruins the rate.
-  [**Refereed**](../reviews/main-referee.md): correct ([paper draft](../note/histograms.tex), [compact](note-pilot.md), [whole line](whole-line-pilot.md)). No moments are needed. The step from pilot to oracle is in [Lean](../lean/TailCounts/Attain.lean). The rate of the Gaussian pilot is in [Lean](../lean/KernelPilot/Bandwidth.lean) as well, for $f'\in L^2$ with $\|f'(\cdot+h)-f'\|_2\le A|h|^a$, $0<a\le1$. This contains $H^{1+a}$, [in Lean](../lean/KernelPilot/Fourier.lean) with the condition $\int|\xi|^{2a}|\widehat{f'}|^2<\infty$. So for one rule that uses only the data, and every density in $H^s(\mathbb R)$, $1<s\le2$, the oracle limit is the only assumption left in Lean. By the report (issue 9, one reader so far) the bandwidth may also be data-driven, if it is kept in a slowly growing range around $n^{-1/3}\log(en)$.
+  [**Refereed**](../reviews/main-referee.md): correct ([paper draft](../note/histograms.tex), [compact](note-pilot.md), [whole line](whole-line-pilot.md)). No moments are needed. The step from pilot to oracle is in [Lean](../lean/TailCounts/Attain.lean). The rate of the Gaussian pilot is in [Lean](../lean/KernelPilot/Bandwidth.lean) as well, for $f'\in L^2$ with $\|f'(\cdot+h)-f'\|_2\le A|h|^a$, $0<a\le1$. This contains $H^{1+a}$, [in Lean](../lean/KernelPilot/Fourier.lean) with the condition $\int|\xi|^{2a}|\widehat{f'}|^2<\infty$. So for one rule that uses only the data, and every density in $H^s(\mathbb R)$, $1<s\le2$, the sharp constant is in Lean (`gauss_pilot_sharp` in [PilotRule](../lean/LineRisk/PilotRule.lean)). By the report (issue 9, one reader so far) the bandwidth may also be data-driven, if it is kept in a slowly growing range around $n^{-1/3}\log(en)$.
 * **Count and contents on $[0,1]$.** Let $f\in H^1[0,1]$, not uniform, and let $g$ be the Gaussian kernel estimate, reflected at both ends, with deterministic bandwidth $b\to0$, $nb^3\to\infty$. Then almost surely $m^\pm(H_g)/n^{2/3}\to\kappa I(f)$ and the contents follow the Borel law. No $s>1$ is needed. What counts is that $g'$ is close to $f'$ in $L^2$.
   **Refereed** ([A](../reviews/attainment-referee-a.md) for the general theorem, [B](../reviews/attainment-referee-b.md) for kernels): correct, repairs reread ([attainment.md](attainment.md)).
 * **All at once.** For $f\in H^s[0,1]$, $s>1$, not uniform, and $b=n^{-1/3}\log(en)$ the rule has the risk constant, the count and the contents of the oracle. **Refereed**, same reports.
@@ -177,6 +181,9 @@ The density does not enter. The centering is $\mathbb Em$, not $\kappa I(f)n^{2/
 | The same, with regular heavy tails | (C) except in tails or one-sided poles with $a\le\lvert xf'\rvert/f\le b$, where no summability is needed | Refereed ([A](../reviews/variance-tails-referee-a.md), [B](../reviews/variance-tails-referee-b.md)), repairs reread | [variance-tails.md](variance-tails.md) |
 | Lower half: $\liminf\operatorname{Var}m^\pm/n\ge v\,P\{f'\ne0\}$ | $f$ differentiable almost everywhere on $\{f>0\}$, for example every $f\in H^1(\mathbb R)$ or $H^1[0,1]$. No tail condition | [Refereed](../reviews/variance-h1-referee.md), repairs reread | [variance-h1.md](variance-h1.md), Theorem 1 |
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ a.e. and condition (R) there, for example $f'$ Lipschitz with $\lvert\{\lvert f'\rvert\le s\}\rvert=O(s^a)$, $a>\frac12$ | [Refereed](../reviews/variance-h1-referee.md), repairs reread | [variance-h1.md](variance-h1.md) |
+| Theorem C on $[0,1]$ | $f>0$ analytic and not uniform, or $f>0$ twice differentiable with $f''\ne0$ where $f'=0$ | Lean, `count_clt_analytic`, `count_clt_smooth` | [clt-lean.md](clt-lean.md) |
+| Theorem C on $[0,1]$ | bounded, finitely many convex or concave pieces, constant on no interval | [Refereed](../reviews/variance-all-referee.md) | [variance-all.md](variance-all.md) |
+| Bounded tame densities on an interval, a half-line or the line, flat pieces allowed | definable in an o-minimal expansion of the real field. $P\{f'(X)\ne0\}$ scales $v$, and each flat piece adds a Rayleigh term to $m^+$ | [Refereed](../reviews/normal-limit-referee.md), repairs reread | [normal-limit.md](normal-limit.md) |
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ almost everywhere, nothing else | **Open**, expected true | obstacle in section 9 there |
 | Theorem C for every density under (T) | | **Target**. Open already for smooth staircases | |
 
@@ -186,6 +193,16 @@ Here partitions are of the interval that carries $f$, with knots at its ends. If
 with $\mathbb Em^+\sim\sqrt{\pi n/2}$ and $\operatorname{Var}m^+\sim(2-\pi/2)n$.
 
 Status: the bound, the law and both asymptotic formulas are in Lean, the moments for $k\ge2$ are written ([step-counts.md](step-counts.md)).
+
+### The gap $m^+-m^-$
+
+| Density | Result | Status | Source |
+|---|---|---|---|
+| Bounded, tame, $\mathbb E\lvert X\rvert^\delta<\infty$ | $(m^+-m^-)/\sqrt n\Rightarrow\sum_k\sqrt{p_k}R_k$, one Rayleigh term for each flat piece of probability $p_k$ | [Refereed](../reviews/count-gap-referee.md), repairs not reread | [count-gap.md](count-gap.md) |
+| Continuous on $(0,1)$ with $r$ turning points | at most $r$ free cuts, almost surely for every $n$ | Lean | [free-cuts.md](free-cuts.md) |
+| $1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$ | $(m^-,m^+)$ has the law of the uniform density | Lean | same |
+| One $f\le3$ that equals a positive constant on no interval | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean | [notched-density.md](notched-density.md) |
+| One continuous $f$ that is constant on no interval | $(m^+-m^-)/\sqrt n\to\infty$ in probability along a sequence of $n$ | Written, by a referee | [free-cuts.md](free-cuts.md), Theorem 8 |
 
 ## E. Why a tail condition is needed
 
