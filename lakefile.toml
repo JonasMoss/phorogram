@@ -291,3 +291,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "OneCount"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "JumpRisk"
+srcDir = "oracle/lean"
