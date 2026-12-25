@@ -1,6 +1,6 @@
 # The contents law for index below 3/2: a proof made for Lean
 
-*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: Proposition 3, section 2 and section 6. Nothing else here is in Lean unless it says so.*
+*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: sections 1, 2 and 6. Nothing else here is in Lean unless it says so.*
 
 Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
@@ -78,6 +78,8 @@ The second is larger than the first if $\eta(2W+g+4B_0)<g$. ($W+2B_0\ge0$, so th
 *Proof.* Given the number of points, they have a density, so Proposition 3 holds for all pairs at once, almost surely. For one $\lambda_0$ the least $\kappa_0$ over all pairs is positive almost surely and measurable. So there is $\kappa$ with $\Pr(\kappa_0<2\kappa)\le\eta$. If $\lambda$ is close to $\lambda_0$, then $e^{y/\lambda}$ is $\kappa$-close to $e^{y/\lambda_0}$ on $[0,L]$. So the claim holds with this $\kappa$ for $\lambda$ in a neighbourhood of $\lambda_0$. Finitely many of these cover $[\varepsilon,M]$. Take the least $\kappa$. $\square$
 
 *Remark.* One event for all $\lambda$ at once is impossible: the best list changes with $\lambda$, and where it changes there is a tie.
+
+*In Lean:* `local_goal`, `meas_goal`, `stable_of` (`ProfileStable*.lean`) and `stretch_goal` (independent stretches, `ProfileStretch.lean`). There the points and $S$ move at the same time. So Lemma 4 is a special case, and the set of points with a given best list is open.
 
 ## 2. Knots after isolated points
 
