@@ -96,13 +96,15 @@ theorem knot_on_curve (h : IsPartition X s)
 
 /-! ## The theorem -/
 
-/-- **One function.** Let `f > 0` be twice continuously differentiable on [0,1]. Then all best
-histograms are the same function, with a probability of at least `1 - C exp(-c n^(1/6))`. -/
-theorem one_histogram : OneHistogram := by
-  intro f f' f'' hf
-  obtain ⟨K, K0, hK⟩ := hf.lower
-  obtain ⟨M, a, u, v, κ, Λ, a0, hw, hτ⟩ :=
-    exists_windows hf (show (0 : ℝ) < 1 / 1000 * K by positivity)
+/-- **One function with short bins.** Let `f` be at least `K`, and `ε ≤ K/1000`. Up to a small
+probability all best histograms are the same function, the bins of all of them have at least the
+height `K/2`, and the integral of `|f'| + |f''|` over each bin is at most `ε`. -/
+theorem one_histogram_bins (hf : Smooth2 f f' f'') {K ε : ℝ} (K0 : 0 < K)
+    (hK : ∀ x ∈ Icc (0 : ℝ) 1, K ≤ f x) (ε0 : 0 < ε) (hε : ε ≤ 1 / 1000 * K) :
+    Small fun n => (sampleLaw f n).real {X | ¬ ((∀ s s', IsOptimal f X s → IsOptimal f X s' →
+      histogram n s = histogram n s') ∧ ∀ u p q v, IsOptimal f X (u ++ p :: q :: v) →
+        K / 2 ≤ height n p q ∧ ∫ x in p.1..q.1, (|f' x| + |f'' x|) ≤ ε)} := by
+  obtain ⟨M, a, u, v, κ, Λ, a0, hw, hτ⟩ := exists_windows hf ε0
   have hP (n : ℕ) : IsProbabilityMeasure (sampleLaw f n) := sampleLaw_prob hf.density n
   have h1 := shared_in_windows hf M hw
   have h2 := small_count (32 / (K * a) + 4) (show 0 < (K * a) ^ 2 / 128 by positivity)
@@ -117,10 +119,6 @@ theorem one_histogram : OneHistogram := by
   by_contra hgood
   simp only [Set.mem_union, not_or] at hgood
   obtain ⟨⟨hX, hsh⟩, hc⟩ := And.intro (not_not.1 hgood.1) (not_not.1 hgood.2)
-  refine hbad fun s s' h h' => funext fun x => ?_
-  by_cases hx : x ∈ Ico (0 : ℝ) 1
-  swap
-  · rw [histogram_outside s h.1.mem_Icc hx, histogram_outside s' h'.1.mem_Icc hx]
   choose! τ t1 t2 using hsh
   have hz := hτ τ t1
   set z := knotPlace M τ with hzdef
@@ -135,16 +133,48 @@ theorem one_histogram : OneHistogram := by
         rw [this]; exact t2 i h s hs
       · obtain rfl : i = M := by omega
         rw [zM, Rigid.below_one hX]; exact (ends_mem hs.1).2
-  obtain ⟨i, hi, i1, i2⟩ := exists_step z M (z0 ▸ hx.1) (zM ▸ hx.2)
-  have p1 := mem i (by omega)
-  have p2 := mem (i + 1) (by omega)
-  have q0 := (h.1.mem_Icc _ (p1 s h)).1
-  have q1 := (h.1.mem_Icc _ (p2 s h)).2
-  refine histogram_eq (P := (z i, below X (z i))) (Q := (z (i + 1), below X (z (i + 1)))) (K := K)
-    hf n0 hA h h' ⟨p1 s h, p1 s' h'⟩ ⟨p2 s h, p2 s' h'⟩
-    ⟨K0, fun y hy => hK y ⟨q0.trans hy.1, hy.2.trans q1⟩, (hz i hi).2⟩ ?_ i1 i2
-  have k : (below X (z i) : ℝ) ≤ upto X (z i) := by
-    exact_mod_cast Finset.card_le_card (Finset.monotone_filter_right _ fun _ _ => le_of_lt)
-  exact (hc _ _ q0 (hz i hi).1 q1).trans (sub_le_sub_left k _)
+  have enough (i : ℕ) (hi : i ≤ M) (q0 : 0 ≤ z i) (q1 : z (i + 1) ≤ 1) :
+      3 / 4 * (n * ∫ x in z i..z (i + 1), f x) ≤
+        (below X (z (i + 1)) : ℝ) - (below X (z i) : ℕ) := by
+    have k : (below X (z i) : ℝ) ≤ upto X (z i) := by
+      exact_mod_cast Finset.card_le_card (Finset.monotone_filter_right _ fun _ _ => le_of_lt)
+    exact (hc _ _ q0 (hz i hi).1 q1).trans (sub_le_sub_left k _)
+  have calm (i : ℕ) (hi : i ≤ M) (q0 : 0 ≤ z i) (q1 : z (i + 1) ≤ 1) :
+      Calm f f' f'' K (z i) (z (i + 1)) :=
+    ⟨K0, fun y hy => hK y ⟨q0.trans hy.1, hy.2.trans q1⟩, (hz i hi).2.trans hε⟩
+  refine hbad ⟨fun s s' h h' => funext fun x => ?_, fun u p q v h => ?_⟩
+  · by_cases hx : x ∈ Ico (0 : ℝ) 1
+    swap
+    · rw [histogram_outside s h.1.mem_Icc hx, histogram_outside s' h'.1.mem_Icc hx]
+    obtain ⟨i, hi, i1, i2⟩ := exists_step z M (z0 ▸ hx.1) (zM ▸ hx.2)
+    have p1 := mem i (by omega)
+    have p2 := mem (i + 1) (by omega)
+    have q0 := (h.1.mem_Icc _ (p1 s h)).1
+    have q1 := (h.1.mem_Icc _ (p2 s h)).2
+    exact histogram_eq (P := (z i, below X (z i))) (Q := (z (i + 1), below X (z (i + 1))))
+      hf n0 hA h h' ⟨p1 s h, p1 s' h'⟩ ⟨p2 s h, p2 s' h'⟩ (calm i hi q0 q1)
+      (enough i hi q0 q1) i1 i2
+  · obtain ⟨b0, b1, b2, -⟩ := h.1.bin
+    obtain ⟨i, hi, i1, i2⟩ := exists_step z M (z0 ▸ b0) (zM ▸ b1.trans_le b2)
+    have p1 := mem i (by omega) _ h
+    have p2 := mem (i + 1) (by omega) _ h
+    have q0 := (h.1.mem_Icc _ p1).1
+    have q1 := (h.1.mem_Icc _ p2).2
+    obtain ⟨k1, k2⟩ := high_bin (P := (z i, below X (z i))) (Q := (z (i + 1), below X (z (i + 1))))
+      hf n0 h p1 p2 (calm i hi q0 q1) (enough i hi q0 q1) i1 i2
+    refine ⟨k1, le_trans ?_ (hz i hi).2⟩
+    refine intervalIntegral.integral_mono_interval i1 b1.le k2
+      (.of_forall fun _ => add_nonneg (abs_nonneg _) (abs_nonneg _)) ?_
+    exact ((hf.cont_deriv.abs.add hf.cont.abs).mono (uIcc_subset_Icc
+      ⟨q0, (i1.trans_lt i2).le.trans q1⟩ ⟨q0.trans (i1.trans_lt i2).le, q1⟩)).intervalIntegrable
+
+/-- **One function.** Let `f > 0` be twice continuously differentiable on [0,1]. Then all best
+histograms are the same function, with a probability of at least `1 - C exp(-c n^(1/6))`. -/
+theorem one_histogram : OneHistogram := by
+  intro f f' f'' hf
+  obtain ⟨K, K0, hK⟩ := hf.lower
+  refine (one_histogram_bins hf K0 hK (by positivity) le_rfl).of_le fun n => ?_
+  have := sampleLaw_prob hf.density n
+  exact measureReal_mono fun X hX h => hX h.1
 
 end OneFunction

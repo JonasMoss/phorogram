@@ -181,6 +181,34 @@ theorem exists_nearest (hP : P ∈ s ∧ P ∈ s') (hQ : Q ∈ s ∧ Q ∈ s') (
   by_contra! h
   exact (hp' z ⟨z1, z2, h⟩).not_gt z3
 
+/-- A bin that starts between two knots `P` and `Q` of a best histogram ends there, and it is high,
+if `f` varies little and there are enough observations. -/
+theorem high_bin {K : ℝ} (hf : Smooth2 f f' f'') (hn : 0 < n)
+    (h : IsOptimal f X (u ++ p :: q :: v)) (hP : P ∈ u ++ p :: q :: v) (hQ : Q ∈ u ++ p :: q :: v)
+    (hC : Calm f f' f'' K P.1 Q.1)
+    (hc : 3 / 4 * (n * ∫ x in P.1..Q.1, f x) ≤ (Q.2 : ℝ) - P.2) (h1 : P.1 ≤ p.1) (h2 : p.1 < Q.1) :
+    K / 2 ≤ height n p q ∧ q.1 ≤ Q.1 := by
+  have hw := List.pairwise_append.1 (Notch.pairwise h.1)
+  have hw' := List.pairwise_cons.1 hw.2.1
+  refine ⟨?_, ?_⟩
+  · obtain ⟨u₀, m₀, v₀, e₀⟩ := Notch.exists_split h.1 hP hQ (h1.trans_lt h2)
+    have hB := highBins_calm hf hn (e₀ ▸ h) hC hc
+    -- the bin of the long part that contains the place of `p`
+    obtain ⟨c, d, v₁, ⟨u₁, hu₁⟩, c1, c2⟩ := exists_bin_lt (isBest_part (e₀ ▸ h)).1.ord h1 h2
+    have e : u ++ p :: q :: v = (u₀ ++ u₁) ++ c :: d :: (v₁ ++ v₀) := by
+      have : u₀ ++ P :: (m₀ ++ Q :: v₀) = u₀ ++ (P :: (m₀ ++ [Q])) ++ v₀ := by simp
+      rw [e₀, this, hu₁]; simp
+    have k := histogram_bin (n := n) (x := p.1) (e ▸ h).1.chain c1 c2
+    rw [← e, histogram_bin h.1.chain le_rfl (hw'.1 q (by simp)).1] at k
+    rw [k]
+    exact hB u₁ c d v₁ hu₁
+  · simp only [List.mem_append, List.mem_cons] at hQ
+    rcases hQ with hQ | rfl | rfl | hQ
+    · exact absurd (hw.2.2 Q hQ p (by simp)).1 h2.le.not_gt
+    · exact absurd h2 (lt_irrefl _)
+    · exact le_rfl
+    · exact ((List.pairwise_cons.1 hw'.2).1 Q hQ).1.le
+
 /-- **One function between two shared knots.** -/
 theorem histogram_eq {K : ℝ} (hf : Smooth2 f f' f'') (hn : 0 < n)
     (hA : ∀ s s', IsOptimal f X s → IsOptimal f X s' →
@@ -194,29 +222,14 @@ theorem histogram_eq {K : ℝ} (hf : Smooth2 f f' f'') (hn : 0 < n)
   -- the bins of a best histogram between `p` and `q` are high
   have high {s : List Knot} (h : IsOptimal f X s) (hP : P ∈ s) (hQ : Q ∈ s) {u m v : List Knot}
       (e : s = u ++ p :: (m ++ q :: v)) : HighBins n (K / 2) (p :: (m ++ [q])) := by
-    obtain ⟨u₀, m₀, v₀, e₀⟩ := Notch.exists_split h.1 hP hQ (h1.trans_lt h2)
-    have hB := highBins_calm hf hn (e₀ ▸ h) hC hc
     intro u' a b v' e'
     have e1 : s = (u ++ u') ++ a :: b :: (v' ++ v) := by
       have : u ++ p :: (m ++ q :: v) = u ++ (p :: (m ++ [q])) ++ v := by simp
       rw [e, this, e']; simp
     have i1 := inside_part (e ▸ h).1 a (by rw [e']; simp)
     have i2 := inside_part (e ▸ h).1 b (by rw [e']; simp)
-    have hlt : a.1 < b.1 := by
-      have := (List.pairwise_append.1 (Notch.pairwise (e1 ▸ h).1)).2.1
-      exact ((List.pairwise_cons.1 this).1 b (by simp)).1
-    -- the bin of the long part that contains the middle of `[a, b]`
-    have ho := (isBest_part (e₀ ▸ h)).1.ord
-    obtain ⟨c, d, v₁, hcd, c1, c2⟩ := exists_bin_lt (x := a.1) ho (a1.trans i1.1)
-      ((hlt.trans_le i2.2).trans_le a4)
-    obtain ⟨u₁, hu₁⟩ := hcd
-    have e2 : s = (u₀ ++ u₁) ++ c :: d :: (v₁ ++ v₀) := by
-      have : u₀ ++ P :: (m₀ ++ Q :: v₀) = u₀ ++ (P :: (m₀ ++ [Q])) ++ v₀ := by simp
-      rw [e₀, this, hu₁]; simp
-    have k := histogram_bin (n := n) (x := a.1) (e2 ▸ h).1.chain c1 c2
-    rw [← e2, e1, histogram_bin (e1 ▸ h).1.chain le_rfl hlt] at k
-    rw [k]
-    exact hB u₁ c d v₁ hu₁
+    exact (high_bin hf hn (e1 ▸ h) (e1 ▸ hP) (e1 ▸ hQ) hC hc (a1.trans i1.1)
+      (((e1 ▸ h).1.bin.2.1.trans_le i2.2).trans_le a4)).1
   obtain ⟨u, m, v, e⟩ := Notch.exists_split h.1 hp.1 hq.1 hpq
   obtain ⟨u', m', v', e'⟩ := Notch.exists_split h'.1 hp.2 hq.2 hpq
   have b₁ := high h hP.1 hQ.1 e

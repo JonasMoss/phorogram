@@ -1,6 +1,6 @@
 # Is the best histogram unique for large $n$?
 
-*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. The report is about an earlier and longer proof of Lemma G. The one here is in Lean. Nobody has checked the repairs of the proof of Theorem 3 a second time. **Theorem 1 is proved in Lean** (`one_histogram` in [OneFunction/Main.lean](../lean/OneFunction/Main.lean)), and so are Lemma G and Theorem 4 (`ramp_unique`). The rest is not, except for the lemmas that are cited from there. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). The report also reads an earlier and longer proof of Theorem 4, with a Lemma H that is not needed any more. **Zeros and tails are treated in [unique-ends.md](unique-ends.md)**, which is stronger than Theorem 3 and section 6 here.*
+*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. The report is about earlier and longer proofs of Lemmas F and G. The ones here are in Lean. Nobody has checked the repairs of the proof of Theorem 3 a second time. **Theorem 1 is proved in Lean** (`one_histogram` in [OneFunction/Main.lean](../lean/OneFunction/Main.lean)), and so are Theorem 2 (`one_list`) and Theorem 4 (`ramp_unique`). Theorem 3 is not. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). The report also reads an earlier and longer proof of Theorem 4, with a Lemma H that is not needed any more. **Zeros and tails are treated in [unique-ends.md](unique-ends.md)**, which is stronger than Theorem 3 and section 6 here.*
 
 **In one sentence.** For a positive $C^2$ density on $[0,1]$ the best histogram is unique as a function, with probability at least $1-Ce^{-cn^{1/6}}$, and if the density has finitely many turning points and is constant on no interval, then also its list of knots is unique, with probability at least $1-Ce^{-cn^{1/6}}$, so that $m^-=m^+$.
 
@@ -54,44 +54,43 @@ Let $a<b$ be neighbours in the list. $W$ grows by at most $\omega:=\frac2MW(1)$ 
 
 ## 4. Free cuts need a histogram without observations at its knots
 
-This step decides the turning points. Two best histograms with the same $H$ differ by free cuts only. Let $R$ be the coarsest one: neighbouring bins of equal height are joined. $H$ is the same, so $R$ is best. A free cut is a place $t$ inside a bin $[l,r]$ of $R$, with $c$ observations in the bin, $j$ of them to the left of $t$, and
+This step decides the turning points. Let $R$ be best. A *free cut* is a place $t$ inside a bin $[l,r]$ of $R$, with $c$ observations in the bin, $j$ of them to the left of $t$, $0<j<c$, and
 $$t=l+q(r-l),\quad q=\tfrac jc,\qquad\varphi(l,r):=F(l+q(r-l))-(1-q)F(l)-qF(r)=0 . \tag{4.1}$$
-The first equation says that the heights are equal. The second says that the means of $f$ are equal. It follows from the split identity [CG, (2.2)], since the loss is the same and the heights are equal.
+The first equation says that the heights are equal. The second says that the means of $f$ are equal. If two best histograms are the same function $H>0$ but not the same list, then a knot of one of them is a free cut of the other one: the heights are the same on both sides of it, the loss does not change if it is added, and the split identity [CG, (2.2)] gives equal means.
 
-> **Lemma F.** Let $f$ be $C^1$ and positive on $[0,1]$. Almost surely the following does not occur: a coarsest best histogram $R$ has a free cut in a bin $B=[l,r]$ that contains exactly one turning point of $f$, with $f$ strictly monotone on both sides of it. And if one goes from $B$ to the left, or to the right, one comes to a knot $v$ of $R$ at an observation. Let $u$ be the first knot at an observation in the other direction, or the end of $[0,1]$. In all bins between $u$ and $v$ let $H>2\operatorname{osc}f$.
+> **Lemma F.** Let $f$ be continuous on $(0,1)$. Almost surely the following does not occur: a best histogram $R$ has a knot at an observation in $(0,1)$, has $H>4\operatorname{osc}f$ in all bins, and has a free cut in a bin that contains exactly one turning point of $f$, with $f$ strictly monotone on both sides of it.
 
-*Proof.* Reflect so that this knot $v=X_k$ is on the right, and let it be the first one there. So $r=v$ is possible. Let $u$ be the first knot to the left of $B$, or at $l$, that is at an observation or at the end $0$. The knots strictly between $u$ and $v$ are $s=(s_1,\dots,s_m)$. They lie in gaps between observations, so they are free, and they are stationary. There are finitely many choices of the counts, of $k$, of the observation at $u$ and of the sides. Fix one of them, and fix all observations except $x=X_k$. I show that only countably many $x$ are possible. The set of bad samples is a projection of a Borel set, so it is measurable, and Fubini's theorem gives the claim.
+*Proof* (Lean: `freePeak_null` in `UniqueKnots/CutFree`). **Two samples.** Let $X_i<X_i'$ for all $i$. Let $R,R'$ be best histograms as above for $X$ and $X'$, with the same counts, the same observations at their knots, and a free cut with the same count in the same bin. Let $z_0<\dots<z_N$ and $z_0'<\dots<z_N'$ be the places of their knots. I show that this is impossible.
 
-*Signs.* Let the turning point be a maximum. By (4.1) $f$ has the mean $\bar f$ on $[l,t]$ and on $[t,r]$. Then
-$$f(t)>\bar f,\qquad f(l)<\bar f,\qquad f(r)<\bar f . \tag{4.2}$$
+*Exchange.* The places $\min(z_i,z_i')$ with the same counts are allowed for $X$, and $\max(z_i,z_i')$ for $X'$. Let $b(l,r)$ be the loss of a bin with the share $c$ of the observations. For $l<l'<r'<r$ let $a,m,d$ be the lengths of $[l,l'],[l',r'],[r',r]$, and let $\alpha,\delta$ be the means of $f$ on the first and the last of them minus the mean on the middle one. Then
+$$b(l,r)+b(l',r')-b(l,r')-b(l',r)=\frac{c\,ad}{a+m+d}\Bigl(\frac{c/m+2\alpha}{a+m}+\frac{c/m+2\delta}{m+d}\Bigr)>0 . \tag{4.2}$$
+So the sum of the two losses does not grow in the exchange, and it falls if $z,z'$ cross in a bin. But both are best. So they do not cross, and $\min(z,z')$ and $\max(z,z')$ are best too.
+
+*All inner knots move strictly to the right.* A knot at an observation does. Let $z_i=z_i'$ be a free knot. It is free in $\min(z,z')$ and $\max(z,z')$ too, so $E(z_i-)=E(z_i+)$ in both. Now $E(z_i-)$ grows strictly with $z_{i-1}$, and $E(z_i+)$ falls strictly with $z_{i+1}$, by the same computation. So $z_{i-1}=z_{i-1}'$ and $z_{i+1}=z_{i+1}'$. In other words, if a knot moves, then its inner neighbours move, and in the same direction, since $z,z'$ do not cross. There is one knot at an observation, so all inner knots move to the right.
+
+*The balance is destroyed.* Let $[l,r]$ and $[l',r']$ be the bins with the free cut. Then $l\le l'$ and $r\le r'$, not both equal, and $\varphi=0$ for both. Let the turning point be a maximum. At a zero of $\varphi$ the mean of $f$ on $[l,t]$ and on $[t,r]$ is the same number $\bar f$, and
+$$f(t)>\bar f,\qquad f(l)<\bar f,\qquad f(r)<\bar f . \tag{4.3}$$
 Indeed one of $[l,t]$, $[t,r]$ does not contain the turning point inside. $f$ is strictly monotone on it and highest at $t$. So $f(t)>\bar f$, and at the other end of this part $f<\bar f$. On the other part $f$ is unimodal with mean $\bar f$ and starts at $t$ with a value above $\bar f$. So it ends below $\bar f$. Hence at a zero of $\varphi$
 $$\partial_l\varphi=(1-q)(f(t)-f(l))>0,\qquad\partial_r\varphi=q(f(t)-f(r))>0 .$$
-For a minimum both are negative.
+So on the straight path from $(l,r)$ to $(l',r')$ $\varphi$ increases at each of its zeros, and cannot be zero at both ends. For a minimum take $-f$.
 
-*The chain.* Let $\Lambda(s;x)$ be the loss between $u$ and $v=x$ with the fixed counts. It is $C^2$ as $f$ is $C^1$. For one bin the mixed derivative in its two ends is $-\frac{E_l+E_r}h$ ([Ties], section 5). Here $E=H^2+2H(f-\bar f)>0$, because $H>2\operatorname{osc}f$. So the Hessian $M$ of $\Lambda$ in $s$ is tridiagonal with negative entries next to the diagonal, and $\partial_x\nabla_s\Lambda=-\beta e_m$ with $\beta>0$. As $R$ is best and $s$ is free, $\nabla_s\Lambda=0$ and $M\ge0$.
+**The null set.** There are finitely many cases: the counts, the observations at the knots, the bin, and the count of the free cut. The set $S$ of the samples of one case contains no two samples with $X_i<X_i'$ for all $i$. So $S$ is a part of the boundary of $\{x:\ x_i\ge y_i\text{ for all }i\text{, for some }y\in S\}$. The boundary of a set that is closed upwards has measure $0$. (In Lean: `IsUpperSet.null_frontier`. $S$ need not be measurable.) $\square$
 
-Consider the map $\Psi(x,s)=(\nabla_s\Lambda,\varphi)$ from $\mathbb R^{1+m}$ to $\mathbb R^{m+1}$. All pairs $(x,s)$ in question are zeros of $\Psi$. I show that its derivative there is injective. Then each of them is isolated among the zeros of $\Psi$, so there are countably many. Let $(\xi,w)$ be in the kernel:
-$$Mw=\xi\beta e_m,\qquad\partial_l\varphi\cdot w_l+\partial_r\varphi\cdot w_r=0 ,$$
-where $w_l$ is the component at $l$, with $w_l=0$ if $l=u$, and $w_r=\xi$ if $r=v$.
+*Remark (local version).* It is enough that $H>4\operatorname{osc}f$ in the bins between two knots $u<v$ of $R$ at observations, with the free cut in one of these bins. Exchange only the knots between them. As $u<u'$ and $v<v'$, the parts outside do not notice it: $\min(u,u')=u$ and $\max(u,u')=u'$, and the same for $v$. The rest of the proof is unchanged. This is used in section 6.
 
-* *$M$ positive definite.* $M$ is an irreducible matrix with nonpositive entries off the diagonal, so all entries of $M^{-1}$ are positive. If $\xi\ne0$, then $w$ and $\xi$ all have the same strict sign, and the second equation fails. So $\xi=0$ and $w=0$.
-* *$M$ singular.* By Perron and Frobenius the kernel is spanned by some $k>0$. Multiply the first equation by $k$: $0=\xi\beta k_m$. So $\xi=0$, $w=\lambda k$, and the second equation gives $\lambda=0$. (At least one of $l,r$ is a variable. Otherwise $m=0$, and then $\partial_r\varphi\,\xi=0$ already gives $\xi=0$.) $\square$
+**In words.** If all observations move to the right, all knots move to the right. This moves both ends of the bin, and both raise $\varphi$. So the balance is destroyed at once. *Symmetry of $f$ does not matter.* It helps only if the whole histogram has no knot at an observation. This is the case of the simulations: for $n=2,4,8$ the numbers $0.44$, $0.10$, $0.03$ for $6x(1-x)$ come from histograms in which all knots are free.
 
-**In words.** If the observation $v$ moves to the right, all free knots between $u$ and $v$ move to the right. This moves both ends of $B$, and both raise $\varphi$. So the balance is destroyed at once. *Symmetry of $f$ does not matter.* It helps only if the whole histogram has no knot at an observation. This is the case of the simulations: for $n=2,4,8$ the numbers $0.44$, $0.10$, $0.03$ for $6x(1-x)$ come from histograms in which all knots are free.
+An earlier proof moved one observation, and used the Hessian of the loss, the theorem of Perron and Frobenius, and Fubini. It needed $f\in C^1$. The report is about that proof.
 
 ## 5. Proof of Theorem 2
 
-Work on the event of Theorem 1. Let $\delta$ be so small that $|x-y|\le2\delta$ implies $|f(x)-f(y)|\le\frac1{64}\mathfrak m$, and that turning points have distances of more than $4\delta$. $f$ is constant on no interval, so $W$ is strictly increasing. So for large $M$ all cells of section 3 are shorter than $\delta$. So every bin has length at most $2\delta$, contains at most one turning point, and $H\ge\frac12\mathfrak m>2\operatorname{osc}f$ on it. A bin without a turning point has no free cut, by (4.1). So by Lemma F: *if there is a free cut, then almost surely the coarsest best histogram $R$ has no knot at an observation in $(0,1)$. So all its knots are stationary.* It remains to show that this is unlikely.
+**Theorem 2 is proved in Lean** (`one_list` in [UniqueKnots/CutMain.lean](../lean/UniqueKnots/CutMain.lean)). Let $\mathfrak m=\min f$, and let $\varepsilon\le\mathfrak m/1000$ be less than the growth of $W=\int(|f'|+|f''|)$ between any two turning points. By the proof of Theorem 1, off an event of probability $Ce^{-cn^{1/6}}$ all best histograms are the same function, $H\ge\frac12\mathfrak m$, and $W$ grows by at most $\varepsilon$ in each bin (`one_histogram_bins`). So each bin contains at most one turning point, and $H>4\operatorname{osc}f$. A bin without a turning point has no free cut, by (4.1). So by Lemma F it is enough that every best histogram has a knot at an observation.
 
 > **Lemma G.** Let $f$ be a positive $C^2$ density on $[0,1]$ and $U\subset(0,1)$ an interval with $f'(x)\ne0$ for some $x$ inside. With probability at least $1-Ce^{-cn^{1/6}}$ there is an observation in $U$ that is a knot of every best histogram.
 
 *Proof* (Lean: `shared_observation` in `UniqueKnots/ObsMain`). This is the lemma on shared knots of section 2, with one more look at its proof. The shared knot there is a cut in one of about $n^{1/3}$ blocks. In each block the cut is the mark of a certain shape of the data ([clt-lean.md](clt-lean.md), Lemmas 3 and 4), and this mark is an observation. $\square$
 
-*Remark.* An earlier proof was longer and gave the rate $n^{1/9}$. Its idea may be useful elsewhere. If no knot in $U$ is at an observation, then $E$ is continuous on $U$. With $D=A_R-F$ and $g=\frac12D'^2-(HG)'$ the equations $E=H^2-2(HG)'$ and $E'=2Hf'$ say
-$$fD''=-g' .$$
-So at the knots $D=F_n-F$ is an affine function up to the size of the loss. The empirical process is not that close to affine functions.
-
-*Proof of Theorem 2.* By Lemma G there is a shared knot at an observation, so there is no free cut, off a null set and an event of probability $Ce^{-cn^{1/6}}$. $\blacksquare$
+So no best histogram has a free cut, off a null set and an event of probability $Ce^{-cn^{1/6}}$. By section 4 each knot of a best histogram is a knot of every other one. $\blacksquare$
 
 So also histograms of type $\alpha$ of [Ties], without any knot at an observation, have a probability that tends to $0$ here. This was expected in [Ties].
 
@@ -101,7 +100,7 @@ So also histograms of type $\alpha$ of [Ties], without any knot at an observatio
 
 *The middle part.* It consists of finitely many pieces on which $f$ is strictly monotone and convex or concave. With probability $\to1$ there are shared knots close to both sides of each point where two pieces meet ([gap-lean.md](gap-lean.md), Theorem 6), so Lemma B' gives one function there.
 
-*Lemma G in the middle part.* The shared knots of that theorem are cuts of the same blocks, so they are observations. So there is a shared knot at an observation on each side of all turning points, in the middle part, where all bins are short and all heights are bounded below. So Lemma F excludes free cuts. $\blacksquare$
+*Lemma G in the middle part.* The shared knots of that theorem are cuts of the same blocks, so they are observations. So there is a shared knot at an observation on each side of all turning points, in the middle part, where all bins are short and all heights are bounded below. So Lemma F in its local version excludes free cuts. $\blacksquare$
 
 At a pole or tail of order exactly $1$ there are too many shells with bounded $\lambda$, and this argument gives nothing.
 
@@ -140,7 +139,7 @@ So ties are possible for a strictly monotone analytic density at every fixed $n$
 
 | Case | State |
 |---|---|
-| Positive $C^2$ on $[0,1]$ | One function: proved, any $f$ (Lean). One list of knots: proved for finitely many turning points |
+| Positive $C^2$ on $[0,1]$ | One function: proved, any $f$ (Lean). One list of knots: proved for finitely many turning points (Lean) |
 | Zeros and tails of any kind | Unique with probability $\to1$: [unique-ends.md](unique-ends.md), section 4, on paper. This covers the normal, the exponential and Beta$(a,b)$ with $a,b\ge1$, not both $1$ |
 | $2x$ and $2(1-x)$ | Unique almost surely at every $n$ (Theorem 4, Lean) |
 | Poles, so Beta$(a,b)$ with $a<1$ or $b<1$ | $m^+-m^-$ is tight for order not $1$ (Theorem 3). Uniqueness is open, with a conjecture in [unique-ends.md](unique-ends.md), section 7 |
