@@ -321,7 +321,7 @@ theorem swap (h : Block V I X L B G A x₁ x₂ τ b) (hs : IsPart I X p e (u ++
   rcases ha.eq_or_lt with haw | haw
   · -- `w` is a knot
     have hab2 : a.2 = b := h.count_eq hak (by linarith) (by linarith)
-    refine ⟨u₀ ++ a :: (τ, b + 1) :: v, hs.replace ⟨List.isChain_cons_cons.2
+    refine ⟨u₀ ++ a :: (τ, b + 1) :: v, hs.splice ⟨List.isChain_cons_cons.2
       ⟨⟨by simp only; linarith, by simp only; omega⟩, chainτ⟩, rfl, fun q hq => ?_, fun z hz => ?_⟩, ?_⟩
     · have := lastv q hq
       cases v with
@@ -336,7 +336,7 @@ theorem swap (h : Block V I X L B G A x₁ x₂ τ b) (hs : IsPart I X p e (u ++
     have e3 : a = (w, b) := Prod.ext haw hab2
     rw [e1, e3]
     linarith
-  · refine ⟨u₀ ++ a :: (w, b) :: (τ, b + 1) :: v, hs.replace ⟨List.isChain_cons_cons.2
+  · refine ⟨u₀ ++ a :: (w, b) :: (τ, b + 1) :: v, hs.splice ⟨List.isChain_cons_cons.2
       ⟨⟨haw, hab⟩, List.isChain_cons_cons.2 ⟨⟨hwτ, by simp⟩, chainτ⟩⟩, rfl, fun q hq => ?_,
         fun z hz => ?_⟩, ?_⟩
     · have := lastv q hq
@@ -427,7 +427,7 @@ end Block
 
 variable {f : ℝ → ℝ} {n : ℕ}
 
-theorem Slow.anti (h : Slow f I) {x y : ℝ} (hf : Density f) (hx : x ∈ I) (hy : y ∈ I) (h0 : 0 < x)
+theorem Slow.antitone (h : Slow f I) {x y : ℝ} (hf : Density f) (hx : x ∈ I) (hy : y ∈ I) (h0 : 0 < x)
     (hxy : x ≤ y) : f y ≤ f x := by
   have h1 := h.fall x hx y hy h0 hxy
   have h2 : x ^ (7 / 8 : ℝ) ≤ y ^ (7 / 8 : ℝ) := Real.rpow_le_rpow h0.le hxy (by norm_num)
@@ -443,7 +443,7 @@ theorem Slow.slope (h : Slow f I) (hf : Density f) {x y : ℝ} (hx : x ∈ I) (h
   have h1 : ∫ t in x..y, f t ≤ f x * (y - x) := by
     have := intervalIntegral.integral_mono_on hxy hf.integrable.intervalIntegrable
       (intervalIntegrable_const (c := f x)) fun t ht =>
-        h.anti hf hx (h.interval.out hx hy ht) h0 ht.1
+        h.antitone hf hx (h.interval.out hx hy ht) h0 ht.1
     rwa [intervalIntegral.integral_const, smul_eq_mul, mul_comm] at this
   have h2 : n * f x ≤ L / x := by
     rw [le_div_iff₀ h0]; rw [lam] at hl; linarith

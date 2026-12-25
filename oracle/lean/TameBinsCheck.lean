@@ -238,3 +238,27 @@ numbers. -/
 #print axioms Zone.armPlain
 #print axioms Zone.armSmall_of_not_critical
 #print axioms Edge.armCritical_of_parts
+#check @normalLimit_plain
+#check @noCritical_iff
+#check @normalLimit_of_moments
+#check @named_normalLimit
+#check @twoStep_limit
+#check @beta_one_limit
+#print axioms normalLimit_plain
+#print axioms noCritical_iff
+#print axioms normalLimit_of_moments
+#print axioms named_normalLimit
+#print axioms twoStep_limit
+#print axioms beta_one_limit
+#check @Long.noLongBin_mono
+#print axioms Long.noLongBin_mono
+#check (Edge.sparseKnot : Edge.SparseKnot)
+#check (Edge.poissonEnvelope : Edge.PoissonEnvelope)
+#check (Edge.efronCuts : Edge.EfronCuts)
+#check (Edge.partsWin : Edge.PartsWin)
+#check (Edge.optExists : Edge.OptExists)
+#check (Edge.cutInsert : Edge.CutInsert)
+#print axioms Edge.sparseKnot
+#print axioms Edge.poissonEnvelope
+#print axioms Edge.efronCuts
+#print axioms Edge.cutInsert

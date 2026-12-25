@@ -149,7 +149,7 @@ theorem total_const : ∀ s : List Knot, (∀ z ∈ s, z.2 = b) → total V s = 
     simp
 
 /-- The end of a list can be replaced. -/
-theorem IsPart.replace (h : IsPart I X p e (u ++ a :: t)) (h' : IsPart I X a e (a :: t')) :
+theorem IsPart.splice (h : IsPart I X p e (u ++ a :: t)) (h' : IsPart I X a e (a :: t')) :
     IsPart I X p e (u ++ a :: t') := by
   refine ⟨List.isChain_split.2 ⟨(List.isChain_split.1 h.chain).1, h'.chain⟩, ?_, fun q hq => ?_,
     fun z hz => ?_⟩
@@ -167,7 +167,7 @@ theorem IsPart.tail (h : IsPart I X p e (u ++ a :: t)) : IsPart I X a e (a :: t)
 /-- The end of a best list is best. -/
 theorem Opt.tail (h : Opt V I X p e (u ++ a :: t)) (h' : IsPart I X a e (a :: t')) :
     total V (a :: t) ≤ total V (a :: t') := by
-  have := h.2 _ (h.1.replace h')
+  have := h.2 _ (h.1.splice h')
   rw [total_append, total_append V a t'] at this
   linarith
 

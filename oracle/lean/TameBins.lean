@@ -42,3 +42,8 @@ public import TameBins.SureOne
 public import TameBins.LongMonoMain
 public import TameBins.ArmPlainMain
 public import TameBins.EdgeInterface
+public import TameBins.NormalPlainNamed
+public import TameBins.EdgeEnvelope
+public import TameBins.EdgeEfron
+public import TameBins.EdgePartsCut
+public import TameBins.EdgeSparseKnot
