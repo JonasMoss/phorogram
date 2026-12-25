@@ -1,6 +1,6 @@
 # The sparse law, a proof for Lean
 
-By an AI agent. Refereed: [sections 1 to 3](../reviews/sparse-lean-referee-a.md) and [sections 1, 4, 5 and 6](../reviews/sparse-lean-referee-b.md). The small repairs are in this text. Nothing here is in Lean unless it says so. The statements of the parts are in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean).
+By an AI agent. Refereed: [sections 1 to 3](../reviews/sparse-lean-referee-a.md) and [sections 1, 4, 5 and 6](../reviews/sparse-lean-referee-b.md). The small repairs are in this text. **The theorem is proved in Lean now**, along these lines: `sparse_law` in [SparseMain.lean](../lean/TameBins/SparseMain.lean). The text below was written before that. The statements of the parts are in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean).
 
 This is a proof of `SparseLaw` in [Goals.lean](../lean/TameBins/Goals.lean), with the definitions of [Defs.lean](../lean/TameBins/Defs.lean). It is shorter than sections 3, 5 and 7 of [contents-tame.md](contents-tame.md) = [CT], because the claim is only in probability. It does not use [variance-tails.md](variance-tails.md) = [T] or [unbounded-densities.md](unbounded-densities.md) = [U].
 

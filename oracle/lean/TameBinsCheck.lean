@@ -127,3 +127,6 @@ numbers. -/
 #print axioms Sparse.det_goal
 #print axioms sparse_law
 #print axioms tame_sparse_law
+#check @logLog_farMass_limit
+#check @logLog_sparse
+#print axioms logLog_sparse

@@ -21,7 +21,7 @@ For tame densities nothing else is needed for the count and the contents. *Tame*
 >
 > If $I(f)=\int(f|f'|)^{1/3}<\infty$, then $m\sim\kappa I(f)n^{2/3}$ almost surely.
 
-This finiteness holds for $p>\frac32$, so for every tame density with a moment of $\ell(X)$ of order above $\frac12$. If $I(f)=\infty$, the note has the first order of $m$ too. For $p=1$ it is $\frac{\sqrt e}2$ times the expected number of observations so far out that they are isolated. (On paper and refereed, [contents-tame.md](contents-tame.md). In Lean: the count and the Borel law for $I(f)<\infty$, in probability, `tame_count_law`, with the condition on the moment, `rate_integrable_of_moment`, and for the normal, Cauchy, Gamma and Beta densities, `named_countLaw`.)
+This finiteness holds for $p>\frac32$, so for every tame density with a moment of $\ell(X)$ of order above $\frac12$. If $I(f)=\infty$, the note has the first order of $m$ too. For $p=1$ it is $\frac{\sqrt e}2$ times the expected number of observations so far out that they are isolated. (On paper and refereed, [contents-tame.md](contents-tame.md). In Lean: the count and the Borel law for $I(f)<\infty$, in probability, `tame_count_law`, with the condition on the moment, `rate_integrable_of_moment`, and for the normal, Cauchy, Gamma and Beta densities, `named_countLaw`. The case where no positive moment of $\ell(X)$ is finite, with the count, in probability, `tame_sparse_law`. For example $f(x)=1/(x\log x(\log\log x)^2)$ far out has about $\frac{\sqrt e}2n/\log n$ bins, `logLog_sparse`.)
 
 ## 2. The data can do the same
 

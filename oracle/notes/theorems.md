@@ -122,6 +122,7 @@ $e^{-k}k^{k-1}/k!$, in total variation and almost surely, uniformly over the min
 | $H^1(\mathbb R)$ or $H^1[0,\infty)$, in probability | monotone far out, $\mathbb E\lvert X\rvert^\delta<\infty$ | **Lean** | [LineCount](../lean/LineCount.lean) |
 | General | strict monotonicity as above | Refereed | general-densities.md, section 8 |
 | Every tame density with $I(f)<\infty$ that is not a step density, in probability, with the count $m\sim\kappa I(f)n^{2/3}$ | none | **Lean** | [CountMain](../lean/TameBins/CountMain.lean) |
+| Tame in a structure with $\exp$, $\mathbb E\,\ell(X)^q=\infty$ for every $q>0$, in probability: the law $q_k$ of the greedy rule, with the count | none | **Lean** | [SparseMain](../lean/TameBins/SparseMain.lean), [proof](sparse-lean.md) |
 | Every tame density that is not a step density, almost surely. Borel(1) if $\mathbb E\log^q(1+\lvert X\rvert)<\infty$ for some $q>\frac12$ and the same at poles, other laws for heavier tails | none | [Refereed](../reviews/contents-tame-referee.md), repairs not reread | [contents-tame.md](contents-tame.md) |
 | **Theorem B as stated**, and almost surely | none | [**Refereed**](../reviews/limit-referee-b.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
 

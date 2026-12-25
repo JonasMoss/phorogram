@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan. Stages 0, 1 and 2 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done. Stage 4 is in progress, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stages 0, 1, 2 and 4 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
@@ -91,7 +91,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * Shared knots from the cuts of the normal limit.
 * The best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$ if $f$ is strictly monotone. $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ if $f$ has finitely many local extrema of finite order.
 
-**Stage 4.** [CT, sections 3, 5, 7] with $p=1$.
+**Stage 4.** Done, in about 9,400 lines: `sparse_law`, `tame_sparse_law` and the example `logLog_sparse`. The proof is new and shorter than [CT], since the claim is only in probability: [sparse-lean.md](sparse-lean.md), with [two](../reviews/sparse-lean-referee-a.md) [reports](../reviews/sparse-lean-referee-b.md). It needs neither B-blocks with bounds for every $K_0$ nor [U, Lemma 4]. The plan was: [CT, sections 3, 5, 7] with $p=1$.
 
 * B-blocks at infinite ends and critical poles, for every $K_0$: [T, Lemma 4], [U, Lemma 4], runs without a cut.
 * The greedy rule: law of the bin size by the hitting time theorem. The identity $\sum q_k=1$ and the mean $2e^{-1/2}$. Done, in 2,479 lines (`TameBins/Greedy*.lean`), with the law of large numbers for the bins, also for windows of a Poisson sample (`gapLaw_size`, `greedy_points`, `greedy_window`). The proof is a recursion for the law of the time left and needs neither the hitting time theorem nor the tree function.
