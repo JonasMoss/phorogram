@@ -19,3 +19,4 @@ public import TameBins.SparseStepMain
 public import TameBins.SparseEndsMain
 public import TameBins.SparseProbMain
 public import TameBins.SparseExample
+public import TameBins.ChainMain

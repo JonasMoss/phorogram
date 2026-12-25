@@ -130,3 +130,5 @@ numbers. -/
 #check @logLog_farMass_limit
 #check @logLog_sparse
 #print axioms logLog_sparse
+#check (Profile.chain_goal : Profile.ChainGoal)
+#print axioms Profile.chain_goal

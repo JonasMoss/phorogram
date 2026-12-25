@@ -2,6 +2,8 @@
 
 *By an AI agent. A plan. Nothing here is in Lean unless it says so. The new steps (sections 2, 3 and 5) are not refereed. Line counts are estimates.*
 
+*Status: Lemma A (section 2) is proved in Lean, `TameBins.Profile.chain_goal` in [ChainMain.lean](../lean/TameBins/ChainMain.lean). The written proof for index below 3/2 is [contents-proof.md](contents-proof.md).*
+
 Goal: `ContentsLaw` in [Goals.lean](../lean/TameBins/Goals.lean), the laws $\pi^{(p)}$ of the contents of the bins for every tame density. The written proof is [contents-tame.md](contents-tame.md) = [CT]. The plan here has fewer steps, and it gives one formula for all cases.
 
 ## 1. The statement
