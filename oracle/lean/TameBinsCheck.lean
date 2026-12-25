@@ -160,3 +160,145 @@ numbers. -/
 #print axioms Profile.Tails.critical_law
 #print axioms Profile.Tails.profile_high
 #print axioms Profile.Tails.laws_high
+#check (Total.total_law : Total.TotalLaw)
+#check @Total.tame_total_law
+#check @Total.critical_order
+#check @Total.low_count
+#check @Total.ex_count
+#check @Total.ex_critical
+#print axioms Total.total_law
+#print axioms Total.tame_total_law
+#print axioms Total.critical_order
+#print axioms Total.low_count
+#print axioms Total.sparse_scaled
+#print axioms Total.finite_scaled
+#print axioms Total.ex_count
+#print axioms Total.ex_critical
+#check (normalLimit_of_rest : RestSmall → NormalLimit)
+#check (Normal.window_normal : ∃ v : NNReal, 0 < v ∧ WindowNormal v)
+#check (FlatPiece.flat_limit : FlatLimit)
+#check (Gap.gapLaw_of_rest : RestSmall → Gap.GapRest → GapLaw)
+#check @Gap.common_knots
+#check @Gap.agree_window
+#print axioms normalLimit_of_rest
+#print axioms Normal.window_normal
+#print axioms FlatPiece.flat_limit
+#print axioms Gap.gapLaw_of_rest
+#print axioms Gap.gap_of_small
+#print axioms Gap.exists_core
+#print axioms Gap.IsBest.mem_best
+#print axioms Gap.common_knots
+#print axioms Gap.agree
+#print axioms Gap.cut_shared
+#print axioms Gap.knot_inside
+#print axioms Gap.shared_likely
+#print axioms Gap.agree_window
+#check (Rest.restSmall_of_parts : Rest.ArmSmall → Rest.WindowClose → Rest.FlatClose → RestSmall)
+#check (Rest.normalLimit_of_arms : Rest.ArmSmall → Rest.WindowClose → Rest.FlatCompare → NormalLimit)
+#print axioms Rest.restSmall_of_parts
+#print axioms Rest.normalLimit_of_arms
+#check (Rest.windowClose : Rest.WindowClose)
+#check (Rest.restSmall_of_arms : Rest.ArmSmall → Rest.FlatCompare → RestSmall)
+#check (Rest.normalLimit_of_arms_flat : Rest.ArmSmall → Rest.FlatCompare → NormalLimit)
+#check (Long.noLongBin : Long.NoLongBin)
+#check (Envelope.envelopeNear : Envelope.EnvelopeNear)
+#check (Envelope.zoneEnvelope : Zone.ZoneEnvelope)
+#check (Zone.zoneMap : Zone.ZoneMap)
+#check (Zone.zoneCuts : Zone.ZoneCuts)
+#check (Zone.zoneVariance : Zone.ZoneVariance)
+#check (Zone.winParts : Zone.WinParts)
+#check (Zone.armThin : Zone.ArmThin)
+#check (Zone.zoneCompare Long.noLongBin Zone.zoneCuts Envelope.zoneEnvelope : Zone.ZoneCompare)
+#check (Zone.armSmall_of_parts : Zone.ArmPlain → Zone.ArmThin → Zone.ArmCritical → Rest.ArmSmall)
+#print axioms Rest.windowClose
+#print axioms Rest.normalLimit_of_arms_flat
+#print axioms Long.noLongBin
+#print axioms Envelope.zoneEnvelope
+#print axioms Zone.zoneCuts
+#print axioms Zone.zoneVariance
+#print axioms Zone.armThin
+#print axioms Zone.zoneCompare
+#print axioms Zone.armSmall_of_parts
+#check (FlatPiece.flat_compare : Rest.FlatCompare)
+#check (Rest.normalLimit_of_armSmall : Rest.ArmSmall → NormalLimit)
+#print axioms FlatPiece.flat_compare
+#print axioms Rest.normalLimit_of_armSmall
+#check @Sure.sure_total
+#check (Sure.sure_contents : Sure.SureContentsOn (Set.Ico 1 (3 / 2)))
+#check @Sure.sure_ae
+#check @Sure.tame_sure_ae
+#print axioms Sure.sure_total
+#print axioms Sure.sure_contents
+#print axioms Sure.sure_ae
+#print axioms Sure.tame_sure_ae
+#check (Zone.armPlain : Zone.ArmPlain)
+#check @Zone.armSmall_of_not_critical
+#check (Zone.armSmall_of_parts Zone.armPlain Zone.armThin : Zone.ArmCritical → Rest.ArmSmall)
+#check (Edge.armCritical_of_parts : _ → _ → _ → _ → _ → _ → Zone.ArmCritical)
+#print axioms Zone.armPlain
+#print axioms Zone.armSmall_of_not_critical
+#print axioms Edge.armCritical_of_parts
+#check @normalLimit_plain
+#check @noCritical_iff
+#check @normalLimit_of_moments
+#check @named_normalLimit
+#check @twoStep_limit
+#check @beta_one_limit
+#print axioms normalLimit_plain
+#print axioms noCritical_iff
+#print axioms normalLimit_of_moments
+#print axioms named_normalLimit
+#print axioms twoStep_limit
+#print axioms beta_one_limit
+#check @Long.noLongBin_mono
+#print axioms Long.noLongBin_mono
+#check (Edge.sparseKnot : Edge.SparseKnot)
+#check (Edge.poissonEnvelope : Edge.PoissonEnvelope)
+#check (Edge.efronCuts : Edge.EfronCuts)
+#check (Edge.partsWin : Edge.PartsWin)
+#check (Edge.optExists : Edge.OptExists)
+#check (Edge.cutInsert : Edge.CutInsert)
+#print axioms Edge.sparseKnot
+#print axioms Edge.poissonEnvelope
+#print axioms Edge.efronCuts
+#print axioms Edge.cutInsert
+#check @Agree.gapRest_plain
+#check (Agree.gapRest_of_critical : Agree.GapCritical → Gap.GapRest)
+#check (Agree.gapLaw_of_critical : Zone.ArmCritical → Agree.GapCritical → GapLaw)
+#print axioms Agree.gapRest_plain
+#print axioms Agree.gapLaw_of_critical
+#check (Edge.armMove : Edge.ArmMove)
+#check (Edge.slowEnd : Edge.SlowEnd)
+#check (Edge.tipExists : Edge.TipExists)
+#check (Edge.division : Edge.Division)
+#check (Edge.rowCut : Edge.RowCut)
+#print axioms Edge.armMove
+#print axioms Edge.slowEnd
+#print axioms Edge.tipExists
+#print axioms Edge.division
+#print axioms Edge.rowCut
+#check (Edge.runBound : Edge.RunBound)
+#check (Edge.lineBound : Edge.LineBound)
+#check (Edge.smallCell : Edge.SmallCell)
+#print axioms Edge.runBound
+#print axioms Edge.lineBound
+#print axioms Edge.smallCell
+#check (Edge.Sparse.sparseCell Edge.lineBound : Edge.SparseCell)
+#print axioms Edge.Sparse.sparseCell
+#check (Edge.rowVar : Edge.RowVar)
+#print axioms Edge.rowVar
+#check (Edge.poleKnot : Edge.PoleKnot)
+#print axioms Edge.poleKnot
+#check (Edge.Out.outerEnd : Edge.OuterEnd)
+#print axioms Edge.Out.outerEnd
+#check (Edge.denseCell : Edge.DenseCell)
+#check (Edge.rowGoal : Edge.RowGoal)
+#check (Edge.normalLimit_of_error : Edge.EdgeError → NormalLimit)
+#print axioms Edge.denseCell
+#print axioms Edge.normalLimit_of_error
+#check (Edge.edgeError : Edge.EdgeError)
+#check (normalLimit : NormalLimit)
+#check @normalLimit_classic
+#check (Agree.gapLaw_of_critical Zone.armCritical : Agree.GapCritical → GapLaw)
+#print axioms normalLimit
+#print axioms normalLimit_classic
