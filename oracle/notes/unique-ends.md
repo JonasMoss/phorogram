@@ -103,6 +103,6 @@ Random pairs of chains with positive real contents, the same $T$ and the same to
 
 ## 7. Open
 
-* **Poles.** *Conjecture:* let $f(x)=|x|^{-b}$ on $[T,0)$, $0<b<1$, and let two different stationary chains from $T$ to $0$ have the same content and the same $E(T+)\le0$. Then one knot of one of them lowers the loss of the other. With Lemma 2 this would give uniqueness almost surely beyond the last common knot at an observation, at every pole that is an exact power. Beta$(a,b)$ with $a<1$ or $b<1$ waits for this, and for the passage to the limit.
+* **Poles.** *Conjecture:* let $f(x)=|x|^{-b}$ on $[T,0)$, $0<b<1$, and let two different stationary chains from $T$ to $0$ have the same content and the same $E(T+)\le0$. Then one knot of one of them lowers the loss of the other. With Lemma 2 this would give uniqueness almost surely beyond the last common knot at an observation, at every pole that is an exact power. It is not needed any more: [unique-poles.md](unique-poles.md) proves uniqueness for large $n$ in another way.
 * **Fixed $n$.** For $f$ increasing on $[0,1]$, two best histograms can still differ to the right of the last common knot at an observation, under (4.2), or if there is no such knot. For $f(x)=2x$ both are excluded ([U], Theorem 4). For $x^a$ and the exponential density they are not excluded here.
 * **Equal losses only.** For $x^a$, $e^x$ and the normal tail Lemma H may hold for equal losses without $E_P(T)=E_Q(T)$. This is not needed for uniqueness.

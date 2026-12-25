@@ -56,7 +56,7 @@ Let $a<b$ be neighbours in the list. $W$ grows by at most $\omega:=\frac2MW(1)$ 
 
 This step decides the turning points. Let $R$ be best. A *free cut* is a place $t$ inside a bin $[l,r]$ of $R$, with $c$ observations in the bin, $j$ of them to the left of $t$, $0<j<c$, and
 $$t=l+q(r-l),\quad q=\tfrac jc,\qquad\varphi(l,r):=F(l+q(r-l))-(1-q)F(l)-qF(r)=0 . \tag{4.1}$$
-The first equation says that the heights are equal. The second says that the means of $f$ are equal. If two best histograms are the same function $H>0$ but not the same list, then a knot of one of them is a free cut of the other one: the heights are the same on both sides of it, the loss does not change if it is added, and the split identity [CG, (2.2)] gives equal means.
+The first equation says that the heights are equal. The second says that the means of $f$ are equal. If two best histograms are the same function $H>0$ but not the same list, then almost surely a knot $t$ of one of them is a free cut of the other one, $R$: the heights are the same on both sides of $t$, so $R$ with the knot $t$ added is best too. If the means were different, it would have a force at $t$, and by Lemma A $t$ would be a knot of $R$. (Lean: `balance_cut` in `FreeCuts/Balance`.)
 
 > **Lemma F.** Let $f$ be continuous on $(0,1)$. Almost surely the following does not occur: a best histogram $R$ has a knot at an observation in $(0,1)$, has $H>4\operatorname{osc}f$ in all bins, and has a free cut in a bin that contains exactly one turning point of $f$, with $f$ strictly monotone on both sides of it.
 
@@ -142,5 +142,5 @@ So ties are possible for a strictly monotone analytic density at every fixed $n$
 | Positive $C^2$ on $[0,1]$ | One function: proved, any $f$ (Lean). One list of knots: proved for finitely many turning points (Lean) |
 | Zeros at the ends, and tails of any kind | $\Pr(m^-=m^+)\to1$ (Lean): [unique-ends.md](unique-ends.md), Theorem C. This covers the normal, the exponential and Beta$(a,b)$ with $a,b\ge1$, not both $1$ |
 | $2x$ and $2(1-x)$ | Unique almost surely at every $n$ (Theorem 4, Lean) |
-| Poles, so Beta$(a,b)$ with $a<1$ or $b<1$ | $m^+-m^-$ is tight for order not $1$ (Theorem 3). Uniqueness is open, with a conjecture in [unique-ends.md](unique-ends.md), section 7 |
-| A jump inside, or a zero inside | Open |
+| Poles of an order in $(0,1)$ at the ends, so Beta$(a,b)$ with $a<1$ or $b<1$. Jumps and zeros inside | Unique with probability $\to1$, on paper: [unique-poles.md](unique-poles.md) |
+| Poles of order $1$, and poles $\lvert x-z\rvert^{-b}$ inside | Open |
