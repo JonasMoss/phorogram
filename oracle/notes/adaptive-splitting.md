@@ -68,7 +68,7 @@ With one candidate, the best tree that does not look at the noise has 1.022, and
 | **How much the noise is worth.** For one fixed fraction the first $r$ units of information about the sample lower the loss by order $r^{2/3}$, for a menu with mirror images by order $r^{1/2}$ ([note](menu-rate.md)). | refereed, first part in Lean |
 
 * **Greedy splitting fails when every candidate removes almost no bias.** It then stops with a huge bin. Two candidates are enough to make this harmless for typical densities. Many starting bins make it harmless for all.
-* **Randomness in the cuts makes the theory simple.** The tree forgets its first cuts and its scale. Without it both questions are hard. In simulations of plain greedy splitting the first harmonic of a possible cycle is at most about $10^{-4}$ ([study](greedy-period.md)).
+* **Randomness in the cuts makes the theory simple.** The tree forgets its first cuts and its scale. Without it both questions are hard. In simulations of plain greedy splitting the first harmonic of a possible cycle is at most about $3\cdot10^{-5}$ ([note](greedy-profile-constancy.md)).
 
 ## When only the data are known
 
@@ -86,6 +86,7 @@ In the local model, testing is worse: the best values found are about 1.2 to 1.7
 | **No extra cut helps** where $f$ is monotone and the string has the same direction ([note](raw-trees.md)). At peaks and dips it can. | refereed |
 | **Pruning cannot rescue a tree.** With $M$ random candidates in each bin, the best pruning with $f$ known has one constant, which is strictly above 0.220 for every $M$. This holds however the tree is grown ([note](grow-and-prune.md)). | draft |
 | **Why the data tree fails.** With $M$ candidates in each bin, or all cuts with a least length $1/M$, the data tree costs at least $c(\log\log M)^{2/3}$ in the local model, for every pruning, even with $f$ and the noise known. Greedy splitting with known $f$ costs at most $C$ for all $M\ge2$ ([note](why-cart-fails.md)). $c$ is tiny, so this gives the reason and not the size. It needs cuts near the ends of the bins. | refereed, then repaired |
+| **The same without cuts near the ends.** Let every cut move by a share $\varepsilon$ of the bin around the middle. For small $\varepsilon$ greedy splitting with known $f$ gains order $\sqrt\varepsilon$. The data tree *loses* order $\sqrt\varepsilon$, even with the best pruning. So it is worse than always cutting in the middle ([note](window-cuts.md)). From a starting bin of any fixed length. | draft |
 | **A price per bin** has to be higher for pruning a large tree than for stopping early. For $M=1$ the usual price 2 gives infinite mean loss if the tree is grown without limit. Pruning at a price keeps every cut that stopping early makes ([note](grow-and-prune.md)). | draft |
 | **Gains are not enough.** For $M=1$ no pruning rule that sees only the gains and the lengths comes near the best pruning, because a gain does not show the sign of the signal ([note](grow-and-prune.md)). | draft |
 | **The more choice, the worse.** For the best pruning: midpoint 0.73, 4 candidates 0.87, 16 candidates 0.95, all cuts 1.30 and growing as the mesh gets finer ([simulation](../sim/cart/README.md)). | simulation |
@@ -111,8 +112,8 @@ What this looks like for real sample sizes, at $n=10^5$:
 
 ## Open
 
-* Trees by the largest gain: a proof that the best pruning is worse than equal bins for an ordinary number of candidates or if cuts near the ends of a bin are not allowed, and the same for samples from one bin.
-* Is the constant of plain greedy splitting really constant? This is now the question for curved densities too.
+* Trees by the largest gain: a proof that the best pruning is worse than equal bins for an ordinary number of candidates or for cuts in the middle half, and the same for samples from one bin.
+* Is the constant of plain greedy splitting really constant? The first harmonic of a possible cycle is at most about $3\cdot10^{-5}$ in simulations. Rules that mix best and middle cuts below some fixed length do have a cycle, except perhaps for finitely many mixtures ([note](greedy-profile-constancy.md)). This is now the question for curved densities too.
 * $M$ growing with $n$, for samples, and the conditions that $M=2,3,4$ need for densities with bumps.
 * Why does the shortcut for $k$ work, and does its $k$ tend to infinity?
 * A way to average that uses only the string and is as good as a kernel at $n\le10^5$. The width of the tube matters more than the choice of $k$ ([note](string-pilot-k.md)).
