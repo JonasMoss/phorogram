@@ -1,6 +1,6 @@
 # The contents of the bins for every tame density
 
-By an AI agent. Written proof, not refereed, not in Lean.
+By an AI agent. Written proof, not in Lean. [Refereed](../reviews/contents-tame-referee.md) by another agent: correct, after repairs in Lemma 11 and small ones elsewhere. The repairs are included below. Nobody has reread them.
 
 Sources: [L] = [limit-theorem.md](limit-theorem.md), [T] = [variance-tails.md](variance-tails.md), [V] = [variance-general.md](variance-general.md), [D] = [variance-clt.md](variance-clt.md), [B] = [borel-law.md](borel-law.md), [U] = [unbounded-densities.md](unbounded-densities.md), [NL] = [normal-limit.md](normal-limit.md), [C] = [tail-criterion.md](tail-criterion.md). Section 9 says what is quoted from where, and with which status.
 
@@ -49,8 +49,8 @@ A heavy end is one with $\int^\infty L(u)^{-2/3}du=\infty$. Then $L$ is regularl
 
 **Plain reading.** Nothing is assumed but tameness: jumps, flat pieces, zeros, poles and any tails are allowed.
 
-* The contents of the bins follow the Borel law for every density with a moment of $\log|X|$ of order above $\frac12$. So nearly 37 percent of the bins hold one observation.
-* For heavier tails the law changes. It depends on one number, the order of the last finite moment of $\log|X|$. It does not depend on constants, on slowly varying factors, or on the rest of $f$.
+* The contents of the bins follow the Borel law for every tame density, not a step density, with $\mathbb E\,\ell(X)^q<\infty$ for some $q>\frac12$. For bounded $f$ this is a moment of $\log^+|X|$. So nearly 37 percent of the bins hold one observation.
+* For heavier tails the law changes. It depends on one number, the order of the last finite moment of $\ell(X)$. It does not depend on constants, on slowly varying factors, or on the rest of $f$.
 * The heaviest tails give the sparse law. There 91 percent of the bins hold one observation. The optimal histogram runs outwards and closes a bin as soon as this pays: when the count $c$ since the last knot is at most twice the expected number.
 * A pole acts like a tail.
 * All oracle histograms of one sample agree in this. In particular $m^+/m^-\to1$ for every tame density that is not a step density.
@@ -156,7 +156,7 @@ As $g$ is convex, $\partial_aE_r=\frac{2H}{b-a}(H+g(a)+g(b)-2\bar g)>0$. $E_r\to
 
 *Step 2 (chains).* Let $\mathbf c=(c_1,\dots,c_r)$, all $c_i\ge1$. Start at $b=1$ with $E_r=e$ in the last bin. Go to the left, and ask that $E$ is continuous at each knot. This gives a chain, by step 1. Its left end $g_{\mathbf c}(\lambda,e)\in(0,1)$ is real analytic on $(0,\infty)\times\mathbb R$, by the implicit function theorem. By scaling, a chain with right end $b$ and energy $E$ there has the left end $b\,g_{\mathbf c}(\lambda,b^2E)$.
 
-*Step 3 (different counts give different functions).* Let $\mathbf c\ne\mathbf c'$ have the same sum $S$. Suppose $g_{\mathbf c}\equiv g_{\mathbf c'}$. Step 1 and the construction also work for $\lambda$ in a real neighbourhood of 0, if $e$ stays in a compact subset of $(0,\infty)$. For $\lambda=0$ all heights are $\sqrt e$ and $g_{\mathbf c}(0,e)=1-S/\sqrt e$. This is strictly increasing in $e$. So for $l$ in a compact subinterval of $(0,1)$ and small $\lambda$ there is an analytic $e_{\mathbf c}(\lambda,l)$ near $S^2/(1-l)^2$ with $g_{\mathbf c}(\lambda,e_{\mathbf c})=l$, and $e_{\mathbf c}=e_{\mathbf c'}$.
+*Step 3 (different counts give different functions).* Let $\mathbf c\ne\mathbf c'$ have the same sum $S$. Suppose $g_{\mathbf c}\equiv g_{\mathbf c'}$. Step 1 and the construction also work for $\lambda$ in a real neighbourhood of 0, if $e$ stays in a compact subset of $(S^2,\infty)$. (For $e\le S^2$ the chain leaves $(0,1)$ at $\lambda=0$.) For small $\lambda>0$ it is the chain of step 2, since the left end in step 1 is unique. For $\lambda=0$ all heights are $\sqrt e$ and $g_{\mathbf c}(0,e)=1-S/\sqrt e$. This is strictly increasing in $e$. So for $l$ in a compact subinterval of $(0,1)$ and small $\lambda$ there is an analytic $e_{\mathbf c}(\lambda,l)$ near $S^2/(1-l)^2$ with $g_{\mathbf c}(\lambda,e_{\mathbf c})=l$, and $e_{\mathbf c}=e_{\mathbf c'}$.
 Let $W_{\mathbf c}(\lambda,l)$ be the cost of this chain on $[l,1]$. On $[a,b]$ the cost is $b^{-1}W_{\mathbf c}(\lambda,a/b)$. Its derivative in $b$ at $b=1$ is $-e_{\mathbf c}$, since the chain is stationary at its inner knots. So $\partial_l(l\,W_{\mathbf c})=e_{\mathbf c}$. Hence $l\,(W_{\mathbf c}-W_{\mathbf c'})$ does not depend on $l$.
 
 *Expansion in $\lambda$.* Write $g=\lambda\varphi$, $\varphi(x)=\frac1x$, $h=1-l$, and $h_i,\bar\varphi_i$ for the length and the mean of $\varphi$ of bin $i$. The cost is
@@ -222,7 +222,7 @@ $$
 
 **Lemma 9 (minimizers are greedy).** Let $\tau_1<\tau_2$ be the observations of two decoupling blocks. For almost every configuration $\omega$ of the observations in $[\tau_1,\tau_2]$ there is $\epsilon_0(\omega)>0$ such that, whenever (5.1) holds with $\epsilon<\epsilon_0(\omega)$, every minimizer of the problem between the right counts at $\tau_1$ and $\tau_2$ has the greedy sequence of bin counts.
 
-*Proof.* Write $T$ for the $y$-length and $N$ for the number of observations. For almost every $\omega$ no observation lies at $s+\frac k2$ for a greedy start $s$ and an integer $k$. Go through the finitely many greedy bins from left to right. Suppose that a minimizer $P$ has a knot $s'$ within $\eta$ of the greedy start $s$, with the same count to the left of it. ($\eta$ is as small as we like, and $s'=s$ at the start.) Let $t^*$ be the greedy end and $c^*$ the greedy size. Fix a small $\eta'$ such that there is no observation in $(t^*,t^*+\eta']$, and none in $[t^*-\eta',t^*)$ if $t^*=s+\frac{c^*}2$. Let $[l,t)$ be the next occupied bin of $P$, $l\ge s'$. If $t^*=\tau_2$ there is one observation left, and nothing to prove. Otherwise compare $P$ with the partition $Q$ that has the same knots up to $s'$, and then the bins $[s',t')$ and $[t',\tau_2)$, $t'=t^*+\frac{\eta'}4$.
+*Proof.* Write $T$ for the $y$-length and $N$ for the number of observations. For almost every $\omega$ no observation lies at $s+\frac k2$ for a greedy start $s$ and an integer $k$. Go through the finitely many greedy bins from left to right. Suppose that a minimizer $P$ has a knot $s'$ within $\eta$ of the greedy start $s$, with the same count to the left of it. (The $\eta'$ below is the $\eta$ of the next bin, and each step needs $\eta$ small against $\eta'$. There are finitely many greedy bins, so choose these numbers from the last bin backwards. At the start $s'=s$.) Let $t^*$ be the greedy end and $c^*$ the greedy size. Fix a small $\eta'$ such that there is no observation in $(t^*,t^*+\eta']$, and none in $[t^*-\eta',t^*)$ if $t^*=s+\frac{c^*}2$. Let $[l,t)$ be the next occupied bin of $P$, $l\ge s'$. If $t^*=\tau_2$ there is one observation left, and nothing to prove. Otherwise compare $P$ with the partition $Q$ that has the same knots up to $s'$, and then the bins $[s',t')$ and $[t',\tau_2)$, $t'=t^*+\frac{\eta'}4$.
 
 *Cost of $Q$ after $s'$.* The first bin has $c^*<2(t'-s')$ and costs at most $-\frac\delta{x(t')}$, $\delta=\delta(\omega,\eta')>0$. The second costs at most $\frac{N^2}{x(\tau_2)-x(t')}\le\frac{N^2}{x(t')}\bigl(e^{(\tau_2-t')/\epsilon}-1\bigr)^{-1}$. So the sum is at most $-\frac\delta{2x(t')}<0$ for small $\epsilon$.
 
@@ -236,7 +236,9 @@ So $t^*-\eta'<t<t^*+\eta'$. No observation lies between $t$ and $t^*$, except th
 
 **Lemma 10.** Let $J_j$ be cells of $y$-length one in critical ends (or in models $S(\lambda_j)$), and $\mathcal W_j$ windows of $y$-length $R_j\to\infty$ on each side of $J_j$, with $\sup_{\mathcal W_j}\lambda\to0$. Then $\mathbb ED_k^{\pm,\mathcal W_j}(J_j)\to\frac{\sqrt e}2q_k$ for every $k\ge1$, and $\mathbb ED_*^{\pm,\mathcal W_j}(J_j)\to\frac{\sqrt e}2$. So $\psi_k^\pm(\lambda)/\lambda\to\frac{\sqrt e}2q_k$ and $\psi^\pm(\lambda)/\lambda\to\frac{\sqrt e}2$ as $\lambda\to0$.
 
-*Proof.* Keep $R$ fixed first. In the coordinate $y$ the observations are the same Poisson process for all $j$. Cut the blocks from the left end of the window. They are full B-blocks, and in the coordinate $y$ neither they nor their events depend on $j$. Let there be decoupling blocks on both sides of $J$. By Lemmas 8 and 9 the counts between $\tau_1$ and $\tau_2$ are those of the greedy sequence through $\tau_1$ and $\tau_2$, for large $j$. By Lemma 8 this greedy sequence does not depend on where it starts, if it starts before the first of these blocks. So its bins form a stationary process as $R\to\infty$, with the densities of Lemma 7. Dominate by $N(J)$. $\square$
+*Proof.* Keep $R$ fixed first. In the coordinate $y$ the observations are the same Poisson process for all $j$. Cut the blocks from the left end of the window. They are full B-blocks, and in the coordinate $y$ neither they nor their events depend on $j$. Let there be decoupling blocks on both sides of $J$. By Lemmas 8 and 9 the counts between $\tau_1$ and $\tau_2$ are those of the greedy sequence through $\tau_1$ and $\tau_2$, for large $j$. By Lemma 8 this greedy sequence does not depend on where it starts, if it starts before the first of these blocks. So its bins form a stationary process as $R\to\infty$, with the densities of Lemma 7. Dominate by $N(J)$.
+
+*Last claim.* Here the cells have $u$-length one, so $y$-length $\lambda\to0$. Cut a cell $J$ of $y$-length one into such cells $J_i$ (and at most one shorter cell). On the event above all minimizers have the same counts between $\tau_1$ and $\tau_2$. So $D_k^+(J_i)=D_k^-(J_i)$, and these add up to $D_k(J)$. Off this event $\sum_iD_k^+(J_i)\le N(J)$. So $\frac1\lambda\psi_k^\pm(\lambda)=\mathbb ED_k^\pm(J)+o(1)$. $\square$
 
 ## 6. Large $\lambda$: the Brownian scale
 
@@ -248,7 +250,9 @@ So $\psi^\pm(\lambda)\sim\kappa\lambda^{2/3}$ and $\psi_k^\pm(\lambda)\sim\kappa
 
 *Proof.* By Lemmas 2 and 3 let $R$ be fixed first. *Local units:* length $\ell=x\lambda^{-1/3}$, $\mathsf N=\lambda^{2/3}$ observations per unit, height $\sqrt{\mathsf N}$ for $W=N-y$, cost $nf(x)$. The block has $L_A$ units. In these units the rate, divided by $\mathsf N$, tends to 1 uniformly on the window. The slope of $nf$ tends to $-1$ uniformly, by [T, (3.1)] and its derivation: $\varphi'=-\theta(u)\frac{f(u)}{f(x)}\frac xu$, and the window has length $O_R(\lambda^{-1/3}x)$.
 
-*Count.* This is the window limit of [D, section 8]. It says that for every minimizer $\mathsf N^{-1/2}D_*(P;J)$ converges in law to $\mu^A(J)$, the local time at 0 of the difference of a Brownian path and its optimal curve, with all moments, and that $\mu^A\to\mu$ as the window grows. It is stated for a fixed density. Its proof uses the density only through the two uniform limits just named. The mean of $\mu$ is $\kappa$ times the length, by stationarity and [L, Q5]: $\kappa=\lim_{r\to0}\mathbb E\rho_r(X(0))$. So the first limit holds for the greatest and for the least count.
+*Count.* This is the window limit of [D, section 8]. It says that for every minimizer $\mathsf N^{-1/2}D_*(P;J)$ converges in law to $\mu^A(J)$, the local time at 0 of the difference of a Brownian path and its optimal curve, with all moments, and that $\mu^A\to\mu$ as the window grows. It is stated for a fixed density. Its proof uses the density through the two uniform limits just named, and in one more place: two robust crossings in one bin give a cheaper partition. There [D] uses lower bounds for $|f'|$ in raw units, which are not uniform along a tail. Here the minimizers are exact, so any positive gain is enough, and it is enough that $f$ is strictly decreasing on the window. (Between the crossings the fitted count meets the empirical count in a gap. A cut slightly to the left of this place gains, by the split identity.) The [referee's report](../reviews/contents-tame-referee.md), findings 1 and 3, has the argument and the list of all uses.
+
+*The constant.* Let $g_R$ be the limit of $\mathsf N^{-1/2}\mathbb ED_*^{\pm,\mathcal W}(J)$ for windows of $R$ blocks on each side. It is a functional of Brownian motion only, so it is the same for all densities. By Lemmas 2 and 3 $g_R$ converges to some $g$ as $R\to\infty$, and the difference to larger windows is at most $Ce^{-c\sqrt R}\sqrt{\mathsf N}$, uniformly in $j$. For the density $\frac12+x$ on $[0,1]$ the sum over the blocks gives $\mathbb Em\sim\frac g{L_A}I(f)n^{2/3}$. By [L, Theorem A] it is $\kappa I(f)n^{2/3}$. So $g=\kappa L_A$, and the first limit holds for the greatest and for the least count.
 
 *Contents.* This is the proof of [B, sections 3 to 7] on one window. I state what replaces what. Write $\mathsf L=\log\mathsf N$. The time is $y$. The window has $y$-length at most $C_R\mathsf N$. $u=B-y$, where $B$ is the fitted count.
 
@@ -308,7 +312,7 @@ Let $\epsilon\to0$, $M\to\infty$. The integral converges by (4.1): at $\infty$ b
 
 **Step 7 (several ends).** A heavy end with index $p_*$ has $n^{1/p_*+o(1)}$ bins. So the ends with $p_*>p(f)$ have a smaller order than the leading ones. If $p(f)=\frac32$ all heavy ends are leading. By steps 4 to 6 the total of the leading ends is of larger order than $n^{2/3}$. So the errors $n^{0.6}$ of Lemma 4 and $Cn^{2/3}$ of step 1 are negligible. All leading ends have the same law $\pi^{(p)}$, so their weights do not matter for the shares.
 
-**Step 8 (all minimizers, almost surely).** For every minimizer $P$, $\sum_iD_k^-(J_i)\le D_k(P;\mathcal O)\le\sum_iD_k^+(J_i)$, up to the omitted cells. Lemma 4 and steps 1 to 7 give, for each fixed $k$ and $k=*$ and each $\eta>0$: off an event of probability $Cn^{-2}$ all minimizers satisfy $|D_k(P)-\pi_k A_n|\le\eta A_n$ and $|m(P)-A_n|\le\eta A_n$ for large $n$, where $A_n$ is the right side in Theorem 3. By Borel and Cantelli this holds almost surely for large $n$. So $D_k(P)/m(P)\to\pi_k$ for each $k$, uniformly in $P$. Both are probability vectors in $k$, so the convergence is in total variation. Since $m\le n$, the event of probability $Cn^{-2}$ adds $o(1)$ to the mean of $m/A_n$. This is the convergence in $L^1$. $\blacksquare$
+**Step 8 (all minimizers, almost surely).** For every minimizer $P$, $\sum_iD_k^-(J_i)\le D_k(P;\mathcal O)\le\sum_iD_k^+(J_i)$, up to the omitted cells. Lemma 4 and steps 1 to 7 give, for each fixed $k$ and $k=*$ and each $\eta>0$: off an event of probability $Cn^{-2}$ all minimizers satisfy $|D_k(P)-\pi_k A_n|\le\eta A_n$ and $|m(P)-A_n|\le\eta A_n$ for large $n$, where $A_n$ is the right side in Theorem 3. By Borel and Cantelli this holds almost surely for large $n$. So $D_k(P)/m(P)\to\pi_k$ for each $k$, uniformly in $P$. Both are probability vectors in $k$, so the convergence is in total variation. Since $m\le n$, the event of probability $Cn^{-2}$ adds $o(1)$ to the mean of $m/A_n$. This is the convergence in $L^1$. (The referee notes that the same argument gives $L^r$ for $r\le20$.) $\blacksquare$
 
 **Continuity in $p$.** For $1<p<\frac32$ use (4.1) and dominated convergence. As $p\downarrow1$, $\int_0^1\psi(s)s^{-1/p-1}ds\to\infty$ and the integral over $(1,\infty)$ stays bounded. So only $s\to0$ counts, where $\psi_k/\psi\to q_k$. As $p\uparrow\frac32$ only $s\to\infty$ counts, where $\psi_k/\psi\to p_k$. So $\pi^{(p)}\to q$ and $\pi^{(p)}\to$ Borel(1). $\square$
 
@@ -371,10 +375,10 @@ Standard errors of $m$ are between 0.5 and 2 percent, by the variance theorem ($
 | Lemma 7, for a single interval | [L, section 5] | refereed | (T) on this interval |
 | Lemmas 2, 4, 6 and the moments | [T, sections 2 to 5] | refereed | (R) with $a=\frac12$, $b=2$, near the end |
 | No bin contains $K$ | [V, Lemma 5] | refereed | $f$ is $C^1$ and $ff'\ne0$ on $K$ |
-| No bin reaches across a critical pole into the row | [U, Lemma 4] | **being refereed.** I read the proof and found no error. Needed for poles only, also at the end of the support if the other side is empty (there [T] suffices) | $\theta\to1$ |
-| Window limit | [D, section 8] | refereed for a fixed density | rate and slope converge uniformly on the window. **I use it for a sequence of densities** |
+| No bin reaches across a critical pole into the row | [U, Lemma 4] | [refereed](../reviews/unbounded-densities-referee.md). Needed for poles only, also at the end of the support if the other side is empty (there [T] suffices) | $\theta\to1$ |
+| Window limit | [D, section 8] | refereed for a fixed density | rate and slope converge uniformly on the window, and $f$ is strictly decreasing there. **Used for a sequence of densities**, checked use by use in the [referee's report](../reviews/contents-tame-referee.md) |
 | Borel law, sections 3 to 7 | [B] | refereed, the main theorem is in Lean | used on one window, see Lemma 11 |
-| Constant $\kappa$ as mean local time | [L, Q5] | refereed | none |
+| Constant $\kappa$ as mean local time | [L, Theorem A] | refereed | used for $\frac12+x$ only |
 | Idea of Lemma 5 | [count-gap-referee.md](../reviews/count-gap-referee.md), Proposition A | checked in a second report | proof written out here |
 | Karamata, Rosenthal, Rademacher, Wald, hitting time theorem | textbooks | standard | $L$ is regularly varying |
 
@@ -399,9 +403,9 @@ Standard errors of $m$ are between 0.5 and 2 percent, by the variance theorem ($
 | Several ends, one of them mild with many bins | At most $Cn^{2/3}$ bins, which is of smaller order if $I(f)=\infty$ |
 | $L$ not definable, because $\exp$ is not | The structure can be enlarged. Without $\exp$ there is no critical end, but this is not needed |
 
-**Weakest points, for a referee.**
+**Weakest points, as named before the referee's report.** The report confirms all three, the first with the repairs above.
 
-1. Lemma 11, count: the window limit of [D] for sequences of densities. I claim that its proof uses only the two uniform limits. It carries the constant $\kappa$ for $p=\frac32$ and the behaviour of $\psi$ at infinity. The case $1<p<\frac32$ needs only the upper bound (4.1), and $p=1$ does not need it at all.
+1. Lemma 11, count: the window limit of [D] for sequences of densities. It carries the constant $\kappa$ for $p=\frac32$ and the behaviour of $\psi$ at infinity. The case $1<p<\frac32$ needs only the upper bound (4.1), and $p=1$ does not need it at all.
 2. Lemma 5, step 5: the derivative of $V_{\mathbf c}$ and the cut at knots with $F_k\ne0$.
 3. Lemma 1 at poles, which rests on [U, Lemma 4].
 

@@ -121,7 +121,7 @@ $e^{-k}k^{k-1}/k!$, in total variation and almost surely, uniformly over the min
 | Every nonuniform $f\in H^1[0,1]$, almost surely | none | **Lean** | [AlmostSure](../lean/AlmostSure/FinalMain.lean) |
 | $H^1(\mathbb R)$ or $H^1[0,\infty)$, in probability | monotone far out, $\mathbb E\lvert X\rvert^\delta<\infty$ | **Lean** | [LineCount](../lean/LineCount.lean) |
 | General | strict monotonicity as above | Refereed | general-densities.md, section 8 |
-| Every tame density that is not a step density, almost surely. Borel(1) if $\mathbb E\log^q(1+\lvert X\rvert)<\infty$ for some $q>\frac12$ and the same at poles, other explicit laws for heavier tails | none | Written, not refereed | [contents-tame.md](contents-tame.md) |
+| Every tame density that is not a step density, almost surely. Borel(1) if $\mathbb E\log^q(1+\lvert X\rvert)<\infty$ for some $q>\frac12$ and the same at poles, other laws for heavier tails | none | [Refereed](../reviews/contents-tame-referee.md), repairs not reread | [contents-tame.md](contents-tame.md) |
 | **Theorem B as stated**, and almost surely | none | [**Refereed**](../reviews/limit-referee-b.md), repairs reread | [limit-theorem.md](limit-theorem.md) |
 
 ## Attainment: rules that use only the data

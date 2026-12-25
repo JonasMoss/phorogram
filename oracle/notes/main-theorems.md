@@ -1,6 +1,6 @@
 # Main theorems, one page
 
-*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 5 and 8 are proved in Lean on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. In 6 and 7 the first statement is a written and refereed proof, and the rest is in Lean, except where noted. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
+*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 5 and 8 are proved in Lean, apart from the tame case of 1, on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. The statements on tame densities in 1, 6 and 7 are written and refereed proofs. The rest of 6 and 7 is in Lean, except where noted. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
 
 **Setting.** $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$. $f$ may have zeros and flat pieces. A histogram has the height $N_I/(n|I|)$ on each bin $I$. Its loss is $L(H)=\int(H-f)^2$. The **oracle** knows $f$, sees the sample and may put the bin edges anywhere. $L_*$ is its loss, an infimum over all partitions. $C\approx0.22$ and $\kappa\approx0.52$ are universal constants (values from simulation).
 
@@ -10,6 +10,18 @@
 > $$n^{2/3}L_*\to C\int(f|f'|)^{2/3},\qquad \frac m{n^{2/3}}\to\kappa\int(f|f'|)^{1/3},\qquad \frac{\#\{\text{bins with }k\text{ observations}\}}m\to\frac{e^{-k}k^{k-1}}{k!}.$$
 
 $m$ counts the occupied bins of any histogram with loss within $o(n^{-7/3})$ of $L_*$. The third limit is for $f$ that is not uniform. It is the same law for all of them, and 37 percent of the bins hold one observation. (`oracle_loss_ae`, `oracle_count_ae`, `oracle_contents_ae`)
+
+For tame densities nothing else is needed for the count and the contents. *Tame* means definable in an o-minimal expansion of the real field, as in 6. $f$ may live on the line and have poles, jumps, zeros and flat parts.
+
+> **The contents have a limit law for every tame density, and one number decides which.** Let $f$ be tame and not a step density. Put $\ell(X)=\log^+|X|+\sum_z\log^+\frac1{|X-z|}$, where $z$ runs through the poles of $f$, and $p=1+\sup\{q\ge0:\mathbb E\,\ell(X)^q<\infty\}$. Almost surely the contents of the bins converge in total variation to a law $\pi^{(p)}$ that depends on $p$ only, for all best histograms at once.
+>
+> * If $p\ge\frac32$, it is the Borel law above.
+> * If $p=1$, it is $q_1=\frac32e^{-1/2}$, $q_k=e^{-k/2}(k-1)^{k-1}/(2^kk!)$, and 91 percent of the bins hold one observation.
+> * In between $\pi^{(p)}$ moves continuously from one to the other.
+>
+> If $I(f)=\int(f|f'|)^{1/3}<\infty$, then $m\sim\kappa I(f)n^{2/3}$ almost surely.
+
+This finiteness holds for $p>\frac32$, so for every tame density with a moment of $\ell(X)$ of order above $\frac12$. If $I(f)=\infty$, the note has the first order of $m$ too. For $p=1$ it is $\frac{\sqrt e}2$ times the expected number of observations so far out that they are isolated. (On paper and refereed, [contents-tame.md](contents-tame.md).)
 
 ## 2. The data can do the same
 
