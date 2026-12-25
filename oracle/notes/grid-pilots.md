@@ -1,6 +1,6 @@
 # The bin count of a pilot on every grid
 
-**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. **Corollary 3 is proved in Lean**, in [KernelSlope](../lean/KernelSlope.lean), and for cross-validation in [PilotCv](../lean/PilotCv.lean). **Theorem 2(b) is proved in Lean**, in [PilotFine](../lean/PilotFine.lean). Theorem 2(a) is on paper only. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
+**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. **Corollary 3 is proved in Lean**, in [KernelSlope](../lean/KernelSlope.lean), and for cross-validation in [PilotCv](../lean/PilotCv.lean). **Theorem 2(b) is proved in Lean**, in [PilotFine](../lean/PilotFine.lean). **Theorem 2(a) is proved in Lean** for $f>0$ on $[0,1]$, in [PilotLower](../lean/PilotLower.lean), in a weaker form: for each $\delta$ there is a $c$ such that the bound fails with probability at most $\delta$ for large $n$. One $c$ with probability tending to one, and densities with zeros, are on paper only. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
 GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 
 **Question.** On a grid of $G$ cells, $n^{1/3}\lesssim G\le C_0n^{3/4}$, the oracle uses about $n^{4/15}G^{1/5}$ bins if $\inf f>0$. Does the fit to a pilot, made from the same sample, use as many? Is the ratio of the two counts close to one on every grid?
@@ -11,7 +11,7 @@ GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 |---|---|---|---|
 | $G\asymp T$ | the same cuts up to $o(m_f)$, ratio $\to1$ | $f>0$ a.e. | Theorem 1(a), Lean |
 | $1\ll G\ll T$ | the same | $f'\ne0$ a.e., false otherwise | Theorem 1(b), Lean |
-| $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2, upper bound in Lean |
+| $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2, Lean |
 | the same | ratio $\to1$ | | open, section 5 |
 | $n^{3/4}\ll G\le Cn^2$ | order and ratio | | open |
 | $G\gg n^2$ | ratio $\to1$, both $\sim\kappa I(f)n^{2/3}$ | see A | A, section 8 (a sketch) |
@@ -106,6 +106,11 @@ The derivatives in $\log b$ obey the same bounds. So the supremum over $b\in[b',
 * $G\ge T$ is enough for the upper bound, $G\gg T$ is not needed.
 * The bound holds in mean, with one random variable for all pilots with given $r$ and bound on the mean square of the $\bar\nu_j$ (`pilot_upper_all`).
 * The union over profiles is needed only for the number of chains. In step 2 one Hölder bound covers all sets of blocks of a given share, so there is no sum over $\kappa$.
+
+**Theorem 2(a) in Lean.** Check with `lake build PilotLower` and `lake env lean oracle/lean/PilotLowerCheck.lean`. Let $f\in H^1[0,1]$ be positive on $[0,1]$ and not uniform. `condS_order`: for each $\delta>0$ there are $c,C>0$ such that for large $n$ and every $G$ with $T\le G\le En^{3/4}$ the counts of all best fits to the pilot lie between $c\,n^{4/15}G^{1/5}$ and $C\,n^{4/15}G^{1/5}$, up to probability $\delta$. `condS_vs_oracle`: so $m_g$ and $m_f$ are within a constant factor. `cv_both`: this holds for the kernel pilot with a cross-validated bandwidth.
+* $G\ge T$ is enough. For $G\le DT$ the bound follows from Theorem 1(c).
+* The proof is not the one in 4.2. It adapts the Lean proof for the oracle and does not use the Brownian limit or the ground state argument. So those steps of 4.2 are not verified.
+* The loss of the pilot's fit against $f$ need not be $O(T)$ in total. Let $e'=-f'$ on an interval of length $w_n\to0$ on which $f'\approx a\ne0$. There the pilot is constant and the loss is about $na^2w_n^3/12$. This agrees with (S) and can be much larger than $n^{4/15}G^{1/5}$. So the loss is counted only near the blocks that are used.
 
 ## 4. Proof of Theorem 2
 
