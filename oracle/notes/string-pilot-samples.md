@@ -1,14 +1,14 @@
 # Chords of the taut string on samples: the oracle's constant
 
-*Proof by an AI agent. Not refereed, not in Lean. It rests on the theorem in [taut-string-limit.md](taut-string-limit.md), which is verified in Lean, and on steps of its written proof, which were refereed only.*
+*Proof by an AI agent. Another agent refereed it and found no false step. The gaps that it named are filled below. Not in Lean, and no human has checked it. It rests on the theorem in [taut-string-limit.md](taut-string-limit.md), which is verified in Lean, and on steps of its written proof, which were refereed only.*
 
 [string-pilot.md](string-pilot.md) averages the slope of the string over $k$ of its own bins and fits a histogram to the result. In the local model the loss tends to the oracle's as $k\to\infty$. Here is the same for samples. No mixing is used.
 
 ## 1. The theorem
 
-$f\in H^1[0,1]$ is a piecewise monotone density with $f'\ne0$ almost everywhere. The tube has $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. $S$ is the string and $s=S'$. Write $\delta=n^{-1/3}$ and $\Gamma=F_n-F$.
+$f\in H^1[0,1]$ is a piecewise monotone density with $f'\ne0$ almost everywhere. The tube has $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. $S$ is the string and $s=S'$. Write $\delta=n^{-1/3}$ and $\Gamma=F_n-F$. (In taut-string-limit.md the letter $\delta$ is a fixed radius. Here that radius is $\delta_0$.)
 
-**The pilot.** Take the slope of $S$ over every run of $k$ consecutive bins, put it at the midpoint of the run, and join the points by straight lines. Call this $g_k$. How it is completed near the ends, or at peaks and dips, does not matter below. Then keep it close to the string:
+**The pilot.** Take the slope of $S$ over every run of $k$ consecutive bins, put it at the midpoint of the run, and join the points by straight lines. Call this $g_k$. It may be completed in any measurable way near the ends, and at peaks and dips. The only condition is that between the midpoints of two neighbouring full runs without a change of direction no other point is added. If the string has fewer than $k$ bins, put $g_k=s$. Then keep it close to the string:
 $$g_{k,A}(x)=\min\{\max\{g_k(x),\,s(x)-A\delta\},\,s(x)+A\delta\}.$$
 
 > **Theorem.**
@@ -16,7 +16,11 @@ $$g_{k,A}(x)=\min\{\max\{g_k(x),\,s(x)-A\delta\},\,s(x)+A\delta\}.$$
 > So there are $k_n\to\infty$ and $A_n\to\infty$, that may depend on $f$, for which the pilot has error $o(n^{-2/3})$ in mean. A histogram $\widehat H$ fitted to this pilot (measurably, and within $o(n^{-2/3})$ of the best squared distance) has the oracle's limit
 > $$n^{2/3}\,\mathbb E\int(\widehat H-f)^2\to C\int(f|f'|)^{2/3}.$$
 
-The second part follows from the first by the theorem on pilots ([pilot-averaging.md](pilot-averaging.md), free knots). Peaks, dips and corners are allowed. Flat stretches are not.
+*The sequences.* For each $j$ choose $A_j\ge j$ and then $k_j\ge j$ with limsup in $n$ below $1/j$, and then increasing $n_j$ such that the scaled error is below $2/j$ for $n\ge n_j$. Use $(k_j,A_j)$ for $n_j\le n<n_{j+1}$.
+
+*The histogram.* The second part follows from the first by the theorem on pilots ([pilot-averaging.md](pilot-averaging.md), free knots, [Lean](../lean/SharpRisk/Pilot.lean)). It allows signed pilots from the same sample and needs three things. (i) *The pilot is measurable in the sample and $x$ together.* The string is, by `taut_string_rule`. There are finitely many possible sets of knots among the ordered observations. Each is taken on a measurable event, and there $g_k$ is an explicit function of the knots, the values of $S$ and $x$. For samples with ties, and for the finitely many $n$ for which the string may not exist, let the pilot be $0$. (ii) *It is in $L^2$ for every sample.* It is within $A\delta$ of the step function $s$. (iii) *Its loss is integrable for large $n$.* The loss is at most $2\int(s-f)^2+2A^2\delta^2$.
+
+ Peaks, dips and corners are allowed. Flat stretches are not.
 
 ## 2. Reduction to one point
 
@@ -27,7 +31,9 @@ $$|g_{k,A}-f|\le\min(|g_k-f|,2A\delta)+(a-A\delta)_+ .\tag{1}$$
 $$\liminf_n\,n^{2/3}\,\mathbb E\int\min(a,A\delta)^2\ge\int\mathbb E\min\{(4f|f'|)^{2/3}Z^2,A^2\}\,dx .$$
 As $A\to\infty$ the right side increases to the same limit $G\int(f|f'|)^{2/3}$. So the second term vanishes in the limits $n\to\infty$, $A\to\infty$, whatever $k$ is.
 
-**The first term** squared, times $n^{2/3}$, is at most $4A^2$. By bounded convergence the theorem follows from:
+**The first term** squared, times $n^{2/3}$, is at most $4A^2$. So with $u=n^{1/3}|g_k-f|$
+$$\mathbb E\int\min(u,2A)^2\le\eta^2+4A^2\int P(u(x)>\eta)\,dx .$$
+Use Fatou's lemma for the limsup in $n$, dominated convergence in $k$, and then $\eta\to0$. With $(u+v)^2\le2u^2+2v^2$ for the two terms in (1), the theorem follows from:
 
 > **Proposition.** For almost every $x$ and every $\eta>0$
 > $$\lim_{k\to\infty}\limsup_{n\to\infty}P\bigl(n^{1/3}|g_k(x)-f(x)|>\eta\bigr)=0.$$
@@ -38,7 +44,13 @@ This is where the clipping helps. Convergence in probability at a point is enoug
 
 Fix $x$ in the interior of a monotone piece, with $f$ differentiable at $x$ and $f'(x)\ne0$. Almost every $x$ is of this kind. Then $f(x)>0$. By reflection let $\theta=f'(x)>0$. Now steps 1 to 5 in section 5 of taut-string-limit.md apply with upper and lower exchanged, and least concave majorants replaced by greatest convex minorants. Write $V_K=[x-K\delta,x+K\delta]$. "Likely" means: with limsup in $n$ of the probability of failure as small as we like, if the constant named last is large.
 
-**(a)** *For fixed $M$ and large $K$ it is likely that $S$ on $V_M$ is the greatest convex minorant of $F_n(\cdot-)$ on $V_K$, raised by $\varepsilon$.* Step 2 there excludes vertices of the wrong kind in $V_K$. Steps 1 to 4 also hold for the bins that contain $x\pm2M\delta$ in place of $x$: the curvature bound (4) there holds with the same constant if $|c-x|\le2\max(\alpha,\beta)$, since the error term is then at most $\frac{6\theta}{100}\max(\alpha,\beta)$. This is satisfied as soon as the bin is longer than $8M\delta$, and shorter ones are harmless. So both bins are likely to have length at most $K\delta/2$ with both ends of the right kind, and between their outer ends the argument of step 4 applies.
+**(a)** *For fixed $M$ and large $K$ it is likely that $S$ on $V_M$ is the greatest convex minorant of $F_n(\cdot-)$ on $V_K$, raised by $\varepsilon$.* Step 2 there excludes vertices of the wrong kind in $V_K$. We also need steps 1 to 4 for the bins that contain $x'=x\pm2M\delta$ in place of $x$.
+
+*Step 1.* If the bin with $x'$ is longer than a fixed $\eta$, $S$ is linear on an interval of length $\eta/2$ with end $x'$. The distance of $F$ from the linear functions there converges to its value for $x'=x$, since $F$ is continuous, and that is positive. But $\sup|S-F|\le\varepsilon+\sup|\Gamma|\to0$ in probability.
+
+*Steps 2 and 3.* The curvature bound (4) there holds with the same constant if $|c-x|\le2\max(\alpha,\beta)$, since the error term is then at most $\frac{6\theta}{100}\max(\alpha,\beta)$. A bin with $x'$ of length at most $8M\delta$ has its ends in $V_{10M}$, where vertices of the wrong kind are excluded already. Let it be longer, and at most $\delta_0$. If $c$ is one of its ends, $\max(\alpha,\beta)\ge8M\delta$ and $|c-x'|\le\max(\alpha,\beta)$, so $|c-x|\le\frac54\max(\alpha,\beta)$. If $c$ is its midpoint and $\ell$ its length, $|c-x|\le\frac\ell2+\frac\ell4<2\cdot\frac\ell2$. The windows $D_{2\beta}(x)$ and $D_\ell(x)$ become $D_{4\beta}(x)$ and $D_{2\ell}(x)$.
+
+So both bins are likely to have length at most $K\delta/2$ and both ends of the right kind, and between their outer ends the argument of step 4 applies.
 
 **(b)** *On $V_M$ the rescaled string $n^{2/3}\bigl(S(x+\delta t)-S(x)-\delta f(x)t\bigr)$ converges in law, uniformly, to $\widehat Y(t)-\widehat Y(0)$.* Here $\widehat Y$ is the greatest convex minorant on $\mathbb R$ of $Y(t)=\sqrt{f(x)}\,W(t)+\frac\theta2t^2$. This is step 5 with (a).
 
@@ -59,7 +71,7 @@ $$\sum_{j=1}^{m-1}\frac1j\,P\Bigl(\frac{D_1+\dots+D_j}j\in A\Bigr).$$
 
 **Lemma 2.** *For every $M$, $\ \lim_{k\to\infty}\limsup_nP(S\text{ has at least }k\text{ bins inside }V_M)=0$.*
 
-*Proof.* Work on the events in (a) and (e). Then $S-\varepsilon$ is convex on $V_M$, lies below all the points $(X_i,F_n(X_i-))$ with $X_i\in V_M$, and passes through them at its vertices. So every bin of $S$ inside $V_M$ is an edge of the minorant of these points, with a slope in $[f(x)-\Lambda\delta,f(x)+\Lambda\delta]$. Let $N$ be the number of such edges.
+*Proof.* Work on the events in (a) and (e). Then $S-\varepsilon$ is convex on $V_M$, lies below all the points $(X_i,F_n(X_i-))$ with $X_i\in V_M$, and passes through them at its vertices. Almost surely no three of these points are on a line. So every bin of $S$ inside $V_M$ is an edge of the minorant of these points, with a slope in $[f(x)-\Lambda\delta,f(x)+\Lambda\delta]$. Let $N$ be the number of such edges.
 
 *Uniform points.* Given that $m$ observations are in $V_M$, suppose first that they are uniform there. The slope of an edge is $1/n$ over its mean spacing. So the mean spacing is in an interval $A$ of length at most $C\Lambda\delta/n$, where $C$ depends on $f(x)$ only. The sum of $j$ spacings, divided by $2M\delta$, has the Beta law with parameters $j$ and $m+1-j$. Its density is $m$ times a binomial probability with $m-1$ trials, and at most $Cm/\sqrt{j\wedge(m+1-j)}$. It is likely that $m\le CMn\delta$. Then the probability in Lemma 1 is at most
 $$\frac{Cm}{\sqrt{j\wedge(m+1-j)}}\cdot\frac{j|A|}{2M\delta}\le\frac{C\Lambda\delta\,j}{\sqrt{j\wedge(m+1-j)}},$$
@@ -71,7 +83,7 @@ because $\delta\sqrt{n\delta}=1$.
 $$\mathbb E_{\rm unif}\rho^2\le(1+CM^2\delta^2)^m\le e^{CM^3},$$
 as $m\delta^2\le CMn\delta^3=CM$. By Cauchy and Schwarz and Markov
 $$P(N\ge k\mid m)\le e^{CM^3}P_{\rm unif}(N\ge k)^{1/2}\le e^{CM^3}\Bigl(\frac{C\Lambda\sqrt M}k\Bigr)^{1/2}.$$
-Let $n\to\infty$, then $k\to\infty$, then $\Lambda\to\infty$. $\square$
+Let $n\to\infty$, then $K\to\infty$ (in (a)), then $k\to\infty$, then $\Lambda\to\infty$. $\square$
 
 ## 5. Proof of the Proposition
 
@@ -96,6 +108,6 @@ So outside events of small probability $n^{1/3}|g_k(x)-f(x)|\le O_P(L^{-1/2})+o(
 ## 6. What is not covered
 
 * **The speed of $k_n$.** The sequences exist but may depend on $f$. The argument gives no rule for them. For smooth $f$ the balance in [string-pilot.md](string-pilot.md) suggests $k\asymp n^{2/15}$, and the condition for a small bias suggests that anything much smaller than $n^{1/6}$ works.
-* **Flat stretches.** There the bins are long, and runs reach into places where $f$ is different. The clipping bounds the error only by $A\delta$. One would use the string itself there.
+* **Flat stretches.** There the bins are long, and runs reach into places where $f$ is different. The clipping bounds only the distance to the string, by $A\delta$. One would use the string itself there.
 * **The clipping.** It was not used in the simulations. With $A\to\infty$ it matters only for rare large errors. We do not know whether it can be dropped.
 * **Finite $n$.** The simulations show slow convergence, and a kernel estimate with cross-validated width does as well or better for $n\le10^5$.
