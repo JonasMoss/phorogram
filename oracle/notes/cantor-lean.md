@@ -35,4 +35,6 @@ A best histogram of $\hat g$ that is a limit of best histograms of strictly incr
 
 ## 4. `SmoothLargeGap`
 
+**Done:** `smoothLargeGap` in [SmoothMain.lean](../lean/CantorBins/SmoothMain.lean). The final proof is shorter than the plan below and is written in [smooth-gap-lean.md](smooth-gap-lean.md).
+
 By the gap law `Last.gapLaw` stage $K$, with many short flat intervals of probabilities $p_k$, has $m^+-m^-\approx\sqrt n\sum\sqrt{p_k}R_k$, and $\sum\sqrt{p_k}\ge\sum p_k/\max\sqrt{p_k}$ is as large as we like. So Lemmas C, D and E of the written proof are not needed. What remains is that later changes of $f$, inside new small gaps and with integral $0$ in each, do not destroy this at the old sample sizes: Lemmas A and B there. The stages must be in `Shape` and `GapEnds`.
