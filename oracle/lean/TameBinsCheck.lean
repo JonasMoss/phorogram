@@ -148,3 +148,15 @@ numbers. -/
 #check @Profile.tame_low_law
 #print axioms Profile.tame_low_law
 #print axioms Profile.ex_index
+#check (contents_law : ContentsLaw)
+#check @tame_contents_law
+#check (Profile.Tails.critical_law : Profile.Tails.CriticalLaw)
+#check (Profile.Tails.profile_high : Profile.Tails.ProfileHigh)
+#check (Profile.Tails.laws_high : Profile.Tails.LawsHigh)
+#print axioms contents_law
+#print axioms tame_contents_law
+#print axioms Profile.Tails.cell_goal
+#print axioms Profile.Tails.tail_goal
+#print axioms Profile.Tails.critical_law
+#print axioms Profile.Tails.profile_high
+#print axioms Profile.Tails.laws_high

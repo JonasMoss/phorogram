@@ -21,3 +21,4 @@ public import TameBins.SparseProbMain
 public import TameBins.SparseExample
 public import TameBins.ChainMain
 public import TameBins.ProfileMain
+public import TameBins.CriticalMain
