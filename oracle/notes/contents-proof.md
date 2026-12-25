@@ -271,3 +271,5 @@ $$
 So $D_k(P)/m(P)\to\pi_k^{(p)}$ for each $k$. Both are probability vectors, so the convergence is in total variation. $\blacksquare$
 
 The proof also gives the count: $m(P)\sim\frac{\Phi_*(p)}p\sum_ia_n^{(i)}$ in probability.
+
+*In Lean:* `low_of` (`ProfileAssembly*.lean`): `LowContentsLaw` follows from `ProfileGoal` (section 4) and `LawsGoal` (section 5). The case $k=*$ needs no argument of its own, since it is the sum over $k\ge1$.
