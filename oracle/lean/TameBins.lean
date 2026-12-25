@@ -56,3 +56,4 @@ public import TameBins.EdgeRuns
 public import TameBins.EdgeNoise
 public import TameBins.EdgeSmall
 public import TameBins.EdgeSparseCell
+public import TameBins.EdgeRowVar

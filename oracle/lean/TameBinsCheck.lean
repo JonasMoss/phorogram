@@ -285,3 +285,5 @@ numbers. -/
 #print axioms Edge.smallCell
 #check (Edge.Sparse.sparseCell Edge.lineBound : Edge.SparseCell)
 #print axioms Edge.Sparse.sparseCell
+#check (Edge.rowVar : Edge.RowVar)
+#print axioms Edge.rowVar

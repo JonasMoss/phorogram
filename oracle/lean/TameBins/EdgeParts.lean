@@ -85,13 +85,6 @@ theorem join (h : Opt V I X p e s) (hz : z ∈ s) (h1 : Opt V I X p (some z) (u 
   rw [total_append, total_append V z v' u']
   exact add_le_add (h1.2 _ h3) (h2.2 _ h4)
 
-/-- A best list to infinity is a best list to its last knot, and conversely. -/
-theorem toLast (h : Opt V I X p e s) : ∃ q, Opt V I X p (some q) s := by
-  obtain ⟨v, rfl⟩ := eq_cons h.1
-  obtain ⟨u, q, hq⟩ := (p :: v).eq_nil_or_concat.resolve_left (by simp)
-  rw [hq, List.concat_eq_append] at h ⊢
-  exact ⟨q, (split h).1⟩
-
 /-! ### Windows -/
 
 theorem _root_.TameBins.Edge.partsWin : PartsWin := by
