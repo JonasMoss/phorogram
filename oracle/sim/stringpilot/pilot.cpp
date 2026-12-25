@@ -1,4 +1,5 @@
-// The taut string as a pilot. usage: pilot density n reps seed
+// The taut string as a pilot. usage: pilot density n reps seed [chords]
+// With a fifth argument the smoothed pilots are replaced by chords over k bins of the string.
 // Losses are scaled by n^{2/3}/int (f|f'|)^{2/3}. Limits: oracle 0.22, string 0.664.
 #include <cstdio>
 #include <cstdlib>
@@ -26,14 +27,16 @@ double fitloss(const V&C,const V&P,const V&T){            // best grid histogram
   for(int j=1;j<=G;j++)for(int i=0;i<j;i++){double m=C[j]-C[i],c=B[i]+m*(m-2*(P[j]-P[i]))*G/(j-i);if(c<B[j]){B[j]=c;A[j]=i;}}
   double L=If2;for(int j=G;j;j=A[j]){int i=A[j];double m=C[j]-C[i];L+=m*(m-2*(T[j]-T[i]))*G/(j-i);}return L;}
 int main(int c,char**v){
-  int d=atoi(v[1]),n=atoi(v[2]),reps=atoi(v[3]);mt19937_64 r(atoi(v[4])+1000*d+n);uniform_real_distribution<double>U;
+  bool ch=c>5;vector<int> ks={1,2,3,4,6,8,12,16};int d=atoi(v[1]),n=atoi(v[2]),reps=atoi(v[3]);mt19937_64 r(atoi(v[4])+1000*d+n);uniform_real_distribution<double>U;
   G=n<5000?1024:2048;int q=N/G;
   Ft.assign(M+1,0);for(int i=0;i<M;i++)Ft[i+1]=Ft[i]+raw(d,(i+.5)/M)/M;Z=Ft[M];for(double&x:Ft)x/=Z;
   double A=0;If2=0;for(int i=0;i<M;i++){double f=(Ft[i+1]-Ft[i])*M;If2+=f*f/M;double g=(raw(d,(i+1.)/M)-raw(d,(double)i/M))*M/Z;A+=pow(f*fabs(g),2./3)/M;}
   double sc=pow(n,2./3)/A;V T(G+1),fc(N);for(int i=0;i<=G;i++)T[i]=F((double)i/G);for(int i=0;i<N;i++)fc[i]=(F((i+1.)/N)-F((double)i/N))*N;
   V H={.01,.015,.022,.033,.05,.075,.11};int nh=H.size();
   vector<string> nm={"oracle","string","pilot=string","pilot=polygon"};
-  for(auto s:{"smoothed string","kernel"}){for(double h:H){char b[60];sprintf(b,"%s h=%.3f",s,h);nm.push_back(b);}nm.push_back(string(s)+" h by CV");}
+  if(ch)for(int k:ks)nm.push_back("chords over "+to_string(k));
+  if(ch)for(int k:ks)nm.push_back("chords over "+to_string(k)+" stopping at peaks");
+  else for(auto s:{"smoothed string","kernel"}){for(double h:H){char b[60];sprintf(b,"%s h=%.3f",s,h);nm.push_back(b);}nm.push_back(string(s)+" h by CV");}
   int K=nm.size();V S(K),S2(K),E(K);
   for(int rep=0;rep<reps;rep++){
     V X(n);for(double&x:X){double u=U(r);int i=upper_bound(Ft.begin(),Ft.end(),u)-Ft.begin()-1;i=min(i,M-1);x=(i+(u-Ft[i])/(Ft[i+1]-Ft[i]))/M;}
@@ -42,12 +45,12 @@ int main(int c,char**v){
     // taut string, tube n^{-1/2}; bins at its knots with the observed shares
     double e=1/sqrt(n);int mm=n+2;V t(mm),lo(mm),up(mm);t[mm-1]=lo[mm-1]=up[mm-1]=1;
     for(int i=0;i<n;i++){t[i+1]=X[i];up[i+1]=(double)i/n+e;lo[i+1]=(i+1.)/n-e;}
-    V kx={0},ky={0};int k=0;double y=0;
+    V kx={0},ky={0};vector<int> sd={0};int k=0;double y=0;
     while(k<mm-1){double L=-1e300,Up=1e300;int iL=k,iU=k,i=k,s;
       for(;;){i++;double D=t[i]-t[k],a=(lo[i]-y)/D,b=(up[i]-y)/D;
         if(a>Up){k=iU;y=up[k];s=1;break;} if(b<L){k=iL;y=lo[k];s=-1;break;}
         if(a>=L){L=a;iL=i;} if(b<=Up){Up=b;iU=i;} if(i==mm-1){k=i;y=1;s=0;break;}}
-      kx.push_back(t[k]);ky.push_back(s==1?(k-1.)/n:s==-1?(double)k/n:1.);}
+      kx.push_back(t[k]);sd.push_back(s);ky.push_back(s==1?(k-1.)/n:s==-1?(double)k/n:1.);}
     int J=kx.size()-1;V ht(J);double Ls=If2;for(int j=0;j<J;j++){double l=kx[j+1]-kx[j],p=ky[j+1]-ky[j];ht[j]=p/l;Ls+=p*(p-2*(F(kx[j+1])-F(kx[j])))/l;}
     V sm(N),pg(N);
     auto cum=[&](double x){int j=upper_bound(kx.begin(),kx.end(),x)-kx.begin()-1;j=min(j,J-1);return ky[j]+(x-kx[j])*ht[j];};
@@ -58,6 +61,12 @@ int main(int c,char**v){
     auto pilot=[&](const V&g){V P(G+1);double er=0;for(int i=0;i<N;i++){P[i/q+1]+=g[i]/N;er+=pow(g[i]-fc[i],2)/N;}for(int i=0;i<G;i++)P[i+1]+=P[i];
       double L=fitloss(C,P,T);rec(L,er);return make_pair(L,er);};
     rec(fitloss(C,T,T),0);rec(Ls,Ls);V sh(sm);for(double&x:sh)x*=N;pilot(sh);pilot(pg);
+    // stretches of bins without a change of direction. Neighbouring stretches share the bin at the peak or dip.
+    if(ch){for(int stop=0;stop<2;stop++)for(int k:ks){V X1,Y1,g(N);int from=0;
+      for(int z=0;z<J;z++)if(z==J-1||(stop&&sd[z]*sd[z+1]==-1)){int to=z+1;for(int e=from+1;e<to+k;e++){int a=max(from,e-k),b=min(to,e);double mid=(kx[a]+kx[b])/2;
+          if(X1.size()&&mid<=X1.back())continue;X1.push_back(mid);Y1.push_back((ky[b]-ky[a])/(kx[b]-kx[a]));}from=z;}
+      size_t j=0;for(int i=0;i<N;i++){double x=(i+.5)/N;while(j<X1.size()&&X1[j]<x)j++;g[i]=j==0?Y1[0]:j==X1.size()?Y1.back():Y1[j-1]+(Y1[j]-Y1[j-1])*(x-X1[j-1])/(X1[j]-X1[j-1]);}
+      pilot(g);}continue;}
     vector<V> kg;double bc=1e300;int bh=0;
     for(int a=0;a<nh;a++){kg.push_back(smooth(m,H[a]));double h=H[a],s=0,k0=1/(h*sqrt(2*PI));
       for(int i=0;i<N;i++){double x=(i+.5)/N,self=k0*(1+exp(-2*x*x/h/h)+exp(-2*(1-x)*(1-x)/h/h));s+=kg[a][i]*kg[a][i]/N-2*m[i]*(n*kg[a][i]-self)/(n-1);}

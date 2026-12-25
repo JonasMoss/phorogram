@@ -6,3 +6,9 @@
     ./pilot DENSITY N SAMPLES SEED
 
 Densities: 1 has one peak, 2 has two equal peaks, 3 has a wide and a narrow peak. The table uses seeds 1 to 4 with 50 samples each at $n=10^3$ and 25 each for larger $n$. It takes about a minute on four cores.
+
+With a fifth argument `pilot` tries chords over $k$ bins of the string instead of smoothing (`chords.csv`, same seeds). `local.cpp` does the same in the local model, and also uses the fitted histogram as the next pilot (`local.csv`, seeds 1 to 4 with 250 runs each, grid step 0.02).
+
+    ./pilot DENSITY N SAMPLES SEED chords
+    ./local RUNS SEED STEP
+    python3 collect.py DIR
