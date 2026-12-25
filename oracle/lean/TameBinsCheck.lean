@@ -160,3 +160,17 @@ numbers. -/
 #print axioms Profile.Tails.critical_law
 #print axioms Profile.Tails.profile_high
 #print axioms Profile.Tails.laws_high
+#check (Total.total_law : Total.TotalLaw)
+#check @Total.tame_total_law
+#check @Total.critical_order
+#check @Total.low_count
+#check @Total.ex_count
+#check @Total.ex_critical
+#print axioms Total.total_law
+#print axioms Total.tame_total_law
+#print axioms Total.critical_order
+#print axioms Total.low_count
+#print axioms Total.sparse_scaled
+#print axioms Total.finite_scaled
+#print axioms Total.ex_count
+#print axioms Total.ex_critical

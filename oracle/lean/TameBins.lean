@@ -22,3 +22,5 @@ public import TameBins.SparseExample
 public import TameBins.ChainMain
 public import TameBins.ProfileMain
 public import TameBins.CriticalMain
+public import TameBins.TotalMain
+public import TameBins.TotalExample
