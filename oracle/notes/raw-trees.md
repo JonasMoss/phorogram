@@ -20,6 +20,14 @@ It is the height of the empirical distribution function above its chord over the
 
 With the highest point above the chord the same holds for the least concave majorant. If $f$ is decreasing, this tree on the empirical distribution function is therefore the Grenander estimator, and by the theorem of Kulikov and Lopuhaä quoted in [taut-string.md](taut-string.md) its loss is $G\,n^{-2/3}\int(f|f'|)^{2/3}(1+o(1))$ in probability with $G\approx0.664$, under their conditions. This is a greedy tree with a known constant, no threshold and no knowledge of $f$ except its direction. The taut string finds the direction by itself.
 
+**Theorem 1' (no extra cut helps).** Let $f$ be increasing, and take a bin of the string on which the data are nowhere below the chord. Then no cut inside the bin, and no finite set of cuts, lowers the true squared error $\int(\hat f-f)^2$. This holds for every sample, even if the cuts are chosen with knowledge of $f$.
+
+*Proof.* Let $a=t_0<\dots<t_k=c$ be a subdivision of the bin and $d_i=t_i-t_{i-1}$. Let $T_i\ge0$ be the height of the empirical distribution function above its chord at $t_i$, and $u_i\ge0$ the depth of $F$ below its own chord, which is concave in $t$ because $f$ is increasing. The noise at $t_i$, observed minus true and relative to the chord, is $T_i+u_i$. The subdivision lowers the bias by $\sum(\Delta u_i)^2/d_i$ and raises the noise term by $\sum(\Delta T_i+\Delta u_i)^2/d_i$. The difference is
+$$\sum_i\frac{(\Delta T_i)^2}{d_i}+2\sum_i\frac{\Delta T_i\,\Delta u_i}{d_i}\ \ge\ 2\sum_{i=1}^{k-1}T_i\Bigl(\frac{\Delta u_i}{d_i}-\frac{\Delta u_{i+1}}{d_{i+1}}\Bigr)\ \ge\ 0,$$
+by summation by parts with $T_0=T_k=0$, since the slopes of $u$ decrease. $\square$
+
+This is a case of the exact stopping rule for monotone targets in [greedy-refinement.md](greedy-refinement.md), section 2. So the string is already the best refinement of itself. A check with 30 samples of size 60 from $f(x)=2x$ and an exact search over a set of possible cuts found no improvement beyond rounding.
+
 ## 2. A test at each cut
 
 Draw $M$ uniform candidates in each bin and cut at the largest $T^2/(pql)$ if it exceeds $\lambda$. $\lambda=2$ is the unbiased choice for one fixed cut, as in AIC and cross-validation.
@@ -71,6 +79,6 @@ Best constant of each rule over its threshold. For $M=1$ and the midpoint the va
 
 ## 4. What follows
 
-A local test at each cut is the wrong way to stop. The string does not test. It stops because the shape is reached. The remaining factor 3 to the best partition cannot be won by pruning, since the string has too few bins already ([taut-string.md](taut-string.md), "It cannot be sharp"). It takes more cuts, placed inside the pieces of the string, and so an estimate of the slope from more than one bin. That is what a pilot, or [pooled greedy trees](greedy-many-general.md), or the [high-frequency penalty](penalized-sharp.md) supply.
+A local test at each cut is the wrong way to stop. The string does not test. It stops because the shape is reached. The remaining factor 3 to the best partition cannot be won by pruning, since the string has too few bins already ([taut-string.md](taut-string.md), "It cannot be sharp"). It cannot be won by adding cuts either, by Theorem 1'. The string's own cuts have to go. They sit at low points of the noise, while the best partition cuts where the noise has nearly the same level. To find such places one needs an estimate of $f$ that is better than the string's histogram, from more than one bin. That is what a pilot, or [pooled greedy trees](greedy-many-general.md), or the [high-frequency penalty](penalized-sharp.md) supply.
 
 **Open.** Samples in place of the model for section 2. A proof that no threshold improves the string. The best constant of a rule that looks only at the counts inside the current bin.
