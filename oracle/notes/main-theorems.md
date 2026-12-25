@@ -67,6 +67,8 @@ So a monotone density has none, and a Beta density has at most one unless it is 
 
 > **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
 
+On paper the last statement holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval. So smooth is not enough, and analytic is.
+
 (`wiggle_law_eq_uniform`, `exists_density_large_gap`, [free-cuts.md](free-cuts.md), [notched-density.md](notched-density.md))
 
 ## 8. Histograms from trees

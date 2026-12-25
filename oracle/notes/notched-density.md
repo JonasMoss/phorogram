@@ -2,7 +2,7 @@
 
 *By an AI agent. The theorem is proved in Lean: `exists_density_large_gap` in [Notched.lean](../lean/FreeCuts/Notched.lean). The Lean proof follows this note with small changes: the notches are placed by an enumeration of the rational intervals, the law of large numbers uses Chebyshev's inequality, and the mean in Lemma 4 uses moments in place of a tail bound.*
 
-An elementary relative of Theorem 8 in [free-cuts.md](free-cuts.md). That theorem has a continuous density that is constant on no interval at all, but its proof uses the count theorems of other notes. Here everything is proved from scratch, and the price is that the density is zero on some intervals. As in that note $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$, bins partition $[0,1]$, and a knot is a place $t$ with a count $i$, $\#\{X<t\}\le i\le\#\{X\le t\}$.
+An elementary relative of Theorem 8 in [free-cuts.md](free-cuts.md). That theorem has a smooth density that is constant on no interval at all, but it is not in Lean and its proof uses Donsker's theorem. Here everything is proved with elementary means, and the price is that the density is zero on some intervals. As in that note $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$, bins partition $[0,1]$, and a knot is a place $t$ with a count $i$, $\#\{X<t\}\le i\le\#\{X\le t\}$.
 
 > **Theorem.** There is a density $f$ on $[0,1]$ with $0\le f\le3$ that equals a positive constant on no interval, such that for every $C$ there are infinitely many $n$ with
 > $$\mathbb E(m^+-m^-)\ge C\sqrt n .$$
