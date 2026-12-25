@@ -22,26 +22,27 @@ namespace TameBins.Agree
 open Gap hiding inside
 open FreeCuts (Knot below upto)
 open Rest (inside)
-open Zone (IsZone unit units few logs fuzz Envelops)
+open Zone (IsZone unit units few Envelops)
 
 variable {f : ℝ → ℝ} {n : ℕ} {D : Set ℝ} {s s' : List Knot} {a b : ℝ}
 
 /-- The errors of a zone: the envelopes of the two ends, and that of the zone on an unlikely event. -/
 theorem zone_error (hE : Zone.ZoneEnvelope) {C₁ c : ℝ} (hC₁ : 0 < C₁) (hc : 0 < c) :
-    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ (f : ℝ → ℝ) (φ s a b : ℝ), Density f → IsZone f φ s a b →
+    ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ (f : ℝ → ℝ) (φ s a b L : ℝ), 1 ≤ L → Density f → IsZone f φ s a b →
       (law f).real (Icc a b) ≤ 1 / 2 → 256 ≤ units n φ s a b → ∀ B : Set (Fin n → ℝ),
       MeasurableSet B →
-      (samples f n).real B ≤ 2 * C₁ * logs n φ s * Real.exp (-(c * √(few n φ s a b))) →
+      (samples f n).real B ≤ 2 * C₁ * L * Real.exp (-(c * √(few n φ s a b))) →
       ∃ Y₁ Y₂ Y₀ : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ Y₁ X) ∧ (∀ X, 0 ≤ Y₂ X) ∧ (∀ X, 0 ≤ Y₀ X) ∧
         (∀ᵐ X ∂samples f n, Envelops f X a (a + 3 * (few n φ s a b * unit n φ s)) (Y₁ X) ∧
           Envelops f X (b - 3 * (few n φ s a b * unit n φ s)) b (Y₂ X) ∧
           Envelops f X a b (Y₀ X)) ∧
         MemLp (fun X => Y₁ X + Y₂ X + B.indicator Y₀ X) 2 (samples f n) ∧
-        ∫ X, (Y₁ X + Y₂ X + B.indicator Y₀ X) ^ 2 ∂samples f n ≤ C * fuzz n φ s a b * n := by
+        ∫ X, (Y₁ X + Y₂ X + B.indicator Y₀ X) ^ 2 ∂samples f n ≤
+          C * (φ * unit n φ s * units n φ s a b ^ (1 / 4 : ℝ) * L) * n := by
   obtain ⟨C₃, hC₃, H₃⟩ := hE
   obtain ⟨C₅, hC₅, H₅⟩ := Zone.exp_root (show 0 < c / 3 by positivity)
   refine ⟨4 * (702 * C₃ + 4 + 5 * C₃ * (2 * C₁ + 1) * C₅), by positivity, ?_⟩
-  filter_upwards [H₃, eventually_gt_atTop 0] with n H₃ hn f φ s a b hf hZ hm hK B hB hP
+  filter_upwards [H₃, eventually_gt_atTop 0] with n H₃ hn f φ s a b L hL hf hZ hm hK B hB hP
   have := hf.prob_samples n
   have := hf.prob
   have N := hZ.numbers hn hK
@@ -101,7 +102,7 @@ theorem zone_error (hE : Zone.ZoneEnvelope) {C₁ c : ℝ} (hC₁ : 0 < C₁) (h
     integral_add (f := fun X => 9 * Y₁ X ^ 2 + 9 * Y₂ X ^ 2) (j1.add j2) (integrable_const 4),
     integral_add j1 j2, integral_const_mul, integral_const_mul, integral_const, probReal_univ,
     one_smul] at step
-  refine step.trans ((Zone.total hC₁ hC₃ hC₅ (H₅ H (by linarith)) hH N.pow hN Zone.one_le_logs
+  refine step.trans ((Zone.total hC₁ hC₃ hC₅ (H₅ H (by linarith)) hH N.pow hN hL
     measureReal_nonneg hP ((Zone.hoelder r1 r2 hB).trans ?_) (p3.trans (le_of_eq ?_))
     (q3.trans (le_of_eq ?_))).trans (le_of_eq ?_))
   · refine mul_le_mul_of_nonneg_right (Real.rpow_le_rpow (integral_nonneg fun X =>
@@ -109,7 +110,7 @@ theorem zone_error (hE : Zone.ZoneEnvelope) {C₁ c : ℝ} (hC₁ : 0 < C₁) (h
     congr 1; ring
   · rw [hh]; ring
   · rw [hh]; ring
-  · rw [fuzz, ← hKd, N.root, logs]; ring
+  · rw [N.root]; ring
 
 theorem inside_point {c : ℝ} : ∀ s : List Knot, Steps s → inside (Icc c c) s = 0
   | [], _ => rfl

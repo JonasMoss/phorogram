@@ -1,6 +1,6 @@
 # The gap theorem in Lean: what is proved and what is left
 
-*By an AI agent. Status: sections 2 to 7 are proved in Lean, without `sorry` and without additional axioms, in `lean/TameBins/Gap*.lean`. They give `GapRest` for every density of the class without critical ends, where critical means a pole or an infinite end of order exactly 1. For the other densities `GapRest` follows from one statement on critical ends, `GapCritical`. Section 8 is a written proof of it if $\sqrt{\lvert f'\rvert}$ is integrable there. It is not in Lean, it is not refereed, and it depends on another written proof that is not refereed. So `GapLaw` is **not** proved in Lean. Section 9 says what is left.*
+*By an AI agent. Status: sections 2 to 8.4 are proved in Lean, without `sorry` and without additional axioms, in `lean/TameBins/Gap*.lean`. They give the gap law for every density of the class for which $\sqrt{\lvert f'\rvert}$ is integrable at all critical ends, where critical means a pole or an infinite end of order exactly 1. So it holds for all densities without critical ends, and `named_gap` states it for the usual ones. `GapLaw` itself is **not** proved in Lean: at critical ends that satisfy only the second part of `GapEnds` one statement is left (`GapAnalytic`, sections 8.5 and 9).*
 
 Notation as in [gap-smooth.md](gap-smooth.md) = [GS] and `lean/TameBins/Defs.lean`. $f$ is a density on the line, $D$ a closed interval, bounded or not, that contains the support. $n$ observations. $m^-\le m^+$ are the least and the greatest number of occupied bins of the best histograms. A **piece** is an open interval $(a,b)$ on which $f$ is $C^2$ and positive, $f'\ne0$, and $f$ is convex or concave (`Curved`). A density of the class `Shape` has finitely many pieces, zero intervals and flat intervals.
 
@@ -13,12 +13,15 @@ Notation as in [gap-smooth.md](gap-smooth.md) = [GS] and `lean/TameBins/Defs.lea
 | Almost surely, knots with a force are shared, for every density | proved | `common_knots` in `GapKnots` |
 | Between two shared knots in a piece all best histograms agree, if $f$ varies there by at most an absolute factor $1+c$ and the number of observations is at least 3/4 of the expected number | proved | `agree` in `GapCurved` |
 | In a compact interval inside a piece, all best histograms have the same knots, with probability $\to1$ | proved | `agree_window` in `GapWindow` |
-| In a zone and in a thin arm, the numbers of bins of any two best histograms differ by an error with a small second moment | proved | `zoneAgree` in `GapZoneMain`, `armAgree_of` in `GapArm` |
+| In a zone and in a thin arm, the numbers of bins of any two best histograms differ by an error with a small second moment | proved | `zone_agree`, `zoneAgree` in `GapZoneMain`, `armAgree_of` in `GapArm` |
 | `GapRest` for each density without critical ends | proved | `gapRest_plain` in `GapRestMain` |
+| The gap law for each density without critical ends, with `limitVar`, and for the named densities | proved | `gapLaw_plain`, `named_gap` in `GapPlain` |
+| Without flat intervals the gap is $o(\sqrt n)$ also in $L^2$ | proved | `SmallGap.second_moment` in `GapPlain` |
 | `GapRest` for all densities follows from `GapCritical` | proved | `gapRest_of_critical` in `GapRestMain` |
 | `GapLaw` follows from `Zone.ArmCritical` (normal limit at critical ends) and `GapCritical` | proved | `gapLaw_of_critical` in `GapRestMain` |
-| `GapCritical`, if $\sqrt{\lvert f'\rvert}$ is integrable at the critical ends | written, from [tame-cuts.md](tame-cuts.md), section 8 | |
-| `GapCritical` at ends that satisfy only the second part of `GapEnds` | written by others, section 8.3 | |
+| `GapCritical` at critical ends where $\sqrt{\lvert f'\rvert}$ is integrable, and the gap law for all densities with only such critical ends | proved | `sameIn_deep`, `gapLaw_root` in `GapEdgeMain` |
+| `GapLaw` follows from `GapAnalytic`, the critical ends that satisfy only the second part of `GapEnds` | proved | `gapLaw_of_analytic` in `GapEdgeMain` |
+| `GapAnalytic` | written by others, section 8.5 | |
 
 **So the gap in a compact window inside a piece is not only $o(\sqrt n)$. It is 0 with probability $\to1$.** The rest of the gap comes from short arms at the ends of the pieces, and from the flat intervals.
 
@@ -108,21 +111,23 @@ For a core $s$ and an interval $I$ let $b_I(s)$ be the number of occupied bins b
 
 A *zone* $Z=[a,b]$ has $\varphi/4\le f\le\varphi$ and a slope of one sign between $s$ and $8s$ (`IsZone`). Its unit is $\ell=(\varphi/(ns^2))^{1/3}$, and $K=(b-a)/\ell$ is its number of units. Put $\nu=n\varphi\ell$, $L=1+\log^+\frac1{\varphi\ell}$ and $H=K^{1/8}$. Then $s(b-a)\le\varphi$ gives $K^2\le\nu$.
 
-> **Lemma 7** (`block`). There are constants $c_0,C,c,K_0$ such that for all large $n$, all densities $f$, and all zones in a piece with $P(Z)\le\frac12$ and $K\ge K_0$: let $\ell\le g$, $[x,x+64g]\subset(a,b)$ and $2048\,sg\le c_0\varphi$. Off an event of probability at most $CLe^{-c\sqrt{g/\ell}}$ all best cores share a knot in $(x+g,x+63g)$.
+Let $\mathcal P$ be a class of best cores, which may depend on the sample. We say that it has *no long bins* in the zone, with the factor $L'\ge1$, if for each $[\alpha,\alpha+g]\subset Z$ with $g\ge\ell$ all best cores in $\mathcal P$ have a knot in $(\alpha,\alpha+g)$, off an event of probability at most $L'e^{-c_1\sqrt{g/\ell}}$ (`NoLong`). By `noLongBin` the class of all best cores has this property with $L'=CL$ (`noLong_all`). Section 8 has a class for which $L'$ is a constant.
 
-*Proof.* By `noLongBin` every best core has a knot in $(x,x+g)$ and one in $(x+63g,x+64g)$. By `zoneCuts` there is a cut in $(x+g,x+63g)$. On $[x,x+64g]$ we have $|f(u)-f(v)|\le512sg\le\frac14c_0\varphi\le c_0f(v)$. So for small $c_0$ step 1 of section 5 makes the cut a shared knot, if there are enough observations. The middle part $[x+g,x+63g]$ has more than $\frac{15}{16}$ of the probability of $[x,x+64g]$. With $\mu$ its expected number of observations, it has at least $\frac45\mu$ observations off an event of probability $e^{-\mu/200}$ (`few_obs`, the exponential bound for binomial variables), and $\frac45\cdot\frac{15}{16}=\frac34$. Here $\mu\ge n\frac\varphi4\cdot62g\ge\nu g/\ell\ge\sqrt{g/\ell}$. $\square$
+> **Lemma 7** (`block`). Let $c_1>0$. There are constants $c_0,C,c,K_0$ such that for all large $n$, all densities $f$, all zones in a piece with $P(Z)\le\frac12$ and $K\ge K_0$, and all classes $\mathcal P$ without long bins, with the factor $L'$: let $\ell\le g$, $[x,x+64g]\subset(a,b)$ and $2048\,sg\le c_0\varphi$. Off an event of probability at most $CL'e^{-c\sqrt{g/\ell}}$ all best cores in $\mathcal P$ share a knot in $(x+g,x+63g)$.
 
-> **Theorem 8** (`zoneAgree`). There are $C,K_0$ such that for all large $n$, all densities $f$, all $D$, and all zones $Z$ in a piece with $P(Z)\le\frac12$ and $K\ge K_0$ there is a variable $E$ with
-> $$\mathbb EE^2\le C\,\nu K^{1/4}L\quad\text{and almost surely}\quad|b_Z(s)-b_Z(s')|\le E\text{ for all best cores }s,s'.$$
+*Proof.* Every best core in $\mathcal P$ has a knot in $(x,x+g)$ and one in $(x+63g,x+64g)$. By `zoneCuts` there is a cut in $(x+g,x+63g)$. On $[x,x+64g]$ we have $|f(u)-f(v)|\le512sg\le\frac14c_0\varphi\le c_0f(v)$. So for small $c_0$ step 1 of section 5 makes the cut a shared knot, if there are enough observations. The middle part $[x+g,x+63g]$ has more than $\frac{15}{16}$ of the probability of $[x,x+64g]$. With $\mu$ its expected number of observations, it has at least $\frac45\mu$ observations off an event of probability $e^{-\mu/200}$ (`few_obs`, the exponential bound for binomial variables), and $\frac45\cdot\frac{15}{16}=\frac34$. Here $\mu\ge n\frac\varphi4\cdot62g\ge\nu g/\ell\ge\sqrt{g/\ell}$. $\square$
 
-This is the error of `Zone.zoneCompare`, `fuzz` times $n$.
+> **Theorem 8** (`zone_agree`). Let $c_1>0$. There are $C,K_0$ such that for all large $n$, all densities $f$, all $D$, all zones $Z$ in a piece with $P(Z)\le\frac12$ and $K\ge K_0$, and all classes $\mathcal P$ without long bins, with the factor $L'$, there is a variable $E$ with
+> $$\mathbb EE^2\le C\,\nu K^{1/4}L'\quad\text{and almost surely}\quad|b_Z(s)-b_Z(s')|\le E\text{ for all best cores }s,s'\text{ in }\mathcal P.$$
+
+For the class of all best cores this is `zoneAgree`, with $L'=CL$. Then the bound is the error of `Zone.zoneCompare`, `fuzz` times $n$.
 
 *Proof.* Let $M$ be a large fixed number, and $g=H\ell/24$. Put $M+1$ places $x_0,\dots,x_M$ at equal distances $\Delta$, with $x_0=a+g$ and $x_M+64g=b-g$. As $K=H^8$, we have $\Delta\ge4000g$ if $K_0$ is large. $f$ varies on $[x_i,x_{i+1}+64g]$ by at most $8s(\Delta+64g)\le16\varphi/M$, so by at most the factor in Theorem 5 if $M$ is large.
 
-Let $\mathcal B$ be the union of the $M+1$ events of Lemma 7 at the places $x_i$, and of the $M$ events that there are less than $\frac45$ of the expected observations in $[x_i+63g,x_{i+1}+g]$. So $P(\mathcal B)\le C_MLe^{-c'\sqrt H}$. Off $\mathcal B$ all best cores share the knots $\tau_i\in(x_i+g,x_i+63g)$, $0\le i\le M$. The interval $[x_i+63g,x_{i+1}+g]$ has more than $\frac{15}{16}$ of the probability of $[x_i+g,x_{i+1}+63g]$, since $\Delta\ge4000g$. So Theorem 5 applies between $\tau_i$ and $\tau_{i+1}$. Hence all best cores agree on $[\tau_0,\tau_M]$ and
+Let $\mathcal B$ be the union of the $M+1$ events of Lemma 7 at the places $x_i$, and of the $M$ events that there are less than $\frac45$ of the expected observations in $[x_i+63g,x_{i+1}+g]$. So $P(\mathcal B)\le C_ML'e^{-c'\sqrt H}$. Off $\mathcal B$ all best cores in $\mathcal P$ share the knots $\tau_i\in(x_i+g,x_i+63g)$, $0\le i\le M$. The interval $[x_i+63g,x_{i+1}+g]$ has more than $\frac{15}{16}$ of the probability of $[x_i+g,x_{i+1}+63g]$, since $\Delta\ge4000g$. So Theorem 5 applies between $\tau_i$ and $\tau_{i+1}$. Hence they agree on $[\tau_0,\tau_M]$ and
 $$|b_Z(s)-b_Z(s')|\le\max_{s}b_{[a,\tau_0]}(s)+\max_sb_{[\tau_M,b]}(s)\le Y_1+Y_2,$$
 where $Y_1,Y_2$ are the envelopes of $[a,a+3H\ell]$ and $[b-3H\ell,b]$. On $\mathcal B$ the difference is at most the envelope $Y_0$ of $Z$. So $E=Y_1+Y_2+1_{\mathcal B}Y_0$. By `zoneEnvelope` $\mathbb EY_i^2\le C(1+12H)\cdot3H\nu\le C'\nu H^2$ for $i=1,2$, and $\lVert Y_0\rVert_3^2\le CK\cdot K\nu$. Hölder's inequality gives
-$$\mathbb E1_{\mathcal B}Y_0^2\le\lVert Y_0\rVert_3^2\,P(\mathcal B)^{1/3}\le C\nu H^{16}L\,e^{-c'\sqrt H/3}\le C''\nu L.$$
+$$\mathbb E1_{\mathcal B}Y_0^2\le\lVert Y_0\rVert_3^2\,P(\mathcal B)^{1/3}\le C\nu H^{16}L'\,e^{-c'\sqrt H/3}\le C''\nu L'.$$
 As $H^2=K^{1/4}$, the sum is as claimed. $\square$
 
 ### 6.2 A thin arm
@@ -152,7 +157,7 @@ $$\limsup_nP\bigl(|b_A(s)-b_A(s')|>\delta\sqrt n\text{ for some best cores }s,s'
 
 > **Theorem 10** (`gap_of_arms`). Let $f$ be in the class, and let (1) hold at each end at which $f$ is curved. Then $\bigl(m^+-m^--\sum_kM_k\bigr)/\sqrt n\to0$ in probability.
 
-**Corollary 11.** The conclusion of `GapRest` holds for each density in the class without critical ends (`gapRest_plain`). The condition `GapEnds` is not needed there. `GapCritical` implies `GapRest` (`gapRest_of_critical`).
+**Corollary 11.** The conclusion of `GapRest` holds for each density in the class without critical ends (`gapRest_plain`). The condition `GapEnds` is not needed there. `GapCritical` implies `GapRest` (`gapRest_of_critical`). With Theorem 2 and the normal limit, which is proved for all densities of the class (`normalLimit`), this is the gap law for each density without critical ends (`gapLaw_plain`). The variance of $m^-$ is the same number `limitVar` as in the normal limit. The convergence includes the second moments, so without flat intervals $\mathbb E(m^+-m^-)^2/n\to0$ is a consequence and needs no other proof.
 
 *Proof of Theorem 10.* Cut the line as for `RestSmall` (`Rest.Cuts`): each curved gap between special points becomes an arm, a window and an arm, and the other pieces are the closed flat intervals $\bar J_k$. The number of pieces does not depend on the lengths of the arms. Let $\eta>0$. Choose arms with (1) for $\delta=\eta$. By Theorem 6 all best cores have the same number of bins in each window, with probability $\to1$. `flat_compare` with Chebyshev's inequality gives, with probability at least $1-\eta$ for large $n$, for every best core $s$ and each $k$:
 
@@ -168,60 +173,64 @@ Take a sample for which all this holds. Let $W(s)$ be the sum of $b_I(s)$ over t
 
 $\eta$ is as small as we like. $\square$
 
-## 8. Critical ends, on paper
+## 8. Critical ends
 
-### 8.1 What is used
+An end is *critical* if it is infinite or a pole, and $t|f'|/f\to1$ there, where $t$ is the distance to the pole, or $|x|$. This section proves (1) at the critical ends where $\sqrt{|f'|}$ is integrable. An older proof through cells and decoupled units of [tame-cuts.md](tame-cuts.md) is not needed any more. The proof here is for exactly $n$ observations. There is no comparison with Poisson samples.
 
-[TC] is [tame-cuts.md](tame-cuts.md), by another agent. I use these statements and did not check their proofs again.
+From other files, all proved in Lean:
 
-* **Cells and envelopes** [TC, sections 3, 4]. The piece is filled with cells $R_j$. $N=(nf^2/|f'|)^{2/3}$, $\ell=(f/(n|f'|^2))^{1/3}$, $q_j=\sqrt N$ at the start of a tame cell, $q_j=\sqrt{\kappa_0}$ for a Low cell. The number of bins with first observation in $R_j$ is at most $M_j$ for all best histograms, where $M_j$ depends on the data in $R_j$ only and $\|M_j\|_3\le Cq_j$. On the arms used, $\sup q_j=o(\sqrt n)$ [TC, (3.2)]. A tame cell has $nP(R_j)\in[\frac12Kq_j^2,8Kq_j^2]$, and $f$ varies on it and on its steps by at most the factor $1+CK/q$, $q$ the least value of $\sqrt N$ on the cell. $C$, $K$, $\kappa_0$ are constants.
-* **Decoupled units** [TC, Lemmas 5 to 9]. Off an event of probability $o(1)$, a decoupled unit gives a knot that all best histograms share. The probability that $u$ consecutive counted cells have no decoupled unit is at most $Ce^{-cu^{1/16}}$. If the guards are only checked up to a distance of $\sqrt u$ cells, this bound holds with data in the $u$ cells only.
-* **Few bins outside the counted cells** [TC, Proposition 2, items 1 to 5]: outside the flat intervals, $o(\sqrt n)$ in $L^2$, for all best histograms.
-* The deviation bound [TC, (b), (c)].
+* `Edge.slowEnd`: in the coordinate $t$, on short arms, $f$ falls, and $t^{7/8}f$ falls and $t^{9/8}f$ rises (`Slow`). So $\lambda(t)=n\,t\,f(t)$ changes by at most the factor $2^{1/8}$ if $t$ is doubled, and each shell $[T,2T]$ is one zone with $\varphi=f(T)$ and $s=f(T)/(5T)$. Its number of units $K$ satisfies $\lambda(T)=25K^3$ (`Slow.zone`, `Edge.Dense.lam_eq`).
+* `Long.tame` and `Edge.Dense.mid_gain`: Let $I$ be the arm, and $[\alpha,\beta]\subset I$ a stretch with $\beta-\alpha=g\ge\ell$. Off an event of probability at most $Ce^{-c(g/\ell)^3}$ a knot in the middle of $[\alpha,\beta]$ makes each bin cheaper that has both ends in $I$ and contains $[\alpha,\beta]$. It also makes an infinite last bin cheaper that starts in $I$ to the left of $\alpha$. The probability has no logarithm, because $f$ is monotone on the whole arm.
+* `Edge.poleKnot` and `Edge.tipExists`: at a pole there is $i=i_n$ with $n\int_0^{2^i}f\le C\log^2n$, and off an event of probability at most $n^{-2}$ every best core has a knot in $[0,2^i]$. In a tail there is $i=i_n$ such that at most 4 observations are expected beyond $2^i$.
 
-A special end is *critical* if it is infinite or a pole, and $t|f'|/f\to1$ there.
+### 8.1 Best cores with knots on both sides
 
-**Windows.** [TC] treats the arms between the special points and the windows, with a knot at the window ends. In the whole problem there is none. So extend each arm by a fixed small length $2\rho$ into the window, and count only the cells that start before the first $\rho$ of this. By Theorem 6 every best histogram has a knot in the second $\rho$, with probability $\to1$. So no bin that meets a counted cell goes beyond the end of the extended arm. This is what [TC, Lemma 5] needs there. What is left of the window is still a compact interval in the piece, and it is covered by Theorem 6.
+Fix an arm $A$ with the outer end $2^J$, and let $I$ be the arm with one more shell. $I\subset D$ by `Slow.subset`. A best core is *sided* for $[a,b]\subset I$ if it has a knot in $I$ to the left of $a$ (or at $a$), and either a knot in $I$ to the right of $b$ (or at $b$), or $I$ and $D$ go to $+\infty$ (`Sided`). We also ask that no observation is at 0.
 
-**Poisson samples and fixed $n$.** [TC] has Poisson samples in most places. The guards of a cell are inequalities for $W=N-nP$ on intervals next to the cell. Let $W$ on some of them be too large for the guard, where the interval contains a fixed part of a window, so $nP\ge cn$. By definition of the left guard then $|W|\ge nP/\sqrt N\ge cn/\sqrt{\sup N}$, and this is more than $\sqrt n$ by a factor that tends to $\infty$, since $\sup N=o(n)$. The probability of this for some interval tends to 0, for Poisson samples and for fixed $n$. (The right guards refer to the arm only.) So all other events and envelopes depend on the data outside of fixed parts of the windows. For fixed $n$ the law of these data has a density of at most $C_f$ with respect to the Poisson one [TC, section 11]. So bounds for probabilities and means carry over, with a factor $C_f$.
+> **Lemma 12** (`noLong_sided`). In each zone $[a,b]\subset I\cap(0,\infty)$ the sided best cores have no long bins, with a factor $L'$ that is an absolute constant.
 
-### 8.2 Integrable $\sqrt{|f'|}$
+*Proof.* Let $[\alpha,\beta]\subset[a,b]$ have length $g\ge\ell$, and let the event in `Long.tame` hold for it. Suppose that a sided best core has no knot in $(\alpha,\beta)$. Let $y$ be its last knot up to $\alpha$. It exists and lies in $I$, because there is a knot in $I$ to the left of $a$, and $I$ is an interval. If there is a knot at $\beta$ or beyond, let $q$ be the first one. It lies in $I$ too. So the bin $(y,q)$ has both ends in $I$ and contains $[\alpha,\beta]$, and one more knot in the middle makes the loss smaller, a contradiction. If there is no such knot, then $D$ is unbounded, the last bin is infinitely long and starts at $y\in I$, and one more knot makes the loss smaller too. (At a pole $y$ may be at $t=0$, where $f$ has no useful value. The gain is a continuous function of $y$, so it is not negative there, and there is room in the inequality. This needs that no observation is at 0.) With $e^{-c(g/\ell)^3}\le e^{-c\sqrt{g/\ell}}$ the claim follows. $\square$
 
-Call a counted cell $R_j$ *good* for the sample if there are knots $p,q$ in the same piece that all best histograms share, with $p$ to the left and $q$ to the right of $R_j$, such that all best histograms agree between $p$ and $q$. Then all best histograms have the same bins with first observation in $R_j$: such a bin contains a point of $R_j$, and no bin contains $p$ or $q$ in its interior, so it lies between $p$ and $q$.
+> **Lemma 13** (`sided_likely`). With probability $\to1$ all best cores are sided for all shells between $2^i$ and $2^J$, $i=i_n$ as above.
 
-> **Theorem 12.** Let $f$ be in the class, and let $\sqrt{|f'|}$ be integrable at a critical end $e$. Then (1) holds at $e$, if the statements in 8.1 are correct.
+*Proof.* The additional shell of $I$ is a compact interval in a piece. So by section 5 all best cores have a common knot inside of it, with probability $\to1$ (`shared_likely`). For a pole this is the knot on the right, and `poleKnot` gives the one on the left. For a tail it is the knot on the left, and $D$ is unbounded. $\square$
 
-*Proof.* We show that the sum of $M_j$ over the counted cells of the arm that are not good is $o(\sqrt n)$ in mean, up to an event of probability $o(1)$. The bins of two best histograms with first observation in a good cell are the same, and there are $o(\sqrt n)$ bins outside of the counted cells. So this gives (1).
+### 8.2 One shell
 
-With a large window, $0.9\le\theta\le1.1$ on the arm, where $\theta=t|f'|/f$ and $t$ is the distance to the pole, or $|x|$. Put $\lambda=ntf$. Then $\lambda=\theta N^{3/2}$, $\ell/t=1/(\theta\sqrt N)$, and $\bigl|\frac{d\log\lambda}{d\log t}\bigr|\le0.1$. Let $M$ be a large constant.
+> **Lemma 14** (`shell`). There is an absolute constant $B$ such that for all large $n$, all $f$ and all shells $S=[T,2T]\subset I$ in a piece with $P(S)\le\frac12$ there is a variable $E$ with $\lVert E\rVert_2\le B\sqrt{\lambda(T)}$, and almost surely
+> $$|b_S(s)-b_S(s')|+2\cdot1\{S\text{ has an observation}\}\le E$$
+> for all best cores $s,s'$ that are sided for $S$.
 
-*(i) Cells with $q_j<M$, and Low cells.* On them $N\le C_M$, so $nf=N^{3/4}\sqrt{n|f'|}\le C_M\sqrt{n|f'|}$. The number of their bins is at most the number of their observations. This has the mean
-$$\int nf\le C_M\sqrt n\int_{\{N\le C_M\}}\sqrt{|f'|}=o(\sqrt n)\qquad(M\text{ fixed},\ n\to\infty),$$
-since $\sqrt{|f'|}$ is integrable on the arm, and each point of the arm leaves the set $\{N\le C_M\}$ as $n\to\infty$.
+*Proof.* Let $K\ge K_0$, with $K_0\ge1$ from Theorem 8 for the constants of Lemma 12. $T=K\ell$, so $\nu=n\varphi\ell=\lambda/K$, and Theorem 8 gives $\mathbb EE_1^2\le C\nu K^{1/4}\le C\lambda K^{-3/4}\le C\lambda$. As $\lambda=25K^3\ge1$, the second term is at most $2\sqrt\lambda$. If $K<K_0$, then $\lambda\le25K_0^3$. Each bin counted in $b_S$ has an observation in $S$. So three times the number of observations in $S$ is a bound for the left side. This number has a mean of at most $\lambda$ and a second moment of at most $\lambda+\lambda^2\le(1+25K_0^3)\lambda$. $\square$
 
-*(ii) Cells with $q_j\ge M$.* Let $u=\lceil q_j^{1/4}\rceil$, and take the next $u$ cells on each side. As long as $t$ has changed by at most the factor 2, $\lambda$ has too, so $q_i\ge c q_j$, the cells are tame, there are no steps, and each cell changes $\log t$ by at most $CK/q_j$. The sum of these changes is at most $CKq_j^{-3/4}$, which is small for large $M$. So this holds for all $2u$ cells, and $f$ varies on them by at most a factor $1+CKq_j^{-3/4}$, less than the factor in Theorem 5.
+### 8.3 The sum over the shells
 
-*Do these cells exist?* Towards the window, yes, because of the extended arm. Towards an infinite end the row stops where $nP(\text{beyond})=1$. If this were among the $u$ cells, then $\lambda\ge cq_j^3$ there, and up to twice the distance, so $nP(\text{beyond})\ge cq_j^3>1$, a contradiction. Towards a pole the row stops at a point with $\lambda\le C\log^2n$. If this is among the $u$ cells, then $q_j\le C\log n$. There are at most $C\log n$ such cells, and the sum of their $M_j$ has a mean of at most $C\log^2n$.
+> **Theorem 15** (`sameIn_shells`). There is an absolute constant $B$ with this property: Let $P(A)\le\frac12$, let $f$ be `Slow` on $I$, let $I$ (without 0) be in a piece, and let $\sum_j\sqrt{2^jf(2^j)}\le\Lambda$, where the sum is over the shells $[2^j,2^{j+1}]$ of $A$. If $B\Lambda<\delta^{3/2}$, then for all large $n$, with probability at least $1-2\delta$, $|b_A(s)-b_A(s')|\le2\delta\sqrt n$ for all best cores $s,s'$.
 
-$R_j$ is good if there is a decoupled unit among the $u$ cells on each side, and $|W(p,q)|\le\frac14nP[p,q]$ for all $p,q$ in the middle halves of two different cells of the run. For the second condition $nP[p,q]\ge cKq_j^2$, and [TC, (b)] for the pairs of cells bounds the probability that it fails by $Cu^2e^{-cq_j^2}$. So
-$$\Pr(R_j\text{ is not good})\le Ce^{-cq_j^{1/64}},\qquad\mathbb E\bigl(M_j1(R_j\text{ is not good})\bigr)\le\|M_j\|_3\Pr(\cdot)^{2/3}\le C'q_j^{-1/2}\le\frac{C'}Mq_j^{1/2}.$$
-On the other hand $\ell\sqrt{n|f'|}=N^{1/4}$, so $\sqrt n\int_{R_j}\sqrt{|f'|}\ge cKq_j^{1/2}$. The sum over all these cells is at most $\frac{C}M\sqrt n\int\sqrt{|f'|}$.
+*Proof.* Take the shells of $A$ between $2^i$ and $2^J$, with $i=i_n$. At most two bins with first observation inside a shell $S$ have an end outside of $S$, and none if $S$ has no observation. So $b_A(s)$ and $\sum_Sb_S(s)$ differ by at most $2\#\{S:S\text{ has an observation}\}$ plus the number of observations in the tip. (Almost surely no observation is at a power of 2.) By Lemma 14 the difference $|b_A(s)-b_A(s')|$ of two best cores that are sided for all these shells is at most a variable $E$ with
+$$\lVert E\rVert_2\le\rho_n+B\sum_j\sqrt{\lambda(2^j)}\le\rho_n+B\Lambda\sqrt n,$$
+where $\rho_n$ is the $L^2$ norm of the number of observations in the tip. This number has a mean of at most $m=C\log^2n+4$, so $\rho_n\le\sqrt{m+m^2}=o(\sqrt n)$. So $\mathbb EE^2\le\delta^3n$ for large $n$, and Chebyshev's inequality with Lemma 13 gives the claim. $\square$
 
-Let first $n\to\infty$ and then $M\to\infty$ in (i) and (ii). The sum over the arm is $o(\sqrt n)$ in mean. $\square$
+### 8.4 The theorem
 
-### 8.3 Critical ends without integrable $\sqrt{|f'|}$
+> **Theorem 16** (`sameIn_deep`). Let $f$ be a density, $D$ a domain, and $e$ a critical end at which $f$ is curved. If $\sqrt{|f'|}$ is integrable near $e$, then for every $\delta>0$ all sufficiently short arms $A$ at $e$ satisfy (1).
 
-In (i) the number of observations in Low cells is then more than $\sqrt n$. The bins there have a bounded number of observations, and rigidity does not apply. Under the second part of `GapEnds`, [count-gap-heavy-tails.md](../reviews/count-gap-heavy-tails.md), section 4, has a different proof of agreement for infinite ends: almost surely two best histograms with common knots at two observations agree between them if the bins between are occupied. For poles this is in [unbounded-densities-referee.md](../reviews/unbounded-densities-referee.md) (Lemma M\*). The knots of the decoupled units in [TC] are at observations, so this can replace Theorem 5 on the whole critical arm. I did not check these proofs, and I did not check how empty bins are treated there.
+*Proof.* A reflection and a translation of the line take $e$ to a pole at 0 or to $+\infty$, with the coordinate $t$. They take best cores to best cores (`sameIn_pt`). Near the end $t|f'|/f\ge\frac12$. On a shell $f\ge\frac{16}{35}f(T)$ and $t\le2T$. So $|f'(t)|\ge\frac{f(t)}{2t}\ge\frac{4}{35}\frac{f(T)}T\ge\frac{f(T)}{9T}$, and
+$$\sqrt{Tf(T)}\le3\int_T^{2T}\sqrt{|f'(t)|}\,dt.$$
+The shells are disjoint. So the sum of $\sqrt{2^jf(2^j)}$ over all shells near the end converges, and over the shells of a short arm it is as small as we like. Now Theorem 15. $\square$
+
+**Corollary 17** (`gapLaw_root`). The gap law holds for each density of the class for which $\sqrt{|f'|}$ is integrable at all critical ends. `GapEnds` is not needed for it. If there are no flat intervals, then $(m^+-m^-)/\sqrt n\to0$ in probability and in $L^2$ (`smallGap_root`).
+
+*Proof.* Theorem 9 or Theorem 16 gives (1) at each curved end. Then Theorem 10, Theorem 2 and the normal limit. $\square$
+
+For example, a tail $1/(x\log^px)$ is critical for each $p>1$, and $\sqrt{|f'|}$ is of the order $1/(x\log^{p/2}x)$. So Corollary 17 is for $p>2$, and $p\le2$ is in 8.5. (This example is not in Lean.)
+
+### 8.5 Critical ends without integrable $\sqrt{|f'|}$
+
+The number of observations in the shells with $\lambda\le C$ can then be more than $\sqrt n$. The bins there have a bounded number of observations, and rigidity does not apply. Under the second part of `GapEnds`, [count-gap-heavy-tails.md](../reviews/count-gap-heavy-tails.md), section 4, has a different proof of agreement for infinite ends: almost surely two best histograms with common knots at two observations agree between them if the bins between are occupied. For poles this is in [unbounded-densities-referee.md](../reviews/unbounded-densities-referee.md) (Lemma M\*). The shared knots of `Edge.SparseKnot` in sparse shells are at observations, so they can be the common knots there. (`sparseKnot` is proved in Lean.) I did not check the proofs in the two reviews, and I did not check how empty bins are treated there.
 
 ## 9. What is open
 
-**In Lean:** `GapCritical`, and `Zone.ArmCritical` for the normal limit at the same ends. Both together give `GapLaw` (`gapLaw_of_critical`). Nothing else is left. In detail, for `GapCritical`:
-
-| Case | Uses |
-| --- | --- |
-| $\sqrt{\lvert f'\rvert}$ integrable at the end (first part of `GapEnds`) | the zones of section 6, or section 8 |
-| only the second part of `GapEnds` | section 8.3: Lemma M, analytic functions of two variables, null sets |
-
-**A way for the first case, not written out.** At a critical end a dyadic shell of probability $p$ with $\lambda=np$ large is a union of a bounded number of zones with about $\lambda^{1/3}$ units, and $\sqrt p$ is of the order of $\int\sqrt{|f'|}$ over the shell. Theorem 8 gives an error of size $\lambda^{1/2}K^{-3/8}\sqrt L$ in each zone, which is small against $\sqrt\lambda=\sqrt{np}$ if $K$ is large against $L^{4/3}$. Shells with $\lambda\le C$ have $\sum\lambda\le\sqrt C\sum\sqrt\lambda$ observations in all, which is $o(\sqrt n)$ since $\sum\sqrt p<\infty$. Between these two cases the logarithm $L$ is in the way, since it contains $\log\frac1p$ and not $\log\lambda$. It comes only from `Long.noLongBin`. `Long.noLongBin_mono` has no logarithm, for bins with both ends in the monotone piece. So one needs in addition that no bin of a best histogram that meets the shell leaves the arm.
+**In Lean:** `GapAnalytic`, which is `GapCritical` at the critical ends where $\sqrt{|f'|}$ is not integrable and the second part of `GapEnds` holds. It implies `GapLaw` (`gapLaw_of_analytic`). Nothing else is left. In section 8 the integrability is used only for the sum in Theorem 15. Lemmas 12 to 14 hold at all critical ends. But they give only a small error for each shell, not agreement, and there can be too many shells. For the tail $1/(x\log^px)$ with $1<p<2$ the number of shells with $\lambda\ge C$ is of the order $(n/C)^{1/p}$, which is more than $\sqrt n$. On such a shell two best cores may differ with a small probability that does not depend on $n$, as far as the lemmas here say. Only where $\lambda$ is more than a large power of $\log n$ do the events of section 6 hold for all shells at the same time, by the union bound (not written out). So in all other shells, not only in those with few observations, another reason for agreement is needed. In 8.5 this is a statement that holds almost surely: shared knots at observations, analytic functions of two variables, and null sets.
 
 **What is not known:** the case of non-analytic densities at critical ends where $\sqrt{|f'|}$ is not integrable. This is excluded by `GapEnds`.

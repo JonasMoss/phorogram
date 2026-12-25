@@ -77,7 +77,7 @@ Several histograms can have the same least loss.
 > **To first order only flat parts make the number ambiguous.** Let $f$ be tame. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
 > $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k,\qquad R_k\text{ independent standard Rayleigh}.$$
 
-*Tame* is meant in the standard sense here: definable from $\exp$ and restricted analytic functions, in the Pfaffian closure. (On paper and refereed, [count-gap.md](count-gap.md).)
+*Tame* is meant in the standard sense here: definable from $\exp$ and restricted analytic functions, in the Pfaffian closure. (On paper and refereed, [count-gap.md](count-gap.md). In Lean if $\sqrt{|f'|}$ is integrable at every pole and tail of order exactly 1, `gapLaw_root`.)
 
 Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins on its two sides are occupied and have equal height. Such an edge can be left out.
 

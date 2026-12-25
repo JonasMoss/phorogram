@@ -195,10 +195,18 @@ def ZoneAgree : Prop := ∃ C K₀ : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀
       ∀ᵐ X ∂samples f n, ∀ t t', IsBest f D X t → IsBest f D X t' →
         |(inside (Icc a b) t : ℝ) - inside (Icc a b) t'| ≤ E X
 
-/-- **All best histograms have nearly the same number of bins in a zone.** -/
-theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnvelope) :
-    ZoneAgree := by
-  obtain ⟨c₀, C₁, c₁, K₁, hc₀, hC₁, hc₁, H₁⟩ := block hL hC
+/-- **The best histograms in a class without long bins have nearly the same number of bins in a
+zone.** The factor `L` is that of the probability of a long bin. -/
+theorem zone_agree (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnvelope) {c' : ℝ} (hc' : 0 < c') :
+    ∃ C K₀ : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ (f : ℝ → ℝ) (D : Set ℝ) (φ s a b L : ℝ)
+      (P : (Fin n → ℝ) → List Knot → Prop), Density f → IsDomain f D → IsZone f φ s a b →
+      Curved f a b → (law f).real (Icc a b) ≤ 1 / 2 → K₀ ≤ units n φ s a b → 1 ≤ L →
+      NoLong f D n φ s a b L c' P → ∃ E : (Fin n → ℝ) → ℝ, MemLp E 2 (samples f n) ∧
+        ∫ X, E X ^ 2 ∂samples f n ≤
+          C * (φ * unit n φ s * units n φ s a b ^ (1 / 4 : ℝ) * L) * n ∧
+        ∀ᵐ X ∂samples f n, ∀ t t', IsBest f D X t → P X t → IsBest f D X t' → P X t' →
+          |(inside (Icc a b) t : ℝ) - inside (Icc a b) t'| ≤ E X := by
+  obtain ⟨c₀, C₁, c₁, K₁, hc₀, hC₁, hc₁, H₁⟩ := block hC hc'
   obtain ⟨c₂, hc₂, H₂⟩ := agree
   obtain ⟨c₃, hc₃0, l1, l2, l3⟩ : ∃ c₃ : ℝ, 0 < c₃ ∧ c₃ ≤ c₀ ∧ c₃ ≤ c₂ ∧ c₃ ≤ 1 / 100 :=
     ⟨min c₀ (min c₂ (1 / 100)), by positivity, min_le_left _ _,
@@ -213,7 +221,8 @@ theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnve
     ⟨min (c₁ / 5) (1 / 200 / 5), by positivity, min_le_left _ _, min_le_right _ _⟩
   obtain ⟨C, hC0, H₃⟩ := zone_error hE (C₁ := (M + 1) * (C₁ + 1)) (by positivity) hc0
   refine ⟨C, max (max K₁ 256) ((200 * M + 24) ^ 8), hC0, ?_⟩
-  filter_upwards [H₁, H₃, eventually_gt_atTop 0] with n H₁ H₃ hn f D φ s a b hf hD hZ hcv hm hK
+  filter_upwards [H₁, H₃, eventually_gt_atTop 0] with n H₁ H₃ hn f D φ s a b L P hf hD hZ hcv hm hK
+    hlog1 hNL
   obtain ⟨hK, hK3⟩ := max_le_iff.1 hK
   obtain ⟨hK1, hK2⟩ := max_le_iff.1 hK
   have := hf.prob_samples n
@@ -223,15 +232,15 @@ theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnve
   have hl := N.unit_pos
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
   have hI : Icc a b ⊆ D := (hZ.stretch le_rfl hZ.lt le_rfl).subset hf hD
-  replace H₃ := H₃ f φ s a b hf hZ hm hK2
+  replace H₃ := H₃ f φ s a b L hlog1 hf hZ hm hK2
   have hobs : 1 ≤ n * φ * unit n φ s :=
     (one_le_pow₀ (by linarith : (1 : ℝ) ≤ units n φ s a b)).trans N.obs
   obtain ⟨g, Δ, x, G⟩ := exists_grid hZ hn hK2 hc₃0 hM' hM1 hK3
   have hg0 := G.pos
   have hgap := G.gap
-  have hlog1 := Zone.one_le_logs (n := n) (φ := φ) (s := s)
   -- the events
-  have bl (i : ℕ) (hi : i ≤ M) := H₁ f φ s a b hf hZ hm hK1 hcv (x i) g
+  have bl (i : ℕ) (hi : i ≤ M) := H₁ f D φ s a b L P hf hD.closed hI hZ hm hK1 hcv
+    hlog1 hNL (x i) g
     (by linarith [G.low i]) (by linarith [G.high i hi]) G.unit_le (by
       have h1 := G.small
       have h2 : c₃ * φ ≤ c₀ * φ := by gcongr
@@ -251,7 +260,7 @@ theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnve
   have hR0 : 0 ≤ √(few n φ s a b) := Real.sqrt_nonneg _
   set R := √(few n φ s a b)
   have hX := Real.exp_pos (-(c * R))
-  have b2' (i : ℕ) (hi : i ≤ M) : (samples f n).real (B i) ≤ C₁ * (logs n φ s * Real.exp (-(c * R))) := by
+  have b2' (i : ℕ) (hi : i ≤ M) : (samples f n).real (B i) ≤ C₁ * (L * Real.exp (-(c * R))) := by
     refine (b2 i hi).trans ?_
     have : c * R ≤ c₁ * √(g / unit n φ s) := by
       calc c * R ≤ c₁ / 5 * R := by gcongr
@@ -259,7 +268,7 @@ theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnve
         _ ≤ _ := by gcongr
     rw [mul_assoc]
     gcongr
-  have f2' (i : ℕ) (hi : i < M) : (samples f n).real (F i) ≤ logs n φ s * Real.exp (-(c * R)) := by
+  have f2' (i : ℕ) (hi : i < M) : (samples f n).real (F i) ≤ L * Real.exp (-(c * R)) := by
     refine (f2 i).trans ((Real.exp_le_exp.2 (neg_le_neg ?_)).trans (le_mul_of_one_le_left hX.le hlog1))
     have k1 := zone_mass hf hZ (show a ≤ x i + 63 * g by linarith [G.low i])
       (show x i + 63 * g ≤ x (i + 1) + g by rw [G.step]; linarith) (by linarith [G.high (i + 1) hi])
@@ -287,16 +296,16 @@ theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnve
     have s2 := Finset.sum_le_sum fun i (hi : i ∈ Finset.range M) => f2' i (Finset.mem_range.1 hi)
     rw [Finset.sum_const, Finset.card_range, nsmul_eq_mul] at s1 s2
     push_cast at s1
-    have h0 : 0 < logs n φ s * Real.exp (-(c * R)) := by positivity
+    have h0 : 0 < L * Real.exp (-(c * R)) := by positivity
     rw [mul_assoc]
-    generalize logs n φ s * Real.exp (-(c * R)) = w at *
+    generalize L * Real.exp (-(c * R)) = w at *
     have h1 : 0 ≤ (M : ℝ) * (C₁ * w) := by positivity
     have h2 : 0 ≤ (M : ℝ) * w := by positivity
     have h3 : 0 ≤ C₁ * w := by positivity
     linarith)
   refine ⟨_, mE, hint, ?_⟩
   filter_upwards [henv, ae_injective f n, common_knots hf hD.interval n] with X ⟨v1, v2, v0⟩ hinj hCo
-    t t' ht ht'
+    t t' ht hP ht' hP'
   by_cases hXB : X ∈ Bad
   · rw [indicator_of_mem hXB]
     have k1 := v0.core D hI t ht
@@ -308,11 +317,24 @@ theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnve
       Nat.cast_nonneg (α := ℝ) (inside (Icc a b) t')]
   rw [indicator_of_notMem hXB, add_zero]
   simp only [hBad, mem_union, mem_iUnion, Finset.mem_range, not_or, not_exists] at hXB
-  have ex (i : ℕ) (hi : i ≤ M) := b3 i hi X (hXB.1 i (by omega)) hinj D hD.closed hD.interval hI hCo
+  have ex (i : ℕ) (hi : i ≤ M) := b3 i hi X (hXB.1 i (by omega)) hinj hCo
   choose! τ τ1 τ2 using ex
-  exact row_near hI G ht ht' τ1 (fun i hi => τ2 i hi t ht) (fun i hi => τ2 i hi t' ht')
+  exact row_near hI G ht ht' τ1 (fun i hi => τ2 i hi t ht hP) (fun i hi => τ2 i hi t' ht' hP')
     (fun i hi => same_between H₂ hf hn hZ hcv l2 l3 G hCo hi (f3 i X (hXB.2 i hi)) (τ1 i hi.le)
-      (τ1 (i + 1) hi) ht ht' (τ2 i hi.le t ht) (τ2 (i + 1) hi t ht) (τ2 i hi.le t' ht')
-      (τ2 (i + 1) hi t' ht')) v1 v2
+      (τ1 (i + 1) hi) ht ht' (τ2 i hi.le t ht hP) (τ2 (i + 1) hi t ht hP) (τ2 i hi.le t' ht' hP')
+      (τ2 (i + 1) hi t' ht' hP')) v1 v2
+
+/-- **All best histograms have nearly the same number of bins in a zone.** -/
+theorem zoneAgree (hL : Long.NoLongBin) (hC : Zone.ZoneCuts) (hE : Zone.ZoneEnvelope) :
+    ZoneAgree := by
+  obtain ⟨C₁, c₁, hC₁, hc₁, H₁⟩ := noLong_all hL
+  obtain ⟨C, K₀, hC0, H⟩ := zone_agree hC hE hc₁
+  refine ⟨C * C₁, K₀, by positivity, ?_⟩
+  filter_upwards [H, eventually_gt_atTop 0] with n H hn f D φ s a b hf hD hZ hcv hm hK
+  have hI : Icc a b ⊆ D := (hZ.stretch le_rfl hZ.lt le_rfl).subset hf hD
+  obtain ⟨E, h1, h2, h3⟩ := H f D φ s a b _ _ hf hD hZ hcv hm hK
+    (one_le_mul_of_one_le_of_one_le hC₁ Zone.one_le_logs) (H₁ f D φ s a b n hf hn hZ hD.interval hI)
+  refine ⟨E, h1, h2.trans (le_of_eq ?_), h3.mono fun X h t t' ht ht' => h t t' ht trivial ht' trivial⟩
+  rw [fuzz, logs]; ring
 
 end TameBins.Agree

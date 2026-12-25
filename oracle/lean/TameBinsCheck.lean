@@ -311,3 +311,12 @@ numbers. -/
 #print axioms masses
 #print axioms same_height
 #print axioms fejer_not_shape
+#check @gapLaw_plain
+#check @named_gap
+#check @Agree.gapLaw_root
+#check @Agree.smallGap_root
+#check (Agree.gapLaw_of_analytic : Agree.GapAnalytic → GapLaw)
+#print axioms gapLaw_plain
+#print axioms named_gap
+#print axioms Agree.gapLaw_root
+#print axioms Agree.gapLaw_of_analytic
