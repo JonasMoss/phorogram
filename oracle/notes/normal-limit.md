@@ -25,7 +25,7 @@ $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k ,$$
 jointly with the limit of $m^-$, and with the same $R_k$ independent of $G$. So on the scale $\sqrt n$ the number of bins is ambiguous on the flat pieces only. This has its own proof, [count-gap.md](count-gap.md), which needs less than a moment.
 * **Visible bins.** Under the same condition count only the bins that a plot shows, so that adjacent bins of equal height are one. This number is the same for all oracle histograms up to $o(\sqrt n)$, and
 $$\frac{m^{\rm vis}-\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G .$$
-So the Rayleigh terms count invisible edges, and nothing else. (Corollary in [count-gap.md](count-gap.md), not refereed.)
+So the Rayleigh terms count invisible edges, and nothing else. (Corollary in [count-gap.md](count-gap.md), checked by a second agent.)
 * **Without flat pieces** $m^+=m^-$ can still fail, but only by $o(\sqrt n)$ under the same condition. Symmetry does it for small $n$: symmetric triangles and quadratics close to uniform have ties with positive probability for even $n$ (Proposition 3 there, not refereed). [free-cuts.md](free-cuts.md) explains when this happens, with the Beta family as the example.
 
 The proof uses only the shape of $f$, and gives this.
