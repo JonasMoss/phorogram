@@ -1,6 +1,6 @@
 # Greedy splitting from one bin: monotone densities
 
-*By an AI agent. A proof on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorem 1 of [the note on the Brownian model](random-candidates.md) and on Lemma 1 of [the note on samples](random-candidates-samples.md). No human or referee has checked it, and nothing in it is in Lean.*
+*By an AI agent. A proof on paper and a [simulation](../sim/candidates/samples.cpp). It builds on Theorem 1 of [the note on the Brownian model](random-candidates.md) and on Lemma 1 of [the note on samples](random-candidates-samples.md). A referee, also an AI agent, found the theorem correct and a gap in the proof of (1), which is repaired here. The repair has not been refereed by anyone else. No human has checked the note, and nothing in it is in Lean.*
 
 The setting is that of the note on samples: $n$ independent draws from $f$, $m=n^{1/3}$, $M\ge1$ fresh uniform candidates per bin, $f$ known when choosing, empirical heights, and $J=\int_0^1(f|f'|)^{2/3}dx$.
 
@@ -18,8 +18,11 @@ Take $f'\ge\beta$. Constants $C$ depend on $M$, $\beta$ and $\|f\|_\infty$. Leng
 Let $I(y)$ be the final bin that contains $y$. Then $m^2L=\int_0^1(\mathcal B(y)+\mathcal N(y))\,dy$ with
 $$\mathcal B(y)=m^2(f(y)-\bar f_{I(y)})^2,\qquad \mathcal N(y)=\frac{Z(I(y))^2}{|I(y)|^2}.$$
 
-**Noise.** For dyadic $r\ge1$ let $W_r(y)$ be the supremum of $1+Z(J)^2/|J|$ over intervals $J$ within distance $2r$ of $y$ with $r^{-2}\le|J|\le2r$. For $r\le m$ these $J$ have $m^2|J|\ge1$. So by Bernstein's inequality $Z(J)/\sqrt{|J|}$ has exponential tails, uniformly. A net with polynomially many intervals and monotonicity of counts give
+**Noise.** For dyadic $r\ge1$ let $W_r(y)$ be the supremum of $1+Z(J)^2/|J|$ over intervals $J$ within distance $2r$ of $y$ with $r^{-2}\le|J|\le2r$. For $r\le m$ these $J$ have $m^2|J|\ge1$. So by Bernstein's inequality $Z(J)/\sqrt{|J|}$ has exponential tails, uniformly. This gives
 $$E\,W_r(y)^k\le C_k(1+\log r)^{2k}.\tag{1}$$
+*Proof of (1).* A single net would need a mesh that depends on $m$ and would give $\log m$. So use chaining. Take nested grids with spacing $\delta_j=r^{-2}2^{-j}$ down to $\delta_j$ of order $m^{-2}$. The $j$-th has at most $Cr^32^j$ cells, and Bernstein's inequality holds on each. So except with probability $Ce^{-u}$ all cells of the $j$-th grid have $|Z|\le C(u+j+\log r)\sqrt{\delta_j}$, for all $j$, and all intervals $J$ with ends in the first grid have $|Z(J)|\le C(u+\log r)\sqrt{|J|}$. Moving the ends of $J$ to the first grid costs $C\sum_j(u+j+\log r)\sqrt{\delta_j}\le C(u+\log r)/r\le C(u+\log r)\sqrt{|J|}$. At the last grid monotonicity of counts costs at most $C/m\le C/r$ more. Hence $W_r\le C(1+u+\log r)^2$ with that probability. The same argument at scale $s$ gives the moments of $V_s$ in Lemma 2 for $s\ge m^{-2}$.
+
+**Greedy splitting stops.** In a bin without sample points every gain is zero. In a bin of macroscopic length $\ell$ with one point put $D=(N_1-p)/n$ for the counts and $g$ for the same difference of $F$. The gain is a positive multiple of $D(2g-D)$, so it is positive only if $|D|<2|g|$. As $|D|\ge\min(p,q)/n$ and $|g|\le pq\,\ell\,\mathrm{osc}f$, this needs $\ell\,\mathrm{osc}f>1/(2n)$. The longest bin over all words of depth $d$ tends to zero almost surely as $d\to\infty$. So after finitely many levels all bins are final.
 
 **Number of nodes.** At every node all candidates are in the middle half with probability $2^{-M}$. Then the next bin has at most $\frac34$ of the length, wherever $y$ is and whichever candidate is chosen. So, given the sample and the past, the expected number of further nodes around $y$ with length in $[r,2r)$ is at most $C$.
 
@@ -90,7 +93,7 @@ Write $X(y)=\mathcal B(y)+\mathcal N(y)$, and $X'(y)$ for the loss at $y$ of the
 $$\lim_{K\to\infty}\limsup_{A\to\infty}\limsup_{n\to\infty}\bigl|E\min(X,T)-E\min(X',T)\bigr|=0,$$
 because the difference is at most $T\Pr(F)$.
 
-*Reference branch.* For fixed $A,K$ let $n\to\infty$. Near $y$ the density is a line of slope $b$, and $Z$ converges to Brownian motion of variance rate $f(y)$. $I'_A$ is independent of the sample. By Lemma 1 of the note on samples the greedy splitting of $I'_A$ converges in law, and so does $X'$. Call the limit $X_{A,K}$. In it, $y$ is uniform in an interval of length $|I'_A|$ in the Brownian model, so
+*Reference branch.* For fixed $A,K$ let $n\to\infty$. Near $y$ the density is a line of slope $b$, and $Z$ converges to Brownian motion of variance rate $f(y)$. $I'_A$ is independent of the sample. Condition on $I'_A$. By the proof of Lemma 1 of the note on samples all decisions of greedy splitting in $I'_A$ converge, jointly in law. $y$ is almost surely not a cut, so the final bin around $y$ converges, and so does $X'$ in law. Call the limit $X_{A,K}$. In it, $y$ is uniform in an interval of length $|I'_A|$ in the Brownian model, so
 $$E\,X_{A,K}=g\,E\,G_M(|I'_A|/\lambda),\qquad g=(f(y)b)^{2/3},\quad\lambda=(f(y)/b^2)^{1/3}.$$
 By (2) $|I'_A|\ge\varepsilon A$ except with probability $C\varepsilon$, and $\Pr(|I'_A|<s)\le C(s/A)^2$, since both ends must be close to $y$. $G_M(l)\le C(1+1/l)$, so short intervals do no harm. As $A\to\infty$, $G_M\to C_M^{\rm gr}$ by Theorem 1 of the Brownian note. So $E\,X_{A,K}\to g\,C_M^{\rm gr}$ for every $K$. By the remark after Lemma 2 the $X_{A,K}$ with $A\ge1$ are uniformly integrable. Therefore
 $$g\,C_M^{\rm gr}-\delta_y(T)\le\liminf_{n\to\infty}E\min(X,T)\le\limsup_{n\to\infty}E\min(X,T)\le g\,C_M^{\rm gr},\qquad\delta_y(T)\to0 .$$
@@ -111,4 +114,4 @@ $f(x)=3e^{3x}/(e^3-1)$, which grows by a factor 20 over $[0,1]$, from one bin. S
 
 ## 6. What monotonicity is used for
 
-It is used only for the lower bound $\beta^2l^3pq/4$ on the bias gain in Lemma 1, that is, for the probability of stopping early. Sections 2 and 3 are local and need only $f(y)f'(y)\ne0$. [The note on densities with bumps](random-candidates-bumps.md) replaces Lemma 1 for smooth densities with finitely many critical points. There the bias gain can vanish at an interior point, and $M\ge2$ is needed.
+It is used only for the lower bound $\beta^2l^3pq/4$ on the bias gain in Lemma 1, that is, for the probability of stopping early. Section 2 and the comparison of the two rules in section 3 are local and need only $f(y)f'(y)\ne0$. The first event in $F$ uses Lemma 1 at all scales from $A$ to $m$. [The note on densities with bumps](random-candidates-bumps.md) replaces Lemma 1 for smooth densities with finitely many critical points. There the bias gain can vanish at an interior point, and $M\ge2$ is needed.
