@@ -4,7 +4,7 @@
 
 This note treats densities with index exactly $3/2$ for which $I(f)=\int(f|f'|)^{1/3}$ is infinite. It proves that the contents follow the Borel law, from one statement (U) about cells with many observations. It also gives the continuity of the limit laws at $3/2$ and the full `ContentsLaw`. The last sections have numerics and a plan for Lean.
 
-**Status.** Everything below is proved on paper, given (U) and theorems that are already in Lean. (U) is Lemma U of [contents-high.md](contents-high.md), section 6.1, for arms at infinity and at poles. So the two notes together prove F2 for all critical arms, and the full `ContentsLaw`. contents-high.md has not been refereed.
+**Status.** Everything below is proved on paper, given (U) and theorems that are already in Lean. (U) is Lemma U of [contents-high.md](contents-high.md), section 6.1, for arms at infinity and at poles. So the two notes together prove F2 for all critical arms, and the full `ContentsLaw`. contents-high.md is [refereed](../reviews/contents-high-referee.md) too, and repaired. In both notes the repairs have not been reread.
 
 ## 1. The theorem
 
@@ -52,7 +52,7 @@ This has not been compiled.
 - *The limit shapes.* On a cell $J=[a,a+\ell]$ with large $v$, $f(a+\ell s)/f(a)$ is close in $C^1$ to $1/(1+cs)$, with $c=\sqrt2-1$ for arms to the right and $c=\frac1{\sqrt2}-1$ for arms to the left (Lemma 2).
 - *Not for every density and every window with such a shape.* This general form is not proved, and it is not needed. A long bin can reach into the window from far away, and its cost depends on $f$ outside of the window. For arbitrary $f$ one needs one more hypothesis, (C) in Theorem A of [contents-high.md](contents-high.md): cuts at the ends of the window are cheap. I do not know a proof without it. On an arm it can be proved.
 
-**Where (U) comes from.** (U) is *Lemma U for all arms* in contents-high.md, section 6.1. It follows by contradiction from Theorem A there, with (C) from Lemma C at $\pm\infty$ and from Lemmas D and E at poles. That note has not been refereed. Its windows are $\{v\le t\le\sqrt2v\}$ for the distance $t$. These are the cells here. At a pole the condition $n\psi\ge\Lambda$ is stated there at the other end point of the cell. This makes no difference, since $\psi'/\psi\to0$.
+**Where (U) comes from.** (U) is *Lemma U for all arms* in contents-high.md, section 6.1. It follows by contradiction from Theorem A there, with (C) from Lemma C at $\pm\infty$ and from Lemmas D and E at poles. Its windows are $\{v\le t\le\sqrt2v\}$ for the distance $t$. These are the cells here. At a pole the condition $n\psi\ge\Lambda$ is stated there at the other end point of the cell. This makes no difference, since $\psi'/\psi\to0$.
 
 ## 3. Ends and cells
 
@@ -289,13 +289,13 @@ The line counts are guesses. Names without a file are in `lean/TameBins`.
 | | **All, given (U)** | | **1,410** |
 | | Section 7, not needed for `ContentsLaw` | part 10 | 80 |
 
-**Together with contents-high.md.** Lemma U for all arms needs rows 1, 2, 4 and 8 to 18 of the plan there (section 10), about 1,960 lines. The two plans overlap in three places, which are counted here and not there:
+**Together with contents-high.md.** Lemma U for all arms needs rows 1, 2, 4 and 8 to 18 of the plan there (section 10), about 1,820 lines. The two plans overlap in three places, which are counted here and not there:
 
 - row 5 there, the tail lemma, is parts 1 to 3 here;
 - rows 6 and 7 there, the limit of $\rho_k$ and the limit $p\uparrow3/2$, are parts 12 and 13 here, and these are shorter because they use part 7;
 - the convergence in $C^1$, which row 18 there uses, is in part 4 here.
 
-Row 3 there is only for the short route to the limit of $\rho_k$ and is not needed. So the whole of `ContentsLaw` is about $1410+1960=3370$ lines from here.
+Row 3 there is only for the short route to the limit of $\rho_k$ and is not needed. So the whole of `ContentsLaw` is about $1410+1820=3230$ lines from here.
 
 **Points to watch.**
 
@@ -306,6 +306,6 @@ Row 3 there is only for the short route to the limit of $\rho_k$ and is not need
 
 ## 13. What is open
 
-- *(U).* It is proved for the cells that are used, but contents-high.md has not been refereed. F2, section 7 and Lemma 7 depend on (U), and so does the continuity at $3/2$.
+- *(U).* It is proved for the cells that are used, and that proof is refereed, but its repairs have not been reread. F2, section 7 and Lemma 7 depend on (U), and so does the continuity at $3/2$.
 - *Second reading.* The proof in sections 3 and 5 to 8 was restructured after the report, and no second agent has read the new version.
 - *Lean.* Nothing in this note is in Lean. The theorems of the project that it uses are cited by their statements. The definitions in section 2 have not been compiled.
