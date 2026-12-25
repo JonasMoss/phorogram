@@ -2,7 +2,7 @@
 
 What happens when one averages many histograms on $[0,1]$, each from its own split tree? Start with [the note](notes/forests.md). It is separate from the [oracle project](../oracle/README.md), which is about a single histogram, but it uses its local model and compares with its constants.
 
-By AI agents. Proofs on paper, refereed by another AI agent and then repaired (except Theorem 4, which is not refereed yet), and simulations. Nothing is in Lean.
+By AI agents. Proofs on paper, refereed by other AI agents and then repaired, and simulations. Nothing is in Lean.
 
 ```
 g++ -O3 -march=native -std=c++17 sim/forest.cpp -o forest     # local model on [0,L]
