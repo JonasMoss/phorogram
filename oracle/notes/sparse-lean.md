@@ -1,6 +1,6 @@
 # The sparse law, a proof for Lean
 
-By an AI agent. Not refereed. Nothing here is in Lean unless it says so.
+By an AI agent. Sections 1, 4, 5 and 6 are [refereed](../reviews/sparse-lean-referee-b.md), with five small repairs that are in this text. The report on section 3 is not there yet. Nothing here is in Lean unless it says so. The statements of the parts are in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean).
 
 This is a proof of `SparseLaw` in [Goals.lean](../lean/TameBins/Goals.lean), with the definitions of [Defs.lean](../lean/TameBins/Defs.lean). It is shorter than sections 3, 5 and 7 of [contents-tame.md](contents-tame.md) = [CT], because the claim is only in probability. It does not use [variance-tails.md](variance-tails.md) = [T] or [unbounded-densities.md](unbounded-densities.md) = [U].
 
@@ -73,9 +73,19 @@ It is $0$ if $c=0$. By `NearD.replace`, if a part of a $\tau$-near fit between t
 
 **S2 (reflection).** Let $\tilde f(x)=f(-x)$. Almost surely, for every $\tau>0$ and every $\tau$-near fit $P$ of $X$ for $(f,D)$ there is a $2\tau$-near fit $\tilde P$ of $-X$ for $(\tilde f,-D)$, such that the occupied bins of $P$ and $\tilde P$ contain the same sets of observations (by index).
 
-*Proof.* Make a list of knots from $P$ (`exists_hist_of_bins`). Map its knots $(x,i)$ to $(-x,n-i)$, in the reversed order. This is a histogram of $-X$, and each bin keeps its loss. The map is an involution, so the least losses of the two problems agree. Almost surely no observation is an end of $-D$. So `IsHist.move` with `reaches_left` gives left counts at a price of at most $\tau$, and `exists_bins` gives a fit. The contents stay the same list, and consecutive groups of the ordered observations are determined by the contents. $\square$
+**Lemma S2'.** *Let $C$ be a fit of $X$ with knots in $D$, let no observation be an end of $D$, and let $\kappa>0$. There is a fit $C'$ of $-X$ with knots in $-D$, and a bijection $e\mapsto e'$ from $C$ to $C'$, such that $X_i\in e$ if and only if $-X_i\in e'$, and the sum of `binValue` over $C'$, with $\tilde f$, is at most the sum over $C$ plus $\kappa$.*
 
-(`exists_bins` and `exists_hist_of_bins` state only the number and the sizes of the bins. Here the order of the contents is needed as well. Their proofs give it. The classes `Shape`, `LogShape`, and `index`, `farMass` do not change under reflection. But only the far region of the end in question has to be reflected, so this is not needed.)
+*Proof.* Let $\mathcal K$ be the finite set of the knots of $C$. For $\eta>0$ put $\varphi(k)=-k+\eta$, and $\varphi(k)=\min(-k+\eta,-m)$ if $D$ has a least element $m$. Let $\eta$ be smaller than all differences of two knots and all positive numbers $k-X_i$.
+
+* $\varphi(k)\in-D$. (If $D$ has no least element, it is unbounded below, since it is closed. Otherwise $-k\le\varphi(k)\le-m$.)
+* $\varphi$ is strictly decreasing on $\mathcal K$: for $k<k'$ we have $\varphi(k')\le-k'+\eta<-k\le\varphi(k)$.
+* $X_i\ge k$ if and only if $-X_i<\varphi(k)$. If $X_i\ge k$, then $-X_i<-k+\eta$, and $-X_i<-m$ since $X_i\in D$, $X_i\ne m$. If $X_i<k$, then $\varphi(k)\le-k+\eta<-X_i$.
+
+Map $[l,r)$ to $[\varphi(r),\varphi(l))$. The observations stay the same. The lengths and the masses converge as $\eta\to0$. So the sum changes by at most $\kappa$ for small $\eta$. $\square$
+
+*Proof of S2.* Let $\kappa=\frac\tau2$ and let $\tilde P$ be the image of $P$. Let $C$ be any fit of $-X$. Use S2' for $C$ too, which gives a fit $C'$ of $X$. With $L$ for the sums, $L(\tilde P)\le L(P)+\kappa\le L(C')+\tau+\kappa\le L(C)+2\tau$. Almost surely no observation is an end of $D$. $\square$
+
+The last observation of a bin of $\tilde P$ is minus the **first** observation of the bin of $P$. The map $X\mapsto-X$ takes `samples f n` to `samples f̃ n` and is a measurable equivalence. So it keeps the outer measure of every set.
 
 ### Far frames
 
@@ -302,7 +312,7 @@ $$
 \Pr(\mathcal B_j)\le\beta:=36\bigl(\tfrac23\bigr)^{B/2}+2e^{-T/4}+9\cdot2^{-K}+27T^2\mu_0\le\frac{\epsilon^4}6 .
 $$
 
-*Proof.* *Good.* Off $\mathcal B^1$ some site $x$ has an empty gap. For $a\in[0,x]$ take $m=\lfloor x-a\rfloor$. Off $\mathcal B^2$ $\#[a,x]\le\frac32m+B\le\frac32(x-a)+B$. This is (G1). For (G3) take $m=\lfloor u\rfloor$ if $u\le Y$. (G2) and (G4) are clear.
+*Proof.* *Good.* Off $\mathcal B^1$ some site $x$ has an empty gap. For $a\in[0,x]$ take $m=\lfloor x-a\rfloor$. Off $\mathcal B^2$ $\#[a,x]\le\frac32m+B\le\frac32(x-a)+B$. This is (G1). For (G3) take $m=\lfloor u\rfloor$ if $u\le Y$. For $u>Y$ use $u=Y$, since there are no points beyond $Y$. (G2) and (G4) are clear.
 
 *$\mathcal B^1$.* Let $Z$ be the number of empty intervals and $g=\frac Gn\le\frac12$. The indicators have the mean $(1-g)^n$, and the product of two of them has the mean $(1-2g)^n\le(1-g)^{2n}$. So $\operatorname{Var}Z\le\mathbb EZ$ and $\Pr(Z=0)\le\frac1{\mathbb EZ}$. As $\log(1-g)\ge-g-g^2$ for $g\le\frac12$, $(1-g)^n\ge e^{-G-G^2/n}\ge\frac12e^{-G}$. So $\mathbb EZ\ge\frac M2e^{-G}\ge\frac12(\frac32)^{B/2}$, and $\Pr(\mathcal B^1)\le2(\frac23)^{B/2}$.
 
@@ -360,6 +370,23 @@ $$
 
 If $\xi\in\Xi$ is not in a calm block, then it is counted in $\mathcal N$, or its block $j$ does not have $j-1,j\in\mathcal J$. In the second case $\xi<\epsilon Y+2T$ or $\xi\ge(1-\epsilon)Y-3T$. By (3.1) there are at most $2\epsilon Y+5T+2E\le\frac52\epsilon Y$ such points, for large $n$. So the sum is at most $2(\epsilon Y+\frac52\epsilon Y)=7\epsilon Y$. $\square$
 
+### One statement for one end (`FrameGoal`)
+
+This combines P6 and P7. Let $\epsilon>0$ be the number in `FrameGoal`. Put $\epsilon'=\min(\frac\epsilon{12},\frac1{50})$. Choose the constants of section 1 for $\epsilon'$. They give $\delta=\delta(\epsilon')$, before $f$, $D$, $z$ and the frames are named. Choose $k_0$ with $\sum_{k>k_0}q_k\le\epsilon'$, and $\eta=\frac{\epsilon'}{2k_0+1}$. Let $T_1=(1-\epsilon')Y$. Off the bad events of P6 and P7:
+
+1. $\sum_k|P_k-g_k|\le8\epsilon'Y$.
+2. $\sum_{k\le k_0}|g_k-\gamma q_kT_1|\le k_0\eta T_1$.
+3. $|\mathcal G|=\sum_{k\ge1}g_k$, since each greedy bin has a point (`IsBin.pos`). So
+$$
+\sum_{k>k_0}g_k\le(\gamma+\eta)T_1-\sum_{k\le k_0}g_k\le\gamma T_1\sum_{k>k_0}q_k+(k_0+1)\eta T_1 .
+$$
+4. So $\sum_{k\ge1}|g_k-\gamma q_kT_1|\le\bigl((2k_0+1)\eta+2\gamma\epsilon'\bigr)T_1\le3\epsilon'Y$.
+5. $\sum_k\gamma q_k(Y-T_1)=\gamma\epsilon'Y\le\epsilon'Y$.
+
+The sum is at most $12\epsilon'Y\le\epsilon Y$. The bad set has outer measure at most $2\epsilon'$ from P7, plus a number that tends to zero from P6. So it is at most $3\epsilon'\le\epsilon$ for large $n$. The threshold for $n$ may depend on the frames. `FrameGoal` allows this, since its last `∀ᶠ n` comes after them. $\square$
+
+This uses $\sum_{k\ge1}q_k=1$, which is `hasSum_sparse` in `GreedyNumbers.lean`.
+
 ## 5. Analysis
 
 ### Ends
@@ -383,7 +410,7 @@ Write $\psi_e(u)=t_ef$ as a function of $u$. So $\psi_e>0$ is $C^1$ for large $u
 
 *Proof.* Otherwise there is an $\alpha>1$ with $\alpha<p_e$ for all $e$. So $\psi_e\le Cu^{-\alpha}$ near $e$. Let $0<q<\min(1,\alpha-1)$. Near $e$ `ell f` is at most $u+C$, and $\int^\infty(u+C)^q\psi_e\,du<\infty$. The rest of the line, up to a set on which $f=0$, is a bounded set on which $f$ is bounded. There $(\mathrm{ell}\,f)^q\le C(1+\sum_{z\in poles}|x-z|^{-1/2})$, which is integrable. So $\mathbb E\,\mathrm{ell}(X)^q<\infty$, and the index is at least $1+q$. $\square$
 
-Let $\mathcal E_1=\{e:p_e=1\}$. Choose disjoint neighbourhoods $O_e=\{u>u_e\}$, $e\in\mathcal E$, with $u_e\ge1$ so large that
+Let $\mathcal E_1=\{e:p_e=1\}$. Choose disjoint neighbourhoods $O_e=\{u>u_e\}$, $e\in\mathcal E$, with $u_e\ge1$ so large that the following holds on $O_e$, and even on $\{u>u_e'\}$ for some $u_e'<u_e$:
 
 * $f$ is as above on $O_e$, and $\frac12t_e\le d\le t_e$ on $O_e$, where $d(x)$ is the distance to $\{0\}\cup$ `poles f`,
 * for $e\in\mathcal E_1$: $u^{5/4}\psi_e$ increases and $u^{1/2}\psi_e$ decreases on $O_e$,
@@ -411,7 +438,7 @@ $$
 
 4. $u^{5/4}\psi_e$ increases. So $n\psi_e(v)\le\lambda(\frac{u_\lambda}v)^{5/4}$ for $u_e<v\le u_\lambda$, and in the limit at $v=u_e$. The sum is at most $\lambda^{2/3}u_\lambda^{5/6}\sum v_k^{-5/6}$. The term $k=0$ is at most $1$. For $k\ge1$ $v_k^{-5/6}\le\frac1{\log2}\int_{v_{k-1}}^{v_k}v^{-5/6}dv$, which adds up to at most $\frac6{\log2}u_\lambda^{1/6}\le9u_\lambda^{1/6}$. $\square$
 
-This is all of Karamata's theorem that is used. In 4 let $\psi_e(u_e)$ be the limit, or choose $u_e$ a little larger.
+This is all of Karamata's theorem that is used. The term $v_0=u_e$ in 4 is allowed because of $u_e'<u_e$.
 
 **The far frame.** For $e\in\mathcal E_1$ and $\lambda=\delta$ the region $R=R^e_\delta$ is a far frame, after a reflection if $e=-\infty$ or if $e$ is a left side. At $+\infty$: $z=0$, $r_0=e^{u_\delta}$, $r_1=\infty$. At the right side of $z$: $r_0=z$, $r_1=z+e^{-u_\delta}$. By Lemma A4 $Y=Y^e_\delta$ satisfies the conditions of P6 and P7.
 
@@ -441,31 +468,27 @@ Flat pieces need no separate treatment, since `MonoPiece` allows constants. So `
 
 ## 6. Proof of the theorem
 
-Let $\epsilon\in(0,\frac1{50}]$. Take the constants of section 1, with the $\delta$ from there. $\mathcal E_1\ne\emptyset$ by Lemma A3. Write $Y_e=Y^e_\delta(n)$ and $\mathcal Y=\sum_{e\in\mathcal E_1}Y_e$. Choose $k_0\ge1$ with $\sum_{k>k_0}q_k\le\epsilon$.
+The proof uses `FrameGoal` (sections 3 and 4) and `EndsGoal` (section 5). Let $\epsilon_0>0$ and $\theta>0$. Take $N$, $s$, $z$ from `EndsGoal`. They come before $\delta$, and this order is needed. Put
+$$
+\epsilon=\min\Bigl(\frac{\epsilon_0}{12},\frac1{10},\frac\theta{N+1}\Bigr).
+$$
+Take $\delta$ from `FrameGoal` for $\epsilon$, then the regions and $\kappa$ from `EndsGoal` for this $\delta$. Write $\mathcal Y=\sum_iY_i$ and $W$ for the complement of the regions. Let $P^i_k$ be the counts of `FrameGoal` for the region $i$, in the reflected picture if $s_i=-1$.
 
-For a fit $P$ and $e\in\mathcal E_1$ let $P^e_k$ be the number of bins with $k$ observations whose last observation in the direction of growing $V$ (to the right for $+\infty$ and the right side of a pole, to the left for the other two) lies in $R^e_\delta$. For $n\ge n_0$, off a set of outer measure at most $(3|\mathcal E_1|+1)\epsilon$, there is a $\tau>0$ such that every $\tau$-near fit $P$ satisfies the following. Use P7 and P6 for each $e\in\mathcal E_1$, in the reflected picture if necessary (S2), Lemma A6 with Markov's inequality, and `common_tol`.
+* *Bad sets.* The map $X\mapsto-X$ is a measurable equivalence that takes `samples f n` to `samples f̃ n`. So it keeps outer measures of all sets, and the bad set of region $i$ has outer measure at most $\epsilon$. The event that more than $\epsilon\mathcal Y$ bins meet $W$ has probability at most $\frac{\kappa_n}{\epsilon\mathcal Y}\le\epsilon$ for large $n$ (Markov's inequality, see below). In all this is at most $(N+1)\epsilon\le\theta$.
+* *Bins.* A bin with observations in one region $i$ only and none in $W$ is counted once in $\sum_iP^i_k$. An occupied bin is counted at most twice, once by its first and once by its last observation. The regions are disjoint intervals. A bin that meets two of them contains all points between two neighbouring ones. So there are at most $N-1$ such bins. For a $\tau$-near fit for $c$ from `ae_links` this gives
+$$
+\sum_{k\ge1}|c.\mathrm{count}(k)-\gamma q_k\mathcal Y|\le\epsilon\mathcal Y+\epsilon\mathcal Y+(N-1)\le3\epsilon\mathcal Y .
+$$
+* *Number.* $\bigl||c|-\gamma\mathcal Y\bigr|\le3\epsilon\mathcal Y$. As $\frac{\mathcal Y}{n\,\mathrm{farMass}(n)}\to1$, the first claim holds with $4\epsilon\le\epsilon_0$ for large $n$.
+* *Shares.* $|c|\ge(\gamma-3\epsilon)\mathcal Y\ge\frac12\mathcal Y$. So
+$$
+\sum_{k\ge1}|\mathrm{share}_k(c)-q_k|\le\frac{3\epsilon\mathcal Y+|\gamma\mathcal Y-|c||}{|c|}\le12\epsilon\le\epsilon_0 .\qquad\square
+$$
 
-1. $\sum_k|P^e_k-g^e_k|\le8\epsilon Y_e$.
-2. $|g^e_k-\gamma q_kT_1^e|\le\frac\epsilon{k_0}Y_e$ for $1\le k\le k_0$, and $\bigl|\sum_kg^e_k-\gamma T_1^e\bigr|\le\epsilon Y_e$, with $T_1^e=(1-\epsilon)Y_e$.
-3. At most $\frac\epsilon2\mathcal Y$ bins contain an observation in $W_n$.
+The tolerances: S2 doubles $\tau$. So take half of the $\tau$ of `FrameGoal`, and then `common_tol` for all $i$ and for $W$.
 
-By 1. and 2., as $\gamma<1$, with $P^e_*=\sum_kP^e_k$,
-$$
-\sum_{k\le k_0}|P^e_k-\gamma q_kY_e|\le10\epsilon Y_e,\qquad|P^e_*-\gamma Y_e|\le10\epsilon Y_e .
-$$
-The regions are disjoint intervals. So at most $|\mathcal E_1|$ occupied bins have observations in two of them. Such a bin is counted at most $|\mathcal E_1|$ times in the sum over $e$. Every other occupied bin without an observation in $W_n$ is counted exactly once, and every other one with such an observation at most once. Let $c\in$ `best f D X`, and let $P$ be a $\tau$-near fit for $c$ by S1. Then for large $n$
-$$
-\sum_{k\le k_0}\bigl|c.\mathrm{count}(k)-\gamma q_k\mathcal Y\bigr|\le11\epsilon\mathcal Y,\qquad\bigl||c|-\gamma\mathcal Y\bigr|\le11\epsilon\mathcal Y .
-$$
-*Count.* By Lemma A5 $\bigl|\frac{|c|}{n\,\mathrm{farMass}(n)}-\gamma\bigr|\le12\epsilon$ for large $n$.
 
-*Shares.* $|c|\ge(\gamma-11\epsilon)\mathcal Y\ge\frac12\mathcal Y$. So
-$$
-\sum_{k\le k_0}|\mathrm{share}_k(c)-q_k|\le\frac{11\epsilon\mathcal Y+\bigl|\gamma\mathcal Y-|c|\bigr|\sum_kq_k}{|c|}\le44\epsilon .
-$$
-Both sequences have sum one. So $\sum_{k>k_0}\mathrm{share}_k\le\sum_{k>k_0}q_k+44\epsilon$, and the whole sum is at most $88\epsilon+2\epsilon=90\epsilon$.
-
-So for every $\epsilon$ with $90\epsilon\le\epsilon_0$ the bad set has outer measure at most $(3|\mathcal E_1|+1)\epsilon$ for $n\ge n_0(\epsilon)$. As $\epsilon$ is arbitrary, it tends to $0$. $\blacksquare$
+*Markov's inequality.* `MeetD` gives an integrable $U$ with mean at most $\kappa_n$, and does not say $U\ge0$. But almost surely there is a $\tau$-near fit for every $\tau>0$ (`ae_links`), so $U\ge0$ almost surely. (This is the step `hU0` in `few_pieces`.)
 
 ## 7. Table, tasks, size
 
@@ -474,7 +497,7 @@ So for every $\epsilon$ with $90\epsilon\le\epsilon_0$ the bad set has outer mea
 | Lemma | Says | Needs | In the repo |
 |---|---|---|---|
 | S1 | From best contents to near fits | | **done**, `ae_links` |
-| S2 | Reflection of near fits | | new. Parts: `exists_hist_of_bins`, `IsHist.move`, `reaches_left`, `exists_bins` |
+| S2 | Reflection of near fits | S2' | new |
 | S3 | Growth of $t$ in $V$ | | new, small |
 | S4 | Facts on a greedy bin | | new, small, from `IsBin`, `IsBin.half_le`, `exists_isBin` |
 | D1 | No bin from outside reaches deep | S3 | new, with `NearD.replace` |
@@ -569,6 +592,6 @@ I found no error in [CT, sections 3, 5 and 7] for index one, nor in [T, Lemma 4]
 
 1. **Lemma D5(1).** The two cases for the knot $a$, and an observation exactly at $p$. The argument is short, but the half-open bins matter there.
 2. **Lemma D6 (c) and (d).** (G4) excludes ties only for observations in the window $[b,b+2T]$. I checked that all points that occur are in it.
-3. **S2.** `exists_bins` and `exists_hist_of_bins` do not state that the order of the contents is kept. If this is unpleasant, state section 3 for a frame with a sign $\sigma=\pm1$ and $t(x)=\sigma(x-z)$. But then the half-open bins are open on the wrong side, and a small shift of the knots is needed.
+3. **S2.** Settled by Lemma S2', from the referee.
 4. **Lemma P5.** The law of the times of the observations in the region is `sub_law` with a map that is not affine. So its proof has to be repeated for a general map.
 5. **Lemma A6.** The list of sets that cover $W_n$ is easy to say and long to formalize. The estimate for Task 3 is the least reliable one.
