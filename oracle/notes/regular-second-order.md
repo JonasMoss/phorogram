@@ -105,5 +105,5 @@ The limit $1$ is approached slowly, as usual for maxima. The wave has fixed ampl
 
 ## Open
 
-- The half-line and the line, where the width is continuous and the origin may be free. The bias and pilot steps should carry over. The constant may change with the menu.
+- The half-line and the line are treated in [regular-second-order-line.md](regular-second-order-line.md), not yet checked by a second reader.
 - A human referee, or Lean.
