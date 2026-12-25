@@ -1,6 +1,6 @@
 # Free cuts: when the number of bins is ambiguous
 
-*By an AI agent. [Refereed](../reviews/free-cuts-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Proposition 1 now has a simpler proof that needs no condition on $f$. It was found while writing the Lean proof. In Lean ([list](../COUNT-LEAN.md), last section): Proposition 1, its corollary and the existence of minimizers, Proposition 7 with an explicit bound for the mean, Theorem 7', the free cuts of the Beta densities, a part of Theorem 3, and Theorem 2 for small linear tilts. Theorem 8 has a new self-contained proof, by a [third agent](../reviews/free-cuts-theorem8.md), which was read once more and found correct. The case $a,b>1$ of Proposition 6(c) is the referee's own and has no second check. Statements marked "expected" or "conjecture" are not proved.*
+*By an AI agent. [Refereed](../reviews/free-cuts-referee.md) by a second agent: correct after repairs. The repairs are made here, and the referee has not reread them. Proposition 1 now has a simpler proof that needs no condition on $f$. It was found while writing the Lean proof. In Lean ([list](../COUNT-LEAN.md), last section): Proposition 1, its corollary and the existence of minimizers, Proposition 7 with an explicit bound for the mean, Theorem 7', the free cuts of the Beta densities, a part of Theorem 3, and Theorem 2 for small linear tilts. Theorem 8 has a new self-contained proof, by a [third agent](../reviews/free-cuts-theorem8.md), which was read once more and found correct. The case $a,b>1$ of Proposition 6(c) was [checked](../reviews/free-cuts-prop6c.md) by another agent: correct. Statements marked "expected" or "conjecture" are not proved.*
 
 Continues [count-gap.md](count-gap.md) = [CG], and contains its Proposition 3 as a special case. $m^-\le m^+$ are the least and the greatest number of occupied bins of minimizers of $\int(H-f)^2$. This note explains where the difference comes from when $f$ is not constant on any interval, solves the case of densities close to uniform, and works out the Beta family.
 
@@ -164,6 +164,8 @@ $$
 $$
 So it is at least $0$, and $\{0,1\}$ is a minimizer. So $m^-=1$. The proof for $a,b>1$, where empty strips at the ends must be handled, is in section 2 of the [report](../reviews/free-cuts-referee.md). $\square$
 
+*More, from the [second check](../reviews/free-cuts-prop6c.md). Nobody has checked this.* There is a converse: if $A=\{j\}$ and $\kappa$ is small, then $m^+=2$, and $m^-=1$ if and only if $x^*(a,b)=\frac jn$. For $a,b>1$ and $x^*(a,b)=\frac jn$ the optimal histogram is then unique. And in the region $a,b>1$ near $(1,1)$ the condition $x^*(a,b)=x_0$ is one curve.
+
 For fixed $x=\frac jn$ the curve $x^*=x$ leaves $(1,1)$ in the direction
 $$
 \frac\alpha\beta=\frac{(1-x)\log(1-x)}{x\log x},
@@ -203,7 +205,7 @@ Programs: [tilt.cpp](../sim/ties/tilt.cpp) and [beta.cpp](../sim/ties/beta.cpp).
 
 *Exact patterns.* Let $\psi$ be analytic. For a set $A$ let $\lambda_A(\kappa)$ be the least loss with the counts $A$ at places near $\frac in$. It is analytic near $0$. So for small $\kappa$ there is a tie on $A$ exactly if $\lambda_{A\setminus\{i\}}\equiv\lambda_A$ for some $i$. So the limit of $\Pr(m^+\ne m^-)$ exists, and it is the sum of (4.1) over these $A$. The referee computed all differences with 50 digits at $\kappa=0.01$. They vanish exactly for the palindromes that contain $\frac n2$, for the sine and for the cubic. This is numerical evidence for equality, not a proof.
 
-*Beta$(a,a)$ with $a\uparrow1$.* Theorem 3 holds there too, although $\psi\notin C^2[0,1]$: $f\ge1-o(1)$ excludes empty bins, and $(F-x)/\kappa$ converges in $C^2$ on compact subsets of $(0,1)$.
+*Beta$(a,a)$ with $a\uparrow1$.* Theorem 3 holds there too, although $\psi\notin C^2[0,1]$: $f\ge1-o(1)$ excludes empty bins, and $(F-x)/\kappa$ converges in $C^2$ on compact subsets of $(0,1)$. For $a\downarrow1$ and even $n$ see the [second check](../reviews/free-cuts-prop6c.md), Proposition D (not checked by others).
 
 **Beta densities that are not symmetric.** 10,000 samples each. The parameters $b$ in the first five rows were found by solving $x^*(a,b)=\frac14$.
 
