@@ -111,4 +111,6 @@ and for $\beta\to1$ the constant is exactly $\frac13$.
 
 **Open:** the theorem for samples, and a proof that the rule loses to equal bins for each fixed $\delta$ at which it has a real choice.
 
+**Penalties** instead of an oracle, AIC, BIC and the one by Rozenholc, Mildenberger and Gather: [next note](price-per-bin.md).
+
 **Why it matters.** This is [CART](cart.md) with a perfect search and a perfect choice of the size. So neither the greedy search nor the pruning is what makes CART fail. Choosing cuts by their fit to the same data is.

@@ -86,6 +86,7 @@ In the local model, testing is worse: the best values found are about 1.2 to 1.7
 | **No extra cut helps** where $f$ is monotone and the string has the same direction ([note](raw-trees.md)). At peaks and dips it can. | refereed |
 | **Trees by the largest gain (CART) fail, whatever the pruning.** With more and more possible cuts their cost tends to infinity, while greedy splitting with known $f$ stays bounded. Even a little choice around the middle hurts them and helps greedy splitting ([note](cart.md)). | refereed. The size of the loss for ordinary trees: simulation |
 | **A perfect search does not help.** Take the best least squares partition for each number of bins, and let an oracle choose the number. In the local model with bins of length at least $\delta$ the cost is $\sim0.437(\log\frac1\delta)^{2/3}$ as $\delta\to0$ ([note](least-squares-count.md)). | draft |
+| **The critical price per bin is $\Lambda=2\log\frac1\delta$.** In the local model the loss is that of the oracle for the count just above it, and three times as large just below it. The penalty of Rozenholc, Mildenberger and Gather is at this price to first order (heuristic), BIC at $\frac34$ of it ([note](price-per-bin.md)). | draft, simulation |
 | **The string slope rule.** Average over $2k+1$ bins with $k\approx n^{1/6}$ to get the slope, then place new cuts. The best constant for every density in $H^1[0,1]$ ([note](string-slope.md)). | Lean |
 | **Averages over $k$ bins, local model.** The loss tends to that of the best partition as $k\to\infty$ ([note](string-pilot.md)). | refereed, then repaired |
 | **Averages over $k$ bins, samples.** The best constant, for piecewise monotone $f\in H^1$ without flat stretches and some slowly growing $k$ ([note](string-pilot-samples.md)). | refereed, then repaired |
@@ -107,6 +108,8 @@ What this looks like for real sample sizes, at $n=10^5$:
 * **Fitting again does not help.** A histogram used as its own next pilot mostly confirms itself ([note](string-pilot.md)).
 
 ## Open
+
+Tracked in the issues on [penalties and the number of bins](https://github.com/JonasMoss/phorogram/issues/12), [adaptive splitting](https://github.com/JonasMoss/phorogram/issues/13) and [forests](https://github.com/JonasMoss/phorogram/issues/14).
 
 * Trees by the largest gain: a proof that the best pruning is worse than equal bins for an ordinary number of candidates or for cuts in the middle half, and the same for samples from one bin.
 * Is the constant of plain greedy splitting really constant? The first harmonic of a possible cycle is at most about $3\cdot10^{-5}$ in simulations. Rules that mix best and middle cuts below some fixed length do have a cycle, except perhaps for finitely many mixtures ([note](greedy-profile-constancy.md)). This is now the question for curved densities too.
