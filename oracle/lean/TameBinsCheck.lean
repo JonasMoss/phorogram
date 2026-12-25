@@ -338,3 +338,9 @@ numbers. -/
 #print axioms gapLaw_tame
 #print axioms logSq_smallGap
 #print axioms logPole_smallGap
+#check @gapLaw_all
+#check @GapAudit.gap_mean
+#check @GapAudit.mix_gap
+#print axioms gapLaw_all
+#print axioms GapAudit.gap_mean
+#print axioms GapAudit.mix_gap
