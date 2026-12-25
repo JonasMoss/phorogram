@@ -279,3 +279,11 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "OneFunction"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "UniqueKnots"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LinearZero"
+srcDir = "oracle/lean"
