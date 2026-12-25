@@ -67,7 +67,7 @@ theorem restFor (hf : Shape f) (hJ : Flats f J) {count : ∀ n : ℕ, (Fin n →
     (hm : ∀ n, AEMeasurable (fun X => (count n X : ℝ)) (samples f n))
     (hA : ∀ e, CurvedEnd f e → ∀ δ : ℝ, 0 < δ →
       ∃ᶠ c in e.filter, SmallArm f D count (e.arm c) δ)
-    (hW : ∀ u w, IsWindow f u w → ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
+    (hW : ∀ a b u w, Curved f a b → a < u → u < w → w < b → ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
       Close f D count (Icc u w) δ n fun X => win f n u w (draw n X))
     (hF : ∀ k, ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
       Close f D count (Icc (sInf (J k)) (sSup (J k))) δ n
@@ -139,7 +139,8 @@ theorem restFor (hf : Shape f) (hJ : Flats f J) {count : ∀ n : ℕ, (Fin n →
       · have := hfix f D count _ _ hd hg.2.2.2.2.2.1
         rw [eC] at this
         exact this
-      · refine (hW _ _ (h.window g.2) δ δ0).mono fun n hn => ⟨0, ?_⟩
+      · obtain ⟨p, q, hp, hq, hpq⟩ := (mem_curved.1 g.2).2.around (h.cut g g.2).1 (h.cut g g.2).2.1
+        refine (hW p q _ _ hpq hp (h.cut g g.2).2.2 hq δ δ0).mono fun n hn => ⟨0, ?_⟩
         rw [← cl_coe] at hn
         exact hn
       · have := hfix f D count _ _ hd hg.2.2.2.2.2.2
@@ -200,12 +201,12 @@ theorem restSmall_of_parts (hA : ArmSmall) (hW : WindowClose) (hF : FlatClose) :
   · exact restFor hf hJ (Or.inl rfl) (fun n hn => (exists_cores hd hD hn).mono fun X h => h.1)
       (fun n => measurable_from_nat.comp_aemeasurable (aemeasurable_least hd hD n))
       (fun e he δ hδ => (hA f D hf hD e he δ hδ).1)
-      (fun u w h δ hδ => (hW f D hd hD u w h δ hδ).mono fun n h => h.1)
+      (fun a b u w h1 h2 h3 h4 δ hδ => (hW f D hd hD a b u w h1 h2 h3 h4 δ hδ).mono fun n h => h.1)
       fun k δ hδ => (hF f D hf hD K J hJ k δ hδ).mono fun n h => h.1
   · exact restFor hf hJ (Or.inr rfl) (fun n hn => (exists_cores hd hD hn).mono fun X h => h.2)
       (fun n => measurable_from_nat.comp_aemeasurable (aemeasurable_greatest hd hD n))
       (fun e he δ hδ => (hA f D hf hD e he δ hδ).2)
-      (fun u w h δ hδ => (hW f D hd hD u w h δ hδ).mono fun n h => h.2)
+      (fun a b u w h1 h2 h3 h4 δ hδ => (hW f D hd hD a b u w h1 h2 h3 h4 δ hδ).mono fun n h => h.2)
       fun k δ hδ => (hF f D hf hD K J hJ k δ hδ).mono fun n h => h.2
 
 /-- **The normal limit** from the arms, the windows and the flat intervals. -/

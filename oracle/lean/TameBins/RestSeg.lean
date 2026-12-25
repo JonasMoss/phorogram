@@ -66,7 +66,8 @@ theorem steps_remark (σ : ℝ → Bool) (h : Steps s) : Steps (s.map (remark Y 
   List.isChain_map_of_isChain _ (fun p q h => ⟨h.1, (markNum_mem Y σ p.1).2.trans
     ((Gap.count_lt h.1).trans (markNum_mem Y σ q.1).1)⟩) h
 
-theorem binsOf_remark (Y : Fin n → ℝ) (σ : ℝ → Bool) : ∀ s : List Knot, binsOf (s.map (remark Y σ)) = binsOf s
+theorem binsOf_remark (Y : Fin n → ℝ) (σ : ℝ → Bool) :
+    ∀ s : List Knot, binsOf (s.map (remark Y σ)) = binsOf s
   | [] => rfl
   | [_] => rfl
   | p :: q :: s => by

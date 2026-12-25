@@ -197,3 +197,25 @@ numbers. -/
 #check (Rest.normalLimit_of_arms : Rest.ArmSmall → Rest.WindowClose → Rest.FlatCompare → NormalLimit)
 #print axioms Rest.restSmall_of_parts
 #print axioms Rest.normalLimit_of_arms
+#check (Rest.windowClose : Rest.WindowClose)
+#check (Rest.restSmall_of_arms : Rest.ArmSmall → Rest.FlatCompare → RestSmall)
+#check (Rest.normalLimit_of_arms_flat : Rest.ArmSmall → Rest.FlatCompare → NormalLimit)
+#check (Long.noLongBin : Long.NoLongBin)
+#check (Envelope.envelopeNear : Envelope.EnvelopeNear)
+#check (Envelope.zoneEnvelope : Zone.ZoneEnvelope)
+#check (Zone.zoneMap : Zone.ZoneMap)
+#check (Zone.zoneCuts : Zone.ZoneCuts)
+#check (Zone.zoneVariance : Zone.ZoneVariance)
+#check (Zone.winParts : Zone.WinParts)
+#check (Zone.armThin : Zone.ArmThin)
+#check (Zone.zoneCompare Long.noLongBin Zone.zoneCuts Envelope.zoneEnvelope : Zone.ZoneCompare)
+#check (Zone.armSmall_of_parts : Zone.ArmPlain → Zone.ArmThin → Zone.ArmCritical → Rest.ArmSmall)
+#print axioms Rest.windowClose
+#print axioms Rest.normalLimit_of_arms_flat
+#print axioms Long.noLongBin
+#print axioms Envelope.zoneEnvelope
+#print axioms Zone.zoneCuts
+#print axioms Zone.zoneVariance
+#print axioms Zone.armThin
+#print axioms Zone.zoneCompare
+#print axioms Zone.armSmall_of_parts

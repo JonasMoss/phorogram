@@ -14,7 +14,7 @@ public import TameBins.GapExist
   `inside I s` is close to a statistic `Y` of the data near `I` that has a small variance. The
   variance is taken in the Poisson model.
 * `WindowClose`: a compact window `I`. Then `inside I s` is close to the count of the histogram
-  problem on `I`.
+  problem on `I`. This is proved (`windowClose` in `RestWindow`).
 * `FlatClose`: a flat interval. Then `inside I s` is close to the count of the histogram problem on
   this interval.
 
@@ -99,10 +99,11 @@ def ArmSmall : Prop := ∀ f D, Shape f → IsDomain f D → ∀ e : End, Curved
 
 /-! ## Windows and flat intervals -/
 
-/-- **The interface for windows**: for best histograms the bins in a window are as many as in the
-problem on the window, up to `o(√n)` in mean square. -/
-def WindowClose : Prop := ∀ f D, Density f → IsDomain f D → ∀ u w, IsWindow f u w →
-  ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
+/-- **The interface for windows**: for best histograms the bins in a compact window `[u,w]` inside of
+a curved piece are as many as in the problem on the window, up to `o(√n)` in mean square. This is
+proved in `RestWindow.lean`. -/
+def WindowClose : Prop := ∀ f D, Density f → IsDomain f D → ∀ a b u w, Curved f a b → a < u → u < w →
+  w < b → ∀ δ : ℝ, 0 < δ → ∀ᶠ n : ℕ in atTop,
     Close f D (fun _ X => least f D X) (Icc u w) δ n (fun X => winLo f n u w (draw n X)) ∧
     Close f D (fun _ X => greatest f D X) (Icc u w) δ n (fun X => winHi f n u w (draw n X))
 

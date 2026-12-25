@@ -141,6 +141,11 @@ theorem CurvedOn.window (h : CurvedOn f a b) {u w : ℝ} (hu : u ∈ seg a b) (h
   exact ⟨huw, _, lt_min (sub_pos.2 h1.1) (sub_pos.2 h2.2), hc.smooth.mono hs,
     fun x hx => ⟨hc.pos x (hs hx), hc.slope x (hs hx)⟩⟩
 
+theorem CurvedOn.around (h : CurvedOn f a b) {u w : ℝ} (hu : u ∈ seg a b) (hw : w ∈ seg a b) :
+    ∃ p q, p < u ∧ w < q ∧ Curved f p q := by
+  obtain ⟨p, hp, q, hq, hpq, h1, h2⟩ := seg_wide hu hw
+  exact ⟨p, q, h1.1, h2.2, h p hp q hq hpq⟩
+
 /-! ## Ends and arms -/
 
 /-- The lower end of a gap. -/

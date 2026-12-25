@@ -29,3 +29,9 @@ public import TameBins.GapMain
 public import TameBins.GapWindow
 public import TameBins.RestMain
 public import TameBins.RestFlat
+public import TameBins.RestWindow
+public import TameBins.EnvelopeZone
+public import TameBins.ZoneVar
+public import TameBins.ZoneComp
+public import TameBins.LongMain
+public import TameBins.ArmThin
