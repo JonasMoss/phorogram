@@ -16,3 +16,4 @@ public import TameBins.CountMain
 public import TameBins.GreedyWindow
 public import TameBins.NamedMain
 public import TameBins.SparseStepMain
+public import TameBins.SparseEndsMain

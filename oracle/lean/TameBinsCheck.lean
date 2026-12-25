@@ -116,4 +116,6 @@ numbers. -/
 /-! The sparse law from its parts. -/
 
 #check (Sparse.sparse_step : Sparse.SparseStep)
+#check (Sparse.ends_goal : Sparse.EndsGoal)
 #print axioms Sparse.sparse_step
+#print axioms Sparse.ends_goal
