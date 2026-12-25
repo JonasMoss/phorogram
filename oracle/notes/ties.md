@@ -1,6 +1,6 @@
 # Ties: two best histograms for a strictly monotone density
 
-*By an AI agent. [Refereed](../reviews/ties-referee.md) by a second agent: correct after one small repair, in Theorem 4. That repair and the minor ones are made here, and the referee has not reread them. Proposition 6 was added after the report, so it is not refereed. Nothing here is in Lean. Theorem 1 was also checked by computer (section 6). What is open is listed in section 7.*
+*By an AI agent. [Refereed](../reviews/ties-referee.md) by a second agent: correct after one small repair, in Theorem 4. That repair and the minor ones are made here, and the referee has not reread them. Proposition 6 was added after the report, so it is not refereed. **Theorem 1 with $j=n-1$ is proved in Lean** (`ties_exist` in [TieMain.lean](../lean/TieBins/TieMain.lean)), by a shorter proof, see the end of section 3. The rest is not in Lean. Theorem 1 was also checked by computer (section 6). What is open is listed in section 7.*
 
 Continues [free-cuts.md](free-cuts.md) = [FC] and Lemma 2 of [cantor-densities.md](cantor-densities.md). By the corollary of Proposition 1 in [FC], a strictly monotone density has no free cuts. So $m^-\ne m^+$ needs two different best histograms. The question was: if $f$ is also analytic, is the best histogram almost surely unique?
 
@@ -99,6 +99,11 @@ by (2), uniformly for $b$ in the window. So it is larger than $T$.
 *$N=1$.* The loss is $V_1(d)$ with $d\in[X_{(n)},1]$. If $j+1=n$, then $p'=1$ and $V_1(d)\ge B_\epsilon=T$. If $j+1<n$, the infimum over $d$ tends to at least the minimum of $V_1$ over $[z,1]$ for the step density $g_{w^*}$. There $V_1(y)=\text{const}+K_1/y$ is monotone, so the minimum is $V_1(z)$ or $V_1(1)$. The first is larger than $T_0$ by (2). The second is $-1>T_0$. So the loss is larger than $T$.
 
 This proves Theorem 1. For $j=n-1$ the histogram with knot $z_2$ has one occupied bin, and the one with knot $z_1$ has two. $\square$
+
+**The proof in Lean** ($j=n-1$) is shorter and has no limits. The fall is at $\frac1{16}$ with steepness $60000n$, and all knots of interest are in $\frac1{16}(1\pm\frac1{80n})$.
+
+* *All competitors at once* (`le_loss`). A longer bin to the left costs less, as $f$ is decreasing. And a cut inside of a bin never helps if the left part is not higher than the right part, which holds if all observations are in a short window. So one induction over the knots leaves only histograms with one or two occupied bins that start at $0$.
+* *$z_1<z_2$ without slopes* (`exists_tie`). At the tie $V_p(z_1)=V_{p'}(z_2)=T$, so $V_p(z_2)\ge V_{p'}(z_2)$ and $V_{p'}(z_1)\ge V_p(z_1)$. By (2) $F(z_1)\le F^*\le F(z_2)$, so $z_1\le z_2$. If $z_1=z_2$, both derivatives are $0$ there, so the derivative of the difference (2) is $0$. As $F=F^*$ there, this gives $f(z_1)=0$, which is false.
 
 ## 4. Proof of Theorems 2 and 3
 

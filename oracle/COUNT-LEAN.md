@@ -449,3 +449,5 @@ A false endpoint convention, replacing the simultaneous event by one event per c
 
 * **Stability.** For each sample, all densities close enough to $g$ have only best histograms with contents that are best for $g$ (`stable`).
 * **Uniqueness for a small slope.** If $|f(x)-f(y)|\le\frac1{100}|x-y|$ on $[0,1]$, every sample has at most one best histogram for each list of contents, and its knots move by at most $3\delta$ if $f$ changes by at most $\delta$ (`Bumps.top_close`).
+
+**Ties** (`oracle/lean/TieBins`, check with `lake env lean oracle/lean/TieBinsCheck.lean`). For each $n\ge2$ there is a positive, strictly decreasing density on $[0,1]$, analytic on the whole line, for which with positive probability one best histogram has one occupied bin and another one has at least two, so $m^-=1<2\le m^+$ (`ties_exist`). Proof: [ties.md](notes/ties.md).

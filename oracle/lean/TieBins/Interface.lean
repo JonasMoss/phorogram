@@ -17,8 +17,8 @@ noncomputable section
 namespace TieBins
 open TameBins
 
-/-- **Ties exist.** For each `n ≥ 2` there is a positive, strictly decreasing density on [0,1], equal
-to a function that is analytic on the whole line, for which with positive probability one best
+/-- **Ties exist.** For each `n ≥ 2` there is a positive, strictly decreasing density on [0,1],
+equal to a function that is analytic on the whole line, for which with positive probability one best
 histogram has one occupied bin and another one has at least two. -/
 def TiesExist : Prop := ∀ n : ℕ, 2 ≤ n → ∃ f g : ℝ → ℝ, Density f ∧ IsDomain f (Icc 0 1) ∧
   AnalyticOnNhd ℝ g univ ∧ EqOn f g (Icc 0 1) ∧ StrictAntiOn f (Icc 0 1) ∧
