@@ -183,7 +183,7 @@ The density does not enter. The centering is $\mathbb Em$, not $\kappa I(f)n^{2/
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ a.e. and condition (R) there, for example $f'$ Lipschitz with $\lvert\{\lvert f'\rvert\le s\}\rvert=O(s^a)$, $a>\frac12$ | [Refereed](../reviews/variance-h1-referee.md), repairs reread | [variance-h1.md](variance-h1.md) |
 | Theorem C on $[0,1]$ | $f>0$ analytic and not uniform, or $f>0$ twice differentiable with $f''\ne0$ where $f'=0$ | Lean, `count_clt_analytic`, `count_clt_smooth` | [clt-lean.md](clt-lean.md) |
 | Theorem C on $[0,1]$ | bounded, finitely many convex or concave pieces, constant on no interval | [Refereed](../reviews/variance-all-referee.md) | [variance-all.md](variance-all.md) |
-| Bounded tame densities on an interval, a half-line or the line, flat pieces allowed | definable in an o-minimal expansion of the real field. $P\{f'(X)\ne0\}$ scales $v$, and each flat piece adds a Rayleigh term to $m^+$ | [Refereed](../reviews/normal-limit-referee.md), repairs reread | [normal-limit.md](normal-limit.md) |
+| Every tame density on an interval, a half-line or the line. Poles and flat pieces allowed | definable in an o-minimal expansion of the real field. $P\{f'(X)\ne0\}$ scales $v$, and each flat piece adds a Rayleigh term to $m^+$ | Refereed: [bounded $f$](../reviews/normal-limit-referee.md), repairs reread, [unbounded $f$](../reviews/unbounded-densities-referee.md) | [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md) |
 | Theorem C in $H^1[0,1]$ | $f'\ne0$ almost everywhere, nothing else | **Open**, expected true | obstacle in section 9 there |
 | Theorem C for every density under (T) | | **Target**. Open already for smooth staircases | |
 

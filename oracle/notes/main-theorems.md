@@ -1,6 +1,6 @@
 # Main theorems, one page
 
-*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 6 and 8 are proved in Lean on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. In 7 the first statement is a written and refereed proof, and the rest is in Lean. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
+*Draft by an AI agent. It proposes what the project is about. The theorems 1 to 5 and 8 are proved in Lean on $[0,1]$, and 1 to 3 on $[0,\infty)$ and $\mathbb R$ as well. In 6 and 7 the first statement is a written and refereed proof, and the rest is in Lean, except where noted. The full list is in [COUNT-LEAN.md](../COUNT-LEAN.md).*
 
 **Setting.** $X_1,\dots,X_n$ are independent with density $f\in H^1[0,1]$. $f$ may have zeros and flat pieces. A histogram has the height $N_I/(n|I|)$ on each bin $I$. Its loss is $L(H)=\int(H-f)^2$. The **oracle** knows $f$, sees the sample and may put the bin edges anywhere. $L_*$ is its loss, an infimum over all partitions. $C\approx0.22$ and $\kappa\approx0.52$ are universal constants (values from simulation).
 
@@ -43,21 +43,25 @@ So a rule can match the oracle's risk for each $f$, but not uniformly over an op
 
 ## 6. How much the number of bins varies
 
-> **The same normal limit for all smooth densities.** There is one $v>0$ such that for every analytic $f>0$ on $[0,1]$ that is not uniform,
+> **The same normal limit for every tame density.** Let $f$ be definable in a fixed o-minimal expansion of the real field, on an interval, the half-line or the line. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
+> $$\frac{m^--\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G,\qquad\frac{m^+-\mathbb Em^+}{\sqrt n}\Rightarrow\sigma G+\sum_{k=1}^K\sqrt{p_k}\,\bigl(R_k-\sqrt{\pi/2}\bigr),\qquad\sigma^2=v\,P\{f'(X)\ne0\},$$
+> with $G$ standard normal, $R_k$ standard Rayleigh, all independent, and one $v>0$ for all $f$.
+
+There is no condition on tails, poles or zeros. $m^-\le m^+$ are the least and the greatest number of occupied bins of the best histograms. All densities in common use are tame. (On paper and refereed: [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md).) A part is in Lean:
+
+> There is one $v>0$ such that for every analytic $f>0$ on $[0,1]$ that is not uniform,
 > $$\frac{\operatorname{Var}m}n\to v,\qquad \frac{m-\mathbb Em}{\sqrt{vn}}\Rightarrow N(0,1).$$
 
 Here $m$ is the least or the greatest number of occupied bins among histograms with loss arbitrarily close to $L_*$. The mean depends on $f$, the variance does not, to first order. (`count_clt_analytic`; `count_clt_peak` has a wider class)
 
-On paper, not in Lean: one statement for all bounded densities definable in a fixed o-minimal expansion of the real field, on all three kinds of interval. If $f$ is constant on some intervals, the least count still has a normal limit, with $v\,P\{f'(X)\ne0\}$ in place of $v$. The greatest count gets an independent Rayleigh term for each such interval, the same as in 7. See [normal-limit.md](normal-limit.md).
-
 ## 7. How ambiguous the number of bins is
 
-Several histograms can have the same least loss. $m^-\le m^+$ are the least and the greatest number of occupied bins among them.
+Several histograms can have the same least loss.
 
 > **To first order only flat parts make the number ambiguous.** Let $f$ be bounded and tame, with $\mathbb E|X|^\delta<\infty$ for some $\delta>0$. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
 > $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k,\qquad R_k\text{ independent standard Rayleigh}.$$
 
-*Tame* means definable in a fixed o-minimal expansion of the real field. All densities in common use are tame, on the line, the half-line or an interval. (On paper, [count-gap.md](count-gap.md).)
+(On paper, [count-gap.md](count-gap.md). There are proofs without the two conditions, not refereed yet.)
 
 Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins on its two sides are occupied and have equal height. Such an edge can be left out.
 

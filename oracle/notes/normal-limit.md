@@ -1,6 +1,6 @@
 # The number of bins for tame densities
 
-*By an AI agent. Written proof, given the results quoted below. [Refereed](../reviews/normal-limit-referee.md) by a second agent: correct after repairs. The repairs were reread and found correct. Section 2.3 was refereed in a second round, and its wording follows that report. Not in Lean.*
+*By an AI agent. Written proof, given the results quoted below. [Refereed](../reviews/normal-limit-referee.md) by a second agent: correct after repairs. The repairs were reread and found correct. Section 2.3 was refereed in a second round, and its wording follows that report. Not in Lean. The word "bounded" was removed from Theorem 1 later, see [unbounded-densities.md](unbounded-densities.md), which has its own referee report.*
 
 Puts together [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V] and [variance-h1.md](variance-h1.md) = [H1].
 
@@ -12,15 +12,15 @@ For example, $f$ is tame for the standard choice if it is given by a formula bui
 
 $m^-\le m^+$ are the least and the greatest number of occupied bins of the oracle histogram.
 
-> **Theorem 1.** Let $X$ have a density $f$ that is bounded and tame. Change $f$ at finitely many points so that it is right-continuous, and let $p_1,\dots,p_K$ be the probabilities of the maximal intervals on which $f$ is constant and positive, so that $P\{f'(X)=0\}=p_1+\dots+p_K$. Then
+> **Theorem 1.** Let $X$ have a tame density $f$. Change $f$ at finitely many points so that it is right-continuous, and let $p_1,\dots,p_K$ be the probabilities of the maximal intervals on which $f$ is constant and positive, so that $P\{f'(X)=0\}=p_1+\dots+p_K$. Then
 > $$\frac{m^--\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G,\qquad \frac{m^+-\mathbb Em^+}{\sqrt n}\Rightarrow\sigma G+\sum_{k=1}^K\sqrt{p_k}\,\bigl(R_k-\sqrt{\pi/2}\bigr),\qquad \sigma^2=v\,P\{f'(X)\ne0\}.$$
 > Here $G$ is standard normal, the $R_k$ are standard Rayleigh, all are independent, and $v>0$ is the same number for all $f$. The variances converge too:
 > $$\frac{\operatorname{Var}m^-}n\to v\,P\{f'(X)\ne0\},\qquad \frac{\operatorname{Var}m^+}n\to v\,P\{f'(X)\ne0\}+\Bigl(2-\frac\pi2\Bigr)P\{f'(X)=0\}.$$
 
-* **There are no exceptions and no condition on the tails.** The support may be bounded, a half-line or the line. The bins may partition the smallest interval that contains the support, or a larger interval.
+* **There are no exceptions, and no condition on the tails or on poles.** For bounded $f$ the proof is in this note. For unbounded $f$ it is in [unbounded-densities.md](unbounded-densities.md), refereed too. If $f\notin L^2$, the loss is $\int H^2-2\int Hf$. The support may be bounded, a half-line or the line. The bins may partition the smallest interval that contains the support, or a larger interval.
 * The uniform density has $\sigma=0$ and one Rayleigh term. A step density has several. The normal density has only the normal term.
 * If $f$ is constant on no interval, both limits are $N(0,v)$.
-* **The gap.** If also $\mathbb E|X|^\delta<\infty$ for some $\delta>0$, then
+* **The gap.** If also $f$ is bounded and $\mathbb E|X|^\delta<\infty$ for some $\delta>0$, then
 $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k ,$$
 jointly with the limit of $m^-$, and with the same $R_k$ independent of $G$. So on the scale $\sqrt n$ the number of bins is ambiguous on the flat pieces only. This has its own proof, [count-gap.md](count-gap.md), which needs less than a moment.
 * **Visible bins.** Under the same condition count only the bins that a plot shows, so that adjacent bins of equal height are one. This number is the same for all oracle histograms up to $o(\sqrt n)$, and
@@ -37,7 +37,7 @@ The proof uses only the shape of $f$, and gives this.
 
 If $f=0$ near an infinite end, it is light. "$f'(X)=0$" means that $X$ lies in an interval on which $f$ is constant. Changes of $f$ at finitely many points do not matter.
 
-**Theorem 2 implies Theorem 1.** Let $f$ be tame and bounded.
+**Theorem 2 implies Theorem 1 for bounded $f$.** Let $f$ be tame and bounded.
 
 * *Shape.* By the monotonicity theorem for o-minimal structures the line is a finite union of points and open intervals on each of which $f$ is $C^2$, and each of $f'$, $f''$ is either zero everywhere or has a constant sign. So $f$ is convex or concave on each. $\{f'=0\}$ is, up to finitely many points, the union of the finitely many intervals on which $f$ is constant.
 * *Tails.* Let $f>0$ near $+\infty$. Then $f$ is decreasing there, since it is integrable and monotone. $g(x)=xf'(x)/f(x)$ is definable, so it has a limit $L\in[-\infty,0]$. If $L>-1$, then $f(x)\ge x^{-1+\epsilon}$ far out for some $\epsilon>0$, and $f$ is not integrable. So $L\le-1$. If $L=-\infty$, then $f(x)\le x^{-3}$ far out and the end is light. If $L$ is finite, the end is regular. $\square$
@@ -61,7 +61,7 @@ This is where tameness pays twice: it rules out Cantor sets and infinitely many 
 
 **Theorem 2 covers more.** $f\propto(2+\sin x)e^{-x^2}$ on $\mathbb R$ is not tame, since $\frac{f'}f+2x=\frac{\cos x}{2+\sin x}$ has infinitely many isolated zeros. But $f$ is monotone for $|x|\ge1$ and convex for $|x|>\frac32$, so Theorem 2 applies.
 
-Weibull, Gamma and Beta densities with a pole are tame but not bounded, and the theorem does not cover them. A tame density with a pole at one end of its support is often covered by [T].
+Weibull, Gamma and Beta densities with a pole are tame but not bounded. They are covered by [unbounded-densities.md](unbounded-densities.md).
 
 ### 2.2 Generic densities
 
@@ -133,5 +133,5 @@ For $T$ cut at a density point $x_0$ of $G$, as in [A], section 7. ($x_0$ is a d
 ## 4. What is open
 
 * All of $H^1[0,1]$ with $f'\ne0$ almost everywhere. See [variance-all.md](variance-all.md), sections 10 and 12.
-* Unbounded tame densities. [unbounded-densities.md](unbounded-densities.md) has a proof of Theorem 1 without the word "bounded". It is not refereed yet. Interior poles of power or logarithmic type, and $1/(|x|\log^a(1/|x|))$ with $a>2$, were covered before by [V, Theorem 1 and Lemma 2], if the rest of the density satisfies (C) there.
+* The gap $m^+-m^-$ for unbounded tame densities, and for tails without a logarithmic moment. There are written proofs, not refereed yet: section 5 of [this report](../reviews/unbounded-densities-referee.md) for poles, and section 4 of [this one](../reviews/count-gap-heavy-tails.md) for tails.
 * Densities with $f'=0$ on a set of positive probability without intervals: the limit has another form, see [cantor-densities.md](cantor-densities.md).

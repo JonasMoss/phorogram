@@ -1,6 +1,6 @@
 # The number of bins for tame densities with poles
 
-By an AI agent. Written proof, not refereed, not in Lean.
+By an AI agent. Written proof, not in Lean. [Refereed](../reviews/unbounded-densities-referee.md) by a second agent: correct, with minor repairs. They are made here or refer to the report.
 
 This note removes the word "bounded" from Theorem 1 of [normal-limit.md](normal-limit.md) = [NL]. It uses [variance-tails.md](variance-tails.md) = [T], [variance-all.md](variance-all.md) = [A], [variance-general.md](variance-general.md) = [V] and [variance-h1.md](variance-h1.md) = [H1].
 
@@ -36,7 +36,7 @@ $$\theta(x)=\frac{|x-z|\,|f'(x)|}{f(x)} .$$
 | Beta with one or both parameters below 1 | mild | yes, [V] |
 | $\lvert x\rvert^{-1/2}$ in the middle | mild on both sides, $L=\frac12$ | yes, [V] |
 | $\log(1/\lvert x\rvert)$ in the middle, product of two independent normals | mild on both sides, $L=0$ | yes, [V] |
-| $1/(\lvert x\rvert\log^a(1/\lvert x\rvert))$ in the middle, $a>2$ | critical | yes, [V] |
+| $1/(\lvert x\rvert\log^a(1/\lvert x\rvert))$ in the middle, $a>2$ | critical | yes, [V, Theorem 1]. [V, Lemma 2] gives (C) for $a>4$ only. For $2<a\le4$ check (C) directly, as [V, section 1] does for the tail |
 | **the same with $1<a\le2$**, for example $1/(\lvert x\rvert\log^2(1/\lvert x\rvert))$ | critical on both sides | **new** (at an end of the support: [T]) |
 | **$1/(\lvert x\rvert\log(1/\lvert x\rvert)(\log\log(1/\lvert x\rvert))^2)$ in the middle** | critical on both sides | **new** |
 | **critical pole on the right of $z$, and $\lvert x\rvert^{-1/2}$, a flat interval, a jump or a zero on the left** | critical, and anything | **new** if $a\le2$ |
@@ -136,6 +136,8 @@ Let $U$ be a set as in section 3. It is bounded, or has a light infinite end as 
 | Greedy cells | $k$ bounded on $[\alpha,\beta-w]$ for fixed $n$ | true, $f$ is convex |
 | Section 7, windows, cut at $x_0$ | none, compact sets inside the $U$ | unchanged |
 | Section 14, light ends | $f\le F$ on $U$ | $\sup_Uf$, as such a $U$ is cut before a pole |
+
+*Four more uses of bounded $f$*, found by the referee: unbounded bins at the top, the cut at $x_0$, the bias written as an $L^2$ integral, and $N(y_0)$. All are harmless, see finding 2 of the [report](../reviews/unbounded-densities-referee.md).
 
 *Few observations at a mild pole.* For $w\le t\le t_0$ use Lemma 2, item 2. On the rest of $U$ $f$ is bounded below and $k$ above, so $N\ge c_fn^{2/3}$ there. So the set $T'$ of [A] is empty for this $U$.
 
@@ -274,12 +276,12 @@ All these sources are refereed notes of this project, not formalized. I relied o
 
 ## 9. Remark on the earlier notes
 
-[NL, section 4] says that poles inside the support are not covered, and [T, sections 1 and 7] says so for two-sided poles. This is true for the theorems of these notes. But [V, Theorem 1] with [V, Lemma 2] already covers interior poles of power or logarithmic type, and $1/(|x|\log^a(1/|x|))$ with $a>2$, if the rest of the density satisfies (C). [V, Lemma 5] assumes nothing outside the sloping interval, so bins across the pole are treated there. I found no error in the proofs that I used.
+[NL, section 4] says that poles inside the support are not covered, and [T, sections 1 and 7] says so for two-sided poles. This is true for the theorems of these notes. But [V, Theorem 1] with [V, Lemma 2] already covers interior poles of power or logarithmic type, and $1/(|x|\log^a(1/|x|))$ with $a>4$, if the rest of the density satisfies (C). (For $2<a\le4$ condition (C) holds too, but it has to be checked directly.) [V, Lemma 5] assumes nothing outside the sloping interval, so bins across the pole are treated there. I found no error in the proofs that I used.
 
 ## 10. What is open
 
-* **Poles where $\theta$ has no limit and is not bounded away from $1$.** For example convex $f$ whose $\theta$ oscillates between $\frac12$ and $1$, or between $0$ and $\frac12$. Such $f$ are not tame. In the first case (6.2) can fail at some scales. In the second case one needs a length $w$ for which both (ii) and $\lambda(w)\le n^{3/4}/\log n$ hold, and there may be none for some $n$.
+* **Poles where $\theta$ has no limit and is not bounded away from $1$.** *The referee has a proof for more cases, which nobody has checked: a pole side may have $\theta\le b<1$ without a limit, or be $C^1$ with $0<a\le\theta\le b$ for any $a,b$. Then only $\liminf\theta=0$ together with $\limsup\theta\ge1$ stays open. What follows is the first version.* For example convex $f$ whose $\theta$ oscillates between $\frac12$ and $1$, or between $0$ and $\frac12$. Such $f$ are not tame. In the first case (6.2) can fail at some scales. In the second case one needs a length $w$ for which both (ii) and $\lambda(w)\le n^{3/4}/\log n$ hold, and there may be none for some $n$.
 * **Infinitely many poles or changes of convexity.** Not touched.
-* **The difference $m^+-m^-$ and visible bins.** [count-gap.md](count-gap.md) assumes that $f$ is bounded, for example in its Lemma 1. I did not check whether this can be dropped. So the two statements about it after [NL, Theorem 1] are not claimed here.
+* **The difference $m^+-m^-$ and visible bins.** [count-gap.md](count-gap.md) assumes that $f$ is bounded, for example in its Lemma 1. I did not check whether this can be dropped. The referee has a proof for poles in section 5 of the [report](../reviews/unbounded-densities-referee.md). It is not refereed yet.
 * **Rates.** Nothing is claimed. At a critical pole the error in the proof contains $P(E_\Theta)$ and powers of $\log n$.
 * **All of $H^1[0,1]$ with $f'\ne0$ almost everywhere** is open as before, see [A, sections 10 and 12].
