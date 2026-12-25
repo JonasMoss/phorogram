@@ -13,3 +13,4 @@ public import TameBins.TameGap
 public import TameBins.ExhaustMain
 public import TameBins.FiniteMain
 public import TameBins.CountMain
+public import TameBins.GreedyWindow

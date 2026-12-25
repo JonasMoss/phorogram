@@ -86,3 +86,17 @@ open TameBins
 #print axioms flat_goal
 #print axioms count_law
 #print axioms tame_count_law
+
+/-! The greedy rule on a Poisson process of rate one: the law of a bin and the law of large
+numbers. -/
+
+#check @Greedy.gapLaw_size
+#check @Greedy.map_renewal
+#check @Greedy.greedy_points
+#check @Greedy.greedy_window
+#print axioms Greedy.hasSum_sparse
+#print axioms Greedy.hasSum_mul_sparse
+#print axioms Greedy.gapLaw_size
+#print axioms Greedy.map_renewal
+#print axioms Greedy.greedy_points
+#print axioms Greedy.greedy_window

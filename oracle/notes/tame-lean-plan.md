@@ -94,7 +94,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 **Stage 4.** [CT, sections 3, 5, 7] with $p=1$.
 
 * B-blocks at infinite ends and critical poles, for every $K_0$: [T, Lemma 4], [U, Lemma 4], runs without a cut.
-* The greedy rule: law of the bin size by the hitting time theorem. The identity $\sum q_k=1$ and the mean $2e^{-1/2}$.
+* The greedy rule: law of the bin size by the hitting time theorem. The identity $\sum q_k=1$ and the mean $2e^{-1/2}$. Done, in 2,479 lines (`TameBins/Greedy*.lean`), with the law of large numbers for the bins, also for windows of a Poisson sample (`gapLaw_size`, `greedy_points`, `greedy_window`). The proof is a recursion for the law of the time left and needs neither the hitting time theorem nor the tree function.
 * Best histograms are greedy between two cuts if $\lambda$ is small (Lemmas 8 and 9).
 * Concentration over cells. Here the Poisson part of `CountClt` can be used.
 * $m\sim\frac{\sqrt e}2nP(\text{far out})$. Example: $c/(x\log x(\log\log x)^2)$ has $\frac{\sqrt e}2cn/\log n$ bins.
