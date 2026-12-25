@@ -57,7 +57,7 @@ With one candidate, the best tree that does not look at the noise has 1.022, and
 | **Greedy, one bin, $f$ with bumps.** $M=1$ fails. $M\ge2$ works for typical smooth densities, $M\ge5$ for all smooth densities whose critical points are nondegenerate ([note](random-candidates-bumps.md)). | refereed |
 | **Greedy, one bin, flat stretches.** Can fail for every $M$ ([note](random-candidates-samples.md)). | refereed |
 | **Many candidates.** As $M\to\infty$ the greedy constant tends to the average over the possible cycle of plain greedy splitting ([note](random-candidates.md)). | refereed, given two drafts |
-| **Memory.** For $M$ candidates the scale is forgotten if $M\ll\sqrt{\log l}$, where $l$ is the starting length in natural units. If $M\gg\sqrt{\log l}$, greedy splitting has the cycle of plain greedy splitting, which may be trivial. For a tested middle rule the scale is then really remembered ([note](random-candidates-memory.md)). | refereed, repairs to the note pending |
+| **Memory.** For $M$ candidates the scale is forgotten if $M\ll\sqrt{\log l}$, where $l$ is the starting length in natural units. If $M\gg\sqrt{\log l}$, greedy splitting has the cycle of plain greedy splitting, which may be trivial. For a tested middle rule the scale is then really remembered ([note](random-candidates-memory.md)). | refereed |
 | **Plain greedy, linear $f$, one bin.** The rate is $n^{-2/3}$, and the constant is a continuous function of $\log_2 n$ modulo a period, perhaps constant ([note](greedy-risk.md)). | draft |
 | **Many greedy trees.** The best histogram from the pooled cuts of a slowly growing number of greedy starts has the best constant 0.220 ([note](greedy-many-general.md)). It needs no knowledge of $f$. | draft |
 | **How much the noise is worth.** For one fixed fraction the first $r$ units of information about the sample lower the loss by order $r^{2/3}$, for a menu with mirror images by order $r^{1/2}$ ([note](menu-rate.md)). | refereed, first part in Lean |
@@ -76,9 +76,9 @@ In the local model, testing is worse: the best values found are about 1.2 to 1.7
 
 | Statement | Rests on |
 |:--|:--|
-| **The string is a greedy tree** on a monotone stretch. Any threshold for stopping only prunes it ([note](raw-trees.md)). | draft |
+| **The string is a greedy tree** on a monotone stretch. Any threshold for stopping only prunes it ([note](raw-trees.md)). | refereed |
 | **The string has $C\approx0.664$** for every piecewise monotone $f\in H^1$ ([note](taut-string-limit.md)). | Lean, the number is numerical |
-| **No extra cut helps** where $f$ is monotone ([note](raw-trees.md)). | draft |
+| **No extra cut helps** where $f$ is monotone and the string has the same direction ([note](raw-trees.md)). At peaks and dips it can. | refereed |
 | **The string slope rule.** Average over $2k+1$ bins with $k\approx n^{1/6}$ to get the slope, then place new cuts. The best constant for every density in $H^1[0,1]$ ([note](string-slope.md)). | Lean |
 | **Averages over $k$ bins, local model.** The loss tends to that of the best partition as $k\to\infty$ ([note](string-pilot.md)). | refereed, then repaired |
 | **Averages over $k$ bins, samples.** The best constant, for piecewise monotone $f\in H^1$ without flat stretches and some slowly growing $k$ ([note](string-pilot-samples.md)). | refereed, then repaired |

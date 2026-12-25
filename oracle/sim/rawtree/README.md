@@ -7,6 +7,7 @@ g++ -O2 -std=c++17 trees.cpp -o trees
 ./trees cand M L replicates seed      # tested random candidates
 ./trees low M L replicates seed       # lowest of M candidates, direction known
 ./trees string mesh L replicates seed # string, its prunings, middle half, midpoint
+python check.py                       # exact tests of Theorems 1 and 1'
 python exact.py > exact.txt           # one candidate and midpoint, exact recursions
 ```
 
