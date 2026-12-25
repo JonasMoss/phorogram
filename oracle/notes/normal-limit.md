@@ -134,4 +134,4 @@ For $T$ cut at a density point $x_0$ of $G$, as in [A], section 7. ($x_0$ is a d
 
 * All of $H^1[0,1]$ with $f'\ne0$ almost everywhere. See [variance-all.md](variance-all.md), sections 10 and 12.
 * The gap $m^+-m^-$ in o-minimal structures other than the standard one, if the density is not analytic near an end or a pole where $\int\sqrt{|f'|}=\infty$.
-* Densities with $f'=0$ on a set of positive probability without intervals: the limit has another form, see [cantor-densities.md](cantor-densities.md).
+* Densities with $f'=0$ on a set of positive probability without intervals. The formula for the variance is wrong for some of them: [cantor-densities.md](cantor-densities.md) has a strictly increasing $f\in C^1[0,1]$ for which $\operatorname{Var}m/n$ tends to $v$ along one sequence and to $(1-p)v+p(2-\frac\pi2)$ along another, $p=P\{f'(X)=0\}$. The limit is normal along both.

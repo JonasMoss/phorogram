@@ -77,7 +77,7 @@ Several histograms can have the same least loss.
 > **To first order only flat parts make the number ambiguous.** Let $f$ be tame. Let $p_1,\dots,p_K$ be the probabilities of the intervals on which $f$ is constant. Then
 > $$\frac{m^+-m^-}{\sqrt n}\Rightarrow\sum_{k=1}^K\sqrt{p_k}\,R_k,\qquad R_k\text{ independent standard Rayleigh}.$$
 
-*Tame* is meant in the standard sense here: definable from $\exp$ and restricted analytic functions, in the Pfaffian closure. (In Lean: `gapLaw_tame`, for all o-minimal structures whose functions are analytic off finitely many points. Another proof on paper: [count-gap.md](count-gap.md).)
+*Tame* means a little more here: definable in an o-minimal structure whose functions of one variable are analytic off finitely many points, see [below](#what-tame-means-and-what-lean-assumes). (In Lean: `gapLaw_tame`. Another proof on paper: [count-gap.md](count-gap.md).)
 
 Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins on its two sides are occupied and have equal height. Such an edge can be left out.
 
@@ -113,6 +113,42 @@ Theorems 1 to 3 hold on $I=[0,\infty)$ and $I=\mathbb R$ too, with the same $C$ 
 * **Threshold.** Theorem 3 holds if $f$ is monotone far out. (`line_threshold_iff`, `half_threshold_iff`)
 
 Weaker than on $[0,1]$: convergence in mean or in probability. For tame densities the number and the contents converge almost surely here too, see 1. The count is proved for the oracle only, not for the rule. Details are in [three-intervals.md](three-intervals.md).
+
+## What tame means, and what Lean assumes
+
+A family of subsets of $\mathbb R,\mathbb R^2,\dots$ that contains the graphs of $+$, $\times$ and the order, and is closed under "and", "or", "not" and "there is", is *o-minimal* if each of its sets in $\mathbb R$ is a finite union of points and intervals. $f$ is *definable* if its graph is in the family.
+
+| Statement for tame $f$ | Asked of the o-minimal structure |
+|---|---|
+| Count and Borel law if $I(f)<\infty$, normal limit | nothing more |
+| Law $\pi^{(p)}$ of the contents, one formula for the count | $\exp$ is definable |
+| The gap $m^+-m^-$ | definable functions of one variable are analytic off finitely many points |
+
+**Three layers in Lean.**
+
+1. *The limit theorems* are about explicit classes: finitely many pieces on which $f$ is zero, constant, or positive, strictly monotone and convex or concave, and a few limits at the ends and poles (`Shape`, `LogShape`, `GapEnds`). No logic occurs in them.
+2. *Definable densities are in these classes* (`tame_shape`, `tame_logShape`, `tame_gapEnds`). This is proved for every first-order structure on $\mathbb R$ in the sense of Mathlib that satisfies the definition `OMinimal`.
+3. *That a given structure is o-minimal* is **not** proved in Lean. It is a hypothesis of every `tame_` theorem, and so are the extra conditions in the table.
+
+So Lean alone does not show that layer 2 is about anything. That is classical, and here it is only cited: the real field (Tarski), with $\exp$ (Wilkie), with $\exp$ and restricted analytic functions (van den Dries and Miller), and its Pfaffian closure, which contains antiderivatives ([Speissegger](https://arxiv.org/abs/math/9710220)). For the last two the condition on analytic functions is analytic cell decomposition (van den Dries and Miller, Lion and Speissegger). Not all of these papers were opened, see [this report](../reviews/count-gap-tame-referee.md), section 4.6 and its sources.
+
+**The named densities do not need any of this.** The normal, Cauchy, exponential, Gamma, Beta, uniform and two-step densities and the ones with tails or poles like $1/(x\log^sx)$ are shown to be in the classes directly (`normal_inClass`, `cauchy_inClass`, `gamma_inClass`, `beta_inClass` and others).
+
+*One structure at a time.* Two densities can be tame in different structures while no structure contains both. The constants are the same for all structures, but the theorems do not cover a mixture of two such densities. *Not all o-minimal structures have analytic functions* in the sense of the last row (Rolin, Speissegger and Wilkie). There the gap theorem still holds if $\sqrt{|f'|}$ is integrable at each end and pole.
+
+## Where the theorems stop
+
+What goes wrong if $f$ is not tame. Each density here is constant on no interval, except where $f=0$ in the third row.
+
+| Theorem | Density | What happens | Status |
+|---|---|---|---|
+| Normal limit, with variance $v\,P\{f'(X)\ne0\}$ | strictly increasing, $C^1$ on $[0,1]$, close to $1$, with $f'=0$ on a **fat Cantor set** of probability $p$ as close to $1$ as we like | $\operatorname{Var}m/n$ tends to $v$ along one sequence of $n$, and to $(1-p)v+p(2-\frac\pi2)$ along another. The theorem would say $(1-p)v$, and neither is | paper, refereed: [cantor-densities.md](cantor-densities.md) |
+| Gap $o(\sqrt n)$ without flat parts | $C^\infty$ on $[0,1]$, close to $1$, and $f=1$ on a **fat Cantor set** | $m^+-m^-\ge k\sqrt{n_k}$ with probability tending to one along some $n_k$ | paper, checked: [free-cuts.md](free-cuts.md), Theorem 8 |
+| the same | $f\le3$ on $[0,1]$, $f=1$ outside countably many small notches | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean, `exists_density_large_gap` |
+| Some rate for the count | smooth, symmetric and decreasing on $\mathbb R$, chosen after a given sequence $r_n=o(n)$ | $m^-/r_n\to\infty$ in probability | Lean, `no_sublinear_rate` |
+
+* **In the first row the limit is still normal.** Only the constant is wrong. If $v\ne2-\frac\pi2\approx0.429$, the variance has no limit at all. This is likely, since simulations give $v\approx0.375$, but not proved. Whether some $f\in H^1[0,1]$ that is constant on no interval has a limit that is not normal, is open.
+* **Theorems 1 to 3 on $[0,1]$ have no such counterexample.** They hold for every density in $H^1[0,1]$, Cantor sets or not. The mean is of order $n^{2/3}$, and what a Cantor set does to the count is of smaller order.
 
 ## What is missing
 
