@@ -72,7 +72,7 @@ def num (Ξ I : Set ℝ) : ℕ := (Ξ ∩ I).ncard
 /-- A good block (G1 to G4). -/
 structure Good (Ξ : Set ℝ) (B M T K : ℕ) (μ₀ : ℝ) (j : ℕ) : Prop where
   gap : ∃ i < M, num Ξ (Ioo (j * T + i * (B + 3)) (j * T + i * (B + 3) + (B + 3))) = 0 ∧
-    ∀ a, 0 ≤ a → a ≤ j * T + i * (B + 3) →
+    ∀ a : ℝ, 0 ≤ a → a ≤ j * T + i * (B + 3) →
       (num Ξ (Icc a (j * T + i * (B + 3))) : ℝ) ≤ 3 / 2 * (j * T + i * (B + 3) - a) + B
   some₁ : 1 ≤ num Ξ (Ico (j * T + T / 4) (j * T + T / 2))
   some₂ : 1 ≤ num Ξ (Ico (j * T + T / 2) (j * T + 3 * T / 4))

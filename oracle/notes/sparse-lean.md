@@ -1,6 +1,6 @@
 # The sparse law, a proof for Lean
 
-By an AI agent. Sections 1, 4, 5 and 6 are [refereed](../reviews/sparse-lean-referee-b.md), with five small repairs that are in this text. The report on section 3 is not there yet. Nothing here is in Lean unless it says so. The statements of the parts are in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean).
+By an AI agent. Refereed: [sections 1 to 3](../reviews/sparse-lean-referee-a.md) and [sections 1, 4, 5 and 6](../reviews/sparse-lean-referee-b.md). The small repairs are in this text. Nothing here is in Lean unless it says so. The statements of the parts are in [SparseInterface.lean](../lean/TameBins/SparseInterface.lean).
 
 This is a proof of `SparseLaw` in [Goals.lean](../lean/TameBins/Goals.lean), with the definitions of [Defs.lean](../lean/TameBins/Defs.lean). It is shorter than sections 3, 5 and 7 of [contents-tame.md](contents-tame.md) = [CT], because the claim is only in probability. It does not use [variance-tails.md](variance-tails.md) = [T] or [unbounded-densities.md](unbounded-densities.md) = [U].
 
@@ -215,7 +215,7 @@ $$
 **Lemma D4 (both rules in a window).** Assume (H). Let (G3) hold at $b=jT$, and let $b+2T\le(1-\epsilon)Y$.
 
 1. Let $a\ge r_0$ be a knot of $P$ in $D$, and let $V(w)\in[b,b+2T]$, $w>a$, $1\le N[a,w)\le2A-\mu(1+A)$ with $A=V(w)-V(a)$. Then the first occupied bin $[l,r)$ of $P$ with $l\ge a$ has $V(r)<V(w)+\nu$.
-2. Let $[l,r)$ be an occupied bin of $P$ with $V(l)\ge b$, $l\ge r_0$. Let there be a $\xi\in\Xi$ with $V(r)+\nu\le\xi\le b+2T$. Then $N[l,r)<2(V(r)-V(l))+2\nu$.
+2. Let $b>0$, and let $[l,r)$ be an occupied bin of $P$ with $V(l)\ge b$, $l\ge r_0$. Let there be a $\xi\in\Xi$ with $V(r)+\nu\le\xi\le b+2T$. Then $N[l,r)<2(V(r)-V(l))+2\nu$.
 
 *Proof.* 1. Suppose $V(r)\ge V(w)+\nu$, and use Lemma D2.
 
@@ -244,7 +244,7 @@ Say that $P$ is *aligned* at $s\in(0,Y)$ with error $\theta$, if $P$ has a knot 
 $$
 2A-\mu(1+A)\ge\tfrac74A-\tfrac14\ge\tfrac32(x-V(a))+\tfrac74B-\tfrac14\ge c .
 $$
-By Lemma D4(1) the first occupied bin $[l,a')$ with $l\ge a$ has $V(a')<x+B+\nu$. An observation in $[a,w)$ is in $[a,p]$. The bin that contains it starts at $a$, in both cases. So this is the first occupied bin, and $a'>p$. So $V(a')$ is in the gap.
+(If $a=r_0$, an observation exactly at $r_0$ is in $[a,w)$ and not in $\Xi$, so $c$ can be larger by one. Then $V(a)=0$, and $x\ge jT\ge\epsilon Y>0$ gives $x\ge T\ge16$. So $2A-\mu(1+A)\ge\frac74(x+B)-\frac14\ge\frac32x+B+1\ge c$.) By Lemma D4(1) the first occupied bin $[l,a')$ with $l\ge a$ has $V(a')<x+B+\nu$. An observation in $[a,w)$ is in $[a,p]$. The bin that contains it starts at $a$, in both cases. So this is the first occupied bin, and $a'>p$. So $V(a')$ is in the gap.
 
 *If $c=0$* put $a'=a$.
 
@@ -254,7 +254,7 @@ In both cases $a'$ is a knot, $V(a')\le x+B+\nu$, and no observation lies in $[a
 
 ### One greedy step
 
-**Lemma D6.** Assume (H), $jT\ge\epsilon Y$, $(j+2)T\le(1-\epsilon)Y$, and let blocks $j$ and $j+1$ be good. Let $s$ be a greedy point with $\tau_j\le s<\tau_{j+1}$, and `IsBin Ξ s t c`. Let $P$ be aligned at $s$ with error $\theta$, $\theta+3\nu\le\mu_0$. Then the first occupied bin of $P$ after the knot of the alignment contains exactly the observations with $V(X_i)\in(s,t]$, and $P$ is aligned at $t$ with error $\theta+2\nu$.
+**Lemma D6.** Assume (H), $jT\ge\epsilon Y$, $(j+2)T\le(1-\epsilon)Y$, and let blocks $j$ and $j+1$ be good. Let $s$ be a greedy point with $\tau_j\le s<\tau_{j+1}$, and `IsBin Ξ s t c`. Let $P$ be aligned at $s$ with error $\theta$, $\theta+3\nu\le\mu_0$. Then the first occupied bin of $P$ after the knot of the alignment contains exactly the observations with $V(X_i)\in(s,t]$, and $P$ is aligned at $t$ with error $\theta+2\nu$, by the right end of this bin.
 
 *Proof.* Let $b=jT$. By Lemma D5(2) $\tau_{j+1}$ is a greedy point. So $t\le\tau_{j+1}<b+\frac{3T}2$. By (G2) for block $j+1$ there is a $\xi''\in\Xi$ with $b+\frac{3T}2\le\xi''<b+\frac{7T}4$. By (G4) $\xi''>\tau_{j+1}+\mu_0\ge t+\theta+3\nu$.
 
@@ -276,14 +276,14 @@ Let $\mathcal J=\{j\ge0:\ jT\ge\epsilon Y,\ (j+3)T\le(1-\epsilon)Y\}$.
 
 **Lemma D7.** Assume (H), $j\in\mathcal J$, and blocks $j$ and $j+1$ good. The occupied bins of $P$ whose last observation has $V\in(\tau_j,\tau_{j+1}]$ contain the same sets of observations as the greedy bins whose last point is in $(\tau_j,\tau_{j+1}]$.
 
-*Proof.* Start at $\tau_j$ with $\theta=2\nu$ (Lemma D5) and use Lemma D6 again and again, until the greedy bins reach $\tau_{j+1}$. This takes at most $\#[b,b+2T]\le K+4T=K_1$ steps, since each greedy bin has a point. Before the step number $i\le K_1$ the error is $2\nu i$, and $2\nu K_1+3\nu\le\mu_0$. $\square$
+*Proof.* Start at $\tau_j$ with $\theta=2\nu$ (Lemma D5) and use Lemma D6 again and again, until the greedy bins reach $\tau_{j+1}$. This takes at most $\#[b,b+2T]\le K+4T=K_1$ steps, since each greedy bin has a point. Before the step number $i\le K_1$ the error is $2\nu i$, and $2\nu K_1+3\nu\le\mu_0$. No other occupied bin of $P$ has its last observation in $(\tau_j,\tau_{j+1}]$, since knots are not inside bins. $\square$
 
 **Lemma D8 (count).** Assume (H). Call block $j$ *calm*, if $j-1,j\in\mathcal J$ and blocks $j-1,j,j+1$ are good. Let $T_1=(1-\epsilon)Y$, and let $\mathcal G$ be the list with `Upto Ξ T₁ 𝒢`. Let $g_k$ be `sizeCount 𝒢 k`. Let $P_k$ be the number of bins of $P$ with $k$ observations whose last observation lies in $R$. Then
 $$
 \sum_{k\ge1}|P_k-g_k|\le2\,\#\{\xi\in\Xi:\ \xi\text{ is not in a calm block}\}.
 $$
 
-*Proof.* A point $\xi$ of the calm block $j$ lies in $(\tau_{j-1},\tau_j]$ or in $(\tau_j,\tau_{j+1}]$. By Lemma D7 a bin of $P$ with last observation $\xi$ has the same observations as a greedy bin with last point $\xi$, and conversely. Such a greedy bin ends at $\tau_{j+1}\le T_1$ or before. So the two families differ only in bins whose last observation is not in a calm block. Different bins of one family have different last observations. $\square$
+*Proof.* A point $\xi$ of the calm block $j$ lies in $(\tau_{j-1},\tau_j]$ or in $(\tau_j,\tau_{j+1}]$. By Lemma D7 a bin of $P$ with last observation $\xi$ has the same observations as a greedy bin with last point $\xi$, and conversely. By Lemma D5(2) such a greedy bin lies between $\tau_{j-1}$ and $\tau_{j+1}\le T_1$. So a greedy bin that ends after $T_1$ has no last point in a calm block. So the two families differ only in bins whose last observation is not in a calm block. Different bins of one family have different last observations. $\square$
 
 **Interface of this section (Theorem D).** *For every far frame, every sample with different values $V(X_i)$ in $R$, and constants with the inequalities of section 1, if (3.1), (3.2) and (3.3) hold, then there is a $\tau>0$ such that every $\tau$-near fit satisfies the inequality of Lemma D8.*
 
