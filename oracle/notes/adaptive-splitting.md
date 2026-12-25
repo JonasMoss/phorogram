@@ -10,8 +10,8 @@ A histogram is built by splitting: start with one bin, cut it or stop, and go on
 2. **If $f$ is known, greedy splitting is nearly good enough.** Its constant is about 0.29. Its one weakness is that it can stop too early, in a large bin where no single cut helps.
 3. **If only the data are known, the natural greedy tree is the taut string,** at least between the peaks and dips. Cut where the data are furthest below the chord, until nothing is below. The constant is 0.664, three times the best.
 4. **The factor three cannot be won back by more cuts.** Where $f$ is monotone, no cut inside a bin of the string lowers the loss, even with knowledge of $f$. The string cuts where the noise is extreme. The best cuts are where the noise has nearly the same level.
-5. **The data do contain what is needed.** Average the slope of the string over $k$ of its own bins, forget its cuts, and fit the best histogram to the result. For a slowly growing $k$ this has the best constant, 0.22.
-6. **So finding the cuts is not the hard part. Knowing the slope of $f$ is,** and that takes an average over many bins. For the samples we tried, a kernel estimate does this averaging as well or better in nearly all cases.
+5. **The data do contain what is needed.** Average the slope of the string over $k$ of its own bins, forget its cuts, and fit the best histogram to the result. For a slowly growing $k$ this has the best constant, 0.22. A rule of this kind with an explicit $k$ is verified in [Lean](../lean/StringSlope.lean).
+6. **So finding the cuts is not the hard part. Knowing the slope of $f$ is,** and that takes an average over many bins. For the samples we tried, a kernel estimate does this averaging as well or better than the string alone in nearly all cases.
 
 | Procedure | sees | $C$ |
 |:--|:--|--:|
@@ -57,7 +57,7 @@ With one candidate, the best tree that does not look at the noise has 1.022, and
 | **Greedy, one bin, $f$ with bumps.** $M=1$ fails. $M\ge2$ works for typical smooth densities, $M\ge5$ for all smooth densities whose critical points are nondegenerate ([note](random-candidates-bumps.md)). | refereed |
 | **Greedy, one bin, flat stretches.** Can fail for every $M$ ([note](random-candidates-samples.md)). | refereed |
 | **Many candidates.** As $M\to\infty$ the greedy constant tends to the average over the possible cycle of plain greedy splitting ([note](random-candidates.md)). | refereed, given two drafts |
-| **Memory.** The scale is forgotten if $M\ll\sqrt{\log l}$ and remembered if $M\gg\sqrt{\log l}$, where $l$ is the starting length in natural units ([note](random-candidates-memory.md)). | draft |
+| **Memory.** For $M$ candidates the scale is forgotten if $M\ll\sqrt{\log l}$, where $l$ is the starting length in natural units. If $M\gg\sqrt{\log l}$, greedy splitting has the cycle of plain greedy splitting, which may be trivial. For a tested middle rule the scale is then really remembered ([note](random-candidates-memory.md)). | refereed, repairs to the note pending |
 | **Plain greedy, linear $f$, one bin.** The rate is $n^{-2/3}$, and the constant is a continuous function of $\log_2 n$ modulo a period, perhaps constant ([note](greedy-risk.md)). | draft |
 | **Many greedy trees.** The best histogram from the pooled cuts of a slowly growing number of greedy starts has the best constant 0.220 ([note](greedy-many-general.md)). It needs no knowledge of $f$. | draft |
 | **How much the noise is worth.** For one fixed fraction the first $r$ units of information about the sample lower the loss by order $r^{2/3}$, for a menu with mirror images by order $r^{1/2}$ ([note](menu-rate.md)). | refereed, first part in Lean |
@@ -79,6 +79,7 @@ In the local model, testing is worse: the best values found are about 1.2 to 1.7
 | **The string is a greedy tree** on a monotone stretch. Any threshold for stopping only prunes it ([note](raw-trees.md)). | draft |
 | **The string has $C\approx0.664$** for every piecewise monotone $f\in H^1$ ([note](taut-string-limit.md)). | Lean, the number is numerical |
 | **No extra cut helps** where $f$ is monotone ([note](raw-trees.md)). | draft |
+| **The string slope rule.** Average over $2k+1$ bins with $k\approx n^{1/6}$ to get the slope, then place new cuts. The best constant for every density in $H^1[0,1]$ ([note](string-slope.md)). | Lean |
 | **Averages over $k$ bins, local model.** The loss tends to that of the best partition as $k\to\infty$ ([note](string-pilot.md)). | refereed, then repaired |
 | **Averages over $k$ bins, samples.** The best constant, for piecewise monotone $f\in H^1$ without flat stretches and some slowly growing $k$ ([note](string-pilot-samples.md)). | refereed, then repaired |
 | **Smoothing the string** with a kernel is about the same as smoothing the data ([note](string-pilot.md)). | simulation, heuristic |
@@ -88,8 +89,10 @@ What this looks like for real sample sizes, at $n=10^5$:
 
 | | one peak | two peaks | uneven peaks |
 |:--|--:|--:|--:|
-| taut string | 0.76 | 0.88 | 0.83 |
-| average over $k$ bins, $k$ by the shortcut | 0.36 | 0.43 | 0.48 |
+| taut string, tube $n^{-1/2}$ | 0.76 | 0.88 | 0.83 |
+| average over $k$ bins, $k$ by the shortcut, tube $\frac12n^{-1/2}$ | 0.34 | 0.38 | 0.40 |
+| string slope rule | 0.35 | 0.38 | 0.42 |
+| mean of the string slope and a cosine slope | 0.32 | 0.33 | 0.36 |
 | kernel estimate, then best fit | 0.31 | 0.33 | 0.37 |
 | best partition on the grid | 0.27 | 0.28 | 0.30 |
 
@@ -101,5 +104,5 @@ What this looks like for real sample sizes, at $n=10^5$:
 * Is the constant of plain greedy splitting really constant? What happens from one bin for densities that are not linear?
 * $M$ growing with $n$, for samples, and the conditions that $M=2,3,4$ need for densities with bumps.
 * Why does the shortcut for $k$ work, and does its $k$ tend to infinity?
-* A way to average that adapts to the place, without a width, and that is as good as a kernel at $n\le10^5$. The choice of $k$ is no longer what limits the present one.
+* A way to average that uses only the string and is as good as a kernel at $n\le10^5$. The width of the tube matters more than the choice of $k$ ([note](string-pilot-k.md)).
 * Flat stretches, for averages over bins of the string.

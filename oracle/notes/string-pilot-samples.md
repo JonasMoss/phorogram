@@ -4,6 +4,8 @@
 
 [string-pilot.md](string-pilot.md) averages the slope of the string over $k$ of its own bins and fits a histogram to the result. In the local model the loss tends to the oracle's as $k\to\infty$. Here is the same for samples. No mixing is used.
 
+**This is not the first such result here, and not the strongest.** [string-slope.md](string-slope.md) has a rule from the same idea: average the string over $2k+1$ of its own bins, and use the result to place new cuts. Its theorem is verified in Lean, holds for every density in $H^1[0,1]$ including flat stretches, and gives $k$ explicitly, for example $n^{1/6}$ rounded. This note was written without knowledge of it. The bound on the number of short bins in section 4 also has a counterpart there (Lemma 1). What is different here: the average gives a density instead of a slope, the slope comes from the string alone without a second look at the sample, and there is no cap on the bins and no added standard error. The two are compared in [string-pilot-k.md](string-pilot-k.md).
+
 ## 1. The theorem
 
 $f\in H^1[0,1]$ is a piecewise monotone density with $f'\ne0$ almost everywhere. The tube has $n^{2/3}\varepsilon_n\to\infty$ and $\varepsilon_n=O(n^{-1/2})$. $S$ is the string and $s=S'$. Write $\delta=n^{-1/3}$ and $\Gamma=F_n-F$. (In taut-string-limit.md the letter $\delta$ is a fixed radius. Here that radius is $\delta_0$.)

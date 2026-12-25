@@ -24,6 +24,8 @@ Runs stop at the peaks and dips of the string. Loss of the final histogram, scal
 1. **The shortcut works.** It is within about $0.015$ of the best fixed $k$ in all nine cases. (The best fixed $k$ is from [chords.csv](../sim/stringpilot/chords.csv), same samples.) We have no proof that it does so in general, or that its $k$ tends to infinity.
 2. **Ten-fold cross-validation finds the pilot with the smallest error, and that is the wrong target.** It picks smaller $k$ and is close to the row for the smallest pilot error. For $n\ge10^4$ and the two densities with two peaks, that row is itself worse than the shortcut.
 
+*These numbers are for the tube $n^{-1/2}$. A narrower one is better, see the last section.*
+
 ## Why the pilot error is the wrong target
 
 Two peaks, $n=10^5$, 50 samples. "Near turns" is within $0.05$ of a peak, a dip or an end. Code: [zones.cpp](../sim/stringpilot/zones.cpp).
@@ -66,3 +68,21 @@ Two repairs of cross-validation, on the same samples. Code: [score.cpp](../sim/s
 ## Against the kernel
 
 The kernel with cross-validated width is better in nearly all of the nine cases. A fourth density in `choose.csv` has one wide peak and a very narrow one, with a ratio of 12 between their widths. A single width should suffer there. The string with the shortcut has 0.67, 0.58, 0.64 and the kernel 0.71, 0.58, 0.58. So the string is slightly ahead only at $n=10^3$. For $n\ge10^4$ this comparison is not reliable: the kernel takes the smallest width allowed, and the grid for the cuts is coarse for the narrow peak.
+
+## Against the string slope rule
+
+[string-slope.md](string-slope.md) has an earlier rule with a Lean theorem. It takes a least squares slope of the sample over $2k+1$ bins of the string, $k=\operatorname{round}(n^{1/6})$, adds one standard error, and minimizes the loss that this slope predicts, with bins of at most $n^{-1/3}$. Its tube is $\frac12n^{-1/2}$. A fit to a pilot $g$ depends on $g$ only through $g'$, so both rules do the same thing with a different estimate of $f'$. Same samples, code [versus.cpp](../sim/stringpilot/versus.cpp), results [versus.csv](../sim/stringpilot/versus.csv), for $n=10^3,10^4,10^5$:
+
+| | one peak | two peaks | uneven peaks |
+|---|---|---|---|
+| Averages, $k$ by the shortcut, tube $n^{-1/2}$ | 0.36, 0.35, 0.36 | 0.62, 0.47, 0.43 | 0.69, 0.49, 0.48 |
+| **Averages, $k$ by the shortcut, tube $\frac12n^{-1/2}$** | 0.37, 0.33, 0.34 | 0.45, 0.39, 0.38 | 0.50, 0.41, 0.40 |
+| String slope rule | 0.39, 0.36, 0.35 | 0.42, 0.41, 0.38 | 1.05, 0.48, 0.42 |
+| **String slope and cosine slope, mean of the two** | 0.29, 0.29, 0.32 | 0.31, 0.32, 0.33 | 0.75, 0.35, 0.36 |
+| Kernel, leave-one-out | 0.35, 0.30, 0.31 | 0.37, 0.32, 0.33 | 0.49, 0.39, 0.37 |
+| Oracle on the grid | 0.19, 0.23, 0.27 | 0.22, 0.25, 0.28 | 0.25, 0.26, 0.30 |
+
+* **The tube matters more than the choice of $k$.** Half the radius improves the averages in eight of the nine cases, for the uneven peaks at $n=10^3$ from 0.69 to 0.50. The radius $\frac12$ was taken from the earlier rule and not tuned here. All other tables in this note and in string-pilot.md use the wider tube.
+* With the same tube the averages are about as good as the string slope rule, and much better for the uneven peaks at $n=10^3$, where a fixed $k$ is too large. At $n=10^5$ the differences are at most $0.02$.
+* The mean with a cosine slope, which is also in Lean (`mix_program`, in probability), is the best rule from the string in eight of the nine cases, and about as good as the kernel for $n\ge10^4$.
+
