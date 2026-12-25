@@ -36,3 +36,5 @@ public import TameBins.ZoneVar
 public import TameBins.ZoneComp
 public import TameBins.LongMain
 public import TameBins.ArmThin
+public import TameBins.FlatTheorem
+public import TameBins.RestAll

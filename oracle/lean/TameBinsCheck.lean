@@ -219,3 +219,7 @@ numbers. -/
 #print axioms Zone.armThin
 #print axioms Zone.zoneCompare
 #print axioms Zone.armSmall_of_parts
+#check (FlatPiece.flat_compare : Rest.FlatCompare)
+#check (Rest.normalLimit_of_armSmall : Rest.ArmSmall → NormalLimit)
+#print axioms FlatPiece.flat_compare
+#print axioms Rest.normalLimit_of_armSmall
