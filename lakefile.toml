@@ -271,3 +271,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "CantorBins"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GridPilot"
+srcDir = "oracle/lean"
