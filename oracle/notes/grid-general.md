@@ -384,6 +384,8 @@ Conjecture: $m_G^\pm\sim c_*\,n^{4/15}G^{1/5}\int(f'^2/f)^{4/15}$, with $\psi(\t
 $$\sum_i\frac{(t_{i+1}-t_i)^3}{12}+\frac{(z_{i+1}-z_i)^2}{t_{i+1}-t_i}.$$
 In the local time variable $\ell$ this is stationary: $(\ell_i,z_i)$ is a Poisson process with intensity one in the plane, and $t=\tau(\ell)$ is an independent stable subordinator of index $\frac12$. $c_*$ is, up to normalization, the number of knots of an optimal chain per unit of $\ell$.
 
+*Correction.* As defined here $e(\beta)$ is infinite, and item 1 fails: only differences $e(\beta)-e(0)$ can have a meaning. See [ratio-one.md](ratio-one.md), Theorem 4 and section 2, for a corrected reduction.
+
 *Reduction.* Let $e(\beta)$ be the least mean cost per unit of $\ell$ when each knot costs $\beta$ more. It is a concave function near $\beta=0$, and the number of knots of optimal chains is squeezed between its one-sided derivatives at $0$. So the constant exists if
 1. *(energies converge)* the least value of $nL+\beta w^3m$, minus the cost of the coarse problem, converges after scaling to $e(\beta)$ for $\beta$ near $0$, both for the lattice problem as $\theta\to0$ and for the sample,
 2. *(one lemma on the limit problem)* **$e$ is differentiable at $\beta=0$.**

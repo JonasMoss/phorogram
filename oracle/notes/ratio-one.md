@@ -1,6 +1,6 @@
 # Ratio one for the pilot on fine grids
 
-**Status.** Written by an AI agent. Nobody has refereed it, no human has read it, and nothing here is in Lean.
+**Status.** Written by an AI agent and refereed by another ([report](../reviews/ratio-one-referee.md)), who found Theorems 1, 3, 4 and Corollary 2 correct. The repairs of the remarks were not reread. No human has read it, and nothing here is in Lean.
 **Proved on paper:** Theorem 1 (if the slope error of the pilot is smaller than a fixed power of $T/G$, then the pilot has the oracle's cuts up to a vanishing share, so the ratio of the counts tends to one), its Corollary 2 for kernel pilots on grids $n^{1/3}\ll G\le n^{1/3+c_0}$, Theorem 3 (the reduction in a corrected form), and Theorem 4 (the limit problem has infinite cost per unit length, so $e$ in the notes is not defined).
 **Not proved:** the differentiability lemma, the limit of $m_f/(n^{4/15}G^{1/5})$, and ratio one on the whole range $n^{1/3}\ll G\ll n^{3/4}$ or for every pilot with (S). The power in Theorem 1 and the $c_0$ are not computed.
 **Simulated:** section 6. The numbers support differentiability.
@@ -17,7 +17,7 @@ for **all** $g$ with $\operatorname{Var}_{[0,1]}(g-f)\le\delta_n(\lambda\log n)^
 
 How $g$ depends on the sample does not matter. For absolutely continuous $e$ the variation is $\int|e'|$.
 
-**Corollary 2 (kernel pilots).** Let also $f'\in C^\alpha$, $\alpha>0$, and let $g$ be the reflected Gaussian kernel estimate with $b=n^{-1/5}$, or any deterministic $b$ with $b\le n^{-s}$, $nb^3\ge n^s$ for some $s>0$. There is $c_0>0$ such that $m_g/m_f\to1$ in probability, with the same cuts up to $o(T)$, for every $G$ with $T\ll G\le n^{1/3+c_0}$.
+**Corollary 2 (kernel pilots).** Let also $f'\in C^\alpha$, $\alpha>0$, and let $g$ be the reflected Gaussian kernel estimate with $b=n^{-1/5}$, or any deterministic $b$ with $b\le n^{-s}$, $nb^3\ge n^s$ for some $s>0$. There is $c_0>0$, depending on $f$, $\alpha$ and $s$, such that $m_g/m_f\to1$ in probability, with the same cuts up to $o(T)$, for every $G$ with $T\ll G\le n^{1/3+c_0}$.
 *Proof.* The bias of $e'$ is at most $Cb^\alpha$ away from the ends and has integral at most $Cb$ near them. The noise has $\mathbb E\int|\xi|\le C(nb^3)^{-1/2}$. So $\operatorname{Var}(e)\le n^{-s'}$ with probability tending to one, and $(\lambda\log n)^{-A}\gg n^{-s'}$ if $\lambda\le n^{c_0}$ with $c_0A<s'$. $\square$
 
 This answers the question of GP, section 5, on a range of grids that is a power of $n$ wider than $G\asymp T$. GP, Theorem 1(c), has some unspecified $\Lambda_n\to\infty$ in place of $n^{c_0}$. **I do not know whether $c_0\ge\frac1{12}$, which the grid $n^{5/12}$ of the paper would need.** Section 6 suggests that the true condition for equal cuts is $nb^3\gg G/T$, that is $A=\frac12$ without logarithm.
@@ -26,7 +26,7 @@ This answers the question of GP, section 5, on a range of grids that is a power 
 * *(a)* $\ |k^g_0-k^f_0|\le(k^f_{-h}-k^f_h)+\frac{2\epsilon}h$ for $0<h\le b$,
 * *(b)* $\ \int_{-b+h}^{b-h}|k^g_\beta-k^f_\beta|\,d\beta\le2hM+\frac{4\epsilon b}h$, so for $h=(2\epsilon b/M)^{1/2}\le b$ it is at most $4(2\epsilon bM)^{1/2}$.
 
-So the ratio at price zero tends to one if (i) $\epsilon\to0$ and (ii) **the oracle alone** has $\lim_{h\to0}\limsup_n\Pr(k_{-h}^f-k_h^f>\eta)=0$ for all $\eta>0$. No limit of $D^f$ is needed. By (b), (i) alone gives ratio one in $L^1$ for a price that is random and uniform in $[-b,b]$ (in units $w^3$), and conversely.
+So the ratio at price zero tends to one if (i) $\epsilon\to0$ and (ii) **the oracle alone** has $\lim_{h\to0}\limsup_n\Pr(k_{-h}^f-k_h^f>\eta)=0$ for all $\eta>0$. No limit of $D^f$ is needed. By (b), (i) alone gives $k^g_\beta-k^f_\beta\to0$ in $L^1$ for a price that is random and uniform in $[-b,b]$ (in units $w^3$), if $M$ is bounded in probability, that is, if $k^q_{-b}$ is tight. For the ratio one also needs $k^f_b$ bounded below. The converse needs neither. (GL and GP bound the counts at price zero only. For small $b$ their proofs should extend. This is not written out.)
 
 **Theorem 4 (the limit problem has infinite mean cost).** Let $H_L$ be the least cost of a chain over $0<\ell<L$ in the limit problem of section 2, starting at $z=0$, *after* subtracting $\Delta^3/12$ for every jump $\Delta$ of $\tau$. There is an absolute $c>0$ with $\Pr(H_L\ge c\,L\log L)\to1$. Without the subtraction the mean is infinite already for $L=1$.
 
@@ -42,8 +42,8 @@ $\Pi$ is a Poisson process with intensity one on $(0,\infty)\times\mathbb R$, wi
 1. *$e$ is $+\infty$*, by Theorem 4. Only differences can have a meaning. Let $D_L(\beta)=\mathbb E[E_L(\beta)-E_L(0)]$, where the same jumps are subtracted from both terms, and let $N_L(\beta)$ be the number of knots. The right lemma is
 $$\textbf{(D)}\qquad\lim_{h\to0}\ \limsup_{L\to\infty}\ \tfrac1L\,\mathbb E\{N_L(-h)-N_L(h)\}=0 ,$$
    and for a constant $c_*$ also **(E)**: $D_L(\beta)/L$ converges for $\beta$ near $0$. (E) does not follow from subadditivity, since a difference of two subadditive quantities is not subadditive. Given (E) with limit $\bar e$, (D) is differentiability of $\bar e$ at $0$.
-2. *Item 1 of GG, 5.5, is false as stated.* It says that the least cost minus the cost of the coarse problem converges after division by $Jw^3$. By [many-knots-rate.md](many-knots-rate.md) $n\,\mathbb E(L_G-L_*)\asymp T\lambda^{-1/2}=Tw^{5/4}$, while $Jw^3=T/\lambda=Tw^{5/2}$. So the quotient tends to infinity like $\lambda^{1/2}$. (FG, section 4, notes these two orders.) The version with differences in GP is not affected.
-3. *Item 1 is not a statement "about minimal costs only".* The common part $Tw^{5/4}$ must cancel to relative precision $o(w^{5/4})$. Gluing of upper and lower bounds does not give this. By Theorem 3(b) equality of the differences for $f$ and $g$ is equivalent to equality of the counts in $L^1$ over the prices. So it is as deep as the question itself.
+2. *Item 1 of GG, 5.5, is false as stated.* It says that the least cost minus the cost of the coarse problem converges after division by $Jw^3$. By [many-knots-rate.md](many-knots-rate.md) $n\,\mathbb E(L_G-L_*)\asymp T\lambda^{-1/2}=Tw^{5/4}$, while $Jw^3=T/\lambda=Tw^{5/2}$. So the mean of the quotient tends to infinity like $\lambda^{1/2}$. (FG, section 4, notes these two orders.) The version with differences in GP is not affected.
+3. *Item 1 is not a statement "about minimal costs only".* The common part $Tw^{5/4}$ must cancel to relative precision $o(w^{5/4})$. Gluing of upper and lower bounds does not give this. By Theorem 3(b) equality of the differences for $f$ and $g$ is equivalent to equality of the counts in $L^1$ over the prices, as long as the counts are bounded there. So it is as deep as the question itself.
 
 The last step of the reduction is right: with $e$ replaced by $\bar e$, $E(\beta)\le E(0)+\beta w^3m$ gives $\bar e'(0+)\le\liminf m/J\le\limsup m/J\le\bar e'(0-)$.
 
@@ -115,7 +115,10 @@ If $p\in K_g$, then $V^{\neg p}_{ab}=\mathcal L_f(O_f)\le V^p_{ab}\le\mathcal L_
 $$C(\lambda R)^5\{(s_0\lambda R)^{1/2}+\lambda^{1/2}T^{-1}\}\le(\lambda R)^{-2}$$
 for $A_1$ large and $c_0$ small. Hence the mean number of points of $K_f\triangle K_g$ in good windows is at most $C\frac TR\cdot\lambda R\cdot(\lambda R)^{-2}\le CT/(\lambda R^2)$. The other windows hold at most $C\lambda R(TV/\theta_0+1)=CTV(\lambda R)^{A_1+1}+C\lambda R$. With $(\lambda R)^{A_1+1}\le(\lambda\log n)^A$ and $V\le\delta_n(\lambda\log n)^{-A}$ this is $o(T)$. $\square$
 
-**The same proof for prices.** A price $\beta'$ per bin changes the comparisons by at most $4\lambda R|\beta'|$. *So with probability tending to one all minimizers of $\mathcal L_f+\beta'|K|$ with $|\beta'|\le(\lambda\log n)^{-A}$ have the same knots up to $o(T)$.* A jump of the count at price zero is impossible at prices that are a small power of $w$. It is open for prices $hw^3$ with $h\to0$ slowly.
+**The same proof for prices.** A price $\beta'$ per bin changes the comparisons by at most $4\lambda R|\beta'|$. *So with probability tending to one all minimizers of $\mathcal L_f+\beta'|K|$ with $|\beta'|\le(\lambda\log n)^{-A}$ have the same knots up to $o(T)$.* So there is no jump of the count between prices $\pm(\lambda\log n)^{-A}$. It is open for prices $\pm hw^3$ with $h\to0$ slowly.
+
+**The same price in both problems.** *Let $b$ be fixed. Theorem 1 holds with the price $\beta w^3$ per bin in both problems, for every $|\beta|\le b$, and the bounds are uniform in $\beta$.* Step 2 does not change, since the price is the same for $f$ and $g$. In step 3 (a) adds one knot, which costs $O(w^3)$. (b) and (c) change by at most $CM_0\lambda\cdot b\lambda^{-6/5}\to0$. In (d) $Q'$ has at most $2\lambda t^*$ knots fewer than $P$ and never more, which costs at most $2bt^*\lambda^{-1/5}\ll\sqrt{t^*}/M_0$. In step 4 the price only shifts the constants of the quadratics.
+So the mean of $\int_{-b}^b|k^f_\beta-k^g_\beta|d\beta$ tends to zero, up to events of vanishing probability. $D^f-D^g$ is the integral of $k^f-k^g$. **This gives (i) of Theorem 3 for the pilots of Theorem 1.**
 
 **The weakest points.** (1) Step 3, the choice of the constants $C',D_0,\tau_1,t_1,\varepsilon,\delta$ and part (c). (2) The uniform lower bound $p$ in the probability of (E1). (3) The conditions on $f$. $\inf|f'|>0$ is used in every window. If $f\in C^1$ has zeros of $f'$ in a null set, the proof works on every closed interval without zeros, once long bins that leave it are excluded as in GP, Theorem 1. For the ratio one would also need that both fits have few knots near the zeros. For $f$ this is GL, Theorem 2(b). For $g$ it should follow from GP, 4.1, but I have not checked its constants.
 
@@ -198,8 +201,8 @@ The moved share is close to one function of $\chi$, and about $0.8\chi$ for smal
 | $e$ as mean cost of the limit problem | infinite, Theorem 4. Replace it by differences |
 | (D), no jump in the limit problem | **open**, supported by simulation |
 | (E), existence of $\lim D_L/L$ | **open** |
-| (i) for the pilot at scale $T^2/G$ | proved only for pilots with power-small slope error, as a consequence of Theorem 1. **Open** in general, and as deep as ratio one |
-| (ii) for the sample | proved only for prices that are a small power of $w$, section 4. **Open** for $h\to0$ after $n\to\infty$ |
+| (i) for the pilot at scale $T^2/G$ | proved only for the pilots of Theorem 1, end of section 4. **Open** in general, and as deep as ratio one |
+| (ii) for the sample | proved only for prices up to $(\lambda\log n)^{-A}$, section 4. **Open** for $h\to0$ after $n\to\infty$ |
 | From the sample to the limit problem at scale $w$, near a fit chosen from the data | **open**. Not written anywhere |
 | $m_g/m_f\to1$, $\lambda\le n^{c_0}$, $f\in C^1$, $\inf f,\inf\lvert f'\rvert>0$, error $\ll(\lambda\log n)^{-A}$ | **proved**, Theorem 1 |
 | $m_g/m_f\to1$ for all $T\ll G\ll n^{3/4}$ under (S) | open |
