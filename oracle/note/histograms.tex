@@ -122,7 +122,9 @@ minimizes
 \begin{equation}\label{cv}
  \mathrm{CV}(b)=\int_\R g_b^2-\frac2{n(n-1)}\sum_{i\ne j}\phi_b(X_i-X_j)
 \end{equation}
-over $b\in\mathcal B_n=\{2^{-j/4}:j=0,1,\ldots\}\cap[1/n,1]$.
+over $b\in\mathcal B_n=\{2^{-j/4}:j=0,1,\ldots\}\cap[1/n,1]$, for $n\ge2$.
+This range depends on the unit of measurement. The theorem below holds in
+every unit, but in practice the data should first be brought to unit scale.
 
 \begin{theorem}\label{feasible}
 If $\E\norm{g-f}^2=o(n^{-2/3})$ for a density $f\in H^1(\R)$, the
@@ -147,6 +149,19 @@ A deterministic bandwidth has integrated variance at most $(nb)^{-1}$ and
 squared bias $O(b^{2\min(s,2)})$ for $f\in H^s(\R)$. So $b=cn^{-1/5}$
 also satisfies the condition if $s>5/3$, and $b=n^{-1/3}\log(en)$ if $s>1$.
 Cross-validation needs no such knowledge of $s$.
+
+\topic{Only the slope matters}
+Every histogram has integral one. So the criterion $\norm{H_\pi}^2-2\int H_\pi g$
+orders the partitions in the same way when a constant is added to $g$. For
+$g\in H^1(\R)$ integration by parts gives
+\[
+ \int H_\pi g=P_ng+\int G_\pi g',\qquad
+ G_\pi(x)=P_n(-\infty,x]-\int_{-\infty}^xH_\pi ,
+\]
+and $P_ng$ does not depend on $\pi$. Since $G_\pi$ is small when the bins are short, a consistent
+slope is enough for a variant with bounded bins. If $\E\norm{g'-f'}^2\to0$ and no bin is longer than
+$\beta n^{-1/3}$, the limiting scaled risk tends to $CJ(f)$ as
+$\beta\to\infty$. We do not use this and omit the proof.
 
 \topic{Computation}
 For grid points $t_i<t_j$ let $p_{ij}=P_n[t_i,t_j)$ and $q_{ij}=\int_{t_i}^{t_j}g$.
@@ -371,7 +386,7 @@ effects), suggesting $C\approx0.22$ and $C/K\approx0.27$.
 We prove $\E\norm{g_{\hat b}-f}^2=o(n^{-2/3})$ for every density $f\in H^1(\R)$,
 where $\hat b$ is any minimizer of \eqref{cv} over $\mathcal B_n$.
 Write $a_b=\E g_b=\phi_b*f$, $B_b=\norm{a_b-f}$, $F=\sup f<\infty$ and
-$M_b=B_b^2+(nb)^{-1}$. Constants $c_f$ depend on $F$ only and can change
+$M_b=B_b^2+(nb)^{-1}$. Let $n\ge2$. Constants $c_f$ depend on $F$ only and can change
 between lines.
 
 \topic{Error of the criterion}
@@ -411,7 +426,8 @@ By \eqref{cverror}, \eqref{cvmean} and the choice of $\hat b$,
  &\le M_{b_*}+|E_{b_*}|+2|R_{\hat b}|+2|R_{b_*}| .
 \end{align*}
 The terms with $\hat b$ contribute at most $M_{\hat b}/8+18Z$. So
-$M_{\hat b}\le 9M_{b_*}+8F/n+288Z$, and
+$M_{\hat b}\le 9M_{b_*}+8F/n+288Z$. Using
+$2|R_{\hat b}|\le M_{\hat b}/12+12Z$ again in the upper bound,
 \[
  \E\norm{g_{\hat b}-f}^2\le 2M_{b_*}+c_f\log(en)/n .
 \]
