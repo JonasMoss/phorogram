@@ -105,4 +105,4 @@ Take the infimum over $h$, then the norm in $L^2(P)$, and divide by $\sqrt T$. B
 
 *The rates.* For the pilot $1/k$ is the right order: in the referee's simulations $k\,\mathbb Eg_k(0)^2$ rises to about $1.29$ at $k=64$ (standard error $0.06$), and the expected limit is $\lambda\approx1.33$. For the loss, $k^{-1/2}$ is only an upper bound. In the table the excess falls much faster.
 
-So among rules of this kind the lowest constant is that of the oracle. It is approached by letting $k$ grow, and not reached by a fixed rule as far as the simulations show. For samples one would let $k\to\infty$ slowly. We have not proved the transfer.
+So among rules of this kind the lowest constant is that of the oracle. It is approached by letting $k$ grow, and not reached by a fixed rule as far as the simulations show. For samples one lets $k\to\infty$ slowly. A [separate note](string-pilot-samples.md) proves that the oracle's constant is reached this way for piecewise monotone densities in $H^1[0,1]$ without flat stretches, for some sequence $k_n$ that may depend on the density (not refereed).

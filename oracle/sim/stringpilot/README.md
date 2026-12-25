@@ -9,6 +9,8 @@ Densities: 1 has one peak, 2 has two equal peaks, 3 has a wide and a narrow peak
 
 With a fifth argument `pilot` tries chords over $k$ bins of the string instead of smoothing (`chords.csv`, same seeds). `local.cpp` does the same in the local model, and also uses the fitted histogram as the next pilot (`local.csv`, seeds 1 to 4 with 250 runs each, grid step 0.02).
 
+`faces.py` checks the formula for the mean number of edges in [string-pilot-samples.md](../../notes/string-pilot-samples.md).
+
     ./pilot DENSITY N SAMPLES SEED chords
     ./local RUNS SEED STEP
     python3 collect.py DIR
