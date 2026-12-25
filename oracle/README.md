@@ -7,6 +7,7 @@ both the loss attained by the histogram and the number of bins it uses.
 
 - [Histogram bin selection before and after sampling](note/histograms.pdf) and [supplement](note/supplement.pdf)
 - [Choosing the width and origin after seeing the sample](note/regular-grid.pdf)
+- [Regular histograms at second order](notes/regular-second-order.md): the gain from hindsight, its smoothness threshold $3/2$, and pilots that attain it (paper proof, not refereed)
 - [How large can the oracle histogram be?](note/count-growth.pdf) and [proof audit](note/count-audit.pdf)
 - [How many bins does the sample-dependent oracle use?](note/compact-count.pdf)
 
