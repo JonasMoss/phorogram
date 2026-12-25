@@ -105,5 +105,5 @@ The limit $1$ is approached slowly, as usual for maxima. The wave has fixed ampl
 
 ## Open
 
-- The half-line and the line are treated in [regular-second-order-line.md](regular-second-order-line.md), not yet checked by a second reader.
+- The half-line and the line are treated in [regular-second-order-line.md](regular-second-order-line.md), also checked by two AI referees.
 - A human referee, or Lean.
