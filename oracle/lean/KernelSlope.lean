@@ -21,4 +21,4 @@ t + 2m and -t + 2m, m in ℤ, for each observation t (`refKernel`, `kernelPilot`
 * `Cuts`: `kernel_cuts`, on a grid of order n^(1/3) the kernel pilot has the cuts and the count of the
   oracle, for all b in the range at once.
 
-That cross-validation stays in such a range is not proved here. -/
+That cross-validation stays in such a range is proved in `PilotCv`. -/
