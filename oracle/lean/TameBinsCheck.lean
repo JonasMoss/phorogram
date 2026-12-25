@@ -112,3 +112,8 @@ numbers. -/
 #print axioms gamma_inClass
 #print axioms beta_inClass
 #print axioms named_countLaw
+
+/-! The sparse law from its parts. -/
+
+#check (Sparse.sparse_step : Sparse.SparseStep)
+#print axioms Sparse.sparse_step
