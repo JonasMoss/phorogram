@@ -1,6 +1,6 @@
 # The variance of the rest, for tame densities, with forced knots
 
-By an AI agent. **Status: written proof, complete up to the quoted statements in [section 13](#13-quoted-new-checked-open). Not refereed, not in Lean.** The target is the gap form of `RestSmall` in `oracle/lean/TameBins/NormalInterface.lean`. The note replaces, for the class `Shape`, the parts of [variance-all.md](variance-all.md), [variance-tails.md](variance-tails.md) = [T], [unbounded-densities.md](unbounded-densities.md) and [variance-general.md](variance-general.md) = [V] that [normal-limit.md](normal-limit.md) uses.
+By an AI agent. **Status: written proof, complete up to the quoted statements in [section 13](#13-quoted-new-checked-open). Not refereed, not in Lean, except Lemma 7.** The target is the gap form of `RestSmall` in `oracle/lean/TameBins/NormalInterface.lean`. The note replaces, for the class `Shape`, the parts of [variance-all.md](variance-all.md), [variance-tails.md](variance-tails.md) = [T], [unbounded-densities.md](unbounded-densities.md) and [variance-general.md](variance-general.md) = [V] that [normal-limit.md](normal-limit.md) uses.
 
 What is shorter here than before:
 
@@ -229,9 +229,25 @@ $$
 $$
 $\beta'\to\beta$. Put $Q=[\beta',\beta'+\frac12t(\beta')]$. Then $H\ge\frac\omega2$. $N(\beta')\ge c_fn^{0.1}$. (In case (ii) $t/\ell\ge cn^{1/6}$ by (3.1) and $\beta'=\zeta$.) $f\le2f(\beta')$ on $Q$: if $f$ increases towards $\beta$, then $f(t/2)/f(t)\to2^L$ with $L<1$, or $f(\beta)<\infty$. So Lemma 6 applies: **off an event of probability $n^{-9}$ no bin that meets the arm before $\beta'$ goes beyond the middle of $[\beta',\beta]$.** The tame cells before $\beta'$ are the counted ones. Their right guards refer to the arm up to the end of $Q$, and the cells are continued there.
 
-**Lemma 7 (critical poles).** Let the arm end at a critical pole $z=0$, $t>0$ in the arm, and $y(0,q)=\Lambda^2$. On (c), for large $n$, no best histogram has a bin $[l,r)$ with $l<0$, $r\ge2q$ in the arm, whatever $f$ is on the left of $0$.
+**Lemma 7 (critical poles).** Let the arm end at a critical pole $z=0$, $t>0$ in the arm, and $y(0,q)=\Lambda^2$. On (c), for large $n$, every best histogram on an interval that contains the arm has a knot in $[0,2q]$, **whatever $f$ is outside of $[0,3q]$.** So it has no bin $[l,r)$ with $l<0$, $r>2q$, also if $r$ is beyond the arm.
 
-*Proof.* For large $n$ $\lambda(q)\le\varepsilon_0y(0,q)$, since $\frac{d\log\lambda}{d\log t}=1-\theta\to0$ gives $y(0,t)=\int_0^t\lambda\frac{ds}s\ge\lambda(t)/o(1)$. So the mean of $nf$ on $[q,r)$ is at most $\frac{\lambda(q)}q\le\varepsilon_0\mu_1$, $\mu_1=\frac{\Lambda^2}q$. Cut at $q$, and also at $0$ if $|l|>q$. All pieces have length at least $q$, and there is one with $\mu\ge\frac12\mu_1$. Let $\mu_*$ be the largest mean. By (2.2) the bias falls by at least $\frac q2(\mu_*-\varepsilon_0\mu_1)^2\ge\frac q9\mu_*^2$, and by (c) the noise rises by at most $6\Lambda\mu_*+6\Lambda^2/q$. This is smaller, as $q\mu_*\ge\frac12\Lambda^2$ and $\Lambda$ is large. $\square$
+*Proof.* Let $K=2\Lambda$ and $\mu=\frac{y(0,q)}q$. By (c), $W^2\le2\Lambda y+2\Lambda^2\le K(y+K)$ for each interval with $y$-measure $y$. As $q\to0$ for $n\to\infty$, for large $n$ we have $\Lambda\ge400$, that is $\mu q=\Lambda^2\ge200K$, and $[0,3q]$ is in the arm, with $\theta\ge\frac78$ there. So $\frac{d\log\lambda}{d\log t}=1-\theta\le\frac18$ on $(0,q]$, and $y(0,q)\ge\int_0^q\lambda(q)\bigl(\frac tq\bigr)^{1/8}\frac{dt}t=8\lambda(q)$. As $f$ falls in $t$, the mean of $nf$ on $[q,x)$, $q<x\le3q$, is at most $\frac{\lambda(q)}q\le\frac\mu8$.
+
+*One piece.* Let a piece have length $d\ge q$, the count $N$ and the mean $m$ of $nf$. Then for every $h\ge0$
+$$
+\frac{N^2-2Nmd}d\le\bigl(dh^2-2hmd\bigr)-\frac q2(m-h)^2+Kh+\frac{2K^2}q . \tag{7.1}
+$$
+For the left side is $\frac{W^2}d-m^2d\le Km+\frac{K^2}d-m^2d$, the bracket is $d(m-h)^2-m^2d$, and $K(m-h)\le\frac q2(m-h)^2+\frac{K^2}{2q}$.
+
+*The cuts.* Suppose there is no knot in $[0,2q]$. $N(0,q)\ge\Lambda^2-\Lambda^{3/2}-\Lambda>0$, so there is a bin $B=[l,r)\supset[0,2q]$. Let $h=\frac{N(B)}{|B|}$, and $h=0$ if $B$ is unbounded. Cut $B$ at $q$, also at $0$ if $l\le-q$, and also at $2q$ if $r\ge3q$. There are at most four pieces, all of length at least $q$. For the bounded pieces take the sum of (7.1). The brackets add up to $|B|h^2-2h\,y(B)$, which is the cost of $B$. (If $B$ is unbounded, this cost, the brackets and the costs of the unbounded pieces are 0.) Let $m_1$ and $m_2$ be the means on the pieces to the left and to the right of $q$. The left piece is $[0,q)$ or has length less than $2q$, so $m_1\ge\frac\mu2$. The right piece is in $[q,3q]$, so $m_2\le\frac\mu8$. Hence the cost changes by at most
+$$
+-\frac q2\bigl[(m_1-h)^2+(m_2-h)^2\bigr]+4Kh+\frac{8K^2}q . \tag{7.2}
+$$
+Let $M=\mu q\ge200K$ and $x=hq$. If $x\le\frac5{16}M$, then $m_1q-x\ge\frac3{16}M$, and $q$ times (7.2) is at most $-\frac9{512}M^2+\frac54KM+8K^2<0$. If $x\ge\frac5{16}M$, then $x-m_2q\ge x-\frac M8\ge\frac35x$, and $q$ times (7.2) is at most $-\frac9{50}x^2+4Kx+8K^2<0$, as $x\ge62K$. So the cuts gain, a contradiction. $\square$
+
+*In Lean:* `TameBins.Edge.poleKnot` in [EdgePole.lean](../lean/TameBins/EdgePole.lean), for exactly $n$ observations. There $K=1536\log n$, the bound for $W^2$ is needed only for the intervals with an end at $0$, $q$ or $2q$, and it fails with probability at most $n^{-2}$ (a larger constant gives any other power). For one sample (`knot_of_calm`) the hypothesis is $y(0,q)\ge200K$. (7.1) is `price_piece` and the comparison is `cuts_gain` in [EdgePoleCost.lean](../lean/TameBins/EdgePoleCost.lean).
+
+*Remark on the referee's repair.* An earlier proof needed $r$ in the arm, and [the report](../reviews/tame-cuts-referee.md) (finding 1) repaired this with the cut at $2q$. The proof above replaces both.
 
 So the bins that meet $\{t\ge2q\}$ stay in $t\ge0$, that is in the closed arm. At a critical infinite end the top is a window end.
 
@@ -395,7 +411,7 @@ so by the inequality of Dvoretzky, Kiefer and Wolfowitz its probability is at mo
 
 **The other new Lean theorems.**
 
-* `Tails.cut_arm` and `Tails.no_cross` hold with probability $1-\delta$ for fixed $\delta$, and use `LogShape`. The exceptional event would add $\delta n^2$ to a second moment, so they give convergence in probability and not a variance. Lemma 7 is the version with probability $1-n^{-9}$, for `Shape`. Its algebra is that of `CriticalCross.no_bin`, which is deterministic and can be used.
+* `Tails.cut_arm` and `Tails.no_cross` hold with probability $1-\delta$ for fixed $\delta$, and use `LogShape`. The exceptional event would add $\delta n^2$ to a second moment, so they give convergence in probability and not a variance. Lemma 7 is the version with probability $1-n^{-9}$, for `Shape`. Its proof does not use `CriticalCross.no_bin`.
 * `Profile.block_goal` is the count statement for regions with bounded $\lambda$. Its start condition asks for $\sqrt n\log n$ expected observations before the first block, which is not allowed for a variance bound. Lemma 8 has the local guard (8.2) instead. The steps "isolate" and `exchange` in `ProfileBlockKnot` are the same comparisons.
 * `few_goal` bounds means. Section 10 needs $L^2$ and gets it from envelopes.
 * `window_goal`, `Tails.tail_goal`: not needed.

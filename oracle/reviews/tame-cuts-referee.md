@@ -22,6 +22,8 @@ None.
 
 *Repair.* If $r\ge3q$, cut at $2q$ as well. The piece $[q,2q)$ has length $q$ and a mean of at most $\varepsilon_0\mu_1$. It takes the part of $[q,r)$ in the proof. The other pieces have length at least $q$, so the noise rises by at most $8\Lambda\mu_*+8\Lambda^2/q$. The bias falls by at least $\frac q2(\mu_*-\varepsilon_0\mu_1)^2$ as before. If $2q\le r<3q$, then $r$ is in the arm and the old proof applies. So **no best histogram on any interval has a bin with $l<0$ and $r\ge2q$, whatever $f$ is outside of the arm.** This is the form to put into Lean.
 
+*Added later:* the old proof of Lemma 7 and this repair are replaced by a shorter proof of the same statement, in section 7 of the note and in [EdgePole.lean](../lean/TameBins/EdgePole.lean).
+
 **2. Lemma 8 and Proposition 3: bins that enter a critical arm from outside.** Lemma 8 asks that the bins that meet the group lie in the closed arm, and its step 1 uses $\tau-l\le\tau$. In Proposition 3 the first decoupled unit $x_1$ can be a group, and the whole problem has no knot at $c$ or $c^+$. For an infinite end nothing in the text excludes a bin that starts far outside of $O$, or at $-\infty$, and ends in the group.
 
 *Repair.* Near $c$ the arm has $N\asymp n^{2/3}$. So a stretch of $\log n$ units between $I$ and $c^+$ satisfies the hypotheses of Lemma 6, and Lemma 6 allows every $f$ outside of the stretch. Off an event of probability $n^{-9}$ there is a knot in this stretch. Beyond it the histogram is best on an interval inside of the closed arm. At a pole use finding 1 as well. Say the same in section 11 for the tame cells near the window ends, where "top" has to mean the top of the whole piece $U$ and not of the arm.
