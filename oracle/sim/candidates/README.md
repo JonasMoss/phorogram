@@ -6,6 +6,7 @@ For [the note](../../notes/random-candidates.md), section 9. Run from this direc
 g++ -O2 -std=c++17 check.cpp -o check
 ./check M length replicates seed
 python check_independent.py
+python exact_one.py
 ```
 
-`check.csv` has $M=1,2,4,16,64,256$ at lengths $2^{k+h}$, $k=5,8$, $h=0,\frac14,\frac12,\frac34$, with $3\cdot10^6/(\text{length}\,(1+M/12))$ replicates (rounded down) and seed $100k+M$. Everything takes a few minutes on four cores. Keep the compiled program out of Git.
+`check.csv` has $M=1,2,4,16,64,256$ at lengths $2^{k+h}$, $k=5,8$, $h=0,\frac14,\frac12,\frac34$, with $3\cdot10^6/(\text{length}\,(1+M/12))$ replicates (rounded down) and seed $100k+M$. The greedy standard errors for $M=1$ are too small, because the cost has a heavy tail. Use `exact_one.py` instead, which solves the integral equation. Everything takes a few minutes on four cores. Keep the compiled program out of Git.
