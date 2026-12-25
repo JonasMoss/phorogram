@@ -59,3 +59,12 @@ open TameBins
 
 #check (window_goal : WindowGoal)
 #print axioms window_goal
+
+/-! Densities that are definable in an o-minimal structure belong to the classes. -/
+
+#check (tame_shape.{0, 0} : TameShape.{0, 0})
+#check (tame_logShape.{0, 0} : TameLogShape.{0, 0})
+#check (tame_gapEnds.{0, 0} : TameGapEnds.{0, 0})
+#print axioms tame_shape
+#print axioms tame_logShape
+#print axioms tame_gapEnds

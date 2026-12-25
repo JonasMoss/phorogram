@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan. Stage 0 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, stages 1, 2 and 4 are in progress, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stages 0 and 1 (`oracle/lean/TameBins`) and stage 3 (`oracle/lean/Rigid`) are done, stages 2 and 4 are in progress, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
@@ -71,7 +71,8 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * The best histograms are attained as limits, with left and right counts at knots. Equality with the present `loCount` and `hiCount`.
 * All final statements as Lean definitions, with examples that are in the class and examples that are not. A second agent [has read them](../reviews/tame-goals-reading.md) against the notes. Two were made stronger: convergence includes the first two moments, and the Borel law for $I(f)<\infty$ needs no condition on logarithms.
 
-**Stage 1.**
+**Stage 1.** Done, in 1,176 lines: `tame_shape`, `tame_logShape`, `tame_gapEnds`. The structure is a first-order structure on $\mathbb R$ in the sense of Mathlib, in which $<$, $+$ and $\times$ are definable and definable subsets of $\mathbb R$ have a finite frontier. The full monotonicity theorem was not needed: a definable function is monotone on some part of each interval, so it is differentiable somewhere in it, and the set of such points is definable, so all but finitely many points belong to it. No example of such a structure is proved in Lean, since Mathlib has neither the theorem of Tarski nor that of Wilkie. The plan was:
+
 
 * The structure, definable functions, composition, limits, derivative.
 * Monotonicity theorem, following van den Dries, chapter 3. $C^2$ version: the points where a definable function of one variable is not $C^2$ are finitely many.
