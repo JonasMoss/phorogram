@@ -302,3 +302,12 @@ numbers. -/
 #check (Agree.gapLaw_of_critical Zone.armCritical : Agree.GapCritical → GapLaw)
 #print axioms normalLimit
 #print axioms normalLimit_classic
+#check @normalLimit_tame
+#check @named_normalLimit_all
+#check @var_least
+#print axioms normalLimit_tame
+#print axioms named_normalLimit_all
+#print axioms var_least
+#print axioms masses
+#print axioms same_height
+#print axioms fejer_not_shape

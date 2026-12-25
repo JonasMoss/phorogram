@@ -61,3 +61,4 @@ public import TameBins.EdgePole
 public import TameBins.EdgeOuter
 public import TameBins.EdgeAll
 public import TameBins.NormalLimitAll
+public import TameBins.NormalAudit

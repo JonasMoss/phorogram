@@ -63,7 +63,7 @@ So a rule can match the oracle's risk for each $f$, but not uniformly over an op
 > $$\frac{m^--\mathbb Em^-}{\sqrt n}\Rightarrow\sigma G,\qquad\frac{m^+-\mathbb Em^+}{\sqrt n}\Rightarrow\sigma G+\sum_{k=1}^K\sqrt{p_k}\,\bigl(R_k-\sqrt{\pi/2}\bigr),\qquad\sigma^2=v\,P\{f'(X)\ne0\},$$
 > with $G$ standard normal, $R_k$ standard Rayleigh, all independent, and one $v>0$ for all $f$.
 
-There is no condition on tails, poles or zeros. $m^-\le m^+$ are the least and the greatest number of occupied bins of the best histograms. All densities in common use are tame. (In Lean: `normalLimit`, for densities with finitely many pieces and an order at every special point and at every end, which includes all tame ones. The step from *definable* to this class is on paper. Written proofs: [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md).) An older theorem for $[0,1]$:
+There is no condition on tails, poles or zeros. $m^-\le m^+$ are the least and the greatest number of occupied bins of the best histograms. All densities in common use are tame. (In Lean: `normalLimit_tame` for all definable densities, and `normalLimit` for the larger class of densities with finitely many pieces and an order at every special point and at every end. Written proofs: [normal-limit.md](normal-limit.md), [unbounded-densities.md](unbounded-densities.md).) An older theorem for $[0,1]$:
 
 > There is one $v>0$ such that for every analytic $f>0$ on $[0,1]$ that is not uniform,
 > $$\frac{\operatorname{Var}m}n\to v,\qquad \frac{m-\mathbb Em}{\sqrt{vn}}\Rightarrow N(0,1).$$
