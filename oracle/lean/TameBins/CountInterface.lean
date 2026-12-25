@@ -16,8 +16,8 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace TameBins
-open OracleCount (Bins LineFit binValue meets)
-open OracleCount.LineCount (WindowLaw)
+open OracleCount (Bins LineFit binValue meets occupied sizeCount insideBins borelMass)
+open OracleCount.SharpCount (countC)
 
 variable {n : ℕ}
 
@@ -42,12 +42,20 @@ def MeetD (D : Set ℝ) (f : ℝ → ℝ) (n : ℕ) (S : Set ℝ) (c : ℝ) : Pr
   ∃ U : (Fin n → ℝ) → ℝ, Integrable U (samples f n) ∧ (∫ X, U X ∂samples f n) ≤ c ∧
     ∀ᵐ X ∂samples f n, ∃ τ : ℝ, 0 < τ ∧ ∀ B, NearD D f X τ B → (meets X B S : ℝ) ≤ U X
 
-/-- **Part A.** The law in a window near which `f` is positive and smooth with `f' ≠ 0`, up to the
-bins that meet the complement of the window. -/
+/-- The number and the contents of the bins inside the window [u,u+w] are close to the limits. -/
+def InsideLaw (f : ℝ → ℝ) (u w ε : ℝ) (K : ℕ) (X : Fin n → ℝ) (B : Bins) : Prop :=
+  |(occupied X (insideBins B u (u + w)) : ℝ) -
+      countC * (∫ x in u..u + w, rate f x) * (n : ℝ) ^ (2 / 3 : ℝ)| ≤ ε * (n : ℝ) ^ (2 / 3 : ℝ) ∧
+    ∀ k < K, |(sizeCount X (insideBins B u (u + w)) (k + 1) : ℝ) -
+      borelMass (k + 1) * (countC * (∫ x in u..u + w, rate f x) * (n : ℝ) ^ (2 / 3 : ℝ))| ≤
+        ε * (n : ℝ) ^ (2 / 3 : ℝ)
+
+/-- **Part A.** The law of the bins inside a window near which `f` is positive and smooth with
+`f' ≠ 0`. -/
 def WindowGoal : Prop := ∀ f D, Density f → IsDomain f D → ∀ u w ρ : ℝ, 0 < w → 0 < ρ →
   ContDiffOn ℝ 1 f (Ioo (u - ρ) (u + w + ρ)) →
   (∀ x ∈ Ioo (u - ρ) (u + w + ρ), 0 < f x ∧ deriv f x ≠ 0) →
-  ∀ ε : ℝ, 0 < ε → ∀ K : ℕ, Mostly f D fun _ X B => WindowLaw f u w ε K X B
+  ∀ ε : ℝ, 0 < ε → ∀ K : ℕ, Mostly f D fun _ X B => InsideLaw f u w ε K X B
 
 /-- An open interval, perhaps empty, on which `f` is positive, smooth and monotone. -/
 structure MonoPiece (f : ℝ → ℝ) (a b : ℝ) : Prop where
