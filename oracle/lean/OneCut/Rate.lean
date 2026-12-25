@@ -1,6 +1,6 @@
 module
 public import OneCut.Renewal
-public import OneCut.Chi
+public import OneCut.Path
 import Mathlib.MeasureTheory.Measure.Haar.NormedSpace
 import Mathlib.MeasureTheory.Integral.IntegralEqImproper
 import Mathlib.Tactic
@@ -20,7 +20,7 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace OracleCount.OneCut
-open Patterns
+open Patterns HaarRisk
 
 variable {Q : Pattern} {θ : ℝ}
 
@@ -28,6 +28,9 @@ variable {Q : Pattern} {θ : ℝ}
 def dof (Q : Pattern) : ℕ := Q.k-1
 
 theorem dof_pos (Q : Pattern) : 0 < dof Q := by have := Q.two; unfold dof; omega
+
+/-- The noise of a cut in the Brownian model. -/
+theorem node_noise (Q : Pattern) : Noise pathLaw (noise Q) (dof Q) := path_noise Q
 
 /-- A cut of a node of length t saves the bias β t³. -/
 def beta (Q : Pattern) : ℝ := (1-∑ j, Q.p j^3)/12
@@ -63,7 +66,7 @@ theorem bias_eq (Q : Pattern) (x : ℝ) :
   field_simp
 
 /-- The gain at one node that saves the bias a. -/
-def nodeGain (Q : Pattern) (θ a : ℝ) : ℝ := gain (normals (dof Q)) (chi (dof Q)) (dof Q) θ a
+def nodeGain (Q : Pattern) (θ a : ℝ) : ℝ := gain pathLaw (noise Q) (dof Q) θ a
 
 /-- The gain at a node of length exp x, per unit of its length. -/
 def source (Q : Pattern) (θ x : ℝ) : ℝ := exp (-x)*nodeGain Q θ (beta Q*exp (3*x))
@@ -73,12 +76,12 @@ def gainRate (Q : Pattern) (θ : ℝ) : ℝ := (∫ x, source Q θ x)/mu Q
 
 theorem source_cont (hθ : 0 < θ) : Continuous (source Q θ) :=
   (by fun_prop : Continuous fun x : ℝ => exp (-x)).mul
-    ((gain_cont (chi_noise (dof_pos Q)) hθ).comp (by fun_prop))
+    ((gain_cont (node_noise Q) hθ).comp (by fun_prop))
 
 theorem source_zero (hθ : 0 < θ) (hθ' : θ ≤ 1/4) {x : ℝ}
     (hx : 4*θ ≤ |1-exp (3*(x-logTie Q))|) : source Q θ x = 0 := by
   have h0 : (0:ℝ) < dof Q := by exact_mod_cast dof_pos Q
-  rw [source,nodeGain,bias_eq,gain_zero (chi_noise (dof_pos Q)) hθ hθ',mul_zero]
+  rw [source,nodeGain,bias_eq,gain_zero (node_noise Q) hθ hθ',mul_zero]
   rw [← mul_one_sub,abs_mul,abs_of_pos h0]
   nlinarith
 
@@ -153,7 +156,7 @@ theorem gain_rate (Q : Pattern) :
   let κ : ℝ := dof Q
   have hκ : 0 < κ := Nat.cast_pos.mpr (dof_pos Q)
   let s := logTie Q
-  obtain ⟨C,hC,H⟩ := gain_bump (chi_noise (dof_pos Q))
+  obtain ⟨C,hC,H⟩ := gain_bump (node_noise Q)
   let g := fun θ y : ℝ => source Q θ (s+θ*y)/θ
   have small : ∀ᶠ θ : ℝ in 𝓝[>] 0, 0 < θ ∧ θ < 1/8 := Ioo_mem_nhdsGT (by norm_num)
   have resc : ∀ᶠ θ : ℝ in 𝓝[>] 0, (∫ y, g θ y) = (∫ x, source Q θ x)/θ^2 := by
