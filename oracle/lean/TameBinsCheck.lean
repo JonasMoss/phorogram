@@ -121,3 +121,9 @@ numbers. -/
 #print axioms Sparse.ends_goal
 #check (Sparse.prob_goal : Sparse.ProbGoal)
 #print axioms Sparse.prob_goal
+#check (Sparse.det_goal : Sparse.DetGoal)
+#check (sparse_law : SparseLaw)
+#check @tame_sparse_law
+#print axioms Sparse.det_goal
+#print axioms sparse_law
+#print axioms tame_sparse_law
