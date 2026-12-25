@@ -263,3 +263,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "TameBins"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GridPilot"
+srcDir = "oracle/lean"

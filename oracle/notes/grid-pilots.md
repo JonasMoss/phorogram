@@ -1,6 +1,6 @@
 # The bin count of a pilot on every grid
 
-**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human, not in Lean. The repairs are in the text and were not reread. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
+**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
 GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 
 **Question.** On a grid of $G$ cells, $n^{1/3}\lesssim G\le C_0n^{3/4}$, the oracle uses about $n^{4/15}G^{1/5}$ bins if $\inf f>0$. Does the fit to a pilot, made from the same sample, use as many? Is the ratio of the two counts close to one on every grid?
@@ -9,8 +9,8 @@ GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 
 | Grid | Pilot against oracle | Needs | Status |
 |---|---|---|---|
-| $G\asymp T$ | the same cuts up to $o(m_f)$, ratio $\to1$ | $f>0$ a.e. | Theorem 1(a) |
-| $1\ll G\ll T$ | the same | $f'\ne0$ a.e., false otherwise | Theorem 1(b) |
+| $G\asymp T$ | the same cuts up to $o(m_f)$, ratio $\to1$ | $f>0$ a.e. | Theorem 1(a), Lean |
+| $1\ll G\ll T$ | the same | $f'\ne0$ a.e., false otherwise | Theorem 1(b), Lean |
 | $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2 |
 | the same | ratio $\to1$ | | open, section 5 |
 | $n^{3/4}\ll G\le Cn^2$ | order and ratio | | open |
@@ -65,6 +65,10 @@ This proves the first claim of (a). The number of bins is one plus the number of
 *(b)* Let $f'(x)=a\ne0$. Ask that the $j$ cells to the right of $i$, and the $j$ to the left, have $|(N-nP)|\le\frac{|a|n}{16G^2}j^2$ for all $1\le j\le rG$. By Chebyshev's inequality this fails with probability at most $\sum_jC_xG^3/(nj^3)\to0$. Then every bin of at most $rG$ cells on either side with $i$ in its interior has $|\delta|\le|a|l/16$, and as above the split at $i$ is a gain, for $f$ and for $g$. Longer bins are excluded as before. So $i\in K_f\cap K_g$.
 
 *(c)* By compactness (a) is uniform over $T/K\le G\le KT$ for each $K$: otherwise pass to a subsequence along which $G/T$ converges. Then let $K$ grow slowly with $n$. $\square$
+
+**The Lean proof.** Check with `lake build GridPilot` and `lake env lean oracle/lean/GridPilotCheck.lean`. Only the three standard axioms are used. `pilot_critical` and `pilot_critical_limit` are (a), `pilot_coarse` is (b), `pilot_uniform` is (c), and `slopeConsistent_of_integral` says that $\int|g'-f'|\to0$ in probability is enough. The pilot is continuous on $[0,1]$. It need not be measurable in the sample.
+The proof is simpler than the one above in one place. *No maximal inequality is needed.* The bins of one fit are disjoint, so the bins with $\operatorname{Var}_I(e)>|I|/k$ have total length at most $kV_n$. Likewise at most $2k^2V_nG$ grid points have a window of $k$ cells on each side on which $e$ varies by more than $h/k$. This count holds for every sample and every fit. It gives more than the theorem says: for each $\epsilon$ there is $\eta>0$ such that, with probability at least $1-\epsilon$ for large $n$, *all* continuous $g$ with $\operatorname{Var}(g-f)\le\eta$ have the same cuts up to $\epsilon G$ of them (`cuts_same`).
+Part (b) does not need $f>0$ as a condition: at a zero inside the interval $f'=0$ if it exists, so $f'\ne0$ almost everywhere implies it.
 
 **Flat pieces when $G\ll T$.** In (b) $f'\ne0$ cannot be dropped. Let $f$ be constant on $[0,\frac12]$ with positive slope after, and take the reflected kernel pilot with $nb^3\to\infty$ and $b\ll1/G$. On the flat part $\Delta_f=0$. The cell means of the pilot follow those of the sample, so $\Delta_e\approx\delta$ and the brace in (1) is about $+\delta^2$. For the oracle it is $-\delta^2$.
 **The pilot takes the noise of the cells for structure and cuts, the oracle does not.** At $G=n^{1/5}$, $nb^3=\log n$ the ratio of the counts rises from about 1.5 at $n=10^6$ to 1.9 at $n=10^{14}$ ([script](../sim/grid_pilot/flat.py), [output](../sim/grid_pilot/flat.txt)). At $G\asymp T$ this does not happen, because there $\delta$ is of order $h$ and $\Delta_e=o(h)$.
