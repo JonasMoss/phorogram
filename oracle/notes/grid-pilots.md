@@ -1,6 +1,6 @@
 # The bin count of a pilot on every grid
 
-**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
+**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. **Corollary 3 is proved in Lean**, in [KernelSlope](../lean/KernelSlope.lean), except that cross-validation stays in the range. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
 GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 
 **Question.** On a grid of $G$ cells, $n^{1/3}\lesssim G\le C_0n^{3/4}$, the oracle uses about $n^{4/15}G^{1/5}$ bins if $\inf f>0$. Does the fit to a pilot, made from the same sample, use as many? Is the ratio of the two counts close to one on every grid?
@@ -94,6 +94,8 @@ So $m_g\asymp m_f$ when $\inf f>0$. With $G\asymp n^{5/12}$ both have order $n^{
 Let $\xi=g_b'-\mathbb Eg_b'$ and let $\nu_n$ be the supremum of $|\xi|$ over $b\in[b_1,b_2]$. (Cross-validation leaves the range with probability tending to zero. There put $\nu_n=|e'|$.) On an interval of length $\ell$, $\sup\xi^2\le\frac2\ell\int\xi^2+2\ell\int\xi'^2$. With $\mathbb E\int\xi^2\le C_f/(nb^3)$ and $\mathbb E\int\xi'^2\le C_f/(nb^5)$,
 $$\mathbb E\,\ell\sum_j\sup_j\xi^2\le\frac{C_f}{nb^3}\bigl(1+(nb^3)^{-2/3}\bigr).$$
 The derivatives in $\log b$ obey the same bounds. So the supremum over $b\in[b',2b']$ does too, and the sum over dyadic $b'\ge b_1$ is at most $C_f/(nb_1^3)$. $\square$
+
+**In Lean.** Check with `lake build KernelSlope` and `lake env lean oracle/lean/KernelSlopeCheck.lean`. `kernel_condS_data` is (S) for a bandwidth chosen from the sample in $[b_1,b_2]$, `kernel_tight` the case $nb^3\ge c$. With Theorem 1 it gives `kernel_cuts`: on a grid $G/T\to\lambda$, with probability tending to one, the kernel pilots with *all* $b\in[b_1,b_2]$ at once have the oracle's cuts up to $\epsilon m_f$, and its count up to a factor $1\pm\epsilon$. That cross-validation stays in such a range is a hypothesis there.
 
 ## 4. Proof of Theorem 2
 
