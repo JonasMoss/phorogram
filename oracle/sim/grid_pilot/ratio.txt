@@ -1,0 +1,27 @@
+n=1e+06 G=  200 G/n^(1/3)=  2.00 b=0.27n^-.2 nb3=    5.0 | oracle    87.4 pilot    92.9 ratio 1.063 (se 0.002)  different knots/(sum of both) 0.185
+n=1e+06 G=  200 G/n^(1/3)=  2.00 b=0.58n^-.2 nb3=   50.0 | oracle    87.4 pilot    88.7 ratio 1.016 (se 0.001)  different knots/(sum of both) 0.084
+n=1e+06 G=  200 G/n^(1/3)=  2.00 b=1.26n^-.2 nb3=  500.0 | oracle    87.4 pilot    86.3 ratio 0.988 (se 0.001)  different knots/(sum of both) 0.059
+n=1e+06 G=  800 G/n^(1/3)=  8.00 b=0.27n^-.2 nb3=    5.0 | oracle   132.9 pilot   145.1 ratio 1.092 (se 0.003)  different knots/(sum of both) 0.412
+n=1e+06 G=  800 G/n^(1/3)=  8.00 b=0.58n^-.2 nb3=   50.0 | oracle   132.9 pilot   135.9 ratio 1.022 (se 0.002)  different knots/(sum of both) 0.210
+n=1e+06 G=  800 G/n^(1/3)=  8.00 b=1.26n^-.2 nb3=  500.0 | oracle   132.9 pilot   131.1 ratio 0.987 (se 0.002)  different knots/(sum of both) 0.178
+n=1e+06 G= 3200 G/n^(1/3)= 32.00 b=0.27n^-.2 nb3=    5.0 | oracle   183.3 pilot   205.7 ratio 1.122 (se 0.005)  different knots/(sum of both) 0.635
+n=1e+06 G= 3200 G/n^(1/3)= 32.00 b=0.58n^-.2 nb3=   50.0 | oracle   183.3 pilot   188.6 ratio 1.029 (se 0.003)  different knots/(sum of both) 0.375
+n=1e+06 G= 3200 G/n^(1/3)= 32.00 b=1.26n^-.2 nb3=  500.0 | oracle   183.3 pilot   180.2 ratio 0.983 (se 0.003)  different knots/(sum of both) 0.354
+n=1e+06 G=12800 G/n^(1/3)=128.00 b=0.27n^-.2 nb3=    5.0 | oracle   244.3 pilot   282.5 ratio 1.156 (se 0.009)  different knots/(sum of both) 0.780
+n=1e+06 G=12800 G/n^(1/3)=128.00 b=0.58n^-.2 nb3=   50.0 | oracle   244.3 pilot   252.5 ratio 1.034 (se 0.005)  different knots/(sum of both) 0.493
+n=1e+06 G=12800 G/n^(1/3)=128.00 b=1.26n^-.2 nb3=  500.0 | oracle   244.3 pilot   241.9 ratio 0.990 (se 0.004)  different knots/(sum of both) 0.495
+n=1e+06 G=25600 G/n^(1/3)=256.00 b=0.27n^-.2 nb3=    5.0 | oracle   284.6 pilot   327.5 ratio 1.151 (se 0.011)  different knots/(sum of both) 0.831
+n=1e+06 G=25600 G/n^(1/3)=256.00 b=0.58n^-.2 nb3=   50.0 | oracle   284.6 pilot   294.1 ratio 1.033 (se 0.006)  different knots/(sum of both) 0.585
+n=1e+06 G=25600 G/n^(1/3)=256.00 b=1.26n^-.2 nb3=  500.0 | oracle   284.6 pilot   278.2 ratio 0.977 (se 0.007)  different knots/(sum of both) 0.595
+n=1e+08 G= 1857 G/n^(1/3)=  4.00 b=0.15n^-.2 nb3=    5.0 | oracle   503.5 pilot   545.8 ratio 1.084 (se 0.002)  different knots/(sum of both) 0.305
+n=1e+08 G= 1857 G/n^(1/3)=  4.00 b=0.32n^-.2 nb3=   50.0 | oracle   503.5 pilot   516.4 ratio 1.026 (se 0.001)  different knots/(sum of both) 0.155
+n=1e+08 G= 1857 G/n^(1/3)=  4.00 b=0.68n^-.2 nb3=  500.1 | oracle   503.5 pilot   506.4 ratio 1.006 (se 0.001)  different knots/(sum of both) 0.060
+n=1e+08 G= 7427 G/n^(1/3)= 16.00 b=0.15n^-.2 nb3=    5.0 | oracle   722.5 pilot   810.1 ratio 1.121 (se 0.003)  different knots/(sum of both) 0.552
+n=1e+08 G= 7427 G/n^(1/3)= 16.00 b=0.32n^-.2 nb3=   50.0 | oracle   722.5 pilot   750.0 ratio 1.038 (se 0.002)  different knots/(sum of both) 0.295
+n=1e+08 G= 7427 G/n^(1/3)= 16.00 b=0.68n^-.2 nb3=  500.1 | oracle   722.5 pilot   728.6 ratio 1.008 (se 0.001)  different knots/(sum of both) 0.132
+n=1e+08 G=29708 G/n^(1/3)= 64.00 b=0.15n^-.2 nb3=    5.0 | oracle   987.5 pilot  1133.3 ratio 1.148 (se 0.004)  different knots/(sum of both) 0.716
+n=1e+08 G=29708 G/n^(1/3)= 64.00 b=0.32n^-.2 nb3=   50.0 | oracle   987.5 pilot  1031.5 ratio 1.045 (se 0.004)  different knots/(sum of both) 0.466
+n=1e+08 G=29708 G/n^(1/3)= 64.00 b=0.68n^-.2 nb3=  500.1 | oracle   987.5 pilot   997.5 ratio 1.010 (se 0.001)  different knots/(sum of both) 0.213
+n=1e+08 G=59416 G/n^(1/3)=128.01 b=0.15n^-.2 nb3=    5.0 | oracle  1136.9 pilot  1325.2 ratio 1.166 (se 0.007)  different knots/(sum of both) 0.793
+n=1e+08 G=59416 G/n^(1/3)=128.01 b=0.32n^-.2 nb3=   50.0 | oracle  1136.9 pilot  1196.4 ratio 1.052 (se 0.005)  different knots/(sum of both) 0.539
+n=1e+08 G=59416 G/n^(1/3)=128.01 b=0.68n^-.2 nb3=  500.1 | oracle  1136.9 pilot  1145.4 ratio 1.008 (se 0.002)  different knots/(sum of both) 0.270
