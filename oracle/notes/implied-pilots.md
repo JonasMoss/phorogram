@@ -1,10 +1,15 @@
 # Implied pilots, and how good a pilot has to be
 
-*By an AI agent. Sections 2, 3 and 4 have paper proofs that nobody has refereed and that are not in Lean. Section 5 is a heuristic,
-checked by [simulation](../sim/pilot_quality/README.md).*
+*By an AI agent. An AI referee read sections 1 to 4 of the first version and found no false statement, but gaps, which are repaired here. The shorter proof of Theorem 1, the general form of Theorem 2, and Theorem 3 with its proof
+come from a second agent and were checked by the author of this note only. None is in Lean. Section 5 is a heuristic, checked by [simulation](../sim/pilot_quality/README.md) and by a referee. Section 6 is a
+[simulation study](../sim/pilot_tuning/README.md).*
 
-**In short.** The rules here that reach the oracle's constant choose cuts with the help of a pilot, given or implied. A pilot is good if its error is
-nearly constant over the length of a bin. To second order a pilot error costs a quadratic form, the same for all smooth densities up to scaling.
+**In short.**
+
+1. The rules here that reach the oracle's constant choose cuts with a pilot, given or implied. A pilot is good if its error is nearly constant over the length of a bin.
+2. The loss from a pilot error is exactly what the error leaves behind in the histogram (Theorem 2). It is at most quadratic in the error, in the Brownian model on a window (Theorem 3).
+3. One curve $q$ describes this loss for all smooth densities, and it predicts the loss at real sample sizes.
+4. **It does not change the choice of pilot.** Pooled leave-one-out CV was better than every rule that the theory suggested.
 
 Notation: $f\in H^1[0,1]$ is a density, $\varepsilon=n^{-1/3}$, $\Gamma=F_n-F$, $\|\cdot\|$ is the norm of $L^2[0,1]$. Histograms $H$ have heights
 $N_I/(n|I|)$. $L(H)=\|H-f\|^2$, $L_*=\inf L$ and $G_H=F_n-\int_0^\cdot H$, which is zero at the edges of the bins.
@@ -30,9 +35,9 @@ $$
 $$
 In braces is the criterion $K_{g'}$ of [the slope rule](knot-density-slope.md). So a slope $\hat s$ is the pilot $\int_0^\cdot\hat s$ with any constant added.
 
-**Rules that score a histogram by its own smooth part.** Let $P$ be an orthogonal projection onto a space of smooth functions, and let $\widehat H$ minimize
-$-\|H\|^2+\Lambda\|H-PH\|^2$ over some set of histograms, $\Lambda>1$. Since $\|H-PH\|=\min_{p\in\operatorname{ran}P}\|H-p\|$, $\widehat H$ is also the
-minimizer for the fixed target $p=P\widehat H$. Completing the square, $\widehat H$ minimizes $\|H-g\|$ over the same set, with
+**Rules that score a histogram by its own smooth part.** Let $P$ be an orthogonal projection, and let $\widehat H$ minimize
+$J(H)=-\|H\|^2+\Lambda\|H-PH\|^2$ over some set of histograms, $\Lambda>1$. Put $Q(H)=-\|H\|^2+\Lambda\|H-P\widehat H\|^2$. Then $Q\ge J$ with equality at $\widehat H$, so
+$\widehat H$ minimizes $Q$ too. Completing the square, $\widehat H$ is a best histogram of the set for the pilot
 $$
 g=\frac{\Lambda}{\Lambda-1}P\widehat H .
 $$
@@ -42,15 +47,14 @@ $$
 | [Own lines](intrinsic-histogram.md), penalty alone ($\Lambda=\infty$) | the histogram's own blockwise lines $P_k\widehat H$ |
 | [High frequencies](penalized-sharp.md) | its own first $m$ cosines, $\frac\Lambda{\Lambda-1}P_m\widehat H$ |
 
-The factor makes the second pilot too steep. Without it (penalty alone) the rule should be close to the one with pilot $P_mdF_n$.
-
-An implied pilot says nothing by itself, since every histogram is the best one for $g=H$. The question is whether the pilot is good.
+This pilot depends on $\widehat H$. So it does not contradict the remark in [intrinsic-histogram.md](intrinsic-histogram.md) that the score is not a distance to a fixed target. The converse fails:
+a histogram can be the best one for its own implied pilot without minimizing $J$. In fact every histogram is the best one for $g=H$. The question is whether the pilot is good.
 
 ## 3. Good pilots
 
 Let $\mathcal H$ be the histograms with bins of length at most $w=\beta_n\varepsilon\le1$, $\beta_n\ge1$ deterministic. A pilot is any $g\in L^2[0,1]$ computed from the sample. Let
 $$
-D_g(H)=\|H-g\|^2-\inf_{\mathcal H}\|\cdot-g\|^2,\qquad
+D_g(H)=\|H-g\|^2-\inf_{\mathcal H}\|\cdot-g\|^2,\qquad R(H)=L(H)-L_w,\quad L_w=\inf_{\mathcal H}L,\qquad
 \kappa_w(g)=\inf_{u\in H^1}\big\{w\|u'\|+\|g-f-u\|\big\}.
 $$
 A rule $\widehat H$ is *sharp* if $n^{2/3}\,\mathbb E[L(\widehat H)-L_*]\to0$.
@@ -67,113 +71,180 @@ between $L^2$ and $H^1$, which is equivalent to the $L^2$ modulus of continuity 
 | $u=0$ (level) | $n^{2/3}\,\mathbb E\|g-f\|^2\to0$ | not needed |
 
 The first row is the slope rule as a corollary. It weakens the condition $\beta_n^4\,\mathbb E\|\hat s-f'\|^2\to0$ in the growing cap corollary of
-[knot-density-slope.md](knot-density-slope.md). The second is the condition of [general-pilots.md](general-pilots.md). Pilots with jumps, or with
-small fast wiggles, are covered by the second only.
+[knot-density-slope.md](knot-density-slope.md). The second is the condition of [general-pilots.md](general-pilots.md).
 
-*Proof.* Let $g-f=u+v$ with $u\in H^1$. For $H,h\in\mathcal H$
+*Proof.* The two criteria differ by $-2\int H(g-f)$ plus terms without $H$. For $u\in H^1$ we have $\int(H-h)u=\int(G_H-G_h)u'$. So for $H,h\in\mathcal H$
 $$
-\big[\|H-g\|^2-\|h-g\|^2\big]-\big[L(H)-L(h)\big]=-2\int(H-h)v-2\int(G_H-G_h)u' .
+\Big|\big[\|H-g\|^2-\|h-g\|^2\big]-\big[L(H)-L(h)\big]\Big|=2\Big|\int(H-h)(g-f)\Big|\le2\kappa_w(g)\max\Big\{\|H-h\|,\frac{\|G_H-G_h\|}w\Big\}.
 $$
 *$G_H$ is small if the loss is.* On a bin $I$, $G_H$ is $\Gamma$ minus its linear interpolation plus $\int_l^x(f-\bar f)$. The first part is at most $2D_w(x)$, with
 $D_w(x)$ the largest $|\Gamma(J)|$ over intervals $J\subset[x-w,x+w]$. The second is zero at both ends of $I$, so its norm is at most
 $\frac{|I|}\pi\|f-\bar f\|_I$. As $\|f-\bar f\|^2\le L(H)$,
 $$
-\|G_H\|\le N+\frac w\pi\sqrt{L(H)},\qquad N=2\Big(\int D_w^2\Big)^{1/2},\qquad\mathbb EN^2\le\frac{Cw}n .
+\|G_H\|\le N+w\sqrt{L(H)},\qquad N=2\Big(\int D_w^2\Big)^{1/2},\qquad\mathbb EN^2\le\frac{Cw}n .
 $$
-*Comparison.* So the difference above is at most $a+b\sqrt{L(H)}+b\sqrt{L(h)}$ with $a=4\|u'\|N$ and $b=\frac{2w}\pi\|u'\|+2\|v\|$. Let
-$L_w=\inf_{\mathcal H}L$ and $R=L-L_w$. With $-x+b\sqrt x\le\frac{b^2}4$ and $b\sqrt R\le\frac12R+\frac12b^2$
+The last bound holds since $\mathbb ED_w(x)^2\le\frac CnF([x-w,x+w])$. So the maximum is at most $\sqrt{L(H)}+\sqrt{L(h)}+2N/w$.
+
+*Comparison.* With $\kappa=\kappa_w(g)$, taking the infimum over $h$ and using $2ab\le\frac12a^2+2b^2$,
 $$
-D_g(H)\le R(H)+a+2b\sqrt{L(H)}+\tfrac14b^2,\qquad R(H)\le2D_g(H)+2a+4b\sqrt{L_w}+b^2 .\tag{1}
+\tfrac12R(H)-\delta\le D_g(H)\le\tfrac32R(H)+\delta,\qquad\delta=3\kappa^2+4\kappa\sqrt{L_w}+4\kappa N/w .\tag{1}
 $$
-*Expectations.* Choose $u$ within a factor 2 of the infimum and let $r_n^2=\mathbb E\kappa_w(g)^2=o(\varepsilon^2)$. Then $\mathbb Eb^2\le16r_n^2$ and
-$\mathbb Ea\le Cr_n(nw)^{-1/2}=C\beta_n^{-1/2}\varepsilon r_n$. Bins of length about $\varepsilon$ give $\mathbb EL_w\le C\varepsilon^2$, and a sharp rule has
-$\mathbb EL(\widehat H)\le C\varepsilon^2$. So all error terms in (1) are $o(\varepsilon^2)$ in mean.
+*Expectations.* Let $r_n^2=\mathbb E\kappa^2=o(\varepsilon^2)$. Bins of length about $\varepsilon$ give $\mathbb EL_w\le C\varepsilon^2$. By Cauchy and Schwarz
+$\mathbb E\delta\le3r_n^2+C\varepsilon r_n+C\beta_n^{-1/2}\varepsilon r_n=o(\varepsilon^2)$.
 
-*The bound on the bins.* Cut bins longer than $w$ into equal pieces longer than $w/2$. The squared bias does not grow and the count errors cost at most $4S/w$ with
-$\mathbb ES\le C/n$. So $0\le\mathbb E[L_w-L_*]\le C\varepsilon^2/\beta_n\to0$. For $u=0$ we have $a=0$ and $G_H$ is not used, so $\mathcal H$ can be all histograms. $\square$
+*The bound on the bins.* Cut bins longer than $w$ into equal pieces longer than $w/2$. The squared bias does not grow. Split $[0,1]$ into cells of length $w$ and let $S$ be the sum over the cells of the largest
+$\Gamma(J)^2$ in three neighbouring cells. The count errors cost at most $4S/w$, and $\mathbb ES\le C/n$. So $0\le n^{2/3}\mathbb E[L_w-L_*]\le C/\beta_n\to0$. $\square$
 
-**Rate.** If $D_g(\widehat H)=0$ and $r_n\le\varepsilon$, then $\mathbb E[L(\widehat H)-L_*]\le C_f(\varepsilon r_n+\varepsilon^2/\beta_n)$.
+**Rate.** If $r_n\le\varepsilon$, then $\mathbb E[L(\widehat H)-L_*]\le2\,\mathbb ED_g(\widehat H)+C_f(\varepsilon r_n+\varepsilon^2/\beta_n)$.
 
-**The slope condition cannot be weakened in general.** Let $f(x)=2x$, $\hat s=0$ on $[0,\beta_n^{-2}]$ and $\hat s=2$ elsewhere, $\beta_n\to\infty$, $\beta_n^3\le\frac14n^{1/3}$. Then
-$\|\hat s-f'\|=2/\beta_n\to0$. On the stretch the criterion is $\int H^2$, so merging bins never hurts, and there is a minimizer with $O(\beta_n^{-2}/w)$ bins there. Its
-squared bias is at least $c\beta_n^{-2}w^2=c\varepsilon^2$, while the oracle pays $o(\varepsilon^2)$ there.
+**Remarks.**
 
-## 4. An exact formula for the excess
+* *Other sets.* The proof works for each $\mathcal H'\subset\mathcal H$ with $n^{2/3}\mathbb E[\inf_{\mathcal H'}L-L_*]\to0$, with $D_g$ relative to $\mathcal H'$. This covers grids of knots and the forced cuts of the own lines.
+* *All histograms.* With $u$ constant, $G_H$ is not used. So without any bound on the bins $n^{2/3}\,\mathbb E\inf_c\|g-f-c\|^2\to0$ is enough.
+* *Rough densities.* Of $f$ only $\mathbb EL_w=O(\varepsilon^2)$ was used, so densities with jumps are allowed. But kernel pilots do not meet the condition there, see [pilot-jumps.md](pilot-jumps.md).
+* *Other extensions*, not written out: a cap chosen from the data, the whole line with the bounds of the Lean proof of the slope rule, and regressograms. For projections on piecewise polynomials of degree $k$ one integrates by parts
+  $k+1$ times. In two dimensions the level row works, but the slope row needs a new idea for the noise.
 
-The bound in (1) is linear in the pilot error. The truth is quadratic, for a simple reason.
+**How sharp is the slope condition?** It is not enough that $\beta_n\|\hat s-f'\|$ is bounded. Let $f(x)=2x$, $\hat s=0$ on a stretch of length $S=\beta_n^{-2}$ at zero and $\hat s=2$ elsewhere, $\beta_n\to\infty$,
+$\beta_n^3\le\frac14n^{1/3}$. Then $\beta_n\|\hat s-f'\|=2$. On the stretch the criterion is $\int H^2$, so merging neighbours never hurts, and strictly helps if the heights differ. So we may assume that each minimizer has no two
+neighbours in the stretch with union of length at most $w$. That leaves at most $\frac94S/w$ bins, over a length of at least $\frac34S$, with squared bias at least $0.02\,Sw^2=0.02\,\varepsilon^2$. Bins of length about $\varepsilon$ in
+their place would pay $C\varepsilon^2S=o(\varepsilon^2)$ in mean. So no minimizer is sharp.
 
-Fix a finite set of partitions and an error $e\in L^2$ that does **not** depend on the sample. Let $H_a$ be the best histogram for the pilot $f+ae$, let
-$X(a)=\mathbb E[L(H_a)-L(H_0)]$ be the excess and $m(a)=\mathbb E\int H_ae$.
+## 4. What a pilot error costs
 
-> **Proposition 2.** $m$ is nondecreasing, and for $a\ge0$
-> $$X(a)=2\int_0^a\big(m(a)-m(t)\big)\,dt .$$
-> So $X$ is nondecreasing on $[0,\infty)$. If $m$ has a derivative $\chi$ at zero, then $X(a)=\chi a^2+o(a^2)$.
+The bound in (1) is linear in the pilot error. The truth should be quadratic, since the oracle is a minimum.
 
-*Proof.* On each sample $V(a)=\min_H\{L(H)-2a\int He\}$ is a minimum of finitely many affine functions of $a$. So it is concave, and its slope is $-2\int H_ae$ except at
-finitely many $a$. Hence $\int H_ae$ is nondecreasing and $V(a)-V(0)=-2\int_0^a\int H_te\,dt$. By definition $L(H_a)-L(H_0)=V(a)-V(0)+2a\int H_ae$. Take means.
-Also $X(a)-X(b)\ge2b\,(m(a)-m(b))\ge0$ for $a\ge b\ge0$. If $m(t)=m(0)+\chi t+o(t)$, the integral is $\frac12\chi a^2+o(a^2)$. $\square$
+**An exact formula.** Let $S$ be any set, $\ell:S\to\mathbb R$, and let $\varphi:S\to L^2$. For $e\in L^2$ let $s_a$ minimize $\ell(s)-2a\int\varphi(s)e$, $a\in\mathbb R$, and write $\mu(a)=\int\varphi(s_a)e$.
 
-In words: **a pilot error costs as much as it leaves traces in the average histogram.** The first order term vanishes since the oracle is a minimum. That $X$ grows with the
-size of the error extends Proposition 3 of [knot-density-slope.md](knot-density-slope.md) from slopes to all errors. The formula needs no asymptotics. What is not proved is that $m$ is
-differentiable in the limit, though the average over samples should smooth out the jumps of $H_a$.
+> **Theorem 2.** $\mu$ is nondecreasing, and
+> $$\ell(s_a)-\ell(s_0)=2\int_0^a\big(\mu(a)-\mu(t)\big)\,dt .$$
+
+*Proof.* $V(a)=\min_s\{\ell(s)-2a\int\varphi(s)e\}$ is a minimum of affine functions, so it is concave. $-2\mu(a)$ is a supergradient at $a$. So $\mu$ is nondecreasing and $V(a)-V(0)=-2\int_0^a\mu$. By definition
+$\ell(s_a)-\ell(s_0)=V(a)-V(0)+2a\mu(a)$. $\square$
+
+This is an envelope theorem and has nothing to do with histograms. For us $s=H$, $\ell=L$, $\varphi(H)=H$, and $H_a$ is the best histogram for the pilot $f+ae$. In words: **a pilot error costs as much as it leaves traces in the histogram.**
+
+* It holds **on every sample**, also when $e$ is computed from the same sample.
+* $L(H_a)$ grows with $|a|$ on both sides of zero, on every sample. For $e\propto f'$ this is Proposition 3 of [knot-density-slope.md](knot-density-slope.md).
+* It holds for every set of partitions with minimizers, and for Bregman losses, with $\varphi(H)=\log H$ for Kullback and Leibler.
+* In mean, $X(a)=\mathbb E[L(H_a)-L(H_0)]=2\int_0^a(m(a)-m(t))dt$ with $m(a)=\mathbb E\int H_ae$. If $e$ is fixed, $m$ is the trace in the *mean* histogram.
+
+**The quadratic law.** If $m(t)-m(0)\approx\chi t$, then $X(a)\approx\chi a^2$. For fixed $n$ and finitely many partitions this cannot hold down to zero: $m$ is then a step function, since the counts take finitely many values. So the
+law belongs to the limit, where the noise is Gaussian. There half of it can be proved.
+
+Let $Y=G_0+W$ on $[0,T]$ with $W$ a Brownian motion and $G_0$ any fixed function in $H^1$, and let $\mathcal K$ be the partitions with knots in a finite grid that contains $0$ and $T$. $H_a$ has the heights $\Delta Y/|I|$ of the best partition for
+the target $g_a=G_0'+ae$, with $e\in H^1$ fixed. The loss is $\|H-G_0'\|^2$.
+
+> **Theorem 3.** Let $\sigma^2=\sup_a\mathbb E\min_K\|H_K-g_a\|^2$ over the $a$ in question. Then
+> $$|m(a)-m(b)|\le\Lambda|a-b|,\qquad X(a)\le\Lambda a^2,\qquad\Lambda=\tfrac89\,\|e'\|^2\,T^2(1+\sigma).$$
+
+The constant does not depend on the grid. It is far from sharp: in an example it is $177$ and the steepest slope of $m$ seen is $1.7$.
+
+*Lemma.* Let $G$ be a primitive of the target and $Z=Y-G$. For a partition $K$ let $C_K$ be the polygon of $Z$ on $K$, let $p_K$ be the polygon of $G$ on $K$ minus $G$, and $U_K=C_K+p_K$, so that $U_K'=H_K-G'$. If $K$ and $K'$ are both minimizers, then
+$\|U_K-U_{K'}\|^2\le\frac{16}3\|C_K-C_{K'}\|^2$.
+
+*Proof.* Up to a constant the criterion is $\sum\{(\Delta Z)^2-(\Delta G)^2\}/|I|$. Splitting a bin at $x$ into lengths $\alpha,\beta$ adds $\frac{\alpha+\beta}{\alpha\beta}\{(Z-C_K)^2-p_K^2\}(x)$. This is not negative at a minimizer. At a knot $x$
+of $K'$ we have $Z=C_{K'}$ and $p_{K'}=0$. So $|C_K-C_{K'}|\ge|p_K-p_{K'}|$ there, and by symmetry on $K\cup K'$. Between neighbours in $K\cup K'$ both differences are linear. Let the first one have end values $c_0,c_1$. The end values
+of $U_K-U_{K'}$ lie between $0$ and $2c_0$, and $0$ and $2c_1$. The integral of the square of a linear function is $\frac{|I|}3(x_0^2+x_0x_1+x_1^2)$, which is convex, so its maximum is at a corner. The ratio is at most
+$4\max\{1,\;c_0^2/(c_0^2+c_0c_1+c_1^2)\}\le\frac{16}3$, up to exchange of the ends. $\square$
+
+*Proof of Theorem 3.* Let $V(a,W)=\min_K\{\|H_K\|^2-2\int H_Kg_a\}$, a minimum of finitely many smooth functions of $a$ and the values of $W$ on the grid. Its second derivative has a regular part and a negative part on the surfaces where two
+partitions tie. There a derivative of $V$ in a direction $v$ jumps by some $n_v$, and the mass in this direction is $n_v^2$ times a measure that is the same for all directions.
+
+* *Direction $a$.* No regular part. $\partial_aV=-2\int H_ae$, so $n_a^2=4\big(\int(U_K-U_{K'})e'\big)^2\le4\|e'\|^2\|U_K-U_{K'}\|^2$.
+* *Noise in the direction $\psi_k$:* replace $dW$ by $dW+s\psi_kdt$, with $\psi_k=\frac T{k\pi}\phi_k^c$ and $\phi_k^c=\sqrt{2/T}\cos\frac{k\pi t}T$. Then $\partial_sV=2\int C_K'\psi_k$. $C_K=Z$ at $0$ and $T$ for all $K$, so $n_k^2=4\big(\int(C_K-C_{K'})\phi_k^s\big)^2$ with
+  the sines $\phi_k^s$, which are an orthonormal basis. By Parseval and the lemma $n_a^2\le\frac{16}3\|e'\|^2\sum_kn_k^2$.
+* *The noise directions have bounded mass.* The regular part is $2\|P_K\psi_k\|^2\le2\|\psi_k\|^2$. Gaussian integration by parts gives $|\mathbb E\partial_s^2V|=|\mathbb E[\partial_sV\,W(\psi_k)]|\le2\sigma\|\psi_k\|^2$. So the mass on the ties is at most
+  $2(1+\sigma)\|\psi_k\|^2$ in mean, and $\sum_k\|\psi_k\|^2=\sum_kT^2/(k\pi)^2=T^2/6$.
+
+Together $-\frac{d^2}{da^2}\mathbb EV\le\frac{16}3\|e'\|^2\cdot2(1+\sigma)\cdot\frac{T^2}6=2\Lambda$. As $\frac d{da}\mathbb EV=-2m$, $m$ has Lipschitz constant $\Lambda$, and $X(a)=2\int_0^a(m(a)-m(t))dt\le\Lambda a^2$. $\square$
+
+The idea: moving the noise moves the ties. Gaussian noise cannot have too many ties, and a pilot error cannot do more at a tie than the noise can.
 
 ## 5. A second order theory (heuristic)
 
 **The local model.** Near $x$ take $\ell(x)=(f/(nf'^2))^{1/3}$ as the unit of length and $|f'|\ell$ as the unit of height. The data become $t\,dt+dB$ for all smooth $f$. There the
-problem is stationary, up to a constant in the pilot that does not matter. So the linear response in Proposition 2 is a convolution, waves of different frequency do not interact, and an
-error $A\sin(\omega t+\varphi)$ costs $q(\omega)A^2/2$ per unit of length, with one universal function $q$. On $[0,1]$ this gives
+problem is stationary, up to a constant in the pilot that does not matter. So an error $A\sin(\omega t+\varphi)$ costs $q(\omega)A^2/2$ per unit of length, with one universal function $q$. On $[0,1]$ this gives
 $$
-\mathbb E[L(\widehat H)-L_*]\approx\int_0^1\sum_kq\big(\omega_k\ell(x)\big)\tfrac12A_k^2\,dx\qquad\text{for }g-f=\sum_kA_k\sin(\omega_kx+\varphi_k) .\tag{2}
+\mathbb E[L(\widehat H)-L_*]\approx\int_0^1\sum_kq\big(\omega_k\ell(x)\big)\tfrac12A_k^2\,dx\qquad\text{for }g-f=\sum_kA_k\sin(\omega_kx+\varphi_k),\tag{2}
 $$
+in mean over independent uniform phases. For fixed phases waves of nearby frequencies interact, since $\ell$ varies.
 
-**The response.** 1000 paths, error in the last digits about $0.01$. The second row is the excess, the third the trace in the mean histogram, which should be the same.
+**The response.** Trace in the mean histogram, on a mesh of $\frac1{128}$, or $\frac1{512}$ for the last three. Simulation error at most $0.02$.
 
-| $\omega$ | 0.2 | 0.4 | 0.8 | 1.6 | 2.4 | 5 | 12 |
-|---|---|---|---|---|---|---|---|
-| Excess, $q$ | 0.10 | 0.31 | 0.70 | 0.96 | 0.94 | 0.63 | 0.25 |
-| Trace | 0.10 | 0.31 | 0.70 | 0.97 | 0.94 | 0.63 | 0.27 |
+| $\omega$ | 0.2 | 0.4 | 0.8 | 1.6 | 2.4 | 5 | 12 | 20 | 40 |
+|---|---|---|---|---|---|---|---|---|---|
+| $q$ | 0.10 | 0.33 | 0.71 | 0.96 | 0.92 | 0.64 | 0.35 | 0.21 | 0.10 |
 
-* *Slow errors:* $q(\omega)\approx c\,\omega^2$ with $c\approx2.5$. Only the slope counts.
+* *Slow errors:* $q(\omega)\approx c\,\omega^2$, only the slope counts. $c$ grows from $2.7$ to $3.0$ on meshes from $\frac1{32}$ to $\frac1{512}$, and extrapolates to about $3.1$.
 * *Errors as long as a few bins:* nearly the full squared error is paid.
-* *Fast errors* average out within the bins, about like $1/\omega$. This is for errors that do not depend on the sample. The sample itself as a pilot is useless.
-* *Quadratic:* amplitudes $0.1$ and $0.2$ give the same $q$ within the error. Two waves together cost $0.0270$, and $0.0276$ if added up.
+* *Fast errors* average out within the bins, about like $1/\omega$ for $5\le\omega\le40$. For $\omega\ge20$ the mesh still matters. White noise as error is outside this theory.
+* *Quadratic:* for $\omega\le5$ amplitudes $0.1$ and $0.2$ give the same $q$. For $\omega=8$ and $12$ the larger one gives about 10% less.
+* *Third order:* a slope that is 10% too flat costs $0.035$, one that is 10% too steep $0.022$, where the oracle has $0.236$.
 
-The condition of Theorem 1 is a coarse version of (2), since $\kappa_w(g)^2$ is of the order of $\sum_k\min(1,w^2\omega_k^2)A_k^2$.
+**Formulas for constant slope errors.** Let $j(\epsilon)$ be the oracle's cost density when the data have slope $1+\epsilon$ and the target has slope $1$, as in [strict-excess.md](strict-excess.md), and $C=j(0)$. Scaling and the symmetry
+$j(\epsilon)=j(-\epsilon)$ give, if $j$ is smooth,
+$$
+c=\frac C9-\frac{j''(0)}2,\qquad X(a)=c\,a^2-\Big(\frac{8c}3-\frac{16C}{81}\Big)a^3+O(a^4)\qquad\text{per unit of length.}
+$$
+With the $c$ of the simulation the cubic term is about $7$ to $8$, as observed. So the cost of too flat against too steep follows from $c$.
 
-**Does it predict real samples?** $n=10^5$, 300 samples, $g-f$ a wave of amplitude $0.0032$. Entries are $n^{2/3}$ times the excess. $q$ is taken from the local model, nothing is fitted.
+**Does it predict real samples?** 600 samples of $n=10^4$ and 500 of $n=10^5$, $g-f$ a wave of amplitude $0.15\,n^{-1/3}$. Entries are $10^3n^{2/3}$ times the excess. Nothing is fitted.
 
 | Waves on $[0,1]$ | 1 | 3 | 8 | 20 | 50 | 120 |
 |---|---|---|---|---|---|---|
-| $\frac12+x$, predicted | 0.00049 | 0.0035 | 0.0094 | 0.0101 | 0.0054 | 0.0021 |
-| observed | 0.00049 | 0.0035 | 0.0095 | 0.0100 | 0.0056 | 0.0024 |
-| $1+0.8\cos2\pi x$, predicted | 0.00036 | 0.0016 | 0.0050 | 0.0091 | 0.0089 | 0.0049 |
-| observed | 0.00015 | 0.0012 | 0.0048 | 0.0092 | 0.0091 | 0.0052 |
+| $\frac12+x$, $n=10^4$, predicted | 2.24 | 8.4 | 10.4 | 6.5 | 3.1 | 1.3 |
+| observed | 1.92 | 7.8 | 10.5 | 6.4 | 2.9 | 1.1 |
+| $\frac12+x$, $n=10^5$, predicted | 0.49 | 3.8 | 9.7 | 10.0 | 5.9 | 2.8 |
+| observed | 0.52 | 3.5 | 9.4 | 10.1 | 5.8 | 2.4 |
+| $1+0.8\cos2\pi x$, $n=10^5$, predicted | 0.38 | 1.6 | 5.2 | 9.3 | 8.9 | 5.3 |
+| the same, $\ell$ capped at the modes | 0.18 | 1.4 | 5.2 | 9.5 | 9.1 | 5.4 |
+| observed | 0.15 | 1.2 | 4.8 | 9.1 | 9.1 | 5.2 |
 
-A truncated exponential agrees as well as the first density. In the last two rows slow waves cost less than predicted. That density has a mode and an antimode, where $f'=0$ and the local model fails.
+A truncated exponential behaves like the first density. For the cosine the slow waves cost less than (2) says. The reason is the points with $f'=0$, where $\ell$ is infinite. The cap is
+$\ell\le(f/(nf''^2))^{1/5}$ at such a point, the scale at which the slope is no longer nearly constant.
 
-**What this says about choosing a pilot.** For smooth pilots only the slow part matters, and (2) becomes
+**Slow errors.** For these (2) becomes
 $$
 \mathbb E[L(\widehat H)-L_*]\approx c\,n^{-2/3}\int f^{2/3}|f'|^{-4/3}\,\mathbb E(g'-f')^2\,dx .\tag{3}
 $$
-1. *A pilot should be tuned for its slope, with this weight,* not for its own squared error. For a kernel pilot of order two and smooth $f$ the best bandwidth is then of order $n^{-1/7}$ in place of
-   $n^{-1/5}$. The relative excess is of order $n^{-4/7}$ in place of $n^{-2/5}$, away from the modes. Compare [pilot-ranking.md](pilot-ranking.md).
-2. *The modes.* The weight is not integrable at a simple zero of $f'$. The local model breaks down within $n^{-1/5}$ of it, where $\ell(x)$ reaches the distance to the zero. Cutting (3) off there gives a factor of order
-   $n^{1/15}$. The table suggests that this overstates the cost.
-3. *Reuse of the sample.* For a kernel pilot with bandwidth $b$ in local units, only the noise and no bias:
+For a kernel pilot of order two and smooth $f$ the best bandwidth is then of order $n^{-1/7}$ in place of $n^{-1/5}$, and the relative excess of order $n^{-4/7}$ in place of $n^{-2/5}$, away from the modes. The weight is not integrable at
+a mode. With the cap it gives a factor of order $n^{1/15}$.
 
-   | $b$ | 2 | 3 | 4 |
+## 6. Does it matter for the choice of pilot?
+
+No. [18 densities](../sim/pilot_tuning/README.md), $n=10^2$ to $10^5$, with the test on fresh samples and a rule fixed beforehand: a change must lower the loss by 2% at every $n\ge10^3$ and cost no density more than 10%.
+
+1. **Keep the pool** of splines, cosines, Legendre polynomials and a Gaussian kernel with one leave-one-out CV ([sim/pools](../sim/pools/README.md)). No rule passed the test. Change in the loss in per cent:
+
+   | Rule, against CV in the same family or pool | $10^3$ | $10^4$ | $10^5$ | worst density |
+   |---|---|---|---|---|
+   | Kernel, bandwidth $\times1.19$ | $+7$ | $-2$ | $-2$ | $+88$ |
+   | Kernel, bandwidth $\times n^{2/35}$ | $+23$ | $+16$ | $+12$ | $+264$ |
+   | Kernel, CV for the slope | $+20$ | $+14$ | $+8$ | $+121$ |
+   | Kernel, CV for (3) | $+47$ | $+68$ | $+72$ | $+1456$ |
+   | Kernel, CV for (2) | $+1$ | $0$ | $+1$ | $+59$ |
+   | Kernel and cosines, CV for (2) | $+1$ | $+1$ | $+6$ | $+40$ |
+
+2. *Why CV is good enough.* For splines and cosines the best levels for the pilot's own error and for its slope nearly agree. For kernels the effect is there: the best bandwidth is 1.00, 1.10, 1.25 and 1.45 times the best one for the
+   pilot, for $n=10^2$ to $10^5$. But knowing this is worth 1% to 6%, and the noise of CV costs 8% to 22%.
+3. *(2) is a good description.* At CV levels its median ratio to the observed excess is 0.90 to 0.98, though the pilot uses the same sample. It orders the families almost perfectly, but so does the pilot's own error.
+4. *(3) is not usable.* It is 4 to 12 times too high, since the errors of real pilots are not slow, and the weight explodes where $f$ is flat.
+5. **One kernel is nearly as good as the pool, if it is corrected at the boundary.** A Gaussian kernel with linear boundary correction, alone, against the pool:
+
+   | | $10^3$ | $10^4$ | $10^5$ |
    |---|---|---|---|
-   | From $q$ | 0.0284 | 0.0105 | 0.0049 |
-   | Noise from a fresh sample | 0.0312 | 0.0107 | 0.0050 |
-   | Noise from the same sample | 0.0260 | 0.0098 | 0.0049 |
+   | Corrected kernel | $+0.6\ (0.5)$ | $-0.4\ (0.6)$ | $+4.2\ (0.4)$ |
+   | worst density | $+25$ | $+20$ | $+20$ |
+   | Reflected kernel | $+11.0\ (0.6)$ | $+9.2\ (0.7)$ | $+12.5\ (0.5)$ |
 
-   So for wide kernels the reuse does not matter here. Proposition 2 itself needs independence.
-4. *The sign matters at third order.* A slope that is 20% too flat costs $0.175$ and one that is 20% too steep $0.060$, where the oracle has $0.255$. For 5% it is $0.0079$ and $0.0058$.
+   This is the simplest pilot that does well. At $n=100$ it lost up to 52% to the reflected kernel. The theorem for [the pool](pooled-pilot-sharp.md) covers the reflected kernel, not this one.
 
-## 6. Open
+Not tested: the whole line, budgets of bins, bandwidths that vary with $x$.
 
-1. Prove that the mean histogram of the local model is differentiable in the pilot, and that $q(\omega)/\omega^2$ has a positive finite limit at zero. With Proposition 2 this gives the quadratic law there.
-2. Prove (2) for densities with $f'\ne0$, first for errors that do not depend on the sample, then for kernel pilots.
-3. The contribution of the modes.
-4. Can (3) be estimated from the sample well enough to choose a pilot by it? The slope needs its own pilot, and the weight is large near the modes.
-5. The constants: is $q\le1$, and is there a formula for $c$?
+## 7. Open
+
+1. The other half of the quadratic law, a lower bound, and both per unit of length on the line. For that the arguments of [mean-constant.md](mean-constant.md) have to be uniform over small fields.
+2. Existence of $q(\omega)$. Theorem 3 gives a derivative of $m$ for almost every $a$, not at zero.
+3. (2) for densities with $f'\ne0$, and the contribution of the modes.
+4. Is the boundary-corrected kernel with CV sharp? It needs the condition of Theorem 1, that is the usual rate for the pilot.

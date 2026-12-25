@@ -1,0 +1,17 @@
+FIXED BEFORE ANY RESULT (input to the analysis; not a report)
+Truth-based criteria per (family,level): ISE of pilot; slope error int(g'-f')^2; W3 = int l_eff^2 (g'-f')^2 (formula 3, c left out);
+ Q2 = int |sqrt(q)(D l_eff) (g-f)|^2 (formula 2, q interpolated from repo response.txt); loss of the fitted histogram; oracle loss.
+Cutoff at modes/flat parts: l_eff(x) = least s with n s (halfrange of f on [x-s,x+s])^2 = mean of f there, s<=1/2. It equals (f/(n f'^2))^{1/3}
+ for linear f and is of order n^{-1/5} at a simple mode. Same definition for plug-in versions.
+Families: K reflected Gaussian; L Gaussian with linear boundary correction; S linear spline; C cosine; Q 1,x,x^2 + cosine.
+Densities A (10, exploratory) and B (8, only for confirmation). Bins at most 12 n^{-1/3}. Mesh 2048 (n<=1e3), 4096.
+Feasible: LOO CV in family, on the project's ranges (h>=1/(8n^{1/3}), J,M<=4n^{1/3}); pooled LOO over K,S,C; pooled over all;
+ CV level shifted by 2^{s/4}, s=-4..4; theory shift n^{2/35} wider h (s=2,3,4 at 1e3,1e4,1e5);
+ slope CV (K,C); plug-in weighted slope CV (K).
+Rule for a recommendation: on fresh samples geometric mean loss over densities falls by >=2% at every n>=1e3, and no density loses >10%.
+ADDED after seeing set A at n=1e2 and 1e3 only, before set B or the fresh seeds were drawn:
+ * W3 with two tighter caps on l: l<=n^{-1/5}/2 (w3c5) and l<=n^{-1/3} (w3c3), since W3 failed on flat stretches where l_eff is 0.5.
+ * Feasible "response CV" (qcv): unbiased leave-one-out score for int |sqrt(q)(D l)(g-f)|^2 (formula 2), l from the kernel LOO-CV pilot. For K, C and the pool K+C.
+Test: seed 2 on A and on the new densities B, all n. One verdict: qcv against LOO-CV in K, C and the pool KC, by the rule in DESIGN.txt.
+ADDED after all of the above, before running: the exact pool that oracle/sim/pools/README.md recommends (S,C,Legendre,K; levels 1,2,4,..,2^(top+1)) was not in sim.cpp.
+Fresh seeds 4 (A), 5 (B), n=1e3,1e4,1e5. Contrasts against that pool: replace K by L; drop K; pool of L only; add Q. Same rule for a recommendation as DESIGN.txt.
