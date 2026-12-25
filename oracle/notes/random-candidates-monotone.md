@@ -111,4 +111,4 @@ $f(x)=3e^{3x}/(e^3-1)$, which grows by a factor 20 over $[0,1]$, from one bin. S
 
 ## 6. What monotonicity is used for
 
-It is used only for the lower bound $\beta^2l^3pq/4$ on the bias gain in Lemma 1, that is, for the probability of stopping early. Sections 2 and 3 are local and need only $f(y)f'(y)\ne0$. For smooth densities with finitely many critical points the plan is therefore to replace Lemma 1. In a bin that contains a critical point the bias gain can vanish at an interior point, and all $M$ candidates must be near it. The powers of $r$ in that case decide which $M$ are enough.
+It is used only for the lower bound $\beta^2l^3pq/4$ on the bias gain in Lemma 1, that is, for the probability of stopping early. Sections 2 and 3 are local and need only $f(y)f'(y)\ne0$. [The note on densities with bumps](random-candidates-bumps.md) replaces Lemma 1 for smooth densities with finitely many critical points. There the bias gain can vanish at an interior point, and $M\ge2$ is needed.
