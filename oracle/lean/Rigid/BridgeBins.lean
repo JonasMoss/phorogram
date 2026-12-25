@@ -11,7 +11,7 @@ import Mathlib.Tactic
 
 `FreeCuts` describes a histogram by a list of knots, `CountClt` by a finite set of bins, and by
 marks for the knots that use the right count. `binsOf` gives the bins of a list. Costs and numbers
-of occupied bins agree (`cost_binsOf`), and every set of bins comes from a list (`exists_list`).
+of occupied bins agree (`cost_binsOf`), and every set of bins comes from a list (`exists_knots`).
 -/
 
 open MeasureTheory Set
@@ -149,7 +149,7 @@ theorem loss_congr (hgf : ∀ x ∈ Icc (0 : ℝ) 1, g x = f x) : ∀ (s : List 
     rw [this]
 
 /-- Every partition of [a,b) comes from a list of knots with left counts. -/
-theorem exists_list (X : Fin n → ℝ) (b : ℝ) : ∀ (k : ℕ) (a : ℝ) (Q : Bins), Q.card ≤ k → a ≤ b →
+theorem exists_knots (X : Fin n → ℝ) (b : ℝ) : ∀ (k : ℕ) (a : ℝ) (Q : Bins), Q.card ≤ k → a ≤ b →
     PartOn a b Q → ∃ s : List Knot, ((a, below X a) :: s).IsChain Rel ∧
       ((a, below X a) :: s).getLast? = some (b, below X b) ∧
       (∀ z ∈ s, z.2 = below X z.1) ∧ binsOf ((a, below X a) :: s) = Q := by

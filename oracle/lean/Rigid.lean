@@ -7,3 +7,5 @@ public import Rigid.Rigidity
 public import Rigid.Agree
 public import Rigid.Unique
 public import Rigid.Main
+public import Rigid.GapExamples
+public import Rigid.GapMean

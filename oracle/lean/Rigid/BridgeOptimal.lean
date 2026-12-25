@@ -84,7 +84,7 @@ theorem winMin_part (hg : Continuous g) (hgf : ∀ x ∈ Icc (0 : ℝ) 1, g x = 
     fun z hz => marks_num hX h.1 (hin z hz)
   refine ⟨⟨hP.2, marks_left h.1 (by rw [← hp]; exact hps), marks_left h.1 (by rw [← hq]; exact hqs),
     fun Q hQ => ?_⟩, h2⟩
-  obtain ⟨t, t1, t2, t3, t4⟩ := exists_list X q.1 _ p.1 Q le_rfl hP.1 hQ
+  obtain ⟨t, t1, t2, t3, t4⟩ := exists_knots X q.1 _ p.1 Q le_rfl hP.1 hQ
   have ep : (p.1, below X p.1) = p := Prod.ext rfl hp.symm
   have eq : (q.1, below X q.1) = q := Prod.ext rfl hq.symm
   rw [ep] at t1 t2 t4
