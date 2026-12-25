@@ -262,3 +262,8 @@ numbers. -/
 #print axioms Edge.poissonEnvelope
 #print axioms Edge.efronCuts
 #print axioms Edge.cutInsert
+#check @Agree.gapRest_plain
+#check (Agree.gapRest_of_critical : Agree.GapCritical → Gap.GapRest)
+#check (Agree.gapLaw_of_critical : Zone.ArmCritical → Agree.GapCritical → GapLaw)
+#print axioms Agree.gapRest_plain
+#print axioms Agree.gapLaw_of_critical

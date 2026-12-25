@@ -47,3 +47,4 @@ public import TameBins.EdgeEnvelope
 public import TameBins.EdgeEfron
 public import TameBins.EdgePartsCut
 public import TameBins.EdgeSparseKnot
+public import TameBins.GapRestMain
