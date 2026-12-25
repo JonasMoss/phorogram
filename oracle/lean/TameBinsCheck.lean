@@ -223,3 +223,11 @@ numbers. -/
 #check (Rest.normalLimit_of_armSmall : Rest.ArmSmall → NormalLimit)
 #print axioms FlatPiece.flat_compare
 #print axioms Rest.normalLimit_of_armSmall
+#check @Sure.sure_total
+#check (Sure.sure_contents : Sure.SureContentsOn (Set.Ico 1 (3 / 2)))
+#check @Sure.sure_ae
+#check @Sure.tame_sure_ae
+#print axioms Sure.sure_total
+#print axioms Sure.sure_contents
+#print axioms Sure.sure_ae
+#print axioms Sure.tame_sure_ae
