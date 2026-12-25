@@ -4,6 +4,9 @@
 come from a second agent and were checked by the author of this note only. None is in Lean. Section 5 is a heuristic, checked by [simulation](../sim/pilot_quality/README.md) and by a referee. Section 6 is a
 [simulation study](../sim/pilot_tuning/README.md).*
 
+**Status: parked.** No main theorem and no choice of pilot depends on this note. Worth keeping for the manuscript are two remarks: a constant added to the pilot does not matter, and with bounded bins a consistent slope is enough.
+Theorem 3 is the only proof here that is not routine. It assumes an error that does not depend on the sample, so it does not cover the pilots in use. A reason to return would be a version for such pilots, with a bound per unit of length.
+
 **In short.**
 
 1. The rules here that reach the oracle's constant choose cuts with a pilot, given or implied. A pilot is good if its error is nearly constant over the length of a bin.
@@ -247,4 +250,5 @@ Not tested: the whole line, budgets of bins, bandwidths that vary with $x$.
 1. The other half of the quadratic law, a lower bound, and both per unit of length on the line. For that the arguments of [mean-constant.md](mean-constant.md) have to be uniform over small fields.
 2. Existence of $q(\omega)$. Theorem 3 gives a derivative of $m$ for almost every $a$, not at zero.
 3. (2) for densities with $f'\ne0$, and the contribution of the modes.
-4. Is the boundary-corrected kernel with CV sharp? It needs the condition of Theorem 1, that is the usual rate for the pilot.
+4. Is the boundary-corrected kernel with CV sharp? With a smooth compactly supported weight it is the local polynomial smoother of degree one in [general-pilots.md, section 5](general-pilots.md#local-polynomial-density-fitting), and the answer
+   there is yes, in a draft that awaits review. The simulations used the Gaussian weight. For that the bounds on the tails of the kernel have to be checked.
