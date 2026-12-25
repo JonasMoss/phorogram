@@ -287,3 +287,5 @@ numbers. -/
 #print axioms Edge.Sparse.sparseCell
 #check (Edge.rowVar : Edge.RowVar)
 #print axioms Edge.rowVar
+#check (Edge.poleKnot : Edge.PoleKnot)
+#print axioms Edge.poleKnot
