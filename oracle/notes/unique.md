@@ -1,10 +1,10 @@
 # Is the best histogram unique for large $n$?
 
-*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. The report is about an earlier and longer proof of Lemma G. The one here is in Lean. Nobody has checked the repairs of the proof of Theorem 3 a second time. **Theorem 1 is proved in Lean** (`one_histogram` in [OneFunction/Main.lean](../lean/OneFunction/Main.lean)), and so is Lemma G. The rest is not, except for the lemmas that are cited from there. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). Lemma H and Theorem 4 (linear zero) use only [ties.md](ties.md).*
+*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. The report is about an earlier and longer proof of Lemma G. The one here is in Lean. Nobody has checked the repairs of the proof of Theorem 3 a second time. **Theorem 1 is proved in Lean** (`one_histogram` in [OneFunction/Main.lean](../lean/OneFunction/Main.lean)), and so are Lemma G and Theorem 4 (`ramp_unique`). The rest is not, except for the lemmas that are cited from there. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). The report also reads an earlier and longer proof of Theorem 4, with a Lemma H that is not needed any more. **Zeros and tails are treated in [unique-ends.md](unique-ends.md)**, which is stronger than Theorem 3 and section 6 here.*
 
 **In one sentence.** For a positive $C^2$ density on $[0,1]$ the best histogram is unique as a function, with probability at least $1-Ce^{-cn^{1/6}}$, and if the density has finitely many turning points and is constant on no interval, then also its list of knots is unique, with probability at least $1-Ce^{-cn^{1/6}}$, so that $m^-=m^+$.
 
-For zeros, poles and tails the question is reduced to a problem with finitely many observations. That problem is open in general. For a linear zero it is solved: for $f(x)=2x$ on $[0,1]$ the best histogram is almost surely unique at every $n$ (Theorem 4 in section 6).
+For zeros and tails see [unique-ends.md](unique-ends.md). Poles are open. For $f(x)=2x$ on $[0,1]$ the best histogram is almost surely unique at every $n$ (Theorem 4 in section 6).
 
 Notation as in [gap-smooth.md](gap-smooth.md) = [GS], [count-gap.md](count-gap.md) = [CG], [free-cuts.md](free-cuts.md) = [FC], [ties.md](ties.md) = [Ties]. $m^-\le m^+$ are the least and the greatest number of occupied bins of the best histograms of $n$ observations. $A_P$ is the polygon through the points $(t,\frac in)$, $(t,i)$ the knots of $P$. So $A_P'=H_P$ is the histogram as a function. In a bin $B$ with height $H$ let $\bar f$ be the mean of $f$, $E(x)=H^2-2H\bar f+2Hf(x)$, and $G(x)=\int_l^x(\bar f-f)$, $l$ the left end of $B$. A knot is *stationary* if $E$ does not jump there.
 
@@ -117,42 +117,22 @@ $$H=\sqrt{s(R+S)},\qquad h=\frac{R-S}{\sqrt{s(R+S)}},\qquad\text{loss}=-2sCT+2\s
 $$(1,8,4):\ 1\cdot\sqrt{25}+8\sqrt{16}+4\sqrt4=45,\qquad(10,2,1):\ 10\sqrt{16}+2\sqrt4+1\cdot\sqrt1=45 ,$$
 and $(1,6,4,2)$, $(8,2,2,1)$ and $(2,4,6,1)$, $(8,4,1)$. The knots of both chains are compatible with one sample, for an open set of samples. So this is a tie of type $\beta$ between two stationary histograms with positive probability, for every $n\ge14$.
 
-**But these pairs are never best.** For example, take $(1,8,4)$ and $(10,2,1)$ with $T=0$ and $s=1$. The knots are at $-0.2,-2.2,-4.2$ with counts $12,4,0$ and at $-2.5,-3.5,-4.5$ with counts $3,1,0$. The tie value is $90$. The chain with counts $13,12,4,3,1,0$ at these places has the loss $89.43$. This is general:
+**But these pairs are never best.** For example, take $(1,8,4)$ and $(10,2,1)$ with $T=0$ and $s=1$. The knots are at $-0.2,-2.2,-4.2$ with counts $12,4,0$ and at $-2.5,-3.5,-4.5$ with counts $3,1,0$. The tie value is $90$. The chain with counts $13,12,4,3,1,0$ at these places has the loss $89.43$. The reason is general, and holds for every zero and every tail: [unique-ends.md](unique-ends.md), written after this section. It has two short lemmas, here for two best histograms $P,Q$ with a common knot at $T$ and the same count there:
 
-> **Lemma H.** Let $f(x)=sx$ on $[0,T]$, $s>0$. Let $P,Q$ be two histograms for the same sample with a common knot at $T$, with the same count there. Let both start at free places in $(0,T)$, with $E=0$ there, and let all their knots before $T$ be stationary. If $P\ne Q$ on $[0,T]$, then a knot of one of them, added to the other one, strictly lowers its loss. So $P$ and $Q$ are not both best.
+* *Equal bins.* If $E_P(T-)=E_Q(T-)>0$ and the heights of the bins to the left of $T$ are different, then one knot of one of them, added to the other one, strictly lowers its loss.
+* *Equal marginal losses.* Almost surely, $E_P(T-)=E_Q(T-)$ and $E_P(T+)=E_Q(T+)$ if $T$ is at an observation.
 
-*Proof.* Put $H_P=E_P=A_P=0$ to the left of the start, and $H_PG_P=0$ there. $E_P$ is continuous on $[0,T]$ and $E_P'=2H_Pf'=2sA_P'$ off the knots. So
-$$E_P=2sA_P\quad\text{on }[0,T] . \tag{6.1}$$
-So no inner bin is empty, since there $E=0<2sA_P$. At a knot between bins with shares $p,p'$ (6.1) gives $H'^2-H^2=s(p+p')>0$. So $H_P$ jumps up at each of its knots, also at the start. All this holds for $Q$ too. In particular the function $H_P$ determines the knots. So $D:=A_P-A_Q$ is not $0$ everywhere.
+So the bins are equal, one after the other, up to the end. Here $E(T)=2sA(T)$ for a chain with a free start, so the second lemma is not even needed.
 
-$D$ is continuous, piecewise linear, and zero at $0$ and at $T$. Let $(t_1,t_2)$ be the last interval on which $D\ne0$, so $D=0$ on $[t_2,T]$. Exchange $P$ and $Q$ if necessary, so that $D>0$ on $(t_1,t_2)$. Let $t$ be the smallest point of this interval where $D$ has its maximum over it. The slope $H_P-H_Q$ of $D$ jumps down at $t$. $H_P$ never jumps down, so $H_Q$ jumps up: *$t$ is a knot of $Q$*, and $H_QG_Q(t)=0$.
+> **Theorem 4.** Let $f(x)=2x$ on $[0,1]$. For every $n$, almost surely all best histograms are the same function, and $m^-=m^+$.
 
-In each bin $E=H^2-2(HG)'$, and $HG$ is continuous and zero at the knots. On $[t_2,T]$ the two histograms agree, so $H_PG_P(t_2)=H_QG_Q(t_2)$. Integrate $E_P-E_Q=2sD$ over $[t,t_2]$:
-$$2s\int_t^{t_2}D=\int_t^{t_2}D'(H_P+H_Q)+2H_PG_P(t) .$$
-$H_P+H_Q$ is nondecreasing, $D\ge0$ and $D(t_2)=0$. By parts the integral on the right is at most $-D(t)(H_P+H_Q)(t+)$. And $H_P(t+)\le H_Q(t+)$, since $D$ does not increase right after $t$. So
-$$H_P(t+)\,\bigl(G_P(t)-D(t)\bigr)\ \ge\ s\int_t^{t_2}D\ >\ 0 . \tag{6.2}$$
-So $0<D(t)<G_P(t)$. Hence $t$ is not a knot of $P$. It is inside a bin of $P$, at distances $a,b$ from its ends. Add the knot $t$ to $P$ with the count of $Q$. This is allowed, as both histograms are allowed for the same sample. The heights of the two parts are $H_P-\frac{D(t)}a$ and $H_P+\frac{D(t)}b$, and the loss changes by
-$$\Bigl(\frac1a+\frac1b\Bigr)\bigl(D(t)^2-2D(t)G_P(t)\bigr)<0 .\qquad\blacksquare$$
+*Proof* (Lean: `ramp_unique` in [LinearZero/RampMain.lean](../lean/LinearZero/RampMain.lean)). Let $P,Q$ be best. In every bin $E'=2Hf'=4A'$, so $E-4A$ is constant between knots with a force. Let $z$ be the last common knot before $1$. By Lemma A there are no forces after $z$. So $E(1)=E(z+)+4(1-A(z))$ for both.
 
-*In words.* At a linear zero the marginal loss $E$ at a point is proportional to the number of observations before it. So two stationary chains are compared by one function $D$. At the last bump of $D$ the higher chain lacks a cut that the lower one has. The lemma does not use that the losses are equal. The inequality $D(t)<G_P(t)$ was also tested on $12\,000$ random pairs with up to six bins each, in arithmetic with 60 digits, and it held up to rounding. The referee tested the lemma on all $174\,251$ compatible pairs with at most $10$ observations.
-
-> **Theorem 4.** Let $f(x)=2x$ on $[0,1]$. For every $n$, the best histogram is almost surely unique, so $m^-=m^+$.
-
-*Proof.* Let $P,Q$ be best and different. Here $s=2$. The knots at observations are the same, with the same counts, almost surely ([Ties], Theorem 4, reflected). The right end is $1$: $E>0$ there, and there is no observation beyond. Look at a part between two neighbours of the common knots, or between $1$ and the last one, or before the first one.
-
-*(i) A part $[a,T]$ with both ends fixed*, for example two observations, or $a=0$ if the histogram starts at $0$, or $T=1$. Let $\kappa=E(a)$, and let a bin have the shares $S<R$ between $a$ and its two ends. As in (6.1) $H=\sqrt{\kappa+s(R+S)}$. So the contents and the length determine $\kappa$, by
-$$T-a=\sum_{\text{bins}}\frac{R-S}{\sqrt{\kappa+s(R+S)}} , \tag{6.3}$$
-since the right side is strictly decreasing in $\kappa$. So for given contents there is one stationary chain. (So [Ties], Theorem 4, does not need its Lemma 5 here.) It depends analytically on $a$ and $T$, and so does its loss $M$. Also $\partial_TM=-E(T)=-(\kappa+2sC)$ and $\partial_aM=\kappa$, where $C$ is the share of the part. Let $P,Q$ have different contents there. If the losses were equal for all $T$ in an interval (or all $a$, if $T=1$), then also $\kappa_P=\kappa_Q$ on it. $\kappa$ is not constant. So the right sides of (6.3) would be the same analytic function of $\kappa$. The numbers $R+S$ are different for different bins of one chain, so they are its branch points, and the coefficients there are $R-S$. So the contents would be the same. So the losses are equal only for countably many positions of an observation, which has probability $0$.
-
-*(ii) Before the first common knot $T$ at an observation, both start at free places.* Lemma H.
-
-*(iii) The same, but $P$ starts at $0$ and $Q$ does not.* By $\partial_TM_Q=-2sC$ and $\partial_TM_P=-(\kappa+2sC)$ with $\kappa$ not constant, the losses are equal only for countably many $T$.
-
-*(iv) No knot at an observation.* Use $T=1$. A histogram that starts at $0$ has $\kappa=E(0)\ge0$, as moving the start to the right does not help. By (6.3) and the convexity of $r\mapsto r^{-1/2}$
+*$E(z+)$ is the same for both.* If $z$ is an inner knot, this is the second lemma. (A knot with $E(z-)\ne E(z+)$ is at an observation. If $z$ is not at one, both can move it, and the lemma holds too.) If $z=0$, no knot has a force, and both first bins are empty, so $E(0)=0$ for both: suppose that the first bin is occupied. Then $E(0)\ge0$, since moving the start to the right does not help. So $H\ge\sqrt{2(R+S)}$ in a bin with the shares $S<R$ to the left of its ends, and the lengths have the sum
 $$1\le\sum\frac{R-S}{\sqrt{2(R+S)}}<\sum\int_S^R\frac{dr}{2\sqrt r}=1 ,$$
-which is false. So both start at free places, and Lemma H applies.
+which is false.
 
-So all parts are equal, and in none of them there is a free cut, since heights jump up at all knots. $\blacksquare$
+So $E_P(1)=E_Q(1)$. In an occupied bin $E(r-)\ge H^2>0$ at the right end $r$, as $f$ increases. So by the two lemmas the bins are equal, one after the other from $1$ to the left, until no observation is left. $\blacksquare$
 
 So ties are possible for a strictly monotone analytic density at every fixed $n$ ([Ties], Theorem 1), but not for the simplest one. By reflection the same holds for $2(1-x)$.
 
@@ -160,14 +140,8 @@ So ties are possible for a strictly monotone analytic density at every fixed $n$
 
 | Case | State |
 |---|---|
-| Positive $C^2$ on $[0,1]$ | One function: proved, any $f$. One list of knots: proved for finitely many turning points |
-| Positive, continuous, tame, with a jump, or with $f'$ unbounded somewhere | Open, probably not hard at an end, less clear at an inner cusp or a jump |
-| Power tails and poles, order not $1$ | Tight gap: proved, relying on [CG, section 4.2]. Uniqueness: open, needs that (N) fails |
-| Zeros of finite order, light tails (normal, exponential) | I expect Theorem 3 too, but have not found the block estimates in the form needed. Uniqueness: open, needs that (N) fails |
-| Exactly linear zero | (N) does hold for some pairs, but they are never best (Lemma H). $f(x)=2x$: unique almost surely at every $n$ (Theorem 4) |
-| Order exactly $1$ | Between two common knots at observations uniqueness is known ([gap-critical-lean.md](gap-critical-lean.md)). The last bins are open |
-
-* **Named densities.** $2x$ and $2(1-x)$, which are Beta$(2,1)$ and Beta$(1,2)$, are settled for every $n$ (Theorem 4). Normal, exponential and the other Beta densities are not. What is missing are the ends.
-* **A way to exclude (N).** For the exponential tail and for powers, a chain is given by its free start, or at a pole by its first knot, and it is analytic in this parameter. If $T$ goes to the region where $f$ is large, $f$ becomes linear on the scale of the chain, and (N) needs $v(P)=v(Q)$ and infinitely many further equations. What is missing: the branch of local minima need not reach this region without a fold.
-* **Simple zeros in general** ($f(0)=0<f'(0)$). The limit problem is the linear one, so Lemma H should give uniqueness with probability $\to1$ near such an end. This needs the passage to the limit, which is not written out.
-* **Other ends.** (6.1) is the point where linearity is used. In general $E_P-E_Q=2\int D'f'=2f'D-2\int f''D$, and the last term sees all of $D$ to the left, not only its last bump.
+| Positive $C^2$ on $[0,1]$ | One function: proved, any $f$ (Lean). One list of knots: proved for finitely many turning points |
+| Zeros and tails of any kind | Unique with probability $\to1$: [unique-ends.md](unique-ends.md), section 4, on paper. This covers the normal, the exponential and Beta$(a,b)$ with $a,b\ge1$, not both $1$ |
+| $2x$ and $2(1-x)$ | Unique almost surely at every $n$ (Theorem 4, Lean) |
+| Poles, so Beta$(a,b)$ with $a<1$ or $b<1$ | $m^+-m^-$ is tight for order not $1$ (Theorem 3). Uniqueness is open, with a conjecture in [unique-ends.md](unique-ends.md), section 7 |
+| A jump inside, or a zero inside | Open |

@@ -5,10 +5,10 @@ public import OneFunction.Interface
 /-!
 # The density `2x`: the statement
 
-See `oracle/notes/unique.md`, Lemma H and Theorem 4. For `f(x) = 2x` on [0,1] ties do not happen:
-for every number of observations the best histogram is almost surely unique. As a list of knots it is
-unique up to knots inside of the empty part in front of the first bin. So the statement is about the
-function and about the number of occupied bins.
+See `oracle/notes/unique.md`, Theorem 4. For `f(x) = 2x` on [0,1] ties do not happen: for every
+number of observations the best histogram is almost surely unique. As a list of knots it is unique
+up to knots inside of the empty part in front of the first bin. So the statement is about the function
+and about the number of occupied bins.
 -/
 
 open MeasureTheory Set

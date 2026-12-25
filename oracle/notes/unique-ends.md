@@ -1,6 +1,6 @@
 # Uniqueness at the ends: only the bins next to a common knot matter
 
-*By an AI agent. Not refereed, not in Lean.*
+*By an AI agent. A second AI agent read sections 1 to 4 and found no error, and another one found the same proof on its own for $f(x)=2x$, where it is in Lean (`equal_edge`, `same_bin` in `oracle/lean/LinearZero`). The general theorems are not in Lean yet. "Lemma H" is a lemma of an earlier version of [unique.md](unique.md): for $f(x)=sx$, two different stationary chains with free starts and the same last knot are never both best. It is a special case of Lemma 1, and is no longer stated there.*
 
 **In one sentence.** If two best histograms have a common knot at an observation $T$, then almost surely they are equal on the whole side of $T$ on which $f$ goes down to an end, for every sample size and for every zero or tail (powers, exponential, normal, power tails, no condition on the shape), so that among the ends only poles remain open.
 
@@ -36,7 +36,7 @@ Subtract, with $\Delta H=H_Q-H_P\ne0$ and $\Delta\bar f=\bar f_Q-\bar f_P$:
 $$\Delta H-2\Delta\bar f=\kappa\Bigl(\frac1{H_Q}-\frac1{H_P}\Bigr)=-\frac{\kappa\,\Delta H}{H_PH_Q}. \tag{2.2}$$
 If $l_P=l_Q$, then $\Delta\bar f=0$, and (2.2) gives $\Delta H=0$. So $l_P\ne l_Q$. Let $l_P<l_Q$, and $b=T-l_Q$, $a=l_Q-l_P$. Add the knot $l_Q$ to $P$, with the count that it has in $Q$. This is allowed, as both histograms are allowed for the same sample. At $l_Q$
 $$D:=A_P-A_Q=b\,\Delta H,\qquad G_P:=\int_{l_P}^{l_Q}(\bar f_P-f)=\int_{l_Q}^T(f-\bar f_P)=b\,\Delta\bar f .$$
-The loss of $P$ changes by ([U], end of the proof of Lemma H)
+The heights of the two parts are $H_P-\frac Da$ and $H_P+\frac Db$. So the loss of $P$ changes by
 $$\Bigl(\frac1a+\frac1b\Bigr)D\,(D-2G_P)=\Bigl(\frac1a+\frac1b\Bigr)b^2\,\Delta H\,(\Delta H-2\Delta\bar f)=-\Bigl(\frac1a+\frac1b\Bigr)\frac{b^2\kappa\,(\Delta H)^2}{H_PH_Q}<0 .\qquad\blacksquare \tag{2.3}$$
 
 *Remark.* If $\kappa<0$, the sign in (2.3) is the other one. If the heights are equal and $\kappa\neq0$, then $\bar f_P=\bar f_Q$ by (2.1), so either the bins are equal, or $l_Q$ is a free cut in the bin of $P$.
