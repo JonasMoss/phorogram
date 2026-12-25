@@ -171,9 +171,13 @@ structure LeftEnd (V : ℝ → ℝ) (I : Set ℝ) (X : Fin m → ℝ) (G : Set �
     (a i : ℕ) (u : Knot) (B : ℝ) : Prop where
   le : u.1 ≤ y i
   nonneg : 0 ≤ B
-  take : ∀ q : Knot, y i ≤ q.1 → Take V I X (at' X (y a)) (some q) u B
+  take : ∀ e, (∀ q ∈ e, y i ≤ q.1) → (e = none → ¬ BddAbove I) → Take V I X (at' X (y a)) e u B
   few : ∀ p e s, Opt V I X p e s → (inside (Icc u.1 (y i)) s : ℝ) ≤ B
   cost : B + 1 ≤ cost G M i a i
+
+theorem LeftEnd.take_some (h : LeftEnd V I X G M y a i u B) (hq : y i ≤ q.1) :
+    Take V I X (at' X (y a)) (some q) u B :=
+  h.take _ (fun r hr => by cases hr; exact hq) (by simp)
 
 /-- A knot `v` to the right of `y i`. -/
 structure RightEnd (V : ℝ → ℝ) (I : Set ℝ) (X : Fin m → ℝ) (G : Set ℕ) (M : ℕ → ℝ) (y : ℕ → ℝ)
@@ -212,9 +216,9 @@ theorem exists_left (hy : ∀ j < N, y j < y (j + 1)) (hM : ∀ j < N, 0 ≤ M j
       exact ite_eq_left ⟨fun k _ _ => by omega, fun k _ _ => by omega⟩
     by_cases hg : a ∈ G
     · obtain ⟨z, -, z', -, -, h2, h3, h4⟩ := (hs a hN).shared hg
-      refine ⟨z', M a, h2.2.le, hM0, fun q hq => ?_, fun p e s hs => (h4 p e s hs).2, e1.ge⟩
-      exact (h3 _ (some q) le_rfl (fun r hr => by cases hr; exact hq) (by simp)).2
-    · exact ⟨at' X (y a), M a, (hy a hN).le, hM0, fun q _ => take_first.mono hM0,
+      exact ⟨z', M a, h2.2.le, hM0, fun e hq hu => (h3 _ e le_rfl hq hu).2,
+        fun p e s hs => (h4 p e s hs).2, e1.ge⟩
+    · exact ⟨at' X (y a), M a, (hy a hN).le, hM0, fun _ _ _ => take_first.mono hM0,
         (hs a hN).all hg, e1.ge⟩
   | succ i hai ih =>
     intro hN
@@ -224,15 +228,15 @@ theorem exists_left (hy : ∀ j < N, y j < y (j + 1)) (hM : ∀ j < N, 0 ≤ M j
     have hi : Clear G (i + 1) i := ⟨fun k _ _ => by omega, fun k _ _ => by omega⟩
     by_cases hg : i ∈ G
     · obtain ⟨z, -, z', -, -, h2, h3, h4⟩ := (hs i hN).shared hg
-      refine ⟨z', M i, h2.2.le, hM0, fun q hq => ?_, fun p e s hs => (h4 p e s hs).2, ?_⟩
-      · exact (h3 (at' X (y a)) (some q) (mono.monotoneOn (by simp; omega) (by simp; omega)
-          (by omega : a ≤ i)) (fun r hr => by cases hr; exact hq) (by simp)).2
+      refine ⟨z', M i, h2.2.le, hM0, fun e hq hu => ?_, fun p e s hs => (h4 p e s hs).2, ?_⟩
+      · exact (h3 (at' X (y a)) e (mono.monotoneOn (by simp; omega) (by simp; omega)
+          (by omega : a ≤ i)) hq hu).2
       · have := Finset.single_le_sum hm (Finset.mem_Ico.2 ⟨(by omega : a ≤ i), Nat.lt_succ_self i⟩)
         rwa [ite_eq_left hi] at this
     · obtain ⟨u, B, h⟩ := ih (by omega)
       have h1 := hy i hN
-      refine ⟨u, B + M i + 1, h.le.trans h1.le, by linarith [h.nonneg], fun q hq =>
-        (h.take q (h1.le.trans hq)).mono (by linarith), few_add h.le h1.le h.few ((hs i hN).all hg), ?_⟩
+      refine ⟨u, B + M i + 1, h.le.trans h1.le, by linarith [h.nonneg], fun e hq hu =>
+        (h.take e (fun q hq' => h1.le.trans (hq q hq')) hu).mono (by linarith), few_add h.le h1.le h.few ((hs i hN).all hg), ?_⟩
       have h2 : cost G M i a i ≤ ∑ j ∈ Finset.Ico a i, if Clear G (i + 1) j then M j + 1 else 0 := by
         refine Finset.sum_le_sum fun j hj => ?_
         have hj := Finset.mem_Ico.1 hj
@@ -336,9 +340,9 @@ theorem _root_.TameBins.Edge.rowCut : RowCut := by
       ((contents s).length : ℝ) = inside (Icc p.1 q.1) s := by
     rw [length_eq, Dense.all_Icc hs.1 le_rfl le_rfl]
   have k1 := parts_near he (hne (hai.trans hib) hb)
-    (hu.take _ (mono.monotoneOn (by simp; omega) (by simpa) hib.le)) (hv.take u hu.le)
+    (hu.take_some (mono.monotoneOn (by simp; omega) (by simpa) hib.le)) (hv.take u hu.le)
     fun s hs => (len hs).trans_le (few_add hu.le hv.le hu.few hv.few _ _ s hs)
-  have k2 := parts_near he (hne hai (by omega)) (hu.take _ le_rfl) take_last
+  have k2 := parts_near he (hne hai (by omega)) (hu.take_some le_rfl) take_last
     fun s hs => (len hs).trans_le (hu.few _ _ s hs)
   have k3 := parts_near he (hne hib hb) take_first (hv.take _ le_rfl)
     fun s hs => (len hs).trans_le (hv.few _ _ s hs)

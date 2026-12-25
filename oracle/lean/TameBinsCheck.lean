@@ -289,3 +289,5 @@ numbers. -/
 #print axioms Edge.rowVar
 #check (Edge.poleKnot : Edge.PoleKnot)
 #print axioms Edge.poleKnot
+#check (Edge.Out.outerEnd : Edge.OuterEnd)
+#print axioms Edge.Out.outerEnd
