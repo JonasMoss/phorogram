@@ -2,7 +2,6 @@ module
 
 public import TameBins.Defs
 public import BorelCounts.Renewal
-public import Mathlib.Topology.ContinuousMap.Bounded.Basic
 public import Mathlib.Probability.Distributions.Gaussian.Real
 
 /-!
@@ -24,11 +23,14 @@ def Likely (f : ℝ → ℝ) (D : Set ℝ) (A : ℕ → List ℕ → Prop) : Pro
   Tendsto (fun n : ℕ => (samples f n).real
     {X | ¬((best f D X).Nonempty ∧ ∀ c ∈ best f D X, A n c)}) atTop (𝓝 0)
 
-/-- **The number of bins** is about `κ n^(2/3) ∫ (f |f'|)^(1/3)`, if this is finite. -/
+/-- **The number and the contents of the bins, finite case.** If `∫ (f |f'|)^(1/3)` is finite, the
+number of bins is about `κ n^(2/3)` times this integral, and the shares of the bins with
+`k = 1, 2, …` observations converge to the Borel law. -/
 def CountLaw : Prop := ∃ κ : ℝ, 0 < κ ∧ ∀ f D, Shape f → IsDomain f D → (∃ x, deriv f x ≠ 0) →
   Integrable (rate f) → 0 < ∫ x, rate f x ∧
     ∀ ε : ℝ, 0 < ε → Likely f D fun n c =>
-      |(c.length : ℝ) / (n : ℝ) ^ (2 / 3 : ℝ) - κ * ∫ x, rate f x| ≤ ε
+      |(c.length : ℝ) / (n : ℝ) ^ (2 / 3 : ℝ) - κ * ∫ x, rate f x| ≤ ε ∧
+      ∑' k, |share c (k + 1) - OracleCount.borelMass (k + 1)| ≤ ε
 
 /-- The sparse law: `3/2 e^(-1/2)` for `k = 1`, and `e^(-k/2) (k-1)^(k-1) / (2^k k!)` for `k ≥ 2`. -/
 def sparse (k : ℕ) : ℝ := if k = 1 then 3 / 2 * Real.exp (-(1 / 2)) else
@@ -37,7 +39,8 @@ def sparse (k : ℕ) : ℝ := if k = 1 then 3 / 2 * Real.exp (-(1 / 2)) else
 /-- **The contents of the bins.** There is one family of laws `π p`, `1 ≤ p ≤ ∞`, such that the
 shares of the bins with `k = 1, 2, …` observations converge to `π (index f)`, for all best histograms
 at once. The family starts with the sparse law, moves continuously, and is the Borel law from
-`p = 3/2` on. -/
+`p = 3/2` on. For `1 < p < 3/2` the last clause determines `π p`, since each such `p` is the index of a
+density in the class. Without `LogShape` the statement is false. -/
 def ContentsLaw : Prop := ∃ π : ℝ≥0∞ → ℕ → ℝ,
   (∀ p, 1 ≤ p → (∀ k, 0 ≤ π p k) ∧ HasSum (fun k => π p (k + 1)) 1) ∧
   (∀ k, 1 ≤ k → π 1 k = sparse k) ∧
@@ -58,11 +61,13 @@ def limitLaw (s : ℝ≥0) (K : ℕ) : Measure (ℝ × (Fin K → ℝ)) :=
 def centred (count : ∀ {n : ℕ}, (Fin n → ℝ) → ℕ) (f : ℝ → ℝ) (n : ℕ) (X : Fin n → ℝ) : ℝ :=
   ((count X : ℝ) - ∫ Y, (count Y : ℝ) ∂samples f n) / √n
 
-/-- Convergence in law: the means of all bounded continuous functions converge. -/
-def ConvergesTo {E : Type*} [TopologicalSpace E] [MeasurableSpace E] (f : ℝ → ℝ)
+/-- Convergence in law together with the first two moments: the means of all continuous functions of
+at most quadratic growth converge. -/
+def ConvergesTo {E : Type*} [NormedAddCommGroup E] [MeasurableSpace E] (f : ℝ → ℝ)
     (Y : ∀ n : ℕ, (Fin n → ℝ) → E) (ν : Measure E) : Prop :=
-  (∀ n, AEMeasurable (Y n) (samples f n)) ∧ ∀ φ : BoundedContinuousFunction E ℝ,
-    Tendsto (fun n => ∫ X, φ (Y n X) ∂samples f n) atTop (𝓝 (∫ z, φ z ∂ν))
+  (∀ n, AEMeasurable (Y n) (samples f n)) ∧ ∀ φ : E → ℝ, Continuous φ →
+    (∃ C, ∀ z, |φ z| ≤ C * (1 + ‖z‖ ^ 2)) →
+      Tendsto (fun n => ∫ X, φ (Y n X) ∂samples f n) atTop (𝓝 (∫ z, φ z ∂ν))
 
 /-- **The normal limit**, with a Rayleigh term for each flat interval in the greatest count. The
 number `v` is the same for all densities. -/

@@ -1,6 +1,6 @@
 # Lean plan for tame densities
 
-*By an AI agent. A plan, nothing here is started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
+*By an AI agent. A plan. Stages 0 and 3 are in progress, the others are not started. Line counts are estimates. The shortcuts in section 3 are new, and nobody has refereed them.*
 
 Goal: the theorems on tame densities in [main-theorems.md](main-theorems.md) (sections 1, 6, 7) in Lean. The written proofs are [contents-tame.md](contents-tame.md) = [CT], [normal-limit.md](normal-limit.md) = [NL], [unbounded-densities.md](unbounded-densities.md) = [U], [count-gap.md](count-gap.md) = [CG], and their sources [variance-all.md](variance-all.md) = [A], [variance-tails.md](variance-tails.md) = [T], [variance-general.md](variance-general.md) = [V]. All are refereed.
 
@@ -69,7 +69,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * `Shape f`: a finite set $Z$, and on each interval between neighbours $f$ is zero, constant and positive, or $C^2$, positive, with $f'\ne0$ and $f''$ of one sign. At each infinite end and on each side of a pole $\theta$ has a limit in $[0,\infty]$.
 * Cost of a bin $(c^2-2cnP)/h$. Equality with the present loss up to a constant if $f\in L^2$.
 * The best histograms are attained as limits, with left and right counts at knots. Equality with the present `loCount` and `hiCount`.
-* All final statements as Lean definitions, with examples that are in the class and examples that are not. A second agent reads them against the notes before any proof starts.
+* All final statements as Lean definitions, with examples that are in the class and examples that are not. A second agent [has read them](../reviews/tame-goals-reading.md) against the notes. Two were made stronger: convergence includes the first two moments, and the Borel law for $I(f)<\infty$ needs no condition on logarithms.
 
 **Stage 1.**
 
@@ -83,11 +83,12 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * `flat_piece` and `cut_cheap` for $f$ that is in $H^1$ only near the window. Short intervals around jumps, zeros and poles hold few bins.
 * The four named families as corollaries, with $\mathbb E\,\ell(X)^q<\infty$, $q>\frac12$, as a sufficient condition.
 
-**Stage 3.** [CG, sections 2 and 3].
+**Stage 3.** New proof in [gap-smooth.md](gap-smooth.md), shorter and stronger than [CG, sections 2 and 3] for positive $C^2$ densities on $[0,1]$.
 
-* The least loss is locally Lipschitz in the sample. Common knots with nonzero force (Lemma 1).
-* Rigidity between common knots (Lemmas 2 and 3).
-* Uniqueness with probability tending to one. Then $\mathbb E(m^+-m^-)=o(\sqrt n)$ for `PeakSmooth` densities.
+* Common knots with nonzero force. The proof does not use that the least loss is Lipschitz.
+* Rigidity between common knots, without convexity.
+* Shared knots from the cuts of the normal limit.
+* The best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$ if $f$ is strictly monotone. $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ if $f$ has finitely many local extrema of finite order.
 
 **Stage 4.** [CT, sections 3, 5, 7] with $p=1$.
 

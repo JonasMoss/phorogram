@@ -8,6 +8,8 @@ Sources: [L] = [limit-theorem.md](limit-theorem.md), [T] = [variance-tails.md](v
 
 $X_1,X_2,\dots$ are iid with density $f$. $m^-\le m^+$ are the least and the greatest number of occupied bins of the oracle histogram for the first $n$ observations. If $f\notin L^2$, the loss is $\int H^2-2\int Hf$. For a histogram $P$ let $m(P)$ be the number of occupied bins, and $D_k(P)$ the number of bins with exactly $k$ observations. "Tame" means definable in a fixed o-minimal expansion of the real field, as in [NL]. $f$ may be unbounded. $I(f)=\int(f|f'|)^{1/3}$, and $\kappa$ is the constant of [L].
 
+The bins partition a closed interval $D$ that contains the support, bounded or not. $D$ does not matter for the theorems below, because all comparisons here and in [L] put new knots only between two old knots. (This remark is from the [second reading](../reviews/tame-goals-reading.md) of the Lean statements, section 2. Nobody has refereed it.)
+
 **One number describes the tails and poles.** Let $z$ run through the finitely many points near which $f$ is unbounded. Put
 $$
 \ell(X)=\log^+|X|+\sum_z\log^+\frac1{|X-z|},\qquad p(f)=1+\sup\{q\ge0:\ \mathbb E\,\ell(X)^q<\infty\}\in[1,\infty].
