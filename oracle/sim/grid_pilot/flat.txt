@@ -1,0 +1,4 @@
+n=1e+06 G= 15 bG=0.360  flat grid points that are knots: oracle 0.00 pilot 0.68  ratio of counts 1.45
+n=1e+09 G= 63 bG=0.173  flat grid points that are knots: oracle 0.00 pilot 0.77  ratio of counts 1.70
+n=1e+12 G=251 bG=0.076  flat grid points that are knots: oracle 0.00 pilot 0.85  ratio of counts 1.83
+n=1e+14 G=630 bG=0.043  flat grid points that are knots: oracle 0.00 pilot 0.88  ratio of counts 1.87
