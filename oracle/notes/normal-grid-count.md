@@ -210,5 +210,5 @@ On a block, of length $\ell\le b$, $\sup\xi^2\le\frac2\ell\int\xi^2+2\ell\int\xi
 * *Is $(\log n)^{5/8}$ needed?* A lower bound with the factor $(nb^3)^{-4/15}\sqrt{\log n}$ for $n^{-1/3}\ll b\ll n^{-1/3}(\log n)^{5/8}$ would need the lower bound of GP in the region where the noise of the pilot has the larger slope. The slope is then a random function on the scale $b$, and condition (S) fails.
 * *$m^+$ for $n^{-1/3}\lesssim b<n^{-0.28}$.* There the bound for ties, $(p_UG_U)^{1/2}$ in the shells with about one observation per cell, exceeds $n^{7/20}$ slightly. It counts all ties as if heights had small denominators, so it is probably not sharp.
 * *Ratio one* for pilot and oracle, and the constant. The first table is compatible with $c_*4^{1/5}\int(x^2\varphi_0)^{4/15}dx\approx5.5$, with $c_*\approx0.95$ from [fine-grid-counts.md](fine-grid-counts.md), as limit for the oracle.
-* *Other bandwidth rules.* Only $\hat b\in[n^{-0.28},n^{-0.1}]$ with probability tending to one is used. I have not proved it for the rule of Sheather and Jones, which the simulations of the paper use.
+* *Other bandwidth rules.* Only $\hat b\in[n^{-0.28},n^{-0.1}]$ with probability tending to one is used. So the order holds for every rule with this property.
 * *Densities in $H^1$ only.* (B) asks for a bound on the slope in each block. GL, Theorem 2(b), needs less.

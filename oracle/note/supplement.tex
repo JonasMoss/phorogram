@@ -16,7 +16,7 @@ We used the ten densities described in the paper. FD and Wand use origin
 zero. BR and RMG use the sample range and the penalties of
 \texttt{histogram} 0.0-25. The regular search stops at
 $\min(1000,\lfloor n/\log n\rfloor)$ bins.
-Unless stated otherwise the projection uses the Sheather--Jones (SJ) pilot.
+The projection uses the cross-validated pilot of the paper.
 The first column of ratios measures the cost of estimating the
 pilot relative to knowing the density on the same grid. In the remaining
 columns values above one favour the projection. Each entry is the median
@@ -73,8 +73,7 @@ This cost is common to the grid oracle and the projection.
 
 \newpage
 \section*{Larger sample sizes}
-We used 100 independent trials per setting with the same default
-\texttt{stats::bw.SJ(x)} call as in the main experiment.
+We used 100 independent trials per setting.
 Ratios and bootstrap standard errors follow the conventions on the
 preceding page.
 \begin{center}
@@ -86,45 +85,20 @@ preceding page.
 \end{center}
 \input{findings}
 
-\subsection*{Cross-validated pilot}
-We refitted the projection with the cross-validated (CV) bandwidth of the
-paper on the same samples, with 1000 trials per setting for
-$n\in\{20,50,100,250,1000\}$ and 100 otherwise.
-The table gives median ratios of MISE across the ten densities, with
-bootstrap standard errors as above, and the number of densities
-for which CV had the smaller estimated risk.
+\subsection*{Results by density}
+The table gives the MISE of the projection divided by that of the grid oracle,
+from 1000 trials per setting for $n\le1000$ and 100 otherwise.
 \begin{center}
 \small
-\begin{tabular}{rcccc}
+\begin{tabular}{lccccc}
 \toprule
-$n$ & CV / grid oracle & SJ / grid oracle & CV / SJ & CV better (of 10)\\
-\midrule
-\input{cv-supplement}
-\end{tabular}
-
-\medskip
-Projection MISE / grid oracle MISE by density, CV then SJ.
-
-\smallskip
-\begin{tabular}{lcccc}
-\toprule
-Density & $n=100$ & $n=1000$ & $n=4096$ & $n=65536$\\
+Density & $n=20$ & $n=100$ & $n=1000$ & $n=4096$ & $n=65536$\\
 \midrule
 \input{cv-density}
 \end{tabular}
 \end{center}
-At $n=65536$ the CV risk was at most $3.3\%$ above the SJ risk for every
-density. From $n=1000$ on, the projection with CV had lower estimated risk than
-all four competitors for all ten densities. At $n=65536$ the
-cross-validation score uses observations rounded
+At $n=65536$ the cross-validation score uses observations rounded
 to cells of width $b/128$. Restricting the search to powers of two
 changed the estimated risk by between $-6\%$ and $22\%$ across the 80 settings,
 with median change $0.5\%$.
-
-\begin{center}
-\includegraphics[width=\linewidth]{comb-65536.png}
-\end{center}
-The figure shows the trial closest to the median squared error of the
-original projection. The bottom panels enlarge the shaded region, using
-the same data and grid oracle. Only the pilot bandwidth changes.
 \end{document}
