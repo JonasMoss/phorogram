@@ -10,3 +10,5 @@ public import TameBins.ExampleFlats
 public import TameBins.Definable
 public import TameBins.WindowLaw
 public import TameBins.TameGap
+public import TameBins.ExhaustMain
+public import TameBins.FiniteMain

@@ -68,3 +68,10 @@ open TameBins
 #print axioms tame_shape
 #print axioms tame_logShape
 #print axioms tame_gapEnds
+
+/-! The count law: windows and flat pieces exhaust the density, and the four parts give the law. -/
+
+#check (exhaust_goal : ExhaustGoal)
+#check (assembly_goal : AssemblyGoal)
+#print axioms exhaust_goal
+#print axioms assembly_goal
