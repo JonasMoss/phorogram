@@ -275,3 +275,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "TieBins"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "OneFunction"
+srcDir = "oracle/lean"

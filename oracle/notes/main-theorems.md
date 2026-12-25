@@ -85,6 +85,10 @@ Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins o
 
 So a monotone density has none, and a Beta density has at most one unless it is uniform. The reason is a balance: at a free cut $f$ has the same mean over the two bins, for every density $f$. (`at_most_one_free_cut_per_turning_point`, `beta_at_most_one_free_cut`, `balance`)
 
+> **One function.** Let $f$ on $[0,1]$ be positive and $C^2$. With probability at least $1-Ce^{-cn^{1/6}}$ all best histograms are the same step function.
+
+Nothing else is asked: $f$ may be constant on intervals. So for large $n$ all ambiguity in the number of bins comes from cuts between bins of equal height. (`one_histogram`)
+
 > **A strictly monotone density has one best histogram.** Let $f$ on $[0,1]$ be positive, $C^2$ and strictly monotone. Then the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$.
 
 > **Ambiguity comes from peaks and valleys.** Let $f$ on $[0,1]$ be positive and $C^2$, with finitely many local extrema of finite order, and strictly monotone between them. Then $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$.
@@ -93,7 +97,9 @@ The second one covers every positive analytic density that is not uniform. The r
 
 > **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
 
-The last statement holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval (`smoothLargeGap`). So smooth is not enough, and analytic is.
+*On paper, refereed ([unique.md](unique.md)):* under the conditions of "peaks and valleys", without the finite order, the best histogram is unique with probability at least $1-Ce^{-cn^{1/9}}$, also as a list of edges. So even $\mathbb E(m^+-m^-)\to0$. For $f(x)=2x$ it is almost surely unique at every $n$.
+
+The last statement in the box holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval (`smoothLargeGap`). So smooth is not enough, and analytic is.
 
 (`wiggle_law_eq_uniform`, `exists_density_large_gap`, [free-cuts.md](free-cuts.md), [notched-density.md](notched-density.md))
 
@@ -155,7 +161,7 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 * **2:** the rule with few steps and the rule with the oracle's count are different. Two rules that do not fit the histogram to a first estimate have the oracle's constant too, for every $f\in H^1[0,1]$: the [penalized rule](penalized-sharp.md) (`penalized_sharp`), and the [residual rule](../INTRINSIC-LEAN.md#the-rule-without-a-budget), which compares each histogram with its own lines (`residual_sharp`).
 * **4:** the sharp constant for arbitrary sets of edges, and more than order $n^{1/3}$ of them.
 * **6:** general $f\in H^1[0,1]$.
-* **7:** two *different* histograms can tie with positive probability, even for an analytic, strictly monotone $f$. For each $n\ge2$ there is such an $f$ with $m^-=1<2\le m^+$ with positive probability. For generic $f$ this does not happen: the best histogram is almost surely unique for every $n$. (The first is `ties_exist` in Lean, the second on paper, refereed: [ties.md](ties.md).) Open: ties for the linear, exponential or Beta densities, and whether $\Pr(m^+\ne m^-)$ tends to $0$ for tame $f$ without flat parts.
+* **7:** two *different* histograms can tie with positive probability, even for an analytic, strictly monotone $f$. For each $n\ge2$ there is such an $f$ with $m^-=1<2\le m^+$ with positive probability. For generic $f$ this does not happen: the best histogram is almost surely unique for every $n$. (The first is `ties_exist` in Lean, the second on paper, refereed: [ties.md](ties.md).) For a positive $C^2$ density on $[0,1]$ with finitely many turning points and no flat part, $\Pr(m^+\ne m^-)\to0$ ([unique.md](unique.md), on paper, refereed). Open: the same at zeros, poles and tails, so for the normal, the exponential and most Beta densities.
 * **Jumps:** a rule computed from the sample with the oracle's constant if $f$ has jumps.
 * The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).
 

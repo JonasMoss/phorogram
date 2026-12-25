@@ -146,9 +146,18 @@ theorem small_noCut {lo hi S κ Λ : ℝ} (hg : Continuous g) (hd : H1Density g)
 
 /-! ### All intervals -/
 
-/-- **Part C.** -/
-theorem shared_knots : SharedKnots := by
-  intro f f' f'' hf hm δ hδ
+theorem sampleLaw_prob (hf : IsDensity f) (n : ℕ) : IsProbabilityMeasure (sampleLaw f n) := by
+  have := hf.isProbabilityMeasure
+  change IsProbabilityMeasure (Measure.pi fun _ : Fin n => obsLaw f)
+  infer_instance
+
+/-- **A shared knot in each of finitely many steep intervals**, up to a probability of
+C exp(-c n^(1/6)). Here `f` need not be monotone. -/
+theorem shared_in_windows {f' f'' : ℝ → ℝ} (hf : Smooth2 f f' f'') (M : ℕ) {u v κ Λ : ℕ → ℝ}
+    (hw : ∀ i < M, 0 ≤ u i ∧ u i < v i ∧ v i ≤ 1 ∧ 0 < κ i ∧ 1 ≤ Λ i ∧
+      KinkedAt f (κ i) (Λ i) (Icc (u i) (v i))) :
+    Small fun n => (sampleLaw f n).real {X | ¬ ((∀ i, X i ∈ Ioo (0 : ℝ) 1) ∧
+      ∀ i < M, ∃ τ ∈ Icc (u i) (v i), ∀ s, IsOptimal f X s → (τ, below X τ) ∈ s)} := by
   -- a continuous target with the same law
   obtain ⟨K, hK⟩ := lipOn_of hf.lip
   obtain ⟨g, hg', he⟩ := hK.extend_real
@@ -162,10 +171,33 @@ theorem shared_knots : SharedKnots := by
     rwa [uIcc_of_le zero_le_one] at hx
   have := hd.prob
   obtain ⟨S, -, hlip⟩ := hf.lip
-  obtain ⟨lo, hi, Λ, hB⟩ := exists_bounds hg (fun x hx => by rw [hgf x hx]; exact hf.pos x hx)
+  obtain ⟨lo, hi, Λ', hB⟩ := exists_bounds hg (fun x hx => by rw [hgf x hx]; exact hf.pos x hx)
     ⟨S, fun x y hx hxy hy => by
       rw [hgf x ⟨hx, hxy.trans hy⟩, hgf y ⟨hx.trans hxy, hy⟩]; exact hlip x y hx hxy hy⟩
-  -- the intervals
+  have hsm (i) (hi : i ∈ Finset.range M) :
+      Small fun n => (iidLaw (densLaw g) n).real {X | NoCut g n (u i) (v i) (draw n X)} := by
+    obtain ⟨a1, a2, a3, a4, a5, a6⟩ := hw i (Finset.mem_range.1 hi)
+    exact small_noCut hg hd hB a4 a5 a1 a2 a3 (a6.congr hgf)
+  refine (Small.sum (Finset.range M) hsm).of_le fun n => ?_
+  refine le_trans ?_ (measureReal_biUnion_finset_le (μ := iidLaw (densLaw g) n) (Finset.range M)
+    fun i => {X | NoCut g n (u i) (v i) (draw n X)})
+  have h1 := ae_injective f n
+  have h2 := hf.density.sample_ae n
+  rw [sampleLaw_eq hf.density, ← hl] at h1 h2 ⊢
+  refine ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
+  filter_upwards [h1, h2] with X hX hX' (hbad : ¬ _)
+  by_contra hgood
+  refine hbad ⟨hX'.1, fun i hi => ?_⟩
+  have h3 : ¬ NoCut g n (u i) (v i) (draw n X) := fun h3 =>
+    hgood (mem_biUnion (Finset.mem_coe.2 (Finset.mem_range.2 hi)) h3)
+  obtain ⟨c', d', τ, b1, b2, b3⟩ := not_not.1 h3
+  obtain ⟨a1, -, a3, -⟩ := hw i hi
+  exact ⟨τ, ⟨b1.trans b3.1.1.le, b3.1.2.le.trans b2⟩,
+    fun s hs => mem_of_splits hg hgf hX hX'.1 hs (a1.trans b1) (b2.trans a3) b3⟩
+
+/-- **Part C.** -/
+theorem shared_knots : SharedKnots := by
+  intro f f' f'' hf hm δ hδ
   obtain ⟨M, hM1⟩ := exists_nat_gt (2 / δ)
   have hM' : (0 : ℝ) < M := (by positivity : 0 < 2 / δ).trans hM1
   have hM : 0 < M := by exact_mod_cast hM'
@@ -176,29 +208,14 @@ theorem shared_knots : SharedKnots := by
     exact ⟨by positivity, by rw [div_le_one hM']; linarith⟩
   have hU (i : ℕ) (hi : i < M) := exists_steep hf hm (hunit i hi).1
     (by gcongr; norm_num : ((i : ℝ) + 1/3) / M < ((i : ℝ) + 2/3) / M) (hunit i hi).2
-  choose! u v κ Λ' a1 a2 a3 a4 a5 a6 using hU
-  have hsm (i) (hi : i ∈ Finset.range M) :
-      Small fun n => (iidLaw (densLaw g) n).real {X | NoCut g n (u i) (v i) (draw n X)} := by
-    have hi := Finset.mem_range.1 hi
-    exact small_noCut hg hd hB (a4 i hi) (a5 i hi) ((hunit i hi).1.trans (a1 i hi)) (a2 i hi)
-      ((a3 i hi).trans (hunit i hi).2) ((a6 i hi).congr hgf)
-  obtain ⟨C, c, hc, h⟩ := Small.sum (Finset.range M) hsm
-  refine ⟨1 / (3 * M), C, c, by positivity, hc, fun n => le_trans ?_ (h n)⟩
-  refine le_trans ?_ (measureReal_biUnion_finset_le (μ := iidLaw (densLaw g) n) (Finset.range M)
-    fun i => {X | NoCut g n (u i) (v i) (draw n X)})
-  have h1 := ae_injective f n
-  have h2 := hf.density.sample_ae n
-  rw [sampleLaw_eq hf.density, ← hl] at h1 h2 ⊢
-  refine ENNReal.toReal_mono (measure_ne_top _ _) (measure_mono_ae ?_)
-  filter_upwards [h1, h2] with X hX hX' (hbad : ¬ _)
-  by_contra hgood
-  refine hbad (shared_of_cuts hX'.1 hM hMδ fun i hi => ?_)
-  have h3 : ¬ NoCut g n (u i) (v i) (draw n X) := fun h3 =>
-    hgood (mem_biUnion (Finset.mem_coe.2 (Finset.mem_range.2 hi)) h3)
-  obtain ⟨c', d', τ, b1, b2, b3⟩ := not_not.1 h3
-  refine ⟨τ, ((a1 i hi).trans b1).trans b3.1.1.le, b3.1.2.le.trans (b2.trans (a3 i hi)),
-    fun s hs => mem_of_splits hg hgf hX hX'.1 hs ?_ ?_ b3⟩
-  · exact ((hunit i hi).1.trans (a1 i hi)).trans b1
-  · exact (b2.trans (a3 i hi)).trans (hunit i hi).2
+  choose! u v κ Λ a1 a2 a3 a4 a5 a6 using hU
+  obtain ⟨C, c, hc, h⟩ := shared_in_windows hf M fun i hi => ⟨(hunit i hi).1.trans (a1 i hi),
+    a2 i hi, (a3 i hi).trans (hunit i hi).2, a4 i hi, a5 i hi, a6 i hi⟩
+  have hP (n : ℕ) : IsProbabilityMeasure (sampleLaw f n) := sampleLaw_prob hf.density n
+  refine ⟨1 / (3 * M), C, c, by positivity, hc, fun n => le_trans (measureReal_mono ?_) (h n)⟩
+  intro X hbad hgood
+  refine hbad (shared_of_cuts hgood.1 hM hMδ fun i hi => ?_)
+  obtain ⟨τ, hτ, h1⟩ := hgood.2 i hi
+  exact ⟨τ, (a1 i hi).trans hτ.1, hτ.2.trans (a3 i hi), h1⟩
 
 end Rigid

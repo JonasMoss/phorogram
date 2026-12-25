@@ -1,6 +1,6 @@
 # Is the best histogram unique for large $n$?
 
-*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. Nobody has checked the repairs of the proof of Theorem 3 a second time. Not in Lean, except for the lemmas that are cited from there. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). Lemma H and Theorem 4 (linear zero) use only [ties.md](ties.md).*
+*By AI agents. Refereed by a separate AI agent ([report](../reviews/unique-referee.md)): no fatal error, and its repairs are built in here. Nobody has checked the repairs of the proof of Theorem 3 a second time. **Theorem 1 is proved in Lean** (`one_histogram` in [OneFunction/Main.lean](../lean/OneFunction/Main.lean)). The rest is not, except for the lemmas that are cited from there. Theorem 3 rests on the block estimates of [variance-tails.md](variance-tails.md) and [count-gap.md](count-gap.md). Lemma H and Theorem 4 (linear zero) use only [ties.md](ties.md).*
 
 **In one sentence.** For a positive $C^2$ density on $[0,1]$ the best histogram is unique as a function, with probability at least $1-Ce^{-cn^{1/6}}$, and if the density has finitely many turning points and is constant on no interval, then also its list of knots is unique, with probability at least $1-Ce^{-cn^{1/9}}$, so that $m^-=m^+$.
 
@@ -16,7 +16,7 @@ Nothing else is asked. $f$ may be constant on intervals, or have infinitely many
 
 > **Theorem 2 (one list of knots).** Let in addition $f$ be strictly monotone between finitely many turning points. Then with probability at least $1-Ce^{-cn^{1/9}}$ there is only one best histogram, also as a list of knots. In particular $\Pr(m^-=m^+)\to1$.
 
-The turning points can have any order. Symmetric $f$ are allowed. The exponent $\frac19$ is not optimal.
+The turning points can have any order. As $m^+-m^-\le n$, also $\mathbb E(m^+-m^-)\le Cne^{-cn^{1/9}}\to0$. This replaces the bound $n^{1/2-\varepsilon}$ of [GS] for these densities. Symmetric $f$ are allowed. The exponent $\frac19$ is not optimal.
 
 > **Theorem 3 (ends).** Let $f$ be tame, positive and $C^2$ inside an interval, and strictly monotone between finitely many turning points. Let each end of the interval be one of these: a finite end at which $f$ is positive and $C^2$ up to the end, or a pole or an infinite tail with (R) of [variance-tails.md] and $\theta=\frac{|x||f'|}f$ bounded away from $1$. Then for every $\eta>0$ there is $K$ such that for all large $n$, with probability at least $1-\eta$, all best histograms have the same knots, except beyond a common knot with at most $K$ expected observations beyond it, at each pole or tail. So the sequence $m^+-m^-$ is tight.
 
@@ -40,15 +40,15 @@ I went through the five steps again for this. Step 1 uses the split identity and
 
 ## 3. Proof of Theorem 1
 
-Let $\mathfrak m=\min f$ and $S\ge\max(|f'|,|f''|)$. Cut $[0,1]$ into equal cells of length $\delta$, with $4S\delta\le\min(c_0,\frac1{64})\,\mathfrak m$. Call a cell *flat* if $f'=0$ on all of it. In every other cell choose a compact interval $U$ inside the open cell with $f'\ne0$ on $U$. There are finitely many cells, so these intervals have positive distances from each other and from $0$ and $1$, which depend on $f$ only.
+Let $\mathfrak m=\min f$ and $W(x)=\int_0^x(|f'|+|f''|)$. If $W(1)=0$, then $f$ is constant and the shared knots $0$ and $1$ are enough below. Otherwise cut $[0,1]$ into $M$ cells at places where $W=\frac iMW(1)$. $W$ grows on every cell, so in every cell there is a compact interval $U$ inside the open cell with $f'\ne0$ on $U$. These intervals depend on $f$ and $M$ only. (A long interval on which $f$ is constant lies inside one cell.)
 
-By section 2, off an event of probability $Ce^{-cn^{1/6}}$ each of these $U$ contains a shared knot. $0$ and $1$ are shared too. By the inequality of Dvoretzky, Kiefer and Wolfowitz there are at least $\frac34nP[a,b]$ observations between any two neighbours $a<b$ in this list of shared knots, off an event of probability $Ce^{-cn}$.
+By section 2, off an event of probability $Ce^{-cn^{1/6}}$ each $U$ contains a shared knot. $0$ and $1$ are shared too. By the inequality of Dvoretzky, Kiefer and Wolfowitz there are at least $\frac34nP[a,b]$ observations between any two neighbours $a<b$ in this list of shared knots, off an event of probability $Ce^{-cn}$.
 
-Let $a<b$ be neighbours in the list. All cells between their two cells are flat. So $f'=f''=0$ on $[a,b]$ except on a set of length at most $2\delta$. So $\int_a^b|f'|\le2S\delta$ and $|\int_e^x|f''||\le2S\delta$ for all $x$. Hence $I\le2S\delta+2S\delta\le c_0\mathfrak m$, and $f$ varies by at most $\frac1{64}\mathfrak m$ on $[a,b]$.
+Let $a<b$ be neighbours in the list. $W$ grows by at most $\omega:=\frac2MW(1)$ on $[a,b]$. As $b-a\le1$, $I\le2\omega$, and $f$ varies by at most $\omega$ on $[a,b]$. Choose $M$ so large that $2\omega\le\min(c_0,\frac1{64})\mathfrak m$.
 
 *Heights.* As in [GS], Lemma D: the mean of $H_P$ on $[a,b]$ is at least $\frac34\mathfrak m$. Heights of neighbouring bins differ by at most twice the difference of the means of $f$, and the sum of these differences is at most $4\int|f'|\le4I$. For small $c_0$ all heights are at least $\frac12\mathfrak m$.
 
-*End.* Let $P,Q$ be best. Cut $[a,b]$ at all knots of $P$ or $Q$ with nonzero force. By Lemma A they are shared. On each part $P$ and $Q$ are best between the same knots, all inner knots are stationary, and $I$ is not larger. By Lemma B' $A_P=A_Q$. $\blacksquare$
+*End.* (Lean: `one_histogram`.) Let $P,Q$ be best. Cut $[a,b]$ at all knots of $P$ or $Q$ with nonzero force. By Lemma A they are shared. On each part $P$ and $Q$ are best between the same knots, all inner knots are stationary, and $I$ is not larger. By Lemma B' $A_P=A_Q$. $\blacksquare$
 
 *Remark (kinks).* Step 3 of Lemma B needs only the total variation of $f'$. So Theorem 1 should hold for piecewise $C^2$ Lipschitz densities, for example a triangle on a positive floor. I have not written this out. A cusp inside with $f'$ unbounded is not covered.
 
@@ -81,7 +81,7 @@ where $w_l$ is the component at $l$, with $w_l=0$ if $l=u$, and $w_r=\xi$ if $r=
 
 ## 5. Proof of Theorem 2
 
-Work on the event of Theorem 1. Choose $\delta$ there also so small that $|x-y|\le2\delta$ implies $|f(x)-f(y)|\le\frac1{64}\mathfrak m$, and that turning points have distances of more than $4\delta$. No cell is flat now. So every bin has length at most $2\delta$, contains at most one turning point, and $H\ge\frac12\mathfrak m>2\operatorname{osc}f$ on it. A bin without a turning point has no free cut, by (4.1). So by Lemma F: *if there is a free cut, then almost surely the coarsest best histogram $R$ has no knot at an observation in $(0,1)$. So all its knots are stationary.* It remains to show that this is unlikely.
+Work on the event of Theorem 1. Let $\delta$ be so small that $|x-y|\le2\delta$ implies $|f(x)-f(y)|\le\frac1{64}\mathfrak m$, and that turning points have distances of more than $4\delta$. $f$ is constant on no interval, so $W$ is strictly increasing. So for large $M$ all cells of section 3 are shorter than $\delta$. So every bin has length at most $2\delta$, contains at most one turning point, and $H\ge\frac12\mathfrak m>2\operatorname{osc}f$ on it. A bin without a turning point has no free cut, by (4.1). So by Lemma F: *if there is a free cut, then almost surely the coarsest best histogram $R$ has no knot at an observation in $(0,1)$. So all its knots are stationary.* It remains to show that this is unlikely.
 
 > **Lemma G.** Let $U=[u_0,u_1]\subset(0,1)$ with $|f'|\ge\kappa>0$ on $U$. The probability that some best histogram has only stationary knots in $U$ and none of them at an observation is at most $Ce^{-cn^{1/9}}$.
 
