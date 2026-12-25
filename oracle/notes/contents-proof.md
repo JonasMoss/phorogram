@@ -1,6 +1,6 @@
 # The contents law for index below 3/2: a proof made for Lean
 
-*By an AI agent. Sections 0 to 2 are refereed ([report A](../reviews/contents-proof-referee-a.md)) and repaired, sections 3 to 7 are not yet. Nothing here is in Lean unless it says so.*
+*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Nothing here is in Lean unless it says so.*
 
 Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
@@ -8,6 +8,8 @@ Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](c
 
 > **Theorem.** There are laws $\pi^{(p)}$ on $\{1,2,\dots\}$, $1\le p<\frac32$, continuous in $p$, with $\pi^{(1)}$ = sparse law, such that for every $f$ in the class (`Shape`, `LogShape`) with index $p\in[1,\frac32)$
 > $$\sup_P\sum_k\Bigl|\frac{D_k(P)}{m(P)}-\pi^{(p)}_k\Bigr|\to0\quad\text{in probability.}$$
+
+This is `ContentsLaw` for index in $[1,\frac32)$. For the whole of `ContentsLaw` two things are missing: continuity at $p=\frac32$ from the left, and densities with index exactly $\frac32$ and $I(f)=\infty$. Both need $\lambda\to\infty$ (part F of the plan).
 
 $p=1$ is `sparse_law`. So let $1<p<\frac32$. $P$ runs through all fits within $\tau$ of the least loss, with $\tau\downarrow0$ first, for a fixed sample.
 
@@ -146,17 +148,17 @@ $\Xi$ is a Poisson process of rate one on $(0,\infty)$ first.
 
 *Proof.* The second claim is the bound $\frac LT\,Ce^{-c\sqrt L}$. For the first take $J$ blocks at distances $JT$ from each other. With the guards (H1), (H2) cut off at distance $\frac J3$ their events are independent. So none is good with probability at most $(1-p_0)^J+JCe^{-cJ/3}=:\epsilon_J$. Do this at the left and the right end of the stretch, just after the distance $\sqrt L$, with $J^2T\le\sqrt L$. So off an event of probability $2\epsilon_J$ the edge has at most the points of two intervals of length $3\sqrt L$. Off this event use $N_I$ and the Cauchy-Schwarz inequality: $\mathbb E(N_I;\cdot)\le2L\sqrt{2\epsilon_J}$. $\square$
 
-**Proposition 11.** Let $f$ be a density and $z,r_0,r_1$ regions as in section 0, depending on $n$, with fixed $M$. Let $J_n=(\alpha_n,\beta_n)$ be intervals with $24n^{2/3}\le\alpha_n$, $\beta_n+2h_n<Y_n$, $\beta_n+2h_n\le\frac n2$ and $\frac{\beta_n-\alpha_n}{\log n}\to\infty$. Let $0<\varepsilon\le\lambda_n\le M$ on $J_n$, and let
+**Proposition 11.** Let $f$ be a density and $z,r_0,r_1$ regions as in section 0, depending on $n$, with fixed $M$. Let $J_n=(\alpha_n,\beta_n)$ be intervals with $24n^{2/3}\le\alpha_n$, $\beta_n+2h_n<Y_n$, $\beta_n+2h_n\le\frac n2$ and $\beta_n-\alpha_n\to\infty$. Let $0<\varepsilon\le\lambda_n\le M$ on $J_n$, and let
 $$
 \sup\{|\lambda_n(y)-\lambda_n(y')|:\ y,y'\in J_n,\ |y-y'|\le L\}\to0\qquad\text{for each }L . \tag{3.1}
 $$
-For each large $L$ and each $k\in\{*,1,2,\dots\}$, with a probability that tends to one, all $P$ close enough to the least loss satisfy
+For each large $L$ and each $k\in\{*,1,2,\dots\}$, for all large $n$ the following holds with probability at least $1-\eta(L)$: all $P$ close enough to the least loss satisfy
 $$
-\Bigl|D_k(P;J_n)-\int_{J_n}\tfrac1L\,e^k_L(\lambda_n(y))\,dy\Bigr|\le\eta(L)\,|J_n|,
+\Bigl|D_k(P;J_n)-\int_{J_n}\tfrac1L\,e^k_L(\lambda_n(y))\,dy\Bigr|\le\eta(L)\,|J_n| .
 $$
-where $\eta(L)\to0$ depends on $L$, $M$, $\varepsilon$ only.
+Here $\eta(L)\to0$ depends on $L$, $M$, $\varepsilon$ only.
 
-*Proof.* *Transfer.* The points of $\Xi$ in $(0,\beta_n+2h_n]$ come from a sample. Every event about them has at most $C$ times its probability for the Poisson process (`sample_le` in Lean, an absolute constant $C$). So work with the Poisson process.
+*Proof.* *Transfer.* The points of $\Xi$ in $(0,\beta_n+2h_n]$ come from a sample. Every event about them has at most $C$ times its probability for the Poisson process (`sample_le` in Lean, an absolute constant $C$, outer measures, any property of the points). So upper bounds of probabilities may be proved for the Poisson process. The tolerance may depend on the sample: there are finitely many stretches, blocks and lists.
 
 *One stretch.* Take the stretches $I\subset J_n$. Their number is $\sim|J_n|/L\to\infty$. Let $\lambda_I$ be the value of $\lambda_n$ at the left end of $I$. By (0.1)
 $$
@@ -166,11 +168,13 @@ so on $I$ $S$ is $\kappa_n$-close to the model $\lambda_I$, with $\kappa_n\to0$ 
 $$
 |D_k(P;I)-Z_I^k(\lambda_I)|\le{\rm edge}_I+N_I\mathbf 1_{I\text{ bad}} .
 $$
-The mean of the right side is at most $\eta_1L+2L\sqrt{2\eta_1}$. Sum over $I$ and use Markov's inequality: the sum is at most $\sqrt{\eta_2(L)}\,|J_n|$ off an event of probability $\sqrt{\eta_2(L)}$, with $\eta_2=\eta_1+2\sqrt{2\eta_1}$.
+The mean of the right side is at most $\eta_1L+2L\sqrt{2\eta_1}$. Sum over $I$ and use Markov's inequality: the sum is at most $\sqrt{\eta_2(L)}\,|J_n|$ off an event of probability $\sqrt{\eta_2(L)}$, with $\eta_2=\eta_1+2\sqrt{2\eta_1}$. No independence is needed here. (If "bad" is not measurable, use a measurable hull for each $I$.)
 
-This probability does not tend to zero for fixed $L$. But the sum over $I$ of the right sides has a small variance too: Replace ${\rm edge}_I$ (a function of $\Xi\cap I$) and the second half of badness (also a function of $\Xi\cap I$) by their means with Chebyshev's inequality. The first half of badness depends on the outside. Cut the guards at the distance $h_n$: off an event of probability $o(1)$ no guard fails at a distance larger than $h_n$. Then stretches at a distance of more than $2h_n$ are independent, and the variance of the sum is at most $C_L|J_n|h_n=o(|J_n|^2)$.
+*Main term.* The $Z^k_I(\lambda_I)$ are measurable functions of $\Xi\cap I$ by Lemma 1. So they are independent, with second moments at most $2L^2$. By Chebyshev $\sum_IZ_I^k(\lambda_I)=\sum_Ie_L^k(\lambda_I)+o(|J_n|)$ in probability. $e^k_L$ is continuous (next lemma), so $\sum_Ie^k_L(\lambda_I)=\int_{J_n}\frac1Le^k_L(\lambda_n)dy+o(|J_n|)$ by (3.1). The incomplete stretches at the ends hold $O(L)$ points. So $\eta(L)=(C+2)\sqrt{\eta_2(L)}$ will do. $\square$
 
-*Main term.* The $Z^k_I(\lambda_I)$ are independent with second moments at most $2L^2$. By Chebyshev $\sum_IZ_I^k(\lambda_I)=\sum_Ie_L^k(\lambda_I)+o(|J_n|)$ in probability. $e^k_L$ is continuous (next lemma), so $\sum_Ie^k_L(\lambda_I)=\int_{J_n}\frac1Le^k_L(\lambda_n)dy+o(|J_n|)$ by (3.1). The incomplete stretches at the ends hold $O(L)$ points. $\square$
+**Lemma 11a (many bins).** Under the same assumptions there is $c=c(M,\varepsilon)>0$ such that for all large $n$, with probability at least $\frac12$, all $P$ close enough to the least loss satisfy $D_*(P;J_n)\ge c\,|J_n|$.
+
+*Proof.* Each good block $b$ gives a bin with last observation $\sigma_b$, by Lemma 6. The numbers of locally good blocks in the stretches are independent. By Chebyshev there are at least $\frac{p_0}{2T}|J_n|$ of them with a probability that tends to one, for large $L$. By Lemma 10 and Markov at most $\frac{\sqrt{\eta_1}}T|J_n|$ of them are not good, off an event of probability $\sqrt{\eta_1}$. Take $L$ large. $\square$
 
 **Lemma 12.** $e_L^k$ is continuous on $(0,\infty)$, for each $k\in\{*,1,2,\dots\}$.
 
@@ -187,19 +191,19 @@ $$
 D_k(P;J_n)=\int_{J_n}\rho_k(\lambda_n(y))\,dy+o(|J_n|)\quad\text{in probability, uniformly in }P .
 $$
 
-*Proof.* The definitions of blocks depend on $M$. Fix $0<\varepsilon<M$ first. Let $\lambda_0\in[\varepsilon,\frac M2]$, and apply Proposition 11 to $f_{5/4}$, with $J_n$ the part with $\lambda_n\in[\lambda_0,(1+\kappa)\lambda_0]$. For two values $L,L'$ the two events have a common sample for large $n$, and a fit $P$ exists. So
+*Proof.* The definitions of blocks, and so $e_L^k$, depend on $M$. (A region with the bound $M$ is also one with the bound $2M$. For $\lambda_n\le M$ use the blocks for $2M$.) Fix $0<\varepsilon<M$ first. Let $\lambda_0\in[\varepsilon,\frac M2]$, and apply Proposition 11 to $f_{5/4}$, with $J_n$ the part with $\lambda_n\in[\lambda_0,(1+\kappa)\lambda_0]$. For two values $L,L'$ with $\eta(L)+\eta(L')<1$ the two events have a common sample for large $n$, and near fits exist for every tolerance (`ae_links`). So
 $$
 \Bigl|\frac{e_L^k(\lambda_0)}L-\frac{e_{L'}^k(\lambda_0)}{L'}\Bigr|\le\eta(L)+\eta(L')+\omega(\kappa),
 $$
-where $\omega(\kappa)\to0$ as $\kappa\to0$, for fixed $L,L'$, by continuity. So the sequence is uniformly Cauchy on $[\varepsilon,\frac M2]$, and the limit is continuous. The limit does not depend on $M$: it is the limit in probability of $D_k(P;J_n)/|J_n|$ as $n\to\infty$ and then $\kappa\to0$, for which no $M$ is needed. $\rho_k\le1$, since $Z\le N_I$.
+where $\omega(\kappa)\to0$ as $\kappa\to0$, for fixed $L,L'$, by continuity. ($|J_n|$ cancels.) So the sequence is uniformly Cauchy on $[\varepsilon,\frac M2]$, and the limit is continuous. The limit does not depend on $M$: it is the limit in probability of $D_k(P;J_n)/|J_n|$ as $n\to\infty$ and then $\kappa\to0$, for which no $M$ is needed. And for $\delta>0$ the probability that $D_k(P;J_n)$ and $\int\rho_k$ differ by more than $\delta|J_n|$ has an upper limit of at most $\eta(L)$ for all large $L$, so it tends to zero. $\rho_k\le1$, since $Z\le N_I$.
 
 *Sum.* A list has at most $\frac{N_I}K$ entries that are larger than $K$. So $0\le\rho_*-\sum_{k\le K}\rho_k\le\frac1K$.
 
-*Positive.* Each locally good block $b$ that is good gives a bin with last observation $\sigma_b$, by Lemma 6. So $D_*(P;J_n)$ is at least the number of good blocks in $J_n$, which is at least $\frac{p_0}{2T}|J_n|$ with a probability that tends to one. (Its mean is at least $\frac{p_0}T|J_n|-O(1)$, and its variance is $o(|J_n|^2)$ by the cut-off argument.) $\square$
+*Positive.* By Lemma 11a the mean of $\rho_*$ over $J_n$ is at least $c(M,\varepsilon)$. Let $\kappa\to0$. $\square$
 
-**Lemma 14 (large $\lambda$).** $\rho_*(\lambda)\le C\lambda^{-1/3}$.
+**Lemma 14 (large $\lambda$).** $\rho_*(\lambda)\le C\lambda^{-1/3}$ for all $\lambda>0$.
 
-*Proof.* Take $f_{5/4}$ and $J_n$ as above, with $\kappa=1$ and $\lambda_0=\lambda$. $J_n$ is an interval of $u$ of length $v_n\to\infty$, and $|J_n|\ge\lambda v_n$. Cut it into unit intervals of $u$. By `few_goal` the mean number of bins that meet $J_n$ is at most $(v_n+1)C(2e\lambda)^{2/3}$. It is at least $\frac12\int_{J_n}\rho_*dy$ for large $n$. So some $\lambda'\in[\lambda,2\lambda]$ has $\rho_*(\lambda')\le C'\lambda^{-1/3}$. Do the same with small $\kappa$ in place of 1: the bound holds for some $\lambda'\in[\lambda,(1+\kappa)\lambda]$, with the same $C'$. Let $\kappa\to0$ and use continuity. $\square$
+*Proof.* Take $f_{5/4}$ and $J_n$ as above, with $\kappa=1$ and $\lambda_0=\lambda$. $J_n$ is an interval of $u$ of length $v_n\to\infty$, and $|J_n|\ge\lambda v_n$. Cut it into unit intervals of $u$. (The bound in `MeetD` is nonnegative almost surely, since near fits exist.) By `few_goal` the mean number of bins that meet $J_n$ is at most $(v_n+1)C(2e\lambda)^{2/3}$. It is at least $\frac12\int_{J_n}\rho_*dy$ for large $n$. So some $\lambda'\in[\lambda,2\lambda]$ has $\rho_*(\lambda')\le C'\lambda^{-1/3}$. Do the same with small $\kappa$ in place of 1: the bound holds for some $\lambda'\in[\lambda,(1+\kappa)\lambda]$, with the same $C'$. Let $\kappa\to0$ and use continuity. $\square$
 
 **Lemma 15 (small $\lambda$).** Let $q_k$ be the sparse law, $q_*=1$, and $w(\lambda)=\lambda^{-20/21}$. For every $\kappa\in(0,\frac12)$ and $k\in\{*,1,2,\dots\}$, as $s\to0$
 $$
@@ -222,17 +226,17 @@ $$
 
 ## 6. The ends
 
-Let $f$ be in the class with index $p\in(1,\frac32)$. As in [S, section 5] an end is written as $t=e^{\pm u}$, $u\to\infty$, $\psi(u)=tf$, and $-\frac{u\psi'(u)}{\psi(u)}\to p_*\in[-\infty,\infty]$ (`exists_drop_lim`).
+Let $f$ be in the class with index $p\in(1,\frac32)$. As in [S, section 5] the ends are $\pm\infty$ and the sides of the points where $f$ is not bounded, if $f$ is not zero there. At these ends $f$ falls with the distance $t$ (`dead_or_falls`). All other sides are `Dead` and belong to Lemma 18. An end is written as $t=e^{\pm u}$, $u\to\infty$, $\psi(u)=tf$, and $-\frac{u\psi'(u)}{\psi(u)}\to p_*\in[-\infty,\infty]$ (`exists_drop_lim`).
 
-**Lemma 17.** At each end $p_*\ge1$ or $f$ is zero there. The index $p$ is the least $p_*$. Call the ends with $p_*=p$ *leading*.
+**Lemma 17.** At each end $p_*\ge1$. The index $p$ is the least $p_*$. Call the ends with $p_*=p$ *leading*.
 
 *Proof.* $\int^\infty\psi\,du<\infty$. For $\sigma>0$ and large $u\le w$
 $$
 \Bigl(\frac wu\Bigr)^{-p_*-\sigma}\le\frac{\psi(w)}{\psi(u)}\le\Bigl(\frac wu\Bigr)^{-p_*+\sigma} \tag{6.1}
 $$
-if $p_*<\infty$, and $\psi(u)=O(u^{-A})$ for all $A$ if $p_*=\infty$. On the end $\ell(X)=u+O(1)$. So $\mathbb E\,\ell(X)^q$ over the end is finite for $q<p_*-1$ and infinite for $q>p_*-1$. $\square$
+if $p_*<\infty$, and $\psi(u)=O(u^{-A})$ for all $A$ if $p_*=\infty$. On the end $\ell(X)=u+O(1)$. So $\mathbb E\,\ell(X)^q$ over the end is finite for $q<p_*-1$ and infinite for $q>p_*-1$. (In Lean `light_moment` and `rest_moment` give the finite moments for $q\le1$. This is enough, since the index is below $\frac32$.) $\square$
 
-**One leading end.** Let $a_n$ be the solution of $n\psi(a_n)=1$. It exists for large $n$ and is unique if we ask for it far out, where $\psi$ decreases. By (6.1) $a_n\ge n^{1/(p+\sigma)}$ for large $n$, so $a_n\ge n^{2/3+c}$ with some $c>0$. And $a_n\le n^{1/(p-\sigma)}=o(n)$. By integration of $\frac{u\psi'}\psi\to-p$
+**One leading end.** Let $a_n$ be the solution of $n\psi(a_n)=1$. It exists for large $n$ and is unique if we ask for it far out, where $\psi$ decreases. By (6.1) with $\frac\sigma2$ $a_n\ge n^{1/(p+\sigma)}$ for large $n$, so $a_n\ge n^{2/3+c}$ with some $c>0$. And $a_n\le n^{1/(p-\sigma)}=o(n)$. By integration of $\frac{u\psi'}\psi\to-p$
 $$
 n\psi(a_nv)\to v^{-p}\quad\text{uniformly on compact subsets of }(0,\infty). \tag{6.2}
 $$
@@ -240,7 +244,7 @@ Let $0<v<\frac14$.
 
 * *Inside:* $u_0\le u\le2va_n$. Shells of $u$-length one and `few_goal` give at most $C\sum(n\psi(u))^{2/3}\le C\int_{u_0}^{2va_n}\bigl(\frac u{a_n}\bigr)^{-\frac23(p+\sigma)}du\le C'v^{1-\frac23(p+\sigma)}a_n$ bins in mean, if $\frac23(p+\sigma)<1$.
 * *Outside:* $u\ge\frac{a_n}v$. At most $n\int_{a_n/v}^\infty\psi\,du\le C'v^{p-\sigma-1}a_n$ observations in mean.
-* *Middle:* $2va_n\le u\le\frac{a_n}v$. The region of section 0 is the part $u>va_n$, with $M=2v^{-p}$. At infinite ends $y$ grows with $u$, at poles it falls. The middle is $J_n$. By (6.2) $|J_n|$, and the $y$-lengths of the two parts of the region outside of $J_n$, are of order $a_n$. So $\alpha_n\ge24n^{2/3}$ and $Y_n-\beta_n\ge2h_n$. $\lambda_n$ lies between two positive constants on $J_n$. (3.1): $|\frac{d\lambda_n}{dy}|=\frac{|\psi'|}\psi\le\frac{p+1}u\to0$. $f$ is nonincreasing in $t$, since $\theta\to1$. By Proposition 13 and (6.2)
+* *Middle:* $2va_n\le u\le\frac{a_n}v$. The region of section 0 is the part $u>va_n$, with $M=2v^{-p}$. At infinite ends $y$ grows with $u$, at poles it falls. The middle is $J_n$. By (6.2) $|J_n|$, and the $y$-lengths of the two parts of the region outside of $J_n$, are of order $a_n$. So $\alpha_n\ge24n^{2/3}$ and $Y_n-\beta_n\ge2h_n$. $\lambda_n$ lies between two positive constants on $J_n$. (3.1): $|\frac{d\lambda_n}{dy}|=\frac{|\psi'|}\psi\le\frac{p+1}u\to0$. $f$ is nonincreasing in $t$ at these ends. By Proposition 13 and (6.2)
 $$
 D_k(P;J_n)=\int_{2va_n}^{a_n/v}\rho_k(\lambda_n)\lambda_n\,du+o(a_n)=a_n\int_{2v}^{1/v}\rho_k(w^{-p})w^{-p}dw+o(a_n) .
 $$
@@ -252,10 +256,12 @@ $$
 
 ## 7. The end of the proof
 
-Let the leading ends be $i=1,\dots,N$. Ends to the left are reflected, as in [S, section 6]. Given $\epsilon$ choose $v$ small, then $n$ large. By section 6, Markov's inequality and Proposition 13, with probability at least $1-\epsilon$ for all $P$ close enough to the least loss, and for $k=*$ and all $k\le K$
+Let the leading ends be $i=1,\dots,N_0$. Ends to the left are reflected, as in [S, section 6]. Let $U$ be the bound of `MeetD` for the number of bins that meet a place outside of the middle parts $J^{(i)}$. By section 6 its mean is at most $\delta(v)\sum_ia_n^{(i)}$ for large $n$, with $\delta(v)\to0$ as $v\to0$. A bin that is counted in no $D_k(P;J^{(i)})$ or in more than one meets a place outside, or it has its first and its last observation in different middle parts. There are fewer than $N_0$ of the second kind. So for $k=*$ and for all $k$
+$$\Bigl|D_k(P)-\sum_iD_k(P;J^{(i)})\Bigr|\le U+2N_0 .$$
+Given $\epsilon$ choose $v$ with $\delta(v)\le\epsilon^2$, then $n$ large. By Markov's inequality and Proposition 13, with probability at least $1-2\epsilon$ for all $P$ close enough to the least loss, and for $k=*$ and all $k\le K$
 $$
-\Bigl|D_k(P)-\frac{\Phi_k(p)}p\sum_ia_n^{(i)}\Bigr|\le\epsilon\sum_ia_n^{(i)} .
+\Bigl|D_k(P)-\frac{\Phi_k(p)}p\sum_ia_n^{(i)}\Bigr|\le4\epsilon\sum_ia_n^{(i)} .
 $$
-A bin that meets two parts is counted at most twice. There are at most $C_N$ such bins for each configuration of finitely many parts. So $D_k(P)/m(P)\to\pi_k^{(p)}$ for each $k$. Both are probability vectors, so the convergence is in total variation. $\blacksquare$
+So $D_k(P)/m(P)\to\pi_k^{(p)}$ for each $k$. Both are probability vectors, so the convergence is in total variation. $\blacksquare$
 
 The proof also gives the count: $m(P)\sim\frac{\Phi_*(p)}p\sum_ia_n^{(i)}$ in probability.

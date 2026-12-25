@@ -66,6 +66,11 @@ def Close (κ : ℝ) (I : Set ℝ) (S S' : ℝ → ℝ) : Prop := ∃ A : ℝ, 0
 def NoTieGoal : Prop := ∀ lam : ℝ, 0 < lam → ∀ N : ℕ, 1 ≤ N → ∀ᵐ x : Fin (N + 1) → ℝ,
   StrictMono x → ∃ cs, OnlyBest (model lam) (fun k => if h : k < N + 1 then x ⟨k, h⟩ else 0) N cs
 
+/-- The set of points with a given best list is measurable (Lemma 1). -/
+def MeasGoal : Prop := ∀ lam : ℝ, 0 < lam → ∀ (N : ℕ) (cs : List ℕ), 1 ≤ N →
+  MeasurableSet {x : Fin (N + 1) → ℝ | StrictMono x ∧
+    OnlyBest (model lam) (fun k => if h : k < N + 1 then x ⟨k, h⟩ else 0) N cs}
+
 /-- **Stability** (Lemma 5). For each `lam` there is an event with a small probability. The bound `κ`
 does not depend on `lam` and not on the place `a` of the stretch. -/
 def StableGoal : Prop := ∀ ε M L η : ℝ, 0 < ε → ε ≤ M → 0 < L → 0 < η → ∃ κ : ℝ, 0 < κ ∧
