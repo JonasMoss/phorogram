@@ -287,3 +287,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "LinearZero"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "OneCount"
+srcDir = "oracle/lean"
