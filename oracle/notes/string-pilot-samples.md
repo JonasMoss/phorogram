@@ -107,7 +107,7 @@ So outside events of small probability $n^{1/3}|g_k(x)-f(x)|\le O_P(L^{-1/2})+o(
 
 ## 6. What is not covered
 
-* **The speed of $k_n$.** The sequences exist but may depend on $f$. The argument gives no rule for them. For smooth $f$ the balance in [string-pilot.md](string-pilot.md) suggests $k\asymp n^{2/15}$, and the condition for a small bias suggests that anything much smaller than $n^{1/6}$ works.
+* **The speed of $k_n$.** The sequences exist but may depend on $f$. The argument gives no rule for them. Rules that use the data are tried in [string-pilot-k.md](string-pilot-k.md). For smooth $f$ the balance in [string-pilot.md](string-pilot.md) suggests $k\asymp n^{2/15}$, and the condition for a small bias suggests that anything much smaller than $n^{1/6}$ works.
 * **Flat stretches.** There the bins are long, and runs reach into places where $f$ is different. The clipping bounds only the distance to the string, by $A\delta$. One would use the string itself there.
 * **The clipping.** It was not used in the simulations. With $A\to\infty$ it matters only for rare large errors. We do not know whether it can be dropped.
 * **Finite $n$.** The simulations show slow convergence, and a kernel estimate with cross-validated width does as well or better for $n\le10^5$.
