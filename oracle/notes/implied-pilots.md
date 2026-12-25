@@ -4,7 +4,7 @@
 come from a second agent and were checked by the author of this note only. None is in Lean. Section 5 is a heuristic, checked by [simulation](../sim/pilot_quality/README.md) and by a referee. Section 6 is a
 [simulation study](../sim/pilot_tuning/README.md).*
 
-**Status: parked.** No main theorem and no choice of pilot depends on this note. Worth keeping for the manuscript are two remarks: a constant added to the pilot does not matter, and with bounded bins a consistent slope is enough.
+**Status: parked.** No main theorem and no choice of pilot depends on this note. Two remarks from it are in the [risk paper](../note/histograms.tex): a constant added to the pilot does not matter, and with bounded bins a consistent slope is enough.
 Theorem 3 is the only proof here that is not routine. It assumes an error that does not depend on the sample, so it does not cover the pilots in use. A reason to return would be a version for such pilots, with a bound per unit of length.
 
 **In short.**

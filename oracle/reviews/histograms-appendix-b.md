@@ -19,7 +19,7 @@
 
 **The study uses the same rule.** `sim/bd/cv.R` minimizes the same criterion over the same bandwidths. For $n=65536$ the data are rounded for the score, as the supplement says.
 
-**Optional edits**
+**Optional edits** (all three are now in the paper)
 
 1. Say $n\ge2$ in Section 3, since (`cv`) divides by $n-1$.
 2. The bandwidths $[1/n,1]$ depend on the unit of $x$. The theorem holds in every unit, but in practice the data should be on a scale near one. One sentence would do.
