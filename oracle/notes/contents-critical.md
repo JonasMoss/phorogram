@@ -45,7 +45,7 @@ def CellGoal : Prop := ∀ f D, Shape f → LogShape f → IsDomain f D → ∀ 
         ENNReal.ofReal δ
 ```
 
-This has not been compiled.
+The compiled statements are in `lean/TameBins/CriticalUnit.lean` and `lean/TameBins/CriticalInterface.lean`.
 
 - *The scale.* `InsideLaw f u w ε K` allows the error $\varepsilon n^{2/3}$. With $\varepsilon\int_J(f|f'|)^{1/3}$ in place of $\varepsilon$ the error is $\varepsilon w$. This is necessary. In a cell with $n\psi\approx\Lambda$ the number of bins is bounded, and an error $\varepsilon n^{2/3}$ says nothing.
 - *The sizes.* `InsideLaw` has $k<K$ for the size $k+1$, so this is $1\le k\le K$.
@@ -308,4 +308,4 @@ Row 3 there is only for the short route to the limit of $\rho_k$ and is not need
 
 - *(U).* It is proved for the cells that are used, and that proof is refereed, but its repairs have not been reread. F2, section 7 and Lemma 7 depend on (U), and so does the continuity at $3/2$.
 - *Second reading.* The proof in sections 3 and 5 to 8 was restructured after the report, and no second agent has read the new version.
-- *Lean.* Nothing in this note is in Lean. The theorems of the project that it uses are cited by their statements. The definitions in section 2 have not been compiled.
+- *Lean.* The proofs are in the files `Critical*.lean` in `lean/TameBins`. The theorems of the project that it uses are cited by their statements.

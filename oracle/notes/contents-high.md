@@ -64,7 +64,7 @@ $$\varepsilon,\delta,K\ \to\ \vartheta\ \to\ M\ \to\ (a_0,\beta)\ \to\ d\ \to\ a
 - $\vartheta=\varepsilon/28$.
 - $M$: with probability at least $1-\delta/8$ the least loss for $\varphi_i$ is at most $MT^{-2}$, and the same for $\varphi$. One $M$ serves all $i$, since the constant in `oracle_risk` is $\int\varphi_i'^2+2$.
 - $a_0$ and $\beta$ come from `dens_tube` and `dens_robust` on $[0,1]$, with loss bound $\Lambda=M+2$, lower bound $\frac12\min\varphi$ and mean at most $\frac18\delta\vartheta T^2$. They do not depend on $d$. By Markov's inequality the remainders are at most $\vartheta T^2$ with probability at least $1-\delta/8$ each.
-- $d\le\frac14$ is so small that $\kappa\int(\varphi|\varphi'|)^{1/3}$ over $[0,2d]\cup[1-2d,1]$ is at most $\vartheta$. Put $I=[2d,1-2d]$.
+- $d\le\frac18$ is so small that $\kappa\int(\varphi|\varphi'|)^{1/3}$ over $[0,2d]\cup[1-2d,1]$ is at most $\vartheta$. Put $I=[2d,1-2d]$.
 - $a\le a_0$ is so small that $\int_I$ `tubeRate` is within $\vartheta$ of $\kappa\int_I(\varphi|\varphi'|)^{1/3}$ (`tubeRate_lim`).
 - $e\le\frac12$ is so small that `ups_limit` for $\varphi$ and `tube_limit` for $\varphi$ and $I$ hold for the excess $2e$, with accuracy $\vartheta$.
 - $L$ is large, depending on $a,M,\vartheta$. Then $i$ and $N$ are large.
@@ -77,7 +77,7 @@ Let $X'=SX$ and $P'=SP$. Then $X'$ is a sample from $\varphi$. A bin $b$ with le
 $$\frac{(c/N-p)^2}{h}+\frac1{2h}\int_b\int_b(\varphi_i(x)-\varphi_i(y))^2dx\,dy .$$
 Both terms change by a factor $1+O(\sigma')$ only. For the second, note that $(\varphi\circ S)'/\varphi_i'\to1$ uniformly because $\varphi'\ne0$, and use Cauchy's mean value theorem. So for all partitions at once
 $$\mathrm{loss}_\varphi(P')=(1+O(\sigma'))\,\mathrm{loss}_{\varphi_i}(P).$$
-$S$ is a bijection of the partitions, so the least losses compare in the same way. Hence excess $e$ of $P$ for $\varphi_i$ gives excess $2e\le1$ of $P'$ for $\varphi$, if $\sigma'M\le c_0e$.
+$S$ is a bijection of the partitions, so the least losses compare in the same way. Hence excess $e$ of $P$ for $\varphi_i$ gives excess $2e\le1$ of $P'$ for $\varphi$, if $\sigma'(M+1)\le c_0e$.
 
 *Step 2. Upper bound of the count.* By `ups_eq` and `ups_limit` for the fixed density $\varphi$,
 $$\mathrm{occupied}(P)=\mathrm{occupied}(P')\le\mathrm{ups}(P')\le\kappa T^2\int_0^1(\varphi|\varphi'|)^{1/3}+\vartheta T^2.\tag{2}$$
@@ -120,13 +120,13 @@ $$\mathrm{occupied}(P)\ge\mathrm{ups}(P,I)-3\vartheta T^2\ge\kappa T^2\int_0^1(\
 
 `Excess` is a bound for the loss of a partition of $[0,1]$. It says nothing about knots or about near optimality on parts. So no step needs that $P'$ is near optimal between knots. This would be false in general.
 
-**What must be uniform in the density.** Only `dens_tube` and `dens_robust` on $[0,1]$. In the statements the bound on $n$ may depend on the density. In the proofs it comes from `spot_sum`. There it depends on the probability of the interval, which is 1 here, on $a$ and on the number of intervals, which is 1 here. The referee has checked this in the proofs.
+**What must be uniform in the density.** Only `dens_tube` and `dens_robust` on $[0,1]$, and the bound $M$ for the least loss. In the statements the bound on $n$ may depend on the density. In the proofs it comes from `spot_sum`. There it depends on the probability of the interval, which is 1 here, on $a$ and on the number of intervals, which is 1 here. The referee has checked this in the proofs.
 
 **The shapes that are needed.** Lemma U below needs $\varphi\propto1/(1+cs)$ with $c=\sqrt2-1$ or $c=\frac1{\sqrt2}-1$ only. For these $G=\{[0,\frac12],[\frac12,1]\}$ is enough. On each half $|\varphi'|$ varies by a factor of at most $1.46$, so $|\varphi'-a|\le0.19|a|$ for the middle value $a$, and `card_between` allows $\frac14|a|$. On all of $[0,1]$ the factor is 2, and one interval is not enough.
 
 ### 3.2 From $[0,1]$ to windows
 
-*Proof of Theorem A.* This is the proof of `inside_law`, with $\nu_i^{1/3}$ in place of $n^{1/3}$. Let $N$ be the number of observations in $J=J_i$ and $\varphi_i$ the scaled density. Given $N$, the scaled observations are independent with density $\varphi_i$. By Chebyshev, $|N/\nu_i-1|\le C(\delta\nu_i)^{-1/2}$ with probability at least $1-\delta$.
+*Proof of Theorem A.* The scaled densities $\varphi_i$ below tend to $\varphi/\int_0^1\varphi$ in $C^1$, and Proposition A1 is used with this limit. This is the proof of `inside_law`, with $\nu_i^{1/3}$ in place of $n^{1/3}$. Let $N$ be the number of observations in $J=J_i$ and $\varphi_i$ the scaled density. Given $N$, the scaled observations are independent with density $\varphi_i$. By Chebyshev, $|N/\nu_i-1|\le C(\delta\nu_i)^{-1/2}$ with probability at least $1-\delta$.
 
 *The cut.* Let $B$ be a fit within $\tau$ of the least loss. Cut the bins that contain an end of $J$. By (C) this adds at most $2\kappa'\nu_i^{4/3}/(n_i^2w_i)$. Replacing the part in $J$ by any other partition of $J$ gives a fit, so the part $P$ of the cut fit in $J$ has a loss in $J$ within $\tau+2\kappa'\nu_i^{4/3}/(n_i^2w_i)$ of the least. (`NearD.image` is this statement for `CutOK`.) If one bin $[l,r)$ contains both ends, cut first at $a_i+w_i$ and then the piece $[l,a_i+w_i)$ at $a_i$. This piece lies inside a bin of $B$, so (C) covers it.
 
@@ -381,7 +381,7 @@ Six blocks can start at the same time, if the statements in 10.2 are fixed first
 
 ### 10.2 The statements between the blocks
 
-These definitions have not been compiled. Names of the project are used as they are. The first ones are for $[0,1]$, in the namespace `OracleCount.LineCount`, with `SharpCount`, `GeneralPilot` and `SharpRisk` open.
+These definitions are compiled, with small changes, in `lean/TameBins/CriticalUnit.lean` and `lean/TameBins/CriticalInterface.lean`. Those files are the ones that count. Names of the project are used as they are. The first ones are for $[0,1]$, in the namespace `OracleCount.LineCount`, with `SharpCount`, `GeneralPilot` and `SharpRisk` open.
 
 ```lean
 /-- A density on [0,1] that is C¹ and positive, with a derivative without zeros. -/
@@ -511,6 +511,6 @@ Block G is then: from `WindowCut` for the two functions `cellLimit`, from `CutAr
 ## 11. What is open
 
 - *Second reading.* The repairs after the referee report have not been reread. The new parts are Proposition A1 (Steps 2 to 5 and the order of the constants), (C) for intervals inside bins, and Lemma E in two parts.
-- *Lean.* Nothing in this note is in Lean. The definitions in section 10 have not been compiled.
+- *Lean.* The statements are in `lean/TameBins/CriticalUnit.lean` and `lean/TameBins/CriticalInterface.lean`. The proofs are in the files `Critical*.lean` next to them.
 - (U) in full generality, with an arbitrary density outside of the windows, is not proved (section 6.1). F1 and F2 do not need it.
 - F1 gives no rate. The numerics suggest that the convergence is slow.
