@@ -1,6 +1,6 @@
 # The contents law for index below 3/2: a proof made for Lean
 
-*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: Proposition 3 and section 6. Nothing else here is in Lean unless it says so.*
+*By an AI agent. Refereed ([report A](../reviews/contents-proof-referee-a.md) on sections 0 to 2, [report B](../reviews/contents-proof-referee-b.md) on sections 3 to 7) and repaired. The repairs themselves have not been read by a referee. Proved in Lean: Proposition 3, section 2 and section 6. Nothing else here is in Lean unless it says so.*
 
 Milestone 1 of [contents-lean.md](contents-lean.md). [CT] = [contents-tame.md](contents-tame.md), [S] = [sparse-lean.md](sparse-lean.md). The proof is not the one of [CT]: no blocks of the first kind, no Rosenthal inequality, no null sets of $\lambda$.
 
@@ -131,6 +131,8 @@ By Lemma 7 $C\le W+2q$. (In Lemma 6 $V(x)-V(a)\ge2M+2$.) Now replace in the list
 **Lemma 9 (no bin from outside).** Let $|\#\{i:X_i\in[a,b)\}-(V(b)-V(a))|\le E$ for all $a<b$, $h\ge3E$, $2h\le Y$ and $2n^2\rho(h)\le\frac{h^2}{16}$. If the tolerance is small, no bin of $P$ that starts to the left of $r_0$ reaches a place with $V\ge2h$.
 
 This is [S, Lemma D1], in Lean as `no_cross`. With $E=4n^{2/3}$ the first condition holds off an event of probability $o(1)$ (`err_fail`). So with $b_n=24n^{2/3}$ all blocks with $b\ge b_n$ and $b+T+h_n<Y$ are inner, if $Y\ge b_n$ and $n$ is large.
+
+*In Lean:* `block_goal` (`ProfileBlock*.lean`), all of this section, with one tolerance for all blocks: there are finitely many triples of two points and a list. Lemma 2 is not needed here.
 
 ## 3. The law of large numbers
 
