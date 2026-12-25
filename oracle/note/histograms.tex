@@ -69,11 +69,11 @@ we chose the one closest in Euclidean distance to the three median
 ranks of integrated squared error (ISE).}
 \end{center}
 
-Nine of the first oracle's 11 interior bins are occupied. Moving
-boundaries in response to the counts gives 24 occupied bins on this
+Ten of the first oracle's 11 interior bins are occupied. Moving
+boundaries in response to the counts gives 26 occupied bins on this
 sample. The pilot substitutes a kernel estimate for the true density.
 On the grid of Section~\ref{pilot}, the mean errors over all 1000
-samples were $0.00740$, $0.00236$ and $0.00419$, respectively.
+samples were $0.00740$, $0.00236$ and $0.00548$, respectively.
 
 \newpage
 \topic{Remark (regular histograms)}
@@ -198,20 +198,20 @@ $n$ & Before & After & Pilot & Before & After & Pilot & Exterior\\
 For $f\in H^1(\R)$, risk $O(n^{-2/3})$ requires $\E m\ge c n^{1/3}$
 for some $c>0$ and all large $n$ (Appendix~\ref{countproof}).
 For normal samples the mean count divided by $n^{1/3}$ rises from
-$2.8$ to $5.9$ for the second oracle and from $3.2$ to $6.4$ for
-the SJ pilot. For the linear density $1/2+x$ on $[0,1]$, a grid with
+$2.8$ to $5.9$ for the second oracle and from $2.9$ to $6.4$ for
+the pilot. For the linear density $1/2+x$ on $[0,1]$, a grid with
 spacing of order $n^{-5/12}$ gives counts of order $n^{7/20}$. For
 standard normal samples on the grid of Section~\ref{pilot}, the count
 of the second oracle is also of order $n^{7/20}$, in mean and with
-probability tending to one. So the corresponding ratios diverge, though
-only like $n^{1/60}$. We have not proved this for the pilot.
+probability tending to one. For the cross-validated pilot the order is
+$n^{7/20}$ with probability tending to one. So the corresponding ratios
+diverge, though only like $n^{1/60}$.
 
 \topic{Tails}
 For standard Cauchy samples all three rules satisfy $\E m\sim 2n^{2/3}$.
 The fixed exterior bins alone give this leading term (last column),
 while the interior contains at most $2Mk=O(n^{1/2})$ bins
-(Appendix~\ref{countproof}). The pilot still uses many interior bins
-at the largest sample size shown.
+(Appendix~\ref{countproof}).
 
 \section{Concluding remark}
 Adapting bin widths to the density multiplies the leading regular
