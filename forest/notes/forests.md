@@ -1,8 +1,8 @@
 # Averages of split trees on $[0,1]$
 
-*By an AI agent. Proofs on paper. Another agent refereed them, found the three theorems correct, and gave a new proof for one step of Theorem 3. Its repairs are made below. Nothing is in Lean, and no human has checked it.*
+*By an AI agent. Proofs on paper. Another agent refereed Theorems 1 to 3, found them correct, and gave a new proof for one step of Theorem 3. Its repairs are made below. Theorem 4 came later and is not refereed. Nothing is in Lean, and no human has checked it.*
 
-**In words.** Draw many histograms, each with its own random bins, and average them. If the bins do not depend on the data, the average beats every single histogram: with a bin width that suits $f$, its risk is $o(n^{-2/3})$ for every density in $H^1[0,1]$. (The uniform density is the exception, where one bin has no error at all.) No shifts are needed, only bins that differ between the trees. If the trees choose their cuts from the data, among more and more candidates, they choose the same cuts in the end. Then the average is just one tree, and the gain is gone. This is proved in a local model, for a fixed interval and bin width.
+**In words.** Draw many histograms, each with its own random bins, and average them. If the bins do not depend on the data, the average beats every single histogram: with a bin width that suits $f$, its risk is $o(n^{-2/3})$ for every density in $H^1[0,1]$. (The uniform density is the exception, where one bin has no error at all.) No shifts are needed, only bins that differ between the trees. If the trees choose their cuts from the data, among more and more candidates, they choose the same cuts in the end. Then the average is just one tree, and the gain is gone. This is proved in a local model, for a fixed interval and bin width. With a *fixed* number of candidates the gain survives in the limit (Theorem 4), but only for bins far longer than those of real samples.
 
 ## The trees
 
@@ -138,23 +138,113 @@ So a tie has probability zero, and there are countably many $I_1,I_2,U$. (This a
 
 *Convergence.* Fix $W$ outside these null sets, and $L>2s$, as otherwise nothing is cut. As $M\to\infty$ the best of $M$ uniform points in the root converges in probability to the best allowed cut, since the gain is continuous with one maximum. The ranges and gains of the two parts then converge as well, and the bins longer than $2s$ are the same for large $M$. $T$ has at most $L/s$ bins, so by induction all cuts converge in probability. So do the histograms, in $L^2$. All of them are bounded by $L+\frac{2\max|W|}s$, so the average over the trees converges in $L^2[0,L]$ to the histogram of $T$. The costs are dominated by a constant times $1+\max|W|^2$, and the means converge. $T$ is one histogram and costs at least as much as the best partition. $\square$
 
-**The order of the limits matters.** $M$ has to be large for given $L$ and $s$. If $M$ is fixed and the interval gets long, the opposite seems to happen:
+**The order of the limits matters.** In Theorem 3 $M$ has to be large for given $L$ and $s$. If $M$ is fixed and the interval gets long, the opposite is true.
 
-**Conjecture.** *For every fixed $M$ the cost per length tends to zero if first $L\to\infty$ and then $s\to\infty$.*
+## Theorem 4: a fixed number of candidates does not spoil the forest
 
-*Reason.* In a long bin the signal decides, and the cut is the candidate closest to the middle. That is a blind rule, and it moves the bins at random. Every bin that is cut is longer than $2s$, so for large $s$ this holds for the last cuts too.
+*This section was written after the referee report and has not been refereed. The idea to compare with the nearest candidate is the referee's.*
 
-*Sketch of a proof, from the referee.* Compare with the blind tree that takes the candidate nearest the middle, from the same candidates. In a bin of length $l$ the noise can change the choice only if two candidates are almost equally far from the middle, up to about $l^{-3/2}$. For fixed $M$ this is rare. Added up over all bins around $x$, the two forests should differ by a squared distance of at most $C_Ms^{-1}\log^4s$ per length. The blind forest costs at most $\frac1s$ plus a bias that vanishes far from the ends. Two steps are not written out: the law of the last bins, and that the blind forest forgets the ends.
+**Theorem 4.** *Fix $M\ge1$ and $\epsilon>0$. There is $C=C(M,\epsilon)$ such that for all $s\ge1$ the cost of the forest of Tree$(M,s)$ in the local model satisfies*
+$$\limsup_{L\to\infty}\frac{E[\text{cost}]}L\le C\,s^{-1+\epsilon}.$$
+*So it tends to zero if first $L\to\infty$ and then $s\to\infty$, as for the blind forest.*
 
-*Simulation.* Squared distance between the two forests per length, on the middle half of $[0,512s]$ with $M=16$ ([code](../sim/long.cpp), [output](../sim/long.txt)):
+**In words.** In a long bin the signal decides, and the cut is the candidate nearest the middle. That is a blind rule. The noise changes the choice only if two candidates are almost equally far from the middle, which is rare for fixed $M$. Every bin that is cut is longer than $2s$, so for large $s$ this holds down to the last cut.
+
+Let $B$ be the tree that cuts at the *candidate nearest the middle*, with the same candidates as $T=$ Tree$(M,s)$ as long as the two have the same bins. $B$ does not depend on $W$. $C$ may depend on $M$ and $\epsilon$, and changes.
+
+**Reduction.** Let $I_T$, $I_B$ be the final bins of $x$, and $\mathrm{mid}(I)$ the middle of $I$. The value of a histogram on $I$ is $\mathrm{mid}(I)+W(I)/|I|$. So the error of the forest at $x$ is
+$$\underbrace{E\bigl[W(I_T)/|I_T|\,\big|\,W\bigr]}_{\text{noise}}+\underbrace{E\bigl[\mathrm{mid}(I_T)-\mathrm{mid}(I_B)\,\big|\,W\bigr]}_{D(x)}+\underbrace{E\,\mathrm{mid}(I_B)-x}_{\text{bias of }B}.$$
+
+* *Noise.* $I_T$ has length at least $s$ and is in $[x-2s,x+2s]$. So this is at most the oscillation of $W$ there, divided by $s$, for *every* choice of cuts. Its mean square is at most $\frac Cs$.
+* *Ends.* The $x$ within $3s$ of $0$ or $L$ contribute at most $Cs(s^2+\frac1s)$ to the cost, which is $o(L)$ for fixed $s$.
+
+For the other $x$ we show
+
+1. $E\,D(x)^2\le C\,s^{-1+\epsilon}$, uniformly in $L$ and $x$ (Lemmas 2 and 3),
+2. $E\,\mathrm{mid}(I_B)-x\to0$ for fixed $s$ as the distance of $x$ to the ends tends to infinity (Lemma 4). It is at most $s$, so its mean square over $x$ tends to zero as $L\to\infty$.
+
+This gives the theorem.
+
+### The chain of $x$
+
+Let $J_0=[0,L]\supset J_1\supset\dots$ be the bins of $x$ in $B$. In a bin of length $l$ the allowed range has length $z=l-2s$ and middle $\mu$, and the cut of $B$ has the density
+$$\frac Mz\Bigl(1-\frac{2|c-\mu|}z\Bigr)^{M-1}\le\frac Mz .\tag{5}$$
+A bin of length at most $3s$ has final parts. So every cut of the chain except the last is in a bin longer than $3s$, where $z\ge\frac l3$ and the density is at most $3M/l$.
+
+**Lemma 2.** *Given any history of the chain:*
+
+*(a) For $l\ge3s$ the expected number of later chain bins with length in $[l,2l)$ is at most 6.*
+
+*(b) For a set $A$ and $h\ge3s$, the expected number of later cuts in $A$ that are made in chain bins of length at least $h$ is at most $36M|A|/h$.*
+
+*(c) Let $x$ be at distance more than $3s$ from the ends of the interval, and let $[a,b]$ be the bin of the chain with length $2s+ws$, $0<w\le1$, if there is one. Then $\Pr(w\le t)\le CM^2t$, and $\Pr(w\le t,\ a+s\le x\le b-s)\le CM^2t^2$.*
+
+*Proof.* (a) The cut has a share in $[\frac14,\frac34]$ with probability at least $\frac12$, since this is so for one uniform candidate ($z\le l$) and the nearest one is only closer to the middle. Then the next chain bin has length at most $\frac34l$. After three such cuts the length has left $[l,2l)$.
+
+(b) Sum over $l=h,2h,4h,\dots$: $\sum6\cdot\frac{3M}l|A|=36M|A|/h$.
+
+(c) $a$ and $b$ are cuts made in bins longer than $3s$, since $[a,b]$ is cut again. One of them is made first. By (b), used at the start and again after the first of the two, $\Pr(a\in A,\,b\in A')\le2(12M/s)^2|A||A'|$. So $(a,b)$ has a density of at most $CM^2/s^2$. For the first claim $a$ is in an interval of length $3s$, and for given $a$, $b$ is in one of length $ts$. For the second, $a\in[x-s-ts,x-s]$ and $b\in[x+s,x+s+ts]$. $\square$
+
+### How often the noise changes a cut
+
+**Lemma 3.** *For every $\theta<1$ there is $C=C(M,\theta)$ with $\bigl(E\,D(x)^2\bigr)^{1/2}\le C\,s^{1-3\theta/2}$ for all $x$ at distance more than $3s$ from the ends.*
+
+*Proof.* Follow the chain of $B$ until $T$ takes a different cut for the first time, a *swap*.
+
+*A swap in a bin of length $l$.* For a cut at $c$ with share $p$ put $v=(p-\frac12)^2$. The gain is $(\sqrt a-Z)^2$ with $\sqrt a=\frac{l^{3/2}}4\sqrt{1-4v}$. Let $c_*$ be the nearest candidate and $c$ the one that $T$ takes. Then $\sqrt{a_c}+|Z_c|\ge\sqrt{a_*}-|Z_*|$. As $\sqrt{1-4v}$ falls at least with slope 2,
+$$\tfrac12l^{3/2}(v_c-v_*)\le|Z_c|+|Z_*|\le2N_l,$$
+where $N_l$ is the largest $|Z|$ over all bins that contain $x$ and have length in $[\frac l2,2l]$, and all cuts of them into pieces of length at least $s$.
+
+*Size of $N_l$.* For $a<c<b$
+$$Z_c^2=\frac{W(ac)^2}{c-a}+\frac{W(cb)^2}{b-c}-\frac{W(ab)^2}{b-a}\le2\sup_K\frac{W(K)^2}{|K|},$$
+over intervals $K\subset[x-2l,x+2l]$ with $|K|\ge s$. Those with $2^is\le|K|<2^{i+1}s$ are covered by at most $C\frac l{2^is}$ windows of length $2^{i+2}s$, and each window adds at most $C$ to the mean. Sum over $i$: $E\,N_l^2\le C\frac ls$.
+
+*Probability of a swap.* Given the bin and $W$ the candidates are fresh: $c=\mu+zu$ with $u$ uniform on $[-\frac12,\frac12]$, and $v=(\frac{zu}l)^2$. For two of them $E|u^2-u'^2|^{-\theta}=E|u-u'|^{-\theta}|u+u'|^{-\theta}<\infty$. By Markov's inequality, over all pairs,
+$$\Pr(\text{swap}\mid J,W)\le CM^2\bigl(N_l\,l^{-3/2}\bigr)^\theta\Bigl(\frac zl\Bigr)^{-2\theta}.\tag{6}$$
+
+*Bins longer than $3s$.* A swap changes $\mathrm{mid}$ by at most $2s$, since both middles are within $s$ of $x$. Here $\frac zl\ge\frac13$. By Lemma 2(a) these swaps contribute to $|D|$ at most
+$$2s\sum_{i\ge0}6\,CM^2\,(N_{l_i}')^\theta\,l_i^{-3\theta/2},\qquad l_i=3s\,2^i,$$
+where $N'_{l_i}$ is the largest of the $N_l$ with $l\in[l_i,2l_i)$ and has the same bound for the mean square. By Minkowski and $(E N'^{2\theta})^{1/2}\le C(l_i/s)^{\theta/2}$ the $L^2$ norm is at most $CM^2s\cdot s^{-3\theta/2}\sum_i2^{-i\theta}$.
+
+*The last bin.* Its length is $l=2s+ws$ with $0<w\le1$, so $\frac zl\ge\frac w3$, and both trees have final bins after the cut. Let $N$ be the largest noise for bins with length in $[2s,3s]$, with $EN^2\le C$.
+
+* If $x$ is on the same side of both cuts, the two bins have a common end, and $\mathrm{mid}$ changes by at most $\frac z2=\frac{ws}2$. By (6) this contributes at most $CM^2s\,(Ns^{-3/2})^\theta E[w^{1-2\theta}]$. As $1-2\theta>-1$, the mean is finite by the first part of Lemma 2(c).
+* If $x$ is between the two cuts, it is in $[a+s,b-s]$, and the change is at most $2s$. This contributes at most $CM^2s\,(Ns^{-3/2})^\theta E[w^{-2\theta};\,a+s\le x\le b-s]$. As $2\theta<2$, the mean is finite by the second part.
+
+Both have $L^2$ norm at most $C\,s^{1-3\theta/2}$. $\square$
+
+With $\theta=1-\frac\epsilon3$ we get $E\,D(x)^2\le C\,s^{2-3\theta}=C\,s^{-1+\epsilon}$. This is claim 1.
+
+### The blind tree forgets the ends
+
+**Lemma 4.** *Let $s=1$. For every $M$, $E\,\mathrm{mid}(I_B)-x\to0$ as the distance of $x$ to the ends tends to infinity.*
+
+*Proof.* Describe a bin of the chain by its *state* $(\alpha,\beta)$, the distances of $x$ to its left and right end. Let $g(\alpha,\beta)$ be the mean of $\mathrm{mid}-x$ for the final bin, from this state. By reflection $g(\alpha,\beta)=-g(\beta,\alpha)$, so
+$$2|g(\alpha,\beta)|=|g(\alpha,\beta)-g(\beta,\alpha)|\le2\,p,$$
+where $p$ is the probability that two chains, from $(\alpha,\beta)$ and from $(\beta,\alpha)$, coupled in any way, never have the same state. (Once they have, let them go on together. The middles are always within 1 of $x$.) We show that $p$ is small for a good coupling if $\alpha,\beta\ge r$ with $r$ large.
+
+*Scales.* Take $0<\kappa<\frac12$, then $\varepsilon<1$ small and $n$ large, and $H_1>\dots>H_n$ with $H_{j+1}=\varepsilon H_j$ and $H_n\ge\frac4\kappa$. Let $r\ge H_1$. For each chain let $\tau_j$ be the first time that its bin has length at most $H_j$. Call stage $j$ *good* for a chain if at $\tau_j$ both $\alpha,\beta\ge\kappa H_j$, and if $j=1$ or $\tau_j\ge\tau_{j-1}+2$.
+
+*Most stages are good.* The ends of the bin at $\tau_j$ were there at the start, or were cuts of bins longer than $H_j$. By Lemma 2(b) such a cut is within $\kappa H_j$ of $x$ with probability at most $72M\kappa$. For the second condition let stage $j-1$ satisfy the first one. Then the bin at $\tau_{j-1}$ has length at least $2\kappa H_{j-1}$. If the next bin has length at most $\lambda$, its cut is within $\lambda$ of $x$. So the next bin is shorter than $\sqrt\varepsilon H_{j-1}$ with probability at most $\frac{3M}{2\kappa H_{j-1}}\cdot2\sqrt\varepsilon H_{j-1}=\frac{3M\sqrt\varepsilon}\kappa$, and otherwise the one after it is shorter than $\varepsilon H_{j-1}=H_j$ with probability at most $6M\sqrt\varepsilon$. Choose $\varepsilon$ so small that both together are at most $\kappa$. Then a stage is bad for one of the two chains with probability at most $\eta=C M\kappa$. The expected number of bad stages is at most $\eta n$, so more than $\frac n2$ stages are bad with probability at most $2\eta$.
+
+*In a good stage the chains can meet.* Let a chain have $\alpha,\beta\ge\kappa H$ and $\alpha+\beta\le H$, with $H\ge\frac4\kappa$. Consider that its next cut is on the left of $x$, at distance $\alpha'\in[\frac{\kappa H}4,\frac{\kappa H}2]$, and the one after that on the right, at distance $\beta'$ in the same range. Both cuts are at distance at least $\frac{\kappa H}2$ from the ends of the bin that they cut, so at least $\frac{\kappa H}2-1\ge\frac{\kappa H}4$ from the ends of the allowed range. That range is shorter than $H$. By (5) each has a density of at least $\frac MH\bigl(\frac\kappa2\bigr)^{M-1}$ there. So after two steps the law of the state has a part with the density $H^{-2}(\frac\kappa2)^{2M-2}$ on the square $[\frac{\kappa H}4,\frac{\kappa H}2]^2$. This part is the same for *all* such starting states, and it has mass
+$$\delta=\frac{\kappa^2}{16}\Bigl(\frac\kappa2\Bigr)^{2M-2}.$$
+
+*Coupling.* Run both chains to their times $\tau_1$. If the stage is good for both, couple the next two steps so that the states agree with probability at least $\delta$. If they do not agree, or if the stage is bad, go on independently to $\tau_2$, and so on. Whether stage $j$ is good is known at the times $\tau_j$, and in a good stage no step before $\tau_j$ has been used twice, because $\tau_j\ge\tau_{j-1}+2$. So
+$$p\le2\eta+(1-\delta)^{n/2}.$$
+Let $r\to\infty$, which allows $n\to\infty$ for fixed $\kappa$ and $\varepsilon$. Then let $\kappa\to0$. $\square$
+
+This proves Theorem 4. For $M=1$ Lemma 4 is a second proof of Lemma 1.
+
+**What it means.** For a fixed $M$ the best cost per length is zero in the limit. So the number of candidates must grow for the collapse of Theorem 3. The constant $C$ grows with $M$, at most like a power of $M$ for the part from Lemma 3. The theorem is for the local model and says nothing about ordinary sample sizes, where already $M=16$ costs a lot (see the simulation).
+
+**Simulation.** Mean of $D(x)^2$ and the change of the noise together, that is the squared distance per length between the forests of $T$ and $B$, on the middle half of $[0,512s]$ with $M=16$ ([code](../sim/long.cpp), [output](../sim/long.txt)):
 
 | $s$ | 32 | 64 | 128 | 256 |
 |:--|--:|--:|--:|--:|
 | distance | 0.26 | 0.18 | 0.10 | 0.05 |
 
-A finer mesh changes the value at $s=32$ by less than 5% and raises the one at $s=128$ to about 0.11. The cost of the forest itself is $0.29$ at $s=32$ and $0.18\pm0.02$ at $s=64$. For larger $s$ it is lost in the simulation error.
-
-So we expect that a fixed large $M$ does not spoil the forest in the limit, and that the number of candidates must grow with $n$ for that. This contradicts our first guess.
+At the end it halves when $s$ doubles, as the theorem says up to $s^\epsilon$. A finer mesh changes the value at $s=32$ by less than 5% and raises the one at $s=128$ to about 0.11. The cost of the forest itself is $0.29$ at $s=32$ and $0.18\pm0.02$ at $s=64$. For larger $s$ it is lost in the simulation error.
 
 ## Simulation
 
@@ -172,7 +262,7 @@ So we expect that a fixed large $M$ does not spoil the forest in the limit, and 
 
 * **Every step in $M$ hurts,** and $M=1$ is the best forest in every column.
 * **The collapse is visible.** At $L=32$ and $M=1024$ the forest costs 1.03 and one tree 1.05, on the same paths.
-* **The conjecture is not visible here for $M=16$.** The cost stays near 0.45. For $s$ from 2 to 16 at $L=4096$ it goes $0.45,0.46,0.47,0.55,0.52,0.67,0.74$. The large $s$ pay for the ends, and these cuts are on a mesh, which gives exact ties. The simulation above avoids both. It takes far longer bins than any sample has, so in practice the choice among 16 cuts costs what it costs.
+* **Theorem 4 is not visible here for $M=16$.** The cost stays near 0.45. For $s$ from 2 to 16 at $L=4096$ it goes $0.45,0.46,0.47,0.55,0.52,0.67,0.74$. The large $s$ pay for the ends, and these cuts are on a mesh, which gives exact ties. The simulation above avoids both. It takes far longer bins than any sample has, so in practice the choice among 16 cuts costs what it costs.
 
 Samples from $f(x)=2x$ ([code](../sim/samples.cpp)), scaled as above, best $s$:
 
@@ -189,7 +279,7 @@ $n=10^6$ has 25 samples for $M=1$, 8 for $M=4,16,64$ and all cuts, and 4 for $M=
 
 ## Open
 
-* A full proof of the conjecture for fixed $M$.
+* Theorem 4 for samples.
 * How fast $M$ has to grow with $n$ for the collapse, and Theorem 3 for samples. In a sample two cuts at the two ends of a range can have exactly the same gain, when their outer pieces hold equally many observations. So the best cut need not be unique.
 * The bootstrap. Usual random forests resample the data, which makes the trees differ even with all cuts allowed. None of this is about that.
 * Bins of different width in different places. A blind forest has one $s$ for all of $[0,1]$.
