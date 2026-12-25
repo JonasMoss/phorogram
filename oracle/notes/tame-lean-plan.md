@@ -99,7 +99,7 @@ Total: about 60,000 to 100,000 lines. For comparison, `oracle/lean` has 336,000 
 * Concentration over cells. Here the Poisson part of `CountClt` can be used.
 * $m\sim\frac{\sqrt e}2nP(\text{far out})$. Example: $c/(x\log x(\log\log x)^2)$ has $\frac{\sqrt e}2cn/\log n$ bins.
 
-**Stage 5.** [CT, sections 4 and 7].
+**Stage 5.** There is a newer and shorter plan, [contents-lean.md](contents-lean.md). It covers the case $p=\frac32$, $I(f)=\infty$ of stage 9 too. The first plan was: [CT, sections 4 and 7].
 
 * The Poisson process with intensity $\lambda dx/x$: windows, $\psi_k(\lambda)$.
 * Uniqueness for almost every $\lambda$ (Lemma 5): analytic chains, and that the zero set of an analytic function of two variables is a null set. I did not find the last fact in Mathlib.

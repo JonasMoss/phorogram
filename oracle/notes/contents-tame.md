@@ -413,7 +413,7 @@ Standard errors of $m$ are between 0.5 and 2 percent, by the variance theorem ($
 
 ## 10. What is open
 
-* Uniqueness of the minimizer in $S(\lambda)$ for **every** $\lambda$, and whether $\psi$ is continuous everywhere. Not needed here.
+* Uniqueness of the minimizer in $S(\lambda)$ for **every** $\lambda$, and whether $\psi$ is continuous everywhere. Not needed here. (*Later:* [contents-lean.md, section 2](contents-lean.md) has a short proof. It is not refereed.)
 * Any formula for $\psi(\lambda)$ or $\pi^{(p)}$ for $1<p<\frac32$.
 * Rates. The simulations suggest that the limits are reached slowly.
 * The law of neighbouring bins. In the sparse limit they are independent, by Lemma 7. For $1<p<\frac32$ the limit is a mixture over $\lambda$, so I expect that neighbours are dependent. Not worked out.
