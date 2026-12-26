@@ -9,6 +9,10 @@ the following applications.
 
 ## Gaussian scans
 
+The [endpoint square proof](notes/scan-squares.md) gives the sharp one-sided
+square limit and a negligible probability of simultaneous separated
+exceedances on a fixed window. The full compact sum remains to be checked.
+
 * [FastScanCover](lean/Penalised/FastScanCover.lean) treats a one-sided
   scan on a length-three window with minimum length one. The endpoint
   mesh has at most $16u^4$ pairs for $u\ge2$. Each valid pair leaves a
