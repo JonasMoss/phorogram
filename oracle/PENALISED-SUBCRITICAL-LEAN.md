@@ -55,8 +55,7 @@ each as eventual strict domination of every smaller constant.
 
 The second bound includes oscillating and unbounded prices. It is sharp
 over that class by the [margin estimator](PENALISED-OPTIMAL-LEAN.md).
-The statement leaves open equality in the first expectation bound and
-the optimality comparison for sequences with lower limit at or below half.
+Equality in the first expectation bound remains open. The [universal theorem](PENALISED-UNIVERSAL-LEAN.md) extends optimality to all eventually nonnegative prices.
 
 ## How the short bins enter
 
