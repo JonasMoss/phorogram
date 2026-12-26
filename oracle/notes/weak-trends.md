@@ -357,7 +357,33 @@ bin with opposite unit label is profitable too, since both gains have
 the sign of $cx(1-x)-1$ at the shared end $x$. This dominates the original
 gain in each case, and every displayed pair is feasible.
 
-From the distribution of $D$,
+**Exact mean throughout this range.** The order constraint can be
+dropped when maximizing the two gains separately. Extend $g_+$ by
+zero at the endpoints. If one maximum is positive so is the other,
+by the shared-end sign test. Suppose in this case maximizers $x,y$ of
+$g_+(x)$ and $g_+(1-y)$ on $Z$ have $x>y$. Comparing each with its
+value at the other zero gives
+$$
+ xy\le1/c,\qquad (1-x)(1-y)\le1/c ,
+$$
+since $g(x)-g(y)=(x-y)(1/(cxy)-1)/c$. Multiplication contradicts
+$x(1-x),y(1-y)>1/c$. Thus
+$V=\max_{x\in Z} g_+(x)+\max_{y\in Z} g_+(1-y)$.
+
+The two terms have identical laws by time reversal. For
+$0\le s<s_*=(1-2/\sqrt c)/c$, the superlevel set $g>s$ is the interval
+with ends $x_\pm=(1-cs\pm\sqrt{(1-cs)^2-4/c})/2$. Integrate the
+probability that the bridge hits zero there, using §4, to obtain
+$$
+ \boxed{\displaystyle \frac1{12}-D_c(h)=
+ \frac4\pi\int_0^{s_*}
+ \arccos\sqrt{\frac{x_-(1-x_+)}{x_+(1-x_-)}}\,ds
+ \qquad (4<c\le8).}
+$$
+For example at $c=8$ the ratio is approximately $2.880073$.
+No independence between the two maxima is required.
+
+**Leading term at onset.** From the distribution of $D$,
 $$
  \mathbb E M=\frac{2}{\pi c}\int_0^a
  \frac{a^2-d^2}{(1-d^2)(1+d)\sqrt d}\,dd

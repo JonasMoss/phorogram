@@ -63,12 +63,16 @@ def limiting_check():
                 m = F(0) if d == 1 else max(0, 1/c - 4/(c*c*(1-d*d)))
                 assert (gain > 0) == (m > 0)
                 assert m <= gain and (gain-m)**2 <= (1-4/c)*m*m
+
                 def outer(i):
                     x = F(i, grid)
                     return (1-x)/c - 1/(c*c*x)
 
                 assert gain == max([F(0)] + [outer(x) + outer(grid-y)
                                              for x in zs for y in zs if x <= y])
+                left = max([F(0)] + [outer(x) for x in zs])
+                right = max([F(0)] + [outer(grid-y) for y in zs])
+                assert gain == left + right
                 cases += 1
     print(f"Limiting gain bounds, {cases} zero set and scale pairs checked")
 
@@ -113,14 +117,33 @@ def projection_check():
               f"absolute discrepancy {abs(translated-direct):.2g}")
 
 
+def exact_mean(c):
+    # s=s_max*(1-t^4) removes the fourth-root singularity. Difference
+    # of the endpoints divided by x_-(1-x_+) is tan(angle)^2.
+    base = 2/sqrt(c)
+    height = (1-4/c)/(1+base)
+    top = height/c
+
+    def integrand(t):
+        z = height*t**4
+        gap = sqrt(z*(2*base+z))
+        left, right = (base+z-gap)/2, (base+z+gap)/2
+        return 16/pi*top*t**3*atan(sqrt(gap/(left*(1-right))))
+
+    return integrate(integrand)
+
+
 def constants():
     print(f"Sharp supremum {1/(1-8/(3*pi)):.10f}")
-    for excess in (0.1, 0.001, 0.00001):
+    for excess in (4, 2, 1, 0.1, 0.001, 0.00001):
         c = 4 + excess
         a = sqrt(excess/c)
         # Integrate the CDF against the negative derivative of M.
         mean = integrate(lambda x: (4/pi)*atan(sqrt(a*x)) *
                          8*a*a*x / (c*c*(1-(a*x)**2)**2))
+        exact = exact_mean(c)
+        assert mean <= exact <= (1+a)*mean
+        print(f"c={c:g}, mean gain {exact:.10g}, risk ratio {1/(1-12*exact):.10f}")
         ratio = mean * 5*pi*sqrt(2) / excess**1.25
         print(f"c={c:g}, gain / leading term in [{ratio:.6f}, {(1+a)*ratio:.6f}]")
     assert abs(ratio-1) < 0.002
