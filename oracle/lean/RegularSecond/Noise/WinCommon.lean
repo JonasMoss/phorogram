@@ -45,7 +45,7 @@ theorem cen_gFam {η : ℝ} {n M m : ℕ} (hW : ∀ k ∈ window f' η n, k ∈ 
   · congr 1
     exact Finset.sum_congr rfl fun k hk => by simp only [gFam, hW k hk, ite_true]
 
-theorem cA_facts (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) {η : ℝ} (hη : η < 1/4)
+theorem cA_facts (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) {η : ℝ} (hη : η < 1/4)
     (h0 : -(3/4) < η) : ∃ q : ℝ, 0 < q ∧ ∀ᶠ n : ℕ in atTop, ∀ M : ℕ, 0 < M →
     (∀ m ∈ menuF n, m ∣ M) → ∀ m ∈ window f' η n, (cA f' η K a f n M m).IsSymm ∧
       OpBound (cA f' η K a f n M m) (q / n) := by
@@ -59,7 +59,7 @@ theorem cA_facts (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) {η : �
   rwa [← mul_div_assoc] at this
 
 /-- **Transfer for the window.** -/
-theorem window_transfer (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {η : ℝ}
+theorem window_transfer (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {η : ℝ}
     (hη : η < 1/4) (h0 : -(3/4) < η) {ε : ℝ} (hε : 0 < ε) :
     ∃ M : ℕ → ℕ, (∀ᶠ n in atTop, 0 < M n ∧ n ≤ M n ∧ ∀ m ∈ menuF n, m ∣ M n) ∧
       ∀ (P : ℕ → Set (ℕ → ℝ)) (Q : ℕ → Set (ℕ → ℝ)), (∀ n, MeasurableSet (P n)) →
@@ -81,13 +81,13 @@ theorem window_transfer (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) 
     fun z z' hz hE => hPQ n _ _ (fun m hm => ?_) hE
   exact (cen_close (fun k hk => hz k (hmenu k (hhalf k hk))) hm).trans (by linarith)
 
-theorem scale_pos (hf : UnitDensity f f') : ∀ᶠ n : ℕ in atTop, 0 < bestCount f' n / (n:ℝ) ^ 2 := by
+theorem scale_pos (hf : UnitH1 f f') : ∀ᶠ n : ℕ in atTop, 0 < bestCount f' n / (n:ℝ) ^ 2 := by
   filter_upwards [(best_tendsto hf).eventually_gt_atTop 0, eventually_ge_atTop 1] with n h hn
   have : (0:ℝ) < n := by exact_mod_cast hn
   positivity
 
 /-- Operator norms are small on the scale of the standard deviations. -/
-theorem op_scaled (hf : UnitDensity f f') {q t : ℝ} (ht : 0 < t) :
+theorem op_scaled (hf : UnitH1 f f') {q t : ℝ} (ht : 0 < t) :
     ∀ᶠ n : ℕ in atTop, t / √(bestCount f' n / (n:ℝ) ^ 2) * (q / n) ≤
       (3 * bestCount f' n) ^ (-(1/4) : ℝ) := by
   filter_upwards [log_le_best hf 0 (t * |q| * 3 ^ (1/4 : ℝ)) (p := 1/4) (by norm_num),

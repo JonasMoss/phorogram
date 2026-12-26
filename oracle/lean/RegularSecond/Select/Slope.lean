@@ -57,10 +57,10 @@ theorem setIntegral_shift (g : ℝ → ℝ) (j k : ℕ) :
   ext x
   exact (ucell_shift j k x).symm
 
-theorem Slope.memLp_ucell (h : Slope v A C) (m j : ℕ) : MemLp v 2 (volume.restrict (ucell m j)) :=
+theorem SlopeL2.memLp_ucell (h : SlopeL2 v A) (m j : ℕ) : MemLp v 2 (volume.restrict (ucell m j)) :=
   h.sq.restrict _
 
-theorem Slope.integrableOn (h : Slope v A C) {S : Set ℝ} (hS : volume S ≠ ⊤) : IntegrableOn v S := by
+theorem SlopeL2.integrableOn (h : SlopeL2 v A) {S : Set ℝ} (hS : volume S ≠ ⊤) : IntegrableOn v S := by
   have : IsFiniteMeasure (volume.restrict S) := ⟨by simpa using hS.lt_top⟩
   exact (h.sq.restrict S).integrable one_le_two
 

@@ -20,7 +20,7 @@ def spaced (f' : ℝ → ℝ) (η : ℝ) (n i : ℕ) : ℕ :=
   ⌈bestCount f' n - bestCount f' n ^ (3/4 - η)⌉₊ + i * ⌊bestCount f' n ^ η⌋₊
 def spacedCard (f' : ℝ → ℝ) (η : ℝ) (n : ℕ) : ℕ := ⌊bestCount f' n ^ (3/4 - 2 * η)⌋₊
 
-theorem spaced_mem (hf : UnitDensity f f') {η : ℝ} (h0 : 0 < η) (h1 : η < 1/8) :
+theorem spaced_mem (hf : UnitH1 f f') {η : ℝ} (h0 : 0 < η) (h1 : η < 1/8) :
     ∀ᶠ n : ℕ in atTop, ∀ i < spacedCard f' η n,
       spaced f' η n i ∈ window f' (-η) n ∧ spaced f' η n i ∈ window f' η n := by
   filter_upwards [(best_tendsto hf).eventually_ge_atTop 1] with n hb i hi
@@ -59,7 +59,7 @@ theorem spaced_dist {η : ℝ} {n i j : ℕ} (hij : i ≠ j) :
   exact_mod_cast this
 
 /-- The case of a small limit variance. -/
-theorem window_low_small (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {ε : ℝ}
+theorem window_low_small (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {ε : ℝ}
     (hε : 0 < ε) (hσ : formSize f f' K a v ≤ ε / 2) {η : ℝ} (hη : η ∈ Ioo (0:ℝ) (1/4)) :
     Tendsto (fun n : ℕ => sampleLaw f n
       {X | ∀ m ∈ window f' (-η) n, form K a v f m X - windowMean f' η n (fun k => form K a v f k X) <
@@ -89,10 +89,10 @@ theorem window_low_small (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0)
 theorem windowLower (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
     WindowLower f f' K a v := by
   intro ε hε
-  have hl := l2_pos hf
-  have hbt := best_tendsto hf
+  have hl := l2_pos hf.toUnitH1
+  have hbt := best_tendsto hf.toUnitH1
   rcases le_or_gt (formSize f f' K a v) (ε / 2) with hsmall | hσε
-  · exact ⟨1/4, by norm_num, fun η hη => window_low_small hf ha v hε hsmall hη⟩
+  · exact ⟨1/4, by norm_num, fun η hη => window_low_small hf.toUnitH1 ha v hε hsmall hη⟩
   set σ := formSize f f' K a v
   have hσ : 0 < σ := by linarith
   set x := ε / (4 * σ)
@@ -114,21 +114,21 @@ theorem windowLower (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v :
     rw [this]
     exact .iInter fun i => .iInter fun _ => .iInter fun _ =>
       measurableSet_lt (measurable_pi_apply _) measurable_const
-  obtain ⟨M, hM, htr⟩ := window_transfer hf ha v h14 h34 (half_pos hε)
+  obtain ⟨M, hM, htr⟩ := window_transfer hf.toUnitH1 ha v h14 h34 (half_pos hε)
   have key := htr (fun n => S n (σ - ε)) (fun n => S n (σ - ε / 2)) (fun n => hSm n _)
     (fun n => hSm n _) (fun n y z h h1 i hi hm => by
       have := h1 i hi hm
       linarith [(abs_le.mp (h _ hm)).1]) ?_
   · refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds key
       (.of_forall fun _ => bot_le) ?_
-    filter_upwards [spaced_mem hf hη0 hη2] with n hmem
+    filter_upwards [spaced_mem hf.toUnitH1 hη0 hη2] with n hmem
     exact measure_mono fun X hX i hi _ => hX _ (hmem i hi).1
   -- the Gaussian model
   set τ := √(2/3) * l2 f * σ
   have hτ : 0 < τ := by positivity
   have hτ2 : tau2 f f' K a v = τ ^ 2 := by
     simp only [τ]; rw [mul_pow, mul_pow, sq_sqrt (by norm_num)]; rfl
-  obtain ⟨q, hq, hfacts⟩ := cA_facts hf ha h14 h34
+  obtain ⟨q, hq, hfacts⟩ := cA_facts hf.toUnitH1 ha h14 h34
   let t (n : ℕ) : ℝ := τ⁻¹ / √(bestCount f' n / (n:ℝ) ^ 2)
   have ht2 {n : ℕ} (hV : 0 < bestCount f' n / (n:ℝ) ^ 2) (y : ℝ) :
       t n * t n * y = y / (τ ^ 2 * (bestCount f' n / (n:ℝ) ^ 2)) := by
@@ -154,14 +154,14 @@ theorem windowLower (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v :
     (q := fun n => t n * (q / n)) (c := 1/4) (by norm_num)
     (by simpa only [Fintype.card_fin] using hcard_top)
     (by
-      filter_upwards [hfacts, hM, spaced_mem hf hη0 hη2] with n h ⟨h1, _, h3⟩ hmem i
+      filter_upwards [hfacts, hM, spaced_mem hf.toUnitH1 hη0 hη2] with n h ⟨h1, _, h3⟩ hmem i
       rw [Matrix.IsSymm, Matrix.transpose_smul, (h (M n) h1 h3 _ (hmem i i.2).2).1])
     (by
-      filter_upwards [hfacts, hM, spaced_mem hf hη0 hη2, scale_pos hf] with n h ⟨h1, _, h3⟩ hmem hV i
+      filter_upwards [hfacts, hM, spaced_mem hf.toUnitH1 hη0 hη2, scale_pos hf.toUnitH1] with n h ⟨h1, _, h3⟩ hmem hV i
       have := Maxima.opBound_smul (h (M n) h1 h3 _ (hmem i i.2).2).2 (t n)
       rwa [abs_of_pos (show 0 < t n from div_pos (inv_pos.mpr hτ) (sqrt_pos.mpr hV))] at this)
     (by
-      filter_upwards [op_scaled hf (q := q) (inv_pos.mpr hτ), hbt.eventually_ge_atTop 1,
+      filter_upwards [op_scaled hf.toUnitH1 (q := q) (inv_pos.mpr hτ), hbt.eventually_ge_atTop 1,
         hcard_top.eventually_ge_atTop 1] with n h hb hc
       refine h.trans (rpow_le_rpow_of_nonpos ?_ ?_ (by norm_num))
       · rw [Fintype.card_fin]; linarith
@@ -174,7 +174,7 @@ theorem windowLower (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v :
       linarith)
     (fun δ hδ => by
       obtain ⟨T, hT⟩ := window_cov hf ha v h14 h34 (show 0 < δ * τ ^ 2 by positivity)
-      filter_upwards [hT, hM, scale_pos hf, spaced_mem hf hη0 hη2] with n h ⟨h1, h2, h3⟩ hV hmem i
+      filter_upwards [hT, hM, scale_pos hf.toUnitH1, spaced_mem hf.toUnitH1 hη0 hη2] with n h ⟨h1, h2, h3⟩ hV hmem i
       have h4 := h (M n) h1 h2 h3 _ (hmem i i.2).2 _ (hmem i i.2).2 (.inl rfl)
       rw [ite_eq_left rfl, hτ2] at h4
       have hp : 0 < τ ^ 2 * (bestCount f' n / (n:ℝ) ^ 2) := by positivity
@@ -183,7 +183,7 @@ theorem windowLower (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v :
       exact h4)
     (fun δ hδ => by
       obtain ⟨T, hT⟩ := window_cov hf ha v h14 h34 (show 0 < δ * τ ^ 2 by positivity)
-      filter_upwards [hT, hM, scale_pos hf, spaced_mem hf hη0 hη2,
+      filter_upwards [hT, hM, scale_pos hf.toUnitH1, spaced_mem hf.toUnitH1 hη0 hη2,
         ((tendsto_rpow_atTop hη0).comp hbt).eventually_ge_atTop T,
         ((tendsto_rpow_atTop hη0).comp hbt).eventually_ge_atTop (1:ℕ)]
         with n h ⟨h1, h2, h3⟩ hV hmem hTn hTn1 i j hij
@@ -202,8 +202,8 @@ theorem windowLower (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v :
       exact (le_abs_self _).trans h4)
     (ε := x) hx
   refine squeeze_zero' (.of_forall fun _ => measureReal_nonneg) ?_ hmax
-  filter_upwards [hcard, hbt.eventually_ge_atTop (exp 1), scale_pos hf, window_half hf h14 h34,
-    near_menu hf, spaced_mem hf hη0 hη2] with n hc hbe hV ⟨_, hhalf⟩ hmenu hmem
+  filter_upwards [hcard, hbt.eventually_ge_atTop (exp 1), scale_pos hf.toUnitH1, window_half hf.toUnitH1 h14 h34,
+    near_menu hf.toUnitH1, spaced_mem hf.toUnitH1 hη0 hη2] with n hc hbe hV ⟨_, hhalf⟩ hmenu hmem
   refine measureReal_mono fun w hw i => ?_
   have h1 := hw i i.2 (hmem i i.2).2
   rw [cen_gFam (fun k hk => hmenu k (hhalf k hk)) (hmem i i.2).2] at h1
@@ -232,7 +232,7 @@ theorem windowLower (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v :
   simp only [t]
   rw [div_mul_eq_mul_div, div_lt_iff₀ hs, inv_mul_lt_iff₀ hτ, ← mul_assoc]
   refine h1.trans_le ?_
-  rw [unitScale_eq hf]
+  rw [unitScale_eq hf.toUnitH1]
   calc _ = (σ - ε / 2) * (l2 f * √(log b)) * √(b / (n:ℝ) ^ 2) := by ring
     _ ≤ _ := by gcongr
 

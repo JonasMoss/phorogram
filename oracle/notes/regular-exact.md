@@ -48,6 +48,12 @@ $$P(\phi^i_s(E))\ge c\,P(E),\qquad E\subset\mathcal H,\ 0\le s\le\tau.\tag{3}$$
 $$c\,\tau P(E_i)\le\int_0^\tau P(\phi^i_s(E_i))ds=\mathbb E\Big[1_{\mathcal A_i}\,\mathrm{Leb}\{s\in(0,\tau]:\phi^i_{-s}(w)\in E_i\}\Big].$$
 Fix $w$ and let $s_1<s_2$ be in the last set. Then $w'=\phi^i_{-s_2}(w)\in E_i$ and $\phi^i_{-s_1}(w)=\phi^i_{s_2-s_1}(w')\in E_i$. By (2) $\theta\ge G_i(\phi^i_{-s_1}(w))\ge\frac{c_0}2(s_2-s_1)$. So the set has length at most $2\theta/c_0$, and $P(E_i)\le C\frac\theta\tau P(\mathcal A_i)=C\epsilon P(\mathcal A_i)$. If the gap is at most $\theta$, then $\mathcal H^c$ or some $E_i$ occurs. Sum over $i$ and use $\sum P(\mathcal A_i)\le1$. $\square$
 
+*Proved in Lean* ([gap_forms](../lean/RegularSecond/Gap/Main.lean), [gap_unit](../lean/RegularSecond/Gap/Final.lean)), with simplifications:
+- **(S) is not needed for Theorem A** if the term $Cn^{-1/7}$ is replaced by $o(1)$. A window $|m-m_0|\le\kappa m_0$ with a small fixed $\kappa$ is enough. So the gap statement holds for every nonuniform $f\in H^1[0,1]$.
+- *Discrete times in place of Fubini.* With $\Delta=4\theta/c_0$ the sets $\phi^i_{k\Delta}(E_i)$, $1\le k\le c\,\epsilon^{-1}$, are disjoint, since the lead of $i$ grows by at least $2\theta$ in each step. All lie in $\mathcal A_i$, and each keeps a fixed share of $P(E_i)$.
+- *A weaker condition.* $q\log N\le c_0/400$ is enough in place of $q\le N^{-c_2}$.
+- *An explicit $c_*$ in 2.3*, from a lower bound for $f$ on one interval, without the Riemann-Lebesgue lemma.
+
 ## 2. Proof of Theorem A
 
 Fix $\eta=\frac1{100}$ and $\mathcal W=\{m:|k|\le m_0^{3/4+\eta}\}$.

@@ -67,7 +67,7 @@ observations up to k/M. -/
 def gcum (f : ℝ → ℝ) (n M : ℕ) (w : Fin M → ℝ) (k : ℕ) : ℝ :=
   ∑ i : Fin M, √n * √(pr f M i) * ((if (i:ℕ) < k then 1 else 0) - cdfAt f M (min k M)) * w i
 
-theorem gcum_cov (hf : UnitDensity f f') (hM : 0 < M) (s t : ℕ) :
+theorem gcum_cov (hf : UnitH1 f f') (hM : 0 < M) (s t : ℕ) :
     ∑ i : Fin M, (√n * √(pr f M i) * ((if (i:ℕ) < s then 1 else 0) - cdfAt f M (min s M))) *
       (√n * √(pr f M i) * ((if (i:ℕ) < t then 1 else 0) - cdfAt f M (min t M))) =
     n * (min (cdfAt f M (min s M)) (cdfAt f M (min t M)) -
@@ -105,7 +105,7 @@ theorem gcum_cov (hf : UnitDensity f f') (hM : 0 < M) (s t : ℕ) :
     rw [show min (min s t) M = min (min s M) (min t M) by omega]; exact hmono.map_min
   rw [h6]; ring
 
-theorem gcum_law (hf : UnitDensity f f') (hM : 0 < M) {Ω : Type*} [MeasurableSpace Ω]
+theorem gcum_law (hf : UnitH1 f f') (hM : 0 < M) {Ω : Type*} [MeasurableSpace Ω]
     {μ : Measure Ω} {B : ℝ → Ω → ℝ} (hB : HaarRisk.StandardBridge μ B) :
     μ.map (fun ω (k : ℕ) => √n * B (cdfAt f M (min k M)) ω) = (normalLaw (Fin M)).map (gcum f n M) := by
   obtain ⟨g1, g2, g3, g4⟩ := linear_process (κ := Fin M) fun (k : ℕ) (i : Fin M) =>

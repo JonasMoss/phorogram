@@ -12,16 +12,23 @@ namespace OracleCount.RegularSecond
 
 variable {f f' v : ℝ → ℝ} {A C : ℝ} {m n j l : ℕ}
 
-/-- The slope of a density, in the form used from now on. -/
-theorem UnitDensity.slopeData (hf : UnitDensity f f') : ∃ (v : ℝ → ℝ) (C : ℝ),
-    Slope v (slopeEnergy f') C ∧ Prim f v := by
-  obtain ⟨v, C, h, hv⟩ := hf.version
-  refine ⟨v, C, h, fun x hx => ?_⟩
+theorem UnitH1.prim (hf : UnitH1 f f') (hv : ∀ᵐ x, x ∈ Icc (0:ℝ) 1 → v x = f' x) : Prim f v := by
+  intro x hx
   rw [hf.ftc x hx, intervalIntegral.integral_of_le hx.1, intervalIntegral.integral_of_le hx.1]
   congr 1
   refine setIntegral_congr_ae measurableSet_Ioc ?_
   filter_upwards [hv] with t ht h1
   exact (ht ⟨h1.1.le, h1.2.trans hx.2⟩).symm
+
+/-- The slope of a density, in the form used from now on. -/
+theorem UnitH1.slopeData (hf : UnitH1 f f') : ∃ v : ℝ → ℝ, SlopeL2 v (slopeEnergy f') ∧ Prim f v := by
+  obtain ⟨v, h, hv⟩ := hf.version
+  exact ⟨v, h, hf.prim hv⟩
+
+theorem UnitDensity.slopeData (hf : UnitDensity f f') : ∃ (v : ℝ → ℝ) (C : ℝ),
+    Slope v (slopeEnergy f') C ∧ Prim f v := by
+  obtain ⟨v, C, h, hv⟩ := hf.version
+  exact ⟨v, C, h, hf.toUnitH1.prim hv⟩
 
 theorem UnitH1.continuousOn (hf : UnitH1 f f') : ContinuousOn f (Icc 0 1) := by
   have h1 : IntegrableOn f' (uIcc 0 1) := by

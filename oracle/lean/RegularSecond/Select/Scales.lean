@@ -103,7 +103,7 @@ theorem gap_far (hA : 0 < slopeEnergy f') (hn : 0 < n) {x : ℝ} (hx0 : 0 < x)
   nlinarith
 
 /-- $\sqrt{m_0}/n$ is negligible against γ_n. -/
-theorem small_scale (hf : UnitDensity f f') (C : ℝ) {ε : ℝ} (hε : 0 < ε) :
+theorem small_scale (hf : UnitH1 f f') (C : ℝ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, C * (√(bestCount f' n) / n) ≤ ε * unitScale f f' n := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   have hq : 0 < ∫ x in (0:ℝ)..1, f x ^ 2 := by
@@ -128,7 +128,7 @@ theorem small_scale (hf : UnitDensity f f') (C : ℝ) {ε : ℝ} (hε : 0 < ε) 
     _ ≤ √(log (bestCount f' n)) * (ε * q) * (√(bestCount f' n) / n) := by gcongr
     _ = _ := by ring
 
-theorem unitScale_pos (hf : UnitDensity f f') : ∀ᶠ n : ℕ in atTop, 0 < unitScale f f' n := by
+theorem unitScale_pos (hf : UnitH1 f f') : ∀ᶠ n : ℕ in atTop, 0 < unitScale f f' n := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   filter_upwards [small_scale hf 1 one_pos, eventually_ge_atTop 1] with n h1 h2
   have hM := bestCount_pos hA h2
@@ -162,7 +162,7 @@ theorem unitRisk_near (hf : UnitDensity f f') {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, |unitRisk f n - floorRisk f' n| ≤ ε * unitScale f f' n := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   obtain ⟨C, hC, hR⟩ := hf.risk_expansion
-  obtain ⟨c, hc, hb⟩ := unit_bias_lower hf
+  obtain ⟨c, hc, hb⟩ := unit_bias_lower hf.toUnitH1
   set A := slopeEnergy f'
   set q := ∫ x, f x ^ 2
   have hq : 0 ≤ q := integral_nonneg fun _ => sq_nonneg _
@@ -171,9 +171,9 @@ theorem unitRisk_near (hf : UnitDensity f f') {ε : ℝ} (hε : 0 < ε) :
   have hd2 : d ^ 2 = 6 * c / (A * (2 + q)) := Real.sq_sqrt (by positivity)
   obtain ⟨B, hB, hE⟩ := error_le hA hd
   obtain ⟨B', hB', hE'⟩ := error_le hA one_pos
-  filter_upwards [small_scale hf (C * B) hε, small_scale hf (4 + C * B') hε, hE, hE',
+  filter_upwards [small_scale hf.toUnitH1 (C * B) hε, small_scale hf.toUnitH1 (4 + C * B') hε, hE, hE',
     (tendsto_bestCount hA).eventually_ge_atTop 2, eventually_ge_atTop 1,
-    unitScale_pos hf] with n s1 s2 h1 h1' h2 h3 hγ
+    unitScale_pos hf.toUnitH1] with n s1 s2 h1 h1' h2 h3 hγ
   have hn' : (0:ℝ) < n := by exact_mod_cast h3
   have h4 := bestCount_cube hA n
   set M := bestCount f' n
@@ -196,7 +196,7 @@ theorem unitRisk_near (hf : UnitDensity f f') {ε : ℝ} (hε : 0 < ε) :
       linarith
     · have h6 := hb m hm
       have h7 : riskAt f n m ≥ c / m ^ 2 - q / n := by
-        rw [riskAt_eq' hf hm h3]
+        rw [riskAt_eq' hf.toUnitH1 hm h3]
         have k1 : 0 ≤ (m:ℝ) / n := by positivity
         have k2 : (q - bias f (1 / m) 0) / n ≤ q / n := by
           gcongr; linarith [bias_nonneg f (1 / m) 0]

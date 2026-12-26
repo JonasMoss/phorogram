@@ -13,44 +13,51 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.RegularSecond
 
-/-- A measurable slope with energy A whose modulus is at most $(Ct)^{1/2}$. -/
-structure Slope (v : ℝ → ℝ) (A C : ℝ) : Prop where
+/-- A measurable slope with energy A. -/
+structure SlopeL2 (v : ℝ → ℝ) (A : ℝ) : Prop where
   meas : Measurable v
   sq : MemLp v 2 volume
-  pos : 0 ≤ C
-  shift : ∀ t ∈ Ioc (0:ℝ) 1, ∫ x in Ioc 0 (1 - t), (v (x + t) - v x) ^ 2 ≤ C * t
   energy : ∫ x in Ioc (0:ℝ) 1, v x ^ 2 = A
 
-/-- The slope of a density has a measurable version on [0,1], with the same integrals. -/
-theorem UnitDensity.version {f f' : ℝ → ℝ} (hf : UnitDensity f f') : ∃ (v : ℝ → ℝ) (C : ℝ),
-    Slope v (slopeEnergy f') C ∧ ∀ᵐ x, x ∈ Icc (0:ℝ) 1 → v x = f' x := by
-  obtain ⟨C, hC⟩ := hf.modulus
+/-- A measurable slope with energy A whose modulus is at most $(Ct)^{1/2}$. -/
+structure Slope (v : ℝ → ℝ) (A C : ℝ) : Prop extends SlopeL2 v A where
+  pos : 0 ≤ C
+  shift : ∀ t ∈ Ioc (0:ℝ) 1, ∫ x in Ioc 0 (1 - t), (v (x + t) - v x) ^ 2 ≤ C * t
+
+/-- The slope has a measurable version on [0,1], with the same integrals. -/
+theorem UnitH1.version {f f' : ℝ → ℝ} (hf : UnitH1 f f') : ∃ v : ℝ → ℝ,
+    SlopeL2 v (slopeEnergy f') ∧ ∀ᵐ x, x ∈ Icc (0:ℝ) 1 → v x = f' x := by
   have hm := hf.slope.aestronglyMeasurable
   have h0 : ∀ᵐ x, x ∈ Icc (0:ℝ) 1 → (Icc (0:ℝ) 1).indicator (hm.mk f') x = f' x := by
     have := (ae_restrict_iff' measurableSet_Icc).mp hm.ae_eq_mk
     filter_upwards [this] with x hx h1
     rw [indicator_of_mem h1, hx h1]
-  refine ⟨(Icc (0:ℝ) 1).indicator (hm.mk f'), max C 0, ⟨?_, ?_, le_max_right _ _, ?_, ?_⟩, h0⟩
+  refine ⟨(Icc (0:ℝ) 1).indicator (hm.mk f'), ⟨?_, ?_, ?_⟩, h0⟩
   · exact hm.stronglyMeasurable_mk.measurable.indicator measurableSet_Icc
   · rw [memLp_indicator_iff_restrict measurableSet_Icc.nullMeasurableSet]
     exact (memLp_congr_ae hm.ae_eq_mk).mp hf.slope
-  · intro t ht
-    have h1 : ∀ᵐ x, x + t ∈ Icc (0:ℝ) 1 →
-        (Icc (0:ℝ) 1).indicator (hm.mk f') (x + t) = f' (x + t) :=
-      (measurePreserving_add_right volume t).quasiMeasurePreserving.ae h0
-    calc _ = ∫ x in Ioc 0 (1 - t), (f' (x + t) - f' x) ^ 2 := by
-          refine setIntegral_congr_ae measurableSet_Ioc ?_
-          filter_upwards [h0, h1] with x a1 a2 hx
-          rw [a1 ⟨hx.1.le, by linarith [hx.2, ht.1]⟩, a2 ⟨by linarith [hx.1, ht.1],
-            by linarith [hx.2]⟩]
-      _ = ∫ x in (0:ℝ)..(1 - t), (f' (x + t) - f' x) ^ 2 :=
-          (intervalIntegral.integral_of_le (by linarith [ht.2])).symm
-      _ ≤ C * t := hC t ht
-      _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) ht.1.le
   · rw [slopeEnergy, intervalIntegral.integral_of_le zero_le_one]
     refine setIntegral_congr_ae measurableSet_Ioc ?_
     filter_upwards [h0] with x a1 hx
     rw [a1 (Ioc_subset_Icc_self hx)]
+
+/-- Under (S) the measurable version has the same modulus. -/
+theorem UnitDensity.version {f f' : ℝ → ℝ} (hf : UnitDensity f f') : ∃ (v : ℝ → ℝ) (C : ℝ),
+    Slope v (slopeEnergy f') C ∧ ∀ᵐ x, x ∈ Icc (0:ℝ) 1 → v x = f' x := by
+  obtain ⟨C, hC⟩ := hf.modulus
+  obtain ⟨v, hv, h0⟩ := hf.toUnitH1.version
+  refine ⟨v, max C 0, ⟨hv, le_max_right _ _, fun t ht => ?_⟩, h0⟩
+  have h1 : ∀ᵐ x, x + t ∈ Icc (0:ℝ) 1 → v (x + t) = f' (x + t) :=
+    (measurePreserving_add_right volume t).quasiMeasurePreserving.ae h0
+  calc _ = ∫ x in Ioc 0 (1 - t), (f' (x + t) - f' x) ^ 2 := by
+        refine setIntegral_congr_ae measurableSet_Ioc ?_
+        filter_upwards [h0, h1] with x a1 a2 hx
+        rw [a1 ⟨hx.1.le, by linarith [hx.2, ht.1]⟩, a2 ⟨by linarith [hx.1, ht.1],
+          by linarith [hx.2]⟩]
+    _ = ∫ x in (0:ℝ)..(1 - t), (f' (x + t) - f' x) ^ 2 :=
+        (intervalIntegral.integral_of_le (by linarith [ht.2])).symm
+    _ ≤ C * t := hC t ht
+    _ ≤ _ := mul_le_mul_of_nonneg_right (le_max_left _ _) ht.1.le
 
 variable {v : ℝ → ℝ} {A C : ℝ}
 

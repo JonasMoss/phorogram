@@ -78,19 +78,19 @@ theorem windowMean_mix (f' : ℝ → ℝ) (η : ℝ) (n : ℕ) (u w : ℝ) (Z D 
   rw [windowMean, Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, windowMean, windowMean]
   ring
 
-theorem slopeRatio_nonneg (hf : UnitDensity f f') : 0 ≤ slopeRatio f f' := by
+theorem slopeRatio_nonneg (hf : UnitH1 f f') : 0 ≤ slopeRatio f f' := by
   have h (g : ℝ → ℝ) (hg : ∀ x, 0 ≤ g x) : 0 ≤ ∫ x in (0:ℝ)..1, g x :=
     intervalIntegral.integral_nonneg zero_le_one fun x _ => hg x
   exact div_nonneg (h _ fun x => mul_nonneg (sq_nonneg _) (hf.nonneg x))
     (mul_nonneg (h _ fun _ => sq_nonneg _) (h _ fun _ => sq_nonneg _))
 
-theorem formSize_sq (hf : UnitDensity f f') (K : ℕ) (a : ℕ → ℝ) (v : ℝ) :
+theorem formSize_sq (hf : UnitH1 f f') (K : ℕ) (a : ℕ → ℝ) (v : ℝ) :
     formSize f f' K a v ^ 2 =
       ∑ l ∈ Finset.range (K + 1), (a l - a (l + 1)) ^ 2 + 3 / 4 * slopeRatio f f' * v ^ 2 := by
   have := slopeRatio_nonneg hf
   exact Real.sq_sqrt (add_nonneg (Finset.sum_nonneg fun _ _ => sq_nonneg _) (by positivity))
 
-theorem formSize_mix (hf : UnitDensity f f') (K : ℕ) (a : ℕ → ℝ) (u w v : ℝ) :
+theorem formSize_mix (hf : UnitH1 f f') (K : ℕ) (a : ℕ → ℝ) (u w v : ℝ) :
     formSize f f' K (mixWeights u w a) (u * v) =
       √(u ^ 2 * formSize f f' K a v ^ 2 + (2 * u * w * (a 0 - a 1) + w ^ 2)) := by
   rw [formSize_sq hf, formSize]
@@ -104,7 +104,7 @@ theorem formSize_mix (hf : UnitDensity f f') (K : ℕ) (a : ℕ → ℝ) (u w v 
   simp [mixWeights, lossWeights]
   ring
 
-theorem first_le_formSize (hf : UnitDensity f f') (K : ℕ) (a : ℕ → ℝ) (v : ℝ) :
+theorem first_le_formSize (hf : UnitH1 f f') (K : ℕ) (a : ℕ → ℝ) (v : ℝ) :
     (a 0 - a 1) ^ 2 ≤ formSize f f' K a v ^ 2 := by
   have h0 := slopeRatio_nonneg hf
   rw [formSize_sq hf]
@@ -119,7 +119,7 @@ theorem lagShare_eq (f f' : ℝ → ℝ) (K : ℕ) (a : ℕ → ℝ) :
     lagShare f f' K a = (a 0 - a 1) / formSize f f' K a (2 * lagTotal K a) := by
   rw [lagShare, formSize]; congr 3; ring
 
-theorem LagRule.formSize_pos (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {β : ℝ}
+theorem LagRule.formSize_pos (hf : UnitH1 f f') {K : ℕ} {a : ℕ → ℝ} {β : ℝ}
     (hr : LagRule K a β) (v : ℝ) : 0 < formSize f f' K a v := by
   have h0 := slopeRatio_nonneg hf
   refine lt_of_le_of_ne (Real.sqrt_nonneg _) fun h => ?_

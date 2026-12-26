@@ -12,9 +12,9 @@ namespace OracleCount.RegularSecond.Noise
 
 variable {f f' : ℝ → ℝ} {K : ℕ} {a : ℕ → ℝ} {v : ℝ}
 
-theorem energy_pos (hf : UnitDensity f f') : 0 < slopeEnergy f' := hf.nonuniform
+theorem energy_pos (hf : UnitH1 f f') : 0 < slopeEnergy f' := hf.nonuniform
 
-theorem best_cube (hf : UnitDensity f f') (n : ℕ) :
+theorem best_cube (hf : UnitH1 f f') (n : ℕ) :
     6 * bestCount f' n ^ 3 = slopeEnergy f' * n := by
   have := energy_pos hf
   rw [bestCount, ← rpow_natCast, ← rpow_mul (by positivity)]
@@ -22,14 +22,14 @@ theorem best_cube (hf : UnitDensity f f') (n : ℕ) :
   ring
 
 /-- m₀ is a constant times the cube root of n. -/
-theorem best_eq (hf : UnitDensity f f') (n : ℕ) :
+theorem best_eq (hf : UnitH1 f f') (n : ℕ) :
     bestCount f' n = (slopeEnergy f' / 6) ^ (1/3:ℝ) * (n:ℝ) ^ (1/3:ℝ) := by
   have := energy_pos hf
   rw [bestCount, ← mul_rpow (by positivity) (by positivity)]
   congr 1; ring
 
 /-- Powers of log n are small against powers of m₀. -/
-theorem log_le_best (hf : UnitDensity f f') (k : ℕ) (C : ℝ) {p : ℝ} (hp : 0 < p) :
+theorem log_le_best (hf : UnitH1 f f') (k : ℕ) (C : ℝ) {p : ℝ} (hp : 0 < p) :
     ∀ᶠ n : ℕ in atTop, C * log n ^ k ≤ bestCount f' n ^ p := by
   have hA := energy_pos hf
   set c := (slopeEnergy f' / 6) ^ (1/3:ℝ)
@@ -41,13 +41,13 @@ theorem log_le_best (hf : UnitDensity f f') (k : ℕ) (C : ℝ) {p : ℝ} (hp : 
         generalize c ^ p = q at hq ⊢; field_simp
     _ ≤ _ := mul_le_mul_of_nonneg_left h (rpow_nonneg hc.le p)
 
-theorem best_tendsto (hf : UnitDensity f f') : Tendsto (bestCount f') atTop atTop := by
+theorem best_tendsto (hf : UnitH1 f f') : Tendsto (bestCount f') atTop atTop := by
   refine tendsto_atTop.mpr fun B => ?_
   filter_upwards [log_le_best hf 0 B one_pos] with n h
   simpa using h
 
 /-- log n and log m₀ are of the same order. -/
-theorem log_best (hf : UnitDensity f f') : ∀ᶠ n : ℕ in atTop,
+theorem log_best (hf : UnitH1 f f') : ∀ᶠ n : ℕ in atTop,
     log (n:ℝ) ≤ 4 * log (bestCount f' n) ∧ 1 ≤ log (bestCount f' n) := by
   have hA := energy_pos hf
   have hb := best_tendsto hf
@@ -66,7 +66,7 @@ theorem log_best (hf : UnitDensity f f') : ∀ᶠ n : ℕ in atTop,
     _ = _ := by ring
 
 /-- Numbers of bins near m₀ are in the menu, and their forms have variance of order m₀/n². -/
-theorem near_menu (hf : UnitDensity f f') : ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
+theorem near_menu (hf : UnitH1 f f') : ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
     |(m:ℝ) - bestCount f' n| ≤ bestCount f' n / 2 → m ∈ menuF n := by
   have hA := energy_pos hf
   set c := (slopeEnergy f' / 6) ^ (1/3:ℝ)
@@ -88,7 +88,7 @@ theorem near_menu (hf : UnitDensity f f') : ∀ᶠ n : ℕ in atTop, ∀ m : ℕ
     · nlinarith [hm.2]
   exact mem_menuF.mpr ⟨h1 m hmem, hmem⟩
 
-theorem near_size (hf : UnitDensity f f') : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
+theorem near_size (hf : UnitH1 f f') : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
     |(m:ℝ) - bestCount f' n| ≤ bestCount f' n / 2 →
       vSize n m ≤ C * (bestCount f' n / n ^ 2) := by
   have hA := energy_pos hf
@@ -114,7 +114,7 @@ theorem near_size (hf : UnitDensity f f') : ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : �
 /-- ‖f‖ -/
 def l2 (f : ℝ → ℝ) : ℝ := √(∫ x in (0:ℝ)..1, f x ^ 2)
 
-theorem l2_pos (hf : UnitDensity f f') : 0 < l2 f := by
+theorem l2_pos (hf : UnitH1 f f') : 0 < l2 f := by
   have i1 : IntervalIntegrable f volume 0 1 := hf.integrable.intervalIntegrable
   have i2 : IntervalIntegrable (fun x => f x ^ 2) volume 0 1 :=
     hf.memLp.integrable_sq.intervalIntegrable
@@ -127,14 +127,14 @@ theorem l2_pos (hf : UnitDensity f f') : 0 < l2 f := by
   refine sqrt_pos.mpr ?_
   simp at h; linarith
 
-theorem unitScale_eq (hf : UnitDensity f f') (n : ℕ) : unitScale f f' n =
+theorem unitScale_eq (hf : UnitH1 f f') (n : ℕ) : unitScale f f' n =
     l2 f * √(log (bestCount f' n)) * √(bestCount f' n / n ^ 2) := by
   have hA := energy_pos hf
   have hb : 0 ≤ bestCount f' n := by unfold bestCount; positivity
   rw [unitScale, l2, sqrt_mul hb, sqrt_div hb, sqrt_sq n.cast_nonneg]; ring
 
 /-- Powers of log n over n are small against γ_n. -/
-theorem log_le_scale (hf : UnitDensity f f') (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
+theorem log_le_scale (hf : UnitH1 f f') (k : ℕ) {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, log n ^ k / n ≤ ε * unitScale f f' n := by
   have hl := l2_pos hf
   filter_upwards [log_le_best hf k (1 / (ε * l2 f)) (p := 1/2) (by norm_num), log_best hf,

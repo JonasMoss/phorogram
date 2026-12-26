@@ -143,7 +143,7 @@ theorem cov_far (ha : ∀ l, K < l → a l = 0) (hs : Slope s A C) (hp : Prim f 
     filter_upwards [hn.eventually hpos] with p h0
     simp only [Function.comp, Pi.div_apply] at h0 ⊢
     field_simp
-  have h1 := quadJ_far ha hf (hp.continuousOn hs) hm hm' r (farF_free hM')
+  have h1 := quadJ_far ha hf (hp.continuousOn hs.toSlopeL2) hm hm' r (farF_free hM')
   have h2 := linJ_far hs hp hf hm hm' (farF_free hM')
   have h3 := ((r2.const_mul 2).mul h1).add
     ((((r1.inv₀ one_ne_zero).const_mul (6 * v ^ 2 / A)).mul (r2.inv₀ one_ne_zero)).mul h2)
@@ -161,7 +161,7 @@ theorem cov_same (ha : ∀ l, K < l → a l = 0) (hs : Slope s A C) (hp : Prim f
   have hpos := hM'.eventually_gt_atTop 0
   have hm := nearF_m hM'
   have r1 := nearF_ratio hpos
-  have h1 := quadJ_same ha hf (hp.continuousOn hs) hm
+  have h1 := quadJ_same ha hf (hp.continuousOn hs.toSlopeL2) hm
   have h2 := linJ_same hs hp hf hm
   have h3 := ((r1.const_mul 2).mul h1).add
     ((((r1.inv₀ one_ne_zero).const_mul (6 * v ^ 2 / A)).mul (r1.inv₀ one_ne_zero)).mul h2)

@@ -35,7 +35,7 @@ theorem Likely.and {P Q : ∀ n : ℕ, (Fin n → ℝ) → Prop} (h : Likely f P
   · exact .inr fun hQ => hX ⟨hP, hQ⟩
   · exact .inl hP
 
-theorem likely_inside (hf : UnitDensity f f') : Likely f fun _ X => Inside X := by
+theorem likely_inside (hf : UnitH1 f f') : Likely f fun _ X => Inside X := by
   have (n : ℕ) : sampleLaw f n {X | ¬ Inside X} = 0 := ae_iff.mp (hf.ae_mem n)
   simp only [Likely, this]
   exact tendsto_const_nhds

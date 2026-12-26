@@ -25,7 +25,7 @@ theorem log_ge (c : ℝ) : ∀ᶠ n : ℕ in atTop, c ≤ log (n:ℝ) :=
 
 /-- **Transfer.** Events about the local forms on the menu have at most the probability of slightly
 larger events about one normal vector, up to O(1/n). -/
-theorem menu_transfer (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
+theorem menu_transfer (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, ∃ M : ℕ, 0 < M ∧ n ≤ M ∧ (∀ m ∈ menuF n, m ∣ M) ∧
       ∀ E S : Set (ℕ → ℝ), MeasurableSet E → MeasurableSet S →
       (∀ z z' : ℕ → ℝ, (∀ m ∈ menuF n, |z m - z' m| ≤ log n ^ 5 / n) → z ∈ E → z' ∈ S) →

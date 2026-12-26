@@ -18,16 +18,16 @@ variable {v f : ℝ → ℝ} {A C : ℝ} {m j k l : ℕ}
 /-- f is a primitive of v on [0,1]. -/
 def Prim (f v : ℝ → ℝ) : Prop := ∀ x ∈ Icc (0:ℝ) 1, f x = f 0 + ∫ t in (0:ℝ)..x, v t
 
-theorem Slope.intervalIntegrable (h : Slope v A C) (a b : ℝ) : IntervalIntegrable v volume a b :=
+theorem SlopeL2.intervalIntegrable (h : SlopeL2 v A) (a b : ℝ) : IntervalIntegrable v volume a b :=
   ⟨h.integrableOn measure_Ioc_lt_top.ne, h.integrableOn measure_Ioc_lt_top.ne⟩
 
-theorem Prim.continuousOn (hp : Prim f v) (h : Slope v A C) : ContinuousOn f (Icc 0 1) :=
+theorem Prim.continuousOn (hp : Prim f v) (h : SlopeL2 v A) : ContinuousOn f (Icc 0 1) :=
   (continuous_const.add (intervalIntegral.continuous_primitive h.intervalIntegrable 0)).continuousOn.congr hp
 
-theorem Prim.integrableOn (hp : Prim f v) (h : Slope v A C) : IntegrableOn f (Icc 0 1) :=
+theorem Prim.integrableOn (hp : Prim f v) (h : SlopeL2 v A) : IntegrableOn f (Icc 0 1) :=
   (hp.continuousOn h).integrableOn_Icc
 
-theorem Prim.sub (hp : Prim f v) (h : Slope v A C) {x T : ℝ} (hx : x ∈ Icc (0:ℝ) 1)
+theorem Prim.sub (hp : Prim f v) (h : SlopeL2 v A) {x T : ℝ} (hx : x ∈ Icc (0:ℝ) 1)
     (hT : 0 ≤ T) (hxT : x + T ≤ 1) : f (x + T) - f x = ∫ s in Icc 0 T, v (x + s) := by
   rw [hp x hx, hp (x + T) ⟨by linarith [hx.1], hxT⟩, add_sub_add_left_eq_sub,
     intervalIntegral.integral_interval_sub_left (h.intervalIntegrable _ _) (h.intervalIntegrable _ _),
@@ -56,9 +56,9 @@ theorem slip_eq (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j + l < m) 
   have hsub (x : ℝ) (hx : x ∈ S) : x ∈ Icc (0:ℝ) 1 ∧ x + l / m ≤ 1 :=
     ⟨Ioc_subset_Icc_self (ucell_subset hm (by omega) hx),
       (ucell_subset hm hj ((ucell_shift j l x).mpr hx)).2⟩
-  have i1 : IntegrableOn f S := (hp.integrableOn h).mono_set fun x hx => (hsub x hx).1
+  have i1 : IntegrableOn f S := (hp.integrableOn h.toSlopeL2).mono_set fun x hx => (hsub x hx).1
   have i2 : IntegrableOn (fun x => f (x + l / m)) S := by
-    have h1 : IntegrableOn f (ucell m (j + l)) := (hp.integrableOn h).mono_set
+    have h1 : IntegrableOn f (ucell m (j + l)) := (hp.integrableOn h.toSlopeL2).mono_set
       ((ucell_subset hm hj).trans Ioc_subset_Icc_self)
     have h2 := ((measurePreserving_add_right volume ((l:ℝ) / m)).integrableOn_comp_preimage
       (measurableEmbedding_addRight _)).mpr h1
@@ -84,7 +84,7 @@ theorem slip_eq (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j + l < m) 
           rw [integral_sub h3 (integrableOn_const (by simp)), setIntegral_const,
             Real.volume_real_Icc_of_le hT, sub_zero, smul_eq_mul]
         simp only
-        rw [h4, hp.sub h h1 hT h2]
+        rw [h4, hp.sub h.toSlopeL2 h1 hT h2]
 
 theorem Slope.sum_slip (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (l : ℕ) :
     ∑ j ∈ Finset.range (m - l), slip f v m l j ^ 2 ≤ C * l ^ 3 / m ^ 4 := by
@@ -132,7 +132,7 @@ theorem Slope.shift_bins (h : Slope v A C) (hm : 0 < m) (hl : 0 < l) (hlm : l �
   exact ⟨(ucell_subset hm (by omega) hx).1, by
     linarith [(ucell_subset hm (by omega : j + l < m) ((ucell_shift j l x).mpr hx)).2]⟩
 
-theorem Slope.rise_sq (h : Slope v A C) (hm : 0 < m) (j : ℕ) :
+theorem SlopeL2.rise_sq (h : SlopeL2 v A) (hm : 0 < m) (j : ℕ) :
     rise v m j ^ 2 ≤ 1 / m * ∫ x in ucell m j, v x ^ 2 := by
   have := sq_setIntegral_le (volume_ucell_ne m j) (h.memLp_ucell m j)
   rwa [volume_ucell hm] at this
@@ -165,10 +165,10 @@ theorem Slope.sum_rise (h : Slope v A C) (hm : 0 < m) (l : ℕ) :
   calc _ ≤ 1 / (m:ℝ) * (C * (l / m)) := by gcongr; exact h.shift_bins hm hl hlm
     _ = _ := by field_simp
 
-theorem Slope.energy_nonneg (h : Slope v A C) : 0 ≤ A :=
+theorem SlopeL2.energy_nonneg (h : SlopeL2 v A) : 0 ≤ A :=
   h.energy ▸ integral_nonneg fun _ => sq_nonneg _
 
-theorem Slope.sum_energy (h : Slope v A C) (hm : 0 < m) {I : Finset ℕ} (hI : I ⊆ Finset.range m) :
+theorem SlopeL2.sum_energy (h : SlopeL2 v A) (hm : 0 < m) {I : Finset ℕ} (hI : I ⊆ Finset.range m) :
     ∑ j ∈ I, ∫ x in ucell m j, v x ^ 2 ≤ A := by
   rw [← integral_biUnion_finset _ (fun j _ => measurableSet_ucell m j)
     (fun i _ j _ hij => ucell_disjoint hm hij) fun j _ => h.sq.integrable_sq.integrableOn,

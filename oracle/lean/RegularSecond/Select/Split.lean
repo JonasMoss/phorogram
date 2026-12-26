@@ -19,7 +19,7 @@ variable {f f' : ℝ → ℝ} {m n j l : ℕ}
 def critFree (f : ℝ → ℝ) (K : ℕ) (a : ℕ → ℝ) (X : Fin n → ℝ) : ℝ :=
   lagTotal K a * (2 * ((∑ i, f (X i)) / n) - ∫ x, f x ^ 2)
 
-theorem integral_avg_mul (hf : UnitDensity f f') (hm : 0 < m) :
+theorem integral_avg_mul (hf : UnitH1 f f') (hm : 0 < m) :
     ∫ x in (0:ℝ)..1, (avg f (1 / m) 0 x - f x) * f x = -bias f (1 / m) 0 := by
   have hh : (0:ℝ) < 1 / m := by positivity
   have ha := memLp_avg (a := 0) hh hf.memLp
@@ -37,7 +37,7 @@ theorem integral_avg_mul (hf : UnitDensity f f') (hm : 0 < m) :
         change (∫ x, avg f (1 / m) 0 x * (f x - avg f (1 / m) 0 x)) = 0 at h1
         rw [h1, sub_zero]; rfl
 
-theorem slopePart_eq (hf : UnitDensity f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n → ℝ}
+theorem slopePart_eq (hf : UnitH1 f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n → ℝ}
     (hX : Inside X) : slopePart f m X =
       m / n * (∑ j ∈ Finset.range m, pr f m j * xi f m X j) - (∑ i, f (X i)) / n + ∫ x, f x ^ 2 := by
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
@@ -57,7 +57,7 @@ theorem slopePart_eq (hf : UnitDensity f f') (hm : 0 < m) (hn : 0 < n) {X : Fin 
   ring
 
 /-- **The split.** -/
-theorem lagCrit_split (hf : UnitDensity f f') (K : ℕ) (a : ℕ → ℝ) (β : ℝ) (hm : 0 < m) (hn : 0 < n)
+theorem lagCrit_split (hf : UnitH1 f f') (K : ℕ) (a : ℕ → ℝ) (β : ℝ) (hm : 0 < m) (hn : 0 < n)
     {X : Fin n → ℝ} (hX : Inside X) : lagCrit K a β m X = critFree f K a X + critMean f K a β n m +
       form K a (2 * lagTotal K a) f m X + crossPart K a f m X := by
   have hn' : (n:ℝ) ≠ 0 := by positivity

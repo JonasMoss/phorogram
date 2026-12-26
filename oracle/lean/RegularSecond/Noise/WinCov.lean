@@ -32,7 +32,7 @@ def tau2 (f f' : ℝ → ℝ) (K : ℕ) (a : ℕ → ℝ) (v : ℝ) : ℝ := 2/3
 theorem l2_sq (f : ℝ → ℝ) : l2 f ^ 2 = ∫ x in (0:ℝ)..1, f x ^ 2 :=
   sq_sqrt (intervalIntegral.integral_nonneg zero_le_one fun _ _ => sq_nonneg _)
 
-theorem tau2_eq (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) : tau2 f f' K a v =
+theorem tau2_eq (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) : tau2 f f' K a v =
     (2 * ((∫ x in (0:ℝ)..1, f x ^ 2) * sameLimit K a) +
         v ^ 2 / (2 * slopeEnergy f') * ∫ x in (0:ℝ)..1, f' x ^ 2 * f x) -
       2 * ((∫ x in (0:ℝ)..1, f x ^ 2) * farLimit K a) := by
@@ -50,7 +50,7 @@ theorem tau2_eq (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) : tau2 f
   field_simp
   ring
 
-theorem window_card (hf : UnitDensity f f') {η : ℝ} (hη : η < 1/4) (h0 : -(3/4) < η) :
+theorem window_card (hf : UnitH1 f f') {η : ℝ} (hη : η < 1/4) (h0 : -(3/4) < η) :
     ∀ᶠ n : ℕ in atTop, bestCount f' n ^ (3/4 + η) ≤ (window f' η n).card ∧
       ((window f' η n).card : ℝ) ≤ 3 * bestCount f' n ^ (3/4 + η) := by
   filter_upwards [window_near hf hη h0 1, (best_tendsto hf).eventually_ge_atTop 1]
@@ -71,7 +71,7 @@ theorem window_card (hf : UnitDensity f f') {η : ℝ} (hη : η < 1/4) (h0 : -(
   constructor <;> linarith
 
 /-- The errors in the covariances are small against m₀/n². -/
-theorem frame_cov_near (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {δ : ℝ}
+theorem frame_cov_near (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {δ : ℝ}
     (hδ : 0 < δ) : ∀ᶠ n : ℕ in atTop, ∀ M m m' : ℕ, 0 < M → n ≤ M → m ∣ M → m' ∣ M →
     |(m:ℝ) - bestCount f' n| ≤ bestCount f' n / 2 → |(m':ℝ) - bestCount f' n| ≤ bestCount f' n / 2 →
     |gCov (frA K a f n M m) (frB v f n M m) (frA K a f n M m') (frB v f n M m') -
@@ -138,19 +138,19 @@ theorem window_cov (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : 
       (if m = m' then tau2 f f' K a v else 0) * (bestCount f' n / n ^ 2)| ≤
       δ * (bestCount f' n / n ^ 2) := by
   obtain ⟨s, C0, hs, hp, hsf⟩ := slopeData' hf
-  obtain ⟨F, hF, hflat⟩ := flat hf
-  obtain ⟨C1, hC1, hvar⟩ := frame_var hf ha v
-  obtain ⟨C2, hC2, hsize⟩ := near_size hf
-  have hA := energy_pos hf
-  have hb := best_tendsto hf
+  obtain ⟨F, hF, hflat⟩ := flat hf.toUnitH1
+  obtain ⟨C1, hC1, hvar⟩ := frame_var hf.toUnitH1 ha v
+  obtain ⟨C2, hC2, hsize⟩ := near_size hf.toUnitH1
+  have hA := energy_pos hf.toUnitH1
+  have hb := best_tendsto hf.toUnitH1
   set o := 2 * ((∫ x in (0:ℝ)..1, f x ^ 2) * farLimit K a)
   set o' := 2 * ((∫ x in (0:ℝ)..1, f x ^ 2) * sameLimit K a) +
         v ^ 2 / (2 * slopeEnergy f') * ∫ x in (0:ℝ)..1, s x ^ 2 * f x
-  have htau : tau2 f f' K a v = o' - o := by rw [tau2_eq hf ha]; simp only [o, o', hsf]
+  have htau : tau2 f f' K a v = o' - o := by rw [tau2_eq hf.toUnitH1 ha]; simp only [o, o', hsf]
   set δ₁ := δ / 11
   have hδ₁ : 0 < δ₁ := by positivity
-  have hfar := cov_far (v := v) ha hs hp hflat hA (best_cube hf) hb
-  have hsame := cov_same (v := v) ha hs hp hflat hA (best_cube hf) hb
+  have hfar := cov_far (v := v) ha hs hp hflat hA (best_cube hf.toUnitH1) hb
+  have hsame := cov_same (v := v) ha hs hp hflat hA (best_cube hf.toUnitH1) hb
   rw [Metric.tendsto_nhds] at hfar hsame
   obtain ⟨T1, -, hT1⟩ := (farF_basis _).eventually_iff.mp (hfar δ₁ hδ₁)
   obtain ⟨T2, -, hT2⟩ := (nearF_basis _).eventually_iff.mp (hsame δ₁ hδ₁)
@@ -159,8 +159,8 @@ theorem window_cov (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : 
   have hcard : Tendsto (fun n => bestCount f' n ^ (3/4 + η)) atTop atTop :=
     (tendsto_rpow_atTop (show 0 < 3/4 + η by linarith)).comp hb
   refine ⟨T1, ?_⟩
-  filter_upwards [frame_cov_near hf ha v hδ₁, near_menu hf, hsize, window_near hf hη h0 T1,
-    window_near hf hη h0 T2, window_half hf hη h0, window_card hf hη h0,
+  filter_upwards [frame_cov_near hf.toUnitH1 ha v hδ₁, near_menu hf.toUnitH1, hsize, window_near hf.toUnitH1 hη h0 T1,
+    window_near hf.toUnitH1 hη h0 T2, window_half hf.toUnitH1 hη h0, window_card hf.toUnitH1 hη h0,
     hcard.eventually_ge_atTop (B * (2 * T1) / δ₁), hb.eventually_gt_atTop 0,
     eventually_ge_atTop (max 1 (max T1 T2))]
     with n hcov hmenu hsz hw1 hw2 hhalf hc1 hc2 hb0 hn M hM hnM hd m hm m' hm' hmm

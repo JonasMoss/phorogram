@@ -82,43 +82,14 @@ theorem parts (p e : ℕ → ℝ) (m : ℕ) : ∑ j ∈ Finset.range (m + 1), p 
   | zero => simp; ring
   | succ m ih => rw [Finset.sum_range_succ, ih, Finset.sum_range_succ _ m]; ring
 
-theorem lin_diff (hf : UnitDensity f f') : ∃ C : ℝ, 0 ≤ C ∧ ∀ {n m r : ℕ} {H H' : ℕ → ℝ} {d : ℝ},
+theorem lin_diff (hf : UnitH1 f f') : ∃ C : ℝ, 0 ≤ C ∧ ∀ {n m r : ℕ} {H H' : ℕ → ℝ} {d : ℝ},
     0 < m → 0 ≤ d → (∀ k, |H k - H' k| ≤ d) →
     |linPart f n m (inc H r) - linPart f n m (inc H' r)| ≤ C * d / n := by
   obtain ⟨F, hF, hb⟩ := hf.bounded
-  obtain ⟨s, C, hs, hp⟩ := hf.slopeData
+  obtain ⟨s, hs, hp⟩ := hf.slopeData
   have hsum : ∃ C' : ℝ, 0 ≤ C' ∧ ∀ m : ℕ, ∑ j ∈ Finset.range m,
-      |pr f (m + 1) (j + 1) - pr f (m + 1) j| ≤ C' / (m + 1 : ℕ) := by
-    have hA := hs.energy_nonneg
-    set C1 := (1:ℝ) ^ 2 * (slopeEnergy f' + C) + 2 * C * 1 ^ 3 + 4 * 1 ^ 3 * (slopeEnergy f' + C)
-    have hC1 : 0 ≤ C1 := by have := hs.pos; positivity
-    refine ⟨√(slopeEnergy f' + C1), sqrt_nonneg _, fun m => ?_⟩
-    rcases Nat.eq_zero_or_pos m with rfl | hm
-    · simp
-    have hm' : (1:ℝ) ≤ (m + 1 : ℕ) := by exact_mod_cast m.succ_pos
-    have h1 := hs.lagEnergy_le hp (m := m + 1) m.succ_pos (l := 1) (by omega)
-    rw [Nat.cast_one] at h1
-    have h2 : (1:ℝ) ≤ √((m + 1 : ℕ):ℝ) := one_le_sqrt.mpr hm'
-    have h3 : ((m + 1 : ℕ):ℝ) * lagEnergy f (m + 1) 1 ≤ (slopeEnergy f' + C1) / ((m + 1 : ℕ):ℝ) ^ 2 := by
-      have h4 : C1 / (((m + 1 : ℕ):ℝ) ^ 2 * √((m + 1 : ℕ):ℝ)) ≤ C1 / ((m + 1 : ℕ):ℝ) ^ 2 := by
-        gcongr; nlinarith [sq_nonneg ((m + 1 : ℕ):ℝ)]
-      have h5 := (abs_le.mp h1).2
-      rw [add_div]
-      have h6 : (1:ℝ) ^ 2 * slopeEnergy f' / ((m + 1 : ℕ):ℝ) ^ 2 =
-        slopeEnergy f' / ((m + 1 : ℕ):ℝ) ^ 2 := by rw [one_pow, one_mul]
-      rw [h6] at h5
-      linarith [h5.trans h4]
-    have h7 := sq_sum_le_card_mul_sum_sq (s := Finset.range m)
-      (f := fun j => |pr f (m + 1) (j + 1) - pr f (m + 1) j|)
-    simp only [sq_abs, Finset.card_range] at h7
-    have h8 : (m:ℝ) * ∑ j ∈ Finset.range m, (pr f (m + 1) (j + 1) - pr f (m + 1) j) ^ 2 ≤
-        ((m + 1 : ℕ):ℝ) * lagEnergy f (m + 1) 1 := by
-      rw [lagEnergy, Nat.add_sub_cancel]
-      gcongr
-      omega
-    refine abs_le_of_sq_le_sq' ?_ (by positivity) |>.2
-    rw [div_pow, sq_sqrt (by positivity)]
-    exact h7.trans (h8.trans h3)
+      |pr f (m + 1) (j + 1) - pr f (m + 1) j| ≤ C' / (m + 1 : ℕ) :=
+    ⟨_, by have := hs.energy_nonneg; positivity, fun m => hs.sum_jump hp m⟩
   obtain ⟨C', hC', hsum⟩ := hsum
   refine ⟨2 * F + C', by positivity, fun {n m r H H' d} hm hd h => ?_⟩
   obtain ⟨m, rfl⟩ := Nat.exists_eq_succ_of_ne_zero hm.ne'
@@ -164,7 +135,7 @@ theorem bandForm_loss (n m : ℕ) (x : ℕ → ℝ) :
     · rw [lossWeights, ite_eq_right (by simp only [lag]; omega)]; ring
   simp only [h, Finset.sum_ite_eq, hi, ite_true]
 
-theorem bandMean_loss (hf : UnitDensity f f') (hm : 0 < m) : bandMean 0 lossWeights f n m ≤ m / n := by
+theorem bandMean_loss (hf : UnitH1 f f') (hm : 0 < m) : bandMean 0 lossWeights f n m ≤ m / n := by
   have h : ∑ i ∈ Finset.range m, ∑ j ∈ Finset.range m, coef 0 lossWeights m i j *
       ((if i = j then pr f m i else 0) - pr f m i * pr f m j) ≤ ∑ i ∈ Finset.range m, pr f m i := by
     refine Finset.sum_le_sum fun i hi => ?_
@@ -181,7 +152,7 @@ theorem bandMean_loss (hf : UnitDensity f f') (hm : 0 < m) : bandMean 0 lossWeig
     _ = _ := mul_one _
 
 /-- **Partial sums within d give forms that are close.** -/
-theorem phi_diff (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
+theorem phi_diff (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
     ∀ {n M m : ℕ} {H H' : ℕ → ℝ} {d : ℝ}, 0 < n → 0 < m → 0 < M → 0 ≤ d → (∀ k, |H k - H' k| ≤ d) →
     |Phi K a v f n M m H - Phi K a v f n M m H'| ≤ C * (d / n + d * (m / n) *
       √(m / n + |Phi 0 lossWeights 0 f n M m H'|) + d ^ 2 * (m / n) ^ 2) := by

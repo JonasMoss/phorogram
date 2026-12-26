@@ -61,7 +61,7 @@ theorem exp_moment_le {μ : Measure ℝ} [IsProbabilityMeasure μ] {g : ℝ → 
     _ ≤ _ := by linarith [Real.add_one_le_exp (θ ^ 2 * ∫ x, g x ^ 2 ∂μ)]
 
 /-- **The tail bound**, one side. -/
-theorem UnitDensity.sum_tail_one (hf : UnitDensity f f') {g : ℝ → ℝ} (hg : Measurable g)
+theorem UnitH1.sum_tail_one (hf : UnitH1 f f') {g : ℝ → ℝ} (hg : Measurable g)
     {b θ : ℝ} (hb : ∀ x, |g x| ≤ b) (h0 : 0 ≤ θ) (hθ : 2 * θ * b ≤ 1) (n : ℕ) (r : ℝ) :
     (sampleLaw f n).real {X | r ≤ (∑ i, g (X i)) - n * ∫ x, f x * g x} ≤
       exp (n * θ ^ 2 * (∫ x, f x * g x ^ 2) - θ * r) := by
@@ -97,7 +97,7 @@ theorem UnitDensity.sum_tail_one (hf : UnitDensity f f') {g : ℝ → ℝ} (hg :
     _ = _ := by rw [← Real.exp_natCast_mul, ← Real.exp_add]; congr 1; ring
 
 /-- **The tail bound**, two sides. -/
-theorem UnitDensity.sum_tail (hf : UnitDensity f f') {g : ℝ → ℝ} (hg : Measurable g)
+theorem UnitH1.sum_tail (hf : UnitH1 f f') {g : ℝ → ℝ} (hg : Measurable g)
     {b θ : ℝ} (hb : ∀ x, |g x| ≤ b) (h0 : 0 ≤ θ) (hθ : 2 * θ * b ≤ 1) (n : ℕ) (r : ℝ) :
     (sampleLaw f n).real {X | r ≤ |(∑ i, g (X i)) - n * ∫ x, f x * g x|} ≤
       2 * exp (n * θ ^ 2 * (∫ x, f x * g x ^ 2) - θ * r) := by

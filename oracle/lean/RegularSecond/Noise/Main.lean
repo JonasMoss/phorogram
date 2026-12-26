@@ -12,9 +12,9 @@ public import RegularSecond.Select.Ranking
 namespace OracleCount.RegularSecond
 
 /-- **Everything needed about the noise.** -/
-theorem noise_facts : NoiseFacts := fun _ _ hf => ⟨Noise.lossTail hf, fun _ _ v ha =>
-  ⟨Noise.windowUpper hf ha v, Noise.windowLower hf ha v, Noise.meanSmall hf ha v,
-    Noise.pointSmall hf ha v, Noise.menuSmall hf ha v, Noise.nearSmall hf ha v⟩⟩
+theorem noise_facts : NoiseFacts := fun _ _ hf => ⟨Noise.lossTail hf.toUnitH1, fun _ _ v ha =>
+  ⟨Noise.windowUpper hf ha v, Noise.windowLower hf ha v, Noise.meanSmall hf.toUnitH1 ha v,
+    Noise.pointSmall hf.toUnitH1 ha v, Noise.menuSmall hf.toUnitH1 ha v, Noise.nearSmall hf.toUnitH1 ha v⟩⟩
 
 theorem hindsight_unit : HindsightUnit := hindsight_unit_of_noise noise_facts
 

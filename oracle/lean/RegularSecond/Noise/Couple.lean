@@ -15,15 +15,15 @@ namespace OracleCount.RegularSecond.Noise
 
 variable {f f' : ℝ → ℝ} {n M : ℕ}
 
-theorem h1Density (hf : UnitDensity f f') : H1Density f := by
-  obtain ⟨v, C, h, hp⟩ := hf.slopeData
+theorem h1Density (hf : UnitH1 f f') : H1Density f := by
+  obtain ⟨v, h, hp⟩ := hf.slopeData
   have hsq : IntervalIntegrable (fun x => v x ^ 2) volume 0 1 := by
     rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one]
     exact h.sq.integrable_sq.integrableOn
   obtain ⟨h1, h2⟩ := h1_iff.mpr ⟨v, h.intervalIntegrable 0 1, hsq, hp⟩
   exact ⟨h1, h2, fun x _ => hf.nonneg x, hf.mass⟩
 
-theorem law_eq (hf : UnitDensity f f') (n : ℕ) : GeneralPilot.sampleLaw f n = sampleLaw f n := by
+theorem law_eq (hf : UnitH1 f f') (n : ℕ) : GeneralPilot.sampleLaw f n = sampleLaw f n := by
   have : densLaw f = volume.withDensity fun x => ENNReal.ofReal (f x) := by
     rw [densLaw, ← withDensity_indicator measurableSet_Ioc]
     refine withDensity_congr_ae ?_
@@ -39,7 +39,7 @@ theorem law_eq (hf : UnitDensity f f') (n : ℕ) : GeneralPilot.sampleLaw f n = 
 def ecum (f : ℝ → ℝ) (M : ℕ) (X : Fin n → ℝ) (k : ℕ) : ℝ :=
   (∑ i, if X i ≤ (min k M : ℕ) / M then (1:ℝ) else 0) - n * cdfAt f M (min k M)
 
-theorem cdfAt_eq (hf : UnitDensity f f') (hM : 0 < M) {k : ℕ} (hk : k ≤ M) :
+theorem cdfAt_eq (hf : UnitH1 f f') (hM : 0 < M) {k : ℕ} (hk : k ≤ M) :
     cdfAt f M k = prim (ext f) (k / M) := by
   have hM' : (0:ℝ) < M := by exact_mod_cast hM
   have hk1 : (k:ℝ) / M ≤ 1 := by rw [div_le_one hM']; exact_mod_cast hk
@@ -56,7 +56,7 @@ theorem cdfAt_eq (hf : UnitDensity f f') (hM : 0 < M) {k : ℕ} (hk : k ≤ M) :
   rw [pr_eq, ucell_eq, intervalIntegral.integral_of_le (by gcongr; simp)]
   push_cast; rfl
 
-theorem couple (hf : UnitDensity f f') : ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ {n M : ℕ}, 0 < n → 0 < M →
+theorem couple (hf : UnitH1 f f') : ∃ C c : ℝ, 0 ≤ C ∧ 0 < c ∧ ∀ {n M : ℕ}, 0 < n → 0 < M →
     ∀ (x : ℝ), 0 ≤ x → ∀ (E : Set (Fin n → ℝ)) (S : Set (ℕ → ℝ)), MeasurableSet E →
     MeasurableSet S → (∀ X ∈ E, (∀ i, X i ∈ Ioc (0:ℝ) 1) → ∀ H : ℕ → ℝ,
       (∀ k, |ecum f M X k - H k| ≤ C * log n + x) → H ∈ S) →

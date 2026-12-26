@@ -15,7 +15,7 @@ variable {f f' : ℝ → ℝ} {K n m m' M : ℕ} {a : ℕ → ℝ} {v : ℝ}
 theorem frA_symm (K : ℕ) (a : ℕ → ℝ) (f : ℝ → ℝ) (n M m : ℕ) : (frA K a f n M m).IsSymm :=
   projA_symm (gridA_symm K a f n M m)
 
-theorem frA_op (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) : ∃ C : ℝ, 0 < C ∧
+theorem frA_op (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) : ∃ C : ℝ, 0 < C ∧
     ∀ {n m M : ℕ}, 0 < n → 0 < m → 0 < M → m ∣ M → OpBound (gridA K a f n M m) (C / n) ∧
       OpBound (frA K a f n M m) (C / n) := by
   obtain ⟨F, hF, hb⟩ := flat hf
@@ -30,7 +30,7 @@ theorem frA_op (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) : ∃ C :
   exact ⟨h1, projA_op (rootPr_unit hf hM) (gridA_symm K a f n M m) h1⟩
 
 /-- **Covariances of the forms for two numbers of bins.** -/
-theorem frame_cov (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
+theorem frame_cov (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
     ∀ {n m m' M : ℕ}, 0 < n → 0 < m → 0 < m' → 0 < M → m ∣ M → m' ∣ M → ∀ b : ℕ, 0 < b → b ≤ m →
     b ≤ m' → |gCov (frA K a f n M m) (frB v f n M m) (frA K a f n M m') (frB v f n M m') -
       (2 * m' / n ^ 2 * quadJ K a f m m' + v ^ 2 / (n * m * m') * linJ f m m')| ≤
@@ -93,7 +93,7 @@ theorem frame_cov (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : �
   rw [abs_le] at h1 h2 ⊢
   constructor <;> linarith
 
-theorem quadJ_diag (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) : ∃ C : ℝ, 0 < C ∧
+theorem quadJ_diag (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) : ∃ C : ℝ, 0 < C ∧
     ∀ m : ℕ, 0 < m → |quadJ K a f m m| ≤ C := by
   obtain ⟨F, hF, hb⟩ := flat hf
   have hB := coefB_nonneg K a
@@ -127,7 +127,7 @@ theorem quadJ_diag (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) : ∃
 /-- The size of the variance. -/
 def vSize (n m : ℕ) : ℝ := m / n ^ 2 + 1 / (n * m ^ 2)
 
-theorem frame_var (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
+theorem frame_var (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
     ∀ {n m M : ℕ}, 0 < n → 0 < m → 0 < M → m ∣ M →
     gVar (frA K a f n M m) (frB v f n M m) ≤ C * vSize n m := by
   obtain ⟨C, hC, h⟩ := frame_cov hf ha v
@@ -189,7 +189,7 @@ theorem gauss_tail {κ : Type*} [Fintype κ] {A : Matrix κ κ ℝ} (hA : A.IsSy
   · exact .inr (by rw [mem_ofPred_eq, h3]; exact h)
 
 /-- Tail of a local form in the Gaussian model. -/
-theorem frame_tail (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
+theorem frame_tail (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : ∃ C : ℝ, 0 < C ∧
     ∀ {n m M : ℕ}, 0 < n → 0 < m → 0 < M → m ∣ M → ∀ s : ℝ, (normalLaw (Fin M)).real
       {w | s * (C * √(vSize n m)) ≤ |gForm (frA K a f n M m) (frB v f n M m) w|} ≤
         2 * exp (1 - s) := by

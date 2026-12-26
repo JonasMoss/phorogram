@@ -17,7 +17,7 @@ open Upper
 
 variable {f f' : ℝ → ℝ}
 
-theorem quadPart_loss (hf : UnitDensity f f') {n m : ℕ} (hm : 0 < m) (X : Fin n → ℝ) :
+theorem quadPart_loss (hf : UnitH1 f f') {n m : ℕ} (hm : 0 < m) (X : Fin n → ℝ) :
     -quadPart 0 lossWeights f m X ≤ m / n ^ 2 *
       coreShort (dlaw f) n (Finset.range m) (fun j : ℕ => cell (1 / m) 0 j) (fun _ => 1)
         (draw n X) := by
@@ -33,7 +33,7 @@ theorem quadPart_loss (hf : UnitDensity f f') {n m : ℕ} (hm : 0 < m) (X : Fin 
   nlinarith [mul_nonneg (n.cast_nonneg : (0:ℝ) ≤ n) (sq_nonneg (pr f m j))]
 
 /-- One number of bins. -/
-theorem loss_tail_one (hf : UnitDensity f f') : ∃ K : ℝ, 1 ≤ K ∧ ∃ F : ℝ, 1 ≤ F ∧
+theorem loss_tail_one (hf : UnitH1 f f') : ∃ K : ℝ, 1 ≤ K ∧ ∃ F : ℝ, 1 ≤ F ∧
     ∀ {n m : ℕ}, 0 < n → 0 < m → ∀ t : ℝ, 0 ≤ t →
     sampleLaw f n {X | m / n ^ 2 * t < -quadPart 0 lossWeights f m X} ≤
       ENNReal.ofReal (K * √n * exp (-(t ^ 2 / (2 * (6 * F * n ^ 2 / m + 2 * n))))) := by
@@ -73,7 +73,7 @@ theorem loss_tail_one (hf : UnitDensity f f') : ∃ K : ℝ, 1 ≤ K ∧ ∃ F :
   refine ENNReal.ofReal_le_ofReal (hq.2.trans_eq ?_)
   simp
 
-theorem lossTail (hf : UnitDensity f f') : LossTail f := by
+theorem lossTail (hf : UnitH1 f f') : LossTail f := by
   intro c hc B hB
   obtain ⟨K, hK, F, hF, h⟩ := loss_tail_one hf
   set D := 6 * F + 2 * B

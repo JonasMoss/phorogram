@@ -35,7 +35,7 @@ theorem bendVal_nat (f : ℝ → ℝ) (l : ℕ) (hj : j < m) :
     bendVal f m l (j:ℤ) = 2 * m * bend f m l j := by
   simp [bendVal, hj]
 
-theorem integral_step_mul (hf : UnitDensity f f') (hm : 0 < m) {G : ℤ → ℝ} {b : ℝ}
+theorem integral_step_mul (hf : UnitH1 f f') (hm : 0 < m) {G : ℤ → ℝ} {b : ℝ}
     (hG : ∀ k, |G k| ≤ b) :
     ∫ x, f x * G (bin (1 / m) 0 x) = ∑ j ∈ Finset.range m, pr f m j * G (j:ℤ) := by
   have hh : (0:ℝ) < 1 / m := by positivity
@@ -46,9 +46,9 @@ theorem integral_step_mul (hf : UnitDensity f f') (hm : 0 < m) {G : ℤ → ℝ}
     rw [setIntegral_step hh fun j x => f x * G j, integral_mul_const]; rfl
   refine (hasSum_bins (hasSum_cells (a := 0) hh hi) fun j hj => ?_).trans
     (Finset.sum_congr rfl fun j _ => e j)
-  rw [e, mass_outside hf.toUnitH1 hm hj, zero_mul]
+  rw [e, mass_outside hf hm hj, zero_mul]
 
-theorem lagCross_eq (hf : UnitDensity f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n → ℝ}
+theorem lagCross_eq (hf : UnitH1 f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n → ℝ}
     (hX : Inside X) {b : ℝ} (hb : ∀ k, |bendVal f m l k| ≤ b) :
     n * lagCross f m l X = (∑ i, bendVal f m l (bin (1 / m) 0 (X i))) -
       n * ∫ x, f x * bendVal f m l (bin (1 / m) 0 x) := by
@@ -87,7 +87,7 @@ theorem lagCross_tail (hf : UnitDensity f f') (l : ℕ) : ∃ B : ℝ, 0 < B ∧
     · simp
   have hsq : ∫ x, f x * bendVal f m l (bin (1 / m) 0 x) ^ 2 ≤
       (4 * F * B + 4 * √B) / (m ^ 2 * √m) := by
-    rw [integral_step_mul hf hm (G := fun k => bendVal f m l k ^ 2) (b := (2 * √B) ^ 2) fun k => by
+    rw [integral_step_mul hf.toUnitH1 hm (G := fun k => bendVal f m l k ^ 2) (b := (2 * √B) ^ 2) fun k => by
       rw [abs_pow]; gcongr; exact hbd k]
     calc _ ≤ ∑ j ∈ Finset.range m, F / m * (4 * m ^ 2 * bend f m l j ^ 2) := by
           refine Finset.sum_le_sum fun j hj => ?_
@@ -111,7 +111,7 @@ theorem lagCross_tail (hf : UnitDensity f f') (l : ℕ) : ∃ B : ℝ, 0 < B ∧
     filter_upwards [hf.ae_mem n] with X hX hr
     have hr' : r ≤ |lagCross f m l X| := hr
     change (n:ℝ) * r ≤ |_|
-    rw [← lagCross_eq hf hm hn hX hbd, abs_mul, Nat.abs_cast]
+    rw [← lagCross_eq hf.toUnitH1 hm hn hX hbd, abs_mul, Nat.abs_cast]
     gcongr
   refine hle.trans ?_
   rw [← ofReal_measureReal]

@@ -107,7 +107,7 @@ theorem Slope.lagEnergy_le (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hl : 
 def lagMass (f : ℝ → ℝ) (m l : ℕ) : ℝ :=
   ∑ j ∈ Finset.range (m - l), (pr f m j + pr f m (j + l) - (pr f m (j + l) - pr f m j) ^ 2)
 
-theorem lagMass_le (hf : UnitDensity f f') (hm : 0 < m) (hl : l < m) {F : ℝ} (hF : ∀ x, f x ≤ F) :
+theorem lagMass_le (hf : UnitH1 f f') (hm : 0 < m) (hl : l < m) {F : ℝ} (hF : ∀ x, f x ≤ F) :
     |lagMass f m l - 2| ≤ (2 * l + 2) * F / m := by
   have hp := hf.pr_nonneg m
   have hle := hf.pr_le hm hF
@@ -178,7 +178,7 @@ theorem critMean_expansion (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   set b := bias f (1 / m) 0
   have b0 : 0 ≤ b := bias_nonneg _ _ _
-  have b1 : b ≤ q := bias_le_sq hf hm
+  have b1 : b ≤ q := bias_le_sq hf.toUnitH1 hm
   set X := 1 / ((m:ℝ) ^ 2 * √m)
   set Y := 1 / (n:ℝ)
   have hX : 0 ≤ X := by positivity
@@ -192,7 +192,7 @@ theorem critMean_expansion (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {
       (l ^ 2 * A / m ^ 2 + 2 * m / n)| ≤ (c1 l + c2 l) * (X + Y) := by
     have hlm : l < m := by have := (Finset.mem_Icc.mp hl).2; omega
     have k1 := h.lagEnergy_le hp hm hlm
-    have k2 := lagMass_le hf hm hlm hF
+    have k2 := lagMass_le hf.toUnitH1 hm hlm hF
     have e : m * lagEnergy f m l + m / n * lagMass f m l - (l ^ 2 * A / m ^ 2 + 2 * m / n) =
         (m * lagEnergy f m l - l ^ 2 * A / m ^ 2) + m / n * (lagMass f m l - 2) := by ring
     rw [e]

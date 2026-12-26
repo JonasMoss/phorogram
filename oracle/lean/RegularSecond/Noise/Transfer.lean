@@ -16,7 +16,7 @@ namespace OracleCount.RegularSecond.Noise
 
 variable {f f' : ℝ → ℝ} {K : ℕ} {a : ℕ → ℝ} {v : ℝ}
 
-theorem measurable_form (hf : UnitDensity f f') (K : ℕ) (a : ℕ → ℝ) (v : ℝ) (n m : ℕ) :
+theorem measurable_form (hf : UnitH1 f f') (K : ℕ) (a : ℕ → ℝ) (v : ℝ) (n m : ℕ) :
     Measurable fun X : Fin n → ℝ => form K a v f m X := by
   have h1 (j : ℕ) := measurable_xi f m n j
   have h2 := measurable_avg f (1 / m)
@@ -38,7 +38,7 @@ theorem log_pow_le (k : ℕ) (C : ℝ) {p : ℝ} (hp : 0 < p) :
   exact (mul_le_mul_of_nonneg_right (le_abs_self C) this).trans h3.le
 
 /-- For a fine grid the slope part is as small as we like. -/
-theorem slope_small (hf : UnitDensity f f') {ε : ℝ} (hε : 0 < ε) : ∃ N : ℕ, ∀ M : ℕ, N ≤ M → 0 < M →
+theorem slope_small (hf : UnitH1 f f') {ε : ℝ} (hε : 0 < ε) : ∃ N : ℕ, ∀ M : ℕ, N ≤ M → 0 < M →
     ∀ {n : ℕ} {X : Fin n → ℝ}, 0 < n → Inside X → |slopePart f M X| ≤ 2 * ε := by
   have hu := isCompact_Icc.uniformContinuousOn_of_continuous hf.continuousOn
   obtain ⟨δ, hδ, h⟩ := Metric.uniformContinuousOn_iff.mp hu ε hε

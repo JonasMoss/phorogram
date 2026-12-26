@@ -26,25 +26,15 @@ theorem gCov_abs_le {κ : Type*} [Fintype κ] (A A' : Matrix κ κ ℝ) (b b' : 
   rw [abs_le]
   constructor <;> linarith [h 1 (by norm_num), h (-1) (by norm_num)]
 
-theorem flat (hf : UnitDensity f f') : ∃ F : ℝ, 1 ≤ F ∧ Flat f F := by
+theorem flat (hf : UnitH1 f f') : ∃ F : ℝ, 1 ≤ F ∧ Flat f F := by
   obtain ⟨F, hF, h⟩ := hf.bounded
   exact ⟨F, hF, hf.measurable, fun x => by rw [abs_of_nonneg (hf.nonneg x)]; exact h x, hf.outside⟩
 
-theorem bias_bound (hf : UnitDensity f f') : ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 0 < m →
-    0 ≤ bias f (1 / m) 0 ∧ bias f (1 / m) 0 ≤ C / m ^ 2 := by
-  obtain ⟨C, hC, h⟩ := hf.bias_expansion
-  obtain ⟨s, C', hs, -⟩ := hf.slopeData
-  have hA := hs.energy_nonneg
-  refine ⟨slopeEnergy f' + C, by positivity, fun m hm => ⟨integral_nonneg fun _ => sq_nonneg _, ?_⟩⟩
-  have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
-  have h1 := (abs_le.mp (h m hm)).2
-  have h2 : C / ((m:ℝ) ^ 2 * √m) ≤ C / m ^ 2 := by
-    gcongr; nlinarith [one_le_sqrt.mpr hm', sq_nonneg (m:ℝ)]
-  have h3 : slopeEnergy f' / (12 * (m:ℝ) ^ 2) ≤ slopeEnergy f' / m ^ 2 := by
-    gcongr; nlinarith [sq_nonneg (m:ℝ)]
-  rw [add_div]; linarith
+theorem bias_bound (hf : UnitH1 f f') : ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 0 < m →
+    0 ≤ bias f (1 / m) 0 ∧ bias f (1 / m) 0 ≤ C / m ^ 2 :=
+  hf.bias_upper
 
-theorem linJ_bound (hf : UnitDensity f f') : ∃ L : ℝ, 0 < L ∧ ∀ m m' : ℕ, 0 < m → 0 < m' →
+theorem linJ_bound (hf : UnitH1 f f') : ∃ L : ℝ, 0 < L ∧ ∀ m m' : ℕ, 0 < m → 0 < m' →
     |linJ f m m'| ≤ L := by
   obtain ⟨F, hF, hb⟩ := hf.bounded
   obtain ⟨C, hC, h⟩ := bias_bound hf
@@ -80,7 +70,7 @@ theorem linJ_bound (hf : UnitDensity f f') : ∃ L : ℝ, 0 < L ∧ ∀ m m' : �
   calc _ ≤ F / 2 * (C + C) := by gcongr <;> exact j _ ‹_›
     _ = _ := by ring
 
-theorem dot_grid (hf : UnitDensity f f') (hn : 0 < n) (hm : 0 < m) (hm' : 0 < m')
+theorem dot_grid (hf : UnitH1 f f') (hn : 0 < n) (hm : 0 < m) (hm' : 0 < m')
     (hM : 0 < M) (hd : m ∣ M) (hd' : m' ∣ M) : gridB v f n M m ⬝ᵥ gridB v f n M m' =
       v ^ 2 / (n * m * m') * linJ f m m' +
       (v ^ 2 / n * oneGrid f m + v ^ 2 / n * oneGrid f m' -
@@ -96,7 +86,7 @@ theorem dot_grid (hf : UnitDensity f f') (hn : 0 < n) (hm : 0 < m) (hm' : 0 < m'
   linarith
 
 /-- Covariances before the projection. All terms that involve one grid only have cancelled. -/
-theorem gCov_diff (hf : UnitDensity f f') (hn : 0 < n) (hm : 0 < m) (hm' : 0 < m') (hM : 0 < M)
+theorem gCov_diff (hf : UnitH1 f f') (hn : 0 < n) (hm : 0 < m) (hm' : 0 < m') (hM : 0 < M)
     (hd : m ∣ M) (hd' : m' ∣ M) :
     gCov (gridA K a f n M m) (gridB v f n M m - gridB v f n M M)
       (gridA K a f n M m') (gridB v f n M m' - gridB v f n M M) =
@@ -118,7 +108,7 @@ theorem gCov_diff (hf : UnitDensity f f') (hn : 0 < n) (hm : 0 < m) (hm' : 0 < m
   field_simp; ring
 
 /-- The component of the linear coefficients along $\sqrt\pi$. -/
-theorem root_dot (hf : UnitDensity f f') (hm : 0 < m) (hM : 0 < M) (hd : m ∣ M) :
+theorem root_dot (hf : UnitH1 f f') (hm : 0 < m) (hM : 0 < M) (hd : m ∣ M) :
     rootPr f M ⬝ᵥ (gridB v f n M m - gridB v f n M M) =
       v / √n * (bias f (1 / M) 0 - bias f (1 / m) 0) := by
   have h (m : ℕ) (hm : 0 < m) (hd : m ∣ M) : rootPr f M ⬝ᵥ gridB v f n M m =

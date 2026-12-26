@@ -24,3 +24,7 @@ example : RankingUnit := ranking_unit
 #print axioms ranking_unit
 #print axioms share_le
 #print axioms bestWeights_share
+
+/-! All of H¹[0,1], against `GoalsFormula`. -/
+example : GapUnit := gap_unit
+#print axioms gap_unit

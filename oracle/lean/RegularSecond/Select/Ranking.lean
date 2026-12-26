@@ -16,7 +16,7 @@ namespace OracleCount.RegularSecond
 variable {f f' : ℝ → ℝ} {n m : ℕ}
 
 /-- The upper bound for the form uZ+wD. -/
-theorem upper_mix (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {v : ℝ} {u w : ℝ}
+theorem upper_mix (hf : UnitH1 f f') {K : ℕ} {a : ℕ → ℝ} {v : ℝ} {u w : ℝ}
     (h : WindowUpper f f' K (mixWeights u w a) (u * v)) {ε : ℝ} (hε : 0 < ε) :
     ∃ η₀ > (0:ℝ), ∀ η ∈ Ioo 0 η₀, Likely f fun n X => ∀ m ∈ window f' η n,
       u * (form K a v f m X - windowMean f' η n fun k => form K a v f k X) +
@@ -38,7 +38,7 @@ theorem upper_mix (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {v : ℝ} 
   linarith
 
 /-- The lower bound for the form uZ+wD. -/
-theorem lower_mix (hf : UnitDensity f f') {K : ℕ} {a : ℕ → ℝ} {v : ℝ} {u w : ℝ}
+theorem lower_mix (hf : UnitH1 f f') {K : ℕ} {a : ℕ → ℝ} {v : ℝ} {u w : ℝ}
     (h : WindowLower f f' K (mixWeights u w a) (u * v)) {ε : ℝ} (hε : 0 < ε) :
     ∃ η₀ > (0:ℝ), ∀ η ∈ Ioo 0 η₀, Likely f fun n X => ∃ m ∈ window f' (-η) n,
       (√(u ^ 2 * formSize f f' K a v ^ 2 + (2 * u * w * (a 0 - a 1) + w ^ 2)) - ε) *
@@ -103,7 +103,7 @@ theorem shake_likely (hN : NoiseFacts) (hf : UnitDensity f f') {K : ℕ} {a : �
     by_contra hcon
     exact hX ⟨m, hm, not_le.mp hcon⟩
   have hκ : 0 < (a 0 + β) / 120 := by positivity
-  refine (((likely_inside hf).and c1).and ((F.menu.likely hA hκ).and
+  refine (((likely_inside hf.toUnitH1).and c1).and ((F.menu.likely hA hκ).and
     (near_likely F.near (half_pos hη.1)))).mono ?_
   filter_upwards [hE, menu_error hA hC hκ, near_menu hA, window_near hA hη.2, localize hA hα hη.1,
     menu_ge (by norm_num : (0:ℝ) < 1 / 3) (K + 1), eventually_ge_atTop 1,
@@ -126,7 +126,7 @@ theorem shake_likely (hN : NoiseFacts) (hf : UnitDensity f f') {K : ℕ} {a : �
       (form K a (2 * lagTotal K a) f m X)
   have hcr (m : ℕ) (hm : m ∈ menu n) : lagCrit K a β m X = critFree f K a X +
       ((a 0 + β) * smoothRisk f' n m + shake f f' K a β X m) := by
-    rw [lagCrit_split hf K a β (by have := hKm m hm; omega) e7 x1, shake]; ring
+    rw [lagCrit_split hf.toUnitH1 K a β (by have := hKm m hm; omega) e7 x1, shake]; ring
   refine ⟨fun m hm => (d1 m (e3 m (e4 m hm))).trans (e1 m (e4 m hm)), fun m hm hmin => ?_⟩
   have hmin' (k : ℕ) (hk : k ∈ menu n) : (a 0 + β) * smoothRisk f' n m + shake f f' K a β X m ≤
       (a 0 + β) * smoothRisk f' n k + shake f f' K a β X k := by
@@ -158,7 +158,7 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
   have hα := hr.pos
   set α := a 0 + β
   set v := 2 * lagTotal K a with hv
-  have hσ := hr.formSize_pos hf v
+  have hσ := hr.formSize_pos hf.toUnitH1 v
   set σ := formSize f f' K a v
   set c := a 0 - a 1
   have F (u w : ℝ) := (hN f f' hf).2 K (mixWeights u w a) (u * v) (mixWeights_zero hr.lags u w)
@@ -171,10 +171,10 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
   obtain ⟨B, hB, hS⟩ := shake_likely hN hf hr
   obtain ⟨C, hC, hR⟩ := hf.risk_expansion
   obtain ⟨B', hB', hE⟩ := near_error hA hC
-  obtain ⟨η₁, p1, h1⟩ := upper_mix hf (F (-1) 0).upper hδ0
-  obtain ⟨η₂, p2, h2⟩ := upper_mix hf (F (-1) t).upper hδ0
-  obtain ⟨η₃, p3, h3⟩ := upper_mix hf (F (-1) (-t)).upper hδ0
-  obtain ⟨η₄, p4, h4⟩ := lower_mix hf (F (-1) 0).lower hδ0
+  obtain ⟨η₁, p1, h1⟩ := upper_mix hf.toUnitH1 (F (-1) 0).upper hδ0
+  obtain ⟨η₂, p2, h2⟩ := upper_mix hf.toUnitH1 (F (-1) t).upper hδ0
+  obtain ⟨η₃, p3, h3⟩ := upper_mix hf.toUnitH1 (F (-1) (-t)).upper hδ0
+  obtain ⟨η₄, p4, h4⟩ := lower_mix hf.toUnitH1 (F (-1) 0).lower hδ0
   obtain ⟨η₅, p5, h5⟩ := mean_loss FD.mean hδ0
   obtain ⟨η, q0, q⟩ : ∃ η > (0:ℝ), η < 1 / 4 ∧ η < η₁ ∧ η < η₂ ∧ η < η₃ ∧ η < η₄ ∧ η < η₅ := by
     refine ⟨min (1 / 4) (min η₁ (min η₂ (min η₃ (min η₄ η₅)))) / 2, by positivity, ?_⟩
@@ -183,7 +183,7 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
     simp only [lt_min_iff] at this
     exact ⟨this.1, this.2.1, this.2.2.1, this.2.2.2.1, this.2.2.2.2.1, this.2.2.2.2.2⟩
   obtain ⟨q1, q2, q3, q4, q5, q6⟩ := q
-  have L := ((likely_inside hf).and (hS η ⟨q0, q1⟩)).and (((h1 η ⟨q0, q2⟩).and (h2 η ⟨q0, q3⟩)).and
+  have L := ((likely_inside hf.toUnitH1).and (hS η ⟨q0, q1⟩)).and (((h1 η ⟨q0, q2⟩).and (h2 η ⟨q0, q3⟩)).and
     ((h3 η ⟨q0, q4⟩).and ((h4 η ⟨q0, q5⟩).and (h5 η ⟨q0, q6⟩))))
   suffices H : Likely f fun n X => ¬ ∃ m ∈ menu n,
       (∀ k ∈ menu n, lagCrit K a β m X ≤ lagCrit K a β k X) ∧
@@ -191,7 +191,7 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
     simpa only [Likely, not_not] using H
   refine L.mono ?_
   filter_upwards [hE, near_menu hA, window_near hA q1, inner_window hA q0 q1, eventually_ge_atTop 1,
-    unitScale_pos hf, small_scale hf (2 * B + 4 * α) hδ0, small_scale hf B' hδ0,
+    unitScale_pos hf.toUnitH1, small_scale hf.toUnitH1 (2 * B + 4 * α) hδ0, small_scale hf.toUnitH1 B' hδ0,
     unitRisk_near hf hδ0] with n e1 e2 e3 e4 e5 hγ s1 s2 s3 X hX
   obtain ⟨⟨x0, x1, x2⟩, ⟨y1, y2⟩, y3, y4, y5⟩ := hX
   rintro ⟨m, hm, hmin, hbad⟩
@@ -224,14 +224,14 @@ theorem ranking_unit_of_noise (hN : NoiseFacts) : RankingUnit := by
   obtain ⟨E1, E2⟩ := ellipse (σ := σ) (c := c) (t := t) (ε := δ) (γ := γ)
     (z := -(form K a v f m X - Zb)) (zs := -(form K a v f k X - Zb))
     (d := quadPart 0 lossWeights f m X - Db) (G := α * gap f' n m) hσ ht0
-    (first_le_formSize hf K a v) (by positivity) (by linarith) (by linarith) (by linarith)
+    (first_le_formSize hf.toUnitH1 K a v) (by positivity) (by linarith) (by linarith) (by linarith)
     (by linarith) (by linarith) hγ
   have hG : gap f' n m ≤ 3 * δ / α * γ := by
     rw [div_mul_eq_mul_div, le_div_iff₀ hα]; linarith
   have R1 := abs_le.mp (hR n m e5 hm0)
   have R2 := e1 m (e3 m w1)
   have R3 : (0:ℝ) ≤ (n:ℝ) ^ (-(7 / 8) : ℝ) := by positivity
-  have hloss := lossAt_split hf hm0 e5 x0
+  have hloss := lossAt_split hf.toUnitH1 hm0 e5 x0
   have U := abs_le.mp s3
   have V := abs_le.mp y5
   have E3 := abs_le.mp E2

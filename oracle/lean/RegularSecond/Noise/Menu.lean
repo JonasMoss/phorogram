@@ -16,7 +16,7 @@ namespace OracleCount.RegularSecond.Noise
 variable {f f' : ℝ → ℝ} {K : ℕ} {a : ℕ → ℝ} {v : ℝ}
 
 /-- **All forms on the menu at once.** -/
-theorem menu_union (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
+theorem menu_union (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∀ᶠ n : ℕ in atTop, sampleLaw f n
       {X | ∃ m ∈ menuF n, C * log n ^ 5 * (√m / n) < |form K a v f m X|} ≤ ENNReal.ofReal (C / n) := by
   obtain ⟨C1, hC1, htr⟩ := menu_transfer hf ha v
@@ -95,7 +95,7 @@ theorem tendsto_zero_of_le {u : ℕ → ENNReal} {C : ℝ}
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds h1
     (.of_forall fun _ => bot_le) h
 
-theorem menuSmall (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : MenuSmall f K a v := by
+theorem menuSmall (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) : MenuSmall f K a v := by
   obtain ⟨C, hC, h⟩ := menu_union hf ha v
   intro κ hκ
   refine tendsto_zero_of_le (C := C) ?_
@@ -118,7 +118,7 @@ theorem menuSmall (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : �
     _ = κ * (m / n) := by rw [mul_assoc, mul_self_sqrt hm0.le]; ring
     _ ≤ _ := by gcongr; linarith [(by positivity : (0:ℝ) ≤ 1 / m ^ 2)]
 
-theorem nearSmall (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
+theorem nearSmall (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
     NearSmall f f' K a v := by
   obtain ⟨C, hC, h⟩ := menu_union hf ha v
   intro η hη

@@ -13,7 +13,7 @@ namespace OracleCount.RegularSecond.Noise
 variable {f f' : ℝ → ℝ} {K : ℕ} {a : ℕ → ℝ} {v : ℝ}
 
 /-- One choice of the fine grid for all large n. -/
-theorem exists_transfer (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
+theorem exists_transfer (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
     ∃ C : ℝ, 0 < C ∧ ∃ M : ℕ → ℕ, ∀ᶠ n : ℕ in atTop, 0 < M n ∧ n ≤ M n ∧ (∀ m ∈ menuF n, m ∣ M n) ∧
       ∀ E S : Set (ℕ → ℝ), MeasurableSet E → MeasurableSet S →
       (∀ z z' : ℕ → ℝ, (∀ m ∈ menuF n, |z m - z' m| ≤ log n ^ 5 / n) → z ∈ E → z' ∈ S) →
@@ -50,7 +50,7 @@ theorem gVar_avg {κ : Type*} [Fintype κ] {I : Finset ℕ} (hI : I.Nonempty) (A
     _ = V := by field_simp
 
 /-- **Averages near m₀ are small compared with γ_n.** -/
-theorem avg_small (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {I : ℕ → Finset ℕ}
+theorem avg_small (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) {I : ℕ → Finset ℕ}
     (hI : ∀ᶠ n in atTop, (I n).Nonempty ∧ ∀ m ∈ I n,
       |(m:ℝ) - bestCount f' n| ≤ bestCount f' n / 2) {ε : ℝ} (hε : 0 < ε) :
     Tendsto (fun n : ℕ => sampleLaw f n {X | ε * unitScale f f' n <
@@ -136,7 +136,7 @@ theorem avg_small (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : �
     exact h2
 
 /-- The window is not empty and lies near m₀. -/
-theorem window_near (hf : UnitDensity f f') {η : ℝ} (hη : η < 1/4) (h0 : -(3/4) < η) (T : ℝ) :
+theorem window_near (hf : UnitH1 f f') {η : ℝ} (hη : η < 1/4) (h0 : -(3/4) < η) (T : ℝ) :
     ∀ᶠ n : ℕ in atTop, (window f' η n).Nonempty ∧ (∀ m ∈ window f' η n,
       |(m:ℝ) - bestCount f' n| ≤ bestCount f' n ^ (3/4 + η)) ∧
       T * bestCount f' n ^ (3/4 + η) ≤ bestCount f' n ∧ ⌈bestCount f' n⌉₊ ∈ window f' η n := by
@@ -158,17 +158,17 @@ theorem window_near (hf : UnitDensity f f') {η : ℝ} (hη : η < 1/4) (h0 : -(
   · calc _ ≤ b ^ (1/4 - η) * b ^ (3/4 + η) := by gcongr
       _ = b := by rw [← rpow_add hb0]; norm_num
 
-theorem window_half (hf : UnitDensity f f') {η : ℝ} (hη : η < 1/4) (h0 : -(3/4) < η) :
+theorem window_half (hf : UnitH1 f f') {η : ℝ} (hη : η < 1/4) (h0 : -(3/4) < η) :
     ∀ᶠ n : ℕ in atTop, (window f' η n).Nonempty ∧ ∀ m ∈ window f' η n,
       |(m:ℝ) - bestCount f' n| ≤ bestCount f' n / 2 := by
   filter_upwards [window_near hf hη h0 2] with n ⟨h1, h2, h3, _⟩
   exact ⟨h1, fun m hm => (h2 m hm).trans (by linarith)⟩
 
-theorem meanSmall (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
+theorem meanSmall (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
     MeanSmall f f' K a v := fun ε hε => ⟨1/4, by norm_num, fun η hη =>
   avg_small hf ha v (window_half hf hη.2 (by linarith [hη.1])) hε⟩
 
-theorem pointSmall (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
+theorem pointSmall (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (v : ℝ) :
     PointSmall f f' K a v := fun ε hε => by
   have h := avg_small (I := fun n => {⌈bestCount f' n⌉₊}) hf ha v (by
     filter_upwards [(best_tendsto hf).eventually_ge_atTop 2] with n hb

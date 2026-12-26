@@ -51,7 +51,7 @@ theorem fit_bin (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) {x :
   have hg : MemLp (fun y => v y - u) 2 (volume.restrict S) := (h.memLp_ucell m j).sub (memLp_const u)
   have hgi := hg.integrable one_le_two
   have hfS : IntegrableOn f S :=
-    (hp.integrableOn h).mono_set (hsub.trans Ioc_subset_Icc_self)
+    (hp.integrableOn h.toSlopeL2).mono_set (hsub.trans Ioc_subset_Icc_self)
   set c := ∫ y in S, |v y - u|
   have hinc {y : ℝ} (hy : y ∈ S) : |f x - f y - u * (x - y)| ≤ c := by
     have e : f x - f y - u * (x - y) = ∫ s in y..x, (v s - u) := by

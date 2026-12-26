@@ -25,7 +25,7 @@ theorem unitGain_upper (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε
   have hδ : 0 < ε / 3 := by positivity
   obtain ⟨c, B, C, D, hc, hC, hD, hP, hL⟩ := loss_everywhere (hN f f' hf).1 hf
   filter_upwards [(loss_upper hN hf hδ).real_lt (show 0 < ε / 3 / D by positivity), hP, hL,
-    unitScale_pos hf, small_scale hf (3 / 2 * C) hδ, eventually_ge_atTop 1,
+    unitScale_pos hf.toUnitH1, small_scale hf.toUnitH1 (3 / 2 * C) hδ, eventually_ge_atTop 1,
     (tendsto_bestCount hA).eventually_ge_atTop (max 1 (slopeEnergy f'))]
     with n e1 e2 e3 hγ e4 e5 e6
   have hp := hf.isProbability_sample n
@@ -37,7 +37,7 @@ theorem unitGain_upper (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε
   set M := bestCount f' n
   set γ := unitScale f f' n
   set P := sampleLaw f n
-  have hmeas := measurable_least hf n
+  have hmeas := measurable_least hf.toUnitH1 n
   let S₁ : Set (Fin n → ℝ) := {X | least f X < floorRisk f' n - (1 + ε / 3) * γ}
   let S₂ : Set (Fin n → ℝ) := {X | least f X < floorRisk f' n - D * γ}
   have m1 : MeasurableSet S₁ := measurableSet_lt hmeas measurable_const
@@ -62,10 +62,10 @@ theorem unitGain_upper (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε
   have hint : floorRisk f' n - ∫ X, least f X ∂P ≤
       (1 + ε / 3) * γ + P.real S₁ * (D * γ) + P.real S₂ * floorRisk f' n := by
     calc _ = ∫ X, (floorRisk f' n - least f X) ∂P := by
-          rw [integral_sub (integrable_const _) (integrable_least hf e5)]; simp [P]
+          rw [integral_sub (integrable_const _) (integrable_least hf.toUnitH1 e5)]; simp [P]
       _ ≤ ∫ X, ((1 + ε / 3) * γ + S₁.indicator (fun _ => D * γ) X +
           S₂.indicator (fun _ => floorRisk f' n) X) ∂P :=
-          integral_mono ((integrable_const _).sub (integrable_least hf e5))
+          integral_mono ((integrable_const _).sub (integrable_least hf.toUnitH1 e5))
             (((integrable_const _).add i1).add i2) hpt
       _ = _ := by
           have i3 : Integrable (fun X => (1 + ε / 3) * γ + S₁.indicator (fun _ => D * γ) X) P :=
@@ -110,8 +110,8 @@ theorem gain_lower (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0
   have hpoint : Likely f fun n X =>
       |quadPart 0 lossWeights f ⌈bestCount f' n⌉₊ X| ≤ ε / 8 * unitScale f f' n := by
     simpa only [Likely, not_le, form, zero_mul, add_zero] using FD.point _ hδ
-  filter_upwards [((loss_lower hN hf hδ).and ((likely_inside hf).and hpoint)).real_lt hδ, hE,
-    unitScale_pos hf, small_scale hf (B + 4) hδ, ceil_facts hA, eventually_ge_atTop 1,
+  filter_upwards [((loss_lower hN hf hδ).and ((likely_inside hf.toUnitH1).and hpoint)).real_lt hδ, hE,
+    unitScale_pos hf.toUnitH1, small_scale hf.toUnitH1 (B + 4) hδ, ceil_facts hA, eventually_ge_atTop 1,
     (tendsto_bestCount hA).eventually_ge_atTop 1] with n e1 e2 hγ e3 e4 e5 e6
   have hp := hf.isProbability_sample n
   have hn : (0:ℝ) < n := by exact_mod_cast e5
@@ -134,9 +134,9 @@ theorem gain_lower (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0
   -- W ≥ 0, and W ≥ (1-ε/2)γ on the good event
   let W : (Fin n → ℝ) → ℝ := fun X => lossAt f k X - least f X
   have W0 (X : Fin n → ℝ) : 0 ≤ W X := sub_nonneg.mpr (least_le f hk X)
-  have iW : Integrable W P := (integrable_lossAt hf hk e5).sub (integrable_least hf e5)
+  have iW : Integrable W P := (integrable_lossAt hf.toUnitH1 hk e5).sub (integrable_least hf.toUnitH1 e5)
   have hIW : ∫ X, W X ∂P = riskAt f n k - ∫ X, least f X ∂P :=
-    integral_sub (integrable_lossAt hf hk e5) (integrable_least hf e5)
+    integral_sub (integrable_lossAt hf.toUnitH1 hk e5) (integrable_least hf.toUnitH1 e5)
   -- the lower bound of the risk at k
   have Rl : floorRisk f' n - ε / 8 * γ ≤ riskAt f n k := by
     have := (abs_le.mp (hR n k e5 hk)).1
@@ -146,7 +146,7 @@ theorem gain_lower (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0
   have hmarkov := mul_meas_ge_le_integral_of_nonneg (μ := P) (.of_forall W0) iW ((1 - 3 / 8 * ε) * γ)
   have hprob : 1 - ε / 8 ≤ P.real {X | (1 - 3 / 8 * ε) * γ ≤ W X} := by
     have hmeas : MeasurableSet {X | (1 - 3 / 8 * ε) * γ ≤ W X} := by
-      refine measurableSet_le measurable_const (Measurable.sub ?_ (measurable_least hf n))
+      refine measurableSet_le measurable_const (Measurable.sub ?_ (measurable_least hf.toUnitH1 n))
       exact measurable_loss (by positivity : (0:ℝ) < 1 / (k : ℕ)) hf.memLp n
     have h1 := probReal_compl_eq_one_sub (μ := P) hmeas
     have h2 : P.real {X | (1 - 3 / 8 * ε) * γ ≤ W X}ᶜ ≤ ε / 8 := by
@@ -157,7 +157,7 @@ theorem gain_lower (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0
       change _ ≤ lossAt f k X - least f X
       have x4 := least_le f hm X
       have x5 := (abs_le.mp x3).1
-      rw [lossAt_split hf hk e5 x2]
+      rw [lossAt_split hf.toUnitH1 hk e5 x2]
       linarith
     linarith
   have h1 : (1 - 3 / 8 * ε) * γ * (1 - ε / 8) ≤ ∫ X, W X ∂P :=
@@ -172,14 +172,14 @@ theorem gain_lower (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0
 /-- **The value of hindsight**, given the noise statement. -/
 theorem hindsight_unit_of_noise (hN : NoiseFacts) : HindsightUnit := by
   intro f f' hf
-  refine ⟨fun n => (measurable_least hf n).aemeasurable, ?_⟩
+  refine ⟨fun n => (measurable_least hf.toUnitH1 n).aemeasurable, ?_⟩
   rw [Metric.tendsto_nhds]
   intro ε hε
   have hδ : 0 < min ε 1 / 4 := by positivity
   have hδ1 : min ε 1 / 4 < 1 := by linarith [min_le_right ε 1]
   have hδ2 : min ε 1 / 4 ≤ ε / 4 := by gcongr; exact min_le_left _ _
   filter_upwards [unitGain_upper hN hf hδ, gain_lower hN hf hδ hδ1, unitRisk_near hf hδ,
-    unitScale_pos hf] with n h1 h2 h3 hγ
+    unitScale_pos hf.toUnitH1] with n h1 h2 h3 hγ
   obtain ⟨h4, h5⟩ := abs_le.mp h3
   have hg : unitGain f n = unitRisk f n - ∫ X, least f X ∂sampleLaw f n := rfl
   set γ := unitScale f f' n

@@ -46,21 +46,21 @@ theorem regroup (h z : ℕ → ℝ) (m : ℕ) :
     obtain ⟨h1, h2⟩ := Finset.mem_Ico.mp hk
     rw [Nat.div_eq_of_lt_le h1 h2]
 
-theorem cdfAt_coarse (hf : UnitDensity f f') (hm : 0 < m) (hr : 0 < r) {j : ℕ} (hj : j ≤ m) :
+theorem cdfAt_coarse (hf : UnitH1 f f') (hm : 0 < m) (hr : 0 < r) {j : ℕ} (hj : j ≤ m) :
     cdfAt f (m * r) (j * r) = cdfAt f m j := by
   rw [cdfAt_eq hf (Nat.mul_pos hm hr) (Nat.mul_le_mul_right r hj), cdfAt_eq hf hm hj]
   congr 1
   have : (r:ℝ) ≠ 0 := by positivity
   push_cast; field_simp
 
-theorem pr_block (hf : UnitDensity f f') (hm : 0 < m) (hr : 0 < r) {j : ℕ} (hj : j < m) :
+theorem pr_block (hf : UnitH1 f f') (hm : 0 < m) (hr : 0 < r) {j : ℕ} (hj : j < m) :
     ∑ k ∈ Finset.Ico (j * r) ((j + 1) * r), pr f (m * r) k = pr f m j := by
   rw [sum_block]
   change cdfAt f (m * r) _ - cdfAt f (m * r) _ = _
   rw [cdfAt_coarse hf hm hr hj, cdfAt_coarse hf hm hr hj.le, cdfAt, cdfAt, Finset.sum_range_succ]
   ring
 
-theorem xi_eq_inc (hf : UnitDensity f f') (hm : 0 < m) (hr : 0 < r) (X : Fin n → ℝ) {j : ℕ}
+theorem xi_eq_inc (hf : UnitH1 f f') (hm : 0 < m) (hr : 0 < r) (X : Fin n → ℝ) {j : ℕ}
     (hj : j < m) : xi f m X j = inc (ecum f (m * r) X) r j := by
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
   have hr' : (r:ℝ) ≠ 0 := by positivity
@@ -86,7 +86,7 @@ theorem xi_eq_inc (hf : UnitDensity f f') (hm : 0 < m) (hr : 0 < r) (X : Fin n �
   rw [e3]; ring
 
 /-- **The sample.** -/
-theorem form_eq_Phi (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (hm : 0 < m) (hn : 0 < n)
+theorem form_eq_Phi (hf : UnitH1 f f') (ha : ∀ l, K < l → a l = 0) (hm : 0 < m) (hn : 0 < n)
     (hM : 0 < M) (hd : m ∣ M) {X : Fin n → ℝ} (hX : Inside X) :
     form K a v f m X = Phi K a v f n M m (ecum f M X) + v * slopePart f M X := by
   obtain ⟨r, rfl⟩ := hd
@@ -117,7 +117,7 @@ theorem form_eq_Phi (hf : UnitDensity f f') (ha : ∀ l, K < l → a l = 0) (hm 
 /-- $u=(\sqrt{\pi_k})$ -/
 def rootPr (f : ℝ → ℝ) (M : ℕ) : Fin M → ℝ := fun k => √(pr f M k)
 
-theorem rootPr_unit (hf : UnitDensity f f') (hM : 0 < M) : rootPr f M ⬝ᵥ rootPr f M = 1 := by
+theorem rootPr_unit (hf : UnitH1 f f') (hM : 0 < M) : rootPr f M ⬝ᵥ rootPr f M = 1 := by
   simp only [rootPr, dotProduct, mul_self_sqrt (hf.pr_nonneg M _)]
   rw [Fin.sum_univ_eq_sum_range fun k => pr f M k, hf.sum_pr hM]
 
@@ -125,7 +125,7 @@ theorem rootPr_unit (hf : UnitDensity f f') (hM : 0 < M) : rootPr f M ⬝ᵥ roo
 def fine (f : ℝ → ℝ) (n M : ℕ) (w : Fin M → ℝ) (k : ℕ) : ℝ :=
   if h : k < M then √n * √(pr f M k) * projV (rootPr f M) w ⟨k, h⟩ else 0
 
-theorem inc_gcum (hf : UnitDensity f f') (w : Fin M → ℝ) {s t : ℕ} (hst : s ≤ t)
+theorem inc_gcum (hf : UnitH1 f f') (w : Fin M → ℝ) {s t : ℕ} (hst : s ≤ t)
     (ht : t ≤ M) : gcum f n M w t - gcum f n M w s = ∑ k ∈ Finset.Ico s t, fine f n M w k := by
   have h1 {t : ℕ} (ht : t ≤ M) : gcum f n M w t = ∑ k ∈ Finset.range t, fine f n M w k := by
     have e : ∑ k ∈ Finset.range t, fine f n M w k =

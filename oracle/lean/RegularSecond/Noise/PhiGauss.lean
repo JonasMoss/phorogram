@@ -49,7 +49,7 @@ theorem quad_grid (z : Fin M → ℝ) (hd : m * r = M) (hn : 0 < n) (hm : 0 < m)
   linear_combination (-(coef K a m (k / r) (k' / r) * √(pr f (m * r) k) * √(pr f (m * r) k')) *
     z k * z k') * h1
 
-theorem gForm_eq_Phi (hf : UnitDensity f f') (hm : 0 < m) (hn : 0 < n) (hM : 0 < M) (hd : m ∣ M)
+theorem gForm_eq_Phi (hf : UnitH1 f f') (hm : 0 < m) (hn : 0 < n) (hM : 0 < M) (hd : m ∣ M)
     (w : Fin M → ℝ) :
     gForm (frA K a f n M m) (frB v f n M m) w = Phi K a v f n M m (gcum f n M w) := by
   obtain ⟨r, hrM⟩ := hd

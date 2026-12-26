@@ -19,7 +19,7 @@ def wobble (v : ℝ → ℝ) (m j : ℕ) : ℝ := ∫ x in ucell m j, (v x - m *
 
 theorem wobble_nonneg (v : ℝ → ℝ) (m j : ℕ) : 0 ≤ wobble v m j := integral_nonneg fun _ => sq_nonneg _
 
-theorem Slope.wobble_eq (h : Slope v A C) (hm : 0 < m) (j : ℕ) :
+theorem SlopeL2.wobble_eq (h : SlopeL2 v A) (hm : 0 < m) (j : ℕ) :
     wobble v m j = (∫ x in ucell m j, v x ^ 2) - m * rise v m j ^ 2 := by
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
   have : IsFiniteMeasure (volume.restrict (ucell m j)) :=
@@ -39,7 +39,7 @@ theorem Slope.wobble_eq (h : Slope v A C) (hm : 0 < m) (j : ℕ) :
 theorem Slope.sum_wobble (h : Slope v A C) (hm : 0 < m) :
     ∑ j ∈ Finset.range m, wobble v m j ≤ C / m := h.variation hm
 
-theorem Slope.sum_sq (h : Slope v A C) (hm : 0 < m) :
+theorem SlopeL2.sum_sq (h : SlopeL2 v A) (hm : 0 < m) :
     m * ∑ j ∈ Finset.range m, rise v m j ^ 2 = A - ∑ j ∈ Finset.range m, wobble v m j := by
   have h1 : ∑ j ∈ Finset.range m, ∫ x in ucell m j, v x ^ 2 = A := by
     rw [← integral_biUnion_finset _ (fun j _ => measurableSet_ucell m j)
@@ -75,13 +75,11 @@ theorem integral_centered (hm : 0 < m) (j : ℕ) :
   · rw [show (-(1 / (2 * (m:ℝ)))) ^ (2 + 1) = -(1 / (2 * (m:ℝ))) ^ (2 + 1) by ring, div_pow, mul_pow]
     field_simp; norm_num; ring
 
-/-- **One bin.** -/
-theorem bin_bias (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) :
-    |(∫ x in ucell m j, (f x - m * pr f m j) ^ 2) - rise v m j ^ 2 / (12 * m)| ≤
-      rise v m j ^ 2 / (m * √m) + (√m + 1) * wobble v m j / m ^ 2 := by
+/-- **One bin**, with a free parameter s. -/
+theorem bin_bias_free (h : SlopeL2 v A) (hp : Prim f v) (hm : 0 < m) (hj : j < m) {s : ℝ}
+    (hs : 0 < s) : |(∫ x in ucell m j, (f x - m * pr f m j) ^ 2) - rise v m j ^ 2 / (12 * m)| ≤
+      rise v m j ^ 2 / (m * s) + (s + 1) * wobble v m j / m ^ 2 := by
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
-  have hs : 0 < √(m:ℝ) := Real.sqrt_pos.mpr hm'
-  have hss : √(m:ℝ) ^ 2 = m := Real.sq_sqrt hm'.le
   set S := ucell m j
   have hSm : MeasurableSet S := measurableSet_ucell m j
   have : IsFiniteMeasure (volume.restrict S) := ⟨by simpa using (volume_ucell_ne m j).lt_top⟩
@@ -208,27 +206,32 @@ theorem bin_bias (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) :
     have : 1 / (12 * (m:ℝ) ^ 3) * ∫ x in S, g x ^ 2 ≤ 1 / (12 * m ^ 3) * (V / m ^ 2) := by gcongr
     linarith
   set I := ∫ x in S, (x - c) * g x
-  have b4 : |2 * u * I| ≤ rise v m j ^ 2 / (m * √m) + √m * V / m ^ 2 := by
-    have : (2 * u * I) ^ 2 ≤ (rise v m j ^ 2 / (m * √m) + √m * V / m ^ 2) ^ 2 := by
+  have b4 : |2 * u * I| ≤ rise v m j ^ 2 / (m * s) + s * V / m ^ 2 := by
+    have : (2 * u * I) ^ 2 ≤ (rise v m j ^ 2 / (m * s) + s * V / m ^ 2) ^ 2 := by
       calc _ = 4 * u ^ 2 * |I| ^ 2 := by rw [sq_abs]; ring
         _ ≤ 4 * u ^ 2 * (1 / (12 * m ^ 3) * (V / m ^ 2)) := by gcongr
-        _ ≤ 4 * (rise v m j ^ 2 / (m * √m)) * (√m * V / m ^ 2) := by
-          have e : 4 * (rise v m j ^ 2 / (m * √m)) * (√m * V / m ^ 2) =
+        _ ≤ 4 * (rise v m j ^ 2 / (m * s)) * (s * V / m ^ 2) := by
+          have e : 4 * (rise v m j ^ 2 / (m * s)) * (s * V / m ^ 2) =
             4 * u ^ 2 * (1 / m ^ 3 * (V / m ^ 2)) := by rw [hu]; field_simp
           rw [e]
           gcongr
           have : (0:ℝ) < m ^ 3 := by positivity
           linarith
-        _ ≤ _ := by nlinarith [sq_nonneg (rise v m j ^ 2 / (m * √m) - √m * V / m ^ 2)]
+        _ ≤ _ := by nlinarith [sq_nonneg (rise v m j ^ 2 / (m * s) - s * V / m ^ 2)]
     exact abs_le_of_sq_le_sq this (by positivity)
   have e : u ^ 2 * (1 / (12 * (m:ℝ) ^ 3)) = rise v m j ^ 2 / (12 * m) := by rw [hu]; field_simp
   rw [key, e]
   have b5 : (∫ x in S, g x ^ 2) - m * γ ^ 2 ≤ V / m ^ 2 := by nlinarith [sq_nonneg γ]
-  have e2 : (√(m:ℝ) + 1) * V / m ^ 2 = √m * V / m ^ 2 + V / m ^ 2 := by ring
+  have e2 : (s + 1) * V / m ^ 2 = s * V / m ^ 2 + V / m ^ 2 := by ring
   rw [e2, abs_le]
   obtain ⟨d1, d2⟩ := abs_le.mp b4
   have : 0 ≤ V / (m:ℝ) ^ 2 := by positivity
   constructor <;> linarith
+
+theorem bin_bias (h : Slope v A C) (hp : Prim f v) (hm : 0 < m) (hj : j < m) :
+    |(∫ x in ucell m j, (f x - m * pr f m j) ^ 2) - rise v m j ^ 2 / (12 * m)| ≤
+      rise v m j ^ 2 / (m * √m) + (√m + 1) * wobble v m j / m ^ 2 :=
+  bin_bias_free h.toSlopeL2 hp hm hj (Real.sqrt_pos.mpr (by exact_mod_cast hm))
 
 /-- **P1.** The bias under (S). -/
 theorem UnitDensity.bias_expansion (hf : UnitDensity f f') : ∃ C : ℝ, 0 < C ∧ ∀ m : ℕ, 0 < m →

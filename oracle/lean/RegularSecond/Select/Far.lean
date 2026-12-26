@@ -15,13 +15,13 @@ namespace OracleCount.RegularSecond
 
 variable {f f' : ℝ → ℝ} {n m : ℕ}
 
-theorem bias_le_loss (hf : UnitDensity f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n → ℝ}
+theorem bias_le_loss (hf : UnitH1 f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n → ℝ}
     (hX : Inside X) : bias f (1 / m) 0 ≤ lossAt f m X := by
   rw [lossAt_eq hf hm hn hX]
   exact le_add_of_nonneg_right (by positivity)
 
 /-- With many bins the loss is large. -/
-theorem many_bins (hf : UnitDensity f f') {F : ℝ} (hF : ∀ x, f x ≤ F) (hm : 0 < m) (hn : 0 < n)
+theorem many_bins (hf : UnitH1 f f') {F : ℝ} (hF : ∀ x, f x ≤ F) (hm : 0 < m) (hn : 0 < n)
     {X : Fin n → ℝ} (hX : Inside X) : m / n - 2 * F ≤ lossAt f m X := by
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hm' : (0:ℝ) < m := by exact_mod_cast hm
@@ -45,7 +45,7 @@ theorem many_bins (hf : UnitDensity f f') {F : ℝ} (hF : ∀ x, f x ≤ F) (hm 
   have h4 : (m:ℝ) / n ^ 2 * (n - 2 * n * (F / m) * n) = m / n - 2 * F := by field_simp
   linarith [bias_nonneg f (1 / m) 0]
 
-theorem norm_pos_of (hf : UnitDensity f f') : 0 < √(∫ x in (0:ℝ)..1, f x ^ 2) := by
+theorem norm_pos_of (hf : UnitH1 f f') : 0 < √(∫ x in (0:ℝ)..1, f x ^ 2) := by
   obtain ⟨n, hn⟩ := (unitScale_pos hf).exists
   refine lt_of_le_of_ne (Real.sqrt_nonneg _) fun h => ?_
   rw [unitScale, ← h] at hn
@@ -81,18 +81,18 @@ theorem loss_everywhere (hT : LossTail f) (hf : UnitDensity f f') : ∃ c B C D 
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   obtain ⟨F, hF1, hF⟩ := hf.bounded
   obtain ⟨C, hC, hR⟩ := hf.risk_expansion
-  obtain ⟨c₀, hc₀, hb⟩ := unit_bias_lower hf
+  obtain ⟨c₀, hc₀, hb⟩ := unit_bias_lower hf.toUnitH1
   set A := slopeEnergy f' with hAdef
   set d := √(3 * c₀ / A)
   have hd : 0 < d := Real.sqrt_pos.mpr (by positivity)
   have hd2 : d ^ 2 = 3 * c₀ / A := Real.sq_sqrt (by positivity)
   obtain ⟨B₀, hB₀, hE⟩ := error_le hA hd
   set q := √(∫ x in (0:ℝ)..1, f x ^ 2)
-  have hq : 0 < q := norm_pos_of hf
+  have hq : 0 < q := norm_pos_of hf.toUnitH1
   obtain ⟨C₁, hC₁, hP⟩ := hT (d * (A / 6) ^ (1 / 3 : ℝ)) (by positivity) (2 * F + 1) (by positivity)
   refine ⟨d * (A / 6) ^ (1 / 3 : ℝ), 2 * F + 1, C₁, 1 + 3 * C₁ / q, by positivity, hC₁, by positivity,
     by simpa only [Tame, not_not] using hP, ?_⟩
-  filter_upwards [hE, small_scale hf (C * B₀) one_pos, log_le_bestCount hA, unitScale_pos hf,
+  filter_upwards [hE, small_scale hf.toUnitH1 (C * B₀) one_pos, log_le_bestCount hA, unitScale_pos hf.toUnitH1,
     (tendsto_bestCount hA).eventually_ge_atTop (max (1 + A) ((20 * C * B₀) ^ 2)),
     (eventually_log_le 1 (by norm_num : (0:ℝ) < 1 / 3)
       (show 0 < d * (A / 6) ^ (1 / 3 : ℝ) / (400 * C₁ ^ 2) by positivity)),
@@ -118,7 +118,7 @@ theorem loss_everywhere (hT : LossTail f) (hf : UnitDensity f f') : ∃ c B C D 
     · exact ⟨fun h => absurd H.1 h, H.2⟩
   rcases lt_or_ge (m:ℝ) (d * M) with h1 | h1
   · left
-    refine le_trans ?_ ((hb m hm).trans (bias_le_loss hf hm e6 hX))
+    refine le_trans ?_ ((hb m hm).trans (bias_le_loss hf.toUnitH1 hm e6 hX))
     calc floorRisk f' n ≤ 2 * M / n := by rw [hfl]; gcongr; norm_num
       _ = c₀ / (d * M) ^ 2 := by
         have hn2 : (n:ℝ) = 6 * M ^ 3 / A := by rw [hcube]; field_simp
@@ -126,7 +126,7 @@ theorem loss_everywhere (hT : LossTail f) (hf : UnitDensity f f') : ∃ c B C D 
       _ ≤ _ := by gcongr
   rcases lt_or_ge ((2 * F + 1) * n) (m:ℝ) with h2 | h2
   · left
-    refine le_trans ?_ (many_bins hf hF hm e6 hX)
+    refine le_trans ?_ (many_bins hf.toUnitH1 hF hm e6 hX)
     have a1 : 2 * F + 1 ≤ m / n := by rw [le_div_iff₀ hn]; exact h2.le
     have a2 : floorRisk f' n ≤ 1 := by
       have hn2 : (n:ℝ) = 6 * M ^ 3 / A := by rw [hcube]; field_simp
@@ -139,7 +139,7 @@ theorem loss_everywhere (hT : LossTail f) (hf : UnitDensity f f') : ∃ c B C D 
   have h4 := (abs_le.mp (hR n m e6 hm)).1
   have h5 : C * (1 / ((m:ℝ) ^ 2 * √m) + 1 / n) ≤ C * B₀ * (√M / n) := by
     rw [mul_assoc]; gcongr; exact e1 m h1
-  have h6 := lossAt_split hf hm e6 hX
+  have h6 := lossAt_split hf.toUnitH1 hm e6 hX
   have h7 : smoothRisk f' n m = floorRisk f' n + gap f' n m := by rw [gap]; ring
   by_cases hnear : CloseTo f' n m
   · right
