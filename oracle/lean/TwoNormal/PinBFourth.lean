@@ -7,7 +7,7 @@ import Mathlib.Tactic
 /-!
 # The fourth moment of the number of bins
 
-`measurable_pinNo`, `pinNo_integrable`, and `pin_fourth`: the fourth moment of `pinNo` is at most
+`measurable_pinNo`, `pinNo_integrable`, and `pinNo_fourth`: the fourth moment of `pinNo` is at most
 `C m²`, with one constant for all sample sizes and all flat intervals.
 -/
 
@@ -40,14 +40,14 @@ theorem measurable_pinNo (n m : ℕ) (p : ℝ) : Measurable (pinNo n p : (Fin m 
     ((measurable_lam_ups _ _ measurableSet_Ioc).add (measurable_lam_ups _ _ measurableSet_Ioc))
     ((measurable_lam_ups _ _ measurableSet_Ioc).add (measurable_lam_ups _ _ measurableSet_Ioc))
 
-theorem pinNo_le (Y : Fin m → ℝ) : pinNo n p Y ≤ 2 * m := by
+theorem pinNo_le_card (Y : Fin m → ℝ) : pinNo n p Y ≤ 2 * m := by
   unfold pinNo sides
   split_ifs <;> exact (Nat.add_le_add (ups_le _ _ _) (ups_le _ _ _)).trans_eq (two_mul m).symm
 
 /-- All powers of `pinNo` are integrable. -/
 theorem pinNo_integrable (n m : ℕ) (p : ℝ) (j : ℕ) {μ : Measure (Fin m → ℝ)} [IsFiniteMeasure μ] :
     Integrable (fun Y => (pinNo n p Y : ℝ) ^ j) μ :=
-  integrable_count (measurable_pinNo n m p) pinNo_le j
+  integrable_count (measurable_pinNo n m p) pinNo_le_card j
 
 /-! ### One side -/
 
@@ -93,7 +93,7 @@ theorem right_real (h : Zoned n p) : (flatLaw n p).real (rightSide n p) = 1 / 2 
 theorem side_fourth {C : ℝ} (hC : 0 ≤ C)
     (H : ∀ (k : ℕ) (d : ℝ), mom 4 k d ≤ C * ((k : ℝ) ^ 2 + (d - k) ^ 4)) (h : Zoned n p) {S : Set ℝ}
     (hS : MeasurableSet S) (hp : (flatLaw n p).real S = 1 / 2 - reach n p) {M : (Fin m → ℝ) → ℝ}
-    (hM : ∀ Y, M Y = mom 4 (inside Y S).card (rise n p Y (inside Y S).card)) (h0 : ∀ Y, 0 ≤ M Y) :
+    (hM : ∀ Y, M Y = mom 4 (inside Y S).card (sideRise n p Y (inside Y S).card)) (h0 : ∀ Y, 0 ≤ M Y) :
     ∫ Y, M Y ∂iidLaw (flatLaw n p) m ≤ 2 * C * m ^ 2 := by
   classical
   have := flatLaw_prob h
@@ -103,7 +103,7 @@ theorem side_fourth {C : ℝ} (hC : 0 ≤ C)
     have hk2 : ((inside Y S).card : ℝ) ^ 2 ≤ (m : ℝ) ^ 2 := by gcongr
     rw [hM]
     refine (H _ _).trans (mul_le_mul_of_nonneg_left (add_le_add hk2 ?_) hC)
-    unfold rise side
+    unfold sideRise side
     split_ifs
     · rw [sub_self, zero_pow (by norm_num)]; positivity
     · exact le_of_eq (by ring)
@@ -123,7 +123,7 @@ theorem side_fourth {C : ℝ} (hC : 0 ≤ C)
 theorem mom_nonneg (r k : ℕ) (d : ℝ) : 0 ≤ mom r k d := integral_nonneg fun Y => by positivity
 
 /-- **The fourth moment of the number of bins.** -/
-theorem pin_fourth : ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ) (p : ℝ), Zoned n p → ∀ m : ℕ,
+theorem pinNo_fourth : ∃ C : ℝ, 0 ≤ C ∧ ∀ (n : ℕ) (p : ℝ), Zoned n p → ∀ m : ℕ,
     ∫ Y, (pinNo n p Y : ℝ) ^ 4 ∂iidLaw (flatLaw n p) m ≤ C * m ^ 2 := by
   obtain ⟨C, hC, H⟩ := mom_fourth
   refine ⟨32 * C, by positivity, fun n p h m => ?_⟩

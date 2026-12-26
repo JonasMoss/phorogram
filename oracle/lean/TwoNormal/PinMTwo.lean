@@ -6,9 +6,9 @@ import Mathlib.Tactic
 /-!
 # The moments of `pinNo` for given numbers in the three parts
 
-`pin_avg`: in means with a factor that depends only on the numbers of observations left of the zone
-and in the zone, one may replace `pinNo` and its square by functions of these two numbers and of
-`relief` (`firstOf`, `secondOf`).
+`pinNo` is the sum of `leftNo` and `rightNo`, the crossings on both sides of the zone
+(`pinNo_sides`). `left_mom` and `right_mom` give their means over the places on their own side. The
+file `PinMAvg` puts them together.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -124,19 +124,19 @@ theorem mom_zero (hr : r ≠ 0) (d : ℝ) : mom r 0 d = 0 := by
 
 /-- The mean on the left. -/
 theorem left_mom (n : ℕ) (p : ℝ) (r : ℕ) (Y : Fin m → ℝ) : sideMom (leftSide n p) (fun _ _ => 0)
-    (Pinned n p) (side n p m) r Y = mom r (noL n p Y) (rise n p Y (noL n p Y)) := rfl
+    (Pinned n p) (side n p m) r Y = mom r (noL n p Y) (sideRise n p Y (noL n p Y)) := rfl
 
 /-- The mean on the right, by the reflection. -/
 theorem right_mom (h : Zoned n p) (hr : r ≠ 0) (Y : Fin m → ℝ) :
     sideMom (rightSide n p) (fun k c => k - c) (Pinned n p) (side n p m) r Y =
-      mom r (noR n p Y) (rise n p Y (noR n p Y)) := by
+      mom r (noR n p Y) (sideRise n p Y (noR n p Y)) := by
   rcases Nat.eq_zero_or_pos (noR n p Y) with h0 | h0
   · rw [h0, mom_zero hr, sideMom, show (inside Y (rightSide n p)).card = 0 from h0]
     have (v) (Y : Fin 0 → ℝ) : ups v Y (Ioc 0 1) = 0 := Nat.le_zero.1 (ups_le _ _ _)
     simp [upsPow, this, hr]
   · refine mom_flip r (noR n p Y) ?_
-    change rise n p Y (noR n p Y) ≠ 0
-    unfold rise
+    change sideRise n p Y (noR n p Y) ≠ 0
+    unfold sideRise
     split_ifs
     · exact_mod_cast h0.ne'
     · have : 0 < m := h0.trans_le (card_le _ _)
@@ -157,11 +157,11 @@ theorem right_restricts (h : Zoned n p) (m : ℕ) : Restricts m (flatLaw n p) un
   have := h.reach_pos
   exact side_restricts h (by linarith) (by linarith) le_rfl (fun t ht => .inr ht.1) m
 
-/-- The rise, as a function of the three numbers. -/
-theorem rise_eq {Y : Fin m → ℝ} (hY : Plain n p Y) (k : ℕ) : rise n p Y k =
+/-- The sideRise, as a function of the three numbers. -/
+theorem rise_eq {Y : Fin m → ℝ} (hY : Plain n p Y) (k : ℕ) : sideRise n p Y k =
     if 4 * ((noL n p Y - side n p m) / √m) ^ 2 < relief n p Y then (k : ℝ) else side n p m := by
   classical
-  unfold rise tilt side
+  unfold sideRise tilt side
   rw [hY.below_left]
 
 theorem cards_add (h : Zoned n p) {Y : Fin m → ℝ} (hY : Plain n p Y) :

@@ -55,7 +55,8 @@ theorem measurable_part (hS : MeasurableSet S) (u w : ℝ) {G : ∀ k : ℕ, (Fi
       rw [indicator_of_notMem fun h : inside Y S = A => hA h.symm]
     · simp
   rw [e]
-  exact Finset.measurable_sum _ fun A _ => ((hG _).comp (sub_meas u w A)).indicator (slice_meas hS A)
+  exact Finset.measurable_sum _ fun A _ =>
+    ((hG _).comp (sub_meas u w A)).indicator (slice_meas hS A)
 
 /-! ### One side -/
 
