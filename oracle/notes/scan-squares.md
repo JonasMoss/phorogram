@@ -324,3 +324,13 @@ The nested integral takes the last observation first.
 It remains to integrate the two sides over minimum location and depth
 with the observation times fixed, identify the reconstructed law on
 continuous paths and use it in the selected-cut experiment.
+
+[FastScanJoin](../lean/Penalised/FastScanJoin.lean) constructs a
+measurable continuous path for any fixed endpoints $a,b$, minimum
+$m<\min(a,b)$ and time $0<z<T$. It has those endpoints, is everywhere
+at least $m$ and attains $m$ at $z$. For tests strictly on either side
+of $z$, `weighted_tests` multiplies its product expectation by
+$2H_z(a-m)H_{T-z}(b-m)$ and obtains twice the product of the two
+unnormalised nested integrals above. The result concerns constructed
+paths. Identification with the Wiener law still needs integration
+against the proposed mixing measure.

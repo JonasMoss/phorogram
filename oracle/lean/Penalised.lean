@@ -90,6 +90,7 @@ public import Penalised.FastScanEntrance
 public import Penalised.FastScanEarly
 public import Penalised.FastScanRefresh
 public import Penalised.FastScanFDD
+public import Penalised.FastScanJoin
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer

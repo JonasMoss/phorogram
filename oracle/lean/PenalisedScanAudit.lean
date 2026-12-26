@@ -347,3 +347,14 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.ScanFDD.fill_integral
 #print axioms OracleCount.Penalised.Extreme.Fast.ScanFDD.reduce
 #print axioms OracleCount.Penalised.Extreme.Fast.ScanFDD.finite_law
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.norm_axis
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.left
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.right
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.measurable_path
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.endpoints
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.minimum
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.observe_append
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.observe_reverse
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.before
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.after
+#print axioms OracleCount.Penalised.Extreme.Fast.ScanJoin.weighted_tests
