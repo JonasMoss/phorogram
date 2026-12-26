@@ -1,6 +1,8 @@
 # Fixed offsets in the critical histogram window
 
-Research proof draft, not independently verified or formalised. This
+Research proof draft. See the [self-audit](../reviews/critical-curve-audit.md)
+for the selection checks and the scope of the Lean lemmas.
+The full limit is neither independently verified nor formalised. This
 continues the [global reduction](critical-global.md) and the
 [order-one bracket](critical-tight.md). The main new argument is in
 Sections 3–5. A small deterministic shift of each candidate Brownian
@@ -19,7 +21,7 @@ $$
  h=(L/n)^{1/3},\quad d=1/h,\quad B_L=L+\tfrac53\log L.
 $$
 On slopes set $r(t)=(6f(t)/f'(t)^2)^{1/3}$, so the leading long-bin
-width is $hr(t)$. All integrals below are over the sloping set. Put
+width is $hr(t)$. The density integrals in (1) and the definition of $C_j$ are over the sloping set. Put
 $$
  F_r(x)=1-I_0\left(\sqrt{\frac{2r}{3\sqrt{2\pi}}e^{-x/2}}\right)^{-2},
  \qquad C_j=\frac12\int f(t)^j/r(t)\,dt ,
@@ -46,6 +48,26 @@ $a=\sqrt{1-b^2/12}-b/2$ normalises the density. Then
 $r=(3/(2b^2))^{1/3}$ everywhere. The examples $r=1,2$ give predicted
 risk ratios $1.24527,1.45420$ respectively at $x=0$. As $x$ increases
 from $-\infty$ to $+\infty$ the ratio decreases from three to one.
+
+### Checking the model for the examples
+
+For these quadratic examples $a>0$ and
+$\int_0^1 f=(a+b/2)^2+b^2/12=1$. Use the polynomial extension
+on the real line and $g=f'$. On $[0,1]$ both $f$ and $g$ have positive
+lower bounds. This supplies the density, mean and weight assumptions
+of [Model](../lean/Penalised/FastAssembly.lean), including a positive
+profile integral and bounded continuous profile. For the geometry
+bound, $\psi_\alpha\circ f$ has bounded derivative, so its variation
+on a cell of length $u$ is at most $K u$. Strong convexity on the
+density range and $g\ge 2ab$ bound the integrated Jensen gap below
+by $c u^3$ (use the double-integral formula for variance).
+For the modulus and layout the speed is constant $(4b^2)^{1/3}$.
+The remaining factors $f^\alpha,f^{2\alpha},f^{\alpha-1},g^2$
+are positive Lipschitz functions on the unit interval, so on lengths
+at most $L^{-2}$ their minimum-to-maximum ratios exceed $1-1/L$
+eventually. Use one piece, a lower layout bound at most the smaller
+of one and the speed, and upper bound the speed itself. This verifies
+the auxiliary model inputs on paper.
 
 ## 1. Extreme scan at the microscopic scale
 
@@ -290,8 +312,8 @@ $$
 $$
 At least one chosen cell is missing from the other tuple, and a
 shared core can have a coefficient discrepancy of at most
-$O(L^{-1/5})$. Thus the translated events are disjoint: each
-translated path has a different unique winning tuple.
+$O(L^{-1/5})$. The translated events are disjoint because each
+image requires its own tuple to win strictly.
 
 For each translation the ratio of the translated set's probability
 to the original set's probability is bounded below by
@@ -376,6 +398,24 @@ $2e^{-c_{\rm tol} k}\Pr(E_J)$. More explicitly the event is contained
 in $E_J$ with the revealed endpoint bounds and a deviation of one
 of the two sums of necessary tests. This inclusion avoids any claim
 of conditional independence for the selected marks themselves.
+Explicitly, let $\mathcal H$ be the revealed information,
+$A_J\subset E_J$ the event including the revealed endpoint bounds,
+and $D_J$ the union of the two test deviations. Then
+$$
+ \Pr(A_J\cap D_J)=\mathbb E[1_{A_J}\Pr(D_J\mid\mathcal H)]
+ \le 2e^{-c_{\rm tol} k}\Pr(E_J).
+$$
+This step uses the original law. Translated paths enter only in (6).
+The good event is dropped after obtaining the necessary tests. Its
+failure probability is added once outside the sum over all tuples,
+shifts and pairs. For outer probabilities, one can use a common KMT
+extension and tile-specific independent bridge copies. The finite
+union of failed tests and approximation failures is a measurable
+envelope there. For a possibly nonmeasurable set of bad samples,
+take the conditional probability of that envelope given the sample.
+It equals one on every bad sample outside a null set, since the
+pathwise implication holds for every successful coupling realisation.
+This gives the same outer bound on the sample space.
 
 Sum using (6), then over the $10k$ shifts and $O((kL^4)^2)$
 exterior pairs. This tends to zero since $k=\lceil l^2\rceil$.
