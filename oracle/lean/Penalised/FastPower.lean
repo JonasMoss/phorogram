@@ -60,20 +60,22 @@ private theorem increasing {p q : ℝ → ℝ} {l r : ℝ} (h : l < r)
   rw [le_div_iff₀ (sub_pos.mpr h), zero_mul] at this
   exact sub_nonneg.mp this
 
-private theorem signed_curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
-    (u : ℝ) (hk : ∀ y ∈ uIcc x c, k ≤ u*y^(a-1)) :
-    k*(x-c)^2 ≤ u*residual (phi a) (psi a) x c := by
-  let P := fun y => u*residual (phi a) (psi a) y c - k*(y-c)^2
-  let Q := fun y => u*(psi a y - psi a c) - 2*k*(y-c)
+theorem general_curvature {P₀ Q₀ H : ℝ → ℝ}
+    (hp₀ : ∀ y, 0 < y → HasDerivAt P₀ (Q₀ y) y)
+    (hq₀ : ∀ y, 0 < y → HasDerivAt Q₀ (2*H y) y) (hx : 0 < x) (hc : 0 < c)
+    (u : ℝ) (hk : ∀ y ∈ uIcc x c, k ≤ u*H y) :
+    k*(x-c)^2 ≤ u*residual P₀ Q₀ x c := by
+  let P := fun y => u*residual P₀ Q₀ y c - k*(y-c)^2
+  let Q := fun y => u*(Q₀ y - Q₀ c) - 2*k*(y-c)
   have hy (y) (h : y ∈ uIcc x c) : 0 < y := (lt_min hx hc).trans_le h.1
   have hp (y) (h : y ∈ uIcc x c) : HasDerivAt P (Q y) y := by
     have hi := (hasDerivAt_id' y).sub_const c
-    convert ((((phi_deriv (hy y h) a).sub_const (phi a c)).sub
-      (hi.const_mul (psi a c))).const_mul u).sub ((hi.pow 2).const_mul k) using 1
+    convert ((((hp₀ y (hy y h)).sub_const (P₀ c)).sub
+      (hi.const_mul (Q₀ c))).const_mul u).sub ((hi.pow 2).const_mul k) using 1
     · rfl
     simp [Q]; ring
-  have hq (y) (h : y ∈ uIcc x c) : HasDerivAt Q (u*(2*y^(a-1))-2*k) y := by
-    convert (((psi_deriv ha (hy y h)).sub_const (psi a c)).const_mul u).sub
+  have hq (y) (h : y ∈ uIcc x c) : HasDerivAt Q (u*(2*H y)-2*k) y := by
+    convert (((hq₀ y (hy y h)).sub_const (Q₀ c)).const_mul u).sub
       (((hasDerivAt_id' y).sub_const c).const_mul (2*k)) using 1; ring
   have mono : MonotoneOn Q (uIcc x c) := by
     intro l hl r hr hlr
@@ -95,6 +97,12 @@ private theorem signed_curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
     intro y hy
     exact neg_nonneg.mpr ((mono (Ioo_subset_Icc_self hy) (right_mem_Icc.mpr h.le) hy.2.le).trans_eq h0)
   simpa [P,residual] using h
+
+private theorem signed_curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
+    (u : ℝ) (hk : ∀ y ∈ uIcc x c, k ≤ u*y^(a-1)) :
+    k*(x-c)^2 ≤ u*residual (phi a) (psi a) x c := by
+  exact general_curvature (H := fun y => y^(a-1)) (fun _ h => phi_deriv h a)
+    (fun _ h => psi_deriv ha h) hx hc u hk
 
 theorem curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
     (hk : ∀ y ∈ uIcc x c, k ≤ y^(a-1)) :

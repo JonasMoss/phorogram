@@ -23,6 +23,7 @@ both the loss attained by the histogram and the number of bins it uses.
 [The 60-triangle risk test](notes/tessellation.md) addresses the entire low-penalty focus region in one statistical comparison.
 
 [Fast-width selection and realised loss](PENALISED-SELECTION-LEAN.md) proves the sharp probability limit at the fitting power and the ordinary bin count for KL fitting.
+[Cross-power transfer](PENALISED-FAST-TRANSFER-LEAN.md) gives the sharp realised loss at any fixed evaluation power and the ordinary bin count for every fitting power.
 
 [Uniform score expansion](PENALISED-EXPANSION-LEAN.md) proves equation (2) including the centred term and junction bins.
 [Fitted-score comparison](PENALISED-SCORE-LEAN.md) bounds the Taylor and penalty errors and isolates the centred term.

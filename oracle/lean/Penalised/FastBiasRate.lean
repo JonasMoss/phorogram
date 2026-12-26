@@ -90,9 +90,9 @@ def Modulus (f g : ℝ → ℝ) (a : ℝ) (Z : Finset ℝ) (p : ℕ) :=
     Varies (1-1/L) (Icc e.1 e.2) (fun x => f x ^ (a-1)) ∧
     Varies (1-1/L) (Ioo e.1 e.2) (fun x => g x ^ 2)
 
-private def grid (T : ℝ) := (Finset.range ⌈T⌉₊).image (fun i : ℕ => (i:ℝ)/T)
+def grid (T : ℝ) := (Finset.range ⌈T⌉₊).image (fun i : ℕ => (i:ℝ)/T)
 
-private theorem small {T : ℝ} (ht : 0 < T) {e : Cell} (he : Inside e)
+theorem small {T : ℝ} (ht : 0 < T) {e : Cell} (he : Inside e)
     (hz : ∀ z ∈ grid T, e.2 ≤ z ∨ z ≤ e.1) : e.2-e.1 ≤ 1/T := by
   by_contra! h
   let i := ⌊e.1*T⌋₊+1

@@ -61,8 +61,8 @@ probability limit with infinite loss on empty bins.
   bin then has weight one.
 
 These are probability limits. No expectation convergence follows from
-the proof. Evaluation at a different power and the unweighted count for
-nonzero fitting powers still need a transfer argument.
+the proof. The [cross-power transfer theorem](PENALISED-FAST-TRANSFER-LEAN.md)
+extends both conclusions to every fixed fitting and evaluation power.
 
 ## Assumptions in Lean
 

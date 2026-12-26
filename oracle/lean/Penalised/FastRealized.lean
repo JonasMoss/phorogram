@@ -107,13 +107,15 @@ local notation "Λ" => Fast.gap w
 local notation "scale" => countScale (Fast.gap w)
 local notation "μ" => iidLaw (densLaw f)
 
-/-- At the fitting power, the realised loss has the sharp limit. The
-probability of an empty fitted bin vanishes, including at power zero. -/
-theorem Model.realized_limit (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)
-    (hD : FittedRows f γ w b D) :
+/-- The relative-count event transfers any fixed power's population bias
+limit to realised loss once the corresponding fluctuation vanishes. -/
+theorem Model.realized_of_bias {α T : ℝ} (h : Model f g α M) (hg : 0 ≤ γ)
+    (hw : Dense w) (hD : FittedRows f α w b D)
+    (hbl : ConvergesProb μ (fun n X => Bias.scaledBias f γ (scale n) (D n X)) T)
+    (hnl : ConvergesProb μ (fun n X => fluctuation γ f X (scale n) (Λ n) (D n X)) 0) :
     Tendsto (fun n => (μ n).real {X | ¬ ∀ e ∈ D n X, 0 < sampleHeight X e.1 e.2})
       atTop (𝓝 0) ∧
-    ConvergesProb μ (fun n X => (scale n)^2 * realized γ f X (D n X)) (target M/2) := by
+    ConvergesProb μ (fun n X => (scale n)^2 * realized γ f X (D n X)) (T) := by
   have := h.dens.prob
   obtain ⟨K,hk,hp⟩ := power_modulus (γ-1)
   obtain ⟨C,B,hC,hB,hrel⟩ := hw.relative h.dens h.means h.a_pos h.A_pos
@@ -137,11 +139,10 @@ theorem Model.realized_limit (h : Model f g γ M) (hw : Dense w) (hb : Margin w 
       ht.eventually (hw.gap_top.eventually (eventually_gt_atTop 0)),
       ht.eventually (hw.scales.count_top.eventually (eventually_gt_atTop 0))]
       with z hx hfit hn hr hl hd
-    exact realized_bound h.dens h.means h.a_pos hn h.power hk hp hr.le hx hfit.valid hd hl
+    exact realized_bound h.dens h.means h.a_pos hn hg hk hp hr.le hx hfit.valid hd hl
       (scale_identity z.1 hl)
-  obtain ⟨_,_,hbl,hnl,_⟩ := h.transition hw hb hD
   rw [convergesProb_iff] at hbl hnl
-  have ht : Tendsto (fun z => B₀ z + (1+K)*N z) (probFilter μ) (𝓝 (target M/2)) := by
+  have ht : Tendsto (fun z => B₀ z + (1+K)*N z) (probFilter μ) (𝓝 (T)) := by
     have hsum := hbl.add (hnl.const_mul (1+K))
     rw [mul_zero,add_zero] at hsum
     exact hsum
@@ -150,6 +151,16 @@ theorem Model.realized_limit (h : Model f g γ M) (hw : Dense w) (hb : Margin w 
       hall.mono fun _ hz => hz.1)
   exact tendsto_of_tendsto_of_tendsto_of_le_of_le' hbl ht
     (hall.mono fun _ hz => hz.2.1) (hall.mono fun _ hz => hz.2.2)
+
+/-- At the fitting power, the realised loss has the sharp limit. The
+probability of an empty fitted bin vanishes, including at power zero. -/
+theorem Model.realized_limit (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)
+    (hD : FittedRows f γ w b D) :
+    Tendsto (fun n => (μ n).real {X | ¬ ∀ e ∈ D n X, 0 < sampleHeight X e.1 e.2})
+      atTop (𝓝 0) ∧
+    ConvergesProb μ (fun n X => (scale n)^2 * realized γ f X (D n X)) (target M/2) := by
+  obtain ⟨_,_,hbl,hnl,_⟩ := h.transition hw hb hD
+  exact h.realized_of_bias h.power hw hD hbl hnl
 
 theorem Model.l2_limit (h : Model f g 1 M) (hw : Dense w) (hb : Margin w b)
     (hD : FittedRows f 1 w b D) :
