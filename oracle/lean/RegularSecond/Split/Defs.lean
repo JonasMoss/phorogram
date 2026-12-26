@@ -24,17 +24,17 @@ def Core (N : ℕ) (G : ℝ × ℝ) := Win N G.1
 def Peak (A : Family) (R : Curve) (d : ℝ) (N : ℕ) : Prop :=
   ∃ G ∈ A, Core N G ∧ ∃ S : Finset ℕ, log S.card ≤ d * log N ∧
     ∀ F ∈ A, Core N F → (∀ m ∈ S, ¬ ((m:ℝ) ≤ 1/F.1 ∧ 1/F.1 < m+1)) →
-      R G.1 G.2 + scale N/d ≤ R F.1 F.2
+      R G.1 G.2 + LineValues.scale N/d ≤ R F.1 F.2
 
 def Broad (A : Family) (R : Curve) (d : ℝ) (N : ℕ) : Prop :=
-  ∃ l : ℝ, (∀ G ∈ A, Core N G → l - d * scale N ≤ R G.1 G.2) ∧
+  ∃ l : ℝ, (∀ G ∈ A, Core N G → l - d * LineValues.scale N ≤ R G.1 G.2) ∧
     (∃ S : Finset ℕ, (N:ℝ)^(3/4-d) ≤ S.card ∧ ∀ m ∈ S,
-      ∃ G ∈ A, Core N G ∧ (m:ℝ) ≤ 1/G.1 ∧ 1/G.1 < m+1 ∧ R G.1 G.2 ≤ l + d * scale N) ∧
+      ∃ G ∈ A, Core N G ∧ (m:ℝ) ≤ 1/G.1 ∧ 1/G.1 < m+1 ∧ R G.1 G.2 ≤ l + d * LineValues.scale N) ∧
     ∃ S : Finset ℕ, (S.card:ℝ) ≤ (N:ℝ)^(3/4+d) ∧ ∀ G ∈ A, Core N G →
-      (∀ m ∈ S, ¬ ((m:ℝ) ≤ 1/G.1 ∧ 1/G.1 < m+1)) → l + scale N/d ≤ R G.1 G.2
+      (∀ m ∈ S, ¬ ((m:ℝ) ≤ 1/G.1 ∧ 1/G.1 < m+1)) → l + LineValues.scale N/d ≤ R G.1 G.2
 
 def Gap (B : Family) (R : Curve) (d : ℝ) (N : ℕ) : Prop :=
-  ∃ G ∈ B, Core N G ∧ ∀ F ∈ integerGrids, Core N F → R G.1 G.2 + scale N/d ≤ R F.1 F.2
+  ∃ G ∈ B, Core N G ∧ ∀ F ∈ integerGrids, Core N F → R G.1 G.2 + LineValues.scale N/d ≤ R F.1 F.2
 
 def Both (rev : Bool) (B : Family) (R : Curve) (d : ℝ) (N : ℕ) : Prop :=
   Gap B R d N ∧ Peak (if rev then integerGrids else B) R d N ∧

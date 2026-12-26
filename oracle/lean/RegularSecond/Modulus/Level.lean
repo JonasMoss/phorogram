@@ -17,7 +17,7 @@ namespace OracleCount.RegularSecond.Modulus
 open LineFormula Formula
 variable {α b W q ε κ : ℝ}
 
-private theorem log_small (q : ℝ) (hk : 0 < κ) :
+theorem log_small (q : ℝ) (hk : 0 < κ) :
     ∀ᶠ b : ℝ in atTop, q * √(log b) ≤ b ^ κ := by
   have h := (isLittleO_log_rpow_atTop (show 0 < 2*κ by positivity)).bound
     (show 0 < 1 / (q^2+1) by positivity)

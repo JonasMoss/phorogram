@@ -27,11 +27,11 @@ def band (N : ℕ) (κ h : ℝ) := |1/h - N| ≤ κ * N
 def phase (z κ h : ℝ) := ∃ m : ℕ, |1/h - (m+z)| ≤ κ
 
 structure Waves (rev : Bool) (N : ℕ) (D ε κ T : ℝ) (P : Curve) : Prop where
-  top : ∀ h a, Win N h → P h a ≤ 12*D*scale N
-  high : 7*D*scale N ≤ P (1/((N:ℝ)+offset rev)) 0
-  low : ∀ h a, Win N h → T ≤ |1/h - N| → P h a ≤ 6*D*scale N
+  top : ∀ h a, Win N h → P h a ≤ 12*D*LineValues.scale N
+  high : 7*D*LineValues.scale N ≤ P (1/((N:ℝ)+offset rev)) 0
+  low : ∀ h a, Win N h → T ≤ |1/h - N| → P h a ≤ 6*D*LineValues.scale N
   cancel : ∀ h, Win N h → band N κ h → phase (offset (!rev)) κ h →
-    |P h 0 - 4*D*scale N| ≤ ε*scale N
+    |P h 0 - 4*D*LineValues.scale N| ≤ ε*LineValues.scale N
 
 def WaveLemma := ∀ (rev : Bool) (ρ τ D ε : ℝ), 0 < ρ → ρ ≤ 1/8 → 0 < τ → 0 < D → 0 < ε →
   ∃ κ > (0:ℝ), ∃ T > (0:ℝ), ∀ᶠ N : ℕ in atTop, ∃ r r' s s' : ℝ → ℝ,
