@@ -15,6 +15,8 @@ approach the uniform density, excluded from the compact classes of
 [Uniform](../lean/Uniform.lean). The obstruction in
 [NoUniform](../lean/NoUniform.lean) works even away from uniformity.
 The proofs below are on paper and await formal verification.
+[Numerical and exact checks](../sim/weak_trends_check.py) cover the linear
+projection, the onset coefficient and small instances of both grid problems.
 
 ## 1. Experiment and results
 
