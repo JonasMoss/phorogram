@@ -129,6 +129,17 @@ public import Penalised.FastScanSource
 public import Penalised.FastScanAnalytic
 public import Penalised.FastScanWinMeas
 public import Penalised.FastScanSqueeze
+public import Penalised.FastScanExchange
+public import Penalised.FastScanMeshSwap
+public import Penalised.FastScanClock
+public import Penalised.FastScanFreeze
+public import Penalised.FastScanPower
+public import Penalised.FastScanObserved
+public import Penalised.FastScanQuant
+public import Penalised.FastScanSlice
+public import Penalised.FastScanTransport
+public import Penalised.FastScanHungarian
+public import Penalised.FastScanTransfer
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
 public import Penalised.FastLossTilt

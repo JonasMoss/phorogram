@@ -113,6 +113,11 @@ and the rare scan limit with a fixed deterministic offset.
   tests allowing a near maximiser. Instantiation with the observed
   scores and control of the exceptional events remain open.
 
+* [FastScanHungarian](lean/Penalised/FastScanHungarian.lean) constructs
+  the [conditional KMT experiment](notes/rare-exterior.md#lean-implementation-of-the-local-coupling)
+  with a prescribed variance clock and a finite mesh exchange. The
+  transfer estimates and density-power expansion include twice KL.
+
 ## Resampling and empirical costs
 
 * [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves

@@ -291,3 +291,40 @@ See [§4 of the geometry draft](critical-geometry.md#4-from-the-tile-inequalitie
 for this aggregation and [the Lean tile bounds](../lean/Penalised/FastRareTile.lean)
 for the finite probability inequalities under explicit scan, shift and
 covering hypotheses.
+
+## Lean implementation of the local coupling
+
+For a fixed positive count $m$ the [coupling theorem](../lean/Penalised/FastScanHungarian.lean)
+uses the following order of construction.
+
+1. Start with a Wiener path. For a continuously differentiable weight
+   $g$, [integration by parts](../lean/Penalised/FastScanClock.lean)
+   constructs $Z$ with the path law of Wiener motion run at
+   $J(t)=\int_0^t g^2$. The proof uses independent Gaussian increments
+   of approximations and identifies the law on the entire compact interval.
+   The orientation sign can be included in $g$.
+2. When $J(\tau)=1$, the process $Z(t)-J(t)Z(\tau)$ has the required
+   bridge law. [Disintegrate](../lean/Penalised/FastScanTransport.lean)
+   the KMT sample and its count envelope given the bridge. This preserves
+   the original motion. Rational-time bounds transfer to strict-left
+   counts at every physical time, even for a non-strict clock.
+3. Add an independent path. [Exchange](../lean/Penalised/FastScanExchange.lean)
+   the bridges on a [regular mesh](../lean/Penalised/FastScanMeshSwap.lean).
+   The final cell can extend past $\tau$. We use the exchanged value at
+   $\tau$ in the linear correction and pay for its change in the error bound.
+   The mesh failure probability is at most $8(\tau+1)L^{-6}$.
+4. [Freezing](../lean/Penalised/FastScanFreeze.lean) and
+   [the transfer bounds](../lean/Penalised/FastScanTransfer.lean) give
+   pathwise errors for levels on the tile and standardised increments
+   of lengths $q$ to $L^{-6}$. The latter include a count term at most
+   $2D/(\sqrt{nhf_0}\sqrt q)$ for envelope $D$.
+   [FastScanPower](../lean/Penalised/FastScanPower.lean) and
+   [FastScanObserved](../lean/Penalised/FastScanObserved.lean) derive
+   the score tests from simultaneous count, height and coupling bounds,
+   including the cost of moving the right long's start.
+
+[FastScanSlice](../lean/Penalised/FastScanSlice.lean) and
+[FastScanQuant](../lean/Penalised/FastScanQuant.lean) give the labelled
+sample split and the conditional quantile map for a physical tile.
+The sample geometry, the simultaneous good-event estimates and the
+application to the global optimiser are separate proof obligations.
