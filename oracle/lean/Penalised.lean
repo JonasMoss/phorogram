@@ -96,6 +96,16 @@ public import Penalised.FastScanChain
 public import Penalised.FastScanArm
 public import Penalised.FastScanMix
 public import Penalised.FastScanGaussian
+public import Penalised.FastScanExtend
+public import Penalised.FastScanUnique
+public import Penalised.FastScanArgmin
+public import Penalised.FastScanRescale
+public import Penalised.FastScanRebuild
+public import Penalised.FastScanMinimum
+public import Penalised.FastScanConditional
+public import Penalised.FastScanMarkScale
+public import Penalised.FastScanMarkTail
+public import Penalised.FastScanCell
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer

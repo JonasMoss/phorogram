@@ -352,3 +352,49 @@ arbitrary nonnegative measurable terminal weight.
   physical coordinates and reverses the nesting of the integrals on
   the right. The time integral can now be split at each fixed
   observation, a null set for the time variable.
+
+## Conditional law at the minimum
+
+Let $W$ be Brownian motion started at zero on $[0,T]$, $T>0$. Let
+$M=(W(T),\min W,\operatorname{argmin} W)$. Then the following
+statements hold in Lean.
+
+* $M$ has density $2H_z(-m)H_{T-z}(b-m)$ in $(b,m,z)$ on
+  $0<z<T$, $m<\min(0,b)$ and zero elsewhere.
+* Given $M=(b,m,z)$, the path has a version obtained by adding $m$
+  to two independent radial bridges, joined at $z$. The left bridge
+  runs backwards for time $z$ to height $-m$. The right runs forwards
+  for $T-z$ to height $b-m$. The bridges are Euclidean norms of
+  three-dimensional Brownian bridges pinned to vectors on the first axis.
+
+[FastScanExtend](../lean/Penalised/FastScanExtend.lean) passes from
+finite observations to paths by the measurable embedding given by
+rational interior evaluations. [FastScanRebuild](../lean/Penalised/FastScanRebuild.lean)
+proves equality of the two path laws. At this point the reconstructed
+path is only known to reach its minimum at the sampled time.
+[FastScanUnique](../lean/Penalised/FastScanUnique.lean) rules out
+multiple minima by separating them with a rational interval. A tie
+would fix the independent, atomless Gaussian increment on this interval.
+The first and last minimising times are measurable by
+[FastScanArgmin](../lean/Penalised/FastScanArgmin.lean).
+Consequently the actual marks of the reconstructed path agree almost
+surely with the sampled marks.
+
+[ScanMinimum.disintegrate](../lean/Penalised/FastScanMinimum.lean)
+gives the integral identity for every nonnegative measurable test
+of the marks and the continuous segment. [ScanConditional.conditional](../lean/Penalised/FastScanConditional.lean)
+identifies the kernel with Mathlib's conditional distribution almost
+everywhere under the mark law.
+
+[FastScanRescale](../lean/Penalised/FastScanRescale.lean) changes the
+clock to $L(t-z)$ and multiplies heights above the minimum by $\sqrt L$.
+[FastScanCell](../lean/Penalised/FastScanCell.lean) applies this
+to a trimmed cell with an independent scan motion. Given the marks,
+its hit probability equals the bridge probability in
+[FastScanCore](../lean/Penalised/FastScanCore.lean). The marks can be
+sampled on a unit interval and rescaled by
+[FastScanMarkScale](../lean/Penalised/FastScanMarkScale.lean).
+[FastScanMarkTail](../lean/Penalised/FastScanMarkTail.lean) gives a
+$4\exp(-y^2/8)$ bound on the chance that either unit endpoint exceeds
+the minimum by more than $y\ge0$. Conditioning on empirical selection
+requires additional estimates.
