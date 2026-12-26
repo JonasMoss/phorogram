@@ -485,7 +485,6 @@ theorem certified_ticks (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
   rw [he,Rat.cast_div,Rat.cast_natCast,Rat.cast_natCast] at h
   exact ⟨hb,h⟩
 
-
 /-- The actual normalized rationals stored by `Data.search`. -/
 def Small (q : ℚ) (W : ℕ) : Prop := q.num.natAbs.size ≤ W ∧ q.den.size ≤ W
 
@@ -562,5 +561,61 @@ theorem rational_bits (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
   intro s hs
   obtain ⟨hg,_,hb⟩ := (anchored hn hp hc h4 hL b).2.2.2.2 s hs
   exact hb.stored hn (encode_eq hn hp hc hL) hg
+
+
+/-- Intervals in call order, using the rational tests of `Data.search`. -/
+def calls (D : Data n) (b : ℕ) (L : ℚ) : ℕ → ℚ → ℚ → List (ℚ × ℚ)
+  | 0, l, u => [(l,u)]
+  | k+1, l, u =>
+    let x := (l+u)/2
+    let t := ∑ i, D.width b x i
+    (l,u) :: (if (u-l)*(n:ℚ)^3 ≤ 1/Data.scale n b then []
+      else if L < t then calls D b L k x u
+      else if t+n/Data.scale n b < L then calls D b L k l x
+      else [])
+
+/-- Every decision agrees, including exact equalities in the stopping
+tests, so the two traces agree on all intervals, in order. -/
+theorem Input.calls_eq {I : Input n} {s : Frame} (hn : 0 < n) (h : Encodes I D L)
+    (b k : ℕ) (hs : s.Good n) :
+    let T := I.walk b k s
+    calls D b L k (s.l n) (s.u n) =
+      (T.prior ++ [T.out]).map (fun r => (r.l n, r.u n)) := by
+  induction k generalizing s with
+  | zero => rfl
+  | succ k ih =>
+    have hw : (∑ i, D.width b ((s.l n + s.u n)/2) i) = (I.total b s:ℚ) / scale n b :=
+      total_eq hn h b hs
+    simp only [calls,walk,short_iff hn b hs,hw,low_iff hn h b,high_iff hn h b]
+    split
+    · rfl
+    split
+    · have e := ih hs.lo
+      rw [(s.pushLo_eq n).1,(s.pushLo_eq n).2] at e
+      exact congrArg (List.cons (s.l n,s.u n)) e
+    split
+    · have e := ih hs.hi
+      rw [(s.pushHi_eq n).1,(s.pushHi_eq n).2] at e
+      exact congrArg (List.cons (s.l n,s.u n)) e
+    · rfl
+
+theorem rational_calls (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
+    (hc : ∀ i, (D.c i).den ∣ n) (h4 : ∀ i, D.c i ≤ 4) (hL : 0 ≤ L) (b : ℕ) :
+    let path := calls D b L (Run.steps n b) (1/(n:ℚ)^2) 25
+    path.length ≤ Run.steps n b + 1 ∧
+    ∀ p ∈ path, ∃ s : Frame, p = (s.l n,s.u n) ∧ Stored D b (budget n b (lengthBits L)) s := by
+  have he := Input.calls_eq hn (encode_eq hn hp hc hL) b (Run.steps n b) (Frame.start_good hn)
+  have lo : (start n).l n = 1/(n:ℚ)^2 := by simp [Frame.l,start]
+  have hi : (start n).u n = 25 := by simp [Frame.u,start]; field_simp
+  rw [lo,hi] at he
+  dsimp only
+  rw [he]
+  constructor
+  · simpa only [List.length_map,List.length_append,List.length_nil,Nat.zero_add,
+      Trace.visited,List.length_cons,Input.search] using ((encode D L).search_bound hn b).1
+  · intro p h
+    obtain ⟨s,hs,rfl⟩ := List.mem_map.mp h
+    exact ⟨s,rfl,rational_bits hn hp hc h4 hL b _
+      (by simpa [Trace.visited,Input.search,or_comm] using hs)⟩
 
 end LinearZero.Approx.Bits
