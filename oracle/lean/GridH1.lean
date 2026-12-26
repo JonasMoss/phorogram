@@ -38,7 +38,7 @@ public import GridH1.CappedSplit
 public import GridH1.CappedLift
 public import GridH1.FullCount
 public import GridH1.EqualRun
-public import GridH1.SubdivisionChain
+public import GridH1.SubdivisionUpper
 
 /-! # Bins on grids, densities in H¹[0,1]
 
@@ -95,6 +95,10 @@ on one-sided bridges.
 `subdivision_total` bounds the weighted continuations of weakly admissible
 pairs with only large-denominator ties. `subdivision_level_bound` controls
 the number of bins plus a logarithmic reward per such tie, up to the level sum.
+`pair_level_sum` sums the levels for every optimum without adjacent empty
+bins. `grid_subdivision_upper` gives a simultaneous bound of mean O(gridOrder)
+for m + b log h on all optimal chains with only large-denominator ties,
+for strictly positive H¹ densities on n^(1/3) ≤ G ≤ n².
 `RunPoints.band_swing_selection` sends sites with local swings to the run ends
 under a mean slope certificate and a bound on reversals.
 `run_interiors_probability` bounds the union of certified interior sites over

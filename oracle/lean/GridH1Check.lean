@@ -88,6 +88,10 @@ example {f : ℝ → ℝ} (hf : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x
 #print axioms min_strict
 #print axioms strict_level_bound
 #print axioms separated_mean
+#print axioms Unmergeable.occupiedPairs
+#print axioms occupied_visits
+#print axioms pair_scales
+#print axioms pair_level_sum
 #print axioms strict_visits
 #print axioms strict_scales
 #print axioms grid_min_upper_positive
@@ -197,6 +201,11 @@ example {f : ℝ → ℝ} (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x 
 #print axioms subdivisionStep_bounded
 #print axioms subdivision_chain
 #print axioms subdivision_level_bound
+#print axioms subdivisionScale_sq
+#print axioms LargeTies.occupiedPairs
+#print axioms subdivision_upper_dens
+#print axioms grid_subdivision_upper
+#check grid_subdivision_upper
 #print axioms RunSwing.contact
 #print axioms RunSwing.edge
 #print axioms swing_selection
