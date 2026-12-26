@@ -140,6 +140,16 @@ public import Penalised.FastScanSlice
 public import Penalised.FastScanTransport
 public import Penalised.FastScanHungarian
 public import Penalised.FastScanTransfer
+public import Penalised.FastScanCount
+public import Penalised.FastScanPhysical
+public import Penalised.FastScanUniform
+public import Penalised.FastScanGood
+public import Penalised.FastScanDensityClock
+public import Penalised.FastScanWindowLaw
+public import Penalised.FastScanControl
+public import Penalised.FastScanBinomial
+public import Penalised.FastScanAggregate
+public import Penalised.FastScanSampleRate
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
 public import Penalised.FastLossTilt
