@@ -150,6 +150,15 @@ public import Penalised.FastScanControl
 public import Penalised.FastScanBinomial
 public import Penalised.FastScanAggregate
 public import Penalised.FastScanSampleRate
+public import Penalised.FastScanSpeed
+public import Penalised.FastScanLongEnvelope
+public import Penalised.FastScanPooled
+public import Penalised.FastScanNumerical
+public import Penalised.FastScanDominate
+public import Penalised.FastScanCalibrate
+public import Penalised.FastScanMidpoint
+public import Penalised.FastScanScoreRate
+public import Penalised.FastScanActual
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
 public import Penalised.FastLossTilt

@@ -365,3 +365,37 @@ also checks that the slice laws sum to the original law.
 This is a local approximation. It does not establish that every global
 near maximiser has the required neighbours or that the loss comparison
 holds at the proposed deterministic price.
+
+### Uniform score approximation
+
+[ScanActual.uniform](../lean/Penalised/FastScanActual.lean) combines
+the physical sample construction with the numerical error bounds.
+Take $L=nh^3$, $w=h\exp(-L/2)L^{-1/3}$, $L\to\infty$ and
+$nw/(\log n)^3\to\infty$, along any subsequence of sample sizes tending
+to infinity. Fix positive tile length, density floor, regular anchor
+distance and derivative exponent. Assume the upper, lower and local
+derivative bounds in `ScanActual.Smooth`, including derivative
+oscillation at most $M h^\beta$ on the tile. For each fixed fitting
+power $\alpha\ge0$ and price $B_L+x$ with $x=o(L)$ there is a
+deterministic $e_n\to0$ with the following property.
+
+For each eligible tile there is a measurable event on the original
+observations of probability at most $J/L^6$. On every good label
+slice, outside this event and the coupling failure, almost surely
+the same $e_n$ bounds the two [score errors](../lean/Penalised/FastScanTest.lean)
+for **every** admissible interior cell, pair of regular anchors and
+exterior score offset. This includes the movement of the right long
+when a short bin is inserted. The score error is absolute in local
+reference units. The constants need no lower bound on the probability
+of a particular slice. See the
+[enlargement bound](../lean/Penalised/FastScanLongEnvelope.lean),
+[rate calculation](../lean/Penalised/FastScanSpeed.lean) and
+[score limit](../lean/Penalised/FastScanScoreRate.lean).
+[FastScanPooled](../lean/Penalised/FastScanPooled.lean) states the
+transfer of slice inequalities with these exceptional probabilities.
+
+[FastScanMidpoint](../lean/Penalised/FastScanMidpoint.lean)
+proves the fourth-root imbalance estimate and the local proxy variation
+from the comparison with the midpoint. The midpoint need not belong to
+the tile. Establishing the comparison for a global selection, regular
+geometry and the loss contribution still requires further work.
