@@ -60,7 +60,7 @@ Fix $\eta=\frac1{100}$ and $\mathcal W=\{m:|k|\le m_0^{3/4+\eta}\}$.
 
 **2.1. Localization.** *Let $m_1$ be the integer nearest to $m_0$. Whp $L(m)\ge L(m_1)+\gamma_n$ for all $m\notin\mathcal W$.*
 - $|k|\le m_0/2$. By P1 and (S) $M(m)-M(m_1)\ge c\frac{k^2}{m_0n}-Cn^{-5/6}$. By P2 and the chaos tail $|D_m|\le C\gamma_n$ for all these $m$ whp. For $|k|>m_0^{3/4+\eta}$ the first term is at least $cm_0^{1/2+2\eta}/n$, which is larger than any multiple of $\gamma_n$.
-- Other $m\le n^{1/3}\log n$. By P4 $M(m)\ge(1+c)M(m_1)$ and $|D_m|\le C\sqrt{m\log n}/n=o(M(m))$ whp. And $M(m_1)\asymp n^{-2/3}\gg\gamma_n$.
+- Other $m\le n^{1/3}\log n$. By P4 $M(m)\ge(1+c)M(m_1)$ and $|D_m|\le C(\sqrt{m\log n}+\log n)/n=o(M(m))$ whp. And $M(m_1)\asymp n^{-2/3}\gg\gamma_n$.
 - $n^{1/3}\log n<m\le C'n$. Group consecutive bins into $J\asymp n^{1/3}\log n$ blocks of at least $\lfloor m/J\rfloor$ and at most $2m/J$ bins. By Cauchy-Schwarz in each block $L(m)\ge m\sum_b\xi(b)^2\ge\frac J2\sum_{\rm blocks}\xi(\text{block})^2$. The mean of the right side is at least $cJ/n$, and its deviation is $O(\sqrt{J\log n}/n)$ whp as in P2 (the blocks have length $O(1/J)$). A union over the $O(n)$ values of $m$ is harmless. So $L(m)\ge cn^{-2/3}\log n$.
 - $m>C'n$. $\|\hat f_m\|^2=m\sum\hat p_i^2\ge m/n$, so $L(m)\ge(\sqrt{m/n}-\|f\|)^2\ge1$. $\square$
 
