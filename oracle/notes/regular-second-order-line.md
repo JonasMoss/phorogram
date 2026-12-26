@@ -1,6 +1,6 @@
 # Second order on $[0,1]$, $[0,\infty)$ and $\mathbb R$
 
-Status: paper proof, nothing in Lean. Two AI referees checked an earlier version, which assumed $\int|x|^\epsilon f<\infty$. Two more checked the weaker tail condition (Q3, Q4, Q6, Q7, Q9, Q10), found no error in the theorem, and their repairs are included. The endpoint $\theta=\frac14$ in Q3 comes from one of them and has been read only once since. Lean verifies the tail condition: the order $\frac14$ and its sharpness, up to constants in the gain, see [regular-second-order-lean.md](regular-second-order-lean.md). No human has refereed any of it. It extends [regular-second-order.md](regular-second-order.md), whose steps are cited as P1 to P8.
+Status: paper proof. Parts 1 and 2 of the theorem are now in Lean (`hindsight_line`, `limit_points_line`, see [regular-second-order-lean.md](regular-second-order-lean.md)), by the proof in [regular-formula-line.md](regular-formula-line.md). Two AI referees checked an earlier version, which assumed $\int|x|^\epsilon f<\infty$. Two more checked the weaker tail condition (Q3, Q4, Q6, Q7, Q9, Q10), found no error in the theorem, and their repairs are included. The endpoint $\theta=\frac14$ in Q3 comes from one of them and has been read only once since. Lean verifies the tail condition: the order $\frac14$ and its sharpness, up to constants in the gain, see [regular-second-order-lean.md](regular-second-order-lean.md). No human has refereed any of it. It extends [regular-second-order.md](regular-second-order.md), whose steps are cited as P1 to P8.
 
 ## Setting
 

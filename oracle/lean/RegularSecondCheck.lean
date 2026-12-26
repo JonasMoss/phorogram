@@ -41,6 +41,11 @@ example : ExactChoiceUnit := exact_choice_unit
 example : GapLine := gap_line
 #print axioms gap_line
 #print axioms LineGap.gap_line_integer
-#print axioms limit_points_line_of_formula
+example : FormulaLine := formula_line
+example : HindsightLine := hindsight_line
+example : LimitPointsLine := limit_points_line
+#print axioms formula_line
+#print axioms hindsight_line
+#print axioms limit_points_line
 example : ExactChoiceLine := exact_choice_line
 #print axioms exact_choice_line

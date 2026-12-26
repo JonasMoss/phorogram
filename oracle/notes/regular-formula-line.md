@@ -1,6 +1,6 @@
 # Hindsight at second order on $[0,1]$, $[0,\infty)$ and $\mathbb R$: one formula
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Nothing here is in Lean except the case $\Omega=[0,1]$ of Theorems 1 and 3 ([formula_unit](../lean/RegularSecond/Formula/Main.lean), [limit_points_unit](../lean/RegularSecond/Values/Main.lean)). It carries [regular-formula.md](regular-formula.md) over to the domains of [regular-second-order-line.md](regular-second-order-line.md) (Q1 to Q10). Section 10 lists what is cited, section 11 what is open.
+Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. **Theorems 1 and 3 and part (c) of the corollary are proved in Lean** on all three domains, for free origin, origin $0$ and the integer menu ([formula_line](../lean/RegularSecond/LineFormula/Main.lean), [hindsight_line, limit_points_line](../lean/RegularSecond/LineFormula/Hindsight.lean), and on $[0,1]$ [formula_unit](../lean/RegularSecond/Formula/Main.lean), [limit_points_unit](../lean/RegularSecond/Values/Main.lean)). Proposition 2 and Theorem 4 are on paper only. It carries [regular-formula.md](regular-formula.md) over to the domains of [regular-second-order-line.md](regular-second-order-line.md) (Q1 to Q10). Section 10 lists what is cited, section 11 what is open.
 
 ## 0. Setting and results
 
@@ -170,6 +170,12 @@ $$D^{\rm far}(\hat G)=O_p\big(n^{-7/6}+n^{-1}+\sqrt{m_0}/n\big)=O_p(\sqrt V)=o_p
 So $Z_n\ge\sqrt{\varrho_R}\sqrt{\frac43b_n}-t_n-o_p(1)\ge\Phi_n-\delta-(1-\sqrt{\varrho_R})\frac2{\sqrt3}-o_p(1)$. Let $R\to\infty$, so that $\varrho_R\to1$, and $\delta\to0$: $(\Phi_n-Z_n)^+\to0$ in probability.
 
 **Expectations.** $Z_n\ge-D(G_*)/\gamma_n-\frac1n$, and $\mathbb E(D(G_*)/\gamma_n)^2=O(1/\log m_0)$. As $\Phi_n$ is bounded, $(\Phi_n-Z_n)^+$ is bounded by a constant plus $|D(G_*)|/\gamma_n$, so it is uniformly integrable. This proves (a). Under (T) or (P), by Lemma 5 with $\epsilon=\frac12$, Lemma 1(i) and Lemma 4 with $R$ fixed, $Z_n\le C$ whp. Always $Z_n\le\inf M/\gamma_n\le C\sqrt{m_0}$, since $L\ge0$. So $Z_n^+$ is uniformly integrable as well. This proves (b). $\square$
+
+*Simplifications in the [Lean proof](../lean/RegularSecond/LineFormula/Main.lean).*
+- *Far part.* One random variable $\xi_R\ge0$ with $\mathbb E\xi_R\le\epsilon_R\gamma_n$ bounds $-D^{\rm far}$ for all grids at once. This replaces events, and gives the $L^1$ statement directly.
+- *Origins without a mesh.* In each box of side $n^{-6}$ in $(h,a)$ take one grid of the family itself. If no two observations are within $n^{-4}$, the loss of any other grid in the box is at most a little lower, by a deterministic inequality.
+- *Light bins* in $[-R,R]$, with fewer than $m_0^{1+\rho}$ expected observations, cost $O(m_0^\rho/n)$ for every sample.
+- *Free and fixed origin* are one case, since moving $a$ to $[0,h)$ changes neither loss nor risk.
 
 ## 6. Proof of Proposition 2
 

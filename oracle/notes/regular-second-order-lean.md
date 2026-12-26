@@ -16,8 +16,7 @@ All four statements are proved, with no hypothesis left and only the axioms `pro
 The statements are in [Goals](../lean/RegularSecond/Goals.lean) and [GoalsHalf](../lean/RegularSecond/GoalsHalf.lean). That the best loss is measurable is part of each. A human should read those two files and [Basic](../lean/RegularSecond/Basic.lean).
 
 **Not covered.**
-- The constants. On $[0,1]$ $\Gamma_n/\gamma_n\to1$ is proved below. $2/\sqrt3$ is not.
-- Densities on $[0,\infty)$ with $f(0)>0$. On $[0,1]$ the tail condition is empty.
+- The constants. They are proved below, also for densities on $[0,\infty)$ with $f(0)>0$.
 - $H^\sigma$ for other $\sigma$.
 
 Build and check:
@@ -70,20 +69,22 @@ Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as defini
 | `GapUnit` | best and second best loss are not closer than $\epsilon\sqrt{m_0}/(n\sqrt{\log n})$ except with probability $C\epsilon$, in $H^1$ | [`Gap`](../lean/RegularSecond/Gap/Interface.lean) | **proved**: `gap_unit` |
 | `ExactChoiceUnit` | under (S) the spline rule finds the hindsight choice with probability tending to $1$ | [`Spline`](../lean/RegularSecond/Spline/Main.lean) | **proved**: `exact_choice_unit` |
 
-**Not covered.** From [regular-formula.md](regular-formula.md): the constant $\sqrt{\frac23(3-s)}$ in $H^s$ and the example with ratio tending to $0$. From [regular-exact.md](regular-exact.md): the rates $n^{-1/7}$ and $n^{-c}$, Theorem C, Proposition D and Theorem E. The line and the half-line.
+**Not covered.** From [regular-formula.md](regular-formula.md): the constant $\sqrt{\frac23(3-s)}$ in $H^s$ and the example with ratio tending to $0$. From [regular-exact.md](regular-exact.md): the rates $n^{-1/7}$ and $n^{-c}$, Theorem C, Proposition D and Theorem E.
 
-## In progress: the line and the half-line
+## Done: the line and the half-line
 
-Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineExact](../lean/RegularSecond/GoalsLineExact.lean), as definitions, so nothing is claimed there. The paper proofs are [regular-formula-line.md](regular-formula-line.md) and [regular-exact-line.md](regular-exact-line.md).
+Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineExact](../lean/RegularSecond/GoalsLineExact.lean), as definitions, so nothing is claimed there. All are proved with no hypothesis left and only the standard axioms. A human should read those two files. The paper proofs are [regular-formula-line.md](regular-formula-line.md) and [regular-exact-line.md](regular-exact-line.md).
 
 | Goal | Content, on $\mathbb R$ (fixed and free origin) and $[0,\infty)$ | Folder | Status |
 |---|---|---|---|
-| `FormulaLine` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ with a log-moment of order $\frac14$. The lower bound needs none | `LineFormula` | open |
-| `HindsightLine` | under (S) the ratio tends to $1$ | `LineFormula` | open |
-| `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ and fill it for some densities | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | proved from `FormulaLine`: `limit_points_line_of_formula` |
+| `FormulaLine` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ with a log-moment of order $\frac14$. The lower bound and the integer menu need none | [`LineFormula`](../lean/RegularSecond/LineFormula/Main.lean) | **proved**: `formula_line` |
+| `HindsightLine` | under (S) the ratio tends to $1$ | [`LineFormula`](../lean/RegularSecond/LineFormula/Hindsight.lean) | **proved**: `hindsight_line` |
+| `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ and fill it for some densities | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | **proved**: `limit_points_line` |
 | `GapLine` | near ties are neighbours, no tail condition | [`LineGap`](../lean/RegularSecond/LineGap/Main.lean) | **proved**: `gap_line` |
 | `ExactChoiceLine` | under (S) the spline rule finds the hindsight choice among integers $1/h$ | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
 
+**Not covered.** From [regular-formula-line.md](regular-formula-line.md): Proposition 2 (no tail condition) and Theorem 4 (menus against all grids). From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Propositions 3 and 5, and Theorem 4 (the rule over all grids).
+
 ## Also open
 
-The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. The constant on $\mathbb R$ and $[0,\infty)$, $2/\sqrt3$ in $H^1$, and the rules listed above are on paper only.
+The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. The parts listed under "Not covered" are on paper only.

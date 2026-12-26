@@ -16,7 +16,7 @@ Proved for every density with `LineH1 Ω f f'`, every Ω in `lineDomains`, every
   `LineH1.level_window`: the size of the level counts and of $\Phi_n$.
 * `LineH1.count_tendsto`, `LineH1.count_cube`, `LineH1.scale_small`, `LineH1.scale_facts`.
 
-`GainValue` is the statement that is still to come. -/
+`GainValue` follows from `formula_line` by `gainValue_of_formula`. -/
 
 open MeasureTheory Set Filter Real
 open scoped Topology BigOperators
