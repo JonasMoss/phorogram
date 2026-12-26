@@ -399,5 +399,8 @@ proves the fourth-root imbalance estimate and the local proxy variation
 from the comparison with the midpoint. The midpoint need not belong to
 the tile. [ShapeSpacing.uniform](../PENALISED-SHAPE-LEAN.md#long-spacings-on-a-slope)
 proves the fixed-tolerance spacing estimate and isolation for the
-empirical fit. The exterior comparison and loss contribution still
-require further work.
+empirical fit. [ShapeCore](../PENALISED-SHAPE-LEAN.md#from-a-selected-cut-to-a-scan)
+connects empirical midpoint replacement to the proxy variation,
+bounds failures of local optimality and gives the two scan implications
+for a selected interface. Applying the shifts to the competing exterior
+partitions and deriving the expected loss contribution remain open.
