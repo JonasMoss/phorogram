@@ -92,11 +92,10 @@ theorem kinkedAt_of_steep {g : ℝ → ℝ} {x ε Λ : ℝ} (hε : 0 < ε) (hε1
     · nlinarith [hp.1, mul_nonneg hε.le (by linarith : 0 ≤ 1 - (p - l))]
   linarith
 
-/-- **A strictly monotone density is steep somewhere in each interval.** -/
-theorem exists_steep (h : Smooth2 f f' f'') (hm : Monotonic f) (hl : 0 ≤ l) (hlr : l < r)
-    (hr : r ≤ 1) : ∃ u v κ Λ : ℝ, l ≤ u ∧ u < v ∧ v ≤ r ∧ 0 < κ ∧ 1 ≤ Λ ∧
+/-- Near a place with `f' ≠ 0` there is a steep interval. -/
+theorem exists_steep_near {x : ℝ} (h : Smooth2 f f' f'') (hl : 0 ≤ l) (hx : x ∈ Ioo l r)
+    (hr : r ≤ 1) (h0 : f' x ≠ 0) : ∃ u v κ Λ : ℝ, l ≤ u ∧ u < v ∧ v ≤ r ∧ 0 < κ ∧ 1 ≤ Λ ∧
       KinkedAt f κ Λ (Icc u v) := by
-  obtain ⟨x, hx, h0⟩ := exists_deriv_ne h hm hl hlr hr
   have hI : Icc (0 : ℝ) 1 ∈ 𝓝 x := Icc_mem_nhds (hl.trans_lt hx.1) (hx.2.trans_le hr)
   have hc : ContinuousAt f' x := h.cont_deriv.continuousAt hI
   have hD : 0 < |f' x| := abs_pos.2 h0
@@ -119,6 +118,13 @@ theorem exists_steep (h : Smooth2 f f' f'') (hm : Monotonic f) (hl : 0 ≤ l) (h
   · refine .inl (upOn_of_deriv (by linarith) (by linarith) h.one h.cont_deriv hD fun t ht => ?_)
     have := (h2 ht).1
     rw [abs_of_pos h3] at this ⊢; exact this
+
+/-- **A strictly monotone density is steep somewhere in each interval.** -/
+theorem exists_steep (h : Smooth2 f f' f'') (hm : Monotonic f) (hl : 0 ≤ l) (hlr : l < r)
+    (hr : r ≤ 1) : ∃ u v κ Λ : ℝ, l ≤ u ∧ u < v ∧ v ≤ r ∧ 0 < κ ∧ 1 ≤ Λ ∧
+      KinkedAt f κ Λ (Icc u v) := by
+  obtain ⟨x, hx, h0⟩ := exists_deriv_ne h hm hl hlr hr
+  exact exists_steep_near h hl hx hr h0
 
 /-! ### The law -/
 

@@ -1,6 +1,6 @@
 # The bin count of a pilot on every grid
 
-**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human, not in Lean. The repairs are in the text and were not reread. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
+**Status.** Refereed by two independent agents ([report](../reviews/grid-pilots-referee.md)), not read by a human. The repairs are in the text and were not reread. **Theorem 1 is proved in Lean**, in [GridPilot](../lean/GridPilot.lean), except for the remark on cell averages. **Corollary 3 is proved in Lean**, in [KernelSlope](../lean/KernelSlope.lean), and for cross-validation in [PilotCv](../lean/PilotCv.lean). **Theorem 2(b) is proved in Lean**, in [PilotFine](../lean/PilotFine.lean). **Theorem 2(a) is proved in Lean** for $f>0$ on $[0,1]$, in [PilotLower](../lean/PilotLower.lean), in a weaker form: for each $\delta$ there is a $c$ such that the bound fails with probability at most $\delta$ for large $n$. One $c$ with probability tending to one, and densities with zeros, are on paper only. Theorem 1 is short and self-contained given Theorem B of [grid-general.md](grid-general.md). Theorem 2 modifies the proof of Theorem 2 in [grid-law.md](grid-law.md), and only what changes is written. Section 5 is open.
 GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 
 **Question.** On a grid of $G$ cells, $n^{1/3}\lesssim G\le C_0n^{3/4}$, the oracle uses about $n^{4/15}G^{1/5}$ bins if $\inf f>0$. Does the fit to a pilot, made from the same sample, use as many? Is the ratio of the two counts close to one on every grid?
@@ -9,11 +9,11 @@ GL = grid-law.md, GG = grid-general.md, A = [attainment.md](attainment.md).
 
 | Grid | Pilot against oracle | Needs | Status |
 |---|---|---|---|
-| $G\asymp T$ | the same cuts up to $o(m_f)$, ratio $\to1$ | $f>0$ a.e. | Theorem 1(a) |
-| $1\ll G\ll T$ | the same | $f'\ne0$ a.e., false otherwise | Theorem 1(b) |
-| $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2 |
-| the same | ratio $\to1$ | | open, section 5 |
-| $n^{3/4}\ll G\le Cn^2$ | order and ratio | | open |
+| $G\asymp T$ | the same cuts up to $o(m_f)$, ratio $\to1$ | $f>0$ a.e. | Theorem 1(a), Lean |
+| $1\ll G\ll T$ | the same | $f'\ne0$ a.e., false otherwise | Theorem 1(b), Lean |
+| $T\ll G\le C_0n^{3/4}$ | the same order $n^{4/15}G^{1/5}$ | $\inf f>0$, condition (S) | Theorem 2, Lean |
+| the same | ratio $\to1$ | $G\le n^{1/3+c_0}$, $f\in C^1$, $\inf f,\inf\lvert f'\rvert>0$, slope error below a power of $T/G$ | [ratio-one.md](ratio-one.md), Theorem 1. Open otherwise |
+| $n^{3/4}\ll G\le Cn^2$ | least count at most $Cn^{4/15}G^{1/5}$ in mean | $f$ Lipschitz, $\inf f>0$ | [normal-grid-count.md](normal-grid-count.md), Corollary 3. Lower bound and ratio open |
 | $G\gg n^2$ | ratio $\to1$, both $\sim\kappa I(f)n^{2/3}$ | see A | A, section 8 (a sketch) |
 
 Of the pilot Theorem 1 needs only a consistent slope. How it uses the sample does not matter.
@@ -66,6 +66,10 @@ This proves the first claim of (a). The number of bins is one plus the number of
 
 *(c)* By compactness (a) is uniform over $T/K\le G\le KT$ for each $K$: otherwise pass to a subsequence along which $G/T$ converges. Then let $K$ grow slowly with $n$. $\square$
 
+**The Lean proof.** Check with `lake build GridPilot` and `lake env lean oracle/lean/GridPilotCheck.lean`. Only the three standard axioms are used. `pilot_critical` and `pilot_critical_limit` are (a), `pilot_coarse` is (b), `pilot_uniform` is (c), and `slopeConsistent_of_integral` says that $\int|g'-f'|\to0$ in probability is enough. The pilot is continuous on $[0,1]$. It need not be measurable in the sample.
+The proof is simpler than the one above in one place. *No maximal inequality is needed.* The bins of one fit are disjoint, so the bins with $\operatorname{Var}_I(e)>|I|/k$ have total length at most $kV_n$. Likewise at most $2k^2V_nG$ grid points have a window of $k$ cells on each side on which $e$ varies by more than $h/k$. This count holds for every sample and every fit. It gives more than the theorem says: for each $\epsilon$ there is $\eta>0$ such that, with probability at least $1-\epsilon$ for large $n$, *all* continuous $g$ with $\operatorname{Var}(g-f)\le\eta$ have the same cuts up to $\epsilon G$ of them (`cuts_same`).
+Part (b) does not need $f>0$ as a condition: at a zero inside the interval $f'=0$ if it exists, so $f'\ne0$ almost everywhere implies it.
+
 **Flat pieces when $G\ll T$.** In (b) $f'\ne0$ cannot be dropped. Let $f$ be constant on $[0,\frac12]$ with positive slope after, and take the reflected kernel pilot with $nb^3\to\infty$ and $b\ll1/G$. On the flat part $\Delta_f=0$. The cell means of the pilot follow those of the sample, so $\Delta_e\approx\delta$ and the brace in (1) is about $+\delta^2$. For the oracle it is $-\delta^2$.
 **The pilot takes the noise of the cells for structure and cuts, the oracle does not.** At $G=n^{1/5}$, $nb^3=\log n$ the ratio of the counts rises from about 1.5 at $n=10^6$ to 1.9 at $n=10^{14}$ ([script](../sim/grid_pilot/flat.py), [output](../sim/grid_pilot/flat.txt)). At $G\asymp T$ this does not happen, because there $\delta$ is of order $h$ and $\Delta_e=o(h)$.
 
@@ -90,6 +94,23 @@ So $m_g\asymp m_f$ when $\inf f>0$. With $G\asymp n^{5/12}$ both have order $n^{
 Let $\xi=g_b'-\mathbb Eg_b'$ and let $\nu_n$ be the supremum of $|\xi|$ over $b\in[b_1,b_2]$. (Cross-validation leaves the range with probability tending to zero. There put $\nu_n=|e'|$.) On an interval of length $\ell$, $\sup\xi^2\le\frac2\ell\int\xi^2+2\ell\int\xi'^2$. With $\mathbb E\int\xi^2\le C_f/(nb^3)$ and $\mathbb E\int\xi'^2\le C_f/(nb^5)$,
 $$\mathbb E\,\ell\sum_j\sup_j\xi^2\le\frac{C_f}{nb^3}\bigl(1+(nb^3)^{-2/3}\bigr).$$
 The derivatives in $\log b$ obey the same bounds. So the supremum over $b\in[b',2b']$ does too, and the sum over dyadic $b'\ge b_1$ is at most $C_f/(nb_1^3)$. $\square$
+
+**In Lean.** Check with `lake build KernelSlope` and `lake env lean oracle/lean/KernelSlopeCheck.lean`. `kernel_condS_data` is (S) for a bandwidth chosen from the sample in $[b_1,b_2]$, `kernel_tight` the case $nb^3\ge c$. With Theorem 1 it gives `kernel_cuts`: on a grid $G/T\to\lambda$, with probability tending to one, the kernel pilots with *all* $b\in[b_1,b_2]$ at once have the oracle's cuts up to $\epsilon m_f$, and its count up to a factor $1\pm\epsilon$.
+
+**Cross-validation in Lean.** Check with `lake build PilotCv` and `lake env lean oracle/lean/PilotCvCheck.lean`. The bandwidth minimizes the least squares criterion over $2^{-j}$, $0\le j\le\log_2n$, and the results hold for all minimizers at once. `cv_range`: for $f$ not uniform they stay in a range $[b_1,b_2]$ as above with probability tending to one. `cv_cuts`: so the pilot, with nothing left to choose, has the cuts and the count of the oracle on grids $G/T\to\lambda$, for $f>0$ almost everywhere and not uniform. `cv_upper`: the upper bound of Theorem 2(b), for $f>0$ on $[0,1]$.
+* Second moments and Markov's inequality are enough for this. The higher moment inequalities in the proof of Proposition 5(b) are needed only for its rate $O(n^{-D})$, which is not in Lean.
+* The uniform density has no such $b_2$, but its slope has no bias at any $b$. So (S) holds for it too (`cv_condS`).
+
+**Theorem 2(b) in Lean.** Check with `lake build PilotFine` and `lake env lean oracle/lean/PilotFineCheck.lean`. `pilot_upper_probability` is (b), `kernel_upper` is the case of kernel pilots with $b\to0$, $nb^3\ge c>0$, and `pilot_vs_oracle` says $m_g\le Cm_f$ for all minimizers of both.
+* *The pilot need not be close to $f$.* It is enough that $\|r_n\|_2=O(1)$ and that the $\bar\nu_j$ have bounded mean square. So on these grids a pilot can only have too many bins, by more than a constant factor, if its slope is too large.
+* $G\ge T$ is enough for the upper bound, $G\gg T$ is not needed.
+* The bound holds in mean, with one random variable for all pilots with given $r$ and bound on the mean square of the $\bar\nu_j$ (`pilot_upper_all`).
+* The union over profiles is needed only for the number of chains. In step 2 one Hölder bound covers all sets of blocks of a given share, so there is no sum over $\kappa$.
+
+**Theorem 2(a) in Lean.** Check with `lake build PilotLower` and `lake env lean oracle/lean/PilotLowerCheck.lean`. Let $f\in H^1[0,1]$ be positive on $[0,1]$ and not uniform. `condS_order`: for each $\delta>0$ there are $c,C>0$ such that for large $n$ and every $G$ with $T\le G\le En^{3/4}$ the counts of all best fits to the pilot lie between $c\,n^{4/15}G^{1/5}$ and $C\,n^{4/15}G^{1/5}$, up to probability $\delta$. `condS_vs_oracle`: so $m_g$ and $m_f$ are within a constant factor. `cv_both`: this holds for the kernel pilot with a cross-validated bandwidth.
+* $G\ge T$ is enough. For $G\le DT$ the bound follows from Theorem 1(c).
+* The proof is not the one in 4.2. It adapts the Lean proof for the oracle and does not use the Brownian limit or the ground state argument. So those steps of 4.2 are not verified.
+* The loss of the pilot's fit against $f$ need not be $O(T)$ in total. Let $e'=-f'$ on an interval of length $w_n\to0$ on which $f'\approx a\ne0$. There the pilot is constant and the loss is about $na^2w_n^3/12$. This agrees with (S) and can be much larger than $n^{4/15}G^{1/5}$. So the loss is counted only near the blocks that are used.
 
 ## 4. Proof of Theorem 2
 
@@ -161,6 +182,8 @@ $$\sum_ik_i\le\sum_{k\ge1}\min\{\eta J,2(v_{2^{k-1}}-1)_+\}\le o(J)+C\eta\log(K_
 **Conjecture.** Let $\inf f>0$. Under (S) $m_g/m_f\to1$ for every sequence $G\gg T$, perhaps uniformly.
 
 *What supports it.* Theorem 1, the limit at $G\gg n^2$, the remark in section 2, and the numbers below.
+
+*Correction.* $e$ below is infinite, only differences have a meaning, and item 2 can be replaced by a condition on the oracle alone. See [ratio-one.md](ratio-one.md), section 2 and Theorem 3.
 
 *What is missing.* In units where a block has length one, the window is $w=(G/T)^{-2/5}$, $J=Tw^{-1/2}$, and one decision about a knot is worth about $w^3$. Let $E^q(\beta)$ be the least value of $nL_q+\beta w^3m$, for $q=f,g$. Suppose
 1. for $q=f$ and for $q=g$, $\{E^q(\beta)-E^q(0)\}/(Jw^3)\to e(\beta)-e(0)$ for small $\beta$ of both signs, with the same $e$,

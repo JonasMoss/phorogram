@@ -1,6 +1,6 @@
 # Regular histograms at second order: the cleanest statements
 
-Status: both conjectures and the first question now have proofs, [here](regular-formula.md) (in Lean on $[0,1]$) and [here](regular-exact.md) (in Lean on $[0,1]$, without a rate). Both also hold on the line and half-line, [formula](regular-formula-line.md) and [exact choice](regular-exact-line.md), and are in Lean there. Sections 3 and 4 are open. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
+Status: both conjectures and the first question now have proofs, [here](regular-formula.md) (in Lean on $[0,1]$) and [here](regular-exact.md) (in Lean on $[0,1]$, without a rate). Both also hold on the line and half-line, [formula](regular-formula-line.md) and [exact choice](regular-exact-line.md), and are in Lean there. Section 3 is open. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
 
 ## 1. One formula for all of $H^1$
 
@@ -43,4 +43,4 @@ For a rule with share $\rho<1$ the probability tends to $0$. For the spline rule
 
 ## 4. Beyond $[0,1]$
 
-Not proved. The same statements should hold on $[0,\infty)$ and $\mathbb R$ under (T$_{1/4}$) for expectations. For the choice $\hat m$, on a menu, no tail condition should be needed.
+Proved since: [formula](regular-formula-line.md) and [exact choice](regular-exact-line.md), both in Lean. On the integer menu the leave-one-out rule needs no tail condition, and the plain rule has a weak one.

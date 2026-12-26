@@ -87,7 +87,6 @@ Standard errors are at most $0.02$. All values are above $0.664$ and most still 
 | $n$ | 20 | 50 | 100 | 250 | 1000 | 4096 |
 |---|---|---|---|---|---|---|
 | Kernel, cross-validated | 2.57 | 2.41 | 2.13 | 2.06 | 1.65 | 1.41 |
-| Kernel, Sheather–Jones | 2.15 | 1.95 | 1.73 | 1.87 | 1.81 | 1.44 |
 | **Taut string** | 7.10 | 4.65 | 3.44 | 4.06 | 3.49 | 3.08 |
 | Freedman–Diaconis | 2.96 | 2.97 | 2.90 | 3.79 | 3.84 | 3.63 |
 | Birgé–Rozenholc | 2.68 | 3.47 | 3.48 | 4.92 | 4.81 | 4.44 |
@@ -95,7 +94,7 @@ Standard errors are at most $0.02$. All values are above $0.664$ and most still 
 
 * The factor for the taut string is close to $3$ for large $n$. The fit to a kernel estimate with cross-validated width has a smaller mean loss for at least eight of the ten densities at every $n$, and for nine from $n=250$ on.
 * The exception is the density with tails $|x|^{-3/2}$. There the taut string beats even the oracle on the grid, whose bins far out are fixed. This is a weakness of the grid in our program.
-* The taut string is stable: its ratio is never above $6.0$ for $n\ge1000$. The Sheather–Jones width fails for heavy tails.
+* The taut string is stable: its ratio is never above $6.0$ for $n\ge1000$.
 * For small $n$ it is poor.
 
 ## 4. Questions

@@ -8,8 +8,8 @@ public import Rigid.RigidityProfile
 
 Let `C` be the largest distance of the two curves of counts. Minimality and the estimate of
 `RigidityCore` show that the distance is at most `C / 2` at all knots. Between knots the distance is
-affine, so `C = 0`. A knot of one list inside a bin of the other would then contradict strict
-monotonicity.
+affine, so `C = 0` (`curves_agree`). If `f` is strictly monotone, a knot of one list cannot lie
+inside a bin of the other (`rigidity`).
 -/
 
 open MeasureTheory Set Filter
@@ -19,7 +19,7 @@ noncomputable section
 namespace Rigid
 open FreeCuts
 
-variable {n : ℕ} {f f' : ℝ → ℝ} {A : Set Knot} {p q l z r : Knot} {v w w₁ w₂ : List Knot}
+variable {n : ℕ} {f f' f'' : ℝ → ℝ} {A : Set Knot} {p q l z r : Knot} {v w w₁ w₂ : List Knot}
   {C I m : ℝ}
 
 /-- The heights of a best list vary by at most `4 ∫ |f'|`. -/
@@ -184,12 +184,21 @@ theorem IsSeg.pairwise {s : List Knot} (h : IsSeg A p q s) : s.Pairwise fun p q 
     List.isChain_iff_pairwise.1 ((List.isChain_map _).2 (h.chain.imp fun _ _ h => h.1))
   exact List.pairwise_map.1 this
 
-/-- **Rigidity.** -/
-theorem rigidity : Rigidity := by
-  refine ⟨1 / 1000, by norm_num, ?_⟩
-  intro f f' f'' n A p q s s' m e hn hpq hm he hd1 hd2 hc2 hmono hfm hint hA hs hs' hst hst' hh hh'
-  obtain ⟨w₁, rfl⟩ := hs.1.form hpq
-  obtain ⟨w₂, rfl⟩ := hs'.1.form hpq
+/-- **Rigidity of the curves.** Two best lists between the same ends, without force at the inner
+knots and with high bins, have the same curve of counts, if `f` and `f'` vary little. Here `f` need
+not be monotone. The lists can still differ by knots between bins of equal height. -/
+theorem curves_agree {e : ℝ} (hn : 0 < n) (hpq : p.1 < q.1) (hm : 0 < m)
+    (he : e = p.1 ∨ e = q.1)
+    (hd1 : ∀ x ∈ Icc p.1 q.1, HasDerivWithinAt f (f' x) (Icc p.1 q.1) x)
+    (hd2 : ∀ x ∈ Icc p.1 q.1, HasDerivWithinAt f' (f'' x) (Icc p.1 q.1) x)
+    (hc2 : ContinuousOn f'' (Icc p.1 q.1))
+    (hint : ∫ x in p.1..q.1, (|f' x| + abs (∫ t in e..x, |f'' t|)) ≤ 1 / 1000 * m)
+    (hA : ∀ y ∈ A, ∀ z ∈ A, y.1 < z.1 → y.2 ≤ z.2)
+    (hs : IsBest f n A p q (p :: (w₁ ++ [q]))) (hs' : IsBest f n A p q (p :: (w₂ ++ [q])))
+    (hst : Stationary f n (p :: (w₁ ++ [q]))) (hst' : Stationary f n (p :: (w₂ ++ [q])))
+    (hh : HighBins n (m / 2) (p :: (w₁ ++ [q]))) (hh' : HighBins n (m / 2) (p :: (w₂ ++ [q]))) :
+    (∀ t ∈ Icc p.1 q.1, cum n q p w₁ t = cum n q p w₂ t) ∧
+      ∀ t ∈ Icc p.1 q.1, gap f n q p w₁ t = gap f n q p w₂ t := by
   have o₁ := hs.1.ord
   have o₂ := hs'.1.ord
   have hf : ContinuousOn f (Icc p.1 q.1) := fun x hx => (hd1 x hx).continuousWithinAt
@@ -249,16 +258,28 @@ theorem rigidity : Rigidity := by
     exact knot_close hn hA hs' hs.1 hf hm hI' I0 C0 hK
       (fun x hx => (P₂.near x hx).trans (by linarith)) R₂ hz
   have C1 : C = 0 := by have : C ≤ C / 2 := all_close o₁ o₂ k₁ k₂ hx₀; linarith
-  -- so the curves and the knots agree
+  -- so the curves agree
   have hD : ∀ t ∈ Icc p.1 q.1, cum n q p w₁ t = cum n q p w₂ t := fun t ht =>
     sub_eq_zero.1 (abs_nonpos_iff.1 (C1 ▸ hC t ht))
   have hG : ∀ t ∈ Icc p.1 q.1, gap f n q p w₁ t = gap f n q p w₂ t := fun t ht => by
     have := R₁ t ht
     rw [C1, hD t ht, zero_mul, mul_zero] at this
     linarith [abs_nonpos_iff.1 this]
+  exact ⟨hD, hG⟩
+
+/-- **Rigidity.** If `f` is strictly monotone, the knots agree too. -/
+theorem rigidity : Rigidity := by
+  refine ⟨1 / 1000, by norm_num, ?_⟩
+  intro f f' f'' n A p q s s' m e hn hpq hm he hd1 hd2 hc2 hmono _ hint hA hs hs' hst hst' hh hh'
+  obtain ⟨w₁, rfl⟩ := hs.1.form hpq
+  obtain ⟨w₂, rfl⟩ := hs'.1.form hpq
+  obtain ⟨hD, hG⟩ := curves_agree hn hpq hm he hd1 hd2 hc2 hint hA hs hs' hst hst' hh hh'
+  have hf : ContinuousOn f (Icc p.1 q.1) := fun x hx => (hd1 x hx).continuousWithinAt
   exact eq_of_mem_iff hs.1.pairwise hs'.1.pairwise fun z =>
-    ⟨knot_shared hn o₂ o₁ hf hmono (fun l r v hb => (half_pos hm).trans_le (b₂ l r v hb))
+    ⟨knot_shared hn hs'.1.ord hs.1.ord hf hmono
+      (fun l r v ⟨u, hu⟩ => (half_pos hm).trans_le (hh' u l r v hu))
       (fun t ht => (hD t ht).symm) fun t ht => (hG t ht).symm,
-    knot_shared hn o₁ o₂ hf hmono (fun l r v hb => (half_pos hm).trans_le (b₁ l r v hb)) hD hG⟩
+    knot_shared hn hs.1.ord hs'.1.ord hf hmono
+      (fun l r v ⟨u, hu⟩ => (half_pos hm).trans_le (hh u l r v hu)) hD hG⟩
 
 end Rigid

@@ -262,7 +262,7 @@ By Theorem 1 every $\sqrt{4a/3}$ with $a\in(0,1)$ rational is a limit point of $
 
 ## 8. The line and the half-line
 
-Not proved here. This is what would have to change. Q1 to Q6 refer to [regular-second-order-line.md](regular-second-order-line.md).
+Done in [regular-formula-line.md](regular-formula-line.md), and in Lean. This was the plan. Q1 to Q6 refer to [regular-second-order-line.md](regular-second-order-line.md).
 - *Definition.* The width $h$ is continuous, so $N_n(t)$ must be replaced by a covering number: the least number of unit intervals that cover $\{1/h:M(G)\le\inf M+t\gamma_n\text{ for some origin}\}$. By Q5 the noise has correlation length of order one in $1/h$ and in the origin, and the origin lives on a circle. So this is the right count up to constant factors, which vanish in the logarithm.
 - *Lower bound.* Section 3 applies to the noise in a fixed $[-R,R]$, and the part outside is at most $\epsilon_R\gamma_n$ by Q2. One takes one grid in every $T_n$-th covering interval. No tail condition is needed in probability.
 - *Upper bound.* One needs the passage from a cover of each level set to all its grids (Q6, cover points chosen inside the level set) and the uniform bound for the far bins (Q3). The latter needs $\int(\log^+|x|)^{1/4}f<\infty$. Localization and expectations are Q4.

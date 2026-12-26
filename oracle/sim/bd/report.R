@@ -27,14 +27,6 @@ print(subset(res,ratio<1 & method!="oracle"),digits=3)
 print(with(subset(res,method=="oracle"),tapply(1/ratio,list(id,n),mean)),digits=3)
 print(with(subset(res,method=="SJ"),tapply(MISE,list(id,n),mean)),digits=4)
 stopifnot(all(res$reps==reps))
-tab <- with(res,tapply(ratio,list(method,n),median))
-bs <- intToUtf8(92)
-rows <- vapply(colnames(tab),function(key){
- vals <- c(median(1/subset(res,method=="oracle" & res$n==as.numeric(key))$ratio),
-           tab[c("FD","Wand","BR","RMG"),key])
- paste0(paste(c(key,sprintf("%.2f",vals)),collapse=" & ")," ",bs,bs)
-},"")
-writeLines(c(rows,paste0(bs,"bottomrule")),if(small)"note/small-table.tex" else "note/table.tex")
 # Inspect the density-specific results behind the medians.
 mat <- with(res,tapply(MISE,list(id,n,method),mean))
 J <- length(sizes)

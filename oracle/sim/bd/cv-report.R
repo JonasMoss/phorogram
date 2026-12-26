@@ -1,9 +1,11 @@
 # Combine the output of cv.R and compare with the other methods.
 # Rscript sim/bd/cv-report.R [--final]   (--final checks completeness and writes files)
 f <- list.files("../.lake/bd-cv","[.]csv$",full.names=TRUE)
-cv <- do.call(rbind,lapply(f,read.csv)); final <- "--final" %in% commandArgs(TRUE)
+# Without that output use the stored combination, which cv.R has already checked.
+stored <- !length(f); final <- "--final" %in% commandArgs(TRUE)
+cv <- if(stored) read.csv(gzfile("sim/bd/cv-runs.csv.gz")) else do.call(rbind,lapply(f,read.csv))
 runs <- rbind(read.csv("sim/bd/small-runs.csv"),read.csv("sim/bd/runs.csv"))
-stopifnot(!anyDuplicated(cv$seed),max(abs(cv$err_oracle))<1e-12,sum(abs(cv$err_SJ)>1e-12)<=1,max(abs(cv$err_SJ))<1e-5)
+stopifnot(!anyDuplicated(cv$seed)); if(!stored) stopifnot(max(abs(cv$err_oracle))<1e-12,sum(abs(cv$err_SJ)>1e-12)<=1,max(abs(cv$err_SJ))<1e-5)
 d <- merge(runs,cv,by=c("id","n","rep","seed"))
 labels <- c("4"="Laplace","5"="Logistic","6"="Cauchy","7"="Gumbel","10"="Symmetric Pareto","11"="Normal",
             "21"="Marronite","22"="Skewed bimodal","23"="Claw","24"="Smooth comb")
@@ -26,21 +28,11 @@ med <- do.call(rbind,lapply(split(res,res$n),function(g) data.frame(n=g$n[1],CV_
 print(med,digits=3,row.names=FALSE)
 if(final){
   stopifnot(nrow(d)==nrow(runs))
-  write.csv(cv[order(cv$id,cv$n,cv$rep),c("id","n","rep","seed","CV","bw_cv","bins_cv","CV2","bw_cv2")],gzfile("sim/bd/cv-runs.csv.gz"),row.names=FALSE)
+  if(!stored) write.csv(cv[order(cv$id,cv$n,cv$rep),c("id","n","rep","seed","CV","bw_cv","bins_cv","CV2","bw_cv2")],gzfile("sim/bd/cv-runs.csv.gz"),row.names=FALSE)
   write.csv(res,"sim/bd/cv-summary.csv",row.names=FALSE)
-  # Bootstrap whole trials within each setting, as in uncertainty.R.
-  set.seed(20261222); B <- 1000
-  boot <- function(g){ v <- as.matrix(g[c("CV","SJ","oracle")]); r <- nrow(v)
-    m <- crossprod(replicate(B,tabulate(sample.int(r,r,TRUE),nbins=r)),v)
-    cbind(m[,1]/m[,3],m[,2]/m[,3],m[,1]/m[,2]) }
-  se <- t(sapply(split(d,d$n),function(e) apply(apply(simplify2array(lapply(split(e,e$id),boot)),c(1,2),median),2,sd)))
-  cell <- function(x,s) sprintf(ifelse(s<.005,"%.2f\\,(%.3f)","%.2f\\,(%.2f)"),x,s)
   end <- " \\\\"
-  writeLines(c(paste0(med$n," & ",cell(med$CV_oracle,se[,1])," & ",cell(med$SJ_oracle,se[,2])," & ",cell(med$CV_SJ,se[,3])," & ",med$CV_better_than_SJ,end),"\\bottomrule"),"note/cv-supplement.tex")
-  sj <- read.csv("sim/bd/small-summary.csv")
-  small <- c(20,50,100,250,1000)
-  writeLines(c(sapply(small,function(k){ q <- sj[sj$n==k,]; m <- med[med$n==k,]
-    paste0(k," & ",paste(sprintf("%.2f",c(m$CV_oracle,m$SJ_oracle,sapply(c("FD","Wand","BR","RMG"),function(z) median(q$ratio[q$method==z])))),collapse=" & "),end)}),"\\bottomrule"),"note/cv-table.tex")
   writeLines(c(sapply(unique(res$id),function(i){ q <- res[res$id==i,]
-    paste0(q$label[1]," & ",paste(sapply(c(100,1000,4096,65536),function(k) sprintf("%.2f\\enspace %.2f",q$CV_oracle[q$n==k],q$SJ_oracle[q$n==k])),collapse=" & "),end)}),"\\bottomrule"),"note/cv-density.tex")
+    paste0(q$label[1]," & ",paste(sapply(c(20,100,1000,4096,65536),function(k) sprintf("%.2f",q$CV_oracle[q$n==k])),collapse=" & "),end)}),"\\bottomrule"),"note/cv-density.tex")
+  m <- med[med$n %in% c(20,50,100,250,1000),]
+  writeLines(c(sapply(seq_len(nrow(m)),function(i) paste0(m$n[i]," & ",paste(sprintf("%.2f",unlist(m[i,c("CV_oracle","FD","Wand","BR","RMG")])),collapse=" & "),end)),"\\bottomrule"),"note/cv-table.tex")
 }

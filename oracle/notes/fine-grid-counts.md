@@ -164,6 +164,8 @@ grid-general.md 5.5 reduces the existence of $c_*$ to (1) convergence of energie
 
 *Units.* Work in the free problem of limit-constants.md, with mesh $\delta=T/G$ in $t$ and a price $\beta$ per knot. The count per unit length is $\delta^{-1/5}$ (since $J/T=(G/T)^{1/5}$). The knots that matter for the count sit in clusters, at scale $b=\delta^{2/5}$, and a knot there changes the cost by about $b^3=\delta^{6/5}$. The excess energy from clusters is therefore of order $\delta^{6/5}\cdot\delta^{-1/5}=\delta$. This is of lower order than the excess $c_H\delta^{1/2}$ of Theorem H, which comes from isolated kinks. **So the count is governed by a lower-order term of the energy, invisible in Theorem H.**
 
+*Correction.* By [ratio-one.md](ratio-one.md), Theorem 4, $\Phi(0)$ below is infinite. Only $\Phi(x)-\Phi(0)$ can have a meaning.
+
 *The crossover function.* With mesh $\delta$ and price $\beta$ the cluster part of the excess should have the form
 $$E_{\rm cl}(\delta,\beta)\approx\delta\,\Phi(\beta\delta^{-6/5}).$$
 The exponents are forced. For $\beta\gg\delta^{6/5}$ the mesh is negligible and the price law must appear, $\delta\Phi(x)\approx c_P\beta^{5/6}$, so $\Phi(x)\sim c_Px^{5/6}$ as $x\to\infty$. At $\beta=0$ the count is $\partial_\beta E_{\rm cl}=\delta^{-1/5}\Phi'(0)$. **So the mesh law and the price law are the two ends of one concave function $\Phi$:** $c_*$ is $\Phi'(0)$ up to normalization, and $c_P$ is the coefficient of $\Phi$ at infinity. Neither determines the other.

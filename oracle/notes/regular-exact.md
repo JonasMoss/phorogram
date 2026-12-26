@@ -208,7 +208,7 @@ which is $\gamma_n$ times a factor tending to infinity. So also $P(\hat m=\tilde
 
 - *Another rule below (S).* Theorem E is about a pilot that cannot see frequencies near $m_0$. The waves in Theorem E have amplitude $\gg n^{-1/2}\sqrt{\log n}$ in $f$, so a pilot that also keeps significant Fourier coefficients near $m_0$ would see them. Waves of critical size $n^{-1/2}\sqrt{\log n}$ stay. Heuristically a modulus $\delta^\beta$ leaves room for $m_0^{1-2\beta}$ of them. Whether some rule attains hindsight up to $o_p(\gamma_n)$ for all $f$ with $\omega=O(\delta^\beta)$, $\beta<\frac12$, is not settled here.
 - *The best rate of* $P(\hat m\ne\tilde m)$. The proof gives some small power of $1/n$.
-- *$[0,\infty)$ and $\mathbb R$.* Lemma 1 is free of the domain. The rest is written for $[0,1]$.
+- *$[0,\infty)$ and $\mathbb R$.* Done in [regular-exact-line.md](regular-exact-line.md).
 
 ## 8. Checks
 

@@ -310,7 +310,7 @@ Not used: Giné-Latała-Zinn, comparison theorems for Gaussian maxima, Hölder a
 - Theorem 4(c), second example, for free origin.
 - A menu of polynomial size as in 4(d) for densities with unbounded support. (13) needs edges that stay close on the whole support.
 - Whether $\sqrt{\frac23(3-s)}$ is attained in $H^s$, $1<s<\frac32$.
-- A referee, and Lean.
+- A referee. In Lean, what the status line names as on paper only.
 
 ## 12. Checks
 

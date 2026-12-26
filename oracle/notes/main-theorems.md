@@ -35,6 +35,10 @@ More generally, any first estimate with risk $o(n^{-2/3})$ gives the sharp risk.
 
 Jumps are the limit of this. If $f$ has a jump, a kernel first estimate with a fixed bandwidth gives order $n^{-1/2}$ at best, while the oracle keeps order $n^{-2/3}$ or better. [pilot-jumps.md](pilot-jumps.md) has the exact constant. That is a written and refereed proof, not in Lean.
 
+> **With jumps the oracle's loss has the same limit, and a rule attains it.** For every density $f$ of bounded variation on $\mathbb R$, $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}<\infty$, where $f'$ is the derivative almost everywhere, so that jumps cost nothing. One rule computed from the sample has the same limit for all these $f$: fit a histogram to lines on dyadic trees, where parts of the sample choose the tree and the height.
+
+There is no condition on the tails or the support. $[0,\infty)$ and $[0,1]$ are special cases. All in Lean (`lineOracleLimit`, `lineOneRule`, `halfOneRule`, `oneRule`): [bounded-variation.md](bounded-variation.md). The rules without a first estimate fail if $f$ has a jump. In a simulation with two jumps the tree rule is close to the oracle only for $n\ge10^7$.
+
 The search uses $f$ through its slope only, and any consistent estimate $\hat s$ of $f'$ will do, however slow, if long bins are excluded: with bins of length at most $\beta_nn^{-1/3}$, $\beta_n\to\infty$ and $\beta_n^4\,\mathbb E\|\hat s-f'\|^2\to0$, the risk is sharp. The bound can be computed from the sample, in the same way for every $f$ and every $\hat s$. Without a bound on the bins the claim is false. (`slope_sharp_grow`, `data_cap`, `adaptive_sharp`, `cap_needed`)
 
 ## 3. Far fewer bins are enough
@@ -85,15 +89,23 @@ Now let $f$ on $[0,1]$ have no flat parts. An edge is a *free cut* if the bins o
 
 So a monotone density has none, and a Beta density has at most one unless it is uniform. The reason is a balance: at a free cut $f$ has the same mean over the two bins, for every density $f$. (`at_most_one_free_cut_per_turning_point`, `beta_at_most_one_free_cut`, `balance`)
 
+> **One function.** Let $f$ on $[0,1]$ be positive and $C^2$. With probability at least $1-Ce^{-cn^{1/6}}$ all best histograms are the same step function.
+
+Nothing else is asked: $f$ may be constant on intervals. So for large $n$ all ambiguity in the number of bins comes from cuts between bins of equal height. (`one_histogram`)
+
 > **A strictly monotone density has one best histogram.** Let $f$ on $[0,1]$ be positive, $C^2$ and strictly monotone. Then the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$.
 
 > **Ambiguity comes from peaks and valleys.** Let $f$ on $[0,1]$ be positive and $C^2$, with finitely many local extrema of finite order, and strictly monotone between them. Then $\mathbb E(m^+-m^-)\le n^{1/2-\varepsilon}$ for some $\varepsilon>0$ and all large $n$.
 
-The second one covers every positive analytic density that is not uniform. The reason for both: between two nearby edges that all best histograms share, a monotone piece of $f$ leaves only one choice. (`unique_best`, `small_gap`, `gap_of_analytic`, [gap-smooth.md](gap-smooth.md))
+The last one covers every positive analytic density that is not uniform. The reason for all three: between two nearby edges that all best histograms share, a monotone piece of $f$ leaves only one choice. (`unique_best`, `small_gap`, `gap_of_analytic`, [gap-smooth.md](gap-smooth.md))
 
 > **Without regularity there is no such bound.** If $f$ may change with $n$, $(m^-,m^+)$ can have exactly the law it has for the uniform density: take $f=1+\kappa\cos(2\pi nx)$, $0<\kappa<\frac12$. And one fixed density $f\le3$, equal to a positive constant on no interval, has $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$.
 
-On paper the last statement holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval. So smooth is not enough, and analytic is.
+> **Without flat parts there is no gap for large $n$.** Let $f$ be tame, continuous on its support $D$, positive inside of $D$, and constant on no interval. $D$ may be an interval, a half-line or the line. Then $\Pr(m^-=m^+)\to1$. For example every normal, Cauchy and exponential density, every gamma density with a shape of at least $1$, and every Beta$(a,b)$ with $a,b\ge1$, not both $1$. (`oneNumber`, `named_sameNumber`, [unique-ends.md](unique-ends.md))
+
+For positive $C^2$ densities on $[0,1]$ with finitely many turning points more is true: the best histogram is unique with probability at least $1-Ce^{-cn^{1/6}}$, also as a list of edges, so even $\mathbb E(m^+-m^-)\to0$ (`one_list`, [unique.md](unique.md)). For $f(x)=2x$ it is almost surely unique at every $n$ (`ramp_unique`).
+
+The last statement in the box holds even for a density in $C^\infty[0,1]$ that is as close to $1$ as we like and constant on no interval (`smoothLargeGap`). So smooth is not enough, and analytic is.
 
 (`wiggle_law_eq_uniform`, `exists_density_large_gap`, [free-cuts.md](free-cuts.md), [notched-density.md](notched-density.md))
 
@@ -142,12 +154,12 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 
 | Theorem | Density | What happens | Status |
 |---|---|---|---|
-| Normal limit, with variance $v\,P\{f'(X)\ne0\}$ | strictly increasing, $C^1$ on $[0,1]$, close to $1$, with $f'=0$ on a **fat Cantor set** of probability $p$ as close to $1$ as we like | $\operatorname{Var}m/n$ tends to $v$ along one sequence of $n$, and to $(1-p)v+p(2-\frac\pi2)$ along another. The theorem would say $(1-p)v$, and neither is | paper, refereed: [cantor-densities.md](cantor-densities.md) |
-| Gap $o(\sqrt n)$ without flat parts | $C^\infty$ on $[0,1]$, close to $1$, and $f=1$ on a **fat Cantor set** | $m^+-m^-\ge k\sqrt{n_k}$ with probability tending to one along some $n_k$ | paper, checked: [free-cuts.md](free-cuts.md), Theorem 8 |
+| Normal limit, with variance $v\,P\{f'(X)\ne0\}$ | strictly increasing, $C^1$ on $[0,1]$, close to $1$, with $f'=0$ on a **fat Cantor set** of probability $p$ as close to $1$ as we like | $\operatorname{Var}m/n$ tends to $v$ along one sequence of $n$, and to $(1-p)v+p(2-\frac\pi2)$ along another. The theorem would say $(1-p)v$, and neither is | Lean, `slow_slope` and `two_limits`: [cantor-lean.md](cantor-lean.md) |
+| Gap $o(\sqrt n)$ without flat parts | $C^\infty$ on $[0,1]$, close to $1$, and $f=1$ on a **fat Cantor set** | $m^+-m^-\ge k\sqrt{n_k}$ with probability tending to one along some $n_k$ | Lean, `smoothLargeGap`: [smooth-gap-lean.md](smooth-gap-lean.md) |
 | the same | $f\le3$ on $[0,1]$, $f=1$ outside countably many small notches | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean, `exists_density_large_gap` |
 | Some rate for the count | smooth, symmetric and decreasing on $\mathbb R$, chosen after a given sequence $r_n=o(n)$ | $m^-/r_n\to\infty$ in probability | Lean, `no_sublinear_rate` |
 
-* **In the first row the limit is still normal.** Only the constant is wrong. If $v\ne2-\frac\pi2\approx0.429$, the variance has no limit at all. This is likely, since simulations give $v\approx0.375$, but not proved. Whether some $f\in H^1[0,1]$ that is constant on no interval has a limit that is not normal, is open.
+* **In the first row the limit is still normal.** Only the constant is wrong. If $v\ne2-\frac\pi2\approx0.429$, the variance has no limit at all. This is likely, since simulations give $v\approx0.38$, but not proved. There is a $C^\infty$ density, not monotone, with two normal limits whose variances differ, whatever $v$ is (`twoVariances`, proved in Lean: [variance-constant.md](variance-constant.md)). Whether some $f\in H^1[0,1]$ that is constant on no interval has a limit that is not normal, is open.
 * **Theorems 1 to 3 on $[0,1]$ have no such counterexample.** They hold for every density in $H^1[0,1]$, Cantor sets or not. The mean is of order $n^{2/3}$, and what a Cantor set does to the count is of smaller order.
 
 ## What is missing
@@ -155,8 +167,8 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 * **2:** the rule with few steps and the rule with the oracle's count are different. Two rules that do not fit the histogram to a first estimate have the oracle's constant too, for every $f\in H^1[0,1]$: the [penalized rule](penalized-sharp.md) (`penalized_sharp`), and the [residual rule](../INTRINSIC-LEAN.md#the-rule-without-a-budget), which compares each histogram with its own lines (`residual_sharp`).
 * **4:** the sharp constant for arbitrary sets of edges, and more than order $n^{1/3}$ of them.
 * **6:** general $f\in H^1[0,1]$.
-* **7:** the bound on free cuts does not exclude that two *different* histograms tie. For strictly monotone $f$ it is open whether that can have positive probability. If not, then $m^-=m^+$ almost surely for every $n$. Also open: does $\Pr(m^+\ne m^-)$ tend to $0$ for tame $f$ without flat parts?
-* **Jumps:** a rule computed from the sample with the oracle's constant if $f$ has jumps.
+* **7:** two *different* histograms can tie with positive probability, even for an analytic, strictly monotone $f$. For each $n\ge2$ there is such an $f$ with $m^-=1<2\le m^+$ with positive probability. For generic $f$ this does not happen: the best histogram is almost surely unique for every $n$. (The first is `ties_exist` in Lean, the second on paper, refereed: [ties.md](ties.md).) For a positive $C^2$ density on $[0,1]$ with finitely many turning points and no flat part, $\Pr(m^+\ne m^-)\to0$ ([unique.md](unique.md), `one_list` in Lean). The same holds for all continuous tame densities without flat parts, with any zeros at the ends and any tails (`oneNumber` in Lean). On paper also with jumps and zeros inside and with poles at the ends, so for every Beta density except the uniform one and every Gamma density ([unique-poles.md](unique-poles.md)). Open: poles $|x-z|^{-b}$ inside, and poles of order one.
+* **Jumps:** a rule with the oracle's constant exists ([bounded-variation.md](bounded-variation.md), in Lean), but it is poor for $n\le10^6$. An average over dyadic trees is much better there ([practical-first-estimate.md](practical-first-estimate.md), theorem on paper, refereed by an agent), but jumps are still expensive. Open: a rule without a first estimate.
 * The numbers $C$, $\kappa$, $c$ and $v$ are not proved. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5).
 
 ## What the paper is about

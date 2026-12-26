@@ -271,3 +271,55 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "RegularSecond"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "CantorBins"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TieBins"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "OneFunction"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "UniqueKnots"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "LinearZero"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "OneCount"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "JumpRisk"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "GridPilot"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "KernelSlope"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PilotFine"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PilotCv"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PilotLower"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TwoNormal"
+srcDir = "oracle/lean"
