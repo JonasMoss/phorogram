@@ -51,8 +51,16 @@ The [long-bin draft](notes/critical-long.md) uses translated regular
 grids to bound the mean squared spacing error and separate the
 sampling variance. The [Lean checks](lean/Penalised/FastLongResponse.lean)
 include the deterministic comparison and a conditional equivalence
-with the response of the corrected count. Proving that response at
-bounded offsets remains open.
+with the response of the corrected count. The new
+[pressure comparison](notes/response-window.md) combines
+[short-bin surcharges](notes/response-pressure.md),
+[Brownian dilation](notes/response-dilation.md) and a
+[curvature estimate](notes/response-curvature.md). Conditional on
+the paper inputs it gives the proposed price outside a sparse set
+and a one-sided lower bound everywhere. The
+[Lean secant results](lean/Penalised/FastResponseSecant.lean)
+verify the abstract comparison and tilt ordering. Removing the
+exceptional set from the upper bound is still open.
 
 ## Source search for Lean probability results
 
