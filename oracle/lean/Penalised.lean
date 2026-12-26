@@ -48,6 +48,12 @@ public import Penalised.FastBridgeRefresh
 public import Penalised.FastEmpiricalPressure
 public import Penalised.FastScanBlocks
 public import Penalised.FastScanCover
+public import Penalised.FastBridgeInnovations
+public import Penalised.FastScanCovariance
+public import Penalised.FastScanPacking
+public import Penalised.FastScanReflection
+public import Penalised.FastScanWindow
+public import Penalised.FastScanWiener
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer
