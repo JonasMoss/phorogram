@@ -69,7 +69,7 @@ theorem cen_cheb (hf : WeakDensity f) {A : Set ℝ} (hA : MeasurableSet A) {t : 
 
 /-- Exponential moments of a centered count. The variance proxy keeps the
 length of the interval, which is essential at shrinking grid distance. -/
-private theorem cen_mgf (hf : WeakDensity f) {A : Set ℝ} (hA : MeasurableSet A)
+theorem cen_mgf (hf : WeakDensity f) {A : Set ℝ} (hA : MeasurableSet A)
     {t : ℝ} (ht : 2 * |t| ≤ 1) :
     Integrable (fun X : Fin n → ℝ => exp (t * cen f A X)) (sampleLaw f n) ∧
     mgf (cen (n := n) f A) (sampleLaw f n) t ≤ exp (n * t ^ 2 * ∫ x in A, f x) := by
