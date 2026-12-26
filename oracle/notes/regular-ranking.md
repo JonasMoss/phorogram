@@ -1,6 +1,6 @@
 # Ranking the bin rules for regular histograms at second order
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
+Status: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
 
 ## 0. Setting
 
@@ -32,6 +32,8 @@ $c_n$ is random but the same for all $G$, $\alpha_n\ge\alpha>0$, $\alpha_n=n^{o(
 Then
 $$\frac{\inf M-L(\hat G)}{\gamma_n}\to\rho\quad\text{in probability},\qquad\rho=\lim\mathrm{corr}(\tilde Z(G),\tilde D(G)),$$
 with $\tilde{\ }$ meaning "minus the average over the window $|k|\le m_0^{3/4+\eta}$". The limit $\rho$ does not depend on $\eta$ and is given by (7).
+
+We call this limit $\rho$ the *share* of the rule.
 
 **Theorem 2 (lag rules).** Fix $a_l=a_{-l}$, $a_l=0$ for $|l|>K$, not all $0$, and $s=\sum_{l\in\mathbb Z}a_l$. Let
 $$C_a=sT_0-2\sum_{l=1}^Ka_lS_l+\frac\beta{nh}+\frac{\hat Bh^2}{12},\qquad\hat B=B+o_p\big(n^{-1/12}(\log n)^{1/4}\big),$$
@@ -65,7 +67,7 @@ $$\big\langle\mathrm{Cov}(\tilde Z,\tilde D)\big\rangle\le\rho_K\big\langle\math
 
 **Theorem 6 (plug-in).** Let $\hat h/h_0-1=o_p(n^{-1/12}(\log n)^{1/4})$, $h_0=1/m_0$. Round $\hat h$ to a deterministic menu which has relative gaps $O(n^{-1/12})$ and $n^{o(1)}$ members in $h_0(1\pm n^{-1/12}(\log n)^{1/4})$, for example a geometric one with ratio $1+n^{-1/12}$ (rounded so that $1/h$ is an integer). The share is $0$.
 
-**Theorem 7 (expectations).** $\big(\inf M-\mathbb EL(\hat G)\big)/\gamma_n\to\rho$ in Theorems 2 (deterministic $\hat B$), 3(a), 4 and 5.
+**Theorem 7 (expectations).** $\big(\inf M-\mathbb EL(\hat G)\big)/\gamma_n\to\rho$ in Theorems 2 (deterministic $\hat B$), 3(a), 4 and 5, for the nested double bins, and for hindsight on the menu ($C=L$, share $1$).
 
 ## 2. Two facts about (S)
 
@@ -119,7 +121,7 @@ The kernel of $\mathcal Q$ is $\frac1{nh}q(\{x/h\},\frac{y-x}h)$, with $q(\varph
 
 *Quadratic part.* The canonical kernel of $n^2\mathcal Q$ has, on the sum scale, sup norm $O(m)$, squared row norm $O(nm)$, operator norm $O(n)$ (Schur), and Hilbert-Schmidt norm at most $Cn\sqrt m\,\|w\|_\infty\|f\|$. As in Q2, at level $u=C\log n$ and for all grids of the menu
 $$|\mathcal Q(G)|\le C\Big[\frac{\sqrt{mu}}n+\frac un+\frac{\sqrt m\,u^{3/2}}{n^{3/2}}+\frac{mu^2}{n^2}\Big]\le C\frac{\sqrt{m\log n}}n .\tag{4}$$
-The diagonal terms $X_i=X_k$ form a sum of $n$ independent variables with standard deviation $O(1/n^2)$ each, so $O(n^{-3/2}\sqrt{\log n})$.
+The diagonal terms $X_i=X_k$ form a sum of $n$ independent variables with standard deviation $O(m/n^2)$ each, so $O(mn^{-3/2}\sqrt{\log n})$, which is $o(\gamma_n)$ near $m_0$ and $o(M^\circ)$ on the menu. (When the diagonal weights are constant, as for $D$ and the lag rules up to end bins, it is $O(n^{-3/2}\sqrt{\log n})$.)
 
 *Restricted to bins outside $[-R,R]$* ($R$ an integer, so $\pm R$ are edges of every grid of the menu) the first term becomes $C(\int_{|x|>R}f^2)^{1/2}\sqrt{m\log n}/n$. The $O(K_0)$ pairs across $\pm R$ contribute $O(\log n/n)$, because $|\xi_j|\le C\sqrt{nh\log n}$ whp.
 
@@ -174,7 +176,7 @@ On $S_\eta$, $\alpha_n(M^\circ-\min M^\circ)\le n^{o(1)}m_0^{1/2-2\eta}/n=o(\gam
 
 *The minimizer.* The window average of $Z$ is the same for all $G\in\mathcal W$. Compare $\hat G$ with the maximizer in (9) and use (R2) with $\theta=\frac12$:
 $$-\tilde Z(\hat G)\ge\tfrac12\alpha_n\big(M^\circ(\hat G)-\min M^\circ\big)+(1-C\eta-o_p(1))s_Z\ell .$$
-By (8) with $u=(-1,0)$ the left side is at most $(1+C\eta+o_p(1))s_Z\ell$. So $M^\circ(\hat G)-\min M^\circ\le(C\eta+o_p(1))\gamma_n$ and $-\tilde Z(\hat G)\ge(1-C\eta-o_p(1))s_Z\ell$. By (8) with $u=(-1,\pm t)$, $0<t\le1$ fixed, with $\tau=ts_D/s_Z$ (bounded, since $s_Z\asymp s_D$),
+By (8) with $u=(-1,0)$ the left side is at most $(1+C\eta+o_p(1))s_Z\ell$. So $M^\circ(\hat G)-\min M^\circ\le(C\eta+o_p(1))\gamma_n$ and $-\tilde Z(\hat G)\ge(1-C\eta-o_p(1))s_Z\ell$. By (8) with $u=(-1,\pm t)$, $0<t<\frac{s_Z}{2s_D}$ fixed (so $s(u)>0$ also when $\rho=\pm1$), with $\tau=ts_D/s_Z$ (bounded, since $s_Z\asymp s_D$),
 $$\pm t\tilde D(\hat G)\le\Big[\sqrt{1\mp2\rho\tau+\tau^2}-1+C\eta+o_p(1)\Big]s_Z\ell\le\big[\mp\rho t+C(t^2+\eta)+o_p(1)\big]s_D\ell .$$
 Divide by $t$. For given $\epsilon>0$ take $t$ small, then $\eta$ small compared with $\epsilon t$, then $n$ large. So $\tilde D(\hat G)=-(\rho+o_p(1))s_D\ell=-(\rho+o_p(1))\gamma_n$.
 
@@ -197,7 +199,7 @@ $$\mathbb EC_a=s\|f\|^2+\frac{a_0+\beta}{nh}+\frac{h^2}{12}\Big[B-sA-12A\sum_{l\
 
 *Linear part.* From $sT_0$: $2s(P_n-P)f_G=2s(P_n-P)f+2sW$, and the first term belongs to $c_n$. From $S_l$: $(P_n-P)\Delta_{l,G}$ with
 $$\Delta_{l,G}(x)=[f_G(x)-f_G(x-lh)]-[f_G(x+lh)-f_G(x)],$$
-a bracket being dropped when its bin is missing. Where both are present, $\Delta_{l,G}$ is an average over $\sigma\in[0,lh]$ and over bins of $f'(\cdot-\sigma)-f'(\cdot+\sigma')$, times $lh$, so its norm is at most $Clh\,\omega(Clh)=O(h^{3/2})$. On the $l$ bins at an end only one bracket is left. By (F1) it is $O(h\log\frac1h)$, so the norm there is $O(h^{3/2}\log\frac1h)$. By Bernstein the term is $O(n^{-1/2}h^{3/2}\log^{3/2}n)=o(\gamma_n)$ whp. **(Here only the differences $S_l$ work.** For the raw $T_l$ the end bins carry a coefficient of order $f(0)$, hence a term of order $n^{-1/2}h^{1/2}\asymp M$.)
+a bracket being dropped when its bin is missing. Where both are present, $\Delta_{l,G}$ is an average over $\sigma\in[0,lh]$ and over bins of $f'(\cdot-\sigma)-f'(\cdot+\sigma')$, times $lh$, so its norm is at most $Clh\,\omega(Clh)=O(h^{3/2})$. On the $l$ bins at an end only one bracket is left. By (F1) it is $O(h\log\frac1h)$, so the norm there is $O(h^{3/2}\log\frac1h)$. By Bernstein the term is $O(n^{-1/2}h^{3/2}\log^{3/2}n)=o(\gamma_n)$ whp. **(Here only the differences $S_l$ work.** For the raw $T_l$ the end bins carry a coefficient of order $f(0)$, hence a term of order $n^{-1/2}h^{1/2}\asymp M$. So biased cross-validation here means the sum over pairs of actual bins, not over all integers.)
 
 *Quadratic part.* It is $\mathcal Q$ with $p=1$, $w=a_{j-i}$. At an end the coefficients of $O(K)$ terms $\xi_i^2/(n^2h)=O(\log n/n)$ differ.
 
@@ -223,20 +225,20 @@ Let $d_l=a_l-a_{l+1}$, $0\le l\le K$. Then $a_l=\sum_{i\ge l}d_i$ and $s=\sum_{l
 
 (b) $\min_x\big[\frac{x^2}{\Sigma_K}+3r(1+x)^2\big]=\frac1{\Sigma_K+1/(3r)}$ at $x=-\frac{\Sigma_K}{\Sigma_K+1/(3r)}$. It is attained by plugging in any consistent $\hat r$ and using the remark on random weights. One choice is $\hat r=\int g'^2|g|\big/\big(\int g'^2\int g^2\big)$ with $g$ the spline of P8, since $\|g-f\|_{H^1}\to0$ in probability.
 
-(c) $r$ is unbounded under (S). Take $f=(1-p)f_0+H\psi((x-x_0)/w)$ with $f_0$ smooth, bounded and compactly supported ($f_0=1$ on $[0,1]$), $\psi$ a fixed smooth bump inside $(0,1)$, $w=H^{-3}$, and $p=O(H^{-2})$ the mass of the bump. As $H\to\infty$, $A\sim\frac{H^2}w\int\psi'^2$, $\int f'^2f\ge(1-o(1))\frac{H^3}w\int\psi'^2\psi$ and $\|f\|^2=O(1)$. So $r\ge cH$. For $s\ne0$ fixed, (1) then tends to $0$. For $s=0$, (1) does not involve $f$. (For $s\ne0$ the condition on $\alpha$ with $B=0$ does not involve $f$ either, so these are rules, as least squares cross-validation shows.)
+(c) $r$ is unbounded under (S). Take $f=(1-p)f_0+H\psi((x-x_0)/w)$ with $f_0$ smooth, bounded and compactly supported ($f_0=1$ if $\Omega=[0,1]$), $\psi$ a fixed smooth bump inside $(0,1)$, $w=H^{-3}$, and $p=O(H^{-2})$ the mass of the bump. As $H\to\infty$, $A\sim\frac{H^2}w\int\psi'^2$, $\int f'^2f\ge(1-o(1))\frac{H^3}w\int\psi'^2\psi$ and $\|f\|^2=O(1)$. So $r\ge cH$. For $s\ne0$ fixed, (1) then tends to $0$. For $s=0$, (1) does not involve $f$. (For $s\ne0$ the condition on $\alpha$ with $B=0$ does not involve $f$ either, so these are rules, as least squares cross-validation shows.)
 
 (d) Let $a^*$ be the weights in (a), $c=\rho_K^2=\frac{\Sigma_K}{\Sigma_K+1}$ and $x=\delta_0-ca^*$. Then $x_l-x_{l+1}=\frac{2l+1}{\Sigma_K+1}$ for $0\le l\le K$, and for $|l|\le K$
 $$e_l:=\frac16(2x_l-x_{l+1}-x_{l-1})=\frac1{3(\Sigma_K+1)}=:e,\quad\text{the same for all }|l|\le K.\tag{13}$$
 (For $l\ge1$ it is $\frac16$ of the difference of consecutive terms, for $l=0$ it is $\frac13(x_0-x_1)$.)
 
-Write $\mathcal X=D-c\mathcal Q_{a^*}$ and work on $[-R,R]$ with Gaussian counts. The rest is at most $\epsilon_RV$ by Cauchy-Schwarz. The window average of the kernel of $\mathcal X$ is $\frac1{nh_0}\bar x(\frac{y-x}{h_0})$, $\bar x=\sum x_l\Lambda(\cdot-l)$, up to a kernel of norm $o(\sqrt V)$: expand the squared norm of the difference, and use Lemma 3 and its version with one phase. So $\mathrm{Cov}(Z(G),\tilde{\mathcal X}(G))$ is, up to $o(V)$,
+Write $\mathcal X=D-c\mathcal Q_{a^*}$ and work on $[-R,R]$ with the covariances of Gaussian counts. The rest is at most $\epsilon_RV$ by Cauchy-Schwarz, and the multinomial covariances differ only by the centering of the kernels (relative $O(h)$) and the diagonal ($O(m^2/n^3)$), both $o(V)$. The window average of the kernel of $\mathcal X$ is $\frac1{nh_0}\bar x(\frac{y-x}{h_0})$, $\bar x=\sum x_l\Lambda(\cdot-l)$, up to a kernel of norm $o(\sqrt V)$: expand the squared norm of the difference, and use Lemma 3 and its version with one phase. So $\mathrm{Cov}(Z(G),\tilde{\mathcal X}(G))$ is, up to $o(V)$,
 $$\frac2{n^2h^2}\sum_{i,l}w_G(i,i+l)\int_{\text{bin }i}\!\int_{\text{bin }i+l}\Big[x_l-\bar x\Big(\frac{y-x}h\Big)\Big]ff .$$
 Replace $f(x)f(y)$ by $f(ih)^2$, with error $O_R(h^{1/2})V$ in total. By the integrals before (12) the double integral of the bracket is $h^2(x_l-\frac23x_l-\frac16(x_{l+1}+x_{l-1}))=h^2e$. The sum is $\frac{2e}{n^2}\sum_if(ih)^2\sum_lw_G(i,i+l)=0$.
 
 So $\mathrm{Cov}(Z(G),\tilde D(G))=c\,\mathrm{Cov}(Z(G),\tilde{\mathcal Q}_{a^*}(G))+o(V)$ uniformly. Average over the window. Since $\langle\tilde D\rangle=\langle\tilde{\mathcal Q}_{a^*}\rangle=0$, $Z$ may be replaced by $\tilde Z$ on both sides. By Cauchy-Schwarz and $\mathrm{Var}\tilde{\mathcal Q}_{a^*}\sim\frac V3(1+\frac1{\Sigma_K})=\frac V{3c}$,
 $$\langle\mathrm{Cov}(\tilde Z,\tilde D)\rangle\le c\,\langle\mathrm{Var}\tilde Z\rangle^{1/2}\Big(\frac V{3c}\Big)^{1/2}+o(V)=\rho_K\langle\mathrm{Var}\tilde Z\rangle^{1/2}\Big(\frac V3\Big)^{1/2}+o(V).\qquad\square$$
 
-*What this says.* Any criterion of the kind in (d) to which the argument of section 5 applies (variance and covariance with $\tilde D$ asymptotically the same for all $G$, off-diagonal covariances $o(V)$) has share at most $\rho_K$. Position dependence does not help. Zero row sums are what removes the linear noise $W$ for every $f$. Not covered: weights that depend on the data through more than consistent constants, and a criterion whose variance changes with $G$ at leading order.
+*What this says.* Any criterion of the kind in (d) to which the argument of section 5 applies (variance and covariance with $\tilde D$ asymptotically the same for all $G$, off-diagonal covariances $o(V)$) has share at most $\rho_K$. Position dependence does not help. Zero row sums remove the part of order one of the linear coefficient for every $f$. A part $2hf'\sum_ll\,w_G(i,i+l)$ remains unless the first moments vanish too, as they do for symmetric weights that depend on $|i-j|$ only. It is of the order of $W$. Being linear it is uncorrelated with $D$ and only adds to $\mathrm{Var}\tilde Z$, so it can only lower the share. Not covered: cells finer than the bins of $G$, weights that depend on the data through more than consistent constants, and a criterion whose variance changes with $G$ at leading order.
 
 ## 8. Proof of Theorem 4
 
@@ -289,9 +291,10 @@ For random $\hat B$ the same holds if for each $\epsilon>0$ $P\big(|\hat B-B|>\e
 
 ## 11. Checks
 
-- [det_checks.py](../sim/regular/ranking/det_checks.py), exact: closed forms of $\Sigma_K,\alpha$ and (13) for $K\le8$ in rational arithmetic. Variation over $|k|\le m_0^{3/4}$ of the mean of the biased cross-validation criterion minus $12M^\circ$, over $12\gamma_n$, for $f=1+1.6(x-\frac12)$ at $m_0=10^2,10^3,10^4$: $0.055,0.006,0.001$ with $S_1$, but $183,2553,38708$ with raw $T_0,T_1$. In Theorem 5 the deterministic error is at most $0.004\gamma_n$ and the mean of $\|\Pi\zeta_G\|^2$ varies by $0.007$ to $0.022\,\gamma_n$ at $m_0=1600$ (linear, Beta(2,2), tent).
+- [det_checks.py](../sim/regular/ranking/det_checks.py), exact: closed forms of $\Sigma_K,\alpha$ and (13) for $K\le8$ in rational arithmetic. Variation over $|k|\le m_0^{3/4}$ of the mean of the biased cross-validation criterion minus $12M^\circ$, over $12\gamma_n$, for $f=1+1.6(x-\frac12)$ at $m_0=10^2,10^3,10^4$: $0.055,0.006,0.001$ with $S_1$, but $183,2553,38708$ with raw $T_0,T_1$. In Theorem 5 the deterministic error is at most $0.004\gamma_n$ and the mean of $\|\Pi\zeta_G\|^2$ varies by $0.007$ to $0.022\,\gamma_n$ at $m_0=1600$ (linear, Beta(2,2), tent). The kink of the tent is a knot there, the favourable case. Off the knots the deterministic error is $0.029\gamma_n$.
 - [ranking.py](../sim/regular/ranking/ranking.py): (1) against numerical integration for random weights, random search for $\rho_K$, the double bin integrals.
 - [lemma2.py](../sim/regular/ranking/lemma2.py): largest of $-\tilde D/s_D$ over $889$ grids at $m_0=1000$: mean $3.28$ (0.02). Independent normals: $3.21$. $\sqrt{2\log N}=3.69$.
+- By the referee: exact covariances on $[0,1]$ for the tent density, $m_0=400$ ([referee_cov.py](../sim/regular/ranking/referee_cov.py), [referee_cov2.py](../sim/regular/ranking/referee_cov2.py)): least squares cross-validation $-0.516$ against $-0.521$, biased cross-validation $0.944$ against $0.949$, double bins $-0.248$ against $-0.250$. Multinomial counts ([referee_mc.py](../sim/regular/ranking/referee_mc.py)), weights of period 12 in 3(d) ([referee_d.py](../sim/regular/ranking/referee_d.py)), the spline rule ([referee_spline2.py](../sim/regular/ranking/referee_spline2.py)).
 - [sim_rules.py](../sim/regular/ranking/sim_rules.py), Brownian counts, 400 samples, $m_0=1000$. "Ratio" is $\frac{-\mathbb E\tilde D(\hat G)/s_D}{-\mathbb E\tilde Z(\hat G)/s_Z}$, which section 5 says tends to $\rho$.
 
 | rule | Beta(2,2): gain$/\gamma_n$ (s.e.) | ratio | $\rho$ | $1+1.6(x-\frac12)$: gain$/\gamma_n$ (s.e.) | ratio | $\rho$ |
