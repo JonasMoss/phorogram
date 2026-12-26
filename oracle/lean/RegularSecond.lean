@@ -16,6 +16,7 @@ public import RegularSecond.Formula.Main
 public import RegularSecond.Values.Main
 public import RegularSecond.Spline.Main
 public import RegularSecond.LineGap.Main
+public import RegularSecond.LineSpline.Main
 public import RegularSecond.LineValues.Main
 public import RegularSecond.Upper.Threshold
 public import RegularSecond.Half.Main

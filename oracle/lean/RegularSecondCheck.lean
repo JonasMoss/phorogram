@@ -42,3 +42,5 @@ example : GapLine := gap_line
 #print axioms gap_line
 #print axioms LineGap.gap_line_integer
 #print axioms limit_points_line_of_formula
+example : ExactChoiceLine := exact_choice_line
+#print axioms exact_choice_line

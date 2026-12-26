@@ -1,6 +1,6 @@
 # The hindsight grid can be found exactly, on $[0,1]$, $[0,\infty)$ and $\mathbb R$
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. In Lean are Theorem 1 ([gap_line](../lean/RegularSecond/LineGap/Main.lean), see the end of section 3) and the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). It extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
+Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. In Lean are Theorem 1 ([gap_line](../lean/RegularSecond/LineGap/Main.lean), see the end of section 3), Theorem 2 ([exact_choice_line](../lean/RegularSecond/LineSpline/Main.lean), with $f'\in L^1$ or (T$_{1/2}$) for the plain rule, see the end of section 5) and the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). It extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
 
 ## 0. Setting and results
 
@@ -197,6 +197,13 @@ $$L(\hat m)-L(\tilde m)\le Cn^{-7/8+1/100}+Cn^{-5/6}\sup_{|\mu/m_0-1|\le1/2}\int
 where the last term is there only for the plain rule. The right side is $o(s_n/\sqrt{\log n})$. By Theorem 1 for $\mathcal G_n$ the menu and $\epsilon=\frac12$, $P(\hat m\ne\tilde m)\le C\eta+o(1)$ for every $\eta>0$. $\square$
 
 On $[0,1]$, $\tilde m$ is also the minimizer over all $m\ge1$, by E2.1. So Theorem B of [regular-exact.md](regular-exact.md) without a rate is the case $\Omega=[0,1]$ of (b).
+
+*Proved in Lean* ([exact_choice_line](../lean/RegularSecond/LineSpline/Main.lean)). Simplifications there:
+- *The kernel exists by Riesz.* The square integrable splines are a closed subspace of $L^2(\Omega)$ with bounded point evaluations. No inverse of an infinite matrix is needed.
+- *Few integers.* The upper bound for the noise over few integers (5.1) cuts at bins that expect $m_0^{5/4}$ observations. Heavier bins go through the normal approximation, lighter ones through the one-sided tail. No tail condition.
+- *The least loss.* Every $T$th integer within $m_0^{3/4}$ of $m_0$ gives a loss at most $\inf M-(1-o(1))\gamma_n$, without the formula.
+- *Exceptional integers.* One coarse mesh in place of dyadic levels gives at most $m_0^{13/20}$ of them.
+- *(L1).* $f-f_G$ has integral $0$ on each bin, so its $L^1$ norm is twice the integral of its positive part, which is at most $f$. This handles the tail in (9).
 
 ## 6. Proof of Theorem 4 and Proposition 5
 
