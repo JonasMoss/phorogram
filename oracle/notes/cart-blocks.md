@@ -1,6 +1,6 @@
 # A middle-half CART split loses to two equal bins
 
-*By an AI agent. The Brownian inequalities in bridge coordinates and the deterministic depth bounds are in Lean. The identification of the coordinates, the sample argument and the interpretation as histogram losses are on paper, not refereed. No human review.*
+*By an AI agent. The Brownian inequalities in bridge coordinates, the optimal equal width and the deterministic depth bounds are in Lean. The identification of the coordinates, the sample argument and the interpretation as histogram losses are on paper, not refereed. No human review.*
 
 A fixed midpoint is available to CART. Let it compare **every** fraction from $1/4$ to $3/4$, then give an oracle the power to undo the winning cut. At the scale where the midpoint makes two optimal bins, the expected cost still goes up. This happens with both endpoints excluded and with the exact continuum of cuts.
 
@@ -65,7 +65,7 @@ Keeping every block boundary improves 3.001 to 3.006. Fixed midpoints give the l
 **Cuts and normalization.** Let a block $I$ have width $r$, midpoint $x_i$, $f_i=f(x_i)$ and left fraction $I_p$. Use half-open cells with a common convention at boundaries. For a measure $Q$ set
 $$D_Q(p)=\operatorname{sign}(f'(x_i))\sqrt{\frac n{r f_i}}\,
  \frac{pQ(I)-Q(I_p)}{\sqrt{p(1-p)}}.$$
-For the empirical measure $P_n$, $D_{P_n}^2$ is the empirical least-squares gain in units of $f_i/n$. It suffices to maximize $|D_{P_n}|$ within a deterministic $o(1)$ in these units of contrast, uniformly in the blocks. This includes exact maxima when attained. For a step function with a missing one-sided limit one can use a measurable approximate maximizer. One can also use deterministic fraction grids of vanishing mesh, taking competitors from the grids in the proof.
+For the empirical measure $P_n$, $D_{P_n}^2$ is the empirical least-squares gain in units of $f_i/n$. Require the selected absolute contrast $|D_{P_n}|$ to be within a deterministic $o(1)$ of its supremum, uniformly in the blocks. This includes exact maxima when attained. For a step function with a missing one-sided limit one can use a measurable approximate maximizer. One can also use deterministic fraction grids of vanishing mesh, taking competitors from the grids in the proof.
 
 **Proof.** Uniformly in blocks and middle-half fractions,
 $$mrw(x_i)=L+o(1),\quad b_i=\frac n{f_i}\int_I(f-\bar f_I)^2=4+o(1),\quad D_P(p)=\sqrt3\,s(p)+o(1),$$
@@ -111,8 +111,8 @@ For $k=1$ the mesh stump costs 3.673 (0.006). Giving away the whole subtree afte
 Run from the repository root.
 
 ```
-lake build HaarRisk.CartBlocks HaarRisk.CartDepth
+lake build HaarRisk.CartEqual HaarRisk.CartDepth
 lake env lean oracle/lean/CartCheck.lean
 ```
 
-[CartCut](../lean/HaarRisk/CartCut.lean), [CartBridge](../lean/HaarRisk/CartBridge.lean) and [CartAverage](../lean/HaarRisk/CartAverage.lean) prove the deterministic implication, the drifted Brownian crossing and its integration. `middle_half` holds at every fixed endpoint difference. [CartCap](../lean/HaarRisk/CartCap.lean) and [CartBlocks](../lean/HaarRisk/CartBlocks.lean) prove the clipping and aggregation, culminating in `middle_half_blocks`. For each block the latter assumes a representation of the experiment with the independent center and Brownian innovation exposed. It takes measurable winning outputs and a pruning satisfying the displayed cost rules. The Gaussian coordinate identification and the construction of a measurable winner from a continuous path are outside the Lean statement. A leftmost maximum works on continuous paths by comparing maxima over closed subintervals. [CartDepth](../lean/HaarRisk/CartDepth.lean) proves the pathwise bounds for arbitrary depth. [Axiom check](../lean/CartCheck.lean) covers the four main statements.
+[CartCut](../lean/HaarRisk/CartCut.lean), [CartBridge](../lean/HaarRisk/CartBridge.lean) and [CartAverage](../lean/HaarRisk/CartAverage.lean) prove the deterministic implication, the drifted Brownian crossing and its integration. `middle_half` holds at every fixed endpoint difference. [CartCap](../lean/HaarRisk/CartCap.lean) and [CartBlocks](../lean/HaarRisk/CartBlocks.lean) prove the clipping and aggregation, culminating in `middle_half_blocks`. For each block the latter assumes a representation of the experiment with the independent center and Brownian innovation exposed. It takes measurable winning outputs and a pruning satisfying the displayed cost rules. [CartEqual](../lean/HaarRisk/CartEqual.lean) proves the optimal width and checks the direct comparison of the minimum of the stop and split costs against 1.002 times the best fixed equal-bin risk (`versus_equal`). The Gaussian coordinate identification and the construction of a measurable winner from a continuous path are outside the Lean statement. A leftmost maximum works on continuous paths by comparing maxima over closed subintervals. [CartDepth](../lean/HaarRisk/CartDepth.lean) proves the pathwise bounds for arbitrary depth. [Axiom check](../lean/CartCheck.lean) covers the six main statements.
