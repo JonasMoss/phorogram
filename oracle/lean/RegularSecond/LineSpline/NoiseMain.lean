@@ -32,7 +32,11 @@ theorem heavy_move {n : ℕ} {l D x y : ℝ} {P : Finset ℝ} {G : ℝ × ℝ} (
   linarith
 
 /-- **The noise over few integers near m₀.** -/
-theorem noise_upper_line : NoiseUpperLine := by
+theorem noise_upper_at (a : ℕ → ℝ) : ∀ Ω ∈ lineDomains, ∀ f f' : ℝ → ℝ, LineH1 Ω f f' → ∀ ε > (0:ℝ),
+  ∃ T : ℕ, 0 < T ∧ ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ,
+    (∀ m ∈ S, T * |(m:ℝ) - lineCount f' n| ≤ lineCount f' n) →
+    sampleLaw f n {X | ∃ m ∈ S, (lev (lineCount f' n) S.card + ε) * lineScale f f' n <
+      risk f n (1/m) (a m) - loss f (1/m) (a m) X} ≤ ENNReal.ofReal ε := by
   classical
   intro Ω hΩ f f' hf ε hε
   have hw := LineH1.weak hΩ hf
@@ -40,7 +44,7 @@ theorem noise_upper_line : NoiseUpperLine := by
   have hna : NullSingletonClass (Upper.dlaw f) := by unfold Upper.dlaw; infer_instance
   obtain ⟨ω, hω, hω1, T₀, hT₀, K, hK, hG⟩ := hf.gauss_upper hΩ (show 0 < ε / 4 by positivity)
   obtain ⟨C, c, hC, hc, hcp⟩ := couple
-  obtain ⟨K₁, hK₁, hL⟩ := light_tail hw
+  obtain ⟨K₁, hK₁, hL⟩ := light_tail_at hw
   refine ⟨⌈1 / ω⌉₊ + 2, by omega, ?_⟩
   filter_upwards [hG, sizes hΩ hf (C := C + 1 / c) hε hK₁,
     (tendsto_const_div_atTop_nhds_zero_nat C).eventually_le_const (show 0 < ε / 8 by positivity)]
@@ -77,7 +81,7 @@ theorem noise_upper_line : NoiseUpperLine := by
     rw [Nat.card_Icc, Nat.add_sub_cancel] at h4
     exact (Nat.cast_le.mpr h4).trans (Nat.floor_le (by positivity))
   -- the grids and their cut points
-  let G (m : ℕ) : ℝ × ℝ := (1 / (m:ℝ), 0)
+  let G (m : ℕ) : ℝ × ℝ := (1 / (m:ℝ), a m)
   set Q := S.image G with hQ
   have hinj : Set.InjOn G S := fun m hm k hk h => by
     have := congrArg (fun x : ℝ × ℝ => 1 / x.1) h
@@ -149,15 +153,15 @@ theorem noise_upper_line : NoiseUpperLine := by
   rw [g3, g4] at g2
   -- the light bins
   set t := ε / 8 * γ * (n ^ 2 / (2 * b)) with ht
-  let B (m : ℕ) : Set (Fin n → ℝ) := {X | LineFormula.rest f (1 / m) 0 (heavyF f n l (1 / m) 0) X <
+  let B (m : ℕ) : Set (Fin n → ℝ) := {X | LineFormula.rest f (1 / m) (a m) (heavyF f n l (1 / m) (a m)) X <
     -((t + 1 + n * (1 / m) * R) / (n ^ 2 * (1 / m)))}
   have g5 : (sampleLaw f n).real (⋃ m ∈ S, B m) ≤ ε / 8 := by
     refine (measureReal_biUnion_finset_le _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun (m : ℕ) hm =>
-      hL n (1 / (m:ℝ)) l t hn (one_div_pos.mpr (hpos m hm)) hl0 (by positivity)).trans ?_)
+      hL n (1 / (m:ℝ)) (a m) l t hn (one_div_pos.mpr (hpos m hm)) hl0 (by positivity)).trans ?_)
     rw [nsmul_eq_mul]
     exact (mul_le_mul_of_nonneg_right hcard (by positivity)).trans Z.tail
   -- together
-  have hsub : {X : Fin n → ℝ | ∃ m ∈ S, (L + ε) * γ < riskAt f n m - lossAt f m X} ⊆
+  have hsub : {X : Fin n → ℝ | ∃ m ∈ S, (L + ε) * γ < risk f n (1/m) (a m) - loss f (1/m) (a m) X} ⊆
       {X | ecd (Upper.dlaw f) P X ∈ E} ∪ ⋃ m ∈ S, B m := by
     rintro X ⟨m, hm, hX⟩
     have hm0 := hpos m hm
@@ -165,9 +169,9 @@ theorem noise_upper_line : NoiseUpperLine := by
     · exact .inr (mem_biUnion hm hB)
     refine .inl ⟨G m, Finset.mem_image_of_mem G hm, ?_⟩
     have k1 : -((t + 1 + n * (1 / m) * R) / ((n:ℝ) ^ 2 * (1 / m))) ≤
-        LineFormula.rest f (1 / m) 0 (heavyF f n l (1 / m) 0) X := not_lt.mp hB
-    have k2 : lossAt f m X - riskAt f n m = heavyS f n l P (G m) (ecd (Upper.dlaw f) P X) +
-        LineFormula.rest f (1 / m) 0 (heavyF f n l (1 / m) 0) X :=
+        LineFormula.rest f (1 / m) (a m) (heavyF f n l (1 / m) (a m)) X := not_lt.mp hB
+    have k2 : loss f (1/m) (a m) X - risk f n (1/m) (a m) = heavyS f n l P (G m) (ecd (Upper.dlaw f) P X) +
+        LineFormula.rest f (1 / m) (a m) (heavyF f n l (1 / m) (a m)) X :=
       loss_split (one_div_pos.mpr hm0) (hPQ m hm).2 X
     have k3 : (t + 1 + n * (1 / m) * R) / ((n:ℝ) ^ 2 * (1 / m)) ≤ ε / 4 * γ := by
       have hmb := hle m hm
@@ -199,5 +203,7 @@ theorem noise_upper_line : NoiseUpperLine := by
         rw [ENNReal.ofReal_add (by positivity) (by positivity),
           ENNReal.ofReal_add (by positivity) (by positivity)]
     _ ≤ _ := ENNReal.ofReal_le_ofReal (by linarith)
+
+theorem noise_upper_line : NoiseUpperLine := noise_upper_at (fun _ => 0)
 
 end OracleCount.RegularSecond.LineSpline

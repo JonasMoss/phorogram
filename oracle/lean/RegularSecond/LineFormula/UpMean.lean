@@ -51,9 +51,10 @@ theorem crude_small (K : ℝ) (hK : 0 < K) {ε : ℝ} (hε : 0 < ε) : ∀ᶠ n 
 include h𝒢
 
 /-- **The upper half in mean.** -/
-theorem upper_mean (H : NearUpper 𝒢 f f') : Tendsto (fun n : ℕ =>
-    ∫ X, max (lineGain 𝒢 f f' X - lineValue 𝒢 f f' n) 0 ∂sampleLaw f n) atTop (𝓝 0) := by
-  obtain ⟨C, hC, H⟩ := value_upper hΩ hf h𝒢 H
+theorem upper_mean_subset {𝒜 : Set (ℝ × ℝ)} (hsub : 𝒜 ⊆ 𝒢) (hne : 𝒜.Nonempty)
+    (H : NearUpper 𝒜 f f') : Tendsto (fun n : ℕ =>
+    ∫ X, max (((bestRisk 𝒢 f n - bestLoss 𝒜 f X) / lineScale f f' n) - lineValue 𝒢 f f' n) 0 ∂sampleLaw f n) atTop (𝓝 0) := by
+  obtain ⟨C, hC, H⟩ := value_upper_subset hΩ hf h𝒢 hsub H
   rw [Metric.tendsto_nhds]
   intro r hr
   set ε := r / (2 * (3 + C))
@@ -66,15 +67,15 @@ theorem upper_mean (H : NearUpper 𝒢 f f') : Tendsto (fun n : ℕ =>
     value_facts hΩ hf h𝒢 one_pos] with n ⟨ξ, x1, x2, x3, h1, h2⟩ h3 h4 ⟨hn, _, _, _, hγ⟩ ⟨_, _, h5, _⟩
   have := (weak hΩ hf).isProbability_sample n
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
-  have hne : Nonempty 𝒢 := ⟨⟨_, nat_mem h𝒢 one_pos⟩⟩
+  have : Nonempty 𝒜 := hne.to_subtype
   set P := sampleLaw f n
   set γ := lineScale f f' n
   set U := bestRisk 𝒢 f n
   set Φ := lineValue 𝒢 f f' n
   have hU0 : 0 ≤ U := Real.iInf_nonneg fun G => integral_nonneg fun _ => loss_nonneg _ _ _ _
-  let A₁ : Set (Fin n → ℝ) := toMeasurable P {X | ∃ G ∈ 𝒢, C * γ + ξ X < U - loss f G.1 G.2 X}
+  let A₁ : Set (Fin n → ℝ) := toMeasurable P {X | ∃ G ∈ 𝒜, C * γ + ξ X < U - loss f G.1 G.2 X}
   let A₂ : Set (Fin n → ℝ) := toMeasurable P
-    {X | ∃ G ∈ 𝒢, (Φ + ε) * γ + ξ X < U - loss f G.1 G.2 X}
+    {X | ∃ G ∈ 𝒜, (Φ + ε) * γ + ξ X < U - loss f G.1 G.2 X}
   have m1 : MeasurableSet A₁ := measurableSet_toMeasurable _ _
   have m2 : MeasurableSet A₂ := measurableSet_toMeasurable _ _
   have p1 : P.real A₁ ≤ K / n := by
@@ -88,29 +89,29 @@ theorem upper_mean (H : NearUpper 𝒢 f f') : Tendsto (fun n : ℕ =>
   have i3 : Integrable (fun X => ε + ξ X / γ) P := (integrable_const _).add (x1.div_const _)
   have i4 : Integrable (fun X => A₁.indicator (fun _ => U / γ) X + A₂.indicator (fun _ => C) X) P :=
     i1.add i2
-  have hpt (X : Fin n → ℝ) : max (lineGain 𝒢 f f' X - Φ) 0 ≤ (ε + ξ X / γ) +
+  have hpt (X : Fin n → ℝ) : max (((bestRisk 𝒢 f n - bestLoss 𝒜 f X) / lineScale f f' n) - Φ) 0 ≤ (ε + ξ X / γ) +
       (A₁.indicator (fun _ => U / γ) X + A₂.indicator (fun _ => C) X) := by
     have a0 : 0 ≤ ξ X / γ := div_nonneg (x2 X) hγ.le
     have a1 : 0 ≤ A₁.indicator (fun _ => U / γ) X := indicator_nonneg (fun _ _ => by positivity) X
     have a2 : 0 ≤ A₂.indicator (fun _ => C) X := indicator_nonneg (fun _ _ => hC.le) X
     refine max_le ?_ (by positivity)
-    change (U - bestLoss 𝒢 f X) / γ - Φ ≤ _
-    have key (c : ℝ) (h : ¬ ∃ G ∈ 𝒢, c * γ + ξ X < U - loss f G.1 G.2 X) :
-        (U - bestLoss 𝒢 f X) / γ ≤ c + ξ X / γ := by
+    change (U - bestLoss 𝒜 f X) / γ - Φ ≤ _
+    have key (c : ℝ) (h : ¬ ∃ G ∈ 𝒜, c * γ + ξ X < U - loss f G.1 G.2 X) :
+        (U - bestLoss 𝒜 f X) / γ ≤ c + ξ X / γ := by
       push Not at h
-      have : U - (c * γ + ξ X) ≤ bestLoss 𝒢 f X := le_ciInf fun G => by linarith [h G.1 G.2]
+      have : U - (c * γ + ξ X) ≤ bestLoss 𝒜 f X := le_ciInf fun G => by linarith [h G.1 G.2]
       rw [div_le_iff₀ hγ, add_mul, div_mul_cancel₀ _ hγ.ne']; linarith
     by_cases hX : X ∈ A₁
     · rw [indicator_of_mem hX]
-      have : (U - bestLoss 𝒢 f X) / γ ≤ U / γ := by
-        gcongr; linarith [bestLoss_nonneg 𝒢 f X]
+      have : (U - bestLoss 𝒜 f X) / γ ≤ U / γ := by
+        gcongr; linarith [bestLoss_nonneg 𝒜 f X]
       linarith
     have k1 := key C fun h => hX (subset_toMeasurable _ _ h)
     by_cases hX' : X ∈ A₂
     · rw [indicator_of_mem hX']; linarith
     have k2 := key (Φ + ε) fun h => hX' (subset_toMeasurable _ _ h)
     linarith
-  have h6 : ∫ X, max (lineGain 𝒢 f f' X - Φ) 0 ∂P ≤
+  have h6 : ∫ X, max (((bestRisk 𝒢 f n - bestLoss 𝒜 f X) / lineScale f f' n) - Φ) 0 ∂P ≤
       (ε + (∫ X, ξ X ∂P) / γ) + (U / γ * P.real A₁ + C * P.real A₂) := by
     refine (integral_mono_of_nonneg (.of_forall fun _ => le_max_right _ _) (i3.add i4)
       (.of_forall hpt)).trans (le_of_eq ?_)
@@ -130,6 +131,10 @@ theorem upper_mean (H : NearUpper 𝒢 f f') : Tendsto (fun n : ℕ =>
   have q3 : C * P.real A₂ ≤ C * ε := by gcongr
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (integral_nonneg fun _ => le_max_right _ _)]
   linarith
+
+theorem upper_mean (H : NearUpper 𝒢 f f') : Tendsto (fun n : ℕ =>
+    ∫ X, max (lineGain 𝒢 f f' X - lineValue 𝒢 f f' n) 0 ∂sampleLaw f n) atTop (𝓝 0) := by
+  exact upper_mean_subset hΩ hf h𝒢 (Subset.refl _) ⟨_,nat_mem h𝒢 one_pos⟩ H
 
 /-- **The formula**, in mean and for the expected gain. -/
 theorem formula_of_near (H : NearUpper 𝒢 f f') :

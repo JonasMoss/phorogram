@@ -49,3 +49,13 @@ example : LimitPointsLine := limit_points_line
 #print axioms limit_points_line
 example : ExactChoiceLine := exact_choice_line
 #print axioms exact_choice_line
+
+/-! The empirical selectors and both joint phase benchmarks. -/
+#print axioms Aggregate.exact_empirical_unit
+#print axioms Aggregate.second_order_regret
+#print axioms Aggregate.gain_empirical_unit
+#print axioms Aggregate.exact_empirical_line
+#print axioms Aggregate.frozen_line_regret
+#print axioms Aggregate.frozen_line_family_gain
+#print axioms Aggregate.Phases.eight_phase
+#print axioms Aggregate.Phases.eight_phase_discrete

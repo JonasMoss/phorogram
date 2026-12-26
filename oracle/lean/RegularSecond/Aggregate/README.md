@@ -55,6 +55,15 @@ for $p=0,\ldots,7$. It breaks ties by count and then by phase. Lean uses
 right-closed cells. Python uses left-closed cells. At each sample size the
 finite menu has only countably many edges, a null set under a density.
 
+[PhaseNoMoment](PhaseNoMoment.lean) proves **`Phases.eight_phase_discrete`**
+under just `LineH1` and `HalfSmooth`. Expected regret is $o(\gamma_n)$
+against all positive integer counts and eight phases, even beyond the
+search window. Both the discrete hindsight gain and the selected rule's
+gain against the best fixed width and origin are asymptotic to $\gamma_n$.
+[PhaseFinite](PhaseFinite.lean) bounds the expected positive excess for
+one deterministic origin per count. [PhaseUnion](PhaseUnion.lean) sums
+these bounds over the eight phases.
+
 [PhaseGain](PhaseGain.lean) proves **`Phases.eight_phase`** for the
 joint winner $W$ of the eight-phase search with the ten empirical pilots.
 Under `LineH1`, `HalfSmooth` and `LogMoment f (1/4)`,

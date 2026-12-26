@@ -36,12 +36,13 @@ variable {f f' : ℝ → ℝ} {Ω : Set ℝ} (hΩ : Ω ∈ lineDomains) (hf : Li
 include hΩ hf h𝒢
 
 /-- **No grid gains more than Φ_n.** -/
-theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ), ∃ K > (0:ℝ),
+theorem value_upper_subset {𝒜₀ : Set (ℝ × ℝ)} (hsub : 𝒜₀ ⊆ 𝒢)
+    (H : NearUpper 𝒜₀ f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ), ∃ K > (0:ℝ),
     ∀ᶠ n : ℕ in atTop, ∃ ξ : (Fin n → ℝ) → ℝ, Integrable ξ (sampleLaw f n) ∧ (∀ X, 0 ≤ ξ X) ∧
     ∫ X, ξ X ∂sampleLaw f n ≤ ε * lineScale f f' n ∧
-    sampleLaw f n {X | ∃ G ∈ 𝒢, C * lineScale f f' n + ξ X < bestRisk 𝒢 f n - loss f G.1 G.2 X} ≤
+    sampleLaw f n {X | ∃ G ∈ 𝒜₀, C * lineScale f f' n + ξ X < bestRisk 𝒢 f n - loss f G.1 G.2 X} ≤
       ENNReal.ofReal (K / n) ∧
-    sampleLaw f n {X | ∃ G ∈ 𝒢, (lineValue 𝒢 f f' n + ε) * lineScale f f' n + ξ X <
+    sampleLaw f n {X | ∃ G ∈ 𝒜₀, (lineValue 𝒢 f f' n + ε) * lineScale f f' n + ξ X <
       bestRisk 𝒢 f n - loss f G.1 G.2 X} ≤ ENNReal.ofReal ε := by
   classical
   obtain ⟨C, hC, H⟩ := H
@@ -86,11 +87,11 @@ theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ
       have hCγ : 0 < C * γ := by positivity
       by_cases hw : |1 / G.1 - b| ≤ ω * b
       · refine .inl ⟨G, hG, hw, ?_⟩
-        have := hUr G hG
+        have := hUr G (hsub hG)
         change C * γ + ξ X < U - _ at hX
         change C * γ + ξ X < _
         linarith
-      · refine .inr ⟨G, hG, ?_, ?_⟩
+      · refine .inr ⟨G, hsub hG, ?_, ?_⟩
         · have : min ω 1 * b ≤ ω * b := by gcongr; exact min_le_left _ _
           linarith
         · have := x2 X
@@ -126,8 +127,8 @@ theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ
     have := log_le_sub_one_of_pos (show (0:ℝ) < 6 by norm_num)
     linarith
   let win (G : ℝ × ℝ) : Prop := |1 / G.1 - b| ≤ min ω 1 * b
-  let 𝒜 (k : ℕ) : Set (ℝ × ℝ) := {G | G ∈ 𝒢 ∧ win G ∧ risk f n G.1 G.2 ≤ U + (k * e) * γ}
-  let ℬ : Set (ℝ × ℝ) := {G | G ∈ 𝒢 ∧ win G}
+  let 𝒜 (k : ℕ) : Set (ℝ × ℝ) := {G | G ∈ 𝒜₀ ∧ win G ∧ risk f n G.1 G.2 ≤ U + (k * e) * γ}
+  let ℬ : Set (ℝ × ℝ) := {G | G ∈ 𝒜₀ ∧ win G}
   have hwin (G : ℝ × ℝ) (hG : G ∈ 𝒢) (h : win G) : |1 / G.1 - b| ≤ ω * b ∧ ⌊1 / G.1⌋₊ ≤ 2 * b ∧
       (⌊1 / G.1⌋₊ : ℝ) ≤ 1 / G.1 ∧ 1 / G.1 < ⌊1 / G.1⌋₊ + 1 := by
     have h0 : 0 < G.1 := (fits_of_mem h𝒢 hG).1
@@ -140,23 +141,23 @@ theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ
     (lev b S.card + η) * γ + ξ X < risk f n G.1 G.2 - loss f G.1 G.2 X}
   have hE (k : ℕ) : sampleLaw f n (E (S' k) (𝒜 k)) ≤ ENNReal.ofReal η := by
     refine h2 _ (hS'c k) _ (fun G hG => hG.1) fun G hG => ?_
-    obtain ⟨a1, a2, a3, a4⟩ := hwin G hG.1 hG.2.1
-    exact ⟨a1, _, Finset.mem_filter.mpr ⟨(hS k _).mpr ⟨G, hG.1, a3, a4, hG.2.2⟩, a2⟩, a3, a4⟩
+    obtain ⟨a1, a2, a3, a4⟩ := hwin G (hsub hG.1) hG.2.1
+    exact ⟨a1, _, Finset.mem_filter.mpr ⟨(hS k _).mpr ⟨G, hsub hG.1, a3, a4, hG.2.2⟩, a2⟩, a3, a4⟩
   have hEW : sampleLaw f n (E W ℬ) ≤ ENNReal.ofReal η := by
     refine h2 _ hWc _ (fun G hG => hG.1) fun G hG => ?_
-    obtain ⟨a1, a2, a3, a4⟩ := hwin G hG.1 hG.2
+    obtain ⟨a1, a2, a3, a4⟩ := hwin G (hsub hG.1) hG.2
     exact ⟨a1, _, Finset.mem_range.mpr (by have := Nat.le_floor a2; omega), a3, a4⟩
   have hSl {k : ℕ} {G : ℝ × ℝ} (hG : G ∈ 𝒜 k) : lev b (S' k).card ≤ Φ + k * e := by
     have h0 : (0:ℝ) ≤ k * e := by positivity
     have h8 := h3 (k * e) h0
     have h9 : lev b (S' k).card ≤ lev b (lineLevel 𝒢 f f' n (k * e)) := by
       rw [← hSc]
-      obtain ⟨a1, a2, a3, a4⟩ := hwin G hG.1 hG.2.1
+      obtain ⟨a1, a2, a3, a4⟩ := hwin G (hsub hG.1) hG.2.1
       refine lev_mono (log_pos hb1) ?_ (by exact_mod_cast Finset.card_le_card (Finset.filter_subset _ _))
       exact_mod_cast Finset.card_pos.mpr
-        ⟨_, Finset.mem_filter.mpr ⟨(hS k _).mpr ⟨G, hG.1, a3, a4, hG.2.2⟩, a2⟩⟩
+        ⟨_, Finset.mem_filter.mpr ⟨(hS k _).mpr ⟨G, hsub hG.1, a3, a4, hG.2.2⟩, a2⟩⟩
     linarith
-  have hsub : {X : Fin n → ℝ | ∃ G ∈ 𝒢, (Φ + ε) * γ + ξ X < U - loss f G.1 G.2 X} ⊆
+  have hevent : {X : Fin n → ℝ | ∃ G ∈ 𝒜₀, (Φ + ε) * γ + ξ X < U - loss f G.1 G.2 X} ⊆
       ({X | ∃ G ∈ 𝒢, min ω 1 * b < |1 / G.1 - b| ∧ loss f G.1 G.2 X < U} ∪ E W ℬ) ∪
         ⋃ k ∈ Finset.range (K + 1), E (S' k) (𝒜 k) := by
     rintro X ⟨G, hG, hX⟩
@@ -168,7 +169,7 @@ theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ
     by_cases hmw : win G
     · set r := risk f n G.1 G.2
       set x := (r - U) / γ
-      have hx0 : 0 ≤ x := div_nonneg (by linarith [hUr G hG]) hγ.le
+      have hx0 : 0 ≤ x := div_nonneg (by linarith [hUr G (hsub hG)]) hγ.le
       have hx : r = U + x * γ := by simp only [x]; field_simp; ring
       rcases le_or_gt x (K * e) with hxK | hxK
       · set k := ⌈x / e⌉₊
@@ -193,7 +194,7 @@ theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ
         have a5 : (lev b W.card + η) * γ ≤ x * γ :=
           mul_le_mul_of_nonneg_right (by linarith) hγ.le
         linarith
-    · exact a1 ⟨G, hG, not_le.mp hmw, by linarith⟩
+    · exact a1 ⟨G, hsub hG, not_le.mp hmw, by linarith⟩
   have hsum : sampleLaw f n (⋃ k ∈ Finset.range (K + 1), E (S' k) (𝒜 k)) ≤
       ENNReal.ofReal ((K + 1) * η) := by
     refine (measure_biUnion_finset_le _ _).trans ((Finset.sum_le_sum fun k _ => hE k).trans ?_)
@@ -201,11 +202,20 @@ theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ
     refine le_of_eq ?_
     congr 1
     rw [← Nat.cast_succ, ENNReal.ofReal_natCast]
-  refine (measure_mono hsub).trans ((measure_union_le _ _).trans
+  refine (measure_mono hevent).trans ((measure_union_le _ _).trans
     ((add_le_add ((measure_union_le _ _).trans (add_le_add hfar hEW)) hsum).trans ?_))
   rw [← ENNReal.ofReal_add (by positivity) (by positivity),
     ← ENNReal.ofReal_add (by positivity) (by positivity)]
   exact ENNReal.ofReal_le_ofReal (by linarith)
+
+theorem value_upper (H : NearUpper 𝒢 f f') : ∃ C > (0:ℝ), ∀ ε > (0:ℝ), ∃ K > (0:ℝ),
+    ∀ᶠ n : ℕ in atTop, ∃ ξ : (Fin n → ℝ) → ℝ, Integrable ξ (sampleLaw f n) ∧ (∀ X, 0 ≤ ξ X) ∧
+    ∫ X, ξ X ∂sampleLaw f n ≤ ε * lineScale f f' n ∧
+    sampleLaw f n {X | ∃ G ∈ 𝒢, C * lineScale f f' n + ξ X < bestRisk 𝒢 f n - loss f G.1 G.2 X} ≤
+      ENNReal.ofReal (K / n) ∧
+    sampleLaw f n {X | ∃ G ∈ 𝒢, (lineValue 𝒢 f f' n + ε) * lineScale f f' n + ξ X <
+      bestRisk 𝒢 f n - loss f G.1 G.2 X} ≤ ENNReal.ofReal ε := by
+  exact value_upper_subset hΩ hf h𝒢 (Subset.refl _) H
 
 end LineH1
 end OracleCount.RegularSecond

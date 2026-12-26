@@ -140,7 +140,7 @@ private theorem lower_menu (a : ℕ → ℝ) :
 
 /-- Uniform curvature for the full eight-phase menu. This estimate needs
 no tail condition. The rounded anchored reference dominates free hindsight. -/
-theorem curvature : Curvature f v := by
+theorem curvature_for {F : Set (ℝ × ℝ)} (hF : Covers F) : Curvature f v F := by
   choose B hb Z hz hu using fun p : Fin 8 => lower_menu hf hs D hv (fun m => edge m p)
   let M := ∑ p, B p
   have hp : 0 ≤ M := Finset.sum_nonneg fun p _ => (hb p).le
@@ -161,13 +161,15 @@ theorem curvature : Curvature f v := by
     linarith only [hR,hY.2]
   refine ae_of_all _ fun X m hmem p => ?_
   have hj0 : (0:ℝ) < j := Nat.cast_pos.mpr (hm _ hj)
-  have h0 : bestLoss freeGrids f X ≤ lossAt f j X :=
-    bestLoss_le f X (G := (1/(j:ℝ),0)) (show 0 < 1/(j:ℝ) by positivity)
+  have h0 : bestLoss F f X ≤ lossAt f j X :=
+    bestLoss_le f X (G := (1/(j:ℝ),0)) (by simpa [edge] using hF j (hm _ hj) 0)
   have h1 : B p ≤ M := Finset.single_le_sum (fun q _ => (hb q).le) (Finset.mem_univ p)
   have h2 : Z p ⟨n,X⟩ ≤ Y ⟨n,X⟩ := Finset.single_le_sum (f := fun q => Z q ⟨n,X⟩)
     (fun q _ => (hz q).1 _) (Finset.mem_univ p)
   unfold t
   linarith only [h p X m hmem,h0,hr' X,h2,mul_le_mul_of_nonneg_right h1 hγ.le]
+
+theorem curvature : Curvature f v := curvature_for hf hs D hv free_covers
 
 omit D hv in
 /-- Only the approximation of the population term remains. -/

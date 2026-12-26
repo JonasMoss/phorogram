@@ -164,12 +164,15 @@ theorem menu_crude : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
       C * lineScale f f' n < risk f n (1 / m) 0 - loss f (1 / m) 0 X} ≤ ENNReal.ofReal (K / n) :=
   menu_crude_at hΩ hf (fun _ => 0)
 
+/-- A deterministic origin for every count. -/
+def originGrids (a : ℕ → ℝ) : Set (ℝ × ℝ) := {G | ∃ m : ℕ, 0 < m ∧ G = (1 / (m:ℝ), a m)}
+
 /-- **Upper bounds near m₀ for the integer menu.** -/
-theorem near_menu : NearUpper integerGrids f f' := by
+theorem near_menu_at (a : ℕ → ℝ) : NearUpper (originGrids a) f f' := by
   classical
-  obtain ⟨C, hC, K, hK, h1⟩ := menu_crude hΩ hf
+  obtain ⟨C, hC, K, hK, h1⟩ := menu_crude_at hΩ hf a
   refine ⟨C, hC, fun ε hε => ?_⟩
-  obtain ⟨T, hT, h2⟩ := LineSpline.noise_upper_line Ω hΩ f f' hf ε hε
+  obtain ⟨T, hT, h2⟩ := LineSpline.noise_upper_at a Ω hΩ f f' hf ε hε
   have hT' : (0:ℝ) < T := by exact_mod_cast hT
   refine ⟨K, hK, min (1 / 2) (1 / T), by positivity, ?_⟩
   filter_upwards [h1, h2, scale_facts hΩ hf 1] with n h1 h2 ⟨hn, hb1, _, _, hγ⟩
@@ -208,6 +211,8 @@ theorem near_menu : NearUpper integerGrids f f' := by
       gcongr
     simp only [Pi.zero_apply, add_zero] at hX
     exact h7.trans_lt hX
+
+theorem near_menu : NearUpper integerGrids f f' := near_menu_at hΩ hf (fun _ => 0)
 
 end LineH1
 end OracleCount.RegularSecond
