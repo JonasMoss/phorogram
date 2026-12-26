@@ -2,7 +2,9 @@
 
 from fractions import Fraction as F
 from itertools import combinations, combinations_with_replacement
-from math import atan, pi, sqrt
+from math import atan, isqrt, pi, sqrt
+from numpy import cos, arange
+from numpy.polynomial import Polynomial, legendre
 from scipy.integrate import quad
 
 
@@ -42,7 +44,7 @@ def limiting_check():
                 cuts = (0, *zs, grid)
                 scores = {0: {0: F(0)}}
                 # A winner has sum |k| <= c/sqrt(3) and total zero.
-                bound = int(float(c) / (2 * sqrt(3)))
+                bound = isqrt(c.numerator**2 // (12*c.denominator**2))
                 for j in cuts[1:]:
                     best = {}
                     for y in range(-bound, bound + 1) if j < grid else [0]:
@@ -65,19 +67,43 @@ def integrate(f):
     return quad(f, 0, 1, epsabs=1e-12, epsrel=1e-12)[0]
 
 
-def constants():
-    # For the linear trend u is proportional to sech(x/2), so
-    # C_u(d)/C_u(0) = (d/2)/sinh(d/2). Integrate (3) by substituting
-    # y=sqrt(1-exp(-d)). Use the equivalent kernel Green formula:
-    # <u,tau_d u>_E = int a(x)^3 a(x+d) dx / 2.
-    def correlation(y):
-        r = sqrt(1-y*y)
-        # t=logistic(x), a(x+d)/a(x)=r/(t+(1-t)r²).
-        return integrate(lambda t: t*(1-t)*r / (2*(t+(1-t)*r*r)))
+def projection_check():
+    # Compare the bridge endpoint integral with (3) on asymmetric and
+    # nonmonotone polynomials as well as the straight line. F=t(1-t)p, h=F'.
+    x = Polynomial([0., 1.])
+    # In the endpoint formula l=v² and the left endpoint is (1-l)u
+    # with u arcsine. Both integrands are low degree polynomials after
+    # dividing the primitive difference by l.
+    v, weights = legendre.leggauss(24)
+    lengths = ((1+v[:, None])/2)**2
+    u = (1 + cos(pi*(arange(16)+0.5)/16))/2
+    left = (1-lengths)*u
+    for p in (Polynomial([-0.5]), x, x*x-x+0.1, 3*x**3-2*x+0.5):
+        primitive = x*(1-x)*p
+        slope = primitive.deriv(2)
+        average = (primitive(left+lengths)-primitive(left))/lengths
+        direct = weights @ (average**2).mean(axis=1) / 2
 
-    projected = 8/(3*pi) * integrate(correlation)
-    assert abs(projected - 1/15) < 1e-10
-    print(f"Linear projection {projected:.10f}, risk ratio {1/(1-12*projected):.8f}")
+        # y=sqrt(1-exp(-d)), r=exp(-d/2). Use the Green kernel source
+        # -a h' dt with a=sqrt(t(1-t)) for the translated inner product.
+        def correlation(y):
+            r = sqrt(1-y*y)
+
+            def integrand(t):
+                den = t+(1-t)*r*r
+                return -slope(t)*t*(1-t)*r*p(t/den)/den
+
+            return quad(integrand, 0, 1, epsabs=1e-10)[0]
+
+        translated = 8/(3*pi)*integrate(correlation)
+        assert abs(translated-direct) < 1e-9, (translated, direct)
+        if p.degree() == 0:
+            assert abs(direct-1/15) < 1e-12
+        print(f"Primitive degree {primitive.degree()}, projection {direct:.10f}, "
+              f"absolute discrepancy {abs(translated-direct):.2g}")
+
+
+def constants():
     print(f"Sharp supremum {1/(1-8/(3*pi)):.10f}")
     for excess in (0.1, 0.001, 0.00001):
         c = 4 + excess
@@ -93,4 +119,5 @@ def constants():
 if __name__ == "__main__":
     empirical_check()
     limiting_check()
+    projection_check()
     constants()
