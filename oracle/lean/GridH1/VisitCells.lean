@@ -37,16 +37,21 @@ theorem geometric_sqrt (k : ℕ) : ∑ i ∈ Finset.range k, √((2:ℝ)^i) ≤ 
     rw [Finset.sum_range_succ, pow_succ, sqrt_mul (by positivity)]
     nlinarith [sqrt_nonneg ((2:ℝ)^k)]
 
+/-- Agreement up to the noise scale at depth i in probability time. -/
+def NearHits (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) (v : ℝ → ℝ) (P : Finset ℝ) (i : ℕ) : Prop :=
+  ∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧
+    |before (times f X) y - n*y - √(n:ℝ)*v y| ≤ √(n*width i)
+
 /-- Visited cells of every depth up to d+J, with one bound for all depths. -/
-theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ),
+theorem curve_cells_all_near {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ),
     1 ≤ T → T ≤ 2^d → Scales n T d J → ∀ {f g : ℝ → ℝ} {lam : ℝ}, PosDens f g lam →
     ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) → Integrable D (iidLaw (densLaw f) n) →
     ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T →
     ∃ H : ℕ → (Fin n → ℝ) → ℝ, (∀ i ≤ d+J, Integrable (H i) (iidLaw (densLaw f) n) ∧
       (∀ X, 0 ≤ H i X) ∧ ∫ X, H i X ∂iidLaw (densLaw f) n ≤ A*(√T*√((2:ℝ)^i))) ∧
       ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
-        Knots f X v P → ∀ i ≤ d+J, ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
-  obtain ⟨A, hA, h⟩ := curve_cells A₀ hA₀
+        ∀ i ≤ d+J, NearHits f X v P i → ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
+  obtain ⟨A, hA, h⟩ := curve_cells_near A₀ hA₀
   refine ⟨A+2, by positivity, fun n T d J hT hTd hs {f g lam} hf D hD hD0 hDi hDm => ?_⟩
   have := hf.prob
   have hT' : 0 < T := by linarith
@@ -54,7 +59,7 @@ theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A
       Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
       ∫ X, V X ∂iidLaw (densLaw f) n ≤ (A+2)*(√T*√((2:ℝ)^i)) ∧
       ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
-        Knots f X v P → ((P.image (cellOf i)).card:ℝ) ≤ V X := by
+        NearHits f X v P i → ((P.image (cellOf i)).card:ℝ) ≤ V X := by
     have hp : 0 ≤ √T*√((2:ℝ)^i) := by positivity
     rcases lt_or_ge i d with hid | hid
     · refine ⟨fun _ => 2^i, integrable_const _, fun _ => by positivity, ?_, ?_⟩
@@ -85,13 +90,32 @@ theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A
   choose! H hH using key
   refine ⟨H, fun i hi => ⟨(hH i hi).1, (hH i hi).2.1, (hH i hi).2.2.1⟩, ?_⟩
   have hall : ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ i, i ≤ d+J → ∀ v : ℝ → ℝ,
-      HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ, Knots f X v P →
+      HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ, NearHits f X v P i →
       ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
     refine ae_all_iff.mpr fun i => ?_
     by_cases hi : i ≤ d+J
     · filter_upwards [(hH i hi).2.2.2] with X hX _ using hX
     · exact ae_of_all _ fun X h => (hi h).elim
-  filter_upwards [hall] with X hX v hv P hP i hi using hX i hi v hv P hP
+  filter_upwards [hall] with X hX v hv P i hi hP using hX i hi v hv P hP
+
+/-- Visited cells of every depth up to d+J, with one bound for all depths. -/
+theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ),
+    1 ≤ T → T ≤ 2^d → Scales n T d J → ∀ {f g : ℝ → ℝ} {lam : ℝ}, PosDens f g lam →
+    ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) → Integrable D (iidLaw (densLaw f) n) →
+    ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T →
+    ∃ H : ℕ → (Fin n → ℝ) → ℝ, (∀ i ≤ d+J, Integrable (H i) (iidLaw (densLaw f) n) ∧
+      (∀ X, 0 ≤ H i X) ∧ ∫ X, H i X ∂iidLaw (densLaw f) n ≤ A*(√T*√((2:ℝ)^i))) ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
+        Knots f X v P → ∀ i ≤ d+J, ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
+  obtain ⟨A,ha,h⟩ := curve_cells_all_near hA₀
+  refine ⟨A,ha,fun n T d J ht htd hs {f g lam} hf D hd hp hi he => ?_⟩
+  obtain ⟨H,b,u⟩ := h n T d J ht htd hs hf D hd hp hi he
+  refine ⟨H,b,?_⟩
+  filter_upwards [u] with X hu v hv P hP i hi
+  apply hu v hv P i hi
+  intro y hy
+  obtain ⟨loc,hit⟩ := hP y hy
+  exact ⟨loc,by rw [← hit,sub_self,abs_zero]; exact sqrt_nonneg _⟩
 
 private theorem nodes_by_level {N : ℕ} {W : Finset ℕ} {H : ℕ → ℝ}
     (hH0 : ∀ i ≤ N, 0 ≤ H i)
