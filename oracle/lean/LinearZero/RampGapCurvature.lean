@@ -117,4 +117,3 @@ theorem curvature (hn : 0 < n) (h : IsOptimal ramp X P)
   linarith
 
 end LinearZero.GapMove
-
