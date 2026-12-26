@@ -1,6 +1,6 @@
 # Which deterministic price minimises expected loss?
 
-**Conjecture for the histogram, conditional theorem below.** Use the
+**Proposed theorem for the histogram, conditional on the paper reductions below.** Use the
 [global model](critical-global.md#statement), including continuous cut
 locations, at least one sloping piece, $L=2\log(n^{-1/3}/w)\to\infty$,
 $nw/(\log n)^3\to\infty$ and $d=(n/L)^{1/3}$. Fix a measurable
@@ -87,19 +87,24 @@ minimum since $G''>0$. This gives the infimum expansion and the
 converse by the same bounded-offset estimates. No differentiation
 of the empirical fit or attainment of the infimum is required.
 
-## Progress on the increment
+## Proposed resolution of the exceptional prices
 
-The [pressure argument](response-window.md) gives a conditional
-proof of the proposed optimum outside a sparse exceptional set.
-Under the same paper inputs every sequence has the predicted
-one-sided lower bound on the optimal price. The full two-sided
-result at exceptional prices remains open. The
-[scalar profile](response-profile.md) gives an alternative variational
-formula for all sequences and identifies the exact unit-increment
-condition equivalent to the universal offset conjecture. The arguments below
-explain why first-order estimates alone do not give the increment.
+The [pressure comparison](response-window.md) first obtains a
+one-sided bound everywhere and the full formula outside a sparse
+set. The [scalar profile](response-profile.md) then reduces the
+all-sequence claim to a unit-increment estimate on the Brownian
+pressure slope. The [fine-noise proof draft](response-tubes.md)
+derives this estimate via Gaussian scale differentiation and
+prediction of the cut locations. On these paper inputs the boxed
+optimal price holds without exceptional prices.
 
-## What remains open
+This route uses [short-bin surcharge integration](response-pressure.md)
+and only needs a weaker lower bound along negative diverging offsets.
+It need not prove condition 2 as written on those sequences.
+The stochastic inputs, including first-order localisation,
+still require verification. The complete argument is not formalised.
+
+## Why first-order risk estimates alone are insufficient
 
 Even monotonicity of a hypothetical short contribution would not
 justify 3. In the limiting excess function one could replace $x$ by

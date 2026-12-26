@@ -20,6 +20,13 @@ include the supporting-line implication, the strict uncrossing
 inequality and the count identity. The path argument and stochastic
 estimates remain paper drafts.
 
+The [Lean interlacing lemmas](../lean/Penalised/FastInterlace.lean)
+use path optimality inequalities to rule out two nested pairs
+and bound discrepancies under explicit gap hypotheses.
+[The count criterion](../lean/Penalised/FastCountCriterion.lean)
+formalises the limiting equivalence assuming the boundary and
+active-tuple estimates.
+
 ## The path comparison
 
 Set $Y(t)=\sqrt6\,t^2/2+\tau W(t)$. Up to terms additive in the
@@ -230,4 +237,6 @@ $O(\sqrt{mD/k}/p)=o(\log p)$.
 Thus it suffices to handle the residual bridges after this change.
 The same argument does not cover the natural mesh size $p^{-1/3}$
 of the cut displacements, since the likelihood estimate then loses
-the small factor. This step leaves the residual-bridge response open.
+the small factor. The [fine-noise argument](response-tubes.md) instead treats the
+full scale score, using a longer discretised horizon. It needs
+only the path comparison in this note.

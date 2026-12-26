@@ -59,14 +59,30 @@ with the response of the corrected count. The new
 the paper inputs it gives the proposed price outside a sparse set
 and a one-sided lower bound everywhere. The
 [Lean secant results](lean/Penalised/FastResponseSecant.lean)
-verify the abstract comparison and tilt ordering. Removing the
-exceptional set from the upper bound is still open. The
+verify the abstract comparison and tilt ordering. The
 [all-sequence profile](notes/response-profile.md) reduces the
 conjecture to a unit-increment bound and gives a finite-horizon
 price comparison. Its [deterministic lemmas](lean/Penalised/FastResponseProfile.lean)
 are checked in Lean. The [interlacing draft](notes/response-interlace.md)
 reduces the remaining question to a finite Brownian count difference
 and bounds the coarse noise contribution.
+
+## Fine-scale count response
+
+The [cut prediction argument](notes/response-tubes.md) proposes
+a proof of the unit-increment bound without exceptional prices.
+It estimates the derivative of the expected count with respect to
+log noise amplitude using a Gaussian score on a long finite grid.
+[Convex hull conditioning](notes/response-hull.md) gives a second
+way to control fine innovations. The [band calculation](notes/response-fine.md)
+is an alternative intermediate reduction.
+
+Lean verifies [interlacing comparisons](lean/Penalised/FastInterlace.lean),
+the [conditional count equivalence](lean/Penalised/FastCountCriterion.lean),
+and [refresh and slope bounds](lean/Penalised/FastBridgeScore.lean).
+Remaining work includes the Gaussian scale derivative, phase prediction,
+probability estimates for the retained innovations and the passage
+from the Brownian model to the empirical histogram.
 
 ## Source search for Lean probability results
 
