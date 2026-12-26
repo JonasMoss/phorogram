@@ -3,6 +3,7 @@ module
 public import RegularSecond.Aggregate.Distance
 public import RegularSecond.Aggregate.Gain
 public import RegularSecond.Aggregate.PhasePaper
+public import RegularSecond.Aggregate.PhaseExceptional
 
 /-! # Hindsight recovery and gain for the empirical spline ensembles -/
 

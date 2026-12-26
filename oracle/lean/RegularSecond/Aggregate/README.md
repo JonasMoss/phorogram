@@ -92,8 +92,11 @@ The empirical score uses its specified tie breaking.
   leading deterministic risk by at least $0.98\gamma_n$. Such grids lie
   in a narrow count window and beat their own risk by $0.96\gamma_n$.
 * [PhaseFew](PhaseFew.lean) bounds the number of exceptional Fourier
-  coefficients for each phase. With high probability none of those grids
-  beats its risk by that much.
+  coefficients for each phase. [PhaseExceptional](PhaseExceptional.lean)
+  proves a polynomial bound on the probability that any phase at any
+  flagged count comes within one percent of the gain scale of the
+  central minimum. The flag can come from any of the ten pilots at
+  any phase.
 * [PhaseDiag](PhaseDiag.lean) and [PhaseSplit](PhaseSplit.lean) give
   a common center across phases for each pilot. [PhaseErrorBound](PhaseErrorBound.lean)
   and [PhaseSharp](PhaseSharp.lean) bound the centered score errors

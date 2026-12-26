@@ -334,45 +334,71 @@ theorem bad_card (b : ℕ → ℝ) (D : LineSpline.Dens univ f v C) (hc : 0 < c)
   refine (h2 _ o).trans_eq ?_
   rw [bestCount_eq hA, mul_rpow ha.le (by positivity), ← rpow_mul hn.le]; norm_num
 
-/-- **The exceptional grids.** -/
-theorem bad_likely (b : ℕ → ℝ) (hf : LineH1 univ f f') (hc : 0 < c)
+/-- Uniform in the choice of deterministic short lists in the central window. -/
+theorem list_rate (a : ℕ → ℝ) (hf : LineH1 univ f f')
     (D : LineSpline.Dens univ f v C) (hv : v =ᵐ[volume] f') :
-    Likely f fun n X => ∀ m ∈ bad b v C c n,
-      risk f n (1/m) (b m) - 96 / 100 * lineScale f f' n ≤ loss f (1/m) (b m) X := by
+    ∃ α > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ,
+      S ⊆ window (LineSpline.pr v) (1/20) n →
+      (S.card : ℝ) ≤ bestCount (LineSpline.pr v) n ^ (13/20 : ℝ) →
+      sampleLaw f n {X | ¬ ∀ m ∈ S,
+        risk f n (1/m) (a m) - 96 / 100 * lineScale f f' n ≤ loss f (1/m) (a m) X} ≤
+        ENNReal.ofReal ((n:ℝ)^(-α)) := by
   have hA := D.energy_pos
-  refine ENNReal.tendsto_nhds_zero.2 fun ε hε => ?_
-  obtain ⟨e, he0, he1, heε⟩ : ∃ e > (0:ℝ), e ≤ 1 / 100 ∧ ENNReal.ofReal e ≤ ε := by
-    rcases eq_or_ne ε ⊤ with rfl | hne
-    · exact ⟨1 / 100, by norm_num, le_rfl, le_top⟩
-    · have h0 := ENNReal.toReal_pos hε.ne' hne
-      refine ⟨min (1 / 100) ε.toReal, by positivity, min_le_left _ _, ?_⟩
-      exact (ENNReal.ofReal_le_ofReal (min_le_right _ _)).trans (ENNReal.ofReal_toReal hne).le
-  obtain ⟨T, hT, hN⟩ := noise_upper_at b univ domain f f' hf e he0
+  let e : ℝ := 1 / 100
+  have he0 : 0 < e := by norm_num [e]
+  have he1 : e ≤ 1 / 100 := le_rfl
+  obtain ⟨T, hT, α, hα, hN⟩ := noise_upper_rate a univ domain f f' hf e he0
+  refine ⟨α,hα,?_⟩
   have hT0 : (0:ℝ) < T := by exact_mod_cast hT
-  filter_upwards [hN, bad_card b D hc, line_pos D, (tendsto_bestCount hA).eventually_ge_atTop (exp 1),
+  filter_upwards [hN, line_pos D, (tendsto_bestCount hA).eventually_ge_atTop (exp 1),
     (tendsto_bestCount_rpow hA (by norm_num : (0:ℝ) < 1 / 5)).eventually_ge_atTop (T:ℝ)]
-    with n h1 h2 h3 h4 h5
+    with n h1 h3 h4 h5 S hwin h2
   rw [← scale_congr (Filter.EventuallyEq.rfl : f =ᵐ[volume] f) hv.symm] at h3
   have eM : lineCount f' n = bestCount (LineSpline.pr v) n := by rw [pr_count, LineSpline.count_congr hv.symm]
   rw [eM] at h1
   set M := bestCount (LineSpline.pr v) n
   have hM : 0 < M := (exp_pos 1).trans_le h4
   have hl : 1 ≤ log M := by rwa [le_log_iff_exp_le hM]
-  have hsub (m : ℕ) (hm : m ∈ bad b v C c n) : T * |(m:ℝ) - M| ≤ M := by
-    have := mem_window.mp ((mem_bad b).mp hm).1
+  have hsub (m : ℕ) (hm : m ∈ S) : T * |(m:ℝ) - M| ≤ M := by
+    have := mem_window.mp (hwin hm)
     calc (T:ℝ) * |(m:ℝ) - M| ≤ M ^ (1 / 5 : ℝ) * M ^ (3 / 4 + 1 / 20 : ℝ) := by gcongr
       _ = M := by rw [← rpow_add hM]; norm_num
-  have hlev : lev M (bad b v C c n).card ≤ 95 / 100 := by
+  have hlev : lev M S.card ≤ 95 / 100 := by
     refine lev_le (by linarith) (by norm_num) ?_
-    have : log ((bad b v C c n).card : ℝ) ≤ 13 / 20 * log M := by
-      rcases Nat.eq_zero_or_pos (bad b v C c n).card with h0 | h0
+    have : log (S.card : ℝ) ≤ 13 / 20 * log M := by
+      rcases Nat.eq_zero_or_pos S.card with h0 | h0
       · rw [h0, Nat.cast_zero, log_zero]; positivity
       · rw [← log_rpow hM]; exact log_le_log (by exact_mod_cast h0) h2
     linarith
-  refine (measure_mono fun X hX => ?_).trans ((h1 _ hsub).trans heε)
+  refine (measure_mono fun X hX => ?_).trans (h1 _ hsub)
   simp only [mem_ofPred_eq, not_forall, not_le] at hX ⊢
   obtain ⟨m, hm, hlt⟩ := hX
-  have h6 := mul_le_mul_of_nonneg_right (show lev M (bad b v C c n).card + e ≤ 96 / 100 by linarith) h3.le
+  have h6 := mul_le_mul_of_nonneg_right (show lev M S.card + e ≤ 96 / 100 by linarith) h3.le
   exact ⟨m, hm, by linarith⟩
+
+/-- The phase detecting an exceptional count and the phase tested for low loss
+may be different. -/
+theorem bad_rate (a b : ℕ → ℝ) (hf : LineH1 univ f f') (hc : 0 < c)
+    (D : LineSpline.Dens univ f v C) (hv : v =ᵐ[volume] f') :
+    ∃ α > (0:ℝ), ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ ∀ m ∈ bad b v C c n,
+      risk f n (1/m) (a m) - 96 / 100 * lineScale f f' n ≤ loss f (1/m) (a m) X} ≤
+      ENNReal.ofReal ((n:ℝ)^(-α)) := by
+  obtain ⟨α,hα,h⟩ := list_rate a hf D hv
+  refine ⟨α,hα,?_⟩
+  filter_upwards [h, bad_card b D hc] with n hn hcard
+  exact hn _ (fun _ hm => ((mem_bad b).mp hm).1) hcard
+
+/-- **The exceptional grids.** -/
+theorem bad_likely (b : ℕ → ℝ) (hf : LineH1 univ f f') (hc : 0 < c)
+    (D : LineSpline.Dens univ f v C) (hv : v =ᵐ[volume] f') :
+    Likely f fun n X => ∀ m ∈ bad b v C c n,
+      risk f n (1/m) (b m) - 96 / 100 * lineScale f f' n ≤ loss f (1/m) (b m) X := by
+  obtain ⟨α,hα,h⟩ := bad_rate b b hf hc D hv
+  refine ENNReal.tendsto_nhds_zero.2 fun ε hε => ?_
+  have ht := ENNReal.tendsto_ofReal (((tendsto_rpow_neg_atTop hα).comp
+    (tendsto_natCast_atTop_atTop (R := ℝ))))
+  rw [ENNReal.ofReal_zero] at ht
+  filter_upwards [h, ht.eventually_le_const hε] with n hn he
+  exact hn.trans he
 
 end OracleCount.RegularSecond.Aggregate.Phases.Moving

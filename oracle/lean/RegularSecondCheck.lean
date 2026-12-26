@@ -66,3 +66,5 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Aggregate.Phases.regret_in_probability
 #print axioms Aggregate.Phases.exact_eight_of_spread
 #print axioms Aggregate.Phases.paper_bound
+#print axioms Aggregate.Phases.exceptional_rate
+#print axioms Aggregate.Phases.exceptional_probability

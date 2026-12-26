@@ -31,7 +31,7 @@ structure Sizes (ε K₁ R b γ D : ℝ) (n : ℕ) : Prop where
   /-- the light bins -/
   mean : (1 + R) * (√b / n) ≤ ε / 8 * γ
   tail : 2 * b * (K₁ * √n * exp (-((ε / 8 * γ * (n ^ 2 / (2 * b))) ^ 2 /
-    (2 * (6 * b ^ (5 / 4 : ℝ) * n + 2 * n))))) ≤ ε / 8
+    (2 * (6 * b ^ (5 / 4 : ℝ) * n + 2 * n))))) ≤ 1 / n
 
 theorem sizes (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {ε K₁ C : ℝ} (hε : 0 < ε) (hK : 1 ≤ K₁) : ∀ᶠ n : ℕ in atTop,
       Sizes ε K₁ (∫ x, f x ^ 2) (lineCount f' n) (lineScale f f' n) (C * log n) n := by
@@ -44,7 +44,7 @@ theorem sizes (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {ε K₁ C : ℝ}
   set c₀ := 6 * ε ^ 2 * R / (4096 * A) * a ^ (3 / 4 : ℝ) with hc₀
   have hc0 : 0 < c₀ := by positivity
   filter_upwards [hf.scale_facts hΩ (max 2 ((8 * (3 + 1 + R) / (ε * √R)) ^ 2 + 1)),
-    (exp_small hc0 (show (0:ℝ) < 1 / 4 by norm_num) K₁).eventually_le_const (show 0 < ε / 8 by positivity),
+    (exp_small_pow hc0 (show (0:ℝ) < 1 / 4 by norm_num) K₁ (7/2)).eventually_le_const one_pos,
     eventually_log_le 2 (show (0:ℝ) < 1 / 12 by norm_num)
       (show 0 < a ^ (1 / 4 : ℝ) / (16 * C ^ 2 + 1) by positivity),
     Spline.ord_small (2 * a) (a := 1 / 3) (b := 1) (ε := 1) (by norm_num) one_pos]
@@ -127,11 +127,12 @@ theorem sizes (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {ε K₁ C : ℝ}
         _ = ε ^ 2 * R * n * (6 * (l * b * b ^ (3 / 4 : ℝ)) / A) / (256 * b) := by field_simp; ring
         _ = ε ^ 2 * R * n ^ 2 / (256 * b) := by rw [← e3]; ring
         _ ≤ _ := by rw [← k3]; exact pow_le_pow_left₀ (by positivity) k2 2
+    rw [le_div_iff₀ hn']
     refine le_trans ?_ h1
-    calc _ ≤ (n:ℝ) ^ 2 * (K₁ * √n * exp (-(c₀ * (n:ℝ) ^ (1 / 4 : ℝ)))) := by
+    calc _ ≤ (n:ℝ) ^ 2 * (K₁ * √n * exp (-(c₀ * (n:ℝ) ^ (1 / 4 : ℝ)))) * n := by
           gcongr; nlinarith
-      _ = K₁ * (((n:ℝ) ^ (2:ℝ) * (n:ℝ) ^ (1 / 2 : ℝ)) * exp (-(c₀ * (n:ℝ) ^ (1 / 4 : ℝ)))) := by
-        rw [sqrt_eq_rpow, rpow_two]; ring
+      _ = K₁ * (((n:ℝ) ^ (3:ℝ) * (n:ℝ) ^ (1 / 2 : ℝ)) * exp (-(c₀ * (n:ℝ) ^ (1 / 4 : ℝ)))) := by
+        rw [sqrt_eq_rpow, show (3:ℝ) = ↑(3:ℕ) by norm_num, rpow_natCast]; ring
       _ = _ := by rw [← rpow_add hn']; norm_num
 
 end OracleCount.RegularSecond.LineSpline

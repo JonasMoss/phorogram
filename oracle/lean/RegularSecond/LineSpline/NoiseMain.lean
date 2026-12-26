@@ -1,6 +1,7 @@
 module
 
 public import RegularSecond.LineSpline.Noise
+public import RegularSecond.LineFormula.UpperRate
 
 /-! # The noise over few integers: transfer to the sample -/
 
@@ -32,23 +33,24 @@ theorem heavy_move {n : ℕ} {l D x y : ℝ} {P : Finset ℝ} {G : ℝ × ℝ} (
   linarith
 
 /-- **The noise over few integers near m₀.** -/
-theorem noise_upper_at (a : ℕ → ℝ) : ∀ Ω ∈ lineDomains, ∀ f f' : ℝ → ℝ, LineH1 Ω f f' → ∀ ε > (0:ℝ),
-  ∃ T : ℕ, 0 < T ∧ ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ,
+theorem noise_upper_rate (a : ℕ → ℝ) : ∀ Ω ∈ lineDomains, ∀ f f' : ℝ → ℝ, LineH1 Ω f f' → ∀ ε > (0:ℝ),
+  ∃ T : ℕ, 0 < T ∧ ∃ α > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ,
     (∀ m ∈ S, T * |(m:ℝ) - lineCount f' n| ≤ lineCount f' n) →
     sampleLaw f n {X | ∃ m ∈ S, (lev (lineCount f' n) S.card + ε) * lineScale f f' n <
-      risk f n (1/m) (a m) - loss f (1/m) (a m) X} ≤ ENNReal.ofReal ε := by
+      risk f n (1/m) (a m) - loss f (1/m) (a m) X} ≤ ENNReal.ofReal ((n:ℝ)^(-α)) := by
   classical
   intro Ω hΩ f f' hf ε hε
   have hw := LineH1.weak hΩ hf
   have hp : IsProbabilityMeasure (Upper.dlaw f) := hw.isProbability
   have hna : NullSingletonClass (Upper.dlaw f) := by unfold Upper.dlaw; infer_instance
-  obtain ⟨ω, hω, hω1, T₀, hT₀, K, hK, hG⟩ := hf.gauss_upper hΩ (show 0 < ε / 4 by positivity)
+  obtain ⟨ω, hω, hω1, T₀, hT₀, K, hK, α, hα, hG⟩ := hf.gauss_upper_rate hΩ (show 0 < ε / 4 by positivity)
   obtain ⟨C, c, hC, hc, hcp⟩ := couple
   obtain ⟨K₁, hK₁, hL⟩ := light_tail_at hw
-  refine ⟨⌈1 / ω⌉₊ + 2, by omega, ?_⟩
+  let δ := min α 1
+  have hd : 0 < δ := by unfold δ; positivity
+  refine ⟨⌈1 / ω⌉₊ + 2, by omega, δ / 2, half_pos hd, ?_⟩
   filter_upwards [hG, sizes hΩ hf (C := C + 1 / c) hε hK₁,
-    (tendsto_const_div_atTop_nhds_zero_nat C).eventually_le_const (show 0 < ε / 8 by positivity)]
-    with n h1 Z h2 S hS
+    LineH1.absorb_power (C + 2) hd] with n h1 Z h2 S hS
   have hn := Z.pos
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hn1 : (1:ℝ) ≤ n := by exact_mod_cast hn
@@ -102,7 +104,7 @@ theorem noise_upper_at (a : ℕ → ℝ) : ∀ Ω ∈ lineDomains, ∀ f f' : �
   have hL0 : 0 ≤ L := lev_nonneg _ _
   -- the Gaussian bound
   have g1 : (normalLaw (Finset P)).real {w | ∃ g ∈ Q, (L + ε / 4) * γ <
-      -gForm (matG f n l P g) 0 w} ≤ ε / 4 := by
+      -gForm (matG f n l P g) 0 w} ≤ (n:ℝ)^(-α) := by
     have := h1 l hl0 (by
       rw [hl, sqrt_eq_rpow, ← rpow_one_add' hb0.le (by norm_num)]
       exact rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)) P
@@ -155,7 +157,7 @@ theorem noise_upper_at (a : ℕ → ℝ) : ∀ Ω ∈ lineDomains, ∀ f f' : �
   set t := ε / 8 * γ * (n ^ 2 / (2 * b)) with ht
   let B (m : ℕ) : Set (Fin n → ℝ) := {X | LineFormula.rest f (1 / m) (a m) (heavyF f n l (1 / m) (a m)) X <
     -((t + 1 + n * (1 / m) * R) / (n ^ 2 * (1 / m)))}
-  have g5 : (sampleLaw f n).real (⋃ m ∈ S, B m) ≤ ε / 8 := by
+  have g5 : (sampleLaw f n).real (⋃ m ∈ S, B m) ≤ 1 / n := by
     refine (measureReal_biUnion_finset_le _ _).trans ((Finset.sum_le_card_nsmul _ _ _ fun (m : ℕ) hm =>
       hL n (1 / (m:ℝ)) (a m) l t hn (one_div_pos.mpr (hpos m hm)) hl0 (by positivity)).trans ?_)
     rw [nsmul_eq_mul]
@@ -192,17 +194,36 @@ theorem noise_upper_at (a : ℕ → ℝ) : ∀ Ω ∈ lineDomains, ∀ f f' : �
       rw [e1]; linarith
     linarith
   refine (measure_mono hsub).trans ((measure_union_le _ _).trans ?_)
-  have g6 : sampleLaw f n (⋃ m ∈ S, B m) ≤ ENNReal.ofReal (ε / 8) := by
+  have g6 : sampleLaw f n (⋃ m ∈ S, B m) ≤ ENNReal.ofReal (1 / n) := by
     rw [← ofReal_measureReal (measure_ne_top _ _)]; exact ENNReal.ofReal_le_ofReal g5
   have g7 : normalLaw (Finset P) {w | ∃ g ∈ Q, (L + ε / 4) * γ <
-      -gForm (matG f n l P g) 0 w} ≤ ENNReal.ofReal (ε / 4) := by
+      -gForm (matG f n l P g) 0 w} ≤ ENNReal.ofReal ((n:ℝ)^(-α)) := by
     rw [← ofReal_measureReal (measure_ne_top _ _)]; exact ENNReal.ofReal_le_ofReal g1
-  calc _ ≤ (ENNReal.ofReal (ε / 8) + ENNReal.ofReal (ε / 4)) + ENNReal.ofReal (ε / 8) :=
-        add_le_add (g2.trans (add_le_add (ENNReal.ofReal_le_ofReal h2) g7)) g6
-    _ = ENNReal.ofReal (ε / 8 + ε / 4 + ε / 8) := by
+  have hi : 1 / (n:ℝ) ≤ (n:ℝ)^(-δ) := by
+    rw [one_div, ← rpow_neg_one]
+    exact rpow_le_rpow_of_exponent_le hn1 (neg_le_neg (min_le_right _ _))
+  have ha : (n:ℝ)^(-α) ≤ (n:ℝ)^(-δ) :=
+    rpow_le_rpow_of_exponent_le hn1 (neg_le_neg (min_le_left _ _))
+  calc _ ≤ (ENNReal.ofReal (C / n) + ENNReal.ofReal ((n:ℝ)^(-α))) + ENNReal.ofReal (1 / n) :=
+        add_le_add (g2.trans (add_le_add le_rfl g7)) g6
+    _ = ENNReal.ofReal (C / n + (n:ℝ)^(-α) + 1 / n) := by
         rw [ENNReal.ofReal_add (by positivity) (by positivity),
           ENNReal.ofReal_add (by positivity) (by positivity)]
-    _ ≤ _ := ENNReal.ofReal_le_ofReal (by linarith)
+    _ ≤ _ := ENNReal.ofReal_le_ofReal (le_trans (by
+      rw [show C / n = C * (1 / n) by ring]
+      linarith [mul_le_mul_of_nonneg_left hi hC]) h2)
+
+theorem noise_upper_at (a : ℕ → ℝ) : ∀ Ω ∈ lineDomains, ∀ f f' : ℝ → ℝ, LineH1 Ω f f' → ∀ ε > (0:ℝ),
+  ∃ T : ℕ, 0 < T ∧ ∀ᶠ n : ℕ in atTop, ∀ S : Finset ℕ,
+    (∀ m ∈ S, T * |(m:ℝ) - lineCount f' n| ≤ lineCount f' n) →
+    sampleLaw f n {X | ∃ m ∈ S, (lev (lineCount f' n) S.card + ε) * lineScale f f' n <
+      risk f n (1/m) (a m) - loss f (1/m) (a m) X} ≤ ENNReal.ofReal ε := by
+  intro Ω hΩ f f' hf ε hε
+  obtain ⟨T,hT,α,hα,h⟩ := noise_upper_rate a Ω hΩ f f' hf ε hε
+  refine ⟨T,hT,?_⟩
+  filter_upwards [h, ((tendsto_rpow_neg_atTop hα).comp
+    (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_le_const hε] with n hn he S hS
+  exact (hn S hS).trans (ENNReal.ofReal_le_ofReal he)
 
 theorem noise_upper_line : NoiseUpperLine := noise_upper_at (fun _ => 0)
 
