@@ -1,6 +1,6 @@
 # Hindsight at second order: one formula for all of $H^1[0,1]$
 
-Status: **Theorem 1, Theorem 2 and part (a) of the corollary are proved in Lean** ([formula_unit](../lean/RegularSecond/Formula/Main.lean), [limit_points_unit](../lean/RegularSecond/Values/Main.lean)). The Lean proof of Theorem 2 is the simpler one in 6.0. Lean also proves [part (c)](../lean/RegularSecond/Noise/Main.lean) and the [subsequential zero example in (d)](../lean/RegularSecond/Counter/Unit.lean) using a variant of P6. The sharper bound in (b) remains a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Notation as in [regular-second-order.md](regular-second-order.md). Cited results are listed in section 7.
+**Lean status.** Lean proves [Theorem 1](../lean/RegularSecond/Formula/Main.lean), [Theorem 2 and Corollary (a)](../lean/RegularSecond/Values/Main.lean), [the modulus and Sobolev bounds in (b)](../lean/RegularSecond/Modulus/Main.lean), [part (c)](../lean/RegularSecond/Noise/Main.lean) and [the subsequential zero example in (d)](../lean/RegularSecond/Counter/Unit.lean) using a variant of P6. The proof of Theorem 2 in Lean is the simpler one in 6.0. This paper argument has had a second AI reading but no human review. Notation follows [regular-second-order.md](regular-second-order.md). Section 7 lists the cited results.
 
 ## 0. Setting and results
 
@@ -14,6 +14,8 @@ $C$ denotes constants that depend on $f$ only. "Whp" means off an event of proba
 **Theorem 1.** For every nonuniform density $f\in H^1[0,1]$
 $$\mathbb E\Big|\frac{\inf_mM(m)-\inf_mL(m)}{\gamma_n}-\Phi_n\Big|\to0 .$$
 In particular $\Gamma_n/\gamma_n=\Phi_n+o(1)$, and $(\inf M-\inf L)/\gamma_n=\Phi_n+o_p(1)$.
+
+The separate Lean theorem [variance_unit](../lean/RegularSecond/Variance/Unit.lean) gives $\mathrm{Var}(\inf_m L(m))=O(m_0/n^2)$. Thus the realized gain divided by $\gamma_n$ differs from its expectation by $o_{L^2}(1)$. Together with Theorem 1 this also gives convergence to $\Phi_n$ in mean square.
 
 **Corollary.**
 - (a) $0\le\liminf\Gamma_n/\gamma_n\le\limsup\Gamma_n/\gamma_n\le2/\sqrt3$.
@@ -157,7 +159,7 @@ Let $\delta\to0$. So $Z_n-\Phi_n\to0$ in probability.
 
 **Proof of the corollary.** (a) is (1c).
 
-(b) Let $M^\circ(m)=\frac mn+\frac A{12m^2}$. By (1), (2), $M=M^\circ-\|f\|^2/n+O(m_0^{-2-\alpha})$ for $|m/m_0-1|\le\frac12$. There $M^\circ(m)-\min M^\circ\ge c(m-m_0)^2/(m_0n)\ge c'(m-m_0)^2m_0^{-4}$. If $M(m)\le\inf M+3\gamma_n$, then $(m-m_0)^2\le C(m_0^{2-\alpha}+m_0^{3/2}\sqrt{\log m_0})$. So $N_n(3)\le m_0^{1-\alpha/2+o(1)}$, which bounds $\Phi_n$. For $f\in H^s$, $\omega(\delta)=O(\delta^{s-1})$.
+(b) Let $M^\circ(m)=\frac mn+\frac A{12m^2}$. By (1), (2), $M=M^\circ-\|f\|^2/n+O(m_0^{-2-\alpha})$ for $|m/m_0-1|\le\frac12$. There $M^\circ(m)-\min M^\circ\ge c(m-m_0)^2/(m_0n)\ge c'(m-m_0)^2m_0^{-4}$. If $M(m)\le\inf M+3\gamma_n$, then $(m-m_0)^2\le C(m_0^{2-\alpha}+m_0^{3/2}\sqrt{\log m_0})$. So $N_n(3)\le m_0^{1-\alpha/2+o(1)}$, which bounds $\Phi_n$. For $1<s\le3/2$, finiteness of the [intrinsic Gagliardo integral of $f'$ at order $s-1$](../lean/RegularSecond/Modulus/Basic.lean) gives $\omega(\delta)=O(\delta^{s-1})$.
 
 (c) $\alpha=\frac12$ in (b) gives $\limsup\le1$. The error above is now $O(n^{-5/6})=o(\gamma_n)$, and $M^\circ-\min M^\circ\le C(m-m_0)^2/(m_0n)$. So for each $t>0$ all $|m-m_0|\le m_0^{3/4}$ belong to the level $t$ for large $n$. So $\liminf\Phi_n\ge1-t$ for each $t>0$.
 

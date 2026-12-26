@@ -17,6 +17,8 @@ All four statements are proved, with no hypothesis left and only the axioms `pro
 
 The statements are in [Goals](../lean/RegularSecond/Goals.lean) and [GoalsHalf](../lean/RegularSecond/GoalsHalf.lean). That the best loss is measurable is part of each. A human should read those two files and [Basic](../lean/RegularSecond/Basic.lean).
 
+[Sharpness in probability](../lean/RegularSecond/Variance/Sharp.lean) holds for every $0<\theta<1/4$ in $H^1$ and $0<\theta<1/6$ in $H^{3/2}$. For each exponent one density satisfying $T_\theta$ gives realized gain divided by $\gamma_n$ tending to infinity in probability, although $\limsup\Phi_n\le2/\sqrt3$. It works for both origins on the line and for origin zero on the half-line.
+
 **Not covered.**
 - These threshold theorems give orders. The constant under (S) and $T_{1/4}$ is proved below. At $H^{3/2}$ and $T_{1/6}$ the endpoint constant is a [paper result](regular-second-order-tails.md).
 - $H^\sigma$ for other $\sigma$.
@@ -76,7 +78,20 @@ Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as defini
 
 **Scope of the examples.** For each fixed $c>0$ the spline example has $f\ge1/2$. Its slope satisfies the intrinsic Gagliardo condition at every order $0<\sigma<1/2$, is Hölder of every such order, and has $L^2$ translation modulus $O(\sqrt h\log(1/h))$. It fails (S). The probability bound allows any score minimizer to come within $M\gamma_n$ of the least loss over all positive integers, for any fixed $M\ge0$. Taking $M=0$ includes favorable tie-breaking.
 
-**Not covered.** The sharper upper constant $\sqrt{\frac23(3-s)}$ in [regular-formula.md](regular-formula.md), the faster-than-every-power decay in [P6](regular-second-order.md), the rates $n^{-1/7}$ and $n^{-c}$ and Theorem C in [regular-exact.md](regular-exact.md) remain on paper.
+**Not covered.** The faster-than-every-power decay in [P6](regular-second-order.md), the rates $n^{-1/7}$ and $n^{-c}$ and Theorem C in [regular-exact.md](regular-exact.md) remain on paper.
+
+## Results on all three domains
+
+Take a fixed $H^1$ density, nonuniform on $[0,1]$. The integer benchmark uses all $m\ge1$ with an edge at zero. Continuous widths allow a fixed origin on either unbounded domain and a free origin on $\mathbb R$.
+
+| Result | Hypotheses and conclusion | Lean |
+|---|---|---|
+| Same-sample pilot | On the usual finite integer menu, minimize squared distance to any $H^1$ pilot. Slope error $o_p(n^{-1/6}\sqrt{\log n})$ gives $o_p(\gamma_n)$ regret against integer hindsight, simultaneously for all minimizers | [unit_regret](../lean/RegularSecond/Pilot/Unit.lean), [line_regret](../lean/RegularSecond/Pilot/Line.lean) |
+| Realized gain of that pilot | With (S), the gain over the best deterministic risk divided by $\gamma_n$ tends to one in probability, without a tail condition, even for continuous benchmarks. With $T_{1/4}$, regret against continuous hindsight is $o_p(\gamma_n)$ | [unit_gain](../lean/RegularSecond/Pilot/Unit.lean), [line_gain](../lean/RegularSecond/Pilot/Line.lean), [continuous_regret](../lean/RegularSecond/Pilot/Main.lean) |
+| Upper constants | If the intrinsic $L^2$ modulus of $f'$ is $O(t^\alpha)$, $0<\alpha\le1/2$, then $\limsup\Gamma_n/\gamma_n\le\sqrt{\frac43(1-\alpha/2)}$. For $H^s$, $1<s\le3/2$, the bound is $\sqrt{\frac23(3-s)}$. Continuous benchmarks assume $T_{1/4}$ | [Modulus](../lean/RegularSecond/Modulus/Main.lean) |
+| Concentration without tails | $\mathrm{Var}(\inf L)=O(m_0/n^2)$, so the realized and expected gains divided by $\gamma_n$ differ by $o_{L^2}(1)$ | [variance_unit](../lean/RegularSecond/Variance/Unit.lean), [variance_line](../lean/RegularSecond/Variance/Line.lean) |
+
+The [variance bound](../lean/RegularSecond/Variance/Family.lean) allows nonempty deterministic families varying with $n$, provided the least loss is measurable up to null sets and the best risk is $O(m_0/n)$. The [upper bound on $\Phi_n$](../lean/RegularSecond/Modulus/Menus.lean) needs no tail assumption for allowed families whose best risk is optimal to first order.
 
 ## Done: the line and the half-line
 
@@ -90,12 +105,13 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 | Sobolev sharpness | a common compactly supported density in every $H^s$, $1\le s<3/2$, with zero as a subsequential limit for each standard family including anchored integers | [Line](../lean/RegularSecond/Counter/Line.lean) | **proved** by `Counter.sharp_line` |
 | `GapLine` | near ties are neighbours, no tail condition | [`LineGap`](../lean/RegularSecond/LineGap/Main.lean) | **proved**: `gap_line` |
 | Theorem 4(a,b) | nested menu bound and comparison of integer and continuous hindsight under (S) and $T_{1/4}$ | [`Menus`](../lean/RegularSecond/LineFormula/Menus.lean) | **proved** by `nested_menu_value`, `menu_comparison` and `integer_menu_hindsight` |
+| Theorem 4(d) | for compact support the $n^{-1/6}$ mesh in inverse width and phase loses $o(\gamma_n)$ in expected least loss, without (S) | [Mesh](../lean/RegularSecond/Mesh/Main.lean) | **proved** by `Mesh.cost_value` and `Mesh.hindsight` |
 | Proposition 5 | heavy-tail examples defeat every deterministic polynomial list of grids | [`Lists`](../lean/RegularSecond/Sharp/Lists.lean) | **proved** by `polynomial_lists_half` and `polynomial_lists` |
 | `ExactChoiceLine` | under (S) the spline rule finds hindsight over all positive integers with an edge at zero. The plain score also assumes $f'\in L^1$ or $T_{1/2}$. The off-diagonal score needs neither | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
 
 The [line example](../lean/RegularSecond/Counter/Line.lean) has a finite full-line Gagliardo integral for its derivative at every order $0<\sigma<1/2$. Lean proves failure of (S) separately on each domain. The stronger $o(\sqrt{m_0}/n)$ estimate in [Q8](regular-second-order-line.md) remains on paper.
 
-**Not covered.** From [regular-formula-line.md](regular-formula-line.md): Proposition 2 (no tail condition) and Theorem 4(c,d). For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$. From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Proposition 3, and Theorem 4 (the rule over all grids).
+**Not covered.** [Theorem 4(c)](regular-formula-line.md) remains on paper. For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$. From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Proposition 3, and Theorem 4 (the rule over all grids).
 
 ## Also open
 
