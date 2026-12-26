@@ -34,6 +34,10 @@ for the anchored line case.
 
 ## Unit interval
 
+[Empirical](Empirical.lean) proves `exact_empirical_unit` for the full frozen
+selector under `UnitDensity` alone. This assumes a nonuniform H¹ density
+and the half-order L² modulus bound on the derivative.
+
 [Unit](Unit.lean) specifies the [frozen selector](../../../sim/regular/aggregate/regular.py)
 by weighted distances. It includes the 18 spline multipliers with repeated
 resolutions sharing one weight, the unconditional uniform component, the
@@ -53,10 +57,31 @@ now localizes any count within that tolerance of the best criterion by
 subtracting the tolerance at that count before localization. The larger
 loss gap then forces that count to be the unique loss winner.
 
-The remaining hypothesis in `exact_unit_of_small_aux` is that `SmallAux`
-holds with probability tending to one. Concretely, after dividing by total
-weight, the auxiliary discrepancy above must be strictly below 1/(240n)
-uniformly over menu pairs. For the fixed dictionary the derivative and
-interval bounds on paper give order n^(−7/6) log^(5/2) n, which suffices. The [paper proof](../../../sim/regular/aggregate/stability.md)
-gives the quantitative argument. Neither the Python implementations nor
-the banded solver, tail truncation or floating-point arithmetic are verified.
+### Controlling the auxiliary models
+
+[Control](Control.lean) proves that `SmallAux` follows by centering each
+component at a count-independent constant and subtracting its weight times
+the loss. It suffices to control either one of two cases for each feature h.
+The uniform component uses h = 0.
+
+* [Reference](Reference.lean) uses the empirical spline risk bound and
+  reproduction to lower bound the reference log weight per observation
+  by any number strictly below (∫ f² − 1)/4, with probability tending to one.
+  [Weights](Weights.lean) proves that a feature with (∫ f h)² < ∫ f² − 1
+  has exponentially small relative weight. Its bounded effect on score
+  differences is then negligible.
+* In the other case, [Feature](Feature.lean) shows f = 1 + (∫ f h) h
+  almost everywhere. [Sample](Sample.lean) and [Deviation](Deviation.lean)
+  apply a fourth-moment bound to the coefficient and the bin averages.
+  With probability tending to one the coefficient error is at most
+  n^(−9/20), and the empirical average of h minus its bin average is
+  bounded by C n^(−3/5) simultaneously on the menu. Their product is
+  O(n^(−21/20)), small enough for the margin.
+
+The finite sum preserves this control. The final theorem instantiates
+the weight bounds for the exact screen, width-dependent center counts
+and uniform offset. The [paper proof](../../../sim/regular/aggregate/stability.md)
+also addresses expected regret and more general dictionaries. The Lean
+proof concerns exact recovery in probability. Neither the Python
+implementations nor the banded solver, tail truncation or floating-point
+arithmetic are verified.

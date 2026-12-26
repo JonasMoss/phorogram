@@ -1,7 +1,7 @@
 module
 
 public import RegularSecond.Aggregate.Distance
-public import RegularSecond.Aggregate.Margin
+public import RegularSecond.Aggregate.Empirical
 public import RegularSecond.LineSpline.Main
 
 /-! # Hindsight recovery by the empirical spline ensembles -/
@@ -34,7 +34,7 @@ theorem exact_cross_line
   cross_exact hf hk (exact_empirical_line hΩ hf hs ht hne K hk)
 
 /-- Only the global component of the bounded selector. For the full rule see
-`exact_unit_of_small_aux`. -/
+`exact_empirical_unit`. -/
 theorem exact_global {f f' : ℝ → ℝ} (hf : UnitDensity f f') : Exact f globalScore :=
   global_exact exact_choice_unit hf
 
