@@ -2,6 +2,7 @@ module
 
 public import RegularSecond.LineGap.Split
 public import RegularSecond.LineGap.Cum
+public import RegularSecond.Select.Tail
 
 /-! # Rare events on the sample -/
 
@@ -66,6 +67,69 @@ theorem cen_cheb (hf : WeakDensity f) {A : Set ℝ} (hA : MeasurableSet A) {t : 
   rw [hE] at h
   exact h.trans (ENNReal.ofReal_le_ofReal (by gcongr))
 
+/-- Exponential moments of a centered count. The variance proxy keeps the
+length of the interval, which is essential at shrinking grid distance. -/
+private theorem cen_mgf (hf : WeakDensity f) {A : Set ℝ} (hA : MeasurableSet A)
+    {t : ℝ} (ht : 2 * |t| ≤ 1) :
+    Integrable (fun X : Fin n → ℝ => exp (t * cen f A X)) (sampleLaw f n) ∧
+    mgf (cen (n := n) f A) (sampleLaw f n) t ≤ exp (n * t ^ 2 * ∫ x in A, f x) := by
+  classical
+  have := hf.isProbability_sample n
+  have := law1_prob hf
+  let g : ℝ → ℝ := A.indicator 1
+  let p := ∫ x in A, f x
+  have hg : Measurable g := measurable_one.indicator hA
+  have hg1 (x : ℝ) : |g x| ≤ 1 := by by_cases hx : x ∈ A <;> simp [g, hx]
+  have h0 : ∫ x, g x ∂law1 f = p := by
+    rw [integral_indicator_one hA, law1_real hf hA]
+  have h1 : ∫ x, g x ^ 2 ∂law1 f = p := by
+    have ht (x : ℝ) : g x ^ 2 = g x := by by_cases hx : x ∈ A <;> simp [g,hx]
+    simp_rw [ht,h0]
+  have eq (X : Fin n → ℝ) : cen f A X = ∑ i, (g (X i) - p) := by
+    rw [Finset.sum_sub_distrib]
+    simp [cen,g,p,indicator_apply]
+  constructor
+  · simp_rw [eq]
+    refine Integrable.of_bound (Measurable.aestronglyMeasurable (by fun_prop))
+      (exp (|t| * (n * (1 + |p|)))) (.of_forall fun X => ?_)
+    rw [Real.norm_of_nonneg (exp_pos _).le]
+    refine exp_le_exp.mpr ((le_abs_self _).trans ?_)
+    rw [abs_mul]
+    refine mul_le_mul_of_nonneg_left ((Finset.abs_sum_le_sum_abs _ _).trans ?_) (abs_nonneg _)
+    simpa [mul_add] using (Finset.sum_le_card_nsmul (Finset.univ : Finset (Fin n))
+      (fun i => |g (X i) - p|) (1 + |p|) fun i _ =>
+        (abs_sub _ _).trans (add_le_add_left (hg1 (X i)) _))
+  · have h2 := exp_moment_le (μ := law1 f) hg (θ := t) hg1 (by simpa using ht)
+    rw [h0,h1] at h2
+    rw [mgf]
+    simp_rw [eq, Finset.mul_sum, exp_sum]
+    have h3 := integral_fintype_prod_eq_pow (ι := Fin n) (μ := law1 f) (f := fun x => exp (t * (g x - p)))
+    rw [Fintype.card_fin] at h3
+    refine h3.trans_le ((pow_le_pow_left₀ (integral_nonneg fun _ => (exp_pos _).le) h2 n).trans ?_)
+    rw [← exp_natCast_mul, ← mul_assoc]
+
+theorem cen_tail (hf : WeakDensity f) {A : Set ℝ} (hA : MeasurableSet A)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * t ≤ 1) (u : ℝ) :
+    sampleLaw f n {X | u ≤ |cen f A X|} ≤
+      ENNReal.ofReal (2 * exp (n * t ^ 2 * (∫ x in A, f x) - t * u)) := by
+  have := hf.isProbability_sample n
+  obtain ⟨hi, hm⟩ := cen_mgf (n := n) hf hA (t := t) (by rwa [abs_of_nonneg ht0])
+  obtain ⟨hi', hm'⟩ := cen_mgf (n := n) hf hA (t := -t) (by rwa [abs_neg,abs_of_nonneg ht0])
+  have hu := (measure_ge_le_exp_mul_mgf (X := cen f A) u ht0 hi).trans
+    (mul_le_mul_of_nonneg_left hm (exp_pos _).le)
+  have hl := (measure_le_le_exp_mul_mgf (X := cen f A) (-u) (neg_nonpos.mpr ht0) hi').trans
+    (mul_le_mul_of_nonneg_left hm' (exp_pos _).le)
+  rw [← exp_add] at hu
+  rw [neg_sq, ← exp_add] at hl
+  rw [← ofReal_measureReal]
+  refine ENNReal.ofReal_le_ofReal ?_
+  refine (measureReal_mono (s₂ := {X | u ≤ cen f A X} ∪ {X | cen f A X ≤ -u})
+    (fun X hX => ?_)).trans ((measureReal_union_le _ _).trans ((add_le_add hu hl).trans ?_))
+  · rcases le_abs.mp hX.out with h|h
+    · exact .inl h
+    · exact .inr (by simpa using neg_le_neg h)
+  · rw [two_mul]; exact le_of_eq (by congr 2 <;> ring)
+
 theorem cen_mono {A B : Set ℝ} (h : A ⊆ B) (X : Fin n → ℝ) : cen f A X ≤ cen f B X + n * ((∫ x in B, f x) - ∫ x in A, f x) := by
   classical
   have h1 : (∑ i, if X i ∈ A then (1:ℝ) else 0) ≤ ∑ i, if X i ∈ B then (1:ℝ) else 0 := by
@@ -83,9 +147,10 @@ theorem cen_mono {A B : Set ℝ} (h : A ⊆ B) (X : Fin n → ℝ) : cen f A X �
 /-- An increasing family of sets: all deviations at once, by a list of points. -/
 theorem chain (hf : WeakDensity f) (hF0 : 0 < F) {A : ℝ → Set ℝ} (hA : ∀ s, MeasurableSet (A s))
     (hm : Monotone A) (h0 : A 0 = ∅) (hAF : ∀ s t, s ≤ t → (∫ x in A t, f x) - ∫ x in A s, f x ≤ F * (t - s))
-    {H u : ℝ} (hH : 0 < H) (hu : 0 < u) {r : ℕ} (hr : 0 < r) (hru : n * (F * (H / r)) ≤ u / 2) :
+    {H u : ℝ} (hH : 0 < H) (hu : 0 < u) {r : ℕ} (hr : 0 < r) (hru : n * (F * (H / r)) ≤ u / 2)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * t ≤ 1) :
     sampleLaw f n {X | ∃ s ∈ Icc (0:ℝ) H, u < |cen f (A s) X|} ≤
-      ENNReal.ofReal ((r + 1) * (n * (F * H) / (u / 2) ^ 2)) := by
+      ENNReal.ofReal ((r + 1) * (2 * exp (n * t ^ 2 * (F * H) - t * (u / 2)))) := by
   have hr' : (0:ℝ) < r := by exact_mod_cast hr
   have hz (s : ℝ) (hs : 0 ≤ s) (hsH : s ≤ H) : ∫ x in A s, f x ≤ F * H := by
     have h1 := hAF 0 s hs
@@ -133,23 +198,24 @@ theorem chain (hf : WeakDensity f) (hF0 : 0 < F) {A : ℝ → Set ℝ} (hA : ∀
       linarith [abs_lt.2 a1]
   refine (measure_mono hsub).trans ((measure_biUnion_finset_le _ _).trans ?_)
   have h2 : ∀ i ∈ Finset.range (r + 1), sampleLaw f n {X | u / 2 ≤ |cen f (A (i * (H / r))) X|} ≤
-      ENNReal.ofReal (n * (F * H) / (u / 2) ^ 2) := fun i hi => by
-    refine (cen_cheb hf (hA _) (by positivity)).trans (ENNReal.ofReal_le_ofReal ?_)
+      ENNReal.ofReal (2 * exp (n * t ^ 2 * (F * H) - t * (u / 2))) := fun i hi => by
+    refine (cen_tail hf (hA _) ht0 ht _).trans (ENNReal.ofReal_le_ofReal ?_)
     gcongr
     refine hz _ (by positivity) ?_
     have : (i:ℝ) ≤ r := by exact_mod_cast Nat.lt_succ_iff.1 (Finset.mem_range.1 hi)
     calc _ ≤ (r:ℝ) * (H / r) := by gcongr
       _ = H := by field_simp
   refine (Finset.sum_le_card_nsmul _ _ _ h2).trans ?_
-  rw [Finset.card_range, nsmul_eq_mul, ENNReal.ofReal_mul (by positivity)]
+  rw [Finset.card_range, nsmul_eq_mul, ENNReal.ofReal_mul (show 0 ≤ (r:ℝ) + 1 by positivity)]
   gcongr
   rw [show ((r:ℝ) + 1) = ((r + 1 : ℕ) : ℝ) by push_cast; rfl, ENNReal.ofReal_natCast]
 
 /-- The deviations next to the unit interval are at most u, except with small probability. -/
 theorem ends_likely (hf : WeakDensity f) (hF : ∀ x, f x ≤ F) (hF0 : 0 < F) (j : ℤ) {H u : ℝ}
-    (hH : 0 < H) (hu : 0 < u) {r : ℕ} (hr : 0 < r) (hru : n * (F * (H / r)) ≤ u / 2) :
+    (hH : 0 < H) (hu : 0 < u) {r : ℕ} (hr : 0 < r) (hru : n * (F * (H / r)) ≤ u / 2)
+    {t : ℝ} (ht0 : 0 ≤ t) (ht : 2 * t ≤ 1) :
     sampleLaw f n {Z | ¬ EndsGood f j H u Z} ≤
-      2 * ENNReal.ofReal ((r + 1) * (n * (F * H) / (u / 2) ^ 2)) := by
+      2 * ENNReal.ofReal ((r + 1) * (2 * exp (n * t ^ 2 * (F * H) - t * (u / 2)))) := by
   classical
   have int_le (a b : ℝ) (h : a ≤ b) : ∫ x in Ioc a b, f x ≤ F * (b - a) := by
     have h12 := norm_setIntegral_le_of_norm_le_const (f := f) (μ := volume) (C := F)
@@ -174,14 +240,14 @@ theorem ends_likely (hf : WeakDensity f) (hF : ∀ x, f x ≤ F) (hF0 : 0 < F) (
       obtain ⟨⟨x1, x2⟩, x3⟩ := hx
       refine ⟨x1, ?_⟩
       by_contra h'
-      exact x3 ⟨by linarith, x2⟩⟩) hH hu hr hru
+      exact x3 ⟨by linarith, x2⟩⟩) hH hu hr hru ht0 ht
   have c2 := chain (n := n) hf hF0 (A := fun s : ℝ => Ioc ((j:ℝ) + 1) (j + 1 + s))
     (fun s => measurableSet_Ioc) m2 (by simp)
     (key _ (fun s => measurableSet_Ioc) m2 fun s t h => ⟨j + 1 + s, fun x hx => by
       obtain ⟨⟨x1, x2⟩, x3⟩ := hx
       refine ⟨?_, by linarith⟩
       by_contra h'
-      exact x3 ⟨x1, not_lt.1 h'⟩⟩) hH hu hr hru
+      exact x3 ⟨x1, not_lt.1 h'⟩⟩) hH hu hr hru ht0 ht
   refine (measure_mono (t := {X | ∃ s ∈ Icc (0:ℝ) H, u < |cen f (Ioc ((j:ℝ) - s) j) X|} ∪
     {X | ∃ s ∈ Icc (0:ℝ) H, u < |cen f (Ioc ((j:ℝ) + 1) (j + 1 + s)) X|}) fun Z hZ => ?_).trans
       ((measure_union_le _ _).trans ((add_le_add c1 c2).trans (two_mul _).symm.le))

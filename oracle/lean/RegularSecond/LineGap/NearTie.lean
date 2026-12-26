@@ -59,39 +59,42 @@ theorem exp_small {Cc cc x : ℝ} (hCc : 0 ≤ Cc) (hcc : 0 < cc) (hx : 0 < x) :
 /-- The bad observations outside. -/
 theorem bad_outside {X x : ℝ} (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < Ff)
     (hp : 0 < pj f j) (hbig : Big X x n (log n) m) (X13 : 32 * Ff * (4 * Ff + 2) ≤ X)
-    (X14 : 2 / pj f j ≤ X) :
-    sampleLaw f n ({Z | ¬ EndsGood f j (2 / m) (x ^ 47) Z} ∪ {Z | x ^ 52 ≤ |excess f j Z|}) ≤
+    (X14 : 2 / pj f j ≤ X) (X3 : 32 ≤ X) :
+    sampleLaw f n ({Z | ¬ EndsGood f j (2 / m) (x ^ 35) Z} ∪ {Z | x ^ 51 ≤ |excess f j Z|}) ≤
       ENNReal.ofReal (2 / x) := by
   have hx := hbig.x0
   have hm := hbig.m0
-  obtain ⟨e1, e2⟩ := hbig.ends hFf0 (Nat.le_ceil _ : 4 * Ff * x ^ 20 ≤ ⌈4 * Ff * x ^ 20⌉₊)
-    (Nat.ceil_lt_add_one (by positivity)).le X13
+  obtain ⟨e1, et, e2⟩ := hbig.ends hFf0 (Nat.le_ceil _ : 4 * Ff * x ^ 32 ≤ ⌈4 * Ff * x ^ 32⌉₊)
+    (Nat.ceil_lt_add_one (by positivity)).le X13 X3 rfl
   refine (measure_union_le _ _).trans ((add_le_add (ends_likely hf hFf hFf0 j (by positivity)
-    (by positivity) (Nat.ceil_pos.2 (by positivity)) e1)
+    (by positivity) (Nat.ceil_pos.2 (by positivity)) e1 (by positivity) et)
       (excess_likely hf j (by positivity))).trans ?_)
-  have h3 : n / (x ^ 52) ^ 2 ≤ 1 / x :=
+  have h3 : n / (x ^ 51) ^ 2 ≤ 1 / x :=
     (hbig.inside hp X14 (N := n * pj f j) (by rw [sub_self, abs_zero]; positivity)).2
   rw [← ENNReal.ofReal_ofNat, ← ENNReal.ofReal_mul (by norm_num),
     ← ENNReal.ofReal_add (by positivity) (by positivity)]
   refine ENNReal.ofReal_le_ofReal ((add_le_add e2 h3).trans (le_of_eq (by ring)))
 
-/-- One sample size. -/
-theorem near_tie_one (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < Ff) (hp : 0 < pj f j)
+/-- One sample size, with separate growth conditions for the two shrinking parameters. -/
+theorem near_tie_at (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < Ff) (hp : 0 < pj f j)
     (hg : UnitH1 (bar f j (pj f j)) g') (hF : ∀ x, bar f j (pj f j) x ≤ F) (hF0 : 0 < F)
     (hK : CoupleFacts (bar f j (pj f j)) Cc cc) (hCc : 0 ≤ Cc) (hcc : 0 < cc)
     (hV : VarFacts (bar f j (pj f j)) j θ₀ c C κ m) (hθ₀ : 0 < θ₀) (hC : 0 < C) (hc : 0 < c)
     (hκ : κ ≤ 1 / 2) (hκ0 : 0 < κ) {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) (hε1 : ε ≤ 4) {w X x : ℝ}
-    (hw : w = 2 * (|(j:ℝ)| + 2) + 2) (hX : ∀ y ∈ ({6, 4 / κ, 32, cellB c C / ε + 1, 2 * F, 20,
-      16 * Cc, 4 * F * w * (w + 2), (44 + 14 * w) / η, 2 * F * (w + 2), w + 2, 24 * (2 * w + 1),
-      32 * Ff * (4 * Ff + 2), 2 / pj f j, 16 * C / (min 1 c * (ε / 4) / 2),
-      4800 * C / (min 1 c * (ε / 4) / 2)} : Set ℝ), y ≤ X)
+    (hw : w = 2 * (|(j:ℝ)| + 2) + 2) (hX : ∀ y ∈ ({6, 4 / κ, 32, 2 * F, 20,
+      16 * Cc, 4 * F * w * (w + 2), 2 * F * (w + 2), w + 2, 24 * (2 * w + 1),
+      32 * Ff * (4 * Ff + 2), 2 / pj f j} : Set ℝ), y ≤ X)
+    (X4 : cellB c C / ε + 1 ≤ x ^ 16)
+    (X9 : (44 + 14 * w) * √(log n) ≤ η * x ^ 13)
+    (X15 : 16 * C / (min 1 c * (ε / 4) / 2) ≤ x ^ 16)
+    (X16 : 4800 * C / (min 1 c * (ε / 4) / 2) * log n ≤ x ^ 16)
     (hbig : Big X x n (log n) m) (hDc : D.Countable)
     (hD : ∀ P ∈ D, |P.1 - m| ≤ κ * m / 2 ∧ P.2 ∈ Ico (0:ℝ) 1) :
     sampleLaw f n (TieP f n D (η * (√m / (n * √(log n)))) ε) ≤
       ENNReal.ofReal ((11 + 8 * Cc / cc) / x + (3 * (cellB c C / 2 + 3) ^ 2 + 1) *
         (8 * exp 8 / (min 1 c * (ε / 4) / 2) * (24 * θ₀ * η / pj f j))) := by
   simp only [mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq] at hX
-  obtain ⟨X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15, X16⟩ := hX
+  obtain ⟨X1, X2, X3, X5, X6, X7, X8, X10, X11, X12, X13, X14⟩ := hX
   have hx := hbig.x0
   have hx1 := hbig.x1
   have hn0 := hbig.n0
@@ -133,11 +136,11 @@ theorem near_tie_one (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < 
   set θ := η * (√m / (n * √l)) with hθ
   set e := 24 * θ₀ * η / p with he
   have he0 : 0 < e := by positivity
-  let Bad : Set (Fin n → ℝ) := {Z | ¬ EndsGood f j (2 / m) (x ^ 47) Z} ∪
-    {Z | x ^ 52 ≤ |excess f j Z|}
+  let Bad : Set (Fin n → ℝ) := {Z | ¬ EndsGood f j (2 / m) (x ^ 35) Z} ∪
+    {Z | x ^ 51 ≤ |excess f j Z|}
   have hp2 : 0 < p / 2 := by positivity
   have hBad : sampleLaw f n Bad ≤ ENNReal.ofReal (2 / x) :=
-    bad_outside hf hFf hFf0 hp hbig X13 X14
+    bad_outside hf hFf hFf0 hp hbig X13 X14 X3
   have hsq : x ^ 16 ≤ √m := hbig.sqrt_m.1
   have hsm : 0 < √m := by positivity
   have hsl : 0 < √l := by positivity
@@ -158,7 +161,7 @@ theorem near_tie_one (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < 
     obtain ⟨l1, l2⟩ := hbig.lam hF0.le hN0.le hNn X6 X5
     rw [fill_law hprob Z hTm]
     refine (cond_bound (L := L) (R := R) (U := U) (W := W) (cs := cs) (N₀ := (n:ℝ) ^ 12) (e := e)
-      (u := x ^ 47) (x₀ := x / 8) (s := 20 * l) (Λ := x ^ 35) (Λ' := x ^ 20) (δ := x) (ξ := θ)
+      (u := x ^ 35) (x₀ := x / 8) (s := 20 * l) (Λ := x ^ 35) (Λ' := x ^ 19) (δ := x) (ξ := θ)
       hf hn hp hg hF hF0 hK hV hθ₀ hC hc hκ ?_ (by linarith) hL0 ?_ ?_ hU1 hW1 f1 hDc hD hε hε1
       ?_ hcs ?_ ?_ ?_ ?_ ?_ he0 (by exact_mod_cast hN0) z1 (by positivity) (by positivity) l1 l2 ?_
       (hbig.error hη hw0 hF0.le hW0 hW2 hR z2.le X8 X9) ?_).trans ?_
@@ -166,7 +169,7 @@ theorem near_tie_one (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < 
       rwa [div_le_iff₀ hκ0, mul_comm] at this
     · have : (L:ℝ) ≤ R := by
         rw [hRx]
-        exact (hL2.trans (X4.trans hXx)).trans (le_self_pow₀ hx1 (by norm_num))
+        exact (hL2.trans X4).trans (pow_le_pow_right₀ hx1 (by norm_num))
       exact_mod_cast this
     · rw [hRx]; exact hbig.high.trans (pow_le_pow_right₀ hx1 (by norm_num))
     · refine le_trans ?_ hL1
@@ -178,17 +181,16 @@ theorem near_tie_one (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < 
       rw [h2, div_le_iff₀ hL0']
       calc 2 * C = cs / 16 * (256 * C / min 1 c / ε) := by rw [hcs]; field_simp; norm_num
         _ ≤ _ := by gcongr
-    · have := X15.trans hXm
+    · have := X15.trans ((pow_le_pow_right₀ hx1 (by norm_num : 16 ≤ 33)).trans hbig.low)
       rw [div_le_iff₀ hcs0] at this
       rw [div_le_iff₀ hm]; linarith
     · rw [g2]; linarith [hbig.log1]
     · push_cast; exact_mod_cast g1
     · rw [g2]
-      have h1 : 4800 * C / cs * l ≤ x := hbig.Kl X16
-      have h2 : x ≤ √m := (le_self_pow₀ hx1 (by norm_num)).trans hsq
+      have h1 : 4800 * C / cs * l ≤ x ^ 16 := X16
       have h3 : 4800 * C * l ≤ cs * √m := by
         calc _ = cs * (4800 * C / cs * l) := by field_simp
-          _ ≤ _ := by gcongr; exact h1.trans h2
+          _ ≤ _ := by gcongr; exact h1.trans hsq
       calc 400 * (C / √m * (12 * l)) = 4800 * C * l / √m := by ring
         _ ≤ cs := by rw [div_le_iff₀ hsm]; exact h3
     · have h1 : Cc * log (num j Z) ≤ Cc * l :=
@@ -216,6 +218,36 @@ theorem near_tie_one (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < 
   refine (resample_bound hf hp hprob hTm hcond).trans ((add_le_add hBad le_rfl).trans ?_)
   rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
   exact ENNReal.ofReal_le_ofReal (le_of_eq (by ring))
+
+/-- One sample size. -/
+theorem near_tie_one (hf : WeakDensity f) (hFf : ∀ x, f x ≤ Ff) (hFf0 : 0 < Ff) (hp : 0 < pj f j)
+    (hg : UnitH1 (bar f j (pj f j)) g') (hF : ∀ x, bar f j (pj f j) x ≤ F) (hF0 : 0 < F)
+    (hK : CoupleFacts (bar f j (pj f j)) Cc cc) (hCc : 0 ≤ Cc) (hcc : 0 < cc)
+    (hV : VarFacts (bar f j (pj f j)) j θ₀ c C κ m) (hθ₀ : 0 < θ₀) (hC : 0 < C) (hc : 0 < c)
+    (hκ : κ ≤ 1 / 2) (hκ0 : 0 < κ) {η ε : ℝ} (hη : 0 < η) (hε : 0 < ε) (hε1 : ε ≤ 4) {w X x : ℝ}
+    (hw : w = 2 * (|(j:ℝ)| + 2) + 2) (hX : ∀ y ∈ ({6, 4 / κ, 32, cellB c C / ε + 1, 2 * F, 20,
+      16 * Cc, 4 * F * w * (w + 2), (44 + 14 * w) / η, 2 * F * (w + 2), w + 2, 24 * (2 * w + 1),
+      32 * Ff * (4 * Ff + 2), 2 / pj f j, 16 * C / (min 1 c * (ε / 4) / 2),
+      4800 * C / (min 1 c * (ε / 4) / 2)} : Set ℝ), y ≤ X)
+    (hbig : Big X x n (log n) m) (hDc : D.Countable)
+    (hD : ∀ P ∈ D, |P.1 - m| ≤ κ * m / 2 ∧ P.2 ∈ Ico (0:ℝ) 1) :
+    sampleLaw f n (TieP f n D (η * (√m / (n * √(log n)))) ε) ≤
+      ENNReal.ofReal ((11 + 8 * Cc / cc) / x + (3 * (cellB c C / 2 + 3) ^ 2 + 1) *
+        (8 * exp 8 / (min 1 c * (ε / 4) / 2) * (24 * θ₀ * η / pj f j))) := by
+  simp only [mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq] at hX
+  obtain ⟨X1, X2, X3, X4, X5, X6, X7, X8, X9, X10, X11, X12, X13, X14, X15, X16⟩ := hX
+  have h16 : x ≤ x ^ 16 := le_self_pow₀ hbig.x1 (by norm_num)
+  have h16' := hbig.large.trans h16
+  refine near_tie_at hf hFf hFf0 hp hg hF hF0 hK hCc hcc hV hθ₀ hC hc hκ hκ0 hη hε hε1 hw ?_
+    (X4.trans h16') ?_ (X15.trans h16') ((hbig.Kl X16).trans h16) hbig hDc hD
+  · simp only [mem_insert_iff, mem_singleton_iff, forall_eq_or_imp, forall_eq]
+    exact ⟨X1, X2, X3, X5, X6, X7, X8, X10, X11, X12, X13, X14⟩
+  · have hsl : √(log n) ≤ log n := sqrt_le_iff.mpr ⟨hbig.l0.le,by nlinarith [hbig.log1]⟩
+    have hw0 : 0 ≤ w := by rw [hw]; positivity
+    calc _ ≤ (44 + 14 * w) * log n := by gcongr
+      _ = η * ((44 + 14 * w) / η * log n) := by field_simp
+      _ ≤ _ := mul_le_mul_of_nonneg_left
+        ((hbig.Kl X9).trans (le_self_pow₀ hbig.x1 (by norm_num))) hη.le
 
 /-- **Near ties near m₀.** -/
 theorem near_tie {Ω : Set ℝ} {f' : ℝ → ℝ} (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') :
