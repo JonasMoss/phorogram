@@ -158,15 +158,10 @@ theorem at_price (L s y : ℝ) :
   unfold threshold
   ring
 
-theorem price_limit {L z C p : ℕ → ℝ} {H c s : ℝ}
-    (hL : Tendsto L atTop atTop) (hp : Tendsto p atTop (𝓝 s))
-    (hz : Tendsto (fun n => L n*z n) atTop atTop) (hH : 0 < H)
-    (hc : 0 < c) (hC : Tendsto C atTop (𝓝 c))
-    (hS : Tendsto S atTop atTop) (hT : Tendsto T atTop atTop)
-    (hl : Tendsto (fun n => (S n)⁻¹ • (v n).1) atTop (𝓝 0))
-    (hr : Tendsto (fun n => (T n)⁻¹ • (v n).2) atTop (𝓝 0)) :
-    Tendsto (fun n => L n * probability (L n) (2*log (L n)+p n)
-      (z n-H/L n) H (C n) (S n) (T n) (v n)) atTop (𝓝 (rare s * coefficient H c)) := by
+theorem price_shift {L p : ℕ → ℝ} {s : ℝ}
+    (hL : Tendsto L atTop atTop) (hp : Tendsto p atTop (𝓝 s)) :
+    Tendsto (fun n => 2*log (L n)+p n) atTop atTop ∧
+      Tendsto (fun n => (2*log (L n)+p n) / L n) atTop (𝓝 0) := by
   let x := fun n => 2*log (L n)+p n
   have hx : Tendsto x atTop atTop := by
     refine tendsto_atTop_mono' _ ?_ (tendsto_log_atTop.comp hL)
@@ -179,11 +174,13 @@ theorem price_limit {L z C p : ℕ → ℝ} {H c s : ℝ}
     have h : Tendsto (fun n => log (L n)/L n) atTop (𝓝 0) :=
       isLittleO_log_id_atTop.tendsto_div_nhds_zero.comp hL
     simpa [x,add_div,mul_div_assoc] using (h.const_mul 2).add (hp.div_atTop hL)
-  have hz' : ∀ᶠ n in atTop, 0 ≤ z n - H/L n := by
-    filter_upwards [hL.eventually (eventually_gt_atTop 0),
-      hz.eventually (eventually_ge_atTop H)] with n hn hn'
-    exact sub_nonneg.mpr ((div_le_iff₀ hn).mpr (by rwa [mul_comm]))
-  have h := compact_bridge hL hx hs hz' hH hc hC hS hT hl hr
+  exact ⟨hx,hs⟩
+
+theorem price_scale {L p P : ℕ → ℝ} {s b : ℝ}
+    (hL : Tendsto L atTop atTop) (hp : Tendsto p atTop (𝓝 s))
+    (h : Tendsto (fun n => P n / rare (2*log (L n)+p n)) atTop (𝓝 b)) :
+    Tendsto (fun n => L n*P n) atTop (𝓝 (rare s*b)) := by
+  let x := fun n => 2*log (L n)+p n
   have hm : Tendsto (fun n => rare (p n)) atTop (𝓝 (rare s)) :=
     continuous_exp.continuousAt.tendsto.comp (hp.neg.div_const _)
   refine (hm.mul h).congr' ?_
@@ -194,8 +191,23 @@ theorem price_limit {L z C p : ℕ → ℝ} {H c s : ℝ}
       exp_add,exp_neg,exp_log hn]
   rw [he]
   have hr' : 0 < rare (p n) := exp_pos _
-  unfold x
   field_simp
+
+theorem price_limit {L z C p : ℕ → ℝ} {H c s : ℝ}
+    (hL : Tendsto L atTop atTop) (hp : Tendsto p atTop (𝓝 s))
+    (hz : Tendsto (fun n => L n*z n) atTop atTop) (hH : 0 < H)
+    (hc : 0 < c) (hC : Tendsto C atTop (𝓝 c))
+    (hS : Tendsto S atTop atTop) (hT : Tendsto T atTop atTop)
+    (hl : Tendsto (fun n => (S n)⁻¹ • (v n).1) atTop (𝓝 0))
+    (hr : Tendsto (fun n => (T n)⁻¹ • (v n).2) atTop (𝓝 0)) :
+    Tendsto (fun n => L n * probability (L n) (2*log (L n)+p n)
+      (z n-H/L n) H (C n) (S n) (T n) (v n)) atTop (𝓝 (rare s * coefficient H c)) := by
+  obtain ⟨hx,hs⟩ := price_shift hL hp
+  have hz' : ∀ᶠ n in atTop, 0 ≤ z n - H/L n := by
+    filter_upwards [hL.eventually (eventually_gt_atTop 0),
+      hz.eventually (eventually_ge_atTop H)] with n hn hn'
+    exact sub_nonneg.mpr ((div_le_iff₀ hn).mpr (by rwa [mul_comm]))
+  exact price_scale hL hp (compact_bridge hL hx hs hz' hH hc hC hS hT hl hr)
 
 /-- Central candidate mark on the 11/3 price scale. The starts run
 from z-H/L to z+H/L. The compact radius is sent to infinity last. -/
