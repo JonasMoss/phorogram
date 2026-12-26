@@ -10,10 +10,12 @@ identification of $\kappa$. The return estimates use
 **Follow-up on the common constant.** The [pinned bridge argument](micro-bridge.md)
 reduces the comparison at fixed cutoffs to a concentration question.
 Its equation (13) uses two independent marked Brownian bridges and
-averages over durations. The [path stability argument](micro-locality.md)
+averages over durations. The [excursion argument](micro-excursions.md)
+reduces the sufficient decay rate to an inverse logarithmic power.
+The [path stability argument](micro-locality.md)
 bounds changes in the selected marks for price differences $h$ with
 $hL^3\to0$ on local-time intervals of length $L$. This leaves the
-large-length limit at fixed price open. Both follow-ups are paper
+large-length limit at fixed price open. These follow-ups are paper
 arguments and the concentration estimate remains unproved.
 
 Write $\mu_u$ for the Gaussian mean bin intensity per unit natural time,

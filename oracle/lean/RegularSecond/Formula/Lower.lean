@@ -1,6 +1,7 @@
 module
 
 public import RegularSecond.Formula.Upper
+public import RegularSecond.Maxima.LowerRate
 
 /-! # Section 5, lower bound: every set of many numbers of bins near m₀ has one that gains
 
@@ -38,25 +39,29 @@ theorem exists_spaced (S : Finset ℕ) {T : ℕ} (hT : 0 < T) : ∃ S' ⊆ S, S.
   exact_mod_cast h4
 
 /-- The Gaussian maximum over a set S in the window with at least $m_0^d$ elements. -/
-theorem gauss_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d) : ∃ T : ℕ, 2 ≤ T ∧
-    ∀ᶠ n : ℕ in atTop, ∀ M : ℕ, 0 < M → n ≤ M → (∀ m ∈ menuF n, m ∣ M) → ∀ S ⊆ win f' T n,
+theorem unit_gauss_lower_rate (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d) : ∃ T : ℕ, 2 ≤ T ∧
+    ∃ α > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ M : ℕ, 0 < M → n ≤ M → (∀ m ∈ menuF n, m ∣ M) → ∀ S ⊆ win f' T n,
     bestCount f' n ^ d ≤ S.card →
     (normalLaw (Fin M)).real {w | ∀ m ∈ S, -cen (win f' T n) (gNoise f n M w) m <
-      (lev (bestCount f' n) S.card - ε) * unitScale f f' n} ≤ ε := by
+      (lev (bestCount f' n) S.card - ε) * unitScale f f' n} ≤ (n:ℝ)^(-α) := by
   set x := min (1 / 2) (ε / 8)
   have hx0 : 0 < x := by positivity
   have hx1 : x ≤ 1 / 2 := min_le_left _ _
   have hx2 : x ≤ ε / 8 := min_le_right _ _
-  obtain ⟨δ, hδ, N₀, hmax⟩ := maximaLower x ⟨hx0, by linarith⟩
+  obtain ⟨δ, hδ, N₀, hmax⟩ := maximaLowerRate x ⟨hx0, by linarith⟩
   obtain ⟨T, hT, hcov⟩ := cen_cov hf (show 0 < δ / 3 by positivity)
   obtain ⟨q, hq, hop⟩ := cenL_op hf
-  refine ⟨T, hT, ?_⟩
+  let k := x^2 / 720
+  have hk : 0 < k := by unfold k; positivity
+  have hp := best_rate hf (mul_pos hd0 hk)
+  have ha := absorb_rate (show d*k/8 < d*k/4 from by nlinarith) (8 * (T:ℝ)^k)
+  refine ⟨T,hT,d*k/8,by positivity,?_⟩
   have hT0 : (0:ℝ) < T := by exact_mod_cast (by omega : 0 < T)
   have hpow := (tendsto_rpow_atTop hd0).comp (best_tendsto hf)
-  filter_upwards [hcov, hop T hT, win_facts hf hT,
+  filter_upwards [hp, ha, hcov, hop T hT, win_facts hf hT,
     scale_facts hf (max (max (2 * T) 6) (log T / (3 / 4 * x ^ 2))),
     op_small hf (q := q) hδ, hpow.eventually_ge_atTop (T * max 1 N₀)]
-    with n h1 h2 ⟨_, h3⟩ ⟨hn, hb1, hbT, hlb, hγ, hV⟩ h5 h6 M hM hnM hd S hS hSc
+    with n hp ha h1 h2 ⟨_, h3⟩ ⟨hn, hb1, hbT, hlb, hγ, hV⟩ h5 h6 M hM hnM hd S hS hSc
   have hbT' := (le_max_left _ _).trans ((le_max_left _ _).trans hbT)
   have hlb' := (le_max_right _ _).trans ((le_max_left _ _).trans hlb)
   have hlT := (le_max_right _ _).trans hlb
@@ -120,12 +125,24 @@ theorem gauss_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d)
       rw [e]
       calc _ ≤ 3 / V * (δ / 3 * V) := by gcongr; exact (le_abs_self _).trans this
         _ = δ := by field_simp)
-  refine le_trans (measureReal_mono fun w hw => ?_) (key.trans (hx2.trans (by linarith)))
+  have hk' : 8 * (S'.card:ℝ)^(-k) ≤ (n:ℝ)^(-(d*k/8)) := by
+    have hs : b^d / T ≤ S'.card := (div_le_iff₀ hT0).mpr (by rw [mul_comm];exact hSc.trans hc')
+    calc _ ≤ 8 * (b^d / T)^(-k) := by
+          exact mul_le_mul_of_nonneg_left (rpow_le_rpow_of_nonpos (by positivity) hs
+            (neg_nonpos.mpr hk.le)) (by norm_num)
+      _ = (8 * (T:ℝ)^k) * b^(-(d*k)) := by
+          rw [div_rpow (by positivity) (by positivity),← rpow_mul hb0.le, mul_neg,
+            rpow_neg hT0.le,div_inv_eq_mul]
+          ring
+      _ ≤ (8 * (T:ℝ)^k) * (n:ℝ)^(-(d*k/4)) := by gcongr
+      _ ≤ _ := ha.trans (by linarith [show 0 ≤ (n:ℝ)^(-(d*k/8)) by positivity])
+  rw [Fintype.card_coe] at key
+  refine le_trans (measureReal_mono fun w hw => ?_) (key.trans hk')
   rw [mem_ofPred_eq] at hw ⊢
   intro i
   have h7 := hw i (hS' i.2)
   rw [cen_gNoise (fun k hk => (h3 k hk).2.2.1) (hSW i.2)] at h7
-  rw [Maxima.gForm_smul, gForm_neg, Fintype.card_coe, inv_mul_lt_iff₀ hσ,
+  rw [Maxima.gForm_smul, gForm_neg, inv_mul_lt_iff₀ hσ,
     show √(V / 3) * ((1 - x) * gLevel S'.card) = (1 - x) * (√(V / 3) * gLevel S'.card) by ring,
     lev_scale hn hb1 hN1, ← mul_assoc]
   refine h7.trans_le ?_
@@ -145,26 +162,29 @@ theorem gauss_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d)
     linarith
   nlinarith
 
+theorem gauss_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d) : ∃ T : ℕ, 2 ≤ T ∧
+    ∀ᶠ n : ℕ in atTop, ∀ M : ℕ, 0 < M → n ≤ M → (∀ m ∈ menuF n, m ∣ M) → ∀ S ⊆ win f' T n,
+    bestCount f' n ^ d ≤ S.card →
+    (normalLaw (Fin M)).real {w | ∀ m ∈ S, -cen (win f' T n) (gNoise f n M w) m <
+      (lev (bestCount f' n) S.card - ε) * unitScale f f' n} ≤ ε := by
+  obtain ⟨T,hT,α,hα,h⟩ := unit_gauss_lower_rate hf hε hd0
+  have h0 := (tendsto_rpow_neg_atTop hα).comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  refine ⟨T,hT,?_⟩
+  filter_upwards [h,h0.eventually_le_const hε] with n hn hs M hM hnM hd S hS hSc
+  exact (hn M hM hnM hd S hS hSc).trans hs
+
 /-- **Lower bound.** -/
-theorem noise_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d) : ∃ T : ℕ, 2 ≤ T ∧
+theorem unit_noise_lower_rate (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d) : ∃ T : ℕ, 2 ≤ T ∧ ∃ c > (0:ℝ),
     ∀ᶠ n : ℕ in atTop, ∀ S ⊆ win f' T n, bestCount f' n ^ d ≤ S.card →
     sampleLaw f n {X | ∀ m ∈ S, -noise f m X < (lev (bestCount f' n) S.card - ε) *
-      unitScale f f' n} ≤ ENNReal.ofReal ε := by
-  obtain ⟨T, hT, hG⟩ := gauss_lower hf (show 0 < ε / 4 by positivity) hd0
+      unitScale f f' n} ≤ ENNReal.ofReal ((n:ℝ)^(-c)) := by
+  obtain ⟨T, hT, a, ha, hG⟩ := unit_gauss_lower_rate hf (show 0 < ε / 4 by positivity) hd0
   obtain ⟨C, hC, M, htr⟩ := cen_transfer hf
-  refine ⟨T, hT, ?_⟩
-  have havg := avg_small hf lossWeights_far 0 (I := win f' T) ((win_facts hf hT).mono
-    fun n h => ⟨h.1, fun m hm => (h.2 m hm).1⟩) (show 0 < ε / 4 by positivity)
-  simp only [form_eq_noise] at havg
+  obtain ⟨b,hb,havg⟩ := average_rate hf (show 0 < ε / 4 by positivity) hT
+  obtain ⟨c,hc,hcombine⟩ := combine_rates ha hb C
+  refine ⟨T,hT,c,hc,?_⟩
   filter_upwards [hG, htr, win_facts hf hT, log_le_scale hf 5 (show 0 < ε / 8 by positivity),
-    havg.eventually_lt_const (ENNReal.ofReal_pos.mpr (show 0 < ε / 4 by positivity)),
-    eventually_ge_atTop ⌈C / (ε / 4)⌉₊, eventually_gt_atTop 0]
-    with n h1 ⟨hM, hnM, hd, h2⟩ ⟨_, h3⟩ h4 h5 h6 hn S hS hSc
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn
-  have hCn : C / n ≤ ε / 4 := by
-    have := Nat.ceil_le.mp h6
-    rw [div_le_iff₀ (by positivity)] at this
-    rw [div_le_iff₀ hn']; linarith
+    havg,hcombine] with n h1 ⟨hM, hnM, hd, h2⟩ ⟨_, h3⟩ h4 h5 h6 S hS hSc
   set γ := unitScale f f' n
   set l := lev (bestCount f' n) S.card
   let P (c : ℝ) : Set (ℕ → ℝ) := {z | ∀ m ∈ S, -z m < c * γ}
@@ -176,7 +196,7 @@ theorem noise_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d)
   have h7 := h2 (win f' T n) (fun m hm => (h3 m hm).2.2.1) (P (l - ε / 2)) (P (l - ε / 4)) (hPm _)
     (hPm _) fun x y hxy h m hm => by linarith [(abs_le.mp (hxy m (hS hm))).2, h m hm]
   have h8 : normalLaw (Fin (M n)) {w | cen (win f' T n) (gNoise f n (M n) w) ∈ P (l - ε / 4)} ≤
-      ENNReal.ofReal (ε / 4) := by
+      ENNReal.ofReal ((n:ℝ)^(-a)) := by
     rw [← ofReal_measureReal]
     exact ENNReal.ofReal_le_ofReal (h1 (M n) hM hnM hd S hS hSc)
   calc _ ≤ sampleLaw f n ({X | cen (win f' T n) (fun m => noise f m X) ∈ P (l - ε / 2)} ∪
@@ -194,11 +214,21 @@ theorem noise_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d)
             have := log_natCast_nonneg n; positivity
           nlinarith
         rw [cen]; nlinarith
-    _ ≤ (ENNReal.ofReal (C / n) + ENNReal.ofReal (ε / 4)) + ENNReal.ofReal (ε / 4) :=
-        (measure_union_le _ _).trans (add_le_add (h7.trans (by gcongr)) h5.le)
+    _ ≤ (ENNReal.ofReal (C / n) + ENNReal.ofReal ((n:ℝ)^(-a))) + ENNReal.ofReal ((n:ℝ)^(-b)) :=
+        (measure_union_le _ _).trans (add_le_add (h7.trans (by gcongr)) h5)
     _ ≤ _ := by
         rw [← ENNReal.ofReal_add (by positivity) (by positivity),
           ← ENNReal.ofReal_add (by positivity) (by positivity)]
-        exact ENNReal.ofReal_le_ofReal (by linarith)
+        exact ENNReal.ofReal_le_ofReal h6
+
+theorem noise_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d) : ∃ T : ℕ, 2 ≤ T ∧
+    ∀ᶠ n : ℕ in atTop, ∀ S ⊆ win f' T n, bestCount f' n ^ d ≤ S.card →
+    sampleLaw f n {X | ∀ m ∈ S, -noise f m X < (lev (bestCount f' n) S.card - ε) *
+      unitScale f f' n} ≤ ENNReal.ofReal ε := by
+  obtain ⟨T,hT,α,hα,h⟩ := unit_noise_lower_rate hf hε hd0
+  have h0 := (tendsto_rpow_neg_atTop hα).comp (tendsto_natCast_atTop_atTop (R := ℝ))
+  refine ⟨T,hT,?_⟩
+  filter_upwards [h,h0.eventually_le_const hε] with n hn hs S hS hSc
+  exact (hn S hS hSc).trans (ENNReal.ofReal_le_ofReal hs)
 
 end OracleCount.RegularSecond.Formula

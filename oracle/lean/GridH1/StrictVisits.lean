@@ -73,15 +73,57 @@ private theorem short_loss (hf : Dens f g) (s : Spot f lo hi 0 1) (hn : 0 < n)
   apply le_of_mul_le_mul_left _ hn'
   nlinarith only [h4,pow_le_pow_left₀ (by norm_num) h3 2]
 
-theorem strict_visits (hf : Dens f g) (s : Spot f lo hi 0 1) (hn : 0 < n)
+/-- At least one bin at each interior knot is occupied. -/
+def OccupiedPairs (X : Fin n → ℝ) (G m : ℕ) (k : ℕ → ℕ) : Prop :=
+  ∀ i, i+2 ≤ m → 0 < sampleMass X ((k i:ℝ)/G) ((k (i+1):ℝ)/G) ∨
+    0 < sampleMass X ((k (i+1):ℝ)/G) ((k (i+2):ℝ)/G)
+
+theorem Unmergeable.occupiedPairs (hf : Continuous f) (hB : GridFit f X G B)
+    (hs : Unmergeable f X B) {m : ℕ} {k : ℕ → ℕ} (seq : GridSeq B G m k) :
+    OccupiedPairs X G m k := by
+  intro i hi
+  have hprev := seq.mem i (by omega)
+  have he := seq.mem (i+1) (by omega)
+  by_contra! h
+  have h₁ : (k i:ℝ)/G < (k (i+1):ℝ)/G := (hB.1.proper _ hprev).2.1
+  have h₂ : (k (i+1):ℝ)/G < (k (i+2):ℝ)/G := (hB.1.proper _ he).2.1
+  have eq := empty_join hf X h₁ h₂
+    (le_antisymm h.1 (mass_nonneg X _ _)) (le_antisymm h.2 (mass_nonneg X _ _))
+  rw [bin_gain hf h₁ h₂] at eq
+  exact (div_pos (mul_pos (sub_pos.mpr (h₁.trans h₂)) (hs _ _ _ hprev he))
+    (mul_pos (sub_pos.mpr h₁) (sub_pos.mpr h₂))).ne eq.symm
+
+/-- Adjacent occupancy suffices for the visit estimate. On grids with G ≤ n
+there are no bins short enough to incur the loss term. -/
+theorem occupied_visits (hf : Dens f g) (s : Spot f lo hi 0 1) (hn : 0 < n)
     (hM : 1 ≤ M) (hh : hi ≤ M) (hN : 1 ≤ N) (hJ : 2*M*N+1 ≤ J)
-    (hB : GridFit f X G B) (hs : Unmergeable f X B)
+    (hB : GridFit f X G B) {m : ℕ} {k : ℕ → ℕ} (seq : GridSeq B G m k)
+    (hs : OccupiedPairs X G m k)
     (hv : ∀ P ⊆ posKnots B, (∀ x ∈ P, ∀ y ∈ P, x < y → N ≤ n*(y-x)) →
       ((P.image (stopCell g w)).card:ℝ) ≤ V) :
-    (((posKnots B).image (stopCell g w)).card:ℝ) ≤ 2*J*V + 4*(n*lossOf f X B) := by
+    (((posKnots B).image (stopCell g w)).card:ℝ) ≤
+      2*J*V + 4*(if n < G then n*lossOf f X B else 0) := by
   let U := B.filter fun e => 1 ≤ 2*M*n*(e.2-e.1)
   let S := B.filter fun e => 0 < sampleMass X e.1 e.2 ∧ 2*M*n*(e.2-e.1) < 1
-  have small : (S.card:ℝ) ≤ 2*n*lossOf f X B := by
+  have small : (S.card:ℝ) ≤ 2*(if n < G then n*lossOf f X B else 0) := by
+    split
+    swap
+    · next h =>
+      have hG : (0:ℝ) < G := by exact_mod_cast gridFit_pos hB
+      have h₁ : (G:ℝ) ≤ n := by exact_mod_cast le_of_not_gt h
+      have hempty : S = ∅ := by
+        refine Finset.eq_empty_of_forall_notMem fun e he => ?_
+        obtain ⟨he,_,hw⟩ := Finset.mem_filter.mp he
+        obtain ⟨i,hi,rfl⟩ := seq.all _ he
+        have h₂ : 1 ≤ (k (i+1):ℝ)-k i := by
+          rw [le_sub_iff_add_le,add_comm]; exact_mod_cast seq.lt i hi
+        dsimp only at hw
+        rw [← sub_div,← mul_div_assoc,div_lt_iff₀ hG,one_mul] at hw
+        refine hw.not_ge (h₁.trans ?_)
+        calc (n:ℝ) ≤ 2*1*n*1 := by linarith [Nat.cast_nonneg (α := ℝ) n]
+          _ ≤ 2*M*n*((k (i+1):ℝ)-k i) := by gcongr
+      simp [hempty]
+    rw [← mul_assoc]
     have aux (e) (he : e ∈ S) : (1:ℝ) ≤ 2*n*binLossOf f X e.1 e.2 := by
       obtain ⟨he,hp,hw⟩ := Finset.mem_filter.mp he
       obtain ⟨hl,hlr,hr⟩ := hB.1.proper _ he
@@ -116,23 +158,12 @@ theorem strict_visits (hf : Dens f g) (s : Spot f lo hi 0 1) (hn : 0 < n)
     obtain ⟨e,he,rfl⟩ := Finset.mem_image.mp hx
     have hx := Finset.mem_image_of_mem Prod.fst he
     have he := (Finset.mem_filter.mp he).1
-    obtain ⟨m,k,seq⟩ := hB.1.gridSeq (gridFit_pos hB)
     obtain ⟨i,hi,rfl⟩ := seq.all _ he
     cases i with
     | zero => simp [seq.zero] at hx0
     | succ i =>
       have hprev := seq.mem i (by omega)
-      have occ : 0 < sampleMass X ((k i:ℝ)/G) ((k (i+1):ℝ)/G) ∨
-          0 < sampleMass X ((k (i+1):ℝ)/G) ((k (i+2):ℝ)/G) := by
-        by_contra! h
-        have eq := empty_join hf.cont X (hB.1.proper _ hprev).2.1 (hB.1.proper _ he).2.1
-          (le_antisymm h.1 (mass_nonneg X _ _)) (le_antisymm h.2 (mass_nonneg X _ _))
-        rw [bin_gain hf.cont (hB.1.proper _ hprev).2.1 (hB.1.proper _ he).2.1] at eq
-        have h1 := sub_pos.mpr (show (k i:ℝ)/G < (k (i+1):ℝ)/G from (hB.1.proper _ hprev).2.1)
-        have h2 := sub_pos.mpr (show (k (i+1):ℝ)/G < (k (i+2):ℝ)/G from (hB.1.proper _ he).2.1)
-        have h3 := hs _ _ _ hprev he
-        exact (div_pos (mul_pos (show 0 < (k (i+2):ℝ)/G - (k i:ℝ)/G by linarith) h3) (mul_pos h1 h2)).ne eq.symm
-      rcases occ with o|o
+      rcases hs i (by omega) with o|o
       · by_cases h : 1 ≤ 2*M*n*((k (i+1):ℝ)/G-(k i:ℝ)/G)
         · exact Finset.mem_union_left _ (Finset.mem_union_right _ (Finset.mem_inter.mpr
             ⟨hx,Finset.mem_image.mpr ⟨_,Finset.mem_filter.mpr ⟨hprev,h⟩,rfl⟩⟩))
@@ -152,5 +183,20 @@ theorem strict_visits (hf : Dens f g) (s : Spot f lo hi 0 1) (hn : 0 < n)
   push_cast at h2
   unfold L R at h2
   linarith
+
+theorem strict_visits (hf : Dens f g) (s : Spot f lo hi 0 1) (hn : 0 < n)
+    (hM : 1 ≤ M) (hh : hi ≤ M) (hN : 1 ≤ N) (hJ : 2*M*N+1 ≤ J)
+    (hB : GridFit f X G B) (hs : Unmergeable f X B)
+    (hv : ∀ P ⊆ posKnots B, (∀ x ∈ P, ∀ y ∈ P, x < y → N ≤ n*(y-x)) →
+      ((P.image (stopCell g w)).card:ℝ) ≤ V) :
+    (((posKnots B).image (stopCell g w)).card:ℝ) ≤ 2*J*V + 4*(n*lossOf f X B) := by
+  obtain ⟨m,k,seq⟩ := hB.1.gridSeq (gridFit_pos hB)
+  refine (occupied_visits hf s hn hM hh hN hJ hB seq
+    (hs.occupiedPairs hf.cont hB seq) hv).trans (add_le_add le_rfl ?_)
+  have hl : 0 ≤ lossOf f X B :=
+    Finset.sum_nonneg fun e he => binLossOf_nonneg (hB.1.proper _ he).2.1.le
+  split
+  · exact le_rfl
+  · rw [mul_zero]; positivity
 
 end OracleCount.GridH1

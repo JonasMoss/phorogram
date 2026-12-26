@@ -291,3 +291,111 @@ See [§4 of the geometry draft](critical-geometry.md#4-from-the-tile-inequalitie
 for this aggregation and [the Lean tile bounds](../lean/Penalised/FastRareTile.lean)
 for the finite probability inequalities under explicit scan, shift and
 covering hypotheses.
+
+## Lean implementation of the local coupling
+
+For a fixed positive count $m$ the [coupling theorem](../lean/Penalised/FastScanHungarian.lean)
+uses the following order of construction.
+
+1. Start with a Wiener path. For a continuously differentiable weight
+   $g$, [integration by parts](../lean/Penalised/FastScanClock.lean)
+   constructs $Z$ with the path law of Wiener motion run at
+   $J(t)=\int_0^t g^2$. The proof uses independent Gaussian increments
+   of approximations and identifies the law on the entire compact interval.
+   The orientation sign can be included in $g$.
+2. When $J(\tau)=1$, the process $Z(t)-J(t)Z(\tau)$ has the required
+   bridge law. [Disintegrate](../lean/Penalised/FastScanTransport.lean)
+   the KMT sample and its count envelope given the bridge. This preserves
+   the original motion. Rational-time bounds transfer to strict-left
+   counts at every physical time, even for a non-strict clock.
+3. Add an independent path. [Exchange](../lean/Penalised/FastScanExchange.lean)
+   the bridges on a [regular mesh](../lean/Penalised/FastScanMeshSwap.lean).
+   The final cell can extend past $\tau$. We use the exchanged value at
+   $\tau$ in the linear correction and pay for its change in the error bound.
+   The mesh failure probability is at most $8(\tau+1)L^{-6}$.
+4. [Freezing](../lean/Penalised/FastScanFreeze.lean) and
+   [the transfer bounds](../lean/Penalised/FastScanTransfer.lean) give
+   pathwise errors for levels on the tile and standardised increments
+   of lengths $q$ to $L^{-6}$. The latter include a count term at most
+   $2D/(\sqrt{nhf_0}\sqrt q)$ for envelope $D$.
+   [FastScanPower](../lean/Penalised/FastScanPower.lean) and
+   [FastScanObserved](../lean/Penalised/FastScanObserved.lean) derive
+   the score tests from simultaneous count, height and coupling bounds,
+   including the cost of moving the right long's start.
+
+[FastScanSlice](../lean/Penalised/FastScanSlice.lean) and
+[FastScanQuant](../lean/Penalised/FastScanQuant.lean) give the labelled
+sample split and the conditional quantile map for a physical tile.
+The sample geometry, the simultaneous good-event estimates and the
+application to the global optimiser are separate proof obligations.
+
+### Physical sample and failure probabilities
+
+For each nonempty set of interior labels,
+[ScanWindowLaw.couple](../lean/Penalised/FastScanWindowLaw.lean)
+constructs the experiment on a smooth positive tile of the density.
+Its sample law is the restriction of the original iid law to that
+configuration. Its motion law, with the exterior variables, is a product.
+Every exterior CDF value agrees with the value obtained by setting
+the interior uniforms to zero. These identities hold simultaneously
+for all thresholds. [FastScanCount](../lean/Penalised/FastScanCount.lean)
+also checks that the slice laws sum to the original law.
+
+* [FastScanDensityClock](../lean/Penalised/FastScanDensityClock.lean)
+  constructs the signed weight from the density on the tile and bounds
+  the drift error by the oscillation of its derivative.
+* [FastScanBinomial](../lean/Penalised/FastScanBinomial.lean)
+  bounds the probability of a count farther than
+  $8\sqrt{nP(T)\log L}$ from its mean by $2/L^6$ when
+  $nP(T)\ge 256\log L$.
+* [ScanGood.failure_poly](../lean/Penalised/FastScanGood.lean)
+  bounds the joint cost of the KMT envelope, the exchange and the
+  motion bounds by $(C+10\tau+12)/L^6$. This includes the
+  [uniform scan cap](../lean/Penalised/FastScanUniform.lean)
+  $L+24\log L$ on squared standardised increments of both the raw
+  and the short motion at every width at least $q$.
+* [ScanControl.control](../lean/Penalised/FastScanControl.lean)
+  gives the replacement-test bounds on each good outcome under
+  explicit numerical inequalities and a long-window count envelope.
+  [FastScanSampleRate](../lean/Penalised/FastScanSampleRate.lean)
+  verifies the basic rate limits along arbitrary subsequences, and
+  [FastScanAggregate](../lean/Penalised/FastScanAggregate.lean)
+  handles error accounting across slices.
+
+This is a local approximation. It does not establish that every global
+near maximiser has the required neighbours or that the loss comparison
+holds at the proposed deterministic price.
+
+### Uniform score approximation
+
+[ScanActual.uniform](../lean/Penalised/FastScanActual.lean) combines
+the physical sample construction with the numerical error bounds.
+Take $L=nh^3$, $w=h\exp(-L/2)L^{-1/3}$, $L\to\infty$ and
+$nw/(\log n)^3\to\infty$, along any subsequence of sample sizes tending
+to infinity. Fix positive tile length, density floor, regular anchor
+distance and derivative exponent. Assume the upper, lower and local
+derivative bounds in `ScanActual.Smooth`, including derivative
+oscillation at most $M h^\beta$ on the tile. For each fixed fitting
+power $\alpha\ge0$ and price $B_L+x$ with $x=o(L)$ there is a
+deterministic $e_n\to0$ with the following property.
+
+For each eligible tile there is a measurable event on the original
+observations of probability at most $J/L^6$. On every good label
+slice, outside this event and the coupling failure, almost surely
+the same $e_n$ bounds the two [score errors](../lean/Penalised/FastScanTest.lean)
+for **every** admissible interior cell, pair of regular anchors and
+exterior score offset. This includes the movement of the right long
+when a short bin is inserted. The score error is absolute in local
+reference units. The constants need no lower bound on the probability
+of a particular slice. See the
+[enlargement bound](../lean/Penalised/FastScanLongEnvelope.lean),
+[rate calculation](../lean/Penalised/FastScanSpeed.lean) and
+[score limit](../lean/Penalised/FastScanScoreRate.lean).
+[FastScanPooled](../lean/Penalised/FastScanPooled.lean) states the
+transfer of slice inequalities with these exceptional probabilities.
+
+[FastScanMidpoint](../lean/Penalised/FastScanMidpoint.lean)
+proves the fourth-root imbalance estimate and the local proxy variation
+from the comparison with the midpoint. The midpoint need not belong to
+the tile. Establishing the comparison for a global selection, regular
+geometry and the loss contribution still requires further work.

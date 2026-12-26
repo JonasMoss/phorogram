@@ -10,7 +10,9 @@ marks given their local times. It concerns concentration, with no
 prescribed value or convergence of the centers. Section 7 reduces the
 required probability decay from exponent eleven to any exponent
 strictly above one and needs only an average over durations. Its
-last formulation does not involve unknown centers.
+last formulation does not involve unknown centers. A subsequent
+[excursion argument](micro-excursions.md) shows that inverse
+logarithmic powers already suffice in (9) and (13).
 
 Use ST's units, measures $\mu_u,\nu_z$, order of limits and tie rule.
 Write $J=\ell/\sqrt w$ or $M/h$ and use microscopic durations $x=l/w$

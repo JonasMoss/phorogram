@@ -23,8 +23,8 @@ theorem wave_gap (hA : 0 < slopeEnergy f') (h : Slope v (slopeEnergy f') C)
       2 * (|wave v (Spline.cells c n) m| * (m:ℝ)⁻¹^2) ≤
         η/2 * gap f' n m + K * (n:ℝ)^(-(5/6):ℝ) := by
   let a := (slopeEnergy f'/6)^(1/3:ℝ)
-  obtain ⟨B,hb⟩ := wave_ord (c := c) h.pos hA (2*a⁻¹) (p := 1/3) (by norm_num) le_rfl
-  obtain ⟨L,hl⟩ := wave_ord (c := c) h.pos hA 1 (p := 1/3-1/100) le_rfl (by norm_num)
+  obtain ⟨B,hb⟩ := wave_ord (R := standard hc) h.pos hA (2*a⁻¹) (p := 1/3) (by norm_num) le_rfl
+  obtain ⟨L,hl⟩ := wave_ord (R := standard hc) h.pos hA 1 (p := 1/3-1/100) le_rfl (by norm_num)
   let K := 2 * |B * (2*a⁻¹)^2|
   have hk : 0 ≤ K := by unfold K; positivity
   refine ⟨K,hk,?_⟩
@@ -52,7 +52,7 @@ theorem wave_gap (hA : 0 < slopeEnergy f') (h : Slope v (slopeEnergy f') C)
       linarith [show 0 ≤ (m:ℝ)/n by positivity]
     refine le_trans ?_ (le_add_of_nonneg_right (mul_nonneg hk (by positivity)))
     calc
-      _ ≤ 2 * (η*slopeEnergy f'/480 * (m:ℝ)⁻¹^2) := by gcongr
+      _ ≤ 2 * (η*slopeEnergy f'/480 * (m:ℝ)⁻¹^2) := by gcongr; exact hw
       _ = η/20 * (slopeEnergy f' / (12 * (m:ℝ)^2)) := by field_simp; ring
       _ ≤ η/20 * (10 * gap f' n m) := by gcongr
       _ = _ := by ring
@@ -95,8 +95,8 @@ theorem drift_gap (hA : 0 < slopeEnergy f') (hC : 0 ≤ C) (hc : 0 < c) (he : 0 
         √(slopeEnergy f') * (2 * (D + √(C / J))) *
           (|(m:ℝ) - M| * ((m:ℝ)⁻¹ * M⁻¹ ^ 2 + (m:ℝ)⁻¹ ^ 2 * M⁻¹)) ≤
       η/2 * gap f' n m + (2 + 1/(2*η)) * (R^2 * (n:ℝ)^(-(5/6):ℝ)) := by
-  obtain ⟨Kr,h1⟩ := rest_ord (A := slopeEnergy f') (c := c) hC
-  obtain ⟨Ks,h2⟩ := sg_ord (A := slopeEnergy f') (c := c) hC
+  obtain ⟨Kr,h1⟩ := rest_ord (A := slopeEnergy f') (R := standard hc) hC
+  obtain ⟨Ks,h2⟩ := sg_ord (A := slopeEnergy f') (R := standard hc) hC
   let a := ((slopeEnergy f'/6)^(1/3:ℝ))⁻¹
   let K := Ks * (1 * a^2 + 1^2 * a)
   filter_upwards [ords hA C hc, menu_ord,
@@ -129,7 +129,7 @@ theorem drift_gap (hA : 0 < slopeEnergy f') (hC : 0 ≤ C) (hc : 0 < c) (he : 0 
   have on' : Spline.Ord n n 1 1 := ⟨hn.le, by simp⟩
   have op := (((h2 O ht).mul hn ou).pow hn 2).mul hn (hmu.mul hn on')
   push_cast at op
-  have hp : p^2*(m*n:ℝ) ≤ s := by simpa only [one_mul] using h4 _ op
+  have hp : p^2*(m*n:ℝ) ≤ s := by simpa only [one_mul,standard] using h4 _ op
   have hy := young_gap (R := R) he (by positivity : 0 < (m*n:ℝ))
     (displacement hA O.one hm0) hp
   have hs : D + √(C / J) ≤ R * (t + √(C / J)) := by

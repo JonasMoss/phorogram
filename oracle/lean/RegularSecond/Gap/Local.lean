@@ -60,10 +60,61 @@ def Second {n : ℕ} (f : ℝ → ℝ) (θ : ℝ) (X : Fin n → ℝ) (m k : ℕ
   0 < m ∧ 0 < k ∧ m ≠ k ∧ (∀ j, 0 < j → lossAt f m X ≤ lossAt f j X) ∧
     lossAt f k X ≤ lossAt f m X + θ
 
-/-- **Localization.** Off an event of small probability both are close to m₀. -/
-theorem second_close (hf : UnitH1 f f') {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1/2) (ε : ℝ) :
-    Tendsto (fun n : ℕ => sampleLaw f n {X | ¬ (Inside X ∧ ∀ m k,
-      Second f (ε * gapScale f' n) X m k → Close f' δ n m ∧ Close f' δ n k)}) atTop (𝓝 0) := by
+/-- A single deterministic count near m₀ has a deviation smaller than a
+fixed fraction of m₀/n, except on an event of probability O(1/n).
+The constant in the probability bound is uniform in that count. -/
+theorem reference_rate (hf : UnitH1 f f') {κ : ℝ} (hκ : 0 < κ) :
+    ∃ C > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
+      |(m:ℝ) - bestCount f' n| ≤ bestCount f' n / 2 →
+      sampleLaw f n {X | κ * (bestCount f' n / n) < |Formula.noise f m X|} ≤
+        ENNReal.ofReal (C / n) := by
+  obtain ⟨C,hC,M,htr⟩ := noise_transfer hf
+  obtain ⟨U,hU,htail⟩ := frame_tail hf lossWeights_far 0
+  obtain ⟨B,hB,hsz⟩ := near_size hf
+  refine ⟨C + 2 * exp 1, by positivity, ?_⟩
+  filter_upwards [htr, Noise.near_menu hf, hsz, eventually_ge_atTop 1,
+    (best_tendsto hf).eventually_ge_atTop 1,
+    log_le_best hf 5 (2 / κ) one_pos,
+    log_le_best hf 1 (2 * U * √B / κ) (p := 1/2) (by norm_num)]
+    with n ⟨hM, _, hd, ht⟩ hnear hsz hn hb hc hv m hm
+  have hm' := hnear m hm
+  have hp := (mem_menuF.mp hm').1.1
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  have hlog : 0 ≤ log (n:ℝ) := log_natCast_nonneg n
+  set b := bestCount f' n
+  have hb' : 0 < b := by linarith
+  rw [rpow_one,div_mul_eq_mul_div,div_le_iff₀ hκ] at hc
+  rw [pow_one,← sqrt_eq_rpow,div_mul_eq_mul_div,div_le_iff₀ hκ] at hv
+  have h1 : log n ^ 5 / n ≤ κ/2 * (b/n) := by
+    rw [← mul_div_assoc]; exact div_le_div_of_nonneg_right (by linarith) hn'.le
+  have h2 : log n * (U * √(vSize n m)) ≤ κ/2 * (b/n) := by
+    calc _ ≤ log n * (U * √(B * (b / n^2))) := by gcongr; exact hsz m hm
+      _ = (2*U*√B*log n) * √b / (2*n) := by
+        rw [sqrt_mul hB.le, sqrt_div hb'.le, sqrt_sq hn'.le]
+        ring
+      _ ≤ (√b*κ) * √b / (2*n) := by gcongr
+      _ = _ := by rw [mul_right_comm, mul_self_sqrt hb'.le]; ring
+  have tr := ht {z | κ * (b/n) < |z m|} {z | κ/2 * (b/n) < |z m|}
+    (measurableSet_lt measurable_const (measurable_pi_apply m).abs)
+    (measurableSet_lt measurable_const (measurable_pi_apply m).abs)
+    (fun z z' h hz => by
+      simp only [mem_ofPred_eq] at hz ⊢
+      linarith [abs_sub_abs_le_abs_sub (z m) (z' m), h m hm'])
+  rw [add_div, ENNReal.ofReal_add (by positivity) (by positivity)]
+  refine tr.trans (add_le_add le_rfl ?_)
+  rw [← ofReal_measureReal]
+  have htail' := htail hn hp hM (hd m hm') (log n)
+  rw [frB_zero,exp_sub,exp_log hn',← mul_div_assoc] at htail'
+  refine ENNReal.ofReal_le_ofReal ((measureReal_mono fun w hw => ?_).trans htail')
+  change _ < |gNoise f n (M n) w m| at hw
+  rw [gNoise, ite_eq_left hm'] at hw
+  exact h2.trans hw.le
+
+/-- **Localization.** Off an event of probability O(1/n) both are close to m₀. -/
+theorem second_close_rate (hf : UnitH1 f f') {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1/2) (ε : ℝ) :
+    ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ (Inside X ∧ ∀ m k,
+      Second f (ε * gapScale f' n) X m k → Close f' δ n m ∧ Close f' δ n k)} ≤
+      ENNReal.ofReal (K / n) := by
   obtain ⟨c1, hc1, hr⟩ := risk_gap hf δ hδ
   obtain ⟨c2, hc2, C, hC, hloss⟩ := loss_gap hf δ hδ
   have hb := best_tendsto hf
@@ -83,27 +134,19 @@ theorem second_close (hf : UnitH1 f f') {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤
       gcongr; linarith [(m.cast_nonneg : (0:ℝ) ≤ m)]
     have h3 : riskAt f n m < unitRisk f n + unitScale f f' n := h
     linarith
-  obtain ⟨ms, hms⟩ := hex.choice
-  have havg := avg_small (I := fun n => {ms n}) hf lossWeights_far 0 (by
-    filter_upwards [hms, hb.eventually_ge_atTop 1] with n h hb
-    refine ⟨Finset.singleton_nonempty _, fun m hm => ?_⟩
-    rw [Finset.mem_singleton.mp hm]
-    exact h.2.1.trans (by nlinarith)) one_pos
-  simp only [Finset.sum_singleton, Finset.card_singleton, Nat.cast_one, div_one, one_mul,
-    form_eq_noise] at havg
-  have hlim := (tendsto_measure_of_le (P := fun n => sampleLaw f n)
-    (tendsto_const_div_atTop_nhds_zero_nat C) hloss).add havg
-  rw [add_zero] at hlim
-  refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hlim
-    (.of_forall fun _ => zero_le) ?_
-  filter_upwards [hms, hscale, scales_small hf hc2 ε, scales_small hf hc2 0,
-    hb.eventually_ge_atTop 1, eventually_ge_atTop 1] with n hms hs hsm hsm0 hb hn
-  refine (measure_mono fun X hX => ?_).trans (measure_union_le _ _)
+  obtain ⟨K, hK, href⟩ := reference_rate hf (half_pos hc2)
+  refine ⟨C + K, by positivity, ?_⟩
+  filter_upwards [hex, hloss, href, hscale, scales_small hf (half_pos hc2) ε,
+    scales_small hf (half_pos hc2) 0, hb.eventually_ge_atTop 1, eventually_ge_atTop 1]
+    with n ⟨m₀,s1,s2,s3⟩ hloss href hs hsm hsm0 hb hn
+  have havg := href m₀ (s2.trans (by nlinarith))
+  rw [add_div, ENNReal.ofReal_add (by positivity) (by positivity)]
+  refine le_trans (measure_mono fun X hX => ?_) ((measure_union_le _ _).trans
+    (add_le_add hloss havg))
   by_contra hno
   simp only [mem_union, mem_ofPred_eq, not_or, not_not, not_lt] at hno hX
   obtain ⟨⟨hin, hfar⟩, hnoise⟩ := hno
   refine hX ⟨hin, fun m k ⟨h1, h2, h3, h4, h5⟩ => ?_⟩
-  obtain ⟨s1, s2, s3⟩ := hms
   have h6 := h4 _ s1
   rw [lossAt_eq_noise hf s1 hn hin] at h6
   have h7 := (abs_le.1 hnoise).2
@@ -115,5 +158,13 @@ theorem second_close (hf : UnitH1 f f') {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤
   constructor <;> by_contra h
   · linarith [low m h1 h]
   · linarith [low k h2 h]
+
+/-- **Localization.** Off an event of small probability both are close to m₀. -/
+theorem second_close (hf : UnitH1 f f') {δ : ℝ} (hδ : 0 < δ) (hδ1 : δ ≤ 1/2) (ε : ℝ) :
+    Tendsto (fun n : ℕ => sampleLaw f n {X | ¬ (Inside X ∧ ∀ m k,
+      Second f (ε * gapScale f' n) X m k → Close f' δ n m ∧ Close f' δ n k)}) atTop (𝓝 0) := by
+  obtain ⟨C,_,h⟩ := second_close_rate hf hδ hδ1 ε
+  exact tendsto_measure_of_le (P := fun n => sampleLaw f n)
+    (tendsto_const_div_atTop_nhds_zero_nat C) h
 
 end OracleCount.RegularSecond.Gap

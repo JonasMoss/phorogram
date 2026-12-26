@@ -5,6 +5,20 @@ assert that the pilot finds the same knots, or that the risk has the same
 transitions. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5),
 especially items 4 and 6.
 
+## The greatest occupied count
+
+Three paper arguments address ties. See the independent AI reviews of
+[the phase transfers](../reviews/grid-ratio-upper-referee.md) and
+[the cut bounds](../reviews/grid-subdivisions-referee.md). [Subdivisions](grid-subdivisions.md)
+gives the matching upper order for positive densities with finitely many
+pieces of slope bounded above and away from zero, with an extension to
+finite-order critical points. It gives ratio one in the middle for a class
+including normalized exponentials. For a linear density [quadratic ties](grid-ties.md)
+gives two limiting counts conditional on the phase argument. For the ramp
+they differ whenever $G/n^2\to d$ with $0<d<27/8$. [Approach from below](grid-ratio-upper.md)
+gives ratio one for the linear family on $n^2/(\log n)^{2-\epsilon}\le G=o(n^2)$,
+conditional on the stated inputs. The full middle range for the ramp remains open.
+
 ## Subsequent results for least occupied counts
 
 **Lean theorem for the oracle.** For every strictly positive nonuniform
@@ -83,6 +97,9 @@ show matching long tails after scaling by $\kappa$ and rule out
 concentration at zero duration. The unresolved comparison is at fixed
 microscopic durations. The [pinned bridge criterion](micro-bridge.md)
 gives a sufficient two-bridge concentration estimate in equation (13).
+The [excursion argument](micro-excursions.md) reduces the required rate to an
+inverse logarithmic power. Its alternative (8) requires a variance bound
+at deterministic local lengths and allows the means to vary.
 [Stability under price changes](micro-locality.md) controls a shrinking
 price window. The universal constant remains open.
 

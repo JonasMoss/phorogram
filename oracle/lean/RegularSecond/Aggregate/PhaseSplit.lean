@@ -15,13 +15,6 @@ noncomputable section
 namespace OracleCount.RegularSecond.Aggregate.Phases
 open LineSpline
 
-theorem poly_of_power {f : ℝ → ℝ} {P : ∀ n : ℕ, (Fin n → ℝ) → Prop} {L α : ℝ}
-    (ha : 0 < α) (h : ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ P n X} ≤
-      ENNReal.ofReal (L * (n:ℝ)^(-α))) : PolyLikely f P := by
-  refine ⟨_,half_pos ha,?_⟩
-  filter_upwards [h,LineH1.absorb_power L ha] with n hn ht
-  exact hn.trans (ENNReal.ofReal_le_ofReal ht)
-
 /-- The derivative and hence the subtracted center can be chosen independently of phase. -/
 theorem split_rate {f v : ℝ → ℝ} {C c : ℝ} {k : ℕ → ℝ → ℝ → ℝ}
     (D : LineSpline.Dens univ f v C) (hc : 0 < c) (K : ∀ n, 0 < n → Ker univ (gap4 c n) (k n)) :

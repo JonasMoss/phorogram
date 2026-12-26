@@ -101,7 +101,7 @@ theorem exc_le (D : Dens U f v C) {g : ℝ → ℝ} (E : Err U (gap4 c n) f v g 
   · rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2)]
 
 /-- Orders for one n. -/
-structure Nums (v : ℝ → ℝ) (c : ℝ) (n : ℕ) : Prop extends Ords (pr v) 0 c n where
+structure Nums (v : ℝ → ℝ) (c : ℝ) (n : ℕ) : Prop extends Ords (pr v) 0 (Spline.standard one_pos) n where
   pos : 0 < gap4 c n
   le : gap4 c n ≤ 1
   d : Ord n (gap4 c n) c (-(1 / 4))
@@ -109,7 +109,7 @@ structure Nums (v : ℝ → ℝ) (c : ℝ) (n : ℕ) : Prop extends Ords (pr v) 
   fits : ∀ m ∈ OracleCount.RegularSecond.menu n, 1 / (m:ℝ) ≤ gap4 c n
 
 theorem nums (D : Dens U f v C) (hc : 0 < c) : ∀ᶠ n : ℕ in atTop, Nums v c n := by
-  filter_upwards [ords D.energy_pos 0 hc, gap4_ord hc, menu_ord, ord_small 1
+  filter_upwards [ords D.energy_pos 0 one_pos, gap4_ord hc, menu_ord, ord_small 1
     (a := -(1 / 3 - 1 / 100)) (b := -(1 / 4)) (ε := c) (by norm_num) hc]
     with n h1 ⟨h2, h3, h4, h5⟩ h6 h7
   refine ⟨h1, h2, h3, h4, h5, fun m hm => ?_⟩

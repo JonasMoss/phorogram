@@ -50,6 +50,13 @@ grids and all fits on one event. As $D\downarrow0$ it pays a factor
 of order $D^{1/2}$. The conjectured factor is $D^{1/5}$, so this proof
 does not close the intervening subquadratic range.
 
+## The two extremal counts
+
+[Equal-height splits](grid-ties.md) extends the conditional phase argument
+to the greatest count. For the ramp and fixed $G/n^2\to d>0$, it gives
+different leading counts exactly on $0<d<27/8$. The greatest count reaches
+the free value at $27/16$. This extension awaits review.
+
 ## A kink in the proposed sharp limit
 
 **Paper deduction, conditional on [Claim 2](grid-phase.md) and the

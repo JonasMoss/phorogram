@@ -68,11 +68,11 @@ theorem exc_le (h : Slope v A C) (hp : Prim f v) (hJ : 0 < J) (hm : 0 < m)
   · rw [abs_mul, abs_of_pos (by norm_num : (0:ℝ) < 2)]
 
 /-- Orders for one n. -/
-structure Ords (f' : ℝ → ℝ) (C c : ℝ) (n : ℕ) : Prop where
+structure Ords (f' : ℝ → ℝ) (C : ℝ) (R : Resolution) (n : ℕ) : Prop where
   one : 1 ≤ n
-  cell : 0 < cells c n
-  J : Ord n (cells c n : ℝ) (c + 1) (1 / 4)
-  Ji : Ord n (cells c n : ℝ)⁻¹ c⁻¹ (-(1 / 4))
+  cell : 0 < R.count n
+  J : Ord n (R.count n : ℝ) R.hi (1 / 4)
+  Ji : Ord n (R.count n : ℝ)⁻¹ R.lo⁻¹ (-R.p)
   menu : ∀ m ∈ menu n, 0 < m ∧ Ord n (m:ℝ)⁻¹ 1 (-(1 / 3 - 1 / 100))
   M : Ord n (bestCount f' n) ((slopeEnergy f' / 6) ^ (1/3 : ℝ)) (1 / 3)
   Mi : Ord n (bestCount f' n)⁻¹ ((slopeEnergy f' / 6) ^ (1/3 : ℝ))⁻¹ (-(1 / 3))
@@ -80,8 +80,8 @@ structure Ords (f' : ℝ → ℝ) (C c : ℝ) (n : ℕ) : Prop where
   close : ∀ m, CloseTo f' n m → m ∈ OracleCount.RegularSecond.menu n ∧
     Ord n (m:ℝ)⁻¹ (2 * ((slopeEnergy f' / 6) ^ (1/3 : ℝ))⁻¹) (-(1 / 3))
 
-theorem ords (hA : 0 < slopeEnergy f') (C : ℝ) (hc : 0 < c) : ∀ᶠ n : ℕ in atTop, Ords f' C c n := by
-  filter_upwards [eventually_ge_atTop 1, cells_ord hc, menu_ord, near_menu hA] with n h1 ⟨h2, h3, h4⟩ h5 h6
+theorem resolution_ords (hA : 0 < slopeEnergy f') (C : ℝ) (R : Resolution) : ∀ᶠ n : ℕ in atTop, Ords f' C R n := by
+  filter_upwards [eventually_ge_atTop 1, R.bounds, menu_ord, near_menu hA] with n h1 ⟨h2, h3, h4⟩ h5 h6
   have hn : (0:ℝ) < n := by exact_mod_cast h1
   have hM := bestCount_pos hA h1
   have ha : 0 < (slopeEnergy f' / 6) ^ (1/3 : ℝ) := by positivity
@@ -96,54 +96,59 @@ theorem ords (hA : 0 < slopeEnergy f') (C : ℝ) (hc : 0 < c) : ∀ᶠ n : ℕ i
   have := hMi.2
   rw [mul_assoc]; linarith
 
-section
-variable (hC : 0 ≤ C) (hA : 0 < A) (hc : 0 < c)
-include hC hA hc
+theorem ords (hA : 0 < slopeEnergy f') (C : ℝ) (hc : 0 < c) :
+    ∀ᶠ n : ℕ in atTop, Ords f' C (standard hc) n := resolution_ords hA C _
 
-omit hA hc in
-theorem rest_ord : ∃ K, ∀ {f' : ℝ → ℝ} {n m : ℕ} {D : ℝ}, Ords f' C c n →
+section
+variable (hC : 0 ≤ C) (hA : 0 < A) {R : Resolution}
+include hC hA
+
+omit hA in
+theorem rest_ord : ∃ K, ∀ {f' : ℝ → ℝ} {n m : ℕ} {D : ℝ}, Ords f' C R n →
     Ord n (m:ℝ)⁻¹ 1 (-(1 / 3 - 1 / 100)) → Ord n D 1 (-(1 / 8) + 1 / 200) →
-    Ord n (rest A C (cells c n) m D) K (-(19 / 100)) := by
+    Ord n (rest A C (R.count n) m D) K (-(19 / 100)) := by
   refine ⟨?_, fun {f' n m D} O hm hD => ?_⟩
   rotate_left
   · have hn1 : (1:ℝ) ≤ n := by exact_mod_cast O.one
     have hn : (0:ℝ) < n := by linarith
+    have hlo := R.lower
 
     have k (r : ℝ) (hr : 0 ≤ r) : Ord n r r 0 := Ord.const hr
     have a1 := (((k C hC).mul hn O.Ji).sqrt hn)
     have a2 := ((O.J.mul hn hm).mul hn (k √A (sqrt_nonneg _)))
     have a3 := (((k C hC).mul hn hm).sqrt hn)
-    simp only [rest, div_eq_mul_inv C, div_eq_mul_inv (cells c n : ℝ)]
-    exact ((a1.add hn1 a2 (c := -(7 / 100)) (by norm_num) (by norm_num)).mul hn hD).add hn1
+    simp only [rest, div_eq_mul_inv C, div_eq_mul_inv (R.count n : ℝ)]
+    exact ((a1.add hn1 a2 (c := -(7 / 100)) (by linarith) (by norm_num)).mul hn hD).add hn1
       ((k 2 (by norm_num)).mul hn (a3.mul hn ((k 2 (by norm_num)).mul hn
-        (hD.add hn1 a1 (c := -(12 / 100)) (by norm_num) (by norm_num))))) (c := -(19 / 100))
+        (hD.add hn1 a1 (c := -(12 / 100)) (by norm_num) (by norm_num; linarith))))) (c := -(19 / 100))
       (by norm_num) (by norm_num)
 
-omit hA hc in
-theorem sg_ord : ∃ K, ∀ {f' : ℝ → ℝ} {n : ℕ} {D : ℝ}, Ords f' C c n →
+omit hA in
+theorem sg_ord : ∃ K, ∀ {f' : ℝ → ℝ} {n : ℕ} {D : ℝ}, Ords f' C R n →
     Ord n D 1 (-(1 / 8) + 1 / 200) →
-    Ord n (√A * (2 * (D + √(C / cells c n)))) K (-(12 / 100)) := by
-  refine ⟨√A * (2 * (1 + √(C * c⁻¹))), fun {f' n D} O hD => ?_⟩
+    Ord n (√A * (2 * (D + √(C / R.count n)))) K (-(12 / 100)) := by
+  refine ⟨√A * (2 * (1 + √(C * R.lo⁻¹))), fun {f' n D} O hD => ?_⟩
   · have hn1 : (1:ℝ) ≤ n := by exact_mod_cast O.one
     have hn : (0:ℝ) < n := by linarith
+    have hlo := R.lower
     have k (r : ℝ) (hr : 0 ≤ r) : Ord n r r 0 := Ord.const hr
     have a1 := (((k C hC).mul hn O.Ji).sqrt hn)
     simp only [div_eq_mul_inv C]
     have r := (k √A (sqrt_nonneg _)).mul hn ((k 2 (by norm_num)).mul hn
-        (hD.add hn1 a1 (c := -(12 / 100)) (by norm_num) (by norm_num)))
+        (hD.add hn1 a1 (c := -(12 / 100)) (by norm_num) (by norm_num; linarith)))
     exact r.mono hn1 (by norm_num)
 
-omit hc in
 /-- The uniform bound for `wave`, on the menu (p = 1/3 - 1/100) and near m₀ (p = 1/3). -/
 theorem wave_ord (k : ℝ) {p : ℝ} (hp : 1 / 3 - 1 / 100 ≤ p) (hp' : p ≤ 1 / 3) :
-    ∃ K, ∀ {f' v : ℝ → ℝ} {n m : ℕ}, Slope v A C → Ords f' C c n → 0 < m →
-      Ord n (m:ℝ)⁻¹ k (-p) → Ord n |wave v (cells c n) m| K (-(p / 2)) := by
-  refine ⟨√(C * k) * √A + k * (√C * √((c + 1) * A)) + C * c⁻¹, fun {f' v n m} h O hm0 hm => ?_⟩
+    ∃ K, ∀ {f' v : ℝ → ℝ} {n m : ℕ}, Slope v A C → Ords f' C R n → 0 < m →
+      Ord n (m:ℝ)⁻¹ k (-p) → Ord n |wave v (R.count n) m| K (-(p / 2)) := by
+  refine ⟨√(C * k) * √A + k * (√C * √(R.hi * A)) + C * R.lo⁻¹, fun {f' v n m} h O hm0 hm => ?_⟩
   · have hn1 : (1:ℝ) ≤ n := by exact_mod_cast O.one
     have hn : (0:ℝ) < n := by linarith
+    have hlo := R.lower
     have k (r : ℝ) (hr : 0 ≤ r) : Ord n r r 0 := Ord.const hr
     have h1 := wave_uniform h hm0 O.cell
-    rw [div_eq_mul_inv, div_eq_mul_inv C (cells c n : ℝ), one_div] at h1
+    rw [div_eq_mul_inv, div_eq_mul_inv C (R.count n : ℝ), one_div] at h1
     have a1 := ((((k C hC).mul hn hm).sqrt hn).mul hn (k √A (sqrt_nonneg _)))
     have a2 := hm.mul hn ((k √C (sqrt_nonneg _)).mul hn ((O.J.mul hn (k A hA.le)).sqrt hn))
     have a3 := (k C hC).mul hn O.Ji

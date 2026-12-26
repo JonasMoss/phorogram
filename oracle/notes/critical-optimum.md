@@ -118,6 +118,13 @@ $o((1+|s|)/L)$ at negative diverging offsets.
 These are paper reductions. See the [chain audit](../reviews/price-chain.md)
 for the checks, dependencies and remaining Lean work.
 
+An [alternative loss perturbation](price-loss-tilt.md) charges the
+realised long-bin loss, including sampling noise. It avoids the
+separate selected-noise limit. Its coefficient error and a localisation
+argument using qualitative long-weight convergence have Lean proofs.
+The empirical comparison and homogeneous slope estimates are still
+required.
+
 ## Why first-order risk estimates alone are insufficient
 
 Even monotonicity of a hypothetical short contribution would not

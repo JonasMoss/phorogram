@@ -9,6 +9,12 @@ the following applications.
 
 ## Gaussian scans
 
+The [endpoint square proof](notes/scan-squares.md) gives the sharp one-sided
+square limit and a negligible probability of simultaneous separated
+exceedances on a fixed window. [FastScanCompact](lean/Penalised/FastScanCompact.lean)
+assembles these into the sharp one-sided and two-sided rectangle limits
+and the rare scan limit with a fixed deterministic offset.
+
 * [FastScanCover](lean/Penalised/FastScanCover.lean) treats a one-sided
   scan on a length-three window with minimum length one. The endpoint
   mesh has at most $16u^4$ pairs for $u\ge2$. Each valid pair leaves a
@@ -35,23 +41,90 @@ the following applications.
   reduction and constructs separated start blocks of length $M^2$
   with gaps $M$. The discarded events are covered by one long-duration
   scan, one terminal window and a length-$2M$ scan for each gap.
-* `wiener_growing` instantiates [FastScanBlocks](lean/Penalised/FastScanBlocks.lean)
+* `ScanCompact.growing_window` instantiates [FastScanBlocks](lean/Penalised/FastScanBlocks.lean)
   for those Wiener events. With $J>0$, $L,x\to\infty$, $x=o(L)$,
   $v=L+(5/3)\log L+x+y$ and fixed $y$, scan with threshold $\sqrt v$,
   minimum length one and horizon $J/(L\,\mathrm{width}(L))$.
   The limit of the exceedance probability divided by $e^{-x/2}$ is
-  $J e^{-y/2}/(2\sqrt{2\pi})$ **assuming the compact limit**.
+  $J e^{-y/2}/(2\sqrt{2\pi})$.
   Specifically, for each fixed $M>1$, starts in $[0,M^2]$ and durations
   in $[1,M]$, divide the two-sided exceedance probability by
-  $v^{3/2}e^{-v/2}$. The required limit is
-  $M^2(1-1/M)/(2\sqrt{2\pi})$. No additional pack hypotheses remain.
+  $v^{3/2}e^{-v/2}$. Theorem `compact_scan` gives the limit
+  $M^2(1-1/M)/(2\sqrt{2\pi})$. The proof requires no compact-limit or pack hypothesis.
 * [FastScanCovariance](lean/Penalised/FastScanCovariance.lean) proves the
-  local expansion needed for that compact problem. For overlapping intervals
+  local expansion for that compact problem. For overlapping intervals
   of lengths at least $m>0$, first length $d$ and total absolute endpoint
   displacement $D$, the error in approximating $1-\mathrm{cov}$ by
   $D/(2d)$ is at most $D^2/m^2$. For lengths at most $M$ the global
-  lower bound is $\min(1,D/(4M))$. The sharp extreme-value argument
-  and the varying-offset extension remain open.
+  lower bound is $\min(1,D/(4M))$. The proof uses the global bound.
+* [FastScanSteps](lean/Penalised/FastScanSteps.lean),
+  [FastScanCapped](lean/Penalised/FastScanCapped.lean) and
+  [FastScanLocal](lean/Penalised/FastScanLocal.lean) prove
+  [the varying-offset formula](notes/scan-squares.md#compact-start-intervals-and-moving-thresholds)
+  with both duration cutoffs, including its expectation for independent
+  random continuous offsets bounded below and converging almost surely
+  uniformly on a fixed compact interval.
+* [FastScanPin](lean/Penalised/FastScanPin.lean) proves the
+  [central mark probability](notes/scan-squares.md#compact-radial-bridges-at-the-proposed-price)
+  with the correct constant for the explicit radial bridge model.
+  [FastScanBessel](lean/Penalised/FastScanBessel.lean) and
+  [FastScanRadial](lean/Penalised/FastScanRadial.lean) integrate the
+  limiting Wiener paths.
+* [FastScanCore](lean/Penalised/FastScanCore.lean) proves the
+  [full trimmed probability](notes/scan-squares.md#the-full-trimmed-core)
+  for the explicit bridge experiment, including an upper bound across
+  all positions and a vanishing edge estimate. The proof uses the
+  independent residual in [FastScanSplit](lean/Penalised/FastScanSplit.lean)
+  and the summable estimate in [FastScanSum](lean/Penalised/FastScanSum.lean).
+  Transfer through empirical selection remains open.
+
+* [FastScanPassage](lean/Penalised/FastScanPassage.lean) and
+  [FastScanMesh](lean/Penalised/FastScanMesh.lean) verify the
+  [first-passage convolution and the mesh density identity](notes/scan-squares.md#minimum-decomposition-on-a-fixed-mesh)
+  for the proposed minimum disintegration.
+* [ScanFDD.finite_law](lean/Penalised/FastScanFDD.lean) identifies the
+  [finite-dimensional densities](notes/scan-squares.md#finite-dimensional-law-of-the-pinned-radius)
+  of the pinned three-dimensional radius, including the entrance factor.
+* [FastScanMix](lean/Penalised/FastScanMix.lean) integrates the two sides
+  over minimum level and time, recovering the finite-dimensional densities
+  of [ordinary Brownian motion](lean/Penalised/FastScanGaussian.lean).
+  See [integration over the minimum](notes/scan-squares.md#integration-over-the-minimum).
+
+* [ScanConditional.conditional](lean/Penalised/FastScanConditional.lean)
+  proves the [conditional law at the minimum](notes/scan-squares.md#conditional-law-at-the-minimum)
+  on the closed Wiener segment, with the endpoint among the marks.
+  [FastScanCell](lean/Penalised/FastScanCell.lean) transfers the trimmed
+  hit probability to a Wiener cell with an independent scan process.
+
+* [ScanCellLimit.price](lean/Penalised/FastScanCellLimit.lean)
+  proves the [averaged one-cell limit](notes/scan-squares.md#the-averaged-cell-at-the-proposed-price)
+  at the proposed price, after integrating the marks over the full
+  Wiener law. The second motion in this experiment is independent.
+
+* [FastScanSelected](lean/Penalised/FastScanSelected.lean) applies the
+  [bounds after revealing the exterior](notes/scan-squares.md#using-the-scan-after-revealing-the-exterior)
+  with a two-margin Gaussian translation. The empirical event inclusions
+  and estimates of the failures remain separate inputs.
+
+* [FastScanSqueeze](lean/Penalised/FastScanSqueeze.lean) derives the
+  [selection bounds](notes/scan-squares.md#from-comparisons-to-selected-marks)
+  for the two-anchor exterior problem. This includes disjointness,
+  measurability in the completion for Borel parameters, and replacement
+  tests allowing a near maximiser. Instantiation with the observed
+  scores and control of the exceptional events remain open.
+
+* [FastScanHungarian](lean/Penalised/FastScanHungarian.lean) constructs
+  the [conditional KMT experiment](notes/rare-exterior.md#lean-implementation-of-the-local-coupling)
+  with a prescribed variance clock and a finite mesh exchange. The
+  transfer estimates and density-power expansion include twice KL.
+
+* [ScanActual.uniform](lean/Penalised/FastScanActual.lean) proves
+  [uniform approximation of both empirical score differences](notes/rare-exterior.md#uniform-score-approximation)
+  by a deterministic error tending to zero on the good outcomes. This
+  works on the physical iid sample, with one exception on the sample
+  space and an additional coupling exception per good label slice.
+  [FastScanMidpoint](lean/Penalised/FastScanMidpoint.lean) controls
+  anchor imbalance given a comparison with the midpoint.
 
 ## Resampling and empirical costs
 

@@ -88,10 +88,10 @@ theorem Big.sqrt_m (h : Big X x n l m) : x ^ 16 ≤ √m ∧ √m ≤ x ^ 17 := 
 
 /-- The error of the comparison of the loss with the mesh is below the width of the ties. -/
 theorem Big.error (h : Big X x n l m) {w W R r F η : ℝ} (hη : 0 < η) (hw : 0 ≤ w) (hF : 0 ≤ F)
-    (hW0 : 0 ≤ W) (hW : W ≤ w * m) (hR : R = n ^ 5) (hr : r ≤ x ^ 52)
-    (hX1 : 4 * F * w * (w + 2) ≤ X) (hX2 : (44 + 14 * w) / η ≤ X) :
-    2 * m / n ^ 2 * (2 * (4 * x ^ 47 * (x ^ 35 + x)) + 2 * (r *
-      (x ^ 20 + 2 * W * (2 * (F * ((W + 2) / R)) * x ^ 35) + x)) + 2 * W * (2 * x ^ 35 * x + x ^ 2)) +
+    (hW0 : 0 ≤ W) (hW : W ≤ w * m) (hR : R = n ^ 5) (hr : r ≤ x ^ 51)
+    (hX1 : 4 * F * w * (w + 2) ≤ X) (hX2 : (44 + 14 * w) * √l ≤ η * x ^ 13) :
+    2 * m / n ^ 2 * (2 * (4 * x ^ 35 * (x ^ 35 + x)) + 2 * (r *
+      (x ^ 19 + 2 * W * (2 * (F * ((W + 2) / R)) * x ^ 35) + x)) + 2 * W * (2 * x ^ 35 * x + x ^ 2)) +
       1 / R / n ^ 2 * (2 * W * (x ^ 35) ^ 2) ≤ η * (√m / (n * √l)) := by
   have hx := h.x1
   have hx0 : 0 < x := by linarith
@@ -106,53 +106,43 @@ theorem Big.error (h : Big X x n l m) {w W R r F η : ℝ} (hη : 0 < η) (hw : 
   have hl0 : 0 < l := by linarith [h.log1]
   -- the three terms
   have p1 : x ≤ x ^ 35 := le_self_pow₀ hx (by norm_num)
-  have p2 : x ≤ x ^ 20 := le_self_pow₀ hx (by norm_num)
-  have t1 : 2 * (4 * x ^ 47 * (x ^ 35 + x)) ≤ 16 * x ^ 82 := by
-    calc _ ≤ 2 * (4 * x ^ 47 * (x ^ 35 + x ^ 35)) := by gcongr
+  have p2 : x ≤ x ^ 19 := le_self_pow₀ hx (by norm_num)
+  have t1 : 2 * (4 * x ^ 35 * (x ^ 35 + x)) ≤ 16 * x ^ 70 := by
+    calc _ ≤ 2 * (4 * x ^ 35 * (x ^ 35 + x ^ 35)) := by gcongr
       _ = _ := by ring
-  have t2' : 2 * W * (2 * (F * ((W + 2) / R)) * x ^ 35) ≤ x ^ 20 := by
+  have t2' : 2 * W * (2 * (F * ((W + 2) / R)) * x ^ 35) ≤ x ^ 19 := by
     calc _ ≤ 2 * (w * x ^ 34) * (2 * (F * ((w + 2) * x ^ 34 / R)) * x ^ 35) := by gcongr
       _ = 4 * F * w * (w + 2) * x ^ 103 / x ^ 500 := by rw [hR, h.pow]; ring
       _ ≤ x ^ 104 / x ^ 500 := by gcongr; exact h.pw hX1 (by norm_num)
       _ ≤ 1 := by rw [div_le_one (by positivity)]; exact pow_le_pow_right₀ hx (by norm_num)
       _ ≤ _ := one_le_pow₀ hx
-  have t2 : 2 * (r * (x ^ 20 + 2 * W * (2 * (F * ((W + 2) / R)) * x ^ 35) + x)) ≤ 6 * x ^ 82 := by
-    calc _ ≤ 2 * (x ^ 52 * (x ^ 20 + x ^ 20 + x ^ 20)) := by gcongr
-      _ = 6 * x ^ 72 := by ring
-      _ ≤ _ := by gcongr; norm_num
-  have t3 : 2 * W * (2 * x ^ 35 * x + x ^ 2) ≤ 6 * w * x ^ 82 := by
+  have t2 : 2 * (r * (x ^ 19 + 2 * W * (2 * (F * ((W + 2) / R)) * x ^ 35) + x)) ≤ 6 * x ^ 70 := by
+    calc _ ≤ 2 * (x ^ 51 * (x ^ 19 + x ^ 19 + x ^ 19)) := by gcongr
+      _ = 6 * x ^ 70 := by ring
+  have t3 : 2 * W * (2 * x ^ 35 * x + x ^ 2) ≤ 6 * w * x ^ 70 := by
     have : x ^ 2 ≤ x ^ 36 := pow_le_pow_right₀ hx (by norm_num)
     calc _ ≤ 2 * (w * x ^ 34) * (2 * x ^ 35 * x + x ^ 36) := by gcongr
       _ = 6 * w * x ^ 70 := by ring
-      _ ≤ _ := by gcongr; norm_num
-  have t4 : 1 / R / n ^ 2 * (2 * W * (x ^ 35) ^ 2) ≤ 2 * w * (m * x ^ 82 / n ^ 2) := by
+  have t4 : 1 / R / n ^ 2 * (2 * W * (x ^ 35) ^ 2) ≤ 2 * w * (m * x ^ 70 / n ^ 2) := by
     calc _ ≤ 1 / R / n ^ 2 * (2 * (w * m) * (x ^ 35) ^ 2) := by gcongr
       _ = 2 * w * (m * x ^ 70 / n ^ 2) * (1 / R) := by ring
-      _ ≤ 2 * w * (m * x ^ 82 / n ^ 2) * 1 := by
+      _ ≤ 2 * w * (m * x ^ 70 / n ^ 2) * 1 := by
           gcongr
-          · norm_num
-          · rw [one_div]; refine inv_le_one_of_one_le₀ ?_
-            rw [hR, h.pow]; exact one_le_pow₀ (one_le_pow₀ hx)
+          rw [one_div]; refine inv_le_one_of_one_le₀ ?_
+          rw [hR, h.pow]; exact one_le_pow₀ (one_le_pow₀ hx)
       _ = _ := by ring
   have hs := h.sqrt_m.2
-  have hsl : √l ≤ l := by
-    rw [sqrt_le_iff]; exact ⟨hl0.le, by nlinarith [h.log1]⟩
   have hsl0 : 0 < √l := by positivity
-  have key : (44 + 14 * w) * (m * x ^ 82 / n ^ 2) ≤ η * (√m / (n * √l)) := by
+  have key : (44 + 14 * w) * (m * x ^ 70 / n ^ 2) ≤ η * (√m / (n * √l)) := by
     rw [mul_div_assoc', mul_div_assoc', div_le_div_iff₀ (by positivity) (by positivity)]
-    have k1 : (44 + 14 * w) * √l ≤ η * x := by
-      calc _ ≤ (44 + 14 * w) * l := by gcongr
-        _ = η * ((44 + 14 * w) / η * l) := by field_simp
-        _ ≤ η * (X * l) := by gcongr
-        _ ≤ _ := by gcongr; exact h.log
     have k2 : √m * √m = m := mul_self_sqrt hm0.le
-    calc _ = ((44 + 14 * w) * √l) * (√m * √m) * x ^ 82 * n := by rw [k2]; ring
-      _ ≤ (η * x) * (√m * x ^ 17) * x ^ 82 * n := by gcongr
+    calc _ = ((44 + 14 * w) * √l) * (√m * √m) * x ^ 70 * n := by rw [k2]; ring
+      _ ≤ (η * x ^ 13) * (√m * x ^ 17) * x ^ 70 * n := by gcongr
       _ = η * √m * (x ^ 100 * n) := by ring
       _ = _ := by rw [← h.pow]; ring
   refine le_trans ?_ key
-  calc _ ≤ 2 * m / n ^ 2 * (16 * x ^ 82 + 6 * x ^ 82 + 6 * w * x ^ 82) +
-        2 * w * (m * x ^ 82 / n ^ 2) := by gcongr
+  calc _ ≤ 2 * m / n ^ 2 * (16 * x ^ 70 + 6 * x ^ 70 + 6 * w * x ^ 70) +
+        2 * w * (m * x ^ 70 / n ^ 2) := by gcongr
     _ = _ := by ring
 
 end

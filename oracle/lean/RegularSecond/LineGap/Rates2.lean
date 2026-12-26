@@ -28,7 +28,7 @@ theorem Big.Kl (h : Big X x n l m) {K : ℝ} (hK : K ≤ X) : K * l ≤ x :=
 /-- The width of the increments. -/
 theorem Big.lam (h : Big X x n l m) {F N : ℝ} (hF : 0 ≤ F) (hN : 0 ≤ N) (hNn : N ≤ n)
     (h1 : 20 ≤ X) (h2 : 2 * F ≤ X) : √N * (20 * l * √(F * (2 / m))) ≤ x ^ 35 ∧
-      √N * (20 * l * (F * (2 / m))) ≤ x ^ 20 := by
+      √N * (20 * l * (F * (2 / m))) ≤ x ^ 19 := by
   have hx := h.x0
   have hm := h.m0
   have hn := h.n0
@@ -136,49 +136,57 @@ theorem Big.mesh (h : Big X x n l m) (hl : l = Real.log n) {w W R U : ℝ} (hw :
   · gcongr
     rw [h.pow, ← pow_mul]; exact le_self_pow₀ hx1 (by norm_num)
 
-/-- The number of points for the deviations outside, and the chance. -/
-theorem Big.ends (h : Big X x n l m) {F r : ℝ} (hF : 0 < F) (hr0 : 4 * F * x ^ 20 ≤ r)
-    (hr1 : r ≤ 4 * F * x ^ 20 + 1) (h1 : 32 * F * (4 * F + 2) ≤ X) :
-    n * (F * (2 / m / r)) ≤ x ^ 47 / 2 ∧
-      2 * ((r + 1) * (n * (F * (2 / m)) / (x ^ 47 / 2) ^ 2)) ≤ 1 / x := by
+/-- A mesh of x³² points at the end of the resampling interval. The
+exponential count bound makes a tolerance of x³⁵ enough even on this mesh. -/
+theorem Big.ends (h : Big X x n l m) {F r : ℝ} (hF : 0 < F) (hr0 : 4 * F * x ^ 32 ≤ r)
+    (hr1 : r ≤ 4 * F * x ^ 32 + 1) (h1 : 32 * F * (4 * F + 2) ≤ X)
+    (h2 : 32 ≤ X) (hl : l = Real.log n) :
+    n * (F * (2 / m / r)) ≤ x ^ 35 / 2 ∧ 2 * (1 / x ^ 34) ≤ 1 ∧
+      2 * ((r + 1) * (2 * exp (n * (1 / x ^ 34) ^ 2 * (F * (2 / m)) -
+        1 / x ^ 34 * (x ^ 35 / 2)))) ≤ 1 / x := by
   have hx := h.x0
   have hx1 := h.x1
   have hn := h.n0
   have hm := h.m0
   have hr : 0 < r := lt_of_lt_of_le (by positivity) hr0
-  constructor
-  · calc _ ≤ n * (F * (2 / x ^ 33 / (4 * F * x ^ 20))) := by gcongr; exact h.low
+  have h3 : 4 * F + 2 ≤ X := by nlinarith
+  have h4 : 2 * F ≤ x := by linarith [h.large]
+  refine ⟨?_,?_,?_⟩
+  · calc _ ≤ n * (F * (2 / x ^ 33 / (4 * F * x ^ 32))) := by gcongr; exact h.low
       _ = _ := by rw [h.pow]; field_simp; ring
-  · have h3 : r + 1 ≤ (4 * F + 2) * x ^ 20 := by
-      have := one_le_pow₀ (n := 20) hx1
-      linarith
-    calc _ ≤ 2 * (((4 * F + 2) * x ^ 20) * (n * (F * (2 / x ^ 33)) / (x ^ 47 / 2) ^ 2)) := by
-          gcongr; exact h.low
-      _ = 16 * F * (4 * F + 2) * x ^ 120 / x ^ 127 := by rw [h.pow]; field_simp; ring
-      _ ≤ x ^ 121 / x ^ 127 := by
-          gcongr
-          refine h.pw (le_trans ?_ h1) (by norm_num)
-          gcongr; norm_num
-      _ = 1 / x * (1 / x ^ 5) := by field_simp
-      _ ≤ 1 / x * 1 := by
-          gcongr; rw [div_le_one (by positivity)]; exact one_le_pow₀ hx1
-      _ = _ := mul_one _
+  · rw [← mul_div_assoc,div_le_iff₀ (by positivity)]
+    linarith [h.large,le_self_pow₀ hx1 (by norm_num : (34:ℕ) ≠ 0)]
+  · have h5 : r + 1 ≤ x ^ 33 := by
+      refine le_trans ?_ (h.pw h3 (a := 32) (by norm_num))
+      linarith [one_le_pow₀ (n := 32) hx1]
+    have e1 : n * (1 / x ^ 34) ^ 2 * (F * (2 / m)) ≤ 1 := by
+      calc _ ≤ n * (1 / x ^ 34) ^ 2 * (F * (2 / x ^ 33)) := by gcongr; exact h.low
+        _ = 2 * F / x := by rw [h.pow]; field_simp
+        _ ≤ 1 := (div_le_one hx).mpr h4
+    have e2 : exp (n * (1 / x ^ 34) ^ 2 * (F * (2 / m)) - 1 / x ^ 34 * (x ^ 35 / 2)) ≤ 1 / n := by
+      rw [show 1/n = exp (-l) by rw [hl,exp_neg, exp_log hn,one_div],exp_le_exp]
+      rw [show 1 / x ^ 34 * (x ^ 35 / 2) = x/2 by field_simp]
+      linarith [h.Kl h2,h.log1]
+    calc _ ≤ 2 * (x ^ 33 * (2 * (1 / n))) := by gcongr
+      _ = 4 * x ^ 33 / n := by ring
+      _ ≤ x ^ 99 / n := by gcongr; exact h.pw (by linarith) (by norm_num)
+      _ = _ := by rw [h.pow]; field_simp
 
 /-- The number of observations inside, and the chance. -/
 theorem Big.inside (h : Big X x n l m) {p N : ℝ} (hp : 0 < p) (h1 : 2 / p ≤ X)
-    (hN : |N - n * p| ≤ x ^ 52) : n * p / 2 ≤ N ∧ n / (x ^ 52) ^ 2 ≤ 1 / x := by
+    (hN : |N - n * p| ≤ x ^ 51) : n * p / 2 ≤ N ∧ n / (x ^ 51) ^ 2 ≤ 1 / x := by
   have hx := h.x0
   have hx1 := h.x1
   constructor
-  · have h2 : 2 / p * x ^ 52 ≤ x ^ 100 := h.pw h1 (by norm_num)
-    have h3 : x ^ 52 ≤ n * p / 2 := by
+  · have h2 : 2 / p * x ^ 51 ≤ x ^ 100 := h.pw h1 (by norm_num)
+    have h3 : x ^ 51 ≤ n * p / 2 := by
       rw [h.pow]
-      calc x ^ 52 = 2 / p * x ^ 52 * (p / 2) := by field_simp
+      calc x ^ 51 = 2 / p * x ^ 51 * (p / 2) := by field_simp
         _ ≤ x ^ 100 * (p / 2) := by gcongr
         _ = _ := by ring
     linarith [(abs_le.1 hN).1]
   · rw [h.pow]
-    calc _ = 1 / x * (1 / x ^ 3) := by field_simp
+    calc _ = 1 / x * (1 / x ^ 1) := by field_simp
       _ ≤ 1 / x * 1 := by
           gcongr; rw [div_le_one (by positivity)]; exact one_le_pow₀ hx1
       _ = _ := mul_one _

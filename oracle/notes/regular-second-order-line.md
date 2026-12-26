@@ -1,6 +1,8 @@
 # Second order on $[0,1]$, $[0,\infty)$ and $\mathbb R$
 
-Status: paper proof. Parts 1 and 2 of the theorem are now in Lean (`hindsight_line`, `limit_points_line`, see [regular-second-order-lean.md](regular-second-order-lean.md)), by the proof in [regular-formula-line.md](regular-formula-line.md). Two AI referees checked an earlier version, which assumed $\int|x|^\epsilon f<\infty$. Two more checked the weaker tail condition (Q3, Q4, Q6, Q7, Q9, Q10), found no error in the theorem, and their repairs are included. The endpoint $\theta=\frac14$ in Q3 comes from one of them and has been read only once since. Lean verifies the tail condition: the order $\frac14$ and its sharpness, up to constants in the gain, see [regular-second-order-lean.md](regular-second-order-lean.md). No human has refereed any of it. It extends [regular-second-order.md](regular-second-order.md), whose steps are cited as P1 to P8.
+**Lean status.** Parts 1 and 2 of the theorem are in Lean (`hindsight_line`, `limit_points_line`, see [regular-second-order-lean.md](regular-second-order-lean.md)), by the proof in [regular-formula-line.md](regular-formula-line.md). Lean also proves part 3 on [the unit interval](../lean/RegularSecond/Counter/Unit.lean) and [both unbounded domains](../lean/RegularSecond/Counter/Line.lean). The general pilot claim in part 5 is proved in Lean on [the unit interval](../lean/RegularSecond/Pilot/Unit.lean) and [both unbounded domains](../lean/RegularSecond/Pilot/Line.lean). The spline claim uses a separate argument.
+
+Two AI referees checked an earlier version, which assumed $\int|x|^\epsilon f<\infty$. Two more checked the weaker tail condition (Q3, Q4, Q6, Q7, Q9, Q10), found no error in the theorem, and their repairs are included. The endpoint $\theta=\frac14$ in Q3 comes from one of them and has been read only once since. Lean verifies [both tail thresholds and their sharpness](regular-second-order-lean.md) up to constants on the line. No human has refereed any of it. It extends [regular-second-order.md](regular-second-order.md), whose steps are cited as P1 to P8.
 
 ## Setting
 
@@ -90,7 +92,9 @@ Let $n\to\infty$, then $R\to\infty$ and $\epsilon\to0$. Constants $C_\epsilon$ v
 
 **Q7. Part 2, lower bound.** Use origin $0$ and $1/h=m_0+Tk$ within $m_0^{3/4-\eta}$ of $m_0$. P5 applies to the bins in $[-R,R]$, with pairwise correlations at most $\frac23+o(1)$ as $T\to\infty$. All bins outside $[-R,R]$, however far, contribute at most $C(\int_{|x|>R}f^2)^{1/2}\sqrt{m_0\log n}/n$ on this finite list by Q2, so no tail condition is used. A free origin can only add, and Q6 caps it at the same constant under (T$_\theta$). $\inf M$ differs between fixed and free origin by $O(n^{-5/6})=o(\gamma_n)$.
 
-**Q8. Part 3.** Let $f_0$ be a smooth compactly supported density with $f_0,f_0'>0$ on the support of a smooth bump $0\le\chi\le1$. Take $s\in(1,\frac32)$, which is enough. With $s-1<\beta<\frac12$, let
+**Q8. Part 3.** In [Counter.sharp_line](../lean/RegularSecond/Counter/Line.lean) each wave is the derivative of a compactly supported primitive, so it preserves the total mass exactly. One density works on both unbounded domains for all $1<s<3/2$. For each grid family, including anchored integer grids, Lean proves the subsequence claim $\Gamma_{n_j}=o(\gamma_{n_j})$ by bounding the number of near-optimal inverse-width cells. The finer estimate $o(\sqrt{m_0}/n)$ below remains on paper.
+
+Let $f_0$ be a smooth compactly supported density with $f_0,f_0'>0$ on the support of a smooth bump $0\le\chi\le1$. Take $s\in(1,\frac32)$, which is enough. With $s-1<\beta<\frac12$, let
 $$f=f_0+\sum_jw_j,\qquad w_j=\gamma_j\chi(x)\frac{\sin(2\pi N_jx)}{2\pi N_j},\quad\gamma_j=N_j^{-\beta},$$
 corrected by a tiny multiple of a fixed smooth bump so that $\int f=1$. Take $N_{j+1}\ge N_j^2$, and $N_1$ so large that $f>0$ on the support of $\chi$ and $\sum\gamma_i(1+\|\chi'\|_\infty/N_i)<\frac12\min_{\mathrm{supp}\chi}f_0'$. Let $u_j$ be the slope of $f_0+\sum_{i<j}w_i$, so $u_j\ge\frac12f_0'-o(1)$ on the support of $\chi$. For a grid with $1/h=N_j+t$ and phase $b$, the sawtooth of the slope meets wave $j$ in the bias term
 $$-\frac{\gamma_j}{2\pi^2N_j^2}\int u_j\chi\cos(2\pi(tx-b))\,dx.$$
@@ -115,7 +119,11 @@ In both cases $\sum_{k\le K}p_kw_k^{-1/2}\ge K^{c'}$ with $c'>0$ for small $\eps
 
 Only $h$ was changed, so the origin may be fixed. On $[0,\infty)$ the same density works.
 
+[Lean also proves divergence in probability](../lean/RegularSecond/Variance/Sharp.lean) for $0<\theta<1/4$ in $H^1$ and $0<\theta<1/6$ in $H^{3/2}$. For these examples $(\inf M-\inf L)/\gamma_n\to\infty$ in probability. The [variance of the least loss](../lean/RegularSecond/Variance/Line.lean) is $O(m_0/n^2)$ without any tail assumption.
+
 **Q10. Part 5.** The identity P7 holds on $\Omega$ with $e=g-f\in H^1(\Omega)$, and so does the integration by parts. In a bin with probability $p$, $\mathrm{Var}(H-H^{\rm lin})\le Cp/n$, so $\mathbb E\|H-H^{\rm lin}_G\|^2\le Ch/n$ with no tail condition. This is the norm of a mean of independent Hilbert space elements bounded by $\sqrt h$ with weak variance $O(h^2)$. Talagrand's inequality makes it uniform over the menu, which is a deterministic list of $O(n^{1/3}\log n)$ grids. First localize. On the whole menu both error terms are $o_p(\frac1{nh}+h^2)$, because $\sqrt{h/n}\le\frac12(\frac1{nh}+h^2)$, and $L=M(1+o_p(1))$ uniformly by Q1 and Q2. So $\hat G$ and the best grid on the menu both have $h=h_0(1+o_p(1))$. There the errors are $o_p(\gamma_n)$, so $L(\hat G)-\min_{\rm menu}L=o_p(\gamma_n)$. The menu contains the grids $1/h=m_0+Tk$ of Q7 (rounded to integers), so $\min_{\rm menu}L\le\inf M-(1-o_p(1))\gamma_n$ by Q7, which has no tail condition. This gives the first claim.
+
+*In Lean.* The [score bound](../lean/RegularSecond/Pilot/Refine.lean) uses the nested grids $m,4m,16m,\ldots$ and [a fourth-moment estimate](../lean/RegularSecond/Pilot/Noise.lean). With the stated slope error, [every minimizer](../lean/RegularSecond/Pilot/Selection.lean) has $o_p(\gamma_n)$ regret against **all** anchored positive integers already for $f\in H^1$. Under (S), the gain relative to the best deterministic risk divided by $\gamma_n$ tends to one in probability for each benchmark, including continuous widths, without a tail assumption. With (T$_{1/4}$), [continuous_regret](../lean/RegularSecond/Pilot/Main.lean) gives $o_p(\gamma_n)$ regret against continuous hindsight too. The statements use outer probability and allow the pilot to depend on the whole sample.
 
 For the spline, let $\delta\asymp n^{-1/4}$ be the knot spacing and $\phi_l$ an orthonormal basis of the splines in $L^2(\Omega)$, with projection kernel $k(x,y)=\sum_l\phi_l(x)\phi_l(y)$. It decays exponentially in $|x-y|/\delta$, with $\int k(x,y)^2dy\le C/\delta$ and $\int(\partial_xk)^2dy\le C/\delta^3$. So:
 - $\mathbb E\sum_l\xi(\phi_l)^2\le C/(n\delta)$, and the slope noise is $O_p(\delta^{-3/2}n^{-1/2})=O_p(n^{-1/8})$, the order of the bias $\omega(\delta)$.
@@ -169,4 +177,4 @@ The pilot in this table chooses from the same mesh as the oracle, not from the i
 
 - (S) with (T$_{1/6}$) but without $f\in H^{3/2}$. For $f\in H^{3/2}$ the condition (T$_{1/6}$) suffices and is sharp, and in $H^\sigma$ the order is $\frac1{4\sigma}$ for every $\sigma\ge1$, see [regular-second-order-tails.md](regular-second-order-tails.md).
 - The size of the gain for heavier tails.
-- A human referee, or Lean.
+- A human referee.

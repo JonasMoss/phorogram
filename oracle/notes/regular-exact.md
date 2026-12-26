@@ -1,6 +1,6 @@
 # The hindsight number of bins can be found exactly
 
-Status: **Theorems A and B are proved in Lean**, with $o(1)$ in place of the rates in $n$ ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). The rates and Theorems C, D and E are a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), sections and formulas like (6) in [regular-ranking.md](regular-ranking.md). Cited and not proved here: KMT, Bernstein, Giné-Latała-Zinn, the chaos tail bound (Hanson-Wright), and from the notes P1, P4, P6, P7, (F1), (6), (14) and the proof of Lemma 1.
+**Lean status.** Theorems [A](../lean/RegularSecond/Gap/Final.lean), [B and C](../lean/RegularSecond/Other/Recovery.lean) are verified with their rates. [Proposition D](../lean/RegularSecond/Noise/Share.lean) is also proved in Lean, including the fixed-lag rules of `RankingUnit` and biased cross-validation. [Theorem E](../lean/RegularSecond/Counter/Failure.lean) is proved in Lean for every fixed positive spline multiplier. The AI-written paper proofs have had a second AI reading and await human review. P1 to P8 are in [regular-second-order.md](regular-second-order.md), sections and formulas like (6) in [regular-ranking.md](regular-ranking.md). Cited and not proved here: KMT, Bernstein, Giné-Latała-Zinn, the chaos tail bound (Hanson-Wright), and from the notes P1, P4, P6, P7, (F1), (6), (14) and the proof of Lemma 1.
 
 ## 0. Setting and results
 
@@ -49,7 +49,7 @@ $$c\,\tau P(E_i)\le\int_0^\tau P(\phi^i_s(E_i))ds=\mathbb E\Big[1_{\mathcal A_i}
 Fix $w$ and let $s_1<s_2$ be in the last set. Then $w'=\phi^i_{-s_2}(w)\in E_i$ and $\phi^i_{-s_1}(w)=\phi^i_{s_2-s_1}(w')\in E_i$. By (2) $\theta\ge G_i(\phi^i_{-s_1}(w))\ge\frac{c_0}2(s_2-s_1)$. So the set has length at most $2\theta/c_0$, and $P(E_i)\le C\frac\theta\tau P(\mathcal A_i)=C\epsilon P(\mathcal A_i)$. If the gap is at most $\theta$, then $\mathcal H^c$ or some $E_i$ occurs. Sum over $i$ and use $\sum P(\mathcal A_i)\le1$. $\square$
 
 *Proved in Lean* ([gap_forms](../lean/RegularSecond/Gap/Main.lean), [gap_unit](../lean/RegularSecond/Gap/Final.lean)), with simplifications:
-- **(S) is not needed for Theorem A** if the term $Cn^{-1/7}$ is replaced by $o(1)$. A window $|m-m_0|\le\kappa m_0$ with a small fixed $\kappa$ is enough. So the gap statement holds for every nonuniform $f\in H^1[0,1]$.
+- **Theorem A holds in $H^1$ alone.** [Gap.second_rate_of_lt](../lean/RegularSecond/Gap/Final.lean) gives $C_p(\epsilon+n^{-p})$ for each fixed $0<p<1/6$, uniformly for $\epsilon\ge0$. The normalization differs by a fixed factor $\sqrt{2}\|f\|_2$. A window $|m-m_0|\le\kappa m_0$ with a small fixed $\kappa$ is enough. So the gap statement holds for every nonuniform $f\in H^1[0,1]$.
 - *Discrete times in place of Fubini.* With $\Delta=4\theta/c_0$ the sets $\phi^i_{k\Delta}(E_i)$, $1\le k\le c\,\epsilon^{-1}$, are disjoint, since the lead of $i$ grows by at least $2\theta$ in each step. All lie in $\mathcal A_i$, and each keeps a fixed share of $P(E_i)$.
 - *A weaker condition.* $q\log N\le c_0/400$ is enough in place of $q\le N^{-c_2}$.
 - *An explicit $c_*$ in 2.3*, from a lower bound for $f$ on one interval, without the Riemann-Lebesgue lemma.
@@ -174,11 +174,15 @@ By 2.1 $\tilde m\in\mathcal W$, so $\tilde m\notin\mathcal J$. By (9') on $\math
 $$2a(m)-\|\Pi(f_m-f)\|^2+2\xi\big((f_m-\Pi f_m)_m\big)-\|\Pi(\hat f_m-f_m)\|^2,$$
 with the same $a(m)$. The bounds there hold for this $\delta$. For $m\asymp m_0$ the second term is $O(h^4\delta^{-2})=O(n^{-5/6-2\alpha})$. The third is $O(\sqrt{\log n/n}\,(\delta^{3/2}+h^2/\delta))=O(n^{-7/8+3\alpha/2}\sqrt{\log n})$. The last has fluctuation $O(n^{-1}\delta^{-1/2}\sqrt{\log n})$, and its mean is free of $m$ up to $O(\frac h{n\delta^2}+\frac1n)=O(n^{-5/6-2\alpha})$. On the menu all are $o(M)$. In 3.2 and 3.3 now $\omega(\delta)^2=O(n^{-1/4+\alpha})$. This gives $|\mathcal J|\le Cn^{1/6+\alpha}\log^2n\le m_0^{0.52}$ for large $n$, and $0.52<0.56$ in 4.2. The term with $h^2-h_0^2$ is $O(n^{-7/8+\alpha/2+\eta/3})$. So the errors are $O(n^{-5/6-2\alpha})$ off $\mathcal J$ and $O(n^{-5/6})$ on $\mathcal W$. Section 4 applies with $\epsilon_n=n^{-\alpha}$. $\square$
 
+**Lean proof of Theorem C.** By [orthogonality](../lean/RegularSecond/Other/Bias.lean) the difference between the two scores in absolute value is $\|g-\Pi\hat f_m\|^2$. [The correction bound](../lean/RegularSecond/Other/Main.lean) controls this by $n^{-5/6-\alpha}$ over the entire menu except on an event of polynomially small probability. At this same resolution [the plain score and loss](../lean/RegularSecond/Other/Recovery.lean) separate the winner from every competitor by more than $n^{-5/6-\alpha/2}$ with a polynomial failure bound. Twice the correction fits within this margin. Consequently both minimizers are unique and coincide with the best loss over all positive integers with probability at least $1-n^{-c}$ for some $c>0$ and all large $n$.
+
 At $\delta\asymp n^{-1/4}$ the two terms $O(n^{-5/6-2\alpha})$ are only bounded by $O(n^{-5/6})$. That case is not proved.
 
 *Proposition D.* By Theorem 1.2 of the second-order note $(\inf M-L(\tilde m))/\gamma_n\to1$ in probability. So $(L(\hat G)-L(\tilde m))/\gamma_n\to1-\rho>0$ in probability, and $P(\hat G=\tilde m)\le P(L(\hat G)=L(\tilde m))\to0$. For fixed weights $\rho<1$ by Theorem 3(b) of the ranking note. $\square$
 
 ## 6. Proof of Theorem E
+
+**Lean proof.** [Counter.spline_sharp](../lean/RegularSecond/Counter/Failure.lean) uses one density for every $0<\beta<1/2$ once the multiplier is fixed. Its derivative has the logarithmic modulus in Theorem E. At the chosen sample sizes the unique deterministic optimum is also the unique hindsight optimum with probability tending to one. Yet for every fixed $M\ge0$ the probability that even one score minimizer has loss within $M\gamma_n$ of the hindsight minimum tends to zero. The proof combines [risk separation](../lean/RegularSecond/Counter/Sep.lean), [a competitor with lower noise](../lean/RegularSecond/Counter/Random.lean) and [control of the spline error](../lean/RegularSecond/Counter/Noise.lean).
 
 We use the density of P6 with faster growth of the frequencies. Let
 $$f(x)=1+(x-\tfrac12)+\sum_jw_j,\quad w_j=\gamma_j\frac{\sin2\pi N_jx}{2\pi N_j},\quad N_{j+1}\ge N_j^{j+2},\quad\gamma_j=N_j^{-\beta}\ (0<\beta<\tfrac12)\ \text{or}\ \gamma_j=N_j^{-1/2}\log N_j,$$

@@ -15,6 +15,24 @@ lake env lean oracle/lean/CountCheck.lean
 
 The build was tested in an isolated copy with the same sources, Lake configuration and toolchain, using the matching cached dependency checkouts by local path. The path override causes a Lake manifest source-kind warning. [CountCheck.lean](lean/CountCheck.lean) checks all 565 public theorems and lemmas. All reported only `propext`, `Classical.choice`, and `Quot.sound`. No PaperLib or TauCeti imports are required.
 
+### Run budgets
+
+[PseudoRegular](lean/PseudoRegular.lean) exports the theory of consecutive
+equal-width runs. From the repository root run
+
+```sh
+lake build PseudoRegular
+lake env lean oracle/lean/PseudoRegularCheck.lean
+```
+
+The [proof record](lean/PseudoRegular/Plan.md) covers all stages. See
+[Stage E](lean/PseudoRegular/StageE.lean) for empirical attainment,
+[Stage H](lean/PseudoRegular/StageH.lean) for the unconditional Brownian
+identity and [FixedRegions](lean/PseudoRegular/FixedRegions.lean) for
+the lower bound when region boundaries are compulsory. The
+[check file](lean/PseudoRegularCheck.lean) expands the two price limits
+and audits the theorem dependencies.
+
 ## Verified results
 
 ### Expected number of occupied bins

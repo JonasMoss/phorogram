@@ -19,6 +19,36 @@ variable {f f' v : ℝ → ℝ} {C F c : ℝ}
 /-- The number of cells. -/
 def cells (c : ℝ) (n : ℕ) : ℕ := ⌈c * (n:ℝ) ^ (1/4 : ℝ)⌉₊
 
+/-- Deterministic numbers of knot intervals. The same estimates apply
+at the usual resolution and on slightly coarser spline spaces. -/
+structure Resolution where
+  count : ℕ → ℕ
+  lo : ℝ
+  hi : ℝ
+  p : ℝ
+  lower : 49/200 ≤ p
+  upper : p ≤ 1/4
+  bounds : ∀ᶠ n : ℕ in atTop, 0 < count n ∧ Ord n (count n : ℝ) hi (1/4) ∧
+    Ord n (count n : ℝ)⁻¹ lo⁻¹ (-p)
+
+def standard {c : ℝ} (hc : 0 < c) : Resolution :=
+  ⟨cells c,c,c+1,1/4,by norm_num,le_rfl,cells_ord hc⟩
+
+/-- The paper's assumption on the spacing, stated as bounds on the count. -/
+def Spacing (J : ℕ → ℕ) (α : ℝ) : Prop :=
+  ∃ b > (0:ℝ), ∃ B > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+    b * (n:ℝ)^(1/4-α) ≤ J n ∧ (J n:ℝ) ≤ B * (n:ℝ)^(1/4-α)
+
+theorem Spacing.resolution {J : ℕ → ℕ} {α : ℝ} (hJ : Spacing J α)
+    (h : 0 ≤ α) (h' : α ≤ 1/200) : ∃ r : Resolution, r.count = J := by
+  obtain ⟨b,hb,B,_,ht⟩ := hJ
+  refine ⟨⟨J,b,B,1/4-α,by linarith,by linarith,?_⟩,rfl⟩
+  filter_upwards [ht,eventually_ge_atTop 1] with n ⟨hl,hu⟩ hn
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hj : (0:ℝ) < J n := lt_of_lt_of_le (by positivity) hl
+  exact ⟨by exact_mod_cast hj, Ord.mono hn' (a := 1/4-α) ⟨hj.le,hu⟩ (by linarith),
+    Ord.inv (by positivity) hb hl⟩
+
 /-- The error of the pilot. -/
 def err {n : ℕ} (f : ℝ → ℝ) (J : ℕ) (X : Fin n → ℝ) (x : ℝ) : ℝ := splinePilot J X x - f x
 
@@ -58,9 +88,9 @@ theorem tailSum_ord {Kb KR KV Ks : ℝ} : ∃ K : ℝ, ∀ {n b R V s t : ℝ}, 
       (a5.add hn a6 (c := -(42 / 100)) (by norm_num) (by norm_num)) le_rfl le_rfl
 
 /-- The tail for one m on the menu. -/
-theorem rho_menu_scaled (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v) (hc : 0 < c) :
+theorem rho_menu_scaled_of_resolution (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v) (r : Resolution) :
     ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ z : ℝ, 1 ≤ z → sampleLaw f n {X | Inside X ∧
-      z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) < |rho f m (err f (cells c n) X) X|} ≤
+      z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) < |rho f m (err f (r.count n) X) X|} ≤
       ENNReal.ofReal (K * (n:ℝ) ^ (-(42 / 100) : ℝ) / z^4) := by
   obtain ⟨F, hF1, hF⟩ := hf.bounded
   have hA : 0 < slopeEnergy f' := hf.nonuniform
@@ -68,39 +98,42 @@ theorem rho_menu_scaled (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp 
   have hF0 : 0 ≤ F := by linarith
   set A := slopeEnergy f'
   -- constants of the orders
-  obtain ⟨K, hK⟩ := tailSum_ord (Kb := 7 * (c + 1) ^ 2 * 1) (KR := F * (48 * (c + 1) ^ 3 * 1 ^ 2))
-    (KV := F * (98 * C * c⁻¹ * 1 ^ 2)) (Ks := 98 * C * c⁻¹ * 1)
+  obtain ⟨K, hK⟩ := tailSum_ord (Kb := 7 * r.hi ^ 2 * 1) (KR := F * (48 * r.hi ^ 3 * 1 ^ 2))
+    (KV := F * (98 * C * r.lo⁻¹ * 1 ^ 2)) (Ks := 98 * C * r.lo⁻¹ * 1)
   refine ⟨K, ?_⟩
-  have hB := ord_small (12 * (c + 1) ^ 3 * 1 ^ 2 + √(A * 1) * (7 * (c + 1) ^ 2 * 1) +
-    (√(98 * C * c⁻¹ * 1) + √(A * 1))) (a := 1 / 12 + 2 / 100) (b := 1 / 6 - 1 / 100) (ε := 1 / 4)
+  have hB := ord_small (12 * r.hi ^ 3 * 1 ^ 2 + √(A * 1) * (7 * r.hi ^ 2 * 1) +
+    (√(98 * C * r.lo⁻¹ * 1) + √(A * 1))) (a := 1 / 12 + 2 / 100) (b := 1 / 6 - 1 / 100) (ε := 1 / 4)
     (by norm_num) (by norm_num)
-  filter_upwards [cells_ord hc, menu_ord, eventually_ge_atTop 1, hB] with n ⟨hJ0, hJ, hJi⟩ h2 h3 hB m hm z hz
+  filter_upwards [r.bounds, menu_ord,
+    menu_ge (by norm_num : (1/3-1/200:ℝ) < 1/3) 1, eventually_ge_atTop 1, hB] with n ⟨hJ0, hJ, hJi⟩ h2 hmi' h3 hB m hm z hz
   have hz0 : 0 < z := by linarith
   obtain ⟨hm0, hmu, hmi⟩ := h2 m hm
   have hn : (0:ℝ) < n := by exact_mod_cast h3
   have hn1 : (1:ℝ) ≤ n := by exact_mod_cast h3
-  change 0 < cells c n at hJ0
-  change Ord n (cells c n : ℝ) (c + 1) (1 / 4) at hJ
-  change Ord n (cells c n : ℝ)⁻¹ c⁻¹ (-(1 / 4)) at hJi
-  set J := cells c n
+  change 0 < r.count n at hJ0
+  change Ord n (r.count n : ℝ) r.hi (1 / 4) at hJ
+  have hmi' : Ord n (m:ℝ)⁻¹ 1 (-(1/3-1/200)) := by
+    simpa using Ord.inv hn one_pos (hmi' m hm)
+  have hlo := r.lower
+  set J := r.count n
   have k (r : ℝ) (hr : 0 ≤ r) : Ord n r r 0 := Ord.const hr
-  have ob : Ord n (7 * J ^ 2 / m : ℝ) (7 * (c + 1) ^ 2 * 1) (1 / 6 + 1 / 100) := by
+  have ob : Ord n (7 * J ^ 2 / m : ℝ) (7 * r.hi ^ 2 * 1) (1 / 6 + 1 / 100) := by
     rw [div_eq_mul_inv]
     exact (((k 7 (by norm_num)).mul hn (hJ.pow hn 2)).mul hn hmi).mono hn1 (by norm_num)
-  have oR : Ord n (F * (48 * J ^ 3 / m ^ 2) : ℝ) (F * (48 * (c + 1) ^ 3 * 1 ^ 2)) (1 / 12 + 2 / 100) := by
+  have oR : Ord n (F * (48 * J ^ 3 / m ^ 2) : ℝ) (F * (48 * r.hi ^ 3 * 1 ^ 2)) (1 / 12 + 2 / 100) := by
     rw [div_eq_mul_inv, ← inv_pow]
     exact ((k F hF0).mul hn (((k 48 (by norm_num)).mul hn (hJ.pow hn 3)).mul hn (hmi.pow hn 2))).mono
       hn1 (by norm_num)
-  have oV : Ord n (F * (98 * C / J / m ^ 2) : ℝ) (F * (98 * C * c⁻¹ * 1 ^ 2)) (-(11 / 12) + 2 / 100) := by
+  have oV : Ord n (F * (98 * C / J / m ^ 2) : ℝ) (F * (98 * C * r.lo⁻¹ * 1 ^ 2)) (-(11 / 12) + 2 / 100) := by
     rw [div_eq_mul_inv, div_eq_mul_inv, ← inv_pow]
-    exact ((k F hF0).mul hn (((k (98 * C) (by positivity)).mul hn hJi).mul hn (hmi.pow hn 2))).mono
-      hn1 (by norm_num)
-  have os : Ord n (98 * C / J / m : ℝ) (98 * C * c⁻¹ * 1) (-(7 / 12) + 1 / 100) := by
+    exact ((k F hF0).mul hn (((k (98 * C) (by positivity)).mul hn hJi).mul hn (hmi'.pow hn 2))).mono
+      hn1 (by norm_num; linarith)
+  have os : Ord n (98 * C / J / m : ℝ) (98 * C * r.lo⁻¹ * 1) (-(7 / 12) + 1 / 100) := by
     rw [div_eq_mul_inv, div_eq_mul_inv]
-    exact (((k (98 * C) (by positivity)).mul hn hJi).mul hn hmi).mono hn1 (by norm_num)
+    exact (((k (98 * C) (by positivity)).mul hn hJi).mul hn hmi').mono hn1 (by norm_num; exact hlo)
   have oA : Ord n (A / m : ℝ) (A * 1) (-(1 / 3) + 1 / 100) := by
     rw [div_eq_mul_inv]; exact ((k A hA.le).mul hn hmi).mono hn1 (by norm_num)
-  have oJ : Ord n (12 * J ^ 3 / m ^ 2 : ℝ) (12 * (c + 1) ^ 3 * 1 ^ 2) (1 / 12 + 2 / 100) := by
+  have oJ : Ord n (12 * J ^ 3 / m ^ 2 : ℝ) (12 * r.hi ^ 3 * 1 ^ 2) (1 / 12 + 2 / 100) := by
     rw [div_eq_mul_inv, ← inv_pow]
     exact (((k 12 (by norm_num)).mul hn (hJ.pow hn 3)).mul hn (hmi.pow hn 2)).mono hn1 (by norm_num)
   set t := (1 / 4 : ℝ) * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) with ht
@@ -133,6 +166,13 @@ theorem rho_menu_scaled (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp 
     exact le_of_eq (by simp only [mul_pow, div_eq_mul_inv, mul_inv_rev]; ring)
 
 /-- The tail for one m on the menu. -/
+theorem rho_menu_scaled (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v) (hc : 0 < c) :
+    ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ z : ℝ, 1 ≤ z → sampleLaw f n {X | Inside X ∧
+      z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) < |rho f m (err f (cells c n) X) X|} ≤
+      ENNReal.ofReal (K * (n:ℝ) ^ (-(42 / 100) : ℝ) / z^4) :=
+  rho_menu_scaled_of_resolution hf h hp (standard hc)
+
+/-- The tail for one m on the menu. -/
 theorem rho_menu (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v) (hc : 0 < c) :
     ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, sampleLaw f n {X | Inside X ∧
       (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) < |rho f m (err f (cells c n) X) X|} ≤
@@ -143,13 +183,13 @@ theorem rho_menu (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim 
   simpa using hn m hm 1 le_rfl
 
 /-- Uniform fourth-power tail for the maximum over the candidate counts. -/
-theorem rho_max_tail (hf : UnitDensity f f') (hc : 0 < c) :
+theorem rho_max_tail_of_resolution (hf : UnitDensity f f') (r : Resolution) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n : ℕ in atTop, ∀ z : ℝ, 1 ≤ z →
       sampleLaw f n {X | ¬ (Inside X → ∀ m ∈ menu n,
-        |rho f m (err f (cells c n) X) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ≤
+        |rho f m (err f (r.count n) X) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ≤
         ENNReal.ofReal (K * (n:ℝ)^(-(7/100):ℝ) / z^4) := by
   obtain ⟨v, C, h, hp⟩ := hf.slopeData
-  obtain ⟨K,hK⟩ := rho_menu_scaled hf.toUnitH1 h hp hc
+  obtain ⟨K,hK⟩ := rho_menu_scaled_of_resolution hf.toUnitH1 h hp r
   refine ⟨|K|, abs_nonneg K, ?_⟩
   filter_upwards [hK, menu_ord, eventually_ge_atTop 1] with n h2 h3 h4 z hz
   have hz0 : 0 < z := by linarith
@@ -166,9 +206,9 @@ theorem rho_max_tail (hf : UnitDensity f f') (hc : 0 < c) :
           exact_mod_cast this
       _ ≤ _ := Nat.floor_le (by positivity)
   have hun : {X : Fin n → ℝ | ¬ (Inside X → ∀ m ∈ menu n,
-      |rho f m (err f (cells c n) X) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ⊆
+      |rho f m (err f (r.count n) X) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ⊆
       ⋃ m ∈ Noise.menuF n, {X | Inside X ∧ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) <
-        |rho f m (err f (cells c n) X) X|} := by
+        |rho f m (err f (r.count n) X) X|} := by
     intro X hX
     simp only [mem_ofPred_eq, Classical.not_imp, not_forall, not_le] at hX
     obtain ⟨hI, m, hm, hlt⟩ := hX
@@ -193,6 +233,14 @@ theorem rho_max_tail (hf : UnitDensity f f') (hc : 0 < c) :
         rw [rpow_add hn (1 / 3 + 1 / 100) (-(42 / 100))]; ring
     _ ≤ _ := mul_le_mul_of_nonneg_left (rpow_le_rpow_of_exponent_le (by exact_mod_cast h4)
       (by norm_num)) (abs_nonneg _)
+
+/-- Uniform fourth-power tail for the maximum over the candidate counts. -/
+theorem rho_max_tail (hf : UnitDensity f f') (hc : 0 < c) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n : ℕ in atTop, ∀ z : ℝ, 1 ≤ z →
+      sampleLaw f n {X | ¬ (Inside X → ∀ m ∈ menu n,
+        |rho f m (err f (cells c n) X) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ≤
+        ENNReal.ofReal (K * (n:ℝ)^(-(7/100):ℝ) / z^4) :=
+  rho_max_tail_of_resolution hf (standard hc)
 
 /-- **On the whole menu.** -/
 theorem rho_likely (hf : UnitDensity f f') (hc : 0 < c) : Likely f fun n X => ∀ m ∈ menu n,

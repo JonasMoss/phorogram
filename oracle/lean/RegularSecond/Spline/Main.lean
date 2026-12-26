@@ -6,7 +6,7 @@ public import RegularSecond.Spline.Local
 
 On a sample with the listed properties, the least loss is attained at one m₁ near m₀, outside the
 exceptional grids. Any near-minimizer of the criterion has a loss within $o(\gamma_n)$ of the least, so it
-is not exceptional either, so its loss is within $3n^{-5/6-1/200}$ of the least, so it is m₁. -/
+is not exceptional either, so its loss is within $3n^{-5/6-q}$ of the least, so it is m₁. -/
 
 open MeasureTheory Set Filter Real
 open scoped Topology BigOperators
@@ -17,21 +17,21 @@ namespace OracleCount.RegularSecond.Spline
 variable {f f' v : ℝ → ℝ} {C c : ℝ} {m n : ℕ}
 
 /-- The properties of the sample that are used. -/
-structure Good (f f' v : ℝ → ℝ) (C c c₁ B₁ C₁ : ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop where
+structure Good (f f' v : ℝ → ℝ) (C : ℝ) (res : Resolution) (q c₁ B₁ C₁ : ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop where
   inside : Inside X
   tame : Tame f c₁ B₁ C₁ X
-  fine : Fine f c X
-  bad : ∀ m ∈ bad f' v C c n, -quadPart 0 lossWeights f m X ≤ 96 / 100 * unitScale f f' n
+  fine : Fine f res X
+  bad : ∀ m ∈ bad f' v C res n, -quadPart 0 lossWeights f m X ≤ 96 / 100 * unitScale f f' n
   low : ∃ m : ℕ, 0 < m ∧ lossAt f m X ≤ floorRisk f' n - (1 - 1 / 100) * unitScale f f' n
   small : ∀ m ∈ menu n, |quadPart 0 lossWeights f m X| ≤ 1 / 240 * smoothRisk f' n m
   near : ∀ m, CloseTo f' n m →
     |quadPart 0 lossWeights f m X| ≤ bestCount f' n ^ (1 / 2 + 1 / 100 : ℝ) / n
-  gap : ¬ ∃ m k, Gap.Second f (4 * (n:ℝ) ^ (-(5 / 6 + 1 / 200) : ℝ)) X m k
+  gap : ¬ ∃ m k, Gap.Second f (4 * (n:ℝ) ^ (-(5 / 6 + q) : ℝ)) X m k
 
 theorem good_likely (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hc : 0 < c)
     {c₁ B₁ C₁ : ℝ} (hT : ∀ᶠ n : ℕ in atTop,
       sampleLaw f n {X | ¬ Tame f c₁ B₁ C₁ X} ≤ ENNReal.ofReal (C₁ / n)) :
-    Likely f fun _ X => Good f f' v C c c₁ B₁ C₁ X := by
+    Likely f fun _ X => Good f f' v C (standard hc) (1/200) c₁ B₁ C₁ X := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   have FD := (noise_facts f f' hf).2 0 lossWeights 0 lossWeights_zero
   have e (n m : ℕ) (X : Fin n → ℝ) : form 0 lossWeights 0 f m X = quadPart 0 lossWeights f m X := by
@@ -50,7 +50,7 @@ theorem good_likely (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hc
     linarith
   have p5 := loss_lower noise_facts hf (show (0:ℝ) < 1 / 100 by norm_num)
   refine (((((((likely_inside hf.toUnitH1).and p1).and (fine_likely hf hc)).and
-    (bad_likely hf.toUnitH1 h hc)).and p5).and p2).and p3 |>.and p4).mono
+    (bad_likely hf.toUnitH1 h (standard hc))).and p5).and p2).and p3 |>.and p4).mono
     (.of_forall fun n X hX => ?_)
   obtain ⟨⟨⟨⟨⟨⟨⟨a1, a2⟩, a3⟩, a4⟩, a5⟩, a6⟩, a7⟩, a8⟩ := hX
   exact ⟨a1, a2, a3, a4, a5, a6, a7, a8⟩
@@ -58,35 +58,63 @@ theorem good_likely (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hc
 /-- A margin small enough to absorb into the localization estimates. -/
 def margin (n : ℕ) : ℝ := (1 / 240 : ℝ) / n
 
+/-- The score and loss separation needed for a polynomial error rate. -/
+def slack (q : ℝ) (n : ℕ) := (n:ℝ) ^ (-(5/6 + q))
+
+theorem slack_bounds (hA : 0 < slopeEnergy f') {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1/200) :
+    ∀ᶠ n : ℕ in atTop, 0 < slack q n ∧ slack q n ≤ √(bestCount f' n) / n ∧
+      (n:ℝ)^(-(5/6+1/200):ℝ) ≤ slack q n ∧
+      ∀ k : ℕ, 0 < k → slack q n ≤ 1 / 240 * smoothRisk f' n k := by
+  let a := √((slopeEnergy f' / 6) ^ (1/3 : ℝ))
+  have ha : 0 < a := by unfold a; positivity
+  filter_upwards [ord_small 1 (a := -(5/6+q)) (b := -(5/6)) (by linarith) ha,
+      (tendsto_bestCount hA).eventually_ge_atTop (240^2),eventually_ge_atTop 1] with n h hm hn
+  have h1 : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hs := h _ (Ord.self (by positivity : (0:ℝ) < n) _)
+  rw [five_sixths hA hn,← mul_assoc,show a * a⁻¹ = 1 by field_simp,one_mul] at hs
+  refine ⟨by unfold slack; positivity,hs,rpow_le_rpow_of_exponent_le h1 (by linarith),?_⟩
+  intro k hk
+  have hg := gap_nonneg hA hn (x := (k:ℝ)) (by positivity)
+  rw [gap,floorRisk] at hg
+  have hb : 240 * √(bestCount f' n) ≤ bestCount f' n := by
+    calc
+      _ ≤ √(bestCount f' n) * √(bestCount f' n) :=
+        mul_le_mul_of_nonneg_right (Real.le_sqrt_of_sq_le hm) (sqrt_nonneg _)
+      _ = _ := mul_self_sqrt (by linarith)
+  refine hs.trans ?_
+  have hh := div_le_div_of_nonneg_right hb (Nat.cast_nonneg (α := ℝ) n)
+  rw [mul_div_assoc] at hg hh
+  linarith [show (0:ℝ) ≤ √(bestCount f' n) / n by positivity]
+
 /-- Simultaneous loss and spline margins for one sample. -/
-theorem good_enough (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v)
-    (hc : 0 < c) {c₁ B₁ C₁ D : ℝ}
+theorem good_margin (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v)
+    (res : Resolution) {q : ℝ} (hq : 0 < q) (hq1 : q ≤ 1/200) {c₁ B₁ C₁ D : ℝ}
     (hL : ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Inside X → Tame f c₁ B₁ C₁ X → ∀ m : ℕ, 0 < m →
       (¬ CloseTo f' n m → floorRisk f' n ≤ lossAt f m X) ∧
       floorRisk f' n - D * unitScale f f' n ≤ lossAt f m X) :
-    ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Good f f' v C c c₁ B₁ C₁ X → ∃ m ∈ menu n, 0 < m ∧
-      (∀ k ∈ menu n, k ≠ m → splineCrit (cells c n) m X + margin n < splineCrit (cells c n) k X) ∧
-      ∀ k, 0 < k → k ≠ m → lossAt f m X + margin n < lossAt f k X := by
+    ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Good f f' v C res q c₁ B₁ C₁ X → ∃ m ∈ menu n, 0 < m ∧
+      (∀ k ∈ menu n, k ≠ m → splineCrit (res.count n) m X + slack q n < splineCrit (res.count n) k X) ∧
+      ∀ k, 0 < k → k ≠ m → lossAt f m X + slack q n < lossAt f k X := by
   have hf1 := hf.toUnitH1
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   obtain ⟨Cr, hCr, hR⟩ := hf.risk_expansion
   obtain ⟨B, hB, hE⟩ := near_error hA hCr
-  obtain ⟨K, hK, hnear⟩ := exc_near hA h hp hc
+  obtain ⟨K, hK, hnear⟩ := exc_near hA h hp res
   set a := (√((slopeEnergy f' / 6) ^ (1/3 : ℝ)))⁻¹ with had
   have ha : 0 < a := by positivity
-  filter_upwards [hL, hE, hnear, menu_error hA hCr (show (0:ℝ) < 1 / 240 by norm_num),
-    exc_menu hA h hp hc (show (0:ℝ) < 1 / 240 by norm_num), exc_off hA h hp hc (thr C c),
+  filter_upwards [slack_bounds hA hq hq1, hL, hE, hnear, menu_error hA hCr (show (0:ℝ) < 1 / 240 by norm_num),
+    exc_menu hA h hp res (show (0:ℝ) < 1 / 240 by norm_num), exc_off hA h hp res (thr C res.lo),
     local_window hA hK, drift_small hA K, near_menu hA, Noise.menu_facts, unitScale_pos hf1,
     small_scale hf1 (B + K * a + 1) (show (0:ℝ) < 1 / 400 by norm_num),
     window_near hA (by norm_num : (1 / 20 : ℝ) < 1 / 4), eventually_ge_atTop 1,
     (tendsto_bestCount hA).eventually_ge_atTop 1,
     (tendsto_bestCount_rpow hA (by norm_num : (0:ℝ) < 1 / 25)).eventually_ge_atTop (B + K * a + 1)]
-    with n hL hE hnear hme hexm hoff hloc hdr hcl hmf hγ hsc hwn h1 hM1 hM2 X G
+    with n ⟨hd,hds,hdg,hdmenu⟩ hL hE hnear hme hexm hoff hloc hdr hcl hmf hγ hsc hwn h1 hM1 hM2 X G
   have hn : (0:ℝ) < n := by exact_mod_cast h1
   set M := bestCount f' n
   have hM : 0 < M := by linarith
   set γ := unitScale f f' n
-  set J := cells c n
+  set J := res.count n
   set s := √M / n with hs
   have hs0 : 0 ≤ s := by positivity
   have hrp : 0 ≤ (n:ℝ) ^ (-(7 / 8) : ℝ) := by positivity
@@ -117,27 +145,12 @@ theorem good_enough (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp
     have k3 := mul_le_mul_of_nonneg_left hM2 (sqrt_nonneg M)
     rw [hs, div_mul_eq_mul_div, ← add_div]
     exact div_le_div_of_nonneg_right (by linarith) hn.le
-  have hd : 0 < margin n := by unfold margin; positivity
-  have hds : margin n ≤ s := by
-    have : 1 ≤ √M := Real.one_le_sqrt.mpr hM1
-    exact div_le_div_of_nonneg_right (by linarith : (1 / 240 : ℝ) ≤ √M) hn.le
-  have hdg : margin n ≤ (n:ℝ) ^ (-(5 / 6 + 1 / 200) : ℝ) := by
-    have hn1 : 1 ≤ (n:ℝ) := by exact_mod_cast h1
-    calc margin n ≤ 1 / (n:ℝ) := div_le_div_of_nonneg_right (by norm_num) hn.le
-         _ = (n:ℝ) ^ (-1 : ℝ) := by rw [rpow_neg_one, one_div]
-         _ ≤ _ := rpow_le_rpow_of_exponent_le hn1 (by norm_num)
   -- both localizations
-  have loc (Z : ℕ → ℝ) (hZ : ∀ m, |Z m| ≤ |E m| + margin n) (m : ℕ) (hm : m ∈ menu n)
+  have loc (Z : ℕ → ℝ) (hZ : ∀ m, |Z m| ≤ |E m| + slack q n) (m : ℕ) (hm : m ∈ menu n)
       (hmin : ∀ k ∈ menu n, smoothRisk f' n m + (R m + N m + Z m) ≤
         smoothRisk f' n k + (R k + N k + Z k)) : m ∈ window f' (1 / 20) n := by
     refine hloc (fun m => R m + N m + Z m) (fun k hk => ?_) (fun k hk => ?_) m hm hmin
-    · have hdmenu : margin n ≤ 1 / 240 * smoothRisk f' n k := by
-        have hk1 : 1 ≤ (k:ℝ) := by exact_mod_cast pos k hk
-        have ht := div_le_div_of_nonneg_right hk1 hn.le
-        have hb : 0 ≤ slopeEnergy f' / (12 * (k:ℝ)^2) := by positivity
-        unfold margin smoothRisk
-        rw [show (1 / 240 : ℝ) / n = 1 / 240 * (1 / n) by ring]
-        linarith
+    · have hdmenu := hdmenu k (pos k hk)
       have := hexm X G.fine k hk
       have t := abs_add_three (R k) (N k) (Z k)
       have := bRm k hk
@@ -210,19 +223,19 @@ theorem good_enough (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp
     rw [eL m₁ hm₁, eL k hk] at this
     linarith
   have hE₁ := notbad m₁ hw₁ (by linarith)
-  have hdγ : margin n ≤ 1 / 400 * γ := by
+  have hdγ : slack q n ≤ 1 / 400 * γ := by
     have hsγ : (B + K * a + 1) * s ≤ 1 / 400 * γ := hsc
     have : 0 ≤ (B + K * a) * s := by positivity
     linarith
   -- any near-minimizer of the criterion is the same
-  have same (m : ℕ) (hm : m ∈ menu n) (hmin : ∀ k ∈ menu n, splineCrit J m X ≤ splineCrit J k X + margin n) :
+  have same (m : ℕ) (hm : m ∈ menu n) (hmin : ∀ k ∈ menu n, splineCrit J m X ≤ splineCrit J k X + slack q n) :
       m = m₁ := by
     have hw : m ∈ window f' (1 / 20) n := by
-      let Z := fun k => if k = m then E k - margin n else E k
-      have hz (k : ℕ) : |Z k| ≤ |E k| + margin n := by
+      let Z := fun k => if k = m then E k - slack q n else E k
+      have hz (k : ℕ) : |Z k| ≤ |E k| + slack q n := by
         unfold Z
         split
-        · simpa only [abs_of_pos hd] using abs_sub (E k) (margin n)
+        · simpa only [abs_of_pos hd] using abs_sub (E k) (slack q n)
         · linarith
       refine loc Z hz m hm fun k hk => ?_
       by_cases he : k = m
@@ -231,7 +244,7 @@ theorem good_enough (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp
       have := hmin k hk
       rw [eS m hm, eS k hk] at this
       linarith
-    have hcmp : lossAt f m X + E m ≤ lossAt f m₁ X + E m₁ + margin n := by
+    have hcmp : lossAt f m X + E m ≤ lossAt f m₁ X + E m₁ + slack q n := by
       have := hmin m₁ hm₁
       rw [eS m hm, eS m₁ hm₁] at this
       rw [eL m hm, eL m₁ hm₁]
@@ -242,6 +255,7 @@ theorem good_enough (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp
     have k3 := abs_le.mp hEm
     have k4 := abs_le.mp hE₁
     by_contra hne
+    unfold slack at hcmp hdg
     exact G.gap ⟨m₁, m, pos m₁ hm₁, pos m hm, Ne.symm hne, hglob, by linarith [k3.1, k4.2]⟩
   obtain ⟨m₃, hm₃F, hmin₃⟩ := Finset.exists_min_image (Noise.menuF n) (fun m => splineCrit J m X) hne
   have hm₃ := (memF m₃).mp hm₃F
@@ -254,7 +268,27 @@ theorem good_enough (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp
     exact hkm (same k hk fun j hj => he.trans (by linarith [hmin₃' j hj]))
   · intro k hk hkm
     by_contra! he
-    exact G.gap ⟨m₃, k, pos _ hm₃, hk, Ne.symm hkm, hglob, by linarith⟩
+    exact G.gap ⟨m₃, k, pos _ hm₃, hk, Ne.symm hkm, hglob, by unfold slack at he hd; linarith⟩
+
+/-- Simultaneous loss and spline margins for one sample. -/
+theorem good_enough (hf : UnitDensity f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v)
+    (hc : 0 < c) {c₁ B₁ C₁ D : ℝ}
+    (hL : ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Inside X → Tame f c₁ B₁ C₁ X → ∀ m : ℕ, 0 < m →
+      (¬ CloseTo f' n m → floorRisk f' n ≤ lossAt f m X) ∧
+      floorRisk f' n - D * unitScale f f' n ≤ lossAt f m X) :
+    ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Good f f' v C (standard hc) (1/200) c₁ B₁ C₁ X → ∃ m ∈ menu n, 0 < m ∧
+      (∀ k ∈ menu n, k ≠ m → splineCrit (cells c n) m X + margin n < splineCrit (cells c n) k X) ∧
+      ∀ k, 0 < k → k ≠ m → lossAt f m X + margin n < lossAt f k X := by
+  filter_upwards [good_margin hf h hp (standard hc) (by norm_num : (0:ℝ) < 1/200)
+    le_rfl hL,eventually_ge_atTop 1] with n hG hn X G
+  obtain ⟨m,hm,h0,hS,hM⟩ := hG X G
+  have h1 : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hd : margin n ≤ slack (1/200) n := by
+    calc margin n ≤ 1 / (n:ℝ) := div_le_div_of_nonneg_right (by norm_num) (by positivity)
+         _ = (n:ℝ) ^ (-1:ℝ) := by rw [rpow_neg_one,one_div]
+         _ ≤ _ := rpow_le_rpow_of_exponent_le h1 (by norm_num)
+  exact ⟨m,hm,h0,fun k hk hne => (add_le_add le_rfl hd).trans_lt (hS k hk hne),
+    fun k hk hne => (add_le_add le_rfl hd).trans_lt (hM k hk hne)⟩
 
 end Spline
 

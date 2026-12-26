@@ -1,0 +1,397 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=24mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{ink}{HTML}{164866}
+\definecolor{rust}{HTML}{B6492B}
+\definecolor{green}{HTML}{007B68}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\1}{\mathbf1}
+\newcommand{\dd}{\,dx}
+\newcommand{\tc}{t_{\mathrm c}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\calB}{\mathcal B}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\newcommand{\osc}{\operatorname{osc}}
+\newcommand{\cost}{\operatorname{cost}}
+\newcommand{\se}{\operatorname{se}}
+\begin{center}
+{\small\color{ink}\textsc{Research draft \quad / \quad unrefereed}}\\[10pt]
+{\LARGE\bfseries CART histograms with tied or continuous cuts}\\[6pt]
+{\large When an unused cut matters, and how a small bin spoils a tree}
+\end{center}
+\begin{abstract}
+Two left fractions $p,1-p$ have the same leading population gain. The cut not taken reveals a point of the empirical distribution inside one child. We keep track of these points and restart the analysis when none remains. This gives a renewal formula for the risk of the pruned tree, including the symmetric 40--60 menu. For all real cuts subject to a minimum child width, we obtain a different conclusion. Writing $T=n^{1/3}$ and $\delta=Tw_n$, even the best pruning has scaled squared error of order $(\log\log(1/\delta))^{2/3}$ when $\delta\to0$ and $\delta\ge n^{-1/3}$. The lower bound extends to still smaller widths with the logarithm truncated. We give a pruning attaining the upper bound. At polynomially sparse widths an observation at a child boundary yields different sharp orders for least squares and likelihood. The arguments extend two earlier drafts and have not been independently checked.
+\end{abstract}
+
+\section{Rules and main statements}
+Let $X_1,\ldots,X_n$ be independent with density $f$ on $[0,1]$. Assume $f\in C^2$, $\min f>0$ and $\min|f'|>0$. Put
+\[
+ T=n^{1/3},\quad a(x)=|f'(x)|,\quad b(x)=f(x),\quad
+ \kappa=(a^2/b)^{1/3},\qquad J=\int_0^1 (ab)^{2/3}\dd.
+\]
+A leaf $I$ has height $N_I/(n|I|)$, where $N_I$ counts its observations. Grow from the single root $[0,1]$ by maximizing the immediate increment of one of
+\[
+ n\sum_I |I|H_I^2,\qquad 2\sum_I N_I\log H_I
+\]
+(least squares or likelihood, with $0\log0=0$). Both child lengths must be at least $w_n$. Grow as long as a cut is available. For continuous cuts allow either limiting allocation of an observation at a cut, consistently in descendants. No count restriction is imposed. Ties use a fixed measurable rule based on the current gains alone, with a fixed priority ordering for finite menus. A pruning may stop at any node but cannot move a retained cut. Price pruning maximizes the corresponding score minus $\lambda$ per leaf over these prunings, stopping at ties. Our loss is $\mathcal L=\int(H-f)^2$ in both cases.
+
+\begin{thm}[Mirror cuts]\label{mirror}
+Let the available left fractions be exactly $p,q=1-p$, $0<p<1/2$. Put $t=\lambda/b$ for least squares and $t=\lambda$ for likelihood. Either assume
+\begin{enumerate}
+\item $Tw_n\to c\in(0,\infty)$ and any fixed $\lambda\ge0$, or
+\item $Tw_n\to c=0$, $nw_n/\log^2 n\to\infty$, and $\min t>v_2$, where $v_2>1$ satisfies $v_2-1-\log v_2=2\log8$.
+\end{enumerate}
+For $\log p/\log q$ irrational, there is a function $C_p$ such that
+\[
+ T^2\E\mathcal L=\int_0^1 (ab)^{2/3} C_p(t,c\kappa)\dd+o(1).
+\]
+For rational log ratio, use $P_p(t,Tw_n\kappa,\log(T\kappa))$ instead, periodic in the last variable with the common span of $-\log p,-\log q$. Use zero as the second argument in case 2. In likelihood, case 2 also holds with any $Tw_n\to0$, including zero, at the sufficient high price of Theorem 3 of \cite{adaptive}.
+\end{thm}
+
+Thus the fine-floor likelihood coefficient is $C_p(\lambda,0)J$ in the nonarithmetic case. This extends the margin argument of \cite{adaptive} in a direction where its main hypothesis fails. The constants below refer to the rule choosing the larger immediate gain at each node. Neither optimizing over the entire menu tree nor preselecting the same fraction everywhere gives that rule.
+
+\begin{thm}[All real cuts]\label{continuous}
+Let $w_n>0$, $\delta=Tw_n\to0$, and $M=\min(1/\delta,n^{1/3})$. For either growth criterion, with probability tending to one,
+\[
+ \inf_{\text{prunings}} T^2\mathcal L\ \ge c_f(\log\log M)^{2/3}.
+\]
+If $\delta\ge n^{-1/3}$, the expected infimum is of this order. In fact a rule using only the lengths and proposed cuts attains the upper order, with tuning constants allowed to depend on bounds for $f$ and its slope.
+\end{thm}
+
+For comparison, when $0<w_n\le1$ and $\delta$ stays bounded away from zero,
+\[
+ \E\inf_{\text{prunings}}\mathcal L\asymp w_n^2 .
+\]
+Indeed every leaf has length at least $w_n$, giving this lower bound by the slope assumption. Full growth ends with lengths in $[w_n,2w_n)$, giving an upper bias of this order. For variance, at each fixed $x$ the expected squared supremum of centered counts over intervals containing $x$ of length at most $2w_n$ is $O(nw_n)$. Condition on the count in the window of radius $2w_n$ and use the empirical distribution function maximal inequality there, then add the window count variance. Dividing by $(nw_n)^2$ and integrating gives $O(1/(nw_n))=O(w_n^2)$. Thus continuous CART can attain order $n^{-2/3}$ by pruning exactly when $Tw_n$ stays bounded above and away from zero, by passing to subsequences in Theorem~\ref{continuous}. This statement concerns positive widths and allows the full tree as a pruning.
+
+The second theorem concerns a single grown tree even when the pruning knows $f$. The upper bound is for a specific stopping rule, not a claim about the risk of an arbitrary price. The endpoint convention is important. With zero floor the continuous root score increment attains its maximum at an observation almost surely. Indeed it tends to zero at the two domain endpoints and is strictly convex between observations. The child owning that observation can isolate it at arbitrarily small width, so its next gain has infinite supremum and growth is undefined. In a zero-floor finite menu we instead consider finite prunings of the infinite grown tree as in \cite{adaptive}. A minimum observation count or midpoint grid is a separate problem.
+
+\section{The unused cut in a mirror tree}
+
+In local units observe $S(u)=u^2/2+W(u)$ on $[0,h]$ for standard Brownian motion $W$. With $s=p,q$, write $Z_s$ for the normalized Brownian Haar contrast, oriented so the deterministic slope is positive. For a node of length $l$ the gains are
+\[
+ (u_l+Z_s)^2,\qquad u_l=\tfrac12\sqrt{pq}\,l^{3/2}.
+\]
+The true cost on a leaf is $l^3/12+(\Delta W)^2/l$. For any tree, subtracting its root mean noise leaves the sum of leaf biases and $Z_s^2$ over retained cuts, by orthogonality. Denote this nonnegative residual cost by $R$. It uses only the bridge on the root. The full expected cost per length, including the root mean noise, is denoted $r_{t,\delta}(h)$ for minimum child width $\delta$ and price $t$.
+
+Follow a point uniform on the root independently of the data. At each split expose both test points, retain the winning one as an endpoint, and call every previously exposed point strictly inside the next interval a \emph{mark}. Duplicates are counted once. Continue to draw the side containing the uniform point in proportion to length. Conditional on the revealed path, the point is still uniform inside the current bin. In Brownian motion the remaining pieces are independent bridges given their endpoints. For samples, given the counts in the pieces, observations in each piece have the original conditional law there. These facts follow successively by revealing the two internal values or counts before choosing the side. One must grow without looking at descendants' pruning decisions during this exploration.
+
+Call a bin fresh if it has no marks. A fresh Brownian bridge is independent of everything exposed so far in standardized coordinates. A fresh empirical bin, conditional on its count, has an ordinary sample from the restricted density. Freshness does not say its count is unselected.
+
+\subsection{How often does the path become fresh?}
+
+For Brownian growth define a simpler rule, used only above a large scale. Choose the larger $Z_s$ and always split. This rule is invariant under rescaling of bridges. Let $\sigma$ be the first strictly positive generation at which the path is fresh again, starting fresh.
+
+\begin{lem}\label{return}
+Under the simpler rule $\PP(\sigma>j)\le C e^{-c_1 j}$. In an empirical mirror tree start at the first length at most $K/T$ and seek a fresh bin before descending below $L/T$, where $L$ is sufficiently large and fixed. The probability of failure tends to zero in the order $n\to\infty$, then $K\to\infty$.
+\end{lem}
+\begin{proof}
+We give the details because an old mark can remain in the shorter child. Let $m_i$ be the current number of marks. Given the past, after revealing the next split, each old mark survives with probability at most $q$, and the new unused point survives only in the longer child. Hence
+\[
+ \E(1+m_{i+1}\mid\mathcal F_i)\le q(1+m_i)+1 .
+\]
+Choose $K_0$ large. The right side divided by $1+m_i$ is at most $\rho<1$ for $m_i>K_0$ and at most $2$ otherwise. Multiplying these conditional bounds shows that except with probability $C\E(1+m_0)e^{-c_2 j}$ at least $\epsilon j$ of the first $j$ visits have $m_i\le K_0$. Explicitly divide $1+m_j$ by the product of the predictable factors, and use Markov with $2^\epsilon\rho^{1-\epsilon}<1$.
+
+Choose $d$ with $2^d>K_0$. In the next $d$ generations below such a visit, all $2^d$ bins together contain at most $K_0+2^d-1$ marks. At least one has at most one mark and has relative length at least $p^d$. Thus with conditional probability at least $p^d$ the path has at most one mark after $d$ steps. Greedily taking disjoint trials at low counts loses at most $d+1$ visits per trial. The elementary conditional Bernoulli bound shows that, except for an exponentially small probability, there are at least $\epsilon' j$ visits with at most one mark, for some $\epsilon'>0$. To see the bound, for trials of success probability at least $v$ iterate the conditional expectation of $e^{-\text{success}}$, bounded by $1-v(1-e^{-1})$. Extend a stopped sequence by artificial successes when estimating failure with at least a specified number of trials.
+
+With one mark in the middle, choosing the short child clears it regardless of orientation. With the mark in an outer strip, the candidate in the opposite strip still has conditional variance bounded below in standardized coordinates, even after revealing the test on the marked side. Indeed the gap between the test points is $q-p>0$. If the existing centered bridge value in units of $\sqrt l$ is bounded by $D$, the probability to select the opposite short child is bounded below by $c(D)>0$. First require the marked-side test to be bounded, then require the other test to win by a fixed margin, then take the short child. A mark coinciding with a test causes no problem. It suffices to control the number of visits with a large pre-existing value.
+
+For Brownian growth, on any fixed nested path the standardized marked ordinates are linear Gaussian functionals of unit-bounded variance, with absolute covariances at most $C q^{|i-j|/2}$, by support length and the sup norm of each normalized bridge kernel. Take zero at visits without exactly one mark. On a prescribed sequence of cut and side labels all mark locations are deterministic. The covariance operator norm is bounded by the largest absolute row sum. The squared norm of the vector therefore has an exponential tail above a sufficiently large constant times $j$, uniformly even after summing over at most $4^j$ paths. Take $D$ large enough that fewer than $\epsilon' j/2$ of these visits are exceptional. The remaining single-mark trials succeed with uniformly positive conditional probability. The same Bernoulli bound proves the first assertion, starting after the first split.
+
+For samples the initial expected mark count is bounded by $1/p$: the frontier has at most $T/(pK)$ nodes and each prior split adds at most one mark, weighted by at most $K/T$. Use $j$ steps with $p^{j+1} K\ge L$ and $j$ maximal. The empirical analogue of a bounded ordinate is a bounded deviation from the conditional expected subcount given the bin count, in units $\sqrt{n|I|}$. At each dyadic length band $[l,2l]$ there are at most $C_p'$ visits. All the intervals involved contain the independent uniform point $x$. The maximal centered subcount on $[x-2l,x+2l]$, in these units, has bounded second moment by conditioning on the total there and the empirical distribution function inequality. The bridge ordinate is bounded by twice this maximum. Thus the expected number of exceptions is at most $C(1+\log(K/L))/D^2$. The probability of losing a fixed fraction of trials is $O(D^{-2})$.
+
+For fixed $K,L$, the heights of all possible bins in this window converge uniformly to their local densities in probability by Bernstein and a polynomial union bound. This is a condition on the current known count at each trial. Given that count and the marked value, the remaining tests are binomial bridges. On the marked side their standardized means and variances are bounded for a bounded mark, including when the test is very close to the mark. On the opposite side the available proportions stay bounded away from zero and one, and the count is comparable to $nl$. Chebyshev on the first side and the uniform binomial CLT on the second give a positive lower probability of a bounded first contrast and a larger positive second contrast in the signal direction. The two deterministic shifts are equal up to $o(1)$ by Taylor expansion on widths $\le K/T$. More explicitly the standardized signal is $\sqrt{n l^3}\,a\sqrt{pq}/(2\sqrt b)+o(1)$ up to the common factor from the given count tending to one. Twice log likelihood and least squares divided by $b$ have the same squared-contrast expansion on bounded tests. Choose the second contrast large enough to win also in absolute value. The conditional success probability is bounded below for all large $n$, with a bound depending on $D,p,f$ but independent of $K$ after taking the sample limit. The condition on current counts is predictable, so trials may be skipped when it fails. Send $K$ to infinity, then $D$ to infinity. This proves the second assertion.
+\end{proof}
+
+
+\subsection{Paying for the upper levels}\label{pay}
+
+We record a bound to justify replacing the top of a tree without assuming that its surviving blocks are independent. Use physical coordinates multiplied by $T$ in the sample, so the domain has length $H=T$ and the cost is $n\mathcal L$. For Brownian motion the domain has length $H$ and cost is unscaled. In either convention the target is expected cost divided by $H$. Constants below may depend on the parameters. Let $l$ now denote length in these coordinates.
+
+For every candidate tree of $D$ leaves the sum of squared standardized leaf noise errors is at most $vD+U$ simultaneously, with $v>v_2$ arbitrarily close to $v_2$ and $\E U=O(1)$. Here use variance one for Brownian motion, and in samples
+\[
+ Q_I=(N_I-nP_f(I))^2/(n|I|_{\rm physical}),\qquad
+ Q_I/\bar f_I\ \text{as standardized noise}.
+\]
+In samples work off an event of probability $O(n^{-10})$. To verify this bound for Brownian motion apply the $\chi^2_D$ exponential moment at $(1-1/v)/2$ to at most $8^D$ shapes, and sum the geometric tail. For samples the empirical bridge coupling \cite{kmt} approximates the standardized vector by Brownian increments in probability time. The squared norm of the error is bounded by $C D\log^2 n/(nw_n)+C Z^2$, where $Z$ is the terminal standard normal removing the bridge constraint. Use a small slack in $v$. For each fixed partition the probability increments are disjoint, which suffices for the union bound. Heights on all eligible nodes are uniformly within $o(1)$ of their means by Bernstein. Exceptional events can be discarded in expectations since the reciprocal floor is polynomial. This argument also explains the sufficient price used here.
+
+In particular, a frontier of nodes all of length at least $pL$ incurs $O(H/L+U)$ noise. Suppose we are interested only in a subset $\mathcal A$ of this frontier, and fit the ordinary price pruning within each of its bins. Uniformly even for a selected subset, the total cost there is at most
+\begin{equation}
+ C\left(H/L+U+\sum_{I\in\mathcal A}l_I^3\right) .\label{subset}
+\end{equation}
+For a positive local floor this follows by refining only those bins in the frontier, charging at most $C\sum_{\mathcal A}l_I$ additional leaves, and bounding each root bias by $Cl_I^3$. For a fine floor let $k$ be the total number of additional cuts. They must earn at least $\lambda k$ in the sample or $tk$ in Brownian motion. For least squares their gross gain is bounded by $(1+\epsilon)$ times the unstandardized noise of the refined leaves plus $C_\epsilon\sum l_I^3$ by projection. For likelihood in shrinking physical roots replace the fitted root by its population average in the Poisson deviance comparison. Taylor expansion at that average gives the same bound with standardized noise, since all leaf heights differ uniformly by $o(1)$ from the root density. Specifically $2[z\log(z/b)-z+b]=(1+o(1))(z-b)^2/b$ there. Apply the noise bound to the partition refined only on $\mathcal A$ and absorb the coefficient of $k$ using the price slack. In the sample we use this estimate only for roots of bounded scaled length at fixed $K,L$, or of length $O((\log n)^2)$, which shrink physically.
+
+For a uniform point $x$ and lengths $l\in[s,2s]$ above $L$, the chance that \emph{any} such bin containing $x$ has one of its two contrasts fail to have the population sign and magnitude at least $c_1 l^{3/2}$ is at most $C e^{-c_2s^3}$. Indeed both signals are bounded below by monotonicity and $\min a>0$. The maximum noise increment over the interval of radius $2s$ around $x$ is controlled by Brownian reflection. In samples use the same coupling in probability time, with bridge correction and $O(\log n/T)$ primitive error in local units. For $s$ comparable to $T$ the bridge variance is still $O(s)$ on this interval. The error event for the coupling is discarded once. Likelihood gains on bounded positive heights are comparable to squared contrasts. Thus above $L$ an actual stop or, in Brownian motion, disagreement with the simpler orientation can occur only in such a bad bin. For the disjoint first bad bins the expectation of $\sum l_I^3/H$ is at most
+\[
+ C\sum_{j\ge0}(2^jL)^2e^{-c_2(2^jL)^3}+o(1).
+\]
+This follows by integration in $x$. It controls also the sum of cubes of any descendant frontier inside these bins.
+
+\subsection{The renewal limit for mirror choices}
+
+Force the simpler Brownian rule until first length $\le L$, then apply the actual price rule including its floor inside each resulting block. Compare with the original fit up to the first disagreement above $L$. On unaffected blocks the rules agree. In a bin where they disagree the original tree is either stopped or an ordinary winning subtree. For the simpler rule use its descendant frontier. Apply \eqref{subset} to the frontier stopped at first disagreement and to the simpler frontier, respectively. The expected normalized cost difference is $O(1/L)$ for large $L$, uniformly over $H>L$. Removing the mean noise on the simpler frontier has the same order. It remains to average the residual cost per length at the first crossing.
+
+Let $Y$ be the decrease in log length up to $\sigma$ in Lemma~\ref{return} for the simpler rule. It has exponential tail, with finite strictly positive mean. At a fresh bin its normalized bridge and the relative position of the independent point are fresh, so successive cycle lengths in log units are iid. The law of $Y$ has the same span as the two delays. Indeed $-\log p$ occurs on immediately taking the short child. A long child followed by a short one can clear its sole mark with positive probability, by the one-mark argument. This gives $-\log(pq)$ in the support. All delays are sums of the two elementary delays.
+
+For $z>0$ start fresh at $H=Le^z$. Let $j$ be the first step at which the length is $\le L$. Define
+\[
+ g_L(z)=\E\left[\1_{\{j\le\sigma\}}
+       \frac{R(\text{actual fit inside the crossing bin})}
+            {\text{length of the crossing bin}}\right].
+\]
+The crossing bin generally has a conditioned bridge, so one must use the actual path there. If $u_L(z)$ omits the indicator, regeneration gives
+\[
+ u_L(z)=g_L(z)+\int_{(0,z)} u_L(z-y)\,dP_Y(y).
+\]
+A return exactly at the crossing is included in $g_L$. The source has an exponentially decreasing envelope for fixed $L$. Indeed $j\ge z/|\log p|$, while the possible crossing nodes number at most $C e^{C z}$ by bounded depths. On a deterministic crossing block the true cost has exponential tails above a constant depending on $L$ by the single-root noise bound and price absorption, or the count cap. The maximum therefore has second moment $O_L((1+z)^2)$. Apply Cauchy--Schwarz and Lemma~\ref{return}.
+
+On compact $z$ intervals there are finitely many upper shapes. In the bottom block a positive floor permits bounded depth. At zero floor the exponential count bound allows uniform approximation by a fixed depth on the finite list. With depth bounded the only deterministic discontinuities are length thresholds. All nontrivial orientation and pruning comparisons tie on Gaussian null sets since distinct contrasts and distinct nested partitions give different polynomials. Thus $g_L$ is directly Riemann integrable. The key renewal theorem \cite{renew} yields the explicit formula
+\begin{equation}
+ C_p(t,\delta)=\lim_{L\to\infty}\frac1{\E Y}
+                \int_0^\infty g_L(z)\,dz .\label{constant}
+\end{equation}
+The uniform $O(1/L)$ comparison proves that these approximations are Cauchy. For span $d$ replace the integral by $d$ times the sum over $z>0$ congruent to $\log H-\log L$ modulo $d$. The error tends to zero uniformly in the residue, by convergence of the lattice renewal masses and the source envelope. This defines the asserted periodic profile.
+
+For later use convergence is uniform for prices in compact subsets of the admissible range and floors in compact subsets of $(0,\infty)$, or with floor fixed at zero and strict price slack. To check this for fixed $L$, discard the exponential tail and truncate depths as above. The remaining expected rewards, with legal shapes fixed, are continuous in length and price by null ties and domination. In the nonarithmetic case the finitely many moving thresholds have uniformly negligible renewal mass in small neighbourhoods, by the renewal theorem for interval indicators and a finite grid of bounds. This also gives continuity of the nonarithmetic limiting constant. On a lattice keep the exact thresholds instead. At zero floor the profile is continuous in phase by uniform convergence of continuous full-root expectations along successive periods.
+
+\subsection{Transfer to a single empirical root}
+
+Follow the actual growing rule ignoring pruning. From the first lengths $\le K$ in scaled coordinates onwards, stop the exploration at the first fresh block of length $\ge L$, or otherwise on reaching length below $L$. Optimize within the resulting frontier. All forced nodes split above $L$, so Section~\ref{pay} bounds the normalized expected effect of forcing by $O(1/L)+o(1)$: any disagreement is a stopped ancestor, and we charge \eqref{subset} on the descendant frontier. For the blocks failing the freshness test, \eqref{subset} bounds the normalized expectation by $C/L+C L^2 r$, where $r$ is their expected length fraction. This becomes $O(1/L)$ as $K$ grows by Lemma~\ref{return}. We may remove all frontier mean errors for $O(1/L)$ as well.
+
+In a fresh block of physical length $l/T$ with $L\le l\le K$, expose the count $k$ but not internal data. It suffices to consider $k/(n|I|_{\rm physical})=\bar f_I+o(1)$ uniformly, by the polynomial list bound. At a fixed additional depth the multinomial CLT on the common refinement of both alternatives gives the Gaussian bridge contrasts with variance factor $b$ and local lengths $l\kappa$. For example the squared signal of the root contrast is $pq a^2l^3/4+o(1)$ before division by $b$. Conditioning replaces the signal in the empirical gain by a factor $k/(nP_f(I))=1+o(1)$ times itself. The conditional shift of the noise contrasts used to evaluate loss is therefore $o(1)$, since these annihilate constant heights. The integrated projection bias times $n$ on a subbin of scaled length $s$ is $a^2s^3/12+o(1)$. Likelihood divides least squares gains by $b$ to first order. All these statements are uniform on this compact range by subsequences and continuity. Keep exactly the legal shapes for the given widths at a floor threshold.
+
+For clarity, the fine-floor depth approximation also holds conditionally. Under Poisson sampling on the block with intensity $kf/P_f(I)$, a leaf count of mean $m$ has
+\[
+ \E\big[e^{\theta (N-m)^2/m}\1_{\{|N-m|\le e_n m\}}\big]
+ \le (1-2\theta)^{-1/2}+o(1),\qquad 0<\theta<1/2,
+\]
+uniformly by the Poisson CLT and Bernstein tails, with $e_n\downarrow0$ and $nw_ne_n^2/\log n\to\infty$. Outside these good counts the polynomial list costs a superpolynomially small probability even after conditioning. For each of the four possible first children, conditioning on the block total costs at most a constant for events inside that child, by the maximum Poisson mass outside divided by the mass at $k$. Count shapes separately there and add their two bounds. This gives leaf noise at most $vD+U$ in standardized units for any $v>v_2$, with exponential tail on the good event. Centering by the original expectations instead of conditional ones in the contrast space costs $o(1)$ in squared norm for fixed $K$, by the signal estimate above. Apply the gross-gain bound of Section~\ref{pay} to obtain exponential tails for the number of winning splits and the residual cost above constants depending on $K$. The full fit agrees with a depth cap whenever the winner is shallower. Thus the conditional expected residual divided by $l$ is
+\[
+ (ab)^{2/3}\left[r_{t,\delta}(l\kappa)-\frac{1}{l\kappa}\right]+o(1),
+ \qquad \delta=Tw_n\kappa
+\]
+with $\delta=0$ in case 2. The count qualification can be imposed on the exposed block count alone, without conditioning on any internal good event.
+
+Integrate over the independent point. Use the uniform large-root limit above, then send $n$, $K$, $L$ to infinity in that order. For a lattice, $\log(l\kappa)$ agrees with $\log(T\kappa)$ modulo $d$ for every feasible block. The missing mean term is $O(1/L)$. This proves Theorem~\ref{mirror}, using the floor-removal comparison in \cite{adaptive} for the final assertion.
+
+
+\section{All cuts from one empirical root}
+
+We now allow any location leaving lengths at least $\delta$ on $[0,T]$ in the coordinates $y=Tx$. This section develops the two-sided peak argument of \cite{fails}. Two additions are needed for the sample result. We only use Brownian approximation on scales much larger than its error, even when the floor itself is very small. For the upper bound we count where the endpoints of an interval were created.
+
+\subsection{Noise, signal and the shape near a winning cut}
+Put $s(y)=T F(y/T)$, with $F$ the true distribution function. Then $s'$ is bounded above and below by positive constants. By the empirical bridge coupling the centered cumulative count divided by $T$ satisfies
+\[
+ Z(y)=\frac{N([0,y])-nF(y/T)}{T}
+      =W(s(y))-\frac{s(y)}T W(T)+e(y),\qquad
+ \sup |e|\le C_A\log n/T .
+\]
+Here counts use scaled coordinates, and the error bound holds with probability $1-O(n^{-A})$ for any fixed $A$. Either allocation changes it by at most $1/T$. We can take $|W(T)|/T\le1$ off an exponentially small event. Throughout the estimates on Brownian paths may be made on a two-sided extension.
+
+For a cut at $z$ in $I=[u,v]$, $l=v-u$, $d=z-u$, let
+\[
+ \varphi^2=d(l-d)/l,\qquad
+ Z_*=\frac{Z(z)-Z(u)-(d/l)(Z(v)-Z(u))}{\varphi}.
+\]
+Write $D$ for the same contrast formed with $T s$ in place of $Z$. The least squares gain is $(D+Z_*)^2$. The noise part of the true $n$-cost telescopes as root noise plus $\sum Z_*^2$ on retained cuts, and each leaf has bias between $c_1l^3$ and $C l^3$. The slope bounds give
+\begin{equation}
+ c_1 l\varphi\le |D|\le C l\varphi .
+ \label{signal}
+\end{equation}
+Indeed $|D|=T\varphi$ times the absolute difference of the two true averages.
+
+For likelihood the gain is the sum of Poisson deviances of the two empirical heights against their parent, weighted by $T^2$ times length. It is bounded above by $C(D+Z_*)^2$ whenever the parent height is bounded below, by $\log z\le z-1$. This upper bound requires no lower bound on either child's count. If both child heights are bounded above, the reverse inequality holds by convexity. These comparisons will also apply to the midpoint and to all tests with both lengths at least $M^{-1/2}$: those heights are uniformly bounded above and away from zero off probability $O(n^{-A})$ by the coupling and Brownian increments, or Bernstein on a grid of spacing $n^{-3}$ in the original coordinates.
+
+Call a cut balanced if both fractions are at least $\beta$, where $\beta>0$ is sufficiently small depending only on the density bounds. If $l$ is large and $\osc_I Z\le\epsilon l^2$ for a sufficiently small $\epsilon$, the midpoint gain is at least $c_2l^3$. Consequently a winning unbalanced cut has
+\begin{equation}
+ |Z_*|\ge c_3 l^{3/2}.
+ \label{expensive}
+\end{equation}
+Here we used \eqref{signal} and chose $\beta$ after fixing the midpoint bound. The midpoint must be legal. Parent heights stay bounded below under the same oscillation condition by reducing $\epsilon$, since $l\le T$.
+
+We also need a property of a balanced winner $\alpha$ in an interval of large length $l$, under the same oscillation bound. Suppose the floor leaves a neighbourhood of $\alpha$ available. Then for one sign $\sigma$,
+\begin{equation}
+ \sigma[W(s(\alpha)+v)-W(s(\alpha))]
+ \le C(1+l)|v|+C_A\log n/T \qquad (|v|\le c_4),
+ \label{peak}
+\end{equation}
+where $c_4$ is a fixed small constant. To verify it, put $U(z)=N([u,z])/T-(d/l)N(I)/T$. At a fixed parent height $b_0$, the signed square root of the gain has the form
+\[
+ \Psi(d,U)=\frac U\varphi\, k\big(d/l,\, U/(Tl),\,b_0\big).
+\]
+For least squares $k=1$. For likelihood substitute heights $b_0+U/(Td)$ and $b_0-U/(T(l-d))$ into the two deviances. Factoring the quadratic term by Taylor's integral formula gives smooth positive $k$ with bounded derivatives on balanced compact regions with positive bounded heights. In this region $\partial_U\Psi\ge c_5/\sqrt l$ by strict convexity and the quadratic bounds, and $|\partial_d\Psi|\le C |U|/l^{3/2}$ at fixed $U$. At the winner $|U|\le Cl^2$ by oscillation. Moving $d$ by a constant with $U$ fixed keeps the heights in a slightly enlarged compact region for large $l$. Maximality of $|\Psi|$ therefore implies
+$\sigma[U(z)-U(\alpha)]\le Cl |z-\alpha|$ with the sign of the winning contrast. The deterministic chord residual has slope $O(l)$ and the noise chord slope is at most $\epsilon l$. Use the coupling and change to probability time to obtain \eqref{peak}.
+
+\subsection{Two estimates for a Brownian peak}
+
+Suppose that at a fixed time $z$, on both sides,
+\[
+ \sigma(W(z\pm v)-W(z))\le y+K v,\quad 0\le v\le H_0=K^{-2},
+ \qquad 0<y\le\sqrt{H_0}.
+\]
+If an additional increment event $E$ is imposed on one side, the probability is at most
+\begin{equation}
+ C\, y^2 K^2\,\PP_3(E)^{1/2}.\label{bessel}
+\end{equation}
+Under $\PP_3$ the signed increments on that side are $y+Kv-|y e_1+B_3(v)|$ with $B_3$ three-dimensional Brownian motion. Indeed $X=y+Kv-\sigma\Delta W$ is Brownian motion with drift killed at zero. The drift density and the Doob transform by $x$ give the surviving path density
+\[
+ \frac y{X(H_0)}
+ \exp\{K(X(H_0)-y)-K^2 H_0/2\}
+\]
+relative to the radial process in \eqref{bessel}. The transform follows directly from the reflected transition kernel by multiplying by the endpoint-to-start ratio. Its second moment is $O(y^2/H_0)$ by scaling and integrability of $|z|^{-2}$ against a three-dimensional normal with bounded shift, even with the exponential factor. Apply Cauchy--Schwarz on one side and independence on the other.
+
+Two consequences will be used.
+\begin{itemize}
+\item If the signed increments have absolute value at most $m\sqrt v/2$ for $h_0\le v\le H_0$, with $m=\sqrt{\log\log M}$, $h_0=C M^{-1/2}$, $K$ a fixed power of $\log M$, and $y=o(\sqrt{h_0})$, then $\PP_3(E)\le\exp[-c_6(\log M)^{1/2}]$ for large $M$. At times $4^j h_0$ the radius must be at most $(2/3)m\sqrt v$. Conditional on the preceding vector, even one normal coordinate has probability at least $(\log M)^{-0.4}$ of exceeding this bound in absolute value, since $(4/(3\sqrt3))^2/2<0.3$. Multiply over order $\log M$ steps.
+\item If instead some increment has absolute value at least $u\sqrt v$ on $h_0\le v\le H_0$, $y\le\sqrt{h_0}$, $u\ge 5$, then $\PP_3(E)\le C(1+\log(H_0/h_0))e^{-c_7 u^2}$. Use the triangle inequality, dyadic bands and the Brownian maximal inequality on each coordinate.
+\end{itemize}
+
+\subsection{Lower bound for every pruning}
+
+Choose $x$ uniform on $[0,T]$, independently. Put $m=\sqrt{\log\log M}$ and $\Lambda=\xi m^{2/3}$ with a small fixed $\xi$. With probability tending to one, every interval containing $x$ of length $l\ge\Lambda$ satisfies the oscillation condition above. This follows on each dyadic band by reflection on a window about $x$, with tails $C e^{-c_8 l^3}$, and the coupling.
+
+Follow the grown tree around $x$ to the first child of length $\le\Lambda$, stopping earlier if an unbalanced cut is made in a parent of length in $(\Lambda,\Lambda/\beta]$. Such an unbalanced cut is expensive by \eqref{expensive}. If the crossing parent is longer than $\Lambda/\beta$, its cut is unbalanced too. In both cases call this the charged split. Otherwise the balanced crossing produces a child $I$ of length in $[\beta\Lambda,\Lambda]$. Charge the next split in $I$ and denote the crossing point by $\alpha$. These splits are available for large $n$.
+
+We claim that except with probability tending to zero the charged contrast has $|Z_*|\ge c_9 m$. Reduce $c_9$ below $c_3\xi^{3/2}$ for the unbalanced cases. If the split inside $I$ is cheaper, \eqref{signal} and the upper gain comparison imply that \emph{all} tests inside $I$ with lengths at least $M^{-1/2}$ have $|Z_*|\le C(c_9+\xi^{3/2})m$. Indeed the parent height is bounded below, using the crossing parent's oscillation bound. For the side $\tau$ pointing into $I$, convert these tests back to increments from $\alpha$. The noise chord slope is $O_\beta(\Lambda)$ by the same parent bound. Thus
+\[
+ |W(s(\alpha)+\tau v)-W(s(\alpha))|\le m\sqrt v/4
+ \quad(C M^{-1/2}\le v\le 2(\log M)^{-2})
+\]
+after choosing $\xi,c_9$ small enough. The factors from probability time are bounded and the coupling error is $o(M^{-1/4})$. At this very point we also have the two-sided peak property \eqref{peak} from the balanced crossing.
+
+Round $s(\alpha)$ to a grid of step $M^{-1}$ in a deterministic window of length $C\Lambda$ about $s(x)$ conditional on $x$. Except on probability $o(1)$ the Brownian change over any grid step in this window is at most $(\log M)/\sqrt M$, by reflection and a union bound. Hence at some grid point both conditions hold with $K=\log M$, $y=C(\log M)/\sqrt M$ and the relaxed calm bound $m\sqrt v/2$ (increase the lower endpoint constant). The error $O(\log n/T)$ fits inside $y$ because $M\le T$. Apply \eqref{bessel} and the first consequence at each of $O(\Lambda M)$ locations and the four sign choices. The factor $M$ cancels against $y^2$ up to logarithms, and the exponential in $\sqrt{\log M}$ dominates them. This proves the claim without conditioning on a data-selected cut.
+
+The good points have length $(1-o_P(1))T$ by Markov's inequality. In any pruning, those ending in a leaf of length $\ge\beta\Lambda$ pay bias at least $c_{10}\Lambda^2$ per length. Otherwise the charged cut must be retained. Each cut serves length at most $C_\beta\Lambda$: for a jump from a very long parent count only children of length at most $\Lambda$. The remaining points pay at least $c_{11}m^2/\Lambda$ per length in noise by orthogonality. Taking the smaller of the bounds proves the lower assertion.
+
+\subsection{Matching upper bound by stopping at an uneven cut}
+
+Suppose $\delta\ge 1/T$, so $M=1/\delta$. Put $R_0=A(\log\log M)^{1/3}$ for large fixed $A$. Stop at the first length $\le R_0$ or immediately before a proposed unbalanced split, whichever comes first. All terminal lengths are at least $\beta R_0$. The expected noise per length is $O(1/R_0)$: on a dyadic band $[R,2R]$ a leaf containing an independent uniform point has noise per length bounded by the squared local oscillation divided by $R^2$, of expectation $O(1/R)$ by the coupling. Sum the bands. Exceptional coupling events can be discarded since $1/w_n\le T^2$.
+
+We bound the chance of an early stop at a length in $[R,2R]$, $R\ge R_0$, along that point. Choose $\epsilon$ in the oscillation test sufficiently small. Outside probability $C e^{-c_{12}R^3}$, \eqref{expensive} forces, at one endpoint $z$ of this bin,
+\begin{equation}
+ |W(s(z)\pm v)-W(s(z))|\ge c_{13} R^{3/2}\sqrt v
+ \quad\text{for some } c_{14}/M\le v\le C R .\label{spike}
+\end{equation}
+Indeed take the shorter piece, remove the noise chord using the oscillation bound, and absorb the bridge and primitive errors. Here $(\log n)/T=o(M^{-1/2})$. For $R\ge D(\log M)^{1/3}$ with $D$ sufficiently large a direct bound suffices. Cover a window of length $CR$ by cells at each dyadic scale $v$ in \eqref{spike}. Reflection gives probability at most $C(1+RM)e^{-c_{15}R^3}\le C e^{-c_{16}R^3}$.
+
+Consider the remaining bands. Discard points within $2R$ of either domain endpoint or a cut made in an ancestor of length $>R^6$. The discarded probability is $O(R^{-5})$. Indeed only balanced cuts are retained and the tree above length $R^6$ has at most $C T/R^6$ internal nodes by stopping it at the first smaller length, with leaves of length at least $\beta R^6$ when the root is larger. If $R^6>T$ use $O(R/T)$ for the two domain endpoints, whose summed bias contribution is $O((\log M)/T)$. This counting step limits how old a relevant endpoint can be.
+
+Every remaining candidate $z$ was created by a balanced cut in a parent containing $x$ of length between $R$ and $R^6$. Except on probability $C e^{-c_{17}R^3}$ all such parents obey the oscillation test. Hence \eqref{peak} holds with $K=C R^6$. For $v\ge K^{-2}/2$ the direct dyadic bound in a window of length $CR$ costs at most a polynomial in $R$ times $e^{-c_{18}R^3}$. For smaller $v$ use a grid of step $M^{-3/2}$ in this window and round the endpoint. With failure probability $O(M^{-5})$ the rounding changes increments by at most $C M^{-3/4}\log M$. This follows by reflection, since $R\le D(\log M)^{1/3}$. The same tolerance absorbs the coupling error by $M\le T$ and monotonicity of $(\log n)/T$ for large $n$. Thus \eqref{peak} transfers with $y=C M^{-3/4}\log M=o(M^{-1/2})$. The large increment transfers with half its constant. Use \eqref{bessel} and its second consequence, with $h_0=c_{14}/M$, $H_0=K^{-2}$. Summing over the $O(R M^{3/2})$ grid points cancels $M^{-3/2}$ in $y^2$. For some fixed $k,c_{19}>0$ the resulting probability is at most
+\[
+ C(1+\log M)^k e^{-c_{19}R^3}.
+\]
+Choose $A$ large enough to absorb the logarithmic factor for all $R\ge R_0$. The expected bias per length from early stops is bounded by summing these probabilities, the discarded probabilities and the oscillation errors times $C R^2$ over dyadic bands. This is $O(1)$. Ordinary terminal leaves cost $O(R_0^2)$ per length in bias, completing Theorem~\ref{continuous}.
+
+The same proof without coupling errors works for Brownian motion with unit slope on roots of length $H$ large compared to $R_0$. In the endpoint count, domain endpoints can instead be handled directly by the fixed-point maximal inequality in \eqref{spike}, with probability $O((1+\log M+\log R)e^{-c_{20}R^3})$. This avoids a restriction relating $H$ and $M$.
+
+
+\section{Very sparse cuts: the boundary observation}
+
+The preceding lower bound becomes weak when a shortest bin typically contains much less than one observation. In that regime a different obstruction gives a faster loss. This result uses the endpoint allocation convention in Section 1.
+
+\begin{thm}\label{tiny}
+Suppose $nw_n\to0$, $w_n>0$, and put
+\[
+ D_n=\begin{cases}
+ (nw_n)^{-1}&\text{least squares growth},\\
+ \log(1/(nw_n))&\text{likelihood growth}.
+ \end{cases}
+\]
+Then with probability tending to one, every pruning from the single root satisfies
+\[
+ T^2\mathcal L\ge c_f\min(n,D_n)^{2/3}.
+\]
+If $nw_n\le n^{-\epsilon_0}$ for some fixed $\epsilon_0>0$, the expected infimum over prunings is of this order, with comparison constants allowed to depend on $\epsilon_0$. In particular least squares has risk bounded away from zero already at $w_n\le n^{-2}$. The corresponding sufficient condition for likelihood is $w_n\le e^{-n}/n$.
+\end{thm}
+\begin{proof}
+Take $R=\xi\min(n,D_n)^{1/3}$, with $\xi>0$ small, so the root is longer than $R$. Except for a set of points of expected relative length $o(1)$, the oscillation bound used in \eqref{expensive} holds on every containing interval of length at least $R$, by the same dyadic estimate. Consider the first crossing from length $>R$ to length $\le R$ on the grown path around such a point. An unbalanced crossing already pays $c_1R^3$ in squared noise contrast if retained. A balanced crossing has parent length at most $R/\beta$, and both children have lengths at least $\beta R$. Their empirical heights are bounded above and below by fixed positive constants by the parent oscillation bound, taking its tolerance small enough. The maximizing cut is strictly inside the legal range. Between observations the gross score is strictly convex in the split position for a nonempty parent. Thus the cut is at an observation, assigned to one of the children.
+
+Call this child $J$, regardless of which child contains the point. Either its pruning stops there and incurs bias at least $c_2R^3$, or the cut within $J$ must beat the candidate peeling off width $w_n$ at the occupied end. In the latter candidate the count is at least one and the parent-based fitted expectation is at most $Cnw_n$. The contribution to gross gain from this piece alone is at least $c_3D_n$ by the squared or Poisson deviance formula. Hence the winning $(D+Z_*)^2$ inside $J$ is at least $c_4D_n$, since the parent height is bounded below. Its signal squared is at most $C(R/\beta)^3$. Taking $\xi$ sufficiently small gives $Z_*^2\ge c_5D_n$.
+
+If the pruning stops before the crossing the terminal leaf already pays at least $c_6R^2$ per length. Otherwise the charges just described pay $c_7R^3$ for at most $C R$ length each. Indeed a balanced parent covers at most $R/\beta$ and for an unbalanced crossing only the pieces of length $\le R$ count. A node can pay as a crossing split and as the child of its unique parent, at most twice. This proves the lower bound by integration and Markov's inequality.
+
+For the upper bound take $nw_n\le n^{-\epsilon_0}$. With failure probability $O(n^{-4})$, every interval of probability at most $n^{-1-\epsilon_0/2}$ contains at most $C_{\epsilon_0}$ observations. This follows by counting ordered clusters of a fixed number $k$ of observations in uniform probability coordinates, with probability at most $n^k(n^{-1-\epsilon_0/2})^{k-1}$. Also simultaneously, for every interval of probability $v$,
+\[
+ |N-nv|\le C(\sqrt{nv\log n}+\log n).
+\]
+Apply Bernstein to a probability grid of step $n^{-3}$ and enclose and inscribe. Both statements permit endpoint allocations.
+
+In least squares these inequalities give $(N-nv)^2/(n|I|)\le C_{\epsilon_0,f} D_n$ on every legal interval. For the larger probabilities use $\log n+n^{\epsilon_0/2}\log^2 n=O(n^{\epsilon_0})$; for smaller ones use the count bound. In likelihood the deviance $2[N\log(N/(nv))-N+nv]$ is $O_{\epsilon_0,f}(D_n)$ uniformly. To see the latter bound without losing a logarithm, for $nv\ge C\log n$ use the squared bound divided by the mean. For $nv<C\log n$ and $v\ge n^{-1-\epsilon_0/2}$, apply the Poisson-form binomial Chernoff upper tail on a probability grid of step $n^{-k}$ with fixed $k>3+\epsilon_0$. With probability $1-O(n^{-4})$ each grid interval has upper deviance $O_k(\log n)$ by a union bound. Enclosing increases the mean by at most $2n^{1-k}$, so replacing it by the true mean costs $o(1)$ even with count $n$. Downward deviance is at most twice the mean here. For the remaining small probabilities use bounded counts and $v\ge(\min f)w_n$.
+
+Every parent of scaled length $l\ge A D_n^{1/3}$ has empirical heights bounded above and below in its two halves. If $A$ is sufficiently large its midpoint gain is at least $c_8 l^3$ by the uniform count bound, since $D_n\gtrsim_{\epsilon_0}\log n$. A cut with short fraction $\le\beta'$ earns at most $C_{\epsilon_0,f}D_n+C_f\beta' l^3$. For least squares this follows by the signal and noise decomposition. For likelihood bound the gain by the two child deviances against the true parent average. In each child with count $k$, true mean $m$ and comparison mean $m'$, the extra term over true deviance is
+\[
+ 2(k-m)\log(m/m')+2[m\log(m/m')-m+m'].
+\]
+The ratio stays in a fixed compact subset of $(0,\infty)$. The first term is bounded by a constant times the true deviance plus $C m\log^2(m/m')$ by exponential convex duality (use $kz\le k\log(k/m)-k+m+m(e^z-1)$). The latter deterministic terms sum to $O(\beta' l^3)$ by the slope bound and the two child proportions. Choose $\beta'$ small and $A$ large. All these long parents therefore split in a balanced fashion on the good event.
+
+Stop at first length at most $A D_n^{1/3}$, or before any unbalanced proposal. If the threshold exceeds $T$, the root suffices. Otherwise the expected bias per length is $O(D_n^{2/3})$ on the good event, and the noise bound of the preceding section is $O(D_n^{-1/3})$ since all lengths are at least $\beta' A D_n^{1/3}$ even on failure. The remaining expected bias is $O(T^2 n^{-4})$. This proves the upper bound.
+\end{proof}
+
+The two mechanisms leave an intermediate range open, notably $w_n$ of exact order $1/n$. Neither the Gaussian argument nor the boundary calculation above identifies the sharp order throughout that range.
+
+
+\section{Finite roots and finite samples}
+
+For the mirror rule we generated each Brownian value conditionally between its nearest known neighbours, keeping unused tests. All prices share a bridge. The following are expected costs per unit length at $p=0.4$, price two, estimated with 75,000 to 292 independent bridges as $h$ increases. Monte Carlo standard errors are in parentheses.
+
+\begin{center}
+\begin{tabular}{rrr}
+\toprule
+$h$ & $\delta=1$ & $\delta=1/8$\\
+\midrule
+24 & 0.9701 (0.0008)&3.0790 (0.0030)\\
+96 & 0.9759 (0.0009)&3.1315 (0.0031)\\
+384 & 0.9863 (0.0009)&2.8548 (0.0029)\\
+1536 & 0.9912 (0.0009)&2.9593 (0.0030)\\
+6144 & 0.9974 (0.0009)&3.0377 (0.0031)\\
+\bottomrule
+\end{tabular}
+\end{center}
+
+The ratio $\log(2/5)/\log(3/5)$ is irrational by prime factorization. Even so the second column of risks fluctuates by far more than simulation error. Using the largest root alone to estimate the limiting constant seems hazardous. At $h=24$, $\delta=1$, prices $2,4,6,9$, the largest absolute difference from the independent endpoint enumeration in \cite{adaptive} was 1.30 combined standard errors after rounding up.
+
+For continuous least squares we drew from $f(x)=1/2+x$. Given a count on each side the score is convex between observations, so testing both allocations and the legal endpoints suffices. We minimized integrated squared error over prunings by comparing the leaf loss to the sum of the two optimized child losses. This oracle uses the known density. The comparison rule stops at length $2.4/T$ or below, or before a cut leaving less than five percent on either side. These fixed illustrative settings do not implement the diverging threshold of Theorem~\ref{continuous}.
+
+\begin{center}
+\begin{tikzpicture}
+\begin{axis}[width=.89\linewidth,height=6.4cm,xlabel={Minimum width in local units $\delta=Tw_n$},
+ ylabel={$T^2\E\mathcal L/J$},xtick={0,1,2,3,4,5},
+ xticklabels={$1$,$1/2$,$1/4$,$1/8$,$1/16$,$1/32$},
+ ymin=.7,ymax=3.4,ymajorgrids,grid style={black!10},
+ legend style={at={(.5,-.27)},anchor=north,draw=none,font=\small},legend columns=2]
+\addplot[ink,thick,mark=*] coordinates {(0,.868)(1,.978)(2,1.107)(3,1.199)(4,1.276)(5,1.355)};
+\addlegendentry{Oracle, $4096$}
+\addplot[rust,thick,mark=*] coordinates {(0,1.734)(1,2.355)(2,3.158)(3,2.669)(4,2.144)(5,1.926)};
+\addlegendentry{Fixed rule, $4096$}
+\addplot[ink,dashed,thick,mark=square*] coordinates {(0,.878)(1,1.011)(2,1.095)(3,1.212)(4,1.314)(5,1.412)};
+\addlegendentry{Oracle, $32768$}
+\addplot[rust,dashed,thick,mark=square*] coordinates {(0,1.855)(1,2.464)(2,3.199)(3,2.795)(4,2.224)(5,2.025)};
+\addlegendentry{Fixed rule, $32768$}
+\end{axis}
+\end{tikzpicture}
+\end{center}
+
+There were 600 samples per width at $n=4096$ and 250 at $32768$. Standard errors were below $0.018$ for the oracle and $0.045$ for the fixed rule. At the larger sample size the mean oracle leaf count fell from $15.48$ to $10.90$ as the floor fell. A smaller floor can change the first cut and remove useful prunings from the available tree. This sweep illustrates that effect but cannot resolve a double logarithm. Code and tables are in \texttt{oracle/sim/cart\_limits}.
+
+\small
+\enlargethispage{1\baselineskip}
+\begin{thebibliography}{9}
+\bibitem{adaptive} \emph{Choosing cuts before pruning a histogram}. Companion draft, \texttt{oracle/note/adaptive-trees.tex}.
+\bibitem{fails} \emph{Why trees fail when they choose cuts from the data}. Working note, \texttt{oracle/notes/why-cart-fails.md}.
+\bibitem{kmt} J. Koml\'os, P. Major and G. Tusn\'ady (1975).
+An approximation of partial sums of independent RV's and the sample DF. I.
+\emph{Zeitschrift f\"ur Wahrscheinlichkeitstheorie und verwandte Gebiete} 32, 111--131.
+\bibitem{renew} S. Janson (2012). Renewal theory in analysis of tries and strings.
+\href{https://arxiv.org/abs/0912.2174}{arXiv:0912.2174}.
+\end{thebibliography}
+\end{document}
