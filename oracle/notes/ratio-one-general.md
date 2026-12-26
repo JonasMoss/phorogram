@@ -1,16 +1,16 @@
 # The pilot has as many bins as the oracle: ratio one up to $n^{22/51-\epsilon}$
 
-**Status.** Written by an AI agent. It merges two drafts that another agent has refereed ([report](../reviews/sample-to-limit-referee.md)). The repairs asked for there are written into the proofs. **The merged text has not been refereed.** New since the report: zeros of $f'$ are allowed (Lemma 2(ii) and the choice of intervals in section 2), the law of large numbers in step 4 is organized differently, and section 6 covers the normal density on the grid of the paper with the cross-validated pilot. No human has read it, nothing is in Lean.
+**Status.** Written by AI agents, refereed twice by another agent: the [two drafts](../reviews/sample-to-limit-referee.md) and the [merged note](../reviews/ratio-one-general-referee.md). It found no fatal error. All its repairs are written in, the last ones were not reread. **No human has read it, nothing is in Lean.** All results rest on quoted lemmas from GL, GP, MC and NG, which are on paper only. Theorems marked [P] are proved given these.
 Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic, **[N]** numerical.
 
-**Result.** $f\in C^{1,1}[0,1]$, $\inf f>0$, $f$ not constant. Zeros and flat pieces of $f'$ are allowed. $g$ is the reflected Gaussian kernel estimate from the same sample with $b\asymp n^{-1/5}$, and $n^{1/3}\ll G$.
+**Result.** The first three rows: $f\in C^{1,1}[0,1]$, $\inf f>0$, $f$ not constant. Zeros and flat pieces of $f'$ are allowed. $g$ is the reflected Gaussian kernel estimate from the same sample with $b\asymp n^{-1/5}$, and $n^{1/3}\ll G$.
 
 | Grid | $m_g/m_f\to1$ | Needs |
 |---|---|---|
 | $G\le n^{22/51-\epsilon}$ | Theorem 1 | nothing more. $\frac{22}{51}=0.431>\frac5{12}$ |
-| Grid of the paper, normal density, pilot by cross-validation | Corollary 5 | nothing more |
 | $G\le n^{7/11-\epsilon}$ | Theorem 2 | (J): no jump at price zero in a lattice problem with one parameter |
 | $G\le n^{7/11-\epsilon}$ | Theorem 3, with the limit of $m/J$ | (H): a limit in the same problem |
+| Normal density on the grid of the paper, pilot not reflected, bandwidth by cross-validation | Corollary 5 | nothing more |
 
 GL = [grid-law.md](grid-law.md), GP = [grid-pilots.md](grid-pilots.md), MC = [mean-constant.md](mean-constant.md), RO = [ratio-one.md](ratio-one.md).
 
@@ -69,7 +69,7 @@ Nothing is lost here, whatever the set of zeros of $f'$ is. For $\zeta>0$ let $D
 
 **Long bins [P].** *With probability tending to one no bin of any $K_f$ or $K_g$ that meets $D$ is longer than $C_\delta\log n$ in natural units.*
 *Proof.* Let $B$ be such a bin.
-If $B$ lies in a steep interval, split it at the middle. The means of $f$ on the halves differ by at least $c\delta|B|$, those of $e$ by at most $\sup|e'||B|$, if $B\subset[\frac\zeta2,1-\frac\zeta2]$. The noise contrast is in natural units at most $C(\log n/l)^{1/2}$ by Bernstein's inequality, against $c\delta l$. By GP (1) the split pays.
+If $B$ lies in a steep interval and in $[\frac\zeta2,1-\frac\zeta2]$, split it at the middle. The means of $f$ on the halves differ by at least $c\delta|B|$, those of $e$ by at most $\sup|e'||B|$ over $[\frac\zeta2,1-\frac\zeta2]$. The noise contrast is in natural units at most $C(\log n/l)^{1/2}$ by Bernstein's inequality, against $c\delta l$. By GP (1) the split pays.
 Otherwise $B$ contains an interval of length at least $\frac\zeta2$ in a steep interval. There $H$ is constant, so $\|H-f\|\ge c\,\delta\zeta^{3/2}$. But $\|H_q-f\|\le\|H_{\rm cells}-f\|+2\|e-\bar e\|\le\|H_{\rm cells}-f\|+2\int|e'|\to0$ for all minimizers at once (GP, proof of Theorem 1). $\square$
 
 ## 3. Three lemmas on counts
@@ -91,7 +91,7 @@ The same holds for the Gaussian lattice with a linear reference target, for $I_1
 
 **Lemma 2 (moments of counts) [P, given GP, section 4.1, step 1, and GL, Lemma 2, (7), (8)].** Let $\lambda^{4/5}\log\lambda=o(T)$. Let $I$ have natural length $S\ge1$ and $P(I)\le\frac12$.
 * (i) *For fixed $M_0,\beta_0$ there is $\mathcal K$ with $\mathbb E\mathcal K^r\le C_r$ for all $r$, such that $\#(K\cap I)\le\mathcal KS\,w^{-1/2}$ for all minimizers $K$ on any interval that contains $I$, all targets with $|q'|\le M_0$ on $I$ and all prices $|\beta|\le\beta_0$. Among the dyadic cells of natural length $c_0Yw$, $Y=2^k\ge1$, at most $\mathcal KS\{(Yw)^{-1/2}Y^{1/8}+(\log\lambda)^2\}$ contain a knot in $I$.* The same holds for a Gaussian path with independent increments of the same variances.
-* (ii) *Let $I$ be fixed, $\delta$ fixed, and $|q'|\le3\delta$ on $I$. For large $n$ and price $0$, $\#(K\cap I)\le\mathcal K\,\delta^{8/15}\,|I|\,J$ with $\mathbb E\mathcal K^r\le C_r$, and $C_r$ does not depend on $\delta$.*
+* (ii) *Let $I$ be fixed, $\delta$ fixed, and $|f'|,|q'|\le3\delta$ on $I$. For large $n$ and price $0$, $\#(K\cap I)\le\mathcal K\,\delta^{8/15}\,|I|\,J$ with $\mathbb E\mathcal K^r\le C_r$, and $C_r$ depends on $\inf f$ and $\sup f$, not on $\delta$.*
 
 *Proof of (i).* This is GP, section 4.1, with equal cells. All comparisons are between knots in $I$, so the rest of the fit does not matter.
 *Energy and visited cells.* Step 1 there gives a curve $u^*$ that equals the path at the knots, with energy at most $C\sum(1+O_B^2)$, plus short runs. A price changes a comparison on a unit block by at most $C\beta_0\lambda p\to0$. GL, Lemma 2, and the leaf sum with fourth powers give the bound for visited cells. (In the Gaussian case let $\varepsilon\to0$ in GL, Lemma 2: move the curve at one contact in every second visited cell by the distance of the two paths, at an energy $o(1)$.)
@@ -137,7 +137,7 @@ Fix a window $W=W_j$, $\sigma=f'(x_j)$, $f_0=f(x_j)$, $|\sigma|\ge\delta$. Three
 * **B:** target $\bar g(x)=f_0+S_j(x-x_j)$, noise path $\tilde Y_j^\circ$, price $\beta p$, $|\beta|\le\beta_0$. This is the path $\tilde Y=\tilde Y^\circ_j+T\int(f-\bar g)$ with a linear target of slope $S_j$. The drift depends on $S_j$ only. The minimizer is unique almost surely, with count $N_B^\beta$.
 * **D:** the Gaussian lattice with variance $f_0$, slope $\sigma$, price $\beta p$. Count $N_D^\beta$.
 
-*Moments.* Lemma 2(i) holds for A, B, D. For B it holds for all slopes $S_j$ at once, with $\mathcal K$ a function of $\tilde Y_j^\circ$, whose law has bounded density with respect to the Gaussian one, as $P(W)\le\frac12$. So $w^{1/2}N_A$, $w^{1/2}N_B^\beta$, $w^{1/2}N_D^\beta$ are bounded in $L^4$ by $C_R$.
+*Moments.* Lemma 2(i) holds for A, B, D. For B it holds for all slopes $S_j$ at once, with $\mathcal K$ a function of $\tilde Y_j^\circ$, whose law has bounded density with respect to the Gaussian one, as $P(W)\le\frac12$. For $g_b$ this needs $|g_b'|\le M_0$. By Bernstein's inequality on a mesh this fails with probability at most $n^Ce^{-cnb^3}\le n^{-K}$ for every $K$ and large $n$, as $nb^3/\log n\to\infty$. The counts are at most $2R\lambda\le n$, so this event adds $o(1)$ to every moment, in the true and in the ideal law. So $w^{1/2}N_A$, $w^{1/2}N_B^\beta$, $w^{1/2}N_D^\beta$ are bounded in $L^4$ by $C_R$.
 
 **Step 1 (A and B differ by a small cost) [P].** *With probability tending to one, for all chains that are minimizers of A or of B with price $\beta p$, the costs without price agree up to a common constant and an error at most*
 $$\varepsilon=C_R\mathcal K\Bigl\{\omega+\frac{\log n}T\bigl(1+\lambda^{1/10}\mathbf 1_{\beta\ne0}\bigr)+\lambda^{6/5}\frac{(\log n)^2}{T^2}\Bigr\}.\tag{5.1}$$
@@ -180,8 +180,9 @@ Let $n\to\infty$, then $k_0\to\infty$, then $A_1\to\infty$, all with $R,\zeta,\d
 $$N_B^h-\frac{2\varepsilon}{hp}\le N_A\le N_B^{-h}+\frac{2\varepsilon}{hp}.\tag{5.4}$$
 Indeed ${\rm cost}_B(K_A)-hpN_A\ge{\rm cost}_B(K_B^{-h})-hpN_B^{-h}$, with costs without price, and ${\rm cost}_A(K_A)\le{\rm cost}_A(K_B^{-h})$. Add them, with two errors $\varepsilon$. The other side is the same. After multiplication by $w^{1/2}$ the error is $\frac{2\lambda\varepsilon}h$. **By (1.2) it tends to zero in probability.** (The third term of $\varepsilon$ gives $(\lambda^{11/10}\log n/T)^2$.)
 
-**Step 4 (law of large numbers) [P].** Let $\mathcal J$ be the number of windows and $X_j=w^{1/2}N_B^\beta$ in window $j$. *Then $\frac1{\mathcal J}\sum_j\{X_j-M_j^\beta(S_j)\}\to0$ in probability.*
-Let $\chi_j$ be the bracket. It is bounded in $L^4$. In the ideal law of a pair, given $(S_j,S_k)$, $\chi_j$ and $\chi_k$ are independent with mean zero. So for $|x_j-x_k|\ge\zeta'$, $|\mathbb E\chi_j\chi_k|=o(1)$ by Lemma 4 and the inequality of Cauchy and Schwarz. The other pairs are a share at most $C\zeta'/|D|$. So the second moment of the average is at most $C_{R,\delta}\zeta'+o(1)$, for every fixed $\zeta'\le\zeta$.
+**Step 4 (law of large numbers) [P].** Let $\mathcal J$ be the number of windows and $X_j=w^{1/2}N_B^\beta$ in window $j$. $X_j$ depends on the cut of the kernel at $\frac{\zeta'}4$ in $S_j$. *For $\eta>0$ and every fixed $\zeta'\le\zeta$, $\limsup_n\Pr\bigl(\bigl|\frac1{\mathcal J}\sum_j\{X_j-M_j^\beta(S_j)\}\bigr|>\eta\bigr)\le C_{R,\delta}\zeta'/\eta^2$.*
+Let $\chi_j$ be the bracket. It is bounded in $L^4$. In the ideal law of a pair, given $(S_j,S_k)$, $\chi_j$ and $\chi_k$ are independent with mean zero. So for $|x_j-x_k|\ge\zeta'$, $|\mathbb E\chi_j\chi_k|=o(1)$ by Lemma 4 and the inequality of Cauchy and Schwarz. The other pairs are a share at most $C\zeta'/|D|$. So the second moment of the average is at most $C_{R,\delta}\zeta'+o(1)$.
+*The end.* $N_j^\pm$ and $\Sigma^\beta$ below do not depend on $\zeta'$. So in every statement about them we may let $\zeta'\to0$ after $n\to\infty$. "By step 4" is meant in this sense.
 *Bad windows.* The windows in which step 1 fails or $\frac{\lambda\varepsilon}h>\eta'$ have an expected share $o(1)$, for each $\eta'>0$. By the $L^2$ bounds their counts add $o_P(\mathcal Jw^{-1/2})$.
 
 **Conclusion.** $w^{-1/2}\mathcal J=\frac{|D|}{2R}J(1+o(1))$. Let $\Sigma^\beta=\frac{w^{1/2}}{\mathcal J}\sum_j\mathbb EN_D^\beta(j)$, a deterministic number that does not depend on the pilot. The oracle is the case $S_j=\sigma$, $\omega\le CR/T$.
@@ -195,21 +196,21 @@ Let $h\to0$, then $R\to\infty$, $\zeta\to0$, $\delta\to0$. The flat intervals co
 
 ## 6. The normal density on the grid of the paper
 
-NG = [normal-grid-count.md](normal-grid-count.md) (refereed). The grid: the core $[-M_n,M_n]$, $M_n=\lceil2n^{1/12}\rceil$, has mesh $1/G$, $G=\lceil4n^{5/12}\rceil$, and $\pm M_n$ are knots. Outside there are fixed bins. So $\lambda\asymp n^{1/12}$ and $J=n^{4/15}G^{1/5}\asymp n^{7/20}$. $m_q$ is the number of occupied bins.
+NG = [normal-grid-count.md](normal-grid-count.md) (refereed, its repairs were not reread). The grid: the core $[-M_n,M_n]$, $M_n=\lceil2n^{1/12}\rceil$, has mesh $1/G$, $G=\lceil4n^{5/12}\rceil$, and $\pm M_n$ are knots. Outside there are fixed bins. So $\lambda\asymp n^{1/12}$ and $J=n^{4/15}G^{1/5}\asymp n^{7/20}$. $m_q$ is the number of occupied bins.
 
 **Corollary 5 [P, given NG].** *Let $f$ be the standard normal density and $g_b$ the Gaussian kernel estimate from the same sample, with $b$ deterministic, $b\asymp n^{-1/5}$, or chosen by least squares cross-validation as in the paper. Then $m_g/m_f\to1$ in probability, for all minimizers at once. Under (H) both $m_f/J$ and $m_g/J$ tend to $c_*\int(x^2\varphi_0)^{4/15}dx$.*
 
-*Proof.* Fix $M\ge2$ and split the core at $\pm M$.
+*Proof.* Fix $M\ge2$ and split the core at $\pm M$. First $n\to\infty$, then $R,\zeta,\delta$ go to their limits, and $M\to\infty$ last. So constants for the middle may depend on $M$.
 
-*The middle, $b$ deterministic.* On $[-M-1,M+1]$ $f$ is smooth, bounded below, and $f'$ has one zero. Sections 2 to 5 use the fit only through comparisons between knots, windows inside steep intervals and Lemma 2 on fixed intervals, so they apply to the part of the fit in $[-M,M]$ (take the steep intervals up to $\pm(M+1)$, and pieces with $P\le\frac12$). One step is global, the second case of the bound on long bins. It needs $\|H_q-f\|\to0$ on the core. This holds, as $\|H_{\rm cells}-f\|\to0$ (the noise has mean square at most $G/n$) and $\|g_b-f\|\to0$. The conditions of Theorem 1 hold by (1.1), since $\lambda^{17/5}\log n/T\asymp n^{-1/20}\log n$. There is no reflection, and the slope error tends to zero on all of $[-M,M]$. So the numbers of knots of $K_f$ and $K_g$ in $[-M,M]$ differ by $o_P(J)$, for all minimizers at once. There all cells are occupied with probability tending to one.
+*The middle, $b$ deterministic.* On $[-M-1,M+1]$ $f$ is smooth, bounded below, and $f'$ has one zero. Sections 2 to 5 use the fit only through comparisons between knots, windows inside steep intervals and Lemma 2 on fixed intervals, so they apply to the part of the fit in $[-M,M]$ (take the steep intervals up to $\pm(M+1)$, only windows inside $[-M,M]$, and pieces with $P\le\frac12$; the windows cut by $\pm M$ cost $O_P(w^{-1/2})$ knots). One step is global, the second case of the bound on long bins. It needs $\|H_q-f\|\to0$ on the core. This holds, as $\|H_{\rm cells}-f\|\to0$ (the noise has mean square at most $G/n$) and $\|g_b-f\|\to0$. The conditions of Theorem 1 hold by (1.1), since $\lambda^{17/5}\log n/T\asymp n^{-1/20}\log n$. There is no reflection, and the slope error tends to zero on all of $[-M,M]$. So the numbers of knots of $K_f$ and $K_g$ in $[-M,M]$ differ by $o_P(J)$, for all minimizers at once. There all cells are occupied with probability tending to one.
 
-*The tails.* Let $M\le|x|\le M_n$. The proof of NG, Theorem 1, bounds the knots of chains inside any interval $W$ of consecutive shells. It uses only comparisons between knots in $W$. So it applies to $W=[M,\infty)$ and $W=(-\infty,-M]$, within the core. With the shells and the $p_U$ of NG, section 5, the bound in mean is
+*The tails.* First merge adjacent empty bins. This gives a minimizer with the same occupied bins. Treat the two half lines separately. Take the shells of NG, section 5, starting at $M$, and let $W$ consist of them out to the first with $n_U<n^{1/3}$, so $x\le C\sqrt{\log n}$ on $W$. There (B) of NG holds for $f$ and $g_b$. Beyond $W$ the observations number $O(n^{1/3})$ in mean, and they bound the occupied bins there. The proof of NG, Theorem 1, uses only comparisons between knots in $W$, so it applies to $W$ inside the global fit. With the $p_U$ of NG, section 5, the number of occupied bins beyond $\pm M$ is in mean at most
 $$CJ\int_{|x|\ge M-1}\{(x^2+1)\varphi_0\}^{4/15}dx+CG^{1/5}b^{-4/5}\sqrt{\log n}+Cn^{1/3}(\log n)^{3/2}\ =\ \{\epsilon(M)+o(1)\}J,\qquad\epsilon(M)\to0\ (M\to\infty).$$
 The second term is $J(nb^3)^{-4/15}\sqrt{\log n}=o(J)$. By NG, Proposition 5, and "Largest count" in section 5 there, ties add $o(J)$, so the bound holds for all minimizers. It holds for $q=f$ and $q=g_b$. Outside the core there is no observation with probability tending to one.
 
 *Together.* $|m_g-m_f|\le o_P(J)+E$ with $\mathbb E|E|\le C\epsilon(M)J$. Let $n\to\infty$, then $M\to\infty$. By NG, Theorem 2, $m_f\ge cJ$ with probability tending to one. Under (H) use Theorem 3 in the middle.
 
-*Cross-validation.* Let $M_b=\|\mathbb Eg_b-f\|^2+\frac1{nb}$. The appendix "The cross-validated pilot" of [histograms.tex](../note/histograms.tex) shows $M_{\hat b}\le9\min_bM_b+\frac Cn+288Z$ with $\mathbb EZ\le C\log(en)/n$. For the normal density $\|\mathbb Eg_b-f\|\ge c\,b^2$ for $b\le1$, and $\min_bM_b\le Cn^{-4/5}$. So $M_{\hat b}\le C'n^{-4/5}$, and hence $C''^{-1}\le\hat b\,n^{1/5}\le C''$, with probability tending to one, for a fixed $C''$. The menu $\{2^{-j/4}\}$ has a bounded number of elements in this range. What was proved holds for every deterministic sequence in the range, so uniformly in it, so for all these elements at once. $\square$
+*Cross-validation.* Let $M_b=\|\mathbb Eg_b-f\|^2+\frac1{nb}$. The appendix "The cross-validated pilot" of [histograms.tex](../note/histograms.tex) shows $M_{\hat b}\le9\min_bM_b+\frac Cn+288Z$ with $\mathbb EZ\le C\log(en)/n$. For the normal density $\|\mathbb Eg_b-f\|\ge c\,b^2$ for $b\le1$, and $\min_bM_b\le Cn^{-4/5}$. So $M_{\hat b}\le C'n^{-4/5}$, and hence $C''^{-1}\le\hat b\,n^{1/5}\le C''$, with probability tending to one, for a fixed $C''$. The menu $\{2^{-j/4}\}$ has a bounded number of elements in this range. What was proved holds uniformly in this range: otherwise a sequence of nearly worst $b_n$ would contradict the result for deterministic sequences. So it holds for all these elements at once. $\square$
 
 **Numbers [N].** The ratio of the mean counts in NG, section 6, for $b=1.06n^{-1/5}$ is $1.07$ at $n=10^3$ to $10^5$, then $1.06$, $1.05$, $1.04$, $1.03$, $1.03$ at $n=10^6,\dots,10^{10}$.
 

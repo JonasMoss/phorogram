@@ -3,7 +3,7 @@
 **Status.** Written by an AI agent and refereed by two others ([report](../reviews/normal-grid-count-referee.md)). The repairs are in the text and were not reread. **No human has read it.** Nothing here is in Lean.
 *Already known:* the oracle has order $n^{7/20}$. This is Proposition 4 and Corollary 5 of [grid-law.md](grid-law.md), refereed. The open point in issue 5, item 6, is about the **pilot**.
 *Proved here on paper, given quoted lemmas:* the same order for kernel pilots (Theorem 2), from a general bound with shells (Theorem 1). The bound also gives a short second proof for the oracle, an upper bound on grids finer than $n^{3/4}$ (Corollary 3) and power tails (Corollary 4).
-*Not proved:* that the bandwidth condition in Theorem 2 is sharp, that the ratio of the pilot's count to the oracle's tends to one, and any constant.
+*Not proved:* that the bandwidth condition in Theorem 2 is sharp, and any constant. The ratio of the pilot's count to the oracle's tends to one: [ratio-one-general.md](ratio-one-general.md), Corollary 5.
 *Quoted:* the count of cells with a zero, the lower bound for the oracle, and the lower bound for pilots, which is refereed but on paper only.
 GL = grid-law.md, GP = [grid-pilots.md](grid-pilots.md), GG = [grid-general.md](grid-general.md), TO = [tolerance.md](tolerance.md).
 
@@ -209,6 +209,6 @@ On a block, of length $\ell\le b$, $\sup\xi^2\le\frac2\ell\int\xi^2+2\ell\int\xi
 **Open.**
 * *Is $(\log n)^{5/8}$ needed?* A lower bound with the factor $(nb^3)^{-4/15}\sqrt{\log n}$ for $n^{-1/3}\ll b\ll n^{-1/3}(\log n)^{5/8}$ would need the lower bound of GP in the region where the noise of the pilot has the larger slope. The slope is then a random function on the scale $b$, and condition (S) fails.
 * *$m^+$ for $n^{-1/3}\lesssim b<n^{-0.28}$.* There the bound for ties, $(p_UG_U)^{1/2}$ in the shells with about one observation per cell, exceeds $n^{7/20}$ slightly. It counts all ties as if heights had small denominators, so it is probably not sharp.
-* *Ratio one* for pilot and oracle, and the constant. The first table is compatible with $c_*4^{1/5}\int(x^2\varphi_0)^{4/15}dx\approx5.5$, with $c_*\approx0.95$ from [fine-grid-counts.md](fine-grid-counts.md), as limit for the oracle.
+* *The constant.* (Ratio one is now [ratio-one-general.md](ratio-one-general.md), Corollary 5.) The first table is compatible with $c_*4^{1/5}\int(x^2\varphi_0)^{4/15}dx\approx5.5$, with $c_*\approx0.95$ from [fine-grid-counts.md](fine-grid-counts.md), as limit for the oracle.
 * *Other bandwidth rules.* Only $\hat b\in[n^{-0.28},n^{-0.1}]$ with probability tending to one is used. So the order holds for every rule with this property.
 * *Densities in $H^1$ only.* (B) asks for a bound on the slope in each block. GL, Theorem 2(b), needs less.

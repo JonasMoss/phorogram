@@ -1,5 +1,7 @@
 # From the sample to the limit problem, for the oracle and for a pilot
 
+**Superseded by [ratio-one-general.md](../ratio-one-general.md).** Kept because a referee report refers to it.
+
 **Status.** Written by an AI agent. Not refereed, no human has read it, nothing is in Lean. Marks: **[P]** proved here, **[Q]** quoted from other notes, **[H]** heuristic, **[N]** numerical.
 **Main point.** The passage from the sample does not need boxes at the small scale, boundary data, visiting probabilities or local times. Cut $[0,1]$ into windows of fixed length $R$ in *natural* units instead. There the count is of order $\lambda^{1/5}$ with probability near one, distant data decouple exactly (Lemma 1), and errors of size $o(1)$ in total variation do no harm.
 **What is left of the limit problem** is one statement (H) on the Gaussian lattice problem of [grid-law.md](../grid-law.md), Theorem 0, with a price. It has one parameter and no boundary data.

@@ -1,5 +1,7 @@
 # Ratio one without hypothesis on the paper's grid
 
+**Superseded by [ratio-one-general.md](../ratio-one-general.md).** Kept because a referee report refers to it.
+
 **Status.** Written by an AI agent. Not refereed, no human has read it, nothing is in Lean. Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic.
 **Result.** Theorem 2 of [sample-to-limit.md](sample-to-limit.md) (STL) holds with the exponent $\frac{17}5$ in place of $\frac{28}5$. For kernel pilots with $b\asymp n^{-1/5}$ this covers all $T\ll G\le n^{22/51-\epsilon}$, and $\frac{22}{51}=0.431>\frac5{12}$. **So the paper's grid size $G\asymp n^{5/12}$ is covered, with a margin $n^{-1/20}$, for $f$ as below.** The normal density of the paper is not covered: it has $f'(0)=0$ and tails.
 **Only step 5 of STL changes.** Two changes, both elementary: the near-tie set of one site is counted through a lower envelope, which replaces the union over $(\lambda\ell')^2$ pairs by $4\lambda\ell'$ pieces, and long neighbouring bins are excluded at the scale $A_1w$ instead of $A_1\lambda^{-1/5}$.
