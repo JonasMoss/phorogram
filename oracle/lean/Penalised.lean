@@ -69,6 +69,9 @@ public import Penalised.FastScanTiling
 public import Penalised.FastScanWeights
 public import Penalised.FastScanPitch
 public import Penalised.FastScanCompact
+public import Penalised.FastScanSteps
+public import Penalised.FastScanCapped
+public import Penalised.FastScanLocal
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer
