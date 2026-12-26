@@ -18,16 +18,16 @@ variable {f f' : ℝ → ℝ} {Ω : Set ℝ} (hΩ : Ω ∈ lineDomains) (hf : Li
 include hΩ hf
 
 /-- **All deviations are of order γ_n**, outside an event of probability O(1/n). -/
-theorem menu_crude : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+theorem menu_crude_at (a : ℕ → ℝ) : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
     sampleLaw f n {X | ∃ m : ℕ, 0 < m ∧ (m:ℝ) ≤ 2 * lineCount f' n ∧ lineCount f' n ≤ 2 * m ∧
-      C * lineScale f f' n < risk f n (1 / m) 0 - loss f (1 / m) 0 X} ≤ ENNReal.ofReal (K / n) := by
+      C * lineScale f f' n < risk f n (1 / m) (a m) - loss f (1 / m) (a m) X} ≤ ENNReal.ofReal (K / n) := by
   have hw := weak hΩ hf
   have hF := le_bound hΩ hf
   set F := 1 + √(∫ t, f' t ^ 2)
   have hF0 : 0 < F := by positivity
   have hQ := sq_pos hf
   set Q := ∫ x, f x ^ 2 with hQd
-  obtain ⟨K, hK, hL⟩ := LineSpline.light_tail hw
+  obtain ⟨K, hK, hL⟩ := LineSpline.light_tail_at hw
   obtain ⟨C₀, hC₀, hcube⟩ := cube_le hΩ hf
   -- t = n √(D log b / b)
   set D := 128 * (12 * F + 8) with hD
@@ -51,8 +51,8 @@ theorem menu_crude : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
   have hlb0 : 0 < log b := by linarith
   set t := n * √(D * log b / b) with ht
   have ht0 : 0 ≤ t := by positivity
-  let B (m : ℕ) : Set (Fin n → ℝ) := {X | LineFormula.rest f (1 / m) 0
-    (heavyF f n (n * F * (1 / m) + 1) (1 / m) 0) X < -((t + 1 + n * (1 / m) * Q) / (n ^ 2 * (1 / m)))}
+  let B (m : ℕ) : Set (Fin n → ℝ) := {X | LineFormula.rest f (1 / m) (a m)
+    (heavyF f n (n * F * (1 / m) + 1) (1 / m) (a m)) X < -((t + 1 + n * (1 / m) * Q) / (n ^ 2 * (1 / m)))}
   let M := (Finset.range (⌊2 * b⌋₊ + 1)).filter fun m : ℕ => 0 < m ∧ b ≤ 2 * m
   have hM {m : ℕ} : m ∈ M ↔ 0 < m ∧ (m:ℝ) ≤ 2 * b ∧ b ≤ 2 * m := by
     simp only [M, Finset.mem_filter, Finset.mem_range, Nat.lt_succ_iff, Nat.le_floor_iff
@@ -68,7 +68,7 @@ theorem menu_crude : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
   have one (m : ℕ) (hm : m ∈ M) : (sampleLaw f n).real (B m) ≤ K / n ^ 3 := by
     obtain ⟨a1, a2, a3⟩ := hM.mp hm
     have a1' : (0:ℝ) < m := by exact_mod_cast a1
-    refine (hL n (1 / (m:ℝ)) (n * F * (1 / m) + 1) t hn (by positivity) (by positivity) ht0).trans ?_
+    refine (hL n (1 / (m:ℝ)) (a m) (n * F * (1 / m) + 1) t hn (by positivity) (by positivity) ht0).trans ?_
     have e1 : 4 * log n ≤ t ^ 2 / (2 * (6 * (n * F * (1 / m) + 1) * n + 2 * n)) := by
       have k1 : 2 * (6 * (n * F * (1 / m) + 1) * n + 2 * n) ≤ (n:ℝ) ^ 2 * ((24 * F + 16) / b) := by
         have k2 : 1 / (m:ℝ) ≤ 2 / b := by
@@ -108,11 +108,11 @@ theorem menu_crude : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
     refine mem_biUnion hm ?_
     -- no bin is heavy
     have hh : (0:ℝ) < 1 / m := by positivity
-    have he : heavyF f n (n * F * (1 / m) + 1) (1 / m) 0 = ∅ := by
+    have he : heavyF f n (n * F * (1 / m) + 1) (1 / m) (a m) = ∅ := by
       refine Finset.eq_empty_of_forall_notMem fun j hj => ?_
       rw [mem_heavyF hw (by positivity) hh, dlaw_real_weak hw (measurableSet_cell _ _ j)] at hj
-      have h1 : ∫ x in cell (1 / (m:ℝ)) 0 j, f x ≤ F * (1 / m) := by
-        have := setIntegral_mono_on (μ := volume) (s := cell (1 / (m:ℝ)) 0 j)
+      have h1 : ∫ x in cell (1 / (m:ℝ)) (a m) j, f x ≤ F * (1 / m) := by
+        have := setIntegral_mono_on (μ := volume) (s := cell (1 / (m:ℝ)) (a m) j)
           hw.integrable.integrableOn (integrableOn_const (C := F) (by
             unfold cell; exact measure_Ioc_lt_top.ne)) (measurableSet_cell _ _ j) fun x _ => hF x
         refine this.trans (le_of_eq ?_)
@@ -158,6 +158,11 @@ theorem menu_crude : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
     calc M.card * (K / n ^ 3) ≤ 2 * n * (K / n ^ 3) := by gcongr; linarith
       _ = 2 * K / n / n := by field_simp
       _ ≤ 2 * K / n := div_le_self (by positivity) (by exact_mod_cast hn)
+
+theorem menu_crude : ∃ C > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+    sampleLaw f n {X | ∃ m : ℕ, 0 < m ∧ (m:ℝ) ≤ 2 * lineCount f' n ∧ lineCount f' n ≤ 2 * m ∧
+      C * lineScale f f' n < risk f n (1 / m) 0 - loss f (1 / m) 0 X} ≤ ENNReal.ofReal (K / n) :=
+  menu_crude_at hΩ hf (fun _ => 0)
 
 /-- **Upper bounds near m₀ for the integer menu.** -/
 theorem near_menu : NearUpper integerGrids f f' := by

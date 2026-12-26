@@ -88,9 +88,9 @@ theorem menu_likely {A : ∀ n : ℕ, ℕ → (Fin n → ℝ) → Prop} {K : ℝ
 def fac (c : ℝ) (n m : ℕ) : ℝ := 7 * (1 / m) / gap4 c n ^ 2 / n
 
 /-- Both tails for one m. -/
-theorem rho_menu_scaled (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
+theorem rho_menu_scaled_at (a : ℕ → ℝ) (ha : ∀ m, Aligned U (a m)) (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
     (K : ∀ n, 0 < n → Ker U (gap4 c n) (k n)) : ∃ L : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ z : ℝ, 1 ≤ z →
-    sampleLaw f n {X | ¬ |rhoOut f (1 / m) (k n) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ)} ≤
+    sampleLaw f n {X | ¬ |Shift.rhoOut (a m) f (1 / m) (k n) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ)} ≤
       ENNReal.ofReal (L * (n:ℝ) ^ (-(42 / 100) : ℝ) / z^4) ∧
     sampleLaw f n {X | ¬ |(∑ i, dq (k n) (1 / m) (X i) (X i)) / (n:ℝ) ^ 2| ≤
       z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) + fac c n m * spread f (1 / m)} ≤
@@ -149,7 +149,7 @@ theorem rho_menu_scaled (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
     refine le_trans ?_ (div_le_div_of_nonneg_right oE.2 (by positivity))
     unfold tailSum
     exact le_of_eq (by simp only [mul_pow, div_eq_mul_inv, mul_inv_rev]; ring)
-  have key := rho_tail D K H hδ hh hδ1 hn0 (mul_pos hz0 ht0) rfl rfl rfl rfl
+  have key := Shift.rho_tail D K H hδ hh (ha m) hδ1 hn0 (mul_pos hz0 ht0) rfl rfl rfl rfl
   have key2 := diag_tail D K hδ hh hn0 (mul_pos hz0 ht0) rfl
   set b := 7 * h / δ ^ 2
   set R := F * (48 * h ^ 2 / δ ^ 3)
@@ -190,6 +190,15 @@ theorem rho_menu_scaled (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
         have hb0 : 0 ≤ b := ob.1
         gcongr <;> nlinarith [sq_nonneg b]
       rw [tailSum]; linarith
+
+theorem rho_menu_scaled (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
+    (K : ∀ n, 0 < n → Ker U (gap4 c n) (k n)) : ∃ L : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ z : ℝ, 1 ≤ z →
+    sampleLaw f n {X | ¬ |rhoOut f (1 / m) (k n) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ)} ≤
+      ENNReal.ofReal (L * (n:ℝ) ^ (-(42 / 100) : ℝ) / z^4) ∧
+    sampleLaw f n {X | ¬ |(∑ i, dq (k n) (1 / m) (X i) (X i)) / (n:ℝ) ^ 2| ≤
+      z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) + fac c n m * spread f (1 / m)} ≤
+      ENNReal.ofReal (L * (n:ℝ) ^ (-(42 / 100) : ℝ) / z^4) := by
+  exact rho_menu_scaled_at (fun _ => 0) (fun _ => Or.inl rfl) D P hc K
 
 /-- Specialization at a fixed threshold. -/
 theorem rho_menu (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)

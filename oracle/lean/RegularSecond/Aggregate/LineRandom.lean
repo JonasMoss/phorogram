@@ -17,7 +17,7 @@ open Spline (menu_ord ord_small)
 variable {v : ℝ → ℝ} {C c η : ℝ} {U Ω : Set ℝ} {k : ℕ → ℝ → ℝ → ℝ}
 
 
-private theorem max_tail (D : LineSpline.Dens U f v C) (A : Draw → ℕ → ℝ)
+theorem max_tail (D : LineSpline.Dens U f v C) (A : Draw → ℕ → ℝ)
     {L : ℝ} (h : ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ z : ℝ, 1 ≤ z →
       sampleLaw f n {X | ¬ A ⟨n,X⟩ m ≤ z * (n:ℝ)^(-(5/6+1/100):ℝ)} ≤
         ENNReal.ofReal (L * (n:ℝ)^(-(42/100):ℝ) / z^4)) :

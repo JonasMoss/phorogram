@@ -21,13 +21,17 @@ def LowA (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop := ∀ m : ℕ, 
 def LowB (f v : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop := ∀ m : ℕ, CloseTo (pr v) n m →
   bias f (1 / m) 0 + m / n - bestCount (pr v) n ^ (1 / 2 + 1 / 100 : ℝ) / n ≤ lossAt f m X
 
-theorem lowA_rare (D : Dens U f v C) : ∀ᶠ n : ℕ in atTop,
-    sampleLaw f n {X | ¬ LowA f X} ≤ ENNReal.ofReal (1/n) := by
+def LowAt (a : ℕ → ℝ) (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop :=
+  ∀ m : ℕ, (n:ℝ) ^ (1 / 4 : ℝ) ≤ m → m ≤ n ^ 2 →
+    bias f (1 / m) (a m) + m / n - 1 / 240 * (m / n) ≤ loss f (1/m) (a m) X
+
+theorem low_rare_at (a : ℕ → ℝ) (D : Dens U f v C) : ∀ᶠ n : ℕ in atTop,
+    sampleLaw f n {X | ¬ LowAt a f X} ≤ ENNReal.ofReal (1/n) := by
   have hR : 0 ≤ ∫ x, f x ^ 2 := integral_nonneg fun _ => sq_nonneg _
   set R := ∫ x, f x ^ 2 with hRd
   suffices H : ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, (n:ℝ)^(1/4:ℝ) ≤ m → m ≤ n^2 →
-      bias f (1/m) 0 + m/n - m*(1+(1/240*n-1))/n^2 = bias f (1/m) 0 + m/n - 1/240*(m/n) by
-    refine Filter.Eventually.mp H ((lower_rare D (fun n => {m : ℕ | (n:ℝ) ^ (1 / 4 : ℝ) ≤ m ∧ m ≤ n ^ 2})
+      bias f (1/m) (a m) + m/n - m*(1+(1/240*n-1))/n^2 = bias f (1/m) (a m) + m/n - 1/240*(m/n) by
+    refine Filter.Eventually.mp H ((lower_rare_at a D (fun n => {m : ℕ | (n:ℝ) ^ (1 / 4 : ℝ) ≤ m ∧ m ≤ n ^ 2})
     (fun n _ => 1 / 240 * n - 1) (c := 1 / 480 ^ 2 / (2 * (6 * R + 2))) (s := 1 / 4) (by positivity)
     (by norm_num) ?_).mono ?_)
     · filter_upwards [eventually_ge_atTop 480] with n hn m ⟨h1, h2⟩
@@ -60,6 +64,10 @@ theorem lowA_rare (D : Dens U f v C) : ∀ᶠ n : ℕ in atTop,
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   field_simp
   ring
+
+theorem lowA_rare (D : Dens U f v C) : ∀ᶠ n : ℕ in atTop,
+    sampleLaw f n {X | ¬ LowA f X} ≤ ENNReal.ofReal (1/n) :=
+  low_rare_at (fun _ => 0) D
 
 theorem lowA_likely (D : Dens U f v C) : Likely f fun _ X => LowA f X := by
   exact tendsto_measure_of_le (u := fun n : ℕ => 1 / (n:ℝ))

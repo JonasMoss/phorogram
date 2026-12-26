@@ -21,30 +21,30 @@ variable {U : Set ℝ} {f v : ℝ → ℝ} {C h : ℝ} {m n : ℕ}
 def vb (f : ℝ → ℝ) (n : ℕ) (h : ℝ) : ℝ := 6 * n ^ 2 * h * (∫ x, f x ^ 2) + 2 * n
 
 /-- **One grid.** -/
-theorem lower_tail (D : Dens U f v C) : ∃ K : ℝ, 1 ≤ K ∧ ∀ (n : ℕ) (h t : ℝ), 0 < n → 0 < h → 0 ≤ t →
-    (sampleLaw f n).real {X | loss f h 0 X < bias f h 0 + (n - 1 - t) / (n ^ 2 * h)} ≤
+theorem lower_tail_at (D : Dens U f v C) : ∃ K : ℝ, 1 ≤ K ∧ ∀ (n : ℕ) (h a t : ℝ), 0 < n → 0 < h → 0 ≤ t →
+    (sampleLaw f n).real {X | loss f h a X < bias f h a + (n - 1 - t) / (n ^ 2 * h)} ≤
       K * √n * exp (-(t ^ 2 / (2 * vb f n h))) := by
   have hf := D.weak
   have hp : IsProbabilityMeasure (Upper.dlaw f) := hf.isProbability
   obtain ⟨K, hK, H⟩ := node_tail (Upper.dlaw f)
-  refine ⟨K, hK, fun n h t hn hh ht => ?_⟩
+  refine ⟨K, hK, fun n h a t hn hh ht => ?_⟩
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hR : 0 ≤ ∫ x, f x ^ 2 := integral_nonneg fun _ => sq_nonneg _
-  have hs := hasSum_mass (a := 0) hh hf.integrable
+  have hs := hasSum_mass (a := a) hh hf.integrable
   rw [hf.mass] at hs
-  have hm0 (j : ℤ) := mass_nonneg (h := h) (a := 0) hf.nonneg j
-  have hl (j : ℤ) : (Upper.dlaw f).real (cell h 0 j) = mass f h 0 j :=
-    Upper.dlaw_real_weak hf (measurableSet_cell h 0 j)
+  have hm0 (j : ℤ) := mass_nonneg (h := h) (a := a) hf.nonneg j
+  have hl (j : ℤ) : (Upper.dlaw f).real (cell h a j) = mass f h a j :=
+    Upper.dlaw_real_weak hf (measurableSet_cell h a j)
   obtain ⟨J, hJ⟩ := (hs.eventually (lt_mem_nhds (show 1 - 1 / (n:ℝ) < 1 by
     linarith [one_div_pos.mpr hn']))).exists
-  have hJ1 : ∑ j ∈ J, mass f h 0 j ≤ 1 := sum_le_hasSum J (fun j _ => hm0 j) hs
-  have hsq : ∑ j ∈ J, mass f h 0 j ^ 2 ≤ h * ∫ x, f x ^ 2 := by
-    refine ((summable_mass_sq (a := 0) hh hf.sq).sum_le_tsum J fun _ _ => sq_nonneg _).trans ?_
+  have hJ1 : ∑ j ∈ J, mass f h a j ≤ 1 := sum_le_hasSum J (fun j _ => hm0 j) hs
+  have hsq : ∑ j ∈ J, mass f h a j ^ 2 ≤ h * ∫ x, f x ^ 2 := by
+    refine ((summable_mass_sq (a := a) hh hf.sq).sum_le_tsum J fun _ _ => sq_nonneg _).trans ?_
     rw [← integral_avg_sq hh hf.sq]
     exact mul_le_mul_of_nonneg_left (integral_avg_sq_le hh hf.sq) hh.le
   have hV : 0 < vb f n h := by unfold vb; positivity
-  have h1 := (H (J := J) (C := cell h 0) (O := ∅) (w := fun _ => 1) (V := vb f n h) (t := t) hn
-    (measurableSet_cell h 0) MeasurableSet.empty (fun i _ j _ hij => cell_disjoint hh hij)
+  have h1 := (H (J := J) (C := cell h a) (O := ∅) (w := fun _ => 1) (V := vb f n h) (t := t) hn
+    (measurableSet_cell h a) MeasurableSet.empty (fun i _ j _ hij => cell_disjoint hh hij)
     (fun _ => zero_le_one) hV (by
       simp only [hl, one_pow, one_mul]
       rw [Finset.sum_add_distrib, ← Finset.mul_sum, ← Finset.mul_sum, ← Finset.mul_sum]
@@ -59,14 +59,14 @@ theorem lower_tail (D : Dens U f v C) : ∃ K : ℝ, 1 ≤ K ∧ ∀ (n : ℕ) (
   left
   simp only [mem_ofPred_eq] at hX ⊢
   rw [loss_eq hh hf.sq, add_lt_add_iff_left, lt_div_iff₀ (by positivity)] at hX
-  have h2 := (hasSum_noise (a := 0) hh hf.sq hn X).mul_right ((n:ℝ) ^ 2 * h)
+  have h2 := (hasSum_noise (a := a) hh hf.sq hn X).mul_right ((n:ℝ) ^ 2 * h)
   have h3 := sum_le_hasSum J (fun j _ => by positivity) h2
-  have h4 : ∑ j ∈ J, (count h 0 X j - n * mass f h 0 j) ^ 2 / ((n:ℝ) ^ 2 * h) * ((n:ℝ) ^ 2 * h) =
-      ∑ j ∈ J, (count h 0 X j - n * mass f h 0 j) ^ 2 :=
+  have h4 : ∑ j ∈ J, (count h a X j - n * mass f h a j) ^ 2 / ((n:ℝ) ^ 2 * h) * ((n:ℝ) ^ 2 * h) =
+      ∑ j ∈ J, (count h a X j - n * mass f h a j) ^ 2 :=
     Finset.sum_congr rfl fun j _ => div_mul_cancel₀ _ (by positivity)
   rw [h4] at h3
-  have h5 : coreShort (Upper.dlaw f) n J (cell h 0) (fun _ => 1) (draw n X) =
-      n * ∑ j ∈ J, mass f h 0 j - ∑ j ∈ J, (count h 0 X j - n * mass f h 0 j) ^ 2 := by
+  have h5 : coreShort (Upper.dlaw f) n J (cell h a) (fun _ => 1) (draw n X) =
+      n * ∑ j ∈ J, mass f h a j - ∑ j ∈ J, (count h a X j - n * mass f h a j) ^ 2 := by
     rw [Finset.mul_sum, ← Finset.sum_sub_distrib]
     refine Finset.sum_congr rfl fun j _ => ?_
     rw [one_mul, short, hl, ← Upper.count_eq hh]
@@ -74,6 +74,12 @@ theorem lower_tail (D : Dens U f v C) : ∃ K : ℝ, 1 ≤ K ∧ ∀ (n : ℕ) (
   have h6 := mul_lt_mul_of_pos_left hJ hn'
   have h7 : (n:ℝ) * (1 - 1 / n) = n - 1 := by field_simp
   linarith
+
+theorem lower_tail (D : Dens U f v C) : ∃ K : ℝ, 1 ≤ K ∧ ∀ (n : ℕ) (h t : ℝ), 0 < n → 0 < h → 0 ≤ t →
+    (sampleLaw f n).real {X | loss f h 0 X < bias f h 0 + (n - 1 - t) / (n ^ 2 * h)} ≤
+      K * √n * exp (-(t ^ 2 / (2 * vb f n h))) := by
+  obtain ⟨K,hK,h⟩ := lower_tail_at D
+  exact ⟨K,hK,fun n w => h n w 0⟩
 
 theorem exp_small_pow {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (K p : ℝ) :
     Tendsto (fun n : ℕ => K * ((n:ℝ) ^ (p : ℝ) * exp (-(c * (n:ℝ) ^ s)))) atTop (𝓝 0) := by
@@ -91,22 +97,22 @@ theorem exp_small {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (K : ℝ) :
     Tendsto (fun n : ℕ => K * ((n:ℝ) ^ (5 / 2 : ℝ) * exp (-(c * (n:ℝ) ^ s)))) atTop (𝓝 0) := exp_small_pow hc hs K (5/2)
 
 /-- **Up to n² grids.** -/
-theorem lower_rare (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ → ℝ) {c s : ℝ} (hc : 0 < c)
+theorem lower_rare_at (a : ℕ → ℝ) (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ → ℝ) {c s : ℝ} (hc : 0 < c)
     (hs : 0 < s) (H : ∀ᶠ n : ℕ in atTop, ∀ m ∈ S n, 0 < m ∧ m ≤ n ^ 2 ∧ 0 ≤ t n m ∧
       c * (n:ℝ) ^ s ≤ t n m ^ 2 / (2 * vb f n (1 / m))) :
     ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ ∀ m ∈ S n,
-      bias f (1 / m) 0 + m / n - m * (1 + t n m) / n ^ 2 ≤ lossAt f m X} ≤ ENNReal.ofReal (1 / n) := by
+      bias f (1 / m) (a m) + m / n - m * (1 + t n m) / n ^ 2 ≤ loss f (1 / m) (a m) X} ≤ ENNReal.ofReal (1 / n) := by
   classical
-  obtain ⟨K, hK, hT⟩ := lower_tail D
+  obtain ⟨K, hK, hT⟩ := lower_tail_at D
   have ht := exp_small_pow hc hs K (7/2)
   filter_upwards [H, eventually_gt_atTop 0, ht.eventually_le_const one_pos] with n h1 hn hu
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hprob := D.weak.isProbability_sample n
   set T := (Finset.Icc 1 (n ^ 2)).filter (· ∈ S n)
   set B : ℕ → Set (Fin n → ℝ) := fun m =>
-    {X | loss f (1 / m) 0 X < bias f (1 / m) 0 + (n - 1 - t n m) / (n ^ 2 * (1 / m))}
-  have hsub : {X : Fin n → ℝ | ¬ ∀ m ∈ S n, bias f (1 / m) 0 + m / n - m * (1 + t n m) / n ^ 2 ≤
-      lossAt f m X} ⊆ ⋃ m ∈ T, B m := by
+    {X | loss f (1 / m) (a m) X < bias f (1 / m) (a m) + (n - 1 - t n m) / (n ^ 2 * (1 / m))}
+  have hsub : {X : Fin n → ℝ | ¬ ∀ m ∈ S n, bias f (1 / m) (a m) + m / n - m * (1 + t n m) / n ^ 2 ≤
+      loss f (1 / m) (a m) X} ⊆ ⋃ m ∈ T, B m := by
     intro X hX
     simp only [mem_ofPred_eq, not_forall, not_le] at hX
     obtain ⟨m, hm, hlt⟩ := hX
@@ -120,7 +126,7 @@ theorem lower_rare (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ →
   refine ENNReal.ofReal_le_ofReal ((measureReal_biUnion_finset_le _ _).trans ?_)
   have hb (m : ℕ) (hm : m ∈ T) : (sampleLaw f n).real (B m) ≤ K * √n * exp (-(c * (n:ℝ) ^ s)) := by
     obtain ⟨a1, a2, a3, a4⟩ := h1 m (Finset.mem_filter.mp hm).2
-    refine (hT n (1 / m) (t n m) hn (by positivity) a3).trans ?_
+    refine (hT n (1 / m) (a m) (t n m) hn (by positivity) a3).trans ?_
     gcongr
   refine (Finset.sum_le_card_nsmul _ _ _ hb).trans ?_
   have hcard : (T.card : ℝ) ≤ (n:ℝ) ^ 2 := by
@@ -135,6 +141,13 @@ theorem lower_rare (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ →
       rw [le_div_iff₀ hn']
       rw [show (7/2:ℝ) = 5/2 + 1 by norm_num, rpow_add_one hn'.ne'] at hu
       linarith only [hu]
+
+theorem lower_rare (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ → ℝ) {c s : ℝ} (hc : 0 < c)
+    (hs : 0 < s) (H : ∀ᶠ n : ℕ in atTop, ∀ m ∈ S n, 0 < m ∧ m ≤ n ^ 2 ∧ 0 ≤ t n m ∧
+      c * (n:ℝ) ^ s ≤ t n m ^ 2 / (2 * vb f n (1 / m))) :
+    ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ ∀ m ∈ S n,
+      bias f (1 / m) 0 + m / n - m * (1 + t n m) / n ^ 2 ≤ lossAt f m X} ≤ ENNReal.ofReal (1 / n) :=
+  lower_rare_at (fun _ => 0) D S t hc hs H
 
 theorem lower_likely (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ → ℝ) {c s : ℝ} (hc : 0 < c)
     (hs : 0 < s) (H : ∀ᶠ n : ℕ in atTop, ∀ m ∈ S n, 0 < m ∧ m ≤ n ^ 2 ∧ 0 ≤ t n m ∧

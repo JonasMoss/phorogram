@@ -21,27 +21,7 @@ def diff (k : ℝ → ℝ → ℝ) (h b x y : ℝ) :=
 
 theorem diff_le (K : Ker univ δ k) (hd : 0 < δ) (hh : 0 < h) (b x y : ℝ) :
     |diff k h b x y| ≤ 7 * h / δ ^ 2 := by
-  have he := H1.sq (K.spl y)
-  have : IsFiniteMeasure (volume.restrict (cell h b (bin h b x))) :=
-    ⟨by simpa using (volume_cell_ne_top (h := h) (a := b) (bin h b x)).lt_top⟩
-  have hi : IntegrableOn (fun z => k z y) (cell h b (bin h b x)) :=
-    (he.restrict _).integrable one_le_two
-  have eq : diff k h b x y =
-      (∫ z in cell h b (bin h b x), (k x y - k z y)) / h := by
-    rw [integral_sub (integrableOn_const (volume_cell_ne_top _)) hi,
-      setIntegral_const_cell hh, diff, avg, mass]
-    field_simp
-  rw [eq, abs_div, abs_of_pos hh, div_le_iff₀ hh]
-  have ht := norm_setIntegral_le_of_norm_le_const (volume_cell_ne_top (h := h) (a := b)
-    (bin h b x)).lt_top (f := fun z => k x y - k z y) (C := 7 * h / δ ^ 2) fun z hz => by
-      rw [Real.norm_eq_abs]
-      refine (K.lip (Or.inl rfl) hd (mem_univ x) (mem_univ z) y).trans ?_
-      rw [mul_div_right_comm]
-      refine mul_le_mul_of_nonneg_left ?_ (by positivity)
-      obtain ⟨a1,a2⟩ := (bin_eq_iff (a := b) (x := x) hh).mp rfl
-      obtain ⟨b1,b2⟩ := hz
-      rw [abs_le]; constructor <;> linarith
-  rwa [volume_cell hh, Real.norm_eq_abs] at ht
+  exact Shift.dq_sup K (Or.inl rfl) hd hh (Or.inr rfl : Aligned univ b) x y
 
 /-- For expected regret the diagonal can be handled pointwise. This is
 the same scale already absorbed by Anchored.diagonal_gap. -/

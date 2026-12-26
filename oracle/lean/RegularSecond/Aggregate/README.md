@@ -12,7 +12,7 @@ the full leading hindsight gain in expectation.
 Use standardized coordinates, a fixed origin at zero, and widths $1/m$.
 The [experiment](../../../sim/regular/aggregate/unbounded/) uses this
 family for the half-line and for the line with `shifts=False`. The
-eight-phase search on the line has a conditional result below.
+eight-phase search on the line is covered below against free hindsight.
 
 ### Expected gain
 
@@ -55,18 +55,25 @@ for $p=0,\ldots,7$. It breaks ties by count and then by phase. Lean uses
 right-closed cells. Python uses left-closed cells. At each sample size the
 finite menu has only countably many edges, a null set under a density.
 
-[PhaseLaw](PhaseLaw.lean) proves that each fixed-phase loss and the
-jointly selected loss are measurable and integrable for all sufficiently
-large sample sizes. The joint winner also wins within its own phase, so
-its regret against free hindsight is bounded samplewise by the sum of
-the eight nonnegative fixed-phase regrets. `Phases.regret_of_shifted`
-supplies phase zero and leaves seven expected regret limits.
+[PhaseGain](PhaseGain.lean) proves **`Phases.eight_phase`** for the
+joint winner $W$ of the eight-phase search with the ten empirical pilots.
+Under `LineH1`, `HalfSmooth` and `LogMoment f (1/4)`,
+
+$$
+\mathbb E[L_W-L_*^{\rm free}]=o(\gamma_n),\qquad
+\frac{R_n^{\star,\rm free}-\mathbb E L_W}{\gamma_n}\longrightarrow 1.
+$$
+
+Both benchmarks range over every positive width and every origin on ℝ.
+[PhaseLaw](PhaseLaw.lean) proves integrability of the selected loss for
+all sufficiently large sample sizes. The moment assumption enters via
+the anchored comparison with continuous hindsight.
 
 ### Direct comparison with phase zero
 
-[PhaseCompare](PhaseCompare.lean) gives a second route. For a component
-pilot $g$, write $e=g-f$ and let $P_G$ average over the cells of grid $G$.
-The component score equals loss plus a grid-independent term and
+For a component pilot $g$, write $e=g-f$ and let $P_G$ average over the
+cells of grid $G$. [PhaseCompare](PhaseCompare.lean) writes the component
+score as loss plus a grid-independent term and
 
 $$
 D_g(G)=2\mathbb P_n(e-P_G e).
@@ -77,27 +84,23 @@ ranks the joint winner $W$ at least as highly as the anchored winner $A$.
 For that component, $L_W-L_A\le D_g(A)-D_g(W)$. This comparison allows
 the pilot, weights and both winners to use the same observations.
 
-The **open estimate** `Phases.MenuBound` asks for a common integrable
-remainder $Y_n$ with $\mathbb E Y_n=o(\gamma_n)$ and, for each pilot,
-a possibly sample-dependent center $t_g$ such that simultaneously over
-the eight-phase menu
-
-$$
-|D_g(G)-t_g|\le (L_G-L_*^{\rm free})/2 + Y_n.
-$$
-
-This would give $L_W-L_*^{\rm free}\le 3(L_A-L_*^{\rm free})+4Y_n$.
-`Phases.eight_phase_of_menu` proves both regret and gain limits under
-this hypothesis, `LineH1`, `HalfSmooth` and the quarter-log moment.
-`Phases.regret_of_residual` only needs a one-sided estimate at $A,W$.
-The shift $p/(8m)$ changes with the count while spline knots stay fixed,
-so translating the whole sample once cannot remove it.
-
-[PhaseKernel](PhaseKernel.lean) bounds the diagonal contribution for
-any bin origin by $7h/(n\delta^2)$ before the factor of two in $D_g$.
-This is the same quantity `fac` used in `Anchored.diagonal_gap`.
-The centered off-diagonal fluctuations, deterministic approximation
-error and loss curvature still need shifted estimates.
+* [PhaseNoise](PhaseNoise.lean) controls the difference between $D_g$
+  and its population integral with the fitted pilot held fixed. The
+  off-diagonal tail bound allows a different deterministic origin for
+  each count. [PhaseKernel](PhaseKernel.lean) bounds the diagonal by
+  $7h/(n\delta^2)$ before the factor of two.
+* [PhaseWave](PhaseWave.lean) and [PhaseExpansion](PhaseExpansion.lean)
+  translate the histogram cells while keeping the spline knots fixed.
+  The population integral has a common center for every count and phase
+  of a given pilot. Both error bounds cost an arbitrarily small multiple
+  of the smooth risk gap plus a remainder of order $n^{-5/6}$ in mean.
+* [PhaseCurvature](PhaseCurvature.lean) bounds that gap by twice the
+  realized regret plus an integrable error of order $\gamma_n$ in mean.
+  The proof uses a lower bound on loss far from the optimum and a uniform
+  deviation bound near it. It needs no extra moment.
+* [PhaseTransfer](PhaseTransfer.lean) absorbs the winner's gap and sends
+  its coefficient to zero. This route bypasses the alternative sufficient
+  conditions `MenuBound` and `regret_of_shifted`.
 
 ### Anchored proof details
 

@@ -25,9 +25,13 @@ Both benchmarks use all positive integer counts. The result covers the
 half-line and the line with `shifts=False` in exact real arithmetic.
 The [proof guide](../../../../lean/RegularSecond/Aggregate/README.md)
 also covers continuous hindsight for that same anchored rule under
-an additional quarter-log moment. For `shifts=True`, Lean verifies the
-selection rule and integrability of the selected loss. The expected gain
-theorem still depends on a bound on how the pilot errors vary across grids.
+an additional quarter-log moment. For `shifts=True` on the line,
+[Phases.eight_phase](../../../../lean/RegularSecond/Aggregate/PhaseGain.lean)
+proves the full leading expected gain and negligible normalized regret
+against all positive widths and origins under the same three assumptions.
+This concerns exact kernels and arithmetic. Lean uses right-closed bins
+and the simulation uses left-closed bins, which agree almost surely on
+the fixed candidate menu for a sample from a density.
 Numerical verification is tracked in [issue #17](https://github.com/JonasMoss/phorogram/issues/17).
 
 The infinite Gram recurrence has decaying root √3−2. Eliminating exterior
