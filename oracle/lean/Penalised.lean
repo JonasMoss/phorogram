@@ -41,6 +41,7 @@ public import Penalised.FastKmtInterval
 public import Penalised.FastRareTile
 public import Penalised.FastRareRate
 public import Penalised.FastLongResponse
+public import Penalised.FastResponseSecant
 public import Penalised.FastOptimum
 public import Penalised.Loss
 public import Penalised.CommonCut

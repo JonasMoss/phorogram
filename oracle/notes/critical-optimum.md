@@ -87,6 +87,15 @@ minimum since $G''>0$. This gives the infimum expansion and the
 converse by the same bounded-offset estimates. No differentiation
 of the empirical fit or attainment of the infimum is required.
 
+## Progress on the increment
+
+The [pressure argument](response-window.md) gives a conditional
+proof of the proposed optimum outside a sparse exceptional set.
+Under the same paper inputs every sequence has the predicted
+one-sided lower bound on the optimal price. The full two-sided
+result at exceptional prices remains open. The arguments below
+explain why first-order estimates alone do not give the increment.
+
 ## What remains open
 
 Even monotonicity of a hypothetical short contribution would not
