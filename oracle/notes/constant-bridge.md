@@ -7,6 +7,12 @@ of scales. It uses the paper results of [LC](limit-constants.md),
 especially Lemmas 2–5, 9 and the identification at the end of §6.
 The count constant at the smallest scale remains open.
 
+**Subsequent result.** [Microscopic duration profiles](count-short-tail.md)
+removes the lower growth restrictions on $D$ below. Any $D\to\infty$
+works, with $Dw\to0$ still required for the Gaussian comparison.
+It also controls very short durations and proves absolute continuity
+of subsequential limits. Agreement at bounded durations remains open.
+
 ## Statement
 
 In natural time let the Gaussian mesh be $u$, with standard Brownian

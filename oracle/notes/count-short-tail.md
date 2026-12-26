@@ -1,6 +1,7 @@
 # Tightness and the two ends of the microscopic count profile
 
-**Paper argument, unreviewed.** This concerns the two auxiliary models
+**Paper argument.** See the [independent AI review](../reviews/count-tail-ref.md).
+This concerns the two auxiliary models
 in [constant bridge](constant-bridge.md) (CB). It uses the paper inputs
 there, including [limit constants](limit-constants.md) (LC) and the
 identification of $\kappa$. The return estimates use
