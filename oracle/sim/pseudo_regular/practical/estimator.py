@@ -154,12 +154,38 @@ def _gaussians(x, g, limit):
     return score, mass.reshape(len(h), g, -1).sum(axis=2)
 
 
-def _pilot(x, g):
+def _legendre(x, grid, limit):
+    """Dyadic-degree projections. Accumulate the moments in bounded space."""
+    from numpy.polynomial.legendre import legvander
+    n = len(x)
+    orders = 2**np.arange(int(np.log2(min(64, limit)))+1)
+    j = np.arange(1, orders[-1]+1)
+    norm = np.sqrt(2*j+1)
+    first = np.zeros(len(j))
+    second = np.zeros(len(j))
+    for start in range(0, n, 8192):
+        p = legvander(2*x[start:start+8192]-1, len(j))[:, 1:]
+        first += p.sum(axis=0)
+        second += (p*p).sum(axis=0)
+    a = (first/n)*norm
+    var = ((second/n)*norm**2-a*a)/(n-1)
+    scores = (2*var-a*a).cumsum()[orders-1]
+    p = legvander(2*grid-1, len(j)+1)
+    prim = ((p[:, 2:]-p[:, :-2])*(a/(2*norm))).cumsum(axis=1)
+    return scores, grid+prim[:, orders-1].T
+
+
+def _pilot(x, g, legendre=False):
     n = x.size
     limit = min(512, int(np.ceil(6*np.cbrt(n))))
     scores, masses = _gaussians(x, g, limit)
-    s, q = zip(*_splines(x, np.arange(g+1)/g, limit))
+    grid = np.arange(g+1)/g
+    s, q = zip(*_splines(x, grid, limit))
     scores = np.r_[scores, s]
+    if legendre:
+        extra, primitives = _legendre(x, grid, limit)
+        scores = np.r_[scores, extra]
+        q = np.vstack([q, primitives])
     weights = np.exp(-(scores-scores.min())*n/4)
     mass = np.einsum('i,ij->j', weights, np.vstack([masses, np.diff(q)]))
     mass = np.maximum(0., mass)
@@ -177,13 +203,14 @@ def _empirical(x, grid):
     return np.r_[0, np.bincount(index, minlength=len(grid)-1).cumsum()]
 
 
-def fit(x, *, support=(0., 1.), penalty=.1, cells=None, min_cells=1):
+def fit(x, *, support=(0., 1.), penalty=.1, cells=None, min_cells=1, legendre=False):
     """Fit an empirical pseudo-regular histogram on known bounded support.
 
     x is a finite 1-D sample of at least two observations. Each change in
     grid width costs penalty / len(x) in squared L2 distance on [0, 1].
     penalty=0 allows fully irregular bins. Set cells (1..4096) to override
     the grid size, min_cells to impose a minimum width in grid units.
+    legendre=True adds dyadic polynomial projections to the pilot.
     Output edges and densities are in the original units.
     """
     x = np.asarray(x, dtype=float)
@@ -205,7 +232,7 @@ def fit(x, *, support=(0., 1.), penalty=.1, cells=None, min_cells=1):
     if np.any(np.diff(grid) <= 0):
         raise ValueError('support is too narrow for distinct floating-point edges')
     count = _empirical(x, grid)
-    q = _pilot((x-a)/(b-a), cells)
+    q = _pilot((x-a)/(b-a), cells, legendre)
     ix = _path(count/x.size, q, penalty/x.size, min_cells)
     edges = grid[ix]
     counts = np.diff(count[ix])
