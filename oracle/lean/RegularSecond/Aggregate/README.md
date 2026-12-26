@@ -153,3 +153,19 @@ fixed ε > 0. Integrating that lower bound cancels the entire leading term
 in the upper bound on expected regret. No rate for recovery in probability
 is required. The resulting theorems `regret_of_tracks` and `gain_of_tracks`
 are conditional on `Tracks`.
+
+[Sharp](Sharp.lean) shows how to sum the comparisons before dividing by
+the total weight. [AuxSharp](AuxSharp.lean) proves the required comparison
+for the entire auxiliary dictionary. For a correctly specified feature,
+[FeatureMoment](FeatureMoment.lean) bounds the mean of a simultaneous
+squared residual envelope by O(1/n). For a misspecified feature,
+[Center](Center.lean) subtracts a common empirical mean. This saves at least
+a factor n^(−1/8) on the earlier O(n^(−3/4)) error budget, including on
+samples where the auxiliary weight is large.
+
+[SplineTransfer](SplineTransfer.lean) isolates what remains. For each
+global resolution, bound the absolute value of the count-dependent spline
+error `Spline.exc` simultaneously over the menu by η g(m) plus a remainder.
+The theorem `gain_of_spline_remainder` then gives the unit leading constant
+for the frozen selector. Establishing this last spline estimate in Lean
+remains open.

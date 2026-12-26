@@ -29,7 +29,7 @@ theorem mean_limit (hf : UnitH1 f f') (hh : Feature h) :
   exact squeeze_zero' (.of_forall fun _ => norm_nonneg _)
     (by simpa only [Real.norm_eq_abs] using mean_rate hf hh) (vanish (r := -(9/20)) (by norm_num))
 
-private theorem bias_dev (hf : UnitH1 f f') (hh : Feature h)
+theorem bias_dev (hf : UnitH1 f f') (hh : Feature h)
     {L : ℝ} (hl : 0 ≤ L) (hlip : ∀ x y, |h x - h y| ≤ L * |x-y|)
     {m : ℕ} (hm : 0 < m) :
     |pop f (dev m h)| ≤ (slopeEnergy f' + L^2) * ((m:ℝ)⁻¹)^2 := by
