@@ -49,9 +49,9 @@ limit for $ε_n=1/n$ and every $γ≥0$. Raw forward KL has a separate
 * `eventually_of_price_limits` combines the two cases. The cellwise
   divergence decomposition bounds projection bias by realised loss.
   Integrating a constant on the good event gives the expectation bound.
-* Sequences with a subsequence bounded strictly below one remain open.
-  The missing step is to force enough noisy short bins in empirical near-maximizers
-  to rule out an improvement there.
+* The [subcritical theorem](PENALISED-SUBCRITICAL-LEAN.md) extends
+  the sharp floor to lower limits strictly greater than half under light
+  smoothing. The remaining range includes half price and below.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedOptimalCheck.lean`.
@@ -77,5 +77,6 @@ $$
 $$
 
 where $r$ is the error in the uniform bounds. Thus when the right side
-vanishes, `saturation_limit` gives $N(z)-U(z)→0$. Establishing vanishing
-excess for the empirical optimizer still requires a matching competitor.
+vanishes, `saturation_limit` gives $N(z)-U(z)→0$. The [empirical construction](PENALISED-SUBCRITICAL-LEAN.md)
+now supplies the matching competitor for every fixed limiting price in
+the open interval.
