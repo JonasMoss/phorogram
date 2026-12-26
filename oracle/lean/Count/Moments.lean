@@ -93,6 +93,11 @@ private theorem centered_four (r : ℝ≥0) :
   exact (h.next (b := 4*(r:ℝ)+1) (h'.eq (by intro; push_cast; ring) (by ring))).eq
     (by intro; ring) (by ring)
 
+theorem poisson_centered_four (r : ℝ≥0) :
+    Integrable (fun k : ℕ => ((k:ℝ)-r)^4) (poissonMeasure r) ∧
+    (∫ k, ((k:ℝ)-r)^4 ∂poissonMeasure r) = 3*(r:ℝ)^2 + r :=
+  centered_four r
+
 /-- The fourth raw moment controls the total count in a terminal cell. -/
 theorem poisson_four (r : ℝ≥0) :
     Integrable (fun k : ℕ => (k:ℝ)^4) (poissonMeasure r) ∧

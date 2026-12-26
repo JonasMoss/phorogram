@@ -331,3 +331,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "Penalised"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "PseudoRegular"
+srcDir = "oracle/lean"
