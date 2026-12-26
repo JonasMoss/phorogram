@@ -72,6 +72,18 @@ Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as defini
 
 **Not covered.** From [regular-formula.md](regular-formula.md): the constant $\sqrt{\frac23(3-s)}$ in $H^s$ and the example with ratio tending to $0$. From [regular-exact.md](regular-exact.md): the rates $n^{-1/7}$ and $n^{-c}$, Theorem C, Proposition D and Theorem E. The line and the half-line.
 
+## In progress: the line and the half-line
+
+Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineExact](../lean/RegularSecond/GoalsLineExact.lean), as definitions, so nothing is claimed there. The paper proofs are [regular-formula-line.md](regular-formula-line.md) and [regular-exact-line.md](regular-exact-line.md).
+
+| Goal | Content, on $\mathbb R$ (fixed and free origin) and $[0,\infty)$ | Folder | Status |
+|---|---|---|---|
+| `FormulaLine` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ with a log-moment of order $\frac14$. The lower bound needs none | `LineFormula` | open |
+| `HindsightLine` | under (S) the ratio tends to $1$ | `LineFormula` | open |
+| `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ and fill it for some densities | `LineValues` | open |
+| `GapLine` | near ties are neighbours, no tail condition | `LineGap` | open |
+| `ExactChoiceLine` | under (S) the spline rule finds the hindsight choice among integers $1/h$ | `LineSpline` | open |
+
 ## Also open
 
 The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. The constant on $\mathbb R$ and $[0,\infty)$, $2/\sqrt3$ in $H^1$, and the rules listed above are on paper only.

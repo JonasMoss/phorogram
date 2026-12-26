@@ -7,6 +7,7 @@ public import RegularSecond.GoalsHalf
 public import RegularSecond.GoalsUnit
 public import RegularSecond.GoalsFormula
 public import RegularSecond.GoalsLine
+public import RegularSecond.GoalsLineExact
 public import RegularSecond.Maxima.Main
 public import RegularSecond.Select.Weights
 public import RegularSecond.Noise.Main

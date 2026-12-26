@@ -1,6 +1,6 @@
 # Regular histograms at second order: the cleanest statements
 
-Status: both conjectures and the first question now have proofs, [here](regular-formula.md) (in Lean on $[0,1]$) and [here](regular-exact.md) (in Lean on $[0,1]$, without a rate). Sections 3 and 4 are open. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
+Status: both conjectures and the first question now have proofs, [here](regular-formula.md) (in Lean on $[0,1]$) and [here](regular-exact.md) (in Lean on $[0,1]$, without a rate). Both also have paper proofs on the line and half-line, [formula](regular-formula-line.md) and [exact choice](regular-exact-line.md). Sections 3 and 4 are open. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
 
 ## 1. One formula for all of $H^1$
 

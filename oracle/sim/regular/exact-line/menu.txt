@@ -1,0 +1,45 @@
+normal 30 n=1.1e+06 reps=400 | P(gap<=eta)/eta at .1 .25 .5: [[0.82, 0.78, 0.68]]
+   plain a=1  same 0.06  regret/sqrtV 1.150
+   plain a=2  same 0.52  regret/sqrtV 0.161
+   loo a=1    same 0.15  regret/sqrtV 0.749
+   loo a=2    same 0.57  regret/sqrtV 0.131
+normal 100 n=4.3e+07 reps=320 | P(gap<=eta)/eta at .1 .25 .5: [[0.94, 0.88, 0.69]]
+   plain a=1  same 0.15  regret/sqrtV 0.720
+   plain a=2  same 0.66  regret/sqrtV 0.067
+   loo a=1    same 0.29  regret/sqrtV 0.404
+   loo a=2    same 0.68  regret/sqrtV 0.054
+normal 300 n=1.1e+09 reps=60 | P(gap<=eta)/eta at .1 .25 .5: [[0.67, 0.67, 0.77]]
+   plain a=1  same 0.32  regret/sqrtV 0.370
+   plain a=2  same 0.72  regret/sqrtV 0.032
+   loo a=1    same 0.43  regret/sqrtV 0.172
+   loo a=2    same 0.73  regret/sqrtV 0.030
+laplace 30 n=6.5e+05 reps=400 | P(gap<=eta)/eta at .1 .25 .5: [[0.92, 0.76, 0.72]]
+   plain a=1  same 0.13  regret/sqrtV 0.774
+   plain a=2  same 0.62  regret/sqrtV 0.090
+   loo a=1    same 0.26  regret/sqrtV 0.480
+   loo a=2    same 0.67  regret/sqrtV 0.071
+laplace 100 n=2.4e+07 reps=320 | P(gap<=eta)/eta at .1 .25 .5: [[1.03, 0.85, 0.83]]
+   plain a=1  same 0.25  regret/sqrtV 0.429
+   plain a=2  same 0.70  regret/sqrtV 0.046
+   loo a=1    same 0.35  regret/sqrtV 0.267
+   loo a=2    same 0.69  regret/sqrtV 0.045
+laplace 300 n=6.5e+08 reps=60 | P(gap<=eta)/eta at .1 .25 .5: [[1.0, 0.8, 0.6]]
+   plain a=1  same 0.42  regret/sqrtV 0.275
+   plain a=2  same 0.77  regret/sqrtV 0.023
+   loo a=1    same 0.57  regret/sqrtV 0.150
+   loo a=2    same 0.80  regret/sqrtV 0.021
+halfexp 30 n=3.2e+05 reps=400 | P(gap<=eta)/eta at .1 .25 .5: [[1.0, 1.02, 0.83]]
+   plain a=1  same 0.27  regret/sqrtV 0.423
+   plain a=2  same 0.67  regret/sqrtV 0.055
+   loo a=1    same 0.36  regret/sqrtV 0.321
+   loo a=2    same 0.67  regret/sqrtV 0.059
+halfexp 100 n=1.2e+07 reps=320 | P(gap<=eta)/eta at .1 .25 .5: [[0.75, 0.76, 0.79]]
+   plain a=1  same 0.38  regret/sqrtV 0.250
+   plain a=2  same 0.77  regret/sqrtV 0.031
+   loo a=1    same 0.42  regret/sqrtV 0.198
+   loo a=2    same 0.77  regret/sqrtV 0.030
+halfexp 300 n=3.2e+08 reps=60 | P(gap<=eta)/eta at .1 .25 .5: [[0.83, 0.87, 0.93]]
+   plain a=1  same 0.50  regret/sqrtV 0.139
+   plain a=2  same 0.90  regret/sqrtV 0.009
+   loo a=1    same 0.65  regret/sqrtV 0.065
+   loo a=2    same 0.88  regret/sqrtV 0.010
