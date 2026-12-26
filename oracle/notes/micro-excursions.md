@@ -24,6 +24,11 @@ This replaces $S^{-p}$, $p>1$, in MB (9) by an inverse logarithmic
 power. In particular **any** positive polynomial decay exponent suffices.
 The exponent 400 is for convenience. We do not prove (1).
 
+For the clipped count, §4 gives a separate sufficient condition
+in (8). It only involves the variance of the optimal reward for
+an unconditioned clock at deterministic local lengths. It needs
+no assumption about convergence of its means.
+
 The idea is to use two long excursions just **outside** a selected
 subpath. The excess cost puts each endpoint into a short local time
 window with a corresponding height bound. Their product costs only
@@ -415,3 +420,140 @@ effect of joining several excursions into one edge.
 A [direct bridge simulation](../sim/ratio_one/pinned.md) measures
 this normalized second moment for $D=1$. Its finite-scale decline
 motivates the test but leaves the rate open.
+
+## 4. A variance test at deterministic local lengths
+
+There is a second way to finish §2. It needs neither duration
+conditioning nor control of the mean as a function of length.
+Fix $D_0>0$ and $f(d)=\min(1,d/D_0)$. For deterministic local
+length $l$, use the **unconditioned** Brownian inverse clock
+on $[0,l]$ with Poisson marks and pin the endpoint heights at zero.
+Write $Y_l$ for the reward and $N_l$ for the number of edges.
+Here the clock duration $\tau_l$ is random.
+
+**Sufficient condition.** Suppose there are $A\to\infty$ along
+one sequence and measurable sets $Q_A\subset[A/2,A]$ of length
+at least $c A$, for some fixed $c>0$, such that
+$$
+  \operatorname{Var}(Y_l/l)\le(\log A)^{-400}
+                  \qquad(l\in Q_A).                           \tag{8}
+$$
+Then the two limits in MB §1 exist for $f$ and agree after the
+stated factor $\kappa$. In particular any power saving in the
+variance of $Y_l$ relative to $l^2$ suffices. The lengths in (8)
+may have different means. We make no regularity assumption on
+$Q_A$. This is an alternative to (1), still unproved.
+
+### 4.1. Moving the pins a small distance in law
+
+We use $\mathbb E N_l\le C l$ for $l\ge1$. The proof of
+[micro locality](micro-locality.md) §1 applies to this terminal
+condition. In its candidate sum use the tests between incoming
+edges at interior marks, omitting the test against the last edge.
+The fixed terminal height still permits the direct edge, so the
+first kinetic term is at most $\tau_l^3/12$. The same logarithmic
+bound by $C(1+l+\log(1+V)+\sum_r\log(1+D_r))$ follows with $V$
+the sum of candidate weights of bounded expectation. This also
+bounds $\mathbb E Y_l/l$ uniformly. All distributions here can
+be realized measurably by clock scaling and finite Poisson boxes.
+
+Put $S=A^2$ and retain $H,B,\Delta,W$ from §2. For $l\in Q_A$ and
+$l-2\Delta\le l'\le l$, let $\gamma=l'/l$. Map local time,
+clock time and height by factors $\gamma,\gamma^2,\gamma^4$.
+The clock has the right law by stable scaling, and both cost
+terms scale by $\gamma^6$. The image marks have intensity
+$\gamma^{-5}$. Thin them independently with retention
+$\gamma^5$ to obtain the required unit intensity. If all marks
+of the old optimum survive, the scaled path is still optimal.
+The probability of losing one is at most
+$(1-\gamma^5)\mathbb E N_l=O(\Delta)$. On survival the reward
+change is at most $(1-\gamma^2)N_l$. The normalized rewards
+therefore differ by at most $[(1-\gamma^2)+(1-\gamma)]N_l/l'$
+on survival. This upper bound has unconditional expectation
+$O(\Delta/l')$. Hence with $m(l)=\mathbb E Y_l/l$,
+for any fixed $\eta>0$,
+$$
+ \sup_{l\in Q_A,\ l-2\Delta\le l'\le l}
+ \Pr(|Y_{l'}/l'-m(l)|>\eta)
+ \le C_\eta((\log A)^{-400}+\Delta) .                         \tag{9}
+$$
+Use (8), Markov and boundedness of $m$. The coupling refers only
+to two marginal laws. It puts no condition on the optimizer
+in the original long bridge.
+
+### 4.2. Choosing useful excursion pairs
+
+Under uniform probability on $Q_A$, pass to a subsequence on which
+$m(l)$ converges in distribution. Take any point $a$ of the support
+of the limit. For every fixed small $\epsilon>0$, the subset with
+$|m(l)-a|<\epsilon/64$ then has length at least $c_\epsilon A$
+eventually. Use this single $a$ as the center of (5) at all scales.
+
+Use the proof of §2.1 with $b$ between $A/2$ and $2A$. Omit the
+upper duration test on tiles. The height bound and affine net
+only need the block duration bound and a lower bound for the
+chord span. We will use (9) instead of the integral over durations.
+Fix $\theta$ as in §2.1 and then a small $u>0$. Partition $[A/2,A]$
+into equal cells of length $v A$ with $u/2\le v\le u$.
+In one cell $[x,x+v A]$ the above subset has length at least
+$c'_\epsilon v A$. Denote its intersection with this cell by $Q$.
+Take
+$$
+ b=x+4vA .
+$$
+These deterministic choices may depend on $A$ and $\epsilon$.
+For each tile ask for two jumps of size at least $S/H^6$, at
+local distances $r_1,r_2\in[v A,3v A]$ from its left and right
+ends respectively, such that
+$$
+                        b-r_1-r_2\in Q.                       \tag{10}
+$$
+The strips are disjoint for small $u$. The sum of two independent
+uniform distances has density at least $1/(4vA)$ throughout
+$[3vA,4vA]$, so a random pair succeeds with probability bounded
+below. The Poisson numbers in each strip have mean of order
+$vH^3$. Except with probability $\exp(-c_u H^3)$ both have
+at least $c_u H^3$ jumps. Conditional on the counts, pair off
+independent uniform locations in random order. Thus failure
+of existence in any tile has probability $o(1)$ per block.
+Use this test in place of the strip condition in §2.1.
+
+As before a deviation in (5) gives many retained tiles with
+signed discrepancy above $\epsilon b/4$ in a single good block.
+Use the two jumps from (10). By §2.2 the selected pins on their
+inner sides have local separation $l'$ within $[l-2\Delta,l]$
+where $l=b-r_1-r_2$. They are within the same height tolerance
+of the rounded block chord. Taking $u$ small enough makes the
+two discarded margins cost less than $\epsilon b/8$ by item 3
+of §2.1. Thus the pinned reward differs from $a l'$ by more than
+$\epsilon b/8$. The chord of the block restriction spans at least
+$S/H^6$ by the clock lower bound, since it includes this pair.
+
+### 4.3. Integrating in the other order
+
+In the pair count in §2.3 count also the two exterior jumps,
+retaining (10). Apply Poisson insertion for the jumps, then
+insert one mark within $\Delta$ on the inner side of each.
+For fixed locations the interior clock still has its unconditioned
+law on length $l'$. The prescribed jumps are outside. After height
+integration the probability of the pinned discrepancy is bounded
+by (9) with $\eta=\epsilon/16$, since $l'\le b$ and $l\in Q$.
+This is where it matters that (10) constrains the distance between
+**jumps**, while (9) extends the estimate to the actual distance
+between the two **marks**. No density assertion about a random
+optimizer on $Q$ is needed.
+
+The expected count per tile is bounded by
+$$
+ (C b H^3/\sqrt S)^2(2W\Delta)^2
+      C_\epsilon((\log A)^{-400}+\Delta)
+      =O_\epsilon(H^{336-400}).
+$$
+The product argument of §2.3 is unchanged since tiles are disjoint.
+This proves (5) with $a_R=a$ and hence the claim by MB. $\square$
+
+In fact (8) forces the distribution of the means on these sets
+to converge to a point mass. Every support point of any subsequential
+limit gives the same limiting return integral by MB. The remaining
+question in this formulation is a variance bound for one optimizer
+at a deterministic local length.

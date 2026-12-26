@@ -97,8 +97,9 @@ show matching long tails after scaling by $\kappa$ and rule out
 concentration at zero duration. The unresolved comparison is at fixed
 microscopic durations. The [pinned bridge criterion](micro-bridge.md)
 gives a sufficient two-bridge concentration estimate in equation (13).
-[Long excursions](micro-excursions.md) reduces the required rate to an
-inverse logarithmic power and gives a high-probability cost bound.
+The [excursion argument](micro-excursions.md) reduces the required rate to an
+inverse logarithmic power. Its alternative (8) requires a variance bound
+at deterministic local lengths and allows the means to vary.
 [Stability under price changes](micro-locality.md) controls a shrinking
 price window. The universal constant remains open.
 
