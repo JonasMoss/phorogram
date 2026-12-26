@@ -1,5 +1,7 @@
 # Recovering the free runs of the ramp oracle
 
+See [the Lean table proof and the conic reduction](ramp-cones.md) for the newer scan with a finer mesh.
+
 See [exact decision bounds](ramp-decisions.md) for the parameterized bit bound, rational tie and reduction to PosSLP.
 
 Draft proof. See [exact and certified solvers](../sim/ramp_cert.py) and [tests](../sim/test_ramp_cert.py). The [original Python check](../sim/ramp_runs.py) uses doubles. The argument below uses exact inequalities. See also [the two-bin lemma](unique-ends.md) and [almost sure uniqueness](unique.md). We use no genericity assumption.

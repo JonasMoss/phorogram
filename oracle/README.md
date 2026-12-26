@@ -44,7 +44,7 @@ The [recursive split dictionary results](notes/recursive-phase.md) include the G
 
 ## Research and replication
 
-[Computing the ramp oracle](notes/ramp-computation.md) is on hold. The handoff covers the proposed algorithm, an exact tie and the open complexity question.
+[Computing the ramp oracle](notes/ramp-computation.md) covers the finite table theorem, an exact tie and the open complexity question. See the [conic count tests](notes/ramp-cones.md) for the Lean results and remaining assumptions.
 
 The [main theorems](notes/main-theorems.md) are on one page (draft), with the tame, free cut and tree results. The [handoff](notes/handoff.md) has the state of the project and what is open.
 
