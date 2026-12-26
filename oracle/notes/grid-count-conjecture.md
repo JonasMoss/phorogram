@@ -81,7 +81,10 @@ The pilot ratio for shrinking resolution and a [common middle constant](constant
 remain open. The [duration bounds](count-short-tail.md)
 show matching long tails after scaling by $\kappa$ and rule out
 concentration at zero duration. The unresolved comparison is at fixed
-microscopic durations.
+microscopic durations. The [pinned bridge criterion](micro-bridge.md)
+gives a sufficient two-bridge concentration estimate in equation (13).
+[Stability under price changes](micro-locality.md) controls a shrinking
+price window. The universal constant remains open.
 
 ## One prediction for every grid
 
