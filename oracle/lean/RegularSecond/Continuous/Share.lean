@@ -145,13 +145,9 @@ theorem share_close (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f')
       (by unfold gapScale; positivity)
   exact ⟨G,hG,H,hH,hg.trans (by gcongr),hh.trans (by gcongr),h⟩
 
-/-- Every standard continuous or integer search on either domain. -/
-theorem share_line (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f')
-    {𝒢 : Set (ℝ × ℝ)} (h𝒢 : 𝒢 ∈ lineFamilies Ω)
-    {η : ℕ → ℝ} (hη : Tendsto η atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
-    Tendsto (fun n => sampleLaw f n (disagreement 𝒢 f f' n (η n) ε)) atTop (𝓝 0) := by
-  refine share_close hΩ hf (𝒢 := fun _ => 𝒢)
-    (.of_forall fun _ _ hG => fits_of_mem h𝒢 hG) ?_ hη hε
+theorem line_reference (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f')
+    {𝒢 : Set (ℝ × ℝ)} (h𝒢 : 𝒢 ∈ lineFamilies Ω) :
+    ∀ δ > (0:ℝ), ∀ᶠ n in atTop, ∃ G ∈ 𝒢, |1/G.1 / lineCount f' n - 1| ≤ δ := by
   intro δ hδ
   filter_upwards [(hf.count_tendsto hΩ).eventually_ge_atTop (1/δ)] with n hm
   set m := lineCount f' n
@@ -163,5 +159,58 @@ theorem share_line (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f')
     le_div_iff₀ hm0,div_le_iff₀ hm0]
   rw [div_le_iff₀ hδ] at hm
   constructor <;> nlinarith [Nat.le_ceil m,Nat.ceil_lt_add_one hm0.le]
+
+/-- Every standard continuous or integer search on either domain. -/
+theorem share_line (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f')
+    {𝒢 : Set (ℝ × ℝ)} (h𝒢 : 𝒢 ∈ lineFamilies Ω)
+    {η : ℕ → ℝ} (hη : Tendsto η atTop (𝓝 0)) {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n => sampleLaw f n (disagreement 𝒢 f f' n (η n) ε)) atTop (𝓝 0) := by
+  exact share_close hΩ hf (𝒢 := fun _ => 𝒢)
+    (.of_forall fun _ _ hG => fits_of_mem h𝒢 hG) (line_reference hΩ hf h𝒢) hη hε
+
+/-- Regret in probability measured at the gap scale. -/
+def SmallRegret (𝒢 : Set (ℝ × ℝ)) (f f' : ℝ → ℝ)
+    (G : (n : ℕ) → (Fin n → ℝ) → ℝ × ℝ) : Prop :=
+  (∀ᶠ n in atTop, ∀ X, G n X ∈ 𝒢) ∧
+  ∀ η > (0:ℝ), Tendsto (fun n => sampleLaw f n {X |
+    bestLoss 𝒢 f X + η * gapScale f' n < loss f (G n X).1 (G n X).2 X}) atTop (𝓝 0)
+
+/-- Two data-dependent grids with oₚ(gapScale) regret agree in distance
+and in assignments. They may be chosen from the very same sample. -/
+theorem share_of_regret (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f')
+    {𝒢 : Set (ℝ × ℝ)} (h𝒢 : 𝒢 ∈ lineFamilies Ω)
+    {G H : (n : ℕ) → (Fin n → ℝ) → ℝ × ℝ}
+    (hg : SmallRegret 𝒢 f f' G) (hh : SmallRegret 𝒢 f f' H)
+    {ε : ℝ} (hε : 0 < ε) :
+    Tendsto (fun n => sampleLaw f n {X | ε ≤ gridDist (G n X) (H n X) ∨
+      ε ≤ share (G n X) (H n X) X}) atTop (𝓝 0) := by
+  obtain ⟨A,hA,δ,hδ,hr⟩ := share_rate hΩ hf hε
+  rw [ENNReal.tendsto_nhds_zero]
+  intro τ hτ
+  obtain ⟨t,ht0,htt⟩ : ∃ t : ℝ, 0 < t ∧ ENNReal.ofReal t ≤ τ := by
+    rcases eq_or_ne τ ∞ with rfl | h
+    · exact ⟨1,one_pos,le_top⟩
+    · exact ⟨τ.toReal, ENNReal.toReal_pos hτ.ne' h, ENNReal.ofReal_toReal_le⟩
+  let η := min 1 (t/(2*A))
+  have hη : η ∈ Ioc (0:ℝ) 1 := ⟨by unfold η; positivity,min_le_left _ _⟩
+  have hτ' : ENNReal.ofReal (A*η) < τ := by
+    have h : η*(2*A) ≤ t := (le_div_iff₀ (by positivity)).mp (min_le_right _ _)
+    exact lt_of_lt_of_le ((ENNReal.ofReal_lt_ofReal_iff ht0).mpr (by linarith)) htt
+  have ht : Tendsto (fun n : ℕ => (n:ℝ)^(-(1/400):ℝ)) atTop (𝓝 0) :=
+    (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1/400)).comp tendsto_natCast_atTop_atTop
+  have hu := ((hg.2 η hη.1).add (hh.2 η hη.1)).add
+    (ENNReal.tendsto_ofReal ((ht.const_add η).const_mul A))
+  simp only [add_zero,zero_add] at hu
+  filter_upwards [hr,line_reference hΩ hf h𝒢 δ hδ,hg.1,hh.1,
+    hu.eventually_lt_const hτ'] with n hn href hG hH hn'
+  refine le_trans ?_ hn'.le
+  refine le_trans (measure_mono ?_) ((measure_union_le _ _).trans
+    (add_le_add (measure_union_le _ _) (hn 𝒢 (fun _ h => fits_of_mem h𝒢 h) href η hη)))
+  intro X hX
+  by_cases h1 : bestLoss 𝒢 f X + η * gapScale f' n < loss f (G n X).1 (G n X).2 X
+  · exact .inl (.inl h1)
+  by_cases h2 : bestLoss 𝒢 f X + η * gapScale f' n < loss f (H n X).1 (H n X).2 X
+  · exact .inl (.inr h2)
+  exact .inr ⟨_,hG X,_,hH X,not_lt.mp h1,not_lt.mp h2,hX⟩
 
 end OracleCount.RegularSecond.Continuous
