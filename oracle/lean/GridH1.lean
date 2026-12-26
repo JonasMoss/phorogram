@@ -38,6 +38,7 @@ public import GridH1.CappedSplit
 public import GridH1.CappedLift
 public import GridH1.FullCount
 public import GridH1.EqualRun
+public import GridH1.SubdivisionChain
 
 /-! # Bins on grids, densities in H¹[0,1]
 
@@ -91,6 +92,9 @@ occupied bins of controlled slope, after trimming both ends.
 `equal_run_one_sided` gives the residual sign between deep equal-height contacts
 under a local slope condition. `equal_run_log_likelihood` compares Poisson weights
 on one-sided bridges.
+`subdivision_total` bounds the weighted continuations of weakly admissible
+pairs with only large-denominator ties. `subdivision_level_bound` controls
+the number of bins plus a logarithmic reward per such tie, up to the level sum.
 `RunPoints.band_swing_selection` sends sites with local swings to the run ends
 under a mean slope certificate and a bound on reversals.
 `run_interiors_probability` bounds the union of certified interior sites over
