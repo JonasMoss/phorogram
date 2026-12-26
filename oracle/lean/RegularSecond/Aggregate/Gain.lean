@@ -36,7 +36,7 @@ theorem spline_remainder (hf : UnitDensity f f') {v : ℝ → ℝ} {C c : ℝ}
   rw [one_mul] at hs
   have h3 := hd m hm R _ hr hd'
   dsimp only at h3
-  apply (exc_le h hp O.cell (O.menu m hm).1 O.Mpos X).trans
+  apply (exc_le h hp (J := Spline.cells c n) O.cell (O.menu m hm).1 O.Mpos X).trans
   unfold B at *
   linarith only [h3, hw m hm, hx m hm, mul_le_mul_of_nonneg_left hs hk,
     mul_le_mul_of_nonneg_left hu hb]

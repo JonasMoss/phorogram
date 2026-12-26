@@ -85,32 +85,32 @@ theorem cross_exp (h : Slope v A C) (hp : Prim f v) (hJ : 0 < J) (hm : 0 < m) (b
   ring
 
 /-- A measurable majorant for the squared slope discrepancy. -/
-theorem dnorm_moment (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 0 < c) :
+theorem dnorm_moment_of_resolution (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (r : Resolution) :
     ∀ᶠ n : ℕ in atTop, ∃ Y : (Fin n → ℝ) → ℝ, Integrable Y (sampleLaw f n) ∧
-      (∀ X, dnorm f (cells c n) (gc (cells c n) X) ^ 2 ≤ Y X) ∧
-      ∫ X, Y X ∂sampleLaw f n ≤ (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) * (n:ℝ) ^ (-(1 / 4) : ℝ) := by
+      (∀ X, dnorm f (r.count n) (gc (r.count n) X) ^ 2 ≤ Y X) ∧
+      ∫ X, Y X ∂sampleLaw f n ≤ (48 * C * r.lo⁻¹ + 96 * r.hi ^ 3) * (n:ℝ) ^ (-r.p : ℝ) := by
   have hC := h.pos
-  filter_upwards [cells_ord hc, eventually_ge_atTop 1] with n ⟨hJ0, hJ, hJi⟩ h1
+  filter_upwards [r.bounds, eventually_ge_atTop 1] with n ⟨hJ0, hJ, hJi⟩ h1
   have hn0 : 0 < n := h1
   have hn : (0:ℝ) < n := by exact_mod_cast h1
   have hn1 : (1:ℝ) ≤ n := by exact_mod_cast h1
-  change 0 < cells c n at hJ0
-  change Ord n (cells c n : ℝ) (c + 1) (1 / 4) at hJ
-  change Ord n (cells c n : ℝ)⁻¹ c⁻¹ (-(1 / 4)) at hJi
-  set J := cells c n
+  change 0 < r.count n at hJ0
+  change Ord n (r.count n : ℝ) r.hi (1 / 4) at hJ
+  change Ord n (r.count n : ℝ)⁻¹ r.lo⁻¹ (-r.p) at hJi
+  set J := r.count n
   have hJ' : (0:ℝ) < J := by exact_mod_cast hJ0
   have := hf.isProbability_sample n
   obtain ⟨i1, h2⟩ := pilot_risk hf h hp hn0 hJ0
   set Y : (Fin n → ℝ) → ℝ := fun X => 24 * J ^ 2 * (sqDist (splinePilot J X) f + C / J ^ 3)
   have hYi : Integrable Y (sampleLaw f n) := (i1.add (integrable_const _)).const_mul _
-  have hE : ∫ X, Y X ∂sampleLaw f n ≤ (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) * (n:ℝ) ^ (-(1 / 4) : ℝ) := by
+  have hE : ∫ X, Y X ∂sampleLaw f n ≤ (48 * C * r.lo⁻¹ + 96 * r.hi ^ 3) * (n:ℝ) ^ (-r.p : ℝ) := by
     have e : ∫ X, Y X ∂sampleLaw f n =
         24 * J ^ 2 * (∫ X, sqDist (splinePilot J X) f ∂sampleLaw f n + C / J ^ 3) := by
       rw [integral_const_mul, integral_add i1 (integrable_const _)]; simp
     have hi : Ord n (n:ℝ)⁻¹ 1 (-1) := by simpa using Ord.inv hn one_pos (x := (n:ℝ)) (a := 1) (by simp)
     have o := ((Ord.const (N := n) (K := 48 * C) (by positivity)).mul hn hJi).add hn1
       (((Ord.const (N := n) (K := 96) (by norm_num)).mul hn (hJ.pow hn 3)).mul hn hi)
-      (c := -(1 / 4)) (by norm_num) (by norm_num)
+      (c := -r.p) (by norm_num) (by norm_num; linarith [r.upper])
     rw [e]
     calc _ ≤ 24 * (J:ℝ) ^ 2 * (C / J ^ 3 + 4 * J / n + C / J ^ 3) := by gcongr
       _ = 48 * C * (J:ℝ)⁻¹ + 96 * J ^ 3 * (n:ℝ)⁻¹ := by field_simp; ring
@@ -120,15 +120,19 @@ theorem dnorm_moment (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 
   refine (dsl_sq hJ0 h hp _).trans_eq ?_
   simp only [Y, pilot_eq]
 
-/-- The slope of the spline is close to that of the interpolation. -/
-theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 0 < c) :
-    Likely f fun n X => dnorm f (cells c n) (gc (cells c n) X) ≤ (n:ℝ) ^ (-(1 / 8) + 1 / 200 : ℝ) := by
-  refine tendsto_measure_of_le (u := fun n : ℕ => (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) *
-    (n:ℝ) ^ (-(1 / 100) : ℝ)) ?_ ?_
-  · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1 / 100)).comp
-      (tendsto_natCast_atTop_atTop (R := ℝ))
-    simpa using this.const_mul (48 * C * c⁻¹ + 96 * (c + 1) ^ 3)
-  filter_upwards [dnorm_moment hf h hp hc, eventually_ge_atTop 1] with n ⟨Y,hYi,hy,hE⟩ h1
+/-- A measurable majorant for the squared slope discrepancy. -/
+theorem dnorm_moment (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 0 < c) :
+    ∀ᶠ n : ℕ in atTop, ∃ Y : (Fin n → ℝ) → ℝ, Integrable Y (sampleLaw f n) ∧
+      (∀ X, dnorm f (cells c n) (gc (cells c n) X) ^ 2 ≤ Y X) ∧
+      ∫ X, Y X ∂sampleLaw f n ≤ (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) * (n:ℝ) ^ (-(1 / 4) : ℝ) :=
+  dnorm_moment_of_resolution hf h hp (standard hc)
+
+/-- A polynomial tail bound uniform over the allowed exponents. -/
+theorem dnorm_rate (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (r : Resolution) :
+    ∀ᶠ n : ℕ in atTop, sampleLaw f n
+      {X | ¬ dnorm f (r.count n) (gc (r.count n) X) ≤ (n:ℝ) ^ (-(1/8)+1/200:ℝ)} ≤
+      ENNReal.ofReal ((48*C*r.lo⁻¹+96*r.hi^3) * (n:ℝ)^(1/4-1/100-r.p)) := by
+  filter_upwards [dnorm_moment_of_resolution hf h hp r, eventually_ge_atTop 1] with n ⟨Y,hYi,hy,hE⟩ h1
   have hn : (0:ℝ) < n := by exact_mod_cast h1
   have := hf.isProbability_sample n
   have hY0 (X) := (sq_nonneg _).trans (hy X)
@@ -136,9 +140,9 @@ theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 
   have hθ : 0 < θ := by positivity
   have hm := mul_meas_ge_le_integral_of_nonneg (.of_forall hY0) hYi θ
   have hreal : (sampleLaw f n).real {X | θ ≤ Y X} ≤
-      (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) * (n:ℝ) ^ (-(1 / 100) : ℝ) := by
+      (48 * C * r.lo⁻¹ + 96 * r.hi ^ 3) * (n:ℝ) ^ (1/4 - 1/100 - r.p : ℝ) := by
     refine le_of_mul_le_mul_left (hm.trans (hE.trans_eq ?_)) hθ
-    rw [mul_left_comm, ← rpow_add hn]; congr 2; norm_num
+    rw [mul_left_comm, ← rpow_add hn]; congr 2; ring
   rw [← ofReal_measureReal]
   refine ENNReal.ofReal_le_ofReal ((measureReal_mono fun X hX => ?_).trans hreal)
   have hX := not_le.mp hX
@@ -147,5 +151,17 @@ theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 
   have h3 := pow_le_pow_left₀ (by positivity) hX.le 2
   rw [e3] at h3
   exact h3.trans (hy X)
+
+/-- The slope of the spline is close to that of the interpolation. -/
+theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 0 < c) :
+    Likely f fun n X => dnorm f (cells c n) (gc (cells c n) X) ≤ (n:ℝ) ^ (-(1 / 8) + 1 / 200 : ℝ) := by
+  refine tendsto_measure_of_le (u := fun n : ℕ => (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) *
+    (n:ℝ) ^ (-(1 / 100) : ℝ)) ?_ ?_
+  · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1 / 100)).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+    simpa using this.const_mul (48 * C * c⁻¹ + 96 * (c + 1) ^ 3)
+  have hR := dnorm_rate hf h hp (standard hc)
+  rw [show 1/4-1/100-(standard hc).p = -(1/100:ℝ) by simp [standard]] at hR
+  exact hR
 
 end OracleCount.RegularSecond.Spline

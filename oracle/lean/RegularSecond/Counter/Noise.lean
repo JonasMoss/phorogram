@@ -82,7 +82,7 @@ theorem trend_tail (hf : UnitH1 f v) (hC : 0 ≤ C)
       (F * (98 * C^2 * c⁻¹ ^ (2/3:ℝ) * M^2)) (-(5/6)) := by
     rw [div_eq_mul_inv, ← inv_pow]
     exact ((k F hF0).mul hn (((k (98*C^2) (by positivity)).mul hn (power23 hn ho.Ji)).mul hn
-      (hmi.pow hn 2))).mono hn1 (by norm_num)
+      (hmi.pow hn 2))).mono hn1 (by norm_num [standard])
   have oA : Ord n (A / m : ℝ) (A * M) (-(1/3)) := by
     rw [div_eq_mul_inv]; exact ((k A hA.le).mul hn hmi).mono hn1 (by norm_num)
   have os := ob.add hn1 (oA.sqrt hn) (c := 1/6) le_rfl (by norm_num)
