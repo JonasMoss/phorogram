@@ -91,6 +91,11 @@ public import Penalised.FastScanEarly
 public import Penalised.FastScanRefresh
 public import Penalised.FastScanFDD
 public import Penalised.FastScanJoin
+public import Penalised.FastScanBarrier
+public import Penalised.FastScanChain
+public import Penalised.FastScanArm
+public import Penalised.FastScanMix
+public import Penalised.FastScanGaussian
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer

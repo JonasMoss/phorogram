@@ -86,8 +86,10 @@ and the rare scan limit with a fixed deterministic offset.
 * [ScanFDD.finite_law](lean/Penalised/FastScanFDD.lean) identifies the
   [finite-dimensional densities](notes/scan-squares.md#finite-dimensional-law-of-the-pinned-radius)
   of the pinned three-dimensional radius, including the entrance factor.
-  The mixture over both sides and its identification on continuous
-  path space are separate steps.
+* [FastScanMix](lean/Penalised/FastScanMix.lean) integrates the two sides
+  over minimum level and time, recovering the finite-dimensional densities
+  of [ordinary Brownian motion](lean/Penalised/FastScanGaussian.lean).
+  See [integration over the minimum](notes/scan-squares.md#integration-over-the-minimum).
 
 ## Resampling and empirical costs
 
