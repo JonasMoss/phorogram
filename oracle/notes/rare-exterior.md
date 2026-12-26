@@ -328,3 +328,40 @@ uses the following order of construction.
 sample split and the conditional quantile map for a physical tile.
 The sample geometry, the simultaneous good-event estimates and the
 application to the global optimiser are separate proof obligations.
+
+### Physical sample and failure probabilities
+
+For each nonempty set of interior labels,
+[ScanWindowLaw.couple](../lean/Penalised/FastScanWindowLaw.lean)
+constructs the experiment on a smooth positive tile of the density.
+Its sample law is the restriction of the original iid law to that
+configuration. Its motion law, with the exterior variables, is a product.
+Every exterior CDF value agrees with the value obtained by setting
+the interior uniforms to zero. These identities hold simultaneously
+for all thresholds. [FastScanCount](../lean/Penalised/FastScanCount.lean)
+also checks that the slice laws sum to the original law.
+
+* [FastScanDensityClock](../lean/Penalised/FastScanDensityClock.lean)
+  constructs the signed weight from the density on the tile and bounds
+  the drift error by the oscillation of its derivative.
+* [FastScanBinomial](../lean/Penalised/FastScanBinomial.lean)
+  bounds the probability of a count farther than
+  $8\sqrt{nP(T)\log L}$ from its mean by $2/L^6$ when
+  $nP(T)\ge 256\log L$.
+* [ScanGood.failure_poly](../lean/Penalised/FastScanGood.lean)
+  bounds the joint cost of the KMT envelope, the exchange and the
+  motion bounds by $(C+10\tau+12)/L^6$. This includes the
+  [uniform scan cap](../lean/Penalised/FastScanUniform.lean)
+  $L+24\log L$ on squared standardised increments of both the raw
+  and the short motion at every width at least $q$.
+* [ScanControl.control](../lean/Penalised/FastScanControl.lean)
+  gives the replacement-test bounds on each good outcome under
+  explicit numerical inequalities and a long-window count envelope.
+  [FastScanSampleRate](../lean/Penalised/FastScanSampleRate.lean)
+  verifies the basic rate limits along arbitrary subsequences, and
+  [FastScanAggregate](../lean/Penalised/FastScanAggregate.lean)
+  handles error accounting across slices.
+
+This is a local approximation. It does not establish that every global
+near maximiser has the required neighbours or that the loss comparison
+holds at the proposed deterministic price.
