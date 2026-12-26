@@ -68,6 +68,8 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Parity.proposition_three
 #print axioms Parity.proposition_three_sample
 #print axioms Parity.score_remainder
+
+/-! Continuous hindsight for the plain and leave-one-out spline scores. -/
 #print axioms Continuous.share_rate
 #print axioms Continuous.share_close
 #print axioms Continuous.share_line
@@ -79,6 +81,26 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Continuous.shifted_tail
 #print axioms Continuous.diagonal_tail
 #print axioms Continuous.wave_card
+#print axioms Continuous.near_probability
+#print axioms Continuous.bias_round
+#print axioms Continuous.mesh_far_probability
+#print axioms Continuous.round_close
+#print axioms Continuous.snap
+#print axioms Continuous.target_gap
+#print axioms Continuous.mesh_comparator
+#print axioms Continuous.mesh_control
+#print axioms Continuous.representation
+#print axioms Continuous.mesh_loss
+#print axioms Continuous.exceptional_loss
+#print axioms Continuous.localize
+#print axioms Continuous.exc_sharp
+#print axioms Continuous.tracking
+#print axioms Continuous.mesh_regret
+#print axioms Continuous.pick_spec
+#print axioms Continuous.exists_selector
+#print axioms Continuous.noise_regret
+#print axioms Continuous.gap_regret
+#print axioms Continuous.agreement
 
 /-! Comparison of nested menus and the cost of integer reciprocal widths. -/
 #print axioms LineFormula.nested_menu_value
