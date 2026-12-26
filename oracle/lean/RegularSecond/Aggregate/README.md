@@ -125,3 +125,31 @@ dictionaries. Matching that rate in Lean remains open. The bound above
 does not establish the leading constant in the second-order gain.
 The Python implementations, banded solver, tail truncation and
 floating-point arithmetic are outside the formal claims.
+
+### Transfer to the second-order gain
+
+[Curvature](Curvature.lean) and [Transfer](Transfer.lean) reduce the leading
+constant to a score comparison. Write F for the minimum of the smooth risk,
+g(m) for its excess at m, k for the ceiling of the continuous minimizer,
+and γ for the hindsight scale. A [remainder](Remainder.lean) is nonnegative
+with expectation O(n^(−5/6)), hence o(γ). The condition `Tracks` asks that
+for each fixed η > 0 there is such a remainder Y with
+
+$$
+L_{\hat m} \le L_k + \eta [g(\hat m)+g(k)] + Y.
+$$
+
+The strengthened [loss bound](../Select/Far.lean) retains a positive
+fraction of g(m). Taking η sufficiently small and absorbing the winner's
+gap gives a nonnegative slack
+
+$$
+U = 2L_k - F + D\gamma + Z - L_{\hat m}
+$$
+
+with Z another remainder. Exact recovery and the lower bound on hindsight
+imply that U is at least (D+1−ε)γ with probability tending to one for each
+fixed ε > 0. Integrating that lower bound cancels the entire leading term
+in the upper bound on expected regret. No rate for recovery in probability
+is required. The resulting theorems `regret_of_tracks` and `gain_of_tracks`
+are conditional on `Tracks`.

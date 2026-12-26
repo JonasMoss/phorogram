@@ -1,7 +1,7 @@
 module
 
 public import RegularSecond.Aggregate.Distance
-public import RegularSecond.Aggregate.Regret
+public import RegularSecond.Aggregate.Transfer
 public import RegularSecond.LineSpline.Main
 
 /-! # Hindsight recovery by the empirical spline ensembles -/
