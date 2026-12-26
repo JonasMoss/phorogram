@@ -75,8 +75,9 @@ a random histogram actually realises that configuration.
 The [uniform noise rate](PENALISED-SCALE-LEAN.md) supplies the noise
 inequality of (1), including the adjacent-pair estimate. The [empirical penalty approximation](PENALISED-PENALTY-LEAN.md) supplies the other part of (1). The [selection theorem](PENALISED-SELECTION-LEAN.md) proves the upper branch
 under its margin assumption. The [risk floor](PENALISED-OPTIMAL-LEAN.md)
-also covers approach to one without a margin. For the lower
-branch one additionally needs a matching short-bin construction accurate to $o_P(|p-1|)$. A construction
+also covers approach to one without a margin. The [subcritical theorem](PENALISED-SUBCRITICAL-LEAN.md)
+covers fixed limiting ratios strictly between half and one. For a lower
+branch approaching one, the argument still needs a matching short-bin construction accurate to $o_P(|p-1|)$. A construction
 at every fixed relative error alone does not give this moving-price
 statement. Neither the exact critical window of the sample problem nor
 sparse widths such as $1/n$ are settled by this theorem.

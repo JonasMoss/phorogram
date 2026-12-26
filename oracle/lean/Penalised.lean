@@ -31,6 +31,7 @@ public import Penalised.FastLayout
 public import Penalised.FastEstimator
 public import Penalised.FastOptimal
 public import Penalised.FastSaturation
+public import Penalised.FastHalf
 public import Penalised.Loss
 public import Penalised.CommonCut
 public import Penalised.PeakGrid

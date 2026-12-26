@@ -14,7 +14,7 @@ local notation "Λ" => Fast.gap w
 local notation "scale" => countScale (Fast.gap w)
 local notation "err" => Bias.draftRate w
 
-private theorem move_price {n : ℕ} {X : Fin n → ℝ} {D P : Bins}
+theorem move_price {n : ℕ} {X : Fin n → ℝ} {D P : Bins}
     {d L a r e t q R : ℝ} (hd : 0 < d) (hl : 0 < L)
     (ht : t ∈ Icc (0:ℝ) R) (hr : r + |t-q| ≤ e)
     (hsc : Expansion f X γ a d L R r)
