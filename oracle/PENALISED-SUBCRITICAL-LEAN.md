@@ -41,8 +41,8 @@ when the probability of empty bins vanishes.
 The decomposition is informative. Projection bias contributes $s^2 C_γ$
 and fitted noise contributes $2 C_γ/s$. The factor exceeds three throughout
 the open interval since $s^2+2/s-3=(1-s)^2(s+2)/s$. As $q$ increases to
-one the factor tends to three. This is an iterated limit. It gives no
-loss formula at $q=1$ or for sequences tending to one from below.
+one the factor tends to three. The moving-price theorem below gives the same factor along
+sequences with a sufficient margin below one.
 
 ## Exact expectations
 
@@ -99,7 +99,73 @@ $1/2+4θ≤p_n≤2$. The following argument works throughout this band.
    limit to mean absolute convergence. No additional tail estimate for
    the search over short bins is needed.
 
-## How the short bins enter
+## Approaching the critical price from below
+
+[FastMoving](lean/Penalised/FastMoving.lean) now proves a joint limit.
+Keep the same model, near maximisers, smoothing and measurability assumptions.
+Take $p_n=1-b_n$ where $b_n>0$ eventually, $b_n→0$, and
+
+$$
+e_n=\sqrt{\frac{\log L_n}{L_n}}+\sqrt{\frac{\log n}{n w_n}}
+=o(b_n).
+$$
+
+Then the following limits hold for every fixed fitting and evaluation power.
+
+$$
+d_n^2 D_γ(f,H'_n)\xrightarrow{P}3C_γ,\qquad
+\mathbb E\left|d_n^2D_γ(f,H'_n)-3C_γ\right|→0,\qquad
+d_n^2\mathbb E D_γ(f,H'_n)→3C_γ.
+$$
+
+As above the probability statement uses outer probability and needs no
+measurability assumption. The Lean results are `Model.moving_limit`,
+`Model.moving_mean_abs` and `Model.expected_moving`. There is also a
+sample-only construction in `Model.estimator_moving`.
+
+For the opposite sign $p_n=1+b_n$ the [upper transition](PENALISED-POWER-MEAN-LEAN.md)
+gives $C_γ$. For example, at polynomial widths $K n^{-β}$ with
+$1/3<β<1$ take $b_n=L_n^{-1/3}$. Both prices have ratio tending to
+one, yet their limiting risks differ by a factor of three.
+
+### Why the moving limit works
+
+* [FastMovingWindow](lean/Penalised/FastMovingWindow.lean) tests widths
+  $L_n^2 w_n$ in the same windows as the fixed-price argument below.
+  This buys enough observations for the likelihood estimate with
+  $δ_n=c b_n$ for any fixed $c>0$. With failure probability at most
+  $5/L_n$, the fraction of missed windows is at most $δ_n$.
+* [FastMovingBase](lean/Penalised/FastMovingBase.lean) uses the deterministic
+  optimum at price one. [FastMovingMatch](lean/Penalised/FastMovingMatch.lean)
+  inserts short bins and achieves proxy cost at most
+  $3t/2-2b_nt+εb_n$ with high probability for every fixed $ε>0$,
+  where $t=2C_α$.
+* [FastMovingCost](lean/Penalised/FastMovingCost.lean) uses the existing
+  price-one convergence of long weighted count $U→t$. Write $Q$ for
+  total weighted count, $N$ for fitted noise and $B$ for scaled bias,
+  all at fitting power. The noise bounds give $x=Q-U-N≥-O(e_n)$ and
+  $y=Q/2-N≥-O(e_n)$. The objective satisfies the identity
+  $$
+  B-N+(1-b_n)Q=B+U-2b_n U+(1-2b_n)x+2b_n y.
+  $$
+  The deterministic lower bound $B+U≥3t/2-O(e_n)$ and the comparison
+  above force $x,y→0$ in probability. The error in $U→t$ is multiplied
+  by $b_n$, so no quantitative rate for that convergence is needed.
+  This makes the excess $(x+y)/2$ at the fixed price $3/4$ vanish,
+  allowing the existing transfer to all evaluation powers. The limiting
+  bias is $C_γ$ and the limiting noise is $2C_γ$.
+
+### The unresolved inner window
+
+For the polynomial widths above, the sufficient margin in absolute price
+units is $|λ_n-L_n|\gg\sqrt{L_n\log L_n}$, with the ratio diverging.
+The theorem leaves $λ_n=L_n$ and offsets of order $\log L_n$ open.
+A [local calculation](notes/critical-extremes.md) predicts a correction
+of $+(5/3)\log L_n$ for one insertion with fixed exterior endpoints.
+The [Brownian experiments](sim/critical/README.md) show strong grid
+effects. Neither establishes the global transition.
+
+## How the short bins enter at fixed limiting price
 
 1. In a window of length $1/(d_n L_n^7)$ test disjoint intervals of width
    $w_n$. For fixed $0<δ≤1/100$, [FastWitness](lean/Penalised/FastWitness.lean)
@@ -126,5 +192,6 @@ $1/2+4θ≤p_n≤2$. The following argument works throughout this band.
    the reverse divergence at the empirical heights on the relative-count event.
 
 Run `lake build Penalised`, then
-`lake env lean oracle/lean/PenalisedSubcriticalCheck.lean` and
-`lake env lean oracle/lean/PenalisedSubMeanCheck.lean`.
+`lake env lean oracle/lean/PenalisedSubcriticalCheck.lean`,
+`lake env lean oracle/lean/PenalisedSubMeanCheck.lean` and
+`lake env lean oracle/lean/PenalisedMovingCheck.lean`.
