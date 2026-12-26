@@ -53,30 +53,33 @@ theorem relative_sq (hf : Dens f g) (hn : 2 ≤ n) (ha : 0 < a) (hs : Slopes f a
 
 /-- Uniform over all real intervals, whether or not their endpoints
 are chosen from the sample. -/
-theorem Dense.relative (h : Dense w) (hf : Dens f g) (hs : Slopes f a A)
+theorem Dense.relative_poly (k : ℕ) (h : Dense w) (hf : Dens f g) (hs : Slopes f a A)
     (ha : 0 < a) (hA : 0 < A) :
     ∃ C B : ℝ, 0 < C ∧ 0 < B ∧ ∀ᶠ n in atTop,
-      (law (densLaw f) n).real {X | ¬ Relative f X (w n) (C*relativeRate w n)} ≤ B/n^2 := by
+      (law (densLaw f) n).real {X | ¬ Relative f X (w n) (C*relativeRate w n)} ≤ B/n^(k+2) := by
   have := hf.prob
   obtain ⟨B,hB,hb⟩ := long_bins
-  let P := 384*(4*A/a+2)+1
+  let T := 2*((k:ℝ)+3)
+  have ht : 6 ≤ T := by unfold T; linarith [Nat.cast_nonneg (α := ℝ) k]
+  have ht' : 0 < T := by linarith
+  let P := 64*T*(4*A/a+2)+1
   have hp : 0 < P := by unfold P; positivity
   have hb' : 0 < B := by linarith
   refine ⟨√(P/a),192*B*(4*A/a+1),by positivity,by positivity,?_⟩
-  filter_upwards [h.positive,h.dense.eventually (eventually_ge_atTop (12/a+1)),
+  filter_upwards [h.positive,h.dense.eventually (eventually_ge_atTop (2*T/a+1)),
     (tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually
       (eventually_ge_atTop 1),eventually_ge_atTop 2] with n hw hd hl hn
   change 1 ≤ log (n:ℝ) at hl
   have hn' : 0 < (n:ℝ) := by exact_mod_cast (by omega : 0 < n)
   have hl' : 0 < log (n:ℝ) := by linarith
   have hsize := (le_div_iff₀ hl').mp hd
-  have h0 : 0 < 12/a * log n := by positivity
+  have h0 : 0 < 2*T/a * log n := by positivity
   have hmass : 1 ≤ n*w n := by linarith
-  have hx : 6*log n ≤ n*a*w n/2 := by
+  have hx : T*log n ≤ n*a*w n/2 := by
     have he := mul_le_mul_of_nonneg_left hsize ha.le
     field_simp at he
     linarith [mul_pos ha hl']
-  obtain ⟨R,hr,hi,he,hall⟩ := hb hf hn hs ha hA hw (by linarith : 1 ≤ 6*log n) hx
+  obtain ⟨R,hr,hi,he,hall⟩ := hb hf hn hs ha hA hw (by nlinarith : 1 ≤ T*log n) hx
   have hmark := mul_meas_ge_le_integral_of_nonneg
     (show 0 ≤ᵐ[law (densLaw f) n] R from Eventually.of_forall hr) hi 1
   rw [one_mul] at hmark
@@ -92,7 +95,7 @@ theorem Dense.relative (h : Dense w) (hf : Dens f g) (hs : Slopes f a A)
     have hs' := hX {(l,r)} (by simpa using And.intro hl0 (And.intro hr1 hw')) (by simp)
     rw [Finset.sum_singleton] at hs'
     change max (score (densLaw f) (Ico l r) X ^ 2 -
-      (√(longPrice a A (6*log n)))^2) 0 ≤ R X at hs'
+      (√(longPrice a A (T*log n)))^2) 0 ≤ R X at hs'
     rw [sq_sqrt (by unfold longPrice; positivity)] at hs'
     have hu : score (densLaw f) (Ico l r) X ^ 2 ≤ P*log n := by
       unfold P
@@ -110,11 +113,18 @@ theorem Dense.relative (h : Dense w) (hf : Dens f g) (hs : Slopes f a A)
     refine (mul_le_mul_of_nonneg_left hv (sq_nonneg _)).trans ?_
     rw [relative_sq hf hn ha hs X hl0 hr1 hlr]
     exact hu.trans_eq (by field_simp)
-  · rw [show -(6*log (n:ℝ))/2 = -((3:ℕ)*log (n:ℝ)) by push_cast; ring,
+  · rw [show -(T*log (n:ℝ))/2 = -((↑(k+3):ℝ)*log (n:ℝ)) by unfold T; push_cast; ring,
       exp_neg,exp_natCast_mul,exp_log hn']
     have h1 : 192/w n ≤ 192*(n:ℝ) := (div_le_iff₀ hw).mpr (by linarith)
     refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq ?_
+    rw [show k+3 = k+2+1 by omega,pow_succ]
     field_simp
+
+theorem Dense.relative (h : Dense w) (hf : Dens f g) (hs : Slopes f a A)
+    (ha : 0 < a) (hA : 0 < A) :
+    ∃ C B : ℝ, 0 < C ∧ 0 < B ∧ ∀ᶠ n in atTop,
+      (law (densLaw f) n).real {X | ¬ Relative f X (w n) (C*relativeRate w n)} ≤ B/n^2 := by
+  simpa using h.relative_poly 0 hf hs ha hA
 
 theorem power_modulus (γ : ℝ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ t : ℝ, |t-1| ≤ 1/2 → |t^γ-1| ≤ K*|t-1| := by

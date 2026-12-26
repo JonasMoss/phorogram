@@ -28,6 +28,8 @@ both the loss attained by the histogram and the number of bins it uses.
 [Infinite expected forward KL](PENALISED-FAST-KL-LEAN.md) proves the obstruction for unsmoothed near fits at every fixed fitting power.
 [Uniform smoothing](PENALISED-SMOOTH-KL-LEAN.md) gives finite expected forward KL with the sharp constant at every fixed fitting power.
 
+[Sharp expected power risk](PENALISED-POWER-MEAN-LEAN.md) covers every fixed positive evaluation power on raw fast-width fits and every fixed nonnegative power after uniform smoothing with weight $1/n$.
+
 [Uniform score expansion](PENALISED-EXPANSION-LEAN.md) proves equation (2) including the centred term and junction bins.
 [Fitted-score comparison](PENALISED-SCORE-LEAN.md) bounds the Taylor and penalty errors and isolates the centred term.
 [Matching partitions](PENALISED-MATCH-LEAN.md) attain the power bias and long-bin count targets uniformly on compact positive ranges of $c$.

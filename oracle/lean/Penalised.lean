@@ -26,6 +26,7 @@ public import Penalised.FastTransfer
 public import Penalised.FastExpectation
 public import Penalised.FastKL
 public import Penalised.FastSmoothKL
+public import Penalised.FastPowerMean
 public import Penalised.FastLayout
 public import Penalised.Loss
 public import Penalised.CommonCut

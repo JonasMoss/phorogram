@@ -99,21 +99,21 @@ local notation "μ" => iidLaw (densLaw f)
 def MeasurableLoss (f : ℝ → ℝ) (E : Fit) :=
   ∀ᶠ n in atTop, AEStronglyMeasurable (fun X => histLoss f X (E n X)) (iidLaw (densLaw f) n)
 
-theorem mean_abs_of_envelope (hf : Dens f g) (hw : Dense w)
+theorem mean_abs_poly (k : ℕ) (hf : Dens f g) (hw : Dense w)
     {Y : ∀ n : ℕ, (Fin n → ℝ) → ℝ} {c J W B C : ℝ}
     (hm : ∀ᶠ n in atTop, AEStronglyMeasurable (Y n) (μ n))
     (hprob : ConvergesProb μ (fun n X => (δ n)^2*Y n X) c)
     (hJ : 0 < J) (hW : 0 < W) (hB : 0 < B) (_hC : 0 < C)
-    (hall : ∀ᶠ n in atTop, ∀ᵐ X ∂μ n, 0 ≤ Y n X ∧ Y n X ≤ J*n)
+    (hall : ∀ᶠ n in atTop, ∀ᵐ X ∂μ n, 0 ≤ Y n X ∧ Y n X ≤ J*(n:ℝ)^(k+1))
     (hbnd : ∀ᶠ n in atTop, ∃ (R : (Fin n → ℝ) → ℝ) (A : Set (Fin n → ℝ)),
       (∀ X, 0 ≤ R X) ∧ Integrable R (μ n) ∧ (∫ X, R X ∂μ n) ≤ C/Λ n ∧
-      (μ n).real A ≤ B/n^2 ∧ ∀ᵐ X ∂μ n, X ∉ A → (δ n)^2*Y n X ≤ W+R X) :
+      (μ n).real A ≤ B/n^(k+2) ∧ ∀ᵐ X ∂μ n, X ∉ A → (δ n)^2*Y n X ≤ W+R X) :
     (∀ᶠ n in atTop, Integrable (Y n) (μ n)) ∧
     Tendsto (fun n => ∫ X, |(δ n)^2*Y n X - c| ∂μ n) atTop (𝓝 0) := by
   have := hf.prob
   constructor
   · filter_upwards [hall,hm] with n hn hm'
-    apply (integrable_const (J*n)).mono' hm'
+    apply (integrable_const (J*(n:ℝ)^(k+1))).mono' hm'
     filter_upwards [hn] with X hx
     rw [Real.norm_of_nonneg hx.1]; exact hx.2
   apply tendsto_order.mpr
@@ -133,19 +133,35 @@ theorem mean_abs_of_envelope (hf : Dens f g) (hw : Dense w)
     with n hn hm' hbd hp' hr' ht' hl hd hn'
   obtain ⟨R,A,hR,hi,hmean,hA,hgood⟩ := hbd
   have hY : ∀ᵐ X ∂μ n, 0 ≤ (δ n)^2*Y n X ∧
-      (δ n)^2*Y n X ≤ (δ n)^2*(J*n) := by
+      (δ n)^2*Y n X ≤ (δ n)^2*(J*(n:ℝ)^(k+1)) := by
     filter_upwards [hn] with X hx
     exact ⟨mul_nonneg (sq_nonneg _) hx.1,
       mul_le_mul_of_nonneg_left hx.2 (sq_nonneg _)⟩
-  have hrare : (μ n).real A*((δ n)^2*(J*n)) ≤ B*J/δ n := by
-    refine (mul_le_mul_of_nonneg_right hA (by positivity : 0 ≤ (δ n)^2*(J*n))).trans ?_
+  have hrare : (μ n).real A*((δ n)^2*(J*(n:ℝ)^(k+1))) ≤ B*J/δ n := by
+    refine (mul_le_mul_of_nonneg_right hA (by positivity : 0 ≤ (δ n)^2*(J*(n:ℝ)^(k+1)))).trans ?_
     have hl' := zero_lt_one.trans_le hl
+    have ht0 : (0:ℝ) < n := by exact_mod_cast hn'
+    rw [show k+2 = k+1+1 by omega,pow_succ]
+    field_simp
     rw [scale_identity n hl']
     field_simp
     exact hl
   refine (mean_error (c := c) (hm'.const_mul _) hY hW (by positivity) hR hi hgood he).2.trans_lt ?_
   change (μ n).real {X | z/4 ≤ |(δ n)^2*Y n X-c|}*(W+|c|) < z/4 at hp'
   linarith only [hp',hr',ht',hmean,hrare]
+
+theorem mean_abs_of_envelope (hf : Dens f g) (hw : Dense w)
+    {Y : ∀ n : ℕ, (Fin n → ℝ) → ℝ} {c J W B C : ℝ}
+    (hm : ∀ᶠ n in atTop, AEStronglyMeasurable (Y n) (μ n))
+    (hprob : ConvergesProb μ (fun n X => (δ n)^2*Y n X) c)
+    (hJ : 0 < J) (hW : 0 < W) (hB : 0 < B) (_hC : 0 < C)
+    (hall : ∀ᶠ n in atTop, ∀ᵐ X ∂μ n, 0 ≤ Y n X ∧ Y n X ≤ J*n)
+    (hbnd : ∀ᶠ n in atTop, ∃ (R : (Fin n → ℝ) → ℝ) (A : Set (Fin n → ℝ)),
+      (∀ X, 0 ≤ R X) ∧ Integrable R (μ n) ∧ (∫ X, R X ∂μ n) ≤ C/Λ n ∧
+      (μ n).real A ≤ B/n^2 ∧ ∀ᵐ X ∂μ n, X ∉ A → (δ n)^2*Y n X ≤ W+R X) :
+    (∀ᶠ n in atTop, Integrable (Y n) (μ n)) ∧
+    Tendsto (fun n => ∫ X, |(δ n)^2*Y n X - c| ∂μ n) atTop (𝓝 0) := by
+  exact mean_abs_poly 0 hf hw hm hprob hJ hW hB _hC (by simpa using hall) (by simpa using hbnd)
 
 set_option maxHeartbeats 900000 in
 theorem Model.l2_mean_abs (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)

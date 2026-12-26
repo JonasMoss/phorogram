@@ -7,6 +7,8 @@
 [Sharp expected squared error](../PENALISED-EXPECTATION-LEAN.md) proves mean absolute convergence of the scaled loss for every fixed fitting power under measurable loss.
 [Uniform smoothing](../PENALISED-SMOOTH-KL-LEAN.md) gives finite expected forward KL with the sharp constant at every fixed fitting power.
 
+[Sharp expected power risk](../PENALISED-POWER-MEAN-LEAN.md) covers every fixed positive evaluation power on raw fast-width fits and every fixed nonnegative power after uniform smoothing with weight $1/n$.
+
 For widths comparable to the natural bin scale see [the fixed-width regime](fixed-relative-width.md).
 
 Research draft, unrefereed. This gives an explicit sufficient margin
