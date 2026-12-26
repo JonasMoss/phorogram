@@ -11,7 +11,9 @@ the following applications.
 
 The [endpoint square proof](notes/scan-squares.md) gives the sharp one-sided
 square limit and a negligible probability of simultaneous separated
-exceedances on a fixed window. The full compact sum remains to be checked.
+exceedances on a fixed window. [FastScanCompact](lean/Penalised/FastScanCompact.lean)
+assembles these into the sharp one-sided and two-sided rectangle limits
+and the rare scan limit with a fixed deterministic offset.
 
 * [FastScanCover](lean/Penalised/FastScanCover.lean) treats a one-sided
   scan on a length-three window with minimum length one. The endpoint
@@ -39,23 +41,23 @@ exceedances on a fixed window. The full compact sum remains to be checked.
   reduction and constructs separated start blocks of length $M^2$
   with gaps $M$. The discarded events are covered by one long-duration
   scan, one terminal window and a length-$2M$ scan for each gap.
-* `wiener_growing` instantiates [FastScanBlocks](lean/Penalised/FastScanBlocks.lean)
+* `ScanCompact.growing_window` instantiates [FastScanBlocks](lean/Penalised/FastScanBlocks.lean)
   for those Wiener events. With $J>0$, $L,x\to\infty$, $x=o(L)$,
   $v=L+(5/3)\log L+x+y$ and fixed $y$, scan with threshold $\sqrt v$,
   minimum length one and horizon $J/(L\,\mathrm{width}(L))$.
   The limit of the exceedance probability divided by $e^{-x/2}$ is
-  $J e^{-y/2}/(2\sqrt{2\pi})$ **assuming the compact limit**.
+  $J e^{-y/2}/(2\sqrt{2\pi})$.
   Specifically, for each fixed $M>1$, starts in $[0,M^2]$ and durations
   in $[1,M]$, divide the two-sided exceedance probability by
-  $v^{3/2}e^{-v/2}$. The required limit is
-  $M^2(1-1/M)/(2\sqrt{2\pi})$. No additional pack hypotheses remain.
+  $v^{3/2}e^{-v/2}$. Theorem `compact_scan` gives the limit
+  $M^2(1-1/M)/(2\sqrt{2\pi})$. The proof requires no compact-limit or pack hypothesis.
 * [FastScanCovariance](lean/Penalised/FastScanCovariance.lean) proves the
-  local expansion needed for that compact problem. For overlapping intervals
+  local expansion for that compact problem. For overlapping intervals
   of lengths at least $m>0$, first length $d$ and total absolute endpoint
   displacement $D$, the error in approximating $1-\mathrm{cov}$ by
   $D/(2d)$ is at most $D^2/m^2$. For lengths at most $M$ the global
-  lower bound is $\min(1,D/(4M))$. The sharp extreme-value argument
-  and the varying-offset extension remain open.
+  lower bound is $\min(1,D/(4M))$. The proof uses the global bound.
+  The varying-offset extension remains open.
 
 ## Resampling and empirical costs
 
