@@ -10,6 +10,7 @@ public import Penalised.FastModulus
 public import Penalised.FastShort
 public import Penalised.FastLong
 public import Penalised.FastTouch
+public import Penalised.FastGroup
 public import Penalised.Loss
 public import Penalised.CommonCut
 public import Penalised.PeakGrid
