@@ -44,6 +44,11 @@ public import Penalised.FastLongResponse
 public import Penalised.FastResponseSecant
 public import Penalised.FastResponseProfile
 public import Penalised.FastBridgeScore
+public import Penalised.FastPriceLocalisation
+public import Penalised.FastOffsetLimit
+public import Penalised.FastRiskTransfer
+public import Penalised.FastPhasePrediction
+public import Penalised.FastPrunedScore
 public import Penalised.FastOptimum
 public import Penalised.Loss
 public import Penalised.CommonCut

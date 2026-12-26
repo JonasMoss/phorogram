@@ -19,6 +19,12 @@ comparison](../lean/Penalised/FastInterlace.lean) gives the
 combinatorial part of the count discrepancy. The stochastic
 estimates below have not been checked in Lean.
 
+[Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
+bound label disagreement under the conditional concentration
+and comb gain hypotheses. [Predictable pruning](../lean/Penalised/FastPrunedScore.lean)
+gives the second-moment identity and a deterministic selected-cell
+bound. See the [audit](../reviews/price-brownian.md) for their scope.
+
 ## The finite experiment
 
 Take $p\to\infty$, $k=\lceil p^{1/3}\rceil$, $m=k\lceil p^8/k\rceil$,
@@ -145,9 +151,10 @@ the two paths unless their conditional means are within $2D$.
 To bound this probability take a nonnegative piecewise linear
 comb on the coarse grid, zero off the segment. On grid points
 of phase within $2b$ of the first label it takes value one,
-falling linearly to zero by distance $4b$. Taper at the two
-segment ends over length one, vanishing also on the first and
-last intersected coarse cells. Interpolate on the coarse mesh.
+falling linearly to zero by distance $4b$. Set the first and
+last intersected coarse cells to zero. Starting at their inner
+ends, multiply the plateau by a taper increasing from zero
+to one over one unit inward at either end. Interpolate on the coarse mesh.
 It is one at every admissible first-class cut more than two units
 from the ends and zero at all second-class cuts. Its derivative
 has $L^2$ norm at most $C\sqrt{r/b}$, by the support length and
@@ -155,8 +162,8 @@ slope bounds. Translate $W$ **down** along this comb normalised
 to unit derivative norm. This varies one standard Gaussian
 coordinate in the revealed space and leaves all bridges fixed.
 
-For every unit increase of this coordinate the first score gains
-at least $c\tau\sqrt{rb}$, uniformly over all choices and all
+For every increase $t>0$ of this coordinate the first score gains
+at least $ct\tau\sqrt{rb}$, uniformly over all choices and all
 bridges, and the other score is fixed. The same lower slope holds
 for the difference of conditional means. By the bounded Gaussian
 density the near-tie probability is $O(D/(\tau\sqrt{rb}))$.

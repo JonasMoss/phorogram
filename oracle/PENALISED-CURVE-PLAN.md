@@ -41,9 +41,8 @@ The Lean target `lake build Penalised` includes these results.
   of the scalar profile, including the $11/3$ price coefficient.
 
 The Brownian shifts, conditional scans, empirical geometry and
-phase retention still need Lean instantiations. The main open mathematical
-estimate is condition 2 of the [argmin theorem](notes/critical-optimum.md),
-the long-bin risk increment at relative precision $1/L$.
+phase retention still need Lean instantiations. The [chain audit](reviews/price-chain.md) lists the remaining
+dependencies of the [argmin theorem](notes/critical-optimum.md).
 
 ## Long-bin increment
 

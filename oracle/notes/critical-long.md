@@ -246,9 +246,10 @@ $s/(L^{2/3}l)\to+\infty$, (2) gives
 $$
  L[H_n(P+s)-H_n(P)] = bs+o(s)
 $$
-by the mean value theorem. For the other offsets in condition 2
-of the [argmin theorem](critical-optimum.md), (1) gives the
-following **equivalent** target, with $J=N-D$:
+by the mean value theorem. For general offsets (1) gives the following
+equivalent target for an increment with linear-scale remainder,
+with $J=N-D$. This is stronger than the long estimate in the
+[revised argmin theorem](critical-optimum.md) for negative diverging offsets.
 $$
  L[J(P)-J(P+s)]=bs+o(1+|s|).
 $$
