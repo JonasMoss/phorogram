@@ -304,10 +304,10 @@ Put $e=0$. If two partitions with knots in $\tilde S$ agree outside $[A,A']$, th
 
 The other side is the same. From now on everything happens in $[-41,41]\subset[-\Lambda,\Lambda]$. Let $\Gamma$ be the cost of $\pi$ from $A$ to $A'$.
 
-*An upper bound for $\Gamma$.* Let $\lambda_0=10^{-3}$. Use this partition. It has the knot $t_+$. On the left, if $x<\lambda_0+\mu$, it has the bin $[A,t_+]$. Otherwise it has the bin $[a_-,t_+]$ and bins with lengths in $[\lambda_0,3\lambda_0]$ between $A$ and $a_-$. The same on the right. The two bins at $t_+$ cost at most $2\bigl(\frac{(1+\lambda_0)^3}{12}+\theta^2\bigr)$ plus something small. The short bins are flat by condition 3. They cost at most $80\bigl(\frac{9\lambda_0^2}6+\frac{4\zeta^2}{\lambda_0^2}\bigr)$ plus something small. In total
+*An upper bound for $\Gamma$.* Let $\lambda_0=10^{-3}$. Use this partition. It has the knot $t_+$. On the left, if $x<\lambda_0+\mu$, it has the bin $[A,t_+]$. Otherwise it has the bin $[a_-,t_+]$ and bins with lengths in $[\lambda_0,3\lambda_0]$ between $A$ and $a_-$. The same on the right. The two bins at $t_+$ cost at most $2\bigl(\frac{(1+\lambda_0)^3}{12}+(\theta+\zeta)^2\bigr)$ plus something small. The short bins are flat by condition 3. They cost at most $80\bigl(\frac{9\lambda_0^2}6+\frac{4\zeta^2}{\lambda_0^2}\bigr)$ plus something small. In total
 $$\Gamma\le0.2490 .\tag{5.1}$$
 
-**(b) No knot of $\pi$ has $\varsigma<|t|<1-\varsigma$.** Its height is at least $5$. By the inequality of Cauchy and Schwarz the squares from $A$ to the knot are at least $\frac{25}{1+x}$. The first bin is at least $x-\mu$ long. So $\Gamma\ge\frac{((x-\mu)^+)^3}{12}+\frac{25}{1+x}-K\epsilon>1$.
+**(b) No knot of $\pi$ has $\varsigma<|t|<1-\varsigma$.** Its height is at least $5$. The distance from $A$ is at most $2+x\le42$, including for positive $t$, and $w(A)<0$. Cauchy–Schwarz gives squared increment cost at least $25/(2+x)\ge25/42>0.2490$, contradicting (5.1).
 
 **(c) $\pi$ has a knot with $|t|\le\varsigma$.** If not, a bin covers $[-1+\varsigma,1-\varsigma]$ and costs at least $\frac{8(1-\varsigma)^3}{12}-K\epsilon>0.66$.
 

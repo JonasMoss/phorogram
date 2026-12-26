@@ -8,4 +8,4 @@ low=np.minimum(c1,c2)+sq
 hi=np.maximum(x-mu,0)**3/12+(1-2*vr)**3/12+(.15-et)**2/(x+vr)
 print("U",U); print("least Gamma_-",low.min(),"so Gamma_- <=",U-low.min()); print("neighbour above -0.05:",hi.min())
 print("largest x allowed",x[low<=U-low.min()].max())
-print("(b)",(np.maximum(x-mu,0)**3/12+25/(1+x)).min()," (c)",8*(1-vr)**3/12)
+print("(b)",(25/(2+x)).min()," (c)",8*(1-vr)**3/12)
