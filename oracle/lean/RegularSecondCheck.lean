@@ -152,3 +152,13 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Mesh.deterministic
 #print axioms Mesh.cost_value
 #print axioms Mesh.hindsight
+
+/-! One compactly supported density separates the integer menu both ways. -/
+#print axioms Split.waves
+#print axioms Split.lens
+#print axioms Split.Geometry.both
+#print axioms Split.step
+#print axioms Split.compact_limit
+#print axioms Split.alternating
+#print axioms Split.joint
+#print axioms Split.separation
