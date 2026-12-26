@@ -108,7 +108,7 @@ private theorem increment_law {X : Path → Short} (mx : Measurable X)
       hb.covariance_eval,hb.covariance_eval,hb.covariance_eval,hb.covariance_eval,min_self]
     exact (hc s t).trans (hb.covariance_eval (g s) (g t)).symm
 
-theorem backwards_law (t : ℝ) (ht : 5 ≤ t) :
+theorem backwards_law_of_one_le (t : ℝ) (ht : 1 ≤ t) :
     wiener.map (backwards t) = wiener.map short := by
   refine increment_law (backwards_measurable t) ⟨t,by linarith⟩
     (fun s => ⟨t - s.val,by linarith [s.2.2]⟩) (fun _ _ => rfl) ?_
@@ -118,6 +118,10 @@ theorem backwards_law (t : ℝ) (ht : 5 ≤ t) :
   rcases le_total x.val y.val with h|h
   · rw [min_eq_left h,min_eq_right (by linarith : t-y.val ≤ t-x.val)]; ring
   · rw [min_eq_right h,min_eq_left (by linarith : t-x.val ≤ t-y.val)]; ring
+
+theorem backwards_law (t : ℝ) (ht : 5 ≤ t) :
+    wiener.map (backwards t) = wiener.map short :=
+  backwards_law_of_one_le t (by linarith)
 
 theorem forwards_law (t : ℝ) (ht : 5 ≤ t) :
     wiener.map (forwards t) = wiener.map short := by

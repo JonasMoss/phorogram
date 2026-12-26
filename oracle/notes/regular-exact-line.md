@@ -1,6 +1,6 @@
 # The hindsight grid can be found exactly, on $[0,1]$, $[0,\infty)$ and $\mathbb R$
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. In Lean are Theorem 1 ([gap_line](../lean/RegularSecond/LineGap/Main.lean), see the end of section 3), Theorem 2 ([exact_choice_line](../lean/RegularSecond/LineSpline/Main.lean), with $f'\in L^1$ or (T$_{1/2}$) for the plain rule, see the end of section 5) and the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). It extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
+Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. In Lean are Theorem 1 ([gap_line](../lean/RegularSecond/LineGap/Main.lean), see the end of section 3), Theorem 2 ([exact_choice_line](../lean/RegularSecond/LineSpline/Main.lean), with $f'\in L^1$ or (T$_{1/2}$) for the plain rule, see the end of section 5) and the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). [Proposition 5](../lean/RegularSecond/Sharp/Lists.lean) is verified for deterministic polynomial lists in both smoothness classes. This note extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
 
 ## 0. Setting and results
 
@@ -258,7 +258,7 @@ where the bar is the mean over the bin. So stage $j$ makes $\frac1n\int f\tau_m$
 
 ## 8. What is cited, what is fragile
 
-*Cited.* KMT for $N$ observations in a compact interval. The chaos tail (Hanson-Wright), Bernstein, Giné-Latała-Zinn (in Q2 and 4.2). From the notes: Q1 to Q4, Q6, Q7, Q9, E1 (change of variables), E2.1, E3.1, E3.2, E4.1, (14), section 9 ($\|v\|\le C\omega(\delta)$, $\|v-v_G\|\le Ch^{1/2}$). None of the line note is in Lean except the tail thresholds.
+*Cited.* KMT for $N$ observations in a compact interval. The chaos tail (Hanson-Wright), Bernstein, Giné-Latała-Zinn (in Q2 and 4.2). From the notes: Q1 to Q4, Q6, Q7, Q9, E1 (change of variables), E2.1, E3.1, E3.2, E4.1, (14), section 9 ($\|v\|\le C\omega(\delta)$, $\|v-v_G\|\le Ch^{1/2}$). See the [formal results](regular-second-order-lean.md) for the coverage of the line arguments.
 
 *Fragile.*
 - 6.1 rests on the shells of Q3, which have been refereed by AI only. It is the only place where the exponent $\frac12-\frac{2\theta}3$ comes from.

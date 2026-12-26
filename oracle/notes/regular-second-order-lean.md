@@ -69,9 +69,10 @@ Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as defini
 | `FormulaUnit` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ for every nonuniform $f\in H^1[0,1]$, also in $L^1$ | [`Formula`](../lean/RegularSecond/Formula/Main.lean) | **proved**: `formula_unit` |
 | `LimitPointsUnit` | $\limsup\le2/\sqrt3$, and one $f$ whose limit points are $[0,2/\sqrt3]$ | [`Values`](../lean/RegularSecond/Values/Main.lean) | **proved**: `limit_points_unit` |
 | `GapUnit` | best and second best loss are not closer than $\epsilon\sqrt{m_0}/(n\sqrt{\log n})$ except with probability $C\epsilon$, in $H^1$ | [`Gap`](../lean/RegularSecond/Gap/Interface.lean) | **proved**: `gap_unit` |
+| Proposition D | a realized share below one rules out exact recovery, including for fixed-lag scores | [`Share`](../lean/RegularSecond/Noise/Share.lean) | **proved** by `exact_failure_of_share_lt_one`, `exact_failure_lag`, `exact_failure_bcv` and `exact_failure_ls_leading` |
 | `ExactChoiceUnit` | under (S) the spline rule finds the hindsight choice with probability tending to $1$ | [`Spline`](../lean/RegularSecond/Spline/Main.lean) | **proved**: `exact_choice_unit` |
 
-**Not covered.** From [regular-formula.md](regular-formula.md): the constant $\sqrt{\frac23(3-s)}$ in $H^s$ and the example with ratio tending to $0$. From [regular-exact.md](regular-exact.md): the rates $n^{-1/7}$ and $n^{-c}$, Theorem C, Proposition D and Theorem E.
+**Not covered.** From [regular-formula.md](regular-formula.md): the constant $\sqrt{\frac23(3-s)}$ in $H^s$ and the example with ratio tending to $0$. From [regular-exact.md](regular-exact.md): the rates $n^{-1/7}$ and $n^{-c}$, Theorems C and E.
 
 ## Done: the line and the half-line
 
@@ -83,9 +84,11 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 | `HindsightLine` | under (S) the ratio tends to $1$, with $T_{1/4}$ for continuous grids and no tail condition for anchored integers | [`LineFormula`](../lean/RegularSecond/LineFormula/Hindsight.lean) | **proved**: `hindsight_line` |
 | `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ under $T_{1/4}$ for continuous grids and without a tail condition for anchored integers. Some densities fill the interval for continuous grids | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | **proved**: `limit_points_line` |
 | `GapLine` | near ties are neighbours, no tail condition | [`LineGap`](../lean/RegularSecond/LineGap/Main.lean) | **proved**: `gap_line` |
+| Theorem 4(a,b) | nested menu bound and comparison of integer and continuous hindsight under (S) and $T_{1/4}$ | [`Menus`](../lean/RegularSecond/LineFormula/Menus.lean) | **proved** by `nested_menu_value`, `menu_comparison` and `integer_menu_hindsight` |
+| Proposition 5 | heavy-tail examples defeat every deterministic polynomial list of grids | [`Lists`](../lean/RegularSecond/Sharp/Lists.lean) | **proved** by `polynomial_lists_half` and `polynomial_lists` |
 | `ExactChoiceLine` | under (S) the spline rule finds hindsight over all positive integers with an edge at zero. The plain score also assumes $f'\in L^1$ or $T_{1/2}$. The off-diagonal score needs neither | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
 
-**Not covered.** From [regular-formula-line.md](regular-formula-line.md): Proposition 2 (no tail condition) and Theorem 4 (menus against all grids). From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Propositions 3 and 5, and Theorem 4 (the rule over all grids).
+**Not covered.** From [regular-formula-line.md](regular-formula-line.md): Proposition 2 (no tail condition) and Theorem 4(c,d). For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$. From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Proposition 3, and Theorem 4 (the rule over all grids).
 
 ## Also open
 

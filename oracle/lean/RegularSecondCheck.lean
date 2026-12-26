@@ -24,6 +24,11 @@ example : RankingUnit := ranking_unit
 #print axioms ranking_unit
 #print axioms share_le
 #print axioms bestWeights_share
+#print axioms exact_failure_of_share_lt_one
+#print axioms LagRule.share_lt_one
+#print axioms exact_failure_lag
+#print axioms exact_failure_bcv
+#print axioms exact_failure_ls_leading
 
 /-! All of H¹[0,1], against `GoalsFormula`. -/
 example : GapUnit := gap_unit
@@ -49,6 +54,14 @@ example : LimitPointsLine := limit_points_line
 #print axioms limit_points_line
 example : ExactChoiceLine := exact_choice_line
 #print axioms exact_choice_line
+
+/-! Comparison of nested menus and the cost of integer reciprocal widths. -/
+#print axioms LineFormula.nested_menu_value
+#print axioms LineFormula.menu_comparison_of_formula
+#print axioms LineFormula.menu_comparison
+#print axioms LineFormula.integer_menu_cost
+#print axioms LineFormula.menu_value_one
+#print axioms LineFormula.integer_menu_hindsight
 
 /-! The empirical selectors and both joint phase benchmarks. -/
 #print axioms Aggregate.exact_empirical_unit
@@ -84,3 +97,11 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Aggregate.Phases.attainment_rate
 #print axioms Aggregate.Phases.window_attainment_rate
 #print axioms Aggregate.Phases.pilotTail_local
+
+/-! Limits of deterministic polynomial lists against continuous hindsight. -/
+#print axioms LineH1.grid_deviation
+#print axioms LineH1.list_tail
+#print axioms list_mean
+#print axioms list_regret_of_gain
+#print axioms polynomial_lists_half
+#print axioms polynomial_lists
