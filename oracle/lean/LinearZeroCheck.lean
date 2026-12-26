@@ -8,7 +8,7 @@ open LinearZero
 #check (ramp_unique : RampUnique)
 #print axioms ramp_unique
 
-/-! Finite samples, including exceptional ties. The last group uses the
+/-! Finite samples, including exceptional ties. The graph lemmas here use the
 explicit local model assumptions in `Cone.Graph.Layout`. -/
 
 #print axioms FreeCuts.closed_reachWith
@@ -28,3 +28,53 @@ explicit local model assumptions in `Cone.Graph.Layout`. -/
 #print axioms Cone.Graph.min_le_iff
 #print axioms Cone.Graph.le_max_iff
 #print axioms Cone.Graph.outer_iff
+
+/-! The network and the rational generator, with the layout constructed
+from the sample itself. -/
+
+#print axioms Scan.floor_div_sqrt
+#print axioms Scan.passes_finite
+#print axioms Scan.Q.records_real
+#print axioms Scan.Q.edges_real
+#print axioms Scan.Q.toEdge_bijective
+#print axioms Scan.Q.generated
+#print axioms Cone.Graph.Run.valid_iff_mid
+#print axioms Cone.Graph.Run.pack_exact
+#print axioms Cone.Graph.Run.unpack_exact
+#print axioms Cone.Graph.Table.edge_bound
+#print axioms Cone.Graph.Table.edge_rational
+#print axioms Cone.Graph.Table.reduction
+#print axioms Cone.Graph.Table.closed_tests
+#print axioms Cone.Graph.Table.value_le_iff
+#print axioms Cone.Graph.Table.value_gt_iff
+#print axioms Cone.Graph.Table.certified_iff
+
+/-! Approximation and the block scan. -/
+
+#print axioms Approx.certified
+#print axioms Approx.rational_witness
+#print axioms Approx.Run.budget
+#print axioms Approx.Data.certified
+#print axioms Approx.Data.free
+#print axioms Batch.block
+
+/-! Probability, transport and adaptive tests. The final two theorems
+have the explicit deterministic hypothesis GapIntegral.Separation. -/
+
+#print axioms GapMove.transport
+#print axioms GapMove.lipschitz
+#print axioms GapMove.quadratic
+#print axioms GapMove.curvature
+#print axioms GapIntegral.product_probability
+#print axioms GapIntegral.ramp_test_probability
+#print axioms GapIntegral.rejection_probability
+#print axioms GapIntegral.ae_eventually_pass
+#print axioms GapIntegral.expected_additional_cost
+#print axioms GapIntegral.Candidate.splice
+#print axioms GapIntegral.candidate_of_fixed
+#print axioms GapIntegral.marked_common
+#print axioms GapIntegral.pass_edges
+#print axioms GapIntegral.separated_probability
+#print axioms GapIntegral.robust_count
+#print axioms GapIntegral.gap_probability
+#print axioms GapIntegral.exact_of_pass
