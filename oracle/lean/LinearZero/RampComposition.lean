@@ -86,9 +86,4 @@ theorem prefix_zero (h : IsPartition X (u ++ p :: v)) (hp : p.2 = 0) :
     rw [composition_join,ih h (by omega)]
     simp [composition,increments,hp]
 
-theorem prefix_step (u : List Knot) (lt : p.2 < q.2) :
-    composition (u ++ [p,q]) = composition (u ++ [p]) ++ [q.2-p.2] := by
-  rw [composition_join]
-  simp [composition,increments,lt]
-
 end LinearZero.GapIntegral
