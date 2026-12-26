@@ -1,5 +1,7 @@
 # Pseudo-regular histogram experiments
 
+**For a data-driven fit on a known bounded interval**, see the [practical estimator](practical/README.md) with automatic grid, pilot and run selection.
+
 See [the run theorem](../../notes/regular-runs.md) and [critical budgets](../../notes/pseudo-regular.md). Python 3 and NumPy suffice. From this directory run
 
     python3 brownian.py > brownian.dat
