@@ -68,6 +68,7 @@ structure Layout (X : Fin n → ℝ) where
       Segment X (u ++ [mark (G.right e)]) ∧ bins (u ++ [mark (G.right e)]) = G.count e ∧
       loss ramp n (u ++ [mark (G.right e)]) ≤ (G.model e).cost x
   pack : ∀ (a b : Knot) (m : List Knot),
+    (a.2 = 0 ∨ a ∈ Scan.ends X) →
     (b, (m ++ [a]).map Prod.snd) ∈ Scan.records X →
     (b :: (m ++ [a])).IsChain (fun y x => x.2 < y.2) →
     Segment X (a :: (m.reverse ++ [b])) →
@@ -117,13 +118,20 @@ private theorem roll (L : G.Layout X) (hw : G.Costs w)
     obtain ⟨e,c⟩ := empty_prefix hs h
     rw [L.zero a h,e,c]
     exact ⟨0,Route.start,by simp [number,dot],by simp [dot]⟩
-  | @link a y m u entry inc _ ih =>
+  | @link a y m u entry inc rest ih =>
     simp only [List.head?_cons,Option.some.injEq] at hb
     subst b
     simp only [List.reverse_cons,List.reverse_append,List.append_assoc,List.singleton_append] at hs ⊢
     obtain ⟨left,right⟩ := segment_join.mp hs
     obtain ⟨r,hr,hc,hl⟩ := ih (by simpa using left) a rfl
-    obtain ⟨e,x,es,ed,hx,count,le⟩ := L.pack a y m entry inc right
+    have boundary : a.2 = 0 ∨ a ∈ Scan.ends X := by
+      cases rest with
+      | start hz => exact Or.inl hz
+      | link prev _ _ =>
+        obtain ⟨z,hz,eq⟩ := Finset.mem_image.mp prev
+        have ea : z.1 = a := congrArg Prod.fst eq
+        exact Or.inr (ea ▸ (Finset.mem_product.mp hz).1)
+    obtain ⟨e,x,es,ed,hx,count,le⟩ := L.pack a y m boundary entry inc right
     obtain ⟨_,_,_,hm⟩ := hw e
     rw [← es] at hr
     rw [← ed,List.cons_append,bins_append,loss_append]
