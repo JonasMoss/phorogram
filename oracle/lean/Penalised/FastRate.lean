@@ -84,7 +84,7 @@ theorem threshold_bound {w L d v : ℝ} (ha : 0 < a) (hA : 0 < A)
   linarith only [hd,hb,rounding_rate ha hA hl1 hv hx,
     mul_le_mul_of_nonneg_left hl (sqrt_nonneg (2*A/a))]
 
-private theorem Dense.gap_le (h : Dense w) :
+theorem Dense.gap_le (h : Dense w) :
     ∀ᶠ n in atTop, gap w n ≤ 2*log n := by
   filter_upwards [h.positive, h.dense.eventually (eventually_ge_atTop 1),
     (Real.tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually

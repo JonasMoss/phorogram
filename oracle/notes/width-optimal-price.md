@@ -201,7 +201,7 @@ No comparison of $\log\log n$ to $\Lambda$ is needed.
 
 ### 3. Deterministic bias and matching constructions
 
-The [finite Lean bound](../PENALISED-BIAS-LEAN.md) proves a conditional version of (3) by splitting at deterministic cuts. The profile approximation remains to be formalized.
+The [uniform Lean lower bound](../PENALISED-PROFILE-LEAN.md) proves (3) under explicit factor regularity and count and bias caps by splitting at deterministic cuts.
 
 For bounded $B,U,S$ the following sharper bound holds:
 $$

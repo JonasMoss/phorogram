@@ -55,14 +55,11 @@ the second condition from $|f'|\ge |s|$ on the open interval.
 `square_certificate` specializes the result to `SharpRisk.bias` with
 $\alpha=1$, $k=1$, using derivative bounds directly.
 
-## Remaining step for (3)
+## Application to (3)
 
-With $u=1/(d\Lambda^6)$, $N=O(d)$ and $J/d=o(e_n)$, the geometric
-errors are $o(e_n)$. For fixed positive target mass and bounded bias,
-`count_floor` then supplies a positive lower bound on $U$ once a profile
-approximates that mass. Constructing profiles for the power divergences
-with $\varepsilon=o(e_n)$, proving these asymptotics in Lean and
-constructing matching partitions remain open.
+The [uniform power bound](PENALISED-PROFILE-LEAN.md) constructs the
+profiles and proves the little-o error under explicit factor regularity
+and count and bias caps. Matching partitions remain open.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedBiasCheck.lean` from the repository root.
