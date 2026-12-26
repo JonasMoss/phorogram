@@ -1,12 +1,12 @@
-"""By an AI agent. The posterior mean of practical-first-estimate.md computed a second time, directly from the definition: every tree is listed, integrals by the midpoint rule with many points."""
+"""By an AI agent. The mixture of practical-first-estimate.md computed a second time, directly from the definition: every tree is listed, integrals by the midpoint rule with many points. Weights over all trees, and the best tree."""
 import math,random,subprocess,sys
 import numpy as np
 from itertools import product
 AL=.9
 def prior_nodes(tau,m=20001):
     e=np.linspace(-1,1,m+1);G=lambda x:np.sign(x)*(1-1/(1+np.log1p(np.abs(x)/tau)));c=G(e);w=np.diff(c)/(c[-1]-c[0]);return (e[1:]+e[:-1])/2,w
-def run(cnt,J,off):
-    n=sum(cnt);M=1<<J;L=J+1
+def run(cnt,J,off,ps,weights):
+    n=sum(cnt)+ps;cnt=[x+ps/len(cnt) for x in cnt];M=1<<J;L=J+1
     def eff(l,i):w=1<<(L-l);return max(i*w,off),min((i+1)*w,off+M)
     c=lambda a,b:sum(cnt[a-off:b-off]) if b>a else 0
     # returns list over trees of (weight, mean mass profile on the cells relative to mass one on the node)
@@ -38,11 +38,15 @@ def run(cnt,J,off):
         m/=z
         for (x,P),(y,Q) in product(trees(l+1,2*i),trees(l+1,2*i+1)):out.append((.5*z*x*y,np.concatenate([m*P,(1-m)*Q])))
         return out
-    T=trees(0,0);W=sum(x for x,_ in T);return sum(x*P for x,P in T)/W*M,len(T)
-random.seed(3)
-for J,S in((3,1),(3,3)):
+    T=trees(0,0)
+    if not weights:T=[max(T,key=lambda z:z[0])]
+    W=sum(x for x,_ in T);return sum(x*P for x,P in T)/W*M,len(T)
+random.seed(3);worst=0
+for J,S,ps in((3,1,0),(3,3,0),(3,3,4.5),(3,5,.7)):
     M=1<<J;cnt=[random.choice([0,1,2,5,9]) for _ in range(M)];cnt[5]=30
-    r=np.zeros(M)
-    for s in range(S):q,N=run(cnt,J,int((s*.6180339887498949)%1*M));r+=q/S
-    o=np.array([float(x) for x in subprocess.run([sys.argv[1],str(J),str(S)],input=' '.join(map(str,cnt)),capture_output=True,text=True).stdout.split()])
-    print('J',J,'shifts',S,'trees',N,'counts',cnt);print('list of trees',r.round(3));print('recursion    ',o.round(3))
+    for weights in(1,0):
+        r=np.zeros(M)
+        for s in range(S):q,N=run(cnt,J,int((s*.6180339887498949)%1*M),ps,weights);r+=q/S
+        o=np.array([float(x) for x in subprocess.run([sys.argv[1],str(J),str(S),str(ps),str(weights)],input=' '.join(map(str,cnt)),capture_output=True,text=True).stdout.split()])
+        print('cells',M,'shifts',S,'pseudo-counts',ps,'mean over trees' if weights else 'best tree','counts',cnt);print('  list of trees',r.round(4));print('  recursion    ',o.round(4));worst=max(worst,abs(o/r-1).max())
+print('largest relative difference %.4f'%worst)
