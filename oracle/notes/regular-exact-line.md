@@ -1,6 +1,6 @@
 # The hindsight grid can be found exactly, on $[0,1]$, $[0,\infty)$ and $\mathbb R$
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Nothing is in Lean except the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). It extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
+Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. In Lean are Theorem 1 ([gap_line](../lean/RegularSecond/LineGap/Main.lean), see the end of section 3) and the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). It extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
 
 ## 0. Setting and results
 
@@ -124,6 +124,12 @@ $$\sup_{G\in\mathcal G_n,\,i(G)=i}(-L(G))=\nu_i-\frac N{n^2h}\sum\beta_B^2+O\Big
 So up to constants and this error it is $\sigma X_i$ with $X_i$ as in Lemma 1, given $\mathcal F$. Let $G,G'$ be as in the theorem. Then $i(G),i(G')$ have values within $\frac\eta{\sqrt{\log n}}s_n+C\frac{\log^{3/2}n}n$ of the maximum, and one of them has $d\ge\frac\epsilon2-n^{-2}$ from the index at which the maximum is attained. For $\zeta$ small it lies in a square that is not close. Lemma 1 with $\eta$ replaced by $C(\eta+n^{-1/6}\log^2n)$ gives the bound $C\frac{\eta+n^{-1/6}\log^2n}\epsilon+Cn^{-2}$ given $\mathcal F$, off an $\mathcal F$-event of small probability. As $\epsilon\ge n^{-1/8}$ the second part is $o(1)$. Integrate over $\mathcal F$. $\square$
 
 *Measurability.* $\nu(G)$ is jointly Borel in $G$ and the data, so $\nu_i$ is measurable for the completed $\sigma$-field.
+
+*Proved in Lean* ([gap_line](../lean/RegularSecond/LineGap/Main.lean)) for each fixed $\eta,\epsilon$ and $n\to\infty$, not uniformly down to $\epsilon=n^{-1/8}$. Simplifications there:
+- *Resampling in place of conditioning.* Redraw the observations in one unit interval. All else stays.
+- *Lemma 2 by pairs.* Compare $x$ with $x+s$. No Riemann-Lebesgue and no compactness.
+- *Localization without a variance bound.* The noise is at least $\frac{1-\delta}{nh}$ for all grids at once. At one reference grid its mean is at most $\frac1{nh}$, so Markov's inequality bounds it above. Fine grids are merged, and coarse ones lose by their bias.
+- *All grids from countably many.* Grids close to the best are replaced by rational ones with the same counts.
 
 ## 4. The error of the criterion
 

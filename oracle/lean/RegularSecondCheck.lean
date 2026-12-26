@@ -36,3 +36,9 @@ example : LimitPointsUnit := limit_points_unit
 #print axioms Values.value_slow
 example : ExactChoiceUnit := exact_choice_unit
 #print axioms exact_choice_unit
+
+/-! ℝ and [0,∞), against `GoalsLine` and `GoalsLineExact`. -/
+example : GapLine := gap_line
+#print axioms gap_line
+#print axioms LineGap.gap_line_integer
+#print axioms limit_points_line_of_formula
