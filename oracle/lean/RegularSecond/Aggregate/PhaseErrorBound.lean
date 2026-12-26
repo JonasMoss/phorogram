@@ -66,27 +66,28 @@ section
 variable (b : ℕ → ℝ) (D : LineSpline.Dens univ f v C) (hc : 0 < c)
 include D hc
 
-/-- **Where `wave` is small.** If $\tau\ne0$ the L¹ distances must be $o(1/\sqrt{\log n})$. -/
-theorem exc_off (hτ : τ ∈ Icc (0:ℝ) 1) (K₀ : ℝ) (hL : ∀ η > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
-    CloseTo (LineSpline.pr v) n m → τ * Shift.spread (b m) f (1 / m) ≤ η / √(log n)) {η : ℝ} (hη : 0 < η) :
-    ∀ᶠ n : ℕ in atTop, ∀ g d r, Fine b f v c τ n g d r → ∀ m ∈ window (LineSpline.pr v) (1 / 20) n,
+/-- Explicit uniform bound before imposing a tail hypothesis. -/
+theorem exc_rate (hτ : τ ∈ Icc (0:ℝ) 1) (K₀ : ℝ) :
+    ∃ L > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ g d r, Fine b f v c τ n g d r →
+      ∀ m ∈ window (LineSpline.pr v) (1 / 20) n,
       |wave (b m) v (gap4 c n) m| ≤ K₀ * (n:ℝ) ^ (-(1 / 6 + 1 / 100) : ℝ) →
-        2 * |exc b f v d c (fun x => g x - f x) r n m| ≤ η * Gap.gapScale (LineSpline.pr v) n := by
+        2 * |exc b f v d c (fun x => g x - f x) r n m| ≤
+          2 * (n:ℝ)^(-(5/6 + 1/200):ℝ) +
+          L * (n:ℝ)^(-(5/6):ℝ) * (τ * Shift.spread (b m) f (1/m)) := by
   have hA := D.energy_pos
   set a := (slopeEnergy (LineSpline.pr v) / 6) ^ (1/3 : ℝ) with had
   have ha : 0 < a := by positivity
-  have hsa : 0 < √a := sqrt_pos.mpr ha
   obtain ⟨Kr, h1⟩ := rest_ord (c := c) D
   obtain ⟨Ks, h3⟩ := sg_ord (c := c) D
   set k := 2 * a⁻¹ with hk
   have hk0 : 0 < k := by positivity
   set Kf := 7 * k * c⁻¹ ^ 2 with hKf
   have hKf0 : 0 < Kf := by positivity
+  refine ⟨4*Kf,by positivity,?_⟩
   filter_upwards [nums D hc, window_near hA (by norm_num : (1 / 20 : ℝ) < 1 / 4),
     ord_small (2 * (Kr * k ^ 2) + 2 * (K₀ * k ^ 2) + Ks * (a ^ (4/5 : ℝ) * (k * a⁻¹ ^ 2 + k ^ 2 * a⁻¹)) +
-      2 * 2) (a := -(5 / 6 + 1 / 100)) (b := -(5 / 6 + 1 / 200)) (ε := 1) (by norm_num) one_pos,
-    below_gap hA (show 0 < η / 2 by positivity), hL (η * √a / (8 * Kf)) (by positivity)]
-    with n O h4 h5 h6 h7 g d r F m hm hw
+      2 * 2) (a := -(5 / 6 + 1 / 100)) (b := -(5 / 6 + 1 / 200)) (ε := 1) (by norm_num) one_pos]
+    with n O h4 h5 g d r F m hm hw
   have hn1 : (1:ℝ) ≤ n := by exact_mod_cast O.one
   have hn : (0:ℝ) < n := by linarith
   have hcl := h4 m hm
@@ -106,16 +107,32 @@ theorem exc_off (hτ : τ ∈ Icc (0:ℝ) 1) (K₀ : ℝ) (hL : ∀ η > (0:ℝ)
     rcases le_total 0 S with h | h
     · simpa using h5 S ⟨h, le_rfl⟩
     · exact h.trans (by positivity)
-  have h11 : τ * (fac c n m * Shift.spread (b m) f (1 / m)) ≤ η / 8 * Gap.gapScale (LineSpline.pr v) n := by
-    have o := fac_ord O hmi
-    rw [show (-(1 / 3) - 1 / 2 : ℝ) = -(5 / 6) by norm_num, ← hKf] at o
-    have e : Gap.gapScale (LineSpline.pr v) n = √a * (n:ℝ) ^ (-(5 / 6) : ℝ) / √(log n) := by
-      rw [Spline.five_sixths hA O.one, Gap.gapScale, ← mul_assoc, mul_inv_cancel₀ hsa.ne', one_mul, div_div]
-    calc _ = fac c n m * (τ * Shift.spread (b m) f (1 / m)) := by ring
-      _ ≤ (Kf * (n:ℝ) ^ (-(5 / 6) : ℝ)) * (η * √a / (8 * Kf) / √(log n)) :=
-          mul_le_mul o.2 (h7 m hcl) (mul_nonneg hτ.1 (integral_nonneg fun _ => abs_nonneg _)) (o.1.trans o.2)
-      _ = _ := by rw [e]; field_simp
-  linarith
+  have o := fac_ord O hmi
+  rw [show (-(1 / 3) - 1 / 2 : ℝ) = -(5 / 6) by norm_num, ← hKf] at o
+  have hb := mul_le_mul_of_nonneg_right o.2 (mul_nonneg hτ.1 (Shift.spread_nonneg (b m) f (1/m)))
+  linarith only [h8,h9,h10,hb]
+
+/-- **Where `wave` is small.** If $\tau\ne0$ the L¹ distances must be $o(1/\sqrt{\log n})$. -/
+theorem exc_off (hτ : τ ∈ Icc (0:ℝ) 1) (K₀ : ℝ) (hL : ∀ η > (0:ℝ), ∀ᶠ n : ℕ in atTop, ∀ m : ℕ,
+    CloseTo (LineSpline.pr v) n m → τ * Shift.spread (b m) f (1 / m) ≤ η / √(log n)) {η : ℝ} (hη : 0 < η) :
+    ∀ᶠ n : ℕ in atTop, ∀ g d r, Fine b f v c τ n g d r → ∀ m ∈ window (LineSpline.pr v) (1 / 20) n,
+      |wave (b m) v (gap4 c n) m| ≤ K₀ * (n:ℝ) ^ (-(1 / 6 + 1 / 100) : ℝ) →
+        2 * |exc b f v d c (fun x => g x - f x) r n m| ≤ η * Gap.gapScale (LineSpline.pr v) n := by
+  have hA := D.energy_pos
+  set a := (slopeEnergy (LineSpline.pr v) / 6) ^ (1/3 : ℝ)
+  have ha : 0 < a := by positivity
+  obtain ⟨L,hL0,hr⟩ := exc_rate b D hc hτ K₀
+  filter_upwards [hr,below_gap hA (show 0 < η/2 by positivity),
+    hL (η * √a / (2 * L)) (by positivity),
+    window_near hA (by norm_num : (1/20:ℝ) < 1/4),eventually_ge_atTop 1]
+    with n h1 h2 h3 h4 hn g d r F m hm hw
+  have hsa : 0 < √a := sqrt_pos.mpr ha
+  have e : Gap.gapScale (LineSpline.pr v) n = √a * (n:ℝ) ^ (-(5 / 6) : ℝ) / √(log n) := by
+    rw [Spline.five_sixths hA hn, Gap.gapScale, ← mul_assoc, mul_inv_cancel₀ hsa.ne', one_mul, div_div]
+  refine (h1 g d r F m hm hw).trans ((add_le_add h2
+    (mul_le_mul_of_nonneg_left (h3 m (h4 m hm)) (by positivity))).trans ?_)
+  rw [e]
+  exact le_of_eq (by field_simp; ring)
 end
 
 end OracleCount.RegularSecond.Aggregate.Phases.Moving

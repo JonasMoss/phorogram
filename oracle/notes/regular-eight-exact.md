@@ -1,6 +1,6 @@
 # Exact recovery on the eight-phase integer menu on the line
 
-**Status.** [Phases.exact_eight_phase](../lean/RegularSecond/Aggregate/PhaseExact.lean) proves exact recovery in probability for the frozen ten-pilot rule under (S) and either $f'\in L^1$ or a half-log moment. Its benchmark includes all positive integer counts at all eight phases. The [Lean proof](../lean/RegularSecond/Aggregate/README.md) uses the earlier expected regret theorem to localize the selected grid. The quantitative rates below, general weight choices and off-diagonal variant remain paper results. A second AI reviewer checked the rates and phase comparisons. The paper proof awaits human review.
+**Status.** [Phases.exact_eight_phase](../lean/RegularSecond/Aggregate/PhaseExact.lean) proves exact recovery in probability for the frozen ten-pilot rule under (S) and either $f'\in L^1$ or a half-log moment. Its benchmark includes all positive integer counts at all eight phases. The [Lean proof](../lean/RegularSecond/Aggregate/README.md) uses the earlier expected regret theorem to localize the selected grid. [PhaseSpread](../lean/RegularSecond/Aggregate/PhaseSpread.lean) also proves exact recovery under the direct condition $r_n\sqrt{\log n}\to0$ and regret $o_p(s)$ under (S) alone. The full quantitative rate, general weight choices and off-diagonal variant remain paper results. See the [formal rate reduction](#formal-rate-reduction) below. A second AI reviewer checked the rates and phase comparisons. The paper proof awaits human review.
 
 ## Result
 
@@ -120,3 +120,25 @@ By the coarse regret bound and $s=o(\gamma)$, (3) excludes both winners from $J$
 The loss minimizer over **all positive integer counts at these eight phases** also lies on the menu overwhelmingly by Q4, since $L_{G_1}=(1+o(1))F(m_0)$ there. The minimum exists since $\|H_G\|_2^2\ge m/n$. The same probability and expectation conclusions therefore hold with this enlarged discrete benchmark. They do not imply exact equality to continuous hindsight.
 
 **Remaining question.** For the plain empirical pilot, a quarter-log moment alone does not give the required rate via E (9). E Proposition 3 warns that phase-independent centering of the diagonal can fail at the gap scale even on the anchored sublist for an individual spline. This is not a counterexample to exact recovery of the weighted eight-phase winner. A proof at that generality would need further control of the diagonal near competing minima or a different argument. No claim here covers kernel truncation or floating-point weights.
+
+## Formal rate reduction
+
+For the frozen rule in real arithmetic let $L_*$ be the infimum over **all** positive integer counts and the eight phases. Put $D_n=L_{\hat G}-L_*$ and let $F_n$ mean that the selected pair fails to be the unique loss minimizer. This counts ties as failures.
+
+[PhaseRate](../lean/RegularSecond/Aggregate/PhaseRate.lean) proves under $H^1$ that the probability of two distinct pairs within $\eta s/\sqrt{\log n}$ of $L_*$ is at most $K(\eta+n^{-1/400})$, simultaneously for $0\le\eta\le1$ for all sufficiently large $n$. The exponent is weaker than in (1) and suffices for a polynomial remainder. The proof budgets a factor $n^{1/200}$ for the coupling constants. [PhaseMargin](../lean/RegularSecond/Aggregate/PhaseMargin.lean) compares the rounded anchor to the [uniform lower bound for distant grids](../lean/RegularSecond/LineFormula/Far.lean).
+
+Write $p_n(t)$ for the outer probability that **no** pair on the search menu both attains $L_*$ and satisfies the following comparison for every pilot. For each pilot its score error at that pair minus its score error at the selected pair must be at most $t$. Here the score error is the squared distance to the pilot minus realized loss, up to a common additive term. These are [accurate and pilotTail](../lean/RegularSecond/Aggregate/PhaseJoint.lean).
+
+Under (S), [paper_bound](../lean/RegularSecond/Aggregate/PhasePaper.lean) gives constants $L,K>0$ such that, with
+$$
+t_n=2n^{-(5/6+1/200)}+L n^{-5/6}r_n,
+$$
+we have $p_n(t_n)\to0$ and for every sufficiently large $n$ and all $A\ge0$
+$$
+\Pr^*(F_n)+\mathbb E D_n/s
+\le (1+A)\big[p_n(t_n)+K(n^{-1/400}+r_n\sqrt{\log n})\big]
+    +2n^2 p_n(As).
+$$
+The $2n^2$ accounts for the largest possible loss on the search menu divided by $s$. The finer comparison only has to resolve near ties. The coarser one controls the expectation on rare samples.
+
+**Remaining estimates.** For example, $p_n(t_n)=O(n^{-b})$ and $p_n(As)=O(n^{-2-b})$ for some fixed $A,b>0$ would finish the displayed paper rate for the frozen selector. The present Lean proof uses qualitative high-probability events for the exceptional counts and localization of the selected pair. It does not supply these two rates. An alternative for the second estimate is to bound the expected excess above $As$ directly.

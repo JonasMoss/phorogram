@@ -116,10 +116,10 @@ variable {f f' : ℝ → ℝ} {Ω : Set ℝ} (hΩ : Ω ∈ lineDomains) (hf : Li
   {𝒢 : Set (ℝ × ℝ)} (h𝒢 : 𝒢 ∈ lineFamilies Ω)
 include hΩ hf h𝒢
 
-/-- **Far grids do not beat the least risk.** -/
-theorem far_loss {κ : ℝ} (hκ : 0 < κ) : ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+/-- **Uniform margin for far grids.** -/
+theorem far_margin {κ : ℝ} (hκ : 0 < κ) : ∃ ρ > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
     sampleLaw f n {X | ∃ G ∈ 𝒢, κ * lineCount f' n < |1 / G.1 - lineCount f' n| ∧
-      loss f G.1 G.2 X < bestRisk 𝒢 f n} ≤ ENNReal.ofReal (K / n) := by
+      loss f G.1 G.2 X < (3 / 2 + ρ) * (lineCount f' n / n)} ≤ ENNReal.ofReal (K / n) := by
   have hw := weak hΩ hf
   obtain ⟨c', hc', hgap⟩ := bias_gap hΩ hf hκ
   obtain ⟨c₀, hc₀, hbl⟩ := bias_lower hΩ hf
@@ -132,9 +132,8 @@ theorem far_loss {κ : ℝ} (hκ : 0 < κ) : ∃ K > (0:ℝ), ∀ᶠ n : ℕ in 
   have hδ1 : δ ≤ 1 / 3 := min_le_left _ _
   have hδ2 : δ ≤ c' := min_le_right _ _
   obtain ⟨K, hK, hfl⟩ := noise_floor_n hw (le_bound hΩ hf) (by positivity) hδ0
-  refine ⟨K, by linarith, ?_⟩
-  filter_upwards [big_ev hΩ hf (le_max_left 1 (max K (max 6 (3 / c₀)))), hgap,
-    best_upper hΩ hf h𝒢 hρ0] with n ⟨x, hb⟩ hgn hU
+  refine ⟨ρ, hρ0, K, by linarith, ?_⟩
+  filter_upwards [big_ev hΩ hf (le_max_left 1 (max K (max 6 (3 / c₀)))), hgap] with n ⟨x, hb⟩ hgn
   have hbX := hb.large
   set X₀ := max 1 (max K (max 6 (3 / c₀)))
   obtain ⟨_, X1, X4, X5⟩ : 1 ≤ X₀ ∧ K ≤ X₀ ∧ 6 ≤ X₀ ∧ 3 / c₀ ≤ X₀ := by
@@ -159,7 +158,7 @@ theorem far_loss {κ : ℝ} (hκ : 0 < κ) : ∃ K > (0:ℝ), ∀ᶠ n : ℕ in 
   simp only at hfar hY
   have hfit := fits_of_mem h𝒢 hG
   have hh : 0 < h := hfit.1
-  have hloss : loss f h a Y < (3 / 2 + ρ) * (m / n) := by linarith
+  have hloss : loss f h a Y < (3 / 2 + ρ) * (m / n) := hY
   rw [loss_eq hh hw.sq] at hloss
   have hb0 := bias_nonneg f h a
   have hn0 := noise_nonneg f h a Y
@@ -210,6 +209,18 @@ theorem far_loss {κ : ℝ} (hκ : 0 < κ) : ∃ K > (0:ℝ), ∀ᶠ n : ℕ in 
               exact one_le_pow₀ hx1
           _ = _ := mul_one _
       linarith
+
+/-- **Far grids do not beat the least risk.** -/
+theorem far_loss {κ : ℝ} (hκ : 0 < κ) : ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop,
+    sampleLaw f n {X | ∃ G ∈ 𝒢, κ * lineCount f' n < |1 / G.1 - lineCount f' n| ∧
+      loss f G.1 G.2 X < bestRisk 𝒢 f n} ≤ ENNReal.ofReal (K / n) := by
+  obtain ⟨ρ,hρ,K,hK,h⟩ := far_margin hΩ hf h𝒢 hκ
+  refine ⟨K,hK,?_⟩
+  filter_upwards [h,best_upper hΩ hf h𝒢 hρ] with n hn hu
+  rw [← add_mul] at hu
+  refine (measure_mono ?_).trans hn
+  rintro X ⟨G,hG,hd,hl⟩
+  exact ⟨G,hG,hd,hl.trans_le hu⟩
 
 end LineH1
 end OracleCount.RegularSecond

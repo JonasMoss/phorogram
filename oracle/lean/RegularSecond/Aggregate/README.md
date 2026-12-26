@@ -105,8 +105,18 @@ The empirical score uses its specified tie breaking.
   uses the resulting near-tie bound and the positive common pilot weights
   to identify the selected pair.
 
-The [paper argument](../../../notes/regular-eight-exact.md) also studies
-rates and other weighting schemes.
+[PhaseSpread](PhaseSpread.lean) gives the direct sufficient condition
+$r_n\sqrt{\log n}\to0$ for exact recovery. Here $r_n$ is the largest
+$L^1$ error of the bin averages on the central part of the menu. With
+only `LineH1` and `HalfSmooth`, regret divided by $\sqrt{m_0}/n$ tends
+to zero in probability.
+
+[PhaseRate](PhaseRate.lean) proves a near-tie bound uniform in the
+tolerance. [PhaseJoint](PhaseJoint.lean) and [PhasePaper](PhasePaper.lean)
+use it to bound failure probability and scaled mean regret together.
+The [rate reduction](../../../notes/regular-eight-exact.md#formal-rate-reduction)
+specifies the two pilot error probabilities whose polynomial bounds
+remain open in Lean.
 
 ### Direct comparison with phase zero
 
