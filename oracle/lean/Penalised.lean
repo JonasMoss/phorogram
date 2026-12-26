@@ -14,6 +14,7 @@ public import Penalised.FastGroup
 public import Penalised.FastScale
 public import Penalised.FastLimit
 public import Penalised.FastRate
+public import Penalised.FastPenalty
 public import Penalised.Loss
 public import Penalised.CommonCut
 public import Penalised.PeakGrid
