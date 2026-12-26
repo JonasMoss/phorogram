@@ -12,6 +12,11 @@ $$
 Thus $\rho\gtrsim1/L$. Shorts have length at most $u=h L^{-6}$.
 On slopes put $a=|f'|/\sqrt f$ and $r=(6/a^2)^{1/3}$.
 
+[Lean status](../PENALISED-SHAPE-LEAN.md) covers the simultaneous noise
+bounds, the count and noise estimates for arbitrary subcollections of
+tiles, and the length and isolation conclusions in Section 3. The
+spacing comparison and expected-loss transfer remain partial.
+
 ## 1. Simultaneous bounds and exceptional cost
 
 Use probability time $F(t)=\int_0^t f$ and $Z_I=(N_I-nP(I))/\sqrt{nP(I)}$.
