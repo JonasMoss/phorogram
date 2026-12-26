@@ -66,8 +66,8 @@ of increments bounds the variance of differences by two. The two
 signs therefore give the factor $1/(2\sqrt{2\pi})$ after the
 compact-block overlap estimate. The [minimum calculation](../notes/critical-curve.md#2-two-sides-of-a-brownian-minimum)
 uses a killed kernel, two reversed first-passage bridges and their
-radial representation. These are probability inputs, not verified
-Lean dependencies.
+radial representation. The later [scan formalisation](../notes/scan-squares.md)
+verifies these probability inputs in Lean.
 
 The rare mark coefficient uses both sides of the minimum.
 With $a^2 r^3=6$, the factor $16/(2ar)^2$ times the two-sign
@@ -96,7 +96,11 @@ lake build Penalised
 lake env lean oracle/lean/PenalisedPriceAudit.lean
 ```
 
-The audit file checks 19 results from this pass.
+The audit file checks the 19 results from this pass and 20 results
+from the subsequent [loss perturbation](../notes/price-loss-tilt.md).
+For the local scan, [the scan audit](../PENALISED-SCAN-LEAN.md)
+now covers the two-sign constant, conditional law at the minimum,
+averaged cell probability and the exterior scan inequalities.
 
 * [Localisation](../lean/Penalised/FastPriceLocalisation.lean) uses
   the actual empirical criterion and a diagonal comparison with a
@@ -113,7 +117,7 @@ The audit file checks 19 results from this pass.
 
 An axiom check verifies the dependency list of the stated Lean
 theorems. It does not validate hypotheses supplied as arguments.
-The principal open formal tasks are the local Gaussian scan and
-minimum laws, their uniform transfer to the empirical selector,
+The principal open formal tasks are the uniform transfer of the
+local Gaussian scan to the empirical selector,
 the Brownian scale derivative and resampling construction, and the
 empirical pressure approximation.
