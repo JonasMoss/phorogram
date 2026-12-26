@@ -1,11 +1,11 @@
 # Occupied counts through the fine-grid range
 
-**Paper argument, unrefereed.** For every nonuniform $H^1[0,1]$
+**Paper argument.** For every nonuniform $H^1[0,1]$
 density with $0<\lambda\le f\le M$, let $m^-$ be the least occupied
 count over the exact grid minimizers of integrated squared error.
 For every $\varepsilon>0$ there is $c>0$ such that, eventually,
 $$
- \sup_{G\ge n^{1/3}}\Pr\{m^-<c\min(n^{4/15}G^{1/5},n^{2/3})\}
+ \sup_{G\ge 1}\Pr\{m^-<c\min(G,n^{4/15}G^{1/5},n^{2/3})\}
  \le\varepsilon .
 $$
 The grid is deterministic. The matching mean order follows by taking
@@ -19,7 +19,22 @@ We use a larger radius for the run and swing tests while keeping the
 original radius for occupation. For the smallest denominators we use
 bounded variation of the fit to locate the sites directly. The linked
 Lean results are inputs. The new estimates and assembly below are on
-paper only.
+paper only. Two independent AI referees checked the new fine-grid
+argument ([arithmetic and assembly](../reviews/count-gap-new-ref.md),
+[occupation and swings](../reviews/occupation-ref.md)). Their scan and
+mesh clarifications are incorporated below.
+
+**Coarse grids.** For completeness, when $1\le G\le n^{1/3}$ taking
+every grid cell as a bin gives expected loss at most
+$\int|f'|^2/G^2+G/n\le C_f/G^2$. Indeed the squared bias on each cell
+is at most $G^{-2}$ times its derivative energy by Cauchy–Schwarz,
+and the variance sum uses $\sum p_i(1-p_i)\le1$ for the cell masses.
+Merge consecutive empty bins of a least fit without changing loss.
+There remain at most $2m^-+1\le3m^-$ bins. By
+[few_bins_loss](../lean/GridH1/FewLoss.lean) its loss is at least
+$c_f/(3m^-)^2$. Markov's inequality gives
+$\Pr(m^-<tG)\le9 C_f t^2/c_f$ uniformly. In this range the minimum
+in the theorem is $G$ and the upper bound is deterministic.
 
 ## Scales and supply
 
@@ -43,7 +58,8 @@ $$
  Q=\lceil Jq\rceil,\quad H=\sqrt{\nu Q},\quad
  \xi=H/Q,\quad V=HG/T,\quad b=H/4.
 $$
-Fix $J$ sufficiently large depending on $f,a$, so $H\ge 16(M+1)\nu$
+Fix $J$ sufficiently large depending on $f,a$, with
+$\sqrt J\ge16(M+1)$ and $J^{5/2}\ge4/|a|$, so $H\ge 16(M+1)\nu$
 and $\xi\le1/4$. Indeed $\nu\le h$, $H\asymp_J h$,
 $\xi\sqrt{Q/\nu}=1$, and $\xi\le |a|nQ^2/(4G^2)$ by
 $\sqrt{\nu/q}=nq^2/G^2$. Also $Q/G=O_J(h^2/n)$,
@@ -187,7 +203,8 @@ and run, regardless of which other runs meet this parent.
 
 Under unconditioned Poisson sampling, for each fixed $j$ scan probes
 from left to right, trying the first available one, stopping at
-success and skipping to at least $i+2Q'$ after each failure.
+success and resuming after a failure at the **first** probe with
+index at least $i+2Q'$, if any.
 The probability of at least $k$ failed trials is at most $e^{-pk}$
 for some $p>0$ depending only on $f$. Indeed each chosen index is
 determined by the past strictly before $s_i$ and its swing uses
@@ -211,8 +228,9 @@ on sample size, the sum of $Y_I$ over the selected good parents
 is $O_P(U_0\log(2L)+1+\log n)$, with constants independent of
 $L,c_0$. This pays for data-dependent offsets and selections.
 
-At the chosen offset every trial fails. Each skipped stretch together
-with its starting point spans at most $2MQ'/G\le4Md_*$ in probability
+At the chosen offset every trial fails. Charge to each trial only
+the probes in $[i,i+2Q')$, including the trial itself. Together these
+groups cover all probes. Each group spans at most $2MQ'/G\le4Md_*$ in probability
 time. Ineligible final indices in the parent also lie within this
 distance of its right end, using $s_G=1$. Hence $O_f(1+Y_I)$
 children cover all selected interiors on a good parent.
@@ -254,7 +272,8 @@ large $\kappa$ makes the spacing inequality in
 [BandGeometry](../lean/GridH1/BandRuns.lean) strict at every dyadic
 width $z\le L_0w$, since
 $2|a|(z+(z+w)/8)+v<\kappa w/4$. Flatness holds with equality.
-The mesh test follows from $Gw^2\to\infty$, with height bound $M+1$.
+The mesh test $(M+1+2ew)\nu\le n|a|w^2/32$ follows from
+$Gw^2\to\infty$.
 The chord and depth tests require
 $n(2e w)L_0w\le H'$ and $n|a|w^2/32\le H'$. Both follow on decreasing
 $c_0$ if needed since
@@ -338,7 +357,10 @@ The constants in the tree, energy and mark bounds used in those
 choices are uniform in the deterministic depths.
 
 The remaining certified sites are a subset of the nonresonant slope
-sites as in [CertifiedSplit](../lean/GridH1/CertifiedSplit.lean).
+sites by the inclusion in the proof of
+[certified_split_of_cover](../lean/GridH1/CertifiedSplit.lean).
+We use only that inclusion since the capped first row was treated
+separately.
 By [strict_nonresonant_probability](../lean/GridH1/StrictPhaseSites.lean)
 these cost at most $Q(C_\delta(2m^-+1)+\delta S)$ for arbitrary fixed
 $\delta>0$, since the strict fit has at most $2m^-+1$ bins. Its walk
