@@ -34,3 +34,5 @@ example : FormulaUnit := formula_unit
 example : LimitPointsUnit := limit_points_unit
 #print axioms limit_points_unit
 #print axioms Values.value_slow
+example : ExactChoiceUnit := exact_choice_unit
+#print axioms exact_choice_unit

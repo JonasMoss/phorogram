@@ -1,6 +1,6 @@
 # The hindsight number of bins can be found exactly
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), sections and formulas like (6) in [regular-ranking.md](regular-ranking.md). Cited and not proved here: KMT, Bernstein, Giné-Latała-Zinn, the chaos tail bound (Hanson-Wright), and from the notes P1, P4, P6, P7, (F1), (6), (14) and the proof of Lemma 1.
+Status: **Theorems A and B are proved in Lean**, with $o(1)$ in place of the rates in $n$ ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). The rates and Theorems C, D and E are a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), sections and formulas like (6) in [regular-ranking.md](regular-ranking.md). Cited and not proved here: KMT, Bernstein, Giné-Latała-Zinn, the chaos tail bound (Hanson-Wright), and from the notes P1, P4, P6, P7, (F1), (6), (14) and the proof of Lemma 1.
 
 ## 0. Setting and results
 
@@ -161,6 +161,12 @@ By 2.1 $\tilde m\in\mathcal W$, so $\tilde m\notin\mathcal J$. By (9') on $\math
 **4.3. End.** Off events of probability $O(n^{-c})$ both $\hat m$ and $\tilde m$ lie in $\mathcal W\setminus\mathcal J$. By (8') $L(\hat m)-L(\tilde m)\le Cn^{-7/8+\eta}$. If $\hat m\ne\tilde m$, the gap of $L$ is at most $Cn^{-7/8+\eta}\le\epsilon_n\sqrt V/\sqrt{\log n}$ with $\epsilon_n=n^{-1/24+2\eta}$ for large $n$. By Theorem A this has probability $O(n^{-1/24+2\eta})$, and $\frac1{24}>\frac2{100}$. $\square$
 
 *Remark.* The bounds do not use that $\mathcal C$ is a distance. Any criterion with an error $O(n^{-5/6})$ on $\mathcal W$, up to a term free of $m$, and $O(n^{-5/6-c})$ off $m_0^{\theta}$ deterministic grids, $\theta<\frac34$, finds $\tilde m$ in the same way.
+
+*The [Lean proof](../lean/RegularSecond/Spline/Main.lean) of Theorem B is simpler in these places.*
+- *No Giné-Latała-Zinn.* A fourth moment of the degenerate pair sum, found by adding one observation at a time, and a union bound over the menu give a random error of at most $n^{-5/6-1/100}$.
+- *Error of the pilot in one piece.* It works with $g-f$ directly and does not split it into bias and noise.
+- *Exceptional grids.* Bessel's inequality is used with cell means on about $n^{31/300}$ auxiliary cells. This gives at most $m_0^{13/20}$ exceptional grids. Any exponent below $\frac34$ would do.
+- *Section 4.2 needs no new Gaussian argument.* The upper bound for the noise over a set of grids, from the proof of the [formula](regular-formula.md), applied to the exceptional set gives $\sqrt{\frac43\cdot\frac{13}{20}}<0.95$, while the least loss is $(1-o(1))\gamma_n$ below $\inf M$.
 
 ## 5. Proofs of Theorem C and Proposition D
 

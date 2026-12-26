@@ -59,16 +59,18 @@ The proof uses neither comparison theorems for Gaussian maxima nor the Giné-Lat
 
 **Not covered.** Criteria with an estimate $\hat B$ (such as the energy rule with a separate estimate of $A$), growing $K$, the spline rules, plug-in rules, expected loss of the rules, optimality among position-dependent weights, and $\mathbb R$ and $[0,\infty)$. Least squares cross-validation is covered as $\frac{2m}n-T_0$, which differs from the exact criterion by $O_p(1/n)$ up to logs and a term free of $m$.
 
-## In progress: all of $H^1[0,1]$, and the exact choice
+## Done: all of $H^1[0,1]$, and the exact choice
 
-Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as definitions, so nothing is claimed there. The paper proofs are [regular-formula.md](regular-formula.md) and [regular-exact.md](regular-exact.md).
+Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as definitions, so nothing is claimed there. The proofs use only the standard axioms, as [RegularSecondCheck](../lean/RegularSecondCheck.lean) shows. The paper proofs are [regular-formula.md](regular-formula.md) and [regular-exact.md](regular-exact.md).
 
 | Goal | Content | Folder | Status |
 |---|---|---|---|
 | `FormulaUnit` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ for every nonuniform $f\in H^1[0,1]$, also in $L^1$ | [`Formula`](../lean/RegularSecond/Formula/Main.lean) | **proved**: `formula_unit` |
 | `LimitPointsUnit` | $\limsup\le2/\sqrt3$, and one $f$ whose limit points are $[0,2/\sqrt3]$ | [`Values`](../lean/RegularSecond/Values/Main.lean) | **proved**: `limit_points_unit` |
 | `GapUnit` | best and second best loss are not closer than $\epsilon\sqrt{m_0}/(n\sqrt{\log n})$ except with probability $C\epsilon$, in $H^1$ | [`Gap`](../lean/RegularSecond/Gap/Interface.lean) | **proved**: `gap_unit` |
-| `ExactChoiceUnit` | under (S) the spline rule finds the hindsight choice with probability tending to $1$ | `Spline` | open |
+| `ExactChoiceUnit` | under (S) the spline rule finds the hindsight choice with probability tending to $1$ | [`Spline`](../lean/RegularSecond/Spline/Main.lean) | **proved**: `exact_choice_unit` |
+
+**Not covered.** From [regular-formula.md](regular-formula.md): the constant $\sqrt{\frac23(3-s)}$ in $H^s$ and the example with ratio tending to $0$. From [regular-exact.md](regular-exact.md): the rates $n^{-1/7}$ and $n^{-c}$, Theorem C, Proposition D and Theorem E. The line and the half-line.
 
 ## Also open
 
