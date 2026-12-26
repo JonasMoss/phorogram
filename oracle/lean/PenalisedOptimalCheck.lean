@@ -11,3 +11,6 @@ open OracleCount.Penalised.Extreme.Fast
 #print axioms Model.overprice
 #print axioms Model.bias_floor
 #print axioms Model.expected_floor
+#print axioms Controls.transfer
+#print axioms saturation_limit
+#print axioms subcritical_factor

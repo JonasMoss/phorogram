@@ -55,3 +55,27 @@ limit for $ε_n=1/n$ and every $γ≥0$. Raw forward KL has a separate
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedOptimalCheck.lean`.
+
+## A conditional step below the threshold
+
+[FastSaturation.lean](lean/Penalised/FastSaturation.lean) avoids a spatial
+mesh in the transfer of noise between powers. Write $U,S,N$ for weighted
+long count, short count and noise, each normalized as in the selection theorem.
+For a fixed $1/2<p<1$, the excess at weights $a$ is
+
+$$
+E(a)=p(U+S)-N-(2p-1)U=(2p-1)(S-N)+(1-p)(U+S-2N).
+$$
+
+The single and pair bounds control the two terms from below.
+Apply them to both $z$ and $Ka-z$ with nonnegative bounded weights
+and bounded adjacent variation. With $η=\min(2p-1,1-p)$,
+`Controls.transfer` proves
+
+$$
+η|N(z)-U(z)|≤K E(a)+2r(2+K(U(a)+S(a))),
+$$
+
+where $r$ is the error in the uniform bounds. Thus when the right side
+vanishes, `saturation_limit` gives $N(z)-U(z)→0$. Establishing vanishing
+excess for the empirical optimizer still requires a matching competitor.
