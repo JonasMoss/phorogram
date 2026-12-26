@@ -579,7 +579,7 @@ theorem search_bound (P : ℕ → Prop) [DecidablePred P] (k : ℕ) :
   | succ k ih =>
     rw [search]
     split
-    · simp;omega
+    · simp; omega
     simp only [List.length_cons,List.forall_mem_cons]
     exact ⟨by omega, ⟨Nat.succ_pos _,le_rfl⟩,
       fun i hi => ⟨(ih.2 i hi).1,(ih.2 i hi).2.trans (Nat.le_succ _)⟩⟩
@@ -781,5 +781,227 @@ theorem shared_points (X : Fin n → ℚ) :
   · intro j hj
     obtain ⟨r,_,rfl⟩ := List.mem_map.mp hj
     exact points_card _ _
+
+/-! ## One test per trial on a sorted sample
+
+The counts reduce to two adjacent sample coordinates. The feasible point
+nearest the prediction from the left suffices, even for a nonpositive
+coefficient. No strict ordering or distinctness of the sample is needed.
+-/
+
+theorem below_iff (h : Monotone X) (a : Fin n) (z : ℚ) :
+    below X z ≤ a.val ↔ z ≤ X a := by
+  unfold below
+  constructor
+  · intro ha
+    by_contra! hz
+    have hl : Finset.Iic a ⊆ Finset.univ.filter (fun b => X b < z) := by
+      intro b hb
+      exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (h (Finset.mem_Iic.mp hb)).trans_lt hz⟩
+    have hu := (Finset.card_le_card hl).trans ha
+    rw [Fin.card_Iic] at hu
+    omega
+  · intro hz
+    rw [← Fin.card_Iio a]
+    apply Finset.card_le_card
+    intro b hb
+    apply Finset.mem_Iio.mpr
+    by_contra! he
+    exact ((hz.trans (h he)).not_gt (Finset.mem_filter.mp hb).2)
+
+theorem upto_iff (h : Monotone X) (a : Fin n) (z : ℚ) :
+    a.val + 1 ≤ upto X z ↔ X a ≤ z := by
+  unfold upto
+  constructor
+  · intro ha
+    by_contra! hz
+    have hl : Finset.univ.filter (fun b => X b ≤ z) ⊆ Finset.Iio a := by
+      intro b hb
+      apply Finset.mem_Iio.mpr
+      by_contra! he
+      exact (hz.trans_le (h he)).not_ge (Finset.mem_filter.mp hb).2
+    have hu := ha.trans (Finset.card_le_card hl)
+    rw [Fin.card_Iio] at hu
+    omega
+  · intro hz
+    rw [← Fin.card_Iic a]
+    apply Finset.card_le_card
+    intro b hb
+    exact Finset.mem_filter.mpr ⟨Finset.mem_univ _, (h (Finset.mem_Iic.mp hb)).trans hz⟩
+
+/-- Two sample accesses replace the entire finite existential in `passes`. -/
+def single (X : Fin n → ℚ) (j : ℕ) (R U : ℚ) (i : ℕ) : Prop :=
+  if h : 0 < i ∧ i < n then
+    let q := share n i j
+    let y := R - width n U q
+    let z := min y (X ⟨i,h.2⟩)
+    X ⟨i-1,by omega⟩ ≤ z ∧ (U-2*q)*(y-z) ≤ mesh n
+  else False
+
+instance (X : Fin n → ℚ) (j : ℕ) (R U : ℚ) : DecidablePred (single X j R U) :=
+  fun i => by unfold single; split <;> (try dsimp) <;> infer_instance
+
+theorem passes_single (h : Monotone X) (hi : 0 < i) (hin : i < n) (j : ℕ) (R U : ℚ) :
+    passes X j R U i ↔ single X j R U i := by
+  let a : Fin n := ⟨i,hin⟩
+  let b : Fin n := ⟨i-1,by omega⟩
+  let q := share n i j
+  let y := R - width n U q
+  let z := min y (X a)
+  have hu : ∀ t, i ≤ upto X t ↔ X b ≤ t := by
+    intro t
+    have hb : b.val + 1 = i := Nat.sub_add_cancel hi
+    simpa only [hb] using upto_iff h b t
+  rw [single,dite_eq_left ⟨hi,hin⟩]
+  change (∃ t ∈ insert y (Finset.univ.image X), (below X t ≤ a.val ∧ i ≤ upto X t) ∧
+    t ≤ y ∧ (U-2*q)*(y-t) ≤ mesh n) ↔ X b ≤ z ∧ (U-2*q)*(y-z) ≤ mesh n
+  simp only [hu,below_iff h]
+  constructor
+  · rintro ⟨t,_,⟨ht,hb⟩,hy,he⟩
+    have htz : t ≤ z := le_min hy ht
+    refine ⟨hb.trans htz,?_⟩
+    rcases le_total 0 (U-2*q) with hd|hd
+    · exact (mul_le_mul_of_nonneg_left (sub_le_sub_left htz _) hd).trans he
+    · exact (mul_nonpos_of_nonpos_of_nonneg hd (sub_nonneg.mpr (min_le_left _ _))).trans
+        (by unfold mesh; positivity)
+  · rintro ⟨hb,he⟩
+    refine ⟨z,?_,⟨min_le_right _ _,hb⟩,min_le_left _ _,he⟩
+    unfold z
+    apply min_rec
+    · exact fun _ => Finset.mem_insert_self _ _
+    · exact fun _ => Finset.mem_insert_of_mem (Finset.mem_image_of_mem X (Finset.mem_univ _))
+
+/-- Substitution in the descending search preserves both the result and
+the complete trial log, including failed trials. -/
+theorem search_single (h : Monotone X) (hj : j ≤ n) (R U : ℚ) :
+    search (passes X j R U) (j-1) = search (single X j R U) (j-1) := by
+  suffices aux : ∀ k ≤ j-1, search (passes X j R U) k = search (single X j R U) k from
+    aux _ le_rfl
+  intro k
+  induction k with
+  | zero => exact fun _ => rfl
+  | succ k ih =>
+    intro hk
+    rw [search,search,ih (by omega)]
+    simp only [passes_single h (Nat.succ_pos k) (by omega)]
+
+/-- The logged decoder with `single` as its only test. -/
+def sortedLogged (X : Fin n → ℚ) : ℕ → State → List ℕ × List (State × ℕ)
+  | 0, _ => ([],[])
+  | k+1,s =>
+    let r := search (single X s.j s.R s.U) (s.j-1)
+    let i := r.1
+    let q := share n i s.j
+    let rest := sortedLogged X k ⟨i,s.R-width n s.U q,s.U-4*q⟩
+    (i :: rest.1,(r.2.map fun a => (s,a)) ++ rest.2)
+
+theorem sortedLogged_eq (h : Monotone X) {s : State} (hj : s.j ≤ n) (k : ℕ) :
+    sortedLogged X k s = logged X k s := by
+  induction k generalizing s with
+  | zero => rfl
+  | succ k ih =>
+    rw [sortedLogged,logged,← search_single h hj]
+    dsimp only
+    have hl : (s.searchAt X).1 ≤ n :=
+      (s.search_chosen X).le.trans ((chosen_le s X).trans hj)
+    rw [ih] <;> first | rfl | exact hl
+
+def sortedCell (X : Fin n → ℚ) (c : Cell) := sortedLogged X n (cellState n c)
+
+theorem sortedCell_eq (h : Monotone X) {c : Cell} (hc : c ∈ cells X) :
+    sortedCell X c = logged X n (cellState n c) :=
+  sortedLogged_eq h (ends_count (Finset.mem_product.mp hc).1) _
+
+/-- One run per cell. Every requested length is read from the result. -/
+def sortedRecords (X : Fin n → ℚ) :=
+  (cells X).biUnion fun c =>
+    let path := (sortedCell X c).1
+    (Finset.range (n+1)).image fun k => (c.1,path.take k)
+
+theorem sorted_records (h : Monotone X) : sortedRecords X = records X := by
+  rw [← shared_eq_records]
+  unfold sortedRecords sharedRecords
+  apply Finset.biUnion_congr rfl
+  intro c hc
+  rw [sortedCell_eq h hc,logged_eq]
+  rfl
+
+theorem sorted_records_real (h : Monotone X) :
+    Scan.records (real X) = (sortedRecords X).image (fun p => (knot p.1,p.2)) := by
+  rw [sorted_records h,records_real]
+
+/-- A quartic bound on the number of two-coordinate tests. -/
+theorem sorted_tests (h : Monotone X) :
+    ∑ c ∈ cells X, (sortedCell X c).2.length ≤ (2*n+1)*(864*n^2+1)*n := by
+  refine le_trans (Finset.sum_le_sum ?_) (shared_tests X)
+  intro c hc
+  rw [sortedCell_eq h hc]
+  exact le_rfl
+
+theorem sorted_bits (h : Monotone X) (hn : 0 < n) (hx : ∀ i, X i ∈ Set.Icc (0:ℚ) 1)
+    {c : Cell} (hc : c ∈ cells X) {s : State} (hm : (s,i) ∈ (sortedCell X c).2) :
+    TrialBits X s i (bits n (∑ r, (X r).den.size)) := by
+  rw [sortedCell_eq h hc] at hm
+  exact cell_bits hn hx hc hm
+
+/-! ## Sorting once preserves the table on arbitrarily labelled input -/
+
+variable (X : Fin n → ℚ) (σ : Equiv.Perm (Fin n))
+
+theorem below_relabel (z : ℚ) : below (X ∘ σ) z = below X z := by
+  simp only [below,Finset.card_filter,Function.comp_apply]
+  exact Equiv.sum_comp σ (fun i => if X i < z then 1 else 0)
+
+theorem upto_relabel (z : ℚ) : upto (X ∘ σ) z = upto X z := by
+  simp only [upto,Finset.card_filter,Function.comp_apply]
+  exact Equiv.sum_comp σ (fun i => if X i ≤ z then 1 else 0)
+
+theorem passes_relabel (j : ℕ) (R U : ℚ) (i : ℕ) :
+    passes (X ∘ σ) j R U i ↔ passes X j R U i := by
+  simp only [passes,Finset.image_comp,Finset.image_univ_of_surjective σ.surjective,
+    below_relabel,upto_relabel]
+
+theorem decode_relabel (k j : ℕ) (R U : ℚ) :
+    decode (X ∘ σ) k j R U = decode X k j R U := by
+  induction k generalizing j R U with
+  | zero => rfl
+  | succ k ih =>
+    have he : pick (X ∘ σ) j R U = pick X j R U := by
+      exact le_antisymm
+        (Nat.findGreatest_mono (fun i => (passes_relabel X σ j R U i).mp) le_rfl)
+        (Nat.findGreatest_mono (fun i => (passes_relabel X σ j R U i).mpr) le_rfl)
+    rw [decode,decode,he]
+    dsimp only
+    rw [ih]
+
+theorem ends_relabel : ends (X ∘ σ) = ends X := by
+  have him (f : Fin n → ℚ × ℕ) : Finset.univ.image (fun i => f (σ i)) =
+      Finset.univ.image f := by
+    change Finset.univ.image (f ∘ σ) = _
+    rw [Finset.image_comp,Finset.image_univ_of_surjective σ.surjective]
+  simp only [ends,below_relabel,upto_relabel,Function.comp_apply]
+  rw [him (fun i => (X i,below X (X i))),him (fun i => (X i,upto X (X i)))]
+
+theorem records_relabel : records (X ∘ σ) = records X := by
+  simp only [records,ends_relabel,decode_relabel]
+
+def ordered (X : Fin n → ℚ) := X ∘ Tuple.sort X
+
+theorem ordered_records : sortedRecords (ordered X) = records X :=
+  (sorted_records (Tuple.monotone_sort X)).trans (records_relabel X _)
+
+theorem ordered_records_real :
+    Scan.records (real X) = (sortedRecords (ordered X)).image (fun p => (knot p.1,p.2)) := by
+  rw [ordered_records,records_real]
+
+theorem ordered_tests :
+    ∑ c ∈ cells (ordered X), (sortedCell (ordered X) c).2.length ≤ (2*n+1)*(864*n^2+1)*n :=
+  sorted_tests (Tuple.monotone_sort X)
+
+theorem ordered_bits (hn : 0 < n) (hx : ∀ i, X i ∈ Set.Icc (0:ℚ) 1)
+    {c : Cell} (hc : c ∈ cells (ordered X)) {s : State} (hm : (s,i) ∈ (sortedCell (ordered X) c).2) :
+    TrialBits (ordered X) s i (bits n (∑ r, (X r).den.size)) := by
+  rw [← Equiv.sum_comp (Tuple.sort X) (fun i => (X i).den.size)]
+  exact sorted_bits (Tuple.monotone_sort X) hn (fun i => hx (Tuple.sort X i)) hc hm
 
 end LinearZero.Scan.Q.Bits
