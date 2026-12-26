@@ -3,8 +3,9 @@
 **Reviewed paper argument.** See the [subdivision report](../reviews/grid-subdivisions-referee.md)
 and [phase report](../reviews/grid-ratio-upper-referee.md) from two independent
 AI reviewers. Section 1 lists the three finite-sample inputs proved in Lean.
-The asymptotic conclusions are on paper. Throughout, the grid is deterministic. The target is the
-true density and the bin masses are empirical.
+Lean also proves (3) for qualifying chains. The conclusions for arbitrary
+optimal partitions remain on paper. Throughout, the grid is deterministic.
+The target is the true density and the bin masses are empirical.
 
 ## Result
 
@@ -118,6 +119,20 @@ transitions. We show, simultaneously over such chains,
 $$
  \mathbb E\max (m+b\log h)\lesssim_f J .                 \tag{3}
 $$
+
+**Lean theorem.** [SubdivisionUpper](../lean/GridH1/SubdivisionUpper.lean),
+`grid_subdivision_upper`, proves (3) for every strictly positive $H^1$
+density, for all sufficiently large $n$ and every $T\le G\le n^2$.
+It gives one nonnegative integrable random variable of mean $O_f(J)$
+dominating $m+b\log h$ almost surely for every qualifying optimal grid
+sequence. Use the height bound $2M$ in
+[`LargeTies`](../lean/GridH1/SubdivisionChain.lean). This permits equality
+at $q=h^{5/4}$ and needs no lower height bound. The formal proof uses
+[weighted continuations](../lean/GridH1/SubdivisionWeight.lean) and a
+[level sum](../lean/GridH1/StrictUpper.lean) for sequences without
+adjacent empty bins. The reduction to these sequences by collapsing cuts,
+the identification with visible counts and the small-denominator argument
+below remain on paper.
 
 Assign each consecutive pair level $j\ge0$ minimal with total length in
 $u$ at most $L_j=2^j h^2$. Let $S$ sum its levels. A pair of length
