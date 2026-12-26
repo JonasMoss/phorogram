@@ -45,7 +45,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 
 **Manuscripts** (on hold)
 
-* The risk paper [histograms.tex](../note/histograms.tex) is updated: Theorem 2 holds for every $f\in H^1(\mathbb R)$ with a cross-validated Gaussian pilot, and Appendix B had a [second reading](../reviews/histograms-appendix-b.md). To decide: whether the cross-validated pilot or the one of Sheather and Jones is the main one in the study. The theorem covers the first only.
+* The risk paper [histograms.tex](../note/histograms.tex) is updated: Theorem 2 holds for every $f\in H^1(\mathbb R)$ with a cross-validated Gaussian pilot, and Appendix B had a [second reading](../reviews/histograms-appendix-b.md). The study, Figure 1 and the bin counts use the cross-validated pilot, the one in the theorem.
 * The count results have no current manuscript. A proposal for its contents is at the end of [main-theorems.md](main-theorems.md).
 
 ## Older plans
