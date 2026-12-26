@@ -65,6 +65,26 @@ def Flow (v : V) (f : E → ℝ) : Prop :=
   (∀ e, 0 ≤ f e) ∧ ∀ a : V → ℝ,
     dot f (fun e => a (G.right e) - a (G.left e)) = a v - a G.src
 
+/-- The universal quantifier over potentials in `Flow` is only a
+convenience. It suffices to use one conservation equation per vertex. -/
+theorem flow_iff [Fintype V] (v : V) (f : E → ℝ) :
+    G.Flow v f ↔ (∀ e, 0 ≤ f e) ∧ ∀ u : V,
+      dot f (fun e => (if G.right e = u then 1 else 0) -
+        (if G.left e = u then 1 else 0)) =
+          (if v = u then 1 else 0) - (if G.src = u then 1 else 0) := by
+  constructor
+  · intro hf
+    exact ⟨hf.1,fun u => hf.2 (fun t => if t = u then 1 else 0)⟩
+  · rintro ⟨le,eq⟩
+    refine ⟨le, fun a => ?_⟩
+    have h := Finset.sum_congr (s₁ := Finset.univ) rfl
+      (fun u _ => congrArg (fun x : ℝ => x * a u) (eq u))
+    simp only [dot,Finset.sum_mul] at h
+    rw [Finset.sum_comm] at h
+    simp only [mul_sub,sub_mul,mul_ite,ite_mul,mul_one,mul_zero,zero_mul,
+      Finset.sum_sub_distrib,Finset.sum_ite_eq,Finset.mem_univ,ite_true] at h
+    simpa only [dot,one_mul,mul_sub,Finset.sum_sub_distrib] using h
+
 theorem flow {v : V} {r : E → ℝ} (h : G.Route v r) : G.Flow v r := by
   induction h with
   | start => simp [Flow,dot]
