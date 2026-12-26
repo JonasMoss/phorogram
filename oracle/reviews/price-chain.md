@@ -117,7 +117,9 @@ averaged cell probability and the exterior scan inequalities.
 
 An axiom check verifies the dependency list of the stated Lean
 theorems. It does not validate hypotheses supplied as arguments.
-The principal open formal tasks are the uniform transfer of the
-local Gaussian scan to the empirical selector,
-the Brownian scale derivative and resampling construction, and the
-empirical pressure approximation.
+The [selected event bounds](../PENALISED-EVENT-LEAN.md) and
+[expected count comparison](../PENALISED-RAW-LEAN.md) transfer the
+scan to the empirical selector on smooth slopes. Open formal tasks
+include the expected interface count limit, conversion to short-bin
+loss, coarse localisation, the Brownian scale derivative and
+resampling construction, and the empirical pressure approximation.
