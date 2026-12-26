@@ -411,7 +411,10 @@ exteriors directly, including a measurable version of the best no-cut
 score.
 [EventTile.uniform](../PENALISED-EVENT-LEAN.md) proves the two
 probability inequalities for actual selected cuts and marks with
-explicit coefficient brackets. [EventSum](../lean/Penalised/FastEventSum.lean)
+explicit coefficient brackets. [EventSharp.uniform](../lean/Penalised/FastEventSharp.lean)
+allows the tile-dependent coefficient $r/(3\sqrt{2\pi})$ with
+error at most $6c_*\eta$ for spacing tolerance $\eta$.
+[EventSum](../lean/Penalised/FastEventSum.lean)
 charges local failures over disjoint tiles. The expected loss
 calculation in [the aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
 remains to be formalised.

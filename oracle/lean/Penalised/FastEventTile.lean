@@ -12,8 +12,8 @@ namespace OracleCount.Penalised.Extreme.Fast.EventTile
 open Real Set Filter Topology MeasureTheory ScanSampleRate GeneralPilot HaarRisk
 open EventApply EventMeas ScanPooled ScanBlocks
 
-variable {N : ℕ → ℕ} {V Y W x lo up : ℕ → ℝ} {f : ℝ → ℝ}
-  {α b U s T M β R η τ d γ tol c₁ c₂ a₁ a₂ : ℝ}
+variable {N : ℕ → ℕ} {V Y W x : ℕ → ℝ} {f : ℝ → ℝ}
+  {α b U s T M β R η τ d γ tol : ℝ}
 
 theorem shift_one (hL : Tendsto V atTop atTop) :
     Tendsto (fun i => EventApply.shift (V i)) atTop (𝓝 1) := by
@@ -50,11 +50,11 @@ theorem uniform (reg : Regime atTop N V Y W)
     (ha : 0 ≤ α) (hb : 0 < b) (hu : b ≤ U) (hs : 0 < s)
     (hf : H1Density f) (hfu : Slopes (ext f) b U)
     (hT : 0 ≤ T) (hM : 0 ≤ M) (hβ : 0 < β) (hR : 0 < R) (hη : 0 < η)
-    (ht : 0 < τ) (hd : 0 < d) (htol : 0 < tol) (hγ : tol < γ)
-    (hc₁ : 0 < c₁) (hc₂ : 0 < c₂) (hlo : Tendsto lo atTop (𝓝 c₁))
-    (hup : Tendsto up atTop (𝓝 c₂))
-    (h₁ : 0 ≤ a₁) (h₁' : a₁ < 16*cStar/c₂^2) (h₂ : 16*cStar/c₁^2 < a₂) :
+    (ht : 0 < τ) (hd : 0 < d) (htol : 0 < tol) (hγ : tol < γ) :
     ∃ B, 1 ≤ B ∧ ∃ P > (0:ℝ), ∀ K : ℝ, 0 ≤ K → ∃ D > (0:ℝ),
+    ∀ {lo up : ℕ → ℝ} {c₁ c₂ a₁ a₂ : ℝ}, 0 < c₁ → 0 < c₂ →
+    Tendsto lo atTop (𝓝 c₁) → Tendsto up atTop (𝓝 c₂) →
+    0 ≤ a₁ → a₁ < 16*cStar/c₂^2 → 16*cStar/c₁^2 < a₂ →
     ∀ᶠ i in atTop, ∀ {p q y σ ρ : ℝ} {F : ℝ → ℝ}, 0 ≤ p → q ≤ 1 → q-p ≤ K*Y i →
       ShapeSeparation.Steep (ext f) p q s →
       ShapeSpacing.Smooth (ext f) F p q y b T M β →
@@ -80,6 +80,7 @@ theorem uniform (reg : Regime atTop N V Y W)
   obtain ⟨J',H,K',_,_,_,_,hrd⟩ := EventBounds.prepare reg he (Eventually.of_forall he')
     ha hb hu hC hK hM hβ hd ha₀ τ T R hi
   refine ⟨constant κ τ C J,by unfold constant; positivity,?_⟩
+  intro lo up c₁ c₂ a₁ a₂ hc₁ hc₂ hlo hup h₁ h₁' h₂
   filter_upwards [hj,hrd,EventBounds.allowance_small reg.level he hγ hi K' d,reg.pos_w,
     EventApply.upper reg.level hx hz hc₁ hlo h₂ H γ,
     EventApply.lower reg.level hx hz hc₂ hup h₁ h₁' H γ]
