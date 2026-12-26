@@ -28,3 +28,6 @@ example : RankingUnit := ranking_unit
 /-! All of H¹[0,1], against `GoalsFormula`. -/
 example : GapUnit := gap_unit
 #print axioms gap_unit
+example : FormulaUnit := formula_unit
+#print axioms formula_unit
+#print axioms Formula.limit_points_mem

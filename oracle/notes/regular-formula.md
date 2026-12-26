@@ -1,6 +1,6 @@
 # Hindsight at second order: one formula for all of $H^1[0,1]$
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Notation as in [regular-second-order.md](regular-second-order.md). Cited results are listed in section 7.
+Status: **Theorem 1 and part (a) of the corollary are proved in Lean** ([formula_unit](../lean/RegularSecond/Formula/Main.lean)). The rest is a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Notation as in [regular-second-order.md](regular-second-order.md). Cited results are listed in section 7.
 
 ## 0. Setting and results
 
@@ -148,6 +148,12 @@ On $S'$, $M\le\inf M+t_n\gamma_n$. Hence $Z_n\ge\sqrt{\frac43b_n}-t_n-o_p(1)\ge\
 Let $\delta\to0$. So $Z_n-\Phi_n\to0$ in probability.
 
 **Expectation.** By Lemma 1, whp $L(m)>\inf M$ for $|m/m_0-1|>\frac12$ and $|D_m|\le C\gamma_n$ for $|m/m_0-1|\le\frac12$. So $Z_n\le C$ off an event of probability $Cn^{-1}$. On that event $Z_n\le\inf M/\gamma_n\le C\sqrt{m_0}$, as $L\ge0$. This contributes $O(n^{-5/6})$ to $\mathbb EZ_n^+$. Also $Z_n^-\le|D_{m^*}|/\gamma_n$ has mean $O(1/\sqrt{\log m_0})$. As $\Phi_n$ is bounded, $Z_n-\Phi_n$ is uniformly integrable, and $\mathbb E|Z_n-\Phi_n|\to0$. $\square$
+
+*Simplifications in the [Lean proof](../lean/RegularSecond/Formula/Main.lean).*
+- *All $m$ outside the window.* For $m_0/2\le m\le Bn$ the lower tail $D_m\ge-C\sqrt{m\log n}/n$ holds off an event of probability $O(1/n)$. For $m>Bn$ the loss is at least a constant. So no test function is needed.
+- *Window.* A fixed relative width that depends on $\epsilon$ is enough, in place of $\epsilon_n\to0$.
+- *Thinning.* Take the largest residue class mod $T$ in the level set. It has at least a share $1/T$ of the elements, at distance at least $T$.
+- *No second moments.* $\mathbb ED_m=0$ gives $\mathbb E|D_m|=2\mathbb ED_m^-$, so the lower tail alone controls the noise at one grid.
 
 **Proof of the corollary.** (a) is (1c).
 

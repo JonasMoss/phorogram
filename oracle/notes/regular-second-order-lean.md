@@ -65,8 +65,8 @@ Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as defini
 
 | Goal | Content | Folder | Status |
 |---|---|---|---|
-| `FormulaUnit` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ for every nonuniform $f\in H^1[0,1]$, also in $L^1$ | `Formula` | open |
-| `LimitPointsUnit` | $\limsup\le2/\sqrt3$, and one $f$ whose limit points are $[0,2/\sqrt3]$ | `Values` | open |
+| `FormulaUnit` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ for every nonuniform $f\in H^1[0,1]$, also in $L^1$ | [`Formula`](../lean/RegularSecond/Formula/Main.lean) | **proved**: `formula_unit` |
+| `LimitPointsUnit` | $\limsup\le2/\sqrt3$, and one $f$ whose limit points are $[0,2/\sqrt3]$ | `Values` | the first half is proved (`Formula.limit_points_mem`), the density is open |
 | `GapUnit` | best and second best loss are not closer than $\epsilon\sqrt{m_0}/(n\sqrt{\log n})$ except with probability $C\epsilon$, in $H^1$ | [`Gap`](../lean/RegularSecond/Gap/Interface.lean) | **proved**: `gap_unit` |
 | `ExactChoiceUnit` | under (S) the spline rule finds the hindsight choice with probability tending to $1$ | `Spline` | open |
 

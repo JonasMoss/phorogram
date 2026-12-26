@@ -120,7 +120,9 @@ theorem gauss_lower (hf : UnitH1 f f') {ε d : ℝ} (hε : 0 < ε) (hd0 : 0 < d)
       rw [e]
       calc _ ≤ 3 / V * (δ / 3 * V) := by gcongr; exact (le_abs_self _).trans this
         _ = δ := by field_simp)
-  refine le_trans (measureReal_mono fun w hw i => ?_) (key.trans (hx2.trans (by linarith)))
+  refine le_trans (measureReal_mono fun w hw => ?_) (key.trans (hx2.trans (by linarith)))
+  rw [mem_ofPred_eq] at hw ⊢
+  intro i
   have h7 := hw i (hS' i.2)
   rw [cen_gNoise (fun k hk => (h3 k hk).2.2.1) (hSW i.2)] at h7
   rw [Maxima.gForm_smul, gForm_neg, Fintype.card_coe, inv_mul_lt_iff₀ hσ,
