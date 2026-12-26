@@ -107,7 +107,8 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 | Theorem 4(a,b) | nested menu bound and comparison of integer and continuous hindsight under (S) and $T_{1/4}$ | [`Menus`](../lean/RegularSecond/LineFormula/Menus.lean) | **proved** by `nested_menu_value`, `menu_comparison` and `integer_menu_hindsight` |
 | Theorem 4(c) | one compactly supported $H^1$ density on both domains gives both reversals along different subsequences, with diverging normalized costs | [Split](../lean/RegularSecond/Split/Main.lean) | **proved** by `Split.separation` |
 | Theorem 4(d) | for compact support the $n^{-1/6}$ mesh in inverse width and phase loses $o(\gamma_n)$ in expected least loss, without (S) | [Mesh](../lean/RegularSecond/Mesh/Main.lean) | **proved** by `Mesh.cost_value` and `Mesh.hindsight` |
-| Proposition 3 | an even–odd shift larger than the gap scale in the mean plain score minus loss, under (S) and all $T_q$, $0<q<1/2$ | [Parity](../lean/RegularSecond/Parity/Main.lean) | **proved** by `Parity.proposition_three` |
+| Proposition 3 | one density with (S) and every $T_q$, $0<q<1/2$, exhibits an even–odd shift larger than the gap scale along one subsequence, both in the mean and in the observed plain score minus loss | [Parity](../lean/RegularSecond/Parity/RestSample.lean) | **proved** by `Parity.proposition_three_sample` |
+| Continuous selection | under (S), either spline score on the $n^{-2}$ mesh has regret $o_p(s_n)$ with $T_{3/4}$ and $o_p(s_n/\sqrt{\log n})$ with $T_2$ against all continuous grids. With $T_2$ the selected and hindsight grids agree on all but a vanishing fraction of observations, up to relabeling | [Continuous](../lean/RegularSecond/Continuous/Main.lean) | **proved** by `Continuous.noise_regret`, `Continuous.gap_regret` and `Continuous.agreement` |
 | Near-optimal grids | under $H^1$, regret $o_p(s_n/\sqrt{\log n})$ implies vanishing distance and empirical bin disagreement for any pair of grids | [Share](../lean/RegularSecond/Continuous/Share.lean) | **proved** by `Continuous.share_of_regret` |
 | Proposition 5 | heavy-tail examples defeat every deterministic polynomial list of grids | [`Lists`](../lean/RegularSecond/Sharp/Lists.lean) | **proved** by `polynomial_lists_half` and `polynomial_lists` |
 | `ExactChoiceLine` | under (S) the spline rule finds hindsight over all positive integers with an edge at zero. The plain score also assumes $f'\in L^1$ or $T_{1/2}$. The off-diagonal score needs neither | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
@@ -116,7 +117,7 @@ The [line example](../lean/RegularSecond/Counter/Line.lean) has a finite full-li
 
 **Scope of the comparison.** For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$.
 
-**Open in Lean.** [Theorem 4](regular-exact-line.md) still requires the regret bound for the spline rules on the fine mesh against all continuous grids. The parity shift in Proposition 3 concerns score approximation. Whether the plain rule actually fails on that example is open.
+**Open in Lean.** For [Theorem 4 on continuous selection](regular-exact-line.md), the general $\kappa(\theta)$ rate and the polynomial improvement under a positive absolute moment remain on paper. The parity shift in Proposition 3 concerns score approximation. Whether the plain rule actually fails on that example is open.
 
 ## Also open
 
