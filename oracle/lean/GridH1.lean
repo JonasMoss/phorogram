@@ -33,8 +33,9 @@ public import GridH1.BandCrossings
 public import GridH1.AllScale
 public import GridH1.SparseRuns
 public import GridH1.DyadicSupply
-public import GridH1.LocalSwingMark
-public import GridH1.CappedCells
+public import GridH1.PhysicalBand
+public import GridH1.CappedSplit
+public import GridH1.CappedLift
 
 /-! # Bins on grids, densities in H¹[0,1]
 
