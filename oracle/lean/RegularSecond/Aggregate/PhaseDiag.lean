@@ -119,21 +119,20 @@ theorem rho_menu_scaled_at (a : ℕ → ℝ) (D : Dens univ f v C) (hc : 0 < c)
       rw [tailSum]; linarith
 
 /-- **On the whole menu.** -/
-theorem rho_likely (a : ℕ → ℝ) (D : Dens univ f v C) (hc : 0 < c)
-    (K : ∀ n, 0 < n → Ker univ (gap4 c n) (k n)) : Likely f fun n X => ∀ m ∈ menu n,
+theorem rho_rate (a : ℕ → ℝ) (D : Dens univ f v C) (hc : 0 < c)
+    (K : ∀ n, 0 < n → Ker univ (gap4 c n) (k n)) : ∃ L : ℝ,
+    ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ ∀ m ∈ menu n,
     |rhoOut (a m) f (1 / m) (k n) X| ≤ (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) ∧
     |(∑ i, dq (a m) (k n) (1 / m) (X i) (X i)) / (n:ℝ) ^ 2| ≤
-      (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) + fac c n m * spread (a m) f (1 / m) := by
+      (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) + fac c n m * spread (a m) f (1 / m)} ≤
+      ENNReal.ofReal (L * (n:ℝ) ^ (-(7 / 100) : ℝ)) := by
   obtain ⟨L, hL⟩ := rho_menu_scaled_at a D hc K
   have h1 := menu_tail (f := f) (A := fun n m z X => |rhoOut (a m) f (1 / m) (k n) X| ≤
     z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ)) (hL.mono fun n h m hm z hz => (h m hm z hz).1)
   have h2 := menu_tail (f := f) (A := fun n m z X => |(∑ i, dq (a m) (k n) (1 / m) (X i) (X i)) / (n:ℝ) ^ 2| ≤
       z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) + fac c n m * spread (a m) f (1 / m))
     (hL.mono fun n h m hm z hz => (h m hm z hz).2)
-  refine tendsto_measure_of_le (u := fun n : ℕ => 2 * (|L| * (n:ℝ) ^ (-(7 / 100) : ℝ))) ?_ ?_
-  · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 7 / 100)).comp
-      (tendsto_natCast_atTop_atTop (R := ℝ))
-    simpa using (this.const_mul |L|).const_mul 2
+  refine ⟨2 * |L|, ?_⟩
   filter_upwards [h1,h2] with n ha hb
   have hsum := (measure_union_le _ _).trans (add_le_add (ha 1 le_rfl) (hb 1 le_rfl))
   refine (measure_mono ?_).trans (hsum.trans ?_)
@@ -142,8 +141,18 @@ theorem rho_likely (a : ℕ → ℝ) (D : Dens univ f v C) (hc : 0 < c)
     by_contra h
     simp only [mem_union, mem_ofPred_eq, not_or, not_not] at h
     exact hX fun m hm => ⟨h.1 m hm,h.2 m hm⟩
-  · rw [two_mul, ENNReal.ofReal_add (by positivity) (by positivity)]
+  · rw [mul_assoc,two_mul, ENNReal.ofReal_add (by positivity) (by positivity)]
     simp
+
+theorem rho_likely (a : ℕ → ℝ) (D : Dens univ f v C) (hc : 0 < c)
+    (K : ∀ n, 0 < n → Ker univ (gap4 c n) (k n)) : Likely f fun n X => ∀ m ∈ menu n,
+    |rhoOut (a m) f (1 / m) (k n) X| ≤ (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) ∧
+    |(∑ i, dq (a m) (k n) (1 / m) (X i) (X i)) / (n:ℝ) ^ 2| ≤
+      (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) + fac c n m * spread (a m) f (1 / m) := by
+  obtain ⟨L,hL⟩ := rho_rate a D hc K
+  exact tendsto_measure_of_le (u := fun n : ℕ => L * (n:ℝ) ^ (-(7 / 100) : ℝ))
+    (by simpa using ((tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 7 / 100)).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))).const_mul L) hL
 
 theorem spread_le (a : ℝ) (D : Dens univ f v C) {h : ℝ} (hh : 0 < h) : spread a f h ≤ 2 := by
   have h1 := integrable_avg (a := a) hh D.integrable

@@ -1,6 +1,6 @@
 # Exact recovery on the eight-phase integer menu on the line
 
-**Status.** [Phases.exact_eight_phase](../lean/RegularSecond/Aggregate/PhaseExact.lean) proves exact recovery in probability for the frozen ten-pilot rule under (S) and either $f'\in L^1$ or a half-log moment. Its benchmark includes all positive integer counts at all eight phases. The [Lean proof](../lean/RegularSecond/Aggregate/README.md) uses the earlier expected regret theorem to localize the selected grid. [PhaseSpread](../lean/RegularSecond/Aggregate/PhaseSpread.lean) also proves exact recovery under the direct condition $r_n\sqrt{\log n}\to0$ and regret $o_p(s)$ under (S) alone. The full quantitative rate, general weight choices and off-diagonal variant remain paper results. See the [formal rate reduction](#formal-rate-reduction) below. A second AI reviewer checked the rates and phase comparisons. The paper proof awaits human review.
+**Status.** [Phases.exact_eight_phase](../lean/RegularSecond/Aggregate/PhaseExact.lean) proves exact recovery in probability for the frozen ten-pilot rule under (S) and either $f'\in L^1$ or a half-log moment. Its benchmark includes all positive integer counts at all eight phases. The [Lean proof](../lean/RegularSecond/Aggregate/README.md) uses the earlier expected regret theorem to localize the selected grid. [PhaseSpread](../lean/RegularSecond/Aggregate/PhaseSpread.lean) also proves exact recovery under the direct condition $r_n\sqrt{\log n}\to0$ and regret $o_p(s)$ under (S) alone. [Phases.recovery_rate](../lean/RegularSecond/Aggregate/PhasePaper.lean) proves the quantitative failure-probability bound for the frozen rule. The sharp expected-regret rate, general weight choices and off-diagonal variant remain paper results. See the [formal rate reduction](#formal-rate-reduction) below. A second AI reviewer checked the rates and phase comparisons. The paper proof awaits human review.
 
 ## Result
 
@@ -129,17 +129,19 @@ For the frozen rule in real arithmetic let $L_*$ be the infimum over **all** pos
 
 Write $p_n(t)$ for the outer probability that **no** pair on the search menu both attains $L_*$ and satisfies the following comparison for every pilot. For each pilot its score error at that pair minus its score error at the selected pair must be at most $t$. Here the score error is the squared distance to the pilot minus realized loss, up to a common additive term. These are [accurate and pilotTail](../lean/RegularSecond/Aggregate/PhaseJoint.lean).
 
-Under (S), [paper_bound](../lean/RegularSecond/Aggregate/PhasePaper.lean) gives constants $L,K>0$ such that, with
+Under (S), [pilot_polynomial](../lean/RegularSecond/Aggregate/PhasePilotRate.lean) gives $L,\beta>0$ such that eventually
 $$
-t_n=2n^{-(5/6+1/200)}+L n^{-5/6}r_n,
+t_n=2n^{-(5/6+1/200)}+L n^{-5/6}r_n,\qquad p_n(t_n)\le n^{-\beta}.
 $$
-we have $p_n(t_n)\to0$ and for every sufficiently large $n$ and all $A\ge0$
+Consequently [recovery_rate and joint_coarse](../lean/RegularSecond/Aggregate/PhasePaper.lean) give $K,\alpha>0$ such that for every sufficiently large $n$ and every $A\ge0$,
 $$
-\Pr^*(F_n)+\mathbb E D_n/s
-\le (1+A)\big[p_n(t_n)+K(n^{-1/400}+r_n\sqrt{\log n})\big]
-    +2n^2 p_n(As).
+\begin{aligned}
+R_n&=K(n^{-\alpha}+r_n\sqrt{\log n}),\\
+\Pr^*(F_n)&\le R_n,\\
+\Pr^*(F_n)+\mathbb E D_n/s&\le (1+A)R_n+2n^2 p_n(As).
+\end{aligned}
 $$
-The $2n^2$ accounts for the largest possible loss on the search menu divided by $s$. The finer comparison only has to resolve near ties. The coarser one controls the expectation on rare samples.
+The $2n^2$ accounts for the largest possible loss on the search menu divided by $s$. The finer comparison resolves near ties. The coarser one controls the expectation on rare samples.
 
 **Exceptional counts.** [exceptional_probability](../lean/RegularSecond/Aggregate/PhaseExceptional.lean) proves (3) under (S) with $c_0=1/100$ for any deterministic list of at most $m_0^{13/20}$ counts in $\mathcal W$, testing all eight phases. The proof uses a phase-zero witness with loss at most $F(m_0)-0.99\gamma$. Except with polynomially small probability each listed grid has loss at least its risk minus $0.96\gamma$, and its risk is at least $F(m_0)-0.01\gamma$ eventually. The proof uses the heavy and light bin estimates from the line formula.
 
@@ -156,6 +158,6 @@ This covers the selected grid and every menu minimizer simultaneously. In partic
 
 Under (S), [window_attainment_rate](../lean/RegularSecond/Aggregate/PhaseAttainment.lean) puts all these grids inside $\mathcal W$ with failure probability at most $3n^{-1/400}$ eventually. This follows from the menu localization estimate since $g_n\le\gamma$ eventually and $L_\infty\le L_{\hat G}$.
 
-[Multiplicity of minimizers causes no difficulty in the local comparison](../lean/RegularSecond/Aggregate/PhaseLocalizationRate.lean). By [pilotTail_local](../lean/RegularSecond/Aggregate/PhaseAttainment.lean), for some $\alpha>0$, eventually $p_n(t)$ is bounded uniformly in $t$ by $n^{-\alpha}$ plus two failure probabilities. The first concerns the $\gamma/100$ bound on differences of pilot errors throughout $\mathcal W$, which excludes exceptional counts for both winners. The second concerns the finer bound $t$ between unflagged counts in that window.
+**Local pilot errors.** [window_error_rate](../lean/RegularSecond/Aggregate/PhasePilotRate.lean) bounds differences of pilot errors simultaneously for the ten frozen pilots. Throughout $\mathcal W$ they are at most $\gamma/100$, and between unflagged counts they are at most $t_n$, except on an event of polynomially small outer probability. [split_rate](../lean/RegularSecond/Aggregate/PhaseSplit.lean) uses the same center for all eight phases of each pilot. The derivative estimate has failure $O(n^{-1/200})$ and the stochastic residual estimate has failure $O(n^{-7/100})$ before combining events. The uniform Fourier bound costs $O(s)$, absorbed by $\gamma/100$ eventually. Away from exceptional counts the sharper Fourier bound leaves the diagonal spread term in $t_n$. Combining these comparisons with [localization](../lean/RegularSecond/Aggregate/PhaseLocalizationRate.lean) and [attainment](../lean/RegularSecond/Aggregate/PhaseAttainment.lean) gives the stated bound on $p_n(t_n)$.
 
-**Remaining estimates.** For example, $p_n(t_n)=O(n^{-b})$ and $p_n(As)=O(n^{-2-b})$ for some fixed $A,b>0$ would finish the displayed paper rate for the frozen selector. The two local score estimates remain open for the fine comparison. The polynomial localization estimate alone cannot absorb the factor $2n^2$ in the coarse term. An alternative for the second estimate is to bound the expected excess above $As$ directly.
+**Remaining estimate.** A bound $p_n(As)=O(n^{-2-b})$ for some fixed $A,b>0$ would finish the expected-regret rate. The polynomial localization estimate alone cannot absorb the factor $2n^2$. An alternative is to bound the expected excess above $As$ directly.

@@ -93,13 +93,11 @@ end
 def Slim (U : Set ℝ) (f v : ℝ → ℝ) (c : ℝ) (k : ℕ → ℝ → ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop :=
   ∃ d, Err U (gap4 c n) f v (linePilot (k n) X) d ∧ nrm d ≤ (n:ℝ) ^ (-(1 / 8) + 1 / 200 : ℝ)
 
-theorem slim_likely (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
-    (K : ∀ n, 0 < n → Ker U (gap4 c n) (k n)) : Likely f fun _ X => Slim U f v c k X := by
+theorem slim_rate (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
+    (K : ∀ n, 0 < n → Ker U (gap4 c n) (k n)) : ∀ᶠ n : ℕ in atTop,
+      sampleLaw f n {X | ¬ Slim U f v c k X} ≤
+        ENNReal.ofReal (4 * c⁻¹ * (n:ℝ) ^ (-(1 / 200) : ℝ)) := by
   have hC := D.mod.pos
-  refine tendsto_measure_of_le (u := fun n : ℕ => 4 * c⁻¹ * (n:ℝ) ^ (-(1 / 200) : ℝ)) ?_ ?_
-  · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1 / 200)).comp
-      (tendsto_natCast_atTop_atTop (R := ℝ))
-    simpa using this.const_mul (4 * c⁻¹)
   filter_upwards [gap4_ord hc, eventually_ge_atTop 1, ord_small (24 * (1 * c⁻¹ ^ 2) + 96 * C * c)
     (a := -(1 / 4) + 1 / 200) (b := -(1 / 4) + 1 / 100) (ε := 1) (by norm_num) one_pos]
     with n ⟨hδ, hδ1, hJ, hJi⟩ h1 hO
@@ -148,5 +146,13 @@ theorem slim_likely (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
     have := (hJi.mul hn (hi.mul hn hzi)).2
     refine this.trans_eq ?_
     rw [one_mul, mul_one]; congr 2; norm_num
+
+theorem slim_likely (D : Dens U f v C) (P : Pair Ω U) (hc : 0 < c)
+    (K : ∀ n, 0 < n → Ker U (gap4 c n) (k n)) : Likely f fun _ X => Slim U f v c k X := by
+  refine tendsto_measure_of_le (u := fun n : ℕ => 4 * c⁻¹ * (n:ℝ) ^ (-(1 / 200) : ℝ)) ?_ ?_
+  · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1 / 200)).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+    simpa using this.const_mul (4 * c⁻¹)
+  exact slim_rate D P hc K
 
 end OracleCount.RegularSecond.LineSpline

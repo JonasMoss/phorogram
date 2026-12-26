@@ -25,16 +25,20 @@ def lineKernels (hΩ : Ω ∈ lineDomains) : Kernels ℝ := fun a n =>
   if h : 0 < gap4 a⁻¹ n then Classical.choose ((exact_choice_line Ω hΩ).1 _ h)
   else fun _ _ => 0
 
-theorem lineKernels_valid (hΩ : Ω ∈ lineDomains) : Valid Ω lineMultipliers (lineKernels hΩ) := by
-  intro a ha
+theorem lineKernels_spacing (hΩ : Ω ∈ lineDomains) (a : ℝ) (ha : a ∈ lineMultipliers) :
+    0 < a⁻¹ ∧ ∀ n, 0 < n → SplineKernel Ω (gap4 a⁻¹ n) (lineKernels hΩ a n) := by
   have hp : 0 < a := by
     simp only [lineMultipliers, Finset.mem_insert, Finset.mem_singleton] at ha
     rcases ha with h|h|h|h|h|h|h|h|h|h <;> rw [h] <;> norm_num
-  refine ⟨a⁻¹,by positivity,fun n hn => ?_⟩
+  refine ⟨by positivity,fun n hn => ?_⟩
   have h : 0 < gap4 a⁻¹ n := by unfold gap4; positivity
   unfold lineKernels
   rw [dite_eq_left h]
   exact Classical.choose_spec ((exact_choice_line Ω hΩ).1 _ h)
+
+theorem lineKernels_valid (hΩ : Ω ∈ lineDomains) : Valid Ω lineMultipliers (lineKernels hΩ) := by
+  intro a ha
+  exact ⟨a⁻¹,lineKernels_spacing hΩ a ha⟩
 
 /-- Smallest optimal reciprocal width in the empirical anchored menu. -/
 def frozenLinePick (hΩ : Ω ∈ lineDomains) {n : ℕ} (X : Fin n → ℝ) :=

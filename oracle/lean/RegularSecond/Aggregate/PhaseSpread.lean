@@ -1,6 +1,6 @@
 module
 
-public import RegularSecond.Aggregate.PhaseJoint
+public import RegularSecond.Aggregate.PhasePilotRate
 
 /-! # Explicit spread dependence for the frozen empirical pilot -/
 
@@ -15,121 +15,18 @@ variable {f v f' : ℝ → ℝ} {C c : ℝ}
 
 open Anchored
 
-/-- The paper's rₙ on the central part of the search menu. -/
-def spreadRadius (f f' : ℝ → ℝ) (n : ℕ) : ℝ :=
-  sSup (insert 0 {y | ∃ m ∈ menu n, ∃ p : Fin 8,
-    |(m:ℝ) - lineCount f' n| ≤ lineCount f' n / 2 ∧
-    y = Shift.spread (edge m p) f (1/m)})
-
-theorem radius_le (D : LineSpline.Dens univ f v C) :
-    ∀ᶠ n : ℕ in atTop, 0 ≤ spreadRadius f f' n ∧
-      ∀ m ∈ menu n, ∀ p, |(m:ℝ) - lineCount f' n| ≤ lineCount f' n / 2 →
-        Shift.spread (edge m p) f (1/m) ≤ spreadRadius f f' n := by
-  filter_upwards [menu_pos] with n hp
-  unfold spreadRadius
-  have hb : BddAbove (insert 0 {y | ∃ m ∈ menu n, ∃ p : Fin 8,
-      |(m:ℝ) - lineCount f' n| ≤ lineCount f' n / 2 ∧
-      y = Shift.spread (edge m p) f (1/m)}) := by
-    refine ⟨2,?_⟩
-    rintro _ (rfl | ⟨m,hm,p,_,rfl⟩)
-    · norm_num
-    · have := hp m hm
-      exact Shift.spread_le _ D (by positivity)
-  exact ⟨le_csSup hb (.inl rfl),fun m hm p h => le_csSup hb (.inr ⟨m,hm,p,h,rfl⟩)⟩
-
-def scoreBound (f f' : ℝ → ℝ) (n : ℕ) (L : ℝ) :=
-  2 * (n:ℝ)^(-(5/6+1/200):ℝ) + L * (n:ℝ)^(-(5/6):ℝ) * spreadRadius f f' n
-
 variable (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
   (D : LineSpline.Dens univ f v C) (hv : v =ᵐ[volume] f')
 
 include hf hs D hv
 
-private theorem component_phase (p : Fin 8) (hc : 0 < c) :
-    ∃ L > (0:ℝ), Likely f fun n X =>
-      ∀ g d r, Moving.Fine (fun m => edge m p) f v c 1 n g d r →
-      ∀ m ∈ menu n, competitive f v n (loss f (1/m) (edge m p) X) →
-        2 * |Moving.exc (fun i => edge i p) f v d c (fun x => g x - f x) r n m| ≤
-          scoreBound f f' n L := by
-  let b := fun m => edge m p
-  obtain ⟨L,hL,hu⟩ := Moving.exc_rate b D hc (τ := 1) ⟨zero_le_one,le_rfl⟩ (thr C c)
-  refine ⟨L,hL,?_⟩
-  apply ((localized hf hs D hv b).and (Moving.bad_likely b hf hc D hv)).mono
-  filter_upwards [hu,radius_le (f' := f') D,
-    window_near D.energy_pos (by norm_num : (1/20:ℝ) < 1/4)]
-    with n h hr hw X hx g d r F m hm hl
-  obtain ⟨hwin,hlt⟩ := hx.1 m hm hl
-  have he := h g d r F m hwin (not_lt.mp fun ht =>
-    hlt.not_ge (hx.2 m ((Moving.mem_bad b).mpr ⟨hwin,ht⟩)))
-  have hcl := hw m hwin
-  rw [CloseTo,pr_count,LineSpline.count_congr hv] at hcl
-  rw [one_mul] at he
-  exact he.trans (add_le_add le_rfl (mul_le_mul_of_nonneg_left (hr.2 m hm p hcl) (by positivity)))
-
-private theorem component (a : ℝ) (ha : a ∈ lineMultipliers) :
-    ∃ L > (0:ℝ), Likely f fun n X => ∃ t : ℝ, ∀ m ∈ menu n, ∀ p : Fin 8,
-      competitive f v n (loss f (1/m) (edge m p) X) →
-        2 * |errorAt f a X m p - t| ≤ scoreBound f f' n L := by
-  obtain ⟨c,hc,h⟩ := lineKernels_valid domain a ha
-  have K : ∀ n, 0 < n → Ker univ (gap4 c n) (lineKernels domain a n) := by
-    intro n hn
-    have hk := ker_cut (Or.inl ⟨rfl,rfl⟩ : Pair univ univ)
-      (by unfold gap4; positivity) (h n hn)
-    rwa [show cut univ (lineKernels domain a n) = lineKernels domain a n by
-      ext x y; simp [cut]] at hk
-  choose L hL hu using fun p => component_phase hf hs D hv p hc
-  have he := likely_finset (Finset.univ : Finset (Fin 8))
-    (fun p n X => ∀ g d r, Moving.Fine (fun m => edge m p) f v c 1 n g d r →
-      ∀ m ∈ menu n, competitive f v n (loss f (1/m) (edge m p) X) →
-        2 * |Moving.exc (fun m => edge m p) f v d c (fun x => g x - f x) r n m| ≤
-          scoreBound f f' n (L p)) (fun p _ => hu p)
-  refine ⟨∑ p, L p,Finset.sum_pos (fun p _ => hL p) Finset.univ_nonempty,?_⟩
-  apply ((split_likely D hc K).and he).mono
-  filter_upwards [radius_le (f' := f') D] with n hr X hx
-  obtain ⟨⟨t,ht⟩,he'⟩ := hx
-  refine ⟨t, fun m hm p hl => ?_⟩
-  obtain ⟨d,r,F,hF⟩ := ht p
-  unfold errorAt
-  rw [hF m hm]
-  refine (he' p (Finset.mem_univ _) _ _ _ F m hm hl).trans ?_
-  unfold scoreBound
-  have := hr.1
-  gcongr
-  exact Finset.single_le_sum (fun i _ => (hL i).le) (Finset.mem_univ p)
-
-private theorem accurate_bound :
-    ∃ L > (0:ℝ), Likely f fun n X => accurate f (scoreBound f f' n L) X := by
-  classical
-  choose! L hL hu using component hf hs D hv
-  have he := likely_finset lineMultipliers
-    (fun a n X => ∃ t : ℝ, ∀ m ∈ menu n, ∀ p : Fin 8,
-      competitive f v n (loss f (1/m) (edge m p) X) →
-        2 * |errorAt f a X m p - t| ≤ scoreBound f f' n (L a)) hu
-  refine ⟨∑ a ∈ lineMultipliers, L a, Finset.sum_pos hL lineMultipliers_nonempty,?_⟩
-  apply (((competitive_likely hf hs D hv).and (near_eight hf)).and he).mono
-  filter_upwards [pick_spec,menu_pos,radius_le (f' := f') D] with n hp hm hr X hx
-  obtain ⟨⟨hsel,j,hj,q,hq⟩,h⟩ := hx
-  refine ⟨j,hj,q,hq,fun a ha => ?_⟩
-  have hmem := (hp X).1
-  have hjm : loss f (1/j) (edge j q) X ≤ selected f X :=
-    hq.le.trans (bestLoss_eight_le X (hm _ hmem) (phase (pick X) X))
-  obtain ⟨t,ht⟩ := h a ha
-  have h1 := ht (pick X) hmem (phase (pick X) X) hsel
-  have h2 := ht j hj q (hjm.trans (show selected f X ≤ _ from hsel))
-  refine le_trans (b := scoreBound f f' n (L a)) ?_ ?_
-  · linarith only [h1,h2,le_abs_self (errorAt f a X j q - t),
-      neg_le_abs (errorAt f a X (pick X) (phase (pick X) X) - t)]
-  · unfold scoreBound
-    have := hr.1
-    gcongr
-    exact Finset.single_le_sum (fun i hi => (hL i hi).le) ha
-
 omit D hv in
 theorem pilot_rate :
     ∃ L > (0:ℝ), Likely f fun n X => accurate f (scoreBound f f' n L) X := by
-  obtain ⟨v,C,D,hv⟩ := exists_dens (Or.inl ⟨rfl,rfl⟩ : Pair univ univ) hf hs
-  rw [Set.indicator_univ] at D
-  exact accurate_bound hf hs D hv
+  obtain ⟨L,hL,α,hα,h⟩ := pilot_polynomial hf hs
+  refine ⟨L,hL,?_⟩
+  exact tendsto_measure_of_le (u := fun n : ℕ => (n:ℝ)^(-α))
+    ((tendsto_rpow_neg_atTop hα).comp (tendsto_natCast_atTop_atTop (R := ℝ))) h
 
 omit hs hv in
 private theorem radius_small {ε : ℝ} (he : 0 < ε) :

@@ -125,11 +125,13 @@ only `LineH1` and `HalfSmooth`, regret divided by $\sqrt{m_0}/n$ tends
 to zero in probability.
 
 [PhaseRate](PhaseRate.lean) proves a near-tie bound uniform in the
-tolerance. [PhaseJoint](PhaseJoint.lean) and [PhasePaper](PhasePaper.lean)
-use it to bound failure probability and scaled mean regret together.
+tolerance. [PhasePilotRate](PhasePilotRate.lean) proves polynomial
+failure bounds for the two local pilot comparisons. Combining them,
+[PhasePaper](PhasePaper.lean) gives an eventual upper bound
+$K(n^{-\alpha}+r_n\sqrt{\log n})$ on failure to recover the unique
+winner among all positive integer counts and eight phases.
 The [rate reduction](../../../notes/regular-eight-exact.md#formal-rate-reduction)
-specifies the two pilot error probabilities whose polynomial bounds
-remain open in Lean.
+leaves one coarse pilot tail for the sharp expected-regret bound.
 
 ### Direct comparison with phase zero
 
