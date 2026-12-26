@@ -128,4 +128,32 @@ theorem far_xi (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f v) (hθ : θ = 3/4 �
     rw [hpow]
     exact div_le_div_of_nonneg_right (min_le_left _ _) (sq_nonneg _)
 
+/-- The uniform bound in outer probability. -/
+theorem far_probability (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f v) (hθ : θ = 3/4 ∨ θ = 2)
+    (hm : LogMoment f θ) {κ η : ℝ} (hκ : 0 < κ) (hη : 0 < η) :
+    Tendsto (fun n : ℕ => sampleLaw f n {X | ∃ h a : ℝ,
+      κ / (n:ℝ)^(1/3:ℝ) ≤ h ∧ h ≤ 1 ∧
+      (∑ i ∈ mid ⌈(n:ℝ)^(1/300:ℝ)⌉₊, ∫ x in piece i, dens f h a X x) +
+        η * ((n:ℝ)^(-(5/6):ℝ) / (if θ = 2 then √(log n) else 1)) <
+        1 / (n*h) - noise f h a X}) atTop (𝓝 0) := by
+  rw [ENNReal.tendsto_nhds_zero]
+  intro ε hε
+  obtain ⟨t,ht,hε⟩ : ∃ t : ℝ, 0 < t ∧ ENNReal.ofReal t ≤ ε := by
+    rcases eq_or_ne ε ⊤ with rfl | h
+    · exact ⟨1,one_pos,le_top⟩
+    · exact ⟨ε.toReal,ENNReal.toReal_pos hε.ne' h,ENNReal.ofReal_toReal_le⟩
+  filter_upwards [far_xi hΩ hf hθ hm hκ (mul_pos ht hη),eventually_gt_atTop 1]
+    with n ⟨ξ,hi,hp,he,hx⟩ hn
+  have := (LineH1.weak hΩ hf).isProbability_sample n
+  let w := (n:ℝ)^(-(5/6):ℝ) / (if θ = 2 then √(log n) else 1)
+  have hl := log_pos (show (1:ℝ) < n by exact_mod_cast hn)
+  have hw : 0 < w := by unfold w;split <;> positivity
+  refine le_trans (b := sampleLaw f n {X | η*w ≤ ξ X}) (measure_mono ?_) (le_trans ?_ hε)
+  · rintro X ⟨h,a,hh,hh',hbad⟩
+    exact le_of_lt (lt_of_add_lt_add_left (hbad.trans_le (hx X h a hh hh')))
+  · rw [← ofReal_measureReal (measure_ne_top _ _)]
+    refine ENNReal.ofReal_le_ofReal (le_of_mul_le_mul_left ?_ (mul_pos hη hw))
+    exact ((mul_meas_ge_le_integral_of_nonneg (.of_forall hp) hi _).trans he).trans_eq
+      (by unfold w; ring)
+
 end OracleCount.RegularSecond.Continuous
