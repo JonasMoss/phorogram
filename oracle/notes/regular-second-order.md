@@ -1,6 +1,6 @@
 # Regular histograms: what hindsight is worth at second order
 
-Status: paper proof. Lean verifies the main statement, $\Gamma_n/\gamma_n\to1$ under (S) ([details](regular-second-order-lean.md)), but not P6 to P8 or the constant $2/\sqrt3$. Two AI referees checked it and this version includes their repairs, among them a corrected counterexample (P6) and a pilot rule without sample splitting (P8). No human has refereed it. Two steps rest on cited theorems (KMT, and Gaussian comparison for maxima of Wiener functionals). Prior literature has not been searched properly.
+Status: paper proof. Lean verifies parts 1 and 2 of Theorem 1 ([details](regular-second-order-lean.md)). For part 3 it verifies agreement of the winners with probability tending to one and $\Gamma_{n_j}=o(\gamma_{n_j})$. The faster decay in P6 remains on paper. Two AI referees checked it and this version includes their repairs, among them a corrected counterexample (P6) and a pilot rule without sample splitting (P8). No human has refereed it. Two steps rest on cited theorems (KMT, and Gaussian comparison for maxima of Wiener functionals). Prior literature has not been searched properly.
 
 [regular-grid.tex](../note/regular-grid.tex) shows that choosing a regular grid after seeing the sample gains nothing at first order. This note finds the next term on $[0,1]$ with $m$ equal bins, and says when a data-driven rule attains it.
 
@@ -50,7 +50,9 @@ an element of the second chaos with variance $\sim2m\|f\|^2/n^2$ and operator no
 $$|\mathbb E\max F-\mathbb E\max Z|\le b\,\Delta+2b^{-1}\log d,\qquad\Delta=\mathbb E\max_{i,j}|C_{ij}-\langle\mathcal DF_i,-\mathcal D\mathcal L^{-1}F_j\rangle|,$$
 for all $b>0$, where $\mathcal D$ and $\mathcal L$ are the Malliavin derivative and the Ornstein-Uhlenbeck generator ([Koike 2019](https://arxiv.org/abs/1709.00353), arXiv version, Proposition 2.1). Here the inner product is $2W^\top A_iA_jW$, with mean $C_{ij}$ and standard deviation $O(\|A_i\|_{op}\|A_j\|_{HS})=O(m_0^{-1/2})$. So $\Delta=O(m_0^{-1/2}\log m_0)$, and the best $b$ gives an error of $m_0^{-1/4}$ up to logs. The increments of $Z$ have variance at least $2(\frac13-o(1))$ in units of $\mathrm{Var}D_m$, so Sudakov-Fernique gives $\mathbb E\max\ge\sigma\sqrt{2\log|S|}(1-o(1))$. Let $\eta\to0$. By the Gaussian Poincaré inequality the variance of the maximum, also with the deterministic $M(m)$ inside, is at most $\mathbb E\sup_m\|\nabla D_m\|^2=O(m_0/n^2)=o(\gamma_n^2)$, giving convergence in probability.
 
-**P6. Counterexample.** Fix $\beta>0$ with $s-1<\beta<\frac12$ and let
+**P6. Counterexample.** The [Lean example](../lean/RegularSecond/Counter/Failure.lean) uses a single density in all $H^s$ with $1\le s<3/2$. It also proves [Theorem E](regular-exact.md) on the same subsequence. The following argument aims at the stronger decay rate of part 3.
+
+Fix $\beta>0$ with $s-1<\beta<\frac12$ and let
 $$f(x)=1+(x-\tfrac12)+\sum_jw_j(x),\qquad w_j(x)=\gamma_j\frac{\sin(2\pi N_jx)}{2\pi N_j},\qquad\gamma_j=N_j^{-\beta},$$
 with integers $N_1\ge2$ and $N_{j+1}\ge N_j^2$. Then $f>0$, $\int f=1$ and $f\in H^s$. Choose $n_j$ so that $m_0=N_j$ for the energy $1+\frac12\sum_{i<j}\gamma_i^2$. Take $m$ in a window around $N_j$. The risk $M(m)$ is a smooth function of $m$, minimal within $o(1)$ bins of $N_j$, plus $o(N_j^{-5/2})$, plus these isolated dips:
 

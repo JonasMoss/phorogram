@@ -66,23 +66,31 @@ private theorem shift (hab : A ⊆ B) (hb : B ⊆ freeGrids)
     simp [lev]
   · exact lev_mono (log_pos hc) (by exact_mod_cast h) (by exact_mod_cast hcount)
 
+/-- The supremum defining the value is finite even for a varying subfamily. -/
+theorem bounded_submenu (hC : C ∈ lineFamilies Ω) :
+    ∀ᶠ n : ℕ in atTop, ∀ B : Set (ℝ × ℝ), B.Nonempty → B ⊆ C →
+      BddAbove (range fun t : {t : ℝ // 0 ≤ t} =>
+        lev (lineCount f' n) (lineLevel B f f' n t) - t) := by
+  filter_upwards [hf.scale_facts hΩ 1, hf.value_facts hΩ hC one_pos] with
+    n ⟨hn, hc, _, _, hp⟩ ⟨_, hv, _⟩ B hb hbc
+  have hcf : C ⊆ freeGrids := fun _ h => (fits_of_mem hC h).1
+  have he := cost_nonneg hb hbc hp
+  refine ⟨lineValue C f f' n + menuCost B C f f' n, ?_⟩
+  rintro _ ⟨t, rfl⟩
+  exact (shift hΩ hf hbc hcf hn hc hp t).trans
+    (add_le_add_left (hv _ (add_nonneg t.2 he)) _)
+
 /-- Theorem 4(a), deterministic part. The eventual threshold is uniform in the subfamilies. -/
 theorem nested_menu_value (hC : C ∈ lineFamilies Ω) :
     ∀ᶠ n : ℕ in atTop, ∀ A B : Set (ℝ × ℝ), A.Nonempty → A ⊆ B → B ⊆ C →
       0 ≤ menuCost A B f f' n ∧
       lineValue A f f' n ≤ lineValue B f f' n + menuCost A B f f' n := by
-  filter_upwards [hf.scale_facts hΩ 1, hf.value_facts hΩ hC one_pos] with
-    n ⟨hn, hc, _, _, hp⟩ ⟨_, hv, _⟩
+  filter_upwards [hf.scale_facts hΩ 1, hf.value_facts hΩ hC one_pos, bounded_submenu hΩ hf hC] with
+    n ⟨hn, hc, _, _, hp⟩ ⟨_, hv, _⟩ bdd
   intro A B ha hab hbc
   have hcf : C ⊆ freeGrids := fun _ h => (fits_of_mem hC h).1
   have hd := cost_nonneg ha hab hp
-  have he := cost_nonneg (ha.mono hab) hbc hp
-  have hbd : BddAbove (range fun t : {t : ℝ // 0 ≤ t} =>
-      lev (lineCount f' n) (lineLevel B f f' n t) - t) := by
-    refine ⟨lineValue C f f' n + menuCost B C f f' n, ?_⟩
-    rintro _ ⟨t, rfl⟩
-    exact (shift hΩ hf hbc hcf hn hc hp t).trans
-      (add_le_add_left (hv _ (add_nonneg t.2 he)) _)
+  have hbd := bdd B (ha.mono hab) hbc
   have : Nonempty {t : ℝ // 0 ≤ t} := ⟨⟨0, le_rfl⟩⟩
   refine ⟨hd, ciSup_le fun t => ?_⟩
   exact (shift hΩ hf hab (hbc.trans hcf) hn hc hp t).trans

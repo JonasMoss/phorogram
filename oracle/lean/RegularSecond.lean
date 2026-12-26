@@ -26,3 +26,11 @@ public import RegularSecond.Upper.Threshold
 public import RegularSecond.Half.Main
 public import RegularSecond.Sharp.Half
 public import RegularSecond.Sharp.Lists
+public import RegularSecond.Counter.Failure
+public import RegularSecond.Counter.Line
+public import RegularSecond.Pilot.Main
+public import RegularSecond.Modulus.Main
+public import RegularSecond.Variance.Unit
+public import RegularSecond.Variance.Sharp
+public import RegularSecond.Mesh.Main
+public import RegularSecond.Split.Main
