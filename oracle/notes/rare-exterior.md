@@ -397,5 +397,7 @@ transfer of slice inequalities with these exceptional probabilities.
 [FastScanMidpoint](../lean/Penalised/FastScanMidpoint.lean)
 proves the fourth-root imbalance estimate and the local proxy variation
 from the comparison with the midpoint. The midpoint need not belong to
-the tile. Establishing the comparison for a global selection, regular
-geometry and the loss contribution still requires further work.
+the tile. [ShapeSpacing.uniform](../PENALISED-SHAPE-LEAN.md#long-spacings-on-a-slope)
+proves the fixed-tolerance spacing estimate and isolation for the
+empirical fit. The exterior comparison and loss contribution still
+require further work.

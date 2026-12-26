@@ -160,7 +160,11 @@ public import Penalised.FastScanMidpoint
 public import Penalised.FastScanScoreRate
 public import Penalised.FastScanActual
 public import Penalised.FastShapeAbsorb
+public import Penalised.FastShapeBlock
+public import Penalised.FastShapeChain
+public import Penalised.FastShapeCompare
 public import Penalised.FastShapeCubic
+public import Penalised.FastShapeEqual
 public import Penalised.FastShapeHeight
 public import Penalised.FastShapeIsolate
 public import Penalised.FastShapeLinear
@@ -175,10 +179,12 @@ public import Penalised.FastShapeResidual
 public import Penalised.FastShapeRuns
 public import Penalised.FastShapeSeparation
 public import Penalised.FastShapeSlack
+public import Penalised.FastShapeSpacing
 public import Penalised.FastShapeSparse
 public import Penalised.FastShapeSplit
 public import Penalised.FastShapeTile
 public import Penalised.FastShapeTrend
+public import Penalised.FastShapeUnequal
 public import Penalised.FastShapeUpper
 public import Penalised.FastShapeWindow
 public import Penalised.FastPriceLocalisation
