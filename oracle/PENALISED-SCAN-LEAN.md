@@ -118,6 +118,14 @@ and the rare scan limit with a fixed deterministic offset.
   with a prescribed variance clock and a finite mesh exchange. The
   transfer estimates and density-power expansion include twice KL.
 
+* [ScanActual.uniform](lean/Penalised/FastScanActual.lean) proves
+  [uniform approximation of both empirical score differences](notes/rare-exterior.md#uniform-score-approximation)
+  by a deterministic error tending to zero on the good outcomes. This
+  works on the physical iid sample, with one exception on the sample
+  space and an additional coupling exception per good label slice.
+  [FastScanMidpoint](lean/Penalised/FastScanMidpoint.lean) controls
+  anchor imbalance given a comparison with the midpoint.
+
 ## Resampling and empirical costs
 
 * [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves
