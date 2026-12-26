@@ -72,6 +72,13 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Continuous.share_close
 #print axioms Continuous.share_line
 #print axioms Continuous.share_of_regret
+#print axioms Continuous.mesh_list
+#print axioms Continuous.far_probability
+#print axioms Continuous.list_far
+#print axioms Continuous.pair_moment
+#print axioms Continuous.shifted_tail
+#print axioms Continuous.diagonal_tail
+#print axioms Continuous.wave_card
 
 /-! Comparison of nested menus and the cost of integer reciprocal widths. -/
 #print axioms LineFormula.nested_menu_value

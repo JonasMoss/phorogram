@@ -22,6 +22,11 @@ public import RegularSecond.LineRate.Main
 public import RegularSecond.LineSpline.Main
 public import RegularSecond.Parity.RestSample
 public import RegularSecond.Continuous.Share
+public import RegularSecond.Continuous.Menu
+public import RegularSecond.Continuous.Far
+public import RegularSecond.Continuous.ListFar
+public import RegularSecond.Continuous.Residual
+public import RegularSecond.Continuous.Wave
 public import RegularSecond.Aggregate.Main
 public import RegularSecond.LineFormula.Hindsight
 public import RegularSecond.LineFormula.Menus
