@@ -1,6 +1,6 @@
 # Hindsight at second order: one formula for all of $H^1[0,1]$
 
-Status: **Theorem 1 and part (a) of the corollary are proved in Lean** ([formula_unit](../lean/RegularSecond/Formula/Main.lean)). The rest is a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Notation as in [regular-second-order.md](regular-second-order.md). Cited results are listed in section 7.
+Status: **Theorem 1, Theorem 2 and part (a) of the corollary are proved in Lean** ([formula_unit](../lean/RegularSecond/Formula/Main.lean), [limit_points_unit](../lean/RegularSecond/Values/Main.lean)). The Lean proof of Theorem 2 is the simpler one in 6.0. The rest is a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Notation as in [regular-second-order.md](regular-second-order.md). Cited results are listed in section 7.
 
 ## 0. Setting and results
 
@@ -166,6 +166,19 @@ Let $\delta\to0$. So $Z_n-\Phi_n\to0$ in probability.
 ## 6. Proof of Theorem 2
 
 **Idea.** A wave of frequency $m_0+k$ lowers $M(m_0+k)$ by meeting the low frequencies of $f'$. We want to cancel the convexity of $M$ on $|k|\le K$, $K=m_0^a$. With a slope of bounded energy spread over all $x$ this costs too much energy when $a>\frac45$. If the slope has a peak of width about $1/K$ at $x=0$, all the waves are in phase there and share the peak. Then any $a<1$ is possible.
+
+### 6.0 A simpler proof, the one in Lean
+
+**Lemma (slow change).** For every nonuniform $f\in H^1[0,1]$, $\Phi_{n+1}-\Phi_n\to0$. So the limit points of $\Gamma_n/\gamma_n$ form a closed interval for every such $f$: the ratio converges, or it sweeps out an interval.
+
+*Proof.* From $n$ to $n+1$ each risk that matters changes by $O(m_0/n^2)=o(\gamma_n)$, and $m_0$, $\log m_0$ and $\gamma_n$ change by factors $1+O(1/n)$. So the level sets change by $o(1)$ in $t$. $\square$
+
+So it is enough to find one density for which $\Phi_n$ comes close to $0$ infinitely often and close to $2/\sqrt3$ infinitely often. Take $f'=\frac14+\sum_i\rho_i$, where each $\rho_i$ is tiny in $L^2$ given the earlier ones, and of one of two kinds. Below $A$ is $\int f'^2$ before the stage, and $n=6N^3/A$ up to rounding, so that $m_0\approx N$.
+
+- *Low: one sine wave.* $\rho=b\sin(\pi Nx)$ with $N=M^5$, $M$ even, $b=M^{-6}$. At $m=N$ the bin averages of $\rho$ have mean square $4b^2/\pi^2$, and at every other $m$ near $N$ at most $\frac{121}{50}b^2/\pi^2$. So $N$ beats all others by far more than $2\gamma_n$, and $\Phi_n\le0$.
+- *High: one lens at a bin edge.* $\rho=\varphi'$ with $\varphi(y)=\kappa\,\theta(jNy-j^2)$, $N=j^s$, $\kappa^2=A/(24N^3j^4)$, $\theta$ compactly supported and $\theta(w)^2=3w^2+1+(w^3+w)/j^2$ on $[-1,1]$. A grid with $m$ near $N$ has at most one edge $i/m$ in the support, so $\|\rho\|^2-\|\rho-P_m\rho\|^2=2m\varphi(i/m)^2$. With $v=N/m$ and $w=j^2(v-1)$ the leading risk without the lens exceeds its minimum by a multiple of $(v-1)^2(v+2)/v$, and $\theta^2=j^4(v-1)^2(v+2)+v$, so the lens lowers the risk to exactly the same level for all $N\le m\le N+N/j^2$, and to no lower level elsewhere. That is about $N^{1-2/s}$ equally good grids, and $\Phi_n\to2/\sqrt3$ as $s\to\infty$. The energy of $\rho$ is of order $A/j$, so the stages can be summed. $\square$
+
+The rest of section 6 is the first proof, with Fourier waves and a fixed point iteration. It is not in Lean and no longer needed.
 
 ### 6.1 An exact formula
 

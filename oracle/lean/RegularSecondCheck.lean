@@ -31,3 +31,6 @@ example : GapUnit := gap_unit
 example : FormulaUnit := formula_unit
 #print axioms formula_unit
 #print axioms Formula.limit_points_mem
+example : LimitPointsUnit := limit_points_unit
+#print axioms limit_points_unit
+#print axioms Values.value_slow

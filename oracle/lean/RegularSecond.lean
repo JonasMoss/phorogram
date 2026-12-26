@@ -11,6 +11,7 @@ public import RegularSecond.Select.Weights
 public import RegularSecond.Noise.Main
 public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
+public import RegularSecond.Values.Main
 public import RegularSecond.Upper.Threshold
 public import RegularSecond.Half.Main
 public import RegularSecond.Sharp.Half
