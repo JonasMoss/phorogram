@@ -1,12 +1,12 @@
 # Regular histograms at second order: the cleanest statements
 
-Status: Conjecture 2 now has a [paper proof](regular-exact.md). The rest are conjectures with sketches. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
+Status: both conjectures and the first question now have paper proofs, [here](regular-formula.md) and [here](regular-exact.md). Sections 3 and 4 are open. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
 
 ## 1. One formula for all of $H^1$
 
 Let $N_n(t)=\#\{m:M(m)\le\inf M+t\gamma_n\}$.
 
-**Conjecture 1.** For every nonuniform $f\in H^1[0,1]$
+**Conjecture 1 ([proved on paper](regular-formula.md)).** For every nonuniform $f\in H^1[0,1]$
 $$\frac{\Gamma_n}{\gamma_n}=\sup_{t\ge0}\Big[\sqrt{\frac43\,\frac{\log^+N_n(t)}{\log m_0}}-t\Big]+o(1).$$
 
 Hindsight is worth what is won by drawing the best of $N$ nearly independent noises, minus the price $t$ of admitting that many grids. The known results are special cases:
@@ -14,9 +14,9 @@ Hindsight is worth what is won by drawing the best of $N$ nearly independent noi
 - always $N_n(t)\le m_0^{1+o(1)}$, so the value is at most $2/\sqrt3$;
 - in the counterexample P6 one grid lies far below the rest, so the value is $0$.
 
-*Sketch.* On $m=m_0(1+o(1))$ the noise is a common part $o_p(\gamma_n)$ plus $\tilde D$ with variance $\sim\frac V3$ and covariances $o(V)$ for $|m-m'|\to\infty$. Neither uses (S). Upper bound: split the grids by the value of $M$ and use the union bound on each level. Lower bound: Lemma 1 of [regular-ranking.md](regular-ranking.md) on a thinned level set. This looks provable with what is there.
+*Idea.* On $m=m_0(1+o(1))$ the noise is a common part $o_p(\gamma_n)$ plus $\tilde D$ with variance $\sim\frac V3$ and covariances $o(V)$ for $|m-m'|\to\infty$. Neither uses (S). Upper bound: split the grids by the value of $M$ and use the union bound on each level. Lower bound: Lemma 1 of [regular-ranking.md](regular-ranking.md) on a thinned level set.
 
-**Question.** Is every value in $[0,2/\sqrt3]$ attained along a subsequence by some $f\in H^1$?
+**Every value occurs.** There is one density $f\in H^1[0,1]$ for which the limit points of $\Gamma_n/\gamma_n$ are exactly $[0,2/\sqrt3]$ ([Theorem 2](regular-formula.md)). So $2/\sqrt3$ is sharp. In $H^s$, $1<s\le\frac32$, the upper bound is $\sqrt{\frac23(3-s)}$, and it is open whether it is attained for $s<\frac32$.
 
 ## 2. The hindsight choice itself can be found
 
@@ -41,6 +41,6 @@ For a rule with share $\rho<1$ the probability tends to $0$. For the spline rule
 
 **Question.** Is there a rule with $L(\hat m)-\inf L=o_p(\gamma_n)$ for every $f\in H^1$? Probably not. Waves with frequency near $m$ change $M(m)$. To see them one needs a linear functional whose noise is of the order of the noise in the loss. In $H^1$ there is room for about $m_0^{3/4}$ such waves of critical size, under (S) there is not.
 
-## Beyond $[0,1]$
+## 4. Beyond $[0,1]$
 
-The same statements should hold on $[0,\infty)$ and $\mathbb R$ under (T$_{1/4}$) for expectations. For the choice $\hat m$, on a menu, no tail condition should be needed.
+Not proved. The same statements should hold on $[0,\infty)$ and $\mathbb R$ under (T$_{1/4}$) for expectations. For the choice $\hat m$, on a menu, no tail condition should be needed.

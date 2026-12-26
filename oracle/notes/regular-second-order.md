@@ -105,6 +105,6 @@ The limit $1$ is approached slowly, as usual for maxima. The wave has fixed ampl
 
 ## Open
 
-- [Conjectures](regular-conjectures.md): one formula for all of $H^1$, and a rule that finds the hindsight choice exactly.
+- Now proved on paper: [one formula for all of $H^1$](regular-formula.md), with $2/\sqrt3$ sharp, and [the spline rule finds the hindsight choice itself](regular-exact.md). What is left is in [regular-conjectures.md](regular-conjectures.md).
 - The half-line and the line are treated in [regular-second-order-line.md](regular-second-order-line.md), also checked by two AI referees.
 - A human referee, or Lean.
