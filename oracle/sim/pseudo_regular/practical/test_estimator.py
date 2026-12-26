@@ -87,6 +87,30 @@ class Pilot(unittest.TestCase):
             jump = np.diff(np.r_[0., np.diff(y)*k])
             assert_allclose(q, y[0]*t+.5*(z*z)@jump, atol=2e-14)
 
+    def test_legendre_loo(self):
+        from scipy.special import eval_legendre
+        x = np.array([0., .08, .125, .45, .81, 1.])
+        t = np.arange(19)/18
+        scores, primitives = e._legendre(x, t, 10)
+        nodes, weights = np.polynomial.legendre.leggauss(10)
+        for k, score, prim in zip([1, 2, 4, 8], scores, primitives):
+            j = np.arange(1, k+1)
+
+            def basis(z):
+                return np.sqrt(2*j+1)*eval_legendre(j, 2*z[..., None]-1)
+
+            phi = basis(x)
+            a = phi.mean(axis=0)
+            loo = [row@np.delete(phi, i, 0).mean(axis=0) for i, row in enumerate(phi)]
+            self.assertAlmostEqual(score, a@a-2*np.mean(loo))
+            y = 1+basis(t[:, None]*(nodes+1)/2)@a
+            assert_allclose(prim, .5*t*(y@weights), atol=1e-13)
+        big = np.tile(x, 1500)
+        _, pb = e._legendre(big, t, 10)
+        assert_allclose(pb, primitives, atol=1e-13)
+        h = e.fit(big, cells=60, legendre=True)
+        assert_array_equal(h.counts, np.histogram(big, h.edges)[0])
+
     def test_gaussian_loo(self):
         x = np.array([0., .125, .5, .8, 1.])
         g = 13

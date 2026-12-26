@@ -42,6 +42,10 @@ of run and bin coefficients by Brownian thinning. The [numerical estimate](notes
 of about 0.93 suggests about 36% less **excess** risk at the same large budget.
 See [compulsory boundaries](notes/pseudo-boundaries.md) for the cost of fixing
 regions and [code and experiments](sim/pseudo_regular/README.md) for finite-grid fits.
+The [practical estimator](sim/pseudo_regular/practical/README.md) prices
+changes of width and averages cross-validated pilots. Its [paired
+benchmark](sim/pseudo_regular/practical/RESULTS.md) compares runs with
+individual bins, pooled histograms and smooth splines on bounded data.
 
 ## Information and adaptive partitions
 

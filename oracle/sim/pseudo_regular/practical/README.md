@@ -1,5 +1,7 @@
 # Pseudo-regular histograms for bounded data
 
+[Main benchmark](RESULTS.md) · [Optional Legendre pilots](FOLLOWUP.md) · [Replication](#replication)
+
 Use Python 3, NumPy and SciPy. From this directory run
 
 ```python
@@ -7,12 +9,15 @@ import numpy as np
 from estimator import fit
 
 x = np.random.default_rng(34).beta(2, 6, 500)
-h = fit(x)
+h = fit(x, legendre=True)  # recommended after the follow-up
 print(h.runs, len(h.counts))
 print(h.edges, h.counts, h.heights)
 print(h.density([0., .2, .5, 1.]))
 # For plotting, use ax.stairs(h.heights, h.edges).
 ```
+
+From the repository root the import is
+`from oracle.sim.pseudo_regular.practical.estimator import fit`.
 
 Supply a **known** bounded interval via `support=(a, b)`. The default is
 [0, 1]. The method uses all observations twice, to choose the partition
@@ -27,6 +32,9 @@ long run. Use `h.run_starts` for the zero-based first bin indices of the
 runs, `h.indices` for integer edge coordinates. Floating-point differences
 of physical edges can conceal equality of widths.
 
+- `legendre=True` also offers polynomial pilots, useful for rapidly
+  changing densities near a boundary. The original benchmark and the
+  default call use only linear splines, a constant and reflected Gaussians.
 - `penalty=.1` controls changes of width. Zero permits arbitrary grid
   partitions. Larger values favor fewer runs. A single run allows only
   bin counts dividing the number of cells.
@@ -108,3 +116,6 @@ pandas nor Matplotlib.
   `python3 comparison.py` redraws the comparison from these two tables.
   `python3 example.py /path/to/temporary/samples` plots the first draw
   of the spike example. [timings.py](timings.py) uses separate samples.
+
+Run `sh followup.sh` for the Legendre follow-up and
+`python3 followup_report.py` to summarize its saved draws.

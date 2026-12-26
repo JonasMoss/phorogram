@@ -9,3 +9,5 @@ cc -O3 -fPIC -shared -std=c99 runs.c -o _runs.so -lm
 cc -O3 -fPIC -shared -std=gnu11 -fopenmp-simd reference.c -o _reference.so -lm
 (cd ../../../../splines && Rscript --vanilla ../oracle/sim/pseudo_regular/practical/samples.R "$tmp" 200 846371 "$cores")
 python3 followup.py "$tmp" "$cores"
+python3 verify.py "$tmp" --extended
+python3 followup_report.py

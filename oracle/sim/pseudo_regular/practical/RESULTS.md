@@ -4,6 +4,8 @@
 [All means](by_law.csv) · [Summary and intervals](overall.csv) ·
 [Paired losses](draws.csv.gz)
 
+For the later experiment with an expanded pilot, see the [Legendre follow-up](FOLLOWUP.md).
+
 **At 500 observations, about 17 width runs bought 40 empirical bins.**
 Against a histogram allowed as many individual bins as we used runs,
 that saved about 10% of total integrated squared error. Allowing every
