@@ -136,7 +136,7 @@ zero height on the central four units. This gives integrable
 domination after division by $\rho$, and (1) with equality gives
 the pointwise factor $e^{-t/2}$.
 
-## Selection remains open
+## Selection after the local scan
 
 At the proposed scale a block of $\lceil(\log L)^2\rceil$ candidate
 cuts has probability $O((\log L)^2/L)$ of even one trimmed
@@ -146,3 +146,8 @@ cannot give relative precision block by block. Even the loss of one
 mark per block exceeds the target on aggregation. A transfer to
 [expected histogram loss](critical-optimum.md) needs separate
 control of selection, exceptional cuts and score errors at this scale.
+
+The [exterior comparison](rare-exterior.md) proposes two shifts
+to make this transfer on single tiles. The
+[geometry and aggregation proof](critical-geometry.md) treats
+exceptional bins and converts the mark probabilities to expected loss.
