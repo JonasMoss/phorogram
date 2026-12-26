@@ -45,6 +45,15 @@ phase retention still need Lean instantiations. The main open mathematical
 estimate is condition 2 of the [argmin theorem](notes/critical-optimum.md),
 the long-bin risk increment at relative precision $1/L$.
 
+## Long-bin increment
+
+The [long-bin draft](notes/critical-long.md) uses translated regular
+grids to bound the mean squared spacing error and separate the
+sampling variance. The [Lean checks](lean/Penalised/FastLongResponse.lean)
+include the deterministic comparison and a conditional equivalence
+with the response of the corrected count. Proving that response at
+bounded offsets remains open.
+
 ## Source search for Lean probability results
 
 Checked declarations at the commits linked below. The project uses
