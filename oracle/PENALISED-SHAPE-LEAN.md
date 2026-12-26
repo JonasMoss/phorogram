@@ -91,20 +91,45 @@ and an integrable remainder, for measurable quantities satisfying the
 pointwise domination. The loss on the global exception needs a separate
 estimate.
 
-## Steps toward the remaining comparisons
+## Long spacings on a slope
 
-* [ShapeTrend.uniform](lean/Penalised/FastShapeTrend.lean) bounds
-  the error of the cubic approximation by $O(\sqrt{L\log L})$ per
-  long bin under the local height, noise and derivative bounds.
-  [ShapeCubic](lean/Penalised/FastShapeCubic.lean) deduces spacing
-  control from comparison with $m,m-1,m+1$ equal bins.
-* [ShapeSlack.count_improvements](lean/Penalised/FastShapeSlack.lean)
-  bounds the number of local improvements of size greater than $\eta$
-  by $2/\eta$ for a one-unit fit, when interfaces two ranks apart are
-  disjoint.
+[ShapeSpacing.uniform](lean/Penalised/FastShapeSpacing.lean) allows
+any deterministic envelope $|\lambda-L|\le |Z_n|$ with $Z_n/L\to0$.
+For any tolerance $\eta>0$ and fixed upper bound on the target spacing,
+there is a finite buffer $P$ chosen before the window length multiplier
+$J$. Under the slope conditions above and a fixed Hölder bound on the
+derivative, take a reference point $y$ in the window. Set
+$\rho=(6f(y)/f'(y)^2)^{1/3}$ within that upper bound. On the same
+event as the geometry estimates every long bin $I$ meeting
+$[p+Ph,q-Ph]$ satisfies
+$$
+ \left||I|/h-\rho\right|<\eta.
+$$
+Here long means $|I|>h/L^6$. The probability of the exception is
+at most $C/L^6$ per window. The event works simultaneously over all
+eligible reference points, prices and one-unit fits.
 
-The local spacing argument still needs the empirical block
-comparisons. Isolation gives a necessary score threshold. It does
-not determine the probability of selection. The two exterior shifts,
-conversion to expected short loss, long-bin pressure response and
-price localisation are still needed for the sharp optimal price.
+[ShapeChain](lean/Penalised/FastShapeChain.lean) constructs a block
+of exactly $m$ longs starting at the given bin, including all
+intervening shorts. [ShapeTrend.uniform](lean/Penalised/FastShapeTrend.lean)
+bounds the error of the cubic approximation by $O(\sqrt{L\log L})$
+per long bin. [ShapeUnequal](lean/Penalised/FastShapeUnequal.lean)
+bounds the current score using actual long lengths. The short
+lengths omitted from their sum total at most $m/L^6$ in local units.
+[ShapeEqual](lean/Penalised/FastShapeEqual.lean) constructs feasible
+competitors covering the full original span.
+[ShapeBlock](lean/Penalised/FastShapeBlock.lean) compares with $m$,
+$m+1$ and $m-1$ equal bins. The [error](lean/Penalised/FastShapeCompare.lean)
+tends to zero after division by $L$ for fixed $m$.
+[ShapeCubic](lean/Penalised/FastShapeCubic.lean) bounds the block
+mean and the deviation of each long from that mean.
+
+## Remaining selection and risk argument
+
+[ShapeSlack.count_improvements](lean/Penalised/FastShapeSlack.lean)
+bounds the number of local improvements of size greater than $\eta$
+by $2/\eta$ for a one-unit fit, when interfaces two ranks apart are
+disjoint. Isolation gives a necessary score threshold. The probability
+of selection also depends on the optimised exterior. The two exterior
+shifts, conversion to expected short loss, long-bin pressure response
+and price localisation are still needed for the sharp optimal price.

@@ -14,8 +14,8 @@ On slopes put $a=|f'|/\sqrt f$ and $r=(6/a^2)^{1/3}$.
 
 [Lean status](../PENALISED-SHAPE-LEAN.md) covers the simultaneous noise
 bounds, the count and noise estimates for arbitrary subcollections of
-tiles, and the length and isolation conclusions in Section 3. The
-spacing comparison and expected-loss transfer remain partial.
+tiles, and the length, isolation and fixed-tolerance spacing conclusions
+in Section 3. The expected-loss transfer remains partial.
 
 ## 1. Simultaneous bounds and exceptional cost
 
