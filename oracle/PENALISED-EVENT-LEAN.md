@@ -113,11 +113,10 @@ The finite lattice formula includes the tile immediately to the left
 of the zero index. The identity also holds in expectation for a
 random location with an integrable signed weight.
 
-To obtain the expected short loss one must still sum over the
-random fitted partition, control discarded tiles and boundary strips,
-and evaluate the within-bin divergence, including tails and flats.
-The long-bin risk
-response and price localisation in the [optimal price problem](notes/critical-optimum.md)
+[RawLaw.uniform](PENALISED-RAW-LEAN.md) sums over the fitted partition
+and controls discarded tiles and boundary strips. Evaluating the
+interface count and converting short counts to divergence, including
+tails and flats, are further steps. The long-bin risk response and price localisation in the [optimal price problem](notes/critical-optimum.md)
 remain separate.
 
 Run `lake build Penalised` followed by

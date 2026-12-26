@@ -217,10 +217,11 @@ failure probability is $O(L^{-D})$ for arbitrary fixed $D$.
 ## 4. From the tile inequalities to the expected short loss
 
 **Proof status.** The [Lean tile inequalities](../PENALISED-EVENT-LEAN.md)
-now include the exterior and scan arguments. Lean also checks the
-raw count identity on successful tiles and the fraction retained by
-the translated grid. The full expected loss calculation below remains
-a paper argument.
+now include the exterior and scan arguments. [RawLaw.uniform](../PENALISED-RAW-LEAN.md)
+also proves the comparison of expected weighted counts on a slope
+piece, including the translated grid and the cost of exceptional
+tiles. It brackets the weights before summing. Evaluating the
+interface count and passing to expected loss remain paper arguments.
 
 **Claim.**
 For bounded nonnegative $v$ continuous on each closed slope piece
