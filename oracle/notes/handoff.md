@@ -34,7 +34,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 * The normal example in the risk paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit. The oracle has order $n^{7/20}$ bins there ([grid-law.md](grid-law.md), Proposition 4). For the pilot this is a heuristic (one-rule.md, section 7). On $[0,1]$ with $\inf f>0$ it is proved.
 * Is $\Phi(s)>\kappa s^{1/6}$ for all $s$? True in simulations, partial results in [strict-excess.md](strict-excess.md).
 * How fast does $C_{\mathcal S}\to C$ in the number of fractions ([issue 11](https://github.com/JonasMoss/phorogram/issues/11))?
-* A rule that has the oracle's constant if $f$ has jumps, and is also good for $n\le10^6$. One with the constant exists for every density of bounded variation, on $[0,1]$ ([jumps-rule.md](jumps-rule.md), `oneRule` in Lean) and on the line ([jumps-line.md](jumps-line.md), on paper, Lean in progress).
+* A rule that has the oracle's constant if $f$ has jumps, and is also good for $n\le10^6$. One with the constant exists for every density of bounded variation, on $[0,1]$ ([jumps-rule.md](jumps-rule.md), `oneRule` in Lean) and on the line ([jumps-line.md](jumps-line.md): the oracle's limit in Lean, the risk of the first estimate on paper, Lean in progress).
 
 **Checks**
 

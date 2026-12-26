@@ -1,6 +1,6 @@
 # One rule for every density of bounded variation on the line
 
-*By an AI agent. Written proofs. A second AI agent checked section 3 line by line. The statements are in Lean ([LineRule](../lean/JumpRisk/LineRule.lean)), the proofs not yet. No literature check was made, and nothing here is claimed to be new. Selection on a held-out part of the sample and dyadic trees are standard tools. Lemmas 1 to 3, Proposition 5 and Theorem 1 are those of [jumps-rule.md](jumps-rule.md).*
+*By an AI agent. Written proofs. A second AI agent checked section 3 line by line. In Lean: the oracle's limit on the line and the half-line (`lineOracleLimit`, `halfOracleLimit`, [Main](../lean/JumpRisk/Line/Main.lean)), and the step from the estimate $q$ to the histogram (`lineOneRule_of`, `halfOneRule_of`). The risk of $q$ is on paper only. No literature check was made, and nothing here is claimed to be new. Selection on a held-out part of the sample and dyadic trees are standard tools. Lemmas 1 to 3, Proposition 5 and Theorem 1 are those of [jumps-rule.md](jumps-rule.md).*
 
 One histogram rule has the oracle's limit for every density of bounded variation on $\mathbb R$, with no condition on tails, moments, support or shape. The rule for $[0,1)$ is used on each interval $[k,k+1)$. Each of these intervals chooses its own bound on the heights. That is the only change. The sum over $k$ is a dominated convergence.
 
@@ -22,7 +22,7 @@ If $I_k$ contains none of the first $n'$ observations, all candidates are $0$ th
 > $$n^{2/3}\,\mathbb E\int_{\mathbb R}(q-f)^2\to0,\qquad n^{2/3}\,\mathbb E\|\widehat H-f\|^2\to C\int_{\mathbb R}(f|f'|)^{2/3},\qquad n^{2/3}\,\mathbb E\{L(\widehat H)-L_*\}\to0 .$$
 
 * *Half-line and intervals.* A density of bounded variation on $[0,\infty)$ or $[0,1)$ is one on $\mathbb R$, with jumps at the ends. So the same rule covers them, and it need not know the support. If the support is known to lie in $[0,\infty)$, use only $k\ge0$ and bins in $[0,\infty)$.
-* The limit is finite. By Hölder the integral is at most $V^{2/3}(\int f^2)^{1/3}\le V$.
+* The limit is finite, since $(f|f'|)^{2/3}\le f^2+|f'|$. By Hölder the integral is at most $V^{2/3}(\int f^2)^{1/3}\le V$.
 
 ## 2. Why it works
 
@@ -69,12 +69,18 @@ and $L(\widehat H)\ge L_*$. So the other claims follow from the oracle's limit o
 
 ## 4. The oracle's limit on the line
 
-*Claim:* $n^{2/3}\,\mathbb EL_*\to C\int_{\mathbb R}(f|f'|)^{2/3}$ (`LineOracleLimit` in [LineStatements](../lean/JumpRisk/LineStatements.lean)). It follows from the proof on $[0,1)$ in the same way.
+*Claim:* $n^{2/3}\,\mathbb EL_*\to C\int_{\mathbb R}(f|f'|)^{2/3}$. In Lean (`lineOracleLimit`), with a different treatment of the tails, see below. It follows from the proof on $[0,1)$ in the same way.
 
 * *Upper bound.* Let $L_k$ be the least cost on $I_k$ of a partition of $I_k$. Bins without observations have height $0$ and can be dropped, so $L_*\le\sum_kL_k$. The proof of Theorem 1 does not use that the mass of the interval is $1$. So $n^{2/3}\,\mathbb EL_k\to C\int_{I_k}(f|f'|)^{2/3}$. With at most $1+(V_k^2n/M_k)^{1/3}$ pieces of nearly equal variation (Lemma 1 there)
 $$\mathbb EL_k\le2(M_kV_k)^{2/3}n^{-2/3}+\frac{M_k}n .$$
 By (2) and (3) this is a summable bound for $n^{2/3}\,\mathbb EL_k$. Use dominated convergence.
 * *Lower bound.* Cut at the ends of the blocks in $[-R,R)$, as in section 3 there. This gives at least $C\int_{-R}^R(f|f'|)^{2/3}$ for every $R$.
+
+*The tails as in Lean*, without cuts at the integers. Let $h=n^{-1/3}$, and take a block of length $h$ with mass $p$ and variation $w$. If $w\le h$, use one bin. Then $n\cdot$cost $\le nhw^2+\frac ph\le n^{1/3}(w+p)$. If $w>h$, cut the block into at most $1+\frac wh$ bins with variation at most $h$ each. The bias part is at most $nh^3=1\le n^{1/3}w$, and the noise at most $M(1+\frac wh)\le2Mn^{1/3}w$, where $M=\sup f$. So in both cases
+$$n\cdot\text{cost}\le n^{1/3}\{p+(1+2M)w\}.$$
+This is additive. So all blocks outside of $[-K,K]$ together cost at most $n^{-2/3}$ times the mass and $1+2M$ times the variation there, which is small for large $K$. On $[-K,K]$ use the proof for $[0,1)$.
+
+*The half-line.* Set $f=0$ on $(-\infty,0)$. The lower bound is that of the line. For the upper bound let the window start at $0$.
 
 ## 5. One price for the whole line is not enough
 

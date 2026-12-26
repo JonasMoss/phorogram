@@ -13,3 +13,11 @@ open OracleCount.JumpRisk
 
 #check (oneRule : OneRule)
 #print axioms oneRule
+#check @lineOracleLimit
+#print axioms lineOracleLimit
+#check @halfOracleLimit
+#print axioms halfOracleLimit
+#check @lineOneRule_of
+#print axioms lineOneRule_of
+#check @halfOneRule_of
+#print axioms halfOneRule_of
