@@ -1,6 +1,6 @@
 # Oracle histogram: handoff
 
-*State of 25 December 2026, by an AI agent. It replaces the handoff of 22 December, which is in the git history. All proofs were written and checked by agents. No human has read them.*
+*State of 26 December 2026, by an AI agent. It replaces the handoff of 22 December, which is in the git history. All proofs were written and checked by agents. No human has read them.*
 
 ## Read first
 
@@ -21,6 +21,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 | Tree histograms and split fractions | Lean, constants from simulation |
 | Count for every bandwidth of a kernel pilot, the function $\Phi$ | Paper, refereed: [limit-law.md](limit-law.md), [one-rule.md](one-rule.md) |
 | Counts on grids | Partly Lean, partly paper: [grid-general.md](grid-general.md), [grid-pilots.md](grid-pilots.md) |
+| The kernel pilot has as many bins as the oracle to first order, for $n^{1/3}\ll G\le n^{22/51-\epsilon}$ and in the normal example of the risk paper | Paper, refereed twice, last repairs not reread: [ratio-one-general.md](ratio-one-general.md) |
 
 ## Open
 
@@ -30,7 +31,8 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 * Normal limit for every $f\in H^1[0,1]$ that is constant on no interval. The variance is then not always $vn$, see [cantor-densities.md](cantor-densities.md). It need not even have a limit after division by $n$, also for $f\in C^\infty$ ([variance-constant.md](variance-constant.md), `twoVariances`, proved in Lean). No proof and no counterexample for the normal law itself. Moving one observation can change the count from $n$ to $1$, and by order $n^{1/4}$ with positive probability for the uniform density. So Efron-Stein and other bounds by single observations fail, and any proof must use blocks. New on paper, not refereed: piecewise strictly monotone $f$ for which $|df|$ is doubling, also with $f'=0$ on a set of positive measure ([variance-one-point.md](variance-one-point.md)).
 * Nothing is written on the normal limit for a rule computed from the sample.
 * Useful proved intervals for $C$, $\kappa$, $c$ and $v$. All values are from simulation, and the proved bounds are wide or missing.
-* The bin count on grids: the order for linear $f$ and $n^{8/9}\ll G\ll n^2$, and whether the ratio of pilot and oracle count tends to $1$ for $n^{1/3}\ll G\ll n^2$ ([issue 5](https://github.com/JonasMoss/phorogram/issues/5)).
+* The bin count on grids: the order for linear $f$ and $n^{8/9}\ll G\ll n^2$, and whether the ratio of pilot and oracle count tends to $1$ for $n^{22/51}\le G\ll n^2$ ([issue 5](https://github.com/JonasMoss/phorogram/issues/5)). Up to $n^{7/11-\epsilon}$ this needs only that the oracle's count has no jump at price zero, statement (J) of [ratio-one-general.md](ratio-one-general.md). **Parked:** [no-jump.md](wip/no-jump.md), not refereed, reduces the analogous statement for the limit problem to three unproved ones. The first, (C), is in doubt, and the step to (J) is missing.
+* The constant $c_*$ of the count on grids: lattice programs give $0.93$ to $0.95$, a heuristic formula through the limit problem $0.73$ to $0.85$ ([ratio-one-general.md](ratio-one-general.md), section 8). Not explained.
 * The normal example in the risk paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit. The oracle has order $n^{7/20}$ bins there ([grid-law.md](grid-law.md), Proposition 4). The same holds for the kernel pilot with cross-validation ([normal-grid-count.md](normal-grid-count.md), Theorem 2), and the ratio of the two counts tends to one ([ratio-one-general.md](ratio-one-general.md), Corollary 5). Both are on paper only, refereed by agents.
 * Is $\Phi(s)>\kappa s^{1/6}$ for all $s$? True in simulations, partial results in [strict-excess.md](strict-excess.md).
 * How fast does $C_{\mathcal S}\to C$ in the number of fractions ([issue 11](https://github.com/JonasMoss/phorogram/issues/11))?
@@ -41,11 +43,12 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 
 * A human reading of the *statements* in Lean. The definitions of the tame part are in [Defs](../lean/TameBins/Defs.lean), [Goals](../lean/TameBins/Goals.lean) and [Definable](../lean/TameBins/Definable.lean).
 * Repairs that were never reread, on paper only: section 11 of limit-law.md, four steps in [asymmetric-kernels.md](asymmetric-kernels.md), grid-pilots.md. (Those of cantor-densities.md do not matter any more: its theorem is in Lean.)
+* Lemma 1 of [ratio-one-general.md](ratio-one-general.md) (exact common knots), by a human. The whole note rests on it.
 * The literature check ([issue 3](https://github.com/JonasMoss/phorogram/issues/3)). Nothing should be called new before it.
 
 **Manuscripts** (on hold)
 
-* The risk paper [histograms.tex](../note/histograms.tex) is updated: Theorem 2 holds for every $f\in H^1(\mathbb R)$ with a cross-validated Gaussian pilot, and Appendix B had a [second reading](../reviews/histograms-appendix-b.md). The study, Figure 1 and the bin counts use the cross-validated pilot, the one in the theorem.
+* The risk paper [histograms.tex](../note/histograms.tex) is updated: Theorem 2 holds for every $f\in H^1(\mathbb R)$ with a cross-validated Gaussian pilot, and Appendix B had a [second reading](../reviews/histograms-appendix-b.md). The study, Figure 1 and the bin counts use the cross-validated pilot, the one in the theorem. The Sheather-Jones pilot is gone. Left to do: the literature check, a cold reading by a referee, and its sentence on the $n^{7/20}$ bins of the pilot, which has a proof now and could say that the counts agree to first order (Corollary 5 of ratio-one-general.md).
 * The count results have no current manuscript. A proposal for its contents is at the end of [main-theorems.md](main-theorems.md).
 
 ## Older plans
