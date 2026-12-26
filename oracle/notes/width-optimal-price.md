@@ -107,6 +107,8 @@ N\le\min(S,(S+U)/2)+O_P(e_n(1+U+S)).
 $$
 The long-bin contribution alone is $O_P(e_n(1+U))$.
 
+The [Lean proof for long bins](../PENALISED-LONG-LEAN.md) splits windows at their probability midpoint and bounds the weighted remainder in expectation.
+
 For the long bound use dyadic length cells as in the companion note.
 For a cell of size $l$, the maximum absolute centred count of a
 subinterval in a fixed enlargement, divided by $\sqrt{nl}$, has tail

@@ -8,6 +8,7 @@ public import Penalised.FastPrice
 public import Penalised.FastExtreme
 public import Penalised.FastModulus
 public import Penalised.FastShort
+public import Penalised.FastLong
 public import Penalised.FastTouch
 public import Penalised.Loss
 public import Penalised.CommonCut

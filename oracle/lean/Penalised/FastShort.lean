@@ -9,7 +9,7 @@ namespace OracleCount.Penalised.Extreme
 open MeasureTheory Set Real Filter
 open scoped Classical
 
-private theorem pack {D : Finset Cell} {w u K : ℝ} (hw : 0 < w)
+theorem pack {D : Finset Cell} {w u K : ℝ} (hw : 0 < w)
     (hv : ∀ z ∈ D, z.valid w u K)
     (hc : ∀ l r : ℝ, 0 ≤ l → r ≤ 1 → w ≤ r-l → r-l ≤ u → ∃ z ∈ D, z.covers l r)
     (R : Cell → ℝ) (hR : ∀ z ∈ D, 0 ≤ R z)
