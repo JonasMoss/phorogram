@@ -195,6 +195,12 @@ Use reversal on a decreasing piece. All other cuts are in two end intervals
 of length $A$ (include the endpoints). No assumption about the absence of
 observations near a cut is needed.
 
+[EqualRun](../lean/GridH1/EqualRun.lean) proves the one-sided conclusion
+in Lean under the local hypothesis `NearSlope` on all subintervals of
+the run, in particular for affine targets. The argument above uses only
+a lower slope bound in the indicated direction. The same module verifies
+the log likelihood comparison used in §4.
+
 ## 4. Local exponential bounds
 
 For a deterministic cell of length $O_f(S_Q)$ in $u$ take $Z$ to be

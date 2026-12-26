@@ -186,6 +186,9 @@ example {f : ℝ → ℝ} (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x 
 #print axioms run_side
 #print axioms run_improvement
 #print axioms run_interior
+#print axioms equal_run_exclusion
+#print axioms equal_run_one_sided
+#print axioms equal_run_log_likelihood
 #print axioms RunSwing.contact
 #print axioms RunSwing.edge
 #print axioms swing_selection

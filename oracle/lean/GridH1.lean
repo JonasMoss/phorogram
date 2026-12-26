@@ -37,6 +37,7 @@ public import GridH1.PhysicalBand
 public import GridH1.CappedSplit
 public import GridH1.CappedLift
 public import GridH1.FullCount
+public import GridH1.EqualRun
 
 /-! # Bins on grids, densities in H¹[0,1]
 
@@ -87,6 +88,9 @@ occupied bins of controlled slope, after trimming both ends.
 `RunEdges.band` charges both ends of a resonant run to one chord.
 `block_edges_probability` sums over visited cells for densities bounded away from zero.
 `run_interior` excludes signed contacts by replacing a run of bins.
+`equal_run_one_sided` gives the residual sign between deep equal-height contacts
+under a local slope condition. `equal_run_log_likelihood` compares Poisson weights
+on one-sided bridges.
 `RunPoints.band_swing_selection` sends sites with local swings to the run ends
 under a mean slope certificate and a bound on reversals.
 `run_interiors_probability` bounds the union of certified interior sites over
