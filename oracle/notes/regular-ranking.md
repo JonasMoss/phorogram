@@ -107,6 +107,10 @@ $$P(\max X_i\ge x)\ge(\mathbb E\nu)^2/\mathbb E\nu^2\ge N^{-\kappa_N},\qquad\kap
 
 *Concentration.* Let $\mathcal K=\{w:|2A_iw+b_i|\le3\ \forall i\}$. It is convex. Since $\mathbb E|2A_iw+b_i|^2=4\|A_i\|_{HS}^2+|b_i|^2\le2+o(1)$ and $w\mapsto|2A_iw+b_i|$ is $2q$-Lipschitz, $P(\mathcal K^c)\le Ne^{-c'/q^2}$, which is below every power of $1/N$. On $\mathcal K$ each $X_i$ has gradient at most $3$ and segments stay in $\mathcal K$. So $F=\max X_i$ is $3$-Lipschitz on $\mathcal K$. Let $F'$ be a $3$-Lipschitz extension to the whole space, with median $\mu$. Then $P(F'\ge\mu+y)\le e^{-y^2/18}$ and $P(F'\le\mu-y)\le e^{-y^2/18}$. By (3) $P(F'\ge x)\ge N^{-\kappa_N}-P(\mathcal K^c)\ge\frac12N^{-\kappa_N}$, so $\mu\ge x-\sqrt{18(\kappa_N\log N+\log2)}=x-o(\sqrt{\log N})$. With $y=(\log N)^{1/4}$, $F'\ge x-o(\sqrt{\log N})$ with probability tending to $1$, and $F=F'$ on $\mathcal K$. Let $\epsilon\to0$. $\square$
 
+*Proved in Lean* ([Maxima](../lean/RegularSecond/Maxima/Main.lean)), under the weaker condition $q\sqrt{\log N}\to0$ and by a simpler route:
+- *One variable.* Only the bounds on $\Lambda_i$ are needed, not $\Lambda_i',\Lambda_i''$. With $\theta=(1+s)x$ the parts of $\mathbb Ee^{\theta X_i}$ on $\{X_i<x\}$ and $\{X_i>(1+2s)x\}$ are each at most a quarter of it.
+- *Concentration.* No convex set, Lipschitz extension or median. Let $S=\{\max X_i\ge x\}$. Gaussian concentration of the distance to $S$ gives $P(d(w,S)\ge\varrho)P(S)\le e^{-\varrho^2/5}$, so by (3) $w$ is within $o(\sqrt{\log N})$ of $S$ with high probability. Then for the nearest $a\in S$ use $X_i(a)=X_i(w)+(2A_iw+b_i)\cdot(a-w)+(a-w)^\top A_i(a-w)$, which needs the gradient bound only at $w$.
+
 ## 4. Local forms
 
 **Definition.** Fix integers $p,K_0$ and a bounded function $w$. Split each bin of $G$ into $p$ equal cells and let $\xi_i$ be the centered count of cell $i$ of this finer grid. A *local form* is $Z=\mathcal Q+\mathcal L$ up to a remainder which is $o_p(\gamma_n)$ uniformly on $|m/m_0-1|\le\frac12$ and $o_p(M^\circ)$ on the menu, where:

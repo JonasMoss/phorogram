@@ -52,7 +52,7 @@ The paper proof is [regular-ranking.md](regular-ranking.md). KMT is [vendored](.
 
 | Part | Folder | Status |
 |---|---|---|
-| Lemma 1: maxima of linear plus quadratic Gaussian forms | `Maxima` | open |
+| Lemma 1: maxima of linear plus quadratic Gaussian forms | [`Maxima`](../lean/RegularSecond/Maxima/Main.lean) | **proved**: `maximaUpper`, `maximaLower`, and the versions for sequences |
 | Bias under (S), means of the lag criteria, localization, the ellipse argument, best weights | `Select` | open |
 | Noise: bounds on the menu, Gaussian replacement, covariances | `Noise` | open |
 
