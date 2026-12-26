@@ -5,6 +5,17 @@ assert that the pilot finds the same knots, or that the risk has the same
 transitions. See [issue 5](https://github.com/JonasMoss/phorogram/issues/5),
 especially items 4 and 6.
 
+## The greatest occupied count
+
+Two paper arguments awaiting review address ties. [Subdivisions](grid-subdivisions.md)
+gives the matching upper order for positive densities with finitely many
+pieces of slope bounded above and away from zero, with an extension to
+finite-order critical points. It gives ratio one in the middle for a class
+including normalized exponentials. For a linear density [quadratic ties](grid-ties.md)
+gives two limiting counts conditional on the phase argument. For the ramp
+they differ whenever $G/n^2\to d$ with $0<d<27/8$. The ratio for the ramp
+when $n^{1/3}\ll G\ll n^2$ remains open.
+
 ## Subsequent results for least occupied counts
 
 **Lean theorem for the oracle.** For every strictly positive nonuniform
