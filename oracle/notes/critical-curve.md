@@ -2,7 +2,10 @@
 
 Research proof draft. See the [self-audit](../reviews/critical-curve-audit.md)
 for the selection checks and the scope of the Lean lemmas.
-The full limit is neither independently verified nor formalised. This
+Two additional agent reviews cover the [local law](../reviews/curve-local-ref.md)
+and [global selection](../reviews/curve-selection-ref.md). The full limit
+remains a paper argument. See the [proof plan](../PENALISED-CURVE-PLAN.md)
+for the status of the probability inputs. This
 continues the [global reduction](critical-global.md) and the
 [order-one bracket](critical-tight.md). The main new argument is in
 Sections 3–5. A small deterministic shift of each candidate Brownian
@@ -103,6 +106,9 @@ Use independent blocks of starts of length $P$ separated by gaps $M$.
 The product limit for constant $g=y$ therefore has exponent
 $-c_*|J|e^{-y/2}(1-1/M)P/(P+M)$. By the [scan upper bound](critical-extremes.md#1-continuous-scan-estimates)
 the gaps cost $O(M/(P+M))$ at fixed $M$, plus a vanishing end error.
+For durations up to $Mq$ enlarge each gap of starts on the right by
+$Mq$ only, giving a window of length $2Mq$. The larger enlargement
+in the next step is paid once for the entire interval.
 Lengths above $M$ cost $O(1/M)$ using the entire window enlarged by
 $L^{-6}$ in original units. Send $P$ then $M$ to infinity.
 The same construction in finitely many subintervals with gaps at their
@@ -133,6 +139,8 @@ factor specifies the mesh interval containing the unique minimum, by
 independence of bridge segments given mesh values. Refining also at any
 specified time identifies the convolution variable as its time (use
 $H_{s+t}(a)=\int K_s(a,b)H_t(b)db$). Dividing by the joint density
+of the minimum and its time,
+$2H_s(a-m)H_{t-s}(b-m)/\varphi_t(b-a)$ under the endpoint bridge law,
 leaves two independent first-passage bridges reversed. These are the
 Bessel bridges by the radial kernel $(b/a)K_t(a,b)$ with entrance
 density $2bH_t(b)$, the ratios telescoping. Equivalently each is the
@@ -355,6 +363,9 @@ core leaves both neighbouring long widths admissible, even for
 simultaneous insertions. Thus the sum of the nonnegative deficits
 from the separate suprema is $o(k)$ for an actual near maximiser.
 The constant one-unit tolerance is spent **once per block**.
+[FastMarkAudit](../lean/Penalised/FastMarkAudit.lean) verifies the
+finite deficit and count comparisons given the score and feasibility
+hypotheses.
 
 For an index let $V_i$ be the supremum over starts in its core of
 $Z_U^2-B_L-c_{J,i}\sqrt L(W-m_i)$ with allowed short lengths.
@@ -394,11 +405,7 @@ $F(2a\bar r_z,x)$ and its complement up to arbitrarily small error.
 Hoeffding's inequality for each sum shows that the probability of a
 deviation of the actual block mark fraction beyond the tolerance,
 on the good event with this tuple, is bounded by
-$2e^{-c_{\rm tol} k}\Pr(E_J)$. More explicitly the event is contained
-in $E_J$ with the revealed endpoint bounds and a deviation of one
-of the two sums of necessary tests. This inclusion avoids any claim
-of conditional independence for the selected marks themselves.
-Explicitly, let $\mathcal H$ be the revealed information,
+$2e^{-c_{\rm tol} k}\Pr(E_J)$. Let $\mathcal H$ be the revealed information,
 $A_J\subset E_J$ the event including the revealed endpoint bounds,
 and $D_J$ the union of the two test deviations. Then
 $$
@@ -406,23 +413,23 @@ $$
  \le 2e^{-c_{\rm tol} k}\Pr(E_J).
 $$
 This step uses the original law. Translated paths enter only in (6).
-The good event is dropped after obtaining the necessary tests. Its
-failure probability is added once outside the sum over all tuples,
-shifts and pairs. For outer probabilities, one can use a common KMT
-extension and tile-specific independent bridge copies. The finite
-union of failed tests and approximation failures is a measurable
-envelope there. For a possibly nonmeasurable set of bad samples,
-take the conditional probability of that envelope given the sample.
-It equals one on every bad sample outside a null set, since the
-pathwise implication holds for every successful coupling realisation.
-This gives the same outer bound on the sample space.
-
+The good event is dropped after deriving the necessary tests.
 Sum using (6), then over the $10k$ shifts and $O((kL^4)^2)$
 exterior pairs. This tends to zero since $k=\lceil l^2\rceil$.
 Add the failure probability of the good event only once per tile.
 Thus with probability tending to one on a deterministic tile, every
 eligible selected block has mark fraction within tolerance of
 $F(2a\bar r_z,x)$.
+
+Use a common KMT extension and tile-specific independent bridge copies.
+On canonical sample and path spaces let $Q_j(X)$
+be the conditional probability of the measurable failure envelope
+for tile $j$ given the sample, using a regular conditional law of
+the auxiliary paths. A sample admitting any bad eligible block on
+that tile forces failure for every auxiliary realisation. At most
+a constant number of disjoint full blocks can start in one tile.
+Thus $Ck\sum_j Q_j(X)$ is a measurable majorant for interfaces lost
+through tile failures, with expectation $o(d)$, uniformly in selection.
 
 Split the long runs into full blocks and remainders as in
 [the bracket](critical-tight.md#4-sum-over-all-selected-neighbours).
