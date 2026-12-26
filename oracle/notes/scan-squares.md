@@ -287,6 +287,40 @@ $$
 Integrating over $s$ and summing over $i$ differentiates
 $\prod_j K_j(u)$ with respect to $u$. Integrating this derivative
 over $u>0$ recovers $\prod_j\phi_{t_j}(b_j-a_j)$.
-This verifies the density identity. To construct a disintegration
-one must also obtain those factors from the radial paths and identify
-the mixture on continuous path space.
+
+## Finite-dimensional law of the pinned radius
+
+[ScanFDD.finite_law](../lean/Penalised/FastScanFDD.lean) gives the
+radial factors for every finite collection of interior observation
+times. Let $R$ be the norm of the three-dimensional bridge pinned at
+time $T$ to a deterministic vector of length $b>0$. For
+$0<t_1<\cdots<t_m<T$, write $x_{m+1}=b$, $t_{m+1}=T$.
+The joint density on positive heights is
+$$
+ \frac{H_{t_1}(x_1)}{H_T(b)}
+ \prod_{i=1}^m K_{t_{i+1}-t_i}(x_i,x_{i+1}),\qquad
+ K_t(a,b)=\phi_t(b-a)-\phi_t(b+a).
+$$
+The Lean statement tests against a product of measurable functions
+with values in $[0,1]$, which includes all measurable rectangles.
+The nested integral takes the last observation first.
+
+* [FastScanShift](../lean/Penalised/FastScanShift.lean) proves that the
+  radius of an isotropic normal with coordinate variance $t$ and mean
+  vector of length $a>0$ has density $(x/a)K_t(a,x)$ for $x>0$.
+  Completing the square gives identical exponential moments of the
+  squared radii on $u<1/(2t)$. [FastScanMGF](../lean/Penalised/FastScanMGF.lean)
+  uses analytic continuation and characteristic functions for uniqueness.
+* [FastScanEntrance](../lean/Penalised/FastScanEntrance.lean) applies
+  the density at time $j$ with $D=T-j$, coordinate variance $jD/T$
+  and mean vector of length $jb/T$. The density simplifies to
+  $H_j(x)K_D(x,b)/H_T(b)$.
+* [FastScanEarly](../lean/Penalised/FastScanEarly.lean) proves that the
+  earlier residual after subtracting the interpolated height is independent
+  of the height at $j$. [FastScanRefresh](../lean/Penalised/FastScanRefresh.lean)
+  gives the joint product law of all three residuals and the vector at $j$.
+  This gives the induction step. The successive factors $H_j(x)$ cancel.
+
+It remains to integrate the two sides over minimum location and depth
+with the observation times fixed, identify the reconstructed law on
+continuous paths and use it in the selected-cut experiment.
