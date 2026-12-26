@@ -84,15 +84,12 @@ theorem cross_exp (h : Slope v A C) (hp : Prim f v) (hJ : 0 < J) (hm : 0 < m) (b
   refine (add_le_add h6 h7).trans_eq ?_
   ring
 
-/-- The slope of the spline is close to that of the interpolation. -/
-theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 0 < c) :
-    Likely f fun n X => dnorm f (cells c n) (gc (cells c n) X) ≤ (n:ℝ) ^ (-(1 / 8) + 1 / 200 : ℝ) := by
+/-- A measurable majorant for the squared slope discrepancy. -/
+theorem dnorm_moment (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 0 < c) :
+    ∀ᶠ n : ℕ in atTop, ∃ Y : (Fin n → ℝ) → ℝ, Integrable Y (sampleLaw f n) ∧
+      (∀ X, dnorm f (cells c n) (gc (cells c n) X) ^ 2 ≤ Y X) ∧
+      ∫ X, Y X ∂sampleLaw f n ≤ (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) * (n:ℝ) ^ (-(1 / 4) : ℝ) := by
   have hC := h.pos
-  refine tendsto_measure_of_le (u := fun n : ℕ => (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) *
-    (n:ℝ) ^ (-(1 / 100) : ℝ)) ?_ ?_
-  · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1 / 100)).comp
-      (tendsto_natCast_atTop_atTop (R := ℝ))
-    simpa using this.const_mul (48 * C * c⁻¹ + 96 * (c + 1) ^ 3)
   filter_upwards [cells_ord hc, eventually_ge_atTop 1] with n ⟨hJ0, hJ, hJi⟩ h1
   have hn0 : 0 < n := h1
   have hn : (0:ℝ) < n := by exact_mod_cast h1
@@ -106,9 +103,6 @@ theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 
   obtain ⟨i1, h2⟩ := pilot_risk hf h hp hn0 hJ0
   set Y : (Fin n → ℝ) → ℝ := fun X => 24 * J ^ 2 * (sqDist (splinePilot J X) f + C / J ^ 3)
   have hYi : Integrable Y (sampleLaw f n) := (i1.add (integrable_const _)).const_mul _
-  have hY0 (X : Fin n → ℝ) : 0 ≤ Y X := by
-    have : 0 ≤ sqDist (splinePilot J X) f := sqDist_nonneg _ _
-    positivity
   have hE : ∫ X, Y X ∂sampleLaw f n ≤ (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) * (n:ℝ) ^ (-(1 / 4) : ℝ) := by
     have e : ∫ X, Y X ∂sampleLaw f n =
         24 * J ^ 2 * (∫ X, sqDist (splinePilot J X) f ∂sampleLaw f n + C / J ^ 3) := by
@@ -121,6 +115,23 @@ theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 
     calc _ ≤ 24 * (J:ℝ) ^ 2 * (C / J ^ 3 + 4 * J / n + C / J ^ 3) := by gcongr
       _ = 48 * C * (J:ℝ)⁻¹ + 96 * J ^ 3 * (n:ℝ)⁻¹ := by field_simp; ring
       _ ≤ _ := o.2.trans_eq (by ring)
+  refine ⟨Y,hYi,fun X => ?_,hE⟩
+  rw [dnorm, sq_sqrt (integral_nonneg fun _ => sq_nonneg _)]
+  refine (dsl_sq hJ0 h hp _).trans_eq ?_
+  simp only [Y, pilot_eq]
+
+/-- The slope of the spline is close to that of the interpolation. -/
+theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 0 < c) :
+    Likely f fun n X => dnorm f (cells c n) (gc (cells c n) X) ≤ (n:ℝ) ^ (-(1 / 8) + 1 / 200 : ℝ) := by
+  refine tendsto_measure_of_le (u := fun n : ℕ => (48 * C * c⁻¹ + 96 * (c + 1) ^ 3) *
+    (n:ℝ) ^ (-(1 / 100) : ℝ)) ?_ ?_
+  · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 1 / 100)).comp
+      (tendsto_natCast_atTop_atTop (R := ℝ))
+    simpa using this.const_mul (48 * C * c⁻¹ + 96 * (c + 1) ^ 3)
+  filter_upwards [dnorm_moment hf h hp hc, eventually_ge_atTop 1] with n ⟨Y,hYi,hy,hE⟩ h1
+  have hn : (0:ℝ) < n := by exact_mod_cast h1
+  have := hf.isProbability_sample n
+  have hY0 (X) := (sq_nonneg _).trans (hy X)
   set θ := (n:ℝ) ^ (-(1 / 4) + 1 / 100 : ℝ)
   have hθ : 0 < θ := by positivity
   have hm := mul_meas_ge_le_integral_of_nonneg (.of_forall hY0) hYi θ
@@ -134,8 +145,7 @@ theorem dnorm_likely (hf : UnitH1 f f') (h : Slope v A C) (hp : Prim f v) (hc : 
   have e3 : ((n:ℝ) ^ (-(1 / 8) + 1 / 200 : ℝ)) ^ 2 = θ := by
     rw [← rpow_natCast, ← rpow_mul hn.le]; congr 1; norm_num
   have h3 := pow_le_pow_left₀ (by positivity) hX.le 2
-  rw [e3, dnorm, sq_sqrt (integral_nonneg fun _ => sq_nonneg _)] at h3
-  refine h3.trans ((dsl_sq hJ0 h hp _).trans_eq ?_)
-  simp only [Y, pilot_eq]
+  rw [e3] at h3
+  exact h3.trans (hy X)
 
 end OracleCount.RegularSecond.Spline

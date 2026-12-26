@@ -4,7 +4,8 @@ Build with `lake build RegularSecond.Aggregate.Main` at the repository root.
 All results concern exact real arithmetic and outer probabilities.
 `Exact` means the probability of failure tends to zero. Success requires
 the unique menu minimizer to equal the unique loss minimizer among **all**
-positive integer counts. The unit-interval result below also bounds expected regret.
+positive integer counts. On the unit interval the empirical selector also attains the full leading
+hindsight gain in expectation.
 
 ## Line and half-line
 
@@ -84,7 +85,24 @@ and uniform offset.
 
 ### Expected regret on the unit interval
 
-Under the same `UnitDensity` assumptions, [Regret](Regret.lean) proves
+Under the same `UnitDensity` assumptions, [Gain](Gain.lean) proves
+`second_order_regret` and `gain_empirical_unit` for `pick`, the smallest
+minimizer of the frozen empirical criterion. Write
+$R_n^\star=\inf_{m\ge 1}\mathbb E L_m$ and
+$L_*=\inf_{m\ge 1} L_m$. Then
+
+$$
+\mathbb E[L_{\hat m}-L_*]=o(\gamma_n),\qquad
+\frac{R_n^\star-\mathbb E L_{\hat m}}{\gamma_n}\longrightarrow 1.
+$$
+
+Here $m_0=(n\|f'\|_2^2/6)^{1/3}$ and
+$\gamma_n=\|f\|_2\sqrt{m_0\log m_0}/n$. Both benchmarks range over
+all positive integer counts. Only the empirical selector uses the menu.
+
+### A preliminary bound for any measurable tie break
+
+[Regret](Regret.lean) proves
 
 $$
 0 \le \mathbb{E}[L_{\hat m}-\inf_{m\ge1}L_m] \le C_f n^{-17/24}
@@ -121,8 +139,7 @@ O(n^(−3/4)). Balancing the two errors with t = n^(−1/24) yields the result.
 
 The [paper proof](../../../sim/regular/aggregate/stability.md) gives the
 sharper O(n^(−5/6−a)) bound for some a > 0 and treats more general
-dictionaries. Matching that rate in Lean remains open. The bound above
-does not establish the leading constant in the second-order gain.
+dictionaries. Matching that polynomial rate in Lean remains open.
 The Python implementations, banded solver, tail truncation and
 floating-point arithmetic are outside the formal claims.
 
@@ -163,9 +180,21 @@ squared residual envelope by O(1/n). For a misspecified feature,
 a factor n^(−1/8) on the earlier O(n^(−3/4)) error budget, including on
 samples where the auxiliary weight is large.
 
-[SplineTransfer](SplineTransfer.lean) isolates what remains. For each
-global resolution, bound the absolute value of the count-dependent spline
-error `Spline.exc` simultaneously over the menu by η g(m) plus a remainder.
-The theorem `gain_of_spline_remainder` then gives the unit leading constant
-for the frozen selector. Establishing this last spline estimate in Lean
-remains open.
+[SplineTransfer](SplineTransfer.lean) reduces the global part to a bound
+on the count-dependent spline error `Spline.exc` at each resolution.
+[Gain](Gain.lean) proves this bound and discharges `Tracks`.
+
+* [SplineMoment](SplineMoment.lean) uses the squared slope discrepancy
+  estimate in [Drift](../Spline/Drift.lean). Relative to the deterministic
+  threshold $n^{-1/8+1/200}$ the slope error has a multiplier with bounded
+  second moment.
+* [RhoLikely](../Spline/RhoLikely.lean) bounds the outer probability that
+  the largest noise term on the menu exceeds $z n^{-5/6-1/100}$ by
+  $C n^{-7/100}/z^4$ for every $z \ge 1$. [TailEnvelope](TailEnvelope.lean)
+  sums measurable covers at integer thresholds to get an integrable
+  majorant.
+* [SplineGap](SplineGap.lean) uses the near-optimum oscillation bound and
+  absorbs the far oscillation into the risk gap. Young's inequality trades
+  the term linear in displacement from $m_0$ for a small fraction of the
+  gap and a remainder quadratic in the slope multiplier. Its expectation
+  is O(n^(−5/6)).

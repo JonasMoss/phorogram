@@ -58,10 +58,10 @@ theorem tailSum_ord {Kb KR KV Ks : ℝ} : ∃ K : ℝ, ∀ {n b R V s t : ℝ}, 
       (a5.add hn a6 (c := -(42 / 100)) (by norm_num) (by norm_num)) le_rfl le_rfl
 
 /-- The tail for one m on the menu. -/
-theorem rho_menu (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v) (hc : 0 < c) :
-    ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, sampleLaw f n {X | Inside X ∧
-      (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) < |rho f m (err f (cells c n) X) X|} ≤
-      ENNReal.ofReal (K * (n:ℝ) ^ (-(42 / 100) : ℝ)) := by
+theorem rho_menu_scaled (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v) (hc : 0 < c) :
+    ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, ∀ z : ℝ, 1 ≤ z → sampleLaw f n {X | Inside X ∧
+      z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) < |rho f m (err f (cells c n) X) X|} ≤
+      ENNReal.ofReal (K * (n:ℝ) ^ (-(42 / 100) : ℝ) / z^4) := by
   obtain ⟨F, hF1, hF⟩ := hf.bounded
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   have hC := h.pos
@@ -74,7 +74,8 @@ theorem rho_menu (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim 
   have hB := ord_small (12 * (c + 1) ^ 3 * 1 ^ 2 + √(A * 1) * (7 * (c + 1) ^ 2 * 1) +
     (√(98 * C * c⁻¹ * 1) + √(A * 1))) (a := 1 / 12 + 2 / 100) (b := 1 / 6 - 1 / 100) (ε := 1 / 4)
     (by norm_num) (by norm_num)
-  filter_upwards [cells_ord hc, menu_ord, eventually_ge_atTop 1, hB] with n ⟨hJ0, hJ, hJi⟩ h2 h3 hB m hm
+  filter_upwards [cells_ord hc, menu_ord, eventually_ge_atTop 1, hB] with n ⟨hJ0, hJ, hJi⟩ h2 h3 hB m hm z hz
+  have hz0 : 0 < z := by linarith
   obtain ⟨hm0, hmu, hmi⟩ := h2 m hm
   have hn : (0:ℝ) < n := by exact_mod_cast h3
   have hn1 : (1:ℝ) ≤ n := by exact_mod_cast h3
@@ -113,7 +114,7 @@ theorem rho_menu (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim 
     le_rfl le_rfl))
   have hsq : √(98 * C / J / m) ^ 2 = 98 * C / J / m := sq_sqrt (by positivity)
   have oE := hK hn1 ht0 ob oR oV (s := √(98 * C / J / m)) (by rw [hsq]; exact os) oT
-  have key := rho_tail hf hF h hp hJ0 hm0 (n := n) (by exact_mod_cast hn) ht0 rfl rfl rfl rfl rfl
+  have key := rho_tail hf hF h hp hJ0 hm0 (n := n) (by exact_mod_cast hn) (mul_pos hz0 ht0) rfl rfl rfl rfl rfl
   refine (measure_mono ?_).trans (key.trans ?_)
   · rintro X ⟨hX, hlt⟩
     refine ⟨hX, lt_of_le_of_lt ?_ hlt⟩
@@ -123,61 +124,88 @@ theorem rho_menu (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim 
     rw [h5] at h6
     have : (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) = 4 * t := by rw [ht]; ring
     rw [this]
-    linarith
+    linarith only [h6, mul_le_mul_of_nonneg_right hz ht0.le]
   · rw [← ENNReal.ofReal_add (by positivity) (by positivity), ← ENNReal.ofReal_add (by positivity)
       (by positivity)]
-    exact ENNReal.ofReal_le_ofReal oE.2
+    apply ENNReal.ofReal_le_ofReal
+    refine le_trans ?_ (div_le_div_of_nonneg_right oE.2 (by positivity))
+    unfold tailSum
+    exact le_of_eq (by simp only [mul_pow, div_eq_mul_inv, mul_inv_rev]; ring)
+
+/-- The tail for one m on the menu. -/
+theorem rho_menu (hf : UnitH1 f f') (h : Slope v (slopeEnergy f') C) (hp : Prim f v) (hc : 0 < c) :
+    ∃ K : ℝ, ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, sampleLaw f n {X | Inside X ∧
+      (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) < |rho f m (err f (cells c n) X) X|} ≤
+      ENNReal.ofReal (K * (n:ℝ) ^ (-(42 / 100) : ℝ)) := by
+  obtain ⟨K,hK⟩ := rho_menu_scaled hf h hp hc
+  refine ⟨K, ?_⟩
+  filter_upwards [hK] with n hn m hm
+  simpa using hn m hm 1 le_rfl
+
+/-- Uniform fourth-power tail for the maximum over the candidate counts. -/
+theorem rho_max_tail (hf : UnitDensity f f') (hc : 0 < c) :
+    ∃ K : ℝ, 0 ≤ K ∧ ∀ᶠ n : ℕ in atTop, ∀ z : ℝ, 1 ≤ z →
+      sampleLaw f n {X | ¬ (Inside X → ∀ m ∈ menu n,
+        |rho f m (err f (cells c n) X) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ≤
+        ENNReal.ofReal (K * (n:ℝ)^(-(7/100):ℝ) / z^4) := by
+  obtain ⟨v, C, h, hp⟩ := hf.slopeData
+  obtain ⟨K,hK⟩ := rho_menu_scaled hf.toUnitH1 h hp hc
+  refine ⟨|K|, abs_nonneg K, ?_⟩
+  filter_upwards [hK, menu_ord, eventually_ge_atTop 1] with n h2 h3 h4 z hz
+  have hz0 : 0 < z := by linarith
+  have hn : (0:ℝ) < n := by exact_mod_cast h4
+  have hcard : ((Noise.menuF n).card : ℝ) ≤ (n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ) := by
+    have hsub : Noise.menuF n ⊆ Finset.Icc 1 ⌊(n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ)⌋₊ := fun m hm => by
+      obtain ⟨⟨a, _⟩, b⟩ := Noise.mem_menuF.mp hm
+      have := (h3 m b).2.1.2
+      rw [one_mul] at this
+      exact Finset.mem_Icc.mpr ⟨a, Nat.le_floor this⟩
+    calc _ ≤ ((⌊(n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ)⌋₊ : ℕ) : ℝ) := by
+          have := Finset.card_le_card hsub
+          rw [Nat.card_Icc, Nat.add_sub_cancel] at this
+          exact_mod_cast this
+      _ ≤ _ := Nat.floor_le (by positivity)
+  have hun : {X : Fin n → ℝ | ¬ (Inside X → ∀ m ∈ menu n,
+      |rho f m (err f (cells c n) X) X| ≤ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ⊆
+      ⋃ m ∈ Noise.menuF n, {X | Inside X ∧ z * (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) <
+        |rho f m (err f (cells c n) X) X|} := by
+    intro X hX
+    simp only [mem_ofPred_eq, Classical.not_imp, not_forall, not_le] at hX
+    obtain ⟨hI, m, hm, hlt⟩ := hX
+    have h0 := (h3 m hm).1
+    have hmn : m ≤ n := by
+      have := (h3 m hm).2.1.2
+      rw [one_mul] at this
+      have h5 : (n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ) ≤ n := by
+        calc _ ≤ (n:ℝ) ^ (1:ℝ) := rpow_le_rpow_of_exponent_le (by exact_mod_cast h4) (by norm_num)
+          _ = n := rpow_one _
+      exact_mod_cast this.trans h5
+    exact mem_iUnion₂.mpr ⟨m, Noise.mem_menuF.mpr ⟨⟨h0, hmn⟩, hm⟩, hI, hlt⟩
+  refine (measure_mono hun).trans ((measure_biUnion_finset_le _ _).trans ?_)
+  refine (Finset.sum_le_sum fun m hm => (h2 m (Noise.mem_menuF.mp hm).2 z hz).trans
+    (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_right (le_abs_self K) (by positivity)) (by positivity)))).trans ?_
+  rw [Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity)]
+  refine ENNReal.ofReal_le_ofReal ?_
+  rw [← mul_div_assoc]
+  apply div_le_div_of_nonneg_right _ (by positivity)
+  calc _ ≤ (n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ) * (|K| * (n:ℝ) ^ (-(42 / 100) : ℝ)) := by gcongr
+    _ = |K| * (n:ℝ) ^ (1 / 3 + 1 / 100 + -(42 / 100) : ℝ) := by
+        rw [rpow_add hn (1 / 3 + 1 / 100) (-(42 / 100))]; ring
+    _ ≤ _ := mul_le_mul_of_nonneg_left (rpow_le_rpow_of_exponent_le (by exact_mod_cast h4)
+      (by norm_num)) (abs_nonneg _)
 
 /-- **On the whole menu.** -/
 theorem rho_likely (hf : UnitDensity f f') (hc : 0 < c) : Likely f fun n X => ∀ m ∈ menu n,
     |rho f m (err f (cells c n) X) X| ≤ (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) := by
-  obtain ⟨v, C, h, hp⟩ := hf.slopeData
-  obtain ⟨K, hK⟩ := rho_menu hf.toUnitH1 h hp hc
+  obtain ⟨K, _, hK⟩ := rho_max_tail hf hc
   have h1 : Likely f fun n X => Inside X → ∀ m ∈ menu n,
       |rho f m (err f (cells c n) X) X| ≤ (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) := by
-    refine tendsto_measure_of_le (u := fun n : ℕ => |K| * (n:ℝ) ^ (-(7 / 100) : ℝ)) ?_ ?_
+    refine tendsto_measure_of_le (u := fun n : ℕ => K * (n:ℝ) ^ (-(7 / 100) : ℝ)) ?_ ?_
     · have := (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 7 / 100)).comp
         (tendsto_natCast_atTop_atTop (R := ℝ))
-      simpa using this.const_mul |K|
-    · filter_upwards [hK, menu_ord, eventually_ge_atTop 1] with n h2 h3 h4
-      have hn : (0:ℝ) < n := by exact_mod_cast h4
-      have hcard : ((Noise.menuF n).card : ℝ) ≤ (n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ) := by
-        have hsub : Noise.menuF n ⊆ Finset.Icc 1 ⌊(n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ)⌋₊ := fun m hm => by
-          obtain ⟨⟨a, _⟩, b⟩ := Noise.mem_menuF.mp hm
-          have := (h3 m b).2.1.2
-          rw [one_mul] at this
-          exact Finset.mem_Icc.mpr ⟨a, Nat.le_floor this⟩
-        calc _ ≤ ((⌊(n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ)⌋₊ : ℕ) : ℝ) := by
-              have := Finset.card_le_card hsub
-              rw [Nat.card_Icc, Nat.add_sub_cancel] at this
-              exact_mod_cast this
-          _ ≤ _ := Nat.floor_le (by positivity)
-      have hun : {X : Fin n → ℝ | ¬ (Inside X → ∀ m ∈ menu n,
-          |rho f m (err f (cells c n) X) X| ≤ (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ))} ⊆
-          ⋃ m ∈ Noise.menuF n, {X | Inside X ∧ (n:ℝ) ^ (-(5 / 6 + 1 / 100) : ℝ) <
-            |rho f m (err f (cells c n) X) X|} := by
-        intro X hX
-        simp only [mem_ofPred_eq, Classical.not_imp, not_forall, not_le] at hX
-        obtain ⟨hI, m, hm, hlt⟩ := hX
-        have h0 := (h3 m hm).1
-        have hmn : m ≤ n := by
-          have := (h3 m hm).2.1.2
-          rw [one_mul] at this
-          have h5 : (n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ) ≤ n := by
-            calc _ ≤ (n:ℝ) ^ (1:ℝ) := rpow_le_rpow_of_exponent_le (by exact_mod_cast h4) (by norm_num)
-              _ = n := rpow_one _
-          exact_mod_cast this.trans h5
-        exact mem_iUnion₂.mpr ⟨m, Noise.mem_menuF.mpr ⟨⟨h0, hmn⟩, hm⟩, hI, hlt⟩
-      refine (measure_mono hun).trans ((measure_biUnion_finset_le _ _).trans ?_)
-      refine (Finset.sum_le_sum fun m hm => (h2 m (Noise.mem_menuF.mp hm).2).trans
-        (ENNReal.ofReal_le_ofReal (mul_le_mul_of_nonneg_right (le_abs_self K) (by positivity)))).trans ?_
-      rw [Finset.sum_const, nsmul_eq_mul, ← ENNReal.ofReal_natCast, ← ENNReal.ofReal_mul (by positivity)]
-      refine ENNReal.ofReal_le_ofReal ?_
-      calc _ ≤ (n:ℝ) ^ (1 / 3 + 1 / 100 : ℝ) * (|K| * (n:ℝ) ^ (-(42 / 100) : ℝ)) := by gcongr
-        _ = |K| * (n:ℝ) ^ (1 / 3 + 1 / 100 + -(42 / 100) : ℝ) := by
-            rw [rpow_add hn (1 / 3 + 1 / 100) (-(42 / 100))]; ring
-        _ ≤ _ := mul_le_mul_of_nonneg_left (rpow_le_rpow_of_exponent_le (by exact_mod_cast h4)
-          (by norm_num)) (abs_nonneg _)
+      simpa using this.const_mul K
+    · filter_upwards [hK] with n hn
+      simpa using hn 1 le_rfl
   refine ((h1.and (likely_inside hf.toUnitH1))).mono (.of_forall fun n X hX => hX.1 hX.2)
 
 end OracleCount.RegularSecond.Spline
