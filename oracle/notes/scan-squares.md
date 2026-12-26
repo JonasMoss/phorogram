@@ -206,7 +206,55 @@ $$
 $$
 Both sides together give $16c_*/c^2$ with the scan factor included.
 
-The order of limits matters. The central result does not control
-all starts in a growing trimmed core. It also does not identify the
-conditional law given a Brownian minimum or account for selection of
-a histogram from the data.
+## The full trimmed core
+
+[FastScanCore](../lean/Penalised/FastScanCore.lean) proves the trimmed
+version in a single limit. Let $S,T$ denote the left and right scaled
+durations, $B$ the scaled trim on either side and $v$ the two terminal
+vectors. The admissible starts are $z+t/L$ with $B-S\le t\le T-B$.
+Assume the core starts at nonnegative time, $B\to\infty$,
+$\|v\|_\infty/B\to0$ and $c_n\to c>0$. Write $P_n$ for the probability
+of a strict hit with these starts in the independent scan and radial
+bridge model. For $x\to\infty$, $x=o(L)$, divide by $\rho=e^{-x/2}$.
+
+* `all_positions` gives $\limsup P_n/\rho\le 16c_*/c^2$ even if
+  the position of the minimum relative to the trim varies with $n$.
+* `edge` gives $P_n/\rho\to0$ if $\min(S,T)\le B/2$ eventually.
+* `full_limit` gives equality in the limit when
+  $S-B,T-B\to\infty$. Its endpoint hypothesis uses the two vanishing
+  slope corrections directly. These follow from the conditions above.
+  The lower bound in [FastScanTrim](../lean/Penalised/FastScanTrim.lean)
+  also applies without trimming when both durations diverge and
+  the endpoint corrections vanish.
+* `price` combines these interior conditions with $c=2ar$,
+  $a^2r^3=6$ and $x=2\log L+s_n$, $s_n\to s$. It proves
+  $$ L P_n\longrightarrow \frac{r e^{-s/2}}{3\sqrt{2\pi}}. $$
+
+### Why distant starts can be discarded
+
+For a single coordinate take a unit interval starting at scaled
+distance $j>0$ with $D\ge2$ units left on its bridge. At displacement
+$0\le u\le1$, write the bridge as
+$$
+ (1-u/D)Y_j+(u/D)v+U(u),
+$$
+where $Y_j$ has variance $jD/(j+D)$ and $U$ is independent of $Y_j$.
+[FastScanSplit](../lean/Penalised/FastScanSplit.lean) checks this
+by covariance against every evaluation of the residual path.
+[FastScanDamping](../lean/Penalised/FastScanDamping.lean) bounds the
+exponential moment of its fluctuation. Since $1-u/D\ge1/2$ and
+$|v|\le D$, integration against the Gaussian density of $Y_j$ gives a
+factor $O(1/\sqrt{\min(j,D)})$. Multiplying the three coordinates
+in [FastScanUnit](../lean/Penalised/FastScanUnit.lean) gives
+$O(\min(j,D)^{-3/2})$ for a bound valid simultaneously on the unit.
+
+[FastScanTail](../lean/Penalised/FastScanTail.lean) controls the scan
+at any extra offset $y\ge0$ by $K\rho e^{-y/4}$ on a unit interval.
+[FastScanSum](../lean/Penalised/FastScanSum.lean) covers either side
+by units and telescopes inverse square roots. For starts at least
+$H\ge1$ from the centre and $B\ge2$ from the outer endpoint, the
+total bound is $K'\rho(H^{-1/2}+B^{-1/2})$ when the terminal coordinate
+magnitudes are at most $B$.
+
+The conditional law given a Brownian minimum and the effect of
+selecting the cut from the observations are separate obligations.

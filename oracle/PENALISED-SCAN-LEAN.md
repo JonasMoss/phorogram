@@ -69,8 +69,15 @@ and the rare scan limit with a fixed deterministic offset.
   with the correct constant for the explicit radial bridge model.
   [FastScanBessel](lean/Penalised/FastScanBessel.lean) and
   [FastScanRadial](lean/Penalised/FastScanRadial.lean) integrate the
-  limiting Wiener paths. The conditional path law at the minimum and
-  the estimates off the central window remain.
+  limiting Wiener paths.
+* [FastScanCore](lean/Penalised/FastScanCore.lean) proves the
+  [full trimmed probability](notes/scan-squares.md#the-full-trimmed-core)
+  for the explicit bridge experiment, including an upper bound across
+  all positions and a vanishing edge estimate. The proof uses the
+  independent residual in [FastScanSplit](lean/Penalised/FastScanSplit.lean)
+  and the summable estimate in [FastScanSum](lean/Penalised/FastScanSum.lean).
+  It remains to identify the conditional law at the minimum and transfer
+  the candidate calculation through selection.
 
 ## Resampling and empirical costs
 

@@ -75,6 +75,13 @@ public import Penalised.FastScanLocal
 public import Penalised.FastScanRadial
 public import Penalised.FastScanBessel
 public import Penalised.FastScanPin
+public import Penalised.FastScanSplit
+public import Penalised.FastScanDamping
+public import Penalised.FastScanUnit
+public import Penalised.FastScanTail
+public import Penalised.FastScanSum
+public import Penalised.FastScanTrim
+public import Penalised.FastScanCore
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer
