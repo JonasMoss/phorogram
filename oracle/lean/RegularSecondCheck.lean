@@ -70,6 +70,12 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Aggregate.Phases.pilot_polynomial
 #print axioms Aggregate.Phases.recovery_rate
 #print axioms Aggregate.Phases.joint_coarse
+#print axioms Aggregate.Phases.Excess.comparator
+#print axioms Aggregate.Phases.Excess.frozen_cost
+#print axioms Aggregate.Phases.excess_rate
+#print axioms Aggregate.Phases.mean_regret_rate
+#print axioms Aggregate.Phases.mean_regret_small
+#print axioms Aggregate.Phases.joint_recovery_rate
 #print axioms Aggregate.Phases.exceptional_rate
 #print axioms Aggregate.Phases.exceptional_probability
 #print axioms Aggregate.Phases.localization_rate

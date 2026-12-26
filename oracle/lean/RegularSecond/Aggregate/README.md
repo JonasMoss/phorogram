@@ -122,7 +122,7 @@ The empirical score uses its specified tie breaking.
 $r_n\sqrt{\log n}\to0$ for exact recovery. Here $r_n$ is the largest
 $L^1$ error of the bin averages on the central part of the menu. With
 only `LineH1` and `HalfSmooth`, regret divided by $\sqrt{m_0}/n$ tends
-to zero in probability.
+to zero in mean and in probability.
 
 [PhaseRate](PhaseRate.lean) proves a near-tie bound uniform in the
 tolerance. [PhasePilotRate](PhasePilotRate.lean) proves polynomial
@@ -130,8 +130,14 @@ failure bounds for the two local pilot comparisons. Combining them,
 [PhasePaper](PhasePaper.lean) gives an eventual upper bound
 $K(n^{-\alpha}+r_n\sqrt{\log n})$ on failure to recover the unique
 winner among all positive integer counts and eight phases.
-The [rate reduction](../../../notes/regular-eight-exact.md#formal-rate-reduction)
-leaves one coarse pilot tail for the sharp expected-regret bound.
+
+[PhaseCompetitor](PhaseCompetitor.lean) bounds the expected cost of menu
+restriction by $O(1/n)$. [PhaseCost](PhaseCost.lean) retains a shrinking
+coefficient on the risk gap in the all-menu error bound.
+[PhaseExcess](PhaseExcess.lean) integrates the regret above a fixed
+multiple of $s=\sqrt{m_0}/n$ and proves the [joint rate](../../../notes/regular-eight-exact.md#formal-rate-reduction).
+The separate mean regret bound is $O(s(n^{-\alpha}+r_n))=o(s)$
+without a tail assumption.
 
 ### Direct comparison with phase zero
 

@@ -1,6 +1,6 @@
 # Exact recovery on the eight-phase integer menu on the line
 
-**Status.** [Phases.exact_eight_phase](../lean/RegularSecond/Aggregate/PhaseExact.lean) proves exact recovery in probability for the frozen ten-pilot rule under (S) and either $f'\in L^1$ or a half-log moment. Its benchmark includes all positive integer counts at all eight phases. The [Lean proof](../lean/RegularSecond/Aggregate/README.md) uses the earlier expected regret theorem to localize the selected grid. [PhaseSpread](../lean/RegularSecond/Aggregate/PhaseSpread.lean) also proves exact recovery under the direct condition $r_n\sqrt{\log n}\to0$ and regret $o_p(s)$ under (S) alone. [Phases.recovery_rate](../lean/RegularSecond/Aggregate/PhasePaper.lean) proves the quantitative failure-probability bound for the frozen rule. The sharp expected-regret rate, general weight choices and off-diagonal variant remain paper results. See the [formal rate reduction](#formal-rate-reduction) below. A second AI reviewer checked the rates and phase comparisons. The paper proof awaits human review.
+**Status.** [Phases.joint_recovery_rate](../lean/RegularSecond/Aggregate/PhaseExcess.lean) proves the joint theorem below for the frozen ten-pilot rule in real arithmetic, against all positive integer counts at all eight phases. The separate mean bound is stronger. Under (S) alone, expected regret is $O(s(n^{-\alpha}+r_n))=o(s)$ for some $\alpha>0$. Exact recovery follows when $r_n\sqrt{\log n}\to0$, including under $f'\in L^1$ or a half-log moment. The general weight choices and off-diagonal variant remain paper results. See the [formal proof](#formal-rate-reduction) below. A second AI reviewer checked the rates and phase comparisons. The paper proof awaits human review.
 
 ## Result
 
@@ -133,15 +133,14 @@ Under (S), [pilot_polynomial](../lean/RegularSecond/Aggregate/PhasePilotRate.lea
 $$
 t_n=2n^{-(5/6+1/200)}+L n^{-5/6}r_n,\qquad p_n(t_n)\le n^{-\beta}.
 $$
-Consequently [recovery_rate and joint_coarse](../lean/RegularSecond/Aggregate/PhasePaper.lean) give $K,\alpha>0$ such that for every sufficiently large $n$ and every $A\ge0$,
+[Recovery](../lean/RegularSecond/Aggregate/PhasePaper.lean) and [mean regret](../lean/RegularSecond/Aggregate/PhaseExcess.lean) satisfy the following bounds for some $K,\alpha>0$ and all sufficiently large $n$, decreasing the exponent and increasing the constant if necessary.
 $$
 \begin{aligned}
-R_n&=K(n^{-\alpha}+r_n\sqrt{\log n}),\\
-\Pr^*(F_n)&\le R_n,\\
-\Pr^*(F_n)+\mathbb E D_n/s&\le (1+A)R_n+2n^2 p_n(As).
+\Pr^*(F_n)&\le K(n^{-\alpha}+r_n\sqrt{\log n}),\\
+\mathbb E D_n/s&\le K(n^{-\alpha}+r_n).
 \end{aligned}
 $$
-The $2n^2$ accounts for the largest possible loss on the search menu divided by $s$. The finer comparison resolves near ties. The coarser one controls the expectation on rare samples.
+The first line requires resolving near ties. For the second, the pilot comparison directly bounds the size of the loss difference. The [spread estimate](../lean/RegularSecond/Aggregate/PhaseSpread.lean) gives $r_n\to0$ without a tail moment, so the second line implies $\mathbb E D_n=o(s)$ even when the first line does not imply recovery.
 
 **Exceptional counts.** [exceptional_probability](../lean/RegularSecond/Aggregate/PhaseExceptional.lean) proves (3) under (S) with $c_0=1/100$ for any deterministic list of at most $m_0^{13/20}$ counts in $\mathcal W$, testing all eight phases. The proof uses a phase-zero witness with loss at most $F(m_0)-0.99\gamma$. Except with polynomially small probability each listed grid has loss at least its risk minus $0.96\gamma$, and its risk is at least $F(m_0)-0.01\gamma$ eventually. The proof uses the heavy and light bin estimates from the line formula.
 
@@ -160,4 +159,14 @@ Under (S), [window_attainment_rate](../lean/RegularSecond/Aggregate/PhaseAttainm
 
 **Local pilot errors.** [window_error_rate](../lean/RegularSecond/Aggregate/PhasePilotRate.lean) bounds differences of pilot errors simultaneously for the ten frozen pilots. Throughout $\mathcal W$ they are at most $\gamma/100$, and between unflagged counts they are at most $t_n$, except on an event of polynomially small outer probability. [split_rate](../lean/RegularSecond/Aggregate/PhaseSplit.lean) uses the same center for all eight phases of each pilot. The derivative estimate has failure $O(n^{-1/200})$ and the stochastic residual estimate has failure $O(n^{-7/100})$ before combining events. The uniform Fourier bound costs $O(s)$, absorbed by $\gamma/100$ eventually. Away from exceptional counts the sharper Fourier bound leaves the diagonal spread term in $t_n$. Combining these comparisons with [localization](../lean/RegularSecond/Aggregate/PhaseLocalizationRate.lean) and [attainment](../lean/RegularSecond/Aggregate/PhaseAttainment.lean) gives the stated bound on $p_n(t_n)$.
 
-**Remaining estimate.** A bound $p_n(As)=O(n^{-2-b})$ for some fixed $A,b>0$ would finish the expected-regret rate. The polynomial localization estimate alone cannot absorb the factor $2n^2$. An alternative is to bound the expected excess above $As$ directly.
+**Integrating the excess.** The Lean proof avoids the $2n^2 p_n(As)$ term of the earlier [worst-case bound](../lean/RegularSecond/Aggregate/PhasePaper.lean). Write $u=n^{-5/6}$, $d=n^{-1/1000}$, and $g(m)=F(m)-F(m_0)$. The following estimates hold for the frozen rule.
+
+1. [PhaseCompetitor](../lean/RegularSecond/Aggregate/PhaseCompetitor.lean) gives a nonnegative integrable $Z$ with $\mathbb E Z=O(1/n)$ such that a menu grid $J$ has $L_J-L_*\le Z$. Distant grids stay above $T=(3/2+\rho)m_0/n$ except on an event of probability $O(1/n)$. On its complement, if $L_*<T$ the menu attains $L_*$. Otherwise use the rounded phase-zero reference, whose mean loss is below $T$ by at least $c m_0/n$. Its excess over $T$ is bounded by its squared deviation from its mean divided by $c m_0/n$. The variance is $O(m_0/n^2)$. On the exceptional event add $T$ to this bound and use the reference again.
+2. [PhaseCost](../lean/RegularSecond/Aggregate/PhaseCost.lean) bounds every pilot's centered score error on the whole menu by $A u+d(2g(m)+Y)$, simultaneously, with $Y\ge0$ and $\mathbb E Y=O(u)$. Keeping the spare powers in the drift and diagonal estimates allows the factor $d$ on curvature. The off-diagonal fourth-moment tail gives an integrable envelope at the smaller scale.
+3. [Curvature](../lean/RegularSecond/Aggregate/PhaseCurvature.lean) gives $g(m)\le 2(L_G-L_*)+B$ on the menu with $\mathbb E B=O(\gamma)$ as an upper bound. Comparing the selected grid to $J$ and using $d\le1$ gives
+$$
+(D_n-2A u)_+\le 5Z+d(4D_n+4B+2Y).
+$$
+The earlier [expected gain theorem](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean) gives $\mathbb E D_n=o(\gamma)$. Since $u$ is a fixed multiple of $s$, [excess_rate](../lean/RegularSecond/Aggregate/PhaseExcess.lean) yields $\mathbb E(D_n-A' s)_+\le K s n^{-1/2000}$ for a fixed $A'\ge0$.
+
+Finally $D_n\le t_n$ on the fine comparison event. On its complement charge $A's$ plus the excess. Thus $\mathbb E D_n\le t_n+A's p_n(t_n)+K s n^{-1/2000}$. This proves the separate mean bound. The exponent $1/2000$ applies to the excess, while the final exponent also depends on the fine comparison.

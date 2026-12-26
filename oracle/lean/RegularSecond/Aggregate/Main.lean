@@ -3,6 +3,7 @@ module
 public import RegularSecond.Aggregate.Distance
 public import RegularSecond.Aggregate.Gain
 public import RegularSecond.Aggregate.PhasePaper
+public import RegularSecond.Aggregate.PhaseExcess
 public import RegularSecond.Aggregate.PhaseExceptional
 public import RegularSecond.Aggregate.PhaseLocalizationRate
 public import RegularSecond.Aggregate.PhaseAttainment

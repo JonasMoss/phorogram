@@ -29,7 +29,7 @@ theorem pilot_rate :
     ((tendsto_rpow_neg_atTop hα).comp (tendsto_natCast_atTop_atTop (R := ℝ))) h
 
 omit hs hv in
-private theorem radius_small {ε : ℝ} (he : 0 < ε) :
+theorem radius_small {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, spreadRadius f f' n ≤ ε := by
   have hm (R : ℝ) : MeasurableSet {x : ℝ | R < |x|} := measurableSet_lt measurable_const measurable_id.abs
   have h1 := tendsto_setIntegral_of_antitone (μ := volume) (f := f)
