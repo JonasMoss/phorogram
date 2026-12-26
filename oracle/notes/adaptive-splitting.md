@@ -111,7 +111,7 @@ What this looks like for real sample sizes, at $n=10^5$:
 
 Tracked in the issues on [penalties and the number of bins](https://github.com/JonasMoss/phorogram/issues/12), [adaptive splitting](https://github.com/JonasMoss/phorogram/issues/13) and [forests](https://github.com/JonasMoss/phorogram/issues/14).
 
-* Trees by the largest gain: a proof that the best pruning is worse than equal bins for an ordinary number of candidates or for cuts in the middle half, and the same for samples from one bin.
+* Trees by the largest gain: for one middle-half cut in each block of twice the optimal width, [even perfect pruning loses to equal bins](cart-blocks.md) (Lean in bridge coordinates, draft for samples). The comparison is open for fully recursive growth in the middle half or with an ordinary number of candidates. The [two-generation bound](cart-blocks.md#the-recursive-problem) gives a concrete first target.
 * Is the constant of plain greedy splitting really constant? The first harmonic of a possible cycle is at most about $3\cdot10^{-5}$ in simulations. Rules that mix best and middle cuts below some fixed length do have a cycle, except perhaps for finitely many mixtures ([note](greedy-profile-constancy.md)). This is now the question for curved densities too.
 * $M$ growing with $n$, for samples, and the conditions that $M=2,3,4$ need for densities with bumps.
 * Why does the shortcut for $k$ work, and does its $k$ tend to infinity?
