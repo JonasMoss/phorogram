@@ -55,3 +55,45 @@ Run `python3 check_constant.py` for finite checks of the rank inequality and det
 [Estimate and error checks](../../notes/pseudo-ratio.md) · [Figure](ratio.png) · [Bootstrap output](ratio_summary.txt)
 
 Run `OPENBLAS_NUM_THREADS=1 python3 ratio_summary.py` with NumPy and Matplotlib to regenerate the analysis from the three saved data files. Run `bash ratio.sh` with g++ on Linux for the full simulation including reference and sampler checks. It uses up to four workers and writes new data and results in this directory.
+
+## Mandatory and movable boundaries
+
+[What fixing the boundaries costs](../../notes/pseudo-boundaries.md) · [Results](placement.dat)
+
+From this directory, with NumPy and SciPy installed, try the same sample with different constraints.
+
+```python
+import numpy as np
+from placement import fit_placement
+
+x = np.random.default_rng(2).beta(3, 4, size=32768)
+for blocks in (16, 4, 1):
+    edges, heights = fit_placement(x, budget=16, cells=128, blocks=blocks)
+    print(blocks, len(heights), np.diff(edges) @ heights)
+```
+
+With 16 blocks the rule chooses one regular grid per fixed region.
+With four it can move internal runs within each quarter, allocating the budget
+globally. With one it can place all interior boundaries anywhere on the mesh.
+Each block costs at least one run, even when equal widths meet across a block
+boundary. The observations must be in $[0,1]$. The pilot is the same cosine
+fit as in `spectral.py`. This experimental implementation tabulates all run
+counts and is intended for moderate grids.
+
+To reproduce the paired comparison, run
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 placement.py > placement.dat
+python3 check_boundaries.py
+```
+
+Each size and shape has a fresh seed. The three caps use the same replicates,
+with $T=n^{1/3}$, $4T$ grid cells, caps $T/2,T,2T$ and $T/8$ coarse blocks.
+The `regular` column is the exact scaled expected loss of the best deterministic
+regular count, computed using the true density. The next four columns are
+sample means of scaled integrated squared error for a cap on bins, one run
+per fixed region, coarse blocks and fully movable runs. All four optimize
+against the same estimated pilot with empirical heights. Columns `free_*`
+give movable minus comparator on paired samples and `se_*` give Monte Carlo
+standard errors of those differences. The check enumerates small partitions
+and verifies agreement with the earlier cosine fit in the coarse setting.

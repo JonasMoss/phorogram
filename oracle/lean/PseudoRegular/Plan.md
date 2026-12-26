@@ -2,7 +2,7 @@
 
 ## Stage 0 status
 
-The [library](../PseudoRegular.lean) builds. The [check file](../PseudoRegularCheck.lean) tests three small partitions, checks the expanded Stage H statement without hypotheses and audits 1,838 declarations through Stage H. Only `propext`, `Classical.choice` and `Quot.sound` occur.
+The [library](../PseudoRegular.lean) builds. The [check file](../PseudoRegularCheck.lean) tests three small partitions, checks the expanded Stage H statement without hypotheses and audits 1,842 declarations including the follow-up on fixed regions. Only `propext`, `Classical.choice` and `Quot.sound` occur.
 
 * [Defs](Defs.lean) and [Chains](Chains.lean) count starts using the unique possible equal-width predecessor. They give the one-run characterization, exact join accounting, split and multi-cut bounds and weak duality.
 * [Regions](Regions.lean), [Interpolation](Interpolation.lean) and [Rounding](Rounding.lean) walk in both directions from a linked knot. They interpolate between rounded run ends. This avoids sorting the finite set and preserves equal adjacent widths.
@@ -232,6 +232,10 @@ $$
  a_j(\sigma^3)\le(\gamma_j/\gamma_k+q^{-5/2})a_k((\sigma/q)^3)+\epsilon .
 $$
 First take the price to zero at fixed $q$. The proved bin law bounds the upper and lower limits for the run price. Sending $q$ to infinity and $\epsilon$ to zero identifies the full limit. The original [ThinningComparison](ThinningComparison.lean) criterion follows from these price laws by [ContactLimit](ContactLimit.lean). It is not a hypothesis of `stageH`.
+
+## Mandatory region boundaries
+
+[FixedRegions](FixedRegions.lean) pools the empirical mass errors over the equal subdivisions of each deterministic region. The subdivision counts may be chosen from the sample. Theorems `fixed_region_noise` and `fixed_region_risk` give the pathwise and expected lower bounds. For equal regions, `equal_region_risk` gives $(k-C_f)/n$ for $k$ regions. Theorem `equal_region_limit` gives a lower bound of $\rho$ for any limiting scaled mean loss when $k/n^{1/3}\to\rho$. See [the comparison](../../notes/pseudo-boundaries.md) for the extension on paper using the placement theorem and the finite-grid experiment.
 
 ## First deliverable
 

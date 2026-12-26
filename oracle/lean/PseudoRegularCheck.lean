@@ -60,6 +60,10 @@ example : runs {(0,1/4),(1/4,3/4),(3/4,1)} = 3 := by
 #print axioms deterministic_diverging
 #print axioms oracle_upper
 #print axioms noise_pool
+#print axioms fixed_region_noise
+#print axioms fixed_region_risk
+#print axioms equal_region_risk
+#print axioms equal_region_limit
 #print axioms pooled_mass
 #print axioms clipped_lower
 #print axioms test_lower

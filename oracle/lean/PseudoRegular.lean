@@ -11,6 +11,7 @@ public import PseudoRegular.FixedFamily
 public import PseudoRegular.WindowSum
 public import PseudoRegular.Perturb
 public import PseudoRegular.StageB
+public import PseudoRegular.FixedRegions
 public import PseudoRegular.PairSaving
 public import PseudoRegular.Critical
 public import PseudoRegular.StageC
@@ -71,6 +72,10 @@ to a jointly measurable pilot with continuous paths.
 `run_budget_iff` characterizes the feasible partitions via regular subdivisions.
 `fixed_constants` gives the deterministic one-region formula, monotonicity and
 the limit K J. `fixedC_dichotomy` tests whether any improvement is possible.
+
+`fixed_region_risk` bounds the cost of requiring a regular grid inside each
+prescribed region, allowing the counts to depend on the sample. For equal
+regions, `equal_region_limit` gives a lower bound of ρ at critical scale.
 
 `deterministic_uniform` compares the best expected loss over fixed partitions with
 the regional optimum uniformly over all positive budgets. `subcritical_oracle`

@@ -10,6 +10,8 @@ $$
 $$
 One run buys any number of equal bins. An equivalent representation is a list of regions, each specified by its endpoints and a positive integer giving the number of equal bins inside. Adjacent equal spacings can be combined. A run may consist of a single bin. We charge empty bins by the same rule as occupied bins. There is no minimum width.
 
+[Fixing the region boundaries](pseudo-boundaries.md) leaves only the counts to choose. The resulting mass constraints impose a variance cost. The companion experiment compares these fits with coarse blocks, freely placed runs and a cap on individual bins using one pilot and one grid.
+
 Let $X_i$ be iid from a fixed nonconstant density $f\in H^1[0,1]$, $T=n^{1/3}$, $a=|f'|$, $b=f$, $J=\int(ab)^{2/3}$, $K=3/(2\,6^{1/3})$. Use the usual empirical heights on half-open cells, closing the final right endpoint. Write $L(P)=\|H_P-f\|_2^2$.
 
 **Oracle theorem (verified in Lean).** For fixed $\rho>0$, $k_n/T\to\rho$, the scaled expected samplewise oracle loss has a limit
