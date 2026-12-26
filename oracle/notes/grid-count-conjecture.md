@@ -7,16 +7,16 @@ especially items 4 and 6.
 
 ## Subsequent results for least occupied counts
 
-**Paper result for the oracle.** For every strictly positive nonuniform
+**Lean theorem for the oracle.** For every strictly positive nonuniform
 $H^1[0,1]$ density the [full grid argument](count-upper-gap.md) gives
 $$
  \mathbb E m_f^-\asymp_f \min\{G,n^{4/15}G^{1/5},n^{2/3}\}
 $$
 uniformly over deterministic integers $G\ge1$ for large $n$. The same
 scale holds in probability with constants depending on the failure
-budget. Two AI referees checked the new fine-grid argument. A full
-Lean proof, a comparable theorem allowing zeros, and the general pilot
-comparison remain open.
+budget. [FullCount](../lean/GridH1/FullCount.lean) proves both statements.
+A comparable theorem allowing zeros and the general pilot comparison
+remain open.
 
 **Lean update for the linear oracle.** The [middle proof](grid-middle-lean-plan.md)
 reaches $n^2/(\log n)^{21}$, hence every fixed power strictly between
@@ -26,7 +26,8 @@ The upper count is tight and the quadratic lower bound holds with a fixed
 constant with probability tending to one, simultaneously over grids and ties.
 [Join](../lean/GridMiddle/Join.lean) bounds the mean throughout
 $n^{3/4}\le G\le n^2$ with at most a $(\log n)^{63/10}$ loss on the
-lower side. The remaining Lean gap occurs when $n^2/G$
+lower side. For the least count of a strictly positive nonuniform linear
+density, the general theorem above also covers the range where $n^2/G$
 diverges but stays below $(\log n)^{21}$.
 
 **Lean update for general densities.** For every nonuniform $H^1$ density,
@@ -50,8 +51,8 @@ $C_f\min\{G,n^{4/15}G^{1/5},n^{2/3}\}$ for every grid size. The matching
 lower bound is formalized in particular on
 $n^{319/240}\le G\le a_f n^{13/9}$ in mean
 ([CriticalOrder](../lean/GridH1/CriticalOrder.lean)).
-The paper argument above covers the remaining grids for strictly
-positive densities.
+The all-grid Lean theorem above covers the remaining grids for strictly
+positive nonuniform densities.
 [The local site estimate](grid-h1-sites.md) reaches $G=n^2$ without
 logarithms. [The occupied-bin reduction](../lean/GridH1/Excess.lean)
 localizes the remaining problem above $n^{3/4}$ to excess visits inside

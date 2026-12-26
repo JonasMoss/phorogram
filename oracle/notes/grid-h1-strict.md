@@ -16,7 +16,7 @@ $G\le n^{4/3}$ the mean is at most $C_f n^{8/15}$.
 The new range is $n^{3/4}\le G\le n^2$. Below it use the cell count
 and the earlier largest-count theorem. Above it use the
 [simultaneous upper bound](grid-h1-sites.md). For nonuniform positive densities the [matching lower
-bound](count-upper-gap.md) now has a paper proof. An intermediate
+bound](count-upper-gap.md) is now [proved in Lean](../lean/GridH1/FullCount.lean). An intermediate
 upper bound allowing arbitrary zeros remains open. The proof below uses a tie choice that need not preserve
 the largest occupied count.
 

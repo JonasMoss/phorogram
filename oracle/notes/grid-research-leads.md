@@ -57,7 +57,8 @@ old lower cutoff in Lemmas 10–12.
 **Update.** The [subsequent proof](count-upper-gap.md) covers every
 deterministic grid for strictly positive nonuniform densities. It
 uses different radii for occupation and swing tests and handles
-small denominators by a separate variation estimate.
+small denominators by a separate variation estimate. Both count theorems
+are now [proved in Lean](../lean/GridH1/FullCount.lean).
 
 Take a strictly positive nonuniform $H^1$ density bounded between
 $\lambda$ and $M$. Use the [certified site proof](grid-h1-sites.md)

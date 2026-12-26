@@ -26,10 +26,10 @@ uniformly up to $n^p$. At $G\asymp n^{4/3}$ the order is $n^{8/15}$.
 See [the three-band argument](#three-groups-cover-the-bounded-resonances)
 and [the moving windows](#moving-witness-distances).
 
-**Subsequent paper proof.** The [all-grid argument](count-upper-gap.md)
+**Subsequent Lean proof.** The [all-grid argument](count-upper-gap.md)
 uses recursive occupation bounds and a separate swing radius to extend
 the order law to every deterministic grid for the same class of
-densities. The new steps await formal verification. Open questions
+densities. See [FullCount](../lean/GridH1/FullCount.lean) for both the mean and the tails. Open questions
 below describe the individual approaches at the time of writing.
 
 ## Local supply of observations

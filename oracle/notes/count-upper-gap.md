@@ -1,6 +1,6 @@
 # Occupied counts through the fine-grid range
 
-**Paper argument.** For every nonuniform $H^1[0,1]$
+**Theorem proved in Lean.** For every nonuniform $H^1[0,1]$
 density with $0<\lambda\le f\le M$, let $m^-$ be the least occupied
 count over the exact grid minimizers of integrated squared error.
 For every $\varepsilon>0$ there is $c>0$ such that, eventually,
@@ -17,12 +17,41 @@ the greatest count among ties or the case of zeros.
 This extends [the lead in §2](grid-research-leads.md) in two ways.
 We use a larger radius for the run and swing tests while keeping the
 original radius for occupation. For the smallest denominators we use
-bounded variation of the fit to locate the sites directly. The linked
-Lean results are inputs. The new estimates and assembly below are on
-paper only. Two independent AI referees checked the new fine-grid
+bounded variation of the fit to locate the sites directly. The paper argument below motivated the formal proof. Two independent AI referees checked the new fine-grid
 argument ([arithmetic and assembly](../reviews/count-gap-new-ref.md),
 [occupation and swings](../reviews/occupation-ref.md)). Their scan and
 mesh clarifications are incorporated below.
+
+## Lean proof
+
+[FullCount](../lean/GridH1/FullCount.lean) proves `grid_count_full` for the
+mean and `grid_count_full_probability` for both tails. The constants
+are fixed before $n$ and $G$. The event can depend on $G$.
+[AllScale](../lean/GridH1/AllScale.lean) joins the coarse and quadratic
+ranges to the intermediate estimate `fine_grid_lower`.
+
+The formal proof makes three changes to the argument below.
+
+* [RecursiveTube](../lean/GridH1/RecursiveTube.lean) bounds the occupation
+  charge by a random term plus $8\cdot4^r B_*+48(3/4)^r D$ for every
+  integer $r\ge0$. One first chooses $r$ to make the energy term small.
+  [SparseLimit](../lean/GridH1/SparseLimit.lean) then gives a site bound
+  directly from the number of visited cells, using near hits to pay
+  for ancestors. This suffices in place of the precise bound (2).
+* [ProbeBudget](../lean/GridH1/ProbeBudget.lean) pays for every choice of
+  offsets on all selected parents. [TwoRadius](../lean/GridH1/TwoRadius.lean)
+  combines the edge and interior counts, and
+  [WidthBand](../lean/GridH1/WidthBand.lean) eliminates the auxiliary scales.
+* [WidthChoice](../lean/GridH1/WidthChoice.lean) chooses the middle width
+  as $\min(w_1,eHw_3/(64K))$, where $K$ is the spacing constant.
+  [WidthScale](../lean/GridH1/WidthScale.lean) controls the shortest width
+  and shows that the first cap forces $H$ above the logarithmic threshold
+  in [CappedSites](../lean/GridH1/CappedSites.lean).
+  [FineAssembly](../lean/GridH1/FineAssembly.lean) combines six failure
+  bounds, including [DyadicSupply](../lean/GridH1/DyadicSupply.lean) and
+  the nonresonant estimate.
+
+## Paper argument
 
 **Coarse grids.** For completeness, when $1\le G\le n^{1/3}$ taking
 every grid cell as a bin gives expected loss at most
