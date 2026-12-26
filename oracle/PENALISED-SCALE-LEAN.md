@@ -56,9 +56,7 @@ bounded as above and Lipschitz with constant $J$.
    Using $L\le2\log n$ and $d\ge L$ eventually gives the stated rate.
    `Dense.rate_zero` proves $r_n\to0$.
 
-This proves the noise part of the fast-width comparison. The empirical
-penalty approximation, bias and objective comparison still need separate
-arguments. The bound alone does not justify reducing the proposed
+This proves the noise part of the fast-width comparison. The [empirical penalty approximation](PENALISED-PENALTY-LEAN.md) is proved separately. The bias and objective comparison remain open. The bound alone does not justify reducing the proposed
 penalty margin for the estimator.
 
 ~~~sh

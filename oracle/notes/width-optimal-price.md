@@ -105,6 +105,11 @@ W_\alpha/d=U+S+O_P(r(U+S)+1/d),\qquad
 N\le\min(S,(S+U)/2)+O_P(e_n(1+U+S)).
 \tag{1}
 $$
+The [Lean proof of the penalty approximation](../PENALISED-PENALTY-LEAN.md)
+gives the first bound simultaneously for all feasible partitions with
+failure probability $O(n^{-2})$. It also holds almost surely for all
+sufficiently large sample sizes. The constants can depend on the power.
+
 The long-bin contribution alone is $O_P(e_n(1+U))$.
 
 The [Lean proof for long bins](../PENALISED-LONG-LEAN.md) splits windows at their probability midpoint and bounds the weighted remainder in expectation.
