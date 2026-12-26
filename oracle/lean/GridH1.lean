@@ -36,14 +36,19 @@ public import GridH1.DyadicSupply
 public import GridH1.PhysicalBand
 public import GridH1.CappedSplit
 public import GridH1.CappedLift
+public import GridH1.FullCount
 
 /-! # Bins on grids, densities in H¹[0,1]
 
-`grid_coarse_order` gives both mean bounds on every positive grid through n^(3/4)
-for strictly positive nonuniform H¹ densities. `grid_min_order_all` and
-`grid_min_order_probability_all` require the remaining hypothesis `FineGridLower`.
-`dyadic_supply_dens`, `grid_sparse_limit`, `SparseCells.runs`, `local_swing_marks`
-and `capped_cells_log` provide ingredients for that hypothesis.
+`grid_count_full` proves the mean order of the least occupied count for every
+strictly positive nonuniform H¹ density, uniformly over all deterministic G ≥ 1.
+`grid_count_full_probability` gives both tails with constants depending on the
+failure budget. The scale is min(G, n^(4/15) G^(1/5), n^(2/3)).
+
+`fine_grid_lower` discharges the intermediate estimate `FineGridLower`.
+`fine_count_probability` combines the dyadic supply, nonresonant count,
+three variable-width bands and the capped small-denominator estimate.
+`grid_coarse_probability` also permits zeros through n^(3/4).
 
 `grid_adaptive_order` proves matching mean bounds of order n^(4/15) G^(1/5)
 for strictly positive nonuniform H¹ densities, uniformly for n^(319/240) ≤ G ≤ n^p

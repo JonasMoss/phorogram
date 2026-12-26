@@ -9,7 +9,7 @@ public import GridH1.FineLower
 
 The lower tail through n^(3/4) and above each fixed positive fraction of n²
 is already available for every nonuniform H¹ density. `FineGridLower` states
-the remaining estimate. The fraction may depend on the failure probability.
+the intermediate estimate proved in FullCount. The fraction may depend on the failure probability.
 Each grid is deterministic, so the three ranges can use the same failure budget. -/
 
 open MeasureTheory Set Filter Real
@@ -19,7 +19,7 @@ namespace OracleCount.GridH1
 open GridGeneral
 variable {f : ℝ → ℝ}
 
-/-- The outstanding lower tail on n^(3/4) ≤ G ≤ n²/D. -/
+/-- The intermediate lower tail on n^(3/4) ≤ G ≤ n²/D. -/
 def FineGridLower (f : ℝ → ℝ) : Prop :=
   ∀ δ > 0, ∃ c D : ℝ, 0 < c ∧ 1 ≤ D ∧ ∀ᶠ n : ℕ in atTop, ∀ G : ℕ,
     (n:ℝ)^(3/4:ℝ) ≤ G → (G:ℝ) ≤ (n:ℝ)^2/D →

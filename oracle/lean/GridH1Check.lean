@@ -368,3 +368,13 @@ example {f : ℝ → ℝ} (h : H1Density f) (hne : ∃ x ∈ Icc (0:ℝ) 1, f x 
 #print axioms capped_three_bands
 #print axioms uncapped_three_bands
 #print axioms certified_split_of_capped_cover
+#print axioms fine_count_at
+#print axioms fine_count_probability
+#print axioms supply_depth
+#print axioms width_choice
+#print axioms width_scale
+#print axioms width_band
+#print axioms fine_grid_lower_dens
+#print axioms fine_grid_lower
+#print axioms grid_count_full
+#print axioms grid_count_full_probability
