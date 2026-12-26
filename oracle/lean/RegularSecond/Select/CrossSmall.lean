@@ -46,7 +46,7 @@ theorem integral_step_mul (hf : UnitDensity f f') (hm : 0 < m) {G : ℤ → ℝ}
     rw [setIntegral_step hh fun j x => f x * G j, integral_mul_const]; rfl
   refine (hasSum_bins (hasSum_cells (a := 0) hh hi) fun j hj => ?_).trans
     (Finset.sum_congr rfl fun j _ => e j)
-  rw [e, mass_outside hf hm hj, zero_mul]
+  rw [e, mass_outside hf.toUnitH1 hm hj, zero_mul]
 
 theorem lagCross_eq (hf : UnitDensity f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n → ℝ}
     (hX : Inside X) {b : ℝ} (hb : ∀ k, |bendVal f m l k| ≤ b) :

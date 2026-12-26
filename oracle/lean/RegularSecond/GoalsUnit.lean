@@ -14,16 +14,18 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.RegularSecond
 
-/-- A nonuniform density in H¹[0,1] with weak derivative f', whose L² modulus is O(δ^{1/2}).
-Kinks are allowed, and so are nonzero values at 0 and 1. -/
-structure UnitDensity (f f' : ℝ → ℝ) : Prop where
+/-- A nonuniform density in H¹[0,1] with weak derivative f'. Nonzero values at 0 and 1 are allowed. -/
+structure UnitH1 (f f' : ℝ → ℝ) : Prop where
   outside : ∀ x ∉ Icc (0:ℝ) 1, f x = 0
   nonneg : ∀ x, 0 ≤ f x
   mass : ∫ x in (0:ℝ)..1, f x = 1
   slope : MemLp f' 2 (volume.restrict (Icc 0 1))
   ftc : ∀ x ∈ Icc (0:ℝ) 1, f x = f 0 + ∫ t in (0:ℝ)..x, f' t
-  modulus : ∃ C : ℝ, ∀ t ∈ Ioc (0:ℝ) 1, ∫ x in (0:ℝ)..(1 - t), (f' (x + t) - f' x) ^ 2 ≤ C * t
   nonuniform : 0 < ∫ x in (0:ℝ)..1, f' x ^ 2
+
+/-- (S): the L² modulus of f' is also O(δ^{1/2}). Kinks are allowed. -/
+structure UnitDensity (f f' : ℝ → ℝ) : Prop extends UnitH1 f f' where
+  modulus : ∃ C : ℝ, ∀ t ∈ Ioc (0:ℝ) 1, ∫ x in (0:ℝ)..(1 - t), (f' (x + t) - f' x) ^ 2 ≤ C * t
 
 /-- $A=\int f'^2$. -/
 def slopeEnergy (f' : ℝ → ℝ) : ℝ := ∫ x in (0:ℝ)..1, f' x ^ 2

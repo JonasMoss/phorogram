@@ -248,7 +248,7 @@ theorem UnitDensity.bias_expansion (hf : UnitDensity f f') : ∃ C : ℝ, 0 < C 
   set V := ∑ j ∈ Finset.range m, wobble v m j
   have hV : 0 ≤ V := Finset.sum_nonneg fun _ _ => wobble_nonneg _ _ _
   have h3 : |bias f (1 / m) 0 - R / (12 * m)| ≤ R / (m * √m) + (√m + 1) * V / m ^ 2 := by
-    rw [bias_eq_bins hf hm, Finset.sum_div, ← Finset.sum_sub_distrib]
+    rw [bias_eq_bins hf.toUnitH1 hm, Finset.sum_div, ← Finset.sum_sub_distrib]
     refine (Finset.abs_sum_le_sum_abs _ _).trans ((Finset.sum_le_sum fun j hj =>
       bin_bias h hp hm (Finset.mem_range.mp hj)).trans (le_of_eq ?_))
     rw [Finset.sum_add_distrib, ← Finset.sum_div, ← Finset.sum_div,

@@ -103,7 +103,7 @@ theorem lossAt_eq (hf : UnitDensity f f') (hm : 0 < m) (hn : 0 < n) {X : Fin n �
   rw [lossAt, loss_eq hh hf.memLp]
   congr 1
   rw [hasSum_bins (hasSum_noise (a := 0) hh hf.memLp hn X) fun j hj => by
-    rw [count_outside hm hX hj, mass_outside hf hm hj]; simp, Finset.mul_sum]
+    rw [count_outside hm hX hj, mass_outside hf.toUnitH1 hm hj]; simp, Finset.mul_sum]
   refine Finset.sum_congr rfl fun j _ => ?_
   rw [xi, pr]
   field_simp
@@ -136,7 +136,7 @@ theorem sum_pr_sq (hf : UnitDensity f f') (hm : 0 < m) :
     m * ∑ j ∈ Finset.range m, pr f m j ^ 2 = (∫ x, f x ^ 2) - bias f (1 / m) 0 := by
   have hh : (0:ℝ) < 1 / m := by positivity
   rw [bias_eq hh hf.memLp, hasSum_bins (summable_mass_sq (a := 0) hh hf.memLp).hasSum fun j hj => by
-    rw [mass_outside hf hm hj]; simp]
+    rw [mass_outside hf.toUnitH1 hm hj]; simp]
   simp only [pr]
   field_simp
   ring
