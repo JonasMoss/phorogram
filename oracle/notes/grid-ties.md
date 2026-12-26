@@ -148,3 +148,19 @@ $$
 rewards and the local comparisons. They do not verify the probabilistic
 transfer. The proof takes $n\to\infty$ at fixed $d$. It gives no uniform
 error bound as $d$ tends to zero.
+
+## The iterated limit
+
+The new [subdivision estimate](grid-subdivisions.md), if correct, has a
+consequence even though its proof uses no phase averaging. Fix $0<d<1$
+and apply (6) there to $G=\lfloor d n^2\rfloor$. With $h=d^{-1/5}$,
+(1) here gives
+$$
+ 0<h(J_+(d)-J_-(d))\lesssim_f
+ (1+\log h)^{-1}+h^{-1/4}\log^2(2+h).
+$$
+Indeed the maximum subdivision count has precisely the limiting coefficient
+$J_+-J_-$ by (1). Since $J_-(d)\gtrsim_f1/h$ by [RF](renewal-fifth.md),
+$J_+(d)/J_-(d)\to1$ as $d\downarrow0$. The strict inequality applies
+below saturation, as here since $d_* > 1$. This concerns the spatial
+averages. A [joint limit](grid-ratio-upper.md) needs more work.

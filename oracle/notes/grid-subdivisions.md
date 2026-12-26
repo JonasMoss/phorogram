@@ -353,8 +353,9 @@ $n^{1/30-1/(2(2+\alpha))}$. This proves the extension.
 
 For the linear oracle the proof bounds $m^+$ in mean and in probability
 on the full intermediate range, and shows that subdivisions within a
-given fit cost $o_P(J)$. It leaves open whether distinct optimal functions
-have $o_P(J)$ difference in their visible counts there. The rational step
+given fit cost $o_P(J)$. [A separate argument](grid-ratio-upper.md)
+bounds the visible count difference by $o_P(J)$ on approach to the quadratic
+scale from below. The difference on the whole middle range remains open. The rational step
 separation condition is sufficient and much stronger than necessary.
 We have not treated general positive tame densities with flat pieces,
 infinitely flat critical points, zeros of the density, or arbitrary positive
