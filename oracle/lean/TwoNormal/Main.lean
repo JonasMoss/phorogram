@@ -4,6 +4,7 @@ public import TwoNormal.JoinSecond
 public import TwoNormal.TowerMain
 public import TwoNormal.BumpMain
 public import TwoNormal.CountMain
+public import TwoNormal.DecideMain
 public import TwoNormal.FewEnd
 public import TwoNormal.LawMain
 public import TwoNormal.LinesMain
@@ -19,7 +20,7 @@ import Mathlib.Tactic
 
 `twoVariances_of_stages`: the last step of the proof. `twoVariances_of_parts`: the theorem from the
 parts in `TwoNormal.Interface`, by `firstStage`, `flatCount` and `secondStage`.
-`twoVariances_of_rest`: the same with the proved parts put in. Its hypotheses are what is open.
+`twoVariances`: the theorem.
 -/
 
 open MeasureTheory ProbabilityTheory Set Filter
@@ -42,9 +43,9 @@ theorem twoVariances_of_parts (hB : Bumped) (hNL : NearLaw) (hPC : PlainCount) (
   twoVariances_of_stages hP hB (firstStage hNL hPC)
     (secondStage hO hF (flatCount hF hL hD hT hC hB) hLL hNL hB) hTo
 
-/-- **The theorem from the part that is still open.** -/
-theorem twoVariances_of_rest (hD : Decision) : TwoVariances :=
-  twoVariances_of_parts bumped_all nearLaw plainCount outerCount Few.flatFew Lines.flatLines hD
-    lineCount pinMoments Ties.noTie lawLimit tower
+/-- **One density, two normal limits with different variances.** -/
+theorem twoVariances : TwoVariances :=
+  twoVariances_of_parts bumped_all nearLaw plainCount outerCount Few.flatFew Lines.flatLines
+    Decide.decision lineCount pinMoments Ties.noTie lawLimit tower
 
 end TwoNormal

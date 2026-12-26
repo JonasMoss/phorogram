@@ -16,7 +16,7 @@ Continues [variance-general.md](variance-general.md) = [V] and [variance-all.md]
 So:
 
 * **The limit is normal along both sequences,** although $f'=0$ on mass at least $1-\eta$. Along $n_K'$ also $m^+-m^-=o(\sqrt n)$ in $L^2$. So $m^-$ gets the Rayleigh part too, unlike for a density with exactly flat intervals.
-* **If $v\ne2-\frac\pi2$, $\operatorname{Var}m/n$ does not converge.** That $v\ne2-\frac\pi2\approx0.429$ is likely ($v\approx0.375$ in simulations) and not proved. Without it the theorem does not show two different constants. [variance-constant.md](variance-constant.md) has a $C^\infty$ density, not monotone, with two normal limits whose variances differ, whatever $v$ is (in Lean except for the parts named in the note).
+* **If $v\ne2-\frac\pi2$, $\operatorname{Var}m/n$ does not converge.** That $v\ne2-\frac\pi2\approx0.429$ is likely ($v\approx0.375$ in simulations) and not proved. Without it the theorem does not show two different constants. [variance-constant.md](variance-constant.md) has a $C^\infty$ density, not monotone, with two normal limits whose variances differ, whatever $v$ is (`twoVariances`, proved in Lean).
 * The theorem is about one constructed $f$, not about every density with such a set $Z$.
 * *Reading (heuristic):* **$f'(x)$ is not what the sample sees.** At $n_K$ the set $Z$ looks like a straight slope, at $n_K'$ like a staircase with many visible steps. The derivative at $x$ is a limit at scale zero, and the count sees the scale of a block. If $f'(x)\ne0$ the two agree for large $n$. If $f'(x)=0$ and $x$ is in no flat interval, they need not.
 

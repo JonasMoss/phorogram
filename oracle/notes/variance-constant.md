@@ -4,7 +4,7 @@
 
 **Status.**
 
-* *In Lean* the whole proof is done, except for one part that is still open there: **`Decision`** (Proposition 6). The theorem from this part is `twoVariances_of_rest` in [Main.lean](../lean/TwoNormal/Main.lean). Section 7 has the table.
+* *In Lean* the theorem is proved: `twoVariances` in [Main.lean](../lean/TwoNormal/Main.lean), only without $|f'|\le\eta$. Section 7 has the table.
 * *On paper* sections 4 and 5 are a full proof by the same route as in Lean. This text is new and read by nobody else.
 * *Refereed by two AI agents* ([first report](../reviews/variance-constant-referee.md), [second report](../reviews/variance-constant-second-referee.md)): earlier versions with a longer proof. The theorem (with $C^1$ in place of $C^\infty$ and $\sigma^2=\operatorname{Var}L_\alpha$) and Theorem 1 were found correct, after small repairs. Numbers of steps, lemmas and equations in the reports are those of the old text.
 
@@ -21,7 +21,7 @@ Notation as in [cantor-lean.md](cantor-lean.md) and [variance-general.md](varian
 
 $\sigma^2$ is the same for all $\eta$. The density, $q$ and the two sequences depend on $\eta$.
 
-**So $\operatorname{Var}m/n$ has no limit.** The two variances differ by $(1-q)(\sigma^2-2+\frac\pi2)$, and $v$ cancels. Theorem A of [cantor-lean.md](cantor-lean.md) needs $v\ne2-\frac\pi2$ for this. That inequality stays open. The price is that $f$ is not monotone. An analytic density cannot do this: it is constant or has $f'\ne0$ up to finitely many points, and then each count has one limit law (Lean: `hasNormalLimit`).
+**So $\operatorname{Var}m/n$ has no limit** (`noVarianceLimit`)**.** The two variances differ by $(1-q)(\sigma^2-2+\frac\pi2)$, and $v$ cancels. Theorem A of [cantor-lean.md](cantor-lean.md) needs $v\ne2-\frac\pi2$ for this. That inequality stays open. The price is that $f$ is not monotone. An analytic density cannot do this: it is constant or has $f'\ne0$ up to finitely many points, and then each count has one limit law (Lean: `hasNormalLimit`).
 
 **The idea.** Put one narrow bump of mean zero into the middle of a flat piece, just barely visible for this $n$. The oracle either ignores it or puts a knot next to it. In the second case the curve is tied to the data there and meets them more often. This happens mostly when the count is already large, so the variance grows.
 
@@ -164,7 +164,7 @@ At a knot $N$ is its count. $T$ is the deviation of the data at the left end of 
 
 **The gain near the bump.** For a bin of length $\Delta$ with both ends in $J$ let $y$ be the increment of $D$ and $x$ the integral of $n(g_n-c)$. For a *row* of knots $z_0<\dots<z_i$ in $Z$, $i\ge0$, let the *gain* be $\sum\frac{y(2x-y)}{nc\Delta}$ over its bins, and let $\tau_n$ be the supremum of the gain over all rows (`relief`). $\tau_n$ depends on the data in $Z$ only. One knot has the gain $0$. By $y(2x-y)\le x^2$ and Cauchy-Schwarz the gain is at most $\frac nc\int(g_n-c)^2=\alpha^2$. So $0\le\tau_n\le\alpha^2$.
 
-> **Proposition 6** (`Decision`). Let $\epsilon>0$. With probability tending to $1$ each best list for $g_n$ satisfies
+> **Proposition 6** (`Decide.decision`). Let $\epsilon>0$. With probability tending to $1$ each best list for $g_n$ satisfies
 > $$4T^2\le\tau_n+\epsilon\ \text{ if it has a knot in }Z,\qquad\tau_n\le4T^2+\epsilon\ \text{ if it has none.}$$
 
 *Proof.* Let $0<\gamma<\frac18$. $r$ stands for errors that tend to $0$ in probability, uniformly over all best lists, if first $n\to\infty$ and then $\gamma\to0$. On $J$ the function $D$ is $O_P(\sqrt n)$, and its oscillation on $Z$, on $[a,a+\gamma\ell]$ and on $[b-\gamma\ell,b]$ is $r\sqrt n$. Here the bump plays no part, as $n\int|g_n-c|\le\alpha\sqrt{n\theta}$ on $J$.
@@ -317,7 +317,7 @@ The values $0.43$ to $0.45$ in [cantor-densities.md](cantor-densities.md) are pr
 
 ## 7. In Lean
 
-All in [lean/TwoNormal](../lean/TwoNormal). The statements are in [Interface.lean](../lean/TwoNormal/Interface.lean), and the theorem is `TwoVariances`. What is still open is said in the status paragraph at the top.
+All in [lean/TwoNormal](../lean/TwoNormal). The statements are in [Interface.lean](../lean/TwoNormal/Interface.lean), and the theorem is `twoVariances : TwoVariances`. Check with `lake env lean oracle/lean/TwoNormalCheck.lean`.
 
 | Here | Lean | Files |
 |---|---|---|
@@ -326,7 +326,7 @@ All in [lean/TwoNormal](../lean/TwoNormal). The statements are in [Interface.lea
 | Proposition 4 | `plainCount`, `firstStage` | `PlainCount`, `JoinFirst` |
 | Step 3 | `bumped_all`, `flatFew` | `Bump*`, `Few*` |
 | Lemma 5 | `outerCount` | `Outer*` |
-| Proposition 6 | `Decision` | `Decide*` |
+| Proposition 6 | `Decide.decision` | `Decide*` |
 | Proposition 7 | `flatLines` | `Lines*` |
 | No tie | `Ties.noTie` | `Tie*` |
 | Proposition 8 | `lineCount`, `flatCount` | `Count*`, `JoinFlat` |
@@ -336,6 +336,7 @@ All in [lean/TwoNormal](../lean/TwoNormal). The statements are in [Interface.lea
 | Proposition 12 | `secondStage` | `JoinSecond` |
 | Section 5 | `tower` | `Tower*` |
 | The theorem from its parts | `twoVariances_of_parts` | `Main` |
+| No limit of $\operatorname{Var}m/n$ | `noVarianceLimit` | `NoLimit` |
 
 **Differences.** Lean has one fixed smooth bump, `bump`, in place of $\alpha\beta$, with $e^{-1/t}$ in place of $E$. `TwoVariances` does not say $|f'|\le\eta$. Lean proves Proposition 7 before the decision and without the cost: with no knot in the zone a best list is also best for the domain with a hole, and there its knots are on one line (`lines_det`).
 
@@ -343,7 +344,7 @@ All in [lean/TwoNormal](../lean/TwoNormal). The statements are in [Interface.lea
 
 **Open.** $v\ne2-\frac\pi2$. Whether $\sigma^2=\operatorname{Var}L_\alpha$. If this were wrong, the theorem would still hold, but the first two tables in section 6 would not be about $\sigma^2$. The same theorem for a strictly increasing density without the inequality for $v$: for one step up that is just visible I found no expansion with a clear sign.
 
-**Weakest points, in this order.**
+**Weakest points of the text, in this order.** The first two are proved in Lean.
 
 1. **Proposition 6**, the comparison of the two costs with its error terms.
 2. **The quoted facts:** [V, Lemma 1], the count on a slope in Lemma 5, the stable crossings in Proposition 8, and `hasNormalLimit`. All are used in Lean in the form of theorems there.
