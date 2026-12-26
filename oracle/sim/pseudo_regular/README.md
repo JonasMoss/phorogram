@@ -1,6 +1,25 @@
 # Pseudo-regular histogram experiments
 
-**For a data-driven fit on a known bounded interval**, see the [practical estimator](practical/README.md) with automatic grid, pilot and run selection.
+[Consolidated paper](../../note/pseudo-regular.pdf) · [Technical guide](../../notes/pseudo-regular.md) · [Lean proofs](../../lean/PseudoRegular/Plan.md)
+
+For a data-driven fit on a known bounded interval, start with the
+[practical estimator](practical/README.md). Its [main results](practical/RESULTS.md)
+and [follow-up](practical/FOLLOWUP.md) supply Tables 3 and 4.
+
+## Rebuild the paper
+
+From the repository root, run
+
+    (cd oracle/note && latexmk -pdf pseudo-regular.tex)
+
+The three figures are checked in. To regenerate Figures 1 and 2, run
+`python3 paper_figures.py` here with ReportLab. Figure 3 uses the
+[first spike sample](practical/example.py) from the original experiment.
+Run `python3 ratio_summary.py` here to recalculate Tables 1 and 2 from the
+saved Brownian draws. The [estimator guide](practical/README.md#replication)
+gives the commands for the paired comparisons.
+
+## Early block experiments
 
 See [the run theorem](../../notes/regular-runs.md) and [critical budgets](../../notes/pseudo-regular.md). Python 3 and NumPy suffice. From this directory run
 

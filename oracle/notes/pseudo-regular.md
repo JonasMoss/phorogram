@@ -1,6 +1,27 @@
 # Pseudo-regular histograms at the critical number of runs
 
-Research draft. [Stage C](../lean/PseudoRegular/StageC.lean) verifies the Brownian price in §2. The [Stage D proof](../lean/PseudoRegular/StageD.lean) verifies the oracle limit and [both endpoints](../lean/PseudoRegular/RunEndpoints.lean). The [Stage E theorem](../lean/PseudoRegular/StageE.lean) verifies attainment by a common spline pilot. The finite block search in §5 is a separate proposal. The [preceding note](regular-runs.md) covers the subcritical range. This note takes the [bin-budget problem](bin-budget.md) as a template but changes the resource. See also the [code and checks](../sim/pseudo_regular/README.md).
+**[Read the consolidated paper](../note/pseudo-regular.pdf)** · [LaTeX source](../note/pseudo-regular.tex) · [Proof index](../lean/PseudoRegular/Plan.md) · [Fit a sample](../sim/pseudo_regular/practical/README.md)
+
+The paper is the starting point. This note keeps the critical-curve proofs,
+alternative arguments and early block experiments. The section numbers
+in the table refer to the paper. Each numbered section starts on its
+own page.
+
+| Paper | Question | Technical companions |
+|---|---|---|
+| §§1–3 | When does seeing the sample help? | [Regular runs](regular-runs.md), [sharp threshold](../lean/PseudoRegular/Critical.lean) |
+| §§4–5 | What is the limiting curve and where do changes occur? | §§1–4 and §8 below, [interval placement](../lean/PseudoRegular/StageF.lean) |
+| §6 | Why is the first saving logarithmically enhanced? | [Count search](pseudo-menu.md), [moving windows](pseudo-window.md), [small-budget paper](../note/pseudo-small.pdf) |
+| §§7–9 | What determines the fifth power and the strict improvement? | [Thinning proof](../note/pseudo-constant.pdf), [placement and zeros](../note/pseudo-placement.pdf), [Stage H](../lean/PseudoRegular/StageH.lean) |
+| §§10–11 | What does fixing boundaries cost? How large is the gain? | [Compulsory regions](pseudo-boundaries.md), [numerical coefficient](pseudo-ratio.md) |
+| §§12–14 | How do pilots, grids and prices relate? | [Simultaneous attainment](../lean/PseudoRegular/StageE.lean), Proposition 8 in the paper, [quadratic search](../sim/pseudo_regular/practical/estimator.py) |
+| §§15–18 | Which estimator was tested? | [Original comparison](../sim/pseudo_regular/practical/RESULTS.md), [fresh follow-up](../sim/pseudo_regular/practical/FOLLOWUP.md), [replication](../sim/pseudo_regular/README.md) |
+
+Theorems 1–7 summarize verified results. Proposition 8 is an argument on
+paper for grids with $G_n/n^{1/3}\to\infty$ and a pilot of mean squared
+$L^2$ error $o(n^{-2/3})$. The bounded implementation is a separate
+finite-sample procedure. The older block search in §5 below remains
+useful for the history of the construction.
 
 ## 1. A budget for changes of width
 

@@ -1,6 +1,6 @@
 # Pseudo-regular histograms for bounded data
 
-[Main benchmark](RESULTS.md) · [Optional Legendre pilots](FOLLOWUP.md) · [Replication](#replication)
+[Paper, §§12–18](../../../note/pseudo-regular.pdf) · [Main benchmark](RESULTS.md) · [Optional Legendre pilots](FOLLOWUP.md) · [Replication](#replication)
 
 Use Python 3, NumPy and SciPy. From this directory run
 

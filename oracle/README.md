@@ -34,18 +34,21 @@ uses a single cross-validated linear spline for all bin caps.
 
 ## A budget for changes of bin width
 
-[Pseudo-regular histograms](notes/pseudo-regular.md) pay once per consecutive
-run of equal widths. The [threshold](notes/regular-runs.md), empirical
-attainment, placement and both endpoint laws are [verified in Lean](lean/PseudoRegular/Plan.md).
-The [small-price theorem](lean/PseudoRegular/StageH.lean) identifies the ratio
-of run and bin coefficients by Brownian thinning. The [numerical estimate](notes/pseudo-ratio.md)
-of about 0.93 suggests about 36% less **excess** risk at the same large budget.
-See [compulsory boundaries](notes/pseudo-boundaries.md) for the cost of fixing
-regions and [code and experiments](sim/pseudo_regular/README.md) for finite-grid fits.
-The [practical estimator](sim/pseudo_regular/practical/README.md) prices
-changes of width and averages cross-validated pilots. Its [paired
-benchmark](sim/pseudo_regular/practical/RESULTS.md) compares runs with
-individual bins, pooled histograms and smooth splines on bounded data.
+**[Pseudo-regular histograms](note/pseudo-regular.pdf)** · [LaTeX](note/pseudo-regular.tex) · [Technical notes](notes/pseudo-regular.md) · [Lean proofs](lean/PseudoRegular/Plan.md) · [Estimator](sim/pseudo_regular/practical/README.md)
+
+One run buys any number of consecutive equal-width bins. Seeing the
+sample first changes the leading risk at the scale of $n^{1/3}$ runs.
+The paper follows the budget from a single regular grid to the
+unrestricted oracle, including where changes occur and why compulsory
+boundaries cost risk.
+
+The [Brownian calculation](notes/pseudo-ratio.md) suggests about 36%
+less **excess** over the unrestricted oracle at equal large budgets.
+The [paired experiments](sim/pseudo_regular/practical/RESULTS.md)
+measure **total** integrated error on bounded data. In the
+[Legendre follow-up](sim/pseudo_regular/practical/FOLLOWUP.md) at
+$n=500$, about 17 runs gave 38 empirical bins and saved about 10%
+against individual bins at the same realized budget.
 
 ## Information and adaptive partitions
 
