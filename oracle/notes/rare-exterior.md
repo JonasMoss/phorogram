@@ -408,6 +408,10 @@ for a selected interface.
 conditional experiment for a buffered smooth tile, with the same
 sample and motions as the core score tests. It compares all feasible
 exteriors directly, including a measurable version of the best no-cut
-score. The [shift and pooling results](../PENALISED-OUTER-LEAN.md#from-competition-to-the-probability-bounds)
-still require assembly for the actual mark and cut events before the
-expected short loss follows.
+score.
+[EventTile.uniform](../PENALISED-EVENT-LEAN.md) proves the two
+probability inequalities for actual selected cuts and marks with
+explicit coefficient brackets. [EventSum](../lean/Penalised/FastEventSum.lean)
+charges local failures over disjoint tiles. The expected loss
+calculation in [the aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
+remains to be formalised.

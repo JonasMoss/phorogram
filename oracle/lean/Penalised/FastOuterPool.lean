@@ -1,6 +1,7 @@
 module
 public import Penalised.FastOuterJoint
 public import Penalised.FastOuterNoise
+public import Penalised.FastEventRamp
 public import Penalised.FastScanSqueeze
 import Mathlib.Tactic
 
@@ -25,9 +26,9 @@ theorem extra_nonneg (s : ScanPooled.Setup f D y h τ σ κ c L n) : 0 ≤ extra
   unfold extra
   positivity
 
-theorem exceptional (k : Coupled s I P) (F : Set (Fin n → ℝ)) (ok : Space I → Prop)
+theorem exceptional (k : Coupled s I P) (ht : 1 ≤ ScanCellScale.trim L) (F : Set (Fin n → ℝ)) (ok : Space I → Prop)
     (he : ∀ᵐ ω ∂joint f y h τ I P, readout f y h τ I ω ∉ F → ω ∉ miss s I →
-      ω ∉ OuterNoise.extra s I → ok ω) :
+      ω ∉ (OuterNoise.extra s I ∪ EventRamp.extra s I) → ok ω) :
     let μ := joint f y h τ I P
     ∃ G : Set (Space I), (∀ ω ∉ G, ok ω) ∧
       μ.real G ≤ μ.real (readout f y h τ I ⁻¹' F) + μ.real (miss s I) +
@@ -35,7 +36,7 @@ theorem exceptional (k : Coupled s I P) (F : Set (Fin n → ℝ)) (ok : Space I 
   have := s.dens.prob
   have := k.expmt.prob
   intro μ
-  let H := (readout f y h τ I ⁻¹' F ∪ miss s I) ∪ OuterNoise.extra s I
+  let H := (readout f y h τ I ⁻¹' F ∪ miss s I) ∪ (OuterNoise.extra s I ∪ EventRamp.extra s I)
   have h : ∀ᵐ ω ∂μ, ω ∉ H → ok ω := by
     filter_upwards [he] with ω hω hn
     exact hω (fun hh => hn (.inl (.inl hh))) (fun hh => hn (.inl (.inr hh)))
@@ -47,7 +48,7 @@ theorem exceptional (k : Coupled s I P) (F : Set (Fin n → ℝ)) (ok : Space I 
     exact ⟨fun h => h.elim id (fun hk => Classical.byContradiction fun hn => hk (hω hn)),Or.inl⟩
   rw [measureReal_congr heq]
   exact (measureReal_union_le ..).trans <|
-    add_le_add (measureReal_union_le ..) (OuterNoise.extra_le k)
+    add_le_add (measureReal_union_le ..) (EventRamp.combined_extra_le k ht)
 
 def Marked (W U : Path) (T o L x C B e σ : ℝ) :=
   ∃ t u k, ∃ S : Scores T,
@@ -65,7 +66,7 @@ def Empty (W U : Path) (T o L x C e σ : ℝ) :=
 def OnSample (s : ScanPooled.Setup f D y h τ σ κ c L n) (I : Finset (Fin n))
     (P : Measure (Input I.card)) (F : Set (Fin n → ℝ)) (ok : Space I → Prop) :=
   ∀ᵐ ω ∂joint f y h τ I P, readout f y h τ I ω ∉ F → ω ∉ miss s I →
-    ω ∉ OuterNoise.extra s I → ok ω
+    ω ∉ (OuterNoise.extra s I ∪ EventRamp.extra s I) → ok ω
 
 variable {V x C B Z : ℕ → ℝ} {a b c₀ : ℝ}
 
@@ -98,7 +99,8 @@ theorem upper (hL : Tendsto V atTop atTop) (hx : Tendsto x atTop atTop)
     μ.real M ≤ b * rare (x i-η) / ScanTile.penalty d (-δ) A *
       (μ.real N + μ.real G + hbad) + μ.real F + hbad + 2/(V i)^6 := by
   have hb' : 0 < b := lt_trans (by unfold cStar; positivity) hconst
-  filter_upwards [ScanSqueeze.upper hL hx hs hc hC hb hv hconst η] with i hi
+  filter_upwards [ScanSqueeze.upper hL hx hs hc hC hb hv hconst η,
+    (ScanCellScale.trim_top hL).eventually (eventually_ge_atTop 1)] with i hi htrim
     n f D y h τ σ κ c s T d δ A ε e tol r H R ht hd hδ hr he hR ht' ι hι o ho hdis
     M N F G hM hN hF hG hdata
   let m := b * rare (x i-η) / ScanTile.penalty d (-δ) A
@@ -114,8 +116,8 @@ theorem upper (hL : Tendsto V atTop atTop) (hx : Tendsto x atTop atTop)
   have := s.dens.prob
   have := k.expmt.prob
   obtain ⟨tab,⟨param⟩,h₁,h₂⟩ := hdata I P k
-  obtain ⟨g,hg,hg'⟩ := exceptional k G _ h₁
-  obtain ⟨f',hf,hf'⟩ := exceptional k F _ h₂
+  obtain ⟨g,hg,hg'⟩ := exceptional k htrim G _ h₁
+  obtain ⟨f',hf,hf'⟩ := exceptional k htrim F _ h₂
   choose! p hsel hcut using hg
   let X := readout f y h τ I
   let ν := joint f y h τ I P
@@ -158,7 +160,8 @@ theorem lower (hL : Tendsto V atTop atTop) (hx : Tendsto x atTop atTop)
     let hbad := ScanPooled.cost κ τ (V i) + extra τ (V i)
     a * rare (x i+η) * ScanTile.penalty d (-δ) A *
       (μ.real N - μ.real G - hbad - 2/(V i)^6) - μ.real F - hbad ≤ μ.real M := by
-  filter_upwards [ScanSqueeze.lower hL hx hs hc hC hb hv ha hconst η] with i hi
+  filter_upwards [ScanSqueeze.lower hL hx hs hc hC hb hv ha hconst η,
+    (ScanCellScale.trim_top hL).eventually (eventually_ge_atTop 1)] with i hi htrim
     n f D y h τ σ κ c s T d δ A ε e tol ht hd hw he ht' ι hι o ho hdis
     M N F G hM hN hF hG hdata
   let m := a * rare (x i+η) * ScanTile.penalty d (-δ) A
@@ -173,8 +176,8 @@ theorem lower (hL : Tendsto V atTop atTop) (hx : Tendsto x atTop atTop)
   have := s.dens.prob
   have := k.expmt.prob
   obtain ⟨tab,⟨param⟩,h₁,h₂⟩ := hdata I P k
-  obtain ⟨g,hg,hg'⟩ := exceptional k G _ h₁
-  obtain ⟨f',hf,hf'⟩ := exceptional k F _ h₂
+  obtain ⟨g,hg,hg'⟩ := exceptional k htrim G _ h₁
+  obtain ⟨f',hf,hf'⟩ := exceptional k htrim F _ h₂
   let X := readout f y h τ I
   have hl := hi k.motion ht hd hw he ht' o ho hdis tab param
     (M := X ⁻¹' M) (N := X ⁻¹' N) (F := f') (G := g) (δ := δ) (A := A)

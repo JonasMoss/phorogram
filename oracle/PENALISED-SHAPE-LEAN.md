@@ -168,8 +168,8 @@ $\eta$ is the spacing tolerance and $a=|f'(y)|/\sqrt{f(y)}$.
 ## What remains
 
 [OuterJoint.uniform](PENALISED-OUTER-LEAN.md) now compares the selected
-interface with every feasible exterior. The pooled scan inequalities
-still need the event inclusions for actual marks and cuts. The resulting
+interface with every feasible exterior. The [tile bounds](PENALISED-EVENT-LEAN.md)
+apply the pooled scans to actual marks and cuts. The resulting
 probabilities must be converted to expected short loss, and the long-bin
 pressure response and price localisation established to reach the
 [sharp optimal price](notes/critical-optimum.md).

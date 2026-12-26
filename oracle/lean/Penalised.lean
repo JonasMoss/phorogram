@@ -213,6 +213,14 @@ public import Penalised.FastOuterTile
 public import Penalised.FastOuterTrend
 public import Penalised.FastOuterUniform
 public import Penalised.FastOuterVariation
+public import Penalised.FastEventApply
+public import Penalised.FastEventBounds
+public import Penalised.FastEventJoint
+public import Penalised.FastEventMeas
+public import Penalised.FastEventPoint
+public import Penalised.FastEventRamp
+public import Penalised.FastEventSum
+public import Penalised.FastEventTile
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
 public import Penalised.FastLossTilt
