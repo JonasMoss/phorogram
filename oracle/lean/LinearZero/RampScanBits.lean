@@ -3,7 +3,7 @@ module
 public import LinearZero.RampBoxQ
 
 /-!
-# Bit sizes for the rational ramp scan
+# Bit sizes and trial counts for the rational ramp scan
 
 The fuel of the decoder bounds the number of updates, but repeated rational
 subtractions could still multiply denominators. In fact both running coordinates
@@ -548,5 +548,238 @@ theorem Fits.cross_bits (hq : Fits X q) (hr : Fits X r) {L : ℕ} (h : (cap X).s
   rw [Int.natAbs_mul,Int.natAbs_natCast,Nat.size_le,two_mul,pow_add]
   exact Nat.mul_lt_mul_of_lt_of_lt (hq.1.trans_lt (Nat.size_le.mp h))
     (hr.2.trans_lt (Nat.size_le.mp h))
+
+
+/-! ## Counting actual trial indices
+
+`search` implements the equations of `Nat.findGreatest` and records each
+predicate call. Zero is a default and needs no test. A successful test
+at index `i` leaves only indices strictly below `i` for later iterations.
+-/
+
+def search (P : ℕ → Prop) [DecidablePred P] : ℕ → ℕ × List ℕ
+  | 0 => (0,[])
+  | k+1 => if P (k+1) then (k+1,[k+1]) else
+      let r := search P k
+      (r.1,(k+1)::r.2)
+
+theorem search_first (P : ℕ → Prop) [DecidablePred P] (k : ℕ) :
+    (search P k).1 = Nat.findGreatest P k := by
+  induction k with
+  | zero => rfl
+  | succ k ih =>
+    simp only [search,Nat.findGreatest_succ]
+    split <;> simp [ih]
+
+theorem search_bound (P : ℕ → Prop) [DecidablePred P] (k : ℕ) :
+    (search P k).2.length + (search P k).1 ≤ k+1 ∧
+    ∀ i ∈ (search P k).2, 0 < i ∧ i ≤ k := by
+  induction k with
+  | zero => simp [search]
+  | succ k ih =>
+    rw [search]
+    split
+    · simp;omega
+    simp only [List.length_cons,List.forall_mem_cons]
+    exact ⟨by omega, ⟨Nat.succ_pos _,le_rfl⟩,
+      fun i hi => ⟨(ih.2 i hi).1,(ih.2 i hi).2.trans (Nat.le_succ _)⟩⟩
+
+/-- The logged version of the inner loop records the pair of running
+coordinates at which each unsuccessful or successful index was tried. -/
+def State.searchAt (t : State) (X : Fin n → ℚ) :=
+  search (passes X t.j t.R t.U) (t.j-1)
+
+def State.tests (t : State) (X : Fin n → ℚ) :=
+  (t.searchAt X).2.map fun i => (t,i)
+
+theorem State.search_chosen (t : State) (X : Fin n → ℚ) :
+    (t.searchAt X).1 = t.chosen X := search_first _ _
+
+theorem State.test_bound (t : State) (X : Fin n → ℚ) :
+    (t.tests X).length + t.chosen X ≤ t.j := by
+  rw [← State.search_chosen,State.tests,List.length_map]
+  obtain ⟨j,R,U⟩ := t
+  cases j with
+  | zero => exact le_rfl
+  | succ j => exact (search_bound (passes X _ R U) j).1
+
+/-- Returning the chosen indices and their trial log together makes
+one call to `search` per iteration. -/
+def logged (X : Fin n → ℚ) : ℕ → State → List ℕ × List (State × ℕ)
+  | 0, _ => ([],[])
+  | k+1,s =>
+    let r := s.searchAt X
+    let i := r.1
+    let q := share n i s.j
+    let rest := logged X k ⟨i,s.R-width n s.U q,s.U-4*q⟩
+    (i :: rest.1,(r.2.map fun a => (s,a)) ++ rest.2)
+
+theorem logged_eq (X : Fin n → ℚ) (k : ℕ) (s : State) :
+    logged X k s = (decode X k s.j s.R s.U,(trace X k s).flatMap (fun t => t.tests X)) := by
+  induction k generalizing s with
+  | zero => rfl
+  | succ k ih =>
+    rw [logged]
+    dsimp only
+    rw [State.search_chosen,ih,decode,trace,List.flatMap_cons]
+    rfl
+
+/-- A trial can be charged to a strictly smaller count than the last
+one. Thus we have at most `j` trials over the entire run. -/
+theorem logged_count (X : Fin n → ℚ) (k : ℕ) (s : State) :
+    (logged X k s).2.length ≤ s.j := by
+  rw [logged_eq]
+  dsimp only
+  induction k generalizing s with
+  | zero => simp [trace]
+  | succ k ih =>
+    rw [trace,List.flatMap_cons,List.length_append]
+    exact (Nat.add_le_add_left (ih (s.next X)) _).trans (s.test_bound X)
+
+theorem logged_index {t s : State} (h : (t,i) ∈ (logged X k s).2) :
+    t ∈ trace X k s ∧ 0 < i ∧ i < t.j := by
+  rw [logged_eq] at h
+  obtain ⟨r,hr,htr⟩ := List.mem_flatMap.mp h
+  obtain ⟨b,hb,e⟩ := List.mem_map.mp htr
+  simp only [Prod.mk.injEq] at e
+  obtain ⟨rfl,rfl⟩ := e
+  have hbb := (search_bound (passes X r.j r.R r.U) (r.j-1)).2 b hb
+  exact ⟨hr,hbb.1,by omega⟩
+
+/-- Every entry of the actual trial log meets the size bound. -/
+theorem logged_bits (hn : 0 < n) (hx : ∀ i, X i ∈ Set.Icc (0:ℚ) 1)
+    {b : Start} (hb : b ∈ starts X) {t : State}
+    (h : (t,i) ∈ (logged X b.2.2 (initial n b)).2) :
+    TrialBits X t i (bits n (∑ r, (X r).den.size)) := by
+  obtain ⟨ht,_,hi⟩ := logged_index h
+  exact scan_bits hn hx hb ht hi.le
+
+theorem records_logged (X : Fin n → ℚ) :
+    records X = (starts X).image fun b => (b.1,(logged X b.2.2 (initial n b)).1) := by
+  simp only [logged_eq]
+  rfl
+
+private theorem ends_card (X : Fin n → ℚ) : (ends X).card ≤ 2*n + 1 := by
+  apply (Finset.card_insert_le _ _).trans
+  apply Nat.add_le_add_right
+  apply (Finset.card_union_le _ _).trans
+  rw [two_mul]
+  exact Nat.add_le_add (Finset.card_image_le.trans (by simp)) (Finset.card_image_le.trans (by simp))
+
+private theorem ends_count (h : (R,j) ∈ ends X) : j ≤ n := by
+  simp only [ends,Finset.mem_insert,Finset.mem_union,Finset.mem_image,
+    Finset.mem_univ,true_and,Prod.mk.injEq] at h
+  rcases h with ⟨_,rfl⟩ | ⟨i,_,rfl⟩ | ⟨i,_,rfl⟩
+  · exact le_rfl
+  · exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin n)
+  · exact (Finset.card_le_univ _).trans_eq (Fintype.card_fin n)
+
+/-- Count all calls to `passes` when each row of `Q.records` is decoded
+independently. This is a count of tests, excluding point comparisons and
+integer arithmetic internal to one test. -/
+theorem records_tests (X : Fin n → ℚ) :
+    ∑ b ∈ starts X, (logged X b.2.2 (initial n b)).2.length ≤
+      (2*n+1) * ((864*n^2+1)*(n+1)) * n := by
+  refine (Finset.sum_le_card_nsmul _ _ n ?_).trans ?_
+  · intro b hb
+    exact (logged_count _ _ _).trans (ends_count (Finset.mem_product.mp hb).1)
+  · rw [smul_eq_mul,starts,Finset.card_product,Finset.card_product,Finset.card_range,
+      Finset.card_range]
+    exact Nat.mul_le_mul_right n (Nat.mul_le_mul_right _ (ends_card X))
+
+/-! ## Sharing all requested lengths at the same endpoint and energy -/
+
+theorem decode_take {m : ℕ} (X : Fin n → ℚ) (h : k ≤ m) (j : ℕ) (R U : ℚ) :
+    (decode X m j R U).take k = decode X k j R U := by
+  induction k generalizing m j R U with
+  | zero => simp [decode]
+  | succ k ih =>
+    cases m with
+    | zero => omega
+    | succ m =>
+      rw [decode,decode]
+      dsimp only
+      rw [List.take_succ_cons,ih (Nat.le_of_succ_le_succ h)]
+
+abbrev Cell := (ℚ × ℕ) × ℕ
+
+def cells (X : Fin n → ℚ) := ends X ×ˢ Finset.range (864*n^2+1)
+
+def cellState (n : ℕ) (c : Cell) := initial n (c.1,c.2,n)
+
+/-- One full decode supplies every requested prefix at this cell. -/
+def prefixes (X : Fin n → ℚ) (c : Cell) :=
+  let s := cellState n c
+  let path := decode X n s.j s.R s.U
+  (Finset.range (n+1)).image fun k => (c.1,path.take k)
+
+def sharedRecords (X : Fin n → ℚ) := (cells X).biUnion (prefixes X)
+
+theorem shared_eq_records (X : Fin n → ℚ) : sharedRecords X = records X := by
+  ext v
+  simp only [sharedRecords,cells,prefixes,cellState,initial,records,
+    Finset.mem_biUnion,Finset.mem_image,Finset.mem_product,
+    Finset.mem_range,Nat.lt_succ_iff]
+  constructor
+  · rintro ⟨⟨e,r⟩,⟨he,hr⟩,k,hk,eq⟩
+    refine ⟨(e,r,k),⟨he,hr,hk⟩,?_⟩
+    rw [decode_take X hk] at eq
+    exact eq
+  · rintro ⟨⟨e,r,k⟩,⟨he,hr,hk⟩,eq⟩
+    refine ⟨(e,r),⟨he,hr⟩,k,hk,?_⟩
+    rw [decode_take X hk]
+    exact eq
+
+/-- The shared scan still produces exactly the real table. -/
+theorem shared_records_real (X : Fin n → ℚ) :
+    Scan.records (real X) = (sharedRecords X).image (fun p => (knot p.1,p.2)) := by
+  rw [shared_eq_records,records_real]
+
+theorem cells_card (X : Fin n → ℚ) : (cells X).card ≤ (2*n+1)*(864*n^2+1) := by
+  rw [cells,Finset.card_product,Finset.card_range]
+  exact Nat.mul_le_mul_right _ (ends_card X)
+
+def cellLog (X : Fin n → ℚ) (c : Cell) := (logged X n (cellState n c)).2
+
+theorem cell_bits (hn : 0 < n) (hx : ∀ i, X i ∈ Set.Icc (0:ℚ) 1)
+    {c : Cell} (hc : c ∈ cells X) {t : State} (h : (t,i) ∈ cellLog X c) :
+    TrialBits X t i (bits n (∑ r, (X r).den.size)) := by
+  obtain ⟨he,hg⟩ := Finset.mem_product.mp hc
+  apply logged_bits hn hx (b := (c.1,c.2,n)) _ h
+  exact Finset.mem_product.mpr ⟨he,Finset.mem_product.mpr ⟨hg,Finset.mem_range.mpr (Nat.lt_succ_self _)⟩⟩
+
+private theorem cell_count {c : Cell} (h : c ∈ cells X) : (cellLog X c).length ≤ n :=
+  (logged_count _ _ _).trans (ends_count (Finset.mem_product.mp h).1)
+
+/-- At most `n` calls to `passes` per cell, summing to a quartic bound
+when one full trace is used for all lengths. -/
+theorem shared_tests (X : Fin n → ℚ) :
+    ∑ c ∈ cells X, (cellLog X c).length ≤ (2*n+1)*(864*n^2+1)*n := by
+  apply (Finset.sum_le_card_nsmul _ _ n (fun _ hc => cell_count hc)).trans
+  rw [smul_eq_mul]
+  exact Nat.mul_le_mul_right _ (cells_card X)
+
+/-- The finite set quantified over by `passes` at logged trial `r`. -/
+def points (X : Fin n → ℚ) (r : State × ℕ) : Finset ℚ :=
+  insert (r.1.R - width n r.1.U (share n r.2 r.1.j)) (Finset.univ.image X)
+
+theorem points_card (X : Fin n → ℚ) (r : State × ℕ) : (points X r).card ≤ n+1 := by
+  exact (Finset.card_insert_le _ _).trans (Nat.add_le_add_right
+    (Finset.card_image_le.trans (by simp)) _)
+
+/-- Even checking all trial points, including after a feasible point
+has been found, costs at most this many point tests. -/
+theorem shared_points (X : Fin n → ℚ) :
+    ∑ c ∈ cells X, ((cellLog X c).map (fun r => (points X r).card)).sum ≤
+      (2*n+1)*(864*n^2+1)*n*(n+1) := by
+  apply le_trans _ (Nat.mul_le_mul_right (n+1) (shared_tests X))
+  rw [Finset.sum_mul]
+  apply Finset.sum_le_sum
+  intro c _
+  apply (List.sum_le_length_nsmul _ (n+1) ?_).trans
+  · rw [List.length_map,smul_eq_mul]
+  · intro j hj
+    obtain ⟨r,_,rfl⟩ := List.mem_map.mp hj
+    exact points_card _ _
 
 end LinearZero.Scan.Q.Bits
