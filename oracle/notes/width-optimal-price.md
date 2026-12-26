@@ -2,6 +2,8 @@
 
 [Fast-width penalty stability](../PENALISED-FAST-LEAN.md) proves the conditional factor-three transition and finite-error bounds in Lean.
 
+[Selection in Lean](../PENALISED-SELECTION-LEAN.md) proves the realised loss limit for evaluation at the fitting power and the ordinary bin count limit for KL fitting under explicit transformed regularity conditions.
+
 For widths comparable to the natural bin scale see [the fixed-width regime](fixed-relative-width.md).
 
 Research draft, unrefereed. This gives an explicit sufficient margin

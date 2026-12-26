@@ -81,9 +81,7 @@ take the transformed Lipschitz and positivity bounds explicitly.
    $\#D/d$. The lower weight bound converts the latter to $Q_D$.
    Taylor, noise and penalty bounds give the full expansion.
 
-The oracle selection and risk limit still require using the comparison to
-control the fitted counts and bias, then applying price stability and
-transferring the result to the evaluation loss.
+The [selection theorem](PENALISED-SELECTION-LEAN.md) uses this comparison to bound fitted counts and bias and prove the realised loss limit at the fitting power.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedExpansionCheck.lean`.
