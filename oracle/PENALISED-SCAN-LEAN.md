@@ -57,7 +57,14 @@ and the rare scan limit with a fixed deterministic offset.
   displacement $D$, the error in approximating $1-\mathrm{cov}$ by
   $D/(2d)$ is at most $D^2/m^2$. For lengths at most $M$ the global
   lower bound is $\min(1,D/(4M))$. The proof uses the global bound.
-  The varying-offset extension remains open.
+* [FastScanSteps](lean/Penalised/FastScanSteps.lean),
+  [FastScanCapped](lean/Penalised/FastScanCapped.lean) and
+  [FastScanLocal](lean/Penalised/FastScanLocal.lean) prove
+  [the varying-offset formula](notes/scan-squares.md#compact-start-intervals-and-moving-thresholds)
+  with both duration cutoffs, including its expectation for independent
+  random continuous offsets bounded below and converging almost surely
+  uniformly on a fixed compact interval. The conditional path law at
+  the minimum, radial bridge application and tail estimates remain.
 
 ## Resampling and empirical costs
 
