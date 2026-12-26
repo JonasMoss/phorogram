@@ -19,6 +19,8 @@ Take the observations $1/5$ and $7/12$. The following histograms both have the m
 
 Thus $m^-=1$ and $m^+=2$. [Lean checks both witnesses against all partitions](../lean/LinearZero/RampPotential.lean). Even with rational data, waiting for one count to win can run forever. Almost-sure uniqueness allows exceptional samples like this one.
 
+The two histograms react differently to a small movement of an observation. Move the observation and any cut pinned to it together. The [loss derivatives at the two coordinates](../lean/LinearZeroCheck.lean) are $(-7/16,0)$ for $(2)$ and $(0,-39/25)$ for $(1,1)$. For example, moving $7/12$ slightly to the right decreases the two-bin loss to first order and leaves the one-bin loss unchanged.
+
 ## What Lean checks
 
 | Question | Result | Limit |
@@ -26,10 +28,11 @@ Thus $m^-=1$ and $m^+=2$. [Lean checks both witnesses against all partitions](..
 | Can we skip enumerating compositions? | [The polynomial table](../lean/LinearZero/RampScan.lean) covers every optimum. [Rational code](../lean/LinearZero/RampBoxQ.lean) computes precisely that table. | A record describes a run. Its continuous cuts still have to be recovered. |
 | Can we get a certified approximation? | [Rational witnesses](../lean/LinearZero/RampApproxGrid.lean) preserve the occupied counts and have error below $2^{-b}$. [Rational bisection](../lean/LinearZero/RampBisectQ.lean) bounds the error of every cut of an anchored run. | The [whole search and its bit complexity](ramp-runs.md) are argued on paper. |
 | Can we decide both counts at ties? | [The reduction](../lean/LinearZero/RampReduction.lean) now constructs the graph from the sample. [Executable Lean code](../lean/LinearZero/RampBoxEdges.lean) generates its rational edges and coefficients. | [Exact cone feasibility](ramp-cones.md) is still needed. Worst-case polynomial bit time is open. |
-| How often do we need more precision? | [The rejection probability](../lean/LinearZero/RampGapProbe.lean) at round $j$ is at most $2nM 2^{-j}$ for iid samples of density bounded by $M$. Even adversarial rounding within tolerance is allowed. | [Exact recovery on acceptance](../lean/LinearZero/RampGapDecision.lean) assumes deterministic force separation. The expected cost theorem assumes a polynomial cost per round. |
+| Can we detect competing compositions? | [Force separation](../lean/LinearZero/RampSeparation.lean) gives a force difference of at least $1/(10^4 n^9)$ for some observation if two compositions are within $0\le e<1/(625 n^8)$ of optimal. | The witnesses may include a single exchange at a common observed cut after minimizing each composition. |
+| How often do we need more precision? | [The rejection probability](../lean/LinearZero/RampGapProbe.lean) at round $j$ is at most $2nM 2^{-j}$ for iid samples of density bounded by $M$. [A passing round](../lean/LinearZero/RampGapResult.lean) certifies the whole composition and both exact counts. | The test needs certified input and loss approximations. The expected cost theorem assumes a polynomial cost per round. |
 | Can the code run faster? | [Lean proves](../lean/LinearZero/RampBatch.lean) the integer scan can skip a block when the two endpoint traces agree. [Python](../sim/ramp_cert.py) uses this and integer bisection. | The two implementations use different scan meshes. The speed measurements below are examples. |
 
-**Next mathematical question.** Can two differently composed histograms with losses within $e$ of the minimum always be detected by moving one observation? [The gap note](ramp-gap.md) identifies the missing implication and the parts already proved. The [exact comparison bounds](ramp-decisions.md) apply even when observations are chosen adversarially.
+**What remains.** [The gap proof](ramp-gap.md) gives almost sure eventual acceptance under the stated sampling assumptions. The bit cost of producing all the certified approximations in one round still needs a Lean proof. The [exact comparison bounds](ramp-decisions.md) apply even when observations are chosen adversarially.
 
 ## Reproduce the checks
 

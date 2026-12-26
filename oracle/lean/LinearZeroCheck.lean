@@ -94,3 +94,14 @@ take a separation hypothesis, discharged below for the ramp. -/
 #print axioms GapIntegral.nearTie_polynomial
 #print axioms GapIntegral.certified_probe
 #print axioms GapIntegral.ae_eventually_exact
+
+/-! At the rational tie, the two optimal placements already have different
+forces before any exchange. Both coordinates can detect the tie. -/
+
+open FreeCuts RationalTie GapIntegral in
+example :
+    slope sample 0 one = -7/16 ∧ slope sample 1 one = 0 ∧
+    slope sample 0 two = 0 ∧ slope sample 1 two = -39/25 := by
+  have h₁ := jump (n := 2) (by decide) (u := []) one_partition
+  have h₂ := jump (n := 2) (by decide) (u := [(0,0)]) two_partition
+  norm_num [GapIntegral.slope, GapMove.work, sample, one, two, h₁, h₂, level, height]
