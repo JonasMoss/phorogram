@@ -12,6 +12,31 @@ both the loss attained by the histogram and the number of bins it uses.
 
 ## Histogram selection from counts
 
+[The global statistical comparison](notes/global-risk.md) combines the focus experiment, seven additional meshes and the elementary exterior bounds.
+
+[How much noise comes from moving the knots?](notes/knot-noise.md) compares fixed and selected counts, proves single-split bounds and tests the long-horizon gap near the low-penalty interior.
+[A one-sided knot noise test](notes/knot-test.md) reports a 99% lower confidence bound at floor 1.58 and price 0.24 under the independent-bit model.
+
+[Two parameter triangles](notes/knot-triangle.md) extend the statistical comparison to a full neighbourhood in minimum width and price.
+
+[The 60-triangle risk test](notes/tessellation.md) addresses the entire low-penalty focus region in one statistical comparison.
+
+[Touching pairs](PENALISED-PAIR-LEAN.md) proves one joint threshold for adjacent short bins in Lean.
+
+[Single-bin noise bounds](PENALISED-EXTREME-LEAN.md) proves the dyadic cover and weighted excess bound for arbitrary disjoint short bins in Lean.
+
+[Fast-width penalty stability](PENALISED-FAST-LEAN.md) proves the conditional factor-three transition and finite-error bounds in Lean.
+
+[Penalised least squares with a minimum width](PENALISED-LEAN.md) proves the expected risk rate in Lean for every H¹ density on [0,1], including densities with zeros.
+[Brownian differentiation by common cuts](PENALISED-CUT-LEAN.md) proves the limiting local derivative and expected-loss convergence for every real slope and nonnegative price.
+[Sharp global MISE](PENALISED-EDGE-LEAN.md) proves the limiting constant for the measurable least-squares estimator, including arbitrary zeros.
+[Empirical transfer](PENALISED-TRANSFER-LEAN.md) gives the integrated derivative and an alternative route via tilted costs.
+[Gluing and fixed-patch risk](PENALISED-GLUE-LEAN.md) gives sharp realised and expected loss for unrestricted fits on positive interior patches.
+[Empirical block risk](PENALISED-ERROR-LEAN.md) gives the sharp realised loss limit on positive patches.
+[Optimised Brownian block sums](PENALISED-SUM-LEAN.md) converge in mean square on H¹ densities, including zeros.
+[Deterministic boundary insertion](PENALISED-BOUNDARY-LEAN.md) proves equation (13) for penalised least squares, including densities with zeros.
+[Brownian clock freezing](PENALISED-CLOCK-LEAN.md) proves the weighted empirical path approximation on ordered blocks.
+
 See the [intrinsic estimator](notes/intrinsic-histogram.md), its
 [Lean proof for compact densities under a bin cap](INTRINSIC-LEAN.md#pilot-free-budget-theorem) and the
 [paired experiments](sim/jh/README.md). Its criterion uses the

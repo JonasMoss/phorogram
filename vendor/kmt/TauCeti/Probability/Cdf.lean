@@ -59,6 +59,16 @@ theorem measureReal_Ioi_eq_one_sub_cdf (ν : Measure ℝ) [IsProbabilityMeasure 
     ν.real (Ioi x) = 1 - cdf ν x := by
   rw [← compl_Iic, probReal_compl_eq_one_sub measurableSet_Iic, cdf_eq_real]
 
+/-- The left limit of the cumulative distribution function of a real probability law at a point is
+the mass of the open ray to the left of that point. -/
+theorem leftLim_cdf (ν : Measure ℝ) [IsProbabilityMeasure ν] (x : ℝ) :
+    leftLim (cdf ν) x = ν.real (Iio x) := by
+  have h := (cdf ν).measure_Iio (tendsto_cdf_atBot ν) x
+  rw [measure_cdf, sub_zero] at h
+  have hnonneg : 0 ≤ leftLim (cdf ν) x :=
+    (cdf_nonneg ν (x - 1)).trans ((cdf ν).mono.le_leftLim (by linarith))
+  rw [measureReal_def, h, ENNReal.toReal_ofReal hnonneg]
+
 /-- The mass of a bounded interval `Ioc a b` is the increment of the cumulative distribution
 function between its endpoints. -/
 theorem measureReal_Ioc_eq_cdf_sub (ν : Measure ℝ) [IsProbabilityMeasure ν] {a b : ℝ}
