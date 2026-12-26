@@ -20,6 +20,40 @@ def Compared (f : ℝ → ℝ) (X : Fin n → ℝ) (γ w d L R ε : ℝ) :=
         (cross γ f X d L E - cross γ f X d L D) +
         ε*(2+tally γ f d D+tally γ f d E) + δ/(d*L)
 
+theorem allowance_bound (hf : Continuous f) (hA : 0 < A)
+    (hd : 0 < d) (hl : 0 < L)
+    (hJ : 0 ≤ J) (hv : ∀ t ∈ Icc (0:ℝ) 1, 0 ≤ f t ^ γ ∧ f t ^ γ ≤ V)
+    (hj : ∀ l u : ℝ, 0 ≤ l → l ≤ u → u ≤ 1 → |f l ^ γ - f u ^ γ| ≤ J*(u-l))
+    (hr : 0 ≤ r) (hk : 0 ≤ K γ) (hc : 0 ≤ C γ)
+    (hc' : Controls (densLaw f) X w L d V J ε) (he : ε ≤ 1) (hρ : ρ ∈ Icc (0:ℝ) R)
+    (F : Bins) (hF : Valid w F) :
+    0 ≤ fluctuation γ f X d L F ∧
+    allowance A r K C γ ρ f X d L F ≤
+      ((2*K γ+R*C γ)*r+R*A^γ/d)*(1+tally γ f d F) := by
+  have hR := hρ.1.trans hρ.2
+  obtain ⟨hz,had⟩ := power_weights hf hF.1 hJ hv hj
+  have ht : 0 ≤ tally γ f d F :=
+    div_nonneg (Finset.sum_nonneg fun e he => (hz e he).1) hd.le
+  have hu := hc' F hF _ hz had 1
+  rw [Price.noiseCap,ite_eq_right_iff.mpr (fun h => (lt_irrefl _ h).elim)] at hu
+  have hu' := hu.trans (add_le_add (min_le_right _ _)
+    (mul_le_mul_of_nonneg_right he (add_nonneg zero_le_one ht)))
+  rw [← add_div,add_comm (total (longs F _) _),split_total] at hu'
+  have hn' : fluctuation γ f X d L F ≤ 2*(1+tally γ f d F) := by
+    unfold fluctuation tally
+    unfold tally at ht
+    linarith only [hu',ht]
+  refine ⟨div_nonneg (Finset.sum_nonneg fun e h => mul_nonneg (hz e h).1 (sq_nonneg _))
+    (mul_pos hd hl).le,?_⟩
+  unfold allowance
+  rw [abs_of_nonneg hρ.1]
+  have hp := mul_le_mul_of_nonneg_right hρ.2
+    (show 0 ≤ C γ*r*tally γ f d F+A^γ/d by positivity)
+  have h1 := mul_le_mul_of_nonneg_left hn' (mul_nonneg hk hr)
+  have h2 : 0 ≤ R*C γ*r+R*(A^γ/d)*tally γ f d F := by positivity
+  simp only [div_eq_mul_inv] at hp h2 ⊢
+  linarith only [hp,h1,h2]
+
 theorem compared (hf : Continuous f) (hg : 0 ≤ γ) (hA : 0 < A)
     (hd : 0 < d) (hl : 0 < L) (hn : (n:ℝ) = d^3*L)
     (hJ : 0 ≤ J) (hv : ∀ t ∈ Icc (0:ℝ) 1, 0 ≤ f t ^ γ ∧ f t ^ γ ≤ V)
@@ -29,33 +63,7 @@ theorem compared (hf : Continuous f) (hg : 0 ≤ γ) (hA : 0 < A)
     (he : ε ≤ 1) :
     Compared f X γ w d L R ((2*K γ+R*C γ)*r + R*A^γ/d) := by
   intro ρ hρ δ D hD E hE
-  have hR := hρ.1.trans hρ.2
-  have bound (F : Bins) (hF : Valid w F) :
-      0 ≤ fluctuation γ f X d L F ∧
-      allowance A r K C γ ρ f X d L F ≤
-        ((2*K γ+R*C γ)*r+R*A^γ/d)*(1+tally γ f d F) := by
-    obtain ⟨hz,had⟩ := power_weights hf hF.1 hJ hv hj
-    have ht : 0 ≤ tally γ f d F :=
-      div_nonneg (Finset.sum_nonneg fun e he => (hz e he).1) hd.le
-    have hu := hc' F hF _ hz had 1
-    rw [Price.noiseCap,ite_eq_right_iff.mpr (fun h => (lt_irrefl _ h).elim)] at hu
-    have hu' := hu.trans (add_le_add (min_le_right _ _)
-      (mul_le_mul_of_nonneg_right he (add_nonneg zero_le_one ht)))
-    rw [← add_div,add_comm (total (longs F _) _),split_total] at hu'
-    have hn' : fluctuation γ f X d L F ≤ 2*(1+tally γ f d F) := by
-      unfold fluctuation tally
-      unfold tally at ht
-      linarith only [hu',ht]
-    refine ⟨div_nonneg (Finset.sum_nonneg fun e h => mul_nonneg (hz e h).1 (sq_nonneg _))
-      (mul_pos hd hl).le,?_⟩
-    unfold allowance
-    rw [abs_of_nonneg hρ.1]
-    have hp := mul_le_mul_of_nonneg_right hρ.2
-      (show 0 ≤ C γ*r*tally γ f d F+A^γ/d by positivity)
-    have h1 := mul_le_mul_of_nonneg_left hn' (mul_nonneg hk hr)
-    have h2 : 0 ≤ R*C γ*r+R*(A^γ/d)*tally γ f d F := by positivity
-    simp only [div_eq_mul_inv] at hp h2 ⊢
-    linarith only [hp,h1,h2]
+  have bound := allowance_bound (X := X) (K := K) (C := C) hf hA hd hl hJ hv hj hr hk hc hc' he hρ
   have hcomp := compare_fit hf hg hd hl hn hs hD hE
   obtain ⟨hnE,haE⟩ := bound E hE
   have heq : proxy γ ρ f X d L E =

@@ -63,9 +63,7 @@ comparison. At $\delta=1$ the tolerance costs $1/T$ in scaled units.
   Lipschitz constant $J_I$ on each bin, giving
   $T|X_D|\le 2\sum_I R_I J_I |I|$. Flat bins cost zero.
 
-The outstanding step for [equation (2)](notes/width-optimal-price.md#2-approximation-of-the-score)
-is a uniform probability estimate for the centred term at the draft rate.
-The comparison above alone does not establish the oracle limit.
+The [uniform score expansion](PENALISED-EXPANSION-LEAN.md) now bounds the centred term and proves equation (2) under explicit piecewise regularity hypotheses.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedScoreCheck.lean` from the repository root.
