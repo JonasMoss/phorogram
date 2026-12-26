@@ -402,5 +402,12 @@ proves the fixed-tolerance spacing estimate and isolation for the
 empirical fit. [ShapeCore](../PENALISED-SHAPE-LEAN.md#from-a-selected-cut-to-a-scan)
 connects empirical midpoint replacement to the proxy variation,
 bounds failures of local optimality and gives the two scan implications
-for a selected interface. Applying the shifts to the competing exterior
-partitions and deriving the expected loss contribution remain open.
+for a selected interface.
+
+[OuterJoint.uniform](../PENALISED-OUTER-LEAN.md) proves (2) on the
+conditional experiment for a buffered smooth tile, with the same
+sample and motions as the core score tests. It compares all feasible
+exteriors directly, including a measurable version of the best no-cut
+score. The [shift and pooling results](../PENALISED-OUTER-LEAN.md#from-competition-to-the-probability-bounds)
+still require assembly for the actual mark and cut events before the
+expected short loss follows.

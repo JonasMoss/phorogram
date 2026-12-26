@@ -42,17 +42,16 @@ private theorem prod_real {Y : Type*} [MeasurableSpace Y] {ν : Measure Y}
   exact (integral_toReal (measurable_measure_prodMk_left hd).aemeasurable
     (Eventually.of_forall fun _ => measure_lt_top _ _)).symm
 
-omit [IsFiniteMeasure μ] in
 theorem upper_all (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
     (hs : Tendsto (fun n => x n / L n) atTop (𝓝 0)) (hc : 0 < c)
     (hC : Tendsto C atTop (𝓝 c)) (hb : Tendsto B atTop atTop)
     (hv : Tendsto (fun n => V n / B n) atTop (𝓝 0)) (hconstant : 16*cStar/c^2 < b) :
-    ∀ᶠ n in atTop, ∀ (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
+    ∀ᶠ n in atTop, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
       0 ≤ o → ∀ E : Set (Ω × View), MeasurableSet E →
       (∀ y ∈ E, good T (L n) (V n) y.2.2) →
       (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) (B n) E) ≤
         b * rare (x n) * (μ.prod wiener).real (base ht o E) := by
-  filter_upwards [ScanReveal.upper hL hx hs hc hC hb hv hconstant] with n hn μ hμ T o ht ho E he hg
+  filter_upwards [ScanReveal.upper hL hx hs hc hC hb hv hconstant] with n hn Ω inst μ hμ T o ht ho E he hg
   have hh := hits_meas ht (L n) (x n) o (C n) (B n) he
   have he' := base_meas ht o he
   rw [prod_real hh,prod_real he',← integral_const_mul]
@@ -69,19 +68,18 @@ theorem upper (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
       (∀ y ∈ E, good T (L n) (V n) y.2.2) →
       (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) (B n) E) ≤
         b * rare (x n) * (μ.prod wiener).real (base ht o E) :=
-  (upper_all (Ω := Ω) hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
+  (upper_all hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
 
-omit [IsFiniteMeasure μ] in
 theorem lower_all (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
     (hs : Tendsto (fun n => x n / L n) atTop (𝓝 0)) (hc : 0 < c)
     (hC : Tendsto C atTop (𝓝 c)) (hb : Tendsto B atTop atTop)
     (hv : Tendsto (fun n => V n / B n) atTop (𝓝 0)) (hconstant : a < 16*cStar/c^2) :
-    ∀ᶠ n in atTop, ∀ (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
+    ∀ᶠ n in atTop, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
       0 ≤ o → ∀ E : Set (Ω × View), MeasurableSet E →
       (∀ y ∈ E, inside T (L n) (B n) (V n) y.2.2) →
       a * rare (x n) * (μ.prod wiener).real (base ht o E) ≤
         (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) 0 E) := by
-  filter_upwards [ScanReveal.lower hL hx hs hc hC hb hv hconstant] with n hn μ hμ T o ht ho E he hg
+  filter_upwards [ScanReveal.lower hL hx hs hc hC hb hv hconstant] with n hn Ω inst μ hμ T o ht ho E he hg
   have hh := hits_meas ht (L n) (x n) o (C n) 0 he
   have he' := base_meas ht o he
   rw [prod_real hh,prod_real he',← integral_const_mul]
@@ -98,7 +96,7 @@ theorem lower (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
       (∀ y ∈ E, inside T (L n) (B n) (V n) y.2.2) →
       a * rare (x n) * (μ.prod wiener).real (base ht o E) ≤
         (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) 0 E) :=
-  (lower_all (Ω := Ω) hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
+  (lower_all hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
 
 
 /-- Measurable replacement from inside so every pointwise restriction
@@ -138,19 +136,18 @@ theorem hits_nullMeas (ht : 0 < T) (L x o c B : ℝ)
   obtain ⟨_,hf,_,_,hh⟩ := replace_event ht L x o c B he
   exact (hits_meas ht L x o c B hf).nullMeasurableSet.congr hh
 
-omit [IsFiniteMeasure μ] in
 theorem upper_null_all (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
     (hs : Tendsto (fun n => x n / L n) atTop (𝓝 0)) (hc : 0 < c)
     (hC : Tendsto C atTop (𝓝 c)) (hb : Tendsto B atTop atTop)
     (hv : Tendsto (fun n => V n / B n) atTop (𝓝 0)) (hconstant : 16*cStar/c^2 < b) :
-    ∀ᶠ n in atTop, ∀ (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
+    ∀ᶠ n in atTop, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
       0 ≤ o → ∀ E : Set (Ω × View),
       NullMeasurableSet E (μ.prod (wiener.map (seen ht o))) →
       (∀ y ∈ E, good T (L n) (V n) y.2.2) →
       (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) (B n) E) ≤
         b * rare (x n) * (μ.prod wiener).real (base ht o E) := by
-  filter_upwards [upper_all (Ω := Ω) hL hx hs hc hC hb hv hconstant]
-    with n hn μ hμ T o ht ho E he hg
+  filter_upwards [upper_all hL hx hs hc hC hb hv hconstant]
+    with n hn Ω inst μ hμ T o ht ho E he hg
   obtain ⟨F,hf,hsub,hb',hh⟩ := replace_event ht (L n) (x n) o (C n) (B n) he
   rw [← measureReal_congr hb',← measureReal_congr hh]
   exact hn μ T o ht ho F hf fun y hy => hg y (hsub hy)
@@ -164,21 +161,20 @@ theorem upper_null (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
       (∀ y ∈ E, good T (L n) (V n) y.2.2) →
       (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) (B n) E) ≤
         b * rare (x n) * (μ.prod wiener).real (base ht o E) :=
-  (upper_null_all (Ω := Ω) hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
+  (upper_null_all hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
 
-omit [IsFiniteMeasure μ] in
 theorem lower_null_all (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
     (hs : Tendsto (fun n => x n / L n) atTop (𝓝 0)) (hc : 0 < c)
     (hC : Tendsto C atTop (𝓝 c)) (hb : Tendsto B atTop atTop)
     (hv : Tendsto (fun n => V n / B n) atTop (𝓝 0)) (hconstant : a < 16*cStar/c^2) :
-    ∀ᶠ n in atTop, ∀ (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
+    ∀ᶠ n in atTop, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsFiniteMeasure μ] (T o : ℝ) (ht : 0 < T),
       0 ≤ o → ∀ E : Set (Ω × View),
       NullMeasurableSet E (μ.prod (wiener.map (seen ht o))) →
       (∀ y ∈ E, inside T (L n) (B n) (V n) y.2.2) →
       a * rare (x n) * (μ.prod wiener).real (base ht o E) ≤
         (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) 0 E) := by
-  filter_upwards [lower_all (Ω := Ω) hL hx hs hc hC hb hv hconstant]
-    with n hn μ hμ T o ht ho E he hg
+  filter_upwards [lower_all hL hx hs hc hC hb hv hconstant]
+    with n hn Ω inst μ hμ T o ht ho E he hg
   obtain ⟨F,hf,hsub,hb',hh⟩ := replace_event ht (L n) (x n) o (C n) 0 he
   rw [← measureReal_congr hb',← measureReal_congr hh]
   exact hn μ T o ht ho F hf fun y hy => hg y (hsub hy)
@@ -192,6 +188,6 @@ theorem lower_null (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
       (∀ y ∈ E, inside T (L n) (B n) (V n) y.2.2) →
       a * rare (x n) * (μ.prod wiener).real (base ht o E) ≤
         (μ.prod (wiener.prod wiener)).real (hits ht (L n) (x n) o (C n) 0 E) :=
-  (lower_null_all (Ω := Ω) hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
+  (lower_null_all hL hx hs hc hC hb hv hconstant).mono fun _ hn => hn μ
 
 end OracleCount.Penalised.Extreme.Fast.ScanExternal

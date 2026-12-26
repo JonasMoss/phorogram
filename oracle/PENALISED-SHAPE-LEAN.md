@@ -167,10 +167,9 @@ $\eta$ is the spacing tolerance and $a=|f'(y)|/\sqrt{f(y)}$.
 
 ## What remains
 
-These implications concern the selected interface. Using them in
-probability requires the [exterior comparison](notes/rare-exterior.md),
-including which cells win after the exterior has been optimised.
-The two shifts must be applied to the histogram, the resulting
-probabilities converted to expected short loss, and the long-bin
+[OuterJoint.uniform](PENALISED-OUTER-LEAN.md) now compares the selected
+interface with every feasible exterior. The pooled scan inequalities
+still need the event inclusions for actual marks and cuts. The resulting
+probabilities must be converted to expected short loss, and the long-bin
 pressure response and price localisation established to reach the
 [sharp optimal price](notes/critical-optimum.md).
