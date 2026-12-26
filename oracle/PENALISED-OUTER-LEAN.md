@@ -98,11 +98,11 @@ coupling. The proof allows ties.
   over the sample and exterior spaces, which change with the sample
   size and label set.
 
-The pooled inequalities still need to be instantiated with the actual
-cut and mark events, including the ramp increments and exceptional
-sets for local optimality. Summation over tiles, conversion to expected
-short loss, the long-bin risk response and price localisation remain
-separate steps. The $11/3$ optimal price is open.
+[EventTile.uniform](PENALISED-EVENT-LEAN.md) instantiates the two
+pooled inequalities for the actual fit. It accounts for the ramp
+increments and local optimality failures. Converting the tile bounds
+to the expected short loss, proving the long-bin risk response and
+localising the price remain separate steps.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedOuterAudit.lean` from the project root.
