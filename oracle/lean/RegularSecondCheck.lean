@@ -68,3 +68,6 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Aggregate.Phases.paper_bound
 #print axioms Aggregate.Phases.exceptional_rate
 #print axioms Aggregate.Phases.exceptional_probability
+#print axioms Aggregate.Phases.localization_rate
+#print axioms Aggregate.Phases.pick_localization
+#print axioms Aggregate.Phases.local_comparison

@@ -145,4 +145,13 @@ The $2n^2$ accounts for the largest possible loss on the search menu divided by 
 
 [exceptional_rate](../lean/RegularSecond/Aggregate/PhaseExceptional.lean) also discharges the list conditions for the formal selector's own exceptional sets, taking a finite union over the ten pilots and all detecting phases. [PhaseFew](../lean/RegularSecond/Aggregate/PhaseFew.lean) uses a wider window of radius $m_0^{3/4+1/20}$ and a Fourier threshold proportional to $n^{-(1/6+1/100)}$. The sharper Fourier count in §2 remains a paper estimate.
 
-**Remaining estimates.** For example, $p_n(t_n)=O(n^{-b})$ and $p_n(As)=O(n^{-2-b})$ for some fixed $A,b>0$ would finish the displayed paper rate for the frozen selector. The exceptional-count estimate controls one way the fine comparison can fail. The Lean argument still needs quantitative localization of the selected pair and control of the pilot score errors to establish these two rates. An alternative for the second estimate is to bound the expected excess above $As$ directly.
+**Quantitative localization.** [localization_rate](../lean/RegularSecond/Aggregate/PhaseLocalizationRate.lean) proves under (S) that for each fixed $0<\eta<1/4$, eventually
+$$
+\Pr^*\left(\exists G\in\mathcal A_n:\ L_G\le L_{\hat G}+\gamma,\quad
+|m-m_0|>m_0^{3/4+\eta}\right)\le n^{-\eta/4}.
+$$
+This covers the selected grid and every menu minimizer simultaneously. In particular [pick_localization](../lean/RegularSecond/Aggregate/PhaseLocalizationRate.lean) gives $n^{-1/400}$ for $\mathcal W$. The curvature bound gives a common envelope for the deterministic risk gaps of these grids with mean $O(\gamma)$, using the existing expected regret theorem. Outside the window each gap exceeds a constant times $m_0^{1/2+2\eta}/n$. Markov's inequality then suffices. This polynomial estimate is weaker than the overwhelming probability in §1.
+
+[local_comparison](../lean/RegularSecond/Aggregate/PhaseLocalizationRate.lean) reduces the fine comparison, up to polynomial failure, to attainment of the unrestricted optimum on the menu and two bounds on differences of pilot errors inside $\mathcal W$. A bound of $\gamma/100$ throughout the window excludes exceptional counts for both winners. The finer bound is needed only between unflagged counts.
+
+**Remaining estimates.** For example, $p_n(t_n)=O(n^{-b})$ and $p_n(As)=O(n^{-2-b})$ for some fixed $A,b>0$ would finish the displayed paper rate for the frozen selector. Quantitative attainment on the menu and the two local score estimates remain open for the fine comparison. The polynomial localization estimate alone cannot absorb the factor $2n^2$ in the coarse term. An alternative for the second estimate is to bound the expected excess above $As$ directly.

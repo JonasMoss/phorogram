@@ -97,6 +97,11 @@ The empirical score uses its specified tie breaking.
   flagged count comes within one percent of the gain scale of the
   central minimum. The flag can come from any of the ten pilots at
   any phase.
+* [PhaseLocalizationRate](PhaseLocalizationRate.lean) localizes every
+  menu grid within one gain scale of the selected loss. For the paper
+  window the failure probability is eventually at most $n^{-1/400}$.
+  Its local comparison uses exceptional-count separation to restrict
+  the fine pilot estimate to unflagged counts.
 * [PhaseDiag](PhaseDiag.lean) and [PhaseSplit](PhaseSplit.lean) give
   a common center across phases for each pilot. [PhaseErrorBound](PhaseErrorBound.lean)
   and [PhaseSharp](PhaseSharp.lean) bound the centered score errors
