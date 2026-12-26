@@ -76,8 +76,7 @@ and the rare scan limit with a fixed deterministic offset.
   all positions and a vanishing edge estimate. The proof uses the
   independent residual in [FastScanSplit](lean/Penalised/FastScanSplit.lean)
   and the summable estimate in [FastScanSum](lean/Penalised/FastScanSum.lean).
-  It remains to identify the conditional law at the minimum and transfer
-  the candidate calculation through selection.
+  Transfer through empirical selection remains open.
 
 * [FastScanPassage](lean/Penalised/FastScanPassage.lean) and
   [FastScanMesh](lean/Penalised/FastScanMesh.lean) verify the
@@ -90,6 +89,12 @@ and the rare scan limit with a fixed deterministic offset.
   over minimum level and time, recovering the finite-dimensional densities
   of [ordinary Brownian motion](lean/Penalised/FastScanGaussian.lean).
   See [integration over the minimum](notes/scan-squares.md#integration-over-the-minimum).
+
+* [ScanConditional.conditional](lean/Penalised/FastScanConditional.lean)
+  proves the [conditional law at the minimum](notes/scan-squares.md#conditional-law-at-the-minimum)
+  on the closed Wiener segment, with the endpoint among the marks.
+  [FastScanCell](lean/Penalised/FastScanCell.lean) transfers the trimmed
+  hit probability to a Wiener cell with an independent scan process.
 
 ## Resampling and empirical costs
 
