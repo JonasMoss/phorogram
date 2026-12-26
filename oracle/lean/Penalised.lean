@@ -54,6 +54,16 @@ public import Penalised.FastScanPacking
 public import Penalised.FastScanReflection
 public import Penalised.FastScanWindow
 public import Penalised.FastScanWiener
+public import Penalised.FastScanTilt
+public import Penalised.FastScanRecords
+public import Penalised.FastScanPickands
+public import Penalised.FastScanSharp
+public import Penalised.FastScanSquare
+public import Penalised.FastScanSquareLaw
+public import Penalised.FastScanGrowing
+public import Penalised.FastScanPair
+public import Penalised.FastScanGrid
+public import Penalised.FastScanCollision
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer
