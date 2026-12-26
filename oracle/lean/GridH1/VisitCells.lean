@@ -93,19 +93,12 @@ theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A
     · exact ae_of_all _ fun X h => (hi h).elim
   filter_upwards [hall] with X hX v hv P hP i hi using hX i hi v hv P hP
 
-/-- The ancestors of a subset W of the visited cells. -/
-theorem nodes_split_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N : ℕ} {W : Finset ℕ}
-    (hW : W ⊆ P.image (cellOf N)) {H : ℕ → ℝ} (hH0 : ∀ i ≤ N, 0 ≤ H i)
-    (hH : ∀ i ≤ N, ((P.image (cellOf i)).card:ℝ) ≤ H i) (r : ℕ) :
+private theorem nodes_by_level {N : ℕ} {W : Finset ℕ} {H : ℕ → ℝ}
+    (hH0 : ∀ i ≤ N, 0 ≤ H i)
+    (h2 : ∀ j ≤ N, ((W.image fun l => l/2^j).card:ℝ) ≤ H (N-j)) (r : ℕ) :
     (nodes N W:ℝ) ≤ r*(W.card:ℝ) + ∑ i ∈ Finset.range (N+1-r), H i := by
   have h1 (j : ℕ) : ((W.image fun l => l/2^j).card:ℝ) ≤ W.card := by
     exact_mod_cast Finset.card_image_le
-  have h2 (j : ℕ) (hj : j ≤ N) : ((W.image fun l => l/2^j).card:ℝ) ≤ H (N-j) := by
-    refine le_trans ?_ (hH (N-j) (by omega))
-    refine Nat.cast_le.mpr (Finset.card_le_card fun k hk => ?_)
-    obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hk
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp (hW hl)
-    exact Finset.mem_image.mpr ⟨y, hy, (cellOf_div hj (hP y hy)).symm⟩
   unfold nodes
   push_cast
   rcases le_total r (N+1) with hr | hr
@@ -125,6 +118,61 @@ theorem nodes_split_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N : ℕ} {W :
     have h4 : ((N+1:ℕ):ℝ) ≤ r := by exact_mod_cast hr
     simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     nlinarith [Nat.cast_nonneg (α := ℝ) W.card]
+
+/-- The ancestors of a subset W of the visited cells. -/
+theorem nodes_split_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N : ℕ} {W : Finset ℕ}
+    (hW : W ⊆ P.image (cellOf N)) {H : ℕ → ℝ} (hH0 : ∀ i ≤ N, 0 ≤ H i)
+    (hH : ∀ i ≤ N, ((P.image (cellOf i)).card:ℝ) ≤ H i) (r : ℕ) :
+    (nodes N W:ℝ) ≤ r*(W.card:ℝ) + ∑ i ∈ Finset.range (N+1-r), H i := by
+  refine nodes_by_level hH0 ?_ r
+  intro j hj
+  refine le_trans ?_ (hH (N-j) (by omega))
+  refine Nat.cast_le.mpr (Finset.card_le_card fun k hk => ?_)
+  obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hk
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp (hW hl)
+  exact Finset.mem_image.mpr ⟨y, hy, (cellOf_div hj (hP y hy)).symm⟩
+
+private theorem div_near {u v c d : ℕ} (hd : 0 < d) (h : u ≤ v+c) :
+    u/d ≤ v/d+c := by
+  apply Nat.lt_succ_iff.mp
+  rw [Nat.div_lt_iff_lt_mul hd]
+  have t : v < (v/d+1)*d := (Nat.div_lt_iff_lt_mul hd).mp (Nat.lt_succ_self _)
+  have s : c ≤ c*d := Nat.le_mul_of_pos_right _ hd
+  rw [Nat.succ_eq_add_one, show v/d+c+1 = v/d+1+c by omega, Nat.add_mul]
+  omega
+
+/-- A leaf may be up to c indices away from a visited leaf. At each coarser
+level each occupied ancestor still covers at most 2c+1 possible indices. -/
+theorem nodes_near_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N c : ℕ} {W : Finset ℕ}
+    (hW : ∀ l ∈ W, ∃ y ∈ P, l ≤ cellOf N y+c ∧ cellOf N y ≤ l+c)
+    {H : ℕ → ℝ} (hH0 : ∀ i ≤ N, 0 ≤ H i)
+    (hH : ∀ i ≤ N, ((P.image (cellOf i)).card:ℝ) ≤ H i) (r : ℕ) :
+    (nodes N W:ℝ) ≤ r*(W.card:ℝ) + (2*(c:ℝ)+1)*∑ i ∈ Finset.range (N+1-r), H i := by
+  rw [Finset.mul_sum]
+  refine nodes_by_level (H := fun i => (2*(c:ℝ)+1)*H i)
+    (fun i hi => mul_nonneg (by positivity) (hH0 i hi)) ?_ r
+  intro j hj
+  let S := P.image (cellOf (N-j))
+  let B := Finset.range (2*c+1)
+  have sub : (W.image fun l => l/2^j) ⊆
+      (B ×ˢ S).image (fun z => z.2+z.1-c) := by
+    intro k hk
+    obtain ⟨l,hl,rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨y,hy,h1,h2⟩ := hW l hl
+    have a := div_near (show 0 < 2^j by positivity) h1
+    have b := div_near (show 0 < 2^j by positivity) h2
+    let t := cellOf N y / 2^j
+    have ht : t ∈ S := Finset.mem_image.mpr ⟨y,hy,(cellOf_div hj (hP y hy)).symm⟩
+    refine Finset.mem_image.mpr ⟨(l/2^j+c-t,t), Finset.mem_product.mpr ⟨?_,ht⟩,?_⟩
+    · apply Finset.mem_range.mpr
+      unfold t
+      omega
+    · dsimp [t]
+      rw [Nat.add_sub_of_le b, Nat.add_sub_cancel]
+  have h := (Finset.card_le_card sub).trans Finset.card_image_le
+  rw [Finset.card_product, show B.card = 2*c+1 from Finset.card_range _] at h
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hH (N-j) (by omega)) (by positivity))
+  exact_mod_cast h
 
 /-- The number of levels that are treated by their number of leaves. -/
 def skip (μ : ℝ) : ℕ := ⌈log (1/μ)⌉₊

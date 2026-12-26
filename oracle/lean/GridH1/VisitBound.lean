@@ -50,17 +50,17 @@ theorem pos_knots (hf : PosDens f g lam) {X : Fin n → ℝ} (hX : ∀ i, X i �
     rw [hf.prim_one] at h4
     exact ⟨⟨h3, h4⟩, hk e (Finset.mem_filter.mp he).1⟩
 
-/-- **Visited cells of variable size.** One variable V for all partitions on the grid whose scaled
-loss is at most D, where D has mean at most A₀ n^(1/3). -/
-theorem stopped_mean (hf : PosDens f g lam) {A₀ : ℝ} (hA₀ : 0 ≤ A₀) :
-    ∃ A n₀ : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ), 2 ≤ T → (n:ℝ) = T^3 → ∀ G : ℕ, 0 < G →
-    n₀*(G:ℝ) ≤ n → ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) →
+/-- The same random variable controls every subset of knots separated
+by a fixed multiple of 1/n, independently of the grid resolution. -/
+theorem separated_mean (hf : PosDens f g lam) {A₀ : ℝ} (hA₀ : 0 ≤ A₀) :
+    ∃ A n₀ : ℝ, 0 ≤ A ∧ 1 ≤ n₀ ∧ ∀ (n : ℕ) (T : ℝ), 2 ≤ T → (n:ℝ) = T^3 → n₀ ≤ n → ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) →
     Integrable D (iidLaw (densLaw f) n) → ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T →
-    ∀ w : ℝ, 1/G ≤ w → w ≤ 1 →
+    ∀ w : ℝ, 0 < w → w ≤ 1 →
     ∃ V : (Fin n → ℝ) → ℝ, Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
       ∫ X, V X ∂iidLaw (densLaw f) n ≤ A*√(T/w) ∧
-      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ B, PartitionOn (OnGrid G) B → (n:ℝ)*lossOf f X B ≤ D X →
-        (((posKnots B).image (stopCell g w)).card:ℝ) ≤ V X := by
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ allowed B, PartitionOn allowed B → (n:ℝ)*lossOf f X B ≤ D X →
+        ∀ P ⊆ posKnots B, (∀ x ∈ P, ∀ y ∈ P, x < y → n₀ ≤ n*(y-x)) →
+        ((P.image (stopCell g w)).card:ℝ) ≤ V X := by
   have hlam := hf.pos
   obtain ⟨hi, sp⟩ := hf.spot
   have hhi := sp.hi_pos
@@ -72,13 +72,11 @@ theorem stopped_mean (hf : PosDens f g lam) {A₀ : ℝ} (hA₀ : 0 ≤ A₀) :
   have hC : 0 < C := by positivity
   let C₁ : ℝ := √((2:ℝ)^p)*(19*C^(1/10:ℝ))
   have hC₁ : 0 ≤ C₁ := by positivity
-  refine ⟨1+4*A₁*C₁+2028*A₁, 4*2^p, by positivity, ?_⟩
-  intro n T hT hn G hG hGn D hD hD0 hDi hDm w hwG hw1
+  refine ⟨1+4*A₁*C₁+2028*A₁, 4*2^p, by positivity, by linarith [one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2) (n := p)], ?_⟩
+  intro n T hT hn hGn D hD hD0 hDi hDm w hw hw1
   have := hf.prob
   have hT' : 0 < T := by linarith
-  have hG' : (0:ℝ) < G := by exact_mod_cast hG
   have hn0 : (0:ℝ) < n := by rw [hn]; positivity
-  have hw : 0 < w := lt_of_lt_of_le (by positivity) hwG
   have hlog : 0 ≤ log n := log_natCast_nonneg n
   obtain ⟨d, J, hd, hJ, hj⟩ := upper_scales hT hn
   have hs : Scales n T d J := ⟨hn, hd, fun j h => (hj j h).1, fun j h => (hj j h).2.1⟩
@@ -91,19 +89,20 @@ theorem stopped_mean (hf : PosDens f g lam) {A₀ : ℝ} (hA₀ : 0 ≤ A₀) :
     have h2 := width_mul d
     push_cast at h2
     exact le_of_mul_le_mul_right (by linarith) (width_pos d)
-  -- the depth Q at which the cells separate the grid points
-  obtain ⟨Q, hQ, hQ2⟩ := separating_depth hG
-  have hQJ : Q+p ≤ d+J := by
+  have hpJ : p ≤ d+J := by
     by_contra! h
     have h1 := width_anti h
+    have h2 : width p * 2^p = 1 := by unfold width; rw [← mul_pow]; norm_num
+    have h3 : (n:ℝ)*width p ≤ 2 := (mul_le_mul_of_nonneg_left h1.le hn0.le).trans hJ
+    nlinarith [mul_le_mul_of_nonneg_right hGn (width_pos p).le]
+  let Q := d+J-p
+  have hQJ : Q+p = d+J := Nat.sub_add_cancel hpJ
+  have hQ : (n:ℝ)*width Q < 4*2^p := by
     have h2 : width (Q+p)*2^p = width Q := by
       unfold width; rw [pow_add, mul_assoc, ← mul_pow]; norm_num
-    have h3 : (n:ℝ)*width (Q+p) < 2 := (mul_lt_mul_of_pos_left h1 hn0).trans_le hJ
-    have h4 : (n:ℝ)*width Q < 2*2^p := by
-      rw [← h2, ← mul_assoc]; gcongr
-    have h5 : 2*2^p ≤ (n:ℝ)*(1/(2*G)) := by
-      rw [mul_one_div, le_div_iff₀ (by positivity)]; linarith
-    linarith [mul_le_mul_of_nonneg_left hQ2 hn0.le]
+    rw [← h2,hQJ,← mul_assoc]
+    gcongr
+    linarith
   have hQn : ((Q:ℝ)+1) ≤ 3*(1+log n) := by
     have h1 : (2:ℝ)^(d+J) ≤ n := by
       have h2 := (hj J le_rfl).2.1
@@ -180,20 +179,25 @@ theorem stopped_mean (hf : PosDens f g lam) {A₀ : ℝ} (hA₀ : 0 ≤ A₀) :
       by_cases hN : N ≤ Q
       · filter_upwards [hVa N hN] with X hX _ using hX
       · exact ae_of_all _ fun X h => (hN h).elim
-    filter_upwards [hVall, hf.reg n] with X hX hR B hB hL
+    filter_upwards [hVall, hf.reg n] with X hX hR allowed B hB hL P hsub hgap
     obtain ⟨v, hv, hk⟩ := pos_knots hf hR.mem hT' hn hB (hD0 X) hL
-    have hP (x) (hx : x ∈ posKnots B) := posKnots_mem hB hx
-    have hsep := grid_separated (P := posKnots B) hG (fun x hx => ⟨(hP x hx).1, by
-      obtain ⟨e, he, rfl⟩ := Finset.mem_image.mp hx
-      obtain ⟨i, -, hi⟩ := (hB.knots e (Finset.mem_filter.mp he).1).1
-      exact ⟨i, hi⟩⟩) hQ
+    have hP (x) (hx : x ∈ P) := posKnots_mem hB (hsub hx)
+    have key (x) (hx : x ∈ P) (y) (hy : y ∈ P) (he : cellOf Q x = cellOf Q y) (hlt : x < y) :
+        False := by
+      have h1 := cellOf_mem (N := Q) (hP x hx).1
+      have h2 := cellOf_mem (N := Q) (hP y hy).1
+      rw [he] at h1
+      have h3 : y-x ≤ width Q := by linarith [h1.1,h2.2,right_sub_left Q (cellOf Q y)]
+      exact hQ.not_ge ((hgap x hx y hy hlt).trans (mul_le_mul_of_nonneg_left h3 hn0.le))
+    have hsep := fun x hx y hy he => le_antisymm (le_of_not_gt (key y hy x hx (Eq.symm he)))
+      (le_of_not_gt (key x hx y hy he))
     have h1 := stop_count (g := g) (w := w) hP hsep
     have h2 : ∑ N ∈ Finset.range (Q+1),
-        (((posKnots B).image (cellOf N) ∩ coarseCells g w N).card:ℝ) ≤
+        ((P.image (cellOf N) ∩ coarseCells g w N).card:ℝ) ≤
         ∑ N ∈ Finset.range (Q+1), 2*V N X := by
       refine Finset.sum_le_sum fun N hN => ?_
       have h3 := visited_time (N := N) (p := p) hf hP hp.le (coarseCells g w N)
-      have h4 := hX N (hr N hN) v hv _ hk
+      have h4 := hX N (hr N hN) v hv (P.image (prim f)) (fun y hy => hk y (Finset.image_mono _ hsub hy))
       refine (Nat.cast_le.mpr h3).trans ?_
       push_cast
       linarith
@@ -201,6 +205,37 @@ theorem stopped_mean (hf : PosDens f g lam) {A₀ : ℝ} (hA₀ : 0 ≤ A₀) :
     refine (Nat.cast_le.mpr h1).trans ?_
     push_cast
     linarith
+
+/-- **Visited cells of variable size.** One variable V for all partitions on the grid whose scaled
+loss is at most D, where D has mean at most A₀ n^(1/3). -/
+theorem stopped_mean (hf : PosDens f g lam) {A₀ : ℝ} (hA₀ : 0 ≤ A₀) :
+    ∃ A n₀ : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ), 2 ≤ T → (n:ℝ) = T^3 → ∀ G : ℕ, 0 < G →
+    n₀*(G:ℝ) ≤ n → ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) →
+    Integrable D (iidLaw (densLaw f) n) → ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T →
+    ∀ w : ℝ, 1/G ≤ w → w ≤ 1 →
+    ∃ V : (Fin n → ℝ) → ℝ, Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
+      ∫ X, V X ∂iidLaw (densLaw f) n ≤ A*√(T/w) ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ B, PartitionOn (OnGrid G) B → (n:ℝ)*lossOf f X B ≤ D X →
+        (((posKnots B).image (stopCell g w)).card:ℝ) ≤ V X := by
+  obtain ⟨A,N,hA,hN,h⟩ := separated_mean hf hA₀
+  refine ⟨A,N,hA,fun n T hT hn G hg hnG D hm h0 hi he w hw hw1 => ?_⟩
+  have hg' : (1:ℝ) ≤ G := by exact_mod_cast hg
+  have hn' := (le_mul_of_one_le_right (by linarith : 0 ≤ N) hg').trans hnG
+  obtain ⟨V,hv,hv0,hve,hx⟩ := h n T hT hn hn' D hm h0 hi he w
+    (lt_of_lt_of_le (by positivity) hw) hw1
+  refine ⟨V,hv,hv0,hve,?_⟩
+  filter_upwards [hx] with X hX B hB hl
+  refine hX _ B hB hl _ (Finset.Subset.refl _) ?_
+  intro x hx y hy hxy
+  obtain ⟨e,he,rfl⟩ := Finset.mem_image.mp hx
+  obtain ⟨u,hu,rfl⟩ := Finset.mem_image.mp hy
+  obtain ⟨i,_,hi⟩ := (hB.knots e (Finset.mem_filter.mp he).1).1
+  obtain ⟨j,_,hj⟩ := (hB.knots u (Finset.mem_filter.mp hu).1).1
+  have hg0 : (0:ℝ) < G := by linarith
+  rw [hi,hj,div_lt_div_iff_of_pos_right hg0] at hxy
+  have hij : (i:ℝ)+1 ≤ j := by exact_mod_cast (Nat.cast_lt.mp hxy : i < j)
+  rw [hi,hj,← sub_div,← mul_div_assoc,le_div_iff₀ hg0]
+  exact hnG.trans (le_mul_of_one_le_right (Nat.cast_nonneg _) (by linarith))
 
 /-- **`VisitBound` for every density with f ≥ lam > 0 and f' in L².** -/
 theorem visitBound (hf : PosDens f g lam) : VisitBound f g := by

@@ -82,6 +82,10 @@ name = "GridFine"
 srcDir = "oracle/lean"
 
 [[lean_lib]]
+name = "GridMiddle"
+srcDir = "oracle/lean"
+
+[[lean_lib]]
 name = "GridH1"
 srcDir = "oracle/lean"
 
