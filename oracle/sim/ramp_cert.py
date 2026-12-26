@@ -23,26 +23,58 @@ def search(x, j, B, exhaustive):
     lo = [int(a*scale) for a,b in x]
     hi = [-int(-b*scale//1) for a,b in x]
     top = -int(-B[1]*scale//1)
-    seen = set()
-    for cell in range(32*n+16, 27*D+1):
-        s, offset, path = 0, 0, ()
+    def trace(cell):
+        # Keep the two failure directions distinct. A failure on each
+        # side of the allowed interval can hide a success in the middle.
+        s, offset = 0, 0
+        decisions = bytearray()
         for r in range(1,j+1):
-            v = cell-32*n*(s+r)  # D times the trial squared height
+            v = cell-32*n*(s+r)
             if v < 16:
                 break
             width = isqrt((4*(r-s)*scale)**2//v)
             y = top-offset-width
-            if y >= lo[j-r] and (y-hi[j-r+1]-scale//(64*D))*v <= scale:
+            if y < lo[j-r]:
+                decisions.append(0)
+            elif (y-hi[j-r+1]-scale//(64*D))*v > scale:
+                decisions.append(2)
+            else:
+                decisions.append(1)
+                offset += width
+                s = r
+        return decisions
+
+    # For a fixed prefix, y increases with cell and the upper threshold
+    # decreases. Equal endpoint traces certify every cell in between.
+    # Traverse left to right to preserve the deterministic tie order.
+    def blocks(left, right, first, last):
+        if first == last:
+            yield first
+        elif right == left+1:
+            yield first
+            yield last
+        else:
+            mid = (left+right)//2
+            yield from blocks(left, mid, first, trace(mid))
+            yield from blocks(mid+1, right, trace(mid+1), last)
+
+    seen = set()
+    left, right = 32*n+16, 27*D
+    for decisions in blocks(left, right, trace(left), trace(right)):
+        path, s = (), 0
+        for r, decision in enumerate(decisions, 1):
+            if decision == 1:
                 path += (r-s,)
                 if path not in seen:
                     seen.add(path)
                     yield path
-                offset += width
                 s = r
 
 
 def bounded_widths(p, c, length, scale, n):
     """Approximate widths for a potential optimal edge, using only integers."""
+    if len(p) == 1:
+        return [length]
     low, high = F(1,n*n), F(25)
     while True:
         z = (low+high)/2
