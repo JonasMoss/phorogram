@@ -55,15 +55,49 @@ for $p=0,\ldots,7$. It breaks ties by count and then by phase. Lean uses
 right-closed cells. Python uses left-closed cells. At each sample size the
 finite menu has only countably many edges, a null set under a density.
 
-The joint winner also wins within its own phase. Its regret against free
-hindsight is bounded samplewise by the sum of the eight nonnegative
-fixed-phase regrets. `Phases.regret_of_fixed` supplies phase zero and
-reduces the expected regret theorem to measurability of the selected loss
-and integrability and $o(\gamma_n)$ expected regret for the other seven
-fits. These hypotheses remain open. A shift $p/(8m)$ changes with the
-count, while the spline knots stay fixed. A single translation of the
-sample therefore does not reduce a shifted fit to the anchored theorem.
+[PhaseLaw](PhaseLaw.lean) proves that each fixed-phase loss and the
+jointly selected loss are measurable and integrable for all sufficiently
+large sample sizes. The joint winner also wins within its own phase, so
+its regret against free hindsight is bounded samplewise by the sum of
+the eight nonnegative fixed-phase regrets. `Phases.regret_of_shifted`
+supplies phase zero and leaves seven expected regret limits.
 
+### Direct comparison with phase zero
+
+[PhaseCompare](PhaseCompare.lean) gives a second route. For a component
+pilot $g$, write $e=g-f$ and let $P_G$ average over the cells of grid $G$.
+The component score equals loss plus a grid-independent term and
+
+$$
+D_g(G)=2\mathbb P_n(e-P_G e).
+$$
+
+The weights are positive and common to every grid. Some component thus
+ranks the joint winner $W$ at least as highly as the anchored winner $A$.
+For that component, $L_W-L_A\le D_g(A)-D_g(W)$. This comparison allows
+the pilot, weights and both winners to use the same observations.
+
+The **open estimate** `Phases.MenuBound` asks for a common integrable
+remainder $Y_n$ with $\mathbb E Y_n=o(\gamma_n)$ and, for each pilot,
+a possibly sample-dependent center $t_g$ such that simultaneously over
+the eight-phase menu
+
+$$
+|D_g(G)-t_g|\le (L_G-L_*^{\rm free})/2 + Y_n.
+$$
+
+This would give $L_W-L_*^{\rm free}\le 3(L_A-L_*^{\rm free})+4Y_n$.
+`Phases.eight_phase_of_menu` proves both regret and gain limits under
+this hypothesis, `LineH1`, `HalfSmooth` and the quarter-log moment.
+`Phases.regret_of_residual` only needs a one-sided estimate at $A,W$.
+The shift $p/(8m)$ changes with the count while spline knots stay fixed,
+so translating the whole sample once cannot remove it.
+
+[PhaseKernel](PhaseKernel.lean) bounds the diagonal contribution for
+any bin origin by $7h/(n\delta^2)$ before the factor of two in $D_g$.
+This is the same quantity `fac` used in `Anchored.diagonal_gap`.
+The centered off-diagonal fluctuations, deterministic approximation
+error and loss curvature still need shifted estimates.
 
 ### Anchored proof details
 

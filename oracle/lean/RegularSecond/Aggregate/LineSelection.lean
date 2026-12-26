@@ -45,7 +45,7 @@ theorem count_spec (Q : Score) (ha : 0 < slopeEnergy v) :
   rw [chooseCount, dite_eq_left hex]
   exact ⟨Nat.find_spec hex,fun _ h => Nat.find_min' hex h⟩
 
-private theorem count_meas (Q : Score) (ha : 0 < slopeEnergy v)
+theorem count_meas (Q : Score) (ha : 0 < slopeEnergy v)
     (hQ : ∀ᶠ n : ℕ in atTop, ∀ m, Measurable (Q n m)) :
     ∀ᶠ n : ℕ in atTop, Measurable (chooseCount Q (n := n)) := by
   classical
@@ -63,10 +63,10 @@ private theorem count_meas (Q : Score) (ha : 0 < slopeEnergy v)
       measurableSet_le (h m) (h j)
   · simp [Wins, hm]
 
-theorem score_meas (s : Finset ι) (K : Kernels ι)
+theorem shifted_score_meas (b : ℝ) (s : Finset ι) (K : Kernels ι)
     (hk : ∀ i ∈ s, Measurable (Function.uncurry (K i n))) (m : ℕ) :
-    Measurable (empiricalLine s K n m) := by
-  unfold empiricalLine mix
+    Measurable (fun X : Fin n → ℝ => ∑ i ∈ s, cvWeight (K i n) X *
+      ∫ x, (hist (1 / m) b X x - linePilot (K i n) X x) ^ 2) := by
   apply Finset.measurable_sum
   intro i hi
   have hu := hk i hi
@@ -85,11 +85,11 @@ theorem score_meas (s : Finset ι) (K : Kernels ι)
     unfold cvWeight
     dsimp only
     fun_prop
-  · have hcount : Measurable (Function.uncurry (count (n := n) (1 / m) 0)) :=
+  · have hcount : Measurable (Function.uncurry (count (n := n) (1 / m) b)) :=
       measurable_from_prod_countable_left fun j => measurable_count _ _ _ j
-    have hhist : Measurable (fun z : (Fin n → ℝ) × ℝ => hist (1 / m) 0 z.1 z.2) :=
+    have hhist : Measurable (fun z : (Fin n → ℝ) × ℝ => hist (1 / m) b z.1 z.2) :=
       ((measurable_of_countable (Nat.cast : ℕ → ℝ)).comp (hcount.comp
-        (measurable_fst.prodMk ((measurable_bin (1 / m) 0).comp measurable_snd)))).div_const _
+        (measurable_fst.prodMk ((measurable_bin (1 / m) b).comp measurable_snd)))).div_const _
     exact (((hhist.sub hg).pow_const 2).stronglyMeasurable.integral_prod_right'
       (ν := volume)).measurable
 
@@ -115,7 +115,7 @@ theorem selection (D : LineSpline.Dens U f v C) (P : Pair Ω U) (hn : s.Nonempty
   constructor
   · have hm : ∀ᶠ n : ℕ in atTop, ∀ m, Measurable (empiricalLine s J n m) := by
       filter_upwards [eventually_gt_atTop 0] with n h1
-      apply score_meas
+      apply shifted_score_meas 0
       intro i hi
       obtain ⟨c,hc,h⟩ := hJ i hi
       exact (h n h1).meas P.dom (by unfold gap4; positivity)

@@ -13,18 +13,22 @@ namespace OracleCount.RegularSecond.LineSpline
 
 variable {U : Set ℝ} {f v e u g : ℝ → ℝ} {k : ℝ → ℝ → ℝ} {C δ h x y : ℝ} {j : ℤ} {n : ℕ} {X : Fin n → ℝ}
 
-theorem hist_pair (hh : 0 < h) (X : Fin n → ℝ) (he : MemLp e 2 volume) :
-    ∫ x, hist h 0 X x * e x = (∑ i, avg e h 0 (X i)) / n := by
-  have hi : Integrable fun x => hist h 0 X x * e x := (memLp_hist hh X).integrable_mul he
-  have h1 := hasSum_cells (a := 0) hh hi
-  have h2 := hasSum_count h 0 X fun j => mass e h 0 j / (n * h)
-  refine (h1.unique ?_).trans (b := ∑ i, mass e h 0 (bin h 0 (X i)) / (n * h)) ?_
+theorem hist_pair_at (b : ℝ) (hh : 0 < h) (X : Fin n → ℝ) (he : MemLp e 2 volume) :
+    ∫ x, hist h b X x * e x = (∑ i, avg e h b (X i)) / n := by
+  have hi : Integrable fun x => hist h b X x * e x := (memLp_hist hh X).integrable_mul he
+  have h1 := hasSum_cells (a := b) hh hi
+  have h2 := hasSum_count h b X fun j => mass e h b j / (n * h)
+  refine (h1.unique ?_).trans (b := ∑ i, mass e h b (bin h b (X i)) / (n * h)) ?_
   · convert h2 using 1
     ext j
     simp only [hist]
-    rw [setIntegral_step hh fun j x => count h 0 X j / (n * h) * e x, integral_const_mul, mass]; ring
+    rw [setIntegral_step hh fun j x => count h b X j / (n * h) * e x, integral_const_mul, mass]; ring
   · rw [Finset.sum_div]
     exact Finset.sum_congr rfl fun i _ => by rw [avg, div_div, mul_comm]
+
+theorem hist_pair (hh : 0 < h) (X : Fin n → ℝ) (he : MemLp e 2 volume) :
+    ∫ x, hist h 0 X x * e x = (∑ i, avg e h 0 (X i)) / n :=
+  hist_pair_at 0 hh X he
 
 /-- $\rho$ for an error function e. -/
 def rho (f : ℝ → ℝ) (h : ℝ) (e : ℝ → ℝ) (X : Fin n → ℝ) : ℝ :=

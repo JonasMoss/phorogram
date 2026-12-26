@@ -26,8 +26,8 @@ half-line and the line with `shifts=False` in exact real arithmetic.
 The [proof guide](../../../../lean/RegularSecond/Aggregate/README.md)
 also covers continuous hindsight for that same anchored rule under
 an additional quarter-log moment. For `shifts=True`, Lean verifies the
-selection rule and a reduction to fixed-phase bounds. The seven nonzero
-phase bounds and measurability of the selected loss remain open.
+selection rule and integrability of the selected loss. The expected gain
+theorem still depends on a bound on how the pilot errors vary across grids.
 Numerical verification is tracked in [issue #17](https://github.com/JonasMoss/phorogram/issues/17).
 
 The infinite Gram recurrence has decaying root √3−2. Eliminating exterior
