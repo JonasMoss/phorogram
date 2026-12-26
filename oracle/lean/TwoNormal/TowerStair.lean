@@ -21,42 +21,42 @@ open CantorBins
 variable {M m : ℕ} {τ x y : ℝ} {C : Finset ℕ}
 
 /-- The step in the cell `m`. -/
-def foot (M : ℕ) (τ : ℝ) (m : ℕ) (x : ℝ) : ℝ := rise ((x * M - m) / τ)
+def riser (M : ℕ) (τ : ℝ) (m : ℕ) (x : ℝ) : ℝ := rise ((x * M - m) / τ)
 
-theorem foot_zero (hτ : 0 < τ) (h : x * M ≤ m) : foot M τ m x = 0 :=
+theorem riser_zero (hτ : 0 < τ) (h : x * M ≤ m) : riser M τ m x = 0 :=
   rise_zero (div_nonpos_of_nonpos_of_nonneg (by linarith) hτ.le)
 
-theorem foot_one (hτ : 0 < τ) (h : m + τ ≤ x * M) : foot M τ m x = 1 :=
+theorem riser_one (hτ : 0 < τ) (h : m + τ ≤ x * M) : riser M τ m x = 1 :=
   rise_one ((one_le_div hτ).2 (by linarith))
 
-theorem foot_nonneg : 0 ≤ foot M τ m x := rise_nonneg _
+theorem riser_nonneg : 0 ≤ riser M τ m x := rise_nonneg _
 
-theorem foot_le : foot M τ m x ≤ 1 := rise_le _
+theorem riser_le : riser M τ m x ≤ 1 := rise_le _
 
-theorem foot_mono (hτ : 0 < τ) (h : x ≤ y) : foot M τ m x ≤ foot M τ m y :=
+theorem riser_mono (hτ : 0 < τ) (h : x ≤ y) : riser M τ m x ≤ riser M τ m y :=
   rise_mono (by gcongr)
 
-theorem foot_smooth : ContDiff ℝ ∞ (foot M τ m) :=
+theorem riser_smooth : ContDiff ℝ ∞ (riser M τ m) :=
   rise_smooth.comp (((contDiff_id.mul contDiff_const).sub contDiff_const).div_const _)
 
 theorem foot_deriv (x : ℝ) :
-    HasDerivAt (foot M τ m) (hump ((x * M - m) / τ) / humpMass * (M / τ)) x := by
+    HasDerivAt (riser M τ m) (hump ((x * M - m) / τ) / humpMass * (M / τ)) x := by
   have h := (((hasDerivAt_id x).mul_const (M : ℝ)).sub_const (m : ℝ)).div_const τ
   rw [one_mul] at h
   exact HasDerivAt.comp x (rise_deriv _) h
 
 /-- The staircase. -/
-def stair (M : ℕ) (τ : ℝ) (C : Finset ℕ) (x : ℝ) : ℝ := (∑ m ∈ C, foot M τ m x) / M
+def stair (M : ℕ) (τ : ℝ) (C : Finset ℕ) (x : ℝ) : ℝ := (∑ m ∈ C, riser M τ m x) / M
 
 theorem stair_smooth : ContDiff ℝ ∞ (stair M τ C) :=
-  (ContDiff.sum fun _ _ => foot_smooth).div_const _
+  (ContDiff.sum fun _ _ => riser_smooth).div_const _
 
 theorem stair_nonneg : 0 ≤ stair M τ C x :=
-  div_nonneg (Finset.sum_nonneg fun _ _ => foot_nonneg) (Nat.cast_nonneg _)
+  div_nonneg (Finset.sum_nonneg fun _ _ => riser_nonneg) (Nat.cast_nonneg _)
 
 theorem stair_le (hM : 0 < M) (hC : C ⊆ Finset.range M) : stair M τ C x ≤ 1 := by
   rw [stair, div_le_one (by exact_mod_cast hM)]
-  refine (Finset.sum_le_card_nsmul _ _ 1 fun _ _ => foot_le).trans ?_
+  refine (Finset.sum_le_card_nsmul _ _ 1 fun _ _ => riser_le).trans ?_
   rw [nsmul_eq_mul, mul_one]
   exact_mod_cast (Finset.card_le_card hC).trans_eq (Finset.card_range M)
 
@@ -68,12 +68,12 @@ theorem stair_same (hτ : 0 < τ) (hτ1 : τ ≤ 1) (h : ∀ m ∈ C,
   congr 1
   refine Finset.sum_congr rfl fun m hm => ?_
   rcases h m hm with ⟨h1, h2⟩ | ⟨h1, h2⟩
-  · rw [foot_one hτ (by linarith), foot_one hτ (by linarith)]
-  · rw [foot_zero hτ h1, foot_zero hτ h2]
+  · rw [riser_one hτ (by linarith), riser_one hτ (by linarith)]
+  · rw [riser_zero hτ h1, riser_zero hτ h2]
 
 /-- In the cell `m ∈ C` only one step moves. -/
 theorem stair_cell (hM : 0 < M) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hm : m ∈ C) (hx : (m : ℝ) ≤ x * M)
-    (hx' : x * M ≤ m + 1) : stair M τ C x = stair M τ C (m / M) + foot M τ m x / M := by
+    (hx' : x * M ≤ m + 1) : stair M τ C x = stair M τ C (m / M) + riser M τ m x / M := by
   classical
   have hM' : (0 : ℝ) < M := by exact_mod_cast hM
   have e : (m : ℝ) / M * M = m := by field_simp
@@ -84,33 +84,33 @@ theorem stair_cell (hM : 0 < M) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hm : m ∈ C) 
       exact .inl ⟨this.trans hx, this⟩
     · have : (m : ℝ) + 1 ≤ m' := by exact_mod_cast h
       exact .inr ⟨hx'.trans this, by linarith⟩
-  have h2 (z : ℝ) : stair M τ C z = stair M τ (C.erase m) z + foot M τ m z / M := by
+  have h2 (z : ℝ) : stair M τ C z = stair M τ (C.erase m) z + riser M τ m z / M := by
     rw [stair, stair, ← Finset.sum_erase_add _ _ hm, add_div]
-  rw [h2, h2 (m / M), h1, foot_zero (m := m) hτ e.le]; ring
+  rw [h2, h2 (m / M), h1, riser_zero (m := m) hτ e.le]; ring
 
 /-- The staircase with all steps is close to `x`. -/
 theorem full_near (hτ : 0 < τ) (hτ1 : τ ≤ 1) (h0 : 0 ≤ x) (h1 : x ≤ 1) :
-    |∑ m ∈ Finset.range M, foot M τ m x - x * M| ≤ 1 := by
+    |∑ m ∈ Finset.range M, riser M τ m x - x * M| ≤ 1 := by
   set k := ⌊x * M⌋₊ with hk
   have k1 : (k : ℝ) ≤ x * M := Nat.floor_le (by positivity)
   have k2 : x * M < k + 1 := Nat.lt_floor_add_one _
   have k3 : k ≤ M := by
     have : (k : ℝ) ≤ M := k1.trans (mul_le_of_le_one_left (Nat.cast_nonneg _) h1)
     exact_mod_cast this
-  have a1 : (k : ℝ) ≤ ∑ m ∈ Finset.range M, foot M τ m x := by
-    calc (k : ℝ) = ∑ m ∈ Finset.range k, foot M τ m x := by
-          refine ((Finset.sum_congr rfl fun m hm => foot_one hτ ?_).trans (by simp)).symm
+  have a1 : (k : ℝ) ≤ ∑ m ∈ Finset.range M, riser M τ m x := by
+    calc (k : ℝ) = ∑ m ∈ Finset.range k, riser M τ m x := by
+          refine ((Finset.sum_congr rfl fun m hm => riser_one hτ ?_).trans (by simp)).symm
           have : (m : ℝ) + 1 ≤ k := by exact_mod_cast Finset.mem_range.1 hm
           linarith
       _ ≤ _ := Finset.sum_le_sum_of_subset_of_nonneg (Finset.range_mono k3)
-          fun _ _ _ => foot_nonneg
-  have a2 : ∑ m ∈ Finset.range M, foot M τ m x ≤ k + 1 := by
+          fun _ _ _ => riser_nonneg
+  have a2 : ∑ m ∈ Finset.range M, riser M τ m x ≤ k + 1 := by
     calc _ ≤ ∑ m ∈ Finset.range M, if m < k + 1 then (1 : ℝ) else 0 := by
           refine Finset.sum_le_sum fun m _ => ?_
           split_ifs with h
-          · exact foot_le
+          · exact riser_le
           · have : (k : ℝ) + 1 ≤ m := by exact_mod_cast not_lt.1 h
-            exact (foot_zero hτ (by linarith)).le
+            exact (riser_zero hτ (by linarith)).le
       _ = ((Finset.range M).filter fun m => m < k + 1).card := by rw [Finset.sum_boole]
       _ ≤ ((Finset.range (k + 1)).card : ℕ) := by
           exact_mod_cast Finset.card_le_card fun m hm => Finset.mem_range.2 (Finset.mem_filter.1 hm).2
@@ -126,23 +126,23 @@ theorem stair_tilt (hM : 0 < M) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hC : C ⊆ Fin
   have a1 := abs_le.1 (full_near (M := M) hτ hτ1 h0 (hxy.trans h1))
   have a2 := abs_le.1 (full_near (M := M) hτ hτ1 (h0.trans hxy) h1)
   set D := Finset.range M \ C
-  have e (z : ℝ) : ∑ m ∈ C, foot M τ m z =
-      ∑ m ∈ Finset.range M, foot M τ m z - ∑ m ∈ D, foot M τ m z := by
+  have e (z : ℝ) : ∑ m ∈ C, riser M τ m z =
+      ∑ m ∈ Finset.range M, riser M τ m z - ∑ m ∈ D, riser M τ m z := by
     rw [← Finset.sum_sdiff hC]; ring
-  have b1 : ∑ m ∈ D, foot M τ m x ≤ ∑ m ∈ D, foot M τ m y :=
-    Finset.sum_le_sum fun m _ => foot_mono hτ hxy
-  have b2 : ∑ m ∈ D, (foot M τ m y - foot M τ m x) ≤ 2 := by
+  have b1 : ∑ m ∈ D, riser M τ m x ≤ ∑ m ∈ D, riser M τ m y :=
+    Finset.sum_le_sum fun m _ => riser_mono hτ hxy
+  have b2 : ∑ m ∈ D, (riser M τ m y - riser M τ m x) ≤ 2 := by
     calc _ ≤ ∑ m ∈ D, if m ∈ ({⌊x * M⌋₊, ⌊y * M⌋₊} : Finset ℕ) then (1 : ℝ) else 0 := by
           refine Finset.sum_le_sum fun m hm => ?_
           obtain ⟨m1, m2⟩ := Finset.mem_sdiff.1 hm
           split_ifs with h2
-          · linarith [foot_le (M := M) (τ := τ) (m := m) (x := y),
-              foot_nonneg (M := M) (τ := τ) (m := m) (x := x)]
+          · linarith [riser_le (M := M) (τ := τ) (m := m) (x := y),
+              riser_nonneg (M := M) (τ := τ) (m := m) (x := x)]
           · by_cases c1 : y * M ≤ m
-            · rw [foot_zero hτ c1]; linarith [foot_nonneg (M := M) (τ := τ) (m := m) (x := x)]
+            · rw [riser_zero hτ c1]; linarith [riser_nonneg (M := M) (τ := τ) (m := m) (x := x)]
             by_cases c2 : (m : ℝ) + 1 ≤ x * M
-            · rw [foot_one hτ (by linarith : (m : ℝ) + τ ≤ x * M)]
-              linarith [foot_le (M := M) (τ := τ) (m := m) (x := y)]
+            · rw [riser_one hτ (by linarith : (m : ℝ) + τ ≤ x * M)]
+              linarith [riser_le (M := M) (τ := τ) (m := m) (x := y)]
             refine absurd ?_ h2
             rw [Finset.mem_insert, Finset.mem_singleton]
             have hxM : 0 ≤ x * M := by positivity
@@ -160,8 +160,8 @@ theorem stair_tilt (hM : 0 < M) (hτ : 0 < τ) (hτ1 : τ ≤ 1) (hC : C ⊆ Fin
           exact_mod_cast Finset.card_le_card fun m hm => (Finset.mem_filter.1 hm).2
       _ ≤ 2 := by exact_mod_cast Finset.card_le_two
   rw [Finset.sum_sub_distrib] at b2
-  have e2 : stair M τ C y - stair M τ C x - (y - x) = ((∑ m ∈ C, foot M τ m y) -
-      (∑ m ∈ C, foot M τ m x) - (y * M - x * M)) / M := by unfold stair; field_simp
+  have e2 : stair M τ C y - stair M τ C x - (y - x) = ((∑ m ∈ C, riser M τ m y) -
+      (∑ m ∈ C, riser M τ m x) - (y * M - x * M)) / M := by unfold stair; field_simp
   rw [e2, abs_div, abs_of_pos hM', e, e]
   gcongr
   rw [abs_le]

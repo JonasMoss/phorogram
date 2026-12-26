@@ -5,10 +5,12 @@ public import TwoNormal.TowerMain
 public import TwoNormal.BumpMain
 public import TwoNormal.CountMain
 public import TwoNormal.FewEnd
+public import TwoNormal.LawMain
 public import TwoNormal.LinesMain
 public import TwoNormal.NearLaw
 public import TwoNormal.OuterMain
 public import TwoNormal.PlainCount
+public import TwoNormal.TieMain
 import Mathlib.Tactic
 
 /-!
@@ -40,9 +42,8 @@ theorem twoVariances_of_parts (hB : Bumped) (hNL : NearLaw) (hPC : PlainCount) (
     (secondStage hO hF (flatCount hF hL hD hT hC hB) hLL hNL hB) hTo
 
 /-- **The theorem from the parts that are still open.** -/
-theorem twoVariances_of_rest (hD : Decision) (hP : PinMoments) (hT : NoTie) (hLL : LawLimit) :
-    TwoVariances :=
+theorem twoVariances_of_rest (hD : Decision) (hP : PinMoments) : TwoVariances :=
   twoVariances_of_parts bumped_all nearLaw plainCount outerCount Few.flatFew Lines.flatLines hD
-    lineCount hP hT hLL tower
+    lineCount hP Ties.noTie lawLimit tower
 
 end TwoNormal

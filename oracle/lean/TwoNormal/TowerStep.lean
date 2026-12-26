@@ -177,7 +177,7 @@ theorem Mild.steps_short (h : Mild U) (hV : Mild fun x => U x + steps U M τ δ 
     have e : ((m : ℝ) + 1) / M * M = m + 1 := by field_simp
     have h3 := stair_cell (C := cells U M) (x := (m + 1) / M) hM hτ hτ1 hm (by rw [e]; linarith)
       e.le
-    rw [foot_one hτ (by rw [e]; linarith)] at h3
+    rw [riser_one hτ (by rw [e]; linarith)] at h3
     have h4 := hc _ (sub l1)
     have h5 := hc _ (sub r1)
     rw [h2 l1] at h4

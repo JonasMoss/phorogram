@@ -57,17 +57,17 @@ theorem Mild.curved_const (hV : Mild V) (h0 : 0 ≤ a) (h1 : b ≤ 1) (h : Curve
 
 /-- Half of a smooth step is curved. -/
 theorem Mild.curved_foot (hV : Mild V) (hM : 0 < M) (hτ : 0 < τ) (h0 : 0 ≤ a) (h1 : b ≤ 1)
-    {B : ℝ} (hB : 0 < B) (hc : ∀ x ∈ Ioo a b, V x = c + B * foot M τ m x)
+    {B : ℝ} (hB : 0 < B) (hc : ∀ x ∈ Ioo a b, V x = c + B * riser M τ m x)
     (hI : (∀ x ∈ Ioo a b, (x * M - m) / τ ∈ Ioo (0 : ℝ) (1 / 2)) ∨
       ∀ x ∈ Ioo a b, (x * M - m) / τ ∈ Ioo (1 / 2 : ℝ) 1) : Curved (dens V) a b := by
   have hM' : (0 : ℝ) < M := by exact_mod_cast hM
-  have e : EqOn (fun x => c + B * foot M τ m x) V (Ioo a b) := fun x hx => (hc x hx).symm
+  have e : EqOn (fun x => c + B * riser M τ m x) V (Ioo a b) := fun x hx => (hc x hx).symm
   let L : ℝ →ᵃ[ℝ] ℝ := AffineMap.lineMap (-(m : ℝ) / τ) (-(m : ℝ) / τ + M / τ)
   have hL (x : ℝ) : L x = (x * M - m) / τ := by
     simp only [L, AffineMap.lineMap_apply, vsub_eq_sub, vadd_eq_add, smul_eq_mul]; ring
-  have hf : foot M τ m = rise ∘ L := funext fun x => by simp [foot, hL]
+  have hf : riser M τ m = rise ∘ L := funext fun x => by simp [riser, hL]
   refine hV.curved h0 h1 (fun x hx => ?_) (hI.imp (fun hI => ?_) fun hI => ?_)
-  · have h2 : V =ᶠ[𝓝 x] fun x => c + B * foot M τ m x := by
+  · have h2 : V =ᶠ[𝓝 x] fun x => c + B * riser M τ m x := by
       filter_upwards [isOpen_Ioo.mem_nhds hx] with y hy using hc y hy
     rw [h2.deriv_eq, deriv_const_add, deriv_const_mul _ (foot_deriv x).differentiableAt,
       (foot_deriv x).deriv]
@@ -78,12 +78,12 @@ theorem Mild.curved_foot (hV : Mild V) (hM : 0 < M) (hτ : 0 < τ) (h0 : 0 ≤ a
     have := hump_pos h3
     have := humpMass_pos
     positivity
-  · have h2 : ConvexOn ℝ (Ioo a b) (foot M τ m) := by
+  · have h2 : ConvexOn ℝ (Ioo a b) (riser M τ m) := by
       rw [hf]
       exact (rise_convex.comp_affineMap L).subset (fun x hx => by
         rw [mem_preimage, hL]; exact hI x hx) (convex_Ioo _ _)
     exact ((convexOn_const c h2.1).add (h2.smul hB.le)).congr e
-  · have h2 : ConcaveOn ℝ (Ioo a b) (foot M τ m) := by
+  · have h2 : ConcaveOn ℝ (Ioo a b) (riser M τ m) := by
       rw [hf]
       exact (rise_concave.comp_affineMap L).subset (fun x hx => by
         rw [mem_preimage, hL]; exact hI x hx) (convex_Ioo _ _)
@@ -139,7 +139,7 @@ theorem Mild.steps_shape (h : Mild U) (hs : Shape (dens U))
   · -- a cell with a step
     obtain ⟨-, d, hd⟩ := mem_cells.1 hm
     set c := d + δ * (stair M τ (cells U M) (m / M) - ∫ t in (0 : ℝ)..1, stair M τ (cells U M) t)
-    have hc : ∀ x ∈ Ioo a b, U x + steps U M τ δ x = c + δ / M * foot M τ m x := by
+    have hc : ∀ x ∈ Ioo a b, U x + steps U M τ δ x = c + δ / M * riser M τ m x := by
       intro x hx'
       have h3 := hx hx'
       rw [hd x ⟨a1.trans_lt hx'.1, hx'.2.trans_le b1⟩, steps, stair_cell hM hτ hτ1 hm
@@ -155,7 +155,7 @@ theorem Mild.steps_shape (h : Mild U) (hs : Shape (dens U))
     rcases side (k := m) m3.le (.inr (.inl rfl)) with k1 | k1
     · rcases side (k := m) m3.le (.inr (.inr rfl)) with k2 | k2
       · refine .inl ⟨c + δ / M, fun x hx' => ?_⟩
-        rw [hc x hx', foot_one hτ ((div_le_iff₀ hM').1 (k2.trans hx'.1.le)), mul_one]
+        rw [hc x hx', riser_one hτ ((div_le_iff₀ hM').1 (k2.trans hx'.1.le)), mul_one]
       · refine .inr (hV.curved_foot hM hτ h0 h1 hB hc (.inr fun x hx' => ⟨lin3.2 ?_, lin2.2 ?_⟩))
         · rw [one_div_mul_eq_div]; exact k1.trans_lt hx'.1
         · rw [one_mul]; exact hx'.2.trans_le k2
