@@ -151,4 +151,52 @@ theorem capped_cells_sparse (hf : PosDens f g lam)
   linarith only [h,mul_le_mul_of_nonneg_left large hη.le,
     mul_nonneg (mul_nonneg (show 0 ≤ M+1 by positivity) hU) hR]
 
+/-- For the actual rate n/G with G ≤ n² the threshold can use log n.
+No H-dependent expression remains on the lower-bound side. -/
+theorem capped_cells_log (hf : PosDens f g lam)
+    (cap : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ M)
+    (hc : OracleCount.Calm g a A B O) (ha : a ≠ 0) (hA : 0 ≤ A) (hB : B < 1)
+    (hk : 0 ≤ K) (hc₀ : 0 ≤ c) (D : ℝ) (hη : 0 < η) :
+    ∃ C : ℝ, 64 ≤ C ∧ ∀ {n G N : ℕ} {X : Fin n → ℝ} {P : Bins}
+      {T H : ℝ} {S : Finset ℕ}, GridFit f X G P → 0 < G → G ≤ n^2 →
+      C ≤ T → (n:ℝ) = T^3 → (2:ℝ)^N ≤ T →
+      C*(1+log n) ≤ H → n*lossOf f X P ≤ D*T →
+      (∀ i ∈ S, CappedSite X P G A B O c T ((n:ℝ)/G) K H i) →
+      ((S.image fun i : ℕ => cellOf N (prim f ((i:ℝ)/G))).card:ℝ) ≤ η*T := by
+  obtain ⟨C,hC,key⟩ := capped_cells_sparse hf cap hc ha hA hB hk hc₀ D hη
+  let L := max C K
+  have cl : C ≤ L := le_max_left _ _
+  refine ⟨L,hC.trans cl,?_⟩
+  intro n G N X P T H S fit hg upper ht hn depth large cheap sites
+  have hp : 0 < C := by linarith
+  have lp := hp.trans_le cl
+  have t1 : 1 ≤ T := by linarith
+  have tp := lp.trans_le ht
+  have np : 0 < (n:ℝ) := by rw [hn]; positivity
+  have nl := log_natCast_nonneg n
+  have lh : L ≤ H := (le_mul_of_one_le_right lp.le (by linarith only [nl])).trans large
+  have hH := lp.trans_le lh
+  let ν := (n:ℝ)/G
+  have hv : 0 < ν := by unfold ν; positivity
+  refine key fit hg (cl.trans ht) hn depth hv ?_ cheap sites
+  have tn : T ≤ (n:ℝ) := by
+    rw [hn]
+    simpa using pow_le_pow_right₀ t1 (by decide : 1 ≤ 3)
+  have bound : K*T/H/ν ≤ (n:ℝ)^2 := by
+    calc
+      _ ≤ H*(n:ℝ)/H/ν := by
+        have kh : K ≤ H := (le_max_right _ _).trans lh
+        gcongr
+      _ = (G:ℝ) := by unfold ν; field_simp
+      _ ≤ _ := by exact_mod_cast upper
+  let R := ⌊√(K*T/H/ν)⌋₊
+  have rn : (R:ℝ) ≤ n := (Nat.floor_le (by positivity)).trans ((sqrt_le_iff).mpr ⟨np.le,bound⟩)
+  have hlog : log R ≤ log n := by
+    rcases Nat.eq_zero_or_pos R with e|e
+    · simpa [e] using nl
+    exact log_le_log (by positivity) rn
+  change C*(1+log R) ≤ H
+  exact (mul_le_mul cl (add_le_add le_rfl hlog)
+    (by have := log_natCast_nonneg R; positivity) lp.le).trans large
+
 end OracleCount.GridH1
