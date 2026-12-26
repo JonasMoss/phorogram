@@ -5,6 +5,8 @@
 **Not proved:** the differentiability lemma, the limit of $m_f/(n^{4/15}G^{1/5})$, and ratio one on the whole range $n^{1/3}\ll G\ll n^{3/4}$ or for every pilot with (S). The power in Theorem 1 and the $c_0$ are not computed.
 **Simulated:** section 6. The numbers support differentiability.
 
+**For kernel pilots see now [ratio-one-general.md](ratio-one-general.md)**, with explicit exponents. Theorem 1 here is still the only result with equal cuts and for general pilots.
+
 GL = [grid-law.md](grid-law.md), GG = [grid-general.md](grid-general.md), GP = [grid-pilots.md](grid-pilots.md), FG = [fine-grid-counts.md](fine-grid-counts.md).
 
 **Setting.** $T=n^{1/3}$, $\lambda=G/T$, $w=\lambda^{-2/5}$, $J=Tw^{-1/2}=n^{4/15}G^{1/5}$. $K_q$ is the set of interior knots of a minimizer of $\int(H-q)^2$ over histograms with knots on the grid $\{i/G\}$ and empirical bin masses. $m_q$ is its number of occupied bins, $q=f$ for the oracle and $q=g$ for the pilot, $e=g-f$. For a set $K$ of knots let $\mathcal L_q(K)=n\int(H_K-q)^2$.
