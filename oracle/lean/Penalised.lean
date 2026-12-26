@@ -82,6 +82,8 @@ public import Penalised.FastScanTail
 public import Penalised.FastScanSum
 public import Penalised.FastScanTrim
 public import Penalised.FastScanCore
+public import Penalised.FastScanPassage
+public import Penalised.FastScanMesh
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer

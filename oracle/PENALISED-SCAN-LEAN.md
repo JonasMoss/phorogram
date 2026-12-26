@@ -79,6 +79,12 @@ and the rare scan limit with a fixed deterministic offset.
   It remains to identify the conditional law at the minimum and transfer
   the candidate calculation through selection.
 
+* [FastScanPassage](lean/Penalised/FastScanPassage.lean) and
+  [FastScanMesh](lean/Penalised/FastScanMesh.lean) verify the
+  [first-passage convolution and the mesh density identity](notes/scan-squares.md#minimum-decomposition-on-a-fixed-mesh)
+  for the proposed minimum disintegration. The radial path law still
+  needs to be matched to these densities.
+
 ## Resampling and empirical costs
 
 * [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves
