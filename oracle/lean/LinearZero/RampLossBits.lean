@@ -289,4 +289,114 @@ theorem rational_loss (hn : 0 < n) (hD : 0 < D) (hp : IsPartition X (P.map (deco
   obtain ⟨m₁,m₂⟩ := eval_bits hn hD hv
   exact ⟨(Cost.rat_real _).trans he, (Nat.size_le_size h₁).trans m₁, (Nat.size_le_size h₂).trans m₂⟩
 
+/-! ## Common denominators for observations and grid points -/
+
+/-- Observations are integral in units of `1 / E`. -/
+def Aligned (X : Fin n → ℝ) (E : ℕ) : Prop :=
+  ∀ i, ∃ z : ℤ, X i * E = z
+
+theorem aligned_of_rat_grid {Y : Fin n → ℚ} (h : ∀ i, ∃ z : ℤ, Y i * E = z) :
+    Aligned (fun i => (Y i:ℝ)) E := by
+  intro i
+  obtain ⟨z,hz⟩ := h i
+  refine ⟨z, ?_⟩
+  have H := congrArg (fun q : ℚ => (q:ℝ)) hz
+  simpa using H
+
+theorem aligned_of_dvd {Y : Fin n → ℚ} (h : ∀ i, (Y i).den ∣ E) :
+    Aligned (fun i => (Y i:ℝ)) E := by
+  apply aligned_of_rat_grid
+  intro i
+  obtain ⟨k,hk⟩ := h i
+  refine ⟨(Y i).num * k, ?_⟩
+  rw [hk, Nat.cast_mul, ← mul_assoc]
+  conv_lhs => lhs; lhs; rw [← Rat.num_div_den (Y i)]
+  rw [div_mul_cancel₀ _ (by positivity)]
+  push_cast
+  rfl
+
+/-- A convenient choice for arbitrary rational data. The product costs at
+most the sum of the individual denominator lengths, plus a spare bit. -/
+theorem product_grid (Y : Fin n → ℚ) :
+    let E := ∏ i, (Y i).den
+    0 < E ∧ Aligned (fun i => (Y i:ℝ)) E ∧ E ≤ 2 ^ ∑ i, (Y i).den.size := by
+  intro E
+  refine ⟨Finset.prod_pos (fun _ _ => Rat.den_pos _),
+    aligned_of_dvd (fun i => Finset.dvd_prod_of_mem _ (Finset.mem_univ i)), ?_⟩
+  rw [← Finset.prod_pow_eq_pow_sum]
+  exact Finset.prod_le_prod fun i _ => (Nat.size_le.mp le_rfl).le
+
+/-- Any `OnGrid` output can be encoded using the product denominator,
+including clipped cuts that coincide with observations. -/
+theorem encode_grid {K : List Knot} (hD : 0 < D) (hE : 0 < E)
+    (hx : Aligned X E) (hp : IsPartition X K) (hg : Approx.OnGrid X D K) :
+    ∃ P : List Tick, P.map (decode (D * E)) = K := by
+  let pack (p : Knot) : Tick := (⌊p.1*(D*E:ℕ)⌋₊,p.2)
+  refine ⟨K.map pack, ?_⟩
+  rw [List.map_map]
+  refine List.map_congr_left (g := id) ?_ |>.trans (List.map_id _)
+  intro p h
+  have e : ∃ z : ℤ, p.1 * (D*E:ℕ) = z := by
+    rcases hg p h with ⟨i,hi⟩|⟨k,_,hk⟩
+    · obtain ⟨z,hz⟩ := hx i
+      refine ⟨z*D, ?_⟩
+      rw [← hi, mul_comm D E, Nat.cast_mul, ← mul_assoc, hz]
+      push_cast
+      rfl
+    · refine ⟨k*E, ?_⟩
+      rw [hk, Nat.cast_mul, ← mul_assoc, div_mul_cancel₀ _ (by positivity)]
+      push_cast
+      rfl
+  obtain ⟨z,hz⟩ := e
+  have hz₀ : 0 ≤ z := by
+    have : (0:ℝ) ≤ z := hz ▸ mul_nonneg (hp.mem_Icc _ h).1 (Nat.cast_nonneg _)
+    exact_mod_cast this
+  have he : p.1 * (D*E:ℕ) = (z.toNat:ℝ) := by
+    rw [hz]
+    exact_mod_cast (Int.toNat_of_nonneg hz₀).symm
+  refine Prod.ext ?_ rfl
+  change (⌊p.1*(D*E:ℕ)⌋₊:ℝ) / (D*E:ℕ) = p.1
+  rw [he, Nat.floor_natCast, div_eq_iff (by positivity), he]
+
+/-- Grid magnitude bits for precision `b` and any input denominator `≤ 2^B`. -/
+theorem denominator_bits (n b : ℕ) (he : E ≤ 2^B) :
+    (Approx.denominator n b * E).size ≤ 12 + Nat.log 2 n + b + B := by
+  have h := Nat.size_le_size (Nat.mul_le_mul_left (Approx.denominator n b) he)
+  unfold Approx.denominator at *
+  rw [← pow_add, Nat.size_pow] at h
+  omega
+
+/-- Size for one component of a loss on a rounded path. -/
+def outputBits (n b B : ℕ) :=
+  (3 + n.size * 2 + (12 + Nat.log 2 n + b + B) * 2) * n + 1
+
+theorem budget_le (n b : ℕ) (he : E ≤ 2^B) :
+    budget n (Approx.denominator n b * E) + 1 ≤ outputBits n b B := by
+  unfold budget outputBits
+  have := denominator_bits n b he
+  gcongr
+
+
+/-- A witness at precision `b` for any prescribed optimum. Its occupied
+counts agree with the original. The evaluation is executable once the
+grid path is supplied. Existence alone gives no algorithm for finding it. -/
+theorem dyadic_bits {K : List Knot} (hn : 0 < n) (hk : IsOptimal ramp X K)
+    (hE : 0 < E) (he : E ≤ 2^B) (hx : Aligned X E) (b : ℕ) :
+    let F := Approx.denominator n b * E
+    ∃ P : List Tick, Valid n F P ∧ IsPartition X (P.map (decode F)) ∧
+      Approx.counts (P.map (decode F)) = Approx.counts K ∧ bins (P.map (decode F)) = bins K ∧
+      let U := (eval n F P).rat
+      (U:ℝ) = loss ramp n (P.map (decode F)) ∧
+        0 ≤ (U:ℝ) - loss ramp n K ∧ (U:ℝ) - loss ramp n K < 1/(2:ℝ)^b ∧
+        U.num.natAbs.size ≤ outputBits n b B ∧ U.den.size ≤ outputBits n b B := by
+  intro F
+  have hD : 0 < Approx.denominator n b := by unfold Approx.denominator; positivity
+  have hF : 0 < F := Nat.mul_pos hD hE
+  obtain ⟨Q,hq,hg,hc,hk',hlo,hhi⟩ := Approx.dyadic hn hk b
+  obtain ⟨P,rfl⟩ := encode_grid hD hE hx hq hg
+  obtain ⟨hl,h₁,h₂⟩ := rational_loss hn hF hq
+  rw [← hl] at hlo hhi
+  exact ⟨P, valid_of_partition hF hq, hq, hc, hk', hl, hlo, hhi,
+    h₁.trans (budget_le n b he),h₂.trans (budget_le n b he)⟩
+
 end LinearZero.LossBits
