@@ -105,13 +105,16 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 | Sobolev sharpness | a common compactly supported density in every $H^s$, $1\le s<3/2$, with zero as a subsequential limit for each standard family including anchored integers | [Line](../lean/RegularSecond/Counter/Line.lean) | **proved** by `Counter.sharp_line` |
 | `GapLine` | near ties are neighbours, no tail condition | [`LineGap`](../lean/RegularSecond/LineGap/Main.lean) | **proved**: `gap_line` |
 | Theorem 4(a,b) | nested menu bound and comparison of integer and continuous hindsight under (S) and $T_{1/4}$ | [`Menus`](../lean/RegularSecond/LineFormula/Menus.lean) | **proved** by `nested_menu_value`, `menu_comparison` and `integer_menu_hindsight` |
+| Theorem 4(c) | one compactly supported $H^1$ density on both domains gives both reversals along different subsequences, with diverging normalized costs | [Split](../lean/RegularSecond/Split/Main.lean) | **proved** by `Split.separation` |
 | Theorem 4(d) | for compact support the $n^{-1/6}$ mesh in inverse width and phase loses $o(\gamma_n)$ in expected least loss, without (S) | [Mesh](../lean/RegularSecond/Mesh/Main.lean) | **proved** by `Mesh.cost_value` and `Mesh.hindsight` |
 | Proposition 5 | heavy-tail examples defeat every deterministic polynomial list of grids | [`Lists`](../lean/RegularSecond/Sharp/Lists.lean) | **proved** by `polynomial_lists_half` and `polynomial_lists` |
 | `ExactChoiceLine` | under (S) the spline rule finds hindsight over all positive integers with an edge at zero. The plain score also assumes $f'\in L^1$ or $T_{1/2}$. The off-diagonal score needs neither | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
 
 The [line example](../lean/RegularSecond/Counter/Line.lean) has a finite full-line Gagliardo integral for its derivative at every order $0<\sigma<1/2$. Lean proves failure of (S) separately on each domain. The stronger $o(\sqrt{m_0}/n)$ estimate in [Q8](regular-second-order-line.md) remains on paper.
 
-**Not covered.** [Theorem 4(c)](regular-formula-line.md) remains on paper. For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$. From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Proposition 3, and Theorem 4 (the rule over all grids).
+**Scope of the comparison.** For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$.
+
+**Not covered.** In [regular-exact-line.md](regular-exact-line.md), uniformity in $\epsilon$ in Theorem 1, Proposition 3, and Theorem 4 (the rule over all grids) remain on paper.
 
 ## Also open
 

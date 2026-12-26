@@ -80,6 +80,15 @@ In $H^s$, $1<s\le3/2$, this gives $\sqrt{\frac23(3-s)}$. The gain bound uses $T_
 
 **What does restricting the search cost?** On the line and half-line under (S), [`integer_menu_cost`](../lean/RegularSecond/LineFormula/Menus.lean) gives an $o(\gamma_n)$ difference in best deterministic risk between the anchored menu $h=1/m$ for positive integers $m$ and all allowed continuous grids. With $T_{1/4}$, `integer_menu_hindsight` gives the same comparison for the expected least losses. The winning grids need not coincide.
 
+[Split.separation](../lean/RegularSecond/Split/Main.lean) gives a single compactly supported $H^1$ density on both unbounded domains for which these comparisons fail. Entries are limits of the normalized value of hindsight within each family.
+
+| Sample sizes | Anchored integers | All widths, fixed origin | All widths and origins on $\mathbb R$ |
+|---|---:|---:|---:|
+| First subsequence | 1 | 0 | 0 |
+| Second subsequence | 0 | 1 | No claim |
+
+Each family measures its gain from its own best deterministic risk. In every comparison shown, restricting to integers increases **both** the best deterministic risk and the expected least loss by amounts whose ratios to $\gamma_n$ tend to infinity. The integer family can have a larger gain because it starts from a worse risk.
+
 For compactly supported $H^1$ densities on either unbounded domain, [Mesh.hindsight](../lean/RegularSecond/Mesh/Main.lean) compares continuous hindsight with an $n^{-1/6}$ mesh in inverse width and, when free, phase $b$. The expected least losses differ by $o(\gamma_n)$ without (S). This is a countably infinite grid family and the comparison concerns the oracle on that family.
 
 For each $0<\theta<1/6$ there is a single $H^{3/2}$ density satisfying $T_\theta$ and a $c>0$ such that even the best choice from any deterministic list of at most $n^d$ grids suffers expected regret at least $n^{-5/6+c}$ against continuous hindsight, eventually for each fixed $d$. [`polynomial_lists_half` and `polynomial_lists`](../lean/RegularSecond/Sharp/Lists.lean) cover fixed and free origins and give the analogous $H^1$ example for $0<\theta<1/4$. The densities vanish on the negative half-line. The selector may use the sample to choose within the list. The theorem leaves open what a sample-dependent list can do.
