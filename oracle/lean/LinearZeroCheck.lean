@@ -105,3 +105,63 @@ example :
   have h₁ := jump (n := 2) (by decide) (u := []) one_partition
   have h₂ := jump (n := 2) (by decide) (u := [(0,0)]) two_partition
   norm_num [GapIntegral.slope, GapMove.work, sample, one, two, h₁, h₂, level, height]
+
+/-! Binary inputs, adaptive stopping and loss query charges. -/
+
+#print axioms Adaptive.bits_le
+#print axioms Adaptive.next_digit
+#print axioms Adaptive.sample_error
+#print axioms Adaptive.query_grid
+#print axioms Adaptive.denom_le
+#print axioms Adaptive.reject
+#print axioms Adaptive.exact_result
+#print axioms Adaptive.reached_probability
+#print axioms Adaptive.ae_first_exact
+#print axioms Adaptive.readCost_eq
+#print axioms Adaptive.expected_input_bits
+#print axioms Adaptive.expected_queries
+#print axioms Adaptive.cutoff
+#print axioms Adaptive.query
+#print axioms Adaptive.centre_query
+#print axioms Adaptive.Query.num_den
+#print axioms Adaptive.expected_price
+
+/-! Executable scan, width reconstruction and integer comparisons. -/
+
+#print axioms Scan.Q.Bits.scan_bits_shared
+#print axioms Scan.Q.Bits.shared_eq_records
+#print axioms Scan.Q.Bits.shared_points
+#print axioms Scan.Q.Bits.passes_single
+#print axioms Scan.Q.Bits.ordered_records_real
+#print axioms Scan.Q.Bits.ordered_tests
+#print axioms Scan.Q.Bits.ordered_bits
+#print axioms Approx.Bits.anchored
+#print axioms Approx.Bits.certified_ticks
+#print axioms Approx.Bits.rational_bits
+#print axioms Approx.Bits.rational_calls
+#print axioms LossBits.eval_bits
+#print axioms LossBits.cross_bits
+#print axioms LossBits.eval_le_iff
+#print axioms LossBits.rational_loss
+#print axioms LossBits.dyadic_bits
+#print axioms LossBits.checkInt_eq
+#print axioms LossBits.exists_sized_solver
+#print axioms LossBits.testAt_bits
+#print axioms Adaptive.edge_count
+#print axioms Adaptive.runJobs
+#print axioms Adaptive.Job.bounded
+#print axioms Adaptive.work_bound
+#print axioms Adaptive.expected_accounted
+#print axioms Adaptive.expected_bits
+
+/-! Path selection for proposed runs. Accuracy requires coverage. -/
+
+#print axioms GridPath.visits_le
+#print axioms GridPath.shortest
+#print axioms GridPath.row_bits
+#print axioms GridPath.good
+#print axioms GridPath.sound
+#print axioms GridPath.sized
+#print axioms GridPath.path_word
+#print axioms GridPath.price_bound
+#print axioms GridPath.expected_path

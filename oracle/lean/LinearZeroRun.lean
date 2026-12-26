@@ -29,3 +29,51 @@ private def accurate (b : ℕ) : Bool :=
   decide (|w 0 - 2/9| ≤ δ ∧ |w 1 - 2/7| ≤ δ ∧ |w 0 + w 1 - 32/63| ≤ δ)
 
 #guard accurate 0 && accurate 24 && accurate 80
+
+/-! The integer search must reproduce the rational widths exactly. -/
+
+private def sameTicks (b : ℕ) : Bool :=
+  let I := Approx.Bits.encode run (32/63)
+  let f := (I.search b).out
+  let w := run.widths b (32/63)
+  decide (∀ i, (I.ticks b f i : ℚ) = w i * Approx.Bits.scale 2 b)
+
+#guard sameTicks 0 && sameTicks 24 && sameTicks 80
+
+open Scan.Q.Bits in
+private def sameTrace (g : ℕ) : Bool :=
+  let c : Cell := ((1,2),g)
+  decide (sortedCell (ordered ![7/12,1/5]) c = logged tie 2 (cellState 2 c))
+
+#guard sameTrace 0 && sameTrace 560 && sameTrace 3456
+
+/-! The two tied losses on a common grid, and a path requiring two
+successive arcs. The invalid shortcut has a misplaced first endpoint. -/
+
+#guard (LossBits.eval 2 60 [(0,0),(12,0),(60,2)]).rat == (-23/20 : ℚ)
+#guard (LossBits.eval 2 60 [(0,0),(5,0),(35,1),(60,2)]).rat == (-23/20 : ℚ)
+
+private def routes (both : Bool) : GridPath.Builder 2 := fun b Y =>
+  let d := GridPath.scale b Y / 60
+  let single : GridPath.Arc := ⟨(0,0),[(12*d,0)],(60*d,2)⟩
+  let split : GridPath.Arc := ⟨(0,0),[(5*d,0)],(35*d,1)⟩
+  let last : GridPath.Arc := ⟨(35*d,1),[],(60*d,2)⟩
+  let invalid : GridPath.Arc := ⟨(0,0),[(15*d,0)],(60*d,2)⟩
+  let whole : GridPath.Arc := ⟨(0,0),[],(60*d,2)⟩
+  [invalid,whole,split,last] ++ if both then [single] else []
+
+#guard (GridPath.arcs (routes true) 8 tie).length == 4
+#guard GridPath.solver (routes false) 8 tie == ((-23/20 : ℚ),[1,1])
+#guard GridPath.solver (routes true) 8 tie == ((-23/20 : ℚ),[1,1])
+#guard GridPath.solver (fun _ _ => []) 8 tie == (0,[])
+
+/-! Round zero on one observation near 1/8. Use only the loss of the
+placement with left cut at the observation for these local probes. -/
+
+private def pinned : Adaptive.Solver 1 :=
+  fun _ Y => (1/(1-Y 0)-2*(1+Y 0),[1])
+
+#guard Adaptive.bits 1 0 == 58 && Adaptive.bits 2 0 == 84 && Adaptive.bits 100 1 == 232
+#guard LossBits.checkInt pinned 0 (fun _ => 2^55) == some [1]
+#guard LossBits.checkInt pinned 0 (fun _ => 0) == none
+#guard !LossBits.compareProbe 4 1 ⟨0,1⟩ ⟨0,1⟩ ⟨0,1⟩
