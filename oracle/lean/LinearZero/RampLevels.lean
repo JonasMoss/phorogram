@@ -125,25 +125,75 @@ private theorem large_jump (hn : 0 < n) (hk : 0 < k) (hkn : k < n)
       rankLevel_at hp.feasible hx hy,sub_self,abs_zero] at hj
     linarith
 
-private theorem close_slopes (no : X ∉ separated n e a) (hp : Candidate X (2*e) P)
-    (hq : Candidate X (2*e) Q) (i : Fin n) : |slope X i Q - slope X i P| < a := by
+/-- The two competitors and all single exchanges at a common observed knot.
+The common knot includes its cumulative count. -/
+inductive SpliceFamily (X : Fin n → ℝ) (P Q : List Knot) : List Knot → Prop
+  | left : SpliceFamily X P Q P
+  | right : SpliceFamily X P Q Q
+  | splice {u v w t : List Knot} {z : Knot}
+      (hp : P = u ++ z :: v) (hq : Q = w ++ z :: t) (hit : ∃ i, X i = z.1) :
+      SpliceFamily X P Q (u ++ z :: t)
+  | reverse {u v w t : List Knot} {z : Knot}
+      (hp : P = u ++ z :: v) (hq : Q = w ++ z :: t) (hit : ∃ i, X i = z.1) :
+      SpliceFamily X P Q (w ++ z :: v)
+
+theorem SpliceFamily.symm {R : List Knot} (h : SpliceFamily X P Q R) :
+    SpliceFamily X Q P R := by
+  cases h with
+  | left => exact .right
+  | right => exact .left
+  | splice hp hq hit => exact .reverse hq hp hit
+  | reverse hp hq hit => exact .splice hq hp hit
+
+theorem SpliceFamily.candidate {R : List Knot} (h : SpliceFamily X P Q R)
+    (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
+    (inj : Function.Injective X) (he : 0 ≤ e) (hp : Candidate X e P)
+    (hq : Candidate X e Q) : Candidate X (2*e) R := by
+  cases h with
+  | left => exact hp.weaken he
+  | right => exact hq.weaken he
+  | splice ep eq hit =>
+    subst P Q
+    exact hp.splice hn inj inside hq hit
+  | reverse ep eq hit =>
+    subst P Q
+    exact hq.splice hn inj inside hp hit
+
+/-- Separation among a specified pair and its single splices, without
+quantifying over unrelated near-optimal placements. -/
+def LocalSeparated (X : Fin n → ℝ) (a : ℝ) (P Q : List Knot) : Prop :=
+  ∃ A B i, SpliceFamily X P Q A ∧ SpliceFamily X P Q B ∧ a ≤ slope X i B - slope X i A
+
+theorem LocalSeparated.symm (h : LocalSeparated X a P Q) : LocalSeparated X a Q P := by
+  obtain ⟨A,B,i,hA,hB,hsep⟩ := h
+  exact ⟨A,B,i,hA.symm,hB.symm,hsep⟩
+
+theorem LocalSeparated.mem_separated (h : LocalSeparated X a P Q)
+    (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
+    (inj : Function.Injective X) (he : 0 ≤ e) (hp : Candidate X e P)
+    (hq : Candidate X e Q) : X ∈ separated n e a := by
+  obtain ⟨A,B,i,hA,hB,hsep⟩ := h
+  exact ⟨A,B,i,hA.candidate hn inside inj he hp hq,hB.candidate hn inside inj he hp hq,hsep⟩
+
+private theorem close_slopes {A B : List Knot} (no : ¬ LocalSeparated X a P Q)
+    (hA : SpliceFamily X P Q A) (hB : SpliceFamily X P Q B)
+    (i : Fin n) : |slope X i B - slope X i A| < a := by
   rw [abs_lt]
   constructor
   · by_contra! h
-    exact no ⟨Q,P,i,hq,hp,by linarith⟩
-  · exact lt_of_not_ge fun h => no ⟨P,Q,i,hp,hq,h⟩
-
+    exact no ⟨B,A,i,hB,hA,by linarith⟩
+  · exact lt_of_not_ge fun h => no ⟨A,B,i,hA,hB,h⟩
 
 private def gap (n k : ℕ) (P Q : List Knot) := rankLevel n k P - rankLevel n k Q
 
 private theorem paired_jump (hn : 0 < n) (hk : 0 < k) (hkn : k < n)
-    (inj : Function.Injective X) (ha : 0 < a) (he : 0 ≤ e)
-    (no : X ∉ separated n e a) (hp : Candidate X e P) (hq : Candidate X e Q)
+    (inj : Function.Injective X) (ha : 0 < a)
+    (no : ¬ LocalSeparated X a P Q) (hp : Candidate X e P) (hq : Candidate X e Q)
     (bp : Best X P) (bq : Best X Q) (op : Occupied P) (oq : Occupied Q)
     (hj : 2*a ≤ |rankLevel n (k+1) P - rankLevel n k P|) :
     |gap n (k+1) P Q - gap n k P Q| < a := by
   obtain ⟨i,z,hz,hi,eq,mark⟩ := large_jump hn hk hkn hp op ha hj
-  have close := close_slopes no (hp.weaken he) (hq.weaken he) i
+  have close := close_slopes no .left .right i
   obtain ⟨y,u,p,q,v,u',r,t,v',hy,rfl,rfl⟩ :=
     marked_common inj hp.feasible hq.feasible bp.fixed bq.fixed i mark close
   have hzy : z = y := position_unique (u := u ++ [p]) (z := y) (v := q :: v)
@@ -159,14 +209,14 @@ private theorem paired_jump (hn : 0 < n) (hk : 0 < k) (hkn : k < n)
 /-- Large jumps in one placement are matched by the other placement.
 For small jumps the triangle inequality is enough. -/
 private theorem gap_step (hn : 0 < n) (hk : 0 < k) (hkn : k < n)
-    (inj : Function.Injective X) (ha : 0 < a) (he : 0 ≤ e)
-    (no : X ∉ separated n e a) (hp : Candidate X e P) (hq : Candidate X e Q)
+    (inj : Function.Injective X) (ha : 0 < a)
+    (no : ¬ LocalSeparated X a P Q) (hp : Candidate X e P) (hq : Candidate X e Q)
     (bp : Best X P) (bq : Best X Q) (op : Occupied P) (oq : Occupied Q) :
     |gap n (k+1) P Q - gap n k P Q| ≤ 4*a := by
   rcases le_or_gt (2*a) |rankLevel n (k+1) P - rankLevel n k P| with h|h
-  · exact (paired_jump hn hk hkn inj ha he no hp hq bp bq op oq h).le.trans (by linarith)
+  · exact (paired_jump hn hk hkn inj ha no hp hq bp bq op oq h).le.trans (by linarith)
   rcases le_or_gt (2*a) |rankLevel n (k+1) Q - rankLevel n k Q| with h'|h'
-  · have hb := paired_jump hn hk hkn inj ha he no hq hp bq bp oq op h'
+  · have hb := paired_jump hn hk hkn inj ha (fun h => no h.symm) hq hp bq bp oq op h'
     rw [abs_sub_comm]
     unfold gap at *
     have e : rankLevel n k P - rankLevel n k Q - (rankLevel n (k+1) P - rankLevel n (k+1) Q) =
@@ -195,11 +245,11 @@ private theorem occupied_right (hn : 0 < n) (hp : Candidate X e (u ++ p :: z :: 
 This also covers a mark at count zero. -/
 private theorem mark_bound (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
     (inj : Function.Injective X) (ha : 0 < a) (he : 0 ≤ e)
-    (no : X ∉ separated n e a) (hp : Candidate X e P) (hq : Candidate X e Q)
+    (no : ¬ LocalSeparated X a P Q) (hp : Candidate X e P) (hq : Candidate X e Q)
     (bp : Best X P) (bq : Best X Q) (op : Occupied P) (oq : Occupied Q)
     (i : Fin n) (mark : 2*a ≤ |slope X i P|) :
     ∃ j, 0 < j ∧ j ≤ n ∧ |gap n j P Q| < a := by
-  have close := close_slopes no (hp.weaken he) (hq.weaken he) i
+  have close := close_slopes no .left .right i
   have ne : slope X i P ≠ 0 := by
     intro h
     rw [h,abs_zero] at mark
@@ -214,14 +264,15 @@ private theorem mark_bound (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ)
   have hqz := occupied_right hn hq oq hz.symm ne'
   have hqn := (hp.feasible.count q (by simp)).2.trans (upto_le X _)
   refine ⟨z.2+1,Nat.succ_pos _,hpz.trans_le hqn,?_⟩
-  have hm : Candidate X (2*e) (u ++ p :: z :: t :: v') := by
-    have h := Candidate.splice (u := u ++ [p]) (u' := u' ++ [r])
-      (v := q :: v) (v' := t :: v') (e := e) hn inj inside
-      (by simpa using hp) (by simpa using hq) ⟨i,hz.symm⟩
-    simpa using h
-  have hr := close_slopes no hm (hp.weaken he) i
-  rw [slope_at i hp.feasible hz.symm,slope_at i hm.feasible hz.symm,
-    jump hn hp.feasible,jump hn hm.feasible,sub_sub_sub_cancel_right] at hr
+  have hm : SpliceFamily X (u ++ p :: z :: q :: v) (u' ++ r :: z :: t :: v')
+      (u ++ p :: z :: t :: v') := by
+    simpa using (SpliceFamily.splice (P := u ++ p :: z :: q :: v)
+      (Q := u' ++ r :: z :: t :: v') (u := u ++ [p]) (w := u' ++ [r])
+      (v := q :: v) (t := t :: v') (z := z) (by simp) (by simp) ⟨i,hz.symm⟩)
+  have hmix := (hm.candidate hn inside inj he hp hq).feasible
+  have hr := close_slopes no hm .left i
+  rw [slope_at i hp.feasible hz.symm,slope_at i hmix hz.symm,
+    jump hn hp.feasible,jump hn hmix,sub_sub_sub_cancel_right] at hr
   have e₁ := rankLevel_at (u := u ++ [p]) (p := z) (q := q) (v := v)
     (by simpa using hp.feasible) (Nat.lt_succ_self _) hpz
   have e₂ := rankLevel_at (u := u' ++ [r]) (p := z) (q := t) (v := v')
@@ -281,7 +332,7 @@ private theorem first_bound (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ
 private theorem anchor_bound (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
     (inj : Function.Injective X) (ha : 0 < a)
     (hsmall : (n:ℝ)*(2*a) < (1/(2*(n:ℝ)))^2) (he : 0 ≤ e)
-    (no : X ∉ separated n e a) (hp : Candidate X e P) (hq : Candidate X e Q)
+    (no : ¬ LocalSeparated X a P Q) (hp : Candidate X e P) (hq : Candidate X e Q)
     (bp : Best X P) (bq : Best X Q) (op : Occupied P) (oq : Occupied Q) :
     ∃ j, 0 < j ∧ j ≤ n ∧ |gap n j P Q| ≤ 4*a := by
   by_cases mp : ∃ i, 2*a ≤ |slope X i P|
@@ -290,7 +341,7 @@ private theorem anchor_bound (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:�
     exact ⟨j,hj,hjn,h.le.trans (by linarith)⟩
   by_cases mq : ∃ i, 2*a ≤ |slope X i Q|
   · obtain ⟨i,mark⟩ := mq
-    obtain ⟨j,hj,hjn,h⟩ := mark_bound hn inside inj ha he no hq hp bq bp oq op i mark
+    obtain ⟨j,hj,hjn,h⟩ := mark_bound hn inside inj ha he (fun h => no h.symm) hq hp bq bp oq op i mark
     refine ⟨j,hj,hjn,?_⟩
     rw [gap,abs_sub_comm]
     exact h.le.trans (by linarith)
@@ -329,6 +380,42 @@ private theorem propagate {f : ℕ → ℝ} (ha : 0 < a)
 
 /-- Uniform level alignment for any pair of occupied bins containing
 the same rank. The bin endpoints and even their counts may differ. -/
+theorem rank_levels_close_local (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
+    (inj : Function.Injective X) (ha : 0 < a)
+    (hsmall : (n:ℝ)*(2*a) < (1/(2*(n:ℝ)))^2) (he : 0 ≤ e)
+    (no : ¬ LocalSeparated X a P Q) (hp : Candidate X e P) (hq : Candidate X e Q)
+    (bp : ∀ S, IsPartition X S → composition S = composition P → loss ramp n P ≤ loss ramp n S)
+    (bq : ∀ S, IsPartition X S → composition S = composition Q → loss ramp n Q ≤ loss ramp n S)
+    (op : ∀ w x y v, P = w ++ x :: y :: v → 0 < y.2 → x.2 < y.2)
+    (oq : ∀ w x y v, Q = w ++ x :: y :: v → 0 < y.2 → x.2 < y.2)
+    (hk : 0 < k) (hkn : k ≤ n) :
+    |rankLevel n k P - rankLevel n k Q| ≤ 4*(n:ℝ)*a :=
+  propagate (f := fun j => gap n j P Q) ha
+    (fun _ hj hjn => gap_step hn hj hjn inj ha no hp hq bp bq op oq)
+    (anchor_bound hn inside inj ha hsmall he no hp hq bp bq op oq) hk hkn
+
+/-- In particular, compare the last occupied bins of two prefixes ending
+at the same count. The slack here matches the subsequent split estimate. -/
+theorem levels_close_local (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
+    (inj : Function.Injective X) (ha : 0 < a)
+    (hsmall : (n:ℝ)*(2*a) < (1/(2*(n:ℝ)))^2) (he : 0 ≤ e)
+    (no : ¬ LocalSeparated X a (u ++ p :: q :: v) (u' ++ r :: t :: v'))
+    (hp : Candidate X e (u ++ p :: q :: v)) (hq : Candidate X e (u' ++ r :: t :: v'))
+    (bp : ∀ S, IsPartition X S → composition S = composition (u ++ p :: q :: v) →
+      loss ramp n (u ++ p :: q :: v) ≤ loss ramp n S)
+    (bq : ∀ S, IsPartition X S → composition S = composition (u' ++ r :: t :: v') →
+      loss ramp n (u' ++ r :: t :: v') ≤ loss ramp n S)
+    (op : ∀ w x y z, u ++ p :: q :: v = w ++ x :: y :: z → 0 < y.2 → x.2 < y.2)
+    (oq : ∀ w x y z, u' ++ r :: t :: v' = w ++ x :: y :: z → 0 < y.2 → x.2 < y.2)
+    (eq : q.2 = t.2) (hpos : 0 < q.2) : |level n p q - level n r t| ≤ 8*(n:ℝ)*a := by
+  have hkn := (hp.feasible.count q (by simp)).2.trans (upto_le X _)
+  have h := rank_levels_close_local hn inside inj ha hsmall he no hp hq bp bq op oq hpos hkn
+  have rt := oq u' r t v' rfl (hpos.trans_eq eq)
+  rw [rankLevel_at hp.feasible (op u p q v rfl hpos) le_rfl,
+    rankLevel_at hq.feasible (rt.trans_eq eq.symm) eq.le] at h
+  linarith [show 0 ≤ (n:ℝ)*a by positivity]
+
+/-- Uniform alignment from nonseparation among all near-optimal candidates. -/
 theorem rank_levels_close (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
     (inj : Function.Injective X) (ha : 0 < a)
     (hsmall : (n:ℝ)*(2*a) < (1/(2*(n:ℝ)))^2) (he : 0 ≤ e)
@@ -339,12 +426,10 @@ theorem rank_levels_close (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 
     (oq : ∀ w x y v, Q = w ++ x :: y :: v → 0 < y.2 → x.2 < y.2)
     (hk : 0 < k) (hkn : k ≤ n) :
     |rankLevel n k P - rankLevel n k Q| ≤ 4*(n:ℝ)*a :=
-  propagate (f := fun j => gap n j P Q) ha
-    (fun _ hj hjn => gap_step hn hj hjn inj ha he no hp hq bp bq op oq)
-    (anchor_bound hn inside inj ha hsmall he no hp hq bp bq op oq) hk hkn
+  rank_levels_close_local hn inside inj ha hsmall he
+    (fun h => no (h.mem_separated hn inside inj he hp hq)) hp hq bp bq op oq hk hkn
 
-/-- In particular, compare the last occupied bins of two prefixes ending
-at the same count. The slack here matches the subsequent split estimate. -/
+/-- Nonseparation among all candidates implies the common-count bound. -/
 theorem levels_close (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
     (inj : Function.Injective X) (ha : 0 < a)
     (hsmall : (n:ℝ)*(2*a) < (1/(2*(n:ℝ)))^2) (he : 0 ≤ e)
@@ -356,12 +441,8 @@ theorem levels_close (hn : 0 < n) (inside : ∀ i, X i ∈ Set.Ioo (0:ℝ) 1)
       loss ramp n (u' ++ r :: t :: v') ≤ loss ramp n S)
     (op : ∀ w x y z, u ++ p :: q :: v = w ++ x :: y :: z → 0 < y.2 → x.2 < y.2)
     (oq : ∀ w x y z, u' ++ r :: t :: v' = w ++ x :: y :: z → 0 < y.2 → x.2 < y.2)
-    (eq : q.2 = t.2) (hpos : 0 < q.2) : |level n p q - level n r t| ≤ 8*(n:ℝ)*a := by
-  have hkn := (hp.feasible.count q (by simp)).2.trans (upto_le X _)
-  have h := rank_levels_close hn inside inj ha hsmall he no hp hq bp bq op oq hpos hkn
-  have rt := oq u' r t v' rfl (hpos.trans_eq eq)
-  rw [rankLevel_at hp.feasible (op u p q v rfl hpos) le_rfl,
-    rankLevel_at hq.feasible (rt.trans_eq eq.symm) eq.le] at h
-  linarith [show 0 ≤ (n:ℝ)*a by positivity]
+    (eq : q.2 = t.2) (hpos : 0 < q.2) : |level n p q - level n r t| ≤ 8*(n:ℝ)*a :=
+  levels_close_local hn inside inj ha hsmall he
+    (fun h => no (h.mem_separated hn inside inj he hp hq)) hp hq bp bq op oq eq hpos
 
 end LinearZero.GapIntegral
