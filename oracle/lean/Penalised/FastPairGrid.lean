@@ -61,8 +61,8 @@ private theorem side (hw : 0 < w) (hk : 4 ≤ K) (hu : u < 2^N*w)
     hj,?_,?_,hj.trans (hy.trans hh),hs',?_⟩
   all_goals simp only [len]; unfold s at *; linarith
 
-private def make (w : ℝ) (K : ℕ) (v : ℕ × (ℕ × ℕ) × (ℕ × ℕ)) : Duo :=
-  let p := v.1*(w/K)
+private def make (p₀ w : ℝ) (K : ℕ) (v : ℕ × (ℕ × ℕ) × (ℕ × ℕ)) : Duo :=
+  let p := p₀+v.1*(w/K)
   let q := p+w/K
   let a := p-len w K v.2.1
   let b := q+len w K v.2.2
@@ -81,41 +81,47 @@ private theorem valid_of {z : Cell} {s : ℝ} (hk : 4 ≤ K)
     (mul_le_mul_of_nonneg_left ht (Nat.cast_nonneg K)).trans he⟩
 
 set_option maxHeartbeats 600000 in
-theorem pair_grid (hw : 0 < w) (hw1 : w ≤ 1) (hk : 4 ≤ K) (hu : u < 2^N*w) :
-    ∃ D : Finset Duo, (D.card : ℝ) ≤ 8*N^2*K^3/w ∧
+/-- Offset the shared-knot grid at the start of the target window.
+The two outer endpoints can still range outside the window. -/
+theorem pair_grid_local {p₀ q₀ : ℝ} (hw : 0 < w) (hk : 4 ≤ K) (hu : u < 2^N*w)
+    (hp₀ : 0 ≤ p₀) (hpq : p₀ ≤ q₀) :
+    ∃ D : Finset Duo, (D.card : ℝ) ≤ 4*N^2*K^3*((q₀-p₀)/w+1) ∧
       (∀ z ∈ D, z.1.valid w u K ∧ z.2.valid w u K ∧ z.1.b ≤ z.2.a) ∧
-      ∀ e, short w u e → ∃ z ∈ D, fits z e := by
-  let A := Finset.range ⌈1/(w/K)⌉₊ ×ˢ sides N K ×ˢ sides N K
+      ∀ e, short w u e → e.2.1 ∈ Icc p₀ q₀ → ∃ z ∈ D, fits z e := by
+  let A := Finset.range (⌊(q₀-p₀)/(w/K)⌋₊+1) ×ˢ sides N K ×ˢ sides N K
   let P := fun z : Duo => z.1.valid w u K ∧ z.2.valid w u K ∧ z.1.b ≤ z.2.a
   have hK : (4:ℝ) ≤ K := by exact_mod_cast hk
   have hkp : 0 < (K:ℝ) := by linarith
   let s := w/(K:ℝ)
   have hs : 0 < s := by unfold s; positivity
-  have hsw : s ≤ w := div_le_self hw.le (by linarith)
-  refine ⟨(A.image (make w K)).filter P,?_,fun _ h => (Finset.mem_filter.mp h).2,?_⟩
+  have hlen := sub_nonneg.mpr hpq
+  refine ⟨(A.image (make p₀ w K)).filter P,?_,fun _ h => (Finset.mem_filter.mp h).2,?_⟩
   · refine (Nat.cast_le.mpr ((Finset.card_filter_le _ P).trans Finset.card_image_le)).trans ?_
-    have hc : (⌈1/s⌉₊:ℝ) ≤ 2/s := by
-      refine (Nat.ceil_lt_add_one (by positivity : 0 ≤ 1/s)).le.trans ?_
-      field_simp
+    have hc : ((⌊(q₀-p₀)/s⌋₊:ℝ)+1) ≤ K*((q₀-p₀)/w+1) := by
+      have hf := Nat.floor_le (show 0 ≤ (q₀-p₀)/s by positivity)
+      rw [show (q₀-p₀)/s = K*((q₀-p₀)/w) by unfold s; field_simp] at hf ⊢
       linarith
     unfold A sides
-    simp only [Finset.card_product,Finset.card_range,Nat.cast_mul,Nat.cast_ofNat]
+    simp only [Finset.card_product,Finset.card_range,Nat.cast_mul,Nat.cast_ofNat,Nat.cast_add,Nat.cast_one]
     refine (mul_le_mul_of_nonneg_right hc (by positivity)).trans_eq ?_
-    unfold s
-    field_simp
     ring
-  rintro ⟨l,t,r⟩ ⟨hl,hr,hl1,hl2,hr1,hr2⟩
+  rintro ⟨l,t,r⟩ ⟨hl,hr,hl1,hl2,hr1,hr2⟩ ht
   dsimp only at *
-  let i := ⌊t/s⌋₊
-  let p := i*s
+  let i := ⌊(t-p₀)/s⌋₊
+  let p := p₀+i*s
+  have h0 : 0 ≤ p := add_nonneg hp₀ (mul_nonneg (Nat.cast_nonneg _) hs.le)
   let q := p+s
-  have hp : p ≤ t := (le_div_iff₀ hs).mp (Nat.floor_le (div_nonneg (by linarith) hs.le))
+  have hp : p ≤ t := by
+    have h : (i:ℝ)*s ≤ t-p₀ := (le_div_iff₀ hs).mp
+      (Nat.floor_le (div_nonneg (sub_nonneg.mpr ht.1) hs.le))
+    unfold p
+    linarith
   have hq : t ≤ q := by
-    have h : t < ((i:ℝ)+1)*s := (div_lt_iff₀ hs).mp (Nat.lt_floor_add_one _)
+    have h : t-p₀ < ((i:ℝ)+1)*s := (div_lt_iff₀ hs).mp (Nat.lt_floor_add_one _)
     unfold q p
     linarith
-  have hi : i < ⌈1/s⌉₊ := Nat.lt_ceil.mpr ((lt_div_iff₀ hs).mpr
-    (show p < 1 by linarith))
+  have hi : i < ⌊(q₀-p₀)/s⌋₊+1 := Nat.lt_succ_of_le
+    (Nat.floor_mono (div_le_div_of_nonneg_right (sub_le_sub ht.2 le_rfl) hs.le))
   have he : q = p+w/K := rfl
   obtain ⟨v,hv,hv'⟩ := side hw hk hu hl1 hl2 (y := p-l) (by linarith) (by linarith)
   obtain ⟨u',hu',hu''⟩ := side hw hk hu hr1 hr2 (y := r-q) (by linarith) (by linarith)
@@ -129,13 +135,29 @@ theorem pair_grid (hw : 0 < w) (hw1 : w ≤ 1) (hk : 4 ≤ K) (hu : u < 2^N*w) :
   have hR : r ≤ min 1 (b+step w K u'.1) := le_min hr (by linarith)
   have hmem : (i,v,u') ∈ A := Finset.mem_product.mpr
     ⟨Finset.mem_range.mpr hi,Finset.mem_product.mpr ⟨hv,hu'⟩⟩
-  refine ⟨make w K (i,v,u'),Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem _ hmem,?_⟩,?_⟩
+  refine ⟨make p₀ w K (i,v,u'),Finset.mem_filter.mpr ⟨Finset.mem_image_of_mem _ hmem,?_⟩,?_⟩
   · let L : Cell := ⟨max 0 (a-step w K v.1),a,p,q⟩
     let R : Cell := ⟨p,q,b,min 1 (b+step w K u'.1)⟩
     refine ⟨valid_of (z := L) (s := step w K v.1) hk (le_max_left _ _) ?_ ?_ ?_ ?_ ?_ ?_ ?_ ?_,
       valid_of (z := R) (s := step w K u'.1) hk ?_ ?_ ?_ (min_le_left _ _) ?_ ?_ ?_ ?_ ?_,hp.trans hq⟩
     all_goals dsimp only [L,R]; linarith [le_max_right (0:ℝ) (a-step w K v.1),
-      min_le_right (1:ℝ) (b+step w K u'.1),show 0 ≤ p by unfold p; positivity]
+      min_le_right (1:ℝ) (b+step w K u'.1),h0]
   · exact ⟨⟨hL,show l ≤ a by linarith,hp,hq⟩,⟨hp,hq,show b ≤ r by linarith,hR⟩⟩
+
+theorem pair_card_unit (hw : 0 < w) (hw1 : w ≤ 1) (N K : ℕ) :
+    4*(N:ℝ)^2*K^3*(((1:ℝ)-0)/w+1) ≤ 8*(N:ℝ)^2*K^3/w := by
+  rw [sub_zero,le_div_iff₀ hw,mul_assoc (4*(N:ℝ)^2*K^3),add_mul,div_mul_cancel₀ _ hw.ne']
+  have h := mul_le_mul_of_nonneg_left hw1 (show 0 ≤ 4*(N:ℝ)^2*K^3 by positivity)
+  linarith only [h]
+
+theorem pair_grid (hw : 0 < w) (hw1 : w ≤ 1) (hk : 4 ≤ K) (hu : u < 2^N*w) :
+    ∃ D : Finset Duo, (D.card : ℝ) ≤ 8*N^2*K^3/w ∧
+      (∀ z ∈ D, z.1.valid w u K ∧ z.2.valid w u K ∧ z.1.b ≤ z.2.a) ∧
+      ∀ e, short w u e → ∃ z ∈ D, fits z e := by
+  obtain ⟨D,hd,hv,hc⟩ := pair_grid_local hw hk hu (le_refl (0:ℝ)) zero_le_one
+  refine ⟨D,hd.trans ?_,hv,fun e he => hc e he ?_⟩
+  · exact pair_card_unit hw hw1 N K
+  · obtain ⟨hl,hr,h₁,_,h₂,_⟩ := he
+    constructor <;> linarith
 
 end OracleCount.Penalised.Extreme

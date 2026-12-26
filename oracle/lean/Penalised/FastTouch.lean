@@ -88,20 +88,20 @@ def pairExcess (Q : Measure ℝ) (t : ℝ) (e : Cuts) {n : ℕ} (X : Fin n → �
 def separated (S : Finset Cuts) :=
   (↑S : Set Cuts).PairwiseDisjoint (fun e => Ico e.1 e.2.2)
 
-private theorem pack_pairs {D : Finset Duo} {w u K : ℝ} (hw : 0 < w)
+private theorem pack_pairs {p q : ℝ} {D : Finset Duo} {w u K : ℝ} (hw : 0 < w)
     (hv : ∀ z ∈ D, z.1.valid w u K ∧ z.2.valid w u K ∧ z.1.b ≤ z.2.a)
-    (hc : ∀ e, short w u e → ∃ z ∈ D, fits z e)
+    (hc : ∀ e, short w u e → e.2.1 ∈ Icc p q → ∃ z ∈ D, fits z e)
     (R : Duo → ℝ) (hR : ∀ z ∈ D, 0 ≤ R z)
     (F : Cuts → ℝ) (hF : ∀ z ∈ D, ∀ e, fits z e → F e ≤ R z)
-    (S : Finset Cuts) (hs : ∀ e ∈ S, short w u e) (hd : separated S) :
+    (S : Finset Cuts) (hs : ∀ e ∈ S, short w u e ∧ e.2.1 ∈ Icc p q) (hd : separated S) :
     ∑ e ∈ S, F e ≤ ∑ z ∈ D, R z := by
-  have he (e) (h : e ∈ S) := hc e (hs e h)
+  have he (e) (h : e ∈ S) := hc e (hs e h).1 (hs e h).2
   let : Nonempty Cell := ⟨⟨0,0,0,0⟩⟩
   choose! J hj hcov using he
   have hm (e) (h : e ∈ S) : (J e).1.a ∈ Ico e.1 e.2.2 := by
     have hlen := (hv _ (hj e h)).1.2.2.2.2.1
     have h1 := (hcov e h).1.2.2.1
-    have h2 := (hs e h).2.2.2.2.1
+    have h2 := (hs e h).1.2.2.2.2.1
     exact ⟨(hcov e h).1.2.1,by linarith⟩
   have hinj : InjOn J ↑S := by
     intro e h k hk heq
@@ -120,27 +120,28 @@ private theorem price {b δ : ℝ} (hb : 0 < b) (hd : 0 ≤ δ) :
   nlinarith
 
 set_option maxHeartbeats 1200000 in
-/-- One squared threshold per touching pair, simultaneously over all
-collections with disjoint supports, with a common integrable remainder. -/
-theorem touching_pairs :
-    ∃ B : ℝ, 1 ≤ B ∧ ∀ {f g : ℝ → ℝ} {n K N : ℕ} {α β w u L H d c : ℝ},
+/-- Only pairs with their shared knot in [p,q] enter the local catalogue.
+The same integrable remainder controls every disjoint selection. -/
+theorem touching_pairs_local :
+    ∃ B : ℝ, 1 ≤ B ∧ ∀ {f g : ℝ → ℝ} {n K N : ℕ} {α β w u L H d c p q : ℝ},
     Dens f g → 2 ≤ n → Slopes f α β → 0 < α → 0 < β → 0 < w → w ≤ 1 →
     4 ≤ K → u < 2^N*w → 3*β*u ≤ 1/2 → 2 ≤ L → 1 ≤ H → 0 < d → 0 ≤ c → c < 1 →
+    0 ≤ p → p ≤ q → q ≤ 1 →
     let v := n*α*w/2
     let b := cutoff L H c
     let δ := shift v (2*β/(K*α)) (level L H)
     let C := 32*exp 4+2*B*(4*β/α+1)
-    (8*(N:ℝ)^2*K^3/w)*b^2 ≤ d*exp (L/2)*H →
+    (4*(N:ℝ)^2*K^3*((q-p)/w+1))*b^2 ≤ d*exp (L/2)*H →
     1 ≤ v → b / √v ≤ c → δ ≤ b →
     ∃ R : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ R X) ∧ Integrable R (law (densLaw f) n) ∧
       (∫ X, R X ∂law (densLaw f) n) ≤ C*d/L ∧
       (∀ ε : ℝ, 0 < ε → (law (densLaw f) n).real {X | ε*d ≤ R X} ≤ C/(ε*L)) ∧
       ∀ᵐ X ∂law (densLaw f) n, ∀ S : Finset Cuts,
-        (∀ e ∈ S, short w u e) → separated S →
+        (∀ e ∈ S, short w u e ∧ e.2.1 ∈ Icc p q) → separated S →
         ∑ e ∈ S, pairExcess (densLaw f) ((b+2*δ)^2) e X ≤ R X := by
   obtain ⟨B,hB,hcell⟩ := cell_transfer
   refine ⟨B,hB,?_⟩
-  intro f g n K N α β w u L H d c hd hn hf ha hβ hw hw1 hk hu hs hL hH hd' hc hc'
+  intro f g n K N α β w u L H d c p q hd hn hf ha hβ hw _hw1 hk hu hs hL hH hd' hc hc' hp₀ hpq _hq
     v b δ C hcard hv ht hδ
   have := hd.prob
   let Q := densLaw f
@@ -161,7 +162,7 @@ theorem touching_pairs :
   have hA' : A ≤ 2 := by unfold A; linarith [(div_le_one hb').mpr hδ]
   have hB' : 0 < B := by linarith
   have hC : 0 ≤ C := by unfold C; positivity
-  obtain ⟨D,hdc,hval,hcov⟩ := pair_grid hw hw1 hk hu
+  obtain ⟨D,hdc,hval,hcov⟩ := pair_grid_local hw hk hu hp₀ hpq
   have localBound (z : Duo) (hz : z ∈ D) :
       ∃ Y : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ Y X) ∧ Integrable Y (law Q n) ∧
         (∫ X, Y X ∂law Q n) ≤ b^2*C*exp (-x/2) ∧
@@ -230,6 +231,37 @@ theorem touching_pairs :
   filter_upwards [ha'] with X hX S hs' hdis
   exact pack_pairs hw hval hcov (fun z => Y z X) (fun z hz => hp z hz X)
     (fun e => pairExcess Q ((b+2*δ)^2) e X) hX S hs' hdis
+
+/-- One squared threshold per touching pair, simultaneously over all
+collections with disjoint supports, with a common integrable remainder. -/
+theorem touching_pairs :
+    ∃ B : ℝ, 1 ≤ B ∧ ∀ {f g : ℝ → ℝ} {n K N : ℕ} {α β w u L H d c : ℝ},
+    Dens f g → 2 ≤ n → Slopes f α β → 0 < α → 0 < β → 0 < w → w ≤ 1 →
+    4 ≤ K → u < 2^N*w → 3*β*u ≤ 1/2 → 2 ≤ L → 1 ≤ H → 0 < d → 0 ≤ c → c < 1 →
+    let v := n*α*w/2
+    let b := cutoff L H c
+    let δ := shift v (2*β/(K*α)) (level L H)
+    let C := 32*exp 4+2*B*(4*β/α+1)
+    (8*(N:ℝ)^2*K^3/w)*b^2 ≤ d*exp (L/2)*H →
+    1 ≤ v → b / √v ≤ c → δ ≤ b →
+    ∃ R : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ R X) ∧ Integrable R (law (densLaw f) n) ∧
+      (∫ X, R X ∂law (densLaw f) n) ≤ C*d/L ∧
+      (∀ ε : ℝ, 0 < ε → (law (densLaw f) n).real {X | ε*d ≤ R X} ≤ C/(ε*L)) ∧
+      ∀ᵐ X ∂law (densLaw f) n, ∀ S : Finset Cuts,
+        (∀ e ∈ S, short w u e) → separated S →
+        ∑ e ∈ S, pairExcess (densLaw f) ((b+2*δ)^2) e X ≤ R X := by
+  obtain ⟨B,hB,h⟩ := touching_pairs_local
+  refine ⟨B,hB,?_⟩
+  intro f g n K N α β w u L H d c hd hn hf ha hβ hw hw1 hk hu hs hL hH hd' hc hc'
+    v b δ C hcard hv ht hδ
+  have hcard' := (mul_le_mul_of_nonneg_right (pair_card_unit hw hw1 N K) (sq_nonneg b)).trans hcard
+  obtain ⟨R,hr,hi,he,hp,hall⟩ := h hd hn hf ha hβ hw hw1 hk hu hs hL hH hd' hc hc'
+    (le_refl 0) zero_le_one le_rfl hcard' hv ht hδ
+  refine ⟨R,hr,hi,he,hp,?_⟩
+  filter_upwards [hall] with X hX S hs' hdis
+  refine hX S (fun e he => ⟨hs' e he,?_⟩) hdis
+  obtain ⟨hl,hr,h₁,_,h₂,_⟩ := hs' e he
+  constructor <;> linarith
 
 /-- Unequal weights cost half their absolute difference above the average. -/
 theorem weighted_pairs {n : ℕ} {Q : Measure ℝ} {X : Fin n → ℝ} {S : Finset Cuts}

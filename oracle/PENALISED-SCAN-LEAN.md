@@ -7,6 +7,9 @@ axiom report checks the proofs **under their stated hypotheses**. The
 [optimal price](notes/critical-optimum.md) for actual samples still requires
 the following applications.
 
+The [empirical geometry results](PENALISED-SHAPE-LEAN.md) give local
+length bounds and short-bin isolation for the actual near maximiser.
+
 ## Gaussian scans
 
 The [endpoint square proof](notes/scan-squares.md) gives the sharp one-sided
