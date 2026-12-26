@@ -68,6 +68,8 @@ theorem grid_block (h : GridFit f X G P) (hD : Dens f g) (s : Spot f lo hi A B)
     (hV : ∀ l r, A ≤ l → l ≤ r → r ≤ B → p-4*L ≤ T*prim f l → T*prim f r ≤ p+2*d+4*L →
       T*(∫ x in l..r, g x ^ 2) ≤ V/2)
     (hb : Buff (batchZ n T (times f X)) T H L d (γ/4) p) :
+    (∀ x, T*prim f x ∈ Ioc p (p+d) → ∀ e ∈ P, x ∈ Ico e.1 e.2 →
+      A ≤ e.1 ∧ e.2 ≤ B ∧ (n:ℝ)*binLossOf f X e.1 e.2 ≤ lo*η^2) ∧
     HasEnergyOn (midCurve f X P T A B p d) 0 1 (η^2) ∧
       ∀ t ∈ Icc (0:ℝ) 1, |midCurve f X P T A B p d t| ≤ η := by
   have hG' : (0:ℝ) < G := by exact_mod_cast hG
@@ -180,6 +182,23 @@ theorem grid_block (h : GridFit f X G P) (hD : Dens f g) (s : Spot f lo hi A B)
     rw [← h.1.inside_lossOf hD.cont X hk0 hk hk1 kk₁ kk₂] at h3
     exact h3.mono le_rfl le_rfl (div_le_div_of_nonneg_right hbud hlo.le)
   have hE0 := hen.nonneg
+  refine ⟨?_, ?_⟩
+  · intro x hw e he hxe
+    have hkx : k₁ < x := hlt (by linarith [t₁.2, hw.1])
+    have hxk : x < k₂ := hlt (by linarith [t₂.1, hw.2])
+    have he1 : k₁ ≤ e.1 := by
+      by_contra! hc
+      exact hxe.2.not_ge ((kk₁ e he hc).trans hkx.le)
+    have he2 : e.2 ≤ k₂ := kk₂ e he (hxe.1.trans_lt hxk)
+    refine ⟨hk₁.1.le.trans he1, he2.trans hk₂.2.le, ?_⟩
+    have hin : e ∈ insideBins P k₁ k₂ := Finset.mem_filter.mpr ⟨he, he1, he2⟩
+    have h5 : binLossOf f X e.1 e.2 ≤ lossOf f X (insideBins P k₁ k₂) :=
+      Finset.single_le_sum (f := fun e : ℝ × ℝ => binLossOf f X e.1 e.2) (fun e he =>
+        binLossOf_nonneg (h.1.proper e (Finset.filter_subset _ _ he)).2.1.le) hin
+    have h6 := mul_le_mul_of_nonneg_left h5 (Nat.cast_nonneg n : (0:ℝ) ≤ n)
+    have h7 := q.energy
+    rw [div_le_iff₀ hlo] at h7
+    linarith
   refine ⟨(hen.mono (p := p) (q := p+d) (by linarith [t₁.2]) (by linarith [t₂.1])
     q.energy).rescale hd c, fun t ht => ?_⟩
   have g1 : curve f X P T A B (T*prim f k₁) = discr f X T k₁ := by

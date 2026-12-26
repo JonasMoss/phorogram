@@ -113,7 +113,7 @@ theorem bridge_counted (hC : Counted f G X) (hn : 0 < n) (hG : 0 < G) (dir : Boo
     field_simp
     ring
 
-theorem lowerBin_spot {d : Walker} (hd : d.Good c₁ c₂) {X : Fin d.n → ℝ} (hC : Counted f d.G X)
+theorem lowerBin_spot_at {v : ℝ} {d : Walker} (hd : d.GoodAt c₁ c₂ v) {X : Fin d.n → ℝ} (hC : Counted f d.G X)
     (hτ : Agrees f d.G d.τ a₀ b₀) (N : ℕ → ℕ → Prop) (φ : ℕ) (dir : Bool) {a b : ℕ} (hab : a < b)
     (ha : a₀ ≤ a) (hb : b ≤ b₀) (hs : N a b → SafeBin d X a b) :
     lowerBin d N φ dir (a, gridCum X d.G a) (b, gridCum X d.G b) (times f X) =
@@ -149,5 +149,13 @@ theorem lowerBin_spot {d : Walker} (hd : d.Good c₁ c₂) {X : Fin d.n → ℝ}
     unfold phaseIn
     rw [h0, Nat.zero_div]
     simp
+
+theorem lowerBin_spot {d : Walker} (hd : d.Good c₁ c₂) {X : Fin d.n → ℝ} (hC : Counted f d.G X)
+    (hτ : Agrees f d.G d.τ a₀ b₀) (N : ℕ → ℕ → Prop) (φ : ℕ) (dir : Bool) {a b : ℕ} (hab : a < b)
+    (ha : a₀ ≤ a) (hb : b ≤ b₀) (hs : N a b → SafeBin d X a b) :
+    lowerBin d N φ dir (a, gridCum X d.G a) (b, gridCum X d.G b) (times f X) =
+      d.c^(if N a b then phaseIn d φ dir (if dir then a else b) (b-a) (binRate X d.G a b)
+        (times f X) else 0) :=
+  lowerBin_spot_at (hd.atHeight 0) hC hτ N φ dir hab ha hb hs
 
 end OracleCount.GridH1
