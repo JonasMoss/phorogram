@@ -212,3 +212,51 @@ dominates, so the geometric sum gives $\mathbb E(L_G-L_*)\le C/G$.
 For $n\le G<5000 K n$ use Theorem 1 of
 [many knots](many-knots-rate.md) at $d=1/n$ to get $C/n\le C'/G$.
 Only this last appeal uses more than bounded variation in the constants.
+
+## 6. Uneven deterministic menus
+
+The same bound holds with $C d$ for every deterministic $d$-fine menu
+containing $0,1$ when $0<d\le1/n$. Here $d$-fine means meeting every
+closed interval of length $d$. It suffices to bound a finite sub-menu.
+For infinite menus the infimum is measurable by restricting to a
+countable dense subset together with all right-isolated points (also
+countable) and the endpoints, approximating other cuts from the right.
+Theorem 1 cited above handles $d\ge1/(10^5Kn)$ by using $1/n$.
+
+For smaller $d$, take $J=\lfloor1/(2d)\rfloor$ and choose one point
+within $d/2$ of each interior $i/J$. Including the endpoints, all gaps
+are in $[1/J-d,1/J+d]\subset[d,4d]$ and their largest-to-smallest
+ratio is at most three. Bisect each gap repeatedly, so at any step
+the new grid has cell sizes in $[\delta/3,\delta]$, where $\delta$
+is its maximum cell size. We detail the changes needed to obtain
+the same $C\delta$ bound in this step.
+
+* Index points in order. Even points are the old grid. Cell sizes and
+  motion speeds are bounded above by $\delta$, enough for §2. Mark
+  and flag using the two actual cells. The estimate (1) is unchanged.
+* In §3 keep the nominal radii $r_i=3^i r_0$. On either side of $k$
+  use the actual length $a_i$ of the next $r_i/\delta$ cells there.
+  This integer is odd. We have $r_i/3\le a_i\le r_i$ whenever these
+  cells exist. Apply the count threshold $A_i n a_i$. Within a
+  neighboring occupied bin of width $w$ the first radius fits, and
+  the last fitting radius has $a_i>w/9$. Indeed the next index would
+  use more cells than the bin contains, so $w<3r_i$. This proves
+  existence of the stopping indices as before.
+* Keep $R=r_m$ for the nominal maximum and $B$ for the actual union.
+  Every overlap estimate is still $O(R/\delta)$ since odd points are
+  separated by at least $2\delta/3$. The previous radius on the side
+  attaining $m>0$ has length $a_{m-1}\ge r_{m-1}/3$, enough for
+  the same unconditional tail up to constants.
+* In (4) the left cell probability is bounded by
+  $\delta/((1-\eta_m)a_i)$, cancelling the new count bound as before.
+  The conditional probability of falling in the previous interval on
+  the side attaining $m$ is at most $a_{m-1}/((1-\eta_m)a_m)$.
+  Thus the conditional mean there is at most
+  $A_m n a_{m-1}/(1-\eta_m)$ and the failure threshold is
+  $A_{m-1}n a_{m-1}-1$. This retains the same $d_m$ estimate after
+  adjustment of constants. The endpoints of $B$ are still even.
+
+This proves the one-step comparison. The maximum cell sizes sum to
+at most $4d$, so the limiting argument in §5 applies. The choice of
+sub-menu and radii here precedes the sample, apart from the choice
+of which indices first satisfy the count bounds.
