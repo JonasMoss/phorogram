@@ -82,8 +82,12 @@ and the rare scan limit with a fixed deterministic offset.
 * [FastScanPassage](lean/Penalised/FastScanPassage.lean) and
   [FastScanMesh](lean/Penalised/FastScanMesh.lean) verify the
   [first-passage convolution and the mesh density identity](notes/scan-squares.md#minimum-decomposition-on-a-fixed-mesh)
-  for the proposed minimum disintegration. The radial path law still
-  needs to be matched to these densities.
+  for the proposed minimum disintegration.
+* [ScanFDD.finite_law](lean/Penalised/FastScanFDD.lean) identifies the
+  [finite-dimensional densities](notes/scan-squares.md#finite-dimensional-law-of-the-pinned-radius)
+  of the pinned three-dimensional radius, including the entrance factor.
+  The mixture over both sides and its identification on continuous
+  path space are separate steps.
 
 ## Resampling and empirical costs
 
