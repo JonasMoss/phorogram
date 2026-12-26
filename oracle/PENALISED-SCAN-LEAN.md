@@ -1,0 +1,97 @@
+# What Lean verifies on the way to 11/3
+
+Run `lake build Penalised` followed by
+`lake env lean oracle/lean/PenalisedScanAudit.lean` at the repository root.
+The [audit](lean/PenalisedScanAudit.lean) lists the declarations. A clean
+axiom report checks the proofs **under their stated hypotheses**. The
+[optimal price](notes/critical-optimum.md) for actual samples still requires
+the following applications.
+
+## Gaussian scans
+
+* [FastScanCover](lean/Penalised/FastScanCover.lean) treats a one-sided
+  scan on a length-three window with minimum length one. The endpoint
+  mesh has at most $16u^4$ pairs for $u\ge2$. Each valid pair leaves a
+  core of length at least $1/2$. The larger of two strips suffices, giving
+  two tests per pair. For a standard Gaussian core $G$ independent of $V$,
+  integration of the tangent exponential to the Gaussian log density gives
+  $P(G>u-V/u)\le e^{-u^2/2} E e^V/(u\sqrt{2\pi})$.
+  Thus the one-sided bound is $32 M u^3 e^{-u^2/2}/\sqrt{2\pi}$
+  for strip exponential moments bounded by $M$. The reflected normal
+  moment estimate is proved separately.
+* [FastScanReflection](lean/Penalised/FastScanReflection.lean) proves
+  the law of the normalised running maximum and independence of each
+  adjacent strip from its core. Bounding the whole range handles both
+  orientations. [FastScanWindow](lean/Penalised/FastScanWindow.lean)
+  gives the two-sided window estimate for a pre-Brownian process with
+  measurable evaluations and everywhere continuous paths.
+* [FastScanWiener](lean/Penalised/FastScanWiener.lean), theorem
+  `wiener_scan`, proves [the continuous upper bound](notes/critical-extremes.md)
+  for the canonical Wiener law. For $a\ge0$, $H>0$, $q\ge1$, $u\ge2$,
+  the probability of any absolute standardised increment above $u$ in
+  $[a,a+H]$ of duration at least $q$ is bounded by
+  $1024 e^{32}(H/q) u^3 e^{-u^2/2}/\sqrt{2\pi}$. The constant is loose.
+  [FastScanPacking](lean/Penalised/FastScanPacking.lean) proves the dyadic
+  reduction and constructs separated start blocks of length $M^2$
+  with gaps $M$. The discarded events are covered by one long-duration
+  scan, one terminal window and a length-$2M$ scan for each gap.
+* `wiener_growing` instantiates [FastScanBlocks](lean/Penalised/FastScanBlocks.lean)
+  for those Wiener events. With $J>0$, $L,x\to\infty$, $x=o(L)$,
+  $v=L+(5/3)\log L+x+y$ and fixed $y$, scan with threshold $\sqrt v$,
+  minimum length one and horizon $J/(L\,\mathrm{width}(L))$.
+  The limit of the exceedance probability divided by $e^{-x/2}$ is
+  $J e^{-y/2}/(2\sqrt{2\pi})$ **assuming the compact limit**.
+  Specifically, for each fixed $M>1$, starts in $[0,M^2]$ and durations
+  in $[1,M]$, divide the two-sided exceedance probability by
+  $v^{3/2}e^{-v/2}$. The required limit is
+  $M^2(1-1/M)/(2\sqrt{2\pi})$. No additional pack hypotheses remain.
+* [FastScanCovariance](lean/Penalised/FastScanCovariance.lean) proves the
+  local expansion needed for that compact problem. For overlapping intervals
+  of lengths at least $m>0$, first length $d$ and total absolute endpoint
+  displacement $D$, the error in approximating $1-\mathrm{cov}$ by
+  $D/(2d)$ is at most $D^2/m^2$. For lengths at most $M$ the global
+  lower bound is $\min(1,D/(4M))$. The sharp extreme-value argument
+  and the varying-offset extension remain open.
+
+## Resampling and empirical costs
+
+* [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves
+  preservation of the joint law under a pilot-selected exchange of two
+  finite product arrays. A retained weight may depend on the pilot and
+  other coordinates but must ignore its own coordinate and vanish off
+  the refresh mask. This gives exact cancellation, then a covariance
+  bound involving the second moment of the change in count and that
+  of the retained score.
+* [FastBridgeInnovations](lean/Penalised/FastBridgeInnovations.lean)
+  proves the joint product law of finitely many normalised midpoint
+  innovations and a countable skeleton of Brownian values, under the
+  geometric avoidance conditions in `skeleton_product`. The midpoint
+  reconstruction and scale-score splitting identities hold pathwise.
+  Instantiate the dyadic cells of the [pilot experiment](notes/response-tubes.md),
+  iterate the identities and prove the count and score moment estimates.
+* [FastEmpiricalPressure](lean/Penalised/FastEmpiricalPressure.lean)
+  centres the density-power criterion exactly, freezes the linear term
+  and bounds the quadratic error for a coupled mass increment. The
+  partition inequality is pathwise, so selection after seeing the data
+  is allowed. It requires the cellwise estimates simultaneously on the
+  selected cells. Obtain these from the coupling and regularity bounds,
+  then control their sums and exceptional events on the pressure scale.
+
+## Upstream probability sources checked
+
+The local toolchain is Lean 4.37.1. These links are search results,
+not new build dependencies.
+
+* TauCeti (4.38.0-rc2) proves the interval bridge law and independence
+  from the cut-out path in
+  [Bridge/Interval](https://github.com/TauCetiProject/TauCeti/blob/7e5df5431275b4b4a2ed2abb835344a65ddb57ac/TauCeti/Probability/BrownianMotion/Bridge/Interval.lean).
+  See also [product conditional expectation](https://github.com/TauCetiProject/TauCeti/blob/7e5df5431275b4b4a2ed2abb835344a65ddb57ac/TauCeti/Probability/ProductMeasure/CondExp.lean)
+  and [Gaussian Mills ratios](https://github.com/TauCetiProject/TauCeti/blob/7e5df5431275b4b4a2ed2abb835344a65ddb57ac/TauCeti/Probability/Distributions/Gaussian/MillsRatio.lean).
+* PaperLib (4.37.0) contains [Pickands double sums](https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/PaperLib/Probability/ExtremeValue/PickandsDoubleSum.lean)
+  for Ornstein–Uhlenbeck processes and [Gaussian supremum bounds](https://github.com/google-deepmind/formal-papers/blob/a83cc06f548cf3e81555fba2de928e8d66fbe8e5/PaperLib/Probability/Concentration/GaussianIncrementSupremum.lean).
+  The [vendored reflection law](../vendor/kmt/PaperLib/Probability/BrownianMotion/ReflectionHitting/ReflectionLaw.lean)
+  already gives equality of maximum and absolute endpoint tails.
+* Mathlib provides the normal density, moment generating function and
+  independent product integration used here. Searches across these
+  libraries did not locate a Lean proof of the exact two-endpoint
+  result in [Kabluchko, Proposition 1](https://arxiv.org/pdf/1007.0312#page=7).

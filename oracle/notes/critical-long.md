@@ -11,7 +11,7 @@ without the rare scan asymptotic.
 ## Result
 
 Sum over actual selected long bins wholly on a slope. At their left
-end $x_i$ put $w_i=f(x_i)^\gamma$, $z_i=|I_i|/(hr(x_i))$. Define
+end $x_i$ (physical coordinate, with the one-sided slope of that piece) put $w_i=f(x_i)^\gamma$, $z_i=|I_i|/(hr(x_i))$. Define
 $$
  N=\frac1d\mathbb E\sum_i w_i,\qquad
  D=\frac1d\mathbb E\sum_i w_i(z_i-1)^2(z_i+2)/2 .
@@ -51,7 +51,7 @@ Use Bernstein on the two counts. This works also inward from a
 piece endpoint. Hence all fixed moments of the slope intersection
 length in local units at a fixed point are bounded on the good event.
 
-Consequently for a random union of discarded slope tiles of expected
+Consequently, still on the global good event, for a random union of discarded slope tiles of expected
 length $v$, the expected sum of $(|I_i|/h)^j/d$ over slope bins
 contained there is $O(\sqrt v)$ for $j=1,2,3$, by integrating the
 $(j-1)$st power over covered points and Cauchy–Schwarz. Bins
@@ -80,7 +80,7 @@ the slope. Require the geometry and the estimates below throughout
 the enlarged tile. Failure per tile costs $O(L^{-12})$ by taking
 arbitrary polynomial confidence and union bounding over $O(L^2)$
 unit tiles. Omitted and failed tiles have expected total length
-$O(hL^2+L^{-12})$. Subdivide them into $h$-tiles and apply the
+$O(hL^2+L^{-12})$. Subdivide them into $h$-tiles, requiring $O(dv+d/L^2)$ tiles in expectation for discarded length of mean $v$. Apply the
 same count and noise bounds as above, charging edge bins once
 and using the dyadic estimate for lengths beyond $hL^3$. Combined
 with the moment argument this costs $o(1/L)$ in scaled risk,
@@ -246,9 +246,10 @@ $s/(L^{2/3}l)\to+\infty$, (2) gives
 $$
  L[H_n(P+s)-H_n(P)] = bs+o(s)
 $$
-by the mean value theorem. For the other offsets in condition 2
-of the [argmin theorem](critical-optimum.md), (1) gives the
-following **equivalent** target, with $J=N-D$:
+by the mean value theorem. For general offsets (1) gives the following
+equivalent target for an increment with linear-scale remainder,
+with $J=N-D$. This is stronger than the long estimate in the
+[revised argmin theorem](critical-optimum.md) for negative diverging offsets.
 $$
  L[J(P)-J(P+s)]=bs+o(1+|s|).
 $$
