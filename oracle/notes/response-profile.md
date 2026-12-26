@@ -13,6 +13,10 @@ slope jump, the comparison after a price shift and the quadratic
 bound at the predicted minimum. The limiting arguments below
 remain on paper.
 
+The [fine-noise argument](response-tubes.md) now proposes a proof of
+condition (3) below. Its sufficiency gives the simpler explicit
+optimal price even on sequences formerly excluded.
+
 ## A deterministic scalar problem for every width sequence
 
 Use [the optimum notation](critical-optimum.md), including $T>0$,

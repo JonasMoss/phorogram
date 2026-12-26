@@ -204,7 +204,9 @@ sample sizes of logarithmic density one after using the thickened
 exceptional set in the curvature lemma. The exceptional-set step
 is the only place here that excludes sequences. Removing it
 requires further regularity specific to the Brownian pressure
-or another way to control the secants.
+or another way to control the secants. The subsequent
+[fine-noise draft](response-tubes.md) proposes this regularity
+through a bound on the response of the normalised bin count.
 
 ## One-sided conclusion for every sequence
 
