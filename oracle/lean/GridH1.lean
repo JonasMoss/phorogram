@@ -30,8 +30,19 @@ public import GridH1.FineUpper
 public import GridH1.AllUpper
 public import GridH1.RunCount
 public import GridH1.BandCrossings
+public import GridH1.AllScale
+public import GridH1.SparseRuns
+public import GridH1.DyadicSupply
+public import GridH1.LocalSwingMark
+public import GridH1.CappedCells
 
 /-! # Bins on grids, densities in H¹[0,1]
+
+`grid_coarse_order` gives both mean bounds on every positive grid through n^(3/4)
+for strictly positive nonuniform H¹ densities. `grid_min_order_all` and
+`grid_min_order_probability_all` require the remaining hypothesis `FineGridLower`.
+`dyadic_supply_dens`, `grid_sparse_limit`, `SparseCells.runs`, `local_swing_marks`
+and `capped_cells_log` provide ingredients for that hypothesis.
 
 `grid_adaptive_order` proves matching mean bounds of order n^(4/15) G^(1/5)
 for strictly positive nonuniform H¹ densities, uniformly for n^(319/240) ≤ G ≤ n^p
