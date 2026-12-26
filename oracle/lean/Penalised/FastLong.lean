@@ -93,19 +93,26 @@ theorem full_window :
 
 def longPrice (α β x : ℝ) := 64*(4*β/α+2)*x
 
+/-- One charge per selected bin controls every prefix, using the
+expected count of the whole bin as denominator. -/
+def PrefixBudget {n : ℕ} (Q : Measure ℝ) (X : Fin n → ℝ) (w T R : ℝ) :=
+  ∀ S : Finset (ℝ × ℝ),
+    (∀ e ∈ S, 0 ≤ e.1 ∧ e.2 ≤ 1 ∧ w ≤ e.2-e.1) →
+    (↑S : Set (ℝ × ℝ)).PairwiseDisjoint (fun e => Ico e.1 e.2) →
+    ∃ Y : ℝ × ℝ → ℝ, (∀ e ∈ S, 0 ≤ Y e) ∧ (∑ e ∈ S, Y e) ≤ R ∧
+      ∀ e ∈ S, ∀ t ∈ Icc e.1 e.2, (centered Q X e.1 t)^2 ≤
+        (T + Y e)*mean Q n (Ico e.1 e.2)
+
 set_option maxHeartbeats 700000 in
 /-- One charge per dyadic cell. No upper bound on the bin length
 other than containment in [0,1]. -/
-theorem long_bins :
+theorem prefix_bins :
     ∃ B : ℝ, 1 ≤ B ∧ ∀ {f g : ℝ → ℝ} {n : ℕ} {α β w x : ℝ},
     Dens f g → 2 ≤ n → Slopes f α β → 0 < α → 0 < β → 0 < w →
     1 ≤ x → x ≤ n*α*w/2 →
     ∃ R : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ R X) ∧ Integrable R (law (densLaw f) n) ∧
       (∫ X, R X ∂law (densLaw f) n) ≤ 192/w * (B*(4*β/α+1)*exp (-x/2)) ∧
-      ∀ᵐ X ∂law (densLaw f) n, ∀ S : Finset (ℝ × ℝ),
-        (∀ e ∈ S, 0 ≤ e.1 ∧ e.2 ≤ 1 ∧ w ≤ e.2-e.1) →
-        (↑S : Set (ℝ × ℝ)).PairwiseDisjoint (fun e => Ico e.1 e.2) →
-        ∑ e ∈ S, excess (densLaw f) (√(longPrice α β x)) (Ico e.1 e.2) X ≤ R X := by
+      ∀ᵐ X ∂law (densLaw f) n, PrefixBudget (densLaw f) X w (longPrice α β x) (R X) := by
   obtain ⟨B,hB,h⟩ := full_window
   refine ⟨B,hB,?_⟩
   intro f g n α β w x hd hn hf ha hb hw hx hv
@@ -119,7 +126,8 @@ theorem long_bins :
       ∃ Y : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ Y X) ∧ Integrable Y (law Q n) ∧
         (∫ X, Y X ∂law Q n) ≤ B*(4*β/α+1)*exp (-x/2) ∧
         ∀ᵐ X ∂law Q n, ∀ l r, z.covers l r →
-          excess Q (√(longPrice α β x)) (Ico l r) X ≤ Y X := by
+          ∀ t ∈ Icc l r, (centered Q X l t)^2 ≤
+            (longPrice α β x + Y X)*mean Q n (Ico l r) := by
     obtain ⟨hp,hpa,hbq,hq,hlen,_,hr,_⟩ := hval z hz
     have hab : z.a ≤ z.b := by linarith
     have hpq := hpa.trans (hab.trans hbq)
@@ -155,16 +163,12 @@ theorem long_bins :
     have hlr := hla.trans (hab.trans hbr)
     have hle : m ≤ mean Q n (Ico l r) :=
       mul_le_mul_of_nonneg_left (measureReal_mono (Ico_subset_Ico hla hbr)) (Nat.cast_nonneg n)
-    have hI := hm'.trans_le hle
-    have hsq : (centered Q X l r)^2 ≤ 64*(W+1+x)*x + R X := by
+    intro t ht'
+    have hsq : (centered Q X l t)^2 ≤ 64*(W+1+x)*x + R X := by
       unfold Q
-      rw [centered_eq hd (by omega) X (hp.trans hl) hlr (hrq.trans hq)]
-      exact hX l r hl hlr hrq
-    refine max_le ?_ (div_nonneg (hp' X) hm'.le)
-    rw [sq_sqrt ht,sub_le_iff_le_add',
-      score,div_pow,sq_sqrt hI.le]
-    refine (div_le_div_of_nonneg_left (sq_nonneg _) hm' hle).trans ?_
-    apply (div_le_iff₀ hm').mpr
+      rw [centered_eq hd (by omega) X (hp.trans hl) ht'.1 (ht'.2.trans (hrq.trans hq))]
+      exact hX l t hl ht'.1 (ht'.2.trans hrq)
+    refine le_trans ?_ (mul_le_mul_of_nonneg_left hle (add_nonneg ht (div_nonneg (hp' X) hm'.le)))
     rw [add_mul,div_mul_cancel₀ _ hm'.ne']
     refine hsq.trans ?_
     unfold longPrice
@@ -180,11 +184,62 @@ theorem long_bins :
     exact mul_le_mul_of_nonneg_right hcard (by positivity)
   have ha' := D.finite_toSet.eventually_all.mpr hall
   filter_upwards [ha'] with X hX S hs hdis
-  refine pack hw hval hcov (fun z => Y z X) (fun z hz => hp z hz X)
-    (fun l r => excess Q (√(longPrice α β x)) (Ico l r) X) hX S ?_ hdis
-  intro e he'
-  obtain ⟨a,b,c⟩ := hs e he'
-  exact ⟨a,b,c,by linarith⟩
+  have covers (l r : ℝ) (he : (l,r) ∈ S) : ∃ z ∈ D, z.covers l r := by
+    obtain ⟨a,b,c⟩ := hs (l,r) he
+    exact hcov l r a b c (by change 0 ≤ l at a; change r ≤ 1 at b; linarith)
+  let : Nonempty Cell := ⟨⟨0,0,0,0⟩⟩
+  choose! J hj hJ using covers
+  let F := fun l r => Y (J l r) X
+  refine ⟨fun e => F e.1 e.2, fun e he => hp _ (hj _ _ he) _,?_,
+    fun e he => hX _ (hj _ _ he) _ _ (hJ _ _ he)⟩
+  have hinj : InjOn (fun e : ℝ × ℝ => J e.1 e.2) ↑S := by
+    have inside (e : ℝ × ℝ) (he : e ∈ S) : (J e.1 e.2).a ∈ Ico e.1 e.2 := by
+      have hlen := (hval _ (hj e.1 e.2 he)).2.2.2.2.1
+      exact ⟨(hJ _ _ he).2.1,lt_of_lt_of_le (by linarith) (hJ _ _ he).2.2.1⟩
+    intro e he f hf heq
+    by_contra hne
+    have h' := inside e he
+    change J e.1 e.2 = J f.1 f.2 at heq
+    rw [heq] at h'
+    exact Set.disjoint_left.mp (hdis he hf hne) h' (inside f hf)
+  have hsub : S.image (fun e => J e.1 e.2) ⊆ D :=
+    Finset.image_subset_iff.mpr fun e he => hj _ _ he
+  simpa only [Finset.sum_image hinj] using
+    (Finset.sum_le_sum_of_subset_of_nonneg (f := fun z => Y z X) hsub (fun z hz _ => hp z hz X))
+
+set_option maxHeartbeats 700000 in
+/-- One charge per dyadic cell. No upper bound on the bin length
+other than containment in [0,1]. -/
+theorem long_bins :
+    ∃ B : ℝ, 1 ≤ B ∧ ∀ {f g : ℝ → ℝ} {n : ℕ} {α β w x : ℝ},
+    Dens f g → 2 ≤ n → Slopes f α β → 0 < α → 0 < β → 0 < w →
+    1 ≤ x → x ≤ n*α*w/2 →
+    ∃ R : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ R X) ∧ Integrable R (law (densLaw f) n) ∧
+      (∫ X, R X ∂law (densLaw f) n) ≤ 192/w * (B*(4*β/α+1)*exp (-x/2)) ∧
+      ∀ᵐ X ∂law (densLaw f) n, ∀ S : Finset (ℝ × ℝ),
+        (∀ e ∈ S, 0 ≤ e.1 ∧ e.2 ≤ 1 ∧ w ≤ e.2-e.1) →
+        (↑S : Set (ℝ × ℝ)).PairwiseDisjoint (fun e => Ico e.1 e.2) →
+        ∑ e ∈ S, excess (densLaw f) (√(longPrice α β x)) (Ico e.1 e.2) X ≤ R X := by
+  obtain ⟨B,hB,h⟩ := prefix_bins
+  refine ⟨B,hB,?_⟩
+  intro f g n α β w x hd hn hf ha hb hw hx hv
+  obtain ⟨R,hp,hi,he,hall⟩ := h hd hn hf ha hb hw hx hv
+  refine ⟨R,hp,hi,he,?_⟩
+  filter_upwards [hall] with X hX S hs hdis
+  obtain ⟨Y,hy,hY,hbound⟩ := hX S hs hdis
+  refine le_trans (Finset.sum_le_sum ?_) hY
+  intro e he
+  obtain ⟨hl,hr,hw'⟩ := hs e he
+  have hlr := sub_pos.mp (hw.trans_le hw')
+  have hm : 0 < mean (densLaw f) n (Ico e.1 e.2) := by
+    rw [mass_eq hd hn hl hlr.le hr]
+    exact mul_pos (by exact_mod_cast (by omega : 0 < n))
+      ((mul_pos ha (sub_pos.mpr hlr)).trans_le (hf _ _ hl hlr.le hr).1)
+  have hx' : 0 < x := by linarith
+  apply max_le _ (hy _ he)
+  rw [sq_sqrt (by unfold longPrice; positivity : 0 ≤ longPrice α β x),sub_le_iff_le_add',
+    score,div_pow,sq_sqrt hm.le,div_le_iff₀ hm]
+  exact hbound e he _ (right_mem_Icc.mpr hlr.le)
 
 /-- At the draft's width 1/(d L^6), the expected remainder is O(d/L).
 The bound holds simultaneously for arbitrary bounded nonnegative weights. -/
