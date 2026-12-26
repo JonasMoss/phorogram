@@ -127,17 +127,18 @@ variable {I} {D : Data n} {L : ℚ} {s : Frame}
 theorem den_pos (I : Input n) (h : s.Good n) (i : Fin n) : 0 < I.den s i :=
   Nat.add_pos_left (Nat.add_pos_left (h.positive.trans_le h.lower) _) _
 
-theorem floor_eq (hn : 0 < n) (h : Encodes I D L) (b : ℕ) (hs : s.Good n) (i : Fin n) :
-    ⌊(Data.scale n b * D.p i)^2 / (s.mid n + D.c i)⌋₊ = I.num b s i / I.den s i := by
+theorem ratio_eq (hn : 0 < n) (h : Encodes I D L) (b : ℕ) (hs : s.Good n) (i : Fin n) :
+    (Data.scale n b * D.p i)^2 / (s.mid n + D.c i) = (I.num b s i : ℚ)/I.den s i := by
   have hd := hs.positive
   have hpos := hd.trans_le hs.lower
-  have e : (Data.scale n b * D.p i)^2 / (s.mid n + D.c i) =
-      (I.num b s i : ℚ) / I.den s i := by
-    rw [h.mass,h.offset,← scale_eq]
-    unfold Frame.mid Frame.l Frame.u num den Frame.twice Frame.center
-    push_cast
-    field_simp
-  rw [e,Nat.floor_div_eq_div]
+  rw [h.mass,h.offset,← scale_eq]
+  unfold Frame.mid Frame.l Frame.u num den Frame.twice Frame.center
+  push_cast
+  field_simp
+
+theorem floor_eq (hn : 0 < n) (h : Encodes I D L) (b : ℕ) (hs : s.Good n) (i : Fin n) :
+    ⌊(Data.scale n b * D.p i)^2 / (s.mid n + D.c i)⌋₊ = I.num b s i / I.den s i := by
+  rw [ratio_eq hn h b hs,Nat.floor_div_eq_div]
 
 theorem width_eq (hn : 0 < n) (h : Encodes I D L) (b : ℕ) (hs : s.Good n) (i : Fin n) :
     D.width b (s.mid n) i = (I.ticks b s i : ℚ) / scale n b := by
@@ -483,5 +484,83 @@ theorem certified_ticks (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
   have h := D.certified hn b L hz hlen S
   rw [he,Rat.cast_div,Rat.cast_natCast,Rat.cast_natCast] at h
   exact ⟨hb,h⟩
+
+
+/-- The actual normalized rationals stored by `Data.search`. -/
+def Small (q : ℚ) (W : ℕ) : Prop := q.num.natAbs.size ≤ W ∧ q.den.size ≤ W
+
+private theorem small_div {a d W : ℕ} (hd : 0 < d) (ha : a.size ≤ W) (hb : d.size ≤ W) :
+    Small ((a:ℚ)/d) W := by
+  let q := (a:ℚ)/d
+  have hv : q.den ∣ d := by
+    have h := Rat.den_dvd a d
+    rw [Rat.divInt_eq_div] at h
+    push_cast at h
+    exact_mod_cast h
+  have hq : 0 ≤ q := by unfold q; positivity
+  have he : q.num.natAbs * d = a * q.den := by
+    have h : (q.num.natAbs:ℚ)*d = (a:ℚ)*q.den := by
+      rw [num_eq hq,mul_right_comm,show q * d = a from div_mul_cancel₀ _ (by positivity)]
+    exact_mod_cast h
+  have hu := Nat.le_of_dvd hd hv
+  have hl := Nat.le_of_mul_le_mul_right (he.trans_le (Nat.mul_le_mul_left _ hu)) hd
+  exact ⟨(Nat.size_le_size hl).trans ha,(Nat.size_le_size hu).trans hb⟩
+
+structure Stored (D : Data n) (b W : ℕ) (s : Frame) : Prop where
+  lo : Small (s.l n) W
+  hi : Small (s.u n) W
+  mid : Small (s.mid n) W
+  gap : Small ((s.u n - s.l n)*(n:ℚ)^3) W
+  quotient : ∀ i, Small ((Data.scale n b * D.p i)^2 / (s.mid n + D.c i)) W
+  width : ∀ i, Small (D.width b (s.mid n) i) W
+  subtotal : ∀ S : Finset (Fin n), Small (∑ i ∈ S, D.width b (s.mid n) i) W
+  adjusted : Small ((∑ i, D.width b (s.mid n) i) + n/Data.scale n b) W
+
+theorem Input.Bounded.stored {I : Input n} {s : Frame} {b W : ℕ}
+    (h : I.Bounded b W s) (hn : 0 < n) (he : Encodes I D L) (hs : s.Good n) :
+    Stored D b W s := by
+  have hd := hs.positive
+  have hscale : 0 < scale n b := by unfold scale; positivity
+  have twice : s.d ≤ s.twice := by unfold Frame.twice; omega
+  have hden : (n^2*s.d).size ≤ W := (Nat.size_le_size (Nat.mul_le_mul_left _ twice)).trans h.common
+  have hd' : s.d.size ≤ W := (Nat.size_le_size twice).trans h.twice
+  constructor
+  · rw [Frame.l,← Nat.cast_pow,← Nat.cast_mul]
+    exact small_div (by positivity) ((Nat.size_le_size (by omega : s.lo ≤ 2*s.lo)).trans h.lo) hden
+  · rw [Frame.u,← Nat.cast_pow,← Nat.cast_mul]
+    exact small_div (by positivity) ((Nat.size_le_size (by omega : s.hi ≤ 2*s.hi)).trans h.hi) hden
+  · have hx : s.mid n = (s.center:ℚ)/(↑(n^2*s.twice):ℚ) := by
+      unfold Frame.mid Frame.l Frame.u Frame.center Frame.twice
+      push_cast
+      ring
+    rw [hx]
+    exact small_div (by unfold Frame.twice; positivity) h.center h.common
+  · have hx : (s.u n - s.l n)*(n:ℚ)^3 = (↑((s.hi-s.lo)*n):ℚ)/s.d := by
+      rw [Frame.u,Frame.l,← sub_div,Nat.cast_mul,Nat.cast_sub hs.ordered]
+      field_simp
+    rw [hx]
+    exact small_div hd
+      ((Nat.size_le_size (Nat.le_mul_of_pos_right _ hscale)).trans h.gap) hd'
+  · intro i
+    rw [Input.ratio_eq hn he b hs]
+    exact small_div (I.den_pos hs i) (h.num i) (h.den i)
+  · intro i
+    rw [Input.width_eq hn he b hs]
+    exact small_div hscale (h.ticks i) h.scaleBits
+  · intro S
+    simp only [Input.width_eq hn he b hs,← Finset.sum_div,← Nat.cast_sum]
+    exact small_div hscale (h.subtotal S) h.scaleBits
+  · rw [Input.total_eq hn he b hs,← scale_eq,← add_div,← Nat.cast_add]
+    exact small_div hscale
+      ((Nat.size_le_size (Nat.le_mul_of_pos_right _ he.pos)).trans h.high) h.scaleBits
+
+/-- Bounds for both the trace and the rational implementation hold
+with the same budget on every interval it visits. -/
+theorem rational_bits (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
+    (hc : ∀ i, (D.c i).den ∣ n) (h4 : ∀ i, D.c i ≤ 4) (hL : 0 ≤ L) (b : ℕ) :
+    ∀ s ∈ ((encode D L).search b).visited, Stored D b (budget n b (lengthBits L)) s := by
+  intro s hs
+  obtain ⟨hg,_,hb⟩ := (anchored hn hp hc h4 hL b).2.2.2.2 s hs
+  exact hb.stored hn (encode_eq hn hp hc hL) hg
 
 end LinearZero.Approx.Bits
