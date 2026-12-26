@@ -2,8 +2,8 @@
 
 Research draft. The calculation below gives a local theorem for the empirical
 problem, with a proof on paper. Its use as a prediction for the full
-partition is conjectural. The distinction matters because the two exterior
-endpoints here are deterministic.
+partition requires a separate [global block argument](critical-global.md).
+The two exterior endpoints here are deterministic.
 
 ## Result
 
@@ -263,9 +263,10 @@ height bound. The penalty per bin in the same units is
 $\lambda+o_P(1)$ since $N_I/n=O_P(\ell)$ uniformly. There are at most
 three terms, so taking suprema proves (1).
 
-## What remains open
+## From one insertion to the global problem
 
-The coefficient $5/3$ is a candidate for the **global** transition with
+The [global proof draft](critical-global.md) derives the same coefficient
+$5/3$ for the **global** transition with
 continuous endpoints and these sufficiently populated widths. It is
 independent of the fixed power and polynomial exponent in $L$ units.
 A fixed multiplier of $w$ shifts $L$ by a constant, which matters on

@@ -155,7 +155,7 @@ one, yet their limiting risks differ by a factor of three.
   allowing the existing transfer to all evaluation powers. The limiting
   bias is $C_γ$ and the limiting noise is $2C_γ$.
 
-### The unresolved inner window
+### Beyond the formalised margin
 
 For the polynomial widths above, the sufficient margin in absolute price
 units is $|λ_n-L_n|\gg\sqrt{L_n\log L_n}$, with the ratio diverging.
@@ -163,7 +163,12 @@ The theorem leaves $λ_n=L_n$ and offsets of order $\log L_n$ open.
 A [local calculation](notes/critical-extremes.md) predicts a correction
 of $+(5/3)\log L_n$ for one insertion with fixed exterior endpoints.
 The [Brownian experiments](sim/critical/README.md) show strong grid
-effects. Neither establishes the global transition.
+effects. A separate [global proof draft](notes/critical-global.md)
+extends the coefficient to jointly selected partitions under the stronger
+population condition $nw_n/(\log n)^3\to\infty$ and piecewise smoothness.
+It places the nominal price $L_n$ on the threefold-risk side and leaves
+a window of order $\log\log L_n$ around the corrected price. This last
+step has not been checked in Lean.
 
 ## How the short bins enter at fixed limiting price
 
