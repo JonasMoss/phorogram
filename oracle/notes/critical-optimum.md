@@ -94,8 +94,16 @@ justify 3. In the limiting excess function one could replace $x$ by
 $x+c(x-\sqrt{\log L})_+$ for any fixed $c>0$. This preserves every
 fixed-offset limit and both divergent endpoints while changing the
 decay at $2\log L$ and hence the predicted logarithmic coefficient.
-The [local rare-mark calculation](critical-rare.md) derives the predicted tail before selection. A proof needs control of rare marks after global selection, including
-exceptional bins and expectation tails at the $1/L$ scale.
+The [local rare-mark calculation](critical-rare.md) derives the predicted tail before selection. The
+[exterior comparison](rare-exterior.md) and
+[aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
+give a proposed proof of 3, including exceptional bins and expectation
+tails. The [Lean profile calculation](../lean/Penalised/FastRareRate.lean)
+proves strict minimality at $s_*$ for $G$. Its theorem
+`priceRisk_min` also gives the exact minimiser $P+s_*$ for
+$b(\lambda-L)/L+A\exp(-(\lambda-B_L)/2)$ for every $L,A,b>0$.
+The histogram conclusion
+still requires the stochastic inputs, in particular 1 and 2.
 
 For 2 the profile itself has the stated increments by the mean value
 theorem. Its error may be larger than $1/L$. For example, in the

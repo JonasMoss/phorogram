@@ -1,0 +1,293 @@
+# A local shift with the whole exterior optimised
+
+Paper argument for the short contribution in
+[the optimum problem](critical-optimum.md). Use the hypotheses there,
+$x=\lambda-B_L\to\infty$, $x\le 2\log L+O(1)$, $\rho=e^{-x/2}$.
+In particular $\rho\gtrsim L^{-1}$. We use
+[regular slope geometry](critical-geometry.md) and the
+[conditional rare scan](critical-rare.md). No independence between
+tiles is required.
+
+## Tile inequalities
+
+Use minimum width $q=w/h$ in units $h=1/d$ on a deterministic slope tile $T=[0,\tau]$,
+$0<\tau<\min r/10$ fixed, far enough from piece boundaries for the
+geometry estimate at fixed small tolerance $\epsilon$. Write
+$f_0,f'_0,r_0$ for values at its left end, $a=|f'_0|/\sqrt{f_0}$,
+$\kappa=r_0/(3\sqrt{2\pi})$. Pack full cells $C$ of length
+$p=L^{-9/10}$ from the left in $T$. Shave $b=p/(100\lceil(\log L)^2\rceil)$
+at each end to give a closed core $K$. Write $K_j$ for a further
+trim by $jb$ and $D=\bigcup_C K_3$.
+
+Collapse shorts to their left ends. On the sample geometry event let
+$N(A),M(A)$ indicate a collapsed cut, respectively a marked cut, in
+$A\subset T$. Set both to zero off that event. We need the following
+geometry with unconditional failure $O(L^{-6})$. In and just around
+$T$ any short has a long on each side, each interface has adjacent
+long widths within $\epsilon$ of $r_0$, and at most one collapsed
+cut lies in $T$. Include any short straddling either end.
+An immaterial enlargement of $\epsilon$ covers local variation of $r$.
+
+For each fixed small $\eta>0$, uniformly in these tiles,
+$$
+\begin{split}
+ \mathbb E M(D)&\le
+ \rho[(\kappa+O(\epsilon))e^{\eta/2}\mathbb E N(T)+o(1)]
+ +\Pr(F_T),\\
+ \mathbb E M(T)&\ge
+ \rho[(\kappa-O(\epsilon))e^{-\eta/2}\mathbb E N(D)-o(1)]
+ -\Pr(F_T).                                                     \tag{1}
+\end{split}
+$$
+Here $F_T$ means on regular geometry a replacement at a selected
+collapsed cut in $T$, within its two adjacent longs and possible
+short, can improve the empirical score by more than $\eta f_0^\alpha/2$.
+For disjoint tiles assigning endpoints once,
+$\sum_T1_{F_T}=O(1/\eta)$ deterministically. Choose one improvement
+per counted interface and keep a nonadjacent subfamily of at least
+half in order along the skeleton. The gains add and sum to at most
+one. We use completed laws. For example strict superlevel sets of
+the exterior supremum below are projections of Borel sets over
+finite partitions and anchors. The same applies directly to the
+joint supremum over those partitions, anchors and the cut location
+in a given Borel region. Thus comparisons of these values are
+universally measurable. A completed-measurable selector can first
+be replaced by a Borel version almost surely.
+
+## Condition outside once
+
+Condition on all observations outside $T$ and the total $m$ inside.
+Let $Y_e(t)$ be the oriented count from 0 to $t$ less $nh f_0 t$,
+multiplied by $\sigma/\sqrt{nh f_0}$ with $\sigma=\operatorname{sign} f'_0$.
+This is known outside the open tile. Put
+$$
+ \xi=\sigma(m-nP(T))/\sqrt{nh f_0},\qquad
+ Y(t)=a\sqrt L\,t^2/2+W(t)+t(\xi-W(\tau))/\tau\quad(0<t<\tau),
+$$
+and $Y=Y_e$ elsewhere. Here $P(T)$ is the physical tile mass.
+We can use independent standard motions $W,U$ on $T$, jointly
+independent of the conditioning data, with the following simultaneous
+approximations of unconditional failure $O(L^{-6})$.
+
+Write $l=\log L$. On a fixed enlargement containing all regular
+neighbours, $Y_e(t)-a\sqrt L\,t^2/2=O(\sqrt l)$ uniformly.
+Also $|\xi|+\|W\|_\infty=O(\sqrt l)$ and increments of $W$ over
+distances at most $s$ are bounded by $C\sqrt{s l}$ at
+$s=b,p,L^{-6}$. These follow by binomial concentration, the
+conditional empirical CDF bound on the enlargement and reflection,
+with trend error $O(\sqrt L h^\beta)$ for density derivative Hölder
+exponent $\beta$. On $T$ we have $\sup|Y_e-Y|=o(1/\sqrt L)$.
+On shorts contained in $T$ standardised increments of $Y_e$ differ
+from those of $U$ by $o(1/\sqrt L)$. Errors are deterministic on
+the good event.
+
+Indeed apply uniform empirical KMT to the $m$ conditional points
+transformed by their CDF $J$ in tile coordinates. Before splitting
+the motion the bridge term in $Y_e$ is
+$$
+ \sqrt{m/(nh f_0)}\left(\int_0^t\sqrt{J'}\,dW
+                 -J(t)\int_0^\tau\sqrt{J'}\,dW\right),
+$$
+absorbing the sign into $W$. The drift correction is $\xi J(t)$.
+KMT at a sufficiently large multiple of $\log n$ costs $O(n^{-10})$
+in failure and $O(\log n/\sqrt{nw})=o(L^{-1/2})$ in standardised
+error for widths at least $q$. Here $J'=1/\tau+O(h)$ and
+$m/(nh f_0)=\tau+O(h+\sqrt{l/(nh)})$. Freezing these costs
+$O((h+\sqrt{l/(nh)})\sqrt L)$ in standardised increments of widths
+at least $q$ by reflection on dyadic covers of $O(1/q)$ intervals
+in total, and the same in unstandardised supremum norm. On shorts
+the smooth drift and linear correction cost
+$O(L^{-3}(\sqrt L+\sqrt l))$ after standardising.
+Apply the [bridge exchange](critical-global.md#41-separate-the-two-sources-of-randomness)
+on a mesh comparable to $L^{-3}$. The long motion retains its endpoint
+and the substitutions cost $O(L^{-3/2}\sqrt l)$ in long path norm
+and standardised short increments by Gaussian tails and reflection
+over the mesh.
+
+Use also a cap $L+C l$ on squared standardised short increments of
+$U$ and $Y_e$ wherever applicable in the fixed enlargement, including
+straddling shorts. For $Y_e$ use the ordinary
+[empirical coupling](critical-extremes.md#5-empirical-transfer)
+on the enlargement with the same tail choices, and for both the
+[scan bound](critical-extremes.md#1-continuous-scan-estimates).
+Likewise changing an endpoint of a regular long by at most $L^{-6}$
+costs $o(1)$ in its squared standardised increment by the ordinary
+coupling and modulus. These sample conditions are marginal,
+requiring no compatibility of couplings.
+
+## A proxy for all exterior choices
+
+Divide scores by $f_0^\alpha$. Allow anchors $A<0<\tau<B$ with
+both distances to $T$ at least $r_0/2$ and $|A|,|B|\le 3r_0$.
+Let $D_{A,B}$ be the supremal exterior score among feasible partitions
+outside $[A,B]$ plus the affine Taylor terms at $f_0$ for the count
+and length of $[A,B]$, all in these units, minus $2\lambda$.
+This is known conditionally. Define
+$$
+ H_{A,B}(t)=D_{A,B}+\frac{(Y(t)-Y_e(A))^2}{t-A}
+                    +\frac{(Y_e(B)-Y(t))^2}{B-t},\qquad
+ H(t)=\sup_{A,B}H_{A,B}(t),\quad t\in T.
+$$
+Use $H_\varnothing$ for the exact supremum of partitions with no
+knot in the open tile, also known conditionally. Exterior scores
+can include any number of marks.
+
+Uniformly $H_{A,B}(t)$ represents insertion of the empty cut up to
+$o(1)$ after optimising the exterior. A short of width $u$ adds
+$Z_U(t,t+u)^2-\lambda+o(1)$ if contained in $T$, and at most
+$C l$ in any case. This follows by the
+[local expansion](critical-global.md#2-local-experiments-that-hold-for-selected-blocks).
+Height differences from $f_0$ are $O(h+\sqrt{L/(nw)})=o(1/L)$,
+sufficient for cubic and penalty errors. Affine terms telescope.
+If a short starts left of $T$ and straddles 0, deleting it into
+its right long costs at most $C l$ by the same calculation and
+produces a partition without a knot in the open tile. On good
+geometry and approximation, for $H_*=\max(H_\varnothing,\sup_T H)$,
+$$
+ N(T)=0\implies H_\varnothing\ge H_*-C l,\qquad
+ t\text{ selected in }T\implies H_{A,B}(t)\ge H_*-C l             \tag{2}
+$$
+for the actual anchors. Each empty competitor is available globally,
+and the actual exterior is bounded by its supremum. Constants absorb
+one unit of slack.
+
+For selected $t$, $|2t-A-B|=O((l/L)^{1/4})$ by comparing with the
+empty midpoint, whose two longs remain regular. The deterministic
+loss is proportional to $L(B-A)(2t-A-B)^2$ by the cubic identity
+and noise costs $O(\sqrt{Ll})$. Thus for selected $t\in K$ and
+every $v\in K$,
+$$
+ H_{A,B}(v)-H_{A,B}(t)
+ =-c\sqrt L(W(v)-W(t))+o(1),\qquad c=a(B-A)=2ar_0+O(\epsilon)+o(1).
+                                                                    \tag{3}
+$$
+The deterministic variation is $O(Lp((l/L)^{1/4}+p))$, coefficient
+and linear bridge variations cost $O(\sqrt{Ll}\,p)$ and pure noise
+variation costs $O(l\sqrt p)$. The same formula holds for actual
+fixed exterior differences of empty empirical scores. We need (3)
+only for the selected anchors.
+
+## Two shifts
+
+For each $K$ reveal the conditioning data, $W$ outside the open core,
+and its minimum and minimising time $z$ on $K$. In particular $H(z)$
+is revealed. Require both endpoint heights above the minimum to be
+at most $C_1\sqrt{p l}$. Define two revealed events including this
+requirement, with $C^\circ,K^\circ$ denoting interiors,
+$$
+\begin{split}
+ E_C^+ &: H(z)\ge \max(H_\varnothing,\sup_{T\setminus C^\circ} H)-l^2,\\
+ E_C^- &: z\in K_1,\quad
+ H(z)>\max(H_\varnothing,\sup_{T\setminus K^\circ} H)+l^2.
+\end{split}
+$$
+In $E_C^+$ additionally require increments across the two margins
+$C\setminus K$ bounded in magnitude by $C_0\sqrt{b l}$.
+All constants in these requirements are chosen sufficiently large.
+By (2)–(3) a selected cut in $K_3$ implies $E_C^+$ on good data.
+The minus events are disjoint, and by (2) on good data they force
+a selected cut in $K^\circ$. We claim
+$$
+ \sum_C\Pr(E_C^+)\le\mathbb E N(T)+o(1),\qquad
+ \sum_C\Pr(E_C^-)\ge\mathbb E N(D)-o(1).                          \tag{4}
+$$
+
+For the first inequality translate $W$ down by $\delta=l^4/\sqrt L$
+on $K$, ramp linearly through the two margins and vanish outside
+$C$. At $z$ the increase in each proxy score is
+$$
+ \delta\left[a\sqrt L(B-A)+O(\sqrt l)\right]
+       +\delta^2[(z-A)^{-1}+(B-z)^{-1}].
+$$
+Indeed, changing $Y(z)$ by $-\delta$ adds the linear term
+$$
+ 2\delta\left(\frac{Y_e(B)-Y(z)}{B-z}-\frac{Y(z)-Y_e(A)}{z-A}\right)
+$$
+besides the displayed quadratic term. The trend bounds give the
+claimed estimate since the anchors are separated from $T$.
+Restrict the source events first to the good path
+and exterior trend bounds, losing $O(L^{-6}/p)=o(1)$ in the sum.
+The increase is uniformly at least a positive constant times $l^4$.
+The scores outside $C^\circ$ and $H_\varnothing$ do not change.
+Hence the translated events are disjoint, each requiring a point
+inside its own cell beating every outside score by more than $l^2$.
+On good data in the target law, (2) implies $N(T)=1$ for their union.
+
+For each translation the image probability is at least $1-o(1)$
+times source probability, uniformly. Indeed only two independent
+Brownian ramp increments of variance $b$ change, by $\pm\delta$,
+with all residual bridges fixed. The density ratio on the original
+increments is at least
+$\exp[-O(\delta\sqrt{l/b}+\delta^2/b)]=1-o(1)$.
+We translate only the marginal space of exterior data and motion.
+In particular no coupling success or geometry is assumed under
+conditioning. In the target law lift the union to the original
+coupling and add unconditional failure once. This proves the upper
+bound in (4).
+
+For the other direction start with good data and a selected cut
+$t\in K_3$. Use a ramp of length $b$ on each side **inside** $K_1$,
+with plateau $K_2$, translating by the same amount. By (2)–(3),
+$W(t)-W(z)=O(l/\sqrt L)$, so the translated minimum $z'$ belongs
+to $K_1$ since outside $K_1$ there is no displacement. The endpoint
+height condition holds with a larger constant since
+$\delta=o(\sqrt{p l})$. The proxy at $t$ for the original anchors
+gains at least a constant times $l^4$, and that at $z'$ is at least
+the new score at $t$ minus $o(1)$ by the same expansion (3).
+Indeed the original anchor imbalance is unchanged and the translated
+path satisfies the needed modulus bounds since $\delta=o(\sqrt{b l})$.
+All scores outside $K^\circ$ remain fixed. Thus the image satisfies
+$E_C^-$. Formally take the inverse image of $E_C^-$ under this
+translation intersected with the original ramp increment bounds.
+It contains the projection of the good selected event up to null
+sets. The same density comparison and summation prove the lower
+bound in (4). This argument only uses the selector in the original joint law.
+Changing the exterior choices as the path changes causes no loss,
+because the gain estimate holds for every allowed anchor pair.
+
+## Test for marks after accounting for the exterior
+
+Use fixed $c_\pm=2ar_0\pm C\epsilon$ bracketing (3) for large $L$,
+both positive. With the minimum $z$ on $K$, write
+$$
+ V_c(J)=\sup_{v\in J,\ q\le u\le L^{-6}}
+ \{Z_U(v,v+u)^2-B_L-c\sqrt L(W(v)-W(z))\}.
+$$
+Even the full core has room for all such scans. On good data off
+$F_T$, a selected mark in $K_3$ requires $V_{c_-}(K_2)\ge x-\eta$
+by comparison with the empty cut at $z$ using (3).
+On $E_C^-$ the selected cut is in $K$ on good data. If empty, it
+requires $V_{c_+}(K)\le x+\eta$ off $F_T$, by comparison with every
+marked replacement there. In the latter comparison the selected
+empty cut has score at most the empty score at $z$ plus $o(1)$.
+
+For each cell separately the revealed information gives the two
+radial bridges of [the rare calculation](critical-rare.md) and leaves
+$U$ independent. Its trimmed upper bound and full lower bound for
+$z\in K_1$ therefore give
+$$
+\begin{split}
+ \Pr(E_C^+, V_{c_-}(K_2)\ge x-\eta)
+ &\le\Pr(E_C^+)\rho(16c_*e^{\eta/2}/c_-^2+o(1)),\\
+ \Pr(E_C^-, V_{c_+}(K)>x+\eta)
+ &\ge\Pr(E_C^-)\rho(16c_*e^{-\eta/2}/c_+^2-o(1)).
+\end{split}
+$$
+No geometry or coupling success is included in this conditioning.
+Use a union bound for the first line and disjointness for the second.
+Pay the failure probability $O(L^{-6})=o(\rho)$ and $\Pr(F_T)$
+only once per tile in either direction. Now (4) and
+$16c_* /(2ar_0)^2=\kappa$ give (1).
+
+For aggregation one can translate the whole $\tau$-grid uniformly
+over a period. On the full line the fraction retained in $D$ is
+$\lfloor\tau/p\rfloor(p-8b)/\tau=1-o(1)$ for every fixed cut,
+including a marked one. This averaging must apply to the actual
+marks for the upper bound, since discarding an additive $o(d)$
+count could exceed $d\rho$. Boundary strips, geometry failures in
+untruncated counts, flats and loss tails need separate bounds.
+
+See [§4 of the geometry draft](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
+for this aggregation and [the Lean tile bounds](../lean/Penalised/FastRareTile.lean)
+for the finite probability inequalities under explicit scan, shift and
+covering hypotheses.

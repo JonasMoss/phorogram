@@ -11,28 +11,39 @@ from the earlier reductions. They do not constitute external peer review.
 | Target | Current status | Main difficulty |
 |---|---|---|
 | Counting near ties and bounding selected marks | [Finite Lean checks](lean/Penalised/FastCurveAudit.lean) and [block comparisons](lean/Penalised/FastMarkAudit.lean) | Instantiate them with measurable events and uniform errors |
-| Empirical bridge approximation | Uniform KMT already in this project | Carry the tail bound through the density quantile map and local rescaling |
+| Empirical bridge approximation | [Simultaneous interval KMT](lean/Penalised/FastKmtInterval.lean) | Conditional rescaling and motion exchange |
 | Compact two-endpoint scan | Paper proof using Kabluchko, Proposition 1 | Exact two-parameter, locally stationary extreme-value asymptotic |
 | Law around a Brownian minimum | Pieces available upstream | Joint density in minimum and time, conditional paths on both sides |
-| Price minimising expected risk | [Conditional argmin theorem](notes/critical-optimum.md) | Global rare marks and increments of long-bin risk |
+| Price minimising expected risk | [Conditional argmin theorem](notes/critical-optimum.md) | Check rare-event proof and control increments of long-bin risk |
 
-The next Lean step with the clearest payoff is a version of the
-uniform empirical bridge bound for **all half-open intervals** in the
-density model. The local count error is at most twice the prefix
-error by subtraction. Keep the measurable envelope and exponential
-tail. A fixed grid would not justify continuous cut selection.
+## Rare-event transfer
 
-The next high-risk mathematical step is different. At
-$\lambda=L+(11/3)\log L+s$, the [local rare-event argument](notes/critical-rare.md)
-predicts a mark probability asymptotic to
-$r e^{-s/2}/(3\sqrt{2\pi}L)$ in an interior core before selection.
-The block used to prove the fixed-offset limit contains only order
-$(\log L)^2$ sites. Its expected number of these marks tends to zero.
-An additive error of one mark per block already overwhelms the target.
-The fixed-offset concentration proof cannot simply be reused at that
-precision. In particular the local result does not verify assumption
-3 of the conditional argmin theorem. A separate estimate of long-bin
-risk differences is also needed.
+At $\lambda=L+(11/3)\log L+s$ only order $1/L$ of the cuts are
+marked. The [local scan](notes/critical-rare.md),
+[exterior comparison](notes/rare-exterior.md) and
+[geometry and aggregation](notes/critical-geometry.md) give a paper
+proof draft of the expected short contribution. The exterior supremum
+allows the fit outside a tile to change when its cut moves.
+
+The Lean target `lake build Penalised` includes these results.
+
+* `exists_intervalKMT` gives one measurable envelope with exponential
+  tail and raw count error at most twice that envelope on all half-open
+  intervals simultaneously.
+* [Finite selection](lean/Penalised/FastRareTransfer.lean) gives
+  expectation bounds even when the selector sees the marks.
+* [Tile comparisons](lean/Penalised/FastRareTile.lean) use explicit
+  scan bounds and shifted event masses. The global violation bound
+  assumes gains add for nonadjacent replacements. Phase averaging
+  uses a common retention probability for every realised cut.
+* [Rate and offset](lean/Penalised/FastRareRate.lean) gives the limit
+  from relative bounds after phase averaging and the unique minimiser
+  of the scalar profile, including the $11/3$ price coefficient.
+
+The Brownian shifts, conditional scans, empirical geometry and
+phase retention still need Lean instantiations. The main open mathematical
+estimate is condition 2 of the [argmin theorem](notes/critical-optimum.md),
+the long-bin risk increment at relative precision $1/L$.
 
 ## Source search for Lean probability results
 

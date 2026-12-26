@@ -37,6 +37,9 @@ public import Penalised.FastMoving
 public import Penalised.FastCutAudit
 public import Penalised.FastCurveAudit
 public import Penalised.FastMarkAudit
+public import Penalised.FastKmtInterval
+public import Penalised.FastRareTile
+public import Penalised.FastRareRate
 public import Penalised.FastOptimum
 public import Penalised.Loss
 public import Penalised.CommonCut

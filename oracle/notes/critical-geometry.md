@@ -1,0 +1,290 @@
+# Geometry and expected short-bin loss at the rare-event scale
+
+Research proof draft. Sections 1–3 supply estimates to the
+[exterior comparison](rare-exterior.md). Section 4 uses that comparison.
+Use the assumptions of the [global model](critical-global.md) with a
+measurable choice of one-unit near maximiser. Put
+$$
+ h=(L/n)^{1/3},\quad d=1/h,\quad l=\log L,\quad
+ \lambda=L+\tfrac53 l+x,\quad x\to\infty,\quad x\le 2l+O(1),
+ \quad \rho=e^{-x/2}.
+$$
+Thus $\rho\gtrsim1/L$. Shorts have length at most $u=h L^{-6}$.
+On slopes put $a=|f'|/\sqrt f$ and $r=(6/a^2)^{1/3}$.
+
+## 1. Simultaneous bounds and exceptional cost
+
+Use probability time $F(t)=\int_0^t f$ and $Z_I=(N_I-nP(I))/\sqrt{nP(I)}$.
+Outside an event of probability $O(n^{-D})$ for arbitrarily large
+fixed $D$, the [interval KMT coupling](../lean/Penalised/FastKmtInterval.lean)
+gives, after Gaussian completion,
+$$
+ |Z_I-Z_W(F(I))|\le C_D(\log n/\sqrt{nw}+\sqrt{P(I)\log n})
+$$
+for every admissible interval, where $Z_W$ is a standardised motion
+increment. Add an independent Gaussian endpoint to the bridge and
+use a normal tail bound. The motion scan above minimum length
+$(\min f)w$ on the unit interval is $O_D(\sqrt{\log n})$ at this
+confidence by the [scan bound](critical-extremes.md#1-continuous-scan-estimates).
+Consequently all heights differ from their population averages by
+$O_D(\sqrt{\log n/(nw)})=o(1/L)$ since $L=O(\log n)$ and
+$nw/(\log n)^3\to\infty$. For lengths at most $hL^3$ the
+standardised error is $o(1/\sqrt{\log n})$, so squared scores
+change by $o(1)$ uniformly. Call this the global good event.
+
+For any fixed $A>0$ there is a random $R\ge0$ of expectation
+$O(dL^{-A})$ such that on this event for every disjoint collection
+of singles and touching pairs of widths in $[w,hL^3]$,
+$$
+ \sum_G\left(\sum_{I\in G} Z_I^2-L-C_A l\right)_+\le R.          \tag{1}
+$$
+The threshold is per group, including a pair.
+
+In probability time group lengths dyadically from $w_0=(\min f)w$
+through $(\max f)h L^3$. There are $O(L)$ bands. For a band $[s,2s]$
+round each endpoint inwards on the grid of step $s/K$,
+$K=\lceil L^6\rceil$. There are $O(K^2/s)$ possible inner intervals.
+For a pair at scales $s,t$ the two grid points bracketing the common
+endpoint have $O(K/s+K/t)$ joint positions by overlaying the grids
+(including equality cases). Their other endpoints have $O(K)$ choices
+each. Thus the full catalogue has at most $d e^{L/2} L^C$ entries
+for an absolute $C$, since $1/w=d e^{L/2}L^{1/3}$.
+Core increments for a given group are independent standard normals
+after normalisation. The squared core sum has tail at most $e^{-v/2}$
+by comparison to two degrees of freedom. The outer strips have
+standardised increment suprema on the original length scale with
+tails bounded by $C e^{-cK z^2}$ by reflection. No independence
+of strips is required.
+
+The original squared norm is bounded by $(1+1/L)$ times the squared
+core sum plus $(1+L)$ times the squared norm of the strip errors,
+using the smaller core denominators for the core terms. Allocate
+one unit of threshold to the strip term and one to the empirical
+coupling. Integrating the excess gives at most
+$C e^{-L/2}L^{-C_A/2}+C e^{-cK/L}$ per entry. Sum over the catalogue
+with $C_A$ large. Disjoint groups cannot reuse a positive-length core
+tuple. This proves (1).
+
+In a deterministic enlarged tile of length $Bh$ for fixed $B$,
+with failure probability $O(L^{-D})$ for arbitrary fixed $D$,
+all singles and touching pairs there satisfy (1) individually
+with no remainder and suitably large $C_D$. Indeed the restricted
+catalogue has size at most $e^{L/2}L^{C'}$ up to a fixed prefactor.
+Also on long intervals there $|Z_I|\le C_D\sqrt l$ by the motion
+scan bound with length ratio $O_B(L^6)$.
+
+## 2. No concentration on bad tiles
+
+Tile each slope with intervals of length $h$ and each flat with
+intervals of length $hL^3$, allowing a shorter final interval.
+The same bounds hold for a fixed multiple of $h$ on slopes.
+For any chosen subcollection of $J$ tiles, potentially sample-dependent,
+on the global good event,
+$$
+ \#\{\text{bins wholly inside these tiles}\}
+ + L^{-1}\!\!\sum_{\text{such bins}} Z_I^2
+ \le C(J+R/L).                                                  \tag{2}
+$$
+Merge all $m\ge1$ complete consecutive bins inside each tile
+into one. Subtract the affine Taylor terms at a reference density
+$f_0$ in that tile. The merged residual is nonnegative by convexity.
+Divide the score by $f_0^\alpha$. Individual penalties are
+$(1+o(1))L$ uniformly and the merged penalty is $O(L)$.
+The pre-merge residual is at most
+$$
+ (1+o(1))\sum_I
+ \left[\sqrt{\bar f_I/f_0}\, Z_I+
+       \sqrt{n|I|/f_0}(\bar f_I-f_0)\right]^2
+ \le 1.2\sum_I Z_I^2+C L .
+$$
+The deterministic square sum is zero on a flat and $O(nh^3)=O(L)$
+on a slope. Near optimality yields $0.9Lm\le1.2\sum Z_I^2+CL$.
+Group adjacent bins into pairs and a possible singleton. By (1)
+the total noise is at most $(\sum m+J)(L+C_A l)/2+R$.
+Absorption proves (2). Bins meeting an edge without being contained
+cost at most two per tile for counts. For short-bin noise add
+their single-bin bounds in (1) once more.
+
+For these short bins, including edge shorts, the contribution to
+scaled loss is at most
+$$
+ C d^{-1}(J+R/L)+O(L^{-12}+d^2/n^2).
+$$
+On the compact positive height range the loss is bounded by a
+constant times squared error. Scaled projection error on all shorts
+is $O(d^2u^2)$ by global Lipschitz continuity, and uniform mixing
+with mass $1/n$ costs at most $O(d^2/n^2)$ in this upper bound.
+Outside the global good event counts, normalised scores and scaled
+losses are polynomially bounded in $n$ by $w^{-1}\le n$ eventually,
+fixed powers and the KL smoothing floor. Take $D$ large enough.
+Thus all flat tiles together, a fixed number of slope tiles at each
+piece boundary, and any collection of slope tiles of expected size
+$O(dL^{-D})$ cost $o(1/L)$ in expected scaled short loss and
+$o(d/L)$ in expected short count. This does not assert that
+long-bin loss on flats has the same bound.
+
+## 3. Local shape on a slope
+
+Work in units $h$ inside a fixed enlarged tile away from piece
+boundaries and assume the good estimates from Section 1. Successive
+arguments shrink the usable tile by fixed buffers. For any prescribed
+accuracy take a large enough fixed enlargement first.
+
+**Upper length bound.** No bin meeting the inner tile can have
+length greater than $C_0h$, for large fixed $C_0$. Otherwise
+on one side of the meeting point it contains two consecutive
+chunks of length $Bh$ well inside it, with room for admissible
+remainders. Split off the chunks and retain the remainders.
+Their empirical averages differ by at least $c Bh$ for fixed
+large $B$ and large $L$ by the slope lower bound and the long
+noise estimate. Strong convexity gives a gain at least
+$c' B^3 L$ from separating the chunks, even if the original bin
+extends outside the enlargement. Jensen gives nonnegative gain
+for the remaining splits. All new penalties cost $O(L)$ with
+constant independent of $B$ by the global good event. Choose
+$B$ large first and $C_0>6B$.
+
+**Lower length bound and isolation.** Fix a small constant
+$\delta>0$. Call bins shorter than $\delta h$ small. There cannot
+be four consecutive small bins. Merging them saves
+$(3+o(1))L$ in local weight units, whereas by the calculation of
+(2) their residual is at most $1.2(2L+O(l))+C\delta^3 L$.
+Here the reference is inside their union and (1) is used locally
+with no remainder. Take $\delta$ small.
+
+Each nonempty run of small bins now has at most three members.
+Absorb it into an adjacent nonsmall bin using the empirical height
+of that neighbour as the reference for affine subtraction. The
+neighbour's old residual is zero, the new merged residual is
+nonnegative, and each small-bin deterministic height difference
+from the reference is $O(h)$ by the upper length bound and the
+long noise bound on the neighbour. The constant is independent
+of $\delta$ for all sufficiently large $L$ at each fixed $\delta$,
+since $\sqrt{l/(\delta L)}\to0$. A small long bin therefore costs
+at most $C l+C\delta L$ in old residual. For a short the
+standardised deterministic shift is $O(L^{-5/2})$ and the residual
+is $Z_I^2+o(1)$ in reference weight units. The latter precision
+uses the uniform $o(1/L)$ height error and $Lh=o(1)$.
+Penalties per bin are $\lambda+o(1)$ in these units.
+When the run contains a long bin, the single thresholds on its
+shorts leave at least one full $L$ of savings up to
+$O(l)+O(\delta L)$. When it contains only shorts and at least
+two members, the pair threshold saves at least one $L$ up to
+$O(l)$. Both contradict near optimality. Only isolated shorts
+remain, each satisfying $Z_I^2\ge\lambda-O(1)$ by the same merge.
+Thus every long spacing lies in $[\delta,C_0]$ in local units.
+
+**Local spacing.** Collapse each short to its start. Replacing
+any fixed number $m$ of consecutive longs and their internal
+shorts by $m$ equally spaced longs between the same exterior
+endpoints is feasible. In local weight units the deterministic
+long score after subtracting common affine terms is
+$$
+ a^2 L\left(\int t^2dt-\sum_j s_j^3/12\right)
+$$
+up to $o(1)$, where $s_j$ are collapsed spacings and $a$ is
+frozen at the tile reference point. This follows by Taylor
+expansion of $f$ with remainder $O_m(h^{1+\eta})$ and integration
+of the squared linear trend. The empirical cross terms cost
+$O_m(\sqrt{L l})$ by the long noise bound. Collapsing lengths
+at most $L^{-6}$ changes the deterministic expression by $o(1)$.
+Each short adds at most $O(l)$ net, since its full residual is
+$Z_I^2+o(1)$. Strong convexity of the cube thus bounds deviations
+from the block mean by $O_m((l/L)^{1/4})$. In particular adjacent
+spacings differ by this order.
+
+To locate the mean $s$, also compare with equally spaced partitions
+of the same length $ms$ with $m+1$ and $m-1$ longs, for fixed
+$m\ge2$. After division by $L$ their costs, excluding common
+terms, are $j\lambda/L+a^2(ms)^3/(12j^2)$ for $j=m\pm1$.
+The current cost is at least the expression at $j=m$ up to
+$o(1)$. Hence
+$$
+ \frac{12(m+1)^2}{m(2m+1)}\ge a^2s^3-o(1),\qquad
+ \frac{12(m-1)^2}{m(2m-1)}\le a^2s^3+o(1).
+$$
+Take $m$ sufficiently large for the desired fixed tolerance,
+then $L$ large. Every long meeting the inner tile has spacing
+within that tolerance of $r=(6/a^2)^{1/3}$. All these conclusions
+hold for every one-unit near maximiser on the local event, whose
+failure probability is $O(L^{-D})$ for arbitrary fixed $D$.
+
+## 4. From the tile inequalities to the expected short loss
+
+**Claim (subject to the exterior and conditional scan arguments).**
+For bounded nonnegative $v$ continuous on each closed slope piece
+(with separate one-sided values), writing $t_I$ for a left endpoint,
+$$
+ \frac1d\mathbb E\sum_{I\ {\rm short},\ t_I\ {\rm on\ slopes}}v(t_I)
+ =\rho\left(\int_{\rm slopes}\frac{v}{3\sqrt{2\pi}}+o(1)\right).
+$$
+Assign junctions once in any fixed way. In particular the scaled
+expected short loss satisfies
+$$
+ S_n(\lambda)=\rho(A+o(1)),\qquad
+ A=\int_{\rm slopes}\frac{f^\gamma}{3\sqrt{2\pi}}.
+$$
+
+Use the $\tau h$ grid and notation of
+[the tile inequalities (1)](rare-exterior.md) at fixed small
+$\epsilon,\eta$. Assign tile endpoints once. Omit tiles meeting the
+fixed geometry buffers of size $O_\epsilon(h)$ at piece ends.
+For raw counts use every short start as a mark and count interfaces
+at right ends of longs except the domain endpoint, agreeing with
+the collapsed convention on good tiles. Uniformly in the phase,
+restoring omitted and failed tiles costs $o(d/L)$ in expected raw
+counts by §2, since the expected number of failed tiles is
+$O_\epsilon(d L^{-6})$. This estimate also handles ends of bins
+crossing tile boundaries by charging at most two per discarded tile.
+
+For a fixed bounded piecewise continuous weight $q$ as above, the
+expected weighted raw interface count divided by $d$ is
+$$
+ \int_{\rm slopes}q/r+O_q(\epsilon)+o(1).
+$$
+Indeed charge each good interface the integral over its preceding
+long. Its length is $h(r+O(\epsilon))$, so by uniform continuity
+the error per charge is $h(O_q(\epsilon)+o(1))$. There are $O(d)$
+good charges. Short lengths on good tiles cover $O(L^{-6})$ in
+total, allowing for straddlers. Every long meeting a good tile has
+length at most a fixed multiple of $h$, so uncovered longs lie
+in discarded tiles and their $O(h)$ enlargements or the end buffers,
+of expected length $o(1)$.
+
+
+Average the restored raw counts over a uniform phase in one period.
+By Fubini each fixed point survives trimming with fraction
+$\theta=\lfloor\tau/p\rfloor(p-8b)/\tau\to1$. Only raw counts
+need phase integration since the preceding errors are uniform.
+First sum the upper inequality with unit weights. The left side
+after restoration and averaging is $\theta$ times the expected
+raw mark count, up to $o(d/L)$. Thus the expected mark count is
+$O(d\rho)$ since $1/\eta=o(d\rho)$. Now sum both inequalities
+weighted by the tile value of $v$. Replacing it by the actual
+mark value costs $o(d\rho)$ by this bound. On the interface side
+use $q=v\kappa$, with the same freezing error after multiplication
+by $\rho$. Denote the expected weighted raw mark count by $m$ and
+put $J=\int_{\rm slopes}v\kappa/r$. The two bounds become
+$$
+ \theta m/(d\rho)\le e^{\eta/2}(J+O_v(\epsilon))+o(1),\qquad
+ m/(d\rho)\ge e^{-\eta/2}\theta(J-O_v(\epsilon))-o(1).
+$$
+Send $n$ to infinity first and then $\epsilon,\eta$ to zero.
+A mere additive $o(d)$ bound on discarded marks would not suffice.
+
+On a good marked bin the integrated pointwise loss multiplied by
+$d^2$ is uniformly
+$$
+ \frac{f(t_I)^\gamma}{d}\left(\frac{Z_I^2}{L}+o(1)\right)
+ =\frac{f(t_I)^\gamma}{d}(1+o(1)).
+$$
+Indeed the Taylor coefficient is $f(t_I)^{\gamma-1}(1+o(1))$,
+the centred height error has squared integral $P(I)Z_I^2/(n|I|)$,
+and the within-bin variation contributes $O(nu^3)=o(1)$ in units
+of $1/n$ by orthogonality. Mixing by $1/n$ changes the standardised
+height by $O(\sqrt{n|I|}/n)$. Use $d^3=n/L$, §3 and the exceptional
+loss estimate of §2, including flats. This proves the second claim.
+At $x=2\log L+s$ this supplies condition 3 in the
+[conditional argmin theorem](critical-optimum.md), since
+$e^{-s/2}/|s|\to\infty$ as $s\to-\infty$. It gives no estimate
+of the long-bin increment in condition 2.
