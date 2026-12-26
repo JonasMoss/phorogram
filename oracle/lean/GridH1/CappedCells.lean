@@ -72,3 +72,83 @@ theorem capped_cells (fit : GridFit f X G P) (hf : PosDens f g lam)
     have hu : u/ν ≤ M+1 := by
       linarith only [localBound _ loc,(abs_le.mp small).2,(div_le_one ht).mpr hbT]
     exact ⟨loc,near,u,r,p,hu,small,hr,hp,cut,close⟩
+
+/-- A finite-scale test giving at most ηT cells. The parameters K
+and D can be chosen separately for the arithmetic cutoff and loss. -/
+theorem capped_cells_le (fit : GridFit f X G P) (hf : PosDens f g lam)
+    (hg : 0 < G) (cap : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ M)
+    (hc : OracleCount.Calm g a A B O) (ha : a ≠ 0) (hA : 0 ≤ A) (hB : B < 1)
+    (hv : 0 < ν) (hh : 64 ≤ H) (hk : 0 ≤ K) (hb : 0 < B₀) (hbT : B₀ ≤ T)
+    (hc₀ : 0 ≤ c) (depth : (2:ℝ)^N ≤ T)
+    (hn : (n:ℝ) = T^3) (cheap : n * lossOf f X P ≤ D*T)
+    (var : 24*(∫ t in (0:ℝ)..1, |g t|) ≤ η*B₀)
+    (err : 16*M*D ≤ η*B₀^2) (arith : 2*cappedArithmetic M a c B₀ K T ν H ≤ η*H)
+    (sites : ∀ i ∈ S, CappedSite X P G A B O c T ν K H i) :
+    ((S.image fun i : ℕ => cellOf N (prim f ((i:ℝ)/G))).card:ℝ) ≤ η*T := by
+  refine (capped_cells fit hf hg cap hc ha hA hB hv hh hk hb hbT hc₀ depth sites).trans ?_
+  have hm := (hf.nonneg 0).trans (cap 0 ⟨le_rfl,zero_le_one⟩)
+  have ht := hb.trans_le hbT
+  have hH : 0 < H := by linarith
+  have h₁ : 6*(∫ t in (0:ℝ)..1, |g t|)*T/B₀ ≤ η*T/4 := by
+    rw [div_le_iff₀ hb]
+    linarith only [mul_le_mul_of_nonneg_right var ht.le]
+  have h₂ : 4*M*T^3*lossOf f X P/B₀^2 ≤ η*T/4 := by
+    rw [hn] at cheap
+    rw [div_le_iff₀ (by positivity)]
+    linarith only [mul_le_mul_of_nonneg_right err ht.le,mul_le_mul_of_nonneg_left cheap hm]
+  have h₃ : cappedArithmetic M a c B₀ K T ν H * (T/H) ≤ η*T/2 := by
+    rw [← mul_div_assoc,div_le_iff₀ hH]
+    linarith only [mul_le_mul_of_nonneg_right arith ht.le]
+  unfold cappedCellCost
+  linarith only [h₁,h₂,h₃]
+
+/-- Once the density, slope, witness radius coefficient, arithmetic
+cutoff and loss budget are fixed, T large and H large compared with
+one plus the logarithm of the denominator cutoff suffice uniformly.
+The thresholds precede the sample, fit, grid and selected sites. -/
+theorem capped_cells_sparse (hf : PosDens f g lam)
+    (cap : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ M)
+    (hc : OracleCount.Calm g a A B O) (ha : a ≠ 0) (hA : 0 ≤ A) (hB : B < 1)
+    (hk : 0 ≤ K) (hc₀ : 0 ≤ c) (D : ℝ) (hη : 0 < η) :
+    ∃ C : ℝ, 64 ≤ C ∧ ∀ {n G N : ℕ} {X : Fin n → ℝ} {P : Bins}
+      {T ν H : ℝ} {S : Finset ℕ}, GridFit f X G P → 0 < G →
+      C ≤ T → (n:ℝ) = T^3 → (2:ℝ)^N ≤ T → 0 < ν →
+      C*(1+log (⌊√(K*T/H/ν)⌋₊:ℝ)) ≤ H → n*lossOf f X P ≤ D*T →
+      (∀ i ∈ S, CappedSite X P G A B O c T ν K H i) →
+      ((S.image fun i : ℕ => cellOf N (prim f ((i:ℝ)/G))).card:ℝ) ≤ η*T := by
+  let V := ∫ t in (0:ℝ)..1, |g t|
+  let B₀ := max 64 (max (24*V/η) (16*M*D/η))
+  let U := (M*(c+4*B₀/|a|)+2)*K
+  let W := 128*M/|a|
+  let C := max B₀ (4*(M+1)*(U+W)/η)
+  have hm := (hf.nonneg 0).trans (cap 0 ⟨le_rfl,zero_le_one⟩)
+  have blo : 64 ≤ B₀ := le_max_left _ _
+  have bpos : 0 < B₀ := by linarith
+  have bc : B₀ ≤ C := le_max_left _ _
+  have var : 24*V ≤ η*B₀ := by
+    rw [mul_comm η,← div_le_iff₀ hη]
+    exact (le_max_left _ _).trans (le_max_right _ _)
+  have err : 16*M*D ≤ η*B₀^2 := by
+    rw [mul_comm η,← div_le_iff₀ hη]
+    have h : 16*M*D/η ≤ B₀ := (le_max_right _ _).trans (le_max_right _ _)
+    exact h.trans (by nlinarith)
+  refine ⟨C,blo.trans bc,?_⟩
+  intro n G N X P T ν H S fit hg ht hn depth hv large cheap sites
+  let R := ⌊√(K*T/H/ν)⌋₊
+  have hR : 0 ≤ log R := log_natCast_nonneg R
+  have cp : 0 < C := bpos.trans_le bc
+  have hh : 64 ≤ H := (blo.trans bc).trans
+    ((le_mul_of_one_le_right cp.le (by linarith only [hR])).trans large)
+  refine capped_cells_le fit hf hg cap hc ha hA hB hv hh hk bpos
+    (bc.trans ht) hc₀ depth hn cheap var err ?_ sites
+  have hC : 4*(M+1)*(U+W) ≤ η*C := by
+    rw [mul_comm η,← div_le_iff₀ hη]
+    exact le_max_right _ _
+  have hU : 0 ≤ U := by unfold U; positivity
+  have h := mul_le_mul_of_nonneg_right hC (show 0 ≤ 1+log R by positivity)
+  change 2*(2*(M+1)*(U+W*(1+log R))) ≤ η*H
+  change C*(1+log R) ≤ H at large
+  linarith only [h,mul_le_mul_of_nonneg_left large hη.le,
+    mul_nonneg (mul_nonneg (show 0 ≤ M+1 by positivity) hU) hR]
+
+end OracleCount.GridH1
