@@ -40,7 +40,7 @@ theorem joint_bound (hf : Density f f') {F : ℝ} (hF1 : 1 ≤ F) (hF : ∀ x, f
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {n : ℕ} {u v : ℤ} {R : Finset ℤ} {M H s φ Q : ℝ}, 0 < n →
     1 / (n:ℝ) ≤ H → 1 ≤ M → 0 ≤ s → 0 < φ → 0 < Q →
     (∀ j ∈ Finset.Ico u v, |(j:ℝ)| ≤ M ∧ |(j:ℝ) + 1| ≤ M) →
-    (∀ i ∈ R, ∀ x ∈ window i, f x ≤ φ) → ∑ i ∈ R, ∫ x in window i, f x ≤ Q →
+    (∀ i ∈ R, ∀ x ∈ pieceWindow i, f x ≤ φ) → ∑ i ∈ R, ∫ x in pieceWindow i, f x ≤ Q →
     ∃ E : Set (Fin n → ℝ), (sampleLaw f n).real E ≤ K * n ^ 7 * M ^ 4 * exp (-2 * s) ∧
       ∀ X ∉ E, ∀ h a, H ≤ h → h ≤ 1 → 0 ≤ a → a ≤ 1 → ∃ h₀ a₀, H ≤ h₀ ∧ h₀ ≤ 1 ∧ 0 ≤ a₀ ∧
         a₀ ≤ 3 ∧ (∀ j ∈ Finset.Ico u v, |(a + j * h) - (a₀ + j * h₀)| ≤ 1/4) ∧
@@ -63,7 +63,7 @@ theorem joint_bound (hf : Density f f') {F : ℝ} (hF1 : 1 ≤ F) (hF : ∀ x, f
   let J : ℝ → ℝ → Finset ℤ := fun h₀ a₀ =>
     (Finset.Ico u v).filter fun j : ℤ => ⌊a₀ + j * h₀⌋ ∈ R
   have hbins (h₀ a₀ h a : ℝ) (h1 : H ≤ h₀) (h2 : h₀ ≤ 1) (hN : Near M η h₀ a₀ h a) (j : ℤ)
-      (hj : j ∈ J h₀ a₀) : cell h a j ⊆ window ⌊a₀ + j * h₀⌋ := by
+      (hj : j ∈ J h₀ a₀) : cell h a j ⊆ pieceWindow ⌊a₀ + j * h₀⌋ := by
     have hj1 := (Finset.mem_filter.mp hj).1
     have g1 := abs_le.mp (hN.edge (hJ j hj1).1)
     have g2 := abs_le.mp (hN.edge (hJ j hj1).2)

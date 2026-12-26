@@ -76,7 +76,7 @@ theorem loss_everywhere (hT : LossTail f) (hf : UnitDensity f f') : ∃ c B C D 
     0 < c ∧ 0 < C ∧ 0 < D ∧
     (∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ Tame f c B C X} ≤ ENNReal.ofReal (C / n)) ∧
     ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Inside X → Tame f c B C X → ∀ m : ℕ, 0 < m →
-      (¬ Near f' n m → floorRisk f' n ≤ lossAt f m X) ∧
+      (¬ CloseTo f' n m → floorRisk f' n ≤ lossAt f m X) ∧
       floorRisk f' n - D * unitScale f f' n ≤ lossAt f m X := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
   obtain ⟨F, hF1, hF⟩ := hf.bounded
@@ -112,7 +112,7 @@ theorem loss_everywhere (hT : LossTail f) (hf : UnitDensity f f') : ∃ c B C D 
   have hM : 0 < M := by linarith
   have hDγ : 0 ≤ (1 + 3 * C₁ / q) * γ := by positivity
   suffices H : floorRisk f' n ≤ lossAt f m X ∨
-      Near f' n m ∧ floorRisk f' n - (1 + 3 * C₁ / q) * γ ≤ lossAt f m X by
+      CloseTo f' n m ∧ floorRisk f' n - (1 + 3 * C₁ / q) * γ ≤ lossAt f m X by
     rcases H with H | H
     · exact ⟨fun _ => H, by linarith⟩
     · exact ⟨fun h => absurd H.1 h, H.2⟩
@@ -141,7 +141,7 @@ theorem loss_everywhere (hT : LossTail f) (hf : UnitDensity f f') : ∃ c B C D 
     rw [mul_assoc]; gcongr; exact e1 m h1
   have h6 := lossAt_split hf hm e6 hX
   have h7 : smoothRisk f' n m = floorRisk f' n + gap f' n m := by rw [gap]; ring
-  by_cases hnear : Near f' n m
+  by_cases hnear : CloseTo f' n m
   · right
     refine ⟨hnear, ?_⟩
     have a1 : √(m * log n) ≤ 3 * √(M * log M) := by

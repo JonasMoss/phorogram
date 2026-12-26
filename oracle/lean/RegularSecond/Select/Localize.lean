@@ -27,10 +27,10 @@ theorem mem_window {η : ℝ} : m ∈ window f' η n ↔
   constructor <;> rintro ⟨h1, h2⟩ <;> constructor <;> linarith
 
 /-- m is within a factor of m₀. -/
-def Near (f' : ℝ → ℝ) (n m : ℕ) : Prop := |m - bestCount f' n| ≤ bestCount f' n / 2
+def CloseTo (f' : ℝ → ℝ) (n m : ℕ) : Prop := |m - bestCount f' n| ≤ bestCount f' n / 2
 
 theorem window_near (hA : 0 < slopeEnergy f') {η : ℝ} (hη : η < 1 / 4) :
-    ∀ᶠ n : ℕ in atTop, ∀ m ∈ window f' η n, Near f' n m := by
+    ∀ᶠ n : ℕ in atTop, ∀ m ∈ window f' η n, CloseTo f' n m := by
   filter_upwards [(tendsto_bestCount_rpow hA (sub_pos.mpr hη)).eventually_ge_atTop 2,
     eventually_ge_atTop 1] with n h1 h2 m hm
   have hM := bestCount_pos hA h2
@@ -40,7 +40,7 @@ theorem window_near (hA : 0 < slopeEnergy f') {η : ℝ} (hη : η < 1 / 4) :
   have : 0 < bestCount f' n ^ (3 / 4 + η) := by positivity
   nlinarith
 
-theorem near_menu (hA : 0 < slopeEnergy f') : ∀ᶠ n : ℕ in atTop, ∀ m, Near f' n m → m ∈ menu n := by
+theorem near_menu (hA : 0 < slopeEnergy f') : ∀ᶠ n : ℕ in atTop, ∀ m, CloseTo f' n m → m ∈ menu n := by
   set c := (slopeEnergy f' / 6) ^ (1 / 3 : ℝ)
   have hc : 0 < c := by positivity
   filter_upwards [eventually_log_ge (2 / c), eventually_log_ge (2 * c), eventually_log_ge 1,
@@ -65,20 +65,20 @@ theorem menu_pos : ∀ᶠ n : ℕ in atTop, ∀ m ∈ menu n, 0 < m := by
   rw [rpow_zero, mul_one] at this
   exact_mod_cast zero_lt_one.trans_le this
 
-theorem Near.pos (hA : 0 < slopeEnergy f') (hn : 0 < n) (h : Near f' n m) : 0 < m := by
+theorem CloseTo.pos (hA : 0 < slopeEnergy f') (hn : 0 < n) (h : CloseTo f' n m) : 0 < m := by
   have hM := bestCount_pos hA hn
   have := (abs_le.mp h).1
   exact_mod_cast (by linarith : (0:ℝ) < m)
 
 /-- The number of bins next to m₀. -/
 theorem ceil_facts (hA : 0 < slopeEnergy f') : ∀ᶠ n : ℕ in atTop,
-    Near f' n ⌈bestCount f' n⌉₊ ∧ gap f' n ⌈bestCount f' n⌉₊ ≤ 4 / (bestCount f' n * n) := by
+    CloseTo f' n ⌈bestCount f' n⌉₊ ∧ gap f' n ⌈bestCount f' n⌉₊ ≤ 4 / (bestCount f' n * n) := by
   filter_upwards [(tendsto_bestCount hA).eventually_ge_atTop 2, eventually_ge_atTop 1] with n h1 h2
   have hM := bestCount_pos hA h2
   have hn : (0:ℝ) < n := by exact_mod_cast h2
   have m1 := Nat.le_ceil (bestCount f' n)
   have m2 := (Nat.ceil_lt_add_one hM.le).le
-  have h3 : Near f' n ⌈bestCount f' n⌉₊ := by rw [Near, abs_le]; constructor <;> linarith
+  have h3 : CloseTo f' n ⌈bestCount f' n⌉₊ := by rw [CloseTo, abs_le]; constructor <;> linarith
   refine ⟨h3, (gap_near hA h2 h3).2.trans ?_⟩
   gcongr
   nlinarith
@@ -86,7 +86,7 @@ theorem ceil_facts (hA : 0 < slopeEnergy f') : ∀ᶠ n : ℕ in atTop,
 /-- **Localization.** -/
 theorem localize (hA : 0 < slopeEnergy f') {α η : ℝ} (hα : 0 < α) (hη : 0 < η) :
     ∀ᶠ n : ℕ in atTop, ∀ Y : ℕ → ℝ, (∀ m ∈ menu n, |Y m| ≤ α / 60 * smoothRisk f' n m) →
-      (∀ m, Near f' n m → |Y m| ≤ bestCount f' n ^ (1 / 2 + η) / n) → ∀ m ∈ menu n,
+      (∀ m, CloseTo f' n m → |Y m| ≤ bestCount f' n ^ (1 / 2 + η) / n) → ∀ m ∈ menu n,
       (∀ k ∈ menu n, α * smoothRisk f' n m + Y m ≤ α * smoothRisk f' n k + Y k) →
       m ∈ window f' η n := by
   filter_upwards [near_menu hA, ceil_facts hA, menu_pos,
@@ -103,7 +103,7 @@ theorem localize (hA : 0 < slopeEnergy f') {α η : ℝ} (hα : 0 < α) (hη : 0
   have eg (x : ℝ) : smoothRisk f' n x = floorRisk f' n + gap f' n x := by rw [gap]; ring
   have hfl : floorRisk f' n = 3 / 2 * M / n := rfl
   rw [mem_window]
-  by_cases hnear : Near f' n m
+  by_cases hnear : CloseTo f' n m
   · have a1 := (abs_le.mp (hY' m hnear)).1
     have a2 := (abs_le.mp (hY' k c1)).2
     have a3 := (gap_near hA h5 hnear).1

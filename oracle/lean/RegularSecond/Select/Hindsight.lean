@@ -18,7 +18,7 @@ theorem Likely.real_lt {P : ∀ n : ℕ, (Fin n → ℝ) → Prop} (h : Likely f
   exact this.eventually_lt_const (by simpa using hε)
 
 /-- **Upper bound in expectation.** -/
-theorem gain_upper (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0 < ε) :
+theorem unitGain_upper (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, floorRisk f' n - ∫ X, least f X ∂sampleLaw f n ≤
       (1 + ε) * unitScale f f' n := by
   have hA : 0 < slopeEnergy f' := hf.nonuniform
@@ -178,7 +178,7 @@ theorem hindsight_unit_of_noise (hN : NoiseFacts) : HindsightUnit := by
   have hδ : 0 < min ε 1 / 4 := by positivity
   have hδ1 : min ε 1 / 4 < 1 := by linarith [min_le_right ε 1]
   have hδ2 : min ε 1 / 4 ≤ ε / 4 := by gcongr; exact min_le_left _ _
-  filter_upwards [gain_upper hN hf hδ, gain_lower hN hf hδ hδ1, unitRisk_near hf hδ,
+  filter_upwards [unitGain_upper hN hf hδ, gain_lower hN hf hδ hδ1, unitRisk_near hf hδ,
     unitScale_pos hf] with n h1 h2 h3 hγ
   obtain ⟨h4, h5⟩ := abs_le.mp h3
   have hg : unitGain f n = unitRisk f n - ∫ X, least f X ∂sampleLaw f n := rfl

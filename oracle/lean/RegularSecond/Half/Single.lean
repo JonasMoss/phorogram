@@ -16,7 +16,7 @@ namespace OracleCount.RegularSecond
 variable {f f' : ℝ → ℝ}
 
 /-- The window that contains all bins of piece i. -/
-def window (i : ℤ) : Set ℝ := Icc ((i:ℝ) - 2) (i + 4)
+def pieceWindow (i : ℤ) : Set ℝ := Icc ((i:ℝ) - 2) (i + 4)
 
 theorem cell_shift (h a : ℝ) (k j : ℤ) : cell h a (k + j) = cell h (a + k * h) j := by
   unfold cell
@@ -43,7 +43,7 @@ theorem sum_mass_le (hf : Density f f') {h a : ℝ} (hh : 0 < h) {J : Finset ℤ
 theorem single_bound (hf : Density f f') {F : ℝ} (hF1 : 1 ≤ F) (hF : ∀ x, f x ≤ F) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ {n : ℕ} {T : Finset ℤ} {H s : ℝ} {φ Q : ℤ → ℝ}, 0 < n →
     1 / (n:ℝ) ≤ H → 0 ≤ s → (∀ i ∈ T, 0 < φ i ∧ 0 < Q i) →
-    (∀ i ∈ T, ∀ x ∈ window i, f x ≤ φ i) → (∀ i ∈ T, ∫ x in window i, f x ≤ Q i) →
+    (∀ i ∈ T, ∀ x ∈ pieceWindow i, f x ≤ φ i) → (∀ i ∈ T, ∫ x in pieceWindow i, f x ≤ Q i) →
     ∃ E : Set (Fin n → ℝ), (sampleLaw f n).real E ≤ T.card * (K * n ^ 12 * exp (-2 * s)) ∧
       ∀ X ∉ E, ∀ h a, H ≤ h → h ≤ 1 → ∀ i ∈ T, ∀ (j₀ : ℤ) (m : ℕ), (i:ℝ) - 1 ≤ a + j₀ * h →
         a + (j₀ + m) * h ≤ i + 2 + h →
@@ -68,7 +68,7 @@ theorem single_bound (hf : Density f f') {F : ℝ} (hF1 : 1 ≤ F) (hF : ∀ x, 
   have hbins (i : ℤ) (k : ℕ) (h₀ a₀ h a : ℝ) (h1 : H ≤ h₀) (h2 : h₀ ≤ 1)
       (h4 : (i:ℝ) - 1 ≤ a₀) (hk : k ∈ Finset.range (4 * n + 1))
       (hN : Near (5 * n) η h₀ a₀ h a) (j : ℤ) (hj : j ∈ J i k h₀ a₀) :
-      cell h a j ⊆ window i := by
+      cell h a j ⊆ pieceWindow i := by
     obtain ⟨hj1, hj2⟩ := Finset.mem_filter.mp hj
     obtain ⟨hj3, hj4⟩ := Finset.mem_Ico.mp hj1
     have hj5 : (0:ℝ) ≤ j := by exact_mod_cast hj3

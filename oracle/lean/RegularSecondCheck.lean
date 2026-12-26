@@ -15,3 +15,12 @@ example : OracleCount.RegularSecond.ThresholdSharpHalf :=
 #print axioms OracleCount.RegularSecond.threshold_sharp
 #print axioms OracleCount.RegularSecond.threshold_upper_half
 #print axioms OracleCount.RegularSecond.threshold_sharp_half
+
+/-! The constant and the ranking on [0,1], against `GoalsUnit`. -/
+open OracleCount.RegularSecond
+example : HindsightUnit := hindsight_unit
+example : RankingUnit := ranking_unit
+#print axioms hindsight_unit
+#print axioms ranking_unit
+#print axioms share_le
+#print axioms bestWeights_share

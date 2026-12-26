@@ -16,7 +16,7 @@ All four statements are proved, with no hypothesis left and only the axioms `pro
 The statements are in [Goals](../lean/RegularSecond/Goals.lean) and [GoalsHalf](../lean/RegularSecond/GoalsHalf.lean). That the best loss is measurable is part of each. A human should read those two files and [Basic](../lean/RegularSecond/Basic.lean).
 
 **Not covered.**
-- The constants, that is $\Gamma_n/\gamma_n\to1$ and $2/\sqrt3$.
+- The constants. On $[0,1]$ $\Gamma_n/\gamma_n\to1$ is proved below. $2/\sqrt3$ is not.
 - Densities on $[0,\infty)$ with $f(0)>0$. On $[0,1]$ the tail condition is empty.
 - $H^\sigma$ for other $\sigma$.
 
@@ -41,21 +41,24 @@ which exceeds $\inf M$ for small $c$. So the noise is bounded only for $H\le h\l
 
 **The counterexample.** The bumps are $30t^2(1-t)^2$ at powers of two, $x_j=2^{e_j}$. Then $1/h=1/h^*+\sum_{k\in F}\frac1{2x_k}$ moves exactly the bumps in $F$ by half a bin, since $x_j/(2x_k)$ is an integer for $k<j$. All $2^K$ grids are fixed in advance, nothing has to be restored, and the origin does not move. The bias changes by $O(h^3)$ per bump, by comparing pairs of points, with no aliasing. The noise is bounded below with random signs and Khintchine's inequality.
 
-## In progress: the constant and the ranking, on $[0,1]$
+## Done: the constant and the ranking, on $[0,1]$
 
-Statements in [GoalsUnit](../lean/RegularSecond/GoalsUnit.lean), as definitions, so nothing is claimed there. $[0,1]$ comes first since it has no far tail.
+Both are proved with no hypothesis left and only the standard axioms. The statements are in [GoalsUnit](../lean/RegularSecond/GoalsUnit.lean), which a human should read too. $f$ is a nonuniform density in $H^1[0,1]$ under (S), so kinks and $f(0)>0$ are allowed.
 
-- `HindsightUnit`: $\Gamma_n/\gamma_n\to1$ under (S).
-- `RankingUnit`: every minimizer of a lag criterion has $(\inf M-L)/\gamma_n\to\rho$ in probability. That biased cross-validation is such a rule with $\rho=3/\sqrt{10}$ is already checked (`bcv_rule`, `bcv_share`).
+- [`hindsight_unit`](../lean/RegularSecond/Noise/Main.lean): $\Gamma_n/\gamma_n\to1$, where $\Gamma_n$ is the least risk over all $m\ge1$ minus the expectation of the least loss over all $m\ge1$.
+- [`ranking_unit`](../lean/RegularSecond/Noise/Main.lean): for every lag rule $sT_0-2\sum_{l\le K}a_lS_l+\beta\frac mn$ with positive slope in the risk, every minimizer over the menu has $(\inf M-L)/\gamma_n\to\rho$ in probability, with $\rho$ as in (1) of [regular-ranking.md](regular-ranking.md). Biased cross-validation is such a rule with $\rho=3/\sqrt{10}$ (`bcv_rule`, `bcv_share`).
+- [`share_le`, `bestWeights_share`, `bestWeights_rule`](../lean/RegularSecond/Select/Weights.lean): the best weights with $K$ lags and total weight $0$.
 
-The paper proof is [regular-ranking.md](regular-ranking.md). KMT is [vendored](../../vendor/kmt/README.md). For the maximum of nearly Gaussian quadratic forms Lemma 1 there needs only moment generating functions, a second moment and Gaussian concentration, so the comparison theorems (Koike, Sudakov-Fernique) are not needed.
+| Part | Folder |
+|---|---|
+| Lemma 1: maxima of linear plus quadratic Gaussian forms | [`Maxima`](../lean/RegularSecond/Maxima/Main.lean) |
+| Bias under (S), means of the lag criteria, localization, the ellipse argument, best weights | [`Select`](../lean/RegularSecond/Select/Interface.lean) |
+| Noise: bounds on the menu, Gaussian replacement with the [vendored KMT theorem](../../vendor/kmt/README.md), covariances | [`Noise`](../lean/RegularSecond/Noise/Main.lean) |
 
-| Part | Folder | Status |
-|---|---|---|
-| Lemma 1: maxima of linear plus quadratic Gaussian forms | [`Maxima`](../lean/RegularSecond/Maxima/Main.lean) | **proved**: `maximaUpper`, `maximaLower`, and the versions for sequences |
-| Bias under (S), means of the lag criteria, localization, the ellipse argument, best weights | [`Select`](../lean/RegularSecond/Select/Interface.lean) | **proved**. Both goals follow from the statement `NoiseFacts` alone: `hindsight_unit_of_noise`, `ranking_unit_of_noise`. Theorem 3(a) is `share_le`, `bestWeights_share`, `bestWeights_rule` |
-| Noise: bounds on the menu, Gaussian replacement, covariances | `Noise` | in progress. Its target is `NoiseFacts` |
+The proof uses neither comparison theorems for Gaussian maxima nor the Giné-Latała-Zinn inequality. The simplifications are in section 11 of [regular-ranking.md](regular-ranking.md).
+
+**Not covered.** Criteria with an estimate $\hat B$ (such as the energy rule with a separate estimate of $A$), growing $K$, the spline rules, plug-in rules, expected loss of the rules, optimality among position-dependent weights, and $\mathbb R$ and $[0,\infty)$. Least squares cross-validation is covered as $\frac{2m}n-T_0$, which differs from the exact criterion by $O_p(1/n)$ up to logs and a term free of $m$.
 
 ## Also open
 
-The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. So has the [ranking of rules](regular-ranking.md).
+The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. The constant on $\mathbb R$ and $[0,\infty)$, $2/\sqrt3$ in $H^1$, and the rules listed above are on paper only.

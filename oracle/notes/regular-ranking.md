@@ -1,6 +1,6 @@
 # Ranking the bin rules for regular histograms at second order
 
-Status: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
+Status: paper proof by an AI. An independent AI referee found no error in the theorems, and its repairs are included. No human has read it. **On $[0,1]$ Lean verifies Theorem 2 with $\hat B=0$, Theorem 3(a), and that hindsight is worth $\gamma_n(1+o(1))$ in expectation** ([details](regular-second-order-lean.md)). P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
 
 ## 0. Setting
 
@@ -295,13 +295,18 @@ For random $\hat B$ the same holds if for each $\epsilon>0$ $P\big(|\hat B-B|>\e
 
 ## 11. Simplifications found in the Lean proof
 
-The [selection part](../lean/RegularSecond/Select/Interface.lean) is proved in Lean on $[0,1]$, given the bounds on the noise, and is simpler than the text above in several places.
+The [Lean proof](../lean/RegularSecond/Noise/Main.lean) on $[0,1]$ is simpler than the text above in several places.
 
 - **One form is enough.** $u_1Z+u_2D$ is again a local form, with weights $u_1a+u_2\delta_0$ and slope part $u_1v$. So the loss, the criteria and every direction in section 5 are instances of one statement about one form, and hindsight is the case $u=(0,-1)$.
 - **The excess risk is explicit.** With $t=m/m_0$, $M^\circ-\min M^\circ=\frac{m_0}n\cdot\frac{(t-1)^2(2t+1)}{2t^2}$, so (0) needs no expansion.
 - **(F1) is not needed.** Averaging over $\sqrt m$ neighbouring bins gives $\int_If'^2\le C/\sqrt m$ for every bin, which is enough.
 - **The noise near $m_0$ may be bounded up to any small power of $m_0$**, since that bound only serves the localization.
 - **Expectations need no uniform integrability.** Above: off an event of probability $O(1/n)$ the shortfall is $O(\gamma_n)$ for every $m$, and it is never more than $\inf M$. Below: $L(G_0)-\min L\ge0$ and $\mathbb EL(G_0)=M(G_0)$, so Markov's inequality is enough.
+
+- **Giné-Latała-Zinn is not needed on $[0,1]$.** Write a form as a function of the partial sums of the centered counts on a common refinement of the grids. If two sequences of partial sums differ by at most $d$, the forms differ by at most
+$$C\Big[\frac dn+\frac{dm}n\sqrt{\frac mn+|D'_m|}+\frac{d^2m^2}{n^2}\Big],$$
+where $D'_m$ is the noise of the loss for the second sequence (`phi_diff`). KMT gives $d=C\log n$, so for all $m$ on the menu at once a form differs from its Gaussian version by at most $(\log n)^5/n$. All bounds in 4.1 then follow from Gaussian moment generating functions and a union bound, up to powers of $\log n$ that do no harm away from $m_0$.
+- **No Brownian motion in place of the bridge.** The Gaussian counts are a normal vector with one direction projected out, which changes covariances by an explicit rank-one term.
 
 ## 12. Checks
 

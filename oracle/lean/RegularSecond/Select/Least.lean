@@ -78,7 +78,7 @@ theorem loss_upper (hN : NoiseFacts) (hf : UnitDensity f f') {ε : ℝ} (hε : 0
   obtain ⟨⟨x0, x1⟩, x2, x3, x4⟩ := hX
   obtain ⟨y1, -⟩ := e2 X x0 x1 m hm
   have hγ' : 0 ≤ (1 + ε) * unitScale f f' n := by positivity
-  by_cases hnear : Near f' n m
+  by_cases hnear : CloseTo f' n m
   swap
   · linarith [y1 hnear]
   have R1 := (abs_le.mp (hR n m e4 hm)).1

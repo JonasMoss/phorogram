@@ -68,7 +68,7 @@ theorem mean_loss (h : MeanSmall f f' 0 lossWeights 0) {ε : ℝ} (hε : 0 < ε)
   simpa only [Likely, not_le, form, zero_mul, add_zero] using h1 η hη
 
 theorem near_likely {K : ℕ} {a : ℕ → ℝ} {v : ℝ} (h : NearSmall f f' K a v) {η : ℝ} (hη : 0 < η) :
-    Likely f fun n X => ∀ m, Near f' n m → |form K a v f m X| ≤ bestCount f' n ^ (1 / 2 + η) / n := by
+    Likely f fun n X => ∀ m, CloseTo f' n m → |form K a v f m X| ≤ bestCount f' n ^ (1 / 2 + η) / n := by
   refine Likely.mono (P := fun n X => ¬ ∃ m : ℕ, |m - bestCount f' n| ≤ bestCount f' n / 2 ∧
     bestCount f' n ^ (1 / 2 + η) / n < |form K a v f m X|)
     (by simpa only [Likely, not_not] using h η hη) (.of_forall fun n X hX m hm => ?_)

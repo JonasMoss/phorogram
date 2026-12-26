@@ -85,7 +85,7 @@ theorem pMass_le (i : ℤ) : pMass f i ≤ √(pEnergy f f' i) := by
   refine le_sqrt_of_sq_le (h1.trans (le_add_of_nonneg_left (integral_nonneg fun _ => sq_nonneg _)))
 
 /-- **Height of a piece.** -/
-theorem le_height {i : ℤ} {x : ℝ} (hx : x ∈ window i) :
+theorem le_height {i : ℤ} {x : ℝ} (hx : x ∈ pieceWindow i) :
     f x ≤ height (pMass f i) (pEnergy f f' i) := by
   set P := pMass f i
   set A := √(pEnergy f f' i)

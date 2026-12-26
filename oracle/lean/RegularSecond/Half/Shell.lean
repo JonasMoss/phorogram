@@ -20,12 +20,12 @@ variable {f f' : ℝ → ℝ}
 def gainOn {n : ℕ} (f : ℝ → ℝ) (h a : ℝ) (X : Fin n → ℝ) (J : Finset ℤ) : ℝ :=
   (∑ j ∈ J, binGain (n * mass f h a j) (count h a X j)) / (n ^ 2 * h)
 
-theorem window_subset (i : ℤ) : window i ⊆ wide i :=
+theorem pieceWindow_subset (i : ℤ) : pieceWindow i ⊆ wide i :=
   Icc_subset_Icc (by linarith) (by linarith)
 
-theorem window_mass_le (hf : Density f f') (i : ℤ) : ∫ x in window i, f x ≤ pMass f i :=
+theorem pieceWindow_mass_le (hf : Density f f') (i : ℤ) : ∫ x in pieceWindow i, f x ≤ pMass f i :=
   setIntegral_mono_set hf.integrable.integrableOn (.of_forall hf.nonneg)
-    (Filter.EventuallySubset.of_subset (window_subset i))
+    (Filter.EventuallySubset.of_subset (pieceWindow_subset i))
 
 /-- The large pieces of a list, for any choice of blocks of bins. -/
 theorem large_bound (hf : DensityHalf f f') : ∃ K : ℝ, 0 ≤ K ∧
@@ -58,7 +58,7 @@ theorem large_bound (hf : DensityHalf f f') : ∃ K : ℝ, 0 ≤ K ∧
     (Q := fun i => Q / r * w i) hn hnH hs
     (fun i _ => ⟨mul_pos hφ (hw0 i), mul_pos hq (hw0 i)⟩)
     (fun i _ x hx => (le_height hf hx).trans (height_le_weight hq he hP hE i))
-    (fun i _ => (window_mass_le hf.toDensity i).trans (mass_le_weight hq he hE i))
+    (fun i _ => (pieceWindow_mass_le hf.toDensity i).trans (mass_le_weight hq he hE i))
   refine ⟨E, e1.trans (by gcongr), ?_⟩
   intro X hX h a hh1 hh2 J hJ
   have hh : 0 < h := lt_of_lt_of_le (by positivity) (hnH.trans hh1)
@@ -122,7 +122,7 @@ theorem shell_bound (hf : DensityHalf f f') : ∃ K : ℝ, 0 ≤ K ∧
   obtain ⟨E₁, a1, a2⟩ := H₁ (n := n) (u := u) (v := v) (R := R) (M := M) (H := H) (s := s)
     (φ := height (Q / r) (A / r)) (Q := Q) hn hnH hM hs (height_pos hq he) hQ hJ
     (fun i hi x hx => (le_height hf hx).trans (small_height hP (Finset.mem_filter.mp hi).2))
-    ((Finset.sum_le_sum fun i _ => window_mass_le hf.toDensity i).trans
+    ((Finset.sum_le_sum fun i _ => pieceWindow_mass_le hf.toDensity i).trans
       ((Finset.sum_le_sum_of_subset_of_nonneg (Finset.filter_subset _ _)
         fun i _ _ => hP i).trans hPQ))
   obtain ⟨E₂, b1, b2⟩ := H₂ (n := n) (T := T) (H := H) (s := s₁) (r := r) (Q := Q) (A := A)

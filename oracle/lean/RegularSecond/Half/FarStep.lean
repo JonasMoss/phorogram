@@ -73,7 +73,7 @@ theorem far_step (hf : DensityHalf f f') (hlog : LogMoment f (1/6)) : ∃ K : �
   have hZ : ∫ x in Z, f x ≤ B * s ^ (-(1/6) : ℝ) := by
     refine (mass_far hf.toDensity hlog hZm (b := b) (by linarith) fun x hx => ?_).trans ?_
     · obtain ⟨i, hi, hx⟩ := mem_iUnion₂.mp hx
-      exact far_of_mem hb1 (h𝓕 i hi.1) (window_subset i hx)
+      exact far_of_mem hb1 (h𝓕 i hi.1) (pieceWindow_subset i hx)
     · rw [hlb]
       have h7 := setIntegral_le_integral (s := Z) hlog
         (.of_forall (logWeight_nonneg hf.toDensity))
@@ -162,7 +162,7 @@ theorem core_step (hf : DensityHalf f f') : ∃ K : ℝ, 0 ≤ K ∧
     (by positivity) (by linarith) (by linarith)
     (fun j hj => ⟨by linarith [hbj j hj], (abs_add_le _ _).trans (by
       rw [abs_one]; linarith [hbj j hj])⟩) (fun _ _ x _ => hF x)
-    ((Finset.sum_le_sum fun i _ => window_mass_le hf.toDensity i).trans
+    ((Finset.sum_le_sum fun i _ => pieceWindow_mass_le hf.toDensity i).trans
       ((hsm.sum_le_tsum _ fun i _ => pMass_nonneg hf.toDensity i).trans (by
         change B ≤ B + 1; linarith)))
   refine ⟨E, e1.trans ?_, ?_⟩

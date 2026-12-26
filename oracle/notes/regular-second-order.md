@@ -1,6 +1,6 @@
 # Regular histograms: what hindsight is worth at second order
 
-Status: paper proof, nothing in Lean. Two AI referees checked it and this version includes their repairs, among them a corrected counterexample (P6) and a pilot rule without sample splitting (P8). No human has refereed it. Two steps rest on cited theorems (KMT, and Gaussian comparison for maxima of Wiener functionals). Prior literature has not been searched properly.
+Status: paper proof. Lean verifies the main statement, $\Gamma_n/\gamma_n\to1$ under (S) ([details](regular-second-order-lean.md)), but not P6 to P8 or the constant $2/\sqrt3$. Two AI referees checked it and this version includes their repairs, among them a corrected counterexample (P6) and a pilot rule without sample splitting (P8). No human has refereed it. Two steps rest on cited theorems (KMT, and Gaussian comparison for maxima of Wiener functionals). Prior literature has not been searched properly.
 
 [regular-grid.tex](../note/regular-grid.tex) shows that choosing a regular grid after seeing the sample gains nothing at first order. This note finds the next term on $[0,1]$ with $m$ equal bins, and says when a data-driven rule attains it.
 

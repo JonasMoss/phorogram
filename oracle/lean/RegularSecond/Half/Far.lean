@@ -19,7 +19,7 @@ variable {f f' : ℝ → ℝ}
 
 /-- The windows of the small pieces in 𝓕. -/
 def smallZone (f f' : ℝ → ℝ) (q e : ℝ) (𝓕 : Set ℤ) : Set ℝ :=
-  ⋃ i ∈ {i ∈ 𝓕 | ¬ Large (pMass f) (pEnergy f f') q e i}, window i
+  ⋃ i ∈ {i ∈ 𝓕 | ¬ Large (pMass f) (pEnergy f f') q e i}, pieceWindow i
 
 theorem measurableSet_smallZone (f f' : ℝ → ℝ) (q e : ℝ) (𝓕 : Set ℤ) :
     MeasurableSet (smallZone f f' q e 𝓕) :=
@@ -168,7 +168,7 @@ theorem far_bound (hf : DensityHalf f f') : ∃ K : ℝ, 0 ≤ K ∧
   have h3 := huv j hj1
   have h4 : ¬ Large (pMass f) (pEnergy f f') (Q / r) (A / r) ⌊a + j * h⌋ :=
     fun h => hj2 ((hT _).mpr ⟨h3, h⟩)
-  refine Subset.trans ?_ (subset_biUnion_of_mem (u := window) (show ⌊a + j * h⌋ ∈
+  refine Subset.trans ?_ (subset_biUnion_of_mem (u := pieceWindow) (show ⌊a + j * h⌋ ∈
     {i ∈ 𝓕 | ¬ Large (pMass f) (pEnergy f f') (Q / r) (A / r) i} from ⟨h3, h4⟩))
   rintro x ⟨hx1, hx2⟩
   have h5 := Int.floor_le (a + j * h)

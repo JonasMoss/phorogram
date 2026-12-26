@@ -59,7 +59,7 @@ theorem eighth_le (hA : 0 < slopeEnergy f') :
 
 /-- Near m₀ the error terms are $O(\sqrt{m_0}/n)$. -/
 theorem near_error (hA : 0 < slopeEnergy f') {C : ℝ} (hC : 0 < C) : ∃ B : ℝ, 0 < B ∧
-    ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, Near f' n m →
+    ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, CloseTo f' n m →
       C * (1 / ((m:ℝ) ^ 2 * √m) + 1 / n) + (n:ℝ) ^ (-(7 / 8) : ℝ) ≤ B * (√(bestCount f' n) / n) := by
   obtain ⟨B, hB, h⟩ := error_le hA (by norm_num : (0:ℝ) < 1 / 2)
   refine ⟨C * B + 1, by positivity, ?_⟩
