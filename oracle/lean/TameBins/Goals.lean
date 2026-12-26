@@ -93,7 +93,9 @@ def NormalLimit : Prop := ∃ v : ℝ≥0, 0 < v ∧ ∀ f D, Shape f → IsDoma
         z.1 + ∑ k, √((law f).real (J k)) * (z.2 k - √(Real.pi / 2)))
 
 /-- **The gap.** Jointly with the least count, the difference of the greatest and the least count,
-divided by `√n`, converges to a sum of independent Rayleigh variables, one for each flat interval. -/
+divided by `√n`, converges to a sum of independent Rayleigh variables, one for each flat interval.
+The sum is independent of the normal limit of the least count. The number `v` is the one of
+`NormalLimit` (`gapLaw_all`). -/
 def GapLaw : Prop := ∃ v : ℝ≥0, 0 < v ∧ ∀ f D, Shape f → GapEnds f → IsDomain f D →
   ∀ (K : ℕ) (J : Fin K → Set ℝ), Flats f J →
     ConvergesTo f

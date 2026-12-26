@@ -17,7 +17,9 @@ noncomputable section
 @[expose] public section
 namespace TameBins
 
-/-- An o-minimal expansion of the ordered field of real numbers. -/
+/-- An o-minimal expansion of the ordered field of real numbers. This is a hypothesis of the theorems
+on definable densities. That a given structure has the property, for example the real field itself or
+the real field with `exp`, is known (Tarski, Wilkie) but not proved here. -/
 structure OMinimal.{u, v} (L : FirstOrder.Language.{u, v}) [L.Structure ℝ] : Prop where
   lt : (univ : Set ℝ).Definable L {v : Fin 2 → ℝ | v 0 < v 1}
   add : (univ : Set ℝ).Definable L {v : Fin 3 → ℝ | v 0 + v 1 = v 2}

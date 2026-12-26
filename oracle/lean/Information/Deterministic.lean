@@ -67,7 +67,7 @@ theorem expected_bin (hD : Dens f g) (hn : 0 < n) {l r : ℝ}
     integral_div, mass_var_eq hD hn hl hlr.le hr, probReal_univ, one_smul]
   field_simp
 
-private theorem node_refine (hT : 0 < T) (N J k i : ℕ) :
+theorem node_refine (hT : 0 < T) (N J k i : ℕ) :
     node N (T*k) J (T*i) = node N k J i := by
   have : (T:ℝ) ≠ 0 := by exact_mod_cast hT.ne'
   simp only [node, Nat.cast_mul]
@@ -118,7 +118,7 @@ theorem equalCost_limit (hD : Dens f g) (hT : 0 < T) (hk : 0 < k)
   have hk' : (0:ℝ) < k := by exact_mod_cast hk
   field_simp
 
-private theorem finite_min_limit {s : Finset ℕ} (hs : s.Nonempty)
+theorem finite_min_limit {s : Finset ℕ} (hs : s.Nonempty)
     {u : ℕ → ℕ → ℝ} {v : ℕ → ℝ} {c : ℝ} (hc : 0 < c)
     (h : ∀ j ∈ s, Tendsto (fun n => u n j) atTop (𝓝 (c*v j))) :
     Tendsto (fun n => s.inf' hs (u n)) atTop (𝓝 (c * s.inf' hs v)) := by

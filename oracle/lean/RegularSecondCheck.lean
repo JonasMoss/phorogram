@@ -1,0 +1,51 @@
+import RegularSecond
+#print axioms OracleCount.RegularSecond.lower_tail
+#print axioms OracleCount.RegularSecond.top_sum
+#print axioms OracleCount.RegularSecond.rest_sum
+#print axioms OracleCount.RegularSecond.holder_pieces
+
+/-! The end theorems, against the statements in `Goals` and `GoalsHalf`. -/
+example : OracleCount.RegularSecond.ThresholdUpper := OracleCount.RegularSecond.threshold_upper
+example : OracleCount.RegularSecond.ThresholdSharp := OracleCount.RegularSecond.threshold_sharp
+example : OracleCount.RegularSecond.ThresholdUpperHalf :=
+  OracleCount.RegularSecond.threshold_upper_half
+example : OracleCount.RegularSecond.ThresholdSharpHalf :=
+  OracleCount.RegularSecond.threshold_sharp_half
+#print axioms OracleCount.RegularSecond.threshold_upper
+#print axioms OracleCount.RegularSecond.threshold_sharp
+#print axioms OracleCount.RegularSecond.threshold_upper_half
+#print axioms OracleCount.RegularSecond.threshold_sharp_half
+
+/-! The constant and the ranking on [0,1], against `GoalsUnit`. -/
+open OracleCount.RegularSecond
+example : HindsightUnit := hindsight_unit
+example : RankingUnit := ranking_unit
+#print axioms hindsight_unit
+#print axioms ranking_unit
+#print axioms share_le
+#print axioms bestWeights_share
+
+/-! All of H¹[0,1], against `GoalsFormula`. -/
+example : GapUnit := gap_unit
+#print axioms gap_unit
+example : FormulaUnit := formula_unit
+#print axioms formula_unit
+#print axioms Formula.limit_points_mem
+example : LimitPointsUnit := limit_points_unit
+#print axioms limit_points_unit
+#print axioms Values.value_slow
+example : ExactChoiceUnit := exact_choice_unit
+#print axioms exact_choice_unit
+
+/-! ℝ and [0,∞), against `GoalsLine` and `GoalsLineExact`. -/
+example : GapLine := gap_line
+#print axioms gap_line
+#print axioms LineGap.gap_line_integer
+example : FormulaLine := formula_line
+example : HindsightLine := hindsight_line
+example : LimitPointsLine := limit_points_line
+#print axioms formula_line
+#print axioms hindsight_line
+#print axioms limit_points_line
+example : ExactChoiceLine := exact_choice_line
+#print axioms exact_choice_line

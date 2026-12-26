@@ -1,0 +1,13 @@
+# ./long M s 512 m paths trees seed: m=32, 12 paths, 700 trees (y), then a mesh test with 640/m paths, 400 trees
+y1 M16 s256 L131072: data mid -0.1286 +- 0.2381  all 45.3934 | nearest-middle mid -0.1148 all 45.3882 | difference of forests mid 0.0497 (single trees 125.785) | one tree 11796.595
+y2 M16 s64 L32768: data mid 0.1805 +- 0.0169  all 3.0214 | nearest-middle mid -0.0084 all 2.8440 | difference of forests mid 0.1783 (single trees 62.033) | one tree 737.194
+y3 M4 s32 L16384: data mid 0.0845 +- 0.0049  all 0.6944 | nearest-middle mid 0.0103 all 0.6202 | difference of forests mid 0.0598 (single trees 14.390) | one tree 183.304
+y4 M16 s128 L65536: data mid 0.1110 +- 0.0771  all 11.5054 | nearest-middle mid 0.0140 all 11.4194 | difference of forests mid 0.1010 (single trees 91.557) | one tree 2948.250
+z16 M16 s32 L16384: data mid 0.3054 +- 0.0059  all 1.0086 | nearest-middle mid 0.0184 all 0.7295 | difference of forests mid 0.2689 (single trees 36.787) | one tree 184.221
+z16 M16 s128 L65536: data mid 0.1726 +- 0.0688  all 11.5388 | nearest-middle mid 0.0693 all 11.4523 | difference of forests mid 0.0845 (single trees 82.287) | one tree 2947.423
+z32 M16 s32 L16384: data mid 0.2935 +- 0.0067  all 1.0151 | nearest-middle mid 0.0216 all 0.7379 | difference of forests mid 0.2606 (single trees 38.052) | one tree 184.222
+z32 M16 s128 L65536: data mid 0.1876 +- 0.0807  all 11.6349 | nearest-middle mid 0.1167 all 11.5551 | difference of forests mid 0.0982 (single trees 90.344) | one tree 2946.845
+z64 M16 s32 L16384: data mid 0.2799 +- 0.0107  all 0.9689 | nearest-middle mid 0.0087 all 0.7010 | difference of forests mid 0.2603 (single trees 39.357) | one tree 184.331
+z64 M16 s128 L65536: data mid 0.0435 +- 0.1573  all 11.0752 | nearest-middle mid -0.0810 all 10.9675 | difference of forests mid 0.1026 (single trees 98.288) | one tree 2947.426
+z128 M16 s32 L16384: data mid 0.2915 +- 0.0160  all 0.9901 | nearest-middle mid 0.0169 all 0.7333 | difference of forests mid 0.2714 (single trees 39.619) | one tree 184.910
+z128 M16 s128 L65536: data mid 0.0826 +- 0.2061  all 11.5360 | nearest-middle mid 0.0285 all 11.4661 | difference of forests mid 0.1138 (single trees 101.722) | one tree 2957.601

@@ -306,16 +306,32 @@ theorem pair_law {K : ℕ} (p : Fin K → ℝ) (r : ℝ≥0) :
     push_cast at h ⊢
     rw [h]; congr 1; ring
 
-/-- **The gap theorem from its parts.** -/
-theorem gapLaw_of_parts (hv : 0 < v) (hW : WindowNormal v) (hR : RestSmall) (hG : GapRest) :
-    GapLaw := by
-  refine ⟨v, hv, fun f D hs hE hD K J hJ => ?_⟩
+/-- The conclusion of `GapLaw` for one density. -/
+def HasGapLaw (v : ℝ≥0) (f : ℝ → ℝ) (D : Set ℝ) : Prop :=
+  ∀ (K : ℕ) (J : Fin K → Set ℝ), Flats f J → ConvergesTo f
+    (fun n (X : Fin n → ℝ) =>
+      (centred (least f D) f n X, ((greatest f D X : ℝ) - least f D X) / √n))
+    ((limitLaw (v * (slopeMass f).toNNReal) K).map fun z =>
+      (z.1, ∑ k, √((law f).real (J k)) * z.2 k))
+
+/-- **The gap theorem from its parts**, for one density. -/
+theorem hasGapLaw_of_parts {v v' : ℝ≥0} (hW : WindowNormal v) (hs : Shape f) (hD : IsDomain f D)
+    {K : ℕ} {J : Fin K → Set ℝ} (hJ : Flats f J)
+    (n1 : ConvergesTo f (centred (least f D) f) (gaussianReal 0 (v' * (slopeMass f).toNNReal)))
+    (n2 : ConvergesTo f (centred (greatest f D) f)
+      ((limitLaw (v' * (slopeMass f).toNNReal) K).map fun z =>
+        z.1 + ∑ k, √((law f).real (J k)) * (z.2 k - √(Real.pi / 2))))
+    (hR : RestSmallFor (fun _ X => least f D X) winLo f J)
+    (hG : ∀ δ : ℝ, 0 < δ → Tendsto (fun n : ℕ => (samples f n).real
+      {X | δ < |((greatest f D X : ℝ) - least f D X - flatSum f J n (draw n X)) / √n|})
+      atTop (𝓝 0)) : ConvergesTo f
+    (fun n (X : Fin n → ℝ) =>
+      (centred (least f D) f n X, ((greatest f D X : ℝ) - least f D X) / √n))
+    ((limitLaw (v * (slopeMass f).toNNReal) K).map fun z =>
+      (z.1, ∑ k, √((law f).real (J k)) * z.2 k)) := by
   have hf := hs.density
   have hp := hf.prob_samples
   have hhi : IsWin winHi := Or.inr rfl
-  have hN := normalLimit_of_parts hv hW FlatPiece.flat_limit hR
-  obtain ⟨v', -, hN⟩ := hN
-  obtain ⟨n1, n2⟩ := hN f D hs hD K J hJ
   obtain ⟨p1, p2, p3⟩ := ray_sum (fun k => √((law f).real (J k))) (√(Real.pi / 2))
   have hpr := (Measure.isProbabilityMeasure_map_iff (μ := Measure.pi fun k => rayleigh.map
     fun z => √((law f).real (J k)) * (z - √(Real.pi / 2)))
@@ -338,7 +354,7 @@ theorem gapLaw_of_parts (hv : 0 < v) (hW : WindowNormal v) (hR : RestSmall) (hG 
     (fun n => (hAm n).prodMk (hGm n)) (fun n => (hAm n).prodMk (centred_mem hf hD n).2.2) q2
     ?_ (fun δ hδ => ?_) hφ hφb
   swap
-  · refine (hG f D hs hE hD K J hJ δ hδ).congr fun n => ?_
+  · refine (hG δ hδ).congr fun n => ?_
     congr 1; ext X
     simp only [mem_ofPred_eq, Prod.mk_sub_mk, sub_self, Prod.norm_mk, norm_zero, rel, G,
       Real.norm_eq_abs, abs_nonneg, sup_of_le_right, sub_div]
@@ -372,7 +388,7 @@ theorem gapLaw_of_parts (hv : 0 < v) (hW : WindowNormal v) (hR : RestSmall) (hG 
       ((Finset.measurable_sum _ fun k _ => ((hloc k).meas n hn).mono
         (countField_mono (hS k)) le_rfl).div_const _).const_mul _
     exact Complex.measurable_exp.comp ((Complex.measurable_ofReal.comp m3).const_mul Complex.I)
-  have h1 := least_joint hf hD hW hJ.flat (hR f D hs hD K J hJ).1 (t 0) Φ
+  have h1 := least_joint hf hD hW hJ.flat hR (t 0) Φ
     (fun n hn u w h => hΦ n hn _ fun k =>
       subset_compl_iff_disjoint_left.mpr (h.disjoint_flat hf (hJ.flat k)))
     (fun n hn => (hΦ n hn univ fun k => subset_univ _).mono (countField_le _) le_rfl)
@@ -401,6 +417,14 @@ theorem gapLaw_of_parts (hv : 0 < v) (hW : WindowNormal v) (hR : RestSmall) (hG 
   simp only [Φ, G]
   rw [← Complex.exp_add]
   congr 1; push_cast; ring
+
+/-- **The gap theorem from its parts.** -/
+theorem gapLaw_of_parts (hv : 0 < v) (hW : WindowNormal v) (hR : RestSmall) (hG : GapRest) :
+    GapLaw := by
+  obtain ⟨v', -, hN⟩ := normalLimit_of_parts hv hW FlatPiece.flat_limit hR
+  refine ⟨v, hv, fun f D hs hE hD K J hJ => ?_⟩
+  obtain ⟨n1, n2⟩ := hN f D hs hD K J hJ
+  exact hasGapLaw_of_parts hW hs hD hJ n1 n2 (hR f D hs hD K J hJ).1 (hG f D hs hE hD K J hJ)
 
 /-- **`GapLaw` from the two open statements.** The limits in the windows are `window_normal`. -/
 theorem gapLaw_of_rest (hR : RestSmall) (hG : GapRest) : GapLaw := by

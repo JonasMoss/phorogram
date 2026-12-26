@@ -1,0 +1,31 @@
+Output for the bump of mean zero, beta(t) = 4/sqrt(5) sin(2 pi t)^3. By an AI agent, 26 December 2026.
+Standard errors in brackets. Compile the .cpp files as in README.md.
+
+1. bump_zero_limit.py (law of the limit L_alpha; V is its variance, 2 - pi/2 = 0.4292)
+check full pinning, D should be 0: 2.020605904817785e-14 phi slope at 0 -2.075384558764881
+fixed threshold: best D 0.1106305448687806 at tau 1.0764062500000002
+0.16 mean tau 0.0127 P(pinned) 0.0889 D 0.00477 (0.00001) V 0.4340
+0.5 mean tau 0.1479 P(pinned) 0.2967 D 0.04182 (0.00006) V 0.4710
+1 mean tau 0.6553 P(pinned) 0.5763 D 0.10052 (0.00006) V 0.5297
+1.25 mean tau 1.0617 P(pinned) 0.6907 D 0.10976 (0.00001) V 0.5390
+1.5 mean tau 1.5780 P(pinned) 0.7840 D 0.10360 (0.00005) V 0.5328
+2 mean tau 2.9615 P(pinned) 0.9087 D 0.06579 (0.00012) V 0.4950
+3 mean tau 7.2338 P(pinned) 0.9915 D 0.00943 (0.00005) V 0.4386
+4 mean tau 13.5688 P(pinned) 0.9999 D 0.00044 (0.00000) V 0.4296
+alpha 0.5 mean of L 1.3041108397607646
+alpha 1.0 mean of L 1.4323415794336802
+alpha 2.0 mean of L 1.6791165788630782
+
+2. bump_zero.cpp n alpha eps samples seed 6 (one flat piece on [0,1], knots at 0 and 1; count/sqrt(n))
+   arguments: 1000 1 .05 5000 41 | 1000 1 .01 4000 6 | 3000 1 .05 2500 42 | 3000 1 .01 2500 43 | 3000 1 .004 2500 44 | 1000 0 .05 3000 5
+z_1000_a1.txt 5000 mean 1.5460 var 0.5908 (0.0111)
+z_1000_a1_e01.txt 4000 mean 1.4692 var 0.5439 (0.0120)
+z_3000_a1_e05.txt 2500 mean 1.5420 var 0.6199 (0.0169)
+z_3000_a1_e01.txt 2500 mean 1.5101 var 0.5519 (0.0149)
+z_3000_a1_e004.txt 2500 mean 1.4774 var 0.5609 (0.0162)
+z_1000_a0.txt 3000 mean 1.2424 var 0.4252 (0.0112)
+
+3. bump_slopes.cpp 2000 alpha .02 5000 seed 6 2 (flat on [1/4,3/4], slope 2 on both sides, p = q = 1/2; seeds 51 for alpha=1, 52 for alpha=0)
+   total, flat, slopes: variances of the counts, divided by n. cov: covariance of flat and slopes, divided by n
+s_2000_a1.txt 5000 total 0.4797(0.0092) flat 0.2844(0.0051) slopes 0.1783(0.0035) cov 0.0085(0.0032) flat/p 0.5687 slopes/q 0.3567 means 1.180155698219519 70.879
+s_2000_a0.txt 5000 total 0.3955(0.0083) flat 0.1981(0.0044) slopes 0.1797(0.0036) cov 0.0088(0.0027) flat/p 0.3963 slopes/q 0.3594 means 0.8558957469458532 70.8408

@@ -43,13 +43,6 @@ D.~W. Scott.
 \newblock On optimal and data-based histograms.
 \newblock {\em Biometrika}, 66:605--610, 1979.
 
-\bibitem{sj}
-S.~J. Sheather and M.~C. Jones.
-\newblock A reliable data-based bandwidth selection method for kernel density
-  estimation.
-\newblock {\em Journal of the Royal Statistical Society, Series B},
-  53:683--690, 1991.
-
 \bibitem{stone}
 C.~J. Stone.
 \newblock An asymptotically optimal histogram selection rule.

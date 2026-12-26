@@ -3,6 +3,8 @@ module
 public import Information.Main
 public import Information.Diagonal
 public import Information.Midpoint
+public import Information.SmallRateLower
+public import Information.SharpRate
 
 /-! # How much information must an empirical histogram use?
 
@@ -11,6 +13,8 @@ public import Information.Midpoint
 * budget_iff treats arbitrary eventual budgets in nats.
 * zero_rate_probability with classical_floor gives the converse in probability.
 * large_budget supplies a sharp grid for any diverging normalized budget.
+* small_rate gives a gain of order √r at small rates r, with one bit per block.
+* lower_rate shows that no description gains more than order √r, and exact_rate combines the two.
 * classical_midpoint gives a separate Gaussian illustration.
 
 See oracle/notes/information-lean.md for exact conventions and dependencies. -/

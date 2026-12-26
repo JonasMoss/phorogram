@@ -65,66 +65,67 @@ theorem binMean_mono (hf : H1Density f) (n : ℕ) (hM : 0 ≤ M) (hMN : M ≤ N)
     (clipped_bin_integrable hf n (hM.trans hMN) hl hlr hr) ?_) hw
   exact fun _ => min_le_min le_rfl (mul_le_mul_of_nonneg_right hMN hw)
 
-private def fieldCost (f : ℝ → ℝ) (n : ℕ) (M : ℝ) (B : Bins) (x : ℝ) : ℝ :=
-  ∑ e ∈ B, (Ico e.1 e.2).indicator (fun _ => binMean f n M e.1 e.2) x
+private def fieldCost (c : ℕ → ℝ → ℝ → ℝ → ℝ) (n : ℕ) (M : ℝ) (B : Bins) (x : ℝ) : ℝ :=
+  ∑ e ∈ B, (Ico e.1 e.2).indicator (fun _ => c n M e.1 e.2) x
 
-private theorem fieldCost_eq (f : ℝ → ℝ) (n : ℕ) (M : ℝ)
+variable {c : ℕ → ℝ → ℝ → ℝ → ℝ}
+
+private theorem fieldCost_eq (c : ℕ → ℝ → ℝ → ℝ → ℝ) (n : ℕ) (M : ℝ)
     (hb : PartitionOn (fun _ => True) B) (e : ℝ × ℝ) (he : e ∈ B) :
-    EqOn (fieldCost f n M B) (fun _ => binMean f n M e.1 e.2) (Ico e.1 e.2) := by
+    EqOn (fieldCost c n M B) (fun _ => c n M e.1 e.2) (Ico e.1 e.2) := by
   intro x hx
   rw [fieldCost, Finset.sum_eq_single_of_mem e he, indicator_of_mem hx]
   intro a ha hne
   exact indicator_of_notMem (fun h => disjoint_left.mp (hb.disjoint ha he hne) h hx) _
 
-private theorem fieldCost_int (f : ℝ → ℝ) (n : ℕ) (M : ℝ)
+private theorem fieldCost_int (c : ℕ → ℝ → ℝ → ℝ → ℝ) (n : ℕ) (M : ℝ)
     (hb : PartitionOn (fun _ => True) B) :
-    IntegrableOn (fieldCost f n M B) (Ico 0 1) := by
+    IntegrableOn (fieldCost c n M B) (Ico 0 1) := by
   rw [← hb.union_eq, integrableOn_finset_iUnion]
   intro e he
-  rw [integrableOn_congr_fun (fieldCost_eq f n M hb e he) measurableSet_Ico]
+  rw [integrableOn_congr_fun (fieldCost_eq c n M hb e he) measurableSet_Ico]
   exact integrableOn_const
 
-private theorem fieldCost_mean (hf : H1Density f) (n : ℕ) (hM : 0 ≤ M)
+private theorem fieldCost_mean (c : ℕ → ℝ → ℝ → ℝ → ℝ) (n : ℕ) (M : ℝ)
     (hb : PartitionOn (fun _ => True) B) :
-    (∫ x in Ico (0:ℝ) 1, fieldCost f n M B x) =
-    ∫ X, score f (widthScale n) M X B ∂sampleLaw f n := by
-  have hi := fieldCost_int f n M hb
+    (∫ x in Ico (0:ℝ) 1, fieldCost c n M B x) = ∑ e ∈ B, (e.2-e.1) * c n M e.1 e.2 := by
+  have hi := fieldCost_int c n M hb
   rw [← hb.union_eq, integrableOn_finset_iUnion] at hi
-  unfold score
-  rw [← hb.union_eq, integral_biUnion_finset B (fun _ _ => measurableSet_Ico) hb.disjoint hi,
-    integral_finsetSum B (fun e he => clipped_bin_integrable hf n hM
-      (hb.proper e he).1 (hb.proper e he).2.1 (hb.proper e he).2.2)]
+  rw [← hb.union_eq, integral_biUnion_finset B (fun _ _ => measurableSet_Ico) hb.disjoint hi]
   apply Finset.sum_congr rfl
   intro e he
   have hw := (hb.proper e he).2.1
-  rw [setIntegral_congr_fun measurableSet_Ico (fieldCost_eq f n M hb e he),
-    setIntegral_const, Real.volume_real_Ico_of_le hw.le, smul_eq_mul, binMean,
-    mul_div_cancel₀ _ (sub_pos.mpr hw).ne']
+  rw [setIntegral_congr_fun measurableSet_Ico (fieldCost_eq c n M hb e he),
+    setIntegral_const, Real.volume_real_Ico_of_le hw.le, smul_eq_mul]
 
-/-- A single shrinking-point estimate suffices, despite the common cutoff
-and common onset required in the deterministic partition bound. -/
-theorem fixedFloor_of_cells (hf : H1Density f) (hg : IntervalIntegrable g volume 0 1)
-    (hgn : ∀ᵐ x ∂volume.restrict (Ico (0:ℝ) 1), 0 ≤ g x) (hc : CellFloor f g) :
-    FixedFloor f (∫ x in (0:ℝ)..1, g x) := by
+/-- A pointwise lower bound for any nonnegative cost per unit length, monotone in the cutoff,
+gives a lower bound that is uniform over all deterministic partitions. -/
+theorem floor_of_cells (hg : IntervalIntegrable g volume 0 1)
+    (hgn : ∀ᵐ x ∂volume.restrict (Ico (0:ℝ) 1), 0 ≤ g x)
+    (h0 : ∀ n M l r, 0 ≤ M → l ≤ r → 0 ≤ c n M l r)
+    (hmono : ∀ n M N l r, 0 ≤ M → M ≤ N → 0 ≤ l → l < r → r ≤ 1 → c n M l r ≤ c n N l r)
+    (hc : ∀ᵐ x ∂volume.restrict (Ico (0:ℝ) 1), ∀ ε : ℝ, 0 < ε →
+      ∃ M : ℝ, 0 < M ∧ ∀ᶠ n in atTop, ∀ l r : ℝ, 0 ≤ l → l ≤ x → x < r → r ≤ 1 →
+        g x - ε ≤ c n M l r) (ε : ℝ) (hε : 0 < ε) :
+    ∃ M : ℝ, 0 < M ∧ ∀ᶠ n in atTop, ∀ B : Bins, PartitionOn (fun _ => True) B →
+      (∫ x in (0:ℝ)..1, g x) - ε ≤ ∑ e ∈ B, (e.2-e.1) * c n M e.1 e.2 := by
   rw [intervalIntegrable_iff_integrableOn_Ioc_of_le zero_le_one,
     ← integrableOn_congr_set_ae Ico_ae_eq_Ioc] at hg
   rw [intervalIntegral.integral_of_le zero_le_one, ← integral_Ico_eq_integral_Ioc]
-  intro ε hε
   by_contra h
   have bad (k : ℕ) : ∃ n : ℕ, k ≤ n ∧ ∃ B : Bins, PartitionOn (fun _ => True) B ∧
-      (∫ X, score f (widthScale n) (k+1) X B ∂sampleLaw f n) <
-      (∫ x in Ico (0:ℝ) 1, g x) - ε := by
+      (∑ e ∈ B, (e.2-e.1) * c n (k+1) e.1 e.2) < (∫ x in Ico (0:ℝ) 1, g x) - ε := by
     by_contra! hh
     exact h ⟨k+1, by positivity, eventually_atTop.mpr ⟨k,hh⟩⟩
   choose n hn B hB hbad using bad
-  let U (k : ℕ) := fieldCost f (n k) (k+1) (B k)
-  have ui (k : ℕ) : IntegrableOn (U k) (Ico 0 1) := fieldCost_int f _ _ (hB k)
+  let U (k : ℕ) := fieldCost c (n k) (k+1) (B k)
+  have ui (k : ℕ) : IntegrableOn (U k) (Ico 0 1) := fieldCost_int c _ _ (hB k)
   have un (k : ℕ) : ∀ᵐ x ∂volume.restrict (Ico (0:ℝ) 1), 0 ≤ U k x := by
     filter_upwards [ae_restrict_mem measurableSet_Ico] with x hx
     obtain ⟨e, he, hxe⟩ := (hB k).covers x hx
     unfold U
-    rw [fieldCost_eq f _ _ (hB k) e he hxe]
-    exact binMean_nonneg f _ (by positivity) ((hB k).proper e he).2.1.le
+    rw [fieldCost_eq c _ _ (hB k) e he hxe]
+    exact h0 _ _ _ _ (by positivity) ((hB k).proper e he).2.1.le
   let F (k : ℕ) (x : ℝ) := min (g x) (U k x)
   have lim : Tendsto (fun k => ∫ x in Ico (0:ℝ) 1, F k x) atTop
       (𝓝 (∫ x in Ico (0:ℝ) 1, g x)) := by
@@ -146,8 +147,8 @@ theorem fixedFloor_of_cells (hf : H1Density f) (hg : IntervalIntegrable g volume
         obtain ⟨hl,hlr,hr⟩ := (hB k).proper e he
         apply lt_min ha
         unfold U
-        rw [fieldCost_eq f _ _ (hB k) e he hxe]
-        refine lt_of_lt_of_le ?_ (binMean_mono hf _ hM.le (by linarith : M ≤ (k:ℝ)+1) hl hlr hr)
+        rw [fieldCost_eq c _ _ (hB k) e he hxe]
+        refine lt_of_lt_of_le ?_ (hmono _ _ _ _ _ hM.le (by linarith : M ≤ (k:ℝ)+1) hl hlr hr)
         exact lt_of_lt_of_le (by linarith) (hk _ _ hl hxe.1 hxe.2 hr)
       · intro a ha
         exact Eventually.of_forall fun _ => lt_of_le_of_lt (min_le_left _ _) ha
@@ -157,8 +158,24 @@ theorem fixedFloor_of_cells (hf : H1Density f) (hg : IntervalIntegrable g volume
     filter_upwards [hgn, un k] with x hx hu
     exact le_min hx hu
   unfold U at hle
-  rw [fieldCost_mean hf _ (by positivity) (hB k)] at hle
+  rw [fieldCost_mean c _ _ (hB k)] at hle
   exact (not_lt.mpr hle) ((hbad k).trans hk)
+
+/-- A single shrinking-point estimate suffices, despite the common cutoff
+and common onset required in the deterministic partition bound. -/
+theorem fixedFloor_of_cells (hf : H1Density f) (hg : IntervalIntegrable g volume 0 1)
+    (hgn : ∀ᵐ x ∂volume.restrict (Ico (0:ℝ) 1), 0 ≤ g x) (hc : CellFloor f g) :
+    FixedFloor f (∫ x in (0:ℝ)..1, g x) := by
+  intro ε hε
+  obtain ⟨M,hM,h⟩ := floor_of_cells (c := binMean f) hg hgn
+    (fun n _ _ _ hM hlr => binMean_nonneg f n hM hlr)
+    (fun n _ _ _ _ hM hMN hl hlr hr => binMean_mono hf n hM hMN hl hlr hr) hc ε hε
+  refine ⟨M,hM,h.mono fun n hn B hb => (hn B hb).trans_eq ?_⟩
+  unfold score
+  rw [integral_finsetSum B (fun e he => clipped_bin_integrable hf n hM.le
+    (hb.proper e he).1 (hb.proper e he).2.1 (hb.proper e he).2.2)]
+  refine Finset.sum_congr rfl fun e he => ?_
+  rw [binMean, mul_div_cancel₀ _ (sub_pos.mpr (hb.proper e he).2.1).ne']
 
 /-- The representative used by the cell estimates has derivative equal to
 the original Sobolev derivative in the interior, almost everywhere. -/

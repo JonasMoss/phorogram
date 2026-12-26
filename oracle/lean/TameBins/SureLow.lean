@@ -111,12 +111,12 @@ theorem rest_price (hκ : 2 / 3 < κ) (hκ1 : κ ≤ 1)
   obtain ⟨harm, -, ⟨B, hB0, hB, -⟩, R, hR⟩ := hcov
   have hA' := hA.isLevel a
   have h3 : FewS D f A (⋃ e ∈ G, e.arm a)ᶜ := by
-    obtain ⟨K, M, -, hM, h⟩ := cheap_rest hκ hκ1 hf hD hB0 hB hR
+    obtain ⟨K, M, -, hM, h⟩ := cheap_rest (pieces hd hD hκ hκ1) hf hB0 hB hR
     exact power_few hd hP hA' hκp' hM h
   have h5 : FewS D f A (⋃ e ∈ (G \ H : Finset End), e.arm a) :=
     FewS.biUnion hd _ (h3.mono hd (empty_subset _)) fun e he => by
       have h5 : 1 < q e := hp1.trans (hq e he)
-      obtain ⟨B, h6⟩ := other_price hκ hκ1 hd hD (harm e (Finset.mem_sdiff.1 he).1) (hC e he) h5
+      obtain ⟨B, h6⟩ := other_price (pieces hd hD hκ hκ1) hd (harm e (Finset.mem_sdiff.1 he).1) (hC e he) h5
         (hq' e he) (hbd e he)
       refine power_few hd hP hA' ?_ (by norm_num) h6
       rw [one_div_mul_eq_div, div_lt_one (by linarith)]; exact hq e he

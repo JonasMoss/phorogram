@@ -40,7 +40,7 @@ theorem score_le_cap (hB : PartitionOn allowed B) : score f m M X B ≤ M := by
     _ ≤ ∑ e ∈ B, M * (e.2-e.1) := Finset.sum_le_sum fun _ _ => min_le_right _ _
     _ = M := by rw [← Finset.mul_sum, h, mul_one]
 
-private theorem loss_eq (hf : ContinuousOn f (Icc 0 1)) (X : Fin n → ℝ)
+theorem loss_eq (hf : ContinuousOn f (Icc 0 1)) (X : Fin n → ℝ)
     {l r : ℝ} (hl : 0 ≤ l) (hlr : l < r) (hr : r ≤ 1) :
     binLossOf f X l r = bias (ext f) l r + massErr (ext f) X l r ^ 2 / (r - l) := by
   have hc : Continuous (ext f) := hf.comp_continuous (by fun_prop) clip_mem

@@ -119,9 +119,9 @@ theorem far_regions (hf : Shape f) (hl : LogShape f) (hD : IsDomain f D) (hind :
   set A : ℕ → Set ℝ := fun n => ⋃ i, side (g i).1.σ (left (g i).1 (v i n)) (right (g i).1 (v i n))
     with hA
   have hAeq : ∀ n, A n = ⋃ i, (g i).1.arm (v i n) := fun n => iUnion_congr fun i => side_eq _ _
-  have hκ : (2 / 3 : ℝ) < 3 / 4 := by norm_num
+  have hP : Pieces D f (3 / 4) := pieces hd hD (by norm_num) (by norm_num)
   have hthin : FewV D f (fun n => ∑ i, Y i n) fun n => (A n)ᶜ := by
-    obtain ⟨K, M, -, hM, h1⟩ := cheap_rest hκ (by norm_num) hf hD hC0 hC hR
+    obtain ⟨K, M, -, hM, h1⟩ := cheap_rest hP hf hC0 hC hR
     have h1 := fewV_pow hd hBig (show (3 / 4 : ℝ) < 1 by norm_num) hM h1
     have h0 : FewV D f (fun n => ∑ i, Y i n) fun _ => ∅ := by
       obtain ⟨M, h2, h3⟩ := h1
@@ -131,18 +131,18 @@ theorem far_regions (hf : Shape f) (hl : LogShape f) (hD : IsDomain f D) (hind :
       obtain ⟨α, B, hα, hB, h2⟩ := (hE e he).2
       have ha1 := (hE e he).1.one_le
       have hm : 1 < min α (5 / 4) := lt_min hα (by norm_num)
-      obtain ⟨K, h3⟩ := other_price (q := min α (5 / 4)) hκ (by norm_num) hd hD (hE e he).1 hB hm
+      obtain ⟨K, h3⟩ := other_price (q := min α (5 / 4)) hP hd (hE e he).1 hB hm
         (by linarith [min_le_right α (5 / 4)]) fun u hu => (h2 u hu).trans (by
           have hu1 : 1 ≤ u := ha1.trans hu
           exact mul_le_mul_of_nonneg_left (Real.rpow_le_rpow_of_exponent_le hu1
             (neg_le_neg (min_le_left _ _))) hB)
       exact fewV_pow hd hBig ((div_lt_one (by linarith)).2 hm) (by norm_num) h3
-    obtain ⟨C₁, hC₁, h3⟩ := part_price hκ (by norm_num)
+    obtain ⟨C₁, hC₁, h3⟩ := part_price hd hP
     have h3 := FewV.biUnion hd Finset.univ (S := fun i n => (g i).1.pt '' Ioc a (v i n)) h0
       fun i _ => ⟨3, by norm_num, fun η hη => by
         have hc : 0 < C₁ * (32 * δ ^ (3 / 4 : ℝ)) := by positivity
         filter_upwards [h3, hv i, (hg i).2.beyond_ge (hv i) hδ (div_pos hη hc)] with n h4 h5 h6
-        refine (h4 D f _ a hd hD (hg i).1 (v i n)).weaken hd subset_rfl (by norm_num) le_rfl ?_
+        refine (h4 _ a (hg i).1 (v i n)).weaken hd subset_rfl (by norm_num) le_rfl ?_
         calc _ ≤ C₁ * (32 * δ ^ (3 / 4 : ℝ) * v i n) := by
               gcongr; exact slow_sum (hg i).2 h5.1 h5.2 hδ
           _ ≤ C₁ * (32 * δ ^ (3 / 4 : ℝ) * (η / (C₁ * (32 * δ ^ (3 / 4 : ℝ))) * Y i n)) := by

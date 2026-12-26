@@ -1,98 +1,56 @@
-# Oracle histogram research handoff
+# Oracle histogram: handoff
 
-## Compact pilots after integration
+*State of 26 December 2026, by an AI agent. It replaces the handoff of 22 December, which is in the git history. All proofs were written and checked by agents. No human has read them.*
 
-See [general pilots](general-pilots.md) for the new draft and
-[research tiers](tiers.md) for the compact count paper. The two lines of
-work are now in the same tree. The overview below records the earlier
-research branch at integration time.
+## Read first
 
-**Lean.** The [plan for general pilots](general-pilots-lean.md) has reached both integration
-tests. Proved for every density in $H^1[0,1]$: any estimate with risk $o(n^{-2/3})$, projected once
-onto linear splines, gives the oracle's risk up to $o(n^{-2/3})$ and $O(n^{2/3})$ bins, and so does a
-cross-validated spline computed from the same sample. The [sharp oracle risk](sharp-risk-lean.md)
-$n^{2/3}\mathbb E L_*\to C\int(f|f'|)^{2/3}$ is proved too, for every such density, and with it the sharp risk of these pilots. The same risk holds on every grid with $G_n/n^{1/3}\to\infty$, so at most $\omega_n n^{1/3}$ bins are enough for any $\omega_n\to\infty$, though exact minimizers have order $n^{2/3}$ bins for nonuniform $f$. See the status table in the plan and the
-[inventory](../COUNT-LEAN.md#general-pilots-on-the-unit-interval). The sharp count $m/n^{2/3}\to\kappa\int(f|f'|)^{1/3}$, in probability and in mean, and the Borel contents are proved for every such density too, for the oracle and for one rule computed from the sample (`data_driven_count`). Next: finer grids and almost sure versions. The order of work for everything on $[0,1]$ and for grids is in the
-[unit interval plan](unit-interval-plan.md).
+1. [Main theorems](main-theorems.md): the results on one page, with what they assume and where they stop.
+2. [COUNT-LEAN.md](../COUNT-LEAN.md) and [INTRINSIC-LEAN.md](../INTRINSIC-LEAN.md): what is proved in Lean, under which name, and how to check it.
+3. [Tree histograms](tree-histograms.md): one page on recursive partitions.
 
-## Overview for a second opinion
+Run Lake at the root of the repository, simulations from `oracle/`, and TeX from `oracle/note/`.
 
-*Everything here is on the branch `claude/optimistic-brown-l8xkws`, relative to `main` at f2dd5d7. All proofs were written and refereed by agents. No human has read them, and none of the new results are in Lean.*
+## State
 
-### Done
+| Subject | State |
+|---|---|
+| Loss, count, contents, the rule from the sample, $n^{1/3}$ bins as the threshold | Lean on $[0,1]$, $[0,\infty)$ and $\mathbb R$ ([table](three-intervals.md)) |
+| Knots fixed before the data, the price of $\lambda n^{1/3}$ knots | Lean on $[0,1]$. Uneven menus and the rate for many knots: paper, refereed |
+| Tame densities, any interval, poles, jumps and flat parts allowed: count and contents almost surely, normal limit, gap $m^+-m^-$ | Lean. That the usual structures are o-minimal is cited, not proved ([details](main-theorems.md#what-tame-means-and-what-lean-assumes)) |
+| Where the tame theorems stop: a $C^1$ density with two normal limits, a $C^\infty$ density with a large gap | Lean: [cantor-lean.md](cantor-lean.md), [smooth-gap-lean.md](smooth-gap-lean.md) |
+| Tree histograms and split fractions | Lean, constants from simulation |
+| Count for every bandwidth of a kernel pilot, the function $\Phi$ | Paper, refereed: [limit-law.md](limit-law.md), [one-rule.md](one-rule.md) |
+| Counts on grids | Partly Lean, partly paper: [grid-general.md](grid-general.md), [grid-pilots.md](grid-pilots.md) |
+| The kernel pilot has as many bins as the oracle to first order, for $n^{1/3}\ll G\le n^{22/51-\epsilon}$ and in the normal example of the risk paper | Paper, refereed twice, last repairs not reread: [ratio-one-general.md](ratio-one-general.md) |
 
-| Result | Where | Status |
-|---|---|---|
-| Review of the pilot tail proof (the first task of the previous handoff) | [review](../reviews/pilot-tail-referee.md) | Correct |
-| **One rule without tuning.** Gaussian pilot with cross-validated bandwidth: oracle risk for every $f\in H^1(\mathbb R)$, also count and contents if the tails are monotone and $\int\sqrt f<\infty$ | [one-rule.md](one-rule.md), sections 1 and 2 | Refereed, repairs reread |
-| **$\int\sqrt f<\infty$ is the exact tail condition** for every $b\to0$ with $nb^3\to\infty$ to give the oracle's count | one-rule.md, sections 3 and 4 | Refereed, repairs reread |
-| **Limit law.** $m\sim\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ on $[0,1]$, $[0,\infty)$ and $\mathbb R$ | [limit-law.md](limit-law.md), [tube-scaling.md](tube-scaling.md) | Refereed. The repairs in section 11 (half-line) are the referee's own text and were not reread |
-| Beta and gamma kernels: same $\Phi$, other weights | [asymmetric-kernels.md](asymmetric-kernels.md) | Refereed. Four repaired proof steps are the referee's own text and were not reread |
-| Values of $\Phi$, test of the formula, $\Phi$ is not monotone | [phi-values.md](phi-values.md) | Simulation only |
-| Is $\Phi(s)>\kappa s^{1/6}$ for all $s$? | [strict-excess.md](strict-excess.md) | **Open.** True in simulations. Partial results not refereed |
+## Open
 
-### Changed in this handoff
+**Theorems**
 
-* The review task under "Start here" is replaced by the new results.
-* The moment condition of the count theorem is $\mathbb E\log(1+|X|)<\infty$, not "some positive moment".
-* Priority 0 (the paper) and priority 3 (what is left of the limit law) are new. The others are the old ones.
+* Two different best histograms can tie if $f$ is strictly monotone and analytic, but not for generic $f$ (the first is in Lean, the second on paper, refereed: [ties.md](ties.md)). For large $n$ and positive $C^2$ densities on $[0,1]$ all best histograms are one function (`one_histogram` in Lean), and without flat parts and with finitely many turning points the list of knots is unique too (`one_list` in Lean, proof in [unique.md](unique.md)). For every tame density that is continuous on its support, positive inside and constant on no interval $\Pr(m^+=m^-)\to1$, so for the normal, the exponential and Beta$(a,b)$ with $a,b\ge1$, not both $1$ (`oneNumber` in Lean, [unique-ends.md](unique-ends.md)). For $2x$ it is unique at every $n$ (`ramp_unique` in Lean). On paper also with jumps and zeros inside and poles $x^{-b}$, $0<b<1$, at the ends ([unique-poles.md](unique-poles.md)). Open: such poles inside, and poles of order one.
+* Normal limit for every $f\in H^1[0,1]$ that is constant on no interval. The variance is then not always $vn$, see [cantor-densities.md](cantor-densities.md). It need not even have a limit after division by $n$, also for $f\in C^\infty$ ([variance-constant.md](variance-constant.md), `twoVariances`, proved in Lean). No proof and no counterexample for the normal law itself. Moving one observation can change the count from $n$ to $1$, and by order $n^{1/4}$ with positive probability for the uniform density. So Efron-Stein and other bounds by single observations fail, and any proof must use blocks. New on paper, not refereed: piecewise strictly monotone $f$ for which $|df|$ is doubling, also with $f'=0$ on a set of positive measure ([variance-one-point.md](variance-one-point.md)).
+* Nothing is written on the normal limit for a rule computed from the sample.
+* Useful proved intervals for $C$, $\kappa$, $c$ and $v$. All values are from simulation, and the proved bounds are wide or missing.
+* The bin count on grids: the order for linear $f$ and $n^{8/9}\ll G\ll n^2$, and whether the ratio of pilot and oracle count tends to $1$ for $n^{22/51}\le G\ll n^2$ ([issue 5](https://github.com/JonasMoss/phorogram/issues/5)). Up to $n^{7/11-\epsilon}$ this needs only that the oracle's count has no jump at price zero, statement (J) of [ratio-one-general.md](ratio-one-general.md). **Parked:** [no-jump.md](wip/no-jump.md), not refereed, reduces the analogous statement for the limit problem to three unproved ones. The first, (C), is in doubt, and the step to (J) is missing.
+* The constant $c_*$ of the count on grids: lattice programs give $0.93$ to $0.95$, a heuristic formula through the limit problem $0.73$ to $0.85$ ([ratio-one-general.md](ratio-one-general.md), section 8). Not explained.
+* The normal example in the risk paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit. The oracle has order $n^{7/20}$ bins there ([grid-law.md](grid-law.md), Proposition 4). The same holds for the kernel pilot with cross-validation ([normal-grid-count.md](normal-grid-count.md), Theorem 2), and the ratio of the two counts tends to one ([ratio-one-general.md](ratio-one-general.md), Corollary 5). Both are on paper only, refereed by agents.
+* Is $\Phi(s)>\kappa s^{1/6}$ for all $s$? True in simulations, partial results in [strict-excess.md](strict-excess.md).
+* How fast does $C_{\mathcal S}\to C$ in the number of fractions ([issue 11](https://github.com/JonasMoss/phorogram/issues/11))?
+* A rule with the oracle's constant that is also good for $n\le10^6$ if $f$ has jumps. The rule of [bounded-variation.md](bounded-variation.md) (in Lean) is poor there. An average over dyadic trees with constants and lines is much better ([practical-first-estimate.md](practical-first-estimate.md)): within 1.7 of the best partition for a line and a truncated normal density at $n\ge10^3$, but still 4 times its loss at $10^6$ with two jumps. It has the oracle's constant for every density of bounded variation on $[0,1]$ (on paper, refereed by an agent).
+* Irregular histograms without a first estimate. Dropping cuts of a cheap least squares partition with a second sample still costs a logarithm (on paper for the local model, not refereed: [drop-cuts.md](drop-cuts.md)). Few candidates give a bounded cost: dyadic trees with a fixed price per bin. In samples of size $10^4$ and $10^5$ with a smooth spike they beat the penalty of Rozenholc, Mildenberger and Gather (1.4 against 2.5 at $10^5$), with a box-shaped spike they do not. The best partition has less than a third of the loss of every rule tried there.
 
-### The risk paper
+**Checks**
 
-[histograms.tex](../note/histograms.tex) **is updated**. The new proof has had a [second reading](../reviews/histograms-appendix-b.md), which found no error.
+* A human reading of the *statements* in Lean. The definitions of the tame part are in [Defs](../lean/TameBins/Defs.lean), [Goals](../lean/TameBins/Goals.lean) and [Definable](../lean/TameBins/Definable.lean).
+* Repairs that were never reread, on paper only: section 11 of limit-law.md, four steps in [asymmetric-kernels.md](asymmetric-kernels.md), grid-pilots.md. (Those of cantor-densities.md do not matter any more: its theorem is in Lean.)
+* Lemma 1 of [ratio-one-general.md](ratio-one-general.md) (exact common knots), by a human. The whole note rests on it.
+* The literature check ([issue 3](https://github.com/JonasMoss/phorogram/issues/3)). Nothing should be called new before it.
 
-1. *Theorem 2 (`feasible`)* now holds for every $f\in H^1(\mathbb R)$ with a Gaussian pilot whose bandwidth minimizes least squares cross-validation over $\{2^{-j/4}\}\cap[1/n,1]$. Before: $f\in H^s$, $s>1$, and $b=n^{-1/3}\log(en)$. The proof is the new Appendix B, a version of one-rule.md, Proposition 5(a), with explicit constants. A remark covers fixed bandwidths, for example $b=cn^{-1/5}$ if $s>\frac53$. Abstract and conclusion follow.
-2. *The study* used Sheather–Jones (SJ) only, which the theorem does not cover, and [sj-cusp.md](sj-cusp.md) (working proof, not refereed) says the exact rule can miss the rate for some $H^1$ densities. It now shows the cross-validated (CV) pilot too, on the same samples. The bandwidth grid was fixed before any result was seen. Code: [cv.R](../sim/bd/cv.R).
-3. *Results.* The median risk over the grid oracle's is $2.57$ (CV) and $2.15$ (SJ) at $n=20$, and $1.65$ and $1.81$ at $n=1000$. CV costs 9 to 17% for six of the ten densities at $n=1000$ and is better for the other four. For the Cauchy SJ has $12.6$ times the oracle's risk, CV $1.25$ times. The projection has the lowest risk of the feasible methods in 37 of 50 settings with SJ and 36 with CV.
-4. *Still SJ only:* Figure 1, the comparison with other histograms in the table, and the bin counts.
-5. *Large samples (supplement).* At $n=65536$ the median risk over the grid oracle's is $1.15$ (CV) and $1.25$ (SJ). CV is at most 3.3% worse than SJ for every density, and SJ has $46$ times the oracle's risk for the Cauchy. From $n=1000$ on the projection with CV beats all four competitors for all ten densities, with SJ for seven of them.
-6. The count results stay out of this paper.
+**Manuscripts** (on hold)
 
-### Not touched
+* The risk paper [histograms.tex](../note/histograms.tex) is updated: Theorem 2 holds for every $f\in H^1(\mathbb R)$ with a cross-validated Gaussian pilot, and Appendix B had a [second reading](../reviews/histograms-appendix-b.md). The study, Figure 1 and the bin counts use the cross-validated pilot, the one in the theorem. The Sheather-Jones pilot is gone. Left to do: the literature check, a cold reading by a referee, and its sentence on the $n^{7/20}$ bins of the pilot, which has a proof now and could say that the counts agree to first order (Corollary 5 of ratio-one-general.md).
+* The count results have no current manuscript. A proposal for its contents is at the end of [main-theorems.md](main-theorems.md).
 
-1. The implemented grid (priority 1). The new count theorems allow all real knots and say nothing about it.
-2. The count manuscript and the audit of the older proof chain (priority 2). The limit law builds on that chain.
-3. The questions of priority 4.
-4. Lean, for the results in the table above.
+## Older plans
 
-### Questions for the reader
-
-1. Is Appendix B of the paper right? It is the only new proof there. A [second reading](../reviews/histograms-appendix-b.md) by an AI agent says yes. The step from the pilot to the histogram is the old one.
-2. The study shows both pilots, with SJ as the main one because it came first. Should CV be the main one, since the theorem is about it?
-3. Section 2 of limit-law.md (the Brownian ground state is unique) carries the limit law. Is it right? Next: section 11 there, and the repaired steps in sections 2 to 4 of asymmetric-kernels.md.
-4. Is the order right: paper, then grid, then count manuscript? The alternative is to audit the old chain first, since most of the count results rest on it.
-5. Is anything claimed here more strongly than its note supports?
-
-## Start here
-
-The pilot tail proof has been [reviewed](../reviews/pilot-tail-referee.md) and is correct. Its statements are now corollaries of [one rule for every $H^1$ density](one-rule.md), refereed in reports [A](../reviews/one-rule-referee-a.md) and [B](../reviews/one-rule-referee-b.md).
-
-* **One rule without tuning.** Fit the histogram to a Gaussian kernel estimate with cross-validated bandwidth. For every nonuniform $f\in H^1[0,1]$ it has the oracle's risk, count and contents. For every $f\in H^1(\mathbb R)$ it has the oracle's risk. The conditions $s>1$ and $b=n^{-1/3}\log(en)$ are gone.
-* **The exact tail condition is $\int\sqrt f<\infty$.** With eventually monotone tails it decides whether every bandwidth with $b\to0$, $nb^3\to\infty$ gives the oracle's count.
-* **One formula for every bandwidth, on all three kinds of interval.** The main theorem of [limit-law.md](limit-law.md) gives the count and contents on $[0,1]$, $[0,\infty)$ and $\mathbb R$ for all $b\to0$ with $b\ge n^{-1+\delta}$ (monotone tails, $\int\sqrt f<\infty$). **Lead with this. Applications and illustrations on $\mathbb R$ only.**
-* **Heavier tails.** A data-driven cap restores all three under $\mathbb E\log(1+|X|)<\infty$ and monotone tails.
-
-## Results worth leading with
-
-Every bin has its empirical probability mass. Minimize realized integrated squared error against the true density, or against a pilot computed from the same sample. Count occupied bins. For arbitrary real knots the infimum can fail to be attained. At fixed sample size take the smallest and largest counts among fits within tolerance of the infimum, then let the tolerance decrease to zero to define $m_n^\pm$.
-
-The [count and contents proof](limit-theorem.md) gives, for nonuniform $H^1[0,1]$ densities and for $H^1(\mathbb R)$ densities with eventually monotone tails and $\mathbb E\log(1+|X|)<\infty$,
-
-$$
-n^{-2/3}m_n^\pm\longrightarrow\kappa\int(f|f'|)^{1/3}
-$$
-
-almost surely and in every finite $L^p$. The empirical distribution of occupied bin sizes tends in total variation almost surely to Borel(1), with probabilities $e^{-k}k^{k-1}/k!$. Fixed consecutive patterns have the corresponding product limits. The general hypothesis is (T). For arbitrary whole-line $H^1$ densities the lower bound persists, but expected counts can approach linear growth arbitrarily closely. Finiteness of the integral alone is insufficient in general.
-
-The [risk paper](../note/histograms.tex) gives sharp oracle MISE and pilot transfer. Sharp risk alone does not imply the count or contents laws. See [optimization tolerance](tolerance.md) and [the extension](tolerance-extension.md). The [formal proof guide](../COUNT-LEAN.md) describes the Lean results. These include the compact $H^1$ count order and linear-density grid results. The general sharp count limit is a written proof. The reviews in this repository are internal agent reviews.
-
-## Priorities
-
-0. **The paper.** Updated, see above. Appendix B has had its second reading. Left: whether CV or SJ is the main pilot in the study.
-1. **The implemented grid.** Prove or refute order $n^{7/20}$ for the same-sample KDE fit on the normal example in the paper. A heuristic in one-rule.md, section 7, says it holds. [Grid law, Proposition 4](grid-law.md) establishes this for the true-density oracle. On $[0,1]$, with $\inf f>0$, the order is proved for the pilot on all grids up to $n^{3/4}$ cells ([grid-pilots.md](grid-pilots.md), [refereed](../reviews/grid-pilots-referee.md)). The normal example is left. Start with deterministic bandwidth and check the actual simulation bandwidth separately. The paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit on a core of radius $\lceil2n^{1/12}\rceil$ and fixed exterior widths $n^{-1/3}$. Its Cauchy example has a leading exterior count of $2n^{2/3}$, a different mechanism from the unrestricted pilot above.
-2. **Consolidate the count manuscript.** Present the count and Borel laws together. Audit the proof chain from [the local constant](mean-constant.md) through [the limit theorem](limit-theorem.md), including uniformity over optimizing fits. The proposed division of papers is risk and implementation, then counts and contents, then fluctuations and discretization.
-3. **The limit law at $nb^3\to K$ is written and refereed** ([limit-law.md](limit-law.md)): $m\sim\sqrt{n/b}\int\sqrt f\,\Phi(nb^3f'^2/f)$ for every bandwidth, with the $\int\sqrt f$ criterion as a corollary. Left: a second reading of the repairs in section 11 of limit-law.md (half-line) and in [asymmetric-kernels.md](asymmetric-kernels.md) (beta kernel on $[0,1]$, gamma kernel on $[0,\infty)$: same $\Phi$, new weights), whether $\Phi(s)>\kappa s^{1/6}$ for all $s$ (then $nb^3\to\infty$ is necessary for the oracle's count; **open**, true in simulations, partial results in [strict-excess.md](strict-excess.md)), and a certified table of $\Phi$. Simulated values are in [phi-values.md](phi-values.md): $\Phi(0)\approx0.8$, the formula fits within about 3% for $b\le0.125$ and fails at large $b$, and **$\Phi$ is not monotone** (a dip of about 6% near $s=0.1$). For figures at realistic $n$ use the finite $N$ values there.
-4. **Further questions.** The linear-grid lower bound is open for $n^{8/9}\ll G\ll n^2$ ([grid-general.md](grid-general.md), Theorem D1 and section 5.2). A crossover law near $G\asymp n^2$ would be valuable. [Local simulations](local-model.md) give $\kappa\approx0.52$ with statistical error about $0.01$ and extrapolation uncertainty about $0.04$. Understanding the second-order mean would help assess both extrapolation and CLT centering. The [fluctuation proofs](variance-h1.md) center at $\mathbb E m_n$. The full generality of Theorem C in the inventory remains a target.
-5. **Knots chosen from the sample** ([any-knots.md](any-knots.md)). On $[0,1]$ every set of allowed knots without gaps longer than $o(n^{-1/3})$ gives the oracle loss up to $o(n^{-2/3})$, uniformly over the sets and over all close fits to a pilot. Verified in Lean. The version on $\mathbb R$, which covers grids with estimated location and scale, and the sharp oracle risk for every density in $H^1(\mathbb R)$ are verified in Lean too (`LineRisk`). Scope on the line: densities in $H^1(\mathbb R)$, no condition on the support.
-
-Run Lake at the repository root, simulations from `oracle/` and TeX from `oracle/note/`. The [project README](../README.md) has the manuscript and replication links.
+[tiers.md](tiers.md), [unit-interval-plan.md](unit-interval-plan.md), [general-pilots-lean.md](general-pilots-lean.md) and [handoff-parallel.md](handoff-parallel.md) are kept for the record. Where they disagree with the pages above, the pages above hold.

@@ -142,7 +142,7 @@ theorem Fine.transfer [Nonempty ι] [IsProbabilityMeasure μ] (h : Fine S η) (h
   exact mul_le_mul_of_nonneg_left (add_le_add (add_le_add le_rfl ew)
     (add_le_add le_rfl (add_le_add eu ev))) (by norm_num)
 
-private theorem slope_bound (hf : SobolevSignal f g) (hu : SobolevSignal u v)
+theorem slope_bound (hf : SobolevSignal f g) (hu : SobolevSignal u v)
     (he : slopeEnergy (fun x => g x-v x) ≤ 1) :
     slopeEnergy v ≤ 2*(slopeEnergy g+1) := by
   have hi := hf.sq 0 1
@@ -154,7 +154,7 @@ private theorem slope_bound (hf : SobolevSignal f g) (hu : SobolevSignal u v)
   unfold slopeEnergy at *
   linarith
 
-private theorem clock_bound (hx : GaussianClock μ X A) (hy : GaussianClock μ Y C)
+theorem clock_bound (hx : GaussianClock μ X A) (hy : GaussianClock μ Y C)
     (hxy : GaussianClock μ (fun t ω => X t ω-Y t ω) H)
     (ha : A 1-A 0 ≤ 1/m) (hh : H 1-H 0 ≤ 1/m) : C 1-C 0 ≤ 4/m := by
   have h := integral_mono (hy.integrable_sq 0 1)

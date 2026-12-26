@@ -21,7 +21,6 @@ library uses the same recurrence as the base R code.
     Rscript sim/bd/study.R "$env:TEMP/whole_paths.dll"
     Rscript sim/bd/report.R
     Rscript sim/bd/comb.R "$env:TEMP/whole_paths.dll"
-    Copy-Item sim/bd/comb-65536.png note/comb-65536.png
     Rscript sim/bd/uncertainty.R
 
 ## Main paper
@@ -31,9 +30,8 @@ uses 1000 independent replicates. The seed is 20000000 + 2000000 *
 density ID + 1000 * n + replicate. The script small.R calls the same
 bd_trial function as the earlier experiment. It writes batches of 50
 trials to ../.lake/bd-small and combines them in small-runs.csv. The
---small flag on report.R produces small-summary.csv, small-relative.png
-and note/small-table.tex. The paper uses note/small-findings.tex for
-its prose interpretation.
+--small flag on report.R produces small-summary.csv and small-relative.png.
+The paper uses note/small-findings.tex for its prose interpretation.
 
 The script small-check.R recomputes the RMG estimates at the maximum
 and nearest-median RMG loss per setting using the full combined selector.
@@ -47,12 +45,11 @@ replicates per setting. Its seed is 12500000 + 100000 * density ID +
 1000 * log2(n) + replicate.
 Rerunning study.R writes 600 five-replicate batches to ../.lake/bd and the
 combined runs.csv here. The order of the data in runs.csv does not affect
-the estimates. report.R produces summary.csv, relative.png and the three
-numeric rows of ../../note/table.tex. The previous interpretation is in
+the estimates. report.R produces summary.csv and relative.png. The interpretation is in
 note/findings.tex. The post hoc smooth comb comparison in comb.R uses
 the same seeds and halves the bandwidth on the same observations.
 
-With both runs files available, uncertainty.R creates the supplementary
+With both runs files and cv-runs.csv.gz available, uncertainty.R creates the supplementary
 tables and the two uncertainty CSVs. It resamples paired losses within
 each setting 1000 times, retaining the ten fixed densities. The standard
 errors of the median ratios are descriptive and cannot capture extremes
@@ -62,6 +59,11 @@ histograms.tex and supplement.tex separately in note. Check both prose
 files against updated runs if the design changes.
 
 ## Cross-validated pilot
+
+This is the pilot of the paper and the supplement. The column SJ in the first
+runs, and what report.R, comb.R and bin-counts.R make of it, belong to an
+earlier version with the bandwidth of Sheather and Jones. They are kept as a
+record and to check the reruns. No table or figure of the paper uses them.
 
 cv.R refits the projection with the cross-validated bandwidth of the paper's
 Theorem 2 (grid 2^(-j/4) in [1/n,1], fixed before any result was seen) on the
@@ -79,10 +81,13 @@ digit between R versions and two paths nearly tie.
 
 On Linux delete __declspec(dllexport) from paths.cpp before compiling it.
 The replicate ranges can be split over several processes. The last command
-writes cv-runs.csv.gz, cv-summary.csv and note/cv-table.tex,
-note/cv-supplement.tex and note/cv-density.tex. CV2 uses powers of two only.
-The main table is cv-table.tex. It adds a CV column to note/small-table.tex,
-which the paper no longer reads.
+writes cv-runs.csv.gz, cv-summary.csv, note/cv-table.tex and
+note/cv-density.tex. CV2 uses powers of two only. Without the output of cv.R
+it starts from cv-runs.csv.gz. uncertainty.R and
+
+    Rscript sim/bd/bin-report.R paths.so cv.so
+
+then make the other tables, the bin counts and Figure 1 of the paper.
 
 ## Shared conventions
 

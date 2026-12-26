@@ -50,7 +50,8 @@ def best (f : ℝ → ℝ) (D : Set ℝ) (X : Fin n → ℝ) : Set (List ℕ) :=
 /-- The least number of occupied bins of a best histogram. -/
 def least (f : ℝ → ℝ) (D : Set ℝ) (X : Fin n → ℝ) : ℕ := sInf (List.length '' best f D X)
 
-/-- The greatest number of occupied bins of a best histogram. -/
+/-- The greatest number of occupied bins of a best histogram. It counts the bins of the partition, not
+the different heights: two neighbouring bins of equal height count as two. -/
 def greatest (f : ℝ → ℝ) (D : Set ℝ) (X : Fin n → ℝ) : ℕ := sSup (List.length '' best f D X)
 
 /-- The share of the bins with `k` observations. -/

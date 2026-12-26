@@ -302,3 +302,59 @@ numbers. -/
 #check (Agree.gapLaw_of_critical Zone.armCritical : Agree.GapCritical → GapLaw)
 #print axioms normalLimit
 #print axioms normalLimit_classic
+#check @normalLimit_tame
+#check @named_normalLimit_all
+#check @var_least
+#print axioms normalLimit_tame
+#print axioms named_normalLimit_all
+#print axioms var_least
+#print axioms masses
+#print axioms same_height
+#print axioms fejer_not_shape
+#check @gapLaw_plain
+#check @named_gap
+#check @Agree.gapLaw_root
+#check @Agree.smallGap_root
+#check (Agree.gapLaw_of_analytic : Agree.GapAnalytic → GapLaw)
+#print axioms gapLaw_plain
+#print axioms named_gap
+#print axioms Agree.gapLaw_root
+#print axioms Agree.gapLaw_of_analytic
+#check @Sure.sure_count_law
+#check @Sure.sure_total_all
+#check @Sure.sure_contents_all
+#check @Sure.tame_all_ae
+#check @Sure.finite_ae
+#print axioms Sure.sure_count_law
+#print axioms Sure.sure_total_all
+#print axioms Sure.sure_contents_all
+#print axioms Sure.tame_all_ae
+#print axioms Sure.finite_ae
+#check (Last.gapLaw : GapLaw)
+#check @gapLaw_tame
+#check @logSq_smallGap
+#check @logPole_smallGap
+#print axioms Last.gapLaw
+#print axioms gapLaw_tame
+#print axioms logSq_smallGap
+#print axioms logPole_smallGap
+#check @gapLaw_all
+#check @GapAudit.gap_mean
+#check @GapAudit.mix_gap
+#print axioms gapLaw_all
+#print axioms GapAudit.gap_mean
+#print axioms GapAudit.mix_gap
+#check (Sure.sure_contents_law : Sure.SureContentsLaw)
+#check @Sure.sure_total_law
+#check @Sure.critical_ae
+#check @Sure.total_ae
+#check @Sure.contents_ae
+#check @Sure.tame_total_ae
+#check @Sure.tame_contents_ae
+#print axioms Sure.sure_total_law
+#print axioms Sure.sure_contents_law
+#print axioms Sure.critical_ae
+#print axioms Sure.total_ae
+#print axioms Sure.contents_ae
+#print axioms Sure.tame_total_ae
+#print axioms Sure.tame_contents_ae

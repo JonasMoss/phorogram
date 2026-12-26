@@ -1,21 +1,26 @@
-# Run after bin-counts.R from the project root.
-source("sim/bd/bin-counts.R")
-counts <- read.csv("sim/bd/bin-counts.csv")
-both <- merge(counts,rbind(read.csv("sim/bd/small-runs.csv"),
-                           read.csv("sim/bd/runs.csv")))
+# Run after bin-counts.R and cv.R from the project root, with the libraries of cv.R:
+# Rscript sim/bd/bin-report.R PATHS_LIB CV_LIB. The pilot has the cross-validated bandwidth.
+source("sim/bd/cv.R")
+# pre_path from bin-counts.R, without the packages that the competitors need.
+for(e in parse("sim/bd/bin-counts.R")) if(is.call(e) && identical(e[[2]],quote(pre_path))) eval(e)
+for(lib in commandArgs(TRUE)) dyn.load(lib)
+key <- c("id","n","rep","seed")
+both <- merge(merge(read.csv("sim/bd/bin-counts.csv")[c(key,"pre_loss","pre","post","tail")],
+  rbind(read.csv("sim/bd/small-runs.csv"),read.csv("sim/bd/runs.csv"))[c(key,"oracle")],by=key),
+  read.csv(gzfile("sim/bd/cv-runs.csv.gz")),by=key)
 stopifnot(nrow(both)==53000)
 z <- subset(both,id==11 & n==250)
 # Choose the sample jointly closest to the median loss ranks.
-rk <- apply(z[c("pre_loss","oracle","SJ")],2,rank)
+rk <- apply(z[c("pre_loss","oracle","CV")],2,rank)
 row <- z[which.min(rowSums((rk-(nrow(z)+1)/2)^2)),]
 print(row)
-print(colMeans(z[c("pre_loss","oracle","SJ")]))
+print(colMeans(z[c("pre_loss","oracle","CV")]))
 set.seed(row$seed)
 x <- rnorm(row$n)
 g <- line_grid(x)
 F <- pnorm(g$t)
 ix <- list(pre_path(g$t,F,row$n),line_path(g,F),
-           line_path(g,line_mass(x,g,bw.SJ(x))))
+           line_path(g,line_mass(x,g,cv_bw(x))))
 stopifnot(nrow(g$tail)==0)
 pdf("note/oracle-comparison.pdf",width=7.65,height=2.22,
     family="Helvetica",useDingbats=FALSE)
@@ -27,8 +32,8 @@ for(i in 1:3){
   p <- diff(g$N[j])/row$n
   y <- p/diff(t)
   ise <- 1/(2*sqrt(pi))+sum(y*(p-2*diff(F[j])))
-  stopifnot(abs(ise-c(row$pre_loss,row$oracle,row$SJ)[i])<1e-10,
-            sum(p>0)==c(row$pre,row$post,row$pilot)[i])
+  stopifnot(abs(ise-c(row$pre_loss,row$oracle,row$CV)[i])<1e-10,
+            sum(p>0)==c(row$pre,row$post,row$bins_cv)[i])
   plot.new()
   plot.window(c(-3.6,3.6),c(0,.52))
   abline(h=c(.2,.4),col="#DCE2E6",lwd=.8)
@@ -43,7 +48,12 @@ for(i in 1:3){
         col="#374653")
 }
 invisible(dev.off())
-s <- read.csv("sim/bd/bin-summary.csv")
+stat <- c(pre="pre",post="post",pilot="bins_cv",tail="tail")
+s <- do.call(rbind,lapply(split(both,list(both$id,both$n)),function(d){
+  v <- as.matrix(d[stat]); colnames(v) <- names(stat)
+  cbind(data.frame(id=d$id[1],n=d$n[1]),t(colMeans(v)),t(100*apply(v,2,sd)/sqrt(nrow(v))/colMeans(v)) |>
+    `colnames<-`(paste0("se_pct_",names(stat))))
+}))
 sizes <- c(20,50,100,250,1000,4096,65536)
 tab <- vapply(sizes,function(nn){
   a <- subset(s,n==nn & id==11)
@@ -54,4 +64,5 @@ tab <- vapply(sizes,function(nn){
 writeLines(c(tab,"\\bottomrule"),"note/bin-table.tex")
 print(tab)
 print(subset(s,id==11,select=c(n,pre,post,pilot)) |>
-      transform(before=pre/n^(1/3),after=post/n^(1/3),sj=pilot/n^(1/3)))
+      transform(before=pre/n^(1/3),after=post/n^(1/3),cv=pilot/n^(1/3)))
+print(subset(s,id %in% c(6,11)),digits=3)
