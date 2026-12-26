@@ -106,6 +106,10 @@ public import Penalised.FastScanConditional
 public import Penalised.FastScanMarkScale
 public import Penalised.FastScanMarkTail
 public import Penalised.FastScanCell
+public import Penalised.FastScanCellScale
+public import Penalised.FastScanMarkMean
+public import Penalised.FastScanMarkBound
+public import Penalised.FastScanCellLimit
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer

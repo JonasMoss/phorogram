@@ -398,3 +398,42 @@ sampled on a unit interval and rescaled by
 $4\exp(-y^2/8)$ bound on the chance that either unit endpoint exceeds
 the minimum by more than $y\ge0$. Conditioning on empirical selection
 requires additional estimates.
+
+## The averaged cell at the proposed price
+
+Let $W,U$ be independent standard Brownian motions. Set
+$$
+ T=L^{-9/10},\qquad B=\frac{LT}{100\lceil(\log L)^2\rceil},
+ \qquad q=e^{-L/2}L^{-1/3},\qquad m=\min_{[0,T]}W .
+$$
+Let $L\to\infty$, $s_L\to s$, $c_L\to 2ar$ with $a,r>0$ and
+$a^2r^3=6$. Allow any deterministic origin $o_L\ge0$. Take the
+event that some $t\in[B/L,T-B/L]$ and $d\in[q,L^{-6}]$ satisfy
+$$
+ \frac{(U(o_L+t+d)-U(o_L+t))^2}{d}
+ >
+ L+\frac{11}3\log L+s_L+c_L\sqrt L\,(W(t)-m).
+$$
+Then [ScanCellLimit.price](../lean/Penalised/FastScanCellLimit.lean)
+proves
+$$
+ L\Pr(\text{event})\longrightarrow
+   \frac{r}{3\sqrt{2\pi}}e^{-s/2}.
+$$
+The minimum can be anywhere, including in the two strips excluded
+from the scan.
+
+For a diverging offset $x=o(L)$ above $L+(5/3)\log L$, the more
+general theorem `averaged_limit` gives the probability divided by
+$e^{-x/2}$ tending to $16c_*/c^2$, where $c_L\to c>0$. It requires
+$LT,B\to\infty$, $B/(LT)\to0$ and $\sqrt{LT}\sqrt{8x}/B\to0$.
+[FastScanCellScale](../lean/Penalised/FastScanCellScale.lean) checks
+these conditions for the displayed scales and price.
+
+The endpoint cutoff $\sqrt{8x}$ in unit coordinates gives an error at
+most $4e^{-x/2}$ after normalisation. Below that cutoff,
+[FastScanMarkBound](../lean/Penalised/FastScanMarkBound.lean) supplies
+a uniform bound, including near the cell edges.
+[FastScanMarkMean](../lean/Penalised/FastScanMarkMean.lean) integrates
+the pointwise limit on the unit mark space. This is a one-cell
+theorem. An empirical cut depends on the best alternatives elsewhere.

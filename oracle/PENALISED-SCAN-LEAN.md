@@ -96,6 +96,11 @@ and the rare scan limit with a fixed deterministic offset.
   [FastScanCell](lean/Penalised/FastScanCell.lean) transfers the trimmed
   hit probability to a Wiener cell with an independent scan process.
 
+* [ScanCellLimit.price](lean/Penalised/FastScanCellLimit.lean)
+  proves the [averaged one-cell limit](notes/scan-squares.md#the-averaged-cell-at-the-proposed-price)
+  at the proposed price, after integrating the marks over the full
+  Wiener law. The second motion in this experiment is independent.
+
 ## Resampling and empirical costs
 
 * [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves
