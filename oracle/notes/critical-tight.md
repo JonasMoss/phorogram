@@ -8,6 +8,9 @@ The key change is to count possible paths of cuts by their discrete
 second differences. The bound is exponential in the number of cuts
 with a constant base, even as the minimum width tends to zero.
 
+The [fixed-offset follow-up](critical-curve.md) gives a separate paper
+argument for the curve and the limiting offset of the crossing.
+
 ## Claim and interpretation
 
 Use exactly the assumptions of the [global statement](critical-global.md#statement),

@@ -170,7 +170,9 @@ It places the nominal price $L_n$ on the threefold-risk side and leaves
 a window of order $\log\log L_n$ around the corrected price.
 The [order-one follow-up](notes/critical-tight.md) gives a paper argument
 for the two limits whenever the additive offset from the corrected
-price diverges to either side. Neither extension is checked in Lean.
+price diverges to either side. A [fixed-offset calculation](notes/critical-curve.md)
+proposes a Bessel-function transition curve. These extensions remain
+outside the formalised risk theorem.
 
 ## How the short bins enter at fixed limiting price
 

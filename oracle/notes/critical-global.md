@@ -39,8 +39,8 @@ Sections 1–5 prove the table using fixed blocks, taking $n\to\infty$
 first. [Section 6](#6-refinement-to-a-log-log-window) narrows the
 undecided region to order $\log\log L$ about $L+(5/3)\log L$.
 The [order-one follow-up](critical-tight.md) uses a different counting
-argument to handle every diverging offset. The risk curve at fixed
-offsets remains open.
+argument to handle every diverging offset. A [further draft](critical-curve.md) proposes the risk curve at fixed
+offsets.
 
 ## 1. First-order structure at any price ratio tending to one
 
