@@ -57,7 +57,8 @@ of this $W_\alpha$ has a smaller leading realised loss: for any
 $\epsilon>0$ the probability of beating $\kappa M_\gamma-\epsilon$
 in these units tends to zero. The result concerns this search family.
 Other penalties that change the partition geometry are outside the
-comparison. Forward KL can have infinite expectation on rare samples.
+comparison. For the unsmoothed near fits above, [expected forward KL is infinite](../PENALISED-FAST-KL-LEAN.md)
+for all sufficiently large sample sizes under the Lean selection assumptions.
 
 One explicit choice for large $n$ is
 $$

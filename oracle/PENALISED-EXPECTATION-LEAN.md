@@ -31,8 +31,8 @@ $$
 Lean writes $C_f$ as half the allocation at power one,
 using $f(g^2/f)^{1/3}$ with $g=f'$. The fitting power drops out
 of this constant. The result is pointwise in the model and power.
-It leaves expected forward KL open, since an empty fitted bin can
-give infinite forward KL even when its probability tends to zero.
+For the same unsmoothed fit, [expected forward KL is infinite](PENALISED-FAST-KL-LEAN.md)
+for every sufficiently large sample size.
 
 ## Controlling rare samples
 
