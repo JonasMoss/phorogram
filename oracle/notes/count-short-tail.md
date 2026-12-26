@@ -297,6 +297,71 @@ for a sequence of fixed $D\downarrow0$. The triangle inequality gives
 the same comparison for the totals, and independence of the two
 parameters then gives convergence of each by the Cauchy criterion.
 No differentiation at zero is needed. The long-duration formula (2)
-alone cannot give this matching. Adding mass at duration one preserves
-both tail conclusions and changes the total. The selection law at
+alone cannot give this matching. Adding a smooth density on $(1,2)$
+preserves both tail conclusions and changes the total. The selection law at
 bounded microscopic durations remains open.
+
+## 5. Absolute continuity on bounded duration intervals
+
+One can also exclude atoms and singular parts of any weak limit in
+§4. This allows testing ordinary tails at **every** fixed positive
+duration in a subsequence. The point requiring care is concentration
+of the return rotation near rational slopes.
+
+Fix $0<a<F<\infty$ and a finite union $E$ of open intervals in
+$(a,F)$ of total length $e<1$ and $N$ components. Count transitions
+with previous scaled duration in $[a,F]$ and next duration in $E$.
+In the Gaussian extension estimate of §1, the sum over these next
+edges, including all factors of the weight, is at most
+$C_{a,F}(e+Nu/w)$ by counting mesh points.
+
+For returns let $i$ be the starting rank of the previous edge,
+$V=U-zi$ modulo one, and $\alpha$ its rational slope. By free rounding
+$$
+\|V-\alpha\|_{\mathbb Z}\le C_{a,F}/H.
+$$
+Fix $0<\delta<1$. Exclude $V$ within
+$C_{a,F}/H+2/(qh)$ of any rational $p/q$ with $1\le q<\delta h$.
+Even enlarging these neighborhoods by $zaH$ on either side, their
+total circle measure is $O_{a,F}(\delta)$ by summing over denominators.
+Outside the exclusion, Dirichlet approximation with bound
+$\lfloor h\rfloor$ yields a reduced $p/q$ approximating $\alpha$
+within $2/(qh)$ with $\delta h\le q\le h$. A possible next length $l$
+must have $\|l\alpha\|_{\mathbb Z}\le 2F^2/h$ by RF (2). In any
+consecutive $q$ indices there are only $O_F(1)$ such hits by comparison
+to a translated $q$-grid within $2/h$. Each hit allows at most one
+increment for large $h$. Since $u_l\le C_a/h$, the weighted extension
+sum for $l/H\in E$ is at most
+$$
+C_{a,F}(e/\delta+N/h).
+$$
+
+The expected number of excluded previous starts in the optimum is
+$O_{a,F}(\delta)(1+M/h)$. Indeed these starts are separated by
+$aH$, so count half-open boxes of length $aH$ containing a return
+and having phase at the box origin in the enlarged exclusion.
+Given the gaps each occupied box meets the phase test with probability
+$O_{a,F}(\delta)$. The expected number of occupied boxes is
+$O_a(1+M/h)$. The number of gaps above $aH$ has mean $O_a(M/h)$,
+and between these gaps each run visits at most two plus its total
+length divided by $aH$ boxes. Use the truncated first moment.
+This argument allows selection depending on the phase.
+
+Now multiply the candidate weight of §1 by $1/\sqrt e$ **per counted transition**
+with nonexcluded start. For fixed $\delta$ and sufficiently
+small $e$ depending on $a,F,\delta$, then sufficiently fine resolution
+depending also on $N,e$, the extension sum remains at most $3/4$.
+Jensen as in §1 bounds the normalized expected number of these
+transitions by $C/\log(1/e)$. To avoid any issue with the first
+edge or preceding durations outside $[a,F]$, count the former once
+and charge the latter to their own tails in (1). Consequently for
+any fixed open finite union $E$ as above every weak limit $\lambda_*$
+satisfies, for $a<1<F$,
+$$
+\lambda_*(E)\le C/\log(1/e)+C_{a,F}\delta+
+ C/(1+\log(1/a))+C/\sqrt F
+$$
+by the open set inequality. A compact Lebesgue null set in $(a,F)$
+has such covers of arbitrarily small length. Let $e$ and then
+$\delta$ decrease to zero, then expand $(a,F)$ to $(0,\infty)$.
+Inner regularity proves absolute continuity.
