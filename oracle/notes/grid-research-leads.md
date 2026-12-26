@@ -8,10 +8,15 @@ conclusion below has been assembled in Lean.
 
 ## 1. Excess risk beyond one grid cell per observation
 
+**Update.** The [lower](grid-excess-lower.md) and
+[upper](grid-excess-upper.md) bounds now have paper proofs with an
+[AI review](../reviews/grid-excess-ref.md). The sketch below records
+the original route.
+
 The lower-bound argument in [many knots](many-knots-rate.md), Section 5,
 appears to give $\mathbb E(L_S-L_*)\gtrsim_f1/G$ for every deterministic
 menu of at most $G+1$ points when $G\ge n$, for nonuniform $H^1$ densities.
-The matching general upper bound is still missing.
+At the time of this sketch the matching upper bound was missing.
 
 Keep the natural coordinates, $\rho,\varphi,\beta$ of that note. Write
 $j=(n\varphi\rho)^{-1/2}$ for the jump size. Add a deterministic mesh

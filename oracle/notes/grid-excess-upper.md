@@ -8,7 +8,10 @@ $$
 $$
 with $C$ depending only on an upper bound for $Q=\int |f'|^2$.
 In particular no positive lower bound on $f$ is required.
-We use finite menus throughout and take a limit only at the end.
+Section 6 extends this to deterministic menus with maximum gap $d\le1/n$.
+Together with the [lower bound](grid-excess-lower.md) this proves the
+optimal order $1/G$ for nonuniform densities. An [independent AI
+review](../reviews/grid-excess-ref.md) checked both proofs.
 
 ## 1. A local change of menu
 
@@ -28,6 +31,7 @@ the observations. Fix a deterministic tie rule.
 
 Suppose two samples agree outside a block $B=[l,r]$ of length $b$
 and have the same number of points inside, at most $200Knb$.
+Neither sample may hit the block endpoints.
 Their menus agree outside the open block and both contain $l,r$.
 For an optimizer on the first sample let $F$ be the sum of $\phi$ over
 its knots strictly inside $B$. Then a partition for the second sample

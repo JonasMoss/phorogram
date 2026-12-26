@@ -17,6 +17,8 @@ from the right by rationals preserves the limiting cost.
 [issue 5, item 2](https://github.com/JonasMoss/phorogram/issues/5).
 It develops [the small gap argument](grid-research-leads.md#1-excess-risk-beyond-one-grid-cell-per-observation)
 and checks [Lemmas 10–12](many-knots-rate.md#5-the-lower-bound) below.
+See the [matching upper bound](grid-excess-upper.md) and
+[independent AI review](../reviews/grid-excess-ref.md).
 There is no Lean formalization here. The quantifiers in
 [menu_lower](../lean/MenuLower/Main.lean) take $n$ large depending on a
 fixed multiple of $n^{1/3}$ for the menu size. Here $G$ has no upper cutoff.
@@ -169,7 +171,7 @@ Only the vanishing ceiling $2j$ was needed here.
 $\varsigma<|t|<1-\varsigma$ would give squared increment cost at
 least $25/42$ from $A$ to this knot by Cauchy–Schwarz, contradicting
 (4). We use distance at most $2+x\le42$ here since the $1+x$
-in Lemma 11(b) need not cover a positive $t$. In the absence of a
+in the original Lemma 11(b) need not cover a positive $t$. In the absence of a
 knot in $[-\varsigma,\varsigma]$ one bin covers
 $[-1+\varsigma,1-\varsigma]$ and has bias at least
 $8(1-\varsigma)^3/12-O(\epsilon)>0.66$.
