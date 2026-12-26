@@ -62,6 +62,10 @@ The [recursive split dictionary results](notes/recursive-phase.md) include the G
 
 ### Tree growth, pruning and minimum widths
 
+[Current CART and Kakutani status](notes/cart-status.md) summarizes the Lean
+comparison with equal bins, the two-generation bound and the open question
+for growth from one long interval.
+
 These are **unrefereed drafts** with separate numerical checks.
 
 * [Allowed bins](notes/allowed-bins.md) treats neighbouring widths and constant
