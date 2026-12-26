@@ -258,3 +258,35 @@ magnitudes are at most $B$.
 
 The conditional law given a Brownian minimum and the effect of
 selecting the cut from the observations are separate obligations.
+
+## Minimum decomposition on a fixed mesh
+
+[FastScanPassage](../lean/Penalised/FastScanPassage.lean) gives an
+explicit primitive for the convolution in
+[the minimum argument](critical-curve.md#2-two-sides-of-a-brownian-minimum).
+Let $\phi_t,\Phi_t$ be the density and CDF of a centred Gaussian with
+variance $t$, and $H_t(a)=a\phi_t(a)/t$. For $0<s<t$, put
+$$
+ F_{a,b}(s)=H_t(a+b)\Phi_t\left(\frac{bs-a(t-s)}{\sqrt{s}\sqrt{t-s}}\right).
+$$
+Then $F_{a,b}-F_{-a,b}$ has derivative $H_s(a)H_{t-s}(b)$.
+For $a,b>0$ its endpoint difference gives
+$\int_0^t H_s(a)H_{t-s}(b)\,ds=H_t(a+b)$. The endpoint limits and
+integrability are both checked.
+
+[FastScanMesh](../lean/Penalised/FastScanMesh.lean) treats a finite
+set of edges with lengths $t_i>0$ and endpoint heights $a_i,b_i\ge0$
+relative to the lowest mesh value. At least one of these heights is zero.
+For depth $u>0$ below that value set
+$K_i(u)=\phi_{t_i}(b_i-a_i)-\phi_{t_i}(b_i+a_i+2u)$.
+The proposed density for the minimum to lie in edge $i$ at time $s$
+after its beginning has factor
+$$
+ 2H_s(a_i+u)H_{t_i-s}(b_i+u)\prod_{j\ne i}K_j(u).
+$$
+Integrating over $s$ and summing over $i$ differentiates
+$\prod_j K_j(u)$ with respect to $u$. Integrating this derivative
+over $u>0$ recovers $\prod_j\phi_{t_j}(b_j-a_j)$.
+This verifies the density identity. To construct a disintegration
+one must also obtain those factors from the radial paths and identify
+the mixture on continuous path space.
