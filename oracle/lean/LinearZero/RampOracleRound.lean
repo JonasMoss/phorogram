@@ -51,28 +51,6 @@ def Sound (S : Solver n) : Prop :=
       loss ramp n P = ((S b Y).1:ℝ) ∧
       ((S b Y).1:ℝ) ∈ Set.Icc (value (Scan.Q.real Y)) (value (Scan.Q.real Y) + (tol b:ℝ))
 
-/-- The interface can be met with rational witnesses. This choice argument
-asserts existence only and is not used as a cost bound for the solver. -/
-theorem exists_solver (hn : 0 < n) : ∃ S : Solver n, Sound S := by
-  classical
-  have h (b : ℕ) (Y : Fin n → ℚ) : ∃ v : ℚ × List ℕ,
-      (∀ i, Scan.Q.real Y i ∈ Set.Ioo (0:ℝ) 1) → Function.Injective (Scan.Q.real Y) →
-      ∃ P, IsPartition (Scan.Q.real Y) P ∧ composition P = v.2 ∧
-        loss ramp n P = (v.1:ℝ) ∧
-        (v.1:ℝ) ∈ Set.Icc (value (Scan.Q.real Y)) (value (Scan.Q.real Y) + (tol b:ℝ)) := by
-    by_cases hy : ∀ i, Scan.Q.real Y i ∈ Set.Ioo (0:ℝ) 1
-    · by_cases hi : Function.Injective (Scan.Q.real Y)
-      · obtain ⟨P,hP⟩ := exists_optimal ramp_density hn (fun i => Set.Ioo_subset_Icc_self (hy i))
-        obtain ⟨Q,U,hQ,_,_,_,_,hu,lo,up⟩ := Approx.rational_witness hn hP
-          (fun i => ⟨Y i,rfl⟩) b
-        refine ⟨(U,composition Q),fun _ _ => ⟨Q,hQ,rfl,hu.symm,?_⟩⟩
-        rw [value_eq hi hP, tol_real]
-        exact ⟨up,by dsimp; linarith⟩
-      exact ⟨(0,[]),fun _ h => (hi h).elim⟩
-    exact ⟨(0,[]),fun h => (hy h).elim⟩
-  choose S hS using h
-  exact ⟨S,hS⟩
-
 /-- Extend rational evaluations off the queried set just to apply the
 real-valued finite-difference theorem. -/
 private def upper (S : Solver n) (j : ℕ) (Z : Fin n → ℝ) : ℝ :=
