@@ -33,6 +33,8 @@ example : RankingUnit := ranking_unit
 /-! All of H¹[0,1], against `GoalsFormula`. -/
 example : GapUnit := gap_unit
 #print axioms gap_unit
+#print axioms Gap.second_rate_of_lt
+#print axioms Gap.second_rate
 example : FormulaUnit := formula_unit
 #print axioms formula_unit
 #print axioms Formula.limit_points_mem
@@ -41,10 +43,17 @@ example : LimitPointsUnit := limit_points_unit
 #print axioms Values.value_slow
 example : ExactChoiceUnit := exact_choice_unit
 #print axioms exact_choice_unit
+#print axioms Spline.margin_rate
+#print axioms spline_rate
+#print axioms exact_choice_unit_rate
+#print axioms other_choice_unit
 
 /-! ℝ and [0,∞), against `GoalsLine` and `GoalsLineExact`. -/
 example : GapLine := gap_line
 #print axioms gap_line
+#print axioms LineGap.uniform_gap_window
+#print axioms LineGap.uniform_gap
+#print axioms LineGap.gap_line_rate
 #print axioms LineGap.gap_line_integer
 example : FormulaLine := formula_line
 example : HindsightLine := hindsight_line
@@ -54,6 +63,15 @@ example : LimitPointsLine := limit_points_line
 #print axioms limit_points_line
 example : ExactChoiceLine := exact_choice_line
 #print axioms exact_choice_line
+#print axioms Parity.large_diagonal
+#print axioms Parity.window
+#print axioms Parity.proposition_three
+#print axioms Parity.proposition_three_sample
+#print axioms Parity.score_remainder
+#print axioms Continuous.share_rate
+#print axioms Continuous.share_close
+#print axioms Continuous.share_line
+#print axioms Continuous.share_of_regret
 
 /-! Comparison of nested menus and the cost of integer reciprocal widths. -/
 #print axioms LineFormula.nested_menu_value

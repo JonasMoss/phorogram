@@ -16,8 +16,12 @@ public import RegularSecond.Gap.Interface
 public import RegularSecond.Formula.Main
 public import RegularSecond.Values.Main
 public import RegularSecond.Spline.Main
+public import RegularSecond.Other.Recovery
 public import RegularSecond.LineGap.Main
+public import RegularSecond.LineRate.Main
 public import RegularSecond.LineSpline.Main
+public import RegularSecond.Parity.RestSample
+public import RegularSecond.Continuous.Share
 public import RegularSecond.Aggregate.Main
 public import RegularSecond.LineFormula.Hindsight
 public import RegularSecond.LineFormula.Menus
