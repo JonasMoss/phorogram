@@ -5,7 +5,7 @@ public import FrequencyRule.Rule
 /-! # The oracle risk of densities of bounded variation on [0,1]
 
 The statements. Jumps and singular parts do not enter the limit. Written proofs:
-`oracle/notes/jumps-rule.md`.
+`oracle/notes/bounded-variation.md`.
 
 * `OracleLimit`: the oracle's loss has the limit of the H¹ theorem for every density of bounded
   variation. `deriv f` is the derivative almost everywhere.

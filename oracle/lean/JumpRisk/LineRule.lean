@@ -4,7 +4,7 @@ public import JumpRisk.LineStatements
 
 /-! # One rule for densities of bounded variation on the line: the statements
 
-Written proofs: `oracle/notes/jumps-line.md`.
+Written proofs: `oracle/notes/bounded-variation.md`.
 
 * `LineOnePilot`: one estimate has risk o(n^{-2/3}) for every density of bounded variation on ℝ.
 * `LineOneRule`: one histogram rule has the oracle's limit for all of them.
