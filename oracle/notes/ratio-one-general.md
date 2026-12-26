@@ -1,0 +1,251 @@
+# The pilot has as many bins as the oracle: ratio one up to $n^{22/51-\epsilon}$
+
+**Status.** Written by an AI agent. It merges two drafts that another agent has refereed ([report](../reviews/sample-to-limit-referee.md)). The repairs asked for there are written into the proofs. **The merged text has not been refereed.** New since the report: zeros of $f'$ are allowed (Lemma 2(ii) and the choice of intervals in section 2), the law of large numbers in step 4 is organized differently, and section 6 covers the normal density on the grid of the paper with the cross-validated pilot. No human has read it, nothing is in Lean.
+Marks: **[P]** proved here, **[Q]** quoted, **[H]** heuristic, **[N]** numerical.
+
+**Result.** $f\in C^{1,1}[0,1]$, $\inf f>0$, $f$ not constant. Zeros and flat pieces of $f'$ are allowed. $g$ is the reflected Gaussian kernel estimate from the same sample with $b\asymp n^{-1/5}$, and $n^{1/3}\ll G$.
+
+| Grid | $m_g/m_f\to1$ | Needs |
+|---|---|---|
+| $G\le n^{22/51-\epsilon}$ | Theorem 1 | nothing more. $\frac{22}{51}=0.431>\frac5{12}$ |
+| Grid of the paper, normal density, pilot by cross-validation | Corollary 5 | nothing more |
+| $G\le n^{7/11-\epsilon}$ | Theorem 2 | (J): no jump at price zero in a lattice problem with one parameter |
+| $G\le n^{7/11-\epsilon}$ | Theorem 3, with the limit of $m/J$ | (H): a limit in the same problem |
+
+GL = [grid-law.md](grid-law.md), GP = [grid-pilots.md](grid-pilots.md), MC = [mean-constant.md](mean-constant.md), RO = [ratio-one.md](ratio-one.md).
+
+**The idea.** Cut $[0,1]$ into windows of fixed length $2R$ in natural units.
+* *Far data* reach a window only through an exact common knot at tight distance (Lemma 1).
+* *A constant error* $g-f$ on a window costs nothing. *A small slope error* changes the law of the window by $o(1)$.
+* *The pilot does not see the window:* its slope there is asymptotically independent of the sample inside (Lemma 4).
+* *All other errors* are small errors of cost. They are absorbed by a bound on near ties (Theorem 1) or by a small price per bin (Theorems 2 and 3).
+* *Where $f'$ is small* there are few bins, for $f$ and for $g$ (Lemma 2).
+
+## 1. Setting and results
+
+$T=n^{1/3}$, $\lambda=G/T\to\infty$, $w=\lambda^{-2/5}$, $p=w^3=\lambda^{-6/5}$, $J=T\lambda^{1/5}=Tw^{-1/2}$. Note $\lambda w^{5/2}=1$.
+**Natural units:** length $T|I|$, height $T^2(P_n-P)$. The mesh is $1/\lambda$, heights lie on a lattice with step $1/T$, up to a drift. A bin of natural length $l$ costs $\frac{\sigma^2l^3}{12}+\frac{(\Delta Y)^2}l$ in $nL$ if the target has slope $\sigma$, and $Y$ has variance $f$ per unit length. A *price* $\beta p$ is added to the cost of each bin.
+$K_q$ is the knot set of a minimizer of $\int(H-q)^2$, $m_q$ its number of occupied bins, $q=f$ (oracle) or $q=g$ (pilot). As $\inf f>0$ and $n/G\ge n^c$, all cells are occupied with probability tending to one, so $m_q$ is the number of knots up to one.
+
+**Pilots.** Put $e=g-f$. Either $g$ is deterministic, or $g=g_b$ is the reflected Gaussian kernel estimate from the same sample, $b$ deterministic, $b\log n\to0$, $nb^3/\log n\to\infty$. A deterministic $g$ has $|g'|\le M_0$ and $\sup_{[\zeta,1-\zeta]}|e'|\to0$ for each $\zeta>0$. The kernel estimate has the same two properties with probability tending to one. (Near $0$ and $1$ its slope is wrong by $O(1)$.)
+$\omega$ is the oscillation of $g'$ over intervals of natural length $2R$ in $[\zeta,1-\zeta]$. For $g_b$ with probability tending to one
+$$\omega\le C_{R,\zeta}\Bigl\{\frac1T+\frac{(\log n)^{1/2}}{T(nb^5)^{1/2}}\Bigr\},\tag{1.1}$$
+as the mean of $g_b'$ is Lipschitz there up to $O(n^{-10})$, and the noise of $g_b''$ is $(nb^5)^{-1/2}$ up to the logarithm of a supremum. "$a_n\to0$ for all $R,\zeta$" is meant below, in probability.
+
+**Theorem 1 [P].** If
+$$\lambda^{17/5}\Bigl(\frac{\log n}T+\omega\Bigr)\to0,\qquad\lambda^{1/2}\sup_{[\zeta,1-\zeta]}|g'-f'|\to0,$$
+then $m_g/m_f\to1$ in probability, for all minimizers at once.
+
+**The lattice problem.** $\xi_i$ iid $N(0,1)$, $i\in\mathbb Z$. A bin of $k$ sites costs $\frac{\theta k^3}{12}+\frac{(\sum\xi)^2}k+\beta\theta^{2/5}$. $K_{\theta,\beta}$ is the optimal set as in GL, section 3, and $\psi(\theta,\beta)=\Pr(0\in K_{\theta,\beta})$. For fixed $\beta$ and small $\theta$ it exists and is unique (Lemma 1). $\psi$ decreases in $\beta$. $\psi(\theta,0)\asymp\theta^{4/15}$ [Q, GL, Theorem 0].
+
+> **(J)** $\displaystyle\lim_{h\to0}\limsup_{\theta\to0}\theta^{-4/15}\{\psi(\theta,-h)-\psi(\theta,h)\}=0.$
+>
+> **(H)** There are $\beta_0>0$ and $\nu_*$ on $[-\beta_0,\beta_0]$, continuous at $0$, with $\theta^{-4/15}\psi(\theta,\beta)\to\nu_*(\beta)$ for $|\beta|\le\beta_0$. Put $c_*=\nu_*(0)$.
+
+(H) implies (J). Both are open. (J) is (D) of RO for the lattice.
+
+**Theorem 2 [P, given (J)].** If
+$$\frac{\lambda^{11/10}\log n}T\to0,\qquad\lambda\,\omega\to0,\tag{1.2}$$
+and $\lambda^{1/2}\sup_{[\zeta,1-\zeta]}|g'-f'|\to0$, then $m_g/m_f\to1$ in probability, for all minimizers at once.
+
+**Theorem 3 [P, given (H)].** Under (1.2) alone, for all minimizers at once, in probability
+$$\frac{m_f}J\to c_*\int_0^1\Bigl(\frac{f'^2}f\Bigr)^{4/15}dx,\qquad\frac{m_g}J\to\text{the same limit}.$$
+
+**The ranges for $b\asymp n^{-1/5}$.** By (1.1) $\omega\le C(\log n)^{1/2}/T$. The slope error is at most $Cn^{-1/5}(\log n)^{1/2}$. The first condition of Theorem 1 is $\lambda^{17/5}\log n=o(T)$, that is $G\le n^{1/3+5/51-\epsilon}=n^{22/51-\epsilon}$. At $G\asymp n^{5/12}$ there is room: $\lambda^{17/5}/T=n^{-1/20}$. (1.2) is $\lambda\le n^{10/33-\epsilon}$, that is $G\le n^{7/11-\epsilon}$. There $\lambda^{1/2}\le n^{0.152}$, so the slope condition holds on both ranges.
+
+**Remarks.**
+* *Smaller grids.* With GP, Theorem 1(a),(c), the ratio tends to one for all $G$ with $cT\le G\le n^{22/51-\epsilon}$. [P: pass to subsequences along which $\lambda$ converges in $(0,\infty]$.]
+* *Bandwidth from the sample.* If $\hat b\in\{2^{-j}\}$ and $\hat b/b_n$ is tight in $(0,\infty)$ for a deterministic $b_n$, the theorems hold for $g_{\hat b}$. Up to a small probability only boundedly many values occur. [P]
+* *$f\in C^{1,\alpha}$.* Only $\omega$ and the drift in step 2 change. Add $\lambda^{17/5}T^{-\alpha}\to0$ in Theorem 1 and $\lambda T^{-\alpha}\to0$ in Theorems 2 and 3. [P] For $f\in C^1$ alone the question is open.
+* *The normal density* conditioned to a fixed interval $[-M,M]$ is covered, with its zero of $f'$. For the growing core of the paper see section 6.
+
+## 2. Flat and steep intervals
+
+Fix $\delta>0$ small. The compact set $\{|f'|\le\delta\}$ is covered by finitely many relatively open intervals on which $|f'|<2\delta$. So $[0,1]$ is a finite union of intervals without common interior points, of two kinds:
+* **flat:** $|f'|\le2\delta$. **Steep:** $|f'|\ge\delta$, with constant sign.
+
+Nothing is lost here, whatever the set of zeros of $f'$ is. For $\zeta>0$ let $D=D_{\delta,\zeta}$ be the union of the steep intervals, each shortened by $\zeta$ at both ends. Windows $W_j$ of natural length $2R$, with middle $x_j$ and grid ends, tile $D$ up to $O(R/T)$ at the ends. (Rounding to the grid changes $R$ by a factor $1+O(1/\lambda)$, which plays no role.)
+**Order of limits:** $n\to\infty$ with everything else fixed. Then the auxiliary $k_0\to\infty$, $A_1\to\infty$ (Theorem 1) or $h\to0$ (Theorems 2, 3). Then $R\to\infty$, then $\zeta\to0$, then $\delta\to0$. $C$ does not depend on $\delta,\zeta,R$. $C_\delta,C_R$ may (and $C_R$ may depend on $\delta$).
+
+**Long bins [P].** *With probability tending to one no bin of any $K_f$ or $K_g$ that meets $D$ is longer than $C_\delta\log n$ in natural units.*
+*Proof.* Let $B$ be such a bin.
+If $B$ lies in a steep interval, split it at the middle. The means of $f$ on the halves differ by at least $c\delta|B|$, those of $e$ by at most $\sup|e'||B|$, if $B\subset[\frac\zeta2,1-\frac\zeta2]$. The noise contrast is in natural units at most $C(\log n/l)^{1/2}$ by Bernstein's inequality, against $c\delta l$. By GP (1) the split pays.
+Otherwise $B$ contains an interval of length at least $\frac\zeta2$ in a steep interval. There $H$ is constant, so $\|H-f\|\ge c\,\delta\zeta^{3/2}$. But $\|H_q-f\|\le\|H_{\rm cells}-f\|+2\|e-\bar e\|\le\|H_{\rm cells}-f\|+2\int|e'|\to0$ for all minimizers at once (GP, proof of Theorem 1). $\square$
+
+## 3. Three lemmas on counts
+
+**Lemma 1 (exact common knots) [P, by the proof of MC, Lemma 5].** Let $I_0$ be an interval of natural length at most $2(\log n)^2$, $|\sigma|\ge\delta$, and let $\mathcal Q$ be the targets with $|q'-\sigma|\le\eta|\sigma|$ on $I_0$, $\eta$ a small constant. Let $f\in\mathcal Q$ too. Consider all minimizers for all $q\in\mathcal Q$ and all prices $\beta p$, $|\beta|\le\beta_0$, on an interval $I_1$ with grid ends, where $I_1\subset I_0$, or $I_1\supset I_0$ and no bin that meets the middle half of $I_0$ is longer than a quarter of $I_0$.
+*For large $n$, a given interval of natural length $d\ge1$ in $I_1$, and in the middle half of $I_0$ in the second case, contains with probability at least $1-C_\delta e^{-c_\delta\sqrt d}$ a grid point $t^*$, a function of the path only, that is a knot of all these fits at once.*
+The same holds for the Gaussian lattice with a linear reference target, for $I_1$ any interval or $\mathbb Z$, without the condition on long bins.
+
+*Proof.* Scale so that $\sigma=1$ and the variance is one. Use the event $\mathcal A$ of MC, Lemma 5, around an integer $i$: buffers, walls, a spike $S$ in the middle, a cone with slope $\Lambda$ and tip $t^*$, guards. Let $t^*$ be the argmin of the path over the grid points of $S$. A tie counts as a violation of the cone. Four things change.
+
+1. *Probability.* Let $\mathcal A^\kappa$ be $\mathcal A$ without the cone within distance $\kappa$ of the tip. By Donsker's theorem and strict margins $\Pr(\mathcal A^\kappa)\ge p_1>0$ for large $n$, where $p_1$ is a bound for the Brownian event $\mathcal A\subset\mathcal A^\kappa$ and does not depend on $\kappa$. We subtract the probability of a violation near the tip, without conditioning. *The probability that some grid $t\in S$ with $\frac1\lambda\le|t-t^*|\le\kappa$ has $Y(t)\le Y(t^*)+\Lambda|t-t^*|$ is at most $C\Lambda\sqrt\kappa+C\sqrt\lambda/T$.* Take $\kappa$ with $C\Lambda\sqrt\kappa<\frac12p_1$. The second term tends to zero (and is absent in the Gaussian case). So $\Pr(\mathcal A)\ge p_0>0$, uniformly in $\lambda$.
+*Proof of the bound.* Take $|t-t^*|\in[d',2d']$ and divide $S$ into blocks of $\lceil d'\lambda/4\rceil$ steps. The minima over two blocks at distance of order $d'$, with a block between them if $d'\lambda\ge8$, differ by at most $h'=2\Lambda d'$. Given the increments outside the block between them this has probability at most $C(h'+\frac1T)/\sqrt{d'}$. (If $d'\lambda<8$, boundedly many steps lie between the two points, and the local bound for a few steps does the same.) The walk must also stay above this level, up to an error of order $\sqrt{d'}$ with Gaussian tails, on both sides up to the ends of $S$, at distances $\rho_1,\rho_2$. This has probability at most $C(d'/\rho_1)^{1/2}(d'/\rho_2)^{1/2}$. The sum over the blocks is bounded. So scale $d'$ contributes $C\Lambda\sqrt{d'}+C/(T\sqrt{d'})$. Sum over dyadic $d'\in[\frac1\lambda,\kappa]$. The steps are Poisson with mean of order $n/G\to\infty$, or normal, so the local bounds are uniform.
+2. *The target.* The noise path of $q$ is $Y^q=Y-D_q$, $D_q=T\int(q-f)$, and we may subtract its linear part at $i$, since this telescopes. As $f,q\in\mathcal Q$, $|D_q'(t)|\le C\eta|t-i|$, and the distance of $D_q$ from a chord is at most $C\eta l_1l_2$. This is a small share of the gain $\frac12l_1l_2$ in the buffer step of MC. The bias of a bin is $\frac{l^3}{12}(1+O(\eta))$. So steps 1 to 3 of MC, which have fixed margins, are unchanged.
+3. *The price.* A comparison adds boundedly many knots at a cost $O(p)$ and removes at most $C\lambda$ knots at a cost at most $C\beta_0\lambda p=C\beta_0\lambda^{-1/5}$. Both tend to zero.
+4. *The last step.* Let $c_1\le\dots\le c_2$ be the knots in $S$. Replace them by $t^*$. As in MC the noise of the two outer bins falls by at least $\frac45y^*(\Lambda-C\eta)\{|c_1-t^*|+|c_2-t^*|\}$ and their bias grows by at most $2(1+C\eta)$ times the same sum. *Every error is proportional to this sum:* the drift is Lipschitz with constant $C\eta$, and at most $\lambda|c_2-c_1|$ knots are lost, which costs $\beta_0\lambda^{-1/5}|c_2-c_1|$. So the change pays unless $c_1=c_2=t^*$. This is why the common knot is exact.
+
+*Rate.* Truncate the guards of $\mathcal A_i$ at distance $\sqrt d$. The truncated events at mutual distance $C\sqrt d$ are independent, each with probability at least $p_0$, so all fail with probability at most $e^{-c\sqrt d}$. A guard is violated beyond $\sqrt d$ with probability at most $Cde^{-c\sqrt d}$, in the sample up to distance $C(\log n)^2$, which is all that is used. For $d\le C_\delta$ there is nothing to prove. Passing from the Poisson model to $N=n$ costs a constant.
+*The lattice.* There the guards hold at all distances with positive probability, and they exclude long bins as in MC. By ergodicity $\mathcal A_i$ occurs infinitely often in both directions. Between two common knots the minimizer is unique, as in GL, section 3. So $K_{\theta,\beta}$ exists and is unique. $\square$
+
+**Lemma 2 (moments of counts) [P, given GP, section 4.1, step 1, and GL, Lemma 2, (7), (8)].** Let $\lambda^{4/5}\log\lambda=o(T)$. Let $I$ have natural length $S\ge1$ and $P(I)\le\frac12$.
+* (i) *For fixed $M_0,\beta_0$ there is $\mathcal K$ with $\mathbb E\mathcal K^r\le C_r$ for all $r$, such that $\#(K\cap I)\le\mathcal KS\,w^{-1/2}$ for all minimizers $K$ on any interval that contains $I$, all targets with $|q'|\le M_0$ on $I$ and all prices $|\beta|\le\beta_0$. Among the dyadic cells of natural length $c_0Yw$, $Y=2^k\ge1$, at most $\mathcal KS\{(Yw)^{-1/2}Y^{1/8}+(\log\lambda)^2\}$ contain a knot in $I$.* The same holds for a Gaussian path with independent increments of the same variances.
+* (ii) *Let $I$ be fixed, $\delta$ fixed, and $|q'|\le3\delta$ on $I$. For large $n$ and price $0$, $\#(K\cap I)\le\mathcal K\,\delta^{8/15}\,|I|\,J$ with $\mathbb E\mathcal K^r\le C_r$, and $C_r$ does not depend on $\delta$.*
+
+*Proof of (i).* This is GP, section 4.1, with equal cells. All comparisons are between knots in $I$, so the rest of the fit does not matter.
+*Energy and visited cells.* Step 1 there gives a curve $u^*$ that equals the path at the knots, with energy at most $C\sum(1+O_B^2)$, plus short runs. A price changes a comparison on a unit block by at most $C\beta_0\lambda p\to0$. GL, Lemma 2, and the leaf sum with fourth powers give the bound for visited cells. (In the Gaussian case let $\varepsilon\to0$ in GL, Lemma 2: move the curve at one contact in every second visited cell by the distance of the two paths, at an energy $o(1)$.)
+*Adjacent bins.* Let $s_1,s_2$ be the chord slopes of the path on adjacent bins, $l=l_1+l_2$. Merging does not pay, so
+$$|s_2-s_1|\le C\Bigl\{l+\Bigl(\frac{\beta_-\,p\,l}{l_1l_2}\Bigr)^{1/2}\Bigr\},\qquad\beta_-=\max(-\beta,0).\tag{3.1}$$
+*Transitions.* Given the first bin, the height at the end of the second lies in an interval of length $2l_2\max|s_2-s_1|$. Its lattice has step $1/T$ and its standard deviation is of order $\sqrt{l_2}$. For $\beta<0$ the plain sum over $l_2$ is not bounded if $l_1$ is tiny. So use the weight $\phi(l)=l^{-1/2}$. The sum over $l_2\le\ell$, for $l_1\le\ell$, of the transition probability times $\phi(l_2)$ is at most
+$$C\lambda\{\ell^2+w^{3/2}l_1^{-1/2}\ell\}+\frac{C\lambda}T\log(\lambda\ell)\le C\Bigl\{\lambda\ell^{5/2}+\lambda w^{3/2}\ell+\frac\lambda T\sqrt\ell\log(\lambda\ell)\Bigr\}\phi(l_1).$$
+For $\ell=c_0Yw$ this is $C\{c_0^{5/2}Y^{5/2}+c_0Y+o(1)Y\}\phi(l_1)$. So level $0$ has weight at most $\frac1{16}$ for small $c_0$, and level $k$ at most $C2^{5k/2}$. The weights telescope and cost a factor $(\lambda S)^{1/2}$ once. As in GL (8), the mean number of admissible chains with $m$ bins and sum of levels at most $s$ is at most $(\lambda S)^Ce^{Cs-2m}$. By the bound for visited cells the sum of levels is at most $C\mathcal K'Sw^{-1/2}$. So the count exceeds $CxSw^{-1/2}$ with probability at most $\Pr(\mathcal K'>x)+(\lambda S)^Ce^{-cxS\lambda^{1/5}}$.
+*Proof of (ii).* Use the unit of length $1/T_\delta$, $T_\delta=T\delta^{2/3}$, and the height $(nT_\delta)^{1/2}(P_n-P)$. Then a bin of length $l$ costs $(\Delta Y)^2/l$ plus at most $Cl^3$, and $Y$ has again variance $f$ per unit. This is the setting of (i) with a slope bound that does not depend on $\delta$, mesh $1/\lambda_\delta$, $\lambda_\delta=G/T_\delta=\lambda\delta^{-2/3}$, and height step $\delta^{1/3}/T$. For large $n$ its conditions hold. The bound is
+$$\mathcal K\,|I|\,T_\delta\lambda_\delta^{1/5}=\mathcal K\,|I|\,T\lambda^{1/5}\delta^{2/3-2/15}=\mathcal K\,\delta^{8/15}|I|\,J .\qquad\square$$
+
+**Corollary 3 (windows) [P].** For $q=f,g$ let $N_j^+(q)$ and $N_j^-(q)$ be the largest and the smallest number of knots in $W_j$ of the minimizers for $q$ **constrained** to have knots at the ends of $W_j$. On an event with probability tending to one, for all minimizers $K_q$ at once,
+$$\sum_jN_j^-(q)-E\ \le\ m_q\ \le\ \sum_jN_j^+(q)+E,\qquad\mathbb E|E|\le\Bigl(\frac{C_\delta}R+C_\delta\zeta+C\delta^{8/15}\Bigr)J.$$ For the Gaussian lattice with slope $\sigma$, variance $f_0$ and price $\beta p$, the count of the constrained problem in a window has mean $2R\lambda\,\psi(\theta_\sigma,\beta_\sigma)+O(C_\delta w^{-1/2})$, with
+$$\theta_\sigma=\frac{\sigma^2}{\lambda^3f_0},\qquad\beta_\sigma=\beta f_0^{-3/5}|\sigma|^{-4/5}.\tag{3.2}$$
+*Proof.* By the bound on long bins Lemma 1 applies to the global fits with $I_0$ of length $2(\log n)^2$ around $W_j$. Let $c$ and $d$ be the first and the last common knot in $W_j$. Let $K$ be global and $K'$ constrained. Both contain $c$ and $d$, and both are optimal between them. Put $K$ into $K'$ between $c$ and $d$. The result is again a constrained minimizer. So
+$$N_j^--\#(K'\cap W_j\setminus[c,d])\le\#(K\cap W_j)\le N_j^++\#(K\cap W_j\setminus[c,d]).$$
+(With ties the fits need not agree between $c$ and $d$. This is why both numbers $N_j^\pm$ are needed.) A unit cell at distance $r$ from the nearer end of $W_j$ lies outside $[c,d]$ with probability at most $C_\delta e^{-c_\delta\sqrt r}$. By Lemma 2 for this cell and the inequality of Cauchy and Schwarz it adds at most $C_\delta w^{-1/2}e^{-c_\delta\sqrt r/2}$ in mean. Sum over $r$ and over the at most $T/2R$ windows. The rest of $[0,1]$ is covered by Lemma 2: (i) for the pieces of length $\zeta$ at the ends of $[0,1]$ and of the steep intervals, (ii) for the flat intervals inside $[\zeta,1-\zeta]$, where $|g'|\le3\delta$ with probability tending to one. The lattice is the same with $K=K_{\theta,\beta}$. $\square$
+
+## 4. Lemma 4: the pilot does not see the window
+
+$\Pi_j$ is the sample inside $W_j$, $S_j=g'(x_j)$. For $g=g_b$ cut the kernel off smoothly at distance $\frac{\zeta'}4$, $\zeta'\le\zeta$ fixed, in the definition of $S_j$. This changes $S_j$ by $O(n^{-10})$, which we count as part of $\omega$.
+
+**Lemma 4 [P].** Uniformly over pairs with $|x_j-x_k|\ge\zeta'$ the law of $(\Pi_j,\Pi_k,S_j,S_k)$ is within $o(1)$ in total variation of the *ideal law*: $\Pi_j,\Pi_k$ are Poisson samples, independent of each other and of $(S_j,S_k)$, and $(S_j,S_k)$ keeps its law.
+
+*Proof.* For deterministic $g$ only the first sentence is needed. The windows have mass $O(R/T)$, so the inside is Poisson up to $O(R/T)$. Write $S_j=\frac1{nb^2}\sum_iV_i$, $V_i=\varphi'(\frac{x_j-X_i}b)$ up to sign.
+*Smoothness.* For points in $(x_j+\frac b4,x_j+\frac b2)$, which lie outside $W_j$ as $Tb\to\infty$, the law of $V$ contains a uniform law with weight $c$. At least $cnb$ points carry the uniform part, with probability $1-e^{-cnb}$. A sum of $M$ independent uniform variables has a unimodal density bounded by $CM^{-1/2}$. So, given all other points, a shift of $S_j$ by $a$ changes its law by at most $Ca\,nb^2(nb)^{-1/2}=Ca(nb^3)^{1/2}$.
+*The shift.* Compare two outcomes of the inside. The inside part of $S_j$ has terms $|\varphi'|\le\frac{CR}{Tb}$, about $T^2R$ of them, so its standard deviation is at most $CR^{3/2}/(nb^3)$. If the numbers inside are $k$ and $k'$, use the same $n-\max(k,k')$ points outside and $|k-k'|=O_P(T\sqrt R)$ extra points. An extra point is near $x_j$ with probability $O(b)$, so together they shift $S_j$ by $O_P(T\sqrt R/(nb))$. Given the extra points and the inside, the common points are iid. So the distance is at most
+$$C\{R^{3/2}(nb^3)^{-1/2}+(Rb/T)^{1/2}\}+e^{-cnb}\to0.$$
+For two windows the smoothing points are disjoint sets, and each enters only one of $S_j,S_k$. $\square$
+
+**The Gaussian path.** By the strong approximation of a Poisson process (Komlós, Major, Tusnády) the centred Poisson path of a window, in natural units, can be coupled with a centred Gaussian path with independent increments and the same variances, so that their distance is at most $\rho=C_R\frac{\log n}T$ with probability tending to one.
+Let $\mathsf K_j$ be the conditional law of the Gaussian path given the Poisson sample under this coupling. *Given the data, draw $\tilde Y^\circ_j$ from $\mathsf K_j(\Pi_j)$ with extra randomness that is independent over $j$ and of everything else.* This defines all $\tilde Y_j^\circ$ on one space. **A kernel does not increase total variation. So Lemma 4 holds with $(\Pi_j,\tilde Y^\circ_j)$ in place of $\Pi_j$, and in the ideal law the paths $\tilde Y^\circ_j,\tilde Y^\circ_k$ are Gaussian, independent of each other and of $(S_j,S_k)$.** For one window:
+
+> **(4.1)** There is a coupling of $(\tilde Y_j^\circ,S_j)$ with an ideal pair $(\tilde Y_j',S_j')$ that agrees with it outside an event of probability $o(1)$, uniformly in $j$. Given $S_j'$ alone, $\tilde Y'_j$ is the Gaussian path.
+
+(Given the inside of the window the path is of course not Gaussian.)
+The bound $\rho$ holds in each window with probability $1-o(1)$, not in all windows at once. This is enough, see step 4.
+
+## 5. Proof of the theorems
+
+Fix a window $W=W_j$, $\sigma=f'(x_j)$, $f_0=f(x_j)$, $|\sigma|\ge\delta$. Three problems on $W$, all with knots at both ends:
+* **A:** the sample, target $g$, price $0$. $N_A$ is the count of any minimizer, so everything below holds for $N_j^+$ and $N_j^-$.
+* **B:** target $\bar g(x)=f_0+S_j(x-x_j)$, noise path $\tilde Y_j^\circ$, price $\beta p$, $|\beta|\le\beta_0$. This is the path $\tilde Y=\tilde Y^\circ_j+T\int(f-\bar g)$ with a linear target of slope $S_j$. The drift depends on $S_j$ only. The minimizer is unique almost surely, with count $N_B^\beta$.
+* **D:** the Gaussian lattice with variance $f_0$, slope $\sigma$, price $\beta p$. Count $N_D^\beta$.
+
+*Moments.* Lemma 2(i) holds for A, B, D. For B it holds for all slopes $S_j$ at once, with $\mathcal K$ a function of $\tilde Y_j^\circ$, whose law has bounded density with respect to the Gaussian one, as $P(W)\le\frac12$. So $w^{1/2}N_A$, $w^{1/2}N_B^\beta$, $w^{1/2}N_D^\beta$ are bounded in $L^4$ by $C_R$.
+
+**Step 1 (A and B differ by a small cost) [P].** *With probability tending to one, for all chains that are minimizers of A or of B with price $\beta p$, the costs without price agree up to a common constant and an error at most*
+$$\varepsilon=C_R\mathcal K\Bigl\{\omega+\frac{\log n}T\bigl(1+\lambda^{1/10}\mathbf 1_{\beta\ne0}\bigr)+\lambda^{6/5}\frac{(\log n)^2}{T^2}\Bigr\}.\tag{5.1}$$
+*Proof.* *Target.* For some constant $c$, $|g-\bar g-c|\le CR\omega/T$ on $W$. Replacing $g$ by $\bar g$ costs, up to a common constant, at most $2(n\int_W(H-\bar g-c')^2)^{1/2}(n\int_W(g-\bar g-c)^2)^{1/2}\le C_R\mathcal K\omega$. The first factor is bounded by comparison with bins of natural length one.
+*Path.* Let $\delta_i$ be the difference of the two paths at the $i$-th knot, minus its linear interpolation between the ends of $W$. The linear part telescopes. $|\delta_i|\le2\rho$, and $\delta_i=0$ at the ends. Let $s_i$ be the chord slopes. By Abel summation the noise changes by a common constant and at most
+$$\Bigl|\sum_i\Bigl\{2s_i(\delta_i-\delta_{i-1})+\frac{(\delta_i-\delta_{i-1})^2}{l_i}\Bigr\}\Bigr|\le4\rho\sum_i|s_{i+1}-s_i|+16\rho^2\lambda\cdot\#\text{bins}.$$
+Use (3.1), with slopes of the sample path for a minimizer of A and of $\tilde Y$ for one of B. The sum of $|s_{i+1}-s_i|$ is at most $C\{R+\#\text{bins}\cdot(p\lambda)^{1/2}\}$, the second term only for $\beta<0$. By Lemma 2 there are at most $C\mathcal KR\lambda^{1/5}$ bins, and $\lambda^{1/5}(p\lambda)^{1/2}=\lambda^{1/10}$. $\square$
+
+**Step 2 (B and D have the same law) [P].** Let $M_j^\beta(s)$ be the mean of $w^{1/2}N_B^\beta$ in the ideal law given $S_j'=s$. Given $s$, the path $\tilde Y'$ has independent Gaussian increments on $2R\lambda$ cells. Their variances agree with those for $f_0$ up to a factor $1+O(R/T)$, and the drift has derivative at most $CR(|s-\sigma|+\frac RT)$. So the path is within
+$$C\frac RT(R\lambda)^{1/2}+CR^{3/2}\Bigl(|s-\sigma|+\frac RT\Bigr)\to0\tag{5.2}$$
+in total variation of the lattice path with variance $f_0$. Multiply this path by $|\sigma/s|$. This changes its law by at most $C|\frac s\sigma-1|(R\lambda)^{1/2}$, and it changes the problem with slope $s$ and price $\beta p$ into $(s/\sigma)^2$ times the problem with slope $\sigma$ and price $\beta(\sigma/s)^2p$.
+*So if $\lambda^{1/2}\sup|g'-f'|\to0$, then with probability tending to one, uniformly in $j$,*
+$$M_j^0(S_j)=\mathbb Ew^{1/2}N_D^0+o(1),\qquad M_j^{-h}(S_j)\le\mathbb Ew^{1/2}N_D^{-2h}+o(1),\qquad M_j^h(S_j)\ge\mathbb Ew^{1/2}N_D^{2h}-o(1),\tag{5.3}$$
+for $0<2h\le\beta_0$. Counts decrease in the price, and the moments with the inequality of Cauchy and Schwarz turn total variation into means.
+
+**Step 3a (near ties: Theorem 1) [P].** *Let the conditions of Theorem 1 hold. Then $\limsup_n\sup_j\mathbb Ew^{1/2}|N_A-N_B^0|=0$, uniformly over the minimizers of A.*
+Let $\omega_n$ be deterministic with $\omega\le\omega_n$ with probability tending to one and $\lambda^{17/5}\omega_n\to0$. Put
+$$\varepsilon_0=k_0C_R\Bigl\{\omega_n+\frac{\log n}T+\lambda^{6/5}\frac{(\log n)^2}{T^2}\Bigr\},\qquad\ell'=A_1w,\quad A_1\ge4c_0 .$$
+**$\varepsilon_0$ is deterministic.** Then $\lambda^{17/5}\varepsilon_0\to0$. (The third term gives $\lambda^{23/5}(\log n)^2/T^2=(\lambda^{23/10}\log n/T)^2$, which is smaller.)
+
+*(a) Knots next to long bins.* In one fit distinct bins longer than $\ell'$ have left ends more than $\ell'$ apart. So these lie in distinct dyadic cells of length in $[\ell'/4,\ell'/2]$. By Lemma 2(i) with $Y\asymp A_1/c_0\ge1$ the knots of $K_A$ or $K_B$ next to a bin of their own fit longer than $\ell'$ number at most $C_\delta\mathcal KR\,w^{-1/2}\{A_1^{-3/8}+w^{1/2}(\log\lambda)^2\}$.
+
+*(b) The near tie at one site.* Let $\varepsilon\le\varepsilon_0$ and let $p_0\in K_A\triangle K_B$ have both bins in its own fit at most $\ell'$ long. Let $V$ be the least B-cost of a chain through $p_0$ whose two bins at $p_0$ are at most $\ell'$ long, and $V^\neg$ the least B-cost of a chain without $p_0$.
+If $p_0\in K_A$, then $V^\neg={\rm cost}_B(K_B)\le V\le{\rm cost}_B(K_A)\le{\rm cost}_B(K_B)+2\varepsilon$. If $p_0\in K_B$, then $V={\rm cost}_B(K_B)\le V^\neg\le{\rm cost}_B(K_A)\le V+2\varepsilon$. So $|V-V^\neg|\le2\varepsilon_0$.
+Let $\mathcal N$ be the number of $p_0$ in $W$ with $|V-V^\neg|\le2\varepsilon_0$. **It is a function of $(\tilde Y_j^\circ,S_j)$ only.** Neither $\varepsilon$ nor problem A enters.
+
+*(c) The envelope.* Work with the ideal pair of (4.1). Condition on $S_j'$ and on the path at all grid points except $z=\tilde Y(p_0)$. A chain without $p_0$ does not use $z$, so $V^\neg$ is fixed. A chain through $p_0$ splits there, so
+$$V(z)=\min_a\Bigl\{\alpha_a+\frac{(z-\tilde Y_a)^2}{l_a}\Bigr\}+\min_c\Bigl\{\gamma_c+\frac{(\tilde Y_c-z)^2}{l_c}\Bigr\},$$
+where $a<p_0<c$ run through the grid points of $W$ within $\ell'$ of $p_0$, at distances $l_a,l_c$, and $\alpha_a,\gamma_c$ do not depend on $z$. Each minimum has at most $N=\lambda\ell'+1$ terms. Two of them cross at most twice, so it is a lower envelope with at most $2N-1$ pieces (Davenport and Schinzel, order two). So $V$ has at most $4N$ pieces, each a quadratic with leading coefficient at least $\frac2{\ell'}$. On one piece $\{|V-V^\neg|\le2\varepsilon_0\}$ has length at most $4(\varepsilon_0\ell')^{1/2}$. The conditional density of $z$ is at most $C\lambda^{1/2}$. Hence
+$$\Pr\{|V-V^\neg|\le2\varepsilon_0\}\le C\lambda^{1/2}\cdot\lambda\ell'\cdot(\varepsilon_0\ell')^{1/2}.$$
+
+*(d) Sum.* There are $2R\lambda$ sites, $\lambda\ell'=A_1\lambda^{3/5}$ and $\ell'^{1/2}=A_1^{1/2}\lambda^{-1/5}$. So for the ideal pair
+$$\mathbb Ew^{1/2}\mathcal N'\le\lambda^{-1/5}\cdot2R\lambda\cdot C\lambda^{1/2}\cdot\lambda\ell'(\varepsilon_0\ell')^{1/2}=CRA_1^{3/2}\lambda^{17/10}\varepsilon_0^{1/2}\to0 .$$
+
+*(e) From the ideal pair to the true one.* A mean does not pass through total variation, since $\mathcal N$ can be as large as $2R\lambda$. Let $\mathcal X$ be the event that the pairs in (4.1) differ, or step 1 fails, or $\varepsilon>\varepsilon_0$. Its probability is at most $\Pr(\mathcal K>k_0)+o(1)$. Outside $\mathcal X$, $|N_A-N_B^0|$ is at most $\mathcal N'$ plus the number in (a). On $\mathcal X$ use $w^{1/2}(N_A+N_B^0)$, which is bounded in $L^2$. Together
+$$\mathbb Ew^{1/2}|N_A-N_B^0|\le C_\delta R\{A_1^{-3/8}+o(1)\}+CRA_1^{3/2}\lambda^{17/10}\varepsilon_0^{1/2}+C_R\{\Pr(\mathcal K>k_0)+o(1)\}^{1/2}.$$
+Let $n\to\infty$, then $k_0\to\infty$, then $A_1\to\infty$, all with $R,\zeta,\delta$ fixed. The left side does not depend on $k_0,A_1$. $\square$
+
+**Step 3b (a price absorbs the error: Theorems 2 and 3) [P].** For $0<h\le\beta_0$, on the event of step 1,
+$$N_B^h-\frac{2\varepsilon}{hp}\le N_A\le N_B^{-h}+\frac{2\varepsilon}{hp}.\tag{5.4}$$
+Indeed ${\rm cost}_B(K_A)-hpN_A\ge{\rm cost}_B(K_B^{-h})-hpN_B^{-h}$, with costs without price, and ${\rm cost}_A(K_A)\le{\rm cost}_A(K_B^{-h})$. Add them, with two errors $\varepsilon$. The other side is the same. After multiplication by $w^{1/2}$ the error is $\frac{2\lambda\varepsilon}h$. **By (1.2) it tends to zero in probability.** (The third term of $\varepsilon$ gives $(\lambda^{11/10}\log n/T)^2$.)
+
+**Step 4 (law of large numbers) [P].** Let $\mathcal J$ be the number of windows and $X_j=w^{1/2}N_B^\beta$ in window $j$. *Then $\frac1{\mathcal J}\sum_j\{X_j-M_j^\beta(S_j)\}\to0$ in probability.*
+Let $\chi_j$ be the bracket. It is bounded in $L^4$. In the ideal law of a pair, given $(S_j,S_k)$, $\chi_j$ and $\chi_k$ are independent with mean zero. So for $|x_j-x_k|\ge\zeta'$, $|\mathbb E\chi_j\chi_k|=o(1)$ by Lemma 4 and the inequality of Cauchy and Schwarz. The other pairs are a share at most $C\zeta'/|D|$. So the second moment of the average is at most $C_{R,\delta}\zeta'+o(1)$, for every fixed $\zeta'\le\zeta$.
+*Bad windows.* The windows in which step 1 fails or $\frac{\lambda\varepsilon}h>\eta'$ have an expected share $o(1)$, for each $\eta'>0$. By the $L^2$ bounds their counts add $o_P(\mathcal Jw^{-1/2})$.
+
+**Conclusion.** $w^{-1/2}\mathcal J=\frac{|D|}{2R}J(1+o(1))$. Let $\Sigma^\beta=\frac{w^{1/2}}{\mathcal J}\sum_j\mathbb EN_D^\beta(j)$, a deterministic number that does not depend on the pilot. The oracle is the case $S_j=\sigma$, $\omega\le CR/T$.
+*Theorem 1.* By steps 3a, 4 and (5.3), $\frac{w^{1/2}}{\mathcal J}\sum_jN_j^\pm(q)=\Sigma^0+o_P(1)$ for $q=f$ and for $q=g$, for both signs. By Corollary 3 $|m_g-m_f|\le o_P(J)+E_f+E_g$ for all minimizers at once, with $\mathbb E(|E_f|+|E_g|)\le (\frac{C_\delta}R+C_\delta\zeta+C\delta^{8/15})J$. Let $R\to\infty$, $\zeta\to0$, $\delta\to0$: $m_g-m_f=o_P(J)$. By GL, Theorem 2(a), $m_f\ge cJ$ with probability tending to one, as $f$ is not constant. $\square$
+*Theorem 2.* By (5.4), step 4 and (5.3) both averages lie between $\Sigma^{2h}-o_P(1)$ and $\Sigma^{-2h}+o_P(1)$. By (3.2) and Corollary 3
+$$\frac{\Sigma^{-2h}-\Sigma^{2h}}{2R}\le\sup_j\lambda^{4/5}\{\psi(\theta_\sigma,-\bar h)-\psi(\theta_\sigma,\bar h)\}+\frac{C_\delta}R,\qquad\bar h=2h\sup f^{-3/5}\,\delta^{-4/5}.$$
+Here $\lambda^{4/5}=\theta_\sigma^{-4/15}(\sigma^2/f_0)^{4/15}$. So by (J) the first term tends to zero as $n\to\infty$ and then $h\to0$. The rest is as before. $\square$
+*Theorem 3.* The slope condition is not needed. By (5.2) $M_j^{-h}(s)$ is, up to $o(1)$, the mean for the lattice with slope $s$, that is $2R\lambda^{4/5}\psi(\theta_s,-h_s)+O(C_\delta)$, with $h_s=hf_0^{-3/5}|s|^{-4/5}\le\bar h$. By monotonicity and (H), for $S_j-\sigma\to0$, it is at most $2R(\sigma^2/f_0)^{4/15}\{\nu_*(-\bar h)+o(1)\}+C_\delta$. (One fixed price $\bar h\le\beta_0$ is used, since (H) asks for continuity of $\nu_*$ at $0$ only.) The lower bound has $\nu_*(\bar h)$. So by (5.4), step 4 and Corollary 3, up to terms that vanish in the order of limits,
+$$\nu_*(\bar h)\int_D\Bigl(\frac{f'^2}f\Bigr)^{4/15}\le\frac{m_q}J\le\nu_*(-\bar h)\int_D\Bigl(\frac{f'^2}f\Bigr)^{4/15}.$$
+Let $h\to0$, then $R\to\infty$, $\zeta\to0$, $\delta\to0$. The flat intervals contribute at most $C\delta^{8/15}$ to the integral over $[0,1]$. $\square$
+
+## 6. The normal density on the grid of the paper
+
+NG = [normal-grid-count.md](normal-grid-count.md) (refereed). The grid: the core $[-M_n,M_n]$, $M_n=\lceil2n^{1/12}\rceil$, has mesh $1/G$, $G=\lceil4n^{5/12}\rceil$, and $\pm M_n$ are knots. Outside there are fixed bins. So $\lambda\asymp n^{1/12}$ and $J=n^{4/15}G^{1/5}\asymp n^{7/20}$. $m_q$ is the number of occupied bins.
+
+**Corollary 5 [P, given NG].** *Let $f$ be the standard normal density and $g_b$ the Gaussian kernel estimate from the same sample, with $b$ deterministic, $b\asymp n^{-1/5}$, or chosen by least squares cross-validation as in the paper. Then $m_g/m_f\to1$ in probability, for all minimizers at once. Under (H) both $m_f/J$ and $m_g/J$ tend to $c_*\int(x^2\varphi_0)^{4/15}dx$.*
+
+*Proof.* Fix $M\ge2$ and split the core at $\pm M$.
+
+*The middle, $b$ deterministic.* On $[-M-1,M+1]$ $f$ is smooth, bounded below, and $f'$ has one zero. Sections 2 to 5 use the fit only through comparisons between knots, windows inside steep intervals and Lemma 2 on fixed intervals, so they apply to the part of the fit in $[-M,M]$ (take the steep intervals up to $\pm(M+1)$, and pieces with $P\le\frac12$). One step is global, the second case of the bound on long bins. It needs $\|H_q-f\|\to0$ on the core. This holds, as $\|H_{\rm cells}-f\|\to0$ (the noise has mean square at most $G/n$) and $\|g_b-f\|\to0$. The conditions of Theorem 1 hold by (1.1), since $\lambda^{17/5}\log n/T\asymp n^{-1/20}\log n$. There is no reflection, and the slope error tends to zero on all of $[-M,M]$. So the numbers of knots of $K_f$ and $K_g$ in $[-M,M]$ differ by $o_P(J)$, for all minimizers at once. There all cells are occupied with probability tending to one.
+
+*The tails.* Let $M\le|x|\le M_n$. The proof of NG, Theorem 1, bounds the knots of chains inside any interval $W$ of consecutive shells. It uses only comparisons between knots in $W$. So it applies to $W=[M,\infty)$ and $W=(-\infty,-M]$, within the core. With the shells and the $p_U$ of NG, section 5, the bound in mean is
+$$CJ\int_{|x|\ge M-1}\{(x^2+1)\varphi_0\}^{4/15}dx+CG^{1/5}b^{-4/5}\sqrt{\log n}+Cn^{1/3}(\log n)^{3/2}\ =\ \{\epsilon(M)+o(1)\}J,\qquad\epsilon(M)\to0\ (M\to\infty).$$
+The second term is $J(nb^3)^{-4/15}\sqrt{\log n}=o(J)$. By NG, Proposition 5, and "Largest count" in section 5 there, ties add $o(J)$, so the bound holds for all minimizers. It holds for $q=f$ and $q=g_b$. Outside the core there is no observation with probability tending to one.
+
+*Together.* $|m_g-m_f|\le o_P(J)+E$ with $\mathbb E|E|\le C\epsilon(M)J$. Let $n\to\infty$, then $M\to\infty$. By NG, Theorem 2, $m_f\ge cJ$ with probability tending to one. Under (H) use Theorem 3 in the middle.
+
+*Cross-validation.* Let $M_b=\|\mathbb Eg_b-f\|^2+\frac1{nb}$. The appendix "The cross-validated pilot" of [histograms.tex](../note/histograms.tex) shows $M_{\hat b}\le9\min_bM_b+\frac Cn+288Z$ with $\mathbb EZ\le C\log(en)/n$. For the normal density $\|\mathbb Eg_b-f\|\ge c\,b^2$ for $b\le1$, and $\min_bM_b\le Cn^{-4/5}$. So $M_{\hat b}\le C'n^{-4/5}$, and hence $C''^{-1}\le\hat b\,n^{1/5}\le C''$, with probability tending to one, for a fixed $C''$. The menu $\{2^{-j/4}\}$ has a bounded number of elements in this range. What was proved holds for every deterministic sequence in the range, so uniformly in it, so for all these elements at once. $\square$
+
+**Numbers [N].** The ratio of the mean counts in NG, section 6, for $b=1.06n^{-1/5}$ is $1.07$ at $n=10^3$ to $10^5$, then $1.06$, $1.05$, $1.04$, $1.03$, $1.03$ at $n=10^6,\dots,10^{10}$.
+
+## 7. What is open, and limits of the method
+
+* **(J) and (H).** Section 8 has numbers.
+* **From $n^{7/11}$ to $n^{3/4}$.** The method cannot reach $n^{3/4}$. In step 1 the bound $CR$ for $\sum|s_{i+1}-s_i|$ is sharp in order **[P]**: on the event $\mathcal A$ of Lemma 1 the fit goes from height near zero up to $t^*$ and back within bounded distance, so the sum is at least a constant. So $\varepsilon$ contains $\frac{\log n}T$, and $\lambda\varepsilon\to0$ forces $G\le n^{2/3-\epsilon}$ at best. The step from $\frac7{11}$ to $\frac23$ needs
+> **Lemma X (missing).** For minimizers in a window at small prices of both signs $\sum_i\min(l_i,1)^{-1}\le C\lambda^{3/5}$, up to logarithms.
+
+  I can prove $\lambda^{6/5}$ only. For negative prices I expect a factor $\log\lambda$ [H]. Beyond $n^{2/3}$ one must bound the *change of cost differences* between near-optimal chains, where a long bin that both use drops out. Not done.
+* **More without hypothesis.** Step 3a sums over all $\lambda$ sites per natural unit. Only sites near the curve matter. This would give $\lambda^{12/5}\varepsilon\to0$, $G\le n^{17/36-\epsilon}$ [H]. The true number of near ties should be $\lambda^{7/5}\varepsilon$, which is harmless for $\lambda^{6/5}\varepsilon\to0$, $G\le n^{11/18-\epsilon}$ [H]. The difficulty is that the curve depends on $z$.
+* **A random price [sketch].** Give both fits the same price $\beta p$, $\beta$ uniform on $[-\beta_0,\beta_0]$. Monotone counts have jumps at few prices: $\int(N^{\beta-h}-N^{\beta+h})d\beta\le2h\,\sup N$. So (5.4), with step 2 under its slope condition, should give ratio one under (1.2) without (J). This is a different estimator.
+* **Other densities with $f\to0$.** Section 6 does the normal density. The same proof should work whenever NG, Theorem 1, gives a small count in the tail for both fits. Not written out.
+* **Pilots with (S) of GP alone.** Their slope may depend on the inside of a window in any way, and Lemma 4 is not available. RO, Theorem 1, covers small errors. Open otherwise.
+
+## 8. On (J) and (H)
+
+**Numbers [N].** [Programs](../sim/ratio_one/run_lattice.sh), [output](../sim/ratio_one/results_lattice.txt). "Jump" is $\{\psi(\theta,-\beta)-\psi(\theta,\beta)\}/\psi(\theta,0)$, standard error in brackets. RO, section 2, has the limit problem.
+
+| $\theta^{1/3}$ | jump, $\beta=0.05$ | $0.1$ | $0.2$ | $0.4$ |
+|---|---|---|---|---|
+| 0.1 | 0.077 (0.001) | 0.140 (0.001) | 0.250 (0.002) | 0.423 (0.002) |
+| 0.03 | 0.075 (0.001) | 0.134 (0.001) | 0.234 (0.002) | 0.392 (0.003) |
+| 0.01 | 0.068 (0.001) | 0.122 (0.002) | 0.207 (0.003) | 0.352 (0.004) |
+| 0.003 | 0.057 (0.003) | 0.103 (0.004) | 0.185 (0.007) | 0.309 (0.009) |
+| limit problem, length 256 | 0.064 | 0.109 | 0.182 | 0.293 |
+
+The jumps shrink with $\beta$ and do not grow as $\theta\to0$. This supports (J). The scaled counts $\theta^{-4/15}\psi(\theta,0)$ are $0.948$, $0.950$, $0.931$, $0.934$ at $\theta^{1/3}=0.01$, $0.003$, $0.001$, $0.0003$. The heuristic formula $c_*=\kappa\nu(0)$ gives $0.73$ to $0.85$. This disagreement is not explained.
+
+**A warning for proofs of (H) through the limit problem [P].** *Uniformity over all boundary data is false.* Take the problem of RO, section 2, on $0<\ell<L$ with price $0$, and let the chain start and end at any height $|z|\le A$ at no cost. Then the number of knots of the optimal chain tends to infinity almost surely as $A\to\infty$.
+*Proof.* Let $b_M$ be the least $\sum(\Delta t)^3/12$ over partitions of $[0,\tau_L]$ into at most $M$ bins with ends in the closed range of the clock $\tau$. It is attained, and some bin has a point of the range inside. So $b_{M+1}<b_M$. As $A\to\infty$ there are chains whose times are as close as we like to those of an optimal partition for $b_{M+1}$ and whose heights are as close to each other as we like. Their cost is below $b_M$. A chain with fewer than $M$ knots costs at least $b_M$. $\square$
+So one must restrict the data to those that occur and prove that most boxes have such data. It is better to prove (H) for the lattice directly: it is one stationary model at all scales from $w$ to one, and Lemma 1 stops any recursion at the top.
+
+## 9. Weakest points
+
+1. **Lemma 1, items 1 and 4.** Everything rests on exact common knots with a density that does not depend on $\lambda$.
+2. **Lemma 2.** It relies on GP, section 4.1, step 1 (short runs), and extends GL (7), (8) to negative prices by a weight. In (ii) the constants must not depend on $\delta$. This part has not been refereed.
+3. **Lemma 4 and (4.1).** The coupling of the points outside for different numbers inside, and the order: first independence, then the Gaussian path.
+4. **Step 3a(c).** $V^\neg$ does not depend on $z$, and $V$ splits at $p_0$.
