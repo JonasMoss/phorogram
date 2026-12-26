@@ -110,6 +110,15 @@ public import Penalised.FastScanCellScale
 public import Penalised.FastScanMarkMean
 public import Penalised.FastScanMarkBound
 public import Penalised.FastScanCellLimit
+public import Penalised.FastScanOutside
+public import Penalised.FastScanEnvelope
+public import Penalised.FastScanReveal
+public import Penalised.FastScanRamp
+public import Penalised.FastScanMargin
+public import Penalised.FastScanExternal
+public import Penalised.FastScanProxy
+public import Penalised.FastScanTile
+public import Penalised.FastScanSelected
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer
