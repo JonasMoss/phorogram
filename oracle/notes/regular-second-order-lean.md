@@ -41,9 +41,20 @@ which exceeds $\inf M$ for small $c$. So the noise is bounded only for $H\le h\l
 
 **The counterexample.** The bumps are $30t^2(1-t)^2$ at powers of two, $x_j=2^{e_j}$. Then $1/h=1/h^*+\sum_{k\in F}\frac1{2x_k}$ moves exactly the bumps in $F$ by half a bin, since $x_j/(2x_k)$ is an integer for $k<j$. All $2^K$ grids are fixed in advance, nothing has to be restored, and the origin does not move. The bias changes by $O(h^3)$ per bump, by comparing pairs of points, with no aliasing. The noise is bounded below with random signs and Khintchine's inequality.
 
-## Next: the constant
+## In progress: the constant and the ranking, on $[0,1]$
 
-$\Gamma_n/\gamma_n\to1$ under (S), and the pilot rule. This needs KMT, which is [vendored](../../vendor/kmt/README.md), and a lower bound for the maximum of nearly Gaussian quadratic forms. For the latter [Lemma 1 here](regular-ranking.md) needs only moment generating functions, a second moment and Gaussian concentration, so the comparison theorems (Koike, Sudakov-Fernique) are no longer needed.
+Statements in [GoalsUnit](../lean/RegularSecond/GoalsUnit.lean), as definitions, so nothing is claimed there. $[0,1]$ comes first since it has no far tail.
+
+- `HindsightUnit`: $\Gamma_n/\gamma_n\to1$ under (S).
+- `RankingUnit`: every minimizer of a lag criterion has $(\inf M-L)/\gamma_n\to\rho$ in probability. That biased cross-validation is such a rule with $\rho=3/\sqrt{10}$ is already checked (`bcv_rule`, `bcv_share`).
+
+The paper proof is [regular-ranking.md](regular-ranking.md). KMT is [vendored](../../vendor/kmt/README.md). For the maximum of nearly Gaussian quadratic forms Lemma 1 there needs only moment generating functions, a second moment and Gaussian concentration, so the comparison theorems (Koike, Sudakov-Fernique) are not needed.
+
+| Part | Folder | Status |
+|---|---|---|
+| Lemma 1: maxima of linear plus quadratic Gaussian forms | `Maxima` | open |
+| Bias under (S), means of the lag criteria, localization, the ellipse argument, best weights | `Select` | open |
+| Noise: bounds on the menu, Gaussian replacement, covariances | `Noise` | open |
 
 ## Also open
 
