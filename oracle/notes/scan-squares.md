@@ -321,16 +321,34 @@ The nested integral takes the last observation first.
   gives the joint product law of all three residuals and the vector at $j$.
   This gives the induction step. The successive factors $H_j(x)$ cancel.
 
-It remains to integrate the two sides over minimum location and depth
-with the observation times fixed, identify the reconstructed law on
-continuous paths and use it in the selected-cut experiment.
-
 [FastScanJoin](../lean/Penalised/FastScanJoin.lean) constructs a
 measurable continuous path for any fixed endpoints $a,b$, minimum
 $m<\min(a,b)$ and time $0<z<T$. It has those endpoints, is everywhere
 at least $m$ and attains $m$ at $z$. For tests strictly on either side
 of $z$, `weighted_tests` multiplies its product expectation by
 $2H_z(a-m)H_{T-z}(b-m)$ and obtains twice the product of the two
-unnormalised nested integrals above. The result concerns constructed
-paths. Identification with the Wiener law still needs integration
-against the proposed mixing measure.
+unnormalised nested integrals above. The result at this stage is conditional on fixed parameters.
+
+## Integration over the minimum
+
+[ScanMix.reconstructed_density](../lean/Penalised/FastScanMix.lean)
+integrates both over $0<z<T$ and over $m<\min(a,b)$, for every
+ordered finite list of observations in $(0,T)$. The resulting density
+in the terminal point $b$ is exactly the nested product of the free
+Gaussian transitions with the observation tests inserted.
+[ScanGaussian.wiener_integral](../lean/Penalised/FastScanGaussian.lean)
+gives the same integral for Brownian motion started at $a$, with an
+arbitrary nonnegative measurable terminal weight.
+
+* [FastScanBarrier](../lean/Penalised/FastScanBarrier.lean) proves that
+  on each interval, integration in $z$ gives the negative derivative
+  of the killed kernel in $m$. Integration above a barrier gives the
+  killed kernel, and unrestricted integration gives the free one.
+* [FastScanChain](../lean/Penalised/FastScanChain.lean) proves the
+  corresponding identities for chains. The two terms come from the
+  minimum lying on the first interval or on the remaining intervals.
+  Their overlap has zero measure by absolute continuity.
+* [FastScanArm](../lean/Penalised/FastScanArm.lean) changes back to
+  physical coordinates and reverses the nesting of the integrals on
+  the right. The time integral can now be split at each fixed
+  observation, a null set for the time variable.
