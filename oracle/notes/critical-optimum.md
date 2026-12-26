@@ -24,6 +24,12 @@ Here optimality means within $o(1/L)$ of the infimum of **scaled**
 expected loss over deterministic prices. The conjecture concerns
 price differences. It does not give the absolute risk to that precision.
 
+**Lean checkpoint.** [The endpoint theorems](../PENALISED-ENDPOINT-LEAN.md)
+verify the expected weighted short count on each closed slope under
+the empirical one-unit selection rule, including the $11/3$ window.
+The conversion of this count to expected short loss, the long-bin
+risk difference and coarse localisation are still required.
+
 ## How the constants arise
 
 Put $B_L=L+\tfrac53\log L$. For the proposed

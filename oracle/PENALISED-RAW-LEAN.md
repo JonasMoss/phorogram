@@ -73,17 +73,12 @@ above $2\log L$.
   [RawError.errors](lean/Penalised/FastRawError.lean) proves that the
   total additive errors times $hL$ tend to zero.
 
-## What remains
+## From comparison to an explicit limit
 
-To evaluate $P_n(v)$ one needs the limit of $hN_n(u)$, predicted to
-be $\int_J u/r$. For $x=2\log L+O(1)$ that limit and vanishing
-tolerances would give $P_n(v)\sim d e^{-x/2}\int_J v/(3\sqrt{2\pi})$
-when the integral is positive. Combining closed pieces also requires
-accounting for shared endpoints. At a fixed point each type of
-endpoint can occur at most once. Counts still need to be converted
-to expected divergence, including exceptions and flat pieces.
-The long-bin price response and coarse localisation are separate
-parts of [the proposed price theorem](notes/critical-optimum.md).
+[The endpoint theorems](PENALISED-ENDPOINT-LEAN.md) now prove
+$hN_n(u)\to\int_J u/r$ and evaluate $P_n(v)$ on a single closed
+slope. The conversion to actual divergence, junctions, flats,
+long-bin response and price localisation remain separate steps.
 
 Run `lake build Penalised` followed by
 `lake env lean oracle/lean/PenalisedRawAudit.lean` from the project root.

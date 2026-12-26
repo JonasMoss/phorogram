@@ -244,6 +244,17 @@ public import Penalised.FastRawSmooth
 public import Penalised.FastRawSparse
 public import Penalised.FastRawTransfer
 public import Penalised.FastRawWeight
+public import Penalised.FastEndpointCharge
+public import Penalised.FastEndpointCover
+public import Penalised.FastEndpointGrid
+public import Penalised.FastEndpointLimit
+public import Penalised.FastEndpointMean
+public import Penalised.FastEndpointPrice
+public import Penalised.FastEndpointShort
+public import Penalised.FastEndpointSqueeze
+public import Penalised.FastEndpointSum
+public import Penalised.FastEndpointWindow
+public import Penalised.FastMarkedBase
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
 public import Penalised.FastLossTilt

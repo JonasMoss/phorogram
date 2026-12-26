@@ -119,7 +119,7 @@ An axiom check verifies the dependency list of the stated Lean
 theorems. It does not validate hypotheses supplied as arguments.
 The [selected event bounds](../PENALISED-EVENT-LEAN.md) and
 [expected count comparison](../PENALISED-RAW-LEAN.md) transfer the
-scan to the empirical selector on smooth slopes. Open formal tasks
-include the expected interface count limit, conversion to short-bin
-loss, coarse localisation, the Brownian scale derivative and
+scan to the empirical selector on smooth slopes. The [endpoint limits](../PENALISED-ENDPOINT-LEAN.md)
+evaluate both counts on each slope. Open formal tasks include conversion
+to short-bin loss, coarse localisation, the Brownian scale derivative and
 resampling construction, and the empirical pressure approximation.
