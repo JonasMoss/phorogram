@@ -59,6 +59,17 @@ packing. The shift cost $q_L$ tends to one by `EventTile.shift_one`.
 The same theorem applies along subsequences. The parameter $\gamma$
 here is a scan tolerance, unrelated to the loss power.
 
+[EventSharp.uniform](lean/Penalised/FastEventSharp.lean) allows
+the following coefficients at the **actual** local spacing, which
+can vary from tile to tile:
+$$
+ A_\pm=\frac{r}{3\sqrt{2\pi}}\pm 6c_*\eta.
+$$
+The same $D$ works for every eligible tile. The proof uses a
+[finite cover](lean/Penalised/FastEventCoeff.lean) of the compact
+spacing range. In the lower bound, if $N(S)-D/L^6<0$, nonnegativity
+of $M(T)$ suffices.
+
 [EventSum.count and sum_prob](lean/Penalised/FastEventSum.lean)
 show that across any finite family of disjoint open physical tiles
 with a common fit and common tolerance, the sum of the failure
@@ -83,10 +94,29 @@ with this single allowance.
    [EventApply](lean/Penalised/FastEventApply.lean) applies the two
    pooled inequalities with the actual cut, mark and failure events.
 
-The tile bounds concern probabilities. To obtain the expected short
-loss one must still pass to raw counts, control discarded tiles and
-boundary strips, average over grid translations and evaluate the
-within-bin divergence, including tails and flats. The long-bin risk
+## From probabilities to counts
+
+[EventRaw.card_eq](lean/Penalised/FastEventRaw.lean) proves that on a
+successful tile the event indicator equals the actual number of short
+starts or the number of long right endpoints below one in the test
+set. The test set may include the tile endpoints. The result uses
+isolation and spacing of selected bins to rule out multiplicities.
+
+[EventGrid](lean/Penalised/FastEventGrid.lean) packs every complete
+cell, and [EventPhase](lean/Penalised/FastEventPhase.lean) averages
+the translated grid over one physical period $h\tau$. Every fixed
+location is retained with the same fraction
+$$
+ \theta=\lfloor\tau/p\rfloor(p-8m)/\tau\longrightarrow 1.
+$$
+The finite lattice formula includes the tile immediately to the left
+of the zero index. The identity also holds in expectation for a
+random location with an integrable signed weight.
+
+To obtain the expected short loss one must still sum over the
+random fitted partition, control discarded tiles and boundary strips,
+and evaluate the within-bin divergence, including tails and flats.
+The long-bin risk
 response and price localisation in the [optimal price problem](notes/critical-optimum.md)
 remain separate.
 

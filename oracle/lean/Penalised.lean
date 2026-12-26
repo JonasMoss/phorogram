@@ -215,10 +215,15 @@ public import Penalised.FastOuterUniform
 public import Penalised.FastOuterVariation
 public import Penalised.FastEventApply
 public import Penalised.FastEventBounds
+public import Penalised.FastEventCoeff
+public import Penalised.FastEventGrid
 public import Penalised.FastEventJoint
 public import Penalised.FastEventMeas
+public import Penalised.FastEventPhase
 public import Penalised.FastEventPoint
 public import Penalised.FastEventRamp
+public import Penalised.FastEventRaw
+public import Penalised.FastEventSharp
 public import Penalised.FastEventSum
 public import Penalised.FastEventTile
 public import Penalised.FastPriceLocalisation
