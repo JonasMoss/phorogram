@@ -105,5 +105,6 @@ The limit $1$ is approached slowly, as usual for maxima. The wave has fixed ampl
 
 ## Open
 
+- [Conjectures](regular-conjectures.md): one formula for all of $H^1$, and a rule that finds the hindsight choice exactly.
 - The half-line and the line are treated in [regular-second-order-line.md](regular-second-order-line.md), also checked by two AI referees.
 - A human referee, or Lean.
