@@ -62,7 +62,7 @@ The term involving $|s-t|$ is explicit.
    nonnegative exceptional charge. Summing and using $T=b^2$ gives
    the stated price. Both exponential errors contain $e^{-x/2}$.
 
-## Fast-width substitution on paper
+## Fast-width substitution
 
 For $L=\Lambda\to\infty$, $d=(n/L)^{1/3}$, $u=d^{-1}L^{-6}$ and
 $nw/\log n\to\infty$, take $K=\lceil L^4\rceil$, $N=\lceil L\rceil$,
@@ -76,7 +76,7 @@ $$
 R/d\to0\text{ in mean and probability}.
 $$
 
-The [long-bin noise estimate](PENALISED-LONG-LEAN.md) is formalised. The [uniform noise theorem](PENALISED-GROUP-LEAN.md) handles unequal weights and groups across runs. The sequence substitution remains to be formalised.
+The [long-bin noise estimate](PENALISED-LONG-LEAN.md) is formalised. The [uniform noise theorem](PENALISED-GROUP-LEAN.md) handles unequal weights and groups across runs. The [sequence substitution](PENALISED-SCALE-LEAN.md) is verified in Lean.
 
 ~~~sh
 lake build Penalised

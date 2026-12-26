@@ -72,12 +72,11 @@ a random histogram actually realises that configuration.
 
 ## What remains to prove for samples
 
-The positive-density smooth-piece hypotheses and the estimates
-(1)–(3) in the draft still need formal proof. For the upper branch,
-first bound the counts and bias, then supply the single-bin extreme
-bound, the bias estimate and the no-short comparison at the moving price.
-For the lower branch one additionally needs the adjacent-pair bound and
-a matching short-bin construction accurate to $o_P(|p-1|)$. A construction
+The [uniform noise rate](PENALISED-SCALE-LEAN.md) supplies the noise
+inequality of (1), including the adjacent-pair estimate. For the upper
+branch the empirical weight approximation, count and bias estimates
+and no-short comparison at the moving price remain. For the lower
+branch one additionally needs a matching short-bin construction accurate to $o_P(|p-1|)$. A construction
 at every fixed relative error alone does not give this moving-price
 statement. Neither the exact critical window of the sample problem nor
 sparse widths such as $1/n$ are settled by this theorem.

@@ -83,9 +83,7 @@ $$
 +\frac{T(M+J_0)/2+GU+MR}{dL}.
 $$
 Here `noiseCap` is defined in [FastPrice.lean](lean/Penalised/FastPrice.lean).
-This addresses the noise term in `NearFit`. The asymptotic verification of
-the calibration for the proposed sequences, bias and objective comparison
-are separate tasks.
+This addresses the noise term in `NearFit`. The [asymptotic calibration](PENALISED-SCALE-LEAN.md) is now verified. Bias and objective comparison remain separate tasks.
 
 ~~~sh
 lake build Penalised

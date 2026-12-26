@@ -90,7 +90,7 @@ over partitions. Constants can depend on the fixed density and powers.
 
 ### 1. Noise bounds with a general width
 
-See the [Lean proof for single bins](../PENALISED-EXTREME-LEAN.md) for the dyadic cover and the calibrated excess bound over all disjoint real short bins. The asymptotic substitution is on paper. The [Lean proof for touching pairs](../PENALISED-PAIR-LEAN.md) uses integer allocations of the squared radius and a common fine grid for shared knots.
+See the [Lean proof for single bins](../PENALISED-EXTREME-LEAN.md) for the dyadic cover and the calibrated excess bound over all disjoint real short bins. The [asymptotic calibration](../PENALISED-SCALE-LEAN.md) proves the noise inequality in (1) in Lean with $\log\Lambda/\Lambda+\sqrt{\log n/(nw)}$ in the error term. The [Lean proof for touching pairs](../PENALISED-PAIR-LEAN.md) uses integer allocations of the squared radius and a common fine grid for shared knots.
 
 Put $p_I=P(I)$, $Z_I=(N_I-np_I)/\sqrt{np_I}$ and
 $r=\sqrt{\log n/(nw)}$. The uniform Bernstein interval bound in
