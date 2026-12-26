@@ -1,0 +1,97 @@
+# Regular histograms: which selector recovers which oracle?
+
+For the **anchored integer search**, all three domains have an empirical rule with full leading expected gain under the same intrinsic smoothness condition (S). The full-line eight-phase rule also achieves this gain against all positive integer counts and eight phases. No tail moment is required. **Exact recovery** asks a finer question. On the unbounded domains the Lean proof for the plain empirical rule also assumes an integrable derivative or a half-log moment. The separate off-diagonal spline rule drops this extra assumption.
+
+**Lean** links to a formal theorem in real arithmetic. **Paper** identifies an argument outside that formal guarantee. **Conditional** means a selector still has to satisfy the stated input bound. These are pointwise limits for fixed densities. They do not certify floating-point evaluation, kernel truncation, learned rescaling or a finite-sample advantage.
+
+## The benchmarks
+
+Take iid data, a known domain and fixed units. A grid has width $h$ and edges $(j+b)h$. The usual search has $b=0$ and
+$$
+m=1/h\in\mathbb N,\qquad n^{1/3}/\log n\le m\le n^{1/3}\log n .
+$$
+On $[0,1]$, $m$ counts bins. On $[0,\infty)$ and $\mathbb R$ it counts bins per unit length. The integer oracle ranges over **all** positive integers. Continuous widths are allowed on the unbounded domains, with an edge at zero on the half-line. On the full line the origin can be fixed at zero or optimized. The eight-phase search uses $b=p/8$ for $p=0,\ldots,7$ at each menu count.
+
+For a benchmark family $\mathcal G$, empirical histogram $H_G$ and density $f$, put
+$$
+L_G=\|H_G-f\|_2^2,\quad R^*=\inf_{G\in\mathcal G}\mathbb E L_G,\quad
+L_*=\inf_{G\in\mathcal G} L_G,\quad \Gamma_n=R^*-\mathbb E L_*.
+$$
+With $A=\|f'\|_2^2>0$, set $m_0=(nA/6)^{1/3}$, $s_n=\sqrt{m_0}/n$ and $\gamma_n=\|f\|_2s_n\sqrt{\log m_0}\asymp n^{-5/6}\sqrt{\log n}$.
+
+* **Hindsight value** concerns $\Gamma_n$, even if no selector is given.
+* **Full leading expected gain** means $(R^*-\mathbb E L_{\hat G})/\gamma_n\to1$. Expected regret equals $\Gamma_n-(R^*-\mathbb E L_{\hat G})$. Thus full gain implies $o(\gamma_n)$ expected regret when $\Gamma_n/\gamma_n\to1$ for that benchmark.
+* **Share** is the probability limit of $(R^*-L_{\hat G})/\gamma_n$. Passing to expectations requires a separate argument.
+* **Exact recovery** means agreement with the hindsight grid with probability tending to one. The anchored Lean results give unique winners with high probability. The relevant gap scale is $s_n/\sqrt{\log n}$. Regret of $o_p(\gamma_n)$ alone cannot resolve a gap this small. Conversely rare large losses can spoil an expectation despite exact recovery.
+
+## Reading the assumptions
+
+All selector rows assume a density in $H^1(\Omega)$, nonuniform on the unit interval. Use the locally absolutely continuous representative with $f,f'\in L^2(\Omega)$. On the unit interval the uniform density has $A=0$ and a perfect single bin. The search eventually excludes that bin. On the half-line $f(0)>0$ is allowed. Smoothness is measured **inside** the domain, even where Lean stores functions with zero values outside it.
+
+Write $\omega(h)=\sup_{0<t\le h}\|f'(\cdot+t)-f'\|_{L^2(\Omega\cap(\Omega-t))}$.
+
+* **(S)** means $\omega(h)=O(\sqrt h)$. This is intrinsic $B^{3/2}_{2,\infty}$ smoothness, encoded by [UnitDensity](../lean/RegularSecond/GoalsUnit.lean) or [LineH1 and HalfSmooth](../lean/RegularSecond/GoalsLine.lean).
+* **$H^{3/2}$** requires the integral of $|f'(x)-f'(y)|^2/|x-y|^2$ over $\Omega^2$ to be finite as well. It implies (S). A piecewise linear tent density has slope jumps, so its squared translation error is $O(t)$ but the integral diverges logarithmically across a jump. Thus (S) is strictly weaker. It implies $H^\sigma$ for $1\le\sigma<3/2$ by integrating the squared translation bound with weight $t^{-1-2(\sigma-1)}$ for $\sigma>1$.
+* **$T_q$** means $\mathbb E[(\log^+|X|)^q]<\infty$. Any positive absolute moment suffices. **D** below means $f'\in L^1$ **or** $T_{1/2}$. Integrable derivative by itself places no such moment requirement on $X$.
+
+## Selector map
+
+Assume (S). Unless indicated otherwise, compare with the anchored integer oracle. A plain spline is the least-squares fit from the same sample, with knot spacing $c n^{-1/4}$ on the line or half-line, or $\lceil c n^{1/4}\rceil$ cells on the unit interval, with fixed $c>0$. Its score is squared distance from the histogram. For an ensemble the weights are common to all competing grids. Weighted squared distances and squared distance to the weighted pilot give the same ordering after normalization.
+
+| Domain and rule | Exact recovery | Expected gain and regret |
+|---|---|---|
+| $[0,1]$, one spline | Lean [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean) | Paper [stability](../sim/regular/aggregate/stability.md), full gain and $O(n^{-5/6-a})$ regret for some $a>0$ |
+| $[0,1]$, frozen [single-feature selector](../sim/regular/aggregate/regular.py) | Lean [exact_empirical_unit](../lean/RegularSecond/Aggregate/Empirical.lean) | Lean [gain_empirical_unit and second_order_regret](../lean/RegularSecond/Aggregate/Gain.lean), full gain and $o(\gamma_n)$ regret. Paper gives the stronger polynomial bound above |
+| $[0,1]$, [paired features](../sim/regular/aggregate/selector.py) | Paper [fixed projection models](../sim/regular/aggregate/stability.md) | Same polynomial paper bound and full gain |
+| Half-line or line, one spline | Lean [exact_choice_line](../lean/RegularSecond/LineSpline/Main.lean), plain with D, off-diagonal with no extra assumption | Plain singleton follows from [LineGain](../lean/RegularSecond/Aggregate/LineGain.lean), full gain and $o(\gamma_n)$ regret |
+| Half-line or line, [ten empirical splines](../sim/regular/aggregate/unbounded/line.py), anchored | Lean [exact_empirical_line and exact_cross_line](../lean/RegularSecond/Aggregate/Main.lean) with D | Lean [frozen_line_gain and frozen_line_regret](../lean/RegularSecond/Aggregate/FrozenLine.lean), full gain and $o(\gamma_n)$ regret without D |
+| Same anchored selector against continuous widths and, on the line, also free origin | No equality claim with a continuous optimum | Lean [FreeGain](../lean/RegularSecond/Aggregate/FreeGain.lean), full gain without extra assumptions, $o(\gamma_n)$ regret under $T_{1/4}$ |
+| Full line, ten empirical splines, joint count and phase | Draft [paper proof](regular-eight-exact.md) under D for all positive integer counts and eight phases | Lean [Phases.eight_phase_discrete](../lean/RegularSecond/Aggregate/PhaseNoMoment.lean) gives full gain and $o(\gamma_n)$ regret against every positive integer count and eight phases without a tail assumption. Lean [Phases.eight_phase](../lean/RegularSecond/Aggregate/PhaseGain.lean) under $T_{1/4}$ gives full gain and $o(\gamma_n)$ regret against all widths and origins |
+
+See the [finite-phase argument](regular-finite-phase.md), [paired simulations and reproducibility checks](../sim/regular/aggregate/validation/README.md) and [floating-point verification issue](https://github.com/JonasMoss/phorogram/issues/17).
+
+**Which implementation?** The [bounded specification](../lean/RegularSecond/Aggregate/Unit.lean) includes 18 multipliers, deduplicated resolutions, an always-present uniform component and screened centered triangles. The frozen rule has no preliminary agreement check. The pair extension screens a fixed collection of joint spaces. The [unbounded specification](../lean/RegularSecond/Aggregate/FrozenLine.lean) uses ten multipliers, projection CV and a capped empirical kernel-trace penalty. The full-line implementation defaults to eight phases. See the [bounded](../sim/regular/aggregate/README.md) and [unbounded](../sim/regular/aggregate/unbounded/README.md) experiment guides for numerical differences.
+
+**Which diagonal?** Using leave-one-out CV to weight a pilot still uses all observations in its final distance score. The [off-diagonal score](../lean/RegularSecond/GoalsLineExact.lean) removes $i=j$ from the final kernel sum with denominator $n^2$. The theorem named **exact_cross_line** merely drops the pilot-squared constant. It retains the diagonal. The [paper estimate](regular-exact-line.md) for the plain score only needs $\sup_{|m-m_0|\le m_0/2}\|f-f_G\|_1=o(1/\sqrt{\log n})$ over the relevant grids. D implies this.
+
+### Other selectors and conditional results
+
+* A finite collection of exact splines recovers the same unique integer winner simultaneously by a union bound. Any common nonnegative weighting with positive total preserves this on that event. See [Core](../lean/RegularSecond/Aggregate/Core.lean). The [bounded stability argument](../sim/regular/aggregate/stability.md) allows other pilots if their weighted residual has sufficiently small inner products against histogram differences. Arbitrary data-dependent weights on arbitrary pilots are not covered.
+* A general same-sample pilot with derivative error $o_p(n^{-1/6}\sqrt{\log n})$ suffices for the leading comparison in [regular-second-order](regular-second-order.md) and [the line extension, part 5](regular-second-order-line.md). This is a conditional probability result. The separate proof for least-squares splines exploits more structure.
+* In [regular-ranking](regular-ranking.md), biased CV has share $3/\sqrt{10}$ and least-squares CV has share $-(1+3r)^{-1/2}$ with $r=\int f(f')^2/(A\|f\|_2^2)$. The bounded [ranking_unit](../lean/RegularSecond/Noise/Main.lean) theorem concerns the specified fixed-lag scores without an estimated energy term. Its least-squares score is the leading equivalent. The paper treats the three domains, growing lags and expectations under Theorem 7's hypotheses. Any fixed-lag share strictly below one rules out exact recovery when realized hindsight has share one.
+* Fitting a spline **to each histogram** is a separate criterion. [Ranking Theorem 5](regular-ranking.md) gives share one at spacing $\asymp n^{-1/4}$. [Exact Theorem C](regular-exact.md) gives bounded exact recovery at $\asymp n^{-1/4+\alpha}$ for $0<\alpha\le1/200$. Its endpoint $\alpha=0$ remains outside that proof.
+* Optimizing over an increasingly fine continuous mesh gives a distance statement under stronger tails. [Theorem 4](regular-exact-line.md) with (S) and $T_2$ gives $o_p(s_n/\sqrt{\log n})$ regret and vanishing differences in inverse width and circular phase from near-optimal continuous grids.
+
+## Hindsight value and sharpness
+
+**What holds in $H^1$ alone?** The [unit formula](../lean/RegularSecond/Formula/Main.lean) and [line formula](../lean/RegularSecond/LineFormula/Main.lean) describe the normalized gain by a deterministic quantity $\Phi_n$. Count the unit intervals $[j,j+1)$ of inverse widths containing a grid with risk at most $R^*+t\gamma_n$, giving $N_n(t)$. Then
+$$
+\Phi_n=\sup_{t\ge0}\left[\sqrt{\frac43\frac{\log^+N_n(t)}{\log m_0}}-t\right]
+$$
+with zero contribution from an empty level to the logarithm. For the anchored integer families $(R^*-L_*)/\gamma_n-\Phi_n\to0$ in $L^1$ without tail assumptions. For continuous families Lean uses $T_{1/4}$ for this two-sided result. The lower comparison uses no tail assumption. Under (S) the corresponding expected gain ratio tends to one by [hindsight_unit](../lean/RegularSecond/Noise/Main.lean) and [hindsight_line](../lean/RegularSecond/LineFormula/Hindsight.lean). The [paper formula](regular-formula-line.md) also handles more general families with its coverage and measurability conditions.
+
+**Why smoothness matters.** Lean gives densities with the full interval $[0,2/\sqrt3]$ of subsequential limits of $\Gamma_n/\gamma_n$ on [the unit interval](../lean/RegularSecond/Values/Main.lean) and for [continuous widths on the line and half-line](../lean/RegularSecond/LineValues/Main.lean). The latter examples have compact support. The [paper constructions](regular-second-order-line.md) even allow a subsequence tending to zero in each Sobolev class below $3/2$. Thus lowering the Sobolev exponent cannot guarantee the constant one throughout the class. This does not say every density outside (S) fails.
+
+[Theorem E](regular-exact.md) gives a different obstruction on $[0,1]$. For the single plain spline, some densities with derivative modulus $O(h^\beta)$ for any prescribed $0<\beta<1/2$, and even an example with $O(\sqrt h\log(1/h))$, have exact success probability tending to zero and regret divided by $\gamma_n$ tending to infinity in probability along a subsequence. This is a result about that rule. It does not prove an impossibility theorem for all selectors or for every ensemble.
+
+**Which tail exponents are sharp?** These thresholds concern the size of continuous hindsight. Faraway mass can change phase under a tiny width adjustment. A finite integer menu cannot realize all these choices.
+
+| Class | Sharp moment for a class-wide $O(\gamma_n)$ upper bound | Scope |
+|---|---|---|
+| $H^1$ | $T_{1/4}$ | Lean [upper](../lean/RegularSecond/Upper/Threshold.lean) and [sharpness](../lean/RegularSecond/Sharp/Moment.lean) on $\mathbb R$ |
+| $H^{3/2}$ | $T_{1/6}$ | Lean [upper](../lean/RegularSecond/Half/Main.lean) and [sharpness](../lean/RegularSecond/Sharp/Half.lean) on $\mathbb R$ |
+| $H^\sigma$, $\sigma\ge1$ | $T_{1/(4\sigma)}$ | Paper [tail theorems A and B](regular-second-order-tails.md) on the line and half-line |
+
+For each smaller positive exponent there exists a density in the specified class satisfying that weaker moment with $\Gamma_n\ge n^{-5/6+c}$ eventually for some $c>0$. This is class-wide sharpness. The full-line Lean examples vanish on the negative half-line, so the anchored comparisons also transfer to the half-line. The full-line upper theorems alone do not justify zero-extending an arbitrary half-line density with $f(0)>0$ into $H^1(\mathbb R)$.
+
+The paper tail theorem gives the **constant one** at its endpoint under the additional (S), automatic for $\sigma\ge3/2$. With only (S) it yields sufficiency of $T_q$ for every $q>1/6$ by taking $\sigma<3/2$ close enough. This deduction does not settle $q=1/6$ for the entire Besov class. [Proposition 5](regular-exact-line.md) gives another lower bound for $q<1/6$ against continuous hindsight for rules confined to deterministic polynomial-size lists.
+
+**Is D necessary for exact selection?** The cited results do not establish necessity. [Proposition 3](regular-exact-line.md) exhibits a density satisfying (S) and every $T_q$ for $0<q<1/2$ where the diagonal discrepancy of a plain pilot can exceed the gap scale. That obstructs the uniform approximation argument. The proposition does not prove failure of the actual winner. Neither continuous-hindsight tail sharpness nor the off-diagonal theorem settles this question for the plain score.
+
+## Reading the earlier Lean overview
+
+The [earlier guide](regular-second-order-lean.md) groups results by proof project. Read its abbreviated rows with the [line goals](../lean/RegularSecond/GoalsLine.lean) and [exact-choice goals](../lean/RegularSecond/GoalsLineExact.lean).
+
+* The continuous **HindsightLine** and **LimitPointsLine** upper conclusions use $T_{1/4}$. The integer branch has no such condition. The existence part of **LimitPointsLine** names continuous families.
+* **ExactChoiceLine** distinguishes the plain and off-diagonal scores as above. **GapLine** uses fixed tolerances and the listed grid families. It does not quantify over arbitrary moving finite menus.
+* The $H^{3/2}$ threshold theorem at $T_{1/6}$ gives an order bound in Lean. The endpoint constant there is a paper result. The omissions listed under the ranking theorem apply to that theorem's scope. Later [aggregation results](../lean/RegularSecond/Aggregate/README.md) separately prove spline recovery and expected gains.

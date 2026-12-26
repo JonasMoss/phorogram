@@ -1,5 +1,7 @@
 # Lean: second order for regular histograms
 
+The [selector map](regular-results.md) lists the exact hypotheses and benchmarks for each rule. The [aggregation guide](../lean/RegularSecond/Aggregate/README.md) covers the frozen empirical selectors, including the eight-phase search.
+
 Paper proofs: [unit interval](regular-second-order.md) and [line](regular-second-order-line.md). Library: [RegularSecond](../lean/RegularSecond.lean). One set of definitions serves $\mathbb R$, $[0,\infty)$ and $[0,1]$, since a density on a smaller domain is a density on $\mathbb R$ that vanishes elsewhere.
 
 ## Done: the tail thresholds
@@ -16,7 +18,7 @@ All four statements are proved, with no hypothesis left and only the axioms `pro
 The statements are in [Goals](../lean/RegularSecond/Goals.lean) and [GoalsHalf](../lean/RegularSecond/GoalsHalf.lean). That the best loss is measurable is part of each. A human should read those two files and [Basic](../lean/RegularSecond/Basic.lean).
 
 **Not covered.**
-- The constants. They are proved below, also for densities on $[0,\infty)$ with $f(0)>0$.
+- These threshold theorems give orders. The constant under (S) and $T_{1/4}$ is proved below. At $H^{3/2}$ and $T_{1/6}$ the endpoint constant is a [paper result](regular-second-order-tails.md).
 - $H^\sigma$ for other $\sigma$.
 
 Build and check:
@@ -78,10 +80,10 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 | Goal | Content, on $\mathbb R$ (fixed and free origin) and $[0,\infty)$ | Folder | Status |
 |---|---|---|---|
 | `FormulaLine` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ with a log-moment of order $\frac14$. The lower bound and the integer menu need none | [`LineFormula`](../lean/RegularSecond/LineFormula/Main.lean) | **proved**: `formula_line` |
-| `HindsightLine` | under (S) the ratio tends to $1$ | [`LineFormula`](../lean/RegularSecond/LineFormula/Hindsight.lean) | **proved**: `hindsight_line` |
-| `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ and fill it for some densities | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | **proved**: `limit_points_line` |
+| `HindsightLine` | under (S) the ratio tends to $1$, with $T_{1/4}$ for continuous grids and no tail condition for anchored integers | [`LineFormula`](../lean/RegularSecond/LineFormula/Hindsight.lean) | **proved**: `hindsight_line` |
+| `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ under $T_{1/4}$ for continuous grids and without a tail condition for anchored integers. Some densities fill the interval for continuous grids | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | **proved**: `limit_points_line` |
 | `GapLine` | near ties are neighbours, no tail condition | [`LineGap`](../lean/RegularSecond/LineGap/Main.lean) | **proved**: `gap_line` |
-| `ExactChoiceLine` | under (S) the spline rule finds the hindsight choice among integers $1/h$ | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
+| `ExactChoiceLine` | under (S) the spline rule finds hindsight over all positive integers with an edge at zero. The plain score also assumes $f'\in L^1$ or $T_{1/2}$. The off-diagonal score needs neither | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
 
 **Not covered.** From [regular-formula-line.md](regular-formula-line.md): Proposition 2 (no tail condition) and Theorem 4 (menus against all grids). From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Propositions 3 and 5, and Theorem 4 (the rule over all grids).
 
