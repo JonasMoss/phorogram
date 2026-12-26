@@ -1,300 +1,269 @@
-# A density whose count variance has no limit, without knowing $v$
+# One density, two normal limits with different variances
 
-*By an AI agent, 25 December 2026. Not refereed, nothing here is in Lean. No human has checked it.*
+*By an AI agent, 26 December 2026. Nothing here is in Lean, and no human has checked it.*
 
-Notation as in [cantor-lean.md](cantor-lean.md) and [variance-general.md](variance-general.md) = [V]. $m^-\le m^+$ are the least and the greatest number of occupied bins of a best histogram with bins that partition $[0,1]$. $v$ is the constant for densities with $f'\ne0$. $2-\frac\pi2\approx0.4292$ is the constant of flat pieces.
+**Status.** An earlier version had a weaker theorem (a lower bound only, with a tent as the bump). A second agent [refereed it](../reviews/variance-constant-referee.md) and found it correct after two short repairs, which are built in here. *Refereed:* Lemma 2 and steps 2 to 5 of section 4, for the tent. *Proposed by the referee and rederived here, so read twice:* the proof of Theorem 1 for all $\alpha$, the bump of mean zero, and the exact variance in step 6. *New and read by nobody else:* that $f$ can be $C^1$, the normal limit, the common proof of both limits (case $\alpha=0$), and two details in step 6.
 
-**The question** was whether $v\ne2-\frac\pi2$, since the theorem on two limits ([cantor-lean.md](cantor-lean.md), Theorem A) needs it to say that $\operatorname{Var}m/n$ has no limit. **This note goes around the question.** It adds a third local shape, a flat piece with one small bump that is just barely visible. Its constant is strictly larger than $2-\frac\pi2$, and this can be proved with two lines of calculus. Whether $v\ne2-\frac\pi2$ stays open.
+Notation as in [cantor-lean.md](cantor-lean.md) and [variance-general.md](variance-general.md) = [V]. $m^-\le m^+$ are the least and the greatest number of occupied bins of a best histogram with bins that partition $[0,1]$. $v$ is the constant for densities with $f'\ne0$, and $2-\frac\pi2$ the one for flat pieces.
 
-## 1. Statements
+## 1. The theorem
 
-$W$ is a standard Brownian motion on $\mathbb R$ with $W(0)=0$, and $\beta(t)=\sqrt3\,(1-|2t-1|)^+$, a tent on $[0,1]$ with $\int\beta^2=1$ and $\int\beta\le1$. For $\alpha>0$ let
+> **Theorem.** Let $\sigma^2>2-\frac\pi2$ be the number $\operatorname{Var}L_\alpha$ of Theorem 1 below, for any fixed $\alpha>0$. For every $0<\eta<\frac12$ there is a density $f\in C^1[0,1]$ with $|f-1|\le\eta$, $|f'|\le\eta$ and $q:=P\{f'(X)\ne0\}\le\eta$, constant on no interval, such that for both $m=m^\pm$, with second moments,
+>
+> * along some $n_1'<n_2'<\cdots$: $\ (m-\mathbb Em)/\sqrt n\Rightarrow N\bigl(0,\ qv+(1-q)(2-\frac\pi2)\bigr)$,
+> * along some $n_1<n_2<\cdots$: $\ (m-\mathbb Em)/\sqrt n\Rightarrow N\bigl(0,\ qv+(1-q)\,\sigma^2\bigr)$.
+
+**So $\operatorname{Var}m/n$ has no limit.** The two variances differ by $(1-q)(\sigma^2-2+\frac\pi2)$, and $v$ cancels. Theorem A of [cantor-lean.md](cantor-lean.md) needs $v\ne2-\frac\pi2$ for this. That inequality stays open. By simulation $\sigma^2\approx0.53$ for $\alpha=1$ (largest near $\alpha=1.25$, $0.54$), against $0.429$. The price is that $f$ is not monotone.
+
+**The idea.** Put one narrow bump of mean zero into the middle of a flat piece, just barely visible for this $n$. The oracle either ignores it or puts a knot next to it. In the second case the curve is tied to the data there and meets them more often. This happens mostly when the count is already large, so the variance grows.
+
+**Definition of $L_\alpha$.** Let $\beta(t)=\frac4{\sqrt5}\sin^3(2\pi t)$ on $[0,1]$ and $0$ elsewhere. So $\beta\in C^1$, $\int\beta=0$, $\int\beta^2=1$, $\int|\beta|\le1$. For a path $W$ on $\mathbb R$ let
 $$
-Q_\alpha=\inf_{x_0<\dots<x_r}\Bigl\{\sum_{i=1}^r\Bigl[\frac{(W(x_i)-W(x_{i-1}))^2}{x_i-x_{i-1}}+\alpha^2\int_{x_{i-1}}^{x_i}(\beta-\bar\beta_i)^2\Bigr]+\alpha^2\int_{\mathbb R\setminus[x_0,x_r]}\beta^2\Bigr\},\tag{1}
+Q_\alpha(W)=\inf_{x_0<\dots<x_r,\ r\ge0}\Bigl\{\sum_{i=1}^r\Bigl[\frac{(W(x_i)-W(x_{i-1}))^2}{x_i-x_{i-1}}+\alpha^2\int_{x_{i-1}}^{x_i}(\beta-\bar\beta_i)^2\Bigr]+\alpha^2\int_{\mathbb R\setminus[x_0,x_r]}\beta^2\Bigr\},\tag{1}
 $$
-over finite lists of knots, $r\ge0$. $\bar\beta_i$ is the mean of $\beta$ over $[x_{i-1},x_i]$. This is the least cost near the bump. $r=0$ and $x_0=0$ give $Q_\alpha\le\alpha^2$. Put $\tau=\alpha^2-Q_\alpha\ge0$.
+with $\bar\beta_i$ the mean over $[x_{i-1},x_i]$. This is the least cost near the bump if there is a knot near it. $r=0$, $x_0=0$ gives $Q_\alpha\le\alpha^2$. Let $W$ be a Brownian motion on $\mathbb R$, $\tau=\alpha^2-Q_\alpha(W)\in[0,\alpha^2]$, and $B$ a standard Brownian bridge on $[0,1]$ that is independent of $\tau$.
 
-Let $B$ be a standard Brownian bridge on $[0,1]$, independent of $\tau$. $L_\alpha$ is defined as follows.
+* If $4B(\frac12)^2<\tau$ (*pinned*), $L_\alpha$ is the local time at $0$ of $B-w$, with $w$ the broken line through $(0,0)$, $(\frac12,B(\frac12))$, $(1,0)$.
+* Otherwise $L_\alpha$ is the local time of $B$ at $0$. For $\alpha=0$ this is always so, and $L_0$ is a Rayleigh variable, $\Pr(L_0>x)=e^{-x^2/2}$.
 
-* If $4B(\frac12)^2<\tau$ (*pinned*), $L_\alpha$ is the local time at zero of $B-w$, where $w$ is the broken line through $(0,0)$, $(\frac12,B(\frac12))$, $(1,0)$.
-* Otherwise $L_\alpha$ is the local time of $B$ at zero.
-
-> **Theorem 1.** $\operatorname{Var}L_\alpha>2-\frac\pi2$ for $0<\alpha\le0.16$.
-
-By simulation of (1) this holds for all $\alpha$ tried, with the maximum $0.537$ near $\alpha=1$ (section 7).
-
-> **Theorem 2.** There is an absolute $\eta_0>0$ with this property. For $0<\eta\le\eta_0$ there is a density $f$ on $[0,1]$, Lipschitz (so in $H^1[0,1]$), with $|f-1|\le\eta$, $|f'|\le\eta$ almost everywhere, constant on no interval, such that for $m=m^+$ and for $m=m^-$
-> $$\liminf_{n\to\infty}\frac{\operatorname{Var}m}n<\limsup_{n\to\infty}\frac{\operatorname{Var}m}n .$$
-
-Along one sequence the ratio tends to $qv+(1-q)(2-\frac\pi2)$ with $q=P\{f'(X)\ne0\}\le\eta$, as in [cantor-lean.md](cantor-lean.md). Along another one its lower limit is at least $(1-\eta)(2-\frac\pi2+c_0)$, with an absolute $c_0>0$.
-
-**What is used about $v$:** only $v<\infty$. **What is used from other notes:** for Theorem 1 nothing. For Theorem 2 the normal limit and the gap law for fixed densities with flat pieces, a fact on full best histograms (`full_count`), all three in Lean, and from the paper [V] the envelope (Lemma 1), the forced knots (Lemmas 5 to 7) and the count along a given curve (section 7, items 1 to 5).
-
-**Prices paid.** $f$ is not monotone, and it is Lipschitz but not $C^1$. A smooth version should work in the same way, but I did not write it.
+> **Theorem 1.** $\operatorname{Var}L_\alpha>2-\frac\pi2=\operatorname{Var}L_0$ for every $\alpha>0$.
 
 ## 2. Proof of Theorem 1
 
-**$\tau>0$ almost surely.** $T\mapsto W(1+T)-W(-T)$ is recurrent, so there is $T>0$ at which it is $0$. The chain $x_0=-T$, $x_1=1+T$ costs $\alpha^2\bigl(1-\frac{(\int\beta)^2}{1+2T}\bigr)<\alpha^2$.
+**$\Pr(\tau>0)>0$.** With the knots $0,\frac12$ the cost in (1) is $2W(\frac12)^2+\alpha^2(1-2\beta_0^2)$, $\beta_0=\int_0^{1/2}\beta>0$. This is less than $\alpha^2$ if $|W(\frac12)|<\alpha\beta_0$.
 
-**The conditional law.** Given $B(\frac12)=\pm x$ the two halves are independent. The local time at zero of a bridge from $0$ to $\pm x$ in time $t_0$ exceeds $l$ with probability $\exp\bigl(-\frac{(l+x)^2-x^2}{2t_0}\bigr)$. For $t_0=\frac12$ this is $e^{-l^2-2lx}$. In the pinned case $B-w$ is a bridge from $0$ to $0$ on each half, and the probability is $e^{-l^2}$. Let
+**$\tau$ may be a constant,** since $\operatorname{Var}L_\alpha\ge\mathbb E\operatorname{Var}(L_\alpha\mid\tau)$. For $\tau=0$ the variance is $2-\frac\pi2$. Let $\tau>0$ and $a=\frac12\sqrt\tau$. Given $x=|B(\frac12)|$ the two halves are independent. The local time at $0$ of a bridge from $0$ to $\pm x$ in time $t_0$ exceeds $l$ with probability $\exp(-\frac{(l+x)^2-x^2}{2t_0})$. For $t_0=\frac12$ this is $e^{-l^2-2lx}$, and mean and second moment are
 $$
-\mu(x)=\int_0^\infty e^{-l^2-2lx}dl,\qquad s(x)=2\int_0^\infty l\,e^{-l^2-2lx}dl .
+\mu(x)=\int_0^\infty e^{-l^2-2lx}dl,\quad s(x)=2\int_0^\infty le^{-l^2-2lx}dl,\qquad \mu'=-s,\quad s'=-4I,\quad I(x)=\int_0^\infty l^2e^{-l^2-2lx}dl .
 $$
-So, given $x=|B(\frac12)|$ and $\tau$, $L_\alpha$ is a sum of two independent variables with mean $\mu(y)$ and second moment $s(y)$, where $y=0$ if $2x<\sqrt\tau$, and $y=x$ otherwise.
-
-**The change of the variance.** Without a bump $L_0$ is the local time of the bridge, a Rayleigh variable, with mean $m_0=\sqrt{\pi/2}$ and second moment $2$. Let $E=\{2x<\sqrt\tau\}$ and
+If $x<a$ the path is pinned, and both halves have the law for $x=0$. Let $p$ be the density of $x$, $m_0=\mathbb EL_0=\sqrt{\pi/2}$, $\Delta(x)=\mu(0)-\mu(x)$ and $\varphi=2s+2\mu^2-4m_0\mu$, the conditional mean of $L_0^2-2m_0L_0$. Then
 $$
-A=\mathbb EL_\alpha-m_0=\mathbb E\bigl[2(\mu(0)-\mu(x));E\bigr],\qquad \varphi=2s+2\mu^2-4m_0\mu .
+D(a):=\operatorname{Var}L-\operatorname{Var}L_0=\int_0^a(\varphi(0)-\varphi)\,p\,dx-A(a)^2,\qquad A(a)=2\int_0^a\Delta\,p\,dx,
 $$
-Then $\operatorname{Var}L_\alpha=\mathbb EL_\alpha^2-(m_0+A)^2$, and $\varphi(x)$ is the conditional mean of $L_0^2-2m_0L_0$, so
 $$
-\operatorname{Var}L_\alpha-\Bigl(2-\frac\pi2\Bigr)=\mathbb E\bigl[\varphi(0)-\varphi(x);E\bigr]-A^2 .\tag{2}
+D'(a)=2\,p(a)\,\Delta(a)\,k(a),\qquad k(a)=\frac{s(0)-s(a)}{\mu(0)-\mu(a)}+\mu(0)+\mu(a)-2m_0-2A(a).
 $$
 
-**Two bounds.** $\mu'=-s$ and $0<s\le1$, so $\mu(0)-\mu(x)\le x$. Next $s'=-4I$ with $I(x)=\int_0^\infty l^2e^{-l^2-2lx}dl\ge\frac{\sqrt\pi}4-2x\int_0^\infty l^3e^{-l^2}dl=\frac{\sqrt\pi}4-x$. So
-$$
--\varphi'=8I-4s(m_0-\mu)\ \ge\ 2\sqrt\pi-8x-4\Bigl(m_0-\frac{\sqrt\pi}2+x\Bigr)=\sqrt\pi\,(4-2\sqrt2)-12x\ >\ 2.07-12x .
-$$
-For $0\le x\le0.08$ this is larger than $1$, so $\varphi(0)-\varphi(x)\ge x$.
+* *$k$ is strictly decreasing.* This is clear for $\mu-2A$. The quotient is $\int_0^a4I\big/\int_0^as$, so it decreases if $I/s$ does. $2I/s$ is the mean of $l$ under the density proportional to $l\,e^{-l^2-2lx}$, and its derivative in $x$ is $-2$ times the variance of $l$.
+* *$D(0)=D(\infty)=0$.* If the path is always pinned, $L$ is a sum of two independent local times of bridges of length $\frac12$, with variance $2\cdot\frac12(2-\frac\pi2)$.
 
-**End.** Let $\alpha\le0.16$. On $E$ we have $x<\frac12\sqrt\tau\le\frac\alpha2\le0.08$. Let $e=\mathbb E[x;E]$. Then $e>0$, because $\tau>0$, and $e\le0.08$. By (2) and $A\le2e$
-$$
-\operatorname{Var}L_\alpha-\Bigl(2-\frac\pi2\Bigr)\ \ge\ e-4e^2\ \ge\ 0.68\,e\ >\ 0 .\qquad\blacksquare
-$$
-
-*Why the sign is clear.* To first order pinning adds $2x$ to the local time. It happens where $B(\frac12)$ is close to $0$, and there the local time is already larger than its mean ($\sqrt\pi$ against $\sqrt{\pi/2}$). So the variance grows by about $4x(\sqrt\pi-\sqrt{\pi/2})$ in the mean over $E$, and the correction is quadratic.
+So $D'$ changes its sign once, from $+$ to $-$, and $D>0$ on $(0,\infty)$. $\blacksquare$
 
 ## 3. Free contacts
 
-$n$ is fixed. $F_n$ is the empirical distribution function and $A$ the integral of a best histogram $H$. A *contact* is a point inside an occupied bin with $A=F_n$. The bins use every contact as a knot in $m^+$ for a flat density. The next lemma says that a very small tilt makes this necessary.
+$n$ is fixed, $F_n$ is the empirical distribution function and $A$ the integral of a best histogram $H$. A *contact* is a point inside an occupied bin with $A=F_n$.
 
-Let $g$ be a continuous piecewise linear density on $[0,1]$ with $\frac12\le g\le2$, linear with slope $\ne0$ on some intervals (*slopes*) and constant on the others (*flats*, taken maximal). $b_g$ is the number of its breakpoints. **The class $\mathcal T(g,\rho)$** consists of all densities $f=g+r$ with $r$ continuous, of variation at most $\rho$, $|r|\le\rho$, such that
+**Shapes.** $g$ is a *shape* if it is a density on $[0,1]$ with values in $[\frac14,\frac74]$, $C^1$ and piecewise analytic (finitely many pieces, analytic up to their ends). So $[0,1]$ is a finite union of intervals of two kinds, *flats*, on which $g$ is constant, and *slopes*, on which it is strictly monotone. Take them maximal, and let $b_g$ be the number of points between two of them. $g'$ has finitely many zeros on the slopes, and at a distance $t$ from such a zero $|g'|\asymp t^\nu$ with an integer $\nu$.
 
-* $r$ is constant on each slope,
-* on each flat $S$ of $g$ there are $\kappa$ and $0<\delta\le\rho$ with $r(x)=\kappa+\delta\,(x+e(x))$, $|e|\le\rho$.
-
-So $f$ is a tiny tilt on each flat, up to errors that are small against the tilt. The errors may be steps or bumps.
-
-> **Lemma 3.** Let $f\in\mathcal T(g,\rho)$ with $\rho<\frac1{100n^2}$. A best histogram for $f$ has at most $4b_g$ contacts that lie strictly between observations, and none in a bin that lies in one flat or in one slope.
-
-*Proof.* $\int(H-f)^2\le\int(1-f)^2$, so $\int H^2\le16$. For a bin of length $h$ with $k\ge1$ observations $\frac{k^2}{n^2h}\le16$. So $h\ge\frac1{16n^2}$, and the height is at most $\frac4{\sqrt h}\le16n$. Two contacts in the same bin that lie in different gaps between observations have distance at least $\frac1n/(16n)=\frac1{16n^2}$, and one gap has only one contact with a given bin.
-
-Let $x$ be such a contact in the bin $(p,q)$. A knot at $x+z$ with the count $F_n(x)$ changes the loss by $2Hz\,(\bar f_{(p,x)}-\bar f_{(x,q)})+O(z^2)$, and $z$ may have both signs. So
+**The class $\mathcal T(g,\rho)$**: all densities $f=g+r$ with $r$ continuous, $|r|\le\rho$, of variation at most $\rho$, such that $r$ is constant on each slope, and on each flat
 $$
-\bar f_{(p,x)}=\bar f_{(x,q)}=\bar f_{(p,q)} .\tag{3}
+r(x)=\kappa+\delta\,(x+e(x)),\qquad0<\delta\le\rho,\quad|e|\le\rho .
 $$
-*A bin in one flat.* The means of the function $x$ over $(p,x)$ and $(x,q)$ differ by $\frac{q-p}2$, and those of $e$ by at most $2\rho$. So (3) gives $q-p\le4\rho<\frac1{16n^2}$, a contradiction. *A bin in one slope:* $f$ is strictly monotone there, against (3).
-*Three contacts $x_1<x_2<x_3$ of one bin in the same flat.* By (3) $\int_p^{x_i}(f-\bar f_{(p,q)})=0$, so $f$ has the same mean over $(x_1,x_2)$ and $(x_2,x_3)$. As before $x_3-x_1\le4\rho$, a contradiction. The same holds in a slope. So a bin has at most two contacts on each linear piece. The bins that meet more than one piece meet at most $2b_g$ pieces in all, each counted once for each bin. $\square$
+So $f$ is a tiny tilt on each flat, up to errors that are small against the tilt. The errors may be steps and bumps.
 
-*Contacts exactly at an observation.* For fixed $n$ there is an event $\mathrm{Bad}_n(\rho)$, that there are a line and three observations $X_i$ such that for each of them the line passes at height within $4\rho$ of $(X_i,\frac{i-1}n)$ or $(X_i,\frac in)$. Its probability tends to $0$ as $\rho\to0$, uniformly over densities below $3$: three such points with different $X_i$ are on one line with probability $0$.
-Outside of it, a best histogram for $f\in\mathcal T(g,\rho)$ has at most two such contacts in all its bins that lie in one flat $S$. Namely, let $H_1$ be the mean of $H$ between the first and the last knot in $S$. The chord is not better than $H$, so $\int(H-H_1)^2\le2\int(H-H_1)(f-\kappa')$ over this stretch for each constant $\kappa'$, and $\int|H-H_1|\le2\sup_S|r-\kappa|\le4\rho$. So $A$ is within $4\rho$ of one line. A bin that meets several pieces has at most two such contacts, for the same reason.
+> **Lemma 2.** Let $f\in\mathcal T(g,\rho)$, $\rho<\frac1{100n^2}$. A best histogram for $f$ has at most $4b_g$ contacts strictly between observations, and none in a bin that lies in one flat or in one slope.
 
-> **Corollary 4.** Call the observation $X_i$ a *crossing* if $F_n(X_i-)\le A(X_i)\le F_n(X_i)$. If $\rho<\frac1{100n^2}$, then outside $\mathrm{Bad}_n(\rho)$ the number of bins with first observation in $I$ and the number of crossings in $I$ differ by at most $C(b_g)$, for each interval $I$ in a flat of $g$, and for all best histograms for all $f\in\mathcal T(g,\rho)$.
-
-*Proof.* In an occupied bin $F_n-A$ is $0$ at both ends, falls between observations and jumps up at observations. So the number of crossings is one more than the number of contacts. $\square$
-
-## 4. Two limits for one shape
-
-Let $h$ be as $g$ in section 3, with flats $S_1,\dots,S_J$, $p_k=P(S_k)$, $p=\sum p_k$ and $q=1-p$.
-
-> **Proposition 5 (no bumps).** There are $\rho(n)>0$ such that $\frac1n\operatorname{Var}m\to qv+p(2-\frac\pi2)$ for $m=m^\pm$, uniformly over $f\in\mathcal T(h,\rho(n))$.
-
-*Proof.* This is the lemma `staircase` of [cantor-lean.md](cantor-lean.md), without the claim on normality and with $\mathcal T$ in place of "strictly increasing".
-
-1. Fix $n$ and a sample. If $f\in\mathcal T(h,\rho)$ and $\rho$ is small, each list of contents that is best for $f$ is best for $h$ (`stable`). So $m^-(h)\le m^\pm(f)\le m^+(h)$.
-2. Let $f_j\in\mathcal T(h,\rho_j)$, $\rho_j\to0$, with best histograms with the same contents. A subsequence has a limit $P$, best for $h$ with these contents. A contact of $P$ strictly between observations is transversal, so it is a limit of such contacts for $f_j$, inside of the same bin. By Lemma 3 $P$ has at most $4b_h$ of them. Add them all as knots. This does not change $H$, so the result is best for $h$, and it is full.
-3. By `full_count` a full best histogram for $h$ has at least $m^+(h)-\epsilon\sqrt n$ bins, except with probability $\epsilon$, for $n\ge n(\epsilon)$. So, for $\rho$ small enough, depending on the sample, $m^\pm(f)\ge m^+(h)-\epsilon\sqrt n-4b_h$.
-4. For fixed $n$ one $\rho(n)$ serves all samples outside an event of probability $n^{-4}$, where the counts are at most $n$. The laws of the samples from $f$ and $h$ differ by at most $n\rho(n)\le n^{-4}$. $(m^+(h)-m^-(h))^2/n$ is uniformly integrable (gap law, `gap_ui`), which takes care of the event of probability $\epsilon$. So $m^\pm(f)-m^+(h)=o(\sqrt n)$ in $L^2$. For $m^+(h)$ the variance is [V, Theorem 1], in Lean `hasNormalLimit`. $\square$
-
-**Bumps.** Fix $\alpha\in(0,0.16]$. For $0<\varepsilon<\frac1{100}$ and a flat $S=[a,a+\ell]$ of $h$ with probability $p_S$ let
+*Proof.* $\int(H-f)^2\le\int(1-f)^2$, so $\int H^2\le16$. So a bin of length $h$ with $k\ge1$ observations has $\frac{k^2}{n^2h}\le16$. Hence $h\ge\frac1{16n^2}$, and the height is at most $\frac4{\sqrt h}\le16n$. Two such contacts of one bin lie in different gaps between observations, so their distance is at least $\frac1{16n^2}$.
+A knot at $x+z$ with the count $F_n(x)$, near a contact $x$ in the bin $(p,q)$, changes the loss by $2Hz(\bar f_{(p,x)}-\bar f_{(x,q)})+O(z^2)$, for both signs of $z$. So
 $$
-G_S(x)=\frac{\sqrt{p_S}}\ell\cdot\frac\alpha{\sqrt\varepsilon}\,\beta\Bigl(\frac{(x-a)/\ell-\frac12}\varepsilon\Bigr),\qquad G=\sum_kG_{S_k},\qquad g_n=h+n^{-1/2}\Bigl(G-\int G\Bigr).
+\bar f_{(p,x)}=\bar f_{(x,q)}=\bar f_{(p,q)} .\tag{2}
 $$
-For large $n$ this is again a density as in section 3. Its flats are the two parts of each $S_k$ on both sides of the bump.
 
-> **Proposition 6 (bumps).** Let $c_0=\frac12\bigl(\operatorname{Var}L_\alpha-2+\frac\pi2\bigr)>0$. There is $\varepsilon_0>0$, which depends on $\alpha$ only, such that for each $h$ and each $\varepsilon\le\varepsilon_0$ there are $\rho(n)>0$ with
-> $$\liminf_{n\to\infty}\ \inf_{f\in\mathcal T(g_n,\rho(n))}\frac{\operatorname{Var}m^\pm(f)}n\ \ge\ p\,\Bigl(2-\frac\pi2+c_0\Bigr).$$
+* *A bin in one flat.* The means of the function $x$ over the two parts differ by $\frac{q-p}2$, those of $e$ by at most $2\rho$. So $q-p\le4\rho<\frac1{16n^2}$, a contradiction. *A bin in one slope:* $f$ is strictly monotone there, against (2).
+* *Three contacts $x_1<x_2<x_3$ of one bin in one flat or slope.* By (2) $f$ has the mean $\bar f_{(p,q)}$ over $(x_1,x_2)$ and over $(x_2,x_3)$. This is a contradiction as before.
 
-## 5. Proof of Proposition 6
+At most $b_g$ bins meet more than one flat or slope. Together they meet at most $2b_g$, with at most two contacts in each. $\square$
 
-Let $\rho(n)\le n^{-3}$ be so small that $\Pr(\mathrm{Bad}_n(\rho(n)))\to0$. Take any $f=f_n\in\mathcal T(g_n,\rho(n))$. On the slopes of $h$ it differs from $h$ by constants of size $O(n^{-1/2})$. On a flat $S$ of $h$ it is a constant plus $n^{-1/2}G+r_n$ with $\sup|r_n|=o(n^{-1/2})$. $m$ is $m^+$ or $m^-$, with the tie rule of [V], which respects factorization at common knots. $W_n=n(F_n-F)$, where $F$ is the distribution function of $f$. $C$ may depend on $h$, $\varepsilon$, $\alpha$.
+*Contacts at an observation.* Let $\mathrm{Bad}_n(\rho)$ be the event that there are a line and three observations $X_i$ with the line at height within $4\rho$ of $(X_i,\frac{i-1}n)$ or $(X_i,\frac in)$ for each of them. For fixed $n$ its probability tends to $0$ as $\rho\to0$, uniformly over densities below $3$, since three such points are on one line with probability $0$.
+Outside of it a best histogram has at most two such contacts in all its bins that lie in one flat. Namely, let $H_1$ be the mean of $H$ between the first and the last knot in this flat. $H$ is not worse than the chord, so $\int(H-H_1)^2\le2\int(H-H_1)(r-\kappa)$ there, and $\int|H-H_1|\le2\sup|r-\kappa|\le4\rho$. So $A$ is within $4\rho$ of one line. Any other bin has at most two, too.
+
+> **Corollary 3.** $X_i$ is a *crossing* if $F_n(X_i-)\le A(X_i)\le F_n(X_i)$. Let $\rho<\frac1{100n^2}$. Outside $\mathrm{Bad}_n(\rho)$, for each interval in a flat of $g$, for each $f\in\mathcal T(g,\rho)$ and each best histogram for $f$, the number of crossings and the number of bins with first observation in the interval differ by at most $C(b_g)$.
+
+*Proof.* In an occupied bin $F_n-A$ is $0$ at both ends, falls between observations and jumps up at them. So there is one more crossing than there are contacts. $\square$
+
+## 4. One shape
+
+Let $h$ be a shape with values in $[\frac12,\frac32]$ and with flats $S_k$ of probability $p_k$, $p=\sum p_k$, $q=1-p$. Let $\alpha\ge0$ and $0<\varepsilon<\frac1{100}$. Put a bump into the middle of each flat $S=[a,a+\ell]$, with $p_S=P(S)$:
+$$
+g_n=h+n^{-1/2}\sum_kG_{S_k},\qquad G_S(x)=\frac{\sqrt{p_S}}\ell\cdot\frac\alpha{\sqrt\varepsilon}\,\beta\Bigl(\frac{(x-a)/\ell-\frac12}\varepsilon\Bigr).
+$$
+Then $g_n$ is a shape for large $n$, $g_n=h$ on the slopes of $h$, and both have the same $P(S_k)$, because $\int\beta=0$. For $\alpha=0$ there is no bump and $\varepsilon$ plays no part. Let $\Lambda_h$ be the law of
+$$
+N(0,qv)+\sum_k\sqrt{p_k}\,\bigl(L^{(k)}-\mathbb EL_\alpha\bigr),\qquad L^{(k)}\text{ independent copies of }L_\alpha .
+$$
+$d_2$ is the Wasserstein distance of order 2, so $d_2\to0$ means convergence in law and of the second moments.
+
+> **Proposition 4.** For each $\varepsilon$ there are $\rho(n)>0$ such that for $m=m^\pm$
+> $$\lim_{\varepsilon\to0}\ \limsup_{n\to\infty}\ \sup_{f\in\mathcal T(g_n,\rho(n))}d_2\Bigl(\operatorname{Law}\frac{m-\mathbb Em}{\sqrt n},\ \Lambda_h\Bigr)=0 .$$
+
+In the proof $f=f_n\in\mathcal T(g_n,\rho(n))$ is arbitrary, $\rho(n)\le n^{-5}$, and $\rho(n)$ is as small as the text asks, for each $n$. $F$ is the distribution function of $f$, and $W_n=n(F_n-F)$. $C$ may depend on $h,\alpha,\varepsilon$.
 
 ### Step 1: conditioning on the slopes
 
-Let $\mathcal G$ be generated by the data outside $\bigcup S_k$ and by the numbers $N(S_k)$. Given $\mathcal G$ the samples in the $S_k$ are independent, and each is an independent sample from $f$ restricted to $S_k$.
+Let $\mathcal G$ be generated by the data outside $\bigcup S_k$ and the numbers $N(S_k)$. Given $\mathcal G$ the samples in the $S_k$ are independent, and each is a sample from $f$ restricted to $S_k$.
 
-On a slope next to $S_k$ the blocks of [V, section 4] have a length of order $n^{-1/3}$. By [V, Lemma 7] (fixed $n$, with the factor $\sqrt n$) one of the first $\log^3n$ inner blocks is decoupling, except with probability $C\sqrt n\,e^{-c(\log n)^{3/2}}$. This event is $\mathcal G$-measurable. By [V, Lemmas 5 and 6] all best histograms then have the same knot there, off an event of probability $Cn^{-9}$. (These lemmas use $f$ on this slope only, and there it is linear.)
-So each $S_k$ has a knot $l_k$ on its left and $r_k$ on its right, at distance at most $n^{-1/3}\log^4n$, or an end of $[0,1]$. They are functions of $\mathcal G$, and they are knots of all best histograms, off an event of probability $O(n^{-9})$. There $m\le n$, so this event does not matter.
+*Knots next to a flat.* Take the slope on the left of $S=S_k$, with $|h'|\asymp t^\nu$ at distance $t$ from $S$. The interval $\{t_n\le t\le2t_n\}$ is $M\asymp(n\,t_n^{2\nu+3})^{1/3}$ local units of [V] long. Choose $t_n$ with $M\asymp\log^5n$, so $t_n\le\lambda_n:=n^{-1/(2\nu+3)}\log^{15}n$, and cut the interval into finitely many parts on which $f$ and $|f'|$ vary by at most a factor 2. One of them has more than $\log^3n$ inner blocks.
+By [V, Lemma 7] one of them is decoupling, off an event of probability $C\sqrt n\,e^{-c(\log n)^{3/2}}$. This is an event in $\mathcal G$. By [V, Lemmas 5 and 6] all best histograms then have the same knot $l_k$ there, off an event of probability $Cn^{-9}$. These lemmas hold for each $n$ and each density, with absolute constants, and assume nothing outside of the interval, where $f$ is $h$ plus a constant. In the same way there is a knot $r_k$ on the right. If $S$ begins or ends at an end of $[0,1]$, this is the knot. If there is no decoupling block, let $l_k$ or $r_k$ be the end of $S_k$. So $l_k,r_k$ are always defined and are functions of $\mathcal G$.
 
-Let $M_k$ be the number of bins with first observation in $S_k$, computed from the problem on $[l_k,r_k]$ with knots at both ends. Given $\mathcal G$ it is a function of the sample in $S_k$. So the $M_k$ are independent given $\mathcal G$. By factorization
+Let $M_k$ be the number of **all** bins in $[l_k,r_k]$, for the problem on this interval with knots at both ends (the greatest number for $m^+$, the least for $m^-$), and $\Gamma$ the same for the intervals between them. $\Gamma$ is a function of $\mathcal G$. Given $\mathcal G$ the $M_k$ are independent, and $M_k$ is a function of the sample in $S_k$. Off an event of probability $O(n^{-9})$ (not in $\mathcal G$, and with an $L^2$ error of $O(n\cdot n^{-4.5})$, since all counts are at most $n$),
 $$
-m=\sum_kM_k+(\text{a function of }\mathcal G)+(\text{bins with first observation in }[l_k,r_k]\setminus S_k).
-$$
-The last number is $O(n^{1/3}\log^Cn)=o(\sqrt n)$ in $L^2$ by the envelope [V, (4)]. Hence
-$$
-\operatorname{Var}m\ \ge\ \mathbb E\operatorname{Var}(m\mid\mathcal G)\ \ge\ \Bigl(\Bigl(\sum_k\mathbb E\operatorname{Var}(M_k\mid\mathcal G)\Bigr)^{1/2}-o(\sqrt n)\Bigr)^2 .\tag{4}
-$$
-So it is enough to show, for one flat $S=S_k$ and $M=M_k$,
-$$
-\liminf_n\frac1{np_S}\,\mathbb E\operatorname{Var}(M\mid\mathcal G)\ \ge\ 2-\frac\pi2+c_0 .\tag{5}
+m=\Gamma+\sum_kM_k .\tag{3}
 $$
 
-### Step 2: the cost on $S$
+*Envelope.* **$M_k/\sqrt{np_k}$ is bounded in $L^3$ by a constant that depends on $\alpha$ only, for $n\ge n(h,\alpha,\varepsilon)$.** This is [V, Lemma 1]. It asks that the variation of $f$ on a piece $J$ is at most $\sqrt{P(J)/n}/|J|$. Here "variation at most $\rho$" in $\mathcal T$ is used. Pieces of length $\vartheta\varepsilon\ell$ in the bump satisfy this for a small $\vartheta(\alpha)$, and so do the two parts of $S$ next to it. Outside of $S$ use one piece of length $n^{-1/(2\nu+3)}$ and dyadic ones. They hold $O(n^{(\nu+1)/(2\nu+3)}\log^Cn)=o(\sqrt n)$ bins in $L^3$.
 
-Write $x=a+\ell t$. On $S$ let $\lambda$ be the line between the values of $W_n$ at the two ends, and $y(t)=(W_n-\lambda)/\sqrt{np_S}$. Given $\mathcal G$, $y$ is up to $O(n^{-1/2})$ the normalized empirical process of $N(S)$ independent observations with a law that tends to the uniform one, with its ends tied to $0$. So **given $\mathcal G$, $y$ converges in law to a Brownian bridge $B$**, uniformly in the values of $\mathcal G$ with $N(S)\ge\frac12np_S$.
+### Step 2: the cost on one flat
 
-Fix a small $\omega$. Let $t_0$ be the last knot in $[l,a+\omega\ell]$ of the best histogram, and $t_1$ the first one in $[a+(1-\omega)\ell,r]$, both in the coordinate $t$. So $-o(1)\le t_0\le\omega$. The other knots between them lie in $(\omega,1-\omega)$. Compare with all other chains of this kind between the same two end knots. By the usual formula a bin $D$ costs $W_n(D)^2/|D|+n^2\int_D(f-\bar f_D)^2$. Divide by $nf_S$, where $f_S=p_S/\ell$ is the height of $h$ on $S$. **For all these chains at once the cost is**
+Let $S=S_k$, $x=a+\ell t$, $f_S$ the height of $h$ on $S$. Let $\lambda$ be the line between the values of $W_n$ at the ends of $S$, and $y(t)=(W_n-\lambda)/\sqrt{np_S}$. **On the event $|N(S)-np_S|\le n^{2/3}$ in $\mathcal G$, whose probability tends to 1, $y$ converges given $\mathcal G$ in law to a Brownian bridge $B$, uniformly.** Namely, $W_n-\lambda$ is the empirical bridge of the $N(S)$ observations plus $(N(S)-nP(S))$ times the difference of two distribution functions on $S$, which is $O(n^{-1/2})$. So the second term is $O(n^{1/6})$.
+
+Fix a small $\omega$. Let $t_0$ be the last knot in $[l_k,a+\omega\ell]$ of a best histogram and $t_1$ the first one in $[a+(1-\omega)\ell,r_k]$, both in the coordinate $t$. So $-o(1)\le t_0\le\omega$. Compare with all chains between the same two end knots whose other knots lie in $(\omega,1-\omega)$. The loss times $n^2$ of a bin $D$ is $W_n(D)^2/|D|+n^2\int_D(f-\bar f_D)^2$. **Divided by $nf_S$, the cost of all these chains at once is**
 $$
-R+\mathcal J+o_P(1),\qquad \mathcal J=\sum_{\text{bins}}\Bigl[\frac{(\Delta y)^2}{\Delta t}+\frac{\alpha^2}\varepsilon\operatorname{SS}\bigl(\beta(\tfrac{t-1/2}\varepsilon)\bigr)\Bigr],\tag{6}
+R+\mathcal J+o_P(1),\qquad\mathcal J=\sum_{\text{bins}}\Bigl[\frac{(\Delta y)^2}{\Delta t}+\frac{\alpha^2}\varepsilon\operatorname{SS}\bigl(\beta(\tfrac{t-1/2}\varepsilon)\bigr)\Bigr],\tag{4}
 $$
-where $\operatorname{SS}$ is the integral of the square of the function minus its mean over the bin, and $R$ is the same for all chains. Proof:
+where $\operatorname{SS}$ is the integral of the squared difference from the mean over the bin, and $R$ is the same for all these chains.
 
-* *Noise.* Subtracting the line $\lambda$ changes the sum of $\frac{(\Delta y)^2}{\Delta t}$ by a number that depends on the two end knots only. The values of $y$ outside $[0,1]$ are defined by the same formula and tend to $0$, by continuity.
-* *Bias on $S$.* $n^2\operatorname{SS}(n^{-1/2}G+r_n)=n\operatorname{SS}(G)+o(n)$, in the sum over all bins, since $\operatorname{SS}$ is the square of the norm of a projection. The factors in $G$ are chosen so that $n\operatorname{SS}(G)/(nf_S)$ is the second term in (6).
-* *The parts outside $S$.* They have length $\lambda_n\le n^{-1/3}\log^4n$, and there $|f-f_S'|\le C\lambda_n$, where $f_S'=f_S+O(n^{-1/2})$ is the constant value on $S$ without $G$ and $r_n$. Such a part belongs to the first or the last bin, whose length is at least $\omega\ell$. In $\int\phi^2-\frac1{|D|}(\int\phi)^2$ with $\phi=f-f_S'$ the first integral over this part is the same for all chains, although $n^2$ times it can be of order $n$ and more. The contribution to $\int\phi$ is $O(\lambda_n^2+n^{-1/2}\lambda_n)=o(n^{-1/2})$, so it changes the second term by $o(n^{-1})$, that is $o(n)$ after the factor $n^2$. $\square$
+* *Noise.* Subtracting $\lambda$ changes the sum by a number that depends only on the two end knots.
+* *Bias in $S$.* The sum of $\operatorname{SS}$ is the squared norm of a projection. So $n^2\operatorname{SS}(n^{-1/2}G+r)=n\operatorname{SS}(G)+o(n)$, summed over the bins and for all chains at once. The factors in $G$ give the second term in (4).
+* *The parts outside of $S$.* Such a part belongs to the first or the last bin, whose length is at least $\omega\ell$. Let $\phi=f-f_S$. In $\int_D\phi^2-\frac1{|D|}(\int_D\phi)^2$ the first integral over this part is the same for all chains, although it can be large. The second one gets an additional $O(\lambda_n^{\nu+2})+o(n^{-1})$ in $\int_D\phi$. This is $o(n^{-1/2})$, because $\frac{\nu+2}{2\nu+3}>\frac12$. So the cost changes by $o(n)$ before the division.
 
-So the best histogram has a chain with $\mathcal J\le\inf\mathcal J+o_P(1)$. **The large cost of the ends does not depend on what happens at the bump.** This is why no analysis of the ends is needed.
+So the chain of a best histogram has $\mathcal J\le\inf\mathcal J+o_P(1)$. The cost of the two ends can be larger than all of $\mathcal J$, but it does not depend on what happens at the bump.
 
 ### Step 3: pinned or not
 
-Let $T=\varepsilon^{-1/2}$ and $K=[\frac12-T\varepsilon,\frac12+\varepsilon+T\varepsilon]$, a window of length about $2\sqrt\varepsilon$ around the bump. Let $Q_{T}(y)$ be (1) with the path $\varepsilon^{-1/2}(y(\frac12+\varepsilon\,\cdot)-y(\frac12))$ and with knots in $[-T,1+T]$ only, and $Z=2y(\frac12)$. Below $\theta$ is a generic error that depends on $y$ and tends to $0$ in probability in the order $n\to\infty$, $\omega\to0$, $\varepsilon\to0$: sums of $\alpha^2/T$, and of $\omega$, $\sqrt\varepsilon$ and the oscillations of $y$ on $K$ and within $\omega$ of the ends, times powers of $1+\sup|y|$.
+Let $T=\varepsilon^{-1/2}$, $K=[\frac12-T\varepsilon,\frac12+\varepsilon+T\varepsilon]$ and $Z=2y(\frac12)$. Let $Q_T(y)$ be (1) for the path $\varepsilon^{-1/2}(y(\frac12+\varepsilon\,\cdot)-y(\frac12))$ with knots in $[-T,1+T]$ only, and $\tau_n=\alpha^2-Q_T(y)$. $\theta$ is a generic error that depends on $y$ and tends to $0$ in probability in the order $n\to\infty$, $\omega\to0$, $\varepsilon\to0$: sums of $\frac{\alpha^2}T$, $\omega$, $\sqrt\varepsilon$ and the oscillations of $y$ on $K$ and within $\omega$ of the ends, times powers of $1+\sup|y|$.
 
-For a chain let $w$ be the function that is linear between its knots and equals $y$ there. The noise in $\mathcal J$ is $\int w'^2$.
+For a chain let $w$ be linear between its knots, with the values of $y$ there. The noise in $\mathcal J$ is $\int w'^2$.
 
-* **(N) No knot in $K$.** One bin contains $K$. Since $\bigl(\int\beta\bigr)^2\le1$, its bias is at least $\alpha^2(1-\frac1{2T})$. So $\mathcal J\ge\int w'^2+\alpha^2-\theta$.
-* **(Y) At least one knot in $K$.** Let $k_0\le k_1$ be the first and the last. Then
+* **No knot in $K$.** The bump lies in one bin, so its bias is $\alpha^2$, and $\mathcal J=\int w'^2+\alpha^2$.
+* **Knots in $K$,** $k_0$ the first and $k_1$ the last. Then
 $$
-\mathcal J\ \ge\ \int_{t_0}^{k_0}w'^2+\int_{k_1}^{t_1}w'^2+Q_T(y)-\theta\ \ge\ Z^2+Q_T(y)-\theta .\tag{7}
+\mathcal J\ge\int_{t_0}^{k_0}w'^2+\int_{k_1}^{t_1}w'^2+Q_T(y)-\theta\ge Z^2+Q_T(y)-\theta .\tag{5}
 $$
-  First inequality: the bins between $k_0$ and $k_1$ are the bins in (1). The part of the bump to the left of $k_0$, if there is one, lies in a bin of length at least $T\varepsilon$. Its bias is at least $\alpha^2$ times the integral of $\beta^2$ over this part, minus $\frac{\alpha^2}T$. This is what (1) charges outside $[x_0,x_r]$. The same holds on the right. Second inequality: by Cauchy and Schwarz the two integrals are at least $\frac{(y(k_0)-y(t_0))^2}{k_0-t_0}$ and $\frac{(y(t_1)-y(k_1))^2}{t_1-k_1}$, and both are $2y(\frac12)^2$ up to $\theta$.
-* **Upper bounds.** The chain without inner knots has $\mathcal J\le\alpha^2+\theta$. A chain in $K$ that is nearly best in (1), with one bin on each side to $t_0$ and $t_1$, has $\mathcal J\le Z^2+Q_T(y)+\theta$.
+  *First step:* a part of the bump on the left of $k_0$ lies in a bin of length at least $T\varepsilon$. Its bias is at least $\alpha^2$ times the integral of $\beta^2$ over this part, minus $\frac{\alpha^2}T$. This is what (1) charges outside of $[x_0,x_r]$. The same holds on the right. *Second step:* by Cauchy and Schwarz each integral is at least $2y(\frac12)^2-\theta$.
+* **Upper bounds.** The chain with one bin has $\mathcal J\le\alpha^2+\theta$. A nearly best chain for $Q_T$, with one bin on each side, has $\mathcal J\le Z^2+Q_T(y)+\theta$.
 
-So $\inf\mathcal J=\min(\alpha^2,Z^2+Q_T(y))$ up to $\theta$. Let $\tau_n=\alpha^2-Q_T(y)$. If $Z^2<\tau_n-3\theta$, the best chain has a knot in $K$, and the excess of $\int w'^2$ over the two straight lines is at most $2\theta$. If $Z^2>\tau_n+3\theta$, it has no knot in $K$, and $\int w'^2\le2\theta$. The excess over a straight line is the energy of the difference. So, **with $w_*$ the broken line through $(0,0)$, $(\frac12,y(\frac12))$, $(1,0)$ if $Z^2<\tau_n$, and $w_*=0$ if not,**
+So if $Z^2<\tau_n-3\theta$, a best chain has a knot in $K$, and $\int w'^2$ is larger by at most $2\theta$ than for the two straight lines to the ends. If $Z^2>\tau_n+3\theta$, it has no knot in $K$, and $\int w'^2\le2\theta$. The excess over a straight line is the energy of the difference. Let $w_*$ be the broken line through $(0,0)$, $(\frac12,y(\frac12))$, $(1,0)$ if $Z^2<\tau_n$, and $w_*=0$ if not. Then for fixed $\gamma>0$, except if $|Z^2-\tau_n|\le3\theta$,
 $$
-\sup|w-w_*|^2+\int|w'-w_*'|^2\le C\theta\quad\text{on }[\gamma,\tfrac12-\gamma]\cup[\tfrac12+\varepsilon+\gamma,1-\gamma],\tag{8}
+\sup|w-w_*|^2+\int|w'-w_*'|^2\le C\theta\quad\text{on }I_\gamma=[\gamma,\tfrac12-\gamma]\cup[\tfrac12+\varepsilon+\gamma,1-\gamma].\tag{6}
 $$
-for fixed $\gamma>0$ and small $\omega,\varepsilon$, except if $|Z^2-\tau_n|\le3\theta$.
+For $\alpha=0$ compare only with the chain of one bin: $w_*=0$.
 
 ### Step 4: the law of the decision
 
-**Lemma 7.** *For fixed $\varepsilon$, $Q_T$ is continuous in the path for the supremum norm.*
+**Lemma 5.** *For fixed $\varepsilon$, $Q_T$ is continuous for the supremum norm.*
 
-*Proof.* Let $Q^\kappa_T$ be the infimum over chains whose bins have length at least $\kappa$, for small $\kappa$. It is continuous, uniformly on bounded sets of paths. Clearly $Q_T\le Q_T^\kappa$. In the other direction take a chain and join bins from left to right until each group has length at least $\kappa$ (the last group may join the one before; if the whole chain is shorter than $\kappa$, keep only $x_0$, which costs at most $C\kappa$ more). Then a group is a stretch of length less than $2\kappa$ and one more bin of some length $h_2$.
-Joining does not raise the noise, by Cauchy and Schwarz. It raises the bias of a group by at most the bias inside the short stretch, at most $C\kappa^3$, plus $2\kappa\,\alpha^2$ times the square of the difference of the two means, which is at most $C(\kappa+h_2)$ and at most $C$, as $\beta$ is Lipschitz. At most $\frac C\kappa$ groups meet the bump. Those with $h_2\le\sqrt\kappa$ add at most $C\kappa\cdot\kappa$ each, and at most $C\kappa^{-1/2}$ groups are longer and add at most $C\kappa$ each. So $Q_T^\kappa\le Q_T+C\sqrt\kappa$. $\square$
+*Proof.* Let $Q_T^\kappa$ be the infimum over chains whose bins have length at least $\kappa$. It is continuous. In any chain join bins from left to right until each group has length at least $\kappa$. The last group may join the one before. If the whole chain is shorter than $\kappa$, keep $x_0$ only, which costs at most $C\kappa$ more. A group is one bin of some length $h_2$ and short ones of total length at most $2\kappa$ next to it.
+Joining does not raise the noise. It raises the bias of a group by at most $C\kappa^3+C\kappa\min(1,\kappa+h_2)^2$, since $\beta$ is Lipschitz. At most $\frac C\kappa$ groups with $h_2\le\sqrt\kappa$ meet the bump, and at most $C\kappa^{-1/2}$ others. So $Q_T\le Q_T^\kappa\le Q_T+C\sqrt\kappa$. $\square$
 
-So $(y,Q_T(y))\Rightarrow(B,Q_T(B))$ as $n\to\infty$, given $\mathcal G$. Let now $\varepsilon\to0$. Given $B$ outside $(\frac12-\varepsilon^{1/4},\frac12+\varepsilon^{1/4})$ and $B(\frac12)$, the path $\varepsilon^{-1/2}(B(\frac12+\varepsilon\,\cdot)-B(\frac12))$ on $[-T,1+T]$ is a piece of two bridges of length $\varepsilon^{-3/4}$ in this scale. The window has length $O(\varepsilon^{-1/2})$, which is much shorter, so its law is close to that of $W$ in total variation, except with small probability.
-Also $Q_T(W)\downarrow Q_\alpha$ as $T\to\infty$. So $\tau_n$ converges in law to $\tau$, **and it becomes independent of $y$ outside each neighbourhood of $\frac12$ and of $y(\frac12)$.** The limit of $Z^2-\tau_n$ is $4B(\frac12)^2-\tau$ with independent terms. It has no atoms, so the exceptional case after (8) has a probability that tends to $0$.
+So given $\mathcal G$, $(y,Q_T(y))\Rightarrow(B,Q_T(B))$ as $n\to\infty$. Now let $\varepsilon\to0$. Given $B(\frac12)$ and $B$ outside $(\frac12-\varepsilon^{1/4},\frac12+\varepsilon^{1/4})$, the path in $Q_T(B)$ is a piece of length $O(\varepsilon^{-1/2})$ of two bridges of length $\varepsilon^{-3/4}$. So its law is close to that of $W$ in total variation, except with small probability. Also $Q_T(W)\downarrow Q_\alpha(W)$. So $\tau_n$ converges in law to $\tau$, **and in the limit it is independent of $y(\frac12)$ and of $y$ outside of each neighbourhood of $\frac12$.** $4B(\frac12)^2-\tau$ has no atoms, so the exceptional case before (6) has a probability that tends to $0$.
 
-### Step 5: the count
+### Step 5: the count on one flat
 
-On the two intervals in (8) $f$ is flat up to $o(n^{-1/2})$. By Corollary 4 $M$ is there the number of crossings, up to $C$. By [V, section 7, items 2 to 5] the number of crossings of $W_n$ with a curve, divided by $\sqrt{np_S}$, is within a small error of $\int\rho_\eta(y-w)\,dt$, uniformly over all curves of bounded energy ($\rho_\eta$ is a fixed approximate identity of width $\eta$). By (8) $w$ may be replaced by $w_*$. The bins with first observation in the rest of $S$ have an $L^2$ norm of at most $C'\sqrt{np_S(\gamma+\varepsilon)}$ by the envelope [V, Lemma 1], with an absolute $C'$: pieces of $S$ whose length is a fixed fraction of $\varepsilon\ell$ near the bump, and of $\gamma\ell$ elsewhere, satisfy its hypothesis.
-So $M/\sqrt{np_S}$ is within a small error, in probability, of a functional $\Lambda(y)$, where the error tends to $0$ in the order $n\to\infty$, $\omega\to0$, $\varepsilon\to0$, then $\gamma,\eta\to0$. In the same order $\Lambda(y)\Rightarrow L_\alpha$, by step 4 and the definition of $L_\alpha$.
+A crossing is a crossing of $W_n$ with $u=n(A-F)$, and not with the chord $w$ of $y$. In the scale of $y$ the two differ in a bin $D$ by the integral of the bump minus its mean over $D$. On $I_\gamma$ this is $0$, up to $o(1)$ from $r$, if $D$ contains the bump or does not meet it. Otherwise $D$ has an end in the bump and length at least $\gamma$, and then the difference is at most $\alpha\sqrt\varepsilon$, and that of the slopes at most $\frac{\alpha\sqrt\varepsilon}\gamma$. For fixed $\gamma$ this goes into $\theta$.
 
-*In other words: for each $\zeta>0$ there is $\varepsilon_0(\zeta)$ such that for each $\varepsilon\le\varepsilon_0(\zeta)$ and all large $n$ the conditional law of $M/\sqrt{np_S}$ given $\mathcal G$ is within $\zeta$ of the law of $L_\alpha$ in a metric for weak convergence, except on an event in $\mathcal G$ of probability $\zeta$.* The scaled problem on $S$ does not depend on $S$, so $\varepsilon_0(\zeta)$ depends on $\alpha$ and $\zeta$ only.
+By [V, section 7, items 2 to 5] the number of crossings in $I_\gamma$, divided by $\sqrt{np_S}$, is $\int_{I_\gamma}\rho_\xi(y-u)\,dt$ up to a small error, uniformly over all curves $u$ of bounded energy, also if they depend on the data. $\rho_\xi$ is an approximate identity of width $\xi$. The energy of $w_*$ is at most $\alpha^2$. By (6) $u$ can be replaced by $w_*$, with an error $C\xi^{-2}\sqrt\theta$. By Corollary 3 the crossings are the bins, up to a constant, if $\rho(n)$ is so small that $\Pr(\mathrm{Bad}_n(\rho(n)))\to0$.
+The other bins have an $L^2$ norm of at most $C(\alpha)\sqrt{np_S(\gamma+\varepsilon)}+o(\sqrt n)$ by the envelope. Take the limits in the order $n\to\infty$, $\omega\to0$, $\varepsilon\to0$, and then $\gamma,\xi\to0$. (Given the accuracy, choose $\gamma$ and $\xi$ first, then $\varepsilon$, $\omega$, $n$.) With step 4:
 
-**End of the proof.** For independent copies $L,L'$ of $L_\alpha$ choose $R$ with $\frac12\mathbb E\min((L-L')^2,R)\ge\operatorname{Var}L_\alpha-\frac{c_0}2$. The left side is continuous in the law of $L$. If two copies of $M$ are independent given $\mathcal G$, then $\operatorname{Var}(M\mid\mathcal G)$ is half of the conditional mean of the square of their difference. So for small $\zeta$ and large $n$
+> **(7)** *For each $\zeta>0$, each $\varepsilon\le\varepsilon_0(\zeta,\alpha)$ and $n\ge n(\zeta,\alpha,\varepsilon,h)$ the conditional law of $M_k/\sqrt{np_k}$ given $\mathcal G$ is within $\zeta$ of the law of $L_\alpha$ in a metric for weak convergence, except on an event in $\mathcal G$ of probability $\zeta$.*
+
+This holds for $m^+$ and $m^-$, since Corollary 3 is about all best histograms.
+
+### Step 6: the slopes, and the end of the proof
+
+**Claim.** *$(\Gamma-\mathbb E\Gamma)/\sqrt n\Rightarrow N(0,qv)$ with second moments.*
+
+(a) *From $f$ to $h$.* The law of the data in $\mathcal G$ is the one for $h$, up to $Cn\rho(n)$ in total variation, since $f$ is within $\rho(n)$ of $h$ on the slopes and $P(S_k)$ changes by at most $\rho(n)$. For fixed $n$ and almost every sample the events in the definition of $l_k,r_k$ are the same for $f$ and for $h$ if $\rho$ is small enough, since equality in one of their inequalities has probability $0$. By `stable` each list of contents between these knots that is best for $f$ is then best for $h$. So, off an event of probability $n^{-4}$, $\Gamma^-(h)\le\Gamma\le\Gamma^+(h)$, where $\Gamma^\pm(h)$ and $M_k^\pm(h)$ are the variables of step 1 for $h$.
+
+(b) *$\Gamma^+(h)-\Gamma^-(h)=o(\sqrt n)$ in $L^2$.* For $h$ the flats are exactly flat. By [V, (8)] $M_k^+(h)/\sqrt{np_k}$ tends to a Rayleigh variable with its mean, and $M_k^-(h)=o(\sqrt n)$ in $L^2$ (at most three bins begin in $S_k$). By the gap law (Lean: `gapLaw_plain`, `gapTo_sum`) $(m^+(h)-m^-(h))/\sqrt n$ tends to $\sum\sqrt{p_k}R_k$ with its first two moments. Both have the same limit of the means, so by (3) $\mathbb E(\Gamma^+(h)-\Gamma^-(h))=o(\sqrt n)$. The difference is not negative, so it is $o(\sqrt n)$ in probability. Off the rare event it is at most $m^+(h)-m^-(h)$, whose square divided by $n$ is uniformly integrable.
+
+(c) $m^-(h)=\Gamma^-(h)+o(\sqrt n)$ in $L^2$, and by [V, Theorem 1] (Lean: `hasNormalLimit`) $(m^-(h)-\mathbb Em^-(h))/\sqrt n\Rightarrow N(0,qv)$ with second moments. With (a) and (b) the claim follows. $\square$
+
+**End of the proof.** Let $U=(\Gamma-\mathbb E\Gamma)/\sqrt n$ and $V_k=M_k/\sqrt{np_k}$. $U$ is a function of $\mathcal G$. Given $\mathcal G$ the $V_k$ are independent, and by (7) their conditional laws are close to the fixed law of $L_\alpha$. So the joint law of $U,V_1,V_2,\dots$ tends to a product law: **the slopes and the flats are independent in the limit,** although $\Gamma$ and $M_k$ are both correlated with $N(S_k)$. $U^2$ is uniformly integrable by the claim and $V_k^2$ by the envelope, uniformly in $\varepsilon$. By (3) $(m-\mathbb Em)/\sqrt n=U+\sum\sqrt{p_k}(V_k-\mathbb EV_k)+o(1)$ in $L^2$. $\blacksquare$
+
+## 5. The density
+
+*Proof of the Theorem.* If $\max_kp_k$ is small, $\Lambda_h$ is close to $N(0,qv+p\operatorname{Var}L_\alpha)$ in $d_2$. This is the central limit theorem for sums $\sum\sqrt{p_k}\,\xi_k$ with i.i.d. $\xi_k$. How small depends on $\alpha$ only.
+
+Start with $g_0=1$. Let a shape $g_{K-1}$ be given. Stage $K$ has three steps.
+
+**(a) Steps.** Divide each flat of $g_{K-1}$ into equal cells of length at most $\ell_K$. In each cell call the last part, of relative length $\eta_K=2^{-K-3}\eta$, a *rise*. Let $\psi_K\in C^1$, $\psi_K(0)=0$, with $\psi_K'=0$ outside of the rises, and on each rise a multiple of $\sin^2$ over half a period, such that $\psi_K$ grows by the length of the cell. So $\psi_K$ is constant on the slopes of $g_{K-1}$, $0\le\psi_K'\le\frac2{\eta_K}$, and on each flat of $g_{K-1}$
 $$
-\frac1{np_S}\mathbb E\operatorname{Var}(M\mid\mathcal G)\ge\operatorname{Var}L_\alpha-c_0=2-\frac\pi2+c_0 .
+|\psi_K(x)-\kappa-x|\le\ell_K\quad\text{for a constant }\kappa .\tag{8}
 $$
-This is (5), and (4) gives the proposition. No upper bound and no uniform integrability is needed here. $\blacksquare$
+Let $h_K=g_{K-1}+\delta_K(\psi_K-\int\psi_K)$. Its flats have length at most $\ell_K\le\frac1K$. By Proposition 4 with $\alpha=0$ there are $n_K'>n_{K-1}$ and $\rho_K'=\rho(n_K')$ such that the law of $(m^\pm-\mathbb Em^\pm)/\sqrt n$ at $n=n_K'$ is within $\frac1K$ of $\Lambda_{h_K}$, for $\alpha=0$ and all $f\in\mathcal T(h_K,\rho_K')$.
 
-## 6. The density
+**(b) Smaller steps.** Do the same on the flats of $h_K$, with smaller cells $\ell_K'$ and a smaller height $\delta_K'$. This gives $\tilde h_K$. (So the next change of $h_K$ is a tilt, as $\mathcal T(h_K,\rho_K')$ asks, and not a bump.)
 
-*Proof of Theorem 2.* Fix $\alpha=0.16$, $c_0$ and $\varepsilon_0$ as in Proposition 6. Let $\eta_0<\frac12$ satisfy $\eta_0\,(v+2-\frac\pi2+c_0)\le\frac{c_0}2$, and $0<\eta\le\eta_0$. Start with $g_0=1$. Suppose that $g_{K-1}$ is given, a continuous piecewise linear density. $F_{K-1}$ is the union of its flats. Stage $K=1,2,\dots$ has three steps.
+**(c) Bumps.** By Proposition 4 with the given $\alpha>0$ there are $\varepsilon_K\le2^{-K-3}\eta$, $n_K>n_K'$ and $\rho_K$ such that for $g_K:=\tilde h_K+n_K^{-1/2}\sum G_S$ the law at $n=n_K$ is within $\frac1K$ of $\Lambda_{\tilde h_K}$, for all $f\in\mathcal T(g_K,\rho_K)$.
 
-**(a) Steps.** Divide each flat of $g_{K-1}$ into equal cells of length at most $\ell_K$. In each cell mark the last part, of relative length $\eta_K=2^{-K-3}\eta$, as a *rise*. $\psi_K$ is continuous, $\psi_K(0)=0$, with slope $\frac1{\eta_K}$ on the rises and slope $0$ elsewhere. So on each flat of $g_{K-1}$
-$$
-|\psi_K(x)-\kappa-x|\le\ell_K\quad\text{for a constant }\kappa,\qquad\psi_K\text{ is constant on each slope of }g_{K-1}.\tag{9}
-$$
-Let $h_K=g_{K-1}+\delta_K(\psi_K-\int\psi_K)$. Choose $n_K'\ge K$ so large that Proposition 5 holds for $h_K$ at $n=n_K'$ with error $\frac1K$, with some $\rho_K'=\rho(n_K')$.
+*Order of the choices:*
+$$\ell_K\to\delta_K\to n_K'\to\rho_K'\to\ell_K'\to\delta_K'\to\varepsilon_K\to n_K\to\rho_K\to\ell_{K+1}\to\delta_{K+1}\to\cdots$$
+Two things are asked.
 
-**(b) Smaller steps.** Do the same once more, on the flats of $h_K$, with smaller cells $\ell_K'$ and a smaller height $\delta_K'$. The result is $\tilde h_K$. (This makes the next change of $h_K$ a tilt, as the class $\mathcal T(h_K,\rho_K')$ requires, and not a bump.)
+* *Each change of the density has size and derivative at most $2^{-K-3}\eta$.* The derivatives are at most $2\delta/\eta_K$ in (a) and (b). In (c) they are $n_K^{-1/2}$ times a number that is fixed before $n_K$.
+* *The limit $f$ is in $\mathcal T(h_K,\rho_K')$ and in $\mathcal T(g_K,\rho_K)$.* All later changes are constant on the slopes of $h_K$ or $g_K$. On a flat the next one is by (8) a constant plus $\delta(x+e)$ with $|e|\le\ell$, of variation at most $\delta$. All changes after it together can be made smaller than $\delta\ell$, in size and in variation, because they are chosen later. So it is enough that $\ell$ and $\delta$ are small.
 
-**(c) Bumps.** Let $\varepsilon_K=2^{-K-3}\eta\,\varepsilon_0$ and $g_K=\tilde h_K+n_K^{-1/2}(G-\int G)$, with a bump of relative length $\varepsilon_K$ in the middle of each flat of $\tilde h_K$. Choose $n_K>n_K'$ so large that Proposition 6 holds for $\tilde h_K$ at $n=n_K$ with error $\frac1K$, with some $\rho_K=\rho(n_K)$.
+**The limit.** The changes converge in $C^1$, so $f\in C^1[0,1]$, $f>0$, $|f-1|\le\eta$. A slope is only shifted by constants later, so at each point at most one change has a derivative that is not $0$, and $|f'|\le\eta$. The slopes have total length at most $\sum_K(2\eta_K+\varepsilon_K)\le\frac38\eta$, so $q\le\eta$. Each interval contains a part of a slope, since the flats become arbitrarily short, and there $f'\ne0$ up to finitely many points. So $f$ is constant on no interval.
+The slopes of $h_K$ and of $\tilde h_K$ have probabilities that tend to $q$, and their flats have probabilities at most $\frac2K$. So the laws at $n_K'$ and at $n_K$ tend in $d_2$ to the two normal laws. $\blacksquare$
 
-**Order of the choices.**
-$$\ell_K\to\delta_K\to n_K'\to\rho_K'\to\ell_K'\to\delta_K'\to n_K\to\rho_K\to\ell_{K+1}\to\delta_{K+1}\to\cdots$$
-Each one is as small, or as large, as the earlier ones require. The requirements are:
+## 6. Numbers
 
-* each change of the density has size and slope at most $2^{-K-3}\eta$. The slopes in (a) and (b) are $\delta/\eta_K$, and those in (c) are $n_K^{-1/2}$ times a number that depends on $\tilde h_K$ and $\varepsilon_K$,
-* the limit $f$ is in $\mathcal T(h_K,\rho_K')$ and in $\mathcal T(g_K,\rho_K)$.
+Programs and the output for the new bump: [sim/varconst](../sim/varconst/README.md), [bump_zero_output.txt](../sim/varconst/bump_zero_output.txt). Standard errors in brackets.
 
-*The second requirement can be met.* All later changes are constant on the slopes of $h_K$ (of $g_K$). On a flat the next change is by (9) $\delta(x+e)$ plus a constant, with $|e|\le\ell$, and its variation is at most $\delta$. Here $(\ell,\delta)$ is $(\ell_K',\delta_K')$ for $h_K$ and $(\ell_{K+1},\delta_{K+1})$ for $g_K$. All changes after that can be made smaller than $\delta\ell$ together, in size and variation, since $n_K$, $\delta_{K+1}$ and so on are chosen later. So it is enough that $\ell$ and $\delta$ are small.
+**$\operatorname{Var}L_\alpha$** from (1), with knots on a grid of 161 places and 20,000 paths. Monte Carlo errors are about $10^{-4}$. The grid makes $Q_\alpha$ a little too large, which is not included.
 
-**The limit.** $f=\lim g_K$ exists uniformly, $|f-1|\le\eta$. A slope is never changed again, so at almost every point at most one of the changes has a slope, and $|f'|\le\eta$ almost everywhere. $f$ is Lipschitz.
-The slopes have total length at most $\sum_K(2\eta_K+\varepsilon_K)\le\frac38\eta$ and $f\le\frac32$, so $q=P\{f'(X)\ne0\}\le\eta$. The flats of $g_K$ have lengths that tend to $0$. So each interval contains a part of a slope, and $f$ is constant on no interval.
+| $\alpha$ | 0 | 0.16 | 0.5 | 1 | 1.25 | 1.5 | 2 | 3 | 4 |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| Pinned | 0 | 0.09 | 0.30 | 0.58 | 0.69 | 0.78 | 0.91 | 0.99 | 1.00 |
+| $\operatorname{Var}L_\alpha$ | 0.429 | 0.434 | 0.471 | 0.530 | **0.539** | 0.533 | 0.495 | 0.439 | 0.430 |
 
-**The variances.** By Proposition 5 $\operatorname{Var}m/n$ is at $n=n_K'$ at most $\eta v+2-\frac\pi2+\frac1K$. By Proposition 6 it is at $n=n_K$ at least $(1-\eta)(2-\frac\pi2+c_0)-\frac1K$. The difference is at least $c_0-\eta(v+2-\frac\pi2+c_0)-\frac2K\ge\frac{c_0}2-\frac2K$. $\blacksquare$
+**Samples, one flat piece, $\alpha=1$.** $\operatorname{Var}m^+/n$, limit $0.530$ for $n\to\infty$, then $\varepsilon\to0$. Without a bump the exact value at $n=1000$ is $0.416$.
 
-## 7. Numbers
+| $\varepsilon$ | 0.05 | 0.01 | 0.004 |
+|---|---:|---:|---:|
+| $n=1000$ | 0.591 (0.011) | 0.544 (0.012) | |
+| $n=3000$ | 0.620 (0.017) | 0.552 (0.015) | 0.561 (0.016) |
 
-All programs are new: [sim/varconst](../sim/varconst/README.md). Standard errors are in brackets.
+The effect is clear. For $\varepsilon=0.05$ the variance is still well above the limit, and for small $\varepsilon$ all three values are above it by one to two standard errors. So the approach to $0.530$ is plausible and not shown.
 
-### The constant of the bump
+**Samples with slopes.** $h=1$ on $[\frac14,\frac34]$ and slope $2$ on both sides, so $p=q=\frac12$. $n=2000$, 5000 samples each, $\varepsilon=0.02$. All numbers are divided by $n$.
 
-*From (1).* $W$ on a grid of 161 knots, dense near the bump and out to distance 400, 20,000 paths, and formula (2) with the exact conditional moments.
+| | Total | Flat part | Slopes | Covariance |
+|---|---:|---:|---:|---:|
+| $\alpha=1$ | 0.480 (0.009) | 0.284 (0.005) | 0.178 (0.004) | 0.009 (0.003) |
+| $\alpha=0$ | 0.396 (0.008) | 0.198 (0.004) | 0.180 (0.004) | 0.009 (0.003) |
 
-| $\alpha$ | 0.16 | 0.5 | 1 | 1.5 | 2 | 3 | 4 |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Probability of pinned | 0.11 | 0.35 | 0.64 | 0.84 | 0.94 | 0.996 | 1.000 |
-| $\operatorname{Var}L_\alpha$ | 0.436 | 0.483 | **0.537** | 0.523 | 0.479 | 0.434 | 0.429 |
+So the bump does not change the slopes and the covariance, as step 6 says. The covariance is small and not yet $0$. The flat part grows by $0.086$ $(0.007)$, more than the $0.050$ in the limit.
 
-The Monte Carlo errors are below $10^{-4}$. The grid for the knots makes $Q_\alpha$ a little too large, which is not included. For $\alpha\to0$ and $\alpha\to\infty$ the value is $2-\frac\pi2=0.429$, as it must be. The proof covers $\alpha\le0.16$, where the gain is only $0.007$. The best value in the table is a gain of about $0.108$, or 25 percent.
+**The constant $v$.** A new program for the local model of [local-model.md](local-model.md), with $N$ observations per local unit and knots that are refined inside the gaps, gives $0.366$ $(0.004)$, $0.376$ $(0.005)$ and $0.383$ $(0.014)$ for $\operatorname{Var}/N$ at $N=100$, $300$, $1000$. With no correction the limit is $0.371\pm0.003$, with a term $N^{-1/2}$ it is $0.390\pm0.012$, with $N^{-1/3}$ it is $0.398\pm0.017$. I would say $v=0.38$, between $0.36$ and $0.42$: very likely below $0.429$, but not beyond doubt.
+The values $0.43$ to $0.45$ in [cantor-densities.md](cantor-densities.md) are probably an effect of coarse knots. If the knots are at observations only, or at a few fixed places in each gap, my program finds 3 to 9 percent too many bins and $0.44$ to $0.39$ at $N=100$.
 
-*From samples.* One flat piece $[0,1]$ with one bump of width $\varepsilon$, $n$ observations, knots found by dynamic programming with refinement.
+## 7. How it fits the Lean files
 
-| $n$ | $\alpha$ | $\varepsilon$ | Samples | $\operatorname{Var}m^+/n$ | Limit |
-|---:|---:|---:|---:|---:|---:|
-| 1000 | 0 | | 2000 | 0.410 (0.014), exact 0.416 | 0.429 |
-| 1000 | 0.5 | 0.05 | 5000 | 0.473 (0.009) | 0.483 |
-| 1000 | 1 | 0.05 | 5000 | 0.526 (0.010) | 0.537 |
-| 1000 | 2 | 0.05 | 5000 | 0.477 (0.010) | 0.479 |
-| 3000 | 1 | 0.05 | 4000 | 0.525 (0.011) | 0.537 |
-| 3000 | 1 | 0.02 | 2500 | 0.531 (0.015) | 0.537 |
+The statement is `TwoLimits` without `StrictMonoOn`, with "constant on no interval" as in `SmoothLargeGap`, and with a conclusion that does not name the two variances (the theorem above gives their values):
 
-So the effect is large and visible at $n=1000$, and it agrees with (1).
+```lean
+def TwoVariances : Prop := ∀ η : ℝ, 0 < η → η < 1 / 2 → ∃ f, NearOne η f ∧
+  ContDiffOn ℝ 1 f (Icc 0 1) ∧ slopeMass f ≤ η ∧
+  (∀ a b c : ℝ, 0 ≤ a → a < b → b ≤ 1 → ¬ ∀ x ∈ Ioo a b, f x = c) ∧
+  ∃ (N N' : ℕ → ℕ) (w w' : ℝ≥0), w < w' ∧ StrictMono N ∧ StrictMono N' ∧
+    NormalAlong N w f ∧ NormalAlong N' w' f
+```
 
-### The constant $v$
+1. **Lemma 2** takes the place of `no_meet`. In `NearTo` replace "strictly increasing" by $\mathcal T(g,\rho)$. In `near_full` the limit histogram then has at most $4b_g$ contacts between observations. Adding them as knots keeps it best and makes it `Full`.
+2. **First sequence ($\alpha=0$).** The shortest way is not section 4 but the present route: `full_count`, `stair_error` with one more term $4b_g/\sqrt n$, and `staircase`. So this half is a small change of existing files.
+3. **Theorem 1** is one-variable calculus, with $\tau$ constant. In Lean $Q_\alpha$ can be replaced by its version with finitely many places for the knots, if the same version is used in step 4. What is needed of $\tau$ is $0\le\tau\le\alpha^2$, $\Pr(\tau>0)>0$ and independence of $B$. The law of the local time of a bridge to $x\ne0$ is new: `flat_limit` has the case $x=0$.
+4. **Second sequence.** Steps 2 to 5 are the new and large part. Shared knots: `Zone.zoneCuts` and `common_knots`. Counts along a given curve: the tube lemmas of `CountClt`. Step 6 can follow `least_joint` in the proof of `gapLaw_of_rest`, and uses `gapLaw_plain` and `hasNormalLimit`. For the *variance* alone a lower bound at $n_K$ is enough, by $\operatorname{Var}m\ge\mathbb E\operatorname{Var}(m\mid\mathcal G)$. Then the claim in step 6 is not needed, but $\eta$ must be small, depending on $v$ and $\sigma^2$.
+5. **The tower** is simpler than `SlowTower`: no waves.
+6. **Small steps to one normal law:** `clt`, with $L_\alpha$ in place of the Rayleigh variable.
 
-The local model of [local-model.md](local-model.md): a Poisson process of rate $N$ on $[0,60]$, bin cost $\frac{h^3}{12}+\frac{(k-Nh)^2}{Nh}$. A new program, without code from the repository: dynamic programming over all observations (both counts) and one point in each gap, then 7 or 8 rounds in which the points in the gaps move to the crossings with the present curve. Five units at each end are left out. $V_{8}$ is the sum of the covariances of unit cells up to distance 8, and "total" is the variance of the count in the 50 units, divided by $50N$.
+## 8. What is open, and the weakest points
 
-| $N$ | Windows | $V_4/N$ | $V_{8}/N$ | Total |
-|---:|---:|---:|---:|---:|
-| 100 | 10,000 | 0.361 (0.002) | 0.366 (0.004) | 0.365 (0.005) |
-| 300 | 4,000 | 0.366 (0.004) | 0.376 (0.005) | 0.372 (0.008) |
-| 1000 | 520 | 0.369 (0.008) | 0.383 (0.014) | 0.384 (0.024) |
+**Open.** $v\ne2-\frac\pi2$. The same theorem for a strictly increasing density without this inequality: for one step up that is just visible I found no expansion with a clear sign. A $C^\infty$ density: here the slopes end like a power, which gives $\lambda_n^{\nu+2}=o(n^{-1/2})$ in step 2.
 
-* **At each of these $N$ the ratio is below $0.429$**, by 15, 10 and 3 standard errors.
-* **The limit is less clear.** The values rise a little with $N$. A constant fits $V_8/N$ ($0.371\pm0.003$). With a correction $N^{-1/2}$ the limit is $0.390\pm0.012$, with $N^{-1/3}$ it is $0.398\pm0.017$. The form of the correction is not known. For flat pieces the same ratio is below its limit by about $0.42/\sqrt N$, with $N$ observations, so a correction of this kind is not absurd.
-  I would say **$v=0.38$, between $0.36$ and $0.42$**. It is very likely below $0.429$, but the margin is only about two of the larger errors, and this includes a judgment on the extrapolation.
-* **Why other programs gave $0.43$ to $0.45$.** The knots of a best histogram are often strictly inside of a gap between observations. A program with knots at observations only, or on a coarse set, gets a rougher curve that crosses the data more often. At $N=100$ and 600 windows the count is too large by about 9, 7, 4 and 3 percent, and $V_4/N$ is $0.439$, $0.422$, $0.402$ and $0.386$ $(0.013)$, for 0, 1, 3 and 7 fixed points in each gap. The refined value is $0.361$. This explains the size of the discrepancy. I did not rerun the program `profiles.cpp` itself.
-* **The new program is not exact either.** Two runs from different starting points end at losses that differ by up to $0.01$, of a total of about $13$, and at counts that differ by about 6 in 415. The means agree. If this is independent noise, it adds about $0.003$ to $V/N$ at $N=100$ and $0.002$ at $N=300$. The certified values in local-model.md are $0.381$ $(0.010)$, $0.367$ $(0.008)$ and $0.357$ $(0.016)$ for the same $N$, which agrees.
+**Weakest points, in this order.**
 
-## 8. How it fits the Lean files
-
-The theorem to state is
-
-> for every $\eta>0$ there is $f$ with `NearOne η f`, Lipschitz on $[0,1]$ and constant on no interval, such that $\frac1n\operatorname{Var}m^\pm$ has no limit in $\mathbb R$.
-
-1. **Section 3.** `NearTo g δ f` asks that $f$ is strictly increasing, and this is used only through `no_meet` (no free contacts), as far as I see from the statements. Replace it by the class $\mathcal T(g,\rho)$, and `no_meet` by Lemma 3, which is a few lines. Then `near_full` gives a best list for $g$ with at most $4b_g$ contacts. Adding them as knots gives a full list, and `full_count` applies.
-2. **Proposition 5** is then `stair_error` with one more term $4b_g/\sqrt n$. The lemma `clt` for small steps is not needed for the variance.
-3. **Theorem 1** is calculus and one property of Brownian motion ($\tau>0$). To avoid Brownian motion one can use the vector of increments over a fixed finite grid of knots, because only $\tau\le\alpha^2$ and $\tau\not\equiv0$ matter for the sign.
-4. **Proposition 6** is the new work, and it is the large part. It needs shared knots near the ends of the flats (`Zone.zoneCuts`), the count along a given curve (`flat_limit`, or the tube lemmas of `CountClt`), and steps 2 to 4 above. Only a lower bound for the variance is needed, so no moments.
-5. **The tower** is simpler than `SlowTower`: no waves, and all functions are piecewise linear.
-
-## 9. What is open, and the weakest points
-
-**Open**
-
-* **$v\ne2-\frac\pi2$ is not proved.** I have no exact formula for $v$ and no upper bound near $0.43$. Theorem 2 needs neither.
-* The same for a *strictly increasing* density, or for a $C^1$ density. The bump is not monotone. For monotone shapes, for example one step that is just visible, I found no expansion with a clear sign. The cost of a bin that ignores a step grows with the length of the bin, so the decision is not made at one place, and for a small step the first order effect on the count seems to vanish. In [cantor-densities.md](cantor-densities.md), section 4, stairs show no visible difference from $0.43$.
-* An upper bound for $\operatorname{Var}m/n$ at $n_K$, and the limit law there. It should be normal with variance near $qv+(1-q)\operatorname{Var}L_\alpha$.
-
-**Weakest points, in this order**
-
-1. **Section 5, step 5.** It quotes items 2 to 5 of [V, section 7] for the broken line in place of one line. The statement there is uniform over curves of bounded energy, so this should be harmless, but the order of the limits ($n$, $\omega$, $\varepsilon$, then $\gamma,\eta$) should be read again.
-2. **Section 5, step 1.** It uses the forced knots of [V] for a density that depends on $n$. On the slopes it is the fixed linear function plus a constant that tends to $0$, and Lemmas 5 to 7 there use nothing else, but they were written for a fixed $f$.
-3. **Section 5, step 2.** The claim that the cost of the ends is the same for all chains that are compared. It rests on fixing the two knots $t_0,t_1$ first.
-4. **Proposition 5** relies on `full_count` and `gap_ui`. I read the statements in Lean and not the proofs.
-
-The simulation with samples in section 7 is an independent check of Proposition 6 for one flat piece, but with forced knots at the ends and not with slopes.
+1. **Step 5** quotes the count along a curve from [V, section 7] and [mean-constant.md](mean-constant.md), Corollary 4, for a curve that depends on the data, near a broken line. The referee found this correct. It is not in Lean in this form.
+2. **Step 6, (b).** The comparison of the means, from the gap law and [V, (8)], and that $l_k,r_k$ are the same for $f$ and $h$. These two details are not in the referee's text.
+3. **Step 1 for slopes that begin with $f'=0$.** This is new with $f\in C^1$. The knot next to a flat is then at distance $n^{-1/(2\nu+3)}$, up to logarithms, and no longer $n^{-1/3}$. With piecewise linear shapes ($\nu=0$, $f$ Lipschitz) this point disappears.
+4. The samples in section 6 do not test the order of the limits. They are too small for that.

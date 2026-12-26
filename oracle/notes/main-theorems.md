@@ -159,7 +159,7 @@ What goes wrong if $f$ is not tame. Each density here is constant on no interval
 | the same | $f\le3$ on $[0,1]$, $f=1$ outside countably many small notches | $\mathbb E(m^+-m^-)\ge C\sqrt n$ for every $C$ and infinitely many $n$ | Lean, `exists_density_large_gap` |
 | Some rate for the count | smooth, symmetric and decreasing on $\mathbb R$, chosen after a given sequence $r_n=o(n)$ | $m^-/r_n\to\infty$ in probability | Lean, `no_sublinear_rate` |
 
-* **In the first row the limit is still normal.** Only the constant is wrong. If $v\ne2-\frac\pi2\approx0.429$, the variance has no limit at all. This is likely, since simulations give $v\approx0.38$, but not proved. A Lipschitz density that is not monotone has no limit of the variance, whatever $v$ is (on paper, not refereed: [variance-constant.md](variance-constant.md)). Whether some $f\in H^1[0,1]$ that is constant on no interval has a limit that is not normal, is open.
+* **In the first row the limit is still normal.** Only the constant is wrong. If $v\ne2-\frac\pi2\approx0.429$, the variance has no limit at all. This is likely, since simulations give $v\approx0.38$, but not proved. There is a $C^1$ density, not monotone, with two normal limits whose variances differ, whatever $v$ is (on paper, partly refereed: [variance-constant.md](variance-constant.md)). Whether some $f\in H^1[0,1]$ that is constant on no interval has a limit that is not normal, is open.
 * **Theorems 1 to 3 on $[0,1]$ have no such counterexample.** They hold for every density in $H^1[0,1]$, Cantor sets or not. The mean is of order $n^{2/3}$, and what a Cantor set does to the count is of smaller order.
 
 ## What is missing
