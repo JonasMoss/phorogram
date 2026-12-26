@@ -22,6 +22,8 @@ both the loss attained by the histogram and the number of bins it uses.
 
 [The 60-triangle risk test](notes/tessellation.md) addresses the entire low-penalty focus region in one statistical comparison.
 
+[Uniform noise bound](PENALISED-GROUP-LEAN.md) combines all three estimates for weighted partitions in Lean.
+
 [Long-bin noise](PENALISED-LONG-LEAN.md) gives a uniform weighted bound for disjoint long bins in Lean.
 
 [Touching pairs](PENALISED-PAIR-LEAN.md) proves one joint threshold for adjacent short bins in Lean.

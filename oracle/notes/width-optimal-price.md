@@ -160,14 +160,16 @@ Here is a covering argument to avoid requiring $\Lambda\gg\log\log n$.
   $\Lambda^{-6}e^{-\Lambda/2}$ per cell. Sum using
   $w^{-1}e^{-\Lambda/2}=n^{1/3}=d\Lambda^{1/3}$ and apply Markov.
 
-Weighting by $\bar f_I^\alpha$ changes the pair bound by $O(l_0)$
-in relative terms, since the two bins touch. Pair consecutive shorts
-in each run with a single left over at the first position for odd runs.
-The excess single half-weight is charged to the preceding long bin.
-The difference in weights summed over these adjacencies is $O(1)$
-by Lipschitz continuity and disjointness. The initial run costs $O(1)$.
-This yields the second bound in the minimum in (1). Singles alone
-give the first.
+The [Lean grouping proof](../PENALISED-GROUP-LEAN.md) pairs consecutive
+bins across the whole partition. Clip short score squares at the common
+pair threshold and set the long scores aside. For a mixed pair the
+clipped sum is at most one threshold. For two shorts use the joint
+excess. The cost of unequal weights in either case is at most half the
+threshold times the absolute weight difference. These differences sum
+to $O(1)$ by Lipschitz continuity and disjointness. At most one unpaired
+bin remains. The single-bin excess pays for clipping and singles alone
+give the first bound in the minimum in (1). The Lean convention includes
+lengths equal to $l_0$ among the shorts.
 
 ### 2. Approximation of the score
 

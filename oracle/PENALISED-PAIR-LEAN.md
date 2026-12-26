@@ -76,7 +76,7 @@ $$
 R/d\to0\text{ in mean and probability}.
 $$
 
-The [long-bin noise estimate](PENALISED-LONG-LEAN.md) is formalised. The sequence substitution and grouping runs of short bins with unequal weights remain to be formalised.
+The [long-bin noise estimate](PENALISED-LONG-LEAN.md) is formalised. The [uniform noise theorem](PENALISED-GROUP-LEAN.md) handles unequal weights and groups across runs. The sequence substitution remains to be formalised.
 
 ~~~sh
 lake build Penalised

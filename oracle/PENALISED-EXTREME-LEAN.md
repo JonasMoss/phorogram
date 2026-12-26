@@ -140,7 +140,7 @@ $$
 $$
 The explicit Lean bounds give $R/d\to0$ in mean and probability under
 this substitution. The [touching-pair bound](PENALISED-PAIR-LEAN.md) is also proved in Lean.
-The [long-bin bound](PENALISED-LONG-LEAN.md) is formalised as well. Combining the estimates and formalising the sequence limits remain steps toward
+The [long-bin bound](PENALISED-LONG-LEAN.md) is formalised as well. The [uniform noise theorem](PENALISED-GROUP-LEAN.md) combines these estimates. Formalising the sequence limits remains a step toward
 [fast-width stability](PENALISED-FAST-LEAN.md).
 
 Run from the repository root
