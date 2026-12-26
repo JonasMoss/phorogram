@@ -98,8 +98,15 @@ private theorem logit {n J tr q E b : ℝ} (hn : 2 ≤ n) (hq : 0 ≤ q)
   linarith [min_le_left J (2*n^(1/4 : ℝ)), mul_le_mul_of_nonneg_left h (show 0 ≤ n by linarith)]
 
 /-- Any fixed exponent strictly below the population reference is eventually attained. -/
-theorem reference (hf : UnitDensity f f') {E : ℝ} (he : E < energy f - 1) :
-    ∀ᶠ d in typical f, exp (N d * E / 4) ≤ resolutions.card * W d := by
+theorem reference_on {l : Filter Draw} (hs : Tendsto Draw.n l atTop)
+    (hin : ∀ᶠ d in l, Inside d.X)
+    (hclose : ∀ ε : ℝ, 0 < ε → ∀ᶠ d in l, sqDist (splinePilot (cells d.n 1) d.X) f ≤ ε)
+    (hf : UnitDensity f f') {E : ℝ} (he : E < energy f - 1) :
+    ∀ᶠ d in l, exp (N d * E / 4) ≤ resolutions.card * W d := by
+  have hgrows : Tendsto N l atTop := tendsto_natCast_atTop_atTop.comp hs
+  have hv : Tendsto (fun d => N d ^ (-(3/4):ℝ)) l (𝓝 0) := by
+    simpa [Function.comp_def] using
+      (tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 3/4)).comp hgrows
   let b := (energy f - 1 - E) / 3
   have hb : 0 < b := by unfold b; linarith
   have he0 : 0 ≤ energy f := integral_nonneg fun _ => sq_nonneg _
@@ -109,9 +116,9 @@ theorem reference (hf : UnitDensity f f') {E : ℝ} (he : E < energy f - 1) :
     unfold a
     rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
     linarith
-  filter_upwards [inside hf.toUnitH1, pilot_close hf (mul_pos ha hb),
-    (sizes f).eventually (cells_ord one_pos), (grows f).eventually (eventually_ge_atTop 2),
-    (vanish (f := f) (by norm_num : -(3/4:ℝ) < 0)).eventually
+  filter_upwards [hin, hclose _ (mul_pos ha hb),
+    hs.eventually (cells_ord one_pos), hgrows.eventually (eventually_ge_atTop 2),
+    hv.eventually
       (gt_mem_nhds (show 0 < b/36 by positivity))] with d hx hdist hJ hn hsmall
   let J := cells d.n 1
   have hj : 0 < J := hJ.1
@@ -151,5 +158,9 @@ theorem reference (hf : UnitDensity f f') {E : ℝ} (he : E < energy f - 1) :
         exact hh
        _ ≤ _ := mul_le_mul (by exact_mod_cast Finset.card_filter_le _ _) hw
           (by unfold globalWeight; dsimp; positivity) (by positivity)
+
+theorem reference (hf : UnitDensity f f') {E : ℝ} (he : E < energy f - 1) :
+    ∀ᶠ d in typical f, exp (N d * E / 4) ≤ resolutions.card * W d := by
+  exact reference_on (sizes f) (inside hf.toUnitH1) (fun _ => pilot_close hf) hf he
 
 end OracleCount.RegularSecond.Aggregate

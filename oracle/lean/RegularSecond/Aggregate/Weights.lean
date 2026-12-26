@@ -22,31 +22,39 @@ structure Admissible (h : ℝ → ℝ) (w : Draw → ℝ) : Prop where
   pos : ∀ d, 0 ≤ w d
   cap : ∀ d, 2 ≤ N d → w d ≤ exp (1/2) * exp (N d * rate h d / 4)
 
-theorem rate_limit (hf : UnitH1 f f') (hh : Feature h) :
-    Tendsto (rate h) (typical f) (𝓝 (pop f h ^ 2)) := by
-  have hN : Tendsto (fun d => N d - 1) (typical f) atTop := by
+theorem rate_limit_on {l : Filter Draw} (hg : Tendsto N l atTop)
+    (hm : Tendsto (fun d => emp d h) l (𝓝 (pop f h))) :
+    Tendsto (rate h) l (𝓝 (pop f h ^ 2)) := by
+  have hN : Tendsto (fun d => N d - 1) l atTop := by
     refine tendsto_atTop.2 fun a => ?_
-    filter_upwards [(grows f).eventually (eventually_ge_atTop (a+1))] with d hd
+    filter_upwards [hg.eventually (eventually_ge_atTop (a+1))] with d hd
     linarith
-  have hz := tendsto_const_nhds (x := (1:ℝ)) (f := typical f) |>.add
+  have hz := tendsto_const_nhds (x := (1:ℝ)) (f := l) |>.add
     (tendsto_const_nhds (x := (2:ℝ)) |>.div_atTop hN)
   unfold rate
-  simpa only [add_zero, one_mul] using hz.mul ((mean_limit hf hh).pow 2)
+  simpa only [add_zero, one_mul] using hz.mul (hm.pow 2)
 
-theorem suppressed (hf : UnitDensity f f') (hh : Feature h) (hw : Admissible h w)
+theorem rate_limit (hf : UnitH1 f f') (hh : Feature h) :
+    Tendsto (rate h) (typical f) (𝓝 (pop f h ^ 2)) := by
+  exact rate_limit_on (grows f) (mean_limit hf hh)
+
+theorem suppressed_on {l : Filter Draw} (hs : Tendsto Draw.n l atTop)
+    (hr : ∀ E : ℝ, E < energy f - 1 → ∀ᶠ d in l, exp (N d * E / 4) ≤ resolutions.card * W d)
+    (hlm : Tendsto (rate h) l (𝓝 (pop f h ^ 2))) (hw : Admissible h w)
     (hbad : pop f h ^ 2 < energy f - 1) {B ε : ℝ} (hb : 0 ≤ B) (he : 0 < ε) :
-    ∀ᶠ d in typical f, w d * B ≤ ε / N d * W d := by
+    ∀ᶠ d in l, w d * B ≤ ε / N d * W d := by
+  have hg : Tendsto N l atTop := tendsto_natCast_atTop_atTop.comp hs
   obtain ⟨E, ha, hb'⟩ := exists_between hbad
   obtain ⟨D, ha', hD⟩ := exists_between ha
   let c := (E-D)/4
   have hc : 0 < c := by unfold c; linarith
-  have hz : Tendsto (fun d => N d * exp (-(c*N d))) (typical f) (𝓝 0) := by
+  have hz : Tendsto (fun d => N d * exp (-(c*N d))) l (𝓝 0) := by
     simpa only [rpow_one, Function.comp_def, N] using
-      (tendsto_mul_exp (r := 1) one_pos hc).comp (sizes f)
+      (tendsto_mul_exp (r := 1) one_pos hc).comp hs
   have hl := hz.const_mul (exp (1/2) * resolutions.card * B)
   rw [mul_zero] at hl
-  filter_upwards [reference hf hb', (rate_limit hf.toUnitH1 hh).eventually (gt_mem_nhds ha'),
-    (grows f).eventually (eventually_ge_atTop 2), hl.eventually (gt_mem_nhds he)]
+  filter_upwards [hr E hb', hlm.eventually (gt_mem_nhds ha'),
+    hg.eventually (eventually_ge_atTop 2), hl.eventually (gt_mem_nhds he)]
     with d href hd hn hsmall
   have hn0 : 0 < N d := by linarith
   have h1 : exp (N d * rate h d / 4) ≤ exp (-(c*N d)) * (resolutions.card * W d) := by
@@ -61,6 +69,11 @@ theorem suppressed (hf : UnitDensity f f') (hh : Feature h) (hw : Admissible h w
        _ = (exp (1/2) * resolutions.card * B * (N d * exp (-(c*N d)))) / N d * W d := by
           field_simp
        _ ≤ _ := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hsmall.le hn0.le) hW.le
+
+theorem suppressed (hf : UnitDensity f f') (hh : Feature h) (hw : Admissible h w)
+    (hbad : pop f h ^ 2 < energy f - 1) {B ε : ℝ} (hb : 0 ≤ B) (he : 0 < ε) :
+    ∀ᶠ d in typical f, w d * B ≤ ε / N d * W d := by
+  exact suppressed_on (sizes f) (fun _ => reference hf) (rate_limit hf.toUnitH1 hh) hw hbad hb he
 
 theorem controlled (hf : UnitDensity f f') (hh : Feature h) (hw : Admissible h w) :
     Controlled f (component h w) := by

@@ -2,7 +2,7 @@
 
 This paper argument uses the quantitative estimates of [regular-exact.md](https://github.com/JonasMoss/phorogram/blob/47739f7/oracle/notes/regular-exact.md) at 47739f7, called E below. It goes beyond the Lean proof of [exact_choice_unit](https://github.com/JonasMoss/phorogram/blob/47739f7/oracle/lean/RegularSecond/Spline/Main.lean). We work in exact arithmetic.
 
-For the frozen single-feature rule, [exact_empirical_unit](../../../lean/RegularSecond/Aggregate/Empirical.lean) now proves exact recovery in probability. Its [proof](../../../lean/RegularSecond/Aggregate/README.md) uses fourth moments and a uniform margin of 1/(240n). The rates and expected regret below are paper results.
+For the frozen single-feature rule, [exact_empirical_unit](../../../lean/RegularSecond/Aggregate/Empirical.lean) now proves exact recovery in probability. Its [proof](../../../lean/RegularSecond/Aggregate/README.md) uses fourth moments and a uniform margin of 1/(240n). A separate [Lean argument](../../../lean/RegularSecond/Aggregate/Regret.lean) bounds expected regret by $O(n^{-17/24})$. The stronger rates below are paper results.
 
 ## Setting
 

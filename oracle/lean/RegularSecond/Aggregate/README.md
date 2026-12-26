@@ -4,7 +4,7 @@ Build with `lake build RegularSecond.Aggregate.Main` at the repository root.
 All results concern exact real arithmetic and outer probabilities.
 `Exact` means the probability of failure tends to zero. Success requires
 the unique menu minimizer to equal the unique loss minimizer among **all**
-positive integer counts. There is no assertion here about expected regret.
+positive integer counts. The unit-interval result below also bounds expected regret.
 
 ## Line and half-line
 
@@ -80,8 +80,48 @@ The uniform component uses h = 0.
 
 The finite sum preserves this control. The final theorem instantiates
 the weight bounds for the exact screen, width-dependent center counts
-and uniform offset. The [paper proof](../../../sim/regular/aggregate/stability.md)
-also addresses expected regret and more general dictionaries. The Lean
-proof concerns exact recovery in probability. Neither the Python
-implementations nor the banded solver, tail truncation or floating-point
-arithmetic are verified.
+and uniform offset.
+
+### Expected regret on the unit interval
+
+Under the same `UnitDensity` assumptions, [Regret](Regret.lean) proves
+
+$$
+0 \le \mathbb{E}[L_{\hat m}-\inf_{m\ge1}L_m] \le C_f n^{-17/24}
+$$
+
+for all sufficiently large n. The theorem `expected_regret` works for every
+measurable choice among menu minimizers. Theorem `empirical_regret` uses
+`pick`, the smallest minimizer, and `first_order_regret` gives convergence
+to zero after multiplication by n^(2/3). [Selection](Selection.lean) proves
+measurability of the scores and of the downward tie break. The arbitrary
+fallback of one bin in the definition of `pick` is unused once the menu is
+nonempty.
+
+The proof controls losses even on samples where the empirical winner differs
+from hindsight. [Budget](Budget.lean) bounds the mean squared spline error by
+O(n^(−3/4)) and the mean squared coefficient error by O(1/n).
+[WeightedRisk](WeightedRisk.lean) bounds the contribution of each auxiliary
+model relative to its own weight plus the total spline weight. When the model
+is misspecified, either it has negligible relative weight or the reference
+fit or coefficient estimate has a large error. In the latter case a bounded
+model error can be charged to that large squared error.
+
+[Comparison](Comparison.lean) and [OracleBound](OracleBound.lean) combine the
+finite collection into a single nonnegative remainder Y with mean
+O(n^(−3/4)). For every menu count k and 0 < t ≤ 1/2, simultaneously,
+
+$$
+L_{\hat m}\le (1+4t)L_k + 4Y/t.
+$$
+
+[Benchmark](Benchmark.lean) chooses the ceiling of the leading optimal
+count. Its expected loss is O(n^(−2/3)) and its expected regret is at most
+O(n^(−3/4)). Balancing the two errors with t = n^(−1/24) yields the result.
+
+The [paper proof](../../../sim/regular/aggregate/stability.md) gives the
+sharper O(n^(−5/6−a)) bound for some a > 0 and treats more general
+dictionaries. Matching that rate in Lean remains open. The bound above
+does not establish the leading constant in the second-order gain.
+The Python implementations, banded solver, tail truncation and
+floating-point arithmetic are outside the formal claims.
