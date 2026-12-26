@@ -29,7 +29,12 @@ an additional quarter-log moment. For `shifts=True` on the line,
 [Phases.eight_phase](../../../../lean/RegularSecond/Aggregate/PhaseGain.lean)
 proves the full leading expected gain and negligible normalized regret
 against all positive widths and origins under the same three assumptions.
-This concerns exact kernels and arithmetic. Lean uses right-closed bins
+[Phases.eight_phase_discrete](../../../../lean/RegularSecond/Aggregate/PhaseNoMoment.lean)
+drops the tail assumption for hindsight over all positive integer counts
+and eight phases. The [paired study](../validation/README.md) compares
+both selectors with the same eight-phase oracle on the search window.
+
+The theory concerns exact kernels and arithmetic. Lean uses right-closed bins
 and the simulation uses left-closed bins, which agree almost surely on
 the fixed candidate menu for a sample from a density.
 Numerical verification is tracked in [issue #17](https://github.com/JonasMoss/phorogram/issues/17).
