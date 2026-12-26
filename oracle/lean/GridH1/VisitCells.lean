@@ -37,16 +37,21 @@ theorem geometric_sqrt (k : ℕ) : ∑ i ∈ Finset.range k, √((2:ℝ)^i) ≤ 
     rw [Finset.sum_range_succ, pow_succ, sqrt_mul (by positivity)]
     nlinarith [sqrt_nonneg ((2:ℝ)^k)]
 
+/-- Agreement up to the noise scale at depth i in probability time. -/
+def NearHits (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) (v : ℝ → ℝ) (P : Finset ℝ) (i : ℕ) : Prop :=
+  ∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧
+    |before (times f X) y - n*y - √(n:ℝ)*v y| ≤ √(n*width i)
+
 /-- Visited cells of every depth up to d+J, with one bound for all depths. -/
-theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ),
+theorem curve_cells_all_near {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ),
     1 ≤ T → T ≤ 2^d → Scales n T d J → ∀ {f g : ℝ → ℝ} {lam : ℝ}, PosDens f g lam →
     ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) → Integrable D (iidLaw (densLaw f) n) →
     ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T →
     ∃ H : ℕ → (Fin n → ℝ) → ℝ, (∀ i ≤ d+J, Integrable (H i) (iidLaw (densLaw f) n) ∧
       (∀ X, 0 ≤ H i X) ∧ ∫ X, H i X ∂iidLaw (densLaw f) n ≤ A*(√T*√((2:ℝ)^i))) ∧
       ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
-        Knots f X v P → ∀ i ≤ d+J, ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
-  obtain ⟨A, hA, h⟩ := curve_cells A₀ hA₀
+        ∀ i ≤ d+J, NearHits f X v P i → ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
+  obtain ⟨A, hA, h⟩ := curve_cells_near A₀ hA₀
   refine ⟨A+2, by positivity, fun n T d J hT hTd hs {f g lam} hf D hD hD0 hDi hDm => ?_⟩
   have := hf.prob
   have hT' : 0 < T := by linarith
@@ -54,7 +59,7 @@ theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A
       Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
       ∫ X, V X ∂iidLaw (densLaw f) n ≤ (A+2)*(√T*√((2:ℝ)^i)) ∧
       ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
-        Knots f X v P → ((P.image (cellOf i)).card:ℝ) ≤ V X := by
+        NearHits f X v P i → ((P.image (cellOf i)).card:ℝ) ≤ V X := by
     have hp : 0 ≤ √T*√((2:ℝ)^i) := by positivity
     rcases lt_or_ge i d with hid | hid
     · refine ⟨fun _ => 2^i, integrable_const _, fun _ => by positivity, ?_, ?_⟩
@@ -85,27 +90,39 @@ theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A
   choose! H hH using key
   refine ⟨H, fun i hi => ⟨(hH i hi).1, (hH i hi).2.1, (hH i hi).2.2.1⟩, ?_⟩
   have hall : ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ i, i ≤ d+J → ∀ v : ℝ → ℝ,
-      HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ, Knots f X v P →
+      HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ, NearHits f X v P i →
       ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
     refine ae_all_iff.mpr fun i => ?_
     by_cases hi : i ≤ d+J
     · filter_upwards [(hH i hi).2.2.2] with X hX _ using hX
     · exact ae_of_all _ fun X h => (hi h).elim
-  filter_upwards [hall] with X hX v hv P hP i hi using hX i hi v hv P hP
+  filter_upwards [hall] with X hX v hv P i hi hP using hX i hi v hv P hP
 
-/-- The ancestors of a subset W of the visited cells. -/
-theorem nodes_split_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N : ℕ} {W : Finset ℕ}
-    (hW : W ⊆ P.image (cellOf N)) {H : ℕ → ℝ} (hH0 : ∀ i ≤ N, 0 ≤ H i)
-    (hH : ∀ i ≤ N, ((P.image (cellOf i)).card:ℝ) ≤ H i) (r : ℕ) :
+/-- Visited cells of every depth up to d+J, with one bound for all depths. -/
+theorem curve_cells_all {A₀ : ℝ} (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ),
+    1 ≤ T → T ≤ 2^d → Scales n T d J → ∀ {f g : ℝ → ℝ} {lam : ℝ}, PosDens f g lam →
+    ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) → Integrable D (iidLaw (densLaw f) n) →
+    ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T →
+    ∃ H : ℕ → (Fin n → ℝ) → ℝ, (∀ i ≤ d+J, Integrable (H i) (iidLaw (densLaw f) n) ∧
+      (∀ X, 0 ≤ H i X) ∧ ∫ X, H i X ∂iidLaw (densLaw f) n ≤ A*(√T*√((2:ℝ)^i))) ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
+        Knots f X v P → ∀ i ≤ d+J, ((P.image (cellOf i)).card:ℝ) ≤ H i X := by
+  obtain ⟨A,ha,h⟩ := curve_cells_all_near hA₀
+  refine ⟨A,ha,fun n T d J ht htd hs {f g lam} hf D hd hp hi he => ?_⟩
+  obtain ⟨H,b,u⟩ := h n T d J ht htd hs hf D hd hp hi he
+  refine ⟨H,b,?_⟩
+  filter_upwards [u] with X hu v hv P hP i hi
+  apply hu v hv P i hi
+  intro y hy
+  obtain ⟨loc,hit⟩ := hP y hy
+  exact ⟨loc,by rw [← hit,sub_self,abs_zero]; exact sqrt_nonneg _⟩
+
+private theorem nodes_by_level {N : ℕ} {W : Finset ℕ} {H : ℕ → ℝ}
+    (hH0 : ∀ i ≤ N, 0 ≤ H i)
+    (h2 : ∀ j ≤ N, ((W.image fun l => l/2^j).card:ℝ) ≤ H (N-j)) (r : ℕ) :
     (nodes N W:ℝ) ≤ r*(W.card:ℝ) + ∑ i ∈ Finset.range (N+1-r), H i := by
   have h1 (j : ℕ) : ((W.image fun l => l/2^j).card:ℝ) ≤ W.card := by
     exact_mod_cast Finset.card_image_le
-  have h2 (j : ℕ) (hj : j ≤ N) : ((W.image fun l => l/2^j).card:ℝ) ≤ H (N-j) := by
-    refine le_trans ?_ (hH (N-j) (by omega))
-    refine Nat.cast_le.mpr (Finset.card_le_card fun k hk => ?_)
-    obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hk
-    obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp (hW hl)
-    exact Finset.mem_image.mpr ⟨y, hy, (cellOf_div hj (hP y hy)).symm⟩
   unfold nodes
   push_cast
   rcases le_total r (N+1) with hr | hr
@@ -125,6 +142,61 @@ theorem nodes_split_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N : ℕ} {W :
     have h4 : ((N+1:ℕ):ℝ) ≤ r := by exact_mod_cast hr
     simp only [Finset.sum_const, Finset.card_range, nsmul_eq_mul]
     nlinarith [Nat.cast_nonneg (α := ℝ) W.card]
+
+/-- The ancestors of a subset W of the visited cells. -/
+theorem nodes_split_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N : ℕ} {W : Finset ℕ}
+    (hW : W ⊆ P.image (cellOf N)) {H : ℕ → ℝ} (hH0 : ∀ i ≤ N, 0 ≤ H i)
+    (hH : ∀ i ≤ N, ((P.image (cellOf i)).card:ℝ) ≤ H i) (r : ℕ) :
+    (nodes N W:ℝ) ≤ r*(W.card:ℝ) + ∑ i ∈ Finset.range (N+1-r), H i := by
+  refine nodes_by_level hH0 ?_ r
+  intro j hj
+  refine le_trans ?_ (hH (N-j) (by omega))
+  refine Nat.cast_le.mpr (Finset.card_le_card fun k hk => ?_)
+  obtain ⟨l, hl, rfl⟩ := Finset.mem_image.mp hk
+  obtain ⟨y, hy, rfl⟩ := Finset.mem_image.mp (hW hl)
+  exact Finset.mem_image.mpr ⟨y, hy, (cellOf_div hj (hP y hy)).symm⟩
+
+private theorem div_near {u v c d : ℕ} (hd : 0 < d) (h : u ≤ v+c) :
+    u/d ≤ v/d+c := by
+  apply Nat.lt_succ_iff.mp
+  rw [Nat.div_lt_iff_lt_mul hd]
+  have t : v < (v/d+1)*d := (Nat.div_lt_iff_lt_mul hd).mp (Nat.lt_succ_self _)
+  have s : c ≤ c*d := Nat.le_mul_of_pos_right _ hd
+  rw [Nat.succ_eq_add_one, show v/d+c+1 = v/d+1+c by omega, Nat.add_mul]
+  omega
+
+/-- A leaf may be up to c indices away from a visited leaf. At each coarser
+level each occupied ancestor still covers at most 2c+1 possible indices. -/
+theorem nodes_near_le {P : Finset ℝ} (hP : ∀ y ∈ P, 0 < y) {N c : ℕ} {W : Finset ℕ}
+    (hW : ∀ l ∈ W, ∃ y ∈ P, l ≤ cellOf N y+c ∧ cellOf N y ≤ l+c)
+    {H : ℕ → ℝ} (hH0 : ∀ i ≤ N, 0 ≤ H i)
+    (hH : ∀ i ≤ N, ((P.image (cellOf i)).card:ℝ) ≤ H i) (r : ℕ) :
+    (nodes N W:ℝ) ≤ r*(W.card:ℝ) + (2*(c:ℝ)+1)*∑ i ∈ Finset.range (N+1-r), H i := by
+  rw [Finset.mul_sum]
+  refine nodes_by_level (H := fun i => (2*(c:ℝ)+1)*H i)
+    (fun i hi => mul_nonneg (by positivity) (hH0 i hi)) ?_ r
+  intro j hj
+  let S := P.image (cellOf (N-j))
+  let B := Finset.range (2*c+1)
+  have sub : (W.image fun l => l/2^j) ⊆
+      (B ×ˢ S).image (fun z => z.2+z.1-c) := by
+    intro k hk
+    obtain ⟨l,hl,rfl⟩ := Finset.mem_image.mp hk
+    obtain ⟨y,hy,h1,h2⟩ := hW l hl
+    have a := div_near (show 0 < 2^j by positivity) h1
+    have b := div_near (show 0 < 2^j by positivity) h2
+    let t := cellOf N y / 2^j
+    have ht : t ∈ S := Finset.mem_image.mpr ⟨y,hy,(cellOf_div hj (hP y hy)).symm⟩
+    refine Finset.mem_image.mpr ⟨(l/2^j+c-t,t), Finset.mem_product.mpr ⟨?_,ht⟩,?_⟩
+    · apply Finset.mem_range.mpr
+      unfold t
+      omega
+    · dsimp [t]
+      rw [Nat.add_sub_of_le b, Nat.add_sub_cancel]
+  have h := (Finset.card_le_card sub).trans Finset.card_image_le
+  rw [Finset.card_product, show B.card = 2*c+1 from Finset.card_range _] at h
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left (hH (N-j) (by omega)) (by positivity))
+  exact_mod_cast h
 
 /-- The number of levels that are treated by their number of leaves. -/
 def skip (μ : ℝ) : ℕ := ⌈log (1/μ)⌉₊

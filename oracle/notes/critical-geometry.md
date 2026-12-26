@@ -81,7 +81,7 @@ The same bounds hold for a fixed multiple of $h$ on slopes.
 For any chosen subcollection of $J$ tiles, potentially sample-dependent,
 on the global good event,
 $$
- \#\{\text{bins wholly inside these tiles}\}
+ \#\{\text{bins wholly inside a single chosen tile}\}
  + L^{-1}\!\!\sum_{\text{such bins}} Z_I^2
  \le C(J+R/L).                                                  \tag{2}
 $$
@@ -119,7 +119,7 @@ losses are polynomially bounded in $n$ by $w^{-1}\le n$ eventually,
 fixed powers and the KL smoothing floor. Take $D$ large enough.
 Thus all flat tiles together, a fixed number of slope tiles at each
 piece boundary, and any collection of slope tiles of expected size
-$O(dL^{-D})$ cost $o(1/L)$ in expected scaled short loss and
+$O(dL^{-D})$ with $D>1$ cost $o(1/L)$ in expected scaled short loss and
 $o(d/L)$ in expected short count. This does not assert that
 long-bin loss on flats has the same bound.
 
@@ -284,7 +284,7 @@ and the within-bin variation contributes $O(nu^3)=o(1)$ in units
 of $1/n$ by orthogonality. Mixing by $1/n$ changes the standardised
 height by $O(\sqrt{n|I|}/n)$. Use $d^3=n/L$, §3 and the exceptional
 loss estimate of §2, including flats. This proves the second claim.
-At $x=2\log L+s$ this supplies condition 3 in the
+At $x=2\log L+s$ for $s$ bounded above this supplies the short estimate of condition 2 in the
 [conditional argmin theorem](critical-optimum.md), since
 $e^{-s/2}/|s|\to\infty$ as $s\to-\infty$. It gives no estimate
 of the long-bin increment in condition 2.

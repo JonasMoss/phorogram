@@ -8,6 +8,20 @@ Everything is easier to read without scaling: $n^{-2/3}(G/T)^{-1/2}=(nG)^{-1/2}$
 
 ## 1. Results
 
+**Subsequent result.** For $G\ge n$ see the
+[upper](grid-excess-upper.md) and [lower](grid-excess-lower.md) proofs
+and their [AI review](../reviews/grid-excess-ref.md). For a fixed
+nonuniform $H^1$ density and $n$ sufficiently large, the optimal
+expected excess over deterministic menus of at most $G+1$ points
+and that of the equal grid both have order
+$$
+ \begin{cases}
+ (nG)^{-1/2}, & n^{1/3}\le G\le n,\\
+ G^{-1}, & G\ge n .
+ \end{cases}
+$$
+The two orders agree at $G=n$. No asymptotic leading constant is claimed.
+
 **Theorem 1 (upper bound).** There is $K$ that depends only on $Q$ such that for every $n\ge1$ and $\frac1n\le d\le n^{-1/3}$ there is a function $R\ge0$ of the sample with
 $$\mathbb ER\le K\Bigl(\frac dn\Bigr)^{1/2}\qquad\text{and}\qquad L_S\le L_*+R\ \text{ for every }d\text{-fine }S,\text{ almost surely.}$$
 The set $S$ may depend on the sample. In particular $\mathbb E(L_G-L_*)\le K(nG)^{-1/2}$ for $T\le G\le n$.
@@ -20,7 +34,7 @@ $$c_f(G/T)^{-1/2}\le n^{2/3}\,\mathbb E(L_G-L_*)\le C_f(G/T)^{-1/2}\qquad(n\ge n
 
 **Theorem 3 (beyond $n$).** (a) $\mathbb E(L_G-L_*)\le\frac Kn\bigl(\frac nG\bigr)^{1/100}$ for $G\ge n$. (b) With probability at least $1-Mn^2/G$, $L_G-L_*\le K/G$. Also $\mathbb E(L_G-L_*)\le Kn^2/G$. $K$ depends only on $Q$.
 
-*What happens near $G=n$.* The range in the corollary may be extended to $G\le C_0n$ for any fixed $C_0$, by Theorem 1 with $d=\frac1n$ for the upper half. It cannot be extended to all $G$: by Theorem 3(b) $L_G-L_*=O_P(1/G)$ for $G\gg n^2$, which is far below $(nG)^{-1/2}$, and the means are of smaller order for $G\gg n^5$. *Heuristic:* the true order for $G\ge n$ is $\frac1G$. A knot of the free optimum is at an observation or between two of them. (Both occur. For $n=1$, $f=2x$, $X_1=0.6$ the only optimal knot is $1-\frac1{\sqrt2}$.) If one of the two cells next to it contains no other observation, rounding it to that side changes $E$ by $O(\frac1G)$ only. A second observation in the cell has probability of order $\frac nG$ and costs $\frac1n$. The simulation shows this order from $G\approx2n$ on. It is not proved.
+*What happens near $G=n$.* The range in the corollary may be extended to $G\le C_0n$ for any fixed $C_0$, by Theorem 1 with $d=\frac1n$ for the upper half. It cannot be extended to all $G$: by Theorem 3(b) $L_G-L_*=O_P(1/G)$ for $G\gg n^2$, which is far below $(nG)^{-1/2}$, and the means are of smaller order for $G\gg n^5$. *Original heuristic:* the true order for $G\ge n$ is $\frac1G$. A knot of the free optimum is at an observation or between two of them. (Both occur. For $n=1$, $f=2x$, $X_1=0.6$ the only optimal knot is $1-\frac1{\sqrt2}$.) If one of the two cells next to it contains no other observation, rounding it to that side changes $E$ by $O(\frac1G)$ only. A second observation in the cell has probability of order $\frac nG$ and costs $\frac1n$. The simulation shows this order from $G\approx2n$ on. The later proofs above establish the order.
 
 **Status of the steps.** "Quoted" is a textbook fact.
 
@@ -33,7 +47,7 @@ $$c_f(G/T)^{-1/2}\le n^{2/3}\,\mathbb E(L_G-L_*)\le C_f(G/T)^{-1/2}\qquad(n\ge n
 | Lemma 10, choice of the centres | proved from the maximal inequality of Hardy and Littlewood (quoted) |
 | Lemma 11, geometry | proved. The numbers are recomputed in `margins.py` |
 | Lemma 12, probability | proved from the functional central limit theorem for martingales and the support of the Brownian law (quoted) |
-| Order $\frac1G$ for $G\ge n$ | heuristic |
+| Order $\frac1G$ for $G\ge n$ | proved in the linked follow-up notes |
 
 **What is used from the older notes.** The tax on wild knots and the exchange with a fresh path are from [mesh-upper.md](wip/mesh-upper.md). The geometry of section 5 is that of [mesh-lower.md](wip/mesh-lower.md). Three things are new.
 
@@ -304,10 +318,10 @@ Put $e=0$. If two partitions with knots in $\tilde S$ agree outside $[A,A']$, th
 
 The other side is the same. From now on everything happens in $[-41,41]\subset[-\Lambda,\Lambda]$. Let $\Gamma$ be the cost of $\pi$ from $A$ to $A'$.
 
-*An upper bound for $\Gamma$.* Let $\lambda_0=10^{-3}$. Use this partition. It has the knot $t_+$. On the left, if $x<\lambda_0+\mu$, it has the bin $[A,t_+]$. Otherwise it has the bin $[a_-,t_+]$ and bins with lengths in $[\lambda_0,3\lambda_0]$ between $A$ and $a_-$. The same on the right. The two bins at $t_+$ cost at most $2\bigl(\frac{(1+\lambda_0)^3}{12}+\theta^2\bigr)$ plus something small. The short bins are flat by condition 3. They cost at most $80\bigl(\frac{9\lambda_0^2}6+\frac{4\zeta^2}{\lambda_0^2}\bigr)$ plus something small. In total
+*An upper bound for $\Gamma$.* Let $\lambda_0=10^{-3}$. Use this partition. It has the knot $t_+$. On the left, if $x<\lambda_0+\mu$, it has the bin $[A,t_+]$. Otherwise it has the bin $[a_-,t_+]$ and bins with lengths in $[\lambda_0,3\lambda_0]$ between $A$ and $a_-$. The same on the right. The two bins at $t_+$ cost at most $2\bigl(\frac{(1+\lambda_0)^3}{12}+(\theta+\zeta)^2\bigr)$ plus something small. The short bins are flat by condition 3. They cost at most $80\bigl(\frac{9\lambda_0^2}6+\frac{4\zeta^2}{\lambda_0^2}\bigr)$ plus something small. In total
 $$\Gamma\le0.2490 .\tag{5.1}$$
 
-**(b) No knot of $\pi$ has $\varsigma<|t|<1-\varsigma$.** Its height is at least $5$. By the inequality of Cauchy and Schwarz the squares from $A$ to the knot are at least $\frac{25}{1+x}$. The first bin is at least $x-\mu$ long. So $\Gamma\ge\frac{((x-\mu)^+)^3}{12}+\frac{25}{1+x}-K\epsilon>1$.
+**(b) No knot of $\pi$ has $\varsigma<|t|<1-\varsigma$.** Its height is at least $5$. The distance from $A$ is at most $2+x\le42$, including for positive $t$, and $w(A)<0$. Cauchy–Schwarz gives squared increment cost at least $25/(2+x)\ge25/42>0.2490$, contradicting (5.1).
 
 **(c) $\pi$ has a knot with $|t|\le\varsigma$.** If not, a bin covers $[-1+\varsigma,1-\varsigma]$ and costs at least $\frac{8(1-\varsigma)^3}{12}-K\epsilon>0.66$.
 

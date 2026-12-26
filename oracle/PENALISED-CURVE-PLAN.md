@@ -1,5 +1,6 @@
 # Fixed-offset risk and the next penalty scale
 
+For the current Lean coverage and upstream probability sources see the [scan, refresh and pressure audit](PENALISED-SCAN-LEAN.md).
 The [curve](notes/critical-curve.md) is a paper proof draft. Two separate
 agent reviews checked the [scan, bridge and transform](reviews/curve-local-ref.md)
 and the [global selection argument](reviews/curve-selection-ref.md).
@@ -41,9 +42,47 @@ The Lean target `lake build Penalised` includes these results.
   of the scalar profile, including the $11/3$ price coefficient.
 
 The Brownian shifts, conditional scans, empirical geometry and
-phase retention still need Lean instantiations. The main open mathematical
-estimate is condition 2 of the [argmin theorem](notes/critical-optimum.md),
-the long-bin risk increment at relative precision $1/L$.
+phase retention still need Lean instantiations. The [chain audit](reviews/price-chain.md) lists the remaining
+dependencies of the [argmin theorem](notes/critical-optimum.md).
+
+## Long-bin increment
+
+The [long-bin draft](notes/critical-long.md) uses translated regular
+grids to bound the mean squared spacing error and separate the
+sampling variance. The [Lean checks](lean/Penalised/FastLongResponse.lean)
+include the deterministic comparison and a conditional equivalence
+with the response of the corrected count. The new
+[pressure comparison](notes/response-window.md) combines
+[short-bin surcharges](notes/response-pressure.md),
+[Brownian dilation](notes/response-dilation.md) and a
+[curvature estimate](notes/response-curvature.md). Conditional on
+the paper inputs it gives the proposed price outside a sparse set
+and a one-sided lower bound everywhere. The
+[Lean secant results](lean/Penalised/FastResponseSecant.lean)
+verify the abstract comparison and tilt ordering. The
+[all-sequence profile](notes/response-profile.md) reduces the
+conjecture to a unit-increment bound and gives a finite-horizon
+price comparison. Its [deterministic lemmas](lean/Penalised/FastResponseProfile.lean)
+are checked in Lean. The [interlacing draft](notes/response-interlace.md)
+reduces the remaining question to a finite Brownian count difference
+and bounds the coarse noise contribution.
+
+## Fine-scale count response
+
+The [cut prediction argument](notes/response-tubes.md) proposes
+a proof of the unit-increment bound without exceptional prices.
+It estimates the derivative of the expected count with respect to
+log noise amplitude using a Gaussian score on a long finite grid.
+[Convex hull conditioning](notes/response-hull.md) gives a second
+way to control fine innovations. The [band calculation](notes/response-fine.md)
+is an alternative intermediate reduction.
+
+Lean verifies [interlacing comparisons](lean/Penalised/FastInterlace.lean),
+the [conditional count equivalence](lean/Penalised/FastCountCriterion.lean),
+and [refresh and slope bounds](lean/Penalised/FastBridgeScore.lean).
+Remaining work includes the Gaussian scale derivative, phase prediction,
+probability estimates for the retained innovations and the passage
+from the Brownian model to the empirical histogram.
 
 ## Source search for Lean probability results
 

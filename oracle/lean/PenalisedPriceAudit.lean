@@ -1,0 +1,20 @@
+import Penalised
+#print axioms OracleCount.Penalised.Extreme.Fast.weight_compare
+#print axioms OracleCount.Penalised.Extreme.Fast.mean_weight_compare
+#print axioms OracleCount.Penalised.Extreme.Fast.offset_localisation
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.offset_balance
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.offset_support
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.offset_barrier
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.offset_forced
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.offset_limit
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.price_limit
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.unit_correction
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.corrected_limit
+#print axioms OracleCount.Penalised.Extreme.Fast.LongResponse.Phase.mean_gain
+#print axioms OracleCount.Penalised.Extreme.Fast.LongResponse.Phase.normal_interval
+#print axioms OracleCount.Penalised.Extreme.Fast.LongResponse.Phase.normal_tie
+#print axioms OracleCount.Penalised.Extreme.Fast.LongResponse.Phase.two_winners
+#print axioms OracleCount.Penalised.Extreme.Fast.LongResponse.pruned_score_second_moment
+#print axioms OracleCount.Penalised.Extreme.Fast.LongResponse.selected_retained_bound
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.PriceExpansion.forced
+#print axioms OracleCount.Penalised.Extreme.Fast.CurveAudit.PriceExpansion.iff_limit

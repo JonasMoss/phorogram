@@ -1,6 +1,6 @@
 # Which deterministic price minimises expected loss?
 
-**Conjecture for the histogram, conditional theorem below.** Use the
+**Proposed theorem for the histogram, conditional on the paper reductions below.** Use the
 [global model](critical-global.md#statement), including continuous cut
 locations, at least one sloping piece, $L=2\log(n^{-1/3}/w)\to\infty$,
 $nw/(\log n)^3\to\infty$ and $d=(n/L)^{1/3}$. Fix a measurable
@@ -47,28 +47,19 @@ is $2b/L$ to leading order.
 
 ## Conditional argmin theorem
 
-Split $R_n=H_n+S_n$ by integrating the pointwise Bregman loss on the selected
-long and short bins respectively, with shorts of width at most
-$d^{-1}L^{-6}$. Both contributions are nonnegative (for KL use
-$2[f\log(f/\widehat f)-f+\widehat f]$ before integrating). Assume the
+Split $R_n=H_n+S_n$ by integrating the pointwise Bregman loss on
+long and short bins respectively, shorts having width at most
+$d^{-1}L^{-6}$. Both contributions are nonnegative. Assume the
 following sequential estimates, also along subsequences.
 
 1. $R_n(P)\to C$, and any prices with $R_n(\lambda)\le R_n(P)+o(1)$
    satisfy $\lambda/L\to1$ and $\lambda-B_L\to+\infty$.
-   This localisation follows if the strict first-order gaps away from
-   ratio one in [the price comparison](../PENALISED-UNIVERSAL-LEAN.md), the
-   [divergent-offset bracket](critical-tight.md) and the fixed-offset
-   law hold for the chosen evaluation. Indeed take subsequential limits
-   of the ratio and then of the offset. Every finite offset has strictly
-   positive excess, and the lower endpoint gives $3C$. Lower gaps in
-   probability suffice by nonnegativity.
-2. For every $s=o(L)$ with $2\log L+s\to+\infty$,
+2. For every $s=o(L)$ with $2\log L+s\to+\infty$, put
+   $D(s)=1+|s-s_*|+A e^{-s/2}$. Assume
    $$
-    L[H_n(P+s)-H_n(P)]=bs+o(1+|s|).
+    L[H_n(P+s)-H_n(P)]=bs+o(D(s)),\qquad
+    LS_n(P+s)=A e^{-s/2}+o(D(s)).
    $$
-3. For bounded $s$, $LS_n(P+s)=A e^{-s/2}+o(1)$. For
-   $s\to-\infty$ with $2\log L+s\to+\infty$, assume only
-   $LS_n(P+s)/|s|\to\infty$.
 
 Then a sequence achieves the stated optimality **if and only if**
 $\lambda=P+s_*+o(1)$, and
@@ -76,28 +67,68 @@ $$
  \inf_{\lambda\ge0}R_n(\lambda)=R_n(P)+G(s_*)/L+o(1/L).
 $$
 
-**Proof.** Choose prices within $L^{-2}$ of the infimum, or any
-$o(1/L)$ near minimisers. By 1 their offsets $s=\lambda-P$ are in
-the range of 2. Along $s\to+\infty$ the rescaled difference from
-$P$ tends to infinity by 2 and $S_n\ge0$, since $LS_n(P)\to A$.
-Along $s\to-\infty$ the same follows from 3. Thus $s$ is bounded.
-Along each converging subsequence the rescaled difference tends to
-$G(\lim s)$ by 2–3. Comparison with the fixed $s_*$ forces the unique
-minimum since $G''>0$. This gives the infimum expansion and the
-converse by the same bounded-offset estimates. No differentiation
-of the empirical fit or attainment of the infimum is required.
+**Proof.** By 1 any $o(1/L)$ near minimiser has an offset covered
+by 2. Set $U_n=L[R_n(P+s)-R_n(P+s_*)]$. By 2,
+$$
+ U_n=G(s)-G(s_*)+o(D(s)).
+$$
+Outside any fixed neighbourhood of $s_*$ the ratio
+$(G(s)-G(s_*))/D(s)$ has a positive lower bound. Indeed it is
+continuous and positive there and tends to $b$ and $1$ at the
+right and left ends respectively. Thus $\limsup U_n\le0$ forces
+$s\to s_*$. Conversely at $s=s_*+o(1)$ we have $U_n\to0$.
+Applying both facts to prices within $L^{-2}$ of the infimum
+gives the infimum expansion and proves the converse for all
+such offsets. No attainment or continuity of the selector in price
+is required. [Lean](../lean/Penalised/FastRiskTransfer.lean)
+checks this transfer from the displayed expansion, including
+unbounded offsets.
 
-## What remains open
+## How the paper inputs fit together
+
+For 1 use [localisation by comparison of weights](price-localisation.md).
+This avoids using the global fixed-offset curve and the divergent
+bracket. The local Gaussian scan results are still required.
+
+For 2 the [rare contribution](critical-geometry.md) gives the short
+formula for $s$ bounded above. For $s\to+\infty$ the upper mark
+bound of [the surcharge argument](response-pressure.md) at zero
+surcharge gives $o(1/L)$ after conversion to loss by the same
+good-bin expansion and exceptional loss estimate.
+
+For the long formula use [the pressure comparison](response-window.md#secants-in-the-tilt).
+The [fine-noise proof draft](response-tubes.md) gives
+$\sqrt p[j(p+1)-j(p)]\to0$ for $j(p)=F'_-(p^{-1/2})$.
+For any two prices in $[L/2,2L]$, telescoping unit steps bounds
+$\sqrt L$ times the slope variation by $o(1)$ times one plus
+their separation, uniformly. For a fixed tilt $v=\pm a$,
+$0<a\le1$, both price arguments of each secant in that calculation
+lie within $O(1+|s|)$ of $P$. Enlarge the interval by one unit at
+each end to cover left and right derivatives at any corners.
+This supplies the required slope bound without an exceptional set.
+
+Consequently the long-only negative secants have the common expansion
+$c_n+bs/L+O(a/L)+o((1+|s|)/L)$. The surcharge transfer adds the
+common $T/L$ and errors $o((1+e^{-s/2})/L)$ for each fixed $a$.
+Compare to the two bounds at zero offset, divide by $D(s)/L$,
+take the limit superior in absolute value and finally send $a$ to
+zero. This proves 2. In particular the long error need not be
+$o((1+|s|)/L)$ at negative diverging offsets.
+
+These are paper reductions. See the [chain audit](../reviews/price-chain.md)
+for the checks, dependencies and remaining Lean work.
+
+## Why first-order risk estimates alone are insufficient
 
 Even monotonicity of a hypothetical short contribution would not
-justify 3. In the limiting excess function one could replace $x$ by
+justify the short estimate in 2. In the limiting excess function one could replace $x$ by
 $x+c(x-\sqrt{\log L})_+$ for any fixed $c>0$. This preserves every
 fixed-offset limit and both divergent endpoints while changing the
 decay at $2\log L$ and hence the predicted logarithmic coefficient.
 The [local rare-mark calculation](critical-rare.md) derives the predicted tail before selection. The
 [exterior comparison](rare-exterior.md) and
 [aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
-give a proposed proof of 3, including exceptional bins and expectation
+give the short estimate for offsets bounded above, including exceptional bins and expectation
 tails. The [Lean profile calculation](../lean/Penalised/FastRareRate.lean)
 proves strict minimality at $s_*$ for $G$. Its theorem
 `priceRisk_min` also gives the exact minimiser $P+s_*$ for
@@ -112,8 +143,12 @@ moving an interior cut by $u$ in units $1/d$ from equal spacing costs
 order $Lu^2$ deterministically against Brownian fluctuations of order
 $\sqrt{L|u|}$. Their balance suggests spacing errors of order
 $L^{-1/3}$ and a quadratic bias correction of order $L^{-2/3}$ in
-scaled risk. This is a heuristic, with count adjustment and long-bin
-noise also to be checked. A correction common to nearby prices cancels
+scaled risk. The [long-bin draft](critical-long.md) bounds this
+spacing correction up to logarithms about the price-dependent
+target and finds a common sampling variance $T/L$. It relates the long estimate in 2
+to the response of the weighted count less a cubic spacing defect.
+It gives the long estimate for positive $s$ growing faster than $L^{2/3}\log L$.
+The remaining scales include all bounded offsets. A correction common to nearby prices cancels
 in 2. A correction $L^{-1}g(s)$ varying on bounded offsets instead
 adds $g(s)-g(0)$ to $G$, potentially moving its minimiser. First-order
 risk control alone cannot distinguish these possibilities.

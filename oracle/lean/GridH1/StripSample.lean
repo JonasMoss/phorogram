@@ -74,6 +74,17 @@ structure Blocks (f g : ℝ → ℝ) (a lo hi A B A₀ L d ρ γ V κ₀ η δ c
   inside : ∀ (n : ℕ) (X : Fin n → ℝ) (P : Bins), FreePartition P → lossOf f X P < c₀ →
     ∀ e ∈ P, ∀ x ∈ Icc (A+(B-A)/4) (B-(B-A)/4), x ∈ Ico e.1 e.2 → A ≤ e.1 ∧ e.2 ≤ B
 
+/-- A crossing in a low-loss bin close to the good slope set. -/
+def MarkedCross (f : ℝ → ℝ) (X : Fin n → ℝ) (P : Bins) (G : ℕ)
+    (A B lo η β : ℝ) (O : Set ℝ) (x : ℝ) : Prop :=
+  (∃ z ∈ Icc A B, z ∉ O ∧ |x-z| ≤ 1/(G:ℝ)) ∧
+    ∃ e ∈ P, A ≤ e.1 ∧ e.2 ≤ B ∧ (n:ℝ)*binLossOf f X e.1 e.2 ≤ lo*η^2 ∧
+      x ∈ Ico e.1 e.2 ∧ RobustCrossing X e.1 e.2 (β/n) x
+
+def RobustSupply (f : ℝ → ℝ) (X : Fin n → ℝ) (P : Bins) (G : ℕ)
+    (A B lo η β R : ℝ) (O : Set ℝ) : Prop :=
+  ∃ U : Finset ℝ, R ≤ (U.card:ℝ) ∧ ∀ x ∈ U, MarkedCross f X P G A B lo η β O x
+
 theorem strip_sample (S : Blocks f g a lo hi A B A₀ L d ρ γ V κ₀ η δ c₀ O)
     (hD : Dens f g) (hT : 0 < T) (hn : (n:ℝ) = T^3) (hX : Reg f X) (hG : 0 < G) (hβ : 0 < β)
     (hT1 : 1 ≤ T^2*d) (hj : 1/T ≤ γ/8) (hGT : hi*(T/G) ≤ 1) (hGρ : T/G ≤ ρ/4) {R : ℝ}
@@ -85,6 +96,7 @@ theorem strip_sample (S : Blocks f g a lo hi A B A₀ L d ρ γ V κ₀ η δ c�
     (hdis : (s : Set ℝ).PairwiseDisjoint (fun p => Ioc p (p+d))) (hP : GridFit f X G P)
     (hloss : lossOf f X P < c₀) {κ b : ℝ} (h0 : 0 < κ) (hκ : κ ≤ 1/2) (hκ' : κ ≤ η*√d/2)
     (hb : 2 ≤ κ*b) (hbT : b ≤ T) :
+    RobustSupply f X P G A B lo (η/2) β (s.card*(β*T*√d)) O ∧
     (s.card:ℝ)*((κ*b/2)*(β*T*√d)) ≤ ((Finset.univ.filter fun i : Fin n =>
       SpotAt A B O G ⌊X i*G⌋₊ ∧ |drift X P (X i)| ≤ b).card:ℝ) := by
   have hG' : (0:ℝ) < G := by exact_mod_cast hG
@@ -115,7 +127,9 @@ theorem strip_sample (S : Blocks f g a lo hi A B A₀ L d ρ γ V κ₀ η δ c�
     (T*prim f (X i) - p)/d ∉ badTimes f T A B O p d (T*lo/(d*G)) ∧ |drift X P (X i)| ≤ J+1
   have hAu := mul_le_mul_of_nonneg_left (hD.mono (show A ≤ A+(B-A)/4 by linarith)) hT.le
   have hBu := mul_le_mul_of_nonneg_left (hD.mono (show B-(B-A)/4 ≤ B by linarith)) hT.le
-  have hU (p : ℝ) (hp : p ∈ s) : J*(β*T*√d) ≤ ((U p).card:ℝ) := by
+  have both (p : ℝ) (hp : p ∈ s) :
+      (∃ F : Finset ℝ, β*T*√d ≤ (F.card:ℝ) ∧ ∀ x ∈ F, T*prim f x ∈ Ioc p (p+d) ∧
+        MarkedCross f X P G A B lo (η/2) β O x) ∧ J*(β*T*√d) ≤ ((U p).card:ℝ) := by
     obtain ⟨h1, h2, hk, hl, hc⟩ := hs p hp
     have hs' (l r : ℝ) (hAl : A ≤ l) (hlr : l < r) (hrB : r ≤ B)
         (ho : (T*prim f l ≤ p-4*L ∧ p-2*L ≤ T*prim f r) ∨
@@ -129,11 +143,33 @@ theorem strip_sample (S : Blocks f g a lo hi A B A₀ L d ρ γ V κ₀ η δ c�
         (o2 : T*prim f r ≤ p+2*d+4*L) : T*(∫ x in l..r, g x ^ 2) ≤ V/2 := by
       rw [S.hV, mul_div_cancel_left₀ _ (two_ne_zero)]
       exact hk.energy hD sp hT hd1 hAl hlr hrB o1 o2
-    obtain ⟨hu, ha⟩ := grid_block hP hD sp S.par S.wide S.two S.hκ₀
+    obtain ⟨loss, hu, ha⟩ := grid_block hP hD sp S.par S.wide S.two S.hκ₀
       (by rw [S.hV]; positivity) hG hT hn hX hj hGT hGρ (u := A+(B-A)/4) (v := B-(B-A)/4)
       (by linarith) (by linarith) (by linarith) hin h1 h2 hs' hV'
       (hX.buff hT hn hd hd1 (by linarith) S.hA₀ (by linarith [S.par.hγ1]) hl hc hg)
+    constructor
+    · obtain ⟨F,hF,hx⟩ := GoodOff.lift (η := η) (p := p) hD sp hT hn hd hm hX hP.1
+        (by linarith) (by linarith) hc (hu.mono le_rfl le_rfl (by nlinarith))
+        (fun t ht => (ha t ht).trans (by linarith))
+      refine ⟨F,hF,fun x hxf => ?_⟩
+      obtain ⟨hxAB,hw,hbad,e,he,hmem,hrob⟩ := hx x hxf
+      obtain ⟨z,hz,hO,hzx⟩ := badTimes_near hD sp hT hd (by positivity) hxAB hbad
+      rw [show d*(T*lo/(d*G))/(T*lo) = 1/G by field_simp] at hzx
+      obtain ⟨h1,h2,h3⟩ := loss x hw e he hmem
+      exact ⟨hw,⟨z,hz,hO,hzx⟩,e,he,h1,h2,h3,hmem,hrob⟩
     exact shift_cross hD sp hT hn hd hm hX (by linarith) (by linarith) hβ hc hu ha J hJε
+  constructor
+  · choose! F hF hh using fun p hp => (both p hp).1
+    have df : (s : Set ℝ).PairwiseDisjoint F := by
+      intro p hp q hq hne
+      exact Finset.disjoint_left.mpr fun x hx hy =>
+        Set.disjoint_left.mp (hdis hp hq hne) (hh p hp x hx).1 (hh q hq x hy).1
+    refine ⟨s.biUnion F, ?_, fun x hx => ?_⟩
+    · rw [Finset.card_biUnion df, Nat.cast_sum, ← nsmul_eq_mul, ← Finset.sum_const]
+      exact Finset.sum_le_sum hF
+    obtain ⟨p,hp,hx⟩ := Finset.mem_biUnion.mp hx
+    exact (hh p hp x hx).2
+  have hU (p : ℝ) (hp : p ∈ s) := (both p hp).2
   have hUdis : (s : Set ℝ).PairwiseDisjoint U := by
     intro q hq q' hq' hne
     refine Finset.disjoint_left.mpr fun i h1 h2 => ?_
