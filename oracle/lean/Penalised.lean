@@ -120,6 +120,8 @@ public import Penalised.FastScanProxy
 public import Penalised.FastScanTile
 public import Penalised.FastScanSelected
 public import Penalised.FastPriceLocalisation
+public import Penalised.FastLossProbe
+public import Penalised.FastLossTilt
 public import Penalised.FastOffsetLimit
 public import Penalised.FastRiskTransfer
 public import Penalised.FastPhasePrediction
