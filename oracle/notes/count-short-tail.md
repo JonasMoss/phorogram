@@ -127,3 +127,176 @@ $$
 $$
 For returns this is on $T_M\le M^4$. No optimality or terminal
 renewal index is imposed in the conditional distribution.
+
+## 2. Gaussian windows with many trials
+
+Set $A=Dw$. As in CB §§3–4, $\sqrt D P_{\mu_u}(D)$ is the limiting
+expected measure of starts whose $A$-window meets a knot, divided by
+$\ell\sqrt A$. We use CB's upper bound unchanged. For the lower bound
+retain **only the coarse skeleton part** of CB §2 and use (4) in
+place of its uniform fine test.
+
+More precisely, fix large $R$, take $\tau=4^{-j}\in[RA,4RA)$ and
+$r=A/\tau$. Consider windows within one $\tau$-block. In block
+coordinates (unit time and height $\sqrt\tau$), take the middle
+interval $I=[s+\eta r,s+(1-\eta)r]$, $0<\eta<1/4$, and the global
+coarse grid of every fourth mesh point, of scaled spacing $4v=4u/\tau$.
+For a level $y$ subtracted before scaling, record a positive test if
+**every** affine line of supremum norm at most $\delta$ on $I$ has at
+least $a/\sqrt v$ whole coarse cells within $I$ with both endpoint
+values of the scaled path within $K\sqrt v$ of the line. Here $a>0$
+and $K<\infty$ are fixed at given $R,\eta$ and error tolerance. The
+test is measurable by maximizing an order statistic of continuous
+distances over the compact line parameters.
+
+The conditional probability of this test from scaled start $x$
+is bounded below by the probability of a zero in $I$ minus
+$\epsilon e^{-|x|}$, for any prescribed $\epsilon>0$, on taking
+$\delta$ small and then $v$ small with suitable $a,K$. This is the
+coarse conclusion of CB §2. For clarity, its local-time sums yield
+$a'/\sqrt v$ close left endpoints uniformly on small lines on a hit
+outside small probability, by first choosing a small local-time
+threshold. Discard large increments on at most half these cells
+using predictability on a line net of mesh $v$, with exponentially
+small failure in $1/\sqrt v$ against polynomial net size. Enlarge
+the endpoint tolerance to pass back to all lines. This part requires
+only $v\to0$. Compactness gives uniformity in $s,r$ and bounded $x$,
+and the zero probability has Gaussian tails in $x$.
+
+Consequently CB §§3–4 give the same lower bound for the integrated
+test on good blocks as for their integrated fine test. In detail,
+use the rounded level of the chord with rounding tolerance $\delta/2$
+as there. A positive test requires a visit near that level (use
+the zero line), so the centered integral divided by $\sqrt r$ and
+multiplied by $\sqrt\tau$ satisfies LC Lemma 2 with constant $C_R$
+for $K\sqrt v\le1$. Its mean has the required **lower** bound by
+integrating the preceding estimate. For the subdivision argument
+one needs a crude fourth moment bound at arbitrary subdivision depth.
+On good blocks positivity implies a visit within $2\sqrt\tau$ of
+the chord. Such block counts obey LC Lemma 3(c) with the same
+normalization, by its proof enlarging the rounded strip from one to
+three. Equivalently one can bound only the negative part of the
+deviation from the target by the target itself on deep subdivisions.
+Bad leaves are omitted as in CB. Thus after division by
+$\ell\sqrt A$ the limiting lower bound tends to $2c\kappa$ as
+$\epsilon,\eta\downarrow0$ at fixed $R$ and then $R\to\infty$,
+using the same energy localization, kernel and local limit as CB.
+Here $v\to0$ and $A\to0$ suffice for those steps.
+
+Subtract starts with a positive test on a good block but no selected
+knot in the window. In such a window the chord itself is an eligible
+line. For a prescribed candidate let $N$ count all whole coarse
+cells inside one edge with both endpoint residuals bounded by
+$K\sqrt u$ and midpoint at least $\eta A$ from both edge ends.
+Conditional on candidate values and all coarse grid values these
+midpoints are independent normals of variance $u$ with mean within
+$K\sqrt u$ of the chord. Each gives a strict split with probability
+at least
+$$
+p=c_{K,\eta}\min(1,A^2/\sqrt u)
+$$
+by the split strip of half-width at least $\eta^2 A^2/2$.
+Only cells with no candidate knot in their interior are used.
+Thus $Y=pN$ satisfies (4), even though the rounded level and good
+blocks need not be measurable on the coarse skeleton.
+
+Each subtracted start uses at least $a\sqrt{\tau/u}$ counted cells,
+and one cell covers at most $A$ starts in measure. The normalized
+expected subtraction is therefore at most, in the long interval limit,
+$$
+\frac{CAJ}{\ell\sqrt A\,p a\sqrt{\tau/u}}
+\le C_{R,\eta,\epsilon}\big(\sqrt{u/w}+D^{-2}\big).
+$$
+Here $u=w^{5/2}$. This tends to zero before the auxiliary tolerances
+are removed, proving the first limit in (2).
+
+## 3. Return windows with many trials
+
+Set $A=DH$. The corresponding normalization of window measure is
+$M\sqrt A$. Counting all returns instead of selected knots gives
+$\mathbb E\min(A,K)/\sqrt A\to2c$ by the Borel tail. We show that
+windows containing a return but no selected knot cost $o(M\sqrt A)$
+in expectation in the stated limits.
+
+Fix $0<\eta<1/6$. Outside expected measure $O(\sqrt\eta M\sqrt A)$
+we may require a return in the relative interval
+$[\eta A,(1-2\eta)A]$ of the window. Indeed the starts seeing a
+return in either end strip have measure bounded by sums of
+$\min(2\eta A,K_i)$ plus boundary strips of length $O(A)$, negligible
+as $M\to\infty$. Take the first such middle return and ask for
+$b=\lceil\gamma\sqrt A\rceil$ further returns within $\eta A$.
+Failure costs at most
+$$
+M\mathbb E\min(A,K)\Pr(T_b>\eta A)+O((b+1)A).
+$$
+For a specified first return the possible starts have measure at
+most the preceding gap truncated at $A$, independent of the next
+$b$ gaps. The last $b$ returns can be discarded. By truncation
+$\Pr(T_b>\eta A)\le Cb/\sqrt{\eta A}$. For fixed $\eta$ this error
+can be made small with $\gamma$.
+
+It remains to bound the number $Z$ of returns at distance at least
+$\eta A$ from both ends of their selected edge. Every remaining missed
+window contributes at least $b$ such returns, each used on a set of
+measure at most $A$. It suffices to show $\mathbb E Z=o(M)$.
+
+Put $d=\min(D,\sqrt h)$, $h'=h/d$, $H'=(h')^2$. Apply the rotation
+lemma RF (7) at $H'$, with exceptional phase measure at most any
+fixed $\xi>0$. This follows from its proof by shrinking its rational
+exclusion parameter and then increasing its strip constant $B$.
+The expected number of exceptional returns is at most $\xi(M+1)$
+by uniformity of $U$ given the gaps. No conditioning on selection
+is used for this bound.
+
+For a candidate surviving all splits, at a nonexceptional such
+return $t$ its edge length $k$ must satisfy $k\le2/(z\eta A)$,
+since otherwise the split strip there has width above one. Hence
+by RF (1) its rational slope satisfies
+$$
+|\alpha-(U-zt)|\le1/(2k)+zk/2\le3/H'
+$$
+for large $D$. For $1\le l\le\lfloor H'\rfloor$, the strip at $t+l$
+has width at least $z(\eta A-H')^2>2B/h'$ eventually, since
+$zA^2=D^2/h$ and $d\le D$. Thus RF §4 applies with $h',H'$:
+a profitable split occurs with probability at least $p_\xi>0$
+within the next $r'=\lceil C_\xi h'\rceil$ gaps and rank distance
+$H'$, also conditional on the prescribed returns. Indeed the first
+hit prefix is multiplied by $u_{j-t-l}/u_{j-t}\ge1$ for right end
+$j$, with $u_i$ the renewal probabilities. Edges violating the
+length condition fail immediately at such a return.
+
+For each candidate scan as in RF §5, starting tests at nonexceptional
+returns with the required margins, skipping the tested gaps and
+stopping at the edge end if earlier. Each test accounts for at most
+$r'+1$ eligible returns. Conditional survival with at least $n$ such
+returns therefore has probability at most
+$(1-p_\xi)^{\lfloor n/(r'+1)\rfloor}$. This uses stopping returns
+inside each prescribed renewal bridge, without conditioning on the
+number of gaps. By (4) the expected eligible count is at most
+$C_\xi(r'+1)M/h+o(M)$, including the discarded rank event since
+$Z\le M+1$. Divide by $M$, let $d\to\infty$, and then $\xi\to0$.
+This gives the asserted bound on $Z$. Now send $\gamma$ and then
+$\eta$ to zero, proving (2).
+
+## 4. The remaining comparison
+
+By (1) both families are tight on $(0,\infty)$ with bounded mass.
+For any weak subsequential limit, (2) holds for its profile as
+$D\to\infty$ by diagonal selection at each fixed $D$, choosing the
+mesh small enough also for $Dw\to0$. Secants then give the stated
+tail asymptotics for the limit, irrespective of possible atoms.
+
+At the other end, for $0<D<1$,
+$$
+0\le\lambda((0,\infty))-P_\lambda(D)
+\le C/(1+\log(1/D)).
+$$
+Thus it would suffice to match $P_{\mu_u}(D)$ and
+$\kappa P_{\nu_z}(D)$ in the limit along independent $u,z\downarrow0$
+for a sequence of fixed $D\downarrow0$. The triangle inequality gives
+the same comparison for the totals, and independence of the two
+parameters then gives convergence of each by the Cauchy criterion.
+No differentiation at zero is needed. The long-duration formula (2)
+alone cannot give this matching. Adding mass at duration one preserves
+both tail conclusions and changes the total. The selection law at
+bounded microscopic durations remains open.
