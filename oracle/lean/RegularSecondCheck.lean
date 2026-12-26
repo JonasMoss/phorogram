@@ -71,3 +71,6 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Aggregate.Phases.localization_rate
 #print axioms Aggregate.Phases.pick_localization
 #print axioms Aggregate.Phases.local_comparison
+#print axioms Aggregate.Phases.attainment_rate
+#print axioms Aggregate.Phases.window_attainment_rate
+#print axioms Aggregate.Phases.pilotTail_local

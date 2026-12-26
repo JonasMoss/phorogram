@@ -81,7 +81,7 @@ theorem bestLoss_eight_le {n m : ℕ} (X : Fin n → ℝ) (hm : 0 < m) (p : Fin 
   dsimp only at h
   exact h
 
-private theorem attain_near {n : ℕ} (X : Fin n → ℝ) {r : ℝ} (hpos : 0 < r)
+theorem attain_near {n : ℕ} (X : Fin n → ℝ) {r : ℝ} (hpos : 0 < r)
     (hmem : ∀ m : ℕ, 0 < m → ∀ p : Fin 8,
       loss f (1 / m) (edge m p) X ≤ bestLoss eightGrids f X + r →
       (m,p) ∈ (Noise.menuF n) ×ˢ (Finset.univ : Finset (Fin 8))) :

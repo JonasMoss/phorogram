@@ -5,6 +5,7 @@ public import RegularSecond.Aggregate.Gain
 public import RegularSecond.Aggregate.PhasePaper
 public import RegularSecond.Aggregate.PhaseExceptional
 public import RegularSecond.Aggregate.PhaseLocalizationRate
+public import RegularSecond.Aggregate.PhaseAttainment
 
 /-! # Hindsight recovery and gain for the empirical spline ensembles -/
 

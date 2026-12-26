@@ -108,7 +108,12 @@ The empirical score uses its specified tie breaking.
   on the remaining grids at the scale of the gap between the best losses.
   The extra hypothesis controls the diagonal of the same-sample score.
 * [PhaseTie](PhaseTie.lean) puts the global optimum on the search menu
-  with high probability. Distinct pairs are separated by at least $1/8$
+  with high probability. [PhaseAttainment](PhaseAttainment.lean) proves
+  that under $H^1$ alone the menu attains the infimum and contains every
+  grid within one gap scale of it, with failure probability at most
+  $2n^{-1/400}$ eventually. Under (S) the paper window suffices with
+  failure probability at most $3n^{-1/400}$.
+* Distinct pairs are separated by at least $1/8$
   in grid distance, including at the same count. [PhaseFinish](PhaseFinish.lean)
   uses the resulting near-tie bound and the positive common pilot weights
   to identify the selected pair.
