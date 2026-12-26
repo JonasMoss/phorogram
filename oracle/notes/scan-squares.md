@@ -92,15 +92,43 @@ pays for all grid quadruples. See [Pair](../lean/Penalised/FastScanPair.lean),
 [Grid](../lean/Penalised/FastScanGrid.lean) and
 [Collision](../lean/Penalised/FastScanCollision.lean).
 
-## Remaining assembly
+## From squares to a compact scan
 
 For the start-duration rectangle $[0,M^2]\times[1,M]$ use endpoint
 squares of side $q=(\log u)^2/u^2$ and trim the lower-bound squares
 by $g(M^2+M,u)=o(q)$. Off the simultaneous exceedance event at most
 one trimmed square can win. Even charging the global event once per
-square costs $o(u^4\psi(u))$. The sum of the local coefficients needs
-a uniform estimate for core lengths in a compact subinterval of
-$(0,\infty)$ and an endpoint grid sum tending to
-$M^2\int_1^M r^{-2}\,dr$. Including both signs gives the desired
-$M^2(1-1/M)/(2\sqrt{2\pi})$ in units $u^3e^{-u^2/2}$.
-This assembly and the later statistical transfers remain separate steps.
+square costs $o(u^4\psi(u))$. For each square the core has length
+$r=jq$, and the start lies in a grid cell ending at $(i+1)q$.
+For the full squares $T=u^2/j$ and the leading weight in units of
+$u^4\psi(u)$ is $1/(4j^2)$. For the trimmed squares the coefficient
+is multiplied by $(1-g/q)^2\to1$.
+
+The uniformity follows by applying the moving-core theorem to minimising
+and maximising cells in the finite array. All retained core lengths
+are eventually between $1/2$ and $M+1$. For the duration sum use
+$$
+ \frac1j-\frac1{j+1}\le\frac1{j^2}\le\frac1{j-1}-\frac1j.
+$$
+Both telescoping bounds multiplied by the start count tend to
+$M^2(1-1/M)$. See [Tiling](../lean/Penalised/FastScanTiling.lean),
+[Weights](../lean/Penalised/FastScanWeights.lean) and
+[Pitch](../lean/Penalised/FastScanPitch.lean).
+
+Symmetry and the opposite-sign collision bound then double the
+one-sided coefficient. In full, for every fixed $M>1$,
+$$
+ \lim_{u\to\infty}\frac{
+ P\{\exists s\in[0,M^2],\ d\in[1,M],\ |W(s+d)-W(s)|>u\sqrt d\}
+ }{u^3e^{-u^2/2}}
+ =\frac{M^2(1-1/M)}{2\sqrt{2\pi}}.
+$$
+See [Sign](../lean/Penalised/FastScanSign.lean) and
+[Compact](../lean/Penalised/FastScanCompact.lean). This proves the
+one-dimensional rectangular case of the compact scan asymptotic used
+from [Kabluchko, Proposition 1](https://arxiv.org/pdf/1007.0312#page=7).
+The Lean proof uses the same Wiener law as the rest of the project.
+Applying the separated-block argument gives `growing_window` with a
+constant deterministic offset. For the [rare marks](critical-rare.md)
+the offset is a random continuous function after conditioning. The
+variable-threshold and conditional-law steps still require proofs.
