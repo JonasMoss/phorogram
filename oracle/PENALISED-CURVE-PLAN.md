@@ -60,7 +60,13 @@ the paper inputs it gives the proposed price outside a sparse set
 and a one-sided lower bound everywhere. The
 [Lean secant results](lean/Penalised/FastResponseSecant.lean)
 verify the abstract comparison and tilt ordering. Removing the
-exceptional set from the upper bound is still open.
+exceptional set from the upper bound is still open. The
+[all-sequence profile](notes/response-profile.md) reduces the
+conjecture to a unit-increment bound and gives a finite-horizon
+price comparison. Its [deterministic lemmas](lean/Penalised/FastResponseProfile.lean)
+are checked in Lean. The [interlacing draft](notes/response-interlace.md)
+reduces the remaining question to a finite Brownian count difference
+and bounds the coarse noise contribution.
 
 ## Source search for Lean probability results
 

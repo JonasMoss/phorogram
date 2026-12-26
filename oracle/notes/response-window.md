@@ -19,6 +19,10 @@ checks abstract secant inequalities, a conditional convergence
 lemma and the ordering of the tilted slopes. The stochastic
 pressure approximations are paper arguments.
 
+A [further reduction](response-profile.md) gives a scalar minimum
+at exceptional scales too. It proves necessity of a local slope
+condition for the universal offset and narrows the upper window.
+
 ## Comparing the long-only score to Brownian pressure
 
 Use the doubled empirical score and subtract the additive random
