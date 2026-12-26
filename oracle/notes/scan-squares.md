@@ -129,6 +129,45 @@ one-dimensional rectangular case of the compact scan asymptotic used
 from [Kabluchko, Proposition 1](https://arxiv.org/pdf/1007.0312#page=7).
 The Lean proof uses the same Wiener law as the rest of the project.
 Applying the separated-block argument gives `growing_window` with a
-constant deterministic offset. For the [rare marks](critical-rare.md)
-the offset is a random continuous function after conditioning. The
-variable-threshold and conditional-law steps still require proofs.
+constant deterministic offset.
+
+## Compact start intervals and moving thresholds
+
+[ScanLocal.compact_limit](../lean/Penalised/FastScanLocal.lean)
+proves [the rare scan formula (2)](critical-rare.md#keeping-the-small-factor-in-the-scan).
+Let $L,x\to\infty$, $x=o(L)$ and $q=e^{-L/2}L^{-1/3}$.
+For starts $z+t/L$ with $t\in[0,J]$, $J>0$ fixed, $z\ge 0$ allowed
+to move, scan durations $u\in[q,L^{-6}]$. A hit means that the squared
+increment divided by $u$ exceeds $L+(5/3)\log L+x+g_n(t)$. If $g_n$
+converges uniformly on that interval to continuous $g$, the hit
+probability divided by $e^{-x/2}$ tends to
+$$
+ \frac{1}{2\sqrt{2\pi}}\int_0^J e^{-g(t)/2}\,dt.
+$$
+
+[FastScanCapped](../lean/Penalised/FastScanCapped.lean) treats constant
+offsets with any maximum duration $D$ in units of $q$ satisfying
+$D\to\infty$ and $DLq\to0$. The discarded probability after normalisation
+is $O(1/D)$. For the other direction an arbitrarily small fixed enlargement
+of the start interval eventually allows all durations up to the cap.
+
+[FastScanSteps](../lean/Penalised/FastScanSteps.lean) proves a lower
+bound that avoids any independence assumption on adjacent intervals.
+Write $E_i(y)$ for a hit on subinterval $i$ with offset $y$, and take
+$b\le h_i$ where $h_i$ bounds the actual offset from above there.
+A hit at $b$ missed by the actual scan belongs to some
+$E_i(b)\setminus E_i(h_i)$. Thus the global hit probability is at least
+$$
+ P(E(b))-\sum_i[P(E_i(b))-P(E_i(h_i))].
+$$
+In the normalised limit the constant-$b$ terms cancel by additivity
+of length. The upper bound follows by a union bound with lower offsets.
+Uniform approximation now gives the integral.
+
+For independent random continuous offsets with an eventual fixed lower
+bound and almost sure uniform convergence, `random_limit` proves the
+same formula averaged over the offset. The product event is measurable
+by openness on path space. A constant lower offset dominates the
+normalised probabilities. The conditional law at a Brownian minimum,
+the radial bridge coupling and the estimates outside fixed compact
+intervals are separate steps.
