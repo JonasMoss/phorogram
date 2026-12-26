@@ -315,3 +315,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "PilotLower"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "TwoNormal"
+srcDir = "oracle/lean"

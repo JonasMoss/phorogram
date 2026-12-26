@@ -1,11 +1,12 @@
 # One density, two normal limits with different variances
 
-*By an AI agent, 26 December 2026. Nothing here is in Lean, and no human has checked it.*
+*By an AI agent, 26 December 2026. In Lean is only the inequality in section 2. No human has checked the rest.*
 
 **Status.** Two AI agents refereed earlier versions: [first report](../reviews/variance-constant-referee.md), [second report](../reviews/variance-constant-second-referee.md).
 
 * *Refereed:* the theorem with $C^1$ in place of $C^\infty$, both normal limits, Theorem 1, Lemma 2, Proposition 4. All found correct, after small repairs that are built in.
 * *Proposed by the second referee and rederived here, so read twice:* the short step 6 with one constant on the slopes and the shape $h^*$, and the small gap $m^+-m^-$.
+* *In Lean:* the calculus in section 2, by a shorter argument than the refereed one.
 * *New and read by nobody else:* the smooth version in its present form, which is the profile $E$, the conditions (S1) and (S2), and the window in step 1. The second referee proposed a version of it and checked only the main estimate.
 
 Notation as in [cantor-lean.md](cantor-lean.md) and [variance-general.md](variance-general.md) = [V]. $m^-\le m^+$ are the least and the greatest number of occupied bins of a best histogram with bins that partition $[0,1]$. $v$ is the constant for densities with $f'\ne0$, and $2-\frac\pi2$ the one for flat pieces.
@@ -46,20 +47,23 @@ with $\bar\beta_i$ the mean over $[x_{i-1},x_i]$. This is the least cost near th
 
 **$\tau$ may be a constant,** since $\operatorname{Var}L_\alpha\ge\mathbb E\operatorname{Var}(L_\alpha\mid\tau)$. For $\tau=0$ the variance is $2-\frac\pi2$. Let $\tau>0$ and $a=\frac12\sqrt\tau$. Given $x=|B(\frac12)|$ the two halves are independent. The local time at $0$ of a bridge from $0$ to $\pm x$ in time $t_0$ exceeds $l$ with probability $\exp(-\frac{(l+x)^2-x^2}{2t_0})$. For $t_0=\frac12$ this is $e^{-l^2-2lx}$, and mean and second moment are
 $$
-\mu(x)=\int_0^\infty e^{-l^2-2lx}dl,\quad s(x)=2\int_0^\infty le^{-l^2-2lx}dl,\qquad \mu'=-s,\quad s'=-4I,\quad I(x)=\int_0^\infty l^2e^{-l^2-2lx}dl .
+\mu(x)=\int_0^\infty e^{-l^2-2lx}dl,\qquad s(x)=2\int_0^\infty le^{-l^2-2lx}dl .
 $$
-If $x<a$ the path is pinned, and both halves have the law for $x=0$. Let $p$ be the density of $x$, $m_0=\mathbb EL_0=\sqrt{\pi/2}$, $\Delta(x)=\mu(0)-\mu(x)$ and $\varphi=2s+2\mu^2-4m_0\mu$, the conditional mean of $L_0^2-2m_0L_0$. Then
+If $x<a$ the path is pinned, and both halves have the law for $x=0$. Let $p$ be the density of $x$ and $m_0=\mathbb EL_0=\sqrt{\pi/2}$. Let
 $$
-D(a):=\operatorname{Var}L-\operatorname{Var}L_0=\int_0^a(\varphi(0)-\varphi)\,p\,dx-A(a)^2,\qquad A(a)=2\int_0^a\Delta\,p\,dx,
+\Delta(x)=\mu(0)-\mu(x),\quad N(x)=s(0)-s(x)+\mu(0)^2-\mu(x)^2,\quad w(a)=\int_0^a\Delta\,p\,dx,\quad u(a)=\int_0^aN\,p\,dx .
 $$
+Pinning raises the mean by $2w(a)$ and the second moment by $2u(a)$, so
 $$
-D'(a)=2\,p(a)\,\Delta(a)\,k(a),\qquad k(a)=\frac{s(0)-s(a)}{\mu(0)-\mu(a)}+\mu(0)+\mu(a)-2m_0-2A(a).
+\operatorname{Var}L-\operatorname{Var}L_0=2u-4m_0w-4w^2=2w\Bigl(\frac uw-2m_0-2w\Bigr).
 $$
 
-* *$k$ is strictly decreasing.* This is clear for $\mu-2A$. The quotient is $\int_0^a4I\big/\int_0^as$, so it decreases if $I/s$ does. $2I/s$ is the mean of $l$ under the density proportional to $l\,e^{-l^2-2lx}$, and its derivative in $x$ is $-2$ times the variance of $l$.
-* *$D(0)=D(\infty)=0$.* If the path is always pinned, $L$ is a sum of two independent local times of bridges of length $\frac12$, with variance $2\cdot\frac12(2-\frac\pi2)$.
+* *$u/w$ is decreasing in $a$,* since $N/\Delta=\frac{s(0)-s}{\mu(0)-\mu}+\mu(0)+\mu$ is decreasing. For the quotient note that $\frac{1-e^{-2ly}}{1-e^{-2lx}}$ is decreasing in $l$ for $x<y$. So $\frac{\mu(0)-\mu(y)}{\mu(0)-\mu(x)}$, where $l$ has a smaller weight, is at least $\frac{s(0)-s(y)}{s(0)-s(x)}$.
+* *For $a=\infty$ the variance is $\operatorname{Var}L_0$ again.* The path is then always pinned, and $L$ is a sum of two independent local times of bridges of length $\frac12$, with variance $2\cdot\frac12(2-\frac\pi2)$. So $\frac{u(\infty)}{w(\infty)}=2m_0+2w(\infty)$.
 
-So $D'$ changes its sign once, from $+$ to $-$, and $D>0$ on $(0,\infty)$. $\blacksquare$
+Hence $\frac{u(a)}{w(a)}\ge2m_0+2w(\infty)>2m_0+2w(a)$ for $0<a<\infty$. $\blacksquare$
+
+*In Lean:* this inequality, for these integrals and any law of $\tau$ with $\Pr(\tau>0)>0$, is `pin_variance_mixture` in [PinCalculus2.lean](../lean/TwoNormal/PinCalculus2.lean). The laws of the local times are not.
 
 ## 3. Free contacts
 
