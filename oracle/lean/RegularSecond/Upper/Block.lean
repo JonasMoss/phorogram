@@ -19,17 +19,23 @@ variable {f f' : ℝ → ℝ} {n : ℕ} {h a h₀ a₀ δ : ℝ} {M : ℕ} {I : 
 def spread (f : ℝ → ℝ) (n : ℕ) (I : Finset ℤ) (h : ℝ) : ℝ :=
   6 * n ^ 2 * h * ∑ i ∈ I, peak f i * pm f i + 2 * n * ∑ i ∈ I, pm f i + 1
 
-theorem one_le_spread (hf : Density f f') (hh : 0 ≤ h) : 1 ≤ spread f n I h := by
-  have h1 := Finset.sum_nonneg fun i (_ : i ∈ I) => mul_nonneg (peak_nonneg hf i) (pm_nonneg hf i)
-  have h2 := Finset.sum_nonneg fun i (_ : i ∈ I) => pm_nonneg hf i
+theorem one_le_spread_weak (hf : WeakDensity f) (hh : 0 ≤ h) : 1 ≤ spread f n I h := by
+  have h1 := Finset.sum_nonneg fun i (_ : i ∈ I) => mul_nonneg (peak_nonneg_weak hf i) (pm_nonneg_weak hf i)
+  have h2 := Finset.sum_nonneg fun i (_ : i ∈ I) => pm_nonneg_weak hf i
   unfold spread
   have : 0 ≤ 6 * n ^ 2 * h * ∑ i ∈ I, peak f i * pm f i + 2 * n * ∑ i ∈ I, pm f i := by positivity
   linarith
 
-theorem spread_mono (hf : Density f f') (h1 : h₀ ≤ h) : spread f n I h₀ ≤ spread f n I h := by
-  have h1 := Finset.sum_nonneg fun i (_ : i ∈ I) => mul_nonneg (peak_nonneg hf i) (pm_nonneg hf i)
+theorem one_le_spread (hf : Density f f') (hh : 0 ≤ h) : 1 ≤ spread f n I h :=
+  one_le_spread_weak hf.weak hh
+
+theorem spread_mono_weak (hf : WeakDensity f) (h1 : h₀ ≤ h) : spread f n I h₀ ≤ spread f n I h := by
+  have h1 := Finset.sum_nonneg fun i (_ : i ∈ I) => mul_nonneg (peak_nonneg_weak hf i) (pm_nonneg_weak hf i)
   unfold spread
   gcongr
+
+theorem spread_mono (hf : Density f f') (h1 : h₀ ≤ h) : spread f n I h₀ ≤ spread f n I h :=
+  spread_mono_weak hf.weak h1
 
 /-- The level at which a node fails. -/
 def level (f : ℝ → ℝ) (n : ℕ) (I : Finset ℤ) (s h : ℝ) : ℝ := h * √(240 * s * spread f n I h)
@@ -40,7 +46,7 @@ def bad (f : ℝ → ℝ) (n : ℕ) (I : Finset ℤ) (s δ : ℝ) (M : ℕ) (h�
     (fun j => volume.real (core h₀ a₀ δ j ∩ region I)) (draw n x) ∨
     3 ≤ countIn (rim h₀ a₀ δ M) (draw n x)}
 
-theorem bad_tail (hf : Density f f') : ∃ K : ℝ, 1 ≤ K ∧ ∀ {n : ℕ} {I : Finset ℤ} {s δ : ℝ} {M : ℕ}
+theorem bad_tail_weak (hf : WeakDensity f) : ∃ K : ℝ, 1 ≤ K ∧ ∀ {n : ℕ} {I : Finset ℤ} {s δ : ℝ} {M : ℕ}
     {h₀ a₀ : ℝ}, 0 < n → 0 ≤ s → 0 ≤ δ → 0 < h₀ → h₀ ≤ 1 → MeasurableSet (bad f n I s δ M h₀ a₀) ∧
     (sampleLaw f n).real (bad f n I s δ M h₀ a₀) ≤
       K * √n * (exp (-(120 * s)) + (n * (dlaw f).real (rim h₀ a₀ δ M)) ^ 3) := by
@@ -48,7 +54,7 @@ theorem bad_tail (hf : Density f f') : ∃ K : ℝ, 1 ≤ K ∧ ∀ {n : ℕ} {I
   obtain ⟨K, hK, h⟩ := node_tail (dlaw f)
   refine ⟨K, hK, ?_⟩
   intro n I s δ M h₀ a₀ hn hs hδ h0 h1
-  have hW := one_le_spread (n := n) (I := I) hf h0.le
+  have hW := one_le_spread_weak (n := n) (I := I) hf h0.le
   set W := spread f n I h₀
   have hW0 : 0 < W := by linarith
   have hsq : level f n I s h₀ ^ 2 = h₀ ^ 2 * (240 * s * W) := by
@@ -59,10 +65,16 @@ theorem bad_tail (hf : Density f f') : ∃ K : ℝ, 1 ≤ K ∧ ∀ {n : ℕ} {I
     (fun i _ j _ hij => (cell_disjoint (a := a₀) h0 hij).mono
       (Ioc_subset_Ioc (by linarith) (by linarith)) (Ioc_subset_Ioc (by linarith) (by linarith)))
     (fun j => measureReal_nonneg) (by positivity)
-    ((core_var hf h0 h1 hδ _).trans (by gcongr; simp only [W, spread]; linarith))
+    ((core_var_weak hf h0 h1 hδ _).trans (by gcongr; simp only [W, spread]; linarith))
     (by unfold level; positivity)
   rw [hsq, show h₀ ^ 2 * (240 * s * W) / (2 * (h₀ ^ 2 * W)) = 120 * s by field_simp; ring] at h2
   exact h2
+
+theorem bad_tail (hf : Density f f') : ∃ K : ℝ, 1 ≤ K ∧ ∀ {n : ℕ} {I : Finset ℤ} {s δ : ℝ} {M : ℕ}
+    {h₀ a₀ : ℝ}, 0 < n → 0 ≤ s → 0 ≤ δ → 0 < h₀ → h₀ ≤ 1 → MeasurableSet (bad f n I s δ M h₀ a₀) ∧
+    (sampleLaw f n).real (bad f n I s δ M h₀ a₀) ≤
+      K * √n * (exp (-(120 * s)) + (n * (dlaw f).real (rim h₀ a₀ δ M)) ^ 3) :=
+  bad_tail_weak hf.weak
 
 theorem near_node {η : ℝ} (hM : η * (M + 2) ≤ δ) (h1 : h₀ ≤ h) (h2 : h ≤ h₀ + η)
     (h3 : a₀ ≤ a) (h4 : a ≤ a₀ + η) : Near h₀ a₀ δ M h a := by
@@ -101,7 +113,7 @@ theorem bin_mem_bins {c R : ℝ} (hn : 0 < n) (hR : 0 ≤ R) (hh : 1 / (n:ℝ) �
     exact_mod_cast h7
 
 /-- Off the bad set of the node below it, every grid has a small shortfall. -/
-theorem shortfall_of_node (hf : Density f f') {c R s η Φ : ℝ} (hn : 0 < n) (hs : 1 ≤ s) (hR : 0 ≤ R)
+theorem shortfall_of_node_weak (hf : WeakDensity f) {c R s η Φ : ℝ} (hn : 0 < n) (hs : 1 ≤ s) (hR : 0 ≤ R)
     (hδ : 0 ≤ δ) (hM : η * (M + 2) ≤ δ) (hM' : (R + 2) * n ≤ M)
     (hI : ∀ i ∈ I, c - R ≤ i ∧ (i:ℝ) + 1 ≤ c + R) (hΦ : ∀ i ∈ I, peak f i ≤ Φ) (hΦ0 : 0 ≤ Φ)
     (hh : 1 / (n:ℝ) ≤ h) (hh1 : h ≤ 1) (hc : c ≤ a) (hc' : a ≤ c + h) (h0 : 0 < h₀)
@@ -113,11 +125,11 @@ theorem shortfall_of_node (hf : Density f f') {c R s η Φ : ℝ} (hn : 0 < n) (
   have hh0 : 0 < h := lt_of_lt_of_le (by positivity) hh
   have hnh : 1 ≤ h * n := by rwa [div_le_iff₀ hn'] at hh
   simp only [bad, mem_ofPred_eq, not_or, not_le] at hX
-  have hW := one_le_spread (n := n) (I := I) hf hh0.le
+  have hW := one_le_spread_weak (n := n) (I := I) hf hh0.le
   rw [shortfall_eq hh0 X (measurableSet_region I) fun x hx =>
     bin_mem_bins hn hR hh hc hc' hM' hI hx]
-  refine (short_le_core hf hh0 (near_node hM h1 h2 h3 h4) hδ
-    (Λ := n * (h * Φ)) (by positivity) (fun j _ hj => mass_le_peak hf hh0 hh1 hΦ hj) X).trans ?_
+  refine (short_le_core_weak hf hh0 (near_node hM h1 h2 h3 h4) hδ
+    (Λ := n * (h * Φ)) (by positivity) (fun j _ hj => mass_le_peak_weak hf hh0 hh1 hΦ hj) X).trans ?_
   have c1 : (countIn (rim h₀ a₀ δ M) (draw n X) : ℝ) ≤ 2 := by exact_mod_cast Nat.le_of_lt_succ hX.2
   have c2 : 2 * h * (n * (h * Φ)) * countIn (rim h₀ a₀ δ M) (draw n X) ≤
       2 * h * (n * (h * Φ)) * 2 := by gcongr
@@ -127,8 +139,8 @@ theorem shortfall_of_node (hf : Density f f') {c R s η Φ : ℝ} (hn : 0 < n) (
         rw [sqrt_mul (by norm_num), sqrt_sq (by norm_num)]
       rw [e2]
       refine sqrt_le_sqrt ?_
-      have := spread_mono (n := n) (I := I) hf h1
-      have := one_le_spread (n := n) (I := I) hf h0.le
+      have := spread_mono_weak (n := n) (I := I) hf h1
+      have := one_le_spread_weak (n := n) (I := I) hf h0.le
       nlinarith
     calc _ ≤ h * (16 * √(s * spread f n I h)) := by unfold level; gcongr
       _ = _ := by ring
@@ -143,5 +155,15 @@ theorem shortfall_of_node (hf : Density f f') {c R s η Φ : ℝ} (hn : 0 < n) (
     nlinarith
   have c6 : h ≤ h * √(s * spread f n I h) := le_mul_of_one_le_right hh0.le c4
   linarith [hX.1]
+
+theorem shortfall_of_node (hf : Density f f') {c R s η Φ : ℝ} (hn : 0 < n) (hs : 1 ≤ s) (hR : 0 ≤ R)
+    (hδ : 0 ≤ δ) (hM : η * (M + 2) ≤ δ) (hM' : (R + 2) * n ≤ M)
+    (hI : ∀ i ∈ I, c - R ≤ i ∧ (i:ℝ) + 1 ≤ c + R) (hΦ : ∀ i ∈ I, peak f i ≤ Φ) (hΦ0 : 0 ≤ Φ)
+    (hh : 1 / (n:ℝ) ≤ h) (hh1 : h ≤ 1) (hc : c ≤ a) (hc' : a ≤ c + h) (h0 : 0 < h₀)
+    (h1 : h₀ ≤ h) (h2 : h ≤ h₀ + η) (h3 : a₀ ≤ a) (h4 : a ≤ a₀ + η)
+    (he : (2 * n + 1) * (n * (dlaw f).real (rim h₀ a₀ δ M)) + 4 * δ * n ^ 2 ≤ 1)
+    {X : Fin n → ℝ} (hX : X ∉ bad f n I s δ M h₀ a₀) :
+    shortfall f h a X (region I) ≤ 17 * h * √(s * spread f n I h) + 4 * n * h ^ 2 * Φ :=
+  shortfall_of_node_weak hf.weak hn hs hR hδ hM hM' hI hΦ hΦ0 hh hh1 hc hc' h0 h1 h2 h3 h4 he hX
 
 end OracleCount.RegularSecond.Upper

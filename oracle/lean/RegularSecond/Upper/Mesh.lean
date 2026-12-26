@@ -59,14 +59,14 @@ theorem mesh_numbers {E x R F : ℝ} (hE : 2 ≤ E) (hx : 1 ≤ x) (hxE : x ≤ 
       _ = 1 := by field_simp
 
 /-- **All grids at once.** -/
-theorem block (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : ℝ, 1 ≤ C ∧
+theorem block_weak (hf : WeakDensity f) {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : ℝ, 1 ≤ C ∧
     ∀ {n : ℕ} {I : Finset ℤ} {c R s Φ : ℝ}, 0 < n → 1 ≤ s → n ≤ exp s → 0 ≤ R → R ≤ exp s →
     F ≤ exp s → (∀ i ∈ I, c - R ≤ i ∧ (i:ℝ) + 1 ≤ c + R) → (∀ i ∈ I, peak f i ≤ Φ) → 0 ≤ Φ →
     ∃ A : Set (Fin n → ℝ), MeasurableSet A ∧ (sampleLaw f n).real A ≤ C * exp (-s) ∧
       ∀ X ∉ A, ∀ h a, 1 / (n:ℝ) ≤ h → h ≤ 1 →
         shortfall f h a X (region I) ≤ C * h * √(s * spread f n I h) + 4 * n * h ^ 2 * Φ := by
   have hp : IsProbabilityMeasure (dlaw f) := hf.isProbability
-  obtain ⟨K, hK, hbad⟩ := bad_tail hf
+  obtain ⟨K, hK, hbad⟩ := bad_tail_weak hf
   refine ⟨17 + 2 * K, by linarith, ?_⟩
   intro n I c R s Φ hn hs hnE hR hRE hFE hI hΦ hΦ0
   have := hf.isProbability_sample n
@@ -90,7 +90,7 @@ theorem block (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : �
   have hδ : 0 < δ := by positivity
   have hη : 0 < η := by positivity
   have hrim (h₀ a₀ : ℝ) : n * (dlaw f).real (rim h₀ a₀ δ M) ≤ (E ^ 41)⁻¹ :=
-    le_trans (by gcongr; exact dlaw_rim_le hf hF hδ.le) e2
+    le_trans (by gcongr; exact dlaw_rim_le_weak hf hF hδ.le) e2
   set N := ⌊E ^ 55⌋₊ + 1
   have hN : (N:ℝ) ≤ E ^ 56 := by
     have h1 : (⌊E ^ 55⌋₊:ℝ) ≤ E ^ 55 := Nat.floor_le (by positivity)
@@ -168,7 +168,7 @@ theorem block (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : �
         (f1 hh0.le).trans hh1⟩
     have hX' : X ∉ D (⌊h / η⌋₊, ⌊(a' - c) / η⌋₊) := fun h' =>
       hX (mem_biUnion (Finset.mem_coe.mpr hmem) h')
-    have hfin := shortfall_of_node (a := a') hf hn hs hR hδ.le e1 hM1 hI hΦ hΦ0 hh hh1 ha1 ha2 g0
+    have hfin := shortfall_of_node_weak (a := a') hf hn hs hR hδ.le e1 hM1 hI hΦ hΦ0 hh hh1 ha1 ha2 g0
       (f1 hh0.le) (f2 h) (by linarith [f1 (show 0 ≤ a' - c by linarith)])
       (by linarith [f2 (a' - c)]) ?_ hX'
     · refine hfin.trans ?_
@@ -177,5 +177,13 @@ theorem block (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : �
     · refine le_trans (add_le_add ?_ e3) e4
       gcongr
       exact hrim _ _
+
+theorem block (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : ℝ, 1 ≤ C ∧
+    ∀ {n : ℕ} {I : Finset ℤ} {c R s Φ : ℝ}, 0 < n → 1 ≤ s → n ≤ exp s → 0 ≤ R → R ≤ exp s →
+    F ≤ exp s → (∀ i ∈ I, c - R ≤ i ∧ (i:ℝ) + 1 ≤ c + R) → (∀ i ∈ I, peak f i ≤ Φ) → 0 ≤ Φ →
+    ∃ A : Set (Fin n → ℝ), MeasurableSet A ∧ (sampleLaw f n).real A ≤ C * exp (-s) ∧
+      ∀ X ∉ A, ∀ h a, 1 / (n:ℝ) ≤ h → h ≤ 1 →
+        shortfall f h a X (region I) ≤ C * h * √(s * spread f n I h) + 4 * n * h ^ 2 * Φ :=
+  block_weak hf.weak hF
 
 end OracleCount.RegularSecond.Upper

@@ -58,8 +58,12 @@ theorem count_eq (hh : 0 < h) (X : Fin n → ℝ) (j : ℤ) :
 /-- The law of one observation. -/
 def dlaw (f : ℝ → ℝ) : Measure ℝ := volume.withDensity fun x => ENNReal.ofReal (f x)
 
-theorem dlaw_real (hf : Density f f') {s : Set ℝ} (hs : MeasurableSet s) :
+theorem dlaw_real_weak (hf : WeakDensity f) {s : Set ℝ} (hs : MeasurableSet s) :
     (dlaw f).real s = ∫ x in s, f x := hf.law_real hs
+
+theorem dlaw_real (hf : Density f f') {s : Set ℝ} (hs : MeasurableSet s) :
+    (dlaw f).real s = ∫ x in s, f x :=
+  dlaw_real_weak hf.weak hs
 
 /-- The bins considered. -/
 def bins (M : ℕ) : Finset ℤ := Finset.Icc (-M) M
@@ -126,12 +130,12 @@ theorem volume_cell_diff (H : Near h₀ a₀ δ M h a) (hδ : 0 ≤ δ) {j : ℤ
   rw [Real.volume_real_Ioc_of_le (by linarith), Real.volume_real_Ioc_of_le (by linarith)]
   linarith
 
-theorem dlaw_rim_le (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) (hδ : 0 ≤ δ) :
+theorem dlaw_rim_le_weak (hf : WeakDensity f) {F : ℝ} (hF : ∀ x, f x ≤ F) (hδ : 0 ≤ δ) :
     (dlaw f).real (rim h₀ a₀ δ M) ≤ (2 * M + 2) * (2 * δ * F) := by
   have : IsProbabilityMeasure (dlaw f) := hf.isProbability
   refine (measureReal_biUnion_finset_le _ _).trans ?_
   calc _ ≤ ∑ _j ∈ Finset.Icc (-M : ℤ) (M + 1), 2 * δ * F := Finset.sum_le_sum fun j _ => by
-        rw [dlaw_real hf measurableSet_Ioc]
+        rw [dlaw_real_weak hf measurableSet_Ioc]
         calc _ ≤ ∫ _ in Ioc (a₀ + j * h₀ - δ) (a₀ + j * h₀ + δ), F :=
               setIntegral_mono hf.integrable.integrableOn
                 (integrableOn_const measure_Ioc_lt_top.ne) hF
@@ -143,8 +147,12 @@ theorem dlaw_rim_le (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) (hδ :
         have : ((M + 1 + 1 - -(M:ℤ)).toNat : ℤ) = 2 * M + 2 := by omega
         exact_mod_cast this
 
+theorem dlaw_rim_le (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) (hδ : 0 ≤ δ) :
+    (dlaw f).real (rim h₀ a₀ δ M) ≤ (2 * M + 2) * (2 * δ * F) :=
+  dlaw_rim_le_weak hf.weak hF hδ
+
 /-- **Comparison with the cores.** -/
-theorem short_le_core (hf : Density f f') (hh : 0 < h) (H : Near h₀ a₀ δ M h a) (hδ : 0 ≤ δ)
+theorem short_le_core_weak (hf : WeakDensity f) (hh : 0 < h) (H : Near h₀ a₀ δ M h a) (hδ : 0 ≤ δ)
     {B : Set ℝ} {Λ : ℝ} (hΛ0 : 0 ≤ Λ)
     (hΛ : ∀ j ∈ bins M, (cell h a j ∩ B).Nonempty → n * mass f h a j ≤ Λ) (X : Fin n → ℝ) :
     ∑ j ∈ bins M, volume.real (cell h a j ∩ B) * short (n * mass f h a j) (count h a X j) ≤
@@ -165,12 +173,12 @@ theorem short_le_core (hf : Density f f') (hh : 0 < h) (H : Near h₀ a₀ δ M 
     intro j hj
     have hsub : K j ⊆ cell h a j := core_subset H hj
     have hm : mass f h a j = (dlaw f).real (K j) + q j := by
-      rw [mass, ← dlaw_real hf (measurableSet_cell h a j)]
+      rw [mass, ← dlaw_real_weak hf (measurableSet_cell h a j)]
       have := measureReal_inter_add_sdiff (μ := dlaw f) (s := cell h a j) (measurableSet_core h₀ a₀ δ j)
       rw [inter_eq_self_of_subset_right hsub] at this
       exact this.symm
     have hq0 : 0 ≤ q j := measureReal_nonneg
-    have hm0 := density_mass_nonneg hf h a j
+    have hm0 := density_mass_nonneg_weak hf h a j
     have hn : (0:ℝ) ≤ n := Nat.cast_nonneg n
     have he0 : (0:ℝ) ≤ e j := Nat.cast_nonneg _
     rcases (cell h a j ∩ B).eq_empty_or_nonempty with h0 | h0
@@ -234,7 +242,7 @@ theorem short_le_core (hf : Density f f') (hh : 0 < h) (H : Near h₀ a₀ δ M 
     exact measureReal_mono (iUnion₂_subset fun j hj => cell_diff_subset H hj)
   have h3 : ∑ j ∈ bins M, mass f h a j ≤ 1 := by
     rw [← hf.mass]
-    exact sum_le_hasSum _ (fun j _ => density_mass_nonneg hf h a j) (hasSum_mass hh hf.integrable)
+    exact sum_le_hasSum _ (fun j _ => density_mass_nonneg_weak hf h a j) (hasSum_mass hh hf.integrable)
   have h4 : 4 * δ * (n * ∑ j ∈ bins M, mass f h a j) ≤ 4 * δ * n := by
     gcongr
     exact mul_le_of_le_one_right (Nat.cast_nonneg n) h3
@@ -243,5 +251,15 @@ theorem short_le_core (hf : Density f f') (hh : 0 < h) (H : Near h₀ a₀ δ M 
       h * (2 * n + 1) * (n * (dlaw f).real O) := by gcongr
   rw [coreShort]
   linarith
+
+theorem short_le_core (hf : Density f f') (hh : 0 < h) (H : Near h₀ a₀ δ M h a) (hδ : 0 ≤ δ)
+    {B : Set ℝ} {Λ : ℝ} (hΛ0 : 0 ≤ Λ)
+    (hΛ : ∀ j ∈ bins M, (cell h a j ∩ B).Nonempty → n * mass f h a j ≤ Λ) (X : Fin n → ℝ) :
+    ∑ j ∈ bins M, volume.real (cell h a j ∩ B) * short (n * mass f h a j) (count h a X j) ≤
+      coreShort (dlaw f) n (bins M) (core h₀ a₀ δ)
+        (fun j => volume.real (core h₀ a₀ δ j ∩ B)) (draw n X) +
+      2 * h * Λ * countIn (rim h₀ a₀ δ M) (draw n X) +
+      h * (2 * n + 1) * (n * (dlaw f).real (rim h₀ a₀ δ M)) + 4 * δ * n :=
+  short_le_core_weak hf.weak hh H hδ hΛ0 hΛ X
 
 end OracleCount.RegularSecond.Upper

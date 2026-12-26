@@ -39,14 +39,20 @@ theorem measurable_noise (hh : 0 < h) (hf : MemLp f 2 volume) (n : ℕ) :
   rw [h1]
   exact (measurable_loss hh hf n).sub_const _
 
-theorem density_mass_nonneg (hf : Density f f') (h a : ℝ) (j : ℤ) : 0 ≤ mass f h a j :=
+theorem density_mass_nonneg_weak (hf : WeakDensity f) (h a : ℝ) (j : ℤ) : 0 ≤ mass f h a j :=
   mass_nonneg hf.nonneg j
 
-theorem density_mass_le_one (hf : Density f f') (h a : ℝ) (j : ℤ) : mass f h a j ≤ 1 := by
+theorem density_mass_nonneg (hf : Density f f') (h a : ℝ) (j : ℤ) : 0 ≤ mass f h a j :=
+  density_mass_nonneg_weak hf.weak h a j
+
+theorem density_mass_le_one_weak (hf : WeakDensity f) (h a : ℝ) (j : ℤ) : mass f h a j ≤ 1 := by
   rw [← hf.mass]
   exact setIntegral_le_integral hf.integrable (.of_forall hf.nonneg)
 
-theorem loss_le (hf : Density f f') (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ) :
+theorem density_mass_le_one (hf : Density f f') (h a : ℝ) (j : ℤ) : mass f h a j ≤ 1 :=
+  density_mass_le_one_weak hf.weak h a j
+
+theorem loss_le_weak (hf : WeakDensity f) (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ) :
     loss f h a X ≤ (∫ x, f x ^ 2) + 1 / h := by
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   rw [loss_eq_sum hh hf.sq]
@@ -56,14 +62,18 @@ theorem loss_le (hf : Density f f') (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ
     simp [sq]
   have h2 : 0 ≤ 2 * (∑ i, mass f h a (bin h a (X i))) / (n * h) := by
     have := Finset.sum_nonneg fun (i : Fin n) (_ : i ∈ Finset.univ) =>
-      density_mass_nonneg hf h a (bin h a (X i))
+      density_mass_nonneg_weak hf h a (bin h a (X i))
     exact div_nonneg (by linarith) (by positivity)
   have h3 : (∑ i, ∑ k, if bin h a (X k) = bin h a (X i) then (1:ℝ) else 0) / (n ^ 2 * h) ≤
       (n:ℝ) ^ 2 / (n ^ 2 * h) := by gcongr
   rw [show (n:ℝ) ^ 2 / (n ^ 2 * h) = 1 / h by field_simp] at h3
   linarith
 
-theorem integrable_loss (hf : Density f f') (hh : 0 < h) (n : ℕ) :
+theorem loss_le (hf : Density f f') (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ) :
+    loss f h a X ≤ (∫ x, f x ^ 2) + 1 / h :=
+  loss_le_weak hf.weak hh hn X
+
+theorem integrable_loss_weak (hf : WeakDensity f) (hh : 0 < h) (n : ℕ) :
     Integrable (fun X : Fin n → ℝ => loss f h a X) (sampleLaw f n) := by
   have := hf.isProbability_sample n
   rcases Nat.eq_zero_or_pos n with rfl | hn
@@ -72,9 +82,13 @@ theorem integrable_loss (hf : Density f f') (hh : 0 < h) (n : ℕ) :
   · refine Integrable.of_bound (measurable_loss hh hf.sq n).aestronglyMeasurable
       ((∫ x, f x ^ 2) + 1 / h) (.of_forall fun X => ?_)
     rw [Real.norm_of_nonneg (loss_nonneg f h a X)]
-    exact loss_le hf hh hn X
+    exact loss_le_weak hf hh hn X
 
-theorem integral_eval (hf : Density f f') {u : ℝ → ℝ} (hu : Measurable u) (i : Fin n) :
+theorem integrable_loss (hf : Density f f') (hh : 0 < h) (n : ℕ) :
+    Integrable (fun X : Fin n → ℝ => loss f h a X) (sampleLaw f n) :=
+  integrable_loss_weak hf.weak hh n
+
+theorem integral_eval_weak (hf : WeakDensity f) {u : ℝ → ℝ} (hu : Measurable u) (i : Fin n) :
     ∫ X, u (X i) ∂sampleLaw f n = ∫ x, f x * u x := by
   have := hf.isProbability
   have h1 := (measurePreserving_eval (fun _ : Fin n => volume.withDensity
@@ -83,19 +97,27 @@ theorem integral_eval (hf : Density f f') {u : ℝ → ℝ} (hu : Measurable u) 
     integral_map h1.measurable.aemeasurable (h1.map_eq ▸ hu.aestronglyMeasurable)]
   rfl
 
-theorem integral_mass (hf : Density f f') (hh : 0 < h) :
+theorem integral_eval (hf : Density f f') {u : ℝ → ℝ} (hu : Measurable u) (i : Fin n) :
+    ∫ X, u (X i) ∂sampleLaw f n = ∫ x, f x * u x :=
+  integral_eval_weak hf.weak hu i
+
+theorem integral_mass_weak (hf : WeakDensity f) (hh : 0 < h) :
     ∫ x, f x * mass f h a (bin h a x) = ∑' j, mass f h a j ^ 2 := by
   have hi : Integrable fun x => f x * mass f h a (bin h a x) := by
     refine hf.integrable.mul_bdd (c := 1) (measurable_step h a _).aestronglyMeasurable
       (.of_forall fun x => ?_)
-    rw [Real.norm_of_nonneg (density_mass_nonneg hf _ _ _)]
-    exact density_mass_le_one hf _ _ _
+    rw [Real.norm_of_nonneg (density_mass_nonneg_weak hf _ _ _)]
+    exact density_mass_le_one_weak hf _ _ _
   refine (hasSum_cells (a := a) hh hi).tsum_eq.symm.trans ?_
   congr 1; ext j
   rw [setIntegral_step hh fun j x => f x * mass f h a j, integral_mul_const, sq]
   rfl
 
-theorem integral_pair (hf : Density f f') (hh : 0 < h) {i k : Fin n} (hik : i ≠ k) :
+theorem integral_mass (hf : Density f f') (hh : 0 < h) :
+    ∫ x, f x * mass f h a (bin h a x) = ∑' j, mass f h a j ^ 2 :=
+  integral_mass_weak hf.weak hh
+
+theorem integral_pair_weak (hf : WeakDensity f) (hh : 0 < h) {i k : Fin n} (hik : i ≠ k) :
     ∫ X, (if bin h a (X k) = bin h a (X i) then (1:ℝ) else 0) ∂sampleLaw f n =
       ∑' j, mass f h a j ^ 2 := by
   have hp := hf.isProbability
@@ -127,10 +149,15 @@ theorem integral_pair (hf : Density f f') (hh : 0 < h) {i k : Fin n} (hik : i �
         rw [this, integral_indicator_one (measurableSet_cell _ _ _),
           hf.law_real (measurableSet_cell _ _ _)]
         rfl
-    _ = _ := by rw [hf.integral_law, integral_mass hf hh]
+    _ = _ := by rw [hf.integral_law, integral_mass_weak hf hh]
+
+theorem integral_pair (hf : Density f f') (hh : 0 < h) {i k : Fin n} (hik : i ≠ k) :
+    ∫ X, (if bin h a (X k) = bin h a (X i) then (1:ℝ) else 0) ∂sampleLaw f n =
+      ∑' j, mass f h a j ^ 2 :=
+  integral_pair_weak hf.weak hh hik
 
 /-- **Risk identity**, with Σp² in place of the average of the squared bin averages. -/
-theorem risk_eq (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
+theorem risk_eq_weak (hf : WeakDensity f) (hh : 0 < h) (hn : 0 < n) :
     risk f n h a = bias f h a + 1 / (n * h) - (∑' j, mass f h a j ^ 2) / (n * h) := by
   have := hf.isProbability_sample n
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
@@ -145,17 +172,17 @@ theorem risk_eq (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
       (sampleLaw f n) :=
     Integrable.of_bound ((measurable_of_countable (mass f h a)).comp (hb i)).aestronglyMeasurable 1
       (.of_forall fun p => by
-        rw [Real.norm_of_nonneg (density_mass_nonneg hf _ _ _)]; exact density_mass_le_one hf _ _ _)
+        rw [Real.norm_of_nonneg (density_mass_nonneg_weak hf _ _ _)]; exact density_mass_le_one_weak hf _ _ _)
   have e1 (i : Fin n) : ∑ k, ∫ X, (if bin h a (X k) = bin h a (X i) then (1:ℝ) else 0)
       ∂sampleLaw f n = 1 + (n - 1) * Q := by
     rw [← Finset.add_sum_erase _ _ (Finset.mem_univ i)]
     congr 1
     · simp
-    · rw [Finset.sum_congr rfl fun k hk => integral_pair hf hh (Finset.ne_of_mem_erase hk).symm]
+    · rw [Finset.sum_congr rfl fun k hk => integral_pair_weak hf hh (Finset.ne_of_mem_erase hk).symm]
       simp [Finset.card_erase_of_mem, Nat.cast_sub (Nat.succ_le_of_lt hn), Q]
   have e2 (i : Fin n) : ∫ X, mass f h a (bin h a (X i)) ∂sampleLaw f n = Q := by
-    rw [integral_eval hf (u := fun x => mass f h a (bin h a x)) (measurable_step h a _) i,
-      integral_mass hf hh]
+    rw [integral_eval_weak hf (u := fun x => mass f h a (bin h a x)) (measurable_step h a _) i,
+      integral_mass_weak hf hh]
   have s1 := integrable_finsetSum Finset.univ fun (i : Fin n) _ =>
     integrable_finsetSum Finset.univ fun (k : Fin n) _ => i1 i k
   have s2 := integrable_finsetSum Finset.univ fun (i : Fin n) _ => i2 i
@@ -175,16 +202,28 @@ theorem risk_eq (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
   field_simp
   ring
 
+theorem risk_eq (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
+    risk f n h a = bias f h a + 1 / (n * h) - (∑' j, mass f h a j ^ 2) / (n * h) :=
+  risk_eq_weak hf.weak hh hn
+
 /-- The risk identity in terms of the bin averages. -/
-theorem risk_eq' (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
+theorem risk_eq_weak' (hf : WeakDensity f) (hh : 0 < h) (hn : 0 < n) :
     risk f n h a = bias f h a + 1 / (n * h) - (∫ x, avg f h a x ^ 2) / n := by
-  rw [risk_eq hf hh hn, ← integral_avg_sq hh hf.sq]
+  rw [risk_eq_weak hf hh hn, ← integral_avg_sq hh hf.sq]
   field_simp
 
-theorem risk_le (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
+theorem risk_eq' (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
+    risk f n h a = bias f h a + 1 / (n * h) - (∫ x, avg f h a x ^ 2) / n :=
+  risk_eq_weak' hf.weak hh hn
+
+theorem risk_le_weak (hf : WeakDensity f) (hh : 0 < h) (hn : 0 < n) :
     risk f n h a ≤ bias f h a + 1 / (n * h) := by
-  rw [risk_eq hf hh hn, sub_le_self_iff]
+  rw [risk_eq_weak hf hh hn, sub_le_self_iff]
   exact div_nonneg (tsum_nonneg fun _ => sq_nonneg _) (by positivity)
+
+theorem risk_le (hf : Density f f') (hh : 0 < h) (hn : 0 < n) :
+    risk f n h a ≤ bias f h a + 1 / (n * h) :=
+  risk_le_weak hf.weak hh hn
 
 theorem risk_nonneg (f : ℝ → ℝ) (n : ℕ) (h a : ℝ) : 0 ≤ risk f n h a :=
   integral_nonneg fun _ => loss_nonneg _ _ _ _

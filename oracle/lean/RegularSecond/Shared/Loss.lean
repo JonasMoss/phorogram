@@ -105,6 +105,45 @@ theorem loss_eq_sum (hh : 0 < h) (hf : MemLp f 2 volume) (X : Fin n → ℝ) :
   simp only [count_eq_sum]
   ring
 
+/-- A density with a square and no slope. -/
+structure WeakDensity (f : ℝ → ℝ) : Prop where
+  nonneg : ∀ x, 0 ≤ f x
+  integrable : Integrable f
+  mass : ∫ x, f x = 1
+  sq : MemLp f 2 volume
+  measurable : Measurable f
+  bdd : ∀ l r, BddAbove (f '' Icc l r)
+
+namespace WeakDensity
+variable (hf : WeakDensity f)
+include hf
+
+theorem isProbability :
+    IsProbabilityMeasure (volume.withDensity fun x => ENNReal.ofReal (f x)) := by
+  constructor
+  rw [withDensity_apply _ .univ, Measure.restrict_univ,
+    ← ofReal_integral_eq_lintegral_ofReal hf.integrable (.of_forall hf.nonneg), hf.mass,
+    ENNReal.ofReal_one]
+
+theorem isProbability_sample (n : ℕ) : IsProbabilityMeasure (sampleLaw f n) := by
+  have := hf.isProbability
+  unfold sampleLaw
+  infer_instance
+
+theorem law_real {s : Set ℝ} (hs : MeasurableSet s) :
+    (volume.withDensity fun x => ENNReal.ofReal (f x)).real s = ∫ x in s, f x := by
+  rw [measureReal_def, withDensity_apply _ hs,
+    ← ofReal_integral_eq_lintegral_ofReal hf.integrable.integrableOn (.of_forall hf.nonneg),
+    ENNReal.toReal_ofReal (setIntegral_nonneg hs fun x _ => hf.nonneg x)]
+
+theorem integral_law (u : ℝ → ℝ) :
+    ∫ x, u x ∂(volume.withDensity fun x => ENNReal.ofReal (f x)) = ∫ x, f x * u x := by
+  rw [integral_withDensity_eq_integral_toReal_smul
+    (hf.measurable.ennreal_ofReal) (.of_forall fun _ => ENNReal.ofReal_lt_top)]
+  simp [ENNReal.toReal_ofReal, hf.nonneg]
+
+end WeakDensity
+
 variable (hf : Density f f')
 include hf
 
@@ -116,28 +155,21 @@ theorem Density.continuous : Continuous f := by
   exact ((hf.slope.locallyIntegrable one_le_two).integrableOn_isCompact
     isCompact_uIcc).intervalIntegrable
 
-theorem Density.isProbability :
-    IsProbabilityMeasure (volume.withDensity fun x => ENNReal.ofReal (f x)) := by
-  constructor
-  rw [withDensity_apply _ .univ, Measure.restrict_univ,
-    ← ofReal_integral_eq_lintegral_ofReal hf.integrable (.of_forall hf.nonneg), hf.mass,
-    ENNReal.ofReal_one]
+theorem Density.weak : WeakDensity f :=
+  ⟨hf.nonneg, hf.integrable, hf.mass, hf.sq, hf.continuous.measurable,
+    fun _ _ => (isCompact_Icc.image hf.continuous).bddAbove⟩
 
-theorem Density.isProbability_sample (n : ℕ) : IsProbabilityMeasure (sampleLaw f n) := by
-  have := hf.isProbability
-  unfold sampleLaw
-  infer_instance
+theorem Density.isProbability :
+    IsProbabilityMeasure (volume.withDensity fun x => ENNReal.ofReal (f x)) := hf.weak.isProbability
+
+theorem Density.isProbability_sample (n : ℕ) : IsProbabilityMeasure (sampleLaw f n) :=
+  hf.weak.isProbability_sample n
 
 theorem Density.law_real {s : Set ℝ} (hs : MeasurableSet s) :
-    (volume.withDensity fun x => ENNReal.ofReal (f x)).real s = ∫ x in s, f x := by
-  rw [measureReal_def, withDensity_apply _ hs,
-    ← ofReal_integral_eq_lintegral_ofReal hf.integrable.integrableOn (.of_forall hf.nonneg),
-    ENNReal.toReal_ofReal (setIntegral_nonneg hs fun x _ => hf.nonneg x)]
+    (volume.withDensity fun x => ENNReal.ofReal (f x)).real s = ∫ x in s, f x := hf.weak.law_real hs
 
 theorem Density.integral_law (u : ℝ → ℝ) :
-    ∫ x, u x ∂(volume.withDensity fun x => ENNReal.ofReal (f x)) = ∫ x, f x * u x := by
-  rw [integral_withDensity_eq_integral_toReal_smul
-    (hf.continuous.measurable.ennreal_ofReal) (.of_forall fun _ => ENNReal.ofReal_lt_top)]
-  simp [ENNReal.toReal_ofReal, hf.nonneg]
+    ∫ x, u x ∂(volume.withDensity fun x => ENNReal.ofReal (f x)) = ∫ x, f x * u x :=
+  hf.weak.integral_law u
 
 end OracleCount.RegularSecond

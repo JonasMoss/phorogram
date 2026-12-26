@@ -16,18 +16,26 @@ variable {f f' : ℝ → ℝ} {n : ℕ} {h a : ℝ} {I : Finset ℤ} {i : ℤ}
 def dens (f : ℝ → ℝ) (h a : ℝ) (X : Fin n → ℝ) (x : ℝ) : ℝ :=
   avg f h a x / (n * h) - (hist h a X x - avg f h a x) ^ 2
 
-theorem dens_integrable (hf : Density f f') (hh : 0 < h) (X : Fin n → ℝ) :
+theorem dens_integrable_weak (hf : WeakDensity f) (hh : 0 < h) (X : Fin n → ℝ) :
     Integrable (dens f h a X) :=
   ((integrable_avg hh hf.integrable).div_const _).sub
     ((memLp_hist hh X).sub (memLp_avg hh hf.sq)).integrable_sq
 
-theorem integral_dens (hf : Density f f') (hh : 0 < h) (X : Fin n → ℝ) :
+theorem dens_integrable (hf : Density f f') (hh : 0 < h) (X : Fin n → ℝ) :
+    Integrable (dens f h a X) :=
+  dens_integrable_weak hf.weak hh X
+
+theorem integral_dens_weak (hf : WeakDensity f) (hh : 0 < h) (X : Fin n → ℝ) :
     ∫ x, dens f h a X x = 1 / (n * h) - noise f h a X := by
   have i2 : Integrable fun x => (hist h a X x - avg f h a x) ^ 2 :=
     ((memLp_hist hh X).sub (memLp_avg hh hf.sq)).integrable_sq
   unfold dens noise
   rw [integral_sub ((integrable_avg hh hf.integrable).div_const _) i2, integral_div,
     integral_avg hh hf.integrable, hf.mass]
+
+theorem integral_dens (hf : Density f f') (hh : 0 < h) (X : Fin n → ℝ) :
+    ∫ x, dens f h a X x = 1 / (n * h) - noise f h a X :=
+  integral_dens_weak hf.weak hh X
 
 theorem setIntegral_dens (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ) (B : Set ℝ) :
     ∫ x in B, dens f h a X x = shortfall f h a X B / (n * h) ^ 2 := by
@@ -53,7 +61,7 @@ theorem hasSum_pieces {g : ℝ → ℝ} (hg : Integrable g) :
   simpa [cell, piece] using hasSum_cells (h := 1) (a := 0) one_pos hg
 
 /-- Bin averages put no more mass on a piece than f has near it. -/
-theorem avg_piece_le (hf : Density f f') (hh : 0 < h) (h1 : h ≤ 1) (i : ℤ) :
+theorem avg_piece_le_weak (hf : WeakDensity f) (hh : 0 < h) (h1 : h ≤ 1) (i : ℤ) :
     ∫ x in piece i, avg f h a x ≤ pm f i := by
   have hi := (integrable_avg (a := a) hh hf.integrable).indicator (measurableSet_piece i)
   have hw : Integrable ((wide i).indicator f) := hf.integrable.indicator (measurableSet_wide i)
@@ -62,7 +70,7 @@ theorem avg_piece_le (hf : Density f f') (hh : 0 < h) (h1 : h ≤ 1) (i : ℤ) :
   rw [integral_indicator (measurableSet_piece i)] at s1
   rw [integral_indicator (measurableSet_wide i)] at s2
   refine hasSum_le (fun j => ?_) s1 s2
-  have hm := density_mass_nonneg hf h a j
+  have hm := density_mass_nonneg_weak hf h a j
   rcases (cell h a j ∩ piece i).eq_empty_or_nonempty with h0 | h0
   · have e : ∫ x in cell h a j, (piece i).indicator (avg f h a) x = 0 := by
       rw [← integral_zero ℝ ℝ (μ := volume.restrict (cell h a j))]
@@ -79,24 +87,32 @@ theorem avg_piece_le (hf : Density f f') (hh : 0 < h) (h1 : h ≤ 1) (i : ℤ) :
           refine setIntegral_mono_on hi.integrableOn (integrableOn_const (volume_cell_ne_top j))
             (measurableSet_cell h a j) fun x hx => ?_
           refine indicator_le_self' (fun x _ => ?_) x |>.trans (le_of_eq ?_)
-          · exact div_nonneg (density_mass_nonneg hf _ _ _) hh.le
+          · exact div_nonneg (density_mass_nonneg_weak hf _ _ _) hh.le
           · rw [avg, (bin_eq_iff hh).mpr hx]
       _ = _ := by rw [setIntegral_const_cell hh]; field_simp
 
-theorem dens_piece_le (hf : Density f f') (hh : 0 < h) (h1 : h ≤ 1) (X : Fin n → ℝ) (i : ℤ) :
+theorem avg_piece_le (hf : Density f f') (hh : 0 < h) (h1 : h ≤ 1) (i : ℤ) :
+    ∫ x in piece i, avg f h a x ≤ pm f i :=
+  avg_piece_le_weak hf.weak hh h1 i
+
+theorem dens_piece_le_weak (hf : WeakDensity f) (hh : 0 < h) (h1 : h ≤ 1) (X : Fin n → ℝ) (i : ℤ) :
     ∫ x in piece i, dens f h a X x ≤ pm f i / (n * h) := by
   have hi := integrable_avg (a := a) hh hf.integrable
   calc _ ≤ ∫ x in piece i, avg f h a x / (n * h) :=
-        setIntegral_mono (dens_integrable hf hh X).integrableOn (hi.div_const _).integrableOn
+        setIntegral_mono (dens_integrable_weak hf hh X).integrableOn (hi.div_const _).integrableOn
           fun x => sub_le_self _ (sq_nonneg _)
     _ = (∫ x in piece i, avg f h a x) / (n * h) := integral_div _ _
-    _ ≤ _ := by gcongr; exact avg_piece_le hf hh h1 i
+    _ ≤ _ := by gcongr; exact avg_piece_le_weak hf hh h1 i
 
-theorem sqrt_spread_le (hf : Density f f') (hh : 0 ≤ h) :
+theorem dens_piece_le (hf : Density f f') (hh : 0 < h) (h1 : h ≤ 1) (X : Fin n → ℝ) (i : ℤ) :
+    ∫ x in piece i, dens f h a X x ≤ pm f i / (n * h) :=
+  dens_piece_le_weak hf.weak hh h1 X i
+
+theorem sqrt_spread_le_weak (hf : WeakDensity f) (hh : 0 ≤ h) :
     √(spread f n I h) ≤ 3 * (n * √h * √(∑ i ∈ I, peak f i * pm f i)) +
       2 * (√n * √(∑ i ∈ I, pm f i)) + 1 := by
-  have h1 := Finset.sum_nonneg fun i (_ : i ∈ I) => mul_nonneg (peak_nonneg hf i) (pm_nonneg hf i)
-  have h2 := Finset.sum_nonneg fun i (_ : i ∈ I) => pm_nonneg hf i
+  have h1 := Finset.sum_nonneg fun i (_ : i ∈ I) => mul_nonneg (peak_nonneg_weak hf i) (pm_nonneg_weak hf i)
+  have h2 := Finset.sum_nonneg fun i (_ : i ∈ I) => pm_nonneg_weak hf i
   refine sqrt_le_iff.mpr ⟨by positivity, ?_⟩
   set A := ∑ i ∈ I, peak f i * pm f i
   set P := ∑ i ∈ I, pm f i
@@ -110,13 +126,18 @@ theorem sqrt_spread_le (hf : Density f f') (hh : 0 ≤ h) :
   change 6 * n ^ 2 * h * A + 2 * n * P + 1 ≤ _
   nlinarith [mul_nonneg p1 p2]
 
+theorem sqrt_spread_le (hf : Density f f') (hh : 0 ≤ h) :
+    √(spread f n I h) ≤ 3 * (n * √h * √(∑ i ∈ I, peak f i * pm f i)) +
+      2 * (√n * √(∑ i ∈ I, pm f i)) + 1 :=
+  sqrt_spread_le_weak hf.weak hh
+
 /-- The size of the bound for a region. -/
 def rate (f : ℝ → ℝ) (n : ℕ) (I : Finset ℤ) (s H : ℝ) : ℝ :=
   √s * (√(∑ i ∈ I, peak f i * pm f i) / (n * √H) + √(∑ i ∈ I, pm f i) / (n * √n * H) +
     1 / (n ^ 2 * H))
 
 /-- **One region.** An integrable bound for all grids at once. -/
-theorem region_bound (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : ℝ, 1 ≤ C ∧
+theorem region_bound_weak (hf : WeakDensity f) {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : ℝ, 1 ≤ C ∧
     ∀ {n : ℕ} {I : Finset ℤ} {c R s Φ H : ℝ}, 0 < n → 1 ≤ s → n ≤ exp s → 0 ≤ R → R ≤ exp s →
     F ≤ exp s → (∀ i ∈ I, c - R ≤ i ∧ (i:ℝ) + 1 ≤ c + R) → (∀ i ∈ I, peak f i ≤ Φ) → 0 ≤ Φ →
     1 / (n:ℝ) ≤ H →
@@ -124,14 +145,14 @@ theorem region_bound (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃
       ∫ X, ζ X ∂sampleLaw f n ≤
         C * (rate f n I s H + Φ / n + (∑ i ∈ I, pm f i) / (n ^ 2 * H)) ∧
       ∀ X h a, H ≤ h → h ≤ 1 → ∑ i ∈ I, ∫ x in piece i, dens f h a X x ≤ ζ X := by
-  obtain ⟨C, hC, hb⟩ := block hf hF
+  obtain ⟨C, hC, hb⟩ := block_weak hf hF
   refine ⟨4 * C, by linarith, ?_⟩
   intro n I c R s Φ H hn hs hnE hR hRE hFE hI hΦ hΦ0 hH
   obtain ⟨A, hA, hpA, hbA⟩ := hb hn hs hnE hR hRE hFE hI hΦ hΦ0
   have := hf.isProbability_sample n
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hH0 : 0 < H := lt_of_lt_of_le (by positivity) hH
-  have hP := Finset.sum_nonneg fun i (_ : i ∈ I) => pm_nonneg hf i
+  have hP := Finset.sum_nonneg fun i (_ : i ∈ I) => pm_nonneg_weak hf i
   have hs0 : 0 ≤ √s := sqrt_nonneg s
   have hr : 0 ≤ rate f n I s H := by unfold rate; positivity
   set b := 3 * C * rate f n I s H + 4 * Φ / n
@@ -163,14 +184,14 @@ theorem region_bound (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃
     · simp only [indicator_of_mem hX]
       refine le_trans ?_ (le_add_of_nonneg_left hb0)
       simp only [d, Finset.sum_div]
-      refine Finset.sum_le_sum fun i _ => (dens_piece_le hf hh0 hh1 X i).trans ?_
-      have := pm_nonneg hf i
+      refine Finset.sum_le_sum fun i _ => (dens_piece_le_weak hf hh0 hh1 X i).trans ?_
+      have := pm_nonneg_weak hf i
       gcongr
     · simp only [indicator_of_notMem hX, add_zero]
-      rw [← setIntegral_region (dens_integrable hf hh0 X), setIntegral_dens hh0 hn]
+      rw [← setIntegral_region (dens_integrable_weak hf hh0 X), setIntegral_dens hh0 hn]
       have h1 := hbA X hX h a (hH.trans hHh) hh1
       have h2 : C * h * √(s * spread f n I h) / (n * h) ^ 2 ≤ 3 * C * rate f n I s H := by
-        have hsp := sqrt_spread_le (n := n) (I := I) hf hh0.le
+        have hsp := sqrt_spread_le_weak (n := n) (I := I) hf hh0.le
         set sA := √(∑ i ∈ I, peak f i * pm f i)
         set sP := √(∑ i ∈ I, pm f i)
         have e1 : √h ^ 2 = h := sq_sqrt hh0.le
@@ -208,5 +229,15 @@ theorem region_bound (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃
       calc _ ≤ (C * h * √(s * spread f n I h) + 4 * n * h ^ 2 * Φ) / (n * h) ^ 2 := by gcongr
         _ = C * h * √(s * spread f n I h) / (n * h) ^ 2 + 4 * Φ / n := by field_simp
         _ ≤ _ := by simp only [b]; linarith
+
+theorem region_bound (hf : Density f f') {F : ℝ} (hF : ∀ x, f x ≤ F) : ∃ C : ℝ, 1 ≤ C ∧
+    ∀ {n : ℕ} {I : Finset ℤ} {c R s Φ H : ℝ}, 0 < n → 1 ≤ s → n ≤ exp s → 0 ≤ R → R ≤ exp s →
+    F ≤ exp s → (∀ i ∈ I, c - R ≤ i ∧ (i:ℝ) + 1 ≤ c + R) → (∀ i ∈ I, peak f i ≤ Φ) → 0 ≤ Φ →
+    1 / (n:ℝ) ≤ H →
+    ∃ ζ : (Fin n → ℝ) → ℝ, Integrable ζ (sampleLaw f n) ∧ (∀ X, 0 ≤ ζ X) ∧
+      ∫ X, ζ X ∂sampleLaw f n ≤
+        C * (rate f n I s H + Φ / n + (∑ i ∈ I, pm f i) / (n ^ 2 * H)) ∧
+      ∀ X h a, H ≤ h → h ≤ 1 → ∑ i ∈ I, ∫ x in piece i, dens f h a X x ≤ ζ X :=
+  region_bound_weak hf.weak hF
 
 end OracleCount.RegularSecond.Upper

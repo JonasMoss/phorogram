@@ -195,6 +195,17 @@ Here $\gamma_n/\gamma_{n+1}=1+O(1/n)$. So $N_n(t)\le N_{n+1}(t+s_n)$, and $\Phi_
 
 By Corollary (a), (d) and Theorem 1 (the support is compact, so (T) holds) it is enough that, for each of the families in question, $\Phi_n$ has the limit points $0$ and $2/\sqrt3$.
 
+### 8.0 A simpler proof, the one in Lean
+
+The [Lean proof](../lean/RegularSecond/LineValues/Main.lean) uses one density for all three families and only two types of stage. It replaces 8.1 to 8.3.
+
+- *Perturb where the density is constant.* Let $f_0$ be constant near $0$, and let every stage be $r=\varphi'$ with $\varphi\in C_c^\infty$, on disjoint supports that move towards $0$. For small $h$ each bin meets at most one non-constant part. So all cross terms vanish, and $E$ is the sum of the $E$ of the parts, with $\int r^2-\frac1h\sum_k(\varphi(e_{k+1})-\varphi(e_k))^2$ for a stage, $e_k$ the edges.
+- *High.* Lenses at $\frac jN$ and $\frac{2j}N$, with $\epsilon=j^{-2}$, $w=j^2(\frac N\mu-1)$ and $T(w)=3w^2+\epsilon w^3+16(1+\epsilon w)$. The squared heights are $8-(T(u)-T(0))$ and $8+2(T(\frac v2)-T(0))$ near the centers. If the edges at $u$ and $v$ are $j$ apart, then $v-u=w$, and by convexity
+$$8-T(u)+T(0)+8+2T(\tfrac v2)-2T(0)=2T(\tfrac v2)-T(u)\le T(v-u)=T(w),$$
+with equality at $u=w$, $v=2w$. That is a grid with origin $0$. So fixed origin, free origin and the integer menu all attain the same flat level.
+- *Low.* $\varphi=b\,\psi(x)\cos(\pi Nx)$ with a fixed bump $\psi$, $N=M^5$, $b=M^{-11}$. Summation by parts shows that all grids with $|\mu-N|\ge T_0$ are worse by at least $\frac12b^2N^2\int\psi^2$, with $T_0$ free of $N$. So the level sets meet at most $2T_0+2$ cells.
+- *Half-line.* Take $f_0$ constant to the left of $1$ and cut the density at $0$. For origin $0$ nothing changes in $E$.
+
 ### 8.1 Stages
 
 *Start.* On $\mathbb R$ let $f_0$ be the piecewise linear density with values $0,\frac23,0$ at $-1,1,2$. On $[0,\infty)$ let $f_0$ have values $\frac25,\frac45,0$ at $0,1,2$. So $f_0$ has slope $a>0$ on $[\frac12,1]$ and is bounded below on $\Omega\cap[-\frac14,1]$.

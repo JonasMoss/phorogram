@@ -36,7 +36,7 @@ theorem tendsto_mass (hf : Integrable f) (hG : 0 < G.1) (j : ℤ) :
   exact (mass_eq_sub hf hH _ _).symm
 
 /-- The loss is continuous along grids that keep every observation in its bin. -/
-theorem tendsto_loss (hf : Density f f') {l : Filter (ℝ × ℝ)} (hl : l ≤ 𝓝 G) (hG : 0 < G.1)
+theorem tendsto_loss_weak (hf : WeakDensity f) {l : Filter (ℝ × ℝ)} (hl : l ≤ 𝓝 G) (hG : 0 < G.1)
     (hb : ∀ i, ∀ᶠ H : ℝ × ℝ in l, bin H.1 H.2 (X i) = bin G.1 G.2 (X i)) :
     Tendsto (fun H : ℝ × ℝ => loss f H.1 H.2 X) l (𝓝 (loss f G.1 G.2 X)) := by
   rw [loss_eq_sum hG hf.sq]
@@ -59,8 +59,13 @@ theorem tendsto_loss (hf : Density f f') {l : Filter (ℝ × ℝ)} (hl : l ≤ �
   rw [loss_eq_sum hH0 hf.sq]
   simp only [hH]
 
+theorem tendsto_loss (hf : Density f f') {l : Filter (ℝ × ℝ)} (hl : l ≤ 𝓝 G) (hG : 0 < G.1)
+    (hb : ∀ i, ∀ᶠ H : ℝ × ℝ in l, bin H.1 H.2 (X i) = bin G.1 G.2 (X i)) :
+    Tendsto (fun H : ℝ × ℝ => loss f H.1 H.2 X) l (𝓝 (loss f G.1 G.2 X)) :=
+  tendsto_loss_weak hf.weak hl hG hb
+
 /-- If every grid is a limit of grids in a countable set, only those matter. -/
-theorem bestLoss_eq (hf : Density f f') {𝒢 D : Set (ℝ × ℝ)} (hD : D ⊆ 𝒢) (hp : ∀ G ∈ 𝒢, 0 < G.1)
+theorem bestLoss_eq_weak (hf : WeakDensity f) {𝒢 D : Set (ℝ × ℝ)} (hD : D ⊆ 𝒢) (hp : ∀ G ∈ 𝒢, 0 < G.1)
     (hne : D.Nonempty) (h : ∀ G ∈ 𝒢, ∃ U : Set (ℝ × ℝ), G ∈ closure (D ∩ U) ∧
       ∀ H ∈ U, ∀ i, bin H.1 H.2 (X i) = bin G.1 G.2 (X i)) :
     bestLoss 𝒢 f X = bestLoss D f X := by
@@ -72,15 +77,25 @@ theorem bestLoss_eq (hf : Density f f') {𝒢 D : Set (ℝ × ℝ)} (hD : D ⊆ 
   · refine le_ciInf fun G => ?_
     obtain ⟨U, hc, hU⟩ := h G.1 G.2
     have : NeBot (𝓝[D ∩ U] G.1) := mem_closure_iff_nhdsWithin_neBot.mp hc
-    refine ge_of_tendsto (tendsto_loss hf (l := 𝓝[D ∩ U] G.1) nhdsWithin_le_nhds (hp G.1 G.2)
+    refine ge_of_tendsto (tendsto_loss_weak hf (l := 𝓝[D ∩ U] G.1) nhdsWithin_le_nhds (hp G.1 G.2)
       fun i => ?_) ?_
     · filter_upwards [self_mem_nhdsWithin] with H hH using hU H hH.2 i
     · filter_upwards [self_mem_nhdsWithin] with H hH using bestLoss_le f X hH.1
 
-theorem measurable_bestLoss (hf : Density f f') {D : Set (ℝ × ℝ)} (hc : D.Countable)
+theorem bestLoss_eq (hf : Density f f') {𝒢 D : Set (ℝ × ℝ)} (hD : D ⊆ 𝒢) (hp : ∀ G ∈ 𝒢, 0 < G.1)
+    (hne : D.Nonempty) (h : ∀ G ∈ 𝒢, ∃ U : Set (ℝ × ℝ), G ∈ closure (D ∩ U) ∧
+      ∀ H ∈ U, ∀ i, bin H.1 H.2 (X i) = bin G.1 G.2 (X i)) :
+    bestLoss 𝒢 f X = bestLoss D f X :=
+  bestLoss_eq_weak hf.weak hD hp hne h
+
+theorem measurable_bestLoss_weak (hf : WeakDensity f) {D : Set (ℝ × ℝ)} (hc : D.Countable)
     (hp : ∀ G ∈ D, 0 < G.1) (n : ℕ) : Measurable fun X : Fin n → ℝ => bestLoss D f X := by
   have : Countable D := hc
   exact Measurable.iInf fun G : D => measurable_loss (hp G.1 G.2) hf.sq n
+
+theorem measurable_bestLoss (hf : Density f f') {D : Set (ℝ × ℝ)} (hc : D.Countable)
+    (hp : ∀ G ∈ D, 0 < G.1) (n : ℕ) : Measurable fun X : Fin n → ℝ => bestLoss D f X :=
+  measurable_bestLoss_weak hf.weak hc hp n
 
 theorem bin_bounds {h : ℝ} (hh : 0 < h) (a x : ℝ) :
     a + bin h a x * h < x ∧ x ≤ a + (bin h a x + 1) * h := (bin_eq_iff hh).mp rfl
@@ -123,7 +138,7 @@ theorem free_closure (X : Fin n → ℝ) (hG : 0 < G.1) :
 def Generic (X : Fin n → ℝ) : Prop :=
   ∀ i k, ∀ p q : ℕ, 0 < p → 0 < q → X i ≠ 0 → (p:ℝ) * X i + q * X k ≠ 0
 
-theorem ae_generic (hf : Density f f') (n : ℕ) : ∀ᵐ X ∂sampleLaw f n, Generic X := by
+theorem ae_generic_weak (hf : WeakDensity f) (n : ℕ) : ∀ᵐ X ∂sampleLaw f n, Generic X := by
   have hp := hf.isProbability
   have hs := hf.isProbability_sample n
   set μ := volume.withDensity fun x => ENNReal.ofReal (f x) with hμ
@@ -161,6 +176,9 @@ theorem ae_generic (hf : Density f f') (n : ℕ) : ∀ᵐ X ∂sampleLaw f n, Ge
   have : ∀ᵐ X ∂sampleLaw f n, ¬ ((p:ℝ) * X i + q * X k = 0) := by
     rw [ae_iff]; simpa using h0
   filter_upwards [this] with X hX _ _ _ using hX
+
+theorem ae_generic (hf : Density f f') (n : ℕ) : ∀ᵐ X ∂sampleLaw f n, Generic X :=
+  ae_generic_weak hf.weak n
 
 theorem fixed_closure (hX : Generic X) (hG : G ∈ fixedGrids) :
     ∃ U : Set (ℝ × ℝ), G ∈ closure ((range (fun q : ℚ => ((q:ℝ), (0:ℝ))) ∩ fixedGrids) ∩ U) ∧
@@ -270,23 +288,28 @@ theorem fixed_closure (hX : Generic X) (hG : G ∈ fixedGrids) :
       exact (bin_eq_iff ht.1).mpr ⟨by simpa using this.1, by simpa using this.2.le⟩
 
 /-- **The best loss is measurable**, with a free and with a fixed origin. -/
-theorem aemeasurable_bestLoss (hf : Density f f') {𝒢 : Set (ℝ × ℝ)}
+theorem aemeasurable_bestLoss_weak (hf : WeakDensity f) {𝒢 : Set (ℝ × ℝ)}
     (h𝒢 : 𝒢 ∈ ({freeGrids, fixedGrids} : Set (Set (ℝ × ℝ)))) (n : ℕ) :
     AEMeasurable (fun X : Fin n → ℝ => bestLoss 𝒢 f X) (sampleLaw f n) := by
   rcases h𝒢 with rfl | rfl
-  · refine (measurable_bestLoss hf (D := range (Prod.map ((↑) : ℚ → ℝ) ((↑) : ℚ → ℝ)) ∩ freeGrids)
+  · refine (measurable_bestLoss_weak hf (D := range (Prod.map ((↑) : ℚ → ℝ) ((↑) : ℚ → ℝ)) ∩ freeGrids)
       ((countable_range _).mono inter_subset_left) (fun G hG => hG.2) n).aemeasurable.congr
-      (.of_forall fun X => (bestLoss_eq hf (𝒢 := freeGrids)
+      (.of_forall fun X => (bestLoss_eq_weak hf (𝒢 := freeGrids)
         (D := range (Prod.map ((↑) : ℚ → ℝ) ((↑) : ℚ → ℝ)) ∩ freeGrids)
         inter_subset_right (fun _ h => h)
         ⟨((1:ℝ), (1:ℝ)), ⟨(1, 1), by simp⟩, one_pos (α := ℝ)⟩ fun G hG => free_closure X hG).symm)
-  · refine (measurable_bestLoss hf (D := range (fun q : ℚ => ((q:ℝ), (0:ℝ))) ∩ fixedGrids)
+  · refine (measurable_bestLoss_weak hf (D := range (fun q : ℚ => ((q:ℝ), (0:ℝ))) ∩ fixedGrids)
       ((countable_range _).mono inter_subset_left) (fun G hG => hG.2.1) n).aemeasurable.congr ?_
-    filter_upwards [ae_generic hf n] with X hX
-    exact (bestLoss_eq hf (𝒢 := fixedGrids)
+    filter_upwards [ae_generic_weak hf n] with X hX
+    exact (bestLoss_eq_weak hf (𝒢 := fixedGrids)
       (D := range (fun q : ℚ => ((q:ℝ), (0:ℝ))) ∩ fixedGrids)
       inter_subset_right (fun _ h => h.1)
       ⟨((1:ℝ), (0:ℝ)), ⟨1, by simp⟩, one_pos (α := ℝ), rfl⟩ fun G hG => fixed_closure hX hG).symm
+
+theorem aemeasurable_bestLoss (hf : Density f f') {𝒢 : Set (ℝ × ℝ)}
+    (h𝒢 : 𝒢 ∈ ({freeGrids, fixedGrids} : Set (Set (ℝ × ℝ)))) (n : ℕ) :
+    AEMeasurable (fun X : Fin n → ℝ => bestLoss 𝒢 f X) (sampleLaw f n) :=
+  aemeasurable_bestLoss_weak hf.weak h𝒢 n
 
 theorem one_mem_grids {𝒢 : Set (ℝ × ℝ)}
     (h𝒢 : 𝒢 ∈ ({freeGrids, fixedGrids} : Set (Set (ℝ × ℝ)))) {h : ℝ} (hh : 0 < h) :
@@ -295,13 +318,18 @@ theorem one_mem_grids {𝒢 : Set (ℝ × ℝ)}
   · rw [h1]; exact hh
   · rw [mem_singleton_iff.mp h1]; exact ⟨hh, rfl⟩
 
-theorem integrable_bestLoss (hf : Density f f') {𝒢 : Set (ℝ × ℝ)}
+theorem integrable_bestLoss_weak (hf : WeakDensity f) {𝒢 : Set (ℝ × ℝ)}
     (h𝒢 : 𝒢 ∈ ({freeGrids, fixedGrids} : Set (Set (ℝ × ℝ)))) (n : ℕ) :
     Integrable (fun X : Fin n → ℝ => bestLoss 𝒢 f X) (sampleLaw f n) := by
-  have h2 := integrable_loss hf (h := 1) (a := 0) zero_lt_one n
-  refine h2.mono' (aemeasurable_bestLoss hf h𝒢 n).aestronglyMeasurable (.of_forall fun X => ?_)
+  have h2 := integrable_loss_weak hf (h := 1) (a := 0) zero_lt_one n
+  refine h2.mono' (aemeasurable_bestLoss_weak hf h𝒢 n).aestronglyMeasurable (.of_forall fun X => ?_)
   rw [Real.norm_of_nonneg (bestLoss_nonneg _ _ _)]
   have h3 := bestLoss_le f X (G := (1, 0)) (one_mem_grids h𝒢 zero_lt_one)
   exact h3
+
+theorem integrable_bestLoss (hf : Density f f') {𝒢 : Set (ℝ × ℝ)}
+    (h𝒢 : 𝒢 ∈ ({freeGrids, fixedGrids} : Set (Set (ℝ × ℝ)))) (n : ℕ) :
+    Integrable (fun X : Fin n → ℝ => bestLoss 𝒢 f X) (sampleLaw f n) :=
+  integrable_bestLoss_weak hf.weak h𝒢 n
 
 end OracleCount.RegularSecond

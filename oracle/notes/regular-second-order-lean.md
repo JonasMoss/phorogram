@@ -80,7 +80,7 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 |---|---|---|---|
 | `FormulaLine` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ with a log-moment of order $\frac14$. The lower bound needs none | `LineFormula` | open |
 | `HindsightLine` | under (S) the ratio tends to $1$ | `LineFormula` | open |
-| `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ and fill it for some densities | `LineValues` | open |
+| `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ and fill it for some densities | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | proved from `FormulaLine`: `limit_points_line_of_formula` |
 | `GapLine` | near ties are neighbours, no tail condition | `LineGap` | open |
 | `ExactChoiceLine` | under (S) the spline rule finds the hindsight choice among integers $1/h$ | `LineSpline` | open |
 

@@ -23,7 +23,7 @@ theorem hasSum_noise (hh : 0 < h) (hf : MemLp f 2 volume) (hn : 0 < n) (X : Fin 
   field_simp
 
 /-- The noise is never far below its mean. -/
-theorem noise_ge (hf : Density f f') (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ) :
+theorem noise_ge_weak (hf : WeakDensity f) (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ) :
     1 / (n * h) - 2 / (n * h) ≤ noise f h a X := by
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have h1 := hasSum_noise (a := a) hh hf.sq hn X
@@ -34,7 +34,7 @@ theorem noise_ge (hf : Density f f') (hh : 0 < h) (hn : 0 < n) (X : Fin n → �
   rw [← h3]
   refine hasSum_le (fun j => ?_) h2 h1
   gcongr
-  have h4 := density_mass_nonneg hf h a j
+  have h4 := density_mass_nonneg_weak hf h a j
   set l := (n:ℝ) * mass f h a j
   have h5 : 0 ≤ l := by positivity
   rw [show 2 * (n:ℝ) * mass f h a j = 2 * l by simp only [l]; ring]
@@ -42,6 +42,10 @@ theorem noise_ge (hf : Density f f') (hh : 0 < h) (hn : 0 < n) (X : Fin n → �
   · rw [h0]; push_cast; nlinarith
   · have : (1:ℝ) ≤ count h a X j := by exact_mod_cast h0
     nlinarith [sq_nonneg ((count h a X j : ℝ) - l - 1)]
+
+theorem noise_ge (hf : Density f f') (hh : 0 < h) (hn : 0 < n) (X : Fin n → ℝ) :
+    1 / (n * h) - 2 / (n * h) ≤ noise f h a X :=
+  noise_ge_weak hf.weak hh hn X
 
 theorem mem_cell_merge (hh : 0 < h) {r : ℕ} (hr : 0 < r) (x : ℝ) :
     bin (r * h) a x = bin h a x / r := by
@@ -101,7 +105,7 @@ theorem count_merge (hh : 0 < h) {r : ℕ} (hr : 0 < r) (X : Fin n → ℝ) (J :
       hk ((ediv_eq_iff_exists hr _ _).mpr ⟨i, he⟩)]
 
 /-- Merging bins lowers the noise. -/
-theorem noise_merge (hf : Density f f') (hh : 0 < h) (hn : 0 < n) {r : ℕ} (hr : 0 < r)
+theorem noise_merge_weak (hf : WeakDensity f) (hh : 0 < h) (hn : 0 < n) {r : ℕ} (hr : 0 < r)
     (X : Fin n → ℝ) : noise f (r * h) a X ≤ noise f h a X := by
   have hr' : (0:ℝ) < r := by exact_mod_cast hr
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
@@ -123,6 +127,10 @@ theorem noise_merge (hf : Density f f') (hh : 0 < h) (hn : 0 < n) {r : ℕ} (hr 
   calc _ ≤ (r * ∑ i : Fin r, ((count h a X (J * r + i) : ℝ) -
         n * mass f h a (J * r + i)) ^ 2) * (n ^ 2 * h) := by gcongr
     _ = _ := by ring
+
+theorem noise_merge (hf : Density f f') (hh : 0 < h) (hn : 0 < n) {r : ℕ} (hr : 0 < r)
+    (X : Fin n → ℝ) : noise f (r * h) a X ≤ noise f h a X :=
+  noise_merge_weak hf.weak hh hn hr X
 
 /-- **Reduction to a window.** -/
 theorem bestLoss_ge (hf : Density f f') (hn : 0 < n) {𝒢 : Set (ℝ × ℝ)} (hp : ∀ G ∈ 𝒢, 0 < G.1)
