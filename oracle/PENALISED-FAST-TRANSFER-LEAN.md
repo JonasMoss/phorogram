@@ -23,8 +23,8 @@ $Q_\gamma=d^{-1}\sum_I\bar f_I^\gamma$, and $N_\gamma$ is the
 weighted fluctuation in the selection theorem with power $\gamma$.
 The divergence uses the truth first. At zero, the real-valued Lean
 formula agrees with twice forward KL on the positive-height event.
-The probability of an empty bin tends to zero. These fixed-power
-limits leave convergence in expectation open.
+The probability of an empty bin tends to zero. The [expected squared error theorem](PENALISED-EXPECTATION-LEAN.md)
+adds mean absolute convergence at evaluation power one under measurable loss.
 
 ## Why the fitting power drops out
 

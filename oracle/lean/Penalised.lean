@@ -23,6 +23,7 @@ public import Penalised.FastCross
 public import Penalised.FastExpansion
 public import Penalised.FastRealized
 public import Penalised.FastTransfer
+public import Penalised.FastExpectation
 public import Penalised.FastLayout
 public import Penalised.Loss
 public import Penalised.CommonCut

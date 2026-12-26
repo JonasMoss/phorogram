@@ -14,11 +14,13 @@ variable {n : ℕ} {X : Fin n → ℝ} {a A d L w : ℝ} {f g : ℝ → ℝ} {D 
 
 def priceL (a A : ℝ) := longPrice a A 14
 
-theorem PrefixOK.envelope (h : PrefixOK f X a A w L d)
+theorem budget_envelope {P : ℝ}
+    (h : PrefixBudget (densLaw f) X w (longPrice a A (6*L)) (d*P) ∧
+      PrefixBudget (densLaw f) X (splitAt d L) (longPrice a A (14*log L)) (d*P))
     (hf : Dens f g) (hn : 2 ≤ n) (hs : Slopes f a A)
     (ha : 0 < a) (hA : 0 < A) (hd : 0 < d) (hl : 1 ≤ L) (hg : 1 ≤ log L)
     (hn' : (n:ℝ) = d^3*L) (hD : Valid w D) :
-    ∃ Y : ℝ × ℝ → ℝ, (∀ e ∈ D, 0 ≤ Y e) ∧ (∑ e ∈ D, Y e) ≤ 2*d ∧
+    ∃ Y : ℝ × ℝ → ℝ, (∀ e ∈ D, 0 ≤ Y e) ∧ (∑ e ∈ D, Y e) ≤ 2*(d*P) ∧
       ∀ e ∈ D, ∀ t ∈ Icc e.1 e.2, |centered (densLaw f) X e.1 t| ≤
         d*√(A*priceL a A) + √(d^3*L*A*(e.2-e.1)*log L*(priceL a A+Y e)) := by
   let u := splitAt d L
@@ -88,6 +90,15 @@ theorem PrefixOK.envelope (h : PrefixOK f X a A w L d)
   apply le_of_sq_le_sq (hsq.trans _) (by positivity)
   rw [add_sq,mul_pow,sq_sqrt (by positivity),sq_sqrt (by positivity)]
   linarith only [show 0 ≤ 2*(d*√(A*priceL a A))*√(m*log L*(priceL a A+Y e)) by positivity]
+
+theorem PrefixOK.envelope (h : PrefixOK f X a A w L d)
+    (hf : Dens f g) (hn : 2 ≤ n) (hs : Slopes f a A)
+    (ha : 0 < a) (hA : 0 < A) (hd : 0 < d) (hl : 1 ≤ L) (hg : 1 ≤ log L)
+    (hn' : (n:ℝ) = d^3*L) (hD : Valid w D) :
+    ∃ Y : ℝ × ℝ → ℝ, (∀ e ∈ D, 0 ≤ Y e) ∧ (∑ e ∈ D, Y e) ≤ 2*d ∧
+      ∀ e ∈ D, ∀ t ∈ Icc e.1 e.2, |centered (densLaw f) X e.1 t| ≤
+        d*√(A*priceL a A) + √(d^3*L*A*(e.2-e.1)*log L*(priceL a A+Y e)) := by
+  simpa using budget_envelope (P := 1) (by simpa [PrefixOK] using h) hf hn hs ha hA hd hl hg hn' hD
 
 def crossRate (L : ℝ) := √(log L/L)
 

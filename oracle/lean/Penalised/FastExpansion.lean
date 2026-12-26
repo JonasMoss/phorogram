@@ -16,7 +16,7 @@ variable {n : ℕ} {X : Fin n → ℝ} {D : Bins} {f g : ℝ → ℝ} {Z : Finse
 def sizeTerm (γ : ℝ) (f : ℝ → ℝ) (d : ℝ) (D : Bins) :=
   1 + Bias.scaledBias f γ d D + tally γ f d D
 
-private theorem simplify_cost (ha : 0 < a) (hA : 0 < A) (hk : 0 ≤ K) (hh : 0 < H)
+theorem simplify_cost (ha : 0 < a) (hA : 0 < A) (hk : 0 ≤ K) (hh : 0 < H)
     (hv : 0 < v) {B Q m : ℝ} (hb : 0 ≤ B) (hq : 0 ≤ Q) (hm : m*v ≤ Q) :
     centeredCost a A K H Z B m ≤ centeredCost a A K H Z 1 (1/v)*(1+B+Q) := by
   have hp : 0 < priceL a A := by unfold priceL longPrice; positivity

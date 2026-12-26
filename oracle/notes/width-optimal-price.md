@@ -4,6 +4,7 @@
 
 [Selection in Lean](../PENALISED-SELECTION-LEAN.md) proves the realised loss limit for evaluation at the fitting power and the ordinary bin count limit for KL fitting under explicit transformed regularity conditions.
 [Cross-power transfer in Lean](../PENALISED-FAST-TRANSFER-LEAN.md) extends these results to every fixed evaluation power and ordinary bin counts for every fitting power.
+[Sharp expected squared error](../PENALISED-EXPECTATION-LEAN.md) proves mean absolute convergence of the scaled loss for every fixed fitting power under measurable loss.
 
 For widths comparable to the natural bin scale see [the fixed-width regime](fixed-relative-width.md).
 

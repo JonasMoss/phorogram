@@ -49,15 +49,16 @@ theorem Geometry.support (h : Geometry f γ K H Z) (hg : 0 ≤ γ) :
   simpa using curvature hg hx' hy' (k := 0) (fun z hz =>
     rpow_nonneg ((lt_min hx' hy').trans_le hz.1).le _)
 
-theorem Geometry.junction (h : Geometry f γ K H Z) (hf : Continuous f) (hg : 0 ≤ γ)
+theorem Geometry.junction_weighted {s : ℝ} (hs₁ : 1 ≤ s) (h : Geometry f γ K H Z) (hf : Continuous f) (hg : 0 ≤ γ)
     (hd : 1 ≤ d) (e : ℝ × ℝ) (he : Inside e) :
-    √d * variationCost (psi γ ∘ f) e ≤
-      (K+1)*((interiorCuts Z e).card+1 : ℝ) + d^2*H*Bias.gap f (phi γ) e := by
+    s * √d * variationCost (psi γ ∘ f) e ≤
+      s^2*(K+1)*((interiorCuts Z e).card+1 : ℝ) + d^2*H*Bias.gap f (phi γ) e := by
+  have hs₀ : 0 ≤ s := by linarith
   have hk := h.k
   have hd' : 0 < d := by linarith
   suffices aux : ∀ m : ℕ, ∀ e : ℝ × ℝ, Inside e → (interiorCuts Z e).card ≤ m →
-      √d * variationCost (psi γ ∘ f) e ≤
-        (K+1)*((interiorCuts Z e).card+1 : ℝ) + d^2*H*Bias.gap f (phi γ) e from
+      s * √d * variationCost (psi γ ∘ f) e ≤
+        s^2*(K+1)*((interiorCuts Z e).card+1 : ℝ) + d^2*H*Bias.gap f (phi γ) e from
     aux _ e he le_rfl
   intro m
   induction m using Nat.strong_induction_on with
@@ -69,14 +70,18 @@ theorem Geometry.junction (h : Geometry f γ K H Z) (hf : Continuous f) (hg : 0 
       have hw := sub_pos.mpr he.2.1
       have hnn := (mul_nonneg (sq_nonneg _) hw.le).trans hb
       by_cases hs : √d*(e.2-e.1) ≤ 1
-      · linarith only [mul_le_mul_of_nonneg_left hv (sqrt_nonneg d),
-          mul_le_mul_of_nonneg_left hs hk,mul_nonneg (sq_nonneg d) hnn]
+      · have hle := (mul_le_mul_of_nonneg_left hv (sqrt_nonneg d)).trans
+          (by linarith only [mul_le_mul_of_nonneg_left hs hk] : _ ≤ K)
+        have hge : 1 ≤ s := by assumption
+        linarith only [mul_le_mul_of_nonneg_left hle hs₀,
+          mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hge hs₀) hk,
+          sq_nonneg s,mul_nonneg (sq_nonneg d) hnn]
       have hle : 1 ≤ d*(e.2-e.1) := by
         have hdd : √d ≤ d := by nlinarith [sq_sqrt hd'.le,sq_nonneg (√d-d)]
         exact (le_of_not_ge hs).trans (mul_le_mul_of_nonneg_right hdd hw.le)
-      have hsq := sq_nonneg (√d*variationCost (psi γ ∘ f) e - 1)
+      have hsq := sq_nonneg (√d*variationCost (psi γ ∘ f) e - s)
       rw [sub_sq,mul_pow,sq_sqrt hd'.le] at hsq
-      linarith only [hk,hsq,mul_le_mul_of_nonneg_left hb (sq_nonneg d),
+      linarith only [mul_nonneg (sq_nonneg s) hk,sq_nonneg s,hsq,mul_le_mul_of_nonneg_left hb (sq_nonneg d),
         mul_le_mul_of_nonneg_left hle (mul_nonneg hd'.le (sq_nonneg (variationCost (psi γ ∘ f) e))),
         mul_nonneg (sq_nonneg d) hnn]
     obtain ⟨z,hz⟩ := Finset.ne_empty_iff_nonempty.mp hz
@@ -115,7 +120,13 @@ theorem Geometry.junction (h : Geometry f γ K H Z) (hf : Continuous f) (hg : 0 
     have hc : ((interiorCuts Z l).card:ℝ)+(interiorCuts Z r).card+1 ≤ (interiorCuts Z e).card :=
       by exact_mod_cast hcard
     rw [← hsum]
-    linarith only [h1,h2,mul_le_mul_of_nonneg_left hc (show 0 ≤ K+1 by positivity),
+    linarith only [h1,h2,mul_le_mul_of_nonneg_left hc (show 0 ≤ s^2*(K+1) by positivity),
       mul_le_mul_of_nonneg_left hs (mul_nonneg (sq_nonneg d) h.h.le)]
+
+theorem Geometry.junction (h : Geometry f γ K H Z) (hf : Continuous f) (hg : 0 ≤ γ)
+    (hd : 1 ≤ d) (e : ℝ × ℝ) (he : Inside e) :
+    √d * variationCost (psi γ ∘ f) e ≤
+      (K+1)*((interiorCuts Z e).card+1 : ℝ) + d^2*H*Bias.gap f (phi γ) e := by
+  simpa using h.junction_weighted (s := 1) le_rfl hf hg hd e he
 
 end OracleCount.Penalised.Extreme.Fast

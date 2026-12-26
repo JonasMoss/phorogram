@@ -17,14 +17,16 @@ def GlobalPrefix (f : ℝ → ℝ) (X : Fin n → ℝ) (a A L d : ℝ) :=
   ∀ l r : ℝ, 0 ≤ l → l ≤ r → r ≤ 1 →
     |centered (densLaw f) X l r| ≤ globalFactor a A * d * √d * (crossRate L*L)
 
-theorem global_of_unit (hf : Dens f g) (hn : 2 ≤ n)
+theorem global_budget {P : ℝ} (hP : 1 ≤ P) (hf : Dens f g) (hn : 2 ≤ n)
     (ha : 0 < a) (hA : 0 < A) (hd : 0 < d) (hl : 0 < L) (hg : 1 ≤ log L)
     (hn' : (n:ℝ) = d^3*L)
-    (h : PrefixBudget (densLaw f) X 1 (longPrice a A (2*log L)) 1) :
-    GlobalPrefix f X a A L d := by
+    (h : PrefixBudget (densLaw f) X 1 (longPrice a A (2*log L)) P) :
+    ∀ l r : ℝ, 0 ≤ l → l ≤ r → r ≤ 1 →
+    |centered (densLaw f) X l r| ≤ √P * globalFactor a A * d * √d * (crossRate L*L) := by
+  have hP' : 0 < P := by linarith
   obtain ⟨Y,hy,hY,hb⟩ := h {(0,1)} (by simp) (by simp [Set.PairwiseDisjoint,Set.Pairwise])
   rw [Finset.sum_singleton] at hY
-  let U := √(priceL a A+1) * d * √d * (crossRate L*L)
+  let U := √P * √(priceL a A+1) * d * √d * (crossRate L*L)
   have hlog : 0 < log L := by linarith
   have h1 (t) (ht : t ∈ Icc (0:ℝ) 1) : |centered (densLaw f) X 0 t| ≤ U := by
     have hu := hb (0,1) (by simp) t ht
@@ -38,11 +40,12 @@ theorem global_of_unit (hf : Dens f g) (hn : 2 ≤ n)
     have he : (crossRate L*L)^2 = L*log L := by
       rw [mul_pow,crossRate,sq_sqrt (by positivity)]
       field_simp
-    have hh : longPrice a A (2*log L)+Y (0,1) ≤ (priceL a A+1)*log L := by
-      unfold priceL longPrice
-      linarith only [hY,hg,show 0 ≤ (4*A/a+2)*log L by positivity]
+    have hh : longPrice a A (2*log L)+Y (0,1) ≤ P*(priceL a A+1)*log L := by
+      have hle := mul_le_mul_of_nonneg_right hP (show 0 ≤ priceL a A*log L by unfold priceL longPrice; positivity)
+      unfold priceL longPrice at *
+      linarith only [hY,hle,mul_le_mul_of_nonneg_left hg hP'.le,show 0 ≤ (4*A/a+2)*log L by positivity]
     unfold U
-    rw [mul_pow,he,mul_pow,mul_pow,sq_sqrt (by positivity),sq_sqrt hd.le]
+    rw [mul_pow,he,mul_pow,mul_pow,mul_pow,sq_sqrt hP'.le,sq_sqrt (by positivity),sq_sqrt hd.le]
     linarith only [mul_le_mul_of_nonneg_right hh (show 0 ≤ d^3*L by positivity)]
   intro l r h0 hlr hr
   have he : centered (densLaw f) X l r =
@@ -57,6 +60,13 @@ theorem global_of_unit (hf : Dens f g) (hn : 2 ≤ n)
     (h1 l ⟨h0,hlr.trans hr⟩)).trans_eq ?_)
   unfold U globalFactor
   ring
+
+theorem global_of_unit (hf : Dens f g) (hn : 2 ≤ n)
+    (ha : 0 < a) (hA : 0 < A) (hd : 0 < d) (hl : 0 < L) (hg : 1 ≤ log L)
+    (hn' : (n:ℝ) = d^3*L)
+    (h : PrefixBudget (densLaw f) X 1 (longPrice a A (2*log L)) 1) :
+    GlobalPrefix f X a A L d := by
+  simpa [GlobalPrefix] using global_budget (P := 1) le_rfl hf hn ha hA hd hl hg hn' h
 
 theorem Scales.global_bound {w L d : ℕ → ℝ} (h : Scales w L d) (hf : Dens f g)
     (hs : Slopes f a A) (ha : 0 < a) (hA : 0 < A)

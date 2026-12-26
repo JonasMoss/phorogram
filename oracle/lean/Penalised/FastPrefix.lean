@@ -38,7 +38,7 @@ theorem prefix_tail :
   obtain ⟨Y,hy,hs,hb⟩ := hX S hS hdis
   exact ⟨Y,hy,hs.trans (le_of_not_ge hnot),hb⟩
 
-private theorem short_exp (hd : 0 < d) (hl : 2 ≤ L) (hw : 0 < w)
+theorem short_exp (hd : 0 < d) (hl : 2 ≤ L) (hw : 0 < w)
     (he : d*exp (L/2)*w*L^(1/3:ℝ) = 1) : exp (-(6*L)/2)/w ≤ d/L := by
   have hl' : 0 < L := by linarith
   have h₁ : L ≤ exp L := by linarith [add_one_le_exp L]

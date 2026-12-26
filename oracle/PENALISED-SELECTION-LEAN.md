@@ -60,9 +60,10 @@ probability limit with infinite loss on empty bins.
 * `Model.kl_count` proves $\#D/d\to_P kM_0$ at power zero because every
   bin then has weight one.
 
-These are probability limits. No expectation convergence follows from
-the proof. The [cross-power transfer theorem](PENALISED-FAST-TRANSFER-LEAN.md)
+The [cross-power transfer theorem](PENALISED-FAST-TRANSFER-LEAN.md)
 extends both conclusions to every fixed fitting and evaluation power.
+For measurable squared error the [expectation theorem](PENALISED-EXPECTATION-LEAN.md)
+also proves mean absolute convergence at each fitting power.
 
 ## Assumptions in Lean
 
