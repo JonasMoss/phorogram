@@ -1,6 +1,6 @@
 # Regular histograms at second order: the cleanest statements
 
-Status: conjectures with sketches, not proofs. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
+Status: Conjecture 2 now has a [paper proof](regular-exact.md). The rest are conjectures with sketches. Notation as in [regular-second-order.md](regular-second-order.md). $\Omega=[0,1]$, $f\in H^1$ is a nonuniform density, $M(m)$ is the risk and $L(m)$ the loss with $m$ equal bins.
 
 ## 1. One formula for all of $H^1$
 
@@ -20,13 +20,13 @@ Hindsight is worth what is won by drawing the best of $N$ nearly independent noi
 
 ## 2. The hindsight choice itself can be found
 
-**Conjecture 2.** Under (S) there is a rule $\hat m$, computed from the sample and not depending on $f$, with
+**Conjecture 2 ([proved on paper](regular-exact.md), with no strengthening of (S)).** Under (S) there is a rule $\hat m$, computed from the sample and not depending on $f$, with
 $$P\big(\hat m=\arg\min_mL(m)\big)\to1.$$
 The candidate is the minimizer of $\|\hat f_m-g\|^2$ with $g$ the least squares linear spline with $\asymp n^{1/4}$ equal cells.
 
-*Why.* The best and second best loss should differ by about $\sqrt V/\sqrt{\log n}\asymp n^{-5/6}/\sqrt{\log n}$, the spacing of the extremes of nearly independent normals. Only differences between grids in the window matter for the error of the criterion. If $f'$ has bounded variation, their random part is heuristically $O(n^{-23/24})$ up to logs and the rest about $n^{-7/8}$, both smaller. Under (S) alone the crude bound for the bias is $n^{-5/6}$, too large by $\sqrt{\log n}$, so (S) may have to be strengthened slightly.
+*Why.* The best and second best loss should differ by about $\sqrt V/\sqrt{\log n}\asymp n^{-5/6}/\sqrt{\log n}$, the spacing of the extremes of nearly independent normals. Only differences between grids in the window matter for the error of the criterion. If $f'$ has bounded variation, their random part is heuristically $O(n^{-23/24})$ up to logs and the rest about $n^{-7/8}$, both smaller. Under (S) alone the crude bound for the bias is $n^{-5/6}$, too large by $\sqrt{\log n}$. The proof shows that it is much smaller except on about $m_0^{1/2}$ grids, too few to contain the minimizer.
 
-*Numerically* ([exact.py](../sim/regular/exact.py), counts from a Brownian bridge). Share of samples in which the rule picks exactly the number of bins with least loss, and mean extra loss over $\gamma_n$ (100 to 400 samples):
+*Numerically* ([exact.py](../sim/regular/exact/exact.py), counts from a Brownian bridge). Share of samples in which the rule picks exactly the number of bins with least loss, and mean extra loss over $\gamma_n$ (100 to 400 samples):
 
 | density | $m_0$ | spline, $\frac12n^{1/4}$ cells | spline, $n^{1/4}$ cells | biased cross-validation |
 |---|---|---|---|---|
@@ -35,7 +35,7 @@ The candidate is the minimizer of $\|\hat f_m-g\|^2$ with $g$ the least squares 
 | Beta(2,2) | 1000 | 0.93, 0.001 | 0.87, 0.003 | 0.50, 0.068 |
 | tent, kink at 0.37 | 300 | 0.54, 0.064 | 0.62, 0.034 | 0.44, 0.087 |
 
-For a rule with share $\rho<1$ the probability should tend to $0$, but slowly.
+For a rule with share $\rho<1$ the probability tends to $0$. For the spline rule (S) is sharp: with modulus $\delta^{1/2}\log\frac1\delta$ it can fail completely.
 
 ## 3. Below $3/2$
 
