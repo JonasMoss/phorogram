@@ -2,7 +2,7 @@ module
 
 public import RegularSecond.Modulus.Band
 
-/-! # From a power-law error in risk to the sharp upper constant in the formula
+/-! # From a power-law error in risk to the refined upper constant in the formula
 
 A band of height O((m₀^(1−α) + √(m₀ log m₀))/n) meets at most
 m₀^(1−α/2+o(1)) unit cells. The logarithmic factor is absorbed into an

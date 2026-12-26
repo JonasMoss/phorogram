@@ -1,6 +1,6 @@
 module
 
-public import RegularSecond.Modulus.Value
+public import RegularSecond.Modulus.Menus
 public import RegularSecond.Formula.Main
 public import RegularSecond.LineFormula.Main
 public import RegularSecond.LineFormula.Interface
