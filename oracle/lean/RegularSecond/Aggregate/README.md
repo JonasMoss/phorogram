@@ -12,7 +12,7 @@ the full leading hindsight gain in expectation.
 Use standardized coordinates, a fixed origin at zero, and widths $1/m$.
 The [experiment](../../../sim/regular/aggregate/unbounded/) uses this
 family for the half-line and for the line with `shifts=False`. The
-eight-phase search on the line is outside the theorems.
+eight-phase search on the line has a conditional result below.
 
 ### Expected gain
 
@@ -34,6 +34,38 @@ limits. [LineGain](LineGain.lean) proves the same results for every
 nonempty fixed finite ensemble of reproducing spline kernels with positive
 spacing constants. The formal statements concern exact kernels and exact
 arithmetic. The numerical solve and tail truncation are outside their scope.
+
+### Continuous benchmarks and eight phases
+
+[FreeGain](FreeGain.lean) keeps the anchored ten-component selector.
+The deterministic benchmark can optimize over all positive widths on
+either domain and also all origins on the full line.
+`frozen_line_family_gain` gives the same normalized gain of one under
+the assumptions above. The deterministic optima differ by
+$O(\sqrt{m_0}/n)=o(\gamma_n)$.
+
+With the additional assumption `LogMoment f (1/4)`,
+`frozen_line_family_regret` gives expected regret $o(\gamma_n)$ against
+samplewise hindsight over those continuous families. The moment is used
+by the continuous hindsight theorem. This comparison concerns expected
+loss and makes no claim of recovering the continuous optimizer.
+
+[Phases](Phases.lean) models the full-line search with edges $p/(8m)$
+for $p=0,\ldots,7$. It breaks ties by count and then by phase. Lean uses
+right-closed cells. Python uses left-closed cells. At each sample size the
+finite menu has only countably many edges, a null set under a density.
+
+The joint winner also wins within its own phase. Its regret against free
+hindsight is bounded samplewise by the sum of the eight nonnegative
+fixed-phase regrets. `Phases.regret_of_fixed` supplies phase zero and
+reduces the expected regret theorem to measurability of the selected loss
+and integrability and $o(\gamma_n)$ expected regret for the other seven
+fits. These hypotheses remain open. A shift $p/(8m)$ changes with the
+count, while the spline knots stay fixed. A single translation of the
+sample therefore does not reduce a shifted fit to the anchored theorem.
+
+
+### Anchored proof details
 
 * [LineSelection](LineSelection.lean) proves measurability under the
   sample law by cutting kernels to the open domain. The cut leaves both
