@@ -167,4 +167,63 @@ theorem probe_pass (hn : 0 < n) (ha : 0 < a) (ha' : a ≤ 1) (j : ℕ)
   · apply le_of_eq
     field_simp
 
+
+open MeasureTheory Filter
+open scoped ENNReal
+
+/-- The set of true inputs for which *some* admissible rounding or evaluation
+could lead to another round. No value calls are required if the spacing check fails. -/
+def mayFail (n : ℕ) (a : ℝ) (j : ℕ) : Set (Fin n → ℝ) :=
+  let s := probe n a j
+  let e := a*s/16
+  {X | ∃ Y : Fin n → ℝ, (∀ i, |Y i - X i| ≤ e/(16*(256*(n:ℝ)^3))) ∧
+    (¬ Room Y s ∨ ∃ τ U, τ ≤ e/8 ∧ Accurate Y s τ U ∧ ¬ Pass Y s e τ U)}
+
+theorem mayFail_subset (hn : 0 < n) (ha : 0 < a) (ha' : a ≤ 1) (j : ℕ) :
+    mayFail n a j ⊆ exceptional n a j := by
+  rintro X ⟨Y,hY,hfail⟩
+  by_contra hgood
+  rcases hfail with hno | ⟨τ,U,hτ,hu,hno⟩
+  · have he : 0 < a*probe n a j/16 := by have := probe_pos hn ha j; positivity
+    have hval : Accurate Y (probe n a j) 0 value := fun _ _ _ => ⟨le_rfl,by simp⟩
+    exact hno (probe_pass hn ha ha' j hgood rfl rfl hY (by positivity) hval).1
+  · exact hno (probe_pass hn ha ha' j hgood rfl rfl hY hτ hu)
+
+variable {p : ℝ → ℝ} {M A D : ℝ}
+
+/-- Outer probability bound uniform over all admissible numerical implementations. -/
+theorem rejection_probability (hp : IsDensity p) (hM : 0 ≤ M)
+    (hden : ∀ᵐ x ∂volume, p x ≤ M) (hn : 0 < n) (ha : 0 < a) (ha' : a ≤ 1) (j : ℕ) :
+    sampleLaw p n (mayFail n a j) ≤ ENNReal.ofReal (2*n*M*(1/2 : ℝ)^j) :=
+  (measure_mono (mayFail_subset hn ha ha' j)).trans
+    (exceptional_probability hp hM hden hn ha ha' j)
+
+/-- Eventually every admissible test passes, almost surely. -/
+theorem ae_eventually_pass (hp : IsDensity p) (hM : 0 ≤ M)
+    (hden : ∀ᵐ x ∂volume, p x ≤ M) (hn : 0 < n) (ha : 0 < a) (ha' : a ≤ 1) :
+    ∀ᵐ X ∂sampleLaw p n, ∀ᶠ j in atTop, X ∉ mayFail n a j := by
+  filter_upwards [ae_eventually_good hp hM hden hn ha ha'] with X hX
+  exact hX.mono fun j hj h => hj (mayFail_subset hn ha ha' j h)
+
+/-- An implementation pays the first round separately. Each later cost is zero
+if no admissible test could have failed at the preceding round. The expectation
+of all later costs is polynomially bounded even for data-dependent rounding. -/
+theorem expected_additional_cost (hp : IsDensity p) (hM : 0 ≤ M)
+    (hden : ∀ᵐ x ∂volume, p x ≤ M) (hn : 0 < n) (ha : 0 < a) (ha' : a ≤ 1)
+    {J : ℕ} (hJ : 2*n*M ≤ (2:ℝ)^J) (hD : 0 ≤ D) (hA : 1 ≤ A) (d : ℕ)
+    {cost : ℕ → (Fin n → ℝ) → ℝ≥0∞}
+    (hcost : ∀ j X, cost j X ≤ ENNReal.ofReal (D*(A+j)^d))
+    (hstop : ∀ j X, X ∉ mayFail n a j → cost j X = 0) :
+    (∫⁻ X, ∑' j, cost j X ∂sampleLaw p n) ≤ ENNReal.ofReal (D*(A+J)^d*(J + moment d)) := by
+  refine le_trans ?_ (expected_probe_charges hp hM hden hn ha ha' hJ hD hA d
+    (cost := fun j => ENNReal.ofReal (D*(A+j)^d)) (fun _ => le_rfl))
+  refine lintegral_mono fun X => ?_
+  unfold charges
+  refine tsum_le_tsum fun j => ?_
+  by_cases hx : X ∈ exceptional n a j
+  · rw [indicator_of_mem hx]
+    exact hcost j X
+  · rw [hstop j X (fun h => hx (mayFail_subset hn ha ha' j h))]
+    exact zero_le
+
 end LinearZero.GapIntegral
