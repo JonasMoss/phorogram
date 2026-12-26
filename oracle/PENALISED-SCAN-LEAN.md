@@ -101,6 +101,11 @@ and the rare scan limit with a fixed deterministic offset.
   at the proposed price, after integrating the marks over the full
   Wiener law. The second motion in this experiment is independent.
 
+* [FastScanSelected](lean/Penalised/FastScanSelected.lean) applies the
+  [bounds after revealing the exterior](notes/scan-squares.md#using-the-scan-after-revealing-the-exterior)
+  with a two-margin Gaussian translation. The empirical event inclusions
+  and estimates of the failures remain separate inputs.
+
 ## Resampling and empirical costs
 
 * [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves
