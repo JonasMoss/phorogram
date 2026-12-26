@@ -1,6 +1,6 @@
 # Exact recovery on the eight-phase integer menu on the line
 
-**Status.** Draft paper proof using the estimates cited below. A second AI reviewer checked the rates and phase comparisons and found no blocking issue. It still awaits human review. This is a statement about the pair of indices in [Phases.lean](../lean/RegularSecond/Aggregate/Phases.lean), in exact arithmetic. It has not been checked in Lean. The benchmark here is the discrete search. [Phases.eight_phase](../lean/RegularSecond/Aggregate/PhaseGain.lean) already proves a leading expected gain against continuous hindsight under a quarter-log moment. That result alone gives no exact recovery conclusion.
+**Status.** [Phases.exact_eight_phase](../lean/RegularSecond/Aggregate/PhaseExact.lean) proves exact recovery in probability for the frozen ten-pilot rule under (S) and either $f'\in L^1$ or a half-log moment. Its benchmark includes all positive integer counts at all eight phases. The [Lean proof](../lean/RegularSecond/Aggregate/README.md) uses the earlier expected regret theorem to localize the selected grid. The quantitative rates below, general weight choices and off-diagonal variant remain paper results. A second AI reviewer checked the rates and phase comparisons. The paper proof awaits human review.
 
 ## Result
 

@@ -59,3 +59,4 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Aggregate.frozen_line_family_gain
 #print axioms Aggregate.Phases.eight_phase
 #print axioms Aggregate.Phases.eight_phase_discrete
+#print axioms Aggregate.Phases.exact_eight_phase

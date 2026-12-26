@@ -34,6 +34,12 @@ drops the tail assumption for hindsight over all positive integer counts
 and eight phases. The [paired study](../validation/README.md) compares
 both selectors with the same eight-phase oracle on the search window.
 
+For the frozen eight-phase rule,
+[exact_eight_phase](../../../../lean/RegularSecond/Aggregate/PhaseExact.lean)
+proves that the probability of matching both count and phase tends to one
+against all positive integer counts at those phases. This also assumes
+an integrable derivative or a half-log moment.
+
 The theory concerns exact kernels and arithmetic. Lean uses right-closed bins
 and the simulation uses left-closed bins, which agree almost surely on
 the fixed candidate menu for a sample from a density.

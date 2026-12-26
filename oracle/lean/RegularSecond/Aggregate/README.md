@@ -78,6 +78,36 @@ Both benchmarks range over every positive width and every origin on ℝ.
 all sufficiently large sample sizes. The moment assumption enters via
 the anchored comparison with continuous hindsight.
 
+### Exact recovery of the joint count and phase
+
+[PhaseExact](PhaseExact.lean) proves **`Phases.exact_eight_phase`**.
+Under `LineH1`, `HalfSmooth` and either an integrable derivative or
+`LogMoment f (1/2)`, the probability of `Recovers` tends to one.
+This means the pair returned by the frozen rule uniquely minimizes
+realized loss over every positive integer count and all eight phases.
+The empirical score uses its specified tie breaking.
+
+* [PhaseLocal](PhaseLocal.lean) uses Markov's inequality on the
+  tail-free regret theorem. With high probability both winners beat the
+  leading deterministic risk by at least $0.98\gamma_n$. Such grids lie
+  in a narrow count window and beat their own risk by $0.96\gamma_n$.
+* [PhaseFew](PhaseFew.lean) bounds the number of exceptional Fourier
+  coefficients for each phase. With high probability none of those grids
+  beats its risk by that much.
+* [PhaseDiag](PhaseDiag.lean) and [PhaseSplit](PhaseSplit.lean) give
+  a common center across phases for each pilot. [PhaseErrorBound](PhaseErrorBound.lean)
+  and [PhaseSharp](PhaseSharp.lean) bound the centered score errors
+  on the remaining grids at the scale of the gap between the best losses.
+  The extra hypothesis controls the diagonal of the same-sample score.
+* [PhaseTie](PhaseTie.lean) puts the global optimum on the search menu
+  with high probability. Distinct pairs are separated by at least $1/8$
+  in grid distance, including at the same count. [PhaseFinish](PhaseFinish.lean)
+  uses the resulting near-tie bound and the positive common pilot weights
+  to identify the selected pair.
+
+The [paper argument](../../../notes/regular-eight-exact.md) also studies
+rates and other weighting schemes.
+
 ### Direct comparison with phase zero
 
 For a component pilot $g$, write $e=g-f$ and let $P_G$ average over the

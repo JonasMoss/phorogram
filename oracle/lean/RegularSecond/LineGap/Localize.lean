@@ -98,8 +98,9 @@ theorem ref_bias (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {ρ : ℝ} (h�
     _ = _ := by rw [← hcube]; field_simp
 
 /-- **Localization.** The grids with 1/h far from m₀ are not near the best. -/
-theorem far_grids (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {𝒢 : Set (ℝ × ℝ)}
-    (h𝒢 : 𝒢 ∈ lineFamilies Ω) {κ : ℝ} (hκ : 0 < κ) : ∃ c > (0:ℝ), ∀ τ > (0:ℝ),
+theorem far_grids_of (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {𝒢 : Set (ℝ × ℝ)}
+    (hfitG : ∀ {G : ℝ × ℝ}, G ∈ 𝒢 → OracleCount.RegularSecond.Fits Ω G.1 G.2)
+    (hcount : ∀ {m : ℕ}, 0 < m → ((1 / (m:ℝ), 0) : ℝ × ℝ) ∈ 𝒢) {κ : ℝ} (hκ : 0 < κ) : ∃ c > (0:ℝ), ∀ τ > (0:ℝ),
     ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ∃ G ∈ 𝒢,
       κ * lineCount f' n < |1 / G.1 - lineCount f' n| ∧
         loss f G.1 G.2 X ≤ bestLoss 𝒢 f X + c * (lineCount f' n / n)} ≤ ENNReal.ofReal τ := by
@@ -150,7 +151,7 @@ theorem far_grids (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {𝒢 : Set (
   have href := noise_top (a := 0) hw hn hh₀0 hδ0.le (by linarith) hρ0 hAm fun Y hY =>
     hAl Y hY h₀ 0 (x40 _ hc0 (by linarith))
       (one_div_le_one_div_of_le hx (hxm.trans hc))
-  have hmem : ((h₀, 0) : ℝ × ℝ) ∈ 𝒢 := nat_mem h𝒢 (Nat.ceil_pos.2 m0)
+  have hmem : ((h₀, 0) : ℝ × ℝ) ∈ 𝒢 := hcount (Nat.ceil_pos.2 m0)
   have hmn : 0 < m / n := by positivity
   have hsub : {X : Fin n → ℝ | ∃ G ∈ 𝒢, κ * m < |1 / G.1 - m| ∧
       loss f G.1 G.2 X ≤ bestLoss 𝒢 f X + ρ * (m / n)} ⊆
@@ -160,7 +161,7 @@ theorem far_grids (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {𝒢 : Set (
     simp only [mem_union, mem_ofPred_eq, not_or, not_le] at hc'
     obtain ⟨hYA, hYr⟩ := hc'
     simp only at hfar hY
-    have hfit := fits_of_mem h𝒢 hG
+    have hfit := hfitG hG
     have hh : 0 < h := hfit.1
     have hbest : bestLoss 𝒢 f Y ≤ (3 / 2 + 3 * ρ) * (m / n) := by
       refine (bestLoss_le f Y hmem).trans ?_
@@ -251,5 +252,12 @@ theorem far_grids (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {𝒢 : Set (
   have t3 : (δ + (sampleLaw f n).real A) / ρ ≤ τ / 2 := by
     rw [div_le_iff₀ hρ0]; linarith
   linarith
+
+theorem far_grids (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f') {𝒢 : Set (ℝ × ℝ)}
+    (h𝒢 : 𝒢 ∈ lineFamilies Ω) {κ : ℝ} (hκ : 0 < κ) : ∃ c > (0:ℝ), ∀ τ > (0:ℝ),
+    ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ∃ G ∈ 𝒢,
+      κ * lineCount f' n < |1 / G.1 - lineCount f' n| ∧
+        loss f G.1 G.2 X ≤ bestLoss 𝒢 f X + c * (lineCount f' n / n)} ≤ ENNReal.ofReal τ :=
+  far_grids_of hΩ hf (fun h => fits_of_mem h𝒢 h) (fun h => nat_mem h𝒢 h) hκ
 
 end OracleCount.RegularSecond.LineGap

@@ -70,7 +70,7 @@ theorem gapScale_eq (f' : ℝ → ℝ) (n : ℕ) :
     √(lineCount f' n) / (n * √(log n)) = gapScale f' n := rfl
 
 /-- Near ties at one n, split into far grids and grids near m₀. -/
-theorem tie_split (hf : WeakDensity f) (h𝒢 : 𝒢 ∈ lineFamilies Ω) {D : Set (ℝ × ℝ)} (hD : D ⊆ 𝒢)
+theorem tie_split_of (hpos : ∀ G ∈ 𝒢, 0 < G.1) {D : Set (ℝ × ℝ)} (hD : D ⊆ 𝒢)
     (hn : ∀ᵐ X ∂sampleLaw f n, ∀ G ∈ 𝒢, ∀ δ > (0:ℝ),
       ∃ H ∈ D, loss f H.1 H.2 X ≤ loss f G.1 G.2 X + δ ∧ dist2 (nrm H) (nrm G) ≤ δ)
     {θ ε κ m c : ℝ} (hθ : 0 < θ) (hε : 0 < ε) (hc : 2 * θ ≤ c) :
@@ -92,7 +92,7 @@ theorem tie_split (hf : WeakDensity f) (h𝒢 : 𝒢 ∈ lineFamilies Ω) {D : S
   · exact .inl ⟨H, hD hH, c1, l1.trans (by linarith)⟩
   by_cases c2 : κ * m < |1 / H'.1 - m|
   · exact .inl ⟨H', hD hH', c2, l2.trans (by linarith)⟩
-  have pos {H} (h : H ∈ D) : 0 < H.1 := (fits_of_mem h𝒢 (hD h)).1
+  have pos {H} (h : H ∈ D) : 0 < H.1 := hpos _ (hD h)
   refine .inr ⟨nrm H, ⟨H, ⟨hH, not_lt.1 c1⟩, rfl⟩, nrm H', ⟨H', ⟨hH', not_lt.1 c2⟩, rfl⟩, ?_, ?_, ?_⟩
   · have d1 := gridDist_le (G := G) (G' := G')
     have d2 := dist2_tri (nrm G) (nrm H) (nrm G')
@@ -105,17 +105,30 @@ theorem tie_split (hf : WeakDensity f) (h𝒢 : 𝒢 ∈ lineFamilies Ω) {D : S
     have := bestLoss_le f X (hD hH'')
     linarith
 
-end LineGap
+theorem tie_split (hf : WeakDensity f) (h𝒢 : 𝒢 ∈ lineFamilies Ω) {D : Set (ℝ × ℝ)} (hD : D ⊆ 𝒢)
+    (hn : ∀ᵐ X ∂sampleLaw f n, ∀ G ∈ 𝒢, ∀ δ > (0:ℝ),
+      ∃ H ∈ D, loss f H.1 H.2 X ≤ loss f G.1 G.2 X + δ ∧ dist2 (nrm H) (nrm G) ≤ δ)
+    {θ ε κ m c : ℝ} (hθ : 0 < θ) (hε : 0 < ε) (hc : 2 * θ ≤ c) :
+    sampleLaw f n {X | ∃ G ∈ 𝒢, ∃ G' ∈ 𝒢, ε ≤ gridDist G G' ∧
+      loss f G.1 G.2 X ≤ bestLoss 𝒢 f X + θ ∧ loss f G'.1 G'.2 X ≤ bestLoss 𝒢 f X + θ} ≤
+    sampleLaw f n {X | ∃ G ∈ 𝒢, κ * m < |1 / G.1 - m| ∧ loss f G.1 G.2 X ≤ bestLoss 𝒢 f X + c} +
+      sampleLaw f n (TieP f n (nrm '' {H | H ∈ D ∧ |1 / H.1 - m| ≤ κ * m}) (2 * θ) (ε / 2)) :=
+  tie_split_of (fun _ h => (fits_of_mem h𝒢 h).1) hD hn hθ hε hc
 
-open LineGap
-
-/-- **Goal 10.** -/
-theorem gap_line : GapLine := by
-  intro Ω hΩ f f' hf 𝒢 h𝒢
-  have hw := line_weak hΩ hf
+/-- A family containing the anchored integer grids, with a countable approximation. -/
+theorem gap_line_of (hΩ : Ω ∈ lineDomains) (hf : LineH1 Ω f f')
+    (hfitG : ∀ {G : ℝ × ℝ}, G ∈ 𝒢 → OracleCount.RegularSecond.Fits Ω G.1 G.2)
+    (hcount : ∀ {m : ℕ}, 0 < m → ((1 / (m:ℝ), 0) : ℝ × ℝ) ∈ 𝒢)
+    {D : Set (ℝ × ℝ)} (hDc : D.Countable) (hD : D ⊆ 𝒢)
+    (hae : ∀ n : ℕ, ∀ᵐ X ∂sampleLaw f n, ∀ G ∈ 𝒢, ∀ δ > (0:ℝ),
+      ∃ H ∈ D, loss f H.1 H.2 X ≤ loss f G.1 G.2 X + δ ∧ dist2 (nrm H) (nrm G) ≤ δ) :
+    ∃ C : ℝ, ∀ η ∈ Ioc (0:ℝ) 1, ∀ ε ∈ Ioc (0:ℝ) (1/2), ∀ᶠ n : ℕ in atTop,
+    sampleLaw f n {X | ∃ G ∈ 𝒢, ∃ G' ∈ 𝒢, ε ≤ gridDist G G' ∧
+      loss f G.1 G.2 X ≤ bestLoss 𝒢 f X + η * (√(lineCount f' n) / (n * √(log n))) ∧
+      loss f G'.1 G'.2 X ≤ bestLoss 𝒢 f X + η * (√(lineCount f' n) / (n * √(log n)))}
+      ≤ ENNReal.ofReal (C * (η / ε)) := by
   obtain ⟨K, hK, κ, hκ, _, hnear⟩ := near_tie hΩ hf
-  obtain ⟨c, hc, hfar⟩ := far_grids hΩ hf h𝒢 hκ
-  obtain ⟨D, hDc, hD, hae⟩ := countable_part hw h𝒢
+  obtain ⟨c, hc, hfar⟩ := far_grids_of hΩ hf hfitG hcount hκ
   refine ⟨4 * K + 1, fun η hη ε hε => ?_⟩
   have hη0 := hη.1
   have hε0 := hε.1
@@ -147,7 +160,7 @@ theorem gap_line : GapLine := by
       _ ≤ √m * c * √m / n := by gcongr
       _ = c * (√m * √m / n) := by ring
       _ = _ := by rw [mul_self_sqrt m0.le]
-  refine (tie_split hw h𝒢 hD (hae n) (κ := κ) (m := m) hθ hε0 hsc).trans ?_
+  refine (tie_split_of (fun _ h => (hfitG h).1) hD (hae n) (κ := κ) (m := m) hθ hε0 hsc).trans ?_
   have h5 := h1 (nrm '' {H | H ∈ D ∧ |1 / H.1 - m| ≤ κ * m})
     ((hDc.mono (sep_subset _ _)).image _) (by
       rintro _ ⟨H, ⟨_, h⟩, rfl⟩
@@ -157,6 +170,16 @@ theorem gap_line : GapLine := by
   rw [← ENNReal.ofReal_add (by positivity) (by positivity)]
   refine ENNReal.ofReal_le_ofReal (le_of_eq ?_)
   field_simp; ring
+
+end LineGap
+
+open LineGap
+
+/-- **Goal 10.** -/
+theorem gap_line : GapLine := by
+  intro Ω hΩ f f' hf 𝒢 h𝒢
+  obtain ⟨D, hDc, hD, hae⟩ := countable_part (line_weak hΩ hf) h𝒢
+  exact gap_line_of hΩ hf (fun h => fits_of_mem h𝒢 h) (fun h => nat_mem h𝒢 h) hDc hD hae
 
 namespace LineGap
 

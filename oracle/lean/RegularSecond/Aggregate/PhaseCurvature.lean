@@ -22,7 +22,7 @@ variable (hf : LineH1 univ f f') (hs : HalfSmooth univ f')
 
 include hf D hv
 
-private theorem far_bound (a : ℕ → ℝ) :
+theorem far_bound (a : ℕ → ℝ) :
     ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, LowAt a f X → ∀ m ∈ menu n,
       ¬ CloseTo (LineSpline.pr v) n m →
         floorRisk (LineSpline.pr v) n + gap (LineSpline.pr v) n m / 2 ≤
@@ -54,11 +54,11 @@ private theorem far_bound (a : ℕ → ℝ) :
 
 include hs
 
-private theorem near_risk :
+theorem near_risk {ε : ℝ} (he : 0 < ε) :
     ∀ᶠ n : ℕ in atTop, ∀ m, CloseTo (LineSpline.pr v) n m → ∀ b : ℝ,
-      |risk f n (1/m) b - smoothRisk (LineSpline.pr v) n m| ≤ lineScale f v n := by
+      |risk f n (1/m) b - smoothRisk (LineSpline.pr v) n m| ≤ ε * lineScale f v n := by
   obtain ⟨W,_,hw⟩ := hf.risk_half domain hs
-  filter_upwards [hw, hf.err_small domain W one_pos, eventually_gt_atTop 0]
+  filter_upwards [hw, hf.err_small domain W he, eventually_gt_atTop 0]
     with n h1 h2 hn m hm b
   have hp : (0:ℝ) < m := by exact_mod_cast CloseTo.pos D.energy_pos hn hm
   have h3 := h1 (1/m) b ⟨by positivity,Or.inl rfl⟩
@@ -71,11 +71,10 @@ private theorem near_risk :
     ring
   rw [he] at h3
   rw [scale_congr (Filter.EventuallyEq.rfl : f =ᵐ[volume] f) hv]
-  rw [one_mul] at h2
   exact (h3 hm).trans h2
 
 omit hs in
-private theorem near_deviation (a : ℕ → ℝ) :
+theorem near_deviation (a : ℕ → ℝ) :
     ∃ B > (0:ℝ), ∃ K > (0:ℝ), ∀ᶠ n : ℕ in atTop, sampleLaw f n
       {X | ¬ ∀ m, CloseTo (LineSpline.pr v) n m →
         risk f n (1/m) (a m) - loss f (1/m) (a m) X ≤ B * lineScale f v n} ≤
@@ -110,7 +109,7 @@ private theorem lower_menu (a : ℕ → ℝ) :
   let L := 1 + slopeEnergy (LineSpline.pr v)
   have hl : 0 ≤ L := by unfold L; positivity
   refine ⟨B+1,by positivity,_,(hy.add hw).scale hl,?_⟩
-  filter_upwards [near_risk hf hs D hv,far_bound hf D hv a,line_pos D,menu_le,menu_pos,
+  filter_upwards [near_risk hf hs D hv one_pos,far_bound hf D hv a,line_pos D,menu_le,menu_pos,
     eventually_gt_atTop 0] with n hr hf' hs' hle hp hn X m hm
   have hm' : (0:ℝ) < m := Nat.cast_pos.mpr (hp m hm)
   have hg := gap_nonneg ha hn hm'
