@@ -17,14 +17,14 @@ local notation "μ" => iidLaw (densLaw f)
 
 /-- Pay for the original exceptional set in the integrable remainder, leaving
 the new exceptional set free to have an arbitrarily high polynomial exponent. -/
-theorem Model.integrable_envelope (h : Model f g α M) (hw : Dense w) (hb : Margin w b)
-    (he : FittedRows f α w b E) :
+theorem Model.band_integrable_envelope {p : ℕ → ℝ} (h : Model f g α M) (hw : Dense w) (hb : PriceBand p)
+    (he : PriceRows f α w p E) :
     ∃ W C : ℝ, 0 < W ∧ 0 < C ∧ ∀ᶠ n in atTop,
       ∃ R : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ R X) ∧ Integrable R (μ n) ∧
         (∫ X, R X ∂μ n) ≤ C/Λ n ∧
         ∀ᵐ X ∂μ n, (δ n)^2*histLoss f X (E n X) ≤ W+R X := by
   have := h.dens.prob
-  obtain ⟨W,B,C,hW,hB,hC,hbnd⟩ := h.envelope hw hb he
+  obtain ⟨W,B,C,hW,hB,hC,hbnd⟩ := h.band_envelope hw hb he
   let J := 2*(∫ x in (0:ℝ)..1, f x^2)+2
   have hJ : 0 < J := by
     have h0 : 0 ≤ ∫ x in (0:ℝ)..1, f x^2 :=
@@ -64,6 +64,14 @@ theorem Model.integrable_envelope (h : Model f g α M) (hw : Dense w) (hb : Marg
     linarith [hR X]
   rw [indicator_of_notMem hX,add_zero]
   exact hy fun h' => hX (subset_toMeasurable (μ n) A h')
+
+theorem Model.integrable_envelope (h : Model f g α M) (hw : Dense w) (hb : Margin w b)
+    (he : FittedRows f α w b E) :
+    ∃ W C : ℝ, 0 < W ∧ 0 < C ∧ ∀ᶠ n in atTop,
+      ∃ R : (Fin n → ℝ) → ℝ, (∀ X, 0 ≤ R X) ∧ Integrable R (μ n) ∧
+        (∫ X, R X ∂μ n) ≤ C/Λ n ∧
+        ∀ᵐ X ∂μ n, (δ n)^2*histLoss f X (E n X) ≤ W+R X := by
+  exact h.band_integrable_envelope hw hb.band he
 
 structure LightMix (w ε : ℕ → ℝ) : Prop where
   valid : ∀ᶠ n in atTop, ε n ∈ Icc (0:ℝ) 1
@@ -125,19 +133,20 @@ def MeasurablePower (f : ℝ → ℝ) (γ : ℝ) (ε : ℕ → ℝ) (E : Fit) :=
   ∀ᶠ n in atTop, AEStronglyMeasurable (fun X => powerLoss γ (ε n) f X (E n X))
     (iidLaw (densLaw f) n)
 
-theorem Model.power_mean_abs (h : Model f g α M) (hg : 0 < γ) (hw : Dense w)
-    (hb : Margin w b) (he : FittedRows f α w b E) (hmix : LightMix w ε)
+theorem Model.band_power_mean_abs {p : ℕ → ℝ} {t : ℝ} (h : Model f g α M) (hg : 0 < γ) (hw : Dense w)
+    (hb : PriceBand p) (he : PriceRows f α w p E) (hmix : LightMix w ε)
+    (hprob : ConvergesProb μ (fun n X => (δ n)^2*powerLoss γ (ε n) f X (E n X)) t)
     (hmeas : MeasurablePower f γ ε E) :
     (∀ᶠ n in atTop, Integrable (fun X => powerLoss γ (ε n) f X (E n X)) (μ n)) ∧
-    Tendsto (fun n => ∫ X, |(δ n)^2*powerLoss γ (ε n) f X (E n X)-allocation f g γ/2| ∂μ n)
+    Tendsto (fun n => ∫ X, |(δ n)^2*powerLoss γ (ε n) f X (E n X)-t| ∂μ n)
       atTop (𝓝 0) := by
   have := h.dens.prob
   obtain ⟨k,hk'⟩ := exists_nat_gt γ
-  obtain ⟨W,C,hW,hC,hbnd⟩ := h.integrable_envelope hw hb he
+  obtain ⟨W,C,hW,hC,hbnd⟩ := h.band_integrable_envelope hw hb he
   obtain ⟨c,B,_,hB,hrel⟩ := hw.relative_poly k h.dens h.means h.a_pos h.A_pos
   obtain ⟨m,U,hm,h1,hm',hu,hf⟩ := power_range h.dens.cont h.regular.pos h.a_pos h.A
   obtain ⟨K,hK,hk⟩ := curvature_cap hm (h1.1.trans h1.2) γ
-  apply mean_abs_poly k h.dens hw hmeas (h.power_prob hg.le hw hb he hmix)
+  apply mean_abs_poly k h.dens hw hmeas hprob
     (show 0 < 2/(γ*(1+γ))*(1+γ) by positivity) (show 0 < K*W+1 by positivity) hB
     (show 0 < K*C by positivity)
   · filter_upwards [hw.scales.mass_top.eventually (eventually_ge_atTop 1),
@@ -166,7 +175,15 @@ theorem Model.power_mean_abs (h : Model f g α M) (hg : 0 < γ) (hw : Dense w)
   linarith only [mul_le_mul_of_nonneg_left (abs_le.mp hdev).2 (sq_nonneg (δ n)),
     mul_le_mul_of_nonneg_left hraw (sq_nonneg (δ n)),hs',mul_le_mul_of_nonneg_left hx hK.le]
 
-private theorem mean_of_abs (hf : Dens f g) {Y : ∀ n : ℕ, (Fin n → ℝ) → ℝ} {c : ℝ}
+theorem Model.power_mean_abs (h : Model f g α M) (hg : 0 < γ) (hw : Dense w)
+    (hb : Margin w b) (he : FittedRows f α w b E) (hmix : LightMix w ε)
+    (hmeas : MeasurablePower f γ ε E) :
+    (∀ᶠ n in atTop, Integrable (fun X => powerLoss γ (ε n) f X (E n X)) (μ n)) ∧
+    Tendsto (fun n => ∫ X, |(δ n)^2*powerLoss γ (ε n) f X (E n X)-allocation f g γ/2| ∂μ n)
+      atTop (𝓝 0) := by
+  exact h.band_power_mean_abs hg hw hb.band he hmix (h.power_prob hg.le hw hb he hmix) hmeas
+
+theorem mean_of_abs (hf : Dens f g) {Y : ∀ n : ℕ, (Fin n → ℝ) → ℝ} {c : ℝ}
     (hi : ∀ᶠ n in atTop, Integrable (Y n) (μ n))
     (ht : Tendsto (fun n => ∫ X, |(δ n)^2*Y n X-c| ∂μ n) atTop (𝓝 0)) :
     Tendsto (fun n => (δ n)^2 * ∫ X, Y n X ∂μ n) atTop (𝓝 c) := by

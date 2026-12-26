@@ -51,14 +51,15 @@ theorem Model.smooth_prob (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)
   have hh := (smooth_good h.dens h.means h.a_pos h.regular.pos hn hr' hx hz.valid).1
   simpa only [mul_add,Function.comp_apply] using mul_le_mul_of_nonneg_left hh (sq_nonneg (δ z.1))
 
-theorem Model.smooth_mean_abs (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)
-    (he : FittedRows f γ w b E)
+theorem Model.band_smooth_mean_abs {p : ℕ → ℝ} {t : ℝ} (h : Model f g γ M) (hw : Dense w) (hb : PriceBand p)
+    (he : PriceRows f γ w p E)
+    (hprob : ConvergesProb μ (fun n X => (δ n)^2*smoothDev f X (E n X)) t)
     (hm : ∀ᶠ n in atTop, AEStronglyMeasurable (fun X => smoothDev f X (E n X)) (μ n)) :
     (∀ᶠ n in atTop, Integrable (fun X => smoothDev f X (E n X)) (μ n)) ∧
-    Tendsto (fun n => ∫ X, |(δ n)^2*smoothDev f X (E n X) - allocation f g 0/2| ∂μ n)
+    Tendsto (fun n => ∫ X, |(δ n)^2*smoothDev f X (E n X) - t| ∂μ n)
       atTop (𝓝 0) := by
   have := h.dens.prob
-  obtain ⟨W,B,C,hW,hB,hC,hbnd⟩ := h.envelope hw hb he
+  obtain ⟨W,B,C,hW,hB,hC,hbnd⟩ := h.band_envelope hw hb he
   obtain ⟨c,F,_,hF,hrel⟩ := hw.relative h.dens h.means h.a_pos h.A_pos
   let J := 2*(∫ x in (0:ℝ)..1, f x^2)+2
   have hJ : 0 < J := by
@@ -67,7 +68,7 @@ theorem Model.smooth_mean_abs (h : Model f g γ M) (hw : Dense w) (hb : Margin w
     unfold J
     positivity
   have ha := h.a_pos
-  apply mean_abs_of_envelope h.dens hw hm (h.smooth_prob hw hb he) hJ
+  apply mean_abs_of_envelope h.dens hw hm hprob hJ
     (show 0 < 4/h.a*W+1 by positivity) (show 0 < B+F by positivity)
     (show 0 < 4/h.a*C by positivity)
   · filter_upwards [hw.scales.mass_top.eventually (eventually_ge_atTop 1),
@@ -93,5 +94,13 @@ theorem Model.smooth_mean_abs (h : Model f g γ M) (hw : Dense w) (hb : Margin w
   obtain ⟨h1,h2⟩ := smooth_good h.dens h.means ha h.regular.pos hn hr' hz.2 hD.valid
   have h3 := mul_le_mul_of_nonneg_left (h1.trans (add_le_add h2 le_rfl)) (sq_nonneg (δ n))
   linarith only [h3,hs,mul_le_mul_of_nonneg_left (hx hz.1) (show 0 ≤ 4/h.a by positivity)]
+
+theorem Model.smooth_mean_abs (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)
+    (he : FittedRows f γ w b E)
+    (hm : ∀ᶠ n in atTop, AEStronglyMeasurable (fun X => smoothDev f X (E n X)) (μ n)) :
+    (∀ᶠ n in atTop, Integrable (fun X => smoothDev f X (E n X)) (μ n)) ∧
+    Tendsto (fun n => ∫ X, |(δ n)^2*smoothDev f X (E n X) - allocation f g 0/2| ∂μ n)
+      atTop (𝓝 0) := by
+  exact h.band_smooth_mean_abs hw hb.band he (h.smooth_prob hw hb he) hm
 
 end OracleCount.Penalised.Extreme.Fast
