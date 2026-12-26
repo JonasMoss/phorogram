@@ -66,7 +66,11 @@ Here are the changes to the paper estimates.
 
 ## Terminal comparison
 
-Take $K>C_0+3$. At $y=Kl$ the expected total number $B$ of
+First fix the confidence exponent and scan cap. The constants
+in the regular-length tests can be fixed independently of any
+fixed $K$ since $K l=o(L)$ and the local surcharge weight error
+is $O(Klh)$. Thus the cap gives a common $C_0$ before choosing
+$K>C_0+3$. At $y=Kl$ the expected total number $B$ of
 shorts is $O(d/L^3)$ by the first bullet. We show
 $0\le V(s,v,Kl)-U(s,v)=O(L^{-2})$.
 Work on the global good event, paying negligible polynomial tails.
@@ -138,5 +142,5 @@ On positive diverging offsets the short pressure error is negligible.
 On negative diverging offsets the weaker $o(\rho)$ error suffices
 because the short risk itself is asymptotic to $A_\gamma\rho$
 and dominates $(1+|s|)/L$. This last argument proves exclusion
-of those offsets, without asserting condition 2 there. The
+of those offsets, without requiring an error linear in the absolute offset. The
 long-only target remains an additional estimate.

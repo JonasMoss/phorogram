@@ -79,8 +79,10 @@ $-c n|I|^3$ by the slope bound. The centred linear fluctuation
 is at most $C |I|\sqrt{n|I|}D_I$ by integration by parts.
 Use Young's inequality. On a flat the latter terms vanish and
 the upper bound sharpens to $C Z_I^2$ without a tilt. For a
-junction bin split the fixed-height tangent comparison at piece
-boundaries. Fragments of length at least $(\log n)^2/n$ have
+junction bin split only the unpenalised fixed-height tangent
+comparison at piece boundaries. Drop the original nonpositive
+penalty, bound any original tilt by a constant and impose no
+minimum width on the artificial fragments. Fragments of length at least $(\log n)^2/n$ have
 bounded positive empirical heights and $D_I=O(\sqrt{\log n})$ by
 KMT and dyadic reflection. Maximising the tangent separately gives
 the preceding bound there. Shorter fragments contain at most
@@ -123,8 +125,9 @@ expand the tangent difference about the bin average. Its random
 linear term integrates the centred count process against a
 $C^1$ test function with derivative proportional to $f'$.
 After subtracting the frozen linear trend its variation is
-$O(h^{1+\eta} L^C)$, so integration by parts gives the same
-precision. The deterministic term is the integrated tangent gap,
+$O(h^{1+\eta} L^C)$, so integration by parts against the centred count increment
+from the left endpoint of this bin gives the same precision.
+Use strict-left prefixes at both ends, also for selected cuts. The deterministic term is the integrated tangent gap,
 with leading coefficient $f_0^{\alpha-1}$. Consequently in units
 $hr$ the negative centred score divided by $f_0^\alpha$ on
 each such interval is
