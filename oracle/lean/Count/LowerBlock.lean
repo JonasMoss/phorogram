@@ -22,22 +22,32 @@ def GoodBlock {n : ℕ} (X : Fin n → ℝ) (T H L d γ η β p : ℝ) : Prop :=
   FlatBlock X T (blockCenter X T p) H L p d γ ∧
   GoodCrossings η β (1/√((n:ℝ)*(d/T))) (windowJumps (p/T) (d/T) (sampleTimes n X))
 
-theorem NearFit.block_crossings (h : NearFit X allowed B ε) (hall : ∀ x, OnGrid G x → allowed x)
-    (a : BufferParams η H L d ρ γ) (w : LowerScale n G T ε d ρ β κ)
+theorem NearFit.block_crossings_of_fine (h : NearFit X allowed B ε) (hall : ∀ x, OnGrid G x → allowed x)
+    (a : BufferParams η H L d ρ γ) (grid : 0 < G) (time : 0 < T) (cube : (n:ℝ) = T^3)
+    (fine : 2*T/(G:ℝ) ≤ ρ/2) (tol : (n:ℝ)*ε ≤ d^3) (intensity : 1 ≤ (n:ℝ)*(d/T))
     (hx : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hi : Function.Injective (sampleTimes n X).2)
     (b : GoodBlock X T H L d γ η β p) :
     ∃ S : Finset ℝ, β*T*√d ≤ (S.card:ℝ) ∧ ∀ x ∈ S, T*cdf x ∈ Ioc p (p+d) ∧
       ∃ e ∈ B, x ∈ Icc e.1 e.2 ∧ RobustCrossing X e.1 e.2 (β/n) x ∧
         (n:ℝ)*sampleLoss X e.1 e.2 ≤ 3/4 := by
   obtain ⟨l,r,hl,hlr,hr,hk,hk',hl₀,hl₁,hr₁,hz,hcost⟩ :=
-    h.buffer_loss a b.1 hall w.grid w.time w.cube w.fine w.tol
-  obtain ⟨hu,ha⟩ := h.valid.buffer_energy hl hlr hr hk hk' w.time w.cube hx hcost hz
+    h.buffer_loss a b.1 hall grid time cube fine tol
+  obtain ⟨hu,ha⟩ := h.valid.buffer_energy hl hlr hr hk hk' time cube hx hcost hz
     hl₀ hl₁ hr₁ a.hd a.hd1 a.eta a.anchor a.energy a.swing
-  obtain ⟨S,hs,hS⟩ := physical_crossings w.time w.cube a.hd w.intensity hx hi h.valid b.2 hu ha
+  obtain ⟨S,hs,hS⟩ := physical_crossings time cube a.hd intensity hx hi h.valid b.2 hu ha
   refine ⟨S,hs,fun x hmem => ?_⟩
   obtain ⟨ht,e,he,hxe,hc⟩ := hS x hmem
   exact ⟨ht,e,he,Ico_subset_Icc_self hxe,hc,
-    (h.valid.buffer_bin_cost hl hlr hr hk hk' w.time hcost hl₁ hr₁ a.hd he hxe ht).trans a.cheap⟩
+    (h.valid.buffer_bin_cost hl hlr hr hk hk' time hcost hl₁ hr₁ a.hd he hxe ht).trans a.cheap⟩
+
+theorem NearFit.block_crossings (h : NearFit X allowed B ε) (hall : ∀ x, OnGrid G x → allowed x)
+    (a : BufferParams η H L d ρ γ) (w : LowerScale n G T ε d ρ β κ)
+    (hx : ∀ i, X i ∈ Ioo (0:ℝ) 1) (hi : Function.Injective (sampleTimes n X).2)
+    (b : GoodBlock X T H L d γ η β p) :
+    ∃ S : Finset ℝ, β*T*√d ≤ (S.card:ℝ) ∧ ∀ x ∈ S, T*cdf x ∈ Ioc p (p+d) ∧
+      ∃ e ∈ B, x ∈ Icc e.1 e.2 ∧ RobustCrossing X e.1 e.2 (β/n) x ∧
+        (n:ℝ)*sampleLoss X e.1 e.2 ≤ 3/4 :=
+  h.block_crossings_of_fine hall a w.grid w.time w.cube w.fine w.tol w.intensity hx hi b
 
 /-- Apply separation once to the union. The crossing locations may depend on
 the fitted histogram and the selected blocks may depend on the data. -/
