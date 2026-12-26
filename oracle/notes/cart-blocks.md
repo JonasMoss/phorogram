@@ -4,7 +4,7 @@
 
 A fixed midpoint is available to CART. Let it compare **every** fraction from $1/4$ to $3/4$, then give an oracle the power to undo the winning cut. At the scale where the midpoint makes two optimal bins, the expected cost still goes up. This happens with both endpoints excluded and with the exact continuum of cuts.
 
-The restriction is on the generations where CART chooses the cuts. We allow any fixed tree above the blocks and perfect pruning of the entire tree. Each block gets one CART cut. What happens if CART chooses **all** generations and can also split the children is still open. See [the recursive problem](#the-recursive-problem) below.
+The restriction is on the generations where CART chooses the cuts. We allow any fixed tree above the blocks and perfect pruning of the entire tree. Each block gets one CART cut. A [follow-up computer-assisted draft](cart-two.md) treats unrestricted depth inside each block. Growth from one long root is still open. See [the recursive problem](#the-recursive-problem) below.
 
 ## Matched blocks
 
@@ -89,9 +89,9 @@ where $Z_I$ is the signed noise at the CART winner. This gives **free refinement
 $$K_d(I)\le K(I)\le K_d(I)+(7/16)^d b(I).$$
 For the lower bound, a frontier subtree can only add nonnegative cost. For the upper bound stop at every surviving frontier node. The child biases sum to at most $7/16$ of the parent bias. No bridge law for the children is needed for these inequalities.
 
-For one fresh block of length $L$, the next sufficient inequality for **unlimited depth** is just
+For one fresh block of length $L$, a sufficient inequality for **unlimited depth** is just
 $$E\min\{4,Z^2+\min(4p^3,Z_l^2)+\min(4(1-p)^3,Z_r^2)\}>2.$$
-The root noise supplies the other unit. The noises on the right are at the child winners, with the same Brownian path used throughout. Proving this would settle the fresh block case. It would still leave the long-root case, since the intervals found by earlier CART cuts need not have fresh bridges.
+The root noise supplies the other unit. The noises on the right are at the child winners, with the same Brownian path used throughout. The [two-generation calculation](cart-two.md) gives a draft proof for a fresh block. The long-root case remains, since the intervals found by earlier CART cuts need not have fresh bridges.
 
 [Simulation](../sim/cart/README.md#whole-intervals-at-the-equal-bin-scale) from a single root of length $kL$, 4096 mesh cells per $L$. All entries include one unit of expected root noise **per tree** and are divided by $k$. There are no imposed interior boundaries. The benchmark is 3 in every row.
 
@@ -111,8 +111,8 @@ For $k=1$ the mesh stump costs 3.673 (0.006). Giving away the whole subtree afte
 Run from the repository root.
 
 ```
-lake build HaarRisk.CartEqual HaarRisk.CartDepth
+lake build HaarRisk.CartTwo
 lake env lean oracle/lean/CartCheck.lean
 ```
 
-[CartCut](../lean/HaarRisk/CartCut.lean), [CartBridge](../lean/HaarRisk/CartBridge.lean) and [CartAverage](../lean/HaarRisk/CartAverage.lean) prove the deterministic implication, the drifted Brownian crossing and its integration. `middle_half` holds at every fixed endpoint difference. [CartCap](../lean/HaarRisk/CartCap.lean) and [CartBlocks](../lean/HaarRisk/CartBlocks.lean) prove the clipping and aggregation, culminating in `middle_half_blocks`. For each block the latter assumes a representation of the experiment with the independent center and Brownian innovation exposed. It takes measurable winning outputs and a pruning satisfying the displayed cost rules. [CartEqual](../lean/HaarRisk/CartEqual.lean) proves the optimal width and checks the direct comparison of the minimum of the stop and split costs against 1.002 times the best fixed equal-bin risk (`versus_equal`). The Gaussian coordinate identification and the construction of a measurable winner from a continuous path are outside the Lean statement. A leftmost maximum works on continuous paths by comparing maxima over closed subintervals. [CartDepth](../lean/HaarRisk/CartDepth.lean) proves the pathwise bounds for arbitrary depth. [Axiom check](../lean/CartCheck.lean) covers the six main statements.
+[CartCut](../lean/HaarRisk/CartCut.lean), [CartBridge](../lean/HaarRisk/CartBridge.lean) and [CartAverage](../lean/HaarRisk/CartAverage.lean) prove the deterministic implication, the drifted Brownian crossing and its integration. `middle_half` holds at every fixed endpoint difference. [CartCap](../lean/HaarRisk/CartCap.lean) and [CartBlocks](../lean/HaarRisk/CartBlocks.lean) prove the clipping and aggregation, culminating in `middle_half_blocks`. For each block the latter assumes a representation of the experiment with the independent center and Brownian innovation exposed. It takes measurable winning outputs and a pruning satisfying the displayed cost rules. [CartEqual](../lean/HaarRisk/CartEqual.lean) proves the optimal width and checks the direct comparison of the minimum of the stop and split costs against 1.002 times the best fixed equal-bin risk (`versus_equal`). The Gaussian coordinate identification and the construction of a measurable winner from a continuous path are outside the Lean statement. A leftmost maximum works on continuous paths by comparing maxima over closed subintervals. [CartDepth](../lean/HaarRisk/CartDepth.lean) proves the pathwise bounds for arbitrary depth. [Axiom check](../lean/CartCheck.lean) covers the six main statements and the follow-up reductions.

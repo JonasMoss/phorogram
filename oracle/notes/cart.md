@@ -102,14 +102,15 @@ So for small $\varepsilon$ CART is worse than a tree that never looks at the dat
 | With one random cut, the usual penalty $\lambda=2$ gives infinite mean cost if the tree is grown without limit. Stopping early with $\lambda=2$ does not ([proof](grow-and-prune.md), [proof](raw-trees.md)) | first part draft, second refereed |
 | CART costs more than greedy splitting for all $\varepsilon$ from 0.005 to 1/24, from bins of length 2.4 to 3.5 ([proof](window-fixed.md)) | draft, computer-assisted |
 | A middle-half CART split in each block of twice the optimal width loses to two equal bins, even if an oracle can undo splits and merge blocks ([proof](cart-blocks.md)) | Lean in bridge coordinates, sample argument in draft |
-| Fully recursive CART is worse than equal bins for ordinary $M$, or with cuts in the middle half ([code and numbers](../sim/cart/README.md)) | simulation only |
+| Middle-half CART to arbitrary depth in each block of twice the optimal width, even with perfect pruning ([two generations suffice](cart-two.md)) | computer-assisted draft, reductions in Lean |
+| CART grown from one long root is worse than equal bins for ordinary $M$, or with cuts in the middle half ([code and numbers](../sim/cart/README.md)) | simulation only |
 
 **Limits.**
 
 * The constant $c$ in Theorem 1 is about $10^{-6}$, and $\log\log M$ grows extremely slowly. The theorem gives the reason and not the size. For real sizes there are the simulations.
 * Theorems 1 and 2 are in the local model. For samples, the first part of Theorem 1 carries over if one starts from many equal bins, given one step of a draft. From one bin it is open.
 * Theorem 2 is for a fixed starting length. That it holds uniformly for long bins is open.
-* With the middle half, [the block result](cart-blocks.md) allows a fixed hierarchy above the CART cuts and no cuts below. The fully recursive case is open. The proof for explicit windows treats everything that CART could have looked at as known. In a window that wide, too little randomness is left.
+* With the middle half, [the block result](cart-blocks.md) allows a fixed hierarchy above the CART cuts and no cuts below. The [two-generation draft](cart-two.md) allows arbitrary depth below each block. One long root remains open. The proof for explicit windows treats everything that CART could have looked at as known. In a window that wide, too little randomness is left.
 
 ## What does work
 
