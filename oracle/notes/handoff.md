@@ -35,6 +35,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 * Is $\Phi(s)>\kappa s^{1/6}$ for all $s$? True in simulations, partial results in [strict-excess.md](strict-excess.md).
 * How fast does $C_{\mathcal S}\to C$ in the number of fractions ([issue 11](https://github.com/JonasMoss/phorogram/issues/11))?
 * A rule that has the oracle's constant if $f$ has jumps, and is also good for $n\le10^6$. One with the constant exists for every density of bounded variation on the line ([bounded-variation.md](bounded-variation.md), in Lean).
+* Irregular histograms without a first estimate. Dropping cuts of a cheap least squares partition with a second sample still costs a logarithm (on paper for the local model, not refereed: [drop-cuts.md](drop-cuts.md)). Few candidates give a bounded cost: dyadic trees with a fixed price per bin. In samples of size $10^4$ and $10^5$ with a smooth spike they beat the penalty of Rozenholc, Mildenberger and Gather (1.4 against 2.5 at $10^5$), with a box-shaped spike they do not. The best partition has less than a third of the loss of every rule tried there.
 
 **Checks**
 

@@ -1,0 +1,154 @@
+n,density,rule,loss,se,bins,samples
+1000,slope,"RMG combined, full search",1.014,0.022,4.2,400
+1000,slope,"RMG combined, package search",1.014,0.022,4.2,400
+1000,slope,"RMG irregular",2.115,0.032,2.5,400
+1000,slope,"RMG irregular, package search",2.120,0.033,2.5,400
+1000,slope,"equal bins, Birge-Rozenholc",1.014,0.022,4.2,400
+1000,slope,"equal bins, oracle",0.532,0.011,6.9,400
+1000,slope,"oracle over prices",1.637,0.025,3.0,400
+1000,slope,"oracle, best partition",0.185,0.007,24.4,400
+1000,slope,"pilot rule",0.427,0.023,32.6,400
+1000,slope,"split, all prices, penalty",2.311,0.036,2.6,400
+1000,slope,"split, all prices, penalty, heights from all",2.140,0.034,2.6,400
+1000,slope,"split, first price 2/3 log n, all cuts",2.953,0.068,13.1,400
+1000,slope,"split, first price 2/3 log n, no penalty, heights from all",1.948,0.052,5.2,400
+1000,slope,"split, first price 2/3 log n, penalty",2.362,0.039,2.5,400
+1000,slope,"split, first price 2/3 log n, penalty, heights from all",2.186,0.037,2.5,400
+1000,slope,"split, first price 2/3 log n, perfect dropping, heights from all",0.743,0.015,5.8,400
+1000,bump,"RMG combined, full search",1.664,0.034,3.9,400
+1000,bump,"RMG combined, package search",1.719,0.036,3.9,400
+1000,bump,"RMG irregular",1.577,0.025,3.8,400
+1000,bump,"RMG irregular, package search",1.626,0.026,3.8,400
+1000,bump,"equal bins, Birge-Rozenholc",4.038,0.014,10.1,400
+1000,bump,"equal bins, oracle",2.243,0.014,55.0,400
+1000,bump,"oracle over prices",1.395,0.020,4.4,400
+1000,bump,"oracle, best partition",0.284,0.008,33.6,400
+1000,bump,"pilot rule",2.526,0.023,137.4,400
+1000,bump,"split, all prices, penalty",1.898,0.039,3.7,400
+1000,bump,"split, all prices, penalty, heights from all",1.811,0.038,3.7,400
+1000,bump,"split, first price 2/3 log n, all cuts",2.115,0.036,13.7,400
+1000,bump,"split, first price 2/3 log n, no penalty, heights from all",2.087,0.052,6.4,400
+1000,bump,"split, first price 2/3 log n, penalty",2.167,0.050,3.7,400
+1000,bump,"split, first price 2/3 log n, penalty, heights from all",2.060,0.050,3.7,400
+1000,bump,"split, first price 2/3 log n, perfect dropping, heights from all",1.396,0.028,7.0,400
+1000,box,"RMG combined, full search",6.242,0.138,3.9,400
+1000,box,"RMG combined, package search",6.296,0.139,3.9,400
+1000,box,"RMG irregular",4.683,0.126,3.8,400
+1000,box,"RMG irregular, package search",4.780,0.128,3.8,400
+1000,box,"equal bins, Birge-Rozenholc",8.946,0.020,3.9,400
+1000,box,"equal bins, oracle",8.454,0.012,8.9,400
+1000,box,"oracle over prices",3.746,0.094,4.5,400
+1000,box,"oracle, best partition",1.185,0.037,26.8,400
+1000,box,"pilot rule",9.517,0.093,67.6,400
+1000,box,"split, all prices, penalty",6.121,0.153,3.7,400
+1000,box,"split, all prices, penalty, heights from all",5.775,0.138,3.7,400
+1000,box,"split, first price 2/3 log n, all cuts",6.735,0.145,14.3,400
+1000,box,"split, first price 2/3 log n, no penalty, heights from all",6.281,0.146,6.4,400
+1000,box,"split, first price 2/3 log n, penalty",6.967,0.166,3.5,400
+1000,box,"split, first price 2/3 log n, penalty, heights from all",6.591,0.154,3.5,400
+1000,box,"split, first price 2/3 log n, perfect dropping, heights from all",3.924,0.104,6.9,400
+10000,slope,"RMG combined, full search",1.030,0.039,8.8,60
+10000,slope,"RMG combined, package search",1.030,0.039,8.8,60
+10000,slope,"RMG irregular",2.555,0.065,4.6,60
+10000,slope,"RMG irregular, package search",2.580,0.069,4.6,60
+10000,slope,"equal bins, Birge-Rozenholc",1.030,0.039,8.8,60
+10000,slope,"equal bins, oracle",0.593,0.023,14.5,60
+10000,slope,"oracle over prices",2.059,0.060,5.4,60
+10000,slope,"oracle, best partition",0.203,0.014,71.8,60
+10000,slope,"pilot rule",0.352,0.028,58.4,60
+10000,slope,"split, all prices, penalty",2.868,0.089,4.8,60
+10000,slope,"split, all prices, penalty, heights from all",2.731,0.096,4.8,60
+10000,slope,"split, first price 2/3 log n, all cuts",3.993,0.163,36.2,60
+10000,slope,"split, first price 2/3 log n, no penalty, heights from all",2.270,0.119,11.6,60
+10000,slope,"split, first price 2/3 log n, penalty",2.855,0.096,4.8,60
+10000,slope,"split, first price 2/3 log n, penalty, heights from all",2.650,0.091,4.8,60
+10000,slope,"split, first price 2/3 log n, perfect dropping, heights from all",0.774,0.028,12.8,60
+10000,bump,"RMG combined, full search",2.221,0.062,7.7,60
+10000,bump,"RMG combined, package search",2.303,0.063,7.7,60
+10000,bump,"RMG irregular",2.221,0.062,7.7,60
+10000,bump,"RMG irregular, package search",2.303,0.063,7.7,60
+10000,bump,"equal bins, Birge-Rozenholc",4.078,0.063,62.8,60
+10000,bump,"equal bins, oracle",3.130,0.022,134.4,60
+10000,bump,"oracle over prices",1.841,0.043,9.4,60
+10000,bump,"oracle, best partition",0.237,0.012,101.6,60
+10000,bump,"pilot rule",1.769,0.055,235.4,60
+10000,bump,"split, all prices, penalty",2.563,0.073,8.3,60
+10000,bump,"split, all prices, penalty, heights from all",2.445,0.073,8.3,60
+10000,bump,"split, first price 2/3 log n, all cuts",2.742,0.076,41.1,60
+10000,bump,"split, first price 2/3 log n, no penalty, heights from all",2.228,0.077,15.7,60
+10000,bump,"split, first price 2/3 log n, penalty",2.653,0.073,7.9,60
+10000,bump,"split, first price 2/3 log n, penalty, heights from all",2.440,0.071,7.9,60
+10000,bump,"split, first price 2/3 log n, perfect dropping, heights from all",1.530,0.041,16.7,60
+10000,box,"RMG combined, full search",3.008,0.082,6.2,60
+10000,box,"RMG combined, package search",3.017,0.093,6.2,60
+10000,box,"RMG irregular",3.008,0.082,6.2,60
+10000,box,"RMG irregular, package search",3.017,0.093,6.2,60
+10000,box,"equal bins, Birge-Rozenholc",17.653,0.603,150.1,60
+10000,box,"equal bins, oracle",11.170,0.117,191.7,60
+10000,box,"oracle over prices",2.740,0.082,6.8,60
+10000,box,"oracle, best partition",0.605,0.042,74.0,60
+10000,box,"pilot rule",17.999,0.196,329.9,60
+10000,box,"split, all prices, penalty",4.213,0.191,6.6,60
+10000,box,"split, all prices, penalty, heights from all",3.930,0.181,6.6,60
+10000,box,"split, first price 2/3 log n, all cuts",5.844,0.206,38.4,60
+10000,box,"split, first price 2/3 log n, no penalty, heights from all",3.986,0.178,13.5,60
+10000,box,"split, first price 2/3 log n, penalty",4.361,0.198,6.5,60
+10000,box,"split, first price 2/3 log n, penalty, heights from all",4.005,0.187,6.5,60
+10000,box,"split, first price 2/3 log n, perfect dropping, heights from all",2.283,0.151,14.3,60
+1000,slope,"dyadic tree, price 6",1.302,0.026,3.7,400
+10000,slope,"dyadic tree, price 6",1.351,0.048,8.0,60
+1000,bump,"dyadic tree, price 6",1.253,0.017,8.2,400
+10000,bump,"dyadic tree, price 6",1.470,0.043,17.2,60
+1000,box,"dyadic tree, price 6",8.101,0.094,6.6,400
+10000,box,"dyadic tree, price 6",5.467,0.209,22.9,60
+100000,slope,"RMG combined, full search",0.894,0.112,21.5,4
+100000,slope,"RMG combined, package search",0.894,0.112,21.5,4
+100000,slope,"RMG irregular",2.945,0.226,8.8,4
+100000,slope,"RMG irregular, package search",2.945,0.204,8.8,4
+100000,slope,"equal bins, Birge-Rozenholc",0.894,0.112,21.5,4
+100000,slope,"equal bins, oracle",0.652,0.054,26.8,4
+100000,slope,"oracle over prices",2.397,0.117,10.2,4
+100000,slope,"oracle, best partition",0.197,0.011,134.2,4
+100000,slope,"pilot rule",0.301,0.028,112.0,4
+100000,slope,"split, all prices, penalty",3.053,0.297,12.8,4
+100000,slope,"split, all prices, penalty, heights from all",3.631,0.557,12.8,4
+100000,slope,"split, first price 2/3 log n, all cuts",4.661,0.624,98.8,4
+100000,slope,"split, first price 2/3 log n, no penalty, heights from all",2.527,0.446,27.8,4
+100000,slope,"split, first price 2/3 log n, penalty",3.241,0.128,9.0,4
+100000,slope,"split, first price 2/3 log n, penalty, heights from all",3.142,0.129,9.0,4
+100000,slope,"split, first price 2/3 log n, perfect dropping, heights from all",0.723,0.054,29.8,4
+100000,bump,"RMG combined, full search",2.469,0.066,16.4,8
+100000,bump,"RMG combined, package search",2.527,0.074,16.2,8
+100000,bump,"RMG irregular",2.469,0.066,16.4,8
+100000,bump,"RMG irregular, package search",2.527,0.074,16.2,8
+100000,bump,"equal bins, Birge-Rozenholc",4.669,0.205,229.4,8
+100000,bump,"equal bins, oracle",3.323,0.046,353.5,8
+100000,bump,"oracle over prices",2.270,0.086,18.0,8
+100000,bump,"oracle, best partition",0.256,0.023,181.5,8
+100000,bump,"pilot rule",1.306,0.040,362.0,8
+100000,bump,"split, all prices, penalty",2.944,0.207,24.4,8
+100000,bump,"split, all prices, penalty, heights from all",3.309,0.217,24.4,8
+100000,bump,"split, first price 2/3 log n, all cuts",3.258,0.130,113.5,8
+100000,bump,"split, first price 2/3 log n, no penalty, heights from all",2.477,0.159,38.4,8
+100000,bump,"split, first price 2/3 log n, penalty",2.656,0.133,17.5,8
+100000,bump,"split, first price 2/3 log n, penalty, heights from all",2.488,0.157,17.5,8
+100000,bump,"split, first price 2/3 log n, perfect dropping, heights from all",1.760,0.134,38.0,8
+100000,box,"RMG combined, full search",2.722,0.154,10.8,8
+100000,box,"RMG combined, package search",2.828,0.129,10.8,8
+100000,box,"RMG irregular",2.722,0.154,10.8,8
+100000,box,"RMG irregular, package search",2.828,0.129,10.8,8
+100000,box,"equal bins, Birge-Rozenholc",13.806,0.114,191.0,8
+100000,box,"equal bins, oracle",13.792,0.109,241.1,8
+100000,box,"oracle over prices",2.579,0.176,11.1,8
+100000,box,"oracle, best partition",0.791,0.076,133.9,8
+100000,box,"pilot rule",24.694,0.935,775.0,8
+100000,box,"split, all prices, penalty",3.489,0.273,12.4,8
+100000,box,"split, all prices, penalty, heights from all",3.487,0.230,12.4,8
+100000,box,"split, first price 2/3 log n, all cuts",5.714,0.280,103.8,8
+100000,box,"split, first price 2/3 log n, no penalty, heights from all",3.330,0.196,31.4,8
+100000,box,"split, first price 2/3 log n, penalty",3.324,0.210,11.4,8
+100000,box,"split, first price 2/3 log n, penalty, heights from all",3.052,0.155,11.4,8
+100000,box,"split, first price 2/3 log n, perfect dropping, heights from all",1.389,0.114,30.9,8
+100000,bump,"dyadic tree, price 6",1.364,0.083,32.4,8
+100000,box,"dyadic tree, price 6",2.846,0.258,33.4,8
+100000,slope,"dyadic tree, price 6",1.282,0.125,15.2,4

@@ -28,3 +28,5 @@ g++ -O3 -march=native -std=c++17 referee.cpp -o referee
 ```
 
 `referee.txt` is a part of its output. "pruned" is the least cost of a partition that uses only the cuts of the one found. `BRUTE=1` compares with plain dynamic programming, for small problems. `SIG` is the length below which a bin counts as short.
+
+For [the note on dropping cuts](../../notes/drop-cuts.md), section 9 has the commands: `dropcuts.cpp` (local model, output `dropcuts.txt`), `spike.cpp` (samples from a slope with a spike, `spike.csv`), `dyadic.cpp` (check of the dyadic tree, `dyadic.txt`).
