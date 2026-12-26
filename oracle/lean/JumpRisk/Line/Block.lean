@@ -1,6 +1,5 @@
 module
 
-public import JumpRisk.Line.Near
 public import JumpRisk.Line.Move
 public import LineRisk.Lower
 
@@ -172,7 +171,7 @@ theorem line_block (h : LineV f M v V) (w : Win f (-(W/2)) W α β)
   obtain ⟨b, a, ha, hab⟩ := hL
   have hθ0 : θ/N ≤ θ := div_le_self hθ (by exact_mod_cast hN0)
   have hM := h.M_nonneg
-  have key := near_compare (R := Q^2*R) (θ := Q^2*θ) (w'.emb_bdens h) (by positivity)
+  have key := good_compare (R := Q^2*R) (θ := Q^2*θ) (w'.emb_bdens h) (by positivity)
     (Scaled.near hQ hN0 ha hab hψ) hn (X := Z) (fun i => ?_) hP hT hk
     (by have := (div_le_one hN').mp (hJ2.trans w.hβ.le)
         have : J+1 ≤ N := by exact_mod_cast this

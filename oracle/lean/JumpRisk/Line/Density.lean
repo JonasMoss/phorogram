@@ -15,7 +15,7 @@ open scoped Topology
 noncomputable section
 @[expose] public section
 namespace OracleCount.JumpRisk.OnLine
-open HalfRisk
+open LineRisk HalfRisk
 
 /-- A density on the line whose increments are bounded by those of a bounded monotone function. -/
 structure LineV (f : ℝ → ℝ) (M : ℝ) (v : ℝ → ℝ) (V : ℝ) : Prop where
@@ -181,5 +181,21 @@ theorem of_half (h : HalfBV f) : ∃ (M : ℝ) (v : ℝ → ℝ) (V : ℝ), Line
     fun x => (hcut x).2, int_of_total ht, ht, hmono, hvar, fun x => ?_⟩
   rw [abs_le]
   constructor <;> linarith [(abs_le.mp (h2 x)).1, (abs_le.mp (h2 x)).2, (hsM x).1, (hsM x).2]
+
+/-! ### The oracle loss as a loss with knots in a set, and samples on the half-line -/
+
+theorem oracle_eq_knot (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) :
+    lineOracle f X = lineKnotLoss f X univ := by
+  have : Nonempty {C : Bins // LineFit X C} := (exists_lineFit X).elim fun B hB => ⟨⟨B, hB⟩⟩
+  exact (lineKnotLoss_univ f X).antisymm
+    (le_ciInf fun C => lineKnotLoss_le f C.2 fun _ _ => ⟨mem_univ _, mem_univ _⟩)
+
+/-- Observations from a density on the half-line are nonnegative. -/
+theorem half_nonneg (hp : IsProbabilityMeasure (halfLaw f)) (n : ℕ) :
+    ∀ᵐ X ∂sampleLaw n (halfLaw f), ∀ i, 0 ≤ X i := by
+  have h1 : ∀ᵐ x ∂halfLaw f, 0 ≤ x :=
+    (withDensity_absolutelyContinuous _ _).ae_le (ae_restrict_mem measurableSet_Ici)
+  exact ae_all_iff.mpr fun i =>
+    (measurePreserving_eval (fun _ : Fin n => halfLaw f) i).quasiMeasurePreserving.ae h1
 
 end OracleCount.JumpRisk.OnLine

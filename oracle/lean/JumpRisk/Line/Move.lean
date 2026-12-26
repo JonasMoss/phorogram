@@ -136,13 +136,6 @@ theorem ae_same (n : ℕ) : ∀ᵐ X ∂sampleLaw n (tailLaw f), Same o W α β 
 
 end Win
 
-/-- The mean of a function of the moved sample. -/
-theorem preserve_integral {A B : Type*} [MeasurableSpace A] [MeasurableSpace B] {μ : Measure A}
-    {ν : Measure B} {g : A → B} (hg : MeasurePreserving g μ ν) {G : B → ℝ} (hG : Integrable G ν) :
-    ∫ x, G (g x) ∂μ = ∫ y, G y ∂ν := by
-  rw [← hg.map_eq, integral_map hg.measurable.aemeasurable]
-  rw [hg.map_eq]; exact hG.aestronglyMeasurable
-
 /-- Losses of bins agree up to the scale. -/
 theorem Same.bin {X Y : Fin n → ℝ} (h : Same o W α β X Y) (hW : 0 < W) (hl : α ≤ l) (hlr : l < r)
     (hr : r ≤ β) :

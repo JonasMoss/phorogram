@@ -12,33 +12,36 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.JumpRisk
 
-/-- A measurable density with values in [0,M], which is zero outside of (0,1]. -/
-structure Box (M : ℝ) (f : ℝ → ℝ) : Prop where
+/-- A law P on the line which has a density f with values in [0,M] on (0,1]. The function f is zero
+outside of (0,1], but P may have mass there. -/
+structure Box (M : ℝ) (P : Measure ℝ) (f : ℝ → ℝ) : Prop where
   meas : Measurable f
   nonneg : ∀ x, 0 ≤ f x
   le : ∀ x, f x ≤ M
   out : ∀ x, x ∉ Ioc (0:ℝ) 1 → f x = 0
-  prob : IsProbabilityMeasure (densLaw f)
+  prob : IsProbabilityMeasure P
+  law : P.restrict (Ioc 0 1) = volume.withDensity fun x => ENNReal.ofReal (f x)
 
-variable {M : ℝ} {f : ℝ → ℝ} {a w : ℝ}
+variable {M : ℝ} {P : Measure ℝ} {f : ℝ → ℝ} {a w : ℝ}
 
-theorem Box.nonneg' (h : Box M f) : 0 ≤ M := (h.nonneg 0).trans (h.le 0)
+theorem Box.nonneg' (h : Box M P f) : 0 ≤ M := (h.nonneg 0).trans (h.le 0)
 
-/-- Means under the law are integrals against the density. -/
-theorem Box.law_integral (h : Box M f) (φ : ℝ → ℝ) :
-    ∫ x, φ x ∂densLaw f = ∫ x, f x * φ x := by
-  rw [densLaw, integral_withDensity_eq_integral_toReal_smul h.meas.ennreal_ofReal
-    (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
+/-- Means of functions on (0,1] are integrals against the density. -/
+theorem Box.law_integral (h : Box M P f) {φ : ℝ → ℝ} (hφ : ∀ x, x ∉ Ioc (0:ℝ) 1 → φ x = 0) :
+    ∫ x, φ x ∂P = ∫ x, f x * φ x := by
+  rw [← setIntegral_eq_integral_of_forall_compl_eq_zero hφ, h.law,
+    integral_withDensity_eq_integral_toReal_smul h.meas.ennreal_ofReal
+      (ae_of_all _ fun _ => ENNReal.ofReal_lt_top)]
   simp only [ENNReal.toReal_ofReal (h.nonneg _), smul_eq_mul]
-  exact setIntegral_eq_integral_of_forall_compl_eq_zero fun x hx => by rw [h.out x hx, zero_mul]
 
-theorem Box.law_indicator (h : Box M f) (hw : 0 ≤ w) (φ : ℝ → ℝ) :
-    ∫ x, (Ioc a (a+w)).indicator φ x ∂densLaw f = ∫ x in a..(a+w), f x * φ x := by
-  rw [h.law_integral, intervalIntegral.integral_of_le (by linarith),
+theorem Box.law_indicator (h : Box M P f) (ha : 0 ≤ a) (hw : 0 ≤ w) (h1 : a + w ≤ 1)
+    (φ : ℝ → ℝ) : ∫ x, (Ioc a (a+w)).indicator φ x ∂P = ∫ x in a..(a+w), f x * φ x := by
+  rw [h.law_integral fun x hx => indicator_of_notMem
+      (fun hy => hx (Ioc_subset_Ioc ha h1 hy)) _, intervalIntegral.integral_of_le (by linarith),
     ← integral_indicator measurableSet_Ioc]
   exact integral_congr_ae (ae_of_all _ fun x => by by_cases hx : x ∈ Ioc a (a+w) <;> simp [hx])
 
-theorem Box.intervalIntegrable (h : Box M f) {φ : ℝ → ℝ} (hφ : Continuous φ) (a b : ℝ) :
+theorem Box.intervalIntegrable (h : Box M P f) {φ : ℝ → ℝ} (hφ : Continuous φ) (a b : ℝ) :
     IntervalIntegrable (fun x => f x * φ x) volume a b := by
   have h0 : IntervalIntegrable f volume a b := by
     refine (intervalIntegrable_const (c := M)).mono_fun h.meas.aestronglyMeasurable
@@ -46,7 +49,7 @@ theorem Box.intervalIntegrable (h : Box M f) {φ : ℝ → ℝ} (hφ : Continuou
     simpa [abs_of_nonneg, h.nonneg, h.nonneg'] using h.le x
   exact h0.mul_continuousOn hφ.continuousOn
 
-theorem Box.sq_integrable (h : Box M f) (a b : ℝ) :
+theorem Box.sq_integrable (h : Box M P f) (a b : ℝ) :
     IntervalIntegrable (fun x => f x ^ 2) volume a b := by
   refine (intervalIntegrable_const (c := M ^ 2)).mono_fun (h.meas.pow_const 2).aestronglyMeasurable
     (ae_of_all _ fun x => ?_)
@@ -89,7 +92,7 @@ theorem moment2 : ∫ x in a..(a+w), (x - (a + w/2)) ^ 2 = w ^ 3 / 12 := by
   norm_num; ring
 
 /-- The squared error of a line, as a square in its two coefficients. -/
-theorem line_error (h : Box M f) (hw : 0 < w) (A B : ℝ) :
+theorem line_error (h : Box M P f) (hw : 0 < w) (A B : ℝ) :
     ∫ x in a..(a+w), (A / w + 12 / w ^ 3 * B * (x - (a + w/2)) - f x) ^ 2 =
       (A - ∫ x in a..(a+w), f x) ^ 2 / w +
       12 * (B - ∫ x in a..(a+w), f x * (x - (a + w/2))) ^ 2 / w ^ 3 +
@@ -127,57 +130,57 @@ theorem line_error (h : Box M f) (hw : 0 < w) (A B : ℝ) :
 variable [Nonempty ι]
 
 /-- **One piece.** The mean error of the fitted line. -/
-theorem line_risk (h : Box M f) (hw : 0 < w) {c s e : ℝ}
+theorem line_risk (h : Box M P f) (ha : 0 ≤ a) (hw : 0 < w) (h1 : a + w ≤ 1) {c s e : ℝ}
     (he : ∫ x in a..(a+w), (c + s * (x - (a + w/2)) - f x) ^ 2 ≤ e) :
     Integrable (fun Y : ι → ℝ => ∫ x in a..(a+w), (lineFit Y a w x - f x) ^ 2)
-      (Measure.pi fun _ => densLaw f) ∧
-    ∫ Y : ι → ℝ, (∫ x in a..(a+w), (lineFit Y a w x - f x) ^ 2) ∂Measure.pi (fun _ => densLaw f) ≤
+      (Measure.pi fun _ => P) ∧
+    ∫ Y : ι → ℝ, (∫ x in a..(a+w), (lineFit Y a w x - f x) ^ 2) ∂Measure.pi (fun _ => P) ≤
       e + 2 * M / Fintype.card ι := by
   have := h.prob
   have hc : (0:ℝ) < Fintype.card ι := by exact_mod_cast Fintype.card_pos
-  have p0 : ∫ x, u0 a w x ∂densLaw f = ∫ x in a..(a+w), f x := by
-    have := h.law_indicator (a := a) hw.le fun _ => 1
+  have p0 : ∫ x, u0 a w x ∂P = ∫ x in a..(a+w), f x := by
+    have := h.law_indicator (a := a) ha hw.le h1 fun _ => 1
     simp only [mul_one] at this
     exact this
-  have p1 : ∫ x, u1 a w x ∂densLaw f = ∫ x in a..(a+w), f x * (x - (a + w/2)) :=
-    h.law_indicator hw.le _
+  have p1 : ∫ x, u1 a w x ∂P = ∫ x in a..(a+w), f x * (x - (a + w/2)) :=
+    h.law_indicator ha hw.le h1 _
   have hb := line_error (a := a) h hw (c * w) (s * w ^ 3 / 12)
   have hb' : ∀ x, c * w / w + 12 / w ^ 3 * (s * w ^ 3 / 12) * (x - (a + w/2)) =
     c + s * (x - (a + w/2)) := fun x => by field_simp
   simp only [hb'] at hb
   simp only [lineFit, line_error h hw]
   rw [← p0, ← p1] at hb ⊢
-  set R := (∫ x in a..(a+w), f x ^ 2) - (∫ x, u0 a w x ∂densLaw f) ^ 2 / w -
-        12 * (∫ x, u1 a w x ∂densLaw f) ^ 2 / w ^ 3
+  set R := (∫ x in a..(a+w), f x ^ 2) - (∫ x, u0 a w x ∂P) ^ 2 / w -
+        12 * (∫ x, u1 a w x ∂P) ^ 2 / w ^ 3
   have hR : R ≤ e := by
-    have : 0 ≤ (c * w - ∫ x, u0 a w x ∂densLaw f) ^ 2 / w := by positivity
-    have : 0 ≤ 12 * (s * w ^ 3 / 12 - ∫ x, u1 a w x ∂densLaw f) ^ 2 / w ^ 3 := by positivity
+    have : 0 ≤ (c * w - ∫ x, u0 a w x ∂P) ^ 2 / w := by positivity
+    have : 0 ≤ 12 * (s * w ^ 3 / 12 - ∫ x, u1 a w x ∂P) ^ 2 / w ^ 3 := by positivity
     linarith
   have hi : ∀ {φ : ℝ → ℝ} {B : ℝ}, Measurable φ → 0 ≤ B → (∀ x, |φ x| ≤ B) →
-      Integrable (fun Y : ι → ℝ => (emp Y φ - ∫ x, φ x ∂densLaw f) ^ 2)
-        (Measure.pi fun _ => densLaw f) := fun {φ B} h1 h2 h3 => by
-    have : MemLp (fun Y : ι → ℝ => emp Y φ) 2 (Measure.pi fun _ => densLaw f) :=
+      Integrable (fun Y : ι → ℝ => (emp Y φ - ∫ x, φ x ∂P) ^ 2)
+        (Measure.pi fun _ => P) := fun {φ B} h1 h2 h3 => by
+    have : MemLp (fun Y : ι → ℝ => emp Y φ) 2 (Measure.pi fun _ => P) :=
       .of_bound (measurable_emp (φ := fun _ => φ) measurable_id
         (h1.comp measurable_snd)).aestronglyMeasurable B (ae_of_all _ (abs_emp_le h2 h3))
     exact (this.sub (memLp_const _)).integrable_sq
   have j0 := hi (u0_meas (a := a) (w := w)) zero_le_one u0_bdd
   have j1 := hi (u1_meas (a := a) (w := w)) hw.le (u1_bdd hw)
-  have v0 := emp_var (ι := ι) (P := densLaw f) (u0_meas (a := a) (w := w)) u0_bdd
-  have v1 := emp_var (ι := ι) (P := densLaw f) (u1_meas (a := a) (w := w)) (u1_bdd hw)
-  have q0 : ∫ x, u0 a w x ^ 2 ∂densLaw f ≤ M * w := by
+  have v0 := emp_var (ι := ι) (P := P) (u0_meas (a := a) (w := w)) u0_bdd
+  have v1 := emp_var (ι := ι) (P := P) (u1_meas (a := a) (w := w)) (u1_bdd hw)
+  have q0 : ∫ x, u0 a w x ^ 2 ∂P ≤ M * w := by
     have e1 : ∀ x, u0 a w x ^ 2 = (Ioc a (a+w)).indicator (fun _ => (1:ℝ)) x := fun x => by
       unfold u0; by_cases hx : x ∈ Ioc a (a+w) <;> simp [hx]
     simp only [e1]
-    rw [h.law_indicator hw.le]
+    rw [h.law_indicator ha hw.le h1]
     refine (intervalIntegral.integral_mono_on (g := fun _ => M) (by linarith)
       (h.intervalIntegrable continuous_const _ _) intervalIntegrable_const
       fun x _ => by simpa using h.le x).trans_eq ?_
     simp; ring
-  have q1 : ∫ x, u1 a w x ^ 2 ∂densLaw f ≤ M * (w ^ 3 / 12) := by
+  have q1 : ∫ x, u1 a w x ^ 2 ∂P ≤ M * (w ^ 3 / 12) := by
     have e1 : ∀ x, u1 a w x ^ 2 = (Ioc a (a+w)).indicator (fun x => (x - (a + w/2)) ^ 2) x :=
       fun x => by unfold u1; by_cases hx : x ∈ Ioc a (a+w) <;> simp [hx]
     simp only [e1]
-    rw [h.law_indicator hw.le, ← moment2 (a := a), ← intervalIntegral.integral_const_mul]
+    rw [h.law_indicator ha hw.le h1, ← moment2 (a := a), ← intervalIntegral.integral_const_mul]
     exact intervalIntegral.integral_mono_on (by linarith)
       (h.intervalIntegrable (by fun_prop) _ _) (Continuous.intervalIntegrable (by fun_prop) _ _)
       fun x _ => mul_le_mul_of_nonneg_right (h.le x) (sq_nonneg _)

@@ -1,160 +1,143 @@
 module
 
-public import JumpRisk.Tree.Pairs
+public import JumpRisk.Tree.Clip
 public import GeneralPilot.Selection
 
-/-! # The estimate for a known bound M
+/-! # The estimate for a known height B
 
-The first half of the sample gives the least squares lines on every tree of depth at most n,
-clipped to [0,M]. The second half selects the tree. `est_risk`: the risk is at most three times
-the squared error of any lines on any of these trees, plus 300 M/n for each piece of the tree. -/
+The first of two independent samples gives the least squares lines on every tree of depth at most
+d, clipped to [0,B]. The second one selects the tree. `est_risk`: the risk is at most three times
+the squared error of any lines on any of these trees, plus 86 B/m for each piece of the tree. -/
 
 open MeasureTheory Set
 noncomputable section
 @[expose] public section
 namespace OracleCount.JumpRisk
 open GeneralPilot
-variable {M : ℝ} {f : ℝ → ℝ} {n : ℕ}
+variable {M B : ℝ} {P : Measure ℝ} {f : ℝ → ℝ} {m d : ℕ}
 
-/-- The first half of the sample. -/
-def First (n : ℕ) (i : Fin n) : Prop := i.val < n / 2
-
-instance : DecidablePred (First n) := fun _ => Nat.decLt _ _
-
-abbrev half₁ (X : Fin n → ℝ) : {i // First n i} → ℝ := fun i => X i
-abbrev half₂ (X : Fin n → ℝ) : {i // ¬ First n i} → ℝ := fun i => X i
-
-theorem card₁ : Fintype.card {i // First n i} = n / 2 := by
-  rw [Fintype.card_subtype]
-  have := Fin.card_filter_val_lt (n := n) (m := n/2)
-  simpa [First, Nat.div_le_self] using this
-
-theorem card₂ : Fintype.card {i // ¬ First n i} = n - n / 2 := by
-  rw [Fintype.card_subtype_compl, card₁, Fintype.card_fin]
+/-- The price of a unit at height B. -/
+def price (B : ℝ) (m L : ℕ) : ℝ := 32 * B / m * L
 
 /-- The score of a tree. -/
-def treeScore (M : ℝ) (T : Tree) (X : Fin n → ℝ) : ℝ :=
-  score M (cand M (half₁ X) T) T.leaves (half₂ X)
+def treeScore (B : ℝ) (T : Tree) (p : (Fin m → ℝ) × (Fin m → ℝ)) : ℝ :=
+  score (cand B p.1 T) (price B m T.leaves) p.2
 
-theorem measurable_treeScore (T : Tree) : Measurable (treeScore (n := n) M T) := by
-  have h1 : Measurable (half₁ (n := n)) := by unfold half₁; fun_prop
-  have h2 : Measurable (half₂ (n := n)) := by unfold half₂; fun_prop
-  have h3 : Measurable (Function.uncurry fun X : Fin n → ℝ => cand M (half₁ X) T) :=
-    measurable_cand h1 T
-  unfold treeScore score
-  refine Measurable.add_const (Measurable.sub ?_ ((measurable_emp h2 h3).const_mul 2)) _
+theorem measurable_score {Ω κ : Type*} [MeasurableSpace Ω] [Fintype κ] {G : Ω → ℝ → ℝ}
+    {W : Ω → κ → ℝ} (hG : Measurable (Function.uncurry G)) (hW : Measurable W) (c : ℝ) :
+    Measurable fun ω => score (G ω) c (W ω) := by
+  unfold score
+  refine Measurable.add_const (Measurable.sub ?_ ((measurable_emp hW hG).const_mul 2)) _
   simp only [intervalIntegral.integral_of_le (zero_le_one' ℝ)]
-  exact measurable_int _ (h3.pow_const 2)
+  exact measurable_int _ (hG.pow_const 2)
 
-instance (n : ℕ) : Nonempty {T // T ∈ Tree.upTo n} := ⟨⟨_, Tree.leaf_mem n⟩⟩
+instance (d : ℕ) : Nonempty {T // T ∈ Tree.upTo d} := ⟨⟨_, Tree.leaf_mem d⟩⟩
 
-theorem exists_pick (M : ℝ) (n : ℕ) : ∃ s : (Fin n → ℝ) → {T // T ∈ Tree.upTo n},
-    (∀ j, MeasurableSet {X | s X = j}) ∧ ∀ X (j : {T // T ∈ Tree.upTo n}),
-      treeScore M (s X).1 X ≤ treeScore M j.1 X :=
-  exists_argmin (S := fun j : {T // T ∈ Tree.upTo n} => treeScore (n := n) M j.1)
-    fun j => measurable_treeScore j.1
+theorem exists_pick (B : ℝ) (m d : ℕ) :
+    ∃ s : (Fin m → ℝ) × (Fin m → ℝ) → {T // T ∈ Tree.upTo d},
+    (∀ j, MeasurableSet {p | s p = j}) ∧ ∀ p (j : {T // T ∈ Tree.upTo d}),
+      treeScore B (s p).1 p ≤ treeScore B j.1 p :=
+  exists_argmin (S := fun j : {T // T ∈ Tree.upTo d} => treeScore (m := m) B j.1)
+    fun j => measurable_score (measurable_cand measurable_fst j.1) measurable_snd _
 
 /-- The selected tree. -/
-def pick (M : ℝ) (n : ℕ) : (Fin n → ℝ) → {T // T ∈ Tree.upTo n} := (exists_pick M n).choose
+def pick (B : ℝ) (m d : ℕ) : (Fin m → ℝ) × (Fin m → ℝ) → {T // T ∈ Tree.upTo d} :=
+  (exists_pick B m d).choose
 
-/-- **The estimate** for a known bound M. -/
-def est (M : ℝ) (n : ℕ) (X : Fin n → ℝ) : ℝ → ℝ := cand M (half₁ X) (pick M n X).1
+/-- **The estimate** for a known height B. -/
+def est (B : ℝ) (m d : ℕ) (p : (Fin m → ℝ) × (Fin m → ℝ)) : ℝ → ℝ := cand B p.1 (pick B m d p).1
 
-theorem measurable_est (M : ℝ) (n : ℕ) : Measurable (Function.uncurry (est M n)) := by
-  let _ : MeasurableSpace {T // T ∈ Tree.upTo n} := ⊤
-  have h1 : Measurable (half₁ (n := n)) := by unfold half₁; fun_prop
-  have hp : Measurable (pick M n) := measurable_to_countable' (exists_pick M n).choose_spec.1
-  have hF : Measurable fun p : {T // T ∈ Tree.upTo n} × (Fin n → ℝ) × ℝ =>
-      cand M (half₁ p.2.1) p.1.1 p.2.2 := measurable_from_prod_countable_right fun T =>
-    measurable_cand h1 T.1
-  have h2 : ∀ F : {T // T ∈ Tree.upTo n} × (Fin n → ℝ) × ℝ → ℝ, Measurable F →
-      Measurable fun q : (Fin n → ℝ) × ℝ => F (pick M n q.1, q) := fun F h => by fun_prop
+theorem measurable_est (B : ℝ) (m d : ℕ) : Measurable (Function.uncurry (est B m d)) := by
+  let _ : MeasurableSpace {T // T ∈ Tree.upTo d} := ⊤
+  have hp : Measurable (pick B m d) := measurable_to_countable' (exists_pick B m d).choose_spec.1
+  have hF : Measurable fun q : {T // T ∈ Tree.upTo d} × ((Fin m → ℝ) × (Fin m → ℝ)) × ℝ =>
+      cand B q.2.1.1 q.1.1 q.2.2 := measurable_from_prod_countable_right fun T =>
+    measurable_cand (Y := Prod.fst) measurable_fst T.1
+  have h2 : ∀ F : {T // T ∈ Tree.upTo d} × ((Fin m → ℝ) × (Fin m → ℝ)) × ℝ → ℝ, Measurable F →
+      Measurable fun q : ((Fin m → ℝ) × (Fin m → ℝ)) × ℝ => F (pick B m d q.1, q) :=
+    fun F h => by fun_prop
   exact h2 _ hF
 
-theorem est_cand (hM : 0 ≤ M) (X : Fin n → ℝ) : Cand M (est M n X) := cand_cand hM _ _
+theorem est_cand (hB : 0 ≤ B) (p : (Fin m → ℝ) × (Fin m → ℝ)) : Cand B (est B m d p) :=
+  cand_cand hB _ _
 
-/-- **The risk of the estimate** for a known bound M. -/
-theorem est_risk (h : Box M f) (hM : 0 < M) (hn : 2 ≤ n) {T₀ : Tree} (hT : T₀ ∈ Tree.upTo n)
-    {e : ℝ} (hg : Good f T₀ 0 1 e) :
-    ∫ X, sqDist (est M n X) f ∂sampleLaw f n ≤ 3 * e + 300 * M / n * T₀.leaves := by
+theorem sqDist_le {B : ℝ} {u g : ℝ → ℝ} (hu : Cand B u) (hg : Cand M g) :
+    sqDist u g ≤ (B + M) ^ 2 := by
+  have h1 := intervalIntegral.norm_integral_le_of_norm_le_const (a := (0:ℝ)) (b := 1)
+    (C := (B + M) ^ 2) (f := fun x => (u x - g x) ^ 2) fun x _ => by
+      rw [norm_pow]
+      refine pow_le_pow_left₀ (norm_nonneg _) ((abs_sub _ _).trans ?_) 2
+      exact add_le_add (hu.abs_le x) (hg.abs_le x)
+  refine (le_abs_self _).trans (h1.trans_eq ?_)
+  norm_num
+
+/-- The loss of an estimate is measurable and bounded. -/
+theorem loss_integrable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFiniteMeasure μ]
+    {q : Ω → ℝ → ℝ} (hq : Measurable (Function.uncurry q)) (hB : ∀ ω, Cand B (q ω))
+    (hf : Cand M f) : Integrable (fun ω => sqDist (q ω) f) μ := by
+  refine integrable_bdd (B := (B + M) ^ 2) ?_ fun ω => ?_
+  · have hf1 := hf.meas
+    have h : Measurable fun p : Ω × ℝ => (Function.uncurry q p - f p.2) ^ 2 := by fun_prop
+    simp only [sqDist_eq]
+    exact measurable_int (G := fun ω x => (q ω x - f x) ^ 2) _ h
+  · rw [abs_of_nonneg (sqDist_nonneg _ _)]
+    exact sqDist_le (hB ω) hf
+
+theorem exp_two_le : Real.exp (-2) ≤ 1/4 := by
+  rw [Real.exp_neg, show (1:ℝ)/4 = 4⁻¹ by norm_num]
+  refine inv_anti₀ (by norm_num) ?_
+  have h := Real.add_one_le_exp 1
+  rw [show (2:ℝ) = 1 + 1 by norm_num, Real.exp_add]
+  nlinarith
+
+theorem exp_price (hB : 0 < B) (hm : 0 < m) (L : ℕ) :
+    Real.exp (-((m:ℝ) / (16 * B) * price B m L)) = Real.exp (-2) ^ L := by
+  have hm' : (0:ℝ) < m := by exact_mod_cast hm
+  rw [← Real.exp_natCast_mul, price]
+  congr 1; field_simp; ring
+
+/-- **The risk of the estimate** for a known height B. -/
+theorem est_risk (h : Box M P f) (hB : 0 < B) (hM : M ≤ B) (hm : 0 < m) {T₀ : Tree}
+    (hT : T₀ ∈ Tree.upTo d) {e : ℝ} (hg : Good f T₀ 0 1 e) :
+    ∫ p, sqDist (est B m d p) f ∂(Measure.pi fun _ => P).prod (Measure.pi fun _ => P) ≤
+      3 * e + 86 * B / m * T₀.leaves := by
   have := h.prob
-  have : Nonempty {i // First n i} := Fintype.card_pos_iff.mp (by rw [card₁]; omega)
-  have : Nonempty {i // ¬ First n i} := Fintype.card_pos_iff.mp (by rw [card₂]; omega)
-  set c₁ : ℝ := (Fintype.card {i // First n i} : ℝ) with hc₁
-  set c₂ : ℝ := (Fintype.card {i // ¬ First n i} : ℝ) with hc₂
-  have hn' : (0:ℝ) < n := by exact_mod_cast (by omega : 0 < n)
-  have k₁ : (n:ℝ) / 3 ≤ c₁ := by
-    rw [div_le_iff₀ three_pos, hc₁, card₁]; exact_mod_cast (by omega : n ≤ n / 2 * 3)
-  have k₂ : (n:ℝ) / 3 ≤ c₂ := by
-    rw [div_le_iff₀ three_pos, hc₂, card₂]; exact_mod_cast (by omega : n ≤ (n - n / 2) * 3)
+  have : Nonempty (Fin m) := ⟨⟨0, hm⟩⟩
+  have hm' : (0:ℝ) < m := by exact_mod_cast hm
+  rw [integral_prod _ (loss_integrable (measurable_est B m d) (fun p => est_cand hB.le p) h.cand)]
+  obtain ⟨i1, j1⟩ := fit_risk (ι := Fin m) h T₀ le_rfl one_pos (by norm_num) hg
+  have hS : ∀ Y : Fin m → ℝ, ∫ Z, sqDist (est B m d (Y, Z)) f ∂(Measure.pi fun _ => P) ≤
+      3 * (∫ x in (0:ℝ)..(0+1), (pw (lineFit Y) T₀ 0 1 x - f x) ^ 2) +
+        (2 * price B m T₀.leaves + 32 * B / m * (1/2)) := fun Y => by
+    have h1 := select_risk (κ := Fin m) h (S := Tree.upTo d) (g := cand B Y) (B := fun _ => B)
+      (D := fun _ => B) (c := fun T => price B m T.leaves) (fun T => cand_cand hB.le Y T)
+      (i := T₀) (fun _ => ⟨hB, hM, le_rfl, le_rfl⟩) (s := fun Z => (pick B m d (Y, Z)).1)
+      fun Z => ⟨(pick B m d (Y, Z)).2, (exists_pick B m d).choose_spec.2 (Y, Z) ⟨T₀, hT⟩⟩
+    have e1 := fun T : Tree => exp_price hB hm T.leaves
+    simp only [Fintype.card_fin, e1, ← Finset.mul_sum] at h1
+    have h3 := Tree.sum_leaves_le (Real.exp_pos _).le exp_two_le d
+    have h2 := mul_le_mul_of_nonneg_left (h3.trans (by linarith [exp_two_le] : _ ≤ (1/2:ℝ)))
+      (by positivity : 0 ≤ 32 * B / m)
+    rw [add_assoc] at h1
+    exact h1.trans (add_le_add (mul_le_mul_of_nonneg_left (clip_error h hM Y T₀) three_pos.le)
+      (add_le_add_right h2 _))
+  refine (integral_mono_of_nonneg (ae_of_all _ fun _ => integral_nonneg fun _ => sqDist_nonneg _ _)
+    ((i1.const_mul 3).add (integrable_const _)) (ae_of_all _ hS)).trans ?_
+  have e1 := integral_add (i1.const_mul 3) (integrable_const (μ := Measure.pi fun _ : Fin m => P)
+    (2 * price B m T₀.leaves + 32 * B / m * (1/2)))
+  simp only [Pi.add_apply] at e1 ⊢
+  rw [e1, integral_const_mul]
   have hL : (1:ℝ) ≤ T₀.leaves := by exact_mod_cast T₀.leaves_pos
-  let R : ({i // First n i} → ℝ) × ({i // ¬ First n i} → ℝ) → ℝ := fun p =>
-    3 * (∫ x in (0:ℝ)..(0+1), (pw (lineFit p.1) T₀ 0 1 x - f x) ^ 2) + 64 * M / c₂ * T₀.leaves +
-      32 * M / c₂ * ∑ T ∈ Tree.upTo n, edev M f (cand M p.1 T) (cand M p.1 T₀) T.leaves p.2
-  have hR : ∀ X, sqDist (est M n X) f ≤ R (half₁ X, half₂ X) := fun X => by
-    have h1 := select_bound (κ := {i // ¬ First n i}) h hM (g := cand M (half₁ X))
-      (cand_cand hM.le _) (pick M n X).2 (half₂ X) ((exists_pick M n).choose_spec.2 X ⟨T₀, hT⟩)
-    have h2 := clip_error h (half₁ X) T₀
-    dsimp only at h1
-    rw [← hc₂] at h1
-    exact h1.trans (add_le_add_left (add_le_add_left
-      (mul_le_mul_of_nonneg_left h2 (by norm_num)) _) _)
-  obtain ⟨i1, j1⟩ := fit_risk (ι := {i // First n i}) h T₀ one_pos hg
-  have hE := fun T : Tree => edev_prod (ι := {i // First n i}) (κ := {i // ¬ First n i})
-    h hM T T₀ T.leaves
-  have i2 := integrable_finsetSum (Tree.upTo n) fun T _ => (hE T).1
-  have i3 := (i1.comp_fst (Measure.pi fun _ : {i // ¬ First n i} => densLaw f)).const_mul 3
-  have i4 := i3.add (integrable_const (64 * M / c₂ * T₀.leaves))
-  have hi : Integrable R ((Measure.pi fun _ => densLaw f).prod (Measure.pi fun _ => densLaw f)) :=
-    i4.add (i2.const_mul _)
-  have mp := measurePreserving_piEquivPiSubtypeProd (fun _ : Fin n => densLaw f) (First n)
-  have hs : ∑ T ∈ Tree.upTo n, Real.exp (-2) ^ T.leaves ≤ 1/2 := by
-    have h4 : Real.exp (-2) ≤ 1/4 := by
-      rw [Real.exp_neg, show (1:ℝ)/4 = 4⁻¹ by norm_num]
-      refine inv_anti₀ (by norm_num) ?_
-      have h5 := Real.add_one_le_exp 1
-      rw [show (2:ℝ) = 1 + 1 by norm_num, Real.exp_add]
-      nlinarith
-    exact (Tree.sum_leaves_le (Real.exp_pos _).le h4 n).trans (by linarith)
-  calc ∫ X, sqDist (est M n X) f ∂sampleLaw f n
-      ≤ ∫ X, R (half₁ X, half₂ X) ∂sampleLaw f n :=
-        integral_mono_of_nonneg (ae_of_all _ fun _ => sqDist_nonneg _ _)
-          (mp.integrable_comp_of_integrable hi) (ae_of_all _ hR)
-    _ = ∫ p, R p ∂(Measure.pi fun _ => densLaw f).prod (Measure.pi fun _ => densLaw f) :=
-        mp.integral_comp' (f :=
-          MeasurableEquiv.piEquivPiSubtypeProd (fun _ : Fin n => ℝ) (First n)) R
-    _ ≤ 3 * (e + 2 * M / c₁ * T₀.leaves) + 64 * M / c₂ * T₀.leaves + 32 * M / c₂ * (1/2) := by
-        have e1 := integral_add i4 (i2.const_mul (32 * M / c₂))
-        have e2 := integral_add i3 (integrable_const (64 * M / c₂ * T₀.leaves))
-        have e3 := integral_fun_fst (μ := Measure.pi fun _ : {i // First n i} => densLaw f)
-          (ν := Measure.pi fun _ : {i // ¬ First n i} => densLaw f)
-          fun Y => ∫ x in (0:ℝ)..(0+1), (pw (lineFit Y) T₀ 0 1 x - f x) ^ 2
-        simp only [probReal_univ, one_smul] at e3
-        simp only [Pi.add_apply] at e1
-        simp only [R]
-        rw [e1, e2, integral_const_mul (3:ℝ), integral_const_mul (32 * M / c₂),
-          integral_finsetSum _ fun T _ => (hE T).1, e3]
-        have h6 := (Finset.sum_le_sum fun T (_ : T ∈ Tree.upTo n) => (hE T).2).trans hs
-        have h7 := mul_le_mul_of_nonneg_left h6 (by positivity : 0 ≤ 32 * M / c₂)
-        simp only [integral_const, probReal_univ, smul_eq_mul, one_mul]
-        linarith
-    _ ≤ _ := by
-        have hn3 : 0 < (n:ℝ) / 3 := by positivity
-        have a1 : M / c₁ ≤ 3 * (M / n) := by
-          refine (div_le_div_of_nonneg_left hM.le hn3 k₁).trans_eq ?_
-          field_simp
-        have a2 : M / c₂ ≤ 3 * (M / n) := by
-          refine (div_le_div_of_nonneg_left hM.le hn3 k₂).trans_eq ?_
-          field_simp
-        have a0 : 0 < M / n := by positivity
-        have b1 := mul_le_mul_of_nonneg_right a1 (zero_le_one.trans hL)
-        have b2 := mul_le_mul_of_nonneg_right a2 (zero_le_one.trans hL)
-        have b3 := mul_le_mul_of_nonneg_left hL a0.le
-        have r1 : 2 * M / c₁ * T₀.leaves = 2 * (M / c₁ * T₀.leaves) := by ring
-        have r2 : 64 * M / c₂ * T₀.leaves = 64 * (M / c₂ * T₀.leaves) := by ring
-        have r3 : 32 * M / c₂ * (1/2) = 16 * (M / c₂) := by ring
-        have r4 : 300 * M / n * T₀.leaves = 300 * (M / n * T₀.leaves) := by ring
-        rw [r1, r2, r3, r4]
-        nlinarith
+  have a1 := mul_le_mul_of_nonneg_left hL (by positivity : 0 ≤ B / m)
+  have a2 := mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_right hM hm'.le)
+    (zero_le_one.trans hL)
+  simp only [Fintype.card_fin, price, integral_const, probReal_univ, one_smul] at j1 ⊢
+  have r1 : 2 * M / m * T₀.leaves = 2 * (M / m * T₀.leaves) := by ring
+  have r2 : 32 * B / m * T₀.leaves = 32 * (B / m * T₀.leaves) := by ring
+  have r3 : 86 * B / m * T₀.leaves = 86 * (B / m * T₀.leaves) := by ring
+  have r4 : 32 * B / m * (1/2) = 16 * (B / m) := by ring
+  rw [r1] at j1
+  rw [r2, r3, r4]
+  linarith
 
 end OracleCount.JumpRisk

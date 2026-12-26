@@ -2,12 +2,11 @@ module
 
 public import JumpRisk.Line.Move
 
-/-! # Partitions of an interval with a bound for the risk
+/-! # Partitions of an interval of the line
 
-`Fits P f z e c`: there are partitions of [z,e], which may depend on the sample, with an integrable
-loss and n times its mean at most c. Such partitions can be joined, and they can be moved from
-[0,1] to the line. If they exist for larger and larger intervals with the same bound c, then c is a
-bound for the oracle risk. The far tails need no estimate for this. -/
+Partitions with a bound for the risk can be moved from [0,1] to the line. If they exist for larger
+and larger intervals with the same bound c, then c is a bound for the oracle risk. The far tails
+need no estimate for this. -/
 
 open MeasureTheory Set Filter
 open scoped Topology ENNReal
@@ -18,32 +17,8 @@ open LineRisk HalfRisk SharpRisk
 
 variable {f v : ℝ → ℝ} {M V o W α β l r z s e c d : ℝ} {n : ℕ}
 
-/-- Partitions of [z,e] with scaled risk at most c. -/
-def Fits (P : Measure (Fin n → ℝ)) (f : ℝ → ℝ) (z e c : ℝ) : Prop :=
-  ∃ C : (Fin n → ℝ) → Bins, (∀ᵐ X ∂P, Patch (fun _ => True) z e (C X)) ∧
-    Integrable (fun X => lossOf f X (C X)) P ∧ n * ∫ X, lossOf f X (C X) ∂P ≤ c
-
-theorem Fits.mono {P : Measure (Fin n → ℝ)} (h : Fits P f z e c) (hcd : c ≤ d) :
-    Fits P f z e d := by
-  obtain ⟨C, h1, h2, h3⟩ := h
-  exact ⟨C, h1, h2, h3.trans hcd⟩
-
-theorem fits_empty (P : Measure (Fin n → ℝ)) (f : ℝ → ℝ) (z : ℝ) : Fits P f z z 0 :=
-  ⟨fun _ => ∅, ae_of_all _ fun _ => patch_empty z, by simp [lossOf], by simp [lossOf]⟩
-
-theorem Fits.join {P : Measure (Fin n → ℝ)} (h : Fits P f z s c) (h' : Fits P f s e d)
-    (hzs : z ≤ s) (hse : s ≤ e) : Fits P f z e (c+d) := by
-  obtain ⟨C, h1, h2, h3⟩ := h
-  obtain ⟨D, g1, g2, g3⟩ := h'
-  have he : (fun X => lossOf f X (C X ∪ D X)) =ᵐ[P]
-      (fun X => lossOf f X (C X)) + fun X => lossOf f X (D X) := by
-    filter_upwards [h1, g1] with X a b using a.lossOf_append b f X
-  refine ⟨fun X => C X ∪ D X, ?_, (h2.add g2).congr he.symm, ?_⟩
-  · filter_upwards [h1, g1] with X a b using a.append b hzs hse
-  · rw [integral_congr_ae he, integral_add' h2 g2]; linarith
-
 /-- **From [0,1] to the line.** -/
-theorem Fits.to_line (w : Win f o W α β) (h : LineV f M v V) (hl : α ≤ l) (hr : r ≤ β)
+theorem fits_to_line (w : Win f o W α β) (h : LineV f M v V) (hl : α ≤ l) (hr : r ≤ β)
     (hF : Fits (iidLaw (densLaw (emb f o W α β)) n) (emb f o W α β) l r c) :
     Fits (sampleLaw n (tailLaw f)) f (o+W*l) (o+W*r) (c/W) := by
   obtain ⟨C, h1, h2, h3⟩ := hF

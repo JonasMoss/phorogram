@@ -1,7 +1,7 @@
 module
 
 public import JumpRisk.Line.Upper
-public import JumpRisk.Line.LowerLimit
+public import JumpRisk.Line.Lower
 public import HalfRisk.Measurable
 
 /-! # The oracle risk on the line and on the half-line
@@ -25,11 +25,6 @@ variable {f v : ℝ → ℝ} {M V : ℝ} {n : ℕ}
 
 namespace OnLine
 
-theorem oracle_eq_knot (f : ℝ → ℝ) (X : Fin n → ℝ) : lineOracle f X = lineKnotLoss f X univ := by
-  refine le_antisymm (lineKnotLoss_univ f X) ?_
-  have : Nonempty {C : Bins // LineFit X C} := (exists_lineFit X).elim fun B hB => ⟨⟨B, hB⟩⟩
-  exact le_ciInf fun C => lineKnotLoss_le f C.2 fun _ _ => ⟨mem_univ _, mem_univ _⟩
-
 theorem line_integrable (h : LineV f M v V) (n : ℕ) :
     Integrable (lineOracle f (n := n)) (sampleLaw n (tailLaw f)) := by
   have := h.density.prob
@@ -39,23 +34,11 @@ theorem line_integrable (h : LineV f M v V) (n : ℕ) :
   rw [Real.norm_of_nonneg (lineOracle_nonneg f X)]
   exact lineOracle_le_sq h.int h.sq h.nonneg X
 
-/-- The upper bound for n times the risk, in the scale of the theorem. -/
-theorem scaled_le {a c : ℝ} (hn : 0 < n) (h : n * a ≤ (n:ℝ)^(1/3:ℝ)*c) :
-    (n:ℝ)^(2/3:ℝ) * a ≤ c := by
-  have hn' : (0:ℝ) < n := by exact_mod_cast hn
-  rw [scaled_eq hn, div_le_iff₀ (by positivity)]
-  linarith
-
 theorem sample_nonneg (h : LineV (HalfRisk.cut f) M v V) (n : ℕ) :
     ∀ᵐ X ∂sampleLaw n (tailLaw (HalfRisk.cut f)), ∀ i, 0 ≤ X i := by
   have := h.density.prob
-  have h1 : ∀ᵐ x ∂tailLaw (HalfRisk.cut f), 0 ≤ x := by
-    rw [tailLaw, ae_withDensity_iff h.meas.ennreal_ofReal]
-    refine ae_of_all _ fun x h2 => ?_
-    by_contra h3
-    exact h2 (by rw [cut_neg (not_le.mp h3), ENNReal.ofReal_zero])
-  exact ae_all_iff.mpr fun i => (measurePreserving_eval
-    (fun _ : Fin n => tailLaw (HalfRisk.cut f)) i).quasiMeasurePreserving.ae h1
+  rw [← halfLaw_eq] at this ⊢
+  exact half_nonneg this n
 
 theorem half_aesm (h : LineV (HalfRisk.cut f) M v V) (n : ℕ) :
     AEStronglyMeasurable (halfOracle f (n := n)) (sampleLaw n (tailLaw (HalfRisk.cut f))) := by

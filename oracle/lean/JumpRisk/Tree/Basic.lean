@@ -85,4 +85,11 @@ theorem Good.mono {f : ℝ → ℝ} : ∀ {T : Tree} {a w e e' : ℝ}, Good f T 
   | .leaf, _, _, _, _, ⟨c, s, h⟩, he => ⟨c, s, h.trans he⟩
   | .node _ _, _, _, _, _, ⟨e₁, e₂, h, h1, h2⟩, he => ⟨e₁, e₂, h.trans he, h1, h2⟩
 
+theorem Good.nonneg {f : ℝ → ℝ} : ∀ {T : Tree} {a w e : ℝ}, Good f T a w e → 0 ≤ w → 0 ≤ e
+  | .leaf, _, _, _, ⟨_, _, h⟩, hw => le_trans (intervalIntegral.integral_nonneg
+      (le_add_of_nonneg_right hw) fun _ _ => sq_nonneg _) h
+  | .node _ _, _, _, _, ⟨_, _, h, h1, h2⟩, hw =>
+      have hw' := div_nonneg hw two_pos.le
+      (add_nonneg (h1.nonneg hw') (h2.nonneg hw')).trans h
+
 end OracleCount.JumpRisk

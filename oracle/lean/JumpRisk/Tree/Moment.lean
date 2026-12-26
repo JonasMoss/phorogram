@@ -34,6 +34,18 @@ theorem integrable_bdd {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsFi
     {F : Ω → ℝ} (hF : Measurable F) (h : ∀ x, |F x| ≤ B) : Integrable F μ :=
   .of_bound hF.aestronglyMeasurable B (ae_of_all _ h)
 
+/-- The mean of a sample mean. -/
+theorem emp_mean [Nonempty ι] (hφ : Measurable φ) (h : ∀ x, |φ x| ≤ B) :
+    ∫ Y : ι → ℝ, emp Y φ ∂Measure.pi (fun _ => P) = ∫ x, φ x ∂P := by
+  have hc : (Fintype.card ι : ℝ) ≠ 0 := by exact_mod_cast Fintype.card_ne_zero
+  have hm : ∀ i : ι, ∫ Y : ι → ℝ, φ (Y i) ∂(Measure.pi fun _ => P) = ∫ x, φ x ∂P := fun i =>
+    integral_comp_eval (μ := fun _ : ι => P) hφ.aestronglyMeasurable
+  simp only [emp]
+  rw [integral_div, integral_finsetSum _ fun i _ => (integrable_bdd
+    (F := fun Y : ι → ℝ => φ (Y i)) (hφ.comp (measurable_pi_apply i)) fun Y => h (Y i))]
+  simp only [hm, Finset.sum_const, Finset.card_univ, nsmul_eq_mul]
+  field_simp
+
 /-- **The variance of a sample mean.** -/
 theorem emp_var [Nonempty ι] (hφ : Measurable φ) (h : ∀ x, |φ x| ≤ B) :
     ∫ Y : ι → ℝ, (emp Y φ - ∫ x, φ x ∂P) ^ 2 ∂Measure.pi (fun _ => P) ≤

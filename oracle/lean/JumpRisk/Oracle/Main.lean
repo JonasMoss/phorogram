@@ -23,11 +23,6 @@ theorem ext_near {x : ℝ} (hx : x ∈ Ioo (0:ℝ) 1) : ext f =ᶠ[𝓝 x] f := 
   filter_upwards [Ioo_mem_nhds hx.1 hx.2] with y hy
   exact ext_eq (Ioo_subset_Icc_self hy)
 
-theorem ae_Ioo : ∀ᵐ x ∂unitVol, x ∈ Ioo (0:ℝ) 1 := by
-  filter_upwards [ae_restrict_mem measurableSet_Ioc,
-    ae_restrict_of_ae (Measure.ae_ne volume (1:ℝ))] with x hx h1
-  exact ⟨hx.1, hx.2.lt_of_ne h1⟩
-
 /-- A density of bounded variation, extended to the line. -/
 theorem BVDensity.vdens (h : BVDensity f) : ∃ (M : ℝ) (v : ℝ → ℝ), VDens (ext f) M v := by
   obtain ⟨M, -, hM⟩ := h.bounded

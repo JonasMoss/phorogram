@@ -167,18 +167,15 @@ theorem emb_vdens : VDens (emb f o W α β) (embBound f M o W α β) (embVar f v
     sub_nonneg.mp ((abs_nonneg _).trans (w.embVar_bound h hxy))
   have h1 : MonotoneOn (embVar f v M o W α β) (uIcc 0 1) := hv.monotoneOn _
   have h2 : BoundedVariationOn (emb f o W α β) (uIcc 0 1) := by
-    refine ne_top_of_le_ne_top (h1.boundedVariationOn (C := |embVar f v M o W α β 0| +
-      |embVar f v M o W α β 1|) fun x hx => ?_) (iSup_mono fun p => Finset.sum_le_sum fun i _ => ?_)
-    · rw [uIcc_of_le zero_le_one] at hx
-      have a1 := hv hx.1
-      have a2 := hv hx.2
-      rw [abs_le]
-      constructor <;> linarith [neg_abs_le (embVar f v M o W α β 0), abs_nonneg
-        (embVar f v M o W α β 1), le_abs_self (embVar f v M o W α β 1),
-        abs_nonneg (embVar f v M o W α β 0)]
-    · rw [edist_dist, edist_dist]
-      have := w.embVar_bound h (p.2.2.1 (Nat.le_succ i))
-      exact ENNReal.ofReal_le_ofReal (this.trans (le_abs_self _))
+    refine bv_of_var (h1.boundedVariationOn (C := |embVar f v M o W α β 0| +
+      |embVar f v M o W α β 1|) fun x hx => ?_) fun x _ y _ => w.embVar_bound h
+    rw [uIcc_of_le zero_le_one] at hx
+    have a1 := hv hx.1
+    have a2 := hv hx.2
+    rw [abs_le]
+    constructor <;> linarith [neg_abs_le (embVar f v M o W α β 0), abs_nonneg
+      (embVar f v M o W α β 1), le_abs_self (embVar f v M o W α β 1),
+      abs_nonneg (embVar f v M o W α β 0)]
   refine ⟨w.emb_bdens h, ?_, h2.intervalIntegrable_deriv.1, hv.monotoneOn _,
     fun x _ y _ hxy => w.embVar_bound h hxy⟩
   filter_upwards [ae_Ioo, ae_restrict_of_ae h2.ae_differentiableAt_of_mem_uIcc] with x hx hd

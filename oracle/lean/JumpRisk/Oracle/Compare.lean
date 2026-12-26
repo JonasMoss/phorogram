@@ -114,7 +114,7 @@ def goodErr (T : ℕ) (R θ ε η : ℝ) : ℝ :=
 /-- **Comparison on a block close to a line**, for every partition B. -/
 theorem good_compare (h : BDens f M) (hθ : 0 ≤ θ) (hL : NearLine f N J R θ) (hn : 0 < n)
     (hX : ∀ i, 0 ≤ X i) {B : Bins} (hB : FreePartition B) (hT : 5 ≤ T) (hk : 0 < k) (hJ : J < N)
-    (hN2 : 2 ≤ N) (hN : 3*(M+θ) < N) (hb : BlockBounds f X N T k J ω ρ)
+    (hN2 : 2 ≤ N) (hN : 3*(M+θ/N) < N) (hb : BlockBounds f X N T k J ω ρ)
     (hε : 0 < ε) (hε1 : ε ≤ 1/3) (hη0 : 0 < η) (hη : η ≤ 1) (hkη : 1 ≤ ε*η*k) :
     blockOpt f X N (T*k) J ≤ (1+ε)^2*(1+3*ε) *
         (n * ∫ x in (J:ℝ)/N..((J:ℝ)+1)/N, (histogram X B x - f x)^2) +
@@ -133,8 +133,9 @@ theorem good_compare (h : BDens f M) (hθ : 0 ≤ θ) (hL : NearLine f N J R θ)
   have hw : ((J:ℝ)+1)/N - (J:ℝ)/N = 1/N := by ring
   have hze : (J:ℝ)/N ≤ ((J:ℝ)+1)/N := by linarith [(by positivity : (0:ℝ) ≤ 1/N)]
   have hθN : θ/N ≤ θ := div_le_self hθ hN1
-  obtain ⟨φ, g, hφ, hval, hen⟩ := line_dens (b := b) (a := a) (B := M+θ) hJ hN2 hN
-    (fun y hy => by linarith [(abs_le.mp (hab y hy)).1, h.le y]) (add_nonneg h.M_nonneg hθ)
+  obtain ⟨φ, g, hφ, hval, hen⟩ := line_dens (b := b) (a := a) (B := M+θ/N) hJ hN2 hN
+    (fun y hy => by linarith [(abs_le.mp (hab y hy)).1, h.le y])
+    (add_nonneg h.M_nonneg (by positivity))
   have hnear : ∀ y ∈ Icc ((J:ℝ)/N) (((J:ℝ)+1)/N), |f y - φ y| ≤ θ/N := fun y hy => by
     have h1 := pos_sub (f y) (b + a*y)
     rw [max_eq_right (h.nonneg y), ← hval y hy] at h1

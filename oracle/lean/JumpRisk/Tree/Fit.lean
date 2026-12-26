@@ -12,7 +12,7 @@ open MeasureTheory Set
 noncomputable section
 @[expose] public section
 namespace OracleCount.JumpRisk
-variable {M : ℝ} {f : ℝ → ℝ} {φ : ℝ → ℝ → ℝ → ℝ}
+variable {M : ℝ} {P : Measure ℝ} {f : ℝ → ℝ} {φ : ℝ → ℝ → ℝ → ℝ}
 
 theorem pw_left (l r : Tree) (a w : ℝ) (hw : 0 ≤ w) :
     EqOn (fun x => (pw φ l a (w/2) x - f x) ^ 2) (fun x => (pw φ (.node l r) a w x - f x) ^ 2)
@@ -51,7 +51,7 @@ theorem pw_error (h : ∀ a w, IntervalIntegrable (fun x => (φ a w x - f x) ^ 2
 
 variable {ι : Type*} [Fintype ι]
 
-theorem Box.line_integrable (h : Box M f) (Y : ι → ℝ) (a w : ℝ) :
+theorem Box.line_integrable (h : Box M P f) (Y : ι → ℝ) (a w : ℝ) :
     IntervalIntegrable (fun x => (lineFit Y a w x - f x) ^ 2) volume a (a+w) := by
   have e : (fun x => (lineFit Y a w x - f x) ^ 2) = fun x =>
       lineFit Y a w x ^ 2 - 2 * (f x * lineFit Y a w x) + f x ^ 2 := by ext x; ring
@@ -63,15 +63,17 @@ theorem Box.line_integrable (h : Box M f) (Y : ι → ℝ) (a w : ℝ) :
 variable [Nonempty ι]
 
 /-- **The mean error of least squares lines on a tree.** -/
-theorem fit_risk (h : Box M f) : ∀ (T : Tree) {a w e : ℝ}, 0 < w → Good f T a w e →
+theorem fit_risk (h : Box M P f) : ∀ (T : Tree) {a w e : ℝ}, 0 ≤ a → 0 < w → a + w ≤ 1 →
+    Good f T a w e →
     Integrable (fun Y : ι → ℝ => ∫ x in a..(a+w), (pw (lineFit Y) T a w x - f x) ^ 2)
-      (Measure.pi fun _ => densLaw f) ∧
+      (Measure.pi fun _ => P) ∧
     ∫ Y : ι → ℝ, (∫ x in a..(a+w), (pw (lineFit Y) T a w x - f x) ^ 2)
-      ∂Measure.pi (fun _ => densLaw f) ≤ e + 2 * M / Fintype.card ι * T.leaves
-  | .leaf, a, w, e, hw, ⟨c, s, he⟩ => by simpa [pw, Tree.leaves] using line_risk (ι := ι) h hw he
-  | .node l r, a, w, e, hw, ⟨e₁, e₂, he, h1, h2⟩ => by
-      obtain ⟨i1, j1⟩ := fit_risk h l (half_pos hw) h1
-      obtain ⟨i2, j2⟩ := fit_risk h r (half_pos hw) h2
+      ∂Measure.pi (fun _ => P) ≤ e + 2 * M / Fintype.card ι * T.leaves
+  | .leaf, a, w, e, ha, hw, h1, ⟨c, s, he⟩ => by
+      simpa [pw, Tree.leaves] using line_risk (ι := ι) h ha hw h1 he
+  | .node l r, a, w, e, ha, hw, hb, ⟨e₁, e₂, he, h1, h2⟩ => by
+      obtain ⟨i1, j1⟩ := fit_risk h l ha (half_pos hw) (by linarith) h1
+      obtain ⟨i2, j2⟩ := fit_risk h r (by linarith) (half_pos hw) (by linarith) h2
       simp only [pw_error (h.line_integrable _) l r a w hw.le]
       refine ⟨i1.add i2, ?_⟩
       rw [integral_add i1 i2, Tree.leaves, Nat.cast_add]

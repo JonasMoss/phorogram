@@ -1,6 +1,6 @@
 module
 
-public import JumpRisk.Line.Middle
+public import JumpRisk.Line.Tail
 
 /-! # The upper bound on the line and on the half-line
 
@@ -129,7 +129,8 @@ theorem window_right (w : Win f o W α β) (hε : 0 < ε)
       refine Nat.le_floor ?_
       linarith [Nat.ceil_lt_add_one hα0]
     gcongr
-  have h4 := (h1.to_line w h a1 b1).mono (d := (n:ℝ)^(1/3:ℝ)*(sharpC * (∫ x, rate f x) + ε)) (by
+  have h4 := (fits_to_line w h a1 b1 h1).mono
+      (d := (n:ℝ)^(1/3:ℝ)*(sharpC * (∫ x, rate f x) + ε)) (by
     rw [rate_emb h hW le_rfl w.hαβ.le le_rfl, div_le_iff₀ hW]
     have h5 := interval_le_integral h.rate_int h.rate_nn
       (by gcongr; exact w.hαβ.le : o+W*α ≤ o+W*β)
