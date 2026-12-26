@@ -178,6 +178,8 @@ lengths equal to $l_0$ among the shorts.
 
 ### 2. Approximation of the score
 
+The [Lean comparison](../PENALISED-SCORE-LEAN.md) proves the Taylor and penalty estimates and a deterministic integration-by-parts bound. Uniform stochastic control of the centred term remains open.
+
 Let $B=nD_\alpha(f,\bar f)/T$. With the same common baseline as
 in [Power penalties, §2](power-penalties.md), the penalised cost
 divided by $T$ at a bounded ratio $\rho=\lambda_n/\Lambda$ is

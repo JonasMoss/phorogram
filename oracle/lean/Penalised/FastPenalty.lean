@@ -41,7 +41,7 @@ theorem penalty_zero_ae (hf : Dens f g) (hn : 0 < n) :
   filter_upwards [hf.reg n] with X hX D hd
   rw [penalty_zero hd,sampleMass_unit X hn hX.mem]
 
-private theorem relative_sq (hf : Dens f g) (hn : 2 ≤ n) (ha : 0 < a) (hs : Slopes f a A)
+theorem relative_sq (hf : Dens f g) (hn : 2 ≤ n) (ha : 0 < a) (hs : Slopes f a A)
     (X : Fin n → ℝ) {l r : ℝ} (hl : 0 ≤ l) (hr : r ≤ 1) (hlr : l < r) :
     (sampleMass X l r/(prim f r-prim f l)-1)^2 * mean (densLaw f) n (Ico l r) =
       score (densLaw f) (Ico l r) X ^ 2 := by
@@ -116,7 +116,7 @@ theorem Dense.relative (h : Dense w) (hf : Dens f g) (hs : Slopes f a A)
     refine (mul_le_mul_of_nonneg_right h1 (by positivity)).trans_eq ?_
     field_simp
 
-private theorem power_modulus (γ : ℝ) :
+theorem power_modulus (γ : ℝ) :
     ∃ K : ℝ, 0 ≤ K ∧ ∀ t : ℝ, |t-1| ≤ 1/2 → |t^γ-1| ≤ K*|t-1| := by
   have hc : ContDiffOn ℝ 1 (fun t : ℝ => t^γ) (Icc (1/2:ℝ) (3/2)) := by
     intro t ht
