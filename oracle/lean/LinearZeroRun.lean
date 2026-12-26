@@ -77,3 +77,13 @@ private def pinned : Adaptive.Solver 1 :=
 #guard LossBits.checkInt pinned 0 (fun _ => 2^55) == some [1]
 #guard LossBits.checkInt pinned 0 (fun _ => 0) == none
 #guard !LossBits.compareProbe 4 1 ⟨0,1⟩ ⟨0,1⟩ ⟨0,1⟩
+
+/-! Run the generator, checked path solver and an adaptive round. -/
+
+private def generated := GridPath.solver (GridPath.generate (n := 2) (by decide))
+
+#guard (generated 12 tie).1 == (-23/20 : ℚ)
+#guard (generated 36 ![7/12,1/5]).1 == (-23/20 : ℚ)
+#guard (generated 12 ![1/4,3/4]).2 == [1,1]
+#guard GridPath.round (n := 1) (by decide) 0 (fun _ => 2^55) == some [1]
+#guard GridPath.round (n := 1) (by decide) 0 (fun _ => 0) == none

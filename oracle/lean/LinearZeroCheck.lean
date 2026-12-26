@@ -165,3 +165,11 @@ example :
 #print axioms GridPath.path_word
 #print axioms GridPath.price_bound
 #print axioms GridPath.expected_path
+
+/-! Three starting cases and the remaining coverage hypothesis. -/
+
+#print axioms GridPath.edgeList_mem
+#print axioms GridPath.sparse
+#print axioms GridPath.free_bits
+#print axioms GridPath.charge_bound
+#print axioms GridPath.expected_oracle
