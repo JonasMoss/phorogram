@@ -7,7 +7,10 @@ for returns under selection, and a bound on the price of selecting the
 bridges. The count constant remains open. The outstanding condition
 below involves only ordinary Brownian bridges with independent Poisson
 marks given their local times. It concerns concentration, with no
-prescribed value or convergence of the centers.
+prescribed value or convergence of the centers. Section 7 reduces the
+required probability decay from exponent eleven to any exponent
+strictly above one and needs only an average over durations. Its
+last formulation does not involve unknown centers.
 
 Use ST's units, measures $\mu_u,\nu_z$, order of limits and tie rule.
 Write $J=\ell/\sqrt w$ or $M/h$ and use microscopic durations $x=l/w$
@@ -421,3 +424,259 @@ does so for a growing cutoff by using only
 single splits. It does not establish (1) at bounded durations.
 No finite mean for the optimized cost per unit local time, or
 exchange of long and microscopic limits for costs, is used here.
+
+## 7. Amplifying a weaker bound by translating marks
+
+The exponent in (1) can be reduced substantially. Here we use the
+height translation from [micro locality](micro-locality.md) §2 in
+a different way. Integrate over many prescribed endpoint heights
+simultaneously. After translating the remaining Poisson marks
+the pinned interior optimizations are fixed, and the merge tests
+at the prescribed endpoints have an explicit volume. We also use
+the multiplicity of possible choices of the endpoints.
+
+**Improved criterion.** It suffices for the conclusions of §1 that
+for some $p>1$, bounded $a_S$, and a sequence $S\to\infty$,
+for each $\epsilon>0$ eventually
+$$
+\int_0^S\Pr\left(|F_t(f)-a_S L_t|>\epsilon\sqrt S\right)
+            \frac{3\sqrt t\,dt}{2 S^{3/2}}\le S^{-p}.
+                                                               \tag{9}
+$$
+In particular no center at a different scale is needed in this
+hypothesis. This is still a sufficient condition, unproved at
+fixed microscopic cutoffs.
+
+We first make one adjustment to §6. It suffices in (1) to use
+a threshold $\epsilon(\sqrt R+L_s)$ instead of $\epsilon\sqrt R$.
+Indeed by (7) the discrepancy from $b_R F_s(g_B)$ then has, except
+on probability at most $2R^{-11}$, the upper bound
+$C\epsilon(\sqrt R+F_s(g_B))$, with an absolute $C$ for large
+enough $R$. Use the continuous cutoff on the ratio with this
+positive denominator. For the selected unflagged groups, the
+extra term sums in expectation to $O(\epsilon J)$ in the long
+limit because $\int g_B\,d\lambda\le C$ uniformly by ST (1).
+The rest is unchanged.
+
+Take $R=S^{1+\alpha}$, $d=S^\delta$, $D=d^2$. Choose
+$0<\delta<1/16$ and $0<\alpha<\delta/20$ with
+$q_*=1+3\alpha/2+5\delta/2<p$. Fix a positive integer $n$ so
+large that $(n+1)q_*-np<-12(1+\alpha)$. Work on one ordinary
+marked bridge of duration $s\in[R^{1/4},2R]$ with local time $L_s$.
+All probability bounds below are uniform in this interval. We prove the adjusted
+(1) with $a_R$ there set equal to $a_S$ here.
+
+### 7.1. Simultaneous estimates for subpaths
+
+For any interval $I$ between selected vertices, including the two
+pinned endpoints, denote by $L(I)$ its local time and by $F_I$ the
+sum over its edges. Define $Z_b(I)$ by the excursion sum as in §5
+on that interval. With failure probability smaller than every
+inverse power of $S$, simultaneously on all these intervals,
+$$
+\begin{split}
+Z_1(I)&\le C L(I)+o(\sqrt S),\\
+Z_D(I)&\le C L(I)+o(\sqrt S),\\
+|F_I(g_d)-2cL(I)|&\le o(\sqrt S).
+\end{split}                                                   \tag{10}
+$$
+The little-oh terms here and below can be deterministic and uniform.
+Also $Z_S([0,s])\le C(L_s+\sqrt R)$ with this failure bound.
+
+Here are details of the estimates. For an ordinary pinned bridge of
+duration $t\le 2R$, $b\in\{1,D,S\}$, on each half the full sum of
+$g_b$ up to local time $v$ is a subordinator with exponential
+moment at $1/\sqrt b$ at most $\exp(Cv/\sqrt b)$ under Brownian
+motion, since $g_b\le\sqrt b$ and $\int g_b\,d\rho=2c$.
+The exponential martingale therefore bounds the probability of
+ever exceeding $Cv+q\sqrt b$ by $e^{-q}$. Use §5's half-bridge
+density bound and $q=\log^2 S$. This gives the first two
+estimates and the assertion for $b=S$ on the whole bridge, since
+$\sqrt S\log^2 S=o(\sqrt R)$. For $t\ge d^2$ the proof of (7) with
+$B=d$ gives error at most $\sqrt{2R}d^{-1/20}=o(\sqrt S)$ outside
+stretched exponentially small probability. That proof only requires
+$t\ge d^2$ and a polynomial upper bound on $t$ in terms of $d$,
+the latter for the endpoint pair count in (8). For $t<d^2$ use
+$F_I(g_d)\le d^{3/2}$ deterministically and $L(I)\le d\log^2 S$
+outside superpolynomially small probability by the Gaussian tail
+on each half.
+
+To pass to all subpaths, apply the Poisson insertion formula to
+one or two interior vertices in the deterministic height box
+$|y|\le s^2$, also allowing the fixed ends. Under integration
+against ordered zero local times, the portions of the Brownian
+bridge separated by prescribed times are ordinary independent
+zero-to-zero bridges. Precisely, for $k$ ordered times the
+disintegrating density is (6) without its height factors, with
+independent bridges between the times. This follows by the
+occupation-density approximation first for continuous bounded
+functionals of the times and the path. The products of
+heat kernels at zero dominate the densities, and the local time
+approximations have bounded moments of every fixed order by the
+same heat kernel integrals. Equality of finite measures extends
+to bounded measurable functionals. Each portion gets its own
+independent Poisson marks, and chord subtraction preserves their
+conditional law. The total mass in this calculation is at most
+$C_k s^{k/2}(2s^2)^k$ for $k$ inserted vertices, by the bridge
+local time moments. Whenever both vertices are selected the
+restriction is optimal, so the preceding single-interval bounds
+with this polynomial loss give (10).
+
+### 7.2. Consecutive level crossings
+
+Index the selected vertices by their local times in $[0,L_s]$.
+These are distinct almost surely since the marks use diffuse
+local time. By the third estimate in (10) applied to single
+edges, every successive local time gap is $o(\sqrt S)$, using
+$g_d\le\sqrt d$. Call an interior vertex eligible if both
+incident durations are at most $D$.
+
+Every local time interval of length $b_0=\xi\sqrt S$, for any
+fixed $\xi>0$, contains at least $c_0 b_0/\sqrt d$ eligible
+vertices for large $S$. Indeed the subpath from its first to
+its last vertex has local time $b_0-o(\sqrt S)$. Its edge count
+is at least a constant times $b_0/\sqrt d$ by (10), whereas
+at most $C b_0/\sqrt D$ edges exceed $D$, by subadditivity
+$F_I(g_D)\le Z_D(I)$. Remove both subpath ends and the endpoints
+of each such long edge. Also the absolute $f$-reward assigned
+to any local time interval of length at most $b_0$, assigning
+each edge to its left end, is bounded by
+$C_f' b_0+o(\sqrt S)+O_f(1)$ by (10) for $Z_1$ and at most one
+edge leaving the interval. These bounds hold for any fixed
+positive $\xi$, with the constants independent of $\xi$.
+
+Suppose that
+$$
+|F_s(f)-a_S L_s|>\epsilon(\sqrt R+L_s).                        \tag{11}
+$$
+Take the sign for which the discrepancy is positive, and form
+the signed cumulative discrepancy up to local time $r$, using the
+rewards of edges whose left local times are strictly below $r$
+and subtracting $a_S r$ before taking the sign. This function
+starts at zero, ends above $\epsilon(\sqrt R+L_s)$, and is affine
+between finitely many jumps of size at most $C_f$. Take the
+successive first crossings of the positive levels $j b_0$,
+$b_0=\xi\sqrt S$, for
+$1\le j\le N=\lfloor\epsilon(\sqrt R+L_s)/b_0\rfloor$,
+writing $r_j$ for their local times. At a jump take its location,
+so the discrepancy there differs from the level by at most
+$C_f$. Choose $\eta>0$ sufficiently small depending only on $f$
+and the bound on $|a_S|$. By the interval estimate above, every
+change over length at most $\eta b_0$ has magnitude at most
+$b_0/8$ for large $S$. Thus consecutive crossings are more than
+$\eta b_0$ apart.
+
+Call index $j\le N-2$ good if the clock span from $r_j$ to
+$r_{j+2}$ is at most $S$, using the inverse local time at the
+crossings, consistently choosing the right end on a plateau.
+There are at most $2 Z_S([0,s])/\sqrt S$ bad indices. Indeed
+the spans for either parity are disjoint apart from ends, with
+endpoints at zeros, so each long span costs at least $\sqrt S$
+in the excursion sum. Choose $\xi$ sufficiently small in terms
+of $\epsilon,n$ and (10). There are then fewer than $N/(2n)$
+bad indices, hence $n$ consecutive good indices for large $S$,
+since $N\to\infty$ uniformly.
+
+For a run $j,\ldots,j+n-1$ of such indices, choose one eligible
+vertex in each open strip $(r_i,r_i+\eta b_0)$,
+$i=j,\ldots,j+n$. These choices are disjoint and ordered.
+The discrepancy changes by at most $b_0/8$ on moving each
+endpoint. Thus each subpath $I$ between consecutive choices
+satisfies
+$$
+|F_I(f)-a_S L(I)|> b_0/2,\qquad
+ 0< |I|\le S .                                        \tag{12}
+$$
+The upper duration bound uses the expanded clock spans in the
+definition of good indices. Using strict left endpoint times
+in the cumulative function counts exactly the edges from one chosen vertex up to
+the next. By the eligible count bound each strip supplies at least
+$c_{\epsilon,n}\sqrt{S/d}$ choices. This gives at least
+$(c_{\epsilon,n}\sqrt{S/d})^{n+1}$ tuples of $n+1$ eligible selected
+vertices whose consecutive subpaths all satisfy (12). Sharing the
+vertices between subpaths avoids counting both ends separately
+at every interior join.
+
+### 7.3. Height volume and conclusion
+
+Bound the expected number of these tuples by inserting $k=n+1$
+vertices at times $t_1<\cdots<t_k$ with heights $y_i$. Put
+$t_0=0$, $t_{k+1}=s$, $y_0=y_{k+1}=0$. Use the disintegration
+in §7.1. For each vector of heights translate all other marks
+by subtracting the piecewise affine interpolant through these
+vertices and the fixed ends. Conditional on the Brownian paths
+the translated marks have the same law for every vector, so by
+Tonelli we may integrate the heights with the translated marks
+held fixed. The pinned optima in the $k+1$ portions are now fixed,
+including their counts, durations, and slopes relative to their
+chords. When all prescribed vertices are selected these must
+be the restrictions, by optimality and uniqueness.
+
+Write $l_i=t_i-t_{i-1}$ and $v_i=(y_i-y_{i-1})/l_i$.
+At each inserted vertex the merge test and eligibility force
+$v_{i+1}-v_i$ into an interval of length at most $2D$, translated
+by the now fixed relative slopes on its two sides. The linear map
+from the $k$ heights to these $k$ differences has absolute
+determinant $s/\prod_{i=1}^{k+1}l_i$ by the tridiagonal determinant
+recursion (the leading minor of order $j$ has absolute determinant
+$(l_1+\cdots+l_{j+1})/\prod_{i=1}^{j+1}l_i$). Thus the allowed
+height volume is at most $(2Ds)^k$. This estimate uses all the
+merge tests at once, with no dependence on where the intervals
+are centered.
+
+The tests (12) on the $n$ consecutive interior portions are
+unchanged by these height translations and independent under the
+disintegration at fixed times. Write $P(l)$ for the probability
+of (12) on a pinned bridge of duration $l$, including $P(l)=0$
+for $l>S$. Retain the exact factor $\prod l_i/s$ from the
+height determinant. Against (6), the resulting upper bound for
+the expected number of tuples is
+$$
+\frac{C_n D^{n+1}}{\sqrt s}
+\int_{\sum l_i=s}\!
+   \sqrt{l_1 l_{n+2}}\prod_{i=2}^{n+1}\big(\sqrt{l_i}P(l_i)\big)
+     \,dl_1\cdots dl_{n+1},
+$$
+where the last length is determined and all are positive.
+At fixed interior lengths, integrating the two end factors over
+$l_1$ gives at most $Cs^2$. Drop the remaining sum constraint
+and apply (9) with threshold $\xi/2$. This gives the bound
+$$
+ C_{n} D^{n+1}R^{3/2} (S^{3/2-p})^n
+ \le C_n (D R^{3/2})^{n+1} S^{-pn}.
+$$
+Dividing by the multiplicity from §7.2 gives
+$$
+\Pr(\text{(11) and good event})
+\le C_{n,\epsilon} S^{(n+1)q_*-pn} .
+$$
+The choice of $n$ makes this $O(R^{-12})$.
+Adding back the exceptional probability gives the adjusted (1)
+and proves the improved criterion. $\square$
+
+### 7.4. A test with no prescribed centers
+
+Draw two independent bridges with independent durations of density
+$3\sqrt t/(2S^{3/2})$ on $(0,S)$. Write $(X,L),(X',L')$ for the
+two pairs of $f$-reward and total local time. It suffices that,
+along one sequence $S\to\infty$, for some $p>1$ and every fixed
+$\epsilon>0$, eventually
+$$
+\Pr\left(|XL'-X'L|>\epsilon S\right)\le S^{-p}.                \tag{13}
+$$
+Indeed the primed sample has probability bounded below of satisfying
+$L'\ge c_1\sqrt S$ and $|X'|\le C_1\sqrt S$, with fixed
+$c_1>0,C_1<\infty$. Restrict to durations above $S/2$, use
+Brownian scaling, and use $|X'|\le C_f Z_1$ with §7.1's
+martingale estimate. By diagonal selection use a deterministic
+$\epsilon_S\downarrow0$ in (13). Averaging gives a primed
+realization satisfying these bounds for which the conditional
+failure probability is at most $C S^{-p}$. Set $a_S=X'/L'$
+from that realization. This proves (9) for any exponent strictly
+between one and $p$.
+
+For example, $\mathbb E|XL'-X'L|^6=O(S^{5-\eta})$ for any
+$\eta>0$ suffices by Markov. Neither this moment estimate nor
+(13) is proved here. The translation calculation uses the
+invariance behind the path perturbation estimate. It does not
+assume coalescence of paths at different prices.
