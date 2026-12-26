@@ -23,6 +23,7 @@ def search(x, j, B, exhaustive):
     lo = [int(a*scale) for a,b in x]
     hi = [-int(-b*scale//1) for a,b in x]
     top = -int(-B[1]*scale//1)
+
     def trace(cell):
         # Keep the two failure directions distinct. A failure on each
         # side of the allowed interval can hide a success in the middle.
@@ -72,23 +73,35 @@ def search(x, j, B, exhaustive):
 
 
 def bounded_widths(p, c, length, scale, n):
-    """Approximate widths for a potential optimal edge, using only integers."""
+    """Evaluate the rounded widths using a common dyadic denominator."""
     if len(p) == 1:
         return [length]
-    low, high = F(1,n*n), F(25)
+    # For a trial z, the squared width in ticks is A / (B*n²*z + C).
+    # Clear the rational denominators just once, outside the search.
+    terms = []
+    for mass, offset in zip(p,c):
+        num = (n*scale*mass)**2
+        shift = n*n*(c[-1]-offset)
+        terms.append((num.numerator*shift.denominator,
+                      num.denominator*shift.denominator,
+                      num.denominator*shift.numerator))
+    target = length*scale
+    floor = target.numerator//target.denominator
+    ceil = -(-target.numerator//target.denominator)
+    low, high, den = 1, 25*n*n, 1
     while True:
-        z = (low+high)/2
-        widths = []
-        for mass, a in zip(p,c):
-            square = (scale*mass)**2/(z+c[-1]-a)
-            widths.append(F(isqrt(square.numerator//square.denominator),scale))
-        total = sum(widths)
-        if total <= length <= total+F(n,scale) or (high-low)*n**3 <= F(1,scale):
-            return widths
-        if total > length:
-            low = z
+        # The endpoints of the bracket are low/(n² den), high/(n² den).
+        mid = low+high
+        twice = 2*den
+        ticks = [isqrt(a*twice//(b*mid+d*twice)) for a,b,d in terms]
+        total = sum(ticks)
+        if (total <= floor and ceil <= total+n) or (high-low)*n*scale <= den:
+            return [F(w,scale) for w in ticks]
+        if total > floor:
+            low, high = mid, 2*high
         else:
-            high = z
+            low, high = 2*low, mid
+        den = twice
 
 
 def exact_widths(p,c,length):
