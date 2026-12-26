@@ -19,6 +19,7 @@ public import GridH1.JumpProbability
 public import GridH1.MarkedLeaves
 public import GridH1.PrefixTail
 public import GridH1.OccupationTree
+public import GridH1.NearNodes
 public import GridH1.TubeRuns
 public import GridH1.LargestBand
 public import GridH1.ThreeBands
@@ -116,6 +117,9 @@ for every nonuniform H¹ density.
 
 `grid_tube_runs` bounds the union of selected runs given the interior estimate.
 `grid_tube_near_knots` controls grid sites close to selected positive knots.
+
+`grid_near_nodes` bounds all ancestors of small-drift sites or observations.
+`certified_transfer_dyadic` charges only cells meeting selected observations.
 
 `occupation_tree` bounds tube occupation simultaneously over selected dyadic leaves
 and unit-energy curves. `nodes_near_le` counts ancestors near a finite set of knots.

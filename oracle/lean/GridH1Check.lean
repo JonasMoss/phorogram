@@ -1,5 +1,9 @@
 import GridH1
 open OracleCount.GridH1
+#print axioms curve_cells_near
+#print axioms curve_cells_all_near
+#print axioms grid_near_nodes
+#print axioms certified_transfer_dyadic
 #print axioms grid_count_order
 #print axioms grid_lower_probability
 #print axioms grid_upper_mean
