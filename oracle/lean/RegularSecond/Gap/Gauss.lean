@@ -25,8 +25,8 @@ theorem TwoNear.smul {ι : Type*} {θ t : ℝ} {X : ι → ℝ} (h : TwoNear θ 
   exact ⟨mul_le_mul_of_nonneg_left (h k).1 ht, mul_le_mul_of_nonneg_left (h k).2 ht⟩
 
 /-- **The gap of the Gaussian losses**, for any risks r and any set of numbers of bins near m₀. -/
-theorem gauss_gap (hf : UnitH1 f f') : ∃ C > (0:ℝ), ∃ δ > (0:ℝ), δ ≤ 1/2 ∧ ∀ ε > (0:ℝ),
-    ∀ᶠ n : ℕ in atTop, ∀ M : ℕ, 0 < M → n ≤ M → ∀ W : Finset ℕ, W.card ≤ n →
+theorem gauss_gap_uniform (hf : UnitH1 f f') : ∃ C > (0:ℝ), ∃ δ > (0:ℝ), δ ≤ 1/2 ∧
+    ∀ᶠ n : ℕ in atTop, ∀ ε > (0:ℝ), ∀ M : ℕ, 0 < M → n ≤ M → ∀ W : Finset ℕ, W.card ≤ n →
       (∀ m ∈ W, m ∣ M ∧ Close f' δ n m) → ∀ r : ℕ → ℝ,
       (normalLaw (Fin M)).real {w | TwoNear (ε * gapScale f' n)
         fun m : W => -(r m + gForm (lossA f n M m) 0 w)} ≤ C * ε + 7 / n := by
@@ -37,11 +37,11 @@ theorem gauss_gap (hf : UnitH1 f f') : ∃ C > (0:ℝ), ∃ δ > (0:ℝ), δ ≤
   have hu2 : u ^ 2 = 2 / C1 := sq_sqrt (by positivity)
   set c := min 1 (2 * c1 / C1)
   have hc : 0 < c := by positivity
-  refine ⟨8 * exp 8 / c * u, by positivity, δ, hδ, hδ1, fun ε hε => ?_⟩
+  refine ⟨8 * exp 8 / c * u, by positivity, δ, hδ, hδ1, ?_⟩
   filter_upwards [hvar, (best_tendsto hf).eventually_ge_atTop 2, eventually_ge_atTop 1,
     (tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))).eventually_ge_atTop 1,
     log_le_best hf 1 (400 * (u * q) / c) (p := 1/2) (by norm_num)]
-    with n hvar hb hn hL hlog M hM hnM W hW hWn r
+    with n hvar hb hn hL hlog ε hε M hM hnM W hW hWn r
   simp only [Function.comp] at hL
   set b := bestCount f' n
   have hb0 : 0 < b := by linarith
@@ -111,5 +111,13 @@ theorem gauss_gap (hf : UnitH1 f f') : ∃ C > (0:ℝ), ∃ δ > (0:ℝ), δ ≤
     rw [this]; ring
   rw [e1, e2] at h
   exact h
+
+theorem gauss_gap (hf : UnitH1 f f') : ∃ C > (0:ℝ), ∃ δ > (0:ℝ), δ ≤ 1/2 ∧ ∀ ε > (0:ℝ),
+    ∀ᶠ n : ℕ in atTop, ∀ M : ℕ, 0 < M → n ≤ M → ∀ W : Finset ℕ, W.card ≤ n →
+      (∀ m ∈ W, m ∣ M ∧ Close f' δ n m) → ∀ r : ℕ → ℝ,
+      (normalLaw (Fin M)).real {w | TwoNear (ε * gapScale f' n)
+        fun m : W => -(r m + gForm (lossA f n M m) 0 w)} ≤ C * ε + 7 / n := by
+  obtain ⟨C,hC,δ,hδ,hδ1,h⟩ := gauss_gap_uniform hf
+  exact ⟨C,hC,δ,hδ,hδ1,fun ε hε => h.mono fun _ hn => hn ε hε⟩
 
 end OracleCount.RegularSecond.Gap
