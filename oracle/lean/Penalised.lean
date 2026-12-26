@@ -119,6 +119,16 @@ public import Penalised.FastScanExternal
 public import Penalised.FastScanProxy
 public import Penalised.FastScanTile
 public import Penalised.FastScanSelected
+public import Penalised.FastScanProxyLimit
+public import Penalised.FastScanMove
+public import Penalised.FastScanWinShift
+public import Penalised.FastScanTest
+public import Penalised.FastScanLowerShift
+public import Penalised.FastScanExposure
+public import Penalised.FastScanSource
+public import Penalised.FastScanAnalytic
+public import Penalised.FastScanWinMeas
+public import Penalised.FastScanSqueeze
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
 public import Penalised.FastLossTilt

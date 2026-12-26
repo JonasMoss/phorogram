@@ -106,6 +106,13 @@ and the rare scan limit with a fixed deterministic offset.
   with a two-margin Gaussian translation. The empirical event inclusions
   and estimates of the failures remain separate inputs.
 
+* [FastScanSqueeze](lean/Penalised/FastScanSqueeze.lean) derives the
+  [selection bounds](notes/scan-squares.md#from-comparisons-to-selected-marks)
+  for the two-anchor exterior problem. This includes disjointness,
+  measurability in the completion for Borel parameters, and replacement
+  tests allowing a near maximiser. Instantiation with the observed
+  scores and control of the exceptional events remain open.
+
 ## Resampling and empirical costs
 
 * [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves

@@ -484,3 +484,36 @@ independent motions and auxiliary data. They still require the
 the deterministic inclusions and disjointness, the bounds on the
 increments and the failure control. In particular the event $E$
 cannot include success of an arbitrary empirical coupling.
+
+### From comparisons to selected marks
+
+[FastScanSqueeze](../lean/Penalised/FastScanSqueeze.lean) now supplies
+the two event constructions and disjointness for the two-anchor proxy
+in the [exterior argument](rare-exterior.md). Both bounds allow a
+finite measure, auxiliary data and a coupling with the actual choice.
+For a Borel parameterisation of exterior alternatives, the events only
+need to be measurable in the completion. This follows by
+[projecting Borel sets](../lean/Penalised/FastScanAnalytic.lean) and
+[separating scores by rational levels](../lean/Penalised/FastScanWinMeas.lean).
+There need be no optimiser in the exterior problem. The score for
+skipping the tile is a measurable input.
+
+Write $M$ for a selected mark, $N$ for a selected cut and $F,G$ for
+exceptional events. The bounds use the appropriate inner or outer
+cut event in each direction. For $p=\exp(-(2|\delta|A+\delta^2)/d)$
+and a fixed allowance $\eta$ for score errors and optimiser slack,
+the conclusions are
+$$
+ \Pr(M)\ge a e^{-(x+\eta)/2}p(\Pr(N)-\Pr(G))-\Pr(F),
+ \qquad
+ \Pr(M)\le b e^{-(x-\eta)/2}(\Pr(N)+\Pr(G))/p+\Pr(F).
+$$
+The [lower shift](../lean/Penalised/FastScanLowerShift.lean)
+forces all new minima into the inner region, including ties.
+For the [upper shift](../lean/Penalised/FastScanExposure.lean)
+a strict win forces any competitive selection into the corresponding
+open cell. The [score tests](../lean/Penalised/FastScanTest.lean)
+compare a selected mark against empty replacements or a selected empty
+cut against marked replacements. These results require the coupling,
+the deterministic comparison hypotheses on the good outcomes and
+bounds on the failure probabilities to be supplied for the histogram.
