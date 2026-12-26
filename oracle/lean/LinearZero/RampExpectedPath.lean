@@ -5,7 +5,7 @@ public import LinearZero.RampGridSolver
 /-!
 # Expected arithmetic charges including the integer path search
 
-The builder may offer up to two placements per generated edge in total.
+The builder may offer up to three placements per generated edge in total.
 Coverage, and the work of turning width estimates into those proposals,
 remain separate obligations.
 -/
@@ -18,10 +18,10 @@ open Scan.Q.Bits (common)
 
 variable {n : ℕ} {Y : Fin n → ℚ} {G : Builder n}
 
-/-- Includes the two cases for a movable first cut. Only the total
+/-- Allow zero, the first observation and a free initial cut. Only the total
 number of proposals matters. -/
 def Sparse (G : Builder n) : Prop :=
-  ∀ b Y D, Query Y D → (G b Y).length ≤ 2 * (Scan.Q.edges Y).card
+  ∀ b Y D, Query Y D → (G b Y).length ≤ 3 * (Scan.Q.edges Y).card
 
 /-- The same word used for the scan and bisection fits both signed
 comparison magnitudes in every predecessor search. -/
@@ -43,9 +43,9 @@ def pathCost (G : Builder n) (b : ℕ) (Y : Fin n → ℚ) :=
   (visits n (scale b Y) (arcs G b Y) + 1) * (4*n+4) * (word n b (common Y).size)^2
 
 private theorem normalize (z : ℕ) :
-    (2*z*(7000*z^5)^2) * (4*z) * (300*z^2)^2 = 8*7000^2*300^2*z^16 := by ring
+    (2*z*(11000*z^5)^2) * (4*z) * (300*z^2)^2 = 8*11000^2*300^2*z^16 := by ring
 
-theorem path_bound (hG : Sparse G) : PriceBound (pathCost G) (8*7000^2*300^2) 16 := by
+theorem path_bound (hG : Sparse G) : PriceBound (pathCost G) (8*11000^2*300^2) 16 := by
   intro b Y D h
   let z := n+b+D.size+1
   have h1 : 1 ≤ z := by unfold z; omega
@@ -54,8 +54,8 @@ theorem path_bound (hG : Sparse G) : PriceBound (pathCost G) (8*7000^2*300^2) 16
   have hg : 864*n^2+1 ≤ 865*z^2 := by
     have := Nat.pow_le_pow_left (show n ≤ z by omega) 2
     omega
-  have hm : (arcs G b Y).length + 1 ≤ 7000*z^5 := by
-    have le : (arcs G b Y).length ≤ 2*(Scan.Q.edges Y).card :=
+  have hm : (arcs G b Y).length + 1 ≤ 11000*z^5 := by
+    have le : (arcs G b Y).length ≤ 3*(Scan.Q.edges Y).card :=
       List.length_filter_le _ _ |>.trans (hG _ _ _ h)
     have hv : 2*n+2 ≤ 2*z := by omega
     have hc : 2*n+1 ≤ 2*z := by omega
@@ -71,24 +71,24 @@ theorem path_bound (hG : Sparse G) : PriceBound (pathCost G) (8*7000^2*300^2) 16
     apply (word_le ..).trans
     unfold z
     gcongr
-  have hv : visits n (scale b Y) (arcs G b Y) + 1 ≤ 2*z*(7000*z^5)^2 := by
-    have hle : visits n (scale b Y) (arcs G b Y) ≤ z*(7000*z^5)^2 := by
+  have hv : visits n (scale b Y) (arcs G b Y) + 1 ≤ 2*z*(11000*z^5)^2 := by
+    have hle : visits n (scale b Y) (arcs G b Y) ≤ z*(11000*z^5)^2 := by
       apply (visits_le ..).trans
       gcongr
     rw [mul_assoc]
-    have : 0 < z*(7000*z^5)^2 := by positivity
+    have : 0 < z*(11000*z^5)^2 := by positivity
     omega
   calc
-    _ ≤ (2*z*(7000*z^5)^2) * (4*z) * (300*z^2)^2 := by
+    _ ≤ (2*z*(11000*z^5)^2) * (4*z) * (300*z^2)^2 := by
       unfold pathCost
       gcongr
       omega
-    _ = 8*7000^2*300^2*z^16 := normalize z
+    _ = 8*11000^2*300^2*z^16 := normalize z
 
 def price (hn : 0 < n) (G : Builder n) (b : ℕ) (Y : Fin n → ℚ) :=
   work (runJobs hn) b Y + pathCost G b Y
 
-def constant := 70000 * 300^3 + 8 * 7000^2 * 300^2
+def constant := 70000 * 300^3 + 8 * 11000^2 * 300^2
 
 theorem price_bound (hn : 0 < n) (hG : Sparse G) :
     PriceBound (price hn G) constant 16 := by
