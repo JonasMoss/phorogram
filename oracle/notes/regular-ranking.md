@@ -1,0 +1,308 @@
+# Ranking the bin rules for regular histograms at second order
+
+Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), Q1 to Q10 in [regular-second-order-line.md](regular-second-order-line.md). Cited, not proved: KMT (through P2), Giné-Latała-Zinn (through Q2), Bernstein, Gaussian concentration. P5 is not used. Section 3 replaces it.
+
+## 0. Setting
+
+$\Omega$ is $[0,1]$, $[0,\infty)$ or $\mathbb R$. $f$ is a nonuniform density in $H^1(\Omega)$ with **(S)**: $\omega(\delta)=O(\delta^{1/2})$ for the $L^2$ modulus $\omega$ of $f'$. No tail condition. $f(0)>0$ is allowed.
+
+*Menu:* origin $0$ and $m=1/h$ an integer in $[n^{1/3}/\log n,\ n^{1/3}\log n]$. Infima of $M$ are over all grids of [regular-second-order-line.md](regular-second-order-line.md).
+
+$$A=\int f'^2,\quad m_0^3=\tfrac{An}6,\quad\gamma_n=\frac{\|f\|\sqrt{m_0\log m_0}}n,\quad V=\frac{2\|f\|^2m_0}{n^2},\quad r=\frac{\int f'^2f}{A\|f\|^2},\quad\ell=\sqrt{\tfrac32\log m_0}.$$
+
+So $\sqrt{V/3}\,\ell=\gamma_n$. Bin $j$ has count $N_j$, probability $p_j$, $\xi_j=N_j-np_j$. $D=L-M$. Put $k=m-m_0$ and
+$$M^\circ(G)=\frac1{nh}+\frac{Ah^2}{12}.$$
+
+By Q1 and (S), $M=M^\circ-\|f\|^2/n+O(h^{5/2}+n^{-1})$, and $\inf M=\min M^\circ-\|f\|^2/n+O(n^{-5/6})$ with $n^{-5/6}=o(\gamma_n)$. For $|m/m_0-1|\le\frac12$,
+$$\frac{ck^2}{m_0n}\le M^\circ-\min_{h>0}M^\circ\le\frac{Ck^2}{m_0n}.\tag{0}$$
+
+"With high probability" (whp) means off an event of probability $O(n^{-C})$, for any $C$ fixed in advance.
+
+$$T_l=\frac1{n^2h}\sum_jN_jN_{j+l},\qquad S_l=\frac1{2n^2h}\sum_{j,\,j+l\text{ both bins}}(N_{j+l}-N_j)^2,\qquad W(G)=(P_n-P)(f_G-f).$$
+
+## 1. Results
+
+**Theorem 1 (selection).** Let $\hat G$ minimize $C(G)$ over the menu, where
+$$C(G)=c_n+\alpha_nM^\circ(G)+Z(G)+R(G),$$
+$c_n$ is random but the same for all $G$, $\alpha_n\ge\alpha>0$, $\alpha_n=n^{o(1)}$, $Z$ is a local form (section 4) with $s_Z>0$, and
+
+- (R1) $\sup_{\rm menu}|R|/(\alpha_nM^\circ)=o_p(1)$,
+- (R2) for each $\theta>0$, uniformly on $|m/m_0-1|\le\frac12$, $|R|\le\theta\alpha_n(M^\circ-\min M^\circ)+o_p(\gamma_n)$.
+
+Then
+$$\frac{\inf M-L(\hat G)}{\gamma_n}\to\rho\quad\text{in probability},\qquad\rho=\lim\mathrm{corr}(\tilde Z(G),\tilde D(G)),$$
+with $\tilde{\ }$ meaning "minus the average over the window $|k|\le m_0^{3/4+\eta}$". The limit $\rho$ does not depend on $\eta$ and is given by (7).
+
+**Theorem 2 (lag rules).** Fix $a_l=a_{-l}$, $a_l=0$ for $|l|>K$, not all $0$, and $s=\sum_{l\in\mathbb Z}a_l$. Let
+$$C_a=sT_0-2\sum_{l=1}^Ka_lS_l+\frac\beta{nh}+\frac{\hat Bh^2}{12},\qquad\hat B=B+o_p\big(n^{-1/12}(\log n)^{1/4}\big),$$
+with constants $\beta,B$ such that
+$$\alpha:=a_0+\beta=\frac BA-s-12\sum_{l\ge1}l^2a_l>0.$$
+Then the share is
+$$\rho=\frac{a_0-a_1}{\sqrt{\sum_{l\ge0}(a_l-a_{l+1})^2+3rs^2}}.\tag{1}$$
+
+On $\mathbb R$, $S_l=T_0-T_l$ and $C_a=\sum_{l\in\mathbb Z}a_lT_l+\dots$. **On $[0,1]$ and $[0,\infty)$ with $f(0)>0$ the raw form $\sum a_lT_l$ is wrong**, since the lost pairs shift its mean by order $f(0)^2h\gg M$.
+
+| rule | $C_a$ | $\rho$ |
+|---|---|---|
+| least squares cross-validation | $a_0=-1,\ \beta=2,\ B=0$ | $-(1+3r)^{-1/2}$ |
+| $\|\hat f_G\|^2+\hat Ah^2/6$, $\hat A$ free of $G$ | $a_0=1,\ \beta=0,\ B=2A$ | $(1+3r)^{-1/2}$ |
+| same with $\hat A_G=2(S_1-\frac1{nh})/h^2$ | $a_0=\frac43,\ a_1=-\frac16,\ \beta=-\frac13,\ B=0$ | $9/\sqrt{82+108r}$ |
+| biased cross-validation, times 12 | $a_0=2,\ a_1=-1,\ \beta=10,\ B=0$ | $3/\sqrt{10}$ |
+| $\|\hat f_G-\hat f_{G/2}\|^2-\frac1{4nh}$ | (section 6) | $-\frac16\big/\sqrt{\frac13(\frac23+\frac34r)}$ |
+
+**Theorem 3 (best weights).** Let $\Sigma_K=\sum_{l=1}^K(2l+1)^2=\frac{(K+1)(2K+1)(2K+3)}3-1$ and
+$$\rho_K=\sqrt{\frac{\Sigma_K}{\Sigma_K+1}}=\sqrt{1-\frac3{(K+1)(2K+1)(2K+3)}}.$$
+
+- (a) Among the rules of Theorem 2 with $s=0$ and at most $K$ lags, the largest share is $\rho_K$. It is attained, up to a factor, only by $a_l=-\frac{(K+1)^2-l^2}{\Sigma_K}$ for $1\le l\le K$, $a_0=-2\sum_{l\ge1}a_l$. Then $B=0$ and $\alpha=\frac{2K(K+1)(K+2)(2K+1)(2K+3)}{5\Sigma_K}$. $K=1$ is biased cross-validation.
+- (b) For given $r$, over all $s$, the largest value of (1) is $\big(1-\frac1{1+\Sigma_K+1/(3r)}\big)^{1/2}>\rho_K$, at $a_l-a_{l+1}\propto-\frac{2l+1}{\Sigma_K+1/(3r)}$, $1\le l\le K$, with $a_0-a_1\propto1$. A rule that estimates $r$ consistently attains it.
+- (c) For fixed weights with $s\ne0$, $\inf_f\rho\le0$ over the densities under (S). So $\rho_K$ is the largest share that fixed weights guarantee for every $f$ under (S).
+- (d) Let $w_G(i,j)=w_G(j,i)$ be any bounded deterministic weights, which may depend on $i$ and $G$, with $w_G(i,j)=0$ for $|i-j|>K$ and $\sum_jw_G(i,j)=0$. Let $Z(G)=\frac1{n^2h}\sum w_G(i,j)(\xi_i\xi_j-\mathbb E\xi_i\xi_j)$. Then, with $\langle\cdot\rangle$ the average over the window,
+$$\big\langle\mathrm{Cov}(\tilde Z,\tilde D)\big\rangle\le\rho_K\big\langle\mathrm{Var}\tilde Z\big\rangle^{1/2}\big\langle\mathrm{Var}\tilde D\big\rangle^{1/2}+o(V).$$
+
+**Theorem 4 (many lags).** For the weights in 3(a) with $K=K_n\to\infty$, $K_n=n^{o(1)}$, the share is $1$.
+
+**Theorem 5 (spline fitted to the histogram).** Let $\Pi$ be the $L^2(\Omega)$ projection on the continuous linear splines with knots $0,\delta,2\delta,\dots$ (all multiples on $\mathbb R$; on $[0,1]$, $1/\delta$ an integer), $\delta\asymp n^{-1/4}$. The rule $\|\hat f_G-\Pi\hat f_G\|^2$ has share $1$.
+
+**Theorem 6 (plug-in).** Let $\hat h/h_0-1=o_p(n^{-1/12}(\log n)^{1/4})$, $h_0=1/m_0$. Round $\hat h$ to a deterministic menu which has relative gaps $O(n^{-1/12})$ and $n^{o(1)}$ members in $h_0(1\pm n^{-1/12}(\log n)^{1/4})$, for example a geometric one with ratio $1+n^{-1/12}$ (rounded so that $1/h$ is an integer). The share is $0$.
+
+**Theorem 7 (expectations).** $\big(\inf M-\mathbb EL(\hat G)\big)/\gamma_n\to\rho$ in Theorems 2 (deterministic $\hat B$), 3(a), 4 and 5.
+
+## 2. Two facts about (S)
+
+**(F1)** For every interval $I\subset\Omega$ of length $h\le\frac12$, $\int_If'^2\le Ch\log^2(1/h)$. So $\int_I|f'|\le Ch\log(1/h)$.
+
+*Proof.* Let $u_i$ be the averages of $u=f'$ over cells of length $2^{-i}$. Then $\|u-u_i\|^2\le2\omega(2^{-i})^2\le C2^{-i}$. So $u_{i+1}-u_i$ has $L^2$ norm $\le C2^{-i/2}$ and is constant on cells of length $2^{-i-1}$, hence is bounded by $C$. So $\|u_i\|_\infty\le C(i+1)$. Take $2^{-i}\asymp h$. $\square$
+
+**(F2)** If $\phi_j\ge0$ are densities on intervals $I_j$ of length $Ch$ with bounded overlap, $\phi_j\le1/h$, and $u_j=\int\phi_jf'$, then $h\sum_j\int\phi_j(f'-u_j)^2\le C\omega(Ch)^2\le C'h$.
+
+*Proof.* $\int\phi_j(f'-u_j)^2\le h^{-2}\iint_{I_j^2}(f'(x)-f'(y))^2$. Sum over $j$ and integrate over $x-y$. $\square$
+
+## 3. Maxima of linear plus quadratic Gaussian forms
+
+Let $w$ be a standard normal vector, $X_i=w^\top A_iw-\mathrm{tr}A_i+b_i^\top w$, $i\le N$, $A_i$ symmetric. So $\mathrm{Var}X_i=2\|A_i\|_{HS}^2+|b_i|^2$. Let $q=\max\|A_i\|_{op}$.
+
+**Lemma 1.** Let $N\to\infty$ and $q\le N^{-c}$, $c>0$ fixed.
+- *Upper.* If $\max\mathrm{Var}X_i\le1+o(1)$, then $\max X_i\le(1+o_p(1))\sqrt{2\log N}$.
+- *Lower.* If $\mathrm{Var}X_i=1+o(1)$ uniformly and $\max_{i\ne j}\mathrm{Cov}(X_i,X_j)\le o(1)$, then $\max X_i\ge(1-o_p(1))\sqrt{2\log N}$.
+
+*Proof.* For $|\theta|q\le\frac14$, with $\lambda$ the eigenvalues of $A_i$,
+$$\Lambda_i(\theta)=\log\mathbb Ee^{\theta X_i}=\sum_\lambda\big[-\tfrac12\log(1-2\theta\lambda)-\theta\lambda\big]+\tfrac{\theta^2}2b_i^\top(1-2\theta A_i)^{-1}b_i .$$
+Differentiating termwise, with $v_i=\mathrm{Var}X_i$ and an absolute constant in $O$,
+$$\Lambda_i=\tfrac{\theta^2}2v_i(1+O(\theta q)),\quad\Lambda_i'=\theta v_i(1+O(\theta q)),\quad\Lambda_i''=v_i(1+O(\theta q)).\tag{2}$$
+We use $\theta=O(\sqrt{\log N})$, so $\theta q\to0$. All $o(1)$ below are uniform in $i,j$.
+
+*Upper.* With $\theta=x\asymp\sqrt{\log N}$, $P(X_i\ge x)\le e^{-\frac{x^2}2(1-o(1))}$. Take $x=(1+\epsilon)\sqrt{2\log N}$ and sum.
+
+*One variable, lower.* Let $x\asymp\sqrt{\log N}$, $\theta=(1+\epsilon)x$. Under the law with density $e^{\theta X_i-\Lambda_i(\theta)}$, $X_i$ has mean $\Lambda_i'(\theta)=\theta(1+o(1))$ and variance $\Lambda_i''(\theta)=1+o(1)$. By Chebyshev $|X_i-\theta|\le\epsilon x$ has tilted probability at least $\frac12$ for large $N$, and there $X_i\ge x$. So
+$$P(X_i\ge x)\ge\tfrac12e^{\Lambda_i(\theta)-\theta(\theta+\epsilon x)}=\exp\big(-x^2[\tfrac12(1+\epsilon)^2+\epsilon(1+\epsilon)+o(1)]\big).$$
+Hence $P(X_i\ge x)=e^{-\frac{x^2}2(1+o(1))}$.
+
+*Two variables.* $X_i+X_j$ is a form with operator norm $\le2q$ and variance $\le2+o(1)$, whatever the sign of the covariance. By (2) with $\theta=x$,
+$$P(X_i\ge x,X_j\ge x)\le P(X_i+X_j\ge2x)\le e^{-2x^2+x^2(1+o(1))}=e^{-x^2(1-o(1))}.$$
+
+*Second moment.* Let $x=(1-\epsilon)\sqrt{2\log N}$ and $\nu=\#\{i:X_i\ge x\}$. Then $\mathbb E\nu=N^{1-(1-\epsilon)^2+o(1)}\ge1$ and $\mathbb E\nu^2\le\mathbb E\nu+N^{2-2(1-\epsilon)^2+o(1)}\le N^{o(1)}(\mathbb E\nu)^2$. By Cauchy-Schwarz
+$$P(\max X_i\ge x)\ge(\mathbb E\nu)^2/\mathbb E\nu^2\ge N^{-\kappa_N},\qquad\kappa_N\to0.\tag{3}$$
+
+*Concentration.* Let $\mathcal K=\{w:|2A_iw+b_i|\le3\ \forall i\}$. It is convex. Since $\mathbb E|2A_iw+b_i|^2=4\|A_i\|_{HS}^2+|b_i|^2\le2+o(1)$ and $w\mapsto|2A_iw+b_i|$ is $2q$-Lipschitz, $P(\mathcal K^c)\le Ne^{-c'/q^2}$, which is below every power of $1/N$. On $\mathcal K$ each $X_i$ has gradient at most $3$ and segments stay in $\mathcal K$. So $F=\max X_i$ is $3$-Lipschitz on $\mathcal K$. Let $F'$ be a $3$-Lipschitz extension to the whole space, with median $\mu$. Then $P(F'\ge\mu+y)\le e^{-y^2/18}$ and $P(F'\le\mu-y)\le e^{-y^2/18}$. By (3) $P(F'\ge x)\ge N^{-\kappa_N}-P(\mathcal K^c)\ge\frac12N^{-\kappa_N}$, so $\mu\ge x-\sqrt{18(\kappa_N\log N+\log2)}=x-o(\sqrt{\log N})$. With $y=(\log N)^{1/4}$, $F'\ge x-o(\sqrt{\log N})$ with probability tending to $1$, and $F=F'$ on $\mathcal K$. Let $\epsilon\to0$. $\square$
+
+## 4. Local forms
+
+**Definition.** Fix integers $p,K_0$ and a bounded function $w$. Split each bin of $G$ into $p$ equal cells and let $\xi_i$ be the centered count of cell $i$ of this finer grid. A *local form* is $Z=\mathcal Q+\mathcal L$ up to a remainder which is $o_p(\gamma_n)$ uniformly on $|m/m_0-1|\le\frac12$ and $o_p(M^\circ)$ on the menu, where:
+- $\mathcal Q(G)=\frac1{n^2h}\sum_{i,j}w(i\bmod p,\,j-i)(\xi_i\xi_j-\mathbb E\xi_i\xi_j)$, symmetric in $(i,j)$, with $w=0$ for $|j-i|>K_0$.
+- $\mathcal L(G)=(P_n-P)g_G$ with $\|g_G-hf'\,v(\{\cdot/h\})\|=o(h)$, $\|g_G\|_\infty\le Ch^{1/2}$ and total variation $\le C_R$ on $[-R,R]$ for each $R$. Here $v$ is bounded and piecewise continuous on $[0,1)$.
+
+The kernel of $\mathcal Q$ is $\frac1{nh}q(\{x/h\},\frac{y-x}h)$, with $q(\varphi,t)$ bounded, supported in $|t|\le K_0+2$, piecewise constant on finitely many polygons. Let $\bar q(t)=\int_0^1q(\varphi,t)d\varphi$ and $\bar v=\int_0^1v$.
+
+*Examples.* $D$ is the form with $q_D=1\{\lfloor\varphi+t\rfloor=0\}$, $\bar q_D=\Lambda$, $\Lambda(t)=(1-|t|)_+$, $v=0$. Next, $W$ has $g=f_G-f$ and $v=\frac12-\varphi$: by P1 $\|f-f_G-\bar u(x-c)\|\le Ch\omega(h)$, and $\|\bar u-f'\|\le\omega(h)$. Also $|f_G-f|\le h^{1/2}\|f'\|$ and the total variation is at most $2\int_{-R}^R|f'|$. In the same way $W(G/2)$ (bins of width $h/2$) has $v=\frac12(\frac12-\{2\varphi\})$.
+
+### 4.1 Bounds on the menu, whp
+
+*Quadratic part.* The canonical kernel of $n^2\mathcal Q$ has, on the sum scale, sup norm $O(m)$, squared row norm $O(nm)$, operator norm $O(n)$ (Schur), and Hilbert-Schmidt norm at most $Cn\sqrt m\,\|w\|_\infty\|f\|$. As in Q2, at level $u=C\log n$ and for all grids of the menu
+$$|\mathcal Q(G)|\le C\Big[\frac{\sqrt{mu}}n+\frac un+\frac{\sqrt m\,u^{3/2}}{n^{3/2}}+\frac{mu^2}{n^2}\Big]\le C\frac{\sqrt{m\log n}}n .\tag{4}$$
+The diagonal terms $X_i=X_k$ form a sum of $n$ independent variables with standard deviation $O(1/n^2)$ each, so $O(n^{-3/2}\sqrt{\log n})$.
+
+*Restricted to bins outside $[-R,R]$* ($R$ an integer, so $\pm R$ are edges of every grid of the menu) the first term becomes $C(\int_{|x|>R}f^2)^{1/2}\sqrt{m\log n}/n$. The $O(K_0)$ pairs across $\pm R$ contribute $O(\log n/n)$, because $|\xi_j|\le C\sqrt{nh\log n}$ whp.
+
+*Linear part.* By Bernstein, whp
+$$|\mathcal L(G)|\le C\Big(h\sqrt{\tfrac{\log n}n}+h^{1/2}\tfrac{\log n}n\Big),\tag{5}$$
+and restricted to $|x|>R$, for $h\asymp n^{-1/3}$, at most $C\big(\int_{|x|>R}f'^2\big)^{1/2}h\sqrt{\log n/n}+o(\gamma_n)$. Note $h_0\sqrt{\log n/n}\asymp\gamma_n$.
+
+So whp $|Z|\le C\gamma_n$ for $|m/m_0-1|\le\frac12$, and $|Z|=o(\frac1{nh}+h^2)$ on the menu, since $\frac1{nh}+h^2\ge2\sqrt{h/n}$. The part of $Z$ outside $[-R,R]$ is at most $\epsilon_R\gamma_n+o(\gamma_n)$ with $\epsilon_R\to0$.
+
+### 4.2 Gaussian replacement on $[-R,R]$, $h\asymp n^{-1/3}$
+
+By KMT whp $F_n-F=n^{-1/2}\mathcal B(F)+O(\log n/n)$ uniformly, $\mathcal B$ a Brownian bridge. This needs no moments.
+- Quadratic part: each $\xi_i$ changes by $O(\log n)$, there are $O_R(m)$ cells and $|\xi_i|\le C\sqrt{nh\log n}$. The change is $O_R\big(\frac{m^2}{n^2}\sqrt{nh}\log^{3/2}n\big)=O_R(n^{-1}\log^{3/2}n)$.
+- Linear part: integrate by parts. The change is at most $C_R\log n/n$.
+- Bridge to Brownian motion: $\xi_i$ changes by $\sqrt np_iW(1)$. The quadratic form changes by $O(\log n/n)$ whp and the linear part by $n^{-1/2}|W(1)||\int g_Gf|=O_p(n^{-1/2}h)=o_p(\gamma_n)$.
+
+All these are $o_p(\gamma_n)$ uniformly. Let $Z_R$ be the result: a linear plus quadratic form in white noise on $[-R,R]$ with intensity $f$. For finitely many grids it is a form in a finite normal vector. By Schur the operator norm is $O(1/n)=O(m_0^{-1/2})\sqrt V$, also after averaging over grids.
+
+### 4.3 Covariances
+
+**Lemma 2.** Let $Z,Z'$ be local forms with data $(q,v)$, $(q',v')$. Fix $\eta<\frac14$ and $R$, and let $f_R=f1_{[-R,R]}$. Uniformly over $G,G'$ with $|k|,|k'|\le m_0^{3/4+\eta}$:
+- *same grid:* $\mathrm{Cov}(Z_R,Z'_R)(G,G)=V\Big[\frac{\|f_R\|^2}{\|f\|^2}\iint qq'+3r_R\int vv'\Big]+o(V)$, where $r_R=\frac{\int_{-R}^Rf'^2f}{A\|f\|^2}$;
+- *$|m-m'|\ge T$, $T\to\infty$:* $\mathrm{Cov}(Z_R(G),Z'_R(G'))=V\Big[\frac{\|f_R\|^2}{\|f\|^2}\int\bar q\bar q'+3r_R\bar v\bar v'\Big]+o(V)$;
+- *always* $|\mathrm{Cov}|\le CV$.
+
+*Proof.* Linear and quadratic parts are uncorrelated. For the quadratic parts, with $y=x+t/m$ and $q'(\{m'x\},m'(y-x))$,
+$$\mathrm{Cov}=\frac{2m'}{n^2}\iint q(\{mx\},t)\,q'\big(\{m'x\},\tfrac{m'}mt\big)f_R(x)f_R(x+\tfrac tm)\,dt\,dx .$$
+Replace $f(x+t/m)$ by $f(x)$ (error $O(h^{1/2})$, and $\int f=1$), $\frac{m'}mt$ by $t$ (error $O(|m'/m-1|)$ in $L^1(dt)$, since $q'$ has boundedly many jumps in $t$), and $m'$ by $m_0$. This leaves $\frac{2m_0}{n^2}\int f_R^2\,\Psi(\{mx\},\{m'x\})dx$ with $\Psi(\varphi,\varphi')=\int q(\varphi,t)q'(\varphi',t)dt$, which is bounded and Riemann integrable on the torus. Sandwich $\Psi$ between trigonometric polynomials. The mode $(a,b)\ne0$ has frequency $am+bm'=(a+b)m+b(m'-m)$. In absolute value this is at least $m-|b||m'-m|\to\infty$ if $a+b\ne0$, and at least $|m'-m|$ if $a+b=0$. By Riemann-Lebesgue for $f_R^2\in L^1$ only $\iint\Psi=\int\bar q\bar q'$ remains. For $m=m'$ use $\Psi(\varphi,\varphi)$ and the frequencies $am$.
+
+For the linear parts $\mathrm{Cov}=\frac1n\int g_Gg_{G'}f_R=\frac{h^2}n\int_{-R}^Rf'^2f\,v(\{mx\})v'(\{m'x\})dx+o(\frac{h^2}n)$, and $f'^2f\in L^1$. The same argument applies, and $\frac{h_0^2}n\int f'^2f=\frac{6}{n^2h_0}r\|f\|^2=3rV$. $\square$
+
+**Lemma 3.** Remove averages over $\mathcal W=\{|k|\le m_0^{3/4+\eta}\}$. There is $T_n\to\infty$, $T_n=n^{o(1)}$, with, uniformly on $\mathcal W$,
+$$\mathrm{Cov}(\tilde Z_R(G),\tilde Z'_R(G'))=\begin{cases}V\Big[\frac{\|f_R\|^2}{\|f\|^2}\big(\iint qq'-\int\bar q\bar q'\big)+3r_R\big(\int vv'-\bar v\bar v'\big)\Big]+o(V)&G=G',\\o(V)&|m-m'|\ge T_n.\end{cases}\tag{6}$$
+
+*Proof.* By Lemma 2 there is such a $T_n$ for which the second bullet holds with $T=T_n$. Pairs with $|m-m'|<T_n$, $G$ fixed, are a share $O(T_n/|\mathcal W|)$ of the window and have bounded covariance$/V$. So the average of $\mathrm{Cov}(Z_R(G),Z'_R(\cdot))$ is the second limit up to $o(V)$, uniformly in $G$, and so is the double average. Expand the covariance of the differences. $\square$
+
+Let $R\to\infty$ in (6) and write the limits as $s_Z^2$, $\mathrm{Cov}(\tilde Z,\tilde D)$. For $D$ alone $s_D^2=V(1-\frac23)=\frac V3$. So
+$$s_Z^2=V\Big[\iint q^2-\int\bar q^2+3r\Big(\int v^2-\bar v^2\Big)\Big],\qquad\rho=\frac{\iint qq_D-\int\bar q\Lambda}{\sqrt{s_Z^2/(3V)}} .\tag{7}$$
+
+## 5. Proof of Theorem 1
+
+*Localization.* Let $G_0$ be the grid of the menu nearest to $m_0$. By 4.1 and (R1), $C-c_n=\alpha_nM^\circ(1+o_p(1))$ on the menu, so $\hat m=m_0(1+o_p(1))$. For $|m/m_0-1|\le\frac12$, (R2) with $\theta=\frac12$ and $|Z|=O_p(\gamma_n)$ give
+$$0\ge C(\hat G)-C(G_0)\ge\tfrac12\alpha_n\big(M^\circ(\hat G)-\min M^\circ\big)-O_p(\gamma_n).$$
+By (0), $|\hat m-m_0|=O_p\big(m_0^{3/4}(\log m_0)^{1/4}\big)$. So $\hat G\in\mathcal W=\mathcal W_\eta$ with probability tending to $1$, for each $\eta>0$.
+
+*Upper bound on the window.* For fixed $u=(u_1,u_2)$ apply Lemma 1 (upper) to $(u_1\tilde Z_R+u_2\tilde D_R)/s(u)$ with $N=|\mathcal W|\le3m_0^{3/4+\eta}$, where $s(u)^2=u_1^2s_Z^2+2u_1u_2\rho s_Zs_D+u_2^2s_D^2$. By (6) the variances are at most $1+\epsilon'_R+o(1)$, $\epsilon_R'\to0$. Add the outside part from 4.1 and let $R\to\infty$ after $n$:
+$$\max_{\mathcal W}(u_1\tilde Z+u_2\tilde D)\le(1+C\eta+o_p(1))\,s(u)\,\ell .\tag{8}$$
+
+*Lower bound.* Let $S_\eta=\{\lfloor m_0\rfloor+T_ni\}$ within $m_0^{3/4-\eta}$ of $m_0$, so $|S_\eta|=m_0^{3/4-\eta-o(1)}$. By (6) and Lemma 1 (lower) for $-\tilde Z_R/s_Z$, in the same way
+$$\max_{S_\eta}(-\tilde Z)\ge(1-C\eta-o_p(1))\,s_Z\ell .\tag{9}$$
+On $S_\eta$, $\alpha_n(M^\circ-\min M^\circ)\le n^{o(1)}m_0^{1/2-2\eta}/n=o(\gamma_n)$, so $R=o_p(\gamma_n)$ there.
+
+*The minimizer.* The window average of $Z$ is the same for all $G\in\mathcal W$. Compare $\hat G$ with the maximizer in (9) and use (R2) with $\theta=\frac12$:
+$$-\tilde Z(\hat G)\ge\tfrac12\alpha_n\big(M^\circ(\hat G)-\min M^\circ\big)+(1-C\eta-o_p(1))s_Z\ell .$$
+By (8) with $u=(-1,0)$ the left side is at most $(1+C\eta+o_p(1))s_Z\ell$. So $M^\circ(\hat G)-\min M^\circ\le(C\eta+o_p(1))\gamma_n$ and $-\tilde Z(\hat G)\ge(1-C\eta-o_p(1))s_Z\ell$. By (8) with $u=(-1,\pm t)$, $0<t\le1$ fixed, with $\tau=ts_D/s_Z$ (bounded, since $s_Z\asymp s_D$),
+$$\pm t\tilde D(\hat G)\le\Big[\sqrt{1\mp2\rho\tau+\tau^2}-1+C\eta+o_p(1)\Big]s_Z\ell\le\big[\mp\rho t+C(t^2+\eta)+o_p(1)\big]s_D\ell .$$
+Divide by $t$. For given $\epsilon>0$ take $t$ small, then $\eta$ small compared with $\epsilon t$, then $n$ large. So $\tilde D(\hat G)=-(\rho+o_p(1))s_D\ell=-(\rho+o_p(1))\gamma_n$.
+
+*Conclusion.* The window average of $D$ has variance $O(V)$ and is $o_p(\gamma_n)$. Since $L=M+D$,
+$$L(\hat G)-\inf M=\big[M^\circ(\hat G)-\min M^\circ\big]+D(\hat G)+O(n^{-5/6})=-(\rho+o_p(1))\gamma_n .\qquad\square$$
+
+*The oracle.* The same with $C=L$ (so $Z=D$, $\alpha_n=1$) gives $\inf M-\min_{\rm menu}L\sim\gamma_n$ without P5.
+
+*A sufficient condition for (R2).* If $E_n=o_p(n^{-1/12}(\log n)^{1/4})$ then $E_n(h^2-h_0^2)$ satisfies (R2), and $E_nh_0^2$ goes into $c_n$. Indeed $|h^2-h_0^2|\le C|k|/n$ and
+$$\frac{|E_nk|}n\le\theta\frac{k^2}{m_0n}+\frac{E_n^2m_0}{4\theta n},\qquad\frac{E_n^2m_0}n=o_p\big(n^{-5/6}\sqrt{\log n}\big)=o_p(\gamma_n).\tag{10}$$
+
+## 6. Proof of Theorem 2
+
+*Mean.* Let $u_j=(p_{j+l}-p_j)/(lh^2)$. Since $p_{j+l}-p_j=\int_{\text{bin }j}\int_0^{lh}f'(x+\sigma)d\sigma dx$, $u_j=\int\phi_jf'$ with $\phi_j$ a density on an interval of length $(l+1)h$. Over pairs inside $\Omega$, $h\sum_j\phi_j=1$ at distance $\ge lh$ from the ends of $\Omega$ and lies in $[0,1]$ elsewhere. So by (F1), (F2)
+$$h\sum_ju_j^2=h\sum_j\int\phi_jf'^2-h\sum_j\int\phi_j(f'-u_j)^2=A+O\big(h\log^2\tfrac1h\big).$$
+Also $\mathrm{Var}(N_{j+l}-N_j)=n[p_j+p_{j+l}-(p_{j+l}-p_j)^2]$, and the $l$ bins at each end that lie in only one pair cost $O(lh)$ of the total mass $2$. Hence for fixed $l$
+$$\mathbb ES_l=\frac1{nh}+\frac{l^2Ah^2}2+O\Big(\frac1n+h^3\log^2\frac1h\Big),\qquad\mathbb ET_0=\|f\|^2+\frac1{nh}-\frac{Ah^2}{12}+O\Big(\frac1n+h^{5/2}\Big),\tag{11}$$
+the second by P1. So with $\hat B$ replaced by $B$
+$$\mathbb EC_a=s\|f\|^2+\frac{a_0+\beta}{nh}+\frac{h^2}{12}\Big[B-sA-12A\sum_{l\ge1}l^2a_l\Big]+O\Big(\frac1n+h^{5/2}\Big)=s\|f\|^2+\alpha M^\circ+O\Big(\frac1n+h^{5/2}\Big).$$
+
+*Linear part.* From $sT_0$: $2s(P_n-P)f_G=2s(P_n-P)f+2sW$, and the first term belongs to $c_n$. From $S_l$: $(P_n-P)\Delta_{l,G}$ with
+$$\Delta_{l,G}(x)=[f_G(x)-f_G(x-lh)]-[f_G(x+lh)-f_G(x)],$$
+a bracket being dropped when its bin is missing. Where both are present, $\Delta_{l,G}$ is an average over $\sigma\in[0,lh]$ and over bins of $f'(\cdot-\sigma)-f'(\cdot+\sigma')$, times $lh$, so its norm is at most $Clh\,\omega(Clh)=O(h^{3/2})$. On the $l$ bins at an end only one bracket is left. By (F1) it is $O(h\log\frac1h)$, so the norm there is $O(h^{3/2}\log\frac1h)$. By Bernstein the term is $O(n^{-1/2}h^{3/2}\log^{3/2}n)=o(\gamma_n)$ whp. **(Here only the differences $S_l$ work.** For the raw $T_l$ the end bins carry a coefficient of order $f(0)$, hence a term of order $n^{-1/2}h^{1/2}\asymp M$.)
+
+*Quadratic part.* It is $\mathcal Q$ with $p=1$, $w=a_{j-i}$. At an end the coefficients of $O(K)$ terms $\xi_i^2/(n^2h)=O(\log n/n)$ differ.
+
+So $C_a$ has the form in Theorem 1 with $Z=\mathcal Q_a+2sW$ and $R=(\hat B-B)(h^2-h_0^2)/12+O(\frac1n+h^{5/2})+o_p(\gamma_n)$. Use (10) for (R2). (R1) is clear.
+
+*Share.* $q(\varphi,t)=a_{\lfloor\varphi+t\rfloor}$, so $\bar q(t)=\sum a_l\Lambda(t-l)$. For each $\varphi$, $\int qq'dt=\sum a_la'_l$. With $\int\Lambda^2=\frac23$ and $\int\Lambda\Lambda(\cdot-1)=\frac16$,
+$$\iint qq'-\int\bar q\bar q'=\sum_l\Big[\frac13a_la_l'-\frac16a_l(a'_{l+1}+a'_{l-1})\Big]=\frac16\sum_{l\in\mathbb Z}(a_l-a_{l+1})(a_l'-a'_{l+1})=:\mathcal E(a,a').\tag{12}$$
+By symmetry $\mathcal E(a,a)=\frac13\sum_{l\ge0}(a_l-a_{l+1})^2$ and $\mathcal E(a,\delta_0)=\frac13(a_0-a_1)$. For $2sW$, $v=2s(\frac12-\varphi)$, $3r\int v^2=rs^2$. Insert in (7). $s_Z=0$ only if all $a_l=0$. $\square$
+
+*The table.* Exactly $\mathrm{LSCV}=\frac2{(n-1)h}-\frac{n+1}{n-1}T_0=\frac2{nh}-T_0-\frac2nT_0+O(\frac1{n^2h})$, with $T_0=\|f\|^2+O(M^\circ)+O_p(n^{-1/2})$, so the last terms are $O_p(1/n)$ up to logs. For the energy rule a suitable estimate from one fixed grid $1/h_1=\lceil n^{1/3}\rceil$ is $\hat A=2(S_1-\frac1{nh_1})/h_1^2=A+O_p(n^{-1/6})$, by (11) and the variances above. Using $\hat A_G$ from the same grid turns the rule into $T_0+\frac13(S_1-\frac1{nh})$.
+
+*Nested double bins.* $\|\hat f_G-\hat f_{G/2}\|^2=T_0(G/2)-T_0(G)$ has mean $\frac1{nh}+\frac{Ah^2}{16}+O(\frac1n+h^{5/2})$, so $\frac43$ times it, minus $\frac1{3nh}$, has mean $M^\circ+\dots$ with $\alpha=1$, and
+$$Z=\tfrac43\big[D(G/2)-D(G)+2W(G/2)-2W(G)\big].$$
+This is a local form with $p=2$. $D(G/2)$ has $q=2\cdot1\{\text{same half}\}$, $\bar q=2\Lambda(2t)$. The integrals are $\iint q^2=2$, $\int\bar q^2=\frac43$, $\iint qq_D=1$, $\int\bar q\Lambda=\frac56$. So, over $V$ and without the factor $\frac43$: the quadratic part has variance $\frac23+\frac13-2\cdot\frac16=\frac23$, the linear part $r-\frac r4=\frac34r$ (as $f_{G/2}-f_G$ is orthogonal to $f_{G/2}-f$ up to $o(h)$), and the covariance with $D$ is $\frac16-\frac13=-\frac16$. $\square$
+
+*Random weights.* If $\hat a_l\to a_l$ in probability, $\alpha>0$ is fixed, $\beta=\alpha-\hat a_0$ and $\hat B=\hat A(\alpha+\hat s+12\sum l^2\hat a_l)$ with $\hat A$ as above, Theorem 2 still holds: the condition on $\alpha$ is satisfied up to $\hat A-A=O_p(n^{-1/6})$, $\max_G|\mathcal Q_{\hat a}-\mathcal Q_a|\le\sum|\hat a_l-a_l|\,O_p(\gamma_n)$, the same for $W$, and $2\hat s(P_n-P)f+\hat s\|f\|^2$ is free of $G$.
+
+## 7. Proof of Theorem 3
+
+Let $d_l=a_l-a_{l+1}$, $0\le l\le K$. Then $a_l=\sum_{i\ge l}d_i$ and $s=\sum_{l=0}^K(2l+1)d_l$. A positive share needs $d_0>0$. Scale to $d_0=1$. We minimize $\sum_{l\ge1}d_l^2+3rs^2$. Let $x=\sum_{l\ge1}(2l+1)d_l=s-1$. By Cauchy-Schwarz $\sum_{l\ge1}d_l^2\ge x^2/\Sigma_K$, with equality only for $d_l=x(2l+1)/\Sigma_K$.
+
+(a) $s=0$ is $x=-1$, so $\rho^2\le(1+\frac1{\Sigma_K})^{-1}$. Then $a_l=-\frac1{\Sigma_K}\sum_{i=l}^K(2i+1)=-\frac{(K+1)^2-l^2}{\Sigma_K}$, and $\alpha=-12\sum l^2a_l=\frac{12}{\Sigma_K}\sum l^2[(K+1)^2-l^2]$, which is the stated value and positive.
+
+(b) $\min_x\big[\frac{x^2}{\Sigma_K}+3r(1+x)^2\big]=\frac1{\Sigma_K+1/(3r)}$ at $x=-\frac{\Sigma_K}{\Sigma_K+1/(3r)}$. It is attained by plugging in any consistent $\hat r$ and using the remark on random weights. One choice is $\hat r=\int g'^2|g|\big/\big(\int g'^2\int g^2\big)$ with $g$ the spline of P8, since $\|g-f\|_{H^1}\to0$ in probability.
+
+(c) $r$ is unbounded under (S). Take $f=(1-p)f_0+H\psi((x-x_0)/w)$ with $f_0$ smooth, bounded and compactly supported ($f_0=1$ on $[0,1]$), $\psi$ a fixed smooth bump inside $(0,1)$, $w=H^{-3}$, and $p=O(H^{-2})$ the mass of the bump. As $H\to\infty$, $A\sim\frac{H^2}w\int\psi'^2$, $\int f'^2f\ge(1-o(1))\frac{H^3}w\int\psi'^2\psi$ and $\|f\|^2=O(1)$. So $r\ge cH$. For $s\ne0$ fixed, (1) then tends to $0$. For $s=0$, (1) does not involve $f$. (For $s\ne0$ the condition on $\alpha$ with $B=0$ does not involve $f$ either, so these are rules, as least squares cross-validation shows.)
+
+(d) Let $a^*$ be the weights in (a), $c=\rho_K^2=\frac{\Sigma_K}{\Sigma_K+1}$ and $x=\delta_0-ca^*$. Then $x_l-x_{l+1}=\frac{2l+1}{\Sigma_K+1}$ for $0\le l\le K$, and for $|l|\le K$
+$$e_l:=\frac16(2x_l-x_{l+1}-x_{l-1})=\frac1{3(\Sigma_K+1)}=:e,\quad\text{the same for all }|l|\le K.\tag{13}$$
+(For $l\ge1$ it is $\frac16$ of the difference of consecutive terms, for $l=0$ it is $\frac13(x_0-x_1)$.)
+
+Write $\mathcal X=D-c\mathcal Q_{a^*}$ and work on $[-R,R]$ with Gaussian counts. The rest is at most $\epsilon_RV$ by Cauchy-Schwarz. The window average of the kernel of $\mathcal X$ is $\frac1{nh_0}\bar x(\frac{y-x}{h_0})$, $\bar x=\sum x_l\Lambda(\cdot-l)$, up to a kernel of norm $o(\sqrt V)$: expand the squared norm of the difference, and use Lemma 3 and its version with one phase. So $\mathrm{Cov}(Z(G),\tilde{\mathcal X}(G))$ is, up to $o(V)$,
+$$\frac2{n^2h^2}\sum_{i,l}w_G(i,i+l)\int_{\text{bin }i}\!\int_{\text{bin }i+l}\Big[x_l-\bar x\Big(\frac{y-x}h\Big)\Big]ff .$$
+Replace $f(x)f(y)$ by $f(ih)^2$, with error $O_R(h^{1/2})V$ in total. By the integrals before (12) the double integral of the bracket is $h^2(x_l-\frac23x_l-\frac16(x_{l+1}+x_{l-1}))=h^2e$. The sum is $\frac{2e}{n^2}\sum_if(ih)^2\sum_lw_G(i,i+l)=0$.
+
+So $\mathrm{Cov}(Z(G),\tilde D(G))=c\,\mathrm{Cov}(Z(G),\tilde{\mathcal Q}_{a^*}(G))+o(V)$ uniformly. Average over the window. Since $\langle\tilde D\rangle=\langle\tilde{\mathcal Q}_{a^*}\rangle=0$, $Z$ may be replaced by $\tilde Z$ on both sides. By Cauchy-Schwarz and $\mathrm{Var}\tilde{\mathcal Q}_{a^*}\sim\frac V3(1+\frac1{\Sigma_K})=\frac V{3c}$,
+$$\langle\mathrm{Cov}(\tilde Z,\tilde D)\rangle\le c\,\langle\mathrm{Var}\tilde Z\rangle^{1/2}\Big(\frac V{3c}\Big)^{1/2}+o(V)=\rho_K\langle\mathrm{Var}\tilde Z\rangle^{1/2}\Big(\frac V3\Big)^{1/2}+o(V).\qquad\square$$
+
+*What this says.* Any criterion of the kind in (d) to which the argument of section 5 applies (variance and covariance with $\tilde D$ asymptotically the same for all $G$, off-diagonal covariances $o(V)$) has share at most $\rho_K$. Position dependence does not help. Zero row sums are what removes the linear noise $W$ for every $f$. Not covered: weights that depend on the data through more than consistent constants, and a criterion whose variance changes with $G$ at leading order.
+
+## 8. Proof of Theorem 4
+
+Now $\sum_l|a_l|=O(1)$, $a_0=1+a_1=1-O(\frac1K)$, $\sum_{l\ge1}a_l^2=O(\frac1K)$, $\alpha_n\sim\frac65K^2$, $s=0$. For $K\le n^{1/19}$ the steps of section 6 give, with $K$ explicit:
+- mean: $\alpha_nM^\circ+O\big(\frac Kn+K^3h^3\log^2\frac1h\big)$, and $K^3n^{-1}\log^2n=o(\gamma_n)$;
+- linear part: norm $O((Kh)^{3/2}\log\frac1h)$, so $O(K^{3/2}n^{-1}\log^{3/2}n)=o(\gamma_n)$;
+- end terms of the quadratic part: $O(K\log n/n)$;
+- $\mathcal Q_a-D$ has weights $a_l-1\{l=0\}$. Its operator norm is $O(1/n)$ and its variance $O(V/K)$. By (4) with these norms $|\mathcal Q_a-D|\le C\big(K^{-1/2}\sqrt{m\log n}+\log n\big)/n+o(\sqrt m/n)$ whp on the menu, which is $o(\gamma_n)$ for $m\asymp m_0$.
+
+So $C_a=c_n+\alpha_nM^\circ+D+R$ with (R1), (R2). Theorem 1 with $Z=D$ gives share $1$ when $K=n^{o(1)}$. $\square$
+
+*Too many lags.* If $K\asymp m_0^\kappa$, $0<\kappa<\frac3{19}$, then $\alpha_n\asymp m_0^{2\kappa}$ and only $|k|\le m_0^{3/4-\kappa+o(1)}$ competes. The proof of Theorem 1 with this window (and averages still over $\mathcal W$) gives the share $\sqrt{1-\frac{4\kappa}3}$. So here $K=n^{o(1)}$ is needed.
+
+## 9. Proof of Theorem 5
+
+Write $\hat f_G=f_G+\zeta_G$, $e=f-\Pi f$, $g=f_G-f$. For $\phi$ in the spline space, on each cell of length $\delta$, $\|\phi'\|\le\frac C\delta\|\phi\|$ and $\|\phi'\|_\infty\le C\delta^{-3/2}\|\phi\|$. Hence
+$$\|\phi-\phi_G\|\le\frac{Ch}\delta\|\phi\|,\qquad\|\phi-\phi_G\|_\infty\le Ch\delta^{-3/2}\|\phi\|,\qquad\|\phi\|_\infty\le C\delta^{-1/2}\|\phi\|.\tag{14}$$
+Let $I$ be nodal interpolation. $f'-(If)'$ is $f'$ minus its cell means and $f-If$ vanishes at the knots, so $\|(f-If)'\|\le C\omega(\delta)$, $\|f-If\|\le C\delta\omega(\delta)$. Since $\Pi f-If=\Pi(f-If)$,
+$$\|e\|\le C\delta\omega(\delta)=O(\delta^{3/2}),\qquad\|e'\|\le C\omega(\delta)=O(\delta^{1/2}).$$
+
+The criterion is $\|\hat f_G\|^2-\|\Pi\hat f_G\|^2=\|f_G-\Pi f_G\|^2+2\langle f_G-\Pi f_G,\zeta_G\rangle+\|\zeta_G\|^2-\|\Pi\zeta_G\|^2$.
+
+*Deterministic part.* $f_G-\Pi f_G=e+g-\Pi g$ and $e\perp$ splines, so it is
+$$\|e\|^2+\|g\|^2-\|\Pi g\|^2+2\langle e,g\rangle .$$
+- $g$ has mean $0$ on bins, so $\langle\phi,g\rangle=\langle\phi-\phi_G,g\rangle$ and by (14) $\|\Pi g\|\le C\frac h\delta\|g\|=O(h^2/\delta)$. So $\|\Pi g\|^2=O(h^4/\delta^2)=O(n^{-5/6})$ for $m\asymp m_0$, and $o(h^2)$ on the menu.
+- $\langle e,g\rangle=-\langle e-e_G,f-f_G\rangle$. On a bin with center $c$ write $f-f_G=\bar u(x-c)+\rho_1$ and $e-e_G=\bar v(x-c)+\rho_2$ with $\bar u,\bar v$ the mean slopes. By Poincaré $\|\rho_1\|\le Ch\omega(h)$ and $\|\rho_2\|\le Ch\|e'-(e')_G\|$. Now $e'=f'-(\Pi f)'$, and $(\Pi f)'$ is constant on knot cells with jumps $J_i$. Let $\sigma_i$ be its slopes and $\mu_i$ the cell means of $f'$. Then $\delta\sum(\sigma_i-\mu_i)^2\le\|e'\|^2$ and $\delta\sum(\mu_{i+1}-\mu_i)^2\le C\omega(2\delta)^2$, so $\sum J_i^2\le C$. Each bin holds at most one knot, so $\|e'-(e')_G\|^2\le C\omega(h)^2+h\sum J_i^2\le Ch$. Hence $\|\rho_1\|,\|\rho_2\|=O(h^{3/2})$ and
+$$\langle e,g\rangle=-\frac{h^2}{12}\langle f',e'\rangle+O(h^{5/2}),\qquad|\langle f',e'\rangle|=O(n^{-1/8}).$$
+So $2\langle e,g\rangle$ is constant plus a term as in (10).
+- $\|g\|^2=\frac{Ah^2}{12}+O(h^{5/2})$ by P1.
+
+*Linear part.* $\langle\phi,\zeta_G\rangle=(P_n-P)\phi_G$, and $(f_G-\Pi f_G)_G=(e-\Pi g)_G$, as $g_G=0$. Its $L^2$ norm is at most $\|e\|+\|\Pi g\|=O(n^{-3/8}+h^2/\delta)$, and its sup norm at most $h^{-1/2}$ times that. By Bernstein this part is $O(n^{-7/8}\sqrt{\log n})=o(\gamma_n)$ whp for $m\asymp m_0$, and $o(M^\circ)$ on the menu. So $W$ is absent.
+
+*Quadratic part.* $\|\zeta_G\|^2=D+\frac1{nh}-\frac{\|f_G\|^2}n$. For an orthonormal basis $\phi_i$ of the splines
+$$\|\Pi\zeta_G\|^2=\sum_i\big((P_n-P)(\phi_i)_G\big)^2,\quad\text{with kernel }k_G(x,y)=\sum_i(\phi_i)_G(x)(\phi_i)_G(y).$$
+By (14) and duality $\sum_i\phi_i(x)^2\le C/\delta$, $\sum_i(\phi_i-(\phi_i)_G)(x)^2\le Ch^2/\delta^3$. So $|k_G|\le C/\delta$, $\int k_G(x,y)^2dy\le C/\delta$, and the operator norm is at most $1$. All bounds are free of the length of $\Omega$, since $\iint k_G^2ff\le\|f\|_\infty\sup_x\int k_G^2dy$.
+- *Fluctuation.* By Giné-Latała-Zinn whp on the menu it is $O\big(\frac{\delta^{-1/2}\sqrt{\log n}}n\big)=O(n^{-7/8}\sqrt{\log n})$ up to smaller terms, among them the diagonal $O(n^{-3/2}\delta^{-1}\sqrt{\log n})$. So $o(\gamma_n)$.
+- *Mean.* It is $\frac1n\big[\int k_G(x,x)f-\|\Pi f_G\|^2\big]$. The second term is $O(1/n)$. With $k$ the kernel of $\Pi$ and $\psi_i=\phi_i-(\phi_i)_G$,
+$$|k_G(x,x)-k(x,x)|=\Big|\sum_i(2\phi_i\psi_i-\psi_i^2)\Big|\le C\Big(\delta^{-1/2}\frac h{\delta^{3/2}}+\frac{h^2}{\delta^3}\Big)\le\frac{Ch}{\delta^2}.$$
+As $\int f=1$, the mean is $\frac1n\int k(x,x)f+O\big(\frac h{n\delta^2}+\frac1n\big)$: free of $G$ up to $O(n^{-5/6})$ for $m\asymp m_0$, and up to $o(M^\circ)$ on the menu.
+
+So the criterion is $c_n+M^\circ+D+R$ with (R1), (R2). Theorem 1 with $Z=D$ gives $\rho=1$. $\square$
+
+## 10. Proofs of Theorems 6 and 7
+
+*Theorem 6.* With $\hat G$ the rounded grid, its relative distance to $h_0$ is still $o_p(n^{-1/12}(\log n)^{1/4})$ (rounding $1/h$ to an integer adds $O(n^{-1/3})$). By (0), $M^\circ(\hat G)-\min M^\circ=O(\frac{m_0}n)\,o_p(n^{-1/6}\sqrt{\log n})=o_p(\gamma_n)$. With probability tending to $1$, $\hat G$ is one of $n^{o(1)}$ deterministic grids. The bound in 4.1 at level $u=o(\log n)$, $u\to\infty$, gives $\max|D|\le C\sqrt{m_0u}/n=o(\gamma_n)$ over these. $\square$
+
+*Theorem 7.* In the listed cases all bounds in 4.1, 6, 8 and 9 hold whp, with $R$ bounded by a deterministic $o(\alpha_nM^\circ)$ on the menu and, near $m_0$, by $\frac12\alpha_n(M^\circ-\min M^\circ)+C\gamma_n$. So the localization in section 5 holds whp and gives $M^\circ(\hat G)-\min M^\circ\le C\gamma_n$. As $|D|\le C\gamma_n$ near $m_0$ whp, $|\inf M-L(\hat G)|\le C\gamma_n$ off an event of probability $O(n^{-2})$. On that event $0\le L\le2(m+\|f\|^2)\le Cn^{1/3}\log n$, which costs $o(\gamma_n)$. The ratio is bounded off that event and converges in probability. $\square$
+
+For random $\hat B$ the same holds if for each $\epsilon>0$ $P\big(|\hat B-B|>\epsilon n^{-1/12}(\log n)^{1/4}\big)=O(n^{-2})$.
+
+## 11. Checks
+
+- [det_checks.py](../sim/regular/ranking/det_checks.py), exact: closed forms of $\Sigma_K,\alpha$ and (13) for $K\le8$ in rational arithmetic. Variation over $|k|\le m_0^{3/4}$ of the mean of the biased cross-validation criterion minus $12M^\circ$, over $12\gamma_n$, for $f=1+1.6(x-\frac12)$ at $m_0=10^2,10^3,10^4$: $0.055,0.006,0.001$ with $S_1$, but $183,2553,38708$ with raw $T_0,T_1$. In Theorem 5 the deterministic error is at most $0.004\gamma_n$ and the mean of $\|\Pi\zeta_G\|^2$ varies by $0.007$ to $0.022\,\gamma_n$ at $m_0=1600$ (linear, Beta(2,2), tent).
+- [ranking.py](../sim/regular/ranking/ranking.py): (1) against numerical integration for random weights, random search for $\rho_K$, the double bin integrals.
+- [lemma2.py](../sim/regular/ranking/lemma2.py): largest of $-\tilde D/s_D$ over $889$ grids at $m_0=1000$: mean $3.28$ (0.02). Independent normals: $3.21$. $\sqrt{2\log N}=3.69$.
+- [sim_rules.py](../sim/regular/ranking/sim_rules.py), Brownian counts, 400 samples, $m_0=1000$. "Ratio" is $\frac{-\mathbb E\tilde D(\hat G)/s_D}{-\mathbb E\tilde Z(\hat G)/s_Z}$, which section 5 says tends to $\rho$.
+
+| rule | Beta(2,2): gain$/\gamma_n$ (s.e.) | ratio | $\rho$ | $1+1.6(x-\frac12)$: gain$/\gamma_n$ (s.e.) | ratio | $\rho$ |
+|---|---|---|---|---|---|---|
+| hindsight | 0.796 (0.020) | | 1 | 0.812 (0.021) | | 1 |
+| spline on histogram, $\delta=\frac12n^{-1/4}$ | 0.775 (0.021) | | 1 | 0.754 (0.021) | | 1 |
+| biased cross-validation | 0.716 (0.021) | 0.954 | 0.949 | 0.740 (0.022) | 0.958 | 0.949 |
+| best $K=2$ | 0.718 (0.021) | 0.993 | 0.986 | 0.721 (0.021) | 0.985 | 0.986 |
+| best $K=4$ | 0.665 (0.021) | 1.000 | 0.997 | 0.675 (0.022) | 0.995 | 0.997 |
+| energy, $\hat A_G$ of the same grid | 0.557 (0.024) | 0.741 | 0.772 | 0.491 (0.025) | 0.663 | 0.688 |
+| energy, known $A$ | 0.433 (0.025) | 0.581 | 0.632 | 0.368 (0.026) | 0.518 | 0.537 |
+| least squares cross-validation | -0.667 (0.028) | -0.623 | -0.632 | -0.570 (0.026) | -0.514 | -0.537 |
+
+The best $K=4$ rule does worse than $K=1$ here although its $\rho$ is larger: its $\alpha\approx29$ (at $a_0-a_1=1$) narrows the choice, as at the end of section 8. The ranking by $\rho$ is a limit statement.

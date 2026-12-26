@@ -1,6 +1,6 @@
 # Regular histograms without a pilot
 
-Status: work by an AI, not refereed. The polygon identity and the value $3/\sqrt{10}$ were rederived separately. The claim in section 1, on which every second-order share rests, is only sketched. Labels: **proved** = short complete argument from cited repo facts; **sketched** = main steps given; **conjectured**; **simulated**. Scripts are in [sim/regular/nopilot](../sim/regular/nopilot). The setting is that of [regular-second-order.md](regular-second-order.md), with targets (a) $L(\hat G)/\inf L\to1$, (b) $\mathbb EL(\hat G)\le\inf M+o(\gamma_n)$ and (c) $\inf M-L(\hat G)\sim\gamma_n$.
+Status: work by an AI, not refereed. The polygon identity and the value $3/\sqrt{10}$ were rederived separately. **The shares are now proved**, with the best weights and expectations, in [regular-ranking.md](regular-ranking.md). That proof supersedes the sketches here. Labels: **proved** = short complete argument from cited repo facts; **sketched** = main steps given; **conjectured**; **simulated**. Scripts are in [sim/regular/nopilot](../sim/regular/nopilot). The setting is that of [regular-second-order.md](regular-second-order.md), with targets (a) $L(\hat G)/\inf L\to1$, (b) $\mathbb EL(\hat G)\le\inf M+o(\gamma_n)$ and (c) $\inf M-L(\hat G)\sim\gamma_n$.
 
 ## Answer
 
@@ -49,7 +49,7 @@ Here $W_G=(P_n-P)(f_G-f)$, and $D_1$ is the noise of $\frac1{n^2h}\sum N_jN_{j+1
 
 ## 2. Lag criteria
 
-$T_l=\frac1{n^2h}\sum_jN_jN_{j+l}$, $S_l=\frac1{2n^2h}\sum_j(N_{j+l}-N_j)^2$. On $[0,1]$ only pairs inside. On the line all bins, empty ones included.
+$T_l=\frac1{n^2h}\sum_jN_jN_{j+l}$, $S_l=\frac1{2n^2h}\sum_j(N_{j+l}-N_j)^2$. On $[0,1]$ only pairs inside, and there the rules must be written with the differences $S_l$ and not with raw $T_l$ (see [regular-ranking.md](regular-ranking.md)). On the line all bins, empty ones included.
 
 **Mean (proved, by P1 applied to local means of $f'$).** Under (S)
 $$\mathbb ES_l=\frac1{nh}+\frac{l^2}2Ah^2+\text{const}+O(n^{-5/6}).$$

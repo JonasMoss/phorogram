@@ -43,8 +43,8 @@ which exceeds $\inf M$ for small $c$. So the noise is bounded only for $H\le h\l
 
 ## Next: the constant
 
-$\Gamma_n/\gamma_n\to1$ under (S), and the pilot rule. This needs KMT, which is [vendored](../../vendor/kmt/README.md), and a lower bound for the maximum of nearly Gaussian quadratic forms. The paper cites Koike 2019 for the latter. That and Sudakov-Fernique are not in Mathlib, so this is the hardest part.
+$\Gamma_n/\gamma_n\to1$ under (S), and the pilot rule. This needs KMT, which is [vendored](../../vendor/kmt/README.md), and a lower bound for the maximum of nearly Gaussian quadratic forms. For the latter [Lemma 1 here](regular-ranking.md) needs only moment generating functions, a second moment and Gaussian concentration, so the comparison theorems (Koike, Sudakov-Fernique) are no longer needed.
 
 ## Also open
 
-The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. A proof of the ranking of rules in [regular-without-pilot.md](regular-without-pilot.md) is being written.
+The general order $\frac1{4\sigma}$ in $H^\sigma$ has a [paper proof](regular-second-order-tails.md) only. So has the [ranking of rules](regular-ranking.md).
