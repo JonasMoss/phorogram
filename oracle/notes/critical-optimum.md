@@ -112,8 +112,12 @@ moving an interior cut by $u$ in units $1/d$ from equal spacing costs
 order $Lu^2$ deterministically against Brownian fluctuations of order
 $\sqrt{L|u|}$. Their balance suggests spacing errors of order
 $L^{-1/3}$ and a quadratic bias correction of order $L^{-2/3}$ in
-scaled risk. This is a heuristic, with count adjustment and long-bin
-noise also to be checked. A correction common to nearby prices cancels
+scaled risk. The [long-bin draft](critical-long.md) bounds this
+spacing correction up to logarithms about the price-dependent
+target and finds a common sampling variance $T/L$. It reduces 2
+to the response of the weighted count less a cubic spacing defect.
+It gives 2 for positive $s$ growing faster than $L^{2/3}\log L$.
+The remaining scales include all bounded offsets. A correction common to nearby prices cancels
 in 2. A correction $L^{-1}g(s)$ varying on bounded offsets instead
 adds $g(s)-g(0)$ to $G$, potentially moving its minimiser. First-order
 risk control alone cannot distinguish these possibilities.
