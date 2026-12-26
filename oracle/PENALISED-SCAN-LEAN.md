@@ -63,8 +63,14 @@ and the rare scan limit with a fixed deterministic offset.
   [the varying-offset formula](notes/scan-squares.md#compact-start-intervals-and-moving-thresholds)
   with both duration cutoffs, including its expectation for independent
   random continuous offsets bounded below and converging almost surely
-  uniformly on a fixed compact interval. The conditional path law at
-  the minimum, radial bridge application and tail estimates remain.
+  uniformly on a fixed compact interval.
+* [FastScanPin](lean/Penalised/FastScanPin.lean) proves the
+  [central mark probability](notes/scan-squares.md#compact-radial-bridges-at-the-proposed-price)
+  with the correct constant for the explicit radial bridge model.
+  [FastScanBessel](lean/Penalised/FastScanBessel.lean) and
+  [FastScanRadial](lean/Penalised/FastScanRadial.lean) integrate the
+  limiting Wiener paths. The conditional path law at the minimum and
+  the estimates off the central window remain.
 
 ## Resampling and empirical costs
 

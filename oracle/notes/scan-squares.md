@@ -168,6 +168,45 @@ For independent random continuous offsets with an eventual fixed lower
 bound and almost sure uniform convergence, `random_limit` proves the
 same formula averaged over the offset. The product event is measurable
 by openness on path space. A constant lower offset dominates the
-normalised probabilities. The conditional law at a Brownian minimum,
-the radial bridge coupling and the estimates outside fixed compact
-intervals are separate steps.
+normalised probabilities.
+
+## Compact radial bridges at the proposed price
+
+[ScanPin.central_mark](../lean/Penalised/FastScanPin.lean) is a
+two-limit theorem in the explicit bridge experiment. Take two independent
+three-dimensional Wiener processes, each pinned on its own side at time
+$T$ to a deterministic vector $v$ by the formula
+$W(t)-(t/T)W(T)+(t/T)v$. On each side $T\to\infty$ and $v/T\to0$.
+Multiply their radii by $c_n\to2ar$ with $a,r>0$ and $a^2r^3=6$.
+Use the resulting offset at scaled distance $L|u-z|$ from the centre
+for a start at $u$. The scanning Wiener process is independent of both
+bridges. Assume $Lz\to\infty$ and $s_n\to s$. Write $P_n(H)$ for
+the hit probability with starts in $[z-H/L,z+H/L]$, durations as
+above, and threshold $L+(11/3)\log L+s_n$ plus the radial offset.
+For every $\varepsilon>0$, for all sufficiently large $H$, eventually in $n$,
+$$
+ \left|L P_n(H)-\frac{r e^{-s/2}}{3\sqrt{2\pi}}\right|<\varepsilon .
+$$
+
+The proof obtains convergence in probability of the random linear
+corrections from the exact endpoint laws. On every subsequence one
+can extract almost sure convergence on fixed compact windows. The
+independent random-offset theorem then applies. More generally,
+`compact_bridge` works for $x\to\infty$, $x=o(L)$.
+
+[FastScanBessel](../lean/Penalised/FastScanBessel.lean) integrates
+the two independent limiting radial paths.
+[FastScanRadial](../lean/Penalised/FastScanRadial.lean) checks the
+constant without polar coordinates. For $Z$ a triple of independent
+standard normals the Laplace transform at $(s-1)/2$ of $|Z|^2$ is
+$s^{-3/2}$ for $s>1$. Integration over $s$ yields
+$\mathbb E|Z|^{-2}=1$. Hence for each side
+$$
+ \int_0^\infty \mathbb E e^{-c\sqrt{t}|Z|/2}\,dt = 8/c^2 .
+$$
+Both sides together give $16c_*/c^2$ with the scan factor included.
+
+The order of limits matters. The central result does not control
+all starts in a growing trimmed core. It also does not identify the
+conditional law given a Brownian minimum or account for selection of
+a histogram from the data.
