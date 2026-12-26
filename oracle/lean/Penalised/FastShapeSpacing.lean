@@ -57,26 +57,24 @@ structure Smooth (f F : ℝ → ℝ) (p q y b T M β : ℝ) : Prop where
 
 def coeff (b U C J M T β : ℝ) := ShapeTrend.coeff b U C J (M*J^(1+β)) T
 
-theorem estimates (hf : Dens f g) (hs : Slopes f b U)
-    (ha : 0 ≤ α) (hb : 0 < b) (hu : b ≤ U) (hM : 0 ≤ M) (hβ : 0 < β)
-    (hC : 0 < C) (hj : 0 ≤ J) (hp : 0 ≤ p) (hq : q ≤ 1) (hJ : q-p ≤ J*h)
+theorem estimates_of (hf : Dens f g) (hs : Slopes f b U)
+    (ha : 0 ≤ α) (hb : 0 < b) (hM : 0 ≤ M) (hβ : 0 < β)
+    (hj : 0 ≤ J) (hp : 0 ≤ p) (hq : q ≤ 1) (hJ : q-p ≤ J*h)
     (sm : Smooth f F p q y b T M β) (hg : ShapeWindow.Good f X α b U w h L p q B C)
     (ht : ShapeTrend.Ready n L h w β (ShapeHeight.coeff b U 6) α b U C J (M*J^(1+β)) T)
     (hr : ShapeResidual.Ready n w (ShapeHeight.coeff b U 6) α b (T*J) h L)
-    (hz : z ∈ Icc 0 (2*L)) :
-    Estimates X α z (f y) p q y (|F y|/√(f y)) h w L
-      (ShapeCompare.allowance (coeff b U C J M T β) C L z) := by
+    (hz : z ∈ Icc 0 (2*L))
+    (hcost : coeff b U C J M T β*√(L*log L) ≤ R)
+    (hshort : L+C*log L+6 ≤ z+R) :
+    Estimates X α z (f y) p q y (|F y|/√(f y)) h w L R := by
   have hT := (abs_nonneg _).trans sm.slope
   have hh := hr.pos
   have hL : 1 ≤ L := by linarith [hr.level]
   have hv := hb.trans_le sm.pos
-  have hk : 0 ≤ coeff b U C J M T β := (ShapeTrend.coeff_pos hb
-    (hb.trans_le hu).le hC.le hj _ _).le
   have hy (x) (hx : x ∈ Icc p q) : |x-y| ≤ J*h := by
     apply le_trans _ hJ
     rw [abs_le]
     constructor <;> linarith [hx.1,hx.2,sm.base.1,sm.base.2]
-  have hlog := log_nonneg hL
   constructor
   · intro l r hl hr' he hd
     have he' := (sub_pos.mp (ht.width.trans_le he)).le
@@ -87,9 +85,7 @@ theorem estimates (hf : Dens f g) (hs : Slopes f b U)
       (ShapeLinear.taylor hf.cont.continuousOn sm.deriv sm.holder sm.base hM hβ hh h₁ h₂ hl hr')
       (hg.long l r hl hr' hd)
     rw [div_pow,sq_abs,sq_sqrt hv.le]
-    refine hc.trans ?_
-    unfold ShapeCompare.allowance coeff
-    linarith only [abs_nonneg (z-L),mul_nonneg hC.le hlog]
+    exact hc.trans hcost
   intro l r hl hr' he hd
   have he' := sub_pos.mp (ht.width.trans_le he)
   obtain ⟨x,hx,hx'⟩ := exists_hasDerivAt_eq_slope (prim f) f he'
@@ -104,8 +100,52 @@ theorem estimates (hf : Dens f g) (hs : Slopes f b U)
   have hcost := ShapeResidual.tiny hr ha hb ht.width hg.heights hf hs
     (hp.trans hl) (hr'.trans hq) he ((half_le_self hb.le).trans sm.pos)
     (mul_nonneg hT hj) hmean hz (by linarith only [hscore,hg.small,hL]) hd
+  linarith only [hcost,hscore,hshort]
+
+theorem estimates (hf : Dens f g) (hs : Slopes f b U)
+    (ha : 0 ≤ α) (hb : 0 < b) (hu : b ≤ U) (hM : 0 ≤ M) (hβ : 0 < β)
+    (hC : 0 < C) (hj : 0 ≤ J) (hp : 0 ≤ p) (hq : q ≤ 1) (hJ : q-p ≤ J*h)
+    (sm : Smooth f F p q y b T M β) (hg : ShapeWindow.Good f X α b U w h L p q B C)
+    (ht : ShapeTrend.Ready n L h w β (ShapeHeight.coeff b U 6) α b U C J (M*J^(1+β)) T)
+    (hr : ShapeResidual.Ready n w (ShapeHeight.coeff b U 6) α b (T*J) h L)
+    (hz : z ∈ Icc 0 (2*L)) :
+    Estimates X α z (f y) p q y (|F y|/√(f y)) h w L
+      (ShapeCompare.allowance (coeff b U C J M T β) C L z) := by
+  have hk : 0 ≤ coeff b U C J M T β := (ShapeTrend.coeff_pos hb
+    (hb.trans_le hu).le hC.le hj _ _).le
+  have hlog := log_nonneg (show 1 ≤ L by linarith [hr.level])
+  refine estimates_of hf hs ha hb hM hβ hj hp hq hJ sm hg ht hr hz ?_ ?_
+  · unfold ShapeCompare.allowance
+    linarith only [abs_nonneg (z-L),mul_nonneg hC.le hlog]
   unfold ShapeCompare.allowance
-  linarith only [hcost,hscore,neg_abs_le (z-L),mul_nonneg hk (sqrt_nonneg (L*log L))]
+  linarith only [neg_abs_le (z-L),mul_nonneg hk (sqrt_nonneg (L*log L))]
+
+/-- Above L the short-bin price contributes no positive error, even if
+the price is much further than log L from the transition. -/
+theorem above (hf : Dens f g) (hs : Slopes f b U)
+    (ha : 0 ≤ α) (hb : 0 < b) (hu : b ≤ U) (hM : 0 ≤ M) (hβ : 0 < β)
+    (hC : 0 < C) (hj : 0 ≤ J) (hp : 0 ≤ p) (hq : q ≤ 1) (hJ : q-p ≤ J*h)
+    (sm : Smooth f F p q y b T M β) (hg : ShapeWindow.Good f X α b U w h L p q B C)
+    (ht : ShapeTrend.Ready n L h w β (ShapeHeight.coeff b U 6) α b U C J (M*J^(1+β)) T)
+    (hr : ShapeResidual.Ready n w (ShapeHeight.coeff b U 6) α b (T*J) h L)
+    (hlog : 1 ≤ log L) (hz : z ∈ Icc L (2*L)) :
+    Estimates X α z (f y) p q y (|F y|/√(f y)) h w L
+      ((coeff b U C J M T β+C+6)*√(L*log L)) := by
+  have hk : 0 ≤ coeff b U C J M T β := (ShapeTrend.coeff_pos hb
+    (hb.trans_le hu).le hC.le hj _ _).le
+  have hL : 1 ≤ L := by linarith [hr.level]
+  have hv := one_le_sqrt.mpr (one_le_mul_of_one_le_of_one_le hL hlog)
+  have h₁ : log L ≤ √(L*log L) := by
+    have hl := zero_le_one.trans hlog
+    have hp := zero_lt_one.trans_le hL
+    rw [le_sqrt hl (by positivity),sq]
+    exact mul_le_mul_of_nonneg_right ((log_le_sub_one_of_pos hp).trans
+      (sub_le_self _ zero_le_one)) hl
+  refine estimates_of hf hs ha hb hM hβ hj hp hq hJ sm hg ht hr
+    ⟨by linarith [hz.1],hz.2⟩ ?_ ?_
+  · exact mul_le_mul_of_nonneg_right (by linarith) (sqrt_nonneg _)
+  linarith only [hv,mul_le_mul_of_nonneg_left h₁ hC.le,hz.1,
+    mul_nonneg hk (sqrt_nonneg (L*log L))]
 
 section Limits
 variable {ι : Type*} {u : Filter ι} {N : ι → ℕ} {V H₀ W Z : ι → ℝ}

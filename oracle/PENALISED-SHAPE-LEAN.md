@@ -124,12 +124,53 @@ tends to zero after division by $L$ for fixed $m$.
 [ShapeCubic](lean/Penalised/FastShapeCubic.lean) bounds the block
 mean and the deviation of each long from that mean.
 
-## Remaining selection and risk argument
+## From a selected cut to a scan
 
-[ShapeSlack.count_improvements](lean/Penalised/FastShapeSlack.lean)
-bounds the number of local improvements of size greater than $\eta$
-by $2/\eta$ for a one-unit fit, when interfaces two ranks apart are
-disjoint. Isolation gives a necessary score threshold. The probability
-of selection also depends on the optimised exterior. The two exterior
-shifts, conversion to expected short loss, long-bin pressure response
-and price localisation are still needed for the sharp optimal price.
+[ShapeInterface.Cut](lean/Penalised/FastShapeInterface.lean) records
+two consecutive long bins and the optional short between them. Write
+them as $[A,t)$ and $[u,B)$, with $t=u$ for an empty cut.
+The collapsed location is $t$. On a tile shorter than the long-bin
+lower bound from the spacing estimate, there is at most one such
+location. [ShapeAnchor](lean/Penalised/FastShapeAnchor.lean) bounds
+both anchor distances and the coefficient in the proxy variation.
+It also handles a short straddling either end of the tile.
+
+For $\lambda\in[L,2L]$, `ShapeSpacing.above` bounds the long-bin errors
+and the positive excess of a short over its price by a fixed multiple
+of $\sqrt{L\log L}$ under the window estimates. The bound holds even
+for prices far above the transition. By replacing the patch with two
+bins split at the midpoint, [ShapeBalance.of_estimates](lean/Penalised/FastShapeBalance.lean)
+gives
+$$
+ |2t-A-B|/h \le K(\log L/L)^{1/4}.
+$$
+Here $K$ uses bounds on local slope, long spacings, span and score
+errors. [ShapeCore.core_compared](lean/Penalised/FastShapeCore.lean)
+uses this inequality for the observed proxy, given the motion and
+empirical noise bounds.
+
+[ShapeSwap.Optimal](lean/Penalised/FastShapeSwap.lean) allows a local
+tolerance smaller than the global one. `ShapeCore.count_failures`
+bounds the number of distinct interfaces violating a local tolerance
+$\delta>0$ by $2/\delta$ for a one-unit fit. The proof separates
+odd and even interfaces so that gains add without double counting
+a shared long bin. The tolerance is in original score units.
+
+`ShapeCore.tests` applies the scan tests to a selected interface.
+Assume the anchor bounds, the actual score approximation and the
+proxy variation bound with error $\epsilon$. The price shift $\xi$
+must exceed $\delta/f_0^\alpha+3\epsilon$. A selected short at a
+trimmed location forces a hit at offset $x-\xi$. A selected empty
+cut in the core excludes a hit at $x+\xi$. The respective scan
+coefficients are $a(2\rho-3\eta)$ and $a(2\rho+3\eta)$, where
+$\eta$ is the spacing tolerance and $a=|f'(y)|/\sqrt{f(y)}$.
+
+## What remains
+
+These implications concern the selected interface. Using them in
+probability requires the [exterior comparison](notes/rare-exterior.md),
+including which cells win after the exterior has been optimised.
+The two shifts must be applied to the histogram, the resulting
+probabilities converted to expected short loss, and the long-bin
+pressure response and price localisation established to reach the
+[sharp optimal price](notes/critical-optimum.md).
