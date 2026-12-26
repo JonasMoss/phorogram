@@ -1,9 +1,9 @@
 # Equal-height cuts below the quadratic scale
 
-**New paper argument for review.** The estimates for ties below have not
-been independently reviewed. We use three finite-sample estimates proved
-in Lean and give their statements below. The new asymptotic conclusions
-are on paper. Throughout, the grid is deterministic. The target is the
+**Reviewed paper argument.** See the [subdivision report](../reviews/grid-subdivisions-referee.md)
+and [phase report](../reviews/grid-ratio-upper-referee.md) from two independent
+AI reviewers. Section 1 lists the three finite-sample inputs proved in Lean.
+The asymptotic conclusions are on paper. Throughout, the grid is deterministic. The target is the
 true density and the bin masses are empirical.
 
 ## Result
@@ -30,7 +30,7 @@ $\min_P v(P)=m^-$ and $m^+\le R+E$.
 $$
  \mathbb E R\lesssim_f J,\qquad \mathbb E m^+\lesssim_f J.
 $$
-If $T\ll G\ll n^2$ then $\mathbb E E=o(J)$. In particular
+If $T/G\to0$ and $G/n^2\to0$ then $\mathbb E E=o(J)$. In particular
 $$
  \frac{m^+}{m^-}\to_P1
  \quad\Longleftrightarrow\quad
@@ -74,7 +74,8 @@ $(3/4,5/4)$. This example alone says nothing about limiting frequencies.
 Use $0<\lambda\le f\le M$, and write $N(u)$ for the sample count to the
 left of $u$ in the new units. A bin of $l$ cells with $k$ observations
 has height $a=k/(\nu l)$. At every knot $N$ equals the fitted cumulative
-count. We quote the following for $G\ge T$.
+count. We quote the following for $G\ge T$ and $n\ge8$. The finite smaller
+sample sizes follow from $m^+\le n$ for the order bound.
 
 * [Energy](../lean/GridH1/Energy.lean), `grid_cheap_all`. The common
   minimum squared loss $L$ satisfies $\mathbb E(nL)\lesssim T$.
@@ -228,7 +229,7 @@ function at $1+1/(2C_f B_Q)$ gives an exponential tail on scale $B_Q$.
 
 **Deep cuts on a grid of moderate size in the cell.** For fixed first and
 last deep sites the line is specified by its total integer count between
-them. Write $\mu_i$ for the Poisson means of their successive cells,
+them. Write $\mu_i$ for the Poisson means of their successive grid cells,
 nondecreasing, and $m=\nu a$ for the mean per cell of the proposed line.
 On a count vector $x_i$ with the specified total and all partial sums of
 $x_i-m$ nonnegative, the likelihood relative to independent
@@ -251,8 +252,10 @@ in $2+h$, as is the maximum relevant integer increment $O_f(1+S_Q)$.
 Union over endpoints and totals for both tests. This proves (5) in this case.
 
 **Very many grid points.** Put $R_0=2+h$, and now $\nu<R_0^{-12}$.
-For each list of at least two cuts specify $q$, the number of steps between
-its first and last cuts, and those two times rounded down on a local mesh
+Treat each end sublist and the deep sublist separately. A sublist of
+length at most one costs one. For each longer sublist specify $q$,
+the number of steps between its first and last cuts (at most $2MA/q$
+for an end sublist), and those two times rounded down on a local mesh
 $\delta=c_f R_0^{-8}$. There are polynomially many choices in $R_0$.
 By interpolation all possible step times lie in specified windows of length
 $\delta$, with centers spaced at least $c'_f q$ for sufficiently small
@@ -271,7 +274,8 @@ generating function therefore bounds the maximum possible $k$.
 
 For the deep test each cut except the last requires at least one observation
 in the next cell by the one-sided condition. Enlarge the windows to the right
-by $\nu$. They are disjoint for large $h$, and the sum of their means is
+by $\nu$, reversing the direction for a decreasing piece including the
+choice of the next cell. The windows are disjoint for large $h$, and the sum of their means is
 $O_f((1+S_Q)(\delta+\nu))=O_f(1)$. The total number of observations there
 therefore has an exponential tail. For bounded $h$ just bound all cuts by
 one plus the total count in the block of bounded length. Union over the

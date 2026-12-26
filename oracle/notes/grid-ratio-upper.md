@@ -1,10 +1,13 @@
 # Ratio one on approach to the quadratic grid
 
-**Paper argument for review.** Conditional on the crossing estimates and
+**Reviewed paper argument.** Conditional on the crossing estimates and
 Brownian local limit of [MC](mean-constant.md), the block construction of
 [BL](borel-law.md) and [GP](grid-phase.md), the upper bound of
 [RF](renewal-fifth.md), and the new [subdivision estimate](grid-subdivisions.md).
-This joint limit has not been independently reviewed or formalized.
+Two independent AI reviewers checked the deductions in the
+[phase report](../reviews/grid-ratio-upper-referee.md) and the
+[subdivision report](../reviews/grid-subdivisions-referee.md).
+The joint limit remains unformalized.
 
 **Claim.** Fix $f(x)=1+s(x-1/2)$, $0<s<2$. For deterministic $G$ put
 $h=(n^2/G)^{1/5}$, $T=n^{1/3}$, $J=T^2/h$. If
@@ -91,7 +94,10 @@ The short rank span of a retained type is at most $LD$, a polynomial in $h$.
 ## 3. Uniform averaging on a word of $M$ gaps
 
 The following assertions hold except on an event of probability $o(1/h)$
-for a fresh word, uniformly over the retained root resolutions.
+for a fresh word at each retained root resolution. More precisely the
+supremum over those $z$ of the failure probability at $z$ is $o(1/h)$.
+For a given $z$ the event works simultaneously for every initial phase
+$U$. Section 5 assigns one deterministic $z$ to each root before sampling.
 
 * The rank span is at most $M^3$, by truncation and the Borel tail.
   The middle half in gap index has a gap at least $M^{3/2}$, except with probability

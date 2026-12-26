@@ -7,7 +7,9 @@ especially items 4 and 6.
 
 ## The greatest occupied count
 
-Three paper arguments awaiting review address ties. [Subdivisions](grid-subdivisions.md)
+Three paper arguments address ties. See the independent AI reviews of
+[the phase transfers](../reviews/grid-ratio-upper-referee.md) and
+[the cut bounds](../reviews/grid-subdivisions-referee.md). [Subdivisions](grid-subdivisions.md)
 gives the matching upper order for positive densities with finitely many
 pieces of slope bounded above and away from zero, with an extension to
 finite-order critical points. It gives ratio one in the middle for a class

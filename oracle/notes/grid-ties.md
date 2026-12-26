@@ -1,8 +1,10 @@
 # When equal heights change the leading count on a quadratic grid
 
-**Paper argument for review.** This extends [the phase argument](grid-phase.md)
-(GP), conditional on its crossing, word and transfer estimates. The extension
-has not been independently reviewed or proved in Lean. The [Lean order
+**Reviewed paper argument.** This extends [the phase argument](grid-phase.md)
+(GP), conditional on its crossing, word and transfer estimates. See the
+[phase report](../reviews/grid-ratio-upper-referee.md) and the
+[subdivision report](../reviews/grid-subdivisions-referee.md) from two
+independent AI reviewers. The extension remains on paper. The [Lean order
 theorem](grid-quadratic.md) alone cannot distinguish the two constants.
 
 ## The two counts
@@ -15,6 +17,11 @@ count obtainable by subdividing these pieces without changing $H$.
 We may insert all grid points on each piece where the empirical cumulative
 count equals the fitted one. Each such interior point strictly separates
 integer counts, and inserting any subset leaves the other points feasible.
+
+All pointwise statements about $q_\pm$ use irrational resolutions. Values
+at rational resolutions can be set to zero in the spatial integrals, since
+each occurs at most once. This convention makes no claim about a pinned
+endpoint at a rational resolution.
 
 **Claim.** With $z(x)=ds/f(x)^3$, define
 $$
