@@ -1,6 +1,6 @@
 # Two further leads on grid risk and counts
 
-**Working arguments, unrefereed.** The separate [weak-trend result](weak-trends.md)
+**Historical sketches.** The separate [weak-trend result](weak-trends.md)
 concerns the statistical cost of oracle knowledge. Here the target is
 fixed and only the grid changes. We record the remaining arguments for
 issue 5, items 2 and 4, to make them available for checking. Neither
@@ -53,6 +53,11 @@ A referee should check this substitution against all uses of the
 old lower cutoff in Lemmas 10–12.
 
 ## 2. A possible closure of the upper gap in occupied counts
+
+**Update.** The [subsequent proof](count-upper-gap.md) covers every
+deterministic grid for strictly positive nonuniform densities. It
+uses different radii for occupation and swing tests and handles
+small denominators by a separate variation estimate.
 
 Take a strictly positive nonuniform $H^1$ density bounded between
 $\lambda$ and $M$. Use the [certified site proof](grid-h1-sites.md)
