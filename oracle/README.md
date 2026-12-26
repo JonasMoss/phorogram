@@ -26,6 +26,7 @@ both the loss attained by the histogram and the number of bins it uses.
 [Cross-power transfer](PENALISED-FAST-TRANSFER-LEAN.md) gives the sharp realised loss at any fixed evaluation power and the ordinary bin count for every fitting power.
 [Sharp expected squared error](PENALISED-EXPECTATION-LEAN.md) proves mean absolute convergence of the scaled loss for every fixed fitting power under measurable loss.
 [Infinite expected forward KL](PENALISED-FAST-KL-LEAN.md) proves the obstruction for unsmoothed near fits at every fixed fitting power.
+[Uniform smoothing](PENALISED-SMOOTH-KL-LEAN.md) gives finite expected forward KL with the sharp constant at every fixed fitting power.
 
 [Uniform score expansion](PENALISED-EXPANSION-LEAN.md) proves equation (2) including the centred term and junction bins.
 [Fitted-score comparison](PENALISED-SCORE-LEAN.md) bounds the Taylor and penalty errors and isolates the centred term.

@@ -99,6 +99,54 @@ local notation "μ" => iidLaw (densLaw f)
 def MeasurableLoss (f : ℝ → ℝ) (E : Fit) :=
   ∀ᶠ n in atTop, AEStronglyMeasurable (fun X => histLoss f X (E n X)) (iidLaw (densLaw f) n)
 
+theorem mean_abs_of_envelope (hf : Dens f g) (hw : Dense w)
+    {Y : ∀ n : ℕ, (Fin n → ℝ) → ℝ} {c J W B C : ℝ}
+    (hm : ∀ᶠ n in atTop, AEStronglyMeasurable (Y n) (μ n))
+    (hprob : ConvergesProb μ (fun n X => (δ n)^2*Y n X) c)
+    (hJ : 0 < J) (hW : 0 < W) (hB : 0 < B) (_hC : 0 < C)
+    (hall : ∀ᶠ n in atTop, ∀ᵐ X ∂μ n, 0 ≤ Y n X ∧ Y n X ≤ J*n)
+    (hbnd : ∀ᶠ n in atTop, ∃ (R : (Fin n → ℝ) → ℝ) (A : Set (Fin n → ℝ)),
+      (∀ X, 0 ≤ R X) ∧ Integrable R (μ n) ∧ (∫ X, R X ∂μ n) ≤ C/Λ n ∧
+      (μ n).real A ≤ B/n^2 ∧ ∀ᵐ X ∂μ n, X ∉ A → (δ n)^2*Y n X ≤ W+R X) :
+    (∀ᶠ n in atTop, Integrable (Y n) (μ n)) ∧
+    Tendsto (fun n => ∫ X, |(δ n)^2*Y n X - c| ∂μ n) atTop (𝓝 0) := by
+  have := hf.prob
+  constructor
+  · filter_upwards [hall,hm] with n hn hm'
+    apply (integrable_const (J*n)).mono' hm'
+    filter_upwards [hn] with X hx
+    rw [Real.norm_of_nonneg hx.1]; exact hx.2
+  apply tendsto_order.mpr
+  refine ⟨fun z hz => Eventually.of_forall fun _ =>
+    hz.trans_le (integral_nonneg fun _ => abs_nonneg _),?_⟩
+  intro z hz
+  have he : 0 < z/4 := by positivity
+  have hp := (hprob (z/4) he).mul_const (W+|c|)
+  rw [zero_mul] at hp
+  have hr : Tendsto (fun n => C/Λ n) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop hw.gap_top
+  have ht : Tendsto (fun n => B*J/δ n) atTop (𝓝 0) :=
+    tendsto_const_nhds.div_atTop hw.scales.count_top
+  filter_upwards [hall,hm,hbnd,hp.eventually_lt_const he,hr.eventually_lt_const he,
+    ht.eventually_lt_const he,hw.gap_top.eventually (eventually_ge_atTop 1),
+    hw.scales.count_top.eventually (eventually_gt_atTop 0),eventually_ge_atTop 1]
+    with n hn hm' hbd hp' hr' ht' hl hd hn'
+  obtain ⟨R,A,hR,hi,hmean,hA,hgood⟩ := hbd
+  have hY : ∀ᵐ X ∂μ n, 0 ≤ (δ n)^2*Y n X ∧
+      (δ n)^2*Y n X ≤ (δ n)^2*(J*n) := by
+    filter_upwards [hn] with X hx
+    exact ⟨mul_nonneg (sq_nonneg _) hx.1,
+      mul_le_mul_of_nonneg_left hx.2 (sq_nonneg _)⟩
+  have hrare : (μ n).real A*((δ n)^2*(J*n)) ≤ B*J/δ n := by
+    refine (mul_le_mul_of_nonneg_right hA (by positivity : 0 ≤ (δ n)^2*(J*n))).trans ?_
+    have hl' := zero_lt_one.trans_le hl
+    rw [scale_identity n hl']
+    field_simp
+    exact hl
+  refine (mean_error (c := c) (hm'.const_mul _) hY hW (by positivity) hR hi hgood he).2.trans_lt ?_
+  change (μ n).real {X | z/4 ≤ |(δ n)^2*Y n X-c|}*(W+|c|) < z/4 at hp'
+  linarith only [hp',hr',ht',hmean,hrare]
+
 set_option maxHeartbeats 900000 in
 theorem Model.l2_mean_abs (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)
     (hE : FittedRows f γ w b E) (hm : MeasurableLoss f E) :
@@ -118,46 +166,11 @@ theorem Model.l2_mean_abs (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)
     filter_upwards [hw.scales.mass_top.eventually (eventually_ge_atTop 1),
       hw.gap_top.eventually (eventually_ge_atTop 1)] with n hn hl
     exact hl.trans ((one_le_div (zero_lt_one.trans_le hl)).mp hn)
-  have hall : ∀ᶠ n in atTop, ∀ᵐ X ∂μ n, histLoss f X (E n X) ≤ J*n := by
+  apply mean_abs_of_envelope h.dens hw hm (h.cross_l2 hw hb hE) hJ hW hB hC _ hbnd
+  ·
     filter_upwards [hu,hE,eventually_ge_atTop 1] with n hn he hn'
     filter_upwards [he,h.dens.reg n] with X hx hx'
-    exact crude_loss h.dens.cont hn' hn hx'.mem hx.valid
-  constructor
-  · filter_upwards [hall,hm] with n hn hm'
-    apply (integrable_const (J*n)).mono' hm'
-    filter_upwards [hn] with X hx
-    rwa [Real.norm_of_nonneg (histLoss_nonneg _ _ _)]
-  apply tendsto_order.mpr
-  refine ⟨fun z hz => Eventually.of_forall fun _ =>
-    hz.trans_le (integral_nonneg fun _ => abs_nonneg _),?_⟩
-  intro z hz
-  let c := allocation f g 1/2
-  have he : 0 < z/4 := by positivity
-  have hp := (h.cross_l2 hw hb hE (z/4) he).mul_const (W+|c|)
-  rw [zero_mul] at hp
-  have hr : Tendsto (fun n => C/Λ n) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop hw.gap_top
-  have ht : Tendsto (fun n => B*J/δ n) atTop (𝓝 0) :=
-    tendsto_const_nhds.div_atTop hw.scales.count_top
-  filter_upwards [hall,hm,hbnd,hp.eventually_lt_const he,hr.eventually_lt_const he,
-    ht.eventually_lt_const he,hw.gap_top.eventually (eventually_ge_atTop 1),
-    hw.scales.count_top.eventually (eventually_gt_atTop 0),eventually_ge_atTop 1]
-    with n hn hm' hbd hp' hr' ht' hl hd hn'
-  obtain ⟨R,A,hR,hi,hmean,hA,hgood⟩ := hbd
-  have hY : ∀ᵐ X ∂μ n, 0 ≤ (δ n)^2*histLoss f X (E n X) ∧
-      (δ n)^2*histLoss f X (E n X) ≤ (δ n)^2*(J*n) := by
-    filter_upwards [hn] with X hx
-    exact ⟨mul_nonneg (sq_nonneg _) (histLoss_nonneg _ _ _),
-      mul_le_mul_of_nonneg_left hx (sq_nonneg _)⟩
-  have hrare : (μ n).real A*((δ n)^2*(J*n)) ≤ B*J/δ n := by
-    refine (mul_le_mul_of_nonneg_right hA (by positivity : 0 ≤ (δ n)^2*(J*n))).trans ?_
-    have hl' := zero_lt_one.trans_le hl
-    rw [scale_identity n hl']
-    field_simp
-    exact hl
-  refine (mean_error (c := c) (hm'.const_mul _) hY hW (by positivity) hR hi hgood he).2.trans_lt ?_
-  change (μ n).real {X | z/4 ≤ |(δ n)^2*histLoss f X (E n X)-c|}*(W+|c|) < z/4 at hp'
-  linarith only [hp',hr',ht',hmean,hrare]
+    exact ⟨histLoss_nonneg _ _ _,crude_loss h.dens.cont hn' hn hx'.mem hx.valid⟩
 
 /-- The sharp MISE limit for every fixed fitting power. -/
 theorem Model.expected_l2 (h : Model f g γ M) (hw : Dense w) (hb : Margin w b)

@@ -48,6 +48,9 @@ $w_n\to0$. This gives the finite-sample inequalities eventually.
 
 ## Relation to the other limits
 
+[Mixing in uniform mass](PENALISED-SMOOTH-KL-LEAN.md) with weight $1/n$
+after fitting restores the sharp limit in expectation.
+
 The [probability limit](PENALISED-FAST-TRANSFER-LEAN.md) remains valid
 because the probability of any empty bin vanishes. The
 [expected squared error](PENALISED-EXPECTATION-LEAN.md) remains finite
