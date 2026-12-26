@@ -1,5 +1,6 @@
 # Fixed-offset risk and the next penalty scale
 
+For the current Lean coverage and upstream probability sources see the [scan, refresh and pressure audit](PENALISED-SCAN-LEAN.md).
 The [curve](notes/critical-curve.md) is a paper proof draft. Two separate
 agent reviews checked the [scan, bridge and transform](reviews/curve-local-ref.md)
 and the [global selection argument](reviews/curve-selection-ref.md).
