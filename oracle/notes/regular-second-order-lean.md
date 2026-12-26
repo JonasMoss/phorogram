@@ -53,8 +53,8 @@ The paper proof is [regular-ranking.md](regular-ranking.md). KMT is [vendored](.
 | Part | Folder | Status |
 |---|---|---|
 | Lemma 1: maxima of linear plus quadratic Gaussian forms | [`Maxima`](../lean/RegularSecond/Maxima/Main.lean) | **proved**: `maximaUpper`, `maximaLower`, and the versions for sequences |
-| Bias under (S), means of the lag criteria, localization, the ellipse argument, best weights | `Select` | open |
-| Noise: bounds on the menu, Gaussian replacement, covariances | `Noise` | open |
+| Bias under (S), means of the lag criteria, localization, the ellipse argument, best weights | [`Select`](../lean/RegularSecond/Select/Interface.lean) | **proved**. Both goals follow from the statement `NoiseFacts` alone: `hindsight_unit_of_noise`, `ranking_unit_of_noise`. Theorem 3(a) is `share_le`, `bestWeights_share`, `bestWeights_rule` |
+| Noise: bounds on the menu, Gaussian replacement, covariances | `Noise` | in progress. Its target is `NoiseFacts` |
 
 ## Also open
 

@@ -293,7 +293,17 @@ So the criterion is $c_n+M^\circ+D+R$ with (R1), (R2). Theorem 1 with $Z=D$ give
 
 For random $\hat B$ the same holds if for each $\epsilon>0$ $P\big(|\hat B-B|>\epsilon n^{-1/12}(\log n)^{1/4}\big)=O(n^{-2})$.
 
-## 11. Checks
+## 11. Simplifications found in the Lean proof
+
+The [selection part](../lean/RegularSecond/Select/Interface.lean) is proved in Lean on $[0,1]$, given the bounds on the noise, and is simpler than the text above in several places.
+
+- **One form is enough.** $u_1Z+u_2D$ is again a local form, with weights $u_1a+u_2\delta_0$ and slope part $u_1v$. So the loss, the criteria and every direction in section 5 are instances of one statement about one form, and hindsight is the case $u=(0,-1)$.
+- **The excess risk is explicit.** With $t=m/m_0$, $M^\circ-\min M^\circ=\frac{m_0}n\cdot\frac{(t-1)^2(2t+1)}{2t^2}$, so (0) needs no expansion.
+- **(F1) is not needed.** Averaging over $\sqrt m$ neighbouring bins gives $\int_If'^2\le C/\sqrt m$ for every bin, which is enough.
+- **The noise near $m_0$ may be bounded up to any small power of $m_0$**, since that bound only serves the localization.
+- **Expectations need no uniform integrability.** Above: off an event of probability $O(1/n)$ the shortfall is $O(\gamma_n)$ for every $m$, and it is never more than $\inf M$. Below: $L(G_0)-\min L\ge0$ and $\mathbb EL(G_0)=M(G_0)$, so Markov's inequality is enough.
+
+## 12. Checks
 
 - [det_checks.py](../sim/regular/ranking/det_checks.py), exact: closed forms of $\Sigma_K,\alpha$ and (13) for $K\le8$ in rational arithmetic. Variation over $|k|\le m_0^{3/4}$ of the mean of the biased cross-validation criterion minus $12M^\circ$, over $12\gamma_n$, for $f=1+1.6(x-\frac12)$ at $m_0=10^2,10^3,10^4$: $0.055,0.006,0.001$ with $S_1$, but $183,2553,38708$ with raw $T_0,T_1$. In Theorem 5 the deterministic error is at most $0.004\gamma_n$ and the mean of $\|\Pi\zeta_G\|^2$ varies by $0.007$ to $0.022\,\gamma_n$ at $m_0=1600$ (linear, Beta(2,2), tent). The kink of the tent is a knot there, the favourable case. Off the knots the deterministic error is $0.029\gamma_n$.
 - [ranking.py](../sim/regular/ranking/ranking.py): (1) against numerical integration for random weights, random search for $\rho_K$, the double bin integrals.
