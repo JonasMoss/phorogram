@@ -68,7 +68,9 @@ theorem height_bound (hn : 0 < n) (ho : IsOptimal ramp X (u ++ a :: b :: v)) :
 /-- Error tolerance for the squared height. -/
 def mesh (n : ℕ) : ℝ := (1 / (n : ℝ)) ^ 2 / 16
 
-private theorem margins {g h w t : ℝ} (hh : 0 < h) (ht : 0 ≤ t) (hg : h < g)
+/-- Both factors governing the gain of a split have a uniform lower
+bound at the predicted width `t`, after scaling by `g²`. -/
+theorem margins {g h w t : ℝ} (hh : 0 < h) (ht : 0 ≤ t) (hg : h < g)
     (he : g ^ 2 - h ^ 2 = 2 * (h*w - g*t)) :
     g*t * (h*w - g*t) ≤ g^2 * (g*t - h*t) ∧
     g*t * (h*w - g*t) ≤ g^2 * (2*t*(w-t) - (g*t - h*t)) := by
