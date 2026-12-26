@@ -411,3 +411,7 @@ cutoffs $D\downarrow0$, then [short tails](count-short-tail.md)
 §4 applies. No independence between the optimizer and its clock
 is available. A bound for the excursion sum alone would miss the
 effect of joining several excursions into one edge.
+
+A [direct bridge simulation](../sim/ratio_one/pinned.md) measures
+this normalized second moment for $D=1$. Its finite-scale decline
+motivates the test but leaves the rate open.
