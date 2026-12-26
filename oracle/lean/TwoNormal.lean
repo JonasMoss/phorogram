@@ -1,6 +1,8 @@
 module
 
 public import TwoNormal.Interface
+public import TwoNormal.FewEnd
+public import TwoNormal.LinesMain
 public import TwoNormal.Main
 public import TwoNormal.NearLaw
 public import TwoNormal.OuterMain
