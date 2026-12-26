@@ -282,4 +282,206 @@ theorem widths_sum (hn : 0 < n) (h : Encodes I D L) (b : ℕ) (S : Finset (Fin n
   · exact subtotal_le hn h b ((I.search_bound hn b).2 _ List.mem_cons_self).1 S
 
 end Input
+
+/-- The leading 23 bits cover `50 * 2^17`, and the factor seven
+accounts for the initial `n²` and bisection depth `5 clog₂ n`. -/
+def word (n b t : ℕ) := b + 23 + 7*Nat.clog 2 n + t
+
+def budget (n b t : ℕ) := 5 * word n b t + 1
+
+private theorem scalar_bounds (n b t : ℕ) :
+    let M := 2^word n b t
+    2 ≤ M ∧ 2^t ≤ M ∧ 4*n ≤ M ∧ scale n b ≤ M ∧ 50*n^2*2^(Run.steps n b) ≤ M := by
+  intro M
+  let g := Nat.clog 2 n
+  have hn : n ≤ 2^g := Nat.le_pow_clog (by decide) _
+  have h (j : ℕ) (hj : j ≤ b + 23 + 7*g + t) : 2^j ≤ M :=
+    Nat.pow_le_pow_right (by decide) hj
+  refine ⟨h 1 (by omega),h t (by omega),?_,?_,?_⟩
+  · calc
+      _ ≤ 2^2 * 2^g := Nat.mul_le_mul_left 4 hn
+      _ ≤ M := by rw [← pow_add]; apply h; omega
+  · calc
+      _ ≤ 2^12 * (2^g)^2 * 2^b := Nat.mul_le_mul_right _ (Nat.mul_le_mul_left _ (Nat.pow_le_pow_left hn 2))
+      _ ≤ M := by rw [← pow_mul,← pow_add,← pow_add]; apply h; omega
+  · calc
+      _ ≤ 2^6 * (2^g)^2 * 2^(Run.steps n b) :=
+        Nat.mul_le_mul_right _ (Nat.mul_le_mul (by decide) (Nat.pow_le_pow_left hn 2))
+      _ ≤ M := by
+        rw [← pow_mul,← pow_add,← pow_add]
+        apply h
+        change 6 + g*2 + (b+17+5*g) ≤ _
+        omega
+
+private theorem size_of_power {x k w : ℕ} (hk : k ≤ 5) (hx : x ≤ (2^w)^k) :
+    x.size ≤ 5*w+1 := by
+  rw [Nat.size_le,pow_succ]
+  have hm := hx.trans (Nat.pow_le_pow_right (by positivity : 0 < 2^w) hk)
+  rw [← pow_mul,mul_comm w] at hm
+  exact hm.trans_lt (by have : 0 < 2^(5*w) := by positivity
+                        omega)
+
+private theorem add_bound {M x y j : ℕ} (hm : 2 ≤ M) (hx : x ≤ M^j) (hy : y ≤ M^j) :
+    x+y ≤ M^(j+1) := by
+  rw [pow_succ]
+  exact (Nat.add_le_add hx hy).trans (by rw [← mul_two]; exact Nat.mul_le_mul_left _ hm)
+
+namespace Input
+
+variable {I : Input n} {D : Data n} {L : ℚ} {s : Frame}
+
+/-- Bounds cover the endpoint updates, integer quotient, integer square
+root, all partial sums, and both sides of the three stopping tests. -/
+structure Bounded (I : Input n) (b W : ℕ) (s : Frame) : Prop where
+  scaleBits : (scale n b).size ≤ W
+  lo : (2*s.lo).size ≤ W
+  hi : (2*s.hi).size ≤ W
+  center : s.center.size ≤ W
+  twice : s.twice.size ≤ W
+  common : (n^2*s.twice).size ≤ W
+  mass : ∀ i, (I.P i).size ≤ W
+  offset : ∀ i, (I.C i).size ≤ W
+  shifted : ∀ i, (scale n b * I.P i).size ≤ W
+  num : ∀ i, (I.num b s i).size ≤ W
+  den : ∀ i, (I.den s i).size ≤ W
+  sqrtInput : ∀ i, (I.num b s i / I.den s i).size ≤ W
+  ticks : ∀ i, (I.ticks b s i).size ≤ W
+  subtotal : ∀ S : Finset (Fin n), (∑ i ∈ S, I.ticks b s i).size ≤ W
+  gap : ((s.hi-s.lo)*n*scale n b).size ≤ W
+  target : (I.A*scale n b).size ≤ W
+  low : (I.total b s*I.B).size ≤ W
+  high : ((I.total b s+n)*I.B).size ≤ W
+
+theorem bounded (hn : 0 < n) (h : Encodes I D L) (hC : ∀ i, I.C i ≤ 4*n)
+    {t : ℕ} (ha : I.A.size ≤ t) (hb : I.B.size ≤ t)
+    (b : ℕ) (hs : s.Good n) (hd : s.d ≤ 2^Run.steps n b) : Bounded I b (budget n b t) s := by
+  let M := 2^word n b t
+  obtain ⟨hm,ht,h4,hS,h50⟩ := scalar_bounds n b t
+  have hM : 1 ≤ M := one_le_two.trans hm
+  have hA : I.A ≤ M := (Nat.size_le.mp ha).le.trans ht
+  have hB : I.B ≤ M := (Nat.size_le.mp hb).le.trans ht
+  have hnM : n ≤ M := (Nat.le_mul_of_pos_left n (by decide : 0 < 4)).trans h4
+  have hP (i) : I.P i ≤ M := (mass_le hn h i).trans hnM
+  have hO (i) : I.C i ≤ M := (hC i).trans h4
+  have hhi : 2*s.hi ≤ M := by
+    calc
+      _ ≤ 2*(25*n^2*s.d) := Nat.mul_le_mul_left _ hs.upper
+      _ = 50*n^2*s.d := by ring
+      _ ≤ _ := (Nat.mul_le_mul_left _ hd).trans h50
+  have hlow : 2*s.lo ≤ M := (Nat.mul_le_mul_left _ hs.ordered).trans hhi
+  have hd2 : s.twice ≤ M := (Nat.mul_le_mul_left 2 hs.lower).trans hlow
+  have hmid : s.center ≤ M := by unfold Frame.center; omega
+  have hsingle {x} (hx : x ≤ M) : x.size ≤ budget n b t :=
+    size_of_power (k := 1) (by decide) (by rwa [pow_one])
+  have hs2 (i) : scale n b * I.P i ≤ M^2 := by
+    rw [sq]; exact Nat.mul_le_mul hS (hP i)
+  have hsum (S : Finset (Fin n)) : (∑ i ∈ S, I.ticks b s i) ≤ M^2 :=
+    (subtotal_le hn h b hs S).trans (by rw [sq]; exact Nat.mul_le_mul hS hnM)
+  have hw : I.total b s ≤ M^2 := hsum Finset.univ
+  refine ⟨hsingle hS,hsingle hlow,hsingle hhi,hsingle hmid,hsingle hd2,?_,
+    fun i => hsingle (hP i),fun i => hsingle (hO i),fun i => size_of_power (by decide) (hs2 i),
+    ?_,?_,?_,?_,fun S => size_of_power (by decide) (hsum S),?_,?_,?_,?_⟩
+  · exact size_of_power (k := 3) (by decide)
+      (show n^2*s.twice ≤ M^3 by rw [pow_succ M]; exact Nat.mul_le_mul (Nat.pow_le_pow_left hnM 2) hd2)
+  · intro i
+    have he : I.num b s i ≤ M^5 := by
+      calc
+        _ ≤ (M^2)^2 * M := Nat.mul_le_mul (Nat.pow_le_pow_left (hs2 i) 2) hd2
+        _ = _ := by ring
+    exact size_of_power (by decide) he
+  · intro i
+    have he : I.den s i ≤ M^4 := by
+      refine add_bound (j := 3) hm (hmid.trans (le_self_pow₀ hM (by decide))) ?_
+      rw [pow_succ,sq]
+      exact Nat.mul_le_mul (Nat.mul_le_mul (hO i) hnM) hd2
+    exact size_of_power (by decide) he
+  · intro i
+    have he := (I.radicand_le b hs i).trans (Nat.pow_le_pow_left (hs2 i) 2)
+    rw [← pow_mul] at he
+    exact size_of_power (by decide) he
+  · intro i
+    exact size_of_power (by decide) ((I.ticks_le b hs i).trans (hs2 i))
+  · have he : s.hi-s.lo ≤ M := by omega
+    exact size_of_power (k := 3) (by decide)
+      (show (s.hi-s.lo)*n*scale n b ≤ M^3 by
+        rw [pow_succ M,sq]; exact Nat.mul_le_mul (Nat.mul_le_mul he hnM) hS)
+  · exact size_of_power (k := 2) (by decide)
+      (show I.A * scale n b ≤ M^2 by rw [sq]; exact Nat.mul_le_mul hA hS)
+  · exact size_of_power (k := 3) (by decide)
+      (show I.total b s*I.B ≤ M^3 by rw [pow_succ]; exact Nat.mul_le_mul hw hB)
+  · have he : I.total b s+n ≤ M^3 := add_bound hm hw (hnM.trans (le_self_pow₀ hM (by decide)))
+    exact size_of_power (k := 4) (by decide)
+      (show (I.total b s+n)*I.B ≤ M^4 by rw [pow_succ]; exact Nat.mul_le_mul he hB)
+
+end Input
+
+/-- Convert a nonnegative rational whose denominator divides `n`
+to its numerator over `n`. -/
+def scaled (n : ℕ) (q : ℚ) := q.num.natAbs * (n/q.den)
+
+def encode (D : Data n) (L : ℚ) : Input n where
+  P i := scaled n (D.p i)
+  C i := scaled n (D.c i)
+  A := L.num.natAbs
+  B := L.den
+
+private theorem num_eq {q : ℚ} (hq : 0 ≤ q) : (q.num.natAbs:ℚ) = q * q.den := by
+  rw [← Int.cast_natCast,Int.natAbs_of_nonneg (Rat.num_nonneg.mpr hq),Rat.mul_den_eq_num]
+
+theorem scaled_eq (hn : 0 < n) {q : ℚ} (hq : 0 ≤ q) (hd : q.den ∣ n) :
+    q = (scaled n q:ℚ)/n := by
+  rw [eq_div_iff (by positivity),scaled,Nat.cast_mul,num_eq hq,mul_assoc,
+    ← Nat.cast_mul,Nat.mul_div_cancel' hd]
+
+variable {D : Data n} {L : ℚ}
+
+theorem encode_eq (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
+    (hc : ∀ i, (D.c i).den ∣ n) (hL : 0 ≤ L) : Encodes (encode D L) D L := by
+  refine ⟨fun i => scaled_eq hn (D.mass i) (hp i),
+    fun i => scaled_eq hn (D.offset i) (hc i),?_,L.den_pos⟩
+  simp only [encode,num_eq hL,mul_div_cancel_right₀ _ (by positivity : (L.den:ℚ) ≠ 0)]
+
+def lengthBits (L : ℚ) := max L.num.natAbs.size L.den.size
+
+/-- The bound is linear in `b`, the bit length of the target length
+and `clog₂ n`. The trace has at most one more frame than the number
+of allowed halvings. We charge three comparisons per frame and one
+extra batch of square roots for returning the widths. -/
+theorem anchored (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
+    (hc : ∀ i, (D.c i).den ∣ n) (h4 : ∀ i, D.c i ≤ 4) (hL : 0 ≤ L) (b : ℕ) :
+    let I := encode D L
+    let T := I.search b
+    (∀ i, D.widths b L i = (I.ticks b T.out i:ℚ)/scale n b) ∧
+    T.visited.length ≤ Run.steps n b + 1 ∧
+    3*T.visited.length ≤ 3*(Run.steps n b + 1) ∧
+    n*(T.visited.length+1) ≤ n*(Run.steps n b + 2) ∧
+    ∀ s ∈ T.visited, s.Good n ∧ s.d ≤ 2^Run.steps n b ∧
+      I.Bounded b (budget n b (lengthBits L)) s := by
+  intro I T
+  have h : Encodes I D L := encode_eq hn hp hc hL
+  have hC (i) : I.C i ≤ 4*n := by
+    have h' := h4 i
+    rw [h.offset,div_le_iff₀ (by positivity)] at h'
+    exact_mod_cast h'
+  obtain ⟨hcount,hs⟩ := I.search_bound hn b
+  refine ⟨Input.widths_eq hn h b,hcount,Nat.mul_le_mul_left _ hcount,
+    Nat.mul_le_mul_left _ (Nat.succ_le_succ hcount),fun s hmem => ?_⟩
+  obtain ⟨hg,hd⟩ := hs s hmem
+  exact ⟨hg,hd,Input.bounded hn h hC (le_max_left ..) (le_max_right ..) b hg hd⟩
+
+/-- The integer partial sums retain the original reconstruction guarantee
+for any anchored run satisfying the stated scalar equation. -/
+theorem certified_ticks (hn : 0 < n) (hp : ∀ i, (D.p i).den ∣ n)
+    (hc : ∀ i, (D.c i).den ∣ n) (hL : 0 ≤ L) (b : ℕ)
+    {z : ℝ} (hz : z ∈ Set.Icc (Run.base n) 25) (hlen : D.real.len z = L)
+    (S : Finset (Fin n)) :
+    let I := encode D L
+    let t := ∑ i ∈ S, I.ticks b (I.search b).out i
+    t ≤ scale n b * n ∧ |(t:ℝ)/scale n b - (∑ i ∈ S, D.real.exactWidth z i)| ≤ 2*n/mesh n b := by
+  intro I t
+  obtain ⟨he,hb⟩ := Input.widths_sum hn (encode_eq hn hp hc hL) b S
+  have h := D.certified hn b L hz hlen S
+  rw [he,Rat.cast_div,Rat.cast_natCast,Rat.cast_natCast] at h
+  exact ⟨hb,h⟩
+
 end LinearZero.Approx.Bits
