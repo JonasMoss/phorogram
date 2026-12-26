@@ -18,7 +18,7 @@ structure SeparatedTimes (S : Finset ℕ) (s : ℕ → ℝ) (δ : ℝ) : Prop wh
   stop : ∀ i ∈ S, s i + δ ≤ 1
   gap : ∀ i ∈ S, ∀ j ∈ S, i < j → s i + δ ≤ s j
 
-private theorem before_inc (w : Batch) : Monotone (before w) := by
+theorem before_inc (w : Batch) : Monotone (before w) := by
   intro a b h
   unfold before
   refine Finset.sum_le_sum fun i _ => ?_
@@ -64,16 +64,21 @@ private theorem in_tube {a x : ℝ} (hh : 1 ≤ H) (mesh : (n:ℝ)*δ ≤ H)
   rw [abs_le] at hit osc ⊢
   constructor <;> linarith
 
-/-- Discard at most E intervals for energy and n/H for excess counts. -/
-theorem SeparatedTimes.retain (h : SeparatedTimes S s δ) (sz : w.1 = n)
+theorem SeparatedTimes.retain_budget (h : SeparatedTimes S s δ) (sz : w.1 = n)
     (hh : 1 ≤ H) (mesh : (n:ℝ)*δ ≤ H) (hv : HasEnergyOn v 0 1 E)
-    (hit : ∀ i ∈ S, |before w (s i) - n*s i - √(n:ℝ)*v (s i)| ≤ H) :
-    ∃ R ⊆ S, (S.card:ℝ) ≤ R.card + E + n/H ∧
+    (hit : ∀ i ∈ S, |before w (s i) - n*s i - √(n:ℝ)*v (s i)| ≤ H)
+    {L : ℝ} (budget : (n:ℝ)/H ≤ L ∨ (0 ≤ L ∧ ∀ i ∈ S, before w (s i+δ) - before w (s i) ≤ H)) :
+    ∃ R ⊆ S, (S.card:ℝ) ≤ R.card + E + L ∧
       ∀ i ∈ R, ∀ x ∈ Ioc (s i) (s i+δ), |before w x - n*x - √(n:ℝ)*v x| ≤ 3*H := by
   let c i := before w (s i+δ) - before w (s i)
   let U := S.filter fun i => c i ≤ H
   let B := S.filter fun i => ¬ c i ≤ H
-  have bc : (B.card:ℝ) ≤ n/H := by
+  have bc : (B.card:ℝ) ≤ L := by
+    rcases budget with hl|⟨hl,ok⟩
+    case inr =>
+      have eq : B = ∅ := Finset.filter_false_of_mem fun i hi hn => hn (ok i hi)
+      simpa [eq] using hl
+    refine le_trans ?_ hl
     rw [le_div_iff₀ (by linarith : 0 < H)]
     have t := counts_le h w
     rw [sz] at t
@@ -106,24 +111,22 @@ theorem SeparatedTimes.retain (h : SeparatedTimes S s δ) (sz : w.1 = n)
   obtain ⟨hs,hc⟩ := Finset.mem_filter.mp hu
   exact in_tube hh mesh (hit i hs) hc he hx
 
-/-- The short intervals may straddle leaf boundaries. Charge the entire
-volume of each failed leaf once, even when it meets many short intervals. -/
-theorem SeparatedTimes.volume_bound (h : SeparatedTimes S s δ) (sz : w.1 = n)
+/-- Discard at most E intervals for energy and n/H for excess counts. -/
+theorem SeparatedTimes.retain (h : SeparatedTimes S s δ) (sz : w.1 = n)
+    (hh : 1 ≤ H) (mesh : (n:ℝ)*δ ≤ H) (hv : HasEnergyOn v 0 1 E)
+    (hit : ∀ i ∈ S, |before w (s i) - n*s i - √(n:ℝ)*v (s i)| ≤ H) :
+    ∃ R ⊆ S, (S.card:ℝ) ≤ R.card + E + n/H ∧
+      ∀ i ∈ R, ∀ x ∈ Ioc (s i) (s i+δ), |before w x - n*x - √(n:ℝ)*v x| ≤ 3*H := by
+  exact h.retain_budget sz hh mesh hv hit (Or.inl le_rfl)
+
+theorem SeparatedTimes.volume_budget (h : SeparatedTimes S s δ) (sz : w.1 = n)
     (hh : 1 ≤ H) (mesh : (n:ℝ)*δ ≤ H) (hv : HasEnergyOn v 0 1 E)
     (hit : ∀ i ∈ S, |before w (s i) - n*s i - √(n:ℝ)*v (s i)| ≤ H)
     {W : Finset ℕ} (valid : ∀ l ∈ W, l < 2^N)
-    (cover : ∀ i ∈ S, ∀ x ∈ Ioc (s i) (s i+δ), cellOf N x ∈ W) :
-    ∃ A ⊆ W, (∀ l ∈ A, HasEnergyOn v (left N l) (right N l) 1) ∧
-      (S.card:ℝ)*δ ≤ (∑ l ∈ A, tubeTime n w v (3*H) (left N l) (width N)) +
-        E*width N + (E+n/H)*δ := by
-  obtain ⟨R,sub,card,tube⟩ := h.retain sz hh mesh hv hit
-  let p l := HasEnergyOn v (left N l) (right N l) 1
-  let A := W.filter p
-  let F := W.filter fun l => ¬p l
-  have ef := hv.failing_card (level_intervals F (fun l hl => valid l (Finset.mem_filter.mp hl).1))
-    (fun i => (Finset.mem_filter.mp i.prop).2)
-  rw [Fintype.card_coe] at ef
-  refine ⟨A,Finset.filter_subset _ _,fun l hl => (Finset.mem_filter.mp hl).2,?_⟩
+    (cover : ∀ i ∈ S, ∀ x ∈ Ioc (s i) (s i+δ), cellOf N x ∈ W)
+    {L : ℝ} (budget : (n:ℝ)/H ≤ L ∨ (0 ≤ L ∧ ∀ i ∈ S, before w (s i+δ) - before w (s i) ≤ H)) :
+    (S.card:ℝ)*δ ≤ (∑ l ∈ W, tubeTime n w v (3*H) (left N l) (width N)) + (E+L)*δ := by
+  obtain ⟨R,sub,card,tube⟩ := h.retain_budget sz hh mesh hv hit budget
   let I i := Ioc (s i) (s i+δ)
   let J l := Ioc (left N l) (left N l+width N) ∩
     {x | |before w x - n*x - √(n:ℝ)*v x| ≤ 3*H}
@@ -149,13 +152,33 @@ theorem SeparatedTimes.volume_bound (h : SeparatedTimes S s δ) (sz : w.1 = n)
     rw [measureReal_biUnion_finset dis (fun _ _ => measurableSet_Ioc)
       (fun _ _ => measure_Ioc_lt_top.ne)]
     simp [I,Real.volume_real_Ioc_of_le (le_add_of_nonneg_right h.pos.le)]
+  refine (mul_le_mul_of_nonneg_right card h.pos.le).trans ?_
+  rw [show ((R.card:ℝ)+E+L)*δ = R.card*δ + (E+L)*δ by ring]
+  exact add_le_add_left total _
+
+/-- The short intervals may straddle leaf boundaries. Charge the entire
+volume of each failed leaf once, even when it meets many short intervals. -/
+theorem SeparatedTimes.volume_bound (h : SeparatedTimes S s δ) (sz : w.1 = n)
+    (hh : 1 ≤ H) (mesh : (n:ℝ)*δ ≤ H) (hv : HasEnergyOn v 0 1 E)
+    (hit : ∀ i ∈ S, |before w (s i) - n*s i - √(n:ℝ)*v (s i)| ≤ H)
+    {W : Finset ℕ} (valid : ∀ l ∈ W, l < 2^N)
+    (cover : ∀ i ∈ S, ∀ x ∈ Ioc (s i) (s i+δ), cellOf N x ∈ W) :
+    ∃ A ⊆ W, (∀ l ∈ A, HasEnergyOn v (left N l) (right N l) 1) ∧
+      (S.card:ℝ)*δ ≤ (∑ l ∈ A, tubeTime n w v (3*H) (left N l) (width N)) +
+        E*width N + (E+n/H)*δ := by
+  have total := h.volume_budget sz hh mesh hv hit valid cover (Or.inl le_rfl)
+  let p l := HasEnergyOn v (left N l) (right N l) 1
+  let A := W.filter p
+  let F := W.filter fun l => ¬p l
+  have ef := hv.failing_card (level_intervals F (fun l hl => valid l (Finset.mem_filter.mp hl).1))
+    (fun i => (Finset.mem_filter.mp i.prop).2)
+  rw [Fintype.card_coe] at ef
+  refine ⟨A,Finset.filter_subset _ _,fun l hl => (Finset.mem_filter.mp hl).2,?_⟩
   rw [← Finset.sum_filter_add_sum_filter_not W p] at total
   have bad : ∑ l ∈ F, tubeTime n w v (3*H) (left N l) (width N) ≤ E*width N := by
     refine (Finset.sum_le_card_nsmul _ _ (width N) (fun _ _ => tubeTime_le (width_pos N).le)).trans ?_
     rw [nsmul_eq_mul]
     exact mul_le_mul_of_nonneg_right ef (width_pos N).le
-  refine (mul_le_mul_of_nonneg_right card h.pos.le).trans ?_
-  rw [show ((R.card:ℝ)+E+n/H)*δ = R.card*δ + (E+n/H)*δ by ring]
-  exact add_le_add_left (total.trans (add_le_add le_rfl bad)) _
+  exact total.trans (add_le_add_left (add_le_add le_rfl bad) _)
 
 end OracleCount.GridH1
