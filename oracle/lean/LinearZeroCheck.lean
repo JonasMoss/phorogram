@@ -73,6 +73,8 @@ have the explicit deterministic hypothesis GapIntegral.Separation. -/
 #print axioms GapIntegral.Candidate.splice
 #print axioms GapIntegral.candidate_of_fixed
 #print axioms GapIntegral.marked_common
+#print axioms GapIntegral.negative_level
+#print axioms GapIntegral.large_slope
 #print axioms GapIntegral.pass_edges
 #print axioms GapIntegral.separated_probability
 #print axioms GapIntegral.robust_count
