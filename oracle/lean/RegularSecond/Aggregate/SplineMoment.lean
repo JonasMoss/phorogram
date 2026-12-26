@@ -27,7 +27,7 @@ theorem rho_remainder (hf : UnitDensity f f') (hc : 0 < c) :
     refine (hn z hz).trans (ENNReal.ofReal_le_ofReal (div_le_div_of_nonneg_right ?_ (by positivity)))
     exact mul_le_of_le_one_right hk (Real.rpow_le_one_of_one_le_of_nonpos
       (by exact_mod_cast h1) (by norm_num))
-  obtain ⟨Y,hy,hY⟩ := tail_envelope hf.toUnitH1 P hk ht
+  obtain ⟨Y,hy,hY⟩ := tail_envelope hf.toUnitH1.isProbability_sample P hk ht
   refine ⟨Y,hy,?_⟩
   filter_upwards [hY,eventually_ge_atTop 1] with n hn h1
   filter_upwards [hn,hf.toUnitH1.ae_mem n] with X hX hx m hm

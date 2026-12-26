@@ -20,7 +20,7 @@ theorem menu_curvature (hf : UnitDensity f f') :
       ∀ᶠ n : ℕ in atTop, ∀ X : Fin n → ℝ, Inside X → ∀ m ∈ menu n,
         floorRisk f' n + δ * gap f' n m ≤ lossAt f m X + D * unitScale f f' n + Z ⟨n,X⟩ := by
   obtain ⟨c,B,C,D,δ,hd,_,hc,hD,hP,hL⟩ := loss_curvature (noise_facts f f' hf).1 hf
-  obtain ⟨Y,hy,h⟩ := rare hf.toUnitH1 (fun d => ¬ Tame f c B C d.X) hc.le hP
+  obtain ⟨Y,hy,h⟩ := rare hf.toUnitH1.isProbability_sample (fun d => ¬ Tame f c B C d.X) hc.le hP
   let A := slopeEnergy f'
   have ha : 0 < A := hf.nonuniform
   let K := (1+δ)*(1+A)

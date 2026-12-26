@@ -57,7 +57,7 @@ theorem wave_gap (hA : 0 < slopeEnergy f') (h : Slope v (slopeEnergy f') C)
       _ ≤ η/20 * (10 * gap f' n m) := by gcongr
       _ = _ := by ring
 
-private theorem young_gap {x p g R s b : ℝ} (he : 0 < η) (hb : 0 < b)
+theorem young_gap {x p g R s b : ℝ} (he : 0 < η) (hb : 0 < b)
     (hx : x^2 ≤ g*b) (hp : p^2*b ≤ s) :
     R*p*x ≤ η/2*g + 1/(2*η) * (R^2*s) := by
   apply le_of_mul_le_mul_left _ (show 0 < 2*η*b by positivity)
@@ -66,7 +66,7 @@ private theorem young_gap {x p g R s b : ℝ} (he : 0 < η) (hb : 0 < b)
   linarith only [sq_nonneg (η*x - R*p*b), mul_le_mul_of_nonneg_left hx (sq_nonneg η),
     mul_le_mul_of_nonneg_left hp (mul_nonneg (sq_nonneg R) hb.le)]
 
-private theorem displacement (hA : 0 < slopeEnergy f') {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
+theorem displacement (hA : 0 < slopeEnergy f') {n m : ℕ} (hn : 0 < n) (hm : 0 < m) :
     |(m:ℝ) - bestCount f' n|^2 ≤ gap f' n m * (m*n : ℝ) := by
   have hm0 : (0:ℝ) < m := by exact_mod_cast hm
   have hn0 : (0:ℝ) < n := by exact_mod_cast hn

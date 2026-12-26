@@ -2,9 +2,9 @@ module
 
 public import RegularSecond.Aggregate.Distance
 public import RegularSecond.Aggregate.Gain
-public import RegularSecond.LineSpline.Main
+public import RegularSecond.Aggregate.FrozenLine
 
-/-! # Hindsight recovery by the empirical spline ensembles -/
+/-! # Hindsight recovery and gain for the empirical spline ensembles -/
 
 open MeasureTheory Set Filter Real
 open scoped Topology BigOperators

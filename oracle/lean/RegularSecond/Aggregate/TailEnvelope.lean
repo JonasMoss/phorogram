@@ -15,7 +15,7 @@ open Spline
 
 /-- Summing outer tail bounds gives a measurable envelope even when
 measurability of the quantity being bounded is unavailable. -/
-theorem tail_envelope (hf : UnitH1 f f') (P : Draw → ℝ → Prop)
+theorem tail_envelope (hf : ∀ n, IsProbabilityMeasure (sampleLaw f n)) (P : Draw → ℝ → Prop)
     {K : ℝ} (hk : 0 ≤ K)
     (h : ∀ᶠ n : ℕ in atTop, ∀ z : ℝ, 1 ≤ z →
       sampleLaw f n {X | ¬ P ⟨n,X⟩ z} ≤ ENNReal.ofReal (K / z^4)) :
@@ -53,7 +53,7 @@ theorem tail_envelope (hf : UnitH1 f f') (P : Draw → ℝ → Prop)
   refine ⟨fun d => (1 + (T d.n d.X).toReal) * (d.n:ℝ)^(-(5/6):ℝ),
     ⟨fun d => by positivity, 1 + ∑' j, a j, add_nonneg zero_le_one (tsum_nonneg ha0), ?_⟩, ?_⟩
   · filter_upwards [hu,hfin] with n hn hfin
-    have := hf.isProbability_sample n
+    have := hf n
     have hi := integrable_toReal_of_lintegral_ne_top (ht n).aemeasurable
       (ne_of_lt (hn.trans_lt ENNReal.ofReal_lt_top))
     refine ⟨((integrable_const (1:ℝ)).add hi).mul_const ((n:ℝ)^(-(5/6):ℝ)), ?_⟩

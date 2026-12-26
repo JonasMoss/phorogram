@@ -75,9 +75,9 @@ theorem lower_tail (D : Dens U f v C) : ∃ K : ℝ, 1 ≤ K ∧ ∀ (n : ℕ) (
   have h7 : (n:ℝ) * (1 - 1 / n) = n - 1 := by field_simp
   linarith
 
-theorem exp_small {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (K : ℝ) :
-    Tendsto (fun n : ℕ => K * ((n:ℝ) ^ (5 / 2 : ℝ) * exp (-(c * (n:ℝ) ^ s)))) atTop (𝓝 0) := by
-  have h1 := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (5 / 2 / s) c hc).comp
+theorem exp_small_pow {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (K p : ℝ) :
+    Tendsto (fun n : ℕ => K * ((n:ℝ) ^ (p : ℝ) * exp (-(c * (n:ℝ) ^ s)))) atTop (𝓝 0) := by
+  have h1 := (tendsto_rpow_mul_exp_neg_mul_atTop_nhds_zero (p / s) c hc).comp
     ((tendsto_rpow_atTop hs).comp (tendsto_natCast_atTop_atTop (R := ℝ)))
   have h2 := h1.const_mul K
   rw [mul_zero] at h2
@@ -87,17 +87,19 @@ theorem exp_small {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (K : ℝ) :
   simp only [Function.comp]
   rw [← rpow_mul hn'.le, mul_div_cancel₀ _ hs.ne', neg_mul]
 
+theorem exp_small {c s : ℝ} (hc : 0 < c) (hs : 0 < s) (K : ℝ) :
+    Tendsto (fun n : ℕ => K * ((n:ℝ) ^ (5 / 2 : ℝ) * exp (-(c * (n:ℝ) ^ s)))) atTop (𝓝 0) := exp_small_pow hc hs K (5/2)
+
 /-- **Up to n² grids.** -/
-theorem lower_likely (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ → ℝ) {c s : ℝ} (hc : 0 < c)
+theorem lower_rare (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ → ℝ) {c s : ℝ} (hc : 0 < c)
     (hs : 0 < s) (H : ∀ᶠ n : ℕ in atTop, ∀ m ∈ S n, 0 < m ∧ m ≤ n ^ 2 ∧ 0 ≤ t n m ∧
       c * (n:ℝ) ^ s ≤ t n m ^ 2 / (2 * vb f n (1 / m))) :
-    Likely f fun n X => ∀ m ∈ S n,
-      bias f (1 / m) 0 + m / n - m * (1 + t n m) / n ^ 2 ≤ lossAt f m X := by
+    ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | ¬ ∀ m ∈ S n,
+      bias f (1 / m) 0 + m / n - m * (1 + t n m) / n ^ 2 ≤ lossAt f m X} ≤ ENNReal.ofReal (1 / n) := by
   classical
   obtain ⟨K, hK, hT⟩ := lower_tail D
-  refine tendsto_measure_of_le (u := fun n : ℕ => K * ((n:ℝ) ^ (5 / 2 : ℝ) * exp (-(c * (n:ℝ) ^ s))))
-    (exp_small hc hs K) ?_
-  filter_upwards [H, eventually_gt_atTop 0] with n h1 hn
+  have ht := exp_small_pow hc hs K (7/2)
+  filter_upwards [H, eventually_gt_atTop 0, ht.eventually_le_const one_pos] with n h1 hn hu
   have hn' : (0:ℝ) < n := by exact_mod_cast hn
   have hprob := D.weak.isProbability_sample n
   set T := (Finset.Icc 1 (n ^ 2)).filter (· ∈ S n)
@@ -128,6 +130,19 @@ theorem lower_likely (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ �
   calc _ ≤ (n:ℝ) ^ 2 * (K * √n * exp (-(c * (n:ℝ) ^ s))) := by gcongr
     _ = K * (((n:ℝ) ^ (2:ℝ) * (n:ℝ) ^ (1 / 2 : ℝ)) * exp (-(c * (n:ℝ) ^ s))) := by
       rw [sqrt_eq_rpow, rpow_two]; ring
-    _ = _ := by rw [← rpow_add hn']; norm_num
+    _ = K * ((n:ℝ) ^ (5/2:ℝ) * exp (-(c * (n:ℝ)^s))) := by rw [← rpow_add hn']; norm_num
+    _ ≤ _ := by
+      rw [le_div_iff₀ hn']
+      rw [show (7/2:ℝ) = 5/2 + 1 by norm_num, rpow_add_one hn'.ne'] at hu
+      linarith only [hu]
+
+theorem lower_likely (D : Dens U f v C) (S : ℕ → Set ℕ) (t : ℕ → ℕ → ℝ) {c s : ℝ} (hc : 0 < c)
+    (hs : 0 < s) (H : ∀ᶠ n : ℕ in atTop, ∀ m ∈ S n, 0 < m ∧ m ≤ n ^ 2 ∧ 0 ≤ t n m ∧
+      c * (n:ℝ) ^ s ≤ t n m ^ 2 / (2 * vb f n (1 / m))) :
+    Likely f fun n X => ∀ m ∈ S n,
+      bias f (1 / m) 0 + m / n - m * (1 + t n m) / n ^ 2 ≤ lossAt f m X := by
+  exact tendsto_measure_of_le (u := fun n : ℕ => 1 / (n:ℝ))
+    (by simpa only [one_div, Pi.inv_def] using (tendsto_natCast_atTop_atTop (R := ℝ)).inv_tendsto_atTop)
+    (lower_rare D S t hc hs H)
 
 end OracleCount.RegularSecond.LineSpline

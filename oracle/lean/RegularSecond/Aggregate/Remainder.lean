@@ -50,7 +50,7 @@ theorem Remainder.small (h : Remainder f Y) (hf : UnitH1 f f') {ε : ℝ} (he : 
     small_scale hf (C * (√((slopeEnergy f' / 6) ^ (1/3 : ℝ)))⁻¹) he] with n h hn hs
   exact ⟨h.1, h.2.trans (by rw [five_sixths hf.nonuniform hn, ← mul_assoc]; exact hs)⟩
 
-theorem rare (hf : UnitH1 f f') (P : Draw → Prop) {C : ℝ} (hc : 0 ≤ C)
+theorem rare (hf : ∀ n, IsProbabilityMeasure (sampleLaw f n)) (P : Draw → Prop) {C : ℝ} (hc : 0 ≤ C)
     (h : ∀ᶠ n : ℕ in atTop, sampleLaw f n {X | P ⟨n,X⟩} ≤ ENNReal.ofReal (C / n)) :
     ∃ Y, Remainder f Y ∧ ∀ d, P d → 1 ≤ Y d := by
   classical
@@ -58,7 +58,7 @@ theorem rare (hf : UnitH1 f f') (P : Draw → Prop) {C : ℝ} (hc : 0 ≤ C)
   refine ⟨fun d => (E d.n).indicator (fun _ => 1) d.X,
     ⟨fun d => indicator_nonneg (fun _ _ => zero_le_one) _, C, hc, ?_⟩, ?_⟩
   · filter_upwards [h, eventually_ge_atTop 1] with n hn hn1
-    have := hf.isProbability_sample n
+    have := hf n
     have hE : MeasurableSet (E n) := measurableSet_toMeasurable _ _
     refine ⟨(integrable_const _).indicator hE, ?_⟩
     simp only [integral_indicator hE, setIntegral_const, smul_eq_mul, mul_one,

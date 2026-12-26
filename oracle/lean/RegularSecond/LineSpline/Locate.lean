@@ -21,38 +21,50 @@ def LowA (f : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop := ∀ m : ℕ, 
 def LowB (f v : ℝ → ℝ) {n : ℕ} (X : Fin n → ℝ) : Prop := ∀ m : ℕ, CloseTo (pr v) n m →
   bias f (1 / m) 0 + m / n - bestCount (pr v) n ^ (1 / 2 + 1 / 100 : ℝ) / n ≤ lossAt f m X
 
-theorem lowA_likely (D : Dens U f v C) : Likely f fun _ X => LowA f X := by
+theorem lowA_rare (D : Dens U f v C) : ∀ᶠ n : ℕ in atTop,
+    sampleLaw f n {X | ¬ LowA f X} ≤ ENNReal.ofReal (1/n) := by
   have hR : 0 ≤ ∫ x, f x ^ 2 := integral_nonneg fun _ => sq_nonneg _
   set R := ∫ x, f x ^ 2 with hRd
-  refine (lower_likely D (fun n => {m : ℕ | (n:ℝ) ^ (1 / 4 : ℝ) ≤ m ∧ m ≤ n ^ 2})
+  suffices H : ∀ᶠ n : ℕ in atTop, ∀ m : ℕ, (n:ℝ)^(1/4:ℝ) ≤ m → m ≤ n^2 →
+      bias f (1/m) 0 + m/n - m*(1+(1/240*n-1))/n^2 = bias f (1/m) 0 + m/n - 1/240*(m/n) by
+    refine Filter.Eventually.mp H ((lower_rare D (fun n => {m : ℕ | (n:ℝ) ^ (1 / 4 : ℝ) ≤ m ∧ m ≤ n ^ 2})
     (fun n _ => 1 / 240 * n - 1) (c := 1 / 480 ^ 2 / (2 * (6 * R + 2))) (s := 1 / 4) (by positivity)
-    (by norm_num) ?_).mono ?_
-  · filter_upwards [eventually_ge_atTop 480] with n hn m ⟨h1, h2⟩
-    have hn' : (480:ℝ) ≤ n := by exact_mod_cast hn
-    have hn0 : (0:ℝ) < n := by linarith
-    have hp : 0 < (n:ℝ) ^ (1 / 4 : ℝ) := by positivity
-    have hm : (0:ℝ) < m := hp.trans_le h1
-    refine ⟨by exact_mod_cast hm, h2, by linarith, ?_⟩
-    have hq : (n:ℝ) ^ (1 / 4 : ℝ) ≤ n := by
-      calc _ ≤ (n:ℝ) ^ (1:ℝ) := rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
-        _ = _ := rpow_one _
-    have hv0 : 0 < vb f n (1 / m) := by unfold vb; positivity
-    have hv : vb f n (1 / m) ≤ (6 * R + 2) * (n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ)) := by
-      have a1 : 1 / (m:ℝ) ≤ 1 / (n:ℝ) ^ (1 / 4 : ℝ) := one_div_le_one_div_of_le hp h1
-      have a2 : (n:ℝ) ≤ n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ) := by
-        rw [le_div_iff₀ hp, pow_two]; gcongr
-      calc _ ≤ 6 * n ^ 2 * (1 / (n:ℝ) ^ (1 / 4 : ℝ)) * R + 2 * (n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ)) := by
-            unfold vb; gcongr
-        _ = _ := by ring
-    rw [le_div_iff₀ (by positivity)]
-    calc _ ≤ 1 / 480 ^ 2 / (2 * (6 * R + 2)) * (n:ℝ) ^ (1 / 4 : ℝ) *
-          (2 * ((6 * R + 2) * (n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ)))) := by gcongr
-      _ = (1 / 480 * n) ^ 2 := by field_simp
-      _ ≤ _ := pow_le_pow_left₀ (by positivity) (by linarith) 2
-  · filter_upwards [eventually_gt_atTop 0] with n hn X hX m h1 h2
-    have hn' : (0:ℝ) < n := by exact_mod_cast hn
-    refine le_trans (le_of_eq ?_) (hX m ⟨h1, h2⟩)
-    field_simp; ring
+    (by norm_num) ?_).mono ?_)
+    · filter_upwards [eventually_ge_atTop 480] with n hn m ⟨h1, h2⟩
+      have hn' : (480:ℝ) ≤ n := by exact_mod_cast hn
+      have hn0 : (0:ℝ) < n := by linarith
+      have hp : 0 < (n:ℝ) ^ (1 / 4 : ℝ) := by positivity
+      have hm : (0:ℝ) < m := hp.trans_le h1
+      refine ⟨by exact_mod_cast hm, h2, by linarith, ?_⟩
+      have hq : (n:ℝ) ^ (1 / 4 : ℝ) ≤ n := by
+        calc _ ≤ (n:ℝ) ^ (1:ℝ) := rpow_le_rpow_of_exponent_le (by linarith) (by norm_num)
+          _ = _ := rpow_one _
+      have hv0 : 0 < vb f n (1 / m) := by unfold vb; positivity
+      have hv : vb f n (1 / m) ≤ (6 * R + 2) * (n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ)) := by
+        have a1 : 1 / (m:ℝ) ≤ 1 / (n:ℝ) ^ (1 / 4 : ℝ) := one_div_le_one_div_of_le hp h1
+        have a2 : (n:ℝ) ≤ n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ) := by
+          rw [le_div_iff₀ hp, pow_two]; gcongr
+        calc _ ≤ 6 * n ^ 2 * (1 / (n:ℝ) ^ (1 / 4 : ℝ)) * R + 2 * (n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ)) := by
+              unfold vb; gcongr
+          _ = _ := by ring
+      rw [le_div_iff₀ (by positivity)]
+      calc _ ≤ 1 / 480 ^ 2 / (2 * (6 * R + 2)) * (n:ℝ) ^ (1 / 4 : ℝ) *
+            (2 * ((6 * R + 2) * (n ^ 2 / (n:ℝ) ^ (1 / 4 : ℝ)))) := by gcongr
+        _ = (1 / 480 * n) ^ 2 := by field_simp
+        _ ≤ _ := pow_le_pow_left₀ (by positivity) (by linarith) 2
+    · intro n hn he
+      refine (measure_mono ?_).trans hn
+      intro X hx h
+      exact hx fun m h1 h2 => (he m h1 h2).ge.trans (h m ⟨h1,h2⟩)
+  filter_upwards [eventually_gt_atTop 0] with n hn m _ _
+  have hn' : (0:ℝ) < n := by exact_mod_cast hn
+  field_simp
+  ring
+
+theorem lowA_likely (D : Dens U f v C) : Likely f fun _ X => LowA f X := by
+  exact tendsto_measure_of_le (u := fun n : ℕ => 1 / (n:ℝ))
+    (by simpa only [one_div, Pi.inv_def] using (tendsto_natCast_atTop_atTop (R := ℝ)).inv_tendsto_atTop)
+    (lowA_rare D)
 
 theorem lowB_likely (D : Dens U f v C) : Likely f fun _ X => LowB f v X := by
   have hA := D.energy_pos

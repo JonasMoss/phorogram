@@ -4,25 +4,63 @@ Build with `lake build RegularSecond.Aggregate.Main` at the repository root.
 All results concern exact real arithmetic and outer probabilities.
 `Exact` means the probability of failure tends to zero. Success requires
 the unique menu minimizer to equal the unique loss minimizer among **all**
-positive integer counts. On the unit interval the empirical selector also attains the full leading
-hindsight gain in expectation.
+positive integer counts. On all three domains the empirical selector attains
+the full leading hindsight gain in expectation.
 
 ## Line and half-line
 
-[Main](Main.lean) proves `exact_empirical_line` and `exact_cross_line`
-for the anchored [empirical ensemble](../../../sim/regular/aggregate/unbounded/).
-Use standardized coordinates with origin zero, fixed unit, and widths 1/m.
-Take the ten indices in line.MULT, using the reciprocal of each multiplier
-as its spacing constant. The statements allow any nonempty fixed finite
-set of positive spacing constants. Each kernel must satisfy the project's
-reproducing spline specification. Existence is part of `exact_choice_line`.
+Use standardized coordinates, a fixed origin at zero, and widths $1/m$.
+The [experiment](../../../sim/regular/aggregate/unbounded/) uses this
+family for the half-line and for the line with `shifts=False`. The
+eight-phase search on the line is outside the theorems.
 
-The inputs are H¹ on the domain, the half-order L² modulus bound on the
-derivative, and either an integrable derivative or a log moment of order
-1/2. The plain pilot uses all observations, even when CV chooses its weight.
-On the half-line the derivative condition is intrinsic to the domain.
-The theorem does not cover the eight-phase search. Use `shifts=False`
-for the anchored line case.
+### Expected gain
+
+[FrozenLine](FrozenLine.lean) instantiates the ten inverse knot spacing
+multipliers in `line.MULT`. The rule uses the smallest minimizing count,
+projection CV, and the capped empirical trace penalty. For
+$L_*=\inf_{m\ge1}L_m$ and $R_n^\star=\inf_{m\ge1}\mathbb E L_m$,
+`frozen_line_regret` and `frozen_line_gain` give
+
+$$
+\mathbb E[L_{\hat m}-L_*]=o(\gamma_n),\qquad
+\frac{R_n^\star-\mathbb E L_{\hat m}}{\gamma_n}\longrightarrow 1.
+$$
+
+The inputs are `LineH1` and `HalfSmooth`, the intrinsic half-order L²
+modulus bound on the derivative. On the half-line the density can be
+positive at the endpoint. There is no extra moment assumption for these
+limits. [LineGain](LineGain.lean) proves the same results for every
+nonempty fixed finite ensemble of reproducing spline kernels with positive
+spacing constants. The formal statements concern exact kernels and exact
+arithmetic. The numerical solve and tail truncation are outside their scope.
+
+* [LineSelection](LineSelection.lean) proves measurability under the
+  sample law by cutting kernels to the open domain. The cut leaves both
+  the weights and the objective unchanged almost surely.
+* [LineMoment](LineMoment.lean), [LineDrift](LineDrift.lean) and
+  [LineRandom](LineRandom.lean) bound the spline error, including the
+  empirical diagonal. [LineComparison](LineComparison.lean) transfers
+  the bound to the ensemble. If the sum prefers one count to another,
+  at least one positively weighted component weakly prefers it too.
+* [LineCurvature](LineCurvature.lean) bounds the loss from below by the
+  smooth risk floor plus half the risk gap on the menu, up to a fixed
+  multiple of $\gamma_n$ and a remainder of mean $O(n^{-5/6})$.
+  Outside the menu the floor alone holds up to the remainder.
+* [LineOracle](LineOracle.lean) compares the winner with the better of
+  a menu challenger and the rounded optimum. For challengers outside the
+  menu it uses the rounded optimum. The coefficient of the gap in the
+  score comparison can be arbitrarily small. Absorbing that term bounds
+  regret against all positive integer counts in mean without using exact
+  recovery. The [hindsight theorem](../LineFormula/Hindsight.lean) then
+  gives the leading constant.
+
+### Exact recovery in probability
+
+[Main](Main.lean) proves `exact_empirical_line` and `exact_cross_line`
+under the additional assumption that the derivative is integrable or
+the density has a log moment of order 1/2. The plain pilot uses all
+observations even when CV chooses its weight.
 
 * [Core](Core.lean) uses a finite union bound and uniqueness of the global
   loss minimizer. Arbitrary sample-dependent nonnegative weights work if
