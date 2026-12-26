@@ -24,9 +24,9 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
       ∫ X, V X ∂iidLaw linearLaw n ≤ A*(T*√((2:ℝ)^m)) ∧
       ∀ᵐ X ∂iidLaw linearLaw n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
         (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧
-          √(n:ℝ)*v y = before (sampleTimes n X) y - (n:ℝ)*y) →
+          |before (sampleTimes n X) y - (n:ℝ)*y - √(n:ℝ)*v y| ≤ √(n*width (d+m))) →
         ((P.image (cellOf (d+m))).card:ℝ) ≤ V X := by
-  obtain ⟨A,hA,hgood⟩ := good_cells A₀ hA₀
+  obtain ⟨A,hA,hgood⟩ := good_cells_near A₀ hA₀
   obtain ⟨R,hR,hrare⟩ := rare_leaves
   refine ⟨20*(A+3*R+1),by positivity,?_⟩
   intro n T d J hT hs D hD hD0 hDi hDm m hm
@@ -38,7 +38,7 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
       ∫ X, F X ∂iidLaw linearLaw n ≤ (A+3*R+1)*(T*√((2:ℝ)^i)) ∧
       ∀ᵐ X ∂iidLaw linearLaw n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
         (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧
-          √(n:ℝ)*v y = before (sampleTimes n X) y - (n:ℝ)*y) →
+          |before (sampleTimes n X) y - (n:ℝ)*y - √(n:ℝ)*v y| ≤ √(n*width (d+m))) →
         ((P.image (cellOf (d+i))).card:ℝ) ≤
           2*F X + 1/5*∑ j ∈ Finset.range i, ((P.image (cellOf (d+j))).card:ℝ) := by
     by_cases hi : i ≤ m
@@ -75,7 +75,8 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
           have hlt := hSlt k hk
           obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp hk
           obtain ⟨⟨h0,h1⟩,hk⟩ := hP y hy
-          exact ⟨hlt,hE3 _ hlt _ hkE,_,cellOf_mem h0,hk⟩
+          exact ⟨hlt,hE3 _ hlt _ hkE,_,cellOf_mem h0,hk.trans (sqrt_le_sqrt
+            (mul_le_mul_of_nonneg_left (width_anti.antitone (Nat.add_le_add_left hi d)) hn0.le))⟩
       have hbadS := hXZ S hSlt
       rw [nodes_cellOf _ _ (fun y hy => (hP y hy).1.1)] at hbadS
       have hsplit := Finset.card_filter_add_card_filter_not (s := S)
@@ -135,7 +136,7 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
   · have hall : ∀ᵐ X ∂iidLaw linearLaw n, ∀ i, i ≤ m → ∀ v : ℝ → ℝ,
       HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
         (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧
-          √(n:ℝ)*v y = before (sampleTimes n X) y - (n:ℝ)*y) →
+          |before (sampleTimes n X) y - (n:ℝ)*y - √(n:ℝ)*v y| ≤ √(n*width (d+m))) →
         ((P.image (cellOf (d+i))).card:ℝ) ≤ 2*F i X +
           1/5*∑ j ∈ Finset.range i, ((P.image (cellOf (d+j))).card:ℝ) := by
       refine ae_all_iff.mpr fun i => ?_
@@ -146,15 +147,15 @@ private theorem curve_cells_lin (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ,
     exact past_sum (V := fun i => ((P.image (cellOf (d+i))).card:ℝ)) (F := fun i => F i X) m
       (fun i hi => (hF i hi).2.1 X) fun i hi => hX i hi v hv P hP
 
-/-- The same for samples from f, at the times F(X). -/
-theorem curve_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
+/-- At the times F(X), allow an error of one terminal-cell standard deviation in counts. -/
+theorem curve_cells_near (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
     Scales n T d J → ∀ {f g : ℝ → ℝ} {lam : ℝ}, PosDens f g lam →
     ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) → Integrable D (iidLaw (densLaw f) n) →
     ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T → ∀ m ≤ J,
     ∃ V : (Fin n → ℝ) → ℝ, Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
       ∫ X, V X ∂iidLaw (densLaw f) n ≤ A*(T*√((2:ℝ)^m)) ∧
       ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
-        (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧ √(n:ℝ)*v y = before (times f X) y - (n:ℝ)*y) →
+        (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧ |before (times f X) y - (n:ℝ)*y - √(n:ℝ)*v y| ≤ √(n*width (d+m))) →
         ((P.image (cellOf (d+m))).card:ℝ) ≤ V X := by
   obtain ⟨A, hA, h⟩ := curve_cells_lin A₀ hA₀
   refine ⟨A, hA, fun n T d J hT hs {f g lam} hf D hD hD0 hDi hDm m hm => ?_⟩
@@ -171,5 +172,24 @@ theorem curve_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧
     rfl
   · filter_upwards [hp.quasiMeasurePreserving.ae h4, hf.reg n] with X hX hR
     simpa only [toLin_times hR, Function.comp, hf.ofLin_toLin hR] using hX
+
+theorem curve_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
+    Scales n T d J → ∀ {f g : ℝ → ℝ} {lam : ℝ}, PosDens f g lam →
+    ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) → Integrable D (iidLaw (densLaw f) n) →
+    ∫ X, D X ∂iidLaw (densLaw f) n ≤ A₀*T → ∀ m ≤ J,
+    ∃ V : (Fin n → ℝ) → ℝ, Integrable V (iidLaw (densLaw f) n) ∧ (∀ X, 0 ≤ V X) ∧
+      ∫ X, V X ∂iidLaw (densLaw f) n ≤ A*(T*√((2:ℝ)^m)) ∧
+      ∀ᵐ X ∂iidLaw (densLaw f) n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ P : Finset ℝ,
+        (∀ y ∈ P, (0 < y ∧ y ≤ 1) ∧ √(n:ℝ)*v y = before (times f X) y - (n:ℝ)*y) →
+        ((P.image (cellOf (d+m))).card:ℝ) ≤ V X := by
+  obtain ⟨A,hA,h⟩ := curve_cells_near A₀ hA₀
+  refine ⟨A,hA,fun n T d J ht hs {f g lam} hf D hd hp hi he m hm => ?_⟩
+  obtain ⟨V,i,p,b,u⟩ := h n T d J ht hs hf D hd hp hi he m hm
+  refine ⟨V,i,p,b,?_⟩
+  filter_upwards [u] with X hu v hv P hP
+  apply hu v hv P
+  intro y hy
+  obtain ⟨loc,hit⟩ := hP y hy
+  exact ⟨loc,by rw [← hit,sub_self,abs_zero]; exact sqrt_nonneg _⟩
 
 end OracleCount.GridH1

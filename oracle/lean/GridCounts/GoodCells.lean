@@ -39,7 +39,7 @@ theorem dyadic_inside {d m i k j : ℕ} (hj : j ≤ m) {x : ℝ}
   rw [left,left,e,← mul_assoc]
   exact mul_le_mul_of_nonneg_right (by exact_mod_cast h3) hW.le
 
-theorem good_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
+theorem good_cells_near (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
     Scales n T d J → ∀ m ≤ J, ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) →
     Integrable D (iidLaw linearLaw n) → ∫ X, D X ∂iidLaw linearLaw n ≤ A₀*T →
     ∃ U : (Fin n → ℝ) → ℝ, Integrable U (iidLaw linearLaw n) ∧ (∀ X, 0 ≤ U X) ∧
@@ -47,7 +47,7 @@ theorem good_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ 
       ∀ᵐ X ∂iidLaw linearLaw n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ S : Finset ℕ,
         (∀ k ∈ S, k < 2^(d+m) ∧ QuietCell n T (sampleTimes n X) (d+m) k ∧
           ∃ y ∈ Ioc (left (d+m) k) (right (d+m) k),
-            √(n:ℝ)*v y = before (sampleTimes n X) y - (n:ℝ)*y) → (S.card:ℝ) ≤ U X := by
+            |before (sampleTimes n X) y - (n:ℝ)*y - √(n:ℝ)*v y| ≤ √(n*width (d+m))) → (S.card:ℝ) ≤ U X := by
   obtain ⟨M,hM,hpot⟩ := fixed_sample_potential
   refine ⟨45*(10*(2+4*A₀)+20*M),by positivity,?_⟩
   intro n T d J hT hs m hmJ D hD hD0 hDi hDm
@@ -157,7 +157,7 @@ theorem good_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ 
           unfold width
           rw [pow_add,pow_add,mul_assoc,← mul_pow,mul_left_comm,← mul_pow]
           norm_num
-        have h1 := leaf_good (w := sampleTimes n X) (a := left (d+j) i) (b := width (d+j)) (T := T)
+        have h1 := leaf_good_near (w := sampleTimes n X) (a := left (d+j) i) (b := width (d+j)) (T := T)
           (K := K j i X) (v := v) (N := d+m) (S := W j i) hinj hwj hT' hs.cube (hs.count m hmJ)
           (width_anti.antitone (by omega)) hen hK1
           (fun u hu r hr => by
@@ -179,5 +179,24 @@ theorem good_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ 
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left (hsum.trans (le_abs_self _)) (by positivity))
     rw [Finset.mul_sum]
     exact Finset.sum_congr rfl fun j _ => (Finset.mul_sum _ _ _).symm
+
+theorem good_cells (A₀ : ℝ) (hA₀ : 0 ≤ A₀) : ∃ A : ℝ, 0 ≤ A ∧ ∀ (n : ℕ) (T : ℝ) (d J : ℕ), 1 ≤ T →
+    Scales n T d J → ∀ m ≤ J, ∀ D : (Fin n → ℝ) → ℝ, Measurable D → (∀ X, 0 ≤ D X) →
+    Integrable D (iidLaw linearLaw n) → ∫ X, D X ∂iidLaw linearLaw n ≤ A₀*T →
+    ∃ U : (Fin n → ℝ) → ℝ, Integrable U (iidLaw linearLaw n) ∧ (∀ X, 0 ≤ U X) ∧
+      ∫ X, U X ∂iidLaw linearLaw n ≤ A*(T*√((2:ℝ)^m)) ∧
+      ∀ᵐ X ∂iidLaw linearLaw n, ∀ v : ℝ → ℝ, HasEnergyOn v 0 1 (2*D X) → ∀ S : Finset ℕ,
+        (∀ k ∈ S, k < 2^(d+m) ∧ QuietCell n T (sampleTimes n X) (d+m) k ∧
+          ∃ y ∈ Ioc (left (d+m) k) (right (d+m) k),
+            √(n:ℝ)*v y = before (sampleTimes n X) y - (n:ℝ)*y) → (S.card:ℝ) ≤ U X := by
+  obtain ⟨A,hA,h⟩ := good_cells_near A₀ hA₀
+  refine ⟨A,hA,fun n T d J ht hs m hm D hd hp hi he => ?_⟩
+  obtain ⟨U,i,p,b,u⟩ := h n T d J ht hs m hm D hd hp hi he
+  refine ⟨U,i,p,b,?_⟩
+  filter_upwards [u] with X hu v hv S hS
+  apply hu v hv S
+  intro k hk
+  obtain ⟨l,q,y,hy,hit⟩ := hS k hk
+  exact ⟨l,q,y,hy,by rw [← hit,sub_self,abs_zero]; exact sqrt_nonneg _⟩
 
 end OracleCount
