@@ -70,15 +70,15 @@ Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as defini
 |---|---|---|---|
 | `FormulaUnit` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ for every nonuniform $f\in H^1[0,1]$, also in $L^1$ | [`Formula`](../lean/RegularSecond/Formula/Main.lean) | **proved**: `formula_unit` |
 | `LimitPointsUnit` | $\limsup\le2/\sqrt3$, and one $f$ whose limit points are $[0,2/\sqrt3]$ | [`Values`](../lean/RegularSecond/Values/Main.lean) | **proved**: `limit_points_unit` |
-| `GapUnit` | best and second best loss are not closer than $\epsilon\sqrt{m_0}/(n\sqrt{\log n})$ except with probability $C\epsilon$, in $H^1$ | [`Gap`](../lean/RegularSecond/Gap/Interface.lean) | **proved**: `gap_unit` |
+| Unit gap | in $H^1$, the probability of a gap at most $\epsilon\sqrt{m_0}/(n\sqrt{\log n})$ is at most $C_p(\epsilon+n^{-p})$ for every fixed $0<p<1/6$, uniformly in $\epsilon\ge0$ | [Gap](../lean/RegularSecond/Gap/Final.lean) | **proved** by `Gap.second_rate_of_lt` |
 | Proposition D | a realized share below one rules out exact recovery, including for fixed-lag scores | [`Share`](../lean/RegularSecond/Noise/Share.lean) | **proved** by `exact_failure_of_share_lt_one`, `exact_failure_lag`, `exact_failure_bcv` and `exact_failure_ls_leading` |
-| `ExactChoiceUnit` | under (S) the spline rule finds the hindsight choice with probability tending to $1$ | [`Spline`](../lean/RegularSecond/Spline/Main.lean) | **proved**: `exact_choice_unit` |
+| Theorems B and C | under (S) both unit spline rules recover the unique hindsight count with failure probability at most $n^{-c}$ for some $c>0$. For C use $J\asymp n^{1/4-\alpha}$ with $0<\alpha\le1/200$ | [Recovery](../lean/RegularSecond/Other/Recovery.lean) | **proved** by `exact_choice_unit_rate` and `other_choice_unit` |
 | Sobolev sharpness | one density in every $H^s$, $1\le s<3/2$, with $\Gamma_n/\gamma_n\to0$ along a subsequence | [Unit](../lean/RegularSecond/Counter/Unit.lean) | **proved** by `Counter.sharp_unit` |
 | Theorem E | on one subsequence the normalized gain vanishes, the winners agree with probability tending to one, and the plain spline's normalized regret diverges in probability | [Failure](../lean/RegularSecond/Counter/Failure.lean) | **proved** by `Counter.spline_sharp` |
 
 **Scope of the examples.** For each fixed $c>0$ the spline example has $f\ge1/2$. Its slope satisfies the intrinsic Gagliardo condition at every order $0<\sigma<1/2$, is Hölder of every such order, and has $L^2$ translation modulus $O(\sqrt h\log(1/h))$. It fails (S). The probability bound allows any score minimizer to come within $M\gamma_n$ of the least loss over all positive integers, for any fixed $M\ge0$. Taking $M=0$ includes favorable tie-breaking.
 
-**Not covered.** The faster-than-every-power decay in [P6](regular-second-order.md), the rates $n^{-1/7}$ and $n^{-c}$ and Theorem C in [regular-exact.md](regular-exact.md) remain on paper.
+**Not covered.** The faster-than-every-power decay in [P6](regular-second-order.md) remains on paper.
 
 ## Results on all three domains
 
@@ -103,10 +103,12 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 | `HindsightLine` | under (S) the ratio tends to $1$, with $T_{1/4}$ for continuous grids and no tail condition for anchored integers | [`LineFormula`](../lean/RegularSecond/LineFormula/Hindsight.lean) | **proved**: `hindsight_line` |
 | `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ under $T_{1/4}$ for continuous grids and without a tail condition for anchored integers. Some densities fill the interval for continuous grids | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | **proved**: `limit_points_line` |
 | Sobolev sharpness | a common compactly supported density in every $H^s$, $1\le s<3/2$, with zero as a subsequential limit for each standard family including anchored integers | [Line](../lean/RegularSecond/Counter/Line.lean) | **proved** by `Counter.sharp_line` |
-| `GapLine` | near ties are neighbours, no tail condition | [`LineGap`](../lean/RegularSecond/LineGap/Main.lean) | **proved**: `gap_line` |
+| Line gaps | under $H^1$ the near-tie probability is at most $C(\eta/\epsilon+n^{-1/400})$ for $n^{-1/8}\le\epsilon\le1/2$ and $0<\eta\le1$, for moving menus with a first-order reference grid | [Rate](../lean/RegularSecond/LineRate/Main.lean) | **proved** by `LineGap.uniform_gap` |
 | Theorem 4(a,b) | nested menu bound and comparison of integer and continuous hindsight under (S) and $T_{1/4}$ | [`Menus`](../lean/RegularSecond/LineFormula/Menus.lean) | **proved** by `nested_menu_value`, `menu_comparison` and `integer_menu_hindsight` |
 | Theorem 4(c) | one compactly supported $H^1$ density on both domains gives both reversals along different subsequences, with diverging normalized costs | [Split](../lean/RegularSecond/Split/Main.lean) | **proved** by `Split.separation` |
 | Theorem 4(d) | for compact support the $n^{-1/6}$ mesh in inverse width and phase loses $o(\gamma_n)$ in expected least loss, without (S) | [Mesh](../lean/RegularSecond/Mesh/Main.lean) | **proved** by `Mesh.cost_value` and `Mesh.hindsight` |
+| Proposition 3 | an even–odd shift larger than the gap scale in the mean plain score minus loss, under (S) and all $T_q$, $0<q<1/2$ | [Parity](../lean/RegularSecond/Parity/Main.lean) | **proved** by `Parity.proposition_three` |
+| Near-optimal grids | under $H^1$, regret $o_p(s_n/\sqrt{\log n})$ implies vanishing distance and empirical bin disagreement for any pair of grids | [Share](../lean/RegularSecond/Continuous/Share.lean) | **proved** by `Continuous.share_of_regret` |
 | Proposition 5 | heavy-tail examples defeat every deterministic polynomial list of grids | [`Lists`](../lean/RegularSecond/Sharp/Lists.lean) | **proved** by `polynomial_lists_half` and `polynomial_lists` |
 | `ExactChoiceLine` | under (S) the spline rule finds hindsight over all positive integers with an edge at zero. The plain score also assumes $f'\in L^1$ or $T_{1/2}$. The off-diagonal score needs neither | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
 
@@ -114,7 +116,7 @@ The [line example](../lean/RegularSecond/Counter/Line.lean) has a finite full-li
 
 **Scope of the comparison.** For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$.
 
-**Not covered.** In [regular-exact-line.md](regular-exact-line.md), uniformity in $\epsilon$ in Theorem 1, Proposition 3, and Theorem 4 (the rule over all grids) remain on paper.
+**Open in Lean.** [Theorem 4](regular-exact-line.md) still requires the regret bound for the spline rules on the fine mesh against all continuous grids. The parity shift in Proposition 3 concerns score approximation. Whether the plain rule actually fails on that example is open.
 
 ## Also open
 

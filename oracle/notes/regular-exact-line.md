@@ -1,6 +1,6 @@
 # The hindsight grid can be found exactly, on $[0,1]$, $[0,\infty)$ and $\mathbb R$
 
-Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. In Lean are Theorem 1 ([gap_line](../lean/RegularSecond/LineGap/Main.lean), see the end of section 3), Theorem 2 ([exact_choice_line](../lean/RegularSecond/LineSpline/Main.lean), with $f'\in L^1$ or (T$_{1/2}$) for the plain rule, see the end of section 5) and the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). [Proposition 5](../lean/RegularSecond/Sharp/Lists.lean) is verified for deterministic polynomial lists in both smoothness classes. This note extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
+Status: paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. In Lean are Theorem 1 ([uniform_gap](../lean/RegularSecond/LineRate/Main.lean), with a polynomial remainder), Theorem 2 ([exact_choice_line](../lean/RegularSecond/LineSpline/Main.lean), with $f'\in L^1$ or (T$_{1/2}$) for the plain rule, see the end of section 5) and the case $[0,1]$ of Theorems 1 and 2 ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). [Proposition 3](../lean/RegularSecond/Parity/Main.lean) is verified at spline spacing $n^{-1/4}$. [Proposition 5](../lean/RegularSecond/Sharp/Lists.lean) is verified for deterministic polynomial lists in both smoothness classes. This note extends [regular-exact.md](regular-exact.md), cited as E1, E2.3 and so on by section. Q1 to Q10 are in [regular-second-order-line.md](regular-second-order-line.md), (F1), (14) and "section 9" in [regular-ranking.md](regular-ranking.md). What is cited and what is not proved is listed in sections 8 and 9.
 
 ## 0. Setting and results
 
@@ -125,11 +125,11 @@ So up to constants and this error it is $\sigma X_i$ with $X_i$ as in Lemma 1, g
 
 *Measurability.* $\nu(G)$ is jointly Borel in $G$ and the data, so $\nu_i$ is measurable for the completed $\sigma$-field.
 
-*Proved in Lean* ([gap_line](../lean/RegularSecond/LineGap/Main.lean)) for each fixed $\eta,\epsilon$ and $n\to\infty$, not uniformly down to $\epsilon=n^{-1/8}$. Simplifications there:
+**Lean proof.** [LineGap.uniform_gap](../lean/RegularSecond/LineRate/Main.lean) gives $C(\eta/\epsilon+n^{-1/400})$ uniformly over both tolerances in Theorem 1. It uses outer probability and allows arbitrary deterministic moving families. Even the sample size threshold can be made independent of the family once a reference grid stays in a sufficiently small fixed relative window about $m_0$.
 - *Resampling in place of conditioning.* Redraw the observations in one unit interval. All else stays.
 - *Lemma 2 by pairs.* Compare $x$ with $x+s$. No Riemann-Lebesgue and no compactness.
-- *Localization without a variance bound.* The noise is at least $\frac{1-\delta}{nh}$ for all grids at once. At one reference grid its mean is at most $\frac1{nh}$, so Markov's inequality bounds it above. Fine grids are merged, and coarse ones lose by their bias.
-- *All grids from countably many.* Grids close to the best are replaced by rational ones with the same counts.
+- *[Localization](../lean/RegularSecond/LineRate/Far.lean).* A simultaneous lower bound on noise excludes distant grids. A variance bound controls the loss at one reference grid.
+- *[Countable approximation](../lean/RegularSecond/LineRate/Countable.lean).* Almost surely every grid in the search can be approximated from a countable subset of the family with the sample bin indices preserved.
 
 ## 4. The error of the criterion
 
@@ -241,6 +241,8 @@ Here $n^{-7/8+1/300}\le n^{-1/30}n^{-5/6}$. With $\mathcal C(\hat G)\le\mathcal 
 
 *Shares.* Let $d(\hat G,\tilde G)\le d_n\to0$, $d_n$ deterministic. For $|x|\le\varrho$ the two bin indices of $x$ can differ only if $\hat\mu x-\hat b$ is within $(\varrho+1)d_n$ of an integer (choose the representatives of $b$ next to each other). For fixed $\varrho$ and one grid this set has probability $O_\varrho(d_n)$. By Bernstein over the list $\mathcal T_n$ its empirical probability is $O_\varrho(d_n)+O(\sqrt{\log n/n})$. So the share of misplaced observations is at most $P_n(|X|>\varrho)+o_p(1)$. Let $\varrho\to\infty$. $\square$
 
+**Lean proof of the last implication.** [Continuous.share_of_regret](../lean/RegularSecond/Continuous/Share.lean) gives both conclusions for any two random grids with $o_p(s_n/\sqrt{\log n})$ excess loss. Under $H^1$ alone, for any fixed $\epsilon>0$, the probability of finding *any* pair within $\eta$ gap units of hindsight with distance or disagreement fraction at least $\epsilon$ is at most $C_\epsilon(\eta+n^{-1/400})$. Bin indices are compared after aligning phase representatives. Establishing the required regret for the spline mesh is a separate step.
+
 **6.4. Proposition 5.** Let $f$ be the density of Q9 in $H^{3/2}$, so $\Gamma_n=\inf M-\mathbb E\inf L\ge n^{-5/6+c}$. By Q2 and Q4, off an event of probability $n^{-1}$ every grid $G$ of the given list has $L(G)\ge\inf M-C\gamma_n$. As $L\ge0$, $\mathbb EL(\hat G)\ge\inf M-C\gamma_n-n^{-1}\inf M$. Subtract. $\square$ (In $H^1$ the same holds for all $\theta<\frac14$.)
 
 ## 7. Proof of Proposition 3
@@ -256,6 +258,8 @@ $$k(x,y)=\frac1\delta\Big[\sqrt3-c_1\frac h\delta(|s|+|s'|)+O\big(\tfrac{h^2}{\d
 $$\tau_m(x)=\frac{h}{\delta^2}\Big[c_1\big(\overline{|s'|}-|s|\big)+O\big(\tfrac h\delta\big)\Big],\qquad\overline{|s'|}=\tfrac12\ (m\text{ even}),\quad\tfrac14\ (m\text{ odd}),$$
 where the bar is the mean over the bin. So stage $j$ makes $\frac1n\int f\tau_m$ larger at even $m$ by $\frac{c_1}4\pi_j\frac h{n\delta^2}(1+o(1))\ge c\pi_js_n$. The stages $i<j$ and $f_0$ are a fixed function with $f'\in L^1$, so they give $O_j(n^{-11/12})$ by (8). The stages $i>j$ give at most $C\frac{\pi_j}js_n$. By 4.3 $\mathcal C$ contains $+\frac2n\int f\tau_m$, and by 4.2 and 4.5 all else in $\mathcal C-L-c_n'$ is $O(n^{-7/8+1/100})$ off $\mathcal J$. $\square$
 
+**Lean proof.** [Parity.proposition_three](../lean/RegularSecond/Parity/Main.lean) gives the stated lower bound on the [mean centered score minus loss](../lean/RegularSecond/Parity/RestMean.lean) at spacing $n^{-1/4}$, simultaneously for both domains. The [construction](../lean/RegularSecond/Parity/Cloud.lean) uses $n_j^8$ disjoint bumps of radius at most $1/n_j$ in each stage. The log moment fails at $1/2$. The [diagonal itself](../lean/RegularSecond/Parity/Diagonal.lean) separates all even and odd counts within one percent of $m_0$. For the full deterministic part the [remainder bound](../lean/RegularSecond/Parity/Rest.lean) leaves at most $m_0^{0.51}$ exceptions in the stated window. [Both parities survive](../lean/RegularSecond/Parity/Window.lean) removal of the exceptions.
+
 ## 8. What is cited, what is fragile
 
 *Cited.* KMT for $N$ observations in a compact interval. The chaos tail (Hanson-Wright), Bernstein, Giné-Latała-Zinn (in Q2 and 4.2). From the notes: Q1 to Q4, Q6, Q7, Q9, E1 (change of variables), E2.1, E3.1, E3.2, E4.1, (14), section 9 ($\|v\|\le C\omega(\delta)$, $\|v-v_G\|\le Ch^{1/2}$). See the [formal results](regular-second-order-lean.md) for the coverage of the line arguments.
@@ -263,7 +267,7 @@ where the bar is the mean over the bin. So stage $j$ makes $\frac1n\int f\tau_m$
 *Fragile.*
 - 6.1 rests on the shells of Q3, which have been refereed by AI only. It is the only place where the exponent $\frac12-\frac{2\theta}3$ comes from.
 - 5.1 uses Q6 for a set of grids that is not an interval. Q6 uses only the number of covering sets.
-- $o(1)$ in Theorem 1 contains the localization, which has no rate without assumptions on $f$.
+- The formal bound in section 3 gives a polynomial probability remainder once the density-dependent threshold for localization is reached.
 
 *Theorems 1 and 2 do not use Q3.* For Lean they need: Lemma 1 (the discrete times of E1 work as before, and the bound $\sum P(\mathcal A_\alpha)\le K$ replaces disjointness), the conditioning in 3.2, and on the menu nothing at the ends of $I=[j,j+1]$. There $\bar f$ is a density in $H^1[j,j+1]$ (it may be uniform), and [gap_forms](../lean/RegularSecond/Gap/Main.lean) with $\nu$ the frozen part applies as it stands.
 
