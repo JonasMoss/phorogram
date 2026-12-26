@@ -1,7 +1,9 @@
 # Fast-width risk between half price and the critical price
 
-[FastHalf.lean](lean/Penalised/FastHalf.lean) proves the loss limit and
-expected-risk lower bounds in `OracleCount.Penalised.Extreme.Fast`.
+[FastSubMean.lean](lean/Penalised/FastSubMean.lean) proves the exact expected
+risk and mean absolute convergence, building on the probability limit in
+[FastHalf.lean](lean/Penalised/FastHalf.lean). The namespace is
+`OracleCount.Penalised.Extreme.Fast`.
 The proof includes the stochastic short-bin construction.
 
 ## Theorem
@@ -42,20 +44,60 @@ the open interval since $s^2+2/s-3=(1-s)^2(s+2)/s$. As $q$ increases to
 one the factor tends to three. This is an iterated limit. It gives no
 loss formula at $q=1$ or for sequences tending to one from below.
 
-## Expectations and oscillating prices
+## Exact expectations
 
-Assume the loss is eventually integrable and $ε_n>0$ eventually if $γ=0$.
-The following are lower limits of scaled expected losses. Lean expresses
-each as eventual strict domination of every smaller constant.
+Assume the scalar loss is almost everywhere strongly measurable for all
+sufficiently large sample sizes. For $γ>0$ allow any light mixing as above,
+including raw heights. At $γ=0$ take $ε_n=1/n$. For every deterministic
+sequence $p_n→q∈(1/2,1)$ the scaled loss is eventually integrable and
 
-| Normalized price | Lower bound | Lean theorem |
-|---|---:|---|
-| $p_n→q∈(1/2,1)$ | $C_γ(s^2+2/s)$ | `Model.expected_subcritical_floor` |
-| $\liminf p_n>1/2$ | $C_γ$ | `Model.expected_half_floor` |
+$$
+\mathbb E\left|d_n^2D_γ(f,H'_n)-C_γ(s^2+2/s)\right|→0,
+\qquad
+d_n^2\mathbb E D_γ(f,H'_n)→C_γ(s^2+2/s).
+$$
 
-The second bound includes oscillating and unbounded prices. It is sharp
-over that class by the [margin estimator](PENALISED-OPTIMAL-LEAN.md).
-Equality in the first expectation bound remains open. The [universal theorem](PENALISED-UNIVERSAL-LEAN.md) extends optimality to all eventually nonnegative prices.
+These limits require no separate moment hypothesis. They are pointwise
+in the limiting price. The constants in the estimates can grow without
+bound as $q$ approaches half.
+
+| Conclusion | Lean theorem |
+|---|---|
+| Mean absolute convergence | `Model.subcritical_mean_abs` |
+| Exact expected risk | `Model.expected_subcritical` |
+| Raw heights, $γ>0$ | `Model.expected_subcritical_raw` |
+| Mean integrated squared error | `Model.expected_subcritical_l2` |
+| Twice forward KL with uniform mass $1/n$ | `Model.expected_subcritical_smooth` |
+| Sample-only estimator with measurability supplied | `Model.estimator_subcritical` |
+
+For more general positive smoothing at zero power the earlier lower bound
+`Model.expected_subcritical_floor` still applies under its integrability
+hypothesis. The [universal theorem](PENALISED-UNIVERSAL-LEAN.md) handles
+the lower bound for arbitrary eventually nonnegative price sequences.
+
+## Controlling rare samples
+
+The [previous expectation proof](PENALISED-EXPECTATION-LEAN.md) used
+the noise bound $N≤3Q/4+1+T$ at prices at least one. Here $Q$ is the
+scaled weighted count. To cover lower prices set $θ=(q-1/2)/8$. Eventually
+$1/2+4θ≤p_n≤2$. The following argument works throughout this band.
+
+1. In [FastBudget](lean/Penalised/FastBudget.lean), take the short-bin
+   threshold at most $(1+2θ)L_n$ and the long-bin threshold at most $θL_n$.
+   The pair bound charges at most half the total weight at the first
+   threshold. The result is $N≤(1/2+2θ)Q+1+T$ with $\mathbb E T=O(1/L_n)$.
+2. In [FastEnvelope](lean/Penalised/FastEnvelope.lean), make the relative
+   count and centred errors small enough to retain a positive coefficient
+   of bias plus noise. For scaled cost $x$, projection bias $B$ and prefix
+   remainder $S$, the resulting inequalities on the good event are
+   $θ(B+N)-6-2T-S≤x≤3(B+Q)+4+S$. Compare to a deterministic partition
+   constructed at price one, evaluating both partitions at the actual price.
+3. The resulting bound on scaled squared loss has the form $W+R_n$,
+   with $\mathbb E R_n=O(1/L_n)$ outside an exceptional event of probability
+   $O(n^{-2})$. The [power-loss estimates](PENALISED-POWER-MEAN-LEAN.md)
+   control the exceptional contribution and transfer the probability
+   limit to mean absolute convergence. No additional tail estimate for
+   the search over short bins is needed.
 
 ## How the short bins enter
 
@@ -83,5 +125,6 @@ Equality in the first expectation bound remains open. The [universal theorem](PE
    complement. [FastSubRisk](lean/Penalised/FastSubRisk.lean) controls
    the reverse divergence at the empirical heights on the relative-count event.
 
-Run `lake build Penalised` and
-`lake env lean oracle/lean/PenalisedSubcriticalCheck.lean`.
+Run `lake build Penalised`, then
+`lake env lean oracle/lean/PenalisedSubcriticalCheck.lean` and
+`lake env lean oracle/lean/PenalisedSubMeanCheck.lean`.

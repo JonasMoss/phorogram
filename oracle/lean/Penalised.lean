@@ -32,6 +32,7 @@ public import Penalised.FastEstimator
 public import Penalised.FastOptimal
 public import Penalised.FastSaturation
 public import Penalised.FastHalf
+public import Penalised.FastSubMean
 public import Penalised.FastOptimum
 public import Penalised.Loss
 public import Penalised.CommonCut

@@ -90,8 +90,9 @@ See the [empty-bin obstruction](PENALISED-FAST-KL-LEAN.md) for raw KL.
    result then excludes them. Nonnegativity gives the expectation bound.
 
 This comparison fixes the fitting power, width sequence and penalty form.
-It leaves open the exact critical window near one and the matching upper
-bound on the mean in the subcritical interval.
+The [subcritical expectation theorem](PENALISED-SUBCRITICAL-LEAN.md#exact-expectations)
+gives the matching upper bound when the price ratio converges strictly
+between half and one. The exact critical window near one remains open.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedUniversalCheck.lean`.
