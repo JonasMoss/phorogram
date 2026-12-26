@@ -1,6 +1,6 @@
 # The hindsight number of bins can be found exactly
 
-Status: **Theorems A and B are proved in Lean**, with $o(1)$ in place of the rates in $n$ ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). [Proposition D](../lean/RegularSecond/Noise/Share.lean) is also proved in Lean, including the fixed-lag rules of `RankingUnit` and biased cross-validation. The rates and Theorems C and E have AI-written paper proofs. A second AI reading found no error, but it has not been refereed separately, and no human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), sections and formulas like (6) in [regular-ranking.md](regular-ranking.md). Cited and not proved here: KMT, Bernstein, Giné-Latała-Zinn, the chaos tail bound (Hanson-Wright), and from the notes P1, P4, P6, P7, (F1), (6), (14) and the proof of Lemma 1.
+Status: **Theorems A and B are proved in Lean**, with $o(1)$ in place of the rates in $n$ ([gap_unit](../lean/RegularSecond/Gap/Final.lean), [exact_choice_unit](../lean/RegularSecond/Spline/Main.lean)). [Proposition D](../lean/RegularSecond/Noise/Share.lean) is also proved in Lean, including the fixed-lag rules of `RankingUnit` and biased cross-validation. [Theorem E](../lean/RegularSecond/Counter/Failure.lean) is proved in Lean for every fixed positive spline multiplier. The rates and Theorem C have AI-written paper proofs. A second AI reading found no error, but it has not been refereed separately, and no human has read it. P1 to P8 are in [regular-second-order.md](regular-second-order.md), sections and formulas like (6) in [regular-ranking.md](regular-ranking.md). Cited and not proved here: KMT, Bernstein, Giné-Latała-Zinn, the chaos tail bound (Hanson-Wright), and from the notes P1, P4, P6, P7, (F1), (6), (14) and the proof of Lemma 1.
 
 ## 0. Setting and results
 
@@ -179,6 +179,8 @@ At $\delta\asymp n^{-1/4}$ the two terms $O(n^{-5/6-2\alpha})$ are only bounded 
 *Proposition D.* By Theorem 1.2 of the second-order note $(\inf M-L(\tilde m))/\gamma_n\to1$ in probability. So $(L(\hat G)-L(\tilde m))/\gamma_n\to1-\rho>0$ in probability, and $P(\hat G=\tilde m)\le P(L(\hat G)=L(\tilde m))\to0$. For fixed weights $\rho<1$ by Theorem 3(b) of the ranking note. $\square$
 
 ## 6. Proof of Theorem E
+
+**Lean proof.** [Counter.spline_sharp](../lean/RegularSecond/Counter/Failure.lean) uses one density for every $0<\beta<1/2$ once the multiplier is fixed. Its derivative has the logarithmic modulus in Theorem E. At the chosen sample sizes the unique deterministic optimum is also the unique hindsight optimum with probability tending to one. Yet for every fixed $M\ge0$ the probability that even one score minimizer has loss within $M\gamma_n$ of the hindsight minimum tends to zero. The proof combines [risk separation](../lean/RegularSecond/Counter/Sep.lean), [a competitor with lower noise](../lean/RegularSecond/Counter/Random.lean) and [control of the spline error](../lean/RegularSecond/Counter/Noise.lean).
 
 We use the density of P6 with faster growth of the frequencies. Let
 $$f(x)=1+(x-\tfrac12)+\sum_jw_j,\quad w_j=\gamma_j\frac{\sin2\pi N_jx}{2\pi N_j},\quad N_{j+1}\ge N_j^{j+2},\quad\gamma_j=N_j^{-\beta}\ (0<\beta<\tfrac12)\ \text{or}\ \gamma_j=N_j^{-1/2}\log N_j,$$

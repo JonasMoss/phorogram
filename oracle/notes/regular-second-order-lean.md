@@ -1,6 +1,6 @@
 # Lean: second order for regular histograms
 
-The [selector map](regular-results.md) lists the exact hypotheses and benchmarks for each rule. The [aggregation guide](../lean/RegularSecond/Aggregate/README.md) covers the frozen empirical selectors, including the eight-phase search.
+The [selector map](regular-results.md) lists the exact hypotheses and benchmarks for each rule. The [aggregation guide](../lean/RegularSecond/Aggregate/README.md) covers the frozen empirical selectors, including the eight-phase search. The [sharpness guide](../lean/RegularSecond/Counter/README.md) explains the examples below (S).
 
 Paper proofs: [unit interval](regular-second-order.md) and [line](regular-second-order-line.md). Library: [RegularSecond](../lean/RegularSecond.lean). One set of definitions serves $\mathbb R$, $[0,\infty)$ and $[0,1]$, since a density on a smaller domain is a density on $\mathbb R$ that vanishes elsewhere.
 
@@ -71,8 +71,12 @@ Statements in [GoalsFormula](../lean/RegularSecond/GoalsFormula.lean), as defini
 | `GapUnit` | best and second best loss are not closer than $\epsilon\sqrt{m_0}/(n\sqrt{\log n})$ except with probability $C\epsilon$, in $H^1$ | [`Gap`](../lean/RegularSecond/Gap/Interface.lean) | **proved**: `gap_unit` |
 | Proposition D | a realized share below one rules out exact recovery, including for fixed-lag scores | [`Share`](../lean/RegularSecond/Noise/Share.lean) | **proved** by `exact_failure_of_share_lt_one`, `exact_failure_lag`, `exact_failure_bcv` and `exact_failure_ls_leading` |
 | `ExactChoiceUnit` | under (S) the spline rule finds the hindsight choice with probability tending to $1$ | [`Spline`](../lean/RegularSecond/Spline/Main.lean) | **proved**: `exact_choice_unit` |
+| Sobolev sharpness | one density in every $H^s$, $1\le s<3/2$, with $\Gamma_n/\gamma_n\to0$ along a subsequence | [Unit](../lean/RegularSecond/Counter/Unit.lean) | **proved** by `Counter.sharp_unit` |
+| Theorem E | on one subsequence the normalized gain vanishes, the winners agree with probability tending to one, and the plain spline's normalized regret diverges in probability | [Failure](../lean/RegularSecond/Counter/Failure.lean) | **proved** by `Counter.spline_sharp` |
 
-**Not covered.** From [regular-formula.md](regular-formula.md): the constant $\sqrt{\frac23(3-s)}$ in $H^s$ and the example with ratio tending to $0$. From [regular-exact.md](regular-exact.md): the rates $n^{-1/7}$ and $n^{-c}$, Theorems C and E.
+**Scope of the examples.** For each fixed $c>0$ the spline example has $f\ge1/2$. Its slope satisfies the intrinsic Gagliardo condition at every order $0<\sigma<1/2$, is Hölder of every such order, and has $L^2$ translation modulus $O(\sqrt h\log(1/h))$. It fails (S). The probability bound allows any score minimizer to come within $M\gamma_n$ of the least loss over all positive integers, for any fixed $M\ge0$. Taking $M=0$ includes favorable tie-breaking.
+
+**Not covered.** The sharper upper constant $\sqrt{\frac23(3-s)}$ in [regular-formula.md](regular-formula.md), the faster-than-every-power decay in [P6](regular-second-order.md), the rates $n^{-1/7}$ and $n^{-c}$ and Theorem C in [regular-exact.md](regular-exact.md) remain on paper.
 
 ## Done: the line and the half-line
 
@@ -83,10 +87,13 @@ Statements in [GoalsLine](../lean/RegularSecond/GoalsLine.lean) and [GoalsLineEx
 | `FormulaLine` | $\Gamma_n/\gamma_n=\Phi_n+o(1)$ with a log-moment of order $\frac14$. The lower bound and the integer menu need none | [`LineFormula`](../lean/RegularSecond/LineFormula/Main.lean) | **proved**: `formula_line` |
 | `HindsightLine` | under (S) the ratio tends to $1$, with $T_{1/4}$ for continuous grids and no tail condition for anchored integers | [`LineFormula`](../lean/RegularSecond/LineFormula/Hindsight.lean) | **proved**: `hindsight_line` |
 | `LimitPointsLine` | limit points lie in $[0,2/\sqrt3]$ under $T_{1/4}$ for continuous grids and without a tail condition for anchored integers. Some densities fill the interval for continuous grids | [`LineValues`](../lean/RegularSecond/LineValues/Main.lean) | **proved**: `limit_points_line` |
+| Sobolev sharpness | a common compactly supported density in every $H^s$, $1\le s<3/2$, with zero as a subsequential limit for each standard family including anchored integers | [Line](../lean/RegularSecond/Counter/Line.lean) | **proved** by `Counter.sharp_line` |
 | `GapLine` | near ties are neighbours, no tail condition | [`LineGap`](../lean/RegularSecond/LineGap/Main.lean) | **proved**: `gap_line` |
 | Theorem 4(a,b) | nested menu bound and comparison of integer and continuous hindsight under (S) and $T_{1/4}$ | [`Menus`](../lean/RegularSecond/LineFormula/Menus.lean) | **proved** by `nested_menu_value`, `menu_comparison` and `integer_menu_hindsight` |
 | Proposition 5 | heavy-tail examples defeat every deterministic polynomial list of grids | [`Lists`](../lean/RegularSecond/Sharp/Lists.lean) | **proved** by `polynomial_lists_half` and `polynomial_lists` |
 | `ExactChoiceLine` | under (S) the spline rule finds hindsight over all positive integers with an edge at zero. The plain score also assumes $f'\in L^1$ or $T_{1/2}$. The off-diagonal score needs neither | [`LineSpline`](../lean/RegularSecond/LineSpline/Main.lean) | **proved**: `exact_choice_line` |
+
+The [line example](../lean/RegularSecond/Counter/Line.lean) has a finite full-line Gagliardo integral for its derivative at every order $0<\sigma<1/2$. Lean proves failure of (S) separately on each domain. The stronger $o(\sqrt{m_0}/n)$ estimate in [Q8](regular-second-order-line.md) remains on paper.
 
 **Not covered.** From [regular-formula-line.md](regular-formula-line.md): Proposition 2 (no tail condition) and Theorem 4(c,d). For varying families the expected comparison in 4(a) assumes the two gain formulas. Lean supplies these for the standard families under $T_{1/4}$. From [regular-exact-line.md](regular-exact-line.md): uniformity in $\epsilon$ in Theorem 1, Proposition 3, and Theorem 4 (the rule over all grids).
 

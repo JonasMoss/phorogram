@@ -105,3 +105,21 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms list_regret_of_gain
 #print axioms polynomial_lists_half
 #print axioms polynomial_lists
+
+/-! Sobolev sharpness of the gain and failure of the plain spline. -/
+#print axioms Counter.series_fractional
+#print axioms Counter.series_modulus_sq
+#print axioms Counter.dip
+#print axioms Counter.construct
+#print axioms Counter.sharp_unit
+#print axioms Counter.trend_flat
+#print axioms Counter.trend_likely
+#print axioms Counter.random
+#print axioms Counter.small_success
+#print axioms Counter.spline_sharp
+#print axioms Counter.line_dip
+#print axioms Counter.line_fractional
+#print axioms Counter.Bump.limit
+#print axioms Counter.Bump.bias_close
+#print axioms Counter.of_swings
+#print axioms Counter.sharp_line

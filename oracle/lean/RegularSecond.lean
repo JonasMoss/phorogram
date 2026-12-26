@@ -26,3 +26,5 @@ public import RegularSecond.Upper.Threshold
 public import RegularSecond.Half.Main
 public import RegularSecond.Sharp.Half
 public import RegularSecond.Sharp.Lists
+public import RegularSecond.Counter.Failure
+public import RegularSecond.Counter.Line

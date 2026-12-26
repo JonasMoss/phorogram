@@ -1,6 +1,6 @@
 # Hindsight at second order: one formula for all of $H^1[0,1]$
 
-Status: **Theorem 1, Theorem 2 and part (a) of the corollary are proved in Lean** ([formula_unit](../lean/RegularSecond/Formula/Main.lean), [limit_points_unit](../lean/RegularSecond/Values/Main.lean)). The Lean proof of Theorem 2 is the simpler one in 6.0. The rest is a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Notation as in [regular-second-order.md](regular-second-order.md). Cited results are listed in section 7.
+Status: **Theorem 1, Theorem 2 and part (a) of the corollary are proved in Lean** ([formula_unit](../lean/RegularSecond/Formula/Main.lean), [limit_points_unit](../lean/RegularSecond/Values/Main.lean)). The Lean proof of Theorem 2 is the simpler one in 6.0. Lean also proves [part (c)](../lean/RegularSecond/Noise/Main.lean) and the [subsequential zero example in (d)](../lean/RegularSecond/Counter/Unit.lean) using a variant of P6. The sharper bound in (b) remains a paper proof by an AI. A second AI reading found no error, but it has not been refereed separately, and no human has read it. Notation as in [regular-second-order.md](regular-second-order.md). Cited results are listed in section 7.
 
 ## 0. Setting and results
 
