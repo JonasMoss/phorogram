@@ -97,7 +97,68 @@ theorem earlier (i : ℕ) {h : ℝ} (hh : 0 < h) (hu : h ≤ (P.n (i+1):ℝ)^(-(
   refine (P.spread_le _ hh).trans (le_trans ?_ (P.step i).earlier)
   exact mul_le_mul hu (P.past_slope i) (integral_nonneg fun _ => abs_nonneg _) (by positivity)
 
+/-- At order 1/2 just one stage eventually exceeds any proposed bound
+for the full integral, since its contribution is at least log log n. -/
+theorem not_endpoint : ¬LogMoment P.f (1/2) := by
+  intro h
+  unfold LogMoment at h
+  have ht : Tendsto (fun i : ℕ => (P.n (i+1):ℝ)) atTop atTop :=
+    tendsto_natCast_atTop_atTop.comp (P.mono.tendsto_atTop.comp (tendsto_add_atTop_nat 1))
+  have hl := tendsto_log_atTop.comp (tendsto_log_atTop.comp ht)
+  obtain ⟨i,h2,hi⟩ := ((ht.eventually_ge_atTop 2).and (hl.eventually_gt_atTop
+    (∫ x, posLog |x| ^ (1/2:ℝ) * P.f x))).exists
+  let n : ℝ := P.n (i+1)
+  change 2 ≤ n at h2
+  change (∫ x, posLog |x| ^ (1/2:ℝ) * P.f x) < log (log n) at hi
+  have hh : 0 < log n := log_pos (by linarith)
+  have h1 : n ≤ P.R (i+1)-1 := by
+    have h3 : n^2 ≤ P.R (i+1) :=
+      pow_le_pow_right₀ (show 1 ≤ n by linarith) (by decide : (2:ℕ) ≤ 8)
+    nlinarith
+  have he : log (log n) = ∫ x, √(log n) * P.stage (i+1) x := by
+    rw [integral_const_mul,P.stage_mass,p]
+    change log (log n) = √(log n) * (log (log n) / √(log n))
+    field_simp
+  rw [he] at hi
+  refine hi.not_ge (integral_mono ((P.stage_int _).const_mul _) h fun x => ?_)
+  by_cases hx : x ∈ P.zone (i+1)
+  · have ha : n ≤ |x| := h1.trans (hx.1.trans (le_abs_self _))
+    have hb : log n ≤ posLog |x| := by
+      rw [posLog_eq_log (by rw [abs_abs]; linarith)]
+      exact log_le_log (by linarith) ha
+    have hf : P.stage (i+1) x ≤ P.f x :=
+      (Finset.single_le_sum (f := fun j => P.stage j x) (fun _ _ => P.stage_nonneg _ x)
+        (Finset.mem_range.mpr (Nat.lt_succ_self (i+1)))).trans (P.past_le _ _)
+    rw [sqrt_eq_rpow]
+    exact mul_le_mul (rpow_le_rpow hh.le hb (by norm_num)) hf
+      (P.stage_nonneg _ _) (rpow_nonneg posLog_nonneg _)
+  · rw [(P.vanish hx).1,mul_zero]
+    exact mul_nonneg (rpow_nonneg posLog_nonneg _) (P.f_nonneg x)
+
 end Plan
+
+/-- On both domains, the same density has every positive log moment below
+1/2, fails at the endpoint, and has an aligned stage at each selected sample size. -/
+theorem cloud_sharp : ∃ f v : ℝ → ℝ,
+    (∀ Ω ∈ lineDomains, LineH1 Ω f v ∧ HalfSmooth Ω v) ∧
+    (∀ θ : ℝ, 0 < θ → θ < 1/2 → LogMoment f θ) ∧ ¬LogMoment f (1/2) ∧
+    ∃ u : ℕ → ℕ, StrictMono u ∧ (∃ l : ℕ → ℕ, ∀ i, u i = (2*l i)^4) ∧
+    ∀ᶠ i in atTop, ∃ g b r : ℝ → ℝ, (∀ x, f x = g x + b x + r x) ∧
+      Integrable g ∧ Integrable b ∧ Integrable r ∧ (∀ x, 0 ≤ b x) ∧
+      (∫ x, b x) = weight (u i) ∧
+      (∀ x, b x ≠ 0 → ∃ j : ℕ, 1 ≤ j ∧ |x-((j:ℝ)+1/2)| ≤ 1/(u i:ℝ)) ∧
+      (∫ x, |r x|) ≤ weight (u i)/10000 ∧
+      ∀ h : ℝ, 0 < h → h ≤ (u i:ℝ)^(-(1/4):ℝ) → spread g h ≤ weight (u i)/10000 := by
+  obtain ⟨P⟩ := plan_exists
+  choose l hl using fun i => (P.step i).even
+  refine ⟨P.f,P.v,fun Ω hΩ => ⟨P.line hΩ,P.smooth Ω⟩,fun _ hθ hl => P.log_moment hθ hl,
+    P.not_endpoint,fun i => P.n (i+1),fun _ _ hij => P.mono (Nat.succ_lt_succ hij),⟨l,hl⟩,
+    .of_forall fun i => ⟨P.past (i+1),P.stage (i+1),fun x => P.f x - P.past (i+2) x,?_,P.past_int _,P.stage_int _,
+      P.f_int.sub (P.past_int _),P.stage_nonneg _,P.stage_mass (i+1),fun _ hx => P.stage_support hx,
+      P.future i,fun _ hh hu => P.earlier i hh hu⟩⟩
+  intro x
+  simp only [Plan.past,Finset.sum_range_succ]
+  ring
 
 /-- One density on both domains with an aligned stage at every selected sample size. -/
 theorem cloud : ∃ f v : ℝ → ℝ,
@@ -110,15 +171,7 @@ theorem cloud : ∃ f v : ℝ → ℝ,
       (∀ x, b x ≠ 0 → ∃ j : ℕ, 1 ≤ j ∧ |x-((j:ℝ)+1/2)| ≤ 1/(u i:ℝ)) ∧
       (∫ x, |r x|) ≤ weight (u i)/10000 ∧
       ∀ h : ℝ, 0 < h → h ≤ (u i:ℝ)^(-(1/4):ℝ) → spread g h ≤ weight (u i)/10000 := by
-  obtain ⟨P⟩ := plan_exists
-  choose l hl using fun i => (P.step i).even
-  refine ⟨P.f,P.v,fun Ω hΩ => ⟨P.line hΩ,P.smooth Ω⟩,fun _ hθ hl => P.log_moment hθ hl,
-    fun i => P.n (i+1),fun _ _ hij => P.mono (Nat.succ_lt_succ hij),⟨l,hl⟩,.of_forall fun i =>
-    ⟨P.past (i+1),P.stage (i+1),fun x => P.f x - P.past (i+2) x,?_,P.past_int _,P.stage_int _,
-      P.f_int.sub (P.past_int _),P.stage_nonneg _,P.stage_mass (i+1),fun _ hx => P.stage_support hx,
-      P.future i,fun _ hh hu => P.earlier i hh hu⟩⟩
-  intro x
-  simp only [Plan.past,Finset.sum_range_succ]
-  ring
+  obtain ⟨f,v,hline,hmom,_,h⟩ := cloud_sharp
+  exact ⟨f,v,hline,hmom,h⟩
 
 end OracleCount.RegularSecond.Parity
