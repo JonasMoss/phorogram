@@ -32,15 +32,15 @@ theorem integrable_best (n : ℕ) :
     exact bestLoss_le f X (G := (1, 0)) ⟨1, one_pos, by norm_num⟩
 
 /-- **The lower half in mean.** -/
-theorem lower_mean : Tendsto (fun n : ℕ =>
-    ∫ X, max (lineValue 𝒢 f f' n - lineGain 𝒢 f f' X) 0 ∂sampleLaw f n) atTop (𝓝 0) := by
+theorem rep_mean {M : ℕ → Set (ℝ × ℝ)} (ha : Represents f f' 𝒢 M) : Tendsto (fun n : ℕ =>
+    ∫ X, max (lineValue 𝒢 f f' n - ((bestRisk 𝒢 f n - bestLoss (M n) f X) / lineScale f f' n)) 0 ∂sampleLaw f n) atTop (𝓝 0) := by
   rw [Metric.tendsto_nhds]
   intro r hr
   set ε := min 1 (r / 8)
   have hε : 0 < ε := by positivity
   have hε1 : ε ≤ 1 := min_le_left _ _
   have hε2 : ε ≤ r / 8 := min_le_right _ _
-  filter_upwards [value_lower hΩ hf h𝒢 hε hε1, good_grid hΩ hf h𝒢 hε, scale_facts hΩ hf 1,
+  filter_upwards [rep_lower hΩ hf h𝒢 ha hε hε1, good_rep hΩ hf h𝒢 ha hε hε1, scale_facts hΩ hf 1,
     value_facts hΩ hf h𝒢 one_pos] with n h1 ⟨G, hG, _, hr, i1, hD⟩ ⟨_, _, _, _, hγ⟩ ⟨_, _, h3, h4⟩
   have := (weak hΩ hf).isProbability_sample n
   have hΦ : lineValue 𝒢 f f' n ≤ 3 := by
@@ -54,34 +54,34 @@ theorem lower_mean : Tendsto (fun n : ℕ =>
   set U := bestRisk 𝒢 f n
   set Φ := lineValue 𝒢 f f' n
   let D (X : Fin n → ℝ) : ℝ := |loss f G.1 G.2 X - risk f n G.1 G.2|
-  let A : Set (Fin n → ℝ) := toMeasurable P {X | ∀ G ∈ 𝒢, U - (Φ - ε) * γ < loss f G.1 G.2 X}
+  let A : Set (Fin n → ℝ) := toMeasurable P {X | ∀ G ∈ M n, U - (Φ - ε) * γ < loss f G.1 G.2 X}
   have hA : MeasurableSet A := measurableSet_toMeasurable _ _
   have hPA : P.real A ≤ ε := by
     refine ENNReal.toReal_le_of_le_ofReal hε.le ?_
     rw [measure_toMeasurable]; exact h1
   have j1 : Integrable (fun X => ε + D X / γ) P := (integrable_const _).add (i1.div_const _)
   have j2 : Integrable (A.indicator fun _ => (4:ℝ)) P := (integrable_const _).indicator hA
-  have hpt (X : Fin n → ℝ) : max (Φ - lineGain 𝒢 f f' X) 0 ≤
+  have hpt (X : Fin n → ℝ) : max (Φ - ((bestRisk 𝒢 f n - bestLoss (M n) f X) / lineScale f f' n)) 0 ≤
       (ε + D X / γ) + A.indicator (fun _ => (4:ℝ)) X := by
     have a0 : 0 ≤ D X / γ := div_nonneg (abs_nonneg _) hγ.le
     have a1 : 0 ≤ A.indicator (fun _ => (4:ℝ)) X := indicator_nonneg (fun _ _ => by norm_num) X
     refine max_le ?_ (by positivity)
-    change Φ - (U - bestLoss 𝒢 f X) / γ ≤ _
+    change Φ - (U - bestLoss (M n) f X) / γ ≤ _
     by_cases hX : X ∈ A
     · rw [indicator_of_mem hX]
       have a2 := bestLoss_le f X hG
       have a3 : loss f G.1 G.2 X - risk f n G.1 G.2 ≤ D X := le_abs_self _
-      have a4 : -(ε + D X / γ) ≤ (U - bestLoss 𝒢 f X) / γ := by
+      have a4 : -(ε + D X / γ) ≤ (U - bestLoss (M n) f X) / γ := by
         rw [le_div_iff₀ hγ, neg_mul, add_mul, div_mul_cancel₀ _ hγ.ne']; linarith
       linarith
-    · have : X ∉ {X | ∀ G ∈ 𝒢, U - (Φ - ε) * γ < loss f G.1 G.2 X} := fun h =>
+    · have : X ∉ {X | ∀ G ∈ M n, U - (Φ - ε) * γ < loss f G.1 G.2 X} := fun h =>
         hX (subset_toMeasurable _ _ h)
       simp only [mem_ofPred_eq, not_forall, not_lt] at this
       obtain ⟨H, hH, h5⟩ := this
       have a2 := bestLoss_le f X hH
-      have a4 : Φ - ε ≤ (U - bestLoss 𝒢 f X) / γ := by rw [le_div_iff₀ hγ]; linarith
+      have a4 : Φ - ε ≤ (U - bestLoss (M n) f X) / γ := by rw [le_div_iff₀ hγ]; linarith
       linarith
-  have h5 : ∫ X, max (Φ - lineGain 𝒢 f f' X) 0 ∂P ≤ ε + (∫ X, D X ∂P) / γ + 4 * P.real A := by
+  have h5 : ∫ X, max (Φ - ((bestRisk 𝒢 f n - bestLoss (M n) f X) / lineScale f f' n)) 0 ∂P ≤ ε + (∫ X, D X ∂P) / γ + 4 * P.real A := by
     refine (integral_mono_of_nonneg (.of_forall fun _ => le_max_right _ _) (j1.add j2)
       (.of_forall hpt)).trans (le_of_eq ?_)
     have k1 := integral_add j1 j2
@@ -92,6 +92,11 @@ theorem lower_mean : Tendsto (fun n : ℕ =>
   have h6 : (∫ X, D X ∂P) / γ ≤ ε := by rw [div_le_iff₀ hγ]; exact hD
   rw [Real.dist_eq, sub_zero, abs_of_nonneg (integral_nonneg fun _ => le_max_right _ _)]
   linarith
+
+/-- **The lower half in mean.** -/
+theorem lower_mean : Tendsto (fun n : ℕ =>
+    ∫ X, max (lineValue 𝒢 f f' n - lineGain 𝒢 f f' X) 0 ∂sampleLaw f n) atTop (𝓝 0) := by
+  exact rep_mean hΩ hf h𝒢 (represents_self (𝒢 := 𝒢) hΩ hf)
 
 end LineH1
 end OracleCount.RegularSecond
