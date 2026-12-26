@@ -22,6 +22,10 @@ def best_gain(grid, cuts, levels, c):
 
 
 def empirical_check():
+    # n=G=8, c=3. The doubled slope scales the unit gain at 6 by four.
+    levels = [0, 0, 0, 0, -1, 0, 0, 0, 0]
+    assert best_gain(8, range(9), levels, F(3)) == 0
+    assert 4*best_gain(8, range(9), levels, F(6)) >= F(2, 9)
     total = 0
     for n, grid in [(1, 4), (2, 6), (3, 6), (4, 8), (5, 10)]:
         cuts = list(range(grid + 1))
@@ -59,6 +63,12 @@ def limiting_check():
                 m = F(0) if d == 1 else max(0, 1/c - 4/(c*c*(1-d*d)))
                 assert (gain > 0) == (m > 0)
                 assert m <= gain and (gain-m)**2 <= (1-4/c)*m*m
+                def outer(i):
+                    x = F(i, grid)
+                    return (1-x)/c - 1/(c*c*x)
+
+                assert gain == max([F(0)] + [outer(x) + outer(grid-y)
+                                             for x in zs for y in zs if x <= y])
                 cases += 1
     print(f"Limiting gain bounds, {cases} zero set and scale pairs checked")
 

@@ -1,10 +1,10 @@
 # The price of knowing a nearly uniform density
 
 **Paper result.** For two opposite linear trends too small to distinguish
-statistically, the empirical histogram oracle has **one fifth** of the
-optimal worst-case risk. Over fixed smooth monotone directions the sharp
+statistically, the empirical histogram oracle asymptotically has **one
+fifth** of the optimal worst-case risk with free cuts or $b_nG\to\infty$. Over fixed smooth monotone directions the sharp
 lower and upper limits of the attainable-to-oracle risk ratio are 3 and
-$3\pi/(3\pi-8)=6.61491\ldots$. For a straight line there is also an
+$3\pi/(3\pi-8)\approx6.61491$. For $h(t)=t-1/2$ there is also an
 exact threshold on aligned grids.
 
 The [one-root greedy calculation](greedy-thirds-empirical.md) already
@@ -17,6 +17,9 @@ approach the uniform density, excluded from the compact classes of
 The proofs below are on paper and await formal verification.
 [Numerical and exact checks](../sim/weak_trends_check.py) cover the linear
 projection, the onset coefficient and small instances of both grid problems.
+Two independent AI reviews ([A](../reviews/weak-trends-a.md),
+[B](../reviews/weak-trends-b.md)) identified the slope qualification
+in Theorem 3. The exact two-endpoint formula in §6 comes from review A.
 
 ## 1. Experiment and results
 
@@ -62,16 +65,20 @@ with $n$.
 
 **Theorem 3.** For $n\mid G$ there is a family of limiting risk
 coefficients $D_c(h)$ when $b_n G\to c\in[0,\infty]$. Equation (1)
-holds with $D_c(h)$ in the denominator. For a straight line the
+holds with $D_c(h)$ in the denominator. For $h(t)=t-1/2$ the
 ratio is 1 through $c=4$, strictly above 1 for $4<c<\infty$ and
 5 at infinity. The improvement starts at order $(c-4)^{5/4}$.
-Sections 5 and 6 give the law and the coefficient.
+Sections 5 and 6 give the law and the coefficient. For slope $m\ne0$
+the threshold in $c$ is $4/|m|$. Indeed (4) gives
+$D_{B,c}(mh)=m^2 D_{B,|m|c}(h)$ by reversing labels for negative $m$.
+Thus doubling the slope already gives strict improvement at $c=3$.
 
 ## 2. Where cuts can go
 
 Work first with the plus sign. Put $b=b_n$, $F_n$ for the empirical
 CDF and $Y_n(t)=\sqrt n(F_n(t)-t)$. Use the right-continuous CDF and
-bins open on the left. The other endpoint convention gives the same
+bins open on the left except that the first bin includes 0.
+Work on samples in $(0,1)$. The other endpoint convention gives the same
 free infimum by approximation and agrees almost surely on fixed grids.
 The free infimum is measurable by restriction to rational cuts and
 one-sided approximation. The empirical process theorem, the CDF
@@ -109,8 +116,8 @@ $$
 $$
 whenever $G\to\infty$. Indeed the two signs persist at nearby grid
 points relative to $\sqrt n b a_{n,j}$, and each downward step of
-$F_n(t)-t$ has size at most $1/G$. Use the first downcrossing in each
-neighborhood and shrink the neighborhoods by a diagonal choice.
+$F_n(t)-t$ has size at most $1/G$. After a value above target take the
+first grid value at or below target in each neighborhood and shrink the neighborhoods by a diagonal choice.
 For free cuts use an auxiliary grid with $bG\to\infty$. No rate in
 the empirical process coupling is needed.
 
@@ -133,10 +140,12 @@ $$
  \tfrac12\sum_{\sigma=\pm}\|\widehat f-1-\sigma b h\|_2^2
  =\|\widehat f-1\|_2^2+b^2\|h\|_2^2
 $$
-against the common part of $P_+,P_-$, of mass $1-o(1)$. The maximum
+against the common part of $P_+,P_-$, of mass $1-o(1)$, tensored
+with the independent seed law for a randomized estimator. The maximum
 risk is at least $(1-o(1))b^2\|h\|_2^2$, while the constant estimate
-1 has risk exactly $b^2\|h\|_2^2$ on either alternative. The asymptotic
-equality of the two oracle risks and positivity below prove (1).
+1 has risk exactly $b^2\|h\|_2^2$ on either alternative. Divide the lower bound by
+the larger oracle risk and the upper bound by the smaller. Their common
+positive limiting coefficient proved below gives (1).
 The same argument works for any grid with a common positive limiting
 risk coefficient. The absolute risk gap tends to zero.
 
@@ -236,11 +245,14 @@ $$
 $$
 Integration in (3) gives $A(h)\ge(2/3)\|h\|_2^2$ since
 $\int W(d)e^{-d/2}\,dd=\pi/2$ over the positive half-line.
-Equality holds for a centered single step in the projection formula,
-and is strict if the measure charges two disjoint intervals, by the
-strict triangle inequality for opposite nonzero displacements.
-Smooth strictly decreasing approximations to a centered step approach
-equality, since the excursion projection is an $L^2$ contraction.
+For $d>0$ the kernel inequality is strict on $y<z$, a set of positive
+product measure unless the nonzero measure is a point mass. Hence the
+bound is strict for continuous directions. To approach equality within
+the smooth class take $-h'$ to be normalized Gaussian bumps concentrating
+at a fixed interior $r$ and center $h$. By weak convergence and continuity
+of the bounded kernel, the double integral tends to $r(1-r)e^{-d/2}$,
+including at $d=0$ for the norm. It is bounded by $1/4$ since
+$\rho(\mathbb R)\le1/2$. Dominated convergence in (3) proves sharpness.
 This proves both sharp bounds in Theorem 2.
 
 ## 5. The aligned grid limit
@@ -275,7 +287,8 @@ partition is admissible in (4), giving the lower bound.
 Conversely at the $j$th interior cut of any competitor in (4) prescribe
 $a_{n,j}=\sum_{i\le j} k_i/c_n$ in (2), numbering bins from one.
 The downward steps have size at most one in integer units, so the first
-downcrossing hits the prescribed integer **exactly**. Thus the costs
+value at or below target after a value above hits the prescribed integer
+**exactly**. Thus the costs
 converge to the competitor's cost. This proves convergence in law to
 (4) and in mean by the one-bin bound. For $c=0$ the label bound forces
 the uniform fit eventually, so $D_0(h)=\|h\|_2^2$. At infinity use
@@ -300,7 +313,7 @@ enough to preserve strict gain. To see this, take disjoint neighborhoods
 and prescribe opposite signs at two times in each, an event of positive
 probability by nonsingularity of the finite-dimensional Gaussian law.
 The no-gain inequality holds pathwise at finite sample size as well
-when $c_n\le c_*(h)$.
+when $c_n\le c_*(h)$. The converse concerns the limit only.
 
 ## 6. A fractional power at the first improvement
 
@@ -332,6 +345,18 @@ $$
 $$
 where $x$ is its right end. This is at most $(1+a)M/2$. The other
 sign has the same bound by reflection. Thus $M\le V\le(1+a)M$.
+
+In fact, for $4<c\le8$, put $g(x)=(1-x)/c-1/(c^2 x)$. Then
+$$
+ V=\sup\big(\{0\}\cup\{g(x)+g(1-y):x,y\in Z,\ 0<x\le y<1\}\big).
+$$
+Two profitable bins must be ordered negative then positive by their
+means. Extend both to their outer boundaries and give any gap label
+zero. A sole profitable bin extends to one boundary and its complementary
+bin with opposite unit label is profitable too, since both gains have
+the sign of $cx(1-x)-1$ at the shared end $x$. This dominates the original
+gain in each case, and every displayed pair is feasible.
+
 From the distribution of $D$,
 $$
  \mathbb E M=\frac{2}{\pi c}\int_0^a
