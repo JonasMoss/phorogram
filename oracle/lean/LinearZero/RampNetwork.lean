@@ -222,4 +222,3 @@ theorem pack_record (M : Builder n)
     rw [List.length_map,occupied_count real.2.2.1]
 
 end LinearZero.Cone.Graph.Table
-
