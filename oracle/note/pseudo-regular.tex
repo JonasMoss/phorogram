@@ -1,0 +1,1139 @@
+% Compile from oracle/note with latexmk -pdf pseudo-regular.tex.
+\documentclass[11pt,a4paper]{article}
+\usepackage[left=25mm,right=25mm,top=24mm,bottom=24mm,headheight=15pt,headsep=8mm,footskip=12mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+\usepackage{mathpazo,amsmath,amssymb,amsthm,microtype,graphicx,booktabs,array}
+\usepackage{xcolor,fancyhdr}
+\definecolor{ink}{HTML}{18334B}
+\definecolor{sea}{HTML}{006D70}
+\definecolor{rust}{HTML}{A64527}
+\definecolor{soft}{HTML}{536C7E}
+\usepackage[colorlinks,linkcolor=sea,citecolor=sea,urlcolor=sea,
+  pdftitle={Pseudo-regular histograms: A budget for changes of bin width},
+  pdfsubject={Oracle risk, Brownian thinning and empirical density estimation}]{hyperref}
+\pagestyle{fancy}\fancyhf{}
+\fancyhead[L]{\footnotesize\sffamily\color{soft}PSEUDO-REGULAR HISTOGRAMS}
+\fancyhead[R]{\footnotesize\sffamily\color{sea}\nouppercase{\leftmark}}
+\renewcommand{\sectionmark}[1]{\markboth{#1}{}}
+\renewcommand{\headrulewidth}{.25pt}
+\fancyfoot[L]{\footnotesize\sffamily\color{soft}PHOROGRAM\quad / \quad Research draft}
+\fancyfoot[R]{\sffamily\color{ink}\thepage}
+\fancypagestyle{first}{\fancyhead{}\renewcommand{\headrulewidth}{0pt}}
+\newtheoremstyle{result}{7pt}{7pt}{\normalfont}{}{\bfseries\color{sea}}{.}{.5em}{}
+\theoremstyle{result}
+\newtheorem{theorem}{Theorem}
+\newtheorem{prop}[theorem]{Proposition}
+\newcommand{\topic}[1]{\par\medskip\noindent{\color{ink}\bfseries #1.}\enspace}
+\newcommand{\chapterpage}[1]{\clearpage\section{#1}}
+\newcommand{\E}{\mathbb E}
+\newcommand{\R}{\mathbb R}
+\newcommand{\Prb}{\mathbb P}
+\newcommand{\norm}[1]{\lVert #1\rVert_2}
+\newcommand{\ind}{\mathbf 1}
+\newcommand{\runs}{\mathrm r}
+\newcommand{\bins}{\mathrm b}
+\newcommand{\oo}{o_{\Prb}(1)}
+\newcommand{\repo}{https://github.com/JonasMoss/phorogram}
+\newcommand{\file}[2]{\href{\repo/blob/main/oracle/#1}{#2}}
+\newcommand{\lean}[1]{\file{lean/PseudoRegular/#1.lean}{\texttt{#1}}}
+\newcommand{\note}[2]{\file{notes/#1.md}{#2}}
+\newcommand{\simfile}[2]{\file{sim/pseudo_regular/#1}{#2}}
+\newcommand{\source}[1]{\par\smallskip{\footnotesize\sffamily\color{soft}#1\par}}
+\graphicspath{{../sim/pseudo_regular/}{../sim/pseudo_regular/practical/}}
+\renewcommand{\arraystretch}{1.13}
+\setlength{\parindent}{1em}
+\setlength{\emergencystretch}{1em}
+\setlength{\abovedisplayskip}{7pt plus 2pt minus 2pt}
+\setlength{\belowdisplayskip}{7pt plus 2pt minus 2pt}
+\linespread{1.115}
+\setlength{\parskip}{1pt}
+\raggedbottom
+\begin{document}
+\thispagestyle{first}
+\noindent{\sffamily\small\color{sea}\bfseries DENSITY ESTIMATION\qquad / \qquad UNREFEREED DRAFT}
+\par\vspace{12pt}
+\noindent{\fontsize{28}{33}\selectfont\bfseries\color{ink}Pseudo-regular histograms\par}
+\vspace{3pt}
+\noindent{\Large\color{ink}A budget for changes of bin width\par}
+\vspace{12pt}
+\noindent{\color{sea}\rule{\linewidth}{1.2pt}}\par\medskip
+
+\noindent\textbf{Abstract.}
+A regular histogram uses a single spacing. How often must we allow that
+spacing to change before seeing the sample affects the leading risk?
+We charge one unit for each maximal run of adjacent bins of equal width.
+For a fixed nonconstant density on $[0,1]$ with square-integrable weak
+derivative, the threshold is exactly $n^{1/3}$ runs. At that scale a
+Brownian optimization determines both the attainable risk and the spatial
+distribution of width changes. At large budgets the excess above the
+unrestricted oracle decays as the inverse fifth power under an additional
+integrability condition. The ratio of the two small-price coefficients is
+determined by thinning Brownian zeros. We also give a quadratic-time
+grid search. On sixteen difficult densities at $n=500$, an estimator
+using about seventeen runs and thirty-eight bins reduced error by about
+10\% against individual bins at the same realized budget.
+
+\section{What does one decision buy?}
+Suppose we need fine resolution near a peak and coarser resolution
+elsewhere. One option is to specify every bin separately. Another is to
+give a region and the number of equal bins to put there. The latter
+description permits quite elaborate histograms with few changes of width.
+
+\begin{center}
+\includegraphics[width=.95\linewidth]{run-schematic.pdf}
+\end{center}
+\noindent{\small\textbf{Figure 1.} A partition with seven bins, three runs and
+two different widths. Numbers are counts. Each area is proportional to its
+count. The return to width $h$ starts another run.}\par
+
+\medskip
+In the first three bins the counts change twice at no extra charge. Only a change in \emph{width} costs
+anything. A run can have one bin, and a bin can have no observations.
+A single run gives all regular histograms. Taking the union over all
+finite budgets gives all finite interval partitions.
+
+We ask three questions. When does a data-dependent partition beat
+the best partition chosen in advance? Where must the changes of width
+occur? How much of the benefit survives when we replace knowledge of
+the density by an estimate? The distinction between a budget for runs
+and a budget for individual bins will matter in all three questions.
+
+\source{Theorems 1--\ref{th:fit} summarize Lean results. Proof discussions give the main arguments.
+Proposition~\ref{prop:grid} is proved here on paper. The numerical estimate and experiments are empirical.
+Section~\ref{sec:sources} gives the verification and replication record.}
+
+\chapterpage{The deterministic benchmark}\label{sec:det}
+Let $X_1,\dots,X_n$ be independent with common density $f$ on $[0,1]$.
+Use its absolutely continuous representative and assume $f'\in L^2$.
+For strict inequalities and normalized intensities assume $f$ is
+nonconstant. The uniform density has a zero-loss one-bin fit.
+Put $T=n^{1/3}$. For a partition $\pi$ with successive positive widths
+$h_1,\ldots,h_m$, define
+\[
+ r(\pi)=1+\sum_{i=2}^m\ind\{h_i\ne h_{i-1}\}, \qquad b(\pi)=m .
+\]
+Use half-open bins, with the last endpoint included. For a bin $I$ write
+$p_I=\int_I f$, $N_I=\#\{i:X_i\in I\}$ and $\bar f_I=p_I/|I|$.
+The height is $N_I/(n|I|)$. Orthogonality of a constant and a mean-zero
+function on each bin gives the pathwise identity
+\begin{equation}\label{eq:loss}
+ L_n(\pi)=\norm{H_\pi-f}^2
+ =\sum_{I\in\pi}\left\{\int_I(f-\bar f_I)^2+
+              \frac{(N_I/n-p_I)^2}{|I|}\right\}.
+\end{equation}
+No independence between bins and observations is needed here. The
+variance formula $\E(N_I/n-p_I)^2=p_I(1-p_I)/n$ does require a fixed bin.
+
+\topic{Two oracles}
+Write $D_n(k)=\inf_{r(\pi)\le k}\E L_n(\pi)$ and
+$O_n(k)=\inf_{r(\pi)\le k}L_n(\pi)$. Both know $f$. Only the latter
+can see the sample before choosing the partition. All finite real
+partitions are available, with no lower bound on width and no upper
+bound on bin count.
+
+\topic{One region}
+For an interval $B$, let $A_B=\int_B(f')^2$. With a common width
+$h=1/(Tu)$ on $B$, the leading scaled deterministic cost is
+\[
+ \frac{A_B}{12u^2}+p_Bu,\qquad
+ \inf_{u>0}\left(\frac{A_B}{12u^2}+p_Bu\right)
+   = K A_B^{1/3}p_B^{2/3},\qquad K=\frac{3}{2\,6^{1/3}} .
+\]
+The minimizing physical width is $(6p_B/(nA_B))^{1/3}$ when both
+quantities are positive. Otherwise take the infimum by a limit.
+Set $w=(f|f'|)^{2/3}$, $J=\int_0^1 w$ and
+\begin{equation}\label{eq:Ck}
+ C_k=K\inf_{\#\mathcal B\le k}\sum_{B\in\mathcal B} A_B^{1/3}p_B^{2/3},
+ \qquad C_1=K\norm{f'}^{2/3},\qquad C_k\downarrow KJ ,
+\end{equation}
+where $\mathcal B$ ranges over interval partitions. H\"older's inequality
+gives the lower bound $KJ$. Refining equal regions gives equality in the
+limit by $L^1$ convergence of the local averages of $f$ and $(f')^2$.
+On positive-mass regions a split gains precisely the Jensen gap of
+$z^{1/3}$ applied to energy per unit mass $A_B/p_B$, multiplied by $Kp_B$.
+Thus two regions already help unless $(f')^2$ is proportional to $f$ a.e.
+
+\topic{Context}
+The one-width calculation belongs to the classical theory of Scott and
+Freedman--Diaconis \cite{scott,fd}. The variable-width deterministic
+benchmark is Kogure's \cite{kogure}. Our question is how often one must
+change width to improve on deterministic placement by observing the counts.
+
+\chapterpage{The threshold for sample information}\label{sec:threshold}
+\begin{theorem}[Threshold]\label{th:threshold}
+For a fixed $H^1$ density,
+$\sup_{k\ge1}|T^2 D_n(k)-C_k|\to0$. For any deterministic positive
+integer sequence $k_n=o(T)$,
+\[
+ T^2O_n(k_n)-C_{k_n}\longrightarrow0
+ \qquad\text{almost surely and in }L^1 .
+\]
+For nonconstant $f$ and arbitrary positive integer sequences,
+\[
+ T^2\{D_n(k_n)-\E O_n(k_n)\}\longrightarrow0
+ \quad\Longleftrightarrow\quad k_n=o(T).
+\]
+\end{theorem}
+At fixed $k$ we therefore get $C_k$. A diverging subcritical budget
+recovers the full deterministic constant $KJ$ while leaving no further
+first-order benefit from observing the sample. The distinction matters
+even for oscillating sequences of caps.
+
+\topic{Why unbounded bin counts are possible}
+On cells with $a\le T|I|\le b$ for fixed $0<a<b$, the scaled bias in
+\eqref{eq:loss} is uniformly approximated by
+$\sum_I (T|I|)^2\int_I(f')^2/12$.
+For smooth $f$ this follows by subtracting the tangent line. Approximate
+in $H^1$ and use the interval Poincar\'e inequality to pass to $f$.
+For disjoint groups of equal cells, allowing gaps between groups, the
+subcritical sampling estimate is
+\[
+ \frac1T\sum_I\frac{(N_I-np_I)^2}{n|I|}
+       =\sum_I\frac{p_I}{T|I|}+o(1)
+ \quad\text{uniformly for }T|I|\ge a,\ \#\text{groups}\le k_n .
+\]
+The error vanishes almost surely. To see the role of the run count,
+round the two ends of each group on a grid with $D\asymp T$ cells and
+retain its subdivision count. For $s$ groups the code count is bounded
+by $\binom{D+1}{s}^3$. Summing through $o(T)$ costs $\exp(o(T))$.
+Poissonization, clipped exponential bounds for the centered count
+squares and maximal bounds over endpoint windows give a summable
+failure probability after conditioning back on $n$ observations.
+
+Tiny cells cannot be handled by rounding every edge. Pool consecutive
+cells of common width $h<a/T$ in groups of $\lceil a/(Th)\rceil$.
+By Cauchy--Schwarz this lowers the mass-error term. The increased
+scaled bias is $O(a^2\norm{f'}^2)$. Dropping an incomplete group per
+run in the sampling comparison costs at most $\|f\|_\infty k_n/T$ in
+the population term. Large cells can be subdivided to lower-bound the
+bias, with a population cost $O(1/b)$ for the resulting large-width
+scale. Sending $a$ down to zero and $b$ to infinity gives the lower
+bound. Rounding the regional counts in \eqref{eq:Ck} gives recovery.
+
+\topic{The converse}
+For each fixed $\rho>0$, all sufficiently large $n$ and $k\ge\rho T$,
+the scaled expected oracle is at most $KJ-c_f\min(\rho,1)$ for some
+$c_f>0$ independent of $\rho$. The strict gain follows also from the
+critical curve below and monotonicity. A subsequence with $k_n/T$
+bounded away from zero therefore rules out vanishing gain.
+\source{Proofs \quad \lean{FixedLimit} \quad \lean{TwoRegions} \quad
+\lean{Deterministic} \quad \lean{StageB} \quad \lean{Critical}.}
+
+\chapterpage{A price for starting a run}\label{sec:price}
+On a physical interval $[0,H]$ let $W$ be standard Brownian motion.
+For a partition $\pi$ define
+\[
+ D_{a,b}(\pi)=\sum_{I\in\pi}\left\{
+       \frac{a^2|I|^3}{12}+b\,\frac{(\Delta_I W)^2}{|I|}\right\},
+ \qquad
+ U(t)=\lim_{H\to\infty}\frac1H\E\inf_\pi\{D_{1,1}(\pi)+t r(\pi)\}.
+\]
+Write $P(t)$ for the same price per individual bin, and
+$C=U(0)=P(0)$. Concatenation makes expected minima subadditive.
+A one-bin bound on bounded remainders gives the limit as an infimum over
+positive $H$. Length rescaling by $(a^2/b)^{1/3}$ gives the limiting
+run cost per unit length $(ab)^{2/3}U(t/b)$ for $a,b>0$, zero on
+either axis. In particular $U$ is concave, continuous and nondecreasing,
+with $C\le U(t)\le\min\{P(t),K\}$.
+Indeed pricing bins can only increase the charge. A regular grid of
+spacing $\ell$ has mean cost per length $\ell^2/12+1/\ell$ before
+pricing. It pays just $t/H$ more if the grid fills the horizon.
+Minimization over $\ell$ recovers $K$.
+
+For the empirical problem a price $t$ in units of $nL_n$ becomes
+$t/n$ in ordinary integrated squared error. At the critical scale,
+$r\asymp T$ makes the total charge comparable with $n^{-2/3}$.
+This fixes the units of the estimator in Section~\ref{sec:practice}.
+
+\begin{theorem}[Risk at the critical scale]\label{th:critical}
+Use zero wherever $w=0$ and put
+\begin{equation}\label{eq:dual}
+ A_f(t)=\int_0^1 w(x) U(t/f(x))\,dx,\qquad
+ G_f(\rho)=\sup_{t\ge0}\{A_f(t)-\rho t\}.
+\end{equation}
+For each $t\ge0$, and for $k_n/T\to\rho\in(0,\infty)$, respectively,
+\[
+ Z_n(t):=\inf_\pi\{T^2 L_n(\pi)+t\,r(\pi)/T\}
+       \xrightarrow{L^1} A_f(t), \qquad
+ T^2 O_n(k_n)\xrightarrow{L^1}G_f(\rho).
+\]
+The curve is convex and continuous, strictly decreasing for nonconstant
+$f$, with $G_f(0+)=KJ$ and $G_f(\infty)=CJ$.
+If $k_n/T\to\infty$, $T^2O_n(k_n)\to CJ$ in $L^1$ and almost surely
+for nested samples.
+\end{theorem}
+
+\topic{From counts to Brownian motion}
+At a typical point $x$, a cell of physical length $\ell$ has actual
+width $\ell/T$. In units of $nL_n$, its bias tends to
+$|f'(x)|^2\ell^3/12$ and its noise to $f(x)(\Delta W)^2/\ell$.
+A finite mesh gives a joint local central limit theorem. In the
+reverse comparison one must preserve equalities of widths. The proof
+groups each short initial gap with a regular stretch. Short stretches
+are merged, wide cells retain their counts and fine cells are pooled.
+After truncating the retained counts at $M$, a factorial refinement
+represents every equal subdivision. At most six extra starts per block
+suffice. Their charge per unit length vanishes as $H\to\infty$.
+
+\topic{From price to cap}
+Weak duality gives $T^2 O_n(k_n)\ge Z_n(t)-tk_n/T$.
+For the other direction, use a slightly smaller limiting budget.
+Finite differences at nearby prices concentrate the paid count on a
+common mesh. The slack makes exceeding the desired cap negligible.
+Continuity removes the slack. The differentiability needed here comes
+from averaging over the density, as the next section explains.
+\source{Proofs \quad \lean{StageC} \quad \lean{RunFine} \quad \lean{StageD}
+\quad \lean{RunAttain} \quad \lean{RunSuper} \quad \lean{RunFifth}.}
+
+
+\chapterpage{Where must the changes occur?}\label{sec:place}
+For nonconstant $f$ and $\rho>0$, choose any price $t_\rho$ attaining
+\eqref{eq:dual}. The large-budget analysis below gives $A'_f(0+)=\infty$.
+Since $A_f$ is bounded, the maximizer is positive and finite.
+
+\begin{theorem}[Placement]\label{th:placement}
+Let $k_n/T\to\rho>0$. Consider feasible rules with measurable local
+counts whose scaled loss tends to $G_f(\rho)$ in probability, or whose
+scaled mean loss tends to $G_f(\rho)$ with eventual integrability.
+Counting the first start at zero, on every fixed $[u,v)\subseteq[0,1]$,
+\begin{equation}\label{eq:starts}
+ \frac{\#\{\text{run starts in }[u,v)\}}{T}
+ \xrightarrow{L^1}\int_u^v m_\rho,\qquad
+ m_\rho=\frac{w}{f}\,U'(t_\rho/f).
+\end{equation}
+Use zero where $w=0$. The intensity is independent of the maximizing
+price almost everywhere and integrates to $\rho$.
+\end{theorem}
+
+\topic{Differentiation and local prices}
+The concave function $U$ has at most countably many corners at
+positive arguments. At a fixed price $t>0$, their preimages lie in a
+countable union of level sets of $f$, on which $f'=0$ a.e.
+Concavity bounds the derivative integrand locally by $2Kw/t$.
+Thus even the integral restricted to $[u,v)$ is differentiable at $t$.
+In particular $A'_f(t_\rho)=\rho$. Ordered maximizing prices have
+ordered derivative integrands with equal integrals, proving uniqueness
+of the intensity.
+
+Price the starts in $I=[u,v)$ at $t+\delta$ and elsewhere at $t$.
+The localized lower comparison holds simultaneously for all partitions.
+Writing $r_I$ for the number of these starts gives
+\begin{equation}\label{eq:local}
+ T^2L_n+t\,r/T+\delta\,r_I/T
+ \ \ge\ A_f(t)+\int_I w\{U((t+\delta)/f)-U(t/f)\}-\oo .
+\end{equation}
+At $t=t_\rho$ the first two terms are at most $A_f(t)+\oo$ for
+a near optimizer. Take the two signs of $\delta$ and then let it tend
+to zero. Boundedness by $k_n/T$ upgrades convergence to $L^1$.
+For the mean hypothesis, subtract the oracle and use nonnegativity.
+
+The same argument on the entire interval shows that a near optimizer
+uses $\rho T+o_{\Prb}(T)$ runs. It does not specify the number of bins
+within them. That distinction explains why the spatial limit alone
+cannot be used as a deterministic layout.
+
+\topic{Why fixed boundaries cost risk}
+If every boundary of a deterministic partition $\mathcal B$ is
+mandatory, every empirical subdivision has $\int_B H=N_B/n$.
+Cauchy--Schwarz and the binomial variance imply
+\begin{equation}\label{eq:forced}
+ \E L_n\ \ge\ \frac1n\sum_{B\in\mathcal B}\frac{p_B(1-p_B)}{|B|}.
+\end{equation}
+For $k_n$ equal regions this is at least $(k_n-\|f\|_\infty)/n$.
+The limiting scaled lower bound is $\rho$, whereas $G_f(\rho)$
+decreases. Allowing an edge on a fine grid and requiring that edge on
+every sample have very different consequences.
+\source{Proofs \quad \lean{RunDeriv} \quad \lean{StartDensity} \quad \lean{LocalLower}
+\quad \lean{StageF} \quad \lean{FixedRegions} (regular subdivisions).}
+
+\chapterpage{The first savings at small budgets}\label{sec:small}
+All statements about small or large $\rho$ concern the limiting curve.
+For data this means first sending $n$ to infinity at each fixed
+$\rho>0$. Write $v=6^{-1/3}$ and $B_f=\int_0^1 fw$.
+
+\begin{theorem}[Few changes]\label{th:small}
+As $t\to\infty$, $K-U(t)\sim v\log(t)/(2t)$. For nonconstant $f$,
+as $\rho\downarrow0$,
+\begin{align}
+ KJ-G_f(\rho)&\sim\sqrt{vB_f\,\rho\log(1/\rho)}, \label{eq:small}\\
+ t_\rho&\sim\frac12\sqrt{vB_f\log(1/\rho)/\rho},
+ &\frac{m_\rho}{\rho}&\longrightarrow \frac{fw}{B_f}\quad\text{in } L^1.
+ \nonumber
+\end{align}
+\end{theorem}
+
+\topic{Why a logarithm appears}
+On a Brownian block of length $H$, the expected cost of a fixed
+regular count $m$ is $H^3/(12m^2)+m$. Its continuous minimizer is
+$vH$. Searching $\lfloor H^{3/4}\rfloor$ consecutive integers starting
+at $\lceil vH\rceil$ costs only $O(\sqrt H)$ in deterministic regret.
+Their random scores are correlated. On a common refinement let $P_i$
+project onto the $i$th regular step space of rank $m_i$, and let $g$
+be standard Gaussian. The score savings are $m_i-\|P_i g\|^2$.
+The overlap calculation and Gaussian comparison give, for independent
+standard normals $z_i$,
+\[
+ \E\max_i(m_i-\|P_i g\|^2)
+ \ \ge\ \sqrt{2\min_i m_i/3}\,\E\max_i z_i-44\sqrt{\max_i m_i}.
+\]
+For counts $a<b$ the separation behind this comparison is explicit,
+\[
+ \|P_a-P_b\|_{\rm HS}^2=
+ \frac{a+b}{3}+\frac{2((b-a)^2-\gcd(a,b)^2)}{3b}\ge\frac{2a}{3},
+\]
+where subscripts here denote the counts. It follows by summing squared
+lengths of overlaps and dividing by the product of the two cell widths.
+The main term in the maximum bound is asymptotic to $\sqrt{vH\log H}$. Repeat this decision
+on successive blocks. After the start charge, the gain per unit length
+is at least $(\sqrt{vH\log H}(1-o(1))-t)/H$. Taking
+$H\sim 2t^2/(v\log t)$ gives the claimed leading constant.
+
+\topic{Why moving the endpoints cannot increase that constant}
+The matching upper estimate scans runs of length $\ell\in[L,2L]$
+containing a given point. Subtracting an additive centered quadratic
+form with triangular weights removes the common component of the
+scores. Its increments telescope over a partition. For near-optimal
+widths the remaining quadratic form has squared matrix norm at most
+$(v/3+o(1))\ell$ and a coarse cover needs at most $L^{3/4+\epsilon}$
+representatives. Gaussian tails give the same leading envelope
+$\sqrt{v\ell\log\ell}$. Finer covers, short runs and the exceptional
+events require uniform moment estimates. The linked proofs give these
+bounds before maximizing over partitions.
+
+\topic{Duality}
+Integrating the price equivalent gives
+$KJ-A_f(t)\sim vB_f\log(t)/(2t)$ by boundedness of $f$ and
+integrability of $wf|\log f|$. Minimizing this deficit plus $\rho t$
+yields \eqref{eq:small}. Concave difference quotients give the
+corresponding derivative limit and hence the normalized start density.
+\source{Proofs \quad \lean{StageG} \quad \note{pseudo-menu}{Correlated counts}
+\quad \note{pseudo-window}{Moving windows} \quad \file{note/pseudo-small.pdf}{Small-budget paper}.}
+
+\chapterpage{Equal widths among Brownian zeros}\label{sec:zeros}
+Large budgets correspond to small prices. A bin charge and a run
+charge have the same exponent in this limit. Distinguishing their
+coefficients requires information about \emph{exact} equal spacings.
+
+\topic{Thinning}
+Start Brownian motion at height $y$. Let $Z$ be its zero set on
+$[0,D]$. A thinning retains a finite subset of $Z$ containing its
+extreme points, with successive spacings $\ell_i$. Denote the open
+gaps in the convex hull of $Z$ by $g$. For $j=\bins,\runs$ write
+$j(\pi)$ for the bin or run count. Set
+\[
+ M_s^j(Z)=\inf_{\pi}\left\{s\,j(\pi)+
+        \frac1{12}\sum_i\ell_i^3\right\}-\frac1{12}\sum_g |g|^3,
+ \qquad
+ \gamma_j=\lim_{D\to\infty}\frac1D\int_\R \E_y M_1^j(Z)\,dy .
+\]
+Use zero cost when there are fewer than two points. The subtraction
+removes space that no thinning can subdivide. The integral over $y$
+puts the zero sets at different heights on a common scale.
+
+To see why a rate exists, tile a long horizon with blocks of length
+$D$. Cutting and rejoining changes the thinning objective by at most
+a constant per block that contains a zero. The integrated probability
+of visiting zero in one block is $O(\sqrt D)$ by reflection.
+Lebesgue measure on starting heights is invariant under Brownian
+transitions, so the normalized discrepancy is $O(D^{-1/2})$ after
+sending the horizon to infinity. This gives a common limit.
+
+\begin{theorem}[Brownian thinning]\label{th:thin}
+Both thinning rates exist and are positive and finite. As $s\downarrow0$,
+\[
+ P(s)-C\sim c_P s^{5/6},\qquad U(s)-C\sim c_U s^{5/6},\qquad
+ \boxed{\displaystyle \frac12<\frac{c_U}{c_P}
+                   =\frac{\gamma_\runs}{\gamma_\bins}<1.}
+\]
+\end{theorem}
+
+\topic{Why one half, and why both inequalities are strict}
+At any fixed level, four distinct equally spaced Brownian contacts
+are absent almost surely. Three can occur with positive probability.
+Consequently a run in a thinning can contain at most two bins.
+Nonnegativity of the cubic excess then gives the weak comparison
+$M_1^\bins/2\le M_1^\runs\le M_1^\bins$.
+
+To see strictness, consider a block with zeros confined to narrow
+windows about $4,8,12,16,20$, each visited, with an exact triple in
+the middle three. Such a pattern has positive measure. A bin optimizer
+cannot skip a window. Inserting a point splitting a gap into $a,b$
+saves $ab(a+b)/4$ in cubic cost, more than one here. Between the two
+outer guards replace the intervening points by the triple. This saves
+one charge for a cubic cost increase below $1/2$ for narrow windows.
+
+For the other direction use windows about $4,8,14,18,24$.
+Insertion costs at most three run charges, so every near optimizer
+visits all five. The gap close to six between the second and third
+windows has neighbors close to four or zero. This forces a singleton.
+Disjoint test blocks give additive gains in both arguments. Integration
+over the starting height makes each block contribute the same positive
+amount. The fixed-level assertion alone would be insufficient for
+a curve selected from the path.
+\source{Proofs \quad \lean{BrownianPatterns} \quad \lean{GapCubes}
+\quad \lean{ThinStrict} \quad \lean{StageH}.}
+
+
+\chapterpage{Transferring the thinning rates}\label{sec:transfer}
+Why should a set of Brownian zeros govern a partition problem with no
+zero constraint? The link is linear interpolation through the selected
+knots. For a finite partition $\pi$ let $u$ be that interpolant of $W$,
+put $Z_u=\{x: W(x)=u(x)\}$ and write $D=D_{1,1}$. On a fixed horizon
+let $D_*=\inf_\pi D(\pi)$ and $D_j(s)=\inf_\pi(D(\pi)+s j(\pi))$.
+
+\topic{A deterministic comparison}
+The noise part of $D(\pi)$ is exactly $\int |u'|^2$. Hence
+\begin{align}
+ D_j(s)&\le D(\pi)+M_s^j(Z_u),\label{eq:upper}\\
+ D(\pi)+s j(\pi)&\ge D_*+M_s^j(Z_u).\label{eq:lower}
+\end{align}
+Indeed, the noise on any thinning of the contacts is bounded by the
+energy of $u$ by Cauchy--Schwarz, and the gap cubes sum to at most
+the sum of the original spacing cubes. This proves \eqref{eq:upper}.
+For \eqref{eq:lower}, insert successively denser finite sets of contacts
+while retaining all original knots. This preserves the noise exactly.
+The cubic cost decreases to the gap sum divided by twelve. Use this
+competitor for $D_*$ and the original knots for the thinning cost.
+
+\topic{The two scales}
+At price $s=\sigma^3$, shortening time by a factor $\sigma$ scales
+the cubic cost by $s$. A block of size $\sigma$ has a Brownian
+height scale $\sqrt{\sigma}$. Integrating over starting heights and
+dividing by length thus suggests
+$s\sqrt{\sigma}/\sigma=s^{5/6}$. This dimensional calculation leaves
+open both the dependence on the selected curve and the persistence of
+exact coincidences of lengths.
+
+\topic{The uniform comparison}
+Write $F_\runs=U$, $F_\bins=P$ and
+$a_j(s)=(F_j(s)-C)/s^{5/6}$. The key proved estimate, for either
+ordering $(j,k)$, any positive integer $q$ and any $\epsilon>0$, is
+\begin{equation}\label{eq:step}
+ a_j(\sigma^3)\le
+ \left(\frac{\gamma_j}{\gamma_k}+q^{-5/2}\right)
+ a_k((\sigma/q)^3)+\epsilon
+ \qquad\text{for all sufficiently small }\sigma>0.
+\end{equation}
+The comparison uses the same physical blocks and the same starting
+heights on the two sides. Local horizons $N$ and $qN$ let the common
+starting statistic cancel. At the unit time scale the common height profile is
+$h(x)=\E|x+Z|-|x|$ with $Z$ standard normal. The normalized
+mean thinning score for each charge approaches $\gamma_j h(x)$,
+with an integrable error bound. Passing from this fixed-height
+calculation to a path-dependent choice of $u$ requires more.
+The proof controls perturbations of chains
+of triples and concentrates the local scores uniformly over eligible
+curves. Mere proximity of two closed sets would allow an arbitrarily
+small perturbation to break every exact triple.
+
+For $j=\runs$ use the bin price law in \eqref{eq:step} to bound the
+upper limit. For $j=\bins$ rearrange to bound the lower limit of the
+run coefficient. Let $\sigma\downarrow0$ first, then $q\to\infty$
+and $\epsilon\downarrow0$. Both bounds give
+$c_U=c_P\gamma_\runs/\gamma_\bins$.
+\source{Details \quad \file{note/pseudo-constant.pdf}{Thinning paper}
+\quad \lean{ThinContinuity} \quad \lean{NormalizedTransfer} \quad
+\lean{PriceStep} \quad \lean{StageH} \quad \file{lean/PriceLimit.lean}{Bin law}.}
+
+\chapterpage{The fifth power and its exception}\label{sec:large}
+Define $q_f=w f^{-5/6}=|f'|^{2/3} f^{-1/6}$ on $\{f>0\}$ and
+zero elsewhere. Let $Q=\int_0^1q_f$.
+Use $G_f^\bins$ for the curve obtained by charging individual bins,
+that is, replacing $U$ by $P$ in \eqref{eq:dual}.
+
+\begin{theorem}[Many changes]\label{th:large}
+For nonconstant $f$ with $Q<\infty$, as $\rho\to\infty$,
+\begin{align}
+ G_f(\rho)-CJ &\sim \frac{5^5}{6^6}\frac{(c_U Q)^6}{\rho^5},
+ & t_\rho &\sim \left(\frac{5c_U Q}{6\rho}\right)^6,\label{eq:large}\\
+ \frac{G_f(\rho)-CJ}{G_f^\bins(\rho)-CJ}
+   &\longrightarrow (c_U/c_P)^6\in(1/64,1),
+ &\frac{m_\rho}{\rho}&\longrightarrow \frac{q_f}{Q}\quad\text{in }L^1.
+ \nonumber
+\end{align}
+If $Q=\infty$, both $\rho^5(G_f(\rho)-CJ)$ and $\rho^6t_\rho$
+diverge to infinity. For every $\delta>0$,
+$\int_{\{0<f<\delta\}}m_\rho/\rho\to1$.
+\end{theorem}
+
+\topic{Derivation}
+Theorem~\ref{th:thin} and boundedness of $U$ give
+$U(s)-C\le c s^{5/6}$ for a universal $c$.
+For finite $Q$, dominated convergence gives
+$A_f(t)-CJ\sim c_U Q t^{5/6}$ at zero. Concavity sandwiches $A_f'(t)$
+between secants at $(1\pm\epsilon)t$, giving
+$A_f'(t)\sim(5/6)c_U Q t^{-1/6}$.
+Solve $A_f'(t_\rho)=\rho$ and substitute into \eqref{eq:dual}.
+The local version of the secant argument gives pointwise convergence
+of the normalized intensities almost everywhere. Their equal integrals
+upgrade this to $L^1$. The same calculation with $P$ gives the ratio.
+
+\topic{How zeros can change the rate}
+In general $A_f(t)-CJ$ is comparable up to universal factors to
+\[
+ M(t)=t^{5/6}\int_{\{f\ge t\}}q_f+\int_{\{0<f<t\}}w .
+\]
+This follows by comparing $U(s)-C$ to $\min(1,s^{5/6})$.
+As $t\downarrow0$, $M(t)/t^{5/6}\uparrow Q$.
+For the rate, solve $M(z_\rho)/z_\rho=\rho$. The ratio decreases
+continuously from infinity to zero. For $0<c<1$,
+$M(cz)\ge c^{5/6}M(z)$, with the reverse bound for $c>1$.
+Using $t=c z_\rho$ in the dual, first with small fixed $c$ and then
+maximizing the upper bound, gives
+\[
+ G_f(\rho)-CJ\asymp\rho z_\rho,\qquad
+ \rho^6 z_\rho=\big(M(z_\rho)/z_\rho^{5/6}\big)^6\longrightarrow Q^6 .
+\]
+When $Q$ is infinite the normalized intensities tend to zero a.e.
+They are bounded by a constant times $q_f/(\rho t_\rho^{1/6})$.
+This bound has vanishing integral on $\{f\ge\delta\}$ for every
+$\delta>0$. Their mass escapes to low positive density values. Indeed for every
+fixed integrable $g$, $\|m_\rho/\rho-g\|_1\to1+\|g\|_1$.
+
+For a concrete example, concatenate triangular tents of base lengths
+$\ell_j\propto j^{-6/5}$ summing to one, with heights $a\ell_j$
+normalized to unit mass. This Lipschitz density has constant absolute
+slope almost everywhere. Each tent contributes a multiple of
+$\ell_j^{5/6}\propto j^{-1}$ to $Q$.
+Truncating at height $t$ gives $M(t)\asymp t^{5/6}\log(1/t)$.
+Maximizing the resulting bounds minus $\rho t$ gives excess of order
+$\rho^{-5}(\log\rho)^6$.
+\source{Proofs \quad \lean{StageH} \quad \lean{RunFifth} \quad \lean{StartEscape}
+\quad \file{note/pseudo-placement.pdf}{Placement paper}, \S4 for the tent example on paper.}
+
+\chapterpage{A quadratic density and fixed boundaries}\label{sec:case}
+For $f(x)=3x^2$, the ratio $(f')^2/f$ is identically $12$ on $(0,1]$.
+Thus every deterministic regional allocation in \eqref{eq:Ck} has
+the one-run constant. The optimal deterministic spacing is constant.
+Yet the first-order sample saving is strict at every positive run
+ratio. The distribution of starts also varies dramatically.
+Here $w=18^{2/3}x^2$. Substitution into Theorems~\ref{th:small}
+and~\ref{th:large} gives
+\[
+ \lim_{\rho\downarrow0}m_\rho(x)/\rho=5x^4,\qquad
+ \lim_{\rho\to\infty}m_\rho(x)/\rho=\tfrac43x^{1/3}
+ \qquad\text{as densities in }L^1.
+\]
+\begin{center}
+\includegraphics[width=.96\linewidth]{run-placement.pdf}
+\end{center}
+\noindent{\small\textbf{Figure 2.} Normalized start densities at the two
+ends of the critical curve, compared with deterministic bin intensity.
+The right-half shares are $31/32$, $1-2^{-4/3}$ and $1/2$. A start
+marks a new spacing, regardless of how many bins it buys.}\par
+
+\topic{Can we prescribe the region boundaries at these quantiles?}
+The answer for sufficiently large fixed $\rho$ is no, even allowing
+the subdivision counts to depend on the sample. The following argument
+on paper applies to every nonconstant $f$ with $Q<\infty$.
+
+Partition the support in advance into $k_n\sim\rho T$ regions with
+left endpoints $l_B$ and use one regular subdivision per region.
+Actual starts form a subset of those endpoints. Absolute continuity
+and \eqref{eq:forced} give
+\[
+ n\E L_n\ \ge\ \sum_B f(l_B)-\int|f'|-\|f\|_\infty .
+\]
+Indeed replacing each region average by the value at its left endpoint
+costs at most the integral of $|f'|$ there, and
+$\sum_B p_B^2/|B|\le\|f\|_\infty$.
+If the rule attained the curve in mean, Theorem~\ref{th:placement}
+and uniform step approximation of $f$ would give
+$G_f(\rho)\ge\int f m_\rho$. The right side grows as
+$\rho\int f q_f/Q$ with positive coefficient, whereas the left side is
+bounded. This excludes even the correct deterministic quantiles.
+The argument permits a smaller number of compulsory coarse blocks with
+multiple movable runs inside each.
+\source{Further details \quad \note{pseudo-boundaries}{Mandatory boundaries and paired experiment}
+\quad \simfile{placement.dat}{Saved comparisons}.}
+
+\chapterpage{How much does a run buy?}\label{sec:numerical}
+Write $R=c_U/c_P$. This one number answers three different questions.
+At the same small price the limiting ratio of price increments is $R$.
+At the same large cap the limiting ratio of excess risks is $R^6$.
+To reach the same small excess the ratio of required budgets is
+$R^{6/5}$, by inversion of \eqref{eq:large}. In the last two statements
+assume $0<Q<\infty$.
+
+\begin{center}
+\begin{tabular}{@{}lcc@{}}
+\toprule
+Comparison of runs with individual bins & Formula & Estimate\\
+\midrule
+Increment above $C$ at equal price & $R$ & 0.928\\
+Excess above $CJ$ at equal budget & $R^6$ & 0.640\\
+Budget at equal excess & $R^{6/5}$ & 0.915\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small\textbf{Table 1.} Numerical implications of the thinning
+experiment. The ratio of \emph{total} limiting risks tends to one.}\par
+
+\topic{Sampling contacts}
+A generic perturbation destroys arithmetic progressions. A lattice
+may instead create them. We therefore simulate occupied cells of the
+zero set and compare three rules for pairs. From a known zero let $u$
+be the time until the next mesh boundary. The first zero beyond that
+boundary occurs a further $uZ^2$ later for a standard Cauchy variable
+$Z$. The Brownian value at the boundary is $\sqrt u\,N_1$, and the
+hitting time from there has law $uN_1^2/N_2^2$ for independent standard
+normals. Restart at each hit.
+
+\topic{Paying for a pair}
+On the occupied cells the last arc of a thinning can be a single
+or a pair. With span $d$ its cost before gap subtraction is
+$1+d^3/12$ or $1+d^3/48$. For occupied indices $i<j<k$ the liberal
+rule allows $|2j-i-k|\le1$, the center rule requires equality to
+zero and the strict rule checks the actual hit times of candidate
+midpoint cells with tolerance one quarter of the mesh.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Adjustment & Liberal & Center & Strict\\
+\midrule
+Depth 20 & .92776 & .92798 & .92937\\
+Extrapolation in $h^{1/4}$ & .92998 & .92908 & .92913\\
+Extrapolation in $h^{1/2}$ & .92850 & .92835 & .92929\\
+Extrapolation in $h$ & .92791 & .92805 & .92936\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small\textbf{Table 2.} Ratios of summed costs after finite-length
+and span corrections. Depth $d$ uses mesh $h=2^{-d}$.}\par
+
+\medskip
+The baseline uses 450 paths. Another 64 paths give the depth correction
+and 60 long paths give the endpoint correction. The first row averages
+to 0.92837 with whole-path bootstrap standard error 0.00077 in 4,000
+resamples. A sensitivity range of roughly 0.926--0.933 includes the
+listed extrapolations and resampling uncertainty. It has no guaranteed
+coverage for the continuum constant. In particular the mesh rate and
+the residual long-span error are unknown.
+\source{Method \quad \note{pseudo-ratio}{Sampler, corrections and checks}
+\quad \simfile{ratio_summary.txt}{Full bootstrap table}.}
+
+
+\chapterpage{Fitting a pilot on the same sample}\label{sec:pilot}
+The oracle chooses an empirical histogram by its distance to $f$.
+Replace $f$ by a pilot $p_n$ and retain the same empirical counts.
+The key estimate is geometric. It needs no independent validation
+sample and works simultaneously over the caps.
+
+\begin{theorem}[Attainment]\label{th:fit}
+There is one measurable family $\widehat\pi_{n,k}$, independent of
+the unknown $f$, with $r(\widehat\pi_{n,k})\le k$ for every $k\ge1$,
+such that for every $H^1$ density
+\[
+ T^2 \E_f\sup_{k\ge1}
+ \{L_n(\widehat\pi_{n,k})-O_n(k)\}\longrightarrow0 .
+\]
+The same cross-validated linear spline pilot serves every cap.
+\end{theorem}
+
+\topic{Construction}
+Use least-squares leave-one-out cross-validation for the continuous
+piecewise linear projection on dyadic meshes with at most $T$ cells.
+This family gives $T^2\E\norm{p_n-f}^2\to0$. For each positive $k$,
+take the first rational partition in a fixed enumeration whose squared
+distance to the pilot is within $\tau_n=n^{-3}$ of the feasible infimum.
+All observations enter the pilot and all enter the final counts.
+
+To check the enumeration, represent a feasible partition by its maximal
+runs. Approximate the internal run endpoints by rationals from the
+left and retain each subdivision count. If there is more than one run,
+every interior bin edge is then displaced slightly to the left, by
+affine interpolation. This preserves all finitely many sample
+memberships for sufficiently small displacements, including ties at
+internal edges. A single regular run already has rational knots.
+The widths converge and the number of runs can only fall. This proves
+equality of the infima and supplies a countable measurable choice.
+The formal convention excludes the right endpoint throughout, an
+almost sure equivalence here.
+
+\topic{Proof of transfer}
+The triangle inequality gives simultaneously in $k$
+\[
+ \sqrt{L_n(\widehat\pi_{n,k})}
+ \le \sqrt{O_n(k)}+2\norm{p_n-f}+\sqrt{\tau_n}.
+\]
+Square, use $O_n(k)\le O_n(1)$ and take the supremum. Cauchy--Schwarz
+finishes the proof since $T^2\E O_n(1)$ is bounded. This also controls
+excess at a cap selected on the same sample. It does not pick that cap,
+nor give a finite stopping rule for the enumeration.
+
+\topic{Why fit a pilot?}
+Penalized likelihood for regular and irregular histograms
+\cite{br,rmg} addresses the behavior of a training criterion over a
+specified collection. With arbitrary positive widths, three one-bin
+runs can isolate an interior observation in a bin of width $\epsilon$.
+Both its log likelihood contribution and the empirical squared-height
+reward diverge as $\epsilon\downarrow0$. A fixed charge per run cannot
+control this. Squared distance to an $L^2$ pilot instead penalizes the
+large height through the squared norm of the fitted histogram.
+\source{Proofs \quad \lean{Rational} \quad \lean{Measurable} \quad
+\file{lean/GeneralPilot/Spline.lean}{Dyadic spline pilot} \quad
+\lean{RunFit} \quad \lean{StageE}.}
+
+\chapterpage{A finite grid at a fixed price}\label{sec:grid}
+The following consequence on paper connects the limiting theory to a
+finite search. Its conditions on the grid and pilot are important.
+
+\begin{prop}[Priced grid fit, argument on paper]\label{prop:grid}
+Let $f$ be nonconstant, fix $t>0$ and take equal grids of $G_n$ cells
+with $G_n/T\to\infty$. Use any measurable $L^2$ pilot with
+$T^2\E\norm{p_n-f}^2\to0$. On the grid minimize
+\begin{equation}\label{eq:fit}
+ \norm{H_\pi-p_n}^2+(t/n)r(\pi)
+\end{equation}
+with a measurable tie rule, giving $\widehat\pi$. Write $\rho=A_f'(t)$.
+Then $\rho>0$ and
+\[
+ r(\widehat\pi)/T\longrightarrow\rho,\qquad
+ T^2 L_n(\widehat\pi)\longrightarrow G_f(\rho)
+ \qquad\text{in }L^1 .
+\]
+The interval counts satisfy \eqref{eq:starts} as well.
+For a hard cap $k_n/T\to\rho_0>0$, minimizing the squared pilot
+distance on the grid under that cap gives scaled true loss converging
+in $L^1$ to $G_f(\rho_0)$.
+\end{prop}
+
+\noindent\textit{Proof.}
+Let $V_n(t)$ be the grid minimum of the true scaled objective defining
+$Z_n(t)$. We first show $V_n(t)\to A_f(t)$ in $L^1$.
+The lower bound is $Z_n(t)$. Fix integers $H,M\ge1$. Partition the
+grid into blocks of $M\lfloor H G_n/(MT)\rfloor$ cells, with one
+possible final remainder. In each complete block allow knots on its
+$M$ equal subdivisions and charge a new start at each block boundary.
+The scaled length $H_n$ of a complete block tends to $H$.
+One bin on the remainder contributes $o(1)$ in expected scaled cost
+by \eqref{eq:loss}, bounded by
+$H^2\int_{\rm rem}(f')^2+(\|f\|_\infty+t)/T$.
+
+On each complete block form the expected minimum of $nL_n+t r$ there,
+divided by $H_n$, as a step function of location. Its integral bounds
+the complete-block part of the scaled grid optimum from above.
+At almost every $x$ the local affine expansion and multinomial central
+limit theorem give the corresponding Brownian $M$-cell minimum per
+length at $(|f'(x)|,f(x))$. For a block starting at $l_n$ containing
+a differentiability point $x$, uniformly in $0\le y\le H_n$,
+\[
+ T\{f(l_n+y/T)-f(l_n)\}=y f'(x)+o(1).
+\]
+After subtracting each cell average this gives the cubic bias on
+every union of consecutive elementary cells. Each elementary centered
+count divided by $T$ has limiting variance $f(x)H/M$, with off-diagonal
+covariances tending to zero. The summands of the centered vector
+are bounded by $O(1/T)$, giving the Lindeberg condition. Minimization
+over the finitely many coarsenings is continuous in this vector. The fourth moments are bounded for fixed
+$H,M$, so expectations converge. A single bin bounds the step function
+by a constant plus $H_n^2$ times the block average of $(f')^2$.
+These averages are uniformly integrable by approximation in $L^1$
+by bounded functions. Extend by zero on the remainder.
+
+Integrate and take $M$ through factorials to recover the continuous
+Brownian infimum at fixed $H$ by rational run approximation.
+Now send $H$ through integers to infinity, using unit bins for an
+integrable majorant. This gives $\limsup\E V_n(t)\le A_f(t)$.
+Since $V_n(t)\ge Z_n(t)$, Theorem~\ref{th:critical} gives $L^1$ convergence.
+The pilot and count arguments continue on the next page.
+
+\chapterpage{The quadratic search}\label{sec:search}
+\noindent\textit{Proof of Proposition~\ref{prop:grid}, continued.}
+For $Y_n=T^2 L_n(\widehat\pi)+t\,r(\widehat\pi)/T$,
+the triangle inequality in $L^2\times\R$, appending the coordinate
+$\sqrt{t\,r(\pi)/T}$ to the scaled residual, gives
+\[
+ \sqrt{V_n(t)}\le\sqrt{Y_n}\le\sqrt{V_n(t)}+2T\norm{p_n-f}.
+\]
+Hence $Y_n\to A_f(t)$ in $L^1$. With $0<d<t$,
+\[
+ \frac{V_n(t+d)-Y_n}{d}\le\frac{r(\widehat\pi)}T
+ \le\frac{Y_n-V_n(t-d)}{d}.
+\]
+The outer variables converge in $L^1$ at fixed $d$. Their limits
+squeeze to $A_f'(t)$ as $d\downarrow0$. This derivative is positive
+since concavity and monotonicity would otherwise force a constant
+tail, contrary to Theorem~\ref{th:small} and $A_f(\infty)=KJ$.
+Concavity gives $G_f(\rho)=A_f(t)-t\rho$. Finally apply
+\eqref{eq:local} at $t$ using $Y_n$ on its left. The interval counts
+converge in probability after division by $T$, and their uniform
+integrability follows from the total count result.
+
+For the hard cap, take any $0<\rho'<\rho_0$ and use the priced fit at
+$t_{\rho'}$. It exceeds the cap with probability tending to zero.
+On that event divide the grid into $\lfloor T\rfloor$ bins with cell
+counts differing by at most one, grouping equal widths together.
+This needs at most two runs and is eventually feasible.
+Its scaled loss is bounded in $L^2$: widths are comparable with $1/T$,
+the bias is bounded by Poincar\'e, and by the binomial fourth moment
+each scaled noise term has $L^2$ norm $O(1/T)$. Thus its expected
+contribution on the exception vanishes. The scaled true grid oracle
+under the cap has limiting upper mean at most $G_f(\rho')$. Let
+$\rho'\uparrow\rho_0$ and use Theorem~\ref{th:critical} for the lower
+bound in $L^1$. The triangle inequality of Section~\ref{sec:pilot}
+transfers this to the grid pilot minimum.
+\hfill$\square$
+
+\topic{Dynamic program}
+On a grid of $G$ cells write $M_i$ for the sample fraction to the
+left of edge $i$, with $M_G=1$, and $Q_i$ for integrated pilot mass.
+For the bin from $i$ to $j$ let $p=M_j-M_i$. Its squared-distance
+contribution, omitting the integral of the squared pilot, is
+\[
+ c(i,j)=\frac{G}{j-i}\,p\big\{p-2(Q_j-Q_i)\big\}.
+\]
+Let $D(j,d)$ be the best unscaled score ending at $j$ in a bin of
+width $d$ grid cells. Let $B(j)=\min_d D(j,d)$. Charge
+$\lambda=t/n$ for a width change, which subtracts a constant from
+\eqref{eq:fit}. With $B(0)=-\lambda$ and invalid states at infinity,
+\begin{equation}\label{eq:dp}
+ \boxed{D(j,d)=c(j-d,j)+
+    \min\{D(j-d,d),\, B(j-d)+\lambda\}.}
+\end{equation}
+The final bin either continues a run or starts one. If the best prefix
+already had width $d$, the continuation is at least as good as paying
+again. This proves the recursion by induction. Trace back from $B(G)$,
+retaining the last width on a continuation. Time and storage are
+$O(G^2)$. A minimum width of $d_0$ cells simply excludes $d<d_0$.
+
+\topic{A fair comparison of budget units}
+If the output has $r$ runs, it also minimizes the unpenalized pilot
+loss over at most $r$ runs. Any improvement there would lower the
+priced score. All histograms of at most $r$ bins are feasible in that
+class. Their optimal pilot loss can only be larger or equal, but the
+ordering of their \emph{true} losses is an empirical question.
+\source{Implementation \quad \simfile{practical/estimator.py}{Python and NumPy}
+\quad \simfile{practical/runs.c}{Optional C search}
+\quad \simfile{practical/test_estimator.py}{Exhaustive checks}.}
+
+
+\chapterpage{A practical estimator}\label{sec:practice}
+The benchmark uses a known bounded interval, rescaled to $[0,1]$.
+Every bin area remains its observed sample fraction. To control work
+we used
+\[
+ G=120\min\{16,\lceil T/2\rceil\},\qquad
+ L=\min\{512,\lceil 6T\rceil\},\qquad \lambda=0.1/n .
+\]
+The multiple of 120 allows many regular subdivisions. With only one
+run on the full grid the bin count must divide $G$. Widths are compared
+in integer cells and observations on interior edges go right.
+
+\topic{Pilot}
+Use a constant, linear splines with regular spans from the
+\file{sim/pseudo_regular/practical/estimator.py}{candidate list}
+through $L$, and reflected Gaussian smoothers. The latter use
+$4L$ cosines with multipliers $\exp[-(j/s)^2/2]$ at quarter-octave
+scales $s=2^{-1},2^{-3/4},\ldots\le L$. For the cosine calculation
+alone, round observations to midpoints of $\max(4096,4G,8L+1)$ cells.
+Average fitted functions with weights proportional to
+$\exp(-n\,\mathrm{CV}/4)$ using least-squares leave-one-out scores
+\cite{rudemo}. Integrate on the grid, replace negative averaged masses
+by zero and renormalize. Run \eqref{eq:dp} once.
+
+\begin{center}
+\includegraphics[width=.86\linewidth]{example.png}
+\end{center}
+\noindent{\small\textbf{Figure 3.} First draw on the spike-on-a-hill
+density at $n=500$ in the original comparison. Both fits use one
+pilot. With runs, the visible differences occur mainly on the broad
+hill. Across all 500 draws on this density, individual bins won
+narrowly, with mean errors .06797 against .06912.}\par
+
+\medskip
+The benchmark permits one-cell bins. It fixes a grid ceiling and
+uses a different pilot from Theorem~\ref{th:fit}. Proposition~\ref{prop:grid}
+does not apply to a bounded grid as $n\to\infty$.
+The numerical search uses a $10^{-14}$ tie tolerance.
+\source{Usage \quad \simfile{practical/README.md}{Estimator guide}
+\quad \simfile{practical/example.py}{Figure 3 script}.}
+
+\chapterpage{Paired experiments}\label{sec:data}
+The primary catalogue has sixteen smooth densities on $[0,1]$.
+Eight emphasize multiple scales and modes, including the asymmetric
+claw, discrete comb, two Student laws and narrow spikes. Eight emphasize
+boundary behavior or variation across the support, including inverse
+gamma, beta prime, two exponentials and a chirp. We report four
+controls separately. The
+\file{sim/budget3/laws.R}{formulas and windows} were fixed in an
+earlier study. Each estimator sees the same observations in each draw.
+
+\topic{Main comparison}
+Development used a different catalogue. We then froze the fit and
+generated 500 samples at each of three sizes for each of twenty laws.
+For each fixed law, average integrated squared error over draws and
+divide the candidate mean by the comparator mean. Table~3 reports the
+geometric mean of these sixteen ratios. A value below one favors the
+candidate. The benchmark uses the true density only for sampling and
+evaluation. Histogram losses use true bin masses from a cumulative
+table with 32,768 cells for smooth targets. The piecewise linear
+references use cumulative mass and first moments.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Comparison with the original run fit & $n=100$ & $n=500$ & $n=2{,}000$\\
+\midrule
+Same pilot, matched bin cap & .930 & .902 & .872\\
+Same pilot, free edges & 1.022 & 1.021 & 1.028\\
+Histogram guided by a CV linear spline & .816 & .885 & .916\\
+Pooled four-family histogram & 1.044 & 1.062 & .871\\
+Smooth CV linear spline & .868 & 1.001 & 1.086\\
+Smooth sliding linear spline & .663 & .671 & 1.050\\
+\midrule
+Mean runs in the candidate & 9.5 & 16.9 & 26.8\\
+Mean bins in the candidate & 22.8 & 39.7 & 63.4\\
+Mean runs with free edges & 25.2 & 48.1 & 83.7\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small\textbf{Table 3.} Original fit. For the matched comparison,
+a fit with $r$ realized runs gives the comparator at most $r$ individual
+bins on the same grid. This equates charged units. A run still needs a
+length and a spacing, and each bin stores its own count.}\par
+
+\topic{Interpreting the differences}
+At $n=500$ the run fit traded 2.1\% more error for about 65\% fewer
+runs relative to the same pilot with free edges. Its matched-bin ratio
+was .902 with a paired 95\% Monte Carlo interval of [.899, .905].
+Against an unrestricted histogram guided by the CV spline it saved
+11.5\%. Applying the width charge to that same spline alone increased
+error by 1.4\%. Pilot averaging accounts for the gain over this spline
+histogram. The pooled reference selects among spline, cosine, Legendre
+and reflected Gaussian pilots and uses its own finer grid.
+The second smooth comparator fits linear splines on adaptive knots
+using \href{\repo/blob/main/splines/notes/spline-study.md}{overlapping count windows}.
+The spline-guided histogram uses the same search grid as the run fit
+with the positive CV linear spline as its target.
+\source{Design \quad \simfile{practical/SPEC.md}{Frozen protocol}
+\quad \simfile{practical/RESULTS.md}{Per-law plots and controls}
+\quad \simfile{practical/overall.csv}{Intervals for Table 3}.}
+
+\chapterpage{What changes with polynomial pilots?}\label{sec:extra}
+The largest loss to the pooled histogram at $n=500$ came on beta prime.
+In 496 of 500 draws the pool chose a Legendre series. Freeing every
+edge left our error almost unchanged on this law. We therefore tried
+adding shifted Legendre projections of degrees $1,2,4,\ldots$ up to
+$\min(64,L)$ to the pilot average. After inspecting the first 100 draws
+of each previous setting, we fixed this extension and compared on 200
+fresh paired draws per size and law. The laws themselves were reused.
+
+\begin{center}
+\begin{tabular}{@{}lrrr@{}}
+\toprule
+Comparator & $n=100$ & $n=500$ & $n=2{,}000$\\
+\midrule
+Original run fit & .980 & .946 & .931\\
+Extended pilot, matched bin cap & .930 & .898 & .862\\
+Extended pilot, free edges & 1.022 & 1.022 & 1.029\\
+CV spline histogram & .798 & .837 & .855\\
+Pooled four-family histogram & 1.016 & 1.013 & .810\\
+Smooth CV linear spline & .847 & .950 & 1.020\\
+Smooth sliding linear spline & .653 & .634 & .985\\
+\midrule
+Mean runs in the extended fit & 9.6 & 16.9 & 26.8\\
+Mean bins in the extended fit & 22.5 & 38.4 & 60.3\\
+\bottomrule
+\end{tabular}
+\end{center}
+\noindent{\small\textbf{Table 4.} Extended run fit divided by each comparator.
+For the matched bin cap, paired 95\% Monte Carlo intervals are
+[.925, .935], [.893, .902] and [.858, .866].}\par
+
+\topic{Which comparisons generalize?}
+At 500 the extension beat the CV spline histogram on all sixteen
+densities, the smooth CV spline on eleven and the pool on six.
+On beta prime the mean loss fell from .11665 to .07612, still above
+the pool's .05350. The arithmetic mean across laws favors the extension
+over the pool (.05840 versus .06161), whereas the geometric mean ratio
+slightly favors the pool. At 2,000 the ratio .810 against the pool
+reflects large gains on particular laws, with only eight wins.
+
+The four controls tell a different story. At 500, mean errors for
+uniform, $2x$, $3x^2$ and the discontinuous RMG16 density were
+.00454, .01087, .01489 and .16191. The sliding linear spline achieved
+.00629 and .00576 on the polynomials. On uniform data the matched bin
+cap did better at .00389. The step density lies outside the main
+smoothness assumption.
+
+\topic{Uncertainty}
+For each law form paired differences of the two losses divided by their
+respective sample means. Sum the sixteen sample variances of these
+differences and divide by $16^2$ times the number of draws per law.
+This estimates the variance of the mean log ratio. Exponentiate the
+endpoints at $\pm1.96$ standard errors. These intervals cover Monte Carlo
+variation on a fixed catalogue. Choices prompted by the first experiment
+and generalization to other laws remain outside them.
+\source{Follow-up \quad \simfile{practical/FOLLOWUP.md}{Protocol and results}
+\quad \simfile{practical/followup_summary.csv}{Intervals for Table 4}
+\quad \simfile{practical/followup.csv.gz}{Draws}.}
+
+\chapterpage{Discussion and verification}\label{sec:sources}
+The run budget separates two effects. Below the critical scale it
+lets a few regions respond to different ratios of slope energy to
+probability mass. At the critical scale the realized noise also matters.
+When the budget is large, three Brownian contacts at equal spacing can
+pay for two intervals at once. These mechanisms explain why counting
+widths, counting runs and counting bins lead to different questions.
+
+If empirical bars matter, we would start with the extended pilot and
+price $0.1/n$ on a known bounded support. The extended fit took about
+4.5 ms at 500 observations with the C search on the benchmark machine.
+If one wants fewer bars, a bin constraint acts directly on the desired
+quantity. A run price chiefly simplifies the pattern of widths.
+The results leave open joint endpoint limits with $\rho=\rho_n$, a
+certified numerical enclosure for the Brownian ratio, and how escaped
+start mass divides among zeros when $Q=\infty$.
+
+\topic{Proof record}
+The \file{lean/PseudoRegular/Plan.md}{formal proof index} maps
+the statements to the Lean library. From the repository root, run
+\begin{quote}\small\ttfamily
+lake build PseudoRegular\\
+lake env lean oracle/lean/PseudoRegularCheck.lean
+\end{quote}
+The audit covers 1,842 declarations including the unconditional thinning theorem. It reports only
+standard Lean axioms. Theorem~\ref{th:fit} concerns a countable search.
+Proposition~\ref{prop:grid}, the extension to arbitrary mandatory
+subdivisions, the fixed-quantile obstruction and the tent calculation
+are arguments on paper. The finite implementations and numerical results
+are separate from the formal verification.
+
+\topic{Replication}
+The \href{\repo/tree/main/oracle/sim/pseudo_regular}{simulation directory}
+contains the Brownian sampler, archived costs and small-instance checks.
+In its \texttt{practical} subdirectory, use \texttt{sh run.sh} and
+\texttt{sh followup.sh} to generate the two experiments, or
+\texttt{python3 report.py} and \texttt{python3 followup\_report.py} to
+summarize the archived draws. The first experiment contains 30,000
+samples and the second 12,000, including controls. For a single fit
+from the repository root use
+\begin{quote}\small\ttfamily
+from oracle.sim.pseudo\_regular.practical.estimator import fit\\
+h = fit(x, legendre=True)
+\end{quote}
+{\small
+\begin{thebibliography}{9}
+\setlength{\itemsep}{2pt}
+\bibitem{scott} D. W. Scott (1979).
+\href{https://doi.org/10.1093/biomet/66.3.605}{On optimal and data-based histograms}.
+\emph{Biometrika} 66, 605--610.
+\bibitem{fd} D. Freedman and P. Diaconis (1981).
+\href{https://doi.org/10.1007/BF01025868}{On the histogram as a density estimator.
+$L_2$ theory}. \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} 57, 453--476.
+\bibitem{kogure} A. Kogure (1987).
+\href{https://doi.org/10.1214/aos/1176350490}{Asymptotically optimal cells for a histogram}.
+\emph{Annals of Statistics} 15, 1023--1030.
+\bibitem{br} L. Birg\'e and Y. Rozenholc (2006).
+\href{https://doi.org/10.1051/ps:2006001}{How many bins should be put in a regular histogram?}
+\emph{ESAIM Probability and Statistics} 10, 24--45.
+\bibitem{rmg} Y. Rozenholc, T. Mildenberger and U. Gather (2010).
+\href{https://doi.org/10.1016/j.csda.2010.04.021}{Combining regular and irregular histograms by penalized likelihood}.
+\emph{Computational Statistics \& Data Analysis} 54, 3313--3323.
+\bibitem{rudemo} M. Rudemo (1982). Empirical choice of histograms and kernel
+density estimators. \emph{Scandinavian Journal of Statistics} 9, 65--78.
+\end{thebibliography}}
+\end{document}

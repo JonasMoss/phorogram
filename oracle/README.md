@@ -32,6 +32,24 @@ Related notes cover
 The [pilot-based budget theorem](INTRINSIC-LEAN.md#the-compact-pilot-based-budget-theorem)
 uses a single cross-validated linear spline for all bin caps.
 
+## A budget for changes of bin width
+
+**[Pseudo-regular histograms](note/pseudo-regular.pdf)** · [LaTeX](note/pseudo-regular.tex) · [Technical notes](notes/pseudo-regular.md) · [Lean proofs](lean/PseudoRegular/Plan.md) · [Estimator](sim/pseudo_regular/practical/README.md)
+
+One run buys any number of consecutive equal-width bins. Seeing the
+sample first changes the leading risk at the scale of $n^{1/3}$ runs.
+The paper follows the budget from a single regular grid to the
+unrestricted oracle, including where changes occur and why compulsory
+boundaries cost risk.
+
+The [Brownian calculation](notes/pseudo-ratio.md) suggests about 36%
+less **excess** over the unrestricted oracle at equal large budgets.
+The [paired experiments](sim/pseudo_regular/practical/RESULTS.md)
+measure **total** integrated error on bounded data. In the
+[Legendre follow-up](sim/pseudo_regular/practical/FOLLOWUP.md) at
+$n=500$, about 17 runs gave 38 empirical bins and saved about 10%
+against individual bins at the same realized budget.
+
 ## Information and adaptive partitions
 
 [The information threshold](notes/information-theorem.md) compares what the final
@@ -41,6 +59,21 @@ Kakutani and translated-tree proofs, the local 40–60 construction and
 [The first bits are worth the most](notes/small-rate.md): at a small rate $r$ the gain is of order $\sqrt r$, with an explicit constant, the same for menus and for arbitrary descriptions. [Verified in Lean](lean/Information/SharpRate.lean).
 [A fixed tree gains more slowly](notes/halving-rate.md): for pruned halving the typical order is $r^{2/3}$ (paper proof, checked numerically). [Menus of cuts](notes/menu-rate.md): one formula for the whole curve of risk against information, for every finite menu. One fixed fraction gains $r^{2/3}$, and 40–60 gains $\sqrt r$, because a mirror image is free on average (paper proof, checked by AI referees; for one fraction the rate and its constant, for samples and over all rules for pruning, are in [Lean](lean/OneCut.lean)). [Arithmetic of the cuts](notes/menu-arithmetic.md): halving with 25–75 gains exactly as much as all partitions, but halving with 40–60 gains only $r$ times a power of $\log\frac1r$ (paper proof, checked by an AI referee).
 The [recursive split dictionary results](notes/recursive-phase.md) include the Gaussian risk formula and, with no hypothesis left, the empirical mean formula. The [KMT coupling](../vendor/kmt/README.md) is vendored. [Numerical constants](notes/split-constants.md): halving only costs 3.3 times the free optimum, and for every linear density that is not uniform its scaled risk oscillates in $\log n$ without a limit ([in Lean](lean/Halving.lean)). 40–60 costs 2.0 times and five equally spaced fractions 1.43 times. [Cuts into several pieces](notes/split-patterns.md): the same limit theorem for the mean risk, for every finite menu ([in Lean](lean/Patterns.lean)). On paper it holds almost surely too, and for every menu whose pieces have lengths bounded below. The constant is one number unless all pieces are powers of one ratio. With thirds the risk swings by about 3 percent, with ten equal pieces by a factor of two. [Rate in the number of fractions](notes/split-rate.md): $q$ fractions cost at least $\kappa/q^2$ more than free knots, by a bound for any family with at most $A^N$ partitions with $N$ knots. For $q$ equally spaced fractions the price is at most of order $(\log q)^5/\sqrt q$. All of this is in Lean ([CountGap](lean/CountGap.lean)). [Each further fraction](notes/split-strict.md) lowers the risk strictly, for every non-uniform density in $H^1[0,1]$, also in Lean ([MenuStrict](lean/MenuStrict.lean)). [A rule computed from the sample](notes/class-rule.md) has the risk of the tree oracle to first order, and the same estimate serves every other class of partitions ([in Lean](lean/ClassRule.lean)). The main points are on [one page](notes/tree-histograms.md).
+
+### Tree growth, pruning and minimum widths
+
+These are **unrefereed drafts** with separate numerical checks.
+
+* [Allowed bins](notes/allowed-bins.md) treats neighbouring widths and constant
+  penalties. [Pruning a prescribed hierarchy](note/priced-trees.pdf) studies a
+  fixed split fraction, including sparse widths and no floor
+  ([code](sim/priced_fraction/README.md)).
+* [Global fitting and CART](note/adaptive-trees.pdf) compares optimizing the whole
+  tree with choosing cuts before pruning ([paired samples](sim/adaptive_price/README.md)).
+* [Minimum child width or count](note/cart-width.pdf) treats midpoint CART.
+  [Mirror and continuous cuts](note/cart-limits.pdf) studies two further cut
+  rules. See the [literature comparison](notes/cart-width-literature.md) and
+  [checks](sim/cart_limits/README.md).
 
 ## Research and replication
 

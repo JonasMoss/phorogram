@@ -437,3 +437,83 @@ a uniform bound, including near the cell edges.
 [FastScanMarkMean](../lean/Penalised/FastScanMarkMean.lean) integrates
 the pointwise limit on the unit mark space. This is a one-cell
 theorem. An empirical cut depends on the best alternatives elsewhere.
+
+## Using the scan after revealing the exterior
+
+[FastScanOutside](../lean/Penalised/FastScanOutside.lean) splits a
+motion on $[o,o+T]$ into independent stopped past, centred cell and
+future increments. The three marks include the terminal increment,
+so the uncentred exterior path can be recovered. Let $E$ be an event
+of these exterior variables and marks, with any additional independent
+data. The $W$ in the averaged-cell formula is now the centred cell.
+[FastScanReveal](../lean/Penalised/FastScanReveal.lean) integrates the
+hit probability on $E$. [FastScanExternal](../lean/Penalised/FastScanExternal.lean)
+allows events measurable in the completion of the joint law.
+
+Suppose $x\to\infty$, $x=o(L)$, $c_L\to c>0$, $B\to\infty$ and
+$V/B\to0$. Assume both endpoint heights above the minimum, multiplied
+by $\sqrt L$, are at most $V$ on $E$. Write $\rho=e^{-x/2}$ and
+$k=16c_*/c^2$. For any fixed $a<k<b$, eventually
+$$
+ \Pr(E\cap\text{trimmed hit})\le b\rho\Pr(E).
+$$
+If $E$ also requires the minimum time to be at least $B/L$ from both
+ends then
+$$
+ \Pr(E\cap\text{untrimmed hit})\ge a\rho\Pr(E).
+$$
+[FastScanEnvelope](../lean/Penalised/FastScanEnvelope.lean) makes
+these estimates uniform in cell length and location. In particular,
+there is no lower bound on $\Pr(E)$.
+
+The [ramp argument](../lean/Penalised/FastScanRamp.lean) translates
+only the first motion by a plateau of height $\delta$ with two linear
+margins of width $d$. If the absolute increments in the two margins
+are at most $A$ on the source, the target has probability at least
+$\exp(-(2|\delta|A+\delta^2)/d)$ times that of the source.
+[FastScanMargin](../lean/Penalised/FastScanMargin.lean) checks that
+this factor tends to one for the proposed scales.
+[FastScanProxy](../lean/Penalised/FastScanProxy.lean) proves the
+fixed-anchor gain and bounds the local score error.
+
+[FastScanTile](../lean/Penalised/FastScanTile.lean) and
+[FastScanSelected](../lean/Penalised/FastScanSelected.lean) combine
+both bounds with this shift on any coupling carrying the two
+independent motions and auxiliary data. They still require the
+[empirical comparison](rare-exterior.md) to provide the events,
+the deterministic inclusions and disjointness, the bounds on the
+increments and the failure control. In particular the event $E$
+cannot include success of an arbitrary empirical coupling.
+
+### From comparisons to selected marks
+
+[FastScanSqueeze](../lean/Penalised/FastScanSqueeze.lean) now supplies
+the two event constructions and disjointness for the two-anchor proxy
+in the [exterior argument](rare-exterior.md). Both bounds allow a
+finite measure, auxiliary data and a coupling with the actual choice.
+For a Borel parameterisation of exterior alternatives, the events only
+need to be measurable in the completion. This follows by
+[projecting Borel sets](../lean/Penalised/FastScanAnalytic.lean) and
+[separating scores by rational levels](../lean/Penalised/FastScanWinMeas.lean).
+There need be no optimiser in the exterior problem. The score for
+skipping the tile is a measurable input.
+
+Write $M$ for a selected mark, $N$ for a selected cut and $F,G$ for
+exceptional events. The bounds use the appropriate inner or outer
+cut event in each direction. For $p=\exp(-(2|\delta|A+\delta^2)/d)$
+and a fixed allowance $\eta$ for score errors and optimiser slack,
+the conclusions are
+$$
+ \Pr(M)\ge a e^{-(x+\eta)/2}p(\Pr(N)-\Pr(G))-\Pr(F),
+ \qquad
+ \Pr(M)\le b e^{-(x-\eta)/2}(\Pr(N)+\Pr(G))/p+\Pr(F).
+$$
+The [lower shift](../lean/Penalised/FastScanLowerShift.lean)
+forces all new minima into the inner region, including ties.
+For the [upper shift](../lean/Penalised/FastScanExposure.lean)
+a strict win forces any competitive selection into the corresponding
+open cell. The [score tests](../lean/Penalised/FastScanTest.lean)
+compare a selected mark against empty replacements or a selected empty
+cut against marked replacements. These results require the coupling,
+the deterministic comparison hypotheses on the good outcomes and
+bounds on the failure probabilities to be supplied for the histogram.

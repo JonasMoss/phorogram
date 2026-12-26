@@ -1,0 +1,477 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=27mm,top=24mm,bottom=25mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb,amsthm,mathpazo,microtype,booktabs,pgfplots}
+\pgfplotsset{compat=1.17}
+\definecolor{ink}{HTML}{164866}
+\definecolor{rust}{HTML}{B6492B}
+\definecolor{green}{HTML}{007B68}
+\usepackage[colorlinks,allcolors=ink]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}[thm]{Lemma}
+\newtheorem{prop}[thm]{Proposition}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\1}{\mathbf1}
+\newcommand{\dd}{\,dx}
+\newcommand{\tc}{t_{\mathrm c}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\calB}{\mathcal B}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{ink}\textsc{Research draft \quad / \quad unrefereed}}\\[10pt]
+{\LARGE\bfseries Pruning a histogram tree with and without\\[4pt] a minimum bin width}\\[8pt]
+{\large Fixed split fractions, empirical heights and a price per leaf}
+\end{center}
+
+\begin{abstract}
+How far should a histogram tree grow before we prune it? We study all prunings of a prescribed binary hierarchy. Each split puts a fixed fraction $p$ of the interval on the left. We charge a constant per leaf and evaluate integrated squared error. For sufficiently fine, densely populated bins and a nonarithmetic fraction, likelihood pruning has leading risk $n^{-2/3}C_p(\lambda)\int(f|f'|)^{2/3}$. Least squares replaces the price $\lambda$ inside $C_p$ by $\lambda/f(x)$. A minimum width of order $n^{-1/3}$ adds a second argument to this same local function and permits any nonnegative price. A larger minimum width makes approximation error dominant. If we remove the width restriction completely, least squares has unbounded score on every sample, whereas likelihood retains its dense-bin risk at sufficiently high prices. The transition price in Gaussian noise is independent of $p$ and lies in $(4.25,4.45]$. All arguments are on paper and await independent review.
+\end{abstract}
+
+\section{The statistical question}
+
+A bin of length $h$ split into lengths $ph$ and $qh$, $q=1-p$, produces a contrast between two empirical heights. We can keep a weak contrast to reach stronger ones below it. This is the distinction between globally pruning a tree and testing each split as we descend. We consider the first procedure. Neither the location of the cut within a node nor the initial interval is fitted. In particular, $p=0.4$ means the left child always takes $40\%$. Choosing between $0.4$ and $0.6$ would give a different problem.
+
+Write $X_1,\ldots,X_n$ for independent observations of density $f\in H^1[0,1]$, using its continuous representative. Set
+\[
+ T=n^{1/3},\quad M=\max f,\quad \eta=\min(p,q),\quad
+ \mu=-p\log p-q\log q,\quad J(f)=\int_0^1(f|f'|)^{2/3}\dd.
+\]
+The root is $[0,1]$, $0<p<1$, and all logs are natural. A finite pruning $P$ has $D$ leaves. Use half-open bins including the last endpoint, counts $N_I$ and heights $H_I=N_I/(n|I|)$. We require $|I|\ge w_n$ and maximize one of
+\begin{align}
+ 2\sum_{I\in P}N_I\log H_I-\lambda D &\qquad\text{(likelihood)},\label{lik}\\
+ n\sum_{I\in P}|I|H_I^2-\lambda D &\qquad\text{(least squares)}.\label{ls}
+\end{align}
+Here $\lambda\ge0$ is fixed, $0\log0=0$, and we stop at ties. With a positive floor there are finitely many choices. Throughout, the risk is $\mathcal R_n=\E\norm{H_{\hat P}-f}_2^2$ for either score. Assume $\min f>0$ for likelihood in the risk formulas. For least squares zeros are allowed.
+
+There are three scales in the analysis. The length $T^{-1}$ balances squared approximation error with count noise. The smaller scale $(\log n)/n$ controls the largest count fluctuations among many short intervals. With no lower bound on length, a path can follow a single observation indefinitely. A Gaussian approximation around the first scale alone cannot decide if the last operation is profitable.
+
+The price per terminal node is the cost-complexity criterion of tree pruning \cite{cart}. Multiscale penalized likelihood on recursive partitions is studied in \cite{kn}. The functional $J$ occurs already for optimal deterministic unequal bins \cite{kogure}. Our calculations use the renewal description of fixed-fraction splitting \cite{janson}. We seek the leading risk of the empirically selected pruning, including the cost of its selected noise contrasts. No priority claim is intended.
+
+\section{Risk formulas}
+
+Call $p$ nonarithmetic if $\log p/\log q$ is irrational. Otherwise write $d$ for the largest positive number such that $-\log p,-\log q\in d\mathbb Z$. Put
+\[
+ a=|f'(x)|,\quad b=f(x),\quad
+ t(x)=\begin{cases}\lambda&\text{in \eqref{lik}},\\ \lambda/b&\text{in \eqref{ls}},\end{cases}
+ \qquad \kappa(x)=(a^2/b)^{1/3}
+\]
+where $ab>0$. The critical price $\tc$ is defined in Section~\ref{sec:noise}. It is independent of $p$. Let $t_j>1$ solve $t_j-1-\log t_j=2\log j$ for $j=2,4$. Counting paths and trees gives $t_2\le\tc\le t_4$ (approximately $3.69$ and $5.47$). Integer bounds on the recursion below narrow this to
+\[
+ \boxed{4.25<\tc\le4.45.}
+\]
+
+\begin{thm}[Fine widths]\label{fine}
+Suppose $Tw_n\to0$ and $nw_n/\log^2 n\to\infty$. If $\lambda>\tc$ for likelihood or $\lambda>M\tc$ for least squares, then for nonarithmetic $p$
+\begin{equation}
+ T^2\mathcal R_n=\int_0^1 (ab)^{2/3} C_p(t(x),0)\dd+o(1).\label{main}
+\end{equation}
+Use zero where $ab=0$. In the arithmetic case replace $C_p(t,0)$ by $P_p(t,0,\log(T\kappa))$, periodic of period $d$ in its last argument. The same conclusions hold with $nw_n/\log n\to\infty$ if $\tc$ in the sufficient price conditions is replaced by $t_4$.
+
+If $\lambda<\tc$ for likelihood or $\lambda<M\tc$ for least squares, $T^2\mathcal R_n\to\infty$ whenever $Tw_n\to0$ and $w_n>0$.
+\end{thm}
+
+The two log conditions correspond to two proofs. The sharper price range uses a strong approximation. The simpler bound by counting trees needs only a Poisson tail estimate. Neither assertion decides equality at the critical price.
+
+\begin{thm}[Width on the statistical scale]\label{middle}
+If $Tw_n\to c\in(0,\infty)$, any $\lambda\ge0$ is allowed. For nonarithmetic $p$,
+\begin{equation}
+ T^2\mathcal R_n=\int_{\{ab>0\}}(ab)^{2/3} C_p(t(x),c\kappa(x))\dd
+ +\int_{\{a=0,\ b>0\}}\frac b c\,F_p(t(x))\dd+o(1).\label{middleeq}
+\end{equation}
+Here $F_p$ is the pure-noise version at unit minimum width. In the arithmetic case use $c_n=Tw_n$ in place of $c$, replace $C_p$ by $P_p(t,c_n\kappa,\log(T\kappa))$ and $F_p$ by its periodic version at phase $\log(1/w_n)$. Keep the actual floor even when its limit is known. At a lattice threshold an entire generation can become available at once.
+\end{thm}
+
+In particular, a flat portion need not have negligible cost at a positive scaled floor. At zero price and for nonarithmetic $p$ the formula simplifies to
+\begin{equation}
+ T^2\mathcal R_n=\frac{\eta}{\mu c}+
+ \frac{1-p^3-q^3}{24\mu\eta^2}c^2\int_0^1 |f'|^2\dd+o(1).\label{zero}
+\end{equation}
+Here the tree essentially grows to the floor. The leading bias now depends on the ordinary integrated squared derivative.
+
+\begin{thm}[Wide bins]\label{wide}
+Let $w_n\to0$ and $Tw_n\to\infty$. For any fixed price, with nonarithmetic $p$,
+\[
+ w_n^{-2}\mathcal R_n\longrightarrow
+ \frac{1-p^3-q^3}{24\mu\eta^2}\int_0^1|f'|^2\dd .
+\]
+For arithmetic $p$ replace the coefficient by $\E e^{-2V}/(12\eta^2)$ with the strict-crossing excess at level $\log(\eta/w_n)$ defined in Section~\ref{sec:renewal}.
+\end{thm}
+
+\begin{thm}[Sparse widths and no floor]\label{sparse}
+For least squares, if $0<w_n=o((\log n)/n)$, $T^2\mathcal R_n\to\infty$ for every fixed price. At $w_n=0$ the supremum of \eqref{ls} is infinite on every nonempty sample.
+
+For likelihood write $B=\log(1/\eta)$. At $w_n=0$ the score is unbounded almost surely for $\lambda<2\mu$ and a finite maximizer exists almost surely for $\lambda>2\mu$. At equality it is unbounded if $p\ne q$, while for halving a smallest maximizer exists. For the risk assertion assume
+\begin{equation}
+ \lambda>t_4,\qquad
+ \alpha=\theta\lambda-\log\left(4\frac{1+2\theta}{1-2\theta}\right)>B
+ \quad\text{for some }0<\theta<1/2.\label{high}
+\end{equation}
+Then the likelihood conclusion of Theorem~\ref{fine} holds for \emph{every} $Tw_n\to0$, including zero. This price is sufficient and conservative.
+\end{thm}
+
+For example $p=0.4$, $\lambda=12$, $\theta=0.4$ satisfy \eqref{high}.
+
+
+\section{Why a price threshold appears}\label{sec:noise}
+
+Consider the complete binary tree with independent $Z_v\sim N(0,1)$ on the internal nodes. Denote by $G_j(t)$ the maximum of $\sum_{v\in A}(Z_v^2-t)$ over ancestor-closed sets of cuts of depth at most $j$, allowing the empty set. Thus $G_0=0$ and
+\[
+ G_{j+1}=(Z^2-t+G_j'+G_j'')_+,
+\]
+with independent terms. Define
+\[
+ \tc=\inf\{t:\sup_j \E G_j(t)<\infty\}.
+\]
+This definition gives a test from below. A finite mean in the limit requires $\E G_j\le t-1$ at every depth by iteration of $\E G_{j+1}\ge 1-t+2\E G_j$. Conversely these inequalities suffice. The expectations are continuous at fixed depth, so the limiting mean at $\tc$ is finite. This alone does not control the size of a winning tree at equality.
+
+\begin{lem}\label{noise}
+We have $t_2\le\tc\le t_4$. For every $v>\tc$, simultaneously over all prunings with $k$ cuts, the sum of squared standardized Gaussian leaf noises is at most $vk+U$, where $\PP(U>u)\le C e^{-cu}$. The statement holds for white noise of variance at most one, including a spatially varying variance density.
+\end{lem}
+\begin{proof}
+There are at most $4^k$ full plane binary tree shapes with $k$ internal nodes. For fixed shape the cut energy is $\chi^2_k$. Its upper tail at $vk$ for $v>1$ is bounded by $\exp[-k(v-1-\log v)/2]$ by the exponential moment at $(1-1/v)/2$. This proves the upper bound, including exponential tails for excess at $v>t_4$.
+
+For $t<t_2$ choose $\max(1,t)<u<t_2$. At depth $m$ the expected number of descendants whose path has cut energy at least $um$ is $2^m\PP(\chi^2_m\ge um)>1$ for large $m$, by the chi-square density and Stirling's formula. Keeping these descendants in successive blocks gives a supercritical branching process. On survival the path alone earns arbitrarily large gain, proving the lower bound.
+
+For the sharper tail, choose $\tc<v_0<v$. The largest Euclidean norm $L_k$ of the noise on a $k$-cut tree, including the root mean, is a 1-Lipschitz function of finitely many standard Gaussians. Orthogonality gives $\E L_k^2\le 1+v_0 k+\sup_j\E G_j(v_0)$. The same bound holds for smaller variance by adding independent noise and applying Jensen's inequality to the convex maximum of squared norms. The Lipschitz constant remains at most one by contraction. Gaussian concentration \cite{blm} now bounds $\PP(L_k>\sqrt{vk+u})$ by $C e^{-c(k+u)}$, since the difference from the mean is at least $c'\sqrt{k+u}$ for $k+u$ large. Sum over $k$.
+\end{proof}
+
+\begin{prop}[Integer bounds on the critical price]\label{cert}
+The recursion satisfies $17/4<\tc\le89/20$.
+\end{prop}
+\begin{proof}
+We describe the calculation in \texttt{oracle/sim/priced\_fraction/critical.py}. All probabilities on the lower grid are multiples of $1/N$ for $N=2^{48}$. Round $Z^2$ down to the grid $0,1/20,\dots,80$, capping at the last point. Round its positive survival probabilities down using the following rational upper bound on its distribution function at $x=j/20$:
+\[
+ \sqrt{\frac{2x}{\pi_-}}\sum_{i=0}^{180}
+ \frac{(-x/2)^i}{i!(2i+1)} .
+\]
+This follows by integrating the even Taylor upper bound on the normal density. Here $\pi_-$ is a lower bound from Machin's identity, truncating the two arctangents at indices 45 and 14 starting from zero. The square root is rounded up by integer square root plus one in units of $1/N$ for the whole expression. Clamp negative survival bounds to zero and difference the resulting nonincreasing tails.
+
+Starting at zero, convolve the squared-normal lower law with two copies of the current lower law, subtract the price, take the positive part and cap at 80. Round each positive mass down to units of $1/N$ and put the remainder at zero. Monotonicity gives stochastic lower bounds at every step. Polynomial multiplication in base $2^{152}$ is exact since each convolution coefficient is at most $N^3$. At $t=17/4$ the lower mean at depth 199 is
+\[
+ 1977985592135469/562949953421312>13/4=t-1.
+\]
+This excludes bounded mean even at this price, so the closedness observation above gives strict inequality.
+
+For $t=89/20$ put $X_j=Z^2+G_j'+G_j''$, $m=\sqrt3 e^{-t/3}$,
+$u_j=\E e^{G_j/3}$ and $c_j=\E(1-e^{(X_j-t)/3})_+$. Then
+\[
+ u_{j+1}=m u_j^2+c_j,\qquad c_{j+1}\le c_j.
+\]
+The same lower convolution gives an upper bound on $c_j$ because the integrand decreases. Round upward after each moment step, using Taylor degrees 32 and 31 for upper and lower bounds on $e^{-x}$, respectively. The resulting upper bounds for $(m,c_6,u_6)$, in units of $1/N$, are
+\[
+ (110610648291024,\quad178964549475669,\quad319934924841528).
+\]
+They imply $4mc_6\le1$ and $2mu_6\le1$. Thus $u_j\le1/(2m)$ by induction for all $j\ge6$, proving the upper bound.
+\end{proof}
+
+\paragraph{Proof of the divergence in Theorem~\ref{fine}.}
+Force a deterministic frontier at the first width at most $1/T$. Its blocks have lengths between $\eta/T$ and $1/T$. On each block allow another fixed $j$ generations. They are eventually legal. The local multinomial limit proved in Section~\ref{sec:local} gives independent standard Gaussian contrasts with deterministic shifts, with squared contrasts multiplied by $b$ for least squares. Their squares stochastically dominate unshifted squares, by symmetry and unimodality. In likelihood use all blocks. In least squares choose an open interval where $b\ge b_0>0$ and $\lambda/b_0<\tc$. Taking local limits on this interval shows that the expected improvement over the frontier divided by $T$ has liminf at least its length times $\E G_j(\lambda)$ for likelihood or $b_0\E G_j(\lambda/b_0)$ for least squares. Indeed divide each block gain by $T|I|\le1$ and integrate, using Fatou and subsequences of block lengths. This diverges as $j\to\infty$.
+
+To convert gain to risk, refine the winner and the frontier to their common refinement. The unpenalized score increases under refinement. On blocks that are further cut, the increase over the frontier is at most $C n$ times the squared distance of the winner from the frontier histogram. For likelihood this uses $\log u\le u-1$ and frontier heights bounded below by $\min f/2$ except with exponentially small probability. To avoid any bound on an arbitrarily small floor on the exceptional event, compare instead to the best fixed-$j$ improvements above, discarding those improvements on the bad event. They have polynomial deterministic bounds for fixed $j$. On the good event the penalized improvement is at most
+\[
+ C n(\norm{H_{\hat P}-f}^2+\norm{H_{\rm frontier}-f}^2)+\lambda T/\eta .
+\]
+The expected frontier cost times $n$ is $O(T)$ by the usual projection bias bound and binomial variances. This proves divergence. \hfill$\square$
+
+\section{Gaussian cost and the renewal formula}\label{sec:renewal}
+
+Observe $dS(u)=u\,du+dW(u)$ on $[0,h]$. A bin of length $l$ costs $l^3/12+W(I)^2/l$. A split reduces bias by $pql^3/4$ and adds a squared standard Gaussian contrast to the noise cost. Orient the contrast to make its mean positive. Define $G_h$ as optimal penalized gain over stopping, and $R_h$ as true cost excluding the squared noise of the root mean. At minimum child length $\delta$ use $(G_h,R_h)=(0,h^3/12)$ if $\eta h<\delta$. Otherwise put
+\begin{align*}
+ B_h&=(Z+\sqrt{pqh^3/4})^2-t+G_{ph}+G_{qh},\\
+ (G_h,R_h)&=\begin{cases}
+ (B_h,Z^2+R_{ph}+R_{qh}),&B_h>0,\\
+ (0,h^3/12),&B_h\le0 .
+ \end{cases}
+\end{align*}
+The child pairs and $Z$ are independent. The same draw $Z$ must appear in gain and cost. Write $r_{t,\delta}(h)=(1+\E R_h)/h$. For pure noise replace all deterministic signals and biases by zero.
+
+\paragraph{Bounds and existence.}
+For $\delta=0$, $t>\tc$, Lemma~\ref{noise} and $(x+y)^2\le(1+\epsilon)x^2+(1+1/\epsilon)y^2$ bound gross improvement on a $k$-cut tree by $(1+\epsilon)(vk+U)+C_\epsilon h^3$. Choose $v>\tc$ and $\epsilon$ with $(1+\epsilon)v<t$. Every candidate beating the root has $k\le C(h^3+U)$. Thus a finite optimum exists, has cost with polynomially bounded second moment, and is approximated by bounded depths uniformly on compact length intervals. Distinct shapes tie with probability zero since their scores differ by nonconstant polynomials. Consequently $r_{t,0}$ is continuous. With $\delta>0$ the split count is at most $h/\delta$ and second moments grow at most polynomially by Lemma~\ref{noise}. On compact intervals there are only finitely many floor discontinuities. For pure noise with positive floor the same observations apply.
+
+\paragraph{Crossing a scale.}
+A length-uniform point follows fractions $s=p,q$ with probabilities $s$. Its negative log length increments are $-\log s$. Let $V$ be the limiting excess when this walk first crosses a large level $z$. In the nonarithmetic case its density is
+\[
+ \frac1\mu\sum_{s=p,q}s\,\1_{\{0<v<-\log s\}}.
+\]
+In the arithmetic case put $b_z=d\lceil z/d\rceil-z$ for crossing at or above $z$, or $b_z=d(\lfloor z/d\rfloor+1)-z$ for strict crossing. Use masses
+\[
+ \PP(V=b_z+jd)=\frac d\mu\sum_{s=p,q}s\,\1_{\{0\le jd<-\log s\}},
+ \qquad j=0,1,\ldots .
+\]
+These are the renewal excess formulas \cite{feller,janson}, obtained by summing the renewal measure over the possible last increments. Both children count in the sums. For arithmetic walks the approximation is uniform in the residue, by convergence of renewal masses along the lattice.
+
+\paragraph{Large roots.}
+A root of large length $h$ can stop only if its own squared contrast is at most $t$, with probability at most $C e^{-ch^3}$. Comparing with forcing that split and using the second moments above gives
+\[
+ |r_{t,\delta}(h)-p r_{t,\delta}(ph)-q r_{t,\delta}(qh)|\le C e^{-c'h^3}.
+\]
+Sum along the length-uniform path down to first length at most $L$. The total error is $O(e^{-c''L^3})$ by geometric growth backwards. The renewal formula gives
+\begin{equation}
+ C_p(t,\delta)=\lim_{L\to\infty}\E r_{t,\delta}(Le^{-V}).\label{renew}
+\end{equation}
+For $P_p(t,\delta,y)$ take the arithmetic excess with $z=y-\log L$ and non-strict crossing. Indeed for fixed $L$ the renewal approximation applies to the bounded piecewise continuous integrand, and the exponential error makes the answers Cauchy as $L$ grows. Thus $r_{t,\delta}(h)$ approaches the constant or the profile at $y=\log h$. In the arithmetic case the error is uniform in phase. With no floor the profile is continuous by uniform convergence along complete periods. The same arguments are uniform for $\delta$ in a compact subset of $(0,\infty)$ at fixed $t$. In the nonarithmetic case the finitely many moving jumps on a compact length interval cause no difficulty since weak convergence to a continuous distribution gives uniform convergence of distribution functions.
+
+\paragraph{Pure noise.}
+At unit floor let $F_p(t)$ be the large-root mean cost per length in pure noise, with the same phase convention for the periodic version. Here the root need not split with high probability. Instead, on stopping, the combined gain of the two optimal children is at most $t$. If they make $k$ cuts the difference in true costs can include $tk$ noise, so a bound on score alone is insufficient. The following argument supplies the needed renewal limit.
+
+
+If $t<\tc$, choose a finite depth with expected pure-noise gain greater than $t+1$. Force a frontier down to a fixed large width so this depth fits in every block. There are order $h$ independent gains and reaching them costs at most $t$ per block. An exponential lower-tail bound for their sum shows that stopping has probability $O(e^{-ch})$. The preceding renewal argument applies with exponential error in $L$.
+
+For $t\ge\tc$, let $G_\infty=\lim_j G_j(t)$, which has finite mean. In fact $\E G_\infty<t-1$. Otherwise the recursion would have no negative part and iteration would express $G_\infty$ as a sum of $2^m-1$ independent squared normals plus an independent term and a constant. The supremum of the density of that chi-square tends to zero, impossible for a fixed probability law. Along any fixed path of $m$ cuts, if all cuts are selected, the positive gain at the top is bounded above by the sum of $m$ independent copies of $Z^2-t+G_\infty$ (using the siblings) plus one terminal $G_\infty$. This probability tends to zero by the law of large numbers, uniformly in the path. At fixed $m$ at most $2^m$ cuts are above that depth. Lower cuts number at most the total length of reached subtrees since the floor is one. Dividing by $h$, taking expectations, then letting $m$ increase proves $\E k=o(h)$. Lemma~\ref{noise} proves $F_p(t)=0$, also for every phase.
+
+\section{From a sample to the Gaussian tree}\label{sec:local}
+
+Write $l=|I|$, $\bar f_I=l^{-1}\int_I f$, and
+\[
+ A_I=nl^2\int_I |f'|^2,\qquad B_I=n\int_I(f-\bar f_I)^2\le A_I,\qquad
+ Q_I=(N_I-nl\bar f_I)^2/(nl).
+\]
+All block costs here are multiplied by $n$. A leaf costs exactly $B_I+Q_I$. Blocks are deterministic, even though the cuts retained inside them depend on the sample.
+
+\subsection{Controlling small subtrees}
+
+Take a shrinking root $I$. On the dense floors of Theorem~\ref{fine} all eligible nodes simultaneously have $|H_J-\bar f_J|\le e_n=o(1)$ except on an event of probability $O(n^{-10})$. Indeed use Bernstein, $e_n=C\sqrt{\log n/(nw_n)}$ and the $O(1/w_n)$ nodes. On the exceptional event even the worst squared loss is at most $2/w_n+2M$.
+
+We claim that on a common good event the winning local split count and local cost are bounded by
+\begin{equation}
+ C(A_I+U_I),\qquad \PP(U_I>u,\ \text{good event})\le C e^{-cu}.\label{root}
+\end{equation}
+The bound holds also with any additional deterministic depth cap. No maximum over roots is claimed. We give two proofs of the required noise estimate.
+
+\paragraph{Strong approximation.}
+For $nw_n/\log^2 n\to\infty$ use the one-sample empirical bridge coupling \cite{kmt}. On an event of probability $1-O(n^{-10})$, uniformly in $x$, the centered count up to $x$ divided by $\sqrt n$ differs from a Brownian bridge at the true distribution function by at most $C\log n/\sqrt n$. Add the independent terminal normal to form Brownian motion $W$ in probability time. For any pruning of $I$ with $k$ cuts, the vector of standardized count errors differs from the vector of increments $W(J)/\sqrt{|J|}$ in squared norm of the difference by at most
+\[
+ C(k+1)\frac{\log^2 n}{nw_n}+2 M^2 |I|\,W(1)^2 .
+\]
+Here $W(J)$ denotes the increment over the probability image of $J$. For least squares divide squared noises by $M$, for likelihood by $\bar f_J$. In the latter case the normalized Gaussian leaf vector corresponds to white noise in probability time with the prescribed hierarchy of endpoints in that time. Its nested partitions still have independent orthogonal contrasts. For least squares the variance density is bounded by one after normalization. Lemma~\ref{noise} and a small slack in $v$ give for every $v>\tc$,
+\begin{equation}
+ \sum_{J} Q_J/F_J\le vk+U_I,\quad
+ F_J=M\ \text{or}\ \bar f_J,\label{noiseineq}
+\end{equation}
+with the stated tail. Only the number and nesting of children were used in Lemma~\ref{noise}.
+
+\paragraph{Poisson argument for the weaker floor condition.}
+When $nw_n/\log n\to\infty$ we prove \eqref{noiseineq} for $v>t_4$. Under Poisson sampling the disjoint counts are independent. For fixed $0<\theta<1/2$,
+\[
+ \E\left[e^{\theta Q_J/F_J}\1_{\{|H_J-\bar f_J|\le e_n\}}\right]
+ \le(1-2\theta)^{-1/2}+o(1)
+\]
+uniformly in $J$. Indeed on the restricted event Bernstein bounds the tail at $x$ by $2\exp(-x/(2+o(1)))$. On subsequences where $\bar f_J$ converges, the normalized errors converge to a normal of variance at most one or to zero by the variance bound. This proves convergence of the truncated moments by uniform integrability. Use the exponential moment at $(1-1/v)/2$ and sum over at most $4^k$ shapes. Restrict to the good events of those leaves alone. Conditioning on total $n$ costs at most a constant for any event inside $I$, by the maximal Poisson mass outside divided by the Poisson mass at $n$, since $P_f(I)=o(1)$. This gives \eqref{noiseineq}.
+
+\paragraph{Absorbing the noise.}
+For least squares the gross gain over stopping is at most $(1+\epsilon)\sum_J Q_J+C_\epsilon B_I$ by orthogonal projection. For likelihood, replacing the fitted parent height by $\bar f_I$ in the parent Poisson log likelihood increases the gain. Expand $2[z\log(z/\bar f_I)-z+\bar f_I]$ at $\bar f_I$ on each leaf. Uniform continuity, the positive lower bound and $e_n\to0$ give an upper bound $(1+\epsilon)\sum_J Q_J/\bar f_J+C_\epsilon B_I$ for shrinking roots. Choose $v$ and $\epsilon$ inside the price slack. The gain must pay $\lambda k$, proving \eqref{root} since the leaf biases sum to at most $B_I$.
+
+For $Tw_n\to c>0$ the same cost bound holds \emph{at every price} with $C(1+T|I|+A_I+U_I)$ on the right, directly from \eqref{noiseineq} and the deterministic leaf count cap. Below we need a stronger bound on large blocks at these prices, obtained by comparison with the fully grown tree.
+
+\subsection{Forcing coarse cuts}
+
+Force the first widths $\le L/T$ for fixed large $L$, obtaining blocks $\calB$ with $T|I|\in(\eta L,L]$. This is legal eventually. Reoptimize independently on each block and use identical tie conventions. Let $S$ be the union of blocks with a stopped strict ancestor in the original fit. Elsewhere the two fits agree. Denote their scaled mean losses by $R_n$ and $R_{n,L}$, respectively.
+
+On a stopped ancestor, the empirical gain from splitting down to the blocks is bounded by $\lambda$ times the added cuts. For either score this bounds $n$ times the squared distance between the empirical projections by a constant times that count. For likelihood use the lower bound on the second derivative of $2z\log z$ for $z\le M+1$ on the good event. Thus the original cost is bounded by twice the block histogram cost plus a constant per block. In the fine regime \eqref{root} now gives
+\begin{equation}
+ |R_n-R_{n,L}|\le C/L+C L^2\int |f'|^2\PP(x\in S)\dd+o(1).\label{force}
+\end{equation}
+
+For almost every $x$ with $a>0$, every sufficiently small ancestor of length $l$ containing $x$ has true child averages differing by at least $al/4$, by differentiability. A stop forces the empirical difference to be at most $C/\sqrt{nl}$ on the good event. Bernstein bounds its probability there by $C\exp(-c_1 n l^3a^2)$, enlarging $C$ for small exponents. The finitely many larger ancestors have vanishing stop probability since a fixed finite refinement detects nonconstant averages and gains order $n$. Summing over geometric lengths and capping by one gives
+\[
+ \limsup_n\PP(x\in S)\le C\exp(-c_2 L^3 a^2) .
+\]
+Reverse Fatou for fixed $L$ in \eqref{force}, followed by $L^2a^2 e^{-c_2L^3a^2}\le C/L$, proves a limiting error $O(1/L)$.
+
+\paragraph{A refinement for positive scaled floors.}
+The deterministic cap alone would charge $O(L)$ per stopped block even at flat points. First consider $t(x)\ge\tc$ on the flat set. For fixed $L$ the local convergence below gives a forced cost $o(L)$ there as $L$ grows by the pure-noise result. On the set $a>0$ use Cauchy--Schwarz with \eqref{noiseineq} and the cap to bound the additional contribution by $C\int_{\{a>0\}}\PP(x\in S)^{1/2}\dd$, which vanishes in the iterated limit. More generally, where $a=0$ and $t(x)<\tc$, stopping can also be excluded at large $L$. We detail this point because large ancestors may be exactly flat.
+
+
+The sum of all optimal block gains over $S$ is at most $\lambda\#\calB$. Indeed the gains could be collected by forcing the intervening cuts, each of which costs at most $\lambda$ net. Hence the length of stopped blocks with gain $>\sqrt L$ is $O(L^{-1/2})$. At a flat point with $b>0$ and $t(x)<\tc$, the fixed-$L$ limit for the block gain is pure noise with root length $T|I|/c_n$ in units of the minimum width, multiplied by $b$ for least squares. The independent-block argument of Section~\ref{sec:renewal} gives gain at least a positive multiple of $L$ with probability tending to one, uniformly over the possible lengths at that point. This holds also for all subsequential floor conventions at ties, by fitting a fixed additional depth strictly inside the floor. Integrate by bounded convergence in the two limits. Thus the expected stopped length on this set vanishes. Cauchy--Schwarz as above completes the argument. Where $b=0$ the fixed-$L$ limiting cost is zero. In all cases $\lim_{L\to\infty}\limsup_n|R_n-R_{n,L}|=0$.
+
+\subsection{Local convergence and integration}
+
+At a differentiability point that is also a Lebesgue point of $|f'|^2$, pass to a subsequence with $s_n=T|I|\to s\in[\eta L,L]$ for the containing block. For $ab>0$ use Gaussian lengths $h_n=s_n\kappa$ and floor $\delta_n=Tw_n\kappa$. On each fixed depth the standardized leaf errors converge jointly to independent normals of variance $b$. This follows from the multinomial central limit theorem since all cell probabilities vanish, the diagonal variances converge to $b$ and individual summands are $o(1)$. The first order expansion of $f$ gives squared split signal $b\,pq h^3/4$ at limiting root length $h=s\kappa$ and likewise on every descendant. Reversing the common sign of the contrast noises handles either slope. Twice log likelihood gain is least squares gain divided by $b$ up to $o_P(1)$ by Taylor expansion. Leaf biases times $n$ tend to $b$ times the corresponding Gaussian biases.
+
+On a fixed depth the permitted shapes may be held constant by further subselection. Gaussian ties have probability zero. Thus even at a floor discontinuity, comparing to the Gaussian problem at the \emph{actual} $h_n,\delta_n$ yields an $o(1)$ error in expected block cost. For positive scaled floors only bounded depths occur at fixed $L$. For fine floors, \eqref{root} and bounded $A_I$ at the point give uniform integrability and justify removal of a depth cap, since a winner reaching depth $j$ has at least $j$ cuts. The same bounds apply to the capped fit. Therefore expected block cost divided by $s_n$ differs by $o(1)$ from
+\[
+ (ab)^{2/3} r_{t(x),\delta_n}(h_n)
+\]
+with $\delta_n$ replaced by zero in the fine regime. At $a=0,b>0$ the limit uses zero signals. In the fine case this costs $O(1)$ per block. For positive scaled floors the normalized expression is $b/c_n$ times the pure-noise cost per length at $s_n/c_n$ with unit floor. At $b=0$ we have $a=0$ almost everywhere and the fixed-depth errors and bias vanish, so the limiting cost is zero.
+
+The integral of expected block cost divided by $s_n$ is exactly $R_{n,L}$. For fixed $L$ the bounds above give uniform integrability in $x$ since the block averages of $|f'|^2$ converge in $L^1$ by continuous approximation. To dominate the limit also as $L$ grows, use the following linear bound for Gaussian cost. In units of length $s$ with slope $a$ and noise variance $b$, it is
+\[
+ C(1+s a^{2/3})\quad\text{for fine floors},\qquad
+ C(1+s+s a^2)\quad\text{for fixed positive scaled floors}.
+\]
+For the second, compare with the complete allowed tree. Its leaf lengths are bounded above and below by positive constants. Its expected bias plus noise is $O(s a^2+s+1)$, and the squared distance to the winner is bounded by a constant times its leaf count by the score comparison. For the first, when $a>0$ rescale lengths by $a^{2/3}$ to make the slope one while keeping noise variance $b$. In likelihood first use standardized units with unit variance, then multiply by $b$. It suffices to bound cost on length $u$ with slope one, variance $\sigma^2\le M$ and price $t>M\tc$ (use $M=1$ for standardized likelihood). Force the first widths at most one. The expected forced cost is $O(1+u)$ by the Gaussian local bound. On stopped ancestors comparison with the same frontier bounds squared distance to its empirical projection by the price times its leaf count. This proves the first bound without any dependence on a positive lower bound for $\sigma^2$.
+
+These integrable bounds permit passage to the large-$L$ renewal limits. For arithmetic trees $\log s_n$ differs from $\log T$ by a multiple of $d$. Thus the phase of every block agrees with the phase in the stated formulas. This proves Theorems~\ref{fine} and \ref{middle}. \hfill$\square$
+
+\section{The fully grown comparator and wide bins}
+
+Let $P^+$ be the full allowed tree. Its leaf lengths lie in $[w_n,w_n/\eta)$ for small $w_n$, since a parent splits exactly when its length is at least $w_n/\eta$. At a uniform point the length is $(w_n/\eta)e^{-V_n}$, with the strict excess over $\log(\eta/w_n)$. The excess law also holds inside any fixed node, since one subtracts that node's log decrement from the level. In the lattice case this preserves the residue. By approximation with functions constant on a fixed generation, one can thus integrate any fixed $L^1$ weight against bounded continuous functions of $V_n$ using the same limiting law.
+
+The projection bias divided by $w_n^2$ differs by $o(1)$ from $\int |f'|^2 e^{-2V_n(x)}\dd/(12\eta^2)$. For continuously differentiable functions this follows by Taylor expansion. For $H^1$ use approximation and the bound on the norm of the projection residual divided by $w_n$ by $\norm{f'}_2/\eta$. The integrated expected noise is exactly
+\[
+ \frac1n\sum_{I\in P^+}\frac{P_f(I)(1-P_f(I))}{|I|}
+ =\frac{\eta}{nw_n}\int f e^{V_n(x)}\dd+O(1/n).
+\]
+For nonarithmetic splits $\E e^{-2V}=(1-p^3-q^3)/(2\mu)$ and $\E e^V=1/\mu$. At zero price ties have identical empirical heights, proving \eqref{zero}. At any price the squared distance to the full histogram is $O(1/(nw_n))$ on the good event by score comparison. For $Tw_n\to\infty$ this is $o(w_n^2)$. The triangle inequality in mean square proves Theorem~\ref{wide}.
+
+\section{What happens in sparsely occupied cells?}\label{sec:sparse}
+
+\subsection{Least squares}
+
+With no floor, following any observation through $k$ cuts gives a term at least $1/(n(1-\eta)^k)$ in the score at a price linear in $k$. Now let $0<w_n=o(\log n/n)$. Put $h=\max(1/n,w_n/\eta)$ and $u=nh$. Force coarse blocks at first width $\le n^{-3/4}$ and use only those inside a fixed interval on which $f$ is bounded below. There are order $n^{3/4}$ of them. In each such block consider the finer frontier at first width $\le h$. Its widths exceed $\eta h$ and all intervening splits are legal.
+
+With probability tending to one each of these blocks has a fine cell containing at least $k=\lceil A\sqrt{u\log n}\rceil$ points for any fixed $A$. Indeed each Poisson mean lies between $c u$ and $M u$, giving probability at least $e^{-Mu}(cu/k)^k=n^{-o(1)}$ of count exactly $k$. There are $n^{1/4-o(1)}$ independent trials per block. A union bound followed by conditioning on total $n$ proves the assertion.
+
+Keep one path to such a cell in each of these blocks. The construction adds $O(n^{3/4}\log n)$ splits. The centered negative score for a partition $P$, with $f_P$ its projection and $\nu=\sum_j\delta_{X_j}-nf\dd$, is
+\[
+ n\norm{f-f_P}^2-n\norm{H_P-f_P}^2-2\nu(f_P-f)+\lambda D.
+\]
+Uniformly in $P$ the cross term is $O_P(\sqrt n)$ by the empirical distribution function inequality and bounded variation, since averaging over consecutive intervals cannot increase total variation. The constructed bias term is $O(n^{-1/2})$, while each marked cell contributes at least $A^2\log n/4$ to the noise term eventually. Choose $A$ sufficiently large to dominate the penalty. Optimality forces $n\norm{H_{\hat P}-f_{\hat P}}^2\ge c n^{3/4}\log n$ with high probability, proving divergence.
+
+\subsection{Likelihood on infinite paths}
+
+For a uniform point the successive fractions on its path are iid with probabilities $p,q$. Once the point is alone, each additional split on that path earns $2\log(1/s)-\lambda$ for the chosen fraction $s$. The mean under the uniform law is $2\mu-\lambda$. Almost sure properties carry over by absolute continuity. Almost surely a finite depth separates the observations. Positive drift gives unbounded score, negative drift a finite best prefix, and zero drift with nonzero variance an unbounded supremum by the random walk oscillation theorem. In the remaining case $p=q$ at equality, every singleton split ties. This proves the existence assertions of Theorem~\ref{sparse}.
+
+For $p=0.4$ the existence threshold is about $1.346$. The next result puts the finite-risk threshold at about $2.692$ for this fraction. The second threshold comes from close pairs.
+
+\begin{prop}[A finite fit can have infinite risk]\label{moment}
+Assume $\min f>0$, $n\ge2$, no floor, and existence of the smallest maximizing tree. Its expected squared loss is finite exactly when
+\[
+ \lambda\ge 2B \quad\text{and}\quad
+ \bigl(\lambda>4\mu\ \text{or}\ (p=q,\ \lambda=4\mu)\bigr).
+\]
+\end{prop}
+\begin{proof}
+If $\lambda<2B$, place one specified observation in the left child and all others in the right. Let that observation then follow the shorter fraction for exactly $k$ steps before taking the other child. The disjoint events have probabilities at least $c_n\eta^k$. For large $k$ the gains force the root and all $k$ cuts, so the squared norm of the fit is at least $c_n'\eta^{-k}$. Use $\norm{H-f}^2\ge\norm H^2/2-\norm f^2$.
+
+Now suppose $\lambda\ge2B$. Singleton cuts are never needed. Consider two specified observations in the left child, all others in the right, with a common further word of length $k$ and then separation. Write $l$ for the product of the word fractions. The event has probability at least $c_n l^2$. While the pair stays together, the partial gains are the walk $S_i$ with increments $4\log(1/s)-\lambda$. If $S_k$ is a strict record above $\lambda$, the optimum must reach at least that word. Indeed going there pays even for the root cut, and every earlier prefix has smaller score. The squared norm is at least $c_n'/l$. Summing over words weights them by $l$, exactly the uniform path law. The sum over $k$ diverges when the walk has infinitely many such records almost surely, which holds for positive drift and for zero drift with unequal fractions.
+
+For sufficiency it is enough to bound the expected sum of reciprocal lengths of split nodes, since each leaf has a parent of length at most $1/\eta$ times its own. Nodes containing at least three points have total expected contribution at most $C_n\sum_I |I|^2<\infty$ by summing over generations. Nodes with exactly two points form chains. A chain starts at the root or at a child $I$ whose parent has at least three points. For a specified pair to follow a further word of product $l$ in such a chain has probability at most $C_n|I|^3l^2$ by also requiring another point in the parent (use the same bound at the root). If the last split in the chain is after $k$ such steps, $S_k\ge-4B$ is necessary by comparison with stopping at its start, since the last split earns at most $4B$. All reciprocal lengths along the chain sum to at most $C/(|I|l)$. Summation over words therefore costs at most
+\[
+ C_n\sum_I |I|^2\sum_{k\ge0}\PP_{\rm unif}(S_k\ge-4B)<\infty
+\]
+by negative drift and bounded increments. For halving at equality even a pair can never gain strictly, so no such chain is cut.
+\end{proof}
+
+
+\subsection{When the width floor can be discarded}
+
+We finish Theorem~\ref{sparse}. Let $v_n=(\log n)^3/n$. For $w_n<v_n$, compare the unrestricted pruning with the tree cut off at $v_n$. If the former obeys the larger floor, it is also the smallest optimum for every intermediate floor. To control rare failures we use an exponential bound uniform over \emph{all} finite prunings below small roots.
+
+Take the deterministic first nodes of width at most $n^{-1/2}$. For each such $I$, let $K_I$ be the largest number of cuts of any finite subtree with net gain at least zero relative to stopping at $I$. Include the empty cut set. Under a Poisson process of constant intensity $n\bar f_I$ on $I$, a fixed pruning's gross likelihood gain is at most the sum of independent Poisson deviances $D(X,m)=2[X\log(X/m)-X+m]$ against that intensity. The usual two Chernoff tails give $\PP(D>x)\le2e^{-x/2}$ and hence $\E e^{\theta D}\le(1+2\theta)/(1-2\theta)$. Counting shapes yields $\PP(K_I\ge k)\le C e^{-\alpha k}$ with \eqref{high}.
+
+The likelihood ratio of the true Poisson process on $I$ to this constant process has bounded moments of every fixed order $r>1$, uniformly in $n,I$. Indeed the log moment equals
+\[
+ n\int_I\bar f_I\big[(f/\bar f_I)^r-1-r(f/\bar f_I-1)\big]\dd
+ \le C_r B_I\le C_r\norm{f'}^2 .
+\]
+By H\"older and conditioning on the total count as before, we retain any exponent $\alpha'<\alpha$. For $K=\max_I K_I$ a union bound gives $\PP(K\ge k)\le C\sqrt n\, e^{-\alpha' k}$.
+
+A winning tree under any floor below $v_n$ has shortest width at least $\eta n^{-1/2}e^{-BK}$, since every reached local subtree beats stopping. Thus all the fits agree except possibly for
+\[
+ K\ge m_n=B^{-1}\log(\eta n^{-1/2}/v_n).
+\]
+Fix $B<\alpha'<\alpha$. The event above has probability tending to zero. To transfer expectations, separate shallow leaves of width at least $v_n$ from the remaining deep leaves.
+
+\paragraph{Shallow leaves.}
+Use the good event that all heights at widths at least $v_n$ are bounded by $M+1$. Its complement has superpolynomially small probability. Even there the loss is bounded by $C(1+\sqrt n\,e^{BK})$, whose moment of order $1+\epsilon$ grows at most polynomially for small $\epsilon>0$. Thus the complement contributes negligibly.
+
+On the good event the scaled loss on shallow leaves is uniformly integrable. To see this, take blocks $J$ at first width at most $1/T$. For each, repeat the Poisson comparison above, now keeping the factor $\exp(C_r B_J)$ in the moment bound. This bounds $K_J$ by $C(1+A_J+U_J)$ with $U_J$ of uniformly exponential tail. Moreover for every pruning with $k$ cuts the sum of its Poisson deviances against constant height $\bar f_J$ is at most
+\[
+ C(1+k+A_J+U_J).
+\]
+Indeed under constant intensity apply the exponential moment and sum over shapes with threshold $C_1 k+u$ for large $C_1$, then change measure and condition exactly as above. Enlarge $U_J$ to cover both bounds. On shallow leaves the deviance controls $n$ times squared distance from $\bar f_J$ by the bounded-height inequality. Thus in each reached block their total $n$-cost is at most $C(1+A_J+U_J)$. On stopped ancestors compare with the block histogram as in \eqref{force}, using also the zero-cut deviance bounds. The resulting upper bound divided by $T$ has bounded second moment, since $\sum_J A_J\le T\norm{f'}^2$, there are at most $T/\eta$ blocks, and each $U_J$ has bounded second moment.
+
+\paragraph{Deep leaves.}
+In a reached small root $I$ at the $n^{-1/2}$ frontier, such leaves require $K_I\ge m_n$. On the good event each has count at most $Cnv_n$, by ascending to its first ancestor of length at least $v_n$. There are at most $1+K_I$ leaves, each of width at least $\eta n^{-1/2}e^{-BK_I}$. Their squared bias in total over all roots is at most $v_n^2\norm{f'}^2$. Using $(N_J-nP_f(J))^2\le C(nv_n)^2$ on deep leaves, the expected scaled noise is bounded by
+\[
+ C T^{-1}\sqrt n\,(nv_n)^2 n^{-1/2}
+ (1+m_n)e^{-(\alpha'-B)m_n}=o(1).
+\]
+This uses the tail of each $K_I$ separately. The shallow and deep estimates prove that expected scaled losses agree up to $o(1)$ with the floor $\max(w_n,v_n)$. Theorem~\ref{fine} completes the proof.
+
+\section{Consequences and numerical checks}
+
+\paragraph{Large prices.}
+For nonarithmetic $p$ one can read off a second density functional. As $t\to\infty$,
+\[
+ t^{-2/3}C_p(t,0)\longrightarrow
+ A_p=\frac{1-p^3-q^3}{24\mu}\left(\frac4{pq}\right)^{2/3}.
+\]
+Indeed set $h=t^{1/3}l$ and divide gains and costs by $t$. The price is now one and the noise variance $1/t$. The polynomial moment bound and the exponential large-root error in Section~\ref{sec:renewal} are uniform for $t\ge t_0>\tc$ in these units. For fixed upper length the depth approximation is uniform by the split count bound. With vanishing noise the deterministic rule splits precisely above $l=(4/(pq))^{1/3}$, since all descendant signals are smaller. Ties occur at a countable set of root lengths, null in the excess integral. Apply dominated convergence there and then let the upper length increase. The terminal squared length divided by 12 gives $A_p$ by the excess formula. Thus in the fine dense regime, taking $n$ to infinity first,
+\[
+ \lim_{\lambda\to\infty}\lim_{n\to\infty}
+ \lambda^{-2/3}T^2\mathcal R_n
+ =A_p\begin{cases}J(f)&\text{likelihood},\\
+ \int_0^1|f'|^{2/3}\dd&\text{least squares}.\end{cases}
+\]
+For least squares the scalar asymptotic is uniform for $t\ge\lambda/M$. This calculation does not give a joint limit for a price growing with $n$.
+
+\begin{figure}[htbp]
+\centering
+\begin{tikzpicture}
+\begin{axis}[width=.98\linewidth,height=6.5cm,xmin=0,xmax=2,
+ymin=.8,ymax=2.2,xtick distance=.25,ytick distance=.2,
+xlabel={Minimum child width $\delta$ in local units},ylabel={Mean cost per length},
+axis lines=left,ymajorgrids,grid style={gray!20},tick label style={font=\small},
+legend style={draw=none,font=\small,at={(.5,1.03)},anchor=south,legend columns=4},
+clip=true]
+\addplot[ink,very thick,domain=.25:2,samples=140]{.4/(.673011667*x)+.72*x*x/(24*.673011667*.16)};
+\addlegendentry{$t=0$ exact}
+\addplot[rust,thick,mark=*,mark size=1.25pt] table[x=delta,y=two]{../sim/priced_fraction/widths.dat};
+\addlegendentry{$t=2$}
+\addplot[green,thick,mark=square*,mark size=1.25pt] table[x=delta,y=four]{../sim/priced_fraction/widths.dat};
+\addlegendentry{$t=4$}
+\addplot[black!65,thick,mark=triangle*,mark size=1.65pt] table[x=delta,y=six]{../sim/priced_fraction/widths.dat};
+\addlegendentry{$t=6$}
+\end{axis}
+\end{tikzpicture}
+\caption{Prescribed left fraction $0.4$. At price two, increasing the minimum width from $0.05$ to $1.1$ lowers estimated cost from $4.53$ to $1.01$. The top of the graph is clipped to show the minima. The zero-price curve follows from the excess law. Other curves join Monte Carlo estimates.}
+\end{figure}
+
+\paragraph{Computation.}
+For $p=2/5$ the log ratio is irrational by prime factorization. To evaluate \eqref{renew}, draw $s$ with probabilities $-s\log s/\mu$, then $V$ uniformly on $[0,-\log s]$. At $h=Le^{-V}$ run the independent Gaussian recursion. Average $(1+R_h)/h$, integrating out the root noise. The figure uses $L=20$ and 50,000 draws at each width. For an effectively zero floor, Table~\ref{tab} compares truncations at different \emph{parent} lengths. The Monte Carlo standard errors in the three runs range from 0.0015 to 0.0027. They do not bound either truncation error.
+
+\begin{table}[htbp]\centering
+\caption{Simulated local cost per unit length for $p=0.4$.}\label{tab}
+\begin{tabular}{rrrrrrr}
+\toprule
+$L$ & Parent cutoff & Draws & $t=6$ & $t=8$ & $t=12$ & $t=20$\\
+\midrule
+16 & $1/8$ & 100,000 & 1.427 & 1.551 & 1.845 & 2.406\\
+16 & $1/32$ & 100,000 & 1.426 & 1.552 & 1.845 & 2.401\\
+24 & $1/64$ & 60,000 & 1.423 & 1.549 & 1.843 & 2.402\\
+\bottomrule
+\end{tabular}
+\end{table}
+
+For an independent sample check take $f(x)=1/2+x$, price six in \eqref{lik}, and $w_n=n^{-2/3}$. Generate counts by exact conditional binomial splits. Use the empirical score to prune and integrate the loss on each selected leaf analytically. The estimates of $T^2\mathcal R_n/J(f)$ at $10^4,10^5,10^6$ observations were $1.380,1.403,1.420$, respectively, each with standard error about $0.005$. The last is consistent with Table~\ref{tab}. Code, seeds, raw results and build commands are in \texttt{oracle/sim/priced\_fraction/}.
+
+\paragraph{Scope and open problems.}
+The critical Gaussian price is characterized recursively. A sharper numerical enclosure and the risk at equality remain open. For least squares the window $nw_n\asymp\log n$ needs a separate analysis. For likelihood the price ensuring the no-floor asymptotic formula is probably conservative. It remains to check whether every price above both the Gaussian and finite-risk thresholds suffices. For halving the formulas allow oscillations but do not establish them. Finally, maximizing over several cut locations, growing by the largest empirical gain before pruning, and imposing a bound on neighbouring widths all change the possible descendants. None is the prescribed hierarchy studied here.
+
+\begin{thebibliography}{9}\small
+\bibitem{blm} S. Boucheron, G. Lugosi and P. Massart (2013).
+\emph{Concentration Inequalities}. Oxford University Press.
+\bibitem{cart} L. Breiman, J. Friedman, R. Olshen and C. Stone (1984).
+\emph{Classification and Regression Trees}. Wadsworth.
+\bibitem{feller} W. Feller (1971).
+\emph{An Introduction to Probability Theory and Its Applications}, vol. II, second edition. Wiley, Chapter XI.
+\bibitem{janson} S. Janson (2012).
+Renewal theory in analysis of tries and strings.
+\href{https://arxiv.org/abs/0912.2174}{arXiv:0912.2174}.
+\bibitem{kogure} A. Kogure (1987).
+\emph{Annals of Statistics} 15, 1023--1030.
+\href{https://doi.org/10.1214/aos/1176350490}{doi:10.1214/aos/1176350490}.
+\bibitem{kn} E. D. Kolaczyk and R. D. Nowak (2004).
+Multiscale likelihood analysis and complexity penalized estimation.
+\emph{Annals of Statistics} 32, 500--527.
+\bibitem{kmt} J. Koml\'os, P. Major and G. Tusn\'ady (1975).
+An approximation of partial sums of independent RV's and the sample DF. I.
+\emph{Zeitschrift f\"ur Wahrscheinlichkeitstheorie und verwandte Gebiete} 32, 111--131.
+\end{thebibliography}
+\end{document}

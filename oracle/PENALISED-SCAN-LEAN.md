@@ -101,6 +101,31 @@ and the rare scan limit with a fixed deterministic offset.
   at the proposed price, after integrating the marks over the full
   Wiener law. The second motion in this experiment is independent.
 
+* [FastScanSelected](lean/Penalised/FastScanSelected.lean) applies the
+  [bounds after revealing the exterior](notes/scan-squares.md#using-the-scan-after-revealing-the-exterior)
+  with a two-margin Gaussian translation. The empirical event inclusions
+  and estimates of the failures remain separate inputs.
+
+* [FastScanSqueeze](lean/Penalised/FastScanSqueeze.lean) derives the
+  [selection bounds](notes/scan-squares.md#from-comparisons-to-selected-marks)
+  for the two-anchor exterior problem. This includes disjointness,
+  measurability in the completion for Borel parameters, and replacement
+  tests allowing a near maximiser. Instantiation with the observed
+  scores and control of the exceptional events remain open.
+
+* [FastScanHungarian](lean/Penalised/FastScanHungarian.lean) constructs
+  the [conditional KMT experiment](notes/rare-exterior.md#lean-implementation-of-the-local-coupling)
+  with a prescribed variance clock and a finite mesh exchange. The
+  transfer estimates and density-power expansion include twice KL.
+
+* [ScanActual.uniform](lean/Penalised/FastScanActual.lean) proves
+  [uniform approximation of both empirical score differences](notes/rare-exterior.md#uniform-score-approximation)
+  by a deterministic error tending to zero on the good outcomes. This
+  works on the physical iid sample, with one exception on the sample
+  space and an additional coupling exception per good label slice.
+  [FastScanMidpoint](lean/Penalised/FastScanMidpoint.lean) controls
+  anchor imbalance given a comparison with the midpoint.
+
 ## Resampling and empirical costs
 
 * [FastBridgeRefresh](lean/Penalised/FastBridgeRefresh.lean) proves

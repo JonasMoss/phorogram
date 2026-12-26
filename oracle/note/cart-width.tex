@@ -1,0 +1,178 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,mathpazo,microtype,booktabs}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=MidnightBlue]{hyperref}
+\newtheorem{thm}{Theorem}
+\newcommand{\E}{\mathbb E}
+\newcommand{\loss}{\mathcal L}
+\newcommand{\Pp}{\mathbb P}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{MidnightBlue} RESEARCH DRAFT \quad / \quad UNREFEREED}\\[8pt]
+{\LARGE\bfseries Can pruning repair a histogram tree?}\\[7pt]
+{\large A minimum width or a minimum count for greedy density estimation}
+\end{center}
+
+A regular histogram with about $n^{1/3}$ bins attains squared error of order $n^{-2/3}$ on a smooth density. Suppose we allow a tree to search every gap between consecutive observations. Can we grow it very deep and recover the same rate by choosing the right subtree? Even if we know the density when pruning, the answer depends on how far we let the tree search towards the ends of each bin.
+
+\paragraph{The experiment.}
+Draw $n$ independent observations on $[0,1]$ from a fixed, strictly positive, nonconstant $C^1$ density $f$. Start at $[0,1]$. In each node try the midpoints of all consecutive observations in that node. Each child must have width at least $w_n\in[0,1]$ and count at least $k_n\in\{1,\ldots,n\}$. Split wherever possible, maximizing the immediate increase of either score
+\[
+ S_2(H)=n\int H^2,\qquad S_{\log}(H)=2\sum_{i=1}^n\log H(X_i).
+\]
+Use the same score throughout, breaking ties measurably. In a leaf $I$ use $H_I=N_I/(n|I|)$. A pruning can collapse subtrees and cannot relocate cuts or refit heights on new data. Write
+\[
+ h_n=\max(w_n,k_n/n),\qquad
+ R_n=\E\min_{\text{prunings }P}\loss(P),\qquad
+ \loss(P)=\int_0^1(H_P-f)^2.
+\]
+
+\begin{thm}[The scale of a useful floor]\label{main}
+For either score,
+\[
+ \boxed{\quad R_n=O(n^{-2/3})\quad\Longleftrightarrow\quad
+         h_n\asymp n^{-1/3}.\quad}
+\]
+When $h_n\gtrsim n^{-1/3}$, the oracle, full growth and every maximizer of $S(H_P)-\lambda |P|$ over prunings for fixed $\lambda\ge0$ all have expected loss of order $h_n^2$. Here $|P|$ counts leaves. When $n^{1/3}h_n\to0$, put $M=\min(n^{1/3},1/(n^{1/3}h_n))$. With probability tending to one, simultaneously for every pruning,
+\[
+ n^{2/3}\loss(P)\ \ge\ c_f(\log\log M)^{2/3}.
+\]
+\end{thm}
+
+Thus a count alone needs order $n^{2/3}$ observations per child. With one observation required, a width alone needs order $n^{-1/3}$. For example, at $f(x)=1/2+x$ even the best pruning with a fixed minimum count and $w_n=0$ loses at least a factor of order $(\log\log n)^{2/3}$ against regular bins. This is a lower bound for midpoint cuts. We do not assert a matching upper bound in this example.
+
+\newpage
+\section{When the floor is large enough}
+
+Write $h=h_n$, $T=n^{1/3}$, and suppose $h\ge c/T$. We use two facts that hold irrespective of the greedy score.
+
+\paragraph{Geometry.}
+Outside probability $O(n^{-A})$ for every fixed $A$, every interval of length at least $a h$ has count between $b n|I|$ and $B n|I|$, for fixed $b<\min f$, $B>\max f$ with $b>0$, and any fixed small $a>0$. This follows from uniform empirical distribution concentration at tolerance $\epsilon h$ with sufficiently small fixed $\epsilon$. Choose $a<\min(1,1/B)/4$. No interval shorter than $ah$ can then hold $nh$ observations, by enclosure. Thus every leaf has length at least $ah$ under either active constraint. Every interval longer than $Ch$ admits a legal cut for sufficiently large fixed $C$. Indeed the observations on either side of its centre within $2ah$ give a candidate with both lengths at least $h\max(1,1/b)$. Consequently all full leaves have lengths in $[ah,Ch]$.
+
+Choose a closed interval $U$ of positive length with $|f'|$ bounded below there. The squared approximation error on $I\cap U$ is at least $c_f |I\cap U|^3$, by integrating squared differences over pairs of points. Jensen's inequality and at most $1/(ah)$ leaves give a lower bound $c'_f h^2$ for every pruning.
+
+\paragraph{Full growth.}
+Write $G$ for the full histogram. Its integrated approximation bias squared is $O(h^2)$ on the good event by Lipschitz continuity. For fixed $x$ the expected squared supremum of centered counts over all intervals containing $x$ of length at most $Ch$ is $O(nh)$. Condition on the number in the window of radius $Ch$ around $x$, use the empirical distribution maximal inequality there, and add the window count variance. Dividing by $(nah)^2$ and integrating bounds the expected noise on the good event by $O(1/(nh))=O(h^2)$. This argument allows completely data-dependent bins.
+
+On failure, if $w_n=h$ then $\int G^2\le 1/h$. Otherwise $k_n=nh$ grows at least as $c n^{2/3}$. If the shortest leaf length $L$ is below $u$, some three observations lie within length $u$ for large $n$. Using four observations instead gives $\Pp(L<u)\le C n^4 u^3$ by anchoring the leftmost one. Hence $\E L^{-2}=O(n^4)$ by integration. Since every pruning has squared norm at most $1/L$, Cauchy--Schwarz makes the exceptional contribution negligible.
+
+\paragraph{Price pruning.}
+For any coarsening $H$ of $G$, the score drop is $n\norm{G-H}_2^2$ or $2n\int G\log(G/H)$ respectively. On the good event both heights are in $[b,B]$, so either drop dominates $c_B n\norm{G-H}_2^2$ by convexity. For a price maximizer the drop is at most $\lambda/(ah)$ by comparison with full growth. The triangle inequality and the same exceptional bound finish this half of the theorem.
+
+\section{When the floor is too small}
+
+This part uses the two-sided Brownian peak estimate in Section 3 of the companion draft \cite{cart}. We give the argument with its changes for count restrictions, midpoints and densities that need only have slope on one subinterval. Write $h=o(1/T)$ and
+\[
+ m=\sqrt{\log\log M},\qquad \Lambda=\xi m^{2/3}
+\]
+for a sufficiently small fixed $\xi>0$. Use coordinates $y=Tx$, lengths $l$ in these coordinates, $s(y)=TF(y/T)$, and centered counts $Z(y)=(N([0,y/T])-nF(y/T))/T$. The empirical process coupling \cite{kmt} gives, with probability tending to one,
+\[
+ Z(y)=W(s(y))-\frac{s(y)}T W(T)+O(\log n/T)
+\]
+uniformly, with $W$ standard Brownian motion. We can take $|W(T)|/T\le1$. For a parent $[u,u+l]$ and cut $u+d$ write
+\[
+ A(g)=\frac{g(u+d)-g(u)-(d/l)(g(u+l)-g(u))}
+ {\sqrt{d(l-d)/l}},\qquad D=A(Ts),\quad Z_*=A(Z).
+\]
+The increase in $S_2$ is $(D+Z_*)^2$. The likelihood gain is at most a constant times this when the parent height is bounded below, by $\log z\le z-1$. The reverse comparison holds for bounded child heights by convexity. Orthogonal projection gives the identity
+\[
+ n\loss(P)=n\sum_{I\in P}\int_I(f-\bar f_I)^2+
+                  \sum_{\text{retained cuts}} Z_*^2 ,
+\]
+where the integrals use physical coordinates. The root count is fixed.
+
+\paragraph{How densely can we test?}
+With probability tending to one the largest observation gap, including endpoints, is $O(\log n/n)$ by a grid union bound. Every interval of scaled length at least $M^{-1/2}/2$ has empirical height bounded above and away from zero uniformly, by Bernstein on a grid of physical step $n^{-3}$ and bracketing. Indeed the expected count is at least $cT^2/\sqrt M$, whereas $k_n\le T^2/M$. Such intervals also clear the width floor for large $n$. Thus any proposed cut leaving both lengths at least $M^{-1/2}$ can be moved to a legal midpoint within $O(\log n/T^2)$ scaled distance, changing the left count by at most one. The corresponding centered primitive and the count chord residual divided by $T$ change by $O(\log n/T)$ for bounded parent heights. All tests used below have this slack, except possibly the winning cut itself, for which no rounding is needed.
+
+\paragraph{Work on a sloping part.}
+Choose $x$ uniformly in a closed interval $V$ strictly inside $U$, independently of the data. Fix $r>0$ smaller than the distance to the boundary of $U$. With probability tending to one, every containing interval of scaled length $l\ge\Lambda$ satisfies $\operatorname{osc}_I Z\le\epsilon l^2$ for a small fixed $\epsilon$. Indeed on a dyadic band $[s_0,2s_0]$ the Brownian window about $Tx$ gives a reflection bound $C\exp(-c_\epsilon s_0^3)$, summable over the bands. The bridge and coupling errors are absorbed for large $\Lambda$.
+
+For $\Lambda\le l\le rT$ the slope bounds give
+$c l\sqrt{d(l-d)/l}\le |D|\le C l\sqrt{d(l-d)/l}$.
+The legal midpoint nearest the centre earns at least $c l^3$ by the oscillation test. Fix $\beta>0$ small enough. Any winner with a child shorter than $\beta l$ must have $|Z_*|\ge c l^{3/2}$ by the gain comparison. All other winners will be called balanced.
+
+For $l>rT$ the same signal lower bound need not hold. But the parent contains a physical interval of length $r/2$ in $U$ starting or ending at $x$. On its middle half the primitive $F$ minus the parent chord has absolute maximum at least $c_r>0$ by its second difference, since $|F''|$ is bounded below there. Such a test is a fixed distance from both parent ends. Uniform empirical convergence and midpoint rounding therefore give a gain at least $c'_r T^3$. If the winning cut leaves a child of length at most $\Lambda$, its squared signal is at most $C T^2\Lambda=o(T^3)$. It must pay $Z_*^2\ge c''_r T^3$. This treats a jump across the entire local range.
+
+\paragraph{The crossing.}
+Follow the grown path to the first child of length $\le\Lambda$. This exists since all longer nodes admit the centre test. A crossing with a very long parent or an unbalanced split already incurs squared noise at least $c\Lambda^3$. Otherwise the parent has length in $(\Lambda,\Lambda/\beta]$, the crossing cut $\alpha$ is balanced, and the child $I$ containing $Tx$ has length in $[\beta\Lambda,\Lambda]$. We show that its next winning cut incurs $|Z_*|\ge c_0 m$ with probability tending to one.
+
+Here are the details of the reduction to the peak estimate. At $\alpha$ maximality gives, for one sign $\sigma$ and fixed small $c>0$,
+\[
+ \sigma[W(s(\alpha)+v)-W(s(\alpha))]
+       \le C_\beta\Lambda |v|+O(\log n/T),\qquad |v|\le c .
+\]
+Indeed in the balanced region the signed square root of the gain as a function of left length $d$ and count chord residual $U_0$ in units of $T$ has derivative at least $c_\beta/\sqrt l$ in $U_0$, and derivative bounded by $C_\beta|U_0|/l^{3/2}$ in $d$ at fixed residual, as computed in \cite[Section 3.1]{cart}. To see this, put $s_0=d/l$, $z=U_0/(Tl)$ and $b_0$ equal to the parent height. The likelihood increase is $T^2 l$ times
+\[
+ 2\{s_0 g(b_0+z/s_0)+(1-s_0)g(b_0-z/(1-s_0))-g(b_0)\},
+ \qquad g(t)=t\log t .
+\]
+On the balanced compact region of positive bounded heights the braces are $z^2$ times a smooth positive function by Taylor's integral formula. Their derivative in $z$ has the sign of $z$ and magnitude comparable to $|z|$ by strict uniform convexity. Taking the signed square root gives both bounds, with the continuous interpretation at zero. For least squares they follow directly from the denominator of $A$. At the winner $|U_0|\le C l^2$. Compare first to the nearby legal midpoints, then use the rounding estimate above to cover all locations. The true chord residual and the centered noise chord have slopes $O_\beta(\Lambda)$ in this calculation.
+
+If the next winner in $I$ has $|Z_*|<c_0m$, its gain is at most $C(c_0+\xi^{3/2})^2m^2$ since $|D|\le C\Lambda^{3/2}$. The parent height is bounded below by the height event. Every midpoint test in $I$ leaving lengths at least $M^{-1/2}/2$ thus has $|Z_*|\le C(c_0+\xi^{3/2})m$. Undo the chord from the end $\alpha$ pointing into $I$ in direction $\tau$. Its noise slope is $O_\beta(\Lambda)$ by the crossing parent's oscillation test. Rounding and coupling cost $O(\log n/T)=o(M^{-1/4})$. For sufficiently small $\xi,c_0$ we obtain
+\[
+ |W(s(\alpha)+\tau v)-W(s(\alpha))|\le m\sqrt v/4,\quad
+ C M^{-1/2}\le v\le 2(\log M)^{-2}.
+\]
+
+These two events together are rare even at a selected cut. Round $s(\alpha)$ to a grid of step $1/M$ within distance $C_\beta\Lambda$ of $s(Tx)$. By reflection the rounding costs at most $C\log M/\sqrt M$ uniformly with probability tending to one. At a fixed grid point the two-sided peak estimate and its first consequence \cite[Section 3.2]{cart}, with $K=\log M$, $y=C\log M/\sqrt M$ and relaxed increment bound $m\sqrt v/2$, give probability at most
+\[
+ C M^{-1}(\log M)^4\exp[-c\sqrt{\log M}].
+\]
+Summing over the signs and $O_\beta(\Lambda M)$ locations gives $o(1)$. This proves the assertion without treating the chosen endpoint as independent.
+
+\paragraph{Paying for all the points.}
+By Markov's inequality the good points cover at least half of $V$ with high probability. Any terminal leaf of scaled length $\ge\beta\Lambda$ meeting $V$ intersects $U$ in scaled length at least $\beta\Lambda$ for large $n$. Its bias in $n\loss$ pays at least $c\Lambda^2$ per unit of good length there. Otherwise the pruning must retain the crossing and, in the balanced case, the next split. Charge the expensive split. A crossing serves at most $2\Lambda$ scaled length in its small children, and a next split at most $\Lambda$ in its parent. Even counting both roles each charged split pays at least $c\Lambda^3$ for at most $3\Lambda$ length. Sum the identity above and divide by $T$. This gives the simultaneous lower bound. Subsequences with $Th\to0$ or $Th\to\infty$ now prove the necessity in Theorem~\ref{main}.
+
+
+\section{A way to grow deep safely}
+
+Keep $k_n=1$, $w_n=0$, but insist that each child receive at least a fixed fraction $\eta\in(0,1/2)$ of its parent's \emph{count}. Grow greedily with this restriction. Prune at the first count at most $b_n=\lceil n^{2/3}\rceil$ on each path. For all large $n$ a median split is legal above this count. Every retained leaf therefore has between $\eta b_n$ and $b_n$ observations. The geometry and exceptional-event estimates of Section 1 give lengths comparable to $1/T$ with high probability and the same $O(T^{-2})$ expected loss, for either score. The construction uses no knowledge of $f$.
+
+Thus two trees can have the same nominal minimum count of one and very different attainable risks. Relative balance preserves a useful intermediate partition. Global minimum counts alone allow a winning cut near an endpoint to prevent such a partition. Neither assertion concerns independently re-estimated heights.
+
+\newpage\section{Where this sits in the literature}
+
+\paragraph{What irregular spacing can buy.}
+Kogure \cite{kogure} gives the leading optimal risk for partitions fixed before sampling under his regularity assumptions. The functional is $J=\int|ff'|^{2/3}$. In the compact-interval benchmark the ratio of the irregular to regular leading constants is $J/(\int (f')^2)^{1/3}$. At $f(x)=1/2+x$ this is
+\[
+ \frac35\big[(3/2)^{5/3}-(1/2)^{5/3}\big]\simeq 0.9903 .
+\]
+Here even ideal advance placement saves only about one percent. This comparison of deterministic designs gives no lower bound for a sample-dependent selector. For a different shape the ratio can be much smaller.
+
+\paragraph{Selecting a model and growing a tree.}
+Lugosi and Nobel \cite{ln} give consistency conditions for data-dependent partitions. Castellan \cite{cast} studies penalties for histogram likelihood under Hellinger loss. Rozenholc, Mildenberger and Gather \cite{rmg} combine regular and irregular histogram selection. A coarsening of a fine grid can delete a breakpoint while retaining breakpoints on both sides. Pruning a binary tree must discard all descendants when it deletes their parent. A risk lower bound for this latter operation need not hold for a grid selector. Likewise Lerasle's adapted histogram oracle comparison \cite{ler} controls selection relative to an oracle under collection and regularity conditions. Here we ask how good the available oracle itself can be.
+
+\paragraph{Closest algorithmic comparisons.}
+Ram and Gray \cite{ram} are a direct density-tree precedent for greedy integrated squared error reduction and pruning. Cattaneo, Klusowski and Tian \cite{ckt} study end cuts and poor pointwise performance in regression trees. The distinction to investigate for priority is the combination of density estimation, integrated loss, a width or count restriction, and a lower bound simultaneous over every pruning of the same grown tree. We make no priority claim. The companion file \texttt{oracle/notes/cart-width-literature.md} records the source checks and limitations.
+
+\newpage\section*{Appendix. Why a peak is unlikely to be quiet}
+
+For completeness we give the probability calculation from \cite{cart}. At a fixed grid point the two signed outward Brownian increments are independent Brownian motions $B$. Each must stay below $y+Kv$ up to $H=K^{-2}$, and on one side $|B(v)|\le m\sqrt v/2$ for $h_0=C M^{-1/2}\le v\le H$. Here $y=o(\sqrt{h_0})$. The probability of survival and any additional event $E$ on one side is at most
+\[
+ C yK\ \Pp_3(E)^{1/2}.
+\]
+Indeed $X(v)=y+Kv-B(v)$ is Brownian motion with drift $K$ killed at zero. Relative to the radial process $X(v)=|y e_1+W_3(v)|$ for three-dimensional Brownian motion, its surviving law has density
+\[
+ \frac{y}{X(H)}\exp\{K(X(H)-y)-K^2H/2\}.
+\]
+The drift factor is the Gaussian exponential tilt. For zero drift the reflected transition kernel multiplied by the end radius divided by the initial radius is the radial kernel, by integrating the Gaussian in spherical coordinates. These ratios telescope. Scaling by $\sqrt H$ gives second moment $O(y^2 K^2)$ since the inverse squared radius is locally integrable in three dimensions and the scaled shift is bounded. Cauchy--Schwarz gives the stated inequality with $B(v)=y+Kv-X(v)$ under $\Pp_3$.
+
+On the quiet side the radius must be at most $(2/3)m\sqrt v$ at all times $v=4^j h_0\le H$ for large $M$, since $Kv\le\sqrt v$. Given the previous vector, a coordinate has variance $3v/4$ at the next time. Its probability of exceeding this radius in absolute value is minimized at zero mean and is at least $(\log M)^{-0.4}$ by the Gaussian tail bound, since $(4/(3\sqrt3))^2/2<0.3$. There are order $\log M$ steps. Multiplication and the preceding inequality on both sides give the bound used in Section 2.
+
+\begin{thebibliography}{10}
+\small
+\bibitem{cart} \emph{CART histograms with tied or continuous cuts}. Companion research draft, \texttt{oracle/note/cart-limits.tex}, Section 3.
+\bibitem{kmt} J. Koml\'os, P. Major and G. Tusn\'ady (1975). An approximation of partial sums of independent RV's and the sample DF. I. \emph{Z. Wahrscheinlichkeitstheorie verw. Gebiete} 32, 111--131.
+\bibitem{kogure} A. Kogure (1987). \href{https://doi.org/10.1214/aos/1176350490}{Asymptotically optimal cells for a histogram}. \emph{Annals of Statistics} 15, 1023--1030.
+\bibitem{ln} G. Lugosi and A. Nobel (1996). Consistency of data-driven histogram methods for density estimation and classification. \emph{Annals of Statistics} 24, 687--706.
+\bibitem{cast} G. Castellan (1999). Modified Akaike's criterion for histogram density estimation. Orsay report 99.61.
+\bibitem{rmg} Y. Rozenholc, T. Mildenberger and U. Gather (2010). \href{https://doi.org/10.1016/j.csda.2010.04.021}{Combining regular and irregular histograms by penalized likelihood}.
+\bibitem{ler} M. Lerasle (2012). \href{https://doi.org/10.1214/11-AIHP425}{Optimal model selection in density estimation}. Corollary 4.1.
+\bibitem{ram} P. Ram and A. G. Gray (2011). Density estimation trees. KDD.
+\bibitem{ckt} M. D. Cattaneo, J. M. Klusowski and P. M. Tian. \href{https://arxiv.org/abs/2211.10805}{On the pointwise behavior of recursive partitioning and its implications for heterogeneous causal effect estimation}. arXiv:2211.10805.
+\end{thebibliography}
+\end{document}

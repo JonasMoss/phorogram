@@ -1,0 +1,316 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,mathpazo,microtype,booktabs,graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=MidnightBlue]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\hs}{\mathrm{HS}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{MidnightBlue} RESEARCH DRAFT \quad / \quad UNREFEREED}\\[9pt]
+{\LARGE\bfseries Two equal bins for the price of one}\\[6pt]
+{\large The small-price constant for pseudo-regular histograms}
+\end{center}
+
+Three distinct Brownian zeros can form an arithmetic progression with positive probability. Four distinct zeros almost surely cannot. In the local thinning problem this permits a positive saving by charging runs, while leaving a positive density of places where one still pays for individual bins. The main issue is stability. Closely spaced perturbations of the zero set in Hausdorff distance alone can destroy all equalities of lengths.
+
+\section{Statement and dependencies}
+
+For a finite partition $\pi$ of $[0,L]$ let $b(\pi)$ count bins and $r(\pi)$ count maximal consecutive runs of equal bin width. Write
+\[
+ D(\pi)=\sum_{I\in\pi}\left(\frac{|I|^3}{12}+\frac{W(I)^2}{|I|}\right),
+ \quad
+ F_j(s)=\lim_{L\to\infty}L^{-1}\E\inf_\pi(D(\pi)+s j(\pi)),
+ \quad j=b,r ,
+\]
+where $W(I)$ denotes a standard Brownian increment. The limits exist by concatenation. Write $P=F_b$, $U=F_r$, $C=P(0)=U(0)$. We use the bin law $P(s)-C\sim c_P s^{5/6}$ with $0<c_P<\infty$ from \cite{price} and the uniform Brownian estimates in Lemmas 2--5 of \cite{lc}. The proof below does not use uniqueness of an infinite-volume optimizer.
+
+\begin{thm}\label{result}
+As $s\downarrow 0$,
+\[
+ \boxed{\displaystyle U(s)=C+c_U s^{5/6}+o(s^{5/6}),
+ \qquad \tfrac12 c_P<c_U<c_P.}
+\]
+More precisely $c_U/c_P=\gamma_r/\gamma_b$, with $\gamma_j$ defined in \eqref{gamma}.
+\end{thm}
+
+Theorem~\ref{result} and the large-budget laws in Section~\ref{conseq} have Lean proofs in \path{oracle/lean/PseudoRegular/StageH.lean}. The theorem \texttt{stageH} takes no hypotheses. The formal proof uses a variation of the comparison below, described at the end of the proof. Neither proof needs numerical estimates of the constants.
+
+\paragraph{Thinning a compact set.}
+For a compact set $Z$ in a bounded interval, use its extreme points as endpoints. Write $g$ for the open gaps in its convex hull and put
+\[
+ M_s^j(Z)=\inf_{\pi\subset Z}
+ \left\{\frac{\sum_{I\in\pi}|I|^3-\sum_g|g|^3}{12}+s j(\pi)\right\}.
+\]
+The inclusion refers to the knots, which must contain both endpoints. Use zero for fewer than two points. The cubic difference is nonnegative. It is continuous under movement of finitely many knots and Hausdorff convergence of nonempty compact sets, for the gap term by matching gaps longer than twice the Hausdorff distance up to endpoint errors and bounding the sum of small cubes by the squared cutoff times the total length. Infima may use a countable list of run multiplicities with compact endpoint variables, allowing collapsed runs and then deleting them. In particular the values are measurable. More explicitly one may require minimum spacing $1/k$ and take a union over $k$ and multiplicities, minimizing continuous costs with closed incidence constraints on nonempty compact sets.
+
+Cut into consecutive blocks and let $V$ count blocks meeting $Z$. For either price,
+\begin{equation}
+ \left|M_s^j(Z)-\sum_B M_s^j(Z\cap B)\right|\le 8sV .\label{cut}
+\end{equation}
+Joining local lists costs at most one gap per join. Conversely insert the first and last point in each visited block. Each insertion reduces cubes and increases the run count by at most three (one run may become four). Thus insertions cost at most $6sV$ and separating the retained lists costs at most $sV$ additional restarts. Empty blocks and shared endpoints cause no additional cost. Keeping just the first and last points of each cell of width $\sigma=s^{1/3}$ gives $M_s^j\le 3sV$ on this mesh.
+
+\section{Brownian patterns at a fixed level}\label{patterns}
+
+In this section $X$ is Brownian motion from any deterministic starting value on $[0,1]$. A chain of $k$ pairs has $d=k+1$ free vertices $z_1<\cdots<z_d$ and includes their $d-1$ consecutive midpoints. The $m=2d-1$ times are the coordinates of the linear map
+\[
+ A z=(z_1,(z_1+z_2)/2,z_2,\ldots,(z_{d-1}+z_d)/2,z_d).
+\]
+We need two facts about simultaneous zeros. The second is important because successive equal pairs can share an endpoint.
+
+\begin{lem}[Critical patterns]\label{crit}
+Almost surely no four distinct zeros are equally spaced. No equally spaced triple of distinct zeros contains the first or last zero.
+\end{lem}
+\begin{proof}
+We first justify a critical-dimensional observation. Let $B_i$, $1\le i\le 2p$, be independent Brownian motions, and let $\ell_i$ be nonzero linear forms with nonnegative coefficients on $\R^p$. The image of a unit parameter cube under $(B_i(\ell_i(z)))_i$ has zero $2p$-dimensional volume almost surely. Use nonnegative times, allowing shifts. By stationary increments and scaling, expected volume on a subcube of side $h$ is $h^p$ times that on the unit cube, which is finite by the Brownian maximum bound. Thus in every equal subdivision the images have zero pairwise overlap in volume almost surely. If the expectation were positive, take two subcubes near opposite corners with strictly separated time projections in every coordinate. Relative to their respective starting vectors the two images are independent and each has positive volume with positive probability. Conditional on their path pieces the relative translation has an everywhere positive density from the intervening independent increments. Two positive-volume sets then have positive expected overlap by Fubini, a contradiction.
+
+For four times $z_1,z_1+h,z_1+2h,z_1+3h$ use $p=2$ and cover strictly interior configurations by countably many parameter cubes with time projections in disjoint intervals separated by positive gaps. Conditional on the increment paths in those intervals, the vector of starting values has a density from the gaps and the initial segment. The zero-volume observation excludes the required vector. If the first time is zero, use the two remaining times $h,2h$ with $p=1$. A deterministic final time is almost surely not a zero.
+
+For triples starting at the first zero one can also condition on a rational time interval containing that zero and ending strictly before the next time. Reveal the path there and to its left. The remaining times have the form $z+h,z+2h$ with $z$ now fixed. Apply the $p=1$ argument. For a triple ending at the last zero, reveal the final segment beginning strictly between the second and last times. The earlier path is a bridge, absolutely continuous with respect to Brownian motion on shorter initial intervals. In reversed time away from the deterministic initial endpoint the analogous absolute continuity holds. If a triple starts at time zero it was already excluded. This proves all assertions.
+\end{proof}
+
+\begin{lem}[Robust chains]\label{robust}
+In any prescribed disjoint open time windows in the interior, almost surely whenever a zero chain exists in the windows, one exists there for $X-u$ for \emph{every} sufficiently small Lipschitz perturbation $u$, in the norm $\|u\|_\infty+\operatorname{Lip}(u)$. This holds simultaneously for all rational windows and all finite chain lengths. The probability of a chain is positive whenever the windows contain a strictly interior configuration.
+\end{lem}
+
+\begin{proof}
+We give the construction in detail. One can work with a separate perturbation on each window. For local coordinates put the window centres at a configuration, use equal lengths and coordinates $[-1/2,1/2]$, and divide values by the square root of the length. The deviations still satisfy the same linear relations $A$.
+
+\paragraph{Step 1. Many disjoint trials.}
+Consider $m$ independent Brownian bridges on these unit windows with both endpoint values in $[-1,1]$. For a large integer $M$, take $z$ on the $1/M$ lattice in $[-1/16,1/16]^d$. Centre a child interval of length $\lambda=1/(8M)$ on every coordinate of $Az$. Intervals in any one window either coincide or are disjoint with a gap. Reveal the paths outside the interiors of all child intervals. Call a tuple active if the two endpoints in every child interval have absolute values at most $\sqrt\lambda/2$.
+
+Let $Y$ count active tuples and let $D$ count ordered pairs of active tuples sharing at least one child interval, including identical tuples. Uniformly over the parent endpoints,
+\begin{equation}
+ \E Y\asymp M^{1/2},\qquad \E Y^2\le C_d M,\qquad
+ \E D\le C_d\sqrt M(1+\log M)^m .\label{mom}
+\end{equation}
+Indeed each coordinate has probability comparable to $M^{-1/2}$ by the bridge density in the central half and the transition over length $\lambda$. For two centres differing by $r/M$ the joint probability is at most $C M^{-1/2}(1+|r|)^{-1/2}$, by the intervening Gaussian density bound, also valid for coincident centres. Thus summing over the first tuple gives the factor $O(\sqrt M)$ and it remains to sum
+\[
+ \prod_i(1+|(Ah)_i|)^{-1/2},\qquad h\in\mathbb Z^d,\quad |h|_\infty\le M.
+\]
+The required bounds for this sum are $O(\sqrt M)$ and, with any coordinate zero, $O((1+\log M)^m)$.
+
+Here are details of the rank count. Every nonempty set $S$ of rows of $A$ has $2\operatorname{rank} S-|S|\ge1$. The selected midpoint edges form a forest of paths. On a component of $b$ vertices the $b-1$ edge rows have rank $b-1$, and a single selected vertex row raises this to $b$. Count isolated selected vertices separately. For dyadic sizes $1+|(Ah)_i|\asymp 2^{j_i}$, choose an independent basis of rows greedily in increasing $j_i$. Its coordinates lie on a half-integer lattice, so there are at most $C_d 2^{\sum_{\rm basis}j_i}$ choices. If $J=\max j_i$, the exponent after weighting is
+\[
+ \sum_{\rm basis}j_i-\tfrac12\sum_i j_i
+ =\tfrac J2-\sum_{a=0}^{J-1}
+  \left(\operatorname{rank} S_a-\tfrac12|S_a|\right),
+ \qquad S_a=\{i:j_i\le a\}.
+\]
+It is at most $\min j_i/2$. For fixed $J$ sum by $J-\min j_i$ using exponential decay against polynomial multiplicity, then sum over $J$. With a zero coordinate $\min j_i=0$, so counting the dyadic vectors suffices. This proves \eqref{mom}.
+
+By the second moment inequality and Markov's inequality, with probability at least $p_0>0$ there are simultaneously $Y\ge c\sqrt M$ and $D\le C\sqrt M(1+\log M)^m$. The graph joining tuples that share a coordinate has an independent set of size at least $Y^2/D$, by retaining vertices earliest among their neighbours in a random ordering. Hence for large $M$ there are at least $M^{1/3}$ disjoint active choices on this event.
+
+
+\paragraph{Step 2. Robustness with positive probability.}
+Fix $M$ sufficiently large, then $b>0$ with $2b\le\sqrt\lambda/2$. For every tuple of perturbations with supremum at most $b$ and Lipschitz constant at most $b\sqrt\lambda/8$, require a configuration with residuals at most $R\lambda^{j/2}$ in the central closed quarter of the windows. We claim that this simultaneous requirement has probability at least $p_0/2$ uniformly in the parent endpoint values for every integer $j\ge1$.
+
+At depth zero start with tolerance $R$ so large that the requirement at the centre holds with probability at least $p_0/2$. We keep this $R$ fixed. Given the exterior in Step 1, each disjoint active choice supplies independent bridges. Take a deterministic vector net of $[-b,b]^m$ of coordinate radius $b\sqrt\lambda/4$, of size at most $(C/\sqrt\lambda)^m$. For a fixed net vector subtract its coordinate constants and rescale a child. Its endpoint values have absolute value at most one. By induction the chance that no disjoint choice succeeds for this vector is at most $(1-p_0/2)^{\lfloor M^{1/3}\rfloor}$. A union bound over the net makes this failure probability at most $1/2$, conditional on having enough choices, by choosing $M$ large before $b$.
+
+There is a subtlety here. The perturbation values at the different child centres need not agree to net accuracy. This is why the Lipschitz allowance is smaller than the supremum allowance. Approximate the values at the \emph{parent} centres. Across the whole parent the resulting residual values are at most $b\sqrt\lambda/2$. In child units they have supremum at most $b$, and their Lipschitz constants shrink by $\sqrt\lambda$. Thus one net vector works at every possible child for each perturbation. With this allowance the stated induction gives probability at least $p_0/2$. The child solution maps to a parent solution because the vector of centres belongs to the image of $A$, the scale is common and $1/16+\lambda/8<1/8$. The requirements decrease with depth. Compactness of the parameter box gives exact zeros in the limit for every perturbation. The property is measurable by continuity, taking a countable dense family in the compact perturbation class.
+
+\paragraph{Step 3. From positive probability to almost sure robustness on a hit.}
+Fix disjoint rational open windows. Let $E$ say a configuration exists there for all sufficiently small perturbations, with a common compact subwindow in each coordinate. This event is measurable by countable exhaustion and the same compactness argument. We show that on a hit there are arbitrarily fine deterministic skeletons on which the conditional probability of $E$ is bounded below. Martingale convergence will then give $E$.
+
+In each window use a dyadic lattice of spacing $2^{-j}$ shifted by either zero or the fixed amount $1/3$, with window endpoints included. Each choice is nested in $j$. For every interior time one of the two lattices keeps the time at distance at least $2^{-j}/7$ from the cell endpoints at that level, for all sufficiently fine levels (the choice may switch). Take all $2^m$ choices of shifts. Reveal all lattice values in the windows and the paths outside the windows.
+
+We need a uniform bound for the values bracketing possible zeros. Almost surely for every tuple of interior times there are infinitely many common levels at which, for both shifts in each window, all bracketing increments from those times have absolute value at most $D_0 2^{-j/2}$ for some fixed sufficiently large $D_0$. To see this take a large integer $n$, levels $n/4\le j\le n/2$ and round each time to a nearest $2^{-n}$ lattice site. Include the endpoints of the cells bracketing the rounded site and their immediate neighbours for both shifts. For a fixed rounded tuple the increments from its sites, divided by $2^{-j/2}$, are a Gaussian vector of dimension $O_m(n)$ with covariance operator norm bounded by a constant depending only on $m$. Indeed absolute covariances are at most $C2^{-|i-j|/2}$ by overlapping lengths, with bounded multiplicity per level. The probability that the sum of squares exceeds $D_0^2 n/32$ is at most $\exp(C_m n-c_m D_0^2 n)$ by the Gaussian exponential moment. Sum over at most $C_m2^{mn}$ tuples and apply Borel--Cantelli. Thus some level has all these increments bounded by $D_0/2$ in normalized units. The replacement error tends uniformly to zero by the Brownian modulus of continuity. One may extend the path outside the unit interval for this bound. For each interior tuple all relevant cells eventually lie within the windows.
+
+At a zero tuple take such levels and choose the shifts giving the interior margins. Some fixed shift vector works infinitely often. In the corresponding skeleton there is a tuple of cells with endpoints bounded by $D_0$ in scaled units, containing a configuration with margins at least $1/8$. One may choose a tuple and interior configuration measurably from this information alone by rational approximation with margins $1/9$. Inside those cells use smaller windows of a fixed fraction of their length centred at that configuration. The conditional probability that all new endpoint values are within one new standard unit of zero is bounded below uniformly by the bridge density on a compact range. Given those values Step 2 has uniformly positive probability. Hence $\PP(E\mid\text{skeleton})$ is bounded below along the subsequence. For each of the finitely many shift vectors these conditional probabilities converge to $1_E$, proving the assertion. The same interior construction at a prescribed configuration proves the positive probability statement.
+\end{proof}
+
+\section{Continuity of the local thinning problem}
+
+Let $Z(X)$ denote the zero set on $[0,1]$. For $N\ge1$ define
+\[
+ V_N^j(X)=N^{-1/2}M_1^j(N Z(X)),
+\]
+where the set is dilated in time. For fixed $N$ in a compact range the values are bounded by a constant from the one-bin choice.
+
+\begin{lem}\label{cont}
+At almost every path $X$ from any fixed starting value, $V_N^r$ is lower semicontinuous under arbitrary uniform path perturbations, and continuous under perturbations tending to zero in Lipschitz norm. Both statements allow $N$ to vary convergently.
+\end{lem}
+\begin{proof}
+At a fixed level every zero has both signs arbitrarily nearby, almost surely. Use that rational subinterval extrema have no atom there, and immediate oscillation if started at zero. The final time is almost surely not a zero. Thus nonempty zero sets converge in Hausdorff distance under uniform perturbations, and empty ones remain empty. For the lower bound take near-minimizers. Their run count is bounded. Pass to limits of all run endpoints. A surviving positive-length run cannot have unbounded counts since then the limiting path would vanish on an interval. Pass to fixed counts for every surviving run, deleting collapsed runs. The gap term converges and the price cannot rise in the limit.
+
+For the upper bound fix a finite competitor on the limiting set. By Lemma~\ref{crit} its runs have at most two bins, and no two-bin run can contain either extreme zero. Group consecutive two-bin runs into maximal chains. Around all their knots take disjoint rational open windows as small as desired. By Lemma~\ref{robust} all chains can be realized simultaneously on the perturbed path, since they share no knots across chains. Move the two extreme points to the new extreme zeros and all other unused knots to nearby zeros. No required equality is lost. Arbitrarily close approximation of the cost follows. This works simultaneously for all finite competitors by countability of the windows and chain lengths.
+\end{proof}
+
+
+\section{The two thinning constants}
+
+For Brownian motion $X$ from $x$ on $[0,1]$ write $m_N^j(x)=\E_x V_N^j(X)$. Set
+\begin{equation}
+ \gamma_j=\lim_{N\to\infty}\int_\R m_N^j(x)\,dx
+ =\lim_{N\to\infty}\frac1N\int_\R
+    \E_y M_1^j(Z(W;[0,N]))\,dy . \label{gamma}
+\end{equation}
+The second expression uses Brownian motion started at $y$ and follows by scaling. To see existence, use Lebesgue initial measure, invariant under the Brownian transition. Cutting into blocks of length $D\ge1$ costs at most $8$ per visited block by \eqref{cut}. The integrated probability of a visit is $O(\sqrt D)$ by reflection. Thus with $a_N^j=\int m_N^j$, tiling by length $D$ and a remainder gives $\limsup_{N\to\infty}|a_N^j-a_D^j|\le C_1/\sqrt D$. The remainder is bounded for fixed $D$ by the one-bin choice. This proves existence and finiteness.
+
+For the transfer we also need the following estimate, with $h(x)=\E|x+G|-|x|$ for standard normal $G$:
+\begin{equation}
+ |m_N^j(x)-\gamma_j h(x)|\le\epsilon_N e^{-|x|},
+ \qquad \epsilon_N\to0.\label{mean}
+\end{equation}
+Here is the argument of \cite[Lemmas 6--7]{lc} with the cut bound above. The unit-cell construction and the probability of a zero on $[i,i+1]$ starting from $x\sqrt N$ give $m_N^j(x)\le C e^{-c x^2}$ by summing $C(i+1)^{-1/2}\exp[-cNx^2/(i+1)]$. Write $N=RD$, $R=\lfloor\sqrt N\rfloor$, $y=x\sqrt R$. The mean number of visited blocks is $O(\sqrt R)$. The Markov property gives
+\[
+ m_N^j(x)=R^{-1/2}\sum_{i=0}^{R-1}\E m_D^j(y+\sqrt i G)+O(D^{-1/2}).
+\]
+Replacing $m_D^j$ by $a_D^j h$ in the sum costs $O((1+\log R)/\sqrt R)$ after normalization. Indeed $\int h=1$, the difference has bounded first absolute moment, and the derivative of the variance-$i$ Gaussian density is $O(1/i)$ in supremum norm. The normalized sum of the $h$ terms is $h(x)$ by telescoping. This gives uniform convergence, then \eqref{mean} by the Gaussian envelope.
+
+\begin{lem}\label{strict}
+$\gamma_b/2<\gamma_r<\gamma_b$.
+\end{lem}
+\begin{proof}
+Almost surely $b(\pi)/2\le r(\pi)\le b(\pi)$ on every finite subset of the zero set by Lemma~\ref{crit}. The nonnegative cubic excess gives the weak inequalities. We show strictness using two different events on disjoint test blocks of fixed length, in each case comparing the global objectives on the entire zero set. All costs in this proof have price one.
+
+\paragraph{A saving.}
+Take a block of length $24$ with five narrow closed windows of radius $\epsilon$ about $4,8,12,16,20$. Require a zero in each, no others in the block outside the windows, and an equally spaced triple of zeros in the central three windows. This has positive measure under Lebesgue initial measure. For detail, use endpoint values in a fixed positive interval in units of $\sqrt\epsilon$ at all windows. On the complementary intervals require positive bridges, which has positive conditional probability. In the two outside windows require a crossing and return. In the middle three use the positive-probability construction of Lemma~\ref{robust} inside the windows (condition on smaller bridge endpoints near zero). All these requirements have positive conditional probability on a set of boundary values of positive measure.
+
+A bin-optimal list must visit every window. If a window is skipped, inserting a zero there reduces the cube cost by $ab(a+b)/4$ for adjacent new lengths $a,b\ge 4-2\epsilon$, exceeding the added price. The original list has endpoints at the extreme zeros, so this applies also at the outside windows when skipped. Keep the last knot of the left guard and the first knot of the right guard. Replace everything between by the triple. The four new lengths are at most $4+2\epsilon$. The old list has at least four intervening lengths at least $4-2\epsilon$. Thus the cube increase is at most $4((4+2\epsilon)^3-(4-2\epsilon)^3)/12<1/2$ for $\epsilon$ sufficiently small. At least one bin charge is saved by the equal pair when counting runs. All such modifications on disjoint test blocks can be made at once, since the run count is at most the sum of the counts on separated pieces. A finite bin optimizer exists by compactness at bounded count. Thus $M_1^b-M_1^r$ is at least half the number of these events.
+
+\paragraph{A forced singleton.}
+In blocks of length $28$ use windows about $4,8,14,18,24$, with the same zero and exclusion conditions but no required triple. Again the event has positive measure. Every sufficiently near-optimal run list visits each window, since a single insertion costs at most three run charges. The bin from the last knot in the second window to the first knot in the third has length near six. Its neighbours are either very short within windows or near four. It is a singleton run. Thus $r(\pi)-b(\pi)/2$ is at least half the number of these disjoint events. Adding half the nonnegative cube excess proves the same bound for $M_1^r-M_1^b/2$ by approximation.
+
+In both comparisons integrate over starting values, using invariance to obtain a fixed positive contribution per block. Divide by $N$ and pass to the limit in \eqref{gamma}.
+\end{proof}
+
+\section{Uniform transfer to selected curves}\label{uniform}
+
+This is the step where ordinary Hausdorff approximation would be insufficient. We spell out the inputs from \cite{lc} and how the two directions differ. Let $L$ be an integer, $\sigma=s^{1/3}$, and choose the least power of four $\tau$ at least $N_0\sigma$, so $N=\tau/\sigma\in[N_0,4N_0)$. Write
+\[
+ Z_u=\{W=u\}\cup\{0,L\},\quad
+ T_\tau(u)=\sum_J\sqrt\tau\,h((W(t_J)-u(t_J))/\sqrt\tau)
+\]
+on consecutive blocks of length $\tau$ with left ends $t_J$. Let $e(u)=\int_0^L|u'|^2$ for absolutely continuous curves. In this section an error $o_*(L)$ means that its expected absolute value divided by $L$ vanishes in successive upper limits $L\to\infty$, $s\downarrow0$, $N_0\to\infty$.
+
+\begin{lem}\label{transfer}
+For fixed $\Lambda$ and $e(u)\le\Lambda L$, uniformly with a common error,
+\[
+ s^{-5/6}M_s^r(Z_u)\ \ge\ \gamma_r T_\tau(u)-o_*(L).
+\]
+The reverse bound holds uniformly if also
+\begin{equation}
+ \sum_{i=0}^{L-1}\operatorname{Lip}(u|_{[i,i+1]})^2\le\Lambda L .\label{lip}
+\end{equation}
+For $M_s^b$ both bounds hold with $\gamma_b$ and the energy condition alone.
+\end{lem}
+\begin{proof}
+The bin assertion is \cite[Lemma 8]{lc}. By \eqref{cut} and the uniform visited-block estimate of \cite[Lemma 5]{lc}, the total cut error after normalization has expected size at most $C_\Lambda L/\sqrt N$, since $s^{1/6}=\sqrt{\tau/N}$. Adding the two endpoints affects at most two local values of bounded size for fixed $N_0$. The local normalized functional on a block is precisely $\sqrt\tau\,V_N^r$ applied to the rescaled increment path with its initial offset and the rescaled curve subtracted.
+
+\paragraph{Local envelopes.}
+Fix $N_0$ and a small $\delta>0$. In unit coordinates consider the infimum of $V_N^r(X-u)$ over continuous perturbations of supremum at most $2\delta$, and the supremum over perturbations of supremum at most $2\delta$ and Lipschitz constant at most $\delta$. Denote these respectively by $V^-,V^+$. Their means from $x$ differ from $m_N^r(x)$ by at most
+\[
+ \epsilon(\delta,N_0)e^{-|x|},\qquad
+ \lim_{\delta\downarrow0}\epsilon(\delta,N_0)=0,
+\]
+uniformly over $N\in[N_0,4N_0]$. Indeed all are bounded by $C_{N_0}$ and vanish unless the path enters $[-2\delta,2\delta]$. This gives a Gaussian tail in $x$. On compact parameter ranges use subsequences $x_i\to x$, $N_i\to N$ and couple with the same Brownian increments. Lemma~\ref{cont} applies since the starting shift is constant. This proves the claim by bounded convergence. The envelopes are universally measurable by projection of Borel sets, and one can use completed probabilities or outer bounds. The martingale estimates below use only countably many deterministic levels per scale.
+
+\paragraph{The quoted one-scale estimates.}
+On the unit interval over $e(u)\le1$, \cite[Lemmas 2--3]{lc} give the following. Bisect to leaves $I$ with $|I|\int_I|u'|^2\le\delta^2\tau$, stopping in any case at length $\tau$. There are at most $\delta^{-2}$ bad leaves where this inequality fails. On good leaves round the starting value to a multiple $y$ of $\delta\sqrt\tau$, so $\sup_I|u-y|\le2\delta\sqrt\tau$. For a block functional at level $y$, centred given the past, bounded by $C\sqrt\tau\exp(-\inf_J|W-y|/\sqrt\tau)$ and of conditional second moment at most $C^2\tau e^{-|x|}$, $x=(W(t_J)-y)/\sqrt\tau$, the sum over blocks on good leaves tends to zero uniformly in $L^4$ at fixed $\delta,C$ as $\tau\downarrow0$. The bound follows from their polynomial failure probabilities of arbitrary order and the deterministic $O(C/\sqrt\tau)$ bound. Also $\sup_{e(u)\le1}T_\tau(u)$ has bounded fourth moment uniformly, and
+\[
+ \sum_J\sqrt\tau e^{-|W(t_J)-u(t_J)|/\sqrt\tau}
+ \le C_1 \sup_{e(v)\le1}T_\tau(v)
+\]
+by the shift estimate (3.2) there. Constant shifts are allowed. These inputs hold also for the completed envelopes above, using measurable versions at the countable trial levels.
+
+Apply these estimates to $\sqrt\tau V^\pm$ for the path $(W(t_J+\tau\,\cdot)-y)/\sqrt\tau$, subtracting its conditional mean. The bounds follow from the entrance event and Gaussian tails. Replace the means by $\sqrt\tau\,m_N^r(x)$, then by $\sqrt\tau\,\gamma_r h(x)$ using \eqref{mean}. Moving $y$ back to the initial value of $u$ in $h$ costs $O(\delta)$ times the shift bound by $|h'(x)|\le C e^{-|x|}$ off zero. Bad leaves contribute $O_{N_0}(\delta^{-2}\sqrt\tau)$. This gives the desired lower bound on the unit interval, with fourth norm of the positive error bounded in the limit by
+\[
+ C_2\left(\epsilon(\delta,N_0)+\sup_{N\ge N_0}\epsilon_N+\delta\right).
+\]
+For the upper bound, first replace the actual local value by zero on any block where the Lipschitz constant of the rescaled curve exceeds $\delta$. The same bound now holds for the positive error in the other direction. That truncation is preserved by Brownian rescaling.
+
+
+\paragraph{Long intervals.}
+Use \cite[Lemma 4]{lc} on the signed sum of local differences in each direction, taking only the positive part of the sum in the unit supremum. This one-sided form follows from exactly the same subdivision: on each leaf of energy at most one bound the signed sum by its positive part, and on the terminal high-energy leaves bound it by the absolute bound per block. The resulting fourth-norm bounds at rescaled levels enter with summable weights $C_\Lambda 2^{-i/2}$ at unit block lengths $4^i\tau$. The unit bounds are uniformly finite at fixed $N_0,\delta$ (use the visited-block estimate for the actual values and the bound on $T$). Hence first take $\tau\downarrow0$, then $\delta\downarrow0$ and $N_0\to\infty$. For the upper bound undo the truncation. By \eqref{lip} at most $\Lambda L\tau/\delta^2$ unit intervals can contain a rejected block. Their entire contribution is at most $C_{N_0}\Lambda L\sqrt\tau/\delta^2$. This proves the lemma.
+\end{proof}
+
+\section{Comparing prices on the same curve}
+
+For any finite list $\pi$ let $u$ interpolate the Brownian values on its knots linearly. Write $D_*$ for the unpriced infimum and $D_j(s)$ for the priced infimum on $[0,L]$. The two deterministic bounds of \cite[Lemma 1]{lc} hold for both charges:
+\begin{align}
+ D_j(s)&\le D(\pi)+M_s^j(Z_u),\label{upper}\\
+ D(\pi)+s j(\pi)&\ge D_*+M_s^j(Z_u).\label{lower}
+\end{align}
+For \eqref{upper}, any thinning has noise at most $\int|u'|^2$ and the gap cubes are bounded by the original cubes. For \eqref{lower}, refine $\pi$ to finite increasingly dense subsets of $Z_u$ without changing its noise. The cube cost tends to the gap sum. Only the unpriced infimum is used for that refinement.
+
+For bin-priced near-minimizers we may impose the local merge condition by merging neighbours whenever this decreases the priced cost. For adjacent lengths $a,b$ and slopes $p,q$ this gives
+\[
+ \frac{ab}{a+b}(p-q)^2+s\le ab(a+b)/4 .
+\]
+Thus the total variation of the slope inside a unit interval is bounded by the sum of lengths of bins meeting its interior, at most one plus the two end-bin lengths. A slope somewhere has magnitude at most the local root mean square. Squaring and summing gives
+\[
+ \sum_i\operatorname{Lip}(u|_{[i,i+1]})^2
+ \le C_3\big(L+\int |u'|^2+\sum_{I\in\pi}|I|^3\big)
+\]
+since lengths below one at the ends cost a constant per unit and each longer bin meets at most $|I|+2$ units. This is why we use bin optimizers for the upper comparison.
+
+For either price at most one, take measurable competitors within one of the infimum. Their costs are bounded by the unit-grid cost plus $L+1$. With probability tending to one as integer $L\to\infty$ this is at most $4L$ by the law of large numbers. Hence the energy condition, and for the merge-stable bin competitor also \eqref{lip}, hold with fixed $\Lambda$. Exceptional events can be discarded at fixed prices in all normalized thinning and $T$ estimates by $M_s^j\le3s(L/\sigma+1)$ and $T_\tau\le L/\sqrt\tau$.
+
+Put $a_j(s)=(F_j(s)-C)/s^{5/6}$. For any two small prices $s,s'$ the normalized $T$ terms from Lemma~\ref{transfer} evaluated on the same curve agree to vanishing mean error per length by \cite[Lemma 5]{lc}, which bounds it by $C_\Lambda\max(\tau,\tau')^{1/20}$. Use the same $N_0$ for both prices. In the following comparisons take $L\to\infty$ first, then $s\to0$ with $s'$ a fixed positive multiple of $s$, then $N_0\to\infty$.
+
+\paragraph{Upper comparison.}
+Use a merge-stable bin competitor at $s'=\alpha s$ with $0<\alpha<1$. By \eqref{upper} for runs and \eqref{lower} for bins,
+\[
+ D_r(s)-D_*\le D_b(s')-D_*+1+M_s^r(Z_u),
+ \qquad M_{s'}^b(Z_u)\le D_b(s')-D_*+1 .
+\]
+Apply the upper run transfer and the lower bin transfer to this same $u$. After normalization,
+\[
+ \limsup_{s\downarrow0}a_r(s)\le
+ (\alpha^{5/6}+\gamma_r/\gamma_b)c_P.
+\]
+
+\paragraph{Lower comparison.}
+Use a run competitor at $s$ and set $s'=s/\alpha$. By \eqref{upper} for bins and \eqref{lower} for runs,
+\[
+ D_b(s')-D_*\le D_r(s)-D_*+1+M_{s'}^b(Z_u),
+ \qquad M_s^r(Z_u)\le D_r(s)-D_*+1 .
+\]
+Here only the energy condition is available. It suffices for the upper bin transfer and the lower run transfer. Hence
+\[
+ c_P\le(\alpha^{5/6}+\gamma_b/\gamma_r)\liminf_{s\downarrow0}a_r(s).
+\]
+For example the last step can be taken along any sequence realizing the lower limit, since $a_r(s)\le a_b(s)$. Letting $\alpha\downarrow0$ in both comparisons and applying Lemma~\ref{strict} proves Theorem~\ref{result}.
+
+\paragraph{The comparison in Lean.}
+For a fixed positive integer $q$, compare the two charges on the same physical blocks of length $\tau$. Use local horizons $N=n^2$ and $qN$, so the two prices are $\sigma^3$ and $(\sigma/q)^3$, with $\sigma=\tau/N$. The starting statistic is then identical on the two sides and cancels exactly. For either ordering $(j,k)$ of the charges and every $\epsilon>0$, \texttt{price\_step} gives, for all sufficiently small $\sigma>0$,
+\[
+ a_j(\sigma^3)\le
+ \left(\frac{\gamma_j}{\gamma_k}+q^{-5/2}\right)
+ a_k\big((\sigma/q)^3\big)+\epsilon .
+\]
+The formal proof selects $n$ large enough for the prescribed $q$ and $\epsilon$. The two bounds and the bin law determine the full limit as $q$ goes to infinity and $\epsilon$ goes to zero. This argument only needs the estimate \eqref{mean} along the indicated horizons.
+
+\section{Consequences for the histogram}\label{conseq}
+
+Use the notation of \cite{placement}. For a fixed nonconstant density $f\in H^1[0,1]$ put $w=(f|f'|)^{2/3}$, $J=\int w$, $q=w f^{-5/6}$ on $\{f>0\}$ and zero elsewhere, $Q=\int q$. Assume $Q<\infty$. For the limiting run budget curve $G_f(\rho)=\sup_{t\ge0}\{\int wU(t/f)-t\rho\}$ the result gives
+\[
+ \boxed{\displaystyle G_f(\rho)-CJ\sim
+ \frac{5^5}{6^6}c_U^6 Q^6\rho^{-5},\qquad
+ \frac{m_\rho}{\rho}\longrightarrow\frac{q}{Q}\ \text{in }L^1.}
+\]
+Indeed dominated convergence applies with majorant a constant times $q$ since $U(s)-C\le C_4s^{5/6}$. Concavity and secants give $U'(s)\sim(5/6)c_U s^{-1/6}$ for either derivative. Thus the maximizing price satisfies $t_\rho\sim(5c_U Q/(6\rho))^6$ and the start intensity $m_\rho=(w/f)U'(t_\rho/f)$ has the claimed normalized limit by the same domination. The corresponding bin excess has $c_P$ instead. Their limiting ratio is $(\gamma_r/\gamma_b)^6\in(1/64,1)$. This concerns excess above $CJ$, not the ratio of total risks. The interpretation for samples uses the separate run-budget and placement arguments, taking $n$ to infinity first.
+
+\section*{Checks and scope}
+
+The accompanying script \texttt{check\_constant.py} in \texttt{oracle/sim/pseudo\_regular} checks 43,681 nonempty subsets of the chain rows for $2\le d\le8$ using modular rank lower bounds. It enumerates 1,210 finite sets without a four-term progression, comparing every thinning by exact integer costs and checking the two-block estimate at all internal cuts between consecutive points. It also checks the two strict-comparison configurations with rational guard perturbations.
+
+These finite checks do not test the stochastic limiting argument. In particular, a floating-point simulation that moves each zero to a generic nearby point will usually eliminate the very equalities responsible for the strict comparison. Conversely a fixed lattice can introduce artificial progressions. Neither experiment directly estimates the ratio in Theorem~\ref{result}. Independent scrutiny should focus on the simultaneous perturbations in Lemma~\ref{robust} and the different regularity requirements for the two inequalities in Lemma~\ref{transfer}.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{price} \emph{Theorem P in Lean}. \texttt{oracle/notes/price-law-lean.md}. The formal bin law supplies existence and positivity of $c_P$.
+\bibitem{lc} \emph{The constants for small prices and for fine meshes}. \texttt{oracle/notes/limit-constants.md}, Sections 2--4 and 6.1. The proof uses the paper versions of the uniform estimates.
+\bibitem{placement} \emph{Where should a histogram change its width?} Companion draft, \texttt{oracle/note/pseudo-placement.tex}.
+\end{thebibliography}
+\end{document}

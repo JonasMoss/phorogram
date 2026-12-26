@@ -5,7 +5,7 @@ Four projects on density estimation share a [reference library](literature/READM
 | Project | Question | Start here |
 | --- | --- | --- |
 | [Splines](splines/README.md) | How does the choice of approximation family determine the number and density of knots? | [Knot allocation manuscript](splines/paper/main.pdf) |
-| [Oracle](oracle/README.md) | How do histogram risk and bin counts change when the partition can depend on the sample? | [Before and after sampling](oracle/note/histograms.pdf) · [Bin counts](oracle/note/count-growth.pdf) |
+| [Oracle](oracle/README.md) | How do histogram risk and bin counts change when the partition can depend on the sample? | [Before and after sampling](oracle/note/histograms.pdf) · [Bin counts](oracle/note/count-growth.pdf) · [Pseudo-regular histograms](oracle/note/pseudo-regular.pdf) |
 | [Forest](forest/README.md) | What is gained by averaging many histograms from split trees, and when is the gain lost? | [Averages of split trees](forest/notes/forests.md) |
 | [Cantor](cantor/README.md) | How well can translated Cantor staircases approximate a smooth density? | [Research notebook](cantor/notes/cantor-histograms.md) |
 
