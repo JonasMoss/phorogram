@@ -28,7 +28,8 @@ n\int\phi_\alpha(\widehat f_D)
 $$
 The theorem assumes such a selection (`FittedRows`). The probability
 statements use outer probabilities, so the proof does not require
-a measurable selection theorem.
+a measurable selection theorem. The [estimator construction](PENALISED-OPTIMAL-LEAN.md)
+provides a sample-only choice satisfying this assumption.
 
 Under the model inputs below, `Model.transition` gives the following
 limits in probability. Long means width strictly greater than

@@ -28,6 +28,8 @@ public import Penalised.FastKL
 public import Penalised.FastSmoothKL
 public import Penalised.FastPowerMean
 public import Penalised.FastLayout
+public import Penalised.FastEstimator
+public import Penalised.FastOptimal
 public import Penalised.Loss
 public import Penalised.CommonCut
 public import Penalised.PeakGrid
