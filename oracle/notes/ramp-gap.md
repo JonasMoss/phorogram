@@ -1,6 +1,6 @@
 # Quantitative uniqueness and exact counts for random ramp samples
 
-Draft proof. Use the closed count convention and $f(x)=2x$ on $[0,1]$. See [ramp-runs](ramp-runs.md) for the candidate theorem and [ramp-decisions](ramp-decisions.md) for worst-case bit bounds. The argument below gives an average-case result. It does not settle worst-case P.
+**Partly formalized draft.** Use the closed count convention and $f(x)=2x$ on $[0,1]$. See [ramp-runs](ramp-runs.md) for the candidate theorem and [ramp-decisions](ramp-decisions.md) for worst-case bit bounds. The proposed average-case result still needs a deterministic separation proof in Lean. Worst-case P remains open.
 
 For a distinct interior sample let $V$ be minimum integrated squared error. For each ordered composition of $n$, minimize over its placements, allowing the leading empty interval. The minimizer exists and is unique by strict convexity in the occupied widths, with right endpoint 1. Let $G$ be the second smallest of these finitely many minima minus the smallest, counting ties, with $G=+\infty$ for $n=1$. Comparing compositions avoids the zero gap caused by moving a free knot infinitesimally.
 
@@ -9,6 +9,15 @@ $$a=(10^4 n^9)^{-1},\qquad C=4096 n^5,\qquad L=256 n^3.$$
 For $0<e\le a^2/(128C)$,
 $$\Pr(G\le e)\le 16Mn\left(2n+\frac{8(C+nL)}{a}\right)\frac{e}{a}.$$
 In particular for the ramp the right side is $O(n^{24}e)$. The exponent is deliberately loose. The proof takes a union over observations, with no factor for the number of compositions.
+
+## Proof status
+
+The main open step is [`Separation X e a`](../lean/LinearZero/RampGapDecision.lean). Starting from any two feasible placements within $e$ of the best loss with distinct positive count increments, find two placements within $2e$ of the best loss, stationary off the observations, with a slope difference at least $a$ at some observation. They may be recombinations. Formalizing the remaining argument requires passing to minimizing placements of the specified compositions, controlling the levels across runs and excluding the first unequal bin by a quantitative improvement. Section 1 gives the proposed proof.
+
+* [The transport estimates](../lean/LinearZero/RampGapMove.lean) and [the quadratic bound](../lean/LinearZero/RampGapCurvature.lean) are proved for the project partitions. They extend the order-preserving movement of the observations to the knots. The reduced loss drops the constant $4/3$, which cancels from differences.
+* [The fixed-sample results](../lean/LinearZero/RampGapTest.lean) prove stationarity for fixed counts, the sign rule, common marked knots, splicing and detection of separated slopes. [The start lemma](../lean/LinearZero/RampGapStart.lean) rules out an all-occupied composition minimum with only small slopes.
+* [The probability theorem](../lean/LinearZero/RampGapLaw.lean) applies to the actual optimal value for iid observations with bounded density. [The product lemma](../lean/LinearZero/RampGapMeasure.lean) also permits nonidentical independent marginals under explicit regularity and domination assumptions. [The adaptive theorem](../lean/LinearZero/RampGapProbe.lean) proves the rejection bound $2nM2^{-j}$, almost sure eventual acceptance and an expected cost bound given polynomial per-round costs. These results hold independently of separation.
+* [`gap_probability` and `exact_of_pass`](../lean/LinearZero/RampGapDecision.lean) assume separation. The latter gives the entire true optimal composition and both extreme counts from a passing round. The separate discrete case in Section 5 is on paper.
 
 ## 1. A quantitative alternative at a fixed sample
 
@@ -26,9 +35,9 @@ Suppose all such differences are smaller. Mark every observation where either or
 
 Between marks each original number changes by at most $2na$ in total. Thus anywhere in a segment between consecutive marks, or in either outer segment, the two numbers differ by at most $5na$, using the adjacent mark on either side. A mark at count zero has no occupied segment before it.
 
-If there are no marks, neither original can start at 0. Otherwise its first number is nonnegative and all numbers are at least $-2na$. With $p=R-S$ and $b=2(S+R)\ge 2/n$, its total width is at most
-$$\sum p/\sqrt b+ n^{5/2} a <1.$$
-Indeed on $[1/n,\infty)$ the derivative of $t^{-1/2}$ has modulus at most $n^{3/2}/2$. The midpoint sum underestimates $\int_0^1(4s)^{-1/2}ds=1$ by at least $(1-1/\sqrt2)/\sqrt n$ from the first interval alone. This contradicts width 1. Hence the initial numbers have modulus below $2a$ or are zero. In all cases, allow $8na$ for the difference of numbers in corresponding segments.
+If there are no marks, neither original can start at 0. Otherwise the occupied widths sum to one. The increments $y-x$ for $x=\sqrt S$, $y=\sqrt R$ also sum to one. At least one bin has width $w\ge y-x$. Since $p=R-S\ge1/n$, we have $y-x=p/(x+y)\ge1/(2n)$. For that bin,
+$$h=p/w\le x+y,\qquad \lambda=h^2-2(S+R)\le -(y-x)^2\le -1/(4n^2).$$
+But the first level is nonnegative by optimality under insertion of a leading empty interval. All jumps have magnitude below $2a$, so no level can fall below $-2na>-1/(4n^2)$. This contradiction is [proved in Lean](../lean/LinearZero/RampGapStart.lean). Thus the initial levels in the unmarked case have modulus below $2a$. In all cases, allow $8na$ for the difference of levels in corresponding segments.
 
 Read both compositions backwards through their common suffix of identical contents. The right endpoints of the first unequal bins have distance at most $4n^4a$. Indeed each matching width $p/h$ differs by at most $p(n^3/2)8na$, since $h\ge1/n$ and the squared heights differ by at most $8na$. A mark cannot lie strictly inside either of the two unequal bins in cumulative count.
 

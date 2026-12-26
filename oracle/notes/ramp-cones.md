@@ -10,7 +10,7 @@ Here $m^-$ and $m^+$ count occupied bins. An observation on a cut may be assigne
 
 **What remains open.** Worst-case membership in P remains open. A feasible system can lie on the boundary of a cone. A solver that permits an arbitrarily small violation cannot decide exact feasibility in general. Even the comparison $\sum_i\sqrt{a_i}\ge b$ for positive rational $a_i$ can be encoded by $t_i\ge0$, $t_i^2\le a_i$ and $\sum_i t_i\ge b$. That observation does not give a hardness reduction to the ramp problem.
 
-The finite table theorem, price theorem, local conic calculations, graph arguments and a rational tie have Lean proofs. The construction of the particular graph and its local coordinate maps from rational data is given on paper below and implemented in [ramp_cones.py](../sim/ramp_cones.py). The Lean graph theorem takes those local properties as hypotheses. The bit-size analysis is on paper.
+[The Lean reduction](../lean/LinearZero/RampReduction.lean) constructs the graph and proves all six count equivalences for every nonempty distinct interior sample. [Executable rational code](../lean/LinearZero/RampBoxEdges.lean) generates the graph data used in those equivalences. The bit-size analysis is on paper. The separate [Python generator](../sim/ramp_cones.py) writes an SMT instance.
 
 ## 1. Why a finite table works
 
@@ -32,7 +32,7 @@ records. Each consists of the right knot and a list of cumulative counts read ba
 
 ## 2. From records to a graph
 
-Here are the local obligations in [Graph.Layout](../lean/LinearZero/RampAssembly.lean). Use a source marked $(0,0)$ and nodes marked $(x_b,j)$ for $1\le j\le n$ and $b\in\{j,j+1\}$. The sink is $(1,n)$. The rank is $j$. Map every count-zero knot to the source. For positive counts map a marked knot to its node and other knots arbitrarily to the source. The latter choice is never used at a positive boundary of an admissible record.
+The compact construction below satisfies the local obligations in [Graph.Layout](../lean/LinearZero/RampAssembly.lean). Use a source marked $(0,0)$ and nodes marked $(x_b,j)$ for $1\le j\le n$ and $b\in\{j,j+1\}$. The sink is $(1,n)$. The rank is $j$. Map every count-zero knot to the source. For positive counts map a marked knot to its node and other knots arbitrarily to the source. The latter choice is never used at a positive boundary of an admissible record.
 
 Discard records without strictly increasing cumulative counts in forward order. For a record ending at $(x_b,j)$ with left count $i>0$, try the two left nodes $(x_i,i)$ and $(x_{i+1},i)$. If $i=0$ the edge starts at the source and the first occupied left endpoint can move over $[0,x_1]$. Every interior cumulative count $c$ gets an independent interval $[x_c,x_{c+1}]$. Delete edges with coincident fixed endpoints. Add one direct single-bin edge from the source to each other node to guarantee reachability. Such edges are feasible, so they cannot improve on the true global optimum.
 
@@ -43,6 +43,14 @@ Discard records without strictly increasing cumulative counts in forward order. 
 The local packing condition uses the fact that a positive left boundary is another table endpoint. This is necessary because a single record in isolation need not constrain its left knot. The formal interface specifies this condition explicitly. The graph models in Lean have uniform index types. Pad shorter edges with unused coordinates and dummy terms $1^2/1-1=0$, leaving the edge count unchanged.
 
 For the bit bound, put $S=8192n^3$, $v=32n^2 A$. For $v>0$ the rounded width in tick units is $\lfloor\sqrt{32(j-i)^2 S^2/v}\rfloor$, computable by integer division and integer square root. Compare $Y$ with the interval endpoints by rational arithmetic. Each visited count decreases and each failed trial index is passed at most once per scan. There are $O(n^4)$ records and at most $n$ bins per record. The total number of terms and constraints is $O(n^5)$ in a sparse representation. The coefficients use polynomially many bits, since all input coordinates are rational and $R$ is an input coordinate minus a multiple of $1/S$.
+
+### The verified construction
+
+[The Lean graph](../lean/LinearZero/RampNetwork.lean) uses a slightly larger set of keys for a simpler proof. For each record, keep its right mark and forward interior counts, and try every vertex at a smaller count as the left mark. This can include starts at counts different from the original record. Every additional feasible run decodes to a legal placement, and the original starts remain available. With at most $2n+2$ vertices, Lean bounds the number of keys, including direct edges, by
+$$(2n+2)(2n+1)(864n^2+1)(n+1)+(2n+2).$$
+This is $O(n^5)$ edges for the verified variant. With two index sets of size $n+1$, even the dense coefficient arrays take only $O(n^7)$ entries in total. The tighter bounds above apply to the compact construction.
+
+[The rational decoder](../lean/LinearZero/RampBoxQ.lean) computes the table using integer square roots. [The interval calculation](../lean/LinearZero/RampBoxRat.lean) reduces the endpoints to extrema over at most $n+4$ candidates. [The midpoint test](../lean/LinearZero/RampBoxMid.lean) decides whether a key admits a legal placement. [The coordinate maps](../lean/LinearZero/RampBox.lean) preserve loss exactly, in both directions. Finally [the executable generator](../lean/LinearZero/RampBoxEdges.lean) gives a bijection of edge keys preserving both marks, the occupied count and every coefficient of the real model.
 
 ## 3. Two ways to bound the same value
 
@@ -83,6 +91,8 @@ For equality, comparison with the two optimal routes forces $p m^+\le d\le p m^-
 
 [RampCertificates](../lean/LinearZero/RampCertificates.lean) proves the count tests for a representing graph. Its outer bound theorem uses both prices together for the interval $[l,h]$. For one-sided tests use the corresponding direction alone, since every count is between zero and $n$. [RampAssembly](../lean/LinearZero/RampAssembly.lean) derives representation from the local obligations in Section 2. The SMT generator uses actual rather than normalized coordinates, skips dummy terms, and emits just the required price direction for a one-sided test.
 
+[RampFeasibility](../lean/LinearZero/RampFeasibility.lean) eliminates strict positivity using $p,t\ge0$ and $pt\ge1$, and proves the strict loss complement. It also gives an independent way to certify a computed histogram. For a feasible partition $Q$ of reduced loss $u$, the lower system $D(0,u-\epsilon)$ is feasible exactly when $Q$ has excess loss at most $\epsilon$.
+
 ## 5. Checks and limitations
 
 From the repository root run
@@ -90,8 +100,9 @@ From the repository root run
 ```sh
 lake build LinearZero
 lake env lean oracle/lean/LinearZeroCheck.lean
+lake env lean oracle/lean/LinearZeroRun.lean
 cd oracle/sim
-python -m unittest test_ramp_cones test_ramp_gap test_ramp_cert -v
+python -m unittest test_ramp_batch test_ramp_cones test_ramp_gap test_ramp_cert -v
 python ramp_cones.py two 1/5 7/12 > /tmp/ramp-tie.smt2
 ```
 
@@ -99,4 +110,4 @@ Python uses `z3-solver`. The generator emits rational SMT-LIB arithmetic, with c
 
 [The rational tie](../lean/LinearZero/RampPotential.lean) has a separate Lean proof independent of any graph hypotheses. At cumulative counts $0,1,2$ use potentials $0,1-2t,-23/20$ respectively. Every allowed bin costs at least the potential increment. The partitions with occupied left endpoints $(1/5)$ and $(1/12,7/12)$ both attain this lower bound at observations $(1/5,7/12)$, so $L_*=11/60$, $m^-=1$ and $m^+=2$.
 
-The formal work does not check the Python code, construct a Lean `Layout` instance for every rational sample, bound Turing running time in Lean, or verify the [random gap argument](ramp-gap.md). The exact count questions on worst-case rational inputs remain open in the ordinary polynomial bit model.
+Lean verifies the mathematical cone constraints and the rational graph data. The proofs stop before SMT serialization, solving the constraints or accounting for the bit cost of the entire implementation. [The random gap argument](ramp-gap.md) has a separate proof status. The exact count questions on worst-case rational inputs remain open in the ordinary polynomial bit model.
