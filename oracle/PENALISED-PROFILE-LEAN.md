@@ -81,8 +81,8 @@ Lean starts from the displayed factor bounds or from the weaker
 4. `finite_bound` applies the count floor before dividing by $U$.
    `little` compares the explicit error with the draft rate.
 
-This proves the lower estimate. The matching construction and the
-near-equality conclusions in the draft require separate arguments.
+The [matching construction](PENALISED-MATCH-LEAN.md) proves attainability.
+The near-equality conclusions for arbitrary competitors require a separate argument.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedProfileCheck.lean`.

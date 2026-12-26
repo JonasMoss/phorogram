@@ -201,7 +201,7 @@ def Oscillation (F : ℝ → ℝ) (S : Set ℝ) (b H width : ℝ) (k : ℕ) :=
   (∀ x ∈ S, F x = 0) ∨
     (∀ x ∈ S, b ≤ F x) ∧ (∀ x ∈ S, ∀ y ∈ S, |F x-F y|^k ≤ H*width)
 
-private theorem varies_of_oscillation {F : ℝ → ℝ} {S : Set ℝ} {b H width : ℝ} {k : ℕ}
+theorem varies_of_oscillation {F : ℝ → ℝ} {S : Set ℝ} {b H width : ℝ} {k : ℕ}
     (hb : 0 < b) (hh : 0 ≤ H) (hk : 0 < k) (hl : 0 < L) (hbig : H/b^k ≤ L)
     (hw : width ≤ 1/L^(k+1)) (h : Oscillation F S b H width k) :
     Varies (1-1/L) S F := by

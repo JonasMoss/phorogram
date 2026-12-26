@@ -60,20 +60,20 @@ private theorem increasing {p q : ℝ → ℝ} {l r : ℝ} (h : l < r)
   rw [le_div_iff₀ (sub_pos.mpr h), zero_mul] at this
   exact sub_nonneg.mp this
 
-theorem curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
-    (hk : ∀ y ∈ uIcc x c, k ≤ y^(a-1)) :
-    k*(x-c)^2 ≤ residual (phi a) (psi a) x c := by
-  let P := fun y => residual (phi a) (psi a) y c - k*(y-c)^2
-  let Q := fun y => psi a y - psi a c - 2*k*(y-c)
+private theorem signed_curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
+    (u : ℝ) (hk : ∀ y ∈ uIcc x c, k ≤ u*y^(a-1)) :
+    k*(x-c)^2 ≤ u*residual (phi a) (psi a) x c := by
+  let P := fun y => u*residual (phi a) (psi a) y c - k*(y-c)^2
+  let Q := fun y => u*(psi a y - psi a c) - 2*k*(y-c)
   have hy (y) (h : y ∈ uIcc x c) : 0 < y := (lt_min hx hc).trans_le h.1
   have hp (y) (h : y ∈ uIcc x c) : HasDerivAt P (Q y) y := by
     have hi := (hasDerivAt_id' y).sub_const c
-    convert (((phi_deriv (hy y h) a).sub_const (phi a c)).sub
-      (hi.const_mul (psi a c))).sub ((hi.pow 2).const_mul k) using 1
+    convert ((((phi_deriv (hy y h) a).sub_const (phi a c)).sub
+      (hi.const_mul (psi a c))).const_mul u).sub ((hi.pow 2).const_mul k) using 1
     · rfl
     simp [Q]; ring
-  have hq (y) (h : y ∈ uIcc x c) : HasDerivAt Q (2*y^(a-1)-2*k) y := by
-    convert ((psi_deriv ha (hy y h)).sub_const (psi a c)).sub
+  have hq (y) (h : y ∈ uIcc x c) : HasDerivAt Q (u*(2*y^(a-1))-2*k) y := by
+    convert (((psi_deriv ha (hy y h)).sub_const (psi a c)).const_mul u).sub
       (((hasDerivAt_id' y).sub_const c).const_mul (2*k)) using 1; ring
   have mono : MonotoneOn Q (uIcc x c) := by
     intro l hl r hr hlr
@@ -95,5 +95,15 @@ theorem curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
     intro y hy
     exact neg_nonneg.mpr ((mono (Ioo_subset_Icc_self hy) (right_mem_Icc.mpr h.le) hy.2.le).trans_eq h0)
   simpa [P,residual] using h
+
+theorem curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
+    (hk : ∀ y ∈ uIcc x c, k ≤ y^(a-1)) :
+    k*(x-c)^2 ≤ residual (phi a) (psi a) x c := by
+  simpa using signed_curvature ha hx hc 1 (k := k) (by simpa using hk)
+
+theorem upper_curvature (ha : 0 ≤ a) (hx : 0 < x) (hc : 0 < c)
+    (hk : ∀ y ∈ uIcc x c, y^(a-1) ≤ k) :
+    residual (phi a) (psi a) x c ≤ k*(x-c)^2 := by
+  simpa using signed_curvature ha hx hc (-1) (k := -k) (by simpa using hk)
 
 end OracleCount.Penalised.Extreme.Fast.Bias

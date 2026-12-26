@@ -22,6 +22,7 @@ both the loss attained by the histogram and the number of bins it uses.
 
 [The 60-triangle risk test](notes/tessellation.md) addresses the entire low-penalty focus region in one statistical comparison.
 
+[Matching partitions](PENALISED-MATCH-LEAN.md) attain the power bias and long-bin count targets uniformly on compact positive ranges of $c$.
 [Uniform power bias](PENALISED-PROFILE-LEAN.md) proves the lower bound in (3) with an explicit error for every nonnegative power.
 [Finite bias lower bound](PENALISED-BIAS-LEAN.md) gives the sharp local coefficient and explicit costs for short bins and cuts.
 [Empirical power penalty](PENALISED-PENALTY-LEAN.md) proves the almost-sure weighted count approximation in Lean.

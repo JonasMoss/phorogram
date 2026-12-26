@@ -59,7 +59,7 @@ $\alpha=1$, $k=1$, using derivative bounds directly.
 
 The [uniform power bound](PENALISED-PROFILE-LEAN.md) constructs the
 profiles and proves the little-o error under explicit factor regularity
-and count and bias caps. Matching partitions remain open.
+and count and bias caps. See also the [matching construction](PENALISED-MATCH-LEAN.md).
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedBiasCheck.lean` from the repository root.

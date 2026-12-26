@@ -224,6 +224,8 @@ the limiting scaled bias is $M_\gamma(M_\alpha/U)^2/12$:
 multiply by the bounded continuous weight $f^{\gamma-\alpha}$
 and use the vanishing cubic gap to control large arguments.
 
+The [Lean matching theorem](../PENALISED-MATCH-LEAN.md) proves the following construction under explicit transformed Hölder bounds.
+
 For any fixed $c>0$ subdivide each sloping piece into equal increments
 of $\int s$, with number rounded from $cd\int s$ on that piece.
 Take a single bin per flat piece. Then
