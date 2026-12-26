@@ -22,6 +22,7 @@ both the loss attained by the histogram and the number of bins it uses.
 
 [The 60-triangle risk test](notes/tessellation.md) addresses the entire low-penalty focus region in one statistical comparison.
 
+[Finite bias lower bound](PENALISED-BIAS-LEAN.md) gives the sharp local coefficient and explicit costs for short bins and cuts.
 [Empirical power penalty](PENALISED-PENALTY-LEAN.md) proves the almost-sure weighted count approximation in Lean.
 
 [Fast-width calibration](PENALISED-SCALE-LEAN.md) proves the uniform asymptotic noise rate in Lean.
