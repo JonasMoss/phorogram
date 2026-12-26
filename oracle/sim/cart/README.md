@@ -64,3 +64,29 @@ $n^{2/3}$ times the loss, divided by $\int(f|f'|)^{2/3}$, at least 5 observation
 
 * Cross-validation costs 0.03 to 0.13 against the best fixed $\lambda$ here. The rest of the loss comes from the tree and the penalty.
 * At least $\frac12n^{2/3}$ observations in a bin (the only other value tried) does not help: the best subtree gets worse (1.44 to 1.88) and the rules with the height penalty get worse too, for the larger $n$ clearly. With the classical penalty the change is small. This is a bound on the count, not on the length as in the table for the model.
+
+## Whole intervals at the equal-bin scale
+
+[The block comparison](../../notes/cart-blocks.md) uses one unit of length
+$2\sqrt[3]6$ for reporting costs. Two fixed bins cost 3 per unit.
+`blocks.cpp` starts from **one** root of the indicated number of units,
+with no internal boundaries imposed. It scores the whole interval. Each
+node compares every interior mesh point with fraction in $[1/4,3/4]$.
+The common root noise is replaced by its mean 1. The reported standard
+errors are for independent paths, without mesh error.
+
+`first` gives away both child subtrees at the root. `lower` gives away
+the subtrees at depth $2+\log_2(\text{blocks})$. Both retain the noise
+already paid to create the frontier. `full` is the minimum over all mesh
+prunings. `stump` allows just one cut with the option of undoing it.
+The order of these four costs is checked on every path. Only the first
+two are lower bounds for the mesh pruning problem. None is certified
+as a lower bound for continuous cuts.
+
+Reproduce [blocks.csv](blocks.csv) with GCC and libstdc++ in this directory.
+
+```
+g++ -O3 -std=c++17 -Wall -Wextra -pedantic blocks.cpp -o blocks
+for b in 1 2 4 8 16 32; do ./blocks 1024 "$b" "$((40000/b))" "$((1234+b))"; done
+for b in 1 2 4 8 16 32; do ./blocks 4096 "$b" "$((32000/b))" "$((3456+b))"; done
+```

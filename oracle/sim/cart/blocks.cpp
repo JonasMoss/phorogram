@@ -1,0 +1,79 @@
+// Brownian CART, scored on the whole interval. A deterministic grid is used
+// only for simulating the cuts. Costs include the expected root noise (one).
+// Usage: ./blocks cells_per_block blocks repetitions seed
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <random>
+#include <vector>
+
+struct Tree {
+    double mesh;
+    std::vector<double> w;
+    struct Cost {
+        double full;    // best pruning down to mesh cells
+        double stump;   // keep or undo only the root cut
+        double lower;   // free refinements after a specified number of levels
+        double first;   // free refinements after one level
+    };
+
+    Cost visit(int a, int b, int depth) const {
+        int n = b-a;
+        double r = mesh*n, bias = r*r*r/12;
+        if (n == 1) return {bias,bias,0,0};
+        int lo = (n+3)/4, k = 0;
+        double scale = r*r*r/4, best = -1, noise = 0, child = 0;
+        for (int j = lo; j <= n-lo; ++j) {
+            double p = double(j)/n, v = p*(1-p);
+            double z = (p*(w[b]-w[a])-(w[a+j]-w[a]))/std::sqrt(r*v);
+            double y = std::sqrt(scale*v)+z;
+            if (y*y > best) {
+                k = a+j; best = y*y; noise = z*z; child = bias-scale*v;
+            }
+        }
+        // Descendants can never undo the noise at this cut.
+        if (noise >= bias) return {bias,bias,depth > 0 ? bias : 0,bias};
+        auto l = visit(a,k,depth-1), h = visit(k,b,depth-1);
+        return {std::min(bias,noise+l.full+h.full), std::min(bias,noise+child),
+                depth > 0 ? std::min(bias,noise+l.lower+h.lower) : 0, noise};
+    }
+};
+
+struct Mean {
+    double sum=0, square=0;
+    void add(double x) { sum+=x; square+=x*x; }
+    void print(int n) const {
+        double u=sum/n;
+        std::cout << ',' << u << ',' << std::sqrt(std::max(0.,square/n-u*u)/(n-1));
+    }
+};
+
+int main(int argc, char** argv) {
+    if (argc != 5) return 1;
+    int m=std::stoi(argv[1]), blocks=std::stoi(argv[2]), reps=std::stoi(argv[3]);
+    if (m<4 || m%4 || blocks<1 || reps<2 || (blocks&(blocks-1))) return 1;
+    std::mt19937_64 rng(std::stoull(argv[4]));
+    std::normal_distribution<double> normal;
+    int n=m*blocks, depth=2;
+    for (int k=blocks; k>1; k/=2) ++depth;
+    Tree t{2*std::cbrt(6.)/m, std::vector<double>(n+1)};
+    double sd=std::sqrt(t.mesh);
+    std::array<Mean,4> means{};
+    for (int i=0; i<reps; ++i) {
+        for (int j=1; j<=n; ++j) t.w[j]=t.w[j-1]+sd*normal(rng);
+        auto r=t.visit(0,n,depth);
+        if (!(r.first<=r.lower && r.lower<=r.full+1e-10 && r.full<=r.stump+1e-10))
+            return 2;
+        means[0].add((1+r.first)/blocks);
+        means[1].add((1+r.lower)/blocks);
+        means[2].add((1+r.full)/blocks);
+        means[3].add((1+r.stump)/blocks);
+    }
+    std::cout << std::fixed << std::setprecision(5)
+              << m << ',' << blocks << ',' << depth << ',' << reps << ',' << argv[4];
+    for (const auto& u : means) u.print(reps);
+    std::cout << '\n';
+}
