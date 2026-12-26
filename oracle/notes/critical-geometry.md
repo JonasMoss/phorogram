@@ -220,8 +220,10 @@ failure probability is $O(L^{-D})$ for arbitrary fixed $D$.
 now include the exterior and scan arguments. [RawLaw.uniform](../PENALISED-RAW-LEAN.md)
 also proves the comparison of expected weighted counts on a slope
 piece, including the translated grid and the cost of exceptional
-tiles. It brackets the weights before summing. Evaluating the
-interface count and passing to expected loss remain paper arguments.
+tiles. It brackets the weights before summing. [EndpointLimit.uniform and EndpointShort.mean](../PENALISED-ENDPOINT-LEAN.md)
+evaluate the interface and short counts for one closed slope, including
+the larger-offset range $x=o(L)$ with $x\to\infty$. Combining slope
+pieces and passing to expected loss remain paper arguments.
 
 **Claim.**
 For bounded nonnegative $v$ continuous on each closed slope piece
