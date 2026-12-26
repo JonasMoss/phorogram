@@ -1,0 +1,245 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[margin=26mm]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amsthm,amssymb,mathpazo,microtype,booktabs,graphicx}
+\usepackage[dvipsnames]{xcolor}
+\usepackage[colorlinks,allcolors=MidnightBlue]{hyperref}
+\newtheorem{thm}{Theorem}
+\newtheorem{lem}{Lemma}
+\newcommand{\E}{\mathbb E}
+\newcommand{\PP}{\mathbb P}
+\newcommand{\R}{\mathbb R}
+\newcommand{\hs}{\mathrm{HS}}
+\newcommand{\op}{\mathrm{op}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\pos}[1]{\left[#1\right]_+}
+\setlength{\emergencystretch}{2em}\raggedbottom
+\begin{document}
+\begin{center}
+{\small\color{MidnightBlue} RESEARCH DRAFT \quad / \quad UNREFEREED}\\[9pt]
+{\LARGE\bfseries Where should a histogram change its width?}\\[6pt]
+{\large Placement of regular runs and the fifth-power law}
+\end{center}
+
+A run buys an arbitrary number of equal bins. At small budgets, the most valuable changes of width occur where the density is high and the slope large. At large budgets a run still has a statistical cost comparable to a single bin. A comparison using six equal cells gives the same fifth power as for a budget on individual bins.
+
+\section{Setup and results}
+
+Take a fixed nonconstant density $f\in H^1[0,1]$ and let $T=n^{1/3}$. Use empirical heights from the same $n$ iid observations used to choose the partition. Write $L$ for integrated squared error. For a finite partition $\pi$ into positive lengths let $r(\pi)$ count maximal consecutive runs of bins of exactly equal width. Each run has a start, including the first at zero. Put
+\[
+ w=(f|f'|)^{2/3},\quad J=\int w,\quad B=\int fw,\quad
+ q=w f^{-5/6}=|f'|^{2/3} f^{-1/6},\quad Q=\int q.
+\]
+Integrate on $[0,1]$, using zero on $\{f=0\}$ for weighted expressions. We have $0<B,J<\infty$ and $0<Q\le\infty$.
+
+For standard Brownian motion on $[0,H]$ define
+\[
+ D(\pi)=\sum_{I\in\pi}\left(\frac{|I|^3}{12}+\frac{W(I)^2}{|I|}\right),\qquad
+ U(t)=\lim_{H\to\infty}\frac1H\E\inf_\pi\{D(\pi)+t r(\pi)\}.
+\]
+Here $W(I)$ is the increment. Replacing $r(\pi)$ by the bin count gives $P(t)$. Write $C=P(0)=U(0)$, $v=6^{-1/3}$ and $K=3v/2$. The companion run-budget draft \cite{runs} gives the expected oracle limit at $k_n/T\to\rho>0$ as
+\[
+ \lim_n T^2\E\inf_{r(\pi)\le k_n}L(\pi)=G_f(\rho)
+ =\max_{t\ge0}\{\Phi_f(t)-\rho t\},\qquad
+ \Phi_f(t)=\int w U(t/f).
+\]
+The two functions $P,U$ are concave, continuous and nondecreasing by the finite grid and concatenation argument in \cite{runs,bin}. We use the bin-price order $P(s)-C\asymp s^{5/6}$ at zero from \cite{bin}. For the exact small-budget placement we use the companion large-price expansion \cite{small},
+\[
+ K-U(t)\sim\frac{v\log t}{2t}.
+\]
+The new Brownian comparison and the large-budget risk bounds below require neither this last expansion nor a sharp bin-price constant.
+
+\begin{thm}[Run starts]\label{placement}
+For every $\rho>0$ there is a positive maximizing price $t_\rho$. The function
+\[
+ m_\rho(x)=\frac{w(x)}{f(x)}U'(t_\rho/f(x))
+\]
+is well defined almost everywhere, independent of the maximizing price, and integrates to $\rho$. Suppose $r(\pi_n)\le k_n$, $k_n/T\to\rho$, and $T^2\E L(\pi_n)\to G_f(\rho)$. For every fixed interval $A$,
+\[
+ \frac{\#\{\text{run starts in }A\}}{T}\longrightarrow \int_A m_\rho
+ \quad\text{in probability and in }L^1.
+\]
+Furthermore,
+\[
+ t_\rho\sim \frac12\sqrt{\frac{v B\log(1/\rho)}{\rho}},
+ \qquad
+ \boxed{\displaystyle\frac{m_\rho}{\rho}\longrightarrow\frac{fw}{B}
+ \quad\text{in }L^1[0,1]\quad(\rho\downarrow0).}
+\]
+\end{thm}
+The sample statement also holds under near-optimality in probability. The small-budget conclusion takes $n\to\infty$ first. Counting only changes drops one start. These statements describe the empirical distribution of locations, without asserting that successive run lengths are deterministic.
+
+\begin{thm}[Large run budgets]\label{large}
+For an absolute $A_0$ and $0<s\le1$,
+\[
+ \boxed{P(s)-A_0s\le U(5s)\le P(5s).}
+\]
+Consequently $U(t)-C\asymp t^{5/6}$ as $t\downarrow0$. For $Q<\infty$,
+\[
+ \boxed{G_f(\rho)-CJ\asymp Q^6\rho^{-5}\qquad(\rho\to\infty).}
+\]
+The comparison factors are universal, with onset depending on $f$. If $Q=\infty$ then $\rho^5(G_f(\rho)-CJ)\to\infty$. Section~\ref{exceptional} gives an order formula in this case as well.
+\end{thm}
+
+\section{Placement from local prices}
+
+We first prove Theorem~\ref{placement}, using the comparison proved in Section~\ref{six}. The argument parallels the bin allocation proof in \cite{bin}. At zero the right derivative of $\Phi_f$ is infinite by the small-price order on a positive-measure set where $f$ and $|f'|$ are bounded below. Since $U\le K$ by a regular competitor, a maximizer is finite and strictly positive.
+
+For $t>0$ the localized function $\Phi_A(t)=\int_A wU(t/f)$ is differentiable. Indeed the exceptional arguments of the derivative of the concave $U$ form a countable set. Each corresponding positive level set of $f$ has $f'=0$ almost everywhere on it, by differentiability at accumulation points. The difference quotients near $t$ are bounded by $2Kw/t$ by concavity. Thus differentiation under the integral gives $\Phi_A'(t_\rho)=\int_A m_\rho$. In particular $\Phi_f'(t_\rho)=\rho$. The densities for two maximizing prices are ordered pointwise by concavity and have equal integrals, proving uniqueness almost everywhere.
+
+\subsection{Why a selected sample must obey the allocation}
+
+We supply the probability step since an expected optimum alone does not control random locations. For a positive step price $p$ on a fixed finite interval partition and $S(\pi)$ the run starts, simultaneously in $\pi$ we have
+\begin{equation}
+ T^2L(\pi)+T^{-1}\sum_{x\in S(\pi)}p(x)
+ \ \ge\ \int wU(p/f)-o_{\PP}(1).\label{loc}
+\end{equation}
+Use half-open price intervals. We detail the strengthening of the relaxed block lower bound in \cite[Section 3]{runs}.
+
+Divide into $N=\lceil T/H\rceil$ equal blocks of scaled length $H_n=T/N$, omitting blocks meeting a price discontinuity. In each remaining block retain only complete bins, charging the local price for their runs. Charge each uncovered end its own minimal constant approximation error times $n$, without noise. If no complete bin remains allow two end pieces. Call the local infimum $V_{n,j}$. Every block can create at most one extra run start, so the left side of \eqref{loc} is at least $\sum_j V_{n,j}/T-N\|p\|_\infty/T$. Splitting the bias at a block boundary only lowers it.
+
+For clarity, at a typical point $x$ with $a=|f'(x)|>0,b=f(x)>0$, the relaxed value on its block converges in law to the Brownian version $V_H(a,b,p(x))$. There complete bins pay $a^2 l^3/12+bW(I)^2/l$ plus the run charge, gaps only $a^2 l^3/12$. The convergence holds jointly for two distinct typical points, with independent limits. Here are the details.
+\begin{itemize}
+\item Rescale blocks to $[0,H]$. The centered count primitive divided by $T$ converges to $\sqrt b W$ with continuous limit by the local empirical process approximation in \cite{runs}. For two blocks the approximating Brownian increments are disjoint in probability time, with the common bridge correction $o_{\PP}(1)$. Equivalently use the two marginal tightness bounds and the multinomial finite-dimensional CLT, whose cross covariances vanish. The scaled density after subtracting its left value converges uniformly to the tangent by differentiation of the integral of $f'$. This gives uniform convergence of all projection bias costs by contraction.
+\item On a representation with uniform path convergence, any fixed finite competitor gives the upper bound by continuity of its cost. For the lower bound a bounded-cost sequence has bounded run count. Pass to limits of run endpoints and for each run pass to a fixed count or a diverging count. A positive limiting length with a diverging count is impossible. On any strictly interior rational interval, group the equal bins to approximate each fixed dyadic subdivision from their endpoints. Grouping lowers noise. The limiting Brownian sum of squared increments divided by subinterval lengths would be bounded at all dyadic resolutions, contradicting quadratic variation. This holds simultaneously on rational intervals. Drop collapsed runs and retain the two limiting end pieces. The remaining costs pass to the limit and the price cannot rise. This proves convergence for either block and jointly.
+\end{itemize}
+
+To obtain a lower bound without moment assumptions, truncate the local values at a fixed level $M$ and integrate the resulting block function over the deterministic set $\{ab>0\}$ only. The integral converges in mean square to $\int_{\{ab>0\}}\E(V_H\wedge M)$ by the one- and two-point convergences and bounded convergence. Divide by $H_n$ and send $M$ to infinity after $n$. Finally, $\liminf_{H\to\infty}\E V_H/H\ge wU(p/b)$ pointwise. Indeed extend each end by one unit and fill each gap of length $g$ plus that unit with equal bins of lengths in $[1,2]$. Their extra cost above the gap charge is at most
+\[
+ C_1(a^2+bZ)(g+1)+p-a^2g^3/12
+\]
+where $Z$ is the maximum squared increment over distances up to two on the extended interval. Reflection and a union bound give $\E Z^{3/2}=O(\log^{3/2}(H+2))$, so even the supremum over $g$ has expected cost $o(H)$ for fixed $a>0$. Apply Brownian scaling as in \cite{runs}, Fatou, and let the restart error $\|p\|_\infty/H$ vanish. This proves \eqref{loc}.
+
+At constant price $t_\rho$, the budget implies $T^2L(\pi_n)\ge G_f(\rho)-o_{\PP}(1)$. Its negative deviation tends to zero also in mean by nonnegativity. Thus convergence of the means implies convergence in probability. Apply \eqref{loc} again with $p=t_\rho\pm\eta 1_A$, $0<\eta<t_\rho$. For $N_A$ starts in $A$ we obtain
+\[
+ \pm\eta N_A/T\ge \Phi_A(t_\rho\pm\eta)-\Phi_A(t_\rho)-o_{\PP}(1).
+\]
+Divide by the signed increment and then let $\eta\downarrow0$. The deterministic budget gives uniform boundedness. This proves both modes of convergence and also shows that the total budget is asymptotically exhausted.
+
+
+\subsection{The small-budget shape}
+
+As $\rho\downarrow0$ we have $t_\rho\to\infty$ since $U$ is concave, nondecreasing and strictly below its large-price limit at every finite argument by \cite{small}. For either one-sided derivative,
+\[
+ U'(s)\sim\frac{v\log s}{2s^2}.
+\]
+Indeed sandwich the derivative between secants to $(1\pm\epsilon)s$, apply the equivalent in \cite{small} and then send $\epsilon$ to zero. Hence
+\[
+ \frac{t^2}{\log t}\,\frac{w}{f}U'(t/f)
+ \longrightarrow \frac v2 fw
+ \quad\text{in }L^1 .
+\]
+For large $t$ a majorant is a constant times $wf(1+|\log f|)$, integrable by boundedness of $f$ and integrability of $w$. Integrating at $t=t_\rho$ gives $\rho\sim vB\log t_\rho/(2t_\rho^2)$ and $\log t_\rho\sim\frac12\log(1/\rho)$. Normalizing proves Theorem~\ref{placement}.
+
+\paragraph{Example.}
+At $f(x)=3x^2$ even the deterministic irregular optimum has the regular leading constant, since $(f')^2$ is proportional to $f$. Nevertheless the small-budget density of run starts is $5x^4$. The right half receives $31/32$ of the starts in the iterated limit. This concerns changes of spacing, not the number of observations or bins.
+
+\section{A Brownian comparison using six equal cells}\label{six}
+
+A long run of tiny bins seems a potential obstacle to a bin-count lower bound. We turn any such partition into a bin-priced competitor. A group can be merged whenever the resulting reduction in noise pays for its extra bias and one bin. The groups for which this fails are sparse even when their locations and widths are selected from the path.
+
+\begin{lem}\label{rare}
+Fix $A<\infty$. Call six consecutive equal intervals of length $h\le1$ exceptional if their increments $Y_i$ satisfy
+\[
+ R=\frac1h\sum_{i=1}^6(Y_i-\bar Y)^2\le A h^3 .
+\]
+There is a random majorant $M_H$ for the number in \emph{any} interior-disjoint collection of such groups in $[0,H]$, with $\E M_H\le C_A(H+1)$.
+\end{lem}
+
+\begin{proof}
+Take $d=2^{-j}$, $j\ge0$, and $d/2<h\le d$. Cover possible starts by cells of length $d$. Each can have at most one start in a disjoint collection. Translate and rescale by $d$ in time and $\sqrt d$ in space. On a fixed window $[0,7]$ we now need an arithmetic progression of seven times with start in $[0,1]$ and step in $[1/2,1]$. The six increments must be within Euclidean distance $C_A d^{3/2}$ of the line of constant vectors.
+
+Use a mesh of size at most $\delta=d^3/(1+j)^2$ for both parameters, with $O(\delta^{-2})$ pairs. Outside probability $O(d^3)$, moving any of the seven times by at most $7\delta$ changes its Brownian value by at most $C d^{3/2}$. Indeed cover by $O(1/\delta)$ overlapping windows of length $16\delta$ and use reflection, giving $O(\delta^{-1}\exp[-c C^2(1+j)^2])$. Enlarge constants at the finitely many coarse levels. Extend the path independently past $H$ if needed.
+
+At a fixed mesh pair the six increments are independent normals of common variance between $1/2$ and $1$. Their projection perpendicular to the constant vector has five independent normal coordinates in an orthonormal basis. The small ball thus costs at most $C_A d^{15/2}$. Summing over pairs gives a probability bound per start cell of
+\[
+ C_A\{d^3+(1+j)^4 d^{3/2}\}.
+\]
+There are at most $H/d+1$ start cells. Sum the indicators of the covering events over all cells and scales. Their expected sum is $O_A(H+1)$ by the positive exponent $3/2-1$. This count works for all selections at once.
+\end{proof}
+
+\begin{proof}[Proof of the price comparison]
+Take $0<s\le1$ and $\delta=s^{1/3}/4$. In a run of original spacing $u$, let $d=\lceil\delta/u\rceil$ and $h=du$. Divide the run into groups of $6d$ original cells, leaving fewer than $6d$ cells at the end. Each full group consists of six packets of width $h$. The packet noise is at most the original noise by Cauchy--Schwarz. Merging the six packets to one saves exactly $R$ of Lemma~\ref{rare} in packet noise. Consequently replacing the whole group by one bin priced at $s$ costs, relative to the original \emph{unpriced} group, at most
+\[
+ (6h)^3/12+s-R\le82h^3-R
+\]
+since $h\ge\delta$. Do this whenever the bound is nonpositive.
+
+For all remaining groups of width parameter $h\le1$ apply Lemma~\ref{rare} with $A=82$. For $h>1$ there can be at most $H/6$ groups by disjointness. If $d=1$ retain the six original bins at additional cost $6s$. If $d>1$, then $h<2\delta$ and we can merge the whole group at additional cost at most $(12\delta)^3/12+s<6s$ regardless of noise.
+
+Each run has just one remainder. For $d=1$ keep at most five original bins. For $d>1$ merge the nonempty remainder to one bin. Its length is below $12\delta$, so its additional cost is at most $(12\delta)^3/12+s=13s/4<5s$. Thus for every original partition $\pi$ there exists a partition $\pi'$ with
+\[
+ D(\pi')+s|\pi'|\le D(\pi)+5s r(\pi)+6s(M_H+H/6).
+\]
+This pathwise bound avoids conditioning on selected knots. Take infima, expectations and the limit per unit length. The reverse comparison $U(t)\le P(t)$ follows from $r\le|\pi|$. Since $s=o(s^{5/6})$, the bin-price bounds in \cite{bin} give the asserted two-sided small-price order.
+\end{proof}
+
+\section{Large budgets, including zeros of the density}\label{exceptional}
+
+Write $A(t)=\Phi_f(t)-CJ$. Since $U-C$ is nondecreasing and bounded, the comparison implies universally
+\[
+ A(t)\asymp M(t):=\int w\min\{1,(t/f)^{5/6}\}
+ =t^{5/6}\int_{\{f\ge t\}}q+\int_{\{0<f<t\}}w .
+\]
+Let $z_\rho$ be the unique solution of $M(z_\rho)/z_\rho=\rho$. The ratio is continuous and strictly decreasing from infinity to zero. Then
+\begin{equation}
+ G_f(\rho)-CJ\asymp \rho z_\rho .\label{all}
+\end{equation}
+Indeed $M(ct)\ge c^{5/6}M(t)$ for $0<c<1$ and the reverse inequality holds for $c>1$. For the lower bound in the dual use $t=c z_\rho$ with small fixed $c$. For the upper bound use $t=y z_\rho$ and maximize $C_1\max(1,y^{5/6})-y$. The constants do not depend on the density. The same argument shows $t_\rho\asymp z_\rho$ at large budgets if $Q<\infty$ by the equivalent for $M$ below.
+
+As $t\downarrow0$, $M(t)/t^{5/6}\uparrow Q$ by monotone convergence. Hence
+$\rho^6 z_\rho=(M(z_\rho)/z_\rho^{5/6})^6\to Q^6$
+in the extended sense. This proves the remaining claims of Theorem~\ref{large}.
+
+\paragraph{An exception with a precise logarithmic correction.}
+Use the tent example of \cite{bin}. Put adjacent triangular tents with base lengths $l_j=j^{-6/5}/\zeta(6/5)$, zero at both ends and peak $a l_j$ at the midpoint, with $a$ normalizing the integral. This is a Lipschitz density. Slopes have magnitude $2a$ almost everywhere. The contribution to $\int_{\{f\ge t\}}q$ is proportional to $[(a l_j)^{5/6}-t^{5/6}]_+$. Summing for $j\lesssim t^{-5/6}$ gives order $\log(1/t)$. The integral of $w$ below $t$ is $O(t^{5/6})$, since each tall tent contributes $O(t^{5/3})$ and the shorter tents contribute $O(\sum_{j\gtrsim t^{-5/6}}j^{-2})$. Thus \eqref{all} gives
+\[
+ G_f(\rho)-CJ\asymp \rho^{-5}(\log\rho)^6 .
+\]
+The fifth power alone is not universal over $H^1$.
+
+
+\section{What can be said about placement at the other end?}
+
+Assume $Q<\infty$. Concavity and the two-sided bounds imply, for either derivative,
+\[
+ U'(s)\asymp s^{-1/6}\quad(0<s\le1),\qquad
+ U'(s)\le C_2 s^{-1/6}\quad(s>0).
+\]
+For the upper bound use $(U(s)-C)/s$. For the lower bound take a secant to $Ds$ with $D$ a sufficiently large constant to separate the two bounds, initially with $Ds\le1$. On the remaining compact interval use strict increase and concavity. Consequently $t_\rho\asymp(Q/\rho)^6$ for large $\rho$ and
+\[
+ \frac{m_\rho}{\rho}\le C_3\frac qQ,\qquad
+ \frac{m_\rho}{\rho}\ge c_3\frac qQ\quad\text{on }\{f\ge t_\rho\}.
+\]
+These are bounds, not an assertion that the normalized densities converge.
+
+\paragraph{An exact averaged law.}
+One can remove the unknown factor by pooling allocations over prices. Write $m(t,x)=wU'(t/f)/f$ and $\rho(t)=\int m(t,x)\,dx$. This is the allocation at budget $\rho(t)$ by concavity. As $R\to\infty$,
+\[
+ \frac{\int_{e^{-R}}^1 t^{1/6} m(t,\cdot)\,dt/t}
+      {\int_{e^{-R}}^1 t^{1/6}\rho(t)\,dt/t}
+ \longrightarrow \frac qQ\quad\text{in }L^1 .
+\]
+Indeed $t^{1/6}m(t,x)=q(x)h(t/f(x))$ with $h(s)=s^{1/6}U'(s)$ bounded and bounded away from zero for $s\le1$. For each $f(x)>0$ the log integral of $h(t/f(x))$ differs from that of $h(t)$ by at most $2\|h\|_\infty|\log f(x)|$. Their ratio tends to one and is uniformly bounded because the denominator is at least $cR$. Apply dominated convergence with weight $q$. At $f(x)=3x^2$ the averaged density is $(4/3)x^{1/3}$, giving the right half mass $1-2^{-4/3}$.
+
+\paragraph{The open constant.}
+The companion paper argument \cite{constants} proposes $P(s)-C\sim c_Ps^{5/6}$. If used, the comparison gives
+\[
+ 5^{-5/6}c_P\le\liminf_{s\downarrow0}\frac{U(s)-C}{s^{5/6}}
+ \le\limsup_{s\downarrow0}\frac{U(s)-C}{s^{5/6}}\le c_P.
+\]
+If the middle limit exists, say $c_U$, then for finite $Q$,
+\[
+ G_f(\rho)-CJ\sim\frac{5^5}{6^6}c_U^6 Q^6\rho^{-5},
+ \qquad m_\rho/\rho\to q/Q\quad\text{in }L^1.
+\]
+This follows by dominated convergence, maximizing $c_UQt^{5/6}-\rho t$ with a relative error sandwich, and using the secant argument for derivatives. Neither existence of $c_U$ nor equality to $c_P$ follows from the comparison. In particular moving knots a small distance to another zero set in the thinning proof of \cite{constants} can destroy exact equality of consecutive spacings.
+
+\begin{thebibliography}{9}
+\small
+\bibitem{runs} \emph{Pseudo-regular histograms at the critical number of runs}. Research draft, \texttt{oracle/notes/pseudo-regular.md}, Sections 2--4.
+\bibitem{small} \emph{What is the first change of width worth?} Research draft, \texttt{oracle/note/pseudo-small.tex}, Theorem 1.
+\bibitem{bin} \emph{The loss with a budget of $\lambda n^{1/3}$ bins}. \texttt{oracle/notes/bin-budget.md}, Sections 2, 5--7. The bin-price order is also formalized in the repository. The new run comparison is a paper argument.
+\bibitem{constants} \emph{The constants for small prices and for fine meshes}. \texttt{oracle/notes/limit-constants.md}, Theorem P and Section 6.1.
+\end{thebibliography}
+\end{document}
