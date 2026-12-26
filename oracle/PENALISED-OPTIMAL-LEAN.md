@@ -51,7 +51,7 @@ limit for $ε_n=1/n$ and every $γ≥0$. Raw forward KL has a separate
   Integrating a constant on the good event gives the expectation bound.
 * The [subcritical theorem](PENALISED-SUBCRITICAL-LEAN.md) extends
   the sharp floor to lower limits strictly greater than half under light
-  smoothing. The remaining range includes half price and below.
+  smoothing. The [universal theorem](PENALISED-UNIVERSAL-LEAN.md) now covers all eventually nonnegative prices.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedOptimalCheck.lean`.

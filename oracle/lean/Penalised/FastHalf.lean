@@ -117,7 +117,7 @@ theorem Model.half_floor (h : Model f g α M) (hw : Dense w) (hg : 0 ≤ γ)
     (hnear.mono fun _ hz => hz.valid.1) (h.overprice hw hl hprice hnear) hc
   exact (hgt.and (hf.filter_mono hl)).mono fun _ hz => hz.1.trans_le hz.2
 
-private theorem expected_of_floor (h : Model f g α M) (hg : 0 ≤ γ)
+theorem expected_of_floor (h : Model f g α M) (hg : 0 ≤ γ)
     (he : PriceRows f α w p E) (hm : LightMix w ε)
     (hpos : ∀ᶠ n in atTop, 0 < γ ∨ 0 < ε n)
     (hi : ∀ᶠ n in atTop, Integrable (fun X => powerLoss γ (ε n) f X (E n X)) (μ n))
