@@ -31,7 +31,7 @@ The shifted search is exploratory.
 
 Run `python verify.py`, `python study.py`, then `python report.py` here
 with NumPy, SciPy and pandas. Study and report overwrite their outputs.
-The ignored draws.csv has 500 replicates per density and sample size,
+The ignored draws.csv has 500 replicates per density at n=100 and 1000 and 100 at n=10000,
 paired across rules and grids. Distribution parameters and seeds are in
 study.py. Verification compares a dense finite Gram solve with explicit
 deletions, integrated linear interpolants, and direct occupied-cell losses.
@@ -52,6 +52,11 @@ At n=1000 the anchored weighted ratios range from 0.798 to 0.942.
 The single spline does well on smooth examples but reaches 5.80 on
 the spike and 8.05 on fastslow. At n=100 the weighted rule still misses
 the spike (1.279), and fastslow hits the menu ceiling 76% of the time.
-All eight line phase comparisons favour searching phases in mean loss.
+All twelve line phase comparisons favour searching phases in mean loss.
 The spike at n=100 is the weakest evidence (−0.021 ± 0.011 SE).
 Exact matches often decrease on the larger menu.
+
+The smaller follow-up at n=10000 gives anchored ratios of 0.775–0.931.
+Fastslow now hits the ceiling on 1 of 100 draws. For the spike the
+anchored ratio is 0.931 (SE 0.011), with just 20 of 100 exact choices.
+The paired phase change there is −0.030 (SE 0.005).

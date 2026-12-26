@@ -55,6 +55,7 @@ def run(job):
     return out
 if __name__=='__main__':
     jobs=[(name,n,2500000+10000*i+100*j+k,50) for i,n in enumerate([100,1000]) for j,name in enumerate(names) for k in range(10)]
+    jobs += [(name,10000,2520000+100*j+k,5) for j,name in enumerate(names) for k in range(20)]
     with open('draws.csv','w') as f, Pool(3) as pool:
         w=csv.writer(f,lineterminator='\n')
         w.writerow('density n grid seed id rule fixed loss m phase exact ceiling'.split())
