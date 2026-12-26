@@ -31,7 +31,7 @@ Run Lake at the root of the repository, simulations from `oracle/`, and TeX from
 * Nothing is written on the normal limit for a rule computed from the sample.
 * Useful proved intervals for $C$, $\kappa$, $c$ and $v$. All values are from simulation, and the proved bounds are wide or missing.
 * The bin count on grids: the order for linear $f$ and $n^{8/9}\ll G\ll n^2$, and whether the ratio of pilot and oracle count tends to $1$ for $n^{1/3}\ll G\ll n^2$ ([issue 5](https://github.com/JonasMoss/phorogram/issues/5)).
-* The normal example in the risk paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit. The oracle has order $n^{7/20}$ bins there ([grid-law.md](grid-law.md), Proposition 4). For the pilot this is a heuristic (one-rule.md, section 7). On $[0,1]$ with $\inf f>0$ it is proved.
+* The normal example in the risk paper uses $G=\lceil4n^{5/12}\rceil$ cells per unit. The oracle has order $n^{7/20}$ bins there ([grid-law.md](grid-law.md), Proposition 4). The same holds for the kernel pilot with cross-validation ([normal-grid-count.md](normal-grid-count.md), Theorem 2), and the ratio of the two counts tends to one ([ratio-one-general.md](ratio-one-general.md), Corollary 5). Both are on paper only, refereed by agents.
 * Is $\Phi(s)>\kappa s^{1/6}$ for all $s$? True in simulations, partial results in [strict-excess.md](strict-excess.md).
 * How fast does $C_{\mathcal S}\to C$ in the number of fractions ([issue 11](https://github.com/JonasMoss/phorogram/issues/11))?
 * A rule that has the oracle's constant if $f$ has jumps, and is also good for $n\le10^6$. One with the constant exists for every density of bounded variation on the line ([bounded-variation.md](bounded-variation.md), in Lean).
