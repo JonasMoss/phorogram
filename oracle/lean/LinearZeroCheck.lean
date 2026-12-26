@@ -58,8 +58,8 @@ from the sample itself. -/
 #print axioms Approx.Data.free
 #print axioms Batch.block
 
-/-! Probability, transport and adaptive tests. The final two theorems
-have the explicit deterministic hypothesis GapIntegral.Separation. -/
+/-! Probability, transport and adaptive tests. The general reductions
+take a separation hypothesis, discharged below for the ramp. -/
 
 #print axioms GapMove.transport
 #print axioms GapMove.lipschitz
@@ -80,3 +80,17 @@ have the explicit deterministic hypothesis GapIntegral.Separation. -/
 #print axioms GapIntegral.robust_count
 #print axioms GapIntegral.gap_probability
 #print axioms GapIntegral.exact_of_pass
+
+/-! Force separation, the near-tie bound and the resulting exact counts. -/
+
+#print axioms GapIntegral.attain_composition
+#print axioms GapIntegral.Minimum.occupied
+#print axioms GapIntegral.rank_levels_close_local
+#print axioms GapIntegral.gain_split
+#print axioms GapIntegral.of_aligned
+#print axioms GapIntegral.local_force_separation
+#print axioms GapIntegral.force_separation
+#print axioms GapIntegral.nearTie_probability
+#print axioms GapIntegral.nearTie_polynomial
+#print axioms GapIntegral.certified_probe
+#print axioms GapIntegral.ae_eventually_exact

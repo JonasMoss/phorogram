@@ -3,7 +3,7 @@ module
 public import LinearZero.RampGapTest
 
 /-!
-# What remains to certify the adaptive count decision
+# Reducing the adaptive count decision to force separation
 
 The quantitative separation statement concerns a *single* sample. If
 it holds there, a successful finite-difference test certifies the entire
@@ -43,8 +43,8 @@ def NearTie (X : Fin n → ℝ) (e : ℝ) : Prop :=
   ∃ P Q, IsPartition X P ∧ IsPartition X Q ∧ loss ramp n P ≤ value X + e ∧
     loss ramp n Q ≤ value X + e ∧ composition P ≠ composition Q
 
-/-- Open deterministic step. The two slope witnesses can be different
-from the original competitors, for example the two splices. -/
+/-- The deterministic implication proved in `RampSeparation`. Its slope
+witnesses may include splices of the minimizing placements. -/
 def Separation (X : Fin n → ℝ) (e a : ℝ) : Prop :=
   NearTie X e → X ∈ separated n e a
 
@@ -123,7 +123,7 @@ theorem exact_of_pass (hn : 0 < n) (hs : 0 < s) (he : 2*e ≤ 1)
     simp only [shiftAt,add_zero,Function.update_eq_self] at h
     linarith
 
-/-- The proposed gap estimate conditional only on deterministic separation
+/-- The gap estimate follows from deterministic separation
 at samples with room for the two probes. The near-tie event uses outer
 measure and does not require a measurable choice of competing placements. -/
 theorem gap_probability {p : ℝ → ℝ} {M : ℝ} (hp : IsDensity p) (hM : 0 ≤ M)

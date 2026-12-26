@@ -276,8 +276,8 @@ theorem pass_edges (hs : 0 < s) (he : 2*e ≤ 1) (ha : 0 < a)
   · convert r using 2
     ring
 
-/-- The event captured by separated forces. A composition gap bound
-would additionally need a theorem that a near tie implies this event. -/
+/-- The event captured by separated forces. The implication from a near
+tie is proved in `RampSeparation`. -/
 def separated (n : ℕ) (e a : ℝ) : Set (Fin n → ℝ) :=
   {X | ∃ P Q i, Candidate X (2*e) P ∧ Candidate X (2*e) Q ∧
       a ≤ slope X i Q - slope X i P}
