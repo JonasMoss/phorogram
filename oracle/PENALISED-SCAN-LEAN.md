@@ -19,19 +19,39 @@ the following applications.
   Thus the one-sided bound is $32 M u^3 e^{-u^2/2}/\sqrt{2\pi}$
   for strip exponential moments bounded by $M$. The reflected normal
   moment estimate is proved separately.
-* For [the continuous scan](notes/critical-extremes.md), instantiate these
-  variables with Brownian increments and maxima, proving their laws,
-  measurability and independence. Apply to both signs and sum over
-  windows and dyadic lengths. The local upper bound alone cannot yield
-  the sharp asymptotic constant.
-* [FastScanBlocks](lean/Penalised/FastScanBlocks.lean) proves the
-  constant-offset limit $P(S_n)/e^{-x_n/2}\to J e^{-y/2}/(2\sqrt{2\pi})$
-  when $L,x\to\infty$, $x=o(L)$ and separated packs exist for all large
-  $M$. Pairwise independence gives a quadratic union error. The pack
-  retains the factor $(M-1)/(M+1)$ before sending $M$ to infinity.
-  Inspect `Pack.compact` and `Pack.gap` for the missing compact
-  two-endpoint extreme-value limit and discarded-region bound.
-  Construct the packs for Brownian motion, then extend to varying offsets.
+* [FastScanReflection](lean/Penalised/FastScanReflection.lean) proves
+  the law of the normalised running maximum and independence of each
+  adjacent strip from its core. Bounding the whole range handles both
+  orientations. [FastScanWindow](lean/Penalised/FastScanWindow.lean)
+  gives the two-sided window estimate for a pre-Brownian process with
+  measurable evaluations and everywhere continuous paths.
+* [FastScanWiener](lean/Penalised/FastScanWiener.lean), theorem
+  `wiener_scan`, proves [the continuous upper bound](notes/critical-extremes.md)
+  for the canonical Wiener law. For $a\ge0$, $H>0$, $q\ge1$, $u\ge2$,
+  the probability of any absolute standardised increment above $u$ in
+  $[a,a+H]$ of duration at least $q$ is bounded by
+  $1024 e^{32}(H/q) u^3 e^{-u^2/2}/\sqrt{2\pi}$. The constant is loose.
+  [FastScanPacking](lean/Penalised/FastScanPacking.lean) proves the dyadic
+  reduction and constructs separated start blocks of length $M^2$
+  with gaps $M$. The discarded events are covered by one long-duration
+  scan, one terminal window and a length-$2M$ scan for each gap.
+* `wiener_growing` instantiates [FastScanBlocks](lean/Penalised/FastScanBlocks.lean)
+  for those Wiener events. With $J>0$, $L,x\to\infty$, $x=o(L)$,
+  $v=L+(5/3)\log L+x+y$ and fixed $y$, scan with threshold $\sqrt v$,
+  minimum length one and horizon $J/(L\,\mathrm{width}(L))$.
+  The limit of the exceedance probability divided by $e^{-x/2}$ is
+  $J e^{-y/2}/(2\sqrt{2\pi})$ **assuming the compact limit**.
+  Specifically, for each fixed $M>1$, starts in $[0,M^2]$ and durations
+  in $[1,M]$, divide the two-sided exceedance probability by
+  $v^{3/2}e^{-v/2}$. The required limit is
+  $M^2(1-1/M)/(2\sqrt{2\pi})$. No additional pack hypotheses remain.
+* [FastScanCovariance](lean/Penalised/FastScanCovariance.lean) proves the
+  local expansion needed for that compact problem. For overlapping intervals
+  of lengths at least $m>0$, first length $d$ and total absolute endpoint
+  displacement $D$, the error in approximating $1-\mathrm{cov}$ by
+  $D/(2d)$ is at most $D^2/m^2$. For lengths at most $M$ the global
+  lower bound is $\min(1,D/(4M))$. The sharp extreme-value argument
+  and the varying-offset extension remain open.
 
 ## Resampling and empirical costs
 
@@ -41,8 +61,14 @@ the following applications.
   other coordinates but must ignore its own coordinate and vanish off
   the refresh mask. This gives exact cancellation, then a covariance
   bound involving the second moment of the change in count and that
-  of the retained score. Construct these arrays on the [Brownian
-  pilot space](notes/response-tubes.md) and prove the moment estimates.
+  of the retained score.
+* [FastBridgeInnovations](lean/Penalised/FastBridgeInnovations.lean)
+  proves the joint product law of finitely many normalised midpoint
+  innovations and a countable skeleton of Brownian values, under the
+  geometric avoidance conditions in `skeleton_product`. The midpoint
+  reconstruction and scale-score splitting identities hold pathwise.
+  Instantiate the dyadic cells of the [pilot experiment](notes/response-tubes.md),
+  iterate the identities and prove the count and score moment estimates.
 * [FastEmpiricalPressure](lean/Penalised/FastEmpiricalPressure.lean)
   centres the density-power criterion exactly, freezes the linear term
   and bounds the quadratic error for a coupled mass increment. The
