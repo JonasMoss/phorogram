@@ -83,3 +83,28 @@ This is a finite-sample design inspired by [pilot averaging](../../../notes/pilo
 and the [run budget](../../../notes/pseudo-regular.md). The grid cap, pilot
 and price are practical choices. The asymptotic results do not supply
 a risk guarantee for these defaults.
+
+## Replication
+
+The [protocol](SPEC.md) records the development choices and the frozen
+paired experiment. From this directory run `sh run.sh` with base R,
+GCC, Python 3, NumPy, SciPy, pandas 2.1+ and Matplotlib. Set `CORES` to
+change the default of four processes. Allow several minutes. The script
+prints the directory of temporary samples (about 370 MiB). The two
+shared libraries stay local. The public estimator needs neither R nor
+pandas nor Matplotlib.
+
+- [samples.R](samples.R) builds the reference fits from the original R
+  sources. [reference.c](reference.c) imports the four-family pilot code
+  and implements the bin-capped search. [benchmark.py](benchmark.py)
+  runs the paired fits and stores draw-level losses, bins and runs in
+  [draws.csv.gz](draws.csv.gz).
+- [verify.py](verify.py) compares the capped search with exhaustive
+  enumeration and checks 180 saved losses by integrating by parts.
+  [test_estimator.py](test_estimator.py) tests the penalized search,
+  averaging ingredients and public interface.
+- `python3 report.py` needs only the saved draws and [law names](laws.txt).
+  It produces the [per-law data](by_law.csv) and [summary](overall.csv).
+  `python3 comparison.py` redraws the comparison from these two tables.
+  `python3 example.py /path/to/temporary/samples` plots the first draw
+  of the spike example. [timings.py](timings.py) uses separate samples.
