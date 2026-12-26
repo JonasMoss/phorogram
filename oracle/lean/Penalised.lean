@@ -1,0 +1,92 @@
+module
+
+public import Penalised.DKW
+public import Penalised.Estimator
+public import Penalised.Order
+public import Penalised.Price
+public import Penalised.FastPrice
+public import Penalised.FastExtreme
+public import Penalised.FastModulus
+public import Penalised.FastShort
+public import Penalised.FastLong
+public import Penalised.FastTouch
+public import Penalised.FastGroup
+public import Penalised.FastScale
+public import Penalised.FastLimit
+public import Penalised.FastRate
+public import Penalised.FastPenalty
+public import Penalised.FastCell
+public import Penalised.FastBiasRate
+public import Penalised.FastMatchRate
+public import Penalised.FastCompare
+public import Penalised.FastCross
+public import Penalised.FastExpansion
+public import Penalised.FastRealized
+public import Penalised.FastTransfer
+public import Penalised.FastExpectation
+public import Penalised.FastKL
+public import Penalised.FastSmoothKL
+public import Penalised.FastPowerMean
+public import Penalised.FastLayout
+public import Penalised.FastEstimator
+public import Penalised.FastOptimal
+public import Penalised.FastSaturation
+public import Penalised.FastHalf
+public import Penalised.FastSubMean
+public import Penalised.FastMoving
+public import Penalised.FastCutAudit
+public import Penalised.FastCurveAudit
+public import Penalised.FastMarkAudit
+public import Penalised.FastKmtInterval
+public import Penalised.FastRareTile
+public import Penalised.FastRareRate
+public import Penalised.FastOptimum
+public import Penalised.Loss
+public import Penalised.CommonCut
+public import Penalised.PeakGrid
+public import Penalised.Localize
+public import Penalised.BrownianPeak
+public import Penalised.EstimatorTransfer
+public import Penalised.TiltConcentration
+public import Penalised.DriftAverage
+public import Penalised.BlockTransfer
+public import Penalised.BlockBridge
+public import Penalised.UniformBridge
+public import Penalised.ClockLimit
+public import Penalised.BoundaryBlocks
+public import Penalised.SumCoupled
+public import Penalised.ErrorGrid
+public import Penalised.GlueExpected
+public import Penalised.EdgeLimit
+
+/-!
+# Penalised histograms with a minimum width
+
+In namespace OracleCount.Penalised, h1_mise_bound gives a finite-sample
+inequality, h1_expected_rate bounds the first two moments of scaled ISE,
+and h1_mise_order gives the matching expected order for nonconstant densities.
+Local.mean_limit proves existence of the Brownian mean cost per unit length.
+Local.mean_loss_limit transfers differentiability to expected loss.
+Local.finite_deriv proves finite-horizon differentiation almost surely.
+Local.common_cut_deriv reduces the limiting derivative to HasForcingBlock.
+Local.localizes_of_scale proves the deterministic three-knot comparison.
+Local.brownian_peak supplies the probability estimate and Local.brownian_deriv
+proves differentiability at zero. See oracle/PENALISED-CUT-LEAN.md.
+Price.optimal_iff classifies the deterministic cell minimisers.
+See oracle/PENALISED-LOCAL-LEAN.md for their hypotheses.
+boundary_insert proves deterministic insertion and boundary_insertion_limit
+proves the double limit in oracle/PENALISED-BOUNDARY-LEAN.md.
+Local.patch_risk_limit and Local.patch_mise_limit apply to unrestricted fits
+on fixed positive interior patches. See oracle/PENALISED-GLUE-LEAN.md.
+Local.grid_risk_limit proves the empirical risk limit on complete blocks.
+See oracle/PENALISED-ERROR-LEAN.md for the scope of the result.
+Local.optimized_sum_limit and Local.rawSecant_limit give mean-square limits
+for the Brownian costs. See oracle/PENALISED-SUM-LEAN.md.
+Local.coupling_limit proves the empirical path approximation on ordered blocks.
+See oracle/PENALISED-CLOCK-LEAN.md.
+profile_deriv, uniform_bridge and estimator_mise_of_block_approx are described
+in oracle/PENALISED-TRANSFER-LEAN.md. That transfer uses BlockApprox.
+estimator_mise_limit proves the full H¹ limit directly via fixed patches
+and interval bounds. See oracle/PENALISED-EDGE-LEAN.md.
+See oracle/PENALISED-LEAN.md for the model, normalisation and scope.
+-/
