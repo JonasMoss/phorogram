@@ -35,14 +35,14 @@ theorem mem_inverse {T o d δ l r H ε R ζ K A : ℝ} (ht : 0 < T) (ho : 0 ≤ 
     (i,W) ∈ inverse ht D o l (l*d) (√l*(K+δ)) ε d δ A :=
   ⟨to_decisive ht ho hd hr hl hδ h h₁ h₂,h₃⟩
 
-variable [StandardBorelSpace Ξ]
 
 theorem lower (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
     (hs : Tendsto (fun n => x n / L n) atTop (𝓝 0)) (hc : 0 < c)
     (hC : Tendsto C atTop (𝓝 c)) (hb : Tendsto B atTop atTop)
     (hv : Tendsto (fun n => V n / B n) atTop (𝓝 0))
     (ha : 0 ≤ a) (hconst : a < 16*cStar/c^2) (η : ℝ) :
-    ∀ᶠ n in atTop, ∀ {ι : Type} [Fintype ι] {μ : Measure Ω} [IsFiniteMeasure μ]
+    ∀ᶠ n in atTop, ∀ {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ] [StandardBorelSpace Ξ]
+      {ι : Type} [Fintype ι] {μ : Measure Ω} [IsFiniteMeasure μ]
       {ν : Measure Ξ} [IsFiniteMeasure ν] {f : Ω → Ξ × Path × Path},
     MeasurePreserving f μ (ν.prod (wiener.prod wiener)) →
     ∀ {T d δ A ε e σ : ℝ} (ht : 0 < T), 0 < d → 4*d ≤ T → 0 ≤ ε → σ+3*e ≤ η →
@@ -63,8 +63,8 @@ theorem lower (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
   have hs' : Tendsto (fun n => (x n+η)/L n) atTop (𝓝 0) := by
     simp only [add_div]
     simpa only [add_zero] using hs.add ((tendsto_const_nhds (x := η)).div_atTop hL)
-  filter_upwards [ScanSelected.lower (Ω := Ω) (Ξ := Ξ) hL (tendsto_atTop_add_const_right _ η hx)
-    hs' hc hC hb hv ha hconst] with n hn ι hi μ hμ ν hν f hf T d δ A ε e σ ht hd hw he hη
+  filter_upwards [ScanSelected.lower hL (tendsto_atTop_add_const_right _ η hx)
+    hs' hc hC hb hv ha hconst] with n hn Ω Ξ mΩ mΞ bΞ ι hi μ hμ ν hν f hf T d δ A ε e σ ht hd hw he hη
     o ho hdis D P mP sP param E M N F G hcov hforce
   have hE (i : ι) : NullMeasurableSet (E i) (ν.prod (wiener.map (seen ht (o i)))) :=
     ScanWinMeas.decisive_null param ..
@@ -87,7 +87,8 @@ theorem upper (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
     (hC : Tendsto C atTop (𝓝 c)) (hb : Tendsto B atTop atTop)
     (hv : Tendsto (fun n => V n / B n) atTop (𝓝 0))
     (hconst : 16*cStar/c^2 < b) (η : ℝ) :
-    ∀ᶠ n in atTop, ∀ {ι : Type} [Fintype ι] {μ : Measure Ω} [IsFiniteMeasure μ]
+    ∀ᶠ n in atTop, ∀ {Ω Ξ : Type*} [MeasurableSpace Ω] [MeasurableSpace Ξ] [StandardBorelSpace Ξ]
+      {ι : Type} [Fintype ι] {μ : Measure Ω} [IsFiniteMeasure μ]
       {ν : Measure Ξ} [IsFiniteMeasure ν] {f : Ω → Ξ × Path × Path},
     MeasurePreserving f μ (ν.prod (wiener.prod wiener)) →
     ∀ {T d δ A ε e σ r H R : ℝ} (ht : 0 < T), 0 < d → 0 ≤ δ → 0 < r → 0 ≤ ε →
@@ -113,8 +114,8 @@ theorem upper (hL : Tendsto L atTop atTop) (hx : Tendsto x atTop atTop)
     simpa only [sub_zero] using hs.sub ((tendsto_const_nhds (x := η)).div_atTop hL)
   have hx' : Tendsto (fun n => x n-η) atTop atTop := by
     simpa only [sub_eq_add_neg] using tendsto_atTop_add_const_right _ (-η) hx
-  filter_upwards [ScanSelected.upper (Ω := Ω) (Ξ := Ξ) hL hx' hs' hc hC hb hv hconst]
-    with n hn ι hi μ hμ ν hν f hf T d δ A ε e σ r H R ht hd hδ hr he hR hη
+  filter_upwards [ScanSelected.upper hL hx' hs' hc hC hb hv hconst]
+    with n hn Ω Ξ mΩ mΞ bΞ ι hi μ hμ ν hν f hf T d δ A ε e σ r H R ht hd hδ hr he hR hη
     o ho hdis D P mP sP param E M N F G p hsel hN hcov
   refine hn hf ht hd (fun i => o i+d) (fun i => add_nonneg (ho i) hd.le) E
     (fun i => strict D (Ioo (o i) (o i+d+T+d)) ε)

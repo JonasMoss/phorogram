@@ -113,8 +113,10 @@ and the rare scan limit with a fixed deterministic offset.
   [selection bounds](notes/scan-squares.md#from-comparisons-to-selected-marks)
   for the two-anchor exterior problem. This includes disjointness,
   measurability in the completion for Borel parameters, and replacement
-  tests allowing a near maximiser. Instantiation with the observed
-  scores and control of the exceptional events remain open.
+  tests allowing a near maximiser. [OuterJoint.uniform](PENALISED-OUTER-LEAN.md)
+  constructs the observed table and proves the exterior competition
+  bound. The pooled inequalities still require the event inclusions
+  on good outcomes and the control of local tolerance failures.
 
 * [FastScanHungarian](lean/Penalised/FastScanHungarian.lean) constructs
   the [conditional KMT experiment](notes/rare-exterior.md#lean-implementation-of-the-local-coupling)
