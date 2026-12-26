@@ -93,7 +93,10 @@ The [pressure argument](response-window.md) gives a conditional
 proof of the proposed optimum outside a sparse exceptional set.
 Under the same paper inputs every sequence has the predicted
 one-sided lower bound on the optimal price. The full two-sided
-result at exceptional prices remains open. The arguments below
+result at exceptional prices remains open. The
+[scalar profile](response-profile.md) gives an alternative variational
+formula for all sequences and identifies the exact unit-increment
+condition equivalent to the universal offset conjecture. The arguments below
 explain why first-order estimates alone do not give the increment.
 
 ## What remains open
