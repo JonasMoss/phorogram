@@ -123,3 +123,32 @@ example : ExactChoiceLine := exact_choice_line
 #print axioms Counter.Bump.bias_close
 #print axioms Counter.of_swings
 #print axioms Counter.sharp_line
+
+/-! General sample-dependent pilots and intermediate smoothness. -/
+#print axioms Pilot.exists_pick
+#print axioms Pilot.unit_regret_rate
+#print axioms Pilot.unit_regret
+#print axioms Pilot.line_regret
+#print axioms Pilot.unit_gain
+#print axioms Pilot.line_gain
+#print axioms Pilot.continuous_regret
+#print axioms Modulus.Fractional.shift
+#print axioms Modulus.limsup_unit
+#print axioms Modulus.limsup_line
+#print axioms Modulus.gain_unit
+#print axioms Modulus.gain_line
+#print axioms Modulus.sobolev_unit
+#print axioms Modulus.sobolev_line
+
+/-! Tail-free concentration and the fine integer mesh. -/
+#print axioms UnitH1.variance_search
+#print axioms LineH1.variance_search
+#print axioms UnitH1.centered_search
+#print axioms LineH1.centered_search
+#print axioms variance_unit
+#print axioms variance_line
+#print axioms sharp_probability
+#print axioms sharp_probability_half
+#print axioms Mesh.deterministic
+#print axioms Mesh.cost_value
+#print axioms Mesh.hindsight
