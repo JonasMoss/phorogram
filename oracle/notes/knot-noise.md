@@ -390,6 +390,67 @@ project closed sets along the compact coordinates). Take the first
 section within $1/L$ of the countable supremum and apply (A).
 This also proves the assertion about the infimum on the whole box.
 
+### Boundary errors for exact fits
+
+**Corollary (Paper).** With a deterministic pair in $K$ and an exact
+fit, the expectation of $(B,N,m)/L$ differs from (L) by $O_K(1/L)$,
+and its covariance matrix is $O_K(1/L)$ entrywise. The constants
+from this argument may be very large. An independent AI agent checked
+the argument. No human has read this.
+
+Couple the finite fit and the stationary one on the same two-sided
+noise path. At a deterministic location $x$ a distance $s$ or more
+from either end, the chance of different bins is at most $C e^{-cs}$.
+Indeed it suffices that a successful block lie entirely on each
+side inside the horizon. The fits agree between the two forced cuts
+by the uniqueness proof above. Use disjoint trials of length $12d$.
+The same $M$ works throughout $K$ after rescaling, giving a common
+positive success probability for each fixed pair.
+
+At $x$ all moments of the three local quantities in (L) are bounded
+uniformly for these two fits. The midpoint argument now rules out
+large good bins entirely, so on each large dyadic scale one can
+use the exponentially small Brownian tail and Cauchy–Schwarz on
+moments of the local maximum. Thus the $L^2$ norm of the discrepancy
+at $x$ is exponentially small in $s$ by the fourth moment bound.
+Minkowski's integral inequality gives an $O_K(1/L)$ bound on the
+$L^2$ norm of the difference of the two averages. At two locations
+a large distance $H$ apart, approximate each stationary record by
+the finite fit on the window of radius $H/3$ about it. Choose these
+fits measurably from their own increments. They are independent by
+disjoint increments and affine invariance, so the stationary
+covariances decay exponentially by the same $L^2$ estimate.
+Integration over pairs of locations proves the variance bound.
+These rates apply to each deterministic pair, with no claimed rate
+for the supremum in (A).
+
+**Corollary (Paper).** For exact fits even with data-chosen parameters
+in $K$, offer the true Brownian minimum and maximum times in each
+mesh cell, together with both horizon endpoints. As $L\to\infty$
+and the maximum step tends to zero, the expected length fraction of
+bins missing either endpoint from this list tends to zero. This is
+a statement about the candidates. It gives no mesh rate or guarantee
+that a restricted search selects those same bins. An independent AI
+agent checked this argument. No human has read this.
+
+Indeed at a uniform location, with arbitrarily high probability the
+covering bin and both its neighbours lie in a fixed bounded translated
+window and have slack above some fixed positive radius. This follows
+by the subsequential limit and strict slack, since the consecutive
+cuts converge locally. With arbitrarily high probability the maximum
+of the translated noise there is also bounded in absolute value.
+The two covering endpoints then satisfy the two-sided cone test of
+the [strict-slack proof](noise-response.md#which-bins-can-attain-the-floor)
+with a common fixed radius and slope bound, by the bounds on widths
+and recentered heights. For ordinary two-sided Brownian noise on a
+fixed compact window there are almost surely only finitely many such
+cone points. Otherwise a sequence of one sign has a limit with the
+same cone, contradicting sharp contact there by testing the sequence
+of cones at its limit. Each point is a strict extremum on some
+neighbourhood, so every sufficiently fine mesh captures them all,
+uniformly in the mesh phase. The translated noise has this same law
+for each $L$, which proves the claim.
+
 ### Hindsight over all widths and prices
 
 **Corollary (Paper).** The risk is continuous and tends to infinity
