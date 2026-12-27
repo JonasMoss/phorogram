@@ -77,13 +77,13 @@ def Accurate (X : Fin n → ℝ) (α z v a L y h R l r : ℝ) :=
   |ShapeMerge.cost α z v X l r -
     a^2*L*ShapeLinear.profile ((l-y)/h) ((r-y)/h)| ≤ R
 
-private theorem pair_card (hA : A < t) (htu : t ≤ u) :
+theorem pair_card (hA : A < t) (htu : t ≤ u) :
     ( { (A,t), (u,B) } : Bins).card = 2 := by
   have hne : (A,t) ≠ (u,B) := fun h =>
     (hA.trans_le htu).ne (congrArg Prod.fst h)
   simp [hne]
 
-private theorem original (hA : A < t) (hB : u < B) (htu : t ≤ u)
+theorem original (hA : A < t) (hB : u < B) (htu : t ≤ u)
     (h₁ : (A,t) ∈ D) (h₂ : (u,B) ∈ D)
     (hmid : u = t ∨ ((t,u) ∈ D ∧ ShapeMerge.cost α z v X t u ≤ z+R)) :
     ∃ E : Bins, E ⊆ D ∧ Piece A B E ∧ {(A,t),(u,B)} ⊆ E ∧ E.card ≤ 3 ∧
@@ -113,7 +113,7 @@ private theorem original (hA : A < t) (hB : u < B) (htu : t ≤ u)
   · exact hcost
   exact (hh (Finset.mem_insert_of_mem hf)).elim
 
-private theorem midpoint (hAB : A < B) (hw : w ≤ (B-A)/2)
+theorem midpoint (hAB : A < B) (hw : w ≤ (B-A)/2)
     (hc : Accurate X α z v a L y h R A ((A+B)/2))
     (hd : Accurate X α z v a L y h R ((A+B)/2) B) :
     ∃ F : Bins, Feasible w A B F ∧ F.card = 2 ∧
