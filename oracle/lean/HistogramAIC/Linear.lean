@@ -1,5 +1,6 @@
 module
 public import HistogramAIC.Mean
+public import HistogramAIC.Peak
 public import HistogramAIC.Calibration
 import Mathlib.Tactic
 
@@ -91,5 +92,16 @@ theorem unconditional :
       Tendsto (fun n => widthScale n ^ 2 * B (T n)) atTop (𝓝 constant) ∧
       Tendsto (fun n => widthScale n ^ 2 * optimism (T n)) atTop (𝓝 (4*constant/3)) :=
   ⟨fit,linear_cic fit⟩
+
+/-- The optimism is asymptotically four times the excess risk. -/
+theorem factor_four (T : ∀ n, Fit n) :
+    Tendsto (fun n => optimism (T n) / A (T n)) atTop (𝓝 4) := by
+  have h := linear_cic T
+  have hc := constant_pos
+  have ht := h.2.2.div h.1 (by positivity)
+  rw [show (4*constant/3)/(constant/3) = 4 by field_simp] at ht
+  apply ht.congr'
+  filter_upwards [scale_top.eventually (eventually_gt_atTop 0)] with n hn
+  exact mul_div_mul_left _ _ (pow_ne_zero 2 hn.ne')
 
 end OracleCount.HistogramAIC.Linear
