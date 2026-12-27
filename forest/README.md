@@ -11,7 +11,7 @@ Proofs on paper and simulations by AI agents. Only Theorems 1–4 have been inde
 
 ## Reproduce the calculations
 
-Run from this directory. The [finite-sample check](notes/forests.md#finite-sample-check) uses Python 3 with NumPy. In [irregular.py](sim/irregular.py), `edges, heights = fit(sample)` computes the opening recipe. Each height applies between two successive edges.
+Run from this directory. The [finite-sample check](notes/forests.md#finite-sample-check) uses Python 3 with NumPy. In [irregular.py](sim/irregular.py), `edges, heights = fit(sample)` computes the opening recipe. Use `edges, heights = fit_poisson(sample, seed=1)` for independent random cuts with the same leading local second moment. Each height applies between two successive edges.
 
 ```
 python3 sim/irregular.py                                    # exact bin overlaps, ramp and Beta(2,2)

@@ -1,6 +1,7 @@
 """Reproduce the finite-forest check in notes/forests.md with Python 3 and NumPy.
 
-fit(sample) returns the edges and heights of the averaged density.
+fit(sample) uses coordinated shifts and fit_poisson(sample, seed) uses random cuts.
+Both return the edges and heights of the averaged density.
 Running the file integrates the risk without drawing samples or gridding x.
 """
 from math import ceil, pi
@@ -24,19 +25,45 @@ def average(values, trees):
     return np.convolve(values, np.ones(trees), mode="valid") / trees
 
 
-def fit(sample):
-    """Equally spaced shifts with narrower end bins, including observations at 1."""
+def prepare(sample):
+    """Sort the data and find the least m with m**5 >= n."""
     x = np.asarray(sample, dtype=float)
     if x.ndim != 1 or not len(x) or not np.all((0 <= x) & (x <= 1)):
         raise ValueError("expected a nonempty sample in [0, 1]")
     m = ceil(len(x)**0.2)
     if (m - 1)**5 >= len(x):  # avoid rounding up an exact fifth power
         m -= 1
+    return np.sort(x), m
+
+
+def fit(sample):
+    """Equally spaced shifts with narrower end bins, including observations at 1."""
+    x, m = prepare(sample)
     edges, left, right = bins(m, m)
-    rank = np.searchsorted(np.sort(x), edges)
+    rank = np.searchsorted(x, edges)
     rank[-1] = len(x)
     heights = (rank[right] - rank[left]) / (len(x) * (edges[right] - edges[left]))
     return edges, average(heights, m)
+
+
+def fit_poisson(sample, seed=None):
+    """Independent Poisson partitions matching the leading local second moment of fit."""
+    x, m = prepare(sample)
+    rng = np.random.default_rng(seed)
+    partitions = []
+    for _ in range(m**2):
+        t = rng.random(rng.poisson(np.sqrt(6)*m))
+        edges = np.unique(np.r_[0.0, np.sin(pi*t/2)**2, 1.0])
+        rank = np.searchsorted(x, edges)
+        rank[-1] = len(x)
+        partitions.append((edges, np.diff(rank) / (len(x) * np.diff(edges))))
+
+    union = np.unique(np.concatenate([edges for edges, _ in partitions]))
+    forest = np.zeros(len(union) - 1)
+    for edges, height in partitions:
+        # The left endpoint of each small interval determines its containing bin.
+        forest += height[np.searchsorted(edges[1:], union[:-1], side="right")]
+    return union, forest / len(partitions)
 
 
 def risk(m, trees, density, mapped=True):
@@ -91,6 +118,11 @@ def check():
         h = np.histogram(x, bins=cuts, density=True)[0]
         direct += h[np.searchsorted(cuts, mid)-1] / 4
     np.testing.assert_allclose(height, direct, atol=1e-12)
+
+    # The same observations, now with fresh Poisson cuts in each tree.
+    edges_p, height_p = fit_poisson(x, seed=438)
+    assert np.all(height_p >= 0) and np.all(np.diff(edges_p) > 0)
+    np.testing.assert_allclose(np.diff(edges_p) @ height_p, 1)
 
     ramp, beta = (0, 2, 0), (0, 6, -6)
     # Cross-check all pair overlaps on a small grid by integrating over each

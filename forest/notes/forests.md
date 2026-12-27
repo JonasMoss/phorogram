@@ -222,7 +222,7 @@ Here $(w^2)'=2\phi''\circ\phi^{-1}$ in the interior, and $\int f/w=\int_0^1 f(\p
 $$
  g(x)=\mu_2\pi^2(1-2x),\quad A=\mu_2^2\pi^4/3,\quad D=V .
 $$
-For a shifted grid the best leading width is $0.7134\,n^{-1/5}$ and the risk is asymptotic to $1.1681\,n^{-4/5}$. For a genuinely irregular random tree one can instead draw a Poisson number of cuts of mean $1/s$, draw their $t$ coordinates independently and uniformly, and move them by $\phi$. Both methods keep the original counts and total mass. The map changes **edges only**.
+For a shifted grid the best leading width is $0.7134\,n^{-1/5}$ and the risk is asymptotic to $1.1681\,n^{-4/5}$. For a genuinely irregular random tree one can instead draw a Poisson number of cuts of mean $1/s$, draw their $t$ coordinates independently and uniformly, and move them by $\phi$. Compute histogram heights using the bin lengths in $x$. The map changes **edges only**, preserving total mass.
 
 ### Proof of B
 
@@ -272,6 +272,8 @@ $$
 For all $B$ the upper bound $O(s^4+s^2/B^2+1/(ns))$ holds.
 
 At $s\asymp n^{-1/5}$ and for nonconstant $f$, $B$ of order $n^{2/5}$ suffices for independent partitions and $n^{1/5}$ for spaced shifts. To recover the **infinite-forest constant**, take $B$ growing faster than the respective scale. Below we show why the two different powers are necessary even allowing other choices of bins, for a monotone target with slope bounded away from zero.
+
+**A random alternative to the opening recipe.** The [implementation](../sim/irregular.py) also offers `fit_poisson`. For $m=\lceil n^{1/5}\rceil$ take $m^2$ independent Poisson trees with the same sine map and mean $\sqrt6\,m$ cuts each. This matches $s^2\mu_2$ to the shifted grid. On the ramp the terms for squared bias and finite averaging then agree to first order. The variance constant changes from $2/3$ to $\sqrt6\,\frac43(1-\log2)$, giving $n^{4/5}R_B\to 2.4524\ldots$ by B and C.
 
 **Proof for independent partitions.** Conditional on the sample, averaging divides the variance due to the partitions by $B$, giving (1). The population error of one partition is
 $$
@@ -401,7 +403,7 @@ Then $Z<\infty$, $\phi'=Z v\circ\phi$ vanishes at the ends, and $\phi''=Z^2(v^2)
 
 **Corollary to D (Paper).** A rule that does not know $f$ attains the sharp limit in D at every $C^2$ density with $|f'|$ bounded away from zero. It has risk $O(n^{-4/5})$ at every $H^2$ density. Two pilot groups choose the map. We can then count **all** observations, including both pilots. This is an asymptotic construction, with no claim about the best pilot size in practice.
 
-The difficulty is that a small pilot gives a noisy histogram. Scoring its own squared error would charge the map for the pilot's sampling variance. Instead use the **product of two independent fits** to estimate squared bias, then charge for the variance at the final sample size.
+The difficulty is that a small pilot gives a noisy histogram. Scoring its own squared error would charge the map for the pilot's sampling variance. Instead use the **product of two independent fits** to estimate squared bias up to a common offset, then charge for the variance at the remaining sample size.
 
 **Candidates.** For large $n$ take two pilot groups of size $m=\lfloor n^{19/20}/4\rfloor$ each, leaving $N=n-2m$. The exponent is one convenient choice between $9/10$ and 1. Enumerate polynomials $r$ that have rational coefficients and are strictly positive on $[0,1]$, starting with $r=1$. Use the first $\lfloor\log n\rfloor$, omitting any with $Z>\log n$. For each use
 $$
