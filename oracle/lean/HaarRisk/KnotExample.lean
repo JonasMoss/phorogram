@@ -92,9 +92,21 @@ private theorem split_moment (i : Fin n) :
     integral_sub h (integrable_const _), h₂]
   norm_num
 
+private theorem midpointMenu_omission (pick : (Fin n → ℝ) → Finset (Fin n))
+    (hp : ∀ z, (midpointMenu n hn).Wins z (pick z)) :
+    ∃ I : (Fin n → ℝ) → Fin n, (∀ z, pick z = Finset.univ.erase (I z)) ∧
+      ∀ (z : Fin n → ℝ) j, (Real.sqrt 3 + z (I z))^2 ≤ (Real.sqrt 3 + z j)^2 := by
+  have hex (z : Fin n → ℝ) : ∃ i, pick z = Finset.univ.erase i := by
+    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp (hp z).1
+    exact ⟨i, hi.symm⟩
+  choose I hI using hex
+  exact ⟨I, hI, fun z => (midpointMenu_wins_iff n hn z (I z)).mp (hI z ▸ hp z)⟩
+
 /-- The selected loss equals the full grid loss plus the cost of the omitted split. -/
 theorem midpointMenu_integral (I : (Fin n → ℝ) → Fin n)
     (hI : ∀ (z : Fin n → ℝ) j, (Real.sqrt 3 + z (I z))^2 ≤ (Real.sqrt 3 + z j)^2) :
+    Integrable (fun z => (midpointMenu n hn).loss (5*n) z (Finset.univ.erase (I z)))
+      (law (Fin n)) ∧
     (∫ z, (midpointMenu n hn).loss (5*n) z (Finset.univ.erase (I z)) ∂law (Fin n)) =
       3 * n + ∫ z, (3 - (z (I z))^2) ∂law (Fin n) := by
   have he (z : Fin n → ℝ) :
@@ -107,6 +119,7 @@ theorem midpointMenu_integral (I : (Fin n → ℝ) → Fin n)
   have hf : Integrable (fun z : Fin n → ℝ => 5 * (n : ℝ) + ∑ i, ((z i)^2 - 3))
       (law (Fin n)) := (integrable_const _).add hi
   simp_rw [he]
+  refine ⟨hf.add (sharp_integrable I hI), ?_⟩
   rw [integral_add hf (sharp_integrable I hI),
     integral_add (integrable_const _) hi,
     integral_finsetSum _ (fun i _ => (split_moment n i).1)]
@@ -122,14 +135,21 @@ theorem midpointMenu_upper : ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ) (hn : 2 ≤ n)
       3*n + C / (n : ℝ)^2 := by
   obtain ⟨C, hC, h⟩ := sharp_upper
   refine ⟨C, hC, fun n hn pick hp => ?_⟩
-  have hex (z : Fin n → ℝ) : ∃ i, pick z = Finset.univ.erase i := by
-    obtain ⟨i, _, hi⟩ := Finset.mem_image.mp (hp z).1
-    exact ⟨i, hi.symm⟩
-  choose I hI using hex
-  have hmin (z : Fin n → ℝ) := (midpointMenu_wins_iff n hn z (I z)).mp (hI z ▸ hp z)
+  obtain ⟨I, hI, hmin⟩ := midpointMenu_omission n hn pick hp
   simp_rw [hI]
-  rw [midpointMenu_integral n hn I hmin]
+  rw [(midpointMenu_integral n hn I hmin).2]
   exact add_le_add_right (h n hn I hmin) _
+
+theorem midpointMenu_has_winner :
+    ∃ pick : (Fin n → ℝ) → Finset (Fin n), ∀ z, (midpointMenu n hn).Wins z (pick z) := by
+  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
+  have hex (z : Fin n → ℝ) : ∃ i, ∀ j, (Real.sqrt 3 + z i)^2 ≤ (Real.sqrt 3 + z j)^2 := by
+    obtain ⟨i, _, hi⟩ := Finset.univ.exists_min_image
+      (fun i => (Real.sqrt 3 + z i)^2) Finset.univ_nonempty
+    exact ⟨i, fun j => hi j (Finset.mem_univ j)⟩
+  choose I hI using hex
+  have hp (z : Fin n → ℝ) := (midpointMenu_wins_iff n hn z (I z)).mpr (hI z)
+  exact ⟨fun z => Finset.univ.erase (I z), hp⟩
 
 /-- Finite menus with all competitors at deterministic gap two but selected
 excess risk of order at most `n⁻²`. Dividing by length `2*n*d_*` gives a
@@ -142,14 +162,40 @@ theorem example_upper : ∃ C : ℝ, 0 < C ∧ ∀ (n : ℕ), 2 ≤ n →
     (∫ z, M.loss (5*n) z (pick z) ∂law (Fin n)) ≤ 3*n + C / (n : ℝ)^2 := by
   obtain ⟨C, hC, h⟩ := midpointMenu_upper
   refine ⟨C, hC, fun n hn => ?_⟩
-  have : Nonempty (Fin n) := ⟨⟨0, by omega⟩⟩
-  have hex (z : Fin n → ℝ) : ∃ i, ∀ j, (Real.sqrt 3 + z i)^2 ≤ (Real.sqrt 3 + z j)^2 := by
-    obtain ⟨i, _, hi⟩ := Finset.univ.exists_min_image
-      (fun i => (Real.sqrt 3 + z i)^2) Finset.univ_nonempty
-    exact ⟨i, fun j => hi j (Finset.mem_univ j)⟩
-  choose I hI using hex
-  have hp (z : Fin n → ℝ) := (midpointMenu_wins_iff n hn z (I z)).mpr (hI z)
-  exact ⟨midpointMenu n hn, fun z => Finset.univ.erase (I z), hp, midpointMenu_member n hn,
-    midpointMenu_lower n hn, h n hn _ hp⟩
+  obtain ⟨pick, hp⟩ := midpointMenu_has_winner n hn
+  exact ⟨midpointMenu n hn, pick, hp, midpointMenu_member n hn,
+    midpointMenu_lower n hn, h n hn pick hp⟩
+
+/-- The fitted excess noise is precisely the loss above the full grid, minus two. -/
+theorem midpointMenu_noise (pick : (Fin n → ℝ) → Finset (Fin n))
+    (hp : ∀ z, (midpointMenu n hn).Wins z (pick z)) :
+    (∫ z : Fin n → ℝ, ∑ i ∈ pick z, ((z i)^2 - 1) ∂law (Fin n)) =
+      (∫ z, (midpointMenu n hn).loss (5*n) z (pick z) ∂law (Fin n)) - (3*n + 2) := by
+  have he (z : Fin n → ℝ) : (∑ i ∈ pick z, ((z i)^2 - 1)) =
+      (midpointMenu n hn).loss (5*n) z (pick z) - (3*n + 2) := by
+    rw [← (midpointMenu_member n hn _ (hp z).1).2, Menu.loss, Menu.fixed,
+      add_sub_add_left_eq_sub, ← Finset.sum_sub_distrib]
+    exact Finset.sum_congr rfl fun i _ => by ring
+  have hi : Integrable (fun z => (midpointMenu n hn).loss (5*n) z (pick z)) (law (Fin n)) := by
+    obtain ⟨I, hI, hmin⟩ := midpointMenu_omission n hn pick hp
+    simp_rw [hI]
+    exact (midpointMenu_integral n hn I hmin).1
+  simp_rw [he]
+  rw [integral_sub hi (integrable_const _), integral_const, probReal_univ, one_smul]
+
+/-- In particular, for all sufficiently large menus the excess noise is negative. -/
+theorem midpointMenu_negative : ∃ N : ℕ, ∀ (n : ℕ) (hn : 2 ≤ n), N ≤ n →
+    ∀ (pick : (Fin n → ℝ) → Finset (Fin n)), (∀ z, (midpointMenu n hn).Wins z (pick z)) →
+    (∫ z : Fin n → ℝ, ∑ i ∈ pick z, ((z i)^2 - 1) ∂law (Fin n)) < 0 := by
+  obtain ⟨C, _, h⟩ := midpointMenu_upper
+  obtain ⟨N, hN⟩ := exists_nat_gt C
+  refine ⟨N, fun n hn hNn pick hp => ?_⟩
+  have hn' : (2 : ℝ) ≤ n := by exact_mod_cast hn
+  have hc : C < n := hN.trans_le (by exact_mod_cast hNn)
+  have ht : C / (n : ℝ)^2 < 2 := by
+    apply (div_lt_iff₀ (pow_pos (by linarith : (0 : ℝ) < n) 2)).mpr
+    nlinarith
+  rw [midpointMenu_noise n hn pick hp]
+  linarith only [h n hn pick hp, ht]
 
 end OracleCount.Knot
