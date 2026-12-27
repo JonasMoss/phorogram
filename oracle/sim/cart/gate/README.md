@@ -244,3 +244,46 @@ of a positive signed maximum under continuous and 16-cell monitoring.
 The last pair bounds the stopping contribution to the conditional mean
 in raw cost units. Each run checks both flat-wall identities, the narrow
 strip bound and separation from the grid results.
+
+## Positive winners
+
+[The two-cut argument](../../../notes/cart-positive.md) uses the same
+[restored contacts](../../../notes/cart-contact-sign.md) and the bounds
+in [contact_sign.csv](contact_sign.csv). Run from this directory with
+assertions enabled. The first computation takes several minutes. The
+remaining steps use the saved CSV files as inputs.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic contact_sum.cpp -o /tmp/contact_sum
+python3 -B winner.py /tmp/contact_sum > /tmp/winner.csv
+diff -u winner.csv /tmp/winner.csv
+python3 -B positive.py --joint > /tmp/joint.csv
+diff -u joint.csv /tmp/joint.csv
+python3 -B positive.py > /tmp/positive.csv
+diff -u positive.csv /tmp/positive.csv
+python3 -B contact_family.py /tmp/contact_sum > /tmp/contact_family.csv
+diff -u contact_family.csv /tmp/contact_family.csv
+```
+
+* [winner.csv](winner.csv) contains directed integer quadrature sums in
+  units of $2^{-54}$ before the analytic allowance. The subtracted term
+  rounds up, all others round down. Thresholds are in thousandths.
+  Use e.g. `--path 1346` with `winner.py` for one example.
+* [joint.csv](joint.csv) groups results by path and height band, open at
+  the lower endpoint and closed at the upper endpoint, in thousandths.
+  Probabilities are in trillionths of the incoming law. Each side column
+  includes the height restriction. Indices 0 through 3 use increasing
+  distances from the nearer endpoint, given by sorting $5\ell/16$,
+  $6\ell/16$, $7\ell/16$ and $\min(0.67,\ell-0.67)$. A central test
+  certifies winners farther from both endpoints than its distance.
+  An edge test certifies winners nearer to an endpoint.
+* [positive.csv](positive.csv) gives the incoming height cap, strip
+  exponent, exception probability and child loss allowance, then joint
+  left and right probabilities with a positive winner, positive split
+  and forced tip contributions, and bounds for one and two cuts. All
+  numerical bounds use trillionths except the exponent (`rate`) in
+  millionths. Costs are raw. The last four fields report the full-history
+  lower bound, maximum discard loss, three-wall lower bound and bias cap.
+* [contact_family.csv](contact_family.csv) gives lower common and upper
+  enclosing contact masses and lower bounds on the full-history two-cut
+  mean and its increase over one cut. All four bounds use trillionths.
