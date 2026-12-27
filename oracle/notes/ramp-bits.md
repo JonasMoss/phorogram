@@ -2,7 +2,7 @@
 
 Take $n>0$ iid observations on $[0,1]$ with sampling density bounded almost everywhere by $M$. The target is $2x$. We want the exact ordered counts of the occupied bins, using binary prefixes of the observations. Each occupied count is positive. Their number gives both $m^-$ and $m^+$ on success.
 
-**Proof status.** [Lean proves coverage and expected arithmetic charges](../lean/LinearZero/RampCoverage.lean) for the [executable search](../lean/LinearZero/RampProposals.lean). For every nonempty, distinct rational sample in the open unit interval and every precision $b$, the solver returns the composition and reduced loss of a feasible partition within $2^{-b}$ of optimal. This deterministic conclusion includes ties. Under the sampling assumptions above, the adaptive integer test almost surely recovers the exact composition. The cost bound covers specified operations. Full implementation time remains open.
+**Proof status.** [Lean proves coverage and expected arithmetic charges](../lean/LinearZero/RampCoverage.lean) for the [executable search](../lean/LinearZero/RampProposals.lean). For every nonempty, distinct rational sample in the open unit interval and every precision $b$, the solver returns the composition and reduced loss of a feasible partition within $2^{-b}$ of optimal. This deterministic conclusion includes ties. Under the sampling assumptions above, the adaptive integer test almost surely recovers the exact composition. The [implementation bound](ramp-implementation.md) extends the arithmetic charges below to the whole schedule, with a paper proof of the cost in bit operations.
 
 ## How many bits of the sample?
 
@@ -58,6 +58,6 @@ The selected approximate path need not have the same composition as a particular
 
 ## Where the formal proof stops
 
-The charge counts specified arithmetic routines. In particular the scan charge uses the shared trace, proved to give the same records as the generator. The executable graph definition can recompute prefixes. A full implementation bound must account for the chosen scan, graph construction and sorting, projections, feasibility filtering, data movement and the implementation of the arithmetic primitives. The [paper argument](ramp-runs.md) gives a polynomial algorithm. The Lean theorem does not yet bound the running time of the entire executable.
+This charge uses a shared scan trace. The [metered implementation](ramp-implementation.md) instead charges each prefix independently. It also accounts for graph construction, sorting, projections, feasibility filtering, copying and the full sequence of retries. Lean bounds its expected charge. The implementation note gives the arithmetic and memory model that converts the charge to bit operations.
 
 See [the computation overview](ramp-computation.md) for the build commands, [axiom checks](../lean/LinearZeroCheck.lean) and [executable examples](../lean/LinearZeroRun.lean).
