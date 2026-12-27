@@ -146,8 +146,11 @@ $$
  L[R_n(P+t)-m_n]\to G(t)-G(s_*)\quad(t\text{ fixed}),\qquad
  L[m_n-R_n(P)]\to G(s_*).
 $$
-See the [research draft](notes/critical-optimum.md) for proposed routes
-to the open estimates.
+The [pressure reduction](PENALISED-PRESSURE-LEAN.md) derives the
+one-sided risk estimates from a finite Gaussian count comparison,
+homogeneous cost approximation and empirical pressure bounds.
+See the [research draft](notes/critical-optimum.md) for proposed
+routes to these remaining inputs.
 
 ## Verification
 

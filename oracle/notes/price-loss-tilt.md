@@ -363,13 +363,19 @@ noise squares, and the limit of the noise squares on homogeneous
 near minimisers. The translated-grid estimate for the **linear**
 Brownian term is still used in the proposed unit-price slope proof.
 
-An end-to-end proof still needs the first-order ratio bounds for the
-actual density class, uniform empirical and exceptional-region estimates,
-the selected short-bin comparison including its perturbed version in
-§2, the centred pressure approximation with the indicated repairs, and
-the homogeneous pressure and unit-price slope estimates. These include
-stochastic and selection arguments beyond the coefficient computation.
-The following Lean statements verify two parts of the reduction.
+The [first-order ratio bounds](../PENALISED-ATTAINED-LEAN.md) and
+[unperturbed short-loss theorem](../PENALISED-MARKED-LEAN.md) now
+hold in Lean. This capped route still needs the exceptional-region
+estimates at the required precision, the perturbed comparison in §2,
+the centred pressure approximation with repairs, and the homogeneous
+pressure and unit-price slope estimates.
+
+The [Lean pressure reduction](../PENALISED-PRESSURE-LEAN.md) charges
+all long-bin loss without clipping. It verifies measurable selection
+and the passage from fixed-tilt comparisons to the optimal penalty.
+Its negative-tilt bound concerns a potentially larger supremum than
+the one in this draft. The empirical comparison remains open.
+Two earlier Lean results apply to the draft directly.
 
 * [FastLossTilt](../lean/Penalised/FastLossTilt.lean) proves (5) and
   bounds its effect on the infimum of the cost, allowing a random

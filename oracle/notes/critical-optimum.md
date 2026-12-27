@@ -41,6 +41,12 @@ $s\to s_*$ the matching upper estimate is needed only there, along
 sequences converging to $s_*$. The full profile below uses the stronger
 two-sided estimate.
 
+[PressureCriterion.optimal](../lean/Penalised/FastPressureCriterion.lean)
+now combines the finite Gaussian experiment and the empirical comparison
+by repair into one conditional proof. The [pressure overview](../PENALISED-PRESSURE-LEAN.md)
+states the outstanding hypotheses and the difference from the capped
+loss perturbation used in the paper draft.
+
 ## How the constants arise
 
 Put $B_L=L+\tfrac53\log L$. For the proposed

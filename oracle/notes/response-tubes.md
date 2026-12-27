@@ -16,8 +16,15 @@ The [Lean score comparisons](../lean/Penalised/FastBridgeScore.lean)
 prove the refresh bound assuming cancellation and the exterior
 slope sandwich assuming approximate supports. The [Lean path
 comparison](../lean/Penalised/FastInterlace.lean) gives the
-combinatorial part of the count discrepancy. The stochastic
-estimates below have not been checked in Lean.
+combinatorial part of the count discrepancy.
+[PressureScore.identity](../lean/Penalised/FastPressureScore.lean)
+proves the finite Gaussian derivative formula, including for the
+[winning count](../lean/Penalised/FastPressureGrid.lean).
+[PressureCount.jump](../lean/Penalised/FastPressureCount.lean)
+gives the final four-price comparison from approximate tuples.
+The [remaining inputs](../PENALISED-PRESSURE-LEAN.md) include the
+smallness of the score correlation in (1) and the Brownian estimates
+for those tuples.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration

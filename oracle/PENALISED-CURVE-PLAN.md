@@ -21,6 +21,7 @@ the proposed correction is $s_*=2\log(A/(2c))$.
 | Risk at the reference price | [The long and total expected risks converge to the first-order optimum](lean/Penalised/FastAttainedRisk.lean) |
 | Optimality of $P+s_*$ to precision $o(1/L)$ and necessity of $s\to s_*$ | [Conditional on a lower bound on long-bin risk changes](lean/Penalised/FastAttainedLower.lean) |
 | Sufficiency of $s\to s_*$ | Also needs the upper bound along sequences with $s\to s_*$ |
+| Long-bin risk bounds | [Conditional on finite Gaussian and empirical pressure estimates](PENALISED-PRESSURE-LEAN.md) |
 
 ## Rare-event transfer
 
@@ -85,9 +86,13 @@ is an alternative intermediate reduction.
 Lean verifies [interlacing comparisons](lean/Penalised/FastInterlace.lean),
 the [conditional count equivalence](lean/Penalised/FastCountCriterion.lean),
 and [refresh and slope bounds](lean/Penalised/FastBridgeScore.lean).
-Remaining work includes the Gaussian scale derivative, phase prediction,
-probability estimates for the retained innovations and the passage
-from the Brownian model to the empirical histogram.
+The [scale derivative identity](lean/Penalised/FastPressureScore.lean)
+now holds for any bounded measurable statistic. The [finite menu](lean/Penalised/FastPressureGrid.lean)
+specialises it to the winning count per length. The [pressure reduction](PENALISED-PRESSURE-LEAN.md)
+gives the explicit four-price bound, the signed cost expansion and
+the comparison by sample-dependent repairs. Remaining work includes
+bounding the scale correlation, verifying the Brownian cost comparisons
+and transferring the pressure estimate to the empirical histogram.
 
 ## Source search for Lean probability results
 
