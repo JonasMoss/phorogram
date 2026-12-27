@@ -16,8 +16,22 @@ The [Lean score comparisons](../lean/Penalised/FastBridgeScore.lean)
 prove the refresh bound assuming cancellation and the exterior
 slope sandwich assuming approximate supports. The [Lean path
 comparison](../lean/Penalised/FastInterlace.lean) gives the
-combinatorial part of the count discrepancy. The stochastic
-estimates below have not been checked in Lean.
+combinatorial part of the count discrepancy.
+[PressureScore.identity](../lean/Penalised/FastPressureScore.lean)
+proves the finite Gaussian derivative formula, including for the
+[winning count](../lean/Penalised/FastPressureGrid.lean).
+[PressureCount.jump](../lean/Penalised/FastPressureCount.lean)
+gives the final four-price comparison from approximate tuples.
+The [refresh calculation](#gaussian-redraw) proves (1)
+from local hypotheses, including the weighted retention estimate.
+The [Lean pruning proof](#pruning-estimates) verifies
+(3) for winning cuts on the full menu and proves (4) for the dyadic
+cells. It uses a fixed-window length margin that suffices for pruning.
+The [Lean rigidity proof](#grid-rigidity) establishes (2)
+and the winning phase classes. Its conditional prediction estimate
+uses a clipped variance bound. The Gaussian frame and normalized comb,
+the total count-change estimate for the joint plan, and the Brownian
+comparisons for the tuples remain open.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration
@@ -38,7 +52,10 @@ $$
 $$
 Ties between distinct partitions have probability zero by the
 finite Gaussian density and distinct quadratic forms (their
-step-function projection spaces differ). All comparisons below
+step-function projection spaces differ). For the count arguments
+in Lean we use [the fewest bins among maximisers](../lean/Penalised/FastPressureGrid.lean).
+This gives [count stability](../lean/Penalised/FastRefreshTies.lean)
+even on ties when the two winning scores transfer. All comparisons below
 are at one noise level at a time, with uniform constants.
 
 **Target.** We prove
@@ -90,6 +107,12 @@ $$
                    +\tau^2\log p].
 $$
 Absorption proves (2).
+
+[RigidityTheorem.run_bound](../lean/Penalised/FastRigidityTheorem.lean)
+proves (2) for all runs of up to $k$ bins at once, uniformly over the
+comparison interval, with failure at most $p^{-226}$. Its proof uses
+a discrete primitive and constant continuation past the horizon.
+The translated-chain estimate controls the comparator on the same event.
 
 In particular lengths are in $[0.95,1.05]$ eventually, and counts
 in every block differ from $k$ by $O(\log p)$ by Cauchy–Schwarz.
@@ -173,6 +196,19 @@ $$
 $$
 as claimed.
 
+**Alternative verified reduction.** The [conditional Lean proof](#a-conditional-prediction-theorem)
+only needs a second moment for the prediction miss. Clip the standard
+bridge inputs at $\pm\sqrt{700\log p}$ before computing the centers.
+The same comparison in the revealed coordinate holds for these centers.
+One-sided Efron–Stein bounds the clipped variance by
+$O(\tau^2 k A\log p)$. With $g$ the lower gain per unit of the
+revealed normal, take $D=gp^{-9/200}$. Chebyshev, the clipping error
+and the normal near-tie bound together cost $O(p^{-9/200})$ per pair,
+leaving an eventual $p^{-1/60}$ after the union bound. This requires
+the comb and bridge hypotheses of the conditional theorem. This
+polynomial failure is charged to the prediction miss, separately
+from high-confidence failures in the total count comparison.
+
 Select all coarse cells meeting phases within $12b$ of the pilot
 label on their segment, including cells across a segment edge
 when either segment selects them. There are $O(kb/A)$ such cells.
@@ -239,6 +275,20 @@ $\mu=C\sqrt{\log p/a}$ must stay above $-u$, $u=C'\sqrt{h\log p}$,
 up to that duration $T$. The reflection formula gives probability
 $\Phi((u+\mu T)/\sqrt T)-e^{-2\mu u}\Phi((-u+\mu T)/\sqrt T)$,
 bounded by $C u/\sqrt T+2\mu u$ as required.
+
+There is also a [direct grid proof](../lean/Penalised/FastSurvivalMoment.lean).
+Write $X(s)=W(s)+\mu s$, take $D$ an integer multiple of $h$ with
+$\sqrt D\ge u$ and $D\asymp h\log p$, and put $k'=\lfloor R/D\rfloor$.
+If $k'=0$ use the trivial bound. At each $iD$ for $0\le i<k'$, ask
+for a Brownian increment of at least $2\sqrt D$ over the next block,
+followed by a fresh copy of the one-sided grid test from $(i+1)D$.
+Use an auxiliary path long enough to run each test in full. Each
+success has probability $\Pr(Z\ge2)$ times the desired probability
+for $Z$ standard normal. It forces $X(jD)\ge X(iD)+\sqrt D$ for
+every $i<j\le k'$. Thus the number of successes times $\sqrt D$ is
+bounded by the range of $X$ up to $k'D$. Its expectation is
+$O(\sqrt{k'D}+\mu k'D)$, giving the same one-sided estimate.
+The trials need no mutual independence.
 
 For one node multiply the two independent side bounds at $R=a$.
 For two nodes at separation $v\ge 3h$, use the outer sides at
@@ -342,3 +392,574 @@ sequence. The finite horizon here was chosen long enough to
 make rounding and boundary errors negligible directly. The
 active-tuple boundary estimate from the interlacing note is
 unnecessary for this route.
+
+## Gaussian redraw
+
+[RefreshCriterion.optimal](../lean/Penalised/FastRefreshCriterion.lean)
+connects a local test for the [Gaussian grid experiment](#the-finite-experiment)
+to the [optimal price criterion](response-profile.md#pressure-comparison).
+The implication is verified in Lean. The [pruning estimates](#pruning-estimates)
+now give the retained-count bound and discard safety on the full menu.
+The [local rigidity proof](#grid-rigidity) bounds count
+errors within a block and gives a conditional phase prediction estimate.
+The joint redraw plan, the Gaussian coordinates and shift for prediction,
+total count-change bounds, Brownian endpoint comparisons and empirical
+pressure estimates remain open.
+
+### The finite bound
+
+Use $m$ independent standardised Gaussian increments $Z$ at mesh $\delta$
+and horizon $H=m\delta$. Here $m$ counts increments, while in the
+[tube draft](#the-finite-experiment) it denotes the horizon.
+Let $G(tZ)$ be the number of bins per unit length in the winning
+partition at noise amplitude $t$. Assume a nonempty finite menu with
+all widths at least $1/2$ and total length at most $H$ per partition.
+Then $0\le G\le2$. For $t>0$ the [Gaussian identity](../lean/Penalised/FastPressureScore.lean) gives
+$$
+ \rho(t)=t\frac{d}{dt}\mathbb E G(tZ)
+ =\mathbb E\left[G(tZ)\sum_i(Z_i^2-1)\right].
+$$
+Fix any orthogonal coordinates and assign each original score coordinate
+to exactly one group $j$ under the rules below. Write
+
+* $w_j$ for the expected number of coordinates assigned to $j$,
+* $p_j$ for the probability of a bad sample for that group,
+* $q_j$ for the probability of a prediction miss,
+* $D_j$ for the bound on the absolute change of **count per unit length**
+  on good samples.
+
+[RefreshGrid.bound](../lean/Penalised/FastRefreshGrid.lean) proves
+$$
+ \boxed{\rho(t)^2 \le
+ 8\left[16m\sum_j p_j+
+ \left(\sum_j D_j^2\right)\left(\sum_j q_j w_j\right)\right].}
+$$
+This allows different failure rates and retention budgets across blocks.
+The product $q_jw_j$ comes from two separate second moments. It requires
+no independence of the miss event and the retained count.
+
+### Which decisions are allowed?
+
+[RefreshFrame.frame](../lean/Penalised/FastRefreshFrame.lean) preserves both
+the Gaussian law and the scale score under any orthogonal transform.
+[RefreshPilot](../lean/Penalised/FastRefreshPilot.lean) uses three independent
+arrays for original, replacement and pilot coordinates. Each group has
+a deterministic set of coordinates it can replace. The choice of a subset
+may depend on the pilot and on original and replacement coordinates
+outside that set. Swapping the chosen entries preserves the product law.
+The more general [shuffle lemma](../lean/Penalised/FastRefreshSwap.lean)
+only asks that each decision event be invariant under its own permutation.
+
+The [assignment](../lean/Penalised/FastRefreshPlan.lean) must be measurable.
+For group $j$, each assigned coordinate must be among the redrawn ones.
+Within its possible redraw set, the decision to assign $i$ to $j$ must
+ignore changes to any original coordinate of index at least $i$.
+For a dyadic construction one would order the innovations from coarse
+to fine. Decisions can depend on exterior coordinates, including values
+in other blocks.
+
+For the [cut test](../lean/Penalised/FastRefreshSupport.lean), form the
+union $U_j$ of the supports of the cumulative sums of the redrawn
+columns. This set of positions is unchanged by the redraw. Outside
+$U_j$ the two paths agree exactly. On a good sample with no miss, all
+endpoints of the winner must avoid $U_j$. When a miss occurs in either
+sample, and both are good, one needs the change bound $D_j$ whenever
+the original group is nonempty. The good and miss events are evaluated
+under the original law.
+
+The [finite menu](../lean/Penalised/FastPressureGrid.lean) resolves score
+ties by taking a winner with the fewest bins. If both winners avoid the
+changed region their scores transfer exactly between samples. Each
+winner then has minimal count among the other sample's maximisers,
+so the counts agree. [RefreshTies.exchange](../lean/Penalised/FastRefreshTies.lean)
+also handles total-score-preserving exchanges of two subchains with
+unchanged combined count. This convention is confined to the auxiliary
+Gaussian experiment. The empirical estimator retains its original
+observable one-unit near-maximiser assumption.
+
+### Why the bound holds
+
+Write $S_j$ for the sum of the original $Z_i^2-1$ assigned to $j$.
+Each term has mean zero and second moment two by
+[the Gaussian moment calculation](../lean/Penalised/FastRefreshNormal.lean).
+[Coordinate independence](../lean/Penalised/FastRefreshBlind.lean) gives
+cancellation against any measurable statistic that ignores the coordinate,
+including when multiplied by its retention indicator. For two distinct
+terms in a group, the earlier decision ignores the later coordinate.
+This gives [exact orthogonality](../lean/Penalised/FastRefreshMask.lean) and
+$\mathbb E S_j^2=2w_j$.
+
+Let $C=G(tZ)$ and let $R$ be the count per length after the group's
+swap, set equal to $C$ if the group is empty. On each retained event
+the swapped count ignores the corresponding original coordinate, so
+$\mathbb E RS_j=0$. By the union bound and invariance of the law,
+$$
+ \mathbb E(C-R)^2\le2(16p_j+D_j^2q_j).
+$$
+[RefreshBound.Control.bound](../lean/Penalised/FastRefreshBound.lean)
+now bounds $|\mathbb E CS_j|$ by $2\sqrt{(16p_j+D_j^2q_j)w_j}$.
+[Summing](../lean/Penalised/FastRefreshSum.lean) uses Cauchy–Schwarz twice
+and $\sum_jw_j=m$.
+
+### Local estimates sufficient for decay
+
+Take $p\to\infty$ and $t\in[(p+2)^{-1/2},(p-1)^{-1/2}]$.
+The plan may change with $t$, while the grid and menu stay fixed.
+Let $0<a\le1$ and $u=K(\log p)^d$ for fixed constants.
+[RefreshPowers.Local](../lean/Penalised/FastRefreshPowers.lean) asks for
+$m$ and the number of groups each at most $p^{40}$, and $p_j\le p^{-120}$.
+For some collection $I$ of at most $3H/k$ groups where $k$ is block length,
+require
+$$
+ D_j\le u/H,\qquad q_jw_j\le k^2 u p^{-a}\quad(j\in I).
+$$
+All remaining groups must have zero cap and empty miss event.
+Then for all sufficiently large $p$, uniformly on this interval,
+$$
+ |\rho(t)|\le 15p^{-a/5}.
+$$
+Indeed $r=p^{-a/5}$ eventually satisfies $u\le1/r$.
+The first error $m\sum_jp_j$ is at most $r^2$ and the product of
+the two sums in the second error is at most $9r^2$.
+[RefreshRate.small_corr](../lean/Penalised/FastRefreshRate.lean) checks
+the constants. [RefreshPowers.Experiments.correlation](../lean/Penalised/FastRefreshPowers.lean)
+then supplies the uniform smallness needed for the slope bound.
+
+The proposed application of the [tube argument](#the-finite-experiment)
+uses the following four types. The plan must still implement these
+groups and verify the geometric and prediction hypotheses together.
+Here $k\asymp p^{1/3}$, coarse cell size $A\asymp p^{-1/6}$, fine test
+radius $\ell\asymp p^{-1/3}$ and pilot tolerance $b=p^{-1/200}$.
+
+| Group | Intended control of $q_jw_j/k^2$ up to logarithms |
+|---|---|
+| Coarse increments | Take the miss event to be certain. There are $O(k/A)$ coordinates, giving $O(p^{-1/6})$. |
+| Pilot-selected retained innovations | Take the miss event to be certain. A second-moment bound on retained counts gives $O(\sqrt b)=O(p^{-1/400})$. |
+| Other retained innovations | Prediction gives $q_j=O(p^{-c})$ and the retention estimate gives $w_j=O(k/\ell)$ up to logarithms. |
+| Discarded innovation, one group per coordinate | Redraw it only on a failed test. Use the empty miss event and zero cap. |
+
+For the middle rows, [RefreshRetention.cells](../lean/Penalised/FastRefreshRetention.lean)
+proves $w_j^2\le B n V$ if at most $B$ of $n$ cells contribute and
+each cell count has second moment at most $V$. Selection can depend on
+the counts. [SurvivalScale.cell](../lean/Penalised/FastSurvivalScale.lean)
+gives $V=C(A/\ell)^2(\log p)^7$ for the aligned dyadic cells, and
+[SurvivalSaving.saving](../lean/Penalised/FastSurvivalSaving.lean) applies
+this estimate to any plan covered by the selected cell counts.
+
+### The deterministic pruning test
+
+For $Y(s)=\sqrt6\,s^2/2+tW(s)$, let $c$ be a winning cut with neighbours
+$l,r$. Suppose both adjacent lengths are at least $1/2$ and the absolute
+increments of $tW$ on those bins are at most $1/8$. The two chord
+slopes are then strictly increasing. Keeping both chord slopes as trial
+heights gives a [supporting line](../lean/Penalised/FastRefreshCut.lean)
+at every feasible location for the moved cut.
+
+Suppose $0<h\le\ell$, $|x-c|\le h$ and $|y-x|\le\ell$.
+Require feasible moves to $c-\ell,c+\ell,y$ with all other bins fixed.
+Assume $M\ge0$, $\sqrt6\,\ell^2/2\le tM\sqrt\ell$ and
+$$
+ W(c\pm\ell)-W(c)\le M\sqrt\ell,\qquad W(x)-W(c)\le M\sqrt h .
+$$
+[RefreshPrune.test](../lean/Penalised/FastRefreshPrune.lean) gives
+$$
+ W(y)-W(x)\ge -7M\left(\sqrt h+\frac{|y-x|}{\sqrt\ell}\right).
+$$
+A failed test therefore excludes such a cut in the node.
+The [full-menu result](#pruning-estimates) verifies the
+simultaneous increment and length bounds, proves move feasibility,
+and controls the second moment of the number of passing nodes.
+
+### Verification of gaussian redraw
+
+    lake build Penalised
+    lake env lean oracle/lean/PenalisedRefreshAudit.lean
+    lake env lean oracle/lean/PenalisedPressureAudit.lean
+
+The refresh audit checks 94 declarations and the pressure audit checks
+111. Both report only propext, Classical.choice and Quot.sound.
+
+## Pruning estimates
+
+The [tube draft](#the-finite-experiment) needs both a reliable test for
+discarding a midpoint innovation and a bound on how many innovations pass.
+Both estimates are now proved for the finite grid. The [refresh proof](#gaussian-redraw)
+still needs a joint plan that routes the coordinates, predicts the phases
+and bounds changes in the count.
+
+Here $m$ counts mesh increments, $d$ is the mesh, $H=md$ is the horizon
+and $t$ is the noise amplitude. The draft uses $m$ for the horizon.
+Write $q=A/a$ for the integer number of test radii per coarse cell in
+this note. The pressure variable is $p$.
+
+### Two theorem statements
+
+**Cell second moment.** Take $p\ge2$, $1\le q$, $q2^J\le m\le p^{40}$,
+$a=2^Jd$, $A=qa$ and $M=\sqrt{500\log p}$. For each level
+$i=0,\ldots,J-1$ take $h=2^id$ and the $A/h$ nodes in a cell starting
+at a nonnegative mesh vertex. Count a node at $x$ only when both
+directions fit inside the horizon and
+$$
+ W(x\pm jh)-W(x)\ge-7M\left(\sqrt h+jh/\sqrt a\right),
+ \qquad 0\le j\le a/h .
+$$
+Let $N_I$ be the sum of these counts plus $2q$ for the coarser levels.
+[SurvivalScale.cell](../lean/Penalised/FastSurvivalScale.lean) proves
+$$
+ \mathbb E N_I^2\le C q^2(\log p)^7
+$$
+with an absolute constant. The law is that of the finite independent
+standard normals used in the pressure calculation. Extra pruning, such
+as removing all fine nodes near a global endpoint, only decreases the
+count. Safety of a separate boundary rule requires checking which cuts
+can occur there.
+
+**Discard safety.** Use the [full menu](../lean/Penalised/FastSurvivalMenu.lean)
+of all grid partitions of $[0,H]$ with lengths in $[1/2,2]$, with
+$H\ge2050$, $1/1024$ a multiple of $d$ and $m\le p^{40}$. For all
+sufficiently large $p$ and every $t$ in
+$[(p+2)^{-1/2},(p-1)^{-1/2}]$,
+[SurvivalScale.simultaneous](../lean/Penalised/FastSurvivalScale.lean)
+gives a measurable exceptional set of probability at most $p^{-168}$.
+Off this set every winning bin has length in $[3/4,3/2]$.
+For any [admissible test](../lean/Penalised/FastSurvivalReject.lean)
+that rejects a node, any change to a second good input that leaves
+the noise unchanged outside the open node preserves the selected count.
+The tie rule takes the least count among maximisers.
+
+The test requires aligned start, width and radius, a parent within the
+horizon, $0<h\le nh\le a\le1/8$ and
+$\sqrt6\,a^2/2\le tM\sqrt a$. It checks the same inequalities through
+step $n$ and rejects if either side overflows the horizon. The curvature
+condition holds, for example, if $(p+2)a^3\le1$. The noise condition
+$tM\sqrt{3/2}\le1/8$ follows from the large-price estimate.
+The same exceptional set works for all the tests. The second input
+may be dependent on the original.
+
+### Counting successful starts
+
+[SurvivalTail.tail](../lean/Penalised/FastSurvivalTail.lean) handles the
+more general event
+$$
+ E=\{W(jh)-W(0)\ge-u-bjh,\ 0\le j\le n\}
+$$
+for $h>0$, $b\ge0$, $u\le A_0\sqrt h$ with $A_0\ge0$ and
+$b\sqrt{nh}\le B_0$. Write $V=\mathbb E\sup_{0\le s\le1}|W(s)-W(0)|$
+and $\gamma=\Pr(Z\ge2)$ for a standard normal $Z$. Then
+$$
+ \sqrt n\Pr(E)\le 2(1+A_0)\left(1+\frac{2V+B_0}{\gamma}\right).
+$$
+
+Choose $\ell=\lceil(1+A_0)^2\rceil$, $D=\ell h$, $k=\lfloor n/\ell\rfloor$.
+When $k=0$ use probability at most one. Otherwise, at each $iD$,
+$0\le i<k$, require an upward Brownian increment at least $2\sqrt D$
+on the next block and a fresh copy of $E$ starting at $(i+1)D$.
+Each trial has probability $\gamma\Pr(E)$ by independent increments.
+The trials can overlap. Work on an auxiliary Wiener path long enough to
+run the tests in full.
+
+For the drifted path $Y(s)=W(s)-W(0)+bs$, every success guarantees
+$Y(jD)\ge Y(iD)+\sqrt D$ for every $i<j\le k$.
+Indeed the later test can lose at most $u\le\sqrt D$ in drifted height.
+Thus the [total charge](../lean/Penalised/FastSurvivalRecords.lean)
+of $\sqrt D$ per success is bounded by twice the absolute Brownian
+oscillation from the origin up to $kD$, plus $bkD$.
+[Taking expectations](../lean/Penalised/FastSurvivalMoment.lean) gives
+$$
+ k\sqrt D\,\gamma\Pr(E)\le 2\sqrt{kD}\,V+bkD .
+$$
+The claimed estimate follows by rounding. This argument needs no
+interpolation between sampled points.
+
+For the fine test one may take $A_0=B_0=7M$ even for truncated
+directions. [Reversal](../lean/Penalised/FastSurvivalLaw.lean) and
+[independence](../lean/Penalised/FastSurvivalEvents.lean) apply on
+disjoint increment spans, including spans sharing a single endpoint.
+For a pair $j$ steps apart, use full outer directions and inner
+directions of $\min(n,\lfloor j/2\rfloor)$ steps. For $j<2$ use one
+node. The [pair bound](../lean/Penalised/FastSurvivalKernel.lean) is
+$$
+ \frac{K^4}{n}\left(\frac1n+\frac4{j+1}\right),
+ \qquad K=2(1+7M)\left(1+\frac{2V+7M}{\gamma}\right).
+$$
+The harmonic sum costs one logarithm. Cauchy–Schwarz across levels
+costs two more. The other four come from $K^4$. The
+[Wiener sampling identity](../lean/Penalised/FastSurvivalSample.lean)
+holds pointwise at the vertices, and the standardised increments have
+exactly the product Gaussian law.
+
+### Why a rejected node is safe
+
+[SurvivalConfidence.simultaneous](../lean/Penalised/FastSurvivalConfidence.lean)
+bounds the probability of any increment exceeding $M$ standard deviations
+over the ordered vertex pairs by $(m+1)^2 e^{-M^2/2}$.
+This includes both signs. With $M^2=500\log p$ the resulting
+$p^{-168}$ bound suffices for the Lean budget $p^{-120}$. The draft's
+stronger $p^{-200}$ convention can use $M^2=600\log p$ in the same
+finite bound.
+
+The [fixed-window comparison](../lean/Penalised/FastSurvivalMargin.lean)
+uses $tM\sqrt{1026}\le10^{-6}$, which holds eventually uniformly in $t$.
+Every selected bin belongs to a contiguous [window](../lean/Penalised/FastSurvivalWindow.lean)
+with endpoints at cuts and length $S\in[1024,1026]$. The winning
+partition restricted to that window beats every feasible replacement.
+There is a [competitor](../lean/Penalised/FastSurvivalRound.lean) with
+all lengths in $[1,1+1/1024]$.
+
+Center $X(s)=t(W(s)-W(l))$ at the window start $l$. Subtract the
+increment of $2s^3-3s/2+2\sqrt6\,sX(s)$ from each edge score.
+For an edge of length $d'$ with centered noise endpoints $u,v$, the
+[remainder after centering](../lean/Penalised/FastSurvivalPenalty.lean) is
+$$
+ -\frac{d'+2}{2}(d'-1)^2+
+ \frac{(v-u)^2}{d'}-\sqrt6\,d'(v+u).
+$$
+The last two terms together have magnitude at most $d'/10^5$.
+The competitor's length penalty is also at most $d'/10^5$.
+After telescoping, the [sum of squared deviations](../lean/Penalised/FastSurvivalCompare.lean)
+of the winner is at most $3S/10^5<1/16$. This gives the fixed
+margin. The [run theorem](#grid-rigidity) gives the
+sharper vanishing error for runs of $k\asymp p^{1/3}$ bins using
+translated Gaussian sums.
+
+With this margin all test moves are [feasible](../lean/Penalised/FastSurvivalFeasible.lean).
+A cut in the open parent therefore forces the deterministic inequalities,
+and the test only uses vertices outside the open parent. A failed test
+excludes all winning endpoints there. [SurvivalDiscard.pilot](../lean/Penalised/FastSurvivalDiscard.lean)
+constructs the singleton pilot whenever the rotation column is supported
+in that open parent. [SurvivalMargin.discard](../lean/Penalised/FastSurvivalMargin.lean)
+verifies its refresh check, zero cap, empty miss event and failure budget
+for a plan using that pilot.
+
+### What remains for the score estimate
+
+For a group covered by selected cell counts, a selected fraction at most
+$\eta^2$ gives
+$$
+ \mathbb E\,\#\{\text{assigned coordinates}\}
+ \le C\eta\,(\#\text{cells})\,q\,(\log p)^{7/2}.
+$$
+[SurvivalPilot.fraction](../lean/Penalised/FastSurvivalPilot.lean)
+works in any Gaussian frame. [SurvivalSaving.saving](../lean/Penalised/FastSurvivalSaving.lean)
+combines this with a miss probability. If the number of cells times $q$
+is $O(k^2)$ and the product of $\eta$ and the miss probability is
+at most $p^{-\alpha}$, this gives the weighted bound in
+[RefreshPowers.Local](../lean/Penalised/FastRefreshPowers.lean).
+The pilot case uses $\eta=p^{-1/400}$ for a fraction $p^{-1/200}$.
+
+The actual rotation and assignment still have to realize these supports
+and count covers together. The [conditional prediction bound](#a-conditional-prediction-theorem)
+needs a normalized comb and a Gaussian frame for the plan. The size of
+the count change on a miss, Brownian tuple comparisons and empirical pressure transfer
+also remain separate prerequisites for the proposed $11/3$ coefficient.
+
+### Verification of pruning estimates
+
+    lake build Penalised
+    lake env lean oracle/lean/PenalisedSurvivalAudit.lean
+
+The audit checks 164 declarations in 28 modules. Only propext,
+Classical.choice and Quot.sound occur.
+
+## Grid rigidity
+
+The [tube argument](#the-finite-experiment) needs to control the cuts
+chosen by the optimiser and to predict roughly where those cuts land
+after the fine noise is refreshed. The first part is proved in Lean.
+The second has a quantitative reduction to constructing the Gaussian
+coordinates and a suitable shift of the revealed path.
+
+### What holds for the full menu
+
+Use $m$ independent standard normals $Z$, mesh $d$, horizon $H=md$
+and the partial sum path $W$ with increments $\sqrt d\,Z_i$.
+The draft uses $m$ for the horizon. For $p\ge125$ put
+$k=\lceil p^{1/3}\rceil$ and $M=\sqrt{700\log p}$. Assume
+
+* $1/d$ is an integer, $d\le1/k$, $H\ge2k$ and $m\le p^{40}$,
+* the nonempty menu consists of all grid partitions with widths in $[1/2,2]$.
+
+For $t\in[(p+2)^{-1/2},(p-1)^{-1/2}]$ put
+$Y_t(u)=\sqrt6\,u^2/2+tW(u)$. Use the [finite selector](../lean/Penalised/FastPressureGrid.lean)
+maximising
+$$
+ \sum_{[u,v]}\left(\frac{(Y_t(v)-Y_t(u))^2}{v-u}-1\right)
+$$
+with the fewest bins among maximisers.
+
+**Run theorem.** [RigidityTheorem.simultaneous and run_bound](../lean/Penalised/FastRigidityTheorem.lean)
+give one measurable exceptional set of probability at most $p^{-226}$.
+Off it, simultaneously in $t$, any subfamily $B$ of selected bins
+contained in a window of length at most $2k$ satisfies
+$$
+ \sum_{e\in B}|s_e-1|\le10000 M^2,\qquad
+ k\sum_{e\in B}(s_e-1)^2\le303000 M^4,\qquad s_e=e_2-e_1.
+$$
+In particular every run of at most $k$ bins satisfies (2) with
+$C=303000\cdot700^2$. The constants are deliberately loose.
+Gaps and contact with either endpoint are allowed in the window bound.
+
+**Consequences.** For all sufficiently large $p$, uniformly in the
+eligible grids, [RigidityWinner.eventual](../lean/Penalised/FastRigidityWinner.lean)
+gives the following conclusions with the same exceptional set.
+
+* Every selected width is in $[19/20,21/20]$. Every fitted chord slope
+  differs from $\sqrt6$ times its bin midpoint by at most $1/4$.
+* In a real interval of length $s\le2k$ inside the horizon, the number
+  of complete bins differs from $s$ by at most $4+7000000\log p$.
+  [Clamping the endpoint potential](../lean/Penalised/FastRigidityTrim.lean)
+  charges at most two partial bins. A comparison of **total** counts
+  after refreshing a block still requires control on both exterior sides.
+* Put $J=\lceil p^{1/60}\rceil$, $r=k/J$ and $b=p^{-1/200}$.
+  Every segment of length $r$ contains an interior cut. For any two
+  cuts $u,v$ in a segment of length at most $r$, [the displacement bound](../lean/Penalised/FastRigidityPhase.lean)
+  gives an integer $a$ with $J(v-u-a)^2\le606000 M^4$.
+  This gives [phase error $o(b)$](../lean/Penalised/FastRigidityRates.lean).
+  Round any anchor cut to the midpoint of its cell in a circle grid
+  of $\lceil1/b\rceil$ equal cells. [Every cut](../lean/Penalised/FastRigidityLabels.lean)
+  in that segment is within $b$ of the resulting label modulo one.
+
+### How the proof controls a random partition
+
+A union bound over the optimised partitions would be too expensive.
+For $R_n(x)=\sum_{i<n}W(x+i)$, control the differences
+$R_n(x+h)-R_n(x)$ at all mesh starts, mesh shifts $0\le h\le1$ and
+$n\le m$. Continue $W$ constantly past the horizon. The mesh increments
+in these $n$ strips are disjoint, so [the variance](../lean/Penalised/FastRigidityRows.lean)
+is at most $nh$. The [Gaussian union bound](../lean/Penalised/FastRigidityUniform.lean)
+costs $2(m+1)^3\exp(-M^2/2)$ for the threshold $M\sqrt{nh}$.
+
+Write $F(x)=d\sum_{0\le i<x/d}W(id)$ at mesh points. After subtracting
+an endpoint difference, the [exact score identity](../lean/Penalised/FastRigidityScore.lean)
+has a negative cubic loss $(s+2)(s-1)^2/2$, noise squares and
+$\sqrt6\,t$ times the cross term
+$$
+ X(u,v)=2(F(v)-F(u))-(v-u)(W(u)+W(v)).
+$$
+On an $n$-bin unit chain the cross sum is
+$2(F(x+n)-F(x))-R_n(x)-R_n(x+1)$. Averaging rows over one unit
+controls the primitive. The [unit chain bound](../lean/Penalised/FastRigidityTranslate.lean)
+is $3M\sqrt n$, with translation cost at most $6M\sqrt{n|\delta|}$.
+
+[Bisect a patch](../lean/Penalised/FastRigidityChain.lean) by bin count.
+Only the right reference chain moves at a split. Its shift is at most
+the total absolute deviation in the left half. If $U=\sum |s_e-1|$,
+Cauchy–Schwarz bounds the sum of $\sqrt{n_i U_i}$ over disjoint
+children by $\sqrt{n U}$. The cross sum for a patch of $n\le 2^j$
+bins is bounded in absolute value by
+$$
+ 3M\sqrt n + 6M(j+1)\sqrt{nU}.
+$$
+This estimate works on the same event for the selected patch and its
+[aligned comparator](../lean/Penalised/FastRigidityRound.lean). On spans
+in $[k/2,2k]$ the latter fills the exact endpoints with widths in
+$[1,1+5/k]$. Optimality, $kt\sqrt k\le4$ and the scaled noise bounds
+give $S=k\sum(s_e-1)^2\le3000M^3(1+\sqrt U)$ and $U^2\le4S$.
+[Absorption](../lean/Penalised/FastRigidityAbsorb.lean) gives both stated
+bounds. [Extension](../lean/Penalised/FastRigidityExtend.lean) encloses
+short subfamilies in such a patch, extending inward at the boundary.
+
+### A conditional prediction theorem
+
+Fix a segment $[x,y]$ of length $r>8$ and a label $w$. Restrict
+partitions to the narrow widths above, with all their cuts in this
+segment within phase distance $b$ of $w$. Optimise also over heights
+$h_e$ within $1/4$ of the prescribed midpoint value. The objective is
+$$
+ \sum_e(2h_e(Y(e_2)-Y(e_1))-h_e^2s_e-1).
+$$
+For every nonempty class the [maximum is attained and continuous](../lean/Penalised/FastRigidityClass.lean)
+in $Y$. For each partition, clip the fitted heights to their permitted
+intervals. The winning class from the run theorem attains the original
+score.
+
+Two deterministic estimates apply to all candidates. Under a shift from
+$Y$ to $Y-U$ with $U$ vanishing at the horizon ends, [telescoping](../lean/Penalised/FastRigidityShift.lean)
+rewrites the score change as
+$$
+ \sum_e \left[2(h_e-\sqrt6\,e_1)U(e_1)+2(\sqrt6\,e_2-h_e)U(e_2)\right].
+$$
+Both coefficients lie in $[1,4]$.
+
+* **Directional gain.** Suppose $U$ is nonnegative, vanishes outside
+  $(x,y)$ and is supported within phase distance $9b$ of $w$. Suppose
+  $U\ge d_0\ge0$ on the $b$-band in $[x+2,y-2]$. Then the
+  [target class gains at least $(r-8)d_0$](../lean/Penalised/FastRigidityComb.lean).
+  Classes farther than $10b$ from $w$ are unchanged. Complete bins in
+  the central interval cover at least $r-8$ units of length.
+* **Bridge changes.** For a block of length $k$, suppose the noise paths
+  agree off the open block and every grid vertex has a preceding or equal
+  shared mesh point within distance $A\le1/2$. Each cut's squared noise
+  change can be charged to the [increments since its shared point](../lean/Penalised/FastRigidityBridge.lean).
+  These strips are disjoint for left endpoints, and separately for
+  right endpoints. The [Lipschitz constant](../lean/Penalised/FastRigidityLipschitz.lean)
+  in the Euclidean norm of standardised increments is at most
+  $L=8|t|\sqrt{2(k+8)A}$. This passes to any affine bridge
+  parametrisation with nonexpansive increment map.
+
+#### Why a second moment suffices
+
+Fix the other revealed data. Let $F$ be one constrained maximum as a
+function of $n$ standard bridge coordinates. Its [attaining affine
+candidate](../lean/Penalised/FastRigidityConcentration.lean) gives a supporting
+slope $a$ with $\sum a_i^2\le L^2$, by testing a displacement along $a$.
+Clip each input to $[-M,M]$ and call the resulting score $F_M$. At a
+fixed input, changing coordinate $i$ decreases $F_M$ by at most
+$2M|a_i|$. Summing squared decreases and applying the repository's
+[one-sided Efron–Stein theorem](../lean/SampleMenu/Stein.lean) to $-F_M$
+gives $\operatorname{Var} F_M\le4M^2 L^2$. The supporting slope need
+never be chosen measurably. By [Chebyshev and a Gaussian tail bound](../lean/Penalised/FastRigidityStein.lean),
+$$
+ \Pr\{|F-\mathbb EF_M|\ge D\}\le
+ R(D)=2n\exp(-M^2/2)+4M^2L^2/D^2.
+$$
+The center here is the **clipped** mean. The shift acts on the revealed
+coordinate, so the gain and flatness apply at every clipped bridge input
+and pass directly to these means.
+
+[**RigidityConditional.disagreement**](../lean/Penalised/FastRigidityConditional.lean)
+uses two nonempty classes separated by more than $10b$. Assume the
+continuous family and affine bridge hypotheses in Pair and Frame.
+Write $Z$ for the shared revealed standard normal. Each bridge vector
+separately has product standard normal law jointly with $Z$. The two
+vectors can depend on one another. Increasing $Z$ by $s\ge0$ must
+give the downward shift above with $d_0=cs$, $c>0$. Write $g=(r-8)c$.
+The probability that the first class beats or ties the second on path
+one, with the reverse inequality on path two, is at most
+$$
+ 4R(D)+\frac{4D}{g\sqrt{2\pi}} .
+$$
+
+[**RigiditySaving**](../lean/Penalised/FastRigiditySaving.lean) checks the
+power saving. With $n\le p^{40}$, $A\le Bp^{-1/6}$ and
+$|t|\sqrt{rb}\le K g$ for fixed $B,K$, the lemma normalized gives
+$L/g\le8K\sqrt{12B}\,p^{-29/400}$. Choose $D=g p^{-9/200}$.
+The variance term is $O(p^{-11/200}\log p)$. The lemmas room and
+single bound each event by $(8+4/\sqrt{2\pi})p^{-9/200}$ eventually.
+There are at most $8p^{2/75}$ segment and ordered label pair choices.
+The lemmas final_budget and union give an eventual bound $p^{-1/60}$
+on the union when those event bounds hold on the common probability
+space. The high-confidence failures for the two original winners
+are separate.
+
+### Outstanding steps
+
+1. Construct the coarse and bridge coordinates and the revealed comb
+   for each pair, with the stated height, support and norm bound.
+   Apply the conditional result with all other revealed coordinates
+   fixed and integrate over them. Connect the winning labels to the
+   actual pilot and the selected-cell cover.
+2. Control changes in the total count using interlacing on unchanged
+   sides. Combine the count and prediction bounds with [pruning](#pruning-estimates)
+   in a single [redraw plan](#gaussian-redraw).
+3. The [pressure comparison](response-profile.md#pressure-comparison) still requires
+   the Brownian endpoint and empirical transfer estimates. The proposed
+   optimal coefficient $11/3$ remains conditional.
+
+### Verification of grid rigidity
+
+    lake build Penalised
+    lake env lean oracle/lean/PenalisedRigidityAudit.lean
+
+The audit checks 167 declarations in 32 modules. Only propext,
+Classical.choice and Quot.sound occur.

@@ -7,15 +7,21 @@ and the [global selection argument](reviews/curve-selection-ref.md).
 Neither reported a blocking error within its scope. Both rely on inputs
 from the earlier reductions. They do not constitute external peer review.
 
-## What to prove next
+## Status of the optimal penalty
 
-| Target | Current status | Main difficulty |
-|---|---|---|
-| Counting near ties and bounding selected marks | [Finite Lean checks](lean/Penalised/FastCurveAudit.lean) and [block comparisons](lean/Penalised/FastMarkAudit.lean) | Instantiate them with measurable events and uniform errors |
-| Empirical bridge approximation | [Simultaneous interval KMT](lean/Penalised/FastKmtInterval.lean) | Conditional rescaling and motion exchange |
-| Compact two-endpoint scan | Paper proof using Kabluchko, Proposition 1 | Exact two-parameter, locally stationary extreme-value asymptotic |
-| Law around a Brownian minimum | Pieces available upstream | Joint density in minimum and time, conditional paths on both sides |
-| Price minimising expected risk | [Conditional argmin theorem](notes/critical-optimum.md) | Check rare-event proof and control increments of long-bin risk |
+The [scan proofs](PENALISED-SCAN-LEAN.md), [tile comparison](PENALISED-EVENT-LEAN.md)
+and [endpoint limits](PENALISED-ENDPOINT-LEAN.md) now support the
+[expected short-loss theorem](notes/critical-geometry.md#expected-short-bin-loss). The [first-order criterion](notes/price-localisation.md#first-order-risk)
+covers all deterministic nonnegative prices. With $P=L+\tfrac{11}3\log L$,
+the proposed correction is $s_*=2\log(A/(2c))$.
+
+| Target | Lean status |
+|---|---|
+| Competitive price ratios | [Only ratio one can compete](lean/Penalised/FastAttainedGlobal.lean) |
+| Risk at the reference price | [The long and total expected risks converge to the first-order optimum](lean/Penalised/FastAttainedRisk.lean) |
+| Optimality of $P+s_*$ to precision $o(1/L)$ and necessity of $s\to s_*$ | [Conditional on a lower bound on long-bin risk changes](lean/Penalised/FastAttainedLower.lean) |
+| Sufficiency of $s\to s_*$ | Also needs the upper bound along sequences with $s\to s_*$ |
+| Long-bin risk bounds | [Conditional on finite Gaussian and empirical pressure estimates](notes/response-profile.md#pressure-comparison) |
 
 ## Rare-event transfer
 
@@ -41,8 +47,8 @@ The Lean target `lake build Penalised` includes these results.
   from relative bounds after phase averaging and the unique minimiser
   of the scalar profile, including the $11/3$ price coefficient.
 
-The Brownian shifts, conditional scans, empirical geometry and
-phase retention still need Lean instantiations. The [chain audit](reviews/price-chain.md) lists the remaining
+The [global loss proof](lean/Penalised/FastMarkedRisk.lean) now includes
+exceptional samples and flats. The [chain audit](reviews/price-chain.md) lists the remaining
 dependencies of the [argmin theorem](notes/critical-optimum.md).
 
 ## Long-bin increment
@@ -80,9 +86,26 @@ is an alternative intermediate reduction.
 Lean verifies [interlacing comparisons](lean/Penalised/FastInterlace.lean),
 the [conditional count equivalence](lean/Penalised/FastCountCriterion.lean),
 and [refresh and slope bounds](lean/Penalised/FastBridgeScore.lean).
-Remaining work includes the Gaussian scale derivative, phase prediction,
-probability estimates for the retained innovations and the passage
-from the Brownian model to the empirical histogram.
+The [scale derivative identity](lean/Penalised/FastPressureScore.lean)
+now holds for any bounded measurable statistic. The [finite menu](lean/Penalised/FastPressureGrid.lean)
+specialises it to the winning count per length. The [pressure reduction](notes/response-profile.md#pressure-comparison)
+gives the explicit four-price bound, the signed cost expansion and
+the comparison by sample-dependent repairs. Remaining work includes
+verifying the Brownian cost comparisons and transferring the pressure
+estimate to the empirical histogram.
+
+The [Gaussian refresh calculation](notes/response-tubes.md#gaussian-redraw) now
+reduces the correlation estimate to a plan for redrawing coordinates
+and quantitative estimates for count changes, prediction misses and
+the number of innovations retained. The [dyadic pruning proof](notes/response-tubes.md#pruning-estimates)
+now bounds the cell second moment, gives a fixed width margin on the
+full grid menu and verifies the singleton discard check for a supported
+column. The [local rigidity proof](notes/response-tubes.md#grid-rigidity)
+establishes the uniform run bound, narrow lengths and coherent phases.
+The conditional label comparison uses clipped Efron–Stein and gives
+a polynomial saving after summing over the segment and label choices.
+The remaining tasks include constructing the Gaussian frame and comb,
+verifying total count changes and fitting these estimates into one plan.
 
 ## Source search for Lean probability results
 

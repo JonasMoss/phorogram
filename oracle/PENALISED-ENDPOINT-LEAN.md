@@ -81,24 +81,16 @@ boundary. The following conclusions hold along subsequences.
   lets the weight and scan tolerances go to zero. The additive error
   is retained when the expected short count is very small.
 
-## Remaining work on the optimal penalty
+## From endpoint counts to the optimal penalty
 
-[MarkedBase](lean/Penalised/FastMarkedBase.lean) defines the short-bin
-loss and its scaled expectation with raw heights for positive powers
-and a $1/n$ uniform mixture for twice forward KL. This module contains
-definitions only. The next proof should compare that loss with the
-weighted counts above on good bins, then control the exceptions using
-the count and squared-noise estimates in [ShapeSparse](lean/Penalised/FastShapeSparse.lean).
-This requires measurability and integrability for the restricted loss,
-including a polynomial bound on the global exception. Combine the
-finite pieces with a single assignment of junctions and bound the
-flat contribution separately.
-
-The [optimal-price argument](notes/critical-optimum.md) still needs
-coarse price localisation and the long-bin risk response at nearby
-prices, especially bounded offsets. A first-order limit of the long
-endpoint count does not control that difference to order $1/L$.
-The conditional argmin theorem therefore remains conditional.
+[Expected short-bin loss and localisation](notes/critical-geometry.md#expected-short-bin-loss)
+converts these counts to the realised divergence in expectation,
+including exceptional samples, junctions and flats. It proves a
+strict gap for prices with bounded-above transition offsets near
+ratio one. The [global first-order result](notes/price-localisation.md#first-order-risk)
+now covers all ratios and proves the reference risk limit. The
+[optimal-price argument](notes/critical-optimum.md) still needs
+control of long-bin risk changes at order $1/L$.
 
 ## Reproduction
 
