@@ -94,9 +94,8 @@ phi(2^15) 0.22103 0.00100, minus .153 r^-1/2: 0.22019
 phi(2^18) 0.22040 0.00100, minus .153 r^-1/2: 0.22010
 
 == bound.py
-plain chain beta > 0.0025900627966046054 at h,M = 56 1.9  c > 0.0030174231580443653
-penalized chain beta > 0.0023716173864171564 at h,M = 58 2.05  c > 0.002762934255175987
-with 0.2075 <= C <= 0.2262 (95% interval, not a proof): beta > 0.0067508780248139435  c > 0.007864772898908244
+Rounded for display: gamma lower, upper 0.5825971566838781 0.5825972150182429
+beta lower, c lower 0.00824335483072754 0.00960511017183635
 
 == check_small.py
 paths 40 largest difference 9.044953896975017e-09

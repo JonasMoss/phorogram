@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** Written by one agent. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. Nothing here is in Lean. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** Written by one agent. The proofs in sections 2, 4 (original version) and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. Nothing here is in Lean. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -13,7 +13,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and compatible with the simulation if a second term is allowed |
-| C | $0.00276<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
+| C | $0.00960<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
 | C | $c<2\gamma$ | proved, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | proved, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | proved, section 5 |
@@ -131,30 +131,77 @@ $c(r,2r)$ is far below $2\gamma\beta(r)$ ($0.1654$ against $0.2246$ at $r=2^{14}
 
 ## 4. Proved bounds
 
-**Theorem 4.** $0.00276<c<2\gamma<1.1652$.
+**Theorem 4.** $0.00960<c<2\gamma<1.1652$.
 
-The lower bound uses $0.1147<C<0.4295$ ([brownian-constant.md](brownian-constant.md), section 3, and [parabolic-excursions.md](parabolic-excursions.md), section 4, both with certificates in rational arithmetic). The numerical substitution below postdates the referee report.
+The [tracking bound](brownian-constant.md#3-a-lower-bound-by-tracking-brownian-motion) and a variation inequality give the lower endpoint. A second AI agent checked the replacement argument in outline. No human has read it.
 
 *Upper bound.* By Lemma 3 of mesh-excess.md $|\kappa_p|\le\frac12\lambda_p$ in $K_r$, and $\sum\lambda_p\le2\ell$. So $\beta(r)\le1$. With `plain_kinks_ge` alone, without section 2, $c\le2\gamma$. The strict inequality uses the uniqueness of the ground state: at an isolated $p\in K_0$ with $|\kappa_p|=\frac12\lambda_p$ the point $p$ could be dropped at no cost, by the split identity. Then $K_0\setminus\{p\}$ would be a second ground state. So $|\kappa_p|<\frac12\lambda_p$ almost surely for all $p\in\mathcal K$, and $\beta<\frac12\mathbb E\sum_{p\in\mathcal K\cap[0,1)}\lambda_p\le1$. $\square$
 
-**Lemma 5 (an identity for the noise).** Let $N(K)=\sum s^2L$ be the noise of a partition $K$ of $[0,\ell]$, and let $\bar W$ be an absolutely continuous function, $Y=W-\bar W$. Then
-$$N(K)=\int_0^\ell s\,\bar W'\,dt-\sum_p\kappa_p\,Y(p)+\bigl[sY\bigr]_0^\ell .\tag{4.1}$$
-*Proof.* $N(K)=\sum s\,\Delta W=\sum s\,\Delta\bar W+\sum s\,\Delta Y$. Sum the last term by parts. $\square$
+**Lemma 5 (variation of the slope, Paper).** For any measurable finite
+chain on $[0,\ell]$, let $s$ be its step function of slopes, $V$ its
+total variation including the jumps from and to zero at the ends, and
+$N(K)=\int s^2$. For $a>0$,
+$$
+\frac34\mathbb E N(K)\le a\mathbb E V+\frac{\pi^2\ell}{24a^2}. \tag{4.1}
+$$
 
-For nearly optimal chains the left side is $\frac23C\ell$, exactly in the limit. So if the slope had few kinks, the noise would be small.
+*Proof.* For each sign $\sigma=\pm1$ and $u>0$ take the runs of consecutive
+bins on which $\sigma s>u$. Since $\sum s\,\Delta W=N(K)$, we have
+$$
+\frac34 N(K)-aV
+=\sum_\sigma\int_0^\infty\sum_{\text{runs }I}
+\left(\sigma\Delta_I W-\tfrac12 u|I|-2a\right)\,du .
+$$
+The length term integrates to $N(K)/4$, and each run crosses
+its level twice, counting the ends.
 
-*Lower bound.* Fix $h>0$ and let $\bar W$ be the linear interpolation of $W$ on the grid $h(\mathbb Z+U)$, with $U$ uniform on $[0,1]$ and independent. Here $W$ is extended to $\mathbb R$. Then $Y$ is a Brownian bridge on each cell $J$ of the grid, and $\mathbb E\bar W'^2=\frac1h$. Let $K$ be a chain on a mesh of width $\delta$ with $|\kappa_p|\le\theta\lambda_p$ and $\mathbb EF(K)\le(C+o(1))\ell$. In all limits $\ell\to\infty$ first, and then $\delta\to0$ (and at last the penalty, if there is one). Then $\frac1\ell\mathbb EN(K)\to N:=\frac23C$ and $\frac1\ell\mathbb E\sum L^3\to4C$ (brownian-constant.md, section 1).
+Fix the sign and level. Reflect $X(t)=\sigma W(t)-\mu t$, $\mu=u/2$,
+on $[0,2a]$ starting at zero. Write $Y=X+L-U$ with continuous
+nondecreasing pushes at the lower and upper endpoints respectively,
+both initially zero. One can construct them by alternating one-sided
+reflection at the two barriers, switching on hitting the opposite
+barrier. Uniform continuity gives finitely many switches on a compact
+interval. On every interval $I$,
+$\Delta_I X-2a\le\Delta_I U$, so the sum for *any* disjoint runs
+is at most $U(\ell)$, including runs chosen with knowledge of the future.
 
-* *First term.* By Cauchy and Schwarz it is at most $\sqrt{N/h}\,\ell$ in the mean, up to $o(\ell)$.
-* *Ends.* The first and the last slope satisfy $s^2L\le F$ and $L\ge\delta$. So $\mathbb E|sY|\le K\sqrt{\ell h/\delta}=o(\ell)$ for fixed $\delta$, $h$.
-* *Kinks.* Let $M>0$ and $f_J=(\sup_J|Y|-M\sqrt h)^+$. Then $\sum|\kappa_p||Y(p)|\le M\sqrt h\sum|\kappa_p|+\theta\sum_Jf_J\sum_{p\in J}\lambda_p$. Bins inside $J$ count twice, and the two bins over the ends of $J$ count once. So $\sum_{p\in J}\lambda_p\le2h+L_J+L_J'$, where these are the bins over the ends. The mean over $U$ of $\sum_JL_J^2$ is $\frac1h\sum L^3$. With $e_i=\mathbb E((\sup|b|-M)^+)^i$ for a standard bridge $b$ and by Cauchy and Schwarz
-$$\frac1\ell\mathbb E\sum_Jf_J\sum_{p\in J}\lambda_p\le2\sqrt h\Bigl(e_1+\frac{\sqrt{4Ce_2}}h\Bigr)+o(1).$$
+Take $g(0)=0$, $g'(x)=(e^{2\mu x}-1)/(e^{4a\mu}-1)$.
+Then $g'(0)=0$, $g'(2a)=1$ and
+$g''/2-\mu g'=\mu/(e^{4a\mu}-1)$. Itô's formula and $g\ge0$ give
+$\mathbb E U(\ell)\le\ell\mu/(e^{4a\mu}-1)$.
+Integrate the nonnegative bound over levels and both signs.
+The reflection construction is measurable in the drift, and
+$\int_0^\infty x/(e^x-1)\,dx=\pi^2/6$ gives (4.1). $\square$
 
-$\mathbb P(\sup|b|>x)\le2e^{-2x^2}$ gives $e_1\le\frac{e^{-2M^2}}{2M}$ and $e_2\le\frac{e^{-2M^2}}{4M^2}$. Together, with $\beta_K=\liminf\frac1\ell\mathbb E\sum|\kappa_p|$,
-$$M\beta_K\ \ge\ \frac1{\sqrt h}\Bigl(N-\sqrt{\frac Nh}\Bigr)-2\theta\Bigl(\frac{e^{-2M^2}}{2M}+\sqrt{4C}\,\frac{e^{-M^2}}{2Mh}\Bigr).\tag{4.2}$$
-The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdot0.1147$ and $4C\le1.718$. With $h=56$, $M=1.90$, $\theta=\frac12$ this gives $\beta(r)\ge2.59\cdot10^{-3}-o(1)$ for the plain chain. For the chain with a penalty $\theta=\frac32$ (Lemma 1 of [phi-law-finite.md](phi-law-finite.md)), and $h=58$, $M=2.05$ gives `kinkLim` $\ge2.37\cdot10^{-3}$. This second bound does not need section 2, and $2\cdot0.5825\cdot2.37\cdot10^{-3}>0.00276$. The program `bound.py` computes (4.2) in rational arithmetic with directed rounding. $\square$
+*Lower bound in Theorem 4.* Use the penalized chains of
+[section 2 of the finite-chain proof](phi-law-finite.md#2-model-and-constants)
+with no forbidden knots. Take even $M$ large at fixed mesh $\delta$,
+then $\delta$ small, then the penalty parameter small, as in
+[kinkLim_spec](../lean/PhiFinite/ConstDensity.lean). The two endpoint
+jumps have mean sum at most $2\sqrt{\mathbb E N(K)/\delta}=o(\ell)$
+at fixed mesh. Lemma 1 there bounds the added cost per length by
+$O(\sqrt{e\delta})+e\delta/\ell^2$. Thus the ordinary expected cost per length
+approaches $C$ in this order of limits. By the
+[cost shares](brownian-constant.md#1-existence-bounded-boundary-error-and-a-scaling-identity)
+the mean noise per length approaches $N=2C/3$. One can take a diagonal
+sequence meeting all three tolerances, without assuming separate limits
+at fixed mesh. Divide (4.1) by $\ell$ and take $a=\pi/\sqrt{6N}$ to get
+$$
+\text{kinkLim}\ge \frac{N}{2a}=\frac{2C^{3/2}}{3\pi},
+\qquad c\ge \frac{4\gamma}{3\pi}C^{3/2}. \tag{4.2}
+$$
+This uses the Lean identity for $c$ and does not require uniqueness of
+the ground state. The same lower bound on variation holds for the plain
+chains in the lower limit.
 
-*Not a proof, but better numbers.* (4.2) is of order $C^{3/2}$, and the proved bound for $C$ is about half the simulated estimate. With the simulated interval $0.2075\le C\le0.2262$ (brownian-constant.md, section 6) it gives $c>0.0078$. This is a statement with 95 percent confidence.
+The [certificate](../sim/constc/bound.py) uses $C>0.1147$ and
+$0.5825<\gamma<0.5826$. For the latter it multiplies $\gamma$ by
+$(\sqrt2-1)\sqrt{2\pi}$ to obtain the alternating sum of $1/\sqrt{j+1}$
+starting at $j=0$. Its Euler transform has terms
+$2^{-k-1}\sum_{j=0}^k(-1)^j\binom{k}{j}/\sqrt{j+1}$.
+Indeed $1/\sqrt{j+1}$ is the $j$th moment of $X=e^{-Z^2/2}$ for a
+standard normal $Z$. Expand $1/(1+X)$ in powers of $(1-X)/2$.
+The remainder after 24 terms is between zero and $2^{-24}$. $\square$
 
 ## 5. Exact identities
 
@@ -181,6 +228,6 @@ The third form in (c) needs no value of $C$. As an estimator $2B-N$ is useless: 
 
 * **Rates.** The exponents $\frac15$ and $\frac25$ in section 2 are heuristic. A proof that $\beta(r)-\beta\le Kr^{-1/5}$, or any rate for $\beta_\rho\to\beta$, would turn section 3 into a much better estimate.
 * **An explicit upper bound below $2\gamma$.** The conditions $|\kappa_p|\le\frac12\lambda_p$ for all knots, with the known shares of bias and noise, allow $\beta=1$: take very short bins almost everywhere. So deterministic conditions at single knots are not enough. One needs an explicit lower bound for the length covered by long bins, or for $\frac12\lambda_p-|\kappa_p|$. A count of all points that look like a knot does not help, because its mean is infinite for short bins on one side.
-* **A better lower bound.** (4.2) is of order $C^{3/2}$, and gives $c$ above about $0.008$ for the true $C$. So a proof of $C>0.1$ would give about six times more, and no choice of $h$ and $M$ gives the true order $0.15$. The kinks should be weighted with the sign of $W-c_0$, not with $\sup|Y|$.
+* **A better lower bound.** At the simulated $C=0.2197$, (4.2) would give about $0.025$, still far from the simulated $c=0.152$.
 * **Monotonicity** of $\sqrt r(\varphi(r)-C)$. The simulation shows a decrease from $r=2^5$ to $2^{14}$. I have no proof. Proposition 7(a) is much weaker.
-* **In Lean.** The lower bound in Theorem 4 needs Lemma 5, the shares $\frac13,\frac23$, a tail bound for a bridge and `kinkLim`. The upper bound needs `plain_kinks_ge` and Lemma 3 of mesh-excess.md. These look short. Theorem 1 does not, since it uses the ground state. With finite chains it would need the count of near ties at a maximum, and Lemma 9 of phi-law-finite.md without a penalty.
+* **In Lean.** The lower bound in Theorem 4 needs Lemma 5, the shares $\frac13,\frac23$, the tracking bound and `kinkLim`. The upper bound needs `plain_kinks_ge` and Lemma 3 of mesh-excess.md. Theorem 1 uses the ground state. With finite chains it would need the count of near ties at a maximum, and Lemma 9 of phi-law-finite.md without a penalty.

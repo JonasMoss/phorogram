@@ -137,7 +137,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
   local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). $c=0.152\pm0.005$ (Simulation), and
-  $0.00276<c<1.1652$ (Computer-assisted). Both are in one [note](../notes/constant-c.md), refereed by an AI agent before the updated numerical bound.
+  $0.00960<c<1.1652$ (Computer-assisted). Both are in one [note](../notes/constant-c.md), with a separate AI check of the new lower bound in outline.
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$
