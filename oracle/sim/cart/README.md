@@ -122,3 +122,38 @@ phase_rows 1024 32 32000
 phase_rows 1024 128 32000
 phase_rows 4096 128 16000
 ```
+
+### Charges along a branch
+
+The optional `local` argument evaluates the [local lower bound](../../notes/cart-local.md)
+on the same trees as the 128-block rows above. All local columns omit
+the root noise. The lower length threshold is $L/16$ throughout.
+`simple` charges the smaller of squared noise and bias reduction.
+`band` lets each child keep or undo its own split before calculating
+the charge. Both use nodes up to length $16L$. The `short` column uses
+the latter rule up to $8L$. The `capped` column integrates the band
+charges along the branch of a uniform point with the cap of 8 applied
+**before** averaging over locations. A difference array adds the
+constant contribution on each node to all mesh cells inside it.
+`full` includes the mean root noise as in [phases.csv](phases.csv).
+
+Ranges of eight sample means from [local.csv](local.csv).
+
+| Cells per $L$ | Simple | Short | Band | Capped | Largest capped SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 3.030–3.094 | 3.048–3.143 | 3.148–3.214 | 3.136–3.199 | 0.0095 |
+| 4096 | 3.040–3.120 | 3.055–3.169 | 3.156–3.239 | 3.142–3.222 | 0.0138 |
+
+The inequalities hold on each mesh tree. The simulations do not bound
+the continuum expectations or unsampled phases. Reproduce with the
+same build as above.
+
+```sh
+for m in 1024 4096; do
+  reps=250
+  if [ "$m" = 4096 ]; then reps=125; fi
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$m" 128 "$reps" "$((100000*m+1280+p))" "$p" local
+  done
+done
+```

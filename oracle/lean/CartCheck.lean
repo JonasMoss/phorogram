@@ -3,6 +3,7 @@ import HaarRisk.CartEqual
 import HaarRisk.CartDepth
 import HaarRisk.CartLong
 import HaarRisk.CartFinite
+import HaarRisk.CartLocal
 
 open OracleCount.Cart
 
@@ -31,3 +32,8 @@ open OracleCount.Cart
 #print axioms Long.curvature_budget
 #print axioms Long.cell_gap
 #print axioms Long.cutoff_gap
+#print axioms Depth.upper_step
+#print axioms Depth.charge_nonneg
+#print axioms Depth.charge_step
+#print axioms Depth.accumulated_bounds
+#print axioms Depth.local_lower

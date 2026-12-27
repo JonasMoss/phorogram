@@ -23,6 +23,8 @@ A [paper argument awaiting review](cart-long.md) couples a tree of length $2R$ w
 
 The [finite test](cart-finite.md) gives a way to cover intermediate lengths and handle continuum cuts. The [explicit tail calculation](cart-tail.md) bounds all remaining doublings by 0.002 per $L$ starting at $2^{512}$ in physical length. That scale makes a direct computation impractical. A useful proof needs a much earlier cutoff or a different way of bounding the risk.
 
+A [branch calculation](cart-local.md) gives a smaller target. Lean verifies that the local charges on any selected nodes sum to at most every pruning cost. On paper it suffices to bound a score in $[0,8]$ along the branch of a uniform point, uniformly in the starting phase. The [finer mesh](../sim/cart/README.md#charges-along-a-branch) gave means of 3.142 to 3.222. The outstanding step is to control the law of the selected branch down to the contributing lengths.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
@@ -30,7 +32,7 @@ The [finite test](cart-finite.md) gives a way to cover intermediate lengths and 
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite
+   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal
    lake env lean oracle/lean/CartCheck.lean
    ```
 
