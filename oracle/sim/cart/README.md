@@ -525,3 +525,21 @@ the original only on a path where the original flags failure. Thus reuse
 nonfailed rows in the overlap and replay all failures there in stable mode.
 Keep every score, including any zero. The thresholds still apply to
 ideal independent sampling. Neither mode has a roundoff certificate.
+
+**Implementation checks.** The reported compiler was GCC 14.2. Order of
+evaluation of the two subtrees can change the order of adaptive draws in
+another build. For a diagnostic run, enable direct searches as follows.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -pedantic -DCART_BRIDGE_CHECK bridge.cpp -o /tmp/cart-brute
+for seed in 131 132 133 134 24177 24200 24252; do
+    /tmp/cart-brute stable 1024 "$seed"
+done
+```
+
+This checks positive upper bounds against extended-precision scans of all
+clipped segments for searches using refined edge cells and a subset of the
+other queries. It also checks the radius restriction against the full
+candidate list for a subset of large nodes and enables the mesh winner
+check. All seven diagnostic paths passed. These checks do not verify the
+random variates or bound rounding errors across all searches.

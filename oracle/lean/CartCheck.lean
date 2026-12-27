@@ -41,6 +41,8 @@ open OracleCount.Cart
 #print axioms Ancestry.bridge_excursion
 #print axioms Ancestry.bridge_budgets
 #print axioms Ancestry.bridge_transfer
+#print axioms Ancestry.bridge_pair_mean
+#print axioms Ancestry.bridge_direct_mean
 #print axioms Ancestry.product_test_at
 #print axioms Ancestry.product_test
 #print axioms equal_best

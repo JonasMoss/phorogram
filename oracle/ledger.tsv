@@ -500,10 +500,10 @@ fitted-trees	keep	oracle/sim/cart/tiling.csv	13	0
 fitted-trees	keep	oracle/sim/cart/sweep.cpp	324	0
 fitted-trees	keep	oracle/sim/cart/placement.csv	45	0
 fitted-trees	keep	oracle/sim/cart/ancestry.cpp	745	0
-fitted-trees	proof	oracle/notes/cart-ancestry.md	5724	2
-fitted-trees	keep	oracle/lean/HaarRisk/CartAncestry.lean	2113	0
+fitted-trees	proof	oracle/notes/cart-ancestry.md	5804	2
+fitted-trees	keep	oracle/lean/HaarRisk/CartAncestry.lean	2787	0
 fitted-trees	keep	oracle/sim/cart/ancestry.csv	5	0
 fitted-trees	keep	oracle/sim/cart/grouped.csv	385	0
 fitted-trees	keep	oracle/sim/cart/nested.csv	201	0
 fitted-trees	keep	oracle/sim/cart/check_ancestry.py	217	0
-fitted-trees	keep	oracle/sim/cart/bridge.cpp	2969	0
+fitted-trees	keep	oracle/sim/cart/bridge.cpp	3305	0

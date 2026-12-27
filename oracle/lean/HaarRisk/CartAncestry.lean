@@ -207,6 +207,72 @@ theorem bridge_transfer {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   rw [integral_add' hg hr] at ht
   linarith
 
+/-- The paired part of (C), including the numerical allowance. The two
+normal positive-part identities are hypotheses, as is the pathwise
+comparison with an exceptional contribution e. Expectations here are
+under the shifted path law. -/
+theorem bridge_pair_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {X Y M L Z e : Ω → ℝ} {σ k₁ k₂ : ℝ}
+    (hs : 0 < σ) (hv : σ^2 = 3080/1024^2)
+    (h₁ : k₁ = (-Real.log 0.84 - σ^2/2)/σ)
+    (h₂ : k₂ = (Real.log 1.20 - σ^2/2)/σ)
+    (h : ∀ᵐ ω ∂μ, L ω = Real.exp (σ * Z ω - σ^2/2) ∧
+      -8 ≤ X ω - M ω ∧ X ω - M ω ≤ 8 ∧ X ω ≤ Y ω + e ω)
+    (he : (∫ ω, L ω * e ω ∂μ) ≤ 0.000001)
+    (hn : (∫ ω, max (-Z ω - k₁) 0 ∂μ) =
+      ∫ t : ℝ in Set.Ioi 0, t * (Real.exp (-((k₁+t)^2 / 2)) / Real.sqrt (2*Real.pi)))
+    (hp : (∫ ω, L ω * max (Z ω - σ - k₂) 0 ∂μ) =
+      ∫ t : ℝ in Set.Ioi 0, t * (Real.exp (-((k₂+t)^2 / 2)) / Real.sqrt (2*Real.pi)))
+    (ie : Integrable (fun ω => L ω * e ω) μ)
+    (in₁ : Integrable (fun ω => max (-Z ω - k₁) 0) μ)
+    (in₂ : Integrable (fun ω => L ω * max (Z ω - σ - k₂) 0) μ)
+    (if₁ : Integrable (fun ω => min (0.84 * (X ω - M ω)) (1.20 * (X ω - M ω))) μ)
+    (ig : Integrable (fun ω => L ω * (Y ω - M ω)) μ) :
+    (∫ ω, min (0.84 * (X ω - M ω)) (1.20 * (X ω - M ω)) ∂μ) - 0.00030 ≤
+      ∫ ω, L ω * (Y ω - M ω) ∂μ := by
+  have ir := ie.add (((in₁.const_mul (0.84*σ)).add (in₂.const_mul σ)).const_mul (8:ℝ))
+  refine bridge_transfer if₁ ig ir ?_ ?_
+  · filter_upwards [h] with ω hω
+    obtain ⟨hL, hd, hu, hx⟩ := hω
+    have hl : 0 ≤ L ω := by rw [hL]; positivity
+    have ⟨hlo, hhi⟩ := bridge_likelihood hs hL h₁ h₂
+    apply (bridge_pair hl hd hu hx).trans
+    simp only [Pi.add_apply]
+    linarith
+  · obtain ⟨hu, hlow, hhigh⟩ := bridge_thresholds hs hv
+    rw [← h₁] at hlow
+    rw [← h₂] at hhigh
+    rw [integral_add' ie (((in₁.const_mul (0.84*σ)).add (in₂.const_mul σ)).const_mul (8:ℝ)),
+      integral_const_mul, integral_add' (in₁.const_mul _) (in₂.const_mul _),
+      integral_const_mul, integral_const_mul, hn, hp]
+    have hn' := mul_le_mul_of_nonneg_left (bridge_normal_tail hlow)
+      (show 0 ≤ 0.84*σ by positivity)
+    have hp' := mul_le_mul_of_nonneg_left (bridge_normal_tail hhigh) hs.le
+    linarith
+
+/-- Direct part of (C) under the pathwise comparison, the first two
+likelihood moments and the missed excursion bound. -/
+theorem bridge_direct_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {X Y L e : Ω → ℝ}
+    (h : ∀ᵐ ω ∂μ, 0 ≤ L ω ∧ X ω ≤ Y ω + e ω)
+    (he : (∫ ω, L ω * e ω ∂μ) ≤ 0.000001)
+    (hl : (∫ ω, L ω ∂μ) = 1)
+    (hm : (∫ ω, (L ω - 1)^2 ∂μ) = Real.exp (3080/1024^2) - 1)
+    (ie : Integrable (fun ω => L ω * e ω) μ)
+    (il : Integrable L μ) (im : Integrable (fun ω => (L ω - 1)^2) μ)
+    (if₁ : Integrable (fun ω => X ω - 0.1 * (X ω - 3)^2) μ)
+    (ig : Integrable (fun ω => L ω * Y ω) μ) :
+    (∫ ω, X ω - 0.1 * (X ω - 3)^2 ∂μ) - 0.0075 ≤ ∫ ω, L ω * Y ω ∂μ := by
+  have ic : Integrable (fun _ : Ω => (1:ℝ)) μ := integrable_const _
+  have ir := (ie.add (im.const_mul (2.5:ℝ))).add ((ic.sub il).const_mul (3:ℝ))
+  refine bridge_transfer if₁ ig ir ?_ ?_
+  · filter_upwards [h] with ω hω
+    exact bridge_direct hω.1 hω.2
+  · rw [integral_add' (ie.add (im.const_mul (2.5:ℝ))) ((ic.sub il).const_mul (3:ℝ)),
+      integral_add' ie (im.const_mul _), integral_const_mul, integral_const_mul,
+      integral_sub' ic il, integral_const, probReal_univ, one_smul, hl, hm]
+    linarith [bridge_budgets.2]
+
 /-- A test at any prespecified positive null threshold. No Gaussian or
 asymptotic approximation for the distribution of the sample average. -/
 theorem product_test_at {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]

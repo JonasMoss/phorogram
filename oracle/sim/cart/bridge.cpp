@@ -309,6 +309,37 @@ struct Bound {
                 j /= 2;
             }
         }
+#ifdef CART_BRIDGE_CHECK
+        // Direct scan in extended precision, bypassing the dyadic hulls.
+        // Check the envelope at both ends of every clipped segment.
+        void check() const {
+            long double top = 0, length = b.x - a.x;
+            double left = (3 * a.x + b.x) / 4, right = (a.x + 3 * b.x) / 4;
+            int first = int(left * s.m), last = int(right * s.m);
+            for (int i = first; i <= last; ++i) {
+                int lo = s.off[i], hi = s.off[i + 1];
+                auto it = s.fine.find(i);
+                if ((i == first || i == last) && it != s.fine.end()) {
+                    lo = it->second.first;
+                    hi = it->second.second;
+                }
+                for (int j = lo; j + 1 < hi; ++j) {
+                    Point l = s.p[j], r = s.p[j + 1];
+                    double start = max(l.x, left), end = min(r.x, right);
+                    if (start >= end) continue;
+                    for (long double x : {start, end}) {
+                        long double f = (x - l.x) / (r.x - l.x);
+                        long double w = (1 - f) * l.w + f * r.w + A * (x - l.x) * (r.x - x);
+                        long double t = (x - a.x) / length;
+                        long double u = (1 - t) * a.w + t * b.w - w;
+                        long double g = length * sqrt(t * (1 - t));
+                        top = max(top, u / g + A * g);
+                    }
+                }
+            }
+            assert(abs(top - max(0., best)) < 1e-7);
+        }
+#endif
     };
     // Additional negative witnesses, sampled once on a conditional
     // three-dimensional bridge. Never resample a previously refined cell.
@@ -359,6 +390,11 @@ struct Bound {
             q.at = -1;
             q.find();
         }
+#ifdef CART_BRIDGE_CHECK
+        // Always check searches involving refined edge cells. Thin the rest.
+        if (memo.size() % 512 == 0 || fine.count(int(m * (3*q.a.x + q.b.x) / 4)) ||
+            fine.count(int(m * (q.a.x + 3*q.b.x) / 4))) q.check();
+#endif
         if (l < 4 && q.best <= 2.4) {
             int from = ceil(m * (p[a].x + l / 4)), to = floor(m * (p[b].x - l / 4));
             double threshold = max(0., q.best);
@@ -428,6 +464,15 @@ struct Bound {
                 q.test(pts[k]);
                 if (q.at == pts[k]) win = k;
             }
+#ifdef CART_BRIDGE_CHECK
+            // Check the radius restriction against the full contact list.
+            if ((i + j) % 1024 == 0) {
+                Query full(*this, pts[i], pts[j]);
+                for (int h = i + 1; h < j; ++h)
+                    if (abs(x(h) - mid) <= l / 4) full.test(pts[h]);
+                assert(full.at == q.at);
+            }
+#endif
             if (win < 0) return out = INFINITY;
             return out = self(self, i, win) + self(self, win, j);
         };
@@ -455,7 +500,11 @@ struct Bound {
         for (int j = 0; j <= 770 * 1024; j++)
             t.w[j] = sqrt(L) * grid[j * (m / 1024)];
         Window w(1024, 256, 64, 256, t);
+#ifdef CART_BRIDGE_CHECK
+        return w.confirm(true);
+#else
         return w.confirm(false);
+#endif
     }
 };
 int main(int argc, char **argv) {
