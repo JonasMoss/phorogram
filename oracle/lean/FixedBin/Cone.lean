@@ -19,7 +19,7 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {W : ℝ≥0 → Ω
 
 /-- Use a single exceptional set for all times, including the uncountable
 crossing events. First passage needs continuity and a zero start everywhere. -/
-private theorem version (h : IsBrownianReal W μ) :
+theorem version (h : IsBrownianReal W μ) :
     ∃ V : ℝ≥0 → Ω → ℝ, IsPreBrownianReal V μ ∧ (∀ t, Measurable (V t)) ∧
       (∀ ω, Continuous (V · ω)) ∧ (∀ ω, V 0 ω = 0) ∧ ∀ᵐ ω ∂μ, ∀ t, V t ω = W t ω := by
   have hm := Penalised.Local.scaledPath_aemeasurable h le_rfl (one_pos : (0:ℝ) < 1)
