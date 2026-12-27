@@ -126,6 +126,57 @@ def moment(j, e):
     return value
 
 
+pi_lo, pi_hi = Q('3.14159'), Q('3.14160')
+
+
+def sqrt_up(x):
+    return root(x)+Q(1, scale)
+
+
+def erf_bound(x, factor, order):
+    # Bound erf(x/sqrt(factor)) for x >= 0. Odd order gives a lower bound.
+    assert x >= 0
+    term = total = x
+    for j in range(1, order+1):
+        term *= -x*x/(j*factor)
+        total += term/(2*j+1)
+    if order % 2:
+        return down(2*total/sqrt_up(pi_hi*factor))
+    return up(2*total/root(pi_lo*factor))
+
+
+# Homogeneous-gap §7. Common midpoints for the alternating signs.
+grid = 128
+midpoints = []
+for i in range(-6*grid, grid):
+    x = Q(2*i+1, 2*grid)
+    density = down(expneg(x*x/4, False)/(2*sqrt_up(pi_hi)))
+    g = erf_bound(Q('.6')-x/2, 3, 11)
+    assert 0 <= g <= 1
+    midpoints.append((x, density, g))
+
+
+def alternating_score(d, b, mean):
+    D = d+b
+    # Outward bounds for A, J, C in the sign-dependent part per bin.
+    A = down(root(2*d*b/pi_hi)*mean(e=1))
+    A_hi = up(sqrt_up(2*d*b/pi_lo)*mean(e=1))
+    J = down(b*mean(e=1, f=1)/pi_hi)
+    J_hi = up(b*mean(e=1, f=1)/pi_lo)
+    C = down(2*D*root(2*b/pi_hi)*(1-b/(6*D)))
+    C_hi = up(2*D*sqrt_up(2*b/pi_lo)*(1-b/(6*D)))
+    assert 0 < A < A_hi < 1 and 0 < J < J_hi < 1 and 0 < C < C_hi < 1
+    p = erf_bound(Q('.3'), 1, 5)
+    p_hi = erf_bound(Q('.3'), 1, 6)
+    base = (A*expneg(Q('.09'), False)/sqrt_up(pi_hi)
+            + C*(1+p)/2 - J_hi*p_hi)
+    gain = Q(0)
+    for x, density, g in midpoints:
+        V = C_hi + (A if x < 0 else A_hi)*x
+        gain += density*(max(0, -V) + g*max(0, min(2*J, 2*J-V)))
+    return base + gain/grid - Q(1, grid**2)
+
+
 def competitor(d, b, price, signed=False):
     D = d+b
 
@@ -136,21 +187,13 @@ def competitor(d, b, price, signed=False):
                    * moment(j+t, e) * moment(i-t, f) / D
                    for k in range(4) for i in range(k+1) for t in range(i+1))
 
-    pi_lo, pi_hi = Q('3.14159'), Q('3.14160')
     N = d*mean() + 4*b*mean(j=1)
     if signed:
-        # a=3/5. Gaussian sign moments, rounded outwards.
-        z = Q(3, 10)
-        sign = 2*(z-z**3/3) / (root(pi_hi) + Q(1, scale))
-        exponential = expneg(z*z, False)
-        assert -Q(1, 3) + 4*Q('1.733')*(1-exponential)/pi_lo < -Q('.14')
-        N += 2*root(2*d*b)*exponential*mean(e=1)/pi_hi
-        N += Q('.14')*b*mean(e=1, f=1)/pi_hi
+        N += alternating_score(d, b, mean)
     else:
-        sign = 1
         N -= b*mean(e=1, f=1)/pi_lo
-    cross = 2*root(2*b/pi_hi)*sign*(1-b/(6*D))
-    return (N-price)/D + cross - D**2/12 - b**2/16
+        N += 2*D*root(2*b/pi_hi)*(1-b/(6*D))
+    return (N-price)/D - D**2/12 - b**2/16
 
 
 mu = Q('.3405')  # noise-response.md, section 2
@@ -163,22 +206,6 @@ d, b, price = map(Q, ('1.5', '2.6', '11.25'))
 assert 1/(d+b) < mu
 score = competitor(d, b, price)
 assert score > Q('-2.05668') > Q('1.771')-mu*price
-
-# Price zero and the other end of each interval. For the latter, cube
-# the comparison with the minimum of (2-2/u^3)/(12 mu^2) + price*mu.
-for width, cap, stretch in [
-    ('.74', '.016', '1.003'), ('.70', '.24', '1.046'),
-    ('.60', '.65', '1.102'), ('.50', '.96', '1.134'),
-    ('.40', '1.21', '1.156'), ('.30', '1.42', '1.173'),
-    ('.20', '1.61', '1.186'), ('.10', '1.77', '1.197'),
-]:
-    d, price, u = map(Q, (width, cap, stretch))
-    b = 3*d/10
-    assert competitor(d, b, Q(0), signed=True) > Q('2.159')
-    score = competitor(d, b, price, signed=True)
-    print('Core', d, 'price', price, 'score above', (score*10**6//1)/10**6)
-    assert u >= 1
-    assert (r+Q('1.329')*u-score)**3 < Q(9, 16)*(2-2/u**3)*price**2
 
 # Single scan length, 43 starts in 48 cells. Whole-block noise in gaps.
 D = Q('2.4')
@@ -370,3 +397,25 @@ for start, end, b in [('0', '2.3', '2.13'), ('2.3', '2.5', '2.01'),
     assert 1/(d+b) < mu
     saving = u*spacing(start/u**2)
     assert competitor(d, b, price) > Q('1.771')-mu*price-saving
+
+# Price zero and the other end of each interval. For the latter, cube
+# the comparison with the minimum of (2-2/u^3)/(12 mu^2) + price*mu.
+for width, cap, stretch in [
+    ('.75', '.005', '1.001'), ('.74', '.055', '1.012'),
+    ('.70', '.27', '1.052'), ('.60', '.69', '1.106'),
+    ('.50', '1.01', '1.138'), ('.40', '1.27', '1.161'),
+    ('.30', '1.49', '1.178'), ('.20', '1.69', '1.192'),
+    ('.10', '1.86', '1.203'),
+]:
+    d, price, u = map(Q, (width, cap, stretch))
+    b = 3*d/10
+    score = competitor(d, b, price, signed=True)
+    saving = Q(0)
+    if width == '.75':
+        # Only needed for floors >= .74. Use the same saving at both ends.
+        saving = Q('.005')
+        assert spacing(Q('.74')/u**2) > saving
+    print('Core', d, 'price', price, 'score above', (score*10**6//1)/10**6)
+    assert score+price/(d+b)+saving > Q('2.159')
+    assert u >= 1
+    assert (r+Q('1.329')*u-score-saving)**3 < Q(9, 16)*(2-2/u**3)*price**2

@@ -7,7 +7,7 @@
 See [the two-triangle test](knot-triangle.md) for a simultaneous statistical lower bound in the low-penalty interior.
 
 See [§7](#7-a-convex-minorant-bound-and-feasible-cuts) for the current
-proved exclusions, including the zero-price bound through $\delta=0.74$.
+proved exclusions, including the zero-price bound through $\delta=0.75$.
 
 See [the fractional sweep](gap-sweep.md) for improved exterior bounds, the two-edge correction and holdout results.
 
@@ -380,11 +380,11 @@ at each fixed tuning.
 * In each column below, both parameters may be anywhere from their
   respective lower limits ($\delta>0$, $\lambda\ge0$) up to the listed bounds.
 
-| Largest floor | 0.74 | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|
-| Largest price | 0.016 | 0.24 | 0.65 | 0.96 | 1.21 | 1.42 | 1.61 | 1.77 |
+| Largest floor | 0.75 | 0.74 | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Largest price | 0.005 | 0.055 | 0.27 | 0.69 | 1.01 | 1.27 | 1.49 | 1.69 | 1.86 |
 
-In particular the remaining zero-price interval is $0.74<\delta<2.61$.
+In particular the remaining zero-price interval is $0.75<\delta<2.61$.
 The argument bounds the loss directly and leaves the sign of
 [$E(N-m)$](knot-tilt.md) open. An independent AI agent refereed the
 area and cut calculations. No human has read this. The bounds use
@@ -510,18 +510,16 @@ $(2-2/u^3)/(6\mu_0^3)<5$. It is then at most $1.771-\mu_0\lambda$.
 Take deterministic intervals (cores) of length $d\ge\delta$, separated
 by gaps of length $b$. Put $D=d+b$ and let $Z_i$ be the independent
 standardised Brownian increments on the cores. In gap $i$, just after
-core $i$, cut at the minimiser of $s_i W$, where
-$$
- s_i=\operatorname{sign}(Z_{i+1}-Z_i+\alpha),\qquad
- \alpha=0.6\ \text{or}\ +\infty .
-$$
-Thus for large prices we can always cut at minima. For small prices
-we sometimes cut at maxima, increasing the contrast between adjacent
+core $i$, cut at the minimiser of $s_i W$. Each sign $s_i\in\{-1,1\}$
+will depend only on nearby core increments, with the same rule every
+two gaps. For high prices we use $s_i=1$ throughout. For low prices
+we sometimes cut at maxima to increase the contrast between adjacent
 increments. Start and end with a core and extend the final core by a
-bounded remainder. The two end bins cost $O(1)$ in expected absolute
-centred score by the Brownian supremum bound on bounded intervals.
+bounded remainder. Use arbitrary fixed signs at the bounded number
+of ends where neighbours are missing. The affected bins cost $O(1)$
+in expected absolute centred score by the Brownian supremum bound on
+bounded intervals.
 
-Write $p=Es_i$, $\rho=E(s_{i-1}s_i)$ and $w=\exp(-\alpha^2/4)$.
 Conditionally on the core increments, the signed gap increments are
 independent Brownian motions with a law independent of the cores.
 The time $U_i$ of the cut from the start of its gap has the arcsine
@@ -532,71 +530,111 @@ $\sqrt{U_i}$ and $\sqrt{b-U_i}$, as in §3.
 In a typical bin put $r=b-U_{i-1}$, $l=U_i$ and $h=d+r+l$. The
 noise increment is $\sqrt d Z_i+s_{i-1}\sqrt r\,R-s_i\sqrt l\,T$
 with independent standard Rayleigh factors $R,T$ independent of the
-times and cores. Since $E Z_i s_{i-1}=-E Z_i s_i=w/\sqrt\pi$ by
-Gaussian regression, the mean noise per bin is
+times and cores. Write $P(h)=D^{-1}\sum_{j=0}^3(1-h/D)^j$. This is
+positive since $0<h<2D$, and $1/h-P(h)=(1-h/D)^4/h\ge0$. Put
 $$
- n=E\frac{d+2(r+l)+\sqrt{2d}\,w(\sqrt r+\sqrt l)-\pi\rho\sqrt{rl}}{h}.
+ \begin{aligned}
+ n_0&=E[(d+2(r+l))P(h)],& A&=\sqrt{2\pi d}\,E[\sqrt l\,P(h)],\\
+ J&=\pi E[\sqrt{rl}\,P(h)],& C&=2D\sqrt{2b/\pi}(1-b/(6D)).
+ \end{aligned}
 $$
-Also $h-D$ is symmetric with variance $b^2/4$. The limiting expected
-centred score per length of this partition is
+Write $x_i=Z_{i+1}-Z_i$ and use $\overline E$ for expectation averaged
+over both parities of $i$. The limiting expected centred score per
+length is bounded below by
 $$
- \frac{n-\lambda}{D}
- +2p\sqrt{2b/\pi}\left(1-\frac b{6D}\right)
+ \frac{n_0-\lambda+\overline E[(A x_i+C)s_i-Js_{i-1}s_i]}{D}
  -\frac{D^2}{12}-\frac{b^2}{16}.
  \tag{4}
 $$
-
-To check the cross term, expand $-2X$ as twice the Brownian area
-minus the sum of endpoint levels times the adjacent lengths. The area
-has mean zero. At cut $i$ the adjacent lengths sum to
-$2D+U_{i+1}-U_{i-1}$ and the mean Brownian level is $-p\sqrt{2b/\pi}$.
-The only covariance comes from $U_{i-1}$ and the previous gap's total
-increment. It is
-$$
- p\sqrt{\pi/2}\,E[(U-b/2)(\sqrt{b-U}-\sqrt U)]
- =-p\,b\sqrt{2b/\pi}/3
-$$
-for $U$ arcsine on $[0,b]$. This gives the correction in (4).
-A bounded number of boundary terms in the level expansion have
-expected absolute size $O(\sqrt L)$, negligible per length.
-
-For finite $\alpha$, $p=\operatorname{erf}(\alpha/2)$ and
-$\rho(0)=-1/3$ by ranking three normals. Differentiating the two
-thresholds gives
-$$
- \rho'(\alpha)=2e^{-\alpha^2/4}\operatorname{erf}(\sqrt3\alpha/2)/\sqrt\pi .
-$$
-Indeed the two differences have variance two and correlation $-1/2$.
-Given one equals $-\alpha$, the other has mean $\alpha/2$ and variance
-$3/2$. Each threshold contributes twice the marginal density times
-the conditional mean sign. Using $\operatorname{erf}(x)\le2x/\sqrt\pi$
-for $x\ge0$ gives $\rho(0.6)\le-1/3+4\sqrt3(1-e^{-0.09})/\pi<-0.14$.
-For $\alpha=+\infty$ take $p=\rho=1$, $w=0$.
-
-For a rational lower bound in (4) replace $1/h$ in $n$ by
-$D^{-1}\sum_{j=0}^3(1-h/D)^j$. This is positive since $0<h<2D$
-and the omitted remainder $(1-h/D)^4/h$ is nonnegative. The numerator
-is a conditional second moment. The checker expands the polynomial
-using independent arcsine variables $r/b,l/b$, whose moments satisfy
+Indeed multiply the squared increment by $P(h)$ and expand, using
+$ER=\sqrt{\pi/2}$, $ER^2=2$. The two terms linear in core increments
+combine to give $A x_i s_i$ after shifting the index. For the bias use
+symmetry of $h-D$ and variance $b^2/4$. The checker expands $P$ using
+independent arcsine variables $r/b,l/b$, whose moments satisfy
 $M_0=1$, $M_{1/2}=2/\pi$ and $M_{z+1}=M_z(z+1/2)/(z+1)$.
-For $p$ at $\alpha=0.6$ integrate $e^{-x^2}\ge1-x^2$.
 
-* For the table take $d$ at the top of each column, $b=0.3d$ and
-  $\alpha=0.6$. At zero price (4) exceeds $2.159$. At the listed price
-  use $u=1.003,1.046,1.102,1.134,1.156,1.173,1.186,1.197$ in column
-  order. Minimise the cost of bias and price over all
-  $\mu>0$ by AM–GM, splitting the price in half. This gives
+To check $C$, expand $-2X$ as twice the Brownian area minus the sum
+of endpoint levels times the adjacent lengths. The area has mean zero.
+At cut $i$ the adjacent lengths sum to $2D+U_{i+1}-U_{i-1}$ and the
+mean Brownian level is $-E[s_i]\sqrt{2b/\pi}$. The only covariance
+comes from $U_{i-1}$ and the previous gap's total increment. It is
+$$
+ E[s_{i-1}]\sqrt{\pi/2}\,E[(U-b/2)(\sqrt{b-U}-\sqrt U)]
+ =-E[s_{i-1}]\,b\sqrt{2b/\pi}/3
+$$
+for $U$ arcsine on $[0,b]$. Averaging over both parities gives the
+term with $C$. A bounded number of boundary terms in the level expansion
+have expected absolute size $O(\sqrt L)$, negligible per length.
+
+### Choosing alternate signs
+
+The negative product in (4) rewards opposite signs. Set $\alpha=0.6$
+and first take $s_i=\operatorname{sign}(x_i+\alpha)$ at odd gaps.
+At every even gap take the sign of
+$$
+ V(x_i)-J(s_{i-1}+s_{i+1}),\qquad V(x)=Ax+C .
+$$
+No two even gaps are neighbours, so this maximises the sign contribution
+in (4) given the odd signs. With $p=\operatorname{erf}(\alpha/2)$ and
+$w=e^{-\alpha^2/4}$, that contribution per bin becomes
+$$
+ A w/\sqrt\pi + C(1+p)/2-Jp
+ +E[(J(s_{i-1}+s_{i+1})-V(x_i))_+],\qquad i\ \text{even}.
+$$
+Indeed with all even signs positive the first three terms follow from
+$E[s_j]=p$ and $E[x_j s_j]=2w/\sqrt\pi$ for odd $j$. Flipping an even
+sign doubles its gain, and half the signs are even.
+
+Conditional on $x_i=x$, either neighbouring difference is normal with
+mean $-x/2$ and variance $3/2$. Thus the conditional mean of
+$y=(s_{i-1}+s_{i+1})/2$ is $g(x)=\operatorname{erf}((\alpha-x/2)/\sqrt3)$.
+On $y\in\{-1,0,1\}$ the convex function $(2Jy-V)_+$ is at least
+the line through its values at $0,1$, including at $-1$. Hence the
+conditional gain is at least
+$$
+ H(x)=(-V(x))_+ + g(x)\max(0,\min(2J,2J-V(x))).
+$$
+This avoids any independence assumption about the neighbouring signs.
+
+For a lower bound integrate $H$ against the variance-two normal density
+$f$ on $[-6,1]$ and discard the nonnegative gain elsewhere. Here
+$0\le g\le1$. The checker uses midpoint cells of length $1/128$,
+subtracting $1/128^2$ from their sum. To see the error bound, the
+constants $A,C,J$ are between zero and one in the table. On smooth
+pieces $0\le H\le8$, $|H'|\le5/3$ and $H''\ge-8/3$ by $|g'|\le1/3$,
+$|g''|\le1$. The derivative jumps at $V=0,2J$ are nonnegative,
+since $H=(1-g)(-V)_++g(2J-V)_+$. With $f\le0.3$, $|f'|\le0.2$
+and $f''\ge-0.15$, we have $(fH)''\ge-3$ even in the distributional
+sense. Add $3x^2/2$ for convexity and apply the midpoint inequality.
+The correction is at most $7\cdot3/(24\cdot128^2)$. For $g$ integrate
+the degree 11 Taylor lower bound for $e^{-t^2}$ in $t^2$, and use
+degrees 5 and 6 for the two bounds on $p$. The coefficient of $g$
+is nonnegative. The checker rounds $V$ up and $J$ down in $H$.
+
+### Comparing the scores
+
+* For the table take $d$ at the top of each column and $b=0.3d$.
+  At zero price use $u=1$. At the listed price take
+  $u=1.001,1.012,1.052,1.106,1.138,1.161,1.178,1.192,1.203$ in
+  column order. For the first column we only need $\delta\ge0.74$
+  since the second covers smaller floors. Subtract a further $0.005$
+  from the low-loss upper bound throughout that first comparison.
+  Indeed (5) below gives at least this saving since
+  $\mathcal D_{0.8}(0.74/1.001^2)>0.005$ and $1\le u\le1.001$.
+  Minimise the cost of bias and price over all $\mu>0$ by AM–GM,
+  splitting the price in half. This gives
   $$
     \frac{2-2/u^3}{12\mu^2}+\lambda\mu\ \ge\
     \left(\frac9{16}(2-2/u^3)\lambda^2\right)^{1/3}.
   $$
-  By cubing, the checker verifies that (4) exceeds $0.83+1.329u$
-  minus this lower bound. For intermediate prices interpolate $u$
-  linearly from $1$ to the chosen value. For every fixed $\mu>0$
-  the upper bound before minimisation is convex in $(u,\lambda)$,
+  By cubing, the checker verifies at both endpoints that (4) exceeds
+  $0.83+1.329u$ minus this lower bound and the applicable saving.
+  For intermediate prices interpolate $u$ linearly from $1$ to the
+  chosen value. For every fixed $\mu>0$ the upper bound before
+  minimisation with the same constant saving is convex in $(u,\lambda)$,
   while (4) is affine in price. Thus both endpoint comparisons
   extend to the entire interval.
-* At $(d,b,\lambda)=(1.5,2.6,11.25)$ take $\alpha=+\infty$. The score
+* At $(d,b,\lambda)=(1.5,2.6,11.25)$ take all signs positive. The score
   exceeds $-2.05668$, above $1.771-\mu_0\lambda$. Now $1/D<\mu_0$,
   so the comparison persists at every higher price. The all-floor
   price bound uses the spacing correction in §8.
@@ -831,7 +869,7 @@ $1+y+y^2/2$ for $e^y$, $y\ge0$ in the ranges used.
 
 To finish the all-floor price bound in §7, take $u=1.34$, $h=0.8$.
 For $\delta$ in each row $[a,d]$ below and $\lambda=11.8$, the checker
-verifies that (4) with $\alpha=+\infty$ exceeds
+verifies that (4) with all signs positive exceeds
 $$
  1.771-\mu_0\lambda-u\mathcal D_{0.8}(a/u^2)
 $$
