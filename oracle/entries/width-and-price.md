@@ -268,22 +268,29 @@ two observations can share a shortest bin by chance. This is rare, but the loss 
 For $f=\frac12+x$ and $w=\frac1{100n^2}$ the ratio is at least 19 for every $n\ge200$ ([proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
 
 *Who has checked it.* Two independent AI agents refereed the [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic) and the
-[case $nw\le n^{-\eta}$](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) that it uses. No one has refereed
+[case $nw\le n^{-\eta}$](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) that it uses. Two others refereed
 [part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) or the
-[widths from there up to $n^{-1/3}$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width).
+[widths from there up to $n^{-1/3}$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), one each, and found no gap ([reports](../reviews/perfect-cic-referee.md)).
 In Lean are the steps from uniform bounds to selection ([`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean),
 [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)), but not the bounds.
 
 **A number is a price.** The best fit at an ordinary price $p$ per bin is also the best fit for its own number of bins. Conversely, in the limit every
-number has a price. It is the slope of the best score as a function of the number, and it is negative for numbers above the one that the best fit without a price has.
-Let $n^{1/3}w\to c$ and $kw\to z\in(0,1)$, let $f$ be as in part 1, and let $p$ be a price for $z$. Then
+number below the largest possible one has a price. It is the slope of the best score as a function of the number, and it is negative for numbers above the one that the best fit without a price has.
+Let $n^{1/3}w\to c$ and $kw\to z\in(0,1)$, let $f$ be as in part 1, and let $\ell(p)$ be the limit of the least score plus price, as defined in
+[the proof](../notes/count-optimism.md#the-count-curve), where it is called $h$. A price for $z$ is any real $p$ that maximises $\ell(p)-pz$. With such a $p$
 $$n^{2/3}\,\mathbb EL_k\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
-(Paper, [proof](../notes/count-optimism.md#the-count-curve)). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$. In Lean:
-prices exist for the Brownian limit ([`support_interior`](../lean/HistogramAIC/Support.lean)), and $\mathcal C$ is the derivative of the optimal score at
+(Paper). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices. In Lean:
+prices exist for Brownian motion with one slope ([`support_interior`](../lean/HistogramAIC/Support.lean)), and $\mathcal C$ is the derivative of the optimal score at
 prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
-Two things follow:
+Three things follow:
 
-* **Perfect AIC and hindsight do not remove the logarithm** (Paper). They only find the best ordinary price. In the local model (Brownian motion with slope one,
+* **Perfect AIC is never worse than equal bins of width $w$, to first order, when $w$ is of order $n^{-1/3}$** (Paper). The largest number of bins has no
+  finite price. It is the limit of price $-\infty$, and it forces nearly all bins to have the least width. Its loss is that of equal bins,
+  $n^{-2/3}\bigl(\frac1c+\frac{c^2}{12}\int f'^2\bigr)$. Perfect AIC has the least loss over all numbers, so at most this. At the best $c$ that is $r_*J^{1/3}$, the constant of the
+  best equal bins. A price $\lambda\ge0$ cannot do the same where $K_*I>r_*J^{1/3}$. For slope 1 and least width 1, equal bins beat all 14 ordinary prices
+  tried, from $-80$ to $9$ (Simulation, [code](../sim/cic/packed.cpp), [output](../sim/cic/packed.txt)). Whether some price does better is open.
+
+* **At smaller widths perfect AIC and hindsight do not remove the logarithm** (Paper). There they only find the best ordinary price. In the local model (Brownian motion with slope one,
   bins of length at least $\delta$) the best number has loss
   $\sim\kappa\Lambda^{2/3}$ per unit of length as $\delta\to0$, with $\Lambda=2\log\frac1\delta$ and $\kappa=\frac1{2\sqrt[3]6}$. That is the loss just above the critical price
   ([proof](../notes/least-squares-count.md), refereed by an AI agent). The best partition costs about $0.220$ and equal bins $0.825$, without any logarithm.
@@ -292,7 +299,8 @@ Two things follow:
   number gives $R_n\to\kappa(\frac32)^{2/3}\approx0.361$ ([proof](../notes/count-optimism.md#explicit-answer-for-the-linear-density)). In Theorem 2
   the price just above $L$ gives $C_1\approx0.273$.
 
-At $w=\frac1n$ the best number has loss $\sim\kappa\int|f'|^{2/3}\,\bigl[\frac1n\bigl(\frac{\frac23\log n}{\log\log n}\bigr)^2\bigr]^{2/3}$
+At $w=\frac1n$, for $f$ as in part 2, the best number has loss $\sim\kappa\int|f'|^{2/3}\,(t^2/n)^{2/3}$, where
+$(1+t)\log(1+t)-t=\frac23\log n$. So $t\sim\frac23\log n/\log\log n$, but this simpler form is too small by a factor of more than 2 in the loss at any realistic $n$
 (Paper, [proof](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width)).
 
 **Perfect AIC can fail when two choices are nearly tied.** Its error matters when they have the same bias.
@@ -306,7 +314,8 @@ At $w=\frac1n$ the best number has loss $\sim\kappa\int|f'|^{2/3}\,\bigl[\frac1n
 independent blocks (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)). For fixed $k$, rescaling by $(b/n)^{2/3}$ from blocks of size $b$ gives a consistent
 correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)). For growing $k$ this is open. The first-order theory is also slow to set in. With $w=n^{-1/3}$
 and $f=\frac12+x$, perfect AIC loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$
-(Simulation, [table and code](../notes/count-optimism.md#a-finite-sample-check)).
+(Simulation, [table and code](../notes/count-optimism.md#a-finite-sample-check)). There the cuts are on a mesh of $w/4$. Finer cuts raise the loss of the fitted
+bins, so the numbers will change.
 
 **An oracle that drops single cuts does better** (Paper). In the local model, from the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the
 constant of the best partition, because the cuts are dense there. Dropping them with a second sample brings the
@@ -400,6 +409,7 @@ Crude interval bounds handle the edges and zeros of $f$.
   on every density where $f'^2/f$ is nearly constant.
 * [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
 * The total loss for $q>1$ in the sample model.
+* The best number of bins when $w$ is of order $n^{-1/3}$: is it always the largest possible one for a straight line, so that the fit is just equal bins?
 * Estimating the optimism from one sample when the number of bins grows. Theorem 3 assumes that it is known.
 * Perfect AIC for likelihood instead of least squares.
 * Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
