@@ -89,4 +89,41 @@ theorem anchors (hfit : ShapeReplace.Feasible w x (x+tileWidth h L) D)
   rw [← sub_div,sub_sub_sub_cancel_right]
   exact hclose _ hf.2.1 hf.2.2.2.1
 
+
+/-- Keep the actual anchors of the empirical fit, including for a mark
+crossing the right edge. Later shifts evaluate the row at these anchors. -/
+structure Detailed (Y : Fin n → ℝ) (D : Bins) (y h τ ρ η α p v σ a L : ℝ)
+    (tab : Table) (W : Path) (E : ℝ) : Prop where
+  compared : OuterCompare.Compared D (h/L^6) y h tab W E
+  selected : ∀ t ∈ Icc 0 τ, ∀ l u r, Cut D (h/L^6) l (y+h*t) u r →
+    ShapeAnchor.Regular ((l-y)/h) ((r-y)/h) τ ρ η ∧
+    ∃ z, Leads tab W t (ScanObserved.anchor Y α p v σ y h ((l-y)/h) ((r-y)/h) a L z) E
+
+theorem detailed (J : Site n k f α γ w h L p u x)
+    (hfit : Trial w x (x+tileWidth h L) 1 (marked α p Y (reward γ f h L K u q Y)) D)
+    (hsep : SlopeSumRunScale.Separated f Y D h L p δ R T)
+    (hc : OuterEmpty.Closed Y W y h τ b U α p v σ a L ξ ε)
+    (hdel : SlopeSumOuterDelete.Bound Y D α p h L C)
+    (hfloor : h/L^6 < δ*h) (hR : 0 < R) (ht : 0 ≤ τ)
+    (hy : x ≤ y-3*(R*h)) (hz : y+h*τ+3*(R*h) ≤ x+tileWidth h L)
+    (hl : b ≤ ρ/2) (hr : 3*ρ ≤ U) (hw : w ≤ h*(ρ/2))
+    (hv : 0 < v) (he : 0 ≤ ε) (hk : 0 ≤ K) (hq : 0 ≤ q)
+    (hreg : ∀ A t u B, t ∈ Icc 0 τ → Cut D (h/L^6) A (y+h*t) u B →
+      ShapeAnchor.Regular ((A-y)/h) ((B-y)/h) τ ρ η) :
+    Detailed Y D y h τ ρ η α p v σ a L
+      (full Y (reward γ f h L K u q Y) w x (x+tileWidth h L) y h τ ρ α p v σ a L ξ) W
+      (cost α v L K q ε C) := by
+  refine ⟨comparison J hfit hsep hc hdel hfloor hR ht hy hz hl hr hw hv he hk hq hreg,?_⟩
+  intro t h₁ A z B hcut
+  have hh := J.safe.small.1
+  have hl' : x ≤ y := by linarith only [hy,mul_pos hR hh]
+  have hr' : y+h*τ ≤ x+tileWidth h L := by linarith only [hz,mul_pos hR hh]
+  have hg := hreg A t z B h₁ hcut
+  have hdelete := (hdel.cut_value hcut hv).trans (add_le_add le_rfl
+    (div_le_div_of_nonneg_right (le_add_of_nonneg_right (by positivity : 0 ≤ 2*K))
+      (rpow_pos_of_pos hv α).le))
+  obtain ⟨F,_,h⟩ := SlopeSumOuterLead.lead J hl' hr' hc hl hr hfit (add_nonneg hk hq)
+    (SlopeSumRunScale.mark hk J.tilt hq γ f _ _ hdel.level Y) hv hw he h₁ hcut hg hdelete
+  exact ⟨hg,_,h⟩
+
 end OracleCount.Penalised.Extreme.Fast.SlopeSumOuterApply

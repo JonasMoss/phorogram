@@ -18,7 +18,7 @@ variable {n k : ℕ} {f F : ℝ → ℝ} {D S : Bins}
   {I : (i : ℕ) → ℝ → Set (Fin (N i) → ℝ)} {E G : Set (Fin n → ℝ)}
 
 def Joined (s : ScanPooled.Setup f F y h τ σ κ c₀ L n)
-    (α γ w K p z x v q r b H ε : ℝ) (E G : Set (Fin n → ℝ)) :=
+    (α γ w K p z x v q r b H η ε : ℝ) (E G : Set (Fin n → ℝ)) :=
   ∀ (A : Finset (Fin n)) (P : Measure (Input A.card)), Coupled s A P →
     ∃ T : Outside A → Table, Nonempty (ScanWinMeas.Params T OuterParams.Param) ∧
     ∀ᵐ ω ∂joint f y h τ A P,
@@ -36,7 +36,8 @@ def Joined (s : ScanPooled.Setup f F y h τ σ κ c₀ L n)
       (X ∈ E → X ∉ G → ω ∉ miss s A →
         ScanActual.Tests s A ω α r b z ε ∧
         ∀ B, Trial w x (x+tileWidth h L) 1 (marked α p X (reward γ f h L K v q X)) B →
-          OuterCompare.Compared B (h/L^6) y h tab W (H*log L))
+          SlopeSumOuterApply.Detailed X B y h τ (PressureIntegral.radius f y) η α p a σ d L
+            tab W (H*log L))
 
 theorem join {s : ScanPooled.Setup f F y h τ σ κ c₀ L n}
     (hs : Site n k f α γ w h L p v x) (hk : 0 ≤ K) (hq : q ∈ Icc 0 (c*log L))
@@ -49,7 +50,7 @@ theorem join {s : ScanPooled.Setup f F y h τ σ κ c₀ L n}
     (htest : ∀ {A : Finset (Fin n)} {P : Measure (Input A.card)}, Coupled s A P →
       ∀ᵐ ω ∂joint f y h τ A P, readout f y h τ A ω ∉ G → ω ∉ miss s A →
         ScanActual.Tests s A ω α r b z ε ∧ OuterEmpty.Tests s A ω α r b z ε) :
-    Joined s α γ w K p z x v q r b H |ε| E G := by
+    Joined s α γ w K p z x v q r b H η |ε| E G := by
   subst p
   intro A P k
   have hh := hs.safe.small.1
@@ -96,7 +97,7 @@ theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f) (P : Conditions 
         (G : Set (Fin (N i) → ℝ)), MeasurableSet G ∧
         (ScanPooled.data f (N i)).real G ≤ J₀/(V i)^6 ∧
         ∀ v, |v| ≤ 1 → ∀ q ∈ Icc 0 (c*U^α*log (V i)),
-          Joined s α γ (A i) K (Z i) (LocateProbe.offset Z V i) x v q r b C (err i) (I i x) G := by
+          Joined s α γ (A i) K (Z i) (LocateProbe.offset Z V i) x v q r b C η (err i) (I i x) G := by
   obtain ⟨C,hC,hready⟩ := SlopeSumOuterReady.uniform reg hf P ha hg hk hc hR hp ho H O
   obtain ⟨κ,c₀,J₀,hκ,hc₀,hJ₀,e,he,hscan⟩ := OuterEmpty.uniform reg hβ
     (LocateProbe.shift reg.level hp) ht P.pos hm hb ha hr U

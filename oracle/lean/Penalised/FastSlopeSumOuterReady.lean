@@ -50,6 +50,14 @@ theorem enlarge {F : Bins} {t y h : ℝ} {tab : ScanWinShift.Table} {B : Path}
   exact ⟨e,he',fun x hx => (hgood x hx).trans (add_le_add le_rfl he)⟩
 
 
+theorem enlargeDetailed {Y : Fin n → ℝ} {F : Bins} {y h τ ρ p σ a L : ℝ}
+    {tab : ScanWinShift.Table} {B : Path} (H : Detailed Y F y h τ ρ η α p v σ a L tab B ε)
+    (he : ε ≤ ε') : Detailed Y F y h τ ρ η α p v σ a L tab B ε' := by
+  refine ⟨enlarge H.compared he,?_⟩
+  intro t ht l u r hc
+  obtain ⟨hg,z,ha,hb⟩ := H.selected t ht l u r hc
+  exact ⟨hg,z,ha,fun x hx => (hb x hx).trans (add_le_add le_rfl he)⟩
+
 def Ready (f : ℝ → ℝ) (Y : Fin n → ℝ) (α γ w h L K p x l R c η H : ℝ) :=
   ∀ v, |v| ≤ 1 → ∀ q ∈ Icc 0 (c*log L), ∀ F,
     Trial w x (x+tileWidth h L) 1 (marked α p Y (reward γ f h L K v q Y)) F →
@@ -57,7 +65,7 @@ def Ready (f : ℝ → ℝ) (Y : Fin n → ℝ) (α γ w h L K p x l R c η H : 
     let ρ := PressureIntegral.radius f y
     10*η ≤ ρ → 10*τ ≤ ρ → ∀ b B a σ r ξ ε, b ≤ ρ/2 → 3*ρ ≤ B → l ≤ r →
     ε ∈ Icc (0:ℝ) 1 → ∀ P : Path, OuterEmpty.Closed Y P y h τ b B α p r σ a L ξ ε →
-    OuterCompare.Compared F (h/L^6) y h
+    Detailed Y F y h τ ρ η α p r σ a L
       (SlopeSumOuterLaw.full Y (reward γ f h L K v q Y)
         w x (x+tileWidth h L) y h τ ρ α p r σ a L ξ) P (H*log L)
 
@@ -104,7 +112,7 @@ theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f) (P : Conditions 
     exact hsafe.2.1.trans (by linarith only [mul_le_mul_of_nonneg_left h₂ hh.le])
   have hb' := hdel' x site.left site.right Y B (he' x ⟨d,hd,hx₁,hx₂⟩ Y hY)
     _ hprice F hfit.feasible δ M hs
-  refine enlarge (SlopeSumOuterApply.comparison (η := η) site hfit hs hclosed hb' hg'.1
+  refine enlargeDetailed (SlopeSumOuterApply.detailed (η := η) site hfit hs hclosed hb' hg'.1
     hR ht hy hy' hb₀ hB₀ hw (hl.trans_le hr) hε.1 hk hq.1 ?_)
     (cost_le ha hl hr hlog hk hq.1 hq.2 hε.2 hC.le)
   intro A₀ t u B₁ h₁ hcut
