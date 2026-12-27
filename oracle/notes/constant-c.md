@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** Written by one agent. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. Nothing here is in Lean. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** Proposition 9 is a paper proof by an AI agent, unrefereed, and no human has read this addition. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -13,7 +13,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and compatible with the simulation if a second term is allowed |
-| C | $3.3\cdot10^{-4}<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
+| C | $0.00938<c\le2\gamma<1.1652$ | Paper, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
 | C | $c<2\gamma$ | proved, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | proved, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | proved, section 5 |
@@ -133,7 +133,7 @@ $c(r,2r)$ is far below $2\gamma\beta(r)$ ($0.1654$ against $0.2246$ at $r=2^{14}
 
 **Theorem 4.** $3.3\cdot10^{-4}<c<2\gamma<1.1652$.
 
-The lower bound uses $0.030004<C<0.4295$ ([brownian-constant.md](brownian-constant.md), section 3, and [parabolic-excursions.md](parabolic-excursions.md), section 4, both with certificates in rational arithmetic). It is the first explicit one. It is far from the value.
+This weaker lower bound uses $0.030004<C<0.4295$ ([brownian-constant.md](brownian-constant.md), section 3, and [parabolic-excursions.md](parabolic-excursions.md), section 4, both with certificates in rational arithmetic). Proposition 9 below improves it.
 
 *Upper bound.* By Lemma 3 of mesh-excess.md $|\kappa_p|\le\frac12\lambda_p$ in $K_r$, and $\sum\lambda_p\le2\ell$. So $\beta(r)\le1$. With `plain_kinks_ge` alone, without section 2, $c\le2\gamma$. The strict inequality uses the uniqueness of the ground state: at an isolated $p\in K_0$ with $|\kappa_p|=\frac12\lambda_p$ the point $p$ could be dropped at no cost, by the split identity. Then $K_0\setminus\{p\}$ would be a second ground state. So $|\kappa_p|<\frac12\lambda_p$ almost surely for all $p\in\mathcal K$, and $\beta<\frac12\mathbb E\sum_{p\in\mathcal K\cap[0,1)}\lambda_p\le1$. $\square$
 
@@ -154,7 +154,52 @@ $\mathbb P(\sup|b|>x)\le2e^{-2x^2}$ gives $e_1\le\frac{e^{-2M^2}}{2M}$ and $e_2\
 $$M\beta_K\ \ge\ \frac1{\sqrt h}\Bigl(N-\sqrt{\frac Nh}\Bigr)-2\theta\Bigl(\frac{e^{-2M^2}}{2M}+\sqrt{4C}\,\frac{e^{-M^2}}{2Mh}\Bigr).\tag{4.2}$$
 The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdot0.030004$ and $4C\le1.718$. With $h=210$, $M=2.15$, $\theta=\frac12$ this gives $\beta(r)\ge3.11\cdot10^{-4}-o(1)$ for the plain chain. For the chain with a penalty $\theta=\frac32$ (Lemma 1 of [phi-law-finite.md](phi-law-finite.md)), and $h=210$, $M=2.3$ gives `kinkLim` $\ge2.91\cdot10^{-4}$. This second bound does not need section 2, and $2\cdot0.5825\cdot2.91\cdot10^{-4}>3.3\cdot10^{-4}$. The program `bound.py` computes (4.2) in rational arithmetic with directed rounding. $\square$
 
-*Not a proof, but better numbers.* (4.2) is of order $C^{3/2}$, and the proved bound for $C$ is seven times too small. With the simulated interval $0.2075\le C\le0.2262$ (brownian-constant.md, section 6) it gives $c>0.0078$. This is a statement with 95 percent confidence.
+*Not a proof, but better numbers.* (4.2) is of order $C^{3/2}$, and the lower bound for $C$ used in it is seven times too small. With the simulated interval $0.2075\le C\le0.2262$ (brownian-constant.md, section 6) it gives $c>0.0078$. This is a statement with 95 percent confidence.
+
+### A lower bound by charging every change of slope
+
+**Proposition 9 (Paper, unrefereed).** Write $\beta_*$ for the penalized limit `kinkLim`. Then
+$$
+ \beta_*\ \ge\ \frac{2}{3\pi}C^{3/2},\qquad
+ c\ \ge\ \frac{4\gamma}{3\pi}C^{3/2}>0.00938 .
+$$
+This uses the penalized definition of [`kinkLim`](../lean/PhiFinite/ConstDensity.lean) and [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean). It does not require uniqueness of the ground state or the convergence of the plain kinks in section 2.
+
+**Idea.** A step function can earn a large sum $\sum s_i\Delta W_i$ by changing sign often. Charge it both for the size of the slopes and for the variation. At each positive height of the step function the remaining gain is bounded by the upward moves of a Brownian motion with negative drift, after a fixed charge per move.
+
+**Proof.** Write $X_t=W_t-\mu t$, $\mu>0$. For any $h>0$,
+$$
+ \mathbb E\sup\sum_j(X_{b_j}-X_{a_j}-h)
+ \le \ell\,\frac{\mu}{e^{2\mu h}-1},
+$$
+where the supremum runs over finite collections of intervals in $[0,\ell]$ with disjoint interiors, including the empty collection. This is a bound on upward truncated variation. Reflect $X$ in $[0,h]$, writing $Y=X+L-U$ with $L,U$ the increasing pushes at $0,h$ respectively, starting at zero. These can be constructed by alternating one-sided reflections using the running minimum or maximum until the other wall is hit. There are only finitely many such crossings on a compact interval by uniform continuity. Every summand is at most $U_{b_j}-U_{a_j}$. Use Itô's formula with
+$$
+ f'(y)=\frac{e^{2\mu y}-1}{e^{2\mu h}-1}.
+$$
+The lower push vanishes, the upper contributes $-U_\ell$, and $f''/2-\mu f'=\mu/(e^{2\mu h}-1)$. Since the stochastic integral has bounded integrand and $f(Y_\ell)\ge f(0)$, taking expectations gives the claimed upper bound on $\mathbb E U_\ell$.
+
+For a step function $s$ on the partition put $V_0(s)=\sum|\kappa_p|+|s_1|+|s_{\rm last}|$, its variation after extending by zero. For $q,\lambda>0$ consider
+$$
+ \sum_i s_i\Delta W_i-q\int s^2-\lambda V_0(s).
+$$
+Integrate over levels $v>0$ of $s$ and $-s$. On each component interval of $\{\pm s>v\}$ the integrand is the increment of $\pm W(t)-2qvt$ minus $2\lambda$, since each component has two ends. The preceding pathwise supremum allows the intervals to depend on the whole path. Thus the expectation of the display is bounded above by
+$$
+ 2\ell\int_0^\infty\frac{2qv}{e^{8q\lambda v}-1}\,dv
+ =\frac{\ell\pi^2}{96q\lambda^2}.
+$$
+This uses only step sums. No stochastic integral with the selected slopes is needed.
+
+Now take $s_i=\Delta W_i/L_i$ on the [penalized chain](phi-law-finite.md) with no forbidden points. Both $\sum s_i\Delta W_i$ and $\int s^2$ equal its noise. For fixed mesh $\delta$ and penalty parameter $e$, the two end charges divided by $\ell$ vanish in mean since $s_i^2\le F/\delta$ and $\mathbb EF=O(\ell)$. In the order $\ell\to\infty$ through even cell counts, $\delta\downarrow0$, $e\downarrow0$, the expected unpenalized cost per length tends to $C$ by the price bound in Lemma 1 of that note. The noise share therefore tends in mean value to $N=2C/3$ by [scaling](brownian-constant.md). The expected variation per length tends to $\beta_*$ in the same order by `kinkLim_spec` (eventual bounds suffice throughout). Hence
+$$
+ (1-q)N\le \lambda\beta_*+\frac{\pi^2}{96q\lambda^2}.
+$$
+Choose $q=1/4$, $\lambda=\pi/\sqrt{6N}$. This gives $\beta_*\ge\sqrt6\,N^{3/2}/(2\pi)$. The decimal uses section 3a of the [Brownian note](brownian-constant.md). For $S_n=\sum_{k=1}^n k^{-1/2}$, convex midpoint and trapezoid bounds on the tail give
+$$
+ 2\sqrt{n+1/2}-S_n\le\sqrt{2\pi}\,\gamma\le 2\sqrt n+1/(2\sqrt n)-S_n.
+$$
+Indeed $\sqrt{2\pi}\,\gamma=\lim_m(2\sqrt m-S_m)$ by the zeta formula, or by differencing at $m$ and $2m$ in the alternating series. At $n=1024$ these bounds give $0.58259<\gamma<0.58260$. [Arithmetic check](../sim/constc/bound.py). $\square$
+
+**Simulation.** Inserting the lower endpoint $0.2075$ of the earlier [95% interval](brownian-constant.md) gives $c>0.0233$ at the same confidence under the sampling assumptions. This last number is statistical.
 
 ## 5. Exact identities
 
@@ -181,6 +226,6 @@ The third form in (c) needs no value of $C$. As an estimator $2B-N$ is useless: 
 
 * **Rates.** The exponents $\frac15$ and $\frac25$ in section 2 are heuristic. A proof that $\beta(r)-\beta\le Kr^{-1/5}$, or any rate for $\beta_\rho\to\beta$, would turn section 3 into a much better estimate.
 * **An explicit upper bound below $2\gamma$.** The conditions $|\kappa_p|\le\frac12\lambda_p$ for all knots, with the known shares of bias and noise, allow $\beta=1$: take very short bins almost everywhere. So deterministic conditions at single knots are not enough. One needs an explicit lower bound for the length covered by long bins, or for $\frac12\lambda_p-|\kappa_p|$. A count of all points that look like a knot does not help, because its mean is infinite for short bins on one side.
-* **A better lower bound.** (4.2) is of order $C^{3/2}$, and gives $c$ above about $0.008$ for the true $C$. So a proof of $C>0.1$ would give about six times more, and no choice of $h$ and $M$ gives the true order $0.15$. The kinks should be weighted with the sign of $W-c_0$, not with $\sup|Y|$.
+* **A better lower bound.** Proposition 9 still gives only about $0.025$ at the simulated $C$. It bounds the gain separately at each level, ignoring the constraint that the slopes come from a single partition with a given cubic cost.
 * **Monotonicity** of $\sqrt r(\varphi(r)-C)$. The simulation shows a decrease from $r=2^5$ to $2^{14}$. I have no proof. Proposition 7(a) is much weaker.
 * **In Lean.** The lower bound in Theorem 4 needs Lemma 5, the shares $\frac13,\frac23$, a tail bound for a bridge and `kinkLim`. The upper bound needs `plain_kinks_ge` and Lemma 3 of mesh-excess.md. These look short. Theorem 1 does not, since it uses the ground state. With finite chains it would need the count of near ties at a maximum, and Lemma 9 of phi-law-finite.md without a penalty.
