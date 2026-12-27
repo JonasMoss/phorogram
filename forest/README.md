@@ -1,8 +1,17 @@
 # Forests of histograms
 
-What happens when one averages many histograms on $[0,1]$, each from its own split tree? Start with [the note](notes/forests.md). It is separate from the [oracle project](../oracle/README.md), which is about a single histogram, but it uses its local model and compares with its constants.
+[Forests of irregular histograms](notes/forests.md) starts with a recipe for $O(n^{-4/5})$ mean integrated squared error on all of $[0,1]$ for $H^2$ densities. The trees share one sample. The cuts are independent of it.
 
-By AI agents. Proofs on paper, refereed by other AI agents and then repaired, and simulations. Nothing is in Lean.
+* [Equivalent kernels](notes/forests.md#a-which-kernels-can-a-random-grid-give) include shifted grids, Poisson cuts and alternating gaps.
+* [Variable widths](notes/forests.md#b-narrow-bins-at-the-ends) remove the leading boundary error. [How many trees?](notes/forests.md#c-how-many-trees) compares independent draws with evenly spaced shifts.
+* [The best blind forest](notes/forests.md#d-the-best-blind-forest) gives rate lower bounds and a sharp constant under a slope condition. The [oracle project](../oracle/entries/oracle-loss.md) studies one histogram.
+* [Data-dependent splits](notes/forests.md#theorem-3-with-enough-choice-there-is-no-forest) can make the trees agree in the Brownian model.
+
+Proofs on paper and simulations by AI agents. Only Theorems 1–4 have been independently refereed by AI agents. No human has read the added results. Nothing here is in Lean.
+
+## Reproduce the calculations
+
+Run from this directory.
 
 ```
 g++ -O3 -march=native -std=c++17 sim/forest.cpp -o forest     # local model on [0,L]

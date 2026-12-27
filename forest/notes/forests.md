@@ -1,12 +1,39 @@
-# Averages of split trees on $[0,1]$
+# Forests of irregular histograms on $[0,1]$
 
-*By an AI agent. Proofs on paper. Other agents refereed them. The first found Theorems 1 to 3 correct, and gave a new proof for one step of Theorem 3. The second found Theorem 4 correct. Their repairs are made below. Nothing is in Lean, and no human has checked it.*
+*By AI agents. No human has read this. Nothing here is in Lean. Theorems 1–4 and their lemmas are **Paper**, refereed by other AI agents. Results A–D are **Paper**, without an independent referee. The numerical checks are **Simulation**. The literature check is incomplete. No priority claim is intended.*
 
-**In words.** Draw many histograms, each with its own random bins, and average them. If the bins do not depend on the data, the average beats every single histogram: with a bin width that suits $f$, its risk is $o(n^{-2/3})$ for every density in $H^1[0,1]$. (The uniform density is the exception, where one bin has no error at all.) No shifts are needed, only bins that differ between the trees. If the trees choose their cuts from the data, among more and more candidates, they choose the same cuts in the end. Then the average is just one tree, and the gain is gone. This is proved in a local model, for a fixed interval and bin width. With a *fixed* number of candidates the gain survives in the limit (Theorem 4), but for 16 candidates or more only with bins far longer than those of real samples.
+## The answer
+
+**A recipe for the whole interval.** Take $m=\lceil n^{1/5}\rceil$. Make $m$ histograms of the **same** sample.
+For histogram $j=0,\ldots,m-1$ put cuts at
+
+$$
+ t=\frac{k+(j+1/2)/m}{m},\qquad x=\sin^2(\pi t/2), \qquad k=0,\ldots,m-1.
+$$
+
+Add 0 and 1. Divide each count by $n$ times the actual bin width in $x$. Average the heights at each $x$.
+Every histogram is a density. For **every** density in $H^2[0,1]$ the mean integrated squared error is $O(n^{-4/5})$, including for $f(x)=2x$.
+A common random translation of the phases modulo one works too.
+
+* **Why move the cuts?** Averaging cancels the first-order error of the bin midpoint in the interior. At an end the midpoint can only move one way. The map makes the first and last bins at most of order $m^{-2}$ while most have order $m^{-1}$. [Result B](#b-narrow-bins-at-the-ends) gives the bias and variance, also for random cuts.
+* **How random?** [Result A](#a-which-kernels-can-a-random-grid-give) goes from a stationary random partition to its equivalent kernel and back. Changing the gaps changes the kernel. Varying their scale with location does a different job. [Result C](#c-how-many-trees) explains why independent trees need about $m^2$ draws at this rate. [Result D](#d-the-best-blind-forest) gives a lower bound over all data-independent mixtures and the sharp constant for densities with slope bounded away from zero.
+* **What if the cuts use the data?** [Theorems 3 and 4](#theorem-3-with-enough-choice-there-is-no-forest) concern a Brownian model. With many candidates the trees can all become the same tree. With a fixed number they retain a gain on sufficiently long intervals. The sample results A–D concern cuts independent of the observations.
+
+## Setting
+
+Let $X_1,\dots,X_n$ be independent with density $f$ on $[0,1]$. Write $R=E\|\hat f-f\|_2^2$,
+including randomness in the partitions. Bins are intervals of positive length, half open except at 1.
+For a partition $\pi$, the height on $I$ is $N_I/(n|I|)$, with $N_I$ observations in $I$.
+Its population version $P_\pi f$ averages $f$ on each bin. A **blind** forest uses a law of partitions independent of the sample.
+It can be implemented by binary splits in any order. Its average can have many more jumps than any one tree.
+This is how it escapes the [single histogram bound](../../oracle/entries/oracle-loss.md) even for bins chosen with hindsight.
+
+For the original parking and Poisson trees, [Theorem 1](#theorem-1-blind-forests-beat-every-histogram) gives $o(n^{-2/3})$ with a width suited to each $f\in H^1[0,1]$.
+Here $H^1$ means absolutely continuous with square integrable derivative, and $H^2$ also asks that $f'\in H^1$.
 
 ## The trees
 
-One family covers everything. It has a least length $s$ and a number $M$ of candidates.
+For the data-dependent comparisons we use one family. It has a least length $s$ and a number $M$ of candidates.
 
 > **Tree$(M,s)$.** Start with the bin $[0,1]$. A bin $[a,b]$ longer than $2s$ is cut. Draw $M$ uniform points in $[a+s,b-s]$, and cut at the one with the largest gain in the data. Bins of length at most $2s$ are final.
 
@@ -16,7 +43,7 @@ So all final bins have length between $s$ and $2s$ (if $s\le1$). $M=1$ is the *b
 
 **A simpler blind tree.** Cut at the points of a Poisson process with rate $\lambda=1/s$. As a tree: a bin of length $l$ waits an exponential time with rate $l$, is cut at a uniform point, and everything stops at time $\lambda$ (a Mondrian tree in one dimension). It has very short bins and is worse as a single histogram, but everything about it can be computed.
 
-**The forest** is the average $\hat f$ over infinitely many independent trees for the same sample. With $B$ trees, the risk is exactly
+**The forest** is the average $\hat f$ over infinitely many independent trees for the same sample. With $B$ conditionally independent, identically distributed trees, the risk is exactly
 $$R_B=R_\infty+\frac{R_1-R_\infty}B .\tag{1}$$
 
 ## The kernel
@@ -34,7 +61,7 @@ $$K(x,y)=\lambda\,k(\lambda|x-y|),\qquad k(u)=E\frac{1\{A>u\}}{A+A'}=e^{-u}-u\in
 
 For the last one, with $E_1(u)=\int_u^\infty\frac{e^{-v}}vdv$: $\int e^{-2u}=\frac12$, $\int ue^{-u}E_1=\int_1^\infty\frac{dw}{w(1+w)^2}=\log2-\frac12$, and by parts $\int u^2E_1^2=\frac23\int u^2e^{-u}E_1=\frac43\int_1^\infty\frac{dw}{w(1+w)^3}=\frac43(\log2-\frac58)$.
 
-**Parking.** The same mixture with the bin lengths of the car parking, which are between $s$ and $2s$. So $K=0$ beyond $2s$, and the peak is an ordinary corner. In units of $s$, by [simulation](../sim/kernel.cpp): $\int K^2=0.481$ and $\int u^2K=0.340$.
+**Parking.** For stationary parking use the length of the bin at a point, between $s$ and $2s$ (see A). So $K=0$ beyond $2s$, and the peak is an ordinary corner. In units of $s$, by [simulation](../sim/kernel.cpp): $\int K^2=0.481$ and $\int u^2K=0.340$.
 
 **Near an end** the bin cannot stick out over it. The kernel gets lopsided, and that costs something (Theorem 2).
 
@@ -87,13 +114,13 @@ Together the probability is at most $C'r^{-1/2}$. $\square$
 $$\int(E\hat f-f)^2=\frac{f'(0)^2+f'(1)^2}{8\lambda^3}+O(\lambda^{-7/2}),\qquad \int\mathrm{Var}\hat f=\frac43(1-\log2)\frac\lambda n(1+o(1)).$$
 *If $f'(0)=f'(1)=0$, the first is $\frac1{4\lambda^4}\int f''^2+o(\lambda^{-4})$.*
 
-So the ends decide. With $\lambda\sim n^{1/4}$ the risk is of order $n^{-3/4}$, and $n^{-4/5}$ only if $f'$ vanishes at both ends. A repair that makes $\int K(x,y)(y-x)\,dy$ vanish near the ends, such as a local linear fit, would remove this term. Reflection at the ends would not: it gives about 0.161 instead of $\frac18$ for each end. No repair is studied here.
+So the ends decide. With $\lambda\sim n^{1/4}$ the risk is of order $n^{-3/4}$, and $n^{-4/5}$ only if $f'$ vanishes at both ends. A correction that makes $\int K(x,y)(y-x)\,dy$ vanish near the ends, such as a local linear fit, would remove this term. Reflection alone still gives a nonzero first moment near the ends. [Result B](#b-narrow-bins-at-the-ends) keeps ordinary histogram heights and changes the cut locations.
 
 *Proof. Bias.* By (4) the first term of (3) is $\frac{f'(x)}{2\lambda}(e^{-\lambda x}-e^{-\lambda(1-x)})$. $f'$ is continuous with $|f'(x)-f'(0)|\le C\sqrt x$, so its squared norm is
 $$\frac{f'(0)^2+f'(1)^2}{4\lambda^2}\cdot\frac1{2\lambda}+O(\lambda^{-7/2}).$$
 Write the second term of (3) as $\int H(x,u)f''(u)\,du$, with $H(x,u)=\int_u^1G(x,t)dt$ for $u>x$ and $-\int_0^uG(x,t)dt$ for $u<x$. Then $0\le H\le\frac1\lambda e^{-\lambda|u-x|}$, so its norm is at most $\frac2{\lambda^2}\|f''\|$. With Cauchy's inequality for the product this gives the first claim.
 
-If $f'(0)=0$, then $f'(x)^2\le x\int_0^xf''^2$, so the first term has squared norm $o(\lambda^{-4})$. For the second, $\int H(x,u)\,du=\frac12\int K(x,y)(y-x)^2dy$. Far from the ends this tends to $\frac1{2\lambda^2}$, up to $e^{-c\lambda x}$ and $e^{-c\lambda(1-x)}$ terms. So $\lambda^2H$ is an approximate identity with mass $\frac12$, bounded near the ends, and the term is $\frac{f''}{2\lambda^2}+o(\lambda^{-2})$ in $L^2$.
+If both endpoint slopes vanish, then near zero $f'(x)^2\le x\int_0^xf''^2$, and likewise at one, so the first term has squared norm $o(\lambda^{-4})$. For the second, $\int H(x,u)\,du=\frac12\int K(x,y)(y-x)^2dy$. Far from the ends this tends to $\frac1{2\lambda^2}$, up to $e^{-c\lambda x}$ and $e^{-c\lambda(1-x)}$ terms. So $\lambda^2H$ is an approximate identity with mass $\frac12$, bounded near the ends, and the term is $\frac{f''}{2\lambda^2}+o(\lambda^{-2})$ in $L^2$.
 
 *Variance.* $\int(E\hat f)^2/n=O(1/n)$. Take $R=R_\lambda\to\infty$ with $R/\lambda\to0$. The $x$ within $R/\lambda$ of an end contribute at most $\frac{\sup f}nE\#\{\text{bins that meet these two strips}\}\le\frac{\sup f}n(2R+2)$, as in the proof of Theorem 1. For the other $x$, compare with the Poisson process on the line. The two bins of $x$ differ with probability at most $2e^{-R}$, and then both are longer than $R/\lambda$. So the kernels differ by at most $\frac{4\lambda}Re^{-R}$ at every point and by at most $4e^{-R}$ in $L^1$, which does not matter. With (2) and the continuity of $f$, $\iint K^2f=\lambda\cdot2\int_0^\infty k^2\cdot\int f\,(1+o(1))$. $\square$
 
@@ -109,9 +136,244 @@ $$\text{risk}\approx0.128\,s^3\bigl(f'(0)^2+f'(1)^2\bigr)+0.0288\,s^4\int f''^2+
 
 At $n=10^6$ both are below $0.220$, the constant of the best single histogram. At $n=10^4$ they are not yet: this density has a slope at both ends.
 
-**How many trees?** By (1) and the numbers above, one tree with Poisson cuts has bias $\frac1{2\lambda^2}\int f'^2$ and variance $\frac\lambda n$ to first order. So for $B$ trees with one $\lambda$ for all of $[0,1]$, at the scale $n^{-2/3}$,
+**How many trees?** By (1) and the numbers above, one tree with Poisson cuts has expected squared projection error $\frac1{2\lambda^2}\int f'^2$ and variance $\frac\lambda n$ to first order. So for $B$ trees with one $\lambda$ for all of $[0,1]$, at the scale $n^{-2/3}$,
 $$n^{2/3}R_B\approx\frac{3}{2^{2/3}}\Bigl(\frac1{2B}\int f'^2\Bigr)^{1/3}\Bigl(0.409+\frac{0.591}B\Bigr)^{2/3}.$$
-This has to be compared with $0.220\int(f|f'|)^{2/3}$. In the local model of the next section, where $f$ is nearly constant, it is lower from about $B=56$ on. For $f(x)=2x$ it is lower from $B=65$ on. Averaged shifted histograms with even shifts need five and six, as their bias falls like $B^{-2}$ and not like $B^{-1}$.
+This has to be compared with $0.220\int(f|f'|)^{2/3}$. In the local model of Theorem 3, where $f$ is nearly constant, it is lower from about $B=56$ on. For $f(x)=2x$ it is lower from $B=65$ on. Averaged shifted histograms with even shifts need five and six, as their squared projection contribution falls like $B^{-2}$ and not like $B^{-1}$.
+
+## A. Which kernels can a random grid give?
+
+**Result A (Paper).** Start with a translation-invariant random partition of the line into finite intervals, locally finite, with finite positive mean number of cuts per unit length. Multiply all coordinates by $s$, clip to $[0,1]$ and, optionally, move each edge $t$ to $x=\phi(t)$ by a fixed increasing homeomorphism of the interval. Let $L$ be the length of the bin at zero **before** scaling. Then the infinite forest has exactly the same kernel as this simpler experiment.
+
+1. Draw $L$ once for the whole tree and independently draw $U$ uniform on $[0,1]$.
+2. Place cuts at $sL(k+U)$ for integers $k$. Clip and map as above.
+
+This identity holds even at the ends, up to conventions on null sets. It concerns the expected histogram for **each fixed sample**, with equality almost everywhere in $x$. The partitions need not have the same joint law at several locations.
+
+*Proof.* Let $\nu(d\ell)$ be the expected number of bins starting in a unit interval with lengths in $d\ell$. By stationarity the expected counting measure of left ends and lengths is $da\,\nu(d\ell)$. To cover zero, a left end must be in $[-\ell,0]$. Thus
+$$
+ \Pr(L\in d\ell)=\ell\,\nu(d\ell),\qquad E(1/L)=\nu((0,\infty)),
+$$
+and given $L$ the position in the bin is uniform. The same holds at every fixed location. Clipping and mapping its two ends determine the histogram there. Conversely **any** positive $L$ with $E(1/L)<\infty$ is realized by step 2. For a renewal grid with ordinary gap $G$ of finite mean, the stationary version therefore uses the length-biased law $\ell\,\Pr(G\in d\ell)/EG$ at zero. A renewal started at an edge at zero need not have this law. $\square$
+
+**On the line** in units of $s$, put $\tau_\ell(u)=(\ell-|u|)_+/\ell^2$. Conditioning on $L$ gives
+$$
+ k(u)=E\tau_L(u),\qquad \mu_2=\int_{\mathbb R}u^2k(u)\,du=\frac{EL^2}{6},\qquad
+ V=\int_{\mathbb R}k^2=E\left[\frac1b-\frac{a}{3b^2}\right],
+$$
+where $a,b$ are the smaller and larger of two independent copies of $L$. The last identity integrates the product of two triangles. These are kernels for **heights**. The probability of sharing a bin omits the division by its length.
+
+| Cuts in the original coordinate, before scaling | $L$ | $k(u)$ with $r=\lvert u\rvert$ | $\mu_2$ | $V$ | Relative optimized risk |
+|:--|:--|:--|--:|--:|--:|
+| Unit grid with random origin (continuous ASH) | $1$ | $\tau_1(u)$ | $1/6$ | $2/3$ | 1 |
+| Alternating gaps $1/2,3/2$, random origin over a period | $1/2,3/2$ with probabilities $1/4,3/4$ | $(\tau_{1/2}+3\tau_{3/2})/4$ | $7/24$ | $5/9$ | 1.081 |
+| Every other rate-one Poisson cut, random parity | $\mathrm{Gamma}(3,1)$ | $e^{-r}/2$ | $2$ | $1/4$ | 1.233 |
+| Rate-one Poisson cuts | $\mathrm{Gamma}(2,1)$ | (2) | $1$ | $\frac43(1-\log 2)$ | 1.386 |
+
+For instance, keeping every other cut gives ordinary gaps with density $\ell e^{-\ell}$. Integrating $\tau_\ell$ against $\ell^2e^{-\ell}/2$ gives the Laplace kernel. For parking, A applies to a stationary packing on the line. Starting the parking process between two fixed walls is a different boundary rule.
+
+**Inverse question (Paper).** The class is exactly the even continuous probability densities that are convex on the positive half-line and finite at zero. Indeed, on $(0,\infty)$ the distributional second derivative satisfies
+$$
+ \Pr(L\in d\ell)=\ell^2 k''(d\ell).
+$$
+Conversely such a convex density decreases to zero with derivative tending to zero. Integrating the derivative twice from infinity gives $k(r)=\int(\ell-r)_+ k''(d\ell)$. Integrating in $r$ and using symmetry gives the claimed probability law, and $E(1/L)=k(0)$. Thus a Gaussian or Epanechnikov profile cannot be made this way.
+
+**Which shape wins? (Paper)** For $EL^2<\infty$,
+$$
+ V\sqrt{EL^2}\ \ge\ 2/3,
+$$
+with equality only for constant $L$. Scale to $EL^2=1$. The inner product $\langle\tau_\ell,\tau_1\rangle$ is at least $(5-\ell^2)/6$. The difference is $(1-\ell)^2/6$ for $\ell\le1$ and $(\ell-1)^2(\ell^2+2\ell-2)/(6\ell^2)$ otherwise. Average and use $\|k-\tau_1\|_2^2\ge0$. This compares variances **at fixed second moment**. The last column uses the same map and nonconstant density in B, optimizing $s$ separately. It is $(3V\sqrt{EL^2}/2)^{4/5}$.
+
+**What goes wrong with simple clipping? (Paper)** With $\phi(t)=t$, $EL^2<\infty$ and $f\in H^2$, put $b(v)=E[(L-v)_+^2/(4L)]$ for $v\ge0$. The mean midpoint displacement is exactly $s[b(x/s)-b((1-x)/s)]$. Indeed clipping the left reach $sLU$ adds half its expected overhang, and clipping the right reach subtracts the analogous term. Thus
+$$
+ \lim_{s\downarrow0}s^{-3}\|E\hat f-f\|_2^2
+  =(f'(0)^2+f'(1)^2)\int_0^\infty b(v)^2\,dv .
+$$
+Here $b(v)\le C/(1+v)$, so the two rescaled strips separate in $L^2$ by truncation. Apply continuity of $f'$ to the linear term. The Taylor remainder is $O(s^2)$ in norm by the bound in B below. The integral is $1/80$ for ASH and $1/8$ for Poisson, as in Theorem 2. Any nontrivial length law pays a strictly positive price at a sloping end.
+
+## B. Narrow bins at the ends
+
+**Result B (Paper).** In A take $EL^2<\infty$ and a $C^2$ map $\phi$ with $\phi(0)=0$, $\phi(1)=1$, $\phi'>0$ inside and $\phi'(0)=\phi'(1)=0$. Define
+$$
+ w(x)=\phi'(\phi^{-1}(x)),\qquad T_s=E_\pi P_\pi,\qquad
+ g=\frac{\mu_2}{2}(w^2 f')'.
+$$
+For a density $f\in H^2[0,1]$, as $s\downarrow0$ the infinite forest satisfies
+$$
+ \frac{T_sf-f}{s^2}\ \longrightarrow\ g\quad\text{in }L^2,\qquad
+ ns\int_0^1\mathrm{Var}(\hat f(x))\,dx\ \longrightarrow\ D=V\int_0^1\frac{f(x)}{w(x)}\,dx .
+$$
+At each fixed interior $x$ the equivalent kernel is local. In $L^2(du)$, extending by zero off the interval,
+$$
+ s w(x)K_s(x,x+s w(x)u)\longrightarrow k(u).
+$$
+In particular, the local bias includes the derivative of $w^2$. Just substituting a local bandwidth into the ordinary convolution bias misses the term that matters even on a straight line.
+
+Write $A=\|g\|_2^2$. Then
+$$
+ R_\infty=A s^4+\frac{D}{ns}+o\left(s^4+\frac1{ns}\right).
+$$
+Here $(w^2)'=2\phi''\circ\phi^{-1}$ in the interior, and $\int f/w=\int_0^1 f(\phi(t))\,dt$. For nonconstant $f$, $A>0$ since a constant $w^2 f'$ must vanish at the ends. The leading terms are minimized at $s=(D/(4An))^{1/5}$, giving $5A^{1/5}(D/4)^{4/5}n^{-4/5}$. The order $s\asymp n^{-1/5}$ requires no knowledge of $f$.
+
+**Example.** For $\phi(t)=\sin^2(\pi t/2)$, $w^2=\pi^2 x(1-x)$. With $f(x)=2x$,
+$$
+ g(x)=\mu_2\pi^2(1-2x),\quad A=\mu_2^2\pi^4/3,\quad D=V .
+$$
+For a shifted grid the best leading width is $0.7134\,n^{-1/5}$ and the risk is asymptotic to $1.1681\,n^{-4/5}$. For a genuinely irregular random tree one can instead draw a Poisson number of cuts of mean $1/s$, draw their $t$ coordinates independently and uniformly, and move them by $\phi$. Both methods keep the original counts and total mass. The map changes **edges only**.
+
+### Proof of B
+
+**Midpoints.** Fix $L=\ell$, put $d=s\ell$, $t=\phi^{-1}(x)$, and extend $\phi$ constantly past both ends. Its derivative is Lipschitz because it vanishes at the ends. With $U$ now denoting the uniform fractional position at $x$, the two edges are
+$$
+ l=\phi(t-dU),\qquad r=\phi(t+d(1-U)).
+$$
+Their mean midpoint differs from $x$ by $O(d^2)$ uniformly, since the linear terms cancel even with the constant extension. At a fixed interior point Taylor expansion gives
+$$
+ E_U[(l+r)/2-x]=d^2\phi''(t)/6+o(d^2),\qquad
+ E_U\left[\frac1{r-l}\int_l^r(y-x)^2\,dy\right]=d^2w(x)^2/6+o(d^2).
+$$
+The second follows by averaging $[U^3+(1-U)^3]/3$. For smooth $f$ these give the limit $g$, first for each length and then by domination using $EL^2<\infty$.
+
+**Two weak derivatives suffice.** On any bin of diameter at most $q=d\|\phi'\|_\infty$, the remainder after the linear term in the average is bounded by
+$q\int_{x-q}^{x+q}|f''(z)|\,dz$, extending $f''$ by zero. Its norm is at most $2q^2\|f''\|_2$. Together with the midpoint bound this bounds $(T_s-I)/s^2$ uniformly from $H^2$ to $L^2$. Smooth approximation proves the claim. The remainder bound alone also works for simple clipping.
+
+**Variance.** Exactly,
+$$
+ n\int\mathrm{Var}(\hat f)=\iint K_s(x,y)^2 f(y)\,dx\,dy-\|T_s f\|_2^2 .
+$$
+The subtracted term is at most $\|f\|_2^2$ by contraction. First keep only lengths $\delta\le L\le H$ in the kernel expectation, without renormalizing. For $t\in[\eta,1-\eta]$ and small $s$, $\phi'$ is bounded below throughout each bin. In the rescaled row the two ends converge to $-\ell U,\ell(1-U)$ and the height to $1/\ell$. The rows are bounded with bounded support. Dominated convergence gives the truncated $k$ and, after changing $y$ to $u$, the variance integral on this interior with weight $f(x)/w(x)$.
+
+For clarity, two bounds justify removing the truncations.
+
+* On this interior the length in $x$ is at least $c_\eta\min(s\ell,\eta)$, since at least one unclipped reach in $t$ is $\ge s\ell/2$ and $\phi'$ is bounded below on $[\eta/2,1-\eta/2]$. The squared row norm in the rescaled variable of the omitted part is at most $C_\eta E[(1/L+s/\eta)1_{\{L\notin[\delta,H]\}}]$ by Jensen. This tends to zero as the truncations are removed, uniformly for $s\le1$. The limiting triangles obey the same bound with $s=0$.
+* For $t$ in the two omitted end strips, Jensen as in Theorem 1 bounds the contribution to $s\iint K_s^2 f$ by $\|f\|_\infty s$ times the expected number of bins meeting the strips. This is at most $\|f\|_\infty(2s+2\eta E(1/L))$ by A. Let $\eta\downarrow0$ last.
+
+This also explains why arbitrarily short edge bins cause no divergence in **integrated** variance. No pointwise variance bound at 0 or 1 is claimed. $\square$
+
+## C. How many trees?
+
+**Result C (Paper).** Under the hypotheses of Result B, let
+$$
+ Q=\frac{\mu_2}{2}\int_0^1 w^2 f'^2 .
+$$
+There are two ways to spend a budget of $B$ histograms.
+
+* **Independent partitions**, all using the same observations. For any $B\ge1$,
+$$
+ R_B=R_\infty+\frac1B\left[Q s^2+o(s^2)+O(1/(ns))\right].
+$$
+* **Equally spaced shifts**, for $L=1$. Use all phases $U_j=(j+\alpha)/B$, $0\le j<B$, $0\le\alpha<1$. The offset may be deterministic or independent of the data. For $s\downarrow0$ and $B\to\infty$,
+$$
+ R_B=A s^4+Q\,s^2/B^2+D/(ns)+o(s^4+s^2/B^2+1/(ns)).
+$$
+For all $B$ the upper bound $O(s^4+s^2/B^2+1/(ns))$ holds.
+
+At $s\asymp n^{-1/5}$ and for nonconstant $f$, $B$ of order $n^{2/5}$ suffices for independent partitions and $n^{1/5}$ for spaced shifts. To recover the **infinite-forest constant**, take $B$ growing faster than the respective scale. Below we show why the two different powers are necessary even allowing other choices of bins, for a monotone target with slope bounded away from zero.
+
+**Proof for independent partitions.** Conditional on the sample, averaging divides the variance due to the partitions by $B$, giving (1). The population error of one partition is
+$$
+ E\|P_\pi f-f\|_2^2=\langle f,(I-T_s)f\rangle=Qs^2+o(s^2)
+$$
+by orthogonal projection, B and integration by parts. Its integrated sampling variance is $O(1/(ns))$ by the bin count. This proves the first formula. In particular, randomization never divides the entire sampling variance by $B$.
+
+**Proof for spaced shifts.** At $x=\phi(t)$ the fractional positions $u_j=\{t/s-U_j\}$ in the unclipped bins form a shifted $B$-point grid. Their mean displacement in units of $s$ is exactly
+$$
+ \frac1B\sum_j(1/2-u_j)=B^{-1}\psi(Bt/s-\alpha),\qquad
+ \psi(v)=1/2-\{v\}.
+$$
+Taylor expansion as in B gives the population error in $L^2$ as
+$$
+ (s/B)\,w f'\,\psi(Bt/s-\alpha)+s^2 g+o(s^2).
+$$
+Indeed for smooth $f$ the second-order polynomials in $u_j$ converge in grid average to their integrals, uniformly in the offset, at each interior point. After subtracting the displayed first-order term the same uniform $O(s^2)$ norm bound as in B holds for every $B$, even at clipped bins, by the constant extension. Approximation gives the assertion for $H^2$. Against any integrable weight in $t$, the oscillating $\psi$ and $\psi^2$ average to 0 and $1/12$ respectively, uniformly in phase, by approximation with step functions. Thus the cross term is negligible and the first square contributes $Qs^2/B^2$ since $\mu_2=1/6$.
+
+In the variance proof of B the rescaled interior row now averages the indicators of $[-u_j,1-u_j]$ to first order. These converge to the triangle since the fraction in any subinterval differs from its length by at most $2/B$. Perturbing endpoints by $O_\eta(s)$ and heights by $O_\eta(s)$ does not affect the limit. The end strips meet at most $2\eta/s+4$ bins per tree. Jensen gives the variance bound even for bounded $B$. $\square$
+
+**Bootstrap with blind cuts (Paper).** Give each tree its own independent size-$n$ resample with replacement, still choosing cuts independently of the observations and resamples. The infinite forest is unchanged. Given the data and partitions, the extra integrated variance is the sum over all bins of $\hat p_I(1-\hat p_I)/(nB^2|I|)$, where $\hat p_I=N_I/n$. On averaging, $E[\hat p_I(1-\hat p_I)]=(1-1/n)p_I(1-p_I)$ for $p_I=\int_I f$. Thus the extra risk is $(1-1/n)/B$ times the average single-tree sampling variance. This argument does not cover splits chosen using the resample.
+
+## D. The best blind forest
+
+Allow any probability mixture of ordinary histograms on finite interval partitions, chosen before sampling. The mixing law may depend on $n$ and even on $f$. Write $T=E_\pi P_\pi$, with kernel $K$. Extra randomness in realizing this mixture can only increase the risk by Jensen.
+
+**Result D (Paper).** At each fixed nonconstant $H^2$ density, the infimum risk over blind forests is of order $n^{-4/5}$. At a $C^2$ density with $d=|f'|$ bounded away from zero we have more.
+
+1. For $B$ equally weighted trees the least risk, up to factors depending only on $f$, is
+$$
+ \begin{array}{ll}
+ n^{-4/5}+(n^2 B)^{-1/3} & \text{for independent identically distributed partitions},\\
+ n^{-4/5}+(nB)^{-2/3} & \text{for arbitrarily coupled partitions}.
+ \end{array}
+$$
+2. With unrestricted averaging the **sharp** answer is
+$$
+ \lim_{n\to\infty} n^{4/5}\inf_T R(T)
+ =\min_{\substack{p\in H^1_0(0,1)\\p\ge0}}
+ \left\{\int_0^1 p'^2+\frac1{3\sqrt3}\int_0^1 f\sqrt{d/p}\right\}.
+$$
+Here $p$ vanishes at both ends and the integrand is infinite where $p=0$ and $f>0$. The first integral measures bias and the second charges for narrow bins. Shifted grids with a suitable change of coordinates approach this infimum. This is an oracle prescription. The opening recipe needs no estimate of the slope.
+
+### Why averaging cannot beat the power
+
+Put $e=\langle f,(I-T)f\rangle=\frac12\iint (f(x)-f(y))^2K(x,y)\,dx\,dy$. Squared bias is at least $e^2/\|f\|_2^2$. Choose an interior interval $J$ on which $f$ and $|f'|$ are bounded below by a positive constant, and let $J_0$ be its middle half. For $x\in J_0$ each bin containing $x$ puts at least a fixed fraction of its uniform mass in $J$. On $J^2$, mass of $K$ with $|x-y|>r$ is at most $C e/r^2$. Hence for small $e$, taking $r=C_0\sqrt e$ with $C_0$ large leaves a fixed positive mass in a strip of area at most $2r$. Cauchy–Schwarz gives
+$$
+ \iint f(y)K^2\,dx\,dy\ge c/\sqrt e.
+$$
+The variance identity in B now gives the power by balancing $e^2$ with $1/(n\sqrt e)$, since the subtraction costs at most $\|f\|_2^2/n$. Large $e$ already costs a constant. The upper bound is B. A uniform density is exceptional since one bin has zero loss.
+
+### Why dependence saves trees
+
+Here $e=E_\pi\|P_\pi f-f\|_2^2$ by projection. For independent trees the mean squared population error is $(1-1/B)\|Tf-f\|_2^2+e/B$. The sampling variance averaged over partitions is at least that of $T$, by Jensen on the centered sampling errors. Balancing $e/B$ with the same variance lower bound gives the first budget term.
+
+For coupled trees suppose $f$ is increasing, by reflection if needed. Given the partitions put $F=B^{-1}\sum_j P_{\pi_j}f$, with nonnegative jumps $\Delta$. Between jumps the derivative of $(F-f)^3$ is $-3(F-f)^2 f'$. At each jump the cube increases by at least $\Delta^3/4$ since $(z+\Delta)^3-z^3\ge\Delta^3/4$. The error starts nonnegative and ends nonpositive. Thus
+$$
+ 12\|f'\|_\infty\|F-f\|_2^2\ge\sum\Delta^3+4|F(0)-f(0)|^3+4|F(1)-f(1)|^3.
+$$
+Each internal cut between lengths $a,b$ contributes at least $(\inf d)(a+b)/(2B)$ to its jump. Coincident cuts add. Each endpoint error in absolute value has the same lower bound summed over trees, using only the one adjacent bin per tree. This covers even a partition with one bin. Consequently
+$$
+ \|F-f\|_2^2\ \ge\ cB^{-3}\sum_j\sum_{I\in\pi_j}|I|^3 .
+$$
+On a bin the squared projection error is at most $\|f'\|_\infty^2 |I|^3$. Taking expectations gives at least $ce/B^2$ for the mean squared population error, with $T$ the average marginal law. Balancing gives the second budget term. For both upper bounds take the sine map in C with $s=\min(n^{-1/5},(B^a/n)^{1/3})$, $a=1$ or 2 respectively.
+
+### Why the constant involves a derivative
+
+**Lower bound.** Again take $f$ increasing. Let $h=n^{-1/5}$ and consider any sequence with bounded $h^{-4}R(T)$. Put
+$$
+ p_n(x)=h^{-2}\int_0^x (Tf-f)(u)\,du .
+$$
+Whole bins contribute zero. On a bin $[l,r]$ containing $x$, the contribution before averaging and scaling is
+$$
+ \int_l^x(P_\pi f-f)=\frac1{r-l}\int_l^x\int_x^r [f(v)-f(u)]\,dv\,du
+ \ \ge\ (\min_{[l,r]} d)\,(x-l)(r-x)/2.
+$$
+Thus $p_n\ge0$ with zero endpoints, and scaled squared bias is exactly $\int p_n'^2$. Along a subsequence realizing the lower limit we have uniform convergence to some $p$ and weak convergence in $H^1$ by bounded energy. This gives the first integral by lower semicontinuity. Integrating the bin inequality gives $E_\pi\sum_I |I|^3=O(h^2)$.
+
+To get the second integral, fix a subinterval $J$. Retain only bins wholly inside $J$ in $K$, giving $K_J$. Write
+$$
+ m=E_\pi\sum_{I\subset J}|I|,\qquad S=E_\pi\sum_{I\subset J}|I|^3
+ \le \frac{12h^2}{\min_J d}\int_J p_n .
+$$
+Here $m\to |J|$ since at most two crossing bins are lost and the expected largest length tends to zero. Extend $K_J$ by zero. Average it along lines of constant displacement, so that even a nonstationary partition gives a mixture of triangles,
+$$
+ \int_J K_J(x,x+z)\,dx=E_\pi\sum_{I\subset J}|I|\tau_{|I|}(z).
+$$
+In the mixture divided by $m$, the mean **squared length** is $S/m$. The shape inequality only needs this moment. Its proof also works if the expected number of bins is infinite, with the inequality trivial for infinite squared kernel norm. Cauchy–Schwarz in $x$ and the shape inequality in A give
+$$
+ \iint_{J^2} K^2\ge \iint K_J^2\ge \frac{2m^{5/2}}{3|J|\sqrt S}.
+$$
+Multiply by $h\min_J f$ and sum over a fixed partition into blocks $J$. Passing to the limit gives at least
+$$
+ \frac1{3\sqrt3}\sum_J |J|\,(\min_J f)
+ \sqrt{\frac{\min_J d}{|J|^{-1}\int_J p}} .
+$$
+Use zero for a block with $\min_J f=0$. Refine the blocks and apply Fatou. This gives the second integral since $h^{-4}/n=h$ and the subtracted variance term vanishes. In particular this bound did not assume any local limiting grid.
+
+**Upper bound.** The minimum exists by compactness as above and Fatou, using $x(1-x)$ as a finite competitor. Strict convexity gives uniqueness. It suffices to approach the minimum with smooth $p$ positive inside and with simple zeros at the ends. Indeed first add $\epsilon x(1-x)$ to the minimizer, then approximate the original nonnegative part by nonnegative smooth compactly supported functions in $H^1_0$ (shrink its zero extension into the interior and mollify). For fixed $\epsilon$, dominated convergence applies with majorant $C_\epsilon/\sqrt{x(1-x)}$. Finally let $\epsilon$ decrease to zero.
+
+For each such $p$ prescribe the local width $h v(x)$ by
+$$
+ v=\sqrt{12p/d},\qquad Z=\int_0^1\frac{dx}{v(x)},\qquad
+ \phi^{-1}(x)=Z^{-1}\int_0^x\frac{du}{v(u)},\qquad s=h/Z .
+$$
+Then $Z<\infty$, $\phi'=Z v\circ\phi$ vanishes at the ends, and $\phi''=Z^2(v^2)'\circ\phi/2$ extends continuously. B with $L=1$ gives limiting scaled bias $p'$ and scaled variance $(2/3)\int f/v$. These are exactly the two costs above. Take the limit for each map before taking the infimum. $\square$
 
 ## Theorem 3: with enough choice there is no forest
 
@@ -278,7 +540,15 @@ $n=10^6$ has 25 samples for $M=1$, 8 for $M=4,16,64$ and all cuts, and 4 for $M=
 ## Open
 
 * Theorem 4 for samples.
-* How fast $M$ has to grow with $n$ for the collapse, and Theorem 3 for samples. In a sample two cuts at the two ends of a range can have exactly the same gain, when their outer pieces hold equally many observations. So the best cut need not be unique.
-* The bootstrap. Usual random forests resample the data, which makes the trees differ even with all cuts allowed. None of this is about that.
-* Bins of different width in different places. A blind forest has one $s$ for all of $[0,1]$.
-* A repair at the ends.
+* How fast $M$ has to grow with $n$ for the collapse, and Theorem 3 for samples. In a sample two cuts at the ends of a range can have exactly the same gain when their outer pieces hold equally many observations.
+* Bootstrap when the resample **selects** the cuts. The calculation in C covers only blind partitions.
+* The sharp constant in D when the slope changes sign. The proof uses nonnegative contributions to the integrated bias. Also open here is how to learn the optimal map from the same sample.
+* Sharp constants at the two critical tree budgets. C evaluates particular constructions, while D gives the best powers.
+
+## Earlier work and related questions
+
+* [Scott (1985), *Averaged Shifted Histograms*](https://doi.org/10.1214/aos/1176349654). ASH averages heights over grid origins. A uses the continuous origin average. C uses finitely many phases. [Pooling candidate cuts](https://github.com/JonasMoss/phorogram/issues/3) and then choosing one partition has a different output.
+* Rahimi and Recht (2007), *Random Features for Large-Scale Kernel Machines*, mix shifted grids for the probability of sharing a bin. The height kernel in A instead divides by bin length, which changes the mixing law for a prescribed profile.
+* [Arlot and Genuer, *Analysis of purely random forests bias*](https://arxiv.org/abs/1407.3939) and [Mourtada, Gaïffas and Scornet, *Minimax optimal rates for Mondrian trees and forests*](https://arxiv.org/abs/1803.05784) are related regression work. Here each leaf divides its empirical probability by its Lebesgue length. The variance calculation uses that normalization.
+* [Botev, Grotowski and Kroese, *Kernel density estimation via diffusion*](https://doi.org/10.1214/10-AOS799) is a useful comparison for the divergence-form bias in B. [Kogure's single-histogram problem](../../splines/notes/literature-histograms.md) optimizes one partition before sampling. D allows a mixture.
+* [Project questions on forests](https://github.com/JonasMoss/phorogram/issues/14). B addresses varying widths and boundary bias for blind trees. These literature pointers have not been checked theorem by theorem.
