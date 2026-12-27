@@ -1,0 +1,292 @@
+// Diagnostic only. Approximate the law under polygonal upper walls by
+// quadrature at their knots, then sample the bridges between knots.
+#include <algorithm>
+#include <array>
+#include <cmath>
+#include <cstdint>
+#include <iomanip>
+#include <iostream>
+#include <limits>
+#include <random>
+#include <stdexcept>
+#include <string>
+#include <utility>
+#include <vector>
+
+namespace {
+using Vec = std::vector<double>;
+const double L = 2 * std::cbrt(6.);
+constexpr double inf = std::numeric_limits<double>::infinity();
+
+struct Wall {
+    double length, d, z, beta;
+
+    double value(double t) const {
+        if (length == 0 || t > 16-d) return inf;
+        const double r = std::sqrt(length/4 - (d+t)*(d+t)/length);
+        const double r0 = std::sqrt(length/4 - d*d/length);
+        return beta*t + t*(t+2*d)*(r/2-z/length)/(r+r0);
+    }
+};
+
+struct State {
+    int s;
+    Wall left, right;
+    bool flat_control=false;
+};
+
+// First wall is at the cut of the last parent. The other can be absent.
+// The unconditioned control has no walls, including at the last parent.
+State scenario(int s, int id) {
+    if (id == 0) return {s, {}, {}};
+    if (id >= 9) {
+        // Two consecutive ancestors. The other endpoint is the cut of
+        // the grandparent and the last parent was itself the child.
+        const double d=id==10 ? 0 : id==11 ? -2 : std::max(2,49-s);
+        const double q=id==11 ? -2 : 2;
+        const double l=2*(s+d), old=2*(l+q);
+        if (l<=96 || d>16) throw std::invalid_argument("short last parent");
+        const double z=id==12 ? -1 : 1;
+        const double beta=z*std::sqrt(l/4-d*d/l)/s;
+        const double other=z*std::sqrt(old/4-q*q/old)/l-beta;
+        return {s, {l,d,z,beta}, {old,q,z,other}};
+    }
+    if (id == 1) return {s, {2.*(s+16),16,0,0}, {4.*s,2,1,-.1}};
+    const double d = id == 2 ? 0 : id == 3 ? 2 : id == 4 ? -2 :
+                     id == 5 ? -5 : id == 6 ? -8 : id == 7 ? -1 : 4;
+    if (2*(s+d) < 96) throw std::invalid_argument("short last parent");
+    const double beta = id == 7 ? .5 : -.1;
+    const Wall first{2*(s+d),d,1,beta};
+    const Wall other{4.*s,id == 8 ? -2 : d,1,beta};
+    return {s, first, id == 2 ? Wall{} : other};
+}
+
+struct Edge {
+    double h, lo, hi;  // duration and ceiling at both ends
+    bool free() const { return lo == inf; }
+    double factor(double x, double y, bool start, bool end) const {
+        if (free()) return 1;
+        // Divide by the starting (ending) gap before taking its limit.
+        if (start) return 2*std::max(0.,hi-y)/h;
+        if (end) return 2*std::max(0.,lo-x)/h;
+        if (x >= lo || y >= hi) return 0;
+        const double v = 2*(lo-x)*(hi-y)/h;
+        return v > 36 ? 1 : -std::expm1(-v);
+    }
+};
+
+struct Row {
+    int first = 0, last = 0;
+    Vec f{1.};
+    double weight(int i) const { return f[i-first]; }
+};
+
+struct Bridge {
+    const int s, rate, n;
+    const double dx;
+    std::vector<Row> rows;
+    std::vector<Edge> edges;
+    Vec kernel, weights;
+    std::mt19937_64 rng;
+    std::normal_distribution<double> normal;
+    double unit() { return std::generate_canonical<double,53>(rng); }
+    double time(int i) const {
+        return double(i)/rate;
+    }
+
+    Bridge(State st, int knots, int space, uint64_t seed)
+        : s(st.s), rate(knots), n(s*rate), dx(1./space), rows(n+1), edges(n),
+          kernel(int(std::ceil(12/std::sqrt(rate)/dx))+1), weights(2*kernel.size()+1),
+          rng(seed) {
+        for (int j=0; j<int(kernel.size()); ++j)
+            kernel[j] = std::exp(-.5*rate*(dx*j)*(dx*j));
+        double floor = 0;
+        for (int k=0; k<n; ++k) {
+            const double a=time(k), b=time(k+1);
+            // A wall ending at a knot constrains the incoming segment only
+            // when moving inwards. All wall ends are on the knot grid.
+            const bool left = std::isfinite(st.left.value((a+b)/2));
+            const bool right = std::isfinite(st.right.value(s-(a+b)/2));
+            auto bound = [&](double t) {
+                if (st.flat_control) return 0.;
+                return std::min(left ? st.left.value(t) : inf,
+                                right ? st.right.value(s-t) : inf);
+            };
+            edges[k] = {b-a, bound(a), bound(b)};
+            floor = std::min({floor,edges[k].lo,edges[k].hi});
+        }
+        const int high = int(std::ceil(5*std::sqrt(s)/dx));
+        for (int k=1; k<n; ++k) {
+            Row& r=rows[k];
+            r.first = int(std::floor(floor/dx))-high;
+            const double top = std::min(edges[k-1].hi,edges[k].lo);
+            r.last = std::isfinite(top) ? std::min(high,int(std::floor(top/dx))) : high;
+            r.f.resize(r.last-r.first+1);
+            double mass=0;
+            for (int i=r.first; i<=r.last; ++i) {
+                double& f=r.f[i-r.first];
+                f = incoming(k, i, false).second;
+                mass += f;
+            }
+            if (!(mass>0)) throw std::runtime_error("zero forward mass");
+            for (double& f:r.f) f /= mass;
+        }
+    }
+
+    // Unnormalized quadrature weights for the previous knot given this one.
+    std::pair<int,double> incoming(int k, int i, bool save) {
+        const Row& r=rows[k-1];
+        const Edge& e=edges[k-1];
+        const double y=i*dx;
+        const int radius=int(kernel.size())-1;
+        const int a=std::max(r.first,i-radius), b=std::min(r.last,i+radius);
+        double mass=0;
+        for (int j=a; j<=b; ++j) {
+            const double x=j*dx;
+            mass += r.weight(j)*kernel[std::abs(i-j)]*e.factor(x,y,k==1,k==n);
+            if (save) weights[j-a]=mass;
+        }
+        return {a,mass};
+    }
+
+    // Bridge under a line: the gap has the law of a 3D Bessel bridge.
+    // Draw the terminal direction conditional on its radius, then take
+    // the norm of three pinned Gaussian coordinates.
+    void fill(int k, double x, double y, int mesh, Vec& path) {
+        const Edge& e=edges[k];
+        const int m=mesh/rate;
+        const bool radial=!e.free() && 2*(e.lo-x)*(e.hi-y)/e.h < 60;
+        std::array<double,3> p{x,0,0}, q{y,0,0};
+        if (radial) {
+            const double a=e.lo-x, b=e.hi-y, c=a*b/e.h;
+            if (a<0 || b<0) throw std::logic_error("knot beyond wall");
+            // At a contact the other endpoint direction can be fixed.
+            const double cosine=c==0 ? 1 : 1+std::log1p(unit()*std::expm1(-2*c))/c;
+            p[0]=a;
+            q={b*cosine,b*std::sqrt(std::max(0.,1-cosine*cosine)),0};
+        }
+        double prev=time(k);
+        if (k) path[k*m]=x;
+        for (int j=1; j<m; ++j) {
+            const double t=double(k*m+j)/mesh;
+            const double frac=(t-prev)/(time(k+1)-prev);
+            const double sd=std::sqrt((t-prev)*(1-frac));
+            for (int h=0; h<(radial ? 3 : 1); ++h)
+                p[h] += frac*(q[h]-p[h])+sd*normal(rng);
+            const double line = radial ? e.lo+(e.hi-e.lo)*(t-time(k))/e.h : 0;
+            path[k*m+j] = radial ? line-std::sqrt(p[0]*p[0]+p[1]*p[1]+p[2]*p[2]) : p[0];
+            prev=t;
+        }
+    }
+
+    void draw(int mesh, Vec& path) {
+        int i=0;
+        path.front()=path.back()=0;
+        for (int k=n; k>0; --k) {
+            const auto [start,mass]=incoming(k,i,true);
+            if (!(mass>0)) throw std::runtime_error("zero backward mass");
+            const double target=unit()*mass;
+            int j=0;
+            while (weights.at(j)<=target && weights[j]<mass) ++j;
+            const int next=start+j;
+            fill(k-1,next*dx,i*dx,mesh,path);
+            i=next;
+        }
+    }
+};
+
+double bias(double l) { return l*l*l/12; }
+
+struct Cost {
+    double price, optimum, prefix;
+};
+
+struct Tree {
+    const int mesh;
+    const Vec& w;
+    Cost visit(int a, int b, double t, int depth) const {
+        const int n=b-a;
+        const double len=double(n)/mesh, stop=bias(len), budget=std::min(t,stop);
+        if (len<=.67) return {budget,stop,depth<=8 ? budget : 0};
+        if (depth>=18) throw std::logic_error("horizon");
+        double best=-1, noise=0;
+        int at=0;
+        for (int j=(n+3)/4; j<=n-(n+3)/4; ++j) {
+            const double p=double(j)/n, h=std::sqrt(len*p*(1-p));
+            const double z=(w[a+j]-w[a]-p*(w[b]-w[a]))/h;
+            const double score=std::abs(len*h/2+z);
+            if (score>best) {
+                best=score;
+                at=a+j;
+                noise=z*z;
+            }
+        }
+        const double left=bias(double(at-a)/mesh), right=bias(double(b-at)/mesh);
+        const double charge=std::min(budget,noise), rem=budget-charge;
+        const auto l=visit(a,at,rem*(left/(left+right)),depth+1);
+        const auto r=visit(at,b,rem*(right/(left+right)),depth+1);
+        const Cost out{charge+l.price+r.price,std::min(stop,noise+l.optimum+r.optimum),
+                       (depth<8 ? charge : 0)+l.prefix+r.prefix};
+        if (!(0<=out.prefix && out.prefix<=out.price && out.price<=out.optimum+1e-9
+              && out.price<=t+1e-9)) throw std::logic_error("budget bound");
+        return out;
+    }
+};
+// At an off-knot midpoint check the free and excursion second moments.
+// These fixed-seed diagnostics can catch mistakes in the contact factors
+// and the interpolation. They do not bound the sampling error in a pilot.
+void controls() {
+    constexpr int s=5, mesh=16, reps=32768;
+    for (bool flat : {false,true}) {
+        Bridge bridge({s,{}, {},flat},1,24,8349+flat);
+        Vec path(s*mesh+1);
+        double sum=0;
+        for (int j=0; j<reps; ++j) {
+            bridge.draw(mesh,path);
+            if (flat && *std::max_element(path.begin(),path.end())>0)
+                throw std::logic_error("excursion above wall");
+            const double x=path[s*mesh/2];
+            sum += x*x;
+        }
+        const double expected=(flat ? 3. : 1.)*s/4;
+        std::cout << (flat ? "excursion " : "free ") << sum/reps << " expected "
+                  << expected << '\n';
+        if (std::abs(sum/reps-expected)>.05*expected)
+            throw std::logic_error("midpoint moment");
+    }
+}
+} // namespace
+
+int main(int argc, char** argv) {
+    if (argc==2 && std::string(argv[1])=="--check") {
+        controls();
+        return 0;
+    }
+    if (argc!=7) return 1;
+    const int s=std::stoi(argv[1]), id=std::stoi(argv[2]), rate=std::stoi(argv[3]);
+    const int space=std::stoi(argv[4]), mesh=std::stoi(argv[5]), reps=std::stoi(argv[6]);
+    if (s<32 || s>96 || id<0 || id>12 || rate<1 || rate>32 || space<4 || space>128
+        || mesh<16 || mesh>8192 || mesh%rate || reps<2) return 1;
+    const uint64_t seed=54200+100*s+id;
+    Bridge bridge(scenario(s,id),rate,space,seed);
+    Vec path(mesh*s+1);
+    Tree tree{mesh,path};
+    std::array<double,5> sum{}, squares{};
+    for (int i=0; i<reps; ++i) {
+        bridge.draw(mesh,path);
+        const Cost c=tree.visit(0,s*mesh,bias(s),0);
+        const double mid=path[s*mesh/2];
+        const std::array<double,5> values{
+            c.price*L/s,c.optimum*L/s,c.prefix*L/s,std::max(0.,c.optimum-c.price)*L/s,mid*mid};
+        for (int k=0; k<5; ++k) {
+            sum[k]+=values[k];
+            squares[k]+=values[k]*values[k];
+        }
+    }
+    std::cout << s << ',' << id << ',' << rate << ',' << space << ',' << mesh << ','
+              << reps << ',' << seed << std::fixed << std::setprecision(7);
+    for (int k=0; k<5; ++k)
+        std::cout << ',' << sum[k]/reps << ','
+                  << std::sqrt(std::max(0.,squares[k]-sum[k]*sum[k]/reps)/(reps*(reps-1.)));
+    std::cout << '\n';
+}
