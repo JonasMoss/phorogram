@@ -15,6 +15,12 @@ The second argument gives a sharper bound even though the oracle has more option
 
 The [sample corollary](cart-two.md#4-samples-with-deterministic-starting-blocks) assumes a positive $C^1$ density with slope bounded away from zero. Starting blocks have equal mass under $(f'^2/f)^{1/3}$. For a squared positive affine density these are equal widths. In general the construction uses the density.
 
+## One long root
+
+A [paper argument awaiting review](cart-long.md) couples a tree of length $2R$ with two independent trees of length $R$. The mean cost per length approaches a continuous function of $\log_2 R$ with period one. The random cost per length concentrates around that same profile. To prove a strict gap we need its **minimum** over a full period to exceed $3/L$. Its variation with phase could be zero.
+
+[Eight starting lengths](../sim/cart/README.md#one-root-across-a-doubling-of-length) from $128L$ to just below $256L$ gave full mesh pruning estimates of 3.276 to 3.323 per $L$ at roughly 4096 cells per $L$. These are simulations. The gap to 3 needs a quantitative bound for the continuum and control of the remaining doublings.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
@@ -26,7 +32,7 @@ The [sample corollary](cart-two.md#4-samples-with-deterministic-starting-blocks)
    lake env lean oracle/lean/CartCheck.lean
    ```
 
-4. For the long-root problem, track constraints inherited from ancestors. [Whole-interval simulations](../sim/cart/README.md#whole-intervals-at-the-equal-bin-scale) give a seven-generation lower estimate of 3.259 per block at length $32L$ on the finer mesh. This does not certify a continuum bound or a limit.
+4. Check the translated Brownian interiors and the averaging over frontier addresses in [the coupling](cart-long.md#4-coupling-a-tree-to-a-forest). Seek a usable one-sided bound on [the cost corrections](cart-long.md#6-what-would-certify-the-sign) and a certified lower estimate over a finite octave.
 
 ## Related results
 
