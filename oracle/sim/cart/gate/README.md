@@ -395,3 +395,15 @@ two children with one cut each, the children through the remaining depth
 using neither line, the new cut alone or both endpoint lines, then the
 local payment plus that last child bound. The score keeps the full signed
 history and pays bias at length at most 0.67 before the depth check.
+
+For the [one-root full-pruning calculation](../../../notes/cart-propagation.md#8-one-long-root)
+run the following separately. It rebuilds the 82-range table with the
+additional two-extrema estimate for each incoming slope in lengths
+$[2.5,4.25)$. It uses no witness CSVs or short cutoff.
+
+~~~sh
+python3 -B propagate_long.py
+~~~
+
+The three minima in millionths and their cell indices are
+(973821, 799), (1034388, 6335) and (1059033, 13823).

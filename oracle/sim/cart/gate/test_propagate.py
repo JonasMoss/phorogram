@@ -45,6 +45,20 @@ class Payments(unittest.TestCase):
         self.assertLess(p.value(i,1,h),p.value(i,1,h,h))
         self.assertGreater(p.value(i,2,h,h),p.value(i,1,h,h))
 
+    def test_cut_slopes(self):
+        # Diagnostic only. The price computation uses integer square roots.
+        for i in range(p.CUTOFF,p.MAX+1):
+            for _,cap,_ in p.steps(p.signal(i)):
+                if cap<=0:
+                    continue
+                for k in range(i//4-1,i-i//4+1):
+                    h = p.cut_state(i,k,cap)
+                    if h==c.FREE:
+                        continue
+                    self.assertGreaterEqual(3*k,i+1)
+                    upper = cap/p.M/(4*math.sqrt((i-k-1)/i))-3*(k/p.N)**1.5/16
+                    self.assertLessEqual(upper,c.HEIGHTS[h]/c.D+1e-14)
+
     def test_thresholds(self):
         for a in range(1,37):
             rows = p.steps(a)

@@ -295,3 +295,4 @@ open OracleCount.Cart
 #print axioms Ranges.witness
 #print axioms Ranges.contrast
 #print axioms Ranges.restore
+#print axioms Ranges.restore_peaks

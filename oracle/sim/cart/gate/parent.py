@@ -118,7 +118,7 @@ def integrate(i,base,cap,use,plain=None):
     return out[::-1]
 
 
-def update(prev,data,large,full=False,threshold=5,trace=None,refine=None):
+def update(prev,data,large,full=False,threshold=5,trace=None,refine=None,tighten=None):
     prev,states = prev
     start = 4 if full else mid.CUTOFF+1
     row = prev if full else prev[:start]+[0]*(mid.SIZE-start)
@@ -138,6 +138,8 @@ def update(prev,data,large,full=False,threshold=5,trace=None,refine=None):
             if refine is not None and i*3>=4*LOW:
                 extra = refine(i,prev,states,data[i])
                 options = list(map(max,options,extra))
+            if tighten is not None and LOW<=i<HIGH:
+                options = tighten(i,prev,options)
             if trace and not i%96:
                 print(i/N,*(round(x/UNIT,5) for x in
                       [base,options[-1]-base,options[5]-options[-1]]),file=trace,flush=True)
@@ -157,9 +159,9 @@ def initial_states(row):
     return [[v]*(1+len(WALLS)) for v in row[:END]]
 
 
-def full_bound(data,large,refine=None,minimum=948200):
+def full_bound(data,large,refine=None,minimum=948200,tighten=None):
     row = [0]*mid.SIZE
-    full,_ = update((row,initial_states(row)),data,large,True,5,refine=refine)
+    full,_ = update((row,initial_states(row)),data,large,True,5,refine=refine,tighten=tighten)
     assert mid.stats(full,3*N,mid.SIZE)[0] >= minimum
     for start in (3*N,24*N):
         print("full from cell",start,mid.stats(full,start,mid.SIZE),flush=True)

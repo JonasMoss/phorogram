@@ -15,7 +15,7 @@ The entries are lower bounds in raw cost units, rounded down. The four middle co
 | 114 | 2.5 | 3 | 1.034259 | 0.112060 | 0.123968 | 0.136433 | 0.140704 | 1.174963 |
 | 260 | 3.515625 | 5 | 0.625687 | 0.402395 | 0.525068 | 0.602745 | 0.645173 | 1.270861 |
 
-A uniform point in the parent reaches an **immediate** child of length in $[2,5)$ with probability in $[0.220970,0.657786]$, $[0.573072,0.921604]$, $\{0\}$ and $[0.270677,0.691572]$ respectively. The signed branch must continue. These are one-step transition bounds, not probabilities of reaching the four parents. At length 2.5 even the longest possible child is shorter than 2.
+A uniform point in the parent reaches an **immediate** child of length in $[2,5)$ with probability in $[0.220970,0.657786]$, $[0.573072,0.921604]$, $\{0\}$ and $[0.270677,0.691572]$ respectively. The signed branch must continue. These one-step bounds are conditional on starting at the specified parent. At length 2.5 even the longest possible child is shorter than 2.
 
 ## 2. Two endpoint lines
 
@@ -121,3 +121,36 @@ python3 -B pass_children.py | diff -u pass_children.csv -
 ~~~
 
 The first checks include the free zero-cap probability, a comparison with the one-endpoint reflection calculation and the two-zero-slope Gaussian moment. The last two commands reuse the saved directed sums. See the [gate instructions](../sim/cart/gate/README.md) to regenerate those inputs.
+
+## 8. One long root
+
+**Draft bound.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
+$$
+ LC(R)>1.0590\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.0590,
+ \qquad L=2\sqrt[3]6 .
+$$
+The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs.
+
+Use the [82 signed noise ranges](cart-ranges.md) and their existing 192 cells per length unit. In $[2.5,4.25)$ compare each incoming state with a second complete estimate. For this estimate keep the available first-quarter line of the incoming state (or no line) and use §§3–5. The slope grid contains all twelve slopes exactly. Take $B_0$ to be the minimum unrestricted child sum and $B_1$ the minimum unrestricted sum plus the corresponding gain, minimizing over pairs as in [the shape calculation](cart-shape.md). On bands where $C(w)\le0$ raise $B_1$ to the lower bias. The code checks $B_0\le g_i$ and $B_1\le b_i$ in the units of the original table. This version needs no new outgoing state. Its two child entries use the updated unrestricted values for smaller lengths.
+
+For this alternative alone, stop the signed branch on $m\le0$. At a negative winner the true squared winning noise is at least $(\gamma A+v)^2$. Hence even if the oracle stops, it pays at least $9b/16$, and pays $b$ when $v>\tau$. At $m>0$ the two-test payment with the two signed descendants is covered by the [pruning inequality](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees). This remains valid with the full optimum as the child cost. In the older calculation keep the original payment and continuation rule.
+
+For each state use the greater of the complete estimates, allowing any weaker line. This choice is exterior before searching the current node. The choice of whether to reach another signed address then uses only exterior ancestor data and upper comparisons as in §3. Thus summing the child errors is valid also for a mixture of these policies. Adding the two payment estimates on the same node would double count. The calculation passes only **one** line between nodes in this table. The four selected starting laws play no role in the recursion.
+
+[The full recursion](../sim/cart/gate/propagate_long.py) gives the following minima in millionths, using 3.63 as a lower bound on $L$.
+
+| Minimum over table starting at | Raw offset before normalization | Earlier ranges | With the alternative | Minimizing cell with the alternative |
+|---:|---:|---:|---:|---:|
+| 3 | 0 | 956029 | 973821 | 799 |
+| 24 | 0 | 1016480 | 1034388 | 6335 |
+| 24 | 0.259 | 1042030 | 1059033 | 13823 |
+
+Use the [large-node extension](cart-shape.md#3-full-pruning) above 96. Each split there pays at least 0.259 in expectation, cancelling one of the two child offsets, and both child lengths are at least 24. Thus for $R\ge24$ the expected cost per length excluding common noise satisfies $LC_0(R)\ge1.0590-0.259L/R$. Restoring common noise adds $L/R$. On $[3,24]$ we have $0.9738+3.63/24>1.0590$ and below 3 the common noise alone suffices.
+
+[Ranges.restore_peaks](../lean/HaarRisk/CartRanges.lean) checks the last implication given the unshifted and extended table bounds. The analytic and computational assumptions of the earlier ranges calculation still apply. Run from the repository root with the project's Lean environment.
+
+~~~sh
+python3 -B oracle/sim/cart/gate/propagate_long.py
+lake build HaarRisk.CartRanges HaarRisk.CartWallStep
+lake env lean oracle/lean/CartCheck.lean
+~~~

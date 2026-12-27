@@ -151,4 +151,16 @@ theorem restore {R L cost : ℝ} (hl : 3.63 ≤ L) (hc : 0 ≤ cost)
   · linarith [hs k h]
   · linarith [mul_nonneg (show 0 ≤ L by linarith) hc]
 
+/-- With the alternative two-extrema payment below length 4.25.
+The two table bounds and their large-root extension are hypotheses. -/
+theorem restore_peaks {R L cost : ℝ} (hl : 3.63 ≤ L) (hc : 0 ≤ cost)
+    (hs : 3 ≤ R → R ≤ 24 → 0.9738*R ≤ L*cost)
+    (hb : 24 ≤ R → 1.0590*R-L*0.259 ≤ L*cost) :
+    1.0590*R < L*(cost+1) := by
+  rcases le_total 24 R with h|h
+  · linarith [hb h]
+  rcases le_total 3 R with k|k
+  · linarith [hs k h]
+  · linarith [mul_nonneg (show 0 ≤ L by linarith) hc]
+
 end OracleCount.Cart.Ranges
