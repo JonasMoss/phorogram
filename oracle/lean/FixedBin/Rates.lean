@@ -115,16 +115,32 @@ def selected (T : Sequence) (n : ℕ) (X : Data n) := near (T n X)
 def cutLoss (T : Sequence) (n : ℕ) (X : Data n) := cutError (T n X)
 def heightLoss (T : Sequence) (n : ℕ) (X : Data n) := heightError X (T n X)
 
+/-- The two consequences of localization used for the limit laws. -/
+structure SharpRates (U : Sequence) : Prop where
+  measurable : ∀ n, Measurable (U n)
+  bounds : ∀ ε > (0:ℝ), ∃ b > (0:ℝ), ∃ B > b, ∀ᶠ n : ℕ in atTop,
+    (samples n).real {X | ¬ InBand b B X (U n X)} ≤ ε ∧
+    1/2 - ε ≤ (samples n).real {X | selected U n X = first} ∧
+    1/2 - ε ≤ (samples n).real {X | selected U n X = second}
+
 variable {U : Sequence}
 
+theorem FitsAll.sharp (h : FitsAll U) : SharpRates U where
+  measurable := h.measurable
+  bounds ε he := by
+    obtain ⟨b,hb,B,hB,hr⟩ := rates he
+    refine ⟨b,hb,B,hB,?_⟩
+    filter_upwards [hr,eventually_ge_atTop 1] with n hn hp
+    exact hn _ (h.fits n hp)
+
 /-- The nearest optimum is asymptotically a fair choice. -/
-theorem selector_limit (h : FitsAll U) :
+theorem SharpRates.selector_limit (h : SharpRates U) :
     Tendsto (fun n => (samples n).real {X | selected U n X = first}) atTop (𝓝 (1/2)) := by
   apply Metric.tendsto_nhds.mpr
   intro ε he
-  obtain ⟨_,_,_,_,hr⟩ := rates (half_pos he)
-  filter_upwards [hr,eventually_ge_atTop 1] with n hn hp
-  obtain ⟨_,hl,hu⟩ := hn _ (h.fits n hp)
+  obtain ⟨_,_,_,_,hr⟩ := h.bounds _ (half_pos he)
+  filter_upwards [hr] with n hn
+  obtain ⟨_,hl,hu⟩ := hn
   have hm : MeasurableSet {X | near (U n X) = first} :=
     measurableSet_eq_fun (measurable_near.comp (h.measurable n)) measurable_const
   have hs : {X | near (U n X) = second} ⊆ {X | near (U n X) = first}ᶜ := by
@@ -133,33 +149,33 @@ theorem selector_limit (h : FitsAll U) :
   have hl' := hu.trans (measureReal_mono hs)
   rw [measureReal_compl hm,probReal_univ] at hl'
   rw [Real.dist_eq,abs_lt]
-  unfold selected
+  unfold selected at hl ⊢
   constructor <;> linarith
 
 /-- Neither error can be tight and bounded away from zero in probability
 after division by any deterministic positive sequence. -/
-theorem no_deterministic_rate (h : FitsAll U) (b : ℕ → ℝ) :
+theorem SharpRates.no_deterministic_rate (h : SharpRates U) (b : ℕ → ℝ) :
     ¬ TwoSided samples (cutLoss U) b ∧ ¬ TwoSided samples (heightLoss U) b := by
   have hw : ∀ᶠ n in atTop, 1/3 ≤ (samples n).real {X | selected U n X = first} ∧
       1/3 ≤ (samples n).real {X | selected U n X = second} := by
-    obtain ⟨_,_,_,_,hr⟩ := rates (by norm_num : (0:ℝ) < 1/6)
-    filter_upwards [hr,eventually_ge_atTop 1] with n hn hp
+    obtain ⟨_,_,_,_,hr⟩ := h.bounds _ (by norm_num : (0:ℝ) < 1/6)
+    filter_upwards [hr] with n hn
     rw [show (1/3:ℝ) = 1/2 - 1/6 by norm_num]
-    exact (hn _ (h.fits n hp)).2
+    exact hn.2
   constructor
   · refine no_rate samples (selected U) (cutLoss U) hw ?_ b
     intro ε he
-    obtain ⟨c,hc,C,hC,hr⟩ := rates he
+    obtain ⟨c,hc,C,hC,hr⟩ := h.bounds _ he
     refine ⟨c,hc,C,hc.trans hC,?_⟩
-    filter_upwards [hr,eventually_ge_atTop 1] with n hn hp
-    refine (measureReal_mono ?_).trans (hn _ (h.fits n hp)).1
+    filter_upwards [hr] with n hn
+    refine (measureReal_mono ?_).trans hn.1
     exact fun _ hbad both => hbad both.1
   · refine no_rate samples (selected U) (heightLoss U) hw ?_ b
     intro ε he
-    obtain ⟨c,hc,C,hC,hr⟩ := rates he
+    obtain ⟨c,hc,C,hC,hr⟩ := h.bounds _ he
     refine ⟨c,hc,C,hc.trans hC,?_⟩
-    filter_upwards [hr,eventually_ge_atTop 1] with n hn hp
-    refine (measureReal_mono ?_).trans (hn _ (h.fits n hp)).1
+    filter_upwards [hr] with n hn
+    refine (measureReal_mono ?_).trans hn.1
     exact fun _ hbad both => hbad both.2
 
 end OracleCount.FixedBin
