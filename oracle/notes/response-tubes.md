@@ -1219,12 +1219,14 @@ cancels the dependence on the number of blocks.
 ### Outstanding steps
 
 [WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
-is **Lean, conditional**. The [remaining empirical comparisons](response-profile.md#empirical-comparison)
+is **Lean, conditional**. The [unrestricted empirical comparisons](response-profile.md#empirical-comparison)
 must hold for both signs of the tilt in their respective price ranges.
 The [tilted Brownian blocks](response-profile.md#tilted-brownian-blocks)
 supply the homogeneous part. The [empirical repair](response-profile.md#repair-on-a-common-span)
-covers regular patches of a slope. The proposed optimal $11/3$ correction
-remains conditional. No human has read these proofs.
+covers regular patches of a slope. The [direct tests](response-profile.md#from-regular-tiles-to-the-proposed-price)
+give the [sharp price](critical-optimum.md) via
+[SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean) (**Lean**).
+No human has read these proofs.
 
 ### Verification of grid rigidity
 

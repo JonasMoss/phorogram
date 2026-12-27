@@ -242,7 +242,7 @@ $Y=(L S_n-e_n)/(A+e_n)$ eventually. To handle divergence, any bounded
 subsequence of either nonnegative quantity has a further convergent
 subsequence and the finite-limit result applies there.
 
-### What would prove optimality for total loss?
+### How the long-bin estimate gives optimality for total loss
 
 With $D(s)=1+|s-s_*|+Ae^{-s/2}$, define the normalised error in the
 predicted long-bin risk change by
@@ -250,8 +250,10 @@ $$
  E_n(s)=\frac{L[H_n(P+s)-H_n(P+s_*)]-c(s-s_*)}{D(s)} .
 $$
 
-The [one-sided theorems](../lean/Penalised/FastAttainedLower.lean) are
-**conditional**. The following two estimates remain open.
+**Lean.** [SlopeSumPriceProfile.responses](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+gives $E_n(s)\to0$ throughout the first-order optimal region.
+The [one-sided theorems](../lean/Penalised/FastAttainedLower.lean)
+explain which parts of this estimate suffice for the [sharp price](critical-optimum.md).
 
 | Input | Where needed | What follows |
 |---|---|---|
@@ -266,23 +268,15 @@ $$
 $$
 If $\limsup\Delta\le0$, the minimum property $G(s)\ge G(s_*)$
 and $D(s)\ge1$ already give $\limsup E_n(s)\le0$. Combining with
-the missing lower bound gives the full comparison on competitive
+the lower bound gives the full comparison on competitive
 sequences. The [price argument](../lean/Penalised/FastAttainedPrice.lean)
 then forces $s\to s_*$. Applying this to approximate minimisers proves
 the claim about $m_n$.
 
-Under the stronger assumption $E_n(s)\to0$ throughout the first-order
-optimal region, [AttainedInfimum.fixed_gap and infimum_shift](../lean/Penalised/FastAttainedInfimum.lean)
-also give the whole fixed-offset profile
-$$
- L[R_n(P+t)-m_n]\to G(t)-G(s_*)\quad(t\text{ fixed}),\qquad
- L[m_n-R_n(P)]\to G(s_*).
-$$
-The [pressure reduction](response-profile.md#pressure-comparison) derives the
-one-sided risk estimates from a finite Gaussian count comparison,
-homogeneous cost approximation and empirical pressure bounds.
-See the [research draft](critical-optimum.md) for proposed
-routes to these remaining inputs.
+The two-sided estimate also yields the [fixed-offset regret and infimum shift](critical-optimum.md#risk-differences-and-the-argmin).
+The [direct pressure tests](response-profile.md#from-regular-tiles-to-the-proposed-price)
+use a finite Gaussian count comparison, homogeneous cost approximation
+and the two interior count bounds.
 
 ### Verification of first order risk
 

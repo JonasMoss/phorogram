@@ -53,15 +53,14 @@ structure Sample (f g : ℝ → ℝ) (l U w h L K α v : ℝ) (Y : Fin n → ℝ
   heights : ShapeHeight.Heights f Y w l U K
 
 variable (H : Sample f g l U w h L K α v Y B)
-include H
-
-theorem mass (ha : 0 ≤ a) (ht : 0 < t) (hb : a+t ≤ 1)
+theorem mass (hdens : Dens f g) (hslopes : Slopes f l U) (hl : 0 < l)
+    (hn : 2 ≤ n) (ha : 0 ≤ a) (ht : 0 < t) (hb : a+t ≤ 1)
     (hx : s*t^2/4 ≤ |massErr f Y a (a+t)|) (hs : 0 < s) :
     (s/4)^2 * ((n:ℝ)*t^3) ≤
       ShapePacking.square (densLaw f) Y (a,a+t)*U := by
   have he := lt_add_of_pos_right a ht
-  have hm := ShapeResidual.score_eq H.dens H.slopes H.positive H.size ha he hb Y
-  have hu := (H.slopes a (a+t) ha he.le hb).2
+  have hm := ShapeResidual.score_eq hdens hslopes hl hn ha he hb Y
+  have hu := (hslopes a (a+t) ha he.le hb).2
   rw [add_sub_cancel_left] at hu
   have hq : ShapeResidual.avg f a (a+t) ≤ U := by
     rw [ShapeResidual.avg,add_sub_cancel_left,div_le_iff₀ ht]
@@ -81,10 +80,12 @@ theorem mass (ha : 0 ≤ a) (ht : 0 < t) (hb : a+t ≤ 1)
   dsimp only
   linarith only [h₃,hm]
 
+include H
+
 theorem large_count (hc : Budget α l U s c) (hs : 0 < s) (ha : 0 ≤ a)
     (ht : 0 < t) (hb : a+t ≤ 1) (hx : s*t^2/4 ≤ |massErr f Y a (a+t)|) :
     (n:ℝ)*(4*t)^3 ≤ c*(L + excess (densLaw f) Y L (a,a+t)) := by
-  have hq := mass H ha ht hb hx hs
+  have hq := mass H.dens H.slopes H.positive H.size ha ht hb hx hs
   have hu := H.positive.trans_le H.ordered
   have hL := zero_lt_one.trans_le H.level
   let X := ShapePacking.square (densLaw f) Y (a,a+t)

@@ -300,7 +300,7 @@ $$
  L[H_n(P+s)-H_n(P)]=bs+o(1+|s|+e^{-s/2}).
 $$
 This has the precision required by the
-[conditional argmin theorem](critical-optimum.md#conditional-argmin-theorem).
+[argmin theorem](critical-optimum.md#risk-differences-and-the-argmin).
 For $s\to-\infty$ it allows errors small relative to the rare term.
 A statement uniform in shrinking tilts is unnecessary.
 
@@ -374,7 +374,11 @@ The [Lean pressure reduction](response-profile.md#pressure-comparison) charges
 all long-bin loss without clipping. It verifies measurable selection
 and the passage from fixed-tilt comparisons to the optimal penalty.
 Its negative-tilt bound concerns a potentially larger supremum than
-the one in this draft. The empirical comparison remains open.
+the one in this draft. That comparison remains open. The
+[direct tests](response-profile.md#from-regular-tiles-to-the-proposed-price)
+avoid this supremum and give the [sharp price](critical-optimum.md)
+in [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean)
+(**Lean**). No human has read this proof.
 Two earlier Lean results apply to the draft directly.
 
 * [FastLossTilt](../lean/Penalised/FastLossTilt.lean) proves (5) and

@@ -15,8 +15,9 @@ remain on paper.
 
 Condition (3) below is **Lean** for the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool),
 including the [left derivative at corners](../lean/Penalised/FastWienerSlope.lean).
-The [empirical comparison](#empirical-comparison) is still required for
-the histogram conclusion. No human has read these proofs.
+For the empirical histogram, the [sharp price](critical-optimum.md)
+is **Lean** via the [direct tests on the original fit](#from-regular-tiles-to-the-proposed-price).
+No human has read these proofs.
 
 ## A deterministic scalar problem for every width sequence
 
@@ -253,18 +254,20 @@ $\alpha,\gamma\ge0$ and any family of observable one-unit near-maximisers.
 Use the raw heights for positive evaluation powers and the $1/n$ uniform
 mixture for twice forward KL.
 
-### What is still open?
+### Two routes to the price
 
-Only the two signs of the [empirical pressure comparison](../lean/Penalised/FastPressureComparison.lean)
-remain as substantive inputs to this criterion under its model assumptions.
+The criterion above uses both signs of the [empirical pressure comparison](../lean/Penalised/FastPressureComparison.lean).
 The pressure is that of the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool).
 [WienerTheorem.shape](../lean/Penalised/FastWienerTheorem.lean)
 supplies the shape hypothesis from the two endpoint trials and the
 [Gaussian score bound](response-tubes.md#finite-gaussian-score-bound).
-The comparison can equivalently be proved by constructing comparison
-partitions as described below. A [second criterion](#from-regular-tiles-to-the-proposed-price)
-tests the original fit directly. Its remaining inputs concern the change
-in expected gain on a single slope tile at the two signs of the tilt.
+
+The [direct proof](#from-regular-tiles-to-the-proposed-price) tests
+the original fit against local competitors. It avoids an unrestricted
+global supremum at negative tilt. [SlopeSumPriceProfile.test](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+is **Lean** for every fixed $|v|\le1$ throughout the first-order
+optimal region. The comparison of unrestricted suprema below is
+a separate sufficient condition.
 
 ### Empirical comparison
 
@@ -732,10 +735,11 @@ using $LJ(I)\le hn\ell_I$. The upper bound is $K(hLm+hR)$.
 
 ### From regular tiles to the proposed price
 
-**Lean, conditional.** [SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
-gives the [sharp optimality equivalence](#pressure-comparison) for the
-same model and observable family as the [pressure criterion](#empirical-comparison).
-Only the change in expected tile gain remains open. Write
+**Lean.** [SlopeSumOptimal.optimal](../lean/Penalised/FastSlopeSumOptimal.lean)
+gives the [sharp price](critical-optimum.md) for the same model and
+observable family as the [pressure criterion](#empirical-comparison).
+The reduction in [SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
+uses the change in expected tile gain. Write
 $$
  g_v(x)=\mathbb E\sup_{B\in\mathcal F(x)}C_v(B)
        -\mathbb E\sup_{B\in\mathcal R_v(x)}\{hS_p(B)-vJ(B)\}.
@@ -768,6 +772,292 @@ Under the same hypotheses and sign ranges, put $E_G(v)=V_p(v)-U_G(v)$.
 It suffices that $L[E_G(v)-E_G(0)]\le\epsilon D(s)$ eventually for
 each $\epsilon>0$ and every tiling. This is still open. At negative
 tilt it involves an unrestricted supremum rewarding large losses.
+
+### Fixed cap and removal of short bins
+
+**Lean.** Use the same tile, model and auxiliary loss $J$ as in the
+[local comparison](#local-comparison-with-all-bin-widths). Assume $S$
+is nonempty. On the tile use a fixed $K\ge0$ and a surcharge $q$ in
+the original doubled score units per short bin. Define
+$$
+ W_v(q)=\sup_{B\in\mathcal F(x)}
+ \left\{hS_p(B)-hv\sum_{I\in B}\min\{K,J(I)/h\}
+             -hq\,\#\{I\in B:|I|\le h/L^6\}\right\}.
+$$
+Here $J(I)=0$ on shorts. Write $W_v^\ell$ for the same supremum
+over all-long patches, which is independent of $q$. In these
+definitions $W$ is random. Throughout this section, a one-unit
+local fit is within $h$ of the displayed supremum. For each fixed
+tuple of parameters, [SlopeSumOffer.integrable](../lean/Penalised/FastSlopeSumOffer.lean)
+and [SlopeSumSelector.selector](../lean/Penalised/FastSlopeSumSelector.lean)
+give integrability and a measurable real-cut fit on sufficiently
+large rows, for $L/2\le p\le 2L$, $|v|\le1$ and arbitrary real $q$.
+The selector can have any positive tolerance.
+
+* **Width and loss.** [SlopeSumTileBound.uniform](../lean/Penalised/FastSlopeSumTileBound.lean)
+  gives constants $R,M>0$. For each fixed natural $j$, on each
+  deterministic tile contained in a slope, except on an event of
+  probability $O(L^{-j})$, every bin of every local one-unit fit
+  satisfies $|I|<Rh$ and $nD_I\le ML$. Here $D_I$ is the realised
+  evaluation loss with the same KL convention. This holds simultaneously
+  for $0\le p\le2L$ and any additive perturbation bounded by $L$ per
+  long bin in original units. Its values on shorts are unrestricted.
+  Indeed, [the scan bound](../lean/Penalised/FastSlopeSumTileScan.lean)
+  controls all intervals up to length $hL^3$ and all touching pairs of
+  such bins on the tile. In a very wide bin, split off two adjacent
+  intervals of a large fixed multiple of $h$, leaving long bins on
+  both sides. The slope forces enough contrast to pay for all five
+  changed marks and the slack. [SlopeSumTileSplit.Window.length](../lean/Penalised/FastSlopeSumTileSplit.lean)
+  proves this without a lower bound on the other selected widths.
+* **Cost of a fixed cap.** For some $M,T>0$, uniformly for
+  $M\le K\le L$, $p\in[L/2,2L]$, $|v|\le1$ and strictly interior tiles,
+  [SlopeSumCapMean.uniform](../lean/Penalised/FastSlopeSumCapMean.lean) gives
+  $$
+   \left|\mathbb E\sup_{\mathcal F(x)} C_v-\mathbb E W_v(0)\right|
+       \le 2Tt/L^2 .
+  $$
+  The two suprema [agree on the good event](../lean/Penalised/FastSlopeSumCap.lean)
+  by testing arbitrarily close approximations in both directions.
+  Even on its complement at most $L^{10}$ long bins fit. Thus
+  the absolute difference is at most $2tL^7$ on every sample.
+  Taking $j=9$ suffices.
+* **Terminal surcharge.** Fix $K\ge0$ and a natural $j$. There is
+  $c>0$ such that on each deterministic tile contained in a slope,
+  except on an event of probability $O(L^{-j})$, simultaneously for
+  $0\le p\le2L$, $q\ge0$, $|v|\le1$,
+  $$
+       p+q/U^\alpha\ge L+c\log L
+       \quad\Longrightarrow\quad
+       \text{every one-unit local fit is all long}.
+  $$
+  Here $U$ is the density upper bound.
+  [SlopeSumTerminal.effective](../lean/Penalised/FastSlopeSumTerminal.lean)
+  includes both ends of the tile.
+  [SlopeSumTerminalCost.pair](../lean/Penalised/FastSlopeSumTerminalCost.lean)
+  compares a short and its neighbour with their merger. Use the
+  neighbour's population average as the Taylor reference. Its drift
+  then vanishes and the short's drift is small. The touching-pair
+  scan pays for both noise terms.
+  [SlopeSumTerminalValue.equal](../lean/Penalised/FastSlopeSumTerminalValue.lean)
+  gives $W_v(q)=W_v^\ell$ there for interior tiles and $p\ge L/2$.
+  At $q=L$ and $L\le p\le2L$,
+  [SlopeSumSelectorTilt.uniform](../lean/Penalised/FastSlopeSumSelectorTiltMean.lean)
+  proves $\left|\mathbb E[(W_v(L)-W_0(L))-(W_v^\ell-W_0^\ell)]\right|
+  =O(t/L^2)$. The bound on each tilt difference is $tL^7$ even
+  on the exceptional samples.
+
+### Count tests and the all-long comparison
+
+**Lean.** Under the [same model and price assumptions](#from-regular-tiles-to-the-proposed-price),
+take $p/L\to1$ and $p-L-\tfrac53\log L\to+\infty$. Put
+$$
+  g^\ell_v(x)=\mathbb E W_v^\ell
+     -\mathbb E\sup_{B\in\mathcal R_v(x)}\{hS_p(B)-vJ(B)\}.
+$$
+For every sufficiently large fixed cap $K$ there is a constant $C$
+such that eventually, uniformly over deterministic tiles strictly
+inside slopes and $|v|\le1$,
+$$
+   g^\ell_v(x)-g^\ell_0(x)\le Ct/L^2 .
+$$
+[SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean)
+proves this one-sided estimate. In particular it proves the entire
+all-long comparison required by [SlopeSumResponse.Long](../lean/Penalised/FastSlopeSumResponse.lean).
+
+On the height event, outside a further set of probability $O(L^{-80})$,
+[SlopeSumLongRegular.uniform](../lean/Penalised/FastSlopeSumLongRegular.lean)
+makes every one-unit fit at $q=L$ regular, with all its charges below
+the cap. Here is why this holds even at the ends of the tile.
+
+* The terminal surcharge excludes shorts. Start with any selected bin
+  and [extract a block](../lean/Penalised/FastSlopeSumChain.lean) of
+  $m$ consecutive bins containing it, of span at most $mRh$. Freeze
+  the height and slope at the left endpoint $z$ of this block.
+  The [long-interval scan](../lean/Penalised/FastSlopeSumLongScan.lean)
+  bounds every squared standardized fluctuation by $O(\log L)$.
+  The profile error on the block is $O_m(\sqrt{L\log L})$ per bin.
+* [SlopeSumTriplet.compare](../lean/Penalised/FastSlopeSumTriplet.lean)
+  first tests a single replacement bin. Its score rules out a span
+  too small for $m+1$ long bins. Equal partitions at counts $m-1,m,m+1$
+  are now available. The marks and slack cost $O_m(1)$.
+  Given any tolerance, choose $m$ large and then $L$ large.
+  [SlopeSumLongLocal.close](../lean/Penalised/FastSlopeSumLongLocal.lean)
+  puts the selected width divided by $h$ within that tolerance of
+  $r(z)$. [Uniform continuity](../lean/Penalised/FastSlopeSumLongRadius.lean)
+  and the tilt spacing formula give regularity.
+* [SlopeSumLongGap.gap](../lean/Penalised/FastSlopeSumLongGap.lean)
+  tests arbitrarily accurate fits. The sample gap at $v$ is then
+  nonpositive and the gap at zero is always nonnegative. On the
+  exceptional set within the height event, [subtract one common
+  tangent](../lean/Penalised/FastSlopeSumAffine.lean) from both
+  regular scores. The gap change is bounded above by $CtL^{20}(1+Z)$
+  for a [noise envelope](../lean/Penalised/FastSlopeSumNoise.lean)
+  with $\mathbb E Z^2\le C'L^{20}$. Outside the height event use
+  [the deterministic bound](../lean/Penalised/FastSlopeSumLongBound.lean)
+  $20tn^{k+4}$ with failure probability $O(n^{-k-10})$ for a fixed
+  integer $k$ large enough for the two powers.
+  [SlopeSumLongTail.integrate](../lean/Penalised/FastSlopeSumLongTail.lean)
+  includes both contributions in the expectation.
+
+**Lean.** [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
+reduces the [price comparison](#from-regular-tiles-to-the-proposed-price)
+to short-count estimates for arbitrarily large fixed $K$.
+[SlopeSumRunCore.reduce](../lean/Penalised/FastSlopeSumRunCore.lean)
+derives these estimates from the [interior tests](#two-tests-on-interior-short-counts)
+for both signs of tilt.
+All estimates are uniform in the starting point of a deterministic
+tile strictly inside a slope.
+
+Use a measurable good event $E$ per tile with
+$\Pr(E^c)\le T/L^9$ on which the terminal surcharge implication
+above holds with a common $c$. [SlopeSumKeep.prepare](../lean/Penalised/FastSlopeSumKeep.lean)
+provides such events. They may be shrunk if the same order of
+probability loss is preserved. For any measurable coded local
+one-unit fit set
+$m_v(q)=L^{-4}\mathbb E[1_E\,\#\text{ short bins}]$.
+[SlopeSumActive.Rare](../lean/Penalised/FastSlopeSumActive.lean)
+requires that the events can be chosen so that, for some $B,b_0>0$,
+$$
+  m_v(q)\le B e^{-b_0 q}D(s)/L+B/L^3,\qquad
+  L[m_v(q)-m_0(q)]\le\epsilon D(s).
+$$
+The first bound is eventual for all $0\le q\le L$. The second is
+eventual for each fixed $q>0$ and $\epsilon>0$, with any pair of
+such fits. Both are required only where
+$p+q/U^\alpha<L+c\log L$. Since $p\ge L$ eventually, this implies
+$p<L+c\log L$ and $q<cU^\alpha\log L$.
+[SlopeSumActive.high](../lean/Penalised/FastSlopeSumActive.lean)
+supplies this input outright when $(p-L)/\log L\to+\infty$.
+
+For the proof, testing the same fit at $q'$ gives
+$$
+ t^{-1}\mathbb E[1_E(W_v(q)-W_v(q'))]
+ \le (q'-q)m_v(q)+L^{-4}.
+$$
+Use this [secant bound](../lean/Penalised/FastSlopeSumMeshTrim.lean)
+at opposite ends of each mesh interval for $v$ and zero. A
+[finite mesh](../lean/Penalised/FastSlopeSumMesh.lean) uses only
+positive fixed surcharges for the matching tests. The first interval
+costs its width times the envelope at zero. Beyond the mesh, unit
+steps give a geometric tail plus $O(L^{-2})$.
+[SlopeSumActive.integrate](../lean/Penalised/FastSlopeSumActive.lean)
+therefore bounds
+$L\mathbb E[1_E(W_v(0)-W_v(L)-W_0(0)+W_0(L))]$
+above by $t\epsilon D(s)$ eventually for each $\epsilon>0$.
+[SlopeSumKeep.difference](../lean/Penalised/FastSlopeSumKeep.lean)
+removes the indicator at cost $O(t/L)$ on this scale, comparing
+tilts at the same surcharge. The terminal and fixed-cap estimates
+combine with the all-long comparison to finish the reduction. The surcharge and fixed
+cap affect only the auxiliary optimisation. No human has read these proofs.
+
+### Geometry with both short and long bins
+
+**Lean.** In the [same model](#fixed-cap-and-removal-of-short-bins), fix
+$K\ge0$. [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean)
+gives positive constants $T,c,\delta,R,M_0,J_0$. Eventually on each
+deterministic tile $[x,x+t]$ strictly inside a slope, $t=hL^4$, there is
+one measurable event $E$ with $\Pr(E^c)\le T/L^9$. It retains the
+terminal surcharge implication, height and scan bounds. On $E$, for
+**every** $L\le p\le 2L$, $0\le q\le cU^\alpha\log L$, $|v|\le1$
+and every one-unit fit for $W_v(q)$, the following hold.
+
+* Each bin has width below $Rh$. Two consecutive widths cannot both
+  be below $\delta h$. Every bin narrower than $\delta h$ is short
+  (width at most $h/L^6$), with squared standardised count fluctuation
+  at least $p-M_0\log L$.
+* For two long bins $(a,z),(u,b)$ sharing a cut or separated by
+  exactly one short $(z,u)$,
+  $|2z-a-b|/h\le J_0(\log L/L)^{1/4}$.
+  [SlopeSumRunQuarter.uniform](../lean/Penalised/FastSlopeSumRunQuarter.lean)
+  compares the selected interface with the empty midpoint.
+
+For every price sequence $p/L\to1$, $p-L-\tfrac53\log L\to+\infty$
+and every fixed $\epsilon>0$, eventually on these same events,
+$$
+  \left||I|/h-r(\inf I)\right|<\epsilon
+  \qquad\text{for every long bin }I
+$$
+uniformly in the tiles, surcharges, tilts and fits above. This includes
+the first and last bins when long. The events are chosen before the
+price sequence or tolerance.
+
+The [isolation proof](../lean/Penalised/FastSlopeSumRunIsolation.lean)
+bounds the combined residual cost of two adjacent small bins by
+[$1.3L$](../lean/Penalised/FastSlopeSumRunCost.lean). Merging a run
+of [up to four bins](../lean/Penalised/FastSlopeSumRunMerge.lean)
+with a suitable [neighbour](../lean/Penalised/FastSlopeSumRuns.lean)
+then saves enough to contradict the one-unit fit, even at an end.
+For [spacing](../lean/Penalised/FastSlopeSumRunSpacing.lean), take
+$2m$ consecutive bins containing the long bin in question.
+[At least $m$ are long](../lean/Penalised/FastSlopeSumRunHalf.lean).
+If their number is $j$, compare the **whole span**, including the
+shorts, with equal grids of counts $j-1,j,j+1$. The
+[normalised comparison error](../lean/Penalised/FastSlopeSumRunCompare.lean)
+vanishes for fixed $m$. The cubic spacing test then gives the result
+by choosing $m$ large enough for the tolerance. No human has read these proofs.
+
+### Two tests on interior short counts
+
+**Lean.** [SlopeSumOptimal.counts](../lean/Penalised/FastSlopeSumOptimal.lean)
+proves both tests below. Use the [model and powers](critical-optimum.md)
+with $p/L\to1$, $X=p-L-\tfrac53\log L\to+\infty$ and any fixed
+$|v|\le1$. For arbitrarily large fixed caps $K$ take the retained
+events above. Write $m_v^M(q)$ for $m_v(q)$ counting only short
+starts in $(x+Mh,x+t-Mh)$, still divided by $L^4$. Both estimates
+are restricted to $p+q/U^\alpha<L+c\log L$.
+
+1. For some fixed $M\ge0$ and $B,b_0>0$, eventually on every interior
+   tile for all $0\le q\le L$ and **every** measurable coded one-unit fit,
+   $m_v^M(q)\le B e^{-b_0 q}D(s)/L+B/L^3$.
+2. For each fixed $q>0$ and $\epsilon>0$ one can choose $0<d<q$ and
+   $M\ge0$ so that eventually on each interior tile there exists
+   **one pair** of measurable coded fits, within $h/L$ of $W_v(q-d)$
+   and $W_0(q+d)$ respectively, satisfying
+   $L[m_v^M(q-d)-m_0^M(q+d)]\le\epsilon D(s)$.
+
+[Separation of short starts](../lean/Penalised/FastSlopeSumRunPacking.lean)
+bounds [the discarded count](../lean/Penalised/FastSlopeSumRunTrim.lean)
+by $2(1+M/\delta)/L^4$ after normalisation, including both inner endpoints.
+Testing fits [across the surcharge difference](../lean/Penalised/FastSlopeSumSandwich.lean)
+gives, whenever $q+d\le cU^\alpha\log L$,
+$$
+ L[m_v(q)-m_0(q)]\le L[m_v^M(q-d)-m_0^M(q+d)]
+       +\frac{4/d+2(1+M/\delta)}{L^3}.
+$$
+[SlopeSumRunCore.bracket](../lean/Penalised/FastSlopeSumRunCore.lean)
+allows arbitrary one-unit fits on the left.
+
+**Proof of the tests.** Apply the [shifted scan comparison](rare-exterior.md#tilted-fits-on-an-interior-window)
+on windows $[y,y+h\tau]$ with $\tau\le\delta$. Separation makes the
+indicator of a short start in a window equal to its count, and likewise
+for long ends. [SlopeSumScanCount.transfer](../lean/Penalised/FastSlopeSumScanCount.lean)
+integrates over the window start $y$. For a set $G$ of retained core
+positions in $(0,\tau)$, each interior point contributes exactly
+$h|G|$ and every point contributes at most this much. The ratio
+$|G|/\tau$ tends to one. This integration keeps the error for a
+single deterministic window on the same scale after normalisation.
+
+For the first test, shift by $q/f(y)^\alpha$ and absorb the one-unit
+tolerance and the cap into a constant. The exponential factor is at most
+$e^{-X/2}e^{-q/(2U^\alpha)}$. Since $Le^{-X/2}=e^{-s/2}\le D(s)/A$,
+[SlopeSumScanPoolUpper.upper](../lean/Penalised/FastSlopeSumScanPoolUpper.lean)
+gives the bound simultaneously over the required surcharges.
+
+For the second test use [SlopeSumScanMatch.matching](../lean/Penalised/FastSlopeSumScanMatch.lean).
+Choose $d$ small and use the fits at $q-d$ and $q+d$ with slack $1/L$
+in score units. Both scans can use the same offset $z=X+q/f(x)^\alpha$
+and radius $\rho=r(x)$, frozen at the tile's left endpoint. Small
+core moves change the two tilted rewards by arbitrarily little.
+The [upper and lower coefficients](../lean/Penalised/FastSlopeSumScanPoolRate.lean)
+are then within an arbitrarily small multiple of $e^{-z/2}$ of
+$\kappa(\rho)e^{-z/2}$, where $\kappa(\rho)=\rho/(3\sqrt{2\pi})$.
+[SlopeSumScanCountSharp.pair](../lean/Penalised/FastSlopeSumScanCountPair.lean)
+bounds the long-end rates by spacing, with an edge error of order
+$L^{-4}$ and short-width fraction of order $L^{-6}$. The common
+leading factor $\kappa(\rho)/\rho$ cancels in the difference.
+[SlopeSumScanWitnessMatch.uniform](../lean/Penalised/FastSlopeSumScanWitnessMatch.lean)
+gives the required tolerance after multiplication by $L/D(s)$.
+No human has read these proofs.
 
 ### Why the signs suffice
 
@@ -849,7 +1139,8 @@ From the repository root run
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
     lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The three audits cover 111, 100 and 213 declarations respectively.
+The three audits cover 111, 100 and 579 declarations respectively.
 They use only propext, Classical.choice and Quot.sound.
-The audit includes conditional implications. Their inputs remain hypotheses.
+The final audit includes [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean)
+and the [concrete linear example](../lean/Penalised/FastSlopeSumPriceExample.lean).
 No human has read these proofs.

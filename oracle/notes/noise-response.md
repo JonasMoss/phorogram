@@ -1,6 +1,8 @@
 # Noise response, merges and free splits
 
-See [bin-adapted response](bin-response.md) for the sharper width and price exclusions.
+See [bin-adapted response](bin-response.md) and the
+[convex minorant comparison](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+for stronger width and price exclusions.
 
 Paper proof draft for the [homogeneous experiment](homogeneous-gap.md).
 The [numerical inequalities](../sim/homogeneous/check-response.py) use
@@ -175,9 +177,147 @@ It beats the corresponding upper bound at both right endpoints 5 and
 
 ## 4. Free splits at zero price
 
-At $\lambda=0$ every exact optimum has widths at most $2\delta$ almost
-surely. Otherwise some feasible split strictly increases energy since
-the cumulative data are almost surely affine on no nonempty interval.
+### Which bins can attain the floor?
+
+**Theorem (Paper).** Fix $0<\delta\le L$ and observe
+$Y(t)=W(t)+t^2/2$ on $[0,L]$. Allow all real cuts. Almost surely,
+simultaneously for every feasible count $m$, every maximiser of
+$\sum_I(\Delta Y_I)^2/|I|$ at that count has **all widths strictly
+above** $\delta$ if $m\delta<L$. When $m\delta=L$ the regular
+partition is forced. This covers every exact penalised optimum at
+every price $\lambda\ge0$ on a single event. An independent AI agent
+checked the argument. No human has read this.
+
+**Proof.** Call a bin tight if its width equals $\delta$. At an
+internal cut $c$ let $u,v$ be the empirical heights on the left and
+right. Moving the cut to $x$ and keeping both heights fixed gains
+$$
+  2(u-v)\left[Y(x)-Y(c)-\tfrac12(u+v)(x-c)\right]
+$$
+in the criterion $\sum_I(2h_I\Delta Y_I-|I|h_I^2)$, whose maximum over
+heights is the fitted energy. The gain must be nonpositive for each
+feasible move. If the cut can move over a one-sided interval then
+$u\ne v$. Indeed, if $u=v$, keeping the heights gives equality on
+that whole interval. Refitting gains $\sum_I |I|(\Delta Y_I/|I|-u)^2$
+over the two changed bins. This would have to vanish for every $x$,
+forcing $Y$ to be affine there, almost surely impossible by checking
+rational subintervals. Consequently for $\sigma=\operatorname{sign}(u-v)$
+and sufficiently large positive integer $M$ we have
+$$
+  \sigma W(x)\le\sigma W(c)+M|x-c|
+$$
+throughout the interval of feasible moves.
+
+Take a maximal run $[s,s+k\delta]$ of $k\ge1$ tight bins. Unless the
+run fills the horizon, its left endpoint can move left when internal,
+and its right endpoint can move right when internal, by the slack in
+the neighbouring bins. If just one endpoint is internal, it is a
+fixed time $k\delta$ or $L-k\delta$. One-sided support there has
+probability zero by Brownian reflection and equivalence under constant
+drift, taking a countable union over signs, integer slopes and rational
+radii.
+
+Suppose both endpoints are internal. Choose rational $a<s<b$ with
+$b-a<\delta$ so close that the supports hold on $[a,s]$ and
+$[s+k\delta,b+k\delta]$. The first support makes $s$ a running
+maximum time of $\sigma W(x)+Mx$ from $a$. The other makes
+$s+k\delta$ a running maximum time of $\sigma'W(x)-M'x$ going
+backwards from $b+k\delta$. The two windows are disjoint. After
+subtracting the respective starting values and reversing the second
+window, the paths are independent Brownian motions with constant
+drifts on $[0,T]$, $T=b-a$. We can discard these drifts for a null
+event, since the change of law for drift $d$ has positive density
+$\exp(d W(T)-d^2T/2)$.
+
+For Brownian motion the gap below the running maximum has the law of
+absolute Brownian motion. Indeed, from gap $z\ge0$ the next gap after
+time $v$ has the law of $\max(z,\sup_{u\le v}B(u))-B(v)$ for a fresh
+Brownian motion $B$. Reversing the increments, its probability of
+being at most $y\ge0$ is
+$$
+  P\left(B(v)\le y-z,\ \sup_{u\le v}B(u)\le y\right)
+  =\Phi((y-z)/\sqrt v)+\Phi((y+z)/\sqrt v)-1
+$$
+by reflection. This is the transition law of $|z+B(v)|$.
+
+The two records therefore require $B_1(t)=B_2(T-t)=0$ somewhere in
+$0<t<T$ for independent standard Brownian motions. On any compact
+$[p,q]\subset(0,T)$ the second process has a law equivalent to Brownian
+motion started at time $p$ with distribution $N(0,T-p)$. Indeed, writing
+$\varphi_v$ for the $N(0,v)$ density, the density ratio on a path $z$ is
+$\varphi_{T-q}(z(q))/\varphi_{T-p}(z(p))$ by symmetry of the transition
+densities. The pair would thus have to hit a point in the plane. From
+radius $r\in(\epsilon,R)$ the probability of reaching $\epsilon$
+before $R$ is $\log(R/r)/\log(R/\epsilon)$ by harmonicity of the log
+radius. Sending $\epsilon$ to zero and then $R$ to infinity rules out
+this hit. Countably many interior intervals, windows, signs, slopes
+and run lengths suffice. This proves the theorem.
+
+**Consequences (Paper).** The exception when $L/\delta=n$ is integral
+is necessary even for a fixed finite price. For $Y(t)=At^2/2$ the best
+penalised score at count $m\le n$ is
+$A^2L^3(1/3-1/(12m^2))-\lambda m$ by Jensen's inequality. For $A$
+large the forced partition wins strictly. This persists on a uniform
+neighbourhood by compactness and continuity, and that neighbourhood
+has positive probability by Brownian full support.
+
+If $L/\delta$ is nonintegral, almost surely the entire collection of
+optimal partitions is locally constant in the floor, uniformly over
+prices. Indeed the feasible counts are the integers
+from one to $\lfloor L/\delta\rfloor$, unchanged for nearby floors.
+For each count the maximisers form a compact set with a positive
+minimum slack, so a small increase has no effect. If a sequence of
+smaller floors tending to $\delta$ admitted additional maximisers,
+each such new partition would have some width below $\delta$.
+A convergent subsequence would give a maximiser at $\delta$ with a
+tight bin, a contradiction. There are only finitely many counts.
+
+In fact fix $m\ge2$ and let $V_m(d)$ be the best fitted energy for
+$m$ bins at floor $d$. On $[a,L/m]$ for $0<a<L/m$, almost surely
+$-dV_m$ is a **nonzero singular continuous measure**. Indeed $V_m$ is
+nonincreasing and continuous, by writing the widths as
+$d+(L-md)p_i$ for $p$ on the fixed probability simplex. This also gives
+joint measurability in the path and floor. Local constancy holds almost
+everywhere by Fubini, since it can be tested on rational neighbourhoods.
+Yet $V_m(a)>V_m(L/m)$ almost surely. Otherwise the regular grid would
+also be optimal at $a$, forcing one-sided support at its deterministic
+movable cuts. The random neighbourhood of constancy gives no zero
+derivative claim for the expected optimal score.
+
+Whenever $m\delta<L$ every optimal internal cut has support on both sides.
+By the [sharp contact lemma](greedy-risk.md#3-continuity-on-a-fixed-brownian-interval)
+it is a strict local extremum of $W$. In particular the internal cut
+vector of any measurable optimiser at this count ($m\ge2$) has a joint density.
+Each such vector consists of extremum times in disjoint rational
+windows. For each fixed choice of windows and signs the times have
+independent arcsine densities by independent increments, so a null
+set of vectors is avoided over all countably many choices.
+
+If $L/\delta$ is nonintegral, on this fixed horizon it suffices to
+offer as cuts the times of the Brownian maximum and minimum in every
+closed mesh cell. This recovers every maximiser for all sufficiently
+fine meshes. Indeed there are only finitely many
+optimal cut locations over all counts. Otherwise a sequence of distinct
+locations $c_n$ would converge to $c$, passing to a convergent subsequence
+of partitions optimal at the same count and the same cut index.
+Their limit is optimal with slack on both sides of $c$. Hence the
+supports have a common sign, radius and slope bound for all sufficiently
+late terms, since the limiting jump is nonzero. This gives
+$\sigma(W(c)-W(c_n))/|c-c_n|\le M$, whereas sharp contact at $c$
+makes this ratio tend to infinity. Thus a single sufficiently small
+mesh size works for all the strict extrema in question. At integral
+$L/\delta$, also include the forced regular grid. This gives no rate
+uniform in $L$.
+
+Finally at $\lambda=0$ every exact optimum almost surely has widths
+**strictly less than** $2\delta$. A longer bin admits a strictly
+profitable split by nonaffinity. A bin of width exactly $2\delta$
+could be bisected at no loss, producing another optimum with tight
+bins. The theorem would force the whole new partition to be the regular
+grid. This requires two adjacent empirical heights on that deterministic
+grid to be equal, a null event.
+
+### Near maximisers
 
 Here is the extension needed for expected gaps $o(L)$. For any fixed
 $H>2\delta$, the expected length fraction of bins longer than $H$

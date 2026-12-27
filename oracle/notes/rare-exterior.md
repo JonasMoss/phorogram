@@ -167,6 +167,112 @@ variation costs $O(l\sqrt p)$. The same formula holds for actual
 fixed exterior differences of empty empirical scores. We need (3)
 only for the selected anchors.
 
+### Tilted fits on an interior window
+
+**Lean.** For the [mixed-width events](response-profile.md#geometry-with-both-short-and-long-bins)
+take the fixed cap $K$, price $p$ with $p/L\to1$ and
+$p-L-\tfrac53\log L\to+\infty$, and tile $[x,x+hL^4]$ from that result.
+Here $q$ denotes the surcharge. Let $[y,y+h\tau]$ be a window in the
+tile with a buffer of at least $3Rh$ at each end. Write $r_0=r(y)$
+and $f_0=f(y)$. For positive fixed $\tau,\eta$ require
+$10\max(\eta,\tau)\le r_0$. Use the retained events of
+[SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean),
+including the height and pair bounds.
+
+[SlopeSumOuterJoint.uniform](../lean/Penalised/FastSlopeSumOuterJoint.lean)
+proves a version of (2) for **all** $|v|\le1$, $0\le q\le cU^\alpha\log L$
+and one-unit fits of $W_v(q)$.
+Fix $0<r_-\le r_0/2$ and $r_+\ge3r_0$. Assume
+[ScanActual.Smooth](../lean/Penalised/FastScanActual.lean) with these
+model density bounds, outer range $r_+$, derivative bound $m\ge0$
+and variation at most $mh^\beta$ for fixed $\beta>0$. This includes
+a differentiable window with its orientation sign and an almost
+everywhere derivative bound in the larger window.
+
+Eventually each such window admits the conditional scan experiment
+and one measurable exceptional set of original samples of probability
+at most $J/L^6$, with $J$ uniform in the window. On each coupled label
+slice and for each tilt and surcharge, the exterior table is a
+function of the exterior data. Almost surely on the retained event,
+outside the window exception and the coupling failure, both conclusions
+hold on the same pair of motions.
+
+* The marked and empty score approximations of
+  [ScanActual.Tests](../lean/Penalised/FastScanActual.lean) have a
+  common error tending to zero, for all admissible local positions
+  and anchors in the stated range.
+* If there is no collapsed cut in the open window, the skip value
+  is within $C\log L$ of the best table value. Every selected cut
+  in the closed window has a row within $C\log L$ of that best value.
+  The constant is uniform in all fits, tilts and surcharges.
+
+The [table](../lean/Penalised/FastSlopeSumOuterTable.lean) indexes
+feasible exteriors separately. Its [skip value](../lean/Penalised/FastSlopeSumOuterSkip.lean)
+uses the supremum over patches with a bin covering the window.
+[SlopeSumOuterLaw.modification](../lean/Penalised/FastSlopeSumOuterLaw.lean)
+allows the observations in the window to be replaced by dummy values
+before sampling the interior. This avoids conditioning on selected
+anchors. [Deleting a short](../lean/Penalised/FastSlopeSumOuterDelete.lean)
+into the next bin costs at most $C_0\log L+2K-q$ in the original score
+units. This also treats [a short crossing the left edge](../lean/Penalised/FastSlopeSumOuterNoCut.lean).
+[SlopeSumOuterReady.uniform](../lean/Penalised/FastSlopeSumOuterReady.lean)
+uses uniform spacing and continuity of the radius along each slope
+to make this comparison simultaneous across windows, given their
+empty-score approximations.
+
+**Lean.** At a selected interface with trial slack $\Delta$, freeze
+the anchors and use a core for which all tested replacements are
+feasible with long neighbours. The remaining conditions are positive
+minimum width $w=h\,\mathrm{width}(L)$, $f_0>0$, and the parameter
+bounds above. For a selected mark,
+[SlopeSumOuterShift.upper](../lean/Penalised/FastSlopeSumOuterShift.lean)
+gives a near-maximum test after subtracting $q/U^\alpha$ from the
+marked scores, with tolerance $(\Delta+4K)/f_0^\alpha$.
+For either selection, [SlopeSumOuterShift.fine](../lean/Penalised/FastSlopeSumOuterShift.lean)
+uses the actual shift $q/f_0^\alpha$ and tolerance
+$(\Delta+2\epsilon)/f_0^\alpha$ if each neighbouring reward changes by
+at most $\epsilon$. [SlopeSumOuterTilt.interior](../lean/Penalised/FastSlopeSumOuterTilt.lean)
+and its moves bound ensure this on the retained events for neighbours
+of widths in $[\delta h,Rh]$ and sufficiently small core diameter
+including the short allowance, in units of $h$.
+
+**Lean.** [SlopeSumScanRow.row](../lean/Penalised/FastSlopeSumScanRow.lean)
+keeps the selected anchors when passing to the midpoint comparison.
+[SlopeSumScanBridge.bridge](../lean/Penalised/FastSlopeSumScanBridge.lean)
+runs the two shifts below on the same coupled experiment. The exterior
+table can depend on the data outside the window. There is no conditioning
+on the selected row.
+
+Here is the resulting [uniform window estimate](../lean/Penalised/FastSlopeSumScanSite.lean)
+for the [two interior count tests](response-profile.md#two-tests-on-interior-short-counts).
+Use their hypotheses, including $X=p-L-\tfrac53\log L\to\infty$.
+Choose common bounds $0<r_{\min}\le r(y)\le r_{\max}$ on slopes,
+$\tau\le1$, $10\max(\tau,\eta)\le r_{\min}$ and a buffer
+$(3R+3r_{\max})h$ at both ends of the tile. Take $e>0$ and
+$\zeta>\mathrm{tol}+3e$, where $\mathrm{tol}$ bounds the local
+[score tolerance](../lean/Penalised/FastSlopeSumScanWitness.lean).
+For $0\le q\le cU^\alpha\log L$ and lower density bound $\ell>0$ use
+$$
+ X\le z\le X+c(U/\ell)^\alpha\log L,\qquad
+ |X+q/f_0^\alpha-z|\le e/2 .
+$$
+On the restricted sample measure of the retained event, let $M(I)$
+and $N(I)$ denote probabilities of a selected mark and a collapsed
+cut in $y+hI$. Put $T=(0,\tau)$, let $G$ be the retained grid
+interior, and set $\kappa_\pm=r_0/(3\sqrt{2\pi})\pm6c_*\eta$.
+[SlopeSumScanPoolSharp.uniform](../lean/Penalised/FastSlopeSumScanPoolSharp.lean)
+gives the following [bounds](../lean/Penalised/FastSlopeSumScanWindow.lean)
+with $a_L=\mathrm{shift}(L)\to1$ and $u_L=C/L^6$,
+$$
+ \begin{aligned}
+ M(G)&\le \kappa_+e^{-(z-\zeta)/2}a_L^{-1}(N(T)+u_L)+u_L,\\
+ \kappa_-e^{-(z+\zeta)/2}a_L(N(G)-u_L)&\le M(T)+u_L.
+ \end{aligned}
+$$
+The error constant is uniform over deterministic buffered windows.
+The count proof integrates these inequalities over $y$. No human has
+read these proofs.
+
 ## Two shifts
 
 For each $K$ reveal the conditioning data, $W$ outside the open core,
@@ -415,6 +521,5 @@ explicit coefficient brackets. [EventSharp.uniform](../lean/Penalised/FastEventS
 allows the tile-dependent coefficient $r/(3\sqrt{2\pi})$ with
 error at most $6c_*\eta$ for spacing tolerance $\eta$.
 [EventSum](../lean/Penalised/FastEventSum.lean)
-charges local failures over disjoint tiles. The expected loss
-calculation in [the aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
-remains to be formalised.
+charges local failures over disjoint tiles. [MarkedRisk](../lean/Penalised/FastMarkedRisk.lean)
+gives the [expected short loss](critical-geometry.md#expected-short-bin-loss).

@@ -166,5 +166,7 @@ Dominated convergence proves (1).
 The same lower bound adds across disjoint deterministic blocks if each
 block is constrained to have exactly two bins. It cannot be transferred
 by conditioning on the neighbouring knots of a global optimum, since that
-conditioning changes the Brownian law. The unrestricted count and general
-many-knot homogeneous gap remain open.
+conditioning changes the Brownian law. A separate
+[many-cut argument](knot-tilt.md#many-movable-knots-near-the-largest-count)
+handles the straight line for counts close to the largest feasible
+count. The general homogeneous gap remains open.
