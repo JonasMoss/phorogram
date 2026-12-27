@@ -6,7 +6,7 @@ $$O\big((n+1)^{12}(n+1+J)^{10}(1+J)\big).$$
 
 For fixed $M$ this gives $O(n^{22}\log(2n))$. The exponent allows independent decoding, quadratic sorting and exhaustive predecessor searches. It is a conservative upper bound. The algorithm does not need $M$ or $J$. It need not terminate on a tie between compositions. Exact real cut locations and worst-case exact decisions are separate problems.
 
-**Proof boundary.** [Lean](../lean/LinearZero/RampMeterExpected.lean) proves the output and expected charge of the executable metered schedule. It also proves elementary bit counts for unsigned arithmetic, including concrete applications to scanning and reconstruction. The full conversion still uses the paper argument below for the instruction sequences and memory operations of the whole solver. The theorem excludes compiled Lean runtime costs and the separate Python screening optimizations.
+**Proof boundary.** [Lean](../lean/LinearZero/RampMeterExpected.lean) proves the output and expected charge of the executable metered schedule. Lean also constructs the [complete arithmetic instruction sequence](../lean/LinearZero/RampCodeRetry.lean) and proves its result, stopping behavior and a bit bound in terms of the measured instruction count and maximum operand width. Uniform polynomial bounds for these two quantities and the memory and control costs still use the paper argument below. The theorem excludes compiled Lean runtime costs and the separate Python screening optimizations.
 
 ## What Lean counts
 
@@ -43,7 +43,32 @@ For operands below $2^w$, $w\ge1$, the following bounds hold in this model.
 * [trial_root and expected_scan](../lean/LinearZero/RampSerialScan.lean) start from the reduced rational radicand. They cover flooring and square root at every possible trial of each independent prefix, with a second evaluation allowed for the update. Forming the rational radicand is outside this count.
 * [tick_spec, anchored_width and free_tick](../lean/LinearZero/RampSerialTicks.lean) start from encoded scale, mass, offset, sample size and bracket data. They form both operands, divide and extract the root, feeding intermediate bit lists directly to the next operation. The result agrees with the rational width after division by the output scale. Each tick costs at most $255w^3$ bit-data operations. [expected_ticks](../lean/LinearZero/RampSerialTotal.lean) sums these costs over all visited frames plus output, both anchored searches and the free evaluation for every edge. This schedule computes a vector once per frame and allows unused proposals.
 
-Both expectations include the center and both shifts at every coordinate of every spaced round through first success. They count the specified arithmetic within those queries. A remaining formal step is to generate and bound the complete instruction stream, including signed rational arithmetic, branch decisions, graph and path operations, and to account for storage and access in a machine model.
+Both expectations include the center and both shifts at every coordinate of every spaced round through first success. They count the specified arithmetic within those queries. The complete program below uses rational bisection directly. Its instruction count differs from that of the specialized integer reconstruction routine.
+
+## From prefixes to the complete arithmetic trace
+
+The [program interpreter](../lean/LinearZero/RampCodeCore.lean) runs a continuation on each computed answer. For example, the borrow from a comparison can determine the endpoints of the next bisection. The `fast` backend evaluates requests with native arithmetic. The `serial` backend packs the operands into bit lists, executes the verified operation and decodes the result. Each division instruction carries a proof of a positive divisor. Lean proves that the two backends produce the same value and the same ordered trace, including the calls selected by data-dependent branches.
+
+| Stage | Verified program |
+|---|---|
+| Signed and rational arithmetic | [Products, comparisons, GCD normalization, exact division and rounding](../lean/LinearZero/RampCodeRat.lean) |
+| Graph | [Ranks and list operations](../lean/LinearZero/RampCodeLoops.lean), [prefix decoding](../lean/LinearZero/RampCodeScan.lean), [midpoint validity](../lean/LinearZero/RampCodeBounds.lean), [key deduplication and insertion ordering](../lean/LinearZero/RampCodeEdges.lean) |
+| Proposals | [Run data and bisection](../lean/LinearZero/RampCodeSearch.lean), [grid scaling, suffix sums, projection and free starts](../lean/LinearZero/RampCodePlace.lean) |
+| Decision | [Integer losses, path comparisons and count extraction](../lean/LinearZero/RampCodePath.lean), [spacing, legality, center and both shifts](../lean/LinearZero/RampCodeRound.lean) |
+
+[serial_round](../lean/LinearZero/RampCodeRound.lean) gives equality to `GridPath.round` for every positive sample size, round index and input vector. [retry_stop and exact_sequence](../lean/LinearZero/RampCodeRetry.lean) show that the trace with sufficient fuel is the concatenation of the traces from round zero through the first success, in order. Extra fuel leaves that sequence unchanged. Almost surely every optimum has the returned composition and its length gives both extreme counts under the sampling assumptions above.
+
+Arithmetic instructions operate on magnitudes. Sign bits, Boolean logic, public loop bounds derived from $n,j$, input encoding, list traversal, indexing, allocation and branch dispatch use the host language. For instance, the comparison selecting a branch issues arithmetic instructions and the host chooses which continuation to run. The trace is an executable record of arithmetic requests on this input. Replaying it evaluates the recorded operands. The original program establishes the dependencies and chooses the requests.
+
+**What remains to prove.** Write $N$ for `Tape.count` and $W$ for `Tape.width`, the largest input magnitude bit length plus one, with minimum one. [instructions_spec](../lean/LinearZero/RampCodeRetry.lean) bounds the arithmetic cost by $110NW^3$ for both per-call widths and fixed-width replay. [arithmetic_stop](../lean/LinearZero/RampCodeCost.lean) identifies the stopped sum with the cost of the actual concatenated trace. Neither result assumes a supplied trace or a bound on its shape.
+
+The next deterministic goal is to prove `fitsBudget` for constants $C,K$ independent of $n,j$ and the sample. On every input with $w_i<2^{b_j}$ the two required inequalities are
+
+$$N\le C R z^4,\qquad W\le Kz^2.$$
+
+[expected_arithmetic](../lean/LinearZero/RampCodeCost.lean) shows these suffice to multiply the metered expectation bound above by $110CK^3$. The inequalities are hypotheses there. In particular, output equality does not transfer the earlier metering theorem automatically.
+
+**Executable example.** For $n=1$ and $X_1=2^{-29}$ the prefix at round $j$ is $2^{29+j}$. Spacing rejects the first round. The second returns `[1]`. The [regression check](../lean/LinearZeroRun.lean) gives the loop fuel for three rounds and checks the two-round trace, with 2,080,426 arithmetic requests and $W=435$. The test uses `fast` for the long trace and checks `serial` separately on small computations. This count reflects the intentionally exhaustive scan, including repeated decoding of prefixes.
 
 ## Implementing one unit
 

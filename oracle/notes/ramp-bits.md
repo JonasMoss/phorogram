@@ -58,6 +58,6 @@ The selected approximate path need not have the same composition as a particular
 
 ## Where the formal proof stops
 
-This charge uses a shared scan trace. The [metered implementation](ramp-implementation.md) instead charges each prefix independently. It also accounts for graph construction, sorting, projections, feasibility filtering, copying and the full sequence of retries. Lean bounds its expected charge. The implementation note gives the serial arithmetic proofs and the paper argument for the remaining operations.
+This charge uses a shared scan trace. The [metered implementation](ramp-implementation.md) instead charges each prefix independently. It also accounts for graph construction, sorting, projections, feasibility filtering, copying and the full sequence of retries. Lean bounds its expected charge. The implementation note explains the verified arithmetic instruction sequence and the remaining uniform size and machine-cost bounds.
 
 See [the computation overview](ramp-computation.md) for the build commands, [axiom checks](../lean/LinearZeroCheck.lean) and [executable examples](../lean/LinearZeroRun.lean).
