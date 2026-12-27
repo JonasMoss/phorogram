@@ -45,6 +45,29 @@ theorem finite_max (S : Vec m → Bins → ℝ) (h : ∀ D, Measurable fun z => 
     rw [Finset.not_nonempty_iff_eq_empty.mp hn]
     exact ⟨fun _ => D,fun _ => by simp,by simp,fun g hg => hg D⟩
 
+/-- Resolve all ties by minimising the count. This also works on data
+obtained by an adaptive refresh, without any exceptional tie set. -/
+theorem finite_least (S : Vec m → Bins → ℝ) (h : ∀ D, Measurable fun z => S z D)
+    (menu : Finset Bins) (h₀ : menu.Nonempty) :
+    ∃ w, Winner menu S w ∧ ∀ z, ∀ D ∈ menu, S z D = S z (w z) → (w z).card ≤ D.card := by
+  obtain ⟨u,hu⟩ := finite_max S h menu h₀
+  let key := fun (z : Vec m) (D : Bins) =>
+    if S z D = S z (u z) then 1/((D.card:ℝ)+1) else 0
+  have hk (D : Bins) : Measurable fun z => key z D :=
+    Measurable.ite (measurableSet_eq_fun (h D) (hu.obs S h)) measurable_const measurable_const
+  obtain ⟨w,hw⟩ := finite_max key hk menu h₀
+  have he (z) : S z (w z) = S z (u z) := by
+    by_contra hn
+    have hi := hw.best z _ (hu.mem z)
+    simp only [key,ite_true,hn] at hi
+    exact (not_lt.mpr hi) (by positivity)
+  refine ⟨w,⟨hw.mem,fun z D hd => (hu.best z D hd).trans_eq (he z).symm,hw.obs⟩,?_⟩
+  intro z D hd hh
+  have hi := hw.best z D hd
+  simp only [key,he z,hh.trans (he z)] at hi
+  by_contra! hn
+  exact hi.not_gt (one_div_lt_one_div_of_lt (by positivity) (by gcongr))
+
 structure Grid (m : ℕ) where
   step : ℝ
   pos : 0 < step
@@ -69,10 +92,14 @@ theorem measurable_gain (D : Bins) : Measurable fun z => gain A z D := by
   refine Finset.measurable_fun_sum _ fun e _ => ?_
   exact ((((hp _).sub (hp _)).pow_const 2).div_const _).sub_const _
 
-def select := (finite_max (gain A) (measurable_gain A) A.menu A.nonempty).choose
+def select := (finite_least (gain A) (measurable_gain A) A.menu A.nonempty).choose
 
 theorem winner : Winner A.menu (gain A) (select A) :=
-  (finite_max (gain A) (measurable_gain A) A.menu A.nonempty).choose_spec
+  (finite_least (gain A) (measurable_gain A) A.menu A.nonempty).choose_spec.1
+
+theorem least (z) (D) (hd : D ∈ A.menu) (h : gain A z D = gain A z (select A z)) :
+    (select A z).card ≤ D.card :=
+  (finite_least (gain A) (measurable_gain A) A.menu A.nonempty).choose_spec.2 z D hd h
 
 def rate (z : Vec m) := ((select A z).card:ℝ) / (m*A.step)
 
