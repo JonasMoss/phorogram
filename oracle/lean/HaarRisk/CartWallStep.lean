@@ -430,4 +430,88 @@ theorem witness_optimal {ι : Type*} [Fintype ι]
   rw [Finset.sum_add_distrib, ← Finset.mul_sum, hz] at hsum
   linarith
 
+/-- At a positive signed cut, the two square roots in the chord
+residual satisfy R² − (1−x)² r² = x(1−x). Here x is measured inward
+from the cut, r = √(1−p), and the search covers the first quarter. -/
+theorem cut_line {m A x r R y : ℝ} (hm : 0 ≤ m) (ha : 0 ≤ A) (hr : 0 < r)
+    (hx : x ∈ Icc (0 : ℝ) (1/4)) (hid : R^2 - ((1-x)*r)^2 = x*(1-x))
+    (hy : y ≤ 2*m*(R-(1-x)*r) - 4*A*x*(1-x)) :
+    y ≤ 4*x*(m/(4*r) - 3*A/4) := by
+  have hp : 0 < 1-x := by linarith [hx.2]
+  have hgap : 2*r*(R-(1-x)*r) ≤ x := by
+    apply (mul_le_mul_iff_right₀ hp).mp
+    nlinarith only [hid, sq_nonneg (R-(1-x)*r)]
+  have hh : 2*m*(R-(1-x)*r) ≤ 4*x*(m/(4*r)) := by
+    field_simp
+    nlinarith only [mul_le_mul_of_nonneg_left hgap hm]
+  have h := mul_nonneg (mul_nonneg ha hx.1) (sub_nonneg.mpr hx.2)
+  linarith
+
+/-- The convex upper wall at the old endpoint is below its quarter
+chord. W is the residual there at time u/4 and P the value at the cut. -/
+theorem outer_line {W U P u s y : ℝ} (hs : 0 < s) (hw : W ≤ u*U)
+    (hy : y = 2*(W-u*P/4)/s) :
+    y ≤ u*(2*U/s-P/(2*s)) := by
+  rw [hy]
+  field_simp
+  linarith
+
+/-- The full bonus applies above the moving threshold t. The smaller
+bonus applies above a fixed threshold a, with zero bonus elsewhere. -/
+def peakStep (S a t full small : ℝ) : ℝ :=
+  if t < S then full else if a < S then small else 0
+
+/-- As the path rises, S decreases and the threshold t increases.
+This checks monotonicity of the whole payment, including band changes. -/
+theorem peakStep_mono {S S' a t t' f f' p p' : ℝ} (hs : S' ≤ S)
+    (ht : t ≤ t') (hf : f' ≤ f) (hp : p' ≤ p) (hz : 0 ≤ p) (hl : p ≤ f) :
+    peakStep S' a t' f' p' ≤ peakStep S a t f p := by
+  unfold peakStep
+  split_ifs <;> linarith
+
+/-- The bonus is covered by the local score plus the assigned child
+costs P. B is their baseline, F the full target and p the smaller bonus.
+On agreement in a negative band z ≤ w. A zero p needs no noise test. -/
+theorem peakStep_le {S a t A m v τ B F P p g z w : ℝ}
+    (hs : a < S → S-A ≤ v) (ha : A+τ ≤ a) (ht : max a (A+m) ≤ t)
+    (htie : v ≠ m) (hb : B ≤ P) (hp : p ≤ F-B)
+    (hsmall : p ≤ 0 ∨ (z ≤ w ∧ w ≤ 0 ∧ p ≤ w^2 ∧ p ≤ g))
+    (hfull : max m τ < v → F ≤ P)
+    (hagree : τ < v → v < m → B + min g (z^2) ≤ P) :
+    B + peakStep S a t (F-B) p ≤ P := by
+  have ha' := (le_max_left a (A+m)).trans ht
+  have hm := (le_max_right a (A+m)).trans ht
+  unfold peakStep
+  split
+  next h =>
+    have hv := hs (ha'.trans_lt h)
+    have hf := hfull (max_lt (by linarith) (by linarith))
+    linarith
+  split
+  next h =>
+    have hv : τ < v := by linarith [hs h]
+    rcases lt_or_gt_of_ne htie with he | he
+    · rcases hsmall with hz | ⟨hzw,hw,hp',hg⟩
+      · linarith
+      · have hsq : w^2 ≤ z^2 := by
+          nlinarith [mul_nonneg (sub_nonneg.mpr hzw) (neg_nonneg.mpr hw)]
+        exact (add_le_add_right (le_min hg (hp'.trans hsq)) B).trans (hagree hv he)
+    · linarith [hfull (max_lt he hv)]
+  simpa using hb
+
+/-- A high maximum forces a large positive noise on agreement. -/
+theorem escape_noise {A a m z w : ℝ} (ha : A ≤ a)
+    (hm : 0.866*A+w < m) (hz : m ≤ A+z) (hw : 0 ≤ w-0.134*a) :
+    (w-0.134*a)^2 ≤ z^2 := by
+  exact pow_le_pow_left₀ hw (by linarith) 2
+
+/-- Inside a cap use its conditional lower expectation c, and outside
+use the pointwise escape payment e. No lower bound on the cap mass
+is required. -/
+theorem cap_credit {p c e a b : ℝ} (hp : p ∈ Icc (0 : ℝ) 1)
+    (ha : p*c ≤ a) (hb : (1-p)*e ≤ b) : min c e ≤ a+b := by
+  have h := mul_le_mul_of_nonneg_left (min_le_left c e) hp.1
+  have k := mul_le_mul_of_nonneg_left (min_le_right c e) (sub_nonneg.mpr hp.2)
+  linarith
+
 end OracleCount.Cart.WallStep

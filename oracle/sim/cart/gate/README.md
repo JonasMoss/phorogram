@@ -376,3 +376,22 @@ diff -u witness_bound.csv /tmp/payments.csv
   lower bounds on the retained fraction, witness probability, floor,
   score using only heights, score with location tests, and gain over
   the actual floor. Costs are local and unnormalized by length.
+
+## Propagating the four contact examples
+
+[Passing payments to both children](../../../notes/cart-propagation.md) uses the
+two witness input tables above. Run in this directory with assertions enabled.
+
+~~~sh
+python3 -B -m unittest test_propagate.py test_witness_price.py
+python3 -B pass_children.py | diff -u pass_children.csv -
+~~~
+
+In [pass_children.csv](pass_children.csv) entries after path and remaining
+cuts are trillionths. The two visit columns enclose the probability that a
+uniform point reaches an immediate signed child of length at least 2.
+The remaining columns give raw lower bounds for the local payment, the
+two children with one cut each, the children through the remaining depth
+using neither line, the new cut alone or both endpoint lines, then the
+local payment plus that last child bound. The score keeps the full signed
+history and pays bias at length at most 0.67 before the depth check.

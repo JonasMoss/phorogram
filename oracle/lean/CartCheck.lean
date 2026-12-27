@@ -239,6 +239,12 @@ open OracleCount.Cart
 #print axioms WallStep.witness_bonus
 #print axioms WallStep.witness_mass
 #print axioms WallStep.witness_optimal
+#print axioms WallStep.cut_line
+#print axioms WallStep.outer_line
+#print axioms WallStep.peakStep_mono
+#print axioms WallStep.peakStep_le
+#print axioms WallStep.escape_noise
+#print axioms WallStep.cap_credit
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

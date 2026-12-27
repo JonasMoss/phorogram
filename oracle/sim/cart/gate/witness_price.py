@@ -45,13 +45,8 @@ def endpoints(b, a, c, left, right):
     return (lower,low), (upper,high)
 
 
-def layers(length, a, c, mass, witness, centers=()):
+def ranks(mass, witness, centers=()):
     """Sort band mass by decreasing shorter fraction, splitting atoms if needed."""
-    b = F(length)**3/12
-    a = None if a is None else F(a)
-    c = None if c is None else F(c)
-    assert b > 0 and (a is None or c is None or a < c)
-    assert (c is not None and c <= 0) or (a is not None and a >= 0)
     lo, hi = map(F,mass)
     wl, wh = map(F,witness)
     assert 0 <= lo <= hi and 0 <= wl <= wh
@@ -71,9 +66,19 @@ def layers(length, a, c, mass, witness, centers=()):
         left = max([F(1,4)] + [s for s,l,h in centers if y <= l])
         right = min([F(1,2)] + [s for s,l,h in centers if h <= x])
         assert left <= right
-        low, high = endpoints(b,a,c,left,right)
-        rows.append((y-x,y <= lo,low,high))
+        rows.append((y-x,y <= lo,left,right))
     return rows,wl,wh
+
+
+def layers(length, a, c, mass, witness, centers=()):
+    """Price intervals for the ordered ranks in a height band."""
+    b = F(length)**3/12
+    a = None if a is None else F(a)
+    c = None if c is None else F(c)
+    assert b > 0 and (a is None or c is None or a < c)
+    assert (c is not None and c <= 0) or (a is not None and a >= 0)
+    rows,wl,wh = ranks(mass,witness,centers)
+    return [(w,known,*endpoints(b,a,c,l,r)) for w,known,l,r in rows],wl,wh
 
 
 def choose(rows, wl):
