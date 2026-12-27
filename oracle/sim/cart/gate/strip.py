@@ -104,6 +104,21 @@ def mass(w):
     return strip(-LIMIT,w)[0]
 
 
+def check_zero():
+    # Reflection at zero gives F(0)=arcsin(1/3)/pi. The endpoints
+    # at times 1 and 3 have correlation 1/3. Enclose the arcsine
+    # by 18 terms of its series and a geometric tail.
+    from fractions import Fraction
+    from math import comb
+
+    pi_lo = Fraction(3141592653589,10**12)
+    pi_hi = pi_lo + Fraction(1,10**12)
+    arc = sum(Fraction(comb(2*k,k),4**k*(2*k+1)*3**(2*k+1)) for k in range(18))
+    lo, hi = strip(-LIMIT,0)
+    assert lo <= P*arc/pi_hi - 1 and P*(arc+Fraction(1,9**18))/pi_lo <= hi
+
+
 if __name__ == "__main__":
+    check_zero()
     for c,d in [(-6,0),(-1,1),(-2,1),(-3,3),(-6,6)]:
         print(c,d,strip(c*M,d*M))

@@ -125,3 +125,56 @@ The limiting bridge argument, selection of the random nodes, the passage from pe
 lake build HaarRisk.CartSigned
 lake env lean oracle/lean/CartCheck.lean
 ```
+
+## 6. A sharper integral using the height of the negative peak
+
+The uniform calculation loses most of the score when replacing node payments by their worst conditional estimates. A [paired diagnostic](../sim/cart/gate/README.md#where-the-uniform-bound-loses-credit) suggests the following alternative. It keeps **only upper restrictions on the ancestors**, even when the negative peak is higher. The remaining integral has not been certified.
+
+Write $m=\max D$, $v=-\min D$, and $n$ for the squared noise at the **signed** winner. Retain the signed children and earn the following amount at each node,
+$$
+ q_h=\begin{cases}
+ \min(G,n) & v<m,\\
+ G-(b-(a+v)^2)_+ & v>m,\\
+ 0 & v=m .
+ \end{cases}
+$$
+At a negative switch use $N\ge(a+v)^2$. This is the transfer in Section 1 with no cap loss. The signed children's full-budget prefix scores plus $q_h$ are bounded above by the real full-budget prefix score. Sum down the signed tree, retaining forced tip payments. The resulting spatial mean, scaled by $L/s$, is bounded above by $H_8$ when using eight levels. One may drop payments on any subtrees, including the cell straddling 0.67 as in the diagnostic.
+
+For $0<x\le G$ the layer $q_h\ge x$ contains two disjoint events,
+$$
+ \{n\ge x,\ v<m\},\qquad
+ \{v>\max(m,\sqrt{b-G+x}-a)\}.
+$$
+In particular a cheaper score with just two tests is
+$$
+ q_2=\min(G,n)1_{\{v<m\}}+
+       G1_{\{v>\max(m,\sqrt b-a)\}}\le q_h . \tag{4}
+$$
+The first test checks survival above a lower wall. The second asks whether the path ever crosses a lower wall. Both use only the current search. On disagreement, (4) asks the negative winner to pay the full stopping bias before taking credit. At length 33 the simpler score gave 3.1113 on the coarse mesh and 3.1645 on the finer one, for one pair of ancestor constraints. These estimates do not cover all states.
+
+### Inserting (4) into a prefix integral
+
+Here is the lower-sum construction on paper. For each depth separately reach the current split along the **signed** tree, without testing whether the real tree agrees at any ancestor. In the [prefix calculation](cart-spine.md#3-a-probability-calculation-for-a-prescribed-prefix) replace every two-sided winning band by its signed upper wall
+$$
+             P_I(u)-l r_I(u)^2/2 + m\,r_I(u)
+$$
+on the middle half. Here $r_I(u)=\sqrt{(u-a_I)(b_I-u)/l}$ in physical coordinates and $P_I$ is the chord of the noise. Keep both original endpoint constraints of the terminal interval whenever present. A lower test $v<y$ at the current node adds only the lower wall
+$$
+             P_I(u)-l r_I(u)^2/2 - y\,r_I(u)
+$$
+on that same middle half. In particular it affects only the two gaps on either side of the **last** cut. For $m\le0$ the agreement event $v<m$ is empty.
+
+For a fixed generic prefix use unnormalized Gaussian transition masses in each intervening gap. At a touching upper endpoint divide by the starting or finishing inward gap before taking the limit. This applies at the original terminal contacts too, using [the entrance calculation](cart-contact.md#3-deriving-the-entrance-weight). Let $D_l,D_r$ be the masses of the last two gaps before the lower test and $S_l(y),S_r(y)$ their masses with survival above the lower wall. With $y=\max(m,\sqrt b-a)$ the contribution factor replacing $D_lD_r$ is
+$$
+ \min(G,n) S_l(m)S_r(m)
+ +G\big[(D_l-S_l(y))D_r + S_l(y)(D_r-S_r(y))\big]. \tag{5}
+$$
+For the second test the path either crosses on the left, or survives there and crosses on the right. If $m<-y$ the signed contact itself witnesses the crossing, so use the full $D_lD_r$. Drop threshold equalities if needed for a lower sum. Otherwise $m+y>0$ gives separation between the two walls at the signed contact. Equality to a smooth lower wall away from contacts without crossing is null by local absolute continuity and reflection. For a lower bound one can always use strict crossing witnesses at interior grid sites.
+
+In particular each difference in (5) is a **crossing mass**. It can be bounded below directly by assigning the first witnessing grid site and integrating with one strict ordinate inequality there and the opposite ordinate inequalities at all earlier witness sites. Subtracting two lower bounds for survival would be invalid. Earlier gaps need only their original upper constraints. Multiply the gap factors by
+$$
+            \prod_i \frac{r_{I_i}(t_i)}{2}\,dt_i\,dz_i
+$$
+for cut positions and standardized noises, and divide by the initial contact transition mass $T(1)$ of the terminal interval in [the contact notation](cart-contact.md#2-an-ordinary-integral-for-the-contact-law). The extra $r_{I_i}$ relative to a formula with normalized bridge probabilities is the triangular Jacobian for raw cut ordinates. The $1/2$ comes from the same two gaps at a winning cell as in the prefix calculation. The small-cell lower argument uses strict inner corridors on the ordinary gaps and the endpoint entrance densities on the outer ones. Work first on compact patches away from contacts coinciding with unrelated walls or search edges, and with strict margins for the two tests. Sum the untagged payments over addresses and multiply by $L/s$. For a forced tip at either child one can instead add its bias times $D_lD_r$ without a lower test.
+
+[CartSigned.lean](../lean/HaarRisk/CartSigned.lean) checks the height comparison on a switch, the positive layer tests, the two-test reduction and the arithmetic for separately bounded crossing masses. The analytic kernel construction and its evaluation are outside Lean. The benefit of (5) is that the negative peak requires **no new continuous integration variable** and no lower wall passes to later searches.

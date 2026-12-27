@@ -200,3 +200,7 @@ open OracleCount.Cart
 #print axioms Signed.clip
 #print axioms Signed.density_order
 #print axioms Signed.grid_comparison
+#print axioms Signed.height_switch
+#print axioms Signed.height_layer
+#print axioms Signed.two_tests
+#print axioms Signed.crossing

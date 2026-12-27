@@ -4,6 +4,7 @@
 #include <array>
 #include <cmath>
 #include <cstdint>
+#include <fstream>
 #include <iomanip>
 #include <iostream>
 #include <limits>
@@ -201,9 +202,87 @@ struct Cost {
     double price, optimum, prefix;
 };
 
+// Table printed by signed.py --trace. Rows increase in remaining depth.
+struct Credits {
+    int rate, firstLarge, shortCell;
+    double large;
+    std::vector<Vec> caps, means;
+    explicit Credits(const char* file) {
+        std::ifstream f(file);
+        double unit, bonus;
+        if (!(f >> rate >> firstLarge >> unit >> bonus) || rate!=192 ||
+            firstLarge!=6*rate || unit<=0) throw std::logic_error("bad credit header");
+        shortCell=67*rate/100;
+        large=bonus/unit;
+        caps.resize(9,Vec(firstLarge));
+        means=caps;
+        for (int d=1; d<=8; ++d) for (int i=shortCell+1; i<firstLarge; ++i) {
+            int index;
+            double cap, mean;
+            if (!(f >> index >> cap >> mean) || index!=i || mean<0 || cap<mean)
+                throw std::logic_error("bad credit row");
+            caps[d][i]=cap/unit;
+            means[d][i]=mean/unit;
+        }
+    }
+};
+
+using Comparison = std::array<double,7>;
 struct Tree {
     const int mesh;
     const Vec& w;
+    // Same auxiliary tree in all seven columns. Compare the unmodified
+    // charge, its capped version and two replacements by uniform means.
+    Comparison compare(int a, int b, int d, const Credits& table) const {
+        const int n=b-a, i=n*table.rate/mesh;
+        const double len=double(n)/mesh, stop=bias(len);
+        if (i==table.shortCell) return {};  // omit the cell straddling the cutoff
+        if (i<table.shortCell) return {stop,stop,stop,stop,stop,stop,stop};
+        if (!d) return {};
+        double best=-inf, negative=-inf, biggest=-1, noise=0, signedNoise=0;
+        int at=0, winner=0;
+        for (int j=(n+3)/4; j<=n-(n+3)/4; ++j) {
+            const double p=double(j)/n, h=std::sqrt(len*p*(1-p));
+            const double z=(w[a+j]-w[a]-p*(w[b]-w[a]))/h;
+            const double score=len*h/2+z;
+            negative=std::max(negative,-score);
+            if (score>best) {
+                best=score;
+                at=a+j;
+                signedNoise=z*z;
+            }
+            if (std::abs(score)>biggest) {
+                biggest=std::abs(score);
+                winner=a+j;
+                noise=z*z;
+            }
+        }
+        const double gain=stop-bias(double(at-a)/mesh)-bias(double(b-at)/mesh);
+        const bool same=winner==at;
+        const bool tie=negative==best;
+        const bool big=i>=table.firstLarge;
+        const double cap=big ? gain : table.caps[d][i];
+        const double mean=big ? table.large : table.means[d][i];
+        auto pay = [&](double c) {
+            const double q=same ? std::min(c,signedNoise) :
+                std::max(0.,c-std::max(0.,stop-noise));
+            return q+std::min(0.,gain-c);
+        };
+        const double baseline=mean+std::min(0.,gain-cap);
+        const double distance=std::sqrt(3*len*len*len/64)+std::abs(best);
+        const double oneSide=tie ? 0 : std::min({gain,signedNoise,gain+distance*distance-stop});
+        const double distanceAbs=std::sqrt(3*len*len*len/64)+biggest;
+        const double height=tie ? 0 : negative<best ? std::min(gain,signedNoise) :
+            gain-std::max(0.,stop-distanceAbs*distanceAbs);
+        const double twoTests=tie ? 0 : negative<best ? std::min(gain,signedNoise) :
+            (distanceAbs*distanceAbs>stop ? gain : 0.);
+        Comparison out{pay(gain),oneSide,height,twoTests,pay(cap),
+                       big ? pay(cap) : baseline,baseline};
+        const auto left=compare(a,at,d-1,table), right=compare(at,b,d-1,table);
+        for (int k=0; k<7; ++k) out[k]+=left[k]+right[k];
+        return out;
+    }
+
     Cost visit(int a, int b, double t, int depth) const {
         const int n=b-a;
         const double len=double(n)/mesh, stop=bias(len), budget=std::min(t,stop);
@@ -262,7 +341,7 @@ int main(int argc, char** argv) {
         controls();
         return 0;
     }
-    if (argc!=7) return 1;
+    if (argc!=7 && argc!=8) return 1;
     const int s=std::stoi(argv[1]), id=std::stoi(argv[2]), rate=std::stoi(argv[3]);
     const int space=std::stoi(argv[4]), mesh=std::stoi(argv[5]), reps=std::stoi(argv[6]);
     if (s<32 || s>96 || id<0 || id>12 || rate<1 || rate>32 || space<4 || space>128
@@ -271,6 +350,25 @@ int main(int argc, char** argv) {
     Bridge bridge(scenario(s,id),rate,space,seed);
     Vec path(mesh*s+1);
     Tree tree{mesh,path};
+    if (argc==8) {
+        const Credits table(argv[7]);
+        std::array<double,8> total{};
+        for (int i=0; i<reps; ++i) {
+            bridge.draw(mesh,path);
+            const double actual=tree.visit(0,s*mesh,bias(s),0).prefix;
+            const auto c=tree.compare(0,s*mesh,8,table);
+            if (!(actual+1e-8>=c[0] && c[0]+1e-8>=c[2] && c[2]+1e-8>=c[1] &&
+                  c[2]+1e-8>=c[3] && c[0]+1e-8>=c[4]))
+                throw std::logic_error("signed charge");
+            total[0]+=actual;
+            for (int k=0; k<7; ++k) total[k+1]+=c[k];
+        }
+        std::cout << s << ',' << id << ',' << rate << ',' << space << ',' << mesh
+                  << ',' << reps << std::fixed << std::setprecision(7);
+        for (double t:total) std::cout << ',' << t*L/s/reps;
+        std::cout << '\n';
+        return 0;
+    }
     std::array<double,5> sum{}, squares{};
     for (int i=0; i<reps; ++i) {
         bridge.draw(mesh,path);

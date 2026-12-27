@@ -88,3 +88,34 @@ The Gaussian derivative bounds $1,1,1,2,3$ follow by writing the Gaussian as a c
 | $[-2,1]$ | 3772624 | 3772665 |
 | $[-3,3]$ | 9785387 | 9785970 |
 | $[-6,6]$ | 9992053 | 10000000 |
+
+As a check on the normalization, reflection at zero makes $F(0)$ the difference of the negative-negative and negative-positive quadrant probabilities of the bridge at times 1 and 3. The correlation is $1/3$, so the difference is $\arcsin(1/3)/\pi$. The script checks the first enclosure against the power series for this value, allowing for truncation at $-6$.
+
+## Where the uniform bound loses credit
+
+[signed.csv](signed.csv) reuses paths from the contact pilot to compare the terms of the [signed calculation](../../../notes/cart-signed.md). The first six columns specify the run as in `pilot.csv`. All score columns are spatial means averaged across paths. The comparison starts with the actual eight-cut score. The remaining columns follow only the signed maximizers, with the same eight-level limit. They omit the cell straddling 0.67 and use the exact mesh bias at shorter forced tips.
+
+| Column | Payment |
+|---|---|
+| `eight` | Original eight-cut score, identical paths to the corresponding pilot row |
+| `signed` | Full gain cap $C=G$ in (1), retaining the actual winning noise |
+| `one_side` | Use only the signed maximum $m$ and squared noise $n$ there, paying $\min(G,n,G+(a+\lvert m\rvert)^2-b)$ |
+| `height` | Use the height of the competing peak as in $q_h$ |
+| `two_tests` | Use just the two tests in (4) |
+| `cap` | Integer table cap and the compensation $\min(0,G-C)$ below 6, ordinary signed charge above |
+| `small_uniform` | Replace capped $Q$ below 6 by its table credit, keeping the compensation |
+| `uniform` | Also replace each charge at lengths at least 6 by its uniform credit |
+
+The two replacements by expectations are diagnostics. There is no pathwise ordering for those columns. `uniform` still uses the realized split locations, while the deterministic lower sum minimizes over them.
+
+At length 33 in state 9 on the coarser mesh, the ordinary score was 3.1228 and `signed` gave 3.1159. The height and two-test versions retained 3.1156 and 3.1113. Using the signed maximum alone gave only 2.2008. The cap and compensation reduced the signed score to 2.9203. Replacing the small-node payments with their uniform credits reduced it to 1.4117. Replacing the large-node payments as well left 0.7316. These differences identify where more accurate integration is likely to matter. They include selection effects at this particular state and resolution and have no rigorous error allowances.
+
+Build `/tmp/gate` as above and generate `/tmp/cart-table` with `signed.py --trace`. Then reproduce the rows with
+
+```sh
+tail -n +2 signed.csv | cut -d, -f1-6 | tr ',' ' ' |
+  while read -r s id rate space mesh reps; do
+    /tmp/gate "$s" "$id" "$rate" "$space" "$mesh" "$reps" /tmp/cart-table
+  done > /tmp/signed.rows
+tail -n +2 signed.csv | diff - /tmp/signed.rows
+```

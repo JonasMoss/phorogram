@@ -174,4 +174,56 @@ theorem grid_comparison [Fintype X] (u v : ι → LatticeHom X ℝ)
 
 end Grid
 
+/-- Signed-tree credit when only the height of the negative competitor
+is kept. At ties the two strict tests below deliberately earn zero. -/
+def height (b g a m v n : ℝ) : ℝ :=
+  if v < m then min g n else if m < v then g - max 0 (b-(a+v)^2) else 0
+
+/-- The comparison on the negative branch needs no negative location. -/
+theorem height_switch {b g a m v n cost kids : ℝ}
+    (hv : m < v) (hk : min b ((a+v)^2) ≤ cost) (hs : kids ≤ b-g) :
+    kids + height b g a m v n ≤ cost := by
+  rw [height, ite_eq_right hv.not_gt, ite_eq_left hv]
+  apply le_trans _ hk
+  exact le_min (by linarith [le_max_left 0 (b-(a+v)^2)])
+    (by linarith [le_max_right 0 (b-(a+v)^2)])
+
+/-- Two disjoint events for a layer of the signed charge. -/
+theorem height_layer {b g a m v n x : ℝ} (hx : x ≤ g)
+    (h : (v < m ∧ x ≤ n) ∨ (m < v ∧ b-g+x ≤ (a+v)^2)) :
+    x ≤ height b g a m v n := by
+  unfold height
+  rcases h with ⟨h₁,h₂⟩ | ⟨h₁,h₂⟩
+  · rw [ite_eq_left h₁]
+    exact le_min hx h₂
+  · rw [ite_eq_right h₁.not_gt, ite_eq_left h₁]
+    have ht : max 0 (b-(a+v)^2) ≤ g-x := max_le (by linarith) (by linarith)
+    linarith
+
+/-- A single crossing level can earn all of the gain on a negative switch. -/
+theorem two_tests {b g a m v n : ℝ} (hg : 0 ≤ g)
+    (hm : m < v → b-g ≤ (a+v)^2) :
+    (if v < m then min g n else if m < v ∧ b < (a+v)^2 then g else 0) ≤
+      height b g a m v n := by
+  by_cases h : v < m
+  · simp [height,h]
+  rw [ite_eq_right h, height, ite_eq_right h]
+  by_cases h' : m < v
+  · rw [ite_eq_left h']
+    split
+    · next hv => linarith [max_le (le_refl (0:ℝ)) (sub_nonpos.mpr hv.2.le)]
+    · have : max 0 (b-(a+v)^2) ≤ g := max_le hg (by linarith [hm h'])
+      linarith
+  simp [h']
+
+/-- If the lower search wall is crossed either before or after the
+last signed contact, the corresponding product masses can be added. -/
+theorem crossing {l r u v a b c d : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (hc : 0 ≤ c) (hd : 0 ≤ d)
+    (ha' : a ≤ l-u) (hb' : b ≤ r) (hc' : c ≤ u) (hd' : d ≤ r-v) :
+    a*b+c*d ≤ l*r-u*v := by
+  have h₁ := mul_le_mul ha' hb' hb (ha.trans ha')
+  have h₂ := mul_le_mul hc' hd' hd (hc.trans hc')
+  linarith
+
 end OracleCount.Cart.Signed
