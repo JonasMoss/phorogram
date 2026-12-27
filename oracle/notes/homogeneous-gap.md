@@ -375,8 +375,9 @@ the reported results.
 each of the following regions, allowing an expected score deficit $o(L)$
 at each fixed tuning.
 
-* $\delta\le0.00025$ or $\delta\ge2.61$, at every price.
-* $\lambda\ge11.8$ at every floor, or $\lambda\ge11.25$ for $\delta\le1.5$.
+* $\delta\le0.0006$ or $\delta\ge2.61$, at every price.
+* $\lambda\ge9.75$ at every floor. For floors at least $1.5,2,2.5$ the
+  respective price thresholds drop to $9.65,9.50,9.27$.
 * In each column below, both parameters may be anywhere from their
   respective lower limits ($\delta>0$, $\lambda\ge0$) up to the listed bounds.
 
@@ -494,88 +495,87 @@ $2^{-1/3}<0.793701$ the checker gives (3).
 
 Suppose along a subsequence $E(B+N)/L\le0.83+o(1)$.
 Pass to a further subsequence with $Em/L\to\mu$ and $EB/L\to v$.
-By [noise response, §§1–2](noise-response.md), $\mu\ge\mu_0=0.3405$,
+By [the bin count bound](bin-response.md#5-a-bound-on-the-number-of-bins),
+$\mu\ge\mu_0=0.352$,
 and Jensen gives $v\ge1/(12\mu^2)$. From (3), for $u\ge1$,
 $$
  \limsup EF/L\le 0.83+1.329u-(2-2/u^3)/(12\mu^2)-\lambda\mu.
 $$
 This also bounds the expected optimum per length since the mean
 fitting gap is $o(L)$. With $u=1$ the upper bound is
-$2.159-\mu_0\lambda$. For $\lambda\ge5$ use $u=1.34$ instead.
+$2.159-\mu_0\lambda$. For $\lambda\ge5$ use $u=1.32$ instead.
 The right side decreases for $\mu\ge\mu_0$ since
-$(2-2/u^3)/(6\mu_0^3)<5$. It is then at most $1.771-\mu_0\lambda$.
+$(2-2/u^3)/(6\mu_0^3)<5$. It is then at most $1.824-\mu_0\lambda$.
 
-### One cut in every gap for high prices
+### A moving window for high prices
 
-For the low-price table we use moving windows in §9. For high prices
-take deterministic intervals (cores) of length $d\ge\delta$, separated
-by gaps of length $b$. Put $D=d+b$. In gap $i$, just after core $i$,
-cut at the minimiser of $W$. Start and end with a core and extend
-the final core by a bounded remainder. The end bins cost $O(1)$ in
-expected absolute centred score by the Brownian supremum bound.
-
-The time $U_i$ of the cut from the start of its gap has the arcsine
-law on $[0,b]$. Given that time, the drop to the minimum and the rise
-from it are independent standard Rayleigh variables multiplied by
-$\sqrt{U_i}$ and $\sqrt{b-U_i}$, as in §3. In a typical bin put
-$r=b-U_{i-1}$, $l=U_i$ and $h=d+r+l$. The noise increment is
-$\sqrt d Z_i+\sqrt r\,R-\sqrt l\,T$, with independent standard
-normal $Z_i$ and standard Rayleigh factors $R,T$ independent of the
-times. Put $P(h)=D^{-1}\sum_{j=0}^3(1-h/D)^j$. This is positive
-since $0<h<2D$, and $1/h-P(h)=(1-h/D)^4/h\ge0$. The limiting
-expected centred score per length is bounded below by
+Take $d\ge\delta$. After each cut skip distance $d$, then cut at the
+minimum of $W$ over the next $d$ units. In this construction
+the limiting expected centred score per length is
 $$
- \frac{E[(d+2(r+l)-\pi\sqrt{rl})P(h)]-\lambda}{D}
- +2\sqrt{2b/\pi}\left(1-\frac b{6D}\right)
- -\frac{D^2}{12}-\frac{b^2}{16}.
+ \frac{n+\tfrac52 d\sqrt{2d/\pi}-\lambda}{3d/2}
+ -\frac{7d^2}{32},\qquad
+ n=2-\frac1{2\sqrt2}-\frac{2\sqrt2}{\pi}
+                       \operatorname{arctanh}(1/\sqrt2).
  \tag{4}
 $$
-Indeed multiply the squared increment by $P(h)$ and expand, using
-$ER=\sqrt{\pi/2}$, $ER^2=2$. For the bias use symmetry of $h-D$
-and variance $b^2/4$. The checker expands $P$ using independent
-arcsine variables $r/b,l/b$, whose moments satisfy $M_0=1$,
-$M_{1/2}=2/\pi$ and $M_{z+1}=M_z(z+1/2)/(z+1)$.
 
-For $-2X$ take twice the Brownian area minus the sum of endpoint
-levels times the adjacent lengths. The area has mean zero. At cut $i$
-the adjacent lengths sum to $2D+U_{i+1}-U_{i-1}$ and the mean Brownian
-level is $-\sqrt{2b/\pi}$. The only covariance comes from $U_{i-1}$
-and the previous gap's total increment. It is
-$$
- \sqrt{\pi/2}\,E[(U-b/2)(\sqrt{b-U}-\sqrt U)]
- =-b\sqrt{2b/\pi}/3
-$$
-for $U$ arcsine on $[0,b]$. This gives the correction in (4).
-A bounded number of boundary terms in the level expansion have
-expected absolute size $O(\sqrt L)$, negligible per length.
+To see this, use the construction and end convention of §9 with
+$b=d$, no core, and $s_i=1$. The next window starts after the
+current one ends, so the same stopping-time proof applies. Write
+$U$ for the time of the minimum from the window start. The mean
+bin length is $3d/2$, with variance $d^2/8$ and symmetric fluctuations.
+This gives the bias in (4). The calculation of the cross term in §9
+uses only the arcsine moments and gives $(2d+b/2)\sqrt{2b/\pi}$ per
+step, here with $b=d$.
 
-At $(d,b,\lambda)=(1.5,2.6,11.25)$ the score exceeds $-2.05668$,
-above $1.771-\mu_0\lambda$. Now $1/D<\mu_0$, so the comparison
-persists at every higher price. The all-floor price bound uses the
-spacing correction in §8.
+In units of $\sqrt d$, the increment $Y_i$ from the previous cut to
+the start of the window is the preceding rise plus fresh noise on
+the padding. It has the law of $R\cos\theta+G\sin\theta$ in §9 after
+the first step, with mean $\sqrt{2/\pi}$ and second moment $3/2$.
+More precisely these are the conditional moments of $Y_{i+1}$ given
+the past at the start of step $i$. In a stopped sum use these moments
+by shifting one index, at bounded expected cost. For $u=U/d$,
+averaging the squared bin increment divided by length at state $Y_i$
+gives
+$$
+ \frac{Y_i^2}{\sqrt2}+2(1-1/\sqrt2)
+ -2\sqrt{\pi/2}\,Y_i E\left[\frac{\sqrt u}{1+u}\right].
+$$
+In particular the preceding rise partly cancels the drop to the
+next minimum. Substituting $u=\sin^2\theta$ gives the expectation
+$\sqrt2\,\operatorname{arctanh}(1/\sqrt2)/\pi$, hence the value $n$.
+
+Use $d=2.73$. The checker obtains $n>0.8529$ by summing
+$\sqrt2\,\operatorname{arctanh}(1/\sqrt2)=\sum_{j\ge0}2^{-j}/(2j+1)$
+through $j=17$ with a geometric upper tail. At $\lambda=9.75$ the
+score in (4) exceeds $1.824-\mu_0\lambda$, and $2/(3d)<\mu_0$, so
+the contradiction persists for all higher prices. The
+[within-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
+already covers $\delta\ge2.61$. Section 8 lowers the price threshold
+further for some floors.
 
 ### Narrow floors at every price
 
-For $\delta\le0.00025$ only prices through $11.25$ remain. Use
+For $\delta\le0.0006$ only prices through $9.75$ remain. Use
 [the window scan and gap argument](bin-response.md#3-small-floors-via-a-scan-at-two-lengths)
-with windows of length $D=2.4$, each containing $1,200$ blocks of
-48 cells of length $1/24000$. Scan the first $M=1,160$ blocks,
-leaving 40 for clearance. In each block take all 43 starts of a
-six-cell interval, of length $0.00025$. The winning absolute
-standardised increment in a window has mean square above $18.44$.
-The checker uses the same Bonferroni and survival sums as in the
-linked proof, with $43-j$ pairs at correlation $(6-j)_+/6$ for
-$j=1,\ldots,42$.
+with windows of length $D=2.568$, each containing 428 blocks of
+50 cells of length $0.00012$. Scan the first $M=408$ blocks, leaving
+20 for clearance. In each block take all 46 starts of a five-cell
+interval of length $0.0006$. The winning absolute standardised
+increment in a window has mean square above $16.74$. The checker uses
+the same Bonferroni and survival sums as in the linked proof, with
+$46-j$ pairs at correlation $(5-j)_+/5$ for $j=1,\ldots,45$.
 
 The winning block's squared standardised **whole-block** increment
 is bounded by the largest such square over the $M$ blocks, of mean
-at most $4\log(M\sqrt2)<32$ by the exponential moment at $1/4$.
+at most $4\log(M\sqrt2)<26$ by the exponential moment at $1/4$.
 By the same exchangeability and block sign flips, gap noise has mean
-at least $(1-32/(M-1))38/40>0.92$ per gap. The cross term has mean
+at least $(1-26/(M-1))18/20>0.84$ per gap. The cross term has mean
 zero by sign symmetry and the limiting bias per length is at most
 $D^2/8$ by the same cube calculation. Thus the limiting lower score
-$(18.44+0.92-2\lambda)/D-D^2/8$ beats the applicable upper bounds
-at $5$ and $11.25$ respectively. Since $2/D>\mu_0$ this covers
+$(16.74+0.84-2\lambda)/D-D^2/8$ beats the applicable upper bounds
+at $5$ and $9.75$ respectively. Since $2/D>\mu_0$ this covers
 both price intervals.
 
 ## 8. What a fixed floor costs in the area bound
@@ -782,25 +782,16 @@ $0.6266<\sqrt{\pi/8}<0.6267$ and $\varphi(0)>0.39894$. Bound exponentials
 below by repeated squaring from $1-y/2^{30}$ for $e^{-y}$, or by
 $1+y+y^2/2$ for $e^y$, $y\ge0$ in the ranges used.
 
-To finish the all-floor price bound in §7, take $u=1.34$, $h=0.8$.
-For $\delta$ in each row $[a,d]$ below and $\lambda=11.8$, the checker
-verifies that (4) exceeds
+For the additional price bounds in §7 take $u=1.32$ and $h=0.8$.
+At $(a,\lambda)=(1.5,9.65),(2,9.50),(2.5,9.27)$ the checker verifies
+that (4) at $d=2.73$ exceeds
 $$
- 1.771-\mu_0\lambda-u\mathcal D_{0.8}(a/u^2)
+ 1.824-\mu_0\lambda-u\mathcal D_{0.8}(a/u^2)
 $$
-even using only the lower sum for the saving. Since $\mathcal D_h$ is
-nondecreasing, (5) makes this an upper bound under the low-loss
-hypothesis.
-
-| $a$ | $d$ | $b$ |
-|---:|---:|---:|
-| 0 | 2.30 | 2.13 |
-| 2.30 | 2.50 | 2.01 |
-| 2.50 | 2.61 | 1.95 |
-
-In each row $1/(d+b)<\mu_0$ so the contradiction persists at all higher
-prices. The [within-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
-covers larger floors.
+even using only the lower sum for the saving. Since $\mathcal D_h$
+is nondecreasing, (5) makes this an upper bound under the low-loss
+hypothesis for $\delta\ge a$. The same slope and width comparisons
+as in §7 finish the proof.
 
 ## 9. Moving the search window with the cut
 

@@ -8,6 +8,8 @@ the constants. The probabilistic arguments have not been formalised in Lean.
 
 The [bound in §4](#4-keeping-the-variation-within-a-bin) lowers the
 large-width threshold to $2.61$ by retaining part of the discarded square.
+[Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
+needed for low risk at any fixed tuning.
 
 ## Theorem
 
@@ -440,3 +442,98 @@ $$
 $$
 The checker uses the unrounded upper bound on the log moment and
 verifies that the resulting bound divided by $d$ exceeds $0.83014$.
+
+## 5. A bound on the number of bins
+
+**Proposition (Computer-assisted).** In the experiment above, for any
+fixed floor and price and expected score deficit $o(L)$,
+$$
+ \liminf_{L\to\infty}\left(R_L+3.3\,Em/L\right)>1.9916 .
+ \tag{5}
+$$
+In particular a subsequence with $R_L\le0.83+o(1)$ must have
+$\liminf Em/L>0.352$. An independent AI agent refereed this argument.
+No human has read this.
+
+The idea is to keep the mean and the variation of a quadratic on each
+bin separate. The variation has a primitive vanishing at both ends.
+We can therefore integrate it by parts a second time and choose how
+much to charge against each of two derivatives of the noise filter.
+
+### The inequality before averaging
+
+Use a smooth periodic function $h$ and let $t,s>0$ and $c$ be constants.
+In a bin of length $l$ write $y=x-\mathrm{mid}_I$ and
+$K=l^2/8-y^2/2$. Its mean is $v=l^2/12$. Let $J$ be the primitive
+of $K-v$ vanishing at both ends. Then
+$$
+ l^{-1}\int_I(K-v)^2=l^4/720,\qquad
+ l^{-1}\int_I J^2=l^6/30240 .
+$$
+For any scalar $z$ chosen separately in each bin, bound the residual
+$\|x+h-g\|_I^2$ below by testing against $zy$. Since $g$ is constant,
+this gives $l(2z-z^2)v+2z\int_I K h'$. In the sum replace $zK$ by
+$zK-c$ by periodicity. For $0\le q\le1$ split this integral as
+$$
+ \int_I [zv-c+(1-q)z(K-v)]h' - qz\int_I J h'' .
+$$
+Young's inequality for twice this expression costs
+$t\|h'\|_I^2+s\|h''\|_I^2$ plus
+$$
+ l\left[\frac{(zv-c)^2}{t}
+ +z^2\left((1-q)^2\frac{l^4}{720t}
+             +q^2\frac{l^6}{30240s}\right)\right].
+$$
+Minimise in $q$ using $\min[(1-q)^2 A+q^2 B]=AB/(A+B)$.
+Maximising the remaining lower bound in $z$ by completing the square
+gives
+$$
+ \begin{aligned}
+ B+N &\ge 2\langle g-x,h\rangle-\|h\|^2-t\|h'\|^2-s\|h''\|^2
+                      +\sum_I l F(l),\\
+ F(l)&=\frac{v(1+c/t)^2}{1+v/t+l^4/(60tl^2+2520s)}-\frac{c^2}t.
+ \end{aligned}
+$$
+Here $B$ on the left denotes histogram bias as before.
+
+### A finite check on all lengths
+
+Take $t=1.35$, $s=1.1$, $c=0.66$. As in
+[the Fourier response proof](noise-response.md#1-resample-low-frequencies-without-moving-the-truth),
+use $h=AW'$ with the same multiplier on each real sine and cosine
+pair of frequency $\omega=2\pi j/L$, $j\ge1$. Take the multiplier
+$\alpha$ constant on each of 96 successive frequency intervals of width
+$1/64$ starting at zero, and zero outside. At midpoint $w$ use
+$$
+ \alpha=\frac{P((2.8w)^2)}{1+tw^2+sw^4},\qquad
+ P(y)=1-y/12+y^2/360-y^3/20160 ,
+$$
+rounding the quotient down to a multiple of $10^{-20}$.
+All weights lie in $[0,1]$. Set
+$$
+ A_0=\frac1\pi\int(1+t\omega^2+s\omega^4)\alpha^2\,d\omega,\qquad
+ T(l)=\frac2\pi\int\alpha P((\omega l)^2)\,d\omega
+$$
+over the positive frequencies. The three squared norms in expectation
+per length sum with their coefficients to $A_0+o(1)$. By the response
+inequality, twice the expected pairing is at least twice the expected
+trace up to $o(L)$. Each pair contributes to that doubled trace
+$4\alpha\sum_I(l/L)\operatorname{sinc}^2(\omega l/2)$. For $l\le7$
+replace the squared sinc by its lower polynomial $P((\omega l)^2)$,
+valid globally by the cosine Taylor bound. The Riemann sums converge
+uniformly for these lengths, since only four coefficients are involved.
+Discard the trace on longer bins. This proves (5) once
+$$
+ F(l)+3.3/l+1_{\{l\le7\}}T(l)-A_0>1.9916
+$$
+with uniform slack over $l>0$.
+
+The [checker](../sim/homogeneous/check-bin-response.py) integrates
+monomials exactly and uses $3.14159<\pi<3.14160$ termwise in the
+adverse direction. Multiply the difference by
+$l[(1+v/t)(60tl^2+2520s)+l^4]$. On $[0,7]$ all Bernstein coefficients
+of the resulting polynomial are positive on each of 70 equal panels.
+For the degree-five polynomial $p$ with the trace omitted, check
+$x^5p(1/x)$ on 10 equal panels of $[0,1/7]$. The cleared denominators
+are bounded on the respective compact intervals after the same change
+of variable and scaling. The strict inequalities thus have uniform slack.

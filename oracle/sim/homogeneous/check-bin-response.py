@@ -118,14 +118,8 @@ assert Q('.793701')**3 > Q(1, 2)
 assert 4*Q('.793701')*area/3 < Q('1.329')
 print('Twice mean chord deficit below 1.329')
 
-# Expected value of U^(j+e/2) times pi^e, U arcsine on [0,1].
-def moment(j, e):
-    value = Q(1+e)
-    for i in range(j):
-        value *= Q(2*i+e+1, 2*i+e+2)
-    return value
-
-
+# Lower count bound, bin-response §5. Clear the positive denominators
+# in the binwise inequality, then certify the resulting polynomials.
 pi_lo, pi_hi = Q('3.14159'), Q('3.14160')
 
 
@@ -133,48 +127,84 @@ def sqrt_up(x):
     return root(x)+Q(1, scale)
 
 
-def competitor(d, b, price):
-    D = d+b
-
-    # T(h) = sum_{k=0}^3 (b/D)^k (1-U-V)^k / D.
-    # Return E[T(h) U^(j+e/2) V^(f/2)] times pi^(e+f).
-    def mean(j=0, e=0, f=0):
-        return sum((b/D)**k * (-1)**i * comb(k, i) * comb(i, t)
-                   * moment(j+t, e) * moment(i-t, f) / D
-                   for k in range(4) for i in range(k+1) for t in range(i+1))
-
-    N = d*mean() + 4*b*mean(j=1)
-    N -= b*mean(e=1, f=1)/pi_lo
-    N += 2*D*root(2*b/pi_hi)*(1-b/(6*D))
-    return (N-price)/D - D**2/12 - b**2/16
+def certify(poly, lo, hi, panels):
+    n = len(poly)-1
+    for j in range(panels):
+        w = (hi-lo)/panels
+        x = lo+j*w
+        power = [w**i * sum(poly[k]*comb(k, i)*x**(k-i) for k in range(i, n+1))
+                 for i in range(n+1)]
+        assert all(sum(power[i]*Q(comb(k, i), comb(n, i)) for i in range(k+1)) > 0
+                   for k in range(n+1))
 
 
-mu = Q('.3405')  # noise-response.md, section 2
-u = Q('1.34')
+t, s, c, penalty = map(Q, ('1.35', '1.1', '.66', '3.3'))
+mu, r = Q('.352'), Q('.83')
+cost = Q(0)
+trace = [Q(0)]*7
+for i in range(96):
+    left, right = Q(i, 64), Q(i+1, 64)
+    x = (left+right)/2
+    alpha = down(P((Q('2.8')*x)**2)/(1+t*x**2+s*x**4))
+    assert 0 <= alpha <= 1
+    I = [(right**(j+1)-left**(j+1))/(j+1) for j in range(7)]
+    cost += alpha**2*(I[0]+t*I[2]+s*I[4])/pi_lo
+    for k, coeff in enumerate([1, -Q(1, 12), Q(1, 360), -Q(1, 20160)]):
+        trace[2*k] += 2*alpha*coeff*I[2*k]/(pi_hi if coeff > 0 else pi_lo)
+
+
+def count_poly(response):
+    A, B = 2520*s, 60*t
+    denom = [A, 0, B+A/(12*t), 0, 1+B/(12*t)]
+    out = [Q(0)]*(len(response)+5)
+    for j, q in enumerate(denom):
+        out[j] += penalty*q
+        out[j+1] -= (c*c/t+cost+r+penalty*mu)*q
+        for k, f in enumerate(response):
+            out[j+1+k] += f*q
+    out[3] += A*(1+c/t)**2/12
+    out[5] += B*(1+c/t)**2/12
+    return out
+
+
+certify(count_poly(trace), Q(0), Q(7), 70)
+certify(count_poly([0])[::-1], Q(0), Q(1, 7), 10)
+print('Bin density under risk .83 exceeds .352')
+
+# Homogeneous-gap §7. Large prices, a full window, always at a minimum.
+u = Q('1.32')
 beta = 2/u**3
-r = Q('.83')
 assert (2-beta)/(6*mu**3) < 5
-assert r+Q('1.329')*u-(2-beta)/(12*mu**2) < Q('1.771')
-d, b, price = map(Q, ('1.5', '2.6', '11.25'))
-assert 1/(d+b) < mu
-score = competitor(d, b, price)
-assert score > Q('-2.05668') > Q('1.771')-mu*price
+assert r+Q('1.329')*u-(2-beta)/(12*mu**2) < Q('1.824')
+series = sum(Q(1, (2*i+1)*2**i) for i in range(18))
+noise = 2-sqrt_up(Q(2))/4-2*(series+Q(2, 37*2**18))/pi_lo
+assert noise > Q('.8529')
+full_width = Q('2.73')
+assert 2/(3*full_width) < mu
 
-# Single scan length, 43 starts in 48 cells. Whole-block noise in gaps.
-D = Q('2.4')
-M = 1160
-assert (M+40)*48*Q(1, 24000) == D
-assert 6*Q(1, 24000) == Q('.00025')
+
+def price_score(price):
+    d = full_width
+    return (noise+5*root(2*d**3/pi_hi)/2-price)*2/(3*d)-7*d*d/32
+
+
+assert price_score(Q('9.75')) > Q('1.824')-mu*Q('9.75')
+
+# Narrow floors. Scan a single length with 46 starts in a 50-cell block.
+M = 408
+D = Q('2.568')
+assert (M+20)*50*Q('.00012') == D
+assert 5*Q('.00012') == Q('.0006')
 counts = Counter()
-for shift in range(1, 43):
-    counts[Q(max(0, 6-shift), 6)**2] += 43-shift
-H = scan_lower(counts, 43, M)
+for shift in range(1, 46):
+    counts[Q(max(0, 5-shift), 5)**2] += 46-shift
+H = scan_lower(counts, 46, M)
 print('New scan exceeds', int(H*10**6)/10**6)
-assert H > Q('18.44')
-assert (1+Q(8, 1000))**1000 > M*Q('1.415')
-assert (1-Q(32, M-1))*Q(38, 40) > Q('.92')
-for price, cap in [(5, Q('2.159')), (Q('11.25'), Q('1.771'))]:
-    assert (Q('18.44')+Q('.92')-2*price)/D-D**2/8 > cap-mu*price
+assert H > Q('16.74')
+assert (1+Q(65, 10000))**1000 > M*Q('1.415')
+assert (1-Q(26, M-1))*Q(18, 20) > Q('.84')
+for price, cap in [(5, Q('2.159')), (Q('9.75'), Q('1.824'))]:
+    assert (Q('16.74')+Q('.84')-2*price)/D-D**2/8 > cap-mu*price
 
 # Large floors, bin-response.md §4. Units of length 1, slope t.
 from functools import lru_cache
@@ -342,14 +372,9 @@ for width, threshold in [('.74', '.005'), ('1.58', '.052'), ('1.9', '.089'),
     print('Spacing at', width, 'saves above', (gain*10**6//1)/10**6)
     assert gain > Q(threshold)
 
-u = Q('1.34')
-price = Q('11.8')
-for start, end, b in [('0', '2.3', '2.13'), ('2.3', '2.5', '2.01'),
-                      ('2.5', '2.61', '1.95')]:
-    start, d, b = map(Q, (start, end, b))
-    assert 1/(d+b) < mu
-    saving = u*spacing(start/u**2)
-    assert competitor(d, b, price) > Q('1.771')-mu*price-saving
+for floor, price in [('1.5', '9.65'), ('2', '9.50'), ('2.5', '9.27')]:
+    saving = u*spacing(Q(floor)/u**2)
+    assert price_score(Q(price)) > Q('1.824')-mu*Q(price)-saving
 
 # Moving windows, homogeneous-gap §9. All retained weights are rounded
 # down. Locations are conditional means, accurate to 1 / unit.
