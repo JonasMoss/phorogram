@@ -1,6 +1,6 @@
 # CART and Kakutani histograms — research status
 
-**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open. A separate [ancestor test](cart-ancestry.md) passed on a fixed mesh. Under the fixed-root estimates, [free placement](#how-much-can-unrestricted-placement-save) has vanishing advantage over the best deterministic length at large scales.
+**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open. A separate [ancestor test](cart-ancestry.md#tests-of-the-bridge-bounds) gives a 99.9% lower confidence bound of 3.06258 in the continuous model under its sampling assumptions. Under the fixed-root estimates, [free placement](#how-much-can-unrestricted-placement-save) has vanishing advantage over the best deterministic length at large scales.
 
 ## Long-root handoff
 
@@ -268,7 +268,7 @@ All four single-root means exceed 3. All four freely placed mesh tilings average
 
 **Paper.** [The ancestor test](cart-ancestry.md) gives a lower bound for every sufficiently long root up to an end correction. It uses a window of 256 blocks and allows every compatible endpoint. Lower tiles must come from a common CART tree within each larger group. The test needs no profile estimate. Two AI agents reviewed parts of the argument and code. No human has read it.
 
-**Simulation.** [On a fixed mesh](cart-ancestry.md#test-on-fresh-paths) of 1,024 cells per block the test gives a 99.9% lower limit of 3.00947 for the long-root lower limit, assuming accurate independent samples. The [grouped score converges](cart-ancestry.md#convergence-of-the-grouped-experiment) as the mesh is refined, on paper. The missing step is a quantitative error bound or a direct lower estimate of the continuous expectation.
+**Simulation.** [On a fixed mesh](cart-ancestry.md#test-on-fresh-paths) of 1,024 cells per block the test gives a 99.9% lower limit of 3.00947 for the long-root lower limit, assuming accurate independent samples. The [grouped score converges](cart-ancestry.md#convergence-of-the-grouped-experiment) as the mesh is refined, on paper. The [bridge experiment](cart-ancestry.md#tests-of-the-bridge-bounds) bounds the decrease in the expected grouped score by 0.004424 at 95% confidence, allowing for both runs and both questions. It also tests the continuous score directly. A deterministic lower bound on the [transformed mean](cart-ancestry.md#a-one-sided-comparison-with-continuous-cuts) remains open.
 
 ## What to verify next
 

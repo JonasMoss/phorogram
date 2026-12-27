@@ -543,3 +543,13 @@ other queries. It also checks the radius restriction against the full
 candidate list for a subset of large nodes and enables the mesh winner
 check. All seven diagnostic paths passed. These checks do not verify the
 random variates or bound rounding errors across all searches.
+
+**Saved scores.** [bridge.csv](bridge.csv) has one row per seed, ordered
+by seed. The mesh column is common to both runs. An empty original or
+stable field means that seed was outside that run. A numeric zero is a
+score and is included in the product. [check_ancestry.py](check_ancestry.py)
+checks membership and agreement on the common nonfailed paths. It
+evaluates the products on the saved decimal values as exact rational
+numbers. It also checks the inverted thresholds by raising the rounded
+bounds to the sample size with integer arithmetic. The supplementary
+simultaneous bounds use a union bound over both targets in both runs.

@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**A comparison with continuous cuts.** The [bridge bound](#a-one-sided-comparison-with-continuous-cuts) reduces the 0.00947 question to one expectation on paired paths and gives a direct lower estimate for the continuous model. The [mesh test](#test-on-fresh-paths) gives a statistical lower limit above the equal-bin benchmark of 3 at 1,024 cells per block. The deterministic sign remains open. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [bridge comparison](#a-one-sided-comparison-with-continuous-cuts) isolates the expectation still needed. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -282,6 +282,39 @@ $$
  G\le LX+2.5(L-1)^2+3(1-L).
 $$
 Since $E_Q L=1$ and $E_Q(L-1)^2=e^{\sigma^2}-1\le\sigma^2/(1-\sigma^2)$, the expectation of the last two terms plus the missed excursion allowance is below $0.0075$. This proves (C).
+
+## Tests of the bridge bounds
+
+**Simulation.** For independent ideal draws, (C) gives two tests by the same product argument as on the fixed mesh. Write $U=9.6+F$ for the paired test and $U=0.9+G$ for the direct test. Both variables are nonnegative on $0\le X,M\le8$. For an upper null threshold $q$ on the target, take $b=9.60030$ or $0.9075$, respectively. The null implies $E_Q U\le b+q$. For $n$ draws and product threshold $c$,
+$$
+ \Pr\left(\prod_i U_i\ge c(b+q)^n\right)\le1/c
+ \qquad(b+q>0).
+$$
+Inverting gives the one-sided lower limit $((\prod_i U_i)/c)^{1/n}-b$ at confidence $1-1/c$. This uses no Gaussian approximation to the sample mean. The [protocol](../sim/cart/README.md#coupling-to-continuous-cuts) sets $q=-0.00947,c=20$ for the pair and $q=3.00001,c=1000$ for the direct comparison.
+
+The first experiment was fixed in `3397f5fd`. Seven of the 960 paths returned zero on a numerical guard. A remaining duration such as $h-t$ can round to zero when the sampled minimum is extremely close to a cell edge. The direct statistic then vanishes, since $0.9+G(0)=0$. The paired test also failed to reach its threshold. All seven zeros are retained.
+
+In `a04c8608`, before reaching seed 24501, we fixed a second sample of 960 paths using the same tests. It excludes the paths examined during diagnosis. When subtraction would give a nonpositive duration, the stable run uses $h/(1+u)$ in place of $h-t$, and $d^2(r-c)^2/(Z^2+d(r-c)^2)$ in place of $d-T$ for a leg. Both expressions are identical in real arithmetic to the formulas above. The samples share 560 seeds. The results are separate, with no pooling. The [recorded scores](../sim/cart/bridge.csv) include a different column for each calculation.
+
+| Run | Zeros | Mean mesh $M$ | Mean $X$ | Mean $D$ | Mean $F$ | Mean $G$ |
+|---|---:|---:|---:|---:|---:|---:|
+| Original | 7 | 3.067204 | 3.083485 | 0.016280 | 0.005625 | 3.074793 |
+| Stable | 0 | 3.065225 | 3.104920 | 0.039695 | 0.033321 | 3.102829 |
+
+The paired standard error of $D$ in the stable run was 0.000561. This difference involves a lower estimate under a shifted law. The comparison with Brownian continuous cuts uses (C).
+
+| Run | Paired product | Direct product | 95% lower limit on $E_P(Y-Y_{1024})$ | 99.9% lower limit on $E_PY$ |
+|---|---:|---:|---:|---:|
+| Original | 2.1745 | 0 | −0.031613 | No information |
+| Stable | 69.5948 | $8.4074\cdot10^9$ | +0.002995 | 3.065451 |
+
+**Allowing for both runs and both questions.** As a supplementary check, use product thresholds 42 and 2000. By a union bound $2/42+2/2000<0.05$. Overlap between runs is allowed. The second sample was chosen using only earlier paths outside its seed range. Conditional on that information its tests have the same error guarantees. The [exact arithmetic check](../sim/cart/check_ancestry.py) on the saved decimals gives, simultaneously at 95% confidence,
+$$
+ \boxed{E_P(Y_{1024}-Y)\le 0.004424 < 0.00947,\qquad E_PY\ge 3.062584.}
+$$
+For the direct question alone the two-run error bound is $2/2000=0.001$. By (A), with its subtraction below $10^{-68}$, this gives a **99.9% lower confidence bound of 3.06258 per block for the continuous long-root limit inferior**, including perfect hindsight pruning. This is over 2% above the equal-bin cost. The result uses no extrapolation in mesh size or starting octave.
+
+**Scope.** These are statistical statements assuming independent ideal draws, the paper arguments and accurate numerical evaluation. Returning zero on a failed computation can only decrease either test product, since $F$ and $G$ are nondecreasing in $X$ on the score range. The generator is pseudorandom and the floating-point comparisons are not certified. No human has read this. The comparison bounds a possible **decrease in the expected grouped score**. It gives no bound on the absolute error, on every realized tree, or on the absolute difference of the two long-root risks. A deterministic proof of the requested comparison still needs, for example, a nonsampling lower bound on $E_Q F$ above $-0.00917$. A bound on $E_Q G$ above 3.00751 would settle the long-root sign directly.
 
 ## Lean scope
 
