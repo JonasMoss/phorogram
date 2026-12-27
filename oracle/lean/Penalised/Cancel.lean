@@ -58,11 +58,11 @@ theorem integral_mixed (F : ℕ → Path → ℝ) (hF : ∀ i, Integrable (F i) 
     integral_sub (hF _) (hF _), integral_sub (hs _) (hs _),
     integral_shift 1 (hF _), integral_shift 1 (hF _)]
 
-theorem second_bound (θ : ℝ) {p q : ℝ} (hp : 0 ≤ p) (hq : |q| ≤ 1/4) (n : ℕ)
+theorem second_bound (θ : ℝ) (p : ℝ) {q : ℝ} (hq : |q| ≤ 1/4) (n : ℕ)
     {B : ℕ → Path → ℝ} (hi : Integrable (B n) wiener)
     (hB : ∀ᵐ W ∂wiener, 0 ≤ B n W ∧ (¬ Good θ p n W → fourCap θ p n W ≤ B n W)) :
     ‖second (fun i => ∫ W, D θ p q i W ∂wiener) n‖ ≤ ∫ W, B n W ∂wiener := by
-  rw [← integral_mixed (D θ p q) (D_int θ hp hq)]
+  rw [← integral_mixed (D θ p q) (D_int θ p hq)]
   apply norm_integral_le_of_norm_le hi
   filter_upwards [hB] with W hW
   by_cases h : Good θ p n W

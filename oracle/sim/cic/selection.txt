@@ -1,0 +1,7 @@
+batches 32 paths_per_batch 16384 half_length 12.000000 step 0.062500
+quantity mean batch_se
+C 1.255493 0.000835
+threshold 1.673990 0.001113
+probability_free 0.249319 0.000377
+scaled_regret 0.187919 0.000226
+scaled_excess_always_free 0.418498 0.000278
