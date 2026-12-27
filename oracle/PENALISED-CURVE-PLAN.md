@@ -7,15 +7,18 @@ and the [global selection argument](reviews/curve-selection-ref.md).
 Neither reported a blocking error within its scope. Both rely on inputs
 from the earlier reductions. They do not constitute external peer review.
 
-## What to prove next
+## Status of the optimal penalty
 
-| Target | Current status | Main difficulty |
+The [scan proofs](PENALISED-SCAN-LEAN.md), [tile comparison](PENALISED-EVENT-LEAN.md)
+and [endpoint limits](PENALISED-ENDPOINT-LEAN.md) now support the
+[expected short-loss theorem](PENALISED-MARKED-LEAN.md). For the optimal
+price the main outstanding steps are as follows.
+
+| Target | What Lean proves | Next estimate |
 |---|---|---|
-| Counting near ties and bounding selected marks | [Finite Lean checks](lean/Penalised/FastCurveAudit.lean) and [block comparisons](lean/Penalised/FastMarkAudit.lean) | Instantiate them with measurable events and uniform errors |
-| Empirical bridge approximation | [Simultaneous interval KMT](lean/Penalised/FastKmtInterval.lean) | Conditional rescaling and motion exchange |
-| Compact two-endpoint scan | Paper proof using Kabluchko, Proposition 1 | Exact two-parameter, locally stationary extreme-value asymptotic |
-| Law around a Brownian minimum | Pieces available upstream | Joint density in minimum and time, conditional paths on both sides |
-| Price minimising expected risk | [Conditional argmin theorem](notes/critical-optimum.md) | Check rare-event proof and control increments of long-bin risk |
+| Competitive price ratios | Lower bounds under [packaged hypotheses](PENALISED-SELECTION-LEAN.md) | Rule out every limiting ratio other than one under the piecewise assumptions |
+| Risk at the reference price | Long-bin lower bound and short-bin asymptotic | Matching upper bound for the long contribution |
+| Price minimising expected risk | [Conditional price theorem](lean/Penalised/FastLocatePrice.lean) | Control increments of long-bin risk at order $1/L$ |
 
 ## Rare-event transfer
 
@@ -41,8 +44,8 @@ The Lean target `lake build Penalised` includes these results.
   from relative bounds after phase averaging and the unique minimiser
   of the scalar profile, including the $11/3$ price coefficient.
 
-The Brownian shifts, conditional scans, empirical geometry and
-phase retention still need Lean instantiations. The [chain audit](reviews/price-chain.md) lists the remaining
+The [global loss proof](lean/Penalised/FastMarkedRisk.lean) now includes
+exceptional samples and flats. The [chain audit](reviews/price-chain.md) lists the remaining
 dependencies of the [argmin theorem](notes/critical-optimum.md).
 
 ## Long-bin increment

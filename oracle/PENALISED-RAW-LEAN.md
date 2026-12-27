@@ -77,8 +77,10 @@ above $2\log L$.
 
 [The endpoint theorems](PENALISED-ENDPOINT-LEAN.md) now prove
 $hN_n(u)\to\int_J u/r$ and evaluate $P_n(v)$ on a single closed
-slope. The conversion to actual divergence, junctions, flats,
-long-bin response and price localisation remain separate steps.
+slope. The [loss and
+localisation theorems](PENALISED-MARKED-LEAN.md) transfer these results
+to expected short-bin divergence, including tails and flats, and
+prove a strict risk gap for bounded-above offsets near ratio one.
 
 Run `lake build Penalised` followed by
 `lake env lean oracle/lean/PenalisedRawAudit.lean` from the project root.

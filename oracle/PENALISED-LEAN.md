@@ -3,7 +3,8 @@
 The [Lean library](lean/Penalised.lean) proves a two-sided mean risk rate on every
 nonconstant $H^1[0,1]$ density, an upper bound including the uniform density,
 and an independent DKW–Massart inequality for empirical bins. The
-[sharp global MISE theorem](PENALISED-EDGE-LEAN.md) identifies the exact limiting constant. Other divergence powers and faster shrinking widths remain separate projects.
+[sharp global MISE theorem](PENALISED-EDGE-LEAN.md) identifies the exact limiting constant. For faster shrinking widths and density-power loss see
+[expected short-bin risk and price localisation](PENALISED-MARKED-LEAN.md).
 See [Brownian limits and critical prices](PENALISED-LOCAL-LEAN.md) for the local results.
 See [empirical transfer](PENALISED-TRANSFER-LEAN.md) for the conditional sharp constant.
 See [gluing and fixed-patch risk](PENALISED-GLUE-LEAN.md) for the original global estimator.

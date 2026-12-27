@@ -115,9 +115,10 @@ random location with an integrable signed weight.
 
 [RawLaw.uniform](PENALISED-RAW-LEAN.md) sums over the fitted partition
 and controls discarded tiles and boundary strips. [The endpoint limit](PENALISED-ENDPOINT-LEAN.md)
-evaluates the interface and short counts on each slope. Conversion
-to divergence, including tails and flats, remains open. The long-bin risk response and price localisation in the [optimal price problem](notes/critical-optimum.md)
-remain separate.
+evaluates the interface and short counts on each slope. The [loss and
+localisation theorems](PENALISED-MARKED-LEAN.md) transfer these results
+to expected short-bin divergence, including tails and flats, and
+prove a strict risk gap for bounded-above offsets near ratio one.
 
 Run `lake build Penalised` followed by
 `lake env lean oracle/lean/PenalisedEventAudit.lean` from the project root.

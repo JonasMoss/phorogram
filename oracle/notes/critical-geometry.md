@@ -15,7 +15,8 @@ On slopes put $a=|f'|/\sqrt f$ and $r=(6/a^2)^{1/3}$.
 [Lean status](../PENALISED-SHAPE-LEAN.md) covers the simultaneous noise
 bounds, the count and noise estimates for arbitrary subcollections of
 tiles, and the length, isolation and fixed-tolerance spacing conclusions
-in Section 3. The expected-loss transfer remains partial.
+in Section 3. The [expected short-loss transfer](../PENALISED-MARKED-LEAN.md)
+also covers the finite union of pieces.
 
 ## 1. Simultaneous bounds and exceptional cost
 
@@ -222,8 +223,9 @@ also proves the comparison of expected weighted counts on a slope
 piece, including the translated grid and the cost of exceptional
 tiles. It brackets the weights before summing. [EndpointLimit.uniform and EndpointShort.mean](../PENALISED-ENDPOINT-LEAN.md)
 evaluate the interface and short counts for one closed slope, including
-the larger-offset range $x=o(L)$ with $x\to\infty$. Combining slope
-pieces and passing to expected loss remain paper arguments.
+the larger-offset range $x=o(L)$ with $x\to\infty$. [MarkedRisk.mean](../lean/Penalised/FastMarkedRisk.lean)
+combines the pieces for density-power loss, using half-open assignments
+at junctions, including flats and controlling exceptional samples.
 
 **Claim.**
 For bounded nonnegative $v$ continuous on each closed slope piece

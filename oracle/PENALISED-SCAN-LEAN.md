@@ -4,8 +4,9 @@ Run `lake build Penalised` followed by
 `lake env lean oracle/lean/PenalisedScanAudit.lean` at the repository root.
 The [audit](lean/PenalisedScanAudit.lean) lists the declarations. A clean
 axiom report checks the proofs **under their stated hypotheses**. The
-[optimal price](notes/critical-optimum.md) for actual samples still requires
-the following applications.
+[expected short loss and localisation results](PENALISED-MARKED-LEAN.md)
+use these probability estimates. The [optimal price](notes/critical-optimum.md)
+for actual samples remains open.
 
 The [empirical geometry results](PENALISED-SHAPE-LEAN.md) give local
 length bounds and short-bin isolation for the actual near maximiser.

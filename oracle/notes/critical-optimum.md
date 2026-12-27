@@ -24,11 +24,13 @@ Here optimality means within $o(1/L)$ of the infimum of **scaled**
 expected loss over deterministic prices. The conjecture concerns
 price differences. It does not give the absolute risk to that precision.
 
-**Lean checkpoint.** [The endpoint theorems](../PENALISED-ENDPOINT-LEAN.md)
-verify the expected weighted short count on each closed slope under
-the empirical one-unit selection rule, including the $11/3$ window.
-The conversion of this count to expected short loss, the long-bin
-risk difference and coarse localisation are still required.
+**Lean checkpoint.** The [expected short-loss and localisation theorems](../PENALISED-MARKED-LEAN.md)
+prove the short formula in 2 below. When $\lambda/L\to1$ the long loss alone
+has lower limit at least $C$. Attaining that floor forces
+$\lambda-B_L\to+\infty$, with a uniform strict gap below any fixed
+offset ceiling. The remaining estimates are the reference long-risk
+upper bound, exclusion of competitive prices outside the ratio-one
+regime and the long-risk response in 2.
 
 ## How the constants arise
 
@@ -94,13 +96,11 @@ unbounded offsets.
 
 For 1 use [localisation by comparison of weights](price-localisation.md).
 This avoids using the global fixed-offset curve and the divergent
-bracket. The local Gaussian scan results are still required.
+bracket. The [local Gaussian scans](../PENALISED-SCAN-LEAN.md) enter the weight comparison.
 
-For 2 the [rare contribution](critical-geometry.md) gives the short
-formula for $s$ bounded above. For $s\to+\infty$ the upper mark
-bound of [the surcharge argument](response-pressure.md) at zero
-surcharge gives $o(1/L)$ after conversion to loss by the same
-good-bin expansion and exceptional loss estimate.
+For 2 the [expected short-loss theorem](../lean/Penalised/FastMarkedRisk.lean)
+works throughout the stated range. In particular the short expectation
+is $o(1/L)$ for $s\to+\infty$ with $s=o(L)$.
 
 For the long formula use [the pressure comparison](response-window.md#secants-in-the-tilt).
 The [fine-noise proof draft](response-tubes.md) gives
@@ -141,13 +141,14 @@ decay at $2\log L$ and hence the predicted logarithmic coefficient.
 The [local rare-mark calculation](critical-rare.md) derives the predicted tail before selection. The
 [exterior comparison](rare-exterior.md) and
 [aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
-give the short estimate for offsets bounded above, including exceptional bins and expectation
-tails. The [Lean profile calculation](../lean/Penalised/FastRareRate.lean)
+lead to the [Lean short-loss formula](../PENALISED-MARKED-LEAN.md)
+including the exceptional bins and expectation tails. The [Lean profile calculation](../lean/Penalised/FastRareRate.lean)
 proves strict minimality at $s_*$ for $G$. Its theorem
 `priceRisk_min` also gives the exact minimiser $P+s_*$ for
 $b(\lambda-L)/L+A\exp(-(\lambda-B_L)/2)$ for every $L,A,b>0$.
-The histogram conclusion
-still requires the stochastic inputs, in particular 1 and 2.
+The [conditional price theorem](../lean/Penalised/FastLocatePrice.lean)
+uses the long-bin estimates at ratio one and compares against a fit at
+$P+s_*$. The global histogram conclusion remains open.
 
 For 2 the profile itself has the stated increments by the mean value
 theorem. Its error may be larger than $1/L$. For example, in the

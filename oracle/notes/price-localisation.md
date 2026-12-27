@@ -14,6 +14,11 @@ subsequences.
 **Claim.** $R_n(P)\to C$. If $R_n(\lambda)\le R_n(P)+o(1)$
 then $\lambda/L\to1$ and $\lambda-B\to+\infty$.
 
+**Lean checkpoint.** [LocateFloor.attainment](../lean/Penalised/FastLocateFloor.lean)
+now proves the last implication given $\lambda/L\to1$ and
+$\limsup R_n(\lambda)\le C$. The reference upper bound and the
+ratio conclusion remain open under the piecewise assumptions alone.
+
 At $P$ the [long estimate](critical-long.md) gives $C+o(1)$
 and [the rare contribution](critical-geometry.md) is $O(1/L)$.
 For the ratio, pass to a subsequential limit $q\in[0,\infty]$.
@@ -118,8 +123,13 @@ which tends to zero. The inequality is impossible eventually,
 since $|W(\lambda)+2/d-T_\alpha|\le\rho^2$. Thus
 $\lambda-B>-2\log\rho-1\to\infty$.
 
-[Lean](../lean/Penalised/FastPriceLocalisation.lean) proves the
-empirical comparison, its expectation version and the final
-diagonal argument under the weight hypotheses. This route needs
-neither the fixed-offset selection law nor the divergent-offset
-bracket. It retains the local scan and Brownian minimum inputs.
+The [Lean argument](../PENALISED-MARKED-LEAN.md) uses a qualitative
+long-weight limit. Write $W=S_\alpha+(W-S_\alpha)$ for every comparison
+fit. The second term converges to $T_\alpha$ along every price sequence
+with ratio one. [LossProbe.localise](../lean/Penalised/FastLossProbe.lean)
+chooses $\rho$ slowly enough to absorb its error as well as the
+original weight error. [LocateMenu](../lean/Penalised/FastLocateMenu.lean)
+supplies observable comparison fits. [LocatePower.iff_offset](../lean/Penalised/FastLocatePower.lean)
+then gives the equivalence for every fixed evaluation power.
+[LocateGap.uniform](../lean/Penalised/FastLocateGap.lean) rules out all
+bounded-above offsets by a uniform positive risk gap near ratio one.
