@@ -95,12 +95,17 @@ def inner(i, shift):
 
 
 @lru_cache(None)
-def pair(i):
+def displacement(i, step):
     a, b = Q(i,mesh), Q(i+1,mesh)
-    area = (root(PI*a/8) if b<h else root(PI_UP*b/8)+1)
-    loss = (b-h)*Q(area,S)+b*max((a-h)**2,(b-h)**2)/24+b*h*h/12
+    area = (root(PI*a/8) if b<step else root(PI_UP*b/8)+1)
+    loss = (b-step)*Q(area,S)+b*max((a-step)**2,(b-step)**2)/24+b*step*step/12
+    return step*Q(root(a/(2*PI_UP)),S)*Q(expneg(loss),S)/(2*mesh)
+
+
+@lru_cache(None)
+def pair(i):
     contacts = sum(inner(i,(2*n+1)*int(h*mesh)) for n in range(3))
-    return h*Q(root(a/(2*PI_UP)),S)*Q(expneg(loss),S)*contacts/(2*mesh)
+    return displacement(i, h)*contacts
 
 
 def spacing(d):
@@ -114,7 +119,7 @@ def edge(i):
     return Q(root(1/(2*PI_UP*b)),S)*Q(expneg(loss),S)*inner(i,0)/mesh
 
 
-def excursion(d):
+def excursion(d, cap=None):
     area = Q(0)
     for i in range(int(2*d*mesh)+1, 5*mesh):
         a, b = Q(i,mesh), Q(i+1,mesh)
@@ -122,6 +127,15 @@ def excursion(d):
         w = b/2-d
         q = (b-u)*Q(root(w/2)+1,S) + 4*Q(root((1-u/b)/PI)+1,S)
         mills = q*(q*q+5)/(q**4+6*q*q+3)
+        if cap is not None:
+            # Truncate the standardised integral at a lower bound on its limit.
+            assert cap > 0
+            t = cap*S/(root(w/2)+1)
+            x = q*t+t*t/2
+            den = 1
+            for j in range(12,0,-1):
+                den = 1+x*den/j
+            mills = Q(max(0, (mills-1/(den*(q+t)))*S//1),S)
         area += edge(i)*Q(root(u/2),S)*mills
     return area
 

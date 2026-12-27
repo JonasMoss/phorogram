@@ -96,17 +96,19 @@ Brownian motion with slope 1.
   gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
   at every width for $\lambda\ge1.58$, and in parts of the interior.
   At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
-  gives $K_*>0.5633$, over $1.31$ times the constant for an oracle that
+  gives $K_*>0.5752$, over $1.339$ times the constant for an oracle that
   places cuts by true loss. At price two the risk exceeds $0.87$.
   This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
   for $I/J^{1/3}\ge0.95$ when the price is at least two, including
   the example $f(x)=1/2+x$.
   At zero price the strict comparison with $r_*$ remains open for
-  $1.12<\delta<2.543$. The [signed bridge and score derivative](../notes/homogeneous-gap.md#zero-price-and-the-score-derivative)
-  give risk above $0.826$ through $1.12$ and exclude a minimum
-  at or below $r_*$ through $1.125$ at zero price. The
+  $1.16<\delta<2.543$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
+  gives risk above $0.826$ through $1.16$ at zero price and excludes
+  floors through $1.14$ at prices up to $0.012$. At every price
+  the [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin)
+  gives risk above $0.636$ from $1.9$ and the
   [wide-bin proof](../notes/bin-response.md#a-second-square-in-the-odd-projection)
-  gives $0.8255>r_*$ from $2.543$ at every price.
+  gives $0.8255>r_*$ from $2.543$.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   shows where choosing the bins by their fit increases the expected noise.
 * **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)

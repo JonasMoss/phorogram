@@ -14,7 +14,7 @@ No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.5633$. In particular even hindsight tuning costs over $1.31$
+$K_*>0.5752$. In particular even hindsight tuning costs over $1.339$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
@@ -24,9 +24,10 @@ $$
 $$
 The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
-At zero price the [score derivative](#zero-price-and-the-score-derivative)
-leaves $1.12<\delta<2.543$ for a pointwise failure. A minimum at
-or below $r_*$ must have $1.125<\delta<2.543$.
+At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
+leaves $1.16<\delta<2.543$ for a pointwise failure. The
+[jump bound](bin-response.md#7-a-lag-shorter-than-every-bin) gives
+$R>0.636$ from $\delta=1.9$ at every price.
 An independent AI agent checked the bounds. No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
@@ -416,9 +417,9 @@ at each fixed tuning.
   anywhere from their lower limits ($\delta>0$, $\lambda\ge0$)
   up to the listed bounds.
 
-| Largest floor | 1.08 | 1.05 | 1.02 | 0.95 | 0.90 | 0.85 | 0.80 | 0.75 |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|
-| Largest price | 0.01 | 0.14 | 0.30 | 0.32 | 0.58 | 0.79 | 0.96 | 1.12 |
+| Largest floor | 1.14 | 1.12 | 1.09 | 1.05 | 1.02 | 0.95 | 0.90 | 0.85 | 0.80 | 0.75 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Largest price | 0.005 | 0.045 | 0.08 | 0.14 | 0.30 | 0.32 | 0.58 | 0.79 | 0.96 | 1.12 |
 
 | Largest floor | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
 |:--|--:|--:|--:|--:|--:|--:|--:|
@@ -430,15 +431,17 @@ at each fixed tuning.
 
 The [bridge comparison in §10](#10-choosing-the-tilt-after-seeing-the-window-increment)
 and [choice of sign on the bridge](#choosing-the-sign-after-observing-the-bridge)
-give the first two tables. The [window scan](#narrow-floors-at-every-price)
+give the first two tables through floor $1.05$. The first three
+columns use the [isotonic comparison](#isotonic-comparison-at-low-prices).
+The [window scan](#narrow-floors-at-every-price)
 gives the third. The bridge also gives [positive excess noise at the selected
 count](knot-tilt.md#positive-excess-at-the-penalised-count) on a separate
 set of parameters.
 
 For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
 gives $R>0.8255$ from $\delta=2.543$ at every price. At price zero the
-[signed bridge and score derivative](#zero-price-and-the-score-derivative)
-give $R>0.826$ through $\delta=1.12$.
+[isotonic comparison and score derivative](#isotonic-comparison-at-low-prices)
+give $R>0.826$ through $\delta=1.16$.
 The argument bounds the loss directly. A separate
 [noise comparison](knot-tilt.md#many-movable-knots-near-the-largest-count)
 handles counts near the largest feasible one, leaving the sign of
@@ -1095,6 +1098,232 @@ $D(a)+2aU(b)>0.0412$ between $1.09$ and $1.30$. This improves
 to $0.0422$ from $1.11$ and $0.0433$ from $1.13$. An independent
 AI agent checked the bounds. No human has read this.
 
+### Paying for height above the convex minorant
+
+**Lemma (Paper).** In the notation of §8 set $e=H-S$ and write
+$\Pi$ for projection onto the constants on each selected bin.
+Suppose the bin lengths are at least $d>0$.
+Define
+$$
+ V_L=\|S'-\Pi S'\|_2^2,\qquad
+ A_L=\int K\,d\nu,\qquad
+ E_L=\sum_{[l,r]\in\pi}(r-l)(e(l)+e(r)).
+$$
+For any cutoff $k>0$ and cap $0\le h\le k$, suppose $B_k$ satisfies
+$$
+ \limsup_{L\to\infty}\frac2L E\sum_{t\in\partial\pi}
+         e(t)(e(t)-k)_+\le B_k ,
+$$
+counting each knot once. For the mean centred score per length
+$P_L=E(N-B-2X)/L$ and risk $R_L=E(N+B)/L$ we have
+$$
+ R_L\ge P_L-\tfrac43 E M_{1/2}+\frac{E A_L}L
+ +\frac{d^2}{k+h}\left(P_L-2 E M_{1/2}+\frac{E V_L}L-\frac{B_k}{d}\right)
+ +\frac{k}{k+h}\frac{E E_{L,h}}{L}-o(1),
+$$
+where $E_{L,h}$ replaces $e$ by $\min(e,h)$ in $E_L$.
+An independent AI agent checked the proof. No human has read this.
+
+Indeed the area identity gives
+$R_L=P_L-\tfrac43 E M_{1/2}+E(A_L+E_L)/L$.
+A large score forces part of $E_L$ to remain. Put $g_I=\Delta_I S/|I|$,
+the values of $\Pi S'$. The uncentred chord energy equals
+$$
+ \|S'\|_2^2-V_L+2\sum_I g_I\Delta_I e+\sum_I(\Delta_I e)^2/|I|.
+$$
+The $g_I$ are nondecreasing. Summing by parts, the third term is
+at most $2g_{\rm last}e(L)-2g_{\rm first}e(0)$.
+Centring the energy subtracts $2\int x\,dH-\int x^2\,dx$.
+The first term after this subtraction becomes
+$\|S'-x\|^2+2\int e-2Le(L)$, by integration by parts.
+The remaining boundary terms are bounded above by
+$2(S'_+(L)-L)_+e(L)+2(-S'_-(0))_+e(0)$ by monotonicity.
+This is bounded in mean independently of $L$ by Cauchy–Schwarz.
+Indeed $S'_+(0)$ has the law of $-T_0$ since
+$S'_+(0)\ge s$ iff $T_s\le0$, up to equality, and
+$T_s-s$ has the law of $T_0$. It suffices to use continuity
+points, or integrate in $s$. Thus $E(S'_+(x)-x)^2=\tfrac23 E M_{1/2}$
+by §7. Reflection gives the same second moment for the left
+derivative. The heights $e$ are stationary, have mean $\tfrac23 E M_{1/2}$
+and have finite second moment by comparison to the supremum over
+a parabola tangent at the location in question. The latter has
+exponential tails by bounding the parabola below by $|x|$ minus
+a constant in local coordinates.
+
+Finally, $x^2\le(k+h)x-k\min(x,h)+x(x-k)_+$ for every $x\ge0$,
+by testing $x\le h$, $h\le x\le k$ and $x\ge k$ separately. Thus
+$$
+ \sum_I(\Delta_I e)^2/|I|
+ \le ((k+h)E_L-k E_{L,h})/d^2 + (2/d)\sum_{t\in\partial\pi} e(t)(e(t)-k)_+ .
+$$
+Taking expectations bounds $P_L$ above by
+$2 E M_{1/2}-E V_L/L+E[(k+h)E_L-kE_{L,h}]/(d^2L)+B_k/d+o(1)$.
+Substitute in the area identity.
+
+If the widths are at most $2b$, the same layer argument as §8 gives
+$\liminf E E_{L,h}/L\ge2d U_h(b)$, where $U_h$ truncates the inner
+$r$ integral of $U$ at $h$. For its arithmetic lower bound use the same
+upper argument $q$ in the Mills ratio but truncate the integral
+$\int_0^t e^{-qy-y^2/2}\,dy$ at $t=h/\sqrt{u/2}$, rounded down.
+The omitted tail is at most
+$1/((q+t)\sum_{j=0}^{12}(qt+t^2/2)^j/j!)$ by integrating the tangent
+exponential and using the positive Taylor sum.
+
+### A two-sided tail bound for the heights
+
+**Lemma (Paper).** Choose a cell length $0<\tau<d$ and a number
+$q>0$. Write $U=3q/2$, $a=4q$, $c=2q/3-16\tau/9$ and
+$b=(k-U\tau)/(4\tau)$. Assume $c,b>0$ and $k>q^2/2$. Put
+$$
+ I(p)=k/p+2/p^2,\qquad J(p)=k I(p)+k/p^2+4/p^3.
+$$
+One can take
+$$
+ \begin{aligned}
+ B_k=\frac4\tau\bigg[&
+ 4 e^{-2\tau b^2} I(b)+2e^{-ak+q^3/2+\tau a^2/2}I(a)\\
+ &+(1+1.6q\sqrt\tau)^2e^{-ak+2q^3+4\tau q^2}
+ \left(\frac23\sqrt{\pi/c}\,J(a)+\frac q{3c}I(a)\right)\bigg].
+ \end{aligned}
+$$
+An independent AI agent checked the proof. No human has read this.
+
+At most one knot lies in each half-open cell of length $\tau$.
+For $r\ge k$, to bound $P(\sup_{[0,\tau]} e>r)$ take a point $t$
+of the cell with $e(t)>r$. There is no affine minorant through
+$(t,H(t)-r)$. Subtract the tangent of the deterministic parabola at
+$t$. It follows that for some $s,s'>0$,
+$$
+ \frac{W(t)-W(t-s)-s^2/2-r}{s}
+ +\frac{W(t)-W(t+s')-(s')^2/2-r}{s'}>0.
+$$
+Indeed the suprema of the two quotients are the lower and the
+negated upper constraint on the slope of a minorant. Unless
+the oscillation in the cell exceeds $r-U\tau$, a quotient ending
+inside the cell is at most $-U$. The probability of that exceptional
+oscillation is at most $4e^{-(r-U\tau)^2/(8\tau)}$ by applying the
+reflection principle to $\sup_{[0,\tau]}|W(t)-W(0)|$ at half the
+threshold.
+
+Let $F,G$ be the suprema of the left and right quotients over
+all $t$ in the cell and opposite endpoints exterior to the cell
+on the appropriate side. Outside the exceptional event, it
+suffices by reflection to bound twice the probability that $F>U$
+or $0<F\le U$ and $G>-F$. These variables are conditionally
+independent given the cell increments. Write
+$X=\sup_t(W(t)-W(0))$ and $Y=\sup_t(W(t)-W(\tau))$ in the cell.
+
+For $-U<u\le U$ put $p=q+2u/3$. Conditionally on the cell
+$$
+ P(F>u\mid\text{cell})\le
+ f(u,X):=\min\{1,\exp[-2p(r-X-(q-u/3)^2/2)]\}.
+$$
+Indeed use $s^2/2+us\ge ps-(p-u)^2/2$ and replace $ps$ by
+$p$ times the distance exterior to the cell. The supremum of
+Brownian motion minus linear drift $p$ has tail $e^{-2px}$ for
+$x\ge0$. The analogous bound for $G$ uses $Y$. At $u=-U$ use the trivial bound one.
+
+On $[0,U]$ the bound $f(u,X)$ is nonincreasing. Its negative
+derivative where unclipped is
+$$
+ f(u,X)\left[4(r-X)/3+2u(q-u/3)/3\right].
+$$
+The corresponding bound for $G>-u$ is nondecreasing as $u$
+increases. Indeed on the unclipped part,
+$4(r-Y)/3-2u(q+u/3)/3\ge 2(q+u/3)(q-2u/3)/3\ge0$.
+Thus conditional stochastic domination on $F>0$ bounds
+the one-sided probability by
+$$
+ f(U,X)+\int_0^U(-\partial_u f(u,X))f(-u,Y)\,du.
+$$
+For example, compare expectations of the increasing function
+zero on the nonpositive half-line, $P(G>-u\mid\text{cell})$ on $(0,U]$, and one
+above $U$, under the actual law and a law with survival $f(u,X)$
+on $[0,U]$.
+
+The first term in expectation is at most
+$2e^{-ar+q^3/2+\tau a^2/2}$ by the half-normal law of $X$.
+In the integral replace $r-X$ in the derivative factor by $r$ and
+drop clipping of the exponentials. Their product is
+$$
+ \exp[-ar+2q^3-2qu^2/3+(2q+4u/3)X+(2q-4u/3)Y].
+$$
+As functions of the increments in the cell, $X$ is increasing and
+$Y$ decreasing. By the association argument of §10 on increasingly
+fine grids, the expectation of the product of the last two
+exponentials is at most the product of their expectations.
+For $z\ge0$, $E e^{zX}=2\Phi(z\sqrt\tau)e^{z^2\tau/2}$
+and similarly for $Y$. Use $2\Phi(x)\le1+0.8x$ and AM–GM on
+these prefactors. This bounds the expected integrand by
+$$
+ (4r/3+2uq/3)(1+1.6q\sqrt\tau)^2 e^{-ar+2q^3+4\tau q^2-cu^2}.
+$$
+Integrate over $0\le u<\infty$ for an upper bound. Finally integrate
+the tail estimates with weight $2r-k$ for $r\ge k$, doubling for
+reflection and allowing the exceptional term twice.
+For the latter use $(r-U\tau)^2/(8\tau)\ge 2\tau b^2+b(r-k)$.
+The two elementary integrals with weight $(2r-k)e^{-p(r-k)}$
+and factors $1,r$ are $I(p),J(p)$. Multiply by $2/\tau$ for the
+number of cells and the factor two in $B_k$.
+
+### The cost of projecting the convex minorant
+
+**Lemma (Paper).** Let $h>0$ again denote the step between slopes
+as in the spacing cost $D(d)$. For $n=0,1,2$ and $0\le r<h/2$ put
+$$
+ p_n(z,r)=p_{h-2r,(nh+r)/(h-2r)}(z).
+$$
+Here the second subscript can be real. The proof by two support
+lines works for any nonnegative shift of the exterior slopes.
+The two $j$ factors are independent of $r$, since their arguments
+before adding or subtracting the location variable are
+$(z-h)/2-nh$. For any positive integer $m$, put $w=h/(2m)$. Then
+$$
+ \liminf_{L\to\infty} E V_L/L\ge V(d):=
+ \sum_{n=0}^2 \int_0^d z(1-z/d)
+ \left[nh\,p_n(z,0)+w\sum_{j=1}^{m-1}p_n(z,jw)\right]dz.
+$$
+An independent AI agent checked the proof. No human has read this.
+
+On a bin $[a,b]$ of length $l$, expanding the variance of $S'$
+in terms of its increments gives the double integral against
+$\nu(dx)\nu(dy)$ of
+$(\min(x,y)-a)(b-\max(x,y))/l$ within that bin. Indeed this is
+$l$ times the covariance of the two step functions jumping at
+$x,y$ under the uniform law on the bin. Keep just the diagonal,
+which contributes
+$$
+ \int \frac{K(x)}{l(x)}\nu(\{x\})\,d\nu(x).
+$$
+At a cut take the ratio to be zero. For two points separated by
+$z\le d$ the sum of their ratios is at least $z(1-z/d)$. In a
+common bin this follows from $K(x)+K(y)\ge z(l-z)$. Otherwise
+apply $p(1-p/l)\ge p(1-p/d)$ to each distance $p$ to the
+intervening cut and sum.
+
+As before integrate in slope coordinates. For a plateau of
+$s\mapsto T_s$ of length $a_0$ its contribution to the diagonal
+is its ratio times $a_0^2$. Equivalently integrate the ratio
+against twice the distance to the **right** end of the plateau.
+The same holds using the left end. This calculation also holds
+off the plateaux, where the slope preimage has length zero.
+
+Use the pairs in the definition of $D$. At the left outer slope
+$s-nh$ use distance to the right end and at the right outer
+slope $s+(n+1)h$ distance to the left end. Each outer slope is
+used at most once in each direction. Average the two budgets,
+cancelling the factor two. Both distances are at least $nh$,
+and both exceed or equal $nh+r$ on
+$$
+ T_{s-nh}=T_{s+r}<T_{s+h-r}=T_{s+(n+1)h}.
+$$
+These events are nested as $r$ increases and have the same two
+contacts whenever they occur. Charge $nh$ on the initial event
+and a further $w$ on each event at $r=jw$. The law of the
+displacement there dominates $p_n(z,r)\,dz$. Translation,
+restriction to contacts in the horizon and division by $L$ give
+the claim as for the spacing cost.
+
 ## 9. Moving the search window with the cut
 
 **Proposition (Paper).** Fix $d\ge\delta>0$. Write
@@ -1731,15 +1960,17 @@ and the $0.95$ row in §10.
 
 **Theorem (Computer-assisted).** In the unit-slope experiment with
 empirical bin heights put $R_0(d)=R(d,0)$, $P_0(d)=P(d,0)$ and write
-$v_0(d)$ for the limiting bias per length. Then
+$v_0(d)$ for the limiting bias per length. Put $\beta=2-2/1.05^3$.
+The signed bridge gives
 $$
  \begin{aligned}
- &R_0(d)>0.826 &&(0<d\le1.12),\\
- &d R_0'(d)<-0.004 &&(1.12\le d\le1.125,\ R_0(d)\le0.826).
+ R_0(d)&>0.826 &&(0<d\le1.12),\\
+ d R_0'(d)&<(3/\beta-1)(R_0(d)-0.826)-0.004
+      &&(1.12\le d\le1.125).
  \end{aligned}
 $$
-Thus a minimum with risk at most $r_*$ must lie above $1.125$.
-The second line allows a downward crossing. As in (A) of
+The [isotonic comparison below](#isotonic-comparison-at-low-prices)
+extends the first bound through $1.16$. As in (A) of
 [the local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price),
 the limiting risks include fits with expected score deficit $o(L)$
 at each fixed tuning. An independent AI agent checked the argument
@@ -1747,14 +1978,14 @@ and the numerical implications. No human has read this.
 
 The [signed bridge checker](../sim/homogeneous/check-signed-bridge.py)
 gives $D P_0(D)\ge\alpha$ for the following additional rows.
-The third row gives the [uniform bound in §11](#a-lower-bound-inside-the-unresolved-region).
+The third row is used for the [uniform bound in §11](#a-lower-bound-inside-the-unresolved-region).
 All three use normal cells of width $1/6$.
 
 | $D$ | $\alpha$ | Quadratic coefficient $\theta$ | Trials $\ell$ |
 |---:|---:|---:|---:|
 | 1.12 | 2.3664 | 0.87 | 8 |
 | 1.125 | 2.3697 | 0.87 | 8 |
-| 1.645 | 2.7786 | 0.60 | 4 |
+| 1.585 | 2.736 | 0.805 | 8 |
 
 **Using a score at smaller floors.** For $0<a\le b$ put
 $$
@@ -1780,7 +2011,7 @@ Take $K=1.329-0.0412$ up to $d=1.11$ and $K=1.329-0.0422$
 thereafter, by §8. After multiplying by $d$ the desired comparison
 is affine on each interval and holds at both endpoints.
 
-**Excluding stationary points.** On $[a,b]=[1.12,1.125]$ we have
+**Bounding the derivative.** On $[a,b]=[1.12,1.125]$ we have
 $P_0(d)\ge2.3697/b$ by feasibility. Set $w=1.05$,
 $\beta=2-2/w^3$ and $C=w(1.329-S(a/w^2,b/w^2))$.
 The rescaled area inequality gives $\beta v_0<R_0+C-P_0$. By the
@@ -1789,10 +2020,177 @@ $$
  d R_0'(d)<3v_0-R_0
  <\frac3\beta\left[(1-\beta/3)R_0+C-2.3697/b\right].
 $$
-At $R_0\le0.826$ the last expression is below $-0.004$ by the same
-checker. This proves the second line. The curvature inequality
+The last expression has slope $3/\beta-1$ in $R_0$ and value
+below $-0.004$ at $R_0=0.826$ by the same checker. This proves
+the second line. The curvature inequality
 also gives strict decrease throughout $0<d\le0.91$ since §7 gives
 $R_0(d)\ge0.83>d^2$ there.
+
+### Conditioning on the bridge midpoint
+
+**Computer-assisted.** At zero price $1.16\,P(1.16,0)\ge2.407$.
+Use $\theta=0.87$. An independent AI agent reviewed the argument
+and the implementation. No human has read this.
+
+For a further lower bound in (8),
+write $z=B_0(1)$ and $a=B_0(1/2)=(z+g)/2$, where $z,g$ are
+independent standard normals. Conditional on them, the two half
+windows have independent bridges. For each realisation of those
+bridges, the full maximum $Z$ with the fresh normal integrated out
+is convex in $(z,g)$, since each candidate at fixed time gives
+a convex function of both coordinates. Contract $z$ and $g$
+independently in convex order before using the conditional bridges.
+Use the same grid as in the signed bridge bound with cell width
+$1/6$, merging the positive atoms above three at their mean rounded
+towards zero and reflecting. This contraction also applies to the
+fresh normal in the piecewise linear part of the continuation.
+
+On each half use the two independent directional bounds proved
+above, applying association conditionally on the endpoints. This
+gives four independent draws for a lower bound on the maximum,
+because each of the two conditional maxima dominates the maximum
+of its two independent directions in stochastic order. Keep all
+three deterministic candidates $0,1/2,1$ in every comparison.
+
+On a half beginning at $r=0$ or $1/2$ with starting ordinate $a_0$
+and increment $\Delta$, the tilted extremum $(M,u)$ on a standard
+unit bridge gives
+$$
+ U=r+u/2,\qquad
+ X_0=a_0+sM/\sqrt2+(\Delta-sb/\sqrt2)u.
+$$
+Use eight binomial trials conditional on $u$. Compute the conditional
+variance and covariance terms by the displayed affine formulas.
+With $p_0=EU$ and $h=1+p_0$, use
+$$
+ EH^3\le h^3+(3+2p_0+r+1/2)\operatorname{Var}(U),\qquad
+ E\sqrt U\ge\sqrt{r+\sigma^2/2}.
+$$
+The first follows by bounding $U-p_0$ from above in its third
+central moment. The second follows by Jensen applied to the
+Euclidean norm of $(\sqrt r,\sqrt{u/2})$, with $\sigma$ the
+lower bound for $E\sqrt u$ on the unit bridge. The two sign
+tests now require
+$$
+ s\left[y+(1-U)k+(1+2\theta)X_0-2\theta z-t(1+U)-\beta\right]\ge0
+$$
+at $u=0,1$ with $M=m_0$. The expression is increasing in $M$
+and affine in $u$, with strictly positive coefficient of $sy$.
+This verifies the direction over the entire state segment as before.
+
+The [checker](../sim/homogeneous/check-half-bridge.py) uses the
+[fixed-point calculation](../sim/homogeneous/check-half-bridge.cpp)
+for the conditional polynomials. For every segment choose the best
+of the three deterministic candidates at its midpoint and choose
+a tilt separately for each of the four directions by the midpoint
+test. Combine two independent draws at a time by retaining the
+larger midpoint value, keeping the whole polynomial on that segment.
+After each combination round the probabilities of winning down
+and return the discarded mass to the chosen deterministic candidate.
+This is legitimate by independent thinning on each winning event
+because that deterministic candidate was always available. The
+checker rounds to multiples of $10^{-11}$, using outward intervals
+and charging any uncertainty $e$ in a linear coefficient by
+$e(1+y^2)$. The Python driver compiles the C++ code with g++ and enables
+undefined behaviour checks, including signed integer overflow.
+The largest integer type used in C++ has 128 bits. The final
+minimisations over the 80 state segments, including the two tails,
+are exact rational tests.
+
+### Isotonic comparison at low prices
+
+**Theorem (Computer-assisted).** In the same experiment,
+$R(\delta,0)>0.826$ for $0<\delta\le1.16$. More generally
+$R(\delta,\lambda)>0.8255>r_*$ whenever the floor and price
+are both at most the entries in one column.
+
+| Largest floor | 1.09 | 1.12 | 1.14 | 1.16 |
+|:--|--:|--:|--:|--:|
+| Largest price | 0.09 | 0.055 | 0.012 | 0 |
+
+The claims allow expected score deficits $o(L)$ at each fixed
+tuning by the [local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price).
+Independent AI agents checked the proofs and arithmetic. No
+human has read this.
+
+A large score forces some fitted cuts to be high above the
+convex minorant, since projection of its increasing slope onto
+the bins can only lose energy. The [height lemma](#paying-for-height-above-the-convex-minorant)
+makes this quantitative. The [midpoint calculation](#conditioning-on-the-bridge-midpoint)
+supplies a large enough score at the right endpoint. The derivative
+identity then extends the comparison to the left.
+
+**Proof.** Work with exact fits. Use $D$ for a reference floor,
+$\alpha\le D P_0(D)$ for its zero-price certificate, and $x$ for
+the actual floor. Suppose $x\in[a,b]\subseteq(0,D]$. If risk is
+at most $0.8255$, then the limiting count per length exceeds
+$0.358$ by [the count bound](bin-response.md#increasing-the-derivative-cost-on-long-bins).
+At price $\lambda\le p$ a zero-price winner at $x$ is a competitor
+losing at most $\lambda/x$ per length. Hence the limiting score
+**before** the price deduction is at least
+$$
+ P_0(x)-p(1/x-0.358)\ge
+ \frac{\alpha-\tfrac32 K(D-b)-p}{b}+0.358p=:Q.
+$$
+Here $1/D>0.358$ and we used the [score derivative](#zero-price-and-the-score-derivative)
+with $P_0-R_0<K$ from $a$ to $D$. The resulting bound is
+decreasing in $x$ since $\alpha-p>3KD/2$. For $p=0$ this
+calculation works without the risk hypothesis.
+
+Use the following rows with equal subdivisions of the indicated
+intervals. The first three use cap $c=0$. To verify the stronger
+$0.83$ bounds in §7 repeat those three rows with respective prices
+$0.08,0.045,0.005$ and replace $0.358$ by $0.352$ throughout the
+score calculation, using the [count bound at risk $0.83$](bin-response.md#5-a-bound-on-the-number-of-bins).
+In the last row free
+splitting bounds the widths by $2b$ on each subinterval $[a,b]$,
+so the cap can be positive.
+
+| Interval | $D$ | $\alpha$ | $p$ | $K$ | $c$ | Pieces |
+|:--|--:|--:|--:|--:|--:|--:|
+| $[1.05,1.09]$ | 1.09 | 2.331 | 0.09 | 1.329 | 0 | 4 |
+| $[1.09,1.12]$ | 1.12 | 2.3664 | 0.055 | 1.329 | 0 | 4 |
+| $[1.12,1.14]$ | 1.14 | 2.378 | 0.012 | 1.2868 | 0 | 4 |
+| $[1.12,1.16]$ | 1.16 | 2.407 | 0 | 1.2868 | 0.2 | 8 |
+
+The [signed bridge](../sim/homogeneous/check-signed-bridge.py)
+uses $\theta=0.84$, eight trials and normal cells of width $1/6$
+at $1.14$. At $1.16$ the [two half-windows](../sim/homogeneous/check-half-bridge.py)
+use $\theta=0.87$. For the last two rows §8 gives
+$K=1.329-0.0422$ throughout the range in question.
+
+In the notation of §8 write $D(a)$ for the spacing cost,
+$V(a)$ for the [projection cost](#the-cost-of-projecting-the-convex-minorant)
+and $U_0=0$. The [checker](../sim/homogeneous/check-isotonic.py)
+bounds the risk below on each piece by
+$$
+ Q-1.329+D(a)+
+ \frac{a^2}{k+c}\left(Q-1.9935+V(a)-B_k/a\right)
+ +\frac{k}{k+c}2a U_c(b).
+$$
+Indeed apply the height lemma with lower width $a$, cutoff $k=3.1$
+and cap $c$, using §7 for both multiples of $E M_{1/2}$. Take
+slope step $3/4$ and $m=12$ for the projection, and $\tau=0.07$,
+$q=1.425$ for the tail. The checker uses the lower sums of §8
+with the reduced slope steps for the projection and the same
+exterior survival factors. For the upper tail bound round square
+roots up at scale $10^{18}$ and bound $e^{-x}$ by the reciprocal
+of the degree 100 Taylor sum for $e^x$ at positive $x$.
+
+The first three rows give more than the target on each piece,
+a contradiction. Combining successive rows and using the signed
+bridge through $1.05$ covers all smaller floors. The last row gives
+more than $0.826$ on each piece. The preceding zero-price result
+covers the smaller floors.
+
+**Reproduction.** In the [simulation directory](../sim/homogeneous/)
+run `python3 check-signed-bridge.py` and `python3 check-half-bridge.py`
+for the score certificates, then `python3 check-isotonic.py` for
+the height, projection and risk calculations. The latter checks
+the numerical implications of the scores separately. For the
+uniform bound in §11 also run `python3 check-lag.py` and
+`python3 check-dilation.py`. These checks require Python assertions
+to be enabled.
 
 ## 11. Dilating the selected partition
 
@@ -1910,7 +2308,7 @@ Expected score deficits $o(L)$ are allowed.
 
 | $p$ | $r$ | $d$ | $a$ | $b$ | $z$ |
 |---:|---:|---:|---:|---:|---:|
-| 0 | 0.5633 | 1.645 | 0.77 | 1.216 | 0.92 |
+| 0 | 0.5752 | 1.585 | — | — | — |
 | 0.25 | 0.595 | 1.8 | 0.82 | 1.15 | 1.12 |
 | 0.5 | 0.640 | 2 | 0.87 | 1.09 | 1.39 |
 | 0.8 | 0.695 | 2.2 | 0.92 | 1.04 | 1.70 |
@@ -1921,7 +2319,7 @@ Expected score deficits $o(L)$ are allowed.
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.5633>\tfrac23 r_*,\qquad K_*>1.31\,C,
+ K_*>0.5752>\tfrac23 r_*,\qquad K_*>1.339\,C,
 $$
 where $C<0.4295$ is the [Brownian constant for placing the cuts by
 true loss](parabolic-excursions.md#4-one-extra-split-per-bridge-excursion).
@@ -1937,13 +2335,14 @@ $\mu_0=(1.96394-r)/3.18$, using the same count bound. The
 $1/d<3\mu_0$ and, for $p>0$, (8) with positive margin at
 $\alpha=3d(r-p\mu_0)$. The row at $p=0$ uses the
 [signed bridge certificate](#zero-price-and-the-score-derivative)
-at $d=1.645$. Its margin at $\alpha=2.7786$ exceeds $0.0028$
-uniformly. Keeping those decisions and raising $\alpha$ to
-$2.7800>3dr$ costs at most $0.0028$ since $H\le2$. As in the price test,
+at $d=1.585$ with $\alpha=2.736>3dr$. As in the price test,
 the score drops by at most $\lambda/d$ per length when this same
 competitor is used at price $\lambda$.
 
-For $\delta\ge d$, use the [triangular response and endpoint ramps](bin-response.md#1-a-triangular-kernel-and-the-unused-length)
+For $\delta\ge d$ in the first row the
+[jump bound](bin-response.md#7-a-lag-shorter-than-every-bin)
+gives the result at every price. For the other rows use the
+[triangular response and endpoint ramps](bin-response.md#1-a-triangular-kernel-and-the-unused-length)
 with reference width $d$. Multiply the noise filter $h$ by $a$
 and the test function $\phi$ by $b$. Keep the full trace bound
 before rounding it down to $2/3$ per bin. For finite horizon $L$ let $R_L=E(B+N)/L$ and put
@@ -1978,5 +2377,5 @@ $$
  r\ge A-s[\varphi(z)-z\bar\Phi(z)]
        -\frac{3(D-zs)^2}{8a}(\sqrt{12r}-d).
 $$
-The right side exceeds $r$ in each row by the same checker, with
+The right side exceeds $r$ in each remaining row by the same checker, with
 the normal integrals enclosed as in §10. This is a contradiction.
