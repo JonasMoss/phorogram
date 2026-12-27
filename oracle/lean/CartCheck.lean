@@ -19,6 +19,7 @@ import HaarRisk.CartSpine
 import HaarRisk.CartShort
 import HaarRisk.CartGate
 import HaarRisk.CartSigned
+import HaarRisk.CartWedge
 
 open OracleCount.Cart
 
@@ -204,3 +205,10 @@ open OracleCount.Cart
 #print axioms Signed.height_layer
 #print axioms Signed.two_tests
 #print axioms Signed.crossing
+#print axioms Wedge.partial_credit
+#print axioms Wedge.compensate_switch
+#print axioms Wedge.envelope
+#print axioms Wedge.agreement
+#print axioms Wedge.witness
+#print axioms Wedge.cap
+#print axioms Wedge.small_switch
