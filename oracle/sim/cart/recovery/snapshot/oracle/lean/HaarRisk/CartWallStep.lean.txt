@@ -1,0 +1,517 @@
+module
+public import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Tactic
+
+/-! A fixed signed winning site and ordinate, as in cart-walls.md.
+The input measures are the two side laws restricted by all upper tests.
+Their product law is a hypothesis of this calculation. No Gaussian
+disintegration, quadrature accuracy or contact limit is asserted here. -/
+
+noncomputable section
+@[expose] public section
+namespace OracleCount.Cart.WallStep
+
+open MeasureTheory Set
+
+/-- With the incoming law restricted to inherited tests, summing
+the masses assigned to individual signed winners recovers that law's
+entire mass. A measurable tie rule is allowed. -/
+theorem sum_sites {X ι : Type*} [MeasurableSpace X] [Fintype ι]
+    (μ : Measure X) [IsFiniteMeasure μ] (winner : X → ι)
+    (hw : ∀ t, MeasurableSet (winner ⁻¹' {t})) :
+    (∑ t, μ.real (winner ⁻¹' {t})) = μ.real univ := by
+  simpa using sum_measureReal_preimage_singleton (μ := μ) (f := winner)
+    Finset.univ (fun t _ => hw t)
+
+section Product
+
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+  (μ : Measure X) (ν : Measure Y) [IsFiniteMeasure ν]
+
+/-- The incoming mass at the pin includes both upper tests even if
+one or both child scores are discarded. -/
+theorem mass : (μ.prod ν).real univ = μ.real univ * ν.real univ := by
+  simpa using measureReal_prod_prod (μ := μ) (ν := ν) univ univ
+
+/-- Lower passage at level -y includes the pinned contrast m itself.
+Here l and r give the largest negative contrasts on the two sides. -/
+theorem passage (l : X → ℝ) (r : Y → ℝ) (m y : ℝ) :
+    (μ.prod ν).real {p | max (-m) (max (l p.1) (r p.2)) ≤ y} =
+      if -m ≤ y then μ.real {x | l x ≤ y} * ν.real {x | r x ≤ y} else 0 := by
+  split
+  next h =>
+    rw [← measureReal_prod_prod]
+    congr 1
+    ext p
+    simp [max_le_iff, h]
+  next h => simp [max_le_iff, h]
+
+variable {μ ν} [IsFiniteMeasure μ] {v : X × Y → ℝ}
+
+omit [IsFiniteMeasure ν] [IsFiniteMeasure μ] in
+/-- A null tie event lets weak passage at m replace strict agreement. -/
+theorem agreement {m : ℝ} (h : ∀ᵐ p ∂μ.prod ν, v p ≠ m) :
+    (μ.prod ν).real {p | v p < m} = (μ.prod ν).real {p | v p ≤ m} := by
+  apply measureReal_congr
+  filter_upwards [h] with p hp
+  exact lt_iff_le_and_ne.trans (and_iff_left hp)
+
+/-- For a nonpositive signed maximum the score stops. The boundary
+v = τ pays a² and so belongs to the subtracted passage mass. -/
+theorem stop (hv : Measurable v) (b a τ : ℝ) :
+    (∫ p, if τ < v p then b else a^2 ∂μ.prod ν) =
+      b * (μ.real univ * ν.real univ) - (b-a^2) * (μ.prod ν).real {p | v p ≤ τ} := by
+  have hs := measurableSet_le hv (measurable_const (a := τ))
+  have e : (fun p => if τ < v p then b else a^2) =
+      fun p => b - {p | v p ≤ τ}.indicator (fun _ => b-a^2) p := by
+    ext p
+    by_cases h : v p ≤ τ
+    · simp [indicator, h, h.not_gt]
+    · simp [indicator, h, not_le.mp h]
+  rw [e, integral_sub (integrable_const _) ((integrable_const _).indicator hs),
+    integral_const, integral_indicator_const _ hs, mass, smul_eq_mul, smul_eq_mul]
+  ring
+
+/-- Numerator for a positive signed winner. The mass M uses strict
+agreement, and H uses weak passage at max m τ. Only the child numerators
+NL and NR may be zeroed to implement a history cutoff. -/
+def step (g z M H DL DR NL NR : ℝ) : ℝ :=
+  min g (z^2) * M + g * (DL*DR-H) + NL*DR + DL*NR
+
+/-- Integrate the two disjoint charges and both retained child scores.
+Using a strict first test also handles atoms at v = m. -/
+theorem descend (hv : Measurable v) {L : X → ℝ} {R : Y → ℝ}
+    (hl : Integrable L μ) (hr : Integrable R ν) (g z m τ : ℝ) :
+    (∫ p, (if v p < m then min g (z^2) else 0) +
+        (if max m τ < v p then g else 0) + L p.1 + R p.2 ∂μ.prod ν) =
+      step g z ((μ.prod ν).real {p | v p < m}) ((μ.prod ν).real {p | v p ≤ max m τ})
+        (μ.real univ) (ν.real univ) (∫ x, L x ∂μ) (∫ y, R y ∂ν) := by
+  have hs := measurableSet_lt hv (measurable_const (a := m))
+  have ht := measurableSet_le hv (measurable_const (a := max m τ))
+  have h₁ := (integrable_const (μ := μ.prod ν) (min g (z^2))).indicator hs
+  have h₂ := (integrable_const (μ := μ.prod ν) g).indicator ht.compl
+  have e : (fun p => if max m τ < v p then g else 0) =
+      {p | v p ≤ max m τ}ᶜ.indicator (fun _ => g) := by
+    ext p
+    simp [indicator]
+  have e' : (fun p => if v p < m then min g (z^2) else 0) =
+      {p | v p < m}.indicator (fun _ => min g (z^2)) := by
+    ext p
+    simp [indicator]
+  simp_rw [congrFun e, congrFun e']
+  rw [integral_add ((h₁.fun_add h₂).fun_add (hl.comp_fst ν)) (hr.comp_snd μ),
+    integral_add (h₁.fun_add h₂) (hl.comp_fst ν), integral_add h₁ h₂,
+    integral_indicator_const _ hs, integral_indicator_const _ ht.compl,
+    measureReal_compl ht, mass, integral_fun_fst, integral_fun_snd]
+  simp only [smul_eq_mul, step]
+  ring
+
+end Product
+
+/-- Exact loss at a retained positive split. The primed numerators
+can include losses passed up from deeper levels. -/
+theorem prune (g z M H DL DR NL NR NL' NR' : ℝ) :
+    step g z M H DL DR NL NR - step g z M H DL DR NL' NR' =
+      (NL-NL')*DR + DL*(NR-NR') := by
+  unfold step
+  ring
+
+/-- At a stopped node increase total mass and decrease passage mass
+to obtain an upper bound. Reverse the roles for a lower bound. -/
+theorem stop_mono {b a P P' T T' : ℝ} (ha : a^2 ≤ b) (hp : P ≤ P') (ht : T' ≤ T) :
+    b*P - (b-a^2)*T ≤ b*P' - (b-a^2)*T' :=
+  sub_le_sub (mul_le_mul_of_nonneg_left hp ((sq_nonneg _).trans ha))
+    (mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr ha))
+
+/-- For a positive split H has the opposite order to the other inputs.
+No positivity of the approximate crossing difference is required. -/
+theorem step_mono {g z M H DL DR NL NR M' H' DL' DR' NL' NR' : ℝ}
+    (hg : 0 ≤ g) (hm : M ≤ M') (hh : H' ≤ H)
+    (hdl : 0 ≤ DL) (hdr : 0 ≤ DR) (hnl : 0 ≤ NL) (hnr : 0 ≤ NR)
+    (hl : DL ≤ DL') (hr : DR ≤ DR') (hu : NL ≤ NL') (hv : NR ≤ NR') :
+    step g z M H DL DR NL NR ≤ step g z M' H' DL' DR' NL' NR' := by
+  unfold step
+  exact add_le_add (add_le_add (add_le_add
+    (mul_le_mul_of_nonneg_left hm (le_min hg (sq_nonneg _)))
+    (mul_le_mul_of_nonneg_left (sub_le_sub (mul_le_mul hl hr hdr (hdl.trans hl)) hh) hg))
+    (mul_le_mul hu hr hdr (hnl.trans hu))) (mul_le_mul hl hv hnr (hdl.trans hl))
+
+section Walls
+
+variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
+  {C A : Set X} {f : X → ℝ} {U b : ℝ}
+
+/-- C is the event for the tighter wall, A is the unknown true event,
+and U can be the mass under a looser wall. Apply nonnegativity to the
+score and to its unused bias to bound the conditional mean on A. -/
+theorem bracket (hf : Integrable f μ) (hb : ∀ x, f x ∈ Icc 0 b)
+    (hsub : C ⊆ A) (ha : 0 < μ.real A) (hu : μ.real A ≤ U) :
+    (∫ x in C, f x ∂μ) / U ≤ (∫ x in A, f x ∂μ) / μ.real A ∧
+    (∫ x in A, f x ∂μ) / μ.real A ≤
+      ((∫ x in C, f x ∂μ) + b*(U-μ.real C)) / U := by
+  have lower : ∀ g : X → ℝ, Integrable g μ → (∀ x, 0 ≤ g x) →
+      (∫ x in C, g x ∂μ) / U ≤ (∫ x in A, g x ∂μ) / μ.real A := by
+    intro g hg hn
+    apply (div_le_div_of_nonneg_left (integral_nonneg hn) ha hu).trans
+    apply div_le_div_of_nonneg_right _ ha.le
+    exact setIntegral_mono_set hg.integrableOn (ae_of_all _ hn) (ae_of_all _ hsub)
+  refine ⟨lower f hf (fun x => (hb x).1), ?_⟩
+  have h := lower (fun x => b - f x) ((integrable_const b).sub hf)
+    (fun x => sub_nonneg.mpr (hb x).2)
+  rw [integral_sub (integrable_const _) hf.integrableOn,
+    integral_sub (integrable_const _) hf.integrableOn, setIntegral_const, setIntegral_const,
+    smul_eq_mul, smul_eq_mul, div_le_div_iff₀ (ha.trans_le hu) ha] at h
+  rw [div_le_div_iff₀ ha (ha.trans_le hu)]
+  linarith only [h]
+
+/-- Two histories can change both the accepted paths and the score.
+The common event C need not have positive mass. On C, charge the
+absolute difference of the two numerators. Outside C, charge full bias
+for the missing fraction of the enclosing mass U. -/
+theorem replacement {B : Set X} {g : X → ℝ}
+    (hf : Integrable f μ) (hg : Integrable g μ)
+    (hfb : ∀ x, f x ∈ Icc 0 b) (hgb : ∀ x, g x ∈ Icc 0 b)
+    (hca : C ⊆ A) (hcb : C ⊆ B) (ha : 0 < μ.real A) (hb : 0 < μ.real B)
+    (hua : μ.real A ≤ U) (hub : μ.real B ≤ U) :
+    |(∫ x in A, f x ∂μ) / μ.real A - (∫ x in B, g x ∂μ) / μ.real B| ≤
+      (|(∫ x in C, f x ∂μ) - (∫ x in C, g x ∂μ)| + b*(U-μ.real C)) / U := by
+  obtain ⟨fl, fu⟩ := bracket hf hfb hca ha hua
+  obtain ⟨gl, gu⟩ := bracket hg hgb hcb hb hub
+  have hu := (ha.trans_le hua).le
+  have e (t : ℝ) : |t| / U = |t / U| := by rw [abs_div, abs_of_nonneg hu]
+  rw [abs_le, add_div, e, sub_div]
+  rw [add_div] at fu gu
+  constructor
+  · linarith only [fl, gu, neg_le_abs ((∫ x in C, f x ∂μ)/U - (∫ x in C, g x ∂μ)/U)]
+  · linarith only [fu, gl, le_abs_self ((∫ x in C, f x ∂μ)/U - (∫ x in C, g x ∂μ)/U)]
+
+end Walls
+
+/-- On a segment with a fixed set of active walls, A and B give their
+endpoint values and F their values at relative time t. Parabolic bounds
+around each chord imply piecewise linear bounds around the chord of the
+minima. The extra upper term pays for a change of minimizing wall.
+For a segment of length h and second derivatives in [-d,1], use
+E = h²/2 and H = d*h²/2. The individual chord estimates are inputs. -/
+theorem envelope {ι : Type*} (A B F : ι → ℝ) {u v w t E H gap : ℝ}
+    (ht : t ∈ Icc (0 : ℝ) 1) (he : 0 ≤ E) (hh : 0 ≤ H)
+    (ha : ∀ i, u ≤ A i) (hb : ∀ i, v ≤ B i)
+    (hl : ∃ i, A i = u ∧ B i ≤ v + gap)
+    (hr : ∃ i, B i = v ∧ A i ≤ u + gap)
+    (hw : IsLeast (Set.range F) w)
+    (hf : ∀ i, F i ∈ Icc ((1-t)*A i + t*B i - E*(t*(1-t)))
+                          ((1-t)*A i + t*B i + H*(t*(1-t)))) :
+    w ∈ Icc ((1-t)*u + t*v - E*min t (1-t))
+            ((1-t)*u + t*v + (H+gap)*min t (1-t)) := by
+  have ht0 := ht.1
+  have ht1 := sub_nonneg.mpr ht.2
+  have hp : t*(1-t) ≤ min t (1-t) :=
+    le_min (mul_le_of_le_one_right ht0 (sub_le_self _ ht0))
+      (mul_le_of_le_one_left ht1 ht.2)
+  constructor
+  · obtain ⟨i, hi⟩ := hw.1
+    have h1 := mul_le_mul_of_nonneg_left (ha i) ht1
+    have h2 := mul_le_mul_of_nonneg_left (hb i) ht0
+    linarith only [hi, h1, h2, (hf i).1, mul_le_mul_of_nonneg_left hp he]
+  · have h := mul_le_mul_of_nonneg_left hp hh
+    rcases le_total t (1-t) with hle | hle
+    · rw [min_eq_left hle] at h ⊢
+      obtain ⟨i, hi, hj⟩ := hl
+      have hu := (hw.2 (Set.mem_range_self i)).trans (hf i).2
+      rw [hi] at hu
+      linarith only [hu, h, mul_le_mul_of_nonneg_left hj ht0]
+    · rw [min_eq_right hle] at h ⊢
+      obtain ⟨i, hi, hj⟩ := hr
+      have hu := (hw.2 (Set.mem_range_self i)).trans (hf i).2
+      rw [hi] at hu
+      linarith only [hu, h, mul_le_mul_of_nonneg_left hj ht1]
+
+/-- Complete the square in the reflected Gaussian bound. Here u is the
+sum of endpoint gaps, d the absolute change of the wall and R the radius
+used in the complex derivative estimate. -/
+theorem reflection_exponent (u d R : ℝ) :
+    -(u-d)^2/2 + (u+d)*R + R^2/2 ≤ R^2 + 2*d*R := by
+  linarith only [sq_nonneg (u-d-R)]
+
+/-- Replace the integrations at successive interior knots by quadrature.
+The single replacement bound, including both surrounding masses, and
+the omitted tail are analytic inputs. -/
+theorem passage_error (f : ℕ → ℝ) (n : ℕ) {exact err tail : ℝ}
+    (ht : |f 0 - exact| ≤ tail)
+    (hs : ∀ i < n, |f (i+1) - f i| ≤ err) :
+    |f n - exact| ≤ n * err + tail := by
+  have h : |f n - f 0| ≤ n * err := by
+    rw [← Finset.sum_range_sub f]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    simpa using Finset.sum_le_sum (s := Finset.range n)
+      (fun i hi => hs i (Finset.mem_range.mp hi))
+  exact (abs_sub_le _ (f 0) _).trans (add_le_add h ht)
+
+/-- Repeated conditional upper bounds on equally spaced strip tests.
+No independence is required. -/
+theorem strip_tests (p : ℕ → ℝ) {c : ℝ} (hc : 0 ≤ c) (n : ℕ)
+    (hs : ∀ i < n, p (i+1) ≤ p i * c) : p n ≤ p 0 * c^n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, ← mul_assoc]
+    exact (hs n (Nat.lt_succ_self _)).trans
+      (mul_le_mul_of_nonneg_right (ih fun i hi => hs i (by omega)) hc)
+
+/-- D is incoming contact mass and A adds the zero-height ceiling.
+S also imposes the competing lower wall. The payment interval covers
+the contribution of nonpositive maxima to the unconditional mean
+under the incoming contact law, in raw cost units. -/
+theorem sign_payment {D A S dl du al au ε b : ℝ}
+    (hd : D ∈ Icc dl du) (ha : A ∈ Icc al au)
+    (hd0 : 0 < dl) (ha0 : 0 ≤ al) (hb : 0 ≤ b)
+    (hs : S / D ∈ Icc 0 ε) :
+    (1 - A / D ∈ Icc (1 - au / dl) (1 - al / du)) ∧
+    (b*A - 7*b*S/16)/D ∈ Icc (b*(al/du - 7*ε/16)) (b*(au/dl)) := by
+  have hp := hd0.trans_le hd.1
+  have hl := div_le_div₀ (ha0.trans ha.1) ha.1 hp hd.2
+  have hu := div_le_div₀ ((ha0.trans ha.1).trans ha.2) ha.2 hd0 hd.1
+  refine ⟨⟨sub_le_sub_left hu _, sub_le_sub_left hl _⟩, ?_⟩
+  rw [show (b*A - 7*b*S/16)/D = b*(A/D - 7*(S/D)/16) by ring]
+  exact ⟨mul_le_mul_of_nonneg_left (by linarith only [hl, hs.2]) hb,
+         mul_le_mul_of_nonneg_left (by linarith only [hu, hs.1]) hb⟩
+
+/-- Mixed passage forces a winner in the designated region if the
+smaller height bound fails. No assumption of a unique winner is needed. -/
+theorem winner_region {ι : Type*} {z : ι → ℝ} {a b : ℝ} {s : Set ι} {t : ι}
+    (hw : ∀ i, z i ≤ z t)
+    (hin : ∀ i ∈ s, z i ≤ b) (hout : ∀ i ∉ s, z i ≤ a)
+    (hex : ¬ ∀ i, z i ≤ a) : t ∈ s ∧ z t ∈ Ioc a b := by
+  have h : a < z t := lt_of_not_ge fun he => hex fun i => (hw i).trans he
+  have ht : t ∈ s := Classical.byContradiction fun hn => h.not_ge (hout t hn)
+  exact ⟨ht,h,hin t ht⟩
+
+/-- Take a lower bound on the mixed mass and an upper bound on the
+subtracted mass. The latter can include paths outside the mixed event. -/
+theorem winner_mass {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
+    {mixed subtracted target : Set X} {lo hi : ℝ}
+    (h : mixed \ subtracted ⊆ target)
+    (hl : lo ≤ μ.real mixed) (hu : μ.real subtracted ≤ hi) :
+    max 0 (lo-hi) ≤ μ.real target := by
+  have hs : mixed ⊆ target ∪ subtracted := by
+    intro x hx
+    by_cases hx' : x ∈ subtracted
+    · exact Or.inr hx'
+    · exact Or.inl (h ⟨hx,hx'⟩)
+  have ht := (measureReal_mono (μ := μ) hs).trans (measureReal_union_le _ _)
+  exact max_le measureReal_nonneg (by linarith)
+
+/-- The child contrast numerator at x equals the parent's numerator
+there minus the chord through the selected parent pin at k. Coordinates
+run from the same endpoint for both intervals. -/
+theorem child_chord (W P x k l : ℝ) (hk : 0 < k) :
+    W - x/k*P + x*(k-x)/2 =
+      W + x*(l-x)/2 - x/k*(P+k*(l-k)/2) := by
+  field_simp
+  ring
+
+/-- A nonnegative pin bounds the child from above and lets a lower
+test transfer back to the original path. Here c is the pin contribution,
+V the original numerator and r the child's bridge radius. -/
+theorem child_strip {V c r M u : ℝ} (hc : 0 ≤ c) (hr : 0 < r)
+    (hu : V ≤ u) (hm : u ≤ M*r) (hl : -M ≤ (V-c)/r) :
+    (V-c)/r ≤ M ∧ -M*r ≤ V := by
+  rw [le_div_iff₀ hr] at hl
+  exact ⟨(div_le_iff₀ hr).2 (by linarith), by linarith⟩
+
+/-- With length at most 27/16, a short side of fraction s ≤ 3/8
+must be forced. On full gain this ensures a payment of at least
+37/64 of the bias, including forced tips. -/
+theorem child_credit {s l tips : ℝ} (hs : s ∈ Icc (1/4 : ℝ) (1/2))
+    (hl : l ≤ 27/16) (ht : 0 ≤ tips) (hf : s*l ≤ 67/100 → s^3 ≤ tips) :
+    37/64 ≤ 3*s*(1-s) + tips := by
+  by_cases h : s ≤ 3/8
+  · have hf' := hf (by
+      have hm := mul_le_mul_of_nonneg_left hl (show 0 ≤ s by linarith [hs.1])
+      linarith)
+    have hpow := pow_le_pow_left₀ (show (0 : ℝ) ≤ 1-s by linarith [hs.2])
+      (show 1-s ≤ 3/4 by linarith [hs.1]) 3
+    linarith
+  · nlinarith [mul_nonneg (show 0 ≤ s-3/8 by linarith)
+      (show 0 ≤ 1/2-s by linarith [hs.2])]
+
+/-- A weighted sum of cell masses can be priced using nested tail
+masses. Set the tail after the last cell to zero. -/
+theorem tail_price (p value : ℕ → ℝ) (n : ℕ) :
+    (∑ i ∈ Finset.range (n+1), value i * (p i - p (i+1))) =
+      value 0 * p 0 + (∑ i ∈ Finset.range n, (value (i+1)-value i)*p (i+1)) -
+        value n * p (n+1) := by
+  induction n with
+  | zero => simp [mul_sub]
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih, Finset.sum_range_succ (n := n)]
+    ring
+
+/-- A finite witness need only certify the larger payment on its event.
+The first term may be negative and is independent of the witness test. -/
+theorem witness_price {E : Prop} [Decidable E] {q f g : ℝ}
+    (hfloor : f ≤ q) (hbonus : E → g ≤ q) (p : ℝ) :
+    min f (g - p) + (if E then p else 0) ≤ q := by
+  by_cases h : E
+  · rw [ite_eq_left h]
+    linarith only [min_le_right f (g-p), hbonus h]
+  · rw [ite_eq_right h, add_zero]
+    exact (min_le_left _ _).trans hfloor
+
+/-- A uniform bonus above the actual floor, independent of the chosen
+price. This compares the two payments on each realization. -/
+theorem witness_gain {E : Prop} [Decidable E] {q f g u l : ℝ}
+    (hfloor : f ≤ q) (hbonus : E → g ≤ q) (hu : f ≤ u) (hl : l ≤ g) :
+    (if E then max 0 (l - u) else 0) ≤ q - f := by
+  by_cases h : E
+  · rw [ite_eq_left h]
+    exact max_le (sub_nonneg.mpr hfloor) (sub_le_sub (hl.trans (hbonus h)) hu)
+  · rw [ite_eq_right h]
+    exact sub_nonneg.mpr hfloor
+
+/-- On a positive band above the threshold, both ideal and floor use the
+same signal S. Lower it to s in the difference and check two endpoints. -/
+theorem witness_bonus {s S a m c : ℝ} (hs : s ≤ S)
+    (ha : 0 ≤ a) (hm : m ∈ Icc a c) :
+    max 0 (min (a*(2*s-a)) (c*(2*s-c))) ≤ S^2 - min (S^2) ((m-S)^2) := by
+  have h : min (a*(2*s-a)) (c*(2*s-c)) ≤ m*(2*s-m) := by
+    rcases le_total (a+m) (2*s) with hl | hr
+    · refine (min_le_left _ _).trans ?_
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hm.1) (sub_nonneg.mpr hl)]
+    · refine (min_le_right _ _).trans ?_
+      have hc : 2*s ≤ c+m := by linarith [hm.1, hm.2]
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hm.2) (sub_nonneg.mpr hc)]
+  apply max_le (sub_nonneg.mpr (min_le_left _ _))
+  exact h.trans (by
+    nlinarith only [min_le_right (S^2) ((m-S)^2),
+      mul_nonneg (ha.trans hm.1) (sub_nonneg.mpr hs)])
+
+/-- A and C are nested height caps. N means that all knot tests miss
+the competing peak. The same N must be used at both heights. -/
+theorem witness_mass {X : Type*} [MeasurableSpace X] (μ : Measure X)
+    [IsFiniteMeasure μ] {A C N : Set X} (h : A ⊆ C)
+    (ha : MeasurableSet A) (hn : MeasurableSet N) :
+    μ.real ((C \ A) \ N) =
+      (μ.real C - μ.real A) - (μ.real (C ∩ N) - μ.real (A ∩ N)) := by
+  have hs : A ∩ N ⊆ C ∩ N := fun _ hx => ⟨h hx.1, hx.2⟩
+  have he : (C \ A) ∩ N = (C ∩ N) \ (A ∩ N) := by ext x; simp; tauto
+  have hm := measureReal_inter_add_sdiff (μ := μ) (s := C \ A) hn
+  rw [he, measureReal_sdiff hs (ha.inter hn), measureReal_sdiff h ha] at hm
+  linarith
+
+/-- A price p where the slopes of a finite band lower bound straddle
+zero maximizes that bound. A tied layer can take either slope. -/
+theorem witness_optimal {ι : Type*} [Fintype ι]
+    (w f g r : ι → ℝ) {p z : ℝ}
+    (hw : ∀ i, 0 ≤ w i) (hr : ∀ i, r i ∈ Icc (0:ℝ) 1)
+    (hl : ∀ i, g i - f i < p → r i = 1)
+    (hu : ∀ i, p < g i - f i → r i = 0)
+    (hz : ∑ i, w i * r i = z) (t : ℝ) :
+    (∑ i, w i * min (f i) (g i - t)) + t*z ≤
+      (∑ i, w i * min (f i) (g i - p)) + p*z := by
+  have h (i : ι) : min (f i) (g i - t) ≤
+      min (f i) (g i - p) + (p-t)*r i := by
+    rcases lt_trichotomy (g i - f i) p with h | h | h
+    · rw [hl i h, min_eq_right (show g i - p ≤ f i by linarith)]
+      linarith only [min_le_right (f i) (g i - t)]
+    · rw [min_eq_left (show f i ≤ g i - p by linarith)]
+      rcases le_total t p with htp | hpt
+      · exact (min_le_left _ _).trans (le_add_of_nonneg_right
+          (mul_nonneg (sub_nonneg.mpr htp) (hr i).1))
+      · have hm := mul_nonneg (sub_nonneg.mpr hpt) (sub_nonneg.mpr (hr i).2)
+        linarith only [hm, h, min_le_right (f i) (g i - t)]
+    · rw [hu i h, mul_zero, add_zero, min_eq_left (show f i ≤ g i - p by linarith)]
+      exact min_le_left _ _
+  have hk (i : ι) : w i * min (f i) (g i - t) ≤
+      w i * min (f i) (g i - p) + (p-t)*(w i*r i) := by
+    convert mul_le_mul_of_nonneg_left (h i) (hw i) using 1
+    ring
+  have hsum := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hk i)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, hz] at hsum
+  linarith
+
+/-- At a positive signed cut, the two square roots in the chord
+residual satisfy R² − (1−x)² r² = x(1−x). Here x is measured inward
+from the cut, r = √(1−p), and the search covers the first quarter. -/
+theorem cut_line {m A x r R y : ℝ} (hm : 0 ≤ m) (ha : 0 ≤ A) (hr : 0 < r)
+    (hx : x ∈ Icc (0 : ℝ) (1/4)) (hid : R^2 - ((1-x)*r)^2 = x*(1-x))
+    (hy : y ≤ 2*m*(R-(1-x)*r) - 4*A*x*(1-x)) :
+    y ≤ 4*x*(m/(4*r) - 3*A/4) := by
+  have hp : 0 < 1-x := by linarith [hx.2]
+  have hgap : 2*r*(R-(1-x)*r) ≤ x := by
+    apply (mul_le_mul_iff_right₀ hp).mp
+    nlinarith only [hid, sq_nonneg (R-(1-x)*r)]
+  have hh : 2*m*(R-(1-x)*r) ≤ 4*x*(m/(4*r)) := by
+    field_simp
+    nlinarith only [mul_le_mul_of_nonneg_left hgap hm]
+  have h := mul_nonneg (mul_nonneg ha hx.1) (sub_nonneg.mpr hx.2)
+  linarith
+
+/-- The convex upper wall at the old endpoint is below its quarter
+chord. W is the residual there at time u/4 and P the value at the cut. -/
+theorem outer_line {W U P u s y : ℝ} (hs : 0 < s) (hw : W ≤ u*U)
+    (hy : y = 2*(W-u*P/4)/s) :
+    y ≤ u*(2*U/s-P/(2*s)) := by
+  rw [hy]
+  field_simp
+  linarith
+
+/-- The full bonus applies above the moving threshold t. The smaller
+bonus applies above a fixed threshold a, with zero bonus elsewhere. -/
+def peakStep (S a t full small : ℝ) : ℝ :=
+  if t < S then full else if a < S then small else 0
+
+/-- As the path rises, S decreases and the threshold t increases.
+This checks monotonicity of the whole payment, including band changes. -/
+theorem peakStep_mono {S S' a t t' f f' p p' : ℝ} (hs : S' ≤ S)
+    (ht : t ≤ t') (hf : f' ≤ f) (hp : p' ≤ p) (hz : 0 ≤ p) (hl : p ≤ f) :
+    peakStep S' a t' f' p' ≤ peakStep S a t f p := by
+  unfold peakStep
+  split_ifs <;> linarith
+
+/-- The bonus is covered by the local score plus the assigned child
+costs P. B is their baseline, F the full target and p the smaller bonus.
+On agreement in a negative band z ≤ w. A zero p needs no noise test. -/
+theorem peakStep_le {S a t A m v τ B F P p g z w : ℝ}
+    (hs : a < S → S-A ≤ v) (ha : A+τ ≤ a) (ht : max a (A+m) ≤ t)
+    (htie : v ≠ m) (hb : B ≤ P) (hp : p ≤ F-B)
+    (hsmall : p ≤ 0 ∨ (z ≤ w ∧ w ≤ 0 ∧ p ≤ w^2 ∧ p ≤ g))
+    (hfull : max m τ < v → F ≤ P)
+    (hagree : τ < v → v < m → B + min g (z^2) ≤ P) :
+    B + peakStep S a t (F-B) p ≤ P := by
+  have ha' := (le_max_left a (A+m)).trans ht
+  have hm := (le_max_right a (A+m)).trans ht
+  unfold peakStep
+  split
+  next h =>
+    have hv := hs (ha'.trans_lt h)
+    have hf := hfull (max_lt (by linarith) (by linarith))
+    linarith
+  split
+  next h =>
+    have hv : τ < v := by linarith [hs h]
+    rcases lt_or_gt_of_ne htie with he | he
+    · rcases hsmall with hz | ⟨hzw,hw,hp',hg⟩
+      · linarith
+      · have hsq : w^2 ≤ z^2 := by
+          nlinarith [mul_nonneg (sub_nonneg.mpr hzw) (neg_nonneg.mpr hw)]
+        exact (add_le_add_right (le_min hg (hp'.trans hsq)) B).trans (hagree hv he)
+    · linarith [hfull (max_lt he hv)]
+  simpa using hb
+
+/-- A high maximum forces a large positive noise on agreement. -/
+theorem escape_noise {A a m z w : ℝ} (ha : A ≤ a)
+    (hm : 0.866*A+w < m) (hz : m ≤ A+z) (hw : 0 ≤ w-0.134*a) :
+    (w-0.134*a)^2 ≤ z^2 := by
+  exact pow_le_pow_left₀ hw (by linarith) 2
+
+/-- Inside a cap use its conditional lower expectation c, and outside
+use the pointwise escape payment e. No lower bound on the cap mass
+is required. -/
+theorem cap_credit {p c e a b : ℝ} (hp : p ∈ Icc (0 : ℝ) 1)
+    (ha : p*c ≤ a) (hb : (1-p)*e ≤ b) : min c e ≤ a+b := by
+  have h := mul_le_mul_of_nonneg_left (min_le_left c e) hp.1
+  have k := mul_le_mul_of_nonneg_left (min_le_right c e) (sub_nonneg.mpr hp.2)
+  linarith
+
+end OracleCount.Cart.WallStep
