@@ -1,0 +1,70 @@
+local_prefix	subject
+01ad4a5	Propagate four signed CART contact bounds through both children
+06c7f7b	Couple CART payment layers across a common selected history
+07ce019	Check the two-part octave decision with integer product bounds and exact minimum
+167f8e5	Stress-test the eight-cut CART score under inherited bridge constraints
+18d2587	Couple single-root CART to independent half roots and derive a continuous risk profile
+1a619f0	Bound signed CART payments over noise ranges and carry the wall to both eligible children
+1c2b69e	Bound low-noise distant CART winners by conditioning on the midpoint
+1e290e7	Make the dyadic tail estimate explicit and check the conditional cutoff arithmetic
+20a4f67	Prove finite range selection in Lean and refine the CART risk bound to 1.0420
+21fd6ef	Check one- and two-cut CART wall scores by direct bridge rejection
+28c6468	Compare CART winners at the shared random height to cancel common chord noise
+28e8414	Search competing CART peaks together across the rest of the octave
+2ac7ae6	Carry the signed CART parent constraint into the longer child's payment bound
+2d956d2	Bound eight-cut and full CART costs uniformly via signed ancestors and bridge strip sums
+3156fce	Reduce the single-root CART sign to a uniform two-wall bridge test
+355fba4	Control changes of Gaussian maximizers by the noise at the winner via softmax variation
+3607fae	Use a single pass of coupled CART cuts to obtain logarithmic over length tail bounds
+38ccf00	Audit CART scalar bounds with rationals and exercise the guarded search and pricing code
+38feb68	Test three inherited CART walls and prove the nonpositive stopping payment
+39c390c	Bracket CART contact envelopes by polygons and prove the switch allowance in Lean
+3c0fc13	Keep the competing CART peak with two local tests and compare the resulting scores
+419bae6	Bound competing-peak gains at four intermediate CART contact states
+47c5775	Prove CART witness payment, gain, mass subtraction and price optimality in Lean
+5eb6bbc	Integrate low-midpoint CART payments with a two-piece Brownian barrier
+5f5cf8c	Enclose positive CART winners and recover one and two signed cuts on four contact states
+636827b	Verify signed peak tests and the two-look CART risk decision in Lean
+65c1f69	Prove signed CART wall integrands, pruning loss and conditional mean bounds
+6ede80a	Enclose many CART root lengths on one adaptive Brownian path and pilot the full octave
+73f2b43	Export final signed CART nodes and four reproducible state-9 wall examples
+764f816	Bound first exceptional descendants across full-history CART subtrees
+7a920bb	Prove the inverse CART height map and its Lebesgue integral bound in Lean
+82af9b6	Enclose continuous contact masses with finite witness cutoffs and free segments
+843540f	Prove the CART contact sign and stopping comparisons and error accumulation in Lean
+8a7f555	Enclose the final signed CART payments on four cells with integer bounds
+8ba4b6c	Use child-dependent CART thresholds to raise the long-root lower bound above one
+933e418	Verify joint winner tests, child strip reduction and payment bounds in Lean
+95dca8a	Verify CART scaling and a joint test over closed length intervals in Lean
+96038ba	Pass to terminal contact laws and formalize the CART prefix and conditioning bounds
+99474db	Bound continuum CART between tested signals and give a convergent path-band lower bound
+9be6909	Derive a CART prefix integral with inherited barriers and test its mass and a restricted lower sum
+a1da6bb	Record the fixed-length CART test and verify the joint rejection rule in Lean
+a4f23ea	Lower-bound CART pruning by local charges and test the capped branch score
+aa6383e	Verify signed CART charge transfer and finite bridge correlation in Lean
+afd70da	Transfer CART two-cut gains to nearby envelopes and document the positive-winner bounds
+b0ca21c	Enclose signed CART witness prices over uncertain height and location masses
+b13130a	Count Brownian parabolic winner changes via lattice ties and exterior walks
+bac6b25	Sweep middle-half CART pruning over eight phases of a long root
+bbef182	Check CART cut alignment, the phase limit and a one-sided gap criterion in Lean
+bc47228	Enclose continuous CART stopping and prove a gap from 16-cell monitoring in four contact states
+bde12fa	Test the CART lower mean at a fixed length and bound the grid spacing for the octave
+c877518	Trace the single-root CART comparison and tighten the conditional risk gap to 1.33 percent
+c98543e	Measure branch recovery using conditional Brownian gaps and repeated alignment
+cd4ce72	Bound the last CART shift by 4.86 times the terminal length fraction and delay alignment three levels
+d24a5ba	Record the joint CART test across the first 128 closed length intervals
+d35327f	Record the successful full-octave CART test and archive the remaining 3968 intervals
+d38c12e	Cross-check the accelerated peak boxes against single-parameter CART searches
+d530ec2	Raise the draft long-root CART bound to 1.0590 using both bridge extrema
+d92af0c	Separate competing CART peaks from winner locations and test the resulting scores
+d9e7cc3	Integrate the final two signed CART cuts and measure sensitivity to inherited walls
+de8f49f	Verify CART survival moments, the uniform-location cost bound and a sharper conditional doubling gap in Lean
+e309a75	Check missed CART wall discard and compare grid and contact sign probabilities
+e547637	Reduce a deterministic CART lower sum to prefixes of one selected branch
+e5bc5c1	Order signed winning CART cuts by drift for a fixed reference node
+e8acc49	Bound CART charges along a selected branch with a shared adaptive Brownian path
+e941bd8	Integrate the two CART tests with joint bridge extrema and partial switch credit
+eca19fe	Retry branch matching to obtain near inverse-length mean and variance bounds for CART
+f36089b	Bound the contribution of short selected CART intervals by a deterministic bridge tube test
+f3c3e4f	Track first failures of the shared-window CART coupling across a million mesh trials
+f896f90	Include the wall step proofs in the CART Lean audit instructions

@@ -2,6 +2,12 @@
 
 **The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block.
 
+## Long-root handoff
+
+**Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired-endpoint experiment](../sim/cart/paired/README.md) explains how to continue the calculation and locate the earlier local commits.
+
+**Computer-assisted.** The last recorded full-pruning calculation at `d530ec2` gave $LC(R)>1.0590$ for every $R>0$ in the Brownian model including the common root noise. It uses one inherited line and 82 signed noise ranges. The probability arguments and numerical lower sums still need review. The Lean checks covered reductions and implications conditional on the numerical bounds. The later two-line experiment is separate.
+
 ## What the bounds say
 
 In the Brownian model the best equal width is $h=\sqrt[3]6$. A fresh block has length $L=2h$ and costs **3** in expectation when bisected. The table gives total expected cost per block including the common root noise. Divide by $L$ for the risk constant. CART tests every fraction in $[1/4,3/4]$. Perfect pruning may use the truth and the whole path, but must keep the locations of retained cuts.
