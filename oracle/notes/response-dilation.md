@@ -3,7 +3,8 @@
 The [compact Wiener pool](#the-compact-wiener-pool) and its
 [unit-increment limit](response-tubes.md#from-the-derivative-to-the-pressure)
 are **Lean**. The [tilted block bounds](response-profile.md#tilted-brownian-blocks)
-use the same pressure. Transfer to the empirical histogram remains open.
+use the same pressure. The [direct empirical tests](response-profile.md#from-regular-tiles-to-the-proposed-price)
+transfer the comparison to the histogram in [SlopeSumPriceProfile.test](../lean/Penalised/FastSlopeSumPriceProfile.lean).
 No human has read these proofs.
 
 ## Model and finite horizons

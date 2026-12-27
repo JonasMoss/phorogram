@@ -1,12 +1,30 @@
 # Which deterministic price minimises expected loss?
 
-**Proposed theorem for the histogram, conditional on the paper reductions below.** Use the
-[global model](critical-global.md#statement), including continuous cut
-locations, at least one sloping piece, $L=2\log(n^{-1/3}/w)\to\infty$,
-$nw/(\log n)^3\to\infty$ and $d=(n/L)^{1/3}$. Fix a measurable
-one-unit near maximiser at each deterministic price $\lambda\ge0$ per
-unit of $W_\alpha$. Write $R_n(\lambda)=d^2\mathbb E D_\gamma(f,\widehat f)$,
-using raw heights for $\gamma>0$ and $1/n$ uniform mixing for twice
+**Lean.** [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean)
+characterises all asymptotically optimal deterministic prices for the
+empirical histogram. The coefficient of $\log L$ is $11/3$ for every
+fixed fitting power $\alpha\ge0$ and evaluation power $\gamma\ge0$.
+
+Use the [global model](critical-global.md#statement). Take iid data from
+a positive continuous [density](../lean/H1Counts/Public.lean) on $[0,1]$
+with [finitely many pieces](../lean/Penalised/FastMarkedPieces.lean).
+Each is flat or $C^{1,\eta}$ with $\eta>0$ and $|f'|$ bounded above and
+away from zero. Require at least one slope. The derivative may jump at
+junctions. Such a density is Lipschitz and hence in $H^1[0,1]$.
+Use continuous cut locations with minimum width $w=w_n>0$ eventually,
+$L=2\log(n^{-1/3}/w)\to\infty$, $nw/(\log n)^3\to\infty$ and
+$d=(n/L)^{1/3}$.
+
+For every sufficiently large $n$ and each deterministic price
+$\lambda\ge0$ per unit of $W_\alpha$, take an
+[observable fit](../lean/Penalised/FastEventMeas.lean) within one unit
+of the supremum of the [doubled score](../lean/Penalised/FastScore.lean)
+almost surely. Observability means that the graph of bin membership
+has a measurable version in the sample and the two endpoints.
+The [family](../lean/Penalised/FastAttainedFamily.lean) can be arbitrary
+in price. Write $R_n(\lambda)=d^2\mathbb E D_\gamma(f,\widehat f)$
+for the [scaled expected loss](../lean/Penalised/FastMarkedSplit.lean).
+Use raw heights for $\gamma>0$ and $1/n$ uniform mixing for twice
 forward KL. Raw forward KL can have infinite expectation.
 
 All integrals below are over the slopes. Set
@@ -14,57 +32,27 @@ $$
  r=(6f/f'^2)^{1/3},\quad T=\int f^\gamma/r,\quad C=T/2,\quad
  A=\frac{\int f^\gamma}{3\sqrt{2\pi}},\qquad b=2C/3=T/3.
 $$
-The predicted price, on the project's doubled score scale, is
+Put $P=L+\tfrac{11}{3}\log L$, $s_*=2\log(A/(2b))$ and
+$m_n=\inf_{\lambda\ge0} R_n(\lambda)$. For every eventually
+nonnegative deterministic price sequence the theorem gives
 $$
- \boxed{\lambda_* = L+\tfrac{11}{3}\log L
-           +2\log\!\left(\frac{\int f^\gamma}
-                                  {2\sqrt{2\pi}\,T}\right)+o(1).}
+ \boxed{L[R_n(\lambda_n)-m_n]\to0
+ \quad\Longleftrightarrow\quad
+ \lambda_n=L+\tfrac{11}{3}\log L+2\log\!\left(\frac{A}{2b}\right)+o(1).}
 $$
-Here optimality means within $o(1/L)$ of the infimum of **scaled**
-expected loss over deterministic prices. The conjecture concerns
-price differences. It does not give the absolute risk to that precision.
+Equivalently the constant is
+$2\log(\int f^\gamma/(2\sqrt{2\pi}\,T))$. Thus any exact minimisers,
+if they exist, obey the same expansion. The result controls risk
+differences at precision $o(1/L)$ in scaled units, or $o(1/(d^2L))$
+in expected divergence. The absolute risk at that precision is separate.
 
-**Lean checkpoint.** [The global first-order result](price-localisation.md#first-order-risk)
-proves 1 below, including the reference risk limit and exclusion of
-other price ratios. The [expected short loss](critical-geometry.md#expected-short-bin-loss)
-supplies the short formula in 2. [AttainedShort.balance](../lean/Penalised/FastAttainedShort.lean)
-proves $L S_n\to2b$ if and only if $\lambda-P\to s_*$ at ratio one.
-Whether optimality forces this balance remains open.
-[AttainedLower](../lean/Penalised/FastAttainedLower.lean) shows that a
-one-sided estimate suffices to prove optimality of the proposed price
-and necessity of its correction. It asks for
-$$
- \liminf\frac{L[H_n(P+s)-H_n(P+s_*)]-b(s-s_*)}{D(s)}\ge0
-$$
-throughout the first-order optimal region. To prove sufficiency of
-$s\to s_*$ the matching upper estimate is needed only there, along
-sequences converging to $s_*$. The full profile below uses the stronger
-two-sided estimate.
-
-[WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
-is **Lean, conditional**. The [Brownian pressure step](response-tubes.md#from-the-derivative-to-the-pressure)
-is proved in Lean. The remaining hypotheses are [empirical pressure
-comparisons for the two signs](response-profile.md#empirical-comparison).
-These use the uncapped realised long loss, including flats and junctions.
-The [expected regular-tile pressure bound](response-profile.md#expected-pressure-on-regular-tiles)
-is **Lean** for both signs, including summation over all slopes.
-[SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
-is **Lean** for [both signs at the original fit](response-profile.md#local-comparison-with-all-bin-widths).
-[SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
-is **Lean** for [clipping and tiling on the slope union](response-profile.md#removing-slope-bins-from-the-missed-charge).
-[SlopeSumFlats.tail](../lean/Penalised/FastSlopeSumFlats.lean)
-is **Lean** for the [entire missed charge, including flats](response-profile.md#long-loss-meeting-flats).
-[SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
-is **Lean, conditional** on [the change in expected tile gain at both signs](response-profile.md#from-regular-tiles-to-the-proposed-price).
-The [fixed cap and terminal surcharge](response-profile.md#fixed-cap-and-removal-of-short-bins)
-and the [expected all-long comparison](response-profile.md#count-tests-and-the-all-long-comparison)
-are **Lean**. [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
-is **Lean, conditional** on [short-count tests in the logarithmic window](response-profile.md#count-tests-and-the-all-long-comparison).
-The [mixed-width geometry](response-profile.md#geometry-with-both-short-and-long-bins)
-and [coupled comparison](rare-exterior.md#tilted-fits-on-an-interior-window)
-are **Lean**. [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
-is **Lean, conditional** on [two interior count estimates](response-profile.md#two-tests-on-interior-short-counts).
-No human has read these proofs.
+[SlopeSumOptimal.optimal](../lean/Penalised/FastSlopeSumOptimal.lean)
+allows subsequences of sample sizes.
+[SlopeSumOptimal.attainable](../lean/Penalised/FastSlopeSumOptimal.lean)
+constructs an admissible family and verifies optimality of $P+s_*$.
+[SlopeSumPriceExample.linear](../lean/Penalised/FastSlopeSumPriceExample.lean)
+checks the density $f(x)=1/2+x$ and $w_n=n^{-1/2}$ for all fixed
+nonnegative powers. No human has read these proofs.
 
 ## How the constants arise
 
@@ -78,35 +66,39 @@ as $x\to\infty$, uniformly in the allowed $r$. This computes the
 tail of a limiting function. The [long-bin profile](../lean/Penalised/FastOptimal.lean)
 gives $C(\lambda/L)^{2/3}$, with slope $b/L$ at $L$. Balancing the
 two changes per unit price suggests $x=2\log L+s$. At
-$P=B_L+2\log L$ the predicted scaled risk difference, multiplied by
-$L$, is
+$P=B_L+2\log L$ the limit of $L[R_n(P+s)-R_n(P)]$ for fixed $s$ is
 $$
  G(s)=bs+A(e^{-s/2}-1).
 $$
 Its unique minimum is at $s_*=2\log(A/(2b))$. For constant $r$ this
-is $2\log(r/(2\sqrt{2\pi}))$. The predicted short contribution there
-is $2b/L$ to leading order.
+is $2\log(r/(2\sqrt{2\pi}))$. By [AttainedShort.balance](../lean/Penalised/FastAttainedShort.lean),
+at price ratio one the short contribution is asymptotic to $2b/L$
+exactly for these optimal prices. The direct proof of the price uses
+the rare-event estimates below and is independent of the proposed
+fixed-offset law at $B_L$.
 
-## Conditional argmin theorem
+## Risk differences and the argmin
 
 Split $R_n=H_n+S_n$ by integrating the pointwise Bregman loss on
 long and short bins respectively, shorts having width at most
-$d^{-1}L^{-6}$. Both contributions are nonnegative. Assume the
-following sequential estimates, also along subsequences.
+$d^{-1}L^{-6}$. Both contributions are nonnegative. The argument uses two
+[sequential estimates](#how-the-stochastic-estimates-fit-together),
+valid also along subsequences.
 
 1. $R_n(P)\to C$, and any prices with $R_n(\lambda)\le R_n(P)+o(1)$
    satisfy $\lambda/L\to1$ and $\lambda-B_L\to+\infty$.
 2. For every $s=o(L)$ with $2\log L+s\to+\infty$, put
-   $D(s)=1+|s-s_*|+A e^{-s/2}$. Assume
+   $D(s)=1+|s-s_*|+A e^{-s/2}$. Then
    $$
     L[H_n(P+s)-H_n(P)]=bs+o(D(s)),\qquad
     LS_n(P+s)=A e^{-s/2}+o(D(s)).
    $$
 
-Then a sequence achieves the stated optimality **if and only if**
-$\lambda=P+s_*+o(1)$, and
+**Lean.** [SlopeSumPriceProfile.fixed_gap](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+and [SlopeSumPriceProfile.infimum_shift](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+give, for each fixed $t$,
 $$
- \inf_{\lambda\ge0}R_n(\lambda)=R_n(P)+G(s_*)/L+o(1/L).
+ L[R_n(P+t)-m_n]\to G(t)-G(s_*),\qquad L[m_n-R_n(P)]\to G(s_*).
 $$
 
 **Proof.** By 1 any $o(1/L)$ near minimiser has an offset covered
@@ -126,44 +118,37 @@ is required. [Lean](../lean/Penalised/FastRiskTransfer.lean)
 checks this transfer from the displayed expansion, including
 unbounded offsets.
 
-## How the paper inputs fit together
+## How the stochastic estimates fit together
 
-For 1 use [localisation by comparison of weights](price-localisation.md).
-This avoids using the global fixed-offset curve and the divergent
-bracket. The [local Gaussian scans](../PENALISED-SCAN-LEAN.md) enter the weight comparison.
+**Lean.** For 1 use [localisation by comparison of weights](price-localisation.md#first-order-risk).
+For 2 the [expected short-loss theorem](critical-geometry.md#expected-short-bin-loss)
+gives the exponential term throughout the stated range.
 
-For 2 the [expected short-loss theorem](../lean/Penalised/FastMarkedRisk.lean)
-works throughout the stated range. In particular the short expectation
-is $o(1/L)$ for $s\to+\infty$ with $s=o(L)$.
+For the long formula, [SlopeSumPriceProfile.responses](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+compares the fit at $P+s$ with the fit at $P+s_*$, with error $o(D(s))$
+after multiplication by $L$. Subtract the comparison at $s=0$ to use
+$P$ as reference. The proof tests the realised long loss at opposite
+small tilts. The [Brownian pressure estimate](response-tubes.md#from-the-derivative-to-the-pressure)
+controls the change of the homogeneous cost. The
+[regular-tile comparison](response-profile.md#expected-pressure-on-regular-tiles)
+transfers it to the sample. The [missed-loss bounds](response-profile.md#long-loss-meeting-flats)
+include junctions and flats.
 
-For the long formula use [the pressure comparison](response-window.md#secants-in-the-tilt).
-The [unit-increment theorem](response-tubes.md#from-the-derivative-to-the-pressure) gives
-$\sqrt p[j(p+1)-j(p)]\to0$ for $j(p)=F'_-(p^{-1/2})$.
-For any two prices in $[L/2,2L]$, telescoping unit steps bounds
-$\sqrt L$ times the slope variation by $o(1)$ times one plus
-their separation, uniformly. For a fixed tilt $v=\pm a$,
-$0<a\le1$, both price arguments of each secant in that calculation
-lie within $O(1+|s|)$ of $P$. Enlarge the interval by one unit at
-each end to cover left and right derivatives at any corners.
-This supplies the required slope bound without an exceptional set.
+Short bins change the optimum of each tilted tile. To bound the
+change, charge each short a surcharge and integrate its selected
+count until all shorts disappear. The
+[two interior count tests](response-profile.md#two-tests-on-interior-short-counts)
+control the tail and match the two tilts at any fixed positive
+surcharge. [SlopeSumOptimal.counts](../lean/Penalised/FastSlopeSumOptimal.lean)
+proves both from the [shifted scan](rare-exterior.md#tilted-fits-on-an-interior-window).
+Pairing the [resulting bounds at opposite signs](response-profile.md#why-the-signs-suffice)
+and sending the tilt to zero gives the response. The [paper audit](../reviews/price-chain.md)
+discusses a separate route via selected sampling noise.
 
-Consequently the long-only negative secants have the common expansion
-$c_n+bs/L+O(a/L)+o((1+|s|)/L)$. The surcharge transfer adds the
-common $T/L$ and errors $o((1+e^{-s/2})/L)$ for each fixed $a$.
-Compare to the two bounds at zero offset, divide by $D(s)/L$,
-take the limit superior in absolute value and finally send $a$ to
-zero. This proves 2. In particular the long error need not be
-$o((1+|s|)/L)$ at negative diverging offsets.
+To reproduce the endpoint and its axiom report, run from the repository root
 
-These are paper reductions. See the [chain audit](../reviews/price-chain.md)
-for the checks, dependencies and remaining Lean work.
-
-An [alternative loss perturbation](price-loss-tilt.md) charges the
-realised long-bin loss, including sampling noise. It avoids the
-separate selected-noise limit. Its coefficient error and a localisation
-argument using qualitative long-weight convergence have Lean proofs.
-The empirical comparison and homogeneous slope estimates are still
-required.
+    lake build Penalised
+    lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
 ## Why first-order risk estimates alone are insufficient
 
@@ -180,10 +165,6 @@ including the exceptional bins and expectation tails. The [Lean profile calculat
 proves strict minimality at $s_*$ for $G$. Its theorem
 `priceRisk_min` also gives the exact minimiser $P+s_*$ for
 $b(\lambda-L)/L+A\exp(-(\lambda-B_L)/2)$ for every $L,A,b>0$.
-The [conditional infimum theorem](../lean/Penalised/FastAttainedInfimum.lean)
-now compares with the actual infimum over prices, using the long-risk
-response relative to the fit at $P+s_*$. The response hypothesis still
-needs proof.
 
 For 2 the profile itself has the stated increments by the mean value
 theorem. Its error may be larger than $1/L$. For example, in the
@@ -197,7 +178,7 @@ spacing correction up to logarithms about the price-dependent
 target and finds a common sampling variance $T/L$. It relates the long estimate in 2
 to the response of the weighted count less a cubic spacing defect.
 It gives the long estimate for positive $s$ growing faster than $L^{2/3}\log L$.
-The remaining scales include all bounded offsets. A correction common to nearby prices cancels
+This spacing argument alone leaves bounded offsets undecided. A correction common to nearby prices cancels
 in 2. A correction $L^{-1}g(s)$ varying on bounded offsets instead
 adds $g(s)-g(0)$ to $G$, potentially moving its minimiser. First-order
 risk control alone cannot distinguish these possibilities.

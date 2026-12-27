@@ -421,25 +421,16 @@ if $\lambda-P\to t$. The two endpoint cases also hold in both
 directions. $L S_\gamma$ vanishes exactly when $\lambda-P\to+\infty$
 and diverges to infinity exactly when $\lambda-P\to-\infty$.
 
-### What remains for the optimal price
+### From short loss to the optimal price
 
-The [global first-order theorem](price-localisation.md#first-order-risk)
+**Lean.** The [global first-order theorem](price-localisation.md#first-order-risk)
 proves $H_\gamma\to T_\gamma/2$ at ratio one and excludes every
-other limiting price ratio from first-order optimality. Put
-$c=T_\gamma/3$, $A=A_\gamma$, $s_*=2\log(A/(2c))$ and
-$P=L+\tfrac{11}3\log L$. The remaining question concerns increments
-of $H_\gamma$ at this finer scale.
-
-[AttainedLower.necessary](../lean/Penalised/FastAttainedLower.lean)
-would force $s\to s_*$ for every price $P+s$ within $o(1/L)$ of
-the infimum if
-$$
- \liminf\frac{L[H_\gamma(P+s)-H_\gamma(P+s_*)]-c(s-s_*)}
-                   {1+|s-s_*|+Ae^{-s/2}}\ge0
-$$
-whenever $s=o(L)$ and $2\log L+s\to+\infty$. The converse only
-needs the matching upper estimate when $s\to s_*$. See the
-[optimal-price draft](critical-optimum.md).
+other limiting price ratio from first-order optimality.
+[SlopeSumPriceProfile.responses](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+controls the increments of $H_\gamma$ on the finer scale.
+[SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean)
+gives the [sharp price for total loss](critical-optimum.md).
+No human has read these proofs.
 
 ### Verification of expected short bin loss
 

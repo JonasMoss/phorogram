@@ -14,7 +14,7 @@ Lean proof or external peer review.
    gives a remainder small relative to the rare term. That term
    can grow exponentially in the magnitude of the offset after
    multiplication by $L$. The earlier linear remainder would not
-   follow. The [revised theorem](../notes/critical-optimum.md#conditional-argmin-theorem)
+   follow. The [revised theorem](../notes/critical-optimum.md#risk-differences-and-the-argmin)
    uses $1+|s-s_*|+A e^{-s/2}$ throughout. The limiting risk
    gap dominates this denominator away from every neighbourhood
    of the minimiser. The conclusion and the constant are unchanged.

@@ -89,8 +89,9 @@ including exceptional samples, junctions and flats. It proves a
 strict gap for prices with bounded-above transition offsets near
 ratio one. The [global first-order result](notes/price-localisation.md#first-order-risk)
 now covers all ratios and proves the reference risk limit. The
-[optimal-price argument](notes/critical-optimum.md) still needs
-control of long-bin risk changes at order $1/L$.
+[long-bin response](lean/Penalised/FastSlopeSumPriceProfile.lean)
+controls risk changes at order $1/L$ for fixed offsets, giving the
+[sharp price](notes/critical-optimum.md) (**Lean**).
 
 ## Reproduction
 
