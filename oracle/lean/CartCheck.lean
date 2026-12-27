@@ -9,6 +9,7 @@ import HaarRisk.CartWindow
 import HaarRisk.CartCancel
 import HaarRisk.CartTilt
 import HaarRisk.CartAlign
+import HaarRisk.CartBranch
 
 open OracleCount.Cart
 
@@ -90,3 +91,11 @@ open OracleCount.Cart
 #print axioms Align.accumulate
 #print axioms Align.budgets
 #print axioms Align.branch_gap
+#print axioms Branch.witness
+#print axioms Branch.chord
+#print axioms Branch.possible
+#print axioms Branch.gain_eq
+#print axioms Branch.stump
+#print axioms Branch.charge_one
+#print axioms Branch.reserve
+#print axioms Branch.enclosed

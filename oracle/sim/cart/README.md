@@ -286,3 +286,7 @@ for m in 32 128; do
   done
 done
 ```
+
+### Adaptive sampling at the target lengths
+
+The [one-branch experiment](branch/README.md) follows a uniform location from a single long root, refining the same Brownian path wherever a cut is still possible.
