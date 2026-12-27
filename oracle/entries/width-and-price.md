@@ -96,7 +96,7 @@ Brownian motion with slope 1.
   gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
   at every width for $\lambda\ge1.58$, and in parts of the interior.
   At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
-  gives $K_*>0.5752$, over $1.339$ times the constant for an oracle that
+  gives $K_*>0.581$, over $1.352$ times the constant for an oracle that
   places cuts by true loss. At price two the risk exceeds $0.87$.
   This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
   for $I/J^{1/3}\ge0.95$ when the price is at least two, including
@@ -106,7 +106,7 @@ Brownian motion with slope 1.
   gives risk above $0.828$ through $1.17$ at zero price and excludes
   floors through $1.16$ at prices up to $0.016$. At every price
   the [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin)
-  gives risk above $0.636$ from $1.9$ and the
+  gives risk above $0.647$ from $1.9$ and the
   [wide-bin proof](../notes/bin-response.md#a-second-square-in-the-odd-projection)
   gives $0.8255>r_*$ from $2.543$.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)

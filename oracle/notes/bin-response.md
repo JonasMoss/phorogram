@@ -1028,9 +1028,9 @@ exceeds the entry in the second row for any fixed floor $\delta\ge d$.
 We allow an expected score deficit $o(L)$ and require empirical bin
 heights.
 
-| $d$ | 1.585 | 1.6 | 1.7 | 1.8 | 1.9 | 2 | 2.1 | 2.2 | 2.3 | 2.4 | 2.5 |
+| $d$ | 1.552 | 1.6 | 1.7 | 1.8 | 1.9 | 2 | 2.1 | 2.2 | 2.3 | 2.4 | 2.5 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Risk | 0.5752 | 0.578 | 0.595 | 0.615 | 0.636 | 0.659 | 0.683 | 0.710 | 0.738 | 0.768 | 0.799 |
+| Risk | 0.581 | 0.589 | 0.606 | 0.626 | 0.647 | 0.669 | 0.693 | 0.719 | 0.747 | 0.776 | 0.808 |
 
 An independent AI agent checked the proof and reproduced all eleven
 rows. No human has read this. On an interval shorter than
@@ -1039,6 +1039,9 @@ square of a moving average of the error is determined by its risk
 and a single extra number, the sum of squared jumps per length.
 We use two estimates for the latter, one from the Gaussian response
 on intervals containing a cut and one from the geometry of long bins.
+The Gaussian estimate also uses two facts about the fit. Each jump
+stays constant across a whole interval of starting points, and the
+error has slope $-1$ between cuts.
 
 ### Two measurements of the same jumps
 
@@ -1096,26 +1099,69 @@ $O(\omega^{-2})$ tail. For large $l$ use
 $b_l^2\le\min(1,4/(\omega l)^2)$, whose integral and right sum are
 $O(1/l)$.
 
-Completing the square against $AH$ yields
-$$
- R_L\ge dM/6-d^2/12+\int(2U_l-U)\,d\nu-o(1).
-$$
-For the lag difference complete the square against $c+kDH$, for
-$k>0$. At starts $x$ with no cut in $(x,x+d]$ we have $Dg(x)=0$,
-so the remaining square is $(c+kDH(x))^2$. Such starts occupy a mean
-fraction $1-d\int l^{-1} d\nu$. Charge $r^2$ on this set for
-$0<r<c$ and pay the shortfall over the whole circle. With $Z$ a
-standard normal define
+### What the two squares retain
+
+Write $S=DH$, $Z=c+kS$ with $k>0$, and shift the centred average
+to write $f(x)=A(e-H)(x+d/2)$. Completing the two squares gives
 $$
  \begin{aligned}
- C&= E(r^2-(c+k\sqrt{6V} Z)^2)_+,\\
- F_l&=2kV_l-k^2V+\tfrac16\left[r^2(1-d/l)-C-(d-c)^2\right].
+ R_L&\ge dM/6-d^2/12+\int(2U_l-U)\,d\nu
+       +L^{-1}E\|f\|^2-o(1),\\
+ dM/6&\ge d^2/6+\int(2kV_l-k^2V-(d-c)^2/6)\,d\nu
+       +(6L)^{-1}E\|Dg-Z\|^2-o(1).
  \end{aligned}
 $$
-By stationarity of the filtered field, convergence of its variance
-and $\int Dg=dL$, this gives
+Here $\int Dg=dL$. The last $d$ units of each bin form a plateau
+of $Dg$, with value the jump at the right endpoint. The rest of
+that bin is a gap of length $w=l-d$ on which $Dg=0$. The following
+estimates hold pathwise before we take any expectations. In particular
+we need no independence of the cuts from the Gaussian field.
+
+**The average on a gap.** Fix $0<y<d$ and $h>0$. Use the coordinate
+$u$ measured from the gap midpoint. We have $f'=-1-S/d$ there, so
+for $z\ge0$, integration by parts gives
 $$
- dM/6\ge d^2/6+\int F_l\,d\nu-o(1).
+ \int_{\rm gap} f^2\ge\int_{\rm gap}(-2zuf-z^2u^2)
+  =(2z-z^2)w^3/12+\int_{\rm gap} j S,
+ \qquad j=\frac zd(w^2/4-u^2).
+$$
+Use $jS\ge-yj-hj^2/2-(-y-S)_+^2/(2h)$ and pay the last term
+over the entire circle. The integrals of $j,j^2$ are $zw^3/(6d)$
+and $z^2w^5/(30d^2)$. Maximising the quadratic in $z$ gives
+$z=(1-y/d)/(1+hw^2/(5d^2))$. Thus
+$$
+ \begin{aligned}
+ L^{-1}E\|f\|^2 &\ge \int T_l\,d\nu-o(1),\\
+ T_l&=\frac{(1-y/d)^2(l-d)^3}{12l(1+h(l-d)^2/(5d^2))}
+     -\frac{E(-y-S)_+^2}{2h}.
+ \end{aligned}
+$$
+For signal slope $t_0>0$ replace $1-y/d$ by $t_0-y/d$, taking
+$y<dt_0$, since $f'=-t_0-S/d$. In the constants here and below
+use the limiting stationary field, with $S$ of variance $6V$.
+The Gaussian covariances converge by the same Riemann sum argument
+as above.
+
+**The difference on a plateau.** Put $s=d/2$ and fix $B>0$.
+Pair each point $x$ of the first half of a plateau with $x+s$.
+The sum of the two squared errors in approximating $Z$ by the
+same jump is at least $(Z(x)-Z(x+s))^2/2$. Define
+$$
+ Y(x)=\min\{B,(Z(x)-Z(x+s))^2/4,(Z(x)-Z(x-s))^2/4\}.
+$$
+The pair pays for both $Y(x)$ and $Y(x+s)$. Taking the minimum
+over both directions removes any dependence on the choice of half.
+Consequently we can integrate $Y$ on the whole circle at a cost
+of $B$ per unit gap length. On the gaps themselves the squared
+error is $Z^2$. Charge $r^2$ there for $0<r<c$ and subtract
+$(r^2-Z^2)_+$ everywhere. Since the mean gap fraction is
+$\int(1-d/l)\,d\nu$, the result is
+$$
+ \begin{aligned}
+ dM/6&\ge d^2/6+\int F_l\,d\nu-o(1),\\
+ F_l&=2kV_l-k^2V+
+ \tfrac16\left[(r^2-B)(1-d/l)+E Y-E(r^2-Z^2)_+-(d-c)^2\right].
+ \end{aligned}
 $$
 
 ### Jumps next to long bins
@@ -1149,7 +1195,7 @@ Combine the lag bound with weight $\beta\in(0,1)$ and the long-bin
 bound with weight $1-\beta$. Put $q=(1-\beta)d/6$. The result is
 $$
  (1+qt)R_L\ge \int
- [2U_l-U+d^2/12+\beta F_l+q(G_l-d)]\,d\nu-o(1).
+ [2U_l-U+T_l+d^2/12+\beta F_l+q(G_l-d)]\,d\nu-o(1).
 $$
 The [rational checker](../sim/homogeneous/check-lag.py) verifies
 that the integrand uniformly exceeds $(1+qt)$ times the claimed
@@ -1172,19 +1218,62 @@ gives $B''(u)=[-2x+2u+(u+x-y)_+]/(xy)^2$ for $0\le u\le d$.
 Average $B$ against the width-$d$ triangular density for $U_l$ and
 take $(B(0)-B(d))/3$ for $V_l$. Mix the two choices of $j$ linearly.
 
-For $C$ round $k\sqrt{6V}$ down to a multiple of $10^{-9}$, costing
-at most $2r\cdot10^{-9}$ by the Lipschitz constant and $E|Z|<1$.
+For $E(r^2-Z^2)_+$ round $k\sqrt{6V}$ down to a multiple of
+$10^{-9}$, costing at most $2r\cdot10^{-9}$ by the Lipschitz
+constant and the first absolute moment of a standard normal.
 Integrate on the interval where the payoff is positive, using the
 degree 240 upper Taylor polynomial in $z^2/2$ for $e^{-z^2/2}$
-and $1/\sqrt{2\pi}<0.398942281$.
+and $1/\sqrt{2\pi}<0.398942281$. For the gap term round
+$\sigma=\sqrt{6V}$ up, which increases the expected squared
+shortfall. With $x=y/\sigma$ it equals
+$$
+ (\sigma^2+y^2)\left(\tfrac12-\int_0^x\varphi(t)\,dt\right)
+ -y\sigma\varphi(x)
+$$
+for the standard normal density $\varphi$. Use its lower bound
+from the degree 49 Taylor polynomial in $t^2/2$ and
+$1/\sqrt{2\pi}>0.3989422$.
 
-Multiply the desired difference by $l^2$. The result is polynomial
-of degree at most five between the breakpoints
-$d,2d,2a-d,l_0,l_0-d,l_0+d$ in range. On the final unbounded
-interval its degree is at most four. Use the reciprocal variable
-there and multiply the polynomial at $1/z$ by $z^4$. Its value at
-zero is $qt/12>0$. The checker tests positivity by bisecting until
-all degree-five Bernstein coefficients are positive, computing them
-by Lagrange interpolation at six equidistant nodes. This gives
-uniform slack on bounded sets, and the original difference grows
-quadratically at infinity.
+To compute $E Y$, let $C(u)$ be the covariance of $Z$ at lag $u$.
+Set $P(u)=\langle p^2\cos(u\omega)\rangle$, so
+$C(u)=k^2(2P(u)-P(u-d)-P(u+d))$. For each term in $p^2$ use
+$$
+ \langle b_i^2 b_j^2\cos(u\omega)\rangle
+ =\sum_{m,n=-1}^1 e_m e_n\frac{(u+mi+nj)_+^3}{6i^2j^2},
+ \qquad (e_{-1},e_0,e_1)=(1,-2,1),
+$$
+by convolving the two triangular densities, or taking four
+derivatives and using vanishing at $-\infty$. The half-sum and
+half-difference of the two variables $Z(x)-Z(x\pm s)$ are
+independent centred normals by reflection, with respective variances
+$$
+ a_1^2=(3C(0)+C(2s)-4C(s))/2,\qquad
+ a_2^2=(C(0)-C(2s))/2 .
+$$
+In polar coordinates for two independent standard normals the
+squared radius divided by two is exponential of mean one.
+Reflect to the first quadrant, split at $\pi/4$ and use the
+tangent $t$ of the angle from the nearer axis. Integrating the
+capped payoff over the radius gives
+$$
+ E Y=\frac2\pi\sum_{(i,j)=(1,2),(2,1)}
+ \int_0^1 q_{ij}(1-e^{-B/q_{ij}})\frac{dt}{1+t^2},
+ \qquad q_{ij}=\frac{(a_i-a_jt)^2}{2(1+t^2)}.
+$$
+Use zero at $q_{ij}=0$. Since the payoff increases with $q_{ij}$,
+take lower bounds on each of 256 equal cells using the endpoints
+and enclosing the standard deviations to $10^{-9}$. Use the
+reciprocal of the degree 12 Taylor sum for $e^{B/q_{ij}}$ as an
+upper bound on $e^{-B/q_{ij}}$, round the contributions down to
+multiples of $10^{-9}$ and use $\pi<3.141593$.
+
+Multiply the desired difference by $l^2(1+h(l-d)^2/(5d^2))$.
+The result is polynomial of degree at most seven between the
+breakpoints $d,2d,2a-d,l_0,l_0-d,l_0+d$ in range. On the final
+unbounded interval its degree is at most six. Use the reciprocal
+variable there and multiply the polynomial at $1/z$ by $z^6$.
+Its value at zero is $qth/(60d^2)>0$. The checker tests positivity
+by bisecting until all degree-seven Bernstein coefficients are
+positive, computing them by Lagrange interpolation at eight
+equidistant nodes. This gives uniform slack on bounded sets,
+and the original difference grows quadratically at infinity.

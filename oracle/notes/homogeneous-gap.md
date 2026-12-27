@@ -14,7 +14,7 @@ No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.5752$. In particular even hindsight tuning costs over $1.339$
+$K_*>0.581$. In particular even hindsight tuning costs over $1.352$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
@@ -27,7 +27,7 @@ The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
 leaves $1.17<\delta<2.543$ for a pointwise failure. The
 [jump bound](bin-response.md#7-a-lag-shorter-than-every-bin) gives
-$R>0.636$ from $\delta=1.9$ at every price.
+$R>0.647$ from $\delta=1.9$ at every price.
 An independent AI agent checked the bounds. No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
@@ -2062,7 +2062,7 @@ All three use normal cells of width $1/6$.
 |---:|---:|---:|---:|
 | 1.12 | 2.3664 | 0.87 | 8 |
 | 1.125 | 2.3697 | 0.87 | 8 |
-| 1.585 | 2.736 | 0.805 | 8 |
+| 1.552 | 2.7055 | 0.805 | 8 |
 
 **Using a score at smaller floors.** For $0<a\le b$ put
 $$
@@ -2388,7 +2388,7 @@ Expected score deficits $o(L)$ are allowed.
 
 | $p$ | $r$ | $d$ | $a$ | $b$ | $z$ |
 |---:|---:|---:|---:|---:|---:|
-| 0 | 0.5752 | 1.585 | — | — | — |
+| 0 | 0.581 | 1.552 | — | — | — |
 | 0.25 | 0.595 | 1.8 | 0.82 | 1.15 | 1.12 |
 | 0.5 | 0.640 | 2 | 0.87 | 1.09 | 1.39 |
 | 0.8 | 0.695 | 2.2 | 0.92 | 1.04 | 1.70 |
@@ -2399,7 +2399,7 @@ Expected score deficits $o(L)$ are allowed.
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.5752>\tfrac23 r_*,\qquad K_*>1.339\,C,
+ K_*>0.581>\tfrac23 r_*,\qquad K_*>1.352\,C,
 $$
 where $C<0.4295$ is the [Brownian constant for placing the cuts by
 true loss](parabolic-excursions.md#4-one-extra-split-per-bridge-excursion).
@@ -2415,7 +2415,7 @@ $\mu_0=(1.96394-r)/3.18$, using the same count bound. The
 $1/d<3\mu_0$ and, for $p>0$, (8) with positive margin at
 $\alpha=3d(r-p\mu_0)$. The row at $p=0$ uses the
 [signed bridge certificate](#zero-price-and-the-score-derivative)
-at $d=1.585$ with $\alpha=2.736>3dr$. As in the price test,
+at $d=1.552$ with $\alpha=2.7055>3dr$. As in the price test,
 the score drops by at most $\lambda/d$ per length when this same
 competitor is used at price $\lambda$.
 

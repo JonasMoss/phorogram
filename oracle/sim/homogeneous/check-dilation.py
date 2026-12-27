@@ -53,11 +53,11 @@ assert a == Q(".9")
 
 # The first row combines check-signed-bridge.py and check-lag.py.
 # For the remaining prices use the triangular response below.
-assert Q(".5752")**3 > Q(1, 6)
-assert Q(".5752") > Q("1.339") * Q(".4295")
-d = Q("1.585")
-assert 1/d < 3*(Q("1.96394")-Q(".5752"))/Q("3.18")
-assert 3*d*Q(".5752") < Q("2.736")
+assert Q(".581")**3 > Q(1, 6)
+assert Q(".581") > Q("1.352") * Q(".4295")
+d = Q("1.552")
+assert 1/d < 3*(Q("1.96394")-Q(".581"))/Q("3.18")
+assert 3*d*Q(".581") < Q("2.7055")
 for row in [
     ("1.8",  ".25",  ".595", ".82",  "1.15", "1.12"),
     ("2",    ".5",   ".64",  ".87",  "1.09", "1.39"),
