@@ -263,9 +263,8 @@ supplies the shape hypothesis from the two endpoint trials and the
 [Gaussian score bound](response-tubes.md#finite-gaussian-score-bound).
 The comparison can equivalently be proved by constructing comparison
 partitions as described below. A [second criterion](#from-regular-tiles-to-the-proposed-price)
-tests the original fit directly. Its open inputs are the change in
-expected gain on one tile and, when flats occur, an estimate for the
-original fitted long bins meeting a flat.
+tests the original fit directly. Its remaining inputs concern the change
+in expected gain on a single slope tile at the two signs of the tilt.
 
 ### Empirical comparison
 
@@ -674,17 +673,25 @@ scaling or restricting to long bins.
 * [SlopeSumSelected.expected](../lean/Penalised/FastSlopeSumSelected.lean)
   yields constants $K,C_0$ and nonnegative integrable $R$ with
   $h\mathbb E R\le C_0/L^2$. Simultaneously for all subsets $C$ of
-  fitted bins contained in the **union** of the slopes,
+  fitted bins, including those meeting flats,
   $$
       n\sum_{I\in C}\ell_I\le K(\#C\,L+R).
   $$
+  [SlopeSumFlatCost.constants](../lean/Penalised/FastSlopeSumFlatCost.lean)
+  bounds $n\ell_I$ by a constant times
+  $n\sum_{d\in S}|I\cap d|^3+Z_I^2+1$ on the height event, including
+  the $1/n$ mixture for KL. For a bin in the slope union,
   [SlopeSumUnion.longest](../lean/Penalised/FastSlopeSumUnion.lean)
-  places at least $|I|/\#S$ of each such bin in one slope piece.
-  [SlopeSumLoss.constants](../lean/Penalised/FastSlopeSumLoss.lean)
-  bounds $n\ell_I$ by a constant times $n|I|^3+Z_I^2+1$ on the
-  height event, including the $1/n$ mixture for KL. The polynomial
-  envelope pays for the complementary event.
-* Take only bins with positive missed charge in this last estimate.
+  places at least $|I|/\#S$ in one slope. If the bin contains an
+  entire slope, use the positive minimum length of the fixed set of
+  slope pieces. Otherwise, when it meets a flat, the
+  [common height argument](../lean/Penalised/FastSlopeSumFlat.lean)
+  gives the same value on every flat portion inside the bin.
+  The projection loss is at most the cost of this constant reference.
+  The integrand vanishes on the flats and on each slope $d$ is at
+  most a constant times $|I\cap d|^2$. Integrating gives the cube.
+  The polynomial envelope pays for the complementary height event.
+* Apply the estimate to bins in the slope union with positive missed charge.
   In units of $n\ell_I$, each covered bin then pays $L^2$ toward
   the cap. This absorbs its $KL$ allowance eventually.
   For the number $m$ of uncovered long bins in the slope union,
@@ -695,38 +702,57 @@ scaling or restricting to long bins.
   [SlopeSumOmit.compare](../lean/Penalised/FastSlopeSumOmit.lean)
   uses $LJ(I)=hn\ell_I$ on long bins to conclude.
 
+### Long loss meeting flats
+
+**Lean.** Under the same assumptions, for any deterministic $p/L\to1$,
+[SlopeSumFlats.limit](../lean/Penalised/FastSlopeSumFlats.lean) and
+[SlopeSumFlats.tail](../lean/Penalised/FastSlopeSumFlats.lean) prove
+$$
+    L H_n^{\rm flat}(p)\to0,\qquad L R_G\to0
+    \quad\text{uniformly in the tiling }G.
+$$
+The second statement uses the [preceding estimate](#removing-slope-bins-from-the-missed-charge)
+for the other bins. The first follows from a stronger simultaneous
+bound. For every $\epsilon>0$, eventually there is an integrable
+random upper bound with expectation at most $\epsilon$ for
+$L\sum_{I\ {\rm meeting\ a\ flat}} J(I)$, almost surely for all
+$p\in[0.98L,2L]$ and all one-unit near-maximisers.
+[SlopeSumFlats.direct](../lean/Penalised/FastSlopeSumFlats.lean)
+includes every bin that crosses between a slope and a flat.
+
+To see why, let $m$ be the number of bins meeting a flat.
+[SlopeSumMeeting.expected](../lean/Penalised/FastSlopeSumMeeting.lean)
+controls $hLm$ by a single random variable with expectation tending
+to zero. Cover each flat by at most $1+4/(hL^3)$ tiles of length at
+most $hL^3$. The [sparse tile bound](../lean/Penalised/FastShapeSparse.lean)
+counts all bins meeting the tiles, including their edge bins.
+On the exceptional height event the count is at most $n$ eventually
+since $nw\ge1$. Apply the selected loss estimate to these bins,
+using $LJ(I)\le hn\ell_I$. The upper bound is $K(hLm+hR)$.
+
 ### From regular tiles to the proposed price
 
-**Lean, conditional.** [SlopeSumExterior.optimal](../lean/Penalised/FastSlopeSumExterior.lean)
+**Lean, conditional.** [SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
 gives the [sharp optimality equivalence](#pressure-comparison) for the
 same model and observable family as the [pressure criterion](#empirical-comparison).
-It has two open inputs. Write
+Only the change in expected tile gain remains open. Write
 $$
  g_v(x)=\mathbb E\sup_{B\in\mathcal F(x)}C_v(B)
        -\mathbb E\sup_{B\in\mathcal R_v(x)}\{hS_p(B)-vJ(B)\}.
 $$
 
-1. **Change in tile gain.** For each fixed $0<a\le1$ and each
-   $\epsilon>0$, eventually for every tile of length $t$ strictly inside
-   one slope piece, require
-   $$
-     L[g_v(x)-g_0(x)]\le t\,\epsilon D(s).
-   $$
-   Use $v=a$ throughout the first-order optimal region and $v=-a$
-   along every sequence with $s\to s_*$. This compares two differences.
-   The zero-tilt gain need not be negligible.
-2. **Long loss meeting flats.** Along every sequence with $s\to s_*$
-   require $L H_n^{\rm flat}(p)\to0$. By the
-   [missed charge bound](#removing-slope-bins-from-the-missed-charge)
-   this gives $L R_G\to0$ uniformly over tilings, as used by
-   [SlopeSumReduction.optimal](../lean/Penalised/FastSlopeSumReduction.lean).
-
-**Lean, conditional.** When every piece is sloping,
-[SlopeSumExterior.slopes](../lean/Penalised/FastSlopeSumExterior.lean)
-requires only input 1, with both signs as stated.
+For each fixed $0<a\le1$ and each $\epsilon>0$, eventually for every
+tile of length $t$ strictly inside one slope piece, require
+$$
+   L[g_v(x)-g_0(x)]\le t\,\epsilon D(s).
+$$
+Use $v=a$ throughout the first-order optimal region and $v=-a$
+along every sequence with $s\to s_*$. The zero-tilt gain need not
+be negligible. These conditions are the same with and without flats,
+by the [long loss estimate](#long-loss-meeting-flats).
 
 [SlopeSumGain.summed](../lean/Penalised/FastSlopeSumGain.lean) sums the
-first bound using total tile length at most one. The resulting bound on
+bound using total tile length at most one. The resulting bound on
 $L[\Delta F_G(v)-(U_G(v)-U_G(0))]$ also suffices directly in
 [SlopeSumReduction.test](../lean/Penalised/FastSlopeSumReduction.lean).
 Use the particular tiling supplied by the regular-tile theorem.
@@ -823,7 +849,7 @@ From the repository root run
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
     lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The three audits cover 111, 100 and 193 declarations respectively.
+The three audits cover 111, 100 and 213 declarations respectively.
 They use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
 No human has read these proofs.

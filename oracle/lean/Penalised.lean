@@ -551,6 +551,9 @@ public import Penalised.FastSlopeSumEnvelope
 public import Penalised.FastSlopeSumExpectation
 public import Penalised.FastSlopeSumExterior
 public import Penalised.FastSlopeSumFit
+public import Penalised.FastSlopeSumFlat
+public import Penalised.FastSlopeSumFlatCost
+public import Penalised.FastSlopeSumFlats
 public import Penalised.FastSlopeSumForce
 public import Penalised.FastSlopeSumFrame
 public import Penalised.FastSlopeSumFree
@@ -566,6 +569,7 @@ public import Penalised.FastSlopeSumMany
 public import Penalised.FastSlopeSumMarked
 public import Penalised.FastSlopeSumMask
 public import Penalised.FastSlopeSumMean
+public import Penalised.FastSlopeSumMeeting
 public import Penalised.FastSlopeSumMissed
 public import Penalised.FastSlopeSumOmit
 public import Penalised.FastSlopeSumOptimum

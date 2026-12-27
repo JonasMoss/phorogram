@@ -52,10 +52,10 @@ is **Lean** for both signs, including summation over all slopes.
 is **Lean** for [both signs at the original fit](response-profile.md#local-comparison-with-all-bin-widths).
 [SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
 is **Lean** for [clipping and tiling on the slope union](response-profile.md#removing-slope-bins-from-the-missed-charge).
-[SlopeSumExterior.optimal](../lean/Penalised/FastSlopeSumExterior.lean)
-is **Lean, conditional** on [the change in tile gain at both signs](response-profile.md#from-regular-tiles-to-the-proposed-price)
-and, if flat pieces occur, a bound on long loss meeting flats near
-the proposed optimum.
+[SlopeSumFlats.tail](../lean/Penalised/FastSlopeSumFlats.lean)
+is **Lean** for the [entire missed charge, including flats](response-profile.md#long-loss-meeting-flats).
+[SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
+is **Lean, conditional** on [the change in expected tile gain at both signs](response-profile.md#from-regular-tiles-to-the-proposed-price).
 No human has read these proofs.
 
 ## How the constants arise

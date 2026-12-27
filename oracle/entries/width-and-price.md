@@ -154,9 +154,13 @@ near-maximisers. Put $B=L+\frac53\log L$.
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
 * **Optimality for total loss** (Lean, conditional).
-  [SlopeSumExterior.optimal](../lean/Penalised/FastSlopeSumExterior.lean)
+  [SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
   needs the [change in expected tile gain](../notes/response-profile.md#from-regular-tiles-to-the-proposed-price)
-  at each sign and, if flats occur, a bound on the long loss meeting flats.
+  at each sign.
+* **Long loss on bins meeting flats** (Lean).
+  [SlopeSumFlats.limit](../lean/Penalised/FastSlopeSumFlats.lean)
+  proves [negligibility at price ratio one](../notes/response-profile.md#long-loss-meeting-flats),
+  including crossings into slopes.
 * **Clipping and tile boundaries** (Lean).
   [SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
   controls the [missed loss on the slope union](../notes/response-profile.md#removing-slope-bins-from-the-missed-charge)
