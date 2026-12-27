@@ -111,7 +111,7 @@ For $k=1$ the mesh stump costs 3.673 (0.006). Giving away the whole subtree afte
 Run from the repository root.
 
 ```
-lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks
+lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit
 lake env lean oracle/lean/CartCheck.lean
 ```
 
