@@ -32,10 +32,8 @@ def guards():
     assert h*h < Q("0.000001")
     assert 2 * Q(".999")**2 / h > 2000
     upward = Q(N, 2**2000)
-    # E exp(-64 U |Z|) <= (2+log 64)/64. e < 3 by its series.
-    assert exp_lower(Q("4.16")) > 64
-    legs = 6 * N * 3**40 * (Q("6.16") / 64)**49
-    assert legs < Q(1, 10**22)
+    legs = 2*N*face_bound(12, 12) + 4*N*face_bound(16, 40)
+    assert legs < Q(4, 10**10)
     return span, slope, upward, legs
 
 
@@ -65,7 +63,53 @@ def localization():
     return slopes, displacement
 
 
+def face_bound(n, cutoff):
+    # b_1 = 1, b_2 = sqrt(pi/2) < 1.254, b_{j+2} = b_j/j.
+    assert Q(11, 7) < Q("1.254")**2
+    b = Q(1) if n % 2 else Q("1.254")
+    for j in range(1 if n % 2 else 2, n, 2):
+        b /= j
+    return b * Q(cutoff, 32)**(n-1) / factorial(n-1)
+
+
+def obstruction():
+    r = 127*h
+    start = 1612*r + h/2
+    assert 1 < start < 257 and 513 < start + 3*127 < 769
+    assert 1024*r == 127 and r < Q(1, 8)
+    assert Q(".2") < Q(".0002")*2/h-Q(".17")
+    assert Q(".0002")*2/h+Q(".17") < Q(".6")
+    assert Q(".17")-64*Q(".00001") > Q(".169")
+    floor = Q(".169")**2*(1-1/(16*r)-Q(1, 128))
+    assert floor > Q(".0139")
+    assert Q("3.464")**2 < 12
+    assert (3*Q("3.464")/16+Q(".75"))*(4*r)**2 > Q(".34")
+    assert 2*r*Q(".17")+Q(".1")+Q(".0005") < Q(".15")
+    assert Q(".55")*(1+Q(".85")) > 1 and Q(".85")**2 < 1-Q(".51")**2
+    # Reflection and the cap estimate. Round each summand up separately.
+    def tail(b, duration):
+        return 50 / exp_lower(2*(Q(".96")*b)**2/duration)
+
+    failure = 2*N*(tail(Q(".1"), h/2)+tail(Q(".01"), h/1000))
+    assert failure < Q(".000001")
+    price = Q(0)
+    for i in range(-64, 65):
+        u = (abs(i)+Q(".51"))*h
+        assert u < Q(".51")*r
+        b = Q("3.464")*(2*r*r-Q("1.55")*u*u)-Q(".17")*(r+(i+1)*h)-Q(".0005")
+        assert b > Q(".05")
+        price += -((-2*tail(b, h/2)) // Q(1, 10**10)) * Q(1, 10**10)
+    assert price < Q(".01")
+    bad = Q(".000002")
+    diff = Q(".00001") + Q(".01")/4 + 8*bad - (1-bad)*Q(".0139")
+    assert diff < Q("-.0113") and Q("1.2")*diff < Q("-.0135")
+    assert Q(".17")*h+2*Q(".00001") < Q(".0002")
+    assert 2*Q(".0002")*32*Q(".4") < Q(".006")
+    print("adverse shapes: mesh floor", float(floor), "node failure bound", float(price))
+
+
 def check():
+    obstruction()
     bounds = guards() + localization()
     for name, value in zip(("span", "slope guard", "upward", "leg cap",
                             "all long slopes", "displacement"), bounds):

@@ -559,5 +559,7 @@ simultaneous bounds use a union bound over both targets in both runs.
 Run `python3 bound_ancestry.py` for the [localization and fluctuation
 bounds](../../notes/cart-ancestry.md#deterministic-reduction-of-the-paired-mean).
 The checker uses rational arithmetic, including upper bounds for normal
-tails. It reads no sample files. It checks the error allowances only.
+tails. It checks the shorter face limits and the [conditional
+counterexample](../../notes/cart-ancestry.md#why-a-bound-for-every-set-of-vertices-fails).
+It reads no sample files.
 The average of conditional prices still requires a lower bound.

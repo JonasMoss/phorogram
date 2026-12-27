@@ -53,6 +53,8 @@ open OracleCount.Cart
 #print axioms Ancestry.box_budgets
 #print axioms Ancestry.box_minorant
 #print axioms Ancestry.box_mean
+#print axioms Ancestry.adverse_mesh
+#print axioms Ancestry.adverse_means
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half

@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -326,14 +326,30 @@ If the mesh heights at the larger splits are retained as specified below, the su
 
 ### Shortening the window and the groups
 
-Retain $[122,648]$ for group endpoints, with an extra block on either side for contact tests. Work in the original coordinates. Only use groups of lengths $(64,134]$, and on nodes longer than 64 search the candidate list within three blocks of the midpoint. Use the same tile computations and the same constant fallback, with prices always in $[0,8]$. Omit the global range guards. An empty large-node search can just discard that group. Write $X_0,M_0$ for these local scores. Keep the original face limits and the slope guard on the retained cells for $X_0$. Use the same grid alignment, the same traversal order on the retained pairs and the same within-pair order of evaluating children. Either fixed child order works when used consistently. The whole comparison in (D) allows $0.0000005$ for this localization.
+Retain $[122,648]$ for group endpoints, with an extra block on either side for contact tests. Work in the original coordinates. Only use groups of lengths $(64,134]$, and on nodes longer than 64 search the candidate list within three blocks of the midpoint. Use the same tile computations and the same constant fallback, with prices always in $[0,8]$. Omit the global range guards. An empty large-node search can just discard that group. Write $X_0,M_0$ for these local scores. Keep the slope guard on the retained cells for $X_0$. Return zero for $X_0$ as soon as an initial leg accepts 12 faces or a refinement leg accepts 16. Use the same grid alignment, the same traversal order on the retained pairs and the same within-pair order of evaluating children. Either fixed child order works when used consistently. The whole comparison in (D) allows $0.0000005$ for this localization.
 
 Here are the probability bounds. Use $h=1/1024$, $N=770/h$, and ordinary Brownian motion $W$ before adding the arches of (C). An arch has height less than $10^{-6}$. We can discard the following events.
 
 * The bound $B$ in the construction exceeds $64^2/25$, or $W'$ exceeds the grid maximum plus 1. The range argument of (A) and bridge reflection bound the sum of probabilities by $8\bar\Phi(5.86)+N e^{-2(0.999)^2/h}$.
 * The slope guard fails. At some grid witness an increment of $W$ measured backwards or forwards over at most one block must exceed 9 in the requisite direction, since $W'\ge W$. Reflection gives $4N\bar\Phi(9)$.
-* Some leg would accept 50 faces. With independent draws continued past stopping for this argument, the [ratio recursion](#sampling-the-lower-convex-minorant-in-one-cell) shows that the sum of 49 independent copies of $U|Z|$ must be at most $40\sqrt h/2=5/8$. Here $U$ is uniform and $Z$ standard normal, independently. Indeed the $i$th normal forces the next slope increment to be at least $2|Z_i|U_{i+1}/\sqrt h$. Since the half-normal density is at most one, integrate $\min(1,1/(64|Z|))$ on the three ranges cut at $1/64$ and 1 to get $E e^{-64U|Z|}\le(2+\log64)/64$. At most $6N$ legs start, including both pieces of a single refinement in a cell. Conditional on the data at each start the same estimate applies. The union bound is $6N e^{40}((2+\log64)/64)^{49}$. Other vanishing-duration or endpoint-gap failures have probability zero in exact arithmetic.
+* An initial leg would accept 12 faces or a refinement leg 16, as bounded below. Vanishing-duration or endpoint-gap failures have probability zero in exact arithmetic.
 * Some interval of length $l\in[64,256]$ has absolute path slope above 1 for $W$ or $W'$. For endpoints in unit cells $j$ apart this needs an absolute increment of $W$ above $\max(64,j-1)-10^{-6}$. Bound one orientation by the increment on the intervening fixed interval plus two independent outward Brownian maxima over the end cells. The increment has variance $j-1$ and the maxima have standard half-normal laws. A union over the four signs and both orientations costs at most $8\bar\Phi(7.8)$ per pair, since the threshold divided by $\sqrt{j+1}$ exceeds 7.8 for $63\le j\le257$. There are at most $770\cdot195$ pairs.
+
+**Shorter face lists.** Let $p_n(K,d,r)$ denote the chance of accepting at least $n$ more faces on a leg with remaining slope budget $K>0$, duration $d$ and ratio $r>0$ in the [one-face recursion](#sampling-the-lower-convex-minorant-in-one-cell). For $n\ge1$,
+$$
+ p_n(K,d,r)\le\frac{b_n d^{(n-1)/2}}{(n-1)!}
+   \min\{K^{n-1},K^n/(nr)\},\qquad
+ b_n=\frac{\sqrt\pi}{2^{(n-1)/2}\Gamma(n/2)}.
+$$
+For $n=1$ this is the probability of $c<K$ for $c$ uniform on $(0,r)$. Conditional on $c$ put $v=r-c$, $q=1+Z^2/(dv^2)$. The next duration and ratio are $d'=d/q$, $r'=vq$. For $n\ge2$ integrate the second bound for $p_{n-1}(K-c,d',r')$ over the normal first. With $Z=\sqrt d\,v t$ and the normal density at most $1/\sqrt{2\pi}$,
+$$
+ E[(d')^{(n-2)/2}/r'\mid c]\le
+ \frac{d^{(n-1)/2}}{\sqrt{2\pi}}\int_{\mathbb R}(1+t^2)^{-n/2}dt
+ =d^{(n-1)/2} b_n/b_{n-1}.
+$$
+The integral follows by the beta integral. The average of $(K-c)_+^{n-1}$ is bounded by both $K^{n-1}$ and $K^n/(nr)$, proving the claim.
+
+Use $d\le h$ and the first bound at the start of each leg, conditional on the preceding observations. There are at most $2N$ initial legs with budget 12 and $4N$ refinement legs with budget 40, since only one segment per cell can be refined and it is divided into two pieces. The sum of the probability bounds for the earlier stops is below $4\cdot10^{-10}$, using $b_1=1$, $b_2<1.254$ and $b_{n+2}=b_n/n$. This counts only failure of the shorter calculation and leaves the original definition of $X$ unchanged.
 
 **All large winners at once.** Suppose a winner $x$ on one of these intervals is at displacement $d\ge3$ to the right of its midpoint. Write $N_y$ for the chord minus the path at $y$, $a_0=\sqrt3/2$ and $v_y$ for $v$ in (A). For $y=x-t$ with $0<t\le3$, take any eligible challenger, using grid points for the mesh. The score comparison in (A) gives
 $$
@@ -355,7 +371,7 @@ The sum is normal with variance $hS_2$ and the supremum is independently half-no
 
 **Why trimming preserves the computation.** Off these exceptions every eligible large split in either computation is the true winner by (A), including on the extra endpoint pairs tested for $X$. If both children are longer than 64 we can use them as separate groups, dropping any disjoint one. This has identical projected cost. Repeat until one child has length at most 64. The parent then has length at most $2(64+3)=134$, the longer child at most 70, and every grandchild at most 38. Conversely every retained covering was available originally. The extended contact tests for the retained group endpoints and cuts fit in $[121,649]$.
 
-For $X$ we must also preserve which refinements are made. The program evaluates every overlapping pair in increasing right endpoint and, for a given right endpoint, decreasing left endpoint, even at an unreachable start. An overlapping child longer than 64 is therefore already cached. A disjoint child contributes zero without a search. A pair longer than 134 can make no new tile query. Deleting such pairs preserves the order of all other observations, including the choice between refining a cell and taking negative witnesses. Couple by attaching independent conditional random inputs to cells before the searches. This argument only compares the two computations up to their first discrepancy, so bounding guard failures in the original run suffices.
+For $X$ we must also preserve which refinements are made. The program evaluates every overlapping pair in increasing right endpoint and, for a given right endpoint, decreasing left endpoint, even at an unreachable start. An overlapping child longer than 64 is therefore already cached. A disjoint child contributes zero without a search. A pair longer than 134 can make no new tile query. Deleting such pairs preserves the order of all other observations, up to a possible earlier face stop, including the choice between refining a cell and taking negative witnesses. Couple by attaching independent conditional random inputs to cells before the searches. This argument only compares the two computations up to their first discrepancy, so bounding guard failures in the original run suffices.
 
 **Computer-assisted.** [Rational checks](../sim/cart/bound_ancestry.py) give $16.32$ times the sum of the bounds above less than $0.0000005$, using $\bar\Phi(z)\le0.4e^{-z^2/2}/z$ and positive partial sums for exponentials. The multiplier is the range length of $f(X-M)$. Consequently
 $$
@@ -445,6 +461,68 @@ $$
 $$
 The middle step uses the triangle inequality and Cauchy–Schwarz. Average over regions. With the localization debit included the two subtractions are less than $0.00672$ and $0.00318$, respectively. This proves (D). The argument removes the need to integrate the minimizing mesh price itself on a certified region. It does not show that the remaining difference of conditional prices is small.
 
+### Why a bound for every set of vertices fails
+
+**Computer-assisted.** Let $\mathcal H$ consist of the true vertices of the initial truncated minorants on the full $[0,770]$, before revealing any free grid ordinate. There is a set of $\mathcal H$ of positive probability on which
+$$
+ E[F\mid\mathcal H]<-0.0135,\qquad
+ E[Y(W)-M\mid\mathcal H]<-0.0113. \tag{G}
+$$
+Here $W$ is standard Brownian motion, $W'$ gives $X$ as in (C), and the second comparison uses the original continuous score. The example has just **one completed face on each side** of every cell minimum. The probabilities of the bridge crossings are bounded by [rational inequalities](../sim/cart/bound_ancestry.py). AI agents independently checked the argument and numerical bounds. No human has read this.
+
+**Geometry.** Put $r=127h$. Prescribe grid values from the triangular function
+$$
+ P(t)=0.17\,\mathrm{dist}(t,4r\mathbb Z).
+$$
+Mark cells whose centers are $x_*+jr$ for $x_*=1612r+h/2$ and integers $j$ from 0 through 3072. Three consecutive groups of length $127=1024r$ starting at $x_*$ cover the window. Their midpoints and every midpoint down to spacing $r$ are marked. All bottom intervals to be split have length $2r$ and centers at odd $j$. Thus the center of each is half a cell to the right of the middle of a linear piece of $P$.
+
+**Prescribing the minorants.** In every cell $[a,a+h]$ place the minimum at its center. Its height in $W$ is $-0.0004$ in marked cells and $P(a+h/2)-0.0002$ elsewhere. On each leg prescribe one face ending at distance $\epsilon>0$ from the cell edge. In an unmarked cell the final true vertex on each side has height $P(\text{edge})-24\epsilon$. In a marked cell the two final heights are $-0.0002$. For small $\epsilon$ the outward slopes lie strictly between $0.2$ and $0.6$. Extrapolate at slope 12 as usual.
+
+Every grid point has at least one incident unmarked cell. Its largest extrapolation tends to its prescribed grid value from below. The terminal factor at the pinned starting point is positive. Formula (E) shows that the free mesh heights concentrate at their prescribed values as $\epsilon\downarrow0$. In detail, write $y=P(\text{edge})-12\epsilon+z$ with $z>0$. Each unmarked factor is proportional to $z\exp(-(z+12\epsilon)^2/(2\epsilon))$. Two such factors give convergence by scaling $z$ by $\sqrt\epsilon$. With one unmarked and one marked factor the marked factor is a decreasing function of $z$ for small $\epsilon$, since its Gaussian center is a fixed positive distance below the truncation. This can only improve the upper tail over a single unmarked factor. The same scaling covers the unpaired final endpoint.
+
+Fix $\epsilon$ sufficiently small that all grid values are within $10^{-5}$ of their prescribed values with conditional probability above $1-10^{-6}$. There are finitely many cells. The bound persists on a sufficiently small open neighborhood of the prescribed data by continuity of the truncated integrals. This neighborhood in minimum, minimum time, face lengths and slopes has positive probability by the joint density in (E). We can shrink it further below, keeping every completed face shorter than $h/2$ and every terminal segment shorter than $h/1000$.
+
+**Mesh floor.** On the grid event just described, any leaf of length above $1/8$ pays at least $1/16$ per unit in bias. A shorter leaf lying on a single linear piece has length at least $1/32$ by balance, hence absolute slope at least $0.17-64\cdot10^{-5}>0.169$. Each kink belongs to the interior of at most one leaf. The short leaves crossing kinks therefore occupy at most $(L/(2r)+1)/8$ in a tile of length $L>16$. Using the telescoping formula above gives
+$$
+ M\ge 0.169^2(1-1/(16r)-1/128)>0.0139.
+$$
+The guard passes. Taking the cap, spreading over the overlap, and allowing the fallback all preserve this floor.
+
+**Continuous prices.** First take the exact shapes. For $W$ and $W'$ the marked centers are contacts and all prescribed midpoint splits maximize the signed score. Each is at a common minimum for the respective path. The lower supporting segments have outward slopes dominating the arch derivative and the unmarked cells are higher. Thus the signed contrast at the midpoint is $Al/2$, and away from it is at most $A\sqrt g<Al/2$. For a negative challenger to tie, its height above the endpoint chord must be at least
+$$
+ A g+(Al/2)\sqrt g\ge (3A/16+3/4)l^2 .
+$$
+
+Contacts and positive maximizers persist at the corresponding perturbed vertices. For contact use the strictly positive outward slopes near each center and strict quadratic slack away from it. For the signed score use the lower supporting segments, adding the arch for $W'$. On the two adjacent faces the score bound has strictly positive incoming and strictly negative outgoing derivative at the exact center. Outside neighborhoods of these centers there is strict slack on compact sets. All comparisons involve finitely many prescribed intervals. The three groups still cover the window, the tile lengths remain below 64 and the final leaf lengths below $1/8$. The split noises and tile root noises vanish at the prescribed centers. Shrink the neighborhood so that the sum of all these noises, normalized and spread over the window, is below $10^{-5}$ for each path.
+
+**Negative challengers.** Given the grid and vertices, each segment consists of a supporting line plus the norm of a vector bridge with one zero endpoint. By the triangle inequality the height above the chord of its actual endpoint values is bounded by the norm of the centered vector bridge. For duration $d$ the probability of this norm exceeding $b$ anywhere is at most
+$$
+ 50\exp(-2(0.96b)^2/d).
+$$
+Indeed at the first crossing a direction uniform on the unit sphere projects the vector to at least $0.96b$ with probability $1/50$ by the spherical cap area. In any fixed direction use ordinary bridge reflection. On all $2N$ completed faces require this norm below $0.1$, and on the $2N$ terminal segments below $0.01$. The sum of the failure probabilities is below $10^{-6}$. Together with the grid event this gives a good event of conditional probability above $1-2\cdot10^{-6}$. On it the full height range for both paths is below $0.15$, so the excursion in (C) is impossible. At lengths $l\ge4r$ the negative threshold exceeds $0.34$ before perturbation, so all these splits hold.
+
+At each bottom node separately consider the 129 cells with indices $i=-64,\ldots,64$ relative to the central cell, oriented in the direction of increasing $P$. These cover the perturbed search. The absolute displacement from the original midpoint is bounded by $u_i=(|i|+0.51)h<0.51r$. At the prescribed length $2r$ the negative threshold is at least
+$$
+ A(g+r\sqrt g)\ge 3.464(2r^2-1.55u_i^2)
+$$
+by $r-\sqrt{r^2-u_i^2}\le0.55u_i^2/r$. The largest prescribed grid value in cell $i$ is at most $0.17(r+(i+1)h)$ in either orientation. Thus set
+$$
+ b_i=3.464(2r^2-1.55u_i^2)-0.17(r+(i+1)h)-0.0005>0.05 .
+$$
+The last subtraction covers the marked depth $0.0004$, the grid tolerance, the arches and arbitrarily small perturbations of the vertices and the negative threshold. A negative win on the good event requires exceeding $b_i$ on a completed face. Given any grid within tolerance the probability of this failure at the node intersected with the good event is at most
+$$
+ 100\sum_{i=-64}^{64}\exp(-4(0.96 b_i)^2/h)<0.01 .
+$$
+The factor 100 includes both faces. This estimate needs no independence between nodes.
+
+Stop each failed bottom node for price $4l^3<l/4$, and split the others for their noise alone. The overlap-weighted lengths of these nodes sum to 256. They are fixed given $\mathcal H$, so on the good event the additional expected normalized cost, including its event indicator, is at most $0.01/4$. Use $X\le Y(W')$ there by the pathwise comparison in (C), which holds conditionally for almost every shape in the neighborhood. On the exceptional set use $X,Y(W)\le8$, $M\ge0$. The two conditional mean differences are therefore bounded above by
+$$
+ 10^{-5}+0.01/4+8\cdot 2\cdot10^{-6}-(1-2\cdot10^{-6})0.0139<-0.0113.
+$$
+Since $f(d)\le1.20d$, this proves (G).
+
+The particular neighborhood used here has probability less than $10^{-2N}$. Indeed on the grid event each grid increment has magnitude below $0.0002$, with unconditional probability below $0.006$ independently, and the neighborhood gives that event conditional probability above $1-10^{-6}$. This illustrates why (G) rules out a uniform conditional bound but says little about the unconditional sign. A proof still needs the weights of the regions contributing to (D), including the much more typical ones.
+
 ## Lean scope
 
 **Lean.** [CartAncestry.lean](../lean/HaarRisk/CartAncestry.lean) checks the algebraic contact comparison `Ancestry.contact` from the winning inequality and height bounds. In this statement divide heights by $l^2$, use fraction offsets $d,t$ from the midpoint and winner respectively, and write $z$ for the increment of $V$ and $\Delta$ for the whole increment, both scaled. The identity $v^2=1-4d^2$ gives the needed tangent inequality directly. `Ancestry.product_test` checks the false positive bound at any fixed positive null threshold given independent measurable scores in $[0,8]$ with the assumed means. The version with arbitrary product threshold and score bound is `Ancestry.product_test_at`.
@@ -456,5 +534,7 @@ The middle step uses the triangle inequality and Cauchy–Schwarz. Average over 
 **Lean.** `Ancestry.box_quadratic` verifies positivity of the polynomial in (F). `Ancestry.box_slope` and `Ancestry.box_boundary` check the two algebraic estimates in the gradient argument. `Ancestry.box_budgets` checks the numerical conversion to the two variance and error bounds. `Ancestry.box_minorant` gives a quadratic lower estimate for the paired transform.
 
 **Lean, conditional.** `Ancestry.box_mean` integrates that minorant with the one-sided certificates and the variance bound as hypotheses. The derivations of (E), (F) and the gradient sum are paper arguments.
+
+**Lean.** `Ancestry.adverse_mesh` and `Ancestry.adverse_means` verify the mesh floor arithmetic and the two final comparisons in (G) given the probability and price estimates.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

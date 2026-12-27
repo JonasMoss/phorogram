@@ -468,4 +468,22 @@ theorem box_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     linarith
   linarith
 
+/-! See oracle/notes/cart-ancestry.md, "Why a bound for every set of vertices fails". -/
+
+/-- The mesh floor after charging each kink at most once per tile. -/
+theorem adverse_mesh {r L : ℝ} (hr : r = 127/1024) (hL : 16 ≤ L) :
+    0.0139*L < 0.169^2*(L - (L/(2*r)+1)/8) := by
+  rw [hr]
+  norm_num
+  linarith
+
+/-- Conditional price arithmetic. The hypotheses bound the bad mass,
+the expected extra charge on bottom nodes and the mesh price. -/
+theorem adverse_means {e x y m f : ℝ}
+    (he : e ≤ 0.000002) (hm : 0.0139*(1-e) ≤ m)
+    (hx : x ≤ 0.00001 + 0.01/4 + 8*e) (hy : y ≤ 0.00001 + 0.01/4 + 8*e)
+    (hf : f ≤ 1.20*(x-m)) :
+    f < -0.0135 ∧ y-m < -0.0113 := by
+  constructor <;> linarith
+
 end OracleCount.Cart.Ancestry
