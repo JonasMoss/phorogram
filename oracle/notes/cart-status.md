@@ -4,7 +4,7 @@
 
 ## Long-root handoff
 
-**Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired-endpoint experiment](../sim/cart/paired/README.md) explains how to continue the calculation and locate the earlier local commits.
+**Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired-endpoint experiment](../sim/cart/paired/README.md) explains how to continue the calculation and locate the earlier local commits. The [recovery guide](../sim/cart/recovery/README.md) lists what survived and how to restore the files.
 
 **Computer-assisted.** The last recorded full-pruning calculation at `d530ec2` gave $LC(R)>1.0590$ for every $R>0$ in the Brownian model including the common root noise. It uses one inherited line and 82 signed noise ranges. The probability arguments and numerical lower sums still need review. The Lean checks covered reductions and implications conditional on the numerical bounds. The later two-line experiment is separate.
 
