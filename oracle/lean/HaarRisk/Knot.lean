@@ -7,6 +7,7 @@ public import HaarRisk.KnotBrownian
 public import HaarRisk.KnotListGap
 public import HaarRisk.KnotFreeMax
 public import HaarRisk.KnotRefit
+public import HaarRisk.KnotExterior
 import Mathlib.Tactic
 
 /-! # Gaussian selection on one or many trees

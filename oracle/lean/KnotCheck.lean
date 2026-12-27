@@ -67,3 +67,10 @@ open OracleCount.Knot
 #print axioms Free.Refit.compact
 #print axioms Free.Refit.independent
 #print axioms Free.Refit.independent_mean
+
+#print axioms Free.Merge.split
+#print axioms Free.Merge.pair
+#print axioms Free.Merge.bound
+#print axioms Free.exterior_path
+#print axioms Free.exterior
+#print axioms Free.exterior_mean
