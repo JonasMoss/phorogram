@@ -166,14 +166,21 @@ for d, b, price in [('2.632', '1.968', '12.3'), ('1.5', '2.6', '11.25')]:
     print('Core', d, 'price', price, 'score above', (score*10**6//1)/10**6)
     assert score > Q('1.771')-mu*price
 
-for width, cap in [('.74', '.01'), ('.70', '.16'), ('.60', '.50'), ('.50', '.80'),
-                   ('.40', '1.07'), ('.30', '1.31'), ('.20', '1.53'), ('.10', '1.74')]:
-    d, price = Q(width), Q(cap)
+# Price zero and the other end of each interval. For the latter, cube
+# the comparison with the minimum of (2-2/u^3)/(12 mu^2) + price*mu.
+for width, cap, stretch in [
+    ('.74', '.016', '1.003'), ('.70', '.24', '1.046'),
+    ('.60', '.65', '1.102'), ('.50', '.96', '1.134'),
+    ('.40', '1.21', '1.156'), ('.30', '1.42', '1.173'),
+    ('.20', '1.61', '1.186'), ('.10', '1.77', '1.197'),
+]:
+    d, price, u = map(Q, (width, cap, stretch))
     b = 3*d/10
-    assert 1/(d+b) > mu
+    assert competitor(d, b, Q(0), signed=True) > Q('2.159')
     score = competitor(d, b, price, signed=True)
     print('Core', d, 'price', price, 'score above', (score*10**6//1)/10**6)
-    assert score > Q('2.159')-mu*price
+    assert u >= 1
+    assert (r+Q('1.329')*u-score)**3 < Q(9, 16)*(2-2/u**3)*price**2
 
 # Single scan length, 43 starts in 48 cells. Whole-block noise in gaps.
 D = Q('2.4')

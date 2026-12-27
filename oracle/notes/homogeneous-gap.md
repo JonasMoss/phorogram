@@ -382,7 +382,7 @@ at each fixed tuning.
 
 | Largest floor | 0.74 | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|
-| Largest price | 0.01 | 0.16 | 0.50 | 0.80 | 1.07 | 1.31 | 1.53 | 1.74 |
+| Largest price | 0.016 | 0.24 | 0.65 | 0.96 | 1.21 | 1.42 | 1.61 | 1.77 |
 
 In particular the remaining zero-price interval is $0.74<\delta<2.632$.
 The argument bounds the loss directly and leaves the sign of
@@ -582,8 +582,20 @@ $M_0=1$, $M_{1/2}=2/\pi$ and $M_{z+1}=M_z(z+1/2)/(z+1)$.
 For $p$ at $\alpha=0.6$ integrate $e^{-x^2}\ge1-x^2$.
 
 * For the table take $d$ at the top of each column, $b=0.3d$ and
-  $\alpha=0.6$. At the listed price (4) exceeds $2.159-\mu_0\lambda$.
-  Since $1/D>\mu_0$ this holds down to zero price.
+  $\alpha=0.6$. At zero price (4) exceeds $2.159$. At the listed price
+  use $u=1.003,1.046,1.102,1.134,1.156,1.173,1.186,1.197$ in column
+  order. Minimise the cost of bias and price over all
+  $\mu>0$ by AM–GM, splitting the price in half. This gives
+  $$
+    \frac{2-2/u^3}{12\mu^2}+\lambda\mu\ \ge\
+    \left(\frac9{16}(2-2/u^3)\lambda^2\right)^{1/3}.
+  $$
+  By cubing, the checker verifies that (4) exceeds $0.83+1.329u$
+  minus this lower bound. For intermediate prices interpolate $u$
+  linearly from $1$ to the chosen value. For every fixed $\mu>0$
+  the upper bound before minimisation is convex in $(u,\lambda)$,
+  while (4) is affine in price. Thus both endpoint comparisons
+  extend to the entire interval.
 * At $(d,b,\lambda)=(1.5,2.6,11.25)$ and $(2.632,1.968,12.3)$ take
   $\alpha=+\infty$. The scores exceed $-2.05668$ and $-2.40377$
   respectively, both above $1.771-\mu_0\lambda$. Now $1/D<\mu_0$,
