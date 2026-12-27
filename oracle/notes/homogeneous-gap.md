@@ -14,7 +14,7 @@ No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.551$. In particular even hindsight tuning costs over $1.28$
+$K_*>0.551$. In particular even hindsight tuning costs over $1.56$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [wide-bin bound](bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
@@ -1641,14 +1641,14 @@ Expected score deficits $o(L)$ are allowed.
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.551>\tfrac23 r_*,\qquad K_*>1.28\,C,
+ K_*>0.551>\tfrac23 r_*,\qquad K_*>1.56\,C,
 $$
-where $C<0.4295$ is the [Brownian constant for placing the cuts by
-true loss](parabolic-excursions.md#4-one-extra-split-per-bridge-excursion).
+where $C<0.3527$ is the [Brownian constant for placing the cuts by
+true loss](parabolic-excursions.md#4-recursive-splitting-and-joining-blocks).
 Thus even hindsight choice of both tuning parameters leaves a
 strict gap to that oracle. The comparison with equal bins is stronger
-and remains open. An independent AI agent checked the argument and
-all seven numerical bounds. No human has read this.
+and remains open. An independent AI agent checked the seven numerical bounds on the fit.
+The updated ratio uses the separate upper bound on $C$. No human has read this.
 
 **Proof.** Argue by contradiction at limiting lower risk at most $r$.
 For $\delta\le d$ repeat the preceding price test at $(d,p)$ with

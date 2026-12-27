@@ -12,7 +12,7 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.1147 < C < 0.4295.
+    0.1147 < C < 0.3527.
 
 The lower bound is in section 3 and the upper bound in
 [parabolic-excursions.md](parabolic-excursions.md). Both use rational

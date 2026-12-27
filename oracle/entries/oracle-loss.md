@@ -60,7 +60,7 @@ condition on the tails, and the integral is finite in all these cases.
 
 | Statement | Status |
 |:--|:--|
-| $0.1147<C<0.4295$ | Computer-assisted: written proofs, last step in rational arithmetic ([lower](../notes/brownian-constant.md), [upper](../notes/parabolic-excursions.md)) |
+| $0.1147<C<0.3527$ | Computer-assisted: written proofs, last step in rational arithmetic ([lower](../notes/brownian-constant.md), [upper](../notes/parabolic-excursions.md)) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C=0.2197\pm0.0005$, where the error is partly a judgment | Simulation ([section 7](../notes/brownian-constant.md)) |
 | $0.2075\le C\le0.2262$ with 95 percent confidence, no extrapolation | Simulation ([section 6](../notes/brownian-constant.md)) |

@@ -1,5 +1,10 @@
 # Parabolic excursions and the honest histogram constant
 
+**Computer-assisted.** Section 4 gives $C<0.3527$ by repeating the
+split in each bridge excursion and then removing knots across block
+boundaries. Other AI agents checked the recursion and the rational
+certificate. No human has read this. The probability argument is on paper.
+
 We use the definitions and existence proof in [the Brownian note](brownian-constant.md).
 For a partition P of a path W write
 
@@ -138,7 +143,9 @@ A countable separating family of f and test densities therefore gives
 uniqueness almost surely. Substituting b=q f gives (2). Integrating over
 u recovers minus the derivative of (1).
 
-## 4. One extra split per bridge excursion
+## 4. Recursive splitting and joining blocks
+
+### One extra split per bridge excursion
 
 On a length T block, take all zeros of the residual Brownian bridge as
 in the earlier note. In each excursion also split at U if Z<1. The
@@ -167,17 +174,214 @@ Using (2), substituting v=U/L and w=(Tx)^(3/2) z, gives
 [Deterministic quadrature](../sim/parabolic_airy.R) gives about 0.4287105
 at T≈3.64445. This number describes the upper bound, not the optimum.
 
-A simpler rigorous certificate uses Jensen twice. Since E area=sqrt(π/8)
-(by the one-time Maxwell law), Ψ(s)≥exp(-s sqrt(π/8)). Average over v
-with density 8 sqrt(v(1-v))/π. The mean of v^(3/2)+(1-v)^(3/2) is
-256/(105π). Thus the v integral including the two transforms is at least
+### Repeating the split
 
-    (π/8) exp(-μ w),       μ = 256/(105 sqrt(8π)).
+A piece of length $h$ born at curvature $y$ has, above its own chord and
+in the sign of its original excursion, residual $yq_h+e_h$, where
+$q_h(t)=t(h-t)/2$ and $e_h$ has excursion law tilted by
+$\exp(-y\int e_h)$. The initial curvature is zero. Split at the minimum
+of the residual divided by $q_h$ if that minimum $z$ is below one.
+Before the cutoff, the joint density of $z>y$ and the left length $u$ is
+$$
+\frac{ h^{3/2} e^{-(z^2-y^2)h^3/24}
+  \Psi(zu^{3/2})\Psi(z(h-u)^{3/2})}
+{2\sqrt{2\pi}\sqrt{u(h-u)}\Psi(yh^{3/2})}.
+$$
+Given this pair the children independently have the law just stated
+with birth curvature $z$.
 
-At T=18/5, [rational arithmetic](../sim/parabolic_upper.py) bounds (3)
-above by **0.4295**. It uses π>3.14159265 and the odd degree 31 Taylor
-minorant for exp(-y), integrating each monomial exactly. For the lower
-bound see [section 3 of the Brownian note](brownian-constant.md#3-a-lower-bound-by-tracking-brownian-motion).
+**Conditioning at the minimum.** In section 3 weight the barrier
+probability by $\prod_i\exp(-c_i e_L(t_i))$ at finitely many distinct
+interior times, with $c_i\ge0$. Take the variation $b$ supported away
+from these times. Translation by $zq+\varepsilon b$ gives an extra
+factor $\exp(-\sum_i c_i zq(t_i))$ and inserts multiplication by
+$\exp(-c_i x)$ at time $t_i$ in the killed semigroup. Denote the
+mixed boundary derivative of this product of kernels on $(s,t)$ by
+$D_{s,t}$, using the marks in that interval. With the insertions before
+and after the running time in $F$ and $G$, the same heat equations hold
+between marks. Thus $M''=zD_{0,L}-D_{0,t}D_{t,L}/2$ on the support of
+$b$, and the same cancellation gives (2) multiplied by
+$$
+e^{-\sum_i c_i zq(t_i)}
+\frac{D_{0,u}D_{u,L}}{d_u d_{L-u}} .
+$$
+Here the denominator uses the original potential $zx$. Each ratio
+$D/d$ is the expectation of the corresponding marks under the tilted
+excursion law by the positive bridge limit in section 3. This identifies
+the conditional path as $zq$ plus independent excursions on the two
+pieces tilted by $\exp(-z\int e)$. Rational times and nonnegative
+rational weights suffice by continuity and uniqueness of Laplace
+transforms. The split misses every such time almost surely by (2).
+
+For a parent born at $y$, use this calculation at curvature $z-y$ for
+the excursion part, then apply its tilt. Since $\int q_h=h^3/12$, this
+adds the factor $\exp(-y(z-y)h^3/12)/\Psi(yh^{3/2})$ and raises the
+tilts on both children from $z-y$ to $z$, changing their normalizers
+accordingly. Subtracting each child's chord replaces the parent's
+parabola by the child's parabola of the same curvature. This proves the recursion.
+
+**Termination.** Follow a branch from an initial excursion of length $L$
+through $k$ splits. The intermediate $\Psi$ factors cancel. Bound the
+remaining transforms and exponentials by one and each parent length
+by $L$. Integrating the split fractions with density factor
+$1/\sqrt{u(1-u)}$ gives $\pi$ each time. The ordered curvatures have
+volume $1/k!$. Thus the expected number of depth-$k$ descendants is
+at most $(L^{3/2}\sqrt{\pi/2})^k/k!$, counting both children.
+Summing over $k\ge1$ gives $O_T(L^{3/2})$. Since the initial lengths
+sum to $T$, only finitely many splits occur almost surely. Their
+savings are realized in the limit of the finite partitions above.
+
+### Expected cost through all generations
+
+Set $H=T^{3/2}$. For a parent of length $h$ born at curvature
+$Hy/h^{3/2}$, stop the splits at curvature $Hz/h^{3/2}$, $0\le y\le z\le1$.
+Write $F_d(y,z)$ for $\Psi(Hy)$ times the expected sum of the $d$th
+powers of the terminal lengths relative to $h$, for $d=1,3$. By scaling
+this is independent of $h$ (one may start with $h=T$). In particular
+$F_1(y,z)=P(y)=\Psi(Hy)$ and $0\le F_3\le1$. Write
+$a=u^{3/2}$, $b=(1-u)^{3/2}$ for split fraction $u$, and
+$\kappa(u)=1/\sqrt{2\pi u(1-u)}$. Then
+$$
+\partial_y F_d(y,z)=\frac{H^2}{12}yF_d(y,z)
+ -H\int_0^1 \kappa(u) u^d P(by)F_d(ay,az)\,du,
+\qquad F_d(z,z)=P(z).
+$$
+Indeed $e^{-H^2 y^2/24}F_d(y,z)$ is the no-split term
+$e^{-H^2 z^2/24}P(z)$ plus the integral from $y$ to $z$ of
+$H e^{-H^2t^2/24}\int_0^1\kappa(u)u^d P(bt)F_d(at,az)\,du$.
+This follows from the first split density, with both children counted
+by symmetry. The integral identity gives absolute continuity in $y$
+and suffices for the estimates below.
+
+A split at curvature $z$ reduces $B$ by some $\Delta B$ and adds
+$z^2\Delta B$ to $Q$. Thus the final cost above the original block's
+chord noise equals $\int_0^1 2z B(z)\,dz$ where $B(z)$ is the remaining
+cubic cost at cutoff $z$. Each saving enters with weight $1-z^2$.
+Integrating against the excursion count in section 4 gives the expected
+cost per unit length before joining blocks,
+$$
+\frac1T+\frac{T^2}{24}\int_0^1\int_0^1
+   x^{3/2} 2z F_3(0,zx^{3/2})\,dz\,dx .
+$$
+
+### Certifying the block cost
+
+Set $T=25/4$, so $H=125/8$. The [certificate](../sim/parabolic_upper.py)
+builds polynomials $p(y)$ and $f(y,z)$ of degree 200 for $P,F_3$.
+It checks $p(0)=1$, $f(z,z)=p(z)$ exactly. In the differential
+equations with the polynomials substituted throughout, the sums of
+absolute coefficients of the residuals are below $10^{-50}$ for
+$d=1$ and $10^{-25}$ for $d=3$. Both polynomial coefficient sums in
+absolute value are at most $10^{10}$.
+
+Here are the arithmetic details. For each term of total degree $i$
+in $F_d$ and degree $j$ in $P$, the integral weight is
+$$
+\frac H{\sqrt{2\pi}}\,
+\mathrm B\left(\frac{3i+2d+1}2,\frac{3j+1}2\right).
+$$
+With $S=10^{85}$ the program encloses each weight to within $3/S$
+by half-integer gamma values and integer square roots. It bounds $\pi$
+by Machin's formula with alternating series. Starting from degree
+zero, it integrates the right side term by term in $y$ to get the next
+degree, rounded to multiples of $1/S$. For $d=1$ use the initial value,
+and for $d=3$ set the pure $z$ coefficient from the diagonal condition.
+The check then subtracts the polynomial derivative from the full right
+side, including degrees through 400, and charges an additional $3/S$
+times the product of the two absolute coefficient sums for weight errors.
+
+For the error bounds use $H\int\kappa(u)u^d\,du\le H\sqrt{\pi/8}<10$.
+Up to the first error of one, $|p|\le2$ and $|P|\le1$. The running
+maximum error for the first equation has Gronwall coefficient at most
+$H^2/12+3\cdot10<51$, as both arguments are at most $y$.
+Hence $\|p-P\|_\infty\le10^{-50}e^{51}<10^{-25}$ throughout.
+For the second equation integrate backwards from the diagonal.
+The integrating factor gives the multiplier
+$e^{-H^2(t^2-y^2)/24}\le1$ for $t\ge y$. Use the supremum of errors
+over gaps $z-y\le r$, since the gap $a(z-t)$ is at most $z-t$.
+In the product error use $(p-P)f+P(f-F_3)$. The diagonal error, residual
+and error from $p$ give, by Gronwall,
+$$
+\|f-F_3\|_\infty\le
+(10^{-25}+10^{-25}+10\cdot10^{10}\cdot10^{-25})e^{10}<10^{-6}.
+$$
+In the block integral the $z^n$ coefficient of $f(0,z)$ gets weight
+$4/((5+3n)(2+n))$. Adding $10^{-6}$ to the resulting sum bounds the
+integral above. This gives less than $0.3567928$ per unit length.
+
+### Moving across block boundaries
+
+The split construction retains the zeros of the original bridge in the
+limit. This lets us remove knots around every common boundary of adjacent
+blocks. The following saving applies to any construction retaining those
+zeros, even if it adds further knots inside the excursions.
+
+Write $p,q$ for the two block slopes, $s=|p-q|$ and $h=\min(s,T/2)$.
+Conditional on the slopes, look for bridge zeros at distances $ha,hb$
+from the boundary in the two blocks, with $0<a,b\le1$. These repairs use
+at most half a block on each side, hence their interiors are disjoint.
+The old cost between the chosen zeros is at least $ha p^2+hb q^2$ by
+Cauchy–Schwarz. Replacing that whole stretch by a single chord saves at least
+$$
+hs^2\frac{ab}{a+b}-\frac{h^3(a+b)^3}{12}
+\ \ge\ hs^2 f(a,b),\qquad
+f(a,b)=\frac{ab}{a+b}-\frac{(a+b)^3}{12}.
+$$
+We can keep the old partition when no saving is available. Work first
+on finitely many blocks. Any finite list of chosen zeros can be included
+in the finite approximations to the zero set without losing the splits.
+Thus one may take the supremum of these savings before taking expectations.
+The nonnegative maximum, with zero distances allowed and $f(0,0)=0$,
+is measurable by compactness and continuity.
+
+Given the slopes the two residual bridges, both viewed from the common
+boundary, are independent standard bridges of duration $T$. Either one
+has a zero at a normalized distance in $[l,r]\subset(0,1]$ with probability
+$$
+\frac2\pi\arccos\sqrt{\frac{l(T-hr)}{r(T-hl)}}
+\ \ge\ H(l,r):=\frac2\pi\arccos\sqrt{l/r},
+$$
+by the [bridge calculation](brownian-constant.md#2-a-constructive-upper-bound-via-brownian-bridge-zeros).
+The lower bound is independent of the slopes.
+
+Here is a finite lower sum for the expected positive maximum of $f$
+on the two zero sets. For each $y=n/(6N)$, $1\le n\le N$, and
+$k=1,\ldots,K$, keep the grid points $a=i/M$, $1\le i\le M$,
+for which two grid points $l\le r$ satisfy
+$$
+f(a,l),f(a,r)\ge y,\qquad l\le r\cos^2(\pi k/(2K)).
+$$
+When there are any, write $[L_k,R_k]$ for the interval spanned by the
+kept points. Every real $a$ in that interval has witnesses $l,r$,
+by interpolating the witnesses at the extremes. Indeed $f$ is concave
+(the quadratic over linear term in $ab/(a+b)=(a+b)/4-(a-b)^2/(4(a+b))$
+has a minus sign) and the ratio constraint is linear. Also $f(a,b)\ge y$
+throughout $[l,r]$ in the second coordinate.
+
+Consequently if the left bridge hits zero in $[L_k,R_k]$, the conditional
+probability given that bridge of saving at least $hs^2y$ is at least
+$k/K$. Summing these tail bounds for the conditional probability gives a
+lower bound $K^{-1}\sum_k H(L_k,R_k)$ on the success probability given the
+slopes, with empty intervals contributing zero. Summing again over $n$
+with weight $1/(6N)$ gives a uniform lower bound $A$ on the normalized
+mean saving. The [certificate](../sim/parabolic_upper.py) uses
+$M=N=1200$, $K=2000$. It rounds $H$ down to certified multiples of $1/K$
+in both steps using the degree 14 Taylor minorant of cosine, clipped at
+zero before squaring. For each row, concavity permits bisection for the
+outermost feasible $l,r$.
+
+Finally $p-q\sim N(0,2/T)$. Put $x=T^3/16$. In the expectation of $hs^2$
+substitute $z=Ts^2/4$ and bound $\sqrt{xz}\ge x$ on $z\ge x$. The saving
+per unit time as the number of blocks tends to infinity is at least
+$$
+\frac{A}{T}\mathbb E[hs^2]
+=\frac{8A}{\sqrt{\pi T^5}}
+\left(\int_0^x z e^{-z}\,dz+\int_x^\infty\sqrt{xz}e^{-z}\,dz\right)
+\ \ge\ \frac{8A}{\sqrt{\pi T^5}}(1-e^{-x}).
+$$
+The last factor uses a positive partial sum for $e^x$ in the denominator.
+At $T=6.25$ this subtracts more than $0.0041776$ from the recursive
+upper bound of $0.3567928$, giving **$C<0.3527$**.
 
 ## 5. An exact series for the global constant
 
