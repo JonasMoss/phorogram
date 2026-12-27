@@ -58,6 +58,8 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 **Using the midpoint.** A [distant signed split with little noise](cart-midpoint.md) forces a Brownian crossing even after earlier upper tests. The resulting computer-assisted paper argument gives **0.4747** uniformly for the eight-cut test and **0.6349** at length 33. A separate Gaussian calculation improves the latter to **0.6802** for the two consecutive-ancestor pilot states 9 and 12. The midpoint argument gives $L(C(R)-1/R)\ge0.785$ for $R\ge96$, excluding common root noise. Restoring it gives **$LC(R)>0.7919$ for every $R>0$** and $\liminf_{R\to\infty}LC(R)\ge0.7919$. These deterministic estimates await review and leave the comparison with 3 open.
 
+**Combining thresholds.** [One history for all layers](cart-layers.md) uses how the probability of each upper cap affects several thresholds at once. The paper bound for the eight-cut test increases to 0.5836 uniformly and 0.7509 at length 33. With the original root noise included, $LC(R)>0.9228$ for all $R>0$ and $\liminf LC(R)\ge0.9228$. [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) proves the finite assignment inequality. The integral and numerical bound are still subject to review.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
@@ -65,7 +67,7 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint
+   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers
    lake env lean oracle/lean/CartCheck.lean
    ```
 

@@ -21,6 +21,7 @@ import HaarRisk.CartGate
 import HaarRisk.CartSigned
 import HaarRisk.CartWedge
 import HaarRisk.CartMidpoint
+import HaarRisk.CartLayers
 
 open OracleCount.Cart
 
@@ -222,3 +223,8 @@ open OracleCount.Cart
 #print axioms Midpoint.shift
 #print axioms Midpoint.energy
 #print axioms Midpoint.guarded
+#print axioms Layers.envelope
+#print axioms Layers.inside
+#print axioms Layers.entry
+#print axioms Layers.assign
+#print axioms Layers.interpolate

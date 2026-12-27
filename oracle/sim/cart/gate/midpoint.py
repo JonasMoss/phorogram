@@ -186,6 +186,8 @@ def run(layers):
         print("depth",depth,stats(row,32*N,SIZE),"at 33",grid.normalized(33*N,row[33*N]),flush=True)
     assert stats(row,32*N,SIZE)[0] >= 474700
     assert grid.normalized(33*N,row[33*N]) >= 634900
+    return (stats(full,24*N,SIZE)[0],shifted[0],stats(row,32*N,SIZE)[0],
+            grid.normalized(33*N,row[33*N]))
 
 
 if __name__ == "__main__":

@@ -119,7 +119,7 @@ Run from the repository root
 
 ```sh
 python3 -B oracle/sim/cart/gate/midpoint.py
-lake build HaarRisk.CartMidpoint
+lake build HaarRisk.CartMidpoint HaarRisk.CartLayers
 lake env lean oracle/lean/CartCheck.lean
 ```
 

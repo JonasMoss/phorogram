@@ -69,6 +69,8 @@ python3 -B midpoint.py
 
 Each script recomputes its inputs. The second gives 474757 millionths uniformly at eight levels, 634929 at length 33 and 680291 for states 9 and 12 at that length. The full-pruning minimum from length 24 is 773007 millionths before applying the linear bound with an offset. These are deterministic lower sums in the Brownian model, subject to the probability arguments in the notes.
 
+Run `python3 -B layers.py` in the same directory for the [coupled thresholds](../../../notes/cart-layers.md). This replaces the small-length estimates and retains the large-node calculation. Its output is 583672 millionths uniformly and 750995 at length 33. The full bound with offset gives 922889 millionths.
+
 ### Strip arithmetic
 
 [strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives
