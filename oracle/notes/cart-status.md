@@ -4,9 +4,11 @@
 
 ## Long-root handoff
 
-**Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired-endpoint experiment](../sim/cart/paired/README.md) explains how to continue. The [recovery page](../sim/cart/recovery/README.md) lists the restored data and checks.
+**Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired 82-range calculation](cart-propagation.md#9-two-lines-in-the-82-range-calculation) is ready for testing. The [recovery page](../sim/cart/recovery/README.md) lists the restored data and checks.
 
-**Computer-assisted.** The last full-pruning calculation gave $LC(R)>1.0590$ for every $R>0$ in the Brownian model including the common root noise. It uses one inherited line and 82 signed noise ranges. The probability arguments and numerical lower sums still need review. The Lean checks covered reductions and implications conditional on the numerical bounds. The later two-line experiment is separate.
+**Computer-assisted.** The [last recorded full-pruning calculation](cart-propagation.md#8-one-long-root) gave $LC(R)>1.0590$ for every $R>0$ in the Brownian model including the common root noise. It uses one inherited line and 82 signed noise ranges. The probability arguments and numerical lower sums still need review.
+
+**Lean, conditional.** [Ranges.restore_peaks](../lean/HaarRisk/CartRanges.lean) assumes the two table inequalities for shorter and longer roots. The proof covers the final implication from these hypotheses.
 
 ## What the bounds say
 
@@ -89,7 +91,6 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 **Continuous peak witnesses.** A [computer-assisted calculation](cart-witness-bounds.md) now covers four selected contact states of lengths 2.5 to 4.5, including a gap between inherited walls. Testing the competing peak at 34 sites gives strictly positive local credit above the actual floor on every row. The direct gain lower bounds range from 0.1081 to 0.7000 in raw units. Two location tests improve each total lower bound. Lean checks five reductions. The analytic and numerical arguments await review.
 **Both children.** [Using both endpoint lines](cart-propagation.md) gives lower bounds on the remaining signed score at all four starting laws, with separate bounds on immediate visits to lengths in $[2,5)$. At length 4.5 the child contribution rises from 0.7486 with neither line to 1.0411 with both. We still need control of which starting laws occur and how often.
 
-**One long root.** The [new full-pruning calculation](cart-propagation.md#8-one-long-root) gives **$LC(R)>1.0590$ for every $R>0$** including common noise, and $\liminf_{R\to\infty}LC(R)\ge1.0590$. It combines the signed ranges with a joint test of the two bridge extrema under a single inherited line. It uses no frequencies from the four examples. Lean checks the payment algebra and the final implication from the numerical bounds. The bridge and numerical arguments await review. The equal-bin comparison at 3 remains open.
 
 ## What to verify next
 
