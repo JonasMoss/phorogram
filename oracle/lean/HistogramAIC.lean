@@ -2,6 +2,7 @@ module
 public import HistogramAIC.Calibration
 public import HistogramAIC.Pairs
 public import HistogramAIC.FullRange
+public import HistogramAIC.Packed
 public import HistogramAIC.Contrast
 public import HistogramAIC.Support
 public import HistogramAIC.ReserveBracket

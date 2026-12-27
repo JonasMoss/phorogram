@@ -836,7 +836,18 @@ prices give the same $d(z)$ by taking any deterministic $k/T\to z$.
 
 ### The nearly packed endpoint
 
-At $k/T\to1$ the slack $T-k$ is small but may still diverge.
+**Lean.** [few_bad and extract](../lean/HistogramAIC/Packed.lean)
+give the geometry for any tiling. For a bin $[x,y]$ of length $\ell$,
+put a charge of density $\min(\ell-1,1)$ on $[x-1,y+1]$. The total
+charge is at most $4(T-k)$ since
+$(\ell+2)\min(\ell-1,1)\le4(\ell-1)$. Among disjoint consecutive
+blocks of integer length $M\ge 8$ starting from zero, at most
+$4(T-k)/\gamma$ can have charge exceeding $0<\gamma<1/2$.
+Every remaining block contains $M-2$ consecutive complete bins with
+both endpoints within $2\gamma$ of a unit grid of some phase in
+$[0,1]$ relative to the block.
+
+**Paper.** At $k/T\to1$ the slack $T-k$ is small but may still diverge.
 It would be incorrect to replace all cut locations by the integer
 grid. Instead let $p=0$ and fix $q$. We prove a uniform lower
 bound on $P_{0,q}/T$ near this endpoint, with limiting value
@@ -865,18 +876,13 @@ upper bound holds too.
    $2\gamma$ within the block, with lengths still at least one,
    likewise costs $o_{\gamma\downarrow0}(1)$ per block in expected
    supremum by compactness and continuity.
-2. **Extract grids.** Call a block good if the sum of $\ell-1$
-   over all bins of length $\ell$ meeting its interior in positive
-   length is at most $\gamma$, where $0<\gamma<1/2$. A good block
-   contains $M-2$ complete consecutive bins starting at the first
-   cut at or after its left edge. The first offset is at most
-   $1+\gamma$ and the subsequent cumulative excess is at most
-   $\gamma$. Clip the offset to one. This puts every endpoint
-   within $2\gamma$ of a grid from step 1. The number of bad blocks
-   is at most $C(T-k)/\gamma$. To see this, bins longer than two
-   touch at most $2+\ell/M\le 4(\ell-1)$ blocks each. Each remaining
-   bin touches at most two ordinary blocks, so sum their excesses
-   and divide by $\gamma$.
+2. **Extract grids.** Use the charge test above. Each bin meeting
+   the block in positive length contributes at least
+   $\min(\ell-1,1)$ there, by enlargement. Hence in a good block
+   the total excess of the touching bins is at most $\gamma$.
+   Start with the first cut at or after the left edge. Its offset
+   is at most $1+\gamma$. Clip the offset to one and the subsequent
+   cumulative excess gives the claimed $2\gamma$ error.
 3. **Discard the rest.** The total length omitted by these complete
    bins is at most $2T/M+CM(T-k)/\gamma+2M$. All omitted bins have
    length at least one, so the fraction of cells they touch is at
@@ -1022,6 +1028,36 @@ By subsequences the ratio of expected perfect CIC and hindsight
 losses tends to one whenever $w\to0$ and $\liminf n^{1/3}w>0$, with
 the original $o(1/(nw))$ tolerance. Every subsequence has a further
 one with a positive finite or infinite scaled width limit.
+
+### A finite-sample check
+
+**Simulation.** [Program](../sim/cic/full_range.cpp) and
+[output](../sim/cic/full_range.txt) for $f(x)=1/2+x$, $n=T^3$ and
+$w=1/T$. This diagnostic uses cuts on a mesh $w/4$, with **all**
+counts $1,\ldots,T$. Each of 12 batches estimates the expected gaps
+from 1,024 training experiments and evaluates the resulting penalties
+in 512 independent experiments. The penalties therefore include Monte Carlo
+error. All losses and gaps in the table are multiplied
+by $n^{2/3}$.
+
+| $n$ | $T$ | Calibrated CIC | Hindsight | Mean regret (batch SE) | Same count |
+|---:|---:|---:|---:|---:|---:|
+| 512 | 8 | 1.124 | 0.743 | 0.381 (0.004) | 15% |
+| 4,096 | 16 | 1.155 | 0.902 | 0.252 (0.005) | 24% |
+| 32,768 | 32 | 1.135 | 1.004 | 0.131 (0.003) | 48% |
+| 262,144 | 64 | 1.099 | 1.054 | 0.046 (0.001) | 78% |
+| 884,736 | 96 | 1.091 | 1.067 | 0.024 (0.001) | 88% |
+
+The program draws multinomial cell counts. Dynamic programming fits
+each count using only training scores, carrying the loss along the
+winning partition. The common score of $f$ is replaced by its
+conditional expectation given the cells to reduce calibration noise.
+The code checks 100 small instances by enumeration and compares the
+mean gap at $k=T$ against the exact $2(1-\sum_j p_j^2)$ in scaled units,
+where $p_j$ are the unit-grid probabilities. The standard errors omit
+bias from the cut mesh and finite calibration size. Run from the root
+with `g++ -O3 -std=c++17 oracle/sim/cic/full_range.cpp -o /tmp/full-cic`
+and `/tmp/full-cic`.
 
 ### Open problems
 
