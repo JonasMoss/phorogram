@@ -100,14 +100,42 @@ struct Totals {
 struct Solver {
     double h;
     Rule outer,inner;
-    std::array<Sites,3> walls{};
-    Sites incoming{};
-    Solver(const State& s,int n,int order,int space)
+    Sites incoming{},loose{},dropLeft{},dropRight{};
+    Solver(const State& s,int n,int order,int space,double padding,int probes)
         :h(s.length/n),outer(order),inner(space) {
         for (int i=1;i<n;++i) {
-            for (int k=0;k<3;++k) walls[k][i]=s.wall[k](i*h);
-            incoming[i]=std::min({walls[0][i],walls[1][i],walls[2][i]});
+            const double x=i*h,eps=padding*h*std::min(i,n-i);
+            const double cap=std::min({s.wall[0](x),s.wall[1](x),s.wall[2](x)});
+            incoming[i]=cap-eps;
+            loose[i]=cap+eps;
         }
+        for (int i=1;i<n;++i) {
+            const int at=i*(probes/n);
+            dropLeft[i]=threshold(s,probes,at,true,padding);
+            dropRight[i]=threshold(s,probes,at,false,padding);
+        }
+    }
+
+    // A witness requires a candidate to beat the retained old wall and
+    // the other candidate, then beat the new ceiling. The last test is a
+    // lower threshold on m. With padding, flag even separately possible
+    // witnesses. Optional finer probes change only the discard decision.
+    static double threshold(const State& s,int probes,int at,bool left,double padding) {
+        double oldHeight=inf,extraHeight=inf;
+        const double step=s.length/probes;
+        for (int j=left ? 1 : at+1;j<(left ? at : probes);++j) {
+            const double x=j*step,eps=padding*step*std::min(j,probes-j);
+            const double keep=s.wall[left ? 0 : 1](x)+eps;
+            const double old=s.wall[left ? 1 : 0](x),other=s.wall[2](x);
+            auto height=[&](double w) {
+                if (4*j<probes || 4*(probes-j)<probes) return -inf;
+                const double r=std::sqrt(step*j*(probes-j)/probes);
+                return s.length*r/2+(w-eps)/r;
+            };
+            if (old-eps<keep && old-eps<=other+eps) oldHeight=std::min(oldHeight,height(old));
+            if (other-eps<keep && other-eps<old+eps) extraHeight=std::min(extraHeight,height(other));
+        }
+        return std::max(oldHeight,extraHeight);
     }
 
     // Forward Gaussian transitions of the standardized bridge. Integrate the
@@ -155,20 +183,6 @@ struct Solver {
         throw std::logic_error("missing terminal site");
     }
 
-    // At a positive split, two non-contact walls might still be needed.
-    // The flag is fixed by the incoming curves and the parent's height.
-    bool discard(const Node& d,int i,double m,bool left) const {
-        bool needOld=false,needExtra=false;
-        for (int k=left ? 1 : i+1;k<(left ? i : d.n);++k) {
-            const double old=walls[left ? 1 : 0][k],other=walls[2][k];
-            const double cap=d.search(k) ? d.r[k]*(m-d.signal[k]) : inf;
-            const double keep=std::min(walls[left ? 0 : 1][k],cap);
-            if (old<keep && old<=other) needOld=true;
-            if (other<keep && other<old) needExtra=true;
-        }
-        return needOld && needExtra;
-    }
-
     struct Side {
         double upper,match,survive,tip=0,next=0,lost=0,error=0;
     };
@@ -198,7 +212,7 @@ struct Solver {
         else if (two && child.n>1 && s.upper>0) {
             const Totals t=integrate(child,top,false);
             s.next=t.one;
-            if (discard(d,i,m,left)) s.lost=s.next;
+            if (m>(left ? dropLeft[i] : dropRight[i])) s.lost=s.next;
             s.error=std::abs(t.recovered-s.upper);
         }
         return s;
@@ -228,6 +242,9 @@ struct Solver {
             if (high<=low) continue;
             std::vector<double> stops{low,high};
             for (double x:points) if (low<x && x<high) stops.push_back(x);
+            if (two)
+                for (double x:{dropLeft[i],dropRight[i]})
+                    if (low<x && x<high) stops.push_back(x);
             if (2*signal<high) stops.push_back(2*signal);
             std::sort(stops.begin(),stops.end());
             for (size_t w=1;w<stops.size();++w) {
@@ -259,8 +276,8 @@ struct Solver {
 } // namespace
 
 int main(int argc,char** argv) {
-    if (argc<5 || argc>6) {
-        std::cerr<<"usage: integral wall_states.csv cells height_order space_order [name]\n";
+    if (argc<5 || argc>8) {
+        std::cerr<<"usage: integral wall_states.csv cells height_order space_order [padding [name [probes]]]\n";
         return 1;
     }
     const int n=std::stoi(argv[2]),q=std::stoi(argv[3]),p=std::stoi(argv[4]);
@@ -268,20 +285,28 @@ int main(int argc,char** argv) {
     std::ifstream file(argv[1]);
     std::string line;
     if (!std::getline(file,line)) throw std::runtime_error("missing states");
-    std::cout<<"name,n,height_order,space_order,D,mass_error,child_error,one,three,full,loss\n";
+    std::cout<<"name,n,height_order,space_order,D,mass_error,child_error,one,three,full,loss,padding,loose,one_lo,one_hi,two_lo,two_hi,probes\n";
     bool found=false;
     while (std::getline(file,line)) {
         const State s(line);
-        if (argc==6 && s.name!=argv[5]) continue;
+        if (argc>=7 && s.name!=argv[6]) continue;
         found=true;
-        Solver solver(s,n,q,p);
+        const double eta=argc>=6 ? std::stod(argv[5]) : 0.;
+        if (!(eta>=0 && eta<=1)) throw std::invalid_argument("invalid padding");
+        const int probes=argc==8 ? std::stoi(argv[7]) : n;
+        if (probes<n || probes>1000000 || probes%n)
+            throw std::invalid_argument("probes must be a multiple of grid size up to 1000000");
+        Solver solver(s,n,q,p,eta,probes);
         const Node root(n,solver.h);
         const double D=solver.mass(root,solver.incoming);
         if (!(D>0)) throw std::logic_error("zero survival");
+        const double U=eta>0 ? solver.mass(root,solver.loose) : D;
         const Totals t=solver.integrate(root,solver.incoming,true);
         std::cout<<s.name<<','<<n<<','<<q<<','<<p<<std::setprecision(14)<<','
                  <<D<<','<<std::abs(t.recovered-D)/D<<','<<t.childError/D<<','
-                 <<t.one/D<<','<<(t.full-t.lost)/D<<','<<t.full/D<<','<<t.lost/D<<std::endl;
+                 <<t.one/D<<','<<(t.full-t.lost)/D<<','<<t.full/D<<','<<t.lost/D<<','
+                 <<eta<<','<<U<<','<<t.one/U<<','<<(t.one+root.stop*(U-D))/U<<','
+                 <<(t.full-t.lost)/U<<','<<(t.full+root.stop*(U-D))/U<<','<<probes<<std::endl;
     }
     return found ? 0 : 1;
 }
