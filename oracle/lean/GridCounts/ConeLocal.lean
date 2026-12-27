@@ -1,5 +1,6 @@
 module
 public import GridCounts.ConeLoss
+public import GridCounts.ConeExtend
 
 /-! # Localizing the common knot
 
@@ -83,5 +84,48 @@ theorem BestPath.localize (hx : BestPath S F x n) (ha : x 0 ≤ -256) (hb : 257 
     · exact (hx.ordered (show i+k ≤ r+1 by omega) hr).trans hright.2
   · intro y m h0 hm hmem hinc
     exact hy.best y m h0 hm (fun k hk => (hmem k hk).1) hinc
+
+variable {M Y f q : ℝ → ℝ} {price mesh s t : ℝ}
+
+/-- The common knot needs only local assumptions on the grid, data, targets
+and loss. The optimizing path itself may extend beyond the local interval. -/
+theorem ReferenceSpike.common_knot_local (e : ReferenceSpike (S ∩ Icc A B) Y t)
+    (hd : ∀ z ∈ buffers, ∃ r ∈ S ∩ Icc A B, |r-z| ≤ 1/10^11)
+    (hm : 0 < mesh) (sep : ∀ a ∈ S ∩ Icc A B, ∀ b ∈ S ∩ Icc A B, a < b → mesh ≤ b-a)
+    (h : CentredOn (S ∩ Icc A B) M f Y) (hs : |s| = 1)
+    (hf : SlopeOn A B s f) (hq : SlopeOn A B s q)
+    (hl : -(mesh/10^13) ≤ price) (hp : price ≤ 1/10^26)
+    (hx : BestPath S F x n)
+    (hcost : ∀ a ∈ S ∩ Icc A B, ∀ b ∈ S ∩ Icc A B, a < b → F a b = histogramFee M q price a b)
+    (ha : x 0 ≤ -256) (hb : 257 ≤ x n) (hloc : LocalBins A B x n) :
+    ∃ k, 0 < k ∧ k < n ∧ x k = t := by
+  obtain ⟨i,j,hij,hj,hL,hR,hy⟩ := hx.localize ha hb hloc
+  have hAB := e.site.2.1.trans e.site.2.2
+  obtain ⟨cf,df⟩ := hf.extend hAB
+  obtain ⟨cq,dq⟩ := hq.extend hAB
+  have hy' := hy.recost (G := histogramFee M (lineExtension A B s q) price)
+    (fun a ha b hb hab => (hcost a ha b hb hab).trans
+      (histogramFee_extend M q s price ha.2 hb.2).symm)
+  obtain ⟨k,hk,hk',hek⟩ := e.common_knot hd hm sep (h.extend inter_subset_right s) hs
+    cf cq df dq hl hp hy' hL (by simpa only [Nat.add_sub_of_le hij.le] using hR)
+  exact ⟨i+k, by omega, by omega, hek⟩
+
+/-- Both interval alternatives in Lemma 1. The short-bin condition need
+only hold for the fitted path, never for its competitors. -/
+theorem ReferenceSpike.common_knot_intervals (e : ReferenceSpike (S ∩ Icc A B) Y t)
+    (hd : ∀ z ∈ buffers, ∃ r ∈ S ∩ Icc A B, |r-z| ≤ 1/10^11)
+    (hm : 0 < mesh) (sep : ∀ a ∈ S ∩ Icc A B, ∀ b ∈ S ∩ Icc A B, a < b → mesh ≤ b-a)
+    (h : CentredOn (S ∩ Icc A B) M f Y) (hs : |s| = 1)
+    (hf : SlopeOn A B s f) (hq : SlopeOn A B s q)
+    (hl : -(mesh/10^13) ≤ price) (hp : price ≤ 1/10^26)
+    (hx : BestPath S (histogramFee M q price) x n) (ha : x 0 ≤ -256) (hb : 257 ≤ x n)
+    (hfit : (A ≤ x 0 ∧ x n ≤ B) ∨ (A+(B-A)/4 ≤ -256 ∧ 257 ≤ B-(B-A)/4 ∧
+      ∀ k < n, x k ≤ B-(B-A)/4 → A+(B-A)/4 ≤ x (k+1) → x (k+1)-x k ≤ (B-A)/4)) :
+    ∃ k, 0 < k ∧ k < n ∧ x k = t := by
+  refine e.common_knot_local hd hm sep h hs hf hq hl hp hx (fun _ _ _ _ _ => rfl) ha hb ?_
+  rcases hfit with ⟨hL,hR⟩ | ⟨hL,hR,hw⟩
+  · exact hx.localBins hL hR
+  exact LocalBins.of_quarter hL hR
+    (fun k hk hkL hkR => hw k hk (hkL.le.trans hR) (hL.trans hkR.le))
 
 end OracleCount.GridCone
