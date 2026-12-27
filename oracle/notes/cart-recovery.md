@@ -2,6 +2,8 @@
 
 *Paper argument by an AI agent, awaiting review. Brownian model only. The sign of the comparison with equal bins is open.*
 
+A [later one-pass argument](cart-cancel.md) uses cancellation of common chord errors and gives smaller cutoffs.
+
 The [first coupling](cart-long.md) discards a branch after one failed cut test. We can try again. The information to carry forward consists of the exposed strips at the two endpoints and the **total increment on the unexamined gap**. The gap shrinks and its increment discrepancy contracts. When both strips have been replaced, we have a chance to match the whole remaining subtree exactly.
 
 ## 1. Conclusions
