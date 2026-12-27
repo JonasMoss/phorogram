@@ -21,7 +21,7 @@ can lose the entire improvement over the bias. [Boxes in the mesh heights](#inte
 avoid this obstruction. The [continuous score test](#checks-on-paths-with-a-central-peak)
 gives certified bounds on individual path sets. Whether the mean at
 this radius exceeds $r_*$ is open. [Dropping the score](#a-benchmark-without-the-score)
-puts the mean minimum below $0.702$.
+puts the mean minimum below $0.702$. See [how to resume the calculation](#resuming-the-radius-six-calculation).
 
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
 gap at all floors and prices. Reusing the data increases the mean noise
@@ -1250,6 +1250,36 @@ strictly, although this box alone contributes very little.
 Even its probability is at most $(0.2/\sqrt{2\pi h})^{24}<10^{-25}$
 by the peak transition density. Certifying the mean above $r_*$
 still requires a bound over much more of the Brownian law.
+
+### Resuming the radius-six calculation
+
+At $d=1.9$ and price zero the open target is
+$E Z_{6d,d}>3/(2\sqrt[3]{6})$. Start with
+[the endpoint strips and strict challenger test](#finite-windows-with-unknown-endpoints).
+The central average is over $[-d,d]$. The outer cuts may vary on each
+path. By (W) this would imply $R(1.9,0)>r_*$. The
+[comparison over all pairs](homogeneous-gap.md) would still be open.
+
+From the repository root run the two checks with Node.js, without
+extra packages or saved simulation output.
+
+```sh
+node oracle/sim/homogeneous/check-local-score.js
+node oracle/sim/homogeneous/check-local-geometry.js
+```
+
+Read the [peak example](#checks-on-paths-with-a-central-peak) for
+the score units and the [geometry bound](#a-benchmark-without-the-score)
+for the weighted sum. The [lattice results](#how-large-a-window-at-zero-price)
+are simulation evidence only. The local reduction still needs independent
+review, especially the use of spare length outside a subinterval
+when its span is an integer multiple of $d$.
+
+The missing step is to control the mean on paths carrying appreciable
+probability. One approach is to group [mesh height boxes](#integrating-over-heights-instead-of-increments)
+that admit a common lower bound on cost after the score test.
+Integrate their combined mass without double counting and refine
+the cut grid separately.
 
 ## Risk from the width and price derivatives
 
