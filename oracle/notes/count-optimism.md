@@ -2330,6 +2330,131 @@ estimating the correction from one sample remains open. The
 uses a positive finite scaled width limit. The corresponding threshold
 for smoothed likelihood also remains open.
 
+## 9. Likelihood below the pair scale
+
+### Removing the singleton reward
+
+**Paper.** A very narrow likelihood fit reduces to choosing a subset
+of the observations as cuts. The leading reward for isolating them
+is deterministic given the count, so it disappears from the
+[centred criterion](#why-expected-optimism-is-enough). The remaining
+fit still searches the spacings. No AI agent has refereed this
+section. No human has read this.
+
+Use $f(x)=1/2+x$, $w=\exp(-n^2)$, all feasible counts and the real
+cuts of section 1. Fit empirical heights within one unit of the
+supremum of the **total raw log likelihood** at each count. As in
+section 2, mix with uniform mass $1/n$ for scoring on both training
+and test data. Put
+$$
+ L=\log n,\quad x=\tfrac23 L,\quad d=(n/x)^{1/3},\quad T=dx,
+ \quad D_k=n\,\mathrm{KL}(f\Vert\tilde g_k),\quad
+ V_k=\sum_i\log(\tilde g_k(X_i)/f(X_i)),
+$$
+where $\tilde g_k=(1-1/n)\hat g_k+1/n$. The perfect criterion to
+minimise in total units, after centring at truth, is
+$E D_k-(V_k-E V_k)$. Without mixing, every $k\ge2$ has infinite
+mean forward KL. With positive probability all observations are
+in $[0,w/2]$, forcing empty bins. The one-bin fit would win
+automatically.
+
+For $k\le2n+1$ put $j=\lfloor(k-1)/2\rfloor$. A path marks $j$
+distinct observations. Between consecutive marks, also using 0 and 1
+as endpoints, form a gap $I$ of length $l$, with $r$ observations
+**strictly inside** it. Write $y=nP(I)$ and put
+$$
+ A(r,y)=r\log(r/y)-r+y,\qquad
+ B_I=n\int_I f\log(f/f_I),\qquad f_I=P(I)/l .
+$$
+Use the continuous convention at zero counts. Write $B=\sum B_I$.
+Let $F_j$ be the largest path reward
+$$
+ F=\sum_I r\log(r/(nl))-\sum_i\log f(X_i)
+   =\sum_I A(r,y)-B-X-j-\sum_{\rm marks}\log f(X_i),
+ \qquad X=\sum_I\int_{I^\circ}\log(f/f_I)\,d(N-nP).
+ \tag{18}
+$$
+Here $N$ is counting measure. For the empty gaps define
+$M=\sum_{r=0}y$. All constants below can depend on a fixed $c>0$.
+
+Except on events of probability $O(n^{-10})$, simultaneously for
+$c d\le j\le n$,
+$$
+ V_k=j\log(1/(nw))+F_j+O(L).
+ \tag{19}
+$$
+For each fit we can use a path within $O(L)$ of $F_j$, with
+$$
+ D_k=B+j+\sum_I A(y,(1-1/n)r+l)+O(L^2).
+ \tag{20}
+$$
+The $j$ in (20) counts spikes. In the sum the empty gaps contribute
+$(L+O(1))M$. Nonempty gaps contribute at most $C L\log L$ each,
+and at most $C A(r,y)+O((r+y)/n^2)$ when $y\ge L^4$.
+For every $k\ge2n+1$ the loss is $nL+O(n)$ and
+$V_k=n\log(1/(nw))+O(n)$. All exceptional probability exponents
+in this reduction can be made arbitrarily large.
+
+**Proof.** Use the uniform interval count event of
+[section 7](#concentration-over-every-feasible-count), minimum sample
+spacing including the ends above $n^{-b}$ for a sufficiently large
+fixed $b$, and maximum spacing $O(L/n)$. The spacing bounds follow
+by a union bound over pairs and a grid of intervals. For $y\gg L$ the count bound gives $A\le CL$ by Taylor expansion.
+Deficits for $y=O(L)$ satisfy the same bound. For surpluses, given a left sample endpoint in
+probability coordinates the expected number of further observations
+in length $u/n$ is at most $u$. The probability of at least $r$
+there is at most $\exp[-A(r,u)]$ for $u<r$ by Chernoff. Sum at the
+lower root $A(r,u)=C L$ over $r$ and starting labels, including 0.
+This also bounds surpluses for arbitrary intervals whose left
+endpoint is a mark and whose right endpoint is free. The reverse
+orientation works at a right mark. The reverse deviance bounds in
+(20) follow by Taylor expansion near equality, and by
+$A(y,r)\le C(1+\log^+(y/r))A(r,y)$ away from it. Mixing changes
+the second argument by $O((r+y)/n)$.
+
+Call an occupied bin of length below $n^{-2b}$ a spike. It can
+contain just one observation, cannot touch another spike or an end
+of the support, and hence there are at most $j$ of them. Every
+other observation earns at most $2bL$. Any $j$ marked observations
+can be isolated in width $w$, with at most one extra cut needed
+in the gaps. The remaining observations earn at least $-L$ each.
+Losing one spike would cost order $n^2$, so all $j$ are present.
+Collapse them to marks. Changes of length at occupied neighbouring
+gaps cost $o(1)$ in total, since each such gap extends at least
+$n^{-b}-2n^{-2b}$ from a spike to another observation. Empty gaps
+can be treated directly by integration. Conversely expanding marks
+to width $w$ attains the path reward up to $o(1)$ in addition to the
+spike reward. For fixed cuts the total change of training score on
+mixing lies between $n\log(1-1/n)$ and zero by empirical optimality.
+
+For odd $k$ this proves (19). For the loss, relative entropy splits
+exactly into within-bin bias and the sum of $A(y,(1-1/n)r+l)$ for
+the actual bins, since both mass vectors sum to $n$. At the spikes
+this latter sum contributes $j+O(1)$, even allowing $|\log w|=n^2$.
+The remaining replacement errors are $o(1)$.
+
+For even $k$ one gap can have an extra free cut. If the gap contains
+observations, move the cut to the nearest observation and mark it.
+The change costs $O(L)$ in reward and $O(L^2)$ in loss. Indeed
+the movement is $O(L/n)$, at most one count changes on either side,
+and a piece of mass $y\gg L$ has $r\asymp y$. For smaller pieces
+use the preceding deviance bounds and $y=O(L)$, including when the
+piece becomes empty. If the gap was empty simply erase the cut.
+To return from $j+1$ marks to $j$, unmark an observation between
+two gaps of combined length at most $2/j$. On this union $B_I=O(n/j^3)$
+and the centred log term is $O(L)$ by integration by parts and the
+interval bound. Thus the same error allowances apply. In the reverse
+direction a redundant cut in a sufficiently wide bin cannot decrease
+the raw likelihood. This proves (19)–(20).
+
+Up to $k=1/(2w)$ refine the $n$-spike trial to any larger feasible
+count in this range, since some width is at least $2w$ before each
+split. Above this range equal widths are at most $2w$. Hence at most
+$O(n)$ total log reward is lost against the singleton upper bound
+in either case. Even one observation in a nonspike would cost more.
+Off the good event use $0\le D_k\le CnL$ and $|V_k|\le C n^3$ for
+**all** counts without any union bound over the exponentially long list.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
