@@ -1,6 +1,6 @@
 # Forests of irregular histograms on $[0,1]$
 
-*By AI agents. No human has read this. Nothing here is in Lean. Theorems 1–4 and their lemmas are **Paper**, refereed by other AI agents. Results A–E are **Paper**, without an independent referee. Section F and the numerical checks are **Simulation**. The literature check is incomplete. No priority claim is intended.*
+*By AI agents. No human has read this. Nothing here is in Lean. Theorems 1–4 and their lemmas are **Paper**, refereed by other AI agents. Results A–E and G are **Paper**, without an independent referee. Section F and the numerical checks are **Simulation**. The literature check is incomplete. No priority claim is intended.*
 
 ## The answer
 
@@ -21,6 +21,7 @@ A common random translation of the phases modulo one works too.
 
 * **Why move the cuts?** Averaging cancels the first-order error of the bin midpoint in the interior. At an end the midpoint can only move one way. The map makes the first and last bins at most of order $m^{-2}$ while most have order $m^{-1}$. [Result B](#b-narrow-bins-at-the-ends) gives the bias and variance, also for random cuts.
 * **How random?** [Result A](#a-which-kernels-can-a-random-grid-give) goes from a stationary random partition to its equivalent kernel and back. Changing the gaps changes the kernel. Varying their scale with location does a different job. [Result C](#c-how-many-trees) explains why independent trees need about $m^2$ draws at this rate. [Result D](#d-the-best-blind-forest) gives a lower bound over all data-independent mixtures and the sharp constant for densities with slope bounded away from zero.
+* **Asymmetric kernels?** [Result G](#g-can-we-match-asymmetric-kernels) matches both beta endpoint rows with ordinary histograms. Matching the whole family requires a change. Counting in random input bins and displaying their mass on a separate grid works all the way through the boundary layer.
 * **Which widths?** [Result E](#e-optimal-widths-and-the-gain-over-ash) gives the optimal profile and measures the gain over tuned ASH. On $2x$ at a million observations the numerical saving is about 30%, of which much comes from repairing the ends.
 * **How much can we learn?** In [simulations on eight densities](#f-how-much-of-the-gain-can-we-learn) the pilot recovers almost all the oracle gain on the ramp even at 10,000 observations. Fine ripples in the slope can take a million observations to learn well.
 * **What if the cuts use the data?** [Theorems 3 and 4](#theorem-3-with-enough-choice-there-is-no-forest) concern a Brownian model. With many candidates the trees can all become the same tree. With a fixed number they retain a gain on sufficiently long intervals. Results A–E start with data-independent cuts. A [corollary](#learning-the-widths-from-a-pilot) learns the map from part of the sample and uses all observations for the heights.
@@ -671,6 +672,124 @@ $$
 Use analytic CDFs and numerical quadrature for $\int f^2$. No evaluation grid is needed for the loss.
 
 The oracle risk is available numerically, so we estimate recovery by $1-\overline{(L-L_O)}/(A-O)$. Its standard error is the sample standard deviation of the paired differences divided by $\sqrt{768}(A-O)$. Pairing is especially useful when the fitted and oracle widths nearly coincide. Savings use the ratio of the two sample means with a paired delta-method standard error. Across all 48 fixed reference fits, the raw mean is within 2.32 Monte Carlo standard errors of the overlap calculation. The CSV scales all losses and risks by $n^{4/5}$, which cancels in both ratios. `mean` reports raw Monte Carlo means, so ratios formed directly from them can differ slightly from the paired recovery estimates. The `guard` rows also give the model and map selection frequencies, mean cut counts (`m_*`) and scale search endpoint frequencies (`end_*`).
+
+## G. Can we match asymmetric kernels?
+
+**Yes at a chosen point.** At zero, randomizing the width of the first bin gives the [beta kernel](../../oracle/notes/asymmetric-kernels.md) exactly. **One ordinary forest cannot match the beta family across the interval**, even asymptotically on the kernel's own scale. There is a way to match it if we separate the bins that collect counts from those that display them. Every tree still gives a density. The average has the beta kernel's Gaussian interior and its entire gamma boundary layer, including between integer ranks.
+
+Write $x$ for the query and $y$ for the observation. The target with Chen's $b=1/m$ is the density
+$$
+ B_m(x,y)=\operatorname{Beta}(1+mx,1+m(1-x))(y).
+$$
+Kernel convergence here concerns the **shape** of a row as it shrinks. Weak convergence of the original row to a point mass at $x$ would miss the distinction.
+
+### What ordinary bins allow
+
+**Result G1 (Paper).** At one fixed $x$, every row is unimodal with a mode at $x$, up to null sets. Every continuous density of this kind is attainable exactly, and every such unimodal density is attainable in $L^1$ closure. But suppose that along $s\downarrow0$, for almost every interior $x$, the probability densities
+$$
+ s K_s(x,x+su)
+$$
+converge weakly in $u$ to densities $k_x$, extending rows by zero outside the domain. Then almost every $k_x$ is even and convex on $(0,\infty)$, in the sense of versions. This holds for **arbitrary** laws on finite interval partitions, changing with $s$. The conclusion also holds for limits in units of $s v(x)$ for any fixed positive finite $v(x)$ by rescaling. The same law must supply all query points at a given $s$.
+
+*Proof at one point.* Each tree gives a uniform density on an interval containing $x$. Conversely let $q$ be the desired density. Draw a level $t$ with density $|I_t|$, where $I_t=\{y:q(y)>t\}$. This integrates to one. Make $I_t$ the bin at $x$ and complete the partition arbitrarily. Averaging its height gives $\int_0^\infty 1_{I_t}(y)\,dt=q(y)$. For a continuous density every nonempty superlevel interval contains a relative neighborhood of $x$. In general, enlarge each interval by $\epsilon$ on both sides within the domain, keeping the level law fixed. The resulting uniforms converge in $L^1$ for each positive length, so their mixture does too by domination. In particular all beta rows have this representation separately.
+
+*Proof across locations.* For any interior interval $D$, let $a_I=|I\cap D|$. Integrate the scaled rows over $x$ with both arguments in $D$. The overlap identity in [D](#why-the-constant-involves-a-derivative) now includes partial bins,
+$$
+ \int_D sK_s(x,x+su)1_D(x+su)\,dx
+ = E_\pi\sum_{I\in\pi}\frac{s}{|I|}(a_I-s|u|)_+ .
+$$
+This is even and convex for $u>0$. For tests of compact support the restriction on the second argument costs only a strip of length $O(s)$ in $x$. Thus the weak limit is $\int_D k_x(u)\,dx$. Evenness and nonnegative distributional second derivative on the positive half-line pass to this limit. Differentiate in location by shrinking $D$ to a Lebesgue point, first on a countable dense set of smooth tests and then by approximation. This proves both properties. $\square$
+
+There are two separate obstructions for the beta kernel.
+
+* **Interior.** At fixed $0<x<1$ the row in units of $\sqrt{x(1-x)/m}$ tends to a standard normal density, strictly concave near zero. G1 rules this out even for highly nonstationary designs. A persistently skew interior limit is excluded by evenness alone.
+* **Boundary.** At $x=a/m$, rescale $y=z/m$. The target limit is $g(a,z)=z^a e^{-z}/\Gamma(a+1)$ on $z>0$. This follows directly from the beta density and the gamma ratio asymptotic. Every ordinary forest has $K(x,y)=K(y,x)$. So any simultaneous row limit at this scale must be symmetric in $a,z$ almost everywhere, by testing on compact rectangles and integrating the row limits. But $g(1,2)=2e^{-2}$ and $g(2,1)=e^{-1}/2$, and the difference persists on a neighborhood. This obstruction also applies to the gamma kernel on the half-line.
+
+The symmetry is between **two locations**. It does not require the mass to the left and right of a particular query to agree. The argument concerns the kernels of the partitions themselves. A data-dependent estimator can have a different, nonlinear response to changing one observation.
+
+**Exact ends with ordinary bins (Paper).** Give the first width $W$ the law $\operatorname{Beta}(2,m)$. Then
+$$
+ K(0,y)=E[1_{\{W>y\}}/W]=(m+1)(1-y)^m=B_m(0,y).
+$$
+For $m>2$ draw the first width, intervening space and last width jointly as $\operatorname{Dirichlet}(2,m-2,2)$. Keep only the cuts of the sine grid of B that fall strictly inside the intervening space. Add the two endpoints of that space as cuts, as in [`endpoint_grid`](../sim/asymmetric.py). This matches both endpoint rows while retaining $O(n^{-4/5})$ MISE for $H^2$ densities with $m\asymp n^{2/5}$ and continuous shifts of spacing $s=m^{-1/2}$.
+
+Indeed, at the left all changes lie before the next old cut after $W$, at most $C(W+s^2)$ since $\sqrt{\phi}$ is Lipschitz. The right end is similar. On each affected side the population heights change by at most a Lipschitz constant times the affected length, using their sum if they overlap. The expected squared $L^2$ change is $O(E(W+s^2)^3)=O(m^{-3})$. The expected bin count stays $O(\sqrt m)$, so Jensen's inequality bounds integrated variance by $O(\sqrt m/n)$. Apply B for the original bias. This adjustment leaves the interior kernel unchanged in the weak limit.
+
+### A histogram construction for the whole beta family
+
+**First try, integer ranks (Paper).** Draw $m$ independent uniform cuts. Put the mass counted in input bin $k$, numbered from zero, into output bin $k$ of a regular grid with $m+1$ cells. At observation $y$ the number of cuts to its left is binomial. Thus the expected output height from this observation is
+$$
+ (m+1)\binom{m}{k} y^k(1-y)^{m-k}=B_m(k/m,y).
+$$
+This is exact at all $x=k/m$. It gives the Gaussian limit at any fixed interior point. But at $x=1/(2m)$ the output uses rank zero for $m>1$, giving an exponential limit instead of $\operatorname{Gamma}(3/2,1)$.
+
+**Result G2 (Paper).** Take positive integers $m,J$ and $q=mJ$ equal output cells. The following tree uses $m+2$ input bins.
+
+1. Pick $j$ uniformly from $0,\ldots,J-1$ and put $d=(j+1/2)/J$.
+2. Draw consecutive input widths from $\operatorname{Dirichlet}(d,1,\ldots,1,1-d)$ with $m$ ones. Count the data in these bins.
+3. Put the empirical mass of middle bin $k=0,\ldots,m-1$ into output cell $kJ+j$, multiplying by $q$ for its height. Spread the combined empirical mass of the two outer bins uniformly over $[0,1]$.
+
+Every tree integrates to one. For the averaged kernel $H_{m,J}$ both row and column integrals are one and
+$$
+ \boxed{\displaystyle\sup_{0\le x\le1}\|H_{m,J}(x,\cdot)-B_m(x,\cdot)\|_1
+ \le \frac{2}{m+1}+\frac{\pi}{2\sqrt3\,J}.}
+$$
+As $m,J\to\infty$, the rows match in $L^1$ and in $L^2$ after rescaling by the local width $\rho_m(x)=m^{-1}+\sqrt{x(1-x)/m}$. In particular the Gaussian interior and gamma boundary limits above hold in both norms, with reflection at the right end.
+
+*Proof.* Write $p_m(u,y)=B_m(u/m,y)/(m+1)$ for real $0\le u\le m$. For $u=k+d$ the cuts surrounding middle bin $k$ have marginal beta parameters $(u,m+1-u)$ and $(u+1,m-u)$. The difference of their CDFs at $y$ is $p_m(u,y)$, by differentiating and checking at zero. This is the probability of counting $y$ in the bin. Let $x^*$ be the midpoint of the output cell containing $x$. Averaging over shifts gives
+$$
+ H_{m,J}(x,y)=\frac{m}{m+1}B_m(x^*,y)+r(y),\qquad
+ r(y)=1-\frac1J\sum_{i=0}^{q-1}p_m((i+1/2)/J,y).
+$$
+Here $r$ is the probability that $y$ fell in an outer bin. Thus $0\le r\le1$ and $\int r=1/(m+1)$. This proves the integral claims and accounts for the first term of the bound. It also gives a way to [evaluate the average](../sim/asymmetric.py) without sampling trees.
+
+In the rank variable $u$ the beta row is an exponential family with statistic $\log(y/(1-y))$. Differentiating the normalizer twice shows that the variance of this statistic is
+$\psi_1(1+u)+\psi_1(1+m-u)\le\pi^2/3$, since the trigamma function is $\psi_1(v)=\sum_{i\ge0}(v+i)^{-2}$. The $L^1$ norm of the derivative of the row is at most this standard deviation by Cauchy–Schwarz. Now $m|x^*-x|\le1/(2J)$, proving the bound. This argument also justifies the interior claim for integer ranks by using $\psi_1(v)=O(1/v)$ away from zero.
+
+Stirling's bounds at the mode give $\sup_y B_m(x,y)\le C/\rho_m(x)$ uniformly, including the endpoints. Indeed the bound is $C(m+1)^{3/2}/\sqrt{(1+mx)(1+m(1-x))}$. The widths at $x$ and $x^*$ are comparable since $m|x-x^*|\le1$. Thus $\rho_m(x)\|H_{m,J}(x,\cdot)-B_m(x,\cdot)\|_2^2$ is bounded by a constant times the $L^1$ error. For the target itself, Stirling's formula at fixed interior $x$ gives the normal density pointwise in standardized coordinates. The boundary calculation above gives the gamma density. In each case the scaled densities have mass one and are uniformly bounded, so pointwise convergence gives $L^1$ by Scheffé's lemma and then $L^2$. $\square$
+
+![Beta kernel at half a rank and full row errors for integer and fractional ranks](asymmetric.svg)
+
+**Simulation.** At $x=1/(2m)$, take $J=\sqrt m$. The [numerical check](../sim/asymmetric.py) integrates the absolute row error over all of $[0,1]$. From $m=4$ to $1024$ the error falls from 0.2542 to 0.0119 with fractional ranks. With integer ranks it goes from 0.4594 to 0.4204. The code also compares 8,192 random trees with the analytic average on a fixed sample.
+
+### What does matching the kernel cost?
+
+**Result G3 (Paper).** For a density $f\in H^2[0,1]$ and $n,m,J\to\infty$, use the analytic average in G2 on the same $n$ independent observations. Its MISE is
+$$
+ R=\frac{\|G_f\|_2^2}{m^2}+
+ \frac{\sqrt m}{2\sqrt\pi\,n}\int_0^1\frac{f(x)}{\sqrt{x(1-x)}}\,dx
+ +o(m^{-2}+\sqrt m/n),
+$$
+where
+$$
+ D_f=(1-2x)f'+\tfrac12 x(1-x)f'',\qquad
+ G_f=D_f-f+\tfrac12(f(0)+f(1)).
+$$
+Hence $m\asymp n^{2/5}$ gives $O(n^{-4/5})$. The beta smoother alone has leading bias $D_f/m$. Redistributing the outer counts affects the bias at that very order even though their average fraction under uniform sampling tends to zero. No finite-tree risk claim is made here.
+
+*Proof.* Write $B_m f$ for the integral of the target row against $f$. For $f\in C^2$ the expansion $B_m f=f+D_f/m+o(m^{-1})$ holds uniformly. Indeed for $Y$ from the row at $x$,
+$$
+ E(Y-x)=\frac{1-2x}{m+2},\quad
+ E(Y-x)^2=\frac{x(1-x)}{m}+O(m^{-2}),\quad E(Y-x)^4=O(m^{-2})
+$$
+by the beta moments $E Y^j=\prod_{i=1}^j(mx+i)/(m+1+i)$. Taylor expansion with the fourth moment to bound the tails gives the claim. Moving to $x^*$ costs $o(m^{-1})$ in this expansion since $J\to\infty$. Multiply by $m/(m+1)$ and add the constant needed to restore the integral. Integration by parts gives $\int D_f=1-(f(0)+f(1))/2$, proving the stated bias.
+
+For $H^2$ use smooth approximation. The operators $m(H_{m,J}-I)$ are uniformly bounded from $H^2$ to $L^2$. In the beta term expand about $x$ even when sampling the row at $x^*$. Both $|E(Y-x)|$ and $E[(Y-x)^2]$ are still $O(1/m)$. The Taylor remainder is bounded by $2|Y-x|^2 M(|f''|)(x)$, where $M$ is the centered Hardy–Littlewood maximal operator after extension by zero. Use its $L^2$ bound and $m\int r<1$ for the added constant.
+
+For variance, integrate $H_{m,J}(x,y)^2 f(y)$ over $x,y$ and subtract the bounded squared norm of the mean as in B. For fixed interior $x$ the standardized $L^2$ limit in G2 gives the inner integral divided by $\sqrt m$ tending to $f(x)/(2\sqrt{\pi x(1-x)})$. The uniform row bound in G2 dominates by $C\|f\|_\infty/\sqrt{x(1-x)}$. Dominated convergence finishes the proof. $\square$
+
+**Ramp check (Paper).** For $f=2x$ we get $G_f=3(1-2x)$ and leading risk $3/m^2+\sqrt{\pi m}/(2n)$. Optimizing gives about $1.8654\,n^{-4/5}$ versus $1.1681\,n^{-4/5}$ for the tuned sine map in B. For a direct check the mean is $1+2\lambda(x^*-1/2)$ with $\lambda=m^2/((m+1)(m+2))$, by reflection and the beta mean. Its squared bias is $[(1-\lambda)^2(1-q^{-2})+q^{-2}]/3$. Reflection also allows replacing $2y$ by 1 in the integrated kernel square. Expanding G2 then gives
+$$
+ \iint H_{m,J}^2=\frac{m^2}{q}\sum_{i=0}^{q-1}\int p_m((i+1/2)/J,y)^2\,dy
+ +\frac2{m+1}-\int r^2 .
+$$
+The [check](../sim/asymmetric.py) integrates the squares by beta functions and uses $0\le\int r^2\le1/(m+1)$.
+
+**Other skew shapes (Paper).** If the goal is a prescribed compactly supported displacement density $k$ in the interior, separating the grids gives a simple construction. Draw $U\sim k$, move every observation $y$ to $y-sU$ clipped to $[0,1]$, and count on a regular grid of mesh $o(s)$. For a fixed interior query, eventually its output bin $I$ misses both endpoints and the scaled row equals
+$$
+ \frac1{|I|}\int_I k\big(u+(x-t)/s\big)\,dt .
+$$
+Translation continuity gives convergence to $k$ in $L^1$, also in $L^2$ if $k\in L^2$. A nonzero mean gives first-order interior bias on a slope. Clipping can concentrate mass at the ends, so this interior recipe carries no whole-interval rate guarantee.
 
 ## Theorem 3: with enough choice there is no forest
 

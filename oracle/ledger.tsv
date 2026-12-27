@@ -29,7 +29,7 @@ forest	keep	forest/sim/learn.py	954	0
 forest	keep	forest/sim/recovery.py	1348	0
 forest	keep	forest/sim/recovery.csv	241	0
 forest	keep	forest/notes/recovery.svg	3786	0
-forest	keep	forest/sim/asymmetric.py	944	0
+forest	keep	forest/sim/asymmetric.py	1056	0
 forest	keep	forest/notes/asymmetric.svg	2418	0
 ramp	base	oracle/notes/ramp-computation.md	542	0
 ramp	proof	oracle/notes/ramp-decisions.md	1698	0

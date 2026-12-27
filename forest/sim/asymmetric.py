@@ -15,6 +15,17 @@ def beta(m, x, y):
     return np.exp(xlogy(u, y) + xlog1py(v, -y) - betaln(1+u, 1+v))
 
 
+def endpoint_grid(m, rng):
+    """One ordinary sine grid with exact beta endpoint rows after averaging."""
+    if not np.isfinite(m) or m <= 2:
+        raise ValueError("m must be greater than 2")
+    left, _, last = rng.dirichlet([2., m-2, 2.])
+    right = 1-last
+    t = (np.arange(int(np.ceil(np.sqrt(m))))+rng.random())/np.sqrt(m)
+    cuts = np.sin((np.pi/2)*t[t < 1])**2
+    return np.unique(np.r_[0., left, cuts[(left < cuts) & (cuts < right)], right, 1.])
+
+
 class Rebin:
     """m middle counts, J fractional shifts and m*J equal output cells."""
     def __init__(self, m, J):
@@ -72,6 +83,13 @@ def fit(sample, m, J):
 def check():
     close = np.testing.assert_allclose
     rng = np.random.default_rng(5136)
+    for m in (3, 23, 64):
+        edges = endpoint_grid(m, rng)
+        assert edges[0] == 0 and edges[-1] == 1 and np.all(np.diff(edges) > 0)
+        for y in [0., .015, .1, .6]:
+            # Integrate 1/W against the density of the first width W above y.
+            val = quad(lambda w: m*(m+1)*(1-w)**(m-1), y, 1)[0]
+            close(val, beta(m, 0., y), atol=1e-13)
     for m, J in [(1, 1), (6, 3), (16, 8)]:
         design = Rebin(m, J)
         y = np.r_[0., 1e-8, .12, .8, .999, 1.]
