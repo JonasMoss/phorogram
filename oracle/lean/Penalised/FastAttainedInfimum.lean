@@ -60,10 +60,10 @@ theorem first_order_iff (hz : ∀ᶠ i in atTop, 0 ≤ z i) :
   intro ht
   simpa only [sub_self,riskAt,usePrice] using ht.sub hbest
 
-variable (resp : Responses γ f S h L E)
-include resp
-
-theorem star_optimal :
+theorem star_of_near (resp : ∀ v : ℕ → ℝ, (∀ᶠ i in atTop, 0 ≤ v i) →
+    (∀ ε > (0:ℝ), ∀ᶠ i in atTop,
+      AttainedPrice.excess γ f h L (usePrice E v) (usePrice E (atStar γ f S L)) i < ε) →
+    Response γ f S v h L (usePrice E v) (usePrice E (atStar γ f S L))) :
     Tendsto (scaledGap γ f h L E (atStar γ f S L)) atTop (𝓝 0) := by
   let s := atStar γ f S L
   have ht := trial r (prices_nn r.reg.level (star γ f S))
@@ -78,7 +78,7 @@ theorem star_optimal :
     filter_upwards [hlo,ht.price,hp,hv',hd.eventually (gt_mem_nhds he)] with i hi hn hl hu hx
     exact (mul_le_mul_of_nonneg_left (sub_le_sub_left (hi (s i) hn) _) hl.le).trans_lt
       (hu.trans hx)
-  have ht' := (AttainedPrice.forced hr hf P hs hg ht.obs ht.near (resp v hv) hnear).2
+  have ht' := (AttainedPrice.forced hr hf P hs hg ht.obs ht.near (resp v hv hnear) hnear).2
   have hz := hd.sub ht'
   rw [sub_zero] at hz
   refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hz ?_ ?_
@@ -90,15 +90,12 @@ theorem star_optimal :
   unfold scaledGap at hi
   linarith only [hi]
 
-/-- Equivalence at precision o(1/L), conditional solely on the long-bin response
-along first-order optimal sequences. -/
-theorem optimal (hz : ∀ᶠ i in atTop, 0 ≤ z i) :
+omit r hf P hs hg in
+theorem gap_iff (hb : Tendsto (scaledGap γ f h L E (atStar γ f S L)) atTop (𝓝 0)) :
     Tendsto (scaledGap γ f h L E z) atTop (𝓝 0) ↔
-      Tendsto (LocatePrice.correction z L) atTop (𝓝 (star γ f S)) := by
+    Tendsto (AttainedPrice.excess γ f h L (usePrice E z) (usePrice E (atStar γ f S L)))
+      atTop (𝓝 0) := by
   let s := atStar γ f S L
-  have ht := trial r (prices_nn r.reg.level (star γ f S))
-  rw [← iff_star (trial r hz) hf P hs hg ht.obs ht.near (resp z hz)]
-  have hb := star_optimal r hf P hs hg resp
   have he : AttainedPrice.excess γ f h L (usePrice E z) (usePrice E s) =
       fun i => scaledGap γ f h L E z i - scaledGap γ f h L E s i := by
     funext i
@@ -112,6 +109,21 @@ theorem optimal (hz : ∀ᶠ i in atTop, 0 ≤ z i) :
   intro ht'
   simpa only [s,sub_add_cancel,zero_add] using ht'.add hb
 
+variable (resp : Responses γ f S h L E)
+include resp
+
+theorem star_optimal :
+    Tendsto (scaledGap γ f h L E (atStar γ f S L)) atTop (𝓝 0) :=
+  star_of_near r hf P hs hg fun _ hz _ => resp _ hz
+
+/-- Equivalence at precision o(1/L), conditional solely on the long-bin response
+along first-order optimal sequences. -/
+theorem optimal (hz : ∀ᶠ i in atTop, 0 ≤ z i) :
+    Tendsto (scaledGap γ f h L E z) atTop (𝓝 0) ↔
+      Tendsto (LocatePrice.correction z L) atTop (𝓝 (star γ f S)) := by
+  have ht := trial r (prices_nn r.reg.level (star γ f S))
+  rw [gap_iff (star_optimal r hf P hs hg resp)]
+  exact iff_star (trial r hz) hf P hs hg ht.obs ht.near (resp z hz)
 
 theorem fixed_gap (t : ℝ) :
     let A := MarkedRisk.amplitude γ f S

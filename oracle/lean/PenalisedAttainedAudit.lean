@@ -1,4 +1,8 @@
 import Penalised
+#print axioms OracleCount.Penalised.Extreme.Fast.Model.escape_support
+#print axioms OracleCount.Penalised.Extreme.Fast.Model.escape_floor
+#print axioms OracleCount.Penalised.Extreme.Fast.MarkedResponse.residual
+#print axioms OracleCount.Penalised.Extreme.Fast.MarkedResponse.expansion_iff
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedCanonical.dense
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedCanonical.long_limit
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedCell.bound
@@ -18,11 +22,18 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedGlobal.floor
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.best_limit
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.first_order_iff
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.star_of_near
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.gap_iff
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.star_optimal
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.optimal
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.fixed_gap
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedInfimum.infimum_shift
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedLayout.layout
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedLower.upper
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedLower.response_of_near
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedLower.star_optimal
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedLower.necessary
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedLower.optimal
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedMean.light
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedMean.bounds
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedMean.mean_abs

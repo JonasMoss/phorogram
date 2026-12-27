@@ -300,6 +300,7 @@ public import Penalised.FastAttainedGeometry
 public import Penalised.FastAttainedGlobal
 public import Penalised.FastAttainedInfimum
 public import Penalised.FastAttainedLayout
+public import Penalised.FastAttainedLower
 public import Penalised.FastAttainedMean
 public import Penalised.FastAttainedModel
 public import Penalised.FastAttainedNoise

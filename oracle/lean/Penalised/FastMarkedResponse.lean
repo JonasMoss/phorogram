@@ -32,8 +32,9 @@ private theorem adjust {u v k : ℕ → ℝ} {C : ℝ}
 private theorem transfer {R H S : ℕ → ℝ} (ha : 0 < A)
     (hs : Tendsto (fun i => (S i-exp (-t i/2)*A)/(1+exp (-t i/2))) atTop (𝓝 0))
     (hs' : Tendsto (fun i => S i - R i + H i) atTop (𝓝 (A*exp (-offsetStar A c/2)))) :
-    PriceExpansion A c t R ↔
-      Tendsto (fun i => (H i-c*(t i-offsetStar A c))/scale A c (t i)) atTop (𝓝 0) := by
+    Tendsto (fun i =>
+      (offsetRisk A c (t i) - offsetRisk A c (offsetStar A c) - R i) / scale A c (t i) +
+      (H i-c*(t i-offsetStar A c))/scale A c (t i)) atTop (𝓝 0) := by
   have hp (i) : 0 < scale A c (t i) := by unfold scale; positivity
   have h₁ := adjust (v := fun i => scale A c (t i)) (C := 1+1/A) hs
     (fun _ => by positivity) hp (fun i => by
@@ -50,16 +51,8 @@ private theorem transfer {R H S : ℕ → ℝ} (ha : 0 < A)
       exact le_add_of_le_of_nonneg (le_add_of_nonneg_right (abs_nonneg _)) (by positivity))
   have he := h₂.sub h₁
   rw [sub_zero] at he
-  constructor <;> intro h
-  · have hr := he.sub h
-    rw [sub_zero] at hr
-    refine hr.congr (fun i => ?_)
-    simp only [scale,offsetRisk,← sub_div]
-    ring
-  have hr := he.sub h
-  rw [sub_zero] at hr
-  refine hr.congr (fun i => ?_)
-  simp only [scale,offsetRisk,← sub_div]
+  refine he.congr fun i => ?_
+  simp only [scale,offsetRisk,← sub_div,← add_div]
   ring
 
 variable {D S : Bins} {f : ℝ → ℝ} {α γ b U : ℝ}
@@ -68,6 +61,38 @@ variable {D S : Bins} {f : ℝ → ℝ} {α γ b U : ℝ}
 def difference (R : {n : ℕ} → ((Fin n → ℝ) → Bins) → ℝ → ℝ → ℝ)
     (h L : ℕ → ℝ) (fit ref : (i : ℕ) → (Fin (N i) → ℝ) → Bins) (i : ℕ) :=
   L i * (R (fit i) (h i) (L i) - R (ref i) (h i) (L i))
+
+/-- The sum of the full profile error and the signed long-bin error vanishes.
+This also allows one-sided bounds on the latter. -/
+theorem residual (reg : Regime atTop N L h W) (hf : H1Density f)
+    (P : Conditions f D S b U) (hS : S.Nonempty) (hg : 0 ≤ γ) (ha : 0 ≤ α)
+    (c : ℝ) (hx : Tendsto (fun i => EndpointPrice.offset (L i) (t i)) atTop atTop)
+    (hz : Tendsto (fun i => t i/L i) atTop (𝓝 0))
+    (obs : ∀ᶠ i in atTop, EventMeas.Observable (fit i) (data f (N i)))
+    (obs' : ∀ᶠ i in atTop, EventMeas.Observable (ref i) (data f (N i)))
+    (hfit : ∀ᶠ i in atTop, ∀ᵐ X ∂data f (N i),
+      NearMax (W i) 1 (criterion α (EndpointPrice.price (L i) (t i)) X) (fit i X))
+    (href : ∀ᶠ i in atTop, ∀ᵐ X ∂data f (N i), NearMax (W i) 1
+      (criterion α (EndpointPrice.price (L i) (offsetStar (amplitude γ f S) c)) X) (ref i X)) :
+    let A := amplitude γ f S
+    let R := difference (fun F y _ => full γ f F y) h L fit ref
+    let H := difference (MarkedSplit.long γ f) h L fit ref
+    Tendsto (fun i =>
+      (offsetRisk A c (t i) - offsetRisk A c (offsetStar A c) - R i) / scale A c (t i) +
+      (H i-c*(t i-offsetStar A c))/scale A c (t i)) atTop (𝓝 0) := by
+  intro A R H
+  have hs := MarkedRisk.price reg hf P hg ha obs hx hz hfit
+  have hs' := MarkedRisk.fixed reg hf P hg ha obs' (offsetStar A c) href
+  have hd := MarkedSplit.split reg hf P hg obs
+    (hfit.mono fun _ hi => hi.mono fun _ hX => hX.valid)
+  have hd' := MarkedSplit.split reg hf P hg obs'
+    (href.mono fun _ hi => hi.mono fun _ hX => hX.valid)
+  refine transfer (S := fun i => L i*MarkedRisk.risk γ f (fit i) (h i) (L i))
+    (MarkedRisk.positive hf P hS γ) hs (hs'.congr' ?_)
+  filter_upwards [hd,hd'] with i hi hi'
+  dsimp only [R,H,difference]
+  rw [hi,hi']
+  ring
 
 /-- The full relative expansion holds exactly when the long-bin response
 has the desired slope. The comparison price uses the predicted minimizer.
@@ -88,17 +113,13 @@ theorem expansion_iff (reg : Regime atTop N L h W) (hf : H1Density f)
     PriceExpansion A c t R ↔
       Tendsto (fun i => (H i-c*(t i-offsetStar A c))/scale A c (t i)) atTop (𝓝 0) := by
   intro A R H
-  have hs := MarkedRisk.price reg hf P hg ha obs hx hz hfit
-  have hs' := MarkedRisk.fixed reg hf P hg ha obs' (offsetStar A c) href
-  have hd := MarkedSplit.split reg hf P hg obs
-    (hfit.mono fun _ hi => hi.mono fun _ hX => hX.valid)
-  have hd' := MarkedSplit.split reg hf P hg obs'
-    (href.mono fun _ hi => hi.mono fun _ hX => hX.valid)
-  refine transfer (S := fun i => L i*MarkedRisk.risk γ f (fit i) (h i) (L i))
-    (MarkedRisk.positive hf P hS γ) hs (hs'.congr' ?_)
-  filter_upwards [hd,hd'] with i hi hi'
-  dsimp only [R,H,difference]
-  rw [hi,hi']
-  ring
+  have he := residual reg hf P hS hg ha c hx hz obs obs' hfit href
+  constructor <;> intro ht
+  · have hu := he.sub ht
+    rw [sub_zero] at hu
+    exact hu.congr (fun _ => add_sub_cancel_left _ _)
+  have hu := he.sub ht
+  rw [sub_zero] at hu
+  exact hu.congr (fun _ => add_sub_cancel_right _ _)
 
 end OracleCount.Penalised.Extreme.Fast.MarkedResponse
