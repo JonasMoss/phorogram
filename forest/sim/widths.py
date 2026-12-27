@@ -139,14 +139,18 @@ def compare(size):
               f'{power}  {1-hi/sine:7.3%}   {gain}')
 
 
-def coordinate(model, size):
+def coordinate(model, size, turns=()):
     """Invert the cumulative edge density 1/v by monotone interpolation."""
-    x, p = solve(model, size=size)
     r, w = quadrature()
-    density = np.sqrt(abs(model(blend(x, r))[1]) / (12*blend(p, r)))
-    mass = np.diff(x) * (density @ w)
-    t = np.r_[0, np.cumsum(mass)]
-    return t[-1], PchipInterpolator(t/t[-1], x)
+    knots = [0, *turns, 1]
+    cells, mass = [], []
+    for a, b in zip(knots, knots[1:]):
+        x, p = solve(model, a, b, size=size)
+        density = np.sqrt(abs(model(blend(x, r))[1]) / (12*blend(p, r)))
+        cells.append(x[1:])
+        mass.append(np.diff(x) * (density @ w))
+    t = np.r_[0., np.cumsum(np.concatenate(mass))]
+    return t[-1], PchipInterpolator(t/t[-1], np.r_[0., np.concatenate(cells)])
 
 
 def distribution(model, k):
