@@ -2784,6 +2784,9 @@ has bounds for [small losses](knot-noise.md#paths-close-to-the-minimum-loss)
 and [large peaks](knot-noise.md#how-often-a-large-loss-is-forced).
 The [four lattices](knot-noise.md#why-moving-the-cuts-alone-cannot-suffice)
 show why a common list and fixed-count score comparisons still leave
-too much freedom. Try three bins against two with a new cut on the
-[paired intervals](knot-noise.md#pairing-points-one-bin-apart).
+too much freedom. [Three bins against two at a new cut](knot-noise.md#one-new-cut-in-place-of-two)
+strictly improves the bound over a common list with no score test.
+The [lattice comparison](knot-noise.md#testing-three-consecutive-bins-against-two-on-the-lattice)
+suggests requiring every triple to beat both two-bin and three-bin
+replacements. The next target is the [joint minimum](knot-noise.md#testing-every-triple).
 A bound at this pair would still leave the other widths and prices to check.

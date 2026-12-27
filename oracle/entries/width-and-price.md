@@ -136,6 +136,9 @@ shown in cases that come close to the original fit:
   [fixed span of three minimum widths](../notes/knot-stein.md#three-bins-against-a-free-cut-on-a-fixed-span),
   choosing between three equal bins and two bins with a free cut costs
   strictly more than equal bins at their best width, even with a data-chosen price.
+  With moving endpoints the same comparison [raises the local lower bound](../notes/knot-noise.md#one-new-cut-in-place-of-two)
+  and [forces spare length](../notes/knot-noise.md#replacing-three-bins-near-the-maximum-count)
+  at minimum width $1.9$. The first result uses zero price, the second any nonnegative price.
 * *Prunings of a fixed tree* (Lean, Gaussian Haar coordinates). The [risk](../notes/knot-stein.md#selection-from-a-fixed-tree)
   is at least the best fixed cost among common refinements ([`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)).
   On a straight line the excess over $r_*$ has a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
