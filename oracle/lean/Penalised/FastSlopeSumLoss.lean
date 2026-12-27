@@ -60,59 +60,10 @@ theorem noise (P : MarkedCell.Model f g l U T) (hg : 0 ≤ γ)
   linarith only [hx,hh,ht,congrArg (K*·) hz]
 
 
-theorem constants (P : MarkedCell.Model f g l U T) (hg : 0 ≤ γ) :
-    ∃ M > (0:ℝ), ∀ {n : ℕ} {Y : Fin n → ℝ} {w K : ℝ}, 2 ≤ n →
-      ShapeHeight.Heights f Y w l U K → ∀ e, Bias.Inside e → w ≤ e.2-e.1 →
-      (n:ℝ)*MarkedBase.cell γ f Y e ≤
-        M*((n:ℝ)*(e.2-e.1)^3 + ShapePacking.square (densLaw f) Y e + 1) := by
-  obtain ⟨m,b,hm,h₁,hl,hu,hF⟩ := power_range P.dens.cont P.positive P.pos U
-  obtain ⟨K,hK,hk⟩ := curvature_cap hm (h₁.1.trans h₁.2) γ
-  have hb := zero_lt_one.trans_le h₁.2
-  let M := K*T^2 + K*b + 2*K*b*b
-  refine ⟨M,by unfold M;positivity,?_⟩
-  intro n Y w K' hn h e he hw
-  obtain ⟨x,hx,hx'⟩ := Bias.avg_attained P.dens.cont he
-  have hA : Bias.avg f e ∈ Icc m b := by
-    rw [← hx']
-    exact hF x (Icc_subset_Icc he.1 he.2.2 (Ioo_subset_Icc_self hx))
-  have hy := (h e.1 e.2 he.1 he.2.2 hw).2.2
-  have hh := noise P hg hm h₁ hK hk he hn hA
-    (show sampleHeight Y e.1 e.2 ∈ Icc m b from ⟨hl.trans hy.1,hy.2.trans hu⟩)
-  have hq := bias P he hg hm hK hk hF hA
-  have ha : K*T^2 ≤ M := by unfold M; linarith only [show 0 < K*b by positivity,show 0 < 2*K*b*b by positivity]
-  have hc : K*b ≤ M := by unfold M; linarith only [show 0 ≤ K*T^2 by positivity,show 0 < 2*K*b*b by positivity]
-  have hd : 2*K*b*b ≤ M := by unfold M; exact le_add_of_nonneg_left (by positivity)
-  have hp := sub_pos.mpr he.2.1
-  linarith only [hh,hd,mul_le_mul_of_nonneg_left hq (Nat.cast_nonneg n),
-    mul_le_mul_of_nonneg_right ha (by positivity : 0 ≤ (n:ℝ)*(e.2-e.1)^3),
-    mul_le_mul_of_nonneg_right hc
-      (by unfold ShapePacking.square; positivity : 0 ≤ ShapePacking.square (densLaw f) Y e)]
-
 theorem inside (hb : Valid w B) (hd : C ⊆ B) (hw : 0 < w) :
     Isolated C := by
   simpa using (separated_image (F := id) hb hd
     (fun e he => ⟨le_rfl,le_rfl,hb.2 _ (hd he)⟩) hw).2
-
-theorem cubes {c : (ℝ × ℝ) → ℝ} (h : Control f S c w L α Y R) (hv : v ∈ Icc (0:ℝ) (2*L))
-    (hB : NearMax w 1 (criterion α v Y) B) (hd : C ⊆ B)
-    (hx : ∀ e ∈ C, onSlope S e) :
-    (∑ e ∈ C, (n:ℝ)*(e.2-e.1)^3) ≤ (S.card:ℝ)^3*(∑ d ∈ S, c d)*(C.card*L+R) := by
-  rw [mul_assoc,Finset.sum_mul]
-  have hx' := Finset.sum_le_sum (s := S) fun d he => h.2 _ hv _ hB d he C hd
-  rw [Finset.sum_comm] at hx'
-  have hs : 0 ≤ (S.card:ℝ)^3 := by positivity
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left hx' hs)
-  rw [Finset.mul_sum]
-  refine Finset.sum_le_sum fun e he => ?_
-  have he' := (hB.valid.1.proper _ (hd he)).2.1
-  obtain ⟨d,h₁,h₂⟩ := longest he' (hx e he)
-  have hnon (a : ℝ × ℝ) (_ : a ∈ S) : 0 ≤ (n:ℝ)*(portion e a.1 a.2)^3 :=
-    mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (le_max_right ..) _)
-  have hle := Finset.single_le_sum hnon h₁
-  refine le_trans ?_ (mul_le_mul_of_nonneg_left hle hs)
-  have hpow := pow_le_pow_left₀ (sub_nonneg.mpr he'.le) h₂ 3
-  rw [mul_pow] at hpow
-  linarith only [mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg n)]
 
 theorem squares (hg : Global Q w (2*L) Y R) (hb : Valid w B) (hd : C ⊆ B) (hw : 0 < w) :
     (∑ e ∈ C, ShapePacking.square Q Y e) ≤ 2*(C.card*L)+R := by

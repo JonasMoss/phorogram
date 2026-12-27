@@ -50,7 +50,7 @@ theorem long (hp : 0 < omitted G γ f h L Y e) (hn : ¬covered G (tileWidth h L)
 
 theorem chosen (H : Safe n k f α γ w h L) (P : Conditions f D S l U)
     (hc : (n:ℝ)*h^3 = L) (hK : 1 ≤ K) (hk : K ≤ L)
-    (hr : SlopeSumSelected.Limit f S α γ w L K Y R)
+    (hr : SlopeSumSelected.Limit f α γ w L K Y R)
     (hv : v ∈ Icc (0:ℝ) (2*L)) (hb : NearMax w 1 (criterion α v Y) B)
     (hg : Tiling G S (tileWidth h L)) (hd : C ⊆ B)
     (hx : ∀ e ∈ C, onSlope S e) (ho : ∀ e ∈ C, 0 < omitted G γ f h L Y e) :
@@ -74,7 +74,7 @@ theorem chosen (H : Safe n k f α γ w h L) (P : Conditions f D S l U)
   have hbound := (Finset.sum_le_sum hsum)
   rw [Finset.sum_add_distrib,← Finset.sum_filter,Finset.sum_const,nsmul_eq_mul,
     ← Finset.mul_sum,← Finset.mul_sum] at hbound
-  have he := mul_le_mul_of_nonneg_left (hr v hv B hb C hd hx) hh.le
+  have he := mul_le_mul_of_nonneg_left (hr v hv B hb C hd) hh.le
   have hgap := SlopeSumGaps.count P hg hh hl hb.valid H.width (C := C.filter fun e => ¬m e)
     (fun _ he => hd (Finset.mem_filter.mp he).1)
     (fun e he => hx e (Finset.mem_filter.mp he).1) (fun _ he => (Finset.mem_filter.mp he).2)
@@ -87,7 +87,7 @@ theorem chosen (H : Safe n k f α γ w h L) (P : Conditions f D S l U)
 
 theorem compare (H : Safe n k f α γ w h L) (P : Conditions f D S l U)
     (hc : (n:ℝ)*h^3 = L) (hK : 1 ≤ K) (hk : K ≤ L)
-    (hr : SlopeSumSelected.Limit f S α γ w L K Y R)
+    (hr : SlopeSumSelected.Limit f α γ w L K Y R)
     (hv : v ∈ Icc (0:ℝ) (2*L)) (hb : NearMax w 1 (criterion α v Y) B)
     (hg : Tiling G S (tileWidth h L)) :
     L * missed G γ f h L Y B ≤

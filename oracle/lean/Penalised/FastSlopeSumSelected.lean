@@ -1,8 +1,8 @@
 module
-public import Penalised.FastSlopeSumLoss
+public import Penalised.FastSlopeSumFlatCost
 import Mathlib.Tactic
 
-/-! An aggregate loss budget for each subset of the fitted bins lying wholly on slopes. See oracle/notes/response-profile.md, Local comparison with all bin widths. -/
+/-! An aggregate loss budget for each subset of the fitted bins including bins spanning flats. See oracle/notes/response-profile.md, Local comparison with all bin widths. -/
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.SlopeSumSelected
@@ -19,30 +19,36 @@ variable {s t c q v : ℝ}
 
 variable {k : ℕ} {F : (ℝ × ℝ) → ℝ} {G : Finset ℝ}
 
-def Limit (f : ℝ → ℝ) (S : Bins) (α γ w L K : ℝ) (Y : Fin n → ℝ) (R : ℝ) :=
+def Limit (f : ℝ → ℝ) (α γ w L K : ℝ) (Y : Fin n → ℝ) (R : ℝ) :=
   ∀ v ∈ Icc (0:ℝ) (2*L), ∀ B, NearMax w 1 (criterion α v Y) B →
-    ∀ C ⊆ B, (∀ e ∈ C, onSlope S e) →
+    ∀ C ⊆ B,
       (∑ e ∈ C, (n:ℝ)*MarkedBase.cell γ (ext f) Y e) ≤ K*(C.card*L+R)
 
 theorem good (hw : 0 < w) (hl : 1 ≤ L) (hR : 0 ≤ R) (hM : 0 < M)
     (hu : ∀ e, Bias.Inside e → w ≤ e.2-e.1 →
       (n:ℝ)*MarkedBase.cell γ (ext f) Y e ≤
-        M*((n:ℝ)*(e.2-e.1)^3 + ShapePacking.square (densLaw (ext f)) Y e + 1))
-    (hc : Control f S F w L α Y R) : Limit f S α γ w L (M*((S.card:ℝ)^3*(∑ d ∈ S, F d)+3)) Y R := by
-  intro v hv B hb C hd hx
+        M*((n:ℝ)*SlopeSumFlatCost.cubes S e + ShapePacking.square (densLaw (ext f)) Y e + 1))
+    (hc : Control f S F w L α Y R) : Limit f α γ w L (M*((∑ d ∈ S, F d)+3)) Y R := by
+  intro v hv B hb C hd
   have hs := Finset.sum_le_sum (s := C) fun e he =>
     hu e (hb.valid.1.proper _ (hd he)) (hb.valid.2 _ (hd he))
   rw [← Finset.mul_sum C _ M,Finset.sum_add_distrib,Finset.sum_add_distrib,Finset.sum_const,
     nsmul_eq_mul,mul_one] at hs
   rw [mul_assoc]
   refine hs.trans (mul_le_mul_of_nonneg_left ?_ hM.le)
-  linarith only [cubes hc hv hb hd hx,squares hc.1 hb.valid hd hw,
+  have hx : (∑ e ∈ C, (n:ℝ)*SlopeSumFlatCost.cubes S e) ≤
+      (∑ d ∈ S, F d)*(C.card*L + R) := by
+    have he := Finset.sum_le_sum (s := S) fun d hd' => hc.2 v hv B hb d hd' C hd
+    rw [Finset.sum_comm,← Finset.sum_mul] at he
+    simp only [SlopeSumFlatCost.cubes,Finset.mul_sum]
+    exact he
+  linarith only [hx,squares hc.1 hb.valid hd hw,
     le_mul_of_one_le_right (Nat.cast_nonneg C.card) hl,hR]
 
-theorem always (h : Safe n k f α γ w h L) (hK : 1 ≤ K) (hR : 0 ≤ R) (S : Bins)
+theorem always (h : Safe n k f α γ w h L) (hK : 1 ≤ K) (hR : 0 ≤ R)
     (Y : Fin n → ℝ) :
-    Limit f S α γ w L K Y (R+2*(n:ℝ)^(k+3)) := by
-  intro v hv B hb C hd _
+    Limit f α γ w L K Y (R+2*(n:ℝ)^(k+3)) := by
+  intro v hv B hb C hd
   have hm := lengths (fun e he => hb.valid.1.proper _ (hd he)) (SlopeSumLoss.inside hb.valid hd h.width)
   have hu := Finset.sum_le_sum (s := C) fun e he =>
     (le_abs_self _).trans (expense h (hb.valid.2 _ (hd he)) (hb.valid.1.proper _ (hd he)) Y)
@@ -55,14 +61,14 @@ theorem always (h : Safe n k f α γ w h L) (hK : 1 ≤ K) (hR : 0 ≤ R) (S : B
   rw [pow_succ _ (k+2)]
   linarith only [hq,hR,mul_nonneg (Nat.cast_nonneg (α := ℝ) C.card) hL]
 
-theorem mono (h : Limit f S α γ w L K Y R) (hK : 0 ≤ K) (hR : R ≤ T) :
-    Limit f S α γ w L K Y T :=
-  fun v hv B hb C hd hx => (h v hv B hb C hd hx).trans
+theorem mono (h : Limit f α γ w L K Y R) (hK : 0 ≤ K) (hR : R ≤ T) :
+    Limit f α γ w L K Y T :=
+  fun v hv B hb C hd => (h v hv B hb C hd).trans
     (mul_le_mul_of_nonneg_left (add_le_add le_rfl hR) hK)
 
-theorem raise (h : Limit f S α γ w L K Y R) (hL : 0 ≤ L) (hR : 0 ≤ R) (hk : K ≤ M) :
-    Limit f S α γ w L M Y R :=
-  fun v hv B hb C hd hx => (h v hv B hb C hd hx).trans
+theorem raise (h : Limit f α γ w L K Y R) (hL : 0 ≤ L) (hR : 0 ≤ R) (hk : K ≤ M) :
+    Limit f α γ w L M Y R :=
+  fun v hv B hb C hd => (h v hv B hb C hd).trans
     (mul_le_mul_of_nonneg_right hk (by positivity))
 
 
@@ -71,14 +77,14 @@ theorem expected (reg : Regime atTop N V W A) (hf : H1Density f)
     ∃ K ≥ (1:ℝ), ∃ C > (0:ℝ), ∀ᶠ i in atTop, ∃ J : (Fin (N i) → ℝ) → ℝ,
       Integrable J (ScanPooled.data f (N i)) ∧ (∀ Y, 0 ≤ J Y) ∧
       W i * (∫ Y, J Y ∂ScanPooled.data f (N i)) ≤ C/(V i)^2 ∧
-      ∀ᵐ Y ∂ScanPooled.data f (N i), Limit f S α γ (A i) (V i) K Y (J Y) := by
+      ∀ᵐ Y ∂ScanPooled.data f (N i), Limit f α γ (A i) (V i) K Y (J Y) := by
   have := hf.prob
   obtain ⟨_,hm⟩ := MarkedPieces.model hf P
-  obtain ⟨M,hM,hu⟩ := SlopeSumLoss.constants hm hg
+  obtain ⟨M,hM,hu⟩ := SlopeSumFlatCost.constants hm P hg
   obtain ⟨k,h₀⟩ := SlopeSumSample.safe reg hf P ha hg
   obtain ⟨F,_,C,hC,hR⟩ := SlopeSumCubic.expected reg hf P ha
   obtain ⟨D,hD,hE⟩ := ShapeHeight.eventual_dens reg P.pos (P.pos.trans_le hm.ordered) (k+7)
-  let K := max 1 (M*((S.card:ℝ)^3*(∑ d ∈ S, F d)+3))
+  let K := max 1 (M*((∑ d ∈ S, F d)+3))
   have hK : 1 ≤ K := le_max_left ..
   refine ⟨K,hK,C+2*D,by positivity,?_⟩
   filter_upwards [h₀,hR,hE] with i hs hi he
@@ -113,7 +119,7 @@ theorem expected (reg : Regime atTop N V W A) (hf : H1Density f)
   by_cases h : Y ∈ E
   · unfold G
     rw [indicator_of_mem h]
-    exact always hs hK (hp Y) S Y
+    exact always hs hK (hp Y) Y
   unfold G
   rw [indicator_of_notMem h,add_zero]
   exact raise (good hs.width hL (hp Y) hM (hu hs.sample (hgood Y h)) hy)
