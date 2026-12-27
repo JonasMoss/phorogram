@@ -2760,6 +2760,220 @@ Apply (23) and $F_i\le W(p_j)+p_j i$ at neighbouring macroscopic
 counts $i$. Two secants of (21) give the last assertion since
 $v'(u_0)=1$.
 
+#### Trading a high gap for an empty one
+
+In a family of block paths let $H$ count gaps with $y\le L^4$
+and $A\ge .994x$. Let $H_1$ count those containing an elementary
+spacing (between successive observations) of length at least
+$.995x$. Let $Q$ count empty gaps with $y\ge .994x$.
+For **optimal priced** paths at any price in (23), including
+deterministic extra gap rewards bounded by $2t$, we claim
+$$
+ E H\le C L^{.9} E Q+O(d n^{-.001}),\qquad
+ E H_1\le C E Q+O(d n^{-.001}).
+ \tag{24}
+$$
+These estimates use the expectation over unconditioned blocks.
+The distinction between $L^{.9}$ and $L$ matters for the first one.
+
+Use cells of length $U=L^{24}$ with a second grid shifted by
+$U/2$, so each counted gap lies in the middle half of some cell.
+Ignore cells within $3n^{.025}$ of block ends. Their expected
+number of high gaps is negligible by the single scan, also with
+the fixed block endpoints. Condition on the exterior and the
+cell count, which may be restricted to $U\pm\sqrt U L$ by
+Poisson tails. On a subwindow of length $O(L^6)$, for counts
+$O(L^6)$, the conditional law has density ratio $1+o(1)$ against
+the rate-one Poisson law, uniformly. Divide the probabilities
+for the remaining count outside the subwindow and for the full
+cell count, using Stirling. Larger counts are negligible. The
+same comparison holds after prescribing up to two internal points
+by the factorial density formula.
+
+For integer $s$ from $\lfloor .994x\rfloor$ to $\lceil1.01x\rceil$,
+the conditional probability of a gap in the middle half with
+$y\le L^4$ and $s\le A<s+1$ is at most
+$$
+ C U e^{-s} L^{.9},
+ \quad\text{or}\quad C U e^{-s}
+ \text{ if the large elementary spacing is required}.       \tag{25}
+$$
+Cover the middle by overlapping windows of length $4L^4$ and
+use the preceding Poisson comparison there. For $r\le L^{1.35}$
+integrate the gamma density from the scan proof, now keeping
+the factor $C/\sqrt{r+1}$. In the indicated band
+$|dy/dA|\le C(1+\sqrt{r/L})$ on either branch, by the formula
+$1/|1-r/y|$. Summation costs $O(L^{.85})$. For larger $r$,
+$y\asymp r$. For dyadic $Y\le y<2Y$ use endpoint cells of length
+$Y/L$. There are $O(U L^2/Y)$ boxes. The probability per box
+is at most $C e^{-s}$. Indeed for either tail take the exponential
+tilt $\lambda=\log(r_0/y_0)$ at level $A(r_0,y_0)=s$ for the
+representative length. Then $|\lambda|=O(\sqrt{L/Y})$ and
+$\lambda r-y(e^\lambda-1)\ge s-O(1)$ on that tail anywhere in
+the box. The loss in the exponent is $O(Y(\sqrt{L/Y}/L)^2)$
+by Taylor expansion of the optimal tilt. The exponential likelihood
+ratio on the fixed core has expectation one. On each end strip
+its running supremum has bounded expectation by the $L^2$ martingale
+inequality since $(Y/L)(e^\lambda-1)^2=O(1)$. Multiply by independence.
+This costs $O(L^{.65})$ after dyadic summation. For the second
+bound in (25) use the gamma calculation for *all* $r\le C L^4$.
+Conditional on $y$, the $r+1$ spacings are uniform on the simplex.
+The additional factor is at most $(r+1)\exp(-.995x r/y)$,
+summable with the preceding bounds since $y\le C(r+L)$.
+
+We give the local replacement details to justify using (25) after
+optimisation. Discard high gaps above $1.01x$, or with another
+disjoint gap of $A>.15x$ within distance $2n^{.025}$ and length
+at most $n^{.025}$. For this exclusion allow the cell edges as
+additional fixed endpoints. The discarded expectation is
+$O(d n^{-.001})$. Indeed use the insertion estimate for the high
+gap and the independent scans on either side. The latter cost
+at most $n^{.025} L^C e^{-.15x}$ per side, including scans anchored
+at the high gap. Fixed cell edges within a gap are not used in
+this exclusion. The same estimates allow us to suppose there is
+only one high gap in the cell. Throughout we can discard failures
+of the global interval and spacing bounds with arbitrarily large
+polynomial exponents. When conditioning on the exterior we need
+only those bounds on exterior intervals, allowing the cell edges.
+They extend across the cell on the good interior events below by
+splitting at its ends.
+
+In an optimiser using a retained high gap both neighbouring gaps
+have lengths at least $n^{.01}$. For a shorter neighbour look
+one gap further out. If this next gap has length at most
+$n^{.025}$, merge the two. They lose at most $.30x+O(1)$ while
+saving $p$. If longer, absorb the shorter neighbour into it,
+losing at most $.15x+O(1)$. Indeed moving a long end over mass
+$u\le n^{.01}$ changes its deviance by
+$O((u+L)\sqrt{L/n^{.025}}+(u+L)^2/n^{.025})=o(1)$.
+Bias and cross changes are $o(1)$ on physical lengths $O_c(h)$,
+by the slope and count bounds (equivalently expand (18) at
+the moving end). These comparisons concern the residual score,
+including a bounded change in the mark term. A move need not
+include any new marks inside the absorbed interval.
+
+Now keep the exterior and count fixed. With conditional probability
+at least $c U e^{-s}$ we can plant an empty spacing in the middle
+half with length $e\in[s+10,s+11]$ and the following properties.
+
+1. Gaps of length at most $n^{.025}$ near the cell disjoint from
+   this spacing have $A\le .20x$.
+2. Every other gap containing the planted spacing with both ends
+   within $2n^{.005}$ of the cell has $A\le e-2$.
+
+To verify this, integrate over the two end points with no point
+between. Their mean number is comparable to $U e^{-s}$ and
+the second factorial moment is $O((U^2+U)e^{-2s})$ by insertion,
+including a shared endpoint. Given these endpoints and the void,
+the remaining points are uniform off the void in the cell. For this argument restrict the cell count further to
+$U\pm .14\sqrt{U L}$. The previous uniform conditional bound (25)
+and the Poisson tail $2\exp[-(.0098+o(1))L]$ discard only
+$O(d n^{-.001})$ expected high cells (even multiplying by a
+polynomial in $L$ for multiplicity). For internal disjoint scans
+up to length $L^5$ use the small-window comparison, giving
+$A\le C\log L$ simultaneously with probability tending to one.
+For longer intervals the conditional mean shift is at most
+$(.14+o(1))y\sqrt{L/U}$. Conditional binomial Bernstein on a
+unit grid in the cell gives a further $O(\sqrt{y\log L})$
+uniformly, including rounding. Thus $A\le .03x$ for all
+internal disjoint intervals. Joining to the retained exterior
+at a cell edge costs at most $.15x$ more by subadditivity.
+Only intervals with sample endpoints excluded, or fixed cell
+edges, are needed.
+
+For the second property, an enlargement by $r\ge1$ observations
+has extra length $u$ distributed locally as a sum of $r$ exponential
+spacings, with $r+1$ choices of the two sides. Use
+$$
+ A(r,e+u)=e+A(r,u)-r\log(1+e/u).
+$$
+For $r\le L^5$, the same conditional comparison and gamma tails
+give $A(r,u)\le C\log L$ simultaneously, and at most $.1\log L$
+for any fixed finite range of $r$, with probability tending to one.
+Since $u\le2r+C'\log L$, first take the finite range sufficiently
+large and then $n$ large. The subtraction exceeds the error by
+at least 2. For larger $r$ the planted spacing changes the deviance
+by $o(1)$, and the two disjoint sides cost at most $.40x+O(1)$
+by subadditivity of $A$ (the log-sum inequality). This proves
+the two properties.
+
+Under this replacement the priced optimum must use the planted
+spacing. In fact a path with at most one mark within $n^{.005}$
+of the cell can be copied back to the old sample for $o(1)$
+change in reward, moving a mark inside the cell to the same rank
+if necessary. If the single mark is close to a margin of that
+neighbourhood, only the gap crossing the cell changes. More
+explicitly, use the same rank for an internal mark and unchanged
+exterior marks. The affected gaps have length at least
+$n^{.005}-O(U)$, and their counts are unchanged. In (18) their
+deviance changes by $o(1)$ by the end estimate, and moving the
+$O(U)$ points within the cell costs $O(U^2/n)$ in the log-density
+terms. On the other hand the original winner can replace its high
+gap by the planted one, gaining at least $8$ up to $o(1)$, since
+its neighbours were long. Thus a new winner must have two nearby
+marks. A gap between consecutive such marks disjoint from the
+plant loses by the preceding merge test if it has a second disjoint
+neighbour on the side away from the plant (merge two at cost at
+most $.40x$, or absorb into a long one). This test works also
+if all nearby marks are on one side. The only possibility is a
+gap containing the plant. Its neighbours again have lengths at
+least $n^{.01}$ by the same test. The second property then forces
+the planted gap itself by moving its ends. All the extra rewards
+on the affected gaps are $o(1)$.
+
+For a fixed exterior and count for which a retained winner in the
+band is possible, this proves a lower bound $c U e^{-s}$ for an
+optimal empty gap in the indicated shifted band. Compare with
+(25) and sum. The shifted bands have bounded overlap and so do the
+two grids. This proves (24).
+
+#### What small forward loss forces
+
+Let a path from (19) have $D_k\le C T$. Then with high probability,
+simultaneously for all such paths,
+$$
+ H=O(d L^{-.05}) .                                           \tag{26}
+$$
+Here count the gaps before splitting at block boundaries, changing
+either statistic by at most twice the number of blocks. To see
+this, give the priced optimisation the additional reward
+$t(L^{-.95}H-Q)$. Its expected optimum is at most $E W(p)+
+O(t d n^{-.001})$ by (24) on its own winner. Both optimal values
+concentrate as in (23). Apply the upper test to the split path,
+using (23) and $Q\le C D_k/L^2+O(1)$ before splitting, by (20).
+Since $n^{-.08}/t=n^{-.008}$ this proves (26).
+
+This localises the count. First suppose $j/d$ is unbounded.
+A trial alternating empty and long gaps as in (21) gives
+$F_j\ge (1/2-o(1))x j$ for $j/d\to\infty$, $j\le dL^2$.
+On the proposed path the gaps with $y>L^4$ have total
+$A=O(T)$, by the reverse Taylor comparison with (20).
+Among the others, group each run into triples followed by at
+most one pair or single. Charge also one following large gap as
+a slot, with one end exception. A run of length one costs at most
+$.994x$ in noise except for (26). A run of length $m\ge2$ costs
+at most $\lceil m/3\rceil(x+C\log L)$ apart from the scan excess,
+and $\lceil m/3\rceil/(m+1)\le2/5$ for $m\ge2$.
+Thus $F_j\le(.497+o(1))x j+O(T)$ by (18), a contradiction.
+So $j/d$ is bounded on this loss range.
+
+For compact $z=j/d$, $u(z)\ge z/2$ implies that the short gaps
+in (21) must saturate the **single** scan in aggregate. The deficit
+from $x$ per short gap is $O(T L^{-1/10})$ by (18), (21) and
+the long scan. Hence the number with $A<.994x$ is $O(d L^{-1/10})$.
+By (26) only $O(d L^{-.05})$ short gaps can have $y\le L^4$.
+The other short gaps contribute $(1+o(1))A$ to (20) up to a
+negligible additive error by the count bound and Taylor expansion.
+Consequently
+$$
+ D_k/T\ge G(u(z))+z-u(z)-o(1).                               \tag{27}
+$$
+The right side without the error has unique minimum $g_0$ at
+$z=u_0$. Below $u_0$ use $G(z)$, from there to $2u_0$ it rises
+linearly, and beyond that $z/2\ge u_0$. Together with the upper
+trial this gives the hindsight limit in mean and in probability,
+and the minimum mean loss, in $T$ units.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
