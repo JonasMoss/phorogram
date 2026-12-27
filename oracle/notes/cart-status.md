@@ -28,7 +28,7 @@ A [paper argument awaiting review](cart-long.md) couples a tree of length $2R$ w
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo
+   lake build HaarRisk.CartTwo HaarRisk.CartLong
    lake env lean oracle/lean/CartCheck.lean
    ```
 

@@ -174,3 +174,21 @@ $$
 If $|C(2r)-C(r)|\le B r^{-\alpha}$ throughout $r\ge L2^N$, the loss from discarding the series is at most $LB(L2^N)^{-\alpha}/(1-2^{-\alpha})$. A uniform lower bound on $LC(r_s)$ exceeding 3 by more than this amount would suffice. A bound only on the **negative** corrections suffices as well. There is no useful numerical $B$ here yet.
 
 The [phase sweep](../sim/cart/README.md#one-root-across-a-doubling-of-length) estimates the finite term. The free-refinement calculation lowers the cost on the simulated mesh. Moving the empirical winner off that mesh can change every descendant, so there is no corresponding one-sided guarantee for continuum cuts. The two quantitative tasks are to bound the negative corrections tightly and to certify a finite range of root lengths with the inherited selection constraints intact.
+
+## Lean scope
+
+[CartLong.lean](../lean/HaarRisk/CartLong.lean) checks the signed score transformation, the two-tilt comparison given a secant bound, contraction under matching offsets and replacement of both endpoints. For the expected cost use
+$C_n(s)=LC(L2^{N+n+s})$ on $0\le s\le1$. The structure `Estimates` assumes the following consequences of (5) and (6), with $0\le r<1$ and $N$ sufficiently large.
+
+* $|C_n(s)-C_{n+1}(s)|\le Br^n$.
+* At each $n$, some positive radius gives $|C_n(s)-C_n(t)|\le Br^n$ for all closer pairs.
+* $C_n(1)=C_{n+1}(0)$.
+
+For the second bound, choose the phase radius small enough that physical lengths at that level differ by at most one. Under these hypotheses Lean proves convergence with the geometric tail, continuity, agreement of endpoint phases and equivalence of strict pointwise separation with an eventual uniform margin. Separately, `finite_certificate` takes just a geometric bound on downward changes and a finite cover with initial lower bounds. It proves a positive uniform gap if each bound beats the target plus the tail budget. The Brownian estimates, concentration and numerical premises remain outside these formal proofs.
+
+Run from the repository root.
+
+```sh
+lake build HaarRisk.CartTwo HaarRisk.CartLong
+lake env lean oracle/lean/CartCheck.lean
+```

@@ -1,6 +1,7 @@
 import HaarRisk.CartTwo
 import HaarRisk.CartEqual
 import HaarRisk.CartDepth
+import HaarRisk.CartLong
 
 open OracleCount.Cart
 
@@ -13,3 +14,13 @@ open OracleCount.Cart
 #print axioms Two.two_steps
 #print axioms Two.tubes
 #print axioms Two.compare
+#print axioms Long.score_le
+#print axioms Long.same_cut
+#print axioms Long.matching_offsets
+#print axioms Long.both_turns
+#print axioms Long.Estimates.converges
+#print axioms Long.Estimates.tail
+#print axioms Long.Estimates.endpoints
+#print axioms Long.Estimates.continuous
+#print axioms Long.Estimates.gap_iff
+#print axioms Long.finite_certificate
