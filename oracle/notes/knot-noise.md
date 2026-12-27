@@ -728,7 +728,7 @@ pairs.
 **Corollary (Paper).** For rational $a_0,b_0,p,u$, strict comparison
 $\min_K R>r_*$ holds if and only if some finite set of rational lower
 sums in the construction below clears $r_*$ throughout $K$. In
-particular one can use $[0.94,2.539]\times[0,1.58]$ with the
+particular one can use $[1.02,2.539]\times[0,1.48]$ with the
 [exterior bounds](homogeneous-gap.md) and attainment (H).
 This is an existence result for certificates. No such calculation
 on the whole box is claimed. No human has read this.

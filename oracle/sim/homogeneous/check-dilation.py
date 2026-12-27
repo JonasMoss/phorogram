@@ -51,35 +51,70 @@ for row in [
 assert a == Q(".9")
 
 
-# The first row combines check-signed-bridge.py and check-lag.py.
-# For the remaining prices use the triangular response below.
-assert Q(".581")**3 > Q(1, 6)
-assert Q(".581") > Q("1.352") * Q(".4295")
-d = Q("1.552")
-assert 1/d < 3*(Q("1.96394")-Q(".581"))/Q("3.18")
-assert 3*d*Q(".581") < Q("2.7055")
-for row in [
-    ("1.8",  ".25",  ".595", ".82",  "1.15", "1.12"),
-    ("2",    ".5",   ".64",  ".87",  "1.09", "1.39"),
-    ("2.2",  ".8",   ".695", ".92",  "1.04", "1.7"),
-    ("2.35", "1",    ".73",  ".95",  "1.02", "1.96"),
-    ("2.5",  "1.35", ".785", ".975", "1.01", "2.28"),
-    ("2.76", "2",    ".87",  "1",    "1",    "2.8"),
-]:
-    d, p, risk, a, b, z = map(Q, row)
-    density = (Q("1.96394") - risk) / Q("3.18")
-    assert 1/d < 3*density
-    bridge(d, p, 3*d*(risk-p*density))
+# Extra rows from check-half-bridge.py, using check-count.py.
+def density(risk):
+    return (Q("1.8988121")-risk)/Q("2.943")
 
-    assert 0 < a <= 1 and b > 0 and z > 0 and d*d < 12*risk
-    constant = d*d*(2*b-b*b)/12 + 2*a*(2-a)/(3*d)
-    slope = d*d*(b+b*b)/12 - 4*a/(3*d)
-    sigma = I(d/40).sqrt()*a*b
-    e, f = bounds["gauss_tail"](z)
-    tail = sigma*(e-I(z)*f)/(2*bounds["half_normal"])
-    linear = I(slope)-sigma*z
-    penalty = I(3)*linear*linear*(I(12*risk).sqrt()-d)/(8*a)
-    lower = I(constant)-tail-penalty
-    print("Uniform bound: price, target, ramp lower bound in millionths",
-          p, risk, lower.lo*10**6//I.S, flush=True)
-    assert lower.lo > I(risk).hi
+
+mu = density(r)
+assert mu == Q(".3647")
+assert 1/Q("2.539") < 3*mu
+assert Q("2.178") > 3*Q("2.539")*(r-Q("1.48")*mu)
+
+# Use the same competitor at every price from .3 on, for .94 <= floor <= 1.02.
+area = run_path(str(Path(__file__).with_name("check-area.py")))
+d, p, target, end = map(Q, ("1.02", ".5396", "1.8893", ".838"))
+assert Q(".3") < p < end and 1/d < 3*mu
+assert target-(end-p) > 3*d*(r-end*mu)
+for a,b,w,u,x,saving in [
+    (Q(".3"), p, Q(1), Q("1.055"), Q(".84"), Q(".015")),
+    (p, end, Q(".4622"), Q("1.2986"), Q(".53"), Q(".004")),
+]:
+    assert 0 < w <= 1 and u > 1 and Q(".94") >= x*u*u
+    assert area["spacing"](x) > saving
+    k = 3-2*w
+    for price in (a,b):
+        score = target+min((p-price)/2,p-price)
+        diff = k*r+w*(Q("1.329")-saving)*u-score/d
+        assert diff**3 < Q(9,16)*w*(2-2/u**3)*(price*k)**2
+print("Exterior tests passed at floor 1.02 and price 1.48")
+
+# Use check-lag.py at the first six floors and the rescaled plateau test thereafter.
+assert Q(".587")**3 > Q(1, 6)
+assert Q(".587") > Q("2.35") * Q(".248869")
+ratios = {Q(price): Q(ratio) for price,ratio in [
+    ("1.6",".99"), ("1.7",".98"), ("1.8",".96"), ("2",".935")
+]}
+assert Q(".884")*Q(".99") > Q("1.06")*r
+d0 = Q("2.539")
+def slope_term(width):
+    t = I(width**3).sqrt()
+    return I(width**3)/12-(t-I("4.115"))*(t-I("4.115"))/6
+
+
+for width, price, target in [
+    ("1.539", "0", ".587"),
+    ("1.7", ".25", ".608"),
+    ("1.9", ".5", ".6509"),
+    ("2.2", ".8", ".703"),
+    ("2.3", "1", ".74"),
+    ("2.5", "1.35", ".795"),
+    ("2.568", "1.6", ".834"),
+    ("2.6", "1.7", ".844"),
+    ("2.654", "1.8", ".86"),
+    ("2.75", "2", ".884"),
+]:
+    d, p, risk = map(Q, (width, price, target))
+    mu = density(risk)
+    assert 1/d < 3*mu
+    if p == 0:
+        assert 3*d*risk < Q("2.7102")
+    else:
+        bridge(d, p, 3*d*(risk-p*mu))
+
+    if d >= d0:
+        # In the unit-width test only the slope term and the charge K change.
+        # K decreases, so the old charge still applies.
+        wide = (I(d0*Q(".8256"))+slope_term(d)-slope_term(d0))/I(d)
+        assert wide.lo > I(risk).hi and risk*ratios[p] > r
+        print("Rescaled plateau bound in millionths", d, wide.lo*10**6//I.S)

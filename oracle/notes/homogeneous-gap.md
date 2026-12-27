@@ -21,22 +21,24 @@ This argument awaits independent AI review. No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.581$. In particular even hindsight tuning costs over $1.352$
+$K_*>0.587$. In particular even hindsight tuning costs over $2.35$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
 confine any failure of pointwise strictness to
 $$
- 0.94<\delta<2.539,\qquad 0\le\lambda<1.58 .
+ 1.02<\delta<2.539,\qquad 0\le\lambda<1.48 .
 $$
 The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
 leaves $1.17<\delta<2.539$ for a pointwise failure. The
 [jump bound](bin-response.md#9-a-continuous-test-across-the-cuts) gives
-$R>0.6509$ from $\delta=1.9$ at every price. At that reference width the scalar test of §9 cannot exceed
-$0.6781$ by changing its filters alone.
-An independent AI agent checked the bounds. No human has read this.
+$R>0.6509$ from $\delta=1.9$ at every price. At that reference width
+the scalar test in §9 of the linked note cannot exceed $0.6781$
+by changing its filters alone.
+An independent AI agent checked the exterior and interior tests.
+No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
 has a uniform strict gap. This leaves the effect of reusing the data
@@ -2063,7 +2065,6 @@ and the numerical implications. No human has read this.
 
 The [signed bridge checker](../sim/homogeneous/check-signed-bridge.py)
 gives $D P_0(D)\ge\alpha$ for the following additional rows.
-The third row is used for the [uniform bound in §11](#a-lower-bound-inside-the-unresolved-region).
 All three use normal cells of width $1/6$.
 
 | $D$ | $\alpha$ | Quadratic coefficient $\theta$ | Trials $\ell$ |
@@ -2113,12 +2114,21 @@ $R_0(d)\ge0.83>d^2$ there.
 
 ### Conditioning on the bridge midpoint
 
-**Computer-assisted.** At zero price the two half-windows give
-$$
- 1.16\,P(1.16,0)\ge2.407,\qquad 1.17\,P(1.17,0)\ge2.415.
-$$
-Use $\theta=0.87$. An independent AI agent reviewed the argument
-and the implementation. No human has read this.
+**Computer-assisted.** Two half-windows in (8) give
+$dP(d,p)\ge\alpha$ for each row. The last three rows supply
+the [exterior](#price-and-width-exclusions) and
+[uniform](#a-lower-bound-inside-the-unresolved-region) tests.
+
+| Floor $d$ | Price $p$ | Score $\alpha$ | $\theta$ | Normal cell width |
+|---:|---:|---:|---:|---:|
+| 1.16 | 0 | 2.407 | 0.87 | 1/6 |
+| 1.17 | 0 | 2.415 | 0.87 | 1/6 |
+| 1.02 | 0.5396 | 1.8893 | 0.5 | 1/6 |
+| 1.539 | 0 | 2.7102 | 0.805 | 1/8 |
+| 2.539 | 1.48 | 2.178 | 0.5 | 1/6 |
+
+Independent AI agents reviewed the argument and the calculations.
+No human has read this.
 
 For a further lower bound in (8),
 write $z=B_0(1)$ and $a=B_0(1/2)=(z+g)/2$, where $z,g$ are
@@ -2128,10 +2138,10 @@ bridges, the full maximum $Z$ with the fresh normal integrated out
 is convex in $(z,g)$, since each candidate at fixed time gives
 a convex function of both coordinates. Contract $z$ and $g$
 independently in convex order before using the conditional bridges.
-Use the same grid as in the signed bridge bound with cell width
-$1/6$, merging the positive atoms above three at their mean rounded
-towards zero and reflecting. This contraction also applies to the
-fresh normal in the piecewise linear part of the continuation.
+Use the indicated normal grid, merging the positive atoms at or above
+three at their mean rounded towards zero and reflecting. This contraction
+also applies to the fresh normal in the piecewise linear part of the
+continuation.
 
 On each half use the two independent directional bounds proved
 above, applying association conditionally on the endpoints. This
@@ -2183,7 +2193,8 @@ $e(1+y^2)$. The Python driver compiles the C++ code with g++ and enables
 undefined behaviour checks, including signed integer overflow.
 The largest integer type used in C++ has 128 bits. The final
 minimisations over the 80 state segments, including the two tails,
-are exact rational tests.
+are exact rational tests. The price is common to all decisions
+and is subtracted once from the minimum in the Python driver.
 
 ### Isotonic comparison at low prices
 
@@ -2276,7 +2287,8 @@ run `python3 check-signed-bridge.py` and `python3 check-half-bridge.py`
 for the score certificates, then `python3 check-isotonic.py` for
 the height, projection and risk calculations. The latter checks
 the numerical implications of the scores separately. For the
-uniform bound in §11 also run `python3 check-lag.py` and
+bounds in §11 also run `python3 check-count.py`, `python3 check-lag.py`,
+`python3 check-jump-plateau.py` and
 `python3 check-dilation.py`. These checks require Python assertions
 to be enabled.
 
@@ -2328,12 +2340,12 @@ score in the floor or price is needed.
 **Theorem (Computer-assisted).** Under the hypotheses of (9), the
 limiting lower mean loss per length exceeds $0.8255>r_*$ whenever
 
-* $0<\delta\le0.94$ at any price, or
-* $\lambda\ge1.58$ at any floor.
+* $0<\delta\le1.02$ at any price, or
+* $\lambda\ge1.48$ at any floor.
 
 The following table includes additional pairs. Each column allows all
 smaller floors and all larger prices. An independent AI agent checked
-the proof and the exact arithmetic. No human has read this.
+the proof and the numerical inequalities. No human has read this.
 
 | Largest floor | 0.94 | 1 | 1.05 | 1.09 | 1.2 | 1.3 | 1.7 | 1.8 | 1.9 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
@@ -2362,6 +2374,14 @@ the displayed upper bound throughout the column. The
 [wide-bin bound](bin-response.md#8-averaging-on-the-jump-plateaux)
 covers the larger floors.
 
+For the sharper exterior bounds use
+[the three odd derivatives](bin-response.md#a-count-bound-using-three-odd-derivatives),
+which give $\mu>0.3647$. At $d=2.539$ the
+[half-window score](#conditioning-on-the-bridge-midpoint)
+$2.178$ exceeds $3d(r-1.48\cdot0.3647)$. The same calculation
+excludes every price from $1.48$ at any floor through $2.539$,
+and the jump plateau bound applies from that floor on.
+
 For $\delta\le0.94$, §7 already covers prices through $0.32$.
 Between $0.32$ and $0.90$ use both upper bounds with the *same* bin
 density. Give weight $w\in(0,1)$ to the
@@ -2387,6 +2407,34 @@ throughout each interval, the finite-horizon expected score is affine
 in price, so its liminf is at least the chord of the two lower bounds.
 This rules out all intermediate prices.
 
+**One competitor for the remaining narrow floors.** Let
+$0.94\le\delta\le d=1.02$. Section 7 covers prices through $0.30$.
+At $p=0.5396$ the half-window score is $\alpha=1.8893$. Its
+partition is feasible throughout the floor interval. The widths
+apart from the terminal bin lie in $[d,2d]$, so at any price
+$\lambda$ we have
+$$
+ dP\ge \alpha+\min\{(p-\lambda)/2,p-\lambda\}.
+$$
+At $\lambda=0.838$ this lower bound exceeds
+$3d(r-0.3647\lambda)$, and from there on it decreases more slowly.
+
+On each remaining price interval use the preceding combined upper
+bound, allowing $w=1$ and replacing $1.329$ by $1.329-S$.
+
+| Interval | $w$ | $u$ | $x$ | $S$ |
+|:--|--:|--:|--:|--:|
+| $[0.30,0.5396]$ | 1 | 1.055 | 0.84 | 0.015 |
+| $[0.5396,0.838]$ | 0.4622 | 1.2986 | 0.53 | 0.004 |
+
+Indeed $\delta/u^2\ge x$ and the [spacing cost](#both-costs-at-zero-price)
+$D(x)>S$ by [the area checker](../sim/homogeneous/check-area.py).
+This part of the cost only uses a lower bound on the widths, so it
+applies at positive prices as well. The dilation checker compares the
+bounds at both endpoints of each row by cubing. The lower bound is
+affine on each row and the upper bound convex. This proves the claim
+on the full interval, including the meeting price.
+
 ### A lower bound inside the unresolved region
 
 **Theorem (Computer-assisted).** In the unit-slope experiment, for
@@ -2394,76 +2442,74 @@ every fixed $\delta>0$ and every price $\lambda\ge p$, the limiting
 lower mean loss per length strictly exceeds the corresponding $r$.
 Expected score deficits $o(L)$ are allowed.
 
-| $p$ | $r$ | $d$ | $a$ | $b$ | $z$ |
-|---:|---:|---:|---:|---:|---:|
-| 0 | 0.581 | 1.552 | — | — | — |
-| 0.25 | 0.595 | 1.8 | 0.82 | 1.15 | 1.12 |
-| 0.5 | 0.640 | 2 | 0.87 | 1.09 | 1.39 |
-| 0.8 | 0.695 | 2.2 | 0.92 | 1.04 | 1.70 |
-| 1 | 0.730 | 2.35 | 0.95 | 1.02 | 1.96 |
-| 1.35 | 0.785 | 2.5 | 0.975 | 1.01 | 2.28 |
-| 2 | 0.870 | 2.76 | 1 | 1 | 2.80 |
+| Least price $p$ | Risk $r$ | Reference width $d$ |
+|---:|---:|---:|
+| 0 | 0.587 | 1.539 |
+| 0.25 | 0.608 | 1.7 |
+| 0.5 | 0.6509 | 1.9 |
+| 0.8 | 0.703 | 2.2 |
+| 1 | 0.740 | 2.3 |
+| 1.35 | 0.795 | 2.5 |
+| 1.6 | 0.834 | 2.568 |
+| 1.7 | 0.844 | 2.6 |
+| 1.8 | 0.860 | 2.654 |
+| 2 | 0.884 | 2.75 |
 
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.581>\tfrac23 r_*,\qquad K_*>1.352\,C,
+ K_*>0.587>\tfrac23 r_*,\qquad K_*>2.35\,C,
 $$
-where $C<0.4295$ is the [Brownian constant for placing the cuts by
-true loss](parabolic-excursions.md#4-one-extra-split-per-bridge-excursion).
+where $C<0.248869$ by [one extra knot in a contact gap](brownian-constant.md#3d-one-extra-knot-in-a-contact-gap).
 Thus even hindsight choice of both tuning parameters leaves a
-strict gap to that oracle. The comparison with equal bins is stronger
-and remains open. An independent AI agent checked the argument and
-all seven numerical bounds. No human has read this.
+strict gap to the oracle placing cuts by true loss. The comparison
+with equal bins remains open. An independent AI agent checked the
+proof and the numerical implications. No human has read this.
 
 **Proof.** Argue by contradiction at limiting lower risk at most $r$.
 For $\delta\le d$ repeat the preceding price test at $(d,p)$ with
-$\mu_0=(1.96394-r)/3.18$, using the same count bound. The
-[checker](../sim/homogeneous/check-dilation.py) verifies
+$\mu_0=(1.8988121-r)/2.943$, using the
+[count bound](bin-response.md#a-count-bound-using-three-odd-derivatives).
+The [checker](../sim/homogeneous/check-dilation.py) verifies
 $1/d<3\mu_0$ and, for $p>0$, (8) with positive margin at
 $\alpha=3d(r-p\mu_0)$. The row at $p=0$ uses the
-[signed bridge certificate](#zero-price-and-the-score-derivative)
-at $d=1.552$ with $\alpha=2.7055>3dr$. As in the price test,
-the score drops by at most $\lambda/d$ per length when this same
-competitor is used at price $\lambda$.
+[half-window certificate](#conditioning-on-the-bridge-midpoint)
+at $d=1.539$ with $\alpha=2.7102>3dr=2.710179$. As in the price
+test, the score drops by at most $(\lambda-p)/d$ per length when
+this same competitor is used at price $\lambda$.
 
-For $\delta\ge d$ in the first row the
-[jump bound](bin-response.md#7-a-lag-shorter-than-every-bin)
-gives the result at every price. For the other rows use the
-[triangular response and endpoint ramps](bin-response.md#1-a-triangular-kernel-and-the-unused-length)
-with reference width $d$. Multiply the noise filter $h$ by $a$
-and the test function $\phi$ by $b$. Keep the full trace bound
-before rounding it down to $2/3$ per bin. For finite horizon $L$ let $R_L=E(B+N)/L$ and put
+For $\delta\ge d$ the [continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
+gives the first four rows and the [lag test](bin-response.md#7-a-lag-shorter-than-every-bin)
+gives the next two, at every price.
+
+**Changing the reference width.** For the last four rows set
+$d_0=2.539$ and use the [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
+in units of $d$ instead of $d_0$. Keep all filter parameters fixed
+in those units. Put
 $$
- e=E(1-dm/L),\quad v=EB/L,\quad
- J=L^{-1}E\sum_I (l_I-d)/l_I .
+ A(d)=d^3/12-(d^{3/2}-4.115)^2/6 .
 $$
-The doubled trace per length is at least $4a(1-e)/(3d)+2aJ/3$
-in mean. Since $\|\phi\|^2=md^3/12$ before rescaling, the two
-deterministic ramp terms per length give
-$d^2[b/4-(b+b^2)(1-e)/12]$. The random term is the integral
-of $-2abH$ over the uncovered set divided by $L$. At each fixed
-location $2abH$ is centred normal of standard deviation
-$s=ab\sqrt{d/40}$. Charge $zs$ per unit of uncovered length and
-pay the excess over $zs$ everywhere. After subtracting the filter
-cost $2a^2/(3d)$ the result is
+For every $d\ge d_0$ and $\delta\ge d$ this yields
 $$
- \begin{aligned}
- R_L&\ge A+(D-zs)e+2aJ/3-s[\varphi(z)-z\bar\Phi(z)]-o(1),\\
- A&=d^2(2b-b^2)/12+2a(2-a)/(3d),\\
- D&=d^2(b+b^2)/12-4a/(3d).
- \end{aligned}
+ dR(\delta,\lambda)>0.8256d_0+A(d)-A(d_0).
 $$
-Here $\varphi,\bar\Phi$ denote the standard normal density and upper
-tail. Cauchy–Schwarz over both bins and paths gives
-$$
- e^2\le J\,L^{-1}E\sum_I l_I(l_I-d)\le J(\sqrt{12v}-d).
-$$
-On the subsequence in question $v\le r+o(1)$. Minimising the
-resulting quadratic in $e$ over the real line gives
-$$
- r\ge A-s[\varphi(z)-z\bar\Phi(z)]
-       -\frac{3(D-zs)^2}{8a}(\sqrt{12r}-d).
-$$
-The right side exceeds $r$ in each remaining row by the same checker, with
-the normal integrals enclosed as in §10. This is a contradiction.
+Indeed in the [scalar test over lengths](bin-response.md#checking-all-lengths)
+only $A(d)$ and the subtracted charge
+$K=E(2.505-d^{3/2}-\sqrt{6V}Z)_+^2/(2h)$ depend on the slope.
+The charge decreases with $d$, and the same strict bound at $d_0$
+holds for every rescaled bin length $l\ge1$. This is why changes in
+the width distribution do not affect the calculation. The checker
+verifies that the right side exceeds $dr$ in each row.
+
+### Where to resume
+
+Start with $\delta=1.9$ and $\lambda=0$. The
+[continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
+gives $R>0.6509$ here. Even optimising the filters cannot push that
+test above $0.6781$. It allows a partition to choose nearly equal
+widths without accounting for the score it must beat to be selected.
+
+The [radius-six calculation](knot-noise.md#resuming-the-radius-six-calculation)
+uses a competing score on each path. The next step is to bound the
+loss forced by that score as the height of a peak increases. A bound
+at this pair would still leave the other widths and prices to check.

@@ -1608,7 +1608,7 @@ original unit of length.
 $\delta\ge d$ the limiting lower risk per length exceeds the entry
 in the second row, at every price.
 
-| $d$ | 1.54 | 1.6 | 1.7 | 1.8 | 1.9 | 2 | 2.1 | 2.2 |
+| $d$ | 1.539 | 1.6 | 1.7 | 1.8 | 1.9 | 2 | 2.1 | 2.2 |
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|
 | Risk | 0.587 | 0.596 | 0.613 | 0.631 | 0.6509 | 0.672 | 0.695 | 0.7198 |
 

@@ -93,14 +93,14 @@ Brownian motion with slope 1.
   forces bias to exceed one third of risk at a minimum.
   An independent AI agent checked these proofs.
 * **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
-  gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
-  at every width for $\lambda\ge1.58$, and in parts of the interior.
+  gives risk above $0.8255>r_*$ at every price for $\delta\le1.02$,
+  at every width for $\lambda\ge1.48$, and in parts of the interior.
   At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
-  gives $K_*>0.581$, over $1.352$ times the constant for an oracle that
-  places cuts by true loss. At price two the risk exceeds $0.87$.
+  gives $K_*>0.587$, over $2.35$ times the constant for an oracle that
+  places cuts by true loss. At price two the risk exceeds $0.884$.
   This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
-  for $I/J^{1/3}\ge0.95$ when the price is at least two, including
-  the example $f(x)=1/2+x$.
+  for $I/J^{1/3}\ge0.935$ when the price is at least two. For
+  $f(x)=1/2+x$ the comparison holds at every price from $1.6$ on.
   At zero price the strict comparison with $r_*$ remains open for
   $1.17<\delta<2.539$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
   gives risk above $0.828$ through $1.17$ at zero price and excludes
