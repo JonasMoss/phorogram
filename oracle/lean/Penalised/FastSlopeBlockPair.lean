@@ -24,12 +24,29 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasu
 
 variable {data : Ω → Fin n → ℝ}
 
+theorem physical_width (hh : 0 < h) (hr : 0 < r) (hd : 0 < d)
+    (hD : Fits 0 (T/d) D) (y a : ℝ) :
+    ∀ e ∈ SlopeBlockPatch.cells y h r (WienerAffine.stretch a (√d) D),
+      e.2-e.1 ∈ Icc (h*r*d/2) (2*(h*r*d)) := by
+  intro _ he
+  obtain ⟨_,he',rfl⟩ := Finset.mem_image.mp he
+  obtain ⟨e,hm,rfl⟩ := Finset.mem_image.mp he'
+  change coord y h r (WienerAffine.atTime a (√d) e.2) -
+    coord y h r (WienerAffine.atTime a (√d) e.1) ∈ _
+  rw [length_eq,WienerAffine.atTime,WienerAffine.atTime,sq_sqrt hd.le,
+    add_sub_add_left_eq_sub,← mul_sub,← mul_assoc]
+  obtain ⟨hl,hu⟩ := hD.2 e hm
+  have hp : 0 ≤ h*r*d := by positivity
+  exact ⟨by linarith only [mul_le_mul_of_nonneg_left hl hp],
+    by linarith only [mul_le_mul_of_nonneg_left hu hp]⟩
+
 def Repair (μ : Measure Ω) (E : Set Ω) (data : Ω → Fin n → ℝ)
     (α γ p v u y h r L w a T ε δ : ℝ) (f : ℝ → ℝ) (k : ℕ) :=
   let z := u^γ/u^α
   let d := spacing L p v z
   ∃ R : Ω → ℝ, Integrable R μ ∧ (∀ ω ∈ E, 0 ≤ R ω) ∧
     (∀ᵐ ω ∂μ, ω ∉ E → ∃ C, Feasible w (coord y h r a) (coord y h r (a+T)) C ∧
+      SlopeBlockSpan.Range y h r a T (spacing L p 0 z) C ∧
       ∀ D, SlopeBlockSpan.Range y h r a T d D →
         PressureValue.scoreAt α γ f h L p v (data ω) D ≤
           h*criterion α p (data ω) C + h*R ω) ∧
@@ -54,7 +71,7 @@ theorem compare (hh : 0 < h) (hr : 0 < r) (hu : 0 < u) (hp : 0 ≤ p) (hT : 0 �
     ((h₅ ω he).1.trans (h₆ ω he).2),?_,?_⟩
   · filter_upwards [h₇,h₈] with ω ha hb he
     obtain ⟨C,hC,hF,hq⟩ := (hb he).2
-    refine ⟨_,hF,fun D hD => ?_⟩
+    refine ⟨_,hF,⟨hF.1,physical_width hh hr h₄ hC y a⟩,fun D hD => ?_⟩
     obtain ⟨D',hD',rfl⟩ := represent hh hr h₃ hD
     have hl := (ha he).1 _ hD'
     rw [SlopeBlockUniform.charge,PressureValue.scoreAt,zero_mul,sub_zero,
