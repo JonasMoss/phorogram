@@ -54,3 +54,9 @@ assert factor*down(lower_cube) > F('0.01005')
 assert factor*down(F('0.2075')**3) > F('0.0233')
 print("Smoothing bounds: 0.11826 < C < 0.32509")
 print("Proposition 9: c >", float(factor*down(lower_cube)))
+
+# Conditional on the interval certificate in chord.py.
+chord_cube = F(27,13568)
+assert F('0.125781')**3 < chord_cube
+assert factor*down(chord_cube) > F('0.01103')
+print("With the chord certificate: C > 0.125781 and c > 0.01103")

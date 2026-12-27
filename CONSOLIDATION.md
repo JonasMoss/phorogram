@@ -124,7 +124,7 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 | Does CART with cuts in the middle half lose to equal bins from one long interval? | `fitted-trees` | One split per block is in Lean, any depth per block is computer-assisted | Finish |
 | Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
 | Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |
-| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and excursion upper bound (Computer-assisted) for $C$](oracle/notes/brownian-constant.md), refereed by two AI agents. Short intervals still rely on simulation | Tighten the bounds |
+| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md), reviewed by AI agents. Short intervals still rely on simulation | Tighten the bounds |
 | Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
 
 ## Decisions
