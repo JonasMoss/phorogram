@@ -10,6 +10,7 @@ open OracleCount.GridCone
 #check gaussian_cone
 #check complete_cone
 #check repeat_windows
+#check buffer_split
 #check Flank
 #check exact_replacement
 
@@ -19,4 +20,6 @@ open OracleCount.GridCone
 #print axioms gaussian_cone
 #print axioms complete_cone
 #print axioms repeat_windows
+#print axioms edge_cell
+#print axioms buffer_split
 #print axioms exact_replacement

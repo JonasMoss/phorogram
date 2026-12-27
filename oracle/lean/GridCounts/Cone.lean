@@ -3,6 +3,7 @@ public import GridCounts.ConeSample
 public import GridCounts.ConeLinear
 public import GridCounts.ConeGaussian
 public import GridCounts.ConeReplace
+public import GridCounts.ConeSplit
 
 /-!
 # Near ties at the minimum and exact replacement
