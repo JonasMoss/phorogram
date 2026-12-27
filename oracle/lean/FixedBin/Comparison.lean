@@ -3,7 +3,7 @@ module
 public import FixedBin.Events
 import Mathlib.Tactic
 
-/-! Deterministic comparison on a Brownian window, for the first target in
+/-! Deterministic comparison on a Brownian window, for “Two rates in Lean” in
 oracle/note/fixed-bin/README.md. We use a linear bound with arbitrarily small
 intercept on both sides, and one trial on the right. No path argmax is needed. -/
 

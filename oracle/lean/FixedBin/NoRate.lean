@@ -4,7 +4,7 @@ public import FixedBin.Events
 import Mathlib.Tactic
 
 /-! Deterministic normalization in oracle/note/fixed-bin/README.md,
-“First theorem to aim for”. An error band covering most samples must
+“Two rates in Lean”. An error band covering most samples must
 overlap each of the two bands selected with positive probability. -/
 
 open MeasureTheory Filter Set

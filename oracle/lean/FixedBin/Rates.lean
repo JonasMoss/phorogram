@@ -99,7 +99,7 @@ structure FitsAll (T : Sequence) : Prop where
   measurable : ∀ n, Measurable (T n)
   fits : ∀ n, 1 ≤ n → Fits (T n)
 
-/-- A concrete measurable rule, using the first qualifying rational cut. -/
+/-- A measurable rule based on the first qualifying clamped rational cut. -/
 def fit (n : ℕ) : Data n → ℝ :=
   if hn : 1 ≤ n then (exists_fit hn).choose else fun _ => first
 

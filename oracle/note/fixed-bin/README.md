@@ -1,5 +1,9 @@
 # Fixed-bin histogram limits · handoff
 
+**Lean.** One positive, strictly increasing degree-six density gives
+[two sharp rates and no deterministic two-sided rate](#two-rates-in-lean)
+for both the fitted cut and the pair of fitted heights.
+
 For a unique optimum, start with [VI, pp. 1–2](histogram-universal-laws.pdf)
 and the [two-scale example](histogram-two-scale-limit.pdf). For several
 optima, see [finite ties](#finite-ties), the
@@ -10,11 +14,12 @@ holding $k$ fixed. The main examples are least squares and forward KL.
 The heights are bin averages. After fitting them, the remaining objective
 depends only on the splits.
 
-An AI agent wrote these proofs. No human has read them. An independent AI
-agent refereed Note VI and the results from [finite ties](#finite-ties) on, and
-found no error beyond small omissions, now fixed. It used the KMT coupling
-as a known theorem. Notes I to V have not been refereed as a whole. The
-literature check remains open.
+AI agents wrote these proofs. No human has read them. An independent AI
+agent refereed Note VI and the paper arguments on [finite ties](#finite-ties)
+and simultaneous universality. The reviewer found small omissions, now
+fixed, and took the KMT coupling as known. The formal proof below uses
+the KMT theorem proved in this repository. Notes I to V have not been
+refereed as a whole. The literature check remains open.
 
 | Note | What to look for | Source | Status |
 | --- | --- | --- | --- |
@@ -30,12 +35,12 @@ The probability in that example comes from the reflection principle.
 
 ## Where to resume
 
-**Next step.** Do the literature check. No proof in Note VI or below needs
-more work. Notes I to V still need an independent referee before
-they are cited on their own. VI redoes the finite-law argument of V.
+**Next step.** Do the literature check. Notes I to V still need an
+independent referee before they are cited on their own. VI redoes the finite-law argument of V.
 
-For formalization, start with the [Lean plan and compatibility check](#lean-feasibility).
-The first target is a probability bound at both scales for the degree-six density.
+For Lean, [the degree-six case](#two-rates-in-lean) is proved. Next, establish
+the conditional law of the rescaled cut given the winning center in that
+example. See the [argmax tools and compatibility check](#lean-feasibility).
 
 To add in VI, p. 6, where the patch is shown to keep one optimum: choose the
 fixed box so small that the maximization over the other splits is strictly
@@ -456,10 +461,15 @@ to differ from a deterministic sequence by $o_p(1)$. Both optima have finite ord
 
 ### An explicit degree-six density
 
-**Paper.** For two bins and least squares the preceding mixture occurs
-at the cuts $1/2$ (quartic) and $11/20$ (quadratic). Here is a direct
-construction independent of the general existence argument. Set $y=2t-1$,
-$a=1/10$ and
+**Lean.** For two bins and least squares,
+[`population_maxima`](../../lean/FixedBin.lean) and
+[`gap_bounds_of_interior`](../../lean/FixedBin/Gap.lean)
+locate the optima at $1/2$ (quartic) and $11/20$ (quadratic).
+See [the sample theorem](#two-rates-in-lean) for the precise fit and limit law.
+
+**Paper.** The tangent construction below explains how to find the coefficients.
+The formal proof uses the resulting algebraic constants directly. Set
+$y=2t-1$, $a=1/10$ and
 
 $$
 K(y)=\frac{(1-y^2)^{-1/2}-1-y^2/2}{y^4},\qquad K(0)=3/8.
@@ -660,90 +670,102 @@ also at infinity. On the ordinary $\log n$ scale the same density gives
 equal probabilities at $1/3$ and zero. With two flat optima the conditional
 laws can both be arbitrary on the smaller normalization.
 
-## Lean feasibility
+## Two rates in Lean
 
-**Recommendation.** Start with the [degree-six example](#an-explicit-degree-six-density).
-The two rates and the failure of a common deterministic scale look feasible
-with the libraries already here. The full conditional distributions need
-more work. The [arbitrary-law construction](#simultaneous-universality)
-needs a separate proof of stability across scales. The histogram limits
-above remain **Paper**. The checks below concern the tools for proving them.
+**Lean.** For [the degree-six density](#an-explicit-degree-six-density),
+[`OracleCount.FixedBin.two_rates`](../../lean/FixedBin.lean) gives a joint
+limit under the original i.i.d. sample law. Use two bins and least squares,
+with left mass $n^{-1}\#\{i:X_i<t\}$ and heights given by the two empirical
+masses divided by their widths. For every $n\ge1$ take any measurable rule
+returning a cut in $[w_n,1-w_n]$ whose score is within $1/n$ of the feasible
+supremum on every sample. Assume $0<w_n\le1/2$, $w_n\to0$ and $\sqrt n\,w_n\to\infty$.
+[`exists_fitsWidths`](../../lean/FixedBin/WidthFit.lean) proves existence,
+including for irrational floors. The unconditional
+[`counterexample`](../../lean/FixedBin.lean) takes $w_n=n^{-1/4}/2$.
 
-### First theorem to aim for
+Let $S_n$ be the nearest of $1/2$ and $11/20$, choosing $1/2$ at the midpoint.
+Write $D_n=|\hat t_n-S_n|$ and $H_n=\|\hat a_n-a(S_n)\|_\infty$. For
+$E_n(x)=\log^+(1/x)/\log n$, with $E_n(0)=+\infty$ and $n\ge2$, the limit is
 
-Use two bins, least squares, the explicit density, i.i.d. samples of size
-$n\ge1$, and any measurable fit within $1/n$ of the best score on
-$[1/10,9/10]$. This fixed width floor simplifies the first proof. The
-[paper setting](#setting) allows shrinking floors. Use the nearest
-population optimum $S_n$, choosing the smaller cut on an exact tie. Set
-$r_n(1/2)=n^{-1/7}$ and $r_n(11/20)=n^{-1/3}$.
-Prove $\Pr(S_n=1/2)\to1/2$. For every $\epsilon>0$, find $0<c<C$ so that
-for all sufficiently large $n$, with probability at least $1-\epsilon$, **both**
-$|\hat t_n-S_n|$ and $\|\hat a_n-a(S_n)\|$ lie in
-$[c\,r_n(S_n),C\,r_n(S_n)]$. Include existence of a measurable fit.
+$$
+(S_n,E_n(D_n),E_n(H_n))\Rightarrow
+\tfrac12\delta_{(1/2,1/7,1/7)}
++\tfrac12\delta_{(11/20,1/3,1/3)}.
+$$
 
-This target gives the two atoms in [(3)](#different-orders-at-the-winning-cut)
-and rules out any deterministic scale on which the error is tight and
-bounded away from zero in probability. Indeed, for small fixed $\epsilon$
-the proposed deterministic band would have to intersect both bands, whose
-scales have diverging ratio. Log exponents alone would be too weak to
-prove sharp rates at each optimum.
+The underlying [`width_rates`](../../lean/FixedBin/WidthRates.lean)
+bound is stronger. Set $r_n(1/2)=n^{-1/7}$ and $r_n(11/20)=n^{-1/3}$.
+For every $\epsilon>0$ there are $0<b<B$ such that, eventually, with
+probability at least $1-\epsilon$, **both** errors lie in
+$[b\,r_n(S_n),B\,r_n(S_n)]$. The constants and sample size threshold
+are uniform over the fits. [`rates`](../../lean/FixedBin/Rates.lean)
+gives the same bounds on the fixed interval $[1/10,9/10]$.
+In both settings [`SharpRates.no_deterministic_rate`](../../lean/FixedBin/Rates.lean)
+rules out any deterministic scale making either normalized error both
+tight and bounded away from zero in probability. A band succeeding with
+high probability would have to overlap both rate bands, whose scales
+have diverging ratio.
 
 ### Proof order and local tools
 
-1. **Certify the population gap.** Substitute the algebraic values of $c,d$
-   from the [polynomial example](#an-explicit-degree-six-density), namely
+1. [`f_degree_six` and `h1`](../../lean/FixedBin/Density.lean) certify
+   the polynomial law. Lean uses
    $c=-50150+49400000\sqrt{11}/3267$ and
-   $d=401000-395000000\sqrt{11}/3267$. Factor
-   $1-(1-y^2)P(y)^2=y^4(y-1/10)^2 R(y)$ over $\mathbb Q(\sqrt{11})$.
-   For the degree-six quotient, try proving $R_0>\sum_{i=1}^6|R_i|$
-   for its coefficients with rational bounds on $\sqrt{11}$. This would
-   certify the exact optima and both local power bounds without infinite
-   series. Prove positivity and monotonicity of $F'$, construct
-   [`OracleCount.H1Density`](../../lean/H1Counts/Public.lean), and
-   check the height derivative is nonzero at both cuts.
-2. **Build the empirical fit.** Generalize
-   [`Linear.score_eq` and `Linear.exists_fit`](../../lean/HistogramAIC/Sample.lean).
-   Those **Lean** results use a linear density, rational cuts and their own
-   tolerance. For strict-left counts, approximate each real cut from below,
-   including the left endpoint in the countable set. Compare
-   [`WidthApprox.leftCDF_eventually`](../../lean/Penalised/Countable.lean).
-   To use right-continuous counts instead, bound a single jump by $1/n$
-   almost surely and carry the score slack on the fixed interval.
-3. **Prove the local rate once for order $m=2,4$.** Use
-   [`Penalised.dkw`](../../lean/Penalised/DKW.lean) for consistency and
-   [`Penalised.exists_density_kmt`](../../lean/Penalised/EmpiricalKMT.lean)
-   for the uniform bridge approximation. Both are **Lean**. The latter
-   couples one sample size at a time and bounds the error in counts.
-   Put $r=n^{-1/(2m-1)}$ and use the exact clock $u=(F(t)-F(s))/r$.
-   On a fixed small neighborhood, aim for
+   $d=401000-395000000\sqrt{11}/3267$ directly. In
+   [`gap_bounds_of_interior`](../../lean/FixedBin/Gap.lean), exact
+   factorization and rational bounds on $\sqrt{11}$ give, for $0<t<1$,
 
    $$
-   \sqrt{n/r}\,[M_n(t)-M_n(s)]
-    = D_s W(u)-\sqrt{n/r}\,\Delta_s(t-s)+e_n(u),\qquad
-   |e_n(u)|\le K_n\left(\frac{\log n}{\sqrt{nr}}+\sqrt r\,|u|\right),
-   \quad K_n=O_p(1).
+   \tfrac1{25}(t-1/2)^4(t-11/20)^2
+   \le 65/64-M(t)\le
+   \tfrac54(t-1/2)^4(t-11/20)^2.
    $$
 
-   Here $W$ is two-sided Brownian motion. Use $\sqrt{n/r}\,r^m=1$
-   and local bounds on $f$ to compare the drift magnitude with $|u|^m$.
-   Generalize the Brownian increment calculation in
-   [`Linear.field_law`](../../lean/HistogramAIC/Clock.lean).
-   The exact clock avoids a uniform estimate for linearizing time.
-   Bound large radii using [`measure_le_processRunningMax_eq_abs`](../../../vendor/kmt/PaperLib/Probability/BrownianMotion/ReflectionHitting/ReflectionLaw.lean#L189)
-   on dyadic intervals. To exclude tiny radii, first get a positive gain
-   on $[0,1]$ in clock time. The drift there is bounded by a linear function,
-   so [`Knot.ListGap.passage`](../../lean/HaarRisk/KnotPassage.lean)
-   bounds the probability of missing a small gain. Then use continuity
-   at zero. Supply continuous, zero-starting versions for the path lemmas.
-4. **Select the winner and transfer to heights.** Show the local score
-   gains are $O_p(\sqrt{r/n})=o_p(n^{-1/2})$. At the centers the same bridge
-   gives a nondegenerate centered Gaussian difference, hence even odds.
-   Prove the rate bounds simultaneously in both neighborhoods, then use
-   the one selected. This avoids proving independence of local motion and
-   winner. Taylor expansion of the heights and the $O_p(n^{-1/2})$ direct sampling error
-   finish the comparison. State failure probabilities under the original
-   sample law, so the coupling space may change with $n$.
+2. [`exists_fit_interval`](../../lean/FixedBin/Empirical.lean) uses
+   rational cuts clamped to the feasible interval. Approaching from
+   below preserves the strict-left count even at repeated observations.
+   [`interior`](../../lean/FixedBin/Interior.lean) uses
+   [DKW](../../lean/Penalised/DKW.lean) and the fixed exterior gap to put
+   the fitted cut in $[1/10,9/10]$ with high probability.
+3. At a center $s$ of order $m$, set $r=n^{-1/(2m-1)}$ and use
+   $u=(F(t)-F(s))/r$. This exact change of time keeps the Brownian
+   increment at its true endpoints. [`expansion`](../../lean/FixedBin/Expansion.lean)
+   uses the quadratic score identity and the
+   [density KMT coupling](../../lean/Penalised/EmpiricalKMT.lean).
+   In the score multiplied by $\sqrt n$, Brownian increments and the
+   loss at distance $r$ balance because $\sqrt n\,r^m=\sqrt r$.
+4. The key is to bound **all** competing cuts but find just **one**
+   improving trial at each center. After division by $\sqrt r$,
+   [`dip`](../../lean/FixedBin/Cone.lean) supplies a profitable
+   rightward trial with high probability. For arbitrarily small $a>0$,
+   [`cone`](../../lean/FixedBin/Cone.lean) bounds the absolute Brownian
+   increment by $a+L|u|$ with high probability for sufficiently large $L$.
+   Near zero this cannot match the trial. Far away, the loss grows at
+   least as a constant times $|u|^m$ on the side belonging to $s$.
+   [`localized`](../../lean/FixedBin/Comparison.lean) gives both bounds.
+5. [`fit_on_good`](../../lean/FixedBin/Bounds.lean) combines the two
+   neighborhoods on one sample. The local improvements vanish on the
+   $\sqrt n$ score scale, leaving a [nondegenerate centered Gaussian
+   difference](../../lean/FixedBin/Center.lean) at the centers. This gives
+   even odds without assuming independence of the winner and the local
+   paths. Mass conservation bounds the height error below by the cut error
+   times the population height jump. The direct sampling error is
+   negligible for the upper bound. [`SharpRates.log_limit`](../../lean/FixedBin/Limit.lean)
+   then passes to the joint law, including exact hits.
+
+Run the [axiom audit](../../lean/FixedBinCheck.lean) from the repository root.
+
+```sh
+lake build FixedBin
+lake env lean oracle/lean/FixedBinCheck.lean
+```
+
+## Lean feasibility
+
+The general fixed-$k$ theory and universality results remain **Paper**.
+The checked example uses only Phorogram's existing dependencies.
+The external libraries below are candidates for the next step, the
+conditional laws of the rescaled locations and heights.
 
 ### Which argmax tools fit
 
@@ -777,7 +799,7 @@ histograms.
 
 ### Beyond two bins
 
-* **Finite orders.** Handle shrinking widths and KL, including empty
+* **Finite orders.** Extend the two-bin result to KL, including empty
   empirical bins. For general fixed $k$, prove the tridiagonal Hessian
   formula, invertibility after deleting the first row and column by the
   kernel recurrence, and quadratic loss transverse to the optimizing

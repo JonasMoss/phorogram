@@ -4,7 +4,7 @@ public import FixedBin.Basic
 public import Count.ApproxGrid
 import Mathlib.Tactic
 
-/-! The empirical fit of oracle/note/fixed-bin/README.md, “First theorem to aim for”.
+/-! The empirical fit of oracle/note/fixed-bin/README.md, “Two rates in Lean”.
 Round from the left so that repeated observations at a cut stay in the right bin. -/
 
 open MeasureTheory Set Filter

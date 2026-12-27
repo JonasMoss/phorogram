@@ -6,7 +6,7 @@ public import FixedBin.Center
 import Mathlib.Tactic
 
 /-! From the path comparison to sharp joint error bounds.
-See oracle/note/fixed-bin/README.md, “First theorem to aim for”. -/
+See oracle/note/fixed-bin/README.md, “Two rates in Lean”. -/
 open Real Filter Topology
 open scoped NNReal
 noncomputable section
