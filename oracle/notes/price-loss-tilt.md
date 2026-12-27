@@ -3,7 +3,7 @@
 This is a conditional paper reduction for the [optimal price](critical-optimum.md).
 It uses the [positive piecewise-smooth model](critical-global.md#statement),
 the same deterministic prices and measurable one-unit near maximisers, and
-the [truth-first normalisation](../entries/width-and-price.md)
+the [truth-first normalisation](power-penalties.md#1-one-score-two-independent-powers)
 $\phi_j''(u)=2u^{j-1}$. The fitting power $\alpha$ and evaluation power
 $\gamma$ are fixed and nonnegative. The extra charge below is a proof
 device. Only the fit at zero extra charge enters the risk.

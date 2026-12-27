@@ -1,7 +1,7 @@
 # Matching deterministic partitions for power bias
 
 [FastMatchRate.lean](lean/Penalised/FastMatchRate.lean) proves the
-matching construction from [§3 of the fast-width draft](entries/width-and-price.md).
+matching construction from [§3 of the fast-width draft](notes/width-optimal-price.md#3-deterministic-bias-and-matching-constructions).
 Names below are in `OracleCount.Penalised.Extreme.Fast.Bias`.
 
 ## Theorem `matching`

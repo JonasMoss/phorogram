@@ -3,7 +3,7 @@
 [FastBias.lean](lean/Penalised/FastBias.lean) and
 [FastCell.lean](lean/Penalised/FastCell.lean) work in
 `OracleCount.Penalised.Extreme.Fast.Bias`. They prove a deterministic
-step towards [equation (3)](entries/width-and-price.md).
+step towards [equation (3)](notes/width-optimal-price.md#3-deterministic-bias-and-matching-constructions).
 
 ## Finite theorem
 

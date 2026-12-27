@@ -1,7 +1,7 @@
 # Sharp leading price for disjoint short bins with real endpoints
 
 [FastExtreme.lean](lean/Penalised/FastExtreme.lean) proves part of the
-noise estimate in [How much to charge, §1](entries/width-and-price.md).
+noise estimate in [How much to charge, §1](notes/width-optimal-price.md).
 All names below are in `OracleCount.Penalised.Extreme`.
 
 ## What Lean proves

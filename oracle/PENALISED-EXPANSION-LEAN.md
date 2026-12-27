@@ -1,7 +1,7 @@
 # Uniform expansion of the fast-width score
 
 [FastExpansion.lean](lean/Penalised/FastExpansion.lean) proves
-[equation (2)](entries/width-and-price.md).
+[equation (2)](notes/width-optimal-price.md#2-approximation-of-the-score).
 Names below belong to `OracleCount.Penalised.Extreme.Fast`.
 
 ## Theorem `Dense.score_expansion`

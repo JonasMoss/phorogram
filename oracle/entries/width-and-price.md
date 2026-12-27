@@ -66,7 +66,22 @@ $$n^{2/3}\,\mathbb E\int(\hat f-f)^2\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{
 $\theta$ and least width 1.*
 
 A finite-sample bound with the same rate is in [`h1_mise_bound`](../lean/Penalised/Rate.lean)
-(Lean). The function $\mathcal C$ has no closed form, and there is no version for the likelihood.
+(Lean). The function $\mathcal C$ has no closed form. For other fitting powers $\alpha$, likelihood included, there is a
+written proof of the same limit (Paper, [note](../notes/h1-fixed-width.md)).
+
+**When do equal bins win?** The best equal bins have the limit $r_*J^{1/3}$, where
+$$r_*=\frac3{2\sqrt[3]6}\approx0.8255,\qquad J=\int_0^1f'^2,\qquad I=\int_0^1(f|f'|)^{2/3}\le J^{1/3}.$$
+There is equality exactly when $f'^2/f$ is constant. Let $K_*$ be the least loss per unit of length, over all widths and prices, of the penalised fit to
+Brownian motion with slope 1.
+
+* The best constant in Theorem 1 over $c$ and $\lambda$ is at least $K_*I$, with equality for some densities, such as $3x^2$. Its order is
+  $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$ (Paper, [proof](../notes/universal-heterogeneity.md)).
+* So fitted bins win when $I/J^{1/3}$ is small, that is, when the steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
+  $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
+* $K_*\ge0.83>r_*$ at 99 percent confidence (Simulation: a statistical test over all widths and prices at once, with written proofs for its reduction,
+  [result](../notes/global-risk.md), [reduction](../notes/homogeneous-gap.md)). For least width at least $2.632$ or at most $2\cdot10^{-5}$, or
+  price at least $13.35$, the bound $0.83$ is proved (Paper, [note](../notes/bin-response.md)). The true value looks much larger, above 1
+  (Simulation, [runs](../sim/fixed_width/README.md)).
 
 ### 2. The jump at the critical price
 
@@ -198,10 +213,8 @@ Crude interval bounds handle the edges and zeros of $f$.
 
 ## Open
 
-* Is the best constant in Theorem 1, over $c$ and $\lambda$, above that of equal bins,
-  $\frac3{2\sqrt[3]6}\int(f|f'|)^{2/3}\approx0.825\int(f|f'|)^{2/3}$? This decides whether fitted bins can beat equal bins on smooth densities.
-  Simulations say that it is above, by a wide margin: the least constant is about $1.06$ to $1.08$, at price 0 and a least width of about 1.9 in local units
-  (Simulation, [data and a possible proof](../sim/fixed_width/README.md)).
+* A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
+  on every density where $f'^2/f$ is nearly constant.
 * The best price of section 3 in Lean, and the total loss for $q>1$.
 * An example of `Model` in Lean with several slopes or a flat piece.
 * An oracle for the number of bins, for samples instead of the local model.

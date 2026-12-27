@@ -1,7 +1,7 @@
 # Uniform power-divergence bias at fast widths
 
 The theorem `uniform` in [FastBiasRate.lean](lean/Penalised/FastBiasRate.lean)
-proves [equation (3)](entries/width-and-price.md)
+proves [equation (3)](notes/width-optimal-price.md#3-deterministic-bias-and-matching-constructions)
 under explicit profile and regularity hypotheses. All names here belong to
 `OracleCount.Penalised.Extreme.Fast.Bias`.
 

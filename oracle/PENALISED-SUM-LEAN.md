@@ -1,7 +1,7 @@
 # Summing optimised Brownian block costs
 
 [Local.optimized_sum_limit](lean/Penalised/SumLimit.lean) proves the Brownian
-summation step after equation (16) in the [H¹ notes](entries/width-and-price.md)
+summation step after equation (16) in the [H¹ notes](notes/h1-fixed-width.md)
 for least squares. The convergence is in mean square. The result includes
 densities with zeros and uses no empirical risk-limit hypothesis.
 

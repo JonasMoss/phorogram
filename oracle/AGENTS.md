@@ -23,4 +23,5 @@ a turn, check Git status and commit any remaining work you produced.
 Review the staged diff, run relevant checks, and use a descriptive
 commit message. Keep unrelated edits, secrets, and build artifacts out
 of your commits. If a check fails or work is incomplete, label the
-checkpoint clearly and report what remains. Push only when requested.
+checkpoint clearly and report what remains. For pushing, follow the
+[general rules](../AGENTS.md#committing-and-pushing).

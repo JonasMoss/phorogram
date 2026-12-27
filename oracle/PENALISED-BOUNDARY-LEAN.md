@@ -1,7 +1,7 @@
 # Inserting deterministic boundaries in penalised histograms
 
 [boundary_insertion_limit](lean/Penalised/BoundaryBlocks.lean) proves
-equation (13) of the [H¹ notes](entries/width-and-price.md) for penalised
+equation (13) of the [H¹ notes](notes/h1-fixed-width.md) for penalised
 least squares. This theorem and its deterministic precursor are independent
 of the global tilted-cost hypothesis `BlockApprox`.
 
