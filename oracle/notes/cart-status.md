@@ -78,6 +78,8 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 **Full-history subtrees.** A [first-exception argument](cart-subtree.md) groups the first bad descendants after the initial two levels by the start of their search window. With a fresh horizon of two to five cuts and every inherited constraint retained, the draft bounds recover at least 99.81% of bias on the same four examples. The argument needs review. It gives no frequencies for these examples and cannot be substituted directly at the original remaining horizons.
 
+**Competing peak.** A [separate price for a witnessed crossing](cart-witness.md) allows the location dependence and the negative peak to be integrated separately. In nine paired pilots, lengths from 2 up to 5 contributed roughly 80% of the score above the signed floor. The smallest mean with 512 subintervals for witnesses and a shorter horizon below length 2.25 was 3.071. These are mesh diagnostics. The next test is to bound both terms on inherited states in that length range and account for the frequency of visits.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.

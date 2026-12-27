@@ -303,3 +303,31 @@ In [subtree.csv](subtree.csv) the last four columns are in trillionths.
 They give upper losses as fractions of initial bias at depths 0–1 and
 at later depths, the lower retained fraction, and the lower raw score.
 The cut count starts afresh at each example and keeps every wall.
+
+## Checking the competing peak
+
+[The separate payment proposal](../../../notes/cart-witness.md) uses
+the same pilot as the three-wall comparison. Reproduce the nine paired
+runs in [witness.csv](witness.csv) with the following commands.
+
+~~~sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic -ffp-contract=off pilot.cpp -o /tmp/gate
+/tmp/gate --check
+tail -n +2 witness.csv | cut -d, -f1-6 | tr ',' ' ' |
+  while read -r s id rate space mesh reps; do
+    /tmp/gate "$s" "$id" "$rate" "$space" "$mesh" "$reps" --witness
+  done > /tmp/witness.rows
+tail -n +2 witness.csv | diff - /tmp/witness.rows
+~~~
+
+Each mean has its path-level standard error in the next column. All
+scores include forced tips within their horizons. The first three give
+the three-wall score, the floor alone, and the ideal payment only on a
+full-mesh crossing. The grid columns combine the floor and a witness on
+a grid of 128 or 512 subintervals of the whole node. The two_cuts column
+keeps the full peak tests and allows at most two cuts from the first
+node of length at most 2.25. The separate columns use that shorter
+horizon, a price independent of location, and the indicated witness grid.
+The two losses compare grid128 and two_cuts individually to three on the
+same draw. The extra25 column measures the part of three minus floor from
+nodes of lengths at least 2 and strictly below 5.

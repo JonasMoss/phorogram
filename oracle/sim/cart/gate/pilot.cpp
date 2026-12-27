@@ -327,6 +327,73 @@ struct Ceiling {
     }
 };
 
+// Paired pilot on the same three-wall histories. Keep the signed winner
+// and both children unchanged. Compare peak tests and a shorter horizon.
+struct Witness {
+    double exact=0, floor=0, crossing=0, grid128=0, grid512=0, two=0;
+    double separate128=0, separate512=0, extra25=0;
+
+    void tip(double stop, bool keep) {
+        exact+=stop;
+        floor+=stop;
+        crossing+=stop;
+        grid128+=stop;
+        grid512+=stop;
+        if (keep) {
+            two+=stop;
+            separate128+=stop;
+            separate512+=stop;
+        }
+    }
+
+    void node(const Vec& w, int a, int n, double len, double m, double v, double tau,
+              double ideal, double pay_floor, double pay, bool keep) {
+        // On an exact positive tie the pilot uses zero.
+        const double base=m<=0 ? 9*ideal/16 : (m>tau && m!=v ? pay_floor : 0.);
+        const double crossed=v>std::max(m,tau) ? ideal : 0.;
+        const double threshold=m<=tau ? tau : std::ceil(40*m)/40;
+        bool coarse=false, fine=false;
+        if (len<6 && v>threshold) {
+            for (int i=128;i<=384;++i) {
+                const int j=(i*n+256)/512;
+                if (4*j<n || 4*(n-j)<n) continue;
+                const double p=double(j)/n, r=std::sqrt(len*p*(1-p));
+                const double z=(w[a+j]-w[a]-p*(w[a+n]-w[a]))/r;
+                if (-(len*r/2+z)>threshold) {
+                    fine=true;
+                    if (i%4==0) {coarse=true; break;}
+                }
+            }
+        }
+
+        // Bound the location-dependent bonus using a price independent of
+        // location. It may overprice the bonus, giving a negative payment
+        // without a crossing. Preserve that sign for the separated test.
+        double price=0;
+        if (len<6) {
+            const double s2=len*len*len/16*(1-.25*std::clamp(2*m-1.5,0.,1.));
+            price=m<=0 ? ideal-base : (m<=tau ? s2 : std::max(0.,2*m*std::sqrt(s2)-m*m));
+        }
+        const double miss=std::min(base,ideal-price);
+        const double low=miss+(coarse ? price : 0.), high=miss+(fine ? price : 0.);
+        const double q128=coarse ? ideal : base, q512=fine ? ideal : base;
+        if (!(0<=base && base<=q128 && q128<=q512 && q512<=pay && crossed<=pay
+              && low<=q128+1e-10 && low<=high && high<=q512+1e-10))
+            throw std::logic_error("witness order");
+        if (2<=len && len<5) extra25+=pay-base;
+        exact+=pay;
+        floor+=base;
+        crossing+=crossed;
+        grid128+=q128;
+        grid512+=q512;
+        if (keep) {
+            two+=pay;
+            separate128+=low;
+            separate512+=high;
+        }
+    }
+};
+
 struct Memory {
     int mesh;
     const Vec& w;
@@ -355,10 +422,14 @@ struct Memory {
     // Two-test score with early stopping, two endpoint walls, and one extra wall.
     using Triple=std::array<double,3>;
     Triple visit(int a, int b, int depth, Ceiling left, Ceiling right,
-                 Ceiling extra={}, Ceiling departing={}, int draw=0) const {
+                 Ceiling extra={}, Ceiling departing={}, int draw=0,
+                 Witness *witness=nullptr, int remaining=2) const {
         const int n=b-a;
         const double len=double(n)/mesh, stop=bias(len);
-        if (len<=.67) return {stop,stop,stop};
+        if (len<=.67) {
+            if (witness) witness->tip(stop,remaining>=0);
+            return {stop,stop,stop};
+        }
         if (!depth) return {};
 
         // Check domination on every interior mesh site. Only the incoming
@@ -374,7 +445,10 @@ struct Memory {
         }
         const Ceiling pass=needOld ? departing : (needExtra ? extra : Ceiling{});
         // Do not export the discarded child or any descendants of it.
-        if (needOld && needExtra) draw=0;
+        if (needOld && needExtra) {
+            draw=0;
+            witness=nullptr;
+        }
         if (draw && depth<=2) export_state(a,b,depth,draw,left,right,pass);
         double m=-inf, v=-inf, noise=0;
         int at=0;
@@ -390,40 +464,69 @@ struct Memory {
         // and the squared minimum signal otherwise. No descendants are used.
         if (m<=0) {
             const double pay=v>small ? stop : 9*stop/16;
+            if (witness) witness->node(w,a,n,len,m,v,small,stop,0,pay,remaining>0);
             return {pay,(needOld||needExtra) ? 0 : pay,(needOld&&needExtra) ? 0 : pay};
         }
         const double q=v<m ? std::min(gain,noise) : (v>std::max(m,small) ? gain : 0.);
+        if (witness) {
+            witness->node(w,a,n,len,m,v,small,gain,std::min(gain,noise),q,remaining>0);
+            if (len<=2.25) --remaining;
+        }
         const Ceiling current{a,b,m};
-        const auto l=visit(a,at,depth-1,left,current,pass,right,draw);
-        const auto r=visit(at,b,depth-1,current,right,pass,left,draw);
+        const auto l=visit(a,at,depth-1,left,current,pass,right,draw,witness,remaining);
+        const auto r=visit(at,b,depth-1,current,right,pass,left,draw,witness,remaining);
         return {q+l[0]+r[0], (needOld||needExtra) ? 0 : q+l[1]+r[1],
                 (needOld&&needExtra) ? 0 : q+l[2]+r[2]};
     }
 };
 
-void memory_trial(const State& state, Bridge& bridge, Vec& path, int mesh, int reps) {
-    const int end=state.s*mesh;
-    Memory test{mesh,path};
-    std::array<double,6> sum{},sq{};
+// Compute the means and standard errors of path-level scores and differences.
+template<size_t N, class Sample>
+void paired_trial(const State& state, Bridge& bridge, Vec& path, int mesh, int reps, Sample sample) {
+    std::array<double,N> sum{},sq{};
     for (int i=0;i<reps;++i) {
         bridge.draw(mesh,path);
-        const auto scores=test.visit(0,end,8,{0,0,0,&state.left},{end,0,0,&state.right});
-        const double full=Tree{mesh,path}.visit(0,end,bias(state.s),0).prefix;
-        if (!(0<=scores[1] && scores[1]<=scores[2] && scores[2]<=scores[0]
-              && scores[0]<=full+1e-8)) throw std::logic_error("wall score order");
-        const std::array<double,6> row{full,scores[0],scores[1],scores[2],
-                                       scores[0]-scores[1],scores[0]-scores[2]};
-        for (size_t j=0;j<row.size();++j) {
-            const double x=row[j]*L/state.s;
-            sum[j]+=x;
-            sq[j]+=x*x;
+        const std::array<double,N> row=sample();
+        for (size_t j=0;j<N;++j) {
+            const double value=row[j]*L/state.s;
+            sum[j]+=value;
+            sq[j]+=value*value;
         }
     }
-    for (size_t j=0;j<sum.size();++j) {
+    for (size_t j=0;j<N;++j) {
         const double se=std::sqrt(std::max(0.,sq[j]-sum[j]*sum[j]/reps)/(reps*(reps-1.)));
         std::cout<<','<<sum[j]/reps<<','<<se;
     }
     std::cout<<'\n';
+}
+
+void witness_trial(const State& state, Bridge& bridge, Vec& path, int mesh, int reps) {
+    const int end=state.s*mesh;
+    Memory test{mesh,path};
+    paired_trial<11>(state,bridge,path,mesh,reps,[&] {
+        Witness x;
+        const double score=test.visit(0,end,8,{0,0,0,&state.left},{end,0,0,&state.right},
+                                      {},{},0,&x)[2];
+        if (std::abs(x.exact-score)>1e-8 || x.separate512>x.two+1e-8
+            || x.separate128>x.grid128+1e-8 || x.separate512>x.grid512+1e-8)
+            throw std::logic_error("witness trace");
+        return std::array<double,11>{score,x.floor,x.crossing,x.grid128,x.grid512,x.two,
+                                     x.separate128,x.separate512,score-x.grid128,score-x.two,
+                                     x.extra25};
+    });
+}
+
+void memory_trial(const State& state, Bridge& bridge, Vec& path, int mesh, int reps) {
+    const int end=state.s*mesh;
+    Memory test{mesh,path};
+    paired_trial<6>(state,bridge,path,mesh,reps,[&] {
+        const auto scores=test.visit(0,end,8,{0,0,0,&state.left},{end,0,0,&state.right});
+        const double full=Tree{mesh,path}.visit(0,end,bias(state.s),0).prefix;
+        if (!(0<=scores[1] && scores[1]<=scores[2] && scores[2]<=scores[0]
+              && scores[0]<=full+1e-8)) throw std::logic_error("wall score order");
+        return std::array<double,6>{full,scores[0],scores[1],scores[2],
+                                    scores[0]-scores[1],scores[0]-scores[2]};
+    });
 }
 
 // At an off-knot midpoint check the free and excursion second moments.
@@ -478,10 +581,11 @@ int main(int argc, char** argv) {
         }
         return 0;
     }
-    if (argc==8 && std::string(argv[7])=="--walls") {
+    if (argc==8 && (std::string(argv[7])=="--witness" || std::string(argv[7])=="--walls")) {
         std::cout << s << ',' << id << ',' << rate << ',' << space << ',' << mesh << ','
                   << reps << ',' << seed << std::fixed << std::setprecision(7);
-        memory_trial(scenario(s,id),bridge,path,mesh,reps);
+        const auto run=std::string(argv[7])=="--witness" ? witness_trial : memory_trial;
+        run(scenario(s,id),bridge,path,mesh,reps);
         return 0;
     }
     if (argc==8) {
