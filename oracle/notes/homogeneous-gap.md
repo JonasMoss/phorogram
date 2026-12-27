@@ -18,8 +18,8 @@ reduction, matching logarithmic bounds and improved exterior ranges.
 
 **Status.** Research draft. This gives analytic exclusions and a reduction
 to finite-dimensional expectation inequalities. The Monte Carlo estimates
-in §6 are not certified integrals. Section 7 uses a separate deterministic
-bound. The strict comparison for all parameters
+in §6 are not certified integrals. Sections 7–8 use separate deterministic
+bounds. The strict comparison for all parameters
 remains open unless those inequalities or a substitute are proved.
 This argument works directly with finite-horizon optima. It does not
 need differentiability of a limiting value.
@@ -376,7 +376,7 @@ each of the following regions, allowing an expected score deficit $o(L)$
 at each fixed tuning.
 
 * $\delta\le0.00025$ or $\delta\ge2.61$, at every price.
-* $\lambda\ge12.3$ at every floor, or $\lambda\ge11.25$ for $\delta\le1.5$.
+* $\lambda\ge11.8$ at every floor, or $\lambda\ge11.25$ for $\delta\le1.5$.
 * In each column below, both parameters may be anywhere from their
   respective lower limits ($\delta>0$, $\lambda\ge0$) up to the listed bounds.
 
@@ -596,12 +596,10 @@ For $p$ at $\alpha=0.6$ integrate $e^{-x^2}\ge1-x^2$.
   the upper bound before minimisation is convex in $(u,\lambda)$,
   while (4) is affine in price. Thus both endpoint comparisons
   extend to the entire interval.
-* At $(d,b,\lambda)=(1.5,2.6,11.25)$ and $(2.632,1.968,12.3)$ take
-  $\alpha=+\infty$. The scores exceed $-2.05668$ and $-2.40377$
-  respectively, both above $1.771-\mu_0\lambda$. Now $1/D<\mu_0$,
-  so the comparisons persist at every higher price. The second
-  comparison combines with the [width bound](bin-response.md#4-keeping-the-variation-within-a-bin)
-  for $\delta\ge2.61$.
+* At $(d,b,\lambda)=(1.5,2.6,11.25)$ take $\alpha=+\infty$. The score
+  exceeds $-2.05668$, above $1.771-\mu_0\lambda$. Now $1/D<\mu_0$,
+  so the comparison persists at every higher price. The all-floor
+  price bound uses the spacing correction in §8.
 
 ### Narrow floors at every price
 
@@ -625,4 +623,228 @@ zero by sign symmetry and the limiting bias per length is at most
 $D^2/8$ by the same cube calculation. Thus the limiting lower score
 $(18.44+0.92-2\lambda)/D-D^2/8$ beats the applicable upper bounds
 at $5$ and $11.25$ respectively. Since $2/D>\mu_0$ this covers
-both price intervals. This finishes the proof.
+both price intervals.
+
+## 8. What a fixed floor costs in the area bound
+
+**Proposition (Paper).** For $H(x)=W(x)+x^2/2$ on the line, let $T_s$
+be the rightmost minimiser of $H(x)-sx$. For $h>0$ put
+$$
+ Z=T_h-T_0,\qquad \mathcal D_h(d)=\tfrac12 E[Z(d-Z)_+].
+$$
+For every $u,\delta>0$ and any sequence of partitions of $[0,L]$
+with floor $\delta$, even chosen from the path,
+$$
+ \limsup_{L\to\infty} L^{-1} E[-2X-(2/u^3)B]
+ \le u\left(\tfrac43 E M_{1/2}-\mathcal D_h(\delta/u^2)\right).
+ \tag{5}
+$$
+For every $d>0$ the saving is positive for some $h$. Thus the exact
+constant in (3), sharp as the floor goes to zero, has slack at
+**every fixed positive floor**. An independent AI agent refereed the
+argument. No human has read this.
+
+### Two nearby contacts
+
+First take $u=1$, $d=\delta$. Let $S$ be the whole-line convex minorant
+of $H$ and $\nu=S''$ its nonnegative curvature measure. Define
+$K(t)=(t-a)(b-t)$ on each bin $[a,b]$ and zero outside $[0,L]$.
+Twice the integrated height of the interpolant of $H$ above $S$ is
+at least $\int K\,d\nu$. Indeed replace the endpoint heights by those
+of $S$ and integrate by parts twice on each bin. The measure $\nu$
+is the image of Lebesgue measure under $s\mapsto T_s$. The convex
+conjugates of $H$ and $S$ agree, and their common right derivative is
+$T_s$ by the argument in §7. Thus $T_s$ is also the rightmost point
+of support of $S$ at slope $s$. Up to equality of slopes,
+$T_s\le x$ iff $s\le S'_+(x)$, giving the claim on each interval.
+
+For $0\le x\le y\le L$, put $z=y-x$. Then
+$$
+ K(x)+K(y)\ \ge\ z(d-z)_+ .
+$$
+Only $z<d$ matters. In a common bin let $p=x-a$, $q=b-y$.
+The sum is $z(p+q)+2pq$ with $p+q\ge d-z$. Otherwise a single cut
+separates them. With distances $p,q$ to that cut the sum is at least
+$p(d-p)+q(d-q)$ and $p+q=z$.
+
+Integrate this inequality over pairs $(T_s,T_{s+h})$ inside the
+horizon. Each term on the left integrates to at most $\int K\,d\nu$.
+The translated pair $(T_s-s,T_{s+h}-s)$ has the law of $(T_0,T_h)$
+by stationary increments. Hence Tonelli gives
+$$
+ E\int K\,d\nu \ \ge\ \tfrac12 E[(L-Z)_+ Z(d-Z)_+].
+$$
+Divide by $L$ and let $L$ grow. This proves (5) at $u=1$ by subtracting
+the cost from (3). For general $u$ rescale $x=u^2 y$. Brownian scaling
+multiplies heights by $u$ and changes the floor to $\delta/u^2$,
+giving (5).
+
+### A lower bound for the displacement law
+
+Write $\varphi_t$ for the centred Gaussian density of variance $t$.
+For any finite nonempty list of positive times $T$ set
+$$
+ j(v)=\max_T j_T(v),\qquad
+ j_T(v)=\int_0^\infty \frac{2r}T\varphi_T(r-Tv)
+          (1-e^{-2(v+2T)r})_+\,dr .
+$$
+On $z>0$ the law of $Z$ dominates the measure of density
+$$
+ \begin{aligned}
+ p_h(z)&=\frac{h}{2\sqrt{2\pi z}}\,
+ e^{-\sqrt{\pi/8}\sqrt z(z-h)-z(z-h)^2/24-zh^2/12}\\
+ &\quad{}\times\int_{\mathbb R}
+ j((z-h)/2-x)\,j((z-h)/2+x)\,e^{-zx^2/2}\,dx .
+ \end{aligned}
+ \tag{6}
+$$
+We need no description of the atom at zero. Since $j_T(v)>0$ for
+$v>-2T$, the integral is strictly positive near $z=h$ by considering
+$x$ close to zero. Taking $h=d/2$ proves strictness in (5).
+
+Here is a derivation. For a Brownian motion started at $y>0$ with
+added drift $vt+t^2/2$, the probability of staying positive forever
+is at least $y(j(v)+o(1))$ as $y\downarrow0$. Replace $t^2/2$ by
+$\max(0,2T(t-T))$, the maximum of its tangents at $0,2T$. By reflection,
+the density at $r>0$ after surviving to $T$ for this smaller process is
+$\varphi_T(r-y-Tv)(1-e^{-2yr/T})$. The chance of surviving thereafter
+is $(1-e^{-2(v+2T)r})_+$. Divide by $y$ and use dominated convergence.
+This also shows $j_T$ is nondecreasing in $v$ by pathwise comparison.
+
+Fix $a<b$ and write $z=b-a$. Inspect the independent increments on two
+short cells $[a-\epsilon,a]$ and $[b,b+\epsilon]$. Fit a horizontal line
+under $H$ touching it in the first cell, and a line of slope $h$ under
+$H$ touching it in the second. The clearances of $H$ above the respective
+lines at $a,b$ are $l,r$, and at the two outer ends $l',r'$. These four
+numbers depend only on the cell increments. The relative height of the
+two lines still depends on the intervening increment.
+
+Require the lines to cross at $a+w$, $0<w<z$, and $H$ to stay above
+both outside the cells. Then $T_0,T_h$ lie in the respective cells.
+For each fixed slope the minimiser is almost surely unique, since minima
+on any two compact intervals with rational endpoints separated by a
+positive gap have a difference containing an independent Gaussian
+increment across the gap. The exterior paths, read outwards, have
+initial drift coefficients $-a+\epsilon$ and $b+\epsilon-h$. They are
+independent of each other and of all intervening increments. Their
+survival probabilities are bounded below using $-a,b-h$ above.
+
+For the middle interval the crossing condition is
+$H(b)-H(a)=r-l+h(z-w)$, with absolute Jacobian $h\,dw$. At a given $w$
+the clearance over the higher line goes from $l$ to $r$ with drift rate
+$m(t)=a+t-h\,1_{\{t>w\}}$. The density for this transition while staying
+positive, to be integrated against $h\,dw$, is
+$$
+ \varphi_z(r-l)(1-e^{-2lr/z})
+ E_+\exp\left((b-h)r-al-\int_0^z B_t\,dt+hB_w
+                 -\tfrac12\int_0^z m(t)^2dt\right).
+$$
+Here $B$ under $E_+$ is an ordinary bridge from $l$ to $r$ conditioned
+positive. This is reflection and the Cameron–Martin formula, integrating
+$\int m\,dB$ by parts. More explicitly, one first disintegrates the
+middle increment by its endpoint, which fixes $w$. For that deterministic
+$w$ the drift changes the Gaussian endpoint density and the independent
+centred bridge. Their two likelihood factors multiply to the exponential
+displayed above, by splitting $m$ into its mean and its zero-integral
+part. This gives the formula at each endpoint, with the endpoint density
+included once.
+
+Apply Jensen jointly to the positive bridge and a uniform $w$ on
+$(0,z)$. The mean squared drift integral is
+$$
+ z(a+(z-h)/2)^2+z(z-h)^2/12+zh^2/6 .
+$$
+The two random bridge terms average to
+$-(1-h/z) E_+\int_0^z B_t\,dt$. As $l,r\downarrow0$ the mean area
+tends to $\sqrt{\pi/8}\,z^{3/2}$. Indeed, the positive bridge is the
+radius of a three-dimensional Brownian bridge between points of norms
+$l,r$, mixing over the terminal direction. Integrating a three-dimensional
+normal density over a sphere gives the radial transition density from
+$x$ to $y$ as $y/x$ times the killed Brownian density. Those ratios
+cancel in a bridge. Removing the linear interpolation of the endpoint
+vectors changes the expected area by at most $z(l+r)/2$. The centred
+radius has mean $2\sqrt{2/\pi}\sqrt{t(z-t)/z}$, giving the stated limit.
+
+Couple the increments on each shrinking cell, divided by $\sqrt\epsilon$,
+to a fixed standard Brownian path on the unit interval. The deterministic
+drifts after scaling vanish uniformly. Thus $ll'/\epsilon$ and
+$rr'/\epsilon$ converge to independent copies of the product of the
+endpoint heights above the unit Brownian minimum. Each product has mean
+$1/2$, since the two heights and their difference each have second
+moment one by reflection and reversal. The killed density above is
+asymptotic to $2lr/(\sqrt{2\pi}z^{3/2})$. Multiplying by $hz$ for the
+crossing integral and applying Fatou over the cells gives
+$$
+ \begin{aligned}
+ &\liminf_{\epsilon\downarrow0}\epsilon^{-2}
+ P(T_0\in[a-\epsilon,a],\ T_h\in[b,b+\epsilon])\\
+ &\quad\ge\frac{h\, j(-a) j(b-h)}{2\sqrt{2\pi z}}
+ e^{-\sqrt{\pi/8}\sqrt z(z-h)-z(z-h)^2/24-zh^2/12
+     -z(a+(z-h)/2)^2/2}.
+ \end{aligned}
+$$
+Multiply by a continuous nonnegative test function compactly supported
+in $a<b$ and integrate in $a,b$. Before taking the limit, the integral
+on the left is the expected average of the test function over a shrinking
+rectangle at $(T_0,T_h)$, by Fubini. Bounded convergence on that side
+and Fatou on the other prove joint measure domination. Project to $z$
+and put $x=a+(z-h)/2$ to obtain (6).
+
+### Numerical consequences
+
+**Computer-assisted.** At $h=0.8$ the [rational checker](../sim/homogeneous/check-bin-response.py)
+gives the following lower bounds on $\mathcal D_h(d)$.
+
+| $d$ | 0.74 | 1.58 | 1.90 | 2.61 |
+|---|---:|---:|---:|---:|
+| Saving greater than | 0.005 | 0.052 | 0.089 | 0.20 |
+
+Here are details of the enclosure. With $\varphi=\varphi_1$ and
+$\Phi$ its distribution function, completing the square gives, when
+$v+2T>0$,
+$$
+ j_T(v)=2\left[v\Phi(v\sqrt T)+(v+4T)\varphi(v\sqrt T)
+                      \frac{\Phi(-q)}{\varphi(q)}\right],
+ \qquad q=(v+4T)\sqrt T .
+$$
+For $q>0$ the last ratio is at least $m=q(q^2+5)/(q^4+6q^2+3)$,
+as follows by integrating $m'-qm+1=24/(q^4+6q^2+3)^2$ against
+$\varphi$ up to infinity. Use
+$$
+ v\Phi(v\sqrt T)=v/2+\varphi(0)v^2\sqrt T
+                 \int_0^1 e^{-v^2T t^2/2}\,dt .
+$$
+Integrate the degree 11 Taylor lower bound in the exponent, skipping
+a candidate if this integral bound is negative. Use $\sqrt T$ in
+$\{0.6,0.8,1,1.2\}$.
+
+Integrate $\tfrac12 z(d-z)p_h(z)$ over full cells of side $1/32$ in
+$0\le z\le d$, $0\le x\le50/32$, doubling for symmetry. Use the smaller
+argument of each $j$ on the cell. Bound $\sqrt z$ from below in the
+prefactor and use the upper endpoint for $z-h$ in the area exponent,
+choosing the bound on $\sqrt{\pi/8}\sqrt z$ according to the sign.
+The remaining negative terms use upper bounds on each nonnegative
+factor. Round square roots outwards on the grid $10^{-20}$, use
+$0.6266<\sqrt{\pi/8}<0.6267$ and $\varphi(0)>0.39894$. Bound exponentials
+below by repeated squaring from $1-y/2^{30}$ for $e^{-y}$, or by
+$1+y+y^2/2$ for $e^y$, $y\ge0$ in the ranges used.
+
+To finish the all-floor price bound in §7, take $u=1.34$, $h=0.8$.
+For $\delta$ in each row $[a,d]$ below and $\lambda=11.8$, the checker
+verifies that (4) with $\alpha=+\infty$ exceeds
+$$
+ 1.771-\mu_0\lambda-u\mathcal D_{0.8}(a/u^2)
+$$
+even using only the lower sum for the saving. Since $\mathcal D_h$ is
+nondecreasing, (5) makes this an upper bound under the low-loss
+hypothesis.
+
+| $a$ | $d$ | $b$ |
+|---:|---:|---:|
+| 0 | 2.30 | 2.13 |
+| 2.30 | 2.50 | 2.01 |
+| 2.50 | 2.61 | 1.95 |
+
+In each row $1/(d+b)<\mu_0$ so the contradiction persists at all higher
+prices. The [within-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
+covers larger floors.

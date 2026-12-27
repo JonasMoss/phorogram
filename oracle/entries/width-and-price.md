@@ -80,7 +80,7 @@ Brownian motion with slope 1.
   $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
 * $K_*\ge0.83>r_*$ at 99 percent confidence (Simulation: a statistical test over all widths and prices at once, with written proofs for its reduction,
   [result](../notes/global-risk.md), [reduction](../notes/homogeneous-gap.md)). The bound $0.83$ holds for least width at most
-  $0.00025$ or at least $2.61$, for price at least $12.3$, and for parts of the interior including zero price
+  $0.00025$ or at least $2.61$, for price at least $11.8$, and for parts of the interior including zero price
   through width $0.74$ (Computer-assisted, [proof](../notes/homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)). The true value looks much larger, above 1
   (Simulation, [runs](../sim/fixed_width/README.md)).
 

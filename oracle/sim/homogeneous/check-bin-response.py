@@ -159,12 +159,10 @@ beta = 2/u**3
 r = Q('.83')
 assert (2-beta)/(6*mu**3) < 5
 assert r+Q('1.329')*u-(2-beta)/(12*mu**2) < Q('1.771')
-for d, b, price in [('2.632', '1.968', '12.3'), ('1.5', '2.6', '11.25')]:
-    d, b, price = map(Q, (d, b, price))
-    assert 1/(d+b) < mu
-    score = competitor(d, b, price)
-    print('Core', d, 'price', price, 'score above', (score*10**6//1)/10**6)
-    assert score > Q('1.771')-mu*price
+d, b, price = map(Q, ('1.5', '2.6', '11.25'))
+assert 1/(d+b) < mu
+score = competitor(d, b, price)
+assert score > Q('-2.05668') > Q('1.771')-mu*price
 
 # Price zero and the other end of each interval. For the latter, cube
 # the comparison with the minimum of (2-2/u^3)/(12 mu^2) + price*mu.
@@ -302,5 +300,73 @@ charge = t2/6-4*beta/3
 assert log_bound < Q('3.60')
 tail = expneg(1+tilt*charge-log_bound, True)/tilt
 assert tail < Q('.0064')
-assert base-tail > r*width
+assert base-tail > Q('.83014')*width
 print('Large width risk exceeds', int((base-tail)/width*10**6)/10**6)
+
+# Homogeneous-gap §8. Common mesh for the lower bound on the spacing cost.
+@lru_cache(None)
+def survival(b):
+    # Maximise over four two-line barriers. phi(0) > .39894.
+    best = Q(0)
+    for s in map(Q, ('.6', '.8', '1', '1.2')):
+        T = s*s
+        if b+2*T <= 0:
+            continue
+        q = (b+4*T)*s
+        mills = q*(q*q+5)/(q**4+6*q*q+3)
+        # Lower polynomial for the integral from 0 to 1 of exp(-a*x^2).
+        a = b*b*T/2
+        val, term = Q(1), Q(1)
+        for j in range(1, 12):
+            term *= -a/j
+            val += term/(2*j+1)
+        if val >= 0:
+            best = max(best, b+2*Q('.39894')*(
+                b*b*s*val + (b+4*T)*expneg(a, False)*mills))
+    return down(best)
+
+
+def exponential(x):
+    return expneg(-x, False) if x <= 0 else 1+x+x*x/2
+
+
+h = Q('.8')
+mesh = 32
+step = Q(1, mesh)
+assert 2*Q('3.1416')*Q('.39894')**2 < 1
+assert 8*Q('.6266')**2 < Q('3.14159') < Q('3.1416') < 8*Q('.6267')**2
+
+
+@lru_cache(None)
+def pair_weight(i):
+    # Use z in [a,b], centred location in [x,x+step], doubling by symmetry.
+    a, b = i*step, (i+1)*step
+    q = a-h
+    area = Q('.6266')*root(a) if b < h else Q('.6267')*(root(b)+Q(1, scale))
+    exponent = -(b-h)*area-b*max(q*q, (b-h)**2)/24-b*h*h/12
+    total = Q(0)
+    for j in range(50):
+        x = j*step
+        total += (survival(q/2-x-step)*survival(q/2+x)
+                  * exponential(-b*(x+step)**2/2))
+    return down(step**2*h*Q('.39894')*root(a)*exponential(exponent)*total/2)
+
+
+def spacing(width):
+    return sum(pair_weight(i)*(width-(i+1)*step) for i in range(width//step))
+
+
+for width, threshold in [('.74', '.005'), ('1.58', '.052'), ('1.9', '.089'),
+                         ('2.61', '.20')]:
+    gain = spacing(Q(width))
+    print('Spacing at', width, 'saves above', (gain*10**6//1)/10**6)
+    assert gain > Q(threshold)
+
+u = Q('1.34')
+price = Q('11.8')
+for start, end, b in [('0', '2.3', '2.13'), ('2.3', '2.5', '2.01'),
+                      ('2.5', '2.61', '1.95')]:
+    start, d, b = map(Q, (start, end, b))
+    assert 1/(d+b) < mu
+    saving = u*spacing(start/u**2)
+    assert competitor(d, b, price) > Q('1.771')-mu*price-saving
