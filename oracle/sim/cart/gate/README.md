@@ -71,6 +71,8 @@ Each script recomputes its inputs. The second gives 474757 millionths uniformly 
 
 Run `python3 -B layers.py` in the same directory for the [coupled thresholds](../../../notes/cart-layers.md). This replaces the small-length estimates and retains the large-node calculation. Its output is 583672 millionths uniformly and 750995 at length 33. The full bound with offset gives 922889 millionths.
 
+For the [two-sided barrier](../../../notes/cart-barrier.md) run `python3 -B barrier.py`. It recomputes the coupled layers, then uses the midpoint value at large lengths. The resulting minima are 605637 millionths at eight levels and 946460 in the full table with offset 0.250.
+
 ### Strip arithmetic
 
 [strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives

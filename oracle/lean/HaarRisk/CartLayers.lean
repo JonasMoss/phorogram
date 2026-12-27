@@ -68,4 +68,34 @@ theorem interpolate {x y a b t : ℝ} (hx : x ≤ a) (hy : x+y ≤ a+b)
   linarith [mul_le_mul_of_nonneg_left hx (sub_nonneg.mpr ht.2),
     mul_le_mul_of_nonneg_left hy ht.1]
 
+/-- If the midpoint is low, a low-noise winner on the near part of
+either side has to hit the horizontal part of the boundary. -/
+theorem near {a r d H Hd z m : ℝ} (hr : 0 ≤ r) (hh : 0 ≤ H) (hd : H ≤ Hd)
+    (hm : r+a*d^2/2 ≤ m) (hz : z^2 ≤ r^2) :
+    a*d^2/2-r*(Hd-1) ≤ H*z+m := by
+  have h : -r ≤ z := by nlinarith
+  nlinarith [mul_le_mul_of_nonneg_left h hh,mul_le_mul_of_nonneg_left hd hr]
+
+/-- The horizontal boundary meets the ray of Midpoint.far_witness. -/
+theorem join {a r d t H : ℝ} (ht : t*(1-d) = 2*d)
+    (hh : 1 ≤ H) (he : H^2 = 1+t) :
+    (a*d*(1-d)/4-r/(H+1))*t = a*d^2/2-r*(H-1) := by
+  have h : t/(H+1) = H-1 := by
+    rw [div_eq_iff (by linarith : H+1 ≠ 0)]
+    nlinarith
+  rw [sub_mul,div_mul_eq_mul_div r (H+1),mul_div_assoc r t,h]
+  linarith [congrArg (fun x : ℝ => a*d*x) ht]
+
+/-- Reflection on the near bridge and on the time-inverted far
+motion gives equal factors when conditioned at the junction. -/
+theorem reflect {t b w : ℝ} :
+    2*b*(b-w)/t = 2*(b/t)*(b-w) := by ring
+
+/-- Truncated normal integration of the squared survival factor.
+The third term uses the lower Mills ratio at three times the radius. -/
+theorem mills {x p q g tail : ℝ}
+    (hm : p*3*x/(1+9*x^2) ≤ g*tail) :
+    1-3*q + p*3*x/(1+9*x^2) ≤ (1-q)-2*q+g*tail := by
+  linarith
+
 end OracleCount.Cart.Layers

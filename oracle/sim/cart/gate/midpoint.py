@@ -69,7 +69,7 @@ def far(length,d,j):
     return min(P,up(8*S*(PHI[x*M*HEIGHT//S]+2),5*x))
 
 
-def credits():
+def credits(improve=None):
     center = {d:central(d) for d in range(1,D//2)}
     whole = [0]+[P*mass(-j*M//J)//cdf(j) for j in range(1,7*J//4+1)]
     # At each length allow a choice of noise truncation and reserve
@@ -90,6 +90,8 @@ def credits():
             total += (2*j-1)*best
             if j in (J,7*J//4):
                 caps[j] = UNIT*total//(J*J*P)
+        if improve is not None:
+            improve(length,caps)
         opts = [(caps[7*J//4],0,[])]
         for k,j in [(J,3*J//2),(J,2*J),(7*J//4,2*J),(7*J//4,3*J)]:
             if 96*j*j > length**3*J**2:
@@ -157,17 +159,17 @@ def guarded_root(row,lower,variance):
     return grid.normalized(33*N,advance(33*N,row,lower,opts))
 
 
-def run(layers):
-    large = credits()
+def run(layers,improve=None,offset_milli=181):
+    large = credits(improve)
     for l in (7,12,20,33,48,64,96):
         print("length",l,"noise millionths",large[l][0][0]*10**6//UNIT,flush=True)
     full = update([0]*SIZE,layers,large,True)
     for start in (7*N//4,3*N,5*N,6*N,8*N,12*N,16*N,24*N):
         print("full from cell",start,stats(full,start,SIZE),flush=True)
     assert stats(full,24*N,SIZE)[0] >= 773000
-    offset = up(181*UNIT,1000)
+    offset = up(offset_milli*UNIT,1000)
     assert large[96][0][0] >= offset
-    shifted = stats([v+181*UNIT//1000 for v in full],24*N,SIZE)
+    shifted = stats([v+offset_milli*UNIT//1000 for v in full],24*N,SIZE)
     print("full with offset",shifted,flush=True)
     assert shifted[0] >= 791900
     row = [4*i**3*U//3 if i<CUTOFF else 0 for i in range(SIZE)]

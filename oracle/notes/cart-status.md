@@ -60,6 +60,8 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 **Combining thresholds.** [One history for all layers](cart-layers.md) uses how the probability of each upper cap affects several thresholds at once. The paper bound for the eight-cut test increases to 0.5836 uniformly and 0.7509 at length 33. With the original root noise included, $LC(R)>0.9228$ for all $R>0$ and $\liminf LC(R)\ge0.9228$. [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) proves the finite assignment inequality. The integral and numerical bound are still subject to review.
 
+**Conditioning on a low midpoint.** A [two-sided barrier](cart-barrier.md) improves the large-node argument. Its eight-cut bounds are 0.6056 uniformly and 0.7662 at length 33. The full-pruning lower bound increases to 0.9464, including in the limit inferior.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.

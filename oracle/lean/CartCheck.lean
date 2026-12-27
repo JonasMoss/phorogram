@@ -228,3 +228,7 @@ open OracleCount.Cart
 #print axioms Layers.entry
 #print axioms Layers.assign
 #print axioms Layers.interpolate
+#print axioms Layers.near
+#print axioms Layers.join
+#print axioms Layers.reflect
+#print axioms Layers.mills
