@@ -110,3 +110,31 @@ private def meteredTie :=
   GridPath.Meter.attempt (n := 2) (by decide) 0 ![2^84 / 5, 7 * 2^84 / 12]
 #guard meteredTie.out == none
 #guard 1 < meteredTie.units ∧ meteredTie.units ≤ GridPath.Meter.roundLimit 2
+
+/-! Serial arithmetic on actual bit lists. -/
+section
+open GridPath.Meter.Serial
+
+private def serialTest (o : Op) (a b : ℕ) :=
+  val (o.exec 8 (pack 8 a) (pack 8 b)).out
+
+#guard serialTest .copy 255 0 == 255
+#guard serialTest .add 255 255 == 510
+#guard serialTest .sub 128 1 == 127
+#guard serialTest .sub 7 9 == 0
+#guard serialTest .lt 127 128 == 1
+#guard serialTest .lt 128 128 == 0
+#guard serialTest .mul 255 255 == 65025
+#guard serialTest .div 255 17 == 15
+#guard serialTest .mod 254 17 == 16
+#guard serialTest .gcd 144 89 == 1
+#guard serialTest .gcd 0 108 == 108
+#guard serialTest .gcd 108 0 == 108
+#guard serialTest .sqrtDiv 200 2 == 10
+#guard serialTest .sqrtDiv 199 2 == 9
+#guard serialTest .sqrtDiv 0 1 == 0
+#guard val (scanRoot 8 (-8/9)).out == 0
+#guard val (scanRoot 8 (243/4)).out == 7
+#guard val (GridPath.Meter.Serial.tick 8 (pack 8 6) (pack 8 1) (pack 8 1)
+  (pack 8 2) (pack 8 1) (pack 8 3) (pack 8 1)).out == 3
+end
