@@ -506,3 +506,4 @@ fitted-trees	keep	oracle/sim/cart/ancestry.csv	5	0
 fitted-trees	keep	oracle/sim/cart/grouped.csv	385	0
 fitted-trees	keep	oracle/sim/cart/nested.csv	201	0
 fitted-trees	keep	oracle/sim/cart/check_ancestry.py	217	0
+fitted-trees	keep	oracle/sim/cart/bridge.cpp	2863	0

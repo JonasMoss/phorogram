@@ -479,3 +479,28 @@ The observed density column counts candidate contacts per block on
 the padded region. Each `se_` column is a standard error across paths.
 The parent and group gains are paired differences. The upper-interval
 comparison is separate. It need not exceed the grouped score.
+
+### Coupling to continuous cuts
+
+**Simulation protocol.** Use [bridge.cpp](bridge.cpp) for the paired test
+on 960 independent paths with seeds 24101 through 25060 inclusive.
+The development paths are excluded. Each row gives seed, conservative
+continuous score $X$ under a shifted path law and the ordinary 1024-cell
+score $M$ on exactly the same grid. Keep zeros, including guard failures.
+For $D=X-M$ put $F=\min(0.84D,1.20D)$ and $G=X-0.1(X-3)^2$.
+Use two separate one-sided tests at this fixed sample size.
+
+* For the null $E(Y-Y_{1024})\le-0.00947$, use the product of
+  $(9.6+F)/(9.6-0.00947+0.00030)$, with threshold 20.
+* For the null $EY\le3.00001$, use the product of
+  $(0.9+G)/(0.9+3.00001+0.0075)$, with threshold 1000.
+
+Here $Y$ is the guarded grouped score on a continuous Brownian path.
+The allowances cover the change of law and missed upward excursions
+in the ideal sampler. Each test assumes accurate arithmetic and
+independent ideal draws. See the [proof draft](../../notes/cart-ancestry.md).
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -pedantic bridge.cpp -o /tmp/cart-bridge
+seq 24101 25060 | xargs -n1 -P4 /tmp/cart-bridge 1024 | sort -nt, -k1,1
+```

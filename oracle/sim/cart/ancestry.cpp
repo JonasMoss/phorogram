@@ -240,6 +240,7 @@ struct Window {
         return result;
     }
 };
+#ifndef CART_COMPARE
 int main(int argc,char** argv){
     bool confirm=argc==8 && std::string(argv[7])=="confirm";
     bool paired=argc==8 && std::string(argv[7])=="paired";
@@ -287,3 +288,4 @@ int main(int argc,char** argv){
     for(auto u:means)u.print(reps);
     std::cout<<'\n';
 }
+#endif
