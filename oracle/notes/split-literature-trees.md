@@ -1,6 +1,6 @@
 # Earlier work on tree histograms and their constants
 
-*By an AI agent. No source was read from start to finish. Only arXiv could be opened, so for these the full text was searched and the relevant sections were read: Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger. For Gach, Nickl and Spokoiny, Cattaneo, Klusowski and Tian, Devroye and Hamdan, Dunlap, and Xu, Ghosh and Tan only the abstract or introduction was read. Donoho (1997), Donoho and Johnstone (1998), Engel, Klemelä, Blanchard et al., Nobel, Fryzlewicz, Mohlin and Pötzelberger were seen only as abstracts or search summaries. Project Euclid, Springer, Stanford, academia.edu and the Kyoto and Dortmund servers were refused. Kogure is cited from [our earlier review](../../splines/notes/literature-histograms.md). No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [class-rule.md](class-rule.md). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
+*By an AI agent. No source was read from start to finish. Only arXiv could be opened, so for these the full text was searched and the relevant sections were read: Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger. For Gach, Nickl and Spokoiny, Cattaneo, Klusowski and Tian, Devroye and Hamdan, Dunlap, and Xu, Ghosh and Tan only the abstract or introduction was read. Donoho and Johnstone (1998), Nobel, Fryzlewicz and Pötzelberger were seen only as abstracts or search summaries. On 27 December 2026 the methods in section F were read in the papers themselves, as text extracted from the PDFs with damaged formulas in places: Engel, Kogure (1987), Kanazawa, Schmidberger and Frank, Mohlin, Cho and Fryzlewicz and Klemelä (2009) in full, and of Ram and Gray, Blanchard et al., Donoho (1997), Davies and Kovac (2004), Li et al. and Gey and Nédélec the parts on the algorithm. Project Euclid, Springer, Stanford, academia.edu and the Kyoto and Dortmund servers were refused. Kogure is cited from [our earlier review](../../splines/notes/literature-histograms.md). No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [class-rule.md](class-rule.md). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
 
 "Nothing found" below means a limited search, not a proof of novelty.
 
@@ -9,7 +9,7 @@
 **Verdict: partly known. The local factor $(f|f'|)^{2/3}$ and the lattice condition are known. We found no earlier sharp constant for the best tree histogram.**
 
 * **Kogure (1987, 1989)** has the same functional for partitions fixed before the data: $\inf_PR_n(P)\sim\frac32 6^{-1/3}n^{-2/3}\int|ff'|^{2/3}$, where $\frac32 6^{-1/3}=0.8255$. It assumes more smoothness than $H^1$. There is no tree, and the partition does not see the sample.
-* **Mohlin (2018)**, *Asymptotically optimal regression trees* (search summary only), describes the trees that minimize the asymptotic MISE, with rate $n^{-2/3}$. As far as the summary shows, the cells are free and not tied to a menu.
+* **Mohlin (2018)**, *Asymptotically optimal regression trees*, describes the cells that minimize the asymptotic MSE at a point, with rate $n^{-2/3}$. The cells are free and not tied to a menu, and there is no constant for restricted cuts.
 * **Trees with midpoint cuts.** Donoho (1997), Blanchard et al. (2007), Klemelä (2009), Chatterjee and Goswami ([arXiv:1911.11562](https://arxiv.org/abs/1911.11562)) and Kolaczyk and Nowak ([arXiv:math/0406424](https://arxiv.org/abs/math/0406424)) give oracle inequalities and rates. In the parts we saw the constants are not sharp and the logarithms often remain.
 * **Lattice or not.** Janson and Neininger ([arXiv:math/0609350](https://arxiv.org/abs/math/0609350), Example 8.1) have the same condition for the number of pieces in a fragmentation. There is no optimization.
 * **Brownian limit problem.** Boysen et al. ([arXiv:0902.4838](https://arxiv.org/abs/0902.4838)) give consistency and rates for least squares with a price per jump, not constants. Slassi ([arXiv:1308.0505](https://arxiv.org/abs/1308.0505)) has sharp constants for free knots on a Brownian path, but in the uniform norm. Dunlap ([arXiv:1511.03633](https://arxiv.org/abs/1511.03633)) treats penalized total variation. We found no work on $\min\sum\bigl(\frac{|I|^3}{12}+\frac{W(I)^2}{|I|}\bigr)$.
@@ -53,15 +53,36 @@ where $\gamma$ is a continuous, positive, periodic function of $\log_2(Mn^{1/2})
 * **For trees**, Donoho (1997), Blanchard et al. (2007) and Chatterjee and Goswami select by a penalty, without a pilot. Chatterjee and Goswami report a factor $\log N$ in Donoho's inequality. The constants of Blanchard et al. were not seen.
 * **Kogure (1989)** has a rule that picks a partition from the data. The deterministic risk at the chosen partition is asymptotically the least one, which is $0.8255$ in our units.
 
+## F. What the methods do
+
+Write $N_I$ for the count of a bin, $w_I$ for its width, and $G=\frac{(\text{height}_1-\text{height}_2)^2}{\text{its variance under a flat density}}$ for the standardized gain of a cut. In the local model this is $(\sqrt a-Z)^2$, and a cut in the middle has $G=\frac{(N_1-N_2)^2}{N_I}$. The second half of the table is our reading and not a claim of the papers.
+
+| Method | Cuts offered | Choice | Stops or prunes by | Closest result here |
+|:--|:--|:--|:--|:--|
+| Engel (1997) | middle | none | keeps a cut if it or any cut below it has $G>2$ | below the critical price 3.69, see below |
+| Donoho (1997), Klemelä (2009), Blanchard et al. (2007) | middle | in one dimension none | exact pruning, a price per bin of order $\frac{\log n}n$ (Donoho and Klemelä in theory; cross-validated in the experiments of Blanchard et al.) | midpoint trees: 1.42 at the best constant price, 0.722 for the oracle |
+| Ram and Gray (2011) | between any two observations | largest gain in squared error | a least count, then cost-complexity pruning, the price by leave-one-out | CART with the classical price: 2.3 to 2.6 |
+| Schmidberger and Frank (2005) | just beside each observation, with a least width | largest gain in likelihood, best bin first | number of cuts by 10-fold cross-validation | stopping early: 1.8 to 2.1 |
+| Unbalanced Haar (Fryzlewicz, as told by Cho and Fryzlewicz) | all, up to a fixed imbalance | largest $G$ | keeps $G>2\log n$ | the cuts of CART |
+| Taut string (Davies and Kovac 2004) | all | furthest from the chord, not standardized | widest tube that passes a test of uniformity, then local squeezing | 0.664 |
+| Essential histogram (Li et al. 2020) | all | fewest bins in a confidence set, exact | the level of the set | no result |
+| Kanazawa (1988, 1992) | at observations | best Hellinger criterion for a given number of bins, exact | the number of bins has a formula that needs $f$ | none for this criterion |
+| Kogure (1987) | equal bins inside equal blocks | none | needs $f$ | 0.8255 |
+
+* **The taut string as a splitting rule is due to Cho and Fryzlewicz** ([arXiv:1611.08634](https://arxiv.org/abs/1611.08634), sections 2.3 and 3.1). They write the string and unbalanced Haar as the same recursion. The two differ in the factor $\frac1{\sqrt{pq}}$, which the string leaves out, and in that the string stays attached to the tube at a cut. [Adaptive splitting](adaptive-splitting.md) must cite them for this reading.
+* **A price that is the same for every bin is not the same $G$ for every bin.** The noise of a bin has variance proportional to its height, so a price $\alpha$ per bin asks for $G>\alpha n/\hat f$. Ram and Gray and Klemelä use such a price. Likelihood does not have this problem to first order.
+
+**Engel's rule at his recommended resolution is not consistent.** He starts from $2^k$ equal bins and recommends $k=\lfloor\log_2n\rfloor$ or slightly less.
+
+*Proof (Paper, not refereed).* Let $f$ be continuous and positive on $[0,1]$ and $k=\lfloor\log_2n\rfloor$. The finest bins have mean counts between $f$ and $2f$. A finest pair with counts 0 and 3 has $(0-3)^2-2\cdot3>0$, so it is kept apart. This has a probability bounded below. The empty bin then has height 0 and loss $\int_If^2$. So the mean loss is at least a fixed share of $\int f^2$. $\square$
+
+*Simulation* ([code](../sim/engel/engel.py), [output](../sim/engel/engel.txt)), $f=\frac12+x$. With $k=\lfloor\log_2n\rfloor$ the loss is about 0.3 to 0.5 from $n=10^3$ to $10^6$, with 0.17$n$ to 0.23$n$ bins. With $k\approx\frac12\log_2n$ it falls, but slower than $n^{-2/3}$. Exact pruning with $G>6$ instead gives 1.25 to 1.43 in our units for both $k$. This agrees with Theorem 5(b) of [grow-and-prune.md](grow-and-prune.md), where a price below 3.69 per midpoint cut has infinite cost. Engel's Table 1 is not in conflict: his losses for the normal density are what we get for $k$ near 4 to 6.
+
 ## To open in full
 
 1. **Donoho and Johnstone (1998)**, *Minimax estimation via wavelet shrinkage*, the section on Besov bodies. For the exact periodic statement in B, and whether $\gamma$ is shown to vary. Must be cited.
-2. **Engel (1997)**, *The multiresolution histogram*, Metrika 46, and **Engel (1994)**, J. Multivariate Anal. 49. Dyadic histograms by exact MISE. The most likely place for a constant or a remark on oscillation.
-3. **Mohlin (2018)**, Lund working paper 2018:12. To be sure that it has no constant for restricted cuts.
-4. **Donoho (1997)**, *CART and best-ortho-basis*. For the exact oracle inequality and any comparison with free cuts.
-5. **Pötzelberger**, *The quantization error of self-similar distributions*. Closest in form to A and B.
-6. **Marron, Adak, Johnstone, Neumann and Patil (1998)** and **Hall and Patil (1995)**. For oscillation of exact wavelet risks.
-7. **Blanchard, Schäfer, Rozenholc and Müller (2007)** and **Klemelä (2009)**. For the leading constants in density estimation with $L^2$ loss.
-8. **Fryzlewicz (2007)**. For any numerical comparison of balanced and unbalanced bases.
+2. **Pötzelberger**, *The quantization error of self-similar distributions*. Closest in form to A and B.
+3. **Marron, Adak, Johnstone, Neumann and Patil (1998)** and **Hall and Patil (1995)**. For oscillation of exact wavelet risks.
+4. **Fryzlewicz (2007)**. For any numerical comparison of balanced and unbalanced bases.
 
 Also searched, with nothing on constants for trees: Nobel (1996), Lugosi and Nobel (1996), Scott, Freedman and Diaconis, Birgé and Rozenholc, Rozenholc, Mildenberger and Gather, Kanazawa, and optional Pólya trees.
