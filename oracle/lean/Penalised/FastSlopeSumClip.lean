@@ -24,16 +24,20 @@ theorem bounded (hL : 0 ≤ L) (γ : ℝ) (f : ℝ → ℝ) (h v : ℝ) (Y : Fin
     |mark γ f h L v Y e| ≤ L :=
   abs_le.mpr ⟨le_max_left ..,max_le (by linarith) (min_le_left ..)⟩
 
+theorem cell_nonneg (R : Safe n k f α γ w h L)
+    {e : ℝ × ℝ} (he : Bias.Inside e) (Y : Fin n → ℝ) :
+    0 ≤ PressureValue.charge γ f h L Y {e} := by
+  rw [PressureValue.charge,powerLoss,longs,Finset.sum_filter,Finset.sum_singleton]
+  apply mul_nonneg (sq_nonneg _)
+  split
+  · exact MarkedCrude.nonneg (fun x hx => (R.values x hx).1) R.loss R.sample he
+  exact le_rfl
+
 theorem nonpos (R : Safe n k f α γ w h L) (hv : 0 ≤ v)
     {e : ℝ × ℝ} (he : Bias.Inside e) (Y : Fin n → ℝ) :
     -v * PressureValue.charge γ f h L Y {e} ≤ h*mark γ f h L v Y e ∧
     mark γ f h L v Y e ≤ 0 := by
-  have hq : 0 ≤ PressureValue.charge γ f h L Y {e} := by
-    rw [PressureValue.charge,powerLoss,longs,Finset.sum_filter,Finset.sum_singleton]
-    apply mul_nonneg (sq_nonneg _)
-    split
-    · exact MarkedCrude.nonneg (fun x hx => (R.values x hx).1) R.loss R.sample he
-    exact le_rfl
+  have hq := cell_nonneg R he Y
   have hh := R.small.1
   have ha := div_nonpos_of_nonpos_of_nonneg
     (mul_nonpos_of_nonpos_of_nonneg (neg_nonpos.mpr hv) hq) hh.le
@@ -77,5 +81,25 @@ theorem code (hf : Continuous (ext f)) (hg : 0 ≤ γ) (n : ℕ) (α h L p v : �
         measurable_const).const_mul _
     exact measurable_const.max (measurable_const.min ((hh.const_mul _).div_const _))
   exact ((criterion_meas α p n).const_mul h).add (hu.const_mul h)
+
+theorem negative (R : Safe n k f α γ w h L) (hv : v ≤ 0)
+    (hb : ∀ e ∈ B, Bias.Inside e) (Y : Fin n → ℝ) (p : ℝ) :
+    scoreAt α γ f h L p 0 Y B ≤ capped γ f h L p v α Y B ∧
+    capped γ f h L p v α Y B ≤ scoreAt α γ f h L p v Y B := by
+  have hL : 0 ≤ L := by linarith [R.level]
+  have hm (e) (he : e ∈ B) :
+      0 ≤ mark γ f h L v Y e ∧ h*mark γ f h L v Y e ≤ -v * PressureValue.charge γ f h L Y {e} := by
+    have hq := mul_nonneg (neg_nonneg.mpr hv) (cell_nonneg R (hb e he) Y)
+    have hi := le_min hL (div_nonneg hq R.small.1.le)
+    rw [mark,max_eq_right ((neg_nonpos.mpr hL).trans hi)]
+    exact ⟨hi,(le_div_iff₀' R.small.1).mp (min_le_right ..)⟩
+  constructor
+  · rw [scoreAt,zero_mul,sub_zero,expression]
+    simp only [marked,Finset.sum_add_distrib,← criterion_sum,mul_add,le_add_iff_nonneg_right]
+    exact mul_nonneg R.small.1.le (Finset.sum_nonneg fun e he => (hm e he).1)
+  rw [expression,SlopeSumGlue.score_sum,Finset.mul_sum]
+  refine Finset.sum_le_sum fun e he => ?_
+  rw [scoreAt,marked,mul_add]
+  linarith only [(hm e he).2]
 
 end OracleCount.Penalised.Extreme.Fast.SlopeSumClip

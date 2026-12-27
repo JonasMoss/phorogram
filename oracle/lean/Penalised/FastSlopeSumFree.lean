@@ -26,8 +26,8 @@ theorem feasible_meas (ht : 0 < tileWidth h L) (w x : ℝ) :
     (forall_meas measurable_id ?_)
   exact fun _ he => measurableSet_le measurable_const (he.snd.sub he.fst)
 
-variable (R : Site n k f α γ w h L p v x) (hv : 0 ≤ v)
-include R hv
+variable (R : Site n k f α γ w h L p v x)
+include R
 
 theorem patch_bound (Y : Fin n → ℝ) (hD : Feasible w x (x+tileWidth h L) D) :
     |capped γ f h L p v α Y D| ≤ tileWidth h L * SlopeSumEnvelope.ceiling n k := by
@@ -40,16 +40,20 @@ theorem patch_bound (Y : Fin n → ℝ) (hD : Feasible w x (x+tileWidth h L) D) 
   have ho (e) (he : e ∈ D) : Bias.Inside e := by
     obtain ⟨h₁,h₂,h₃⟩ := hD.1.proper e he
     exact ⟨R.left.trans h₁,h₂,h₃.trans R.right⟩
-  obtain ⟨ha,hb'⟩ := SlopeSumClip.sandwich R.safe hv ho Y p
-  exact abs_le.mpr ⟨(abs_le.mp (hb v R.tilt)).1.trans ha,hb'.trans (abs_le.mp (hb 0 (by simp))).2⟩
+  have h₀ := abs_le.mp (hb 0 (by simp))
+  have hᵥ := abs_le.mp (hb v R.tilt)
+  rcases le_total 0 v with hv|hv
+  · obtain ⟨ha,hb'⟩ := SlopeSumClip.sandwich R.safe hv ho Y p
+    exact abs_le.mpr ⟨hᵥ.1.trans ha,hb'.trans h₀.2⟩
+  obtain ⟨ha,hb'⟩ := SlopeSumClip.negative R.safe hv ho Y p
+  exact abs_le.mpr ⟨h₀.1.trans ha,hb'.trans hᵥ.2⟩
 
 theorem above (Y : Fin n → ℝ) (hD : Feasible w x (x+tileWidth h L) D) :
     capped γ f h L p v α Y D ≤ free f α γ w h L p v x Y := by
   refine le_csSup ⟨tileWidth h L * SlopeSumEnvelope.ceiling n k,?_⟩ ⟨D,hD,rfl⟩
   rintro _ ⟨E,hE,rfl⟩
-  exact (le_abs_self _).trans (patch_bound R hv Y hE)
+  exact (le_abs_self _).trans (patch_bound R Y hE)
 
-omit hv in
 theorem below (Y : Fin n → ℝ) (hb : ∀ D, Feasible w x (x+tileWidth h L) D →
     capped γ f h L p v α Y D ≤ z) :
     free f α γ w h L p v x Y ≤ z := by
@@ -58,7 +62,6 @@ theorem below (Y : Fin n → ℝ) (hb : ∀ D, Feasible w x (x+tileWidth h L) D 
   rintro _ ⟨E,hE,rfl⟩
   exact hb _ hE
 
-omit hv in
 theorem approx (Y : Fin n → ℝ) (he : 0 < ε) :
     ∃ D, Feasible w x (x+tileWidth h L) D ∧
       free f α γ w h L p v x Y ≤ capped γ f h L p v α Y D + ε := by
@@ -86,17 +89,17 @@ theorem meas [SFinite ν] : AEMeasurable (free f α γ w h L p v x) ν := by
       intro D hD
       exact le_of_not_gt fun h => hbad ⟨encode D,by simpa [U] using And.intro hD h⟩
     rintro ⟨c,hc,he⟩
-    exact he.trans_le (above R hv Y hc)
+    exact he.trans_le (above R Y hc)
   rw [eq]
   exact ScanWinMeas.projects U hu
 
 theorem integrable [IsFiniteMeasure ν] : Integrable (free f α γ w h L p v x) ν := by
   refine (integrable_const (tileWidth h L * SlopeSumEnvelope.ceiling n k)).mono'
-    (meas R hv).aestronglyMeasurable (Eventually.of_forall fun Y => ?_)
+    (meas R).aestronglyMeasurable (Eventually.of_forall fun Y => ?_)
   rw [Real.norm_eq_abs]
   obtain ⟨D,hD⟩ := R.exists_patch
   have hd := (R.legal_patch hD).1
-  exact abs_le.mpr ⟨(abs_le.mp (patch_bound R hv Y hd)).1.trans (above R hv Y hd),
-    below R Y fun _ he => (le_abs_self _).trans (patch_bound R hv Y he)⟩
+  exact abs_le.mpr ⟨(abs_le.mp (patch_bound R Y hd)).1.trans (above R Y hd),
+    below R Y fun _ he => (le_abs_self _).trans (patch_bound R Y he)⟩
 
 end OracleCount.Penalised.Extreme.Fast.SlopeSumFree

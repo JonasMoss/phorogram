@@ -26,9 +26,9 @@ def avgLoose (G : Finset ℝ) (f : ℝ → ℝ) (n : ℕ) (α γ w h L p v : ℝ
 def change (G : Finset ℝ) (f : ℝ → ℝ) (n : ℕ) (α γ w h L p v : ℝ) :=
   avgLoose G f n α γ w h L p v - avgLoose G f n α γ w h L p 0
 
-theorem integrable [IsFiniteMeasure ν] (R : SlopeSumOptimum.Ready n k G f α γ w h L p v) (hv : 0 ≤ v) :
+theorem integrable [IsFiniteMeasure ν] (R : SlopeSumOptimum.Ready n k G f α γ w h L p v) :
     Integrable (loose G f α γ w h L p v) ν :=
-  integrable_finsetSum G fun x hx => SlopeSumFree.integrable (R x hx) hv
+  integrable_finsetSum G fun x hx => SlopeSumFree.integrable (R x hx)
 
 theorem lower (R₀ : SlopeSumOptimum.Ready n k G f α γ w h L p 0)
     (hE : Frame w G (tileWidth h L) B) (hs : Separate G (tileWidth h L))
@@ -67,7 +67,7 @@ theorem point (R : Safe n k f α γ w h L) (hP : Conditions f D S l U)
   have hlo := lower R₀ hE ht.sep hL hb Y
   have h₁ := (SlopeSumClip.sandwich R hv hC.1.proper Y p).1
   have h₂ := (SlopeSumClip.sandwich R hv hE.proper Y p).2
-  have h₃ := Finset.sum_le_sum fun x hx => SlopeSumFree.above (Rv x hx) hv Y (hq x hx)
+  have h₃ := Finset.sum_le_sum fun x hx => SlopeSumFree.above (Rv x hx) Y (hq x hx)
   unfold loose at *
   linarith only [hde,hlo,h₁,h₂,h₃]
 
@@ -101,8 +101,8 @@ theorem positive (reg : Regime atTop N V W A) (hf : H1Density f)
     fun _ hy => site R hw hc P hB hG hp (by rw [abs_of_nonneg hv.1];exact hv.2) hy
   have i₀ := PressureValue.integrable (μ := ScanPooled.data f (N i)) R.cont hg hu (hb p 0)
   have iᵥ := PressureValue.integrable (μ := ScanPooled.data f (N i)) R.cont hg hu (hb p v)
-  have j₀ := integrable (ν := ScanPooled.data f (N i)) h₀ le_rfl
-  have jᵥ := integrable (ν := ScanPooled.data f (N i)) hᵥ hv.1
+  have j₀ := integrable (ν := ScanPooled.data f (N i)) h₀
+  have jᵥ := integrable (ν := ScanPooled.data f (N i)) hᵥ
   have hh := integral_mono_ae iᵥ ((i₀.add (jᵥ.sub j₀)).add hJ)
     (hall.mono fun Y hy => point R P hG hu hx hp hv.1 hᵥ h₀ (hb p 0) hy)
   rw [integral_add' (i₀.add (jᵥ.sub j₀)) hJ,integral_add' i₀ (jᵥ.sub j₀),integral_sub' jᵥ j₀] at hh
