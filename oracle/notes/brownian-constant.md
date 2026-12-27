@@ -12,15 +12,15 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.125781 < C < 0.274892 .
+    0.125781 < C < 0.248869 .
 
 Both endpoints are **Computer-assisted**. Section 3c bounds every possible
-chord at a fixed time to obtain the lower bound. Section 3b constructs
-a partition for the upper bound. Section 3a gives analytic bounds (**Paper**).
+chord at a fixed time to obtain the lower bound. Section 3b evaluates the chords
+between contacts with an exponential smoother. Section 3d inserts one
+extra knot when it saves cost. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed the proofs](../reviews/histogram-constants.md).
 No human has read this.
-Sections 2 and 3 give simpler bounds. A construction with one extra
-split is in [parabolic-excursions.md](parabolic-excursions.md).
+Sections 2 and 3 give simpler bounds. For a related rule on Brownian bridge excursions see [parabolic-excursions.md](parabolic-excursions.md).
 
 The simulations suggest about 0.220. See also [the continuous-height
 range calculation](constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell),
@@ -268,7 +268,7 @@ The first equality of integrals follows by exchanging the order of integration, 
 
 ## 3b. The cost between successive contacts
 
-**Computer-assisted.** $C<0.274892$. Two AI agents [refereed this section independently](../reviews/histogram-constants.md). No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
+**Computer-assisted.** The unrefined construction gives $C<0.272394$. AI agents [reviewed the argument and the moment bounds](../reviews/histogram-constants.md). No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
 
 Use the same exponential smoother as in section 3a. That argument overpays twice. It bounds gap lengths by comparison with another process, and charges the energy of the entire smoother even though only its chords are used. We can compute both costs from the law of the gap containing a fixed time.
 
@@ -333,42 +333,74 @@ $$
 
 ### A lower estimate for the weight
 
-For $0<t\le4$ put $\eta(t)=0.840+0.096t$ and $x=x(t)=t\sqrt{2+t\eta(t)}$. We will show
+For $0<t\le4$ put $\eta(t)=0.840+0.096t$ and $x=t\sqrt{2+t\eta(t)}$. Tilt the excursion law by $\exp(-x^2 V/2)$ and denote the resulting expectation by $\mathbb E_x$. The three-dimensional bridge representation gives the norm of three independent centered Gaussian bridges of covariance $K_x=(-d^2/ds^2+x^2)^{-1}$ with Dirichlet endpoints. The normalizing integral is $(x/\sinh x)^{3/2}$ by the sine eigenvalues and Euler's product. Write $G=K_0$. Since $(Ge)'=D-Z$, integration by parts gives $J=\langle e,Ge\rangle$. With $l=\min(s,u)$ and $v=1-\max(s,u)$ the kernel of the quadratic form $A^2+tJ+tD^2/(1+t/4)$ is
 $$
- f(t)\ge \frac{e^t}{\sqrt{1+t/4}}\left(\frac{x}{\sinh x}\right)^{3/2}.\tag{4}
+ 1+tG(s,u)+\frac{t(1/2-s)(1/2-u)}{1+t/4}
+ =\frac{(2+tl)(2+tv)}{4+t}.
 $$
-Tilt the excursion law by $\exp(-x^2 V/2)$. By the three-dimensional bridge representation this gives the norm of three independent centered Gaussian bridges of covariance $K_x=(-d^2/ds^2+x^2)^{-1}$ with Dirichlet endpoints. The normalizing integral is $(x/\sinh x)^{3/2}$ by the sine eigenvalues and Euler's product. By Jensen applied to the remaining exponential in (1), it suffices to show under this tilted law that
+Thus for any upper bound $M$ on the tilted mean of this form, Jensen applied to the remaining exponential in (1) gives
 $$
- \mathbb E_x\left[A^2+t\int Z^2\right]\le\eta(t)\mathbb E_x V ,
+ f(t)\ge \frac{(x/\sinh x)^{3/2}}{\sqrt{1+t/4}}\,
+ \exp\left(t+\frac{t^3}2\left[\eta(t)\frac{3(x\coth x-1)}{2x^2}-M\right]\right).
+ \tag{4}
 $$
-since $J+D^2=\int Z^2$. The linear function $\eta$ is chosen to majorize this ratio on the required interval.
+Here $\mathbb E_x V=3\operatorname{tr}K_x=3(x\coth x-1)/(2x^2)$ by integration of the diagonal.
 
-Write $\sigma_s^2=K_x(s,s)$, $r=\int\sigma_s^2\,ds$, $z=1-8/(3\pi)$. Then $\mathbb E_x V=3r$. The mean and variance of the norm of a standard Gaussian triple are $\sqrt{8/\pi}$ and $3z$. At two interior times $s,u$ with coordinate correlation $\rho=K_x(s,u)/(\sigma_s\sigma_u)$,
+Put $S(y)=\sinh(xy)/x$, with $S(y)=y$ at $x=0$. Then $K_x(s,u)=S(l)S(v)/S(1)$. Write $\sigma(s)=\sqrt{K_x(s,s)}$ and $\rho=K_x(s,u)/(\sigma(s)\sigma(u))$ at interior times. Put $z=1-8/(3\pi)$ and $\beta=4/(3\pi)$. Then
 $$
- 0\le\operatorname{Cov}_x(e(s),e(u))\le3z\sigma_s\sigma_u\rho^2 .
+ \mathbb E_x[e(s)e(u)]\le P_x(s,u)
+ :=\sigma(s)\sigma(u)\big[8/\pi+\beta\rho^2+(3z-\beta)\rho^4\big].
 $$
-Indeed the centered norm is even. Its Hermite expansion has only degrees $j\ge2$, all even, and the covariance multiplies the squared coefficients by $\rho^j$. By the arithmetic-geometric mean inequality on $1/\sigma_s^2,1/\sigma_u^2$, the integral of the covariance over both times is at most $3zH$, where
+Indeed the norm of a standard normal triple has mean $\sqrt{8/\pi}$ and variance $3z$. Its centered Hermite expansion contains only even degrees $j\ge2$. The covariance multiplies the squared coefficients by $\rho^j$. By rotation invariance the degree-two projection of the norm of a standard Gaussian triple $N$ is proportional to $|N|^2-3$. Its squared norm is $\beta$ since $\mathbb E[|N|(|N|^2-3)]=\sqrt{8/\pi}$ and $\mathbb E(|N|^2-3)^2=6$. For the remaining degrees use $\rho^j\le\rho^4$. This also bounds the covariance from below by $\beta\sigma(s)\sigma(u)\rho^2$. We may therefore take
 $$
- H=\int_0^1\frac{\int_0^1 K_x(s,u)^2\,du}{K_x(s,s)}\,ds.
-$$
-
-For the mean function, the map $e\mapsto Z$ satisfies $\int Z^2\le V/\pi^2$ by extending $Z$ antiperiodically to a mean-zero function of period two. For the centered part, use the kernel $1/4-|s-u|/2$ of the quadratic form $\int Z^2$ (integrate the two factors $\mathbf{1}_{s\le v}-1/2$ and $\mathbf{1}_{u\le v}-1/2$ over $v$). The covariance is nonnegative, so this kernel can be bounded above by $1/4$. Thus the sufficient inequality after division by 3 is
-$$
- (1-z)\left[(\int\sigma_s\,ds)^2+tr/\pi^2\right]+z(1+t/4)H\le\eta(t)r .\tag{4a}
+ M=\frac{4A_x+2tB_x+t^2D_x}{4+t},\qquad
+ (A_x,B_x,D_x)=\int_{[0,1]^2}P_x(s,u)\,(1,l+v,lv)\,ds\,du .
+ \tag{4a}
 $$
 
-Here are details of the interval check for (4a). The diagonal of the Dirichlet Green kernel and its integral are
-$$
- \sigma_s^2=\frac{\cosh x-\cosh(x(2s-1))}{2x\sinh x},\qquad
- r=\frac{x\coth x-1}{2x^2}.
-$$
-The integrand in $H$ equals $-\partial_{x^2}\log K_x(s,s)$ by differentiating the resolvent. Hence
-$$
- H=\frac{\coth x+1/x-2\int_0^1 s\coth(xs)\,ds}{2x}.
-$$
-The quantities $\sigma_s^2,r,H$ all decrease in $x$. For the last, the diagonal is log-convex in $x^2$ as a positive mixture of exponentials by the sine expansion and $1/y=\int_0^\infty e^{-vy}\,dv$. At $x=0$ the diagonal is $s(1-s)$, $r=1/6$ and $H=1/18$.
+Each of these three integrals is convex in $x^2$. The diagonal of $K_x$ is log-convex in $x^2$ by the sine expansion and $1/y=\int_0^\infty e^{-ry}\,dr$. For $s\le u$, $\rho^2$ is the product of $S(s)/S(u)$ and $S(1-u)/S(1-s)$. Each ratio $S(b)/S(c)$ with $0<b\le c$ is log-convex in $x^2$ by Euler's product, since
+$\log(1+\alpha x^2)-\log(1+\beta x^2)$ is convex in $x^2$ for $0\le\alpha\le\beta$. This proves convexity of $P_x$ and the integrals. Between tabulated values of $x^2$, linearly interpolate the upper bounds.
 
-On each of $8192$ equal intervals $[a,b]$ in $[0,4]$ use $x(a)$ and the multiplier $t=b$ on the left of (4a), and $\eta(a)r(x(b))$ on the right. Bound $\int\sigma_s\,ds$ above by summing $\sqrt{|I|\int_I\sigma_s^2\,ds}$ over intervals with endpoints $j^2/(2m^2)$ for $0\le j\le m$ and their reflections around $1/2$, with $m=16$. Integrate the diagonal exactly on each. In $H$, use the lower midpoint sum on $m$ equal intervals for $s\coth(xs)$, convex since $y\coth y\ge1$ for $y>0$. All interval checks pass.
+For the table, split the unit interval at $j^2/(2m^2)$ for $0\le j\le m$ and the reflected points, with $m=96$. On distinct cells in the order $s<u$, use
+$$
+ \sigma(s)\sigma(u)\rho^2=H(s)H(1-u),\qquad
+ H(y)=\sqrt{\frac{S(y)^3}{S(1-y)S(1)}} .
+$$
+For the $\rho^4$ term replace $H(y)$ by $H_4(y)=H(y)S(y)/S(1-y)$. Thus each rectangle needs only the integrals of $\sigma,H,H_4$ against $1,y$ on a cell or its reflection. The function $\sigma$ is concave since its square is concave. Bound its weighted integral by the weight mass times its value at the weighted mean. The functions $H,H_4$ are products of positive increasing convex factors, so integrate their secants as upper bounds. In particular $S(1-y)^{-a}$ is log-convex for $a>0$. The cell ending at one never needs either function. For a pair of points in the same cell use $P_x\le3\sigma(s)\sigma(u)$ and replace $l,v$ by $s,1-u$, both upper bounds. This again gives products of one-dimensional integrals. Reflection and prefix sums suffice to add all the rectangles.
+
+### A sharper bound for the noise
+
+Keep the large-$t$ estimate from Brascamp–Lieb. For $0<t\le4$ we replace $1/720$ in (3) by a smaller upper bound on $\mathbb E(D^2\mid L=t)$. Start from the excursion tilted only by $\exp(-t^2 V)$, the norm of three centered Gaussian bridges of covariance $K_x$ with $x=\sqrt2t$. Write $\mathbb E_x$ for this expectation. The extra terms in the tilt split under time reversal. Write $e=e_++e_-$, where $e_\pm(s)=(e(s)\pm e(1-s))/2$. Then $A$ depends only on $e_+$, and $D$ only on $e_-$. Since $G$ commutes with reversal, the remaining factor in (1) is $\exp(-P_+-P_-)$, where
+$$
+ P_+=\tfrac12t^3 A^2+\tfrac12t^4\langle e_+,Ge_+\rangle,\qquad
+ P_-=\tfrac12t^4\left(\langle e_-,Ge_-\rangle+\frac{D^2}{1+t/4}\right).
+$$
+
+**The even tilt.** Multiplication by $\exp(-P_+)$ and renormalization can only decrease the expectations of $D^2$ and $\|e_-\|_2^2$. To see this, start from a scalar Brownian bridge from $\varepsilon$ to $\varepsilon$, tilted by $\exp(-t^2 V)$. Use symmetric finite grids including the midpoint and impose positivity on the grid. Before imposing positivity, the even and odd parts are independent Gaussian processes. On the half-grid their densities have positive nearest-neighbor couplings, as is seen by adding the quadratic exponents from the two reflected halves of the Gaussian bridge. Indeed the OU transition between consecutive values $u,v$ a distance $\delta$ apart contributes $xuv/\sinh(x\delta)$ to the log density apart from terms in a single variable.
+
+Put $r=|e_-|$. The joint density of $(e_+,r)$ on the half-grid is log-supermodular. For $e_+$ this follows from the positive couplings. For $r$ summing the signs on the odd chain, which has zero endpoints, replaces each interaction by a factor $\cosh(c_i r_i r_{i+1})$, $c_i>0$, whose logarithm has nonnegative mixed derivative. The constraints $e_+\ge r$ preserve log-supermodularity since their support is closed under coordinatewise minima and maxima. Thus increasing functions of $(e_+,r)$ have nonnegative covariance by FKG.
+
+Conditional on these magnitudes and the even part, the sign correlation between two odd coordinates is the product of the intervening $\tanh(c_i r_i r_{i+1})$. Indeed adjacent sign products are independent under the chain weight. The half-interval representation $D=2\int_0^{1/2}(1/2-s)e_-(s)\,ds$ has nonnegative weights. The conditional expectation of its squared Riemann sum is therefore increasing in $r$, as is the sum for $\|e_-\|_2^2$. The factor $\exp(-P_+)$ is decreasing in $e_+$ since $G$ is nonnegative. FKG proves the assertion for the sums. Take nested dense grids and positive symmetric quadrature weights. Continuity and Gaussian moment bounds justify the limit at fixed $\varepsilon$. The positive bridges converge to excursion with uniformly bounded moments of the supremum as $\varepsilon\downarrow0$. Indeed, by the killed heat kernel they are three-dimensional Bessel bridges, hence mixtures of norms of Gaussian bridges with endpoint vectors of norm $\varepsilon$. The bounded tilts have positive limiting normalizers.
+
+**The odd tilt.** By the Hermite bounds above,
+$$
+ \beta\rho^2\le\frac{\operatorname{Cov}_x(e(s),e(u))}{\sigma(s)\sigma(u)}
+ \le 3z\rho^2.
+$$
+Nonnegative covariance and $\int\sigma^2\le\operatorname{tr}K_0=1/6$ give $\mathbb E_x\|e_-\|_2^2\le3z/12$. Let $d$ bound $\mathbb E_xD^2$ from above. These two bounds still hold after the even tilt. On odd functions the norm of $G$ is $1/(4\pi^2)$ by the sine expansion. Drop $\exp(-P_-)\le1$ in the numerator and use Jensen in the denominator to obtain
+$$
+ \mathbb E(D^2\mid L=t)\le
+ d\,\exp\left(\frac{t^4}2
+     \left[\frac{3z}{48\pi^2}+\frac{d}{1+t/4}\right]\right).
+$$
+
+**Calculating $d$.** Put $b(s)=1/2-s$ and $H_x(y)=\sqrt{S(y)^3/(S(1-y)S(1))}$ with $S(y)=\sinh(xy)/x$ and $S(y)=y$ at $x=0$. On $s,u\in[0,1/2]$ the difference of the covariances at $(s,u)$ and $(s,1-u)$ enters with weight $2b(s)b(u)$. The factor $\sigma(s)\sigma(u)\rho^2=H_x(\min(s,u))H_x(1-\max(s,u))$ decreases with $x$. Indeed both the diagonal and the two ratios for $\rho^2$ in (4a) decrease. Thus over $t\in[t_0,t_1]$, writing $x_j=\sqrt2t_j$, we may take
+$$
+ d=2\left[3z\int_{[0,1/2]^2} b(s)b(u)
+ H_{x_0}(\min(s,u))H_{x_0}(1-\max(s,u))\,ds\,du
+ -\beta\left(\int_0^{1/2} b(s)H_{x_1}(s)\,ds\right)^2\right].
+$$
+In the exponential use $t_1^4$ and $1+t_0/4$. Use the same 512 groups as in the certificate and the 96 half-grid cells from (4a). For distinct cells in the double integral, integrate the secants of the convex $H$ factors against $b$. On the diagonal use $\rho^2\le1$ and bound each integral of $\sigma$ by weighted Jensen. For the subtracted term, bound the integral below by weighted Jensen applied to $H$. The certificate checks that the resulting bound is below $1/720$ throughout, so the omitted noise terms in (3) are still nonnegative.
 
 ### Long gaps
 
@@ -383,11 +415,13 @@ For the remaining tail let $P(s)=\mathbb E(1-s/L)_+$, the probability of no cont
 
 ### Certificate
 
-Take $l=5/2$ and subtract $l^2/12$ using the unit mass in (1). Thus
+Take $b_0=4(29/32)^2$ and subtract $b_0^2/12$ using the unit mass in (1). Thus
 $$
- b\le\frac{l^2}{12}+\int_0^{14}(t^2-l^2)\frac{f(t)}{12\pi\sqrt t}\,dt+\frac{63}4e^{-20}.
+ b\le\frac{b_0^2}{12}+\int_0^{14}(t^2-b_0^2)\frac{f(t)}{12\pi\sqrt t}\,dt+\frac{63}4e^{-20}.
 $$
-Use (4) for the subtractions here and in (3), and (5) for the addition. The script substitutes $t=ls^2$ and $4s^2$ in the two subtractions and $t=l+(14-l)s$ in the addition. It encloses each integrand over $2^{18}$ equal subintervals of $[0,1]$ with Arb balls, omitting the first two cells only in the subtractions. Run `python3 oracle/sim/constc/excursion.py` with `python-flint==0.9.0`. The separate checks give $b<0.063637$ and $q<0.219908$. Substituting the **unrounded** interval enclosures in $3(bq^2/4)^{1/3}$ gives $C<0.274892$.
+Use (4) for the subtractions here and in (3), and (5) for the addition. For both subtractions use $t=4s^2$ and $2^{19}$ equal cells of $[0,1]$. Stop the first sum at $s=29/32$ and omit the first two cells in both sums, where the subtractions are nonnegative. Tabulate (4a) at $s=j/512$ for $0\le j\le512$. On each fine cell the factors $x/\sinh x$ and $\operatorname{tr}K_x$ decrease, so use the right endpoint for their lower bounds. For the addition use $t=b_0+(14-b_0)s$ on $2^{16}$ equal cells. Arb balls enclose the remaining operations over each whole cell. Run `python3 oracle/sim/constc/excursion.py` with `python-flint==0.9.0`. With the reflection estimate the certificate gives
+$$ b<0.062330,\qquad q<0.219178. $$
+Using (3) unchanged still gives $q<0.219699$, enough for the quarter threshold in section 3d.
 
 ## 3c. A lower bound from chords over a parabola
 
@@ -538,6 +572,156 @@ $$
 Omit $j V_{j-1}$ at zero. These follow by integrating the derivatives of $f^2$, $ff_x$ and $f_x^2-(4x+2z)f^2$ against powers of $x$. The last derivative is $-4f^2$. The Airy decay removes the boundary terms at infinity.
 
 Run `python3 oracle/sim/constc/chord.py` with `python-flint==0.9.0`. Complex ball integration of the meromorphic integrand on $[0,32]$ gives real part in $(0.65453640,0.65453642)$. The tail bound, (11) and (7) give $K_*<53/32$ and hence $C^3>27/13568$.
+
+## 3d. One extra knot in a contact gap
+
+**Computer-assisted.** $C<0.248869$. AI agents [reviewed the proof and calculation](../reviews/histogram-constants.md). No human has read this.
+
+Take the exponential smoother of section 3b with $h=3/2$. A split at the midpoint saves three quarters of the cubic charge, but can be expensive in noise. To find a low point without moving too close to the ends, divide the residual by a quartic that vanishes quadratically at either end and minimize the ratio. The rule takes **at most one** extra knot in each gap and can always keep the old chord.
+
+### The rule and its saving
+
+Use $t,e$ from (1), so the physical length is $ht$. Put $p(s)=s(1-s)$, $\phi(s)=4p(s)^2$ and
+$$
+ z=\min_{0<s<1}e(s)/\phi(s),\qquad u=\arg\min_{0<s<1}e(s)/\phi(s),\qquad p=p(u).
+$$
+Orient the gap so the residual is positive. Subtract the chord from the Brownian path and divide heights by $\sqrt{ht}$. The result is $e+t^2Ge$, since $g''=-R/h^2$ and $G$ in section 3b is the Dirichlet inverse of $-d^2/ds^2$. Define
+$$
+ Y=\frac{2}{p}(e+t^2Ge)(u).
+$$
+Inserting $u$ saves $(ht)^3p/4$ in cubic cost and adds $pY^2/4$ in noise by the two-chord identity. Insert it precisely when the difference is positive. The expected saving **per unit time** is
+$$
+ S_h=\mathbb E_{(1)}\frac{p}{4ht}\big[(ht)^3-Y^2\big]_+,\qquad
+ C\le h^2 b+q/h-S_h . \tag{12}
+$$
+Indeed (1) samples the gap at a typical time, so one divides the saving by its length. In the finite approximations of section 3b retain both ends of successively more complete gaps, adding their chosen splits. The savings are nonnegative and bounded by the original cubic costs. For fixed $t,e$ the fraction of observation positions in $[0,T]$ allowing the whole gap tends to one as $T$ increases. Stationarity and dominated convergence give (12).
+
+### Law at the minimum
+
+Write $e=z\phi+d$. In the original excursion measure, before applying (1), the joint law of $u,z,d$ is
+$$
+ \frac{\phi(u)}{\sqrt{2\pi}\,p^{3/2}}
+ \exp\left(-\tfrac12 z^2\|\phi'\|_2^2+z\langle\phi'',d\rangle\right)
+ \,du\,dz\,(\mathbb P_u\otimes\mathbb P_{1-u})(dd). \tag{13}
+$$
+Here $0<u<1$, $z>0$ and the product means concatenation of two independent standard excursions of the indicated lengths. The inner products use Lebesgue measure on $[0,1]$.
+
+We give details extending [the parabolic variation argument](parabolic-excursions.md#3-joint-law-including-the-split-location) to a nonconcave barrier and to the whole path. The ratio diverges at the endpoints as in that note. On compact interior intervals the excursion is locally absolutely continuous with respect to Brownian motion started with the corresponding initial distribution, by the killed heat kernel formula. It therefore cannot touch a fixed smooth barrier in the interior and stay above it, by immediate crossing at a first hit. Endpoint values have densities on compact interior intervals. Even conditional on those values, immediate crossing at the endpoints (using reversal at the right endpoint) rules out an endpoint minimum of the ratio. The same first-hit argument inside the interval gives atomlessness of the conditional minimum. Take two disjoint compact interior intervals and condition on their endpoint values. The two interiors are then independent, so ties are excluded using countably many rational intervals. Immediate crossing also excludes any fixed interior time as minimizer.
+
+For a bounded continuous cylinder function $F$ and a smooth nonnegative barrier $\psi$ vanishing at the endpoints, translation gives
+$$
+ \mathbb E[F(e)\mathbf1_{e\ge\psi}]
+ =e^{-\|\psi'\|_2^2/2}\mathbb E[F(e+\psi)e^{\langle\psi'',e\rangle}].
+$$
+Use it for $\psi=z\phi$ and small smooth perturbations supported in the interior. A scalar bridge from $\varepsilon$ to $\varepsilon$ conditioned positive converges as in section 3b. Its supremum has uniformly bounded exponential moments of each fixed order by the Gaussian bridge mixture there. Thus the endpoint correction vanishes and differentiation of the weights on compact $z$ intervals is justified even where $\psi''>0$.
+
+For convergence of the barrier event one can couple the positive bridges as norms of the same centered Gaussian triple plus interpolated endpoint vectors. On an interior compact set use immediate crossing. Up to time $1/2$ the Gaussian triple bridge has bounded likelihood relative to three-dimensional Brownian motion started at its initial vector, uniformly for small endpoint vectors. On a dyadic interval $[a,2a]$ a hit below $K s$ requires a visit to the ball of radius $2Ka$. Its probability is $O_K(\sqrt a)$ by the three-dimensional hitting probability $\min(1,2Ka/|B_a|)$ and the Gaussian density bound at time $a$. Summing and reflecting gives the required uniform control.
+
+Take a perturbation $\varepsilon b$ supported strictly between consecutive evaluation times of $F$ (include 0 and 1). First take $F$ a product of bounded continuous functions at those times. Denote the expectation on the right by $W$ and the same expectation with $e(s)$ inserted by $M(s)$. On the support of $b$, the forward and backward killed heat equations with potential $-\psi''(s)x$ give
+$$
+ M''(s)=-\psi''(s)W-\frac{F_{1,x}(s,0)F_{2,x}(s,0)}{2d_1^0},
+ \qquad d_a^0=\sqrt{2/\pi}\,a^{-3/2}.
+$$
+Here $F_1,F_2$ are the kernels propagated in from the two endpoints with inward derivatives at those endpoints and the respective cylinder factors inserted along the way. In fact $d_1^0 M=\int xF_1F_2\,dx$. Differentiating once gives $-\int F_{1,x}F_2\,dx$, and differentiating again gives the displayed identity by integration by parts. Away from the insertions the kernels are smooth up to the absorbing boundary and have Gaussian decay, since the potential grows at most linearly (one may first truncate in space).
+
+The derivative of the prefactor contributes $W\langle\psi'',b\rangle$, cancelling the bulk term in $\int b''M$. The boundary term cuts the kernel into two excursion expectations with their respective cylinder factors and exponential weights, multiplied by $d_s^0d_{1-s}^0$. Now take $b=\phi f$ and integrate against a smooth compactly supported test function of $z>0$. The pathwise threshold for the survival event is $\min(e/\phi-\varepsilon f)$, with derivative $-f(u)$ bounded in absolute value by $\|f\|_\infty$. Comparing derivatives gives (13), since $d_s^0d_{1-s}^0/(2d_1^0)=1/(\sqrt{2\pi}\,p(s)^{3/2})$. Evaluation times have zero location mass and the cylinder functions determine the law.
+
+### A lower bound on the density
+
+Use the nonnegative kernel $M_t$ of the quadratic form in (4a), so $M_t(s,r)=(2+t\min(s,r))(2+t(1-\max(s,r)))/(4+t)$. Define
+$$
+ \begin{aligned}
+ a_t&=\tfrac{16}{105}+\tfrac{8t^2}{315}+
+       \tfrac{t^3}{2}\left(\tfrac4{225}+\tfrac{131t}{51975}\right),\\
+ F_t&=\phi''-2t^2\phi-t^3(2/15+tG\phi).
+ \end{aligned}
+$$
+Indeed $\int\phi=2/15$, $\|\phi'\|_2^2=32/105$, $\|\phi\|_2^2=8/315$, $G\phi=p(s)(1+p(s)+2p(s)^2)/15$ and $\langle\phi,G\phi\rangle=131/51975$. The odd moment $D$ of $\phi$ vanishes. Thus the path-dependent exponential from (1) and (13), including the barrier energy, is
+$$
+ \exp\left[-a_t z^2+z\langle F_t,d\rangle-t^2\|d\|_2^2
+              -\tfrac12 t^3\langle d,M_t d\rangle\right]. \tag{14}
+$$
+
+Call the two subintervals legs, with lengths $l=u,1-u$, each measured from its outside endpoint towards the split. On each leg rescale the excursion to unit Brownian scale and tilt as in (4) at an arbitrary frequency $x_l\ge0$. Write $N_x=(x/\sinh x)^{3/2}$, $T_x=3\operatorname{tr}K_x$, taking limits at zero. Denote the product expectation by $\mathbb E_*$. By Jensen, the integral of (14) against the original product excursion law is bounded below by $\exp(L)$, with
+$$
+ L=-a_t z^2+z\mathbb E_*\langle F_t,d\rangle
+ +\sum_l\left[\log N_{x_l}+(x_l^2/2-t^2 l^2)T_{x_l}\right]
+ -\tfrac12t^3\mathbb E_*\langle d,M_t d\rangle. \tag{15}
+$$
+Sums over legs count both even at $u=1/2$.
+
+For reproducibility write $\mu_k(x)=\sqrt{8/\pi}\int_0^1 s^k\sigma(s)\,ds$. The linear term integrates a polynomial of degree six. A monomial $s^k$ in the distance from the outside endpoint contributes $l^{k+3/2}\mu_k(x_l)$. For the last expectation, multiply by $4+t$. An upper bound for the contribution within one leg is
+$$
+ l^3\left[(4+2t(1-l))A_x+
+ (2tl+t^2l(1-l)/2)B_x+t^2l^2D_x\right],\quad x=x_l.
+$$
+Expand the kernel in the two rescaled coordinates and use (4a), with the integral of the smaller coordinate equal by reflection to $B_x/2$. For the two cross terms add $2\prod_l l^{3/2}(2+tl/2)\mu_0(x_l)$ by independence and reflection.
+
+### A lower bound on the conditional saving
+
+Now normalize (14) at fixed $t,u,z$. The auxiliary frequencies in (15) were only for bounding the mass. Let $y=\sqrt2 t$ and $K_{y,l}$ be the Dirichlet inverse of $-d^2/ds^2+y^2$ on a leg of length $l$. Under the conditional law, $d$ is stochastically bounded above, in pointwise order on paths, by independent harmonic excursions of frequency $y$ on the two legs plus the deterministic shifts
+$$
+ z K_{y,l}(F_t)_+ .
+$$
+A harmonic excursion is the excursion tilted by $\exp(-y^2\int d^2/2)$ on that leg.
+
+Start from scalar bridges with endpoints $\varepsilon>0$, as in section 3b. Keep the harmonic weight, the positive linear tilt by $z(F_t)_+$ and the positivity constraint. This law is associated by FKG. On grids the Gaussian log density has positive nearest-neighbor couplings, the linear tilt changes only single-coordinate terms, and the constraint is closed under minima and maxima. Use nested grids and Riemann sums, then continuity and the exponential moment bounds used for (13). The remaining weight from (14) is decreasing on positive paths because $M_t$ is pointwise nonnegative. Restoring it can only decrease expectations of increasing functionals.
+
+Complete the square in the Gaussian law with the positive linear tilt. This adds exactly the displayed shifts. Before adding them, the bridges are conditioned to stay above the negatives of the shifts. Strengthening that lower barrier to zero increases the paths in stochastic order, again by FKG under the first constraint. Pass to the excursion limit. Finally, **after** separating the shifts, any smaller harmonic frequency also gives an upper comparison for the random part by the same decreasing-weight argument. These comparisons hold first for bounded continuous increasing functionals, then for nonnegative increasing moments by truncation.
+
+For each leg choose a unit-scale frequency $w_l\le yl$ for this last comparison. Write $d_l^*$ for the resulting harmonic excursion of length $l$. Put
+$$
+ U=\sum_l\int_0^l (2s/l)d_l^*(s)\,ds,\qquad
+ \Delta=\sum_l\int_0^l (2s/l)[K_{y,l}(F_t)_+](s)\,ds.
+$$
+Indeed $2G(u,\cdot)/p$ on each leg equals $2s/l$. Define
+$$
+ a=8p+t^2\left[2(1+p+2p^2)/15+\Delta\right],\qquad
+ B=(ht)^3-a^2z^2-2azt^2\mathbb E U-t^4\mathbb E U^2 .
+$$
+The comparison gives $\mathbb E(Y^2\mid t,u,z)\le\mathbb E(az+t^2 U)^2$, so the conditional mean of $[(ht)^3-Y^2]_+$ is at least $[B]_+$. On each leg the contribution to $\mathbb E U$ is $l^{3/2}\mu_0(w_l)$ by reflection. Its second moment is at most $l^3\int_{[0,1]^2}4srP_{w_l}(s,r)\,ds\,dr$. Add twice the product of the means for the cross term.
+
+### Integrating the saving
+
+Combine (12), (13), (15) and the conditional bound. Reflect about $u=1/2$. With $X=t+\tfrac32\log(p/t)-\tfrac12\log(1+t/4)+L$, we obtain
+$$
+ S_h\ge\frac{2}{h\pi\sqrt{2\pi}}
+ \int_0^4\int_0^{1/2}\int_0^4 e^X[B]_+\,dz\,du\,dt . \tag{16}
+$$
+All omitted savings are nonnegative. We may replace $X,B$ by any lower estimates. Here are the details of the [interval calculation](../sim/constc/split.py).
+
+* Divide $[0,4]\times[0,1/2]$ into $192\times96$ equal rectangles and omit the first strip in each variable. Divide $z$ at $0,1/4,1/2,1,2,4$. For (15) take $x_l$ a multiple of $1/80$ near $l\sqrt{2t^2+0.80t^3+0.09t^4+4zt}$ at the box center. Any choice works. For the saving take $w_l$ rounded down to a multiple of $1/80$ from $\sqrt2\,t_{\min} l_{\min}$, with the inequality checked in Arb. Thus floating point only selects frequencies.
+* Use the table construction of (4a) with $m=80$ for these frequencies and the extra weight $4sr$. After reflection of the second cell, the factor $r$ becomes $1-r$. Integrate that weight against the secants of $H,H_4$. For $\sigma$ use weighted Jensen in the original coordinates. For $\mu_k$, $0\le k\le6$, enclose the integral between the weighted secant and weighted Jensen, taking the correct side for each signed monomial.
+* For $\Delta$ let $t_0,l_0$ be the minima on the rectangle, $L_0$ the maximum leg length for the leg in question. Decrease $t$ to $t_0$ and enlarge the domain to $[0,L_0]$. The positive forcing $(F_t)_+$ increases weakly, as does the Green kernel by the maximum principle. Replace $2s/l$ by $2s/l_0$. Moving the inverse onto this last weight gives
+$$
+ \frac{L_0}{l_0 t_0^2}\left(\frac{s}{L_0}-
+ \frac{\sinh(\sqrt2 t_0 s)}{\sinh(\sqrt2 t_0 L_0)}\right).
+$$
+This is concave. Use its midpoint on each of 64 equal subintervals and bound the forcing above by using the smaller endpoint value of $p(s)$, since $F_t=8-48p(s)-8t^2p(s)^2-2t^3/15-t^4G\phi(s)$ decreases with $p(s)$.
+
+**Averaging on a rectangle.** For fixed $z$ let $E$ and $\operatorname{sd}$ refer to uniform $t,u$ in a rectangle. Taking the exponential tangent at $EX$ gives
+$$
+ E(e^X[B]_+)\ge e^{EX}\left(EB-\operatorname{sd}(X)\operatorname{sd}(B)\right).
+$$
+Indeed $E([B]_+)\ge EB$, and taking the positive part contracts standard deviation by the independent-copy formula for variance. Use Cauchy–Schwarz for the covariance. Even when the parenthesis is negative the left side is nonnegative, so we may use lower estimates of both the parenthesis and $EX$.
+
+Both $X,B$ are quadratic in $z$ on each box after the indicated bounds. For each coefficient the code carries a constant $c$ and interval slopes $a,b$ such that its value at normalized coordinates $r,s\in[-1,1]$ is $c+ar+bs$ for some slopes in those intervals. The center $c$ is fixed and all constants are enclosed by Arb. Use ordinary addition. In a product of $c+\delta$ and $c'+\delta'$ write the deviation as $(c+\delta/2)\delta'+(c'+\delta'/2)\delta$, enclosing the multipliers by intervals. For square root, reciprocal and logarithm use the corresponding divided difference from the center. If $a,b$ have midpoints $a_0,b_0$ and radii $a_1,b_1$, the mean is at least $c-(a_1+b_1)/2$ and the standard deviation at most
+$$
+ \left(\sqrt{a_0^2+b_0^2}+a_1+b_1\right)/\sqrt3.
+$$
+Use independence for the midpoint terms and the triangle inequality for the remainders. Since $z\ge0$, add the coefficient bounds with weights $1,z,z^2$.
+
+This leaves a polynomial of degree at most four times $e^{c-bz-az^2}$ with $a>0$. We can integrate over any subinterval of each $z$ cell, so the bisection selecting a profitable range requires no root accuracy assumption. Complete the square for the zeroth integral and integrate by parts for the next four. Writing $I_k$ for the integral with factor $z^k$ on $[v,w]$, use
+$$
+ 2a I_{k+1}=kI_{k-1}-bI_k-[z^k e^{c-bz-az^2}]_v^w
+$$
+with the first term zero at $k=0$.
+
+Run `python3 oracle/sim/constc/excursion.py` and `python3 oracle/sim/constc/split.py` with `python-flint==0.9.0`. The second script gives $S_{3/2}>0.0374928$. Thus
+$$
+ C<\frac94(0.062330)+\frac23(0.219178)-0.0374928<0.248869.
+$$
+Even with the simpler noise estimate $0.219699$ the right side stays below $1/4$.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 
