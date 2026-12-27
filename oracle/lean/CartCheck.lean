@@ -30,6 +30,18 @@ import HaarRisk.CartDepth
 open OracleCount.Cart
 
 #print axioms Ancestry.contact
+#print axioms Ancestry.bridge_chord
+#print axioms Ancestry.bridge_negative
+#print axioms Ancestry.bridge_positive
+#print axioms Ancestry.bridge_pair
+#print axioms Ancestry.bridge_direct
+#print axioms Ancestry.bridge_normal_tail
+#print axioms Ancestry.bridge_likelihood
+#print axioms Ancestry.bridge_thresholds
+#print axioms Ancestry.bridge_excursion
+#print axioms Ancestry.bridge_budgets
+#print axioms Ancestry.bridge_transfer
+#print axioms Ancestry.product_test_at
 #print axioms Ancestry.product_test
 #print axioms equal_best
 #print axioms versus_equal

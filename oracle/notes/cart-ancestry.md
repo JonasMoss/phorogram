@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**A fixed-mesh result.** The [test on fresh paths](#test-on-fresh-paths) gives a statistical lower limit above the equal-bin benchmark of 3 at 1,024 cells per block. For continuous cuts the sign remains open. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**A comparison with continuous cuts.** The [bridge bound](#a-one-sided-comparison-with-continuous-cuts) reduces the 0.00947 question to one expectation on paired paths and gives a direct lower estimate for the continuous model. The [mesh test](#test-on-fresh-paths) gives a statistical lower limit above the equal-bin benchmark of 3 at 1,024 cells per block. The deterministic sign remains open. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -125,8 +125,166 @@ For independent nonnegative scores of mean at most $q$, the mean of $(\prod_{i=1
 | 2048 | 3.0936 (0.0175) | +0.0126 (0.0020) |
 | 4096 | 3.0999 (0.0170) | +0.0189 (0.0022) |
 
-The direction is favorable. No monotonicity is proved. A sufficient quantitative next step for the statistical comparison on continuous cuts would be $E Y\ge E Y_{1024}-0.00947$ with a deterministic error bound. For a proof without sampling one needs a lower bound on the continuum expectation itself, for instance by enclosing the finite test in (A).
+The direction is favorable. No monotonicity is proved. A sufficient quantitative comparison for the statistical result on continuous cuts is $E Y\ge E Y_{1024}-0.00947$ with a deterministic error bound. For a proof without sampling one needs a lower bound on the continuum expectation itself, for instance by enclosing the finite test in (A).
+
+## A one-sided comparison with continuous cuts
+
+**Paper.** Fix the same $R=64$, $H=T=256$ and $m=1024$. The following bounds are for the guarded grouped scores. They control a change of law and the unresolved cuts. They leave a finite expectation to estimate. AI agents checked the conditional bridge construction and the pathwise comparison independently. No human has read this.
+
+Write $P$ for Wiener measure on $[0,770]$, placing the window at $[257,513]$. Starting with standard Brownian motion $W$, add a small deterministic arch in each cell of width $h=1/m$. In this section $A=\sqrt{12}$. At $x=ih+d$, $0\le d\le h$, put
+$$
+ W'(x)=W(x)+A d(h-d),\qquad S(x)=W'(x)+Ax^2.
+$$
+Let $Q$ be the law of $W'$. The grid is unchanged. In each cell $S-W$ is affine, so we can sample lower supporting lines for $S$ using ordinary Brownian bridges. This is useful because a large positive CART contrast is a low point of $S$. We will only need lower bounds on competing negative contrasts.
+
+Write $M=Y_{1024}(W')=Y_{1024}(W)$. Let $X\in[0,8]$ be the finite lower estimate constructed below under $Q$. Use exact arithmetic and independent ideal variates. Put
+$$
+ D=X-M,\qquad F=\min(0.84D,1.20D),\qquad G=X-0.1(X-3)^2.
+$$
+Then
+$$
+ \boxed{E_P(Y-Y_{1024})\ge E_Q F-0.00030,\qquad
+ E_P Y\ge E_Q G-0.0075.} \tag{C}
+$$
+In particular **$E_Q F>-0.00917$ suffices for a loss below 0.00947**. The second inequality gives another route to the long-root question through (A). Both inequalities hold without a limit in mesh size. The small allowances apply to the transformed scores. They do not bound the error of replacing $Y$ by $Y_{1024}$ on their own.
+
+### Sampling the lower convex minorant in one cell
+
+**Paper.** The following is the law used by [bridge.cpp](../sim/cart/bridge.cpp), assuming exact arithmetic and independent uniform and Gaussian draws. Given the grid, each cell is an independent bridge. The sampler draws its lower convex minorant out to a finite slope, keeping true contact points and two supporting lines. Within the cell $S-W=A((ih)^2+(2ih+h)d)$, so every vertex and supporting segment transfers by adding this affine function.
+
+**The minimum and its time.** For a cell with values $x_0,x_1$ let $w$ be its minimum, $a=x_0-w$, $b=x_1-w$. Write $\phi_t$ for the centered normal density of variance $t$,
+$$
+ p_t(u,v)=\phi_t(v-u)-\phi_t(v+u),\qquad f_t(u)=u\phi_t(u)/t
+ \quad(u,v>0).
+$$
+These are the Brownian kernel killed at zero and the first passage density to zero. Reflection gives
+$$
+ \Pr(w>z\mid x_0,x_1)=1-e^{-2(x_0-z)(x_1-z)/h}\quad (z<\min(x_0,x_1)).
+$$
+Thus draw $w=(x_0+x_1-\sqrt{(x_0-x_1)^2-2h\log U})/2$. The joint density in $w$ and the minimizing time $t$ from the left is
+$$
+ \frac{2 f_t(a) f_{h-t}(b)}{\phi_h(x_1-x_0)},\qquad 0<t<h.
+$$
+Conditional on both, the paths from the minimum outwards on the two sides, above height $w$, are independent three-dimensional Bessel bridges from zero to $a,b$ of durations $t,h-t$.
+
+Here is a derivation that gives the conditional paths as well as the density. At fixed intermediate times the density with the path above $z$ is the product of killed kernels in the heights above $z$, divided by the free endpoint kernel. Differentiate with respect to $-z$. In each term a kernel of duration $l$ becomes
+$$
+ (\partial_u+\partial_v)p_l(u,v)=2 f_l(u+v)
+   =2\int_0^l f_s(u)f_{l-s}(v)\,ds
+$$
+by the strong Markov property at a level. Boundary terms vanish since the killed kernel vanishes there. The two sides of the differentiated factor are the finite-dimensional densities of the two outgoing bridges times their normalizers. Indeed the radial kernel in dimension three is $q_l(u,v)=(v/u)p_l(u,v)$, with $q_l(0,v)=2v f_l(v)$, by integrating the Gaussian density over spheres. In a bridge the ratios telescope. The resulting mixture agrees at every finite set of times, and the two positive legs have no further zeros, so the join really is the unique minimizer.
+
+For sampling $t$, change variables to $u=t/(h-t)$. Its density is proportional to
+$$
+ (1+u)u^{-3/2}\exp\left[-\frac{a^2/u+b^2u}{2h}\right].
+$$
+With probability $b/(a+b)$ draw $u$ from the inverse Gaussian with mean $a/b$ and shape $a^2/h$. Otherwise draw its counterpart with $a,b$ exchanged and take the reciprocal. Then $t=hu/(1+u)$. To see the normal generator in the code, put $r=ub/a$. The variable $(ab/h)(r+1/r-2)$ under the first component is a squared standard normal, and conditional on its value the smaller root $r_0$ has probability $1/(1+r_0)$ by the two Jacobians.
+
+**One face of a leg.** Subtract the current supporting line. The remaining leg $X$ is a three-dimensional Bessel bridge from zero to height $b>0$ in time $d$. In outward coordinates,
+$$
+ R(s)=X(t)/t,\qquad s=1/t-1/d,
+$$
+is a three-dimensional Bessel process starting at $r=b/d$. Indeed $X$ is the norm of a three-dimensional Brownian bridge with fixed endpoint vector of length $b$. After division by $t$ the Gaussian mean vector is constant and the covariance in each coordinate is $\min(s,s')$.
+
+The ultimate minimum $c$ of $R$ is uniform on $(0,r)$. Conditional on $c$, the path to this minimum is Brownian motion from $r$ stopped on first hitting $c$, followed independently by a fresh three-dimensional Bessel process from zero added to $c$. To verify this decomposition, for $0<z<r$ and observations $z_i>z$ at increasing times $s_i$ starting with $z_0=r,s_0=0$, the density with ultimate minimum above $z$ is
+$$
+ \frac{z_n-z}{r}\prod_{i=1}^n p_{s_i-s_{i-1}}(z_{i-1}-z,z_i-z).
+$$
+Indeed the radial kernel is the Brownian transform by the function $x$, so killing at $z$ multiplies each shifted killed kernel by $z_i/z_{i-1}$. Survival thereafter has probability $(z_n-z)/z_n$ by integrating that kernel and letting time tend to infinity. Differentiating with respect to $-z$ as above inserts the first passage density on the left of the minimizing time and the radial entrance law on its right, with factor $1/r$. Differentiating the prefactor gives the case when the minimum occurs after the observations. This proves the decomposition, including the uniform density.
+
+The first hitting time is $(r-c)^2/Z^2$ for a standard normal $Z$ by reflection. Hence the next supporting slope increases by $c=rU$ and touches at outward distance
+$$
+ T=\frac{dZ^2}{Z^2+d(r-c)^2}.
+$$
+After subtracting the new slope the part on $[0,T]$ is a three-dimensional Bessel bridge from zero to zero, and the part on $[T,d]$ is independently a three-dimensional Bessel bridge from zero to $d(r-c)$. To see this, invert the postminimum radial process, obtaining a centered vector bridge on $[0,T]$. Given its duration, the preminimum first passage path above $c$ is the reversal of an outgoing Bessel bridge by the killed-kernel calculation. Inverting its vector bridge gives mean vector of length $d(r-c)(t-T)/(d-T)$ and covariance $(t-T)(d-t')/(d-T)$ for $T\le t\le t'\le d$. Taking norms proves the recursion.
+
+**Stopping and the remaining law.** Each face is a supporting segment with both endpoints on the path. Slopes strictly increase going out from the minimum on either side. If the current cumulative slope is $s_0$ and the next would exceed $K$, retain only the event $c>z=K-s_0$, discarding the overshoot. Extrapolate at deterministic slope $K$ to the cell edge and mark the extrapolated edge value as artificial. No minimizer of a linear tilt with absolute slope at most $K$ can lie beyond that segment's starting contact. Conditional on the event, $R-z$ is a three-dimensional Bessel process started at $r-z$. Indeed division of the displayed survival density by $(r-z)/r$ gives exactly the telescoped shifted radial kernels. Inverting gives a Bessel bridge above the extrapolation, from zero to $b-zd$ in time $d$. This law uses only the threshold event. By induction, conditional on the truncated minorant the residual bridges on all the exposed segments are independent, including the two extrapolated segments.
+
+Stopping is almost surely finite. If continued, the new ratio is
+$$
+ r_{\rm next}=(r-c)+\frac{Z^2}{d(r-c)}\ge 2|Z|/\sqrt h .
+$$
+Thus $|Z|>K\sqrt h$ followed by the next uniform draw above $1/2$ suffices. Disjoint such pairs give independent trials. Any computational limit that returns a zero score on failure only weakens a nonnegative lower bound.
+
+If the procedure continued without truncation, it would give the full cell minorant. Slopes diverge, and the time left tends to zero since the current supporting slope times the remaining time is at most the original leg height. Conditional on the entire minorant, the paths above the chords on its faces are independent three-dimensional Bessel bridges from zero to zero (normalized Brownian excursions after scaling). Each completed face is independent of all subsequent slope and time draws given its length, by the recursion. This gives the assertion first for finitely many faces and then for all of them.
+
+**Refinement.** Conditional on the two positive values at interior times of any of these radial bridges, the portion between them is an ordinary Brownian bridge conditioned to stay positive. The radial ratios cancel in the conditional bridge density, leaving the product of killed kernels divided by the killed endpoint kernel. Disjoint pieces are conditionally independent given the intervening radial values. Thus a piece with positive endpoints can be sampled by the minimum and time rule above with the minimum restricted to be positive. Replace $U$ in that minimum formula by $1-U_0(1-e^{-2x_0x_1/h})$ for a uniform $U_0$, now with $h$ the piece length. For a bridge from zero to $b\ge0$ over time $d$, at fraction $p$ draw the norm of a Gaussian vector with mean $(pb,0,0)$ and covariance $dp(1-p)I_3$. Use the appropriate coordinates relative to the supporting line throughout.
+
+### Constructing the lower score
+
+Here and below the statements about a path hold almost surely. The shifted and original laws are equivalent by the change of measure below. In particular the [uniqueness and separation argument](#convergence-of-the-grouped-experiment) still applies to $W'$. Every true group endpoint and every cut reached from them belongs to the countable local lists there. This is why we can follow a single winner when it is identified, even inside a node selected using the same path. No relevant length equals a fixed threshold.
+
+Let $b_0$ be the minimum of $W$ over all cells and $b_1$ the maximum on the grid. Put $B=b_1+1-b_0$. Return zero if $B>64^2/25$. For a path $w$ let $b_1(w)$ be its grid maximum and define the canonical event
+$$
+ \mathcal E=\{ w:\sup w> b_1(w)+1\}.
+$$
+Unless $W'$ belongs to this event the entire path $W'$ lies in $[b_0,b_1+1]$. Work off this event until the likelihood calculation. We may always return zero on a computational guard failure, including the 50-face limit in the sampler.
+
+**Contact list.** Take the slope cutoff $K=12$. Use the true vertices in the cells of $[1,769]$. Return zero if either grid value at indices $i+1-m,i+m$ exceeds any such vertex value of $W'$ in cell $i$ by more than 9. For a possible contact anywhere in the cell the excess is thus at most $9+Ah^2/4$, using the vertex at the minimum of $W$ there. These grid points are between $1-h$ and 1 away on either side. Hence the absolute slope $u$ in the local contact inequality
+$$
+ W'(x+t)-W'(x)\ge ut-1.82t^2
+$$
+is bounded by $(9+Ah^2/4)/(1-h)+1.82$. In the cell, subtracting the arch gives
+$$
+ W(x+t)-W(x)\ge (u-A(h-2d))t+(A-1.82)t^2 .
+$$
+The absolute linear coefficient is below 12. Thus $x$ must be a sampled vertex, by strict support and the slope truncation. Deterministic grid points are almost surely excluded. Further discard vertices failing the contact inequality for all slopes in $[-12,12]$ when tested against the grid and other sampled true vertices within one block. Keeping extra candidates is safe.
+
+**Groups.** Use the same covering minimization as for $Y$, allowing all remaining candidates as group endpoints. For every group and descendant longer than 64, the range bound puts the actual winner on the list, by the contact argument in (A). Its displacement $d$ from the midpoint satisfies $d^2\le 2B$. Indeed, with $v=\sqrt{1-4d^2/l^2}$ and $a_0=\sqrt3/2$, compare the signed score of (A) to that at the midpoint. This gives $a_0l^2(1-v)\le 2B/a_0$, and $1-v\ge 2d^2/l^2$. All signs here are positive. Comparing the candidates within the search range and this radius therefore finds the true cut on every group that matters. Extra candidates are actual path points, so they cannot beat it. Descendants disjoint from the window need no evaluation. The shortest path over group endpoints is initialized at cost zero at each candidate on or before 257, and can end at any candidate on or after 513. The constant fallback remains available.
+
+**Tiles.** On an interval $[a,b]$ write $l=b-a$, $t=x-a$, $g=t(l-t)$ and
+$$
+ u=\frac{t}{l}(W'(b)-W'(a))-(W'(x)-W'(a)),\qquad
+ z(x)=\frac{u+Ag}{\sqrt g}.
+$$
+The winner maximizes $|z|$ on the middle half. The numerator is the chord of $S$ minus $S(x)$. Let $o\ge0$ be a witnessed lower bound on the maximum of $|z|$, using only values on the path. Bound the largest positive score from above by replacing $S$ with its lower segments. On any segment clipped to the search interval it suffices to check the ends, including the artificial heights. The numerator bound is affine and $\sqrt g$ is concave, so any nonnegative upper bound at both ends holds throughout. The same reasoning allows the lower convex hull of the bounds for a union of complete cells. The code discards an intermediate point only if it is above a chord. When the replacement is expressed in $W'$ coordinates, interpolate the two values linearly and add $A(x-x_0)(x_1-x)$ between their abscissae $x_0,x_1$.
+
+The recursion pays zero residual at $l\le1/8$. Otherwise take the minimum of the stop cost $4l^3$ and the following split allowances. The split noise is $l(z-A\sqrt g)^2$, and $1.5l\le A\sqrt g\le Al/2$ throughout the search.
+
+* Include $l(o+1.5l)^2$ for a negative winner, dropping both children.
+* If the upper search excludes every positive winner of height at least $o$, nothing else is needed. If the upper maximum is attained at a true point and a positive winner is possible, use the split noise there and recurse on both children. Conditional on a positive win this identifies the cut by uniqueness.
+* If a positive winner is possible but unresolved, include $l(o-Al/2)_+^2$, dropping both children.
+
+These choices bound the residual from below by induction from the cutoff. Add $(W'(b)-W'(a))^2/l$ once per frontier tile, cap at $8l$, and charge only the fraction overlapping the window. The resulting minimum divided by 256 is $X$. Every true covering is represented with a cost at most its actual cost, so
+$$
+ X\le Y(W')+8\mathbf 1_{\mathcal E}.
+$$
+
+**Reusing observations.** A cell intersected by the search boundary may have its best upper bound at the clipping point. When a positive winner is unresolved the program can draw the gap there conditionally, then repeat the lower-segment construction on each side with slope cutoff 40 relative to the old line. Artificial endpoints at the clipping point are used on their own side only. For a different use of the conditional law, the program can take extra negative witnesses, using the norms of a single three-dimensional vector bridge at successive times above each segment. Each segment has at least one zero gap endpoint. The other endpoint vector can be fixed along the first axis by rotation symmetry.
+
+A cell uses at most one of these refinements, chosen before seeing the extra draws in it. The new data are stored and can be reused or ignored by later searches. For example, a whole-cell query can still use the original lower segments. All these observations can therefore be realized on a single path, even when different tilings use the same cell. The thresholds for doing extra work affect only the strength of the lower bound. No assertion of a fresh Brownian law at a selected node is needed.
+
+### Paying for the change of law
+
+The shift $f=W'-W$ is absolutely continuous with squared Cameron–Martin norm
+$$
+ \sigma^2=770m\int_0^h A^2(h-2d)^2\,dd=3080/m^2.
+$$
+Under $Q$, the density $L=dP/dQ$ is $\exp(\sigma Z-\sigma^2/2)$ with $Z$ standard normal, by the Cameron–Martin formula. Here $\sigma Z=-\int f'\,dW$. Under $P$, bridge reflection and a union bound give $P(\mathcal E)\le770m e^{-2m}$, since the barrier is at least one above both grid endpoints of every cell. In particular $E_Q[8L\mathbf 1_{\mathcal E}]<10^{-100}$.
+
+For the paired bound use $|D|\le8$. For every $L\ge0$,
+$$
+ F\le LD+8\{(0.84-L)_+ +(L-1.20)_+\}.
+$$
+To integrate the two errors write $k_-=(-\log 0.84-\sigma^2/2)/\sigma$ and $k_+=(\log 1.20-\sigma^2/2)/\sigma$. On the lower tail use $1-e^{-u}\le u$ for $u\ge0$. On the upper tail first factor out $L$ and integrate with density $L$, under which $Z-\sigma$ is standard normal. This gives
+$$
+ E_Q(0.84-L)_+\le0.84\sigma E(Z-k_-)_+,\qquad
+ E_Q(L-1.20)_+\le\sigma E(Z-k_+)_+
+$$
+with standard normal expectations on the right. Both $k$'s exceed $3.15$ since $\sigma<0.0542$, $-\log 0.84\ge0.16+0.16^2/2$ and $\log 1.20\ge0.2-0.2^2/2$. For $k>0$, integrate $t\phi(k+t)\le t\phi(k)e^{-kt}$ on $[0,\infty)$ to obtain $E(Z-k)_+\le\phi(k)/k^2$. Here $\phi(3.15)<0.003$, for instance by summing through degree 10 in the exponential series for $e^{4.96}$. Thus the entire allowance is at most
+$$
+ 8(1+0.84)\,0.0542\,(0.003)/3.15^2+10^{-100}<0.00030.
+$$
+Using $D\le Y(W')-M+8\mathbf 1_{\mathcal E}$ proves the first half of (C).
+
+For the direct bound complete the square to get
+$$
+ G\le LX+2.5(L-1)^2+3(1-L).
+$$
+Since $E_Q L=1$ and $E_Q(L-1)^2=e^{\sigma^2}-1\le\sigma^2/(1-\sigma^2)$, the expectation of the last two terms plus the missed excursion allowance is below $0.0075$. This proves (C).
 
 ## Lean scope
 
-**Lean.** [CartAncestry.lean](../lean/HaarRisk/CartAncestry.lean) checks the algebraic contact comparison `Ancestry.contact` from the winning inequality and height bounds. In this statement divide heights by $l^2$, use fraction offsets $d,t$ from the midpoint and winner respectively, and write $z$ for the increment of $V$ and $\Delta$ for the whole increment, both scaled. The identity $v^2=1-4d^2$ gives the needed tangent inequality directly. `Ancestry.product_test` checks the false positive bound at any fixed positive null threshold given independent measurable scores in $[0,8]$ with the assumed means. Neither declaration verifies the stochastic contact event, the tiling argument, the simulator or the mesh limit. From the repository root run `lake build HaarRisk.CartAncestry`. The two axiom reports are included in [CartCheck](../lean/CartCheck.lean).
+**Lean.** [CartAncestry.lean](../lean/HaarRisk/CartAncestry.lean) checks the algebraic contact comparison `Ancestry.contact` from the winning inequality and height bounds. In this statement divide heights by $l^2$, use fraction offsets $d,t$ from the midpoint and winner respectively, and write $z$ for the increment of $V$ and $\Delta$ for the whole increment, both scaled. The identity $v^2=1-4d^2$ gives the needed tangent inequality directly. `Ancestry.product_test` checks the false positive bound at any fixed positive null threshold given independent measurable scores in $[0,8]$ with the assumed means. The version with arbitrary product threshold and score bound is `Ancestry.product_test_at`.
+
+**Lean.** `Ancestry.bridge_chord` verifies the interpolation implication given the chord inequalities. `Ancestry.bridge_negative` and `Ancestry.bridge_positive` check the two noise allowances. `Ancestry.bridge_pair` and `Ancestry.bridge_direct` check the pointwise transfer inequalities with an additive pathwise error. `Ancestry.bridge_transfer` integrates such an inequality given integrability and a bound on the expected error. `Ancestry.bridge_likelihood` bounds the two likelihood tails pointwise by normal positive parts. `Ancestry.bridge_thresholds` checks both 3.15 thresholds, `Ancestry.bridge_normal_tail` the normal positive-part integral, and `Ancestry.bridge_excursion` and `Ancestry.bridge_budgets` the numerical allowances, using $10^{-6}$ for the excursion term. The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

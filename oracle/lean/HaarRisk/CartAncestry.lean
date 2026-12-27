@@ -1,8 +1,10 @@
 module
 public import Mathlib.Probability.Independence.Integration
+import Mathlib.Analysis.SpecialFunctions.Gamma.Basic
+import Mathlib.Analysis.Real.Pi.Bounds
 import Mathlib.Tactic
 
-/-! See oracle/notes/cart-ancestry.md. Deterministic contact comparison and
+/-! See oracle/notes/cart-ancestry.md. Contact comparison, bridge transfers and
 the product test for independent scores. The range estimate, the window
 construction and the simulation are outside these statements. -/
 
@@ -31,21 +33,193 @@ theorem contact {A M v w d t z Δ : ℝ}
   rw [sub_mul, hh]
   linarith [mul_le_mul_of_nonneg_left hs hpos, mul_le_mul_of_nonneg_right hc (sq_nonneg t)]
 
+/-- If two endpoint scores are at most B, so is every score with
+numerator below the chord and denominator above the corresponding chord.
+The score bound is stated after multiplying by the positive denominator. -/
+theorem bridge_chord {B t u v a b n d : ℝ} (hB : 0 ≤ B) (ht : 0 ≤ t) (ht' : t ≤ 1)
+    (hu : u ≤ B * a) (hv : v ≤ B * b)
+    (hn : n ≤ (1-t)*u + t*v) (hd : (1-t)*a + t*b ≤ d) : n ≤ B*d := by
+  have h := mul_le_mul_of_nonneg_left hu (sub_nonneg.mpr ht')
+  linarith [mul_le_mul_of_nonneg_left hv ht, mul_le_mul_of_nonneg_left hd hB]
+
+/-- Lower bound on the noise payment when a negative score wins.
+z is the signed score before multiplication by the square root of length.
+w is the signal component and o is the witnessed absolute contrast. -/
+theorem bridge_negative {l z w o : ℝ} (hl : 0 ≤ l) (ho : 0 ≤ o)
+    (hw : 1.5*l ≤ w) (hz : z ≤ -o) :
+    l*(o+1.5*l)^2 ≤ l*(z-w)^2 := by
+  apply mul_le_mul_of_nonneg_left _ hl
+  rw [← neg_sq (z-w)]
+  exact pow_le_pow_left₀ (by linarith) (by linarith) 2
+
+/-- The unresolved positive case with no descendant credit. -/
+theorem bridge_positive {l z w o a : ℝ} (hl : 0 ≤ l)
+    (hw : w ≤ a*l/2) (hz : o ≤ z) :
+    l*(max 0 (o-a*l/2))^2 ≤ l*(z-w)^2 := by
+  apply mul_le_mul_of_nonneg_left _ hl
+  rcases le_total (o-a*l/2) 0 with h | h
+  · rw [max_eq_left h, zero_pow (by decide : (2:ℕ) ≠ 0)]
+    exact sq_nonneg _
+  · rw [max_eq_right h]
+    exact pow_le_pow_left₀ h (by linarith) 2
+
+/-- Transfer the paired score pointwise. The allowance e can be taken
+to be 8 times the indicator of a missed excursion. L is the density of
+the Brownian law relative to the shifted law. -/
+theorem bridge_pair {L x m y e : ℝ} (hL : 0 ≤ L)
+    (hd : -8 ≤ x - m) (hu : x - m ≤ 8) (hs : x ≤ y + e) :
+    min (0.84 * (x - m)) (1.20 * (x - m)) ≤
+      L * (y - m) + (L * e + 8 * (max (0.84 - L) 0 + max (L - 1.20) 0)) := by
+  have hs' := mul_le_mul_of_nonneg_left hs hL
+  have hp : 0 ≤ max (0.84 - L) 0 := le_max_right _ _
+  have hn : 0 ≤ max (L - 1.20) 0 := le_max_right _ _
+  rcases le_total 0 (x - m) with h | h
+  · apply (min_le_left _ _).trans
+    have a := mul_le_mul_of_nonneg_right (le_max_left (0.84 - L) 0) h
+    have b := mul_le_mul_of_nonneg_left hu hp
+    linarith
+  · apply (min_le_right _ _).trans
+    have a := mul_le_mul_of_nonneg_right (le_max_left (L - 1.20) 0) (neg_nonneg.mpr h)
+    have b := mul_le_mul_of_nonneg_left hd hn
+    linarith
+
+/-- A separate direct transfer, centered at the equal-bin cost. -/
+theorem bridge_direct {L x y e : ℝ} (hL : 0 ≤ L) (hs : x ≤ y + e) :
+    x - 0.1 * (x - 3)^2 ≤
+      L * y + (L * e + 2.5 * (L - 1)^2 + 3 * (1 - L)) := by
+  linarith [mul_le_mul_of_nonneg_left hs hL, sq_nonneg (x - 3 + 5 * (L - 1))]
+
 open ProbabilityTheory MeasureTheory
+
+/-- The standard normal stop-loss integral in the likelihood estimate.
+Both transformed thresholds in the text exceed 3.15. -/
+theorem bridge_normal_tail {k : ℝ} (hk : 3.15 ≤ k) :
+    (∫ t : ℝ in Set.Ioi 0,
+      t * (Real.exp (-((k+t)^2 / 2)) / Real.sqrt (2*Real.pi))) ≤
+        0.003 / 3.15^2 := by
+  have hexp : 140 ≤ Real.exp 4.96 := by
+    apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num) 11)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hpi : 2.4 ≤ Real.sqrt (2*Real.pi) := by
+    rw [Real.le_sqrt (by norm_num) (by positivity)]
+    linarith [Real.pi_gt_three]
+  have hc : Real.exp (-4.96) / Real.sqrt (2*Real.pi) ≤ 0.003 := by
+    rw [Real.exp_neg, div_le_iff₀ (by positivity), inv_le_iff_one_le_mul₀ (by positivity)]
+    nlinarith [mul_le_mul_of_nonneg_left hpi (Real.exp_pos 4.96).le]
+  have hval : (∫ t : ℝ in Set.Ioi 0, t * Real.exp (-(3.15*t))) = (1/3.15)^2 := by
+    have h := Real.integral_rpow_mul_exp_neg_mul_Ioi
+      (by norm_num : (0:ℝ) < (1:ℕ) + 1) (by norm_num : (0:ℝ) < 3.15)
+    rw [Real.Gamma_nat_eq_factorial] at h
+    norm_num [Real.rpow_ofNat] at h ⊢
+    exact h
+  have hi : IntegrableOn (fun t : ℝ => t * Real.exp (-(3.15*t))) (Set.Ioi 0) :=
+    .of_integral_ne_zero (by rw [hval]; norm_num)
+  apply le_trans _ (le_of_eq (show (∫ t : ℝ in Set.Ioi 0,
+    0.003 * (t * Real.exp (-(3.15*t)))) = 0.003 / 3.15^2 by
+    rw [integral_const_mul, hval]; norm_num))
+  apply integral_mono_of_nonneg _ (hi.const_mul _)
+  · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
+    have ht' : 0 < t := ht
+    change t * _ ≤ 0.003 * (t * _)
+    have he : -((k+t)^2 / 2) ≤ -4.96 + -(3.15*t) := by
+      nlinarith [sq_nonneg t, mul_le_mul_of_nonneg_right hk ht'.le]
+    rw [mul_left_comm (0.003:ℝ)]
+    apply mul_le_mul_of_nonneg_left _ ht'.le
+    have hm := Real.exp_le_exp.mpr he
+    rw [Real.exp_add] at hm
+    exact (div_le_div_of_nonneg_right hm (by positivity)).trans
+      (by rw [mul_div_right_comm]; exact mul_le_mul_of_nonneg_right hc (by positivity))
+  · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
+    have ht' : 0 < t := ht
+    change 0 ≤ t * _
+    positivity
+
+/-- Bound both tails by normal positive parts. The upper tail uses
+the shifted normal coordinate z-σ and a factor L for the change of law. -/
+theorem bridge_likelihood {σ z L k₁ k₂ : ℝ} (hs : 0 < σ)
+    (hL : L = Real.exp (σ*z - σ^2/2))
+    (h₁ : k₁ = (-Real.log 0.84 - σ^2/2)/σ)
+    (h₂ : k₂ = (Real.log 1.20 - σ^2/2)/σ) :
+    max (0.84 - L) 0 ≤ 0.84 * σ * max (-z-k₁) 0 ∧
+    max (L - 1.20) 0 ≤ L * σ * max (z-σ-k₂) 0 := by
+  have hpos : 0 < L := hL.symm ▸ Real.exp_pos _
+  have e₁ : 0.84 * Real.exp (-(σ*(-z-k₁))) = L := by
+    conv_lhs => lhs; rw [← Real.exp_log (by norm_num : (0:ℝ) < 0.84)]
+    rw [← Real.exp_add, hL]
+    congr 1
+    linarith [(eq_div_iff hs.ne').mp h₁]
+  have e₂ : L * Real.exp (-(σ*(z-σ-k₂))) = 1.20 := by
+    rw [hL, ← Real.exp_add]
+    conv_rhs => rw [← Real.exp_log (by norm_num : (0:ℝ) < 1.20)]
+    congr 1
+    linarith [(eq_div_iff hs.ne').mp h₂]
+  have aux (a b t : ℝ) (ha : 0 < a) (he : a * Real.exp (-(σ*t)) = b) :
+      max (a-b) 0 ≤ a*σ*max t 0 := by
+    apply max_le _ (by positivity)
+    have h := mul_le_mul_of_nonneg_left (Real.add_one_le_exp (-(σ*t))) ha.le
+    linarith [mul_le_mul_of_nonneg_left (le_max_left t 0) (mul_pos ha hs).le]
+  exact ⟨aux _ _ _ (by norm_num) e₁, aux _ _ _ hpos e₂⟩
+
+/-- Both thresholds after the changes of normal density. -/
+theorem bridge_thresholds {σ : ℝ} (hs : 0 < σ) (hv : σ^2 = 3080/1024^2) :
+    σ < 0.0542 ∧ 3.15 ≤ (-Real.log 0.84 - σ^2/2)/σ ∧
+      3.15 ≤ (Real.log 1.20 - σ^2/2)/σ := by
+  have hu : σ < 0.0542 := by nlinarith
+  have hn : 0.1728 ≤ -Real.log 0.84 := by
+    rw [← Real.log_inv, Real.le_log_iff_exp_le (by norm_num)]
+    apply le_trans (Real.exp_bound' (by norm_num) (by norm_num) (n := 4) (by decide))
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  have hp : 0.18 ≤ Real.log 1.20 := by
+    rw [Real.le_log_iff_exp_le (by norm_num)]
+    apply le_trans (Real.exp_bound' (by norm_num) (by norm_num) (n := 4) (by decide))
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  refine ⟨hu, (le_div_iff₀ hs).mpr ?_, (le_div_iff₀ hs).mpr ?_⟩ <;> linarith
+
+/-- After reflection on each cell and the union bound. -/
+theorem bridge_excursion :
+    8 * (770*1024) * Real.exp (-(2*1024)) < 0.000001 := by
+  have h : (10:ℝ)^13 ≤ Real.exp (2*1024) := by
+    apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num) 6)
+    norm_num [Finset.sum_range_succ, Nat.factorial]
+  rw [Real.exp_neg, ← div_eq_mul_inv, div_lt_iff₀ (by positivity)]
+  apply lt_of_lt_of_le _ (mul_le_mul_of_nonneg_left h (by norm_num))
+  norm_num
+
+/-- Numerical budgets after the likelihood-tail reductions. The
+excursion allowance here is weakened to one millionth. -/
+theorem bridge_budgets :
+    8 * (1+0.84) * 0.0542 * (0.003 / 3.15^2) + 0.000001 < (0.00030 : ℝ) ∧
+    2.5 * (Real.exp (3080/1024^2) - 1) + 0.000001 < (0.0075 : ℝ) := by
+  constructor
+  · norm_num
+  · have h := Real.exp_bound_div_one_sub_of_interval
+      (show (0:ℝ) ≤ 3080/1024^2 by norm_num) (by norm_num)
+    linarith
+
+/-- Integrate either pointwise comparison. Here g is the target times
+the likelihood ratio and r includes all error terms. -/
+theorem bridge_transfer {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {f g r : Ω → ℝ} {δ : ℝ}
+    (hf : Integrable f μ) (hg : Integrable g μ) (hr : Integrable r μ)
+    (h : ∀ᵐ ω ∂μ, f ω ≤ g ω + r ω) (herr : ∫ ω, r ω ∂μ ≤ δ) :
+    (∫ ω, f ω ∂μ) - δ ≤ ∫ ω, g ω ∂μ := by
+  have ht := integral_mono_ae hf (hg.add hr) h
+  rw [integral_add' hg hr] at ht
+  linarith
 
 /-- A test at any prespecified positive null threshold. No Gaussian or
 asymptotic approximation for the distribution of the sample average. -/
-theorem product_test {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+theorem product_test_at {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
     {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ι → Ω → ℝ}
-    {q : ℝ} (hq : 0 < q) (hind : iIndepFun X μ)
-    (hm : ∀ i, Measurable (X i)) (hb : ∀ i ω, 0 ≤ X i ω ∧ X i ω ≤ 8)
+    {q c B : ℝ} (hc : 0 < c) (hq : 0 < q) (hind : iIndepFun X μ)
+    (hm : ∀ i, Measurable (X i)) (hb : ∀ i ω, 0 ≤ X i ω ∧ X i ω ≤ B)
     (hnull : ∀ i, ∫ ω, X i ω ∂μ ≤ q) :
-    μ.real {ω | 1000 * q ^ Fintype.card ι ≤ ∏ i, X i ω} ≤ 1/1000 := by
+    μ.real {ω | c * q ^ Fintype.card ι ≤ ∏ i, X i ω} ≤ 1/c := by
   let F := fun ω => ∏ i, X i ω
   have hF (ω) : 0 ≤ F ω := Finset.prod_nonneg fun i _ => (hb i ω).1
   have hI : Integrable F μ := by
     have hmeas : Measurable F := Finset.measurable_fun_prod _ (fun i _ => hm i)
-    refine Integrable.of_bound hmeas.aestronglyMeasurable (∏ _i : ι, (8:ℝ))
+    refine Integrable.of_bound hmeas.aestronglyMeasurable (∏ _i : ι, B)
       (ae_of_all μ fun ω => ?_)
     rw [Real.norm_eq_abs, abs_of_nonneg (hF ω)]
     exact Finset.prod_le_prod₀ (fun i _ => (hb i ω).1) (fun i _ => (hb i ω).2)
@@ -56,8 +230,17 @@ theorem product_test {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
       (f := fun i => ∫ ω, X i ω ∂μ) (g := fun _ => q)
       (fun i _ => integral_nonneg fun ω => (hb i ω).1) (fun i _ => hnull i)
   have h := (mul_meas_ge_le_integral_of_nonneg (ae_of_all μ hF) hI
-    (1000 * q ^ Fintype.card ι)).trans hp
-  apply (mul_le_mul_iff_right₀ (show 0 < 1000 * q ^ Fintype.card ι by positivity)).mp
-  exact h.trans (by linarith)
+    (c * q ^ Fintype.card ι)).trans hp
+  apply (mul_le_mul_iff_right₀ (show 0 < c * q ^ Fintype.card ι by positivity)).mp
+  exact h.trans (by field_simp; exact le_rfl)
+
+/-- Original 0.001 test for the fixed mesh. -/
+theorem product_test {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
+    {μ : Measure Ω} [IsProbabilityMeasure μ] {X : ι → Ω → ℝ}
+    {q : ℝ} (hq : 0 < q) (hind : iIndepFun X μ)
+    (hm : ∀ i, Measurable (X i)) (hb : ∀ i ω, 0 ≤ X i ω ∧ X i ω ≤ 8)
+    (hnull : ∀ i, ∫ ω, X i ω ∂μ ≤ q) :
+    μ.real {ω | 1000 * q ^ Fintype.card ι ≤ ∏ i, X i ω} ≤ 1/1000 := by
+  exact product_test_at (by norm_num) hq hind hm hb hnull
 
 end OracleCount.Cart.Ancestry
