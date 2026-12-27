@@ -1,6 +1,7 @@
 module
 
 public import HaarRisk.KnotExample
+public import HaarRisk.KnotCost
 import Mathlib.Tactic
 
 /-! See `oracle/notes/knot-stein.md`, "How much width cost must remain?"
@@ -11,16 +12,6 @@ noncomputable section
 namespace OracleCount.Knot
 
 open MeasureTheory
-
-/-- The cubic lower bound (3), allowing an arbitrary common baseline. -/
-def CubicBound : Prop :=
-  ∀ {ι : Type} [DecidableEq ι] [Fintype ι] (M : Menu ι) {base target L : ℝ}
-    (pick : (ι → ℝ) → Finset ι), (∀ z, M.Wins z (pick z)) →
-    (∀ A : Finset (Finset ι), A.Nonempty → A ⊆ M.sets →
-      target ≤ M.fixed base (A.biUnion id)) →
-    (∀ S ∈ M.sets, (S.card : ℝ) ≤ M.fixed base S) → 0 < L → target ≤ L →
-    (let w := ((∫ z, M.fixed base (pick z) ∂law ι) - target) / L
-     w * min w 1 ^ 2 / 4096 ≤ (∫ z, M.loss base z (pick z) ∂law ι) / L - target / L)
 
 /-- On `n` blocks of length `2d`, the complete grid costs `rL`, while every
 candidate uses `2n - 1` bins and costs `rL + 2` under independent refitting.
@@ -49,7 +40,7 @@ theorem midpoint_block {d : ℝ} (hd : d^3 = 6) :
     (2*d)^3/12 + 1 = 5 ∧ (2*d)^3/16 = 3 := by
   constructor <;> linarith
 
-theorem sandwich (h : CubicBound) : MidpointSharpness := by
+theorem midpoint_sharpness : MidpointSharpness := by
   obtain ⟨C, hC, hupper⟩ := midpointMenu_upper
   refine ⟨2*C, by positivity, ?_⟩
   intro d hd n hn M L r w
@@ -94,7 +85,7 @@ theorem sandwich (h : CubicBound) : MidpointSharpness := by
       have hc : S.card ≤ n := by simpa using Finset.card_le_univ S
       have hc' : (S.card : ℝ) ≤ n := by exact_mod_cast hc
       exact le_trans (by linarith : (S.card : ℝ) ≤ 3*n) (midpointMenu_lower n hn S)
-    have hb := h M pick hp (fun _ _ _ => midpointMenu_lower n hn _) hs hL ht
+    have hb := M.cubic pick hp (fun _ _ _ => midpointMenu_lower n hn _) hs hL ht
     have hr' : 3 * (n : ℝ) / L = r := (div_eq_iff hL.ne').mpr hr.symm
     dsimp only at hb
     rw [hw', min_eq_left hw₁, hr', ← pow_succ' w 2] at hb
