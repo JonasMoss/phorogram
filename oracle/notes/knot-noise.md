@@ -107,6 +107,48 @@ $$
 Now $S_L/L\to p/(10d)$ almost surely and in mean. Take for example
 $c=c_0p/(20d)$. This proves both assertions.
 
+### Unequal widths and spare length
+
+**Paper.** An independent AI agent refereed this consequence. No human
+has read this. The proof also separates the cost
+of unequal widths from the cost of choosing the wrong count. Fix a
+compact interval $K\subset(0,\infty)$. With probability tending to
+one, the following two bounds hold simultaneously for every floor,
+nonnegative price and feasible partition, with constants $c_K,C_K>0$.
+Write $e_L$ for the global penalised score deficit.
+$$
+ \begin{aligned}
+ B/L-(L/m)^2/12 &\ge c_K-C_K e_L/L &&\text{if }L/m\in K,\\
+ 1-m\delta/L &\ge c_K-C_K e_L/L &&\text{if }\delta\in K .
+ \end{aligned}
+$$
+Thus even for a data-selected mean width in a compact interval, the
+Jensen gap itself is bounded away from zero for near maximisers. At
+a fixed floor the count also stays a positive fraction below the
+largest feasible count.
+
+**Proof.** Cover $K$ by finitely many intervals $[0.95d,1.05d]$.
+Run the same successful-block argument at each of these reference
+widths $d$. The replacement gain $0.1/d$ holds for any $d>0$ and the
+success probability $p_d$ is positive. Hence, simultaneously for the
+finite list with probability tending to one,
+$$
+ \frac{p_d L}{20d}\le 10d\,e_L+
+ \sum_{l_I\notin[0.85d,1.15d]} \big(2+l_I/(10d)\big).
+$$
+For $z=L/m\in[0.95d,1.05d]$, each summand is bounded by a constant
+depending on $d$ times $(l_I-z)^2(l_I+2z)/12$, by separation and
+cubic growth. Summing this polynomial over **all** bins gives
+$B-Lz^2/12$. For $\delta\in[0.95d,1.05d]$, every bad feasible bin has
+$l_I>1.15d$ and its summand is bounded by a constant depending on $d$
+times $l_I-\delta$. The total spare length is $L-m\delta$. Taking
+common constants over the finite cover proves both bounds.
+
+The second bound matters when applying the [many-cut noise
+comparison](knot-tilt.md#many-movable-knots-near-the-largest-count).
+That result concerns small positive spare length per bin. Neither
+argument locates its threshold relative to the typical penalised count.
+
 ## Fix the count before seeing any data
 
 At $L=50.56$, lattice step $1.58/128$, we ran both fits on each of
@@ -165,6 +207,10 @@ Standard errors range from 0.0082 to 0.0121.
   bounds add on blocks with forced boundaries. Conditioning on neighbours
   selected by a global fit would change the noise law. The same note
   gives a restricted three-bin menu where expected excess is negative.
+* [Many movable knots](knot-tilt.md#many-movable-knots-near-the-largest-count)
+  gives a positive sign for the full search over locations near the
+  largest count, with positive slack. The [spare length bound](#unequal-widths-and-spare-length)
+  explains the limitation for a free count.
 * [Unrestricted many-knot comparison](knot-tilt.md) reduces a lower
   bound for $\liminf K_L$ to a finite expectation. For $q>0$, subtract
   $q(N-m)$ from the original fitting objective. The drop in its **maximised**

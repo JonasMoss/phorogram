@@ -393,8 +393,11 @@ For the strict comparison with $r_*$ the
 [wide-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
 also covers $2.60\le\delta<2.61$ at the lower level $0.8264$.
 In particular the remaining zero-price interval is $0.92<\delta<2.60$.
-The argument bounds the loss directly and leaves the sign of
-[$E(N-m)$](knot-tilt.md) open. An independent AI agent refereed the
+The argument bounds the loss directly. A separate
+[noise comparison](knot-tilt.md#many-movable-knots-near-the-largest-count)
+handles counts near the largest feasible one, leaving the sign of
+$E(N-m)$ open for a general penalised count.
+An independent AI agent refereed the
 area and cut calculations. No human has read this. The bounds use
 [rational arithmetic](../sim/homogeneous/check-bin-response.py) and the
 [earlier response check](../sim/homogeneous/check-response.py).

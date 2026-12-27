@@ -84,6 +84,11 @@ Brownian motion with slope 1.
   At zero price the strict comparison with $r_*$ remains open for
   $0.92<\delta<2.60$. The [wide-bin proof](../notes/bin-response.md#4-keeping-the-variation-within-a-bin)
   gives $0.8264>r_*$ on the strip from $2.60$ to $2.61$.
+* **Paper.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
+  has a uniform strict gap. A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
+  covers counts close to the largest feasible count. Both proofs were
+  refereed by an independent AI agent. The sign of the effect of reusing
+  the data at a general penalised count remains open.
 * **Simulation.** A [simultaneous statistical test](../notes/global-risk.md)
   gives $K_*\ge0.83>r_*$ at 99 percent confidence. The
   [simulated minimum](../sim/fixed_width/README.md) is above 1.
