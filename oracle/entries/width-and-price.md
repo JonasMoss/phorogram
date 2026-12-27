@@ -89,19 +89,22 @@ Brownian motion with slope 1.
   The [derivative of the limiting fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
   in the width is strictly negative. Its size enters the risk exactly
   and gives [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
+  The [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices)
+  forces bias to exceed one third of risk at a minimum.
   An independent AI agent checked these proofs.
 * **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
   gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
   at every width for $\lambda\ge1.58$, and in parts of the interior.
   At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
-  gives $K_*>0.551$, over $1.28$ times the constant for an oracle that
+  gives $K_*>0.5633$, over $1.31$ times the constant for an oracle that
   places cuts by true loss. At price two the risk exceeds $0.87$.
   This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
   for $I/J^{1/3}\ge0.95$ when the price is at least two, including
   the example $f(x)=1/2+x$.
   At zero price the strict comparison with $r_*$ remains open for
-  $1.09<\delta<2.543$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
-  gives $0.8257>r_*$ through $1.09$ at zero price, and the
+  $1.12<\delta<2.543$. The [signed bridge and score derivative](../notes/homogeneous-gap.md#zero-price-and-the-score-derivative)
+  give risk above $0.826$ through $1.12$ and exclude a minimum
+  at or below $r_*$ through $1.125$ at zero price. The
   [wide-bin proof](../notes/bin-response.md#a-second-square-in-the-odd-projection)
   gives $0.8255>r_*$ from $2.543$ at every price.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)

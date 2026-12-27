@@ -14,7 +14,7 @@ No human has read this.
 
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
-$K_*>0.551$. In particular even hindsight tuning costs over $1.28$
+$K_*>0.5633$. In particular even hindsight tuning costs over $1.31$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
 and [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
@@ -24,7 +24,9 @@ $$
 $$
 The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
-At zero price the remaining interval is $1.09<\delta<2.543$.
+At zero price the [score derivative](#zero-price-and-the-score-derivative)
+leaves $1.12<\delta<2.543$ for a pointwise failure. A minimum at
+or below $r_*$ must have $1.125<\delta<2.543$.
 An independent AI agent checked the bounds. No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
@@ -435,8 +437,8 @@ set of parameters.
 
 For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
 gives $R>0.8255$ from $\delta=2.543$ at every price. At price zero the
-signed bridge gives $R\ge0.8257$ through $\delta=1.09$. In particular
-the remaining zero-price interval is $1.09<\delta<2.543$.
+[signed bridge and score derivative](#zero-price-and-the-score-derivative)
+give $R>0.826$ through $\delta=1.12$.
 The argument bounds the loss directly. A separate
 [noise comparison](knot-tilt.md#many-movable-knots-near-the-largest-count)
 handles counts near the largest feasible one, leaving the sign of
@@ -1590,10 +1592,13 @@ uses rational arithmetic and the bounds from §§8 and 10.
 
 In (8) allow the cut to depend on the **whole** bridge. Write
 $D(v,x)$ for the reward including the expected continuation and
-subtracting $y^2/2$, with $U=v$, $X_0=x$ and all other parameters
+subtracting $\theta y^2$, with $U=v$, $X_0=x$ and all other parameters
 fixed. The checker keeps the common price outside the lower polynomials.
-The continuation uses $V(q)=q^2/2+P(q)$ as in §10. For the
-centred bridge $B$ the value is now
+The continuation uses $V(q)=\theta q^2+P(q)$ for $0<\theta\le1$
+and convex, piecewise linear, 20-Lipschitz $P$. Here $P$ denotes
+the piecewise linear part only. Adding any constant to it leaves
+the comparison unchanged. The four rows above use $\theta=1/2$.
+For the centred bridge $B$ the value is now
 $$
  Z=\max_{0\le v\le1}D(v,vz+B(v)).
 $$
@@ -1627,8 +1632,9 @@ copies are used only for the bound. The fit still uses one path.
 
 **Conditioning on the time.** For each sign choose a tilt $b$ and
 use its extremum $(M,U)$ as in §10. In addition to a cell for
-$c=2M-b$, condition on a binomial draw with four trials and success
-probability $U$, independent given $U$. The extra information
+$c=2M-b$, condition on a binomial draw with $\ell$ trials and success
+probability $U$, independent given $U$. Take $\ell=4$ for the four
+rows above. The extra information
 sharpens the bounds on the conditional moments. Here is a recursion
 for all the required integrals.
 
@@ -1647,8 +1653,8 @@ Indeed the inverse Laplace transforms of $k^{-m}e^{-ck}$ at time one,
 multiplied by $\sqrt{2\pi}$, start with the hitting-time density for
 $m=0$. Integrating from $c$ to infinity raises $m$ by one, giving
 the formulas by integration by parts. The density is normalised by
-$e(b)$. For the cell with binomial draw $i$, take $j=4-i$, multiply
-by $\binom4i$ and raise the exponent of $U$ for time moments. Expand
+$e(b)$. For the cell with binomial draw $i$, take $j=\ell-i$, multiply
+by $\binom{\ell}{i}$ and raise the exponent of $U$ for time moments. Expand
 $a=(c+b)/2$, $r=(c-b)/2$. Integrals of $c^h I_m(c)$ from $x$ to
 infinity equal $x^h I_{m+1}(x)$ plus $h$ times the corresponding
 integral for $(h-1,m+1)$.
@@ -1672,15 +1678,19 @@ $$
  (y+X_0)^2/H\ge
  2k(y+X_0)-k^2H+(y+X_0-kH)^2/2.
 $$
-This gives the same quadratic lower bound in $y$ as §10. To apply it
-to $D_s$ it suffices that the convex minorising expression have
+Average this bound as in §10, now adding the quadratic continuation
+$\theta[(z-x)^2+\operatorname{Var}X_0+p_0]$ and subtracting
+$\theta y^2$. To apply it to $D_s$ it suffices that the convex
+minorising expression have
 derivative of sign $s$ in $X_0$ at the candidate. Substituting
 $X_0=sM+(z-sb)U$ gives an affine function of $U$ after multiplying
 the derivative by $s$. If $m_0$ is the cell's lower endpoint for
 $M$, the two sufficient endpoint tests are
 $$
- 2m_0+s(k+y-z-t-\beta)\ge0,\qquad
- 2m_0+s(y+z-2t-\beta)-2b\ge0 .
+ \begin{aligned}
+ (1+2\theta)m_0+s(k+y-2\theta z-t-\beta)&\ge0,\\
+ (1+2\theta)(m_0-b)+s(y+z-2t-\beta)&\ge0 .
+ \end{aligned}
 $$
 Both tests must hold on the whole segment of states. Otherwise the
 checker uses a deterministic endpoint for this cell.
@@ -1706,13 +1716,83 @@ justify this choice since independent bridges were used in the
 bound. The checker sums these polynomials with the product masses
 by sorting their midpoint values. Finally subtract $P(y)$ and the
 price, and minimise the resulting quadratic exactly on each segment
-including both infinite extensions. Every minimum is positive.
+including both infinite extensions. For a nonpositive leading
+coefficient both endpoints suffice on a bounded segment. The two
+infinite extensions have positive leading coefficient. Every
+minimum is positive.
 
 Use the same score-to-risk test as §10 with the risk in the table
 and saving $\mathcal D_{0.8}$ at the start floor divided by $u^2$,
 bounded below as in §8. Each row covers its indicated range from
 the start floor up to $d$. Smaller floors follow from preceding rows
 and the $0.95$ row in §10.
+
+### Zero price and the score derivative
+
+**Theorem (Computer-assisted).** In the unit-slope experiment with
+empirical bin heights put $R_0(d)=R(d,0)$, $P_0(d)=P(d,0)$ and write
+$v_0(d)$ for the limiting bias per length. Then
+$$
+ \begin{aligned}
+ &R_0(d)>0.826 &&(0<d\le1.12),\\
+ &d R_0'(d)<-0.004 &&(1.12\le d\le1.125,\ R_0(d)\le0.826).
+ \end{aligned}
+$$
+Thus a minimum with risk at most $r_*$ must lie above $1.125$.
+The second line allows a downward crossing. As in (A) of
+[the local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price),
+the limiting risks include fits with expected score deficit $o(L)$
+at each fixed tuning. An independent AI agent checked the argument
+and the numerical implications. No human has read this.
+
+The [signed bridge checker](../sim/homogeneous/check-signed-bridge.py)
+gives $D P_0(D)\ge\alpha$ for the following additional rows.
+The third row gives the [uniform bound in §11](#a-lower-bound-inside-the-unresolved-region).
+All three use normal cells of width $1/6$.
+
+| $D$ | $\alpha$ | Quadratic coefficient $\theta$ | Trials $\ell$ |
+|---:|---:|---:|---:|
+| 1.12 | 2.3664 | 0.87 | 8 |
+| 1.125 | 2.3697 | 0.87 | 8 |
+| 1.645 | 2.7786 | 0.60 | 4 |
+
+**Using a score at smaller floors.** For $0<a\le b$ put
+$$
+ S(a,b)=D(a)+2a U(b)
+$$
+using the [two area costs](#both-costs-at-zero-price) in §8.
+Here $D(a)$ denotes the spacing cost, distinct from the reference
+floor $D$ in the table. Thus $P_0(x)-R_0(x)<1.329-S(a,b)$ on
+$[a,b]$. The [score identity](knot-noise.md#risk-from-the-width-and-price-derivatives)
+turns this bound into a way of using a single certificate at many
+floors. If $P_0-R_0<K$ on $[d,D]$, then
+$$
+ (xP_0(x))'=\tfrac32(P_0(x)-R_0(x)),\qquad
+ R_0(d)>\frac{\alpha-\tfrac32 K(D-d)}d-K .
+$$
+Indeed integrate the derivative backwards and use the bound once
+more at $d$.
+
+Through $1.08$ use §7. From $1.08$ to $1.09$ the preceding signed
+bridge gives $P_0\ge2.331/1.09$ by feasibility, and
+$S(1.08,1.09)>0.0406$. From $1.09$ to $1.12$ use $D=1.12$.
+Take $K=1.329-0.0412$ up to $d=1.11$ and $K=1.329-0.0422$
+thereafter, by §8. After multiplying by $d$ the desired comparison
+is affine on each interval and holds at both endpoints.
+
+**Excluding stationary points.** On $[a,b]=[1.12,1.125]$ we have
+$P_0(d)\ge2.3697/b$ by feasibility. Set $w=1.05$,
+$\beta=2-2/w^3$ and $C=w(1.329-S(a/w^2,b/w^2))$.
+The rescaled area inequality gives $\beta v_0<R_0+C-P_0$. By the
+[curvature inequality](knot-noise.md#curvature-along-rays-of-prices),
+$$
+ d R_0'(d)<3v_0-R_0
+ <\frac3\beta\left[(1-\beta/3)R_0+C-2.3697/b\right].
+$$
+At $R_0\le0.826$ the last expression is below $-0.004$ by the same
+checker. This proves the second line. The curvature inequality
+also gives strict decrease throughout $0<d\le0.91$ since §7 gives
+$R_0(d)\ge0.83>d^2$ there.
 
 ## 11. Dilating the selected partition
 
@@ -1830,7 +1910,7 @@ Expected score deficits $o(L)$ are allowed.
 
 | $p$ | $r$ | $d$ | $a$ | $b$ | $z$ |
 |---:|---:|---:|---:|---:|---:|
-| 0 | 0.551 | 1.6 | 0.73 | 1.25 | 0.90 |
+| 0 | 0.5633 | 1.645 | 0.77 | 1.216 | 0.92 |
 | 0.25 | 0.595 | 1.8 | 0.82 | 1.15 | 1.12 |
 | 0.5 | 0.640 | 2 | 0.87 | 1.09 | 1.39 |
 | 0.8 | 0.695 | 2.2 | 0.92 | 1.04 | 1.70 |
@@ -1841,7 +1921,7 @@ Expected score deficits $o(L)$ are allowed.
 The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
 therefore satisfies
 $$
- K_*>0.551>\tfrac23 r_*,\qquad K_*>1.28\,C,
+ K_*>0.5633>\tfrac23 r_*,\qquad K_*>1.31\,C,
 $$
 where $C<0.4295$ is the [Brownian constant for placing the cuts by
 true loss](parabolic-excursions.md#4-one-extra-split-per-bridge-excursion).
@@ -1854,7 +1934,14 @@ all seven numerical bounds. No human has read this.
 For $\delta\le d$ repeat the preceding price test at $(d,p)$ with
 $\mu_0=(1.96394-r)/3.18$, using the same count bound. The
 [checker](../sim/homogeneous/check-dilation.py) verifies
-$1/d<3\mu_0$ and (8) with positive margin at $\alpha=3d(r-p\mu_0)$.
+$1/d<3\mu_0$ and, for $p>0$, (8) with positive margin at
+$\alpha=3d(r-p\mu_0)$. The row at $p=0$ uses the
+[signed bridge certificate](#zero-price-and-the-score-derivative)
+at $d=1.645$. Its margin at $\alpha=2.7786$ exceeds $0.0028$
+uniformly. Keeping those decisions and raising $\alpha$ to
+$2.7800>3dr$ costs at most $0.0028$ since $H\le2$. As in the price test,
+the score drops by at most $\lambda/d$ per length when this same
+competitor is used at price $\lambda$.
 
 For $\delta\ge d$, use the [triangular response and endpoint ramps](bin-response.md#1-a-triangular-kernel-and-the-unused-length)
 with reference width $d$. Multiply the noise filter $h$ by $a$
