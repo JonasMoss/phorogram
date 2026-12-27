@@ -143,6 +143,6 @@ From the repository root run
 
 ```sh
 python3 oracle/sim/cart/gate/bounds.py
-lake build HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges
+lake build HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
 lake env lean oracle/lean/CartCheck.lean
 ```
