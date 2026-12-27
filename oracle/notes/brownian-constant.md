@@ -12,7 +12,7 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.1147 < C < 0.3527.
+    0.11946 < C < 0.3527.
 
 The lower bound is in section 3 and the upper bound in
 [parabolic-excursions.md](parabolic-excursions.md). Both use rational
@@ -110,9 +110,9 @@ bound. The improvement over deterministic equal spacing is a factor
 
 ## 3. A lower bound by tracking Brownian motion
 
-**Computer-assisted.** For every $T>0$, $A(T)/T>0.1147$ with the same
-strict margin for all $T$. An AI agent checked the argument. No human
-has read it. Only the last arithmetic step uses a [program](../sim/brownian_lower.py).
+**Computer-assisted.** For every $T>0$, $A(T)/T>0.11946$ with the same
+strict margin for all $T$. AI agents derived and checked the argument.
+No human has read it. The last step uses [rational arithmetic](../sim/brownian_lower.py).
 
 Write $P$ for the polygon through the chosen points of $W$, including
 the two endpoints. Its energy $\int P'^2$ is exactly $Q$. A curve of
@@ -169,6 +169,86 @@ $$
 K=z^2+4(z^2+3z+3)e^{-z}.
 $$
 
+**Using all tangent lines.** A tighter estimate replaces $K$ by
+$K-4I(z)$, where $G$ denotes the survival function of a gamma variable
+of shape $9/2$ and rate one, and
+$$
+ I(z)=420\int_0^{1/2}\!\!\int_0^w
+ \frac{u^3(1-u)^3(w-u)}{w^2(1-w)^2}
+ G\left(\frac{z\sqrt{w(1-w)}}{2u(1-u)}\right)\,du\,dw .
+$$
+Here is the derivation. After rescaling each inverted motion by
+$X(t)\mapsto\sqrt x X(t/x)$ the positive-sign event requires
+$X_1(s)+X_2(u)>\sqrt{bx+(s+u)^2}$ at some new times $s,u$.
+For $0<v<1$ put
+$$
+ M(v)=\sum_{i=1}^2\sup_{t\ge0}(X_i(t)-vt),\qquad
+ R(v)=\frac{M(v)}{\sqrt{1-v^2}},\qquad L=\inf_v R(v).
+$$
+Since $\sqrt{bx+(s+u)^2}\ge\sqrt{bx}\sqrt{1-v^2}+v(s+u)$ for
+every $v$, the event implies $L\ge\sqrt{bx}$. Using the two signs
+above $x=z^2/b$ gives
+$b\mathbb E H_b(t)\le z^2+2\mathbb E(L^2-z^2)_+$.
+At $v_0=1/\sqrt2$, $R(v_0)$ is a sum of two unit exponentials, so
+replacing $L$ by $R(v_0)$ gives exactly $K$.
+
+The sublevel sets of $R$ are intervals by convexity of $M$ and
+concavity of $\sqrt{1-v^2}$. The function is locally Lipschitz and
+diverges at either end almost surely, by Brownian unboundedness at
+$v=0$ and positivity of the maximum at $v=1$. Thus for
+$D=(R^2-z^2)_+$,
+$$
+ D(v_0)-\inf D=\int_0^{v_0}(D')_+\,dv+
+ \int_{v_0}^1(-D')_+\,dv .
+$$
+Each integral has expectation $I(z)$.
+
+To check this, write $m=M(v)$ and $\tau=-M'(v)$, the sum of the two
+times of maximum. For fixed $v$ these maxima are unique almost surely
+and attained in a compact time interval locally in $v$, since
+$X_i(t)/t\to0$. The joint density is
+$$
+ \frac{4v^2 m^2}{\sqrt{2\pi\tau^3}}
+ \exp\left(-\frac{(m+v\tau)^2}{2\tau}\right),\qquad m,\tau>0 .
+$$
+Indeed for one motion the maximum has rate $2v$. Given a maximum
+of height $h$, its time has the first-passage law to $h$ with drift
+$+v$. To see this, round the maximum down to a multiple $a$ of
+$\varepsilon$. Given this rounded height, the first hit of $a$ has
+the law conditional on reaching $a$, by the strong Markov property.
+The first-passage density for drift $-v$ divided by $e^{-2va}$ is
+the density for $+v$. As the mesh decreases to zero the hitting times
+converge to the time of maximum, giving the assertion by continuity
+of these laws in the height. The positive-drift hitting times add in
+law by the strong Markov property. Multiplying by the density of the
+sum of two exponentials gives the display.
+
+Now $D'=2m(vm-(1-v^2)\tau)/(1-v^2)^2$ on $m>z\sqrt{1-v^2}$ and
+zero below. Set $w=v^2$, $u=v\tau/(m+v\tau)$. The positive part
+corresponds to $u<w$. In the density times the derivative and $dv$,
+the integral over $m$ has factor
+$m^{7/2}\exp(-vm/(2u(1-u)))$. Its lower cutoff gives the stated
+gamma tail, and the remaining factor is
+$420 u^3(1-u)^3(w-u)/(w^2(1-w)^2)$. This proves the first integral
+formula. Reflecting $(w,u)$ to $(1-w,1-u)$ gives the second.
+
+**Arithmetic.** The [certificate](../sim/brownian_lower.py) uses $z=3/2$.
+It divides both axes into steps of $1/1024$, keeping only whole cells
+inside $0<u<w<1/2$. It uses the left endpoint for $u(1-u)$, the
+right endpoint for $w(1-w)$, and integrates $w-u$ exactly on each cell
+using its value at the center. It rounds
+the argument of $G$ up to multiples of $1/128$, discarding values
+above 12. Gamma recursion and one integration by parts give
+$$
+ G(x)\ge e^{-x}\sqrt{x/\pi}
+ \left(2+\frac{4x}3+\frac{8x^2}{15}+\frac{16x^3}{105}
+ +\frac1{x+1/2}\right).
+$$
+Indeed $\int_x^\infty e^{-s}s^{-1/2}\,ds\ge
+e^{-x}x^{-1/2}/(1+1/(2x))$. For the gamma tail use the degree 55 Taylor
+minorant for the exponential clipped at zero. For $K$ bound $e^z$
+below by its degree 13 Taylor sum. This gives $I(z)>0.3216$ and $K-4I(z)<9.6657$.
+
 **Putting the bounds together.** On a piece of length $h$,
 $\int_0^h [l(h-l)/h]^2\,dl=h^3/30$, so $\int d^2=2B/5$.
 With $b=5/(2\lambda^2)$ every partition satisfies
@@ -176,9 +256,11 @@ $$
 Q+\lambda^2\int_0^T(W-P)^2\le Q+B+\lambda^2\int_0^T H_b(t)\,dt .
 $$
 Take infima and expectations. This yields
-$A(T)/T\ge\lambda/2-(2/5)K\lambda^4$.
-For $z=5/3$ the degree-nine Taylor sum below $e^z$ gives
-$K<10.9205$. With $\lambda=153/500$ the bound exceeds $0.1147$.
+$$
+ A(T)/T\ge\lambda/2-(2/5)(K-4I(z))\lambda^4.
+$$
+Taking $\lambda=159/500$ gives the claimed bound. Already the single
+tangent with $z=5/3$ and $\lambda=153/500$ gives $C>0.1147$.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

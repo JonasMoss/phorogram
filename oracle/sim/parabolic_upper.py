@@ -165,3 +165,6 @@ if __name__ == '__main__':
     print("Block upper, gain lower, C upper (rounded):", float(block), float(gain), float(block-gain))
     assert block < F("0.3567928") and gain > F("0.0041776")
     assert block - gain < F('0.3527')
+    # Lower bounds on the sample-size factor and the penalised risk ratio.
+    assert 16*F("3.58")**2*F("0.3527")**3 < 9
+    assert F("1.56")*F("0.3527") < F("0.551")

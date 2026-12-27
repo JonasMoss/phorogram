@@ -13,7 +13,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and compatible with the simulation if a second term is allowed |
-| C | $0.00960<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
+| C | $0.01020<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
 | C | $c<2\gamma$ | proved, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | proved, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | proved, section 5 |
@@ -131,7 +131,7 @@ $c(r,2r)$ is far below $2\gamma\beta(r)$ ($0.1654$ against $0.2246$ at $r=2^{14}
 
 ## 4. Proved bounds
 
-**Theorem 4.** $0.00960<c<2\gamma<1.1652$.
+**Theorem 4.** $0.01020<c<2\gamma<1.1652$.
 
 The [tracking bound](brownian-constant.md#3-a-lower-bound-by-tracking-brownian-motion) and a variation inequality give the lower endpoint. A second AI agent checked the replacement argument in outline. No human has read it.
 
@@ -194,7 +194,7 @@ This uses the Lean identity for $c$ and does not require uniqueness of
 the ground state. The same lower bound on variation holds for the plain
 chains in the lower limit.
 
-The [certificate](../sim/constc/bound.py) uses $C>0.1147$ and
+The [certificate](../sim/constc/bound.py) uses $C>0.11946$ and
 $0.5825<\gamma<0.5826$. For the latter it multiplies $\gamma$ by
 $(\sqrt2-1)\sqrt{2\pi}$ to obtain the alternating sum of $1/\sqrt{j+1}$
 starting at $j=0$. Its Euler transform has terms

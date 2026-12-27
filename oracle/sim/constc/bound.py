@@ -28,9 +28,9 @@ gamma_lo = lo / ((up(F(2))-1)*up(2*pi_hi))
 gamma_hi = hi / ((down(F(2))-1)*down(2*pi_lo))
 assert gamma_lo > F('0.5825') and gamma_hi < F('0.5826')
 
-C_lo = F('0.1147')
+C_lo = F('0.11946')
 beta_lo = 2*C_lo*down(C_lo)/(3*pi_hi)
 c_lo = 2*gamma_lo*beta_lo
-assert c_lo > F('0.00960')
+assert c_lo > F('0.01020')
 print("Rounded for display: gamma lower, upper", float(gamma_lo), float(gamma_hi))
 print("beta lower, c lower", float(beta_lo), float(c_lo))

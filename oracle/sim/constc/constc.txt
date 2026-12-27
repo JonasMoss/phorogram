@@ -95,7 +95,7 @@ phi(2^18) 0.22040 0.00100, minus .153 r^-1/2: 0.22010
 
 == bound.py
 Rounded for display: gamma lower, upper 0.5825971566838781 0.5825972150182429
-beta lower, c lower 0.00824335483072754 0.00960511017183635
+beta lower, c lower 0.0087617858249509 0.010209183018179002
 
 == check_small.py
 paths 40 largest difference 9.044953896975017e-09
