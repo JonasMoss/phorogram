@@ -50,6 +50,8 @@ Every theorem below that is marked Lean, and asks that $f$ is not uniform, appli
 *There is a universal constant $C>0$ such that for every density $f\in H^1[0,1]$*
 $$n^{2/3}L_*\;\to\;C\int_0^1(f|f'|)^{2/3}\qquad\text{in mean and almost surely.}$$
 
+**Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline attains the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). Thus the numerical value of $C$ also applies to that data-driven rule.
+
 **On the line and with jumps** (Lean). The limit in mean holds for every density in $H^1(\mathbb R)$
 ([`line_sharp_risk`](../lean/LineRisk/Risk.lean)) and in $H^1[0,\infty)$ ([`half_sharp_risk`](../lean/HalfRisk/Risk.lean)). It also holds for every
 density of bounded variation on $\mathbb R$, where $f'$ is the derivative almost everywhere
@@ -62,7 +64,7 @@ condition on the tails, and the integral is finite in all these cases.
 |:--|:--|
 | $0.11297<C<0.32509$ | Paper, unrefereed ([smoothing bounds, section 3a](../notes/brownian-constant.md)) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
-| $C=0.2197\pm0.0005$, where the error is partly a judgment | Simulation ([section 7](../notes/brownian-constant.md)) |
+| $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $0.22006$ with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
 | $0.2075\le C\le0.2262$ with 95 percent confidence, no extrapolation | Simulation ([section 6](../notes/brownian-constant.md)) |
 | The bias is $\frac13$ of $C$ and the noise $\frac23$ | Paper, by scaling (same note, section 7) |
 
@@ -136,7 +138,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
 * *Unknown $f$.* The density of the edges can be estimated from the same sample at no cost to this order
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
-  local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). $c=0.152\pm0.005$ (Simulation), and
+  local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
   $0.00938<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 unrefereed).
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
@@ -200,7 +202,7 @@ is needed: $C$ is defined as an infimum over finite Gaussian chains. That this i
 
 ## Open
 
-* A proof that $C$ lies in a short interval. Between $0.03$ and $0.43$ there is only simulation. The same for $c$, $c_P$ and $\kappa$.
+* Short proved intervals for $C$, $c$, $c_P$ and $\kappa$. The analytic bounds above still leave room for substantial error.
 * A rate in Theorem 1.
 * The constant when $n$ and the number of edges grow together, $n^{1/3}\ll G$. Only the order is known.
 * Is equal spacing the best menu in the local model at every $r$, and not only as $r\to\infty$?

@@ -281,6 +281,9 @@ oracle-loss	base	oracle/notes/bin-budget.md	6088	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
 oracle-loss	proof	oracle/notes/brownian-constant.md	2678	0
 oracle-loss	proof	oracle/notes/constant-c.md	4180	0
+oracle-loss	keep	oracle/sim/constc/ranges.cpp	892	0
+oracle-loss	keep	oracle/sim/constc/ranges.csv.gz	0	0
+oracle-loss	keep	oracle/sim/constc/ranges.py	494	0
 oracle-loss	proof	oracle/notes/limit-constants.md	11446	0
 oracle-loss	proof	oracle/notes/many-knots-rate.md	6880	0
 oracle-loss	proof	oracle/notes/mesh-excess.md	5723	1

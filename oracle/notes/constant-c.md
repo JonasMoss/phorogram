@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** Proposition 9 is a paper proof by an AI agent, unrefereed, and no human has read this addition. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** Propositions 9 and 10 are paper proofs by an AI agent, unrefereed, and no human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -9,6 +9,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | | Statement | Basis |
 |---|---|---|
 | A | $c=0.152\pm0.005$, $\beta=0.1305\pm0.004$ | simulation. The sampling error of $\beta$ is $0.0005$, the rest is my range for the limit $r\to\infty$ and then $\rho\to0$ |
+| A | optimizing over cell ranges gives $c\approx0.153$, $C\approx0.220$ | Simulation, section 3, route 3. Proposition 10 justifies the limit (Paper, unrefereed), with no rate |
 | A | a second route, through differences of $\varphi$: $c=0.151\pm0.015$ | simulation, same paths, no kinks used |
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
@@ -128,6 +129,50 @@ $c+ar^{-e}$ fitted to $c(r,2r)$ for $2^8\le r\le2^{20}$, 11 degrees of freedom:
 From $r=2^6$ on, $\chi^2$ is $15.6,12.0,12.7,20.2,45.3$ on 13 degrees of freedom. The best $e$ is near $0.27$ with $c=0.150$. The data do not fix the exponent: from $e=0.2$ to $0.5$ the values run from $0.138$ to $0.165$, all with acceptable $\chi^2$. I read this as $0.151\pm0.015$. The solver loses a little more on finer meshes, which can lower $c(r,2r)$ by about $0.002$. The routes agree. This is a test of $c=2\gamma\beta$, but not a sharp one: route 2 has an error of 10 percent. Both routes use the same paths and the same solver, so an error in the solver would affect both.
 
 $c(r,2r)$ is far below $2\gamma\beta(r)$ ($0.1654$ against $0.2246$ at $r=2^{14}$). So the extra kinks of the short bins do not cost $2\gamma|\kappa|r^{-1/2}$. In a stretch with many zeros of $W-c_0$ the chain can choose among many mesh points.
+
+### Route 3. Optimize over the entire range of each cell
+
+**Paper, unrefereed.** The argument below uses the same ground state results as section 2. No human has read this addition.
+
+Divide $[0,T]$ into cells of width $h$, $T/h$ an integer. Keep the true endpoints. At each midpoint allow one optional knot at any height between the minimum and maximum of $W$ in that cell. Denote the minimum total cost by $V_h$, and the sum of absolute slope changes of a minimizing polygon by $J_h$. The [range estimate](brownian-constant.md) in section 4 already controls the cost. Extra knots on a straight segment contribute **zero** to $J_h$, even if the segment crosses many cells.
+
+**Proposition 10.** As $T\to\infty$ and $h\downarrow0$ jointly, $\mathbb E V_h/T\to C$ and $\mathbb E J_h/T\to\beta$ for any measurable choice of minimizer.
+
+**Computing both quantities.** For fixed chosen cells an interior height is free to move both ways, so the two incident slopes agree by differentiation. All bends are at range endpoints. Between successive bends draw the straight line and add every intervening midpoint where the line meets the range. Each addition strictly decreases the cubic term and leaves the noise unchanged. Thus a shortest path on just two states per cell suffices. The edge cost is the squared height difference divided by duration plus the cubic charges of **all** gaps between hits, including the end gaps. Each such path is feasible and some path is optimal by the preceding argument. Choose ties in a fixed order for measurability.
+
+The [solver](../sim/constc/ranges.cpp) drops a proposed continuation if the jump at its start has the wrong sign (at the upper endpoint it must be nonnegative), or violates the merge inequality for its two incident gaps. Also a missed range at time $t$ in a gap $(a,b)$ must be at distance at least $(t-a)(b-t)/2$ from the chord by the [one-split test](parabolic-excursions.md). This bounds the next hit time as the program scans the line. These tests preserve the minimum by induction over destinations. In an optimal prefix ending at a fixed height, replace the part up to its last bend by the stored minimum to that same bend. The cost stays optimal, so the replacement must pass all the tests, even in a tie.
+
+**Proof of convergence.** Section 4 of the Brownian note gives $|\sqrt{V_h/T}-\sqrt{\inf F/T}|\le h$. Take $L^2$ norms to obtain the first assertion. For the second, view the polygon and the selected midpoints from a uniform time in $[0,T]$, centering heights by the path there. Extend the path to the line. The two-sided Brownian path seen from this time is independent of the uniform cell phase.
+
+Here are the changes to [Lemma 9](limit-constants.md) needed because heights may come from other times. The mean local energy is bounded by averaging $V_h$, and the probability of lying in a gap of length at least $R$ is at most $12\mathbb EV_h/(TR^2)$. Thus the tightness argument there applies, since at a knot the difference from $W$ is bounded by the local modulus of continuity at $h$. In any subsequential limit the polygon equals $W$ on the limiting closed set and is affine on the gaps. The set is null by the Brownian non-agreement property (Q5) in that note. Between any two limit knots the energy and sum of cubes are lower semicontinuous as there. For the reverse comparison, keep the approximating knots and their heights at the two ends. Any fixed finite competitor between the limit knots can be approximated by the midpoints containing its interior times, using the path heights at those times. Distinct times eventually have distinct cells and each edge cost converges. Hence exact optimality gives (5.1) of that note. Uniqueness identifies the limit.
+
+As in section 2, couple all levels to the same centered path and pass to an almost surely convergent subsequence. The merge inequality is unchanged, so the uniform integrability, large gap and accumulation point arguments of Theorem 1 apply. Only a cluster near an isolated knot needs checking. Suppose the limiting kink at $p$ is positive. Let the first and last cluster midpoints use heights $W(p)-y_1,W(p)-y_2$ attained within their cells, and put $d$ equal to the largest distance of these two attainment times from $p$. Both $y_i$ are nonnegative and $\max y_i\ge d^{0.6}$ by Lemma 11 of that note. Both midpoints are within $d+h$ of $p$.
+
+Replace the cluster by the single midpoint of the cell containing $p$, using height $W(p)$. Let $s_l$ and $s_r$ be the incoming and outgoing slopes at the replacement. The gain is at least
+$$
+ 2s_r y_2-2s_l y_1+\frac{(y_1-y_2)^2}{2(d+h)}-O(d+h)
+ \ \ge\ 2(s_r-s_l)\max(y_1,y_2)-O(d+h).
+$$
+Indeed the outer durations stay bounded away from zero and change by $O(d+h)$, the internal energy is bounded below by Cauchy–Schwarz, and the last inequality completes the square, as in Lemma 14. The slopes are bounded and $s_r-s_l\to\kappa_p>0$. Optimality forces $d^{0.6}=O(d+h)$, hence $d=O(h^{5/3})$. The same holds at a negative kink by reflection. With probability tending to one there is no cell boundary that close to $p$. To see this, first truncate the random constant and the number of isolated ends of the finitely many large gaps, then use uniform phase conditional on the centered path. Thus the two midpoints coincide with probability tending to one.
+
+This proves convergence of the local kink sum as in section 2. Averaging the sum on a window $[0,1)$ after shifting loses at most the kinks in the first unit at the left end. Their sum is at most $1+\max L$ by the merge inequality, with $\mathbb E\max L=O(T^{1/3})$ by the cost bound. Division by $T$ proves the second assertion. $\square$
+
+**Simulation.** The full [data](../sim/constc/ranges.csv.gz), [calculation](../sim/constc/ranges.py) and [commands](../sim/constc/README.md) use 38,144 independent pseudo-random paths. The conditional bridge extrema sampler is the one in [section 5 of the Brownian note](brownian-constant.md). It uses floating point and bisection. There is no grid of allowed heights. On 128 small instances with seven optional sites, exhaustive enumeration over four choices per site (skip, lower, upper, interior) agreed with both the pruned and unpruned programs to $1.8\cdot10^{-15}$ in cost. On the first four ten-unit prefixes of each run and resolution the two programs agreed within $10^{-9}$.
+
+Here $r=1/h$ counts **ranges** per unit. The loss column uses the range problem. The point-grid cost $\varphi(r)$ uses just one point per cell. The $\beta$ column measures the full variation without a minimum length cutoff. Parentheses give one Monte Carlo standard error in the last digits.
+
+| $r$ | Loss per unit | $\beta$ from ranges | $2\gamma$ times this estimate |
+|---:|---:|---:|---:|
+| 16 | 0.218008(68) | 0.13034(17) | 0.15187(20) |
+| 32 | 0.219106(72) | 0.13187(27) | 0.15365(31) |
+| 64 | 0.219561(76) | 0.13203(41) | 0.15384(48) |
+| 128 | 0.219810(81) | 0.13164(62) | 0.15339(73) |
+
+* **Base.** Use 16,384 paths of length 32 and as many of length 48, weighting by the length used. For loss subtract the pinned cost at time 10 from the one at $T$ and divide by $T-10$. Subtract the same statistic on the ordinary grid of 16 points per unit, then add back the archived multilevel estimate $\varphi(16)=0.2769467(374)$ from [section 7](brownian-constant.md). This reduces the standard error from $0.000547$ to $0.000068$, including uncertainty in the archive. The two mean differences were $-0.058896(95)$ and $-0.058963(72)$. For variation use the interval $[5,T-5)$, with no grid adjustment.
+* **Changes.** Add independent estimates of successive differences on 4096, 1024 and 256 paths of length 32. Each pair uses the same Brownian path, taking unions of consecutive ranges for the coarser problem. Thus rows are strongly correlated. The last change in variation is $-0.00039(47)$. Trimming ten units at both ends instead of five gives $0.13185(85)$ at the finest level. The loss estimate without using the archive is $0.21995(55)$.
+* **Extrapolation.** If the remaining error is proportional to $h^p$, add the last change divided by $2^p-1$. The four changes in loss from $r=8$ onward are $0.002200(22)$, $0.001098(23)$, $0.000455(25)$ and $0.000249(26)$. Halving the error at each step ($p=1$) gives $C=0.22006(9)$ and $c=0.15294(119)$. The sampling errors account for reusing the last change. For $p=0.75$ to $1.5$ the estimates run from $0.22018$ to $0.21995$ and $0.15273$ to $0.15314$. A slower $p=0.5$ gives $0.22041$ and $0.15230$.
+
+I would use **$C\approx0.220$ and $c\approx0.153$**. The cost changes support a nearly linear correction over this range. The last two changes of variation are too noisy to fit its rate. Neither the finite horizon bias nor the remaining discretization error is included in the standard errors. The earlier $0.152\pm0.005$ remains a reasonable working range for $c$. The two methods use different optimizers and paths. For $C$ they share the estimate of $\varphi(16)$.
 
 ## 4. Proved bounds
 
