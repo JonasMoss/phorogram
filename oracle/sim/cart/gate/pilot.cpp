@@ -330,10 +330,32 @@ struct Ceiling {
 struct Memory {
     int mesh;
     const Vec& w;
+    // Export only descendants clear of both input walls in state 9 at
+    // length 33. The left wall has reach zero and the right starts at 19.
+    void export_state(int a, int b, int depth, int draw, Ceiling left,
+                      Ceiling right, Ceiling extra) const {
+        if (b>19*mesh) return;
+        auto residual = [&](int j) {
+            return w[j]-w[a]-double(j-a)/(b-a)*(w[b]-w[a]);
+        };
+        std::cout << 'd' << depth << "_p" << draw << "_i" << a << '_' << b
+                  << ',' << double(b-a)/mesh;
+        for (const auto& wall : {left,right,extra}) {
+            if (wall.initial || wall.a==wall.b) {
+                std::cout << ",,,,,";
+                continue;
+            }
+            std::cout << ',' << double(wall.a-a)/mesh << ',' << double(wall.b-a)/mesh
+                      << ',' << wall.height << ',' << residual(wall.a)
+                      << ',' << residual(wall.b);
+        }
+        std::cout << '\n';
+    }
+
     // Two-test score with early stopping, two endpoint walls, and one extra wall.
     using Triple=std::array<double,3>;
     Triple visit(int a, int b, int depth, Ceiling left, Ceiling right,
-                 Ceiling extra={}, Ceiling departing={}) const {
+                 Ceiling extra={}, Ceiling departing={}, int draw=0) const {
         const int n=b-a;
         const double len=double(n)/mesh, stop=bias(len);
         if (len<=.67) return {stop,stop,stop};
@@ -351,6 +373,9 @@ struct Memory {
             if (needOld && needExtra) break;
         }
         const Ceiling pass=needOld ? departing : (needExtra ? extra : Ceiling{});
+        // Do not export the discarded child or any descendants of it.
+        if (needOld && needExtra) draw=0;
+        if (draw && depth<=2) export_state(a,b,depth,draw,left,right,pass);
         double m=-inf, v=-inf, noise=0;
         int at=0;
         for (int j=(n+3)/4; j<=n-(n+3)/4; ++j) {
@@ -369,8 +394,8 @@ struct Memory {
         }
         const double q=v<m ? std::min(gain,noise) : (v>std::max(m,small) ? gain : 0.);
         const Ceiling current{a,b,m};
-        const auto l=visit(a,at,depth-1,left,current,pass,right);
-        const auto r=visit(at,b,depth-1,current,right,pass,left);
+        const auto l=visit(a,at,depth-1,left,current,pass,right,draw);
+        const auto r=visit(at,b,depth-1,current,right,pass,left,draw);
         return {q+l[0]+r[0], (needOld||needExtra) ? 0 : q+l[1]+r[1],
                 (needOld&&needExtra) ? 0 : q+l[2]+r[2]};
     }
@@ -440,6 +465,19 @@ int main(int argc, char** argv) {
     Bridge bridge(scenario(s,id),rate,space,seed);
     Vec path(mesh*s+1);
     Tree tree{mesh,path};
+    if (argc==8 && std::string(argv[7])=="--states") {
+        if (s!=33 || id!=9) return 1;
+        const State state=scenario(s,id);
+        const int end=s*mesh;
+        const Memory test{mesh,path};
+        std::cout << "name,length,a1,b1,m1,wa1,wb1,a2,b2,m2,wa2,wb2,a3,b3,m3,wa3,wb3\n"
+                  << std::setprecision(std::numeric_limits<double>::max_digits10);
+        for (int i=0; i<reps; ++i) {
+            bridge.draw(mesh,path);
+            test.visit(0,end,8,{0,0,0,&state.left},{end,0,0,&state.right},{},{},i+1);
+        }
+        return 0;
+    }
     if (argc==8 && std::string(argv[7])=="--walls") {
         std::cout << s << ',' << id << ',' << rate << ',' << space << ',' << mesh << ','
                   << reps << ',' << seed << std::fixed << std::setprecision(7);
