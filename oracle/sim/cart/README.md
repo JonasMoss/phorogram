@@ -504,3 +504,24 @@ independent ideal draws. See the [proof draft](../../notes/cart-ancestry.md).
 g++ -O3 -std=c++17 -Wall -Wextra -pedantic bridge.cpp -o /tmp/cart-bridge
 seq 24101 25060 | xargs -n1 -P4 /tmp/cart-bridge 1024 | sort -nt, -k1,1
 ```
+
+**Numerical replication protocol.** During the original run, the first
+three failures traced to a positive duration rounding to zero in a
+subtraction. Retain the entire original test, including its zeros.
+For a second fixed sample, use the same test formulas, thresholds and
+sample size with seeds **24501 through 25460**. This range was chosen
+before reaching seed 24501. It excludes all paths inspected during
+diagnosis. The two tests use overlapping data and are reported separately.
+
+In this replication use the equivalent positive formula for the remaining
+duration if subtraction gives a nonpositive result. The command is
+
+```sh
+seq 24501 25460 | xargs -n1 -P4 /tmp/cart-bridge stable 1024 | sort -nt, -k1,1
+```
+
+The original mode is unchanged. The stable branch can first differ from
+the original only on a path where the original flags failure. Thus reuse
+nonfailed rows in the overlap and replay all failures there in stable mode.
+Keep every score, including any zero. The thresholds still apply to
+ideal independent sampling. Neither mode has a roundoff certificate.

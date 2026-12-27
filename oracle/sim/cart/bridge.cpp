@@ -31,6 +31,8 @@ struct Bound {
     double lo = 0, hi = 0;
     int miss = 0, edge = 0, cut = 0, neg = 0;
     bool fail = false;
+    bool stable;
+    int repaired = 0;
     double U() { return (double(rng() >> 12) + 0.5) * 0x1p-52; }
     double ig(double a, double b, double h) {
         double z = norm(rng), v = z * z * h / (2 * a * b);
@@ -58,7 +60,15 @@ struct Bound {
             y += slope * t;
             q[k++] = {x, y, true};
             b = (ratio - c) * d;
-            d -= t;
+            // The formula for T can round up to d. In the replay,
+            // recover the remaining duration without subtraction.
+            if (stable && t >= d) {
+                double w = d * (ratio - c) * (ratio - c);
+                d = d * w / (z * z + w);
+                ++repaired;
+            } else {
+                d -= t;
+            }
         }
     }
     void cell(int i) {
@@ -78,7 +88,12 @@ struct Bound {
         while (left--)
             add(buf[left], i);
         add({x, w, true}, i);
-        int right = leg(buf, 1, x, w, h - t, r);
+        double remaining = h - t;
+        if (stable && remaining <= 0) {
+            remaining = h / (1 + u);
+            ++repaired;
+        }
+        int right = leg(buf, 1, x, w, remaining, r);
         buf[right - 1].x = (i + 1) * h;
         for (int j = 0; j < right; j++)
             add(buf[j], i);
@@ -88,8 +103,9 @@ struct Bound {
         z.w += A * d * (h - d);
         p.push_back(z);
     }
-    Bound(int cells, int seed)
-        : m(cells), n(770 * m), rng(seed), h(1. / m), grid(n + 1), off(n + 1) {
+    Bound(int cells, int seed, bool replay)
+        : m(cells), n(770 * m), rng(seed), h(1. / m), grid(n + 1), off(n + 1),
+          stable(replay) {
         for (int i = 0; i < n; i++) {
             grid[i + 1] = grid[i] + sqrt(h) * norm(rng);
             hi = max(hi, grid[i + 1]);
@@ -443,15 +459,16 @@ struct Bound {
     }
 };
 int main(int argc, char **argv) {
-    if (argc != 3) return 1;
-    int m = stoi(argv[1]), seed = stoi(argv[2]);
+    bool replay = argc == 4 && string(argv[1]) == "stable";
+    if (!replay && argc != 3) return 1;
+    int m = stoi(argv[1 + replay]), seed = stoi(argv[2 + replay]);
     if (m != 1024) return 1;
-    Bound b(m, seed);
+    Bound b(m, seed, replay);
     double val = b.score();
     assert(0 <= val && val <= 8);
     cerr << seed << " " << val << " p=" << b.p.size() << " pts=" << b.pts.size()
          << " sample=" << b.samples.size() << " fine=" << b.fine.size() << " memo=" << b.memo.size()
          << " cuts=" << b.cut << " neg=" << b.neg << " miss=" << b.miss << " edge=" << b.edge
-         << " fail=" << b.fail << endl;
+         << " fail=" << b.fail << " repairs=" << b.repaired << endl;
     cout << seed << "," << setprecision(17) << val << "," << b.mesh() << endl;
 }
