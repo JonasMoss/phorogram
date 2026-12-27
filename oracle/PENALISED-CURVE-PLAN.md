@@ -97,11 +97,14 @@ over all slopes, integration of the frozen coefficients and removal
 of exceptional samples. The [cut insertion theorem](notes/response-profile.md#inserting-prescribed-cuts)
 is **Lean** for the original criterion with bounded additive marks.
 
-[SlopeSumCriterion.optimal](lean/Penalised/FastSlopeSumCriterion.lean)
-is **Lean, conditional**. For the full $11/3$ claim, bound the
-[change in excess pressure](notes/response-profile.md#from-regular-tiles-to-the-proposed-price)
-from short extremes, irregular long bins, crossings, flats and junctions.
-Account for clipping if using bounded marks to insert cuts.
+The [local comparison for both signs](notes/response-profile.md#local-comparison-with-all-bin-widths)
+is **Lean** with a remainder on the original fit for negative tilt.
+[SlopeSumReduction.optimal](lean/Penalised/FastSlopeSumReduction.lean)
+is **Lean, conditional**. For the full $11/3$ claim prove the two
+[remaining estimates](notes/response-profile.md#from-regular-tiles-to-the-proposed-price).
+Bound the change in expected tile gain from short extremes and irregular
+long bins. Control the expected missed charge from crossings, flats,
+junctions, uncovered intervals and clipping at the original fit.
 The positive tilt is needed throughout the first-order optimal region.
 The negative tilt is needed along sequences tending to the proposed
 offset. No human has read these proofs.

@@ -154,9 +154,13 @@ near-maximisers. Put $B=L+\frac53\log L$.
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
 * **Optimality for total loss** (Lean, conditional).
-  [SlopeSumCriterion.optimal](../lean/Penalised/FastSlopeSumCriterion.lean)
-  needs a bound on the [change in excess pressure](../notes/response-profile.md#from-regular-tiles-to-the-proposed-price)
-  for both signs of the tilt.
+  [SlopeSumReduction.optimal](../lean/Penalised/FastSlopeSumReduction.lean)
+  needs [two estimates](../notes/response-profile.md#from-regular-tiles-to-the-proposed-price)
+  on the change in expected tile gain and the missed loss of the actual fit.
+* **Local comparison with all bin widths** (Lean).
+  [SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
+  bounds the [signed long loss](../notes/response-profile.md#local-comparison-with-all-bin-widths)
+  with an explicit remainder only for negative tilt.
 * **Regular tiles over all slopes** (Lean).
   [SlopeSumPressure.signed](../lean/Penalised/FastSlopeSumPressure.lean)
   gives the [one-sided expected pressure estimate](../notes/response-profile.md#expected-pressure-on-regular-tiles)

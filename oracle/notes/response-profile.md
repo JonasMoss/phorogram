@@ -262,7 +262,9 @@ The pressure is that of the [compact Wiener pool](response-dilation.md#the-compa
 supplies the shape hypothesis from the two endpoint trials and the
 [Gaussian score bound](response-tubes.md#finite-gaussian-score-bound).
 The comparison can equivalently be proved by constructing comparison
-partitions as described below.
+partitions as described below. A [second criterion](#from-regular-tiles-to-the-proposed-price)
+tests the original fit directly. Its open inputs are the change in
+expected gain on one tile and a tail estimate at the original fit.
 
 ### Empirical comparison
 
@@ -481,9 +483,11 @@ normalised lengths are at most $2T$.
 
 **Lean.** Under the [empirical slope block assumptions](#empirical-slope-blocks)
 put $t=hL^4$. A tiling $G$ is a finite set of starts with disjoint
-half-open tiles $[x,x+t)$ strictly inside slope pieces. Its total
-length is at most one and the uncovered slope length is at most
-$2t$ times the number of slope pieces. At start $x$ freeze $r,k$
+half-open tiles $[x,x+t)$ strictly inside slope pieces. Every endpoint
+lies more than $t$ from the ends of its slope piece. Distinct tile
+endpoints are at least $t$ apart. The total tile length is at most one
+and the uncovered slope length is at most $4t$ times the number of
+slope pieces. At start $x$ freeze $r,k$
 there, set $d_v=(p/(L+vk))^{1/3}$ and let $\mathcal R_v(x)$ contain
 all patches on the tile with widths in $[hrd_v/2,2hrd_v]$.
 Define
@@ -505,7 +509,7 @@ there exists a **deterministic** tiling $G$ such that
 $$
  L[U_G(v)-U_G(0)+M_p(v)]\le
  \frac{4+2|C_{\rm cut}|+8(K+2)}{L}
- + L\,\#S\,t(1+16L^4)+12/n = o(1).
+ + L\,\#S\,t(1+32L^4)+12/n = o(1).
 $$
 Here $\#S$ counts the slopes. The error vanishes even when $L$ grows
 slowly. [SlopeSumPressure.allowance](../lean/Penalised/FastSlopeSumPressure.lean)
@@ -513,12 +517,13 @@ checks this using the sample regime. The tiling may depend on $p,v$.
 The theorem is one-sided.
 
 * Let $g$ be the integrand of $M_p(v)$. On each slope $[a,b]$ use
-  $m=\lfloor(b-a-t)/t\rfloor$ tiles. Integrating the sum of $g$ at
-  starts $x+jt$, $0\le j<m$, over $a<x<a+t$ gives
-  $\int_a^{a+mt}g$. [SlopeSumAverage.phase](../lean/Penalised/FastSlopeSumAverage.lean)
+  $m=\lfloor(b-a-3t)/t\rfloor$ tiles. Integrating the sum of $g$ at
+  starts $x+jt$, $0\le j<m$, over $a+t<x<a+2t$ gives
+  $\int_{a+t}^{a+t+mt}g$. [SlopeSumAverage.phase](../lean/Penalised/FastSlopeSumAverage.lean)
   chooses an interior start for which $t$ times the sum is at least
-  this integral minus $t$. The remaining interval has length at most
-  $2t$ and $g\le8L^4$. [SlopeSumTiling.quadrature](../lean/Penalised/FastSlopeSumTiling.lean)
+  this integral minus $t$. The [buffered grid](../lean/Penalised/FastSlopeSumGrid.lean)
+  leaves two strips in the integral with combined length at most
+  $4t$ and $g\le8L^4$. [SlopeSumTiling.quadrature](../lean/Penalised/FastSlopeSumTiling.lean)
   adds these inequalities with the sign needed for the pressure bound.
 * Use the common-span repair with $T=L^4/r$, $\epsilon=L^{-4}$,
   $\delta=L^{-5}$ and approximation exponent four.
@@ -565,30 +570,100 @@ The residual noise over the edited strips uses
 have disjoint interiors. The proof pays for exceptional samples with
 the polynomial envelope.
 
+### Local comparison with all bin widths
+
+**Lean.** Keep the preceding model, tilings and notation. Use the auxiliary score
+$$
+ C_v(B)=hS_p(B)+h\sum_{I\in B}
+       \operatorname{clip}_{[-L,L]}\bigl(-vJ(I)/h\bigr).
+$$
+For $x\in G$ let $\mathcal F(x)$ be all partitions of its tile with
+real cuts and minimum width $w$, including shorts. Write
+$$
+ F_G(v)=\sum_{x\in G}\mathbb E\sup_{B\in\mathcal F(x)} C_v(B),
+ \qquad \Delta F_G(v)=F_G(v)-F_G(0).
+$$
+[SlopeSumFree.integrable](../lean/Penalised/FastSlopeSumFree.lean)
+justifies this expectation for all sufficiently large rows in the
+price and tilt ranges below. No independence between tiles is used.
+
+[SlopeSumLocal.positive](../lean/Penalised/FastSlopeSumLocal.lean)
+proves, uniformly over $p\in[L/2,2L]$, $0\le v\le1$ and tilings $G$,
+$$
+ L\bigl[\Delta V_p(v)-\Delta F_G(v)\bigr]\le o(1).
+$$
+For these tilts [clipping](../lean/Penalised/FastSlopeSumClip.lean)
+raises the score and the clipped marks are nonpositive.
+[Insert every endpoint](../lean/Penalised/FastSlopeSumBoundary.lean)
+and keep the exterior fixed. Dropping its marks gives an upper
+bound. At tilt zero glue in arbitrarily close approximations to the
+local suprema with exactly that exterior. The exterior score cancels.
+
+**Lean.** Take an observable one-unit near-maximiser $\widehat B_p$
+at deterministic prices $p/L\to1$. A bin is covered if it lies wholly
+in a single tile. Define the expected missed charge by
+$$
+ R_G=\mathbb E\left[
+   \sum_{I\in\widehat B_p\ {\rm uncovered}}J(I)
+   +\sum_{I\in\widehat B_p\ {\rm covered}}(J(I)-hL)_+
+ \right].
+$$
+[SlopeSumMissed.integrable](../lean/Penalised/FastSlopeSumMissed.lean)
+bounds the random sum by the full realised long charge and verifies
+measurability. [SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
+proves uniformly in $|v|\le1$ and $G$ that
+$$
+ L\bigl[-vH_n(p)-\Delta F_G(v)-(-v)_+ R_G\bigr]\le o(1).
+$$
+[Mark only covered bins](../lean/Penalised/FastSlopeSumMask.lean) before
+insertion. Inside a tile the mark gives exactly $C_v$, while outside
+it vanishes. At negative tilt $v=-a$, the clipped reward on a covered
+bin is at least $a\min(J(I),hL)$ because $a\le1$. Pay the resulting
+deficit on the original fit and use its one-unit optimality at zero.
+That costs at most $Lh=o(1)$ in the display. No upper bound on the
+loss of a negatively tilted optimiser is used.
+
 ### From regular tiles to the proposed price
 
-**Lean, conditional.** [SlopeSumCriterion.optimal](../lean/Penalised/FastSlopeSumCriterion.lean)
-uses the same model and observable family as the [pressure criterion](#empirical-comparison).
-Put $E_G(v)=V_p(v)-U_G(v)$. A sufficient remaining hypothesis for
-each price sequence and fixed tilt required for full optimality is
+**Lean, conditional.** [SlopeSumReduction.optimal](../lean/Penalised/FastSlopeSumReduction.lean)
+gives the [sharp optimality equivalence](#pressure-comparison) for the
+same model and observable family as the [pressure criterion](#empirical-comparison).
+It has two open inputs. Write
 $$
- \forall\epsilon>0,\quad\text{eventually for every tiling }G,\qquad
- L[E_G(v)-E_G(0)]\le\epsilon D(s).
+ g_v(x)=\mathbb E\sup_{B\in\mathcal F(x)}C_v(B)
+       -\mathbb E\sup_{B\in\mathcal R_v(x)}\{hS_p(B)-vJ(B)\}.
 $$
-Use positive tilts throughout the first-order optimal region, and
-negative tilts along every sequence with $s\to s_*$, with tilt magnitudes
-in $(0,1]$. Any exterior score common to both tilts cancels in the
-difference. Apply the estimate on the
-particular tiling from the regular pressure theorem and add the bounds.
 
-**Open.** The excess includes short extremes inside tiles, irregular long
-bins, crossings, flats and junctions. The insertion theorem handles
-separated cuts for bounded marks. The tiling definition alone does not
-ensure the spacing and endpoint margins for all tile boundaries.
-Using the clipped comparison would also require controlling the change
-from clipping. In particular the
-negative tilt rewards large losses. Dropping every tile containing a short
-bin has no justification at this precision.
+1. **Change in tile gain.** For each fixed $0<a\le1$ and each
+   $\epsilon>0$, eventually for every tile of length $t$ strictly inside
+   one slope piece, require
+   $$
+     L[g_v(x)-g_0(x)]\le t\,\epsilon D(s).
+   $$
+   Use $v=a$ throughout the first-order optimal region and $v=-a$
+   along every sequence with $s\to s_*$. This compares two differences.
+   The zero-tilt gain need not be negligible.
+2. **Missed charge.** Along every sequence with $s\to s_*$ require
+   $L R_G\to0$ uniformly over tilings. This includes flats, junctions,
+   crossings of tile boundaries and the excess above the cap.
+
+[SlopeSumGain.summed](../lean/Penalised/FastSlopeSumGain.lean) sums the
+first bound using total tile length at most one. The resulting bound on
+$L[\Delta F_G(v)-(U_G(v)-U_G(0))]$ also suffices directly in
+[SlopeSumReduction.test](../lean/Penalised/FastSlopeSumReduction.lean).
+Use the particular tiling supplied by the regular-tile theorem.
+Adding the three signed estimates bounds
+$L[-vH_n(p)+M_p(v)]$ above by $\epsilon D(s)$ for every fixed
+$\epsilon>0$ eventually. [SlopeSumTest.optimal](../lean/Penalised/FastSlopeSumTest.lean)
+pairs this bound at opposite tilts as below and applies the signed
+long-loss criterion. The estimator and the final risk use the original
+uncapped loss.
+
+**Lean, conditional.** An alternative is [SlopeSumCriterion.optimal](../lean/Penalised/FastSlopeSumCriterion.lean).
+Under the same hypotheses and sign ranges, put $E_G(v)=V_p(v)-U_G(v)$.
+It suffices that $L[E_G(v)-E_G(0)]\le\epsilon D(s)$ eventually for
+each $\epsilon>0$ and every tiling. This is still open. At negative
+tilt it involves an unrestricted supremum rewarding large losses.
 
 ### Why the signs suffice
 
@@ -670,7 +745,7 @@ From the repository root run
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
     lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The three audits cover 111, 100 and 96 declarations respectively.
+The three audits cover 111, 100 and 141 declarations respectively.
 They use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
 No human has read these proofs.

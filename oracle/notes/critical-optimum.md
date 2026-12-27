@@ -48,11 +48,13 @@ comparisons for the two signs](response-profile.md#empirical-comparison).
 These use the uncapped realised long loss, including flats and junctions.
 The [expected regular-tile pressure bound](response-profile.md#expected-pressure-on-regular-tiles)
 is **Lean** for both signs, including summation over all slopes.
-[SlopeSumCriterion.optimal](../lean/Penalised/FastSlopeSumCriterion.lean)
-is **Lean, conditional** on the [remaining change in excess pressure](response-profile.md#from-regular-tiles-to-the-proposed-price).
-The [insertion theorem](response-profile.md#inserting-prescribed-cuts)
-allows bounded marks. The unrestricted comparison with the uncapped
-loss remains open.
+[SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
+is **Lean** for [both signs at the original fit](response-profile.md#local-comparison-with-all-bin-widths).
+[SlopeSumReduction.optimal](../lean/Penalised/FastSlopeSumReduction.lean)
+is **Lean, conditional** on [two estimates](response-profile.md#from-regular-tiles-to-the-proposed-price).
+They concern the change in expected gain from allowing all bin widths
+on a slope tile and the expected missed charge of the original fit
+near the proposed optimum.
 No human has read these proofs.
 
 ## How the constants arise
