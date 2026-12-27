@@ -1433,3 +1433,68 @@ $$
  2-r^2/6-b_*-(2+36b_*/(25a))/6>0 .
 $$
 The checker verifies the resulting constant lower bound separately.
+
+### What filter tuning can achieve
+
+**Proposition (Paper).** Suppose the scalar bound in §7 or §8 is
+required to hold for every bin width at least the reference width
+$d$. Even optimising the filters and scalar parameters, the
+certified lower bound on risk cannot exceed
+$$
+ d^2/12+0.8/d\quad\text{in §7},\qquad
+ d^2/12+0.765/d\quad\text{in §8}.
+$$
+In §8 retain the frequency restriction $|\omega|<\pi$ in units of
+$d$ for the difference filter. At $d=1.9$ these ceilings are below
+$0.722$ and $0.704$, respectively. Both tests therefore need more
+information to reach $r_*$ there. These ceilings concern the proof
+and give no upper bound on the actual risk. An independent AI agent
+checked the argument. No human has read this.
+
+**Proof.** Evaluate the test at width exactly $d$. This is allowed
+even if the fitted widths cannot all equal $d$, because the test
+is required to work at each width separately. Use $d$ as the unit
+of length as in §8, so the deterministic term is $d^3/12$. The
+gap contribution is nonpositive. The average term satisfies
+$$
+ 2U_1-U=\langle b_1^2(2p b_1^2-p^2)\rangle
+ \le\langle b_1^6\rangle=11/20
+$$
+by the formula in §7 with both widths one.
+
+For §7 set $m=kp$ in rescaled units and $P=2-2\cos\omega$.
+The extra plateau payment $E Y$ is at most the expected square
+of the increment of $Z$ over half a unit divided by four.
+Consequently the difference term, before the factor $1/6$, is
+at most
+$$
+ \langle P(2m b_1^2-m^2\cos^2(\omega/4))\rangle
+ \le\langle P b_1^2 b_{1/2}^2\rangle=3/2.
+$$
+Indeed $b_1=b_{1/2}\cos(\omega/4)$, so the inequality follows by
+completing the square. The convolution of the two triangular
+densities of widths $1,1/2$ takes values $5/6,1/12$ at zero and
+one, giving the equality. The long-bin term cannot raise this
+ceiling. In original units $G_d-d=-(a-d)^2/d+td^2/12$ with $t$
+as in §7. Its contribution of at most $qtd^2/12$ to the numerator
+is covered by the extra factor $qt$ on the deterministic term
+on the left. This proves the first bound since $11/20+(3/2)/6=0.8$.
+
+In §8 discard the nonpositive charges. Completing the square in
+the difference multiplier gives
+$$
+ T_1-B\le\frac1\pi\int_0^\pi P b_1^2\,d\omega
+ =\frac1\pi\int_0^\pi
+ \frac{6-8\cos\omega+2\cos(2\omega)}{\omega^2}\,d\omega<1.29 .
+$$
+For the last inequality extend the nonnegative integral to
+$u=3.141593$. Bound the first cosine below by its degree 14
+Taylor polynomial and the second above by its degree 16 polynomial.
+This gives the rational upper bound
+$$
+ \frac1{3.141592}\sum_{j=1}^{8}
+ \frac{(-1)^j(2\cdot4^j-8\,1_{\{j<8\}})u^{2j-1}}{(2j-1)(2j)!}
+ <1.28954.
+$$
+Now $11/20+1.29/6=0.765$. Divide by $d$ to return to risk per
+original unit of length.

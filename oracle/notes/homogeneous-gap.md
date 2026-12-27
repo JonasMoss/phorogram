@@ -27,7 +27,9 @@ The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
 leaves $1.17<\delta<2.539$ for a pointwise failure. The
 [jump bound](bin-response.md#7-a-lag-shorter-than-every-bin) gives
-$R>0.647$ from $\delta=1.9$ at every price.
+$R>0.647$ from $\delta=1.9$ at every price. At that reference width
+[neither jump test can certify more than $0.722$](bin-response.md#what-filter-tuning-can-achieve)
+by changing its filters alone.
 An independent AI agent checked the bounds. No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
