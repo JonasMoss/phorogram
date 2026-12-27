@@ -2774,6 +2774,9 @@ Standard errors range from 0.0082 to 0.0121.
   bounds add on blocks with forced boundaries. Conditioning on neighbours
   selected by a global fit would change the noise law. The same note
   gives a restricted three-bin menu where expected excess is negative.
+* [Three equal bins against a moving cut](knot-stein.md#three-bins-against-a-free-cut-on-a-fixed-span)
+  gives a strict risk gap on a deterministic block even if the price is
+  chosen from the data (Computer-assisted).
 * **Lean.** [Selection from a fixed tree](knot-stein.md#selection-from-a-fixed-tree)
   in Gaussian Haar coordinates gives a joint lower bound even when $E(N-m)<0$
   ([`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean)). The

@@ -18,7 +18,10 @@ a Gaussian identity isolates small upward jumps and a second formula
 integrates the competing knots in a Brownian bridge. Even the full width cost
 [can fail to cover a negative conditional switching term](#why-averaging-over-a-whole-cell-is-still-insufficient)
 when the exterior path is frozen.
-The unrestricted risk comparison remains open.
+On a [fixed span of three minimum widths](#three-bins-against-a-free-cut-on-a-fixed-span)
+a free cut competes against three equal bins. This comparison gives a
+strict gap in risk even with a data-chosen price. The unrestricted
+long-interval risk comparison remains open.
 
 ## One movable knot, including the option to reject it
 
@@ -99,6 +102,128 @@ density shows that their joint conditional probability is at most
 $p$. Multiplying the midpoint bound by $p$ and integrating against
 a standard normal density gives the stated correction. The parent increment is common
 to both choices.
+
+## Three bins against a free cut on a fixed span
+
+**Theorem (Computer-assisted).** In the unit-slope Brownian experiment
+fix $d>0$ and a deterministic interval of length $3d$. Compare the
+three equal bins with **every** two-bin partition of minimum width
+$d$, maximising empirical squared energy minus a nonnegative price
+$\lambda$ per bin. Even if the price and tie breaking depend on the
+path, the expected loss per length exceeds $0.90$.
+
+Allow also a single bin, so the search now covers all feasible
+partitions. Then the same lower bound holds for any path-dependent
+price satisfying
+$$
+ 0\le\lambda\le\max(3,27d^3/4).
+$$
+For arbitrary path-dependent prices the mean exceeds $0.85$ if
+$d\ge1.3$ and $0.95$ if $d=1.9$. Every **fixed** finite price at
+every floor gives strictly more than $r_*=3/(2\sqrt[3]6)$, but
+the infimum over fixed pairs for this last menu equals $r_*$.
+An independent AI agent reviewed the proof and the checker. No human has read this.
+
+These comparisons add over preassigned blocks. In a long unrestricted
+fit the outer cuts depend on the path. The conditional bridge argument
+below needs deterministic boundaries.
+
+**What moving one cut forces.** Rescale lengths by $d$ and the
+cumulative data by $\sqrt d$. Up to an affine term the data are
+$B(x)+tx^2/2$ on $[0,3]$, $t=d^{3/2}$. Write $A_1,A_2,A_3$ for
+the independent standard normal increments of $B$ on the three units,
+and put
+$$
+ z=(A_3-A_1)/2,\qquad y=(A_1-2A_2+A_3)/\sqrt6 .
+$$
+They are independent with variances $1/2,1$. The energy of three bins
+above a single bin, before prices, is
+$Q=2(t+z)^2+y^2$, by projecting on those two contrasts.
+
+At cut $1+s$, $0\le s\le1$, let $p=s(1-s)$ and
+$g=\sqrt{(2+p)/3}$. The two-bin energy above a single bin is
+$(C(s)/g)^2$, where $C$ is the height of the chord between the outer
+endpoints above the data at the cut. We have
+$$
+ C(s)=t+z+(2s-1)y/\sqrt6+\beta(s)+tp/2 ,
+$$
+with $\beta$ the negative of the standard Brownian bridge on the middle
+unit, independent of $z,y$. The signal contrast is $3tg/2$, at most
+$m=\sqrt{27}\,t/4$.
+
+Write $M=\max_s|C(s)|/g$. Evaluate at the maximiser of
+$(2s-1)y/\sqrt6+\beta(s)$ and denote its maximum by $v$. Since
+$g\le\sqrt{2/3}(1+p/4)$ and a ratio of affine functions with positive
+denominator takes its minimum at an endpoint of $[0,1/4]$,
+$$
+ M\ge L=\sqrt{3/2}
+ \left[\min\{t+z+v,\ (18t+16(z+v))/17\}\right]_+ .
+$$
+
+**Loss after selection.** All outcomes include the squared
+standardised total noise increment, of mean one, and bias at least
+$t^2/4$. Above these common terms define
+$$
+ D_2=5t^2/16+(L-m)_+^2,\qquad
+ D_3=\max\{2z^2,L^2-4tz-2t^2\}.
+$$
+Indeed, in these rescaled coordinates the bias of a bin of length
+$l$ in original loss units is $t^2l^3/12$ and its noise cost is
+$(\Delta B)^2/l$. For two bins the bias is at least $9t^2/16$ by convexity, and the
+absolute noise contrast is at least $(M-m)_+$. For three bins
+the remaining loss is $2z^2+y^2$. Winning implies $Q\ge M^2+\lambda$,
+giving $D_3$. For one bin the remaining loss is $2t^2$ and winning
+requires $M^2\le\lambda$. When $L^2>3$ and $\lambda$ is within the
+displayed range, a single-bin win therefore requires $L\le2m$,
+so $D_2\le2t^2$. Thus take $D=\min(D_2,D_3)$, capped at $2t^2$
+when $L^2\le3$. For unrestricted prices with all counts allowed
+cap it everywhere. In either case a lower bound on risk per length is
+$$
+ (1+t^2/4+E D)/(3d).
+$$
+
+If the fixed price exceeds $4m^2$, choosing two bins requires $M>2m$,
+so their loss strictly exceeds that of the single bin. Choosing three
+requires $Q\ge2\lambda>8t^2$. By the triangle inequality the squared
+noise contrast norm then exceeds $2t^2$, with the same conclusion.
+The probability of a split is positive at every finite price by just
+one deterministic contrast. The single-bin mean per length
+$1/(3d)+3d^2/4$ is at least $r_*$. At $3d=\sqrt[3]6$ it equals
+$r_*$ and the selected mean tends to this as price tends to infinity
+by dominated convergence, since widths are bounded below and Brownian
+suprema have finite second moments.
+
+**Integration.** For $w\ge0$, reflection on the bridge gives
+$\Pr(v\le w\mid y)=1-\exp[-2(w^2-y^2/6)]$ if $|y|\le\sqrt6 w$
+and zero otherwise. Integrate over $y$. The variables $z,v$ are
+independent, with joint law
+$$
+ \frac{2\sqrt3}{\pi} e^{-z^2}\,dz\,dG(v),\qquad
+ G(v)=\int_0^v e^{-3r^2}\,dr-e^{-2v^2}\int_0^v e^{-r^2}\,dr .
+$$
+The [integer checker](../sim/homogeneous/check-three-bin.py) uses
+cells of side $1/64$ on $[-3,3]\times[0,3]$. Off this rectangle
+use only the common terms. Bound masses from below by the Taylor
+polynomials of degrees 139 and 140 in the exponent, integrated
+termwise, and $2\sqrt3/\pi>1.10265$.
+
+Use width panels of step $1/200$ from $0.35$ to $3.2$, also
+testing $1.9$ separately. Outside that range $1/(3d)+d^2/12>0.90$.
+Use the smallest $v$ throughout a cell. For $D_2$, take the smallest
+$z$ as well. Before taking the positive part in $L-m$ one may
+omit the truncation at zero in $L$. What remains is the minimum of
+two affine functions of $t$, so take the worse endpoint. To decide
+if $L^2\le3$ is possible use the lower corner in all three variables.
+
+For $D_3$ minimise $2z^2$ separately. The term $L^2-4tz-2t^2$
+is concave in $t$ because the squared slopes in the two branches of
+$L$ are below two. It is also concave in $z$ after subtracting
+$3z^2/2$. These assertions hold on each squared positive-part
+branch and survive taking the minimum. Thus use the four corner
+values in $t,z$ and subtract $3/(8\cdot64^2)$ for the interpolation
+error in $z$. The checker rounds outwards on denominator $10^9$
+for masses, $t$ and lengths, then uses integer products and exact
+fractions, taking the largest denominator $3d$ in each width panel.
 
 ## Why a general equal-rank Stein argument can fail
 
