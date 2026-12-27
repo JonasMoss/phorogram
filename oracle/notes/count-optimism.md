@@ -1090,6 +1090,7 @@ $$
  \tag{P}
 $$
 This holds both for the realised $G_k$ and for $E G_k=nw O_n(k,w)$.
+It also gives [relative accuracy and calibration after selection](#relative-accuracy-and-the-selected-fit).
 Thus the scaled pair has vanishing variance uniformly on each
 $z_k\ge\delta$, including the maximum count. Near zero the error
 bound is weighted. It gives no fixed-count leading constant.
@@ -1186,6 +1187,43 @@ Now (P) and Cauchy–Schwarz give the loss conclusions from the hindsight
 limit. The lower bound in (4) excludes small $z_k$ with arbitrarily
 high probability, so (1) gives the count conclusion. No independence
 between the estimated penalties and the full fits was used.
+
+#### Relative accuracy and the selected fit
+
+**Paper.** Under the same assumptions, for each fixed $0<\delta<1$,
+$$
+ \left\|\max_{z_k\ge\delta}
+ \left|\frac{\widehat O_n(k)}{O_n(k,w)}-1\right|\right\|_2\to0 .
+$$
+Indeed at each count take deterministic cuts minimising the bias $B$,
+which exist by compactness. The realised fitted loss $D_k$ is at least
+this minimum. The training optimum is at most the trial with those cuts
+and **empirical** heights. Its expected $X$ vanishes, so allowing the
+fit tolerance gives, uniformly,
+$$
+ nw O_n(k,w)\ge T^{-1}\sum_I\frac{p_I(1-p_I)}{|I|}-o(1)
+ \ge (\min f)\,(k-1)/T-o(1),
+$$
+where the trial widths are in the original coordinates. This is bounded
+away from zero on the stated range. Apply (P).
+
+There are two targets after choosing the count. $O_n(\tilde k,w)$
+evaluates the deterministic optimism curve at a random count. The
+optimism of the whole selection procedure is the single number
+$O_{\rm sel}=E[R(\hat g_{\tilde k})-R_n(\hat g_{\tilde k})]$. We have
+$$
+ nw E|\widehat O_n(\tilde k)-O_n(\tilde k,w)|\to0,
+ \qquad nw\,|E\widehat O_n(\tilde k)-O_{\rm sel}|\to0.
+$$
+In both versions of (P), evaluate the error at $\tilde k$ and remove
+its weight by Cauchy–Schwarz, since
+$E z_{\tilde k}^{-2}\le nw E L_{\tilde k}/b_0=O(1)$.
+For the second statement use $E G_{\tilde k}=nw O_{\rm sel}$ because
+the reference $R_n(f)-R(f)$ still has mean zero. If $d$ has a unique
+minimiser $z_*$, then $nw\widehat O_n(\tilde k)$ also tends in $L^1$
+to $d(z_*)-s(z_*)$ by count convergence, the training gap limit and
+the same weight bound. Without uniqueness the mean statement alone
+does not imply concentration about $nw O_{\rm sel}$.
 
 ### Comparing with equal bins
 
