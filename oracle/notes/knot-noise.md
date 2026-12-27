@@ -538,8 +538,10 @@ per length at least $K_*$, using Markov's inequality and nonnegativity.
 **Theorem (Paper).** At zero price one can bound the risk from below
 by letting an adversary choose both outside cuts of a finite fit. The
 bounds increase to the actual risk. There is also a version at every
-price, uniform on compact parameter boxes, given below. The proofs in this
-section await independent AI review. No human has read this.
+price, uniform on compact parameter boxes, given below. An independent AI
+agent refereed (W) and the restriction argument and found no error. It
+only read the parts for positive prices, the lattice and the
+certified test. No human has read this.
 
 Fix a floor $d>0$ and let $W$ be two-sided standard Brownian motion.
 For a bin $I$ of length $l$ put
@@ -577,6 +579,21 @@ $x\in[-u,u]$, integrate the pointwise lower bounds and use stationarity.
 Translation adds an affine function to the cumulative signal, leaving
 all fixed-endpoint score comparisons unchanged.
 
+**A short proof of the mean bound.** Take any exact fit on $[0,L]$.
+Almost surely its widths are at most $2d$, since otherwise a split would
+improve it. For $H\le x\le L-H$ restrict it to its cuts in $[x-H,x+H]$
+and recentre at $x$. This adds an affine function to the cumulative
+signal, which changes all scores with the same endpoints by the same
+amount. So the average of $c$ over $[x-u,x+u]$ is at least
+$Z^{\rm ex}_{H,u}$ of the shifted path. Integrate over $x$. Each location
+has weight at most one, hence
+$$
+ E\,{\rm loss}\ \ge\ (L-2H)\,E Z^{\rm ex}_{H,u}.
+$$
+Divide by $L\to\infty$. This uses neither (A), (L) nor uniqueness, and
+it holds for every choice among ties. The rest of the proof is needed only
+for the convergence in (W).
+
 **Restriction and measurability.** A list passing the strict test
 passes it between any two of its cuts. Extend a strictly improving
 alternative by the unchanged outside bins. The resulting list has
@@ -585,6 +602,10 @@ common mean makes every width strict while keeping the improvement.
 The same argument shows that an arbitrary feasible replacement cannot
 improve the score if some unchanged bin has width greater than $d$.
 Both assertions hold with a price, since mixing preserves the new count.
+Challengers have no upper limit on their widths. The strict test does not
+exclude a list because equal bins of width $d$ do better inside it, when
+all the unchanged bins have width $d$ too. This only lowers $Z$, so the
+bound stays valid.
 
 Restrict a list from a larger window to the first and last of its cuts
 inside $[-H,H]$. The width cap puts them in the required strips, even
@@ -1265,8 +1286,8 @@ $$
 The first probability includes the second. The gain in the mean
 uses only the second event. A common score comparison handles all
 cut positions, and reflection integrates over the paths between
-observations. This proof awaits independent review. No human has
-read this.
+observations. An independent AI agent refereed the proof and the program,
+recomputed both probabilities and found no error. No human has read this.
 
 **One score comparison.** Measure distances in units of $d$. Write
 $B(x)=(W(dx)-W(0))/\sqrt d$, $T=d^{3/2}$ and $A=T^2/12$. The
@@ -1407,14 +1428,20 @@ python3 oracle/sim/homogeneous/check-local-groups.py
 Read the [peak example](#checks-on-paths-with-a-central-peak) for
 the score units and the [geometry bound](#a-benchmark-without-the-score)
 for the weighted sum. The [lattice results](#how-large-a-window-at-zero-price)
-are simulation evidence only. The local reduction still needs independent
-review, especially the use of spare length outside a subinterval
-when its span is an integer multiple of $d$.
+are simulation evidence only.
 
-The [grouped calculation](#grouping-paths-by-height-barriers) gives a
-quantitative gain over $E G$. It is too small to certify the target.
-Have an independent agent check (W) and the three-bin replacement
-before extending the calculation to further groups of paths.
+**More groups of this kind will not reach the target.** The mean must rise
+by $r_*-b\approx0.525$ above the trivial bound $b$. The barriers (V) prove
+at most $0.0014/190$ of it. Their probability is only about $0.0016$
+(**Simulation**). On some such paths $d(C_d-b)$ goes down to $0.034$ in a
+[grid search](../sim/homogeneous/group-search.c) (**Simulation**), so the uniform bound $0.01$ cannot improve much. The proof also needs all central
+widths to be near $d$. At the size of gain required they can be as large as
+$2d$, and the comparison of three bins with two gives nothing.
+
+**Next step.** Find a lower bound on $C_d$ that grows with the path, or use
+several kinds of replacement for wider bins. The mean itself looks
+large enough. The [lattice table](#how-large-a-window-at-zero-price) has
+0.94 to 0.99 at radius $6d$, against $r_*\approx0.8255$ (**Simulation**).
 
 ## Risk from the width and price derivatives
 
