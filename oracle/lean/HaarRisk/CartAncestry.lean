@@ -390,4 +390,82 @@ theorem product_test {Ω ι : Type*} [MeasurableSpace Ω] [Fintype ι]
     μ.real {ω | 1000 * q ^ Fintype.card ι ≤ ∏ i, X i ω} ≤ 1/1000 := by
   exact product_test_at (by norm_num) hq hind hm hb hnull
 
+/-- Balance plus the price of stopping the parent bound the change of
+slope to one child. Here z is the change divided by the sibling length. -/
+theorem box_slope {p z : ℝ} (hl : 1/4 ≤ p) (hu : p ≤ 3/4)
+    (hnoise : p * (1-p) * z^2 ≤ 4) : z^2 ≤ 64/3 := by
+  have hm : 3/16 ≤ p * (1-p) := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hl) (sub_nonneg.mpr hu)]
+  linarith [mul_le_mul_of_nonneg_right hm (sq_nonneg z)]
+
+/-- A positive quadratic in the scaled Poincaré comparison. -/
+theorem box_quadratic (x : ℝ) :
+    0 < 0.154*x^2 - 0.435*x + 0.31 := by
+  linarith [sq_nonneg (308*x - 435)]
+
+/-- Coarse boundary term in the mesh gradient estimate. -/
+theorem box_boundary {s p c : ℝ} (hl : 1/8 ≤ s) (hu : s ≤ 3/7) :
+    (p + c*(s-1/32))^2 ≤ (28/3)*s*p^2 + c^2*s/2 := by
+  have hs : 0 < s - 3/28 := by linarith
+  have hq : (s-1/32)^2 ≤ (s - 3/28)/2 := by
+    nlinarith [mul_nonneg (sub_nonneg.mpr hl) (sub_nonneg.mpr hu)]
+  apply (mul_le_mul_iff_of_pos_left hs).mp
+  have ht := mul_le_mul_of_nonneg_left hq (mul_nonneg (sq_nonneg c) (by linarith))
+  linarith [sq_nonneg ((s - 3/28)*p - (3/28)*c*(s-1/32))]
+
+/-- The numerical conversion after the product Poincaré inequality. -/
+theorem box_budgets :
+    4*(128/(3/7) + 2*(64/3) + 4*(64/3)*(8/3)*(3/7)*(1-(1/32)/(3/7))^3) /
+        (4.6*1024*256) = (19007725/13674479616 : ℝ) ∧
+    4*(4*(64/3)*(8/3)*(1/2)*(1-(1/32)/(1/2))^3)/(4.6*1024*256) = (1875/6029312 : ℝ) ∧
+    (0.18:ℝ)*Real.sqrt (19007725/13674479616) + 0.0000005 < 0.00672 ∧
+    (0.18:ℝ)*Real.sqrt (1875/6029312) + 0.0000005 < 0.00318 := by
+  refine ⟨by norm_num, by norm_num, ?_, ?_⟩
+  · nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 19007725/13674479616 by norm_num)]
+  · nlinarith [Real.sq_sqrt (show (0:ℝ) ≤ 1875/6029312 by norm_num)]
+
+/-- A quadratic lower bound accounting for the change of slope at zero.
+X and M are the two observed scores, x and U their one-sided bounds.
+The constant a bounds the mean of U from above, u denotes that mean. -/
+theorem box_minorant {X M x U a u δ : ℝ}
+    (hx : x ≤ X) (hm : M ≤ U) (ha : u ≤ a) (hδ : 0 < δ) :
+    min (0.84*(x-a)) (1.20*(x-a)) - 1.02*(U-u)
+        - 0.18/(2*δ)*((U-u)^2+δ^2) ≤ min (0.84*(X-M)) (1.20*(X-M)) := by
+  have hp : 0.18*(U-u) ≤ 0.18/(2*δ)*((U-u)^2+δ^2) := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+    linarith [sq_nonneg (U-u-δ)]
+  have hn : -0.18*(U-u) ≤ 0.18/(2*δ)*((U-u)^2+δ^2) := by
+    rw [div_mul_eq_mul_div, le_div_iff₀ (by positivity)]
+    linarith [sq_nonneg (U-u+δ)]
+  apply le_min
+  · linarith [min_le_left (0.84*(x-a)) (1.20*(x-a))]
+  · linarith [min_le_right (0.84*(x-a)) (1.20*(x-a))]
+
+/-- Conditional mean comparison on one region of the mesh variables.
+The variance estimate and the one-sided certificates are inputs. -/
+theorem box_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {X M U : Ω → ℝ} {x a u δ : ℝ}
+    (h : ∀ᵐ ω ∂μ, x ≤ X ω ∧ M ω ≤ U ω)
+    (hu : (∫ ω, U ω ∂μ) = u) (ha : u ≤ a) (hδ : 0 < δ)
+    (hv : (∫ ω, (U ω-u)^2 ∂μ) ≤ δ^2)
+    (iu : Integrable U μ) (iv : Integrable (fun ω => (U ω-u)^2) μ)
+    (if₁ : Integrable (fun ω => min (0.84*(X ω-M ω)) (1.20*(X ω-M ω))) μ) :
+    min (0.84*(x-a)) (1.20*(x-a)) - 0.18*δ ≤
+      ∫ ω, min (0.84*(X ω-M ω)) (1.20*(X ω-M ω)) ∂μ := by
+  have ic (b : ℝ) : Integrable (fun _ : Ω => b) μ := integrable_const _
+  have ie : Integrable (fun ω => U ω-u) μ := iu.sub (ic u)
+  have ip : Integrable (fun ω => (U ω-u)^2 + δ^2) μ := iv.add (ic _)
+  have im : Integrable (fun ω => min (0.84*(x-a)) (1.20*(x-a)) - 1.02*(U ω-u)) μ :=
+    (ic _).sub (ie.const_mul _)
+  have hi := integral_mono_ae (im.sub (ip.const_mul (0.18/(2*δ)))) if₁
+    (h.mono (fun _ hw => box_minorant hw.1 hw.2 ha hδ))
+  rw [integral_sub' im (ip.const_mul _), integral_sub (ic _) (ie.const_mul _),
+    integral_const_mul, integral_const_mul, integral_sub iu (ic _), integral_add iv (ic _),
+    hu] at hi
+  simp only [integral_const, probReal_univ, one_smul, sub_self, mul_zero, sub_zero] at hi
+  have he : 0.18/(2*δ)*((∫ ω, (U ω-u)^2 ∂μ) + δ^2) ≤ 0.18*δ := by
+    rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity)]
+    linarith
+  linarith
+
 end OracleCount.Cart.Ancestry

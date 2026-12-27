@@ -553,3 +553,11 @@ evaluates the products on the saved decimal values as exact rational
 numbers. It also checks the inverted thresholds by raising the rounded
 bounds to the sample size with integer arithmetic. The supplementary
 simultaneous bounds use a union bound over both targets in both runs.
+
+### Deterministic bounds
+
+Run `python3 bound_ancestry.py` for the [localization and fluctuation
+bounds](../../notes/cart-ancestry.md#deterministic-reduction-of-the-paired-mean).
+The checker uses rational arithmetic, including upper bounds for normal
+tails. It reads no sample files. It checks the error allowances only.
+The average of conditional prices still requires a lower bound.

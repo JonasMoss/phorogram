@@ -47,6 +47,12 @@ open OracleCount.Cart
 #print axioms Ancestry.bridge_direct_mean
 #print axioms Ancestry.product_test_at
 #print axioms Ancestry.product_test
+#print axioms Ancestry.box_slope
+#print axioms Ancestry.box_quadratic
+#print axioms Ancestry.box_boundary
+#print axioms Ancestry.box_budgets
+#print axioms Ancestry.box_minorant
+#print axioms Ancestry.box_mean
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half
