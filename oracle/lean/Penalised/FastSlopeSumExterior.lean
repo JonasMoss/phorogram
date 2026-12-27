@@ -2,11 +2,12 @@ module
 public import Penalised.FastSlopeSumOmit
 import Mathlib.Tactic
 
-/-! Only the long charge outside individual slope pieces remains in the fitted tail estimate. See oracle/notes/response-profile.md, Local comparison with all bin widths. -/
+/-! Only the long charge outside the slope union remains in the fitted tail estimate. See oracle/notes/response-profile.md, Local comparison with all bin widths. -/
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.SlopeSumExterior
 open Real Set MeasureTheory Filter Topology ShapeReplace ScanSampleRate MarkedPieces ScanPower ShapePairRate SlopeSumEnvelope SlopeSumRefine SlopeSumWide ShapeSeparation ShapeSplit SlopeSumContrast SlopeSumCubic MarkedBase MarkedBias PressureValue SlopeSumLoss SlopeSumSelected SlopeSumTiling SlopeSumBounds SlopeSumGrid SlopeSumMask SlopeSumGaps SlopeSumMissed SlopeSumOmit LocateBudget AttainedPrice AttainedInfimum AttainedFamily
+open SlopeSumUnion
 open scoped Classical
 
 variable {n : ℕ} {f g : ℝ → ℝ} {Y : Fin n → ℝ} {B C D S : Bins}
@@ -30,15 +31,7 @@ theorem integrable [SFinite ν] (H : Safe n k f α γ w h L)
     Integrable (fun Y => outsideCharge S γ f h L Y (fit Y)) ν := by
   let F := fun (Y : Fin n → ℝ) e =>
     if onSlope S e then 0 else PressureValue.charge γ f h L Y {e}
-  have hu : MeasurableSet {q : (Fin n → ℝ) × ℝ × ℝ | onSlope S q.2} := by
-    have he : {q : (Fin n → ℝ) × ℝ × ℝ | onSlope S q.2} =
-        ⋃ e ∈ (S : Set (ℝ × ℝ)), {q | e.1 ≤ q.2.1 ∧ q.2.2 ≤ e.2} := by
-      ext q
-      simp only [Set.mem_ofPred_eq,onSlope,Set.mem_iUnion,Finset.mem_coe,exists_prop]
-    rw [he]
-    exact MeasurableSet.biUnion S.finite_toSet.countable fun e _ =>
-      (measurableSet_le measurable_const measurable_snd.fst).inter
-        (measurableSet_le measurable_snd.snd measurable_const)
+  have hu := SlopeSumUnion.measurable n S
   have hc : Measurable fun q : (Fin n → ℝ) × ℝ × ℝ =>
       PressureValue.charge γ f h L q.1 {q.2} := by
     simp only [PressureValue.charge,powerLoss,longs,Finset.sum_filter,Finset.sum_singleton]
@@ -133,5 +126,52 @@ theorem optimal (r : Family N V W A f α E) (hf : H1Density f) (P : Conditions f
   intro y hn hc
   obtain ⟨ho,hsmall⟩ := hneg y hn hc
   exact ⟨tail r hf P hg hn (AttainedPrice.shift r.reg.level hc).1 ho,hsmall⟩
+
+
+theorem meets_flat (P : Conditions f D S l U) (he : Bias.Inside e) :
+    ¬onSlope S e ↔ ∃ d ∈ D, d ∉ S ∧ ∃ x ∈ Ico e.1 e.2, x ∈ Ico d.1 d.2 := by
+  constructor
+  · intro h
+    obtain ⟨x,hx,hxy⟩ := Set.not_subset.mp h
+    obtain ⟨d,hd,h⟩ := P.partition.covers x (Ico_subset_Ico he.1 he.2.2 hx)
+    exact ⟨d,hd,fun hm => hxy (mem_iUnion₂.mpr ⟨d,hm,h⟩),x,hx,h⟩
+  rintro ⟨d,hd,hn,x,hx,h⟩ hy
+  obtain ⟨a,ha,hl,hr⟩ := mem_iUnion₂.mp (hy hx)
+  rcases P.partition.sep d hd a (P.subset ha) with h'|h'|h'
+  · exact hn (h' ▸ ha)
+  · exact h.2.not_ge (h'.trans hl)
+  exact hr.not_ge (h'.trans h.1)
+
+theorem zero (P : Conditions f D D l U)
+    (hv : ∀ᵐ Y ∂ScanPooled.data f n, Valid w (fit Y)) (γ h L : ℝ) :
+    outsideMean D γ f h L fit = 0 := by
+  unfold outsideMean
+  refine integral_eq_zero_of_ae ?_
+  filter_upwards [hv] with Y hy
+  refine Finset.sum_eq_zero fun e he => ?_
+  have hx : onSlope D e := by
+    by_contra hh
+    obtain ⟨d,hd,hn,_⟩ := (meets_flat P (hy.1.proper e he)).mp hh
+    exact hn hd
+  exact ite_eq_left hx
+
+/-- When every piece is sloping, only the two local gain estimates remain. -/
+theorem slopes (r : Family N V W A f α E) (hf : H1Density f) (P : Conditions f D D l U)
+    (hs : D.Nonempty) (hg : 0 ≤ γ)
+    (hpos : ∀ y : ℕ → ℝ, (∀ᶠ i in atTop, 0 ≤ y i) →
+      Tendsto (fun i => y i/V i) atTop (𝓝 1) → Tendsto (LocateProbe.offset y V) atTop atTop →
+      ∀ a ∈ Ioc (0:ℝ) 1, SlopeSumGain.Small f D α γ N A W V y a)
+    (hneg : ∀ y : ℕ → ℝ, (∀ᶠ i in atTop, 0 ≤ y i) →
+      Tendsto (LocatePrice.correction y V) atTop (𝓝 (star γ f D)) →
+      ∀ a ∈ Ioc (0:ℝ) 1, SlopeSumGain.Small f D α γ N A W V y (-a))
+    (hz : ∀ᶠ i in atTop, 0 ≤ Z i) :
+    Tendsto (scaledGap γ f W V E Z) atTop (𝓝 0) ↔
+      Tendsto (LocatePrice.correction Z V) atTop (𝓝 (star γ f D)) := by
+  refine optimal r hf P hs hg hpos ?_ hz
+  intro y hn hc
+  refine ⟨tendsto_const_nhds.congr' ?_,hneg y hn hc⟩
+  filter_upwards [((trial r hn).row (AttainedPrice.shift r.reg.level hc).1).valid] with i hi
+  unfold usePrice at hi
+  rw [zero P hi,mul_zero]
 
 end OracleCount.Penalised.Extreme.Fast.SlopeSumExterior

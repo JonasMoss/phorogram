@@ -7,6 +7,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.SlopeSumGaps
 open Real Set MeasureTheory Filter Topology ShapeReplace ScanSampleRate MarkedPieces ScanPower ShapePairRate SlopeSumEnvelope SlopeSumRefine SlopeSumWide ShapeSeparation ShapeSplit SlopeSumContrast SlopeSumCubic MarkedBase MarkedBias PressureValue SlopeSumLoss SlopeSumSelected SlopeSumTiling SlopeSumBounds SlopeSumGrid SlopeSumMask
+open SlopeSumUnion
 open scoped Classical
 
 variable {n : ℕ} {f g : ℝ → ℝ} {Y : Fin n → ℝ} {B C D S : Bins}
@@ -18,7 +19,6 @@ variable {s t c q v : ℝ}
 
 variable {k : ℕ} {F : (ℝ × ℝ) → ℝ} {G : Finset ℝ}
 
-def region (S : Bins) := ⋃ d ∈ S, Ico d.1 d.2
 def tiles (G : Finset ℝ) (t : ℝ) := ⋃ x ∈ G, Ico x (x+t)
 
 theorem finite_region (P : Conditions f D S l U) : volume (region S) ≠ ⊤ := by
@@ -50,8 +50,7 @@ theorem length (P : Conditions f D S l U) (hg : Tiling G S t) (ht : 0 < t)
     (∑ e ∈ C, (e.2-e.1)) ≤ S.card*(4*t) := by
   have hs : region C ⊆ region S := by
     refine iUnion₂_subset fun e he => ?_
-    obtain ⟨d,hm,hl,hr⟩ := hx _ he
-    exact (Ico_subset_Ico hl hr).trans (subset_iUnion₂_of_subset d hm Subset.rfl)
+    exact hx e he
   have hdis : Disjoint (region C) (tiles G t) := by
     refine Set.disjoint_left.mpr fun y hy hy' => ?_
     obtain ⟨e,he,h⟩ := mem_iUnion₂.mp hy

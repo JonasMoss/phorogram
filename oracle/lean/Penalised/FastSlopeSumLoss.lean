@@ -1,5 +1,5 @@
 module
-public import Penalised.FastSlopeSumCubic
+public import Penalised.FastSlopeSumUnion
 import Mathlib.Tactic
 
 /-! Uniform comparison of the realised loss with the projection error and squared standardised count at any legal width. See oracle/notes/response-profile.md, Local comparison with all bin widths. -/
@@ -7,6 +7,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.SlopeSumLoss
 open Real Set MeasureTheory Filter Topology ShapeReplace ScanSampleRate MarkedPieces ScanPower ShapePairRate SlopeSumEnvelope SlopeSumRefine SlopeSumWide ShapeSeparation ShapeSplit SlopeSumContrast SlopeSumCubic MarkedBase MarkedBias PressureValue
+open SlopeSumUnion
 open scoped Classical
 
 variable {n : ℕ} {f g : ℝ → ℝ} {Y : Fin n → ℝ} {B C D S : Bins}
@@ -87,8 +88,6 @@ theorem constants (P : MarkedCell.Model f g l U T) (hg : 0 ≤ γ) :
     mul_le_mul_of_nonneg_right hc
       (by unfold ShapePacking.square; positivity : 0 ≤ ShapePacking.square (densLaw f) Y e)]
 
-def onSlope (S : Bins) (e : ℝ × ℝ) := ∃ d ∈ S, d.1 ≤ e.1 ∧ e.2 ≤ d.2
-
 theorem inside (hb : Valid w B) (hd : C ⊆ B) (hw : 0 < w) :
     Isolated C := by
   simpa using (separated_image (F := id) hb hd
@@ -97,22 +96,23 @@ theorem inside (hb : Valid w B) (hd : C ⊆ B) (hw : 0 < w) :
 theorem cubes {c : (ℝ × ℝ) → ℝ} (h : Control f S c w L α Y R) (hv : v ∈ Icc (0:ℝ) (2*L))
     (hB : NearMax w 1 (criterion α v Y) B) (hd : C ⊆ B)
     (hx : ∀ e ∈ C, onSlope S e) :
-    (∑ e ∈ C, (n:ℝ)*(e.2-e.1)^3) ≤ (∑ d ∈ S, c d)*(C.card*L+R) := by
-  rw [Finset.sum_mul]
+    (∑ e ∈ C, (n:ℝ)*(e.2-e.1)^3) ≤ (S.card:ℝ)^3*(∑ d ∈ S, c d)*(C.card*L+R) := by
+  rw [mul_assoc,Finset.sum_mul]
   have hx' := Finset.sum_le_sum (s := S) fun d he => h.2 _ hv _ hB d he C hd
   rw [Finset.sum_comm] at hx'
-  refine le_trans ?_ hx'
+  have hs : 0 ≤ (S.card:ℝ)^3 := by positivity
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hx' hs)
+  rw [Finset.mul_sum]
   refine Finset.sum_le_sum fun e he => ?_
-  obtain ⟨d,h₁,h₂,h₃⟩ := hx e he
+  have he' := (hB.valid.1.proper _ (hd he)).2.1
+  obtain ⟨d,h₁,h₂⟩ := longest he' (hx e he)
   have hnon (a : ℝ × ℝ) (_ : a ∈ S) : 0 ≤ (n:ℝ)*(portion e a.1 a.2)^3 :=
     mul_nonneg (Nat.cast_nonneg _) (pow_nonneg (le_max_right ..) _)
   have hle := Finset.single_le_sum hnon h₁
-  have hlen : portion e d.1 d.2 = e.2-e.1 := by
-    unfold portion
-    rw [min_eq_left h₃,max_eq_left h₂,
-      max_eq_left (sub_nonneg.mpr (hB.valid.1.proper _ (hd he)).2.1.le)]
-  rw [hlen] at hle
-  exact hle
+  refine le_trans ?_ (mul_le_mul_of_nonneg_left hle hs)
+  have hpow := pow_le_pow_left₀ (sub_nonneg.mpr he'.le) h₂ 3
+  rw [mul_pow] at hpow
+  linarith only [mul_le_mul_of_nonneg_left hpow (Nat.cast_nonneg n)]
 
 theorem squares (hg : Global Q w (2*L) Y R) (hb : Valid w B) (hd : C ⊆ B) (hw : 0 < w) :
     (∑ e ∈ C, ShapePacking.square Q Y e) ≤ 2*(C.card*L)+R := by

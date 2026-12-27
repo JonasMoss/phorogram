@@ -7,6 +7,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.SlopeSumOmit
 open Real Set MeasureTheory Filter Topology ShapeReplace ScanSampleRate MarkedPieces ScanPower ShapePairRate SlopeSumEnvelope SlopeSumRefine SlopeSumWide ShapeSeparation ShapeSplit SlopeSumContrast SlopeSumCubic MarkedBase MarkedBias PressureValue SlopeSumLoss SlopeSumSelected SlopeSumTiling SlopeSumBounds SlopeSumGrid SlopeSumMask SlopeSumGaps SlopeSumMissed
+open SlopeSumUnion
 open scoped Classical
 
 variable {n : ℕ} {f g : ℝ → ℝ} {Y : Fin n → ℝ} {B C D S : Bins}
@@ -109,7 +110,7 @@ theorem compare (H : Safe n k f α γ w h L) (P : Conditions f D S l U)
     have hnot : ¬covered G (tileWidth h L) e := by
       rintro ⟨x,hy,h₁,h₂⟩
       obtain ⟨d,hd,hl,hr⟩ := hg.inside x hy
-      exact hx ⟨d,hd,hl.le.trans h₁,h₂.trans hr.le⟩
+      exact hx (SlopeSumUnion.single hd (hl.le.trans h₁) (h₂.trans hr.le))
     simp [hx,omitted,hnot]
   rw [he,mul_add]
   exact add_le_add le_rfl hi

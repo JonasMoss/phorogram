@@ -7,6 +7,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.SlopeSumSelected
 open Real Set MeasureTheory Filter Topology ShapeReplace ScanSampleRate MarkedPieces ScanPower ShapePairRate SlopeSumEnvelope SlopeSumRefine SlopeSumWide ShapeSeparation ShapeSplit SlopeSumContrast SlopeSumCubic MarkedBase MarkedBias PressureValue SlopeSumLoss
+open SlopeSumUnion
 open scoped Classical
 
 variable {n : ℕ} {f g : ℝ → ℝ} {Y : Fin n → ℝ} {B C D S : Bins}
@@ -27,7 +28,7 @@ theorem good (hw : 0 < w) (hl : 1 ≤ L) (hR : 0 ≤ R) (hM : 0 < M)
     (hu : ∀ e, Bias.Inside e → w ≤ e.2-e.1 →
       (n:ℝ)*MarkedBase.cell γ (ext f) Y e ≤
         M*((n:ℝ)*(e.2-e.1)^3 + ShapePacking.square (densLaw (ext f)) Y e + 1))
-    (hc : Control f S F w L α Y R) : Limit f S α γ w L (M*((∑ d ∈ S, F d)+3)) Y R := by
+    (hc : Control f S F w L α Y R) : Limit f S α γ w L (M*((S.card:ℝ)^3*(∑ d ∈ S, F d)+3)) Y R := by
   intro v hv B hb C hd hx
   have hs := Finset.sum_le_sum (s := C) fun e he =>
     hu e (hb.valid.1.proper _ (hd he)) (hb.valid.2 _ (hd he))
@@ -77,7 +78,7 @@ theorem expected (reg : Regime atTop N V W A) (hf : H1Density f)
   obtain ⟨k,h₀⟩ := SlopeSumSample.safe reg hf P ha hg
   obtain ⟨F,_,C,hC,hR⟩ := SlopeSumCubic.expected reg hf P ha
   obtain ⟨D,hD,hE⟩ := ShapeHeight.eventual_dens reg P.pos (P.pos.trans_le hm.ordered) (k+7)
-  let K := max 1 (M*((∑ d ∈ S, F d)+3))
+  let K := max 1 (M*((S.card:ℝ)^3*(∑ d ∈ S, F d)+3))
   have hK : 1 ≤ K := le_max_left ..
   refine ⟨K,hK,C+2*D,by positivity,?_⟩
   filter_upwards [h₀,hR,hE] with i hs hi he
