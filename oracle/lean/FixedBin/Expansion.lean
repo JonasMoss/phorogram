@@ -105,14 +105,9 @@ private theorem bridge_bound {W : ℝ≥0 → ℝ} {K : ℝ}
   rw [abs_mul, abs_of_nonneg h₀]
   linarith [mul_le_of_le_one_left (abs_nonneg (W 1)) h₁]
 
-/-- Write N = √n, e for the mass error, B for the bridge and U for the
-allowed count error. A single quadratic expansion is uniform in the cut. -/
-private theorem score_control {N e B D U K q r a : ℝ}
-    (hN : 0 < N) (hU : 0 ≤ U) (hK : 0 < K)
-    (hB : |B| ≤ 2*K) (hD : |D| ≤ 2) (hq : 1/100 ≤ q)
-    (hr : r ≤ 1) (he : |N^2*e - N*B| ≤ U)
-    (h₁ : U + (2*K+1) ≤ r*N) (h₂ : 2*U + 100*(2*K+1)^2 ≤ a*r*N) :
-    |e| ≤ r ∧ |D*(N*e-B) + N*(e^2/q)| ≤ a*r := by
+private theorem mass_control {N e B U K : ℝ} (hN : 0 < N)
+    (hB : |B| ≤ 2*K) (he : |N^2*e - N*B| ≤ U) (hU : U ≤ N) :
+    |N*e| ≤ 2*K+1 := by
   have he' : N * |N*e-B| ≤ U := by
     rw [← abs_of_pos hN, ← abs_mul]
     convert he using 1
@@ -121,9 +116,33 @@ private theorem score_control {N e B D U K q r a : ℝ}
     ring
   have hsmall : |N*e-B| ≤ 1 := by
     apply le_of_mul_le_mul_left _ hN
-    linarith [mul_le_of_le_one_left hN.le hr]
-  have hb : |N*e| ≤ 2*K+1 := by
-    linarith [abs_sub_le (N*e) B 0, show |N*e-0| = |N*e| by simp, show |B-0| = |B| by simp]
+    simpa using he'.trans hU
+  have h := abs_sub_le (N*e) B 0
+  rw [sub_zero, sub_zero] at h
+  linarith
+
+/-- On a bounded path the count coupling bounds the mass error at the root-n rate. -/
+theorem kmt_mass_bound {n : ℕ} (hn : 1 ≤ n) {X : Fin n → ℝ} {W : ℝ≥0 → ℝ}
+    {K U : ℝ} (hW : ∀ t : ℝ≥0, (t:ℝ) ≤ 1 → |W t| ≤ K)
+    {t : ℝ} (ht : t ∈ cuts)
+    (he : |(n:ℝ)*(leftCDF X t - F t) - √(n:ℝ)*Penalised.bridgeAt W (F t)| ≤ U)
+    (hU : U ≤ √(n:ℝ)) :
+    |leftCDF X t - F t| ≤ (2*K+1) / √(n:ℝ) := by
+  have hN : 0 < √(n:ℝ) := by positivity
+  nth_rw 1 [← Real.sq_sqrt (Nat.cast_nonneg n)] at he
+  have hb := mass_control hN (bridge_bound hW ht) he hU
+  rw [abs_mul, abs_of_pos hN, mul_comm] at hb
+  exact (le_div_iff₀ hN).mpr hb
+
+/-- Write N = √n, e for the mass error, B for the bridge and U for the
+allowed count error. A single quadratic expansion is uniform in the cut. -/
+private theorem score_control {N e B D U K q r a : ℝ}
+    (hN : 0 < N) (hU : 0 ≤ U) (hK : 0 < K)
+    (hB : |B| ≤ 2*K) (hD : |D| ≤ 2) (hq : 1/100 ≤ q)
+    (hr : r ≤ 1) (he : |N^2*e - N*B| ≤ U)
+    (h₁ : U + (2*K+1) ≤ r*N) (h₂ : 2*U + 100*(2*K+1)^2 ≤ a*r*N) :
+    |e| ≤ r ∧ |D*(N*e-B) + N*(e^2/q)| ≤ a*r := by
+  have hb := mass_control hN hB he (by linarith [mul_le_of_le_one_left hN.le hr])
   constructor
   · apply le_of_mul_le_mul_left _ hN
     rw [abs_mul, abs_of_pos hN] at hb
