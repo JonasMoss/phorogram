@@ -141,38 +141,58 @@ def certify(poly, lo, hi, panels):
                    for k in range(n+1))
 
 
-t, s, c, penalty = map(Q, ('1.35', '1.1', '.66', '3.3'))
+def count_poly(t, s, c, penalty, width, mu, r, long, clip=0):
+    assert long >= t
+    cost = variance = Q(0)
+    trace = [Q(0)]*7
+    for i in range(96):
+        left, right = Q(i, 64), Q(i+1, 64)
+        x = (left+right)/2
+        alpha = down(P((width*x)**2)/(1+t*x**2+s*x**4))
+        assert 0 <= alpha <= 1
+        moments = [(right**(j+1)-left**(j+1))/(j+1) for j in range(7)]
+        cost += alpha**2*(moments[0]+t*moments[2]+s*moments[4])/pi_lo
+        variance += alpha**2*moments[2]/pi_lo
+        for k, coeff in enumerate([1, -Q(1, 12), Q(1, 360), -Q(1, 20160)]):
+            trace[2*k] += 2*alpha*coeff*moments[2*k]/(pi_hi if coeff > 0 else pi_lo)
+    if long > t:
+        # Limit the extra derivative cost outside the chosen long bins.
+        z = Q('2.21')
+        assert clip**2 > z*z*variance and 2*pi_lo*Q('.399')**2 > 1
+        tail = 4*variance*z/(1+z*z)*Q('.399')*expneg(z*z/2, True)
+        assert tail < Q('.0013')
+        cost += (long-t)*tail
+
+    def poly(u, response):
+        A, B = 2520*s, 60*u
+        denom = [A, 0, B+A/(12*u), 0, 1+B/(12*u)]
+        out = [Q(0)]*(len(response)+5)
+        for j, q in enumerate(denom):
+            out[j] += penalty*q
+            out[j+1] -= (c*c/u+cost+r+penalty*mu+(u-t)*clip**2)*q
+            for k, f in enumerate(response):
+                out[j+1+k] += f*q
+        out[3] += A*(1+c/u)**2/12
+        out[5] += B*(1+c/u)**2/12
+        return out
+
+    return poly(t, trace), poly(long, trace), poly(long, [0])[::-1]
+
+
 mu, r = Q('.352'), Q('.83')
-cost = Q(0)
-trace = [Q(0)]*7
-for i in range(96):
-    left, right = Q(i, 64), Q(i+1, 64)
-    x = (left+right)/2
-    alpha = down(P((Q('2.8')*x)**2)/(1+t*x**2+s*x**4))
-    assert 0 <= alpha <= 1
-    I = [(right**(j+1)-left**(j+1))/(j+1) for j in range(7)]
-    cost += alpha**2*(I[0]+t*I[2]+s*I[4])/pi_lo
-    for k, coeff in enumerate([1, -Q(1, 12), Q(1, 360), -Q(1, 20160)]):
-        trace[2*k] += 2*alpha*coeff*I[2*k]/(pi_hi if coeff > 0 else pi_lo)
-
-
-def count_poly(response):
-    A, B = 2520*s, 60*t
-    denom = [A, 0, B+A/(12*t), 0, 1+B/(12*t)]
-    out = [Q(0)]*(len(response)+5)
-    for j, q in enumerate(denom):
-        out[j] += penalty*q
-        out[j+1] -= (c*c/t+cost+r+penalty*mu)*q
-        for k, f in enumerate(response):
-            out[j+1+k] += f*q
-    out[3] += A*(1+c/t)**2/12
-    out[5] += B*(1+c/t)**2/12
-    return out
-
-
-certify(count_poly(trace), Q(0), Q(7), 70)
-certify(count_poly([0])[::-1], Q(0), Q(1, 7), 10)
+short, _, far = count_poly(Q('1.35'), Q('1.1'), Q('.66'), Q('3.3'), Q('2.8'),
+                           mu, r, Q('1.35'))
+certify(short, Q(0), Q(7), 70)
+certify(far, Q(0), Q(1, 7), 10)
 print('Bin density under risk .83 exceeds .352')
+
+short, middle, far = count_poly(Q('.44'), Q('1.42'), Q('.648'), Q('3.18'), Q('2.9'),
+                                Q('.358'), Q('.8255'), Q('1.55'), Q('.338'))
+split, cutoff = Q('4.24'), Q('7.09')
+certify(short, Q(0), split, 80)
+certify(middle, split, cutoff, 60)
+certify(far, Q(0), 1/cutoff, 12)
+print('Bin density under risk .8255 exceeds .358')
 
 # Homogeneous-gap §7. Large prices, a full window, always at a minimum.
 u = Q('1.32')
