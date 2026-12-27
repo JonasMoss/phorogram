@@ -129,6 +129,8 @@ width-and-price	entry	oracle/entries/width-and-price.md	4558	1
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/sim/homogeneous/check-count.py	494	0
+width-and-price	keep	oracle/sim/homogeneous/check-local-pairs.py	547	0
+width-and-price	keep	oracle/sim/homogeneous/check-local-phases.py	315	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	4709	0
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0

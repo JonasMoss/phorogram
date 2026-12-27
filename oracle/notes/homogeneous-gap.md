@@ -2651,9 +2651,10 @@ rules out spare length of at most $3\%$. It remains to control the loss
 at more widely spaced cuts.
 
 The [radius-six calculation](knot-noise.md#resuming-the-radius-six-calculation)
-now has [bounds for large peaks](knot-noise.md#how-often-a-large-loss-is-forced).
-The [rare-event bound](knot-noise.md#how-many-paths-must-the-score-comparison-cover)
-shows that a comparison based on the cheapest bin at each point
-must improve that benchmark on more than $7.5\%$ of paths. Try local
-score comparisons on moderate increments with common outer cuts.
+has bounds for [small losses](knot-noise.md#paths-close-to-the-minimum-loss)
+and [large peaks](knot-noise.md#how-often-a-large-loss-is-forced).
+The [four lattices](knot-noise.md#why-moving-the-cuts-alone-cannot-suffice)
+show why a common list and fixed-count score comparisons still leave
+too much freedom. Try three bins against two with a new cut on the
+[paired intervals](knot-noise.md#pairing-points-one-bin-apart).
 A bound at this pair would still leave the other widths and prices to check.

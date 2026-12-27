@@ -105,7 +105,9 @@ At price zero the comparison is open for $1.17<\delta<2.537$.
 At $\delta=1.9$ the [local test](../notes/knot-noise.md#how-many-paths-must-the-score-comparison-cover)
 cannot settle it by checking the score on only $7.5\%$ of paths
 and using the cheapest bin at each point elsewhere (Paper, checked by
-an independent AI agent).
+an independent AI agent). A [four-lattice bound](../notes/knot-noise.md#why-moving-the-cuts-alone-cannot-suffice)
+also rules out relying on comparisons at the same or higher bin count
+alone (Computer-assisted).
 
 **The minimum itself** (Paper, checked by an independent AI agent). It
 [is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices). Even choosing the width and price after
