@@ -15,6 +15,10 @@ Add 0 and 1. Divide each count by $n$ times the actual bin width in $x$. Average
 Every histogram is a density. For **every** density in $H^2[0,1]$ the mean integrated squared error is $O(n^{-4/5})$, including for $f(x)=2x$.
 A common random translation of the phases modulo one works too.
 
+![Three shifted grids before and after moving the cuts, and the resulting bias on the ramp](irregular.svg)
+
+*Left, three phases with spacing $s=1/10$. Right, the continuous average over phases for $f(x)=2x$ at the same spacing. With $\phi$ extended constantly at both ends, the bias at $x=\phi(t)$ is $s^{-1}\int_{t-s}^{t+s}\phi(u)\,du-2x$. This follows by averaging the two bin endpoints. The small interior bias of the sine map buys a large reduction near the ends.*
+
 * **Why move the cuts?** Averaging cancels the first-order error of the bin midpoint in the interior. At an end the midpoint can only move one way. The map makes the first and last bins at most of order $m^{-2}$ while most have order $m^{-1}$. [Result B](#b-narrow-bins-at-the-ends) gives the bias and variance, also for random cuts.
 * **How random?** [Result A](#a-which-kernels-can-a-random-grid-give) goes from a stationary random partition to its equivalent kernel and back. Changing the gaps changes the kernel. Varying their scale with location does a different job. [Result C](#c-how-many-trees) explains why independent trees need about $m^2$ draws at this rate. [Result D](#d-the-best-blind-forest) gives a lower bound over all data-independent mixtures and the sharp constant for densities with slope bounded away from zero.
 * **What if the cuts use the data?** [Theorems 3 and 4](#theorem-3-with-enough-choice-there-is-no-forest) concern a Brownian model. With many candidates the trees can all become the same tree. With a fixed number they retain a gain on sufficiently long intervals. The sample results A–D concern cuts independent of the observations.
@@ -289,6 +293,24 @@ Indeed for smooth $f$ the second-order polynomials in $u_j$ converge in grid ave
 In the variance proof of B the rescaled interior row now averages the indicators of $[-u_j,1-u_j]$ to first order. These converge to the triangle since the fraction in any subinterval differs from its length by at most $2/B$. Perturbing endpoints by $O_\eta(s)$ and heights by $O_\eta(s)$ does not affect the limit. The end strips meet at most $2\eta/s+4$ bins per tree. Jensen gives the variance bound even for bounded $B$. $\square$
 
 **Bootstrap with blind cuts (Paper).** Give each tree its own independent size-$n$ resample with replacement, still choosing cuts independently of the observations and resamples. The infinite forest is unchanged. Given the data and partitions, the extra integrated variance is the sum over all bins of $\hat p_I(1-\hat p_I)/(nB^2|I|)$, where $\hat p_I=N_I/n$. On averaging, $E[\hat p_I(1-\hat p_I)]=(1-1/n)p_I(1-p_I)$ for $p_I=\int_I f$. Thus the extra risk is $(1-1/n)/B$ times the average single-tree sampling variance. This argument does not cover splits chosen using the resample.
+
+### Finite-sample check
+
+**Simulation.** [Code and estimator](../sim/irregular.py). These are numerical evaluations of finite-sample risk, with no Monte Carlo error.
+Set $n=m^5$, $B=m$, $s=1/m$ as in the opening recipe. All entries are multiplied by $n^{4/5}$.
+The first three columns of results use $f=2x$. The last uses $f=6x(1-x)$.
+
+| $m$ | Ramp, recipe | Ramp, redraw shifts | Ramp, unmapped | Beta(2,2), recipe |
+|--:|--:|--:|--:|--:|
+| 8 | 1.938 | 6.118 | 1.677 | 5.665 |
+| 16 | 2.037 | 10.702 | 2.536 | 6.140 |
+| 32 | 2.080 | 19.571 | 4.167 | 6.284 |
+| 64 | 2.099 | 37.163 | 7.384 | 6.330 |
+| 128 | 2.108 | 72.278 | 13.792 | 6.346 |
+
+* **Redraw shifts** samples $m$ times with replacement from the same $m$ mapped grids. Use (1) with the uniform law on this finite set. **Unmapped** uses every shift once but leaves cuts at $x=t$. Both comparisons keep $s$ fixed at the recipe's choice. Neither column optimizes its own bandwidth.
+* C predicts $A+Q+D=\pi^4/108+\pi^2/18+2/3=2.117$ (rounded) for the ramp and $\pi^4/20+\pi^2/10+1/2=6.357$ for Beta(2,2). The two middle columns grow at this scaling. Repeated shifts cost order $m$ by (1). For the unmapped ramp the leading contribution is $m/10$ by A, since spacing the phases changes the mean midpoint by $O(s/B)$ uniformly (bounded variation in phase).
+* For the calculation, integrate the squared population error on the union of the cuts. In the variance identity of B every ordered bin pair $I,J$ contributes $|I\cap J|\int_{I\cap J}f/(B^2 |I||J|)$ to the first term. This includes pairs from different trees because all use the same observations.
 
 ## D. The best blind forest
 

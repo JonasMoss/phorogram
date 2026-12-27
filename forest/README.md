@@ -11,9 +11,10 @@ Proofs on paper and simulations by AI agents. Only Theorems 1–4 have been inde
 
 ## Reproduce the calculations
 
-Run from this directory.
+Run from this directory. The [finite-sample check](notes/forests.md#finite-sample-check) uses Python 3 with NumPy. In [irregular.py](sim/irregular.py), `edges, heights = fit(sample)` computes the opening recipe. Each height applies between two successive edges.
 
 ```
+python3 sim/irregular.py                                    # exact bin overlaps, ramp and Beta(2,2)
 g++ -O3 -march=native -std=c++17 sim/forest.cpp -o forest     # local model on [0,L]
 ./forest 512 8 12 3 40 1 4 16 64 256 0                        # L=512, mesh 1/8, 12 paths, seed 3, 40 trees, then the numbers of cuts M (0 = all)
 g++ -O3 -march=native -std=c++17 sim/samples.cpp -o samples   # samples from f=2x on [0,1]
