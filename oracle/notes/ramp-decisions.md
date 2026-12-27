@@ -1,5 +1,7 @@
 # Exact decisions for the ramp
 
+See [the Lean table proof and the conic reduction](ramp-cones.md) for the newer scan with a finer mesh.
+
 See [quantitative gap and random samples](ramp-gap.md) for expected polynomial time for exact counts under bounded densities.
 
 Draft proof, building on the [candidate and screening lemmas](ramp-runs.md). The input consists of distinct rational observations in $(0,1)$, an optional rational threshold or rational feasible histogram, and any integer count threshold. Write $N$ for total input bit length. We use the closed count convention and $f(x)=2x$. No simplicity or loss gap is assumed.

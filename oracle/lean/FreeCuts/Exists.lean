@@ -157,13 +157,19 @@ divided with a loss of at most `v`. -/
 def reach (f : ℝ → ℝ) (X : Fin n → ℝ) (i : ℕ) : Set (ℝ × ℝ) :=
   {x | 0 ≤ x.1 ∧ ∃ s, IsTail X (x.1, i) s ∧ loss f n ((x.1, i) :: s) ≤ x.2}
 
+/-- Reachability restricted by a predicate on the number of occupied bins.
+After removing one occupied bin, shift the predicate by one. -/
+def reachWith (f : ℝ → ℝ) (X : Fin n → ℝ) (i : ℕ) (P : ℕ → Prop) : Set (ℝ × ℝ) :=
+  {x | 0 ≤ x.1 ∧ ∃ s, IsTail X (x.1, i) s ∧ loss f n ((x.1, i) :: s) ≤ x.2 ∧
+    P (bins ((x.1, i) :: s))}
+
 /-- Split off the first occupied bin. -/
-theorem mem_reach {i : ℕ} (hi : i < n) {t v : ℝ} : (t, v) ∈ reach f X i ↔
+theorem mem_reachWith (P : ℕ → Prop) {i : ℕ} (hi : i < n) {t v : ℝ} : (t, v) ∈ reachWith f X i P ↔
     0 ≤ t ∧ (below X t ≤ i ∧ i ≤ upto X t) ∧ ∃ j ∈ Finset.Ioc i n, ∃ a b : ℝ, t ≤ a ∧ a < b ∧
       b ≤ 1 ∧ (below X a ≤ i ∧ i ≤ upto X a) ∧
-      (b, v - binLoss f n (a, i) (b, j)) ∈ reach f X j := by
+      (b, v - binLoss f n (a, i) (b, j)) ∈ reachWith f X j (fun k => P (1 + k)) := by
   constructor
-  · rintro ⟨h0, s, hs, hl⟩
+  · rintro ⟨h0, s, hs, hl, hp⟩
     simp only at h0 hs hl
     refine ⟨h0, hs.count (t, i) (by simp), ?_⟩
     induction s generalizing t with
@@ -176,21 +182,31 @@ theorem mem_reach {i : ℕ} (hi : i < n) {t v : ℝ} : (t, v) ∈ reach f X i �
       simp only at hq
       rcases hc.2.eq_or_lt with rfl | hlt
       · obtain ⟨j, hj, a, b', h1, h2⟩ := ih (h0.trans hc.1.le) hs.tail (by
-          rw [loss, binLoss_empty (by rfl)] at hl; simpa using hl)
+          rw [loss, binLoss_empty (by rfl)] at hl; simpa using hl) (by simpa [bins] using hp)
         exact ⟨j, hj, a, b', hc.1.le.trans h1, h2⟩
       · refine ⟨j, by simp [hlt, hq.2], t, b, le_rfl, hc.1, hq.1, hs.count (t, i) (by simp),
-          h0.trans hc.1.le, s, hs.tail, ?_⟩
+          h0.trans hc.1.le, s, hs.tail, ?_, by simpa [bins, hlt] using hp⟩
         rw [loss] at hl; simp only; linarith
-  · rintro ⟨h0, h1, j, hj, a, b, h2, h3, h4, h5, h6, s, hs, hl⟩
+  · rintro ⟨h0, h1, j, hj, a, b, h2, h3, h4, h5, h6, s, hs, hl, hp⟩
     simp only at hs hl
     have hj' := Finset.mem_Ioc.1 hj
     have ha : IsTail X (a, i) ((b, j) :: s) := hs.cons h3 hj'.1.le h5
     have hl' : loss f n ((a, i) :: (b, j) :: s) ≤ v := by rw [loss]; linarith
+    have hp' : P (bins ((a, i) :: (b, j) :: s)) := by simpa [bins, hj'.1] using hp
     refine ⟨h0, ?_⟩
     rcases h2.eq_or_lt with rfl | hlt
-    · exact ⟨_, ha, hl'⟩
-    · refine ⟨_, ha.cons hlt le_rfl h1, ?_⟩
+    · exact ⟨_, ha, hl', hp'⟩
+    · refine ⟨_, ha.cons hlt le_rfl h1, ?_, ?_⟩
       rw [loss, binLoss_empty (by rfl)]; simpa using hl'
+      simpa only [bins, lt_self_iff_false, ite_false, zero_add] using hp'
+
+/-- Split off the first occupied bin. -/
+theorem mem_reach {i : ℕ} (hi : i < n) {t v : ℝ} : (t, v) ∈ reach f X i ↔
+    0 ≤ t ∧ (below X t ≤ i ∧ i ≤ upto X t) ∧ ∃ j ∈ Finset.Ioc i n, ∃ a b : ℝ, t ≤ a ∧ a < b ∧
+      b ≤ 1 ∧ (below X a ≤ i ∧ i ≤ upto X a) ∧
+      (b, v - binLoss f n (a, i) (b, j)) ∈ reach f X j := by
+  simpa only [reachWith, reach, Set.mem_ofPred_eq, and_true] using
+    (mem_reachWith (f := f) (X := X) (t := t) (v := v) (fun _ => True) hi)
 
 theorem loss_lower (hf : IsDensity f) (hn : 0 < n) : ∃ C : ℝ, ∀ (s : List Knot) (p : Knot),
     0 ≤ p.1 → IsTail X p s → -C ≤ loss f n (p :: s) := by
@@ -246,20 +262,40 @@ theorem reach_done (h1 : below X 1 ≤ n ∧ n ≤ upto X 1) : reach f X n =
     · have h3 : IsTail X (t, n) [(1, n)] := he.cons hlt le_rfl h2
       exact ⟨_, h3, (loss_done _ _ h3 rfl).trans_le hv⟩
 
-theorem closed_reach (hf : IsDensity f) (hn : 0 < n) (hX : below X 1 ≤ n ∧ n ≤ upto X 1)
-    (i : ℕ) (hi : i ≤ n) : IsClosed (reach f X i) := by
+theorem closed_reachWith (hf : IsDensity f) (hn : 0 < n) (hX : below X 1 ≤ n ∧ n ≤ upto X 1)
+    (i : ℕ) (hi : i ≤ n) (P : ℕ → Prop) : IsClosed (reachWith f X i P) := by
   obtain ⟨C, hC⟩ := loss_lower (X := X) hf hn
   obtain ⟨δ, _, hδ, _, hb⟩ := binLoss_lower hf hn
   have hn' : (0 : ℝ) < n := by exact_mod_cast hn
-  induction hk : n - i using Nat.strong_induction_on generalizing i with
+  induction hk : n - i using Nat.strong_induction_on generalizing i P with
   | _ k ih =>
   rcases hi.eq_or_lt with rfl | hlt
-  · rw [reach_done hX]
-    exact (((isClosed_Ici.preimage continuous_fst).inter
+  · have done : ∀ t s, IsTail X (t, i) s → bins ((t, i) :: s) = 0 := by
+      intro t s hs
+      have hl := bins_add_le s (t, i) hs.chain
+      have he := hs.last
+      rw [List.getLast?_eq_some_getLast (by simp), Option.some.injEq] at he
+      rw [he] at hl
+      simp at hl
+      exact hl
+    by_cases hp : P 0
+    · have eq : reachWith f X i P = reach f X i := by
+        ext x
+        exact ⟨fun ⟨h,s,hs,hl,_⟩ => ⟨h,s,hs,hl⟩,
+          fun ⟨h,s,hs,hl⟩ => ⟨h,s,hs,hl,by rw [done _ _ hs]; exact hp⟩⟩
+      rw [eq, reach_done hX]
+      exact (((isClosed_Ici.preimage continuous_fst).inter
       (isClosed_Iic.preimage continuous_fst)).inter
       ((closed_upto X i).preimage continuous_fst)).inter (isClosed_Ici.preimage continuous_snd)
+    · have eq : reachWith f X i P = ∅ := by
+        apply Set.eq_empty_of_forall_notMem
+        rintro x ⟨_,s,hs,_,hc⟩
+        rw [done _ _ hs] at hc
+        exact hp hc
+      rw [eq]
+      exact isClosed_empty
   refine IsSeqClosed.isClosed fun x y hx hy => ?_
-  have hx' := fun k => (mem_reach (f := f) (X := X) hlt (t := (x k).1) (v := (x k).2)).1 (hx k)
+  have hx' := fun k => (mem_reachWith P (f := f) (X := X) hlt (t := (x k).1) (v := (x k).2)).1 (hx k)
   choose h0 hcount j hj a b hta hab hb1 hac hr using hx'
   let K : Set ((ℝ × ℝ) × ℕ) := (Icc 0 1 ×ˢ Icc 0 1) ×ˢ (Finset.Ioc i n : Set ℕ)
   have hK : IsCompact K :=
@@ -288,7 +324,7 @@ theorem closed_reach (hf : IsDensity f) (hn : 0 < n) (hX : below X 1 ≤ n ∧ n
     rw [not_le, lt_min_iff] at hc
     have hjk := Finset.mem_Ioc.1 (hj (φ k))
     have h1 := (hb (a (φ k), i) (b (φ k), j (φ k)) (ha0 _) (hab _) (hb1 _) hjk.1 hjk.2).2 hc.1
-    obtain ⟨hb0, s, hs, hl⟩ := hr (φ k)
+    obtain ⟨hb0, s, hs, hl, _⟩ := hr (φ k)
     have h2 := (hC s _ hb0 hs).trans hl
     simp only at h1 h2
     have hp : 0 < b (φ k) - a (φ k) := sub_pos.2 (hab _)
@@ -323,13 +359,17 @@ theorem closed_reach (hf : IsDensity f) (hn : 0 < n) (hX : below X 1 ≤ n ∧ n
       (h : ∀ k, below X (t k) ≤ i ∧ i ≤ upto X (t k)) : below X t₀ ≤ i ∧ i ≤ upto X t₀ :=
     ⟨(closed_below X i).mem_of_tendsto ht (Eventually.of_forall fun k => (h k).1),
       (closed_upto X i).mem_of_tendsto ht (Eventually.of_forall fun k => (h k).2)⟩
-  refine (mem_reach hlt).2 ⟨ge_of_tendsto lt (Eventually.of_forall fun k => h0 _),
+  refine (mem_reachWith P hlt).2 ⟨ge_of_tendsto lt (Eventually.of_forall fun k => h0 _),
     cl _ _ lt fun k => hcount _, j₀, hj₀, a₀, b₀, le_of_tendsto_of_tendsto' lt la fun k => hta _,
     hgap₀, le_of_tendsto lb (Eventually.of_forall fun k => hb1 _), cl _ _ la fun k => hac _, ?_⟩
-  refine (ih (n - j₀) (by omega) j₀ hj'.2 rfl).mem_of_tendsto (lb.prodMk_nhds (lv.sub hcl)) ?_
+  refine (ih (n - j₀) (by omega) j₀ hj'.2 (fun k => P (1 + k)) rfl).mem_of_tendsto (lb.prodMk_nhds (lv.sub hcl)) ?_
   filter_upwards [lj] with k hk
   have := hr (φ k)
   rwa [hk] at this
+
+theorem closed_reach (hf : IsDensity f) (hn : 0 < n) (hX : below X 1 ≤ n ∧ n ≤ upto X 1)
+    (i : ℕ) (hi : i ≤ n) : IsClosed (reach f X i) := by
+  simpa only [reachWith, reach, and_true] using closed_reachWith hf hn hX i hi (fun _ => True)
 
 /-- **Optimal histograms exist.** -/
 theorem exists_optimal (hf : IsDensity f) (hn : 0 < n) (hX : ∀ i, X i ∈ Icc (0 : ℝ) 1) :

@@ -23,40 +23,85 @@ def search(x, j, B, exhaustive):
     lo = [int(a*scale) for a,b in x]
     hi = [-int(-b*scale//1) for a,b in x]
     top = -int(-B[1]*scale//1)
-    seen = set()
-    for cell in range(32*n+16, 27*D+1):
-        s, offset, path = 0, 0, ()
+
+    def trace(cell):
+        # Keep the two failure directions distinct. A failure on each
+        # side of the allowed interval can hide a success in the middle.
+        s, offset = 0, 0
+        decisions = bytearray()
         for r in range(1,j+1):
-            v = cell-32*n*(s+r)  # D times the trial squared height
+            v = cell-32*n*(s+r)
             if v < 16:
                 break
             width = isqrt((4*(r-s)*scale)**2//v)
             y = top-offset-width
-            if y >= lo[j-r] and (y-hi[j-r+1]-scale//(64*D))*v <= scale:
+            if y < lo[j-r]:
+                decisions.append(0)
+            elif (y-hi[j-r+1]-scale//(64*D))*v > scale:
+                decisions.append(2)
+            else:
+                decisions.append(1)
+                offset += width
+                s = r
+        return decisions
+
+    # For a fixed prefix, y increases with cell and the upper threshold
+    # decreases. Equal endpoint traces certify every cell in between.
+    # Traverse left to right to preserve the deterministic tie order.
+    def blocks(left, right, first, last):
+        if first == last:
+            yield first
+        elif right == left+1:
+            yield first
+            yield last
+        else:
+            mid = (left+right)//2
+            yield from blocks(left, mid, first, trace(mid))
+            yield from blocks(mid+1, right, trace(mid+1), last)
+
+    seen = set()
+    left, right = 32*n+16, 27*D
+    for decisions in blocks(left, right, trace(left), trace(right)):
+        path, s = (), 0
+        for r, decision in enumerate(decisions, 1):
+            if decision == 1:
                 path += (r-s,)
                 if path not in seen:
                     seen.add(path)
                     yield path
-                offset += width
                 s = r
 
 
 def bounded_widths(p, c, length, scale, n):
-    """Approximate widths for a potential optimal edge, using only integers."""
-    low, high = F(1,n*n), F(25)
+    """Evaluate the rounded widths using a common dyadic denominator."""
+    if len(p) == 1:
+        return [length]
+    # For a trial z, the squared width in ticks is A / (B*n²*z + C).
+    # Clear the rational denominators just once, outside the search.
+    terms = []
+    for mass, offset in zip(p,c):
+        num = (n*scale*mass)**2
+        shift = n*n*(c[-1]-offset)
+        terms.append((num.numerator*shift.denominator,
+                      num.denominator*shift.denominator,
+                      num.denominator*shift.numerator))
+    target = length*scale
+    floor = target.numerator//target.denominator
+    ceil = -(-target.numerator//target.denominator)
+    low, high, den = 1, 25*n*n, 1
     while True:
-        z = (low+high)/2
-        widths = []
-        for mass, a in zip(p,c):
-            square = (scale*mass)**2/(z+c[-1]-a)
-            widths.append(F(isqrt(square.numerator//square.denominator),scale))
-        total = sum(widths)
-        if total <= length <= total+F(n,scale) or (high-low)*n**3 <= F(1,scale):
-            return widths
-        if total > length:
-            low = z
+        # The endpoints of the bracket are low/(n² den), high/(n² den).
+        mid = low+high
+        twice = 2*den
+        ticks = [isqrt(a*twice//(b*mid+d*twice)) for a,b,d in terms]
+        total = sum(ticks)
+        if (total <= floor and ceil <= total+n) or (high-low)*n*scale <= den:
+            return [F(w,scale) for w in ticks]
+        if total > floor:
+            low, high = mid, 2*high
         else:
-            high = z
+            low, high = 2*low, mid
+        den = twice
 
 
 def exact_widths(p,c,length):

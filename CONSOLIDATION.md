@@ -41,7 +41,7 @@ assigns to the entry. The first three carry the main story.
 | `fluctuations` | Variance, normal limits, ties and uniqueness | 28 |
 | `grid-counts` | The number of bins when edges lie on a grid | 47 |
 
-Another 22 files are project pages and older manuscripts. The four notes on
+Another 22 files are project pages and older manuscripts. The seven notes on
 computing the ramp oracle stay parked. Splines, forests and Cantor histograms are
 already separate projects. `runs` and `regular` are nearly finished: the
 [pseudo-regular paper](oracle/note/pseudo-regular.pdf) and the

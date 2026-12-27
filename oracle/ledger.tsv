@@ -25,6 +25,9 @@ ramp	base	oracle/notes/ramp-computation.md	542	0
 ramp	proof	oracle/notes/ramp-decisions.md	1698	0
 ramp	proof	oracle/notes/ramp-gap.md	1832	0
 ramp	proof	oracle/notes/ramp-runs.md	2352	0
+ramp	proof	oracle/notes/ramp-bits.md	1315	0
+ramp	proof	oracle/notes/ramp-cones.md	2214	0
+ramp	proof	oracle/notes/ramp-implementation.md	2440	0
 regular	base	oracle/notes/regular-results.md	2767	0
 regular	proof	oracle/note/regular-grid.tex	810	0
 regular	proof	oracle/notes/regular-eight-exact.md	2936	0
