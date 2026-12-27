@@ -1,5 +1,6 @@
 module
 public import HistogramAIC.Calibration
+public import HistogramAIC.Pairs
 public import Penalised.BrownianPeak
 import Mathlib.Tactic
 
