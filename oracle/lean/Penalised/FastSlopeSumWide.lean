@@ -81,17 +81,16 @@ theorem widen (h : Global Q w T Y R) (ht : T ≤ K) : Global Q w K Y R := by
   exact (Finset.sum_le_sum fun e _ => max_le_max
     (sub_le_sub_left ht (ShapePacking.square Q Y e)) le_rfl).trans (h B hb hd)
 
-theorem expected (reg : Regime atTop N V W A) (hf : H1Density f)
-    (P : Conditions f D S l U) :
+theorem expected_of_model (reg : Regime atTop N V W A) (hf : H1Density f)
+    (hmod : MarkedCell.Model (ext f) g l U T) :
     ∃ C > (0:ℝ), ∀ᶠ i in atTop, ∃ J : (Fin (N i) → ℝ) → ℝ,
       Integrable J (ScanPooled.data f (N i)) ∧ (∀ Y, 0 ≤ J Y) ∧
       W i * (∫ Y, J Y ∂ScanPooled.data f (N i)) ≤ C/(V i)^2 ∧
       ∀ᵐ Y ∂ScanPooled.data f (N i), Global (densLaw (ext f)) (A i) (2*V i) Y (J Y) := by
-  obtain ⟨_,hmod⟩ := MarkedPieces.model hf P
-  have hl := P.pos
+  have hl := hmod.pos
   have hU := hl.trans_le hmod.ordered
   obtain ⟨C,hC,hR⟩ := ShapePairRate.global_bound reg hl hU 1 hmod.dens hmod.slopes
-  obtain ⟨_,h₀⟩ := SlopeSumSample.safe reg hf P (le_refl 0) (le_refl 0)
+  obtain ⟨_,h₀⟩ := SlopeSumSample.safe_of_bounds reg hf hmod.positive hmod.upper (le_refl 0) (le_refl 0)
   let c := ShapePairRate.factor 1 l U
   have hc : 0 ≤ c := by unfold c ShapePairRate.factor ShapePairRate.bound; positivity
   have hlog : Tendsto (fun i => log (V i)/V i) atTop (𝓝 0) := by
@@ -129,5 +128,14 @@ theorem expected (reg : Regime atTop N V W A) (hf : H1Density f)
     linarith only [ht.2]
   filter_upwards [ha] with Y hy
   exact widen (remove_cutoff hmod.dens hmod.slopes hl hs.sample hs.width hu ht.1 hy) ht.2
+
+theorem expected (reg : Regime atTop N V W A) (hf : H1Density f)
+    (P : Conditions f D S l U) :
+    ∃ C > (0:ℝ), ∀ᶠ i in atTop, ∃ J : (Fin (N i) → ℝ) → ℝ,
+      Integrable J (ScanPooled.data f (N i)) ∧ (∀ Y, 0 ≤ J Y) ∧
+      W i * (∫ Y, J Y ∂ScanPooled.data f (N i)) ≤ C/(V i)^2 ∧
+      ∀ᵐ Y ∂ScanPooled.data f (N i), Global (densLaw (ext f)) (A i) (2*V i) Y (J Y) := by
+  obtain ⟨_,hm⟩ := MarkedPieces.model hf P
+  exact expected_of_model reg hf hm
 
 end OracleCount.Penalised.Extreme.Fast.SlopeSumWide

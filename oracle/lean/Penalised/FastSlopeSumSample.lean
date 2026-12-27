@@ -18,7 +18,8 @@ variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} {E : Set Ω}
 variable {P Q : ℝ → Bins} {z : ℝ}
 variable {k : ℕ} {u : ℝ}
 
-theorem safe (reg : Regime atTop N V H U) (hf : H1Density f) (P : Conditions f D S l A)
+theorem safe_of_bounds (reg : Regime atTop N V H U) (hf : H1Density f)
+    (hpos : ∀ x ∈ Icc (0:ℝ) 1, 0 < ext f x) (hup : ∀ x ∈ Icc (0:ℝ) 1, ext f x ≤ A)
     (ha : 0 ≤ α) (hg : 0 ≤ γ) :
     ∃ k : ℕ, ∀ᶠ i in atTop, Safe (N i) k f α γ (U i) (H i) (V i) ∧
       4*(V i)*(U i) ≤ H i ∧ H i / (V i)^6 < H i / (4*V i) := by
@@ -41,7 +42,7 @@ theorem safe (reg : Regime atTop N V H U) (hf : H1Density f) (P : Conditions f D
     nlinarith [log_le_sub_one_of_pos (show 0 < (N i:ℝ) by linarith)]
   have hq : 0 < V i := by linarith
   refine ⟨⟨hn,hL,hcap,hw,hd.1,⟨hh,hs.le⟩,?_,ha,hg,hk',hka,hkg,hf',hf.dens.cont,
-    fun x hx => ⟨P.pos.trans_le (P.lower x hx),(P.upper x hx).trans hA⟩,hi⟩,?_,?_⟩
+    fun x hx => ⟨hpos x hx,(hup x hx).trans hA⟩,hi⟩,?_,?_⟩
   · rw [← one_div,div_le_iff₀ hh]
     have ht := pow_le_of_le_one hh.le hs.le (by decide : (3:ℕ) ≠ 0)
     exact le_trans (by linarith : (1:ℝ) ≤ (N i:ℝ)*(H i)^3)
@@ -51,6 +52,12 @@ theorem safe (reg : Regime atTop N V H U) (hf : H1Density f) (P : Conditions f D
   refine div_lt_div_of_pos_left hh (by positivity) ?_
   have ht := pow_le_pow_left₀ (show (0:ℝ) ≤ 4 by norm_num) hL 5
   linarith only [mul_le_mul_of_nonneg_left ht hq.le,hq]
+
+theorem safe (reg : Regime atTop N V H U) (hf : H1Density f) (P : Conditions f D S l A)
+    (ha : 0 ≤ α) (hg : 0 ≤ γ) :
+    ∃ k : ℕ, ∀ᶠ i in atTop, Safe (N i) k f α γ (U i) (H i) (V i) ∧
+      4*(V i)*(U i) ≤ H i ∧ H i / (V i)^6 < H i / (4*V i) :=
+  safe_of_bounds reg hf (fun x hx => P.pos.trans_le (P.lower x hx)) P.upper ha hg
 
 theorem error (R : Safe n k f α γ w h L) :
     L * (1/(n:ℝ)^(k+7) * (2*SlopeSumEnvelope.ceiling n k)) ≤ 12/(n:ℝ) := by

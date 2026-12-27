@@ -1,5 +1,6 @@
 module
-public import Penalised.FastSlopeSumFlats
+public import Penalised.FastShapeSeparation
+public import Penalised.FastMarkedBias
 public import Mathlib.Topology.ContinuousMap.Polynomial
 public import Mathlib.RingTheory.Polynomial.Basic
 public import Mathlib.Analysis.Calculus.Deriv.Polynomial
