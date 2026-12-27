@@ -134,6 +134,8 @@ g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -DPEAKS tes
 
 This floating-point pilot averaged 3.197105 over 768 paths and 3968 slabs. Individual slab means ranged from 3.082708 to 3.281070, with marginal standard errors up to 0.0641. Mean midpoint count was 100,619. No path exhausted the budget. In the two deterministic tests only the slab containing the switch was unresolved, including the change between opposite signs.
 
+The accelerated regression also compares the new enclosures with the original single-parameter search on the same path. It tests the two endpoints and midpoint of every resolved piece at 216 seeded nodes over nine root sizes. The location, path-value and squared-noise intervals overlapped on all 1,062 comparisons. There were 124 unresolved slabs in total across these nodes. These checks can detect contradictions but cannot certify either implementation.
+
 ### Fresh guarded experiment
 
 The `-DANCHOR -DPEAKS` build fixes the index range to 128 through 4095 inclusive. Use fresh files in an empty directory. The earlier 128-slab test stays fixed. The first look uses four batches of 4096 fresh paths. Require every remaining product to reach 20,000. If needed the only further look uses 32,768 paths in total, combining the first four batches with four more and requiring the same threshold. Never replace a failed batch.

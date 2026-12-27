@@ -1,4 +1,4 @@
-// Deterministic arithmetic regression. No Brownian sampling claim.
+// Arithmetic and seeded regressions. No Brownian sampling claim.
 #define SWEEP_TEST
 #include "sweep.cpp"
 #include <cassert>
@@ -70,10 +70,57 @@ void check(double peak) {
 #endif
     assert(s.forks>0 && s.merges>0 && !s.result.exhausted);
 }
+#ifdef PEAKS
+// The original single-parameter search independently refines the same
+// Brownian tree. Both boxes must contain the same winner on band success.
+// Probe every returned piece at both ends and its midpoint, including
+// both sides of a shared boundary whenever both pieces resolve.
+void cross_check() {
+    int compared=0, unresolved=0;
+    for (double r:{.5,1.,2.,4.,8.,32.,128.,1024.,1048576.}) {
+        Sweep s(r,61,250000,971);
+        for (int trial=0;trial<24;++trial) {
+            s.tree.clear();
+            s.result={};
+            s.forks=s.merges=0;
+            double w=s.sd[0]*s.normal(s.rng);
+            s.tree.push_back({0,0,w});
+            Node n{{0,0,{0,0}},{endTick,endTick,observed(w)}};
+            Pieces pieces;
+            s.partition(n,0,divisions,pieces);
+            int next=0;
+            for (auto& p:pieces) {
+                assert(p.i==next && p.i<p.j && p.j<=divisions);
+                next=p.j;
+                const Cut& c=p.cut;
+                if (!c.found) {
+                    unresolved+=p.j-p.i;
+                    continue;
+                }
+                for (double a:{scale(p.i), (scale(p.i)+scale(p.j))/2, scale(p.j)}) {
+                    Cut other=s.locate(n,point(power(a)));
+                    assert(other.found);
+                    assert(other.at.lo<=c.at.hi && c.at.lo<=other.at.hi);
+                    assert(other.at.w.lo<=c.at.w.hi && c.at.w.lo<=other.at.w.hi);
+                    assert(other.noiseLo<=c.noiseHi && c.noiseLo<=other.noiseHi);
+                    ++compared;
+                }
+            }
+            assert(next==divisions && !s.result.exhausted);
+        }
+    }
+    assert(compared>=600 && unresolved<1000);
+    std::cout << compared << " shared-path comparisons, " << unresolved
+              << " unresolved slabs across 216 nodes\n";
+}
+#endif
 } // namespace
 
 int main() {
     check(10);
     check(-32);
+#ifdef PEAKS
+    cross_check();
+#endif
     std::cout << "Both changes of winner enclosed over all 4096 slabs\n";
 }
