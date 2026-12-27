@@ -2,6 +2,8 @@
 
 *Brownian model. Paper proof awaiting review. The strict comparison with equal bins remains open.*
 
+The [later alignment bound](cart-align.md) uses the Gaussian score directly and reduces the cutoffs in §1.
+
 The [retry proof](cart-recovery.md) compares each CART cut to a free parabola. But the two cuts can have almost the **same** chord error. We couple all three pieces of the incoming gap together, subtract the two supporting slopes and follow a branch up to its first disagreement. This gives an inverse-length bound with explicit logarithmic factors, without retries.
 
 ## 1. Result

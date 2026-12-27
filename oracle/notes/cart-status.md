@@ -29,7 +29,14 @@ A [branch calculation](cart-local.md) gives a smaller target. Lean verifies that
 
 In [single-pass simulations](../sim/cart/README.md#one-pass-with-shared-totals) at 12 levels on the finer mesh, 28 of 50,000 pairs failed to match. Eleven failed at the last shift, and another eleven retained an original endpoint. These simulations use a fixed terminal scale and localized searches.
 
-The draft reduces the starting length for a total change of 0.0003 in the capped mean from $2^{96}$ to $2^{42}$, and for 0.002 per $L$ in the full risk from $2^{128}$ to $2^{46}$. For a larger tolerance, a certified lower bound of 3.09 on the capped mean throughout $[2^{33},2^{34}]$ would already suffice. These are physical lengths. The [finite test](cart-finite.md) for the full risk and the continuum lower bound on the capped score both remain open.
+**Final alignment.** A [new draft](cart-align.md) uses [Gaussian integration by parts](cart-tilt.md) to bound the probability of a change of winner directly under the conditional bridge law. This lets the branch run three more levels and reduces the charge for the final shift alone to $4.86T/R$, with $64(\log_2 R)^{1/3}\le T<128(\log_2 R)^{1/3}$. The bounds for the entire branch still have a logarithmic term from earlier comparisons.
+
+| Budget over all future doublings | Earlier one-pass cutoff | With the tilt estimate |
+|---|---:|---:|
+| 0.0003 in the capped mean | $2^{42}$ | $2^{28}$ |
+| 0.002 per $L$ in the full risk | $2^{46}$ | $2^{31}$ |
+
+In particular the draft gives a 0.062 capped-mean budget from $2^{20}$ in physical length. A certified lower bound of **3.08 throughout $[2^{20},2^{21}]$** for the capped mean would suffice. The [finite test](cart-finite.md) for the full risk and the continuum lower bound on the capped score both remain open.
 
 ## What to verify next
 
@@ -38,12 +45,13 @@ The draft reduces the starting length for a total change of 0.0003 in the capped
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt
+   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign
    lake env lean oracle/lean/CartCheck.lean
    ```
 
 4. Check the [lattice jump estimate](cart-jumps.md), the marginal bridge laws under adaptive exposure and the two-address argument in [the recovery proof](cart-recovery.md). [CartRecovery.lean](../lean/HaarRisk/CartRecovery.lean) checks contraction from the two block bounds and the tail arithmetic.
-5. Check [the height density envelope](cart-window.md#3-integrating-over-the-height) and [the last alignment step](cart-cancel.md#5-summing-over-histories). [CartWindow.lean](../lean/HaarRisk/CartWindow.lean) and [CartCancel.lean](../lean/HaarRisk/CartCancel.lean) verify deterministic comparisons and budget arithmetic under the stated bounds. The main numerical target is a downward correction bound at feasible lengths together with a certified continuum lower bound throughout one octave.
+5. Check [the height density envelope](cart-window.md#3-integrating-over-the-height) and [the last alignment step](cart-cancel.md#5-summing-over-histories). [CartWindow.lean](../lean/HaarRisk/CartWindow.lean) and [CartCancel.lean](../lean/HaarRisk/CartCancel.lean) verify deterministic comparisons and budget arithmetic under the stated bounds. The original one-pass proof uses this envelope.
+6. Review the [Gaussian tilt argument](cart-tilt.md) and its [application to the conditional bridge](cart-align.md#3-a-tilt-bound-under-the-actual-conditional-law). This route bypasses the lattice tie count and height density envelope. [CartTilt.lean](../lean/HaarRisk/CartTilt.lean) and [CartAlign.lean](../lean/HaarRisk/CartAlign.lean) check finite sum identities, deterministic inequalities and a conditional gap certificate. The main numerical target is a certified continuum lower bound throughout an octave at a feasible length.
 
 ## Related results
 

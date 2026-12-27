@@ -8,6 +8,7 @@ import HaarRisk.CartRecovery
 import HaarRisk.CartWindow
 import HaarRisk.CartCancel
 import HaarRisk.CartTilt
+import HaarRisk.CartAlign
 
 open OracleCount.Cart
 
@@ -71,3 +72,21 @@ open OracleCount.Cart
 #print axioms Tilt.penalty
 #print axioms Tilt.tangent
 #print axioms Tilt.constants
+#print axioms Align.residual_bounds
+#print axioms Align.localization
+#print axioms Align.pruning
+#print axioms Align.draw_bounds
+#print axioms Align.exterior
+#print axioms Align.bridge
+#print axioms Align.variance
+#print axioms Align.geometry
+#print axioms Align.interval
+#print axioms Align.same_cut
+#print axioms Align.height_error
+#print axioms Align.ratio_error
+#print axioms Align.width
+#print axioms Align.root_point
+#print axioms Align.root_moments
+#print axioms Align.accumulate
+#print axioms Align.budgets
+#print axioms Align.branch_gap

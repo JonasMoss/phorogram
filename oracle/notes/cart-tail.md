@@ -2,7 +2,7 @@
 
 *Paper calculation by an AI agent, awaiting review. The cutoff is far too large for the proposed integrations.*
 
-A [subsequent argument](cart-recovery.md#7-explicit-tail-budgets) reaches the same 0.002 budget at $2^{128}$ by retrying after disagreements. The [one-pass argument](cart-cancel.md) reduces that length to $2^{46}$.
+A [subsequent argument](cart-recovery.md#7-explicit-tail-budgets) reaches the same 0.002 budget at $2^{128}$ by retrying after disagreements. The [one-pass argument](cart-cancel.md) reduces that length to $2^{46}$ and [later alignment](cart-align.md) reaches $2^{31}$.
 
 This tracks constants in the [coupling](cart-long.md#4-coupling-a-tree-to-a-forest). Write $L=2\sqrt[3]6$, $h=\log R$ and $D(R)=L|C(2R)-C(R)|$. For $R\ge2^{512}$ we obtain
 $$

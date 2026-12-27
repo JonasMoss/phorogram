@@ -2,7 +2,7 @@
 
 *Paper argument by an AI agent, awaiting review. Brownian model only.*
 
-Later arguments strengthen the rates for the mean and variance by [retrying after disagreements](cart-recovery.md) and by [subtracting the two supporting slopes](cart-cancel.md).
+Later arguments strengthen the rates for the mean and variance by [retrying after disagreements](cart-recovery.md) and by [subtracting the two supporting slopes](cart-cancel.md). A [Gaussian tilt estimate](cart-align.md) reduces the cost of the final alignment.
 
 We can reduce the long-root question to a strict inequality on one octave. The key comparison is between a single CART tree of length $2R$ and a forest of two **independent** CART trees of length $R$. They can be coupled so that most of their cost comes from exactly matching subtrees. This avoids restarting the noise at a selected cut.
 
@@ -193,6 +193,6 @@ For the second bound, choose the phase radius small enough that physical lengths
 Run from the repository root.
 
 ```sh
-lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt
+lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign
 lake env lean oracle/lean/CartCheck.lean
 ```

@@ -103,7 +103,7 @@ For a fixed bump decompose the Brownian path into the Gaussian coefficient along
 
 Now take $m\to\infty$, for example $a=m^{-1/4}$, $\rho\to0$ and boxes covering grid values up to a growing cutoff. The representatives converge uniformly to the path almost surely and the band radius tends to zero. At fixed depth all widths are bounded below by $4^{-d}$. Compactness of the cut fractions and uniqueness imply that every sequence of allowed cut trees tends to the true depth-$d$ tree. Indeed each subsequential limit must maximize the true score at each node, starting from the root. Therefore $U_d$ tends to the exact depth-$d$ free-refinement value. Bounded convergence applies after clipping. Finally the gap to the full pruning infimum is at most $(7/16)^d\theta^2$ by the depth bound. Taking $d$ large and then the path grid fine gives arbitrarily close lower bounds in (3).
 
-The [one-pass comparison](cart-cancel.md#1-result) gives a 0.06 tail budget already at $b=2^{40}/L$, since the physical length is $R=Lb$. Thus (1) there would give a lower bound of 3.09 at every subsequent length. For the smaller examples one still needs a usable tail budget. The integrations remain open at all these scales.
+The [alignment comparison](cart-align.md#1-bounds) gives a 0.036 tail budget at $b=2^{26}/L$, since the physical length is $R=Lb$. Thus (1) there would give a lower bound of 3.114 at every subsequent length. For the smaller examples one still needs a usable tail budget. The integrations remain open at all these scales.
 
 ## Lean scope
 

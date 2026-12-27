@@ -2,7 +2,7 @@
 
 *Research proposal. The pathwise inequality is in Lean. The branch reduction is on paper and the numerical results are simulations.*
 
-Even the [improved full-risk cutoff](cart-cancel.md#1-result) is impractically large. A smaller target is to bound the expectation of a number in $[0,8]$ along the branch containing a uniform location. This still uses one tree grown from the whole Brownian root. Earlier cuts determine the branch, even when we assign those cuts zero cost.
+Even the [improved full-risk cutoff](cart-align.md#1-bounds) is impractically large. A smaller target is to bound the expectation of a number in $[0,8]$ along the branch containing a uniform location. This still uses one tree grown from the whole Brownian root. Earlier cuts determine the branch, even when we assign those cuts zero cost.
 
 ## 1. What each node can charge
 
