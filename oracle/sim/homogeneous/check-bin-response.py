@@ -197,3 +197,110 @@ assert (1+Q(8, 1000))**1000 > M*Q('1.415')
 assert (1-Q(32, M-1))*Q(38, 40) > Q('.92')
 for price, cap in [(5, Q('2.159')), (Q('11.25'), Q('1.771'))]:
     assert (Q('18.44')+Q('.92')-2*price)/D-D**2/8 > cap-mu*price
+
+# Large floors, bin-response.md §4. Units of length 1, slope t.
+from functools import lru_cache
+from math import lcm
+
+width, beta, keep, tilt = Q('2.61'), Q('.975'), Q(5, 14), Q('3.8')
+t2 = width**3
+# The extra trace pays for the contrast of the middle ramp.
+# For excess length above 1/2 the ratio (1+x)/x only decreases.
+for i in range(1024):
+    lo, hi = Q(i, 2048), Q(i+1, 2048)
+    assert (keep/(1-keep) * t2 * Q(3, 16) * hi*(1+hi)
+            * (1-4*lo**2/3)**2 < 2*beta/3)
+
+
+# Kernels as functions of (noise location minus field centre).
+# z omits sqrt(12). dz differentiates in the centre, not the location.
+@lru_cache(None)
+def kernel(name, i):
+    x = Q(i, 12)
+    if name == 'H':
+        return (-1 if x > 0 else 1)*max(Q(0), min(abs(x), 1-abs(x)))**2/2
+    if abs(i) >= 18:
+        return Q(0)
+    a, b, c, d = [max(Q(0), x+Q(j, 2)) for j in (3, 1, -1, -3)]
+    if name == 'z':
+        return (a**3-3*b**3+3*c**3-d**3)/6 - (a*a-b*b-c*c+d*d)/4
+    assert name == 'dz'
+    return -(a*a-3*b*b+3*c*c-d*d)/2 + (a-b-c+d)/2
+
+
+# Closed seven-point Newton-Cotes on each half-unit, exact to degree 6.
+weights = [41, 216, 27, 272, 27, 216, 41]
+for j in range(7):
+    assert sum(w*Q(i, 6)**j for i, w in enumerate(weights)) == Q(840, j+1)
+
+
+@lru_cache(None)
+def covariance(first, second, offset):
+    # offset is in half-units. Integrate over the first kernel's support.
+    if abs(offset) >= 6:
+        return Q(0)
+    return sum(w * kernel(first, i+j) * kernel(second, i+j-6*offset)
+               for i in range(-18, 18, 6) for j, w in enumerate(weights))/1680
+
+
+n = 20
+indices = range(-n, n)
+alpha = {j: Q(min(n-j, n+j+1), n*(n+1)) for j in indices}
+assert sum(alpha.values()) == 1
+# Var(Y') by the Gaussian product formula.
+variance = Q(0)
+for i in indices:
+    for j in indices:
+        lag = 2*(j-i)
+        variance += 24**2*alpha[i]*alpha[j]*(
+            covariance('z', 'z', lag)*covariance('dz', 'dz', lag)
+            + covariance('z', 'dz', lag)*covariance('dz', 'z', lag))
+ez2 = 12*covariance('z', 'z', 0)
+assert ez2 == Q(43, 420) and variance/12 < Q('.0284')**2
+base = t2/12 + 2*beta*(2-beta)/3 + keep*beta**2*(ez2-Q('.0284'))
+assert base - r*width > Q('.00669')
+
+# Coordinates for H(0), z(j+1/2), z(j+1), dz(j+1). B is the symmetric
+# matrix of the quadratic charge times twice the exponential tilt.
+coords = [('H', 0)]
+entries = []
+running = Q(0)
+for j in indices:
+    running += (Q(1, 2) if j in (-1, 0) else 0) - alpha[j]
+    i = len(coords)
+    coords.extend([('z', 2*j+1), ('z', 2*j+2), ('dz', 2*j+2)])
+    factor = 24*tilt*keep*beta**2
+    entries.extend([(i, i, factor*alpha[j]), (i+1, i+2, -factor*running),
+                    (i+2, i+1, -factor*running)])
+assert running == 0
+K = [[covariance(a, b, j-i) for b, j in coords] for a, i in coords]
+size = len(K)
+# Compute traces of (BK)^j and (K(BK)^j)[0,0] with integer matrices.
+rows = [dict() for _ in coords]
+for i, j, coeff in entries:
+    if coeff:
+        rows[i] = {k: coeff*x for k, x in enumerate(K[j]) if x}
+den = lcm(*(x.denominator for row in rows for x in row.values()))
+sparse = [[(k, int(den*x)) for k, x in row.items()] for row in rows]
+power = [[int(i == j) for j in range(size)] for i in range(size)]
+log_bound = Q(0)
+for j in range(9):
+    trace = Q(sum(row[i] for i, row in enumerate(power)), den**j)
+    linear = (4*t2*beta**2*tilt**2
+              * sum(x*row[0] for x, row in zip(K[0], power))/den**j)
+    if j == 8:
+        # Sum the remaining geometric tails starting at this even power.
+        radius = Q(3, 5)
+        assert 0 <= trace < radius**8 and linear >= 0
+        log_bound += (trace/8+linear)/(2*(1-radius))
+        break
+    log_bound += (linear + (trace/j if j else 0))/2
+    power = [[sum(x*power[k][i] for k, x in row) for i in range(size)]
+             for row in sparse]
+
+charge = t2/6-4*beta/3
+assert log_bound < Q('3.60')
+tail = expneg(1+tilt*charge-log_bound, True)/tilt
+assert tail < Q('.0064')
+assert base-tail > r*width
+print('Large width risk exceeds', int((base-tail)/width*10**6)/10**6)

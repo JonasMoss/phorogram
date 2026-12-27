@@ -375,7 +375,7 @@ the reported results.
 each of the following regions, allowing an expected score deficit $o(L)$
 at each fixed tuning.
 
-* $\delta\le0.00025$ or $\delta\ge2.632$, at every price.
+* $\delta\le0.00025$ or $\delta\ge2.61$, at every price.
 * $\lambda\ge12.3$ at every floor, or $\lambda\ge11.25$ for $\delta\le1.5$.
 * In each column below, both parameters may be anywhere from their
   respective lower limits ($\delta>0$, $\lambda\ge0$) up to the listed bounds.
@@ -384,7 +384,7 @@ at each fixed tuning.
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|
 | Largest price | 0.016 | 0.24 | 0.65 | 0.96 | 1.21 | 1.42 | 1.61 | 1.77 |
 
-In particular the remaining zero-price interval is $0.74<\delta<2.632$.
+In particular the remaining zero-price interval is $0.74<\delta<2.61$.
 The argument bounds the loss directly and leaves the sign of
 [$E(N-m)$](knot-tilt.md) open. An independent AI agent refereed the
 area and cut calculations. No human has read this. The bounds use
@@ -600,8 +600,8 @@ For $p$ at $\alpha=0.6$ integrate $e^{-x^2}\ge1-x^2$.
   $\alpha=+\infty$. The scores exceed $-2.05668$ and $-2.40377$
   respectively, both above $1.771-\mu_0\lambda$. Now $1/D<\mu_0$,
   so the comparisons persist at every higher price. The second
-  comparison combines with the [width bound](bin-response.md#1-a-triangular-kernel-and-the-unused-length)
-  for $\delta\ge2.632$.
+  comparison combines with the [width bound](bin-response.md#4-keeping-the-variation-within-a-bin)
+  for $\delta\ge2.61$.
 
 ### Narrow floors at every price
 

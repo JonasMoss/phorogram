@@ -2,9 +2,12 @@
 
 [The global statistical comparison](global-risk.md) combines the focus experiment, seven additional meshes and the elementary exterior bounds.
 
-Paper proof draft for [the homogeneous comparison](homogeneous-gap.md).
+Computer-assisted bounds for [the homogeneous comparison](homogeneous-gap.md).
 The [rational checker](../sim/homogeneous/check-bin-response.py) verifies
 the constants. The probabilistic arguments have not been formalised in Lean.
+
+The [bound in §4](#4-keeping-the-variation-within-a-bin) lowers the
+large-width threshold to $2.61$ by retaining part of the discarded square.
 
 ## Theorem
 
@@ -286,3 +289,154 @@ exclusion.
 The price-independent triangular bound alone is weak near $d=1.58$.
 Even dropping its negative tail allowance leaves only about $0.63$ there.
 The low-price interior still needs a genuinely stronger estimate.
+
+## 4. Keeping the variation within a bin
+
+**Theorem (Computer-assisted).** In the [unit-slope experiment](homogeneous-gap.md),
+for every fixed floor $\delta\ge2.61$ and price $\lambda\ge0$, the
+limiting lower expected loss per length exceeds $0.83014$, allowing
+an expected score deficit $o(L)$. An independent AI agent checked
+the argument. No human has read this.
+
+The square discarded in §1 contains the variation of the filtered
+noise within each bin. We measure it on the first and last unit of
+the bin after rescaling. The cuts can seek out places where this
+variation is small. To control that choice we average the measurements
+over integer translates. The cost of shifting them is an integral over
+the parts of the bins left over after allocating one unit per bin.
+
+### Two contrasts
+
+Use $d=2.61$ as the length unit, regardless of the actual floor.
+By Brownian scaling the new slope is $t=d^{3/2}$ and every bin has
+length at least one. Total loss and price are unchanged. Write $L$
+for the rescaled horizon, so the target per length is $0.83d$.
+Use the circle and the notation $b,h,U,\phi,H$ of §1 with unit
+width. In particular $h=b*b*W'$ and $\phi$ is the sum of odd ramps
+centred on the left endpoints. Write $g$ for the fitted histogram
+in these units and put
+$$
+ \beta=0.975,\quad \kappa=5/14,\qquad
+ e=g-tx+t\phi-\beta h,\qquad D=t^2/6-4\beta/3.
+$$
+Apply the response inequality with the filter multiplied by $\beta$.
+Keeping the squared residual and the full trace bound in §1 gives
+$$
+\begin{aligned}
+ E\|g-tx\|^2 \ \ge{}&
+ L\left(\frac{t^2}{12}+\frac{2\beta(2-\beta)}3\right)
+ + E\int_{U^c}(D-2t\beta H(x))\,dx\\
+ &+ E\left[\|e\|^2+\sum_I\frac{2\beta\ell_I}{3(1+\ell_I)}\right]-o(L),
+ \qquad \ell_I=|I|-1.
+\end{aligned}
+$$
+Here $|U^c|=\sum_I\ell_I$. The trace contribution per bin before
+multiplication by $2\beta$ is at least $2/3+\ell_I/(3(1+\ell_I))$.
+
+Set
+$$
+ Z(x)=\sqrt{12}\int_{-1/2}^{1/2}y\,h(x+y)\,dy,\qquad
+ F(a)=\tfrac12[Z(a-1/2)^2+Z(a+1/2)^2].
+$$
+On the first unit of a bin, take the inner product of $e$ with
+$\sqrt{12}\,y$, with $y$ measured from that unit's centre $x$.
+The test function has norm one and kills the fitted constant.
+Within the bin, $t(x-\phi(x))$ has derivative $t$ on its middle
+gap of length $\ell$, zero on the two outer half units. Thus the
+inner product equals $-\beta Z(x)-C(\ell)$, where
+$$
+ C(\ell)=t\sqrt{12}\int_0^r(1/8-v^2/2)\,dv
+ =t\frac{\sqrt3}4(r-4r^3/3),\qquad r=\min(\ell,1/2).
+$$
+The same formula holds on the last unit by reflection. Average the
+two squared bounds on $\|e\|_I^2$, even when the two units overlap.
+Use $(z+C)^2\ge\kappa z^2-\kappa C^2/(1-\kappa)$. The negative term
+is paid for by the extra trace since
+$$
+ \frac{\kappa}{1-\kappa} C(\ell)^2\le\frac{2\beta\ell}{3(1+\ell)}.
+$$
+For $0<\ell\le1/2$ the [checker](../sim/homogeneous/check-bin-response.py)
+bounds $\ell(1+\ell)(1-4\ell^2/3)^2$ on 1,024 equal subintervals by
+taking the two factors at opposite endpoints. Beyond $1/2$ the left
+side is constant. After summing we therefore retain at least
+$\kappa\beta^2\sum_a F(a)$, with one $a$ per left endpoint.
+
+### Sampling at selected cuts
+
+Take $n=20$ and $-n\le j<n$. Define
+$$
+ f_j(x)=Z(x+j+1/2)^2,\qquad
+ \alpha_j=\frac{\min(n-j,n+j+1)}{n(n+1)},\qquad
+ p_j=\sum_{i=-n}^j\big(\tfrac12 1_{\{-1,0\}}(i)-\alpha_i\big).
+$$
+With $Y=\sum\alpha_j f_j$ and $P=\sum p_j f_j$ we have
+$F(x)=Y(x)+P(x)-P(x+1)$ since $p_{n-1}=0$. The key identity is
+$$
+ \sum_a F(a)=\int_U Y(x)\,dx+\langle\phi,Y'\rangle+
+                 \int_{U^c}P'(x+1/2)\,dx .
+$$
+Indeed, integrate by parts on each of the two half units at $a$
+to get $Y(a)$. For consecutive cuts $a,a'$ the last integral
+over the intervening gap is $P(a')-P(a+1)$. Sum cyclically.
+All these identities hold simultaneously for every set of cuts
+by the continuous versions of the fields. In particular $Z$ is
+continuously differentiable by the moving integral formula.
+
+Since $\|\phi\|^2\le L/12$, Cauchy–Schwarz bounds the expected
+absolute middle term per length by $\sqrt{E Y'(0)^2/12}$. Put
+$$
+ V(x)=2t\beta H(x)+\kappa\beta^2[Y(x)-P'(x+1/2)].
+$$
+Charge $(V-D)_+$ on the entire circle, thereby removing all
+dependence on which gaps were selected. Stationarity gives
+$$
+ dR\ge
+ \frac{t^2}{12}+\frac{2\beta(2-\beta)}3
+ +\kappa\beta^2\left(E Z(0)^2-\sqrt{E Y'(0)^2/12}\right)
+ -E(V(0)-D)_+ .
+$$
+For $L>2n+5$ the joint laws needed at a single point are exactly the
+whole-line laws by compact support.
+
+### Rational calculation of the charge
+
+Write $z=Z/\sqrt{12}$. As functions of noise location minus field
+centre, the kernels for $H,z,z'$ are respectively
+$$
+ -\tfrac12\operatorname{sgn}(x)\min(|x|,1-|x|)_+^2,\qquad
+ k(x)=\int_{-1/2}^{1/2}y(1-|x-y|)_+\,dy,\qquad -k'(x).
+$$
+The minus sign differentiates in the centre. Integrating the tent
+gives $k$ as a piecewise cubic. All inner products at half-integer
+shifts are integrals of polynomials of degree at most six on half-unit
+intervals. The checker uses a seven-point rule and verifies its
+moments exactly. This gives $EZ(0)^2=43/420$ and
+$\sqrt{E Y'(0)^2/12}<0.0284$ by the Gaussian product formula applied
+to $Y'=24\sum_j\alpha_j z(\cdot+j+1/2)z'(\cdot+j+1/2)$.
+
+For $s=3.8$ write $s V(0)=\xi^\top B\xi/2+v^\top\xi$ using the
+centred Gaussian vector consisting of $H(0)$ and the triples
+$(z(j+1/2),z(j+1),z'(j+1))$. The symmetric matrix $B$ has the
+diagonal entry $24s\kappa\beta^2\alpha_j$ on the first coordinate of
+each triple and entries $-24s\kappa\beta^2p_j$ between the last two.
+All remaining entries vanish. Only the first entry $2st\beta$ of $v$
+is nonzero.
+
+Let $K$ be the covariance matrix, $A=K^{1/2}BK^{1/2}$ and $w=K^{1/2}v$.
+The checker obtains $\operatorname{tr}(A^8)<(3/5)^8$, so all absolute
+eigenvalues are below $3/5$. Diagonalising the Gaussian integral gives
+$$
+ \log E e^{sV(0)}
+ =\tfrac12\sum_{j\ge1}\operatorname{tr}(A^j)/j
+ +\tfrac12\sum_{j\ge0}w^\top A^j w < 3.60.
+$$
+Both sums use the exact terms through degree seven. From degree eight
+onward use the degree-eight term times $1/(1-3/5)$, valid termwise
+in the eigenbasis. No matrix square root is needed since the two
+numerators equal $\operatorname{tr}((BK)^j)$ and $v^\top K(BK)^jv$.
+Finally $x_+\le e^{sx-1}/s$ gives
+$$
+ E(V(0)-D)_+\le e^{3.60-sD-1}/s<0.0064.
+$$
+The checker uses the unrounded upper bound on the log moment and
+verifies that the resulting bound divided by $d$ exceeds $0.83014$.
