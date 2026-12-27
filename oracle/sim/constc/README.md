@@ -10,6 +10,7 @@ Programs for [constant-c.md](../../notes/constant-c.md). The original point-grid
 | `check_small.py` | `adapt` against all $2^{13}$ partitions of 40 short paths |
 | `tol.py` | `adapt` with two tolerances on the same paths, and against the optimum over all mesh points |
 | `bound.py` | arithmetic for section 4 and the smoothing bounds for $C$ |
+| `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 
 Build: `g++ -O3 -march=native -ffast-math -fopenmp-simd adapt.cpp -o adapt`.
 

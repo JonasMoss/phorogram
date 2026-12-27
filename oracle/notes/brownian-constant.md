@@ -12,7 +12,7 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.11511 < C < 0.280 .
+    0.11511 < C < 0.274892 .
 
 The lower bound is **Paper** (section 3a). The upper bound is
 **Computer-assisted** (section 3b). Two AI agents [refereed both](../reviews/histogram-constants.md).
@@ -216,7 +216,7 @@ $m\exp(-(m+s)^2/(2s))/\sqrt{2\pi s^3}$ of drift $-1$ to $m$ (reflection and expo
 
 In particular $\mathbb E Z^{1/3}\mathbb E Z^{2/3}=3/7$. Thus $\mathbb E M_\pm=(1+3\cdot3/7)/H^2=16/(7H^2)$ for each sign.
 
-We can deduct some of the overlap between signs. Monotonicity gives $M_\pm\ge F_{\pm X}(H)+F_{\pm Y}(H)$. Pair opposite signs on **different** sides of $t$ to retain independence within each minimum:
+We can deduct some of the overlap between signs. Monotonicity gives $M_\pm\ge F_{\pm X}(H)+F_{\pm Y}(H)$. Pair opposite signs on **different** sides of $t$ to retain independence within each minimum. This gives
 $$
  \min(M_+,M_-)\ge
  \min(F_X(H),F_{-Y}(H))+\min(F_Y(H),F_{-X}(H)).
@@ -249,7 +249,7 @@ The first equality of integrals follows by exchanging the order of integration, 
 
 ## 3b. The cost between successive contacts
 
-**Computer-assisted.** $C<0.280$. Two AI agents [refereed this section independently](../reviews/histogram-constants.md). No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the final one-dimensional integrals.
+**Computer-assisted.** $C<0.274892$. Two AI agents [refereed this section independently](../reviews/histogram-constants.md). No human has read this. The [interval calculation](../sim/constc/excursion.py) checks the Gaussian moment bound and the final one-dimensional integrals.
 
 Use the same exponential smoother as in section 3a. That argument overpays twice. It bounds gap lengths by comparison with another process, and charges the energy of the entire smoother even though only its chords are used. We can compute both costs from the law of the gap containing a fixed time.
 
@@ -314,19 +314,42 @@ $$
 
 ### A lower estimate for the weight
 
-Write $z=1-8/(3\pi)$ and $x=t\sqrt{2+(1-z)t+t^2/\pi^2}$. Then
+For $0<t\le4$ put $\eta(t)=0.840+0.096t$ and $x=x(t)=t\sqrt{2+t\eta(t)}$. We will show
 $$
- f(t)\ge \frac{(x/\sinh x)^{3/2}}{\sqrt{1+t/4}}\,
- \exp\left(t-\tfrac12 zt^3 a(x)\right),\qquad
- a(x)=\frac3{x^2}\left(1-\frac2x\tanh(x/2)\right).\tag{4}
+ f(t)\ge \frac{e^t}{\sqrt{1+t/4}}\left(\frac{x}{\sinh x}\right)^{3/2}.\tag{4}
 $$
-To see this, tilt the excursion law by $\exp(-x^2 V/2)$. By the three-dimensional bridge representation this gives the norm of three independent centered Gaussian bridges of covariance $K_x=(-d^2/ds^2+x^2)^{-1}$ with Dirichlet endpoints. The normalizing integral is $(x/\sinh x)^{3/2}$ by the sine eigenvalues and Euler's product. Use Jensen on the remaining exponential, writing $\mathbb E_x$ for tilted expectation.
+Tilt the excursion law by $\exp(-x^2 V/2)$. By the three-dimensional bridge representation this gives the norm of three independent centered Gaussian bridges of covariance $K_x=(-d^2/ds^2+x^2)^{-1}$ with Dirichlet endpoints. The normalizing integral is $(x/\sinh x)^{3/2}$ by the sine eigenvalues and Euler's product. By Jensen applied to the remaining exponential in (1), it suffices to show under this tilted law that
+$$
+ \mathbb E_x\left[A^2+t\int Z^2\right]\le\eta(t)\mathbb E_x V ,
+$$
+since $J+D^2=\int Z^2$. The linear function $\eta$ is chosen to majorize this ratio on the required interval.
 
-First, $J+D^2=\int Z^2\le V/\pi^2$ by extending $Z$ antiperiodically to a mean-zero function of period two. Next
+Write $\sigma_s^2=K_x(s,s)$, $r=\int\sigma_s^2\,ds$, $z=1-8/(3\pi)$. Then $\mathbb E_x V=3r$. The mean and variance of the norm of a standard Gaussian triple are $\sqrt{8/\pi}$ and $3z$. At two interior times $s,u$ with coordinate correlation $\rho=K_x(s,u)/(\sigma_s\sigma_u)$,
 $$
- \mathbb E_x A^2\le (1-z)\mathbb E_x V+z a(x).
+ 0\le\operatorname{Cov}_x(e(s),e(u))\le3z\sigma_s\sigma_u\rho^2 .
 $$
-Indeed the mean and second moment of the norm of a standard Gaussian triple are $\sqrt{8/\pi}$ and 3. At two times, with coordinate standard deviations $\sigma_s,\sigma_u$ and correlation $\rho\ge0$, the covariance of the norms is at most $(3-8/\pi)\sigma_s\sigma_u\rho$ by the Gaussian maximal correlation inequality (expand in Hermite polynomials, with factors $\rho^j$ for $j\ge1$). Integrate, bounding the squared integral of the mean by its integrated square. The kernel term gives $a(x)=3\langle 1,K_x1\rangle$ by solving the Dirichlet equation. In particular $a(x)\le a(0)=1/4$. The chosen $x$ now cancels the coefficient of $\mathbb E_x V$, proving (4).
+Indeed the centered norm is even. Its Hermite expansion has only degrees $j\ge2$, all even, and the covariance multiplies the squared coefficients by $\rho^j$. By the arithmetic-geometric mean inequality on $1/\sigma_s^2,1/\sigma_u^2$, the integral of the covariance over both times is at most $3zH$, where
+$$
+ H=\int_0^1\frac{\int_0^1 K_x(s,u)^2\,du}{K_x(s,s)}\,ds.
+$$
+
+For the mean function, the map $e\mapsto Z$ satisfies $\int Z^2\le V/\pi^2$ by extending $Z$ antiperiodically to a mean-zero function of period two. For the centered part, use the kernel $1/4-|s-u|/2$ of the quadratic form $\int Z^2$ (integrate the two factors $\mathbf{1}_{s\le v}-1/2$ and $\mathbf{1}_{u\le v}-1/2$ over $v$). The covariance is nonnegative, so this kernel can be bounded above by $1/4$. Thus the sufficient inequality after division by 3 is
+$$
+ (1-z)\left[(\int\sigma_s\,ds)^2+tr/\pi^2\right]+z(1+t/4)H\le\eta(t)r .\tag{4a}
+$$
+
+Here are details of the interval check for (4a). The diagonal of the Dirichlet Green kernel and its integral are
+$$
+ \sigma_s^2=\frac{\cosh x-\cosh(x(2s-1))}{2x\sinh x},\qquad
+ r=\frac{x\coth x-1}{2x^2}.
+$$
+The integrand in $H$ equals $-\partial_{x^2}\log K_x(s,s)$ by differentiating the resolvent. Hence
+$$
+ H=\frac{\coth x+1/x-2\int_0^1 s\coth(xs)\,ds}{2x}.
+$$
+The quantities $\sigma_s^2,r,H$ all decrease in $x$. For the last, the diagonal is log-convex in $x^2$ as a positive mixture of exponentials by the sine expansion and $1/y=\int_0^\infty e^{-vy}\,dv$. At $x=0$ the diagonal is $s(1-s)$, $r=1/6$ and $H=1/18$.
+
+On each of $8192$ equal intervals $[a,b]$ in $[0,4]$ use $x(a)$ and the multiplier $t=b$ on the left of (4a), and $\eta(a)r(x(b))$ on the right. Bound $\int\sigma_s\,ds$ above by summing $\sqrt{|I|\int_I\sigma_s^2\,ds}$ over intervals with endpoints $j^2/(2m^2)$ for $0\le j\le m$ and their reflections around $1/2$, with $m=16$. Integrate the diagonal exactly on each. In $H$, use the lower midpoint sum on $m$ equal intervals for $s\coth(xs)$, convex since $y\coth y\ge1$ for $y>0$. All interval checks pass.
 
 ### Long gaps
 
@@ -341,11 +364,11 @@ For the remaining tail let $P(s)=\mathbb E(1-s/L)_+$, the probability of no cont
 
 ### Certificate
 
-Subtract $4/12$ using the unit mass in (1). Thus
+Take $l=5/2$ and subtract $l^2/12$ using the unit mass in (1). Thus
 $$
- b\le\frac13+\int_0^{14}(t^2-4)\frac{f(t)}{12\pi\sqrt t}\,dt+\frac{63}4e^{-20}.
+ b\le\frac{l^2}{12}+\int_0^{14}(t^2-l^2)\frac{f(t)}{12\pi\sqrt t}\,dt+\frac{63}4e^{-20}.
 $$
-Use (4) for the subtractions here and in (3), and (5) for the addition. The script substitutes $t=2s^2$ and $4s^2$ in the two subtractions and $t=2+12s$ in the addition. It encloses each integrand over $2^{16}$ equal subintervals of $[0,1]$ with Arb balls, omitting the first two cells only in the subtractions. Near zero it uses $a(x)\le1/4$ in (4). Run `python3 oracle/sim/constc/excursion.py` with `python-flint==0.9.0`. This gives $b<0.066611$, $q<0.220747$ and $C<0.280$.
+Use (4) for the subtractions here and in (3), and (5) for the addition. The script substitutes $t=ls^2$ and $4s^2$ in the two subtractions and $t=l+(14-l)s$ in the addition. It encloses each integrand over $2^{18}$ equal subintervals of $[0,1]$ with Arb balls, omitting the first two cells only in the subtractions. Run `python3 oracle/sim/constc/excursion.py` with `python-flint==0.9.0`. The separate checks give $b<0.063637$ and $q<0.219908$. Substituting the **unrounded** interval enclosures in $3(bq^2/4)^{1/3}$ gives $C<0.274892$.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

@@ -1,6 +1,6 @@
 # Two independent AI reviews of the histogram constants
 
-Both referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The last section gives their independent follow-up reviews of the stronger bounds. The reports are edited for length. No human has read this.
+Both referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The follow-up reviews cover the stronger bounds. The reports are edited for length. No human has read this.
 
 ## Referee A
 
@@ -68,7 +68,7 @@ I ran `bound.py`, `ranges.py` and `ranges --check` from a temporary snapshot. Th
 
 I did not regenerate the full simulation, rebuild Lean or independently reprove ground-state uniqueness and the cited extremum lemmas. The estimates retain finite-horizon and extrapolation uncertainty. [Issue 5, item 3](https://github.com/JonasMoss/phorogram/issues/5) gives the older lower bound.
 
-## Follow-up on the two improvements
+## Follow-up on the two improvements at `92d265cd`
 
 ### Referee A
 
@@ -96,3 +96,17 @@ $$
 This is already the law at a typical time. The squared denominator in (2) is correct. The scalar positive-bridge approximation justifies Brascamp–Lieb. Preserve centering by choosing reflection-symmetric grids and weights. I checked the tilted three-dimensional representation, Gaussian correlation bound, antiperiodic Poincaré inequality and Jensen step in (4). The variational bound in (5), Airy normalization, root count, tail and all three substitutions check out. Each omitted cell subtracts a nonnegative quantity.
 
 I ran `excursion.py` with python-flint 0.9.0 and reproduced the three upper endpoints. This relies on the cited excursion area transform and Arb's interval operations. Add assertions for the two intermediate bounds.
+
+## Final review of the sharper excursion estimate
+
+### Referee A
+
+**Accept $C<0.274892$ as computer-assisted.** The even Hermite expansion gives the $\rho^2$ bound. The covariance kernel and mean estimates yield (4a). The resolvent identity, monotonicity of $H$, midpoint bound and interval endpoints are correct. The $5/2$ cutoff preserves the required signs and both substitution factors.
+
+I ran the certificate and obtained $C\le0.2748919681183$ using the unrounded bounds for $b,q$. Independent quadrature gave $0.27477056$ for the upper estimate before outward rounding, consistent with the enclosure.
+
+### Referee B
+
+**Pass.** Equation (4a) follows from the even Hermite expansion, covariance bound and separate treatment of the mean and centered parts. The monotonicity arguments and interval endpoints are correct. The $5/2$ cutoff preserves both inequality directions and the integration factors.
+
+I ran the full Arb certificate and obtained $b<0.063636031$, $q<0.219907299$, and $C<0.274891969<0.274892$.
