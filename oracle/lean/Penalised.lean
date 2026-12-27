@@ -309,6 +309,7 @@ public import Penalised.FastAttainedPrice
 public import Penalised.FastAttainedProbability
 public import Penalised.FastAttainedRisk
 public import Penalised.FastAttainedSeparation
+public import Penalised.FastAttainedShort
 public import Penalised.FastAttainedSmooth
 public import Penalised.FastAttainedTrial
 public import Penalised.FastAttainedUniform

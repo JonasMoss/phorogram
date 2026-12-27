@@ -57,6 +57,13 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedRisk.fixed
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedSeparation.overpriced
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedSeparation.separated
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedShort.rare_zero
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedShort.rare_finite
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedShort.finite
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedShort.negligible
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedShort.profile
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedShort.balance
+#print axioms OracleCount.Penalised.Extreme.Fast.AttainedShort.divergent
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedSmooth.smooth
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedTrial.Trial.reindex
 #print axioms OracleCount.Penalised.Extreme.Fast.AttainedTrial.Trial.row
