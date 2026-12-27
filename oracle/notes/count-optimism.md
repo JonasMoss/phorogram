@@ -2622,6 +2622,144 @@ costs $O(L\log L)$, while the long gaps cost $o(T)$ by the scan
 and (20). Thus (20) gives the claimed upper trial, also in mean
 by the crude bound on bad samples.
 
+### Comparing all counts with priced paths
+
+**Paper.** We need concentration of the remaining training reward
+and a way to compare short gaps in the fit with empty spacings.
+
+#### Concentration of the reduced reward
+
+With high probability, simultaneously for $cd\le j\le n$,
+$$
+ |V_k-E V_k|\le n^{.02}\sqrt j.
+ \tag{22}
+$$
+Here is a moment proof for $F_j$. On the good events above
+$B\le C j L$ for its optimiser. Indeed $\sum A\le C jL$.
+For a trial put marks near equal divisions with $\lceil cd\rceil$
+parts and add arbitrary marks up to $j$. Refining and removing
+the newly marked observation costs at most $C L$ per mark by
+the minimum spacing bound. Apply (18).
+
+Replace observation $i$ by an independent point. If both samples
+are good, the positive decrease of $F_j$ is at most $C L$.
+Deleting an unmarked point removes it from its gap. If deleting
+a mark, mark the next unmarked observation on one side, passing
+over a run of marks if necessary. The intervening gaps are empty.
+Only the ends of the run can change nonzero terms, with endpoint
+moves of $O(L/n)$ there. If all observations were marked, mark
+the replacement. Use the change bound in (19), including insertion
+into any gap. For unmarked deletion the decrease is at most
+$$
+ C\{q(I_i)+q(I_{\rm new})\},\qquad
+ q(I)=\begin{cases}
+ L& y\le C_0 L,\\
+ l+\sqrt{L/y}& y>C_0 L .
+ \end{cases}
+$$
+Use the old path for both gaps. Differentiate $r\log(r/(nl))$
+in the count and subtract $\log f$ at the observation. The constant
+one cancels, and the count bound applies for $C_0$ large. Thus
+the sum of conditional squared positive decreases on good pairs
+is $O(jL^3)$ since $\sum(r+y)q(I)^2\le C(j L^3+B)$.
+
+Clip $F_j$ at $\pm n^4$. Outside the good events use this bound
+with failure exponent as large as needed. Clipping is harmless in
+mean by the minimum spacing tail. Write $Z$ for the centred clipped
+variable and $Z_i$ for its resampled version. Apply Efron–Stein to
+$|Z|^p$, $p$ a power of two. By exchangeability take only $Z>Z_i$
+in each pair. The squared difference of powers is at most
+$C_p(Z-Z_i)^2(|Z|^{2p-2}+|Z-Z_i|^{2p-2})$. Consequently
+$$
+ E|Z|^{2p}\le(E|Z|^p)^2+
+ C_p j L^3(E|Z|^{2p-2}+L^{2p-2})+o(1).
+$$
+Starting with Efron–Stein on $Z$, induction and Hölder give
+$\|Z\|_{2p}\le C_p\sqrt j L^2$. Take $p$ large and apply (19)
+and a union bound. This gives (22).
+
+For $j<cd$ include the possible extra free cut. The optimal
+deterministic bias $B^*$ with that many gap pieces is of order
+$n/(j+1)^2$ by Jensen and equal lengths. Outside the deterministic
+spike reward the training value is
+$$
+ -B^*+O((j+1)L+n^{1/3}+\sqrt{B^* n^{1/3}}).
+$$
+Use (18) with the extra piece if present and maximise the upper
+bound over $B\ge B^*$. For a trial round the bias-minimising cuts
+to observations, dropping repetitions. Moving a cut by $O(L/n)$
+costs $O(L)$ in bias by testing the old population heights.
+Refine to the required count, leaving one cut free when appropriate.
+The estimate holds also in mean. The loss is at least a fixed
+multiple of $n/(j+1)^2$ by projection. Thus for $c$ sufficiently
+small both selectors exclude this range by the upper trial.
+For $j>dL^2$ use $D_k\ge j-O(L^2)$, (22) and the bounds past
+$2n+1$. Henceforth take $cd\le j\le d L^2$.
+
+#### A deterministic price for each count
+
+Use independent Poisson blocks in probability coordinates of
+equal length $R\asymp n^{.09} n h$. Within each take paths as
+in (18) with the block ends as fixed endpoints. Write $W(p)$
+for the sum of their maxima of $F-pm$ with $m$ the local number
+of marks. Expectations of block quantities are **Poisson
+expectations**. Put $t=n^{-.072}$. For each indicated $j$ there
+is a deterministic $p=p_j$ satisfying
+$$
+ .499x\le p\le C_c x,\qquad
+ |F_j-E W(p)-pj|\le d n^{-.08}
+ \tag{23}
+$$
+with high probability. Cutting a near-optimal path into blocks
+gives a competing family with total priced shortfall at most
+$O(d n^{-.08})$. When $j/d\to u_0$, $p_j/x\to1$.
+
+All the local bounds below allow additional rewards bounded by
+$2t$ per gap. At the lowest price pair successive gaps and use
+the local $.995x$ scan. For a trial use $O(n^{.09})$ roughly equal
+lengths. The cross bound absorbs half the bias and the coefficient
+left against $m$ is at least $.001x$ for large $n$. Thus uniformly
+at the stated prices the maximisers have
+$$
+ m\le C n^{.095},\qquad |\max(F-pm)|\le C_c n^{.095} L .
+$$
+Every optimal gap has physical length $O_c(h)$. Splitting a longer
+one near its middle wins at least
+$c_1 n l^3-C(\sqrt{n l^3 L}+L)$ by strict slope, integration by
+parts and the count bound. These estimates have arbitrarily large
+polynomial probability exponents. Block values and counts have
+polynomial bounds in every fixed moment by Poisson tails and the
+minimum spacing bound. Thus truncation costs negligible expectation.
+Independence and Hoeffding give errors $o(d n^{-.08}/L^2)$ with
+high probability for sums of block values or chosen counts.
+Indeed there are $O(d n^{-.09})$ blocks. These bounds survive
+conditioning on $n$ for any polynomial list of deterministic prices.
+
+Minimise $E W(p)+pj$ over this price range. The minimiser is
+interior. At the lower price a trial with $d L^4$ marks, alternating
+long gaps with empty spacings as in (21), earns at least
+$.0005x d L^4$ after pricing. The same boundary windows still fit.
+At most $2dL^2$ marks could earn only $O(dL^3)$, so even the
+smallest optimal count has larger mean than $j$. At the upper
+price compare to $cd/2$ marks spread evenly. The single-gap
+bound $A\le C L$, cross bound and trial bias $O_c(T)$ force even
+the largest optimal count below $cd$ in mean for $C_c$ large.
+Left and right derivatives of the expected maximum are negatives
+of expected largest and smallest counts, by domination by the
+point count. Randomise independently between these choices in
+each block so the sum has mean $j$.
+
+Inserting a fixed boundary only improves ordinary gap likelihood.
+Conversely move each artificial boundary to an adjacent unmarked
+observation and mark it, at cost $O(L)$ per boundary as in (19).
+If the two adjacent pieces are empty erase the boundary. Adjust
+the resulting count by adding marks or deleting cheap marks as
+in (19) at $O_c(L)$ per change. This proves (23), since
+$d n^{-.09}L=o(d n^{-.08})$, and the assertion about shortfall.
+Apply (23) and $F_i\le W(p_j)+p_j i$ at neighbouring macroscopic
+counts $i$. Two secants of (21) give the last assertion since
+$v'(u_0)=1$.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
