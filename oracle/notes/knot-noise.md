@@ -7,8 +7,9 @@ what is going on there, with separate results for finite lattices,
 single splits and the unrestricted continuous problem.
 
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
-gap at all floors and prices. The sign of the change from reusing the
-data is the remaining issue.
+gap at all floors and prices. Reusing the data increases the mean noise
+[over a range of floors and prices](knot-tilt.md#positive-excess-at-the-penalised-count).
+Its effect at the target tuning is still open.
 
 A [longer-block statistical test](knot-test.md) now gives a finite-sample one-sided confidence bound at this point, conditional on the sampling and arithmetic assumptions there.
 
@@ -211,6 +212,10 @@ Standard errors range from 0.0082 to 0.0121.
   gives a positive sign for the full search over locations near the
   largest count, with positive slack. The [spare length bound](#unequal-widths-and-spare-length)
   explains the limitation for a free count.
+* [Penalised count](knot-tilt.md#positive-excess-at-the-penalised-count)
+  gives explicit ranges with positive asymptotic excess, even when both
+  locations and count are free. The argument uses the score earned by
+  choosing a cut on a tilted Brownian bridge.
 * [Unrestricted many-knot comparison](knot-tilt.md) reduces a lower
   bound for $\liminf K_L$ to a finite expectation. For $q>0$, subtract
   $q(N-m)$ from the original fitting objective. The drop in its **maximised**

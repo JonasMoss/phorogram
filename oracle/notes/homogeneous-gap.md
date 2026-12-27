@@ -7,7 +7,7 @@
 See [the two-triangle test](knot-triangle.md) for a simultaneous statistical lower bound in the low-penalty interior.
 
 See [§7](#7-a-convex-minorant-bound-and-feasible-cuts) for the current
-proved exclusions, including the zero-price bound through $\delta=0.92$.
+proved exclusions, including the zero-price bound through $\delta=1.02$.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
 has a uniform strict gap. This leaves the effect of reusing the data
@@ -22,7 +22,7 @@ reduction, matching logarithmic bounds and improved exterior ranges.
 
 **Status.** Research draft. This gives analytic exclusions and a reduction
 to finite-dimensional expectation inequalities. The Monte Carlo estimates
-in §6 are not certified integrals. Sections 7–9 use separate deterministic
+in §6 are not certified integrals. Sections 7–10 use separate deterministic
 bounds. The strict comparison for all parameters
 remains open unless those inequalities or a substitute are proved.
 This argument works directly with finite-horizon optima. It does not
@@ -385,14 +385,19 @@ at each fixed tuning.
 * In each column below, both parameters may be anywhere from their
   respective lower limits ($\delta>0$, $\lambda\ge0$) up to the listed bounds.
 
-| Largest floor | 0.92 | 0.90 | 0.85 | 0.80 | 0.75 | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Largest price | 0.01 | 0.13 | 0.42 | 0.65 | 0.84 | 1.02 | 1.31 | 1.56 | 1.77 | 1.96 | 2.12 | 2.27 |
+| Largest floor | 1.02 | 1.00 | 0.95 | 0.90 | 0.85 | 0.80 | 0.75 | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Largest price | 0.005 | 0.09 | 0.32 | 0.58 | 0.79 | 0.96 | 1.12 | 1.27 | 1.54 | 1.78 | 1.97 | 2.16 | 2.32 | 2.45 |
+
+The [bridge comparison in §10](#10-choosing-the-tilt-after-seeing-the-window-increment)
+gives the table. It also gives [positive excess noise at the selected
+count](knot-tilt.md#positive-excess-at-the-penalised-count) on a separate
+set of parameters.
 
 For the strict comparison with $r_*$ the
 [wide-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
 also covers $2.60\le\delta<2.61$ at the lower level $0.8264$.
-In particular the remaining zero-price interval is $0.92<\delta<2.60$.
+In particular the remaining zero-price interval is $1.02<\delta<2.60$.
 The argument bounds the loss directly. A separate
 [noise comparison](knot-tilt.md#many-movable-knots-near-the-largest-count)
 handles counts near the largest feasible one, leaving the sign of
@@ -922,7 +927,7 @@ $L$ proves (7).
 ### A finite lower bound valid at every state
 
 **Computer-assisted.** Here is the [rational calculation](../sim/homogeneous/check-bin-response.py)
-for the table in §7. The test functions are nonnegative and convex.
+for the half-window bound (7). The test functions are nonnegative and convex.
 Discretise $Z,G,R$ by cells of width $1/8$ out to $17/4$ in absolute
 value, and $\theta$ by 16 equal cells. On each cell replace the variable
 by its conditional mean, using the pair of conditional means of
@@ -976,16 +981,18 @@ For reproducibility the checker uses the following enclosures.
 
 ### Covering the low prices
 
-For each column use its largest floor as $d$. At price zero take $u=1$
+For comparison with §10, the checker also verifies the half-window
+bound alone. In decreasing order of the test widths $d$ in the
+last loop of the half-window calculation, at price zero take $u=1$
 in the score upper bound of §7. At the largest price take, in order,
 $$
  u=1.002,\ 1.027,\ 1.073,\ 1.102,\ 1.123,\ 1.139,\
  1.164,\ 1.183,\ 1.197,\ 1.209,\ 1.219,\ 1.228 .
 $$
-For the first column we only need $\delta\ge0.90$ since the second
+For the first test we only need $\delta\ge0.90$ since the second
 covers smaller floors. Throughout that comparison (5) saves at least
 $0.009$ since $\mathcal D_{0.8}(0.90/1.002^2)>0.009$ and
-$1\le u\le1.002$. Use zero saving in the remaining columns.
+$1\le u\le1.002$. Use zero saving in the remaining tests.
 Splitting the price in half and using AM–GM gives
 $$
  \frac{2-2/u^3}{12\mu^2}+\lambda\mu\ \ge\
@@ -999,3 +1006,234 @@ hypothesis. Interpolate $u$ linearly between the two endpoints.
 For each fixed $\mu>0$ the upper bound before AM–GM, with the same
 constant saving, is convex in $(u,\lambda)$ while (7) is affine in
 price. Thus the contradictions extend to every intermediate price.
+
+## 10. Choosing the tilt after seeing the window increment
+
+**Computer-assisted.** An independent AI agent refereed the proof
+and checked the arithmetic. No human has read this.
+This proves the low-price table in §7 and supplies
+the score bounds used to [test the sign of excess noise](knot-tilt.md#positive-excess-at-the-penalised-count).
+Each decision can use the total increment in the upcoming window to
+choose both the sign and the slope of a line. We subtract the line
+before finding the extremum. This changes the distribution of the
+time of the cut. Accounting for that time lets us use the full window.
+
+Work with floor one, slope $t\ge0$, horizon $D$, price $p$ and score
+$A_p=N-t^2 B-2tX-pm$. A bound at $t=d^{3/2}$ in these units gives a
+feasible comparison for any original floor $\delta\le d$. Scores are
+unchanged and the original horizon is $dD$.
+
+### A sufficient inequality on the real line
+
+At a cut $T$ put $A=T+1$, $y=W(A)-W(T)$,
+$B_0(u)=W(A+u)-W(A)$ for $0\le u\le1$, and $z=B_0(1)$. After observing
+$y,z$, choose a sign $s=\pm1$ and a real $b$ from a finite list. Take
+the next cut at $A+U$, where
+$$
+ U=\arg\max_{0\le u\le1}\{s(B_0(u)-uz)+bu\},
+ \qquad X_0=B_0(U),\qquad H=1+U .
+$$
+The centred bridge is independent of the state and the endpoint.
+Write $G$ for a fresh independent standard normal. For a
+target score $\alpha$ per length put
+$$
+ R(y,z)=\frac{(y+X_0)^2}H
+       +t[H(y-X_0)+2Uz]-t^2H^3/12-p-\alpha H .
+$$
+For any continuous $V$ of at most quadratic growth, it suffices that
+$$
+ E_z\max_{s,b} E_{\rm bridge,G}
+ \big[R(y,z)+V(z-X_0+\sqrt U G)\big]\ \ge V(y)
+ \qquad (y\in\mathbb R). \tag{8}
+$$
+Then $\liminf_{D\to\infty} E\max A_p/D\ge\alpha$. The actual
+competitor has widths in $[1,2]$ except for its terminal bin in $[1,3)$.
+
+**Proof.** Include a step when $A+2\le D$. By induction $A$ is a
+stopping time. The next window begins at $A+1+U$, also a stopping
+time since $U$ is known by $A+1$. The new state is the rise $z-X_0$
+plus the increment on the fresh padding of length $U$. The maximum
+in (8) is taken before observing the bridge. A measurable maximiser
+exists by finite comparison.
+
+For the cross term write $J(T)=2\int_T^{T+1}(x-T)\,dW(x)$. Extend
+$B_0$ through the padding. Splitting integrals gives exactly
+$$
+ \begin{aligned}
+ -2X_{[T,A+U]}={}&H(y-X_0)+2Uz+J(A+U)-J(T)\\
+ &-2\int_0^1 u\,dB_0(u)-2\int_1^{1+U}(u-U)\,dB_0(u).
+ \end{aligned}
+$$
+The first integral has zero mean given the past at $A$, before
+observing $z$. The padding integral has zero mean given the full
+window. Both can therefore be dropped in the expected stopped sum.
+The $J$ terms telescope, as do the continuation values in (8).
+The first and last states, boundary integrals and terminal bin cost
+$O(1)$ in expectation by integration by parts and the Brownian
+maximum bound on fixed end strips. The included lengths sum to
+$D-O(1)$, proving the claim.
+
+### The joint law needed for the decision
+
+The path inside the maximum is a standard Brownian bridge from zero
+to $b$. Let its maximum be $M$, put $c=2M-b$, and write
+$e(x)=\exp(-x^2/2)$, $J(x)=\int_x^\infty e(v)\,dv$ in this calculation.
+We have
+$$
+ X_0=sM+(z-sb)U,\qquad
+ P(c\in dx)=x e(x)\,dx/e(b)\quad (x>|b|).
+$$
+The density follows from bridge reflection. Conditional on $c$,
+with $a=M$, $r=M-b$, $q=a/c$, the first two moments are
+$$
+ E(U\mid c)=q,\qquad E(U^2\mid c)=q-q(1-q)c\,J(c)/e(c).
+$$
+Indeed write $f_a(v)=a(2\pi v^3)^{-1/2}\exp(-a^2/(2v))$ for the
+Brownian hitting-time density. The conditional time density is
+$f_a(u)f_r(1-u)/f_c(1)$. This follows also by changing variables in
+the arcsine time and two independent Rayleigh heights of §9. Before
+conditioning on the endpoint, the joint density of time, maximum
+and drop from the maximum is $2f_a(u)f_r(1-u)$.
+
+For clarity, disintegration gives the law initially for almost every
+$b$. It holds for each specified $b$. Couple the paths by adding $bu$
+to the same centred bridge. At each fixed $b$ the maximum is unique
+almost surely. Indeed reflection gives a continuous maximum law above
+both endpoints, and on every compact initial interval short of one the
+bridge law is absolutely continuous with respect to Brownian motion.
+Thus both the height and time converge almost surely as the endpoint
+approaches $b$. The proposed joint densities in $(M,U)$ also converge
+in $L^1$ by Scheffé's lemma. They converge pointwise off the support
+boundary and integrate to one for each $b$ by first-passage convolution
+and the displayed density of $c$.
+
+For the moments, take Laplace transforms in total time, writing
+$k=\sqrt{2s'}$ for transform parameter $s'>0$. The transforms of
+$f_a$ and $v f_a(v)$ are $\exp(-ak)$ and $(a/k)\exp(-ak)$.
+Thus the convolution of $v f_a(v)$ with $f_r$ is $(a/c)v f_c(v)$.
+For $U(1-U)$ the product of transforms is $ar\exp(-ck)/k^2$,
+whose inverse at time one is $(ar/2)\int_0^1 f_c(v)\,dv$.
+Divide by $f_c(1)$ and use reflection.
+
+For direct integration the following table gives
+$e(b)E[Z\,1_{\{c\ge x\}}]$ for $x\ge|b|$, with $E_0=e(x)$,
+$E_1=xe(x)+J(x)$ and $E_2=(x^2+2)e(x)$.
+
+| $Z$ | Unnormalised tail |
+|---|---|
+| $1,c,c^2$ | $E_0,E_1,E_2$ respectively |
+| $U$ | $(E_0+bJ(x))/2$ |
+| $cU$ | $(E_1+bE_0)/2$ |
+| $U^2$ | $(E_0+bJ(x))/2-[E_2/3-b^2E_0-(x^3/3-b^2x)J(x)]/4$ |
+
+The last row integrates $(c^2-b^2)J(c)/4$ by parts for the difference
+between the first two time moments.
+
+### Certifying every state
+
+Run [the checker](../sim/homogeneous/check-bin-response.py) with
+`python3 oracle/sim/homogeneous/check-bin-response.py` from the repository
+root. It uses $V(y)=y^2/2+P(y)$ with $P$ nonnegative, convex, piecewise linear
+and 20-Lipschitz. For a fixed action and bridge, $U,M$ stay fixed
+as $z$ varies. The expression in (8) is then convex in $z$ since
+$X_0$ is affine in $z$. This persists under expectation and maximum.
+Both standard normals $z,G$ may therefore be contracted separately
+in convex order. Use the conditional means on cells of width $1/4$
+out to 5 in absolute value. Round positive means and masses down,
+reflect, and put all remaining mass at zero. Jensen and symmetry
+justify each step.
+
+For fixed action and $z$, subdivide $c$ into cells of width $1/8$
+from $|b|$ to $6.5$ and a single cell for the whole tail. In each
+cell write $x=EX_0$, $p_0=EU$, $h=1+p_0$, $v=\operatorname{Var}U$,
+with expectations conditional on the cell. The table supplies every
+joint moment of $X_0,U$ of degree at most two. Put $k=(y+x)/h$.
+Then
+$$
+ \begin{aligned}
+ E[(y+X_0)^2/H]&\ge (y+x)^2/h+\tfrac12\operatorname{Var}(X_0-kU),\\
+ EH^3&\le h^3+(4+2p_0)v,\\
+ E\sqrt U&\ge \sigma=\sqrt{p_0^3/EU^2}.
+ \end{aligned}
+$$
+For the first bound subtract $kH$ before squaring and use $H\le2$
+on the residual. The second uses $(U-p_0)^3\le(1-p_0)(U-p_0)^2$.
+The third is Hölder interpolation. The mean quadratic part of the
+continuation is exactly $[(z-x)^2+\operatorname{Var}X_0+p_0]/2$
+using the **original** normal $G$. For the other part, Jensen at each
+fixed $G$ and then symmetry give
+$$
+ E P(z-X_0+\sqrt U G)\ge E_G P(z-x+\sigma G).
+$$
+Only here do we use the contracted $G$. This gives a quadratic
+lower bound in $y$ for each action.
+
+Use both signs and take $4b$ from
+$\{-16,-12,-10,-8,-7,\ldots,4,6,8,12\}$. Store $P$ at multiples of
+$1/8$ on $[-5,5]$ and extend the two outside segments linearly.
+Start with constant 50. Ten iterations of the lower bound in (8)
+minus $y^2/2$, recentered to 50 at zero, supply candidate values.
+Only the final test is used. Verify shape, nonnegativity and slopes.
+On each segment and for each endpoint atom choose one action by
+testing at the segment midpoint. Keep this action on the whole
+segment, including its extension if present. After averaging
+quadratics over the atoms and subtracting $V$, minimise exactly
+on the segment, including the two infinite tails. All these
+minima must be positive. This proves (8) on the real line without
+any convergence hypothesis on the iteration.
+
+Arithmetic uses fractions and outward integer intervals at scale
+$10^{22}$. The bounds on $\pi$ are as in §9. For $e(x)$ and its
+integral from zero, use the Taylor sums through degrees 179 and
+180 in $x^2/2$, integrating termwise. The alternating tails decrease
+in the range used. The checker rounds $\sigma$ down by symmetry
+and charges 20 times the interval width of $z-x$ plus 20 rounding
+units for the argument of $P$. The nonnegative interpolated values
+can be weighted by lower cell probabilities. For a quadratic with
+linear coefficient in an interval of width $w$, take the lower
+endpoint and subtract $w(1+y^2)$ to allow either sign of $y$.
+All interpolation weights and final minima use integer or rational
+arithmetic, including for extrapolation.
+
+### From score to risk
+
+For each maximum floor $d$ and top price $p$ in §7 use (8) with
+$t=d^{3/2}$. The score per original length for price $\lambda\le p$
+is at least $[\alpha+(p-\lambda)/2]/d$ in the limiting lower mean,
+since there are at least $(D-3)/2$ nonterminal bins. The following
+are the targets and the top-price stretches for the upper bound.
+
+| $d$ | $\alpha$ | $u$ |
+|---:|---:|---:|
+| 1.02 | 2.1867 | 1.001 |
+| 1.00 | 2.1051 | 1.019 |
+| 0.95 | 1.8912 | 1.059 |
+| 0.90 | 1.6532 | 1.093 |
+| 0.85 | 1.4718 | 1.117 |
+| 0.80 | 1.3200 | 1.133 |
+| 0.75 | 1.1803 | 1.148 |
+| 0.70 | 1.0533 | 1.160 |
+| 0.60 | 0.8304 | 1.181 |
+| 0.50 | 0.6400 | 1.198 |
+| 0.40 | 0.4798 | 1.210 |
+| 0.30 | 0.3362 | 1.221 |
+| 0.20 | 0.2112 | 1.230 |
+| 0.10 | 0.1004 | 1.237 |
+
+For $d=1.02$ it suffices to check floors at least 1. For $d=1$
+it suffices to check floors at least $0.95$. Smaller floors are
+covered by the next row. In these two comparisons take a saving
+$S=0.0128,0.009$ respectively, and elsewhere $S=0$. The checker
+bounds $\mathcal D_{0.8}$ in (5) at the smallest required floor
+divided by $u^2$. Thus the saving applies throughout the stretch
+interval $[1,u]$.
+
+Under the low-loss hypothesis of §7 the two sufficient contradictions are
+$$
+ \frac{\alpha+p/2}{d}>2.159-S,\qquad
+ \frac{\alpha}{d}>0.83+1.329u-S-
+ \left(\frac9{16}(2-2/u^3)p^2\right)^{1/3}.
+$$
+The checker verifies both, cubing for the second. Interpolate the
+stretch linearly from 1 at price zero to $u$ at $p$ as in §9. This
+establishes the full rectangles in §7.

@@ -1,10 +1,13 @@
 # A two-sided comparison for the noise selected by the knots
 
-The [many-cut theorem](#many-movable-knots-near-the-largest-count)
-proves positivity for counts sufficiently close to the largest feasible
-one with positive slack and all locations free. For the unrestricted
-penalised count the sign remains open. The finite expectation tests
-below apply to that problem.
+For a fit that selects the count and all locations, we can prove
+[positive excess noise](#positive-excess-at-the-penalised-count)
+over a range of floors and prices, including
+[every fixed price at sufficiently small floors](#every-fixed-price-at-sufficiently-small-floors).
+The sign at general tuning remains open. A separate
+[many-cut theorem](#many-movable-knots-near-the-largest-count)
+handles prescribed counts near the largest feasible one with positive
+slack and all locations free.
 
 ## What to measure
 
@@ -626,5 +629,237 @@ This simultaneous assertion makes no conditional claim on a rare
 event. If a selected count lies in the band with probability tending
 to one and the expected deficit is $o(D)$, the expected excess per
 unit length has positive liminf, using $N-m\ge-D$ on the exceptions.
-The sign at general counts, and hence the role of data reuse in the
-[full homogeneous comparison](homogeneous-gap.md), remains open.
+The following argument handles the penalised count directly in part
+of the parameter range.
+
+## Positive excess at the penalised count
+
+**Computer-assisted.** An independent AI agent refereed the proof and
+checked the arithmetic. No human has read this.
+In the unit-slope experiment, choose **both**
+the count and all cut locations by penalised least squares, with fixed
+floor $\delta>0$, price $\lambda\ge0$ and expected score deficit $o(L)$.
+Then
+$$
+ \liminf_{L\to\infty}\frac{E(N-m)}{L}\ \ge\ \frac{0.001}{\delta}
+$$
+in every column of the table. Each column includes all smaller positive
+floors and all smaller nonnegative prices. There exists a common
+$\lambda_0>0$ for the first column. We have no numerical lower bound on
+$\lambda_0$, so only price zero is explicit there.
+
+| Largest floor | 0.91 | 0.62 | 0.56 | 0.46 | 0.36 | 0.27 | 0.16 | 0.065 | 0.025 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Largest price | $\lambda_0$ | 1 | 1.25 | 1.5 | 1.75 | 2 | 2.25 | 2.5 | 2.6 |
+
+The ingredient that distinguishes the first column is a constraint
+on the selected **widths**. A fit at zero price can split any bin wider
+than twice the floor. Except for a negligible amount of length, these
+extra splits must be unavailable even for a near maximiser. This puts
+a useful upper bound on the score with the noise squares removed.
+
+### Comparing the two scores
+
+Rescale to floor one, $D=L/\delta$, $t=\delta^{3/2}$. Put
+$$
+ A_{t,\lambda}=N-t^2B-2tX-\lambda m,\qquad
+ C_{t,\lambda}=(1-\lambda)m-t^2B-2tX.
+$$
+For the selected partition $\pi$ with deficit $e$, we have exactly
+$$
+ N-m=\max A_{t,\lambda}-C_{t,\lambda}(\pi)-e.
+$$
+We can bound the second score on the selected partition itself,
+so constraints from fitting $A_{t,\lambda}$ remain available.
+
+Let $a(s,p)$ be a lower bound on the limiting lower expected maximum
+of $A_{s,p}$ per length with widths restricted to $[1,2]$, allowing a
+final bin in $[1,3]$. The [bridge calculation](homogeneous-gap.md#10-choosing-the-tilt-after-seeing-the-window-increment)
+supplies these values. For $t\ge s\ge0$ we can use the lower bound
+$a(s,p)-(t^2-s^2)/3$ at $(t,p)$. Indeed the expectation of the restricted
+maximum with the coefficient of $X$ varying and the bias term fixed at
+$-s^2 B$ is convex and even in that coefficient by Brownian symmetry.
+Also $B/D\le1/3+O(1/D)$ in this comparison. For $0<t<s$, subtract
+$(s-t)$ times the upper bound on $-2X-(s+t)B$ per length from
+[the area inequality (3)](homogeneous-gap.md#the-area-left-after-cancelling-the-noise).
+In short, each certificate at slope $s$ gives a lower bound
+$$
+ f_s(t,p)=a(s,p)-
+ \begin{cases}
+ (t^2-s^2)/3 & t\ge s,\\
+ 1.329(s-t)(2/(s+t))^{1/3} & t<s .
+ \end{cases}
+$$
+At any price $\lambda$ we may further subtract $(\lambda-p)_+$,
+since $m\le D$.
+
+### The explicit price ranges
+
+The same area inequality with stretch $(2/t)^{1/3}$ gives
+$$
+ \limsup_D D^{-1} E C_{t,\lambda}(\pi)
+ \le (1-\lambda)_++1.675 t^{2/3}.
+$$
+For $0\le\lambda\le1$ the price cancels against the cost of using
+$p=0$ in the lower comparison. Set $f(t)=\max_s f_s(t,0)$ using
+the first table below. For $1\le\lambda\le p$ use the other
+table at slope zero.
+
+| $s$ | 0 | 0.48 | 0.80 | 0.85 | 0.87 |
+|:--|--:|--:|--:|--:|--:|
+| $a(s,0)$ | 2.010 | 2.048 | 2.115 | 2.130 | 2.137 |
+
+| $p$ | 1.25 | 1.5 | 1.75 | 2 | 2.25 | 2.5 | 2.6 |
+|:--|--:|--:|--:|--:|--:|--:|--:|
+| $a(0,p)$ | 1.000 | 0.820 | 0.640 | 0.465 | 0.290 | 0.120 | 0.050 |
+
+The [checker](../sim/homogeneous/check-bin-response.py) verifies
+$f(t)>1+1.675 t^{2/3}+0.001$ through $t=0.489$, covering
+$\delta\le0.62$. In the second table it checks
+$a(0,p)-\delta^3/3>1.675\delta+0.001$ at the indicated right endpoints
+in floor. The left side decreases and the right side increases with
+$\delta$. This proves all but the first column of the result.
+
+### What free splits force
+
+It remains to treat $0.62\le\delta\le0.91$, so $t$ belongs to a compact
+interval in $(0,0.869]$. We claim for every $\eta>0$ that
+$$
+ \lim_{\rho\downarrow0}
+ \sup_{t,\ 0\le\lambda\le\rho}
+ \limsup_{D\to\infty}\frac1D E\sum_{l_I>2+\eta}l_I^3=0. \tag{9}
+$$
+The bounds on the inner limsup are independent of the choice of near
+maximiser. The argument works for any compact positive slope interval.
+
+For each bin let $J_I$ be the best unpenalised gain by making a single
+feasible split, or zero if none is possible. All the splits can be
+made together, so $\sum J_I\le e+\lambda D$. Fix $K>2+\eta$. In
+$[j,j+K+1]$ consider all bins starting in $[j,j+1]$ with length in
+$[2+\eta,K]$ and all slopes in the compact interval. Extend the path
+if needed. The minimum $Z_j$ of $J_I$ over these choices is strictly
+positive almost surely. Indeed the squared standardised split contrast
+is continuous in these parameters and in the split location, and so
+is its maximum over the moving compact interval. A zero maximum
+would make $W(x)+tx^2/2$ coincide with the chord through the two
+bin endpoints throughout an interval of length at least $\eta$.
+Almost surely Brownian motion agrees with no quadratic on any interval,
+by testing four distinct rational points at a time. The law of $Z_j$
+is independent of $j$ by stationary increments and invariance of the
+contrast under adding an affine function.
+
+The integer parts of the bin starts are distinct. For any $h>0$,
+the number of bins wider than $2+\eta$ is at most
+$$
+ D/K+\sum_{j=0}^{\lfloor D\rfloor}1_{\{Z_j\le h\}}+(e+\lambda D)/h .
+$$
+Divide by $D$ and take expectations. Let $D$ grow, then $\rho$ and
+$h$ decrease to zero in that order, then let $K$ grow. This gives
+vanishing count per length in the limits of (9).
+
+To control the cubes take $V_j=\sup_{u\ge0}(|W(j+u)-W(j)|-u)_+$,
+which has exponential tails by Brownian reflection with drift.
+For a bin of length $l>2$ starting in $[j,j+1)$ the midpoint contrast
+has deterministic part $t l^{3/2}/4$ and absolute noise part at most
+$4(1+l+V_j)/\sqrt l$. Thus $l^3\le C(J_I+1+V_j^2)$ uniformly in
+the slope interval, absorbing the term of order $l$ from squaring.
+Truncate $1+V_j^2$ at a constant, using the count bound on the
+truncated part and summing the excess over all integer starts.
+Integrability then proves (9).
+
+### Using the width constraint in the area bound
+
+Choose $w=(2t/(t^2+2))^{1/3}$. Then
+$$
+ C_{t,\lambda}=t[-2X-(2/w^3)B]+m+2B-\lambda m.
+$$
+For $1\le l\le2$,
+$$
+ \frac76 l-1-l^3/6=(l-1)(2-l)(l+3)/6\ge0.
+$$
+On $[2,2+\eta]$ for $0<\eta<1$ the loss in this bound is $O(\eta)$
+per bin. For larger lengths use (9). This bounds the limsup of
+$E(m+2B)/D$ by $7/6+o_{\rho\downarrow0}(1)$ uniformly for the stated
+parameters, by finally sending $\eta$ to zero.
+
+For $t\le0.869$ we have $1/w^2\ge1.35$ and the
+[spacing correction (5)](homogeneous-gap.md#8-what-a-fixed-floor-costs-in-the-area-bound)
+at $1.35$ exceeds $0.032$. Hence
+$$
+ \limsup_D D^{-1} E C_{t,\lambda}(\pi)
+ \le 7/6+1.297tw+o_{\rho\downarrow0}(1).
+$$
+The checker bounds $f(t)$ strictly above $7/6+1.297tw+0.001$ with
+uniform slack. For both comparisons involving $f$, use intervals of
+width $10^{-4}$. Each subtracted term in $f_s$ is largest at one
+of the endpoints, and the upper comparisons increase in $t$ on this
+range. Round positive cube roots upwards in units of $10^{-6}$.
+There are finitely many strict tests, so the slack absorbs both the
+$o_{\rho\downarrow0}(1)$ and the price $\lambda$ lost from $f(t)$ for
+all sufficiently small $\rho>0$. This proves the first column after
+returning to the original length $L=\delta D$.
+
+### Every fixed price at sufficiently small floors
+
+**Paper.** An independent AI agent refereed this proof. No human has
+read this. There is also a purely analytic bound. Under the same fitting assumptions put
+$q=P(Z^2\ge2\lambda+2)$ for a standard normal $Z$. Then
+$$
+ \liminf_L\frac{E(N-m)}L\ \ge\
+ \begin{cases}
+  0.06/\delta & 0\le\lambda\le1,\quad 0<\delta\le0.20+0.12\lambda,\\
+  q/(4\delta) & \lambda\ge1,\quad 0<\delta\le q/4 .
+ \end{cases}
+$$
+
+**Proof.** In floor units the [Brownian drift bound](homogeneous-gap.md#1-two-analytic-exclusions)
+gives, for $s=t^{1/3}/2$,
+$$
+ D^{-1} E C_{t,\lambda}(\pi)
+ \le (1-\lambda)_++t/s+\sup_{v\ge0}(ts\sqrt{12v}-t^2v)
+ =(1-\lambda)_++11\delta/4 .
+$$
+Here the supremum contributes $3s^2$.
+
+For prices through one, use the [full moving window](homogeneous-gap.md#a-moving-window-for-high-prices)
+with $d=1$. Alternate minima and maxima, starting with a fair random
+sign independent of the path. The expected cross term vanishes by
+simultaneously negating the path and the initial sign. The distribution
+of the widths is unchanged, with bias per length $7t^2/32$ in the
+limit. In the noise calculation of (4) the rise from the preceding
+minimum and the next drop used to have opposite signs. Now those
+two increments have the same sign, and likewise for a maximum
+followed by a minimum. Thus the second moment of the state is still
+$3/2$, and the mixed term in (4) changes sign. The mean noise per
+nonterminal bin in the limit is
+$$
+ 2-\frac1{2\sqrt2}+\frac{2\sqrt2}{\pi}\operatorname{arctanh}(1/\sqrt2)
+ >2.43,
+$$
+using the first four positive series terms in §7 and $\pi<22/7$.
+The score per length therefore has liminf at least
+$1.62-2\lambda/3-7\delta^3/32$. Subtracting the upper bound gives
+at least $0.62+\lambda/3-11\delta/4-7\delta^3/32>0.06$ in the
+first range. Indeed, take the largest allowed floor for each price
+and use concavity in price to check the endpoints 0 and 1.
+
+For $\lambda\ge1$ test every second unit interval, leaving at
+least one unit at each end. Retain each tested interval whose squared
+Brownian increment is at least $2\lambda+2$. Use one bin in each gap.
+With $k$ successes the noise minus price is at least $2k-\lambda$.
+The cross term has zero mean by sign symmetry, and $2Ek/D\to q$.
+
+A gap between successes has length $2G-1$, where $G$ is the waiting
+time in trials to the next success. For an upper bound, charge every
+success for a following gap of length $2G$ on an infinite continuation,
+even if the next success is outside the horizon. The event of success
+is independent of this future $G$. The two actual end gaps contribute
+$O_q(1)$ in expected cubed length by the geometric tail from each end,
+including the possibility of no success. Thus
+$$
+ \limsup_D EB/D\le q(1+8EG^3)/24\le 2/q^2,
+ \qquad EG^3=(6-6q+q^2)/q^3.
+$$
+The lower score per length is at least $q-2\delta^3/q^2$. Subtracting
+$11\delta/4$ leaves at least $(1-2/64-11/16)q>q/4$ if $\delta\le q/4$.
+Finally $L=\delta D$ gives both bounds in the original units.

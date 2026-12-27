@@ -82,8 +82,10 @@ Brownian motion with slope 1.
   holds at every price for least width $\delta\le0.0006$ or $\delta\ge2.61$,
   at every width for price $\lambda\ge9.75$, and in parts of the interior.
   At zero price the strict comparison with $r_*$ remains open for
-  $0.92<\delta<2.60$. The [wide-bin proof](../notes/bin-response.md#4-keeping-the-variation-within-a-bin)
+  $1.02<\delta<2.60$. The [wide-bin proof](../notes/bin-response.md#4-keeping-the-variation-within-a-bin)
   gives $0.8264>r_*$ on the strip from $2.60$ to $2.61$.
+  A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
+  shows where choosing the bins by their fit increases the expected noise.
 * **Paper.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
   has a uniform strict gap. A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
   covers counts close to the largest feasible count. Both proofs were

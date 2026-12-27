@@ -124,4 +124,5 @@ Indeed the conditional mean given $\langle n,Z\rangle=x$ is
 $\langle n,Dn\rangle(x^2-1)$. This is a restricted-menu obstruction.
 The [comparison for many freely moving cuts](knot-tilt.md#many-movable-knots-near-the-largest-count)
 uses the full set of feasible locations near the largest count.
-The sign for the unrestricted penalised optimum remains open.
+For the unrestricted penalised optimum, [positive excess is proved
+on part of the parameter range](knot-tilt.md#positive-excess-at-the-penalised-count).
