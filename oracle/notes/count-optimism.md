@@ -1696,6 +1696,75 @@ bias from the cut mesh and finite calibration size. Run from the root
 with `g++ -O3 -std=c++17 oracle/sim/cic/full_range.cpp -o /tmp/full-cic`
 and `/tmp/full-cic`.
 
+### One-sample simulation
+
+**Simulation.** For $f(x)=1/2+x$, the [paired rule](#the-rule)
+estimates the optimism quite closely on average at large $n$.
+The random error still matters for choosing a count. Averaging seven
+splits of the **same sample** often helps. Which family of fits
+we offer the selector can matter more.
+
+Here are mean integrated squared errors times $n^{2/3}$ (multiply
+by $c$ for $nw$ units). Each row uses the same data for every column.
+CIC 1 and CIC 7 search the fitted irregular histograms, one per count.
+Hindsight knows $f$ and takes the smallest realised loss on that list.
+Equal searches the exact equal grids with correction $2k/n$. Both
+compares the winning scores of CIC 7 and Equal. Joint hindsight
+minimises realised loss over the union. All lists allow $1\le k\le T$.
+
+| $n$ | $c$ | $r$ | CIC 1 | CIC 7 | Hindsight | Equal | Both | Joint hindsight |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 512 | 1 | 4 | 1.227 | 1.270 | 0.736 | 0.973 | 1.140 | 0.510 |
+| 4,096 | 1 | 4 | 1.231 | 1.194 | 0.891 | 0.988 | 1.048 | 0.584 |
+| 32,768 | 1 | 4 | 1.249 | 1.196 | 0.993 | 0.973 | 0.989 | 0.644 |
+| 262,144 | 1 | 4 | 1.227 | 1.156 | 1.056 | 0.944 | 0.947 | 0.683 |
+| 884,736 | 1 | 4 | 1.195 | 1.133 | 1.070 | 0.930 | 0.931 | 0.705 |
+| 262,144 | 1 | 16 | 1.228 | 1.128 | 1.067 | 0.933 | 0.939 | 0.692 |
+| 262,144 | 0.4 | 4 | 1.890 | 1.817 | 1.601 | 0.953 | 0.953 | 0.691 |
+| 262,144 | 2 | 4 | 0.884 | 0.877 | 0.806 | 0.928 | 0.924 | 0.751 |
+
+At $n=262144$, $c=1$, $r=4$ (2,048 repetitions), take $k=T/2=32$.
+The mean full-sample gap is 2.801. One split gives mean 2.759
+and standard deviation 0.443. Seven give 2.769 and 0.175. The
+remaining bias estimate is $-0.032$ (Monte Carlo SE 0.010).
+Mean regret against irregular hindsight falls from 0.172 (SE 0.005)
+to 0.101 (SE 0.004). At $n=512$ the standard deviation also falls,
+yet regret rises. Refining to $r=16$ at $n=262144$ changes the
+midpoint target to 3.433 and the seven-split estimate to 3.395.
+The mesh effect exceeds the estimated bias here.
+
+At $n=262144$, $r=4$, $c=0.4$, even irregular hindsight loses to
+Equal. The joint selector takes an equal grid in all 512 trials.
+At $c=2$ both versions of irregular CIC beat Equal, though just taking
+the largest count does better still (0.820). This last fit is an
+equal grid too. For comparison, the best equal grid with count fixed
+**before** sampling using the true density has expected loss 0.809
+at $c=0.4,1$ and 0.816 at $c=2$, by the [exact formula](#comparing-with-equal-bins).
+
+**Design.** Write $n=q^3$, $T=q/c$, $B=\operatorname{round}(T/\sqrt[3]2)$.
+Full and half samples have minimum widths $1/T,1/B$ and cut spacings
+$1/(rT),1/(rB)$. Interpolate the paired gaps at $kB/T$, clipped to
+$[1,B]$, and multiply by $T/(2B)$. To reuse observations exactly, draw
+eight independent groups of $n/8$ multinomial counts on the union of
+all grid boundaries. Label the groups by three bits. The first split
+uses the low bit. The seven splits use the parity of every nonempty
+subset of bits. Average the penalties before selecting. The true
+density enters sampling, hindsight and diagnostics only.
+
+Run the [program](../sim/cic/full_range.cpp) above with `--paired`
+(add `-fopenmp` at compilation for parallel repetitions). The second
+part of the [output](../sim/cic/full_range.txt) gives all 18 designs.
+`mid_gap` uses the same conditionally centred reference as the preceding
+experiment. `weighted_max` averages the largest absolute difference
+between the penalty and this centred gap, weighting each by $k/T$.
+Standard errors for bias and regret use within-sample differences
+across independent repetitions. Checks include a two-bin calculation
+with different fitted cuts, the squared difference of the two frequency
+vectors at $k=T$ times $B$ for the unscaled pair, and the exact means
+of the packed loss and penalty. These fixed meshes illustrate finite
+samples. The [grid result](#computing-the-one-sample-rule-on-a-grid)
+requires refinement as $n$ grows.
+
 ### Open problems
 
 * **Conjecture.** When $kw\to0$, can one estimate the leading

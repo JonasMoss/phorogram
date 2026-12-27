@@ -325,10 +325,13 @@ Fit on each half with wider minimum bins and proportionally fewer bins. Score ea
 Choosing among all the full-sample fits with this estimated correction matches hindsight to first order.
 One can also [include equal grids](../notes/count-optimism.md#comparing-with-equal-bins) to attain the smaller of the two risk constants (Paper, no AI referee).
 
-The first-order theory is slow to set in. With $w=n^{-1/3}$
-and $f=\frac12+x$, perfect AIC loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$
-(Simulation, [table and code](../notes/count-optimism.md#a-finite-sample-check)). There the cuts are on a mesh of $w/4$. Finer cuts raise the loss of the fitted
-bins, so the numbers will change.
+**Simulation.** The first-order theory is slow to set in. With $w=n^{-1/3}$,
+$f=\frac12+x$ and cuts on a mesh of $w/4$,
+[CIC calibrated by independent experiments](../notes/count-optimism.md#a-finite-sample-check)
+loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$.
+At the last sample size [one split](../notes/count-optimism.md#one-sample-simulation)
+loses 12 percent and averaging seven splits loses 6 percent. Here equal grids with a
+data-chosen count beat even hindsight over the irregular fits.
 
 **An oracle that drops single cuts does better** (Paper). In the local model, from the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the
 constant of the best partition, because the cuts are dense there. Dropping them with a second sample brings the
