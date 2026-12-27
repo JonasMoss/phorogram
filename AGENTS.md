@@ -1,0 +1,66 @@
+# Phorogram: instructions for agents
+
+## Where the project is
+
+The phase of collecting new results is ending. The job now is to clean up:
+make what exists findable, correct and stated once. The proposed route is
+[CONSOLIDATION.md](CONSOLIDATION.md). Its status line says what is approved.
+
+Do not open new lines of research unless asked. Work that is still open is
+listed as stragglers in CONSOLIDATION.md. If you notice something new and
+interesting, write one line there and go on with the task.
+
+## What we are writing
+
+* **Entries.** Each topic has one note of its own, written like a detailed
+  wiki entry that can be read alone. It is not a journal paper.
+* **One survey** of histogram results, ours and the literature's. It states
+  results, explains them, and refers to Lean for the proofs. Do not plan or
+  draft separate papers unless asked.
+
+## Rules for entries
+
+1. One home per topic. Extend the entry instead of adding a note beside it.
+   A new file needs a row in the [ledger](oracle/ledger.tsv).
+2. Give the answer first, then the setting, the results, the idea behind each
+   proof, what is open, and earlier work. Leave out the history of the work.
+3. State each theorem once, with all its hypotheses. Elsewhere, link to it.
+4. When a result replaces another, change the old text in the same commit.
+   Search for the old claim in notes, READMEs and issues.
+5. Do not add files such as `SOMETHING-LEAN.md`. What Lean proves belongs in
+   the entry.
+
+## Status of a result
+
+Mark every result with exactly one of these:
+
+| Mark | Meaning |
+|---|---|
+| **Lean** | The stated theorem is proved in Lean. Give the declaration and link the file. |
+| **Lean, conditional** | As above, but a hypothesis is not shown to hold for any density of interest. Name the hypothesis. |
+| **Paper** | Written proof. Say if an AI agent refereed it. |
+| **Computer-assisted** | The proof depends on numerical bounds not checked in Lean. |
+| **Simulation** | Numerical evidence only. |
+| **Conjecture** | None of the above. |
+
+If the text says more than the Lean statement, mark the extra part separately.
+A clean axiom report says nothing about whether the hypotheses can be met.
+Say "no human has read this" unless one has. Do not call a result new before
+the literature check for its entry is done.
+
+## Lean
+
+* A theorem cited in the survey needs a short, readable statement, and an
+  example showing that its hypotheses hold for a concrete density.
+* Lean comments cite notes by path and section. Before moving, renaming,
+  deleting or renumbering a note, search the `.lean` files for its name.
+
+## Files
+
+* Commit every file that a committed file links to, or remove the link. PDFs
+  under `literature/` are the exception: they stay local, so link the source.
+* Delete rather than archive once the content has a home. Git keeps the rest.
+* Do not delete a note until its ledger row says where the content went.
+* Merge finished branches promptly.
+
+Projects may have further instructions, see [oracle/AGENTS.md](oracle/AGENTS.md).

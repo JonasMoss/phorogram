@@ -1,10 +1,12 @@
 # Oracle histogram research
 
-The current priority is to clean up and unify the theory. The risk paper
-(`note/histograms.tex` and its PDF) is an older draft. Its examples, grid
-sizes, pilot choices and organization do not set the research agenda.
-Treat them as examples when useful. Leave manuscript revisions for a
-specific request.
+Read the [repository instructions](../AGENTS.md) first. The current
+priority is to consolidate the notes, see the
+[proposal](../CONSOLIDATION.md) and the [ledger](ledger.tsv) of all notes.
+
+The risk paper (`note/histograms.tex` and its PDF) is an older draft. Its
+examples, grid sizes, pilot choices and organization do not set the agenda.
+Leave manuscript revisions for a specific request.
 
 Check the current notes, open issues and Lean theorem statements when
 assessing a claim. Distinguish formal proofs, paper arguments, sketches,
