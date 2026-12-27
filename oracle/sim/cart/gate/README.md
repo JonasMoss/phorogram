@@ -4,7 +4,7 @@ See the [long-root reduction](../../../notes/cart-gate.md) and [contact law](../
 
 ## Recorded results
 
-[pilot.csv](pilot.csv) has 47 rows and 98,304 draws counting all runs. Each draw averages the score over the entire terminal tree on its mesh. The equal-bin target is 3 and the sufficient test uses 3.001. The smallest recorded eight-cut mean is 3.1228040 at length 33 with two consecutive ancestors. The same state on the finer mesh gave 3.1761409. Selected results are below.
+[pilot.csv](../recovery/README.md#lost-files) (lost) has 47 rows and 98,304 draws counting all runs. Each draw averages the score over the entire terminal tree on its mesh. The equal-bin target is 3 and the sufficient test uses 3.001. The smallest recorded eight-cut mean is 3.1228040 at length 33 with two consecutive ancestors. The same state on the finer mesh gave 3.1761409. Selected results are below.
 
 | Length | State | Knots, space, CART mesh per unit | Paths | Eight-cut mean | Standard error |
 |---:|---:|---|---:|---:|---:|
@@ -187,7 +187,7 @@ python3 -B enclose_four.py
 python3 -B enclose_four.py .001
 ```
 
-To regenerate [integral.csv](integral.csv), first try a single grid and
+To regenerate [integral.csv](../recovery/README.md#lost-files) (lost), first try a single grid and
 then the full table. The two-level calculation at 16 cells takes several
 minutes. Floating-point results can depend on the platform.
 
@@ -211,7 +211,7 @@ calculation discards whenever the separate witnesses are possible.
 The low and high columns evaluate the corresponding conditional mean
 bounds before accounting for numerical errors.
 
-See [the integer arithmetic](enclose_four.md) and [the continuous
+See [the integer arithmetic](../recovery/README.md#lost-files) (lost) and [the continuous
 monitoring diagnostic](wall_contact.md). To reproduce the missed discard,
 flat-wall checks, and polygonal approximations, run
 
@@ -265,11 +265,11 @@ python3 -B contact_family.py /tmp/contact_sum > /tmp/contact_family.csv
 diff -u contact_family.csv /tmp/contact_family.csv
 ```
 
-* [winner.csv](winner.csv) contains directed integer quadrature sums in
+* [winner.csv](../recovery/README.md#lost-files) (lost) contains directed integer quadrature sums in
   units of $2^{-54}$ before the analytic allowance. The subtracted term
   rounds up, all others round down. Thresholds are in thousandths.
   Use e.g. `--path 1346` with `winner.py` for one example.
-* [joint.csv](joint.csv) groups results by path and height band, open at
+* [joint.csv](../recovery/README.md#lost-files) (lost) groups results by path and height band, open at
   the lower endpoint and closed at the upper endpoint, in thousandths.
   Probabilities are in trillionths of the incoming law. Each side column
   includes the height restriction. Indices 0 through 3 use increasing
@@ -363,12 +363,12 @@ python3 -B witness_bound.py > /tmp/payments.csv
 diff -u witness_bound.csv /tmp/payments.csv
 ~~~
 
-* [witness_mass.csv](witness_mass.csv) gives directed sums in units of
+* [witness_mass.csv](../recovery/README.md#lost-files) (lost) gives directed sums in units of
   $2^{-54}$ before the analytic allowance. Upper=1 rounds up. Incoming
   is the outer polygon and base is the inner polygon. Numeric height
   and witness thresholds are thousandths. A blank witness field omits
   the lower tests.
-* [witness_locations.csv](witness_locations.csv) uses the lower endpoint
+* [witness_locations.csv](../recovery/README.md#lost-files) (lost) uses the lower endpoint
   of a positive band in the height field. Center and edge labels specify
   the relaxed region, with distance indices in sixteenths of the length.
 * [witness_bound.csv](witness_bound.csv) uses trillionths after the path

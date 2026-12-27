@@ -51,7 +51,7 @@ Each run uses fresh `getrandom` input. The score records permit rechecking the d
 
 ### Recorded decision
 
-Check [anchor.csv](anchor.csv) without generating new randomness.
+Check [anchor.csv](../recovery/README.md#lost-files) (lost) without generating new randomness.
 
 ```sh
 python3 check.py anchor.csv
@@ -106,7 +106,7 @@ python3 check_sweep.py --pack /tmp/new-sweep.csv.gz /tmp/sweep-rounded-{0,1,2,3}
 
 ### Recorded interval decision
 
-Replay the decision from the [compressed integer records](sweep.csv.gz) without generating new randomness.
+Replay the decision from the [compressed integer records](../recovery/README.md#lost-files) (lost) without generating new randomness.
 
 ```sh
 python3 check_sweep.py sweep.csv.gz
@@ -170,7 +170,7 @@ Both updates preserve the enclosure because the block multiplier is positive. If
 
 ### Recorded octave decision
 
-Replay the two prespecified rules on the [first 128 slabs](sweep.csv.gz) and the [other 3968 slabs](tail.csv.gz) from this directory.
+Replay the two prespecified rules on the [first 128 slabs](../recovery/README.md#lost-files) (lost) and the [other 3968 slabs](../recovery/README.md#lost-files) (lost) from this directory.
 
 ```sh
 python3 check_sweep.py sweep.csv.gz

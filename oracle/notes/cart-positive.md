@@ -29,7 +29,7 @@ Indeed an exceedance of $a$ has to be inside $I$ and every maximizer is then ins
 
 Use the [integer summation and error allowances](cart-contact-sign.md#4-error-of-integration), decreasing each mixed result and increasing each subtracted result by $10^{-10}$ before taking the difference. Clip below at zero and divide by the upper bound on $D$. For an upper bound on any band subtract the other whole-band lower bounds from the upper bound on $\Pr_U(m>0)$. For a region within a band additionally subtract the lower bound for its complement. The regions for different questions overlap. Only disjoint alternatives are added.
 
-The [joint table](../sim/cart/gate/joint.csv) records both halves and four nested central intervals with their outer complements. For instance, on path 69 the mass with $m>0.265$ and a left-half winner is at least 0.005342. Summing the half tests over height bands and using the [sign bounds](../sim/cart/gate/contact_sign.csv) gives the following conditional probabilities.
+The [joint table](../sim/cart/recovery/README.md#lost-files) (lost) records both halves and four nested central intervals with their outer complements. For instance, on path 69 the mass with $m>0.265$ and a left-half winner is at least 0.005342. Summing the half tests over height bands and using the [sign bounds](../sim/cart/gate/contact_sign.csv) gives the following conditional probabilities.
 
 | Path | Probability of a left-half winner given $m>0$ |
 |---:|---:|
