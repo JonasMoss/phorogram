@@ -58,3 +58,12 @@ open OracleCount.Knot
 #print axioms ListGap.quantitative
 #print axioms ListGap.comparison
 #print axioms ListGap.tree_comparison
+
+#print axioms Free.Refit.improve
+#print axioms Free.Refit.count
+#print axioms Free.Refit.holds_band
+#print axioms Free.Refit.jensen_eq
+#print axioms Free.Refit.refit_eq
+#print axioms Free.Refit.compact
+#print axioms Free.Refit.independent
+#print axioms Free.Refit.independent_mean

@@ -6,6 +6,7 @@ public import HaarRisk.KnotSandwich
 public import HaarRisk.KnotBrownian
 public import HaarRisk.KnotListGap
 public import HaarRisk.KnotFreeMax
+public import HaarRisk.KnotRefit
 import Mathlib.Tactic
 
 /-! # Gaussian selection on one or many trees
@@ -18,6 +19,9 @@ and `SplitTree.tree_cubic`, and sharpness is `midpoint_sharpness`.
 For "Choosing a tree on the same data", see `Many.brownian_many` (7).
 For "Why preassigned trees miss the free optimum", see
 `ListGap.comparison` and `ListGap.tree_comparison` (10).
+
+For "A uniform gap for independent refitting" in oracle/notes/knot-noise.md,
+see `Free.Refit.independent` and `Free.Refit.independent_mean`.
 
 Here we average the noise of the forced block boundaries and the global
 constant to recover the midpoint experiment from binwise loss. -/
