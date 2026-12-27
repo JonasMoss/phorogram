@@ -1,4 +1,4 @@
-// Directed integer summation for certify_contact.py. See notes/cart-contact-sign.md.
+// Directed integer summation. See notes/cart-contact-sign.md and cart-knot-error.md.
 #include <algorithm>
 #include <array>
 #include <cassert>
@@ -44,24 +44,49 @@ U exponential(Wide d, U p, U q) {
     return value ? value-1 : 0;
 }
 
+// Mode 0: continuous polygon. Mode 1: grid. Mode 2: continuous polygon
+// with a lower limit at each knot (after n), and optional free segments.
+// The caller maps its rule to the truncated interval *before* sending nodes.
 template<bool up>
-U sum(int count,bool grid) {
+U sum(int count,int mode) {
+    const bool knots=mode==2;
+    const I limit=knots ? 11*I(Q) : I(Q);
+    const U full=knots ? 22*Q : 8*Q;
     std::vector<Node> prev{{0,Q,Q}};
+    I prevBottom=0,prevTop=0;
     U total = Q;
     for (int i=0;i<count;++i) {
         const bool first=i==0, last=i==count-1;
         U p,q,norm,band,n;
-        I l,r;
+        I l,r,bottom=knots ? -limit : -7*I(Q);
         std::cin>>p>>q>>l>>r>>norm>>band>>n;
+        if (knots) std::cin>>bottom;
         assert(std::cin && p>0 && p<=2048 && q>0 && q<=(1<<20) && q<=2048*p);
-        assert(norm<=20*Q && n>0 && n<=10000 && band<=8*Q);
-        assert(std::abs(l)<=I(Q) && std::abs(r)<=I(Q));
+        assert(norm<=20*Q && n<=20000 && band<=full && Wide(band)*band>80*p*square/q);
+        assert(-limit<=l && l<=limit && -limit<=r && r<=limit);
+        const bool freeStep=mode==1 || (knots && l==limit && r==limit);
+        if (knots) {
+            assert(q>=4*p && -limit<=bottom && bottom<=limit);
+            assert(Wide(std::abs(l-r))*std::abs(l-r)<=p*square/q);
+            if (first || last) {
+                assert((first ? l : r)==0 && q<=512*p && band==full);
+            }
+            if (last) assert(n==1 && bottom==-limit);
+            if (!first) {
+                assert(prev.empty()==(prevBottom>=std::min(prevTop,l)));
+                assert(prev.empty() || prev.back().x<l);
+            }
+        } else assert(n>0);
         std::vector<Node> next(n);
         Wide nextTotal=0;
         size_t start=0;
+        I previous=bottom-1;
         for (Node& y:next) {
             std::cin>>y.x>>y.weight;
-            assert(std::cin && y.x>=-7*I(Q) && y.x<=r && y.weight<=Q);
+            assert(std::cin && previous<y.x && y.x<=r && y.weight<=Q);
+            if (last) assert(y.x==0 && y.weight==Q);
+            else if (knots) assert(y.x<r);
+            previous=y.x;
             // Omitting terms beyond the band costs at most one unit of
             // free exponential times the previous total on interior steps.
             while (start<prev.size() && prev[start].x<y.x-I(band)) ++start;
@@ -75,10 +100,10 @@ U sum(int count,bool grid) {
                 const U a=std::max<I>(0,l-x.x-(up ? 0 : 1));
                 const U b=std::max<I>(0,r-y.x-(up ? 0 : 1));
                 Wide kernel=free;
-                if (!grid) {
+                if (!freeStep) {
                     if (first || last) {
                         // Full band at both contacts. One pin derivative.
-                        assert(band==8*Q);
+                        assert(band==full);
                         kernel=divide<up>(mul<up>(free,first ? b : a)*2*q,p);
                     } else {
                         const U reflected=exponential<!up>(4*Wide(a)*b,p,q);
@@ -88,7 +113,7 @@ U sum(int count,bool grid) {
                 assert(kernel<1024*Wide(Q));
                 dot+=kernel*x.mass;
             }
-            if (up && band<8*Q) dot+=total;
+            if (up && band<full) dot+=total;
             assert(dot<16384*square);
             Wide density=mul<up>(divide<up>(dot,Q),norm);
             assert(density<1024*Wide(Q));
@@ -98,6 +123,8 @@ U sum(int count,bool grid) {
             y.mass=U(value);
         }
         prev.swap(next);
+        prevBottom=bottom;
+        prevTop=r;
         total=U(nextTotal);
     }
     return total;
@@ -107,9 +134,10 @@ int main() {
     std::ios::sync_with_stdio(false);
     std::cin.tie(nullptr);
     for (U& t:table) { std::cin>>t; assert(t<=Q); }
-    int n,grid,up;
-    while (std::cin>>n>>grid>>up) {
+    int n,mode,up;
+    while (std::cin>>n>>mode>>up) {
         assert(n>=3 && n<=300);
-        std::cout<<(up ? sum<true>(n,grid) : sum<false>(n,grid))<<'\n';
+        assert(0<=mode && mode<=2 && (up==0 || up==1));
+        std::cout<<(up ? sum<true>(n,mode) : sum<false>(n,mode))<<'\n';
     }
 }
