@@ -73,7 +73,7 @@ private theorem chord {l m U V : ℝ} (hl : 100 ≤ l) (hm : 100 ≤ m)
   exact (add_le_add (mul_le_mul_of_nonneg_left hu hm'.le)
     (mul_le_mul_of_nonneg_left hv hl'.le)).trans_eq (by ring)
 
-private theorem fee_cell (hq : Continuous q) (hab : a < b) (W : ℝ → ℝ) (price : ℝ) :
+theorem fee_cell (hq : Continuous q) (hab : a < b) (W : ℝ → ℝ) (price : ℝ) :
     fee W q price a b =
       cell (b-a) (∫ x in a..b, q x) (∫ x in a..b, q x ^ 2) (W b - W a) price := by
   have hs := edge_cell (Y := W) (D := fun _ => 0)
