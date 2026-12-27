@@ -1,0 +1,190 @@
+module
+public import Mathlib.MeasureTheory.Integral.Prod
+import Mathlib.Tactic
+
+/-! A fixed signed winning site and ordinate, as in cart-walls.md.
+The input measures are the two side laws restricted by all upper tests.
+Their product law is a hypothesis of this calculation. No Gaussian
+disintegration, quadrature accuracy or contact limit is asserted here. -/
+
+noncomputable section
+@[expose] public section
+namespace OracleCount.Cart.WallStep
+
+open MeasureTheory Set
+
+/-- With the incoming law restricted to inherited tests, summing
+the masses assigned to individual signed winners recovers that law's
+entire mass. A measurable tie rule is allowed. -/
+theorem sum_sites {X ι : Type*} [MeasurableSpace X] [Fintype ι]
+    (μ : Measure X) [IsFiniteMeasure μ] (winner : X → ι)
+    (hw : ∀ t, MeasurableSet (winner ⁻¹' {t})) :
+    (∑ t, μ.real (winner ⁻¹' {t})) = μ.real univ := by
+  simpa using sum_measureReal_preimage_singleton (μ := μ) (f := winner)
+    Finset.univ (fun t _ => hw t)
+
+section Product
+
+variable {X Y : Type*} [MeasurableSpace X] [MeasurableSpace Y]
+  (μ : Measure X) (ν : Measure Y) [IsFiniteMeasure ν]
+
+/-- The incoming mass at the pin includes both upper tests even if
+one or both child scores are discarded. -/
+theorem mass : (μ.prod ν).real univ = μ.real univ * ν.real univ := by
+  simpa using measureReal_prod_prod (μ := μ) (ν := ν) univ univ
+
+/-- Lower passage at level -y includes the pinned contrast m itself.
+Here l and r give the largest negative contrasts on the two sides. -/
+theorem passage (l : X → ℝ) (r : Y → ℝ) (m y : ℝ) :
+    (μ.prod ν).real {p | max (-m) (max (l p.1) (r p.2)) ≤ y} =
+      if -m ≤ y then μ.real {x | l x ≤ y} * ν.real {x | r x ≤ y} else 0 := by
+  split
+  next h =>
+    rw [← measureReal_prod_prod]
+    congr 1
+    ext p
+    simp [max_le_iff, h]
+  next h => simp [max_le_iff, h]
+
+variable {μ ν} [IsFiniteMeasure μ] {v : X × Y → ℝ}
+
+omit [IsFiniteMeasure ν] [IsFiniteMeasure μ] in
+/-- A null tie event lets weak passage at m replace strict agreement. -/
+theorem agreement {m : ℝ} (h : ∀ᵐ p ∂μ.prod ν, v p ≠ m) :
+    (μ.prod ν).real {p | v p < m} = (μ.prod ν).real {p | v p ≤ m} := by
+  apply measureReal_congr
+  filter_upwards [h] with p hp
+  exact lt_iff_le_and_ne.trans (and_iff_left hp)
+
+/-- For a nonpositive signed maximum the score stops. The boundary
+v = τ pays a² and so belongs to the subtracted passage mass. -/
+theorem stop (hv : Measurable v) (b a τ : ℝ) :
+    (∫ p, if τ < v p then b else a^2 ∂μ.prod ν) =
+      b * (μ.real univ * ν.real univ) - (b-a^2) * (μ.prod ν).real {p | v p ≤ τ} := by
+  have hs := measurableSet_le hv (measurable_const (a := τ))
+  have e : (fun p => if τ < v p then b else a^2) =
+      fun p => b - {p | v p ≤ τ}.indicator (fun _ => b-a^2) p := by
+    ext p
+    by_cases h : v p ≤ τ
+    · simp [indicator, h, h.not_gt]
+    · simp [indicator, h, not_le.mp h]
+  rw [e, integral_sub (integrable_const _) ((integrable_const _).indicator hs),
+    integral_const, integral_indicator_const _ hs, mass, smul_eq_mul, smul_eq_mul]
+  ring
+
+/-- Numerator for a positive signed winner. The mass M uses strict
+agreement, and H uses weak passage at max m τ. Only the child numerators
+NL and NR may be zeroed to implement a history cutoff. -/
+def step (g z M H DL DR NL NR : ℝ) : ℝ :=
+  min g (z^2) * M + g * (DL*DR-H) + NL*DR + DL*NR
+
+/-- Integrate the two disjoint charges and both retained child scores.
+Using a strict first test also handles atoms at v = m. -/
+theorem descend (hv : Measurable v) {L : X → ℝ} {R : Y → ℝ}
+    (hl : Integrable L μ) (hr : Integrable R ν) (g z m τ : ℝ) :
+    (∫ p, (if v p < m then min g (z^2) else 0) +
+        (if max m τ < v p then g else 0) + L p.1 + R p.2 ∂μ.prod ν) =
+      step g z ((μ.prod ν).real {p | v p < m}) ((μ.prod ν).real {p | v p ≤ max m τ})
+        (μ.real univ) (ν.real univ) (∫ x, L x ∂μ) (∫ y, R y ∂ν) := by
+  have hs := measurableSet_lt hv (measurable_const (a := m))
+  have ht := measurableSet_le hv (measurable_const (a := max m τ))
+  have h₁ := (integrable_const (μ := μ.prod ν) (min g (z^2))).indicator hs
+  have h₂ := (integrable_const (μ := μ.prod ν) g).indicator ht.compl
+  have e : (fun p => if max m τ < v p then g else 0) =
+      {p | v p ≤ max m τ}ᶜ.indicator (fun _ => g) := by
+    ext p
+    simp [indicator]
+  have e' : (fun p => if v p < m then min g (z^2) else 0) =
+      {p | v p < m}.indicator (fun _ => min g (z^2)) := by
+    ext p
+    simp [indicator]
+  simp_rw [congrFun e, congrFun e']
+  rw [integral_add ((h₁.fun_add h₂).fun_add (hl.comp_fst ν)) (hr.comp_snd μ),
+    integral_add (h₁.fun_add h₂) (hl.comp_fst ν), integral_add h₁ h₂,
+    integral_indicator_const _ hs, integral_indicator_const _ ht.compl,
+    measureReal_compl ht, mass, integral_fun_fst, integral_fun_snd]
+  simp only [smul_eq_mul, step]
+  ring
+
+end Product
+
+/-- Exact loss at a retained positive split. The primed numerators
+can include losses passed up from deeper levels. -/
+theorem prune (g z M H DL DR NL NR NL' NR' : ℝ) :
+    step g z M H DL DR NL NR - step g z M H DL DR NL' NR' =
+      (NL-NL')*DR + DL*(NR-NR') := by
+  unfold step
+  ring
+
+/-- At a stopped node increase total mass and decrease passage mass
+to obtain an upper bound. Reverse the roles for a lower bound. -/
+theorem stop_mono {b a P P' T T' : ℝ} (ha : a^2 ≤ b) (hp : P ≤ P') (ht : T' ≤ T) :
+    b*P - (b-a^2)*T ≤ b*P' - (b-a^2)*T' :=
+  sub_le_sub (mul_le_mul_of_nonneg_left hp ((sq_nonneg _).trans ha))
+    (mul_le_mul_of_nonneg_left ht (sub_nonneg.mpr ha))
+
+/-- For a positive split H has the opposite order to the other inputs.
+No positivity of the approximate crossing difference is required. -/
+theorem step_mono {g z M H DL DR NL NR M' H' DL' DR' NL' NR' : ℝ}
+    (hg : 0 ≤ g) (hm : M ≤ M') (hh : H' ≤ H)
+    (hdl : 0 ≤ DL) (hdr : 0 ≤ DR) (hnl : 0 ≤ NL) (hnr : 0 ≤ NR)
+    (hl : DL ≤ DL') (hr : DR ≤ DR') (hu : NL ≤ NL') (hv : NR ≤ NR') :
+    step g z M H DL DR NL NR ≤ step g z M' H' DL' DR' NL' NR' := by
+  unfold step
+  exact add_le_add (add_le_add (add_le_add
+    (mul_le_mul_of_nonneg_left hm (le_min hg (sq_nonneg _)))
+    (mul_le_mul_of_nonneg_left (sub_le_sub (mul_le_mul hl hr hdr (hdl.trans hl)) hh) hg))
+    (mul_le_mul hu hr hdr (hnl.trans hu))) (mul_le_mul hl hv hnr (hdl.trans hl))
+
+section Walls
+
+variable {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
+  {C A : Set X} {f : X → ℝ} {U b : ℝ}
+
+/-- C is the event for the tighter wall, A is the unknown true event,
+and U can be the mass under a looser wall. Apply nonnegativity to the
+score and to its unused bias to bound the conditional mean on A. -/
+theorem bracket (hf : Integrable f μ) (hb : ∀ x, f x ∈ Icc 0 b)
+    (hsub : C ⊆ A) (ha : 0 < μ.real A) (hu : μ.real A ≤ U) :
+    (∫ x in C, f x ∂μ) / U ≤ (∫ x in A, f x ∂μ) / μ.real A ∧
+    (∫ x in A, f x ∂μ) / μ.real A ≤
+      ((∫ x in C, f x ∂μ) + b*(U-μ.real C)) / U := by
+  have lower : ∀ g : X → ℝ, Integrable g μ → (∀ x, 0 ≤ g x) →
+      (∫ x in C, g x ∂μ) / U ≤ (∫ x in A, g x ∂μ) / μ.real A := by
+    intro g hg hn
+    apply (div_le_div_of_nonneg_left (integral_nonneg hn) ha hu).trans
+    apply div_le_div_of_nonneg_right _ ha.le
+    exact setIntegral_mono_set hg.integrableOn (ae_of_all _ hn) (ae_of_all _ hsub)
+  refine ⟨lower f hf (fun x => (hb x).1), ?_⟩
+  have h := lower (fun x => b - f x) ((integrable_const b).sub hf)
+    (fun x => sub_nonneg.mpr (hb x).2)
+  rw [integral_sub (integrable_const _) hf.integrableOn,
+    integral_sub (integrable_const _) hf.integrableOn, setIntegral_const, setIntegral_const,
+    smul_eq_mul, smul_eq_mul, div_le_div_iff₀ (ha.trans_le hu) ha] at h
+  rw [div_le_div_iff₀ ha (ha.trans_le hu)]
+  linarith only [h]
+
+/-- Two histories can change both the accepted paths and the score.
+The common event C need not have positive mass. On C, charge the
+absolute difference of the two numerators. Outside C, charge full bias
+for the missing fraction of the enclosing mass U. -/
+theorem replacement {B : Set X} {g : X → ℝ}
+    (hf : Integrable f μ) (hg : Integrable g μ)
+    (hfb : ∀ x, f x ∈ Icc 0 b) (hgb : ∀ x, g x ∈ Icc 0 b)
+    (hca : C ⊆ A) (hcb : C ⊆ B) (ha : 0 < μ.real A) (hb : 0 < μ.real B)
+    (hua : μ.real A ≤ U) (hub : μ.real B ≤ U) :
+    |(∫ x in A, f x ∂μ) / μ.real A - (∫ x in B, g x ∂μ) / μ.real B| ≤
+      (|(∫ x in C, f x ∂μ) - (∫ x in C, g x ∂μ)| + b*(U-μ.real C)) / U := by
+  obtain ⟨fl, fu⟩ := bracket hf hfb hca ha hua
+  obtain ⟨gl, gu⟩ := bracket hg hgb hcb hb hub
+  have hu := (ha.trans_le hua).le
+  have e (t : ℝ) : |t| / U = |t / U| := by rw [abs_div, abs_of_nonneg hu]
+  rw [abs_le, add_div, e, sub_div]
+  rw [add_div] at fu gu
+  constructor
+  · linarith only [fl, gu, neg_le_abs ((∫ x in C, f x ∂μ)/U - (∫ x in C, g x ∂μ)/U)]
+  · linarith only [fu, gl, le_abs_self ((∫ x in C, f x ∂μ)/U - (∫ x in C, g x ∂μ)/U)]
+
+end Walls
+
+end OracleCount.Cart.WallStep

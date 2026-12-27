@@ -19,6 +19,7 @@ import HaarRisk.CartSpine
 import HaarRisk.CartShort
 import HaarRisk.CartGate
 import HaarRisk.CartSigned
+import HaarRisk.CartWallStep
 import HaarRisk.CartWedge
 import HaarRisk.CartMidpoint
 import HaarRisk.CartLayers
@@ -211,6 +212,17 @@ open OracleCount.Cart
 #print axioms Signed.nonpositive_stop
 #print axioms Signed.omitted_wall
 #print axioms Signed.crossing
+#print axioms WallStep.sum_sites
+#print axioms WallStep.mass
+#print axioms WallStep.passage
+#print axioms WallStep.agreement
+#print axioms WallStep.stop
+#print axioms WallStep.descend
+#print axioms WallStep.prune
+#print axioms WallStep.stop_mono
+#print axioms WallStep.step_mono
+#print axioms WallStep.bracket
+#print axioms WallStep.replacement
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope
