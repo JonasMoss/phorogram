@@ -19,7 +19,7 @@ project	keep	oracle/note/study.tex	140	0
 project	keep	oracle/note/supplement.tex	501	0
 project	keep	oracle/note/uncertainty.tex	37	0
 project	keep	oracle/note/wins.tex	51	0
-project	keep	oracle/notes/handoff.md	1185	0
+project	keep	oracle/notes/handoff.md	1346	3
 project	keep	oracle/notes/three-intervals.md	495	0
 ramp	base	oracle/notes/ramp-computation.md	542	0
 ramp	proof	oracle/notes/ramp-decisions.md	1698	0
@@ -118,8 +118,8 @@ width-and-price	retire	oracle/PENALISED-CURVE-PLAN.md	964	0
 width-and-price	entry	oracle/entries/width-and-price.md	2145	1
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
-width-and-price	wip	oracle/notes/count-optimism.md	11548	38
-width-and-price	proof	oracle/notes/fit-then-count.md	10092	6
+width-and-price	wip	oracle/notes/count-optimism.md	11578	38
+width-and-price	proof	oracle/notes/fit-then-count.md	10259	6
 width-and-price	proof	oracle/notes/fixed-relative-width.md	2524	0
 width-and-price	proof	oracle/notes/fixed-width-constant.md	2441	0
 width-and-price	proof	oracle/notes/fractional-gap.md	703	0

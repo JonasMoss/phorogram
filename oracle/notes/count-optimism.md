@@ -30,9 +30,11 @@ hindsight in expected least-squares risk holds exactly when
 $n^2w\to\infty$ under the hypotheses there. At $w=1/(100n^2)$
 section 7 gives a finite-sample counterexample for the linear density.
 
-*No human has read this version. All **Paper** arguments below are drafts
-without an AI referee. The literature check is incomplete. Build the Lean
-results with* `lake build HistogramAIC` *from the repository root.*
+*No human has read this version. Two independent AI referees reviewed
+section 8 and the sparse cluster argument it uses at commit 6f737523.
+The other paper arguments remain unrefereed drafts. The literature
+check is incomplete. Build the Lean results with* `lake build HistogramAIC`
+*from the repository root.*
 
 ## 1. Three problems with different targets
 
@@ -1457,8 +1459,7 @@ $$
  \tag{13}
 $$
 The denominator is positive for each $n$ by projection error on
-a sloping interval. This is a draft without independent review.
-It uses the sample count curves on paper in
+a sloping interval. The proof uses the sample count curves in
 [Fit then count, sections 5–6](fit-then-count.md#5-the-least-squares-count-curve-in-mean).
 
 In particular **every** fixed $1<\beta<2$ works for $w=c n^{-\beta}$,
@@ -1484,7 +1485,9 @@ on which $\log^+(1/(nw))/\log n$ converges. When its limit is zero
 apply section 7. Otherwise use
 [the sparse sample theorem](fit-then-count.md#6-sparse-counts-and-exceptional-clusters),
 passing to a further subsequence with the indicated cluster limits.
-The rest of this argument treats that case.
+The two expected losses share a positive leading constant on each
+such subsequence. That constant can vary, but it cancels in the
+ratio. The rest of this argument treats the sparse case.
 
 Use $m=nw$, $d=(nm)^{1/3}$, $\Lambda=1/m$, $T=d/m$.
 Use total training cost relative to truth $S_k$ and total loss

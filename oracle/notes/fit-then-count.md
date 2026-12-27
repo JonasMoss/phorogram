@@ -827,8 +827,9 @@ and sandwich the deterministic minimum of expected losses.
 
 ## 6. Sparse counts and exceptional clusters
 
-**Paper.** No human has read this argument. It has no independent AI
-referee. The setting is section 5 with a different width assumption,
+**Paper.** Two AI referees independently reviewed this section at
+6f737523. No human has read it. The setting is section 5 with a
+different width assumption,
 $$
  m=nw\le n^{-\eta}\quad\text{for some fixed }\eta>0,\qquad
  d=(nm)^{1/3}\to\infty,\qquad \Lambda=1/m,\quad T=d/m,\quad h=1/d .
@@ -840,12 +841,14 @@ feasible count. The density is continuous, strictly positive and
 nonconstant, piecewise $C^1$ up to the ends of finitely many pieces.
 We use $S,D,B,N,X$ from section 5, including its cross-term bound (8).
 
-The count curve still converges uniformly in mean on each compact
-positive count range as in (6), with both tails as in (7). The
-curves are specified below. In particular the hindsight loss and
-the least expected loss at a deterministic count have the same
-positive leading constant in $h^2$ units. For selection with the
-exact optimism see [the CIC threshold](count-optimism.md#8-the-threshold-for-perfect-cic).
+On every subsequence along which all the cluster scales $b_i$ below
+have limits, the count curve converges uniformly in mean on each
+compact positive count range as in (6), with both tails as in (7).
+Along that subsequence the hindsight loss and the least expected
+loss at a deterministic count have the same positive leading constant
+in $h^2$ units. The constant can depend on the subsequence.
+For selection with the exact optimism see
+[the CIC threshold](count-optimism.md#8-the-threshold-for-perfect-cic).
 
 ### Which clusters matter?
 
@@ -889,11 +892,20 @@ $$
  z_*=k_0 J_0 A^{-1/3},\qquad r_*=\tfrac12 k_0 J_0 A^{2/3}.
  \tag{12}
 $$
-For example, $7/5<\beta<2$ gives $s=2$ and $A=4$.
+For example, $7/5<\beta<2$ gives $s=2$ and $A=4$. To see why the
+subsequence matters, take $f(x)=1/2+x$ and alternate $w=n^{-3/2}$
+and $w=n^{-4/3}$. Both satisfy (11) with $\eta=1/3$. The two values
+of $A$ are $4$ and $9$, so (12) gives two different normalised minima.
+The ratio in the [CIC threshold](count-optimism.md#8-the-threshold-for-perfect-cic)
+still tends to one along the full sequence.
+
+**Lean.** [Clusters.exceptional_levels](../lean/HistogramAIC/ClusterScale.lean)
+gives the limits of $b_i$ for every $i\ge2$ at each exceptional power
+$j\ge3$. The same file treats both sides of each transition.
 
 ### The local optimisation
 
-Rescale the interval to $[0,d]$. Freeze position $x$ and use
+**Paper.** Rescale the interval to $[0,d]$. Freeze position $x$ and use
 $a=f'(x)^2/12$. A local interval of rescaled length $t$ has
 approximation cost $at^3$ in $\Lambda$ units to first order.
 On the rescaled line place a Poisson process with intensity
@@ -1068,12 +1080,17 @@ uniform difference quotient bound from (13) per unit length,
 which needs no uniform lower bound on the tile success probability.
 This proves existence of $\partial_q H(p,0)$, including at $p=A$.
 
-The [cluster scale draft](../lean/HistogramAIC/ClusterScale.lean) and
-[conditional derivative draft](../lean/HistogramAIC/Exceptional.lean)
-are uncompiled. The second fixes the direction, prices and rewards
-and takes an atomless law for $v$ with finite first moment. Obtaining
-that law from the point process and averaging over the random stretches
-remain paper arguments.
+**Lean, conditional.** [Exceptional.mean_derivative](../lean/HistogramAIC/Exceptional.lean)
+proves differentiation under the integral for fixed direction, prices
+and rewards. It assumes a nonempty countable family of designs with
+nonnegative biases, prices bounded below and finite price sublevel
+sets, and a finite atomless measure on $v\ge0$ with finite first moment.
+The same file proves the cubic scaling and the single-reward comparison
+at a shared location.
+
+**Paper.** Deriving that conditional law from the marked process and
+averaging over the random stretches are the steps above that still
+need formalisation.
 
 ### Bounds valid over the entire fitted list
 
@@ -1286,11 +1303,11 @@ The constant in the boundary term can be uniform over nearby prices.
    Both replacements move endpoints by $o_P(1)$ in block coordinates.
    Omit the fictitious terminal bin, accounting for $O(1)$ discrepancy
    per block in both price and count.
-2. For fixed $M$ this succeeds with arbitrarily small errors except
-   on a vanishing fraction of blocks. Indeed first truncate the mark
-   count and bound the smallest separation of marks from each other
-   and the endpoints away from zero. The omitted probability can
-   be made arbitrarily small by point process convergence. The
+2. For fixed $M$, truncate the mark count and bound the smallest
+   separation of marks from each other and the endpoints away from
+   zero. Point process convergence makes the limiting expected
+   fraction of omitted blocks arbitrarily small by choice of these
+   cutoffs. At fixed cutoffs this fraction need not vanish. The
    optimal interval count is now bounded, and equal subdivisions
    between chosen marks keep all gaps bounded below. The ordinary
    cell property applies simultaneously to all requests. Thus the
@@ -1302,8 +1319,13 @@ The constant in the boundary term can be uniform over nearby prices.
 3. On omitted blocks use a bounded-width equal partition in rescaled
    coordinates. The price, bias and lost reward in this replacement
    are bounded by $C_M(1+\#\text{marks})$, uniformly integrable
-   by the moment bounds. Taking the separation cutoff down and the
-   truncation up proves the assertion by averaging the errors.
+   by the moment bounds. First take the sample limit at fixed cutoffs,
+   then send the separation cutoff down and the truncation up.
+   Uniform integrability makes the expected average replacement cost
+   vanish in these successive limits. Choosing the cutoffs to change
+   sufficiently slowly with $n$ gives a vanishing fraction of omitted
+   blocks and a vanishing average error in probability by Markov's
+   inequality.
    The count discrepancy beyond the terminal convention is $o_P(d)$
    as well. These arguments apply to a fixed finite list of prices
    simultaneously. The counts sum to $O_P(d)$, uniformly as $M$
