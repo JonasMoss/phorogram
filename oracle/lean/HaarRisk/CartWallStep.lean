@@ -347,4 +347,70 @@ theorem tail_price (p value : ℕ → ℝ) (n : ℕ) :
     rw [Finset.sum_range_succ, ih, Finset.sum_range_succ (n := n)]
     ring
 
+/-- A finite witness need only certify the larger payment on its event.
+The first term may be negative and is independent of the witness test. -/
+theorem witness_price {E : Prop} [Decidable E] {q f g : ℝ}
+    (hfloor : f ≤ q) (hbonus : E → g ≤ q) (p : ℝ) :
+    min f (g - p) + (if E then p else 0) ≤ q := by
+  by_cases h : E
+  · rw [ite_eq_left h]
+    linarith only [min_le_right f (g-p), hbonus h]
+  · rw [ite_eq_right h, add_zero]
+    exact (min_le_left _ _).trans hfloor
+
+/-- A uniform bonus above the actual floor, independent of the chosen
+price. This compares the two payments on each realization. -/
+theorem witness_gain {E : Prop} [Decidable E] {q f g u l : ℝ}
+    (hfloor : f ≤ q) (hbonus : E → g ≤ q) (hu : f ≤ u) (hl : l ≤ g) :
+    (if E then max 0 (l - u) else 0) ≤ q - f := by
+  by_cases h : E
+  · rw [ite_eq_left h]
+    exact max_le (sub_nonneg.mpr hfloor) (sub_le_sub (hl.trans (hbonus h)) hu)
+  · rw [ite_eq_right h]
+    exact sub_nonneg.mpr hfloor
+
+/-- A and C are nested height caps. N means that all knot tests miss
+the competing peak. The same N must be used at both heights. -/
+theorem witness_mass {X : Type*} [MeasurableSpace X] (μ : Measure X)
+    [IsFiniteMeasure μ] {A C N : Set X} (h : A ⊆ C)
+    (ha : MeasurableSet A) (hn : MeasurableSet N) :
+    μ.real ((C \ A) \ N) =
+      (μ.real C - μ.real A) - (μ.real (C ∩ N) - μ.real (A ∩ N)) := by
+  have hs : A ∩ N ⊆ C ∩ N := fun _ hx => ⟨h hx.1, hx.2⟩
+  have he : (C \ A) ∩ N = (C ∩ N) \ (A ∩ N) := by ext x; simp; tauto
+  have hm := measureReal_inter_add_sdiff (μ := μ) (s := C \ A) hn
+  rw [he, measureReal_sdiff hs (ha.inter hn), measureReal_sdiff h ha] at hm
+  linarith
+
+/-- A price p where the slopes of a finite band lower bound straddle
+zero maximizes that bound. A tied layer can take either slope. -/
+theorem witness_optimal {ι : Type*} [Fintype ι]
+    (w f g r : ι → ℝ) {p z : ℝ}
+    (hw : ∀ i, 0 ≤ w i) (hr : ∀ i, r i ∈ Icc (0:ℝ) 1)
+    (hl : ∀ i, g i - f i < p → r i = 1)
+    (hu : ∀ i, p < g i - f i → r i = 0)
+    (hz : ∑ i, w i * r i = z) (t : ℝ) :
+    (∑ i, w i * min (f i) (g i - t)) + t*z ≤
+      (∑ i, w i * min (f i) (g i - p)) + p*z := by
+  have h (i : ι) : min (f i) (g i - t) ≤
+      min (f i) (g i - p) + (p-t)*r i := by
+    rcases lt_trichotomy (g i - f i) p with h | h | h
+    · rw [hl i h, min_eq_right (show g i - p ≤ f i by linarith)]
+      linarith only [min_le_right (f i) (g i - t)]
+    · rw [min_eq_left (show f i ≤ g i - p by linarith)]
+      rcases le_total t p with htp | hpt
+      · exact (min_le_left _ _).trans (le_add_of_nonneg_right
+          (mul_nonneg (sub_nonneg.mpr htp) (hr i).1))
+      · have hm := mul_nonneg (sub_nonneg.mpr hpt) (sub_nonneg.mpr (hr i).2)
+        linarith only [hm, h, min_le_right (f i) (g i - t)]
+    · rw [hu i h, mul_zero, add_zero, min_eq_left (show f i ≤ g i - p by linarith)]
+      exact min_le_left _ _
+  have hk (i : ι) : w i * min (f i) (g i - t) ≤
+      w i * min (f i) (g i - p) + (p-t)*(w i*r i) := by
+    convert mul_le_mul_of_nonneg_left (h i) (hw i) using 1
+    ring
+  have hsum := Finset.sum_le_sum (s := Finset.univ) (fun i _ => hk i)
+  rw [Finset.sum_add_distrib, ← Finset.mul_sum, hz] at hsum
+  linarith
+
 end OracleCount.Cart.WallStep
