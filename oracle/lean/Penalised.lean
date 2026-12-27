@@ -474,7 +474,9 @@ public import Penalised.FastFlankWave
 public import Penalised.FastFlankWitness
 public import Penalised.FastWienerAffine
 public import Penalised.FastWienerAverage
+public import Penalised.FastWienerBlock
 public import Penalised.FastWienerClock
+public import Penalised.FastWienerContinuum
 public import Penalised.FastWienerCost
 public import Penalised.FastWienerCriterion
 public import Penalised.FastWienerCut
@@ -482,11 +484,13 @@ public import Penalised.FastWienerEdge
 public import Penalised.FastWienerError
 public import Penalised.FastWienerFloor
 public import Penalised.FastWienerGrid
+public import Penalised.FastWienerInteger
 public import Penalised.FastWienerLimit
 public import Penalised.FastWienerMap
 public import Penalised.FastWienerMove
 public import Penalised.FastWienerNear
 public import Penalised.FastWienerPerturb
+public import Penalised.FastWienerPhysical
 public import Penalised.FastWienerPool
 public import Penalised.FastWienerRare
 public import Penalised.FastWienerRepair
@@ -495,6 +499,7 @@ public import Penalised.FastWienerRule
 public import Penalised.FastWienerStretch
 public import Penalised.FastWienerTheorem
 public import Penalised.FastWienerTile
+public import Penalised.FastWienerTilt
 public import Penalised.FastWienerWide
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
