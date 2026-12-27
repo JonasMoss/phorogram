@@ -52,7 +52,7 @@ theorem level_cube {n m d : ℝ} (hn : 0 < n) (hm : 0 < m) (hd : d^3 = n*m)
   have he : (i - 1) * 3 = degree i + 1 := by unfold degree; omega
   unfold level
   rw [div_pow, hd, mul_pow, ← pow_mul, he, pow_succ m (degree i)]
-  field_simp <;> ring
+  field_simp
 
 /-- Exceptional exponent, used for i ≥ 3. At i = 2 this is the pair scale. -/
 def critical (i : ℕ) : ℝ := 1 + 2 / (degree i : ℝ)
@@ -69,11 +69,12 @@ theorem exponent_eq (β : ℝ) {i : ℕ} (hi : 2 ≤ i) :
     exponent β i = (critical i - β) * (degree i : ℝ) / 3 := by
   have h := degree_pos hi
   unfold exponent critical
-  field_simp <;> ring
+  field_simp
+  ring
 
 private theorem third_cube {x : ℝ} (hx : 0 ≤ x) (a : ℝ) :
     (x ^ (a/3))^3 = x ^ a := by
-  rw [← Real.rpow_mul_natCast hx, show a/3 * ((3 : ℕ) : ℝ) = a by norm_num <;> ring]
+  rw [← Real.rpow_mul_natCast hx, show a/3 * ((3 : ℕ) : ℝ) = a by norm_num]
 
 /-- Use the actual width c n^(-β) and d = (n² w)^(1/3). -/
 def powerLevel (c β : ℝ) (i : ℕ) (n : ℝ) : ℝ :=
