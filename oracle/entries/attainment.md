@@ -190,7 +190,9 @@ $f\in C^{1,1}[0,1]$ bounded away from zero, use the same-sample reflected Gaussi
 bandwidth $b\asymp n^{-1/5}$. If $G/n^{1/3}\to\infty$ and $G\le n^{22/51-\epsilon}$ for fixed $\epsilon>0$,
 write $m_g$ and $m_f$ for occupied counts of grid fits to the pilot and the density respectively.
 Under its quoted estimates the note gives $m_g/m_f\to1$ in probability for all minimizing choices. Its Lemma 1 forces shared
-knots so that counts can be compared in windows. None of the risk arguments above requires that lemma.
+knots so that counts can be compared in windows. The [cone estimate](../lean/GridCounts/ConeSample.lean)
+and [final replacement](../lean/GridCounts/ConeReplace.lean) are proved in Lean. The full lemma remains
+on paper. None of the risk arguments above requires it.
 
 ## 5. Tails and jumps
 
