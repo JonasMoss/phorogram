@@ -5,6 +5,8 @@ public import GridCounts.ConeGaussian
 public import GridCounts.ConeReplace
 public import GridCounts.ConeSplit
 public import GridCounts.ConeTrial
+public import GridCounts.ConeGuard
+public import GridCounts.ConeLocal
 
 /-!
 # Exact common knots on a grid
@@ -107,6 +109,39 @@ theorem gaussian_miss (hi : iIndepSet (fun j => (T j).localFail) μ)
   refine miss_bound hi hc (fun j => ?_) hg
   exact (gaussian_cone (hm j) (hind j) (hw j) (hM j) (hN j)
     (T j).slope_nonneg).trans (he j)
+
+/-- Pay for conditioning once, on the whole failure event. The recorded
+window can contain every trial, its guards and intermediate grid points. -/
+theorem fixed_miss (P : Measure ℝ) [IsProbabilityMeasure P] (B : ℝ) (hB : 1 ≤ B) :
+    ∃ C D : ℝ, 1 ≤ C ∧ 0 ≤ D ∧
+    ∀ {n L r : ℕ} {grid : ℕ → ℝ} {T : Fin r → Trial Batch}
+      {g : Fin r → ℕ → ℝ} {c : Fin r → ℝ} {p ε q : ℝ},
+    0 < n → Monotone grid → P.real (Ioc (grid 0) (grid L)) ≤ 1/2 →
+    (∀ a b : Batch, (∀ k ≤ L, countIn (Ioc (grid 0) (grid k)) a =
+      countIn (Ioc (grid 0) (grid k)) b) → ∀ j, EqOn ((T j).path a) ((T j).path b) (T j).grid) →
+    iIndepSet (fun j => (T j).localFail) (poissonSample P n) →
+    (∀ j, (poissonSample P n).real (T j).coarseᶜ ≤ 1-p) →
+    (∀ j, (poissonSample P n).real (T j).guardFail ≤ q) →
+    (∀ j, (T j).walk = empirical P n (g j) (c j)) →
+    (∀ j, Monotone (g j)) → (∀ j, 0 < c j) → (∀ j, c j ≤ 1) →
+    (∀ j, ComparableMass P n (T j).N (g j) (c j) B) →
+    (∀ j, 0 < (T j).M) → (∀ j, 128*(T j).M ≤ (T j).N) →
+    (∀ j, D*((T j).slope*√(T j).M + c j) ≤ ε) →
+    (iidLaw P n).real (draw n ⁻¹' miss T) ≤ C * (exp (-(r:ℝ)*(p-ε)) + r*q) := by
+  obtain ⟨C,hC,htrans⟩ := local_sample_transfer P
+  obtain ⟨D,hD,hcone⟩ := empirical_poisson_cone B hB
+  refine ⟨C,D,hC,hD,?_⟩
+  intro n L r grid T g c p ε q hn hgrid hhalf hrec hi hc hg hw hm hpos hone hv hM hN he
+  refine (htrans hn hgrid hhalf (miss T) ?_).trans
+    (mul_le_mul_of_nonneg_left (miss_bound hi hc (fun j => ?_) hg) (by linarith))
+  · apply miss_meas (L := L)
+    intro a b h
+    apply hrec a b
+    intro k hk
+    simpa only [min_eq_left hk] using h k hk
+  · rw [hw j]
+    exact (hcone (hm j) (hpos j) (hone j) (hv j) (hM j) (hN j)
+      (T j).slope_nonneg).trans (he j)
 
 end Trial
 end OracleCount.GridCone
