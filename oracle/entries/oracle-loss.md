@@ -50,7 +50,7 @@ Every theorem below that is marked Lean, and asks that $f$ is not uniform, appli
 *There is a universal constant $C>0$ such that for every density $f\in H^1[0,1]$*
 $$n^{2/3}L_*\;\to\;C\int_0^1(f|f'|)^{2/3}\qquad\text{in mean and almost surely.}$$
 
-**Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline attains the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). Thus the numerical value of $C$ also applies to that data-driven rule.
+**Using the sample alone** (Lean). A histogram fitted to a cross-validated linear spline attains the same almost sure limit for every $f\in H^1[0,1]$ ([`data_driven_ae`](../lean/SplineSure/Rule.lean)). Thus the numerical value of $C$ also applies to that data-driven rule. [Matching the oracle from the sample](attainment.md) gives the construction and explains when the bin counts agree too.
 
 **On the line and with jumps** (Lean). The limit in mean holds for every density in $H^1(\mathbb R)$
 ([`line_sharp_risk`](../lean/LineRisk/Risk.lean)) and in $H^1[0,\infty)$ ([`half_sharp_risk`](../lean/HalfRisk/Risk.lean)). It also holds for every

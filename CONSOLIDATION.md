@@ -2,7 +2,8 @@
 
 **Status: approved by Jonas on 27 December 2026.** Step 1 is done. The pilot entry of
 step 2, [`width-and-price`](oracle/entries/width-and-price.md), is written and its absorbed notes are deleted.
-Step 3 has begun: [`oracle-loss`](oracle/entries/oracle-loss.md) is written and waits for a review by Jonas.
+Step 3 has drafts of [`oracle-loss`](oracle/entries/oracle-loss.md) and
+[`attainment`](oracle/entries/attainment.md) awaiting review by Jonas. The source notes remain in place.
 
 **Goal.** One readable entry per topic, then one survey over histogram results
 that refers to Lean for proofs. No new series of papers.
