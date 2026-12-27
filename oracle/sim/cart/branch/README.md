@@ -28,3 +28,23 @@ g++ -O3 -std=c++17 -Wall -Wextra -pedantic branch.cpp -o /tmp/branch
 ```
 
 Optional arguments after the seed set the depth and midpoint budget. These runs use `std::normal_distribution`, binary64 and ordinary rounding. Neither the intervals nor the RNG are certified. The band allowance in the paper argument controls unobserved Brownian motion under ideal sampling. It does not include rounding, Monte Carlo uncertainty or variation between lengths.
+
+## Separate test at the first grid site
+
+The [fixed-length test](../../../notes/cart-anchor.md) uses $R=2^{20}$, 16,384 fresh trials, depth 61 and at most 250,000 midpoint samples per trial. The `ANCHOR` build has a separate input sampler and explicit numerical padding. The assumptions on random bits and floating point in that note are part of the statistical interpretation.
+
+For a fresh run on Linux, from this directory, use the following commands. The original build used GCC 14.2.0 on x86-64. Do not enable fast math.
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -DANCHOR branch.cpp -o /tmp/anchor
+for i in 0 1 2 3; do
+  /tmp/anchor 4096 > "/tmp/cart-anchor-$i.csv" &
+done
+wait
+cat /tmp/cart-anchor-{0,1,2,3}.csv > /tmp/cart-anchor.csv
+python3 check.py /tmp/cart-anchor.csv
+```
+
+The five columns in the headerless records are the integer lower score in ten-thousandths, midpoint count, unresolved node count, exhaustion flag and ambiguous random proposal flag. Ambiguity gives a zero score. The checker requires the fixed sample count and performs the product comparison using integers. Its log output is for inspection only.
+
+Each run uses fresh `getrandom` input. The score records permit rechecking the decision. They do not allow reconstruction of the paths, since raw random words are not stored. A further run is a separate experiment. Repeating until rejection would invalidate the fixed-test error guarantee.

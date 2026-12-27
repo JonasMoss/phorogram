@@ -40,6 +40,8 @@ In particular the draft gives a 0.062 capped-mean budget from $2^{20}$ in physic
 
 **Testing the starting octave.** An [adaptive branch calculation](cart-branch.md) reuses one Brownian path for ancestor and child searches. It bounds the contribution of unresolved regions from below. [Floating-point pilots](../sim/cart/branch/README.md) gave means of 3.183 to 3.233 at four physical lengths $2^{20+j/4}$, $0\le j<4$, with standard errors about 0.026. [CartBranch.lean](../lean/HaarRisk/CartBranch.lean) checks the underlying deterministic cell and charge comparisons. These trials do not establish the mean at any length.
 
+A [phase comparison](cart-grid.md) reduces coverage of the starting octave to 262,145 sites for the capped score. The [fixed-length test](cart-anchor.md) targets the first one. The estimates at the remaining sites and simultaneous statistical control are open.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
@@ -47,7 +49,7 @@ In particular the draft gives a 0.062 capped-mean budget from $2^{20}$ in physic
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch
+   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid
    lake env lean oracle/lean/CartCheck.lean
    ```
 
