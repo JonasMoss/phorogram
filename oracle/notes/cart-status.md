@@ -167,13 +167,23 @@ The [first coupling](cart-long.md) gives $\rho=1/8$ by Cauchy–Schwarz. The [re
 $$
  \left| C(I)/|I|-Q(\log_2|I|)\right|\le A_{\beta,D} R^{-\beta}. \tag{U}
 $$
-To isolate the gain from placement alone, let $\\mathcal I_R$ consist of the intervals in (U) containing zero. Then
+To isolate the gain from placement alone, let $\mathcal I_R$ consist of the intervals in (U) containing zero. Then
 $$
- 0\\le \\inf_{I\\in\\mathcal I_R} E[C(I)/|I|]
-       -E\\inf_{I\\in\\mathcal I_R} C(I)/|I|
- \\le O_\\beta(R^{-\\beta}).
+ 0\le \inf_{I\in\mathcal I_R} E[C(I)/|I|]
+       -E\inf_{I\in\mathcal I_R} C(I)/|I|
+ \le O_\beta(R^{-\beta}).
 $$
 Indeed the length range covers a full period. Choose a deterministic interval at the minimizing phase for the first term and use (U) and nonnegativity for the second. The infimum is measurable by the same compactness argument as for the tiling, since the full cost is the limit of the cutoff costs with uniform error on compact length ranges.
+
+**Whole tilings, with either boundary convention.** The same gain bound holds uniformly in the window length $T$ for the full cost. For a tiling $\pi$ put
+$$
+ Z_\pi=\frac1T\sum_{I\in\pi}|I\cap[0,T]|\frac{C(I)}{|I|}.
+$$
+Take either the covering or the exact tilings above, whenever feasible. Then
+$$
+ 0\le\inf_\pi E Z_\pi-E\inf_\pi Z_\pi=O_\beta(R^{-\beta}).
+$$
+Indeed replace the cost per block by the deterministic profile at the tile length. At each point $x$ the error is at most the worst absolute deviation in (U) translated to $x$. This envelope has expectation $O_\beta(R^{-\beta})$. On the exceptional event use Cauchy–Schwarz and the bound by a constant times one plus the average squared local oscillation on $[x-R,x+R]$, from the [unit-scale pruning](cart-long.md#2-two-facts-about-large-nodes). Its second moment is uniformly bounded by Jensen. The supremum is universally measurable by projection of Borel sets over the compact endpoint domain. Integrate this single envelope over the window and divide by $T$. It bounds the error simultaneously for every tiling, hence also for either order of expectation and minimization. The deterministic profile gives the same answer in both orders. Capping each cost per block preserves the argument since clipping is 1-Lipschitz. Giving free refinement at $a$ can raise the placement gain by at most $4a^2$, since every tiling cost falls by between zero and that amount.
 
 For fixed $c>m$ and sufficiently large $R$,
 $$
@@ -187,11 +197,11 @@ Thus $m>3$ **if and only if** for some finite $R,a,c$ the pointwise expectation 
 
 #### Why a selected endpoint has a manageable cost
 
-Use $V=-W$ in the present block coordinates. A contact of slope $k\\ge0$ means a point $x$ with
+Use $V=-W$ in the present block coordinates. A contact of slope $k\ge0$ means a point $x$ with
 $$V(y)-V(x)\le k|y-x|\qquad(|y-x|\le1).$$
 Let $\mathcal A$ be the contact set. For two contacts $x<y$ more than four apart, erase the fluctuations on the first and last unit of $[x,y]$ by linear interpolation, keeping the total increments. Denote the resulting increment path starting at zero by $U_{xy}$. For every nonnegative Borel test $f$ of endpoints and this path, supported on bounded endpoint ranges with separation greater than four,
 $$
- E\sum_{x,y\in\mathcal A} f(x,y,U_{xy})
+ E\sum_{x,y\in\mathcal A,\ x+4<y} f(x,y,U_{xy})
  \le C E\int f(x,y,U_{xy})
  (1+k+|Z_l|)^2(1+k+|Z_r|)^2\,dx\,dy. \tag{C}
 $$
