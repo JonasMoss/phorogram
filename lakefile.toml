@@ -339,3 +339,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "HistogramAIC"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "FixedBin"
+srcDir = "oracle/lean"
