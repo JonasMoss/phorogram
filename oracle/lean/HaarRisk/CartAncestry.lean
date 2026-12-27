@@ -207,10 +207,51 @@ theorem bridge_transfer {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   rw [integral_add' hg hr] at ht
   linarith
 
-/-- The paired part of (C), including the numerical allowance. The two
-normal positive-part identities are hypotheses, as is the pathwise
-comparison with an exceptional contribution e. Expectations here are
-under the shifted path law. -/
+/-- Normal positive-part identities, including the shift under the
+likelihood. State the standard normal law by its continuous test
+integrals, using the same convention for nonintegrable functions
+on both sides. -/
+theorem bridge_normal_parts {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    {L Z : Ω → ℝ} {σ : ℝ} (k₁ k₂ : ℝ)
+    (hl : ∀ᵐ ω ∂μ, L ω = Real.exp (σ * Z ω - σ^2/2))
+    (hz : ∀ f : ℝ → ℝ, Continuous f → (∫ ω, f (Z ω) ∂μ) =
+      ∫ t : ℝ, f t * (Real.exp (-(t^2/2)) / Real.sqrt (2*Real.pi))) :
+    ((∫ ω, max (-Z ω - k₁) 0 ∂μ) =
+      ∫ t : ℝ in Set.Ioi 0, t * (Real.exp (-((k₁+t)^2 / 2)) / Real.sqrt (2*Real.pi))) ∧
+    ((∫ ω, L ω * max (Z ω - σ - k₂) 0 ∂μ) =
+      ∫ t : ℝ in Set.Ioi 0, t * (Real.exp (-((k₂+t)^2 / 2)) / Real.sqrt (2*Real.pi))) := by
+  have clip (k : ℝ) :
+      (∫ t : ℝ, max t 0 * (Real.exp (-((k+t)^2/2)) / Real.sqrt (2*Real.pi))) =
+      ∫ t : ℝ in Set.Ioi 0, t * (Real.exp (-((k+t)^2/2)) / Real.sqrt (2*Real.pi)) := by
+    rw [← setIntegral_eq_integral_of_forall_compl_eq_zero (s := Set.Ioi 0) (by
+      intro x hx
+      rw [max_eq_right (le_of_not_gt hx), zero_mul])]
+    apply setIntegral_congr_fun measurableSet_Ioi
+    intro x hx
+    simp only [max_eq_left (le_of_lt hx)]
+  constructor
+  · rw [hz (fun x => max (-x-k₁) 0) (by fun_prop), ← integral_neg_eq_self,
+      ← integral_add_right_eq_self _ k₁, ← clip]
+    apply integral_congr_ae
+    filter_upwards with t
+    simp only [neg_neg, add_sub_cancel_left, neg_sq, add_comm t k₁]
+  · calc
+      _ = ∫ ω, Real.exp (σ * Z ω - σ^2/2) * max (Z ω - σ - k₂) 0 ∂μ := by
+        apply integral_congr_ae
+        filter_upwards [hl] with ω hω
+        rw [hω]
+      _ = _ := by
+        rw [hz (fun x => Real.exp (σ*x-σ^2/2) * max (x-σ-k₂) 0) (by fun_prop),
+          ← integral_add_right_eq_self _ (k₂+σ), ← clip]
+        apply integral_congr_ae
+        filter_upwards with t
+        rw [show t + (k₂ + σ) - σ - k₂ = t by ring]
+        rw [mul_comm (Real.exp _), mul_assoc, ← mul_div_assoc, ← Real.exp_add]
+        ring_nf
+
+/-- The paired part of (C), including the numerical allowance, given
+the pathwise comparison with exceptional contribution e and the
+lognormal likelihood formula under the shifted path law. -/
 theorem bridge_pair_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     {X Y M L Z e : Ω → ℝ} {σ k₁ k₂ : ℝ}
     (hs : 0 < σ) (hv : σ^2 = 3080/1024^2)
@@ -219,10 +260,8 @@ theorem bridge_pair_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (h : ∀ᵐ ω ∂μ, L ω = Real.exp (σ * Z ω - σ^2/2) ∧
       -8 ≤ X ω - M ω ∧ X ω - M ω ≤ 8 ∧ X ω ≤ Y ω + e ω)
     (he : (∫ ω, L ω * e ω ∂μ) ≤ 0.000001)
-    (hn : (∫ ω, max (-Z ω - k₁) 0 ∂μ) =
-      ∫ t : ℝ in Set.Ioi 0, t * (Real.exp (-((k₁+t)^2 / 2)) / Real.sqrt (2*Real.pi)))
-    (hp : (∫ ω, L ω * max (Z ω - σ - k₂) 0 ∂μ) =
-      ∫ t : ℝ in Set.Ioi 0, t * (Real.exp (-((k₂+t)^2 / 2)) / Real.sqrt (2*Real.pi)))
+    (hz : ∀ f : ℝ → ℝ, Continuous f → (∫ ω, f (Z ω) ∂μ) =
+      ∫ t : ℝ, f t * (Real.exp (-(t^2/2)) / Real.sqrt (2*Real.pi)))
     (ie : Integrable (fun ω => L ω * e ω) μ)
     (in₁ : Integrable (fun ω => max (-Z ω - k₁) 0) μ)
     (in₂ : Integrable (fun ω => L ω * max (Z ω - σ - k₂) 0) μ)
@@ -230,6 +269,7 @@ theorem bridge_pair_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (ig : Integrable (fun ω => L ω * (Y ω - M ω)) μ) :
     (∫ ω, min (0.84 * (X ω - M ω)) (1.20 * (X ω - M ω)) ∂μ) - 0.00030 ≤
       ∫ ω, L ω * (Y ω - M ω) ∂μ := by
+  have ⟨hn, hp⟩ := bridge_normal_parts k₁ k₂ (h.mono (fun _ hw => hw.1)) hz
   have ir := ie.add (((in₁.const_mul (0.84*σ)).add (in₂.const_mul σ)).const_mul (8:ℝ))
   refine bridge_transfer if₁ ig ir ?_ ?_
   · filter_upwards [h] with ω hω
@@ -249,6 +289,47 @@ theorem bridge_pair_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
       (show 0 ≤ 0.84*σ by positivity)
     have hp' := mul_le_mul_of_nonneg_left (bridge_normal_tail hhigh) hs.le
     linarith
+
+/-- The two likelihood moments from the same standard normal law.
+Translation of the Gaussian density handles both exponential moments. -/
+theorem bridge_moments {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {L Z : Ω → ℝ} {σ : ℝ}
+    (hl : ∀ᵐ ω ∂μ, L ω = Real.exp (σ * Z ω - σ^2/2))
+    (hz : ∀ f : ℝ → ℝ, Continuous f → (∫ ω, f (Z ω) ∂μ) =
+      ∫ t : ℝ, f t * (Real.exp (-(t^2/2)) / Real.sqrt (2*Real.pi))) :
+    (∫ ω, L ω ∂μ) = 1 ∧ (∫ ω, (L ω - 1)^2 ∂μ) = Real.exp (σ^2) - 1 := by
+  have base := hz (fun _ => 1) (by fun_prop)
+  simp only [one_mul, integral_const, probReal_univ, one_smul] at base
+  have shifted (a : ℝ) : (∫ ω, Real.exp (a * Z ω - a^2/2) ∂μ) = 1 := by
+    rw [hz (fun x => Real.exp (a*x-a^2/2)) (by fun_prop),
+      ← integral_add_right_eq_self _ a, base]
+    apply integral_congr_ae
+    filter_upwards with t
+    rw [← mul_div_assoc, ← Real.exp_add]
+    ring_nf
+  have mean : (∫ ω, L ω ∂μ) = 1 := (integral_congr_ae hl).trans (shifted σ)
+  have second : (∫ ω, L ω ^ 2 ∂μ) = Real.exp (σ^2) := by
+    calc
+      _ = ∫ ω, Real.exp (σ^2) * Real.exp (2*σ*Z ω - (2*σ)^2/2) ∂μ := by
+        apply integral_congr_ae
+        filter_upwards [hl] with ω h
+        rw [h, sq (Real.exp _), ← Real.exp_add, ← Real.exp_add]
+        ring_nf
+      _ = _ := by rw [integral_const_mul, shifted, mul_one]
+  have il : Integrable L μ := .of_integral_ne_zero (by rw [mean]; norm_num)
+  have iq : Integrable (fun ω => L ω ^ 2) μ := .of_integral_ne_zero (by rw [second]; positivity)
+  refine ⟨mean, ?_⟩
+  calc
+    _ = ∫ ω, L ω ^ 2 + 1 - 2 * L ω ∂μ := by
+      apply integral_congr_ae
+      filter_upwards with ω
+      ring
+    _ = _ := by
+      have iplus : Integrable (fun ω => L ω ^ 2 + 1) μ := iq.add (integrable_const _)
+      rw [integral_sub iplus (il.const_mul (2:ℝ)),
+        integral_add iq (integrable_const _), integral_const, probReal_univ, one_smul,
+        integral_const_mul, mean, second]
+      ring
 
 /-- Direct part of (C) under the pathwise comparison, the first two
 likelihood moments and the missed excursion bound. -/
