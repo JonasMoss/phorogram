@@ -21,17 +21,20 @@ def Selected (F f : ℝ → ℝ) (S : Bins) (α γ : ℝ) (N : ℕ → ℕ) (W h
     L i * (meanAt α γ f (h i) (L i) (z i) v fit - meanAt α γ f (h i) (L i) (z i) 0 base +
       totalInc F f α γ (L i) (z i) v S) ≤ ε * PressurePair.width γ f S z L i
 
+theorem slack (reg : Regime atTop N L h W) (hA : 0 < MarkedRisk.amplitude γ f S)
+    (z : ℕ → ℝ) (ε : ℝ) (he : 0 < ε) :
+    ∀ᶠ i in atTop, h i * L i ≤ ε/2 * PressurePair.width γ f S z L i := by
+  have hl : Tendsto (fun i => h i * L i) atTop (𝓝 0) := by
+    simpa only [rpow_one] using reg.h_pow zero_lt_one 1
+  filter_upwards [hl.eventually (gt_mem_nhds (half_pos he))] with i hi
+  exact hi.le.trans (le_mul_of_one_le_right (half_pos he).le <|
+    (le_add_of_nonneg_right (abs_nonneg _)).trans (dominates hA z L i))
+
 theorem compare_iff (reg : Regime atTop N L h W) (hf : H1Density f)
     (P : Conditions f D S b U) (hs : S.Nonempty) (ha : 0 ≤ α) (hg : 0 ≤ γ) :
     Compare F f S α γ N W h L z v ↔ Selected F f S α γ N W h L z v := by
   have hA := MarkedRisk.positive hf P hs γ
-  have hl : Tendsto (fun i => h i * L i) atTop (𝓝 0) := by
-    simpa only [rpow_one] using reg.h_pow zero_lt_one 1
-  have small (ε : ℝ) (he : 0 < ε) :
-      ∀ᶠ i in atTop, h i * L i ≤ ε/2 * PressurePair.width γ f S z L i := by
-    filter_upwards [hl.eventually (gt_mem_nhds (half_pos he))] with i hi
-    exact hi.le.trans (le_mul_of_one_le_right (half_pos he).le <|
-      (le_add_of_nonneg_right (abs_nonneg _)).trans (dominates hA z L i))
+  have small := slack reg hA z
   constructor
   · intro ht ε he
     filter_upwards [ht _ (half_pos he),small ε he,reg.level.eventually (eventually_gt_atTop 0),
