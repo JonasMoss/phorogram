@@ -147,3 +147,21 @@ wait
 ```
 
 Keep the original worker order and all rows, including zeros. A new run has its own statistical interpretation.
+
+Check the pilot using `python3 check_sweep.py --tail --pilot /tmp/peaks-{8751,8752,8753}.csv`. To check and save the first look from a fresh guarded run, use
+
+```sh
+python3 check_sweep.py --tail --pack /tmp/tail.csv.gz /tmp/tail-{0,1,2,3}.csv
+```
+
+Only if the first look fails, use `--tail --second` with **all eight** batches in order, or the first archive followed by batches four through seven. The same first-difference CSV format as the original interval test stores all scores. Do not mix pilot and guarded records. Run `python3 -m unittest test_check_sweep.py` for the checker regressions.
+
+### Integer verification
+
+For efficiency the [checker](check_sweep.py) accumulates integer lower and upper bounds for $10^{30} Q$ in blocks of 64 factors. A block's numerator and denominator $n,d$ are exact products. Starting at $l=h=10^{30}$, update
+
+$$
+ l\gets\lfloor l\,n/d\rfloor,\qquad h\gets\lceil h\,n/d\rceil .
+$$
+
+Both updates preserve the enclosure because the block multiplier is positive. If the interval straddles the decision threshold the checker multiplies the entire column exactly. It also computes the full product of every column whose lower endpoint is at most the smallest upper endpoint, so the identified minimum is exact. Only the diagnostic log and the decimal summaries use floating point. [CartPeaks.lean](../../../lean/HaarRisk/CartPeaks.lean) proves the integer update and the conditional statistical rule.
