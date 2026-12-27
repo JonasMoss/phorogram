@@ -102,9 +102,9 @@ Brownian motion with slope 1.
   for $I/J^{1/3}\ge0.95$ when the price is at least two, including
   the example $f(x)=1/2+x$.
   At zero price the strict comparison with $r_*$ remains open for
-  $1.16<\delta<2.543$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
-  gives risk above $0.826$ through $1.16$ at zero price and excludes
-  floors through $1.14$ at prices up to $0.012$. At every price
+  $1.17<\delta<2.543$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
+  gives risk above $0.828$ through $1.17$ at zero price and excludes
+  floors through $1.16$ at prices up to $0.016$. At every price
   the [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin)
   gives risk above $0.636$ from $1.9$ and the
   [wide-bin proof](../notes/bin-response.md#a-second-square-in-the-odd-projection)

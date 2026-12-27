@@ -25,7 +25,7 @@ $$
 The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
-leaves $1.16<\delta<2.543$ for a pointwise failure. The
+leaves $1.17<\delta<2.543$ for a pointwise failure. The
 [jump bound](bin-response.md#7-a-lag-shorter-than-every-bin) gives
 $R>0.636$ from $\delta=1.9$ at every price.
 An independent AI agent checked the bounds. No human has read this.
@@ -417,9 +417,9 @@ at each fixed tuning.
   anywhere from their lower limits ($\delta>0$, $\lambda\ge0$)
   up to the listed bounds.
 
-| Largest floor | 1.14 | 1.12 | 1.09 | 1.05 | 1.02 | 0.95 | 0.90 | 0.85 | 0.80 | 0.75 |
-|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
-| Largest price | 0.005 | 0.045 | 0.08 | 0.14 | 0.30 | 0.32 | 0.58 | 0.79 | 0.96 | 1.12 |
+| Largest floor | 1.16 | 1.14 | 1.12 | 1.09 | 1.05 | 1.02 | 0.95 | 0.90 | 0.85 | 0.80 | 0.75 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
+| Largest price | 0.01 | 0.025 | 0.065 | 0.095 | 0.14 | 0.30 | 0.32 | 0.58 | 0.79 | 0.96 | 1.12 |
 
 | Largest floor | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
 |:--|--:|--:|--:|--:|--:|--:|--:|
@@ -431,7 +431,7 @@ at each fixed tuning.
 
 The [bridge comparison in §10](#10-choosing-the-tilt-after-seeing-the-window-increment)
 and [choice of sign on the bridge](#choosing-the-sign-after-observing-the-bridge)
-give the first two tables through floor $1.05$. The first three
+give the first two tables through floor $1.05$. The first four
 columns use the [isotonic comparison](#isotonic-comparison-at-low-prices).
 The [window scan](#narrow-floors-at-every-price)
 gives the third. The bridge also gives [positive excess noise at the selected
@@ -441,7 +441,7 @@ set of parameters.
 For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
 gives $R>0.8255$ from $\delta=2.543$ at every price. At price zero the
 [isotonic comparison and score derivative](#isotonic-comparison-at-low-prices)
-give $R>0.826$ through $\delta=1.16$.
+give $R>0.828$ through $\delta=1.17$.
 The argument bounds the loss directly. A separate
 [noise comparison](knot-tilt.md#many-movable-knots-near-the-largest-count)
 handles counts near the largest feasible one, leaving the sign of
@@ -1268,61 +1268,138 @@ number of cells and the factor two in $B_k$.
 
 ### The cost of projecting the convex minorant
 
-**Lemma (Paper).** Let $h>0$ again denote the step between slopes
-as in the spacing cost $D(d)$. For $n=0,1,2$ and $0\le r<h/2$ put
+**Lemma (Paper).** Fix a floor $d>0$ and a slope step $h>0$.
+Write $w(z)=z(d-z)_+$ and
 $$
- p_n(z,r)=p_{h-2r,(nh+r)/(h-2r)}(z).
+ g(x,z)=\frac{h}{\sqrt{2\pi z}}
+ \exp\left[-\sqrt{\pi/8}\sqrt z(z-h)-z(z-h)^2/24-zh^2/12
+             -z(x+(z-h)/2)^2/2\right].
 $$
-Here the second subscript can be real. The proof by two support
-lines works for any nonnegative shift of the exterior slopes.
-The two $j$ factors are independent of $r$, since their arguments
-before adding or subtracting the location variable are
-$(z-h)/2-nh$. For any positive integer $m$, put $w=h/(2m)$. Then
+For $r\ge0$ define the following measures and cost
 $$
- \liminf_{L\to\infty} E V_L/L\ge V(d):=
- \sum_{n=0}^2 \int_0^d z(1-z/d)
- \left[nh\,p_n(z,0)+w\sum_{j=1}^{m-1}p_n(z,jw)\right]dz.
+ \begin{aligned}
+ F_x(du)&=j(-x-h)\delta_0(du)+g(-x,u)j(u-h-x)\,du,\\
+ G_{x,r}(dv)&=g(x-r,v)j(v-h+x-2r)\,dv,\\
+ C_r(d)&=\tfrac12\int_{\mathbb R}\iint
+       (w(v)-w(u))_+\,F_x(du)G_{x,r}(dv)\,dx ,
+ \end{aligned}
 $$
-An independent AI agent checked the proof. No human has read this.
+where the densities are on the positive half-line. For an integer $m\ge1$ and
+$\rho>0$, the costs in the height lemma satisfy
+$$
+ \liminf_{L\to\infty} E A_L/L\ge C_0(d),\qquad
+ \liminf_{L\to\infty} E V_L/L\ge
+ \frac{2\rho}{d}\sum_{i=1}^m C_{i\rho}(d).
+$$
+An independent AI agent checked the proof and arithmetic. No human has read this.
+
+**Charging the contacts.** The key is to charge the full cost of a
+pair when the preceding pair has zero cost. In general we charge only
+the positive part of the increase over the preceding cost. Indeed for $a,b,c,e\ge0$
+with $a+b\ge c$,
+$$
+ (c-e)_+\le (a-e)_++\min(b,c).
+$$
+If $b\ge c$ this is immediate, and otherwise use $c\le a+b$.
+
+Fix $r\ge0$ and write $H_0=h+r$. A slope $s$ is eligible if
+$T_s=T_{s+r}\in[0,L]$. Set $X_s=K(T_s)$ on eligible slopes and
+zero elsewhere. Set $Y_s=w(T_{s+H_0}-T_s)$ if $s,s+H_0$ are both
+eligible and zero otherwise. The pair inequality gives
+$X_s+X_{s+H_0}\ge Y_s$. Apply the preceding inequality with
+$c=Y_s$, $e=Y_{s-H_0}$ and integrate over $s$. Translating the
+minimum term yields
+$$
+ \int X_s\,ds\ge\int (Y_s-Y_{s-H_0})_+\,ds .
+$$
+Whenever $s$ and $s+H_0$ are eligible, the preceding cost is at most
+$w(T_s-T_{s-h})$, with equality if $s-H_0$ is eligible. Thus the
+right side pays $(w(v)-w(u))_+$ with
+$u=T_s-T_{s-h}$ and $v=T_{s+H_0}-T_s$.
+
+At $r=0$ the left side is $A_L$. For the projection use instead
+$X_s=dK(T_s)/l(T_s)$ on eligible slopes, with $l$ the containing
+bin length and zero ratio at cuts. The same pair inequality holds.
+Indeed for $z\le d$ in a common bin of length $l$ use
+$K(x)+K(y)\ge z(l-z)$ and $l\ge d$. In separate bins use
+$p(1-p/l)\ge p(1-p/d)$ for each distance $p$ to the intervening
+cut and sum.
 
 On a bin $[a,b]$ of length $l$, expanding the variance of $S'$
 in terms of its increments gives the double integral against
 $\nu(dx)\nu(dy)$ of
 $(\min(x,y)-a)(b-\max(x,y))/l$ within that bin. Indeed this is
 $l$ times the covariance of the two step functions jumping at
-$x,y$ under the uniform law on the bin. Keep just the diagonal,
-which contributes
+$x,y$ under the uniform law on the bin. Keeping the diagonal yields
 $$
- \int \frac{K(x)}{l(x)}\nu(\{x\})\,d\nu(x).
+ V_L\ge\int \frac{K(x)}{l(x)}\nu(\{x\})\,d\nu(x).
 $$
-At a cut take the ratio to be zero. For two points separated by
-$z\le d$ the sum of their ratios is at least $z(1-z/d)$. In a
-common bin this follows from $K(x)+K(y)\ge z(l-z)$. Otherwise
-apply $p(1-p/l)\ge p(1-p/d)$ to each distance $p$ to the
-intervening cut and sum.
+For a plateau of $s\mapsto T_s$ of length $a_0$, the diagonal
+contribution is its ratio times $a_0^2$. Each $r=i\rho$ counts
+a length $(a_0-i\rho)_+$ in the integral of $X_s$ for that plateau.
+Since $2\rho\sum_{i=1}^m(a_0-i\rho)_+\le a_0^2$ by right rectangles,
+we can sum the bounds with factor $2\rho/d$.
 
-As before integrate in slope coordinates. For a plateau of
-$s\mapsto T_s$ of length $a_0$ its contribution to the diagonal
-is its ratio times $a_0^2$. Equivalently integrate the ratio
-against twice the distance to the **right** end of the plateau.
-The same holds using the left end. This calculation also holds
-off the plateaux, where the slope preimage has length zero.
+**Three contacts.** By translation, at $s=0$ the relevant event is
+$$
+ T_{-h}=x-u\ \le\ T_0=T_r=x\ <\ T_{r+h}=T_{2r+h}=x+v.
+$$
+On it the joint measure in $x,u,v$ dominates
+$\tfrac12\,dx\,F_x(du)G_{x,r}(dv)$. Here are details extending
+the two-cell calculation for (6). For $u,v>0$ take three disjoint
+shrinking cells at $x-u,x,x+v$. End the left cell at $x-u$
+and start the right cell at $x+v$, so the exterior outward
+drifts are at least their limiting values. Use this convention
+also for $u=0$. Fit the supporting lines of slopes
+$-h,0,r,r+h,2r+h$ in their prescribed cells. When $u>0$, on the first gap
+require the first two lines to cross there and the path to stay
+above both. On the second gap do the same for the lines of slopes
+$r,r+h$. Within each contact cell the maximum of its own lines
+lies above all lines from the other cells. Indeed lines touching in the same
+cell are ordered by slope to its right and in the reverse order
+to its left. Thus these requirements and the outer survival
+conditions suffice.
 
-Use the pairs in the definition of $D$. At the left outer slope
-$s-nh$ use distance to the right end and at the right outer
-slope $s+(n+1)h$ distance to the left end. Each outer slope is
-used at most once in each direction. Average the two budgets,
-cancelling the factor two. Both distances are at least $nh$,
-and both exceed or equal $nh+r$ on
-$$
- T_{s-nh}=T_{s+r}<T_{s+h-r}=T_{s+(n+1)h}.
-$$
-These events are nested as $r$ increases and have the same two
-contacts whenever they occur. Charge $nh$ on the initial event
-and a further $w$ on each event at $r=jw$. The law of the
-displacement there dominates $p_n(z,r)\,dz$. Translation,
-restriction to contacts in the horizon and division by $L$ give
-the claim as for the spacing cost.
+Condition on the three cell increments. The two crossing calculations
+and exterior survivals use independent increments. Each gap of length
+$z$ contributes the lower bound $2g(y,z)$ times the two facing
+clearances in the limit, where $y$ is the location of the left
+contact minus its supporting slope for that gap. This is exactly
+the killed bridge and Jensen calculation of (6), including the
+Jacobian $h$. For the right gap $y=x-r$, and for the left gap
+$y=x-u+h$, giving $g(-x,u)$ by reflection. The exterior survival
+coefficients are $j(u-h-x)$ and $j(v-h+x-2r)$. At each cell
+the product of the two clearances divided by the cell length
+has limiting mean $1/2$ under the coupling in (6), even if the
+two slopes differ, since both deterministic drifts vanish on
+the rescaled cell. This gives the factor $2^2/2^3=1/2$.
+For $u=0$ combine the first two cells and use the outer left
+slope $-h$, giving $j(-x-h)$ and the same net factor $2/2^2$.
+
+As in (6), integrate against continuous nonnegative test functions
+compactly supported on ordered distinct cell positions. Each
+prescribed coincidence follows in the limit because two distinct
+minimisers eventually cannot belong to the same cell. The change
+from ordered positions to $x,u,v$ has absolute Jacobian one, and
+likewise to $x,v$ for the atom. Bounded convergence on the event
+side and Fatou on the density side give the asserted domination.
+When integrating in $s$ the two eligible contacts must be in
+$[0,L]$, which gives the factor $(L-v)_+$ by translation. Divide
+by $L$ and take the limit to obtain $C_r(d)$.
+
+**Computer-assisted.** The [checker](../sim/homogeneous/check-isotonic.py)
+uses $h=3/4$, $\rho=1/32$ and $m=32$. Use full cells of side
+$1/128$ in $-3\le x\le3$, $0<u\le5$, $0<v\le d$, together with
+the atom at zero. Bound each $j$ at the lower argument on its cell
+and the exponential as for (6), using the several-tangent survival
+calculation above. Integrate $z^{-1/2}$ exactly up to outward
+rounding of the two square roots. For $w(v)$ use the smaller
+endpoint value, and for $w(u)$ use the larger endpoint value or
+$d^2/4$ if the cell contains $d/2$. Round those costs down and up
+respectively at scale $10^{12}$, all other positive factors down
+at scale $10^{18}$ or finer. For each $x$ cell and lower cost
+$t$ for $w(v)$, sum $(t-w(u))_+$ by accumulating the mass and
+weighted mass of all left cells with upper cost below $t$.
 
 ## 9. Moving the search window with the cut
 
@@ -1970,7 +2047,7 @@ $$
  \end{aligned}
 $$
 The [isotonic comparison below](#isotonic-comparison-at-low-prices)
-extends the first bound through $1.16$. As in (A) of
+strengthens the first bound to $0.828$ through $1.17$. As in (A) of
 [the local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price),
 the limiting risks include fits with expected score deficit $o(L)$
 at each fixed tuning. An independent AI agent checked the argument
@@ -2028,7 +2105,10 @@ $R_0(d)\ge0.83>d^2$ there.
 
 ### Conditioning on the bridge midpoint
 
-**Computer-assisted.** At zero price $1.16\,P(1.16,0)\ge2.407$.
+**Computer-assisted.** At zero price the two half-windows give
+$$
+ 1.16\,P(1.16,0)\ge2.407,\qquad 1.17\,P(1.17,0)\ge2.415.
+$$
 Use $\theta=0.87$. An independent AI agent reviewed the argument
 and the implementation. No human has read this.
 
@@ -2100,13 +2180,13 @@ are exact rational tests.
 ### Isotonic comparison at low prices
 
 **Theorem (Computer-assisted).** In the same experiment,
-$R(\delta,0)>0.826$ for $0<\delta\le1.16$. More generally
+$R(\delta,0)>0.828$ for $0<\delta\le1.17$. More generally
 $R(\delta,\lambda)>0.8255>r_*$ whenever the floor and price
 are both at most the entries in one column.
 
-| Largest floor | 1.09 | 1.12 | 1.14 | 1.16 |
-|:--|--:|--:|--:|--:|
-| Largest price | 0.09 | 0.055 | 0.012 | 0 |
+| Largest floor | 1.09 | 1.12 | 1.14 | 1.16 | 1.17 |
+|:--|--:|--:|--:|--:|--:|
+| Largest price | 0.105 | 0.07 | 0.03 | 0.016 | 0 |
 
 The claims allow expected score deficits $o(L)$ at each fixed
 tuning by the [local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price).
@@ -2137,51 +2217,51 @@ with $P_0-R_0<K$ from $a$ to $D$. The resulting bound is
 decreasing in $x$ since $\alpha-p>3KD/2$. For $p=0$ this
 calculation works without the risk hypothesis.
 
-Use the following rows with equal subdivisions of the indicated
-intervals. The first three use cap $c=0$. To verify the stronger
-$0.83$ bounds in §7 repeat those three rows with respective prices
-$0.08,0.045,0.005$ and replace $0.358$ by $0.352$ throughout the
+Use four equal subdivisions of each indicated interval.
+The first four rows use cap $c=0$. To verify the stronger
+$0.83$ bounds in §7 repeat those four rows with respective prices
+$0.095,0.065,0.025,0.01$ and replace $0.358$ by $0.352$ throughout the
 score calculation, using the [count bound at risk $0.83$](bin-response.md#5-a-bound-on-the-number-of-bins).
-In the last row free
-splitting bounds the widths by $2b$ on each subinterval $[a,b]$,
+In the last row free splitting bounds the widths by $2b$ on each subinterval $[a,b]$,
 so the cap can be positive.
 
-| Interval | $D$ | $\alpha$ | $p$ | $K$ | $c$ | Pieces |
-|:--|--:|--:|--:|--:|--:|--:|
-| $[1.05,1.09]$ | 1.09 | 2.331 | 0.09 | 1.329 | 0 | 4 |
-| $[1.09,1.12]$ | 1.12 | 2.3664 | 0.055 | 1.329 | 0 | 4 |
-| $[1.12,1.14]$ | 1.14 | 2.378 | 0.012 | 1.2868 | 0 | 4 |
-| $[1.12,1.16]$ | 1.16 | 2.407 | 0 | 1.2868 | 0.2 | 8 |
+| Interval | $D$ | $\alpha$ | $p$ | $K$ | $c$ |
+|:--|--:|--:|--:|--:|--:|
+| $[1.05,1.09]$ | 1.09 | 2.331 | 0.105 | 1.329 | 0 |
+| $[1.09,1.12]$ | 1.12 | 2.3664 | 0.07 | 1.329 | 0 |
+| $[1.12,1.14]$ | 1.14 | 2.378 | 0.03 | 1.2868 | 0 |
+| $[1.14,1.16]$ | 1.16 | 2.407 | 0.016 | 1.2868 | 0 |
+| $[1.16,1.17]$ | 1.17 | 2.415 | 0 | 1.2868 | 0.15 |
 
 The [signed bridge](../sim/homogeneous/check-signed-bridge.py)
 uses $\theta=0.84$, eight trials and normal cells of width $1/6$
-at $1.14$. At $1.16$ the [two half-windows](../sim/homogeneous/check-half-bridge.py)
-use $\theta=0.87$. For the last two rows §8 gives
+at $1.14$. The [two half-windows](../sim/homogeneous/check-half-bridge.py)
+give the last two scores. For the last three rows §8 gives
 $K=1.329-0.0422$ throughout the range in question.
 
-In the notation of §8 write $D(a)$ for the spacing cost,
-$V(a)$ for the [projection cost](#the-cost-of-projecting-the-convex-minorant)
-and $U_0=0$. The [checker](../sim/homogeneous/check-isotonic.py)
+In the notation of §8 write $C_0(a)$ for the spacing cost from
+[three contacts](#the-cost-of-projecting-the-convex-minorant),
+$V(a)=(2\rho/a)\sum_{i=1}^{32}C_{i\rho}(a)$ for the projection cost
+with $\rho=1/32$, and $U_0=0$. The [checker](../sim/homogeneous/check-isotonic.py)
 bounds the risk below on each piece by
 $$
- Q-1.329+D(a)+
+ Q-1.329+C_0(a)+
  \frac{a^2}{k+c}\left(Q-1.9935+V(a)-B_k/a\right)
  +\frac{k}{k+c}2a U_c(b).
 $$
 Indeed apply the height lemma with lower width $a$, cutoff $k=3.1$
 and cap $c$, using §7 for both multiples of $E M_{1/2}$. Take
-slope step $3/4$ and $m=12$ for the projection, and $\tau=0.07$,
-$q=1.425$ for the tail. The checker uses the lower sums of §8
-with the reduced slope steps for the projection and the same
-exterior survival factors. For the upper tail bound round square
+slope step $3/4$ for the contacts and $\tau=0.07$,
+$q=1.425$ for the tail. The checker uses the lower sums of §8.
+For the upper tail bound round square
 roots up at scale $10^{18}$ and bound $e^{-x}$ by the reciprocal
 of the degree 100 Taylor sum for $e^x$ at positive $x$.
 
-The first three rows give more than the target on each piece,
+The first four rows give more than the target on each piece,
 a contradiction. Combining successive rows and using the signed
 bridge through $1.05$ covers all smaller floors. The last row gives
-more than $0.826$ on each piece. The preceding zero-price result
-covers the smaller floors.
+more than $0.828$ on each piece. The stronger $0.83$ bounds
+cover the smaller floors.
 
 **Reproduction.** In the [simulation directory](../sim/homogeneous/)
 run `python3 check-signed-bridge.py` and `python3 check-half-bridge.py`
