@@ -561,5 +561,7 @@ bounds](../../notes/cart-ancestry.md#deterministic-reduction-of-the-paired-mean)
 The checker uses rational arithmetic, including upper bounds for normal
 tails. It checks the shorter face limits and the [conditional
 counterexample](../../notes/cart-ancestry.md#why-a-bound-for-every-set-of-vertices-fails).
-It reads no sample files.
+It also checks the [mesh hull bounds and winner recursion](../../notes/cart-ancestry.md#integrating-the-winning-mesh-heights).
+The recursion check uses a finite product law with ties and compares
+against exhaustive enumeration. It reads no sample files.
 The average of conditional prices still requires a lower bound.

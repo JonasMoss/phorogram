@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -322,7 +322,7 @@ For the direct question alone the two-run error bound is $2/2000=0.001$. By (A),
 $$
  E_Q F\ \ge\ J-0.00672. \tag{D}
 $$
-If the mesh heights at the larger splits are retained as specified below, the subtraction is **0.00318**. Thus it suffices to prove $J>-0.00245$ in the first construction or $J>-0.00599$ in the second. The latter retains more variables. The expectation $J$ is **unevaluated**. In particular, a small fluctuation bound alone cannot settle the sign of the mean. AI agents checked the localization, conditional law and gradient argument. The sharpened constants below use a further algebraic refinement. No human has read this.
+If the mesh heights at the larger splits are retained as specified below, the subtraction is **0.00318**. Thus it suffices to prove $J>-0.00245$ in the first construction or $J>-0.00599$ in the second. The latter retains more variables. The expectation $J$ is **unevaluated**. [Comparison (H)](#integrating-the-winning-mesh-heights) replaces the variance allowance by integrating the full conditional mesh price law for a chosen covering. In particular, a small fluctuation bound alone cannot settle the sign of the mean. AI agents checked the localization, conditional law and gradient argument. The sharpened constants below use a further algebraic refinement. No human has read this.
 
 ### Shortening the window and the groups
 
@@ -522,6 +522,75 @@ $$
 Since $f(d)\le1.20d$, this proves (G).
 
 The particular neighborhood used here has probability less than $10^{-2N}$. Indeed on the grid event each grid increment has magnitude below $0.0002$, with unconditional probability below $0.006$ independently, and the neighborhood gives that event conditional probability above $1-10^{-6}$. This illustrates why (G) rules out a uniform conditional bound but says little about the unconditional sign. A proof still needs the weights of the regions contributing to (D), including the much more typical ones.
+
+### Integrating the winning mesh heights
+
+**Paper.** There is an alternative to the variance allowance in (D). Keep the same product regions and lower certificate $x$ for $X_0$. We can integrate the mesh winners, including their selection effects on every descendant. The endpoints and compulsory splits need at most **6,313 additional mesh heights** plus individual threshold comparisons outside a small exceptional set. For a covering chosen at this stage, the remaining mesh price law uses at most **22 nested winner heights per branch**.
+
+Let $J_q$ be the average defined below, with nonnegative price spacing $q$ and $q=0$ meaning exact prices. Then
+$$
+ E_Q F\ge J_q-0.0000005,\qquad
+ 0\le J_0-J_q\le1.20\cdot32q . \tag{H}
+$$
+Thus **$J_q>-0.0091695$** suffices. At $q=2^{-22}$ rounding uses less than $0.00000916$ of accuracy, already reflected in $J_q$. We have no sufficient lower bound on this average. AI agents checked the winner rule, price recursion and hull argument. The finite precision for contact comparisons below is a further refinement. No human has read this.
+
+**Conditioning on one winner.** Conditional on the current information let $\mu_i$ be the independent laws of the mesh heights, starting as (E) with the current restrictions. Include revealed coordinates as point masses. In a finite contest indexed by $I$ let the bid at $i$ be $b_i(Y_i)$, with all parameters fixed. Award ties to the first index. The joint law of winner $j$ and winning ordinate $y$ is
+$$
+ d\mu_j(y)\prod_{i\in I\setminus\{j\}} \mu_i(D_i(j,y)),\qquad
+ D_i(j,y)=\{z:b_i(z)\le b_j(y)\},
+$$
+using strict inequality for $i$ earlier than $j$. Conditional on the outcome, restrict each other measure to its indicated set and normalize. Other coordinates are unchanged. This follows by integrating the product measure over the winner event, first holding $Y_j=y$ fixed. The factors give the entire weight of that outcome. Omit zero-mass outcomes. If a fixed reserve bid wins, just truncate all competing laws.
+
+All losing sets below are intervals. This permits arbitrary sequences of contests, including overlapping ones chosen from previous results. Between contests we can reveal individual heights or condition on individual threshold comparisons. Independence holds *after* the corresponding restrictions. It would generally be wrong to start a fresh grid in either child.
+
+**Finding every contact.** On each of the 526 unit blocks of $[122,648]$ reveal its grid endpoints and take the lower hull of $Z_i=Y_i+1.82(ih)^2$. Between two known endpoints bid with the vertical distance below their chord, using reserve zero. On a positive win the winning point is a lower hull vertex by support parallel to the chord. Recurse on its two sides. On a reserve win the chord suffices and no height is revealed. Collinear triples have zero probability under the original grid law and hence conditionally almost everywhere.
+
+Every mesh contact must occur among these vertices since its one-block test includes its whole unit block. For candidate $i$ put
+$$
+ s_d=(Y_{i+d}-Y_i)/(dh)+1.82dh,\qquad
+ L=\max_{-1024\le d<0}s_d,\quad R=\min_{0<d\le1024}s_d.
+$$
+The candidate passes precisely when $L\le R$. Bracket $L$ in $[-1024,1024]$ and bisect 96 times. Each comparison $L\le a$ uses only separate height thresholds. Stop the comparison at the first violation and keep all individual outcomes, so the conditional law stays a product. For the final bracket $[u,v]$, accept if $R\ge v$, reject if $R<u$, and charge failure otherwise. Include failure if the starting bracket misses $L$. Use both extra blocks in these tests. All long searches of $M_0$ now use known heights. If any group is infeasible drop it.
+
+For fixed $i,d$, the random part of $s_d$ is normal of standard deviation at most 32 under the original grid law. For fixed opposite offsets the slope difference is normal with variance at least two by independent increments. Thus the unconditional probability of a missed bracket or unresolved comparison is at most
+$$
+ (526\cdot1024+1)\{2\cdot1024\bar\Phi(31)+1024^2\,2^{-85}\}<10^{-13},
+$$
+using a density below $1/2$ and final width $2^{-85}$. This counts every grid candidate, irrespective of selection.
+
+**Cost of exposing the vertices.** If $B_j$ counts faces on unit block $j$, the number of additional heights disclosed is at most $1+\sum B_j$, counting shared endpoints once. Stop with bound $f(-8)$ if the face sum exceeds $12\cdot526$. One can stop at the first excess positive bid before revealing its height. The probability is bounded *unconditionally*, integrating over earlier observations.
+
+Indeed the $B_j$ are independent in the original law since adding an affine function leaves the hull unchanged. For an unshifted Gaussian walk of $m=1024$ steps the face count $B$ has generating function
+$$
+ E z^B=\prod_{i=1}^m(1+(z-1)/i).
+$$
+To see this, condition on the unordered increments, with all distinct subset averages almost surely. Given a permutation in cycle form, rotate each cycle to start just after the minimum of its centered partial sums. The resulting walk on that cycle lies above its chord. Concatenate by increasing average increment, obtaining exactly these cycles as faces. Cutting back into faces recovers the permutation in cycle form. The ordering is therefore uniform. Inserting the $i$th label starts a new cycle in one of $i$ equally likely positions, proving the formula.
+
+For the quadratic shift on a unit block subtract its secant first. The squared norm of the Gaussian mean shift is at most $\int_0^1 1.82^2(2t-1)^2dt=1.82^2/3$ by Cauchy–Schwarz on each mesh step. Hence the likelihood has second moment at most $\exp(1.82^2/3)$. Apply Cauchy–Schwarz to $E z^{B_j/2}$ with $z=1.8$. Keep the first two factors of the generating function and use $H_m=\sum_{i=1}^m1/i<7.51$ on the rest. Markov gives
+$$
+ \Pr(\sum B_j>12\cdot526)\le
+ \left[\frac{1.8\cdot1.4\exp(1.82^2/3+0.8\cdot6.01)}{1.8^{12}}\right]^{263}
+ <0.81^{263}<10^{-23}.
+$$
+The [rational checks](../sim/cart/bound_ancestry.py) include both extra events within $0.0000005$. The height count concerns the mesh search after obtaining $x$. It places no bound on how many coordinates the bridge certificate might already have required or on the number of regions created by the tests.
+
+**Tile laws.** Given both endpoint heights on an interval of length $l\le64$, compute the distribution of the minimum sum of leaf prices, before the tile cap and projection. The possible stop price is
+$$
+ c=4l^3\mathbf1_{l>1/8}+(Y_{\rm right}-Y_{\rm left})^2/l.
+$$
+For $q>0$ round it up to $q\lceil c/q\rceil$ at every node. At $l\le1/8$ return the point mass there. Otherwise use the middle-half mesh contest with bids
+$$
+ b_i(y)=\frac{|a_i+Ag_i-y|}{\sqrt{g_i}},
+$$
+where $a_i$ is the endpoint chord and $g_i$ is as in (C). These bids give two-sided interval restrictions. At each winner and height, the two child interiors are conditionally independent, since the common endpoint is fixed and the restrictions are individual. Convolve their price laws, take the minimum with the stop price, then integrate against the displayed winner law. This gives the claimed price distribution by induction and telescoping. The longest branch starts with at most $64\cdot1024$ steps. Each contest leaves at most $\lfloor3n/4\rfloor$ of $n$ steps in a child, reaching at most 128 in 22 iterations. This bounds the depth of the scalar integrations only.
+
+Cap the tile price at $8L$ and project by its overlap fraction. For a given covering the tiles have disjoint interiors, so their laws convolve given the current information. Take $C_q$ to be the sum divided by 256. One can now compute the conditional expectation of $f(x-C_q)$ for that covering. For $q>0$ all price distributions after capping have finite support, including the projected prices. Inside a tile, sums can be saturated at its common cap throughout because all costs are nonnegative. Continuous winner-height integrals still have to be enclosed.
+
+**Which covering to use.** For $J_q$ take the largest of these conditional expectations over all admissible coverings, including the fallback, and then average over the conditioning data. Use $f(-8)$ on either extra failure. Each covering bounds $M_0$ from above. Thus $f(x-C_q)\le f(X_0-M_0)$, and taking the maximum after conditional expectation preserves this bound in conditional mean. Only individual covering laws are needed, so we need no independence *between* coverings. The chosen covering can depend on every previous observation. Extra winner queries on overlapping tiles can be made before choosing, retaining all their interval restrictions. This gives a way to improve the estimate if choosing a cover early is too expensive.
+
+For any fixed cover the rounded price is at least its actual price. Evaluating its original optimal pruning at the rounded prices increases cost by at most $32Lq$ in a tile, since each leaf has length at least $1/32$. Capping, spreading and normalizing give a total increase at most $32q$. Apply monotonicity and the Lipschitz constant of $f$, take the maximum over the same coverings with the same observations for both prices, then average and use the localization comparison. This proves (H).
+
+The [finite check](../sim/cart/bound_ancestry.py) compares the entire exact and rounded price distributions from the recursion with exhaustive enumeration on a nine-step product example with atoms and ties. This checks the recursion on a small input only. An evaluation of (H) must integrate with the genuine weights in (E) and the law of the bridge observations. Bounding the contributions from typical initial minorants is the unresolved step.
 
 ## Lean scope
 

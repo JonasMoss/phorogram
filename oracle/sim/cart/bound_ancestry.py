@@ -1,6 +1,6 @@
 """Rational bounds for the deterministic reduction in cart-ancestry.md.
 
-No paths, input data, random generator or numerical integration. The printed
+No sample data, random generator or numerical integration. The printed
 decimals are for orientation. All decisions below use exact rational numbers.
 """
 from decimal import Decimal
@@ -108,16 +108,129 @@ def obstruction():
     print("adverse shapes: mesh floor", float(floor), "node failure bound", float(price))
 
 
+def hull_bounds():
+    assert 1+12*526 == 6313
+    assert sum(Q(1, i) for i in range(1, 1025)) < Q("7.51")
+    # Upper exponential series via geometric tail from term 50.
+    t = Q("1.82")**2/3+Q(".8")*Q("6.01")
+    assert t < 51
+    upper = (sum(t**i/factorial(i) for i in range(50))
+             + t**50/factorial(50)/(1-t/51))
+    assert Q("1.8")*Q("1.4")*upper/Q("1.8")**12 < Q(".81")
+    overflow = Q(".81")**263
+    assert overflow < Q(1, 10**23)
+    assert 1024-Q("1.82") > 31*32
+    width = Q(2048, 2**96)
+    assert width == Q(1, 2**85)
+    unresolved = (526*1024+1)*(2*1024*mills(Q(31))+1024**2*width)
+    assert unresolved < Q(1, 10**13)
+    return overflow, unresolved
+
+
+def winner_check():
+    """Check the winner recursion against exhaustive sums on a tiny product law.
+
+    Units for this test are W/sqrt(12), so all comparisons use rationals.
+    An interior knot can be fixed, and ties have positive mass.
+    """
+    from collections import defaultdict
+    from itertools import product
+
+    step = Q(1, 16)
+    end = 9
+    marginal = ({Q(0): Q(1)},) + tuple(
+        {Q(0): Q(1)} if i == 4 else
+        {Q(-1, 16): Q(1, 5), Q(0): Q(1, 2), Q(1, 16): Q(3, 10)}
+        for i in range(1, end)) + ({Q(0): Q(1)},)
+
+    def bids(i, j, y, z):
+        length = (j-i)*step
+        first = i+(j-i+3)//4
+        for k in range(first, j-(first-i)+1):
+            g = (k-i)*(j-k)*step**2
+            center = y+(z-y)*((k-i)*step)/length+g
+            yield k, center, g
+
+    def stop(i, j, y, z, unit):
+        length = step*(j-i)
+        value = 12*(z-y)**2/length
+        if length > Q(1, 8):
+            value += 4*length**3
+        return value if not unit else -(value // -unit)*unit
+
+    def scan(i, j, grid, unit):
+        result = stop(i, j, grid[i], grid[j], unit)
+        if j-i <= 2:
+            return result
+        _, k = min((-(grid[k]-center)**2/g, k)
+                   for k, center, g in bids(i, j, grid[i], grid[j]))
+        return min(result, scan(i, k, grid, unit)+scan(k, j, grid, unit))
+
+    def law(i, j, y, z, measures, unit):
+        # Use unnormalized product measures throughout. A branch with no
+        # further split integrates out all its remaining interior ordinates.
+        price = stop(i, j, y, z, unit)
+        if j-i <= 2:
+            return {price: sum(measures[i+1].values()) if j-i == 2 else Q(1)}
+        out = defaultdict(Q)
+        offers = list(bids(i, j, y, z))
+        for k, center, g in offers:
+            for value, weight in measures[k].items():
+                score = (value-center)**2/g
+                restricted = list(measures)
+                for t, pivot, scale in offers:
+                    if t == k:
+                        continue
+                    restricted[t] = {v: w for v, w in measures[t].items()
+                                     if ((v-pivot)**2/scale, -t) < (score, -k)}
+                    if not restricted[t]:
+                        break
+                else:
+                    left = law(i, k, y, value, restricted, unit)
+                    right = law(k, j, value, z, restricted, unit)
+                    for a, u in left.items():
+                        for b, v in right.items():
+                            out[min(price, a+b)] += weight*u*v
+        return out
+
+    exact, rounded = defaultdict(Q), defaultdict(Q)
+    quantum = Q(1, 128)
+    for grid in product(*marginal):
+        mass = Q(1)
+        for mu, y in zip(marginal, grid):
+            mass *= mu[y]
+        a = scan(0, end, grid, 0)
+        b = scan(0, end, grid, quantum)
+        assert a <= b <= a+end*quantum
+        exact[a] += mass
+        rounded[b] += mass
+    for reference, unit in [(exact, 0), (rounded, quantum)]:
+        assert sum(reference.values()) == 1
+        assert law(0, end, Q(0), Q(0), marginal, unit) == reference
+    print("winner recursion: exact and rounded laws agree with exhaustive sums",
+          len(exact), len(rounded))
+    assert Q("1.2")*32/2**22 < Q(".00000916")
+    assert exact != rounded
+    n, depth = 64*1024, 0
+    while n > 128:
+        n = 3*n//4
+        depth += 1
+    assert depth == 22
+
+
 def check():
+    winner_check()
     obstruction()
-    bounds = guards() + localization()
+    bounds = guards() + localization() + hull_bounds()
     for name, value in zip(("span", "slope guard", "upward", "leg cap",
-                            "all long slopes", "displacement"), bounds):
+                            "all long slopes", "displacement", "hull count",
+                            "contact test"), bounds):
         print(name, f"{Decimal(value.numerator) / value.denominator:.8g}")
     # X and M lie in [0,8]. The range of the paired transform has length 16.32.
     debit = Q("16.32") * sum(bounds)
-    print("localization debit", f"{float(debit):.8g}")
+    print("localization debit including hull tests", f"{float(debit):.8g}")
     assert debit < Q(".0000005")
+    assert Q("-.0091695") - Q(".0000005") == Q("-.00917")
     # The gradient comparison in the note gives these two variance bounds.
     c2, r, b = Q(64, 3), Q(3, 7), Q(1, 32)
     assert Q(".435")**2 < 4 * Q(".154") * Q(".31")
