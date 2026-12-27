@@ -84,17 +84,29 @@ def prices(i,f,rows):
     end = isqrt((cap*K*K-1)//scale)+1
     assert 1 <= end <= K
     rows = rows[:end]
+    return integrate(i,base,cap,shape.tighten(i,groups,rows),rows)
+
+
+def integrate(i,base,cap,use,plain=None):
+    """Price a sequence of witness/cap pairs, optionally also the plain rows."""
+    scale = i**3*U
+    end = len(use)
+    assert 1 <= end <= K and (end-1)**2*scale < cap*K*K <= end**2*scale
     def cost(rates):
         total = sum((2*j+1)*v for j,v in enumerate(rates[:-1]))*scale
         total += rates[-1]*(cap*K*K-(end-1)**2*scale)
         return base+total//(P*K*K)
-    use = shape.tighten(i,groups,rows)
     if not LOW <= i < HIGH:
-        return [max(cost(allocate(rows)),cost(allocate(use)))]*(1+len(WALLS))
+        value = cost(allocate(use))
+        if plain is not None:
+            value = max(value,cost(allocate(plain)))
+        return [value]*(1+len(WALLS))
 
     def free(table):
         return cost(allocate([(n[0],p[0],den) for n,p,den in table]))
-    out = [max(free(rows),free(use))]
+    out = [free(use)]
+    if plain is not None:
+        out[0] = max(out[0],free(plain))
     for h in reversed(range(len(WALLS))):
         def coefficient(j,k):
             neg,low,loss = use[j][0]
@@ -106,7 +118,7 @@ def prices(i,f,rows):
     return out[::-1]
 
 
-def update(prev,data,large,full=False,threshold=5,trace=None):
+def update(prev,data,large,full=False,threshold=5,trace=None,refine=None):
     prev,states = prev
     start = 4 if full else mid.CUTOFF+1
     row = prev if full else prev[:start]+[0]*(mid.SIZE-start)
@@ -123,6 +135,9 @@ def update(prev,data,large,full=False,threshold=5,trace=None):
                 if f[1]>0:
                     alt = prices(i,f,data[i])
                     options = list(map(max,options,alt))
+            if refine is not None and i*3>=4*LOW:
+                extra = refine(i,prev,states,data[i])
+                options = list(map(max,options,extra))
             if trace and not i%96:
                 print(i/N,*(round(x/UNIT,5) for x in
                       [base,options[-1]-base,options[5]-options[-1]]),file=trace,flush=True)
@@ -142,9 +157,9 @@ def initial_states(row):
     return [[v]*(1+len(WALLS)) for v in row[:END]]
 
 
-def full_bound(data,large):
+def full_bound(data,large,refine=None):
     row = [0]*mid.SIZE
-    full,_ = update((row,initial_states(row)),data,large,True,5)
+    full,_ = update((row,initial_states(row)),data,large,True,5,refine=refine)
     assert mid.stats(full,3*N,mid.SIZE)[0] >= 948200
     for start in (3*N,24*N):
         print("full from cell",start,mid.stats(full,start,mid.SIZE),flush=True)
@@ -154,11 +169,11 @@ def full_bound(data,large):
     return result[0]
 
 
-def finite(data,large,threshold=5):
+def finite(data,large,threshold=5,refine=None):
     row = [4*i**3*U//3 if i<mid.CUTOFF else 0 for i in range(mid.SIZE)]
     states = initial_states(row)
     for depth in range(1,9):
-        row,states = update((row,states),data,large,threshold=threshold)
+        row,states = update((row,states),data,large,threshold=threshold,refine=refine)
         result = mid.stats(row,32*N,mid.SIZE)
         fixed = grid.normalized(33*N,row[33*N])
         print("depth",depth,result,"at 33",fixed,flush=True)

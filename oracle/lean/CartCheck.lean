@@ -23,6 +23,7 @@ import HaarRisk.CartWedge
 import HaarRisk.CartMidpoint
 import HaarRisk.CartLayers
 import HaarRisk.CartParent
+import HaarRisk.CartRanges
 
 open OracleCount.Cart
 
@@ -248,3 +249,13 @@ open OracleCount.Cart
 #print axioms Parent.remove
 #print axioms Parent.budget
 #print axioms Parent.restore
+#print axioms Ranges.reach
+#print axioms Ranges.coefficient
+#print axioms Ranges.wall
+#print axioms Ranges.floor
+#print axioms Ranges.failure
+#print axioms Ranges.later
+#print axioms Ranges.small
+#print axioms Ranges.witness
+#print axioms Ranges.contrast
+#print axioms Ranges.restore

@@ -71,7 +71,7 @@ From the repository root run
 
 ```sh
 python3 -B oracle/sim/cart/gate/wedge.py --children /tmp/cart-children
-lake build HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent
+lake build HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges
 lake env lean oracle/lean/CartCheck.lean
 ```
 

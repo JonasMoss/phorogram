@@ -67,7 +67,7 @@ Run from the repository root
 
 ```sh
 python3 -B oracle/sim/cart/gate/layers.py
-lake build HaarRisk.CartLayers HaarRisk.CartParent
+lake build HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges
 lake env lean oracle/lean/CartCheck.lean
 ```
 
