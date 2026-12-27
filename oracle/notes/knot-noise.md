@@ -13,6 +13,12 @@ would therefore give a uniform gap. The [score derivatives](#risk-from-the-width
 give a strict lower bound for risk. The [curvature inequality](#curvature-along-rays-of-prices)
 forces the bias to exceed a third of the risk at any minimiser.
 
+The [window bounds](#finite-windows-with-unknown-endpoints) let the
+outer cuts vary and converge to the risk on compact parameter boxes.
+A [lattice experiment](#how-large-a-window-at-zero-price) tests this
+at floor $1.9$ and price zero. The corresponding continuum expectation
+is still open.
+
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
 gap at all floors and prices. Reusing the data increases the mean noise
 [over a range of floors and prices](knot-tilt.md#positive-excess-at-the-penalised-count).
@@ -521,6 +527,300 @@ and the loss per length of the fixed test fit, which converges in
 $L^1$, giving uniform integrability. For any data-chosen parameters
 with $Ee_L=o(L)$ the same argument gives limiting lower mean loss
 per length at least $K_*$, using Markov's inequality and nonnegativity.
+
+## Finite windows with unknown endpoints
+
+**Theorem (Paper).** At zero price one can bound the risk from below
+by letting an adversary choose both outside cuts of a finite fit. The
+bounds increase to the actual risk. There is also a version at every
+price, uniform on compact parameter boxes, given below. The proofs in this
+section await independent AI review. No human has read this.
+
+Fix a floor $d>0$ and let $W$ be two-sided standard Brownian motion.
+For a bin $I$ of length $l$ put
+$$
+ c(I)=l^2/12+(\Delta W_I/l)^2.
+$$
+Let $C_u$ be the average of these densities on $[-u,u]$, weighting
+each bin by its overlap divided by $2u$. At $u=0$ use the density at
+zero, taking the cheaper of the incident bins at a cut. For the
+stationary partition $\Pi$ in (L), $E C_u(\Pi)=R(d,\lambda)$ for
+every fixed $u\ge0$ by stationarity.
+
+For $H>2d+u$ allow endpoints
+$$
+ a\in[-H,-H+2d],\qquad b\in[H-2d,H].
+$$
+Take partitions between them with all widths in $[d,2d]$. Let
+$Z^{\rm ex}_{H,u}$ be the **infimum** of $C_u$ among these lists
+which maximise the score at their endpoints against all partitions
+of widths at least $d$. Allow every winning count and every tie.
+There is a useful compact relaxation. In defining $Z_{H,u}$ require
+only that no alternative partition with every width **strictly
+greater** than $d$ has higher score. Then
+$$
+ E Z_{H,u}\ \le\ E Z^{\rm ex}_{H,u}\ \le\ R(d,0),\qquad
+ Z_{H,u},Z^{\rm ex}_{H,u}\ \uparrow\ C_u(\Pi)
+ \quad\text{almost surely and in }L^1 .
+ \tag{W}
+$$
+Here $u$ stays fixed. In fact the two statistics eventually equal
+the limiting one on almost every path. For any $u>0$ the mean bound
+using the interval is at least that using the point at radius $H-u$.
+Indeed restrict any candidate to the smaller windows centred at each
+$x\in[-u,u]$, integrate the pointwise lower bounds and use stationarity.
+Translation adds an affine function to the cumulative signal, leaving
+all fixed-endpoint score comparisons unchanged.
+
+**Restriction and measurability.** A list passing the strict test
+passes it between any two of its cuts. Extend a strictly improving
+alternative by the unchanged outside bins. The resulting list has
+positive total spare length, so mixing its widths slightly with their
+common mean makes every width strict while keeping the improvement.
+The same argument shows that an arbitrary feasible replacement cannot
+improve the score if some unchanged bin has width greater than $d$.
+Both assertions hold with a price, since mixing preserves the new count.
+
+Restrict a list from a larger window to the first and last of its cuts
+inside $[-H,H]$. The width cap puts them in the required strips, even
+when an old endpoint is in a strip. This proves monotonicity for either
+test. The stationary list restricts to an exact candidate by local
+optimality and free splitting. Thus the statistics are squeezed between
+zero and the integrable $C_u(\Pi)$.
+
+There are finitely many possible counts. For each, an improving challenger with
+all widths strictly above the floor persists under small changes of the endpoints, the path
+in uniform norm, the proposed cuts and the parameters. Keep the
+alternative's interior cuts fixed. Thus the relaxed graph is closed
+with compact cut variables. The cost is lower semicontinuous, including
+at zero by the convention at a cut. The minimum exists and is measurable
+by compact projection. For the exact test the only extra alternative
+to check is the equal list when $b-a$ is an integer multiple of $d$.
+All other alternatives can be approximated by strict ones. This gives
+a Borel graph, and the infimum is universally measurable by projection
+(or split the spans into the finitely many equality cases and countably
+many closed subintervals between them).
+
+**Why the boundary choice disappears.** Call a block successful if it
+forces the particular cut in the [uniqueness proof](#why-the-local-law-is-unique)
+in every exact optimum spanning the block. Almost surely we have such
+blocks arbitrarily far on either side. Two such cuts cannot be separated
+by an integer multiple of $d$, since both are in $\Pi$ and its consecutive
+cut vectors have densities. Also, between two such cuts all exact fits
+agree with $\Pi$. The rational-interval argument in that proof identifies
+the fitted heights for all optima there, and the nonzero jumps of $\Pi$
+force all its cuts. An extra subdivision with the same height would
+require splitting a bin of $\Pi$ without changing its empirical mean.
+At zero price its widths are strictly below $2d$, so such a
+subdivision is infeasible.
+
+Here is a way to handle the possible missing count in the relaxed test.
+Choose two successful blocks bracketing $[-u,u]$, then two more further
+right. For all large windows every candidate spans all four blocks and
+has a cut $v$ between the two pairs, by leaving a gap longer than $2d$.
+The suffix from $v$ cannot consist solely of bins of width $d$.
+Otherwise it would be exact there by restriction, since the omitted
+equal list would be the suffix itself. The two forced cuts in this
+suffix would then be an integer multiple of $d$ apart. So some suffix
+bin has spare length. The prefix through $v$ must therefore be exact
+against **all** alternatives by the mixing argument. Its two forced
+cuts enclose the entire test interval and give the claimed agreement.
+This proves (W).
+
+### Lattice interpretation
+
+**Corollary (Paper).** For fixed $d,u$, take zero-price fits on grids
+of step $d/m$ with grid endpoints in the two strips and $H$ a multiple
+of the step. The minimum central cost of exact grid winners tends to
+$C_u(\Pi)$ almost surely and in mean as **both** $H$ and $m$ tend to
+infinity, without a rate condition. This gives no lower bound on
+continuum risk at a single mesh. No human has read this.
+
+Almost surely the grid winners have widths at most $2d$ by splitting,
+simultaneously on this countable family of grids. On a fixed smaller
+window restrict to the first and last grid cuts inside it. Along any
+sequence we can pass to a subsequence on which the count is fixed and
+the cuts converge. Its limit passes the relaxed continuum test since
+any strict improvement can be rounded on sufficiently fine grids, with
+the same outer endpoints as the grid candidate. Choose the smaller
+window large enough for the pathwise agreement above. The limiting
+central bins are then those of $\Pi$, with zero almost surely not a
+cut. Thus every subsequential limit gives the same cost. For domination
+use $d^2/3$ plus the squared oscillation of $W$ on $[-u-2d,u+2d]$
+divided by $d^2$.
+
+### Allowing positive prices
+
+**Theorem (Paper).** Fix $K=[a_0,b_0]\times[0,p]$ with $0<a_0\le b_0$
+and $p\ge0$. Write $D=b_0$. The following finite-window lower bounds
+on $R(d,\lambda)$ increase to it uniformly on $K$. They apply to the
+same limiting risk for fits of expected deficit $o(L)$ by (A). No human has read this.
+
+On each side, going outwards from $\pm(u+D)$, take $n$ consecutive
+disjoint-interior blocks of length $4D$. Call a block marked if the
+empirical heights $h_1,h_2$ on its two middle quarters satisfy
+$$
+ \frac D2(h_1-h_2)^2>3p .
+$$
+Every exact or relaxed winner spanning such a block must have a cut
+in the closed block. Otherwise insert the three internal quarter
+boundaries into the bin containing it. The outer pieces are longer
+than $D$, and the increase in unpenalised score is at least the
+between-group sum of squares of the two middle pieces displayed
+above. This beats three prices. Use mixing if necessary.
+The marks are independent with common positive probability, since
+the height differences have a common nondegenerate normal law.
+
+When both sides have marks, allow one endpoint anywhere in the
+outermost marked block on each side. Minimise $C_u$ over lists
+with widths at least $d$, without an upper cap, passing the strict
+test at price $\lambda$. Denote the answer by $Z_n(d,\lambda)$.
+If a side has no mark use $d^2/12$. Restriction at the old marks
+proves monotonicity. The stationary list supplies a candidate
+between marks, hence $E Z_n\le R$.
+
+For each fixed pair the outermost marks recede to infinity almost
+surely. In the four-block proof above choose a marked block between
+the two pairs of successful blocks, to supply $v$ in place of the
+zero-price width cap. This is possible almost surely by the infinitely
+many occurrences of both kinds of block. At positive price an
+additional subdivision preserving all fitted heights is impossible
+because merging saves the price. The same argument now gives eventual
+agreement and convergence in mean.
+
+For a fixed path the marks are independent of the parameter choice
+within $K$. The compact projection argument makes $Z_n$ lower
+semicontinuous in that choice, so $E Z_n$ is lower semicontinuous by
+Fatou. For each $\epsilon>0$ the sets
+$\{E Z_n>R-\epsilon\}$ form an increasing open cover of $K$ by
+continuity of $R$. Compactness proves uniform convergence. This step
+requires no simultaneous almost sure uniqueness over uncountably many
+pairs.
+
+### A finite test with a converse
+
+**Corollary (Paper).** For rational $a_0,b_0,p,u$, strict comparison
+$\min_K R>r_*$ holds if and only if some finite set of rational lower
+sums in the construction below clears $r_*$ throughout $K$. In
+particular one can use $[0.94,2.539]\times[0,1.58]$ with the
+[exterior bounds](homogeneous-gap.md) and attainment (H).
+This is an existence result for certificates. No such calculation
+on the whole box is claimed. No human has read this.
+
+Fix $n$ and use a finite rational mesh of step $h$ on the observed
+window, including all quarter boundaries. Divide $K$ into closed
+rational rectangles. Enclose the independent Brownian increments
+on the mesh in disjoint rational cells up to a finite truncation,
+ignoring null boundaries. Start the noise at zero at the left edge,
+which does not change increments. In each product cell require the
+path to stay within $\eta$ of its linear interpolation on every
+mesh interval. Conditional on the increments this has probability
+at least
+$$
+ \big(1-2\exp(-2\eta^2/h)\big)_+^{M}
+$$
+for $M$ intervals by the bridge reflection bound and independence.
+Multiply by the normal cell masses. All weights can be bounded below
+to any prescribed rational accuracy by integrating on finite intervals
+with Taylor remainders. Use zero on omitted paths.
+
+For each rectangle and product cell proceed as follows.
+
+1. Count only marks certified by the increment intervals. Use the
+   outermost certified marks on each side or the baseline at the
+   rectangle's smallest floor if either is missing. Restricting a
+   stationary fit to these marks is valid even if we missed others.
+2. Enumerate lists of mesh cells for the cuts, including both endpoints,
+   of feasible count at most the window length divided by $a_0$.
+   Retain all lists compatible with the endpoint blocks and width
+   inequalities, allowing interval overestimates. Once $2h<a_0/2$,
+   every retained length interval has lower endpoint at least $a_0/2$
+   if lengths with upper endpoint below $a_0$ are discarded. Enclose
+   $W$ on each cell by the two endpoint enclosures enlarged by $\eta$.
+   Bound each chord score from above and each loss from below by interval
+   arithmetic. For interval averages use lower overlap lengths. For a
+   point take the least lower cost of all bins possibly containing it.
+3. Discard a list if an alternative with the same two endpoint cells
+   and interior cuts at mesh points has widths strictly above the
+   largest floor for every endpoint choice and a lower score bound
+   exceeding the list's upper score bound. Test all such alternatives.
+   For fixed endpoint cells only the largest lower score is needed,
+   computable by a longest path on the ordered mesh. Minimise the
+   nonnegative cost bounds of all surviving lists.
+
+Each weighted sum is valid throughout its rectangle. To see completeness
+take $h\downarrow0$, $\eta\downarrow0$ with $M e^{-2\eta^2/h}\to0$,
+increment truncations tending to infinity, increment cell widths
+$o(1/M)$, total weight rounding error tending to zero, and rectangle
+diameters tending to zero. For example use successive dyadic refinements
+with $\eta$ of order $h^{1/4}$. On any fixed continuous Brownian path
+the increment boxes eventually certify every actual strict mark.
+The enclosures at cut cells shrink to the path values by uniform
+continuity and the cumulative rounding bound. This statement about
+the limiting enclosures does not require the path to stay inside
+every finite bridge tube.
+
+For rectangles converging to a pair in $K$, take a subsequence of
+minimising lists with fixed count and converging positions. The
+limit is feasible and passes the strict test. Otherwise round a
+strictly improving, strictly feasible alternative to the mesh.
+Both margins persist throughout the shrinking cells and rectangles,
+so step 3 would discard the list. The lower limit of the cell costs
+is therefore at least $Z_n$ at the limiting pair. For a missing side
+the baseline has the same property. Apply Fatou to the cell costs
+under the actual increment law, with zero outside truncation. The
+common bridge factor tends to one. For weight rounding one can first
+cap the costs at any fixed constant and then let the cap increase.
+If $\min_K R>r_*$, choose $n$ giving uniform strict slack by the
+preceding theorem. Any sequence of failing rectangles would have a
+subsequence converging to a pair in $K$, contradicting this lower
+limit. The converse follows directly from validity. The number of
+increment boxes can be very large.
+
+At a single rational zero-price setting one can instead use the
+endpoint strips of (W), with rational $H,u,d$. Skip the marks and
+retain the upper cap $2d$ on candidate widths. Test alternatives
+without the cap. The same argument gives lower sums converging to
+$E Z_{H,u}$ at this fixed radius, since every relaxed candidate
+survives the discards on every enclosing tube.
+
+### How large a window at zero price?
+
+**Simulation.** At $d=1.9$, even giving both boundary cuts to the
+adversary leaves the average lattice cost over $[-d,d]$ above
+$r_*=0.82548\ldots$ in the sample means at radius $H=6d$.
+The table gives means with Monte Carlo standard errors in parentheses.
+
+| Steps per $d$ | Paths | $H=5d$ | $H=6d$ | $H=8d$ |
+|---:|---:|---:|---:|---:|
+| 8 | 1024 | 0.871 (0.014) | 0.939 (0.015) | 0.972 (0.016) |
+| 16 | 1024 | 0.891 (0.015) | 0.983 (0.017) | 1.030 (0.018) |
+| 32 | 384 | 0.891 (0.025) | 0.968 (0.026) | 1.018 (0.027) |
+| 64 | 192 | 0.878 (0.035) | 0.986 (0.039) | 1.040 (0.041) |
+
+The [full results](../sim/homogeneous/local-window.csv) also give the
+minimum at a point, the minimum over the middle half of each window
+($u=H/2$), and the cost over $[-d,d]$ with endpoints fixed at $-H,H$.
+Each minimum is taken separately. At 64 steps per floor and radius
+$6d$ the fixed-endpoint mean is $1.045$. Only $28\%$ of paths have
+all endpoint choices agree on this central average to $10^{-10}$.
+Agreement reaches $88\%$ at radius $8d$. The agreement check compares
+costs only. Only the coarsest mesh includes radii above $12d$. Different resolutions use separate random streams. Within a
+resolution all radii use the same paths.
+
+Run `node local-window.js` in the [simulation directory](../sim/homogeneous/)
+to reproduce the CSV. The [program](../sim/homogeneous/local-window.js)
+solves a longest path for each left endpoint and minimises over the
+right endpoints. The edge score is the chord energy with a common
+fixed-endpoint term subtracted. It uses the trapezoid for the noise
+integral, which cancels in comparisons on this grid. The code checks
+all partitions on tiny grids by raw chord scores including longer
+bins, checks reflection symmetry, and tests nesting for the point and
+fixed central interval on every path. It uses floating point. Distinct
+partitions at fixed grid endpoints tie with probability zero.
+The sampling errors cover neither discretisation nor arithmetic.
+A continuum certificate at radius $6d$ still needs to cover cuts
+between mesh points and bound the expectation.
 
 ## Risk from the width and price derivatives
 

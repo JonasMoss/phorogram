@@ -12,6 +12,13 @@ and prices in this Brownian experiment. Hence a strict comparison
 at each pair suffices. An independent AI agent reviewed the proof.
 No human has read this.
 
+**Paper.** A [local alternative](knot-noise.md#finite-windows-with-unknown-endpoints)
+allows the outer cuts of a short window to be chosen against us.
+Its lower bounds converge to the risk, with a
+[finite test on compact parameter boxes](knot-noise.md#a-finite-test-with-a-converse).
+The test has not been certified above $r_*$ on the remaining region.
+This argument awaits independent AI review. No human has read this.
+
 **Computer-assisted.** At all widths and prices the [lower bound
 on risk](#a-lower-bound-inside-the-unresolved-region) gives
 $K_*>0.581$. In particular even hindsight tuning costs over $1.352$
