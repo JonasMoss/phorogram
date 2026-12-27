@@ -14,11 +14,13 @@ the exact expected optimism, can pay for a split the population does
 not need. Section 2 gives the limiting regret for a fixed versus a free
 split and explains why one versus two bins is an easier comparison.
 
-For growing counts we give a different route. In the local Brownian
-experiment a supporting price lets us read both risk and optimism from
-the existing penalised problem. The key step is to attain the
-training value at an exact count. Section 5 gives a block argument for
-interior count densities supported by a positive price.
+**With growing counts, perfect CIC matches hindsight to first order**
+in the least-squares setting of section 6. This is a paper proof for
+strictly positive nonconstant $C^1$ densities, all feasible counts and
+minimum width $w\to0$ with $n^{1/3}w$ tending to a positive constant
+or to infinity. It uses exact expected optimism at each count. The
+proof includes a limit formula at the maximum count. The Brownian
+derivative at signed prices and the final selection bound are in Lean.
 
 *No human has read this version. All **Paper** arguments below are drafts
 without an AI referee. The literature check is incomplete. Build the Lean
@@ -455,197 +457,574 @@ Coarsening the mesh by four on the same paths lowers them by 0.041,
 0.061 and 0.069. These are biased approximations to continuum values.
 No fitted pilot enters the experiment.
 
-## 5. Growing counts in the local Brownian experiment
+## 5. Signed prices and exact counts
 
-In the linear example neighbouring population heights differ by $2a/k$,
-while the height noise at fixed cuts is of order $\sqrt{k/n}$. At
-$k\asymp n^{1/3}$ fixed-cut estimation, approximation and the putative
-split correction can all matter. Independent single-cut limits ignore
-both shared observations and the coupling in $Q$.
-
-Use the [local model](fixed-relative-width.md) on $[0,T]$ for integer
-$T$, minimum width one, and $dY=\theta x\,dx+dW$ for fixed real slope
-$\theta$. The fitted height on $I$ is $Y(I)/|I|$ in increment notation.
-Write
+**Lean.** The local Brownian experiment uses $[0,T]$, minimum width
+one, $dY=\theta y\,dy+dW$ and the increment of $Y$ divided by width
+as fitted height. Use ordinary counts and the total costs
 $$
  B=\theta^2\sum_I |I|^3/12,\quad N=\sum_I W(I)^2/|I|,\quad
- X=\theta\sum_I\int_I(x-\operatorname{mid}I)\,dW(x).
+ X=\theta\sum_I\int_I(y-\operatorname{mid} I)\,dW(y),
+ \qquad S=B-N+2X,\quad D=B+N .
 $$
-Use integration by parts on each interval. Define training cost relative
-to truth $S=B-N+2X$ and test loss $D=B+N$. For each feasible ordinary
-count $m$ minimise $S$ over partitions of that count. Denote the resulting
-values by $S_{T,m},D_{T,m}$ using measurable ties. Put
+Here $W(I)$ is the increment and integration by parts defines the
+integral for data-dependent cuts. For **every real** price $p$ and
+$|q|\le1/2$, [mean_limit_signed](../lean/Penalised/Mean.lean) gives
+the limit along integer horizons
 $$
- H(p,q)=\lim_{T\to\infty} T^{-1} E\min_\pi\{S+p|\pi|+qD\},\qquad
- C(p)=\partial_q H(p,0).
+ H_\theta(p,q)=\lim_{T\to\infty}\frac1T E\min_\pi
+       \{S+p|\pi|+qD\}.
 $$
-Here $|\pi|$ counts bins. The dependence on $\theta$ is suppressed.
-To translate the unit-slope, width-$\delta$ formulation to these units,
-set $x=\delta u$ and divide the cumulative observation by $\sqrt\delta$.
-Then $\theta=\delta^{3/2}$, $T$ is the old length divided by $\delta$,
-and the total loss is unchanged. A count density per original length
-becomes $\delta$ times that density.
-For $p\ge0$ the [mean limit](../lean/Penalised/Mean.lean) and
-[derivative at zero](../lean/Penalised/BrownianPeak.lean) are available.
-Price is per ordinary bin in this homogeneous experiment.
+Write $C_\theta(p)=\partial_q H_\theta(p,0)$ and
+$$
+ J_\theta(p,q)=(1-q)H_{\theta/(1-q)}(p/(1-q),0).
+$$
+[brownian_deriv_signed](../lean/Penalised/BrownianPeak.lean) proves
+that both derivatives in $q$ at zero exist and equal $C_\theta(p)$.
+Changing the slope and price in this way adds $q^2B/(1-q)$ to the
+tilted objective. It permits use of the ordinary least-squares
+maximisation argument at every small tilt.
 
-**Lean.** [free_optimism](../lean/HistogramAIC.lean) gives limiting mean
-optimism per length $C(0)-H(0,0)$ for any almost surely optimal unpriced
-fit with free count. This is a baseline for the cost of the whole search.
+The sign matters. Forcing many bins may require a subsidy.
+The [common cut proof](../lean/Penalised/CommonCut.lean) uses a
+Brownian event that forces a cut at the same point in four overlapping
+optimisations. Its main local comparison survives either sign.
+[clipped_trial](../lean/Penalised/ThreeKnots.lean) inserts at most two
+cuts without deleting any, then replaces at most ten interior bins by
+four. The count changes by at most six either way. A sufficiently
+large tent absorbs $6|p|$ in the comparison, uniformly for nearby
+tilts after [rescaling](../lean/Penalised/Localize.lean). In the
+integrability and rare-event bounds, a signed price costs at most
+$|p|$ per unit length because every bin has length at least one.
+
+**Lean.** For every $0<z<1$, [support_interior](../lean/HistogramAIC/Support.lean)
+gives a finite $p$ such that
+$$
+ H_\theta(s,0)\le H_\theta(p,0)+(s-p)z\qquad(s\in\mathbb R).
+$$
+Indeed $H_\theta(p,0)-pz$ is continuous. Unit bins drive this objective
+to $-\infty$ at the negative end, and repeating bins of integer length
+$m>1/z$ does so at the positive end. For $\theta\ne0$ the earlier
+[support_interval](../lean/HistogramAIC/Support.lean) also gives
+strictly positive prices for a range of small count densities.
 
 **Lean, conditional.** [count_optimism and risk_of_mean_recovery](../lean/HistogramAIC.lean)
-apply to tilings with integrable training and test costs. For $m_T/T\to z$,
-if $p\ge0$ and $E S_{T,m_T}/T\to H(p,0)-pz$, then
+apply at any fixed signed price to tilings with integrable costs.
+For $k_T/T\to z$, assume their mean unpriced training cost satisfies
+$E S_{T,k_T}/T\to H_\theta(p,0)-pz$. Then
 $$
- E D_{T,m_T}/T\to C(p),\qquad
- E(D_{T,m_T}-S_{T,m_T})/T\to C(p)-H(p,0)+pz.
+ E D_{T,k_T}/T\to C_\theta(p),\qquad
+ E(D_{T,k_T}-S_{T,k_T})/T\to C_\theta(p)-H_\theta(p,0)+pz.
 $$
-Indeed adding back the price makes the mean gap $o(T)$. Test the selected
-partition at both signs of $q$ in the **unconstrained** minimum.
-The existing derivative squeezes the expected loss. This avoids a
-differentiability hypothesis on any constrained value.
+Adding back the price gives a mean shortfall $o(T)$ in the free
+optimisation. Two tilt secants squeeze the expected loss. At price zero
+[free_optimism](../lean/HistogramAIC.lean) gives the corresponding
+unconditional calibration for an optimal fit with free count.
 
 ### Recovering the training cost with an exact count
 
-**Lean.** The deterministic part of the upper bound is
-[repair_bracket](../lean/HistogramAIC/ReserveBracket.lean).
-Use $n$ consecutive blocks of integer length $M$, let $B(s)$ sum the
-block minima at price $s$, and put $r=T-nM>0$. Suppose $p\ge0$,
-$\epsilon,u>0$, $2M+r/u\le r$, and
+**Lean.** [repair_bracket](../lean/HistogramAIC/ReserveBracket.lean)
+is a pathwise sufficient condition. Use $n$ consecutive blocks of
+integer length $M$, let $B(s)$ sum their minima at price $s$, and
+put $r=T-nM>0$. Suppose $p\in\mathbb R$, $\epsilon,u>0$,
+$2M+r/u\le r$, and
 $$
  B(p)-B(p-\epsilon)\ge\epsilon(k-r),\qquad
  B(p+\epsilon)-B(p)\le\epsilon(k-r/u).
 $$
 Then some exact $k$-bin tiling has priced cost at most
 $$
- B(p)+\epsilon nM+(\theta^2u^2/6+p)r
+ B(p)+\epsilon nM+(\theta^2u^2/6+|p|)r
  +600[\operatorname{account}(W,T)-\operatorname{account}(W,nM)].
 $$
-Here the account sums squared local oscillations with boundary terms.
+The account sums squared local oscillations with boundary terms.
 Switching individual blocks between the two prices changes the count
 by at most $M$ per block. The slack permits the
 [equal-bin completion](../lean/HistogramAIC/Reserve.lean).
 Only three sums of optimal **values** need probability bounds.
+In section 6 the sample version spreads the reserve across the interval
+so that the remaining blocks see the full density profile.
 
-**Lean.** [support_interval](../lean/HistogramAIC/Support.lean)
-shows that for $\theta\ne0$ some $0<u<1$ works for **every**
-$0<z\le u$, each with its own strictly positive price. The proof
-bounds the price curve from below by a tangent to the cubic bias at
-length $d$ with $p=\theta^2d^3/24$, and from above by repeating
-equal bins. The count cap gives a Lipschitz constant of one. Hence
-$H(p,0)-pz$ attains a maximum at a finite price and the tangent
-bound excludes zero for sufficiently small $z$.
+## 6. Perfect CIC over all feasible counts
 
-**Paper.** Fix $0<z<1$ for which some $p>0$ supports $z$, meaning
+### The result
+
+**Paper.** Let $f$ be a strictly positive, nonconstant $C^1$ probability
+density on $[0,1]$. The derivative can vanish or change sign. Let
+$w=w_n$ satisfy $n^{1/3}w\to c\in(0,\infty)$ and $T=1/w$.
+Use least squares and empirical heights. At **each** count
+$1\le k\le\lfloor T\rfloor$ take a measurable fit within a common
+deterministic $o(1/(nw))$ of the infimum of the per-observation training
+contrast. Allow all real cuts with widths at least $w$. Set
 $$
- H(s,0)\le H(p,0)+(s-p)z\qquad(s\ge0).
+ \hat k\in\arg\min_k\{R_n(\hat g_k)+E[R(\hat g_k)-R_n(\hat g_k)]\},
+ \qquad k^\circ\in\arg\min_k L_k .
 $$
-For any deterministic feasible $m_T/T\to z$ the training hypothesis
-above holds. Both normalised costs also converge almost surely to their
-respective constants on one Brownian path. We allow a deterministic
-$o(T)$ shortfall in the fixed-count training cost. The proof below uses
-positive prices on both sides of $p$.
+For any measurable ties there is a finite $d_*>0$ such that
+$$
+ nw\,L_{\hat k}\longrightarrow d_*,\qquad
+ nw\,L_{k^\circ}\longrightarrow d_* \quad\text{in }L^1,\qquad
+ nw\min_k E L_k\longrightarrow d_*.
+$$
+In particular the expected regret is $o(n^{-2/3})$ and the ratio of
+the two expected losses tends to one. Neither selector receives an
+interior restriction. Equality of the selected counts is not asserted.
+The result includes $f(x)=1/2+x$. The correction is the **exact mean**
+for each sample size and each candidate. Extrapolating the fixed-count
+CIC formula is a separate problem.
 
-1. **Lower bound and integrability.** On integer horizons the priced
-   minimum divided by $T$ converges almost surely to $H(p,q)$ by Kingman's
-   theorem for stationary subadditive costs. The integer shift on Brownian
-   increments is ergodic. Concatenation is feasible, and subtracting an
-   affine trend from the cumulative signal on a shifted block leaves the
-   relative costs invariant when the deterministic slope is recentered.
-   For $|q|\le1/2$ the [coercive bound](../lean/Penalised/Coercive.lean)
-   bounds cost below by $D/4$ minus a constant times the sum of squared
-   unit-window Brownian oscillations. The upper bound uses twice the bias,
-   the price and the same oscillation sum. These give integrable bounds
-   by equal-bin comparison. In particular $S_{T,m_T}/T$ has lower limit
-   at least $H(p,0)-pz$. For $m/T$ in a compact subset of $(0,1)$,
-   equal bins have bounded length, so the supremum of $|S_{T,m}|/T$
-   and $D_{T,m}/T$ there has bounded second moment, uniformly in $T$.
-2. **Bracket the count.** Choose $0<\epsilon<p$, $0<\eta<1/2$,
-   $u=2/z$ and $n=\lfloor(1-\eta)T/M\rfloor$. For each fixed $M$
-   the strong law on independent blocks gives
-   $B(s)/(nM)\to h_M(s)$ simultaneously for $s=p,p\pm\epsilon$,
-   with $h_M$ the mean priced minimum per unit length. As $M\to\infty$
-   these three means tend to $H(s,0)$. By support the left and right
-   secants at $p$ in this last limit are respectively at least $z$
-   and at most $z$.
-3. **Reserve room to finish.** For $k=m_T$, the required count
-   bounds in the bracket, divided by $nM$, tend to
-   $$
-      (z-\eta)/(1-\eta)< z < (z-\eta/u)/(1-\eta).
-   $$
-   Thus for $M$ large enough both inequalities hold eventually almost
-   surely. Also $r\sim\eta T$, so the width slack holds. Take $M$ large
-   enough that $h_M(p)\le H(p,0)+\epsilon$. The account increment
-   divided by $T$ is $O(\eta)$ almost surely in the limit, by subtracting
-   prefix sums of squared oscillations. The bracket therefore bounds the
-   limiting upper priced cost per length by
-   $H(p,0)+2\epsilon+O_{z,\theta,p}(\eta)$. No measurable choice of
-   the auxiliary block optimisers is required.
-4. **Pass to loss.** Let $\epsilon,\eta$ decrease along countable
-   sequences. The upper bound matches step 1. Apply the same lower
-   comparison at rational tilts tending to zero from both sides to squeeze
-   $D_{T,m_T}/T$ to $C(p)$. Uniform integrability from step 1 gives the
-   expected limits. In particular if two positive prices support the
-   same $z$, they give the same loss there.
+The same proof applies to section 5 with $\theta\ne0$,
+$T\to\infty$, cost tolerance $o(T)$, training cost $S$, loss $D$,
+correction $E(D-S)$ and normalisation $1/T$ in place of $nw$. The proof
+below treats both experiments together. It uses the signed derivative
+in Lean. The uniform stochastic bounds and their assembly for these
+experiments are paper arguments.
 
-### What this gives for selection
+### The count curve
 
-**Paper.** On a compact interval $K\subset(0,1)$ all of whose points
-have a positive supporting price, define $s(z)=H(p,0)-pz$ and
-$d(z)=C(p)$ using any such price. Both curves are continuous on $K$
-and the two realised curves converge uniformly almost surely and in
-mean there for exact fits or uniformly $o(T)$ training shortfalls.
-To see this, at each $z$ and fixed tolerance, first choose
-two small fixed tilts giving accurate secants. Choose the allowed training
-error small compared to the tilt magnitudes. The lower bounds and the
-block construction above work simultaneously for **every** count with
-$m/T$ in a sufficiently small neighbourhood of $z$. Indeed only the
-reserve calculation and $pm/T$ change, and both have slack. The secants
-then place all their losses near $d(z)$. Passing to deterministic sequences
-at neighbouring points gives continuity. A finite subcover for each of
-countably many tolerances proves uniformity, with step 1 giving convergence
-in mean.
+Set $v(x)=f(x)$ and $a(x)=c^{3/2} f'(x)$ in the sample experiment.
+Use $v=1,a=\theta$ in the homogeneous experiment. Put
+$\theta_x=a(x)/\sqrt{v(x)}$ and
+$$
+ j(p,q)=\int_0^1 v(x) J_{\theta_x}(p/v(x),q)\,dx,\qquad h(p)=j(p,0).
+$$
+The position dependence $p/v(x)$ is needed for an **ordinary** price.
+For $0<z<1$, choose any maximiser $p_z$ of $h(p)-pz$ on $\mathbb R$,
+and set
+$$
+ s(z)=h(p_z)-p_z z,\qquad
+ d(z)=\partial_q j(p_z,0)=\int_0^1 v(x) C_{\theta_x}(p_z/v(x))\,dx.
+$$
+Set
+$$
+ s(1)=\int_0^1(a^2/12-v),\qquad d(1)=\int_0^1(a^2/12+v),\qquad
+ d_*=\min_{0<z\le1} d(z).
+$$
+Below we show that these definitions are unambiguous, that $s,d$
+are continuous on $(0,1]$ and that $d(z)$ diverges at zero.
+In the sample case write $S_k=n[R_n(\hat g_k)-R_n(f)]$,
+$D_k=n L_k$. In the Brownian case use the totals in section 5.
+For every fixed $0<\delta<1$ the key assertion is
+$$
+ E\sup_{\delta\le k/T\le1}
+ \left(\left|S_k/T-s(k/T)\right|+\left|D_k/T-d(k/T)\right|\right)\to0.
+ \tag{1}
+$$
+The supremum only includes feasible integers. The common random
+reference $R_n(f)$ is crucial when estimating fluctuations and cancels
+from the choice of count. Its expectation is $R(f)$.
 
-**Lean.** [exact_regret](../lean/HistogramAIC/Regret.lean)
-gives a finite-sample bound. Write $G_i=D_i-S_i$ for the gap at
-candidate $i$, in any common units. Suppose the gaps and the two
-selected losses are integrable. If simultaneously
-$|G_i-c_i|\le U$ almost surely for deterministic $c_i$ and integrable
-$U$, the regret of minimising $S_i+E G_i$ relative to minimising $D_i$
-is between zero and $4 E U$ in expectation. Indeed the corrected score
-differs from loss by at most $U+E U$. Common random offsets may be
-removed before bounding the fluctuations.
+### A uniform path bound
 
-**Paper.** Consequently, on a nondegenerate interval $K$ as above, all
-four procedures have limiting expected loss per unit length $\min_K d$.
+Rescale the sample by $y=x/w$. On $[0,T]$ use the signal and cumulative
+noise
+$$
+ g(y)=\sqrt{nw}\, f(wy),\qquad
+ U(y)=\frac{\#\{i:X_i<wy\}-nF(wy)}{\sqrt{nw}},
+$$
+where $F$ is the population CDF. Endpoints have no observations almost
+surely. In the Brownian model $g(y)=\theta y$ and $U=W$. In either
+case define, for an arbitrary partition,
+$$
+ B=\sum_I\int_I(g-\bar g_I)^2,\quad
+ N=\sum_I U(I)^2/|I|,\quad
+ X=\sum_I\int_I(g-\bar g_I)\,dU .
+$$
+Here $\bar g_I$ is the spatial average. Integration by parts uses
+the left count at both ends. Expanding the fitted contrast and loss
+gives **exactly** $S=B-N+2X,\ D=B+N$. Adding a constant to $g$ has
+no effect. For $|q|\le1/4$ write
+$$
+ P_{p,q}=(1-q)S(g/(1-q),U)+pk
+       =S+pk+qD+\frac{q^2}{1-q}B .                           \tag{2}
+$$
+For the rescaled signal the derivative is uniformly bounded and
+$g'(Tx)\to a(x)$ uniformly.
 
-| Procedure | Criterion at count $m$ with $m/T\in K$ |
-|---|---|
-| Best deterministic count | $E D_{T,m}/T$ |
-| Hindsight | $D_{T,m}/T$ |
-| Perfect CIC | $(S_{T,m}+E[D_{T,m}-S_{T,m}])/T$ |
-| Limiting correction | $S_{T,m}/T+d(m/T)-s(m/T)$ |
+Let $R_i$ be the oscillation of $U$ on the $i$th closed unit cell
+truncated at $T$, and $Z=1+T^{-1}\sum_i R_i^2$. All fixed moments of
+$Z$ are uniformly bounded. Indeed the
+[empirical bridge coupling](../lean/HaarRisk/PaperKmt.lean) couples $U$
+to
+$$
+ U^0(y)=\int_0^y \sqrt{f(wt)}\,dW(t)
+$$
+up to a uniform count error with $L^r$ norm
+$O_r(\log n/\sqrt{nw})$ and a rank-one bridge term
+$-F(wy)U^0(T)$. This follows by writing a standard bridge at time
+$F(wy)$ as a Brownian motion minus its endpoint times $F(wy)$ and
+rescaling. The KMT exponential tail gives the stated moment bound,
+also for strict counts by left limits. The bridge increment over any
+fixed length $M$ is $O_{M,r}(\sqrt w)$ in $L^r$. Gaussian maximal
+bounds on each cell and Jensen give the claim. In the Brownian
+experiment use $U^0=U$.
 
-Indeed the grid fills $K$, so uniform convergence gives the first two
-claims. Apply the regret bound with $c_m=d(m/T)-s(m/T)$ and $U$ the
-sum of the two uniform errors. The last rule has regret at most $2U$
-pathwise. This conclusion requires concentration across the candidates.
-Pointwise calibration alone gave positive regret in section 2. We have
-not located the unrestricted minimiser or justified the fixed-count
-$4C_k/3$ correction in this growing-count regime.
+The following estimates hold **simultaneously** for all partitions,
+with constants independent of $T$. The same local estimates hold for
+a subcollection of bins using only the cells they meet.
+$$
+ N\lesssim TZ,\qquad |X|\lesssim TZ+\sqrt{B\,TZ},\qquad
+ P_{p,q}\ge B/2-C_p T Z.                                    \tag{3}
+$$
+For $N$ telescope the increment through its cells and use
+Cauchy–Schwarz. Each interval of length $\ell\ge1$ meets at most
+$\ell+2$ cells and each cell meets a bounded number of bins.
+To bound $X$, refine each bin to widths in $[1,2]$. On those pieces,
+integration by parts bounds the contribution by a constant times
+the sum of local oscillations. On going back to the original means,
+the extra sum pairs differences of means with increments. The sum
+of squared differences weighted by piece lengths is the decrease of
+$B$, at most $B$. The other squared norm is the refined $N$.
+This argument permits flat regions. Young's inequality gives the
+last bound in (3), locally with a charge $C_p\sum(1+R_i^2)$ over
+the touched cells. For bounded widths the same charge bounds the
+absolute cost, with a constant depending also on the width bound.
 
-## 6. Remaining problems for samples
+Equal bins of width $T/k$ have $B\lesssim T(T/k)^2$. Testing the fit
+against them at $q=p=0$ gives
+$$
+ D_k/T+|S_k|/T\lesssim (T/k)^2+Z,\qquad
+ |D_k-S_k|/T\lesssim Z+(T/k)\sqrt Z.                         \tag{4}
+$$
+Conversely $D_k/T\ge B/T\ge b_0(T/k)^2$ for some $b_0>0$
+for all large $T$. On a fixed positive fraction of the interval
+$g'$ has one sign and absolute value bounded below. Restrict each
+bin to this patch, optimise its constant again and use the pairwise
+variance identity to lower bound the error by a constant times the
+cubed intersection length. Jensen over at most $k$ pieces proves
+the claim. All bounds allow the stipulated fitting tolerance.
 
-* **Conjecture.** For $n^{1/3}w\to c>0$, seek joint limits of
-  $n^{2/3}L_k$ and $n^{2/3}[R_n(\hat g_k)-R_n(f)]$ at $k/n^{1/3}\to z$
-  with $0<cz<1$. Subtracting the common random reference matters.
-  Use [the existing rate and local reduction](fixed-relative-width.md)
-  and [the fixed-price law](h1-fixed-width.md). Allocate an ordinary
-  count across regions. In least squares an ordinary price becomes
-  position dependent after local normalisation. The [fixed-price MISE
-  theorem](../lean/Penalised/EdgeLimit.lean) does not itself give this
-  count curve. Address zero or negative supporting prices and endpoints
-  before minimising over all counts.
+### A free minimum at signed price
+
+Let $V_T(p,q)=\inf_\pi P_{p,q}(\pi)$. For each fixed $p,q$,
+$$
+ V_T(p,q)/T\longrightarrow j(p,q)\quad\text{in }L^1.         \tag{5}
+$$
+Here and below one can use measurable infima. For sample fits, on
+each block and at each count there are finitely many assignments of
+ordered observations to bins. The widths and assignments give linear
+constraints on cuts, with some faces strict. Replace strict inequalities
+by slack $1/j$ for positive integers $j$ and take the union. On
+each nonempty compact feasible polytope the objective for the fixed
+assignment is continuous in cuts, by the expansion of least squares.
+Its infimum and a near fit are measurable, for example by enumerating
+vertices from linear systems and rational convex combinations of
+them. This also handles a singleton feasible grid. For Brownian
+paths the objective is continuous on compact cut simplices.
+
+1. **Freeze on fixed blocks.** Partition into blocks of integer length
+   $M\ge8$, leaving one last block of length in $[M,2M)$.
+   Recenter signal and path at the left endpoint $t$. On the ordinary
+   blocks uniformly in $t$, the signal differs from $a(t/T)y$ on
+   $0\le y\le M$ by $o(1)$ in $C^1$. The noise differs from
+   $\sqrt{v(t/T)}(W(t+y)-W(t))$ by $o(1)$ in every fixed $L^r$
+   norm of the supremum, by the coupling above and the maximal
+   inequality for the integral of the difference of amplitudes.
+   The latter Brownian blocks are independent. For bounded block
+   length the error in $P_{p,q}$ is $o_{L^1}(1)$ uniformly over
+   tilings. Indeed there are at most $M$ bins with denominators at
+   least one, the differences of squares use bounded second moments
+   of the path suprema and the cross terms use integration by parts.
+
+   Let $j_M(x;p,q)$ denote the expected frozen minimum divided by
+   $M$. It is continuous in $x$ by the same estimates. Second
+   moments of the frozen minima are bounded for fixed $M$. Therefore
+   the sum of ordinary block minima divided by $T$ converges in
+   $L^1$ to $\int j_M(x;p,q)\,dx$, by the variance bound for the
+   independent sum and Riemann sums. Keeping any fixed periodic
+   subset of blocks multiplies this limit by its retained fraction.
+   No independence is claimed for the original sample blocks.
+   The last block is negligible for fixed $M$. Now let $M$ grow.
+   Scaling by the local noise amplitude gives the pointwise limit
+   $v(x)J_{\theta_x}(p/v(x),q)$. Bound (3) and the unit-grid trial
+   dominate the normalised means independently of $M$.
+
+2. **Force the block boundaries.** Concatenation gives one inequality.
+   Conversely, at each intended boundary $t$ use two auxiliary cuts,
+   each within one of $t-2$ and $t+2$, respectively. Keep an existing
+   cut if near enough, otherwise insert the target. All widths stay
+   at least one. Refinement can only decrease the unpriced part of
+   (2), since splitting increases the sum of squared increments
+   divided by widths for the rescaled cumulative observation.
+   Insertion thus costs at most $2|p|$. Replace the intervening
+   tiling by two bins meeting at $t$. Both the old and new costs
+   there are bounded by the local charge in (3), since the whole
+   stretch has length at most six. These neighbourhoods are disjoint.
+   The expected total cost of the repairs divided by $T$ is at most $C_p/M$.
+   This proves (5) by taking $T$ first and $M$ second.
+
+The signed price bound makes $h$ 1-Lipschitz. The integer-grid trials
+in section 5, integrated over $x$, show that $p_z$ exists for every
+$0<z<1$. Differentiating $j$ at zero is justified by dominated
+convergence. On each frozen block the optimisers at zero and at
+$q$ have expected $B+D$ bounded by a constant times $M$ uniformly
+in $x$ and $|q|\le1/4$, by (3) and the unit-grid trial. Testing each
+at the other tilt in (2) bounds the mean difference quotients uniformly.
+The bound passes to the limit and section 5 identifies the derivative.
+
+### Recovering every interior count
+
+Fix $z\in(0,1)$ and $p=p_z$. The inequality $S_k+pk\ge V_T(p,0)$
+gives the lower bound. For the upper bound we show that for each
+$\xi>0$ there is a neighbourhood of $z$ on which
+$$
+ \sup_{k/T\ \text{in the neighbourhood}}
+     |(S_k+pk)/T-h(p)|\le \xi                                \tag{6}
+$$
+with probability tending to one. The neighbourhood may depend on
+$\xi$, and only finitely many block statistics enter each test.
+
+* Fix $0<\epsilon<1$ and reserve every $L$th ordinary block plus
+  the last block. Put $\eta=1/L$. On the retained blocks let $B(s)$
+  sum the minima at prices $s=p,p\pm\epsilon$ and tilt zero. By
+  step 1 of (5), in the successive limits $T\to\infty$ and
+  $M\to\infty$, $B(s)/T$ approaches $(1-\eta)h(s)$. Since $p$
+  supports $z$, the limits of the left and right secants of these
+  sums per $T$ are respectively at least and at most $(1-\eta)z$.
+  Using the last fraction of the interval as a single reserve could
+  change this calculation when $f$ varies.
+* In each retained block choose a fit within $\gamma$ of the
+  minimum at each of $p-\epsilon,p+\epsilon$. If there are $J$
+  retained blocks, the summed counts $K_-,K_+$ satisfy
+  $$
+   K_-\ge [B(p)-B(p-\epsilon)-J\gamma]/\epsilon,\qquad
+   K_+\le [B(p+\epsilon)-B(p)+J\gamma]/\epsilon .
+  $$
+  This follows by testing the same fits at $p$. Every mixture
+  obtained by switching blocks one at a time costs at most
+  $B(p)+\epsilon T+J\gamma$ at $p$, since each block count is at
+  most $M$. We may take $\gamma=T^{-1}$.
+* If the reserve has total length $r$, then $r/T\to\eta$. It can
+  fill every integer between the sum of $\lceil\ell/u\rceil$ and
+  the sum of $\lfloor\ell\rfloor$ over its block lengths $\ell$,
+  where $u=2/z$. These integer intervals are nonempty for large
+  $M$. Use equal bins inside each block. The normalised endpoints
+  are within $\eta/M+o(1)$ of $\eta/u$ and $\eta$, respectively.
+  For $k/T=z$ the target retained-count interval divided by $T$
+  therefore contains $(1-\eta)z$ with margins approaching
+  $\eta(1-z)$ and $\eta(z-1/u)$. Both are positive.
+  Take $M$ large, then a small fixed neighbourhood of $z$.
+  With probability tending to one $K_-$ is above the lower
+  endpoint and $K_+$ below the upper endpoint simultaneously
+  for all these $k$. A single switch changes the count by at
+  most $M$, less than the interval length. Thus a mixture enters
+  each target interval, even if the successive counts are not
+  monotone.
+* Filling the reserve costs at most $C_{p,u}$ times its unit-cell
+  charge. This is $O(\eta T)$ with probability tending to one
+  for fixed $M,L$, by the same independent frozen block argument
+  applied to the sum of $1+R_i^2$ (its expected cost per cell is
+  uniformly bounded). The last block contributes $o_P(T)$.
+  Choose $\epsilon$ and $\eta$ small compared with $\xi$, then
+  $M$ large compared with the required secant accuracy. The upper
+  bound and (5) give (6), including the chosen fits' tolerance.
+
+To recover loss, test the selected tiling at both signs of $q$.
+By (2),
+$$
+ V_T(p,q)/T\le(S_k+pk)/T+qD_k/T+\frac{q^2 B_k}{(1-q)T}.
+$$
+For $k/T$ near $z$, (4) bounds the last coefficient $B_k/T$ in
+probability simultaneously. In fact $Z$ is bounded by a fixed
+constant with probability tending to one, using the frozen unit
+cells as above. Choose small fixed positive and negative tilts
+first, then take the error in (6) small compared with their
+magnitudes. The secants of $j$ at zero place every $D_k/T$ in the
+neighbourhood within the prescribed tolerance of $d(z)$ with
+probability tending to one. This also shows that all supporting
+prices give the same $d(z)$ by taking any deterministic $k/T\to z$.
+
+### The nearly packed endpoint
+
+At $k/T\to1$ the slack $T-k$ is small but may still diverge.
+It would be incorrect to replace all cut locations by the integer
+grid. Instead let $p=0$ and fix $q$. We prove a uniform lower
+bound on $P_{0,q}/T$ near this endpoint, with limiting value
+$$
+ e(q)=\int_0^1 \left[\frac{a(x)^2}{12(1-q)}-(1-q)v(x)\right]\,dx .
+$$
+For every $\xi>0$ there is $\delta'>0$ such that with probability
+tending to one **every** tiling with $k/T\ge1-\delta'$ has
+$P_{0,q}/T\ge e(q)-\xi$. For equal-bin tilings the corresponding
+upper bound holds too.
+
+1. **Unit grids with arbitrary phase.** On a frozen length-$M$
+   block take $M-2$ unit intervals starting at
+   $\alpha,\alpha+1,\ldots,\alpha+M-3$, $0\le\alpha\le1$.
+   Their cost per $M$ approaches the integrand in $e(q)$ uniformly
+   in phase in expected absolute supremum, uniformly for bounded
+   $a,v$. For fixed phase, successive unit costs are iid with that
+   mean and bounded variance. For phases at distance at most $\rho$,
+   each summand varies by at most its modulus of continuity on a
+   length-two Brownian path segment. Indeed the linear trend can be
+   recentered for each unit bin. The modulus tends to zero in mean
+   as $\rho\downarrow0$ by path continuity and the integrable bound
+   $C(1+\sup_{0\le t\le2}|W(t)|^2)$, also taking the supremum over
+   the compact parameter range. Average these moduli and use a finite
+   phase net. For fixed $M$, moving the endpoints by at most
+   $2\gamma$ within the block, with lengths still at least one,
+   likewise costs $o_{\gamma\downarrow0}(1)$ per block in expected
+   supremum by compactness and continuity.
+2. **Extract grids.** Call a block good if the sum of $\ell-1$
+   over all bins of length $\ell$ meeting its interior in positive
+   length is at most $\gamma$, where $0<\gamma<1/2$. A good block
+   contains $M-2$ complete consecutive bins starting at the first
+   cut at or after its left edge. The first offset is at most
+   $1+\gamma$ and the subsequent cumulative excess is at most
+   $\gamma$. Clip the offset to one. This puts every endpoint
+   within $2\gamma$ of a grid from step 1. The number of bad blocks
+   is at most $C(T-k)/\gamma$. To see this, bins longer than two
+   touch at most $2+\ell/M\le 4(\ell-1)$ blocks each. Each remaining
+   bin touches at most two ordinary blocks, so sum their excesses
+   and divide by $\gamma$.
+3. **Discard the rest.** The total length omitted by these complete
+   bins is at most $2T/M+CM(T-k)/\gamma+2M$. All omitted bins have
+   length at least one, so the fraction of cells they touch is at
+   most a constant times this bound divided by $T$. By (3) their
+   cost from below is controlled by the charge on those cells.
+   Cauchy–Schwarz bounds that charge divided by $T$ by the square
+   root of this fraction times
+   $[T^{-1}\sum_i(1+R_i^2)^2]^{1/2}$, bounded by a fixed constant
+   with probability tending to one by freezing. For equal bins
+   near saturation the widths are at most two, so the same argument
+   bounds the absolute omitted cost. Omitting the deterministic
+   target on the bad blocks costs at most a constant times their
+   length.
+
+Choose $M$ large, then $\gamma$ small, then $\delta'$ small.
+The independent frozen-block averaging of (5) applies to the
+suprema in step 1 before choosing any good blocks or phases, since
+the nonnegative errors can be summed over **all** blocks. This proves
+the bounds. At zero tilt equal bins bound the training optimum from
+above. Applying (2) with the two lower tests at nonzero tilts gives
+the loss as before, since $e(0)=s(1)$ and $e'(0)=d(1)$.
+No derivative at an infinite supporting price is needed.
+
+The neighbourhood conclusions for each $z\in(0,1]$ imply continuity
+by testing a deterministic sequence of counts approaching each nearby
+point and using uniqueness of limits in probability. A finite subcover
+of $[\delta,1]$ gives uniform convergence in probability. Bound (4)
+provides uniform integrability, proving (1). The lower bound in (4)
+and its proof give $d(z)\ge b_0/z^2$, so the minimum exists and
+is strictly positive.
+
+### From the count curve to selection
+
+**Lean.** [exact_regret](../lean/HistogramAIC/Regret.lean) gives a
+finite-sample check on a restricted family. If the gaps $G_i=D_i-S_i$
+and both selected losses are integrable and $|G_i-c_i|\le U$ almost
+surely simultaneously for deterministic $c_i$ and integrable $U$,
+the expected regret of minimising $S_i+E G_i$ against hindsight is
+between zero and $4 E U$. This follows by comparing both choices
+with the realised loss curve.
+
+**Lean.** [Controls.localize, full_regret and Row.oracle_limit](../lean/HistogramAIC/FullRange.lean)
+handle unrestricted families. Here $D_i$ denotes loss in any common
+units, $C_i=S_i+E(D_i-S_i)$ the corrected criterion. Suppose
+simultaneously for deterministic weights $b_i$ and a nonnegative
+random $A$ that
+$$
+ D_i\ge b_i^2,\qquad |C_i-D_i|\le A b_i,\qquad
+ D_j\le A^2\ \text{for some } j.
+$$
+The hindsight minimiser $o$ has $b_o\le A$. The CIC minimiser $a$
+satisfies $b_a^2\le D_a\le2A^2+A b_a$, hence $b_a\le2A$ and
+$D_a\le4A^2$. If $U_R\ge0$ bounds $|C_i-D_i|$ for $b_i\le R$,
+compare the choices on $2A\le R$ and bound the remaining loss by
+$8A^3/R$. Thus with integrable gaps, selected losses, $U_R$ and $A^3$,
+$$
+ 0\le E(D_a-D_o)\le 2 E U_R + 8 E A^3/R .
+$$
+For a sequence of experiments, a uniform third moment bound and
+$E U_R\to0$ at each fixed $R>0$ suffice. No restriction on the
+competing indices or their growth enters this conclusion.
+
+**Paper.** Apply this result to $S_k/T,D_k/T$ with
+$b_k=\sqrt{b_0}\,T/k$. Equation (4) bounds the absolute **centred**
+gap by $A b_k$ with $A=C(1+Z)$ after increasing $C$ to absorb the
+expectation. The maximum feasible count supplies the benchmark.
+For fixed $R$, $b_k\le R$ implies $k/T$ bounded below. By (1) the
+gap there differs from $d(k/T)-s(k/T)$ uniformly in $L^1$ by $o(1)$.
+The same holds after taking expectations, so the supremum of the
+absolute centred gap on that set (zero for an empty set) supplies
+$U_R$. This proves vanishing expected regret.
+
+Finally the oracle loss is at most the loss at a deterministic count
+approaching a minimiser of $d$. For the lower bound, all sufficiently
+small $k/T$ have deterministic lower bound $b_0(T/k)^2>d_*+1$,
+and (1) handles the rest. This gives $L^1$ convergence for hindsight,
+then also for CIC by nonnegative regret. The deterministic optimum
+lies between the expected oracle loss and the deterministic test
+above. This completes the proof.
+
+### The limiting correction also works
+
+**Paper.** The same conclusion holds over the full range if we minimise
+$$
+ R_n(\hat g_k)+\frac{d(kw)-s(kw)}{nw}.
+$$
+For Brownian data minimise $S_k/T+d(k/T)-s(k/T)$. Indeed (4) and
+the limit along deterministic counts approaching $z$ imply
+$|d(z)-s(z)|\le C(1+1/z)$ with a common constant for $0<z\le1$.
+So the same $A b_k$ bound holds for the discrepancy of this criterion
+from realised loss in the units of (1), and (1) again supplies $U_R$.
+The pathwise [Controls.regret](../lean/HistogramAIC/FullRange.lean)
+applies to either criterion. This correction depends on the unknown
+density. At the packed endpoint $d(1)-s(1)=2$ for the sample, so
+the limiting penalty there is $2/(nw)$. For the linear example
+$d(1)=1+c^3/12$.
+
+For both criteria and for hindsight the distance of $k/T$ from
+$\arg\min d$ tends to zero in probability. Indeed (4) and the lower
+bound on approximation error exclude a neighbourhood of zero with
+arbitrarily high probability. On the remaining compact set use (1)
+and the positive separation outside any neighbourhood of the minimisers.
+Thus a unique minimiser would give the same limiting count density.
+
+For the homogeneous Brownian experiment on a single path and integer
+horizons, the uniform errors in (1) also go to zero almost surely.
+For each fixed block size use the strong law on the independent blocks,
+including each periodic subsequence, in all the preceding averages.
+The last bounded-length interval is negligible almost surely by the
+second moment bound and Borel–Cantelli. The finite covers and estimates
+need only countably many choices, taking tolerances down to zero. The
+same pathwise lower bound excludes coarse counts eventually, since
+$Z$ stays bounded almost surely. Thus the selected losses per length
+also converge almost surely.
+
+### Larger minimum widths
+
+**Paper.** Still assume $f>0$ nonconstant and $C^1$. If $w\to0$
+and $n^{1/3}w\to\infty$, the same three losses divided by $w^2$
+converge to $\int_0^1 f'(x)^2\,dx/12$ (in $L^1$ for the random
+losses). Use the same accuracy requirement or, more generally,
+a common deterministic $o(w^2)$ shortfall. Indeed let
+$\lambda=\sqrt{nw^3}\to\infty$. Divide total costs by $T\lambda^2$
+and use signal $g/\lambda$ and noise $U/\lambda$. The Lipschitz
+bound is now uniform and (3)–(4) still give the approximation lower
+bound and an affordable benchmark. Both on the equal-bin trials
+and on the fitted partitions the absolute gap in these units is
+bounded by $C(1+Z)(T/k)/\lambda$ by the same refinement estimate.
+After centring it meets the hypotheses of the full-range bound.
+
+For the common loss constant, refine any partition to widths in
+$[w,2w]$ in the original coordinates. Its projection error can only
+decrease. On each refined interval of length $\ell$ the error is
+$f'(x_I)^2\ell^3/12+o(\ell^3)$ uniformly for $x_I\in I$.
+Since $\ell^3\ge w^2\ell$, this gives the claimed lower bound.
+Equal bins at the maximum count attain the bound asymptotically.
+Their noise and training gap vanish in the stated units, as does
+the fitted gap at that count. Training optimality transfers the
+upper bound to the fit. This proves the claim without locating
+the optimal counts.
+
+By subsequences the ratio of expected perfect CIC and hindsight
+losses tends to one whenever $w\to0$ and $\liminf n^{1/3}w>0$, with
+the original $o(1/(nw))$ tolerance. Every subsequence has a further
+one with a positive finite or infinite scaled width limit.
+
+### Open problems
+
 * **Conjecture.** For subsamples in this regime try
   $k_b\approx k(b/n)^{1/3}$ and $w_b\approx w(n/b)^{1/3}$, preserving
   the two scaled parameters. Scoring on fresh data is feasible. Prove
@@ -667,10 +1046,10 @@ $4C_k/3$ correction in this growing-count regime.
 
 For fixed count, extend the two-bin proof to several coupled split
 locations and formalise the tied comparison in section 2. For growing
-counts the next step is to put the three block sums of section 5 under
-a simultaneous law of large numbers and control the expected cost of
-a fallback on the exceptional event. The existing count theorem then
-supplies the derivative step.
+counts, formalise the block averages in (5), then the distributed
+reserve and the phase estimate at saturation. The remaining step is
+to instantiate the full-range bound with the empirical estimates (1)
+and (4).
 
 ## Earlier work
 

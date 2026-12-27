@@ -276,9 +276,11 @@ requires a recovery argument at fixed count. Even with equality,
 taking the tilt derivative to obtain true loss needs another check.
 Optimising the weighted price does not itself solve that oracle.
 The rate proof above covers the oracle without either assumption.
-For a proposed recovery argument in the homogeneous Brownian experiment
-at positive supporting prices, see [CIC, section 5](count-optimism.md).
-The sample count curve remains open.
+For unpenalised least squares and a strictly positive nonconstant
+$C^1$ density, see the [full count curve and perfect CIC](count-optimism.md#6-perfect-cic-over-all-feasible-counts).
+That paper argument uses both signs of the ordinary price, reserves
+blocks across the interval and treats the maximum count separately.
+The other fitting powers and price weights here are outside that result.
 
 ## 3. Numerical check in the unit-slope experiment
 
