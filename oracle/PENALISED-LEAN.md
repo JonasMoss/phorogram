@@ -6,6 +6,8 @@ and an independent DKW–Massart inequality for empirical bins. The
 [sharp global MISE theorem](PENALISED-EDGE-LEAN.md) identifies the exact limiting constant. For faster shrinking widths and density-power loss see
 [global first-order optimal prices](PENALISED-ATTAINED-LEAN.md) and
 [expected short-bin risk](PENALISED-MARKED-LEAN.md).
+For the proposed second-order price see [Gaussian grid rigidity and
+conditional phase prediction](PENALISED-RIGIDITY-LEAN.md).
 See [Brownian limits and critical prices](PENALISED-LOCAL-LEAN.md) for the local results.
 See [empirical transfer](PENALISED-TRANSFER-LEAN.md) for the conditional sharp constant.
 See [gluing and fixed-patch risk](PENALISED-GLUE-LEAN.md) for the original global estimator.

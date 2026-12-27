@@ -100,8 +100,12 @@ and quantitative estimates for count changes, prediction misses and
 the number of innovations retained. The [dyadic pruning proof](PENALISED-SURVIVAL-LEAN.md)
 now bounds the cell second moment, gives a fixed width margin on the
 full grid menu and verifies the singleton discard check for a supported
-column. Constructing the full plan, proving sharper local rigidity and
-verifying count changes and phase prediction remain open.
+column. The [local rigidity proof](PENALISED-RIGIDITY-LEAN.md)
+establishes the uniform run bound, narrow lengths and coherent phases.
+The conditional label comparison uses clipped Efron–Stein and gives
+a polynomial saving after summing over the segment and label choices.
+The remaining tasks include constructing the Gaussian frame and comb,
+verifying total count changes and fitting these estimates into one plan.
 
 ## Source search for Lean probability results
 

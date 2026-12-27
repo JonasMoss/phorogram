@@ -137,8 +137,9 @@ The last two terms together have magnitude at most $d'/10^5$.
 The competitor's length penalty is also at most $d'/10^5$.
 After telescoping, the [sum of squared deviations](lean/Penalised/FastSurvivalCompare.lean)
 of the winner is at most $3S/10^5<1/16$. This gives the fixed
-margin. The sharper vanishing error for runs of $k\asymp p^{1/3}$
-bins needed by phase prediction is still open.
+margin. The [run theorem](PENALISED-RIGIDITY-LEAN.md) gives the
+sharper vanishing error for runs of $k\asymp p^{1/3}$ bins using
+translated Gaussian sums.
 
 With this margin all test moves are [feasible](lean/Penalised/FastSurvivalFeasible.lean).
 A cut in the open parent therefore forces the deterministic inequalities,
@@ -166,9 +167,9 @@ at most $p^{-\alpha}$, this gives the weighted bound in
 The pilot case uses $\eta=p^{-1/400}$ for a fraction $p^{-1/200}$.
 
 The actual rotation and assignment still have to realize these supports
-and count covers together. The phase prediction, its miss probability,
-and the size of the count change on a miss still need proofs for that
-plan. The Brownian tuple comparisons and empirical pressure transfer
+and count covers together. The [conditional prediction bound](PENALISED-RIGIDITY-LEAN.md#a-conditional-prediction-theorem)
+needs a normalized comb and a Gaussian frame for the plan. The size of
+the count change on a miss, Brownian tuple comparisons and empirical pressure transfer
 also remain separate prerequisites for the proposed $11/3$ coefficient.
 
 ## Verification

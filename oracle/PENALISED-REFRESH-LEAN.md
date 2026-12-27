@@ -5,8 +5,11 @@ connects a local test for the [Gaussian grid experiment](notes/response-tubes.md
 to the [optimal price criterion](PENALISED-PRESSURE-LEAN.md).
 The implication is verified in Lean. The [pruning estimates](PENALISED-SURVIVAL-LEAN.md)
 now give the retained-count bound and discard safety on the full menu.
-The joint redraw plan, phase prediction, count-change bounds, Brownian
-endpoint comparisons and empirical pressure estimates remain open.
+The [local rigidity proof](PENALISED-RIGIDITY-LEAN.md) bounds count
+errors within a block and gives a conditional phase prediction estimate.
+The joint redraw plan, the Gaussian coordinates and shift for prediction,
+total count-change bounds, Brownian endpoint comparisons and empirical
+pressure estimates remain open.
 
 ## The finite bound
 

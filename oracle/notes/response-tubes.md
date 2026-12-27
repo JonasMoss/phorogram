@@ -27,8 +27,11 @@ from local hypotheses, including the weighted retention estimate.
 The [Lean pruning proof](../PENALISED-SURVIVAL-LEAN.md) verifies
 (3) for winning cuts on the full menu and proves (4) for the dyadic
 cells. It uses a fixed-window length margin that suffices for pruning.
-The sharper (2), the prediction and count-change estimates for a joint
-plan, and the Brownian comparisons for the tuples remain open.
+The [Lean rigidity proof](../PENALISED-RIGIDITY-LEAN.md) establishes (2)
+and the winning phase classes. Its conditional prediction estimate
+uses a clipped variance bound. The Gaussian frame and normalized comb,
+the total count-change estimate for the joint plan, and the Brownian
+comparisons for the tuples remain open.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration
@@ -104,6 +107,12 @@ $$
                    +\tau^2\log p].
 $$
 Absorption proves (2).
+
+[RigidityTheorem.run_bound](../lean/Penalised/FastRigidityTheorem.lean)
+proves (2) for all runs of up to $k$ bins at once, uniformly over the
+comparison interval, with failure at most $p^{-226}$. Its proof uses
+a discrete primitive and constant continuation past the horizon.
+The translated-chain estimate controls the comparator on the same event.
 
 In particular lengths are in $[0.95,1.05]$ eventually, and counts
 in every block differ from $k$ by $O(\log p)$ by Cauchy–Schwarz.
@@ -186,6 +195,19 @@ $$
  O(J b^{-2}\sqrt{JA\log p/b})=O(p^{-c}),
 $$
 as claimed.
+
+**Alternative verified reduction.** The [conditional Lean proof](../PENALISED-RIGIDITY-LEAN.md#a-conditional-prediction-theorem)
+only needs a second moment for the prediction miss. Clip the standard
+bridge inputs at $\pm\sqrt{700\log p}$ before computing the centers.
+The same comparison in the revealed coordinate holds for these centers.
+One-sided Efron–Stein bounds the clipped variance by
+$O(\tau^2 k A\log p)$. With $g$ the lower gain per unit of the
+revealed normal, take $D=gp^{-9/200}$. Chebyshev, the clipping error
+and the normal near-tie bound together cost $O(p^{-9/200})$ per pair,
+leaving an eventual $p^{-1/60}$ after the union bound. This requires
+the comb and bridge hypotheses of the conditional theorem. This
+polynomial failure is charged to the prediction miss, separately
+from high-confidence failures in the total count comparison.
 
 Select all coarse cells meeting phases within $12b$ of the pilot
 label on their segment, including cells across a segment edge
