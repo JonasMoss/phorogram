@@ -1,5 +1,7 @@
 # How much can choosing the number of bins repair?
 
+See [AIC after fitting the cuts](count-optimism.md) for the cube-root correction and open questions about expected risk.
+
 See [the joint theorem for squared error and KL](unified-fit-loss.md) for the four fit and evaluation combinations and the matched-loss identity.
 
 Draft for [issue 12](https://github.com/JonasMoss/phorogram/issues/12).

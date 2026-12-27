@@ -100,9 +100,10 @@ coupling. The proof allows ties.
 
 [EventTile.uniform](PENALISED-EVENT-LEAN.md) instantiates the two
 pooled inequalities for the actual fit. It accounts for the ramp
-increments and local optimality failures. Converting the tile bounds
-to the expected short loss, proving the long-bin risk response and
-localising the price remain separate steps.
+increments and local optimality failures. The [loss and
+localisation theorems](notes/critical-geometry.md#expected-short-bin-loss) transfer these results
+to expected short-bin divergence, including tails and flats, and
+prove a strict risk gap for bounded-above offsets near ratio one.
 
 Run `lake build Penalised` and
 `lake env lean oracle/lean/PenalisedOuterAudit.lean` from the project root.

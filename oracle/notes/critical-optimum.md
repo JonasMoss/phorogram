@@ -24,11 +24,47 @@ Here optimality means within $o(1/L)$ of the infimum of **scaled**
 expected loss over deterministic prices. The conjecture concerns
 price differences. It does not give the absolute risk to that precision.
 
-**Lean checkpoint.** [The endpoint theorems](../PENALISED-ENDPOINT-LEAN.md)
-verify the expected weighted short count on each closed slope under
-the empirical one-unit selection rule, including the $11/3$ window.
-The conversion of this count to expected short loss, the long-bin
-risk difference and coarse localisation are still required.
+**Lean checkpoint.** [The global first-order result](price-localisation.md#first-order-risk)
+proves 1 below, including the reference risk limit and exclusion of
+other price ratios. The [expected short loss](critical-geometry.md#expected-short-bin-loss)
+supplies the short formula in 2. [AttainedShort.balance](../lean/Penalised/FastAttainedShort.lean)
+proves $L S_n\to2b$ if and only if $\lambda-P\to s_*$ at ratio one.
+Whether optimality forces this balance remains open.
+[AttainedLower](../lean/Penalised/FastAttainedLower.lean) shows that a
+one-sided estimate suffices to prove optimality of the proposed price
+and necessity of its correction. It asks for
+$$
+ \liminf\frac{L[H_n(P+s)-H_n(P+s_*)]-b(s-s_*)}{D(s)}\ge0
+$$
+throughout the first-order optimal region. To prove sufficiency of
+$s\to s_*$ the matching upper estimate is needed only there, along
+sequences converging to $s_*$. The full profile below uses the stronger
+two-sided estimate.
+
+[WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
+is **Lean, conditional**. The [Brownian pressure step](response-tubes.md#from-the-derivative-to-the-pressure)
+is proved in Lean. The remaining hypotheses are [empirical pressure
+comparisons for the two signs](response-profile.md#empirical-comparison).
+These use the uncapped realised long loss, including flats and junctions.
+The [expected regular-tile pressure bound](response-profile.md#expected-pressure-on-regular-tiles)
+is **Lean** for both signs, including summation over all slopes.
+[SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
+is **Lean** for [both signs at the original fit](response-profile.md#local-comparison-with-all-bin-widths).
+[SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
+is **Lean** for [clipping and tiling on the slope union](response-profile.md#removing-slope-bins-from-the-missed-charge).
+[SlopeSumFlats.tail](../lean/Penalised/FastSlopeSumFlats.lean)
+is **Lean** for the [entire missed charge, including flats](response-profile.md#long-loss-meeting-flats).
+[SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
+is **Lean, conditional** on [the change in expected tile gain at both signs](response-profile.md#from-regular-tiles-to-the-proposed-price).
+The [fixed cap and terminal surcharge](response-profile.md#fixed-cap-and-removal-of-short-bins)
+and the [expected all-long comparison](response-profile.md#count-tests-and-the-all-long-comparison)
+are **Lean**. [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
+is **Lean, conditional** on [short-count tests in the logarithmic window](response-profile.md#count-tests-and-the-all-long-comparison).
+The [mixed-width geometry](response-profile.md#geometry-with-both-short-and-long-bins)
+and [coupled comparison](rare-exterior.md#tilted-fits-on-an-interior-window)
+are **Lean**. [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
+is **Lean, conditional** on [two interior count estimates](response-profile.md#two-tests-on-interior-short-counts).
+No human has read these proofs.
 
 ## How the constants arise
 
@@ -94,16 +130,14 @@ unbounded offsets.
 
 For 1 use [localisation by comparison of weights](price-localisation.md).
 This avoids using the global fixed-offset curve and the divergent
-bracket. The local Gaussian scan results are still required.
+bracket. The [local Gaussian scans](../PENALISED-SCAN-LEAN.md) enter the weight comparison.
 
-For 2 the [rare contribution](critical-geometry.md) gives the short
-formula for $s$ bounded above. For $s\to+\infty$ the upper mark
-bound of [the surcharge argument](response-pressure.md) at zero
-surcharge gives $o(1/L)$ after conversion to loss by the same
-good-bin expansion and exceptional loss estimate.
+For 2 the [expected short-loss theorem](../lean/Penalised/FastMarkedRisk.lean)
+works throughout the stated range. In particular the short expectation
+is $o(1/L)$ for $s\to+\infty$ with $s=o(L)$.
 
 For the long formula use [the pressure comparison](response-window.md#secants-in-the-tilt).
-The [fine-noise proof draft](response-tubes.md) gives
+The [unit-increment theorem](response-tubes.md#from-the-derivative-to-the-pressure) gives
 $\sqrt p[j(p+1)-j(p)]\to0$ for $j(p)=F'_-(p^{-1/2})$.
 For any two prices in $[L/2,2L]$, telescoping unit steps bounds
 $\sqrt L$ times the slope variation by $o(1)$ times one plus
@@ -141,13 +175,15 @@ decay at $2\log L$ and hence the predicted logarithmic coefficient.
 The [local rare-mark calculation](critical-rare.md) derives the predicted tail before selection. The
 [exterior comparison](rare-exterior.md) and
 [aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
-give the short estimate for offsets bounded above, including exceptional bins and expectation
-tails. The [Lean profile calculation](../lean/Penalised/FastRareRate.lean)
+lead to the [Lean short-loss formula](critical-geometry.md#expected-short-bin-loss)
+including the exceptional bins and expectation tails. The [Lean profile calculation](../lean/Penalised/FastRareRate.lean)
 proves strict minimality at $s_*$ for $G$. Its theorem
 `priceRisk_min` also gives the exact minimiser $P+s_*$ for
 $b(\lambda-L)/L+A\exp(-(\lambda-B_L)/2)$ for every $L,A,b>0$.
-The histogram conclusion
-still requires the stochastic inputs, in particular 1 and 2.
+The [conditional infimum theorem](../lean/Penalised/FastAttainedInfimum.lean)
+now compares with the actual infimum over prices, using the long-risk
+response relative to the fit at $P+s_*$. The response hypothesis still
+needs proof.
 
 For 2 the profile itself has the stated increments by the mean value
 theorem. Its error may be larger than $1/L$. For example, in the

@@ -120,6 +120,13 @@ theorems. It does not validate hypotheses supplied as arguments.
 The [selected event bounds](../PENALISED-EVENT-LEAN.md) and
 [expected count comparison](../PENALISED-RAW-LEAN.md) transfer the
 scan to the empirical selector on smooth slopes. The [endpoint limits](../PENALISED-ENDPOINT-LEAN.md)
-evaluate both counts on each slope. Open formal tasks include conversion
-to short-bin loss, coarse localisation, the Brownian scale derivative and
-resampling construction, and the empirical pressure approximation.
+evaluate both counts on each slope. The [expected short loss and
+localisation results](../notes/critical-geometry.md#expected-short-bin-loss) prove the short formula
+and the strict risk gap at bounded-above offsets near ratio one.
+The [first-order proof](../notes/price-localisation.md#first-order-risk) now excludes
+all other ratios and proves the reference upper bound. The open
+long-bin response can be weakened to a lower bound for necessity
+and an additional upper bound near the proposed minimiser for
+sufficiency. The pressure route
+to the response also needs the Brownian scale derivative, resampling
+construction and empirical pressure approximation.

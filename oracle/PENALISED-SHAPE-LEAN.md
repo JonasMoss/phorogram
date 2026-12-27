@@ -169,7 +169,7 @@ $\eta$ is the spacing tolerance and $a=|f'(y)|/\sqrt{f(y)}$.
 
 [OuterJoint.uniform](PENALISED-OUTER-LEAN.md) now compares the selected
 interface with every feasible exterior. The [tile bounds](PENALISED-EVENT-LEAN.md)
-apply the pooled scans to actual marks and cuts. The resulting
-probabilities must be converted to expected short loss, and the long-bin
-pressure response and price localisation established to reach the
-[sharp optimal price](notes/critical-optimum.md).
+apply the pooled scans to actual marks and cuts. The [loss and
+localisation theorems](notes/critical-geometry.md#expected-short-bin-loss) transfer these results
+to expected short-bin divergence, including tails and flats, and
+prove a strict risk gap for bounded-above offsets near ratio one.

@@ -1,7 +1,10 @@
 # Homogeneous long-bin pressure and dilation
 
-This auxiliary theorem addresses the [long response problem](critical-long.md)
-without short marks. Transfer to the marked histogram is separate.
+The [compact Wiener pool](#the-compact-wiener-pool) and its
+[unit-increment limit](response-tubes.md#from-the-derivative-to-the-pressure)
+are **Lean**. The [tilted block bounds](response-profile.md#tilted-brownian-blocks)
+use the same pressure. Transfer to the empirical histogram remains open.
+No human has read these proofs.
 
 ## Model and finite horizons
 
@@ -19,7 +22,7 @@ can see the entire path. The feasible set is a finite union of
 compact sets and measurable near minima follow from countable dense
 subsets. Exact minima admit a measurable choice by compact selection.
 
-For $|\tau|\le1$ there is a constant $C$ such that
+**Paper.** For $|\tau|\le1$ there is a constant $C$ such that
 $$
  F(\tau)=\inf_{T\ge1}F_T(\tau),\qquad
  0\le F_T(\tau)-F(\tau)\le C/T .
@@ -46,6 +49,67 @@ the cubic identity. An active tuple gives a supergradient
 $p=-X-2\tau Q$. The arguments also hold with a positive bounded
 coefficient on $B$ bounded away from zero, with the value at zero
 adjusted accordingly.
+
+### The compact Wiener pool
+
+**Lean.** Take any real $T\ge1$. A [rule](../lean/Penalised/FastWienerRule.lean)
+is a measurable choice from a finite set of partitions of $[0,T]$
+with real cuts and widths in $[1/2,2]$. It may use the whole path.
+Take its expected $(B,N,X,Q)$ per unit length as defined above.
+[WienerPool.pool](../lean/Penalised/FastWienerPool.lean) is the closure
+of these tuples over all horizons, finite sets and rules. It is compact,
+$B+N\ge3/2$ with equality attained, and $|B|,|X|,Q$ are bounded by
+a common constant $K$ with $Q\ge0$.
+
+Define $F(t)$ by minimising $B+N-tX-t^2Q$ on the pool. For $|t|\le1$,
+[WienerContinuum.infimum](../lean/Penalised/FastWienerContinuum.lean)
+identifies $F(t)$ with the greatest lower bound of the following
+numbers $y$. On some horizon $T\ge1$ there is an integrable random
+variable $Y$ on Wiener space with $\mathbb E Y\le Ty$ such that
+for every path some legal real-cut partition has cost at most $Y$.
+The partition in this comparison need not be a measurable function
+of the path. This formulation avoids assuming existence of a
+measurable optimiser.
+
+**Finite blocks (Lean).** For every real $n\ge4$, $|t|\le1$ and
+$\epsilon>0$, [WienerHorizon.both](../lean/Penalised/FastWienerHorizon.lean)
+gives integrable lower and upper comparisons $A,B'$ on Wiener space.
+On every path $A$ lies below the cost of every real-cut competitor
+and some such competitor costs at most $B'$. They satisfy
+$$
+ n(F(t)-\epsilon)\le\mathbb E A,\qquad
+ \mathbb E B'\le n(F(t)+\epsilon)+C_{\rm cut},
+ \qquad C_{\rm cut}=1800(1+6\,\mathbb E\sup_{0\le u\le1}|W(u)-W(0)|^2).
+$$
+
+**Proof idea.** Assign a bin starting at $x$ to slot $\lfloor2x\rfloor$.
+No two bins use the same slot. The [local bound](../lean/Penalised/FastWienerEdge.lean)
+on the sum of absolute contributions of one bin uses just the
+oscillation from the left endpoint of a deterministic window of length
+three. Squaring and [summing over slots](../lean/Penalised/FastWienerReserve.lean)
+gives an integrable common bound with mean at most $KT$, even for
+path-dependent cuts. This proves boundedness before taking the closure.
+
+To insert a cut at $u$ with at least four units available on either side,
+retain the partition up to the start of the bin containing $u-1$ and
+from the end of the bin containing $u+1$. Fill each side of the gap
+with two equal bins. The [extra cost](../lean/Penalised/FastWienerRepair.lean)
+is bounded by a random variable of mean $C_{\rm cut}$ depending only
+on the path on $[u-3,u+3]$. [Repeated splitting and concatenation](../lean/Penalised/FastWienerLimit.lean)
+compare arbitrary real horizons. Every integrable lower comparison on
+a block of length $T\ge4$ has mean at most $TF(t)+C_{\rm cut}$.
+Conversely a sequence of long blocks admits lower comparisons with
+mean per length tending to $F(t)$ by [rounding on a fine grid](response-tubes.md#from-the-derivative-to-the-pressure).
+Repeating any proposed upper comparison against these blocks proves
+the greatest lower bound assertion.
+
+For a fixed real horizon the infimum of the costs over all legal cuts
+is [upper semicontinuous in the path](../lean/Penalised/FastWienerHorizon.lean).
+Every strict sublevel set is a union of the open sublevel sets for
+individual partitions. The common bound gives integrability. The
+infimum itself is a lower comparison, and adding $n\epsilon$ gives an
+upper comparison. Applying the two preceding bounds to these choices
+proves the finite-block claim without selecting an optimiser.
 
 ## Noise on near minimisers
 

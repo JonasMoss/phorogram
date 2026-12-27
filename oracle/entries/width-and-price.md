@@ -51,8 +51,10 @@ For squared error $C_1=0.275\int(f|f'|)^{2/3}$.
 **Densities.** The theorems for fast widths are proved for a class called
 [`Model`](../lean/Penalised/FastAssembly.lean): $f$ is continuous and positive, with regularity conditions
 on its pieces. [`model_of_slope`](../lean/Penalised/FastExample.lean) shows that it contains every positive
-$f$ in $C^2$ with $f'\ne0$ on $[0,1]$. Several pieces and flat stretches fit
-the definition as well, but no such example is assembled in Lean.
+$f$ in $C^2$ with $f'\ne0$ on $[0,1]$. For positive $H^1$ densities bounded away from zero,
+[`AttainedModel.build`](../lean/Penalised/FastAttainedModel.lean) (Lean) derives the model
+from the [finite slope and flat piece conditions](../lean/Penalised/FastMarkedPieces.lean)
+of section 3. It uses the derivative on $(0,1]$ as the input profile.
 
 ## Results
 
@@ -173,16 +175,82 @@ Theorem 2 leaves out prices with $|\lambda-L|$ of order $\sqrt{L\log L}$ or less
 are for cuts anywhere in $[0,1]$, positive densities whose pieces are flat or $C^{1,\eta}$ with $|f'|$ bounded away from zero, at least
 one slope, and $nw/(\log n)^3\to\infty$. They have been audited only by AI agents, in part by their author.
 
-* **Where the jump is** (Paper). It is at $B=L+\frac53\log L$: the limit is $3C_\gamma$ if $\lambda-B\to-\infty$ and
-  $C_\gamma$ if $\lambda-B\to\infty$, with $\lambda/L\to1$. So the price $\lambda=L$ is on the bad side
+Take $f\in H^1[0,1]$ bounded away from zero and a finite partition into those pieces.
+Fix fitting and evaluation powers $\alpha,\gamma\ge0$ and an observable family of one-unit
+near-maximisers. Put $B=L+\frac53\log L$.
+
+* **First-order optimality** (Lean). The infimum of $R_n$ over nonnegative deterministic
+  prices tends to $C_\gamma$. An eventually nonnegative sequence attains this infimum
+  up to $o(1)$ exactly when $\lambda/L\to1$ and $\lambda-B\to+\infty$
+  ([`AttainedInfimum.first_order_iff`](../lean/Penalised/FastAttainedInfimum.lean),
+  [proof and constants](../notes/price-localisation.md#first-order-risk)).
+* **Below the jump** (Paper). The limit is $3C_\gamma$ if $\lambda-B\to-\infty$
+  and $\lambda/L\to1$, including $\lambda=L$
   ([proof](../notes/critical-global.md), [sharper window](../notes/critical-tight.md)).
 * **Its shape** (Paper). At $\lambda=B+x$, with $r=(6f/f'^2)^{1/3}$ and the integral over the slopes, the limit is
   $$C_\gamma+\int\frac{f^\gamma}rF_r(x),\qquad F_r(x)=1-I_0\Bigl(\sqrt{\tfrac{2r}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
   ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).
 * **The best price** (Paper) is $L+\frac{11}3\log L+2\log\dfrac{\int f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$, integrals over the slopes. It comes within $o(1/L)$ of the least
   scaled loss ([proof](../notes/critical-optimum.md), [audit](../reviews/price-chain.md)).
-  Lean has the expected number of noise bins at these prices
-  ([`EndpointPrice.power`](../lean/Penalised/FastEndpointPrice.lean)). The step from there to the loss is not in Lean.
+* **Short-bin loss** (Lean). If $\lambda/L\to1$, the centered price
+  $\lambda-L-\frac{11}3\log L$ converges to a fixed $s$ exactly when $L$ times the
+  contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to
+  $e^{-s/2}\int_{\rm slopes} f^\gamma/(3\sqrt{2\pi})$
+  ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
+  [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
+* **Optimality for total loss** (Lean, conditional).
+  [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
+  requires the [two short-count tests](../notes/response-profile.md#count-tests-and-the-all-long-comparison)
+  at the specified signs.
+  [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
+  reduces these to [two interior count estimates](../notes/response-profile.md#two-tests-on-interior-short-counts).
+* **Mixed-width geometry and scan comparison** (Lean).
+  [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean)
+  proves [isolation and spacing](../notes/response-profile.md#geometry-with-both-short-and-long-bins).
+  [SlopeSumOuterJoint.uniform](../lean/Penalised/FastSlopeSumOuterJoint.lean)
+  gives the [coupled window comparison](../notes/rare-exterior.md#tilted-fits-on-an-interior-window).
+* **All-long comparison** (Lean).
+  [SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean)
+  proves the [expected bound for both tilts](../notes/response-profile.md#count-tests-and-the-all-long-comparison).
+* **Short-bin surcharge** (Lean).
+  [SlopeSumTerminal.effective](../lean/Penalised/FastSlopeSumTerminal.lean)
+  confines the [count tests to a logarithmic window](../notes/response-profile.md#fixed-cap-and-removal-of-short-bins).
+* **Long loss on bins meeting flats** (Lean).
+  [SlopeSumFlats.limit](../lean/Penalised/FastSlopeSumFlats.lean)
+  proves [negligibility at price ratio one](../notes/response-profile.md#long-loss-meeting-flats),
+  including crossings into slopes.
+* **Clipping and tile boundaries** (Lean).
+  [SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
+  controls the [missed loss on the slope union](../notes/response-profile.md#removing-slope-bins-from-the-missed-charge)
+  even across adjacent slopes.
+* **Local comparison with all bin widths** (Lean).
+  [SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
+  bounds the [signed long loss](../notes/response-profile.md#local-comparison-with-all-bin-widths)
+  with an explicit remainder only for negative tilt.
+* **Regular tiles over all slopes** (Lean).
+  [SlopeSumPressure.signed](../lean/Penalised/FastSlopeSumPressure.lean)
+  gives the [one-sided expected pressure estimate](../notes/response-profile.md#expected-pressure-on-regular-tiles)
+  with the uncapped realised loss. [SlopeSumInsertion.expected](../lean/Penalised/FastSlopeSumInsertion.lean)
+  handles [prescribed cuts](../notes/response-profile.md#inserting-prescribed-cuts)
+  for the original score and bounded per-bin marks.
+* **Brownian pressure** (Lean). [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean)
+  proves [condition (3)](../notes/response-profile.md#the-exact-obstruction)
+  for the [continuous-cut pressure](../notes/response-dilation.md#the-compact-wiener-pool).
+  The proof allows corners. [WienerPhysical.block](../lean/Penalised/FastWienerPhysical.lean)
+  gives the corresponding [tilted block bounds](../notes/response-profile.md#tilted-brownian-blocks).
+* **Finite Gaussian response** (Lean). The expected winning count per unit length
+  has a uniformly vanishing log-noise derivative on the full dyadic grids.
+  See [FlankTheorem.derivative](../lean/Penalised/FastFlankTheorem.lean)
+  and the [hypotheses, rate and proof](../notes/response-tubes.md#finite-gaussian-score-bound).
+* **Predicting the winning cuts** (Lean). In the finite Gaussian grid
+  experiment, a pilot can cover the winning cuts with a vanishing fraction
+  of the coarse cells. See the [assumptions and proof](../notes/response-tubes.md#prediction-for-coupled-gaussian-grids),
+  [`CombTheorem.prediction`](../lean/Penalised/FastCombTheorem.lean)
+  and [`CombCover.sparse`](../lean/Penalised/FastCombCover.lean).
+  [FlankDyadic.unselected](../lean/Penalised/FastFlankDyadic.lean)
+  constructs a [common rotation](../notes/response-tubes.md#dyadic-rotation)
+  for which the change in total count after redrawing the unselected
+  innovations tends to zero in mean square. No human has read these proofs.
 
 ### 4. An oracle for the number of bins
 
@@ -278,7 +346,6 @@ Crude interval bounds handle the edges and zeros of $f$.
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
   on every density where $f'^2/f$ is nearly constant.
 * The best price of section 3 in Lean, and the total loss for $q>1$.
-* An example of `Model` in Lean with several slopes or a flat piece.
 * An oracle for the number of bins, for samples instead of the local model.
 * Least width $1/n$. The counts are then not close to normal.
 

@@ -1,4 +1,18 @@
-# Reading list for knot allocation
+# Literature
+
+## Where our literature notes are
+
+| Topic | Note |
+|---|---|
+| What published tree and adaptive histograms do, and whether our tree constants were known | [Trees](../oracle/notes/split-literature-trees.md) |
+| Kakutani splitting, renewal and periodic limits | [Splitting](../oracle/notes/split-literature-kakutani.md) |
+| Greedy splits, CART and local widths | [CART and width](../oracle/notes/cart-width-literature.md) |
+| Number of bins of the irregular oracle | [Bin count](irregular-count/README.md) |
+| Best irregular partition fixed before the data | [Irregular histograms](../splines/notes/literature-histograms.md) |
+
+The rest of this page is the reading list for knot allocation.
+
+## Knot allocation
 
 Start with **Huang and Studden (1990), p. 10** for the knot density and **Barrow and Smith (1978), §2** for approximation on a prescribed grid. The statistical question is what changes when the same observations select the grid and fit the projection.
 
