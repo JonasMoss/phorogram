@@ -68,3 +68,37 @@ theorem residual (r : Neighbours x n i j) :
       h.nonneg (i := i+1) hj.le]
   exact ⟨by linarith only [ht,h.nonneg (i := j+1) (le_refl n)],
     by linarith only [ht,h.nonneg (i := 0) (hi.trans hj).le]⟩
+
+theorem left_height (s : Spike S W t) (r : Neighbours x n i j) : W (x i) ≤ W t / 2 := by
+  have hi := (r.order.trans r.last).le
+  have h0 := h.left.2
+  rcases le_or_gt (x i) 0 with hv|hv
+  · have hw := (abs_le.mp (s.buffer _ (h.mem i hi) (.inl ⟨(h.bounds hi).1,hv⟩))).2
+    linarith only [hw,s.low]
+  obtain ⟨k,_,hki,hk,hk'⟩ := first_change (P := fun u => 0 < x u)
+    (Nat.zero_le i) (by linarith) hv
+  have hw := (abs_le.mp (s.buffer _ (h.mem k (by omega))
+    (.inl ⟨(h.bounds (by omega)).1,le_of_not_gt hk⟩))).2
+  have he := (h.residual r).1
+  have hd := h.tiny (Nat.zero_le k) hki hi he
+  have hv := h.tangent_sum hki.le hi (1/2000)
+  have hp := h.part (Nat.zero_le k) hki.le le_rfl hi
+  linarith only [s.low,r.left,hw,he,hd,hv,hp,hk']
+
+theorem right_height (s : Spike S W t) (r : Neighbours x n i j) : W (x (j+1)) ≤ W t / 2 := by
+  have hj : j+1 ≤ n := r.last
+  have hn := h.right.1
+  rcases le_or_gt 1 (x (j+1)) with hv|hv
+  · have hw := (abs_le.mp (s.buffer _ (h.mem _ hj) (.inr ⟨hv,(h.bounds hj).2⟩))).2
+    linarith only [hw,s.low]
+  obtain ⟨k,hjk,hkn,hk,hk'⟩ := first_change (P := fun u => 1 ≤ x u)
+    hj (not_le.mpr hv) hn
+  have hw := (abs_le.mp (s.buffer _ (h.mem _ hkn) (.inr ⟨hk',(h.bounds hkn).2⟩))).2
+  have he := (h.residual r).2
+  have hd := h.tiny hjk hkn le_rfl he
+  have hv := h.tangent_sum (hjk.trans (Nat.le_succ k)) hkn (-1/2000)
+  have hp := h.part (le_refl (j+1)) (hjk.trans (Nat.le_succ k)) hkn le_rfl
+  linarith only [s.low,r.right,hw,he,hd,hv,hp,lt_of_not_ge hk]
+
+end Cheap
+end OracleCount.GridCone
