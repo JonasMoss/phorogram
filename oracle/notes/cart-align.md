@@ -28,6 +28,8 @@ The following are upper bounds on total absolute change over **all subsequent do
 
 Thus a uniform continuum lower bound of **3.08** for $B$ on $[2^{20},2^{21}]$ would imply a gap above 3 of at least 0.018 at all larger lengths. That lower bound is a hypothesis.
 
+The [surviving-gap calculation](cart-audit.md) sharpens the first row to less than 0.040. It uses the same comparison with a smaller draw charge and keeps the actual terminal length when summing. The original estimates below also cover the full risk.
+
 ## 2. Shorter terminal intervals
 
 Set
@@ -168,7 +170,7 @@ Here $s=2^k T$, $1\le k\le n$, and $\sum_s s^{-1/2}\le2.42/\sqrt T\le0.3025/\sqr
 
 ### Failed cuts and the surviving endpoint
 
-For a surviving address $d=d_0s/R$ and $E=E_0J_j$ with $E J_j=s/R$. The last shift alone satisfies $|e|=d_0 T/R$. Applying (4) with the indicator included and multiplying by $R$, the total cut charge is at most
+For a surviving address $d=d_0s/R$ and $E=E_0J_j$ with $\mathbb E_{\rm bits}J_j=s/R$ before restricting to survival. The last shift alone satisfies $|e|=d_0 T/R$. Applying (4) with the indicator included and multiplying by $R$, the total cut charge is at most
 $$
  \begin{aligned}
  &4.45\left(0.574\cdot1.9T+1.85\cdot2.5h+

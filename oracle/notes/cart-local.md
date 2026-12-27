@@ -1,12 +1,12 @@
 # Can a single branch witness the CART gap?
 
-*Research proposal. The pathwise inequality is in Lean. The branch reduction is on paper and the numerical results are simulations.*
+*Research proposal. Lean checks the pathwise inequality and the uniform-location average on a fixed tree. [The octave test](cart-peaks.md) gives randomized evidence in the Brownian model.*
 
 Even the [improved full-risk cutoff](cart-align.md#1-bounds) is impractically large. A smaller target is to bound the expectation of a number in $[0,8]$ along the branch containing a uniform location. This still uses one tree grown from the whole Brownian root. Earlier cuts determine the branch, even when we assign those cuts zero cost.
 
 ## 1. What each node can charge
 
-Use the [long-root model](cart-long.md). Subtract the common squared root noise. Write $b_I=|I|^3/12$, $z_I$ for the standardized noise at the winning cut, and $J,H$ for the children of $I$. Let $K_I$ be the pruning infimum excluding that node's common noise. For a forced stop after $d$ more levels set
+Use the [long-root model](cart-long.md). Subtract the common squared root noise. Write $b_I=|I|^3/12$, $z_I$ for the standardized noise at the winning cut, and $J,H$ for the children of $I$. Let $K_I=K(I)-(\Delta_I W)^2/|I|$ be the pruning infimum excluding that node's common noise. For a forced stop after $d$ more levels set
 $$
  U_0(I)=b_I,\qquad
  U_{d+1}(I)=\min\{b_I,z_I^2+U_d(J)+U_d(H)\}.
@@ -32,7 +32,7 @@ $$
  Z_R=\min\left(8,\sum_{I\ni X,\ L/16\le |I|\le16L}
                   \frac{L q_1(I)}{|I|}\right).
 $$
-Conditional on the tree, $\Pr(X\in I)=|I|/R$. Thus $E Z_R\le L E K_{[0,R]}/R\le LC(R)$, where $C$ includes the common root noise. Only 20 nodes at most can contribute since $(3/4)^{20}<1/256$. For each one we need its cut and the two child cuts. Determining which nodes are reached still requires the ancestors.
+Conditional on the tree, $\Pr(X\in I)=|I|/R$. Thus $E Z_R\le L E K_{[0,R]}/R\le LC(R)$, where $C$ includes the common root noise. [CartAudit.lean](../lean/HaarRisk/CartAudit.lean) verifies this averaging step for a fixed grown tree, given the node inclusion probabilities. At most 20 nodes can contribute since $(3/4)^{20}<1/256$. For each one we need its cut and the two child cuts. Determining which nodes are reached still requires the ancestors.
 
 A uniform bound $\liminf_{R\to\infty} E Z_R>3$ would prove the conjecture. The cap gives a concrete error budget. For example, if a reference branch has certified mean at least 3.12 and agrees with the true capped score outside an event of probability at most 0.01, the true mean is at least 3.04. These are targets. The [mesh experiment](../sim/cart/README.md#charges-along-a-branch) tests whether there is room for such a proof.
 

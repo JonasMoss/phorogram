@@ -4,7 +4,7 @@
 
 ## 1. Target and design
 
-Let $L=2\sqrt[3]6$ and $C(R)$ denote the mean per-length cost of optimal pruning in one middle-half CART tree of length $R$. Equal bins cost 3 per $L$. The [local charge argument](cart-local.md) gives a bounded score $Z_R\in[0,8]$ with $B(R)=E Z_R\le LC(R)$. The [alignment argument](cart-align.md) bounds the total possible loss of $B$ along subsequent doublings by less than 0.062 from $2^{20}$ onward. That argument is on paper and awaits review.
+Let $L=2\sqrt[3]6$ and $C(R)$ denote the mean per-length cost of optimal pruning in one middle-half CART tree of length $R$. Equal bins cost 3 per $L$. The [local charge argument](cart-local.md) gives a bounded score $Z_R\in[0,8]$ with $B(R)=E Z_R\le LC(R)$. The [alignment argument](cart-align.md) bounds the total possible loss of $B$ along subsequent doublings by less than 0.062 from $2^{20}$ onward. The later [audit](cart-audit.md) reduces the proposed loss to below 0.040. The probability arguments await review.
 
 Test the single null
 $$
@@ -65,7 +65,7 @@ Under the null choose one witnessing length. If it lies in the first part, the o
 
 This controls an erroneous joint conclusion in repeated use of the entire design under the stated assumptions. It is neither a posterior probability nor a conditional error guarantee given the earlier success. In particular it does not justify selecting a passing subrange after looking at the data.
 
-If the [doubling and cost bounds](cart-align.md#1-bounds) hold, failure of a uniform gap $LC>3.018$ with positive slack would imply the null. The same test then applies to that implication. This last deduction concerns the long-root Brownian model. A transfer to a finite-sample risk theorem for one growing tree is a separate question.
+If the [sharper doubling and cost bounds](cart-audit.md) hold, failure of a uniform gap $LC>3.040$ with positive slack would imply the null. The same test then applies to that implication. This last deduction concerns the long-root Brownian model. A transfer to a finite-sample risk theorem for one growing tree is a separate question.
 
 [CartPeaks.lean](../lean/HaarRisk/CartPeaks.lean) checks the drift subdivision, opposite-sign endpoint test, strict affine comparison, integer product update, per-look bound, two-part decision and its conditional risk implication. The pathwise induction, Gaussian sampling argument, numerical analysis, software and experiment are outside Lean.
 
@@ -82,4 +82,4 @@ The weakest second-part interval was $[1963008,1963264]$. Its scores sum to 517,
 
 Under the stated assumptions, the joint test rejects the existence of a length in the entire closed octave with $B(R)\le3.08$, at level 0.0001. No interpolation or extrapolation from sampled sites enters that test. The sample minimum 3.157071 is descriptive. The tested threshold is **3.08**.
 
-If the tested bound and the proposed doubling estimate hold, then $LC(R)>3.018$ with uniform positive slack for every $R\ge2^{20}$. Compared with the equal-bin benchmark 3 this would give a relative gap of more than 0.6% even for perfect pruning. The randomized decision does not prove the deterministic mean inequality. Important remaining steps are independent review of the adaptive Brownian and numerical enclosures and of the alignment argument, and a deterministic lower bound if a proof without statistical error is required.
+If the tested bound and the [sharper doubling estimate](cart-audit.md#6-keep-the-terminal-length-in-the-sum) hold, then $LC(R)>3.040$ with uniform positive slack for every $R\ge2^{20}$. Compared with the equal-bin benchmark 3 this would give a relative gap of more than 1.33% even for perfect pruning. [CartAudit.lean](../lean/HaarRisk/CartAudit.lean) checks the stronger conditional implication for the same test. The randomized decision does not prove the deterministic mean inequality. Important remaining steps are independent review of the adaptive Brownian and numerical enclosures and of the alignment argument, and a deterministic lower bound if a proof without statistical error is required.
