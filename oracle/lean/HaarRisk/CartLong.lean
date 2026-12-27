@@ -175,4 +175,17 @@ theorem finite_certificate {C : ℕ → Phase → ℝ} {D q c : ℝ}
   have he : 0 ≤ D*q^n/(1-q) := by positivity
   linarith
 
+/-- The very large cutoff in cart-tail.md. For C n s in units per
+matched block, a starting octave above 3.15 leaves a gap of 0.148.
+The Brownian estimate and the starting lower bound are inputs. -/
+theorem cutoff_gap {C : ℕ → Phase → ℝ} (hstart : ∀ s, 3.15 ≤ C 0 s)
+    (hdrop : ∀ n s, C n s - C (n+1) s ≤
+      (2*10^14*356^8/2^128 : ℝ) * (0.85*(1+1/354)^8)^n) :
+    ∃ ε > 0, ∀ n s, 3.148 + ε ≤ C n s := by
+  refine finite_certificate (by norm_num) (by norm_num) (by norm_num) hdrop
+    (fun _ : Unit => Set.univ) (fun _ => 3.15)
+    (fun s => ⟨(), Set.mem_univ s⟩) (fun _ s _ => hstart s) ?_
+  intro i
+  norm_num
+
 end OracleCount.Cart.Long

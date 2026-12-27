@@ -171,7 +171,7 @@ $$
  LP(\log_2 L+s)=LC(r_s)+L\sum_{j\ge0}
  [C(2^{j+1}r_s)-C(2^j r_s)] .
 $$
-If $|C(2r)-C(r)|\le B r^{-\alpha}$ throughout $r\ge L2^N$, the loss from discarding the series is at most $LB(L2^N)^{-\alpha}/(1-2^{-\alpha})$. A uniform lower bound on $LC(r_s)$ exceeding 3 by more than this amount would suffice. A bound only on the **negative** corrections suffices as well. There is no useful numerical $B$ here yet.
+If $|C(2r)-C(r)|\le B r^{-\alpha}$ throughout $r\ge L2^N$, the loss from discarding the series is at most $LB(L2^N)^{-\alpha}/(1-2^{-\alpha})$. A uniform lower bound on $LC(r_s)$ exceeding 3 by more than this amount would suffice. A bound only on the **negative** corrections suffices as well. The [explicit estimate](cart-tail.md) gives a small tail only at exceptionally large lengths.
 
 The [phase sweep](../sim/cart/README.md#one-root-across-a-doubling-of-length) estimates the finite term. The free-refinement calculation lowers the cost on the simulated mesh. Moving the empirical winner off that mesh can change every descendant, so there is no corresponding one-sided guarantee for continuum cuts. The two quantitative tasks are to bound the negative corrections tightly and to certify a finite range of root lengths with the inherited selection constraints intact.
 

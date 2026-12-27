@@ -21,6 +21,8 @@ A [paper argument awaiting review](cart-long.md) couples a tree of length $2R$ w
 
 [Eight starting lengths](../sim/cart/README.md#one-root-across-a-doubling-of-length) from $128L$ to just below $256L$ gave full mesh pruning estimates of 3.276 to 3.323 per $L$ at roughly 4096 cells per $L$. These are simulations. The gap to 3 needs a quantitative bound for the continuum and control of the remaining doublings.
 
+The [finite test](cart-finite.md) gives a way to cover intermediate lengths and handle continuum cuts. The [explicit tail calculation](cart-tail.md) bounds all remaining doublings by 0.002 per $L$ starting at $2^{512}$ in physical length. That scale makes a direct computation impractical. A useful proof needs a much earlier cutoff or a different way of bounding the risk.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
