@@ -52,6 +52,8 @@ If $B\ge3.08$ there and the sharper alignment estimate holds, then $LC\ge3.04011
 
 The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-prescribed-prefix) uses Brownian bridges between successive cut locations, keeping the constraints of every relevant ancestor. The [quadrature checks](../sim/cart/spine/README.md#conditional-mass-check) are approximate. A [rational lower sum](cart-central.md) through 16 or 17 near-midpoint cuts gives only about $1.29\cdot 10^{-37}$. Capturing enough of the earlier split distribution to reach the target remains open.
 
+**Direct test on short trees.** A [second paper reduction](cart-gate.md) bypasses the starting octave and all later comparisons between trees. It would give $LC(R)>3.0005$ for every $R>96$ from a uniform bound of 3.001 on a bridge with at most two inherited upper constraints. The terminal lengths are 32 to 96 and at most 18 cuts on one branch are needed. The [uniform test](cart-gate.md#4-the-remaining-test) remains open.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
@@ -59,7 +61,7 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort
+   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort HaarRisk.CartGate
    lake env lean oracle/lean/CartCheck.lean
    ```
 
@@ -69,6 +71,7 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 7. Check [the surviving-gap argument](cart-audit.md#3-the-surviving-gap) against the conditional bridge law at each fixed address. Lean checks the survival step given that law's second moment. Review the marginal path construction and the use of the good event when averaging addresses.
 8. Reproduce the [rational checks and guarded fixtures](../sim/cart/branch/README.md#checks-without-drawing-new-paths). Review the [sweep enclosures and numerical allowances](cart-sweep.md#5-numerical-assumptions-and-checks). Review the [new sign comparisons and propagation across histories](cart-peaks.md#2-sharing-the-peak-search), and check the random input and floating-point assumptions independently. A deterministic replacement for the randomized mean test remains open.
 9. Review the [fixed-grid tube bound](cart-short.md#3-a-fixed-grid-of-tests) and the simultaneous small-cell argument for the [prefix probabilities](cart-spine.md#justification-for-inner-corridors). [CartShort.lean](../lean/HaarRisk/CartShort.lean) and [CartSpine.lean](../lean/HaarRisk/CartSpine.lean) check the numerical implications and lower-sum rules given the probability inputs. An effective deterministic calculation will need to integrate or bound whole groups of high-level histories.
+10. Review the [exterior conditioning](cart-gate.md#3-which-ancestors-can-still-constrain-the-path) and test the budget score across the possible boundary data. [CartGate.lean](../lean/HaarRisk/CartGate.lean) checks the finite-tree bound and the numerical implication assuming the probability estimates.
 
 ## Related results
 

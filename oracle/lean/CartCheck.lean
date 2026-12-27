@@ -17,6 +17,7 @@ import HaarRisk.CartPeaks
 import HaarRisk.CartAudit
 import HaarRisk.CartSpine
 import HaarRisk.CartShort
+import HaarRisk.CartGate
 
 open OracleCount.Cart
 
@@ -170,3 +171,14 @@ open OracleCount.Cart
 #print axioms Short.narrow
 #print axioms Short.price_cap
 #print axioms Short.priced_mean
+#print axioms Gate.price_bounds
+#print axioms Gate.short_step
+#print axioms Gate.short_loss
+#print axioms Gate.pass_frontier
+#print axioms Gate.midpoint
+#print axioms Gate.screened
+#print axioms Gate.horizon
+#print axioms Gate.wall
+#print axioms Gate.giant_loss
+#print axioms Gate.weighted_test
+#print axioms Gate.gap
