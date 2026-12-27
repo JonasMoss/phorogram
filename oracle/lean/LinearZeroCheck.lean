@@ -166,10 +166,31 @@ example :
 #print axioms GridPath.price_bound
 #print axioms GridPath.expected_path
 
-/-! Three starting cases and the remaining coverage hypothesis. -/
+/-! Three starting cases and the conditional cost transfer. -/
 
 #print axioms GridPath.edgeList_mem
 #print axioms GridPath.sparse
 #print axioms GridPath.free_bits
 #print axioms GridPath.charge_bound
 #print axioms GridPath.expected_oracle
+
+/-! Coverage and expected charges for the concrete generator. -/
+
+#print axioms GridPath.project_spec
+#print axioms GridPath.anchored_cut
+#print axioms GridPath.free_cut
+#print axioms GridPath.filter_walk
+#print axioms GridPath.ordered_cuts
+#print axioms GridPath.free_start_match
+#print axioms GridPath.inner_match
+#print axioms GridPath.run_bracket
+#print axioms GridPath.suffix_exact
+#print axioms GridPath.SegmentData.anchored
+#print axioms GridPath.SegmentData.stationary
+#print axioms GridPath.SegmentData.fixed
+#print axioms GridPath.SegmentData.initial
+#print axioms GridPath.reaches_optimal
+#print axioms GridPath.covers
+#print axioms GridPath.solver_sound
+#print axioms GridPath.round_exact
+#print axioms GridPath.expected

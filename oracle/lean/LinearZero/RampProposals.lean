@@ -8,7 +8,7 @@ public import LinearZero.RampExpectedPath
 Each run has one fixed right end. At a source of count zero, try both
 ends of the initial count interval and the stationary free start. The
 grid path filter checks every placement before any comparison of costs.
-The coverage of these specific proposals remains to be proved.
+Coverage for these proposals is proved in LinearZero.RampCoverage.
 -/
 
 @[expose] public section

@@ -87,3 +87,13 @@ private def generated := GridPath.solver (GridPath.generate (n := 2) (by decide)
 #guard (generated 12 ![1/4,3/4]).2 == [1,1]
 #guard GridPath.round (n := 1) (by decide) 0 (fun _ => 2^55) == some [1]
 #guard GridPath.round (n := 1) (by decide) 0 (fun _ => 0) == none
+
+/-! A free estimate flooring to zero keeps a one-tick leading interval.
+The zero anchor still omits that interval. -/
+
+private def leading (left : Option ℚ) :=
+  (GridPath.place 0 ![1/8] ((0,0),(1,1),[]) left (fun _ => 1)).mid
+
+#guard leading none == [(1,0)]
+#guard leading (some 0) == []
+#guard GridPath.round (n := 2) (by decide) 0 ![2^84 / 5, 7 * 2^84 / 12] == none
