@@ -867,9 +867,18 @@ For $w=c n^{-\beta}$ with $c>0$ and $1<\beta<2$, put
 $$
  R=\frac43+\frac{2}{3(\beta-1)}.
 $$
-Then $s=\lceil R\rceil-1$. The exceptional cases are precisely
+Indeed $d^3=nm$ gives, for $i\ge2$,
+$$
+ b_i^3=n^2m^{3i-4}
+      =c^{3i-4} n^{2-(\beta-1)(3i-4)} .
+$$
+Thus $s=\lceil R\rceil-1$. The exceptional cases are precisely
 $R=j$ an integer, or $\beta=1+2/(3j-4)$ for $j=3,4,\ldots$.
 There $\lambda=c^{j-4/3}$. Otherwise $\lambda=0$.
+At equality $b_{j-1}=b_j/m\to\infty$ and $b_{j+t}=b_j m^t\to0$
+for every fixed positive integer $t$. Thus equality leaves both a
+dense supply of ordinary cuts and a finite intensity of exceptional
+cuts in each rescaled block.
 
 When $\lambda=0$, write $J_0=\int |f'|^{2/3}$,
 $k_0=6^{-1/3}$ and let $H_0$ be the three-piece curve in section 1.
@@ -895,6 +904,11 @@ $$
 The location is $y$. The $u_i$ are offsets from the leftmost point
 in units of $w$ in the original coordinates. The reward at this mark
 is $g=j^2/\max(1,u_j)$. When $\lambda=0$ use an empty process.
+Integrating the ordered offsets gives total intensity per unit length
+$\lambda f(x)^j(j^2/A)^{j-1}/(j-1)!$. The part with $u_j\le1$ gives
+an atom at reward $j^2$ of intensity $\lambda f(x)^j/(j-1)!$.
+For instance at $\beta=7/5$, $j=3$, these intensities are
+$81\lambda f(x)^3/32$ and $\lambda f(x)^3/2$.
 
 Fix a count price $p>A/2$ and bias tilt $|q|\le1/2$. Write
 $$
@@ -1007,17 +1021,32 @@ bounded expected end error, including when the whole finite interval
 has no success. This reasoning applies for every tilt under consideration.
 
 Almost surely each stretch between forced marks has a unique bias
-at tilt zero. Conditional on the tile pattern, counts and rewards,
-the ordered locations have a joint density on their allowed regions.
-For any subset and integer subdivisions, bias is a polynomial
-$a\sum (y_{i+1}-y_i)^3/l_i^2$ in the locations. Two candidates with
-different bias polynomials cannot tie with positive probability.
-Indeed the difference is a nonzero homogeneous cubic, so adding a
-constant price difference cannot make it identically zero. The two
-forced endpoints are random locations too. Identical bias polynomials
-give identical tilt slopes. There are countably many comparisons,
-and the count bound makes the minimum locally finite. Thus the
-finite stretch optimum is differentiable at zero. Its difference
+at tilt zero. Fix the two successful tile indices and the intervening
+failures. Condition on counts and ordered rewards in these tiles.
+Before testing success, the ordered locations have a density independent
+of the rewards by the product intensity. Testing the tile events
+restricts this density to measurable regions. Include the locations
+of **both** forced endpoints among the random coordinates $y$.
+
+For a subset of used marks and positive integer subdivision counts
+$l_i$, the bias is $a\sum (y_{i+1}-y_i)^3/l_i^2$, using the successive
+chosen locations including the endpoints. Write $y=r\theta$ in polar
+coordinates. Along a ray, with $v=r^3$, the tilted candidate cost is
+$$
+ P_i+(1+q)v B_i(\theta)
+$$
+where $P_i$ depends only on the prices, rewards and design. At $q=0$
+two candidates with different $B_i(\theta)$ can tie for at most one
+$v$. Polar integration and a countable union over designs exclude all
+such ties, even when several rewards equal $j^2$. This argument is
+for each fixed $p$. It needs no simultaneous null set over prices.
+
+Only finitely many designs have $P_i$ below any fixed bound, since
+$\tau>0$ and the total available discount is finite. A fixed trial
+therefore restricts the minimum to a finite list near tilt zero.
+All active costs there have the same slope at zero and every strict
+gap persists locally. The finite stretch optimum is consequently
+affine in a neighbourhood of zero on almost every sample. Its difference
 quotients are bounded by a constant times length plus mark count
 plus one, integrable by the tile argument. Differentiation under
 expectation follows. For the integral over $x$ use instead the
@@ -1083,11 +1112,19 @@ event above.
 Use consecutive length-$M$ blocks of the rescaled interval, with
 one last block of length in $[M,2M)$. Fix $M\ge1$ first. Blocks at
 a finite set of smooth-piece boundaries can be treated separately
-at negligible cost. Place a sample mark at the rescaled leftmost
-observation of each unordered $j$-tuple in a block of span less
-than $w j^2/A$ in original coordinates. Record the other offsets in
-increasing order in units of $w$ and use the reward of (13).
-Use the left endpoint of the block in original coordinates for $x$.
+at negligible cost. In each block enumerate unordered $j$-tuples
+contained in the block with span less than $w j^2/A$ in original
+coordinates. Place a raw mark at the rescaled leftmost observation
+of each tuple. Record the other offsets in increasing order in units
+of $w$ and use the reward of (13). Use the left endpoint of the
+block in original coordinates for $x$.
+
+In the **sample optimisation** allow one reward per location. Among
+tuples with the same leftmost observation retain a maximiser of $g$,
+breaking ties by the ordered sample indices. The retained tuple
+witnesses the reward for the upper comparison, and its reward
+dominates that of any discarded tuple there for the lower comparison.
+Count **all** tuples before this reduction in the factorial moments.
 
 The marked configurations converge in law to those of (13) on
 any sequence of ordinary blocks with positions converging within
@@ -1100,7 +1137,12 @@ factorial. The right edge truncates an $O(dw)$ strip in rescaled
 coordinates. Disjoint tuples give the product limit at any fixed
 order by the same integration. A connected set of overlapping
 distinct tuples involving $l>j$ observations has span $O(w)$ at
-fixed order and contributes $O_M(b_l)=o(1)$. Decompose each overlap
+fixed order and contributes $O_M(b_l)=o(1)$. In particular two raw
+marks sharing their leftmost observation need at least $j+1$ points
+within $w j^2/A$. The probability of any such coincidence in one
+block is $O_M(b_{j+1})=o(1)$. Hence the reduction preserves the block
+limit and can only decrease mark counts. No claim that coincidences
+disappear over the entire sample is needed. Decompose each overlap
 pattern into its connected components. This proves convergence of
 joint factorial moments on disjoint boxes with null boundaries.
 The limiting independent Poisson counts are moment determinate
@@ -1160,7 +1202,8 @@ at cost $o_P(d)$ by the bounded count per bin.
 Split bins at the block edges, treating every bin cut there as
 ordinary and discarding its noise. This adds at most $O(d/M+1)$
 to the count and costs that order in lost noise on the good event.
-Bias can only decrease. Within a block every remaining consecutive
+Bias can only decrease. The new end fragments may be shorter than $w$,
+which (13) permits. Within a block every remaining consecutive
 run of short bins belongs to a single component and contains at
 most $j=s+1$ observations altogether. Treat runs at the two block
 ends as ordinary as well, at bounded cost per block. The block is
@@ -1197,7 +1240,8 @@ $\sum a t_i^3$ by $o(1)$ uniformly by the modulus of continuity of
 the derivative, since $\sum t_i^3\le M^3$. Blocks crossing a piece
 boundary have bounded error for fixed $M$. Dropping the cross term
 by (8), summing and using (16) gives (17) by taking $M$ large
-after the sample limit.
+after the sample limit. The same bound on the last block uses
+$(2M)^3$ in place of $M^3$.
 
 ### Recovering exact counts
 
