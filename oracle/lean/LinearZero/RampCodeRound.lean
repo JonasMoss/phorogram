@@ -12,7 +12,7 @@ variable {n : ℕ}
 
 def legalP (Y : Fin n → ℚ) (D : ℕ) (a : Arc) : P Bool := do
   let h ← lt a.src.2 a.dst.2
-  let k ← nle (a.mid.length+1) (← issue .mul 2 (← issue .sub a.dst.2 a.src.2))
+  let k ← nle (← issue .add (← lengthP a.mid) 1) (← issue .mul 2 (← issue .sub a.dst.2 a.src.2))
   let c ← chain (fun t u => do return (← lt t.1 u.1) && (← nle t.2 u.2)) a.knots
   let g ← every (fun t => do
     let x ← div t.1 D
@@ -22,7 +22,7 @@ def legalP (Y : Fin n → ℚ) (D : ℕ) (a : Arc) : P Bool := do
 @[simp] theorem legalP_out (Y : Fin n → ℚ) (D : ℕ) (a : Arc) :
     out (legalP Y D a) = decide (legal Y D a) := by
   apply Bool.eq_iff_iff.mpr
-  simp -implicitDefEqProofs only [legalP,out_bind,out_pure,issue_out,Op.eval,Bool.and_eq_true,lt_out,
+  simp -implicitDefEqProofs only [legalP,out_bind,out_pure,lengthP_out,issue_out,Op.eval,Bool.and_eq_true,lt_out,
     nle_out,decide_eq_true_eq,chain_out,every_out,inside_out,div_out,legal,and_assoc]
 
 def spaceP (Y : Fin n → ℚ) (s : ℚ) : P Bool := do
@@ -32,12 +32,12 @@ def spaceP (Y : Fin n → ℚ) (s : ℚ) : P Bool := do
     let r ← less (Y i) z
     let d ← every (fun k => do
       let x ← sub (Y i) (Y k)
-      return (k == i) || (← less s |x|)) (List.finRange n)
+      return (← sameN k.val i.val) || (← less s |x|)) (List.finRange n)
     return l && r && d) (List.finRange n)
 
 @[simp] theorem spaceP_out (Y : Fin n → ℚ) (s : ℚ) :
     out (spaceP Y s) = true ↔ spaced Y s := by
-  simp -implicitDefEqProofs [spaceP,spaced,and_assoc,imp_iff_not_or,ne_eq]
+  simp -implicitDefEqProofs [spaceP,spaced,Fin.val_inj,and_assoc,imp_iff_not_or,ne_eq]
 
 def arcsP (hn : 0 < n) (b D : ℕ) (Y : Fin n → ℚ) : P (List Arc) := do
   let es ← ordered Y

@@ -14,14 +14,14 @@ def combine (a b : Cost) : P Cost := do
   return ⟨← iadd x y,← issue .mul a.den b.den⟩
 
 @[simp] theorem combine_out (a b : Cost) : out (combine a b) = a.add b := by
-  simp [combine,Cost.add,Cost.cross]
+  simp -implicitDefEqProofs [combine,Cost.add,Cost.cross]
 
 def cheaper (a b : Cost) : P Bool := do
   return !(← ilt (← imul b.num a.den) (← imul a.num b.den))
 
 @[simp] theorem cheaper_out (a b : Cost) : out (cheaper a b) = a.le b := by
   apply Bool.eq_iff_iff.mpr
-  simp [cheaper,Cost.le,Cost.cross]
+  simp -implicitDefEqProofs [cheaper,Cost.le,Cost.cross]
   exact (decide_eq_true_iff).symm
 
 def termP (n D : ℕ) (a b : Tick) : P Cost := do
@@ -34,7 +34,7 @@ def termP (n D : ℕ) (a b : Tick) : P Cost := do
   return ⟨← diff p q,r⟩
 
 @[simp] theorem termP_out (n D : ℕ) (a b : Tick) : out (termP n D a b) = term n D a b := by
-  simp only [termP,term,out_bind,out_pure,issue_out,Op.eval,diff_out,pow_out]
+  simp -implicitDefEqProofs only [termP,term,out_bind,out_pure,issue_out,Op.eval,diff_out,pow_out]
 
 def loss (n D : ℕ) : List Tick → P Cost
   | a :: b :: t => do
@@ -44,18 +44,23 @@ def loss (n D : ℕ) : List Tick → P Cost
 
 @[simp] theorem loss_out (n D : ℕ) (l : List Tick) : out (loss n D l) = eval n D l := by
   induction l using loss.induct with
-  | case1 => simp [loss,eval, *]
+  | case1 => simp -implicitDefEqProofs [loss,eval, *]
   | case2 l h =>
     match l with
     | [] => rfl
     | [_] => rfl
     | x::y::t => exact (h x y t rfl).elim
 
+def sameTick (x y : Tick) : P Bool := do return (← sameN x.1 y.1) && (← sameN x.2 y.2)
+
+@[simp] theorem sameTick_out (x y : Tick) : out (sameTick x y) = decide (x = y) := by
+  apply Bool.eq_iff_iff.mpr; cases x; cases y; simp -implicitDefEqProofs [sameTick]
+
 def best (n D : ℕ) (v : Tick) : List Row → P (Option Row)
   | [] => pure none
   | r :: rs => do
     let p ← best n D v rs
-    if r.last = v then
+    if ← sameTick r.last v then
       match p with
       | none => return some r
       | some s =>
@@ -68,8 +73,8 @@ def best (n D : ℕ) (v : Tick) : List Row → P (Option Row)
   induction rs with
   | nil => rfl
   | cons r rs ih =>
-    simp only [best,out_bind,ih,out_if,out_pure,pick]
-    cases pick n D v rs <;> simp [cost]; rfl
+    simp -implicitDefEqProofs only [best,out_bind,sameTick_out,decide_eq_true_eq,ih,out_if,out_pure,pick]
+    cases pick n D v rs <;> simp -implicitDefEqProofs [cost]; rfl
 
 def layersP (n D : ℕ) (E : List Arc) : ℕ → P (List Row)
   | 0 => pure [start]
@@ -80,7 +85,7 @@ def layersP (n D : ℕ) (E : List Arc) : ℕ → P (List Row)
 
 @[simp] theorem layersP_out (n D : ℕ) (E : List Arc) (k : ℕ) :
     out (layersP n D E k) = table n D E k := by
-  induction k <;> simp [layersP,table, *,List.filterMap_map]; rfl
+  induction k <;> simp -implicitDefEqProofs [layersP,table, *,List.filterMap_map]; rfl
 
 def countsP : List ℕ → P (List ℕ)
   | i::j::t => do
@@ -90,7 +95,7 @@ def countsP : List ℕ → P (List ℕ)
 
 @[simp] theorem countsP_out (l : List ℕ) : out (countsP l) = counts l := by
   induction l using countsP.induct with
-  | case1 => simp [countsP,counts, *]
+  | case1 => simp -implicitDefEqProofs [countsP,counts, *]
   | case2 l h =>
     match l with
     | [] => rfl
@@ -108,9 +113,9 @@ def finishP (n D : ℕ) (E : List Arc) : P (ℚ × List ℕ) := do
 theorem finishP_out (n D : ℕ) (E : List Arc) :
     out (finishP n D E) = (finish n D E).out := by
   rw [(finish_spec ..).1]
-  simp only [finishP,out_bind,layersP_out,best_out,solve]
+  simp -implicitDefEqProofs only [finishP,out_bind,layersP_out,best_out,solve]
   cases pick n D (D,n) (table n D E n) <;>
-    simp [answer,cost,Cost.rat,Rat.divInt_ofNat]
+    simp -implicitDefEqProofs [answer,cost,Cost.rat,Rat.divInt_ofNat]
 
 def probeP (G T : ℕ) (c p m : Cost) : P Bool := do
   let l ← combine ⟨← imul 2 c.num,c.den⟩ ⟨2,T⟩
@@ -119,6 +124,6 @@ def probeP (G T : ℕ) (c p m : Cost) : P Bool := do
 
 @[simp] theorem probeP_out (G T : ℕ) (c p m : Cost) :
     out (probeP G T c p m) = compareProbe G T c p m := by
-  simp [probeP,compareProbe,left,right,twice]
+  simp -implicitDefEqProofs [probeP,compareProbe,left,right,twice]
 
 end LinearZero.GridPath.Meter.Serial.Code

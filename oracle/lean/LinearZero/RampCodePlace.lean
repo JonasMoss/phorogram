@@ -59,14 +59,14 @@ def placeP (D : ℕ) (Y : Fin n → ℚ) (k : Key) (left : Option ℚ) (w : Fin 
     | none => do
       let q ← cut 0 0
       pure (if ← nle 1 q then q else 1)
-  let extra := if k.1.2 = 0 ∧ 0 < u then [(u,0)] else []
+  let extra := if (← sameN k.1.2 0) && (← lt 0 u) then [(u,0)] else []
   return ⟨(← tickP D k.1.1,k.1.2),extra ++ mid,(← tickP D k.2.1.1,k.2.1.2)⟩
 
 @[simp] theorem placeP_out (b : ℕ) (Y : Fin n → ℚ) (k : Key) (left : Option ℚ) (w : Fin n → ℚ) :
     out (placeP (scale b Y) Y k left w) = place b Y k left w := by
   cases left <;>
     simp -implicitDefEqProofs only [placeP,place,out_bind,out_pure,each_out,cutP_out,nle_out,decide_eq_true_eq,
-      tickP_out,max_def,List.mapIdx_eq_zipIdx_map]
+      sameN_out,Bool.and_eq_true,lt_out,tickP_out,max_def,List.mapIdx_eq_zipIdx_map]
 
 def firstP (Y : Fin n → ℚ) : P ℚ := do return (← extrema (List.ofFn Y)).1
 
@@ -81,7 +81,7 @@ def propose (hn : 0 < n) (b D : ℕ) (Y : Fin n → ℚ) (e : ↥(edges Y)) : P 
   let d ← jobData hn e
   let l ← sub z.1 a.1
   let fixed ← placeP D Y k (some a.1) (← anchored d b l)
-  if a.2 = 0 then
+  if ← sameN a.2 0 then
     let x ← firstP Y
     let h ← le 0 x
     let g ← less x z.1
@@ -104,7 +104,7 @@ theorem alt_eq (hn : 0 < n) (e : ↥(edges Y)) :
 
 @[simp] theorem propose_out (hn : 0 < n) (b : ℕ) (e : ↥(edges Y)) :
     out (propose hn b (scale b Y) Y e) = proposals hn b Y e := by
-  simp -implicitDefEqProofs only [propose,out_bind,out_pure,out_if,jobData_out,placeP_out,anchored_out,sub_out,
+  simp -implicitDefEqProofs only [propose,out_bind,sameN_out,out_pure,out_if,jobData_out,placeP_out,anchored_out,sub_out,
     firstP_out hn,le_out,less_out,mul_out,widthsAt_out,branch_out,Bool.and_eq_true,
     decide_eq_true_eq,and_assoc,proposals,(alt_eq hn e).1,(alt_eq hn e).2]
   rfl
