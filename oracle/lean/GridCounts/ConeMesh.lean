@@ -76,4 +76,35 @@ theorem radius (hu : u ≤ κ) (hk : κ ≤ 1/10^13) :
   linarith [d.regular N le_rfl,d.left.2,d.right.1]
 
 end SpikeGrid
+/-- Choose a lower bound before choosing the omitted radius. For each
+such radius, all sufficiently fine grids meet both the probability bound
+and the scale restrictions of the near-tie estimate. -/
+theorem regular_coarse_probability {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {E : Set Ω} {p : ℝ} {limit : Ω → ℝ → ℝ}
+    {U : Set ℝ} {grids : ℕ → Set ℝ} {sites : ℕ → ℕ → ℝ} {size : ℕ → ℕ}
+    {mesh : ℕ → ℝ} {paths : ℕ → Ω → ℝ → ℝ}
+    (hp : p < μ.real E) (hU : Icc (-256) 257 ⊆ U)
+    (hd : ∀ᶠ n in atTop, SpikeGrid (grids n) (sites n) (size n) (mesh n))
+    (hu : Tendsto mesh atTop (nhds 0))
+    (hw : ∀ ω ∈ E, ∃ t, StrictTube U (limit ω) t ∧ ContinuousAt (limit ω) t)
+    (hy : ∀ ω ∈ E, TendstoUniformlyOn (fun n => paths n ω) (limit ω) atTop U)
+    (hm : ∀ n M, MeasurableSet {ω | coarseTrial (grids n) U (sites n) (size n) M (paths n ω)}) :
+    ∀ κ : ℝ, 0 < κ → κ ≤ 1/10^13 → ∀ᶠ n in atTop,
+      0 < ⌊κ/mesh n⌋₊ ∧ 128*⌊κ/mesh n⌋₊ ≤ size n ∧
+      μ.real {ω | coarseTrial (grids n) U (sites n) (size n) ⌊κ/mesh n⌋₊ (paths n ω)}ᶜ ≤ 1-p := by
+  intro κ hk hk'
+  have fine := hu.eventually (gt_mem_nhds hk)
+  have hgrid : ∀ᶠ n in atTop,
+      TrialGrid (grids n) U (sites n) (size n) ⌊κ/mesh n⌋₊ κ := by
+    filter_upwards [hd,fine] with n d hf
+    exact d.trial (by linarith) hU κ
+  have near (t : ℝ) (ht : |t-1/2| ≤ 1/10^12) (δ : ℝ) (hδ : 0 < δ) :
+      ∀ᶠ n in atTop, ∃ j ≤ size n, |sites n j - t| < δ := by
+    filter_upwards [hd,fine,hu.eventually (gt_mem_nhds hδ)] with n d hf hδ'
+    obtain ⟨j,hj,hjt⟩ := d.near (by linarith) _ ht
+    exact ⟨j,hj,hjt.trans_lt hδ'⟩
+  have prob := coarse_probability hp hk hgrid near hw hy (fun n => hm n _)
+  filter_upwards [hd,fine,prob] with n d hf hprob
+  exact ⟨(d.radius hf.le hk').1,(d.radius hf.le hk').2,hprob⟩
+
 end OracleCount.GridCone

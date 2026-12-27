@@ -19,6 +19,9 @@ open OracleCount.GridCone
 #check SlopeOn
 #check histogramFee
 #check coarseTrial
+#check StrictTube
+#check StrictTube.sample
+#check regular_coarse_probability
 #check Trial.miss
 #check Cheap.neighbours
 #check Cheap.residual
@@ -66,6 +69,8 @@ open OracleCount.GridCone
 #print axioms ReferenceSpike.common_knot
 #print axioms ReferenceSpike.common_knot_intervals
 #print axioms CentralGrid.finish
+#print axioms StrictTube.sample
+#print axioms regular_coarse_probability
 #print axioms GuardMGF.infinite
 #print axioms GuardMGF.gaussian
 #print axioms GuardMGF.poisson
