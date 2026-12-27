@@ -212,6 +212,14 @@ near-maximisers. Put $B=L+\frac53\log L$.
   [the example with $f(x)=1/2+x$ and $w=n^{-1/2}$](../lean/Penalised/FastSlopeSumPriceExample.lean).
   [SlopeSumPriceProfile.fixed_gap](../lean/Penalised/FastSlopeSumPriceProfile.lean)
   also gives the [limiting cost of any fixed offset](../notes/critical-optimum.md#risk-differences-and-the-argmin).
+* **Stationary points** (Lean). For strictly positive polynomial densities,
+  [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
+  controls the entire loss of bins meeting [shrinking neighbourhoods of all stationary points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once).
+  The sharp price for this larger class remains open.
+* **Why the positive floor matters** (Paper, no independent AI review).
+  For $f(x)=2x$ and $w=1/\lceil\sqrt n\rceil$, least-squares fitting with the
+  prescribed mixed KL loss admits one-unit fits for which the stated price
+  fails. See the [counterexample for polynomial densities](../notes/critical-optimum.md#counterexample-for-polynomial-densities).
 * **Short-bin loss** (Lean). If $\lambda/L\to1$, the centered price
   $\lambda-L-\frac{11}3\log L$ converges to a fixed $s$ exactly when $L$ times the
   contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to
@@ -364,6 +372,7 @@ Crude interval bounds handle the edges and zeros of $f$.
 
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
   on every density where $f'^2/f$ is nearly constant.
+* [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
 * The total loss for $q>1$ in the sample model.
 * An oracle for the number of bins, for samples instead of the local model.
 * Least width $1/n$. The counts are then not close to normal.
