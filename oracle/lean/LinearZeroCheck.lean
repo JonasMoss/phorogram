@@ -287,3 +287,6 @@ example :
 #print axioms GridPath.Meter.Serial.Code.expected_arithmetic
 #print axioms GridPath.Meter.Serial.Code.Count.instruction_bound
 #print axioms GridPath.Meter.Serial.Code.Count.expected_of_width
+#print axioms GridPath.Meter.Serial.Code.Width.width_bound
+#print axioms GridPath.Meter.Serial.Code.Width.budget
+#print axioms GridPath.Meter.Serial.Code.Width.expected_ramp_arithmetic

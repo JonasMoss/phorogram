@@ -11,3 +11,4 @@ public import LinearZero.RampBisectQ
 public import LinearZero.RampBatch
 public import LinearZero.RampCodeCost
 public import LinearZero.RampCodeCountExpected
+public import LinearZero.RampCodeWidthExpected
