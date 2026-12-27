@@ -61,10 +61,10 @@ theorem residual (r : Neighbours x n i j) :
   have hr := h.approach hj (by linarith [r.right,(abs_le.mp r.lastTip).2])
   have ht : pathCost E x 0 i + pathCost E x (j+1) n ≤ 2/10^9 := by
     linarith only [hl,hr,h.total,
-      path_join E x (Nat.zero_le i) (Nat.le_succ i), path_next E x i,
-      path_join E x (Nat.zero_le (i+1)) (show i+1 ≤ j from hi),
-      path_join E x (Nat.zero_le j) (Nat.le_succ j), path_next E x j,
-      path_join E x (Nat.zero_le (j+1)) (show j+1 ≤ n from hj),
+      pathCost_add E x (Nat.zero_le i) (Nat.le_succ i), pathCost_single E x i,
+      pathCost_add E x (Nat.zero_le (i+1)) (show i+1 ≤ j from hi),
+      pathCost_add E x (Nat.zero_le j) (Nat.le_succ j), pathCost_single E x j,
+      pathCost_add E x (Nat.zero_le (j+1)) (show j+1 ≤ n from hj),
       h.nonneg (i := i+1) hj.le]
   exact ⟨by linarith only [ht,h.nonneg (i := j+1) (le_refl n)],
     by linarith only [ht,h.nonneg (i := 0) (hi.trans hj).le]⟩

@@ -35,17 +35,7 @@ structure Cheap (S : Set ℝ) (W : ℝ → ℝ) (E : ℝ → ℝ → ℝ) (x : �
     (1-1/10^12)*(x (i+1)-x i)^3/12 ≤ E (x i) (x (i+1))
   total : pathCost E x 0 n ≤ 1/48 + 1/10^9
 
-variable {S : Set ℝ} {W : ℝ → ℝ} {t : ℝ} {E : ℝ → ℝ → ℝ} {x : ℕ → ℝ} {i j k n : ℕ}
-
-theorem path_join (E : ℝ → ℝ → ℝ) (x : ℕ → ℝ) (h : i ≤ j) (h' : j ≤ k) :
-    pathCost E x i j + pathCost E x j k = pathCost E x i k :=
-  Finset.sum_Ico_consecutive _ h h'
-
-theorem path_next (E : ℝ → ℝ → ℝ) (x : ℕ → ℝ) (i : ℕ) :
-    pathCost E x i (i+1) = E (x i) (x (i+1)) := by
-  unfold pathCost
-  rw [Finset.sum_Ico_succ_top (le_refl i)]
-  simp
+variable {S : Set ℝ} {W : ℝ → ℝ} {t : ℝ} {E : ℝ → ℝ → ℝ} {x : ℕ → ℝ} {i j n : ℕ}
 
 namespace Cheap
 variable (h : Cheap S W E x n)
@@ -73,7 +63,7 @@ theorem nonneg (hj : j ≤ n) : 0 ≤ pathCost E x i j := by
 
 theorem part {u v : ℕ} (hui : u ≤ i) (hij : i ≤ j) (hjv : j ≤ v) (hv : v ≤ n) :
     pathCost E x i j ≤ pathCost E x u v := by
-  linarith only [path_join E x hui hij, path_join E x (hui.trans hij) hjv,
+  linarith only [pathCost_add E x hui hij, pathCost_add E x (hui.trans hij) hjv,
     h.nonneg (i := u) (hij.trans (hjv.trans hv)), h.nonneg (i := j) hv]
 
 /-- The same affine minorant on every edge cancels all intermediate values. -/
@@ -98,7 +88,7 @@ theorem tangent_sum (hij : i ≤ j) (hj : j ≤ n) (v : ℝ) :
   linarith
 
 theorem edge_cost (hi : i < n) : E (x i) (x (i+1)) ≤ 1/48 + 1/10^9 := by
-  rw [← path_next E x i]
+  rw [← pathCost_single E x i]
   exact (h.part (Nat.zero_le _) (Nat.le_succ _) hi le_rfl).trans h.total
 
 theorem short (hi : i < n) : x (i+1) - x i < 3/4 := by
@@ -116,7 +106,7 @@ theorem no_wall (s : Spike S W t) (hi : i ≤ n) : W (x i) < 5 := by
 theorem tiny {a b : ℕ} (ha : a ≤ i) (hb : i < b) (hbn : b ≤ n)
     (he : pathCost E x a b ≤ 2/10^9) : x (i+1)-x i < 1/200 := by
   have h1 := h.part ha (Nat.le_succ _) hb hbn
-  rw [path_next] at h1
+  rw [pathCost_single] at h1
   by_contra! hle
   have hc := pow_le_pow_left₀ (by norm_num) hle 3
   linarith only [hc, h.cubic (hb.trans_le hbn), h1, he]
