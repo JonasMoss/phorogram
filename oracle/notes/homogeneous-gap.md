@@ -379,7 +379,7 @@ the reported results.
 each of the following regions, allowing an expected score deficit $o(L)$
 at each fixed tuning.
 
-* $\delta\le0.0006$ or $\delta\ge2.61$, at every price.
+* $\delta\le0.0006$ or $\delta\ge2.57$, at every price.
 * $\lambda\ge9.75$ at every floor. For floors at least $1.5,2,2.5$ the
   respective price thresholds drop to $9.65,9.50,9.27$.
 * In each column below, both parameters may be anywhere from their
@@ -395,9 +395,9 @@ count](knot-tilt.md#positive-excess-at-the-penalised-count) on a separate
 set of parameters.
 
 For the strict comparison with $r_*$ the
-[wide-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
-also covers $2.60\le\delta<2.61$ at the lower level $0.8264$.
-In particular the remaining zero-price interval is $1.02<\delta<2.60$.
+[wide-bin bound](bin-response.md#6-inverting-the-unit-average)
+also covers $2.56\le\delta<2.57$ at the lower level $0.8267$.
+In particular the remaining zero-price interval is $1.02<\delta<2.56$.
 The argument bounds the loss directly. A separate
 [noise comparison](knot-tilt.md#many-movable-knots-near-the-largest-count)
 handles counts near the largest feasible one, leaving the sign of
@@ -566,8 +566,8 @@ $\sqrt2\,\operatorname{arctanh}(1/\sqrt2)=\sum_{j\ge0}2^{-j}/(2j+1)$
 through $j=17$ with a geometric upper tail. At $\lambda=9.75$ the
 score in (4) exceeds $1.824-\mu_0\lambda$, and $2/(3d)<\mu_0$, so
 the contradiction persists for all higher prices. The
-[within-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
-already covers $\delta\ge2.61$. Section 8 lowers the price threshold
+[within-bin bound](bin-response.md#6-inverting-the-unit-average)
+already covers $\delta\ge2.57$. Section 8 lowers the price threshold
 further for some floors.
 
 ### Narrow floors at every price

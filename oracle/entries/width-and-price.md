@@ -79,11 +79,11 @@ Brownian motion with slope 1.
 * So fitted bins win when $I/J^{1/3}$ is small, that is, when the steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
   $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
 * **Computer-assisted.** The [risk bound of $0.83$](../notes/homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
-  holds at every price for least width $\delta\le0.0006$ or $\delta\ge2.61$,
+  holds at every price for least width $\delta\le0.0006$ or $\delta\ge2.57$,
   at every width for price $\lambda\ge9.75$, and in parts of the interior.
   At zero price the strict comparison with $r_*$ remains open for
-  $1.02<\delta<2.60$. The [wide-bin proof](../notes/bin-response.md#4-keeping-the-variation-within-a-bin)
-  gives $0.8264>r_*$ on the strip from $2.60$ to $2.61$.
+  $1.02<\delta<2.56$. The [wide-bin proof](../notes/bin-response.md#6-inverting-the-unit-average)
+  gives $0.8267>r_*$ on the strip from $2.56$ to $2.57$.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   shows where choosing the bins by their fit increases the expected noise.
 * **Paper.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
