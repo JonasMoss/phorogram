@@ -12,6 +12,10 @@
 
 ![Loss against gamma](gamma.png)
 
+![How the two are built, on one sample](construction.png)
+
+*One sample, picked to show the difference: `python picture.py construction.png 335`.*
+
 ## Main run
 
 Loss per unit length, middle half, mesh $1/64$, $L=64$, 4000 paths, the same for all rules. Best $\lambda$ in brackets. Standard errors are at most 0.006. *Diff* is pruned minus the string, with paired standard error.
