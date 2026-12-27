@@ -126,4 +126,11 @@ theorem equal (hc : Clear f Y α γ w h L x (x+tileWidth h L) K p q) :
   rw [unchanged hall] at hd
   exact hd.trans (add_le_add (above J hk Y hall) (min_le_left ..))
 
+
+/-- The same event treats a high base price with zero surcharge. -/
+theorem large (he : Effective f Y α γ w h L x K U c) (hp : L+c*log L ≤ p) :
+    value f α γ w h L K p v 0 x Y = clean f α γ w h L K p v x Y := by
+  have hp' : p ∈ Icc 0 (2*L) := ⟨by linarith [J.price.1,J.safe.level],J.price.2⟩
+  exact equal J hk (he p hp' 0 le_rfl (by simpa only [zero_div,add_zero] using hp))
+
 end OracleCount.Penalised.Extreme.Fast.SlopeSumTerminalValue

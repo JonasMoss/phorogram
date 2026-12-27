@@ -19,18 +19,17 @@ theorem single (α p r : ℝ) (Y : Fin n → ℝ) (a b : ℝ) :
     criterion α p Y {(a,b)}/r^α = actual α p r Y a b := by
   rw [← sum_actual, Finset.sum_singleton]
 
-theorem merge (ha : 0 ≤ α) (hp : 0 < r) (hu : r ≤ U) (hab : a < b) (hbc : b < c)
+theorem merge (hp : 0 < r) (hab : a < b) (hbc : b < c)
     (h₁ : ShapeMerge.cost α p r Y a b + ShapeMerge.cost α p r Y b c ≤ p + m)
-    (h₂ : -1 ≤ ShapeMerge.cost α p r Y a c) (hm : 0 ≤ m) :
+    (h₂ : -1 ≤ ShapeMerge.cost α p r Y a c) :
     criterion α p Y {(a,b)} + criterion α p Y {(b,c)} - criterion α p Y {(a,c)} ≤
-      (m+1)*U^α := by
+      (m+1)*r^α := by
   have hl : (criterion α p Y {(a,b)} + criterion α p Y {(b,c)} -
       criterion α p Y {(a,c)})/r^α ≤ m + 1 := by
     rw [sub_div,add_div,single,single,single]
     unfold ShapeMerge.cost at h₁ h₂
     linarith only [h₁,h₂,affine_split α p r Y hab.le hbc.le]
-  exact ((div_le_iff₀ (rpow_pos_of_pos hp _)).mp hl).trans
-    (mul_le_mul_of_nonneg_left (rpow_le_rpow hp.le hu ha) (by positivity))
+  exact (div_le_iff₀ (rpow_pos_of_pos hp _)).mp hl
 
 theorem anchor (hr : ShapeResidual.Ready n w J α l M h L)
     (hf : Dens f g) (hs : Slopes f l U) (hl : 0 < l)
@@ -60,8 +59,8 @@ theorem pair (hr : ShapeResidual.Ready n w J α l M h L)
     (hnear : ∀ x ∈ Icc a c, ∀ y ∈ Icc a c, |f x-f y| ≤ M*h)
     (hZ : pairScore (densLaw f) (a,b,c) Y ≤ T) (ht : T ≤ 2*L)
     (hshort : b-a ≤ h/L^6 ∨ c-b ≤ h/L^6) :
-    criterion α p Y {(a,b)} + criterion α p Y {(b,c)} - criterion α p Y {(a,c)} ≤
-      (max (T-p) 0+13)*U^α := by
+    ∃ r ∈ Icc l U, criterion α p Y {(a,b)} + criterion α p Y {(b,c)} -
+      criterion α p Y {(a,c)} ≤ (T-p+13)*r^α := by
   have hab := sub_pos.mp (hw.trans_le he)
   have hbc := sub_pos.mp (hw.trans_le hd)
   have h₃ := h₁.trans hab.le
@@ -87,9 +86,9 @@ theorem pair (hr : ShapeResidual.Ready n w J α l M h L)
     ((le_add_of_nonneg_left (sq_nonneg _)).trans (hZ.trans ht)) hright
   have hz := (ShapeResidual.envelope hr ha hl hw hY h₁ h₂ (by linarith : w ≤ c-a)
     hr₀ (havg a c le_rfl (hab.trans hbc) le_rfl) hp).1
-  have hm : 0 ≤ max (T-p) 0 + 12 := by linarith [le_max_right (T-p) 0]
-  have hn := merge ha (hl.trans_le hv.1) hv.2 hab hbc
-    (by linarith only [hx,hy,hZ,le_max_left (T-p) 0]) hz hm
+  refine ⟨r,hv,?_⟩
+  have hn := merge (m := T-p+12) (hl.trans_le hv.1) hab hbc
+    (by linarith only [hx,hy,hZ]) hz
   linarith only [hn]
 
 end OracleCount.Penalised.Extreme.Fast.SlopeSumTerminalCost

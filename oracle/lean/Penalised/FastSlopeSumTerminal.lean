@@ -29,7 +29,7 @@ theorem deterministic (P : MarkedCell.Model (ext f) g l U M) (ha : 0 ≤ α)
     (hc : Controlled f Y α γ w h L x y R s)
     (hscan : ShapeLocalPair.Good (densLaw (ext f)) Y w (h*L^3) x y T)
     (hT : T ≤ 2*L) (hK : K ∈ Icc (0:ℝ) L) (hp : p ∈ Icc 0 (2*L))
-    (hq : 0 ≤ q) (hbig : (max (T-p) 0+13)*U^α + 3*K + 1 < q) :
+    (hq : 0 ≤ q) (hbig : ∀ r ∈ Icc l U, (T-p+13)*r^α + 3*K + 1 < q) :
     Clear f Y α γ w h L x y K p q := by
   intro v hv B hfit e he
   by_contra! hshort
@@ -57,9 +57,9 @@ theorem deterministic (P : MarkedCell.Model (ext f) g l U M) (ha : 0 ≤ α)
     rw [mul_assoc]
     refine mul_le_mul_of_nonneg_left (abs_le.mpr ?_) P.nn
     constructor <;> linarith only [hu.1,hu.2,ht.1,ht.2,h₃,h₄]
-  have hcost := SlopeSumTerminalCost.pair hr P.dens P.slopes P.pos hg ha hw hp
+  obtain ⟨r,hr',hcost⟩ := SlopeSumTerminalCost.pair hr P.dens P.slopes P.pos hg ha hw hp
     h₅ h₆ hd he' (mul_nonneg P.nn (by positivity)) hm hz hT hs
-  linarith only [hbig,hsave,hcost]
+  linarith only [hbig r hr',hsave,hcost]
 
 theorem tile_length (hh : 0 < h) (hL : 1 < L) (x : ℝ) :
     h/L^6 < x+tileWidth h L - x := by
@@ -67,38 +67,51 @@ theorem tile_length (hh : 0 < h) (hL : 1 < L) (x : ℝ) :
   exact (div_lt_self hh (one_lt_pow₀ hL (by decide : (6:ℕ) ≠ 0))).trans_le
     (le_mul_of_one_le_right hh.le (one_le_pow₀ hL.le))
 
-def threshold (C K U α : ℝ) := (C+13)*U^α + 3*K + 2
+def threshold (C K l α : ℝ) := C+13+(3*K+2)/l^α
 
-theorem enough (hC : 0 < c) (hu : 0 < U) (hK : 0 ≤ K) (hp : L ≤ p)
-    (hL : 1 ≤ log L) (hq : threshold c K U α * log L ≤ q) :
-    (max (L+c*log L-p) 0+13)*U^α + 3*K + 1 < q := by
-  have hpos := rpow_pos_of_pos hu α
-  have hl := zero_lt_one.trans_le hL
-  have hm : max (L+c*log L-p) 0 ≤ c*log L := max_le (by linarith) (by positivity)
-  unfold threshold at hq
-  linarith only [hq,mul_le_mul_of_nonneg_right hm hpos.le,
-    mul_le_mul_of_nonneg_left hL hpos.le,mul_le_mul_of_nonneg_left hL hK,hL]
+theorem enough (hl : 0 < l) (hu : l ≤ U) (hK : 0 ≤ K) (ha : 0 ≤ α)
+    (hL : 1 ≤ log L) (hq : 0 ≤ q)
+    (h : L + threshold c K l α * log L ≤ p + q/U^α) :
+    ∀ r ∈ Icc l U, (L+c*log L-p+13)*r^α + 3*K + 1 < q := by
+  intro r hr
+  have h₁ := rpow_pos_of_pos hl α
+  have h₂ := rpow_pos_of_pos (hl.trans_le hu) α
+  have h₃ := rpow_pos_of_pos (hl.trans_le hr.1) α
+  have h₄ := mul_le_mul_of_nonneg_left (rpow_le_rpow hl.le hr.1 ha)
+    (by positivity : 0 ≤ (3*K+2)/l^α)
+  rw [div_mul_cancel₀ _ h₁.ne'] at h₄
+  have h₅ := mul_le_mul_of_nonneg_left (rpow_le_rpow (hl.le.trans hr.1) hr.2 ha)
+    (div_nonneg hq h₂.le)
+  rw [div_mul_cancel₀ _ h₂.ne'] at h₅
+  have hx : L+c*log L-p+13+(3*K+2)/l^α ≤ q/U^α := by
+    unfold threshold at h
+    linarith only [h,hL,mul_le_mul_of_nonneg_left hL
+      (by positivity : 0 ≤ (3*K+2)/l^α)]
+  linarith only [h₄,h₅,mul_le_mul_of_nonneg_right hx h₃.le]
 
+def Effective (f : ℝ → ℝ) (Y : Fin n → ℝ) (α γ w h L x K U c : ℝ) : Prop :=
+  ∀ p ∈ Icc (0:ℝ) (2*L), ∀ q, 0 ≤ q → L + c*log L ≤ p + q/U^α →
+    Clear f Y α γ w h L x (x+tileWidth h L) K p q
 
 def Last (f : ℝ → ℝ) (Y : Fin n → ℝ) (α γ w h L x K c : ℝ) : Prop :=
   ∀ p ∈ Icc L (2*L), ∀ q, c*log L ≤ q →
     Clear f Y α γ w h L x (x+tileWidth h L) K p q
 
-theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f)
+theorem effective (reg : Regime atTop N V W A) (hf : H1Density f)
     (P : Conditions f D S l U) (hs : S.Nonempty) (ha : 0 ≤ α) (hg : 0 ≤ γ)
     (hK : 0 ≤ K) (j : ℕ) :
     ∃ c > (0:ℝ), ∃ C > (0:ℝ), ∀ᶠ i in atTop, ∀ e ∈ S,
       ∀ x, e.1 ≤ x → x+tileWidth (W i) (V i) ≤ e.2 →
         ∃ E : Set (Fin (N i) → ℝ), MeasurableSet E ∧
           (ScanPooled.data f (N i)).real E ≤ C/(V i)^j ∧ ∀ Y ∉ E,
-          Last f Y α γ (A i) (W i) (V i) x K c := by
+          Effective f Y α γ (A i) (W i) (V i) x K U c := by
   obtain ⟨M,hm⟩ := MarkedPieces.model hf P
   have hu := P.pos.trans_le hm.ordered
   obtain ⟨R,hR,_,_,hctrl⟩ := SlopeSumTileBound.uniform reg hf P hs ha hg
   obtain ⟨C₀,hC₀,hctrl⟩ := hctrl j
   obtain ⟨c,hc,C₁,hC₁,hsca⟩ := SlopeSumTileScan.uniform reg hf P j
   obtain ⟨C₂,hC₂,hhei⟩ := ShapeHeight.eventual_dens reg P.pos hu j
-  have hthreshold : 0 < threshold c K U α := by unfold threshold; positivity
+  have hthreshold : 0 < threshold c K l α := by have := P.pos; unfold threshold; positivity
   have hl : Tendsto (fun i => V i^3) atTop atTop :=
     (tendsto_pow_atTop (by decide : 3 ≠ 0)).comp reg.level
   have hready := ShapeResidual.eventually_ready reg P.pos
@@ -127,13 +140,32 @@ theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f)
     refine (measureReal_union_le ..).trans (add_le_add
       ((measureReal_union_le ..).trans (add_le_add ht ht')) (hG.trans ?_))
     gcongr
-  intro Y hY p hp q hq
+  intro Y hY p hp q hq' hq
   change 1 ≤ log (V i) at hlog
-  have hq' := (mul_nonneg hthreshold.le (zero_le_one.trans hlog)).trans hq
   exact deterministic hm ha hr hw hx' hy' (tile_length hr.pos hL x)
     hR hR' (hg'' Y (fun h => hY (.inr h)))
     (hg Y (fun h => hY (.inl (.inl h)))) (hg' Y (fun h => hY (.inl (.inr h))))
-    hj.1 ⟨hK,hk⟩ ⟨hV.le.trans hp.1,hp.2⟩ hq' (enough hc hu hK hp.1 hlog hq)
+    hj.1 ⟨hK,hk⟩ hp hq' (enough P.pos hm.ordered hK ha hlog hq' hq)
 
+
+theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f)
+    (P : Conditions f D S l U) (hs : S.Nonempty) (ha : 0 ≤ α) (hg : 0 ≤ γ)
+    (hK : 0 ≤ K) (j : ℕ) :
+    ∃ c > (0:ℝ), ∃ C > (0:ℝ), ∀ᶠ i in atTop, ∀ e ∈ S,
+      ∀ x, e.1 ≤ x → x+tileWidth (W i) (V i) ≤ e.2 →
+        ∃ E : Set (Fin (N i) → ℝ), MeasurableSet E ∧
+          (ScanPooled.data f (N i)).real E ≤ C/(V i)^j ∧ ∀ Y ∉ E,
+          Last f Y α γ (A i) (W i) (V i) x K c := by
+  obtain ⟨_,hm⟩ := MarkedPieces.model hf P
+  have hu := rpow_pos_of_pos (P.pos.trans_le hm.ordered) α
+  obtain ⟨c,hc,C,hC,hi⟩ := effective reg hf P hs ha hg hK j
+  refine ⟨c*U^α,by positivity,C,hC,?_⟩
+  filter_upwards [hi,reg.level.eventually (eventually_ge_atTop 1)] with i hi hl e he x hx hy
+  obtain ⟨E,hE,h₁,h₂⟩ := hi e he x hx hy
+  refine ⟨E,hE,h₁,?_⟩
+  intro Y hY p hp q hq
+  have ht : c * log (V i) ≤ q / U^α := (le_div_iff₀ hu).mpr (by linarith only [hq])
+  have hq' := (mul_nonneg (mul_nonneg hc.le hu.le) (log_nonneg hl)).trans hq
+  exact h₂ Y hY p ⟨(zero_le_one.trans hl).trans hp.1,hp.2⟩ q hq' (add_le_add hp.1 ht)
 
 end OracleCount.Penalised.Extreme.Fast.SlopeSumTerminal
