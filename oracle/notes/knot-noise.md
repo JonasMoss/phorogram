@@ -30,6 +30,8 @@ For a common list the [lower tail](#paths-close-to-the-minimum-loss)
 has order $\sqrt v$ for excess $v$ near zero. Even allowing
 [all competing lists with as many or more bins](#why-moving-the-cuts-alone-cannot-suffice)
 leaves the mean too low to prove the comparison.
+On long intervals, [replacing disjoint triples](#replacing-three-bins-near-the-maximum-count)
+forces a positive fraction of spare length at every price at $d=1.9$.
 Whether the full window mean exceeds $r_*$ is open.
 See [how to resume the calculation](#resuming-the-radius-six-calculation).
 
@@ -178,6 +180,319 @@ The last bound matters when applying the [many-cut noise
 comparison](knot-tilt.md#many-movable-knots-near-the-largest-count).
 That result concerns small positive spare length per bin. Neither
 argument locates its threshold relative to the typical penalised count.
+
+## Replacing three bins near the maximum count
+
+### A count bound using only three bins against two
+
+**Proposition (Computer-assisted).** At floor $d=1.9$, the following
+holds with probability at least $1-\exp(-cL)$ for all sufficiently
+large $L$, with an absolute $c>0$. Use $L$ for the horizon in
+units of $d$. Every list of $m$ bins of widths at least $d$ with
+$$
+ 1-m/L\le1/150
+$$
+admits more than $10^{-8}\lfloor149L/450\rfloor$ disjoint triples
+of consecutive bins on which a replacement by two bins with the same
+outer endpoints increases the unpriced score by more than $0.01$.
+The two new widths can be taken strictly above the floor. Thus such
+lists have score deficit above $3\cdot10^{-11}L$ at every nonnegative
+price. This bound uses no assumption on loss. The
+[ordered-cut bound](homogeneous-gap.md#ordered-cuts-and-little-spare-length)
+gives a stronger count restriction under a loss bound.
+An independent AI agent checked this proof and the program. No human has read this.
+
+**A search from left to right.** In floor units the cumulative data
+are $Y(x)=W(x)+Tx^2/2$, $T=d^{3/2}$, with standard Brownian $W$
+extended to the half line. Scores are unchanged. Starting at $x$,
+consider for $0\le h\le0.15$ all four cuts
+$$
+ x+j+u_j,\qquad j=0,1,2,3,\qquad 0\le u_0\le u_1\le u_2\le u_3\le h.
+$$
+Call a triple admissible if no two-bin competitor with a single
+interior cut in $[x+1+h,x+2]$ improves unpriced score by more
+than $0.01$. The whole interval is feasible. A strict improvement
+above this threshold persists at an interior point, with both new
+widths strict. Let $S(x)$ be the least $h$ admitting any triple,
+or $0.15$ if none exists. We will show
+$$
+ E S(0)>0.0203. \tag{T3}
+$$
+Existence at one $h$ implies existence at every larger $h$ in the
+range. The comparison is continuous in the cuts, $h$ and the path
+on compact intervals. By compactness the existence test at $h$ is
+closed and uses only the path through $x+3+h$. Thus whenever $x$
+is a stopping time so is $x+3+S(x)$. By the strong Markov property
+$S(x)$ has the starting law independently of the path up to $x$,
+since adding an affine function does not change score differences.
+
+Put $n=\lfloor149L/450\rfloor$. Fix a subset of at most $10^{-8}n$
+indices among $0,\ldots,n-1$. Starting at $x_0=0$, advance by three
+at these indices and by $3+S(x_i)$ at the others. If a list has at
+least $3n$ bins and its disjoint triples beginning at bins $3i+1$
+have no improvement above $0.01$ except possibly at the chosen
+indices, its cut after bin $3i$ is at least $x_i$ by induction.
+Indeed in a tested triple the shifts measured from $x_i$ are
+nonnegative and ordered. If the last shift is below $0.15$ then
+the triple is admissible there. Thus $x_n\le L$.
+
+But $(L-3n)/n\to3/149<0.02014$. For each fixed subset the $n$
+increments beyond three are independent, lie in $[0,0.15]$ and
+by (T3) have average expectation above $0.02029$. Hoeffding's
+inequality gives $P(x_n\le L)\le\exp(-2\cdot10^{-6}n)$ for large
+$L$. There are at most $\exp(2\cdot10^{-7}n)$ subsets, by the
+binomial entropy bound $H(p)\le p(1-\log p)$ at $p=10^{-8}$.
+This proves the claim from (T3). All the replacements can be made
+together, each also saving one price.
+
+**Three gaps and four strips.** Take $x=0$ and fix $0<h\le0.15$.
+Write $g=1-h$. The incumbent has three bins, each containing one
+whole gap of length $g$ between the strips $[j,j+h]$.
+Subtract the common affine slope $T(3+h)/2$ from the data. Also
+subtract the average Brownian slope $m_0$ across the three gaps
+combined. The remaining slopes across the gaps are
+$$
+ z_1=-a-w/2,\qquad z_2=w,\qquad z_3=a-w/2.
+$$
+By taking orthogonal contrasts of the three increments,
+$m_0,a,w$ are independent normals with means $0,T,0$ and
+variances $1/(3g),1/(2g),2/(3g)$ respectively. Condition on
+$a,w$. The middle gap has, in addition to its chord, a standard
+Brownian bridge scaled by $\sqrt g$ and the deterministic term
+$-Tg^2u(1-u)/2$ at fraction $u$ of the gap. Let $B$ be the
+negative of this standard bridge. It is independent of $m_0$ and
+the paths of increments on the strips.
+
+Take trial heights $-r,r$ for the challenger, $r>0$ chosen using
+$a,w$. For a constant height $f$ on a segment with detrended
+increment $X$ and length $l$, use score $2fX-lf^2$. Replacing it
+by the empirical height gains $(X-fl)^2/l$. Use trial heights $z_i$
+for the incumbent. By direct integration on the gaps the challenger's
+trial advantage there is
+$$
+ 4r\sqrt g\left[B(u)+\sqrt g\,w(1/2-u)+Tg^{3/2}u(1-u)/2\right]
+ -g[r^2+2(a-r)^2+3w^2/2].
+$$
+On the strips there are six possible pieces. List the challenger
+height $f$, incumbent height $z$ and deterministic slope $b$ at
+the strip centre for each piece,
+$$
+ (-r,z_1,-3T/2),\ (-r,z_1,-T/2),\ (-r,z_2,-T/2),\
+ (r,z_2,T/2),\ (r,z_3,T/2),\ (r,z_3,3T/2).
+$$
+Every piece is a prefix or suffix of its strip. Its adverse trial
+score difference is bounded simultaneously over all endpoints
+by a nonnegative variable with conditional expectation at most
+$$
+ h[(f-b)^2-(z-b)^2]_+
+ +|f-z|\left[2\sqrt{2h/\pi}+h\sqrt{2/\pi}\,\sigma+Th^2/4\right],
+ \qquad \sigma=1/\sqrt{3g}.
+$$
+Indeed take separate positive maxima for the constant term at
+the centre, the signed Brownian increment, the term in $m_0$
+and the residual linear drift. Reflection gives the Brownian
+mean, $E(m_0)_+=\sigma/\sqrt{2\pi}$ and a prefix or suffix
+has absolute first moment about the centre at most $h^2/8$.
+
+For the incumbent's empirical gain write
+$\mu_i=(i-2)T$, $i=1,2,3$. Each bin length is at least one
+and the gap contributes zero residual at $z_i$. Its two strip
+residuals together have absolute supremum with conditional $L^2$
+norm at most
+$$
+ D_i=2\sqrt{h(1+2/\pi)}+Th/2+
+                 2h\sqrt{\sigma^2+(z_i-\mu_i)^2}.
+$$
+For the noise, bound the positive supremum by the sum of two
+independent absolute normals of variance parameter $h$, and
+likewise for the negative supremum. The square of the larger is
+at most the sum of the squares. Relative to $\mu_i$ the deterministic
+drift has opposite signs on the strips and integrates in absolute
+value to $Th/2$ on each full strip. The last term bounds the
+constant offset on length at most $2h$. Apply the triangle
+inequality in $L^2$.
+
+Let $v$ be the sum of $0.01$, the gap deduction, the six strip
+bounds and $\sum_i D_i^2$, divided by $2r\sqrt g$. The same
+expression using the underlying random upper bounds defines a
+nonnegative random threshold $V$ independent of $B$ conditionally
+on $a,w$, with conditional mean at most $v$. Every triple is
+defeated at once if
+$$
+ 2\max_{0\le u\le1}
+ \left[B(u)+\sqrt g\,w(1/2-u)+Tg^{3/2}u(1-u)/2\right]> V.
+$$
+
+**A crossing probability.** Write $b=\sqrt g\,w$ and
+$M=\max_u[B(u)+b(1/2-u)]$. For a fixed threshold $v>0$ put
+$D=(v^2-b^2)_+$ and $R(v)=\bar\Phi(v)/\varphi(v)$. For any
+$0\le\beta\le 2.05\le Tg^{3/2}$ the crossing probability at $v$
+is at least
+$$
+ \exp\left[-D/2+\beta D R(v)/4-\beta^2/24\right]. \tag{C3}
+$$
+When $v\le |b|$ the crossing has probability one by reflection.
+Otherwise $P(2M>v)=\exp(-D/2)$ and
+$$
+ E\left[\int_0^1 B(u)\,du\ \middle|\ 2M>v\right]=D R(v)/4.
+$$
+To see this let $I=\int B$, which has variance $1/12$ and
+$\operatorname{Cov}(I,B(u))=u(1-u)/2$. Exponential tilting by
+$\exp(\beta I-\beta^2/24)$ adds $\beta u(1-u)/2$ to the
+bridge. Differentiating at zero for a smooth bounded function
+$F(2M)$ with bounded derivative gives
+$$
+ E[I F(2M)]=E[F'(2M)U(1-U)],
+$$
+where $U$ is the unique maximising time. This follows by testing
+the two maximisers in each other's path and using uniqueness and
+compactness. Approximate the step at $v$ by smooth transitions with
+derivatives of mass one on shrinking intervals. By the
+[conditional time formula](homogeneous-gap.md#the-joint-law-needed-for-the-decision)
+for bridge endpoint $-b$, the conditional mean of $U(1-U)$ at
+$2M=v$ is $D R(v)/(4v)$. It is continuous there, and $2M$ has
+density $v\exp(-D/2)$. This proves the conditional identity.
+Now tilt at $\beta$ and use Jensen conditional on crossing by
+the untilted process. Increasing the added parabola can only help,
+proving (C3).
+
+**Integer calculation.** The
+[checker](../sim/homogeneous/check-local-triples.py) uses a
+rectangular grid on $0\le a\le6$, $0\le |w|\le3$ of step $1/20$.
+The joint density in these variables is
+$$
+ \frac{\sqrt3\,g}{\pi}
+ \exp[-g(a-T)^2-3g w^2/4].
+$$
+Use $\sqrt3/\pi>0.55132$ and bound each squared deviation from above
+on its cell. Each cell tries $r$ equal to $0.8,0.9,1$ times its
+$a$ midpoint, raised to $0.5$ if necessary. Take the smallest upper
+bound on $v$. Bound squares of linear combinations by endpoint
+bounds, reversing for subtracted squares. In particular use
+$\sum|f-z|=4\max(|r-a|,|w|/2)+2\max(r,|w|)$ for the six pieces.
+Both this sum and the total deductions are unchanged by reflecting
+$w$ and swapping left and right.
+
+To integrate over the random $V$ use affine minorants of (C3).
+Round $|b|$ down to a multiple of $0.1$ at the smallest value in
+the cell, capped at $2.5$. At $v=i/1000$, $1\le i\le6000$, use
+$$
+ R_0=\frac{v(v^2+5)}{v^4+6v^2+3}\le R(v)
+$$
+by integrating $(x-v)^4\varphi(x)$ over $x>v$. Use the rounded
+$|b|$ to compute $D$ and round $\min(2.05,3D R_0)$ down at
+$10^{-4}$ for $\beta$. Check $\beta R_0\le2$, so rounding
+$|b|$ down is safe. For a slope $-j/1000$ with
+$j=1,11,\ldots,691$ use as intercept the minimum of $6j/1000$
+and all the right-end probability bounds plus $j(i-1)/10^6$.
+Monotonicity of the true crossing probability in the threshold
+proves the line valid on each interval and it is nonpositive beyond
+six. Take expectations first, then maximise over the lines and
+zero at the upper bound on $E[V\mid a,w]$ rounded up at $0.001$.
+
+The program uses $2.618969<T<2.618970$,
+$\sqrt{2/\pi}<0.798$ and $1+2/\pi<1.637$. In units of $10^{-6}$
+it adds two units to the radius $3/80$ for combinations of $a,w$
+involving a rounded deterministic slope. Square roots round by
+integer square root, adding one unit for upper bounds. Exponentials
+$e^{-z}$ are bounded below by $(1-z/2^{32})^{2^{32}}$, rounding
+down at $10^{-16}$ at the start and each squaring. Round the final
+probability at each $h$ down to millionths.
+The right sums at $h=i/400$, $1\le i\le60$, give
+$E S(0)\ge0.020316765$. Indeed the events used at each $h$ imply
+$S(0)\ge h$, which includes the possible atom at the cap.
+
+### The score recovered at nearly maximal counts
+
+**Proposition (Computer-assisted).** At $d=1.9$ group a list into consecutive
+disjoint triples starting at its left end, dropping at most two
+bins. In each triple take the positive part of the best unpriced
+score gain from keeping the outside cuts and replacing both inside
+cuts by one new cut. Write $G_L$ for the sum and use floor units
+for the horizon $L$. Almost surely, simultaneously for every
+sequence of feasible lists with $L\to\infty$ and $m/L\to1$,
+$$
+ \liminf G_L/(1.9L)>0.402 .
+$$
+The denominator is length in original units. The same lower bound
+holds for the score deficit at any nonnegative price since all the
+replacements can be made together. There is no loss hypothesis.
+An independent AI agent checked the proof and arithmetic. No human has read this.
+
+**One triple.** Use three deterministic unit bins, the notation
+$a,w,T$ of the preceding calculation at $h=0$, and again centre
+the data so the increment over the three bins vanishes. The old
+score is $2a^2+3w^2/2$. For the new cut use the maximiser $U$
+of the negative middle Brownian bridge and call its height $M$.
+The two increments are $-Z,Z$ with
+$$
+ Z=a+(1/2-U)w+TU(1-U)/2+M.
+$$
+The new score is $3Z^2/(2+C)$, $C=U(1-U)$, because the widths
+are $1+U,2-U$. They are strict almost surely.
+
+For an event $E$ determined by $M$, write
+$p=P(E)$, $m_E=E[M;E]$, $c=E[C;E]$ with $p>0$. Conditional on
+the bridge, $Z$ has mean $T(1+C/2)+M$ and variance
+$1/2+(2/3)(1/4-C)$. Use Cauchy on the conditional mean squared
+divided by $2+C$ and use $2+C\le9/4$ for the variance term.
+The expected gain counting only $E$ is at least
+$$
+ \frac{3[T(p+c/2)+m_E]^2}{2p+c}+\frac89(p-c)-(2T^2+2)p.
+$$
+
+For $E=\{2M>x\}$ with $x\ge0$ put $P_x=e^{-x^2/2}$,
+$J_x=\int_x^\infty e^{-v^2/2}\,dv$. The three inputs are
+$$
+ (p,m_E,c)=\left(P_x,\frac{xP_x+J_x}2,
+                    \frac{(x^2+2)P_x-x^3J_x}{12}\right).
+$$
+Indeed $2M$ has density $v e^{-v^2/2}$, and the conditional time
+formula gives $E[C\mid 2M=v]=v J_v/(4P_v)$. Integrate by parts.
+For $1<2M\le2$ and $2M>2$ the triples of inputs in units of
+$10^{-5}$ lie between
+$(47119,33826,8884)$ and that triple plus two in each coordinate,
+and between $(13533,16384,2965)$ and that triple plus two.
+Use the degree 15 and 16 Taylor sums for $e^{-z}$ at
+$z=v^2/2$ on $[0,2]$, also integrating them to subtract from
+$1.25331413<\sqrt{\pi/2}<1.25331415$. Substituting the adverse
+endpoints with $T>2.61896$ and $T^2=6.859$ gives lower bounds
+$1.228$ and $1.066$. Thus the mean positive gain from the best
+new cut exceeds $2.294$. The [same checker](../sim/homogeneous/check-local-triples.py)
+verifies these two substitutions.
+
+**Uniformity over lists.** Fix $0<\epsilon<1/2$ and a cap $K>0$.
+Let $F(x)$ be the minimum of the positive gain capped at $K$ over
+triples with cuts $x+j+u_j$, $j=0,1,2,3$, and
+$0\le u_0\le u_1\le u_2\le u_3\le2\epsilon$.
+This is a continuous functional of Brownian increments on
+$[x,x+3+2\epsilon]$. The interval of feasible new cuts varies
+continuously, has length at least one and strict cuts are dense.
+Translation of the deterministic signal adds a common affine
+term and leaves all gains unchanged.
+
+Write the actual cuts as $i+s_i$ with nondecreasing $s_i$ and
+$n=\lfloor m/3\rfloor$. Put $k_j=\lfloor s_{3j}/\epsilon\rfloor$
+for $0\le j<n$. Since $s_m=L-m=o(n)$, all but $o(n)$ triples
+have $s_{3j+3}-s_{3j}\le\epsilon$. For those triples the actual
+positive gain dominates $F(3j+\epsilon k_j)$. For any deterministic
+nondecreasing integer labels $0\le k_j\le\eta n$, these variables
+have the same expectation as $F(0)$ and are independent on each
+parity by disjointness of the intervals of increments. For each
+fixed tolerance the probability their mean falls below its
+expectation by that tolerance is exponentially small in $n$, by
+Hoeffding on each parity. The number of label sequences is
+$\binom{n+\lfloor\eta n\rfloor}{n}$, whose exponential rate
+tends to zero with $\eta$. Choose $\eta>0$ sufficiently small and
+apply a union bound and Borel–Cantelli. Almost surely all the
+actual labels are covered eventually, and ignoring $o(n)$ terms
+of size at most $K$ costs $o(n)$.
+
+Using countable tolerances gives $\liminf G_L/n\ge E F(0)$.
+Now send $\epsilon$ down to zero and $K$ up to infinity along
+sequences. Continuity and monotone convergence recover the
+fixed-triple mean. Since $n/(1.9L)\to1/5.7$ and
+$2.294/5.7>0.402$, the result follows.
 
 ## The original fit with data-chosen width and price
 
