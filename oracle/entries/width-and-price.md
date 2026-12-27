@@ -90,7 +90,7 @@ Brownian motion with slope 1.
   shows where choosing the bins by their fit increases the expected noise.
 * **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
   has a uniform strict gap, even for data-chosen prices and floors
-  ([`Free.Refit.independent_mean`](../lean/HaarRisk/KnotRefit.lean)).
+  ([`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)).
   For the original fit, [`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean)
   gives a [strict exterior risk bound](../notes/gap-analytic.md#1-a-pathwise-bound-from-adjacent-merges)
   using the same width penalty.

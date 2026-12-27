@@ -7,6 +7,7 @@ public import HaarRisk.KnotBrownian
 public import HaarRisk.KnotListGap
 public import HaarRisk.KnotFreeMax
 public import HaarRisk.KnotRefit
+public import HaarRisk.KnotFresh
 public import HaarRisk.KnotExterior
 import Mathlib.Tactic
 
@@ -22,7 +23,7 @@ For "Why preassigned trees miss the free optimum", see
 `ListGap.comparison` and `ListGap.tree_comparison` (10).
 
 For "A uniform gap for independent refitting" in oracle/notes/knot-noise.md,
-see `Free.Refit.independent` and `Free.Refit.independent_mean`.
+see `Free.Refit.independent`, `Free.Refit.fresh_mean` and `Free.Refit.reuse_mean`.
 
 Here we average the noise of the forced block boundaries and the global
 constant to recover the midpoint experiment from binwise loss. -/

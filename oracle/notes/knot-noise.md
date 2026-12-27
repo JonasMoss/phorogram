@@ -53,19 +53,31 @@ $$
 $$
 The expectation bound allows infinite expectations and requires $B+m$
 to be measurable. [`Free.Refit.independent` and `Free.Refit.independent_mean`](../lean/HaarRisk/KnotRefit.lean)
-prove these statements for the conditional cost $B+m$. As throughout
-this note, the identity with the mean loss on a fresh sample follows
-by taking the variance of each independent Brownian increment at the
-frozen cuts. No human has read this.
+prove these statements for the conditional cost $B+m$.
+For a second Brownian path $V$ on a separate probability space,
+[`Free.Refit.fresh` and `Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)
+identify $B+m$ with the expected loss of fitting the heights using
+$V$ at the frozen cuts and prove the bound for the iterated expectation.
+Each bin contributes one unit of noise because the variance of its
+increment equals its length. No human has read this.
 
-Thus the strict asymptotic gap holds in expectation if $Ee_L=o(L)$,
-and with probability tending to one, with any smaller margin, if
-$e_L=o_P(L)$. In particular, for the original fit at fixed parameters,
+For the original fit, assume integrability of the loss, $N-m$ and
+the fitting deficit. [`Free.Refit.reuse_mean`](../lean/HaarRisk/KnotFresh.lean)
+gives the finite bound
+$$
+ E(B+N)+E e_L\ \ge\ (r_*+c)(L-A)+E(N-m).
+$$
+
+**Corollary (Paper).** Independent refitting has a strict asymptotic
+gap in expectation if $Ee_L=o(L)$. For $e_L=o_P(L)$, the conditional
+risk $(B+m)/L$ exceeds $r_*+c'$ with probability tending to one for
+every $0<c'<c$. For the original fit at fixed parameters and
+$Ee_L=o(L)$,
 $$
  R(\delta,\lambda)\ge r_*+c+\liminf_L K_L.
 $$
 To approach $r_*$, some fits would have to save a strictly positive
-amount of noise per unit length by reusing the data.
+amount of noise per unit length by reusing the data. No human has read this corollary.
 
 **Proof.** For reference width $d>0$ use the [three peaks](knot-stein.md#three-peaks-force-a-movable-cut)
 with block length $26d$ and peak height 12. Here $d$ is independent
