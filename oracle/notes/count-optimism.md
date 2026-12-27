@@ -1231,6 +1231,65 @@ The bias lower bound excludes a neighbourhood of zero for either
 family, as before. Uniform convergence on the rest gives the joint
 hindsight limit, and the same square-root comparison proves the result.
 
+For $f(x)=1/2+x$ the [small-$c$ result](#how-far-below-the-largest-count)
+shows that $d_*/e_*\to\infty$ as $c\downarrow0$. Beating the maximum
+count then still leaves the irregular fits far behind well-chosen
+equal bins. For $c\ge\sqrt[3]6$ we have $e_*=d(1)$, hence
+$d_*\le e_*$.
+
+### Computing the one-sample rule on a grid
+
+**Paper.** The one-sample and joint selection results still hold if
+the full and block fits use grids with spacings $w/r$ and $w_b/r_b$
+for integers $r,r_b\to\infty$ at any rates. Include both endpoints,
+taking multiples of the spacing from zero. Use the same tolerances
+relative to the respective grid optima. Leave the equal grids in the
+joint comparison unchanged. No AI agent has refereed this argument.
+No human has read this.
+
+Here is why the real-cut limit applies. Work on $[0,T]$ with the
+signal $g$, noise $U$ and units of [the path bound](#a-uniform-path-bound).
+At arbitrary rescaled step heights $h$ (the original heights times
+$\sqrt{nw}$) the total training score relative to the truth is
+$$
+ S(h)=\int(h-g)^2-2\int(h-g)\,dU .
+$$
+Minimising in the heights gives the empirical fit, even if we allow
+arbitrary real heights without a mass constraint. Round every internal
+cut down to a multiple of $1/r$, keeping the heights for now. Gaps
+of at least one remain so, including the last. At any cut $t$ with
+adjacent heights $h_-,h_+$,
+$$
+ |h_{-}-g(t)|^2+|h_{+}-g(t)|^2
+ \le C\left(1+\int_{t-1}^{t+1}(h-g)^2\right)
+$$
+by the Lipschitz bound on $g$. These windows have bounded overlap.
+Thus for $D=\int(h-g)^2$ the squared-error term changes by at most
+$C(T+D)/r$, and the sum of squared height jumps is at most $C(T+D)$.
+
+Let $\omega_i$ be the largest absolute increment of $U$ over
+distances at most $1/r$ on $[i-1,i+1]\cap[0,T]$, for integers
+$0\le i\le T$. At most one cut has integer part $i$. Cauchy–Schwarz
+bounds the change of the noise term by
+$C\sqrt{(T+D)\sum_i\omega_i^2}$. Uniformly in $i$,
+$E\omega_i^2\to0$ by the coupling in (3), the bridge bound there
+and the Brownian modulus on a bounded time interval. Reoptimising
+the heights can only lower the rounded score. For the original
+real-cut fits (4) now gives an $o_P(T)$ grid shortfall relative to
+the real optimum, uniformly over $k/T\ge\delta>0$.
+
+For all counts (4) itself still holds for the grid fits. Round the
+equal widths as above and fit empirical heights for a trial. Its
+widths are at most $T/k+1$, so (3) and the original proof of (4)
+apply. To transfer (1), the training scores already agree up to
+$o_P(T)$ on the indicated range. The loss proof tests the fit at
+both tilts against unrestricted minima. An extra $o_P(T)$ in (6)
+or in the endpoint upper bound vanishes for each fixed tilt before
+taking the tilt to zero. Equation (4) again gives uniform integrability.
+Apply this argument also on the blocks. The proof of (P) now goes
+through unchanged. Fixed meshes in the experiments below can still
+have appreciable discretisation bias.
+
 ### Does perfect CIC take the largest count?
 
 **Paper.** No. For $f(x)=1/2+x$ the largest count is a **strict local**
