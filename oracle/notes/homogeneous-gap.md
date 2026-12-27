@@ -17,14 +17,14 @@ on risk](#a-lower-bound-inside-the-unresolved-region) gives
 $K_*>0.551$. In particular even hindsight tuning costs over $1.28$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
-and [wide-bin bound](bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
+and [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
 confine any failure of pointwise strictness to
 $$
- 0.94<\delta<2.546,\qquad 0\le\lambda<1.58 .
+ 0.94<\delta<2.543,\qquad 0\le\lambda<1.58 .
 $$
 The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
-At zero price the remaining interval is $1.09<\delta<2.546$.
+At zero price the remaining interval is $1.09<\delta<2.543$.
 An independent AI agent checked the bounds. No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
@@ -433,10 +433,10 @@ gives the third. The bridge also gives [positive excess noise at the selected
 count](knot-tilt.md#positive-excess-at-the-penalised-count) on a separate
 set of parameters.
 
-For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
-gives $R>0.8256$ from $\delta=2.546$ at every price. At price zero the
+For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
+gives $R>0.8255$ from $\delta=2.543$ at every price. At price zero the
 signed bridge gives $R\ge0.8257$ through $\delta=1.09$. In particular
-the remaining zero-price interval is $1.09<\delta<2.546$.
+the remaining zero-price interval is $1.09<\delta<2.543$.
 The argument bounds the loss directly. A separate
 [noise comparison](knot-tilt.md#many-movable-knots-near-the-largest-count)
 handles counts near the largest feasible one, leaving the sign of
@@ -1793,7 +1793,7 @@ a positive uniform margin in (8) and $H\le2$. Its widths are at
 least $d$, so at any $\lambda\ge p$ the score loses at most
 $(\lambda-p)/d$ per length. Since $1/d<3\mu_0$ this contradicts
 the displayed upper bound throughout the column. The
-[wide-bin bound](bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
+[wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
 covers the larger floors.
 
 For $\delta\le0.94$, §7 already covers prices through $0.32$.

@@ -83,10 +83,14 @@ def odd_projection(n, odd):
         diff = inner-I(".3039")*slope[i]
         upper += mass[i]*diff*diff
     D, sigma2 = lower/odd, upper/odd
+    # Schur complement after retaining the rank-one term 6 vv^T.
+    diff = D-I(".3039")
+    remainder = (sigma2-diff*diff)/(D-6*odd)
+    assert remainder.lo > I(".0317").hi
     return D, sigma2.sqrt(), I(Q(frob, 4*S**6)).sqrt()
 
 
-def projected_cost(t, T, even, odd, D, sigma, M, weights, rate, end):
+def projected_cost(t, T, even, odd, D, sigma, M, weights, rate, end, gap):
     # Enlarge sigma by conditional convexity and round D down.
     # Integrate the positive part against the product of linear hat functions.
     # For each y,z only a tail of the x^2, w^2 grid contributes.
@@ -101,16 +105,17 @@ def projected_cost(t, T, even, odd, D, sigma, M, weights, rate, end):
         second[i] = second[i+1]+vals[i][1]*xs[i]
     signs = [(j, weights[abs(j)].hi*(2 if j == 0 else 1))
              for j in range(-end*rate, end*rate+1)]
+    squares = [(l, wl, gap*l*l/(rate*rate)) for l, wl in signs]
     total = 0
     for j, wj in signs:
         y = I(Q(j, rate))
         row = 2*T-k-t*t/6-2*t*odd.sqrt()*y-I(D.lo, D.lo)*y*y
         mult = -2*I(sigma.hi, sigma.hi)*y/rate
-        for l, wl in signs:
-            c0 = (row+mult*l).hi
+        for l, wl, square in squares:
+            c0 = (row+mult*l-square).hi
             i = bisect_right(xs, -c0)
             total += wj*wl*(tail[i]*c0+second[i])
-    cost = I(Q(total, S**5))+I(D.lo, D.lo)/(4*rate*rate)
+    cost = I(Q(total, S**5))+(I(D.lo, D.lo)+gap)/(4*rate*rate)
     # Off the cube, integrand <= 2*(1+x*x+w*w+y*y+z*z).
     assert (2*T-k).hi < S and even.hi < S and sigma.hi < S
     assert (2*t*odd.sqrt()).hi < 2*S and D.lo > 0
@@ -118,28 +123,80 @@ def projected_cost(t, T, even, odd, D, sigma, M, weights, rate, end):
     return cost+8*(5*f+end*e)/half_normal
 
 
+# A convex sum of hinges paying for the trace shortfall.
+ramps = [(Q(".20"), Q("1.602")), (Q(".32"), Q("1.36")), (Q(".09"), Q(".85"))]
+
+
+def trace_lower(length):
+    # Integrate 2(1-cos z)/z^2 against the filter, stopping at degree 62.
+    z = rho*pi*length
+    z2 = z*z
+    total = I(0)
+    for j in range(31, -1, -1):
+        moment = I(".97")/(2*j+1)-I(".64")/(2*j+5)
+        total = moment-z2*total/((2*j+3)*(2*j+4))
+    return rho*length*total
+
+
+def check_ramps(T):
+    # Up to g=.24 the minimum is at the largest knot.
+    w, a = ramps[0]
+    assert Q(".24")*a/2 <= w and I(a*a/4).lo >= c.hi
+    # Write each linear piece as h-p*y. For every g panel check the
+    # knots and all quadratic minima lying on their respective pieces.
+    pieces = [(Q(0), Q(0))]
+    for w, a in ramps:
+        h, p = pieces[-1]
+        pieces.append((h+w*a, p+w))
+    for j in range(240, 3000):
+        u, v = Q(j, 1000), Q(j+1, 1000)
+        best = min(u*a*a/4+h-p*a for (w, a), (h, p) in zip(ramps, pieces))
+        for (h, p), (_, a), (_, b) in zip(pieces[1:], ramps, ramps[1:]+[(0, 0)]):
+            if b <= 2*p/u <= a:
+                best = min(best, h-p*p/u)
+        diff = 2*(trace_lower(1+u)-T)
+        assert diff.lo > 0 and (diff/v+best).lo > k.hi, j
+    # For g >= 3 use W(y) >= h-p*y and monotonicity of T.
+    h, p = pieces[-1]
+    assert I(h).lo > k.hi and (2*(trace_lower(4)-T)).lo > I(p*p).hi
+
+
+def ramp_charge(t, sd):
+    total = I(0)
+    for w, a in ramps:
+        z = Q(((t-a)/sd).lo*1000//S, 1000)
+        e, f = gauss_tail(z)
+        total += sd*w*(e-I(z)*f)/(2*half_normal)
+    return total
+
+
 def projected_check():
-    T, base, variance, odd, even = spectrum(16384)
-    D, sigma, M = odd_projection(1536, odd)
+    T, base, variance, odd, even = spectrum(32768)
+    D, sigma, M = odd_projection(3072, odd)
     assert base.lo > I(".74233").hi and T.hi < I(".67685").lo
     assert variance.hi < I("1.14").lo and odd.hi < I(".04358").lo
     assert even.hi < I(".19435").lo and M.hi < I(".16674").lo
     assert D.lo > I(".3019").hi and sigma.hi < I(".03934").lo
-    rate, end = 32, 6
+    rate, end = 56, 6
     weights = bounds["hat_weights"](rate, end)
+    check_ramps(T)
     for floor, target, first, second in [
+        ("2.543", ".8255", ".01204", ".00146"),
         ("2.546", ".8256", ".01351", ".00200"),
         ("2.55", ".8270", ".01326", ".00194"),
         ("2.56", ".8304", ".01267", ".00182"),
     ]:
         d = I(floor)
         t = (d*d*d).sqrt()
-        cost = projected_cost(t, T, even, odd, D, sigma, M, weights, rate, end)
+        gap = I(".0317") if floor == "2.543" else I(0)
+        cost = projected_cost(t, T, even, odd, D, sigma, M, weights, rate, end, gap)
         sd = variance.sqrt()
         z = Q(((t-2*c.sqrt())/sd).lo*1000//S, 1000)
         e, f = gauss_tail(z)
         # Monotonicity of T halves the slope of the ramp for shortfalls.
         extra = k/c.sqrt()*sd*(e-I(z)*f)/(4*half_normal)
+        if floor == "2.543":
+            extra = ramp_charge(t, sd)
         risk = (d*d*d/12+base-cost-extra)/d
         print("Projected bound: floor, charges and lower risk in millionths",
               floor, -(-cost.hi*10**6//S), -(-extra.hi*10**6//S), risk.lo*10**6//S)

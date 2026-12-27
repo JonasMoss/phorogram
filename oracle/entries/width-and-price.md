@@ -100,10 +100,10 @@ Brownian motion with slope 1.
   for $I/J^{1/3}\ge0.95$ when the price is at least two, including
   the example $f(x)=1/2+x$.
   At zero price the strict comparison with $r_*$ remains open for
-  $1.09<\delta<2.546$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
+  $1.09<\delta<2.543$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
   gives $0.8257>r_*$ through $1.09$ at zero price, and the
-  [wide-bin proof](../notes/bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
-  gives $0.8256>r_*$ from $2.546$ at every price.
+  [wide-bin proof](../notes/bin-response.md#a-second-square-in-the-odd-projection)
+  gives $0.8255>r_*$ from $2.543$ at every price.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   shows where choosing the bins by their fit increases the expected noise.
 * **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
