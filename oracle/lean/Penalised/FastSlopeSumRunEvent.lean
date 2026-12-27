@@ -28,22 +28,30 @@ def Geometry (f : ℝ → ℝ) (Y : Fin n → ℝ) (α γ w h L K x δ R T c : �
     ∀ B, Trial w x (x+tileWidth h L) 1 (marked α p Y (reward γ f h L K v q Y)) B →
       Separated f Y B h L p δ R T
 
+structure Evidence (f : ℝ → ℝ) (Y : Fin n → ℝ) (l U w h L x Z b : ℝ) : Prop where
+  heights : ShapeHeight.Heights (ext f) Y w l U (ShapeHeight.coeff l U 80)
+  long : Noise f Y x h L Z
+  pairs : ShapeLocalPair.Good (densLaw (ext f)) Y w (h*L^3)
+    x (x+tileWidth h L) (L+b*log L)
+
 theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f)
     (P : Conditions f D S l U) (hs : S.Nonempty) (ha : 0 ≤ α) (hg : 0 ≤ γ)
     (hK : 0 ≤ K) (hc : 0 ≤ c) :
-    ∃ δ > (0:ℝ), ∃ R > (0:ℝ), ∃ T > (0:ℝ), ∃ C > (0:ℝ), ∀ᶠ i in atTop, ∀ d ∈ S,
+    ∃ δ > (0:ℝ), ∃ R > (0:ℝ), ∃ T > (0:ℝ), ∃ Z > (0:ℝ), ∃ b > (0:ℝ),
+      ∃ C > (0:ℝ), ∀ᶠ i in atTop, ∀ d ∈ S,
       ∀ x, d.1 ≤ x → x+tileWidth (W i) (V i) ≤ d.2 →
       ∃ E : Set (Fin (N i) → ℝ), MeasurableSet E ∧
         (ScanPooled.data f (N i)).real E ≤ C/(V i)^80 ∧ ∀ Y ∉ E,
+        Evidence f Y l U (A i) (W i) (V i) x Z b ∧
         Geometry f Y α γ (A i) (W i) (V i) K x δ R T c := by
   have := hf.prob
   obtain ⟨M,hm⟩ := MarkedPieces.model hf P
   have hu := P.pos.trans_le hm.ordered
   obtain ⟨R,hR,_,_,hctrl⟩ := SlopeSumTileBound.uniform reg hf P hs ha hg
   obtain ⟨C₀,hC₀,hctrl⟩ := hctrl 80
-  obtain ⟨b,_,C₁,hC₁,hsca⟩ := SlopeSumTileScan.uniform reg hf P 80
+  obtain ⟨b,hb₀,C₁,hC₁,hsca⟩ := SlopeSumTileScan.uniform reg hf P 80
   obtain ⟨C₂,hC₂,hhei⟩ := ShapeHeight.eventual_dens reg P.pos hu 80
-  obtain ⟨Z,_,C₃,hC₃,hnoise⟩ := SlopeSumLongScan.uniform reg hf P
+  obtain ⟨Z,hZ₀,C₃,hC₃,hnoise⟩ := SlopeSumLongScan.uniform reg hf P
   let δ := ShapeResidual.cutoff l (M*(4*R)+1)
   have hd : 0 < δ := ShapeResidual.cutoff_pos P.pos _
   let T := SlopeSumRunScale.margin l α K c
@@ -52,7 +60,7 @@ theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f)
     (ShapeHeight.coeff_pos P.pos hu 80).le (M*(4*R)+1) α
   have hpow (j : ℕ) (hj : j ≠ 0) : Tendsto (fun i => V i^j) atTop atTop :=
     (tendsto_pow_atTop hj).comp reg.level
-  refine ⟨δ,hd,R,hR,T,hT,C₀+C₁+C₂+C₃,by positivity,?_⟩
+  refine ⟨δ,hd,R,hR,T,hT,Z,hZ₀,b,hb₀,C₀+C₁+C₂+C₃,by positivity,?_⟩
   have ht : (0:ℝ) < 1/10 := by norm_num
   filter_upwards [hctrl,hsca,hhei,hready,reg.pos_w,hnoise,
     (hpow 3 (by decide)).eventually (eventually_ge_atTop (4*R)),
@@ -87,13 +95,15 @@ theorem uniform (reg : Regime atTop N V W A) (hf : H1Density f)
   have hh := hr.pos
   have hscale : W i/V i^6 < δ*W i := by
     simpa only [div_eq_inv_mul,mul_one] using mul_lt_mul_of_pos_right hδ hh
-  refine ⟨hscale,?_⟩
+  have hev : Evidence f Y l U (A i) (W i) (V i) x Z b :=
+    ⟨hg₃ Y (fun h => hY (.inl (.inr h))),hg₄ Y (fun h => hY (.inr h)),
+      hg₂ Y (fun h => hY (.inl (.inl (.inr h))))⟩
+  refine ⟨hev,hscale,?_⟩
   intro p hp q hq v hv B hfit
   have hp' := show p ∈ Icc 0 (2*V i) from ⟨hV.le.trans hp.1,hp.2⟩
   have H : SlopeSumRunCost.Setup f _ Y α p l U M (A i) (W i) (V i) x
       (x+tileWidth (W i) (V i)) R (ShapeHeight.coeff l U 80) Z (V i+b*log (V i)) :=
-    ⟨hm,ha,hp',hw,hx',hy',hR,hR',hr,hg₃ Y (fun h => hY (.inl (.inr h))),
-      hg₂ Y (fun h => hY (.inl (.inl (.inr h)))),hg₄ Y (fun h => hY (.inr h)),
+    ⟨hm,ha,hp',hw,hx',hy',hR,hR',hr,hev.heights,hev.pairs,hev.long,
       by linarith only [hb],hscale.le,by change _ ≤ δ*_;linarith only [hZ],by linarith only [hZ']⟩
   have hwidth := hg₁ Y (fun h => hY (.inl (.inl (.inl h)))) p hp' _
     (fun e _ _ h => (SlopeSumOffer.long hK hv γ f q Y h).trans hk) B hfit
