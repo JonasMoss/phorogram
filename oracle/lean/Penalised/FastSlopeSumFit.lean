@@ -28,11 +28,10 @@ structure Site (n k : ℕ) (f : ℝ → ℝ) (α γ w h L p v x : ℝ) : Prop wh
   cutoff : h/L^6 < unitWidth f α γ h L p v x/2
   room : unitWidth f α γ h L p v x ≤ tileWidth h L
 
-theorem site (R : Safe n k f α γ w h L) (hw : 4*L*w ≤ h) (hc : h/L^6 < h/(4*L))
+theorem site_at (R : Safe n k f α γ w h L) (hw : 4*L*w ≤ h) (hc : h/L^6 < h/(4*L))
     (P : Conditions f D S l A) (hb : ∀ e ∈ S, Bounds f α γ h L e)
-    (ht : Tiling G S (tileWidth h L)) (hp : p ∈ Icc (L/2) (2*L)) (hv : |v| ≤ 1)
-    (hx : x ∈ G) : Site n k f α γ w h L p v x := by
-  obtain ⟨e,he,hx',hy⟩ := ht.inside _ hx
+    (he : e ∈ S) (hx' : e.1 < x) (hy : x+tileWidth h L < e.2)
+    (hp : p ∈ Icc (L/2) (2*L)) (hv : |v| ≤ 1) : Site n k f α γ w h L p v x := by
   obtain ⟨hl,_,hu⟩ := P.partition.proper e (P.subset he)
   have hh := R.small.1
   have hm : 0 < L := by linarith [R.level]
@@ -55,6 +54,13 @@ theorem site (R : Safe n k f α γ w h L) (hw : 4*L*w ≤ h) (hc : h/L^6 < h/(4*
   refine mul_le_mul_of_nonneg_left ?_ hh.le
   linarith only [mul_le_mul_of_nonneg_left (pow_le_pow_left₀
     (by norm_num : (0:ℝ) ≤ 4) R.level 3) hm.le,hm]
+
+theorem site (R : Safe n k f α γ w h L) (hw : 4*L*w ≤ h) (hc : h/L^6 < h/(4*L))
+    (P : Conditions f D S l A) (hb : ∀ e ∈ S, Bounds f α γ h L e)
+    (ht : Tiling G S (tileWidth h L)) (hp : p ∈ Icc (L/2) (2*L)) (hv : |v| ≤ 1)
+    (hx : x ∈ G) : Site n k f α γ w h L p v x := by
+  obtain ⟨e,he,hx',hy⟩ := ht.inside _ hx
+  exact site_at R hw hc P hb he hx' hy hp hv
 
 theorem Site.exists_patch (R : Site n k f α γ w h L p v x) :
     ∃ D, Regular f α γ h L p v x D := by
