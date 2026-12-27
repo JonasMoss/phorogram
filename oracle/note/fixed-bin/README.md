@@ -21,7 +21,8 @@ agent refereed Note VI and the paper arguments on [finite ties](#finite-ties)
 and simultaneous universality. The reviewer found small omissions, now
 fixed, and took the KMT coupling as known. The formal proof below uses
 the KMT theorem proved in this repository. Notes I to V have not been
-refereed as a whole. The literature check remains open.
+refereed as a whole. The [literature comparison](#earlier-work) traces
+the regular cube-root law for fitted masses to Moss (2015).
 
 | Note | What to look for | Source | Status |
 | --- | --- | --- | --- |
@@ -37,8 +38,10 @@ The probability in that example comes from the reflection principle.
 
 ## Where to resume
 
-**Next step.** Do the literature check. Notes I to V still need an
-independent referee before they are cited on their own. VI redoes the finite-law argument of V.
+**Next step.** An independent agent should referee Notes I to V before
+they are cited on their own. Start with the assumptions and the local
+process on p. 4 of I. Compare the [earlier fixed-bin result](#the-fixed-bin-precedent).
+VI redoes the finite-law argument of V.
 
 Lean covers the [two rates](#two-rates-in-lean) and the
 [joint and conditional laws](#conditional-cut-and-height-laws-in-lean)
@@ -929,6 +932,159 @@ It ports univariateML's v4.36.0 probability-measure and
 tactic proofs and adds module headers and a tactic import to Kaji's
 v4.37.1 sources in a temporary directory. It leaves the clones and Lake
 dependencies alone.
+
+## Earlier work
+
+**The regular fixed-bin cube-root law has a direct precedent.** Moss (2015)
+already states it for cuts and fitted masses under KL and least squares.
+Two different questions arise when regularity fails. Which optimum wins,
+and what is the scale of the error given that winner? Even at a unique
+optimum, a flat loss can make a single scale inadequate.
+
+### The fixed-bin precedent
+
+[Hjort (2007), *Model selection for cube root asymptotics*](https://ems.press/content/serial-article-files/46136),
+§2, printed pp. 2916–2917, gives the likelihood limit for cuts with
+**fixed equal bin masses**. The limiting criterion combines independent
+Brownian motions and a Hessian term. Equal bin masses here restrict the
+histogram model. The fitted cuts need not be sample quantiles.
+
+The closest source is §4.5 of [Moss (2015), *Cube Root Asymptotics:
+Maximal Scores and Irregular Histograms*](https://nva.sikt.no/registration/019c947b1f39-1b9166fd-c155-4d6f-b315-221bc643c164)
+([thesis sources](https://github.com/JonasMoss/cuberoot)).
+Theorems 4.5.6 (p. 105, KL) and
+4.5.17 (p. 113, squared $L^2$) state the joint cube-root law for the cuts
+and the free bin masses, and also treat prescribed masses. Example 4.5.9
+works out two bins with fitted masses under KL. Assumptions A1–A5 (p. 96)
+include a positive differentiable density, a unique well-separated
+maximizer, negative definite Hessian and unequal neighboring heights.
+The consistency discussion introduces a fixed positive width floor.
+Just before Theorem 4.5.6 the thesis explicitly assumes two remaining
+envelope bounds. Section 4.5.3 states the squared-loss analogues without
+repeating the proofs.
+
+**Paper.** Here is how to compare the two parametrizations at a regular
+interior optimum. Write $p_i(t)=F(t_i)-F(t_{i-1})$ for the population
+mass and $q_i$ for the model mass. The joint population scores are
+
+$$
+L_{\mathrm{KL}}(t,q)=\sum_i p_i\log(q_i/w_i),\qquad
+L_{L^2}(t,q)=\sum_i (2p_i q_i-q_i^2)/w_i.
+$$
+
+At fixed cuts both are maximized at $q=p(t)$. Write $L$ for either
+score and take the first $k-1$ masses as free coordinates. For a cut
+displacement $u$, the mass displacement that maximizes the joint
+quadratic term is $v=p'(t)u$. Indeed, differentiating $L_q(t,p(t))=0$
+gives $L_{qt}u+L_{qq}v=0$, and $L_{qq}$ is negative definite.
+The Brownian term uses only $u$. Profiling the
+quadratic therefore leaves the curvature of $M(t)=L(t,p(t))$,
+
+$$
+\nabla^2M(t)=L_{tt}-L_{tq}L_{qq}^{-1}L_{qt}.
+$$
+
+Differentiating $p_i/w_i$ gives the height displacement $Ju$ of
+[Note I, p. 1](histogram-curvature.pdf#page=1). Thus the height vector
+moves on the cut scale. This comparison has not had an independent referee.
+
+[Note I, p. 4](histogram-curvature.pdf#page=4) works directly with the
+profiled score, a shrinking floor, approximate fits and possibly several
+regular optima. The [degree-six example](#conditional-cut-and-height-laws-in-lean)
+has two optima. The Hessian vanishes at $1/2$, where the loss is quartic.
+It is strictly negative at $11/20$, where the loss is quadratic. This
+gives different conditional rates under one fixed sampling distribution.
+
+### Which statistic is being maximized?
+
+**Paper.** For two bins put $p=F_n(t)$, using the chosen endpoint convention.
+For $0<t<1$, expanding the bin contributions gives
+
+$$
+M_{n,L^2}(t)=1+\frac{(p-t)^2}{t(1-t)}=1+2K_2(p,t),\qquad
+M_{n,\mathrm{KL}}(t)=p\log\frac pt+(1-p)\log\frac{1-p}{1-t}=K_1(p,t).
+$$
+
+Use $0\log 0=0$ by continuity. These are the pointwise criteria for the
+supremum Anderson–Darling and Berk–Jones tests against uniformity.
+The indexing follows [Jager and Wellner (2007)](https://arxiv.org/abs/math/0603238)
+and [Jager's implementation of $K_s$](https://github.com/cran/phitest/blob/2e5566f05899da74ca28263ee1f34c6e1b29fba7/R/phitest.R#L43-L62).
+These identities have not had an independent referee. They hold before
+maximization. A width floor restricts the range of $t$,
+and a test may inspect both sides of each jump.
+A limit for the supremum value alone does not give the location of its
+maximizer or the two fitted heights.
+
+Several close histogram results concern other targets.
+
+| Source | What the result or procedure covers |
+| --- | --- |
+| [Kanazawa (1988), §§3.5–3.6](https://doi.org/10.1080/03610928808829688) and [Kanazawa (1992), pp. 294–296](https://doi.org/10.1214/aos/1176348523) | A sample-spacing rule targets a Hellinger-optimal histogram. Fixed-count consistency uses uniqueness. The $n^{1/3}$ in the 1992 Theorem 1 concerns the optimal **number of cells** for a constrained mean Hellinger criterion. |
+| [Rozenholc, Mildenberger and Gather (2010), pp. 3314–3315, (1)–(2) and (7)](https://doi.org/10.1016/j.csda.2010.04.021) | The same profiled log likelihood, multiplied by $n$, enters their penalized selection of partition and count. Their support is the sample range. Its endpoints matter to their discussion of unbounded likelihood with two bins. |
+| [Simensen, Christensen and Hjort, *Random irregular histograms*, v2, Theorems 1–2](https://arxiv.org/abs/2505.22034v2) | Bayesian selection on a mesh, Hellinger consistency and a risk rate for positive Hölder densities. A rate for the density does not determine a signed cut error. |
+
+### Selection, scales and subsequences
+
+**Fitting the levels matters.** For regression stumps,
+[Bühlmann and Yu (2002), Theorem 3.1](https://doi.org/10.1214/aos/1031689014)
+gave a cube-root split law. [Banerjee and McKeague (2007), Theorem 2.1
+and the discussion on reprint pp. 4–5](https://arxiv.org/pdf/0708.1820#page=4)
+correct the quadratic drift for fitted levels. With a unique split and
+positive quadratic loss coefficient, the two levels and split have a
+joint limit along a line. Remark 1 (p. 8) gives two optima for the
+regression function $x^2$ under uniform design on $[-1,1]$.
+Their theorem assumes uniqueness.
+
+**Ties and different rates.** [Eltzner, Assumption 3.2, Theorem 3.4 and
+Corollary 3.5](https://arxiv.org/pdf/2011.14762#page=6) gives a joint
+Gaussian limit for empirical minimum **values** near finitely many
+population minima. For two values a nondegenerate centered contrast
+already gives even limiting odds. His local Hölder assumption needs
+care with indicators that jump as the boundary crosses a data point.
+[Bénard et al., SIRUS supplement, Lemmas 4–5 and (3.1)](https://perso.lpsm.paris/~biau/BIAU/bbds-sf.pdf#page=8)
+give Gaussian selection probabilities for tied positive CART gains on a
+finite quantile grid. A continuous cut search also needs to control the
+displacement within the winning neighborhood.
+
+[Radchenko (2008), Theorem 1 and §6](https://arxiv.org/abs/0803.1942)
+allows differently scaled coordinates around one target, as with the
+shorth midpoint and radius. Here the winning neighborhood selects the
+rate of the **same** coordinate.
+
+**A scale without a power law.** [Cator, (1.1) and Theorems 1.1 and 1.3](https://arxiv.org/pdf/0805.1855#page=2)
+balances the square of a local integrated signal against distance divided
+by sample size, separately on the two sides in monotone estimation.
+This is close to the balance in [Note II](histogram-margin-rates.pdf).
+There the largest qualifying distance matters, and Theorem 2 tests the
+ratio $R_n/R_{2n}$. [Zwingmann and Holzmann, Proposition 3, Theorem 4
+and Examples 1–2](https://arxiv.org/pdf/1611.07222#page=4) illustrate
+another source of two scales. Unequal one-sided powers at a quantile can
+leave an atom at zero on the slower scale. [Note III](histogram-two-scale-limit.pdf)
+instead uses a smooth density with flat regions in the loss on successive
+distance scales. [Note IV, Theorem 1](histogram-multiscale.pdf) retains
+the full moving drift when a single limiting profile is unavailable.
+
+**One law with many subsequential limits.** [Green, *Partial attraction of
+maxima*, 1975 report pp. 5–6](https://conservancy.umn.edu/bitstreams/9231cd99-1e1f-4233-ae70-2b16cce1ed81/download#page=6)
+constructs one parent distribution whose affinely normalized sample maxima
+realize arbitrary laws along subsequences. The dense-family and diagonal
+argument has this earlier precedent. In [Note VI, Theorems 1–2](histogram-universal-laws.pdf)
+the statistic is the log error of a fitted histogram. For fixed $k$ and
+contrast, prescribe $b_n\to\infty$ with $\liminf b_n/\log n=0$ first.
+One smooth positive density with a unique optimal partition then works
+for all target laws, including joint sign and exponent laws, with the
+height errors tied to the cuts.
+
+**Scope of the search.** We screened titles from the two local lists of
+[irregular histogram citations](../../../literature/irregular-count/citing-works.csv)
+and [Kogure citations](../../../literature/kogure-citations.csv), followed
+references and checked the passages above. For Jager and Wellner the check
+used the abstract and the author's code. The search included split points,
+misspecified step fits, tied extrema, mixed rates, flat drifts and partial
+attraction. We found no match for the combination of a fixed smooth
+density, tied optima of different orders and conditional joint
+cut and height laws, or for the prescribed-normalization result in VI.
+This is a targeted comparison. Priority remains unsettled.
 
 ## Rebuild from a checkout
 
