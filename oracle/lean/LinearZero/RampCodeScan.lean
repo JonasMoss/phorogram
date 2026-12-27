@@ -98,16 +98,65 @@ theorem recordList_out (Y : Fin n → ℚ) {es : List Mark} (h : es.toFinset = e
     (out (recordList Y es)).toFinset = records Y := by
   simp -implicitDefEqProofs [recordList,List.toFinset_map,prod_set,List.toFinset_range,h,records,grid]
 
+def sameList : List ℕ → List ℕ → P Bool
+  | [],[] => pure true
+  | _::_,[] | [],_::_ => pure false
+  | x::xs,y::ys => do return (← sameN x y) && (← sameList xs ys)
+
+@[simp] theorem sameList_out (l r : List ℕ) : out (sameList l r) = true ↔ l = r := by
+  induction l generalizing r <;> cases r <;> simp [sameList, *]
+
+section
+variable {α : Type}
+
+def memberP (eq : α → α → P Bool) (x : α) : List α → P Bool
+  | [] => pure false
+  | y::ys => do if ← eq x y then return true else memberP eq x ys
+
+theorem memberP_out (eq : α → α → P Bool)
+    (h : ∀ x y, out (eq x y) = true ↔ x = y) (x : α) (l : List α) :
+    out (memberP eq x l) = true ↔ x ∈ l := by
+  induction l with
+  | nil => simp [memberP]
+  | cons y ys ih =>
+    simp only [memberP,out_bind,out_if,out_pure,h,List.mem_cons]
+    split <;> simp_all
+
+def dedupP (eq : α → α → P Bool) : List α → P (List α)
+  | [] => pure []
+  | x::xs => do
+    let ys ← dedupP eq xs
+    let found ← memberP eq x ys
+    return if found then ys else x::ys
+
+theorem dedupP_out [DecidableEq α] (eq : α → α → P Bool)
+    (h : ∀ x y, out (eq x y) = true ↔ x = y) (l : List α) :
+    out (dedupP eq l) = l.dedup := by
+  induction l with
+  | nil => rfl
+  | cons x xs ih =>
+    simp only [dedupP,out_bind,ih,memberP_out eq h,out_pure,List.dedup_cons']
+end
+
+def sameRecord (x y : Mark × List ℕ) : P Bool := do
+  if ← sameMark x.1 y.1 then sameList x.2 y.2 else return false
+
+theorem sameRecord_out (x y : Mark × List ℕ) : out (sameRecord x y) = true ↔ x = y := by
+  cases x; cases y; simp [sameRecord]
+
+theorem mark_eq (x y : Mark) : out (sameMark x y) = true ↔ x = y := by simp
+
 def keyList (Y : Fin n → ℚ) : P (List Mark × List Key) := do
-  let es ← endList Y
+  let es ← dedupP sameMark (← endList Y)
   let vs := (0,0) :: (← keep (fun a => lt 0 a.2) es)
-  let rs ← recordList Y es
+  let rs ← dedupP sameRecord (← recordList Y es)
   let ks := (vs.product rs).map (fun z => (z.1,z.2.1,z.2.2.reverse.tail))
   return (vs,ks ++ vs.map (fun v => ((0,0),v,[])))
 
 theorem keyList_out (Y : Fin n → ℚ) :
     (out (keyList Y)).1.toFinset = vertices Y ∧ (out (keyList Y)).2.toFinset = keys Y := by
-  simp -implicitDefEqProofs [keyList,List.toFinset_map,prod_set,List.toFinset_filter,recordList_out Y (endList_out Y),
+  simp -implicitDefEqProofs [keyList,List.toFinset_map,prod_set,List.toFinset_filter,dedupP_out sameMark mark_eq,
+    dedupP_out sameRecord sameRecord_out,recordList_out Y (es := (out (endList Y)).dedup) (by simp),
     keys,vertices]
 
 end LinearZero.GridPath.Meter.Serial.Code
