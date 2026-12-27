@@ -1,6 +1,6 @@
 # CART and Kakutani histograms — research status
 
-**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block.
+**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open.
 
 ## What the bounds say
 
@@ -44,7 +44,9 @@ A [phase comparison](cart-grid.md) reduces coverage of the starting octave to 26
 
 **Intervals of lengths.** The [shared-path sweep](cart-sweep.md) divides the starting octave into 4096 closed intervals of width 256. Brownian scaling changes just the drift parameter in the reference score. One path can bound many lengths, splitting the search where competing peaks matter. In a floating-point pilot over the full octave, 576 paths gave interval means of 3.131 to 3.340 with marginal standard errors up to 0.075. These exploratory data leave the minimum unresolved. [CartSweep.lean](../lean/HaarRisk/CartSweep.lean) checks the scaling and witness comparisons, the joint test for a continuum of lengths, and the conditional gap above 3.018 given the full interval bounds and the doubling estimate.
 
-In a [separate fixed test](cart-sweep.md#6-recorded-result-and-remaining-scope), **all 128 intervals covering $[1048576,1081344]$ passed** on 16,384 fresh paths. The lowest sample mean was 3.168523. Under the stated assumptions the test rejects the existence of a length in that range with $B\le3.08$ at level 0.0001. This covers 4.44% of the logarithmic period. The remaining 3968 intervals have pilot data only. No deterministic uniform lower bound has been established.
+**Full octave result.** All 4096 closed intervals passed the [joint randomized test](cart-peaks.md#5-outcome). The [first 128](cart-sweep.md#6-recorded-result-and-remaining-scope) and the [remaining 3968](../sim/cart/branch/README.md#recorded-octave-decision) each used 16,384 fresh paths. The lowest sample mean was 3.157071. The second part passed at the first of two allowed looks. Under the stated assumptions this rejects the existence of any $R\in[2^{20},2^{21}]$ with $B(R)\le3.08$ at level 0.0001.
+
+If $B>3.08$ there and the alignment estimate holds, then $LC>3.018$ with uniform positive slack for every $R\ge2^{20}$. This would put the optimally pruned CART cost more than 0.6% above the equal-bin benchmark. [CartPeaks.lean](../lean/HaarRisk/CartPeaks.lean) checks the decision rule and the conditional risk implication. The statistical evidence does not establish the deterministic expectation inequality or validate the probability model, numerical implementation or sample transfer.
 
 ## What to verify next
 
@@ -60,7 +62,7 @@ In a [separate fixed test](cart-sweep.md#6-recorded-result-and-remaining-scope),
 4. Check the [lattice jump estimate](cart-jumps.md), the marginal bridge laws under adaptive exposure and the two-address argument in [the recovery proof](cart-recovery.md). [CartRecovery.lean](../lean/HaarRisk/CartRecovery.lean) checks contraction from the two block bounds and the tail arithmetic.
 5. Check [the height density envelope](cart-window.md#3-integrating-over-the-height) and [the last alignment step](cart-cancel.md#5-summing-over-histories). [CartWindow.lean](../lean/HaarRisk/CartWindow.lean) and [CartCancel.lean](../lean/HaarRisk/CartCancel.lean) verify deterministic comparisons and budget arithmetic under the stated bounds. The original one-pass proof uses this envelope.
 6. Review the [Gaussian tilt argument](cart-tilt.md) and its [application to the conditional bridge](cart-align.md#3-a-tilt-bound-under-the-actual-conditional-law). This route bypasses the lattice tie count and height density envelope. [CartTilt.lean](../lean/HaarRisk/CartTilt.lean) and [CartAlign.lean](../lean/HaarRisk/CartAlign.lean) check finite sum identities, deterministic inequalities and a conditional gap certificate. The main numerical target is a certified continuum lower bound throughout an octave at a feasible length.
-7. Review the [sweep enclosures and numerical allowances](cart-sweep.md#5-numerical-assumptions-and-checks). For the remaining intervals, investigate pruning both reflected strips using the monotonicity of the signed winning slope at fixed endpoints.
+7. Review the [sweep enclosures and numerical allowances](cart-sweep.md#5-numerical-assumptions-and-checks). Review the [new sign comparisons and propagation across histories](cart-peaks.md#2-sharing-the-peak-search), and check the random input and floating-point assumptions independently. A deterministic replacement for the randomized mean test remains open.
 
 ## Related results
 

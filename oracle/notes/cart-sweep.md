@@ -104,4 +104,4 @@ If $B>3.08$ throughout the tested interval and the [alignment estimate](cart-ali
 $$
  LC(2^j R)>3.018\qquad(1048576\le R\le1081344).
 $$
-Indeed the proposed total loss along any such sequence of doublings is less than 0.062. The same implication for every sufficiently long root still needs the remaining 3968 slabs. A future joint test could combine this prefix with separately valid tests for the rest by requiring every slab to pass. Failed slabs could not be discarded or replaced by repeated attempts.
+Indeed the proposed total loss along any such sequence of doublings is less than 0.062. The [joint octave experiment](cart-peaks.md) combines this decision with separate tests for the other 3968 slabs. All passed. A deterministic proof of the expectation bound is still open.

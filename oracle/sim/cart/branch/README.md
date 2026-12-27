@@ -167,3 +167,16 @@ $$
 $$
 
 Both updates preserve the enclosure because the block multiplier is positive. If the interval straddles the decision threshold the checker multiplies the entire column exactly. It also computes the full product of every column whose lower endpoint is at most the smallest upper endpoint, so the identified minimum is exact. Only the diagnostic log and the decimal summaries use floating point. [CartPeaks.lean](../../../lean/HaarRisk/CartPeaks.lean) proves the integer update and the conditional statistical rule.
+
+### Recorded octave decision
+
+Replay the two prespecified rules on the [first 128 slabs](sweep.csv.gz) and the [other 3968 slabs](tail.csv.gz) from this directory.
+
+```sh
+python3 check_sweep.py sweep.csv.gz
+python3 check_sweep.py --tail tail.csv.gz
+```
+
+All 128 and all 3968 products passed. The second part passed at the first look on 16,384 paths. No second look was taken. Slab 3572 had the lowest mean (3.157071) and the smallest product (floor 24,477,464, log 17.013263). A separate check using GMP multiplied the full integer numerators of all 3968 columns and verified equality of all 65,011,712 archived scores with the raw output. The SHA-256 of `tail.csv.gz` is `d617773c168969a5f67389719be8aa005104c51db47630fdb247f83d28bc50e3`.
+
+See [the joint test](../../../notes/cart-peaks.md) for the error guarantee and the remaining mathematical assumptions.
