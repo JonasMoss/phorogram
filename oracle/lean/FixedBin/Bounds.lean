@@ -49,7 +49,7 @@ private theorem transfer {t : ℝ} (hn : 1 ≤ n) (ht : t ∈ cuts)
   unfold InBand small large cutError heightError
   refine ⟨⟨?_,?_⟩,⟨?_,?_⟩⟩ <;> linarith [abs_nonneg (t-near t)]
 
-private theorem eventually_radius (ha : 0 < a) (L : ℝ) (hz : 0 < z) (s : ℝ) :
+theorem eventually_radius (ha : 0 < a) (L : ℝ) (hz : 0 < z) (s : ℝ) :
     ∀ᶠ n : ℕ in atTop, radius n s ≤ 1/10 ∧ √(n:ℝ) * (1 / (n:ℝ)) ≤ a * √(radius n s) ∧
       √(radius n s) * gainCap a L < z := by
   have hr : Tendsto (fun n => radius n s) atTop (𝓝 0) := scale_zero (order_ge s)

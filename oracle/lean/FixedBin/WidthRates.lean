@@ -15,7 +15,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.FixedBin
 
-private lemma fallback {n : ℕ} (hn : 1 ≤ n) {w : ℝ} (hw : w ≤ 1/10)
+lemma fallback {n : ℕ} (hn : 1 ≤ n) {w : ℝ} (hw : w ≤ 1/10)
     {T : Data n → ℝ} (hT : FitsOn w T) :
     ∃ U : Data n → ℝ, Fits U ∧ ∀ X, T X ∈ cuts → U X = T X := by
   classical
