@@ -60,6 +60,10 @@ The [fixed cap and terminal surcharge](response-profile.md#fixed-cap-and-removal
 and the [expected all-long comparison](response-profile.md#count-tests-and-the-all-long-comparison)
 are **Lean**. [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
 is **Lean, conditional** on [short-count tests in the logarithmic window](response-profile.md#count-tests-and-the-all-long-comparison).
+The [mixed-width geometry](response-profile.md#geometry-with-both-short-and-long-bins)
+and [coupled comparison](rare-exterior.md#tilted-fits-on-an-interior-window)
+are **Lean**. [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
+is **Lean, conditional** on [two interior count estimates](response-profile.md#two-tests-on-interior-short-counts).
 No human has read these proofs.
 
 ## How the constants arise

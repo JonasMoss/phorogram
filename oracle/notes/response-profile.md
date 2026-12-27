@@ -944,6 +944,86 @@ tilts at the same surcharge. The terminal and fixed-cap estimates
 combine with the all-long comparison to finish the reduction. The surcharge and fixed
 cap affect only the auxiliary optimisation. No human has read these proofs.
 
+### Geometry with both short and long bins
+
+**Lean.** In the [same model](#fixed-cap-and-removal-of-short-bins), fix
+$K\ge0$. [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean)
+gives positive constants $T,c,\delta,R,M_0,J_0$. Eventually on each
+deterministic tile $[x,x+t]$ strictly inside a slope, $t=hL^4$, there is
+one measurable event $E$ with $\Pr(E^c)\le T/L^9$. It retains the
+terminal surcharge implication, height and scan bounds. On $E$, for
+**every** $L\le p\le 2L$, $0\le q\le cU^\alpha\log L$, $|v|\le1$
+and every one-unit fit for $W_v(q)$, the following hold.
+
+* Each bin has width below $Rh$. Two consecutive widths cannot both
+  be below $\delta h$. Every bin narrower than $\delta h$ is short
+  (width at most $h/L^6$), with squared standardised count fluctuation
+  at least $p-M_0\log L$.
+* For two long bins $(a,z),(u,b)$ sharing a cut or separated by
+  exactly one short $(z,u)$,
+  $|2z-a-b|/h\le J_0(\log L/L)^{1/4}$.
+  [SlopeSumRunQuarter.uniform](../lean/Penalised/FastSlopeSumRunQuarter.lean)
+  compares the selected interface with the empty midpoint.
+
+For every price sequence $p/L\to1$, $p-L-\tfrac53\log L\to+\infty$
+and every fixed $\epsilon>0$, eventually on these same events,
+$$
+  \left||I|/h-r(\inf I)\right|<\epsilon
+  \qquad\text{for every long bin }I
+$$
+uniformly in the tiles, surcharges, tilts and fits above. This includes
+the first and last bins when long. The events are chosen before the
+price sequence or tolerance.
+
+The [isolation proof](../lean/Penalised/FastSlopeSumRunIsolation.lean)
+bounds the combined residual cost of two adjacent small bins by
+[$1.3L$](../lean/Penalised/FastSlopeSumRunCost.lean). Merging a run
+of [up to four bins](../lean/Penalised/FastSlopeSumRunMerge.lean)
+with a suitable [neighbour](../lean/Penalised/FastSlopeSumRuns.lean)
+then saves enough to contradict the one-unit fit, even at an end.
+For [spacing](../lean/Penalised/FastSlopeSumRunSpacing.lean), take
+$2m$ consecutive bins containing the long bin in question.
+[At least $m$ are long](../lean/Penalised/FastSlopeSumRunHalf.lean).
+If their number is $j$, compare the **whole span**, including the
+shorts, with equal grids of counts $j-1,j,j+1$. The
+[normalised comparison error](../lean/Penalised/FastSlopeSumRunCompare.lean)
+vanishes for fixed $m$. The cubic spacing test then gives the result
+by choosing $m$ large enough for the tolerance. No human has read these proofs.
+
+### Two tests on interior short counts
+
+**Lean, conditional.** [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
+gives the [same equivalence](#from-regular-tiles-to-the-proposed-price)
+under the same assumptions on the observable family, price sequences
+and signs. For each such sequence and sign and arbitrarily large fixed
+$K$, take retained events as above. Write $m_v^M(q)$ for $m_v(q)$
+counting only short starts in $(x+Mh,x+t-Mh)$, still divided by $L^4$.
+The two open hypotheses, both restricted to $p+q/U^\alpha<L+c\log L$,
+are as follows.
+
+1. For some fixed $M\ge0$ and $B,b_0>0$, eventually on every interior
+   tile for all $0\le q\le L$ and **every** measurable coded one-unit fit,
+   $m_v^M(q)\le B e^{-b_0 q}D(s)/L+B/L^3$.
+2. For each fixed $q>0$ and $\epsilon>0$ one can choose $0<d<q$ and
+   $M\ge0$ so that eventually on each interior tile there exists
+   **one pair** of measurable coded fits, within $h/L$ of $W_v(q-d)$
+   and $W_0(q+d)$ respectively, satisfying
+   $L[m_v^M(q-d)-m_0^M(q+d)]\le\epsilon D(s)$.
+
+[Separation of short starts](../lean/Penalised/FastSlopeSumRunPacking.lean)
+bounds [the discarded count](../lean/Penalised/FastSlopeSumRunTrim.lean)
+by $2(1+M/\delta)/L^4$ after normalisation, including both inner endpoints.
+Testing fits [across the surcharge difference](../lean/Penalised/FastSlopeSumSandwich.lean)
+gives, whenever $q+d\le cU^\alpha\log L$,
+$$
+ L[m_v(q)-m_0(q)]\le L[m_v^M(q-d)-m_0^M(q+d)]
+       +\frac{4/d+2(1+M/\delta)}{L^3}.
+$$
+[SlopeSumRunCore.bracket](../lean/Penalised/FastSlopeSumRunCore.lean)
+allows arbitrary one-unit fits on the left. The
+[conditional scan comparison](rare-exterior.md#tilted-fits-on-an-interior-window)
+addresses how to test the right side. No human has read these proofs.
+
 ### Why the signs suffice
 
 Write $j(p)$ for a bounded supporting slope of $F$ at $p^{-1/2}$ for

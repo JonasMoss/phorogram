@@ -106,8 +106,11 @@ is **Lean** at price ratio one, including junctions.
 The [fixed cap and terminal surcharge](notes/response-profile.md#fixed-cap-and-removal-of-short-bins)
 and the [expected all-long comparison](notes/response-profile.md#count-tests-and-the-all-long-comparison)
 are **Lean**. [SlopeSumLongMean.optimal](lean/Penalised/FastSlopeSumLongMean.lean)
-is **Lean, conditional**. The remaining inputs are the
-[two tests on trimmed short counts](notes/response-profile.md#count-tests-and-the-all-long-comparison).
+is **Lean, conditional** on [two short-count tests](notes/response-profile.md#count-tests-and-the-all-long-comparison).
+The [mixed-width geometry](notes/response-profile.md#geometry-with-both-short-and-long-bins)
+and [coupled window comparison](notes/rare-exterior.md#tilted-fits-on-an-interior-window)
+are **Lean**. [SlopeSumRunCore.optimal](lean/Penalised/FastSlopeSumRunCore.lean)
+is **Lean, conditional** on [two interior count estimates](notes/response-profile.md#two-tests-on-interior-short-counts).
 The short-count tests only concern a logarithmic range of prices and surcharges.
 The positive tilt is needed throughout the first-order optimal region.
 The negative tilt is needed along sequences tending to the proposed

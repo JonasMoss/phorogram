@@ -157,6 +157,13 @@ near-maximisers. Put $B=L+\frac53\log L$.
   [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
   requires the [two short-count tests](../notes/response-profile.md#count-tests-and-the-all-long-comparison)
   at the specified signs.
+  [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
+  reduces these to [two interior count estimates](../notes/response-profile.md#two-tests-on-interior-short-counts).
+* **Mixed-width geometry and scan comparison** (Lean).
+  [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean)
+  proves [isolation and spacing](../notes/response-profile.md#geometry-with-both-short-and-long-bins).
+  [SlopeSumOuterJoint.uniform](../lean/Penalised/FastSlopeSumOuterJoint.lean)
+  gives the [coupled window comparison](../notes/rare-exterior.md#tilted-fits-on-an-interior-window).
 * **All-long comparison** (Lean).
   [SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean)
   proves the [expected bound for both tilts](../notes/response-profile.md#count-tests-and-the-all-long-comparison).
