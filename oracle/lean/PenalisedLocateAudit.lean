@@ -15,6 +15,8 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateFloor.short_nonneg
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateFloor.full_floor
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateFloor.attainment
+#print axioms OracleCount.Penalised.Extreme.Fast.LocateGap.reindex
+#print axioms OracleCount.Penalised.Extreme.Fast.LocateGap.uniform
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateJunction.unique
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateJunction.support
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateJunction.decompose
@@ -34,6 +36,9 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.LocatePenalty.compare
 #print axioms OracleCount.Penalised.Extreme.Fast.LocatePower.mass_bound
 #print axioms OracleCount.Penalised.Extreme.Fast.LocatePower.iff_offset
+#print axioms OracleCount.Penalised.Extreme.Fast.LocatePrice.positive
+#print axioms OracleCount.Penalised.Extreme.Fast.LocatePrice.ratio
+#print axioms OracleCount.Penalised.Extreme.Fast.LocatePrice.forced
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateProbe.shift
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateProbe.law
 #print axioms OracleCount.Penalised.Extreme.Fast.LocateProbe.vanish

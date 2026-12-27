@@ -276,12 +276,14 @@ public import Penalised.FastLocateCount
 public import Penalised.FastLocateEmpirical
 public import Penalised.FastLocateExpected
 public import Penalised.FastLocateFloor
+public import Penalised.FastLocateGap
 public import Penalised.FastLocateJunction
 public import Penalised.FastLocateLong
 public import Penalised.FastLocateMenu
 public import Penalised.FastLocateOffset
 public import Penalised.FastLocatePenalty
 public import Penalised.FastLocatePower
+public import Penalised.FastLocatePrice
 public import Penalised.FastLocateProbe
 public import Penalised.FastLocateProfile
 public import Penalised.FastLocateProjection
