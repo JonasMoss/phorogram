@@ -114,4 +114,12 @@ So for small $\varepsilon$ CART is worse than a tree that never looks at the dat
 
 ## What does work
 
-CART lacks the slope of $f$, not a better pruning. The [taut string](raw-trees.md) also builds a tree from the data alone, but it uses the direction of $f$ and cuts at the lowest point below the chord. It has 0.664 without any pruning. Estimating the slope first, from an average over many bins, and then placing the cuts gives the best constant 0.22 ([string slope rule](string-slope.md), in Lean). The [overview](adaptive-splitting.md) has the rest.
+CART lacks the slope of $f$, not a better pruning. The [taut string](raw-trees.md) also builds a tree from the data alone, but it uses the direction of $f$ and cuts at the lowest point below the chord. It has 0.664 without any pruning. In fact CART becomes the string as soon as it is told the direction of $f$, see below. Estimating the slope first, from an average over many bins, and then placing the cuts gives the best constant 0.22 ([string slope rule](string-slope.md), in Lean). The [overview](adaptive-splitting.md) has the rest.
+
+**CART that knows the direction is the taut string.** Let $f$ be increasing. In each bin let $T(p)$ be the chord minus the data path $S$, cut where $\frac{T}{(pq)^\gamma}$ is largest, and stop when $T\le0$ everywhere. CART maximizes $\frac{T^2}{pq}$, which is $\gamma=\frac12$ without the sign.
+
+*Claim (paper, by an AI agent, not refereed).* For every $\gamma\in[0,1]$ the final cuts are those of the greatest convex minorant of $S$.
+
+*Proof.* Let $m>0$ be the maximum, taken at $p_*$. Then $T\le m(pq)^\gamma$ with equality at $p_*$. The right side is concave in $p$, so it is below its tangent at $p_*$. Hence $S$, which is the chord minus $T$, is above a line that it touches at the cut. So the cut is on the minorant. At the end $S$ is above every chord, so nothing is missing. $\square$
+
+The argument holds for every path $S$, so also for the empirical distribution function. In [simulations](../sim/cart_family/README.md) no other $\gamma$ beats the string without knowing $f$. Without the sign, $\gamma=0$ still costs 1.76 after pruning, against 1.99 for CART and 0.66 for the string. So what CART lacks is mostly the direction, and not a better weight.
