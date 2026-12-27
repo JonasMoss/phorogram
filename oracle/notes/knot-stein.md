@@ -1,6 +1,6 @@
 # Knot noise, width cost and Gaussian selection
 
-Paper draft for the [homogeneous experiment](homogeneous-gap.md). Use
+In the [homogeneous experiment](homogeneous-gap.md), use
 $N=\sum (\Delta W)^2/l$ and $m$ fitted bins. Independent refitting at
 the selected cuts costs exactly $m$ in conditional mean noise. The
 quantity $E(N-m)$ measures the difference using the training noise.
@@ -139,7 +139,7 @@ on part of the parameter range](knot-tilt.md#positive-excess-at-the-penalised-co
 
 ## Selection from a fixed tree
 
-**Theorem (Paper).** In Gaussian white noise of unit intensity on
+**Theorem (Lean in finite Gaussian coordinates).** In Gaussian white noise of unit intensity on
 $[0,L]$, fix a deterministic finite binary tree of interval splits.
 Each internal node has a specified cut strictly inside its interval.
 A pruning may stop at any node or use its cut and continue on both
@@ -158,6 +158,21 @@ consists of common refinements of nonempty subfamilies of the menu.
 In particular, if the menu is closed under common refinement, the
 lower bound is the risk of the **best fixed member of the menu**.
 This includes all prunings subject to a minimum width.
+
+[`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean) proves (1)
+for arbitrary signal coefficients, with the noise of the global constant
+integrated separately. [`Menu.closed_oracle`](../lean/HaarRisk/KnotIdentity.lean)
+and [`Menu.floor_oracle`](../lean/HaarRisk/KnotPruning.lean) give the
+two special cases. All declarations here are in `OracleCount.Knot`.
+The [axiom checks](../lean/KnotCheck.lean) cover the four fixed-tree
+results, including the sharpness example.
+
+**Paper.** The passage from an arbitrary $L^2$ signal and continuous
+white noise to these finitely many independent Gaussian coordinates
+uses the orthonormal basis below. Lean starts with this joint law,
+the signal energy and its coefficients. It verifies the
+[bin energy and count formulas](../lean/HaarRisk/KnotTree.lean)
+by the inverse Haar transform.
 
 For $f(x)=x$, every term in (1) is at least $r_* L$ by the
 [width identity](knot-tilt.md#what-to-measure), even for a menu at a
@@ -204,7 +219,22 @@ $$
 with zero summand at infinite deficit. The same exponential for all
 coordinates makes the first term an average over $\mathcal J$.
 
-To prove it, for a single $V=(\mu+Z)^2$, $h=\mu^2$, and any bounded
+**Lean.** [`Menu.refinement_identity`](../lean/HaarRisk/KnotIdentity.lean)
+proves (2). The coordinate set contains only splits used by some menu
+member. The proof uses one uniform draw
+$u=e^{-E_0}$ for the whole [refinement](../lean/HaarRisk/KnotJoin.lean).
+The Lean variable `deficit` is $d_i/2$. With the other coordinates
+fixed, inclusion occurs above a threshold $t$ for $V_i$, with ties
+on a [null set](../lean/HaarRisk/KnotThreshold.lean).
+[`scalar_identity`](../lean/HaarRisk/KnotScalar.lean) integrates the
+threshold indicator directly. On the omission interval put
+$q=(t-(\mu+z)^2)/2$. The derivative of
+$[(z+\mu q)e^{-q}-z]\varphi(z)$ is
+$[(1-\mu^2+\mu^2q)e^{-q}-(1-z^2)]\varphi(z)$, and the primitive
+vanishes at both ends. Outside the interval $q$ is set to zero.
+Integrating and using $E(1-Z^2)=0$ gives the split identity below.
+
+**Paper, general test functions.** For a single $V=(\mu+Z)^2$, $h=\mu^2$, and any bounded
 measurable $\psi$, use
 $$
  E[(Z^2-h)\psi(V)]
@@ -227,7 +257,7 @@ This proves (2) and hence (1).
 
 ## How much width cost must remain?
 
-**Theorem (Paper).** Under the fixed-tree hypotheses above, take
+**Theorem (Lean in finite Gaussian coordinates).** Under the fixed-tree hypotheses above, take
 $f(x)=x$, $d_*=\sqrt[3]6$ and $r_*=3/(2d_*)$. Put
 $$
  G(S)=B(S)+m(S)-r_*L=\sum_{I\in\mathcal P(S)}
@@ -242,6 +272,16 @@ The cubic power for small $w$ is sharp over these menus, including
 menus with a fixed count and a common penalty. An independent AI
 agent contributed to the proof and checked the argument. No human
 has read this.
+
+[`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean) proves (3)
+with [`SplitTree.widthCost_eq`](../lean/HaarRisk/KnotTree.lean)
+identifying the sum over bin lengths.
+[`Menu.retained`](../lean/HaarRisk/KnotCost.lean) proves (4) for
+arbitrary signal coefficients, writing $b$ as `target` and $\sqrt a$
+as `b`. For a sufficiently wide omission interval,
+[`scalar_cubic`](../lean/HaarRisk/KnotCubic.lean) subtracts a derivative
+whose primitive vanishes at both ends of the interval.
+The hyperbolic-function calculation below is an alternative paper proof.
 
 The distinction from (2) is that $G$ is evaluated at the **actual**
 cuts. In particular, negative expected excess noise can cancel only
@@ -311,6 +351,19 @@ Take $\sqrt a=\min(w,1)/32$ and use $r_*<1$ to obtain (3).
 For $w=0$ use (1).
 
 ### Sharpness and negative excess noise at a fixed count
+
+**Lean.** [`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean)
+gives both bounds on the loss per length and
+$-2<E(N-m)\le -2+C/n^2$ for every maximizing rule.
+[`midpointMenu_negative`](../lean/HaarRisk/KnotExample.lean) gives
+eventual negativity. The [tree construction](../lean/HaarRisk/KnotBlocks.lean)
+verifies the widths, scores and counts.
+[`Blocks.mean_loss`](../lean/HaarRisk/Knot.lean) and
+[`Blocks.mean_noise`](../lean/HaarRisk/Knot.lean) integrate the root
+and forced boundary contrasts. For the upper bound,
+[`sharp_upper`](../lean/HaarRisk/KnotSharp.lean) pairs the two signs
+in the Gaussian density directly. The conditional sign argument below
+is a paper proof.
 
 Use $n\ge2$ consecutive blocks of length $2d_*$, forcing their
 boundaries. Allow the midpoint split of each block, requiring
