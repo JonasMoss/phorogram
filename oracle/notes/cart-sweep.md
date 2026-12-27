@@ -93,3 +93,15 @@ For the separate guarded test choose $m=128$ and 16,384 fresh paths before looki
 * Abandoning a group with more than 1024 active cells only loses charges. The special case of an unscaled single-length search retains its original arithmetic. The [deterministic regression](../sim/cart/branch/test_sweep.cpp) checks a change between two positive peaks and one between opposite signs, over all 4096 slabs. It uses paths with exact linear chords below depth three. It exercises the search alone.
 
 These are source-level arguments pending review. See the [run and verification instructions](../sim/cart/branch/README.md#sweeping-length-intervals).
+
+## 6. Recorded result and remaining scope
+
+All 128 slabs passed on the [16,384 fresh trials](../sim/cart/branch/sweep.csv.gz). The smallest sample mean was 3.168523 and the largest 3.182941. The smallest product was on slab 2, at least 5,895,541,055 against the threshold of 10,000. The decision uses exact integers. No path exhausted the midpoint budget or had an ambiguous proposal. Each path used 53,992 midpoint samples on average.
+
+Under the stated assumptions this rejects the single null that **some** $R\in[1048576,1081344]$ has $B(R)\le3.08$, with false positive probability at most 0.0001. The range contains 11,638 of the former log-grid sites, including the left endpoint. The sweep tests all intervening lengths directly. This is a randomized test, and the numerical assumptions still require review.
+
+If $B>3.08$ throughout the tested interval and the [alignment estimate](cart-align.md#1-bounds) holds, then for every integer $j\ge0$,
+$$
+ LC(2^j R)>3.018\qquad(1048576\le R\le1081344).
+$$
+Indeed the proposed total loss along any such sequence of doublings is less than 0.062. The same implication for every sufficiently long root still needs the remaining 3968 slabs. A future joint test could combine this prefix with separately valid tests for the rest by requiring every slab to pass. Failed slabs could not be discarded or replaced by repeated attempts.

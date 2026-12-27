@@ -103,3 +103,13 @@ python3 check_sweep.py --pack /tmp/new-sweep.csv.gz /tmp/sweep-rounded-{0,1,2,3}
 ```
 
 [check_sweep.py](check_sweep.py) validates all rows and compares the integer products exactly. With `--pack` it also writes a new gzip archive. The archived rows contain the seven counters, the first integer score and 127 successive differences of scores. Cumulative sums recover all 128 integer scores. The original random bits are not stored. Repeated attempts until rejection would invalidate the specified test.
+
+### Recorded interval decision
+
+Replay the decision from the [compressed integer records](sweep.csv.gz) without generating new randomness.
+
+```sh
+python3 check_sweep.py sweep.csv.gz
+```
+
+The recorded run gave 128 passes out of 128. The smallest product and smallest mean were both at zero-based index 2. Its 16,384 scores sum to 519,130,818 units. The log product was 22.497462. All 2,097,152 integer scores were checked against the original output after packing. See [scope of the result](../../../notes/cart-sweep.md#6-recorded-result-and-remaining-scope).
