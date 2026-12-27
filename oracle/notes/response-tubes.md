@@ -24,9 +24,11 @@ proves the finite Gaussian derivative formula, including for the
 gives the final four-price comparison from approximate tuples.
 The [refresh calculation](../PENALISED-REFRESH-LEAN.md) proves (1)
 from local hypotheses, including the weighted retention estimate.
-It also verifies the deterministic implication behind (3) for feasible
-two-bin moves. The local stochastic estimates and the Brownian
-comparisons for the tuples remain open.
+The [Lean pruning proof](../PENALISED-SURVIVAL-LEAN.md) verifies
+(3) for winning cuts on the full menu and proves (4) for the dyadic
+cells. It uses a fixed-window length margin that suffices for pruning.
+The sharper (2), the prediction and count-change estimates for a joint
+plan, and the Brownian comparisons for the tuples remain open.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration
@@ -251,6 +253,20 @@ $\mu=C\sqrt{\log p/a}$ must stay above $-u$, $u=C'\sqrt{h\log p}$,
 up to that duration $T$. The reflection formula gives probability
 $\Phi((u+\mu T)/\sqrt T)-e^{-2\mu u}\Phi((-u+\mu T)/\sqrt T)$,
 bounded by $C u/\sqrt T+2\mu u$ as required.
+
+There is also a [direct grid proof](../lean/Penalised/FastSurvivalMoment.lean).
+Write $X(s)=W(s)+\mu s$, take $D$ an integer multiple of $h$ with
+$\sqrt D\ge u$ and $D\asymp h\log p$, and put $k'=\lfloor R/D\rfloor$.
+If $k'=0$ use the trivial bound. At each $iD$ for $0\le i<k'$, ask
+for a Brownian increment of at least $2\sqrt D$ over the next block,
+followed by a fresh copy of the one-sided grid test from $(i+1)D$.
+Use an auxiliary path long enough to run each test in full. Each
+success has probability $\Pr(Z\ge2)$ times the desired probability
+for $Z$ standard normal. It forces $X(jD)\ge X(iD)+\sqrt D$ for
+every $i<j\le k'$. Thus the number of successes times $\sqrt D$ is
+bounded by the range of $X$ up to $k'D$. Its expectation is
+$O(\sqrt{k'D}+\mu k'D)$, giving the same one-sided estimate.
+The trials need no mutual independence.
 
 For one node multiply the two independent side bounds at $R=a$.
 For two nodes at separation $v\ge 3h$, use the outer sides at

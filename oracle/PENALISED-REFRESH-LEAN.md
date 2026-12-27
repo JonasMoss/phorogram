@@ -3,9 +3,10 @@
 [RefreshCriterion.optimal](lean/Penalised/FastRefreshCriterion.lean)
 connects a local test for the [Gaussian grid experiment](notes/response-tubes.md)
 to the [optimal price criterion](PENALISED-PRESSURE-LEAN.md).
-The implication is verified in Lean. **The local estimates for the
-proposed grid remain open.** The Brownian endpoint comparisons and the
-empirical pressure estimates also remain hypotheses.
+The implication is verified in Lean. The [pruning estimates](PENALISED-SURVIVAL-LEAN.md)
+now give the retained-count bound and discard safety on the full menu.
+The joint redraw plan, phase prediction, count-change bounds, Brownian
+endpoint comparisons and empirical pressure estimates remain open.
 
 ## The finite bound
 
@@ -127,7 +128,8 @@ the constants. [RefreshPowers.Experiments.correlation](lean/Penalised/FastRefres
 then supplies the uniform smallness needed for the slope bound.
 
 The proposed application of the [tube argument](notes/response-tubes.md)
-uses the following four types. These orders still need proofs for that grid.
+uses the following four types. The plan must still implement these
+groups and verify the geometric and prediction hypotheses together.
 Here $k\asymp p^{1/3}$, coarse cell size $A\asymp p^{-1/6}$, fine test
 radius $\ell\asymp p^{-1/3}$ and pilot tolerance $b=p^{-1/200}$.
 
@@ -141,7 +143,10 @@ radius $\ell\asymp p^{-1/3}$ and pilot tolerance $b=p^{-1/200}$.
 For the middle rows, [RefreshRetention.cells](lean/Penalised/FastRefreshRetention.lean)
 proves $w_j^2\le B n V$ if at most $B$ of $n$ cells contribute and
 each cell count has second moment at most $V$. Selection can depend on
-the counts. This still needs the local estimate on $V$.
+the counts. [SurvivalScale.cell](lean/Penalised/FastSurvivalScale.lean)
+gives $V=C(A/\ell)^2(\log p)^7$ for the aligned dyadic cells, and
+[SurvivalSaving.saving](lean/Penalised/FastSurvivalSaving.lean) applies
+this estimate to any plan covered by the selected cell counts.
 
 ## The deterministic pruning test
 
@@ -163,10 +168,9 @@ $$
  W(y)-W(x)\ge -7M\left(\sqrt h+\frac{|y-x|}{\sqrt\ell}\right).
 $$
 A failed test therefore excludes such a cut in the node.
-The stochastic task is to establish the simultaneous good event,
-verify the move hypotheses on the actual menu and bound how many
-nodes pass these tests. This implication alone gives no bound on
-the probability of passing.
+The [full-menu result](PENALISED-SURVIVAL-LEAN.md) verifies the
+simultaneous increment and length bounds, proves move feasibility,
+and controls the second moment of the number of passing nodes.
 
 ## Verification
 

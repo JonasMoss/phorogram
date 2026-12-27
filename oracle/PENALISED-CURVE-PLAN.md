@@ -97,9 +97,11 @@ estimate to the empirical histogram.
 The [Gaussian refresh calculation](PENALISED-REFRESH-LEAN.md) now
 reduces the correlation estimate to a plan for redrawing coordinates
 and quantitative estimates for count changes, prediction misses and
-the number of innovations retained. The deterministic pruning test
-is verified for feasible moves. Constructing the plan with those
-estimates on the proposed grid remains open.
+the number of innovations retained. The [dyadic pruning proof](PENALISED-SURVIVAL-LEAN.md)
+now bounds the cell second moment, gives a fixed width margin on the
+full grid menu and verifies the singleton discard check for a supported
+column. Constructing the full plan, proving sharper local rigidity and
+verifying count changes and phase prediction remain open.
 
 ## Source search for Lean probability results
 
