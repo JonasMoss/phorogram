@@ -40,7 +40,7 @@ In particular the draft gives a 0.062 capped-mean budget from $2^{20}$ in physic
 
 **Testing the starting octave.** An [adaptive branch calculation](cart-branch.md) reuses one Brownian path for ancestor and child searches. It bounds the contribution of unresolved regions from below. [Floating-point pilots](../sim/cart/branch/README.md) gave means of 3.183 to 3.233 at four physical lengths $2^{20+j/4}$, $0\le j<4$, with standard errors about 0.026. [CartBranch.lean](../lean/HaarRisk/CartBranch.lean) checks the underlying deterministic cell and charge comparisons. These trials do not establish the mean at any length.
 
-A [phase comparison](cart-grid.md) reduces coverage of the starting octave to 262,145 sites for the capped score. The [fixed-length test](cart-anchor.md) targets the first one. The estimates at the remaining sites and simultaneous statistical control are open.
+A [phase comparison](cart-grid.md) reduces coverage of the starting octave to 262,145 sites for the capped score. The [fixed-length test](cart-anchor.md) rejected $B(2^{20})\le3.08$ with a mean lower score of 3.154792 in 16,384 fresh trials. The test has a false positive bound of 0.0001 under the listed assumptions. [CartAnchor.lean](../lean/HaarRisk/CartAnchor.lean) verifies the statistical implication. The sampling and rounding analysis requires independent review. This supplies evidence at the first site only. The remaining phases are open. The joint test would permit shared randomness across lengths.
 
 ## What to verify next
 

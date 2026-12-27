@@ -109,3 +109,4 @@ open OracleCount.Cart
 #print axioms Grid.nearby
 #print axioms Grid.cover
 #print axioms Grid.sufficient
+#print axioms Grid.all_sites

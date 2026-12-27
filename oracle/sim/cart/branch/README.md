@@ -48,3 +48,13 @@ python3 check.py /tmp/cart-anchor.csv
 The five columns in the headerless records are the integer lower score in ten-thousandths, midpoint count, unresolved node count, exhaustion flag and ambiguous random proposal flag. Ambiguity gives a zero score. The checker requires the fixed sample count and performs the product comparison using integers. Its log output is for inspection only.
 
 Each run uses fresh `getrandom` input. The score records permit rechecking the decision. They do not allow reconstruction of the paths, since raw random words are not stored. A further run is a separate experiment. Repeating until rejection would invalidate the fixed-test error guarantee.
+
+### Recorded decision
+
+Check [anchor.csv](anchor.csv) without generating new randomness.
+
+```sh
+python3 check.py anchor.csv
+```
+
+The 16,384 records sum to 516,881,200 score units. The mean lower score was 3.154792, with five budget exhaustions and no ambiguous proposals. The product exceeded the fixed threshold of 10,000 (log product 16.416374). This concerns $R=2^{20}$ only. See [interpretation and limits](../../../notes/cart-anchor.md#4-observed-result-and-limits).

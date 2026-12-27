@@ -1,5 +1,6 @@
 module
 public import HaarRisk.CartAlign
+public import HaarRisk.CartAnchor
 import Mathlib.Tactic
 
 /-! Finite phase cover for the capped score. The probability bounds and
@@ -51,5 +52,28 @@ theorem sufficient {B C : ℕ → Phase → ℝ} (sites : ℕ → ℝ)
     (by intro i; linarith [Align.budgets.2.2.1])
   obtain ⟨ε, he, hb⟩ := h
   exact ⟨ε, he, fun n s => (hb n s).trans (hcost n s)⟩
+
+open MeasureTheory
+
+/-- For the single joint conclusion, require rejection at every fixed
+grid site. Any false conclusion needs rejection at one specific true null.
+The sites may reuse randomness. -/
+theorem all_sites {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] {B C : ℕ → Phase → ℝ} (sites : ℕ → ℝ)
+    (pass : ℕ → Set Ω)
+    (htest : ∀ k ≤ 262144, sites k ≤ 3.08 → μ.real (pass k) ≤ 0.0001)
+    (hnear : ∀ (s : Phase) (k : ℕ), k ≤ 262144 →
+       |s.val - (k:ℝ)/262144| ≤ 1/524288 → sites k - B 0 s < 0.017)
+    (hdrop : ∀ n s, B n s - B (n+1) s ≤ Align.score 20 2.72*0.55^n)
+    (hcost : ∀ n s, B n s ≤ C n s)
+    (hnull : ¬ ∃ ε > 0, ∀ n s, 3.001 + ε ≤ C n s) :
+    μ.real {ω | ∀ k ≤ 262144, ω ∈ pass k} ≤ 0.0001 := by
+  have hbad : ¬ ∀ k ≤ 262144, 3.08 ≤ sites k :=
+    fun hgrid => hnull (sufficient sites hgrid hnear hdrop hcost)
+  push Not at hbad
+  obtain ⟨k, hk, hsmall⟩ := hbad
+  have hsub : {ω | ∀ j ≤ 262144, ω ∈ pass j} ⊆ pass k :=
+    fun _ hω => hω k hk
+  exact (measureReal_mono hsub).trans (htest k hk hsmall.le)
 
 end OracleCount.Cart.Grid

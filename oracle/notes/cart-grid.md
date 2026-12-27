@@ -6,7 +6,7 @@ Use the [last alignment comparison](cart-align.md) and [branch score](cart-local
 $$
  B(2^{20+k/262144})\ \ge\ 3.08,\qquad k=0,\ldots,262144. \tag{1}
 $$
-The first site is the subject of a [separate randomized test](cart-anchor.md). One test says nothing about the other sites on its own. A statistical approach to the whole grid would also need simultaneous error control.
+The first site is the subject of a [separate randomized test](cart-anchor.md). One test says nothing about the other sites on its own. Section 4 explains how to test the single joint claim.
 
 ## 1. Two close lengths
 
@@ -42,3 +42,9 @@ $$
 Every log length in the starting octave is within $1/524288$ of a site in (1). The relative discrepancy is at most $2^{1/524288}-1<1.33\cdot10^{-6}$ using $\log 2<0.694$ and $e^x\le1/(1-x)$ for $0\le x<1$. By (2), the starting octave would have $B>3.063$. The [remaining doubling budget](cart-align.md#1-bounds) is less than 0.062. Consequently (1) would imply a uniform lower bound strictly above 3.001 on $LC$ from $2^{20}$ onwards.
 
 [CartGrid.lean](../lean/HaarRisk/CartGrid.lean) checks the error arithmetic, rounding to the nearest site and the conditional implication from grid bounds and interpolation and doubling estimates to a strict uniform gap. The Gaussian coupling, exponential comparison and the grid means are outside that proof.
+
+## 4. One joint test
+
+Require **every** fixed site to pass a valid level-0.0001 test of the corresponding null $B\le3.08$. If the desired uniform gap fails and the paper estimates hold, at least one particular site violates (1). Passing the entire grid requires a false positive at that site. Thus the probability of an erroneous **joint** conclusion is at most 0.0001, regardless of dependence between sites. This is the intersection–union principle, checked in Lean as `Grid.all_sites`. It does not justify selecting favorable individual results or rerunning failed sites until they pass.
+
+This allows the same input streams to be shared across lengths. It leaves two practical challenges. The cost of independent searches at every site is substantial, and a procedure that usually passes at an individual site may still have low probability of passing the entire grid. The current rounded implementation covers only the first site.
