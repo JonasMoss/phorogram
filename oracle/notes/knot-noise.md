@@ -18,8 +18,9 @@ outer cuts vary and converge to the risk on compact parameter boxes.
 A [lattice experiment](#how-large-a-window-at-zero-price) tests this
 at floor $1.9$ and price zero. At radius six, [increment boxes](#cost-of-the-direct-calculation-at-radius-six)
 can lose the entire improvement over the bias. [Boxes in the mesh heights](#integrating-over-heights-instead-of-increments)
-avoid this obstruction. The [continuous score test](#checks-on-paths-with-a-central-peak)
-gives certified bounds on individual path sets. Whether the mean at
+avoid this obstruction. A [comparison of three bins with two](#grouping-paths-by-height-barriers)
+gives a common bound on many height boxes and quantifies the gain over
+the pointwise minimum without the score constraint. Whether the mean at
 this radius exceeds $r_*$ is open. [Dropping the score](#a-benchmark-without-the-score)
 puts the mean minimum below $0.702$. See [how to resume the calculation](#resuming-the-radius-six-calculation).
 
@@ -1251,6 +1252,140 @@ Even its probability is at most $(0.2/\sqrt{2\pi h})^{24}<10^{-25}$
 by the peak transition density. Certifying the mean above $r_*$
 still requires a bound over much more of the Brownian law.
 
+### Grouping paths by height barriers
+
+**Proposition (Computer-assisted).** At $d=1.9$ and price zero put
+$Z=Z_{6d,d}$, $b=d^2/12$ and take $G$ from the
+[benchmark without the score](#a-benchmark-without-the-score). Then
+$$
+ P(Z\ge b+1/190)>0.0013,\qquad
+ P(Z\ge b+1/190,\ G=b)>10^{-8},\qquad
+ E Z>E G+5\cdot10^{-11}.
+$$
+The first probability includes the second. The gain in the mean
+uses only the second event. A common score comparison handles all
+cut positions, and reflection integrates over the paths between
+observations. This proof awaits independent review. No human has
+read this.
+
+**One score comparison.** Measure distances in units of $d$. Write
+$B(x)=(W(dx)-W(0))/\sqrt d$, $T=d^{3/2}$ and $A=T^2/12$. The
+cumulative data in these units are $B(x)+Tx^2/2$. Write
+$B_\pm(r)=B(\pm r)$ for $r\ge0$. Impose on each side only
+$$
+ B_\pm(r)\le0.48\quad(0\le r\le1/4),\qquad
+ B_\pm(r)\ge0.65\quad(1\le r\le2).
+ \tag{V}
+$$
+These barriers make a cut at the origin profitable whenever a
+proposed fit has too little central loss.
+
+Suppose a candidate has $d(C_d-b)<0.01$. A bin of rescaled width
+$p$, noise increment $X$ and overlap $w$ with $[-1,1]$ spends
+$w[A(p^2-1)+X^2/p^2]$ out of a total budget below $0.02$.
+Take a bin $[-s,t]$ containing zero, choosing either incident bin
+at a cut. Its width $\ell=s+t$ is below $1.02$ since its overlap
+is at least one. Its neighbours exist because both outer endpoints
+are at least four units from zero. Denote their widths by $a,c$,
+and put $u=s+a$, $v=t+c$.
+
+If $s\le1/4$, the left neighbour has overlap at least $3/4$,
+so $a<1.08$ by the budget. Thus $1\le u<2$ and by (V) that
+neighbour alone spends at least
+$$
+ \tfrac34[A(a^2-1)+0.17^2/a^2]\ge \tfrac34\,0.17^2>0.02,
+$$
+using $A>0.17^2$. The same applies on the right. Hence
+$1/4<s,t<0.77$. The three overlaps are now $1-s,\ell,1-t$.
+In particular
+$$
+ (a^2-1)+(c^2-1)<0.02/(0.23A)<1.08^2-1.
+$$
+So $1<u,v<2$. Replace the three bins by $[-u,0],[0,v]$.
+Both new widths are strict. A strict improvement here would
+exclude the candidate by [restriction](#finite-windows-with-unknown-endpoints),
+even with the relaxed endpoint convention.
+
+Set $U=B_-(u)$, $V=B_+(v)$,
+$X=U-B_-(s)$, $Y=V-B_+(t)$ and $F=B_+(t)-B_-(s)$.
+Expanding the squared chords, the new score minus the old is
+$$
+ U^2/u+V^2/v+T(uU+vV)-D-Q-TJ,
+$$
+where
+$$
+ \begin{aligned}
+ D&=3A(sau+tcv-st\ell),\\
+ Q&=X^2/a+F^2/\ell+Y^2/c,\\
+ J&=(u+s)X+(t-s)F+(v+t)Y .
+ \end{aligned}
+$$
+The first three terms sum to at least $4L^2/(u+v)+TL(u+v)>5.65$
+with $L=0.65$, by (V) and monotonicity in $u+v\ge3$.
+Here are bounds for the three deductions.
+
+* Write $M=1.02$, $S=0.77$, $P=1.08$. At $a=c=1$ the expression
+  $D/(3A)$ is $\ell+\ell^2-(2+\ell)st$. Since $st\ge3/16$,
+  adding back the excess widths gives
+  $D\le3A[M+M^2-9/16+S(1+S/2)(P^2-1)]<2.88$.
+  Indeed $sa(s+a)-s(s+1)=s(a^2-1)(1+s/(a+1))$.
+* The noise budget gives $Q<0.02\max(M,P/(1-S))<0.10$.
+* By Cauchy–Schwarz with the same budget,
+  $J^2\le0.02 K$. One of $s,t$ is at most $M/2$, so we can use
+  $$
+   K=\frac{[P(2S+P)]^2}{1-S}
+     +\frac{[P(M+P)]^2}{1-M/2}
+     +[(M-1/2)M]^2<46 .
+  $$
+  Thus $T|J|<2.52$.
+
+The improvement is strict. This proves $Z\ge b+0.01/d$ throughout
+(V), independently of every path value outside $[-2,2]$.
+
+**A subset with $G=b$.** Take $h=0.48$ and require also
+$$
+ B_\pm(1+h)<B_\pm(h)<B_\mp(1-h).
+ \tag{ZC}
+$$
+The function $B(x+1)-B(x)$ has opposite signs at the ends of each
+of $[-1-h,-1]$, $[-1+h,-h]$ and $[0,h]$, by (V) and (ZC).
+Choose a zero in each interval. Unit bins starting at these zeros
+cover $[-1,1]$ since successive starts differ by at most one.
+They give the pointwise minimum $b$ everywhere. Thus on this subset
+the full $1/190$ counts towards $Z-G$.
+
+**Integrating the groups.** The [integer checker](../sim/homogeneous/check-local-groups.py)
+uses height cells of width $0.01$ with disjoint interiors. For (V)
+integrate one side over the following times and ranges, dropping
+all paths outside the ranges at the indicated times.
+
+| Time | 0.25 | 1 | 2 |
+|---|---:|---:|---:|
+| Height | $[-2,0.48]$ | $[0.65,4]$ | $[0.65,6]$ |
+
+Square this mass bound by independence. For the subset, insert
+times $h,1-h,1+h$ with ranges $[0.65,2.5]$, $[0.65,4]$,
+$[0.65,2.5]$. Let $p_{ij}$ bound from below the mass on one
+side satisfying (V) with cell $i$ at $h$, a cell below $i$ at
+$1+h$ and a cell above $j$ at $1-h$. Sum $p_{ij}p_{ji}$ over
+ordered pairs. They are disjoint by the two cells at $h$.
+The checker sums backwards from time two and uses cumulative sums
+for the two cell inequalities. No grid for the cuts is needed.
+
+For a step of duration $\tau$ use the centred normal density of
+variance $\tau$ at the largest distance between the two cells.
+On intervals with a barrier subtract the density at the smallest
+distance after reflecting the destination across the barrier.
+Take the positive part and multiply by the cell width. Reflection
+and the Markov property give a lower transition mass uniform over
+the starting cell. Use a singleton for the initial zero.
+For time $t$ and distance $k$ in hundredths the free term including
+cell width is $\exp(-k^2/(200t))/\sqrt{200\pi t}$. Bound it using
+$3.141592<\pi<3.141593$, integer square roots, and the cubic and
+quadratic Taylor bounds at $1/(200t)$ raised to the power $k^2$
+with outward rounding to $10^{-18}$. Subsequent products and sums
+are exact. Finally use $Z\ge G$ everywhere to get the mean bound.
+
 ### Resuming the radius-six calculation
 
 At $d=1.9$ and price zero the open target is
@@ -1260,12 +1395,13 @@ The central average is over $[-d,d]$. The outer cuts may vary on each
 path. By (W) this would imply $R(1.9,0)>r_*$. The
 [comparison over all pairs](homogeneous-gap.md) would still be open.
 
-From the repository root run the two checks with Node.js, without
-extra packages or saved simulation output.
+From the repository root run the three checks with Node.js and
+Python 3, without extra packages or saved simulation output.
 
 ```sh
 node oracle/sim/homogeneous/check-local-score.js
 node oracle/sim/homogeneous/check-local-geometry.js
+python3 oracle/sim/homogeneous/check-local-groups.py
 ```
 
 Read the [peak example](#checks-on-paths-with-a-central-peak) for
@@ -1275,11 +1411,10 @@ are simulation evidence only. The local reduction still needs independent
 review, especially the use of spare length outside a subinterval
 when its span is an integer multiple of $d$.
 
-The missing step is to control the mean on paths carrying appreciable
-probability. One approach is to group [mesh height boxes](#integrating-over-heights-instead-of-increments)
-that admit a common lower bound on cost after the score test.
-Integrate their combined mass without double counting and refine
-the cut grid separately.
+The [grouped calculation](#grouping-paths-by-height-barriers) gives a
+quantitative gain over $E G$. It is too small to certify the target.
+Have an independent agent check (W) and the three-bin replacement
+before extending the calculation to further groups of paths.
 
 ## Risk from the width and price derivatives
 

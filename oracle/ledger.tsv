@@ -129,7 +129,7 @@ width-and-price	entry	oracle/entries/width-and-price.md	2145	1
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
-width-and-price	keep	oracle/note/fixed-bin/README.md	492	0
+width-and-price	keep	oracle/note/fixed-bin/README.md	561	0
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0
 width-and-price	keep	oracle/note/fixed-bin/histogram-curvature.pdf	0	0
 width-and-price	proof	oracle/note/fixed-bin/histogram-curvature.tex	2087	0
@@ -342,8 +342,8 @@ oracle-loss	proof	oracle/notes/grid-excess-lower.md	2176	0
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
 oracle-loss	base	oracle/notes/bin-budget.md	6088	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
-oracle-loss	proof	oracle/notes/brownian-constant.md	12279	0
-oracle-loss	proof	oracle/notes/constant-c.md	6352	0
+oracle-loss	proof	oracle/notes/brownian-constant.md	12389	0
+oracle-loss	proof	oracle/notes/constant-c.md	6360	0
 oracle-loss	keep	oracle/reviews/histogram-constants.md	2454	0
 oracle-loss	keep	oracle/sim/constc/chord.py	399	0
 oracle-loss	keep	oracle/sim/constc/excursion.py	1500	0
