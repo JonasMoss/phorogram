@@ -560,7 +560,8 @@ $$
 $$
 Thus $R_L\le0.8255+o(1)$ along a subsequence forces
 $\liminf Em/L>0.358$ there. [The checker](../sim/homogeneous/check-bin-response.py)
-uses rational bounds. No human has read this.
+uses rational bounds. An independent AI agent checked the proof and
+arithmetic. No human has read this.
 
 In the proof of (5), replace $t,s,c$ by $0.44,1.42,0.648$ and the width
 $2.8$ in the multiplier by $2.9$. Use $u=t$ for lengths $l\le4.24$

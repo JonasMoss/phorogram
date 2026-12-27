@@ -9,7 +9,8 @@ single splits and the unrestricted continuous problem.
 [Hindsight over widths and prices](#hindsight-over-all-widths-and-prices)
 gives the same long-interval risk as the best fixed pair. This minimum
 is attained. A strict comparison with equal bins at every fixed pair
-would therefore give a uniform gap.
+would therefore give a uniform gap. The [score derivatives](#risk-from-the-width-and-price-derivatives)
+give necessary conditions at a minimiser and a strict lower bound for risk.
 
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
 gap at all floors and prices. Reusing the data increases the mean noise
@@ -519,6 +520,306 @@ and the loss per length of the fixed test fit, which converges in
 $L^1$, giving uniform integrability. For any data-chosen parameters
 with $Ee_L=o(L)$ the same argument gives limiting lower mean loss
 per length at least $K_*$, using Markov's inequality and nonnegativity.
+
+## Risk from the width and price derivatives
+
+**Theorem (Paper).** In the unit-slope Brownian experiment put
+$$
+ P(d,\lambda)=\lim_{L\to\infty}\frac1L E\max_\pi
+     (N-B-2X-\lambda m),\qquad \mu(d,\lambda)=m_0(d,\lambda).
+$$
+The maximum is over all partitions of minimum width $d>0$, at price
+$\lambda\ge0$. The limit exists, $P$ is continuously differentiable
+(with right derivative at price zero), and
+$$
+ P_\lambda=-\mu,\qquad
+ 3R=P-2dP_d+3\lambda\mu. \tag{D}
+$$
+In particular $P+3\lambda\mu\le 3R$, since increasing the floor
+can only decrease the score. This gives a lower bound for risk
+from **one** feasible fitting score and a lower bound on the selected
+count. An independent AI agent checked the argument. No human has read this.
+
+**Proof.** The expected maximum is superadditive in the horizon by
+concatenation and stationarity of the centred bin scores. Its ratio
+to length is bounded above for large lengths by (A) and the
+[area inequality](homogeneous-gap.md#the-area-left-after-cancelling-the-noise),
+since subtracting the loss leaves $-2B-2X-\lambda m$. The limit is
+the supremum of the ratios. Indeed, repeat blocks of any fixed length
+$T\ge d$, leaving a last block of length in $[d,T+d)$ where even
+one bin gives a bounded lower mean score.
+
+Write $n=n_0$, $v=b_0$ and $c=P-n+v+\lambda\mu$ at $(d,\lambda)$.
+By (A) these are the limits of the mean $N,B,-2X$ per length for
+an exact fit. For $h>0$ use the path $\sqrt h\,W(x/h)$ and multiply
+all the fitted cut locations by $h$. This preserves the Brownian
+law, multiplies $B$ by $h^3$ and $X$ by $h^{3/2}$, and preserves
+$N,m$. Testing at any price $p\ge0$ gives
+$$
+ P(hd,p)\ge (n-p\mu)/h-h^2v+\sqrt h\,c. \tag{T}
+$$
+The reverse test uses the means at $(hd,p)$ and scale $1/h$.
+The functions $n,v,\mu$ are continuous by (A). Substituting the
+definition of $c$ into the reverse test and isolating $P(hd,p)$
+first proves continuity of $P$ and hence of $c$. The matching
+linear terms of the two tests give $P_\lambda=-\mu$ and
+$dP_d=-n+\lambda\mu-2v+c/2$. Eliminating $c$ proves (D).
+The same limiting comparisons hold for expected score deficits
+$o(L)$ by (A). This uses the [dilation argument for long bins](response-dilation.md#dilation-and-the-observable)
+with a variable lower width constraint.
+
+### Smoothness in the floor
+
+**Theorem (Paper).** $n,v,\mu,R,P$ have continuous derivatives of
+every order in $d$, jointly continuous in $(d,\lambda)$. On each
+compact parameter box $K$ as in (A), the order-$k$ derivatives are
+bounded by $C_K^{k+1}(k!)^2$ for all $k\ge0$ (Gevrey order two).
+An independent AI agent checked the argument. No human has read this.
+
+Use floor one and slope $t=d^{3/2}$. For an integer $H\ge1$ take
+the bin $[a,b]$ covering zero in an exact fit on $[-H,H]$, using the
+bin on the right at a cut. Given the observed cumulative path
+$Y(x)=W(x)+tx^2/2$, take a measurable maximiser using $Y$ and
+$\lambda$ alone. For $l=b-a$ the local variables to average are
+$$
+ l^2/12,\qquad
+ \left(\frac{Y(b)-Y(a)}{l}-t\,\frac{a+b}2\right)^2,\qquad 1/l.
+$$
+Their limiting means multiplied respectively by $d^2,1/d,1/d$
+give $v,n,\mu$ by (L) and the [boundary estimate](#boundary-errors-for-exact-fits).
+At a fixed path these variables are polynomials in $t$ of degree
+at most two. The chosen cuts do not depend on the trial value of
+$t$ once $Y$ and $\lambda$ are fixed.
+
+Take differences of these variables for radii $H+1$ and $H$ on
+the same path. Except on an event of probability $O_K(e^{-c_K H})$
+the polynomials coincide, since successful blocks on both sides
+force the same cuts enclosing zero. This is the coupling in the
+boundary estimate. The variables and their first two polynomial
+derivatives have fourth moments bounded by a fixed polynomial in
+$H$ by $1\le l\le2(H+1)$ and the Brownian maximum bound. Thus
+the differences and their polynomial derivatives have $L^2$ norm
+at most $C e^{-c H}$ uniformly on the box, reducing $c>0$ if necessary.
+
+To differentiate their expectations in $t$, change the path law
+on $[-H-1,H+1]$ by the density
+$$
+ \exp\left(u\int x\,dW-\tfrac12 u^2 V_H\right),
+ \qquad V_H=\int x^2\,dx=2(H+1)^3/3
+$$
+for slope $t+u$, and evaluate the polynomials at $t+u$.
+The order-$j$ derivative of this density at zero has $L^2$ norm
+$\sqrt{j!}\,V_H^{j/2}$ by the Gaussian generating function.
+All finite-window differentiations are justified by Gaussian
+exponential moments. Their expectations are continuous also in
+price. Indeed at a fixed price the finite maximiser is almost
+surely unique by the [Gaussian coordinate argument](knot-stein.md#a-bridge-with-all-competitors-present).
+With finitely many possible counts, it stays the same for all
+sufficiently small price changes on that path. Dominated convergence
+applies also with the Gaussian weights, using a fixed reference
+slope on each finite window.
+
+The product rule and Cauchy–Schwarz therefore bound the order-$k$
+derivative of each mean difference by
+$C^{k+1}\sqrt{k!}(H+1)^{3k/2}e^{-c H}$.
+Sum the differences starting at $H=1$, whose local expectations
+satisfy the same bound with a larger constant. For each $k$ the sum
+converges uniformly. Bounding $(H+1)^{3k/2}e^{-c H/2}$ by its
+maximum gives at most $C_1^{k+1}(k!)^{3/2}$, using $k!\ge(k/e)^k$
+for $k\ge1$. This proves the stated bound in $t$. Analytic
+substitution and multiplication on compact subintervals of
+$(0,\infty)$ preserve it. Indeed the order-$k$ Taylor coefficient
+of a composition uses products of $j\le k$ positive-order inner
+coefficients bounded by $C^{k+j}$, in $\binom{k-1}{j-1}$ ways,
+times an outer coefficient bounded by $C^{j+1}j!$. The product
+rule gives the same conclusion for multiplication. Finally
+$(P/\sqrt d)_d=3(\lambda\mu-R)/(2d^{3/2})$ by (D), giving the
+claim for $P$ as well.
+
+### Strict response to the floor and the price
+
+**Theorem (Paper).** For the limiting centred score per length
+$P(d,\lambda)$ and bin count per length $\mu=-P_\lambda$,
+$$
+ -d P_d(d,\lambda)>0
+ \quad(d>0,\ \lambda\ge0).
+$$
+The lower bound is uniform on compact parameter sets. For each $d$,
+$\mu(d,\lambda)$ is strictly decreasing in $\lambda$. On any compact
+rectangle in $d>0,\lambda>0$ there is a $c>0$ such that
+$$
+ \mu(d,\lambda)-\mu(d,\lambda+h)\ge ch
+$$
+whenever both prices lie in that rectangle and $h>0$.
+An independent AI agent checked the proof. No human has read this.
+
+In particular the score identity gives the pointwise test
+$P+3\lambda\mu\ge 3r_*\implies R>r_*$. Strictness of the floor
+derivative by itself gives no numerical lower bound of the size needed
+when the test fails.
+
+**Two cuts common to all the comparisons.**
+Fix a compact floor range in $(0,\infty)$ and a price bound $K$.
+Use blocks of physical length $60s$. Subtract the tangent of the
+deterministic drift at the start and the starting ordinate, use $s$
+as unit of time and divide the ordinates by $\sqrt s$. Score
+differences between partitions with the same endpoints are unchanged.
+The resulting observation $y$ on $[0,60]$ has Wiener law translated
+by $s^{3/2}x^2/2$. For $s$ in a compact subinterval of $(0,\infty)$,
+its density relative to Wiener law is bounded below by a positive
+constant on each sup-norm ball. This follows from the Cameron–Martin
+formula since $\int_0^{60} x\,dy=60y(60)-\int_0^{60}y$.
+
+Set $\alpha=10^{-6}$, $\eta=10^{-12}$. Put tents
+$(3/2-|x-z|)_+$ at $z=6,54$ on the two end intervals of length 12.
+There is a positive Wiener probability event on each such interval
+where the increment path divided by $M$ is within $\eta$ of the
+tent, with a peak $\tau_z$ within $1/16$ of $z$ dominating the other
+values in that window by $|x-\tau_z|/2$. Here $M$ may be taken
+arbitrarily large by
+[`brownian_peak`](../lean/Penalised/BrownianPeak.lean).
+In particular $|\tau_z-z|\le2\eta$.
+
+Both peak times are forced cuts for every rescaled floor
+$u\in[1-\alpha,1+\alpha]$ and price at most $K$. On each end interval
+measure heights relative to $y(z-6)$, which leaves increments unchanged.
+In coordinates
+$x=z+uv$ the normalised tent differs from $(3/2-|v|)_+$ by at most
+$5\alpha+\eta$ including the path error on $|v|\le5$.
+The price in these coordinates for ordinates of the cumulative path
+divided by $M$ is $u\lambda/M^2$. Take $M$ so large that
+$112(5\alpha+\eta)+6(1+\alpha)K/M^2<1/64$.
+The [three-knot and pinning argument](#why-the-local-law-is-unique)
+applies with radius $1/32$, since the cone has slope $u/2>1/3$
+throughout this smaller window. These conclusions hold for arbitrary
+data outside the two end intervals. Write $V(y,u,\lambda)$ for the
+maximum penalised chord energy between the two forced cuts.
+
+**Averaging changes of scale.**
+In $[12,48]$ put a third tent $(1-|x-30|)_+$ and require its
+increment path divided by $M$ to be within $\eta$ of that tent.
+Together with the two peak events this has positive Wiener probability
+by independent increments and full support. Uniformly on this
+event and for $0\le\lambda\le K$,
+$$
+ V(y,1,\lambda)-V(y,1+\alpha/2,\lambda)\ge M^2\alpha/16. \tag{1}
+$$
+Here are the details. Let $p$ be the sum of the three tents. Then
+$\|y/M-p\|_\infty\le3\eta$. For either floor there are at most 49
+bins between the peaks. Since $p$ is 1-Lipschitz, each chord energy
+changes by at most $12\eta+36\eta^2$ when replacing $p$ by $y/M$.
+On $p$ the loss of unpenalised energy relative to $\int (p')^2$
+between the peaks is exactly the squared error of averaging $p'$
+over the bins. At floor one cut at $7.5,29,30,31,52.5$.
+The error is at most $16\eta$ by testing the intended slopes,
+wrong only on the two peak displacements. At the higher floor at
+least one of $29,30$ has no cut within $\alpha/5$. On this
+neighbourhood alone the squared error is at least $\alpha/10$
+since the slope changes by at least one. This proves (1) on taking
+$6K/M^2<\alpha/100$.
+
+Take $0<h<\alpha/4$. For each $u$ in
+$[1-\alpha,1+\alpha/2]$ tile the horizon with complete blocks at
+$s=d/u$, ignoring the remainder. In the fit at floor $(1+h)d$,
+replace the segment between the two peaks on every successful block
+by the local optimum at floor $d$. All changes can be made together.
+The normalised gain on a successful block is
+$V(y,u,\lambda)-V(y,(1+h)u,\lambda)\ge0$, in the same score units
+as the original fit. Divide by physical length and take expectations
+and the long-horizon limit. The resulting lower bound on
+$P(d,\lambda)-P((1+h)d,\lambda)$ is at least a fixed positive
+constant times the Wiener integral of this gain on the event, using
+the density bound above and the block density $1/(60s)$.
+Now integrate in $du/u$. For each path the integral of the
+difference telescopes to the first and last log intervals of length
+$\log(1+h)$. On the first, $u\le1$, and on the last,
+$u\ge1+\alpha/2$. Monotonicity in the floor and (1) give at least
+$M^2\alpha\log(1+h)/16$. Divide by the fixed log length of the
+integration interval and by $h$, then let $h$ decrease to zero. Thus $-dP_d$ has a strictly positive
+uniform lower bound. No pathwise derivative in the floor is used.
+
+**Averaging changes of amplitude.**
+Take $s=d$, so $u=1$, and fix $0<\lambda_0<K$. Keep the two peak
+events but require the increment path on $[12,48]$ to have
+supremum norm below $b$, where $0<b<1$ and $8b^2<\lambda_0$.
+Call the joint event $E$. On $E$ every optimum between the peaks
+at prices in $[\lambda_0,K]$ has at most 17 bins. In fact three
+cuts in $[12,48]$ would allow merging two adjacent bins at energy
+cost at most $8b^2$. Each outer portion has length less than 7,
+so has at most seven cuts even counting the forced endpoint.
+
+Let $q$ be zero off $[13,47]$, piecewise linear with values
+alternating between zero and one on the integers there, starting
+at zero. For $y_a=y+aq$, $0\le a\le A$, the forced cuts stay fixed.
+At sufficiently large fixed $A$ every optimum on $y_A$ at these
+prices uses more than 17 bins. Indeed cutting at all integers
+$13,\ldots,47$ is feasible and attains $\int(q')^2$ on $q$.
+With at most 17 bins at least one of the interior kinks has no cut
+within $1/4$, losing at least $1/2$ of this energy. After division
+by $A^2$ all objective values converge uniformly to those for $q$
+since $y$ is uniformly bounded on $E$, bins have length at least
+one, counts are bounded and $K$ is fixed.
+
+For each feasible count $j$, let $F_j(a)$ denote the best unpenalised
+energy between the peaks. These functions have a common finite
+Lipschitz constant $C>0$ on $[0,A]$, uniformly over $E$, by the
+same bounds. The threshold
+$$
+ H(a)=\max_{j>17}\min_{i\le17}
+ \frac{F_j(a)-F_i(a)}{j-i}
+$$
+over feasible counts is $2C$-Lipschitz. Above this price every
+optimum has at most 17 bins and below it every optimum has more.
+Since $H(0)<\lambda_0$ and $H(A)>K$, for
+$\lambda_0\le\lambda<\lambda+h\le K$ the set of amplitudes
+with $\lambda<H(a)<\lambda+h$ has length at least $h/(2C)$
+by continuity and the Lipschitz bound.
+
+The Wiener probability that the two peak events occur and the
+threshold at the observed path lies in this price interval is
+therefore at least a constant times $h$. Indeed integrate the last
+length bound over $E$, exchange integrals, and translate by $aq$.
+The translated Wiener densities are uniformly bounded above on
+the bounded set of resulting paths since $q'$ is a finite step
+function and $a\le A$. The observation law also has a uniform
+positive lower density there. All tests are measurable by compact
+maximisation at fixed count and uniqueness of each peak in its
+window.
+
+Finally split both global fits at every pair of such forced peaks.
+On every segment the count is nonincreasing with the price by
+adding the two optimality inequalities. On each marked segment it
+drops by at least one. Taking expected counts per length and
+passing to the limit gives the stated lower bound. Monotonicity
+then extends strict decrease to comparisons starting at zero.
+
+### A test at a possible minimiser
+
+**Corollary (Paper).** Let $(d,\lambda)$ attain the
+[minimum risk](#hindsight-over-all-widths-and-prices). Then
+$$
+ P_d+2dP_{dd}=3\lambda\mu_d,\qquad
+ \partial_d(d\mu)\ge0 .
+$$
+The second inequality is strict if $\lambda>0$. Consequently to
+prove $K_*>r_*$ it suffices to prove $P-2dP_d+3\lambda\mu>3r_*$
+on the pairs satisfying these conditions and $P+3\lambda\mu<3r_*$.
+No human has read this.
+
+Differentiate (D) in the floor at the minimum for the first equality.
+For the second, integrate $P_\lambda=-\mu$ in price, then
+differentiate in $d$ using the joint continuity just proved.
+For $b>a\ge0$ we obtain at fixed $d$
+$$
+ R(d,b)-R(d,a)=\frac23\int_a^b \partial_d(d\mu(d,p))\,dp
+                 +\int_a^b p\,d_p\mu(d,p).
+$$
+This is integration by parts for the continuous decreasing count.
+At $a=\lambda$ the left side is nonnegative and the last integral
+is at most $-\lambda(\mu(d,\lambda)-\mu(d,b))$. Divide by
+$b-\lambda$ and let $b$ decrease to $\lambda$, using the linear
+lower bound on the count drop when $\lambda>0$.
+This needs no price derivative of the count.
 
 ## Fix the count before seeing any data
 
