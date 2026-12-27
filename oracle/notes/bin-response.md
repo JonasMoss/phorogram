@@ -13,9 +13,11 @@ from $2.56$ at every price. The [rational checker](../sim/homogeneous/check-bin-
 covers §§1–6. Sections 7 and 8 have separate checks below.
 [Section 7](#7-a-lag-shorter-than-every-bin) gives lower bounds
 inside the remaining interval by measuring the jumps across cuts.
+[Section 9](#9-a-continuous-test-across-the-cuts) improves the interior
+bounds by using both measurements together.
 [Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
-needed for low risk at any fixed tuning. The [long-bin correction](#increasing-the-derivative-cost-on-long-bins)
-raises the threshold to $0.358$ at risk at most $0.8255$.
+needed for low risk at any fixed tuning. The [odd derivative test](#a-count-bound-using-three-odd-derivatives)
+raises the threshold to $0.3647$ at risk at most $0.8255$.
 
 ## Theorem
 
@@ -598,6 +600,107 @@ $$
 with uniform slack. The three intervals end at $4.24,7.09,\infty$,
 with 80, 60 and 12 panels respectively. On the last interval use
 the reciprocal coordinate as before.
+
+### A count bound using three odd derivatives
+
+**Proposition (Computer-assisted).** Under the hypotheses of (5),
+$$
+ \liminf_{L\to\infty}(R_L+2.943\,Em/L)>1.8988121.
+$$
+In particular a subsequence with $R_L\le0.8255+o(1)$ has
+$\liminf Em/L>0.3647$. The [rational check](../sim/homogeneous/check-count.py)
+uses only the Python standard library. Two independent AI agents checked
+the proof and the arithmetic. No human has read this.
+
+The quadratic $K$ on a bin has a useful symmetry. Its centred part
+integrates twice with both boundary terms zero. The resulting
+polynomial has the same symmetry, so we can repeat the operation.
+This lets us use a filter with small fifth derivative to pay for
+variation within the bins.
+
+Put $K_0=K$ on a bin of length $l$, write $v_j$ for the mean of
+$K_j$ and $w_j$ for its variance under the uniform law there. For
+$j=0,1$ take $K_{j+1}''=K_j-v_j$ with value and derivative zero at
+the left end. They also vanish at the right end since both the
+integral and the first moment of $K_j-v_j$ vanish. Reflection
+therefore shows that $K_{j+1}$ is even about the midpoint, as needed
+for the next step. Integration of the polynomials gives
+$$
+ \begin{aligned}
+ (v_0,v_1,v_2)&=(l^2/12,-l^4/720,l^6/30240),\\
+ (w_0,w_1,w_2)&=(l^4/720,l^8/1209600,691l^{12}/1307674368000).
+ \end{aligned}
+$$
+
+Use the first test of §5 with coefficient $z_0$ and allow two
+more real numbers $z_1,z_2$ per bin. Set $z_3=0$. Two integrations
+by parts at each step give the exact identity
+$$
+ z_0\int_I K_0 h'=
+ \sum_{j=0}^2\int_I
+ [z_jv_j+(z_j-z_{j+1})(K_j-v_j)]h^{(2j+1)} .
+$$
+Subtract $c_j$ from each bracket, with $c=(0.6106,-0.0812,0.01318)$.
+This changes nothing after summing over bins by periodicity. By
+Young's inequality the analogue of $F$ at derivative costs
+$u=(u_0,u_1,u_2)>0$ is
+$$
+ F_u(l)=\max_{z_0,z_1,z_2}\left\{(2z_0-z_0^2)v_0-
+ \sum_{j=0}^2
+ \frac{(z_jv_j-c_j)^2+w_j(z_j-z_{j+1})^2}{u_j}\right\}.
+$$
+The associated charge is $\sum_j u_j\|h^{(2j+1)}\|_I^2$.
+The matrix of the subtracted quadratic is positive definite since
+all three $v_j$ are nonzero.
+
+Start with $t=(0.379,0.424,0.131)$ and take $u=t$ with $u_0$
+increased by the first $k$ increments $a_i$ from this list of
+increments and thresholds $(a_i,M_i)$,
+$$
+ (0.318,0.216),\quad (0.249,0.334),\quad
+ (0.181,0.466),\quad (0.728,0.693).
+$$
+As in the preceding bound, charge $\sum_{i\le k}a_i M_i^2$ per
+unit of the bin and $\sum_{i=1}^4 a_i(h'^2-M_i^2)_+$ everywhere.
+Thus we can choose $k$ separately at each width.
+
+For the Fourier multiplier put
+$$
+ D(x)=1+t_0x^2+t_1x^6+t_2x^{10},\qquad
+ P_n(y)=2\sum_{j=0}^n\frac{(-y)^j}{(2j+2)!}.
+$$
+Use the positive part of $P_{11}((3.1x)^2)/D(x)$ at the midpoint
+$x$ of each of 128 frequency intervals of width $1/64$ starting
+at zero. Round down to a multiple of $10^{-12}$ and use zero
+elsewhere. For this multiplier $\alpha$, the checker bounds
+$\pi^{-1}\int D\alpha^2$ and $\pi^{-1}\int x^2\alpha^2$ from
+above using $3.14159<\pi$. The latter is below $0.1721^2$. Charge
+the four excesses in expectation using this larger variance and
+the Gaussian formula above. For $z=M_i/0.1721>1$ the upper bound
+uses $\varphi(0)<0.398943$ and the Taylor upper polynomial of
+degree 62 for $e^{-v}$ at $v=x^2/2$ to bound both $\varphi(z)$ and
+$\int_0^z\varphi(x)\,dx$ above. Let $A$ include the norm costs and
+the four excesses. Up to $l=16$ use the doubled trace lower bound
+$$
+ T(l)=\frac2{3.14160}\int\alpha(x)P_{43}((lx)^2)\,dx .
+$$
+First lower the factor $2/\pi$ on the nonnegative squared sinc,
+then apply the cosine Taylor bound. Above 16 use zero.
+
+On the intervals with endpoints
+$0,1.02,1.75,2.2,3.36,4.02,4.923,8.195,16,\infty$ take
+$k=3,2,1,0,1,2,3,4,4$ respectively. The checker verifies
+$$
+ F_u(l)+T(l)-A-\sum_{i\le k}a_iM_i^2+2.943/l>1.8988121 .
+$$
+It multiplies the difference by $l$ times the determinant of the
+quadratic matrix and removes a common $l^{14}$. On the last interval
+it reverses the coefficients to test in $1/l$. It checks strictly
+positive Bernstein coefficients after bisection as needed, including
+at the reciprocal endpoint zero. This gives uniform slack, since the
+original difference diverges positively at zero and the cleared
+denominator after reversal is bounded near infinity. The response
+argument and averaging of §5 now give the claim.
 
 ## 6. Inverting the unit average
 
@@ -1498,3 +1601,138 @@ $$
 $$
 Now $11/20+1.29/6=0.765$. Divide by $d$ to return to risk per
 original unit of length.
+
+## 9. A continuous test across the cuts
+
+**Theorem (Computer-assisted).** Under the hypotheses of §7, for
+$\delta\ge d$ the limiting lower risk per length exceeds the entry
+in the second row, at every price.
+
+| $d$ | 1.54 | 1.6 | 1.7 | 1.8 | 1.9 | 2 | 2.1 | 2.2 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Risk | 0.587 | 0.596 | 0.613 | 0.631 | 0.6509 | 0.672 | 0.695 | 0.7198 |
+
+Two independent AI agents checked the proof and the arithmetic. No human has read this.
+
+Section 7 tests the moving average on the gaps. At either end of a
+gap the average continues into a plateau, where its derivative
+contains the same jump as the second square in §7. This lets us
+extend the test to the centres of both plateaux. On a long gap the
+average must change substantially or the noise must pay for the
+change. Extending the test captures some of this cost even on short gaps.
+
+### A single charge for gaps and plateaux
+
+Use §8's units and centred operators, with slope $t=d^{3/2}$.
+Use §7's mixture $p$ at widths $1,m$ with first weight $\rho$.
+Set $S=DH$, $F=M(e-H)$, $Z=c+kS$ and $J=Dg$. Thus $F'=J-t-S$.
+By §7 the expected risk in these units is at least
+$$
+ \int [t^2/12+2U_l-U+2kV_l-k^2V-(t-c)^2/6]\,d\nu
+ +L^{-1}E\int [F^2+(J-Z)^2/6]\,dx-o(1).
+$$
+Here $c>t$, $0<k\le1$. For any nonnegative continuous piecewise
+smooth periodic function $w$ the integral of $F^2$ is at least
+$\int(-w F'-(w')^2/4)$ by completing a square and integrating
+by parts. We may choose $w$ after observing the fit.
+
+Take $0<r<c$, $0<y<t$, $y'\ge0$ and $h,h'>0$. Put
+$$
+ C(S)=\max\left\{\frac{r^2-Z^2}6+\frac{(-S-y)_+^2}{2h},
+                    \frac{(-(1-k)S-y')_+^2}{2h'}\right\}.
+$$
+On a gap $J=0$. On a plateau minimise over all real $J$.
+In the two cases respectively this gives
+$$
+ -w F'+(J-Z)^2/6+C(S)\ \ge\
+ \begin{cases}
+ r^2/6+(t-y)w-hw^2/2,&\text{gap},\\
+ (t-c-y')w-(3+h')w^2/2,&\text{plateau}.
+ \end{cases}
+$$
+Indeed the minimum over $J$ is $w(t-c+(1-k)S)-3w^2/2$ before
+adding $C$. Both lines use $aw+hw^2/2\ge-(-a)_+^2/(2h)$ for $w\ge0$.
+The mean charge on the whole circle tends to $E C(\sqrt{6V}\,G)$
+for a standard normal $G$, by §7 and quadratic growth.
+
+### Choosing the continuous function
+
+In a bin of length $l=1+s$ the gap has length $s$ with half a
+plateau on each side. On the gap use $w=A+B(1-4x^2/s^2)$ in
+coordinates centred there. On each adjoining half plateau interpolate
+linearly from $A$ to zero at the cut. Use $A,B\ge0$, both zero
+when $s=0$. Integrating the last display less $(w')^2/4$ gives
+$r^2s/6$ plus
+$$
+ gA+jB-D_0 A^2-2C_0 AB-(E_0/s)B^2,
+$$
+where
+$$
+ \begin{aligned}
+ g&=(t-y)s+(t-c-y')/2,& j&=2(t-y)s/3,\\
+ D_0&=hs/2+3/2+h'/6,& E_0&=4hs^2/15+4/3,& C_0&=hs/3 .
+ \end{aligned}
+$$
+In particular the two linear pieces cost $A^2$ in derivative energy
+and the parabola costs $4B^2/(3s)$. Write $H_s$ for the maximum,
+with $H_0=0$. The maximisers for $s>0$ are
+$$
+ A=\frac{(E_0 g-s C_0 j)_+}{2(D_0 E_0-s C_0^2)},\qquad
+ B=\frac{s(j-2C_0 A)}{2E_0}.
+$$
+The determinant is positive by expansion. Since $g\le 2D_0(t-y)/h$
+and $j=2C_0(t-y)/h$, we have $A\le(t-y)/h$ so $B\ge0$.
+This proves the lower bound after averaging the following expression
+against $\nu$ and dividing by $d$,
+$$
+ t^2/12+2U_l-U+2kV_l-k^2V-(t-c)^2/6
+ -E C(\sqrt{6V}\,G)+(r^2s/6+H_s)/l .
+$$
+
+### Rational checks and limitation
+
+Run [check-lag.py](../sim/homogeneous/check-lag.py) with Python 3.
+The rows for this test specify $d$, the target risk, $m,\rho,k,c,r,y,h,y',h'$.
+For the mean charge put $\sigma=\sqrt{6V}<1$. Only arguments
+$S=-\sigma z$, $z\ge0$ contribute. Adding $z^2/6$ to the charge
+makes it convex, so linear interpolation on $[0,6]$ at step $1/64$
+costs at most $1/(24\cdot64^2)$. At the nodes enclose $\sigma$ to
+$10^{-10}$. Integrate the nonnegative linear basis functions using
+the degree 99 and 100 Taylor sums for $e^{-v}$ at $v=z^2/2$,
+integrating in $z$ for the zeroth moment and using the exponential
+itself for the first. The checker rounds the primitive bounds outwards
+at $10^{-18}$. On $z>6$ the charge is at most $10z^2$ since
+$h,h'\ge0.1$ and $r<4$. Thus the omitted integral is at most
+$10(6+1/6)\varphi(6)<10^{-6}$ by Mills' bound.
+
+In the width test keep $t^2=d^3$ in the first term and round $t$
+down at $10^{-10}$ elsewhere, which only decreases the lower bound.
+Let $W$ be $l^2$ times the last display less $l^2 d$ times the
+target, omitting $H_s$ and using the upper charge. For every $s\ge0$
+the checker proves either
+$$
+ 4E_0 W+lsj^2>0
+$$
+by taking $A=0$, or both
+$$
+ E_0g-sC_0j\ge0,\qquad
+ 4(D_0E_0-sC_0^2)W+l(E_0g^2-2sC_0gj+sD_0j^2)>0
+$$
+using the displayed maximisers. Indeed §7 gives polynomials of degree
+at most five for $l^2 U_l,l^2 V_l$ with breakpoints $s=m-1,1,m$.
+The three tests therefore have degree at most eight on each piece.
+Use Bernstein coefficients with bisection through $s=128$. Beyond
+that point the last two degrees are at most three and five. For each
+polynomial of degree at most $n$ substitute $s=128+z/(1-z)$ and
+multiply by $(1-z)^n$, computing the endpoint at one by the $n$th
+forward difference divided by $n!$. Strict positivity there also
+gives uniform slack since the cleared denominator in the last risk
+test has degree five.
+
+**Limitation (Paper).** At $s=0$ the gain $H_s$ vanishes. Even
+dropping the charge and the square in $t-c$, completing squares in
+the two filters as in §8 bounds this test above by
+$d^2/12+(11/20+1/6)/d$, since $U_1=11/20$ and $V_1=1/6$ for the
+pure unit filter. At $d=1.9$ this is below $0.6781$. Further progress
+towards $r_*$ there needs a constraint beyond this scalar test.
+Two independent AI agents checked this observation. No human has read this.

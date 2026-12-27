@@ -1182,8 +1182,8 @@ $$
  0.3049 < E G \le E Z_{6d,d},\qquad E G < 0.702 .
 $$
 This is a separate baseline for the local problem. The
-[global risk bound](bin-response.md#7-a-lag-shorter-than-every-bin)
-$R(1.9,0)>0.647$ does not give the same lower bound for the smaller
+[global risk bound](bin-response.md#9-a-continuous-test-across-the-cuts)
+$R(1.9,0)>0.6509$ does not give the same lower bound for the smaller
 local minimum. The upper bound here applies even if one insists on
 a single partition across the test interval but drops the score
 condition. No independent review has been made. No human has read this.

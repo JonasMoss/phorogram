@@ -105,8 +105,8 @@ Brownian motion with slope 1.
   $1.17<\delta<2.539$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
   gives risk above $0.828$ through $1.17$ at zero price and excludes
   floors through $1.16$ at prices up to $0.016$. At every price
-  the [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin)
-  gives risk above $0.647$ from $1.9$ and the
+  the [jump bound](../notes/bin-response.md#9-a-continuous-test-across-the-cuts)
+  gives risk above $0.6509$ from $1.9$ and the
   [wide-bin proof](../notes/bin-response.md#8-averaging-on-the-jump-plateaux)
   gives $R>0.8256>r_*$ from $2.539$.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)

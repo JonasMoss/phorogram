@@ -33,10 +33,9 @@ The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
 leaves $1.17<\delta<2.539$ for a pointwise failure. The
-[jump bound](bin-response.md#7-a-lag-shorter-than-every-bin) gives
-$R>0.647$ from $\delta=1.9$ at every price. At that reference width
-[neither jump test can certify more than $0.722$](bin-response.md#what-filter-tuning-can-achieve)
-by changing its filters alone.
+[jump bound](bin-response.md#9-a-continuous-test-across-the-cuts) gives
+$R>0.6509$ from $\delta=1.9$ at every price. At that reference width the scalar test of §9 cannot exceed
+$0.6781$ by changing its filters alone.
 An independent AI agent checked the bounds. No human has read this.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
