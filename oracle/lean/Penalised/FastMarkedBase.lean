@@ -22,6 +22,9 @@ def cell (γ : ℝ) (f : ℝ → ℝ) (X : Fin n → ℝ) (e : ℝ × ℝ) :=
 def bins (D : Bins) (d : ℝ) (J : Set ℝ) :=
   D.filter fun e => e.2-e.1 ≤ d ∧ e.1 ∈ J
 
+theorem mem_bins {J : Set ℝ} {D : Bins} {e : ℝ × ℝ} {d : ℝ} :
+    e ∈ bins D d J ↔ e ∈ D ∧ e.2-e.1 ≤ d ∧ e.1 ∈ J := Finset.mem_filter
+
 def loss (γ : ℝ) (f : ℝ → ℝ) (X : Fin n → ℝ) (D : Bins) (d : ℝ) (J : Set ℝ) :=
   ∑ e ∈ bins D d J, cell γ f X e
 
