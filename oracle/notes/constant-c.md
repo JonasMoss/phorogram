@@ -1,15 +1,15 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** Propositions 9 and 10 are paper proofs by an AI agent, unrefereed, and no human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
-Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,\ell]$ has bins of length $L$, slopes $s=\Delta W/L$, and at an interior knot $p$ the kink $\kappa_p=s_{p+}-s_{p-}$ and $\lambda_p=L_{p-}+L_{p+}$. $F(K)=\sum(\frac{L^3}{12}+\frac{(\Delta W)^2}L)$, with the bias part $\sum\frac{L^3}{12}$ and the noise part $\sum\frac{(\Delta W)^2}L=\sum s^2L$. $K_r$ is an optimal chain with knots in $\frac1r\mathbb Z$, and $\beta(r)=\lim_\ell\frac1\ell\mathbb E\sum_{K_r}|\kappa_p|$ (a lower or upper limit will do, with $\ell_r\ge r$ chosen so that the mean at $\ell_r$ is within $\frac1r$ of it). $(K_0,c_0)$ is the ground state, $s_0=c_0'$, $\mathcal K$ the set of isolated points of $K_0$, and $\beta=\mathbb E\sum_{p\in\mathcal K\cap[0,1)}|\kappa_p|$. $\gamma=-\zeta(\frac12)/\sqrt{2\pi}=0.58260$.
+Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,\ell]$ has bins of length $L$, slopes $s=\Delta W/L$, and at an interior knot $p$ the kink $\kappa_p=s_{p+}-s_{p-}$ and $\lambda_p=L_{p-}+L_{p+}$. $F(K)=\sum(\frac{L^3}{12}+\frac{(\Delta W)^2}L)$, with the bias part $\sum\frac{L^3}{12}$ and the noise part $\sum\frac{(\Delta W)^2}L=\sum s^2L$. $K_r$ is an optimal chain with knots in $\frac1r\mathbb Z$, and $\beta(r)=\lim_\ell\frac1\ell\mathbb E\sum_{K_r}|\kappa_p|$ (a lower or upper limit will do, with $\ell_r\ge r$ chosen so that the mean at $\ell_r$ is within $\frac1r$ of it). $(K_0,c_0)$ is the ground state, $s_0=c_0'$, $\mathcal K$ the set of isolated points of $K_0$, and $\beta=\mathbb E\sum_{p\in\mathcal K\cap[0,1)}|\kappa_p|$. $\gamma=-\zeta(\frac12)/\sqrt{2\pi}\approx0.58260$.
 
 | | Statement | Basis |
 |---|---|---|
 | A | $c=0.152\pm0.005$, $\beta=0.1305\pm0.004$ | simulation. The sampling error of $\beta$ is $0.0005$, the rest is my range for the limit $r\to\infty$ and then $\rho\to0$ |
-| A | optimizing over cell ranges gives $c\approx0.153$, $C\approx0.220$ | Simulation, section 3, route 3. Proposition 10 justifies the limit (Paper, unrefereed), with no rate |
+| A | optimizing over cell ranges gives $c\approx0.153$, $C\approx0.220$ | Simulation, section 3, route 3. Proposition 10 justifies the limit (Paper, refereed by two AI agents), with no rate |
 | A | a second route, through differences of $\varphi$: $c=0.151\pm0.015$ | simulation, same paths, no kinks used |
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
@@ -52,7 +52,7 @@ Lemma 13 is stated for the maximum $\theta_Q$ on one rational interval $Q$, whil
 
 *Sum.* Every knot of $K_r$ in $[0,1)$ is in one of the three classes. So $\limsup_r|S_r-\sum_{p}|\kappa_p||\le\varepsilon+\sum'|\kappa_p|$, where $\sum'$ is over the points of $\mathcal K\cap[0,1)$ that are the end of no gap in $\mathcal G$. By $|\kappa_p|\le\frac12\lambda_p$ this is at most $\varepsilon$. Let $\varepsilon\to0$.
 
-*The same number.* By Theorem H of limit-constants.md $c=2\gamma\beta$, and by `lawC_eq_zeta` $c=2\gamma\cdot$`kinkLim`. $\square$
+*The same number.* By Theorem H of limit-constants.md $c=2\gamma\beta$ (for the identification of the Bessel-lattice mean with $\gamma$, see [Asmussen, Glynn and Pitman (1995)](https://web.stanford.edu/~glynn/papers/1995/AGP95.pdf), Theorems 1 and 2 and Lemma 6), and by `lawC_eq_zeta` $c=2\gamma\cdot$`kinkLim`. $\square$
 
 **Corollary 2 (the measure of the slope).** $ds_0=\sum_{p\in\mathcal K}\kappa_p\delta_p$. There is no part on the accumulation points of $K_0$, not even a singular continuous one. So $\beta$ is the total variation of $s_0$ per unit length. *Proof.* The slope of $K_r$ tends to $s_0$ almost everywhere. So the total variation of $s_0$ on $(0,1)$ is at most $\lim S_r=\sum|\kappa_p|$. This is also the mass of the atoms. $\square$
 
@@ -132,7 +132,7 @@ $c(r,2r)$ is far below $2\gamma\beta(r)$ ($0.1654$ against $0.2246$ at $r=2^{14}
 
 ### Route 3. Optimize over the entire range of each cell
 
-**Paper, unrefereed.** The argument below uses the same ground state results as section 2. No human has read this addition.
+**Paper, refereed by two AI agents.** The argument below uses the same ground state results as section 2. No human has read this addition.
 
 Divide $[0,T]$ into cells of width $h$, $T/h$ an integer. Keep the true endpoints. At each midpoint allow one optional knot at any height between the minimum and maximum of $W$ in that cell. Denote the minimum total cost by $V_h$, and the sum of absolute slope changes of a minimizing polygon by $J_h$. The [range estimate](brownian-constant.md) in section 4 already controls the cost. Extra knots on a straight segment contribute **zero** to $J_h$, even if the segment crosses many cells.
 
@@ -142,7 +142,7 @@ Divide $[0,T]$ into cells of width $h$, $T/h$ an integer. Keep the true endpoint
 
 The [solver](../sim/constc/ranges.cpp) drops a proposed continuation if the jump at its start has the wrong sign (at the upper endpoint it must be nonnegative), or violates the merge inequality for its two incident gaps. Also a missed range at time $t$ in a gap $(a,b)$ must be at distance at least $(t-a)(b-t)/2$ from the chord by the [one-split test](parabolic-excursions.md). This bounds the next hit time as the program scans the line. These tests preserve the minimum by induction over destinations. In an optimal prefix ending at a fixed height, replace the part up to its last bend by the stored minimum to that same bend. The cost stays optimal, so the replacement must pass all the tests, even in a tie.
 
-**Proof of convergence.** Section 4 of the Brownian note gives $|\sqrt{V_h/T}-\sqrt{\inf F/T}|\le h$. Take $L^2$ norms to obtain the first assertion. For the second, view the polygon and the selected midpoints from a uniform time in $[0,T]$, centering heights by the path there. Extend the path to the line. The two-sided Brownian path seen from this time is independent of the uniform cell phase.
+**Proof of convergence.** Section 4 of the Brownian note gives $|\sqrt{V_h/T}-\sqrt{\inf F/T}|\le h$. Take $L^2$ norms to obtain the first assertion. For the second, view the polygon and the selected midpoints from a uniform time in $[0,T]$, centering heights by the path there. Extend the path to the line. The two-sided Brownian path seen from this time is independent of the uniform cell phase. A window of radius $R$ meets a domain boundary with probability at most $2R/T$.
 
 Here are the changes to [Lemma 9](limit-constants.md) needed because heights may come from other times. The mean local energy is bounded by averaging $V_h$, and the probability of lying in a gap of length at least $R$ is at most $12\mathbb EV_h/(TR^2)$. Thus the tightness argument there applies, since at a knot the difference from $W$ is bounded by the local modulus of continuity at $h$. In any subsequential limit the polygon equals $W$ on the limiting closed set and is affine on the gaps. The set is null by the Brownian non-agreement property (Q5) in that note. Between any two limit knots the energy and sum of cubes are lower semicontinuous as there. For the reverse comparison, keep the approximating knots and their heights at the two ends. Any fixed finite competitor between the limit knots can be approximated by the midpoints containing its interior times, using the path heights at those times. Distinct times eventually have distinct cells and each edge cost converges. Hence exact optimality gives (5.1) of that note. Uniqueness identifies the limit.
 
@@ -153,7 +153,7 @@ $$
  2s_r y_2-2s_l y_1+\frac{(y_1-y_2)^2}{2(d+h)}-O(d+h)
  \ \ge\ 2(s_r-s_l)\max(y_1,y_2)-O(d+h).
 $$
-Indeed the outer durations stay bounded away from zero and change by $O(d+h)$, the internal energy is bounded below by Cauchy–Schwarz, and the last inequality completes the square, as in Lemma 14. The slopes are bounded and $s_r-s_l\to\kappa_p>0$. Optimality forces $d^{0.6}=O(d+h)$, hence $d=O(h^{5/3})$. The same holds at a negative kink by reflection. With probability tending to one there is no cell boundary that close to $p$. To see this, first truncate the random constant and the number of isolated ends of the finitely many large gaps, then use uniform phase conditional on the centered path. Thus the two midpoints coincide with probability tending to one.
+Indeed the outer durations stay bounded away from zero and change by $O(d+h)$, the internal energy is bounded below by Cauchy–Schwarz, and the last inequality completes the square, as in Lemma 14. The slopes are bounded and $s_r-s_l\to\kappa_p>0$. Optimality forces $d^{0.6}=O(d+h)$, hence $d=O(h^{5/3})$. The same holds at a negative kink by reflection. With probability tending to one there is no cell boundary that close to $p$. Select the large gaps using only the centered path. Truncate their number of isolated ends at $m$ and the random distance constant at $D$. Apart from the two truncation errors it suffices to bound the probability of a boundary within $Dh^{5/3}$ of any such end. Drop the restriction on the random constant before conditioning on the path. The phase is uniform, so the union bound gives $2mDh^{2/3}$. Thus the two midpoints coincide with probability tending to one.
 
 This proves convergence of the local kink sum as in section 2. Averaging the sum on a window $[0,1)$ after shifting loses at most the kinks in the first unit at the left end. Their sum is at most $1+\max L$ by the merge inequality, with $\mathbb E\max L=O(T^{1/3})$ by the cost bound. Division by $T$ proves the second assertion. $\square$
 
@@ -164,7 +164,7 @@ Here $r=1/h$ counts **ranges** per unit. The loss column uses the range problem.
 | $r$ | Loss per unit | $\beta$ from ranges | $2\gamma$ times this estimate |
 |---:|---:|---:|---:|
 | 16 | 0.218008(68) | 0.13034(17) | 0.15187(20) |
-| 32 | 0.219106(72) | 0.13187(27) | 0.15365(31) |
+| 32 | 0.219106(72) | 0.13187(26) | 0.15365(31) |
 | 64 | 0.219561(76) | 0.13203(41) | 0.15384(48) |
 | 128 | 0.219810(81) | 0.13164(62) | 0.15339(73) |
 
@@ -203,7 +203,7 @@ The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdo
 
 ### A lower bound by charging every change of slope
 
-**Proposition 9 (Paper, unrefereed).** Write $\beta_*$ for the penalized limit `kinkLim`. Then
+**Proposition 9 (Paper, refereed by two AI agents).** Write $\beta_*$ for the penalized limit `kinkLim`. Then
 $$
  \beta_*\ \ge\ \frac{2}{3\pi}C^{3/2},\qquad
  c\ \ge\ \frac{4\gamma}{3\pi}C^{3/2}>0.00938 .
@@ -217,7 +217,7 @@ $$
  \mathbb E\sup\sum_j(X_{b_j}-X_{a_j}-h)
  \le \ell\,\frac{\mu}{e^{2\mu h}-1},
 $$
-where the supremum runs over finite collections of intervals in $[0,\ell]$ with disjoint interiors, including the empty collection. This is a bound on upward truncated variation. Reflect $X$ in $[0,h]$, writing $Y=X+L-U$ with $L,U$ the increasing pushes at $0,h$ respectively, starting at zero. These can be constructed by alternating one-sided reflections using the running minimum or maximum until the other wall is hit. There are only finitely many such crossings on a compact interval by uniform continuity. Every summand is at most $U_{b_j}-U_{a_j}$. Use Itô's formula with
+where the supremum runs over finite collections of intervals in $[0,\ell]$ with disjoint interiors, including the empty collection. Continuity allows rational endpoints, so the supremum is jointly measurable in the drift and the path. This is a bound on upward truncated variation. Reflect $X$ in $[0,h]$, writing $Y=X+L-U$ with $L,U$ the increasing pushes at $0,h$ respectively, starting at zero. These can be constructed by alternating one-sided reflections using the running minimum or maximum until the other wall is hit. There are only finitely many such crossings on a compact interval by uniform continuity. Every summand is at most $U_{b_j}-U_{a_j}$. Use Itô's formula with
 $$
  f'(y)=\frac{e^{2\mu y}-1}{e^{2\mu h}-1}.
 $$
@@ -234,7 +234,7 @@ $$
 $$
 This uses only step sums. No stochastic integral with the selected slopes is needed.
 
-Now take $s_i=\Delta W_i/L_i$ on the [penalized chain](phi-law-finite.md) with no forbidden points. Both $\sum s_i\Delta W_i$ and $\int s^2$ equal its noise. For fixed mesh $\delta$ and penalty parameter $e$, the two end charges divided by $\ell$ vanish in mean since $s_i^2\le F/\delta$ and $\mathbb EF=O(\ell)$. In the order $\ell\to\infty$ through even cell counts, $\delta\downarrow0$, $e\downarrow0$, the expected unpenalized cost per length tends to $C$ by the price bound in Lemma 1 of that note. The noise share therefore tends in mean value to $N=2C/3$ by [scaling](brownian-constant.md). The expected variation per length tends to $\beta_*$ in the same order by `kinkLim_spec` (eventual bounds suffice throughout). Hence
+Now take $s_i=\Delta W_i/L_i$ on the [penalized chain](phi-law-finite.md) with no forbidden points. Both $\sum s_i\Delta W_i$ and $\int s^2$ equal its noise. For fixed mesh $\delta$ and penalty parameter $e$, the two end charges divided by $\ell$ vanish in mean since $s_i^2\le F/\delta$ and $\mathbb EF=O(\ell)$. In the order $\ell\to\infty$ through even cell counts, $\delta\downarrow0$, $e\downarrow0$, the expected unpenalized cost per length tends to $C$ by Lemma 1 of that note. Indeed the excess over the plain minimum is between zero and $K\sqrt{e\delta}\ell+e\delta/\ell$. Use [`gridC_tendsto`](../lean/GridGeneral/GridConstant.lean) and [`phi_limit`](../lean/PhiFinite/LawFinal.lean) for the plain minimum. The noise share therefore tends in mean value to $N=2C/3$ by [scaling](brownian-constant.md). The expected variation per length tends to $\beta_*$ in the same order by `kinkLim_spec` (eventual bounds suffice throughout). Hence
 $$
  (1-q)N\le \lambda\beta_*+\frac{\pi^2}{96q\lambda^2}.
 $$

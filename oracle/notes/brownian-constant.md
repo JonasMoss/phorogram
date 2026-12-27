@@ -14,7 +14,7 @@ if there is only one piece). The constant C in the histogram theorem satisfies
 
     0.11297 < C < 0.32509 .
 
-See section 3a for the analytic bounds (Paper, unrefereed). Sections 2
+See section 3a for the analytic bounds (Paper, refereed by two AI agents). Sections 2
 and 3 give simpler, weaker bounds. A different upper bound using one
 extra split is in [parabolic-excursions.md](parabolic-excursions.md).
 
@@ -151,7 +151,7 @@ even Taylor polynomial majorizing exp(-x²/2). It uses π>3.14159265.
 
 ## 3a. Two bounds from smoothing the path
 
-**Paper.** Written by an AI agent. No independent referee has checked this section and no human has read this. The bounds are analytic.
+**Paper.** Two AI agents [refereed this section independently](../reviews/histogram-constants.md). No human has read this. The bounds are analytic.
 
 **Proposition.** For standard Brownian motion, with finite partitions and the costs above,
 $$
@@ -186,7 +186,7 @@ $$
 $$
 The last step uses Cauchy–Schwarz with weights $w,u,\sqrt{2uw}$. The estimate holds for **all** $u,w$, so the random choice of the bin causes no conditioning. Take the infimum over $d$. For the negative part use $-X,-Y$. Only one sign needs the term $auw$. Its integral is $2aB$.
 
-To compute the mean of the infimum, $F_X$ is decreasing, convex and locally absolutely continuous. Put $Z_X(d)=-F_X'(d)$ where it exists. The identity
+To compute the mean of the infimum, $F_X$ is decreasing, convex and locally absolutely continuous. Put $Z_X(d)=-F_X'(d)$, using the right derivative for measurability. The identity
 $$
  \inf_{0<d<H}\{F_X(d)+F_Y(H-d)\}
  =F_X(H)+F_Y(H)+\int_0^H\min\{Z_X(d),Z_Y(H-d)\}\,dd
@@ -220,9 +220,9 @@ On the whole line let $g$ be the convolution of $W$ with $e^{-|x|/h}/(2h)$, $h>0
 
 Here $g'$ is white noise convolved with the same kernel, so $\mathbb E g'^2=1/(4h)$. The residual is white noise convolved with $\operatorname{sgn}(x)e^{-|x|/h}/2$, by integration by parts. Thus $R$ is stationary Gaussian, with variance $h/4$ and correlation $(1-z)e^{-z}$ at separation $hz$. For $z\ge0$ this is at most $e^{-2z}$.
 
-By Slepian's inequality the chance of staying on one side of zero over an interval of length $hz$ is at most that for a stationary Ornstein–Uhlenbeck process of correlation $e^{-2z}$ in scaled time. Apply the comparison on finite dense grids to each sign and use continuity. The comparison process has the representation $e^{-2z}B(e^{4z})$ with $B$ a standard Brownian motion. By reflection its probability of keeping either sign from 0 to $z$ is $(2/\pi)\arcsin(e^{-2z})$.
+By Slepian's inequality the chance of staying on one side of zero over an interval of length $hz$ is at most that for a stationary Ornstein–Uhlenbeck process of correlation $e^{-2z}$ in scaled time. Compare $2R/\sqrt h$ to the unit-variance process on nested finite grids with dense union. Take each sign separately. Allowing zero contacts only enlarges the event. The comparison process has the representation $e^{-2z}B(e^{4z})$ with $B$ a standard Brownian motion. By reflection its probability of keeping either sign from 0 to $z$ is $(2/\pi)\arcsin(e^{-2z})$.
 
-On each gap $I$, $|I|^3/12=\frac12\int_{s<t\,\in I}(t-s)\,ds\,dt$. Thus the limiting expected cubic cost per time is at most
+On each gap $I$, $|I|^3/12=\frac12\int_{s<t\,\in I}(t-s)\,ds\,dt$. At separation $v$ the normalized length of available starts is $(1-v/T)_+\le 1$. Thus the limiting expected cubic cost per time is at most
 $$
  h^2 D,\qquad D=\frac1\pi\int_0^\infty z\arcsin(e^{-2z})\,dz
  =\frac1{8\pi}\int_0^{\pi/2}\log^2(\sin x)\,dx

@@ -1,0 +1,69 @@
+# Two independent AI reviews of the histogram constants
+
+Both referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The following reports are edited for length. No human has read this.
+
+## Referee A
+
+### Smoothing
+
+**Lower bound.** The cosine argument applies pathwise to every polygon in $H^1$. The sine expansion of its derivative gives $\sum k^2v_j^2=Q$, and stochastic integration by parts gives $\mathbb E W_j^2=k^{-2}$. Separate minimization is valid even for selected knots.
+
+Cauchy–Schwarz uses $w^2+u^2+2uw=(w+u)^2$. Only the active sign incurs $auw$, whose integral on a gap is $aL^3/6$. Express the excess above $F_X(H)+F_Y(H)$ as
+$$\int_d^H Z_X(v)\,dv+\int_0^d Z_Y(H-v)\,dv.$$
+The two integrands cross in the required order. Both original costs diverge at their respective zero-drift endpoints almost surely. One-sided derivatives supply measurable versions. Independence is required only at each fixed drift.
+
+I obtained the joint density and moments independently. Substituting $m=xs$ gives
+$$\mathbb E Z^p=\frac{2^{3p+2}}{\sqrt\pi}\Gamma(2p+3/2)B(p+2,3p+1).$$
+Duplication gives the stated expression and the moment product $3/7$. The two-sign remainder is $16T/(7a)$. The optimizing $a^{3/2}=64\sqrt2/7$ gives $C\ge0.1129754186332\ldots$.
+
+**Upper bound.** The white-noise kernels give the stated variances and residual correlation. Apply Slepian to $2R/\sqrt h$ and the unit-variance comparison process. The dense-grid event may include zero contacts, which only enlarges the event requiring a bound. The finite-horizon cubic integral contains the factor $(1-v/T)_+$ at separation $v$, so extending to infinity is an upper bound. I obtain $D=(\log^22+\pi^2/12)/16$ and $C\le0.3250826998562\ldots$. The free boundary convention and finite approximations of the zero set are essential and used correctly.
+
+### Proposition 9
+
+Alternating reflection produces adapted finite-variation regulators on each compact interval. The inequality for an interval follows from $\Delta X-h=\Delta Y-h-\Delta L+\Delta U\le\Delta U$. Itô's formula gives the correct sign. Restricting the supremum to rational endpoints by continuity makes its measurability explicit. Both signs together yield $\ell\pi^2/(96q\lambda^2)$. At fixed $\delta,e$, the mean endpoint contribution per length is $O((\delta\ell)^{-1/2})$.
+
+I checked `finCost`, `chain`, `kinkSum`, `beta`, `KinkDensity`, `kinkLim_spec` and `lawC_eq_zeta`. The physical slopes are the cell slopes divided by $\sqrt\delta$, the normalization is $\delta M$, and the eventual bounds apply to even $M$ with no forbidden points. Sandwich the unpenalized cost between the plain minimum and that minimum plus $K\sqrt{e\delta}\ell+e\delta/\ell$. Use `gridC_tendsto` and `phi_limit`, then the two-sided scaling test. The identification of `sharpC` with the Brownian infimum also follows by taking dense nested grids at fixed horizon and dominating by the one-bin cost.
+
+The chosen $q,\lambda$ give $\beta_*\ge2C^{3/2}/(3\pi)$. I verified the midpoint and trapezoid inequalities, inspected and ran `bound.py`, and independently obtained $0.58259690448<\gamma<0.58259766523$ and $c>0.00938929481$. Change the rounded equality for $\gamma$ to an approximation.
+
+### Proposition 10
+
+Fixed chosen cells give a strictly convex quadratic in the free interior heights. Differentiation forces equal incident slopes there. Every feasible intervening hit of a straight segment strictly decreases the cubic cost. The upper-endpoint jump is nonnegative because the height derivative is $-2\kappa$. The one-split condition gives $b\le t+2d/(t-a)$ for the next hit. The implementation resets this bound at each hit and uses actual neighboring lengths for the merge test. Any stored minimum at the same fixed height preserves global optimality, so ties cause no problem.
+
+The supplied adaptation of Lemma 9 addresses displaced heights. On a fixed window the modulus of continuity bounds the mismatch at selected knots. The energy estimate yields local compactness, and the long-gap estimate makes the limiting set unbounded in both directions. Add $O(R/T)$ for boundary windows. Non-agreement applies to random $H^1_{\rm loc}$ curves simultaneously. Approximating competitors at distinct midpoints with fixed endpoint heights establishes (5.1). The proof of Theorem 3 in `mean-constant.md` gives uniqueness of the set and the curve.
+
+Lemmas 11 and 12 give a nonzero kink and the signed $d^{0.6}$ separation. Internal duration is at most $2(d+h)$. Completing the square costs at most $2\max(s_l^2,s_r^2)(d+h)$. Absorption gives $d=O(h^{5/3})$. Truncation and uniform phase bound the probability of a nearby boundary by $2mDh^{2/3}$ for $m$ ends and a bound $D$ on the random constant, plus truncation errors. The merge bound and $\mathbb E\sum L^3/T=O(1)$ give uniform integrability. The left-end error is $O(T^{-2/3})$ after normalization.
+
+The identification of the Bessel-lattice and zeta definitions of $\gamma$ deserves a citation to [Asmussen, Glynn and Pitman (1995)](https://web.stanford.edu/~glynn/papers/1995/AGP95.pdf), Theorems 1 and 2 and Lemma 6.
+
+### Scope
+
+I reproduced the 128 exhaustive tests with maximum absolute error $1.776\times10^{-15}$. Another 11,664 four-cell cases using all closed intervals with endpoints in $\{-1,0,1\}$, three cell widths and three final heights agreed exactly with exhaustive enumeration for both programs. I reproduced the archived table and extrapolations. The variation standard error at $r=32$ rounds to $0.00026$. I did not regenerate all paths, certify floating-point or sampler errors, rebuild Lean, or reprove the earlier ground-state results and Theorem H.
+
+## Referee B
+
+### Smoothing
+
+**Lower bound.** The cosine estimate is pathwise before expectation. The two signs together pay $auw$ once. The infimum formula follows from monotonicity of the two derivative magnitudes. Tonelli needs their independent marginal laws at each fixed drift only. Integrating the first-passage density against the probability $1-e^{-2\varepsilon}$ of no further rise of $\varepsilon$ gives the asserted factor two. I recover $\mathbb E Z^{1/3}\mathbb E Z^{2/3}=3/7$, the one-sign mean $8/(7a)$ and the lower bound $0.1129754186\ldots$.
+
+**Upper bound.** The free convention removes all chords involving unmatched endpoints. The residual covariance at distance $hz$ is $(h/4)(1-z)e^{-z}$. Slepian's comparison has the stated direction. The two-sign persistence probability and ordered-pair gap integral give $D=(\log^2 2+\pi^2/12)/16$. Minimization gives $0.3250826999\ldots$.
+
+### Proposition 9
+
+The reflected process bounds each collection of intervals pathwise. The signs of both pushes and the Itô drift are correct. Extending slopes by zero gives two crossings per component at almost every positive level for each sign. The resulting integral is $\ell\pi^2/(96q\lambda^2)$. Continuity allows rational endpoints, ensuring joint measurability in the level.
+
+I checked the normalizations in `kinkSum`, `beta`, `KinkDensity`, `kinkLim_spec` and `lawC_eq_zeta`. The nested eventual bounds suffice without assuming inner limits. The price estimate and cost-share argument apply to the unpenalized cost of the selected chain. Both endpoint charges vanish in the first limit. The stated choices give $\beta_*\ge2C^{3/2}/(3\pi)$. The directed arithmetic confirms $c>0.00938$.
+
+### Proposition 10
+
+The square-root estimate and reverse triangle inequality in $L^2$ give the cost limit. The cell modulus removes the mismatch and every finite competitor transfers to distinct cells. Exact local optimality then gives the ground-state inequality. The merge bound and second moment of lengths covering the window endpoints give uniform integrability.
+
+The cluster comparison also works for a singleton, whose internal energy and height difference are zero. Completing the square gives the stated gain, hence $d=O(h^{5/3})$. Select the finitely many relevant ends from the centered path alone. After bounding their count by $N$ and the distance constant by $K$, the chance of a boundary within $Kh^{5/3}$ is at most $2NK h^{2/3}$ plus truncation errors. Drop the event bounding the random constant before conditioning on the path. This avoids any assumption that the selected minimizer or constant is independent of phase. The averaging loss is $O(T^{-2/3})$ after normalization.
+
+The two-state reduction, insertion of all collinear hits, sign and merge tests, one-split cutoff and replacement of tied optimal prefixes are valid in exact arithmetic.
+
+### Scope
+
+I ran `bound.py`, `ranges.py` and `ranges --check` from a temporary snapshot. The 128 exhaustive cases gave a maximum discrepancy of $1.776\times10^{-15}$. Replaying the first four seeds of each run reproduced all 36 stored rows exactly. The paired estimates and reuse of the last increment in the extrapolation variance check out. At $r=32$ the standard error $0.0002649566\ldots$ rounds directly to $0.00026$.
+
+I did not regenerate the full simulation, rebuild Lean or independently reprove ground-state uniqueness and the cited extremum lemmas. The estimates retain finite-horizon and extrapolation uncertainty. [Issue 5, item 3](https://github.com/JonasMoss/phorogram/issues/5) gives the older lower bound.
