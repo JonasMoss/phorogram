@@ -200,7 +200,7 @@ Crude interval bounds handle the edges and zeros of $f$.
 
 * Is the best constant in Theorem 1, over $c$ and $\lambda$, above that of equal bins,
   $\frac3{2\sqrt[3]6}\int(f|f'|)^{2/3}\approx0.825\int(f|f'|)^{2/3}$? This decides whether fitted bins can beat equal bins on smooth densities.
-  Simulations say yes, by a wide margin: the least constant is about $1.06$ to $1.08$, at price 0 and a least width of about 1.9 in local units
+  Simulations say that it is above, by a wide margin: the least constant is about $1.06$ to $1.08$, at price 0 and a least width of about 1.9 in local units
   (Simulation, [data and a possible proof](../sim/fixed_width/README.md)).
 * The best price of section 3 in Lean, and the total loss for $q>1$.
 * An example of `Model` in Lean with several slopes or a flat piece.

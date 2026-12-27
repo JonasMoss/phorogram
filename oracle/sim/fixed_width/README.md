@@ -31,8 +31,8 @@ The fitted partition $\hat\pi$ attains $M(0)$. Using it as a candidate in $M(q)$
 $$(B+N)(\hat\pi)\;\ge\;\frac{M(q)-M(0)}q .$$
 So with $H(q)=\lim\mathbb E M(q)/T$ we have $R\ge(H(q)-H(0))/q$. For $q=1$ the noise $N$ is gone from $M(q)$.
 
-On the grid $\delta\in[0,3]$, $\lambda\in[0,11]$ the smallest value of the right side is 0.91 for $q=\frac12$ and 0.88 for $q=1$, both near
-$\delta=1.5$. So it is above 0.8255 at every grid point.
+On the grid $\delta\in[0,3]$, $\lambda\in[0,11]$ the smallest value of the right side is 0.95 for $q=\frac12$ and 0.88 for $q=1$, at
+$\delta=1.75$ and $1.5$. So it is above 0.8255 at every grid point.
 
 **From points to rectangles.** $H(q)$ increases in $\delta$ and in $\lambda$, so on $[\delta_1,\delta_2]\times[\lambda_1,\lambda_2]$
 $$R\ge\frac{H(q;\delta_1,\lambda_1)-H(0;\delta_2,\lambda_2)}q .$$
@@ -43,7 +43,7 @@ The grid here is too coarse for this bound. The cells need to be several times f
 
 1. Rigorous bounds for $H$. An upper bound for $H(0)$ is easy in principle, since $\mathbb EM(0)/T$ on a finite interval bounds the limit from above.
    A lower bound for $H(q)$ needs a correction for bins that cross the ends of blocks.
-2. Expectations over Brownian paths with guaranteed errors. A simulation only gives confidence intervals. The margin is 0.05 to 0.09.
+2. Expectations over Brownian paths with guaranteed errors. A simulation only gives confidence intervals. The margin is 0.05 to 0.12.
 3. An argument for large $\lambda$.
 
 ## Files
