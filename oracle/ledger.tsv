@@ -286,6 +286,7 @@ oracle-loss	keep	oracle/sim/constc/chord.py	399	0
 oracle-loss	keep	oracle/sim/constc/excursion.py	1500	0
 oracle-loss	keep	oracle/sim/constc/split.py	1593	0
 oracle-loss	keep	oracle/sim/constc/children.js	1230	0
+oracle-loss	keep	oracle/sim/constc/pilot.js	917	0
 oracle-loss	keep	oracle/sim/constc/ranges.cpp	892	0
 oracle-loss	keep	oracle/sim/constc/ranges.csv.gz	0	0
 oracle-loss	keep	oracle/sim/constc/ranges.py	494	0

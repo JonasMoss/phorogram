@@ -1,6 +1,51 @@
-# The constant c
+# Histogram constants $C$ and $c$
 
-Programs for [constant-c.md](../../notes/constant-c.md). The original point-grid runs are summarized in `constc.txt`.
+## Research handoff
+
+Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
+limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
+
+* **Computer-assisted.** [Sections 3b–3e](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+  give $0.125781<C<0.245975$. The upper construction uses contacts with an
+  exponential smoother, a quartic split, then one more knot on each side.
+  [AI reviews](../../reviews/histogram-constants.md) cover the earlier
+  $C<0.248869$ through section 3d. No human has read these proofs.
+* **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
+  gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
+  [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
+  are tracked. No local run directory is needed.
+* **Next check.** Independently review [section 3e](../../notes/brownian-constant.md#3e-refining-both-sides-of-the-quartic-split)
+  and [children.js](children.js). Check the signed first saving in (17),
+  the comparison when a leg changes sign in (18), and the rounding bounds.
+  A deterministic $C<0.24$ remains open.
+
+From a fresh checkout, run these commands at the repository root with
+Python 3, NumPy, `python-flint==0.9.0` and Node.js. They read the stored
+data without regenerating it.
+
+```sh
+python3 oracle/check_entries.py
+cd oracle/sim/constc
+python3 chord.py
+python3 bound.py
+python3 excursion.py
+python3 split.py
+node children.js
+python3 ranges.py
+node pilot.js
+```
+
+Expect the first split to save more than $0.0374928$ and the next level
+to add more than $0.002894$ to the certified saving at $h=3/2$.
+[The pilot](pilot.js) separately replays one approximate path at 256
+cells per unit, duration 12,000 and seed 921. At $h=1.75$ the two-level
+heuristic costs about $0.23948$. It uses a child quartic candidate,
+approximate within-cell minima and only complete gaps. Its output and
+the lower hull comparison are **Simulation** only.
+
+## Programs
+
+The original point-grid runs are summarized in `constc.txt`.
 
 | File | Content |
 |---|---|
@@ -14,6 +59,7 @@ Programs for [constant-c.md](../../notes/constant-c.md). The original point-grid
 | `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 | `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |
 | `children.js` | [Upper bound with two levels of splits, section 3e](../../notes/brownian-constant.md). Run `node children.js` after both Python upper bound scripts |
+| `pilot.js` | Simulation of the quartic and lower hull rules on the same path. Run `node pilot.js` |
 
 Build: `g++ -O3 -march=native -ffast-math -fopenmp-simd adapt.cpp -o adapt`.
 
