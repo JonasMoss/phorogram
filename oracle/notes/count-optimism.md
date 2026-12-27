@@ -24,8 +24,11 @@ derivative at signed prices and the final selection bound are in Lean.
 
 [Section 7](#7-perfect-cic-below-the-cube-root-width) extends the risk
 comparison to much smaller widths, including $w=1/n$. The common
-risk then pays for extreme counts. At $w=1/(100n^2)$ perfect CIC
-can fail even for the linear density. Both results are paper proofs.
+risk then pays for extreme counts. [Section 8](#8-the-threshold-for-perfect-cic)
+gives the sharp threshold on paper. For $w=o(n^{-1/3})$, matching
+hindsight in expected least-squares risk holds exactly when
+$n^2w\to\infty$ under the hypotheses there. At $w=1/(100n^2)$
+section 7 gives a finite-sample counterexample for the linear density.
 
 *No human has read this version. All **Paper** arguments below are drafts
 without an AI referee. The literature check is incomplete. Build the Lean
@@ -1435,12 +1438,214 @@ check the numerical implications for $n\ge200$ and prove the selection
 and integration step giving the $3/2$ lower bound. The interval tail estimates
 and the close-pair probability are paper arguments.
 
+## 8. The threshold for perfect CIC
+
+**Paper.** The threshold is **$n^2w\to\infty$**. Take iid observations
+from a continuous positive nonconstant density on $[0,1]$, piecewise
+$C^1$ up to the ends of finitely many pieces. Let $0<w=o(n^{-1/3})$.
+At every $1\le k\le\lfloor1/w\rfloor$ fit ordinary least squares
+with empirical heights and arbitrary real cuts at least $w$ apart,
+including the two end widths. Allow any measurable choices within
+one unit of the optimal total score. Use perfect CIC, adding
+$E[R(\hat g_k)-R_n(\hat g_k)]$ to the per-observation training
+contrast. Write $L_k=\int(\hat g_k-f)^2$. Then
+$$
+ \boxed{\quad
+ \frac{E L_{\hat k}}{E\min_k L_k}\longrightarrow1
+   \quad\Longleftrightarrow\quad n^2 w\longrightarrow\infty .
+ \quad}
+ \tag{13}
+$$
+The denominator is positive for each $n$ by projection error on
+a sloping interval. This is a draft without independent review.
+It uses the sample count curves on paper in
+[Fit then count, sections 5–6](fit-then-count.md#5-the-least-squares-count-curve-in-mean).
+
+In particular **every** fixed $1<\beta<2$ works for $w=c n^{-\beta}$,
+$c>0$. Failure starts at $\beta=2$, including $w=1/n^2$.
+The constant in the loss changes several times before selection
+fails. For example for $7/5<\beta<2$, set $d=(n^2 w)^{1/3}$,
+$J_0=\int |f'|^{2/3}$. Both selectors satisfy
+$$
+ \frac{k}{d}\to\frac{J_0}{\sqrt[3]{24}}\quad\text{in probability},
+ \qquad
+ E L_k\sim\frac{24^{2/3}J_0}{12d^2}.
+$$
+For $f(x)=1/2+x$ take $J_0=1$. At $\beta=7/5$ the three-point
+clusters first contribute on this scale as $\beta$ decreases.
+See [which clusters matter](fit-then-count.md#which-clusters-matter)
+for all the transitions and [the local optimisation](fit-then-count.md#the-local-optimisation)
+for the exceptional constants.
+
+### Sufficiency even for a slowly growing number of bins
+
+If $n^2w\to\infty$, every subsequence has a further subsequence
+on which $\log^+(1/(nw))/\log n$ converges. When its limit is zero
+apply section 7. Otherwise use
+[the sparse sample theorem](fit-then-count.md#6-sparse-counts-and-exceptional-clusters),
+passing to a further subsequence with the indicated cluster limits.
+The rest of this argument treats that case.
+
+Use $m=nw$, $d=(nm)^{1/3}$, $\Lambda=1/m$, $T=d/m$.
+Use total training cost relative to truth $S_k$ and total loss
+$D_k=nL_k$. Denote
+$$
+ Q_k^0=d^3/k^2+\min(k,n),\qquad
+ \rho_k=E D_k/T,\qquad e_k=(S_k-E S_k)/T.
+$$
+Perfect CIC minimises $\rho_k+e_k$ by (10). The sparse theorem
+gives $\rho_k\asymp Q_k^0/d$ uniformly, and
+$D_k/T\le C\rho_k$ simultaneously outside an event of probability
+$O(n^{-B_0})$ for any fixed large $B_0$. We will use the additional
+bound
+$$
+ E |e_k|^8 \le C (Q_k^0)^4/d^8 .
+ \tag{14}
+$$
+The eighth moment lets us sum errors over the counts even when
+$d$ is smaller than $\log n$.
+
+To prove (14) repeat the sign exchange proof of (11), keeping
+the dependence on $m$. In both samples the sparse counting bound
+gives $N_I\le C|I|/w$ for every allowed bin on the good event.
+For a fit $g$ to either sample, with $D_k$ its total loss, summing
+over both samples gives
+$$
+ \sum_{\rm pooled}(g-f)^2
+ \le (C/m)(D_k+nw^2)\le C Q_k^0/m^2 .
+$$
+Indeed subdivide each bin into pieces of length $[w,2w]$ as in
+section 7, then use (15) of the linked proof. Thus at each fixed
+$k$ the convex maximum of the affine training rewards on the
+sign cube has Lipschitz constant at most $C\sqrt{Q_k^0}/m$.
+Integrating the two median tails for opposite signs, and using
+the one-unit tolerance on good samples, gives
+$E|S_k-S'_k|^8\le C(Q_k^0)^4/m^8$ for independent copies.
+On bad samples use the polynomial bound $O(n/w+n)=O(n^3)$ for
+the costs, taking $B_0>30$. Conditional Jensen and $T=d/m$
+give (14). There is no union bound cost in this step.
+
+**Lean.** [Clusters.selective_bound](../lean/HistogramAIC/Clusters.lean)
+is a pathwise comparison. Let $a$ minimise $\rho_i+e_i$, and
+take a competitor $j$ with $0\le\rho_j\le L$. On $\rho_i\le 2L$
+assume $D'_i\le\rho_i+U$ and $|e_i|\le Y$. Elsewhere assume
+$D'_i\le C\rho_i+W$, with $C,U,Y,W$ nonnegative. Then
+$$
+ D'_a\le\rho_j+U+2Y+W+
+ C4^8\sum_{\rho_i>2L}\frac{e_i^8+e_j^8}{\rho_i^7}.
+ \tag{15}
+$$
+Indeed if $a$ has high mean risk, one of $|e_a|,|e_j|$ must
+be at least $\rho_a/4$.
+
+**Paper.** Apply (15) with $D'_i=D_i/T$. Take $j/d$ approaching
+a minimiser of the limiting loss curve $r$ and $L>\min r+1$.
+All indices of mean risk at most $2L$ lie in a fixed compact
+positive range of $i/d$. Use the suprema of $|D'_i-\rho_i|$ and
+$|e_i|$ there for $U,Y$. Both vanish in mean by the compact count
+curve in mean, also after centring. For $W$ use the crude polynomial
+loss bound on the exceptional event, zero elsewhere. Since
+$Q_j^0=O(d)$ and $Q_i^0\ge d$, (14) gives
+$$
+ E\sum_{\rho_i>2L}\frac{e_i^8+e_j^8}{\rho_i^7}
+ \le\frac{C}{d}\sum_{i\le1/w}(Q_i^0)^{-3}
+ \le C\left(d^{-3}+\frac{1}{dn}\right)\to0 .
+$$
+Up to $n$ use $Q_i^0\ge\max(d,i)$. Above $n$ use $Q_i^0\ge n$
+and $1/w\le n^2$. This proves the desired upper bound in mean.
+Hindsight gives the reverse inequality on every sample, so both
+scaled losses converge in $L^1$ to the same strictly positive
+minimum. The normalised selected counts approach the minimiser
+set in probability by the two tail bounds and compact separation.
+This proves sufficiency by subsequences. It applies equally when
+the local limit contains a Poisson process of clusters.
+
+### Necessity at and below the pair scale
+
+Suppose $n^2w$ fails to diverge. On a subsequence let
+$c_n=n^2 w\to c\in[0,\infty)$. Work per observation as in the
+close-pair example of section 7. Put $F=\max f$,
+$H=\int f^2-1$ (one-bin loss), $Q_k=\int\hat g_k^2$.
+For every fixed competitor $k$, comparing corrected scores gives
+$$
+ L_{\hat k}-\min_i L_i\ \ge\
+ Q_k-2E Q_k-4F-H .
+ \tag{16}
+$$
+Indeed training cost is $-Q_i$, optimism lies between $-2F$ and
+$2E Q_i$, and $L_i\ge Q_i-2F$. The regret is always nonnegative.
+
+For any fixed positive integer $J$ we need an upper bound on the
+**mean** score reward for $2J+1$ bins. For every fixed $K>1$,
+$$
+ \limsup c_n E Q_{2J+1}
+ \le J+\frac{4(2J+1)}{K}+(8KF+2F^2)c .
+ \tag{17}
+$$
+To see this, the contribution of a bin of length $l$ in these
+units is $wN_I^2/l$.
+
+1. For $l>w\log^4 n$ the interval Bernstein bound gives at most
+   $2c_n F^2 l+O(nw\log n+\log^2 n\, w/l)$, the latter error
+   uniformly $o(1)$. On the exceptional event use
+   $c_n Q_i\le n^2$ and take its probability $O(n^{-5})$.
+   This still works for arbitrarily small $w$ since the interval
+   estimate has an additive $\log n$ term.
+2. Among shorter bins the total contribution from counts of three
+   or more is bounded by nine times the number of triples of span
+   at most $w\log^4 n$. Its expectation is
+   $O(n^3 w^2\log^8 n)=o(1)$. For $Kw<l\le w\log^4 n$ and count
+   at most two, charge $4/K$ per bin.
+3. For $l\le Kw$ and one or two observations, mark that bin.
+   Their total contribution is at most the number marked plus
+   three times the number of close pairs at distance at most
+   $2Kw$. Excluding the two endpoint bins, there are at most $J$
+   runs of marked bins among the $2J-1$ interior bins. Every
+   additional mark in a run needs an adjacent marked pair of bins
+   and hence a distinct close pair of observations. The expected
+   number of close pairs is at most $2KFc_n$. Marked endpoint
+   bins have expected number $O(nKw)=o(1)$. Summation proves (17).
+
+First suppose $c>0$. Choose $K=32$ and then a sufficiently large
+**fixed** $J$ such that four times $J$ exceeds twice the right side
+of (17) plus $c(4F+H+1)$. This is possible because the coefficient
+of $J$ in twice that bound is $2+16/K<4$.
+Choose $J$ disjoint closed subintervals of positive length in
+$(0,1)$ with positive gaps. With probability bounded away from zero
+each contains two observations less than $w$ apart. Indeed the
+pair counts converge jointly to independent Poisson variables of
+means $c\int_I f^2$ on the chosen intervals. Order each pair by
+position and integrate its left point and gap. Disjoint pairs give
+the product factorial moments. A connected component with $l\ge3$
+observations contributes $O(n^l w^{l-1})=o(1)$ at any fixed moment
+order, giving the claimed limit.
+
+On this event isolate one such pair in each interval with bins of
+width $w$ and fill the gaps with $J+1$ ordinary bins. Then
+$c_n Q_{2J+1}\ge4J-c_n/n$ by the fit tolerance. Hence (16) exceeds
+one eventually on an event of positive limiting probability.
+The expected regret stays bounded away from zero, however rare
+that event may be for large $c$.
+
+If $c=0$, take $J=1$ in (17) and then send $K\to\infty$, giving
+$\limsup c_n E Q_3\le1$. The probability of a pair in $[2w,1-2w]$
+at distance less than $w$ is asymptotic to $c_n\int f^2$. The
+first moment has that equivalent by uniform continuity, and the
+Bonferroni subtraction is $O(c_n^2+n^3w^2)=o(c_n)$. On this event
+$c_n Q_3\ge4-c_n/n$, so (16) yields
+$$
+ \liminf E[L_{\hat k}-\min_i L_i]\ \ge\ 2\int f^2 .
+$$
+Here the select-and-fit loss need not stay large on typical samples.
+The rare event matters to the **mean**. In both cases the hindsight
+loss is bounded above by $H$, proving necessity in (13).
+
 ### Remaining questions
 
-The positive and negative results leave a gap, in particular for
-$w=n^{-\beta}$ with $1<\beta<2$. In this range the extreme count in a typical search window
-can stay bounded, so rounding to an integer matters in the scan proof. The matched-risk question for smoothed likelihood
-and the construction of an estimable penalty also remain open.
+The threshold concerns the exact expected optimism for the whole
+list of empirical least-squares fits. Estimating the correction
+from one sample, and the corresponding question for smoothed
+likelihood, remain open.
 
 ## Earlier work
 

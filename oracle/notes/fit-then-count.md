@@ -2,8 +2,9 @@
 
 **Paper.** [Section 5](#5-the-least-squares-count-curve-in-mean) gives
 the least-squares count curve and hindsight risk in mean for small
-minimum widths, including $1/n$. [Perfect CIC](count-optimism.md#7-perfect-cic-below-the-cube-root-width)
-uses this result to compare exact expected optimism with hindsight.
+minimum widths, including $1/n$. [Section 6](#6-sparse-counts-and-exceptional-clusters)
+covers still smaller widths with $n^2w\to\infty$. These results give the
+[threshold for perfect CIC](count-optimism.md#8-the-threshold-for-perfect-cic).
 
 See [the joint theorem for squared error and KL](unified-fit-loss.md) for the four fit and evaluation combinations and the matched-loss identity.
 
@@ -13,7 +14,7 @@ independently unverified. The two starting points are
 [least squares at fixed count](https://github.com/JonasMoss/phorogram/blob/65f49b56d43bfd26cff3d28d2bca3ea0179f229c/oracle/notes/least-squares-count.md)
 and [price per bin](https://github.com/JonasMoss/phorogram/blob/65f49b56d43bfd26cff3d28d2bca3ea0179f229c/oracle/notes/price-per-bin.md).
 Sections 1–4 concern realised integrated squared error in probability.
-Section 5 includes the tail bounds for least squares.
+Sections 5 and 6 include the tail bounds for least squares.
 
 ## 1. Two results in the local experiment
 
@@ -823,3 +824,478 @@ Take a deterministic count approaching a minimiser. Its loss gives
 an integrable upper bound in the sense of uniform integrability by
 (6). Equations (6) and (7) now give the claimed hindsight limit,
 and sandwich the deterministic minimum of expected losses.
+
+## 6. Sparse counts and exceptional clusters
+
+**Paper.** No human has read this argument. It has no independent AI
+referee. The setting is section 5 with a different width assumption,
+$$
+ m=nw\le n^{-\eta}\quad\text{for some fixed }\eta>0,\qquad
+ d=(nm)^{1/3}\to\infty,\qquad \Lambda=1/m,\quad T=d/m,\quad h=1/d .
+ \tag{11}
+$$
+Thus $T=nh^2$. Use all real cuts, empirical heights and ordinary
+least squares, within one unit in total training cost at every
+feasible count. The density is continuous, strictly positive and
+nonconstant, piecewise $C^1$ up to the ends of finitely many pieces.
+We use $S,D,B,N,X$ from section 5, including its cross-term bound (8).
+
+The count curve still converges uniformly in mean on each compact
+positive count range as in (6), with both tails as in (7). The
+curves are specified below. In particular the hindsight loss and
+the least expected loss at a deterministic count have the same
+positive leading constant in $h^2$ units. For selection with the
+exact optimism see [the CIC threshold](count-optimism.md#8-the-threshold-for-perfect-cic).
+
+### Which clusters matter?
+
+Pass to a subsequence on which
+$$
+ b_i=n m^{i-1}/d
+$$
+has a limit in $[0,\infty]$ for each positive integer $i$. These are
+the orders of the expected numbers of tight $i$-tuples in an interval
+of length $h$. We have $b_2=d^2$, $b_{i+1}/b_i=m\to0$ and $b_i\to0$
+for large fixed $i$. Let $s\ge2$ be the largest index with infinite
+limit, $j=s+1$, $\lambda=\lim b_j<\infty$ and $A=s^2$.
+Near an arbitrary intended cut one can find $s$ observations in
+width $w$. They earn $A$ in units of $\Lambda$ for one extra bin.
+Occasionally $j$ observations earn more. At $\lambda>0$ their
+locations really matter.
+
+For $w=c n^{-\beta}$ with $c>0$ and $1<\beta<2$, put
+$$
+ R=\frac43+\frac{2}{3(\beta-1)}.
+$$
+Then $s=\lceil R\rceil-1$. The exceptional cases are precisely
+$R=j$ an integer, or $\beta=1+2/(3j-4)$ for $j=3,4,\ldots$.
+There $\lambda=c^{j-4/3}$. Otherwise $\lambda=0$.
+
+When $\lambda=0$, write $J_0=\int |f'|^{2/3}$,
+$k_0=6^{-1/3}$ and let $H_0$ be the three-piece curve in section 1.
+The limiting loss at $k/d\to z>0$, its unique optimal count density,
+and its minimum in $h^2$ units are
+$$
+ r(z)=A^{2/3}J_0 H_0(A^{1/3}z/J_0),\qquad
+ z_*=k_0 J_0 A^{-1/3},\qquad r_*=\tfrac12 k_0 J_0 A^{2/3}.
+ \tag{12}
+$$
+For example, $7/5<\beta<2$ gives $s=2$ and $A=4$.
+
+### The local optimisation
+
+Rescale the interval to $[0,d]$. Freeze position $x$ and use
+$a=f'(x)^2/12$. A local interval of rescaled length $t$ has
+approximation cost $at^3$ in $\Lambda$ units to first order.
+On the rescaled line place a Poisson process with intensity
+$$
+ \lambda f(x)^j\,dy\,du_2\cdots du_j,\qquad
+ 0<u_2<\cdots<u_j<j^2/A .
+$$
+The location is $y$. The $u_i$ are offsets from the leftmost point
+in units of $w$ in the original coordinates. The reward at this mark
+is $g=j^2/\max(1,u_j)$. When $\lambda=0$ use an empty process.
+
+Fix a count price $p>A/2$ and bias tilt $|q|\le1/2$. Write
+$$
+ \tau=\min(p,2p-A)>0,\qquad \Delta(g)=(g-\max(p,A))_+ .
+$$
+On a length-$M$ block take the minimum $V_M$ over arbitrary finite
+partitions into positive lengths $t_i$ of
+$$
+ \sum_i\{(1+q)a t_i^3+\tau\}
+       -\sum_{\text{internal cuts at marks}}\Delta(g).
+ \tag{13}
+$$
+An ordinary cut costs $p$, or $2p-A$ if it carries a short bin.
+At a mark one can also pay $2p-g$. Their minimum is
+$\tau-\Delta(g)$. The final interval is charged $\tau$ even though
+the right endpoint cannot carry a short bin. This harmless convention
+costs at most $p-\tau$ per block when implemented.
+
+For any subset of marks chosen for a discount, optimise each intervening
+stretch of length $t$ by minimising
+$(1+q)at^3/l^2+\tau l$ over integers $l\ge1$, using equal intervals.
+This finite subset search gives (13). Any accidentally acquired
+discount only lowers a trial cost, and every partition is bounded
+below by the trial using its own marked cuts. On compact price ranges
+in $(A/2,\infty)$, every optimal interval count and total tilted bias
+are bounded by $C(M+1+\#\text{marks})$. Use the equal-unit trial with
+a bounded end adjustment and the lower bound $\tau\sum_i1-\sum\Delta$.
+Bounds on values and on differences when $p,q$ vary follow by the
+same comparison.
+
+Write
+$$
+ H(p,q)=\int_0^1\lim_{M\to\infty}\frac{E V_M(x;p,q)}{M}\,dx .
+$$
+The limit exists. Concatenation is allowed, and forcing a fixed
+boundary into a longer optimum costs at most $\tau$, since splitting
+reduces bias and the prescribed point is almost surely unmarked.
+Thus a long interval tiled by $M$-blocks has mean cost per length
+within $\tau/M$ of $E V_M/M$ in the limit. The bounded remainder
+is negligible. This also proves measurability and allows integration
+by the preceding first moment bound. The function is concave in
+$(p,q)$, since the cost with cut types specified is affine, and is
+locally Lipschitz.
+
+Choose any maximiser $p_z>A/2$ of $H(p,0)-pz$ and put
+$$
+ s_0(z)=H(p_z,0)-p_z z,\qquad
+ r(z)=2\,\partial_q H(p_z,0)-s_0(z).
+ \tag{14}
+$$
+These are the training and loss curves used in (6). To see existence
+of a supporting price, at large $p$ all discounts vanish, giving
+$H(p,0)=3\int a^{1/3}(p/2)^{2/3}$. Near $A/2$ the discounts are
+independent of $p$. Let $G$ be their mean per length integrated over
+$x$. Then
+$$
+ 3\int a^{1/3}(\tau/2)^{2/3}
+ \le H(p,0)+G
+ \le 3\int a^{1/3}(\tau/2)^{2/3}+C\tau .
+$$
+Indeed compare with the unmarked minimum, computed by allowing a
+real interval density and rounding the count on a long block. For
+the upper bound insert every mark into that trial. The right slope
+at $A/2$ is infinite since $f$ is nonconstant. Thus a maximiser exists
+in the interior, uniformly away from both ends over compact positive
+$z$. This proves continuity of $s_0$. The derivative and independence
+of the supporting price are justified below. For $\lambda=0$ use
+$H(p,q)=3(1+q)^{1/3}\int a^{1/3}(\tau/2)^{2/3}$. Substitution on
+$p>A$, $p=A$ and $p<A$ gives (12), including the interval of counts
+supported by the kink at $A$.
+
+### Why the bias derivative exists
+
+Fix $x,p$. If $a=0$ the value is independent of $q$. Without positive
+discounts use the unmarked formula. Otherwise let $\delta>0$ have
+positive intensity of discounts at least $\delta$. A mark with this
+discount and sufficiently much empty space on **both** sides must
+be used in every optimum, simultaneously for $|q|\le1/2$.
+
+Indeed, on an unmarked stretch the real optimal count is
+$u=(2(1+q)a/\tau)^{1/3}t$ and its cost is $3\tau u/2$. Rounding
+up adds at most $3\tau/(2u)$ by the identity
+$$
+ \tau u^3/(2l^2)+\tau l-3\tau u/2
+     =\tau(l-u)^2(2l+u)/(2l^2).
+$$
+Suppose the isolated mark was missed. Between the adjacent used marks
+or endpoints, respace the cuts independently on its two sides and
+use the mark. For both side lengths above a fixed $L$ the two rounding
+errors sum to less than $\delta$, a strict improvement.
+[Clusters.stretch_gap, stretch_ceil and force_cut](../lean/HistogramAIC/Clusters.lean)
+prove these scalar comparisons in **Lean**.
+
+**Paper.** Divide the line into tiles of length $4L$. A successful
+tile has just one mark, located in its middle half with discount at
+least $\delta$. The independent successes have positive probability.
+Cut at these forced marks. The optimum between each consecutive pair
+is independent of the exterior, charging the left forced discount
+once. No independence between neighbouring costs is needed.
+
+For detail, in a two-sided tile sequence attach to each successful
+tile the optimal cost through the next successful tile's mark,
+less the starting discount, and to every other tile attach zero.
+The mean per tile divided by $4L$ is the infinite-volume mean.
+Indeed the finite optimum differs from the sum only at the two ends.
+Distances in tiles to the next or previous success have geometric
+tails. Conditional on success or failure in each tile the expected
+mark count per tile is bounded. The value bound for (13) thus gives
+bounded expected end error, including when the whole finite interval
+has no success. This reasoning applies for every tilt under consideration.
+
+Almost surely each stretch between forced marks has a unique bias
+at tilt zero. Conditional on the tile pattern, counts and rewards,
+the ordered locations have a joint density on their allowed regions.
+For any subset and integer subdivisions, bias is a polynomial
+$a\sum (y_{i+1}-y_i)^3/l_i^2$ in the locations. Two candidates with
+different bias polynomials cannot tie with positive probability.
+Indeed the difference is a nonzero homogeneous cubic, so adding a
+constant price difference cannot make it identically zero. The two
+forced endpoints are random locations too. Identical bias polynomials
+give identical tilt slopes. There are countably many comparisons,
+and the count bound makes the minimum locally finite. Thus the
+finite stretch optimum is differentiable at zero. Its difference
+quotients are bounded by a constant times length plus mark count
+plus one, integrable by the tile argument. Differentiation under
+expectation follows. For the integral over $x$ use instead the
+uniform difference quotient bound from (13) per unit length,
+which needs no uniform lower bound on the tile success probability.
+This proves existence of $\partial_q H(p,0)$, including at $p=A$.
+
+### Bounds valid over the entire fitted list
+
+Use $Q_k^0=d^3/k^2+\min(k,n)$. For every fixed large $B_0$ there
+are constants $0<c<C<\infty$ such that outside probability
+$O(n^{-B_0})$,
+$$
+ c Q_k^0\le m D_k\le C Q_k^0,\qquad
+ m |S_k|\le C Q_k^0\quad(1\le k\le\lfloor1/w\rfloor).
+ \tag{15}
+$$
+Here are the details, which also control the moments needed later.
+
+* The interval Bernstein bound of section 3 holds with this failure
+  probability by increasing its constant. In particular $Z=O(\log n)$
+  in (8), and $m n^{1/3}\log n=o(d)$. Every interval of length
+  $2w\log^4 n$ has bounded count with this failure probability.
+  Cover by overlapping double cells and use the binomial factorial
+  moment bound of a fixed sufficiently large order, since
+  $m\log^4 n\le n^{-\eta/2}$ and $1/w\le n^2$ eventually.
+  Thus $N_I\le C|I|/w$ for every allowed bin, by covering.
+* Each bin contributes at most $C$ to $mN$. This follows from the
+  bounded count for $|I|\le w\log^4 n$ and from Bernstein for
+  larger bins, whose individual contributions are
+  $O(m\log n+1/\log^2 n)=o(1)$. Moreover
+  $m N\le Cn$ by summing $w N_I^2/|I|\le C N_I$ and the squared
+  centring terms. Comparing to equal bins with $mB\le C d^3/k^2$,
+  and absorbing half of $B$ using (8), proves both upper bounds.
+  Here $Q_k^0\ge d$. Restricting to a sloping interval gives
+  $mD_k\ge c d^3/k^2$ as before.
+* For $k$ above a sufficiently large constant times $d$ and
+  $k\le1/(2w)$, start from $\lceil d\rceil$ equal bins. At least
+  $c_1 n$ observations can be chosen separated by $4w$ and at
+  distance $2w$ from the grid and endpoints. Indeed delete the
+  $O(d)$ observations near grid points and use greedy packing
+  with the bounded counts. Isolate $\lfloor c_2\min(k,n)\rfloor$
+  such observations in width $w$ for a small fixed $c_2>0$. This
+  costs two bins each, leaves $mB\le C d$, and earns at least
+  $1/2$ per isolation in $mN$. By (8) and refinement to the
+  desired count the fitted $-mS_k$ is at least
+  $c_3\min(k,n)-C d$. Since $-mS_k\le mD_k+o(d)$, this proves
+  the remaining lower bound above a large multiple of $d$.
+  Up to that multiple the sloping interval suffices.
+* For $k>1/(2w)$ use equal bins. Their raw score
+  $n\int\hat g^2=(k/n)\sum N_I^2$ is at least $k$. The common
+  reference costs $O(n)$, so $-mS_k\ge n/2-O(mn)-m$.
+
+The deterministically bounded costs $|S_k|+D_k=O(n/w+n)$ permit
+discarding the exceptional event in any fixed moment by choosing
+$B_0$ large enough. In particular (15) already gives (7) and
+uniform integrability on compact count ranges. For any partitions
+with $k=O(d), B=O(T)$, (8) also gives $mX=o(d)$ uniformly on the
+event above.
+
+### The sample on a fixed block
+
+Use consecutive length-$M$ blocks of the rescaled interval, with
+one last block of length in $[M,2M)$. Fix $M\ge1$ first. Blocks at
+a finite set of smooth-piece boundaries can be treated separately
+at negligible cost. Place a sample mark at the rescaled leftmost
+observation of each unordered $j$-tuple in a block of span less
+than $w j^2/A$ in original coordinates. Record the other offsets in
+increasing order in units of $w$ and use the reward of (13).
+Use the left endpoint of the block in original coordinates for $x$.
+
+The marked configurations converge in law to those of (13) on
+any sequence of ordinary blocks with positions converging within
+one piece. On two distinct blocks the limits are independent, even
+when the macroscopic positions approach the same point. To check
+this, integrate factorial moments. For a single tuple the ordered
+density contributes $(n)_j w^{j-1}/d$ times a product of $j$ density
+values tending uniformly to $f(x)^j$. Here $(n)_j$ is a falling
+factorial. The right edge truncates an $O(dw)$ strip in rescaled
+coordinates. Disjoint tuples give the product limit at any fixed
+order by the same integration. A connected set of overlapping
+distinct tuples involving $l>j$ observations has span $O(w)$ at
+fixed order and contributes $O_M(b_l)=o(1)$. Decompose each overlap
+pattern into its connected components. This proves convergence of
+joint factorial moments on disjoint boxes with null boundaries.
+The limiting independent Poisson counts are moment determinate
+and all fixed moments of block mark counts are bounded. This gives
+the stated point process convergence by finite subdivisions and
+tightness of the total count.
+
+Let $V_{n,M}$ denote (13) for these sample marks, still using the
+frozen slope. On configurations with distinct interior positions it
+is continuous in locations, rewards and slope, by the finite search
+and the count bound. The preceding moment bounds give uniform
+integrability also for pair products. Consequently
+$$
+ \frac1d\sum_{\rm blocks}V_{n,M}
+   \ \longrightarrow\ \int_0^1 E V_M(x;p,q)/M\,dx
+ \quad\text{in }L^1 .
+ \tag{16}
+$$
+Indeed the means give Riemann sums and the variances of the averages
+vanish by two-block convergence. The single and double block limits
+are uniform in the corresponding positions by subsequence compactness
+on each piece. The last block is negligible for fixed $M$.
+
+There are also plentiful ordinary $s$-tuples. In any fixed open
+subinterval of a block, count disjoint width-$w$ cells with at
+least $s$ observations. Their expected number is at least a
+constant times $b_s\to\infty$ by the binomial mass at $s$.
+The variance is at most the mean by the same negative covariance
+argument as in section 5. Applying this to a fixed finite mesh
+and then refining shows that the maximum distance in the block
+to such a cell tends to zero in probability, uniformly in the block
+index. No independence between this property and the marks is needed.
+
+### Comparing all partitions with the block model
+
+For $p>A/2$ and $|q|\le1/2$, uniformly over $k\le C_0d$ and
+$B\le C_0T$, we claim
+$$
+ (S+qB)/T+pk/d\ge H(p,q)-o_P(1).
+ \tag{17}
+$$
+We give the comparison in $\Lambda$ units before dividing by $d$.
+
+Call a bin short only if it is occupied and of width at most
+$w\log^4 n$. All others have $o(1)$ noise in these units by (15)'s
+proof, including empty small bins. On each short bin the noise is
+$w N_I^2/|I|+o(1)$ uniformly. The sum of errors is $o(d)$.
+Group observations into components by linking successive observations
+at gaps at most $2w\log^4 n$. The expected number of observations
+in components of size above $j$ is
+$O(n(m\log^4 n)^j)=o(d)$. Indeed each such observation belongs to
+a chain of $j+1$ with span at most $2j w\log^4 n$, and integration
+of the ordered tuples gives this bound using $b_j=O(1)$.
+Treat short bins in those components as ordinary, dropping their noise
+at cost $o_P(d)$ by the bounded count per bin.
+
+Split bins at the block edges, treating every bin cut there as
+ordinary and discarding its noise. This adds at most $O(d/M+1)$
+to the count and costs that order in lost noise on the good event.
+Bias can only decrease. Within a block every remaining consecutive
+run of short bins belongs to a single component and contains at
+most $j=s+1$ observations altogether. Treat runs at the two block
+ends as ordinary as well, at bounded cost per block. The block is
+longer than a run for large $n$.
+
+Collapse each interior run to one cut between the ordinary bins on
+its sides. With $l$ short bins in a run the price available for this
+cut is $p+lp$ less the run reward. The leading $p$ is the price for
+the ordinary interval on its left. Here is the complete comparison.
+
+* One bin containing at most $s$ points earns at most $A$.
+  With $j$ points and reward above $A$ its leftmost observation is
+  a recorded mark. Collapse at that point. Its reward is at most
+  $g$, since its length is at least the span and at least $w$.
+* With $l\ge2$, the positive counts $r_i$ are at most $s$.
+  The sum of squares is at most
+  $(s+1)\sum r_i-ls\le s^2+1$ by $(r_i-1)(s-r_i)\ge0$.
+  Since $p>A/2\ge2$, $p+lp-(s^2+1)\ge\tau$. These runs need
+  no special mark.
+* Ordinary boundaries cost $p\ge\tau$, as does the last interval.
+  Additional discounts in (13) can only help the lower comparison.
+
+**Lean.** [Clusters.price_eq, split_reward and split_price](../lean/HistogramAIC/Clusters.lean)
+give the price identity, the squared count bound and the comparison
+for a split cluster.
+
+**Paper.** Filling the collapsed lengths increases bias by $o(d)$
+for fixed $M$. Within a block, expanding an ordinary bin while using
+its old mean costs at most $C_M$ times the added rescaled length
+by Lipschitz continuity and $mn=d^3$. The total added length is
+$O(d^2 w\log^4 n)=o(d)$. For any tiling within an ordinary block
+the original approximation cost in $\Lambda$ units differs from
+$\sum a t_i^3$ by $o(1)$ uniformly by the modulus of continuity of
+the derivative, since $\sum t_i^3\le M^3$. Blocks crossing a piece
+boundary have bounded error for fixed $M$. Dropping the cross term
+by (8), summing and using (16) gives (17) by taking $M$ large
+after the sample limit.
+
+### Recovering exact counts
+
+We detail the upper comparison because a price can support an interval
+of counts. Work at $q=0$. For fixed $M,p$ take a minimising design in
+each sample block of (13), assigning one of the three cut types
+attaining its cost. Its nominal number of bins is the count of ordinary
+intervals plus one for every cut assigned a short bin. Include a
+fictitious extra bin at the terminal endpoint if $\tau=2p-A<p$.
+This makes the priced design affine in price with slope its nominal
+count when the types are held fixed.
+
+These designs can be implemented with actual histograms, with total
+priced cost at most $\sum V_{n,M}+O(d/M)+o_P(d)$ in $\Lambda$ units.
+The constant in the boundary term can be uniform over nearby prices.
+
+1. Replace ordinary short-bin requests by nearby width-$w$ cells
+   containing at least $s$ observations. For an exceptional mark use
+   a bin containing its tuple of length within $o(w)$ of the maximum
+   of span and $w$. The small enlargement deals with half-open ends.
+   Both replacements move endpoints by $o_P(1)$ in block coordinates.
+   Omit the fictitious terminal bin, accounting for $O(1)$ discrepancy
+   per block in both price and count.
+2. For fixed $M$ this succeeds with arbitrarily small errors except
+   on a vanishing fraction of blocks. Indeed first truncate the mark
+   count and bound the smallest separation of marks from each other
+   and the endpoints away from zero. The omitted probability can
+   be made arbitrarily small by point process convergence. The
+   optimal interval count is now bounded, and equal subdivisions
+   between chosen marks keep all gaps bounded below. The ordinary
+   cell property applies simultaneously to all requests. Thus the
+   displaced ordinary intervals still have width at least $w$.
+   The bias changes by $o_P(1)$ per block by the same continuity
+   estimate as before. All requested rewards are attained up to
+   $o_P(1)$ from below. Extra noise can only improve training cost
+   once (8) is used.
+3. On omitted blocks use a bounded-width equal partition in rescaled
+   coordinates. The price, bias and lost reward in this replacement
+   are bounded by $C_M(1+\#\text{marks})$, uniformly integrable
+   by the moment bounds. Taking the separation cutoff down and the
+   truncation up proves the assertion by averaging the errors.
+   The count discrepancy beyond the terminal convention is $o_P(d)$
+   as well. These arguments apply to a fixed finite list of prices
+   simultaneously. The counts sum to $O_P(d)$, uniformly as $M$
+   grows by the bound for (13) and the first mark moment. No one
+   block has count comparable with $d$ for fixed $M$, by the second
+   moment and a union bound.
+
+Fix a target $z'>0$ supported by $p=p_{z'}$ and choose
+$0<\epsilon<p-A/2$. Let $V(s)$ be the sum of sample block values at
+price $s$ and $K_-,K_+$ the sums of nominal counts at $p-\epsilon$
+and $p+\epsilon$. Testing each fixed design at $p$ gives
+$$
+ K_-\ge [V(p)-V(p-\epsilon)]/\epsilon,\qquad
+ K_+\le [V(p+\epsilon)-V(p)]/\epsilon .
+$$
+After division by $d$ the bounds bracket $z'$ in the successive
+limits $n\to\infty$, $M\to\infty$, by (16) and the supporting
+inequality. Switching individual blocks between designs changes
+the count by $o_P(d)$ at a time. Hence a mixture approaches $z'$
+to arbitrary tolerance, including the implementation errors.
+At price $p$ every mixture costs at most $V(p)$ plus $\epsilon$
+times the sum of all three nominal counts and the preceding
+implementation errors. This follows block by block by testing the
+$p$ design at the perturbed price. Those summed counts divided by
+$d$ are bounded in probability uniformly for small $\epsilon$
+and large $M$. Thus take $\epsilon$ small, then $M$ large, then
+$n$ large. Equivalently use any fixed failure probability first
+in the count bound and then send it down to zero.
+
+For a target $z>0$ start with $z'$ slightly below $z$, then refine
+to the exact desired count. This works up to $1/(2w)\gg d$ as in
+section 5, and the one-unit fitting tolerance is negligible.
+Continuity of $s_0$ and a finite mesh of targets give the upper
+bound uniformly on compact count ranges. The matching lower bound
+follows from (15) and (17) at a finite mesh of supporting prices.
+
+### From training value to loss
+
+For a fixed $z>0$ and any supporting $p$, the uniform score result
+makes $S_k/T+pk/d$ arbitrarily close to $H(p,0)$ with high probability
+on a sufficiently small fixed neighbourhood of $z$. In (17) take
+small fixed tilts of each sign. Dividing by the tilts squeezes
+$B_k/T$ there to within any prescribed tolerance of
+$\partial_q H(p,0)$. First choose the tilts by differentiability,
+then the neighbourhood and score errors. Thus $D=2B-S+2X$ gives
+(14). Testing integer counts approaching $z$ proves independence
+of the choice of $p$. Testing counts approaching each nearby point
+proves continuity of $r$ by uniqueness of limits. A finite cover
+and the uniform integrability from (15) give (6) with $s_0,r$.
+
+**Lean.** [Clusters.score_to_bias and score_to_risk](../lean/HistogramAIC/Clusters.lean)
+give the deterministic sequence argument. They assume differentiability
+at zero, convergence of the priced score and the eventual tilted
+lower comparisons to every tolerance. With vanishing cross term
+and convergent normalised count they give the loss in (14).
+
+**Paper.** Finally (15) implies $r(z)\ge c(z^{-2}+z)$ by taking
+deterministic counts. The minimum exists and is positive. The
+hindsight and deterministic-risk conclusions now follow from (6)
+and (7) by the same argument as in section 5.
