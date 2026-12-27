@@ -93,6 +93,9 @@ Brownian motion with slope 1.
 * **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
   gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
   at every width for $\lambda\ge1.58$, and in parts of the interior.
+  At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
+  gives $K_*>0.551$, over $1.28$ times the constant for an oracle that
+  places cuts by true loss. At price two the risk exceeds $0.87$.
   At zero price the strict comparison with $r_*$ remains open for
   $1.09<\delta<2.546$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
   gives $0.8257>r_*$ through $1.09$ at zero price, and the

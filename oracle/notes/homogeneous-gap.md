@@ -12,7 +12,11 @@ and prices in this Brownian experiment. Hence a strict comparison
 at each pair suffices. An independent AI agent reviewed the proof.
 No human has read this.
 
-**Computer-assisted.** The [dilation test](#price-and-width-exclusions)
+**Computer-assisted.** At all widths and prices the [lower bound
+on risk](#a-lower-bound-inside-the-unresolved-region) gives
+$K_*>0.551$. In particular even hindsight tuning costs over $1.28$
+times the risk of placing the cuts by true loss.
+The [dilation test](#price-and-width-exclusions)
 and [wide-bin bound](bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
 confine any failure of pointwise strictness to
 $$
@@ -1616,3 +1620,76 @@ cubing. The upper bound is convex in price. Using this same policy
 throughout each interval, the finite-horizon expected score is affine
 in price, so its liminf is at least the chord of the two lower bounds.
 This rules out all intermediate prices.
+
+### A lower bound inside the unresolved region
+
+**Theorem (Computer-assisted).** In the unit-slope experiment, for
+every fixed $\delta>0$ and every price $\lambda\ge p$, the limiting
+lower mean loss per length strictly exceeds the corresponding $r$.
+Expected score deficits $o(L)$ are allowed.
+
+| $p$ | $r$ | $d$ | $a$ | $b$ | $z$ |
+|---:|---:|---:|---:|---:|---:|
+| 0 | 0.551 | 1.6 | 0.73 | 1.25 | 0.90 |
+| 0.25 | 0.595 | 1.8 | 0.82 | 1.15 | 1.12 |
+| 0.5 | 0.640 | 2 | 0.87 | 1.09 | 1.39 |
+| 0.8 | 0.695 | 2.2 | 0.92 | 1.04 | 1.70 |
+| 1 | 0.730 | 2.35 | 0.95 | 1.02 | 1.96 |
+| 1.35 | 0.785 | 2.5 | 0.975 | 1.01 | 2.28 |
+| 2 | 0.870 | 2.76 | 1 | 1 | 2.80 |
+
+The [attained minimum](knot-noise.md#hindsight-over-all-widths-and-prices)
+therefore satisfies
+$$
+ K_*>0.551>\tfrac23 r_*,\qquad K_*>1.28\,C,
+$$
+where $C<0.4295$ is the [Brownian constant for placing the cuts by
+true loss](parabolic-excursions.md#4-one-extra-split-per-bridge-excursion).
+Thus even hindsight choice of both tuning parameters leaves a
+strict gap to that oracle. The comparison with equal bins is stronger
+and remains open. An independent AI agent checked the argument and
+all seven numerical bounds. No human has read this.
+
+**Proof.** Argue by contradiction at limiting lower risk at most $r$.
+For $\delta\le d$ repeat the preceding price test at $(d,p)$ with
+$\mu_0=(1.96394-r)/3.18$, using the same count bound. The
+[checker](../sim/homogeneous/check-dilation.py) verifies
+$1/d<3\mu_0$ and (8) with positive margin at $\alpha=3d(r-p\mu_0)$.
+
+For $\delta\ge d$, use the [triangular response and endpoint ramps](bin-response.md#1-a-triangular-kernel-and-the-unused-length)
+with reference width $d$. Multiply the noise filter $h$ by $a$
+and the test function $\phi$ by $b$. Keep the full trace bound
+before rounding it down to $2/3$ per bin. For finite horizon $L$ let $R_L=E(B+N)/L$ and put
+$$
+ e=E(1-dm/L),\quad v=EB/L,\quad
+ J=L^{-1}E\sum_I (l_I-d)/l_I .
+$$
+The doubled trace per length is at least $4a(1-e)/(3d)+2aJ/3$
+in mean. Since $\|\phi\|^2=md^3/12$ before rescaling, the two
+deterministic ramp terms per length give
+$d^2[b/4-(b+b^2)(1-e)/12]$. The random term is the integral
+of $-2abH$ over the uncovered set divided by $L$. At each fixed
+location $2abH$ is centred normal of standard deviation
+$s=ab\sqrt{d/40}$. Charge $zs$ per unit of uncovered length and
+pay the excess over $zs$ everywhere. After subtracting the filter
+cost $2a^2/(3d)$ the result is
+$$
+ \begin{aligned}
+ R_L&\ge A+(D-zs)e+2aJ/3-s[\varphi(z)-z\bar\Phi(z)]-o(1),\\
+ A&=d^2(2b-b^2)/12+2a(2-a)/(3d),\\
+ D&=d^2(b+b^2)/12-4a/(3d).
+ \end{aligned}
+$$
+Here $\varphi,\bar\Phi$ denote the standard normal density and upper
+tail. Cauchy–Schwarz over both bins and paths gives
+$$
+ e^2\le J\,L^{-1}E\sum_I l_I(l_I-d)\le J(\sqrt{12v}-d).
+$$
+On the subsequence in question $v\le r+o(1)$. Minimising the
+resulting quadratic in $e$ over the real line gives
+$$
+ r\ge A-s[\varphi(z)-z\bar\Phi(z)]
+       -\frac{3(D-zs)^2}{8a}(\sqrt{12r}-d).
+$$
+The right side exceeds $r$ in each row by the same checker, with
+the normal integrals enclosed as in §10. This is a contradiction.
