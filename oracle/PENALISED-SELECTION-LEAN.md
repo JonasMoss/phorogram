@@ -81,9 +81,10 @@ the following deterministic hypotheses from the preceding proofs.
 * [Layout](PENALISED-MATCH-LEAN.md) controls the equal-increment
   construction on the fixed slope and flat pieces.
 
-The preceding notes give sufficient transformed slope and Hölder
-conditions. A single implication from the draft's original piecewise
-smoothness assumptions is not formalized here.
+[AttainedModel.build](lean/Penalised/FastAttainedModel.lean) now
+constructs this model from the [original piecewise assumptions](PENALISED-ATTAINED-LEAN.md#scope-and-constants)
+with at least one slope. It takes the derivative on $(0,1]$ as the
+profile input and supplies the geometry, modulus and layout.
 
 ## Why the upper transition follows
 

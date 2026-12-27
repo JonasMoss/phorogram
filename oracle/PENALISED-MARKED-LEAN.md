@@ -13,7 +13,10 @@ $$
 $$
 Here $R$ is the scaled expected loss and the constants are defined below.
 The gap can depend on the model, the powers, the width sequence and $M$.
-This rules out every bounded transition offset at the first-order floor.
+[AttainedUniform.gap](lean/Penalised/FastAttainedUniform.lean)
+now removes the ratio restriction for nonnegative prices and also
+gives a strict gap outside every fixed neighbourhood of ratio one.
+The [first-order criterion](PENALISED-ATTAINED-LEAN.md) is an equivalence.
 It leaves open how fast the offset must grow for optimality at order $1/L$.
 
 ## Model and notation
@@ -102,27 +105,34 @@ $\tfrac32 v^2 T_\gamma\le H_\gamma+T_\gamma+o(1)$.
 No packaged first-order model or rate of convergence for long counts
 is assumed here.
 
+## The short-loss threshold
+
+At ratio one, [AttainedShort](lean/Penalised/FastAttainedShort.lean)
+identifies $P=L+(11/3)\log L$ by the size of the short contribution.
+For each fixed $t$, $L S_\gamma\to A_\gamma e^{-t/2}$ if and only
+if $\lambda-P\to t$. The two endpoint cases also hold in both
+directions. $L S_\gamma$ vanishes exactly when $\lambda-P\to+\infty$
+and diverges to infinity exactly when $\lambda-P\to-\infty$.
+
 ## What remains for the optimal price
 
-Put $c=T_\gamma/3$, $A=A_\gamma$, $s_*=2\log(A/(2c))$ and
-$P=L+\tfrac{11}3\log L$. For a candidate price $P+s$ with
-$\lambda/L\to1$, compare against a reference fit at $P+s_*$.
-[LocatePrice.forced](lean/Penalised/FastLocatePrice.lean) requires
-two further long-bin estimates.
+The [global first-order theorem](PENALISED-ATTAINED-LEAN.md)
+proves $H_\gamma\to T_\gamma/2$ at ratio one and excludes every
+other limiting price ratio from first-order optimality. Put
+$c=T_\gamma/3$, $A=A_\gamma$, $s_*=2\log(A/(2c))$ and
+$P=L+\tfrac{11}3\log L$. The remaining question concerns increments
+of $H_\gamma$ at this finer scale.
 
-1. $\limsup H_\gamma(P+s_*)\le T_\gamma/2$.
-2. Once $\lambda-B\to+\infty$,
-   $$
-   L[H_\gamma(P+s)-H_\gamma(P+s_*)]
-     = c(s-s_*)+o(1+|s-s_*|+Ae^{-s/2}).
-   $$
-
-Under these hypotheses, $\limsup L[R_\gamma(P+s)-R_\gamma(P+s_*)]\le0$
-forces $s\to s_*$ and the scaled difference tends to zero.
-[MarkedResponse.expansion_iff](lean/Penalised/FastMarkedResponse.lean)
-identifies the long response with the missing part of the full expansion.
-A global result also needs to exclude competitive prices outside the
-ratio-one regime. See the [optimal-price draft](notes/critical-optimum.md).
+[AttainedLower.necessary](lean/Penalised/FastAttainedLower.lean)
+would force $s\to s_*$ for every price $P+s$ within $o(1/L)$ of
+the infimum if
+$$
+ \liminf\frac{L[H_\gamma(P+s)-H_\gamma(P+s_*)]-c(s-s_*)}
+                   {1+|s-s_*|+Ae^{-s/2}}\ge0
+$$
+whenever $s=o(L)$ and $2\log L+s\to+\infty$. The converse only
+needs the matching upper estimate when $s\to s_*$. See the
+[optimal-price draft](notes/critical-optimum.md).
 
 ## Verification
 

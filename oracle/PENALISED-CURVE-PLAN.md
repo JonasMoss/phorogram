@@ -11,14 +11,16 @@ from the earlier reductions. They do not constitute external peer review.
 
 The [scan proofs](PENALISED-SCAN-LEAN.md), [tile comparison](PENALISED-EVENT-LEAN.md)
 and [endpoint limits](PENALISED-ENDPOINT-LEAN.md) now support the
-[expected short-loss theorem](PENALISED-MARKED-LEAN.md). For the optimal
-price the main outstanding steps are as follows.
+[expected short-loss theorem](PENALISED-MARKED-LEAN.md). The [first-order criterion](PENALISED-ATTAINED-LEAN.md)
+covers all deterministic nonnegative prices. With $P=L+\tfrac{11}3\log L$,
+the proposed correction is $s_*=2\log(A/(2c))$.
 
-| Target | What Lean proves | Next estimate |
-|---|---|---|
-| Competitive price ratios | Lower bounds under [packaged hypotheses](PENALISED-SELECTION-LEAN.md) | Rule out every limiting ratio other than one under the piecewise assumptions |
-| Risk at the reference price | Long-bin lower bound and short-bin asymptotic | Matching upper bound for the long contribution |
-| Price minimising expected risk | [Conditional price theorem](lean/Penalised/FastLocatePrice.lean) | Control increments of long-bin risk at order $1/L$ |
+| Target | Lean status |
+|---|---|
+| Competitive price ratios | [Only ratio one can compete](lean/Penalised/FastAttainedGlobal.lean) |
+| Risk at the reference price | [The long and total expected risks converge to the first-order optimum](lean/Penalised/FastAttainedRisk.lean) |
+| Optimality of $P+s_*$ to precision $o(1/L)$ and necessity of $s\to s_*$ | [Conditional on a lower bound on long-bin risk changes](lean/Penalised/FastAttainedLower.lean) |
+| Sufficiency of $s\to s_*$ | Also needs the upper bound along sequences with $s\to s_*$ |
 
 ## Rare-event transfer
 

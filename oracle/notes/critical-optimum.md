@@ -24,13 +24,22 @@ Here optimality means within $o(1/L)$ of the infimum of **scaled**
 expected loss over deterministic prices. The conjecture concerns
 price differences. It does not give the absolute risk to that precision.
 
-**Lean checkpoint.** The [expected short-loss and localisation theorems](../PENALISED-MARKED-LEAN.md)
-prove the short formula in 2 below. When $\lambda/L\to1$ the long loss alone
-has lower limit at least $C$. Attaining that floor forces
-$\lambda-B_L\to+\infty$, with a uniform strict gap below any fixed
-offset ceiling. The remaining estimates are the reference long-risk
-upper bound, exclusion of competitive prices outside the ratio-one
-regime and the long-risk response in 2.
+**Lean checkpoint.** [The global first-order result](../PENALISED-ATTAINED-LEAN.md)
+proves 1 below, including the reference risk limit and exclusion of
+other price ratios. The [expected short loss](../PENALISED-MARKED-LEAN.md)
+supplies the short formula in 2. [AttainedShort.balance](../lean/Penalised/FastAttainedShort.lean)
+proves $L S_n\to2b$ if and only if $\lambda-P\to s_*$ at ratio one.
+Whether optimality forces this balance remains open.
+[AttainedLower](../lean/Penalised/FastAttainedLower.lean) shows that a
+one-sided estimate suffices to prove optimality of the proposed price
+and necessity of its correction. It asks for
+$$
+ \liminf\frac{L[H_n(P+s)-H_n(P+s_*)]-b(s-s_*)}{D(s)}\ge0
+$$
+throughout the first-order optimal region. To prove sufficiency of
+$s\to s_*$ the matching upper estimate is needed only there, along
+sequences converging to $s_*$. The full profile below uses the stronger
+two-sided estimate.
 
 ## How the constants arise
 
@@ -146,9 +155,10 @@ including the exceptional bins and expectation tails. The [Lean profile calculat
 proves strict minimality at $s_*$ for $G$. Its theorem
 `priceRisk_min` also gives the exact minimiser $P+s_*$ for
 $b(\lambda-L)/L+A\exp(-(\lambda-B_L)/2)$ for every $L,A,b>0$.
-The [conditional price theorem](../lean/Penalised/FastLocatePrice.lean)
-uses the long-bin estimates at ratio one and compares against a fit at
-$P+s_*$. The global histogram conclusion remains open.
+The [conditional infimum theorem](../lean/Penalised/FastAttainedInfimum.lean)
+now compares with the actual infimum over prices, using the long-risk
+response relative to the fit at $P+s_*$. The response hypothesis still
+needs proof.
 
 For 2 the profile itself has the stated increments by the mean value
 theorem. Its error may be larger than $1/L$. For example, in the

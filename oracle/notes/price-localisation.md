@@ -14,10 +14,11 @@ subsequences.
 **Claim.** $R_n(P)\to C$. If $R_n(\lambda)\le R_n(P)+o(1)$
 then $\lambda/L\to1$ and $\lambda-B\to+\infty$.
 
-**Lean checkpoint.** [LocateFloor.attainment](../lean/Penalised/FastLocateFloor.lean)
-now proves the last implication given $\lambda/L\to1$ and
-$\limsup R_n(\lambda)\le C$. The reference upper bound and the
-ratio conclusion remain open under the piecewise assumptions alone.
+**Lean checkpoint.** [AttainedRisk.fixed](../lean/Penalised/FastAttainedRisk.lean)
+and [AttainedGlobal.attainment](../lean/Penalised/FastAttainedGlobal.lean)
+prove the claim under the stated piecewise assumptions. In fact,
+[AttainedInfimum.first_order_iff](../lean/Penalised/FastAttainedInfimum.lean)
+gives both directions relative to the infimum over all nonnegative prices.
 
 At $P$ the [long estimate](critical-long.md) gives $C+o(1)$
 and [the rare contribution](critical-geometry.md) is $O(1/L)$.
@@ -33,20 +34,15 @@ The relevant first-order inputs are as follows.
   fits on that bin, including a uniformly mixed fit.
 
 * For $q=\infty$ the [overprice result](../lean/Penalised/FastOverprice.lean)
-  gives bin count $o_P(d)$ since population weights are bounded
-  below. A slope interval of fixed length $a>0$ cut in $m$ pieces
-  has squared projection error at least $c a^3/m^2$, by the
-  pairwise variance identity, the slope lower bound and Jensen.
-  The population Bregman projection gap is comparable by positivity.
-  Thus the scaled loss diverges in probability. This last argument
-  is important: a universal non-strict floor alone does not exclude
-  overpricing.
+  gives vanishing normalised weight. [AttainedSeparation.overpriced](../lean/Penalised/FastAttainedSeparation.lean)
+  uses the supporting inequality at arbitrary fixed scales. As the
+  weight vanishes, the resulting lower bound on projection loss can
+  be made arbitrarily large since $T_\gamma>0$.
 
-All these bounds transfer to lower limits of expectations by
-nonnegativity. The first-order Lean theorems use the additional
-[packaged Model hypotheses](../PENALISED-SELECTION-LEAN.md#assumptions-in-lean).
-Here they are invoked for the transformed piecewise model. An
-end-to-end Lean implication from smoothness alone is still missing.
+Nonnegativity transfers these bounds to lower limits of expectations.
+[AttainedModel.build](../lean/Penalised/FastAttainedModel.lean)
+supplies the [packaged hypotheses](../PENALISED-SELECTION-LEAN.md#assumptions-in-lean)
+from the piecewise assumptions.
 
 ## Total weight when the ratio tends to one
 

@@ -87,9 +87,10 @@ boundary. The following conclusions hold along subsequences.
 converts these counts to the realised divergence in expectation,
 including exceptional samples, junctions and flats. It proves a
 strict gap for prices with bounded-above transition offsets near
-ratio one. The [optimal-price argument](notes/critical-optimum.md)
-still needs a long-bin upper bound at the reference price, the
-long-bin risk response and exclusion of other price ratios.
+ratio one. The [global first-order result](PENALISED-ATTAINED-LEAN.md)
+now covers all ratios and proves the reference risk limit. The
+[optimal-price argument](notes/critical-optimum.md) still needs
+control of long-bin risk changes at order $1/L$.
 
 ## Reproduction
 

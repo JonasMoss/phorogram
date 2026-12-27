@@ -123,7 +123,10 @@ scan to the empirical selector on smooth slopes. The [endpoint limits](../PENALI
 evaluate both counts on each slope. The [expected short loss and
 localisation results](../PENALISED-MARKED-LEAN.md) prove the short formula
 and the strict risk gap at bounded-above offsets near ratio one.
-Open formal tasks include excluding other price ratios, the reference
-long-bin upper bound and the long-bin response. The pressure route
+The [first-order proof](../PENALISED-ATTAINED-LEAN.md) now excludes
+all other ratios and proves the reference upper bound. The open
+long-bin response can be weakened to a lower bound for necessity
+and an additional upper bound near the proposed minimiser for
+sufficiency. The pressure route
 to the response also needs the Brownian scale derivative, resampling
 construction and empirical pressure approximation.
