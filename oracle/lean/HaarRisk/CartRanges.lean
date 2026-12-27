@@ -79,12 +79,40 @@ theorem failure {k g b c l u x z : ℝ} (hg : b+c ≤ k+g)
   have h₂ : z^2 ≤ u^2 := by simpa using pow_le_pow_left₀ (abs_nonneg z) hu 2
   exact ⟨by linarith,h,by linarith,h₂⟩
 
-/-- When a later range is feasible, its radius covers all earlier
-ranges of that sign. This also works with rounded lower child costs. -/
-theorem later {z l u k b x : ℝ} (hz : |z| ≤ l) (hu : l ≤ u)
-    (hf : k+l^2 < b+x) : z^2 ≤ min (u^2) (x-(k-b)) := by
-  have h : z^2 ≤ l^2 := by simpa using pow_le_pow_left₀ (abs_nonneg z) hz 2
-  exact le_min (h.trans (pow_le_pow_left₀ ((abs_nonneg z).trans hz) hu 2)) (by linarith)
+/-- In one sign and displacement group, select the last range passing
+the layer test. It bounds every failure, including those in earlier bins.
+The layer used for selection may be larger than the final fractional step,
+and the group costs may be lower than the actual pair's child sum. -/
+theorem outermost (bins : Finset ℕ) (lo hi cost : ℕ → ℝ)
+    {a b c x X : ℝ}
+    (ordered : ∀ i ∈ bins, ∀ j ∈ bins, i < j → hi i ≤ lo j)
+    (interval : ∀ i ∈ bins, 0 ≤ lo i ∧ lo i ≤ hi i)
+    (hx : x ≤ c) (hX : x ≤ X)
+    (exists_bin : ∃ i ∈ bins, cost i + (lo i)^2 < b+X) :
+    ∃ j ∈ bins, cost j + (lo j)^2 < b+X ∧
+      (∀ i ∈ bins, cost i + (lo i)^2 < b+X → i ≤ j) ∧
+      ∀ i ∈ bins, ∀ k g z : ℝ, cost i ≤ k → b+c ≤ k+g → g ≤ a^2 →
+        lo i ≤ |z| → |z| ≤ hi i → k + min g (z^2) < b+x →
+        z^2 < a^2 ∧ z^2 < X-(cost j-b) ∧ z^2 ≤ (hi j)^2 := by
+  let passing := bins.filter fun i => cost i + (lo i)^2 < b+X
+  have hn : passing.Nonempty := by
+    obtain ⟨i,hi,h⟩ := exists_bin
+    exact ⟨i,Finset.mem_filter.mpr ⟨hi,h⟩⟩
+  let j := passing.max' hn
+  obtain ⟨hj,hj'⟩ := Finset.mem_filter.mp (passing.max'_mem hn)
+  have last : ∀ i ∈ bins, cost i + (lo i)^2 < b+X → i ≤ j :=
+    fun i hi h => Finset.le_max' passing i (Finset.mem_filter.mpr ⟨hi,h⟩)
+  refine ⟨j,hj,hj',last,?_⟩
+  intro i hi k g z hk hg ha hl hu hf
+  obtain ⟨h₁,h₂,h₃,h₄⟩ := failure hg (interval i hi).1 hl hu hx hf
+  refine ⟨h₃.trans_le ha,?_⟩
+  rcases (last i hi (by linarith)).eq_or_lt with he|hlt
+  · subst i
+    exact ⟨by linarith,h₄⟩
+  · have h := hu.trans (ordered i hi j hj hlt)
+    have hz : z^2 ≤ (lo j)^2 := by simpa using pow_le_pow_left₀ (abs_nonneg z) h 2
+    exact ⟨by linarith [show cost j + (lo j)^2 < b+X from hj'],
+      hz.trans (pow_le_pow_left₀ (interval j hj).1 (interval j hj).2 2)⟩
 
 /-- A small negative switch is in a nonpositive noise range. Here the
 child sum alone covers the floor, and the old small-switch test applies. -/
@@ -114,9 +142,9 @@ theorem contrast {A a h d y z w : ℝ} (ha : 0 ≤ a) (ha' : a ≤ A)
 /-- Consequence of the unshifted and shifted bounds. The unnormalised
 expectation excludes the common root noise. -/
 theorem restore {R L cost : ℝ} (hl : 3.63 ≤ L) (hc : 0 ≤ cost)
-    (hs : 3 ≤ R → R ≤ 24 → 0.9559*R ≤ L*cost)
-    (hb : 24 ≤ R → 1.0418*R-L*0.259 ≤ L*cost) :
-    1.0418*R < L*(cost+1) := by
+    (hs : 3 ≤ R → R ≤ 24 → 0.9560*R ≤ L*cost)
+    (hb : 24 ≤ R → 1.0420*R-L*0.259 ≤ L*cost) :
+    1.0420*R < L*(cost+1) := by
   rcases le_total 24 R with h|h
   · linarith [hb h]
   rcases le_total 3 R with k|k

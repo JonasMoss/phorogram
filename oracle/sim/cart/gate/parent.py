@@ -157,10 +157,10 @@ def initial_states(row):
     return [[v]*(1+len(WALLS)) for v in row[:END]]
 
 
-def full_bound(data,large,refine=None):
+def full_bound(data,large,refine=None,minimum=948200):
     row = [0]*mid.SIZE
     full,_ = update((row,initial_states(row)),data,large,True,5,refine=refine)
-    assert mid.stats(full,3*N,mid.SIZE)[0] >= 948200
+    assert mid.stats(full,3*N,mid.SIZE)[0] >= minimum
     for start in (3*N,24*N):
         print("full from cell",start,mid.stats(full,start,mid.SIZE),flush=True)
     result = mid.stats([v+259*UNIT//1000 for v in full],24*N,mid.SIZE)

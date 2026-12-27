@@ -85,6 +85,17 @@ python3 -B check_parent.py
 
 The first run uses the straight upper line and computes both full pruning and the eight-cut score. It gives 1021464 millionths in the full table with offset 0.259, 683603 uniformly at eight cuts and 842027 at length 33. The second run adds four tests within the search window and gives the same full minimum. Both use integer lower sums. The last script checks slope rounding and compares the collar and probe integrals with separate floating-point calculations using NumPy and SciPy. The numerical diagnostics are separate from the proof inputs.
 
+For the [signed noise ranges and both eligible children](../../../notes/cart-ranges.md), run
+
+```sh
+python3 -B ranges.py --steps 16
+python3 -B ranges.py --eight
+python3 -B check_ranges.py --steps 16
+python3 -B check_ranges.py
+```
+
+The first command uses 16 steps per unit of winning noise. Its full minimum with offset is 1042030 millionths. The second uses the default eight steps per unit, with full minimum 1041844 and eight-cut bounds of 710751 uniformly and 871210 at length 33. Add `--long-only` to the second command to drop the shorter child's constraint. The two checks independently test the wall rounding and compare the radii with direct enumeration on synthetic child tables. All four commands use the standard library.
+
 ### Strip arithmetic
 
 [strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives

@@ -254,7 +254,7 @@ open OracleCount.Cart
 #print axioms Ranges.wall
 #print axioms Ranges.floor
 #print axioms Ranges.failure
-#print axioms Ranges.later
+#print axioms Ranges.outermost
 #print axioms Ranges.small
 #print axioms Ranges.witness
 #print axioms Ranges.contrast
