@@ -51,12 +51,14 @@ for row in [
 assert a == Q(".9")
 
 
-# Uniform bounds at each price threshold. The same d is used for the
-# small-floor bridge and the wide-floor triangular response.
-assert Q(".551")**3 > Q(1, 6)
-assert Q(".551") > Q("1.28") * Q(".4295")
+# The first row combines check-signed-bridge.py and check-lag.py.
+# For the remaining prices use the triangular response below.
+assert Q(".581")**3 > Q(1, 6)
+assert Q(".581") > Q("1.352") * Q(".4295")
+d = Q("1.552")
+assert 1/d < 3*(Q("1.96394")-Q(".581"))/Q("3.18")
+assert 3*d*Q(".581") < Q("2.7055")
 for row in [
-    ("1.6",  "0",    ".551", ".73",  "1.25", ".9"),
     ("1.8",  ".25",  ".595", ".82",  "1.15", "1.12"),
     ("2",    ".5",   ".64",  ".87",  "1.09", "1.39"),
     ("2.2",  ".8",   ".695", ".92",  "1.04", "1.7"),

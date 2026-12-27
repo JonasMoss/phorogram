@@ -18,7 +18,6 @@ gauss_tail = bounds['gauss_tail']
 normal_grid = bounds['normal_grid']
 S = I.S
 rate = 8
-order = 4
 drifts = [Q(k, 4) for k in [-16, -12, -10, *range(-8, 5), 8, 16]]
 
 
@@ -69,7 +68,7 @@ def polynomial(b, i, j):
     return [(m,p,v) for (m,p),v in table.items() if v]
 
 
-def tails(b, x):
+def tails(b, x, order):
     def moment(i, j, h):
         return sum(v*integral(x, m, p+h) for m,p,v in polynomial(b, i, j))
 
@@ -79,14 +78,14 @@ def tails(b, x):
                for f,h in [(0,0), (0,1), (0,2), (1,0), (1,1), (2,0)]]
 
 
-def bridge_cells(b):
+def bridge_cells(b, order):
     # Thin each cell independently to its lower probability. On the
     # discarded mass use a deterministic endpoint of the bridge.
-    left = list(tails(b, abs(b)))
+    left = list(tails(b, abs(b), order))
     norm = gauss_tail(abs(b))[0]
     for j in range(23):
         x = abs(b)+Q(j, 6)
-        right = list(tails(b, x+Q(1, 6)))
+        right = list(tails(b, x+Q(1, 6), order))
         for v, w in zip(left, right):
             prob,c,cc,p,cp,pp = [(a-d)/norm for a,d in zip(v,w)]
             if prob.lo*10**9 < S or p.lo <= 0 or pp.lo <= 0:
@@ -118,7 +117,8 @@ def lower(a, b, c):
     return a.lo-err, b.lo, c.lo-err
 
 
-def action(z, s, b, cells, t, alpha, w, slopes, ga):
+def action(z, s, b, cells, t, alpha, w, slopes, ga, c):
+    # c is the quadratic coefficient theta. Each low equals twice m_0.
     v = z-s*b
     for low, prob, m, p, vm, vu, mu, sigma in cells:
         x = s*m+v*p
@@ -129,14 +129,14 @@ def action(z, s, b, cells, t, alpha, w, slopes, ga):
         cost, beta = continuation(z-x, sigma, w, slopes, ga)
         a = inv+vu*inv*inv/2
         d = 2*a*x-xu*inv+t*h
-        f = a*x*x-xu*x*inv+vx+((z-x)*(z-x)+p)/2
+        f = a*x*x-xu*x*inv+(c+Q(1,2))*vx+c*((z-x)*(z-x)+p)
         f += cost+t*(2*p*z-h*x-xu)-t*t*(h*h*h+(4+2*p)*vu)/12-alpha*h
         # Require s*y >= cutoff/rate. These two tests check the sign
         # of the derivative at the least M for U=0 and U=1.
-        first = (s*(z+t+beta-x*inv)-low)/(1+inv)
-        second = s*(2*t+beta-z)+2*b-low
+        first = (s*(2*c*z+t+beta-x*inv)-(c+Q(1,2))*low)/(1+inv)
+        second = s*(2*t+beta-z)+(1+2*c)*b-(c+Q(1,2))*low
         cutoff = -(-rate*max(first.hi,second.hi)//S)
-        yield cutoff, prob, lower(a-Q(1,2), d, f)
+        yield cutoff, prob, lower(a-c, d, f)
 
 
 def evaluate(poly, k):
@@ -182,7 +182,8 @@ def combine(a, b):
     return coeff
 
 
-def certify(cells, width, alpha, price, data, grid):
+def certify(cells, width, alpha, price, data, grid, c=Q(1,2)):
+    assert 0 < c <= 1
     ga = za = normal_grid(grid)
     t = I(width**3).sqrt()
     w = [v*(S//10**6) for v in data]
@@ -196,9 +197,9 @@ def certify(cells, width, alpha, price, data, grid):
     for zz, pz in za:
         z = I(zz, zz)
         q = continuation(z, 0, w, slopes, ga)[0]
-        left = lower(I('.5'), t, z*z/2+q-t*t/12-alpha)
-        right = lower(I(0), z+2*t, z*z/2+tail+Q(1,2)-t*t*2/3-2*alpha)
-        pos, neg = [[list(action(z, s, b, cells[b], t, alpha, w, slopes, ga))
+        left = lower(I(1-c), t, c*z*z+q-t*t/12-alpha)
+        right = lower(I(Q(1,2)-c), z+2*t, z*z/2+tail+c-t*t*2/3-2*alpha)
+        pos, neg = [[list(action(z, s, b, cells[b], t, alpha, w, slopes, ga, c))
                      for b in drifts] for s in [1,-1]]
         for j in range(-center,center):
             k = 2*j+1
@@ -213,7 +214,11 @@ def certify(cells, width, alpha, price, data, grid):
         l,r = Q(i-center, rate), Q(i+1-center, rate)
         b -= Q(slopes[i], S)
         c += (slopes[i]*l-w[i])/S-price
-        assert a > 0
+        # A concave quadratic attains its minimum at an endpoint.
+        if a <= 0:
+            assert 0 < i < 2*center-1
+            margins.append(min(a*pt*pt+b*pt+c for pt in (l,r)))
+            continue
         point = -b/(2*a)
         if i:
             point = max(point,l)
@@ -286,11 +291,114 @@ tests = [
         15970512, 16716612, 17476977, 18251762,
     ]),
 ]
-cells = {b: list(bridge_cells(b)) for b in drifts}
-for d, p, alpha, start, u, risk, grid, data in tests:
-    d, p, alpha, start, u, risk = map(Q, (d, p, alpha, start, u, risk))
-    assert 1 <= u and d >= start and p >= 0 and risk**3 > Q(27,48)
-    saving = bounds['spacing'](start/u**2)
-    assert alpha+p/2 > d*(risk+Q('1.329')-saving)
-    assert (risk+Q('1.329')*u-alpha/d-saving)**3 < Q(9,16)*(2-2/u**3)*p*p
-    assert min(certify(cells,d,alpha,p,data,grid)) > 0
+
+
+# Two further scores for the isotonic comparison and uniform bound.
+extra_tests = [
+    ('1.14', '2.378', '.84', [
+        -1411287, -1455215, -1494364, -1528642, -1558194, -1582875, -1602963,
+        -1618181, -1629000, -1635011, -1636409, -1633677, -1626011, -1614138,
+        -1598073, -1577457, -1552805, -1524287, -1491402, -1454847, -1414608,
+        -1370347, -1322725, -1271526, -1217028, -1159492, -1098707, -1035361,
+        -969000, -900274, -828839, -755446, -679549, -601828, -521991,
+        -440312, -356563, -271045, -183052, -92945, 0, 95736,
+        195298, 298573, 407294, 521824, 643172, 772107, 910227,
+        1057678, 1216298, 1386210, 1568165, 1762721, 1970095, 2190058,
+        2422647, 2667242, 2923127, 3189562, 3465507, 3750084, 4042382,
+        4341318, 4646266, 4956337, 5271231, 5590336, 5913153, 6239534,
+        6569548, 6902935, 7239597, 7579373, 7922490, 8268994, 8618790,
+        8972133, 9329021, 9689480, 10053861,
+    ]),
+    ('1.552', '2.7055', '.805', [
+        -4489461, -4482999, -4470686, -4452422, -4427945, -4397542, -4361160,
+        -4318866, -4270590, -4216390, -4156336, -4090509, -4018892, -3941447,
+        -3858430, -3769783, -3675250, -3575612, -3470251, -3359664, -3244033,
+        -3122762, -2996797, -2865707, -2729411, -2588763, -2443203, -2293161,
+        -2138925, -1980409, -1817706, -1651142, -1480740, -1306584, -1129334,
+        -948298, -764362, -577557, -387531, -195413, 0, 197262,
+        397555, 599848, 805129, 1012803, 1223717, 1437821, 1655669,
+        1877590, 2104091, 2335912, 2573720, 2818212, 3070771, 3331877,
+        3603486, 3885257, 4179486, 4485644, 4805670, 5139087, 5486849,
+        5848525, 6224407, 6613903, 7016346, 7431321, 7857647, 8294555,
+        8741125, 9196404, 9659352, 10129117, 10605042, 11086586, 11573508,
+        12065611, 12562437, 13063882, 13570011,
+    ]),
+]
+
+
+def extra_scores(cells):
+    for width, alpha, theta, data in extra_tests:
+        assert min(certify(cells,Q(width),Q(alpha),0,data,6,Q(theta))) > 0
+
+
+if __name__ == "__main__":
+    cells = {b: list(bridge_cells(b, 4)) for b in drifts}
+    for d, p, alpha, start, u, risk, grid, data in tests:
+        d, p, alpha, start, u, risk = map(Q, (d, p, alpha, start, u, risk))
+        assert 1 <= u and d >= start and p >= 0 and risk**3 > Q(27,48)
+        saving = bounds['spacing'](start/u**2)
+        assert alpha+p/2 > d*(risk+Q('1.329')-saving)
+        assert (risk+Q('1.329')*u-alpha/d-saving)**3 < Q(9,16)*(2-2/u**3)*p*p
+        assert min(certify(cells,d,alpha,p,data,grid)) > 0
+
+
+    # More time information and a larger quadratic term at price zero.
+    # These tables have the same scale and state grid as above.
+    zero_tests = [
+        ('1.12', '2.3664', [
+            -1985558, -1996730, -2003960, -2007355, -2006861, -2002523, -1994465,
+            -1982497, -1967040, -1947802, -1924816, -1898644, -1868595, -1835140,
+            -1798502, -1758332, -1714990, -1668772, -1619167, -1566800, -1511743,
+            -1453591, -1393034, -1329938, -1264372, -1196843, -1127013, -1055548,
+            -982038, -907163, -830524, -752823, -673689, -593460, -512328,
+            -429991, -346732, -262280, -176475, -89127, 0, 91389,
+            185612, 283139, 385100, 492575, 606128, 726801, 856116,
+            994120, 1142561, 1301675, 1472140, 1654011, 1848176, 2053780,
+            2270840, 2498583, 2736540, 2983789, 3239220, 3502090, 3771216,
+            4045821, 4325048, 4608301, 4895239, 5185312, 5478093, 5773444,
+            6071324, 6371720, 6674384, 6979273, 7286548, 7596295, 7908440,
+            8223112, 8540600, 8860646, 9183641,
+        ]),
+        ('1.125', '2.3697', [
+            -2029513, -2039510, -2045671, -2047922, -2046365, -2040904, -2031788,
+            -2018730, -2002213, -1981889, -1957830, -1930606, -1899452, -1864948,
+            -1827235, -1785975, -1741564, -1694262, -1643566, -1590115, -1533960,
+            -1474712, -1413058, -1348837, -1282178, -1213524, -1142560, -1069973,
+            -995325, -919307, -841510, -762675, -682368, -601032, -518715,
+            -435283, -350879, -265379, -178483, -90193, 0, 92310,
+            187394, 285919, 388739, 496881, 611150, 732436, 862161,
+            1000590, 1149305, 1308618, 1479299, 1661496, 1855696, 2061539,
+            2278878, 2506950, 2745368, 2993035, 3249047, 3512498, 3782429,
+            4057845, 4338006, 4622191, 4910109, 5201214, 5495032, 5791473,
+            6090439, 6391858, 6695623, 7001606, 7309940, 7620682, 7933909,
+            8249680, 8568085, 8889145, 9213214,
+        ]),
+    ]
+    cells = {b: list(bridge_cells(b, 8)) for b in drifts}
+    scores = {}
+    for d, alpha, data in zero_tests:
+        d, alpha = Q(d), Q(alpha)
+        assert min(certify(cells,d,alpha,0,data,6,Q('.87'))) > 0
+        scores[d] = alpha
+
+    extra_scores(cells)
+    saving = run_path(str(Path(__file__).with_name('check-area.py')))['saving']
+    risk = Q('.826')
+    assert risk**3 > Q(27,48)
+    # The fourth old bridge row now gives the stronger risk on [1.08,1.09].
+    assert Q(tests[3][2])/Q('1.09') - Q('1.329') + saving(Q('1.08'), Q('1.09')) > risk
+    # Integrate (d P)' <= 3 K / 2 backwards from the certified score.
+    d = Q('1.12')
+    K = 0
+    for i in range(111,108,-1):
+        a, b = Q(i,100), Q(i+1,100)
+        K = max(K, Q('1.329')-saving(a,b))
+        for x in (a,b):
+            assert scores[d]-3*K*(d-x)/2 > x*(risk+K)
+
+    # At a low-risk point the scaled area bound forces a negative derivative.
+    a, b, u = d, Q('1.125'), Q('1.05')
+    k = 2-2/u**3
+    cost = u*(Q('1.329')-saving(a/u**2,b/u**2))
+    assert scores[b]/b > (1-k/3)*risk+cost+k*Q('.004')/3
+    print('Zero price: risk above .826 through 1.12, slope test through 1.125')

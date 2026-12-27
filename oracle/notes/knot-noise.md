@@ -10,7 +10,19 @@ single splits and the unrestricted continuous problem.
 gives the same long-interval risk as the best fixed pair. This minimum
 is attained. A strict comparison with equal bins at every fixed pair
 would therefore give a uniform gap. The [score derivatives](#risk-from-the-width-and-price-derivatives)
-give necessary conditions at a minimiser and a strict lower bound for risk.
+give a strict lower bound for risk. The [curvature inequality](#curvature-along-rays-of-prices)
+forces the bias to exceed a third of the risk at any minimiser.
+
+The [window bounds](#finite-windows-with-unknown-endpoints) let the
+outer cuts vary and converge to the risk on compact parameter boxes.
+A [lattice experiment](#how-large-a-window-at-zero-price) tests this
+at floor $1.9$ and price zero. At radius six, [increment boxes](#cost-of-the-direct-calculation-at-radius-six)
+can lose the entire improvement over the bias. [Boxes in the mesh heights](#integrating-over-heights-instead-of-increments)
+avoid this obstruction. A [comparison of three bins with two](#grouping-paths-by-height-barriers)
+gives a common bound on many height boxes and quantifies the gain over
+the pointwise minimum without the score constraint. Whether the mean at
+this radius exceeds $r_*$ is open. [Dropping the score](#a-benchmark-without-the-score)
+puts the mean minimum below $0.702$. See [how to resume the calculation](#resuming-the-radius-six-calculation).
 
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
 gap at all floors and prices. Reusing the data increases the mean noise
@@ -521,6 +533,916 @@ $L^1$, giving uniform integrability. For any data-chosen parameters
 with $Ee_L=o(L)$ the same argument gives limiting lower mean loss
 per length at least $K_*$, using Markov's inequality and nonnegativity.
 
+## Finite windows with unknown endpoints
+
+**Theorem (Paper).** At zero price one can bound the risk from below
+by letting an adversary choose both outside cuts of a finite fit. The
+bounds increase to the actual risk. There is also a version at every
+price, uniform on compact parameter boxes, given below. An independent AI
+agent refereed (W) and the restriction argument and found no error. It
+only read the parts for positive prices, the lattice and the
+certified test. No human has read this.
+
+Fix a floor $d>0$ and let $W$ be two-sided standard Brownian motion.
+For a bin $I$ of length $l$ put
+$$
+ c(I)=l^2/12+(\Delta W_I/l)^2.
+$$
+Let $C_u$ be the average of these densities on $[-u,u]$, weighting
+each bin by its overlap divided by $2u$. At $u=0$ use the density at
+zero, taking the cheaper of the incident bins at a cut. For the
+stationary partition $\Pi$ in (L), $E C_u(\Pi)=R(d,\lambda)$ for
+every fixed $u\ge0$ by stationarity.
+
+For $H>2d+u$ allow endpoints
+$$
+ a\in[-H,-H+2d],\qquad b\in[H-2d,H].
+$$
+Take partitions between them with all widths in $[d,2d]$. Let
+$Z^{\rm ex}_{H,u}$ be the **infimum** of $C_u$ among these lists
+which maximise the score at their endpoints against all partitions
+of widths at least $d$. Allow every winning count and every tie.
+There is a useful compact relaxation. In defining $Z_{H,u}$ require
+only that no alternative partition with every width **strictly
+greater** than $d$ has higher score. Then
+$$
+ E Z_{H,u}\ \le\ E Z^{\rm ex}_{H,u}\ \le\ R(d,0),\qquad
+ Z_{H,u},Z^{\rm ex}_{H,u}\ \uparrow\ C_u(\Pi)
+ \quad\text{almost surely and in }L^1 .
+ \tag{W}
+$$
+Here $u$ stays fixed. In fact the two statistics eventually equal
+the limiting one on almost every path. For any $u>0$ the mean bound
+using the interval is at least that using the point at radius $H-u$.
+Indeed restrict any candidate to the smaller windows centred at each
+$x\in[-u,u]$, integrate the pointwise lower bounds and use stationarity.
+Translation adds an affine function to the cumulative signal, leaving
+all fixed-endpoint score comparisons unchanged.
+
+**A short proof of the mean bound.** Take any exact fit on $[0,L]$.
+Almost surely its widths are at most $2d$, since otherwise a split would
+improve it. For $H\le x\le L-H$ restrict it to its cuts in $[x-H,x+H]$
+and recentre at $x$. This adds an affine function to the cumulative
+signal, which changes all scores with the same endpoints by the same
+amount. So the average of $c$ over $[x-u,x+u]$ is at least
+$Z^{\rm ex}_{H,u}$ of the shifted path. Integrate over $x$. Each location
+has weight at most one, hence
+$$
+ E\,{\rm loss}\ \ge\ (L-2H)\,E Z^{\rm ex}_{H,u}.
+$$
+Divide by $L\to\infty$. This uses neither (A), (L) nor uniqueness, and
+it holds for every choice among ties. The rest of the proof is needed only
+for the convergence in (W).
+
+**Restriction and measurability.** A list passing the strict test
+passes it between any two of its cuts. Extend a strictly improving
+alternative by the unchanged outside bins. The resulting list has
+positive total spare length, so mixing its widths slightly with their
+common mean makes every width strict while keeping the improvement.
+The same argument shows that an arbitrary feasible replacement cannot
+improve the score if some unchanged bin has width greater than $d$.
+Both assertions hold with a price, since mixing preserves the new count.
+Challengers have no upper limit on their widths. The strict test does not
+exclude a list because equal bins of width $d$ do better inside it, when
+all the unchanged bins have width $d$ too. This only lowers $Z$, so the
+bound stays valid.
+
+Restrict a list from a larger window to the first and last of its cuts
+inside $[-H,H]$. The width cap puts them in the required strips, even
+when an old endpoint is in a strip. This proves monotonicity for either
+test. The stationary list restricts to an exact candidate by local
+optimality and free splitting. Thus the statistics are squeezed between
+zero and the integrable $C_u(\Pi)$.
+
+There are finitely many possible counts. For each, an improving challenger with
+all widths strictly above the floor persists under small changes of the endpoints, the path
+in uniform norm, the proposed cuts and the parameters. Keep the
+alternative's interior cuts fixed. Thus the relaxed graph is closed
+with compact cut variables. The cost is lower semicontinuous, including
+at zero by the convention at a cut. The minimum exists and is measurable
+by compact projection. For the exact test the only extra alternative
+to check is the equal list when $b-a$ is an integer multiple of $d$.
+All other alternatives can be approximated by strict ones. This gives
+a Borel graph, and the infimum is universally measurable by projection
+(or split the spans into the finitely many equality cases and countably
+many closed subintervals between them).
+
+**Why the boundary choice disappears.** Call a block successful if it
+forces the particular cut in the [uniqueness proof](#why-the-local-law-is-unique)
+in every exact optimum spanning the block. Almost surely we have such
+blocks arbitrarily far on either side. Two such cuts cannot be separated
+by an integer multiple of $d$, since both are in $\Pi$ and its consecutive
+cut vectors have densities. Also, between two such cuts all exact fits
+agree with $\Pi$. The rational-interval argument in that proof identifies
+the fitted heights for all optima there, and the nonzero jumps of $\Pi$
+force all its cuts. An extra subdivision with the same height would
+require splitting a bin of $\Pi$ without changing its empirical mean.
+At zero price its widths are strictly below $2d$, so such a
+subdivision is infeasible.
+
+Here is a way to handle the possible missing count in the relaxed test.
+Choose two successful blocks bracketing $[-u,u]$, then two more further
+right. For all large windows every candidate spans all four blocks and
+has a cut $v$ between the two pairs, by leaving a gap longer than $2d$.
+The suffix from $v$ cannot consist solely of bins of width $d$.
+Otherwise it would be exact there by restriction, since the omitted
+equal list would be the suffix itself. The two forced cuts in this
+suffix would then be an integer multiple of $d$ apart. So some suffix
+bin has spare length. The prefix through $v$ must therefore be exact
+against **all** alternatives by the mixing argument. Its two forced
+cuts enclose the entire test interval and give the claimed agreement.
+This proves (W).
+
+### Lattice interpretation
+
+**Corollary (Paper).** For fixed $d,u$, take zero-price fits on grids
+of step $d/m$ with grid endpoints in the two strips and $H$ a multiple
+of the step. The minimum central cost of exact grid winners tends to
+$C_u(\Pi)$ almost surely and in mean as **both** $H$ and $m$ tend to
+infinity, without a rate condition. This gives no lower bound on
+continuum risk at a single mesh. No human has read this.
+
+Almost surely the grid winners have widths at most $2d$ by splitting,
+simultaneously on this countable family of grids. On a fixed smaller
+window restrict to the first and last grid cuts inside it. Along any
+sequence we can pass to a subsequence on which the count is fixed and
+the cuts converge. Its limit passes the relaxed continuum test since
+any strict improvement can be rounded on sufficiently fine grids, with
+the same outer endpoints as the grid candidate. Choose the smaller
+window large enough for the pathwise agreement above. The limiting
+central bins are then those of $\Pi$, with zero almost surely not a
+cut. Thus every subsequential limit gives the same cost. For domination
+use $d^2/3$ plus the squared oscillation of $W$ on $[-u-2d,u+2d]$
+divided by $d^2$.
+
+### Allowing positive prices
+
+**Theorem (Paper).** Fix $K=[a_0,b_0]\times[0,p]$ with $0<a_0\le b_0$
+and $p\ge0$. Write $D=b_0$. The following finite-window lower bounds
+on $R(d,\lambda)$ increase to it uniformly on $K$. They apply to the
+same limiting risk for fits of expected deficit $o(L)$ by (A). No human has read this.
+
+On each side, going outwards from $\pm(u+D)$, take $n$ consecutive
+disjoint-interior blocks of length $4D$. Call a block marked if the
+empirical heights $h_1,h_2$ on its two middle quarters satisfy
+$$
+ \frac D2(h_1-h_2)^2>3p .
+$$
+Every exact or relaxed winner spanning such a block must have a cut
+in the closed block. Otherwise insert the three internal quarter
+boundaries into the bin containing it. The outer pieces are longer
+than $D$, and the increase in unpenalised score is at least the
+between-group sum of squares of the two middle pieces displayed
+above. This beats three prices. Use mixing if necessary.
+The marks are independent with common positive probability, since
+the height differences have a common nondegenerate normal law.
+
+When both sides have marks, allow one endpoint anywhere in the
+outermost marked block on each side. Minimise $C_u$ over lists
+with widths at least $d$, without an upper cap, passing the strict
+test at price $\lambda$. Denote the answer by $Z_n(d,\lambda)$.
+If a side has no mark use $d^2/12$. Restriction at the old marks
+proves monotonicity. The stationary list supplies a candidate
+between marks, hence $E Z_n\le R$.
+
+For each fixed pair the outermost marks recede to infinity almost
+surely. In the four-block proof above choose a marked block between
+the two pairs of successful blocks, to supply $v$ in place of the
+zero-price width cap. This is possible almost surely by the infinitely
+many occurrences of both kinds of block. At positive price an
+additional subdivision preserving all fitted heights is impossible
+because merging saves the price. The same argument now gives eventual
+agreement and convergence in mean.
+
+For a fixed path the marks are independent of the parameter choice
+within $K$. The compact projection argument makes $Z_n$ lower
+semicontinuous in that choice, so $E Z_n$ is lower semicontinuous by
+Fatou. For each $\epsilon>0$ the sets
+$\{E Z_n>R-\epsilon\}$ form an increasing open cover of $K$ by
+continuity of $R$. Compactness proves uniform convergence. This step
+requires no simultaneous almost sure uniqueness over uncountably many
+pairs.
+
+### A finite test with a converse
+
+**Corollary (Paper).** For rational $a_0,b_0,p,u$, strict comparison
+$\min_K R>r_*$ holds if and only if some finite set of rational lower
+sums in the construction below clears $r_*$ throughout $K$. In
+particular one can use $[0.94,2.539]\times[0,1.58]$ with the
+[exterior bounds](homogeneous-gap.md) and attainment (H).
+This is an existence result for certificates. No such calculation
+on the whole box is claimed. No human has read this.
+
+Fix $n$ and use a finite rational mesh of step $h$ on the observed
+window, including all quarter boundaries. Divide $K$ into closed
+rational rectangles. Enclose the independent Brownian increments
+on the mesh in disjoint rational cells up to a finite truncation,
+ignoring null boundaries. Start the noise at zero at the left edge,
+which does not change increments. In each product cell require the
+path to stay within $\eta$ of its linear interpolation on every
+mesh interval. Conditional on the increments this has probability
+at least
+$$
+ \big(1-2\exp(-2\eta^2/h)\big)_+^{M}
+$$
+for $M$ intervals by the bridge reflection bound and independence.
+Multiply by the normal cell masses. All weights can be bounded below
+to any prescribed rational accuracy by integrating on finite intervals
+with Taylor remainders. Use zero on omitted paths.
+
+For each rectangle and product cell proceed as follows.
+
+1. Count only marks certified by the increment intervals. Use the
+   outermost certified marks on each side or the baseline at the
+   rectangle's smallest floor if either is missing. Restricting a
+   stationary fit to these marks is valid even if we missed others.
+2. Enumerate lists of mesh cells for the cuts, including both endpoints,
+   of feasible count at most the window length divided by $a_0$.
+   Retain all lists compatible with the endpoint blocks and width
+   inequalities, allowing interval overestimates. Once $2h<a_0/2$,
+   every retained length interval has lower endpoint at least $a_0/2$
+   if lengths with upper endpoint below $a_0$ are discarded. Enclose
+   $W$ on each cell by the two endpoint enclosures enlarged by $\eta$.
+   Bound each chord score from above and each loss from below by interval
+   arithmetic. For interval averages use lower overlap lengths. For a
+   point take the least lower cost of all bins possibly containing it.
+3. Discard a list if an alternative with the same two endpoint cells
+   and interior cuts at mesh points has widths strictly above the
+   largest floor for every endpoint choice and a lower score bound
+   exceeding the list's upper score bound. Test all such alternatives.
+   For fixed endpoint cells only the largest lower score is needed,
+   computable by a longest path on the ordered mesh. Minimise the
+   nonnegative cost bounds of all surviving lists.
+
+Each weighted sum is valid throughout its rectangle. To see completeness
+take $h\downarrow0$, $\eta\downarrow0$ with $M e^{-2\eta^2/h}\to0$,
+increment truncations tending to infinity, increment cell widths
+$o(1/M)$, total weight rounding error tending to zero, and rectangle
+diameters tending to zero. For example use successive dyadic refinements
+with $\eta$ of order $h^{1/4}$. On any fixed continuous Brownian path
+the increment boxes eventually certify every actual strict mark.
+The enclosures at cut cells shrink to the path values by uniform
+continuity and the cumulative rounding bound. This statement about
+the limiting enclosures does not require the path to stay inside
+every finite bridge tube.
+
+For rectangles converging to a pair in $K$, take a subsequence of
+minimising lists with fixed count and converging positions. The
+limit is feasible and passes the strict test. Otherwise round a
+strictly improving, strictly feasible alternative to the mesh.
+Both margins persist throughout the shrinking cells and rectangles,
+so step 3 would discard the list. The lower limit of the cell costs
+is therefore at least $Z_n$ at the limiting pair. For a missing side
+the baseline has the same property. Apply Fatou to the cell costs
+under the actual increment law, with zero outside truncation. The
+common bridge factor tends to one. For weight rounding one can first
+cap the costs at any fixed constant and then let the cap increase.
+If $\min_K R>r_*$, choose $n$ giving uniform strict slack by the
+preceding theorem. Any sequence of failing rectangles would have a
+subsequence converging to a pair in $K$, contradicting this lower
+limit. The converse follows directly from validity. The number of
+increment boxes can be very large.
+
+At a single rational zero-price setting one can instead use the
+endpoint strips of (W), with rational $H,u,d$. Skip the marks and
+retain the upper cap $2d$ on candidate widths. Test alternatives
+without the cap. The same argument gives lower sums converging to
+$E Z_{H,u}$ at this fixed radius, since every relaxed candidate
+survives the discards on every enclosing tube.
+
+### How large a window at zero price?
+
+**Simulation.** At $d=1.9$, even giving both boundary cuts to the
+adversary leaves the average lattice cost over $[-d,d]$ above
+$r_*=0.82548\ldots$ in the sample means at radius $H=6d$.
+The table gives means with Monte Carlo standard errors in parentheses.
+
+| Steps per $d$ | Paths | $H=5d$ | $H=6d$ | $H=8d$ |
+|---:|---:|---:|---:|---:|
+| 8 | 1024 | 0.871 (0.014) | 0.939 (0.015) | 0.972 (0.016) |
+| 16 | 1024 | 0.891 (0.015) | 0.983 (0.017) | 1.030 (0.018) |
+| 32 | 384 | 0.891 (0.025) | 0.968 (0.026) | 1.018 (0.027) |
+| 64 | 192 | 0.878 (0.035) | 0.986 (0.039) | 1.040 (0.041) |
+
+The [full results](../sim/homogeneous/local-window.csv) also give the
+minimum at a point, the minimum over the middle half of each window
+($u=H/2$), and the cost over $[-d,d]$ with endpoints fixed at $-H,H$.
+Each minimum is taken separately. At 64 steps per floor and radius
+$6d$ the fixed-endpoint mean is $1.045$. Only $28\%$ of paths have
+all endpoint choices agree on this central average to $10^{-10}$.
+Agreement reaches $88\%$ at radius $8d$. The agreement check compares
+costs only. Only the coarsest mesh includes radii above $12d$. Different resolutions use separate random streams. Within a
+resolution all radii use the same paths.
+
+Run `node local-window.js` in the [simulation directory](../sim/homogeneous/)
+to reproduce the CSV. The [program](../sim/homogeneous/local-window.js)
+solves a longest path for each left endpoint and minimises over the
+right endpoints. The edge score is the chord energy with a common
+fixed-endpoint term subtracted. It uses the trapezoid for the noise
+integral, which cancels in comparisons on this grid. The code checks
+all partitions on tiny grids by raw chord scores including longer
+bins, checks reflection symmetry, and tests nesting for the point and
+fixed central interval on every path. It uses floating point. Distinct
+partitions at fixed grid endpoints tie with probability zero.
+The sampling errors cover neither discretisation nor arithmetic.
+The following bounds address continuous cuts and the cost of
+integrating over paths at radius $6d$.
+
+### Cost of the direct calculation at radius six
+
+**Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,
+the Cartesian increment boxes in the [finite test](#a-finite-test-with-a-converse) face a size
+obstruction. Take $m$ steps per floor, $h=d/m$. Suppose cut ordinates
+are enclosed by cumulative interval addition, with the resulting
+intervals used separately in the score and loss tests. In particular
+these tests forget that two ordinates have the same uncertain prefix.
+Even with exact cell probabilities and exact bridge probabilities,
+a lower sum above $r_*$ needs more than
+$$
+ 10^{-4}\left(\frac{2m\sqrt{2\pi h}}{14}\right)^{2m}
+ \tag{B6}
+$$
+disjoint increment boxes. This exceeds $10^{24}$ at $m=32$ and
+$10^{72}$ at $m=64$. The conclusion allows credit for $d^2/12$ on
+every omitted path. It concerns this particular interval implementation.
+It imposes no such count on methods retaining dependence or aggregating
+many boxes at once. This argument awaits independent review.
+No human has read this.
+
+**Proof.** Let $A$ be the sum of the widths of the increment intervals
+on the first $2m$ steps, up to $-4d$. Write $D_j$ for the range of
+$W$ on $[-jd,jd]$. On a path in the box each mesh ordinate from
+$-4d$ onwards has an enclosure containing its actual value plus
+the **same** interval $[-s,A-s]$, with $0\le s\le A$. This is the
+uncertainty in the initial sum relative to its realised value.
+If $D_4\le A$, all the enclosures on $[-4d,4d]$ thus contain one
+common height. The same holds for the enclosing mesh cells.
+The independent bounds must allow a horizontal noise path on this
+whole interval, even when no such path belongs to the increment box.
+
+Use endpoints $-4d,4d$ and the eight bins of width $d$. On horizontal
+noise this list maximises the chord score since it minimises
+$\sum l^3/12$ at fixed total length. Hence no strict rival can discard
+it using these enclosures. Its central cost is just $b=d^2/12$.
+So an improvement on $b$ requires either $D_4>14$ or a box with
+$A<14$.
+
+Let $M$ be the number of boxes. The latter case has probability at
+most
+$$
+ M\left(\frac{14}{2m\sqrt{2\pi h}}\right)^{2m}
+$$
+by bounding the first $2m$ densities at zero and using the
+arithmetic-geometric mean inequality. The improvement on any path is
+at most $d^2/4+D_3^2/d^2$, since all bins contributing positive length
+to the central cost lie in $[-3d,3d]$.
+
+For the Brownian range $D$ in time $T$, the maximum rise is the
+supremum of Brownian motion reflected at its running minimum, hence
+has the law of $\sup_{s\le T}|W(s)|$ by Lévy's identity. The same
+holds for the maximum fall. Reflection and a union bound give
+$P(D>x)\le8\overline\Phi(x/\sqrt T)$ and integration gives
+$E D^4\le 12T^2$. Thus
+$$
+ \left\|d^2/4+D_3^2/d^2\right\|_2
+ \le d^2/4+6\sqrt{12}/d < 12,
+ \qquad P(D_4>14)<0.0015 .
+$$
+For the last inequality use Mills' bound
+$8\sqrt{8d}\exp(-14^2/(16d))/(14\sqrt{2\pi})$.
+If $M$ were at most (B6), Cauchy–Schwarz would bound the entire
+lower sum by $b+12\sqrt{0.0015+0.0001}<0.781<r_*$.
+The decimal comparisons follow with $\pi>3.14$ and the degree 16
+lower Taylor sum for the positive exponential in the denominator.
+
+### A limitation even with exact optimisation inside each box
+
+**Proposition (Paper).** Keep the same radius, floor, price and test
+interval. For each $m$ take at most $M_m$ disjoint Cartesian boxes in
+the $12m$ independent increments. On each box, possibly restricted by
+a positive bridge tube as in the finite test, credit any constant lower
+bound valid almost surely for $Z_{6d,d}$. Credit $b=d^2/12$ elsewhere.
+If $\log M_m=o(m\log m)$ the upper limit of the resulting lower sums
+is at most $b$. This includes $M_m=C^m$ for any fixed $C$. The argument
+allows the exact essential infimum on each event. It awaits independent
+review. No human has read this.
+
+**Proof.** First, for any $\epsilon>0$ there is $\rho>0$ such that
+$Z_{6d,d}\le b+\epsilon$ whenever the noise stays within $\rho$ of
+a constant on $[-4d,4d]$. With these two endpoints the eight-bin
+equal list is the only feasible list of that count. At constant noise
+it beats all lists of at most seven bins by a positive margin by
+strict convexity of the cube. Compactness and continuity keep this
+margin positive under sufficiently small uniform perturbations.
+Its central cost is at most $b+4\rho^2/d^2$.
+
+Divide each floor in $[-4d,4d]$ into $J$ consecutive groups of mesh
+steps, with sizes differing by at most one. Fix $J$ before sending
+$m$ to infinity. Outside an event of arbitrarily small probability,
+the oscillation of the observed path on every group is below
+$\rho/4$, by choosing $J$ large enough and then taking $m\ge J$.
+This follows from uniform continuity on the whole compact interval,
+since group lengths are at most $2d/J$.
+
+In a box where the increment sum interval of every group contains
+zero, start with any such small-oscillation observation. Adjust its
+increments within their intervals to give each group sum zero.
+Within a group all changes can have the same sign, so every partial
+sum changes by at most $\rho/4$. The resulting mesh path, linearly
+interpolated, stays within $\rho/2$ of its value at $-4d$ over the
+whole inner window. Even if these increments lie on a box boundary,
+nearby interior increments and bridges sufficiently close to their
+chords have positive conditional probability in every positive-mass
+box and tube. Hence its credit cannot exceed $b+\epsilon$.
+
+If instead some group of $n$ steps has strictly positive lower sum,
+the realised increments on that group have total slack above their
+lower endpoints below $\rho/4$ on the small-oscillation event.
+The probability in this box of that event is bounded by
+$$
+ \frac{(\rho/4)^n}{n!(2\pi h)^{n/2}}
+ =\exp\{-\tfrac12 n\log m+O_J(n)\}
+$$
+using the volume of the simplex and the maximum normal density.
+A negative upper sum gives the same bound by reflection. Take boxes
+closed up to null faces. A union bound over boxes and $8J$ groups
+tends to zero since $n=m/J+O(1)$. All credits above $b$ are dominated
+by the same square-integrable range bound used in (B6).
+Cauchy–Schwarz, followed by letting the exceptional probability
+and $\epsilon$ go to zero, proves the assertion.
+
+In particular a finer grid for the **cuts** need not mean a finer
+product of increment intervals. One can keep a coarser random mesh
+and refine the cut search inside each of its cells, enclosing the
+path by the same coarse chord and bridge tube throughout. The next
+calculation implements the score comparison and also admits this
+separation.
+
+### A score test on continuous paths
+
+**Proposition (Paper).** At the same setting there is a convergent
+lower bound that uses only the mesh increments from the first cut's
+cell through the second cut's cell in each edge bound. It requires
+no enumeration of candidate partitions.
+It still needs integration over the noise. This proof awaits
+independent review. No human has read this.
+
+Use time coordinates starting at the left end of the window, so
+the test interval runs from $5d$ to $7d$. The translation adds a
+constant to the signal, harmless in score comparisons. Let $P$ be
+a piecewise linear reference path on the mesh. For an increment box
+we take the linear interpolation of the actual mesh observations.
+For cuts $x,y$ use the edge reward
+$$
+ J(x,y)=\frac{(W(y)-W(x))^2}{l}-\frac{l^3}{12}
+       +2\int_x^y P(z)\,dz-l(W(x)+W(y)),\qquad l=y-x.
+$$
+Indeed the uncentred chord score minus this reward equals
+$$
+ \int_x^y z^2\,dz+2yW(y)-2xW(x)-2\int_x^y P(z)\,dz .
+$$
+These terms cancel between paths with the same endpoints, including
+when those endpoints vary within their cells.
+
+Write $x=ih+r$, $y=jh+s$, $0\le r,s\le h$, and
+$\Delta_i=P((i+1)h)-P(ih)$, using a dummy zero increment at the
+final node. Write $v=W(x)-P(ih)$,
+$w=W(y)-P(jh)$ and $D=\sum_{q=i}^{j-1}\Delta_q$.
+The last two terms of $J$ are exactly
+$$
+ h\sum_{q=i}^{j-1}(i+j-1-2q)\Delta_q
+ +(r+s)D+(s^2\Delta_j-r^2\Delta_i)/h-l(v+w).
+$$
+This follows by integrating each linear piece. The squared increment
+in the first term is $(D+w-v)^2$. For the interpolation of
+actual observations set the offset and relative noise at a fixed
+mesh node to zero. Within a cell use
+$\min(0,\Delta_i)-\eta\le v\le\max(0,\Delta_i)+\eta$
+on the bridge tube. All terms now have interval bounds independent
+of any uncertainty strictly to the left of $i$.
+
+For an integer rate $q>0$ and cap $K$ use the following two longest
+path calculations.
+
+* For every pair of endpoint cells take a **lower** score bound on
+  the best challenger with these same endpoints. Use interior mesh
+  nodes and require gaps strictly above $d$ throughout the endpoint
+  cells. This uses index gap at least $m+2$ for the first edge
+  (including a direct edge) and $m+1$ afterwards. Maximise sums
+  of lower rewards.
+* Assign candidate cuts to their floor indices. Widths in $[d,2d]$
+  give index gaps in $[m,2m]$. Include both boundary strips, with
+  index $12m$ a singleton. For each edge bound its contribution
+  $|[x,y]\cap[5d,7d]|(c([x,y])-d^2/12)/(2d)$ from below by a
+  nonnegative number. Use the minimum overlap, the lower length
+  for the bias and the square of the least absolute increment
+  divided by the square of the upper length for the noise. Round down after multiplying by $q$.
+  For each start and each ending index keep the greatest sum of
+  **upper** rewards at each total integer cost below $K$. A cheaper
+  state with at least as much reward dominates since extensions use
+  only the last index. Independent interval choices at a shared
+  knot enlarge the candidate bounds, which is safe here.
+
+Retain a cost if the upper score can reach the challenger lower
+bound for its endpoint cells. Let $k$ be the least retained cost,
+or $K$ if none survives. Then
+$$
+ Z_{6d,d}\ \ge\ d^2/12+k/q
+$$
+on the entire box and tube. Every actual candidate of smaller cost
+would pass the score test, even under the relaxed convention.
+With $m$ steps per floor the operation count per box is
+$O(m^3(K+1))$ using prefix sums. For the two interval prefix sums
+subtract like endpoints to sum the lower and upper values on a range.
+
+For convergence at fixed radius with increment boxes, take $q,K/q\to\infty$. There
+are at most twelve bins. For a sequence of surviving paths, limit
+positions along a subsequence give feasible widths and endpoints,
+and the score bounds converge to the corresponding rewards on the
+fixed continuous path. This uses $o(1/m)$ increment box widths
+and $\eta\to0$ as in the [finite test](#a-finite-test-with-a-converse).
+Any strict improvement would be detected by the mesh challengers.
+The cost rounding loses at most $12/q$. Thus the same lower-sum
+argument applies. In particular one can start with $d^2/12$ on all
+paths and add the weighted $k/q$ on disjoint events. The calculation
+is polynomial **per box**. It gives no polynomial bound on the
+number of boxes.
+
+### Integrating over heights instead of increments
+
+**Proposition (Paper).** With $n=12m$ Brownian steps, at most $32^n$
+boxes in the **mesh heights** suffice for lower sums converging to
+$E Z_{6d,d}$. Each box weight admits a calculation with polynomially
+many rational operations in $n$ at the precision needed below. This
+avoids the [count obstruction for independent increments](#a-limitation-even-with-exact-optimisation-inside-each-box).
+The count is still exponential. This proof awaits independent review.
+No human has read this.
+
+Set the noise at the left endpoint to zero. Round the other heights
+to the nearest multiple of $\sigma=\sqrt h$, writing their indices
+as $z_i$, with $z_0=0$. To keep $\sigma$ rational it suffices to take
+$m=190t^2$ for integer $t\to\infty$. Keep only index paths with
+$\sum_i|z_i-z_{i-1}|\le3n$. Their number is at most
+$2^n\binom{4n}n\le32^n$ by counting absolute increments and signs.
+Their mass tends to one since each absolute index difference is at
+most one plus the absolute standardised increment. Use the law of
+large numbers in probability.
+
+Use the interpolated rounded heights for $P$. At a fixed observation
+the noise relative to $P$ is within $\sigma/2$. Between observations
+allow $\sigma/2+\eta$, including the bridge tube about the actual
+chord. One can subdivide each observed step into $p$ equal parts for
+the score test, using $pm$ in place of $m$ and the same linear $P$.
+In particular a fixed challenger node **between** observations still
+needs the full error $\sigma/2+\eta$. The index and length rules
+apply on the finer mesh. There are no extra random coordinates and
+no extra bridge factors. The score and cost bounds converge as above
+even with $p=1$, since the reference ordinates converge uniformly
+to the path and the reference increments are known exactly.
+Use, for example, $q=m$, $K=m^2$ and a shrinking tube with
+$n e^{-2\eta^2/h}\to0$.
+
+For the mass, write the actual mesh height as
+$\sigma(z_i+e_i)$, with $e_0=0$ and $e_i\in[-1/2,1/2]$ for $i>0$.
+The integrand with respect to $de_1\cdots de_n$ is
+$$
+ \prod_{i=1}^n\varphi(z_i-z_{i-1}+e_i-e_{i-1}).
+$$
+Replace each factor by a nonnegative polynomial lower bound of
+relative error at most $2^{-n}$ on $[-3n-1,3n+1]$. Integrate one
+coordinate at a time from the left. After each integration only a
+univariate polynomial in the next error remains, with degree at most
+that of a single factor. The total relative loss is at most $n2^{-n}$
+even before summing over all boxes.
+
+For example put $T=(3n+1)^2/2$. Use the odd Taylor sum for
+$\exp(-x)$ through degree $s-1$ at $x=y^2/2$, where $s$ is even
+and at least $8(T+n+1)$. The relative error is bounded by
+$e^T(eT/s)^s<2^{-n-1}$ by the Taylor remainder and
+$s!\ge(s/e)^s$. Multiply by a rational lower approximation of
+$\varphi(0)$ accurate to the same relative precision. One may use
+the alternating arctangent series in Machin's formula and bisection.
+This proves the operation bound. Include the common bridge factor as
+in the finite test. Weight rounding errors vanish even for the
+indicated growing cap.
+
+### Checks on paths with a central peak
+
+**Computer-assisted.** The [integer checker](../sim/homogeneous/check-local-score.js)
+gives two examples at $d=1.9$, $H=6d$, $u=d$ and zero price.
+Take nominal noise equal to a tent of height $A$ at the origin in
+the original coordinates, zero off $[-d/2,d/2]$ and linear on both
+halves. Use $\eta=0.6$ about the actual chords and $q=K=100$.
+In both cases the bounds cover all continuous paths in the event.
+No independent review has been made. No human has read this.
+
+* With $m=4$ and $A=10$, allow all 48 increments to vary by $0.1$
+  each. The checker gives $k=82$, so $Z_{6d,d}>1.12$.
+* With $m=2$ and $A=8$, allow all 24 observed heights to vary by
+  $0.1$ each, starting at zero. For $p=1,2,3,4$ subdivisions of
+  each observation step the checker gives $k=0,0,20,90$ respectively.
+  Thus $Z_{6d,d}\ge b+0.90>1.20$ on this one event. It also checks
+  that the event has probability at least $4\cdot10^{-75}$.
+
+For the second weight $h=19/20$. Write the errors as $0.1 e_i$ with
+$e_i$ uniform integration variables in $[-1,1]$ and $e_0=0$. If
+$A_i$ is a nominal increment and $v_i=e_i-e_{i-1}$, the weight apart
+from the bridges is
+$$
+ \left(\frac{0.2}{\sqrt{2\pi h}}\right)^{24}
+ e^{-1280/19}\int\prod_i
+ \exp\left(-\frac{20A_i v_i+v_i^2}{190}\right)\,d\mu ,
+$$
+where $\mu$ is product uniform probability and the two nonzero
+$A_i$ are $8,-8$. The checker integrates the degree 15 lower Taylor
+sums in the exponents by the recursion above. They are positive
+since the arguments have absolute value below two and
+$e^2 2^{16}/16!<e^{-2}$. For each bridge use the first three
+terms of the alternating two-sided crossing probability, giving
+survival at least
+$1-2e^{-72/95}+2e^{-288/95}-2e^{-648/95}>0.1569$.
+All these scalar bounds use rational Taylor estimates and
+$\pi<3.141593$.
+
+Run the checker with Node.js. It compares both recursions to
+exhaustive path enumeration at $m=2$, checks flat noise and
+repeats the second example with the score test removed. The last
+check gives zero excess. Indeed the equal list with cuts at
+half-integer multiples of $d$ has nominal noise zero at every
+knot. On the entire second event this list has central cost at
+most $b+(0.2/d)^2$.
+
+### A benchmark without the score
+
+**Proposition (Computer-assisted).** Let $G$ average over $[-d,d]$
+the cheapest density $c(I)$ among **all** bins $I$ of length in
+$[d,2d]$ containing the point, allowing a different bin at each
+point. At $d=1.9$ we have
+$$
+ 0.3049 < E G \le E Z_{6d,d},\qquad E G < 0.702 .
+$$
+This is a separate baseline for the local problem. The
+[global risk bound](bin-response.md#7-a-lag-shorter-than-every-bin)
+$R(1.9,0)>0.647$ does not give the same lower bound for the smaller
+local minimum. The upper bound here applies even if one insists on
+a single partition across the test interval but drops the score
+condition. No independent review has been made. No human has read this.
+
+**Upper bound.** Try two partitions with width $d$, one with a cut
+at the origin and one shifted by half a bin. Both fit the endpoint
+strips. Let $J_0,J_1$ denote their central noise costs multiplied by
+$d$. Each has mean one. Use two independent standard normal coordinates
+$X,Y$ of the white noise given by the step functions on the four
+consecutive half bins of $[-d,d]$ with values
+$$
+ (1,1,-1,-1)/\sqrt{2d},\qquad (-1,1,1,-1)/\sqrt{2d},
+$$
+zero elsewhere. Projecting the bin indicators gives
+$$
+ E[J_0-J_1\mid X,Y]=
+ \tfrac7{16}(X^2-1)-\tfrac5{16}(Y^2-1).
+$$
+Indeed the unshifted bins have weights $1/2,1/2$ and give quadratic
+coefficients $1/2,0$. The shifted bins have weights $1/4,1/2,1/4$
+and give $1/16,5/16$, with cross terms cancelling by reflection.
+Test the difference against the sign of $X^2-Y^2$. By symmetry and
+$E|X^2-Y^2|=4/\pi$, this gives $E|J_0-J_1|\ge3/(2\pi)$.
+Thus the mean of the cheaper cost is at most
+$d^2/12+(1-3/(4\pi))/d<0.702$.
+
+**Lower bound.** Fix a point. In units of $d$, read independent
+standard Brownian increments $B_1,B_2$ on the left and right,
+oriented so their sum is the increment across the bin divided by
+$\sqrt d$. For left and right lengths $s,t$, put $l=s+t$,
+$A=d^3/12$. The density times $d$ is
+$$
+ A l^2+(B_1(s)+B_2(t))^2/l^2 .
+$$
+Choose $c,k>0$, let $g(s)=c\min(s,1)-k(s-1)_+$ and
+$M_i=\sup_{s\ge0}(g(s)-B_i(s))$. For $1\le l\le2$,
+$g(s)+g(t)\ge c-k(l-1)$. If $M_1+M_2\le a<c$, then the
+scaled excess over $A$ for **every** bin at the point is at least
+$$
+ b(a)=\min_{1\le l\le2}
+ \left[A(l^2-1)+(c-a-k(l-1))_+^2/l^2\right].
+$$
+Use also the reflected event with $-B_i$ in place of $B_i$.
+The two events are disjoint since a bin of length one would require
+opposite strict signs.
+
+For $0\le x\le c$ the common distribution function of $M_i$ is
+$$
+ F(x)=\int_0^\infty \varphi(c-x+y)
+          (1-e^{-2xy})(1-e^{-2ky})\,dy ,
+$$
+with $\varphi$ the standard normal density. Condition on the
+clearance $y$ below $x$ at time one. The two factors are the
+bridge survival probability and the probability of never hitting
+the barrier afterwards with drift $-k$, respectively.
+
+The [rational checker](../sim/homogeneous/check-local-geometry.js)
+uses grid step $1/200$ in $x,y,a$ and truncates at $y=4$.
+Take the normal density at the right endpoint and the survival
+factors at the left. Exponentials at multiples of $1/80000$ are
+enclosed by iterating the cubic and quadratic Taylor bounds at one
+step with outward rounding to $10^{-12}$. Use
+$\varphi(0)>0.398942$ and round the resulting distribution values
+down. Taking cumulative maxima preserves the lower bounds.
+These lower distribution values on the grid specify a stochastically
+larger variable by placing leftover mass at infinity. Convolve two
+independent copies for a lower bound on $P(M_1+M_2\le a)$.
+For $b(a)$ use 2,000 equal width cells, the left endpoint for the
+bias and the right for the noise, rounding both down to millionths.
+At each excess level use the largest resulting probability bound
+over the listed parameter choices. Integrate that step function
+and use stationarity and Tonelli to obtain the claim. Run the
+checker with Node.js.
+
+**Combining the bounds.** For disjoint events $B$ with certified
+probability lower bounds $p_B$, suppose the score test gives
+$Z_{6d,d}\ge b+k_B/q$ and a trial list ignoring score has
+cost at most $U_B$ on $B$. Since $G\le Z_{6d,d}$ everywhere and
+$G\le U_B$ there,
+$$
+ E Z_{6d,d}\ge E G+\sum_B p_B(b+k_B/q-U_B)_+ .
+$$
+For the [height box](#checks-on-paths-with-a-central-peak) the
+difference in parentheses exceeds $0.88$. Thus $E Z_{6d,d}>E G$
+strictly, although this box alone contributes very little.
+Even its probability is at most $(0.2/\sqrt{2\pi h})^{24}<10^{-25}$
+by the peak transition density. Certifying the mean above $r_*$
+still requires a bound over much more of the Brownian law.
+
+### Grouping paths by height barriers
+
+**Proposition (Computer-assisted).** At $d=1.9$ and price zero put
+$Z=Z_{6d,d}$, $b=d^2/12$ and take $G$ from the
+[benchmark without the score](#a-benchmark-without-the-score). Then
+$$
+ P(Z\ge b+1/190)>0.0013,\qquad
+ P(Z\ge b+1/190,\ G=b)>10^{-8},\qquad
+ E Z>E G+5\cdot10^{-11}.
+$$
+The first probability includes the second. The gain in the mean
+uses only the second event. A common score comparison handles all
+cut positions, and reflection integrates over the paths between
+observations. An independent AI agent refereed the proof and the program,
+recomputed both probabilities and found no error. No human has read this.
+
+**One score comparison.** Measure distances in units of $d$. Write
+$B(x)=(W(dx)-W(0))/\sqrt d$, $T=d^{3/2}$ and $A=T^2/12$. The
+cumulative data in these units are $B(x)+Tx^2/2$. Write
+$B_\pm(r)=B(\pm r)$ for $r\ge0$. Impose on each side only
+$$
+ B_\pm(r)\le0.48\quad(0\le r\le1/4),\qquad
+ B_\pm(r)\ge0.65\quad(1\le r\le2).
+ \tag{V}
+$$
+These barriers make a cut at the origin profitable whenever a
+proposed fit has too little central loss.
+
+Suppose a candidate has $d(C_d-b)<0.01$. A bin of rescaled width
+$p$, noise increment $X$ and overlap $w$ with $[-1,1]$ spends
+$w[A(p^2-1)+X^2/p^2]$ out of a total budget below $0.02$.
+Take a bin $[-s,t]$ containing zero, choosing either incident bin
+at a cut. Its width $\ell=s+t$ is below $1.02$ since its overlap
+is at least one. Its neighbours exist because both outer endpoints
+are at least four units from zero. Denote their widths by $a,c$,
+and put $u=s+a$, $v=t+c$.
+
+If $s\le1/4$, the left neighbour has overlap at least $3/4$,
+so $a<1.08$ by the budget. Thus $1\le u<2$ and by (V) that
+neighbour alone spends at least
+$$
+ \tfrac34[A(a^2-1)+0.17^2/a^2]\ge \tfrac34\,0.17^2>0.02,
+$$
+using $A>0.17^2$. The same applies on the right. Hence
+$1/4<s,t<0.77$. The three overlaps are now $1-s,\ell,1-t$.
+In particular
+$$
+ (a^2-1)+(c^2-1)<0.02/(0.23A)<1.08^2-1.
+$$
+So $1<u,v<2$. Replace the three bins by $[-u,0],[0,v]$.
+Both new widths are strict. A strict improvement here would
+exclude the candidate by [restriction](#finite-windows-with-unknown-endpoints),
+even with the relaxed endpoint convention.
+
+Set $U=B_-(u)$, $V=B_+(v)$,
+$X=U-B_-(s)$, $Y=V-B_+(t)$ and $F=B_+(t)-B_-(s)$.
+Expanding the squared chords, the new score minus the old is
+$$
+ U^2/u+V^2/v+T(uU+vV)-D-Q-TJ,
+$$
+where
+$$
+ \begin{aligned}
+ D&=3A(sau+tcv-st\ell),\\
+ Q&=X^2/a+F^2/\ell+Y^2/c,\\
+ J&=(u+s)X+(t-s)F+(v+t)Y .
+ \end{aligned}
+$$
+The first three terms sum to at least $4L^2/(u+v)+TL(u+v)>5.65$
+with $L=0.65$, by (V) and monotonicity in $u+v\ge3$.
+Here are bounds for the three deductions.
+
+* Write $M=1.02$, $S=0.77$, $P=1.08$. At $a=c=1$ the expression
+  $D/(3A)$ is $\ell+\ell^2-(2+\ell)st$. Since $st\ge3/16$,
+  adding back the excess widths gives
+  $D\le3A[M+M^2-9/16+S(1+S/2)(P^2-1)]<2.88$.
+  Indeed $sa(s+a)-s(s+1)=s(a^2-1)(1+s/(a+1))$.
+* The noise budget gives $Q<0.02\max(M,P/(1-S))<0.10$.
+* By Cauchy–Schwarz with the same budget,
+  $J^2\le0.02 K$. One of $s,t$ is at most $M/2$, so we can use
+  $$
+   K=\frac{[P(2S+P)]^2}{1-S}
+     +\frac{[P(M+P)]^2}{1-M/2}
+     +[(M-1/2)M]^2<46 .
+  $$
+  Thus $T|J|<2.52$.
+
+The improvement is strict. This proves $Z\ge b+0.01/d$ throughout
+(V), independently of every path value outside $[-2,2]$.
+
+**A subset with $G=b$.** Take $h=0.48$ and require also
+$$
+ B_\pm(1+h)<B_\pm(h)<B_\mp(1-h).
+ \tag{ZC}
+$$
+The function $B(x+1)-B(x)$ has opposite signs at the ends of each
+of $[-1-h,-1]$, $[-1+h,-h]$ and $[0,h]$, by (V) and (ZC).
+Choose a zero in each interval. Unit bins starting at these zeros
+cover $[-1,1]$ since successive starts differ by at most one.
+They give the pointwise minimum $b$ everywhere. Thus on this subset
+the full $1/190$ counts towards $Z-G$.
+
+**Integrating the groups.** The [integer checker](../sim/homogeneous/check-local-groups.py)
+uses height cells of width $0.01$ with disjoint interiors. For (V)
+integrate one side over the following times and ranges, dropping
+all paths outside the ranges at the indicated times.
+
+| Time | 0.25 | 1 | 2 |
+|---|---:|---:|---:|
+| Height | $[-2,0.48]$ | $[0.65,4]$ | $[0.65,6]$ |
+
+Square this mass bound by independence. For the subset, insert
+times $h,1-h,1+h$ with ranges $[0.65,2.5]$, $[0.65,4]$,
+$[0.65,2.5]$. Let $p_{ij}$ bound from below the mass on one
+side satisfying (V) with cell $i$ at $h$, a cell below $i$ at
+$1+h$ and a cell above $j$ at $1-h$. Sum $p_{ij}p_{ji}$ over
+ordered pairs. They are disjoint by the two cells at $h$.
+The checker sums backwards from time two and uses cumulative sums
+for the two cell inequalities. No grid for the cuts is needed.
+
+For a step of duration $\tau$ use the centred normal density of
+variance $\tau$ at the largest distance between the two cells.
+On intervals with a barrier subtract the density at the smallest
+distance after reflecting the destination across the barrier.
+Take the positive part and multiply by the cell width. Reflection
+and the Markov property give a lower transition mass uniform over
+the starting cell. Use a singleton for the initial zero.
+For time $t$ and distance $k$ in hundredths the free term including
+cell width is $\exp(-k^2/(200t))/\sqrt{200\pi t}$. Bound it using
+$3.141592<\pi<3.141593$, integer square roots, and the cubic and
+quadratic Taylor bounds at $1/(200t)$ raised to the power $k^2$
+with outward rounding to $10^{-18}$. Subsequent products and sums
+are exact. Finally use $Z\ge G$ everywhere to get the mean bound.
+
+### Resuming the radius-six calculation
+
+At $d=1.9$ and price zero the open target is
+$E Z_{6d,d}>3/(2\sqrt[3]{6})$. Start with
+[the endpoint strips and strict challenger test](#finite-windows-with-unknown-endpoints).
+The central average is over $[-d,d]$. The outer cuts may vary on each
+path. By (W) this would imply $R(1.9,0)>r_*$. The
+[comparison over all pairs](homogeneous-gap.md) would still be open.
+
+From the repository root run the three checks with Node.js and
+Python 3, without extra packages or saved simulation output.
+
+```sh
+node oracle/sim/homogeneous/check-local-score.js
+node oracle/sim/homogeneous/check-local-geometry.js
+python3 oracle/sim/homogeneous/check-local-groups.py
+```
+
+Read the [peak example](#checks-on-paths-with-a-central-peak) for
+the score units and the [geometry bound](#a-benchmark-without-the-score)
+for the weighted sum. The [lattice results](#how-large-a-window-at-zero-price)
+are simulation evidence only.
+
+**More groups of this kind will not reach the target.** The mean must rise
+by $r_*-b\approx0.525$ above the trivial bound $b$. The barriers (V) prove
+at most $0.0014/190$ of it. Their probability is only about $0.0016$
+(**Simulation**). On some such paths $d(C_d-b)$ goes down to $0.034$ in a
+[grid search](../sim/homogeneous/group-search.c) (**Simulation**), so the uniform bound $0.01$ cannot improve much. The proof also needs all central
+widths to be near $d$. At the size of gain required they can be as large as
+$2d$, and the comparison of three bins with two gives nothing.
+
+**Next step.** Find a lower bound on $C_d$ that grows with the path, or use
+several kinds of replacement for wider bins. The mean itself looks
+large enough. The [lattice table](#how-large-a-window-at-zero-price) has
+0.94 to 0.99 at radius $6d$, against $r_*\approx0.8255$ (**Simulation**).
+
 ## Risk from the width and price derivatives
 
 **Theorem (Paper).** In the unit-slope Brownian experiment put
@@ -793,6 +1715,163 @@ drops by at least one. Taking expected counts per length and
 passing to the limit gives the stated lower bound. Monotonicity
 then extends strict decrease to comparisons starting at zero.
 
+### Curvature along rays of prices
+
+**Theorem (Paper).** Fix $s\ge0$. Put $t=d^{3/2}$ and follow the
+price $\lambda=st$ as $d$ varies. Write $R_s(d)=R(d,st)$ and
+$n_s(d),v_s(d)$ for the corresponding noise and bias per length.
+For $0<d<D$,
+$$
+ \frac{R_s(d)}{d^2}>
+ \frac{R_s(D)}{D^2}+3\int_d^D\frac{n_s(x)}{x^3}\,dx. \tag{C}
+$$
+One may take $D=\infty$, replacing the first term on the right by
+$1/12$. At zero price
+$$
+ d R'_0(d)<2v_0(d)-n_0(d)=3v_0(d)-R_0(d).
+$$
+Every local minimum
+along a ray, hence also every global minimum over all parameters,
+satisfies $n<2v$, or equivalently $v>R/3$. An independent AI
+agent refereed this proof. No human has read this.
+
+The ratio $\min_{\lambda\ge0} R(d,\lambda)/d^2$ is also strictly
+decreasing. Take an attaining price at $d$ by (H), follow its ray
+to $D$, and minimise there. At zero price
+[free splitting](noise-response.md#which-bins-can-attain-the-floor)
+gives $v_0(d)\le d^2/3$. Thus the risk decreases strictly wherever
+$R_0(d)\ge d^2$.
+
+**The second difference.** Set $A_s(t)=dP(d,st)$. Then (D) gives
+$dR_s(d)=A_s(t)-tA'_s(t)$. In floor-one units the finite maximum
+has centred scores $N-t^2 B-2tX-stm$. Keep the winner at slope $t$
+as a trial at each of $t\pm h$ on the same Brownian path and
+change the price to $s(t\pm h)$ too. Call the sum of its two deficits
+$D_h$. The second difference of its own score is exactly $-2h^2B$.
+Thus on horizons $L$ in floor units,
+$$
+ \lim_{L\to\infty} ED_h/L
+ = A_s(t+h)+A_s(t-h)-2A_s(t)+2h^2 v_s(d)/d^2.
+$$
+Here $d^2$ converts unit-floor bias per length to the original units.
+We prove below that on compact intervals in $t>0$ the left side is
+at least $c h^2$ for some $c>0$ and all sufficiently small $h>0$.
+This is a strict lower bound on the gain from adapting the cuts.
+
+Consequently $A_s''+2v_s/d^2\ge c$ in the distributional sense.
+Indeed integrate the inequality divided by $h^2$ against a smooth
+nonnegative test function supported in the interval's interior and
+move the second difference onto that function. Since $A_s$ is $C^1$,
+differentiating $dR_s=A_s-tA_s'$ in distributions gives
+$$
+ (dR_s(d))'\le 3v_s(d)-3c d^2/2 .
+$$
+Equivalently one can first smooth $A_s$ in $t$ by a nonnegative
+mollifier and pass to the limit locally using continuity of $v_s$.
+At $s=0$ this holds pointwise by smoothness. In general it means
+$R_s'(d)\le (2v_s-n_s)/d-3cd/2$ in distributions. Thus $R_s$
+strictly decreases near any point with $2v_s\le n_s$, by continuity
+of the right side and of $R_s$. Dividing by $d^2$ and accounting
+for its derivative gives (C) by integration. Use $R_s(D)\ge D^2/12$
+for the infinite endpoint, keeping strictness on a finite initial
+interval.
+
+**A block with two competing cuts.** In disjoint blocks of length 60
+subtract the starting ordinate and the deterministic tangent there.
+The block data have the law of Brownian motion plus $tq$,
+where $q(x)=x^2/2$ in block coordinates. In energy differences for
+partitions with the same endpoints, adding an affine function to
+the cumulative data has no effect. In particular the slope changes
+above amount to adding $\pm hq$ on a block.
+
+Under Wiener law take the two end peak events in the
+[strict response proof](#strict-response-to-the-floor-and-the-price),
+at floor one. Choose $M$ so large that the same two peak times are
+forced global cuts also for $y+u q$, $|u|\le2$, at every price up
+to a fixed bound $K$ on $st$ in the compact interval. Indeed the
+additional normalised error is at most $3600/M$ on each end interval
+after subtracting its starting value. The cone slope is still at
+least $1/2-120/M$. Require $1/2-120/M\ge1/3$ and
+$112(\eta+3600/M)+6K/M^2<1/64$ as in the pinning tests.
+Only the two cuts for the baseline fit need to be forced. Trials
+at the changed prices can simply retain those cuts.
+
+On $[12,48]$ require $y-y(12)$ to be within $\epsilon=1/100$
+in supremum norm of two triangular pulses of heights $J,-J$
+centred at $30,30.5$ respectively, each vanishing at distance
+$1/10$ and beyond. Denote the joint event by $E$. It has positive
+Wiener probability by full support and independent increments for
+each finite $J$. For $y\in E$ keep the two peak times fixed.
+Let $V(u)$ be the optimal **uncentred** chord score between them
+for $y+u q$, keeping price $st$ fixed for the moment. This is
+convex in $u$. For sufficiently large $J$ uniformly on $E$,
+$V$ has a derivative jump at least $J$ somewhere on $(-1,1)$.
+
+Indeed at most one cut can lie in the pulse supports. At all
+$|u|\le1$ cutting at either pulse centre and one unit to either
+side, filling the two outer gaps by one bin each, gives score
+$2J^2+O_{M,K}(J)$ by the two unit edges. All ordinates outside
+the supports are $O_M(1)$ relative to $y(12)$. Hence every optimum
+must use a pulse at an ordinate of absolute value at least $J/2$
+relative to $y(12)$, and both adjacent bins must have length below
+two. Otherwise even the two incident edges contribute at most
+$3(J+O_M(1))^2/2$ and the others $O_M(1)$ in total.
+
+For any such optimum its score polynomial in $u$ has derivative
+$2\sum_I \mathrm{mid}_I\Delta_I(y+u q)$. The exceptional ordinate
+enters with coefficient minus the sum of the two adjacent lengths,
+so the derivative has the opposite sign from the pulse and magnitude
+at least $J-O_M(1)$ throughout $[-1,1]$. At zero the same partition
+has score at most $2(J+2\epsilon)^2+O_M(1)$ since the neighbours
+are in the middle interval. At $u=\pm1$ the optimum must choose
+the pulse of height $-uJ$. Indeed the wrong sign gives at most
+$2(J+2\epsilon)^2-J+O_M(1)$ by the derivative bound. The trial at
+the correct centre gives at least
+$2J^2+(2-8\epsilon)J-O_{M,K}(1)$ since the right increment of $q$
+exceeds the left by one. Compactness at finitely many counts makes
+each set of $u$ admitting an optimum using a given closed pulse
+support closed. They cover $[-1,1]$ and must intersect in its
+interior. The two derivatives there differ by at least $J$,
+proving the jump.
+
+**Integrate the gain.** For block data $w$ test that on the two end
+intervals the increment paths divided by $M$ are within
+$\eta+3600/M$ of the tents and have peaks in the pinning windows
+of radius $1/32$ with cone slope at least $1/3$. These tests are
+measurable by compactness, and the peaks there are unique.
+If successful let $V_w(b)$ denote the optimal chord score on the
+segment between those peaks for data $w+bq$ at price $st$,
+and set $C=\int_0^{60}x^2\,dx$. Define
+$$
+ G_h(w)=\big[V_w(h)+V_w(-h)-2V_w(0)-2Ch^2-120s h\big]_+ ,
+$$
+using zero on failure. These maxima are measurable by compact
+optimisation at each feasible count. The actual $D_h$ dominates
+the sum of $G_h$ over complete blocks. Indeed within each certified
+pair we may reoptimise independently. The old partition has local
+second difference of uncentred energy at most $2Ch^2$ by
+Cauchy–Schwarz on the increments of $q$. Changing price by $\pm sh$
+costs at most $60sh$ each time, since counts are bounded by 60.
+The two local gains are nonnegative, giving the positive part bound.
+
+For $w=y+u q$ with $y\in E$, $|u|\le2$, both tests pass and
+$V_w(b)=V(u+b)$. The second difference of a convex function at
+distance at most $h/2$ from a derivative jump of size $J$ is at
+least $hJ/2$, by subtracting a hinge of slope $J$ at that jump.
+Choose $J$ also so large that $J/2-120s>2$. For all sufficiently
+small $h$, the interval of length $h$ around the jump lies in
+$[-2,2]$ and $G_h\ge h$ on it. Therefore
+$$
+ \int_{-2}^2 G_h(y+u q)\,du\ge h^2 .
+$$
+Integrate over $E$ under Wiener law and translate by $u q$.
+All translated paths lie in a fixed bounded set in supremum norm.
+On it the translated Wiener densities are uniformly bounded above,
+and the density for $tq$ is bounded below by a positive constant
+on the parameter interval, as in the strict response proof.
+Consequently the expected block gain is at least a positive
+constant times $h^2$, proving the required bound.
+
 ### A test at a possible minimiser
 
 **Corollary (Paper).** Let $(d,\lambda)$ attain the
@@ -803,7 +1882,7 @@ $$
 $$
 The second inequality is strict if $\lambda>0$. Consequently to
 prove $K_*>r_*$ it suffices to prove $P-2dP_d+3\lambda\mu>3r_*$
-on the pairs satisfying these conditions and $P+3\lambda\mu<3r_*$.
+on the pairs satisfying these conditions, $n<2v$ and $P+3\lambda\mu<3r_*$.
 An independent AI agent checked the argument. No human has read this.
 
 Differentiate (D) in the floor at the minimum for the first equality.

@@ -124,12 +124,16 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 | Question | Entry | State | Suggestion |
 |---|---|---|---|
 | An example of `Model` in Lean with several slopes or a flat piece | `width-and-price` | One slope is done ([`price_jump`](oracle/lean/Penalised/FastExample.lean)) | Leave |
-| Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the constant for a straight line above $3/(2\sqrt[3]6)\approx0.8255$? | `width-and-price` | [At least 0.83 with 99 percent confidence](oracle/notes/global-risk.md), by a statistical test. The reduction to finitely many expectations is on paper | Finish: certified bounds for the expectations |
+| Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the constant for a straight line above $3/(2\sqrt[3]6)\approx0.8255$? | `width-and-price` | [At least 0.83 with 99 percent confidence](oracle/notes/global-risk.md), by a statistical test. The finite reduction is on paper. [One score comparison covers many height boxes](oracle/notes/knot-noise.md#grouping-paths-by-height-barriers) at radius six (**Computer-assisted**) | Certify the remaining expectations |
 | Does CART with cuts in the middle half lose to equal bins from one long interval? | `fitted-trees` | One split per block is in Lean, any depth per block is computer-assisted | Finish |
 | Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
+| Sharp price for positive polynomial densities with stationary points | `width-and-price` | [Stationary loss and growing-bin scan bounds](oracle/notes/critical-optimum.md#positive-stationary-points) are in **Lean** | [Pass from scans to selected cuts](oracle/notes/critical-optimum.md#from-scans-to-selected-cuts) |
 | Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |
-| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | Simulation only | Hard and appealing |
+| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). Refereed by AI agents. Short intervals still rely on simulation | Tighten the lower bound $C>0.125781$ |
+| Can tied cuts have different rates even for an increasing polynomial density? | `width-and-price` | [A degree-six density gives equal chances of exponents $1/3$ and $1/7$](oracle/note/fixed-bin/README.md#an-explicit-degree-six-density) (**Paper**, refereed by an AI agent) | Literature check |
 | Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
+
+In the [paired CART calculation](oracle/notes/cart-propagation.md#9-two-lines-in-the-82-range-calculation), the endpoint slopes move in opposite directions with the winning noise, so the floor checks every nonpositive range.
 
 ## Decisions
 

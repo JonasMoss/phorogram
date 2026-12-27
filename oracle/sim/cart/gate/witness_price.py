@@ -1,0 +1,187 @@
+"""Rational bounds for the two terms of (1) in notes/cart-witness.md.
+
+Price the local payment only, without tips or descendants. The positive
+floor assumes ties between opposite peaks have zero mass. The input
+witness event must imply v > max(m,tau) throughout the specified band.
+"""
+from dataclasses import dataclass
+from fractions import Fraction as F
+from math import isqrt
+
+
+@dataclass(frozen=True)
+class Price:
+    floor: F                 # lower bound with no witness
+    winner: F                # signed contribution at the chosen price
+    bonus: F                 # witness credit
+    total: F                 # lower bound on the sum
+    upper: F                 # upper bound on the same priced expression
+    floor_upper: F
+    winner_upper: F
+    lam: F | None            # None after summing different bands
+
+
+def sqrt_bounds(x):
+    scale = 1 << 80
+    lo = F(isqrt((x*scale**2)//1), scale)
+    return lo, lo if lo*lo == x else lo+F(1,scale)
+
+
+def endpoints(b, a, c, left, right):
+    """Enclose (floor, ideal) for a<m<=c and shorter fraction in [left,right]."""
+    if c is not None and c <= 0:
+        return (9*b/16, b), (9*b/16, b)
+    assert a is not None and a >= 0
+    low, high = (3*b*s*(1-s) for s in (left,right))
+    if c is not None and c*c <= b/16:
+        return (F(0), low), (F(0), high)
+    u, v = sqrt_bounds(low)[0], sqrt_bounds(high)[1]
+    # Below tau the positive floor vanishes. Above tau, use distances
+    # between the two intervals for m and sqrt(G).
+    gap = max(F(0), a-v, u-c if c is not None else F(0))
+    lower = min(low,gap**2) if a*a >= b/16 else F(0)
+    start = max(a, sqrt_bounds(b/16)[0])
+    upper = high if c is None else min(high,max(v-start,c-u)**2)
+    return (lower,low), (upper,high)
+
+
+def ranks(mass, witness, centers=()):
+    """Sort band mass by decreasing shorter fraction, splitting atoms if needed."""
+    lo, hi = map(F,mass)
+    wl, wh = map(F,witness)
+    assert 0 <= lo <= hi and 0 <= wl <= wh
+    lo, wh = max(lo,wl), min(hi,wh)
+    # A certified central mass p puts ranks below p inside the central
+    # interval, ranks above p outside. Ignore null rank endpoints.
+    cuts = {F(0),hi}
+    centers = [tuple(map(F,center)) for center in centers]
+    for s,l,h in centers:
+        assert F(1,4) < s < F(1,2) and 0 <= l <= h
+        lo = max(lo,l)
+        cuts.update((l,min(hi,h)))
+    assert lo <= hi
+    cuts = sorted(cuts | {lo})
+    rows = []
+    for x,y in zip(cuts,cuts[1:]):
+        left = max([F(1,4)] + [s for s,l,h in centers if y <= l])
+        right = min([F(1,2)] + [s for s,l,h in centers if h <= x])
+        assert left <= right
+        rows.append((y-x,y <= lo,left,right))
+    return rows,wl,wh
+
+
+def layers(length, a, c, mass, witness, centers=()):
+    """Price intervals for the ordered ranks in a height band."""
+    b = F(length)**3/12
+    a = None if a is None else F(a)
+    c = None if c is None else F(c)
+    assert b > 0 and (a is None or c is None or a < c)
+    assert (c is not None and c <= 0) or (a is not None and a >= 0)
+    rows,wl,wh = ranks(mass,witness,centers)
+    return [(w,known,*endpoints(b,a,c,l,r)) for w,known,l,r in rows],wl,wh
+
+
+def choose(rows, wl):
+    """Maximize the band lower bound over all nonnegative constant prices."""
+    # Each layer of weight w contributes w min(f,g-lam). On an optional
+    # layer include the absent case by replacing the lower floor with 0.
+    # Starting at wl, the slope drops by w at g-f.
+    breaks = sorted((g-(f if present else 0),w)
+                    for w,present,(f,g),_ in rows)
+    lam = F(0)
+    for d,w in breaks:
+        if wl <= 0:
+            break
+        lam = d
+        wl -= w
+    assert wl <= 0
+    return lam
+
+
+def priced(rows, lam):
+    for w,present,(f,g),(u,v) in rows:
+        yield w,present,(f,min(f,g-lam)),(u,min(u,v-lam))
+
+
+def price(length, a, c, mass, witness, centers=(), *, lam=None):
+    """Raw costs times band mass. Use None for infinite endpoints, split at 0.
+
+    mass and witness are (low,high) bounds in the same units. Optional
+    (s,low,high) triples enclose mass in this band with shorter fraction
+    >= s. Supply exact fractions or integers. Default to the best price
+    for this lower estimate. In particular zero is always a candidate.
+    """
+    rows,wl,wh = layers(length,a,c,mass,witness,centers)
+    lam = choose(rows,wl) if lam is None else F(lam)
+    assert lam >= 0
+    floor = winner = top = upper = F(0)
+    for w,present,(f,t),(u,v) in priced(rows,lam):
+        floor += w*f*present
+        winner += w*(t if present else min(0,t))
+        top += w*u
+        upper += w*(v if present else max(0,v))
+    return Price(floor,winner,lam*wl,winner+lam*wl,upper+lam*wh,top,upper,lam)
+
+
+def ratio(rows, denominator, *, floor=False, upper=False, credit=F(0)):
+    """Fill optional mass in increasing (or decreasing) payment order.
+
+    For fixed total mass D this minimizes (or maximizes) the numerator
+    after relaxing the order of optional ranks. On each linear piece the
+    ratio is monotone or constant, so only endpoints need checking.
+    """
+    lo,hi = denominator
+    mass = F(0)
+    value = credit
+    extra = []
+    for w,present,low,high in rows:
+        f,t = high if upper else low
+        cost = f if floor else t
+        if present:
+            mass += w
+            value += w*cost
+        else:
+            extra.append((cost,w))
+    assert 0 < lo <= hi and mass <= hi
+    candidates = []
+    if lo <= mass:
+        candidates.append(value/mass)
+    for cost,w in sorted(extra,reverse=upper):
+        if mass >= hi:
+            break
+        stop = min(mass+w,hi)
+        if mass < lo <= stop:
+            candidates.append((value+(lo-mass)*cost)/lo)
+        value += (stop-mass)*cost
+        mass = stop
+        if mass >= lo:
+            candidates.append(value/mass)
+    assert candidates
+    return (max if upper else min)(candidates)
+
+
+def aggregate(length, bands, denominator=(1,1)):
+    """Conditional raw costs for a full height partition in increasing order.
+
+    Each row is (a,c,mass,witness[,centers]) as for price. The denominator
+    encloses the sum of the actual band masses. The winner, floor and sum
+    bounds are optimized separately over allowed total masses.
+    """
+    d = tuple(map(F,denominator))
+    lo,hi = d
+    assert 0 < lo <= hi
+    rows = []
+    low = high = F(0)
+    end = None
+    for i,band in enumerate(bands):
+        assert band[0] == end and (i == 0 or end is not None)
+        end = band[1]
+        parts,wl,wh = layers(length,*band)
+        lam = choose(parts,wl)
+        low += lam*wl
+        high += lam*wh
+        rows.extend(priced(parts,lam))
+    assert end is None
+    return Price(ratio(rows,d,floor=True), ratio(rows,d), low/hi,
+                 ratio(rows,d,credit=low), ratio(rows,d,credit=high,upper=True),
+                 ratio(rows,d,floor=True,upper=True), ratio(rows,d,upper=True), None)

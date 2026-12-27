@@ -60,8 +60,12 @@ the literature check for its entry is done.
 ## Committing and pushing
 
 Notes have been lost, or found days later, because an agent pushed its Lean files
-and left its notes and simulations uncommitted in its own workspace.
+and left its notes and simulations uncommitted in its own workspace. Another agent lost 69
+commits when its machine failed, because it had never pushed them.
 
+* **Push your own branch after every commit.** Create and push the branch before you start
+  working. A commit that is only on your machine counts as lost. This needs no permission.
+  Pushing to `main` does.
 * Commit everything you make: notes, code, data and proofs. Work that exists only in
   your workspace counts as lost.
 * "Push" means all of it. When asked to push to `main`, push every commit and every new file,
@@ -72,8 +76,10 @@ and left its notes and simulations uncommitted in its own workspace.
       git status --short                      # must be empty
       git log --oneline origin/main..HEAD     # must be empty after a push to main
 
-* Do not end a session with unpushed work. If you have not been asked to push to
-  `main`, push a branch of your own and name it, or say plainly that the work is only local.
+* If you stop halfway, write how to go on in the topic's own note, and add one row to
+  [HANDOFFS.md](HANDOFFS.md). Do not add a separate handoff file.
+* If a push fails, say so at once and try again before you go on. Name your branch in
+  your answer.
 * `git status` hides ignored files. If a file you want to keep is ignored, say so.
 
 ## Files

@@ -89,21 +89,26 @@ Brownian motion with slope 1.
   The [derivative of the limiting fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
   in the width is strictly negative. Its size enters the risk exactly
   and gives [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
+  The [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices)
+  forces bias to exceed one third of risk at a minimum.
   An independent AI agent checked these proofs.
 * **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
   gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
   at every width for $\lambda\ge1.58$, and in parts of the interior.
   At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
-  gives $K_*>0.551$, over $1.28$ times the constant for an oracle that
+  gives $K_*>0.581$, over $1.352$ times the constant for an oracle that
   places cuts by true loss. At price two the risk exceeds $0.87$.
   This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
   for $I/J^{1/3}\ge0.95$ when the price is at least two, including
   the example $f(x)=1/2+x$.
   At zero price the strict comparison with $r_*$ remains open for
-  $1.09<\delta<2.546$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
-  gives $0.8257>r_*$ through $1.09$ at zero price, and the
-  [wide-bin proof](../notes/bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
-  gives $0.8256>r_*$ from $2.546$ at every price.
+  $1.17<\delta<2.539$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
+  gives risk above $0.828$ through $1.17$ at zero price and excludes
+  floors through $1.16$ at prices up to $0.016$. At every price
+  the [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin)
+  gives risk above $0.647$ from $1.9$ and the
+  [wide-bin proof](../notes/bin-response.md#8-averaging-on-the-jump-plateaux)
+  gives $R>0.8256>r_*$ from $2.539$.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   shows where choosing the bins by their fit increases the expected noise.
 * **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
@@ -207,6 +212,14 @@ near-maximisers. Put $B=L+\frac53\log L$.
   [the example with $f(x)=1/2+x$ and $w=n^{-1/2}$](../lean/Penalised/FastSlopeSumPriceExample.lean).
   [SlopeSumPriceProfile.fixed_gap](../lean/Penalised/FastSlopeSumPriceProfile.lean)
   also gives the [limiting cost of any fixed offset](../notes/critical-optimum.md#risk-differences-and-the-argmin).
+* **Stationary points** (Lean). For strictly positive polynomial densities,
+  [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
+  controls the entire loss of bins meeting [shrinking neighbourhoods of all stationary points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once).
+  The sharp price for this larger class remains open.
+* **Why the positive floor matters** (Paper, no independent AI review).
+  For $f(x)=2x$ and $w=1/\lceil\sqrt n\rceil$, least-squares fitting with the
+  prescribed mixed KL loss admits one-unit fits for which the stated price
+  fails. See the [counterexample for polynomial densities](../notes/critical-optimum.md#counterexample-for-polynomial-densities).
 * **Short-bin loss** (Lean). If $\lambda/L\to1$, the centered price
   $\lambda-L-\frac{11}3\log L$ converges to a fixed $s$ exactly when $L$ times the
   contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to
@@ -359,6 +372,7 @@ Crude interval bounds handle the edges and zeros of $f$.
 
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
   on every density where $f'^2/f$ is nearly constant.
+* [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
 * The total loss for $q>1$ in the sample model.
 * An oracle for the number of bins, for samples instead of the local model.
 * Least width $1/n$. The counts are then not close to normal.

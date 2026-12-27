@@ -19,11 +19,11 @@ theorem forces_of_located {θ p : ℝ} {E : Set Block}
     Forces θ p E :=
   fun n i hn W hw => (h n i hn W hw).good
 
-theorem deriv_of_block (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (ha : Agreement θ p)
+theorem deriv_of_block (θ : ℝ) (p : ℝ) (ha : Agreement θ p)
     {E : Set Block} (hE : MeasurableSet E) (hpos : 0 < wiener.real (block 0 ⁻¹' E))
     (hg : Forces θ p E) :
     ∃ c, HasDerivAt (J θ p) c 0 ∧ HasDerivAt (H θ p) c 0 :=
-  deriv_of_marks θ hp ha _ (fun i => (block_measurable i) hE) (block_independent hE)
+  deriv_of_marks θ p ha _ (fun i => (block_measurable i) hE) (block_independent hE)
     hpos (fun i => (block_mass i hE).ge) hg
 
 end OracleCount.Penalised.Local
