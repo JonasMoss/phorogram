@@ -83,9 +83,10 @@ def place (b : ℕ) (Y : Fin n → ℚ) (key : Key) (left : Option ℚ)
   let widths := List.ofFn w
   let cut := fun i k => project Y D a z k (z.1 - (widths.drop i).sum)
   let mid := key.2.2.mapIdx (fun i k => (cut (i+1) k,k))
+  -- Keep a positive free start distinct from the anchored proposal at zero.
   let u := match left with
     | some x => tick D x
-    | none => cut 0 0
+    | none => max 1 (cut 0 0)
   let extra := if a.2 = 0 ∧ 0 < u then [(u,0)] else []
   ⟨(tick D a.1,a.2),extra ++ mid,(tick D z.1,z.2)⟩
 
