@@ -7,7 +7,8 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshPlan
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound RefreshBatch PressureGaussian RefreshFrame RefreshPilot RefreshSum
+open Real MeasureTheory Set Filter Topology RefreshNormal RefreshBlind RefreshMask RefreshSwap
+open RefreshBatch RefreshFrame RefreshPilot
 open scoped Classical
 
 variable {m : ℕ} {κ : Type}
@@ -85,7 +86,6 @@ theorem split [Fintype κ] (R : Rotation m) :
   by_cases ha : a = 0
   · simp [batch,mask,event,Set.indicator,ha]
   simp [batch,mask,event,Set.indicator,ha]
-
 
 def assigned (k : κ) (x : Draw m) := Finset.univ.filter (fun i => P.tag x i = k)
 

@@ -6,7 +6,7 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshBlind
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal
+open Real MeasureTheory Set Filter Topology ProbabilityTheory RefreshNormal
 open scoped Classical
 
 variable {ι : Type} {i j : ι} {F G : (ι → ℝ) → ℝ} {U : Set (ι → ℝ)}

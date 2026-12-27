@@ -6,7 +6,7 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshSum
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound RefreshBatch PressureGaussian
+open Real MeasureTheory Set Filter Topology RefreshNormal RefreshBatch
 open scoped Classical
 
 variable {ι κ : Type} [Fintype ι] [Fintype κ] {G : κ → RefreshBatch.Batch ι} {live : Finset ι}
@@ -77,8 +77,7 @@ theorem sum_cost (hs : Splits G live) (B : ℝ) :
   linarith only [h₁,h₂,pow_le_pow_left₀ hn h 2,
     sq_nonneg ((∑ j, u j * v j) - ∑ j, |(G j).cap| * w j)]
 
-
-open PressureScore
+open PressureScore PressureGaussian
 
 theorem square_bound {m : ℕ} {g : Vec m → ℝ} {t B : ℝ} (A : RefreshBatch.Frame ι m)
     (hg : Statistic g) (hb : ∀ z, |g z| ≤ B) (hs : Splits G A.live)

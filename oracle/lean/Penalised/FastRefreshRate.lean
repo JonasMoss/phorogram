@@ -7,7 +7,9 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshRate
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound RefreshBatch PressureGaussian RefreshFrame RefreshPilot RefreshSum RefreshPlan RefreshTies PressureGrid RefreshGrid RefreshSupport RefreshRetention
+open Real MeasureTheory Set Filter Topology RefreshNormal RefreshPlan RefreshPilot PressureGrid
+open RefreshGrid RefreshRetention RefreshSupport
+open RefreshFrame
 open scoped Classical
 
 variable {m : ℕ} {κ : Type} [Fintype κ] {P : Plan m κ} {L : κ → Limits m}

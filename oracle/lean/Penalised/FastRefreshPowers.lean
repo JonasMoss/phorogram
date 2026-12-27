@@ -6,7 +6,8 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshPowers
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound RefreshBatch PressureGaussian RefreshFrame RefreshPilot RefreshSum RefreshPlan RefreshTies PressureGrid RefreshGrid RefreshSupport RefreshRetention RefreshRate
+open Real MeasureTheory Set Filter Topology RefreshNormal RefreshPlan RefreshPilot PressureGrid
+open RefreshGrid RefreshRetention RefreshSupport RefreshFrame RefreshRate
 open scoped Classical
 
 variable {m : ℕ} {κ : Type} [Fintype κ] {P : Plan m κ} {L : κ → Limits m}
@@ -62,7 +63,6 @@ theorem logs (K d : ℝ) (ha : 0 < a) :
     with p hi hp
   rw [← mul_div_assoc,div_lt_iff₀ (by positivity : 0 < p^(a/5)),one_mul] at hi
   exact hi.le
-
 
 /-- The redraw plan may depend on the amplitude. The menu and statistic
 are held fixed while computing the derivative. -/

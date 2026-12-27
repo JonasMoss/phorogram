@@ -6,7 +6,8 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshBatch
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound
+open Real MeasureTheory Set Filter Topology ProbabilityTheory RefreshNormal RefreshMask RefreshSwap
+open RefreshBound PressureGaussian
 open scoped Classical
 
 structure Batch (ι : Type) where

@@ -6,7 +6,7 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshNormal
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory
+open Real MeasureTheory Set Filter Topology ProbabilityTheory
 open scoped Classical
 
 abbrev normal := gaussianReal 0 1

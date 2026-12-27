@@ -6,7 +6,8 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshSupport
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound RefreshBatch PressureGaussian RefreshFrame RefreshPilot RefreshSum RefreshPlan RefreshTies PressureGrid RefreshGrid
+open Real MeasureTheory Set Filter Topology RefreshBound RefreshSwap RefreshFrame RefreshPilot
+open RefreshPlan RefreshTies PressureGrid RefreshGrid
 open scoped Classical
 
 variable {m : ℕ} {κ : Type} (A : Grid m) (R : Rotation m) (P : Pilot m)
@@ -64,7 +65,6 @@ theorem miss_meas (t : ℝ) :
   rw [he]
   exact MeasurableSet.iUnion fun U => (RefreshPilot.fibre P U).inter
     (hm (measurable_avoid A _).compl)
-
 
 variable (Q : Plan m κ) (L : κ → Limits m) (t : ℝ)
 

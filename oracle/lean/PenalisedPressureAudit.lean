@@ -38,8 +38,10 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureGaussian.change_var
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureGaussian.integrable_pdf
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureGrid.finite_max
+#print axioms OracleCount.Penalised.Extreme.Fast.PressureGrid.finite_least
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureGrid.measurable_gain
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureGrid.winner
+#print axioms OracleCount.Penalised.Extreme.Fast.PressureGrid.least
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureGrid.statistic
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureGrid.of_grid
 #print axioms OracleCount.Penalised.Extreme.Fast.PressureIntegral.ratio_bound

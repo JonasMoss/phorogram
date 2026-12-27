@@ -7,7 +7,7 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshFrame
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound RefreshBatch PressureGaussian
+open Real MeasureTheory Set Filter Topology ProbabilityTheory RefreshNormal PressureGaussian
 open scoped Classical
 
 abbrev Space (m : ℕ) := EuclideanSpace ℝ (Fin m)

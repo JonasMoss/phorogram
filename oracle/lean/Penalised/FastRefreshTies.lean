@@ -6,7 +6,7 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshTies
-open Real MeasureTheory Set Filter Topology MarkedBase PressureGrid PressureGaussian
+open Real MeasureTheory Set Filter Topology PressureGrid PressureGaussian
 open scoped Classical
 
 variable {m : ℕ} (A : Grid m)

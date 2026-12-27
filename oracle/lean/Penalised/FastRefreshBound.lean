@@ -6,7 +6,7 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshBound
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse
+open Real MeasureTheory Set Filter Topology RefreshNormal RefreshMask RefreshSwap LongResponse
 open scoped Classical
 
 variable {ι : Type} [Fintype ι] {C : (ι → ℝ) → ℝ} {B : ℝ} {live : Finset ι}
@@ -95,7 +95,6 @@ theorem Control.point (h : Control M S C D bad miss) (hc : Readout C live B) (x 
     rw [h.same x ha h₁ h₂ h₃ h₄,sub_self,zero_pow (by decide : 2 ≠ 0)]
     exact hn ..
   simpa using hn (either S miss) D
-
 
 theorem Control.moment (h : Control M S C D bad miss) (hc : Readout C live B) :
     (∫ x, (C x - proxy M S C x)^2 ∂joint ι) ≤

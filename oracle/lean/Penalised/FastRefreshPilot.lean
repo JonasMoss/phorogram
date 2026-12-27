@@ -6,7 +6,7 @@ import Mathlib.Tactic
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.RefreshPilot
-open Real MeasureTheory Set Filter Topology MarkedBase ProbabilityTheory RefreshNormal RefreshBlind RefreshMask RefreshSwap LongResponse RefreshBound RefreshBatch PressureGaussian RefreshFrame
+open Real MeasureTheory Set Filter Topology RefreshMask RefreshSwap
 open scoped Classical
 
 abbrev Axis (m : ℕ) := Fin m × Fin 3
