@@ -22,6 +22,11 @@ or to infinity. It uses exact expected optimism at each count. The
 proof includes a limit formula at the maximum count. The Brownian
 derivative at signed prices and the final selection bound are in Lean.
 
+[Section 7](#7-perfect-cic-below-the-cube-root-width) extends the risk
+comparison to much smaller widths, including $w=1/n$. The common
+risk then pays for extreme counts. At $w=1/(100n^2)$ perfect CIC
+can fail even for the linear density. Both results are paper proofs.
+
 *No human has read this version. All **Paper** arguments below are drafts
 without an AI referee. The literature check is incomplete. Build the Lean
 results with* `lake build HistogramAIC` *from the repository root.*
@@ -1108,14 +1113,6 @@ and `/tmp/full-cic`.
   as $k\to\infty$, $k^3/n\to0$. The common factor $1/k$ in the linear
   example cancels from the argmax, but long collective movements can
   be cheap, so a scale comparison alone cannot settle this.
-* **Paper.** At much smaller widths the [Brownian count oracle](least-squares-count.md)
-  incurs a logarithmic cost even with perfect count selection (AI-refereed
-  paper argument in that note). The [sample count curve](unified-fit-loss.md)
-  for polynomial widths $w=n^{-\beta}$, $1/3<\beta<1$, remains a
-  **Conjecture** here. Its proposed scale is $(\Lambda/n)^{2/3}$ with
-  $\Lambda=2\log(n^{-1/3}/w)$. See [Fit then count](fit-then-count.md)
-  for the cusp in the proposed homogeneous curve. Convergence in
-  probability alone would still leave expected optimism open.
 
 ### Next Lean steps
 
@@ -1125,6 +1122,309 @@ counts, formalise the block averages in (5), then the distributed
 reserve and the phase estimate at saturation. The remaining step is
 to instantiate the full-range bound with the empirical estimates (1)
 and (4).
+
+## 7. Perfect CIC below the cube-root width
+
+**Paper.** For the iid least-squares fits of
+[Fit then count, section 5](fit-then-count.md#5-the-least-squares-count-curve-in-mean)
+perfect CIC matches hindsight over **all** feasible counts. In particular,
+allow continuous positive nonconstant $f$ that is piecewise $C^1$ up to the
+ends of finitely many pieces, real cuts, empirical heights, a common
+one-unit total fit tolerance, and
+$$
+ w=o(n^{-1/3}),\qquad \log^+(1/(nw))=o(\log n).
+$$
+Use the exact expected optimism at each $n,k$ as in section 6.
+Then
+$$
+ \frac{E L_{\hat k}}{E\min_k L_k}\to1,\qquad
+ \frac{\min_k E L_k}{E\min_k L_k}\to1 .
+ \tag{9}
+$$
+The width condition alone $w=o(n^{-1/3})$ does **not** imply (9).
+The close-pair example below gives a counterexample even for $f(x)=1/2+x$.
+
+More precisely, use the scale $h$, count unit $d$, cost unit $T$
+and curve $r$ of the linked proof. Along each subsequence with
+$nw/\log(n^{-1/3}/w)$ converging in $[0,\infty]$,
+$$
+ L_{\hat k}/h^2,\quad \min_k L_k/h^2
+ \ \longrightarrow\ r_*=\min_{z>0}r(z)>0\quad\text{in }L^1.
+$$
+Both selected counts, divided by $d$, approach the minimiser set in
+probability. For $nw/\log n\to\infty$ the common leading loss is
+$r_*[2\log(n^{-1/3}/w)/n]^{2/3}$. Matching hindsight still costs
+the logarithmic factor. At $w=1/n$ the common leading loss is
+$$
+ \frac{\int_0^1 |f'|^{2/3}}{2\sqrt[3]6}
+ \left[\frac1n\left(\frac{(2/3)\log n}{\log\log n}\right)^2\right]^{2/3}.
+$$
+In this last case both counts divided by $d$ converge to
+$6^{-1/3}\int |f'|^{2/3}$. These results concern ordinary least
+squares. They leave the separate likelihood question in
+[Fit then count, section 4](fit-then-count.md#4-the-rmg-penalty-with-an-imposed-width-of-1n-is-a-separate-question)
+open.
+
+### Why expected optimism is enough
+
+Use total costs $S_k=n[R_n(\hat g_k)-R_n(f)]$, $D_k=nL_k$,
+and $\rho_k=E D_k/T$. Subtracting the same $R_n(f)$ throughout
+does not affect selection. The corrected criterion in $T$ units is
+$$
+ C_k=\{S_k+E(D_k-S_k)\}/T=\rho_k+(S_k-E S_k)/T.
+ \tag{10}
+$$
+Thus we need concentration of the **optimised training value** on
+the full range. The realised loss only needs to concentrate where
+$\rho_k$ is bounded. Here is the quantitative selection step.
+
+**Lean.** [SmallWidth.centered, localize and mean_upper](../lean/HistogramAIC/SmallWidth.lean)
+give (10) and the following bound for integrable scores and losses
+in common units. Write $D'_k=D_k/T$, and take a deterministic
+competitor $j$ with $\rho_j\le A$, $A\ge0$. Suppose $0\le\delta\le1/3$,
+and on a good event
+$$
+ |C_k-\rho_k|\le\delta(1+\rho_k)\quad\text{for all } k,\qquad
+ D'_k\le\rho_k+U\quad\text{whenever }\rho_k\le 2A+1 .
+$$
+On its complement take $V\ge D'_{\hat k}$, with $U,V$ nonnegative
+integrable random variables. On the good event, comparison to $j$
+gives $\rho_{\hat k}\le2A+1$, then
+$$
+ E D'_{\hat k}\le \rho_j+(3A+3)\delta+E U+E V .
+$$
+Only the mean-risk localisation is restricted to the good event.
+
+### Concentration over every feasible count
+
+**Paper.** Write $m=nw$, $R_k^0=n/k^2+k$ and
+$M=(1+1/m)\log^2 n=n^{o(1)}$. We show that for any fixed large
+$A_0$, outside an event of probability $O(n^{-A_0})$,
+$$
+ |S_k-E S_k|\le C_{A_0}\big(1+M\sqrt{R_k^0\log n}\big)
+       \qquad(1\le k\le\lfloor 1/w\rfloor).
+ \tag{11}
+$$
+The large common fluctuation in the uncentred training score is
+why (11) uses the reference $R_n(f)$.
+
+For two independent samples, with failure probability $O(n^{-A_0})$
+the counts of either sample on every interval of length $L$ obey
+$$
+ |N_I-nP(I)|\le C_{A_0}(\sqrt{nL\log n}+\log n).
+$$
+Use Bernstein on a grid of step $n^{-4}$ and sandwich. This bounds
+the total noise $N$ from the linked proof by $C M k$, and $Z$ in
+its cross-term bound (8) by $C\log n$. Comparing to equal bins and
+absorbing half the approximation error as there gives, simultaneously,
+$$
+ D_k\le C M R_k^0 .
+$$
+Here $R_k^0\ge n^{1/3}$ and the one-unit tolerance is harmless.
+For $g$ fitted to either sample, the sum of $(g-f)^2$ over **both**
+samples is at most $C M D_k+C M n w^2\le C M^2 R_k^0$.
+Indeed split each bin into lengths in $[w,2w]$. On each piece
+the supremum of $(g-f)^2$ is at most twice its spatial average
+plus $Cw^2$ by Lipschitz continuity of $f$, and the pooled count
+is at most $C M$ times $n$ times its length.
+
+Pair the two samples coordinatewise and randomly exchange the two
+entries in each pair using independent uniform signs. Freeze the
+pairs. For each sign vector where both resulting samples satisfy the
+count bound, keep the fitted histogram $g$ of the first sample at
+count $k$. As a function of **variable** signs, the negative training
+cost of this fixed $g$ relative to truth is affine,
+$$
+ -n\|g-f\|_2^2+2\sum_{i=1}^n[(g-f)(X_i)-P(g-f)] .
+$$
+Its Euclidean Lipschitz constant is at most $C M\sqrt{R_k^0}$, by
+the pooled bound on the sum of squared differences within pairs.
+Take the maximum of these affine functions, zero if the list is
+empty. This is convex and has the same Lipschitz bound. At each good
+sign vector its value lies between $-S_k$ and $-S_k+1$. Indeed it
+includes the chosen fit, and every other fixed histogram is beaten
+by refitting its heights on the current sample, then up to one unit
+by optimising its cuts. This argument allows any measurable ties.
+
+Use Talagrand's convex distance inequality on the uniform sign cube
+(*Concentration of measure and isoperimetric inequalities in product
+spaces*, 1995). A convex $L$-Lipschitz function has probability at
+most $4\exp[-t^2/(16L^2)]$ of deviating from a median by more than
+$t$. Apply it to the signs and their negatives about the **same**
+conditional median, then sum over at most $n^{1+o(1)}$ counts.
+Unfreeze the pairs and discard bad samples. The two swapped samples
+are independent unconditionally. Their $S_k$ values therefore differ
+by at most the right side of (11) with the claimed probability.
+To centre, condition on the first sample and use Markov's inequality
+on the conditional failure probability, starting with exponent
+$2A_0+10$. All costs are bounded by $O(n/w+n)=O(n^3)$ everywhere
+since $\sum\hat p_I^2\le1$. Taking conditional expectations over the
+second sample proves (11).
+
+It remains to relate this bound to the means. For every $k$,
+$E D_k\ge c n/k^2$ on a sloping subinterval by the projection bound.
+For the equal-bin trial the expected noise is
+$k(1-\sum_I P(I)^2)\ge k-\max f$, and $E X=0$. Thus
+$E S_k\le Cn/k^2-k+C$. Since $-S_k\le D_k+C n^{1/3} Z$ by (8) of
+the linked proof with $E Z=O(1)$, we have
+$$
+ R_k^0\le C(T+E D_k).
+$$
+As $M=n^{o(1)}$ and $R_k^0\ge n^{1/3}$, (11) gives the first good
+event bound with deterministic $\delta=o(1)$.
+
+Choose $j/d$ approaching a minimiser of $r$ and take $A>r_*+1$.
+The [two count tails and compact convergence](fit-then-count.md#statement-and-consequences)
+put every $\rho_k\le2A+1$ in one fixed compact range of $k/d$.
+There the maximum of $|D'_k-\rho_k|$ tends to zero in mean. Use
+this maximum as $U$ and the crude polynomial loss bound on the bad
+event as $V$, zero elsewhere. The Lean inequality proves the desired
+upper bound in mean. Hindsight gives the lower bound on every sample.
+Consequently the nonnegative regret in these units goes to zero in
+mean and the $L^1$ hindsight limit transfers to CIC. Continuity and
+compact separation give the count assertion, using (7) of the linked
+proof for hindsight. The subsequence principle gives (9) without
+assuming convergence of the width ratio.
+
+The limiting optimism on compact positive count ranges follows as
+well. In per-observation units it is
+$$
+ O_n(k,w)=h^2[2p_z z-4H(p_z)/3+o(1)],\qquad z=k/d ,
+$$
+uniformly there by (6) of the linked proof. Extrapolation to the
+largest counts is unnecessary for (9). The proof used the exact
+mean at those counts.
+
+### Explicit answer for the linear density
+
+**Paper.** Let $f(x)=1/2+x$. Put $F=3/2$ and use the count
+threshold $t_F$ from [the scan scale](fit-then-count.md#5-the-least-squares-count-curve-in-mean).
+Over the whole positive range of widths in this section, put
+$$
+ A_n=t_F^2/(nw),\qquad k_n=(n/(6A_n))^{1/3}.
+$$
+Then $\hat k/k_n\to1$ and $k^\circ/k_n\to1$ in probability, and
+the two expected losses are both asymptotic to $1/(12k_n^2)$.
+For $w=n^{-1/2}$ this gives
+$$
+ k_n\sim(n/(3\log n))^{1/3},\qquad
+ E L_{\hat k}\sim\frac1{12}(3\log n/n)^{2/3}.
+$$
+At any deterministic count asymptotic to $k_n$ the exact optimism
+is $o(h^2)$. The correction matters for comparisons with higher
+counts even though its leading term at the optimum vanishes.
+
+To prove this, use the notation of the count curve (5) in the
+linked proof. Its noise profile satisfies $v(x)/V\ge f(x)/F$.
+Indeed $\psi(s)/s^2$ decreases for $s>0$ by the integral remainder
+$\int_0^1(1-u)/(1+us)\,du$. Hence $t_y^2/y$ decreases in $y$,
+as seen by taking $s=t_y/(my)$, which decreases with $y$.
+
+For an interior supporting price $p$, write $u,y'$ for the long
+and short count densities from the proof of (10) in that note.
+Substitution into (5) gives
+$r(z)=\int(a/u^2+v y')$ since $t_p^* u=2a/u^2$ and
+$p(u+y')-v y'=t_p^* u$. Write $\kappa=6^{-1/3}/2$.
+At $p=V$ the smallest supported count $z_*=(6V)^{-1/3}$ uses
+$y'=0$, so $r(z_*)=s(z_*)=\kappa V^{2/3}$. Larger counts tied at
+this price strictly increase loss. At $p>V$ the loss is
+$\kappa p^{2/3}$.
+
+For $V/2<p<V$, write $x_0=p/V$. Where $v>p$ the integrand in
+units of $\kappa$ is
+$$
+ (2p-v)^{2/3}+2v(2p-v)^{-1/3}\ge3p^{2/3}.
+$$
+Elsewhere it is at least $p^{2/3}$. The first region contains
+$\{f>Fx_0\}$, of length $3(1-x_0)/2$. Thus
+$$
+ r(z)/r(z_*)\ge x_0^{2/3}(4-3x_0)
+ \ge x_0(4-3x_0)=1+(3x_0-1)(1-x_0)>1 .
+$$
+The strict margin persists down to $x_0=1/2$. At the endpoint
+price use continuity followed by the increasing linear ray in (5)
+if there is a finite endpoint count. This proves uniqueness.
+Finally $A_n/\Lambda\to V$ on every profile subsequence. Apply
+the count and optimism limits and then the subsequence principle.
+
+**Lean.** [SmallWidth.active_lower and SmallWidth.price_gap](../lean/HistogramAIC/SmallWidth.lean)
+prove the two scalar inequalities for the region $v>p$ and for
+the total risk given the stated lower bound on its length.
+
+### A width where perfect CIC fails
+
+**Paper.** Let $f(x)=1/2+x$ and $w=1/(100 n^2)$. Keep the same
+one-unit total fit tolerance at every count. Then for all sufficiently
+large $n$,
+$$
+ E[L_{\hat k}-\min_k L_k]\ \ge\ 3/2,\qquad
+ \frac{E L_{\hat k}}{E\min_k L_k}\ \ge\ 19 .
+ \tag{12}
+$$
+Here even consistency fails. The counterexample uses all counts,
+with just **one** competitor needed to force the mistake.
+
+Work per observation without subtracting the common reference.
+Put $F=\max f=3/2$ and
+$Q_k=\int\hat g_k^2=\sum_I N_I^2/(n^2|I|)$. Training cost is $-Q_k$,
+so
+$$
+ -2F\le O_n(k,w)=2E[Q_k-P\hat g_k]\le2 E Q_k,\qquad
+ L_k\ge Q_k-2F.
+$$
+One bin always has loss $1/12$. We first show $E Q_3<125$ eventually.
+
+For an arbitrary middle interval the largest contribution from
+exactly one point is at most $100$. For $j\ge2$ the probability
+that some interval containing $j$ points contributes more than $x$
+is at most
+$$
+ n\binom{n-1}{j-1}\left(\frac{Fj^2}{n^2 x}\right)^{j-1}.
+$$
+Choose the leftmost observation, then place the others within
+$j^2/(n^2x)$ to its right. For $j=2$ this is at most $4F/x$ and
+the contribution never exceeds $400$. For $j\ge3$ the bound is at
+most $n(3eFj/(2nx))^{j-1}$. Its integral over $x\ge100$, summed
+over $j\ge3$, tends to zero. Indeed each fixed term vanishes and
+$n(j/n)^{j-1}\le j$ gives geometric domination. Thus the expected
+middle maximum is at most $100+4F\log4+o(1)$.
+
+For an interval anchored at either endpoint there is no search
+over the first point. The corresponding bound for $j\ge1$ is
+$(eFj/(nx))^j$. Integrate above $2eF$, stopping at $100$ for
+$j=1$. The resulting sum is $o(1)$ by geometric domination for
+$j\ge2$ and direct integration for $j=1$. Adding the two endpoint
+maxima gives
+$$
+ \limsup E Q_3\le100+4F\log4+4eF<125 .
+$$
+
+Now let $E_n$ be the event that two observations in $[2w,1-2w]$
+are less than $w$ apart. Its probability is eventually at least
+$107/10000$. Indeed the expected number of such unordered pairs
+tends to $\lambda=\int f^2/100=13/1200$. The sum of two-event
+intersections over disjoint pairs of pairs tends to $\lambda^2/2$
+by independence. Overlapping pairs contribute $O(n^3w^2)=o(1)$.
+Bonferroni gives $\liminf\Pr(E_n)\ge\lambda-\lambda^2/2>107/10000$.
+
+On $E_n$ a middle bin of width $w$ can capture both observations
+and yield $400$. Hence $Q_3\ge400-1/n\ge399$. Its correction is at
+most $250$, while every correction is at least $-3$. Comparing with
+three bins forces $Q_{\hat k}\ge399-250-3$ and $L_{\hat k}\ge143$.
+Outside this event regret is nonnegative. This proves (12) by
+multiplication and the one-bin upper bound on hindsight.
+
+**Lean.** [SmallWidth.rare_gain and SmallWidth.pair_regret](../lean/HistogramAIC/SmallWidth.lean)
+prove the selection and integration step, including the $3/2$ lower
+bound under these numerical hypotheses. The interval tail estimates
+and the close-pair probability are paper arguments.
+
+### Remaining questions
+
+The positive and negative results leave a gap, in particular for
+$w=n^{-\beta}$ with $1<\beta<2$. In this range the extreme count in a typical search window
+can stay bounded, so rounding to an integer matters in the scan proof. The matched-risk question for smoothed likelihood
+and the construction of an estimable penalty also remain open.
 
 ## Earlier work
 

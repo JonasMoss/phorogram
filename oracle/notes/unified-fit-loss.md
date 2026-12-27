@@ -2,6 +2,12 @@
 
 See [Density power histograms, critical prices and leave-one-out](power-penalties.md) for the extension to arbitrary nonnegative powers.
 
+For least squares fitted and evaluated in squared error,
+[Fit then count, section 5](fit-then-count.md#5-the-least-squares-count-curve-in-mean)
+proves the prescribed-count and count-oracle statements in mean on
+paper. [Perfect CIC](count-optimism.md#7-perfect-cic-below-the-cube-root-width)
+then matches hindsight. The other combinations remain separate questions.
+
 **Research draft.** Proposed sample theorem, conditional on the uniform
 score and partition estimates in [Fit then count, §§2–3](fit-then-count.md).
 The deterministic deductions and the change of loss are given below.

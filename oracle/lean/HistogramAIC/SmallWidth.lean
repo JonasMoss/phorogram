@@ -191,4 +191,25 @@ theorem mean_upper [IsProbabilityMeasure μ] {D S : Ω → ι → ℝ}
     integral_const,probReal_univ,one_smul] at hm
   exact hm
 
+/-- On a region with v > p, put t = (2p-v)^(1/3), s = p^(1/3).
+The bias and one short bin per long bin cost at least 3s² in units
+of κ. This inequality includes equality at v = p. -/
+theorem active_lower {t s v : ℝ} (ht : 0 < t) (hs : 0 ≤ s) (hv : s^3 ≤ v) :
+    3*s^2 ≤ t^2 + 2*v/t := by
+  rw [← sub_le_iff_le_add',le_div_iff₀ ht]
+  nlinarith [mul_nonneg (sq_nonneg (t-s)) (show 0 ≤ t+2*s by positivity)]
+
+/-- In the linear example take s³ = p / max v. If p is below the peak,
+even the minimum possible active fraction forces strictly larger risk. -/
+theorem price_gap {s fraction R : ℝ} (hlo : 1/2 ≤ s^3) (hhi : s^3 < 1)
+    (hf : (3/2)*(1-s^3) ≤ fraction) (hr : s^2*(1+2*fraction) ≤ R) : 1 < R := by
+  have h : s < 1 := by
+    by_contra! hh
+    nlinarith [mul_nonneg (sub_nonneg.mpr hh) (show 0 ≤ s^2+s+1 by positivity)]
+  have h₁ : s^3 ≤ s^2 := by nlinarith [mul_nonneg (sq_nonneg s) (sub_nonneg.mpr h.le)]
+  have h₂ : 1 < s^3*(4-3*s^3) := by
+    nlinarith [mul_pos (show 0 < 3*s^3-1 by linarith) (sub_pos.mpr hhi)]
+  exact h₂.trans_le ((mul_le_mul h₁ (by linarith : 4-3*s^3 ≤ 1+2*fraction)
+    (by linarith) (sq_nonneg _)).trans hr)
+
 end OracleCount.HistogramAIC.SmallWidth

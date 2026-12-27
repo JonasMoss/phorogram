@@ -1,16 +1,19 @@
 # How much can choosing the number of bins repair?
 
-See [AIC after fitting the cuts](count-optimism.md) for the cube-root correction and open questions about expected risk.
+**Paper.** [Section 5](#5-the-least-squares-count-curve-in-mean) gives
+the least-squares count curve and hindsight risk in mean for small
+minimum widths, including $1/n$. [Perfect CIC](count-optimism.md#7-perfect-cic-below-the-cube-root-width)
+uses this result to compare exact expected optimism with hindsight.
 
 See [the joint theorem for squared error and KL](unified-fit-loss.md) for the four fit and evaluation combinations and the matched-loss identity.
 
 Draft for [issue 12](https://github.com/JonasMoss/phorogram/issues/12).
-These are proposed results with proof arguments for review, independently
-unverified. The sample arguments below are new. The two starting points are
+Sections 1–4 are proposed results with proof arguments for review,
+independently unverified. The two starting points are
 [least squares at fixed count](https://github.com/JonasMoss/phorogram/blob/65f49b56d43bfd26cff3d28d2bca3ea0179f229c/oracle/notes/least-squares-count.md)
 and [price per bin](https://github.com/JonasMoss/phorogram/blob/65f49b56d43bfd26cff3d28d2bca3ea0179f229c/oracle/notes/price-per-bin.md).
-All limits concern **realised integrated squared error in probability**.
-Convergence of means would require tail control.
+Sections 1–4 concern realised integrated squared error in probability.
+Section 5 includes the tail bounds for least squares.
 
 ## 1. Two results in the local experiment
 
@@ -107,14 +110,14 @@ $$
 
 ### A. Oracle selection after fitting at every count
 
-**Least squares.** The following one-dimensional optimisation gives a
-candidate sharp constant even when noise varies with position. Set
+**Least squares (Paper).** The following one-dimensional optimisation
+is the specialisation of section 5 to these widths and densities. Set
 $F=\max f$. For $p>F/2$ put
 $$
 t_p=p-(f-p)_+,\qquad u_p=(2a/t_p)^{1/3},\qquad
 G(p)=\int_0^1 [a/u_p^2+f u_p\,\mathbf1_{f>p}]\,dx .
 $$
-Use zero for the first term on flats. Then the proposed limit is
+Use zero for the first term on flats. The limit in mean is
 $$
 h^{-2}\min_m R_{LS,m}\ \longrightarrow\ \inf_{p>F/2}G(p).
 $$
@@ -419,3 +422,404 @@ $r^2$ to $nR$ but only order $r\log r$ in likelihood deviance.
 The uniform quadratic approximation, moderate deviation estimate and
 large-count penalty slack all need replacement here. The same warning
 applies to importing the Brownian factor three at this endpoint.
+
+## 5. The least-squares count curve in mean
+
+**Paper.** No human has read this proof and it has no independent AI
+referee. This section supplies the sample estimates for [perfect CIC](count-optimism.md#7-perfect-cic-below-the-cube-root-width).
+It uses ordinary bin counts. Charging a price proportional to each fitted
+height would change the comparison.
+
+Let $f>0$ be continuous and nonconstant on $[0,1]$, $C^1$ up to the ends
+of each of finitely many pieces. Derivatives may vanish. Take the iid
+least-squares experiment of section 2, including its one-unit total
+score tolerance, at **every** feasible count $k$. Assume
+$$
+ \ell=\log(n^{-1/3}/w)\longrightarrow\infty,\qquad
+ m=nw,\qquad \log^+(1/m)=o(\log n).
+ \tag{4}
+$$
+Here $m$ denotes the expected count at density one in a shortest bin.
+This includes $w=1/n$ and all the fast widths of
+[Least width and price per bin](../entries/width-and-price.md).
+For $y>0$ let $t_y>0$ solve
+$$
+ m y\,\psi(t_y/(my))=\ell,\qquad \psi(s)=(1+s)\log(1+s)-s .
+$$
+Use the following scale in place of the one in section 2,
+$$
+ \Lambda=t_1^2/m,\qquad h=(\Lambda/n)^{1/3},\qquad
+ d=1/h,\qquad T=d\Lambda=nh^2 .
+$$
+Work along any subsequence with $m/\ell\to b\in[0,\infty]$. Let
+$v(x)=\lim t_{f(x)}^2/t_1^2$, $V=\max v$, $a=f'^2/12$. The three
+possibilities are
+
+| Limit | Scale | Noise profile |
+|---|---|---|
+| $b=\infty$ | $\Lambda\sim2\ell$ | $v=f$ |
+| $0<b<\infty$ | $\Lambda\sim\ell\,\tau_1^2/b$ | $v=\tau_f^2/\tau_1^2$, with $by\psi(\tau_y/(by))=1$ |
+| $b=0$ | $\Lambda\sim\ell^2/[m\log^2(\ell/m)]$ | $v=1$ |
+
+These follow by inversion, uniformly for $y$ in compact positive
+intervals, using $\psi(s)\sim s^2/2$ at zero and $\psi(s)\sim s\log s$
+at infinity. In particular $\Lambda\ge2\ell$, $\log\Lambda=o(\ell)$,
+$t_1\to\infty$ and $d=n^{1/3+o(1)}$. In the last row use
+$\ell=(2/3)\log n-\log m$ and $\log^+(1/m)=o(\ell)$.
+The profile as a function of density is either strictly increasing
+or constant.
+
+### Statement and consequences
+
+For $p\ge V/2$ define
+$$
+ t_p^*(x)=p-(v(x)-p)_+,\quad
+ H(p)=\int_0^1\inf_{u>0}\{a/u^2+t_p^* u\}\,dx
+     =3\int_0^1 a^{1/3}(t_p^*/2)^{2/3}\,dx .
+$$
+For $z>0$ let $p_z$ maximise $H(p)-pz$. Put
+$$
+ s(z)=H(p_z)-p_z z,\qquad r(z)=p_z z-H(p_z)/3 .
+ \tag{5}
+$$
+Write $S_k=n[R_n(\hat g_k)-R_n(f)]$ in the
+[least-squares convention](count-optimism.md#1-three-problems-with-different-targets)
+and $D_k=n\int(\hat g_k-f)^2$. For every compact interval
+$K\subset(0,\infty)$,
+$$
+ E\max_{k/d\in K}
+   \{|S_k/T-s(k/d)|+|D_k/T-r(k/d)|\}\longrightarrow0 .
+ \tag{6}
+$$
+An empty maximum here is zero. Both count tails escape. For every
+$A>0$ there is such a $K$ with
+$$
+ \Pr\{\inf_{k/d\notin K} D_k/T>A\}\to1,\qquad
+ \inf_{k/d\notin K} E D_k/T>A\quad\text{eventually}.
+ \tag{7}
+$$
+Here and throughout, the indices are feasible integers. The hindsight
+loss divided by $h^2$ converges in $L^1$ to $r_*=\min_{z>0} r(z)>0$,
+and the best expected loss at a deterministic count has the same limit.
+
+When $v=f$, this gives the scalar least-squares answer of section 2.
+At $w=1/n$ the profile instead becomes constant. With
+$J_0=\int |f'|^{2/3}$ and $k_0=6^{-1/3}$, substituting in (5) gives
+$r(z)=J_0 H_0(z/J_0)$, where $H_0$ is the three-piece curve $H$
+in section 1. In particular the unique minimum is at $z=k_0J_0$ with
+$r_*=k_0J_0/2$. The scale here involves the square of an extreme
+count, of order $(\log n/\log\log n)^2$. This calculation is specific
+to least squares.
+
+### Uniform control of the cross term
+
+Write $U(I)=N_I-nP(I)$ for centred counts. For any partition set
+$$
+ B=n\sum_I\int_I(f-f_I)^2,\quad N=\sum_I U(I)^2/(n|I|),\quad
+ X=\sum_I\int_I(f-f_I)\,dU .
+$$
+Exactly $S=B-N+2X$ and $D=B+N$. For $l=n^{-1/3}$ partition into
+equal cells of widths between $l$ and $2l$. Let $R_j$ be the largest
+absolute centred subinterval count on cell $j$ divided by $\sqrt{nl}$
+and $Z=1+l\sum_j R_j^2$. Then $E Z=O(1)$ and simultaneously
+$$
+ |X|\le C(n^{1/3} Z+\sqrt{B n^{1/3} Z}).
+ \tag{8}
+$$
+Indeed a cell of length at most $C_0 L$ has maximum centred
+subinterval count bounded by
+$C(\sqrt{nL x}+x)$ except with probability $C e^{-x}$ for $x\ge1$.
+Condition on the cell count, use the empirical CDF inequality of
+Dvoretzky, Kiefer and Wolfowitz, then Bernstein for the cell count.
+This also covers left limits. Integrating the bound gives the moment
+claim. Refine bins longer than $2l$ into pieces of length $[l,2l]$.
+For each piece or original shorter bin, integration by parts bounds
+its own cross term by its length times a constant times the sum of
+the touched $\sqrt{nl}R_j$. Disjoint intervals of length at most $2l$
+touching one cell have total length $O(l)$. On returning to the
+original means the extra sum is bounded by Cauchy–Schwarz. The
+weighted squared changes of means cost at most $B$, and the pieces
+of length at least $l$ have total noise $O(n^{1/3} Z)$, since only
+boundedly many meet each cell. This proves (8).
+
+### Scanning a single bin or two touching bins
+
+Call widths below $b_n=h/\ell^2$ short. The following bounds use
+nonnegative error terms with expectation $o(T)$, simultaneously
+over partitions with $k\le C_0d$ for any fixed $C_0$.
+
+* Long bins have total noise $o_{L^1}(T)$. Group lengths in dyadic
+  classes $[L,2L)$ from $b_n$ upwards, grouping left endpoints in
+  cells of length $L$. Each class uses at most one bin per cell.
+  There are $O(1/b_n)=O(d\ell^2)$ cells over all classes. In a
+  triple cell use the preceding maximal bound. The expected sum
+  of squared maxima in units $nL$ above $C\log\ell$ is $o(T)$
+  by integration with $C$ large, since $n b_n=n^{2/3+o(1)}$.
+  The retained contributions are $O(d\log\ell)=o(T)$.
+* On a fixed spatial cell with density at most $y$, consider disjoint
+  groups of one short bin or two adjacent short bins contained there.
+  For any fixed $\epsilon>0$ their **total excess** above
+  $(1+\epsilon)t_y^2/m$ per group is $o_{L^1}(T)$, even taking the
+  supremum over the groups. Use the whole interval for a global
+  version.
+
+Here are details of the second assertion, important when $nw$ is
+small. For fixed disjoint intervals with lengths $L_i\ge w$ the
+vector with coordinates $U(I_i)/\sqrt{nL_i}$ has the following
+one-sided projection bound in each unit direction,
+$$
+ \Pr\{\text{projection}\ge s\}
+ \le \exp[-m y\,\psi(s/(\sqrt m\,y))].
+ \tag{9}
+$$
+Indeed the uncentred contribution $Y$ per observation has absolute
+value at most $1/\sqrt m$ and $n E Y^2\le y$. For $\lambda>0$ bound
+$e^{\lambda Y}-1-\lambda Y$ by
+$mY^2(e^{\lambda/\sqrt m}-1-\lambda/\sqrt m)$, take the logarithm
+of the moment generating function after centring and optimise.
+A fixed sufficiently fine net of directions controls the norm with
+arbitrarily small relative loss. At $(1+\eta)t_y/\sqrt m$, the
+exponent in (9) is at least $(1+\eta)\ell$ by convexity. At larger
+arguments it grows at least linearly in their ratio to that threshold.
+
+To pass to all real cuts choose dyadic length classes $[L_i,2L_i)$
+starting at $w$. There are $O(\ell)$ classes. Group possible
+endpoints into grid cells of length $\rho L_i$, $\rho=\ell^{-8}$,
+using the smaller adjacent scale for the shared endpoint. Truncate
+at the spatial cell ends. A box specifies the classes and one grid
+cell per endpoint. There are at most $C\ell^C/w$ such boxes. Choose
+the shared endpoint first and each outer endpoint has $O(1/\rho)$
+choices of grid cell. The same count holds for singles. In a
+disjoint collection a box can be used at most once, since the start
+of its first interval varies by less than that interval's length.
+
+At an endpoint with local scale $L$ use these rules.
+
+1. If $nL>\ell^8$, round to the right grid edge. The change in
+   centred count in units $\sqrt{nL}$ is bounded by a variable with
+   tail bound $C(\sqrt{\rho x}+x/\sqrt{nL})$ except on probability
+   $Ce^{-x}$ by the cell inequality above. Taking $x=A\ell$ makes
+   the threshold $o(1)$ for any fixed $A$. By integrating from
+   $A\ell$ upwards, the expectation of the squared error above
+   that threshold is $O_A(e^{-A\ell})$.
+2. If $nL\le\ell^8$, round to the first sample point in that cell
+   at or to the right of the endpoint, or to the right grid edge
+   if none. This preserves counts by the half-open convention.
+   The change of centring in those units is $O(\rho\sqrt{nL})=o(1)$.
+   Enumerate the grid edge and **every** sample point in the cell
+   as candidates. Each such cell has expected count $O(1)$.
+   For each tuple of distinct labels used, condition only on their
+   positions. The other observations remain iid. The sum of the
+   probabilities that the specified labels lie in their cells
+   over the at most three labels and all choices is bounded by a
+   constant, by independence and $n\rho L\le1$. The endpoint
+   cells in each box are disjoint. The selected observations and
+   their removed expectations cost $O(1/\sqrt m)=o(t_y/\sqrt m)$
+   in norm.
+
+Rounded lengths change by relative $O(\rho)$. Inequality (9) for the
+remaining observations therefore applies with $m(1-C\rho)$ in place
+of $m$. This loses only a factor $1-O(\rho)$ in the exponent at fixed
+$s$, by monotonicity of $\psi$. Thus, after allowing the net and
+rounding errors, the expected excess per box is bounded by
+$$
+ C_\epsilon (1+\Lambda)e^{-(1+c_\epsilon)\ell}+C_A e^{-A\ell}
+$$
+with $c_\epsilon>0$. More explicitly, use
+$(a+b)^2\le(1+\eta)a^2+(1+1/\eta)b^2$ for the rounded norm and
+the errors with $\eta$ small compared to $\epsilon$, then integrate
+the linear exponent bound after reserving a fixed fraction of
+$\epsilon$ for the tail. The box count times this bound is $o(T)$
+since $1/w=d\Lambda^{1/3}e^\ell$. This proves the assertion. In
+particular the noise of any bounded number of bins is $o_{L^1}(T)$
+uniformly, by the single-bin bound with $y=\max f$ and the long-bin
+bound. The proof uses one freely searchable location per **pair**,
+even at the sparsest widths in (4).
+
+### Buying a noise bin at a prescribed location
+
+In any prescribed window of length $h/\ell$ consider disjoint trials
+of width $w$. If $f\ge y>0$ there, the probability of finding a trial
+with $U(I)\ge (1-\epsilon)t_y$ tends to one, uniformly in the window.
+Indeed the mean $\mu$ of a trial is between $my$ and $m\max f$.
+Its binomial upper tail is at least $\exp[-(1-\epsilon/2)\ell]$
+eventually for $0<\epsilon<1$.
+
+To see this, sum the mass function at consecutive integers from
+$\lceil\mu+(1-\epsilon)t_y\rceil$ through a further
+$\lfloor\sqrt\mu\rfloor$ integers. For $j$ in that range Stirling
+gives mass at least
+$$
+ c j^{-1/2}\exp\{-\mu\psi((j-\mu)/\mu)-O((j-\mu)^2/n)\}.
+$$
+This follows by expanding the complementary term of the binomial
+relative entropy, as $\mu,j=o(n)$. The error is $o(1)$ since
+$t_y=O(\sqrt{m\ell}+\ell)$ and $w\ell\to0$. Uniformly
+$1+\sqrt\mu=o(t_y)$. The rate at fixed excess decreases with $\mu$,
+so convexity bounds it by $(1-3\epsilon/4)\ell$ eventually.
+The sum of the prefactors is at least $\exp[-o(\ell)]$ since
+$t_y/m=O(\sqrt{\ell/m}+\ell/m)$ and $\log^+(1/m)=o(\ell)$.
+
+There are $\exp[\ell+o(\ell)]$ trials. The success indicators have
+nonpositive pairwise covariances, since conditioning on a larger
+count in one trial leaves fewer draws for another. Thus the failure
+probability is at most the reciprocal expected number of successes.
+Among $O(d)$ deterministic windows, the expected number of failures
+is $o(d)$. Only this fraction matters. This avoids conditioning a
+rare failure event on the total count when $\ell$ grows slowly.
+
+### From spatial prices to all nearby counts
+
+The function $H$ is continuous and strictly concave on $[V/2,\infty)$.
+Indeed $t_p^*$ is increasing and concave in $p$, and $a>0$ on an
+interval. Since $H(p)=O(p^{2/3})$ each maximiser $p_z$ in (5)
+exists, is unique and varies continuously with $z>0$ by compactness
+locally in $z$. In particular $s,r$ are continuous.
+
+Here is a lower bound that also identifies the loss. Uniformly over
+partitions with $k\le C_0d$ and $B\le C_0T$, for each fixed
+$p\ge V/2$ and $q>0$,
+$$
+ \{S+(q^3-1)B\}/T + pk/d \ \ge\ qH(p)-o_P(1).
+ \tag{10}
+$$
+By (8) the cross term is negligible. Subdivide into a fixed mesh
+respecting the smooth pieces. On a cell of length $l$ let $u,y'$
+be the numbers of contained long and short bins divided by $dl$.
+Pair consecutive short bins in each run, with one single if odd.
+There are at most $dl\min(y',(u+y')/2)+1$ groups. The scan bound
+applies with the cell maximum density. Noise on the bounded number
+of crossing bins is negligible. The total length of short bins is
+$O(db_n)=o(1)$. In a cell with $\underline a=\min a>0$, each crossing
+bin covers $o(1)$ length there, since a subinterval of length $s$
+already contributes at least $n\underline a s^3$ in bias by the
+pairwise variance identity. Jensen on the remaining length gives
+at least $(1-o(1))l\underline a/u^2$ for $B/T$. Use zero when
+$\underline a=0$. Dropping nonnegative crossing prices, we obtain
+the cell lower bound per unit length, up to vanishing errors,
+$$
+ q^3\underline a/u^2 + p(u+y')-\overline v\min(y',(u+y')/2),
+ \qquad \overline v=\max_{\rm cell} v .
+$$
+The scan tolerance contributes at most $O(C_0\epsilon)$ overall.
+Minimising first in $y'\ge0$ gives the linear term
+$[p-(\overline v-p)_+]u$ even at $2p=\overline v$. Minimising in
+$u$ multiplies the unperturbed minimum by $q$. Send the tolerance
+and mesh size to zero to prove (10).
+
+For $k/d$ in a compact positive interval, equal-bin comparisons, (8)
+and the scan bounds give a simultaneous bound on
+$(B_k+N_k+|S_k|)/T$ by a constant plus a nonnegative error tending
+to zero in mean. Indeed $B_{\rm equal}\le Cn/k^2$ by Lipschitz
+continuity, the scan bounds give $N/T\le C+o_{L^1}(1)$ for all
+these partitions, and $2|X|\le B/2+C n^{1/3}Z$. This proves
+uniform integrability of the maximum and permits (10) on fitted
+partitions with a sufficiently large $C_0$.
+
+For the reverse bound at $q=1$, first take $p>V/2$. Use the profile
+$$
+ u=(2a/t_p^*)^{1/3},\qquad
+ y'=0\ (v<p),\quad y'=u\ (v>p),\quad 0\le y'\le u\ (v=p).
+$$
+The attainable integrals $z=\int(u+y')$ form the interval between
+the right and left derivatives of $H$ at $p$. Differentiate the
+explicit integrand on each side, using $t_p^*$ bounded away from
+zero locally. A constant fraction on the tie set fills the interval.
+Thus every $z$ supported in the interior is covered. For
+$p_z=V/2$ let $z_0=H'_+(V/2)\le z$. Take differentiability points
+$p\downarrow V/2$, with corresponding counts increasing to $z_0$.
+Spend the remaining count in pairs in an arbitrarily small fixed
+neighbourhood of a maximum of $v$. Each pair can earn arbitrarily
+close to $V$ in units of $\Lambda$, at price $2p$ tending to $V$.
+This gives the limiting cost $H(V/2)-(V/2)z$. If the endpoint
+derivative is infinite no finite count needs this construction.
+
+In detail, for each fixed interior profile first bound $u$ below
+by a small positive constant. This reduces the bias and changes the
+total count by arbitrarily little. Use step averages on a sufficiently
+fine fixed mesh for $u,y'$ and the additional pair density. The
+integrated bias $\int a/u^2$ and noise integrals are approximated
+arbitrarily well by bounded convergence as the mesh is refined and
+the lower truncation removed, since $a/u^2$ at a positive optimum
+is integrable and zero is used on flats. Within each cell place
+$udl$ long equal bins up to rounding. At $y'dl$ of the interior
+cuts use a neighbouring window of length $h/\ell$ and replace the
+cut by the two ends of a width-$w$ trial. Lose at most a bounded
+number of insertions to rounding per cell. For extra pairs use
+interior windows within the long bins, cutting out one trial per
+pair. With fixed profiles this requires only boundedly many separated
+windows per bin. The separation can be a fixed multiple of $h$
+since the step densities are fixed and $u$ is bounded below. Use
+any trial on failure. The window bound with each cell's minimum
+density gives the required noise from below up to arbitrarily small
+error in probability. On displacing a long-bin endpoint by $o(h)$
+the change of bias per bin is $o(nh^3)$ by Lipschitz continuity.
+Additional interior splits only decrease bias. Taylor expansion on
+the step mesh thus gives the desired upper bound on $B/T$.
+Equation (8) removes the cross term. This construction attains the
+required upper bound on training cost with arbitrarily small count
+and value errors.
+
+For exact counts target a slightly smaller $z$ first. Each bin
+of length $L$ can be split into $\lfloor L/w\rfloor\ge L/(2w)$
+pieces and all intermediate counts are possible. Refinement only
+improves training cost. Since $1/(wd)\to\infty$, continuity and a
+finite mesh of targets give the upper bound uniformly on compact
+positive count ranges. A finite mesh of supporting prices in (10)
+gives the lower bound there. In particular $S_k/T=s(k/d)+o_P(1)$
+uniformly.
+
+To identify $B_k/T$, test (10) at $p_{k/d}$ by the same finite
+price mesh, for fixed $q$ above and below one. This gives
+$$
+ (q^3-1) B_k/T\ \ge\ (q-1)H(p_{k/d})-o_P(1).
+$$
+Divide with the appropriate sign and send $q$ to one. Hence the
+bias is $H(p_{k/d})/3+o_P(1)$ in these units. In particular this
+also works at the endpoint price, where the count can concentrate
+near a density maximum. Use $D=2B-S+2X$ and uniform integrability
+to conclude (6).
+
+**Lean.** [SmallWidth.bias_limit and SmallWidth.curve](../lean/HistogramAIC/SmallWidth.lean)
+prove the deterministic secant argument for convergent sequences.
+Assuming the priced score tends to $H(p)$, (10) holds eventually to
+every tolerance for each $q>0$, the normalised count tends to $z$
+and the cross term vanishes, the limiting loss and optimism are
+$pz-H(p)/3$ and $2pz-4H(p)/3$. The sample bounds giving these inputs
+are on paper.
+
+### Removing both count tails
+
+**Paper.** On a fixed interval where $|f'|$ is bounded below, the
+variance identity and Jensen give $B\ge c n/k^2$ for every partition.
+This excludes small $k/d$. For large $k/d$, $s(z)\to-\infty$ since
+$p_z\ge V/2>0$ and $p_z$ stays bounded for $z\ge1$. Refine the fit
+at a large fixed multiple of $d$ to every larger count up to $1/(2w)$.
+The training cost increases by at most one unit from the fit
+tolerance. By (8),
+$-S\le D+C n^{1/3}Z$ after absorbing $2|X|$ against $B$.
+Thus all those losses exceed any prescribed multiple of $T$ with
+probability tending to one, for a sufficiently large starting multiple.
+
+Beyond $1/(2w)$ use equal bins at each count. Their bias is
+$O(nw^2)=o(T)$ and their noise exceeds $c k$ simultaneously with
+probability tending to one. Indeed under Poissonisation the cell
+means $\mu_j$ are comparable to $m$. For $\mu_j\ge 1/2$ each
+squared deviation exceeds $\mu_j/4$ with probability bounded below,
+by the second and fourth centred moments and Paley–Zygmund. For
+$\mu_j<1/2$ use a count of one, of probability at least $c\mu_j$
+and squared deviation at least $1/4$. Thus in either case each cell
+contributes at least $c/\min(1,m)$ with probability at least
+$c\min(1,m)$, adjusting constants for the comparability. Chernoff's
+bound for the independent trials costs $\exp[-c k\min(1,m)]$,
+still negligible after conditioning on total count $n$ and summing
+over $O(1/w)$ counts. Now $1/(wT)=e^\ell/\Lambda^{2/3}\to\infty$.
+Apply (8) to the trial and the fit to finish the probability bound
+in (7). Using twice the desired threshold gives the mean bound by
+nonnegativity.
+
+Finally $r(z)\ge c/z^2$ and $r(z)\to\infty$ at infinity by (5).
+Take a deterministic count approaching a minimiser. Its loss gives
+an integrable upper bound in the sense of uniform integrability by
+(6). Equations (6) and (7) now give the claimed hindsight limit,
+and sandwich the deterministic minimum of expected losses.
