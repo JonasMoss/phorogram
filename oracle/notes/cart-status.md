@@ -28,11 +28,11 @@ A [paper argument awaiting review](cart-long.md) couples a tree of length $2R$ w
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong
+   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite
    lake env lean oracle/lean/CartCheck.lean
    ```
 
-4. Check the translated Brownian interiors and the averaging over frontier addresses in [the coupling](cart-long.md#4-coupling-a-tree-to-a-forest). Seek a usable one-sided bound on [the cost corrections](cart-long.md#6-what-would-certify-the-sign) and a certified lower estimate over a finite octave.
+4. Check the translated Brownian interiors and the averaging over frontier addresses in [the coupling](cart-long.md#4-coupling-a-tree-to-a-forest). Seek a usable one-sided bound on [the cost corrections](cart-long.md#6-what-would-certify-the-sign) and certify [the finite octave test](cart-finite.md).
 
 ## Related results
 

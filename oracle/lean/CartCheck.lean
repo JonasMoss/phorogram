@@ -2,6 +2,7 @@ import HaarRisk.CartTwo
 import HaarRisk.CartEqual
 import HaarRisk.CartDepth
 import HaarRisk.CartLong
+import HaarRisk.CartFinite
 
 open OracleCount.Cart
 
@@ -24,3 +25,8 @@ open OracleCount.Cart
 #print axioms Long.Estimates.continuous
 #print axioms Long.Estimates.gap_iff
 #print axioms Long.finite_certificate
+#print axioms Long.candidate
+#print axioms Long.noise_floor
+#print axioms Long.band_lower
+#print axioms Long.curvature_budget
+#print axioms Long.cell_gap

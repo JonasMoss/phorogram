@@ -175,6 +175,8 @@ If $|C(2r)-C(r)|\le B r^{-\alpha}$ throughout $r\ge L2^N$, the loss from discard
 
 The [phase sweep](../sim/cart/README.md#one-root-across-a-doubling-of-length) estimates the finite term. The free-refinement calculation lowers the cost on the simulated mesh. Moving the empirical winner off that mesh can change every descendant, so there is no corresponding one-sided guarantee for continuum cuts. The two quantitative tasks are to bound the negative corrections tightly and to certify a finite range of root lengths with the inherited selection constraints intact.
 
+The [finite octave test](cart-finite.md) gives explicit interpolation costs and a convergent lower approximation at each grid point.
+
 ## Lean scope
 
 [CartLong.lean](../lean/HaarRisk/CartLong.lean) checks the signed score transformation, the two-tilt comparison given a secant bound, contraction under matching offsets and replacement of both endpoints. For the expected cost use
@@ -189,6 +191,6 @@ For the second bound, choose the phase radius small enough that physical lengths
 Run from the repository root.
 
 ```sh
-lake build HaarRisk.CartTwo HaarRisk.CartLong
+lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite
 lake env lean oracle/lean/CartCheck.lean
 ```
