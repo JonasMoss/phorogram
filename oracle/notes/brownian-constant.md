@@ -14,6 +14,8 @@ if there is only one piece). The constant C in the histogram theorem satisfies
 
     0.030004 < C ≤ 3/(2 cube_root(30)) = 0.48274469… .
 
+The upper bound is improved to 0.4295 in [parabolic-excursions.md](parabolic-excursions.md).
+
 The simulation below suggests about 0.22. Its interval is probabilistic.
 The analytic bounds above require no simulation.
 

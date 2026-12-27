@@ -1,8 +1,8 @@
 # Consolidation
 
 **Status: approved by Jonas on 27 December 2026.** Step 1 is done. The pilot entry of
-step 2 is [written](oracle/entries/width-and-price.md) and waits for a review by Jonas.
-No note has been deleted, and no other entry should be started before the review.
+step 2, [`width-and-price`](oracle/entries/width-and-price.md), is written and its absorbed notes are deleted.
+Step 3 has begun: [`oracle-loss`](oracle/entries/oracle-loss.md) is written and waits for a review by Jonas.
 
 **Goal.** One readable entry per topic, then one survey over histogram results
 that refers to Lean for proofs. No new series of papers.
@@ -27,9 +27,9 @@ assigns to the entry. The first three carry the main story.
 
 | Entry | Question it answers | Notes |
 |---|---|--:|
-| `oracle-loss` | What does the best partition for the sample gain, and with how many bins, knots or allowed edges? | 32 |
+| `oracle-loss` | What does the best partition for the sample gain, and with how many bins, knots or allowed edges? | 33 |
 | `width-and-price` | What does fitting to the data itself cost, given a least width and a price per bin? | 96 |
-| `attainment` | When does a rule computed from the sample match the oracle? | 39 |
+| `attainment` | When does a rule computed from the sample match the oracle? | 40 |
 | `regular` | Choosing the width and origin of a regular grid after seeing the sample | 15 |
 | `runs` | Few changes of bin width | 10 |
 | `split-trees` | Halving, Kakutani and finite menus of cuts, with the best pruning | 14 |
@@ -39,7 +39,7 @@ assigns to the entry. The first three carry the main story.
 | `taut-string` | A data-driven tree without a price per bin | 6 |
 | `bin-counts` | How many bins the oracle has, and what is in them | 47 |
 | `fluctuations` | Variance, normal limits, ties and uniqueness | 28 |
-| `grid-counts` | The number of bins when edges lie on a grid | 49 |
+| `grid-counts` | The number of bins when edges lie on a grid | 47 |
 
 Another 22 files are project pages and older manuscripts. The four notes on
 computing the ramp oracle stay parked. Splines, forests and Cantor histograms are

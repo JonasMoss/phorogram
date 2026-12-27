@@ -73,4 +73,4 @@ So $m$ equal cells between the sample minimum and maximum are enough if the rang
 1. **The remark on the sample range in Lean.** Theorem 3 is done: `line_sharp_risk`, `line_knots_uniform`, `line_any_knots`, `line_scale_knots`.
 2. **Counts.** The theorems are about the loss. The number of bins does depend on the grid at the order of magnitude, see [grid-law.md](grid-law.md).
 
-**Scope.** On the line the project is limited to densities in $H^1(\mathbb R)$. No condition on the support is needed for the risk. Densities with a jump, for example at an unknown edge of the support, are not in $H^1(\mathbb R)$ and are not treated. There a knot would have to be within $o(n^{-2/3})$ of the jump.
+**Scope.** On the line the project is limited to densities in $H^1(\mathbb R)$. No condition on the support is needed for the risk. Densities with a jump, for example at an unknown edge of the support, are not in $H^1(\mathbb R)$ and are not treated here. For free knots see [bounded-variation.md](bounded-variation.md). There a knot would have to be within $o(n^{-2/3})$ of the jump.

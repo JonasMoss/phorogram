@@ -8,6 +8,7 @@ both the loss attained by the histogram and the number of bins it uses.
 Each entry covers one topic and can be read alone. More are planned in
 [CONSOLIDATION.md](../CONSOLIDATION.md).
 
+- [The best partition for the sample](entries/oracle-loss.md): what hindsight gains, and how many bins or allowed edges it takes
 - [Least width and price per bin](entries/width-and-price.md): what it costs to choose the bins by their fit to the data
 
 ## Manuscripts

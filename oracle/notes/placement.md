@@ -1,16 +1,16 @@
 # Where to place a given number of grid points, and a stress test for the pilot
 
-**Status.** Heuristics and small computations. Nothing here is proved unless it says so. Code: [sim/placement](../sim/placement/README.txt). $T=n^{1/3}$.
+**Status.** Heuristics and small computations, most of which are now theorems, see [the entry](../entries/oracle-loss.md#3-allowed-edges-fixed-before-the-data). In particular $p=\frac12$ and the best placement below are proved in Lean. Code: [sim/placement](../sim/placement/README.txt). $T=n^{1/3}$.
 
 ## 1. Placement
 
 The local unit of length is $\ell(x)=(f/(nf'^2))^{1/3}$. Let $\varphi(r)$ be the least cost per unit length in the Gaussian model on a mesh with $r$ cells per unit, so $\varphi(r)=C(1/r)$ in [grid-general.md](grid-general.md), $\varphi(r)\to C$ as $r\to\infty$ and $\varphi(r)\approx r+\frac1{12r^2}$ for small $r$. On a grid with $G\sim\lambda T$ cells and density of knots $\rho$ the risk should satisfy
 $$n^{2/3}\,\mathbb E\min_HL\to\int(f|f'|)^{2/3}\,\varphi\Bigl(\lambda\rho\,(f'^2/f)^{-1/3}\Bigr)dx .$$
-This is proved in Lean for every $f\in H^1[0,1]$ and every integrable $\rho$ that is bounded below by a positive number (`placed_critical_risk`), also for a $\rho$ estimated from an independent sample (`placed_risk_indep`). It is open for a $\rho$ estimated from the same sample. The constant there is written as `gridC`.
+This is proved in Lean for every $f\in H^1[0,1]$ and every integrable $\rho$ that is bounded below by a positive number (`placed_critical_risk`), also for a $\rho$ estimated from an independent sample (`placed_risk_indep`). For a $\rho$ estimated from the same sample see `sample_menu` and `menu_sample_sharp`. The constant there is written as `gridC`.
 
 *Best placement.* This is a heuristic, but `placed_optimal` (Lean) proves that a $\rho$ bounded below that satisfies the pointwise condition is the best one of its class. Minimize over $\rho\ge0$ with $\int\rho=1$. With $r(x)=\lambda\rho(f'^2/f)^{-1/3}$ the condition is
 $$-\varphi'(r(x))\,f(x)=\mu .$$
-If $\varphi(r)-C\approx cr^{-p}$, then $r\propto f^{1/(1+p)}$. A knot moved by $w$ near a crossing suggests $p=\frac12$. The values in the table fit $p\approx0.6$. On nested meshes of the same path (`couple.cpp`), which need no value of $C$, the local exponent falls from $0.73$ at $r=2$ to between $0.52$ and $0.60$ for $64\le r\le1024$. So $p=\frac12$ fits the data, and it is not proved. With $p=\frac12$
+If $\varphi(r)-C\approx cr^{-p}$, then $r\propto f^{1/(1+p)}$. A knot moved by $w$ near a crossing suggests $p=\frac12$. The values in the table fit $p\approx0.6$. On nested meshes of the same path (`couple.cpp`), which need no value of $C$, the local exponent falls from $0.73$ at $r=2$ to between $0.52$ and $0.60$ for $64\le r\le1024$. So $p=\frac12$ fits the data, and it is now proved (`phi_limit`). With $p=\frac12$
 $$\rho\propto f^{1/3}|f'|^{2/3}.$$
 
 | $r$ | 0.55 | 1 | 2 | 4 | 8 | 16 | 32 | 96 |

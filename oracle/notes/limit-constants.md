@@ -487,7 +487,7 @@ With $c_P\approx0.84\pm0.05$ the constant is $(0.47\pm0.04)\,Q^{6/5}$. If $Q=\in
 * *What holds for large $n$.* Fix $\varepsilon$ and one large $\lambda$ (or one small $\delta$). For $n\ge n_0(f,\lambda,\varepsilon)$ the loss, the bin density or the number of bins is within a factor $1\pm\varepsilon$ of the formula, with high probability. For the loss this means the factor for the excess over $O$. No bound for $n_0$ is known.
 * *A diagonal sequence.* So there are $\lambda_n\to\infty$ and $\delta_n\to0$ for which the formulas hold along $n$. They may have to move very slowly, depending on $f$. No rate is proved.
 * *The order of the limits matters.* By Theorem B of [sharp-count-lean.md](sharp-count-lean.md) all histograms with loss close enough to $L_*$ have at most a multiple of $n^{2/3}$ occupied bins, with probability tending to $1$. Neighbouring empty bins can be merged. So for $\lambda\ge C(f)n^{1/3}$ $L_K=L_*$, and the excess is $0$, not of order $\lambda^{-5}$. So Corollary B is false if $\lambda$ grows that fast.
-* *Joint limits.* For menus this is M10 of menu-plan.md. It is open. The menu of all multiples of $1/n^{2/3}$ is not covered.
+* *Joint limits.* For menus the order is known for all $G\ge n^{1/3}$, see [many-knots-rate.md](many-knots-rate.md). The constant is open.
 
 ## 15. What Lean would need
 

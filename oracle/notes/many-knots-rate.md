@@ -411,7 +411,6 @@ $$\mathbb E(L_S-L_*)\ge\mathbb E(L_{\tilde S}-L_{\tilde S\cup\mathcal A})\ge\fra
 
 ## 8. Open
 
-* The order $\frac1G$ for $G\gg n$. Theorem 3 gives an upper bound with a poor exponent and no lower bound.
 * Convergence of $n^{2/3}(G/T)^{1/2}\,\mathbb E(L_G-L_*)$ for $G/T\to\infty$. For the Brownian model the limit exists ([phi-law-finite.md](phi-law-finite.md)). The candidate here is $c_\varphi\int\theta^{1/2}(f|f'|)^{2/3}$ with $\theta=(f'^2/f)^{1/3}$ and $c_\varphi=\lim\sqrt r(\varphi(r)-C)$.
 * The line. Theorem 2 should carry over, since only one interval is used, but this is not proved. Step (a) of section 5.2 uses that the total length is $1$. Theorem 1 uses $\int|f'|<\infty$ and a compact interval.
 * A rate for $n^{2/3}\,\mathbb EL_*\to C\int(f|f'|)^{2/3}$. The theorems compare $L_G$ with $L_*$ only.
