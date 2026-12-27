@@ -3,14 +3,21 @@ module
 public import HaarRisk.KnotPruning
 public import HaarRisk.KnotBlocks
 public import HaarRisk.KnotSandwich
+public import HaarRisk.KnotBrownian
+public import HaarRisk.KnotListGap
+public import HaarRisk.KnotFreeMax
 import Mathlib.Tactic
 
-/-! # Gaussian selection on a fixed tree
+/-! # Gaussian selection on one or many trees
 
 See oracle/notes/knot-stein.md, "Selection from a fixed tree" and
 "How much width cost must remain?". The risk identity is
 `Menu.refinement_identity`, the lower bounds are `SplitTree.tree_oracle`
 and `SplitTree.tree_cubic`, and sharpness is `midpoint_sharpness`.
+
+For "Choosing a tree on the same data", see `Many.brownian_many` (7).
+For "Why preassigned trees miss the free optimum", see
+`ListGap.comparison` and `ListGap.tree_comparison` (10).
 
 Here we average the noise of the forced block boundaries and the global
 constant to recover the midpoint experiment from binwise loss. -/

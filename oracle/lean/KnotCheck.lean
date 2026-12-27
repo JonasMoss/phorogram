@@ -29,3 +29,32 @@ open OracleCount.Knot
 #print axioms Blocks.member_byBin
 #print axioms Blocks.mean_loss
 #print axioms Blocks.mean_noise
+
+#print axioms Menu.tilt_bound
+#print axioms SplitTree.mass
+#print axioms charge_bound
+#print axioms shortfall
+#print axioms Menu.tail
+#print axioms Many.Selection.finite_bound
+#print axioms Many.many_trees
+#print axioms Cut.haar_law
+#print axioms SplitTree.Layout.valid
+#print axioms SplitTree.Layout.fromPath_eq
+#print axioms Many.Design.risk_eq
+#print axioms Many.Design.deficit_eq
+#print axioms Many.brownian_many
+
+#print axioms Free.gain
+#print axioms Free.path_support
+#print axioms Free.success_probability
+#print axioms Free.block_tests
+#print axioms ListGap.jump_law
+#print axioms ListGap.low_bound
+#print axioms ListGap.block_comparison
+#print axioms ListGap.optimum_measurable
+#print axioms Free.attained
+#print axioms Free.tree_count
+#print axioms ListGap.universal
+#print axioms ListGap.quantitative
+#print axioms ListGap.comparison
+#print axioms ListGap.tree_comparison
