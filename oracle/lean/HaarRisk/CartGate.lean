@@ -1,5 +1,6 @@
 module
 public import HaarRisk.CartShort
+import Mathlib.MeasureTheory.Integral.DominatedConvergence
 import Mathlib.Tactic
 
 /-! Short terminal trees for one long root. The exterior conditioning,
@@ -47,6 +48,32 @@ theorem price_bounds (T : Tree) (t : ℝ) (ht : 0 ≤ t) :
     exact ⟨add_nonneg (add_nonneg ha hl) hr, h.trans (min_le_left _ _),
       le_min (h.trans (min_le_right _ _))
         (add_le_add (add_le_add (min_le_right _ _) hl'') hr'')⟩
+
+/-- Keep payments for at most d cuts. A tip reached at depth d still
+pays its bias up to the incoming budget. Unfinished subtrees pay zero. -/
+def early : ℕ → Tree → ℝ → ℝ
+  | _, .tip b _, t => min t b
+  | 0, .split .., _ => 0
+  | d+1, .split b n p _ _ _ l r, t =>
+    let a := min (min t b) n
+    let u := min t b - a
+    a + early d l (p*u) + early d r ((1-p)*u)
+
+theorem early_bounds (d : ℕ) (T : Tree) (t : ℝ) (ht : 0 ≤ t) :
+    0 ≤ early d T t ∧ early d T t ≤ price T t := by
+  induction T generalizing d t with
+  | tip b hb => cases d <;> exact ⟨le_min ht hb, le_rfl⟩
+  | split b n p hb hn hp l r il ir =>
+    cases d with
+    | zero => exact ⟨le_rfl, (price_bounds (.split b n p hb hn hp l r) t ht).1⟩
+    | succ d =>
+      let a := min (min t b) n
+      let u := min t b - a
+      have ha : 0 ≤ a := le_min (le_min ht hb) hn
+      have hu : 0 ≤ u := sub_nonneg.mpr (min_le_left _ _)
+      obtain ⟨hl,hl'⟩ := il d (p*u) (mul_nonneg hp.1 hu)
+      obtain ⟨hr,hr'⟩ := ir d ((1-p)*u) (mul_nonneg (sub_nonneg.mpr hp.2) hu)
+      exact ⟨add_nonneg (add_nonneg ha hl) hr, add_le_add (add_le_add le_rfl hl') hr'⟩
 
 /-- At a short split with charge at least its bias gain, all savings are
 covered by the children's allowances. At the first cheaper split the whole
@@ -109,6 +136,19 @@ theorem horizon {l : ℕ → ℝ} (h0 : l 0 ≤ 96)
     | succ i ih => rw [pow_succ]; linarith [hs i]
   exact (hl 18).trans (by norm_num)
 
+/-- In inward coordinates, the last parent's discrepancy from the
+terminal slope is determined by its winning noise. -/
+theorem last_slope {s m y₀ y₁ r z : ℝ} (hs : 0 < s)
+    (h : y₀ = y₁ - m*s + r*z) : m - (y₁-y₀)/s = r*z/s := by
+  field_simp
+  linarith
+
+/-- The latest wall has reach less than s-32. The opposite wall has
+reach at most 32, so a positive length of free bridge separates them. -/
+theorem free_middle {s l d d' : ℝ} (hl : 96 < l) (hs : l = 2*(s+d))
+    (hd : -16 ≤ d') : (16-d) + (16-d') < s := by
+  linarith
+
 /-- At an ancestor endpoint, convert the signed contrast comparison
 to a bound on the terminal chord residual y, in inward coordinates. -/
 theorem wall {l r r₀ d t β y z : ℝ} (hl : 0 < l) (hr : 0 < r) (hr₀ : 0 < r₀)
@@ -159,6 +199,38 @@ theorem weighted_test (s : Finset ι) (g w : ι → Ω → ℝ)
   rw [integral_condExp (hm i), integral_sub (hg i hi) ((hw i hi).const_mul _),
     integral_const_mul] at h
   exact sub_nonneg.mp h
+
+/-- Replace the score inside each accepted core by its conditional mean
+given that it passed. Both weighted contributions vanish on rejection. -/
+theorem replace_score (s : Finset ι) (g j : ι → Ω → ℝ)
+    (m : ι → MeasurableSpace Ω) (hm : ∀ i, m i ≤ m₀)
+    (hg : ∀ i ∈ s, Integrable (g i) μ) (hj : ∀ i ∈ s, Integrable (j i) μ)
+    (he : ∀ i ∈ s, μ[g i | m i] =ᵐ[μ] μ[j i | m i]) :
+    (∫ x, ∑ i ∈ s, g i x ∂μ) = ∫ x, ∑ i ∈ s, j i x ∂μ := by
+  rw [integral_finsetSum s hg, integral_finsetSum s hj]
+  apply Finset.sum_congr rfl
+  intro i hi
+  have h := integral_congr_ae (he i hi)
+  rwa [integral_condExp (hm i), integral_condExp (hm i)] at h
+
+open Filter Topology
+
+/-- Pass to the contact limit on the actual realized terminals. No
+uniform lower bound on the individual passage probabilities is needed. -/
+theorem contact_test {mass J : Ω → ℝ} {F : ℕ → Ω → ℝ} {score : ℝ}
+    (hm : Integrable mass μ) (hj : Integrable J μ)
+    (hf : ∀ n, AEStronglyMeasurable (F n) μ)
+    (hb : ∀ n, ∀ᵐ x ∂μ, ‖F n x‖ ≤ 2800)
+    (he : ∀ n, (∫ x, F n x ∂μ) = score)
+    (hl : ∀ᵐ x ∂μ, Tendsto (fun n => F n x) atTop (𝓝 (J x)))
+    (ht : ∀ᵐ x ∂μ, 3.001 * mass x ≤ J x) :
+    3.001 * (∫ x, mass x ∂μ) ≤ score := by
+  have h := tendsto_integral_of_dominated_convergence (fun _ => 2800) hf
+    (integrable_const _) hb hl
+  simp only [he] at h
+  have h' := integral_mono_ae (hm.const_mul 3.001) hj ht
+  rw [integral_const_mul, tendsto_nhds_unique h tendsto_const_nhds] at h'
+  exact h'
 
 end Conditioning
 

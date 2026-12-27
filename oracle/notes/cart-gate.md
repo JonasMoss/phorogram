@@ -6,7 +6,7 @@ Write $L=2\sqrt[3]6$ and use the [single-root conventions](cart-long.md#1-statem
 $$
                      LC(R)>3.0005\qquad(R>96).
 $$
-The price for removing the whole early history is uniformity over some potentially unusual inherited constraints. We give the test in Section 4.
+A [contact limit](cart-contact.md) removes the four strip and pin parameters from the test and allows shorter prefixes. The price for removing the whole early history is uniformity over some potentially unusual inherited constraints. We give the test in Section 4.
 
 ## 1. A lower bound that can be averaged along one branch
 
