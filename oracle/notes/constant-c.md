@@ -8,23 +8,23 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 
 | | Statement | Basis |
 |---|---|---|
-| A | $c=0.152\pm0.005$, $\beta=0.1305\pm0.004$ | simulation. The sampling error of $\beta$ is $0.0005$, the rest is my range for the limit $r\to\infty$ and then $\rho\to0$ |
-| A | optimizing over cell ranges gives $c\approx0.153$, $C\approx0.220$ | Simulation, section 3, route 3. Proposition 10 justifies the limit (Paper, refereed by two AI agents), with no rate |
-| A | a second route, through differences of $\varphi$: $c=0.151\pm0.015$ | simulation, same paths, no kinks used |
-| B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
-| B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
-| B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and compatible with the simulation if a second term is allowed |
-| C | $0.01005<c\le2\gamma<1.1652$ | Paper, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
-| C | $c>0.01103$ | Computer-assisted, Proposition 9 with the parabolic lower bound on $C$ |
-| C | $c<2\gamma$ | proved, with the uniqueness of the ground state |
-| C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | proved, section 5, with the uniqueness |
-| C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | proved, section 5 |
+| A | $c=0.152\pm0.005$, $\beta=0.1305\pm0.004$ | **Simulation**. The sampling error of $\beta$ is $0.0005$, the rest is my range for the limit $r\to\infty$ and then $\rho\to0$ |
+| A | optimizing over cell ranges gives $c\approx0.153$, $C\approx0.220$ | **Simulation**, section 3, route 3. See [Proposition 10](#route-3-optimize-over-the-entire-range-of-each-cell) for convergence without a rate |
+| A | a second route, through differences of $\varphi$: $c=0.151\pm0.015$ | **Simulation**, same paths, no kinks used |
+| B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | **Paper**, section 2, with the uniqueness of the ground state |
+| B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
+| B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
+| C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
+| C | $c>0.01103$ | **Computer-assisted**, Proposition 9 with the [section 3c lower bound on $C$](brownian-constant.md#3c-a-lower-bound-from-chords-over-a-parabola). Independent of section 3e |
+| C | $c<2\gamma$ | **Paper**, with the uniqueness of the ground state |
+| C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
+| C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
 
-The value $c_H\approx0.15$ in limit-constants.md was right. But the same fit with better data gives $0.135$, which is too small (section 3).
+**Simulation.** The estimate $c_H\approx0.15$ in [limit-constants.md](limit-constants.md) agrees with the three estimates in section 3. Repeating the original fit with the larger data set gives a lower estimate of $0.135$.
 
 ## 2. The plain chain has the same $\beta$
 
-In Lean $c=2\gamma\cdot$`kinkLim`, where `kinkLim` is the limit of the kinks of a chain with a penalty on short bins, and the penalty tends to zero last (`lawC_eq_zeta`). For the plain optimal chain Lean has only $\liminf_r\beta(r)\ge$ `kinkLim` (`plain_kinks_ge`).
+**Lean.** $c=2\gamma\cdot$`kinkLim`, where `kinkLim` is the limit of the kinks of a chain with a penalty on short bins, and the penalty tends to zero last ([`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). For the plain optimal chain Lean has only $\liminf_r\beta(r)\ge$ `kinkLim` ([`plain_kinks_ge`](../lean/PhiFinite/ConstPlain.lean)).
 
 **Theorem 1.** $\beta(r)\to\beta$ as $r\to\infty$, and $\beta=$ `kinkLim`. More precisely, for $\ell=\ell_r\ge r$ and a random mesh point as origin, $\sum_{p\in K_r\cap[0,1)}|\kappa_p|\to\sum_{p\in\mathcal K\cap[0,1)}|\kappa_p|$ in $L^1$.
 
