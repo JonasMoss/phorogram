@@ -4,7 +4,7 @@
 
 ## Long-root handoff
 
-**Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired 82-range calculation](cart-propagation.md#9-two-lines-in-the-82-range-calculation) is ready for testing. The [recovery page](../sim/cart/recovery/README.md) lists the restored data and checks.
+**Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired 82-range calculation](cart-propagation.md#9-two-lines-in-the-82-range-calculation) stops with an error at length cell 998. The [recovery page](../sim/cart/recovery/README.md) lists the restored data and checks.
 
 **Computer-assisted.** The [last recorded full-pruning calculation](cart-propagation.md#8-one-long-root) gave $LC(R)>1.0590$ for every $R>0$ in the Brownian model including the common root noise. It uses one inherited line and 82 signed noise ranges. The probability arguments and numerical lower sums still need review.
 

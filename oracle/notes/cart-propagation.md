@@ -157,7 +157,7 @@ lake env lean oracle/lean/CartCheck.lean
 
 ## 9. Two lines in the 82-range calculation
 
-**Conjecture.** Passing both endpoint constraints through the signed ranges may raise the lower bound in §8. The [paired calculation](../sim/cart/gate/paired_ranges.py) has not been run. The last recorded full-pruning result is still the one-line calculation. No human has read this extension.
+**Conjecture.** Passing both endpoint constraints through the signed ranges may raise the lower bound in §8. The [paired calculation](../sim/cart/gate/paired_ranges.py) stops with an error, see [below](#verification-still-needed). The last recorded full-pruning result is still the one-line calculation. No human has read this extension.
 
 For each length cell in $[2.5,7)$ store a symmetric table $V_i(H,K)$ with the twelve slopes from [the ranges calculation](cart-ranges.md) and $+\infty$ at each end. Outside those cells use the original recursion. The child state is determined by the exterior signed split and its noise, before testing the negative peak. Neither the peak event nor the choice to use the two-extrema estimate determines a child slope. There is no forced stop at 0.67.
 
@@ -177,6 +177,8 @@ $$
 This checks every nonpositive interval without credit for noise, as needed on a small switch. On agreement cap the extra payment at $T-b$. For the radii, a feasible outer bin reaches at least its inner edge and hence covers all earlier bins of the same sign. The existing threshold comparison uses that ordering by distance, independently of the ordering of child costs.
 
 ### Verification still needed
+
+**The run stops at length cell 998** with `assert pos == sorted(pos)` in `price_regions` of [ranges.py](../sim/cart/gate/ranges.py). That code needs the largest positive radius to be nondecreasing over the layers. With one line this follows from the ordering of child costs. With two lines a range further out can have a higher child cost, so its radius can be smaller when it becomes possible. Replacing the radii by their running maximum looks like a safe fix, since a larger radius only weakens the bound, but nobody has proved this. The 14 unit tests pass, the one-line minima agree with §8, and the restored Lean modules and data checks pass.
 
 From the repository root, with NumPy installed, run the following with assertions enabled.
 
