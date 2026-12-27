@@ -32,7 +32,9 @@ section 7 gives a finite-sample counterexample for the linear density.
 
 *No human has read this version. Two independent AI referees reviewed
 section 8 and the sparse cluster argument it uses at commit 6f737523.
-The other paper arguments remain unrefereed drafts. The literature
+Two more reviewed sections 6 and 7, one each, and found no gap
+([reports](../reviews/perfect-cic-referee.md)). The paper arguments in
+sections 2 to 4 remain unrefereed drafts. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
 *from the repository root.*
 
@@ -1091,7 +1093,9 @@ counts $1,\ldots,T$. Each of 12 batches estimates the expected gaps
 from 1,024 training experiments and evaluates the resulting penalties
 in 512 independent experiments. The penalties therefore include Monte Carlo
 error. All losses and gaps in the table are multiplied
-by $n^{2/3}$.
+by $n^{2/3}$. The mesh matters. In the [local model](../sim/cic/packed.txt)
+with slope 1, least width 1 and price 0 the loss is 1.54, 1.73 and 1.90 on
+meshes of 1/4, 1/8 and 1/16, and it has not settled.
 
 | $n$ | $T$ | Calibrated CIC | Hindsight | Mean regret (batch SE) | Same count |
 |---:|---:|---:|---:|---:|---:|
@@ -1168,6 +1172,9 @@ $$
  \frac{\int_0^1 |f'|^{2/3}}{2\sqrt[3]6}
  \left[\frac1n\left(\frac{(2/3)\log n}{\log\log n}\right)^2\right]^{2/3}.
 $$
+This closed form is slow to become accurate. With $\psi(t_1)=(2/3)\log n$
+the form $\int_0^1|f'|^{2/3}(t_1^2/n)^{2/3}/(2\sqrt[3]6)$ is larger by a factor
+of 2.2 at $n=10^3$ and 2.4 at $10^6$.
 In this last case both counts divided by $d$ converge to
 $6^{-1/3}\int |f'|^{2/3}$. These results concern ordinary least
 squares. They leave the separate likelihood question in
