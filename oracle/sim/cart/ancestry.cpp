@@ -242,9 +242,11 @@ struct Window {
 };
 int main(int argc,char** argv){
     bool confirm=argc==8 && std::string(argv[7])=="confirm";
-    if(!confirm && argc!=7) return 1;
+    bool paired=argc==8 && std::string(argv[7])=="paired";
+    if(!paired && !confirm && argc!=7) return 1;
     int m=std::stoi(argv[1]),T=std::stoi(argv[2]),R=std::stoi(argv[3]),H=std::stoi(argv[4]);
     int reps=std::stoi(argv[5]),seed=std::stoi(argv[6]);
+    if(paired && (m%128 || m<256)) return 1;
     if(m<8 || m%8 || T<1 || R<32 || H<4*R || reps<2) return 1;
     Tree t{2*std::cbrt(6.)/m,std::vector<double>((T+2*(H+1))*m+1)};
     t.cutoffCells=m/8;
@@ -253,6 +255,17 @@ int main(int argc,char** argv){
     std::array<Mean,8> means{};
     for(int rep=0;rep<reps;rep++){
         for(size_t j=1;j<t.w.size();j++) t.w[j]=t.w[j-1]+std::sqrt(t.mesh)*normal(rng);
+        if(paired){
+            for(int stride=16;stride>=1;stride/=2){
+                Tree sub{t.mesh*stride,std::vector<double>((t.w.size()-1)/stride+1)};
+                sub.cutoffCells=m/(8*stride);
+                for(size_t j=0;j<sub.w.size();j++) sub.w[j]=t.w[j*stride];
+                Window w(m/stride,T,R,H,sub);
+                double val=w.confirm(false);
+                std::cout<<seed<<','<<rep<<','<<m/stride<<','<<std::setprecision(17)<<val<<'\n';
+            }
+            continue;
+        }
         Window w(m,T,R,H,t);
         if(confirm){
             double val=w.confirm(false);
@@ -269,7 +282,7 @@ int main(int argc,char** argv){
         for(int j=0;j<8;j++) means[j].add(data[j]);
         std::cerr<<rep<<" pts="<<w.pts.size()<<" cache="<<w.memo.size()<<" "<<root<<" "<<z[0]<<" "<<z[1]<<" "<<z[2]<<" "<<z[3]<<"\n";
     }
-    if(confirm) return 0;
+    if(confirm || paired) return 0;
     std::cout<<m<<','<<T<<','<<R<<','<<H<<','<<reps<<','<<seed<<std::fixed<<std::setprecision(6);
     for(auto u:means)u.print(reps);
     std::cout<<'\n';

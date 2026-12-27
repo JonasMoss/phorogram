@@ -401,7 +401,7 @@ echo cells,blocks,R,reps,seed,stride,root,se_root,fixed,se_fixed,tiled,se_tiled,
 ### Requiring the winning parent
 
 [ancestry.cpp](ancestry.cpp) measures the covering-window scores in the
-[ancestor test](../../notes/cart-status.md#requiring-the-winning-parent).
+[ancestor test](../../notes/cart-ancestry.md).
 Lengths are in blocks, the cap is 8 and the free cutoff is 1/8. Arguments
 give cells per block, window length, lower and upper frontier lengths,
 path count and seed. The exploration compares contact endpoints, a
@@ -432,3 +432,50 @@ for seed in 11401 11402 11403 11404; do
     /tmp/ancestry 1024 256 64 256 96 "$seed" confirm
 done
 ```
+
+The [exploratory rows](ancestry.csv) are reproduced by the four commands
+below. The build also supports a paired comparison using 40 further paths
+at five resolutions. In paired mode every coarse path uses a subset of
+the finest path's points. Each experiment starts from a new seed.
+
+```sh
+/tmp/ancestry 512 256 32 128 64 1001
+/tmp/ancestry 512 256 64 256 48 1002
+/tmp/ancestry 1024 256 64 256 40 1003
+/tmp/ancestry 512 256 128 512 16 1004
+for seed in 11501 11502 11503 11504; do
+    /tmp/ancestry 4096 256 64 256 10 "$seed" paired
+done
+python3 check_ancestry.py
+```
+
+[check_ancestry.py](check_ancestry.py) reads the [confirmation scores](grouped.csv)
+and [paired scores](nested.csv). It checks the seeds, path indices and
+score range, and verifies the test and confidence inequalities using the
+saved decimals as exact fractions. This verifies the arithmetic on the
+files. It cannot verify the simulated paths or rounding in the C++ scores.
+
+**Search details.** At lengths above $R$ only contact cuts compete.
+On the range event of [the proposition](../../notes/cart-ancestry.md#four-window-scores)
+this is the full competition. Off the event the exploratory values can
+differ, at a cost already allowed for by (A). For confirmation and paired
+runs a stronger global range check returns zero on failure. In both of
+these modes, for a parent of block length $l$, compare with a candidate
+at displacement $d_0$ from its midpoint. A winner at $d$ has
+$$
+ A l^2(1-v(d))\le A l^2(1-v(d_0))+2D/A,
+ \quad A=\sqrt3/2,\quad v(d)=\sqrt{1-4d^2/l^2},
+$$
+where $D$ is the range in block Brownian coordinates. Hence
+$d^2\le 2d_0^2+2D$ by $2d^2/l^2\le1-v(d)\le4d^2/l^2$.
+The program enlarges this bound using the physical range $\sqrt L D$
+and rounds outwards. Below the frontier the hull search uses both signs
+and [the same argument as the stride sweep](#allowing-every-mesh-endpoint).
+The shortest path starts at any contact at or before the left edge, and
+ends at any contact at or beyond the right edge. A group's weight comes
+from the overlaps with its bottom tiles. No endpoint is fixed by the window.
+
+The observed density column counts candidate contacts per block on
+the padded region. Each `se_` column is a standard error across paths.
+The parent and group gains are paired differences. The upper-interval
+comparison is separate. It need not exceed the grouped score.

@@ -181,8 +181,8 @@ fitted-trees	base	oracle/note/cart-limits.tex	7440	0
 fitted-trees	base	oracle/note/cart-width.tex	2804	0
 fitted-trees	base	oracle/note/priced-trees.tex	6936	0
 fitted-trees	base	oracle/notes/adaptive-splitting.md	2157	0
-fitted-trees	base	oracle/notes/cart-status.md	2956	31
-fitted-trees	base	oracle/notes/cart.md	1683	0
+fitted-trees	base	oracle/notes/cart-status.md	6980	31
+fitted-trees	base	oracle/notes/cart.md	1826	0
 fitted-trees	proof	oracle/notes/cart-blocks.md	1901	0
 fitted-trees	proof	oracle/notes/cart-two.md	2347	0
 fitted-trees	proof	oracle/notes/grow-and-prune.md	4156	0
@@ -499,4 +499,10 @@ fitted-trees	keep	oracle/sim/cart/cutoff.csv	21	0
 fitted-trees	keep	oracle/sim/cart/tiling.csv	13	0
 fitted-trees	keep	oracle/sim/cart/sweep.cpp	324	0
 fitted-trees	keep	oracle/sim/cart/placement.csv	45	0
-fitted-trees	keep	oracle/sim/cart/ancestry.cpp	713	0
+fitted-trees	keep	oracle/sim/cart/ancestry.cpp	745	0
+fitted-trees	proof	oracle/notes/cart-ancestry.md	2907	2
+fitted-trees	keep	oracle/lean/HaarRisk/CartAncestry.lean	536	0
+fitted-trees	keep	oracle/sim/cart/ancestry.csv	5	0
+fitted-trees	keep	oracle/sim/cart/grouped.csv	385	0
+fitted-trees	keep	oracle/sim/cart/nested.csv	201	0
+fitted-trees	keep	oracle/sim/cart/check_ancestry.py	217	0

@@ -1,6 +1,6 @@
 # CART and Kakutani histograms — research status
 
-**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open. Under the fixed-root estimates, [free placement](#how-much-can-unrestricted-placement-save) has vanishing advantage over the best deterministic length at large scales.
+**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open. A separate [ancestor test](cart-ancestry.md) passed on a fixed mesh. Under the fixed-root estimates, [free placement](#how-much-can-unrestricted-placement-save) has vanishing advantage over the best deterministic length at large scales.
 
 ## Long-root handoff
 
@@ -266,7 +266,9 @@ All four single-root means exceed 3. All four freely placed mesh tilings average
 
 ### Requiring the winning parent
 
-**Simulation.** The [parent experiment](../sim/cart/README.md#requiring-the-winning-parent) compares contact endpoints, separate parents and groups of tiles that have to be grown from the same ancestor. It includes a separate test on fresh paths of the mean grouped score on a fixed mesh. The continuous inequality remains open.
+**Paper.** [The ancestor test](cart-ancestry.md) gives a lower bound for every sufficiently long root up to an end correction. It uses a window of 256 blocks and allows every compatible endpoint. Lower tiles must come from a common CART tree within each larger group. The test needs no profile estimate. Two AI agents reviewed parts of the argument and code. No human has read it.
+
+**Simulation.** [On a fixed mesh](cart-ancestry.md#test-on-fresh-paths) of 1,024 cells per block the test gives a 99.9% lower limit of 3.00947 for the long-root lower limit, assuming accurate independent samples. The [grouped score converges](cart-ancestry.md#convergence-of-the-grouped-experiment) as the mesh is refined, on paper. The missing step is a quantitative error bound or a direct lower estimate of the continuous expectation.
 
 ## What to verify next
 
@@ -275,7 +277,7 @@ All four single-root means exceed 3. All four freely placed mesh tilings average
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
+   lake build HaarRisk.CartAncestry HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
    lake env lean oracle/lean/CartCheck.lean
    ```
 

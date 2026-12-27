@@ -1,3 +1,4 @@
+import HaarRisk.CartAncestry
 import HaarRisk.CartAlign
 import HaarRisk.CartAnchor
 import HaarRisk.CartAudit
@@ -28,6 +29,8 @@ import HaarRisk.CartDepth
 
 open OracleCount.Cart
 
+#print axioms Ancestry.contact
+#print axioms Ancestry.product_test
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half
