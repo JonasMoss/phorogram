@@ -14,7 +14,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.FixedBin
 
-private def quotient (z y : ℝ) :=
+def quotient (z y : ℝ) :=
   (10030075 - 9880000000*z/3267)
   + (120401500 - 118600000000*z/3267) * y^1
   + (1400007525 - 1379060000000*z/3267) * y^2
@@ -29,7 +29,7 @@ private theorem factor (y : ℝ) :
   linear_combination ((y^2-1) * y^8 * ((49400000-395000000*y)/3267)^2) *
     (Real.sq_sqrt (by norm_num : (0 : ℝ) ≤ 11))
 
-private theorem quotient_bounds {y : ℝ} (hy : |y| ≤ 1) :
+theorem quotient_bounds {y : ℝ} (hy : |y| ≤ 1) :
     1/25 ≤ quotient (Real.sqrt 11) y ∧ quotient (Real.sqrt 11) y ≤ 5/4 := by
   have lo : 3316624790355399849 / 10^18 ≤ Real.sqrt 11 :=
     Real.le_sqrt_of_sq_le (by norm_num)
@@ -57,7 +57,7 @@ theorem score_formula {t : ℝ} (ht : 0 < t) (hu : t < 1) :
   field_simp
   ring
 
-private theorem gap_eq {t : ℝ} (ht : 0 < t) (hu : t < 1) :
+theorem gap_eq {t : ℝ} (ht : 0 < t) (hu : t < 1) :
     65/64 - M t = quotient (Real.sqrt 11) (2*t-1) * (t-first)^4 * (t-second)^2 := by
   rw [score_formula ht hu]
   unfold first second
