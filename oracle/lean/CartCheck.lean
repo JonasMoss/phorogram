@@ -12,6 +12,7 @@ import HaarRisk.CartAlign
 import HaarRisk.CartBranch
 import HaarRisk.CartAnchor
 import HaarRisk.CartGrid
+import HaarRisk.CartSweep
 
 open OracleCount.Cart
 
@@ -110,3 +111,12 @@ open OracleCount.Cart
 #print axioms Grid.cover
 #print axioms Grid.sufficient
 #print axioms Grid.all_sites
+#print axioms Sweep.scaled
+#print axioms Sweep.prices
+#print axioms Sweep.endpoints
+#print axioms Sweep.witness
+#print axioms Sweep.price_le
+#print axioms Sweep.contribution
+#print axioms Sweep.cover
+#print axioms Sweep.joint
+#print axioms Sweep.full_octave
