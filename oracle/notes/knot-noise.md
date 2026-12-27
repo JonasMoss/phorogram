@@ -20,9 +20,14 @@ at floor $1.9$ and price zero. At radius six, [increment boxes](#cost-of-the-dir
 can lose the entire improvement over the bias. [Boxes in the mesh heights](#integrating-over-heights-instead-of-increments)
 avoid this obstruction. A [comparison of three bins with two](#grouping-paths-by-height-barriers)
 gives a common bound on many height boxes and quantifies the gain over
-the pointwise minimum without the score constraint. Whether the mean at
-this radius exceeds $r_*$ is open. [Dropping the score](#a-benchmark-without-the-score)
-puts the mean minimum below $0.702$. See [how to resume the calculation](#resuming-the-radius-six-calculation).
+the pointwise minimum without the score constraint. The [tent bound](#a-tent-of-arbitrary-height)
+grows quadratically on large peaks. The [tail probabilities](#how-often-a-large-loss-is-forced)
+have matching upper and lower bounds up to constants.
+At $d=1.9$ the [pointwise benchmark](#how-many-paths-must-the-score-comparison-cover)
+has mean below $0.325$. Even using the full score comparison on
+any $7.5\%$ of paths and that benchmark elsewhere falls short.
+Whether the mean over all paths exceeds $r_*$ is open.
+See [how to resume the calculation](#resuming-the-radius-six-calculation).
 
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
 gap at all floors and prices. Reusing the data increases the mean noise
@@ -1179,16 +1184,19 @@ the cheapest density $c(I)$ among **all** bins $I$ of length in
 $[d,2d]$ containing the point, allowing a different bin at each
 point. At $d=1.9$ we have
 $$
- 0.3049 < E G \le E Z_{6d,d},\qquad E G < 0.702 .
+ 0.3049 < E G \le E Z_{6d,d}.
 $$
 This is a separate baseline for the local problem. The
 [global risk bound](bin-response.md#9-a-continuous-test-across-the-cuts)
 $R(1.9,0)>0.6509$ does not give the same lower bound for the smaller
-local minimum. The upper bound here applies even if one insists on
-a single partition across the test interval but drops the score
-condition. No independent review has been made. No human has read this.
+local minimum. The [sharper upper bound below](#how-many-paths-must-the-score-comparison-cover)
+uses different bins at each point. The computer-assisted lower bound
+awaits independent review. No human has read this.
 
-**Upper bound.** Try two partitions with width $d$, one with a cut
+**A single partition without the score (Paper).** Even using a common
+partition across the test interval, the mean minimum without the score
+condition is below $0.702$. This argument awaits independent review.
+No human has read this. Try two partitions with width $d$, one with a cut
 at the origin and one shifted by half a bin. Both fit the endpoint
 strips. Let $J_0,J_1$ denote their central noise costs multiplied by
 $d$. Each has mean one. Use two independent standard normal coordinates
@@ -1210,7 +1218,7 @@ $E|X^2-Y^2|=4/\pi$, this gives $E|J_0-J_1|\ge3/(2\pi)$.
 Thus the mean of the cheaper cost is at most
 $d^2/12+(1-3/(4\pi))/d<0.702$.
 
-**Lower bound.** Fix a point. In units of $d$, read independent
+**Lower bound for $E G$ (Computer-assisted).** Fix a point. In units of $d$, read independent
 standard Brownian increments $B_1,B_2$ on the left and right,
 oriented so their sum is the increment across the bin divided by
 $\sqrt d$. For left and right lengths $s,t$, put $l=s+t$,
@@ -1407,6 +1415,435 @@ quadratic Taylor bounds at $1/(200t)$ raised to the power $k^2$
 with outward rounding to $10^{-18}$. Subsequent products and sums
 are exact. Finally use $Z\ge G$ everywhere to get the mean bound.
 
+### How many paths must the score comparison cover?
+
+**Proposition (Paper).** At zero price let $Z=Z_{6d,d}$ and $b=d^2/12$
+for $d>0$. For the pointwise benchmark $G$,
+$$
+ E G\le b+\frac{1-3/\pi}{d}.
+$$
+At $d=1.9$ this is below $0.325$. For **every** path event $F$
+of probability at most $0.075$,
+$$
+ E G+E[(Z-G)1_F]<0.82<r_* .
+$$
+Thus even exact evaluation on the most favourable $7.5\%$ of paths
+cannot certify the comparison if one uses only $G$ on the rest.
+This does not preclude using stronger bounds on those paths.
+An independent AI agent checked these bounds. No human has read this.
+
+**All translates of a unit bin.** In the units of the
+[height barriers](#grouping-paths-by-height-barriers), fix a point $x$.
+The noise increments
+$X(s)=B(x+s)-B(x+s-1)$, $0\le s\le1$, have covariance $1-|s-t|$.
+Given their two independent standard normal endpoints, this is a
+linear interpolation plus a standard bridge multiplied by $\sqrt2$,
+as follows by subtracting the endpoint covariances.
+With $Q=\bar\Phi$ and $\varphi$ the standard normal density, reflection
+on the bridge gives, for $y\ge0$,
+$$
+ \begin{aligned}
+ \Pr\{\min_s X(s)>y\}
+ &=Q(y)^2-\int_{a,b'>0}\varphi(y+a)\varphi(y+b')e^{-ab'}\,da\,db'\\
+ &=Q(y)^2-\varphi(y)[\varphi(y)-yQ(y)] .
+ \end{aligned}
+$$
+In the integral put $v=a+b'$ to get
+$\varphi(y)\int_0^\infty v\varphi(y+v)\,dv$.
+The probability for $\min_s|X(s)|>y$ is twice this by continuity
+and symmetry. Integration by parts gives
+$$
+ \int_0^\infty yQ(y)^2\,dy
+ =\int_0^\infty y^2\varphi(y)Q(y)\,dy
+ =1/8-1/(4\pi),\qquad
+ \int_0^\infty y\varphi(y)^2\,dy=1/(4\pi).
+$$
+Hence $E\min_s X(s)^2=1-3/\pi$. Every point may use its own
+translate, giving the bound for $E G$ by integration.
+
+**The cost on a rare event.** Still at a fixed point, let $H$
+be the largest excess over $A$ of the scaled loss density among
+bins containing that point of lengths $1\le l\le2$. For $v\ge10$
+and $d=1.9$, a bin attaining $H>v$ must have
+$$
+ |\Delta B|>l\sqrt{v-A(l^2-1)}\ge \sqrt v\,(1+l)/2 .
+$$
+For the second inequality square both sides and use
+$4A l^2(l+1)/(3l+1)\le 12A<10$.
+For a positive increment the sum of two independent Brownian suprema
+with drift $-\sqrt v/2$, one on each side, must therefore exceed
+$\sqrt v/2$. Each is exponential of rate $\sqrt v$. Allowing both
+signs gives $\Pr(H>v)\le2(1+v/2)e^{-v/2}$.
+At every point pay 10 on $F$ and the excess over 10 everywhere.
+Averaging and using $G\ge b$ gives
+$$
+ d E[(Z-G)1_F]\le 10\Pr(F)+28e^{-5}.
+$$
+Since $e^5>148$ by its Taylor sum through degree 12 and
+$\pi<3.14160$, the two bounds give the claim.
+
+### A tent of arbitrary height
+
+**Proposition (Paper).** Use the units and notation of [the height barriers](#grouping-paths-by-height-barriers).
+Fix any $d>0$ at zero price, $Z=Z_{6d,d}$, $b=d^2/12$ and
+$G$ as in the [pointwise benchmark](#a-benchmark-without-the-score).
+Put $f(x)=(1-|x|)_+$ and
+$$
+ a=B(0)-[B(-1)+B(1)]/2,\quad E=B-af,\quad
+ R=\operatorname{osc}_{[-4,4]} E.
+$$
+At zero price, for every continuous path and $a\ne0$,
+$$
+ d(Z-b)\ge
+ \left(|a|-T-R-\frac{3R^2+7TR+6A}{|a|}\right)_+^2,
+ \qquad d(G-b)\le 3A+R^2 .
+ \tag{P}
+$$
+The first bound is sharp to leading order for bounded $R$ as $|a|$ grows.
+It covers peaks and troughs, including bins that barely enter the test interval.
+An independent AI agent checked this argument. No human has read this.
+
+**Proof.** For any continuous path an exact maximiser exists at fixed
+endpoints by compactness. Split bins longer than two as needed, which
+cannot decrease the score at zero price. Restrict a candidate
+between the nearest cuts strictly to the left of $-2$ and strictly to the right of $2$. They exist, lie in $[-4,4]$
+and leave at most five inner cuts by spacing. Compare to a list with
+knots $-1,0,1$, filling each remaining span $1<r\le3$ by
+$\lceil r\rceil-1$ equal bins. There is spare length, so the
+[restriction argument](#finite-windows-with-unknown-endpoints)
+covers even the relaxed test. The increase of the sum of cubed lengths
+is at most $12$. Subtract the common span and use
+$r[(r/(\lceil r\rceil-1))^2-1]\le6$ per side.
+
+Let $P$ denote averaging on candidate bins, $Q$ averaging on challenger
+bins, $u=f'$, $z=PB'$ and $y=\langle u,z\rangle$. Averages of path
+derivatives mean increments over lengths. The noise part of the central
+loss in scaled units is $\tfrac12\int_{-1}^1 z^2\ge y^2/4$. Outside
+that integral use the entire restricted span. Since $Qu=u$ and
+$\langle u,E'\rangle=0$,
+$$
+ \|QB'\|^2\ge 2a^2,\qquad
+ \|z\|^2=ay+a\langle Pu,E'\rangle+\|PE'\|^2
+       \le ay+2|a|R+6R^2 .
+$$
+Indeed $\|Pu\|_1\le2$, all lengths are at least one and there
+are at most six bins.
+
+Two estimates control the cross term with the line.
+First $|\langle x,(P-Q)u\rangle|\le1$.
+On each unit half of the tent the integral of $x-Px$ has magnitude
+at most $1/2$. If the unit lies within a single bin, compare midpoints.
+If split at a cut, the two integrals have opposite signs, and a
+piece of length $p$ contributes magnitude at most $p(2-p)/2$.
+Second $|\langle x,(P-Q)E'\rangle|\le7R$.
+Integrate by parts to compare the integrals of the two linear
+interpolants of $E$. Both are positive sums of ordinates of total
+weight at most eight, with at least a half at each common endpoint.
+Cancel these two half masses first.
+
+The score of the first list up to common terms is
+$\|z\|^2+2T\langle x,z\rangle-A\sum l^3$.
+Thus $ay+2|a|R+6R^2\ge 2a^2-2T|a|-14TR-12A$.
+Use $d(Z-b)\ge\inf y^2/4$ to finish the first claim. For $G$ at
+$x\in[-1,1]$ take the symmetric bin of radius $\max(1/2,|x|)$,
+on which the tent increment is zero. Conversely every candidate has
+$dC_d\le 4A+(\sqrt2|a|+\sqrt6 R)^2/2$ by the norm bound on $PE'$
+and $\|Pu\|\le\sqrt2$.
+
+**Conditioning.** Under Brownian motion $a\sim N(0,1/2)$ is independent
+of $E-E(0)$ by Gaussian projection, since
+$\operatorname{Cov}(B(x),a)=(f(x)-1)/2$.
+For any $r>0$ put $D_r=3r^2+7Tr+6A$ and
+$$
+ L_r(v)=\tfrac12\left(T+r+\sqrt v+
+       \sqrt{(T+r+\sqrt v)^2+4D_r}\right).
+$$
+Then, writing $\bar\Phi$ for the standard normal tail, for $v\ge0$,
+$$
+ \Pr\{d(Z-G)>v\}\ge
+ 2\Pr\{R\le r\}\,\bar\Phi\big(\sqrt2\,L_r(v+3A+r^2)\big).
+$$
+The probability factor is positive. For instance $\sup_{[-4,4]}|B|\le r/3$
+implies $R\le r$ since $B(0)=0$.
+
+### How often a large loss is forced
+
+**Theorem (Paper).** Fix any $d>0$, zero price, radius $6d$ and
+central half-width $d$. Use $Z=Z_{6d,d}$ and the pointwise benchmark
+$G$ above. As $z$ tends to infinity,
+$$
+ \begin{aligned}
+ \Pr\{dZ>z\}&\asymp z^{3/2}e^{-z},\\
+ \Pr\{d(Z-G)>z\}&\asymp z^{-1/3}e^{-z}.
+ \end{aligned} \tag{T6}
+$$
+Here $\asymp$ bounds the ratio above and below by positive constants
+depending only on $d$. Below, $c,C$ denote positive constants that
+can change from line to line. The same conclusions hold for $Z^{\rm ex}_{6d,d}$.
+In particular the exponential moments of either scaled variable are
+finite precisely at exponents below one. Two independent AI agents
+checked this proof. No human has read this.
+
+A large increment on a bin inside the central interval can force a
+large loss. There are two endpoints to choose. To force a large
+**difference** from the pointwise benchmark at the leading probability
+scale, two adjacent bins must cover almost exactly $[-1,1]$. The two increments can nearly
+cancel on a longer interval. The freedom left in their relative sizes
+accounts for the second power of $z$.
+
+**A bound uniform in the outside cuts.** Continue in units of $d$.
+Use either of the following deterministic step functions $h$ supported
+on $[-1,1]$, with $a=\|h\|_2$ large.
+
+* Take height $a/\sqrt{|I|}$ on one interval $I\subset[-1,1]$ of
+  length at least one and zero elsewhere.
+* Take opposite signed heights on the two unit halves, with both
+  magnitudes at least $a/3$.
+
+Write $B'=h+E'$ in the sense of increments. Require zero residual
+increment on each prescribed interval, so $\langle h,E'\rangle=0$.
+Assume $\operatorname{osc}_{[-6,6]}E\le M$ and, at each endpoint $k$
+of those intervals,
+$$
+ |E(x)-E(k)|\le M/a+\epsilon a|x-k|\quad(-6\le x\le6)
+ \tag{C6}
+$$
+for a fixed small $\epsilon>0$. Then
+$$
+ 2d(Z-b)\ge a^2-O(1).
+ \tag{L6}
+$$
+The constant can depend on $M,d$, uniformly over the templates.
+It is important here to lose only a bounded amount of squared norm.
+
+Indeed, for any allowed endpoints use the challenger with the prescribed
+intervals and the two remaining outside bins. Those bins have lengths
+at least three. The challenger has spare length, and strict competitors
+approximate its score. Let $P$ average on a candidate list, $r=h-Ph$
+and $D=\|r\|^2$. The values of $h$ are separated by at least $a/3$
+when different. On each bin compare two independent uniform positions.
+Jensen and $|h(x)-h(y)|\le 3(h(x)-h(y))^2/a$ give
+$\|r\|_1\le 6D/a$ after summing. Split bins at the template endpoints.
+On each piece either (C6) applies or the piece is a whole bin, of length
+at least one, where $M\le\epsilon a$ for large $a$. There are at most
+15 pieces and $|r|\le2a$. Thus
+$$
+ |\langle r,E'\rangle|\le30M+6\epsilon D.
+$$
+Set $v=E'+Tx$. The candidate score is
+$a^2-D+2\langle h-r,v\rangle+\|Pv\|^2$. The challenger scores at
+least $a^2+2\langle h,v\rangle$ since it represents $h$ exactly.
+Here $\|Pv\|^2=O(1)$ by the width floor and the bound on $E$,
+and $|\langle r,Tx\rangle|=O(\sqrt D)$. Hence $D=O(1)$ on taking
+$12\epsilon<1$. Testing the central noise square against $h$ gives
+$$
+ \int_{-1}^1(PB')^2\ge 2\langle h,PB'\rangle-a^2
+ =a^2-2D-2\langle r,E'\rangle.
+$$
+This proves (L6) for every candidate.
+
+For a fixed choice of intervals condition on the standardised increments,
+taking $h$ equal to the observed average noise there. The conditional
+residual satisfies the required bounds with probability at least $1/2$
+for $M$ large enough, uniformly for large $a$. Indeed it has the law
+of a fresh Brownian motion with the corresponding average slopes
+subtracted on the prescribed intervals. Bound the fresh oscillation by
+$M/2$ and each absolute average slope by $\epsilon a/2$. The subtracted primitive is the linear
+interpolant on the prescribed block, constant on either side, so its
+oscillation is at most the fresh oscillation. For each
+endpoint and each direction and sign, the probability of crossing
+$M/a+\epsilon a s/2$ at distance $s$ is at most $e^{-\epsilon M}$
+by the Brownian hitting formula. A union bound suffices.
+
+**Lower bounds in (T6).** Write $u=\sqrt{2z}$ and choose $a$ in
+$[u+K/u,u+(K+1)/u]$ for a sufficiently large fixed $K$.
+For a single interval the probability of this event with positive
+increment and the residual bounds is at least $c e^{-z}/u$, with
+$c>0$ independent of the interval. Take both endpoints on a grid
+of spacing $H/u^2$ in $[-1,-3/4]$ and $[3/4,1]$ respectively.
+Two distinct standardised increments have correlation $\rho$ with
+$1-\rho$ at least a constant times the sum of the endpoint distances.
+Indeed twice this deficit is the squared norm of the difference of
+the normalised indicators. If both exceed $u$, the standardised sum
+exceeds $u\sqrt{2/(1+\rho)}$. By the Gaussian tail bound the joint
+probability is at most
+$$
+ C u^{-1}e^{-z}\exp[-u^2(1-\rho)/4].
+$$
+For each grid pair the sum over the others is below $c e^{-z}/(2u)$
+if $H$ is large, by two geometric series. Inclusion and exclusion
+through pairs over order $u^4$ intervals now gives the first lower bound.
+
+For the two halves use polar coordinates on the two standard normals.
+Take opposite signs with difference $\Delta$ of their magnitudes
+at most $u^{1/3}$. This permits angular length of order $u^{-2/3}$.
+The radial interval has probability comparable to $e^{-z}$.
+On the residual event we have $dG=O(1)$. Indeed if the larger magnitude
+is $p$ on the left and the smaller $q$ on the right, the bin
+$[-q/p,1]$ cancels the prescribed increment. On the remaining part
+of length $\Delta/p$ take $[-1,1]$ at a cost $O(1+\Delta^2)$ per unit.
+Reflection covers the other order. Thus the average is bounded since
+$\Delta^3/p=O(1)$. Increasing $K$ if necessary proves the second lower bound.
+
+**Upper bound for the full loss.** We bound the largest central cost
+over all lists, even ignoring the score. Write $I_i$ for the bins
+meeting $[-1,1]$ in positive length, $l_i$ for their lengths,
+$w_i=|I_i\cap[-1,1]|/l_i$ and $X_i=\Delta B_i/\sqrt{l_i}$.
+There are at most three. A necessary condition for $dC_d>z$ is
+$$
+ \sum_i w_i X_i^2>u^2-8A,
+ \tag{U}
+$$
+since scaled bias is at most $4A$. Designate the middle bin for three
+bins, the one with larger overlap for two, or the only bin otherwise.
+It has overlap at least one. Its endpoints $x,y$ lie in $[-3,3]$ and
+the remaining overlaps are $(1+x)_+,(1-y)_+$, with sum at most one.
+
+Cover each endpoint by a grid cell of size $\eta=u^{-2}$. For a given
+pair of cells, bound the Euclidean norm on the left of (U) after
+taking its square root by
+$$
+ \sqrt{X^2+m_1 Y_1^2+m_2 Y_2^2}+V/u .
+ \tag{N}
+$$
+Here $X$ is the standardised increment between the cells, $m_i$ the
+largest remaining overlaps on their respective cells, capped at one,
+and $Y_i=\sup_{s\ge1-\eta}|B_i(s)|/s$ for Brownian increments
+starting at the outer cell edges and going outwards.
+Indeed delete the parts of the increments inside the cells, keeping
+the original denominators. For an outside bin the remaining length
+$s$ is at least $1-\eta$ and at most its original length. The deleted
+parts cost at most twice the sum of the cell oscillations, giving
+$V$ after multiplication by $u$. The four variables $X,Y_1,Y_2,V$
+are independent and $V$ has a uniform Gaussian tail by reflection.
+
+By time inversion and reflection each $Y_i$ has tails bounded by twice
+those of $|N(0,1)|/\sqrt{1-\eta}$. This costs a factor four in
+probability for the increasing event. Write $m=\max(m_1,m_2)$.
+As $m_1+m_2\le1+2\eta$, the resulting squared norm without $V/u$
+is bounded in this comparison by
+$$
+ (X^2+mY^2+0.6 Z_0^2)/(1-\eta)
+$$
+for independent standard normals. At threshold $v$ for the norm
+of the numerator, the probability is bounded by
+$$
+ C e^{-v^2/2}/\sqrt{1+v^2(1-m)} .
+$$
+Indeed for the first two normals condition on polar angle $\theta$.
+The radial tail is at most $e^{-v^2/2}\exp[-v^2(1-m)\sin^2\theta/2]$,
+whose angular integral gives this bound. When $0.6Z_0^2\le v^2/2$,
+replace $v^2$ by $v^2-0.6Z_0^2$ and integrate. On the complementary
+event use the radial exponential bound without the angular factor,
+integrating $e^{0.3Z_0^2}$ on that tail, which is exponentially small.
+Taking $v=\sqrt{1-\eta}(\sqrt{u^2-8A}-V/u)$ on $V\le u^2/2$
+costs only a constant on averaging, since $V$ has all exponential
+moments. Larger $V$ has probability $O(e^{-c u^4})$.
+
+Summing over the cell pairs costs $O(u^3)$ times $e^{-z}$.
+Indeed for the left overlap there are $O(u^2)$ choices of the other
+endpoint, and summing $(1+u^2(1-m_1))^{-1/2}$ over the first endpoint
+costs $O(u)$ by summing $(1+j)^{-1/2}$ from the origin back to $-1$
+and using $O(1/u)$ farther left. Here $x\le0$ by the overlap condition.
+The right overlap gives the same bound. This proves the first upper
+estimate in (T6).
+
+**Upper bound for the gain.** Suppose $d(C_d-G)>z$. Fix a small
+$\gamma>0$. Outside an event of probability $O(e^{-(1+c)z})$,
+$c>0$, all such lists satisfy
+$$
+ \sum X_i^2\le(1+\gamma^2)u^2,\qquad
+ \operatorname{osc}_{[-3,3]}(B-\textstyle\int h_0)\le\gamma u .
+ \tag{R6}
+$$
+Here $h_0$ is the average noise on the listed bins and zero off them.
+Append to the $X_i$ any one residual increment in $[-3,3]$ divided
+by $\sqrt6$. At fixed intervals the resulting Gaussian vector has
+diagonal covariance bounded by the identity by orthogonal projection.
+Take all unit linear combinations over all positions. This separable
+Gaussian process has finite expected supremum by continuity, the
+width floor and the Brownian maximum bound. Borell's inequality
+gives (R6) since by (U) either failure requires squared norm at least
+$u^2(1+\gamma^2/6)-8A$.
+
+Two $|X_i|$ must exceed $\epsilon_0 u$ for some small $\epsilon_0>0$,
+taking $\gamma$ sufficiently small afterwards. Otherwise (U) gives
+one $|X_i|\ge u/2$ with overlap at least $3/4$ by (R6) and
+$$
+ \sum (1-w_i)X_i^2+2d(G-b)\le\gamma^2 u^2+8A .
+ \tag{D6}
+$$
+Trim a quarter from each end of that overlap. At each remaining
+point every trial bin for $G$ meets the large bin in length at least
+$1/4$. Its absolute increment is at least
+$u/(8\sqrt2)-2\sqrt2\epsilon_0 u-\gamma u$ by (R6). Thus $d(G-b)$
+is at least a fixed positive multiple of $u^2$ for small
+$\epsilon_0,\gamma$, contradicting (D6).
+
+The two large bins must be adjacent since (D6) forces both overlaps
+close to one. Let $s$ be the largest distance of their ordered
+endpoints from $-1,0,1$ respectively. If $D_*$ is the sum of their
+two deficits $1-w_i$, their total overlap is at least $2-D_*$
+and their total length outside is at most $2D_*$. Thus $s\le3D_*$
+by the length floor, and $s$ is arbitrarily small for small $\gamma$.
+Any third overlap is at most $D_*$, so the third $X_i^2$ is at most
+$2(\gamma^2u^2+8A)$ by (D6). Absorb its weighted contribution into
+the two large deficits, which cost at least $\epsilon_0^2 u^2 D_*$.
+Relabelling the large pair as 1 and 2 gives
+$$
+ X_1^2+X_2^2\ge u^2+c u^2s+2d(G-b)-8A.
+ \tag{A6}
+$$
+
+Grid the three endpoints as before. Let $j$ be the integer part of
+$u^2$ times the smallest possible $s$ in the cell triple. There are
+$O((1+j)^3)$ triples at this index. Let $p,q$ be the two signed
+standardised increments on the intervals between the cells, and
+$r^2=p^2+q^2$. They are independent standard normals. The residual
+after removing these two averages is independent of them.
+Let $V$ be twice $u$ times the sum of the three cell oscillations and
+let $M$ be the residual oscillation on $[-3,3]$. Both have uniformly
+Gaussian tails and are jointly independent of $p,q$ since the
+subtracted primitive is constant on each cell. As in (N), $\sqrt{X_1^2+X_2^2}\le r+V/u$.
+We can discard $r>2u$ or $V>u^2/4$ even after summing over all
+triples, at an exponentially smaller cost. Consequently $r\ge u/2$ and
+$$
+ r^2\ge u^2+c j+2d(G-b)-C(1+V).
+ \tag{J6}
+$$
+
+One more restriction concerns the angle of $(p,q)$. Put
+$\Delta=\big||p|-|q|\big|$. Up to an error in every increment of at most
+$D=M+C(1+j)/u$, the path has slopes $p,q$ on the two unit halves
+and zero elsewhere. Indeed the two lengths differ from one and their
+endpoints from $-1,0,1$ by $O((1+j)/u^2)$, and $r\le2u$.
+Suppose $|p|\ge|q|$ and $\Delta>0$. For
+$$
+ -1+\Delta/(4|p|)\le x\le -1+\Delta/(2|p|)
+$$
+a bin containing $x$ and staying on the left meets $[-1,0]$ in length
+at least $\Delta/(4|p|)$. If it crosses zero the contribution from
+the left has magnitude at least $|p|-\Delta/2$ and that from the
+right at most $|q|$. Thus in both cases the absolute noise increment
+is at least $\Delta/4-D$. Use reflection for the other order.
+Averaging over this strip gives
+$$
+ 2d(G-b)\ge c(\Delta-4D)_+^3/u .
+$$
+Condition on the residual. For $u/2\le r\le 2u$, $\Delta$ is at
+least $c u$ times the angular distance to the nearest diagonal.
+In (J6) integrate the radial tail at each angle using this last
+lower bound. The angular factor is at most
+$C(D/u+u^{-2/3})$, by integrating $\exp[-c u^2 x^3]$ beyond
+angular distance $C D/u$. The probability for the triple is at most
+$$
+ C e^{-z-c'j} E\left[e^{CV}(D/u+u^{-2/3})\right]
+ \le C' e^{-z-c'j}(1+j)u^{-2/3}
+$$
+with $c'>0$. The sum over triples proves the second upper estimate.
+The upper bounds apply to arbitrary lists and the lower bounds to
+every relaxed winner. This proves (T6).
+
 ### Resuming the radius-six calculation
 
 At $d=1.9$ and price zero the open target is
@@ -1438,10 +1875,15 @@ at most $0.0014/190$ of it. Their probability is only about $0.0016$
 widths to be near $d$. At the size of gain required they can be as large as
 $2d$, and the comparison of three bins with two gives nothing.
 
-**Next step.** Find a lower bound on $C_d$ that grows with the path, or use
-several kinds of replacement for wider bins. The mean itself looks
-large enough. The [lattice table](#how-large-a-window-at-zero-price) has
-0.94 to 0.99 at radius $6d$, against $r_*\approx0.8255$ (**Simulation**).
+**Next step.** Test moderate increments on many adjacent intervals.
+The [tent bound](#a-tent-of-arbitrary-height) handles unbounded heights,
+but the [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
+shows why even a sharp analysis of very large peaks is insufficient.
+For a candidate with two or three central bins, try keeping the same
+outside cuts in each challenger. This cancels the cost from the rest
+of the window. The [lattice table](#how-large-a-window-at-zero-price)
+has 0.94 to 0.99 at radius $6d$, against $r_*\approx0.8255$
+(**Simulation**).
 
 ## Risk from the width and price derivatives
 

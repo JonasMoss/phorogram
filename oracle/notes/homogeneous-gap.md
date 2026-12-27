@@ -2510,6 +2510,9 @@ test above $0.6781$. It allows a partition to choose nearly equal
 widths without accounting for the score it must beat to be selected.
 
 The [radius-six calculation](knot-noise.md#resuming-the-radius-six-calculation)
-uses a competing score on each path. The next step is to bound the
-loss forced by that score as the height of a peak increases. A bound
-at this pair would still leave the other widths and prices to check.
+now has [bounds for large peaks](knot-noise.md#how-often-a-large-loss-is-forced).
+The [rare-event bound](knot-noise.md#how-many-paths-must-the-score-comparison-cover)
+shows that a comparison based on the cheapest bin at each point
+must improve that benchmark on more than $7.5\%$ of paths. Try local
+score comparisons on moderate increments with common outer cuts.
+A bound at this pair would still leave the other widths and prices to check.
