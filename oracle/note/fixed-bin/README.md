@@ -2,8 +2,9 @@
 
 For a unique optimum, start with [VI, pp. 1–2](histogram-universal-laws.pdf)
 and the [two-scale example](histogram-two-scale-limit.pdf). For several
-optima, start with [finite ties](#finite-ties) and the
-[two-rate example](#two-rates-for-a-polynomial-density).
+optima, see [finite ties](#finite-ties), the
+[polynomial example](#an-explicit-degree-six-density) and
+[simultaneous universality](#simultaneous-universality).
 We fit the splits and bin heights jointly from an i.i.d. sample on $[0,1]$,
 holding $k$ fixed. The main examples are least squares and forward KL.
 The heights are bin averages. After fitting them, the remaining objective
@@ -54,7 +55,7 @@ including its scoring convention for empty bins under KL.
 
 ## Finite ties
 
-**Paper. Gaussian selection and local errors.** The fit first chooses among
+**Paper. Gaussian selection and local errors.** Asymptotically the fit chooses among
 the population optima by a Gaussian score comparison. Conditional on a given
 winner, its local error has the same asymptotic law as if the search had been
 restricted to that neighborhood. This statement allows the comparison law
@@ -63,8 +64,8 @@ are even, however different their local rates are.
 
 ### Setting
 
-Take a nonconstant positive density $f\in H^1[0,1]$, its continuous
-representative, and $n$ i.i.d. observations. Fix $k\ge2$. For the $d=k-1$
+Take $n$ i.i.d. observations from a nonconstant density $f\in H^1[0,1]$.
+Assume its continuous representative is strictly positive. Fix $k\ge2$. For the $d=k-1$
 cuts $t$, append $t_0=0,t_k=1$ and write
 
 $$
@@ -411,8 +412,9 @@ finite orders, or a smooth positive profile flat at zero at infinite
 orders, for example a small multiple of $\exp(-1/u^2)$ extended by zero.
 Use smooth cutoffs between these profiles and a positive constant elsewhere.
 With neighborhoods and cutoffs fixed, sufficiently small coefficients,
-constant and profile norms meet the $C^2$ requirement. The argument also
-allows any strictly positive off-center flat profiles of small enough norm.
+constant and profile norms meet the $C^2$ requirement. The argument
+also permits flat profiles that are positive off the center and sufficiently
+small in $C^2$.
 
 ### Two rates for a polynomial density
 
@@ -489,6 +491,168 @@ with zeros only at $0$ and $a$, of orders four and two. The score gap
 from $1+1/64$ has the same orders by factoring the difference of squares.
 The endpoints have score one. This verifies the exact tie and orders
 without numerically locating the maximizers.
+
+## Simultaneous universality
+
+**Paper.** Keep the [prescribed orders and fixed weights](#prescribing-the-orders-together).
+Let $I$ index the infinitely flat optima, with $I$ nonempty. Fix in advance a countable family
+of positive deterministic sequences $b_n\to\infty$, each with
+$\liminf b_n/\log n=0$. A **single** smooth positive increasing density
+can realize the following for every member $b$ of the family.
+
+Choose any probability law $\nu_i$ on $\{-1,+1\}\times[0,\infty]$ for each
+$i\in I$. Use the compact topology on the extended half-line. There is
+**one deterministic subsequence** with $b_n/\log n\to0$ along which,
+simultaneously for every $i\in I$,
+
+$$
+\mathcal L\left(
+ \operatorname{sgn}(\hat t_{n,1}-s^i_1), X_n(b), Y_n(b)
+ \ \middle|\ S_n=s^i\right)
+\ \Rightarrow\ \mathcal L(A_i,U_i,U_i),
+\qquad (A_i,U_i)\sim\nu_i .
+$$
+
+Choose any sign on an exact hit. Its conditional probability vanishes.
+For the finite orders both exponents tend conditionally to $+\infty$ on
+this same subsequence. The selector probabilities still tend to $p_{s^i}$.
+The targets are separate conditional laws. No joint law of unobserved
+fits at all the other optima is being prescribed.
+
+### A common sequence of sample sizes
+
+At each flat center use the [local profile construction](#choosing-the-ties)
+with $L(h_i+u)=\sigma_i\ell_i(u)$ near zero, where $\sigma_i=\sigma_{s^i}$
+is already fixed. By the conditional approximation above it suffices to
+control the scalar maximizer of $W(u)-\sqrt n\,\ell_i(u)$ at each center.
+A strict local gap excludes distances outside the prescribed interval with
+probability tending to one. Ratios of the two error norms to the absolute
+scalar maximizer tend to positive constants conditionally, and the sign
+of the first cut agrees with high probability since $v_1=1$.
+
+We synchronize the finite-law construction of
+[VI, pp. 7–10](histogram-universal-laws.pdf). List all pairs of a sequence
+$b$ and a tuple of finite rational laws, with each pair recurring infinitely
+often. Use positive rational masses and distinct finite positive rational
+exponents within each law. These tuples are dense, even for repeated
+exponents with different signs or atoms at zero and infinity, by small
+perturbations and truncation.
+
+At stage $j$ consider one component of the tuple, suppressing $i$. Write
+its masses as $\pi_l$ on $(e_l,x_l)$ with $0<x_1<\cdots<x_m$. For a
+prospective common sample size $n$ set
+
+$$
+\begin{aligned}
+R_l&=\exp(-b_n x_l),\qquad R_{m+1}=\exp(-b_n(x_m+1)),\\
+q_l&=\frac{\pi_l}{\pi_l+\cdots+\pi_m},\quad
+c_{l,e_l}=\Phi^{-1}(1-q_l/2),\qquad c_{l,-e_l}=j .
+\end{aligned}
+$$
+
+Here $\Phi$ is the standard normal CDF. For $u\ge0$ and sign $e$, add to
+$\ell_i(eu)$ the stage function
+
+$$
+B_{j,i,e}(u)=n^{-1/4}U(u/R_1)+
+\sum_{l=1}^m c_{l,e}\sqrt{R_l/n}\,Q(u/R_{l+1}).
+$$
+
+Use a smooth nondecreasing step $Q$ zero through 1, one from 2 onward and
+strictly between on $(1,2)$. Use $U(v)=0$ for $v\le1$ and
+$U(v)=\exp[-1/(v-1)]$ otherwise. The final profile is the sum over $j$.
+
+Fix a common small radius $\eta$ inside all the local intervals and a
+tolerance $\epsilon_*>0$ small enough for patching after multiplying by the
+$\sigma_i$. At each stage choose $n=n_j$ larger than every previous index.
+Impose the following bounds for **all** components and signs at once.
+
+* $b_n\ge j$, $b_n/\log n\le1/j$, $2R_1<\eta$, $2R_{l+1}<R_l$.
+  Require every $2R_1$ to lie below the smallest auxiliary radius
+  $R_{m+1}$ of every earlier component and stage.
+* $\sum_{a>l}c_{a,e}\sqrt{R_a/R_l}\le 2^{-j}$ for each $l$.
+* The $C^{j+2}$ norm of each stage function on its local interval is at
+  most $2^{-j}$ times the minimum of $\epsilon_*$ and all previous values
+  of $\sqrt{R_m/n}$ across stages and components.
+
+At fixed $j$ these are finitely many requirements. Along a subsequence
+with $b_n/\log n\to0$, all successive radius ratios vanish and each
+$R_{m+1}^{-1}=n^{o(1)}$. Derivatives of order up to $j+2$ are bounded
+by a stage constant times $n^{-1/4}R_{m+1}^{-(j+2)}$, tending to zero.
+This proves feasibility. The series converge in every fixed derivative
+order. Every summand vanishes around zero, so the sums are flat there,
+join smoothly across zero and have arbitrarily small $C^2$ norms. The
+increasing tail of $U$ makes each side strictly increasing away from zero.
+
+### Why the common schedule works
+
+Follow repetitions of a **fixed tuple**. For each component, older stages
+vanish up to $2R_1$ and all future terms together are at most
+$2^{-j}\sqrt{R_m/n}$. Thus on $2R_{l+1}\le u\le R_l$,
+
+$$
+\left|\sqrt{n/R_l}\,\ell_i(eu)-c_{l,e}\right|\le 2^{1-j}.
+$$
+
+Outside $2R_1$ the barrier costs at least $n^{1/4}U(2)$ in Brownian score
+units, while inside $2R_{m+1}$ the positive gain is $o_p(\sqrt{R_m})$.
+For region $2R_{l+1}<|u|\le2R_l$, rescale distance by $R_l$ and score by
+$\sqrt{R_l}$. Brownian motions on these scales converge jointly on bounded
+intervals to independent motions within this component. Their marginal
+laws are fixed and cross-covariances are $O(\sqrt{R_a/R_l})$ for $a>l$.
+
+The undesired side costs at least $j-o(1)$. Beyond rescaled distance
+$1+\delta$ for any fixed $0<\delta<1$, the cost diverges on both sides,
+by $U$ for $l=1$ and by the preceding step for $l>1$. Both preceding
+thresholds are bounded away from zero because only the last requested
+threshold is zero. Between $1$ and $1+\delta$ the cost cannot decrease.
+By continuity, taking $\delta\downarrow0$ gives joint limiting regional
+maxima $H_l-c_{l,e_l}$ with $H_l$ independent Brownian maxima on $[0,1]$.
+Their maximizing locations in rescaled units are almost surely unique
+and interior, so the shrinking central hole does not affect the limit.
+
+The first positive region wins. Earlier gains are negative and later ones
+are negligible on its scale. Formally restrict the limiting gains to be
+bounded and bounded away from zero, then remove the restriction using
+their continuous laws. The last region has positive limiting gain almost
+surely. The reflection principle gives success probability $q_l$ at test
+$l$, so the first success has mass $q_l\prod_{a<l}(1-q_a)=\pi_l$. Given
+that win the sign tends to $e_l$ and the log distance differs from
+$\log R_l$ by $O_p(1)$. This proves convergence for each fixed tuple.
+
+Finally approximate the desired tuple by a sequence of listed tuples.
+At step $j$ take a sufficiently late occurrence to put every conditional
+law within $1/j$ of its finite target in bounded Lipschitz distance.
+There are finitely many labels and each has positive limiting probability.
+This proves the simultaneous assertion without assuming independence
+between different labels' local motions.
+
+### Exactly which mixtures occur
+
+**Paper.** For a prescribed $b$, set $d_n=(\log n)/b_n$. On a subsequence
+with $d_n\to d<\infty$, (3) gives masses $p_s$ at $(d\rho_s,d\rho_s)$.
+A zero multiplier gives only $(0,0)$. On subsequences with $d_n\to\infty$
+the exact set of limits of $(X_n(b),Y_n(b))$ for the constructed density is
+
+$$
+\left\{
+(1-p_{\rm flat})\delta_{(\infty,\infty)}
++\sum_{i\in I}p_{s^i}\,\mathcal L(U_i,U_i)
+:\ \mathcal L(U_i)\in\mathcal P([0,\infty])
+\right\},\qquad p_{\rm flat}=\sum_{i\in I}p_{s^i}.
+$$
+
+Indeed the finite orders force the displayed atom, and the height and
+cut norms are comparable by (1). Taking further subsequences for the
+finitely many conditional laws proves necessity. The common schedule
+proves sufficiency. Every convergent subsequence has a further one on
+which $d_n$ converges in $[0,\infty]$, so these cases exhaust the limits.
+
+With two optima, one quadratic and one flat, $b_n=\log\log n$ therefore
+gives exactly half the mass forced to infinity and half free, possibly
+also at infinity. On the ordinary $\log n$ scale the same density gives
+equal probabilities at $1/3$ and zero. With two flat optima the conditional
+laws can both be arbitrary on the smaller normalization.
 
 ## Rebuild from a checkout
 
