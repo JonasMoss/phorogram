@@ -6,7 +6,7 @@ $$O\big((n+1)^{12}(n+1+J)^{10}(1+J)\big).$$
 
 For fixed $M$ this gives $O(n^{22}\log(2n))$. The exponent allows independent decoding, quadratic sorting and exhaustive predecessor searches. It is a conservative upper bound. The algorithm does not need $M$ or $J$. It need not terminate on a tie between compositions. Exact real cut locations and worst-case exact decisions are separate problems.
 
-**Proof boundary.** [Lean](../lean/LinearZero/RampMeterExpected.lean) proves the output and expected charge of the executable metered schedule. The conversion from that charge to bit operations is a paper proof below, specifying how to implement the finite sets, arithmetic and data movement. A machine semantics for these operations and a verification of compiled Lean runtime costs are outside the theorem. This analysis also excludes the separate Python screening optimizations.
+**Proof boundary.** [Lean](../lean/LinearZero/RampMeterExpected.lean) proves the output and expected charge of the executable metered schedule. It also proves elementary bit counts for unsigned arithmetic, including concrete applications to scanning and reconstruction. The full conversion still uses the paper argument below for the instruction sequences and memory operations of the whole solver. The theorem excludes compiled Lean runtime costs and the separate Python screening optimizations.
 
 ## What Lean counts
 
@@ -18,6 +18,32 @@ Write $b=58+\lceil\log_2(n^{26})\rceil+j$ at round $j$, and $z=n+3b+2$. A local 
 * [The stopped sum](../lean/LinearZero/RampMeterExpected.lean) charges the units actually returned times $z^{10}$. `stops` includes the first passing round. `measurable_total` and `expected_total` apply to this input-dependent sum. With $A=n+b_0+2$ and $K=\sum_{i\ge0}(i+1)^{10}2^{-i}$, its expectation is at most
   $$3^{10}R\big[A^{10}+(A+1+J)^{10}(J+K)\big].$$
   Indeed $z\le3(A+j)$ and the probability of reaching round $j+1$ is at most $\min(1,2nM\,2^{-j})$ by the [gap argument](ramp-gap.md). Summing uses no independence between rounds.
+
+## Which bit operations are verified?
+
+The [serial kernels](../lean/LinearZero/RampSerial.lean) use lists of bits, least significant first, with implicit high zeros. The width $w$ is a public loop bound. The data cost counts Boolean gates, bit tests and single-bit list reads, tails and cons operations. For example, each ripple column uses two reads, two tails, seven gates and one cons. The counter is explicit in the definitions. Lean checks its bound and the numerical result together. It does not infer the cost from machine code. The natural number interpretation `val` is used in the specifications. Boundary encoding (`pack`), loop control, counters, allocation and address costs are separate.
+
+For operands below $2^w$, $w\ge1$, the following bounds hold in this model.
+
+| Computation | Bit-data operations |
+|---|---:|
+| Ripple with carry or borrow | $12w$ |
+| Full product | $\le w(24w+4)$ |
+| Quotient and remainder for positive divisor | $w(12(w+1)+6)$ |
+| Square root of a $2w$-bit radicand | $\le60w^3$ |
+| $\lfloor\sqrt{a/b}\rfloor$ for positive $b$ | $\le90w^3$ |
+| GCD, including zero arguments | $\le110w^3$ |
+
+[Root extraction](../lean/LinearZero/RampSerialRoots.lean) removes two bits recursively. If the shorter root is $a$, the next bit is decided by subtracting $(2a+1)^2$ and inspecting the borrow. Euclid performs two steps per iteration. Unless the second register becomes zero it more than halves. These algorithms implement the cubic allowances without assuming an integer square root or GCD instruction.
+
+**General trace theorem.** [Op.spec and replay_spec](../lean/LinearZero/RampSerialOps.lean) cover copy, addition, truncated subtraction, comparison, multiplication, division, remainder, GCD and quotient square root. If a round returns $u$ local units, a trace of at most $uCz^4$ such requests on $Kz^2$-bit inputs costs at most $110CK^3uz^{10}$ bit-data operations for $K\ge1$. [convert and expected_bits](../lean/LinearZero/RampSerialExpected.lean) prove the deterministic and stopped bounds. The latter assumes `conforms` on reached rounds, including positive divisors. The trace supplies the operands. This theorem alone does not construct the solver's trace or check dependencies between successive requests.
+
+**Concrete applications without a trace hypothesis.**
+
+* [trial_root and expected_scan](../lean/LinearZero/RampSerialScan.lean) start from the reduced rational radicand. They cover flooring and square root at every possible trial of each independent prefix, with a second evaluation allowed for the update. Forming the rational radicand is outside this count.
+* [tick_spec, anchored_width and free_tick](../lean/LinearZero/RampSerialTicks.lean) start from encoded scale, mass, offset, sample size and bracket data. They form both operands, divide and extract the root, feeding intermediate bit lists directly to the next operation. The result agrees with the rational width after division by the output scale. Each tick costs at most $255w^3$ bit-data operations. [expected_ticks](../lean/LinearZero/RampSerialTotal.lean) sums these costs over all visited frames plus output, both anchored searches and the free evaluation for every edge. This schedule computes a vector once per frame and allows unused proposals.
+
+Both expectations include the center and both shifts at every coordinate of every spaced round through first success. They count the specified arithmetic within those queries. A remaining formal step is to generate and bound the complete instruction stream, including signed rational arithmetic, branch decisions, graph and path operations, and to account for storage and access in a machine model.
 
 ## Implementing one unit
 
