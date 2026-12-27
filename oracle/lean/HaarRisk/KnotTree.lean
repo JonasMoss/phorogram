@@ -222,6 +222,29 @@ theorem score (hv : T.Valid μ) (hs : T.Allows S)
       z^2 + ((∑ i ∈ S, (μ i + x i)^2) - p S) := by
   rw [energy hv hs, add_sub_assoc]
 
+/-- Width cost at the actual cuts, written as a sum of nonnegative terms. -/
+def widthCost (T : SplitTree ι) (d : ℝ) (S : Finset ι) : ℝ :=
+  T.byBin (fun w _ => (w-d)^2*(w+2*d)/12) (fun _ => 0) S 0
+
+theorem widthCost_eq {d : ℝ} (hv : T.Valid μ) (hs : T.Allows S)
+    (hd : 0 < d) (hd3 : d^3 = 6) :
+    T.widthCost d S = T.width^3/12 + 1 + ∑ i ∈ S, (1-(μ i)^2) - 3/(2*d)*T.width := by
+  have hb : 3/(2*d) = d^2/4 := by field_simp; linarith
+  unfold widthCost
+  induction hs with
+  | stop T =>
+    cases T <;> simp [byBin, width, hb] <;> linarith
+  | @split i l r A B hl hr ih jh =>
+    cases hv with
+    | fork vl vr hi hd' hm =>
+      have hmR : insert i (A ∪ B) ∩ r.labels = B := by
+        rw [union_comm]
+        exact mask_left hr.subset hl.subset (by rwa [union_comm]) hd'.symm
+      rw [byBin, ite_eq_left (mem_insert_self ..), mask_left hl.subset hr.subset hi hd', hmR]
+      simp only [leftValue, rightValue, mul_zero, sub_zero, add_zero, zero_div]
+      rw [ih vl, jh vr, width, sum_split hl hr hi hd', hm]
+      ring
+
 theorem bin_count (hv : T.Valid μ) (hs : T.Allows S) (z : ℝ) (x : ι → ℝ) :
     T.byBin (fun _ _ => 1) x S z = 1 + S.card := by
   simpa using byBin_decomp hv hs z x 0 0 1
