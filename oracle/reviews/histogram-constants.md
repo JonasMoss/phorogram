@@ -186,3 +186,28 @@ No human has read this. Summaries of the reviews follow.
   floating-point search only selects the tangency points. Arb verifies
   the bounds. With python-flint 0.9.0 the reviewer obtained
   $A<0.527119283$, mean charge below $0.099369024$ and $C>0.1638613307$.
+
+## Review of section 3g
+
+**Accepted, computer-assisted.** Three AI agents checked parts of the
+[variable curvature proof](../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path)
+and reran [curvature.py](../sim/constc/curvature.py). They also contributed
+to the argument and checked each other's work. The reviews take the
+crossing law and Airy transforms of section 3c as given. No human has read this.
+
+* One agent checked the variation within each bin, the order of conditioning
+  and the bound on the second derivative term. The latter holds for every
+  pair of distances before taking expectations. The agent reproduced the
+  three kernel norms and the ceiling $0.166083115$ for the section 3f
+  formula by independent quadrature.
+* Another agent checked that the expected minimum of the convex function
+  of curvature needs only the right endpoint mean and the marginal laws
+  of its derivative. The Wronskian sign, beta factor, Taylor recurrence
+  and Fourier tail bound agree with the derivation.
+* A third agent checked the affine bounds, the 53 Bernstein intervals and
+  the positive coefficients above 4. Independent ball integration using
+  quotient differentiation through frequency 24 gave $0.1025929382861479$,
+  consistent with the certified polynomial expectation
+  $0.1025929382861\pm5.54\cdot10^{-14}$.
+
+All three runs gave a lower bound above $0.16844312$.

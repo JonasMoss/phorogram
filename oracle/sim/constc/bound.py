@@ -61,11 +61,11 @@ assert F('0.125781')**3 < chord_cube
 assert factor*down(chord_cube) > F('0.01103')
 print("With the chord certificate: C > 0.125781 and c > 0.01103")
 
-# Section 3f of chord.py and the section 3e bound from the three upper certificates.
-conditional_lower = F("0.16386")
+# Section 3g of curvature.py and the section 3e bound from the three upper certificates.
+curvature_lower = F("0.16844")
 split_upper = F("0.245975")
-assert factor*down(conditional_lower**3) > F("0.01640")
-assert 16*F("6.14")**2*split_upper**3 < 9 < 16*F("11.31")**2*conditional_lower**3
+assert factor*down(curvature_lower**3) > F("0.01709")
+assert 16*F("6.14")**2*split_upper**3 < 9 < 16*F("10.85")**2*curvature_lower**3
 assert F("2.36")*split_upper < F("0.581")
-print("Conditional chord bound: c >", float(factor*down(conditional_lower**3)))
-print("Sample-size factor between 6.14 and 11.31, fitted risk ratio above 2.36")
+print("Variable curvature bound: c >", float(factor*down(curvature_lower**3)))
+print("Sample-size factor between 6.14 and 10.85, fitted risk ratio above 2.36")

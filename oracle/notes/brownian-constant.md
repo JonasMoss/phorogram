@@ -12,14 +12,16 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.16386 < C < 0.245975 .
+    0.16844 < C < 0.245975 .
 
-Both endpoints are **Computer-assisted**. Section 3f conditions on a smooth
-test function and uses the chord height law from section 3c. Section 3b evaluates the chords
+Both endpoints are **Computer-assisted**. Section 3g uses the variation
+of a smooth test function within each bin and the distribution of contact
+distances from section 3c. It sharpens the conditioning argument in
+section 3f. Section 3b evaluates the chords
 between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
-AI agents [reviewed sections 3a through 3f](../reviews/histogram-constants.md)
+AI agents [reviewed sections 3a through 3g](../reviews/histogram-constants.md)
 and accepted them.
 No human has read this.
 
@@ -959,6 +961,232 @@ $[0,10]$ using the half-normal probability and first moment on each.
 Beyond 10 use $G(r)\le r^2$. Indeed $D<1$, $kb<0.38$, and $y^{1/4}\le1+\sqrt y$ gives
 $G(r)\le Dr+(D^2/2+kb)r^2$. The result is
 $\mathbb E G(|Z|)<0.0993691$, giving the claimed lower bound.
+
+## 3g. Choosing curvature after seeing the path
+
+**Computer-assisted.** $C>0.16844$. The [certificate](../sim/constc/curvature.py)
+also gives a ceiling of $0.166084$ for the formula in section 3f even if we
+vary the kernel. The ceiling concerns that formula alone. AI agents
+[reviewed this section](../reviews/histogram-constants.md#review-of-section-3g).
+No human has read this.
+
+Two steps give the improvement. First, a constant slope on a bin cannot
+track all the variation in the smooth test function $p$. We keep part of
+the squared error discarded in section 3f. Second, we let the parabola
+depend on the restored Brownian paths. This uses the distribution of
+the product of the two contact distances in place of its mean.
+
+### Variation within a bin
+
+Use the even kernel given on $s\ge0$ by
+$$
+ \begin{aligned}
+ P(s)&=\begin{cases}
+ m+\alpha(d^2-s^2),&s\le d,\\
+ m(1+z(s-d))e^{-b(s-d)},&s>d,
+ \end{cases}\qquad \alpha=\frac{m(b-z)}{2d},\\
+ f(s)&=a(1-e^{-s/a}),\qquad
+ H(s)=P(s)+j\left[a^2-f(s)^2(1-ke^{-s/a})\right],\\
+ (m,d,b,z)&=(.163,.7106,.6953,.334),\qquad
+ (a,k,j)=(1.0774,.4999,.007439).
+ \end{aligned}
+$$
+Write $V,\sigma^2,\tau^2$ for the squared norms of $H,H',H''$.
+The test function $p$ of section 3f has a $C^2$ version. Indeed $H$ is
+$C^1$ and $H''$ is piecewise smooth of bounded variation. Integrating
+against $W$ by parts gives continuous versions of $p,p',p''$ by convolving
+$W$ with the first three distributional derivatives of $H$, the last a
+signed measure. Exponential decay controls the tails. Their variances
+are the three squared norms.
+
+On each bin with endpoint distances $u,w$ put $q=k f(u)f(w)$. It vanishes
+at both ends and $q''=-k(e^{-u/a}+e^{-w/a})$. Test $v'-p$ against
+$(qp')'$ on that bin. Since $v'$ is constant, integration by parts gives
+$$
+ \int(v'-p)^2\ge 2\int q(p')^2-\int ((qp')')^2
+ =\int (2q+q q'')(p')^2-\int q^2(p'')^2 .
+$$
+For the last equality integrate the cross term $q q'((p')^2)'$.
+
+We claim the first integral pays for the contribution of $H-P$ to the
+conditional mean of $2p'\Delta$. Indeed, put $U_0=f(u)/a$, $V_0=f(w)/a$
+and $\lambda=1-k$. Then
+$$
+ \frac{2q+q q''}{2ka^2}
+ =U_0V_0\left(\lambda+\frac k2(U_0+V_0)\right)
+ \ge \frac{wU_0^2(\lambda+kU_0)+uV_0^2(\lambda+kV_0)}{u+w}.
+$$
+To see this take $U_0\le V_0$. The difference times $u+w$ factors as
+$$
+ (V_0-U_0)\left[wU_0(\lambda+kU_0+kV_0/2)
+                 -uV_0(\lambda+kV_0+kU_0/2)\right].
+$$
+For $g(x)=-\log(1-x)/x$, comparison of power series gives $g'\ge g/2$.
+Hence $wU_0/(uV_0)=g(V_0)/g(U_0)\ge1+(V_0-U_0)/2$.
+This suffices since $\lambda\ge k$. Now $j<k\sigma^2$ by the certificate.
+For $p'/\sigma=r$ the conditional mean from $H-P$ is exactly the
+right side of the inequality times $2ja^2r^2$, proving the claim
+pointwise in the candidate distances.
+
+### Cost of the second derivative
+
+Set $x=\sqrt{uw}/a$, $D=.173(2.0604)^2$, $Z=p''/\tau$ and
+$g(x)=(1-e^{-x})^4$. We have $q^2\le k^2a^4g(x)$ by concavity of
+$t\mapsto\log(1-\exp(-e^t))$, whose derivative is $e^t/(\exp(e^t)-1)$.
+It follows that
+$$
+ q^2(p'')^2 \le (1-\eta)uw/2+
+ k^2a^4\tau^2\sup_{x\ge0}\{g(x)Z^2-Dx^2\},
+ \qquad \eta=1-2Dk^2a^2\tau^2 .
+$$
+Take the expectation of the last term **before** conditioning. This
+works for bins selected from the entire path. We use the following upper
+bound $E_0$ on this expectation.
+
+For $x_0=1.256$ we have $g(x)\le .16592x^2$ everywhere. Indeed
+$g(x)/x^2$ is maximized at the positive root of $e^x=1+2x$, which
+exceeds $x_0$, and there the ratio is $(4x/(1+2x)^2)^2$, decreasing
+as a function of the root above $x_0$. Put $T(v)=\mathbb E(Z^2-v^2)_+$
+for a standard normal $Z$. Up to $x_0$ use the ratio bound and
+$g(x)\le g(x_0)$. Beyond $x_0$ add the integral of the positive
+part of the derivative of $g(x)Z^2-Dx^2$. Thus an upper bound divided
+by $k^2a^4\tau^2$ is
+$$
+ g(x_0)T\left(\sqrt{D/.16592}\right)+
+ \int_{x_0}^\infty g'(x)T\left(\sqrt{2Dx/g'(x)}\right)\,dx .
+$$
+The ratio $x/g'(x)$ increases there since $(1+x)(e^x-1)>3x$
+at $x_0$ and the difference increases thereafter. For $E_0$ round
+the integral up by taking $T$ at each left endpoint $x_0+i/200$ for
+$0\le i<500$ and using increments of $g$ as weights, with final right
+endpoint infinity. The certificate gives $\eta>.99474$, $E_0<.000108$.
+
+### Curvature chosen for each realization
+
+Apply section 3f with the correction above. The remaining mean uses
+$L(y)=P(0)-P(\sqrt y)$, increasing and concave since $-P'(s)/(2s)$
+is constant up to $d$ and decreases thereafter by $b>2z$.
+Use the same Gaussian restoration and chord weights as there.
+For $r=|p'|/\sigma>0$ the remaining charge is bounded in expectation by
+$$
+ \mathbb E\sup_{u,w>0}\{2\sigma r\delta(u,w)+j_r(uw)\},
+ \qquad j_r(y)=2r^2L(y)-\eta y/2,
+$$
+where $\delta$ uses two independent Brownian motions. Thus we subtract
+the average of this bound from $2H(0)-V-E_0$.
+
+Let $F_c$ be the penalized height from section 3c on these paths.
+For $c_*= \eta/(4\sigma r)$ and $0<c\le c_*$ put
+$$
+ J(c)=\sup_{y\ge0}\{2\sigma r c y+j_r(y)\},
+ \qquad B(c)=2\sigma r F_c+J(c).
+$$
+Every $B(c)$ bounds the pathwise supremum. We can take its infimum
+**inside** the expectation. This introduces only one random variable
+in the calculation, $Y=UV$ from section 3c.
+
+Indeed $B$ is nonnegative and convex, finite and continuous up to $c_*$
+since $J(c)\uparrow J(c_*)$ by taking the supremum over finite $y$.
+For $0<e<c_*$,
+$$
+ \min_{[e,c_*]}B=B(c_*)-\int_e^{c_*}(B'(c))_+\,dc .
+$$
+This integrates the rise after a minimum. By Tonelli the expected minimum
+uses only the endpoint mean and the marginal derivative laws almost
+everywhere. We can therefore replace $F_c$ in this calculation by
+$3Y c^{-1/3}$. Indeed $\mathbb E Y=\mathbb E F_1/3$ by (6), and at
+each fixed $c$, $F'_c=-U_cV_c$ has law $-Y c^{-4/3}$ by Brownian
+scaling. Both functions are convex. Let $e\downarrow0$, using the
+integrable right endpoint values for domination.
+
+After replacement the infimum equals
+$$
+ G(r,Y)=\max_{y\ge0}\{8\sigma r Y^{3/4} y^{1/4}+j_r(y)\}.
+$$
+For each $y$, minimizing $6\sigma r Yc^{-1/3}+2\sigma r c y$ over
+all $c>0$ gives the first term. Conversely the maximizing $y$ is positive
+for $Y>0$ and its stationarity gives $2\sigma r (Y/y)^{3/4}=-j_r'(y)$.
+Thus $c=(Y/y)^{3/4}$ lies in $(0,c_*]$ and the same $y$ attains $J(c)$.
+With $G(0,Y)=0$ this proves, for $Z$ standard normal independent of $Y$,
+$$
+ C\ge 2H(0)-V-E_0-\mathbb E G(|Z|,Y).
+$$
+
+### A polynomial bound and its expectation
+
+Let $R(Y)$ be the degree nine polynomial in the certificate. We check
+$\mathbb E_Z G(|Z|,Y)\le R(Y)$ for every $Y\ge0$. As in section 3f,
+interpolate in $r$ by convexity on 1024 equal intervals of $[0,8]$.
+At any positive node use a tangent $L(y)\le B_0+Jy$ with
+$c=(\eta-4r^2J)/(4\sigma r)>0$. The previous infimum gives the line
+$$
+ G(r,Y)\le 2r^2 B_0+6\sigma r Y c^{-1/3}.
+$$
+On the tail $r\ge8$ take $B_0=P(0)$ and $J=0$. Since $4\sigma<\eta$,
+$c^{-1/3}\le r$ and the half-normal second moment suffices.
+Integrating the lines gives an affine upper bound in $Y$. The program
+chooses tangents by floating-point bisection targeting the middle of
+each proposed interval in $Y$, then verifies the lines with balls.
+Subtract the line from $R$ and check positivity of all Bernstein
+coefficients on the interval, bisecting if needed. This covers $[0,4]$
+in 53 intervals. Above 4 use a line targeted at 4 and positive power
+coefficients in $Y-4$.
+
+For the expectation of $R$ return to the Airy notation $f,d,m=d'/d$
+of sections 3c and 3f. Integrating the Wronskian in $x$ gives
+$$
+ \int_0^\infty f(z,x) f(w,x)\,dx
+ =\frac{m(w)-m(z)}{z-w}
+ =-\int_0^1 m'(tz+(1-t)w)\,dt .
+$$
+Indeed $f_{xx}=(4x+2z)f$, $f(z,0)=1$ and $f_x(z,0)=2m(z)$.
+Differentiate $i$ times in each argument, then apply the negative
+derivative along the diagonal for the factor $u+w$ in (9).
+The moment bounds of section 3c justify these steps. For $\mathbb E Y^i$
+use (11) with numerator
+$$
+ \frac{(i!)^2}{(2i+1)!}\,m^{(2i+2)}(z).
+$$
+Compute the Taylor coefficients from $m'=z/2-m^2$. Combine the numerators
+linearly for $R$ on $[0,32]$. On the tail bound each moment numerator
+by its value at zero before multiplying by the absolute polynomial
+coefficient, and iterate the bound on $|d(it)|^2$ of section 3c six times.
+
+The program integrates the squared kernel and derivative norms by
+expanding in polynomials times exponentials on the two pieces.
+Running [curvature.py](../sim/constc/curvature.py) with python-flint 0.9.0 gives
+$2H(0)-V-E_0>.27103606$ and $\mathbb E R(Y)<.10259294$, as required.
+
+### What changing the kernel alone can achieve
+
+Here is the ceiling for the argument of section 3f. Consider its formula
+with any even $H\in H^1(\mathbb R)$, $r=|Z|$ and $D=8(\mathbb E Y)^{3/4}$,
+$$
+ 2H(0)-\|H\|_2^2-\mathbb E\sup_{y\ge0}
+ \{D\|H'\|_2 r y^{1/4}+2r^2(H(0)-H(\sqrt y))-y/2\}.
+$$
+Even allowing kernels for which the concavity argument would fail,
+this expression is below $0.166084$.
+
+Choose a positive step function $s=s(r)$ and put
+$\nu=\mathbb E[r^2(\delta_s+\delta_{-s})/2]$. Testing $y=s^2$ bounds
+the expression above by
+$$
+ \mathbb E[s^2]/2+2\int H\,d\nu-\|H\|_2^2-D\|H'\|_2\mathbb E[r\sqrt s].
+$$
+Let $q=2.115$, $f=\nu*e^{-|\cdot|/q}/(2q)$, $g=q^2f'$.
+Then $g'=f-\nu$ distributionally, so
+$\int H\,d\nu=\int Hf+\int H'g$. If $2\|g\|_2\le D\mathbb E[r\sqrt s]$,
+Cauchy–Schwarz and completion of the square give the upper bound
+$\mathbb E[s^2]/2+\|f\|_2^2$.
+
+Use the twenty heights in the certificate divided by 1000 on nineteen
+equal intervals of $[0,4)$ and on $[4,\infty)$. For two atoms of $\nu$
+at distance $qx$, the kernels in the double sums for the squared norms
+of $f,g$ are $(1+x)e^{-x}/(4q)$ and $q(1-x)e^{-x}/4$ respectively,
+by integrating the two translated exponentials and their derivatives.
+The certificate checks the norm condition and gives
+$\mathbb E[s^2]/2+\|f\|_2^2<0.166084$.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 
