@@ -8,6 +8,7 @@ open OracleCount.Penalised.Local
 #print J
 #check @exists_wiener
 #check @mean_limit
+#check @mean_limit_signed
 #check @H_concave
 #check @J_bounds
 #check @H_deriv
@@ -30,6 +31,7 @@ open OracleCount.Penalised.Local
 #print axioms value_int
 #print axioms mean_subadditive
 #print axioms mean_limit
+#print axioms mean_limit_signed
 #print axioms H_bounds
 #print axioms H_concave
 #print axioms surrogate_bounds

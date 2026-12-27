@@ -32,15 +32,15 @@ theorem S_deriv_of_active (θ p : ℝ) (n : ℕ) (W : Path) (r : ℝ)
   rw [abs_of_nonneg hl]
   linarith [mul_le_mul_of_nonneg_left hm (sq_nonneg q)]
 
-theorem finite_slope (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (n : ℕ)
+theorem finite_slope (θ : ℝ) (p : ℝ) (n : ℕ)
     (ha : ∀ᵐ W ∂wiener, ∃ r : ℝ, ∀ l, Tiles 0 n l →
       total (cost W θ p 0) l = value θ p 0 n W → total (risk W θ) l = r) :
     ∃ r : ℝ, Tendsto (fun q => ∫ W, D θ p q n W ∂wiener) (𝓝[≠] 0) (𝓝 r) := by
   let f : Path → ℝ := fun W => deriv (fun q => S θ p n q W) 0
   have hq : ∀ᶠ q : ℝ in 𝓝[≠] 0, |q| ≤ 1/4 := near_quarter.filter_mono nhdsWithin_le_nhds
   refine ⟨∫ W, f W ∂wiener, tendsto_integral_filter_of_dominated_convergence
-    (F := fun q => D θ p q n) (f := f) (cap θ p n) ?_ ?_ (cap_int θ hp n) ?_⟩
-  · exact hq.mono fun _ h => (D_int θ hp h n).aestronglyMeasurable
+    (F := fun q => D θ p q n) (f := f) (cap θ p n) ?_ ?_ (cap_int θ p n) ?_⟩
+  · exact hq.mono fun _ h => (D_int θ p h n).aestronglyMeasurable
   · exact hq.mono fun _ h => Eventually.of_forall (D_bound θ p h n)
   · filter_upwards [ha] with W hW
     obtain ⟨r,hr⟩ := hW

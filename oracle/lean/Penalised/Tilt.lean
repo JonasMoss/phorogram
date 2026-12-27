@@ -35,50 +35,57 @@ def J (θ p q : ℝ) := (1-q)*H (θ/(1-q)) (p/(1-q)) 0
 
 variable (θ : ℝ) {p q : ℝ}
 
-theorem J_bounds (hp : 0 ≤ p) (hq : |q| ≤ 1/4) :
+theorem J_bounds (p : ℝ) (hq : |q| ≤ 1/4) :
     0 ≤ J θ p q - H θ p q ∧
     J θ p q - H θ p q ≤ 8*q^2*(H θ p q - H θ p (-1/2)) := by
-  have hp' := div_nonneg hp (show 0 ≤ 1-q by linarith [(abs_le.mp hq).2])
   have hq' : |q| ≤ 1/2 := by linarith
   have hz : |(0:ℝ)| ≤ 1/2 := by norm_num
   have hm : |(-1/2:ℝ)| ≤ 1/2 := by norm_num
-  have hf := ((mean_limit (θ/(1-q)) hp' hz).const_mul (1-q)).sub (mean_limit θ hp hq')
-  have hg := ((mean_limit θ hp hq').sub (mean_limit θ hp hm)).const_mul (8*q^2)
+  have hf := ((mean_limit_signed (θ/(1-q)) (p/(1-q)) hz).const_mul (1-q)).sub (mean_limit_signed θ p hq')
+  have hg := ((mean_limit_signed θ p hq').sub (mean_limit_signed θ p hm)).const_mul (8*q^2)
   constructor
   · apply ge_of_tendsto hf
     filter_upwards with n
     have h : 0 ≤ ∫ W, (1-q)*value (θ/(1-q)) (p/(1-q)) 0 n W - value θ p q n W ∂wiener :=
       integral_nonneg fun W => (surrogate_bounds θ p hq n W).1
-    rw [integral_sub ((value_int (θ/(1-q)) hp' hz n).const_mul _) (value_int θ hp hq' n),
+    rw [integral_sub ((value_int_signed (θ/(1-q)) (p/(1-q)) hz n).const_mul _) (value_int_signed θ p hq' n),
       integral_const_mul] at h
     simpa only [mean, sub_div, mul_div_assoc] using div_nonneg h (Nat.cast_nonneg n)
   apply le_of_tendsto_of_tendsto hf hg
   filter_upwards with n
-  have i := (value_int (θ/(1-q)) hp' hz n).const_mul (1-q)
-  have j := value_int θ hp hq' n
-  have k := value_int θ hp hm n
+  have i := (value_int_signed (θ/(1-q)) (p/(1-q)) hz n).const_mul (1-q)
+  have j := value_int_signed θ p hq' n
+  have k := value_int_signed θ p hm n
   have h := integral_mono (i.sub j) ((j.sub k).const_mul (8*q^2))
     (fun W => (surrogate_bounds θ p hq n W).2)
   simp only [Pi.sub_apply] at h
   rw [integral_sub i j,integral_const_mul,integral_const_mul,integral_sub j k] at h
   simpa only [mean,sub_div,mul_div_assoc] using div_le_div_of_nonneg_right h (Nat.cast_nonneg n)
 
-theorem H_deriv (hp : 0 ≤ p) {c : ℝ} (hj : HasDerivAt (J θ p) c 0) :
+theorem H_deriv (p : ℝ) {c : ℝ} (hj : HasDerivAt (J θ p) c 0) :
     HasDerivAt (H θ p) c 0 := by
-  apply hasDerivAt_of_quadratic_gap (K := 8*(θ^2/6+p+3600*V)) hj
+  apply hasDerivAt_of_quadratic_gap (K := 8*(θ^2/6+2*|p|+3600*V)) hj
   filter_upwards [Metric.ball_mem_nhds (0:ℝ) (by norm_num : (0:ℝ) < 1/4)] with q hq
   rw [Metric.mem_ball,Real.dist_eq,sub_zero] at hq
-  obtain ⟨h₁,h₂⟩ := J_bounds θ hp hq.le
+  obtain ⟨h₁,h₂⟩ := J_bounds θ p hq.le
   rw [abs_sub_comm,abs_of_nonneg h₁]
   apply h₂.trans
-  have h := (H_bounds θ hp (show |q| ≤ 1/2 by linarith)).2
-  have g := (H_bounds θ hp (show |(-1/2:ℝ)| ≤ 1/2 by norm_num)).1
+  have hq' : |q| ≤ 1/2 := by linarith
+  have h : H θ p q ≤ θ^2/6 + 1800*V + |p| := by
+    have hp := H_price_le θ p 0 hq'
+    rw [sub_zero] at hp
+    linarith [(H_bounds θ le_rfl hq').2]
+  have g : -(1800*V) - |p| ≤ H θ p (-1/2) := by
+    have hm : |(-1/2:ℝ)| ≤ 1/2 := by norm_num
+    have hp := H_price_le θ 0 p hm
+    rw [zero_sub,abs_neg] at hp
+    linarith [(H_bounds θ le_rfl hm).1]
   nlinarith [mul_le_mul_of_nonneg_left (sub_le_sub h g) (sq_nonneg q)]
 
 
 /-- Flat signal and zero price. The perspective is exactly linear in the tilt. -/
 theorem flat_free_deriv : HasDerivAt (H 0 0) (-H 0 0 0) 0 := by
-  apply H_deriv 0 le_rfl
+  apply H_deriv 0 0
   have he : J 0 0 = fun q => (1-q)*H 0 0 0 := by
     ext q
     simp [J]

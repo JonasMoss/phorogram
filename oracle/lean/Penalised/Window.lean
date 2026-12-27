@@ -13,19 +13,19 @@ def D (θ p q : ℝ) (n : ℕ) (W : Path) := (S θ p n q W - S θ p n 0 W) / q
 def cap (θ p : ℝ) (n : ℕ) (W : Path) :=
   6 * (value θ p (1/2) n W - value θ p (-1/2) n W)
 
-theorem S_int (θ : ℝ) {p q : ℝ} (hp : 0 ≤ p) (hq : |q| ≤ 1/4) (n : ℕ) :
+theorem S_int (θ : ℝ) (p : ℝ) {q : ℝ} (_hq : |q| ≤ 1/4) (n : ℕ) :
     Integrable (S θ p n q) wiener :=
-  (value_int (θ/(1-q)) (div_nonneg hp (by linarith [(abs_le.mp hq).2] : 0 ≤ 1-q))
+  (value_int_signed (θ/(1-q)) (p/(1-q))
     (show |(0:ℝ)| ≤ 1/2 by norm_num) n).const_mul _
 
-theorem D_int (θ : ℝ) {p q : ℝ} (hp : 0 ≤ p) (hq : |q| ≤ 1/4) (n : ℕ) :
+theorem D_int (θ : ℝ) (p : ℝ) {q : ℝ} (hq : |q| ≤ 1/4) (n : ℕ) :
     Integrable (D θ p q n) wiener :=
-  ((S_int θ hp hq n).sub (S_int θ hp (q := 0) (by norm_num) n)).div_const _
+  ((S_int θ p hq n).sub (S_int θ p (q := 0) (by norm_num) n)).div_const _
 
-theorem cap_int (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (n : ℕ) :
+theorem cap_int (θ : ℝ) (p : ℝ) (n : ℕ) :
     Integrable (cap θ p n) wiener :=
-  ((value_int θ hp (show |(1/2:ℝ)| ≤ 1/2 by norm_num) n).sub
-    (value_int θ hp (show |(-1/2:ℝ)| ≤ 1/2 by norm_num) n)).const_mul _
+  ((value_int_signed θ p (show |(1/2:ℝ)| ≤ 1/2 by norm_num) n).sub
+    (value_int_signed θ p (show |(-1/2:ℝ)| ≤ 1/2 by norm_num) n)).const_mul _
 
 theorem value_mono (θ p : ℝ) (n : ℕ) (W : Path) : Monotone (fun q => value θ p q n W) := by
   intro a b hab

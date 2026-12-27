@@ -1,0 +1,156 @@
+# Two independent AI reviews of the histogram constants
+
+Both referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The follow-up reviews cover the stronger bounds. The reports are edited for length. No human has read this.
+
+## Referee A
+
+### Smoothing
+
+**Lower bound.** The cosine argument applies pathwise to every polygon in $H^1$. The sine expansion of its derivative gives $\sum k^2v_j^2=Q$, and stochastic integration by parts gives $\mathbb E W_j^2=k^{-2}$. Separate minimization is valid even for selected knots.
+
+Cauchy–Schwarz uses $w^2+u^2+2uw=(w+u)^2$. Only the active sign incurs $auw$, whose integral on a gap is $aL^3/6$. Express the excess above $F_X(H)+F_Y(H)$ as
+$$\int_d^H Z_X(v)\,dv+\int_0^d Z_Y(H-v)\,dv.$$
+The two integrands cross in the required order. Both original costs diverge at their respective zero-drift endpoints almost surely. One-sided derivatives supply measurable versions. Independence is required only at each fixed drift.
+
+I obtained the joint density and moments independently. Substituting $m=xs$ gives
+$$\mathbb E Z^p=\frac{2^{3p+2}}{\sqrt\pi}\Gamma(2p+3/2)B(p+2,3p+1).$$
+Duplication gives the stated expression and the moment product $3/7$. The two-sign remainder is $16T/(7a)$. The optimizing $a^{3/2}=64\sqrt2/7$ gives $C\ge0.1129754186332\ldots$.
+
+**Upper bound.** The white-noise kernels give the stated variances and residual correlation. Apply Slepian to $2R/\sqrt h$ and the unit-variance comparison process. The dense-grid event may include zero contacts, which only enlarges the event requiring a bound. The finite-horizon cubic integral contains the factor $(1-v/T)_+$ at separation $v$, so extending to infinity is an upper bound. I obtain $D=(\log^22+\pi^2/12)/16$ and $C\le0.3250826998562\ldots$. The free boundary convention and finite approximations of the zero set are essential and used correctly.
+
+### Proposition 9
+
+Alternating reflection produces adapted finite-variation regulators on each compact interval. The inequality for an interval follows from $\Delta X-h=\Delta Y-h-\Delta L+\Delta U\le\Delta U$. Itô's formula gives the correct sign. Restricting the supremum to rational endpoints by continuity makes its measurability explicit. Both signs together yield $\ell\pi^2/(96q\lambda^2)$. At fixed $\delta,e$, the mean endpoint contribution per length is $O((\delta\ell)^{-1/2})$.
+
+I checked `finCost`, `chain`, `kinkSum`, `beta`, `KinkDensity`, `kinkLim_spec` and `lawC_eq_zeta`. The physical slopes are the cell slopes divided by $\sqrt\delta$, the normalization is $\delta M$, and the eventual bounds apply to even $M$ with no forbidden points. Sandwich the unpenalized cost between the plain minimum and that minimum plus $K\sqrt{e\delta}\ell+e\delta/\ell$. Use `gridC_tendsto` and `phi_limit`, then the two-sided scaling test. The identification of `sharpC` with the Brownian infimum also follows by taking dense nested grids at fixed horizon and dominating by the one-bin cost.
+
+The chosen $q,\lambda$ give $\beta_*\ge2C^{3/2}/(3\pi)$. I verified the midpoint and trapezoid inequalities, inspected and ran `bound.py`, and independently obtained $0.58259690448<\gamma<0.58259766523$ and $c>0.00938929481$. Change the rounded equality for $\gamma$ to an approximation.
+
+### Proposition 10
+
+Fixed chosen cells give a strictly convex quadratic in the free interior heights. Differentiation forces equal incident slopes there. Every feasible intervening hit of a straight segment strictly decreases the cubic cost. The upper-endpoint jump is nonnegative because the height derivative is $-2\kappa$. The one-split condition gives $b\le t+2d/(t-a)$ for the next hit. The implementation resets this bound at each hit and uses actual neighboring lengths for the merge test. Any stored minimum at the same fixed height preserves global optimality, so ties cause no problem.
+
+The supplied adaptation of Lemma 9 addresses displaced heights. On a fixed window the modulus of continuity bounds the mismatch at selected knots. The energy estimate yields local compactness, and the long-gap estimate makes the limiting set unbounded in both directions. Add $O(R/T)$ for boundary windows. Non-agreement applies to random $H^1_{\rm loc}$ curves simultaneously. Approximating competitors at distinct midpoints with fixed endpoint heights establishes (5.1). The proof of Theorem 3 in `mean-constant.md` gives uniqueness of the set and the curve.
+
+Lemmas 11 and 12 give a nonzero kink and the signed $d^{0.6}$ separation. Internal duration is at most $2(d+h)$. Completing the square costs at most $2\max(s_l^2,s_r^2)(d+h)$. Absorption gives $d=O(h^{5/3})$. Truncation and uniform phase bound the probability of a nearby boundary by $2mDh^{2/3}$ for $m$ ends and a bound $D$ on the random constant, plus truncation errors. The merge bound and $\mathbb E\sum L^3/T=O(1)$ give uniform integrability. The left-end error is $O(T^{-2/3})$ after normalization.
+
+The identification of the Bessel-lattice and zeta definitions of $\gamma$ deserves a citation to [Asmussen, Glynn and Pitman (1995)](https://web.stanford.edu/~glynn/papers/1995/AGP95.pdf), Theorems 1 and 2 and Lemma 6.
+
+### Scope
+
+I reproduced the 128 exhaustive tests with maximum absolute error $1.776\times10^{-15}$. Another 11,664 four-cell cases using all closed intervals with endpoints in $\{-1,0,1\}$, three cell widths and three final heights agreed exactly with exhaustive enumeration for both programs. I reproduced the archived table and extrapolations. The variation standard error at $r=32$ rounds to $0.00026$. I did not regenerate all paths, certify floating-point or sampler errors, rebuild Lean, or reprove the earlier ground-state results and Theorem H.
+
+## Referee B
+
+### Smoothing
+
+**Lower bound.** The cosine estimate is pathwise before expectation. The two signs together pay $auw$ once. The infimum formula follows from monotonicity of the two derivative magnitudes. Tonelli needs their independent marginal laws at each fixed drift only. Integrating the first-passage density against the probability $1-e^{-2\varepsilon}$ of no further rise of $\varepsilon$ gives the asserted factor two. I recover $\mathbb E Z^{1/3}\mathbb E Z^{2/3}=3/7$, the one-sign mean $8/(7a)$ and the lower bound $0.1129754186\ldots$.
+
+**Upper bound.** The free convention removes all chords involving unmatched endpoints. The residual covariance at distance $hz$ is $(h/4)(1-z)e^{-z}$. Slepian's comparison has the stated direction. The two-sign persistence probability and ordered-pair gap integral give $D=(\log^2 2+\pi^2/12)/16$. Minimization gives $0.3250826999\ldots$.
+
+### Proposition 9
+
+The reflected process bounds each collection of intervals pathwise. The signs of both pushes and the Itô drift are correct. Extending slopes by zero gives two crossings per component at almost every positive level for each sign. The resulting integral is $\ell\pi^2/(96q\lambda^2)$. Continuity allows rational endpoints, ensuring joint measurability in the level.
+
+I checked the normalizations in `kinkSum`, `beta`, `KinkDensity`, `kinkLim_spec` and `lawC_eq_zeta`. The nested eventual bounds suffice without assuming inner limits. The price estimate and cost-share argument apply to the unpenalized cost of the selected chain. Both endpoint charges vanish in the first limit. The stated choices give $\beta_*\ge2C^{3/2}/(3\pi)$. The directed arithmetic confirms $c>0.00938$.
+
+### Proposition 10
+
+The square-root estimate and reverse triangle inequality in $L^2$ give the cost limit. The cell modulus removes the mismatch and every finite competitor transfers to distinct cells. Exact local optimality then gives the ground-state inequality. The merge bound and second moment of lengths covering the window endpoints give uniform integrability.
+
+The cluster comparison also works for a singleton, whose internal energy and height difference are zero. Completing the square gives the stated gain, hence $d=O(h^{5/3})$. Select the finitely many relevant ends from the centered path alone. After bounding their count by $N$ and the distance constant by $K$, the chance of a boundary within $Kh^{5/3}$ is at most $2NK h^{2/3}$ plus truncation errors. Drop the event bounding the random constant before conditioning on the path. This avoids any assumption that the selected minimizer or constant is independent of phase. The averaging loss is $O(T^{-2/3})$ after normalization.
+
+The two-state reduction, insertion of all collinear hits, sign and merge tests, one-split cutoff and replacement of tied optimal prefixes are valid in exact arithmetic.
+
+### Scope
+
+I ran `bound.py`, `ranges.py` and `ranges --check` from a temporary snapshot. The 128 exhaustive cases gave a maximum discrepancy of $1.776\times10^{-15}$. Replaying the first four seeds of each run reproduced all 36 stored rows exactly. The paired estimates and reuse of the last increment in the extrapolation variance check out. At $r=32$ the standard error $0.0002649566\ldots$ rounds directly to $0.00026$.
+
+I did not regenerate the full simulation, rebuild Lean or independently reprove ground-state uniqueness and the cited extremum lemmas. The estimates retain finite-horizon and extrapolation uncertainty. [Issue 5, item 3](https://github.com/JonasMoss/phorogram/issues/5) gives the older lower bound.
+
+## Follow-up on the two improvements at `92d265cd`
+
+### Referee A
+
+**Accept.** In section 3a each cross-pair uses independent sides, so its minimum has expectation $1/(8H^2)$. The two minima need not be independent. The subtraction gives $121/(56a)$ and the optimized lower bound $(189/123904)^{1/3}=0.1151132968\ldots$. I reran `bound.py` and independently verified $c>0.00965$.
+
+**Accept, computer-assisted.** In section 3b the stable linear system has covariance $I/4$ at zero. Time reversal with a sign change of $U$ preserves its law. The two stopped Girsanov factors cancel the initial density's exponent. The dependence in the exponent on the endpoint mean $m$ reduces to
+$$
+ -2m^2-\tfrac t2(m+t^{3/2}D)^2.
+$$
+Completing the square gives (1) and (2). The first-passage product integrates to $1/(2\sqrt{2\pi}\,t^{3/2})$. The split location is uniform, giving both the factor $t$ and the persistence identity.
+
+Finite-dimensional Brascamp–Lieb applies to the scalar positive bridge with the remaining log-concave tilt. Use symmetric grids and weights for centering. The covariance bounds give $1/720$ and $1/(24t^2)$. I verified the Poincaré estimate, norm covariance inequality, Jensen cancellation, variational estimate, root count and persistence tail. The area transform agrees with [Janson, equation (80)](https://arxiv.org/pdf/0704.2289#page=15).
+
+`excursion.py` gave upper endpoints $0.066610467493$, $0.220746778796$ and $0.279819733697$ rounded up. Independent high-precision quadrature gave about $0.06642946$, $0.22073950$ and $0.27955990$ for the three bounds before outward rounding. I relied on Arb's interval and Airy-zero routines.
+
+### Referee B
+
+**Pass.** The overlap subtraction in section 3a gives the stated coefficient $121/(56a)$, optimizer and $C^3\ge189/123904$. I ran `bound.py` and confirmed $C>0.11511$ and $c>0.00965$.
+
+**Pass, computer-assisted.** For section 3b the stationary system, time reversal, stopped likelihood and Gaussian integration are correct. Both signs, the position in the gap, the first-passage laws and the endpoint average give the prefactor
+$$
+ \frac4\pi\,t\,\frac1{2\sqrt{2\pi}\,t^{3/2}}\sqrt{\frac{2\pi}{4+t}}
+ =\frac1{\pi\sqrt t\sqrt{1+t/4}}.
+$$
+This is already the law at a typical time. The squared denominator in (2) is correct. The scalar positive-bridge approximation justifies Brascamp–Lieb. Preserve centering by choosing reflection-symmetric grids and weights. I checked the tilted three-dimensional representation, Gaussian correlation bound, antiperiodic Poincaré inequality and Jensen step in (4). The variational bound in (5), Airy normalization, root count, tail and all three substitutions check out. Each omitted cell subtracts a nonnegative quantity.
+
+I ran `excursion.py` with python-flint 0.9.0 and reproduced the three upper endpoints. This relies on the cited excursion area transform and Arb's interval operations. Add assertions for the two intermediate bounds.
+
+## Final review of the sharper excursion estimate
+
+### Referee A
+
+**Accept $C<0.274892$ as computer-assisted.** The even Hermite expansion gives the $\rho^2$ bound. The covariance kernel and mean estimates yield (4a). The resolvent identity, monotonicity of $H$, midpoint bound and interval endpoints are correct. The $5/2$ cutoff preserves the required signs and both substitution factors.
+
+I ran the certificate and obtained $C\le0.2748919681183$ using the unrounded bounds for $b,q$. Independent quadrature gave $0.27477056$ for the upper estimate before outward rounding, consistent with the enclosure.
+
+### Referee B
+
+**Pass.** Equation (4a) follows from the even Hermite expansion, covariance bound and separate treatment of the mean and centered parts. The monotonicity arguments and interval endpoints are correct. The $5/2$ cutoff preserves both inequality directions and the integration factors.
+
+I ran the full Arb certificate and obtained $b<0.063636031$, $q<0.219907299$, and $C<0.274891969<0.274892$.
+
+## Review of the revised analytic lower bound
+
+Two agents proposed the charge redistribution and the time inversion argument. A third AI agent independently reviewed their combination in section 3a.
+
+**Pass.** The position-dependent charge integrates to $\lambda JH^2 B$. The joint-tail implication after inversion and the two successive Fréchet bounds have the correct direction. The triangle integral is $\pi^2/12-1/2$. I ran `bound.py`. Independent quadrature gives $J\approx0.93782504$, $K\approx4.24896154$ and a lower bound of $0.118267767\ldots$. The rational certificate gives $C>0.11826$ and Proposition 9 gives $c>0.01005$.
+
+## Review of the parabolic lower bound
+
+All three agents reviewed [section 3c](../notes/brownian-constant.md) and [the certificate](../sim/constc/chord.py). Referee A assessed the argument independently. Referee B and the third agent also contributed to its derivation. The first two checked the final choice $h=1/3$. No human has read this.
+
+### Referee A
+
+**Accept, computer-assisted.** Conditional atomlessness excludes ties at the countably many exceptional slopes. The strip integral has unit mass by monotone change of variables. Independence is used at deterministic slopes before taking the diagonal limit. The compact-support and moment arguments justify the limiting operations.
+
+I checked the conditional identity $\mathbb E(UV\mid F)=F/3$, threshold argument, Girsanov factors, both Airy transforms, Fourier normalization, spatial recurrences and tail estimate. Numerical checks recovered total probability one and the conditional moment identity at three heights. With $h=1/3$ and $a=9^{1/3}/4$, the certificate gives $K_*\le1.656244223974<53/32$, hence $C^3>27/13568$. Make the use of the Fourier inequality in section 3a explicit.
+
+### Referee B
+
+**Pass.** The positive-variation argument uses only fixed-parameter laws. The conditional identity follows by differentiating the scaling relation. The crossing law accounts for the random slope. I checked the normalization, recurrences and tail estimate.
+
+I separately integrated over both height and frequency by Gauss–Legendre quadrature, evaluating the derivatives of the Airy ratio by Cauchy integrals. This bypasses the polynomial and spatial recurrences. For $h=1/3$ this gave $1.65624422283553$ for the right side of (7). Arb certified $K_*<1.656244224$.
+
+### Third referee
+
+**Pass.** I checked the first-passage exponent, the factor $u+w$ from the change of slope, the Airy Wronskian normalization $2/\rho$ and the Fourier coefficient $(2/\rho)^2/(2\pi)$. The identity $B^{(4)}=2J+t^2B$ with $J>0$ justifies the iterations and the factor $11\cdot32^{11}$ in the tail bound.
+
+I ran the certificate at $a=1/2$. Setting the height cutoff to zero separately recovered total mass $0.9999999999999996$ and $\mathbb E R^3\approx0.887831815326657$, agreeing with a separate contour calculation to 14 decimal places.
+
+## Review of the quartic split
+
+Three agents explored constructions. Referee B contributed the quartic barrier, the comparison with a shifted bridge and refinements to the contact bound. Referee A and the third referee independently checked the combined argument in [sections 3b and 3d](../notes/brownian-constant.md) and ran both final certificates with python-flint 0.9.0. No human has read this.
+
+### Referee A
+
+**Accept, computer-assisted.** For the nonconcave barrier, the positive bridge approximation has uniform exponential moments. The endpoint estimate and the immediate crossing argument justify the survival limit. Restricting the perturbation away from the cylinder times leaves only the boundary term after cancellation. Its normalization gives (13).
+
+The FKG argument must take the Gaussian shift at frequency $\sqrt{2}\,t$ first. Conditioning the remaining bridge above zero increases it. Only then can one lower the frequency. The proof follows this order. I checked the degree-two coefficient $4/(3\pi)$, the reflection argument and the covariance estimates. Separate quadrature at seven frequencies confirmed the four moment bounds. I obtained $S_{3/2}>0.0374928706262$ and $C<0.248868296041$.
+
+### Third referee
+
+**Pass, computer-assisted.** I checked the excursion disintegration, the two uses of FKG, the covariance correction on a rectangle and the Gaussian integrals. For the reflection estimate in section 3b, the even part and the absolute odd part have the required lattice property. The sign correlations give the stated monotonicity of the conditional second moment.
+
+The weighted moment in [`excursion.py`](../sim/constc/excursion.py) handles the reflected cells, the diagonal and both Hermite terms correctly. I checked it by independent quadrature at nine frequencies. The two scripts, including [`split.py`](../sim/constc/split.py), gave $b<0.062330$, $q<0.219178$ and $S_{3/2}>0.0374928$. The simpler noise calculation alone would suffice for $C<0.249216$ after splitting.

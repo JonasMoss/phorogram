@@ -1139,8 +1139,9 @@ From the repository root run
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
     lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The three audits cover 111, 100 and 579 declarations respectively.
+The three audits cover 111, 100 and 625 declarations respectively.
 They use only propext, Classical.choice and Quot.sound.
-The final audit includes [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean)
-and the [concrete linear example](../lean/Penalised/FastSlopeSumPriceExample.lean).
+The final audit includes [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean),
+the [concrete linear example](../lean/Penalised/FastSlopeSumPriceExample.lean)
+and the [stationary neighbourhood bounds](critical-optimum.md#positive-stationary-points).
 No human has read these proofs.

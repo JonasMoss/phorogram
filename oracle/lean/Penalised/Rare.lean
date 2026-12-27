@@ -39,7 +39,7 @@ theorem rare_sq {s : Set Path} {A t : ℝ} (ht : 0 < t)
     nlinarith
   exact h.trans (by nlinarith)
 
-theorem rare_cap (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (n : ℕ) {s : Set Path}
+theorem rare_cap (θ : ℝ) (p : ℝ) (n : ℕ) {s : Set Path}
     {A t : ℝ} (hA : 0 ≤ A) (ht : 0 < t) (hu : t ≤ 1) (hs : wiener.real s ≤ A*t^2) :
     (∫ W in s, fourCap θ p n W ∂wiener) ≤ capConstant θ p * ((n:ℝ)+3)^3 * ((A+moment4)*t) := by
   have hm : 0 ≤ moment4 := integral_nonneg fun W => by positivity
@@ -48,7 +48,7 @@ theorem rare_cap (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (n : ℕ) {s : Set Path}
   have hj (i : ℕ) : Integrable (fun W => stepOsc W i ^ 4) wiener :=
     (stationary_shift i).integrable_comp_of_integrable fourth_int
   have he (i : ℕ) : (∫ W, stepOsc W i ^ 4 ∂wiener) = moment4 := integral_shift i fourth_int
-  apply fourCap_bound θ hp n (by positivity)
+  apply fourCap_bound θ p n (by positivity)
   · exact fun i => rare_sq ht hs (fun W => stepOsc W i) (hi i) (hj i) (he i)
   · exact fun i => rare_sq ht hs (fun W => stepOsc (shift 1 W) i)
       ((stationary_shift 1).integrable_comp_of_integrable (hi i))

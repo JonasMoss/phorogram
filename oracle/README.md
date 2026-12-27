@@ -11,6 +11,9 @@ Each entry covers one topic and can be read alone. More are planned in
 - [The best partition for the sample](entries/oracle-loss.md): what hindsight gains, and how many bins or allowed edges it takes
 - [Least width and price per bin](entries/width-and-price.md): what it costs to choose the bins by their fit to the data
 
+For a fixed number of bins, see the [handoff on fitted splits and heights](note/fixed-bin/README.md)
+for the cube-root limit, ties, sharp rates and multiscale examples.
+
 ## Manuscripts
 
 - [Histogram bin selection before and after sampling](note/histograms.pdf) and [supplement](note/supplement.pdf)
