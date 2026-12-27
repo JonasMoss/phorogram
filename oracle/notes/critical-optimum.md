@@ -411,11 +411,194 @@ $f'(y)=(y-x_j)^{m_j}Q_j(y)$ near each zero. The quotient stays away
 from zero, so $|f'(y)|^2/q_n^3$ outside the band is bounded below there
 by a positive constant times $t^{-3}$. Compactness makes the bound uniform.
 
-**What remains.** Since $f$ is bounded, the exterior inequality gives
-$q_n r(y)\to0$ uniformly on the retained region. The radius $r(y)$
-itself can still grow there. The existing sharp price proof uses a
-fixed upper bound on $r$. Extending the [two sequential estimates](#risk-differences-and-the-argmin)
-requires first-order price localisation for these densities and uniform
-control of the short-bin scans and long-bin response as the retained
-region approaches the stationary points. The neighbourhood estimates
-alone do not prove the price equivalence.
+### Growing local bin lengths
+
+The scan probability at a Wiener minimum grows in proportion to the
+local bin length $r$. At the nominal drift its leading coefficient per unit length stays
+constant as the tile approaches a stationary point. This is a candidate short
+bin on a deterministic cell. Selection by the fitted histogram also
+involves the competing scores outside the cell.
+
+The linked Stationary modules in this section are unchecked Lean
+drafts. No independent AI agent has
+checked these arguments. No human has read these proofs.
+
+#### The two-path scan
+
+**Paper.** Take any sequences $L\to\infty$, $1\le r\le L$,
+$\rho=e^{-x/2}$ with $r\rho\to0$, $o\ge0$ and $C\sqrt r\to c>0$.
+Write $\ell(L)=w/h=\exp(-L/2-\log L/3)$. In this section $A$ denotes
+the adjusted level. Define
+$$
+ A=L+2\log r,\qquad \Delta=\log(A/L),\qquad
+ D=r e^{\Delta/3},\qquad Y=x-2\log r-\tfrac53\Delta .
+$$
+For a fixed real shift $u$, take $v\to\infty$ such that $Y+u\le2v$
+eventually and $T=Dv^4/A\to0$. Trim $b=Dv^3/A$ units of time from
+each end. For independent standard Wiener processes $W,U$ let $E_u$
+be the event that some $b\le t\le T-b$ and $\ell(L)\le a\le L^{-6}$
+satisfy
+$$
+ \frac{[U(o+t+a)-U(o+t)]^2}{a}>
+ L+\tfrac53\log L+x+u+
+ C\sqrt L\left(W(t)-\min_{[0,T]}W\right).
+$$
+Then, with $c_*=1/(2\sqrt{2\pi})$,
+$$
+ \frac{\Pr(E_u)}{r\rho}\longrightarrow
+ \frac{16c_*}{c^2}e^{-u/2}.
+$$
+[StationaryGrowing.shared](../lean/Penalised/FastStationaryGrowing.lean)
+uses the same cell for every fixed shift satisfying these conditions.
+If $x\le2\log L+s_0$ for fixed $s_0$, one can take $v=Y$ for all
+fixed shifts. On this cell the ratio tends to zero for $u_n\to+\infty$,
+by comparison with every fixed positive shift.
+
+**Proof.** The [level identities](../lean/Penalised/FastStationaryRates.lean) are
+$$
+ D\ell(A)=\ell(L),\qquad
+ A+\tfrac53\log A+Y=L+\tfrac53\log L+x,\qquad
+ e^{-Y/2}=r\rho e^{5\Delta/6}.
+$$
+Since $A/L\to1$, we have $\Delta\to0$ and $Y\to\infty$.
+For the choice $v=Y$, $D/A\le e^{s_0/2}e^{-Y/2}$, which proves
+$T\to0$. [Scale both motions](../lean/Penalised/FastStationaryClock.lean)
+by time $D$ and height $\sqrt D$. On the adjusted clock the origin
+is $o/D$, the cell length is $v^4/A$, the trim is $v^3/A$ and the
+coefficient is $C\sqrt{LD/A}\to c$. The upper duration becomes
+$L^{-6}/D$, which lies in $[A^{-8},1]$ eventually.
+
+[Changing this cutoff](../lean/Penalised/FastStationaryCutoff.lean)
+to $A^{-6}$ costs at most $8K A^8 z^{3/2}e^{-z/2}$ in probability,
+where $K$ is the Wiener scan constant and
+$z=A+\tfrac53\log A+Y+u$. Indeed, the extra term at the minimum is
+nonnegative eventually. A missed increment has duration at least
+$A^{-8}$ and lies in an interval of length at most two. Speed up that
+interval by $A^8$ and use the scan bound with minimum duration one.
+Since $v^4/A\to0$, $(Y+u)/A\to0$ and the bound is $o(e^{-(Y+u)/2})$.
+Apply [ScanCellLimit.averaged_limit](../lean/Penalised/FastScanCellLimit.lean)
+at level $A$. The relative trim is $1/v$, and the endpoint ratio
+$v^2\sqrt{8(Y+u)}/v^3$ tends to zero. The last level identity gives
+the claimed normalisation.
+
+#### Conditioning on the minimum
+
+**Paper.** Retain $L,r,x,o,C,c$ from the two-path scan and take
+$Y/A\to0$. More generally allow any adjusted duration $0<t_0\le1$
+and trim $B/A$ with $B\to\infty$. The actual duration and trim are
+$Dt_0$ and $DB/A$. Use the [radial bridge version](../lean/Penalised/FastScanCell.lean)
+of the conditional law given the terminal height, minimum and time
+of the minimum of $W$ on this cell. Write those values as
+$(\sqrt D\,e,\sqrt D\,m,Dz)$, with $0\le z\le t_0$. They may vary
+with the index. Require
+$$
+ \frac{\sqrt A\max(|m|,|e-m|)}{B}\longrightarrow0.
+$$
+[StationaryConditional.estimates](../lean/Penalised/FastStationaryConditional.lean)
+gives an upper limit of $16c_*/c^2$ for the conditional probability
+of $E_0$ divided by $r\rho$ at **all** such locations. If both
+$Az-B$ and $A(t_0-z)-B$ tend to infinity, the ratio converges to
+$16c_*/c^2$. A fixed shift uses $x+u$ in place of $x$ throughout.
+
+**Proof.** [Rescale the two radial bridges](../lean/Penalised/FastStationaryGiven.lean)
+and the independent scan process. Each bridge is the norm of a
+three-dimensional Gaussian bridge, so lengths and endpoints scale as
+above. The cutoff estimate uses only $U$ and the fact that the bridges
+are nonnegative. It therefore holds for every conditioning triple.
+In [ScanCore](../lean/Penalised/FastScanCore.lean) the two lengths are
+$Az$ and $A(t_0-z)$, and the norm of the endpoint pair divided by $B$
+is exactly the displayed ratio. Apply the all-positions upper bound
+and, under the two extra limits, the interior limit. The same intensity
+identity converts both bounds back to the original clock.
+
+#### Positive polynomials
+
+**Paper.** Let $f$ be a strictly positive nonconstant polynomial
+density. Take $x\to\infty$, $x\le2\log L+s_0$ and any retained
+point $y$ outside the stationary bands above for $q=\rho+1/L$,
+with $r=(6f(y)/f'(y)^2)^{1/3}\ge1$. Then uniformly on this region
+$$
+ r q\to0,\qquad r(\log L)^{16}/L\to0.
+$$
+The first assertion follows from the exterior derivative inequality
+and boundedness of $f$. At a zero of order $k$ of $f'$, the distance
+to the zero is at least $L^{-3/(2k+1)}$. Factoring out the zero gives
+$r=O(L^{2k/(2k+1)})$ there. The complement of these finitely many
+neighbourhoods has bounded $r$. This proves the second assertion.
+
+Thus [StationaryShared.shared](../lean/Penalised/FastStationaryShared.lean)
+allows the common choice $v=(\log L)^4$ regardless of the price in
+this range. Its trim is $b\sim(r/L)(\log L)^{12}$. For example the
+conditional endpoint hypothesis holds for endpoint heights above
+the minimum bounded by a constant times $\sqrt{T\log L}$.
+
+At the nominal coefficient $C=2r|f'(y)|/\sqrt{f(y)}$ we have
+$C\sqrt r=2\sqrt6$. For $x=2\log L+s_n$, $s_n\to s$, the price is
+$L+\tfrac{11}3\log L+s_n$. The two-path limit gives
+$$
+ \boxed{\displaystyle \frac{L}{r}\Pr(E_0)\longrightarrow
+       \frac{e^{-s/2}}{3\sqrt{2\pi}}.}
+$$
+[StationaryPolynomial.price](../lean/Penalised/FastStationaryPolynomial.lean)
+uses $v=Y$. For $f(t)=3/4+3(t-1/2)^2$ at $y=1/2+L^{-1/2}$ the band
+has radius $O(1/L)$ and $r^3=L/8+1/2$. Thus $r\sim L^{1/3}/2$ and
+the probability is of order $L^{-2/3}$.
+
+#### Empirical scores with distant anchors
+
+**Paper.** Use the sample and width assumptions at the start of the
+note, $h=(L/n)^{1/3}$, $\alpha\ge0$ fixed, $x=o(L)$ and a deterministic
+observation tile $[y,y+h\tau]\subset(0,1)$ with $0<\tau\le1$ fixed.
+For a positive polynomial density and nominal $1\le r\le L$, take
+fixed $R\ge0$ and $a_0>0$. In units of $h$ relative to $y$ consider
+any cell $[o,o+T]$ with $0\le o$ and $o+T+L^{-6}\le\tau$.
+Allow all anchors $l,u$ in $[-Rr,Rr]$ with their physical locations
+in $[0,1]$ and
+$$
+ l+a_0 r\le o,\qquad o+T+L^{-6}+a_0 r\le u .
+$$
+Use the orientation of $f'(y)$ and the paired motions of the
+[conditional experiment](../lean/Penalised/FastScanPooled.lean).
+In the [local score units](../lean/Penalised/FastScanTest.lean),
+write $H(t)$ for the [empty-cut proxy](../lean/Penalised/FastScanObserved.lean)
+including the common exterior score. For $0\le t\le T$ and
+$\ell(L)\le a\le L^{-6}$ the empty and marked scores differ by
+at most $\varepsilon_n\to0$ from, respectively,
+$$
+ H(t),\qquad H(t)+[U(o+t+a)-U(o+t)]^2/a
+       -\left(L+\tfrac53\log L+x\right).
+$$
+[StationaryTiles.empirical](../lean/Penalised/FastStationaryTiles.lean)
+uses one deterministic error sequence for all these choices. For each
+tile and scale a single original-sample event of probability at most
+$J/L^6$ is excluded. All eligible cells, anchors and exterior scores
+are covered simultaneously on that tile. The bad count and the coupling
+failure are separate, bounded by $2/L^6$ and by a constant times
+$L^{-6}$ times each good label slice's mass, respectively.
+
+**Proof.** [StationaryEmpirical.uniform](../lean/Penalised/FastStationaryEmpirical.lean)
+allows the fixed [smoothness bounds](../lean/Penalised/FastScanActual.lean)
+with an additional local derivative bound $m$ on the enlargement
+$[y-hRr,y+hRr]\cap[0,1]$ such that $mr^{3/2}\le U_0$ uniformly.
+For a polynomial use $m=|f'(y)|+MhRr$ with $M$ a Lipschitz constant
+of $f'$. The nominal equation and $hL^3\to0$ give this bound.
+In the [long interval envelope](../lean/Penalised/FastScanLongEnvelope.lean)
+the size parameter increases by at most a factor $r$ and the amplitude
+by at most $\sqrt r$, compared with the bounds using $U_0,R$.
+Indeed $mr\le U_0$ and $mr^2\le U_0\sqrt r$. The amplitude factor
+cancels against the square root of the minimum length $a_0 r$.
+The score tolerance decreases as that minimum increases, so the
+[fixed error sequence](../lean/Penalised/FastScanScoreRate.lean)
+still tends to zero.
+
+**What remains.** The [exterior comparison](rare-exterior.md#two-shifts)
+requires a growing-radius version of the spacing and midpoint bounds,
+control of how the optimised proxy varies across the cell, and a
+transfer from the conditional scan to selected cuts with summable errors.
+The common trim leaves room for a path shift of size
+$\delta=\sqrt{r/L}(\log L)^4$, since $\delta\sqrt{\log L/b}\to0$.
+The shift's effect on competing fits still needs proof. The
+[two risk comparisons](#risk-differences-and-the-argmin) also need
+the weighted sums for ordinary and tilted fits, the long-bin response
+up to the stationary bands and first-order price localisation.
+The positive polynomial price equivalence remains open.
