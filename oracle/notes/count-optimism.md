@@ -2455,6 +2455,173 @@ in either case. Even one observation in a nonspike would cost more.
 Off the good event use $0\le D_k\le CnL$ and $|V_k|\le C n^3$ for
 **all** counts without any union bound over the exponentially long list.
 
+### The remaining training problem
+
+**Paper.** Continue with (18). Use $h=1/d$ and put
+$$
+ a=f'^2/(24f),\quad b=(\int a^{1/3})^3,\quad
+ u_0=(2b)^{1/3},\quad G(u)=b/u^2,\quad g_0=G(u_0)=u_0/2 .
+$$
+On compact positive ranges of $z=j/d$ the path reward in $T$ units
+converges uniformly to
+$$
+ v(z)=\max_{0<u\le z}\{-G(u)+\min(z-u,z/2)\},
+ \qquad u(z)=\min(z,\max(u_0,z/2)).
+ \tag{21}
+$$
+The second expression is the unique maximiser. For paths within
+$O(L)$ of optimality the number of long gaps divided by $d$ tends
+uniformly to $u(z)$ and $B/T$ to $G(u(z))$. All three errors are
+$O(L^{-1/10})$ except on events of probability $O(n^{-10})$. In
+particular the best approximation term alone stops improving at
+$u_0$ for a while. One cannot deduce the forward loss curve by
+adding the training gain to this term. An empty gap gains $y$ and
+costs about $Ly$.
+
+#### Scan bounds
+
+Here and in the proof below a bound with high probability can have
+failure probability $O(n^{-A_0})$ for any fixed $A_0$, changing
+constants. We give details of the precision used. Work in coordinates
+$nP([0,t])$, on $[0,n]$, first with a rate-one Poisson process, then
+condition on $n$ points at cost $O(\sqrt n)$ in failure probability.
+Gap lengths in these coordinates are $y$. For long gaps use the
+definition $y\ge n h/L^6$.
+
+* Uniformly over paths, disjoint groups consisting of one gap or two
+  consecutive gaps have total excess of their $A$ sums above
+  $x+C\log L$ per group at most $d/L^{100}$. For long single gaps
+  the same holds above $C\log L$. For groups of up to three touching
+  gaps of lengths at most $L^4$ the first bound still holds.
+* For lengths up to $n^{.025}$ the triple bound holds with threshold
+  $1.05x$ and at most $O(d n^{-.005})$ exceptions. For the first
+  pair bound at threshold $.995x$, on an interval of length
+  $\asymp n^{.09} n h$, allow $O(n^{.09+.005})$ exceptions.
+  Fixed artificial endpoints of such intervals can just be charged
+  $O(L)$ each.
+* $|X|\le C(n^{1/3}+\sqrt{B n^{1/3}})$ simultaneously. Apply
+  [the cell proof of (8)](fit-then-count.md#uniform-control-of-the-cross-term)
+  to $\log f$, whose squared deviations from $\log f_I$ are
+  controlled by the KL bias. Omitting the marks at the ends in
+  integration by parts is allowed by taking one-sided limits.
+  The local oscillation sum there is bounded with high probability
+  by truncating at $C L$ on the squared scale and applying Bernstein
+  on independent Poisson cells. The same argument on one of the
+  preceding large intervals gives the local bound with $n^{1/3}$
+  replaced by $O(n^{.09} L^{1/3})$.
+
+Here is a verification of the scans. For small gaps of length at most
+$L^{12}$ anchor at a point and use successive exponential spacings in
+either direction. For fixed $r$ the length has law $\Gamma(r+1,1)$.
+On the event of the interval bounds only polynomially many choices
+in $L$ of $r$ are needed. Its density is
+$e^{-A(r,y)}r^r e^{-r}/r!\le e^{-A(r,y)}$, also for $r=0$.
+For touching gaps multiply the densities. Charge the two end groups separately at $O(L)$ each. For larger lengths group by dyadic size
+$Y$, specifying endpoints on grids of step $Y/L^6$. A shared
+endpoint uses the finer scale. Rounding changes $A$ by $O(1)$
+on the interval event, by the centred count bound on the end cells
+and Taylor expansion. At fixed endpoints the Poisson Chernoff bounds
+give $2e^{-s}$ at level $s$, and independence gives the product for
+the two rounded intervals. Sum over integer levels up to $C L$.
+For a mixed pair anchor at the shared observation, use the exact
+small gap on one side and a rounded length on the other. These sides
+are independent under the Poisson law with that point inserted.
+
+Thus on a region of length $R$ the expected number of witnesses at
+level $s$, restricted to the indicated bounds, is at most
+$C(R+1)L^C e^{-s}$. For a single long gap replace $R$ by
+$R/(n h/L^6)$. For three gaps of length at most $n^{.025}$ insert
+the two internal points and integrate their separation up to
+$n^{.025}$. Pay this extra factor for their locations. Use a fixed
+Poisson count inside and the two independent outside scans.
+
+To upgrade the probability, disjoint groups can be
+thinned to every other group to avoid shared outer points. For
+rounded witnesses retain the full rounding cells at each end. Of
+groups with the same dyadic sizes and type a bounded fraction have
+disjoint enlarged supports, by taking every fourth one. Small gaps
+with specified labels need only the actual interval, with endpoints
+inserted. On disjoint supports the integral for $m$ unordered
+witnesses is bounded by the $m$th power of the single integral
+divided by $m!$. This follows by the Poisson insertion formula for
+the specified points and independent increments on the remaining
+intervals. For mixed groups fix the size classes including the
+small widths (put widths below one in one class) and use the exact
+support on the small side. The losses of polynomial factors in $L$
+are absorbed by the thresholds. Taking $m$ larger than the mean
+bound by a power of $L$ gives the asserted failure probabilities,
+since $1.05x-x>.033 L$. The same counting with a deterministic
+grid for one large interval at either side of a point uses only
+$L^C$ choices per anchor.
+
+#### Optimising the training reward
+
+The bias on length $l$ in physical coordinates is
+$a(t)n l^3(1+O(l))$ at either endpoint $t$. With $j\asymp d$, the
+scan and cross bounds imply $B=O(T)$ by comparison with equal
+lengths rounded to sample points. Thus $\max l=O((T/n)^{1/3})$.
+Short gaps cover length $O(L^{-6})$. Jensen on the integrals of
+$a^{1/3}$ over the long gaps gives $B/T\ge G(u)-O(L^{-5})$ for
+$u$ their count divided by $d$ (first use the multiplicative form
+to keep $u$ away from zero). Pair off consecutive short gaps in
+each run. There are at most as many odd runs as long gaps plus one.
+The scan gives the minimum in (21), with total error
+$O(T\log L/L)$. The cross bound costs $O(T L^{-1/3})$.
+
+Conversely use equal increments of $\int a^{1/3}$ for the long
+gaps. At a prescribed boundary use either a nearby point or two
+consecutive points enclosing a spacing of length $x-O(\log L)$.
+Every window of length $n h/L^{10}$ has such a spacing with high
+probability. Test disjoint intervals of length $x-C\log L+2$
+with one point in each end unit and none inside, using a grid of
+windows and $C$ sufficiently large. This attains the optimum with
+the indicated rounding errors, since $u(z)\ge z/2$ and an extra
+end cut costs $O(L)$. Strict convexity of $G$ on compact ranges
+bounds the error in $u$ by $O(L^{-1/6})$ and then gives the
+asserted bias bound.
+
+#### An upper trial without expensive gaps
+
+**Paper.** At $j/d\to z$ with $0<z<u_0$ the loss in (20) divided
+by $T$ converges in mean to $G(z)$. We need a stronger bound on
+empty gaps than the vanishing fraction given by (21).
+
+On the good event the long gaps have asymptotically equal
+$a^{1/3}$ integrals in mean square in units of $1/d$, by the
+Jensen deficit just proved (use $t^3-3t+2=(t-1)^2(t+2)$).
+Consequently for every fixed $m$ there are order $d$ disjoint
+runs of $m$ consecutive such gaps with each integral arbitrarily
+close to the target in these units. Replacing $m$ by $m+1$ equal
+increments there earns at least $(1+\epsilon)x$ per extra mark
+in all but $o(d)$ of these runs, for some $\epsilon>0$. Indeed
+the limiting bias saving in units of $x$ is
+$G(z)m[1-(m/(m+1))^2]/z$, tending to $2b/z^3>1$. Round to nearby
+points. Old long noise
+totals $o(T)$, new noise is nonnegative, and the cross terms
+summed in absolute value are $o(T)$ by the same cell bound.
+The runs can be changed independently.
+
+There are at most $O(d n^{-\eta})$ empty gaps for some $\eta>0$.
+To check this, consider an empty gap away from the ends. If a
+neighbour has $y>n^\alpha$ merge the empty gap into it, releasing
+one mark and losing at most its own $A+o(L)$. Here $\alpha>0$ is
+arbitrarily small and fixed. The neighbour has $r/y=1+o(1)$ and
+$f$ varies by $o(1)$ on it. Otherwise merge the three gaps into
+one, releasing two marks. All such triples have summed $A$ at
+most $1.1x$ with the stated number of exceptions by the scan above,
+taking $\alpha<.02$. The new noise is nonnegative and bias and
+cross changes are $o(1)$. A single empty gap exceeds
+$(1+\epsilon/2)x$ only $O(d n^{-\eta})$ times, by the single scan
+at this higher threshold. Use a disjoint subcollection of at least
+a fixed fraction of the remaining changes. There are $o(d)$ such
+gaps by (21), so there are enough spare runs to spend the released
+marks. The $O(L)$ tolerance allows only $O(1)$ profitable changes.
+
+Finally the nonempty short gaps number $O(d L^{-1/10})$ and each
+costs $O(L\log L)$, while the long gaps cost $o(T)$ by the scan
+and (20). Thus (20) gives the claimed upper trial, also in mean
+by the crude bound on bad samples.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
