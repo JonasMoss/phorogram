@@ -157,3 +157,66 @@ for m in 1024 4096; do
   done
 done
 ```
+
+### Recovery after a disagreement
+
+[Recovery trials](recover.csv) for the [branch problem](../../notes/cart-local.md).
+At $T=16L$ and $R=2^nT$, compare a single $2R$ root (A) with two
+$R$ roots (B). Choose an initial half and $n$ subsequent turns by
+independent fair bits. Each row starts at its own $R$.
+
+[The simulation](recover.cpp) keeps two exposed end strips and the
+total increment on the gap between them. The remaining path on the gap
+is a Brownian bridge given the total. The initial extra cut of A uses
+a window of radius 6 around $R$. B starts with the corresponding
+nominal half of the same data. Each paired step uses a common bridge
+in radius-6 windows, centered at the two midpoints. Every third step
+we move B's window so the two centers have the same distance to the
+endpoint we will keep, provided this moves it by at most 3. This
+gives a chance of obtaining the same child length. Matching the whole
+state requires equal lengths, both strips with their increments and
+the gap total. We can then complete the paths identically and stop.
+
+For each normal pair the sampler first shifts the mean by maximal
+reflection coupling, then changes the variance by coupling the
+overlapping densities. On a rejection, the new centered law in its own
+standardized coordinates has residual density proportional to
+$\phi(v)(1-\exp(c+d v^2))_+$ with $c=\log(t/s)$ and
+$d=(1-(t/s)^2)/2$ for old and new standard deviations $s,t$.
+The proposal uses $\phi(v)(|c|+|d|v^2)$, a mixture of a normal
+and a signed chi variable with three degrees of freedom.
+
+| Paired levels $n$ | Still open, 32 cells per length | Still open, 128 cells per length | Early misses recovered by $n$, finer mesh |
+|---:|---:|---:|---:|
+| 3 | 21.698% | 21.836% | 4.01% |
+| 6 | 3.918% | 3.972% | 75.38% |
+| 9 | 0.665% | 0.668% | 95.53% |
+| 12 | 0.111% | 0.128% | 99.07% |
+| 15 | 0.016% | 0.020% | 99.92% |
+
+`open3` and `open_end` count trials still unmatched after three
+and $n$ paired levels. `late_join` is the difference. A miss means
+the winning **indices in the two windows** differ. `early_miss`
+counts this happening at least once in the first three paired steps,
+`early_still_open` counts those still unmatched at the end, and
+`any_miss` includes later steps. On a miss a later pair of turns
+can replace both strips. Even if the indices agree, length or noise
+can still differ. `missing_mass` averages B's final length divided
+by $T$ on unmatched trials and zero otherwise. It estimates the
+fraction of physical length lost in a fair-address calculation.
+`se_mass` is the Monte Carlo standard error of this average.
+
+These are diagnostics for **localized, discretized searches** with
+pair-dependent grid placement. They give no certified bound for the
+continuum. The `edge` column counts trials with a window-end winner
+before stopping. A zero count cannot rule out better cuts outside a
+window. There are only five unmatched finer-mesh trials at level 15.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -pedantic recover.cpp -o recover
+for m in 32 128; do
+  for n in 3 6 9 12 15; do
+    ./recover "$m" "$n" "$((3200000/m))" "$((123000+100*m+n))"
+  done
+done
+```
