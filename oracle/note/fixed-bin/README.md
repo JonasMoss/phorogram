@@ -2,15 +2,16 @@
 
 For a unique optimum, start with [VI, pp. 1–2](histogram-universal-laws.pdf)
 and the [two-scale example](histogram-two-scale-limit.pdf). For several
-optima, start with [finite ties](#finite-ties).
+optima, start with [finite ties](#finite-ties) and the
+[two-rate example](#two-rates-for-a-polynomial-density).
 We fit the splits and bin heights jointly from an i.i.d. sample on $[0,1]$,
 holding $k$ fixed. The main examples are least squares and forward KL.
 The heights are bin averages. After fitting them, the remaining objective
 depends only on the splits.
 
 An AI agent wrote these proofs. No human has read this handoff. The six
-notes and the extension below await independent review. No AI referee has reviewed them, and the
-literature check remains open.
+notes and the results below await independent review. No AI referee has
+reviewed them, and the literature check remains open.
 
 | Note | What to look for | Source | Status |
 | --- | --- | --- | --- |
@@ -227,6 +228,267 @@ joint law is unchanged and they are now independent of the new score vector.
 The old and extended maximizers both lie inside the windows with high
 probability, so they coincide there. This proves (1) with the claimed
 independence. Conditioning on $S_n=s$ is legitimate because $p_s>0$.
+
+## Different orders at the winning cut
+
+**Paper. Conditional limits.** In the [finite-tie setting](#setting) now
+take $f$ smooth ($C^\infty$). At each $s$ displace its first cut by $u$
+and locally reoptimize the remaining cuts. Call this population curve
+$\tau_s(u)$ and write
+
+$$
+L_s(u)=M(s)-M(\tau_s(u)),\quad v_s=\tau_s'(0),\qquad
+m_s=\min\{j\ge2:L_s^{(j)}(0)\ne0\}.
+$$
+
+An empty minimum gives $m_s=\infty$. Otherwise $m_s$ is even and
+$L_s(u)\sim c_s u^{m_s}$ with $c_s>0$. Put $\rho_s=1/(2m_s-1)$ at finite
+orders and $\rho_s=0$ at infinite order. Write $E_n$ for the pair of
+errors $(\hat t_n-S_n,\hat a_n-a(S_n))$.
+
+* If $m_s=2$, conditionally on $S_n=s$,
+  $n^{1/3}E_n\Rightarrow(U_s,J_sU_s)$, where $U_s$ maximizes
+  $Z_s(h)-h^\top V_s h/2$ on $\mathbb R^d$ and $V_s=-\nabla^2M(s)$.
+* If $4\le m_s<\infty$, conditionally on $S_n=s$,
+  $n^{\rho_s}E_n\Rightarrow(v_s,J_sv_s)\,U_s$, now with a **scalar**
+  $U_s$ maximizing $\sigma_s W(u)-c_s u^{m_s}$ on $\mathbb R$. Here $W$
+  is standard two-sided Brownian motion and
+  $\sigma_s^2=\sum_j D_{sj}^2 f(s_j)|v_{sj}|$.
+* For all $m_s\ge4$, including infinity, the relative approximation is
+  $E_n=( (v_s,J_sv_s)+o_p(1))\,B_{n,s}$ conditionally on $S_n=s$, where
+  $B_{n,s}$ maximizes $\sigma_s W(u)-\sqrt n L_s(u)$ over a small fixed
+  symmetric interval about zero, independently of the selector.
+
+In particular put $X_n(b)=\log^+(1/\|\hat t_n-S_n\|)/b_n$ and define
+$Y_n(b)$ similarly for the error in heights. Use $+\infty$ for exact hits.
+For $b_n=\log n$,
+
+$$
+(S_n,X_n(b),Y_n(b))\ \Rightarrow\
+\sum_{s\in S}p_s\,\delta_{(s,\rho_s,\rho_s)}. \tag{3}
+$$
+
+A nonconstant limit at this normalization is possible precisely when the
+orders differ. This is where the uniqueness hypothesis in VI matters.
+
+### Proof of the conditional limits
+
+Work at a single $s$ and suppress its subscript. The stationary mean and
+Hessian identities on [VI, p. 3](histogram-universal-laws.pdf) are local.
+In particular $V$ is positive semidefinite and tridiagonal with nonzero
+neighboring entries. Its block after deleting the first row and column is
+positive definite, since a null vector starting with zero must vanish by
+the row recurrence. Hence $\tau$ exists by the implicit function theorem.
+The local loss is $L(u)$ plus a term bounded above and below by positive
+multiples of $\|t-\tau(u)\|^2$ at $t_1=s_1+u$. For $k=2$ this term is zero.
+Thus $L''(0)>0$ is equivalent to $V$ positive definite. In every case $v_1=1$.
+
+In the quadratic case apply (1) and Brownian scaling at $r=n^{-1/3}$.
+The rescaled cost $\sqrt{n/r}\,\Delta(rh)$ converges on compact sets to
+$h^\top Vh/2$ and dominates a fixed positive multiple of $\|h\|^2$ on
+the expanding cube. The Brownian field grows subquadratically almost surely,
+so the rescaled maximizers are tight. The separation argument on compact
+cubes gives uniqueness. Brownian oscillation excludes the origin.
+
+For the remaining cases start with the **Brownian** maximizer in (1).
+For fixed first displacement $u$ the gain over $\tau(u)$ is at most
+
+$$
+K z^{3/8}-c\sqrt n z^2,\qquad z=\|t-\tau(u)\|,\qquad K=O_p(1),
+$$
+
+by the Hölder bound on the finitely many local motions. With high probability
+the maximizer is interior and the curve point is feasible. Hence there
+$z=O_p(n^{-4/13})$, and the maximum gain from leaving the curve is
+$O_p(n^{-3/26})$. Restrict to an interval of $u$ where the whole curve lies
+in the cube. Since $\tau(u)-s=vu+O(u^2)$,
+
+$$
+Z(\tau(u)-s)=\sigma W(u)+O_p(|u|^{3/4})
+$$
+
+with a simultaneous bound. Indeed $W(u)=Z(vu)/\sigma$ is two-sided Brownian
+motion, and the time errors are quadratic. It follows that the first
+coordinate of the vector maximizer is within $O_p(n^{-3/26}+r^{3/4})$
+in scalar score of $B_{n,s}$ whenever both lie in $[-r,r]$.
+
+At $r_*=n^{-1/5}$ the normalized drift $\sqrt{n/r_*}\,L(r_*u)$ vanishes
+on compact sets since $L(u)=O(u^4)$. Hence $|B_{n,s}|/r_*\to\infty$
+in probability by comparison with larger rescaled intervals. Both locations
+tend to zero by the strict local gap. Apply the one-dimensional separation
+bound on dyadic shells from $r_*$ to $r_0$. With tight constants bounded,
+the cost is of order $n^{-3/26}/\sqrt{r_*}+r_0^{1/4}$, arbitrarily small
+as $n$ increases and $r_0$ decreases. Thus the first coordinate divided
+by $B_{n,s}$ tends to one. The transverse error is negligible relative to
+$|B_{n,s}|$. Taylor expansion of $\tau$ and (1) prove the third assertion.
+
+For finite $m\ge4$ rescale the scalar experiment by $n^{-1/(2m-1)}$.
+The compact convergence and coercive bound from the quadratic case apply
+with power $m$. At infinite order repeat the escape argument with
+$r_*=n^{-\gamma}$ for every $\gamma>0$, using $L(u)=O(|u|^q)$ for arbitrarily
+large $q$. The exponent is therefore zero. Full column rank of $J$ gives
+(3) for heights as well. All these comparisons use the independent family
+in (1), so conditioning on the selected label introduces no tilt.
+
+## Prescribing the orders together
+
+**Paper. Existence with fixed selection probabilities.** Fix $k,\phi$ as
+in the setting and an integer $q\ge2$. There are $q$ distinct partitions
+and a single vector of selection probabilities such that **every** assignment
+of orders $m_i\in\{2,4,6,\ldots,\infty\}$ is possible at those partitions.
+The realizing densities can be smooth, positive and strictly increasing
+with derivative everywhere positive, in any prescribed $H^1$ neighborhood
+of the uniform density. The partitions and weights can depend on this
+neighborhood. Bin heights and density values at all their cuts stay fixed.
+If all orders are finite the density can even be a polynomial.
+
+### Making a short interval of equal scores
+
+Start from a regular increasing baseline $f_0(x)=1+\epsilon(x-1/2)$
+with $\epsilon>0$ small, as in [VI, p. 2](histogram-universal-laws.pdf).
+The order-$\epsilon^2$ term of the population score is a positive multiple
+of $1-\sum w_i^3$. It has a unique interior maximum of negative definite
+Hessian, which persists by the uniform expansion and its local $C^2$
+version. Denote the optimal cuts by $s^0$ and the maximum by $M_*$.
+
+In a fixed box about $s^0$, free the cumulative mass $z$ at the first
+cut $s^0_1+h$, retaining the baseline CDF at all other cuts. Reoptimize
+the other cuts and write their vector as $Y(h,z)$ and the score as $Q(h,z)$.
+The transverse Hessian is negative definite and $Q_z=D_1\ne0$ at the
+baseline. Thus for small $h,l$ solve smoothly for $z=Z(h,l)$ giving
+$Q(h,Z(h,l))=M_*-l$. This is the local inversion of
+[VI, p. 6](histogram-universal-laws.pdf).
+
+Take $F_*(s^0_1+h)=Z(h,L(h))$ for a nonnegative smooth $L$ of sufficiently
+small $C^2$ norm. To allow several zeros of $L$, first form the patch for
+$L\equiv0$. The CDF and first derivative agree with the baseline at $h=0$
+by stationarity. Its second derivative there is positive. Indeed the
+profiled score is constant, so the Hessian annihilates the tangent
+$v=(1,-V_{--}^{-1}V_{-,1})$ to the maximizing curve. The block and cross
+entries are unchanged. For the increasing baseline $J$ has positive
+nonzero entries and $V$ has negative neighboring entries. The inverse of
+the positive definite transverse block is entrywise positive by the series
+in VI, p. 3, so $v$ and $Jv$ are positive. For $k=2$ use $v=1$. The
+first Hessian row gives
+
+$$
+D_1 F_*''(s^0_1)=
+-\big[J^\top\operatorname{diag}(w_i\phi''(a_i))Jv\big]_1<0,
+\qquad D_1<0.
+$$
+
+Patch $F_*$ into $F_0$ by $F=F_0+\chi(h)(F_*-F_0)$ inside $|h|<a$,
+away from the other cut neighborhoods. For the zero profile the difference
+and its first two derivatives are $O(h^2),O(|h|),O(1)$. A smooth cutoff
+from zero to one in $\log(a/|h|)/T$ over $[0,1]$, constant beyond, gives
+$|h\chi'|+|h^2\chi''|=O(1/T)$. For large $T$ and small $a$ the patched
+$F',F''$ are positive, and the density changes by $O(a)$ uniformly and
+$O(\sqrt a)$ in $H^1$. The gap outside the fixed box persists by uniform
+continuity of the score in the density. **Fix the cutoff now.** All these
+strict conditions persist for sufficiently small $\|L\|_{C^2}$ by continuity,
+even if $L(0)>0$.
+
+### Choosing the ties
+
+Choose distinct $h_1,\ldots,h_q$ strictly inside the interval where
+$\chi=1$. By strict monotonicity of $Q$ in its mass argument, the patched
+profiled score lies between the baseline score and $M_*-L(h)$. If $L$
+vanishes exactly at the chosen points, equality to $M_*$ occurs exactly
+there. Shrink the fixed box beforehand so the remaining maximization is
+strictly concave throughout. Therefore the only maximizers are
+
+$$
+s^i=(s^0_1+h_i,Y(h_i,Z(h_i,0))),\qquad 1\le i\le q.
+$$
+
+At each zero $L'=0$. Consequently the CDF and density at every cut, the
+tangent and the noise coefficient there are fixed independently of the
+order. In particular the common refinement cell probabilities and all the
+score jumps are fixed. This preserves the entire Gaussian comparison law.
+
+On small disjoint neighborhoods prescribe $L(h_i+u)=c_i u^{m_i}$ at
+finite orders, or a smooth positive profile flat at zero at infinite
+orders, for example a small multiple of $\exp(-1/u^2)$ extended by zero.
+Use smooth cutoffs between these profiles and a positive constant elsewhere.
+With neighborhoods and cutoffs fixed, sufficiently small coefficients,
+constant and profile norms meet the $C^2$ requirement. The argument also
+allows any strictly positive off-center flat profiles of small enough norm.
+
+### Two rates for a polynomial density
+
+For finite orders let $m=\max_i m_i$. Approximate the constructed CDF
+in $C^m$ by polynomials, preserving all derivatives through order $m$,
+including values, at the endpoints and every cut of every optimum.
+Indeed approximate the highest derivative uniformly and integrate back,
+then correct the finitely many derivative errors by Hermite interpolation
+at fixed nodes. This correction tends to zero in $C^m$. The polynomial
+CDF still has positive first and second derivatives.
+
+At each $s^i$, Taylor's theorem at the individual cuts bounds the score
+change at $s^i+h$ by $C\eta\|h\|^{m_i}$ for $C^m$ approximation error
+$\eta$. The original gap is at least $c\|h\|^{m_i}$ locally by the
+transverse quadratic bound and the profile. Thus no maximizer is gained
+or lost for small $\eta$, using the compact gap elsewhere. The score
+derivatives through order $m_i$ at the center are unchanged. So are the
+profile derivatives through that order, by implicit differentiation of
+the transverse stationarity equations through order $m_i-1$ and the
+envelope identity. All prescribed orders and all selection weights survive.
+
+**Paper.** Take two optima of orders 2 and 4. By (3) both error
+exponents at denominator $\log n$ converge jointly to $(R,R)$, where
+
+$$
+\Pr(R=1/3)=\Pr(R=1/7)=1/2.
+$$
+
+No positive deterministic scale makes the cut error divided by that
+scale both tight and bounded away from zero in probability. Together
+these properties would force the normalized log error
+to differ from a deterministic sequence by $o_p(1)$. Both optima have finite order.
+
+### An explicit degree-six density
+
+**Paper.** For two bins and least squares the preceding mixture occurs
+at the cuts $1/2$ (quartic) and $11/20$ (quadratic). Here is a direct
+construction independent of the general existence argument. Set $y=2t-1$,
+$a=1/10$ and
+
+$$
+K(y)=\frac{(1-y^2)^{-1/2}-1-y^2/2}{y^4},\qquad K(0)=3/8.
+$$
+
+Replace $K$ by its tangent $c+dy$ at $a$, so $d=K'(a)$ and
+$c=K(a)-ad$. Let
+
+$$
+P(y)=1+y^2/2+y^4(c+dy),\quad V(y)=(1-y^2)P(y),\qquad
+F(t)=t-V(2t-1)/16.
+$$
+
+The power series of $K$ starts with $3/8+(5/16)y^2$ and has decreasing
+positive coefficients in $y^2$. In particular $K''>0$ on $(-1,1)$,
+$0<d\le(5/16)2a/(1-a^2)^2<0.07$ and $0.36<c<3/8$ by strict convexity
+and $K(a)\ge3/8$. Thus $P>0$, $|V'|<5$ on $[-1,1]$ by summing absolute
+coefficients, and
+
+$$
+V''=-1-y^2[12(1/2-c)-20dy]-y^4[30c+42dy]<0.
+$$
+
+Both brackets are positive. Hence $F$ has the correct endpoints and
+$f=F'$ is a positive, strictly increasing polynomial of degree six.
+The elementary two-bin identity gives
+
+$$
+M(t)=1+\frac{(F(t)-t)^2}{t(1-t)}
+    =1+\frac{(1-y^2)P(y)^2}{64}.
+$$
+
+The difference $(1-y^2)^{-1/2}-P(y)=y^4[K(y)-c-dy]$ is nonnegative,
+with zeros only at $0$ and $a$, of orders four and two. The score gap
+from $1+1/64$ has the same orders by factoring the difference of squares.
+The endpoints have score one. This verifies the exact tie and orders
+without numerically locating the maximizers.
 
 ## Rebuild from a checkout
 

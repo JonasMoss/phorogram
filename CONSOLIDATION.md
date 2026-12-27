@@ -130,6 +130,7 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 | Sharp price for positive polynomial densities with stationary points | `width-and-price` | [Loss near all stationary points](oracle/notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once) is in Lean | Extend localisation and the exterior estimates to growing bin radii |
 | Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |
 | Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). AI review covers sections 3a–3d. Short intervals still rely on simulation | Review section 3e and tighten the bounds |
+| Can tied cuts have different rates even for an increasing polynomial density? | `width-and-price` | [A degree-six density gives equal chances of exponents $1/3$ and $1/7$](oracle/note/fixed-bin/README.md#an-explicit-degree-six-density) (**Paper**, unrefereed) | Review with the finite-tie argument |
 | Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
 
 ## Decisions
