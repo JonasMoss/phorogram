@@ -10,3 +10,4 @@ public import LinearZero.RampApproxGrid
 public import LinearZero.RampBisectQ
 public import LinearZero.RampBatch
 public import LinearZero.RampCodeCost
+public import LinearZero.RampCodeCountExpected

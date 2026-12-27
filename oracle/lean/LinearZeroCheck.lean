@@ -285,3 +285,5 @@ example :
 #print axioms GridPath.Meter.Serial.Code.checked_work
 #print axioms GridPath.Meter.Serial.Code.arithmetic_stop
 #print axioms GridPath.Meter.Serial.Code.expected_arithmetic
+#print axioms GridPath.Meter.Serial.Code.Count.instruction_bound
+#print axioms GridPath.Meter.Serial.Code.Count.expected_of_width

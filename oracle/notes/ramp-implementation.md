@@ -6,7 +6,7 @@ $$O\big((n+1)^{12}(n+1+J)^{10}(1+J)\big).$$
 
 For fixed $M$ this gives $O(n^{22}\log(2n))$. The exponent allows independent decoding, quadratic sorting and exhaustive predecessor searches. It is a conservative upper bound. The algorithm does not need $M$ or $J$. It need not terminate on a tie between compositions. Exact real cut locations and worst-case exact decisions are separate problems.
 
-**Proof boundary.** [Lean](../lean/LinearZero/RampMeterExpected.lean) proves the output and expected charge of the executable metered schedule. Lean also constructs the [complete arithmetic instruction sequence](../lean/LinearZero/RampCodeRetry.lean) and proves its result, stopping behavior and a bit bound in terms of the measured instruction count and maximum operand width. Uniform polynomial bounds for these two quantities and the memory and control costs still use the paper argument below. The theorem excludes compiled Lean runtime costs and the separate Python screening optimizations.
+**Proof boundary.** [Lean](../lean/LinearZero/RampMeterExpected.lean) proves the output and expected charge of the executable metered schedule. Lean also constructs the [complete arithmetic instruction sequence](../lean/LinearZero/RampCodeRetry.lean) and proves its result, stopping behavior and a bit bound in terms of the measured instruction count and maximum operand width. Lean proves a uniform instruction count bound. The operand width and the memory and control costs still use the paper argument below. The theorem excludes compiled Lean runtime costs and the separate Python screening optimizations.
 
 ## What Lean counts
 
@@ -62,11 +62,9 @@ Arithmetic instructions operate on magnitudes. Sign bits, Boolean logic, public 
 
 **What remains to prove.** Write $N$ for `Tape.count` and $W$ for `Tape.width`, the largest input magnitude bit length plus one, with minimum one. [instructions_spec](../lean/LinearZero/RampCodeRetry.lean) bounds the arithmetic cost by $110NW^3$ for both per-call widths and fixed-width replay. [arithmetic_stop](../lean/LinearZero/RampCodeCost.lean) identifies the stopped sum with the cost of the actual concatenated trace. Neither result assumes a supplied trace or a bound on its shape.
 
-The next deterministic goal is to prove `fitsBudget` for constants $C,K$ independent of $n,j$ and the sample. On every input with $w_i<2^{b_j}$ the two required inequalities are
+[instruction_bound](../lean/LinearZero/RampCodeCountRound.lean) proves $N\le 1000 R z^4$ for **every** natural input vector. This counts the executed arithmetic calls, including failed rank trials, duplicate removal, sorting, checks on rejected arcs and both losses in a row comparison. At a bisection step the proof charges only the selected recursive branch. The proof first derives an explicit polynomial in $n$ and $b_j$, then compares its coefficients with the expanded bound. The constant 1000 is a sufficient upper bound.
 
-$$N\le C R z^4,\qquad W\le Kz^2.$$
-
-[expected_arithmetic](../lean/LinearZero/RampCodeCost.lean) shows these suffice to multiply the metered expectation bound above by $110CK^3$. The inequalities are hypotheses there. In particular, output equality does not transfer the earlier metering theorem automatically.
+The remaining deterministic goal is $W\le Kz^2$ for a uniform $K$ on inputs with $w_i<2^{b_j}$. [expected_of_width](../lean/LinearZero/RampCodeCountExpected.lean) combines the proved instruction bound with [expected_arithmetic](../lean/LinearZero/RampCodeCost.lean). Given the width bound, the metered expectation bound above acquires a factor of $110\cdot1000 K^3$.
 
 **Executable example.** For $n=1$ and $X_1=2^{-29}$ the prefix at round $j$ is $2^{29+j}$. Spacing rejects the first round. The second returns `[1]`. The [regression check](../lean/LinearZeroRun.lean) gives the loop fuel for three rounds and checks the two-round trace, with 2,080,426 arithmetic requests and $W=435$. The test uses `fast` for the long trace and checks `serial` separately on small computations. This count reflects the intentionally exhaustive scan, including repeated decoding of prefixes.
 

@@ -2,7 +2,7 @@
 
 **Resumed from [issue #16](https://github.com/JonasMoss/phorogram/issues/16).** The finite search now has a Lean proof. For the exact count questions, see [the conic reduction and its proof boundary](ramp-cones.md). Worst-case polynomial bit time remains open. The earlier [almost-sure uniqueness result](unique.md) is separate.
 
-**Agreed stopping point for Lean.** Finish the proof of expected polynomial arithmetic bit complexity for the ramp oracle. The [two remaining uniform bounds](ramp-implementation.md#from-prefixes-to-the-complete-arithmetic-trace) concern the number of arithmetic instructions and the maximum operand width. Once they discharge the budget hypothesis of [expected_arithmetic](../lean/LinearZero/RampCodeCost.lean), this goal is complete. Memory access, control flow and machine-level runtime stay outside the formalization.
+**Agreed stopping point for Lean.** Finish the proof of expected polynomial arithmetic bit complexity for the ramp oracle. Lean now [bounds the instruction count](../lean/LinearZero/RampCodeCountRound.lean) uniformly. The [remaining bound](ramp-implementation.md#from-prefixes-to-the-complete-arithmetic-trace) concerns maximum operand width. Proving it will discharge the last cost hypothesis of [expected_of_width](../lean/LinearZero/RampCodeCountExpected.lean). Memory access, control flow and machine-level runtime stay outside the formalization.
 
 ## The question
 
