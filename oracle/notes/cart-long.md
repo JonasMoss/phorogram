@@ -193,6 +193,6 @@ For the second bound, choose the phase radius small enough that physical lengths
 Run from the repository root.
 
 ```sh
-lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel
+lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt
 lake env lean oracle/lean/CartCheck.lean
 ```

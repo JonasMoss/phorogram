@@ -7,6 +7,7 @@ import HaarRisk.CartLocal
 import HaarRisk.CartRecovery
 import HaarRisk.CartWindow
 import HaarRisk.CartCancel
+import HaarRisk.CartTilt
 
 open OracleCount.Cart
 
@@ -65,3 +66,8 @@ open OracleCount.Cart
 #print axioms Cancel.clipped
 #print axioms Cancel.budgets
 #print axioms Cancel.branch_gap
+#print axioms Tilt.variation
+#print axioms Tilt.covariance
+#print axioms Tilt.penalty
+#print axioms Tilt.tangent
+#print axioms Tilt.constants
