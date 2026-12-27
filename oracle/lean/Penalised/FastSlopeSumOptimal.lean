@@ -45,4 +45,41 @@ theorem optimal {F : (i : ℕ) → ℝ → (Fin (N i) → ℝ) → Bins}
   obtain ⟨hp,ho⟩ := AttainedPrice.shift r.reg.level hc
   exact counts r.reg hf P hs r.power hg hp ho (by rw [abs_neg,abs_of_pos ha.1];exact ha.2)
 
+/-- The deterministic price in the original sample size and width, for arbitrary
+observable one-unit fits in doubled score. The left side measures regret against
+the infimum at the same sample size, in units of h²/L. -/
+theorem sharp {w : ℕ → ℝ} {E : (n : ℕ) → ℝ → (Fin n → ℝ) → Bins}
+    (hf : H1Density f) (P : Conditions f D S l U) (hs : S.Nonempty)
+    (ha : 0 ≤ α) (hg : 0 ≤ γ)
+    (hL : Tendsto (gap w) atTop atTop) (hw : ∀ᶠ n in atTop, 0 < w n)
+    (hd : Tendsto (fun n : ℕ => (n:ℝ)*w n/(log (n:ℝ))^3) atTop atTop)
+    (hfit : ∀ᶠ n in atTop, ∀ p, 0 ≤ p →
+      EventMeas.Observable (E n p) (ScanPooled.data f n) ∧
+      ∀ᵐ X ∂ScanPooled.data f n, NearMax (w n) 1 (criterion α p X) (E n p X))
+    (hz : ∀ᶠ n in atTop, 0 ≤ Z n) :
+    let L := gap w
+    let R := riskAt (N := id) γ f (fun n => (countScale L n)⁻¹) E
+    let A := MarkedRisk.amplitude γ f S
+    let b := LocateLong.target f γ S / 3
+    Tendsto (fun n => L n*(R n (Z n) - sInf (R n '' Ici 0))) atTop (𝓝 0) ↔
+      Tendsto (fun n => Z n - (L n + 11/3*log (L n))) atTop (𝓝 (2*log (A/(2*b)))) := by
+  have hr := ScanSampleRate.Regime.of_gap (v := w) (n := id) tendsto_id hL hw hd
+  have hfamily : Family id (gap w) (fun n => (countScale (gap w) n)⁻¹) w f α E :=
+    ⟨hr,ha,hfit⟩
+  have H := optimal hfamily hf P hs hg hz
+  unfold scaledGap best LocatePrice.correction EndpointPrice.price at H
+  simpa only [add_zero,AttainedPrice.star,CurveAudit.offsetStar] using H
+
+/-- In particular such a family exists, and the stated price attains the
+infimum to the prescribed order. -/
+theorem attainable (reg : Regime atTop N V W A) (hf : H1Density f)
+    (P : Conditions f D S l U) (hs : S.Nonempty) (ha : 0 ≤ α) (hg : 0 ≤ γ) :
+    ∃ E, Family N V W A f α E ∧
+      Tendsto (scaledGap γ f W V E (atStar γ f S V)) atTop (𝓝 0) := by
+  obtain ⟨E,hE⟩ := exists_family reg ha f
+  refine ⟨E,hE,(optimal hE hf P hs hg (prices_nn reg.level (star γ f S))).mpr ?_⟩
+  unfold LocatePrice.correction prices EndpointPrice.price
+  simp only [add_zero,add_sub_cancel_left]
+  exact tendsto_const_nhds
+
 end OracleCount.Penalised.Extreme.Fast.SlopeSumOptimal
