@@ -4,19 +4,17 @@ public import GridCounts.ConeLinear
 public import GridCounts.ConeGaussian
 public import GridCounts.ConeReplace
 public import GridCounts.ConeSplit
+public import GridCounts.ConeTrial
 
 /-!
-# Near ties at the minimum and exact replacement
+# Exact common knots on a grid
 
-The two local estimates in oracle/notes/ratio-one-general.md, §3, Lemma 1.
-* `empirical_poisson_cone`, `empirical_fixed_cone`, `gaussian_cone`: no nearby
-  competitor at an interior minimum, up to an explicit probability bound.
-* `complete_cone`: intersect with a tube event that controls distant sites.
-* `exact_replacement`: a deterministic implication once the two outer
-  neighbours meet the hypotheses in `Flank`.
-
-The tube probability and the preliminary comparisons forcing the two
-neighbours are separate paper arguments.
+Lemma 1 of oracle/notes/ratio-one-general.md, §3.
+* The cone estimates control near ties at an interior minimum.
+* A successful trial gives one path event for every choice of target and
+  price. ReferenceSpike.common_knot applies it to integrated histogram loss.
+* Trial.miss_bound amplifies independent local trials and allows dependent
+  distant guards. The positive probability of a coarse trial is an input.
 -/
 
 open MeasureTheory ProbabilityTheory Set Real
@@ -82,4 +80,33 @@ theorem repeat_windows {r : ℕ} {F G : Fin r → Set Ω} {p q : ℝ}
   · refine (measureReal_iUnion_fintype_le _).trans ?_
     exact (Finset.sum_le_sum (s := Finset.univ) (fun j _ => hg j)).trans (by simp)
 
+namespace Trial
+variable {r : ℕ} {T : Fin r → Trial Ω} {p ε q : ℝ}
+
+/-- From a coarse event of probability at least p and a near-tie error ε
+to the actual joint failure event. Only the truncated failures must be
+independent. -/
+theorem miss_bound (hi : iIndepSet (fun j => (T j).localFail) μ)
+    (hc : ∀ j, μ.real (T j).coarseᶜ ≤ 1-p)
+    (he : ∀ j, μ.real (badTip (T j).walk (T j).N (T j).M (T j).slope) ≤ ε)
+    (hg : ∀ j, μ.real (T j).guardFail ≤ q) :
+    μ.real (miss T) ≤ exp (-(r:ℝ)*(p-ε)) + r*q := by
+  refine repeat_windows hi (fun j => ?_) hg (fun _ h => miss_subset h)
+  exact (measureReal_union_le _ _).trans (by linarith only [hc j, he j])
+
+/-- For Gaussian trials the error has no lattice term. -/
+theorem gaussian_miss (hi : iIndepSet (fun j => (T j).localFail) μ)
+    (hc : ∀ j, μ.real (T j).coarseᶜ ≤ 1-p) (hg : ∀ j, μ.real (T j).guardFail ≤ q)
+    (hm : ∀ j k, Measurable (step (T j).walk k))
+    (hind : ∀ j, iIndepFun (step (T j).walk) μ)
+    (hw : ∀ j a b, a < b → b ≤ (T j).N →
+      HasLaw ((T j).walk b - (T j).walk a) (gaussianReal 0 ((b-a : ℕ) : ℝ≥0)) μ)
+    (hM : ∀ j, 0 < (T j).M) (hN : ∀ j, 128*(T j).M ≤ (T j).N)
+    (he : ∀ j, 800*(96*(2:ℝ)^2)^5*((T j).slope*√(T j).M) ≤ ε) :
+    μ.real (miss T) ≤ exp (-(r:ℝ)*(p-ε)) + r*q := by
+  refine miss_bound hi hc (fun j => ?_) hg
+  exact (gaussian_cone (hm j) (hind j) (hw j) (hM j) (hN j)
+    (T j).slope_nonneg).trans (he j)
+
+end Trial
 end OracleCount.GridCone
