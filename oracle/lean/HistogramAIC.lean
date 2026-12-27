@@ -1,6 +1,7 @@
 module
 public import HistogramAIC.Calibration
 public import HistogramAIC.Pairs
+public import HistogramAIC.Regret
 public import HistogramAIC.Contrast
 public import HistogramAIC.Support
 public import HistogramAIC.ReserveBracket
