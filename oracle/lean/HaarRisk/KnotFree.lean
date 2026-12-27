@@ -39,7 +39,7 @@ theorem one {a : ℝ} (hd : 0 < δ) (hp : 0 ≤ p) (hA : 2 < A)
   obtain ⟨h3,h4⟩ := center_inside hd hc
   exact hmiss ⟨t,(heq t (by linarith) (by linarith)).mpr hk,ht⟩
 
-private theorem separate {n : ℕ} {i j : Fin n} {t : ℝ} (hd : 0 < δ) (hij : i ≠ j)
+theorem separate {n : ℕ} {i j : Fin n} {t : ℝ} (hd : 0 < δ) (hij : i ≠ j)
     (hl : (j:ℝ)*(26*δ) ≤ t) (hr : t ≤ (j:ℝ)*(26*δ)+26*δ) :
     t ≤ (i:ℝ)*(26*δ) ∨ (i:ℝ)*(26*δ)+26*δ ≤ t := by
   rcases lt_or_gt_of_ne hij with h|h

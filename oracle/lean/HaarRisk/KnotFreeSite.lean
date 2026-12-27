@@ -17,8 +17,8 @@ variable {a δ L l r u : ℝ} {B C : Bins}
 def Same (a δ : ℝ) (B C : Bins) : Prop :=
   ∀ t, a ≤ t → t ≤ a+26*δ → (IsKnot B t ↔ IsKnot C t)
 
-theorem Same.bin (h : Same a δ B C) (hB : Valid δ L B) (hC : Valid δ L C)
-    (hl : a ≤ l) (hr : r ≤ a+26*δ) (he : (l,r) ∈ B) : (l,r) ∈ C := by
+theorem Same.bin {d : ℝ} (h : Same a d B C) (hB : Valid δ L B) (hC : Valid δ L C)
+    (hl : a ≤ l) (hr : r ≤ a+26*d) (he : (l,r) ∈ B) : (l,r) ∈ C := by
   obtain ⟨hl0,hlr,hrL⟩ := hB.1.proper _ he
   change 0 ≤ l at hl0
   change l < r at hlr

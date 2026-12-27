@@ -12,7 +12,7 @@ noncomputable section
 namespace OracleCount.Knot.Free
 variable {B D : Bins} {δ L l r p c A a ε : ℝ} {Y : ℝ → ℝ}
 
-private theorem quiet_score (hd : 0 < δ) (hp : 0 ≤ p) (hD : Piece l r D)
+theorem quiet_score (hd : 0 < δ) (hp : 0 ≤ p) (hD : Piece l r D)
     (hw : ∀ e ∈ D, δ ≤ e.2 - e.1) (hlr : l < r) (hlen : r-l ≤ 6*δ)
     (hY : ∀ t, l ≤ t → t ≤ r → IsKnot D t → |Y t| ≤ 1) :
     score Y p D ≤ 24/δ-p := by
@@ -35,7 +35,7 @@ private theorem quiet_score (hd : 0 < δ) (hp : 0 ≤ p) (hD : Piece l r D)
   linarith only [h, mul_le_mul_of_nonneg_right hcard' (by positivity : 0 ≤ 4/δ),
     mul_le_mul_of_nonneg_right hcard hp, show (6:ℝ) * (4/δ) = 24/δ by ring]
 
-private theorem peak_score (hd : 0 < δ) (hA : 2 < A)
+theorem peak_score (hd : 0 < δ) (hA : 2 < A)
     (hl : δ ≤ c-l) (hr : δ ≤ r-c) (hl' : c-l ≤ 3*δ) (hr' : r-c ≤ 3*δ)
     (hc : A-1 ≤ Y c) (h1 : |Y l| ≤ 1) (h2 : |Y r| ≤ 1) (p : ℝ) :
     2*(A-2)^2/(3*δ)-2*p ≤ score Y p (pair l c r) := by
