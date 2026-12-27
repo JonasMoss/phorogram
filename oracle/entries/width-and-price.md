@@ -6,7 +6,8 @@
 
 Fit a histogram by choosing the partition with the best score, least squares or
 likelihood, among all partitions into bins of width at least $w$. Charge a price
-$\lambda$ for each bin. How does the loss depend on $w$ and $\lambda$?
+$\lambda$ for each bin. How does the loss depend on $w$ and $\lambda$? And what if we choose the number of bins
+instead of a price?
 
 * **Width of order $n^{-1/3}$.** The loss is of the best order, $n^{-2/3}$, at any fixed
   price, even zero. The constant depends on the width and the price.
@@ -15,6 +16,11 @@ $\lambda$ for each bin. How does the loss depend on $w$ and $\lambda$?
   fixed in advance avoids it. For $w=n^{-\beta}$ this is a power of $\log n$.
 * **The price has to be about $L$.** Just above $L$ the loss has the least possible
   constant $C$. Just below, it is $3C$. At half of $L$ and lower it is of larger order.
+
+* **Choosing the number of bins instead.** For each number of bins, take the best fit. AIC
+  picks the number by adding an estimate of how much the fit flatters itself. If that amount is
+  known exactly, AIC does as well as seeing the true loss of every fit, to first order,
+  as long as $n^2w\to\infty$. But choosing a number is the same as choosing a price, so the logarithm stays.
 
 So a complexity penalty cannot replace a sensible least width. Equal bins with a good width have
 the rate $n^{-2/3}$. The best histogram for the sample has it too, with a
@@ -76,76 +82,65 @@ $$r_*=\frac3{2\sqrt[3]6}\approx0.8255,\qquad J=\int_0^1f'^2,\qquad I=\int_0^1(f|
 There is equality exactly when $f'^2/f$ is constant. Let $K_*$ be the least loss per unit of length, over all widths and prices, of the penalised fit to
 Brownian motion with slope 1.
 
-* The best constant in Theorem 1 over $c$ and $\lambda$ is at least $K_*I$, with equality for some densities, such as $3x^2$. Its order is
-  $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$ (Paper, [proof](../notes/universal-heterogeneity.md)).
-* So fitted bins win when $I/J^{1/3}$ is small, that is, when the steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
-  $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
-* **Paper.** In the Brownian experiment
-  [the minimum is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices).
-  Even choosing the width and price after seeing the true loss of
-  every penalised fit gives the same limiting risk $K_*$. The proof
-  uses a [stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
-  and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
-  The [derivative of the limiting fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
-  in the width is strictly negative. Its size enters the risk exactly
-  and gives [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
-  The [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices)
-  forces bias to exceed one third of risk at a minimum.
-  An independent AI agent checked these proofs.
-* **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
-  gives risk above $0.8255>r_*$ at every price for $\delta\le1.02$,
-  at every width for $\lambda\ge1.48$, and in parts of the interior.
-  At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
-  gives $K_*>0.587$, over $2.35$ times the constant for an oracle that
-  places cuts by true loss. At price two the risk exceeds $0.884$.
-  This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
-  for $I/J^{1/3}\ge0.935$ when the price is at least two. For
-  $f(x)=1/2+x$ the comparison holds at every price from $1.6$ on.
-  At zero price the strict comparison with $r_*$ remains open for
-  $1.17<\delta<2.537$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
-  gives risk above $0.828$ through $1.17$ at zero price and excludes
-  floors through $1.16$ at prices up to $0.016$. At every price
-  the [split test](../notes/bin-response.md#using-the-score-of-a-split)
-  gives risk above $0.6512$ from $1.9$ and the
-  [wide-bin proof](../notes/bin-response.md#8-averaging-on-the-jump-plateaux)
-  gives $R>0.8256>r_*$ from $2.537$.
-  By the [ordered-cut bound](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length),
-  at $d=1.9$ and price zero any risk at most $0.8255$ would require
-  a limiting bin count per unit length in $(0.3647,0.97/1.9)$.
-  A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
-  shows where choosing the bins by their fit increases the expected noise.
-* **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
-  has a uniform strict gap, even for data-chosen prices and floors
-  ([`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)).
+**What is proved.** The best constant in Theorem 1 over $c$ and $\lambda$ is at least $K_*I$, with equality for
+some densities, such as $3x^2$. Its order is $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$
+(Paper, [proof](../notes/universal-heterogeneity.md)). So fitted bins win when $I/J^{1/3}$ is small, that is, when the
+steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
+$I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
+
+**Is $K_*>r_*$?** Very likely, but not proved for all widths and prices. Let $R(\delta,\lambda)$ be the loss for Brownian
+motion with slope 1, least width $\delta$ and price $\lambda$, so $K_*=\min R$.
+
+| What is known | Status |
+|:--|:--|
+| $K_*\ge0.83$ at 99 percent confidence. The minimum in simulations is above 1 | Simulation, [test](../notes/global-risk.md), [minimum](../sim/fixed_width/README.md) |
+| $K_*>0.587$, which is over 2.35 times the constant of an oracle that places cuts by true loss | Computer-assisted, [bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region) |
+| $R>0.8255>r_*$ at every price for $\delta\le1.02$, at every width for $\lambda\ge1.48$, and in parts of the interior. At price two $R>0.884$ | Computer-assisted, [exclusions](../notes/homogeneous-gap.md#price-and-width-exclusions) |
+| Equal bins win when the price is at least two and $I/J^{1/3}\ge0.935$. For $\frac12+x$ they win at every price from $1.6$ on | Computer-assisted, [proof](../notes/universal-heterogeneity.md#equal-bins-at-price-two) |
+| At price zero $R>0.828$ for $\delta\le1.17$. At prices up to $0.016$, $R>r_*$ for $\delta\le1.16$ | Computer-assisted, [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices) |
+| At every price $R>0.6512$ for $\delta\ge1.9$, and $R>0.8256>r_*$ for $\delta\ge2.537$ | Computer-assisted, [split test](../notes/bin-response.md#using-the-score-of-a-split), [wide bins](../notes/bin-response.md#8-averaging-on-the-jump-plateaux) |
+| At $\delta=1.9$ and zero price, $R>0.6513$. Risk at most $0.8255$ would require a limiting bin count per unit length in $(0.3647,0.97/1.9)$ | Computer-assisted, [split test](../notes/bin-response.md#using-the-score-of-a-split), [ordered cuts](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length) |
+
+At price zero the comparison is open for $1.17<\delta<2.537$.
+At $\delta=1.9$ the [local test](../notes/knot-noise.md#how-many-paths-must-the-score-comparison-cover)
+cannot settle it by checking the score on only $7.5\%$ of paths
+and using the cheapest bin at each point elsewhere (Paper, checked by
+an independent AI agent).
+
+**The minimum itself** (Paper, checked by an independent AI agent). It
+[is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices). Even choosing the width and price after
+seeing the true loss of every penalised fit gives the same limit $K_*$. The proof uses a
+[stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
+The [derivative of the fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
+in the width is strictly negative. It enters the risk exactly and gives
+[necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
+By a [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices) bias is more than one third of the risk there.
+
+**Why fitting the bins should cost more than $r_*$.** Bins chosen by their fit have more noise than fixed bins. This is
+shown in cases that come close to the original fit:
+
+* *Refit on new data* (Lean). There is a [uniform strict gap](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting),
+  even for data-chosen prices and widths ([`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)).
   For the original fit, [`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean)
   gives a [strict exterior risk bound](../notes/gap-analytic.md#1-a-pathwise-bound-from-adjacent-merges)
   using the same width penalty.
-* **Paper.** A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
-  covers counts close to the largest feasible count. An independent AI
-  agent refereed this proof. At each prescribed count there is an
-  [exact leading term for small slack](../notes/knot-tilt.md#exact-leading-term-at-each-fixed-count).
-  For the free count the [switching identities](../notes/knot-stein.md#switching-between-unrestricted-partitions)
-  show why conditioning on a single bridge can fail. The sign at
-  general tuning remains open.
-* **Lean.** For [prunings of a fixed tree](../notes/knot-stein.md#selection-from-a-fixed-tree)
-  in Gaussian Haar coordinates, [`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)
-  bounds risk below by the best fixed cost among common refinements.
-  On a straight line, [`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean)
-  gives a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
-  on the excess over $r_*$. The exponent is sharp even at a fixed count
+* *A given number of bins* (Paper). The noise is compared [near the largest possible number](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
+  (refereed by an independent AI agent), and there is an [exact leading term for small slack](../notes/knot-tilt.md#exact-leading-term-at-each-fixed-count).
+  At the number that the price selects there is a [noise bound](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
+  for some widths and prices. The sign in general is open, and
+  [switching identities](../notes/knot-stein.md#switching-between-unrestricted-partitions) show why conditioning on one bridge can fail.
+* *Prunings of a fixed tree* (Lean, Gaussian Haar coordinates). The [risk](../notes/knot-stein.md#selection-from-a-fixed-tree)
+  is at least the best fixed cost among common refinements ([`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)).
+  On a straight line the excess over $r_*$ has a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
+  ([`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean)), and the exponent is sharp even at a fixed number of bins
   ([`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean)).
-* **Lean.** On a single Brownian path the cubic bound survives
+* *Many trees* (Lean). On one Brownian path the cubic bound survives
   [choosing among subexponentially many trees](../notes/knot-stein.md#choosing-a-tree-on-the-same-data)
-  ([`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean)).
-  Even exponentially many preassigned trees
-  [miss the unrestricted fitting score](../notes/knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
-  by at least a positive multiple of $L$ with high probability at
-  fixed positive minimum width and nonnegative price
-  ([`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean)).
-* **Simulation.** A [simultaneous statistical test](../notes/global-risk.md)
-  gives $K_*\ge0.83>r_*$ at 99 percent confidence. The
-  [simulated minimum](../sim/fixed_width/README.md) is above 1.
-  The strict inequality for all widths and prices remains unproved.
+  ([`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean)). This does not reach the original fit: even exponentially many
+  preassigned trees [miss its fitting score](../notes/knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
+  by at least a positive multiple of the length, with high probability at
+  fixed positive least width and nonnegative price ([`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean)).
 
 ### 2. The jump at the critical price
 
@@ -223,77 +218,104 @@ near-maximisers. Put $B=L+\frac53\log L$.
   For $f(x)=2x$ and $w=1/\lceil\sqrt n\rceil$, least-squares fitting with the
   prescribed mixed KL loss admits one-unit fits for which the stated price
   fails. See the [counterexample for polynomial densities](../notes/critical-optimum.md#counterexample-for-polynomial-densities).
-* **Short-bin loss** (Lean). If $\lambda/L\to1$, the centered price
-  $\lambda-L-\frac{11}3\log L$ converges to a fixed $s$ exactly when $L$ times the
-  contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to
-  $e^{-s/2}\int_{\rm slopes} f^\gamma/(3\sqrt{2\pi})$
-  ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
-  [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
-* **Interior short counts** (Lean).
-  [SlopeSumOptimal.counts](../lean/Penalised/FastSlopeSumOptimal.lean)
-  proves the [two interior count estimates](../notes/response-profile.md#two-tests-on-interior-short-counts)
-  for both signs of tilt. They give the [long-bin risk comparison](../lean/Penalised/FastSlopeSumPriceProfile.lean)
-  throughout the first-order optimal region.
-* **Mixed-width geometry and scan comparison** (Lean).
-  [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean)
-  proves [isolation and spacing](../notes/response-profile.md#geometry-with-both-short-and-long-bins).
-  [SlopeSumOuterJoint.uniform](../lean/Penalised/FastSlopeSumOuterJoint.lean)
-  gives the [coupled window comparison](../notes/rare-exterior.md#tilted-fits-on-an-interior-window).
-* **All-long comparison** (Lean).
-  [SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean)
-  proves the [expected bound for both tilts](../notes/response-profile.md#count-tests-and-the-all-long-comparison).
-* **Short-bin surcharge** (Lean).
-  [SlopeSumTerminal.effective](../lean/Penalised/FastSlopeSumTerminal.lean)
-  confines the [count tests to a logarithmic window](../notes/response-profile.md#fixed-cap-and-removal-of-short-bins).
-* **Long loss on bins meeting flats** (Lean).
-  [SlopeSumFlats.limit](../lean/Penalised/FastSlopeSumFlats.lean)
-  proves [negligibility at price ratio one](../notes/response-profile.md#long-loss-meeting-flats),
-  including crossings into slopes.
-* **Clipping and tile boundaries** (Lean).
-  [SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
-  controls the [missed loss on the slope union](../notes/response-profile.md#removing-slope-bins-from-the-missed-charge)
-  even across adjacent slopes.
-* **Local comparison with all bin widths** (Lean).
-  [SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
-  bounds the [signed long loss](../notes/response-profile.md#local-comparison-with-all-bin-widths)
-  with an explicit remainder only for negative tilt.
-* **Regular tiles over all slopes** (Lean).
-  [SlopeSumPressure.signed](../lean/Penalised/FastSlopeSumPressure.lean)
-  gives the [one-sided expected pressure estimate](../notes/response-profile.md#expected-pressure-on-regular-tiles)
-  with the uncapped realised loss. [SlopeSumInsertion.expected](../lean/Penalised/FastSlopeSumInsertion.lean)
-  handles [prescribed cuts](../notes/response-profile.md#inserting-prescribed-cuts)
-  for the original score and bounded per-bin marks.
-* **Brownian pressure** (Lean). [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean)
-  proves [condition (3)](../notes/response-profile.md#the-exact-obstruction)
-  for the [continuous-cut pressure](../notes/response-dilation.md#the-compact-wiener-pool).
-  The proof allows corners. [WienerPhysical.block](../lean/Penalised/FastWienerPhysical.lean)
-  gives the corresponding [tilted block bounds](../notes/response-profile.md#tilted-brownian-blocks).
-* **Finite Gaussian response** (Lean). The expected winning count per unit length
-  has a uniformly vanishing log-noise derivative on the full dyadic grids.
-  See [FlankTheorem.derivative](../lean/Penalised/FastFlankTheorem.lean)
-  and the [hypotheses, rate and proof](../notes/response-tubes.md#finite-gaussian-score-bound).
-* **Predicting the winning cuts** (Lean). In the finite Gaussian grid
-  experiment, a pilot can cover the winning cuts with a vanishing fraction
-  of the coarse cells. See the [assumptions and proof](../notes/response-tubes.md#prediction-for-coupled-gaussian-grids),
-  [`CombTheorem.prediction`](../lean/Penalised/FastCombTheorem.lean)
-  and [`CombCover.sparse`](../lean/Penalised/FastCombCover.lean).
-  [FlankDyadic.unselected](../lean/Penalised/FastFlankDyadic.lean)
-  constructs a [common rotation](../notes/response-tubes.md#dyadic-rotation)
-  for which the change in total count after redrawing the unselected
-  innovations tends to zero in mean square. No human has read these proofs.
+**Estimates behind the best price** (Lean)
 
-### 4. An oracle for the number of bins
+| What | Lean | Explained in |
+|:--|:--|:--|
+| If $\lambda/L\to1$, then $\lambda-L-\frac{11}3\log L\to s$ exactly when $L$ times the contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to $e^{-s/2}\int_{\rm slopes}f^\gamma/(3\sqrt{2\pi})$ | [`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean) | [short-bin loss](../notes/critical-geometry.md#expected-short-bin-loss) |
+| Counts of interior short bins, for both signs of tilt. They give the [long-bin risk comparison](../lean/Penalised/FastSlopeSumPriceProfile.lean) in the whole first-order optimal region | [SlopeSumOptimal.counts](../lean/Penalised/FastSlopeSumOptimal.lean) | [two tests](../notes/response-profile.md#two-tests-on-interior-short-counts) |
+| Short bins are isolated and spaced | [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean) | [geometry](../notes/response-profile.md#geometry-with-both-short-and-long-bins) |
+| Coupled fits on an interior window | [SlopeSumOuterJoint.uniform](../lean/Penalised/FastSlopeSumOuterJoint.lean) | [windows](../notes/rare-exterior.md#tilted-fits-on-an-interior-window) |
+| Comparison with fits that have long bins only, for both tilts | [SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean) | [all-long comparison](../notes/response-profile.md#count-tests-and-the-all-long-comparison) |
+| A surcharge on short bins confines the count tests to a logarithmic window | [SlopeSumTerminal.effective](../lean/Penalised/FastSlopeSumTerminal.lean) | [fixed cap](../notes/response-profile.md#fixed-cap-and-removal-of-short-bins) |
+| Long bins that meet flat pieces, also across into slopes, have negligible loss at price ratio one | [SlopeSumFlats.limit](../lean/Penalised/FastSlopeSumFlats.lean) | [flats](../notes/response-profile.md#long-loss-meeting-flats) |
+| Loss missed by clipping to tiles, also across adjacent slopes | [SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean) | [clipping](../notes/response-profile.md#removing-slope-bins-from-the-missed-charge) |
+| Signed long loss with an explicit remainder, for negative tilt only | [SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean) | [all widths](../notes/response-profile.md#local-comparison-with-all-bin-widths) |
+| One-sided expected pressure on regular tiles, with uncapped loss | [SlopeSumPressure.signed](../lean/Penalised/FastSlopeSumPressure.lean) | [pressure](../notes/response-profile.md#expected-pressure-on-regular-tiles) |
+| Inserting prescribed cuts, for the original score and bounded marks per bin | [SlopeSumInsertion.expected](../lean/Penalised/FastSlopeSumInsertion.lean) | [insertion](../notes/response-profile.md#inserting-prescribed-cuts) |
+| [Condition (3)](../notes/response-profile.md#the-exact-obstruction) for the Brownian pressure with continuous cuts. Corners are allowed | [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean) | [Wiener pool](../notes/response-dilation.md#the-compact-wiener-pool) |
+| Tilted bounds on Brownian blocks | [WienerPhysical.block](../lean/Penalised/FastWienerPhysical.lean) | [blocks](../notes/response-profile.md#tilted-brownian-blocks) |
+| On full dyadic Gaussian grids, the expected winning count per length has a uniformly vanishing derivative in the log noise | [FlankTheorem.derivative](../lean/Penalised/FastFlankTheorem.lean) | [hypotheses and rate](../notes/response-tubes.md#finite-gaussian-score-bound) |
+| On coupled Gaussian grids, a pilot covers the winning cuts with a vanishing share of the coarse cells | [`CombTheorem.prediction`](../lean/Penalised/FastCombTheorem.lean), [`CombCover.sparse`](../lean/Penalised/FastCombCover.lean) | [prediction](../notes/response-tubes.md#prediction-for-coupled-gaussian-grids) |
+| A common rotation for which redrawing the unselected innovations changes the total count by $o(1)$ in mean square | [FlankDyadic.unselected](../lean/Penalised/FastFlankDyadic.lean) | [rotation](../notes/response-tubes.md#dyadic-rotation) |
 
-These results are for the **local model**: Brownian motion with slope one on $[0,T]$, bins of length at least $\delta$, $T\to\infty$ and
-then $\delta\to0$. Here $\Lambda=2\log\frac1\delta$ has the role of $L$, and $\kappa=\frac1{2\sqrt[3]6}$.
-Losses are per unit of length. For comparison, the best partition costs about $0.220$ and equal bins $0.825$.
+### 4. Choosing the number of bins: AIC and hindsight
 
-* **A perfect number of bins does not help** (Paper, refereed by an AI agent). For each number of bins take the best
-  least squares fit, and let an oracle choose the number. The loss is $\sim\kappa\Lambda^{2/3}$, the same as at a price
-  just above critical ([proof](../notes/least-squares-count.md)).
-* **An oracle that drops single cuts does help** (Paper). From the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the
-  constant of the best partition, because the cuts are dense there. Dropping them with a second sample brings the
-  logarithm back ([proof](../notes/drop-cuts.md)).
+This section uses least squares with an ordinary count of bins. For each $k$ let $\hat g_k$ be the best
+fit with $k$ bins of width at least $w$, with training score $T_n(g)=\int g^2-\frac2n\sum_ig(X_i)$ and loss $L_k=\int(\hat g_k-f)^2$.
+The fit looks better on its own data than it is. The **optimism** is the expected difference,
+$$O_k=\mathbb E\Bigl[\int(\hat g_k-f)^2-\int f^2-T_n(\hat g_k)\Bigr].$$
+So $T_n(\hat g_k)+O_k$ estimates the loss without bias, up to a constant. That is the idea of AIC. There are three ways to choose $k$:
+
+* **AIC** takes the optimism that $\hat g_k$ would have if its cuts were fixed in advance,
+  $\frac2n\sum_I\hat f_I(1-N_I/n)$. This is the price $\lambda=2$ of the setting above. With fitted cuts it is too small.
+* **Perfect AIC** uses the exact $O_k$. For fitted cuts the notes call it CIC, for *cube root information criterion*.
+* **Hindsight** sees $f$ and takes the $k$ with the least $L_k$.
+
+**How large is the optimism?** Fix $k\ge2$ and $w<\frac1k$ as $n\to\infty$. Let $f$ be positive and $C^1$, and let the best histogram with $k$ bins be unique,
+with positive definite curvature, bins wider than $w$ and different neighbouring heights. Let $L_k^*$ be its loss. Then
+$$n^{2/3}(\mathbb E L_k-L_k^*)\to m,\qquad n^{2/3}\,O_k\to4m,$$
+with $m>0$ given by a Brownian maximum with quadratic drift (Paper, [proof](../notes/count-optimism.md#2-fixed-count-and-a-width-floor-with-slack)).
+With fixed cuts both are of order $\frac1n$ and the factor is 2. For two bins, $f=\frac12+x$ and $w=\frac1{10}$ the
+statement is proved in Lean ([`linear_cic`](../lean/HistogramAIC/Linear.lean), [`factor_four`](../lean/HistogramAIC/Linear.lean)).
+The factor is for a fixed $k$. It is not known to hold when $k$ grows.
+
+**Theorem 3** (Paper). *Let $f$ be a positive, nonconstant density on $[0,1]$. For every $k$ with $kw\le1$ take a fit with $k$ bins, real cuts and
+nearly the best score. Choose $\hat k$ by perfect AIC.*
+
+1. *Let $f\in C^1$, $w\to0$ and $\liminf n^{1/3}w>0$, with all scores within a common $o(\frac1{nw})$ of the best. Then
+   $\mathbb E L_{\hat k}/\mathbb E\min_kL_k\to1$.*
+2. *Let $f$ be continuous and piecewise $C^1$ with finitely many pieces, $w=o(n^{-1/3})$, and all scores within $\frac1n$ of the best. Then*
+$$\frac{\mathbb E L_{\hat k}}{\mathbb E\min_kL_k}\to1\quad\Longleftrightarrow\quad n^2w\to\infty .$$
+
+So perfect AIC needs very little: $w=n^{-1.9}$ is enough, far below the typical distance $\frac1n$ between observations. It fails from $n^{-2}$ on, where
+two observations can share a shortest bin by chance. This is rare, but the loss is then so large that it decides the mean.
+For $f=\frac12+x$ and $w=\frac1{100n^2}$ the ratio is at least 19 for every $n\ge200$ ([proof](../notes/count-optimism.md#a-width-where-perfect-cic-fails)).
+
+*Who has checked it.* Two independent AI agents refereed the [threshold](../notes/count-optimism.md#8-the-threshold-for-perfect-cic) and the
+[case $nw\le n^{-\eta}$](../notes/fit-then-count.md#6-sparse-counts-and-exceptional-clusters) that it uses. No one has refereed
+[part 1](../notes/count-optimism.md#6-perfect-cic-over-all-feasible-counts) or the
+[widths from there up to $n^{-1/3}$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width).
+In Lean are the steps from uniform bounds to selection ([`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean),
+[`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)), but not the bounds.
+
+**A number is a price.** The best fit at an ordinary price $p$ per bin is also the best fit for its own number of bins. Conversely, in the limit every
+number has a price. It is the slope of the best score as a function of the number, and it is negative for numbers above the one that the best fit without a price has.
+Let $n^{1/3}w\to c$ and $kw\to z\in(0,1)$, let $f$ be as in part 1, and let $p$ be a price for $z$. Then
+$$n^{2/3}\,\mathbb EL_k\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
+(Paper, [proof](../notes/count-optimism.md#the-count-curve)). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$. In Lean:
+prices exist for the Brownian limit ([`support_interior`](../lean/HistogramAIC/Support.lean)), and $\mathcal C$ is the derivative of the optimal score at
+prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
+Two things follow:
+
+* **Perfect AIC and hindsight do not remove the logarithm** (Paper). They only find the best ordinary price. In the local model (Brownian motion with slope one,
+  bins of length at least $\delta$) the best number has loss
+  $\sim\kappa\Lambda^{2/3}$ per unit of length as $\delta\to0$, with $\Lambda=2\log\frac1\delta$ and $\kappa=\frac1{2\sqrt[3]6}$. That is the loss just above the critical price
+  ([proof](../notes/least-squares-count.md), refereed by an AI agent). The best partition costs about $0.220$ and equal bins $0.825$, without any logarithm.
+* **The right price is better than the best number** when $f$ varies (Paper). An ordinary price has to stop noise bins where $f$ is largest,
+  and is then too high elsewhere. A price proportional to the height fits everywhere. For $f=\frac12+x$ and fast widths the best
+  number gives $R_n\to\kappa(\frac32)^{2/3}\approx0.361$ ([proof](../notes/count-optimism.md#explicit-answer-for-the-linear-density)). In Theorem 2
+  the price just above $L$ gives $C_1\approx0.273$.
+
+At $w=\frac1n$ the best number has loss $\sim\kappa\int|f'|^{2/3}\,\bigl[\frac1n\bigl(\frac{\frac23\log n}{\log\log n}\bigr)^2\bigr]^{2/3}$
+(Paper, [proof](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width)).
+
+**Perfect AIC can fail when two choices are nearly tied.** Its error matters when they have the same bias.
+
+* One bin or two fitted bins, for $f=\frac12+x$ and $w=\frac1{10}$: perfect AIC and hindsight have the same limit $m$ for $n^{2/3}$ times the excess loss
+  (Lean, [`perfect_cic`](../lean/HistogramAIC/Selection.lean)).
+* A cut fixed at $\frac12$ or a fitted cut, for the same $f$. The fixed cut is best, so the fitted cut only adds noise. Perfect AIC still takes the fitted cut
+  with a limiting probability of about 0.25, and pays about $0.45m$ (limits: Paper, [proof](../notes/count-optimism.md#what-perfect-cic-selects), numbers: Simulation).
+
+**In practice** $O_k$ has to be estimated. The mean optimism of fits to small blocks can be estimated without bias from pairs of
+independent blocks (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)). For fixed $k$, rescaling by $(b/n)^{2/3}$ from blocks of size $b$ gives a consistent
+correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)). For growing $k$ this is open. The first-order theory is also slow to set in. With $w=n^{-1/3}$
+and $f=\frac12+x$, perfect AIC loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$
+(Simulation, [table and code](../notes/count-optimism.md#a-finite-sample-check)).
+
+**An oracle that drops single cuts does better** (Paper). In the local model, from the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the
+constant of the best partition, because the cuts are dense there. Dropping them with a second sample brings the
+logarithm back ([proof](../notes/drop-cuts.md)).
 
 ### 5. Fewer partitions
 
@@ -344,6 +366,12 @@ $C(s^2+2/s)$, which tends to $3C$ as $q\uparrow1$.
 places and heights matter. They give $\frac53\log L$. Above the jump a higher price saves noise bins, in proportion to
 $e^{-x/2}$, but makes the ordinary bins too long, at a rate $1/L$. Balancing the two adds $2\log L$, in total $\frac{11}3\log L$.
 
+**Perfect AIC.** Its criterion is the expected loss of $\hat g_k$ plus the random error of the training score around its mean. The scores
+average over many nearly independent stretches of $[0,1]$, so these errors are small compared with the loss, for all $k$ at once. An error only
+matters if a rare sample gives one number a very good score. That is what happens at $w\approx n^{-2}$. The factor 4 for fixed $k$ comes from scaling: with noise of order
+$\sqrt u$ and bias $u^2$ at distance $u$ from the best cut, the expected maximum of the score is $a^{-1/3}M$ when the bias is multiplied by $a$. So the
+bias at the maximum is $\frac13M$. The training score gains $M$ and the true loss grows by $\frac13M$, in total $4\cdot\frac13M$.
+
 **In Lean.** For Theorem 2, a bound for all bins at once shows that $N$ is at most $L$ for each
 short bin and for each touching pair, up to a small error
 ([`Dense.uniform_rate`](../lean/Penalised/FastRate.lean), [`simultaneous_noise`](../lean/Penalised/FastGroup.lean)).
@@ -377,10 +405,15 @@ Crude interval bounds handle the edges and zeros of $f$.
   on every density where $f'^2/f$ is nearly constant.
 * [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
 * The total loss for $q>1$ in the sample model.
-* An oracle for the number of bins, for samples instead of the local model.
-* Least width $1/n$. The counts are then not close to normal.
+* Estimating the optimism from one sample when the number of bins grows. Theorem 3 assumes that it is known.
+* Perfect AIC for likelihood instead of least squares.
+* Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
+  number of bins the answer is in section 4.
 
 ## Earlier work
+
+Hjort (2007), *Model selection for cube root asymptotics*, has the name CIC and the likelihood version with fixed masses, according to
+[an MSc thesis](https://github.com/JonasMoss/cuberoot) that treats four versions for a fixed number of bins.
 
 *Taken from the older notes, which searched little and in part quote sources through a survey.*
 

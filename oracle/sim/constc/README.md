@@ -8,14 +8,14 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
 * **Computer-assisted.** [Sections 3b–3e](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
   give $0.125781<C<0.245975$. The upper construction uses contacts with an
   exponential smoother, a quartic split, then one more knot on each side.
-  [AI reviews](../../reviews/histogram-constants.md) cover the earlier
-  $C<0.248869$ through section 3d. No human has read these proofs.
+  [AI reviews](../../reviews/histogram-constants.md) cover all of it. No human has read
+  these proofs.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
-* **Next check.** An independent referee should [review section 3e](../../notes/brownian-constant.md#independent-review-of-section-3e)
-  and [children.js](children.js). The review of section 3d stops at the first split.
+* **Next step.** This rule costs about 0.241 in simulation, so a better certificate for it
+  gains at most 0.005. Going further needs another rule.
   A deterministic $C<0.24$ remains open.
 
 From a fresh checkout, run these commands at the repository root with

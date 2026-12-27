@@ -19,9 +19,8 @@ chord at a fixed time to obtain the lower bound. Section 3b evaluates the chords
 between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
-AI agents [reviewed sections 3a through 3d](../reviews/histogram-constants.md).
-The last upper bound they reviewed is [$C<0.248869$](#3d-one-extra-knot-in-a-contact-gap).
-The sharper upper bound [awaits independent review](#independent-review-of-section-3e).
+AI agents [reviewed sections 3a through 3e](../reviews/histogram-constants.md)
+and accepted them.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -732,7 +731,7 @@ Even with the simpler noise estimate $0.219699$ the right side stays below $1/4$
 
 ## 3e. Refining both sides of the quartic split
 
-**Computer-assisted.** $C<0.245975$. This section has had no independent referee. No human has read this. It uses the [first split](../sim/constc/split.py) and an [additional interval calculation](../sim/constc/children.js).
+**Computer-assisted.** $C<0.245975$. An independent AI agent [refereed this section](../reviews/histogram-constants.md#review-of-section-3e) and found no error. No human has read this. It uses the [first split](../sim/constc/split.py) and an [additional interval calculation](../sim/constc/children.js).
 
 Keep $h=3/2$. For every contact gap consider two choices. The first keeps the whole chord. The other inserts the quartic knot of section 3d and then allows **one further knot on each side**, chosen to maximize the saving on that side. Take the cheaper choice. This gives at most four pieces. A first split that loses money by itself can still be worth taking. In particular the decision about that split must allow for the other two.
 
@@ -841,16 +840,6 @@ The additional integral in (17) exceeds $0.002894$. Together with sections 3b an
 $
  C<\tfrac94(0.062330)+\tfrac23(0.219178)-0.0374928-0.002894<0.245975 .
 $
-
-### Independent review of section 3e
-
-An agent independent of the proof should check the step from [section 3d](#3d-one-extra-knot-in-a-contact-gap) to (17)–(19) against [children.js](../sim/constc/children.js).
-
-1. Check where the signed first saving in (17) permits both additional savings to be counted.
-2. Check that the comparison in (18) covers a change of sign on either leg.
-3. Trace the lower bound in (19) through the cell tests and outward rounding to the final sum.
-
-The [reproduction commands](../sim/constc/README.md#research-handoff) use only tracked inputs. Please report separately on the argument and the numerical certificate.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 
