@@ -107,4 +107,45 @@ theorem aggregate (H : Sample f g l U w h L K α v Y B)
   have : 0 < c := by linarith [hc.small]
   exact mul_le_mul_of_nonneg_left (add_le_add le_rfl hu) (by positivity)
 
+
+
+/-- A single coefficient works for all samples, prices and selected subfamilies.
+R is the excess of disjoint standardised counts above twice the level. -/
+theorem selected (P : MarkedCell.Model f g l U T) (hdet : Detect f D) (hD : 0 < D)
+    (α : ℝ) (hg : 0 ≤ γ) :
+    ∃ J > (0:ℝ), ∀ {n : ℕ} {Y : Fin n → ℝ} {B : Bins} {w h L K v R : ℝ},
+      Sample f g l U w h L K α v Y B → 0 ≤ R →
+      Global (densLaw f) w (2*L) Y R → ∀ C ⊆ B,
+      (∑ e ∈ C, (n:ℝ)*MarkedBase.cell γ f Y e) ≤ J*(C.card*L+R) := by
+  obtain ⟨m,b,hm,h₁,hl,hu,hF⟩ := power_range P.dens.cont P.positive P.pos U
+  obtain ⟨M,hM,hk⟩ := curvature_cap hm (h₁.1.trans h₁.2) γ
+  obtain ⟨c,hc⟩ := SlopeSumContrast.budget P.pos P.ordered zero_lt_one α
+  have hp : 0 < c := by linarith [hc.small]
+  have hb := zero_lt_one.trans_le h₁.2
+  refine ⟨M*D^5*c + 2*(M*b) + 2*M*b*b,by positivity,?_⟩
+  intro n Y B w h L K v R H hr hR C hC
+  have hcost (e) (he : e ∈ C) :
+      (n:ℝ)*MarkedBase.cell γ f Y e ≤ (n:ℝ)*Bias.gap f (Bias.phi γ) e +
+        M*b*ShapePacking.square (densLaw f) Y e + 2*M*b*b := by
+    have hi := H.fit.valid.1.proper _ (hC he)
+    obtain ⟨x,hx,hx'⟩ := Bias.avg_attained P.dens.cont hi
+    have hA : Bias.avg f e ∈ Icc m b := by
+      rw [← hx']
+      exact hF x (Icc_subset_Icc hi.1 hi.2.2 (Ioo_subset_Icc_self hx))
+    have hy := (H.heights e.1 e.2 hi.1 hi.2.2 (H.fit.valid.2 _ (hC he))).2.2
+    exact SlopeSumLoss.noise P hg hm h₁ hM hk hi H.size hA ⟨hl.trans hy.1,hy.2.trans hu⟩
+  refine (Finset.sum_le_sum hcost).trans ?_
+  rw [Finset.sum_add_distrib,Finset.sum_add_distrib,← Finset.mul_sum C _ (M*b),
+    Finset.sum_const,nsmul_eq_mul]
+  have hsq := SlopeSumLoss.squares hR H.fit.valid hC H.width
+  have ht := le_mul_of_one_le_right (Nat.cast_nonneg C.card) H.level
+  have hsize : (C.card:ℝ) ≤ C.card*L + R := ht.trans (le_add_of_nonneg_right hr)
+  rw [add_mul,add_mul]
+  refine add_le_add (add_le_add (StationaryCost.aggregate H P hdet hD hc hg hm hM hk hF hR hC)
+    ?_) ?_
+  · rw [mul_comm 2 (M*b), mul_assoc (M*b) 2]
+    exact mul_le_mul_of_nonneg_left (by linarith only [hsq,hr]) (by positivity)
+  rw [mul_comm (C.card:ℝ)]
+  exact mul_le_mul_of_nonneg_left hsize (by positivity)
+
 end OracleCount.Penalised.Extreme.Fast.StationaryCost
