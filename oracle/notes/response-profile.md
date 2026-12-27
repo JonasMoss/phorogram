@@ -264,7 +264,8 @@ supplies the shape hypothesis from the two endpoint trials and the
 The comparison can equivalently be proved by constructing comparison
 partitions as described below. A [second criterion](#from-regular-tiles-to-the-proposed-price)
 tests the original fit directly. Its open inputs are the change in
-expected gain on one tile and a tail estimate at the original fit.
+expected gain on one tile and, when flats occur, an estimate for the
+original fitted long bins meeting a flat.
 
 ### Empirical comparison
 
@@ -623,9 +624,80 @@ deficit on the original fit and use its one-unit optimality at zero.
 That costs at most $Lh=o(1)$ in the display. No upper bound on the
 loss of a negatively tilted optimiser is used.
 
+### Removing slope bins from the missed charge
+
+**Lean.** Let $H_n^{\rm flat}(p)$ be the expected sum of $J(I)$ over
+fitted bins meeting a flat piece. All intervals here are half-open.
+Include a bin that extends into a flat across a junction. Under the
+same model and sample regime,
+[SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
+and [SlopeSumExterior.meets_flat](../lean/Penalised/FastSlopeSumExterior.lean)
+give
+$$
+ L R_G \le L H_n^{\rm flat}(p) + o(1).
+$$
+The error is uniform over $0\le p\le2L$ and all tilings $G$.
+In fact there is one integrable error with expectation at most
+$\epsilon$ for all sufficiently large rows. The bound before taking
+expectations holds almost surely with this error simultaneously for
+every such price, every one-unit near-maximiser and every tiling.
+This includes any bins crossing between adjacent slopes, even if the
+slope changes sign. With no flat pieces the right-hand side tends to zero.
+
+The proof uses an estimate for selected bins. Write $Z_I$ for the count
+minus its mean divided by the square root of that mean, and $\ell_I$
+for the realised contribution to the original divergence before
+scaling or restricting to long bins.
+
+* [SlopeSumWide.expected](../lean/Penalised/FastSlopeSumWide.lean)
+  gives a nonnegative integrable $R$ with $h\mathbb E R=O(L^{-2})$
+  such that $\sum_I(Z_I^2-2L)_+\le R$ for every disjoint family of
+  intervals of length at least $w$ in $[0,1]$. The existing scan
+  estimate stops at $u=hL^3$. For a longer interval,
+  [refine it](../lean/Penalised/FastSlopeSumRefine.lean) into widths
+  in $[u/4,u]$. By weighted Cauchy–Schwarz the squared score cannot
+  exceed the sum on the pieces. The extra allowance over all intervals
+  is at most $8L/u$ because their lengths sum to at most one.
+* [SlopeSumCubic.expected](../lean/Penalised/FastSlopeSumCubic.lean)
+  supplies a simultaneous estimate, with another $R$ of the same order.
+  For any subset $C$ of the fitted bins and any slope piece $d$,
+  $$
+      n\sum_{I\in C}|I\cap d|^3 \le c_d(\#C\,L+R).
+  $$
+  When an overlap exceeds $4w$, compare sample heights on its two
+  middle quarters. A large difference would pay for splitting off the
+  two quarters, so near-optimality bounds the cube. Otherwise one of
+  the [two counts](../lean/Penalised/FastSlopeSumContrast.lean)
+  has squared score at least a constant times $n|I\cap d|^3$.
+  The chosen quarters are disjoint. On the exceptional height event
+  the proof uses the crude bound $n$ for the entire sum on the left.
+* [SlopeSumSelected.expected](../lean/Penalised/FastSlopeSumSelected.lean)
+  yields constants $K,C_0$ and nonnegative integrable $R$ with
+  $h\mathbb E R\le C_0/L^2$. Simultaneously for all subsets $C$ of
+  fitted bins contained in the **union** of the slopes,
+  $$
+      n\sum_{I\in C}\ell_I\le K(\#C\,L+R).
+  $$
+  [SlopeSumUnion.longest](../lean/Penalised/FastSlopeSumUnion.lean)
+  places at least $|I|/\#S$ of each such bin in one slope piece.
+  [SlopeSumLoss.constants](../lean/Penalised/FastSlopeSumLoss.lean)
+  bounds $n\ell_I$ by a constant times $n|I|^3+Z_I^2+1$ on the
+  height event, including the $1/n$ mixture for KL. The polynomial
+  envelope pays for the complementary event.
+* Take only bins with positive missed charge in this last estimate.
+  In units of $n\ell_I$, each covered bin then pays $L^2$ toward
+  the cap. This absorbs its $KL$ allowance eventually.
+  For the number $m$ of uncovered long bins in the slope union,
+  [SlopeSumGaps.count](../lean/Penalised/FastSlopeSumGaps.lean) gives
+  $hLm\le 2/L^3+4\,\#S\,hL^{11}=o(1)$. At most two bins per tile
+  can meet it without being contained in any tile. The rest lie in
+  the uncovered length and have width greater than $h/L^6$.
+  [SlopeSumOmit.compare](../lean/Penalised/FastSlopeSumOmit.lean)
+  uses $LJ(I)=hn\ell_I$ on long bins to conclude.
+
 ### From regular tiles to the proposed price
 
-**Lean, conditional.** [SlopeSumReduction.optimal](../lean/Penalised/FastSlopeSumReduction.lean)
+**Lean, conditional.** [SlopeSumExterior.optimal](../lean/Penalised/FastSlopeSumExterior.lean)
 gives the [sharp optimality equivalence](#pressure-comparison) for the
 same model and observable family as the [pressure criterion](#empirical-comparison).
 It has two open inputs. Write
@@ -643,9 +715,15 @@ $$
    Use $v=a$ throughout the first-order optimal region and $v=-a$
    along every sequence with $s\to s_*$. This compares two differences.
    The zero-tilt gain need not be negligible.
-2. **Missed charge.** Along every sequence with $s\to s_*$ require
-   $L R_G\to0$ uniformly over tilings. This includes flats, junctions,
-   crossings of tile boundaries and the excess above the cap.
+2. **Long loss meeting flats.** Along every sequence with $s\to s_*$
+   require $L H_n^{\rm flat}(p)\to0$. By the
+   [missed charge bound](#removing-slope-bins-from-the-missed-charge)
+   this gives $L R_G\to0$ uniformly over tilings, as used by
+   [SlopeSumReduction.optimal](../lean/Penalised/FastSlopeSumReduction.lean).
+
+**Lean, conditional.** When every piece is sloping,
+[SlopeSumExterior.slopes](../lean/Penalised/FastSlopeSumExterior.lean)
+requires only input 1, with both signs as stated.
 
 [SlopeSumGain.summed](../lean/Penalised/FastSlopeSumGain.lean) sums the
 first bound using total tile length at most one. The resulting bound on
@@ -745,7 +823,7 @@ From the repository root run
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
     lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The three audits cover 111, 100 and 141 declarations respectively.
+The three audits cover 111, 100 and 193 declarations respectively.
 They use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
 No human has read these proofs.

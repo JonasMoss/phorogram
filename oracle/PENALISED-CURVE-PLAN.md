@@ -99,12 +99,14 @@ is **Lean** for the original criterion with bounded additive marks.
 
 The [local comparison for both signs](notes/response-profile.md#local-comparison-with-all-bin-widths)
 is **Lean** with a remainder on the original fit for negative tilt.
-[SlopeSumReduction.optimal](lean/Penalised/FastSlopeSumReduction.lean)
-is **Lean, conditional**. For the full $11/3$ claim prove the two
+The [missed loss on the slope union](notes/response-profile.md#removing-slope-bins-from-the-missed-charge)
+is negligible at the required precision (**Lean**).
+[SlopeSumExterior.optimal](lean/Penalised/FastSlopeSumExterior.lean)
+is **Lean, conditional**. For the full $11/3$ claim prove the
 [remaining estimates](notes/response-profile.md#from-regular-tiles-to-the-proposed-price).
 Bound the change in expected tile gain from short extremes and irregular
-long bins. Control the expected missed charge from crossings, flats,
-junctions, uncovered intervals and clipping at the original fit.
+long bins. When flats occur, control the expected long loss of the
+original fit on bins meeting flats near the proposed optimum.
 The positive tilt is needed throughout the first-order optimal region.
 The negative tilt is needed along sequences tending to the proposed
 offset. No human has read these proofs.

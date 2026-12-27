@@ -50,11 +50,12 @@ The [expected regular-tile pressure bound](response-profile.md#expected-pressure
 is **Lean** for both signs, including summation over all slopes.
 [SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
 is **Lean** for [both signs at the original fit](response-profile.md#local-comparison-with-all-bin-widths).
-[SlopeSumReduction.optimal](../lean/Penalised/FastSlopeSumReduction.lean)
-is **Lean, conditional** on [two estimates](response-profile.md#from-regular-tiles-to-the-proposed-price).
-They concern the change in expected gain from allowing all bin widths
-on a slope tile and the expected missed charge of the original fit
-near the proposed optimum.
+[SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
+is **Lean** for [clipping and tiling on the slope union](response-profile.md#removing-slope-bins-from-the-missed-charge).
+[SlopeSumExterior.optimal](../lean/Penalised/FastSlopeSumExterior.lean)
+is **Lean, conditional** on [the change in tile gain at both signs](response-profile.md#from-regular-tiles-to-the-proposed-price)
+and, if flat pieces occur, a bound on long loss meeting flats near
+the proposed optimum.
 No human has read these proofs.
 
 ## How the constants arise
