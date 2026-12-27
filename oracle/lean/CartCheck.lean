@@ -5,6 +5,7 @@ import HaarRisk.CartLong
 import HaarRisk.CartFinite
 import HaarRisk.CartLocal
 import HaarRisk.CartRecovery
+import HaarRisk.CartWindow
 
 open OracleCount.Cart
 
@@ -44,3 +45,10 @@ open OracleCount.Cart
 #print axioms Recovery.retry
 #print axioms Recovery.budgets
 #print axioms Recovery.gap
+#print axioms Window.height
+#print axioms Window.maxima
+#print axioms Window.products
+#print axioms Window.height_error
+#print axioms Window.ratio_error
+#print axioms Window.slope_error
+#print axioms Window.same_winner
