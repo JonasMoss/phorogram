@@ -158,7 +158,15 @@ near-maximisers. Put $B=L+\frac53\log L$.
   and a vanishing Gaussian score correlation. For the last step see the
   [redraw argument](../notes/response-tubes.md#gaussian-redraw),
   [pruning estimates](../notes/response-tubes.md#pruning-estimates) and
-  [local rigidity and conditional prediction](../notes/response-tubes.md#grid-rigidity).
+  [local rigidity](../notes/response-tubes.md#grid-rigidity).
+* **Predicting the winning cuts** (Lean). In the finite Gaussian grid
+  experiment, a pilot can cover the winning cuts with a vanishing fraction
+  of the coarse cells. See the [assumptions and proof](../notes/response-tubes.md#prediction-for-coupled-gaussian-grids),
+  [`CombTheorem.prediction`](../lean/Penalised/FastCombTheorem.lean)
+  and [`CombCover.sparse`](../lean/Penalised/FastCombCover.lean).
+  The [unselected redraw bound](../lean/Penalised/FastCombRefresh.lean)
+  is **Lean, conditional** on the rotation columns having the stated
+  block and cell supports and zero coarse sums.
 
 ### 4. An oracle for the number of bins
 

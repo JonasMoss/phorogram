@@ -102,10 +102,13 @@ now bounds the cell second moment, gives a fixed width margin on the
 full grid menu and verifies the singleton discard check for a supported
 column. The [local rigidity proof](notes/response-tubes.md#grid-rigidity)
 establishes the uniform run bound, narrow lengths and coherent phases.
-The conditional label comparison uses clipped Efron–Stein and gives
-a polynomial saving after summing over the segment and label choices.
-The remaining tasks include constructing the Gaussian frame and comb,
-verifying total count changes and fitting these estimates into one plan.
+The [prediction proof](notes/response-tubes.md#prediction-for-coupled-gaussian-grids)
+constructs the normalized comb and Gaussian projection, proves the
+comparison for arbitrary couplings sharing coarse data and gives a
+measurable sparse pilot. The unselected redraw now has a miss bound
+under column support assumptions. It remains to build a common rotation
+and assignment, bound the size of the total count change on a miss
+and fit these estimates into one plan.
 
 ## Source search for Lean probability results
 

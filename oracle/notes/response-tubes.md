@@ -28,10 +28,11 @@ The [Lean pruning proof](#pruning-estimates) verifies
 (3) for winning cuts on the full menu and proves (4) for the dyadic
 cells. It uses a fixed-window length margin that suffices for pruning.
 The [Lean rigidity proof](#grid-rigidity) establishes (2)
-and the winning phase classes. Its conditional prediction estimate
-uses a clipped variance bound. The Gaussian frame and normalized comb,
-the total count-change estimate for the joint plan, and the Brownian
-comparisons for the tuples remain open.
+and the winning phase classes. The [Gaussian prediction proof](#prediction-for-coupled-gaussian-grids)
+gives the sparse pilot and a miss bound for redrawing unselected
+cells under explicit support conditions. The full redraw plan,
+the size of the count change on a miss and the Brownian comparisons
+for the tuples remain open.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration
@@ -204,10 +205,11 @@ One-sided Efron–Stein bounds the clipped variance by
 $O(\tau^2 k A\log p)$. With $g$ the lower gain per unit of the
 revealed normal, take $D=gp^{-9/200}$. Chebyshev, the clipping error
 and the normal near-tie bound together cost $O(p^{-9/200})$ per pair,
-leaving an eventual $p^{-1/60}$ after the union bound. This requires
-the comb and bridge hypotheses of the conditional theorem. This
-polynomial failure is charged to the prediction miss, separately
-from high-confidence failures in the total count comparison.
+leaving an eventual $p^{-1/60}$ after the union bound. The
+[coupling argument](#prediction-for-coupled-gaussian-grids) verifies
+the comb and bridge hypotheses and includes the two rigidity failures
+in this bound. The separate total count comparison needs its own
+high-confidence estimate.
 
 Select all coarse cells meeting phases within $12b$ of the pilot
 label on their segment, including cells across a segment edge
@@ -218,8 +220,8 @@ the optimum after independently refreshing **only unselected**
 bridges: conditional on the pilot and the revealed data, the
 refreshed bridges still have the original product law. Thus the
 two counts are identical outside a polynomially small event.
-Indeed both optimisers then use only unchanged values and ties
-have probability zero.
+Indeed both optimisers then use only unchanged values. Choosing
+the fewest bins on ties gives the same count even at a tie.
 
 ## Pruning the fine score
 
@@ -401,10 +403,11 @@ to the [optimal price criterion](response-profile.md#pressure-comparison).
 The implication is verified in Lean. The [pruning estimates](#pruning-estimates)
 now give the retained-count bound and discard safety on the full menu.
 The [local rigidity proof](#grid-rigidity) bounds count
-errors within a block and gives a conditional phase prediction estimate.
-The joint redraw plan, the Gaussian coordinates and shift for prediction,
-total count-change bounds, Brownian endpoint comparisons and empirical
-pressure estimates remain open.
+errors within a block. [Prediction](#prediction-for-coupled-gaussian-grids)
+now bounds the probability of changing the count for a redraw of
+unselected cells with supported columns. The joint redraw plan,
+the size of the total count change, Brownian endpoint comparisons
+and empirical pressure estimates remain open.
 
 ### The finite bound
 
@@ -584,8 +587,9 @@ The refresh audit checks 94 declarations and the pressure audit checks
 The [tube draft](#the-finite-experiment) needs both a reliable test for
 discarding a midpoint innovation and a bound on how many innovations pass.
 Both estimates are now proved for the finite grid. The [refresh proof](#gaussian-redraw)
-still needs a joint plan that routes the coordinates, predicts the phases
-and bounds changes in the count.
+still needs a joint plan that routes the coordinates, uses the
+[phase predictions](#prediction-for-coupled-gaussian-grids) and bounds
+the size of changes in the count.
 
 Here $m$ counts mesh increments, $d$ is the mesh, $H=md$ is the horizon
 and $t$ is the noise amplitude. The draft uses $m$ for the horizon.
@@ -745,13 +749,13 @@ combines this with a miss probability. If the number of cells times $q$
 is $O(k^2)$ and the product of $\eta$ and the miss probability is
 at most $p^{-\alpha}$, this gives the weighted bound in
 [RefreshPowers.Local](../lean/Penalised/FastRefreshPowers.lean).
-The pilot case uses $\eta=p^{-1/400}$ for a fraction $p^{-1/200}$.
+The [pilot bound](#prediction-for-coupled-gaussian-grids) gives
+$\eta=12p^{-1/400}$.
 
 The actual rotation and assignment still have to realize these supports
-and count covers together. The [conditional prediction bound](#a-conditional-prediction-theorem)
-needs a normalized comb and a Gaussian frame for the plan. The size of
-the count change on a miss, Brownian tuple comparisons and empirical pressure transfer
-also remain separate prerequisites for the proposed $11/3$ coefficient.
+and count covers together. The size of the count change on a miss,
+Brownian tuple comparisons and empirical pressure transfer also remain
+separate prerequisites for the proposed $11/3$ coefficient.
 
 ### Verification of pruning estimates
 
@@ -765,9 +769,9 @@ Classical.choice and Quot.sound occur.
 
 The [tube argument](#the-finite-experiment) needs to control the cuts
 chosen by the optimiser and to predict roughly where those cuts land
-after the fine noise is refreshed. The first part is proved in Lean.
-The second has a quantitative reduction to constructing the Gaussian
-coordinates and a suitable shift of the revealed path.
+after the fine noise is refreshed. Both results are proved in Lean for
+the finite Gaussian grid. The [prediction theorem](#prediction-for-coupled-gaussian-grids)
+allows arbitrary dependence between the two paths sharing coarse data.
 
 ### What holds for the full menu
 
@@ -942,13 +946,113 @@ on the union when those event bounds hold on the common probability
 space. The high-confidence failures for the two original winners
 are separate.
 
+### Prediction for coupled Gaussian grids
+
+**Phase prediction (Lean).** Use the [full-menu experiment](#what-holds-for-the-full-menu)
+with a common fixed $t$ in the stated interval. Fix $B\ge0$. For all
+sufficiently large $p$, take any block $[\ell,h]\subset[0,H]$ of
+length $k$ and an integer $q>0$ with $A=qd\le Bp^{-1/6}$. Here $q$
+counts mesh increments, whereas the pruning bound counts test radii.
+Let $X,Y$ be measurable random vectors on a common probability space,
+each with law $N(0,I_m)$. For every outcome assume
+
+* $X_i=Y_i$ when $(i+1)d\notin(\ell,h]$, with indices starting at zero,
+* the sum of $X_i-Y_i$ over each group $\lfloor i/q\rfloor=j$ is zero,
+  including the last group if incomplete.
+
+Take any $J=\lceil p^{1/60}\rceil$ deterministic segments of length
+$r=k/J$ in the horizon. With $b=p^{-1/200}$, a compatible label is a
+midpoint of one of the $\lceil1/b\rceil$ equal circle intervals within
+distance $b$ modulo one of every winning cut in the segment.
+[CombTheorem.prediction](../lean/Penalised/FastCombTheorem.lean)
+gives a single measurable exceptional set of probability at most
+$p^{-1/60}$. Outside it both winners satisfy the rigidity conclusions,
+compatible labels exist, and **every** pair of compatible labels for
+the same segment is within $10b$ modulo one. The threshold in $p$
+is uniform in the experiment and the coupling. The exceptional set
+can depend on $t$, the segments and the coupling.
+
+**Sparse pilot (Lean).** For the same experiment use consecutive
+segments partitioning the block. Take $N$ closed cells of length $A$
+starting at $\ell$, with $NA\ge k$.
+[CombCover.sparse](../lean/Penalised/FastCombCover.lean) fixes a rule
+$S$ before choosing $X,Y$. Cell membership is measurable and
+$$
+  \#S(z)\le144bN\quad\text{for every pilot input }z.
+$$
+Except on a measurable event of probability at most $p^{-1/60}$,
+every winning cut of $Y$ in the block lies in a cell, and **all**
+cells containing such a cut belong to $S(X)$. This includes both
+neighbors of a cut at a cell boundary. The rule uses one compatible
+pilot label per segment, with a fixed fallback when none exists.
+It keeps the cells meeting that segment within $12b$ of its label.
+[The lattice count](../lean/Penalised/FastCombPilot.lean) charges
+at most $144rb/A$ cells per segment even for the fallback label.
+
+**Proof of prediction.** On $[x,y]$ use the [tent](../lean/Penalised/FastCombTent.lean)
+with label $w$ and circle distance $\rho$,
+$$
+ F(u)=\max(0,\min(b,3b-\rho(u,w),u-x-b,y-u-b)).
+$$
+Interpolate between the coarse nodes and sample on the fine mesh.
+Let $a_i$ be the interpolant's slope on increment $i$ times $\sqrt d$.
+The [energy bound](../lean/Penalised/FastCombEnergy.lean) is
+$0<\|a\|^2\le18rb$. Indeed the slopes have magnitude at most one,
+and the active mesh points lie in strips of radius $4b$.
+The plateau gives a [unit direction](../lean/Penalised/FastCombUnit.lean)
+$v=-a/\|a\|$ with gain $g=(r-8)tb/\|a\|\ge t\sqrt{rb}/10$
+for $r\ge16$.
+
+Let $P$ be the [orthogonal projection](../lean/Penalised/FastCombSpace.lean)
+onto the subspace of allowed differences $X-Y$. The direction $v$
+is constant within each coarse group, so $Pv=0$. For independent
+standard Gaussian vectors $a_0,Z_1,Z_2$ and an independent standard
+normal $s$, use the two draws
+$$
+  a_0-Pa_0-\langle a_0,v\rangle v + sv + PZ_j,\qquad j=1,2.
+$$
+The [Gaussian redraw](../lean/Penalised/FastCombRedraw.lean) and
+[one-dimensional replacement](../lean/Penalised/FastCombGaussian.lean)
+preserve the standard law by characteristic functions. Fixing $a_0$
+allows the [conditional estimate](#a-conditional-prediction-theorem).
+[Integration](../lean/Penalised/FastCombMix.lean) gives the bound
+for the pair $(X,X-PX+PZ)$ with $Z$ an independent standard vector.
+
+For an arbitrary coupling, $W=X-PX+PZ=Y-PY+PZ$. If a class score
+difference has opposite weak signs at $X,Y$, then it has opposite
+weak signs at $X,W$ or at $W,Y$. This [comparison](../lean/Penalised/FastCombTransfer.lean)
+costs a factor two and allows ties. Summing over segments and ordered
+pairs and adding the two rigidity failures costs at most
+$$
+ 2p^{-226}+8p^{2/75}\cdot2(8+4/\sqrt{2\pi})p^{-9/200}
+ \le p^{-1/60}
+$$
+eventually. No conditional independence of $X,Y$ is needed.
+
+**Redrawing unselected cells (Lean, conditional).** In the sparse
+pilot setting, take an orthogonal rotation of the $m$ Gaussian
+coordinates. For each coordinate in a fixed set $U$, require that
+its rotation column is an allowed difference as above and that its
+cumulative sum vanishes outside the intersection of the block and
+its assigned closed cell. These support hypotheses remain to be
+verified for the joint plan. [CombRefresh.unselected](../lean/Penalised/FastCombRefresh.lean)
+uses three independent copies of the input. The pilot replaces the
+original coordinates in $U$ by the third copy. Redraw only those
+coordinates in $U$ assigned to cells outside the pilot selection,
+using the second copy. The chance that a winning endpoint sees a
+nonzero cumulative sum from any redrawn column is at most $p^{-1/60}$.
+The chance that the **total count changes** is at most $2p^{-1/60}$.
+Indeed the redraw preserves the law and its own decision. If both
+winners avoid the affected points, their scores are unchanged on
+both inputs and the least-count rule gives equal counts.
+
+No human has read these proofs.
+
 ### Outstanding steps
 
-1. Construct the coarse and bridge coordinates and the revealed comb
-   for each pair, with the stated height, support and norm bound.
-   Apply the conditional result with all other revealed coordinates
-   fixed and integrate over them. Connect the winning labels to the
-   actual pilot and the selected-cell cover.
+1. Construct the joint rotation and assign columns so that the
+   unselected redraw has the required support and the retained
+   coordinates are covered by the dyadic counts.
 2. Control changes in the total count using interlacing on unchanged
    sides. Combine the count and prediction bounds with [pruning](#pruning-estimates)
    in a single [redraw plan](#gaussian-redraw).
@@ -960,6 +1064,8 @@ are separate.
 
     lake build Penalised
     lake env lean oracle/lean/PenalisedRigidityAudit.lean
+    lake env lean oracle/lean/PenalisedCombAudit.lean
 
-The audit checks 167 declarations in 32 modules. Only propext,
-Classical.choice and Quot.sound occur.
+The rigidity audit checks 167 declarations in 32 modules. The prediction
+audit checks 107 in 20 modules. Only propext, Classical.choice and
+Quot.sound occur.
