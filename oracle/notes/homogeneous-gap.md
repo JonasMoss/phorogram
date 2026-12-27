@@ -11,7 +11,12 @@ proved exclusions, including the zero-price bound through $\delta=1.02$.
 
 The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
 has a uniform strict gap. This leaves the effect of reusing the data
-to fit the heights on the selected bins.
+to fit the heights on the selected bins. For menus of tree prunings,
+a [joint bound on width cost and noise](knot-stein.md#how-much-width-cost-must-remain)
+is cubic in the width cost for small costs, and this power is sharp.
+A [fitting-score bound](knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
+explains why an approximation by preassigned trees cannot transfer
+this argument directly to free knots.
 
 See [the fractional sweep](gap-sweep.md) for improved exterior bounds, the two-edge correction and holdout results.
 

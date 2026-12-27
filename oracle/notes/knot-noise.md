@@ -213,6 +213,8 @@ Standard errors range from 0.0082 to 0.0121.
   [cubic dependence on the width cost](knot-stein.md#how-much-width-cost-must-remain)
   is sharp for restricted menus. The proof also covers selection
   among [subexponentially many trees](knot-stein.md#choosing-a-tree-on-the-same-data).
+  Even exponentially many preassigned trees leave a
+  [positive deficit per length in fitting score](knot-stein.md#why-preassigned-trees-miss-the-free-optimum).
 * [Many movable knots](knot-tilt.md#many-movable-knots-near-the-largest-count)
   gives a positive sign for the full search over locations near the
   largest count, with positive slack. The [spare length bound](#unequal-widths-and-spare-length)

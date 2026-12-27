@@ -11,6 +11,8 @@ refitting a random common refinement plus a nonnegative term.
 A [sharp cubic bound](#how-much-width-cost-must-remain) keeps part of
 the width cost at the actual cuts. It extends to
 [choosing a tree on the same data](#choosing-a-tree-on-the-same-data).
+Even exponentially many preassigned trees
+[miss the unrestricted optimum in fitting score](#why-preassigned-trees-miss-the-free-optimum).
 The unrestricted risk comparison remains open.
 
 ## One movable knot, including the option to reject it
@@ -460,3 +462,135 @@ a finite mesh of positive $a$ including the right endpoint, round
 $a$ up using $G\ge0$ and then let the mesh size tend to zero.
 In (9) choose $\sqrt a=\min(W_L,1)/32$, and in its mean version
 choose $\sqrt a=\min(w_L,1)/32$. This proves (7).
+
+## Why preassigned trees miss the free optimum
+
+**Theorem (Paper).** In the [unit-slope experiment](homogeneous-gap.md#the-experiment)
+fix $\delta>0$ and $\lambda\ge0$. Let $F$ be fitted squared energy
+minus $\lambda$ times the bin count, and $F^*$ its maximum over
+**all** partitions of $[0,L]$ with widths at least $\delta$. There
+are $c_1,c_2>0$ depending only on $\delta,\lambda$ such that for any
+fixed $C\ge0$ and any deterministic list of at most $e^{CL}$ feasible
+partitions, with probability tending to one,
+$$
+ F^*-F(\pi)\ \ge\ c_1 e^{-c_2 C} L
+ \quad\text{for every partition $\pi$ on the list.}
+ \tag{10}
+$$
+The conclusion holds for all feasible prunings of $e^{CL}$ preassigned
+binary trees as well, after changing $c_1$. An independent AI agent
+refereed the proof. No human has read this.
+
+This is a bound on **fitting score**. It rules out applying (7) by
+covering the unrestricted near maximisers with a small family of
+trees. It gives no ordering of the true losses for the two searches.
+
+### Three peaks force a movable cut
+
+Use disjoint complete blocks of length $T=26\delta$. In a block
+starting at $a$ work with
+$$
+ y(t)=Y(a+t)-Y(a)-at=t^2/2+W(a+t)-W(a).
+$$
+Subtracting an affine function leaves comparisons between partitions
+of the same interval unchanged. Call the block successful if $y$ is
+within one in supremum norm of the sum of three triangular tents.
+Their centres are $5\delta,12.5\delta,20\delta$, each tent has height
+$A>2$ and falls linearly to zero at distance $\delta/16$. Use the open
+intervals of positivity as the three windows. Take $A$ so large that
+$$
+ 2(A-2)^2/(3\delta)-24/\delta-3\lambda\ge1.
+$$
+Full support of Brownian motion on continuous paths starting at zero
+gives common success probability $p>0$. Disjoint blocks use independent
+increments.
+
+In a successful block, if a partition misses a window, we can improve
+its penalised score by at least one. Starting from the missed centre,
+look on each side for the nearest partition point at distance at
+least $\delta$. Keep
+it as an anchor if its distance is at most $3\delta$. Otherwise
+insert an anchor at distance $2\delta$. This insertion respects the
+floor since there was no point at distance in $[\delta,3\delta]$ on
+that side. Inserting the anchors loses at most $2\lambda$ since
+splitting increases or preserves the fitted energy.
+
+Between the anchors all old ordinates of $y$ at partition points
+have absolute value at most one, including the anchors. No other
+window is this close. There are at most six bins, so their fitted
+energy computed with $y$ is at most $24/\delta$. Replace all
+intermediate cuts by the missed centre. The two resulting bins have
+lengths in $[\delta,3\delta]$ and earn at least $2(A-2)^2/(3\delta)$.
+The replacement costs at most one additional price, proving the claim.
+
+Now fix a deterministic partition hitting all three windows. The
+distance between the middle and last hits lies in
+$[59\delta/8,61\delta/8]$. There are at most seven gaps between them,
+so one gap has length at least $\delta+3\delta/56$. Choose such a
+gap deterministically. Its left endpoint $x$ has a predecessor in
+the block because of the first hit. Moving $x$ right by any
+$u\in[0,\delta/20]$ is feasible.
+
+### Small probability of missing the improvement
+
+Let $m_l,m_r$ be the two adjacent heights computed from $y$ before
+the move, and put $D=m_l-m_r$. By the tangent inequality for the
+convex function $(z,l)\mapsto z^2/l$, the increase is at least
+$$
+ 2D[y(x+u)-y(x)]+u(m_r^2-m_l^2).
+$$
+On success both heights have magnitude at most $M=2(A+1)/\delta$.
+Write $B_u=W(a+x+u)-W(a+x)$. The best gain from this move is at least
+$$
+ 2|D|\sup_{0\le u\le\delta/20}
+       \{\operatorname{sgn}(D)B_u-(T+M)u\} .
+$$
+Here $D$ is unconditionally normal with variance at least $2/T$
+since both intervals are fixed and contained in the block. For
+$0<\epsilon<1$, the probability of success with gain below
+$\epsilon$ is at most
+$$
+ P(|D|<\sqrt\epsilon)+
+ 2P\left(\sup_{0\le u\le\delta/20}(B_u-(T+M)u)
+                    \le\sqrt\epsilon/2\right)
+ \le K\sqrt\epsilon .
+$$
+We took a union over both signs, without conditioning the increments
+on the heights or on success. The first bound on small intervals
+uses the normal density. For the second, reflection with drift gives
+the distribution function of the supremum up to $t$ with drift $-b$,
+at $z\ge0$, as
+$\Phi((z+bt)/\sqrt t)-e^{-2bz}\Phi((bt-z)/\sqrt t)$.
+It vanishes at zero with bounded derivative nearby. Thus $K\ge1$
+can be chosen independent of the deterministic partition. The missed
+window case has no such failure.
+
+### Counting the successful changes
+
+Put $n=\lfloor L/T\rfloor$. With probability tending to one there
+are at least $pn/2$ successes. For any fixed candidate the tests
+for success without a gain of $\epsilon$ use only increments in the
+individual blocks and are independent. Hence the probability that
+some candidate has at least $pn/4$ such failures is at most
+$$
+ e^{CL}2^n(K\sqrt\epsilon)^{pn/4},
+$$
+provided $K\sqrt\epsilon<1$. Take
+$\epsilon=K^{-2}\exp[-8(2TC+\log 2+1)/p]$. Since $L\le 2Tn$
+eventually, this bound tends to zero. Every candidate then admits
+gains of at least $\epsilon$ on at least $pn/4$ blocks.
+
+These improvements can all be made in one partition. Insert all
+needed anchors first, paying at most the price already allowed for
+each insertion, even if one original bin crosses several blocks.
+All remaining changes act on disjoint interiors between retained
+points within the blocks. The total gain is at least $pn\epsilon/4$,
+which gives (10) with
+$$
+ c_1=\frac{p}{8TK^2}e^{-8(\log 2+1)/p},\qquad c_2=16T/p .
+$$
+
+Finally all feasible prunings of a fixed tree use a subset of the
+cuts in their common refinement, itself feasible. There are at most
+$2^{L/\delta}$ such subsets. Replacing $C$ by $C+(\log 2)/\delta$
+proves the assertion for trees.
