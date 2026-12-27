@@ -17,6 +17,14 @@ $$
 
 For fixed reference endpoints each signed score is affine in $\lambda$. If **the same signed candidate** dominates the absolute score of every competitor at both ends of a parameter interval, it does so throughout, by linear interpolation. Agreement of the optimal *values* alone would not suffice. We allow uncertain endpoints and multiple possible winners using interval bounds instead.
 
+**Order of winning cuts at a fixed node.** Write $t=\lambda l^2/8$. Maximizing the absolute score is maximizing all the lines
+$$
+ \sigma B_I(x)/v_x+t\,\sigma v_x,\qquad \sigma\in\{-1,1\}.
+$$
+If $b_1+t_1 w_1$ and $b_2+t_2 w_2$ win at $t_1<t_2$, adding the two comparisons gives $(t_2-t_1)(w_2-w_1)\ge0$. This holds for any choices among ties. Since $v_x>0$, a change of winning sign can only go from negative to positive. While the sign is positive the winning absolute displacement from the midpoint is nonincreasing. While negative it is nondecreasing. These are [Lean results](../lean/HaarRisk/CartSweep.lean) `slope_order` and `direction`.
+
+This gives a possible shortcut for future searches. When both parameter endpoints have the same winning sign, intermediate winners must lie in the two reflected strips between the endpoint radii. One must still check both sides. This argument requires the same reference node at the two parameters. It cannot compare descendants with different endpoints just because they have the same tree address. The experiments below use the interval identity directly.
+
 For a witness $z$ in every possible middle half set $H=S_\lambda(z)$. The [witness identity](cart-branch.md#2-excluding-a-continuum-of-possible-cuts) becomes
 $$
  \begin{aligned}

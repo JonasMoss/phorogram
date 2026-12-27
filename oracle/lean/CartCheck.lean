@@ -114,6 +114,8 @@ open OracleCount.Cart
 #print axioms Sweep.scaled
 #print axioms Sweep.prices
 #print axioms Sweep.endpoints
+#print axioms Sweep.slope_order
+#print axioms Sweep.direction
 #print axioms Sweep.witness
 #print axioms Sweep.price_le
 #print axioms Sweep.contribution

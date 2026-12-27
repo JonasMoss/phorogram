@@ -35,6 +35,30 @@ theorem endpoints {p u v x y : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1)
   rw [abs_mul, abs_mul, abs_of_nonneg hp, abs_of_nonneg (sub_nonneg.mpr hp')]
   exact add_le_add (mul_le_mul_of_nonneg_left hl (by linarith)) (mul_le_mul_of_nonneg_left hr hp)
 
+/-- For fixed node endpoints write the score lines as intercept plus
+t times signed geometry, with t = drift * length² / 8. The two
+winners may be arbitrary among ties at their respective parameters. -/
+theorem slope_order {a b v w t r : ℝ} (ht : t < r)
+    (hl : b+t*w ≤ a+t*v) (hr : a+r*v ≤ b+r*w) : v ≤ w := by
+  by_contra! h
+  linarith [mul_pos (sub_pos.mpr ht) (sub_pos.mpr h)]
+
+/-- As the drift increases a positive winner stays positive and
+moves inward in absolute displacement. Before a negative winner the
+winning displacement can only have been smaller in absolute value. -/
+theorem direction {u x y v w : ℝ} (hu : 0 < u)
+    (hx : u*v^2 = u-4*x^2) (hy : u*w^2 = u-4*y^2) (h : v ≤ w) :
+    (0 < v → 0 < w ∧ |y| ≤ |x|) ∧ (w < 0 → v < 0 ∧ |x| ≤ |y|) := by
+  constructor
+  · intro hv
+    refine ⟨hv.trans_le h, sq_le_sq.mp ?_⟩
+    linarith [mul_le_mul_of_nonneg_left (pow_le_pow_left₀ hv.le h 2) hu.le]
+  · intro hw
+    refine ⟨h.trans_lt hw, sq_le_sq.mp ?_⟩
+    have hs : w^2 ≤ v^2 := by
+      simpa using pow_le_pow_left₀ (neg_nonneg.mpr hw.le) (neg_le_neg h) 2
+    linarith [mul_le_mul_of_nonneg_left hs hu.le]
+
 /-- Centered witness identity for any drift parameter r. The slope is
 written with just one occurrence of r for interval evaluation. -/
 theorem witness {u x z v g t w B S H r : ℝ}
