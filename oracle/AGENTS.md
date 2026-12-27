@@ -15,8 +15,8 @@ and check the hypotheses and quantifiers.
 
 ## Git commits
 
-Always commit your work locally. Commit each coherent change as soon as
-it is ready, including proofs, notes, and verification scripts. During
+Commit each coherent change as soon as it is ready and push your branch
+after every commit, including proofs, notes, and verification scripts. During
 long investigations, commit working milestones as you go. Before ending
 a turn, check Git status and commit any remaining work you produced.
 
