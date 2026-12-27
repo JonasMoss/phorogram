@@ -232,3 +232,7 @@ open OracleCount.Cart
 #print axioms Layers.join
 #print axioms Layers.reflect
 #print axioms Layers.mills
+#print axioms Layers.child_failure
+#print axioms Layers.switch_floor
+#print axioms Layers.displaced
+#print axioms Layers.restore

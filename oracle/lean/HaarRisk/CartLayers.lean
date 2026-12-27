@@ -98,4 +98,44 @@ theorem mills {x p q g tail : ℝ}
     1-3*q + p*3*x/(1+9*x^2) ≤ (1-q)-2*q+g*tail := by
   linarith
 
+/-- Restore both child table values before asking if a charge fails.
+The cap c is the minimum sum including gain minus the child floor b. -/
+theorem child_failure {b c k g z x : ℝ} (hc : b+c ≤ k+g) (hx : x ≤ c)
+    (hf : k+min g (z^2) < b+x) : z^2 < x-(k-b) := by
+  rcases le_total g (z^2) with h|h
+  · rw [min_eq_left h] at hf
+    linarith
+  · rw [min_eq_right h] at hf
+    linarith
+
+theorem switch_floor {b c k g A x : ℝ} (hc : b+c ≤ k+g) (hx : x ≤ c-7*A^2/12) :
+    b+x ≤ k+(g-7*A^2/12) := by linarith
+
+/-- A low-noise winner in a group of displacements gives two distinct
+radii, one for the witness and one for the maximum contrast. -/
+theorem displaced {A a h d y z r : ℝ} (ha : 0 ≤ a) (ha' : a ≤ A)
+    (hd : 0 ≤ d) (hy : d ≤ y) (hh : h^2 = 1-y^2) (hh' : 0 < h)
+    (hr : 0 ≤ r) (hz : z^2 < r^2) :
+    -(1-d^2/2)*r < h*z ∧ A*h+z < A+(r-a*d^2/2) := by
+  have h₀ : h ≤ 1-d^2/2 := by
+    nlinarith [sq_nonneg (h-1),pow_le_pow_left₀ hd hy 2]
+  have hz' : -r < z := by nlinarith
+  constructor
+  · linarith [mul_lt_mul_of_pos_left hz' hh',mul_le_mul_of_nonneg_right h₀ hr]
+  · have hz'' : z < r := by nlinarith
+    linarith [mul_le_mul_of_nonneg_left h₀ (ha.trans ha'),
+      mul_le_mul_of_nonneg_right ha' (sq_nonneg d)]
+
+/-- Numerical implication of the table bounds with the root noise
+restored. Here cost is the unnormalised expectation excluding that noise. -/
+theorem restore {R L cost : ℝ} (hl : 3.63 ≤ L) (hc : 0 ≤ cost)
+    (hs : 3 ≤ R → R ≤ 24 → 0.9408*R ≤ L*cost)
+    (hb : 24 ≤ R → 1.0016*R-L*0.259 ≤ L*cost) :
+    1.0016*R < L*(cost+1) := by
+  rcases le_total 24 R with h|h
+  · linarith [hb h]
+  rcases le_total 3 R with k|k
+  · linarith [hs k h]
+  · linarith [mul_nonneg (show 0 ≤ L by linarith) hc]
+
 end OracleCount.Cart.Layers

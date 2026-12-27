@@ -134,13 +134,16 @@ def advance(i,row,lower,opts):
     return best+price
 
 
-def update(prev,layers,large,full=False):
+def update(prev,layers,large,full=False,refine=None):
     out = prev if full else prev[:CUTOFF+1]+[0]*(SIZE-CUTOFF-1)
+    method = grid.advance if refine is None else refine
     for i in range(4 if full else CUTOFF+1,B):
-        out[i] = grid.advance(i,prev,layers[i])
+        out[i] = method(i,prev,layers[i])
     lower = [min(a,b) for a,b in zip([0]+prev,prev)]
     for i in range(B,SIZE):
         out[i] = advance(i,prev,lower,large[i//N])
+        if refine is not None and i<len(layers):
+            out[i] = max(out[i],refine(i,prev,layers[i]))
         if full:
             lower[i] = min(out[i-1],out[i])
     return out
@@ -159,11 +162,11 @@ def guarded_root(row,lower,variance):
     return grid.normalized(33*N,advance(33*N,row,lower,opts))
 
 
-def run(layers,improve=None,offset_milli=181):
+def run(layers,improve=None,offset_milli=181,refine=None):
     large = credits(improve)
     for l in (7,12,20,33,48,64,96):
         print("length",l,"noise millionths",large[l][0][0]*10**6//UNIT,flush=True)
-    full = update([0]*SIZE,layers,large,True)
+    full = update([0]*SIZE,layers,large,True,refine)
     for start in (7*N//4,3*N,5*N,6*N,8*N,12*N,16*N,24*N):
         print("full from cell",start,stats(full,start,SIZE),flush=True)
     assert stats(full,24*N,SIZE)[0] >= 773000
@@ -184,7 +187,7 @@ def run(layers,improve=None,offset_milli=181):
             print("child floors at 33",
                   [grid.normalized(i,min(map(add,row[j:i//2+1],lower[i-j:i-i//2-1:-1])))
                    for j in [i//4]+[i//2-k*N for k in (7,6,5,4,3,2,1)]],flush=True)
-        row = update(row,layers,large)
+        row = update(row,layers,large,refine=refine)
         print("depth",depth,stats(row,32*N,SIZE),"at 33",grid.normalized(33*N,row[33*N]),flush=True)
     assert stats(row,32*N,SIZE)[0] >= 474700
     assert grid.normalized(33*N,row[33*N]) >= 634900

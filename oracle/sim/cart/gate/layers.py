@@ -42,7 +42,7 @@ def allocate(rows):
     return assign(len(rows),coefficient)
 
 
-def bands(i):
+def bands(i,count=K):
     """Negative and positive parts of the unconditional success mass."""
     a = isqrt((i+1)**3*M*M//(16*N**3))+1
     small = up(1289*a,1000)
@@ -55,8 +55,8 @@ def bands(i):
             return 0
         return strip(-z,y)[1]-strip(-z,x)[0]
 
-    for j in range(1,K+1):
-        r = up(a*j,K)
+    for j in range(1,count+1):
+        r = up(a*j,count)
         # Upper envelope of h*(r+a*(1-h)), 0.866 <= h <= 1.
         if 1000*r <= 732*a:
             w = up(866*(1000*r+134*a),10**6)
@@ -70,7 +70,7 @@ def bands(i):
         ceiling = a+max(a+w,up(867*a,1000)+up(1000*w,866))
         pos += step(right,w,ceiling)
         left,right = -r,w
-        switch = 12*i**3*j*j >= (9*i**3-7*(i+1)**3)*K**2
+        switch = 12*i**3*j*j >= (9*i**3-7*(i+1)**3)*count**2
         if switch:
             low = max(mass(-r),mass(0)-both)-strip(-small,-r)[1]
         else:

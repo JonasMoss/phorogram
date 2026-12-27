@@ -73,6 +73,8 @@ Run `python3 -B layers.py` in the same directory for the [coupled thresholds](..
 
 For the [two-sided barrier](../../../notes/cart-barrier.md) run `python3 -B barrier.py`. It recomputes the coupled layers, then uses the midpoint value at large lengths. The resulting minima are 605637 millionths at eight levels and 946460 in the full table with offset 0.250.
 
+The [child-dependent thresholds](../../../notes/cart-shape.md) use the finer grid of 256 layers. Run `python3 -B shape.py` to reproduce the current bounds from scratch. The uniform eight-cut minimum is 658939 millionths. The full table gives 973074 millionths from 24 before the offset and 1001666 after adding 0.259 in raw units.
+
 ### Strip arithmetic
 
 [strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives
