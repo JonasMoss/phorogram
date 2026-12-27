@@ -90,3 +90,137 @@ g++ -O3 -std=c++17 -Wall -Wextra -pedantic blocks.cpp -o blocks
 for b in 1 2 4 8 16 32; do ./blocks 1024 "$b" "$((40000/b))" "$((1234+b))"; done
 for b in 1 2 4 8 16 32; do ./blocks 4096 "$b" "$((32000/b))" "$((3456+b))"; done
 ```
+
+### One root across a doubling of length
+
+For the [long-root problem](../../notes/cart-long.md), set $L=2\sqrt[3]6$.
+Each row of [phases.csv](phases.csv) uses **one** root of length
+$L b\,2^{p/8}$, with $b$ the column `blocks` and $p$ the column
+`phase_eighths`. Divide total cost by $b\,2^{p/8}$ so the comparison
+with 3 is unchanged. The new optional argument $p$ also adds one level
+to the free-refinement calculation, now at depth $3+\log_2 b$. The
+requested number of cells per $L$ is approximate. The actual number on
+the whole root is $n=4b\,\mathrm{round}(m 2^{p/8}/4)$.
+
+| Requested cells per $L$ | $b$ | Paths per phase | Range of lower estimates | Range of full estimates | Largest full SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 32 | 1000 | 3.250–3.295 | 3.273–3.298 | 0.0101 |
+| 1024 | 128 | 250 | 3.259–3.285 | 3.270–3.295 | 0.0101 |
+| 4096 | 128 | 125 | 3.276–3.321 | 3.276–3.323 | 0.0145 |
+
+The ranges are minima and maxima of eight sample means. Neither the
+mesh error nor the risk between sampled phases is bounded here.
+The rows use separate seeds. Reproduce them with the same build as above.
+
+```sh
+phase_rows() {
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$1" "$2" "$(($3/$2))" "$((100000*$1+10*$2+p))" "$p"
+  done
+}
+phase_rows 1024 32 32000
+phase_rows 1024 128 32000
+phase_rows 4096 128 16000
+```
+
+### Charges along a branch
+
+The optional `local` argument evaluates the [local lower bound](../../notes/cart-local.md)
+on the same trees as the 128-block rows above. All local columns omit
+the root noise. The lower length threshold is $L/16$ throughout.
+`simple` charges the smaller of squared noise and bias reduction.
+`band` lets each child keep or undo its own split before calculating
+the charge. Both use nodes up to length $16L$. The `short` column uses
+the latter rule up to $8L$. The `capped` column integrates the band
+charges along the branch of a uniform point with the cap of 8 applied
+**before** averaging over locations. A difference array adds the
+constant contribution on each node to all mesh cells inside it.
+`full` includes the mean root noise as in [phases.csv](phases.csv).
+
+Ranges of eight sample means from [local.csv](local.csv).
+
+| Cells per $L$ | Simple | Short | Band | Capped | Largest capped SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 3.030–3.094 | 3.048–3.143 | 3.148–3.214 | 3.136–3.199 | 0.0095 |
+| 4096 | 3.040–3.120 | 3.055–3.169 | 3.156–3.239 | 3.142–3.222 | 0.0138 |
+
+The inequalities hold on each mesh tree. The simulations do not bound
+the continuum expectations or unsampled phases. Reproduce with the
+same build as above.
+
+```sh
+for m in 1024 4096; do
+  reps=250
+  if [ "$m" = 4096 ]; then reps=125; fi
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$m" 128 "$reps" "$((100000*m+1280+p))" "$p" local
+  done
+done
+```
+
+### Recovery after a disagreement
+
+[Recovery trials](recover.csv) for the [branch problem](../../notes/cart-local.md).
+At $T=16L$ and $R=2^nT$, compare a single $2R$ root (A) with two
+$R$ roots (B). Choose an initial half and $n$ subsequent turns by
+independent fair bits. Each row starts at its own $R$.
+
+[The simulation](recover.cpp) keeps two exposed end strips and the
+total increment on the gap between them. The remaining path on the gap
+is a Brownian bridge given the total. The initial extra cut of A uses
+a window of radius 6 around $R$. B starts with the corresponding
+nominal half of the same data. Each paired step uses a common bridge
+in radius-6 windows, centered at the two midpoints. Every third step
+we move B's window so the two centers have the same distance to the
+endpoint we will keep, provided this moves it by at most 3. This
+gives a chance of obtaining the same child length. Matching the whole
+state requires equal lengths, both strips with their increments and
+the gap total. We can then complete the paths identically and stop.
+
+For each normal pair the sampler first shifts the mean by maximal
+reflection coupling, then changes the variance by coupling the
+overlapping densities. On a rejection, the new centered law in its own
+standardized coordinates has residual density proportional to
+$\phi(v)(1-\exp(c+d v^2))_+$ with $c=\log(t/s)$ and
+$d=(1-(t/s)^2)/2$ for old and new standard deviations $s,t$.
+The proposal uses $\phi(v)(|c|+|d|v^2)$, a mixture of a normal
+and a signed chi variable with three degrees of freedom.
+
+| Paired levels $n$ | Still open, 32 cells per length | Still open, 128 cells per length | Early misses recovered by $n$, finer mesh |
+|---:|---:|---:|---:|
+| 3 | 21.698% | 21.836% | 4.01% |
+| 6 | 3.918% | 3.972% | 75.38% |
+| 9 | 0.665% | 0.668% | 95.53% |
+| 12 | 0.111% | 0.128% | 99.07% |
+| 15 | 0.016% | 0.020% | 99.92% |
+
+`open3` and `open_end` count trials still unmatched after three
+and $n$ paired levels. `late_join` is the difference. A miss means
+the winning **indices in the two windows** differ. `early_miss`
+counts this happening at least once in the first three paired steps,
+`early_still_open` counts those still unmatched at the end, and
+`any_miss` includes later steps. On a miss a later pair of turns
+can replace both strips. Even if the indices agree, length or noise
+can still differ. `missing_mass` averages B's final length divided
+by $T$ on unmatched trials and zero otherwise. It estimates the
+fraction of physical length lost in a fair-address calculation.
+`se_mass` is the Monte Carlo standard error of this average.
+
+These are diagnostics for **localized, discretized searches** with
+pair-dependent grid placement. They give no certified bound for the
+continuum. The `edge` column counts trials with a window-end winner
+before stopping. A zero count cannot rule out better cuts outside a
+window. There are only five unmatched finer-mesh trials at level 15.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -pedantic recover.cpp -o recover
+for m in 32 128; do
+  for n in 3 6 9 12 15; do
+    ./recover "$m" "$n" "$((3200000/m))" "$((123000+100*m+n))"
+  done
+done
+```
+
+### Adaptive sampling at the target lengths
+
+The [one-branch experiment](branch/README.md) follows a uniform location from a single long root, refining the same Brownian path wherever a cut is still possible.
