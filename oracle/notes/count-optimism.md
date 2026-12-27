@@ -40,6 +40,12 @@ does not guarantee good selection over that list.
 
 ## The original fixed-count calculation
 
+**Paper.** The [fixed-bin notes](../note/fixed-bin/README.md) give the
+[split and height limit](../note/fixed-bin/histogram-curvature.pdf) on
+page 4 for a vanishing width floor. The joint risk and training improvement
+calculation below still needs a moment argument to justify the proposed
+correction in expectation.
+
 **Paper.** For deterministic population optimum $g^*_k$ put
 $$
  A=R(\hat g_k)-R(g^*_k),\qquad B=R_n(g^*_k)-R_n(\hat g_k).
