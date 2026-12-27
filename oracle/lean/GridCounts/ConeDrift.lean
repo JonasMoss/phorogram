@@ -157,4 +157,41 @@ theorem ReferenceSpike.targets (e : ReferenceSpike S Y t)
     rw [abs_sub_comm (s*(b-a))]
     linarith only [hf' a b, hq' a b, abs_nonneg (b-a)]
 
+private theorem tilt_cost (W : ℝ → ℝ) (c price : ℝ) (x : ℕ → ℝ) (n : ℕ)
+    (hi : ∀ i < n, x i < x (i+1)) :
+    pathCost (fee (fun z => W z + c*z) q price) x 0 n =
+      pathCost (fee W q price) x 0 n +
+        ((2*c*W (x n) + c^2*x n) - (2*c*W (x 0) + c^2*x 0)) := by
+  let g (i : ℕ) := 2*c*W (x i) + c^2*x i
+  have he (i : ℕ) (hi' : i ∈ Finset.Ico 0 n) :
+      fee (fun z => W z + c*z) q price (x i) (x (i+1)) =
+        fee W q price (x i) (x (i+1)) + (g (i+1)-g i) := by
+    have hn := sub_ne_zero.mpr (hi i (Finset.mem_Ico.mp hi').2).ne'
+    unfold fee energy g
+    field_simp
+    ring
+  unfold pathCost
+  rw [Finset.sum_congr rfl he, Finset.sum_add_distrib, Finset.sum_Ico_sub g (Nat.zero_le n)]
+
+/-- Removing the affine term in the drift changes all path costs by the
+same endpoint correction. The bin price is unchanged. -/
+theorem BestPath.center_target {x : ℕ → ℝ} {n : ℕ} {price : ℝ}
+    (hx : BestPath S (fee (fun z => Y z - ∫ u in (0:ℝ)..z, q u - f u) q price) x n)
+    (hf : Continuous f) (hq : Continuous q) :
+    BestPath S (fee (Y - targetDrift f q) q price) x n := by
+  let W (z : ℝ) := Y z - ∫ u in (0:ℝ)..z, q u - f u
+  let c := q 0 - f 0
+  have he : Y - targetDrift f q = fun z => W z + c*z := by
+    funext z
+    simp only [Pi.sub_apply, targetDrift, W, c]
+    have hc : Continuous (fun u => q u - f u) := hq.sub hf
+    rw [intervalIntegral.integral_sub (hc.intervalIntegrable _ _)
+      intervalIntegrable_const, intervalIntegral.integral_const, smul_eq_mul]
+    ring
+  rw [he]
+  refine ⟨hx.mem, hx.inc, ?_⟩
+  intro y m hl hr hm hi
+  rw [tilt_cost W c price x n hx.inc, tilt_cost W c price y m hi, hl, hr]
+  exact add_le_add_left (hx.best y m hl hr hm hi) _
+
 end OracleCount.GridCone
