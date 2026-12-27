@@ -19,6 +19,10 @@ def length (L r x : ℝ) :=
 def margin (L r x : ℝ) :=
   StationaryClock.trim L (lev L r) (speed L r) (border (offset L r x))
 
+def shifted (L r x o C u : ℝ) :=
+  (wiener.prod wiener).real
+    (capped (length L r x) L (x+u) o C (margin L r x) (1/L^6))
+
 def probability (L r x o C : ℝ) :=
   (wiener.prod wiener).real
     (capped (length L r x) L x o C (margin L r x) (1/L^6))
@@ -33,10 +37,10 @@ theorem original {L r : ℝ} (hl : 0 < L) (hr : 1 ≤ r) (x o C : ℝ) :
   rw [probability,raw_eq]
 
 theorem rescale {L r : ℝ} (hl : 0 < L) (hr : 1 ≤ r) {o : ℝ} (ho : 0 ≤ o)
-    (x C : ℝ) :
-    probability L r x o C =
+    (x C u : ℝ) :
+    shifted L r x o C u =
       (wiener.prod wiener).real
-        (capped (duration (lev L r) (offset L r x)) (lev L r) (offset L r x)
+        (capped (duration (lev L r) (offset L r x)) (lev L r) (offset L r x+u)
           (o / speed L r) (coeff L (lev L r) (speed L r) C)
           (border (offset L r x)) ((1/L^6)/speed L r)) := by
   have hp := hl.trans_le (lev_ge L hr)
@@ -44,20 +48,21 @@ theorem rescale {L r : ℝ} (hl : 0 < L) (hr : 1 ≤ r) {o : ℝ} (ho : 0 ≤ o)
   have hy : 0 < max 1 (offset L r x) := zero_lt_one.trans_le (le_max_left ..)
   have ht : 0 < duration (lev L r) (offset L r x) := by unfold duration; positivity
   have he := transport hl hp hd (physical_width L (zero_lt_one.trans_le hr)) ht
-    (div_nonneg ho hd.le) x C (border (offset L r x))
+    (div_nonneg ho hd.le) (x+u) C (border (offset L r x))
   rw [mul_div_cancel₀ _ hd.ne',raw_eq] at he
+  rw [show adjust L (lev L r) (x+u) = offset L r x + u by unfold offset adjust; ring] at he
   exact he
 
 /-- A cell of y^4 adjusted time units with y^3 trimmed from either side
 has ample room at the minimum and a negligible relative trim. -/
-theorem cell_limit {A y z G q : ℕ → ℝ}
+theorem cell_limit {A y z G q : ℕ → ℝ} (u : ℝ)
     (ha : Tendsto A atTop atTop) (hy : Tendsto y atTop atTop)
     (ht : Tendsto (fun i => duration (A i) (y i)) atTop (𝓝 0))
     (hz : ∀ᶠ i in atTop, 0 ≤ z i) (hc : 0 < c) (hg : Tendsto G atTop (𝓝 c))
     (hq : ∀ᶠ i in atTop, q i ∈ Icc (1/(A i)^8) 1) :
     Tendsto (fun i => (wiener.prod wiener).real
-      (capped (duration (A i) (y i)) (A i) (y i) (z i) (G i)
-        (border (y i)) (q i)) / rare (y i)) atTop (𝓝 (16*cStar/c^2)) := by
+      (capped (duration (A i) (y i)) (A i) (y i+u) (z i) (G i)
+        (border (y i)) (q i)) / rare (y i+u)) atTop (𝓝 (16*cStar/c^2)) := by
   let T := fun i => duration (max 1 (A i)) (y i)
   let B := fun i => border (y i)
   have htpos (i : ℕ) : 0 < T i := by
@@ -69,8 +74,9 @@ theorem cell_limit {A y z G q : ℕ → ℝ}
       A i*T i = y i^4 ∧ B i = y i^3 := by
     filter_upwards [ha.eventually (eventually_ge_atTop 1),hy.eventually (eventually_ge_atTop 1)]
       with i hi hi'
-    simp [T,B,duration,border,max_eq_right hi,max_eq_right hi',
-      mul_div_cancel₀ _ (zero_lt_one.trans_le hi).ne']
+    unfold T B duration border
+    rw [max_eq_right hi,max_eq_right hi',mul_div_cancel₀ _ (zero_lt_one.trans_le hi).ne']
+    exact ⟨rfl,rfl,rfl⟩
   have hs : Tendsto (fun i => y i/A i) atTop (𝓝 0) := by
     refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds ht ?_ ?_ <;>
       filter_upwards [ha.eventually (eventually_gt_atTop 0),hy.eventually (eventually_ge_atTop 1)]
@@ -89,36 +95,50 @@ theorem cell_limit {A y z G q : ℕ → ℝ}
     filter_upwards [he,hy.eventually (eventually_gt_atTop 0)] with i hi hp
     rw [Pi.inv_apply,hi.2.1,hi.2.2]
     field_simp
-  have hv : Tendsto (fun i => √(A i*T i)*√(8*y i)/B i) atTop (𝓝 0) := by
-    have h := (tendsto_sqrt_atTop.comp hy).inv_tendsto_atTop.const_mul (√8)
+  have hv : Tendsto (fun i => √(A i*T i)*√(16*y i)/B i) atTop (𝓝 0) := by
+    have h := (tendsto_sqrt_atTop.comp hy).inv_tendsto_atTop.const_mul (√16)
     rw [mul_zero] at h
     refine h.congr' ?_
     filter_upwards [he,hy.eventually (eventually_gt_atTop 0)] with i hi hp
-    change √8 * (√(y i))⁻¹ = _
+    change √16 * (√(y i))⁻¹ = _
     rw [hi.2.1,hi.2.2,show y i^4 = (y i^2)^2 by ring,sqrt_sq (sq_nonneg _),
-      sqrt_mul (by norm_num : (0:ℝ) ≤ 8)]
+      sqrt_mul (by norm_num : (0:ℝ) ≤ 16)]
     rw [← Real.sqrt_div_self]
     field_simp
     <;> ring
   have hu : ∀ᶠ i in atTop, T i ≤ 1 := by
     filter_upwards [he,ht.eventually (gt_mem_nhds zero_lt_one)] with i hi h
     exact hi.1.le.trans h.le
-  have h := StationaryCutoff.averaged ha hy hs hc hg hB htpos
-    (fun i => le_max_left 0 (z i)) hT hd hv hu hq
+  have hy' : Tendsto (fun i => y i+u) atTop atTop := by
+    refine tendsto_atTop.2 fun b => ?_
+    filter_upwards [hy.eventually (eventually_ge_atTop (b-u))] with i hi
+    linarith
+  have hs' : Tendsto (fun i => (y i+u)/A i) atTop (𝓝 0) := by
+    have h := hs.add ((tendsto_const_nhds (x:=u)).div_atTop ha)
+    simpa only [add_div,add_zero] using h
+  have hv' : Tendsto (fun i => √(A i*T i)*√(8*(y i+u))/B i) atTop (𝓝 0) := by
+    refine tendsto_of_tendsto_of_tendsto_of_le_of_le' tendsto_const_nhds hv ?_ ?_
+    · filter_upwards [hB.eventually (eventually_gt_atTop 0)] with i hi
+      positivity
+    filter_upwards [hB.eventually (eventually_gt_atTop 0),
+      hy.eventually (eventually_ge_atTop u)] with i hi hi'
+    exact div_le_div_of_nonneg_right (mul_le_mul_of_nonneg_left
+      (sqrt_le_sqrt (by linarith only [hi'])) (sqrt_nonneg _)) hi.le
+  have h := StationaryCutoff.averaged ha hy' hs' hc hg hB htpos
+    (fun i => le_max_left 0 (z i)) hT hd hv' hu hq
   refine h.congr' ?_
   filter_upwards [he,hz] with i hi hz'
   rw [hi.1,max_eq_right hz']
 
-/-- The sharp averaged probability per cell, with no fixed upper bound
-on the local bin length. The cell itself shrinks on the observation tile. -/
-theorem growing (hl : Tendsto L atTop atTop) (hr : ∀ᶠ i in atTop, r i ∈ Icc 1 (L i))
+/-- All fixed positive and negative shifts use the very same physical cell and trim. -/
+theorem surcharge (u : ℝ) (hl : Tendsto L atTop atTop) (hr : ∀ᶠ i in atTop, r i ∈ Icc 1 (L i))
     (hx : Tendsto (fun i => r i * rare (x i)) atTop (𝓝 0))
     (hs : ∀ᶠ i in atTop, x i ≤ 2*log (L i)+s)
     (ho : ∀ᶠ i in atTop, 0 ≤ o i) (hc : 0 < c)
     (hC : Tendsto (fun i => C i*√(r i)) atTop (𝓝 c)) :
     Tendsto (fun i => length (L i) (r i) (x i)) atTop (𝓝 0) ∧
-    Tendsto (fun i => probability (L i) (r i) (x i) (o i) (C i) / (r i * rare (x i)))
-      atTop (𝓝 (16*cStar/c^2)) := by
+    Tendsto (fun i => shifted (L i) (r i) (x i) (o i) (C i) u / (r i * rare (x i)))
+      atTop (𝓝 (16*cStar/c^2 * rare u)) := by
   have ht := StationaryRates.small hl hr hx hs
   refine ⟨ht,?_⟩
   obtain ⟨ha,_,hd⟩ := ratios hl hr
@@ -139,15 +159,74 @@ theorem growing (hl : Tendsto L atTop atTop) (hr : ∀ᶠ i in atTop, r i ∈ Ic
       Icc (1/(lev (L i) (r i))^8) 1 := by
     filter_upwards [hr,hl.eventually (eventually_ge_atTop 1)] with i hi hp
     exact StationaryRates.cutoff hp hi
-  have h := (cell_limit ha hy ht' hz hc (StationaryRates.coefficient hl hr hC) hq).mul
+  have h := (cell_limit u ha hy ht' hz hc (StationaryRates.coefficient hl hr hC) hq).mul
     (multiplier_one hd)
-  rw [mul_one] at h
-  refine h.congr' ?_
+  have hu := h.mul_const (rare u)
+  rw [mul_one] at hu
+  refine hu.congr' ?_
   filter_upwards [hpos,hr,ho] with i hi h ho'
   have hr' := zero_lt_one.trans_le h.1
   have hm : 0 < multiplier (L i) (r i) := exp_pos _
-  rw [rescale hi h.1 ho']
-  rw [StationaryRates.intensity (L i) (x i) hr',← div_div,div_mul_cancel₀ _ hm.ne']
+  have h₁ : 0 < rare u := exp_pos _
+  have h₂ : 0 < rare (x i) := exp_pos _
+  have hadd (v : ℝ) : rare (v+u) = rare v * rare u := by
+    unfold rare
+    rw [← exp_add]
+    congr 1
+    ring
+  rw [rescale hi h.1 ho',hadd,StationaryRates.intensity (L i) (x i) hr']
+  field_simp
+  <;> ring
+
+theorem antitone (L r x o C : ℝ) : Antitone (shifted L r x o C) := by
+  intro u v huv
+  unfold shifted
+  apply measureReal_mono
+  rintro p ⟨t,ht,hb,d,hd,h⟩
+  refine ⟨t,ht,hb,d,hd,?_⟩
+  unfold ScanBlocks.threshold at h ⊢
+  linarith only [h,huv]
+
+/-- Unbounded positive shifts have negligible probability on the same
+cell. No rate of divergence or upper bound on the shift is needed. -/
+theorem escape {v : ℕ → ℝ} (hl : Tendsto L atTop atTop)
+    (hr : ∀ᶠ i in atTop, r i ∈ Icc 1 (L i))
+    (hx : Tendsto (fun i => r i * rare (x i)) atTop (𝓝 0))
+    (hs : ∀ᶠ i in atTop, x i ≤ 2*log (L i)+s)
+    (ho : ∀ᶠ i in atTop, 0 ≤ o i) (hc : 0 < c)
+    (hC : Tendsto (fun i => C i*√(r i)) atTop (𝓝 c))
+    (hv : Tendsto v atTop atTop) :
+    Tendsto (fun i => shifted (L i) (r i) (x i) (o i) (C i) (v i) / (r i * rare (x i)))
+      atTop (𝓝 0) := by
+  refine tendsto_order.mpr ⟨?_,?_⟩
+  · intro b hb
+    filter_upwards [hr] with i hi
+    exact hb.trans_le (div_nonneg measureReal_nonneg
+      (mul_nonneg (zero_le_one.trans hi.1) (exp_pos _).le))
+  intro b hb
+  have h := (rare_limit hv).const_mul (16*cStar/c^2)
+  rw [mul_zero] at h
+  obtain ⟨j,hj⟩ := (h.eventually (gt_mem_nhds hb)).exists
+  have ht := (surcharge (v j) hl hr hx hs ho hc hC).2
+  filter_upwards [hr,hv.eventually (eventually_ge_atTop (v j)),
+    ht.eventually (gt_mem_nhds hj)] with i hi hle hi'
+  exact lt_of_le_of_lt (div_le_div_of_nonneg_right
+    (antitone (L i) (r i) (x i) (o i) (C i) hle)
+    (mul_nonneg (zero_le_one.trans hi.1) (exp_pos _).le)) hi'
+
+/-- The sharp averaged probability per cell, with no fixed upper bound
+on the local bin length. The cell itself shrinks on the observation tile. -/
+theorem growing (hl : Tendsto L atTop atTop) (hr : ∀ᶠ i in atTop, r i ∈ Icc 1 (L i))
+    (hx : Tendsto (fun i => r i * rare (x i)) atTop (𝓝 0))
+    (hs : ∀ᶠ i in atTop, x i ≤ 2*log (L i)+s)
+    (ho : ∀ᶠ i in atTop, 0 ≤ o i) (hc : 0 < c)
+    (hC : Tendsto (fun i => C i*√(r i)) atTop (𝓝 c)) :
+    Tendsto (fun i => length (L i) (r i) (x i)) atTop (𝓝 0) ∧
+    Tendsto (fun i => probability (L i) (r i) (x i) (o i) (C i) / (r i * rare (x i)))
+      atTop (𝓝 (16*cStar/c^2)) := by
+  have h := surcharge 0 hl hr hx hs ho hc hC
+  have hz : rare 0 = 1 := by simp [rare]
+  simpa only [shifted,probability,add_zero,hz,mul_one] using h
 
 /-- Substituting the nominal drift 2 sqrt(6/r) gives the original sharp
 constant after normalising by the local radius. -/
