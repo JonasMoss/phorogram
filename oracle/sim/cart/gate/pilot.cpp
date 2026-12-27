@@ -311,6 +311,96 @@ struct Tree {
         return out;
     }
 };
+
+// A signed ancestor ceiling in the original terminal coordinates. For the
+// initial state use its two input walls, which are already in those coordinates.
+struct Ceiling {
+    int a, b;
+    double height;
+    const Wall *initial=nullptr;
+    double value(int x, const Vec& w, int mesh) const {
+        if (initial) return initial->value(double(std::abs(x-a))/mesh);
+        const int n=b-a;
+        if (!n || 4*(x-a)<n || 4*(b-x)<n) return inf;
+        const double p=double(x-a)/n, r=std::sqrt(p*(1-p)*n/mesh);
+        return w[a]+p*(w[b]-w[a])-double(x-a)*(b-x)/(2.*mesh*mesh)+height*r;
+    }
+};
+
+struct Memory {
+    int mesh;
+    const Vec& w;
+    // Two-test score with early stopping, two endpoint walls, and one extra wall.
+    using Triple=std::array<double,3>;
+    Triple visit(int a, int b, int depth, Ceiling left, Ceiling right,
+                 Ceiling extra={}, Ceiling departing={}) const {
+        const int n=b-a;
+        const double len=double(n)/mesh, stop=bias(len);
+        if (len<=.67) return {stop,stop,stop};
+        if (!depth) return {};
+
+        // Check domination on every interior mesh site. Only the incoming
+        // split data enter the decision. Never inspect the child's path here.
+        bool needOld=false, needExtra=false;
+        for (int x=a+1; x<b; ++x) {
+            const double old=departing.value(x,w,mesh), other=extra.value(x,w,mesh);
+            if (std::min(old,other)==inf) continue;
+            const double keep=std::min(left.value(x,w,mesh),right.value(x,w,mesh));
+            if (old<keep && old<=other) needOld=true;
+            if (other<keep && other<old) needExtra=true;
+            if (needOld && needExtra) break;
+        }
+        const Ceiling pass=needOld ? departing : (needExtra ? extra : Ceiling{});
+        double m=-inf, v=-inf, noise=0;
+        int at=0;
+        for (int j=(n+3)/4; j<=n-(n+3)/4; ++j) {
+            const double p=double(j)/n, r=std::sqrt(len*p*(1-p));
+            const double z=(w[a+j]-w[a]-p*(w[b]-w[a]))/r, d=len*r/2+z;
+            if (d>m) {m=d; at=a+j; noise=z*z;}
+            v=std::max(v,-d);
+        }
+        const double gain=stop-bias(double(at-a)/mesh)-bias(double(b-at)/mesh);
+        const double small=std::sqrt(stop)-std::sqrt(3*len*len*len/64);
+        // All contrasts nonpositive. Charge the whole bias on a crossing
+        // and the squared minimum signal otherwise. No descendants are used.
+        if (m<=0) {
+            const double pay=v>small ? stop : 9*stop/16;
+            return {pay,(needOld||needExtra) ? 0 : pay,(needOld&&needExtra) ? 0 : pay};
+        }
+        const double q=v<m ? std::min(gain,noise) : (v>std::max(m,small) ? gain : 0.);
+        const Ceiling current{a,b,m};
+        const auto l=visit(a,at,depth-1,left,current,pass,right);
+        const auto r=visit(at,b,depth-1,current,right,pass,left);
+        return {q+l[0]+r[0], (needOld||needExtra) ? 0 : q+l[1]+r[1],
+                (needOld&&needExtra) ? 0 : q+l[2]+r[2]};
+    }
+};
+
+void memory_trial(const State& state, Bridge& bridge, Vec& path, int mesh, int reps) {
+    const int end=state.s*mesh;
+    Memory test{mesh,path};
+    std::array<double,6> sum{},sq{};
+    for (int i=0;i<reps;++i) {
+        bridge.draw(mesh,path);
+        const auto scores=test.visit(0,end,8,{0,0,0,&state.left},{end,0,0,&state.right});
+        const double full=Tree{mesh,path}.visit(0,end,bias(state.s),0).prefix;
+        if (!(0<=scores[1] && scores[1]<=scores[2] && scores[2]<=scores[0]
+              && scores[0]<=full+1e-8)) throw std::logic_error("wall score order");
+        const std::array<double,6> row{full,scores[0],scores[1],scores[2],
+                                       scores[0]-scores[1],scores[0]-scores[2]};
+        for (size_t j=0;j<row.size();++j) {
+            const double x=row[j]*L/state.s;
+            sum[j]+=x;
+            sq[j]+=x*x;
+        }
+    }
+    for (size_t j=0;j<sum.size();++j) {
+        const double se=std::sqrt(std::max(0.,sq[j]-sum[j]*sum[j]/reps)/(reps*(reps-1.)));
+        std::cout<<','<<sum[j]/reps<<','<<se;
+    }
+    std::cout<<'\n';
+}
+
 // At an off-knot midpoint check the free and excursion second moments.
 // These fixed-seed diagnostics can catch mistakes in the contact factors
 // and the interpolation. They do not bound the sampling error in a pilot.
@@ -350,6 +440,12 @@ int main(int argc, char** argv) {
     Bridge bridge(scenario(s,id),rate,space,seed);
     Vec path(mesh*s+1);
     Tree tree{mesh,path};
+    if (argc==8 && std::string(argv[7])=="--walls") {
+        std::cout << s << ',' << id << ',' << rate << ',' << space << ',' << mesh << ','
+                  << reps << ',' << seed << std::fixed << std::setprecision(7);
+        memory_trial(scenario(s,id),bridge,path,mesh,reps);
+        return 0;
+    }
     if (argc==8) {
         const Credits table(argv[7]);
         std::array<double,8> total{};

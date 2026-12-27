@@ -155,3 +155,19 @@ tail -n +2 signed.csv | cut -d, -f1-6 | tr ',' ' ' |
   done > /tmp/signed.rows
 tail -n +2 signed.csv | diff - /tmp/signed.rows
 ```
+
+## How many ancestor walls matter?
+
+[The proposal](../../../notes/cart-walls.md) uses the signed tree to depth eight. [walls.csv](walls.csv) compares three scores on each path with the actual eight-cut budget payment. The first score uses the two tests of the signed calculation, with early payment for nonpositive signed maxima. It pays the exact mesh bias at lengths up to 0.67, including the part of the cutoff cell omitted in `signed.csv`. The next two columns of scores discard the whole remaining contribution of a child if the walls touching its endpoints, alone or with one extra wall, cannot represent all incoming constraints. The forced tip needs no wall information. The program checks the ordering on every draw. The final two means and their standard errors use within-path differences from the first signed score.
+
+Reproduce the rows using the compiler command above and run
+
+```sh
+tail -n +2 walls.csv | cut -d, -f1-6 | tr ',' ' ' |
+  while read -r s id rate space mesh reps; do
+    /tmp/gate "$s" "$id" "$rate" "$space" "$mesh" "$reps" --walls
+  done > /tmp/walls.rows
+tail -n +2 walls.csv | diff - /tmp/walls.rows
+```
+
+The domination check compares ceilings at every interior mesh site. It uses the analytic initial walls while the sampler approximates their law by polygonal walls and grid quadrature. It does not test continuous dominance between sites. Rows share seeds with the original pilot and use the same approximate sampler. These differences are diagnostics, with no certified approximation or uniformity over incoming states.

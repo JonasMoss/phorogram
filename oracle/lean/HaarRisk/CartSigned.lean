@@ -216,6 +216,42 @@ theorem two_tests {b g a m v n : ℝ} (hg : 0 ≤ g)
       linarith
   simp [h']
 
+/-- When the signed maximum is nonpositive the real winner is negative.
+The two-test score can stop, charging at least the squared minimum signal
+even without a large negative crossing. Here kids is the previous sum of
+the two child scores. The bound on n is the negative-winner comparison. -/
+theorem nonpositive_stop {m v b a n g kids : ℝ}
+    (hm : m ≤ 0) (hv : 0 ≤ v) (ha : 0 ≤ a) (hs : a^2 = 9*b/16)
+    (hg : a^2 ≤ g) (hk : kids ≤ b-g) (hn : (a+v)^2 ≤ n) :
+    let pay := if b < (a+v)^2 then b else 9*b/16
+    kids + (if v < m then min g n else if m < v ∧ b < (a+v)^2 then g else 0) ≤ pay ∧
+      pay ≤ min b n := by
+  have hb : 0 ≤ b := by nlinarith
+  have h : 9*b/16 ≤ n := by nlinarith
+  dsimp only
+  rw [ite_eq_right (show ¬v < m by linarith)]
+  by_cases hc : b < (a+v)^2
+  · rw [ite_eq_left hc]
+    constructor
+    · split <;> nlinarith
+    · exact le_min le_rfl (hc.le.trans hn)
+  · rw [ite_eq_right hc, ite_eq_right (fun h => hc h.2)]
+    exact ⟨by linarith, le_min (by linarith) h⟩
+
+/-- If an omitted wall fails with probability r ≤ ε under the retained
+walls, charge that event at the child bias b. The conclusion uses the
+mean on acceptance, not the unconditional numerator. -/
+theorem omitted_wall {d b r ε accepted lost : ℝ}
+    (hr : r ≤ ε) (he : ε < 1) (hd : d ≤ b) (hl : lost ≤ b*r)
+    (h : d ≤ (1-r)*accepted + lost) :
+    (d-b*ε)/(1-ε) ≤ accepted := by
+  have h₁ : (d-b*r)/(1-r) ≤ accepted := by
+    rw [div_le_iff₀ (by linarith : 0 < 1-r)]
+    linarith
+  refine le_trans ?_ h₁
+  rw [div_le_div_iff₀ (by linarith : 0 < 1-ε) (by linarith : 0 < 1-r)]
+  linarith [mul_nonneg (sub_nonneg.mpr hd) (sub_nonneg.mpr hr)]
+
 /-- If the lower search wall is crossed either before or after the
 last signed contact, the corresponding product masses can be added. -/
 theorem crossing {l r u v a b c d : ℝ}

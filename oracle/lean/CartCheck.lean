@@ -208,6 +208,8 @@ open OracleCount.Cart
 #print axioms Signed.height_switch
 #print axioms Signed.height_layer
 #print axioms Signed.two_tests
+#print axioms Signed.nonpositive_stop
+#print axioms Signed.omitted_wall
 #print axioms Signed.crossing
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
