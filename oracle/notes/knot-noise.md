@@ -804,7 +804,7 @@ $$
 The second inequality is strict if $\lambda>0$. Consequently to
 prove $K_*>r_*$ it suffices to prove $P-2dP_d+3\lambda\mu>3r_*$
 on the pairs satisfying these conditions and $P+3\lambda\mu<3r_*$.
-No human has read this.
+An independent AI agent checked the argument. No human has read this.
 
 Differentiate (D) in the floor at the minimum for the first equality.
 For the second, integrate $P_\lambda=-\mu$ in price, then

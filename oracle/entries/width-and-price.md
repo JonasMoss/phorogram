@@ -86,10 +86,13 @@ Brownian motion with slope 1.
   every penalised fit gives the same limiting risk $K_*$. The proof
   uses a [stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
   and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
-  An independent AI agent checked it.
-* **Computer-assisted.** The [risk bound of $0.83$](../notes/homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
-  holds at every price for least width $\delta\le0.00174$ or $\delta\ge2.56$,
-  at every width for price $\lambda\ge8.35$, and in parts of the interior.
+  The [derivative of the limiting fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
+  in the width is strictly negative. Its size enters the risk exactly
+  and gives [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
+  An independent AI agent checked these proofs.
+* **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
+  gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
+  at every width for $\lambda\ge1.58$, and in parts of the interior.
   At zero price the strict comparison with $r_*$ remains open for
   $1.09<\delta<2.546$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
   gives $0.8257>r_*$ through $1.09$ at zero price, and the
