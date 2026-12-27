@@ -228,6 +228,12 @@ open OracleCount.Cart
 #print axioms WallStep.passage_error
 #print axioms WallStep.strip_tests
 #print axioms WallStep.sign_payment
+#print axioms WallStep.winner_region
+#print axioms WallStep.winner_mass
+#print axioms WallStep.child_chord
+#print axioms WallStep.child_strip
+#print axioms WallStep.child_credit
+#print axioms WallStep.tail_price
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

@@ -276,4 +276,75 @@ theorem sign_payment {D A S dl du al au ε b : ℝ}
   exact ⟨mul_le_mul_of_nonneg_left (by linarith only [hl, hs.2]) hb,
          mul_le_mul_of_nonneg_left (by linarith only [hu, hs.1]) hb⟩
 
+/-- Mixed passage forces a winner in the designated region if the
+smaller height bound fails. No assumption of a unique winner is needed. -/
+theorem winner_region {ι : Type*} {z : ι → ℝ} {a b : ℝ} {s : Set ι} {t : ι}
+    (hw : ∀ i, z i ≤ z t)
+    (hin : ∀ i ∈ s, z i ≤ b) (hout : ∀ i ∉ s, z i ≤ a)
+    (hex : ¬ ∀ i, z i ≤ a) : t ∈ s ∧ z t ∈ Ioc a b := by
+  have h : a < z t := lt_of_not_ge fun he => hex fun i => (hw i).trans he
+  have ht : t ∈ s := Classical.byContradiction fun hn => h.not_ge (hout t hn)
+  exact ⟨ht,h,hin t ht⟩
+
+/-- Take a lower bound on the mixed mass and an upper bound on the
+subtracted mass. The latter can include paths outside the mixed event. -/
+theorem winner_mass {X : Type*} [MeasurableSpace X] {μ : Measure X} [IsFiniteMeasure μ]
+    {mixed subtracted target : Set X} {lo hi : ℝ}
+    (h : mixed \ subtracted ⊆ target)
+    (hl : lo ≤ μ.real mixed) (hu : μ.real subtracted ≤ hi) :
+    max 0 (lo-hi) ≤ μ.real target := by
+  have hs : mixed ⊆ target ∪ subtracted := by
+    intro x hx
+    by_cases hx' : x ∈ subtracted
+    · exact Or.inr hx'
+    · exact Or.inl (h ⟨hx,hx'⟩)
+  have ht := (measureReal_mono (μ := μ) hs).trans (measureReal_union_le _ _)
+  exact max_le measureReal_nonneg (by linarith)
+
+/-- The child contrast numerator at x equals the parent's numerator
+there minus the chord through the selected parent pin at k. Coordinates
+run from the same endpoint for both intervals. -/
+theorem child_chord (W P x k l : ℝ) (hk : 0 < k) :
+    W - x/k*P + x*(k-x)/2 =
+      W + x*(l-x)/2 - x/k*(P+k*(l-k)/2) := by
+  field_simp
+  ring
+
+/-- A nonnegative pin bounds the child from above and lets a lower
+test transfer back to the original path. Here c is the pin contribution,
+V the original numerator and r the child's bridge radius. -/
+theorem child_strip {V c r M u : ℝ} (hc : 0 ≤ c) (hr : 0 < r)
+    (hu : V ≤ u) (hm : u ≤ M*r) (hl : -M ≤ (V-c)/r) :
+    (V-c)/r ≤ M ∧ -M*r ≤ V := by
+  rw [le_div_iff₀ hr] at hl
+  exact ⟨(div_le_iff₀ hr).2 (by linarith), by linarith⟩
+
+/-- With length at most 27/16, a short side of fraction s ≤ 3/8
+must be forced. On full gain this ensures a payment of at least
+37/64 of the bias, including forced tips. -/
+theorem child_credit {s l tips : ℝ} (hs : s ∈ Icc (1/4 : ℝ) (1/2))
+    (hl : l ≤ 27/16) (ht : 0 ≤ tips) (hf : s*l ≤ 67/100 → s^3 ≤ tips) :
+    37/64 ≤ 3*s*(1-s) + tips := by
+  by_cases h : s ≤ 3/8
+  · have hf' := hf (by
+      have hm := mul_le_mul_of_nonneg_left hl (show 0 ≤ s by linarith [hs.1])
+      linarith)
+    have hpow := pow_le_pow_left₀ (show (0 : ℝ) ≤ 1-s by linarith [hs.2])
+      (show 1-s ≤ 3/4 by linarith [hs.1]) 3
+    linarith
+  · nlinarith [mul_nonneg (show 0 ≤ s-3/8 by linarith)
+      (show 0 ≤ 1/2-s by linarith [hs.2])]
+
+/-- A weighted sum of cell masses can be priced using nested tail
+masses. Set the tail after the last cell to zero. -/
+theorem tail_price (p value : ℕ → ℝ) (n : ℕ) :
+    (∑ i ∈ Finset.range (n+1), value i * (p i - p (i+1))) =
+      value 0 * p 0 + (∑ i ∈ Finset.range n, (value (i+1)-value i)*p (i+1)) -
+        value n * p (n+1) := by
+  induction n with
+  | zero => simp [mul_sub]
+  | succ n ih =>
+    rw [Finset.sum_range_succ, ih, Finset.sum_range_succ (n := n)]
+    ring
+
 end OracleCount.Cart.WallStep
