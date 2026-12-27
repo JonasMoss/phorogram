@@ -58,3 +58,48 @@ python3 check.py anchor.csv
 ```
 
 The 16,384 records sum to 516,881,200 score units. The mean lower score was 3.154792, with five budget exhaustions and no ambiguous proposals. The product exceeded the fixed threshold of 10,000 (log product 16.416374). This concerns $R=2^{20}$ only. See [interpretation and limits](../../../notes/cart-anchor.md#4-observed-result-and-limits).
+
+## Sweeping length intervals
+
+The [shared-path calculation](../../../notes/cart-sweep.md) applies one search to many neighboring lengths. [search.h](search.h) contains the search used by both executables. [sweep.cpp](sweep.cpp) bisects groups of slabs at competing peaks and reuses the active time cells. A search that has more than 1024 active cells may give up. Adjacent successful groups with a combined cut hull of at most one million ticks are merged by taking conservative bounds. Neither heuristic is used as a mathematical exclusion rule.
+
+A slab with index $i$ includes both endpoints of $[2^{20}+256i,2^{20}+256(i+1)]$. The executable emits one headerless row per trial with seven counters followed by an integer lower score in ten-thousandths per slab in increasing order. The counters give midpoint draws, calls to the search including retries, parameter bisections, merges, unresolved searches, exhaustion flag and ambiguous sampler flag. An unresolved node can affect several slab scores.
+
+### Whole-octave pilot
+
+The arguments are first slab, exclusive end index, number of trials, shared midpoint budget and seed. In this directory on x86-64 with GCC 14.2.0 and libstdc++, run
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -march=native sweep.cpp -o /tmp/sweep
+for seed in 5301 5302 5303; do
+  /tmp/sweep 0 4096 192 500000 "$seed" > "/tmp/sweep-$seed.csv" &
+done
+wait
+python3 check_sweep.py --pilot /tmp/sweep-530{1,2,3}.csv
+```
+
+The 576 paths used a mean 139,410.80 midpoint draws and a maximum of 223,196. Each path averaged 354.38 parameter bisections and 307.43 merges. No path exhausted the budget. The smallest sample mean was 3.131288 at slab 4063, the largest 3.339529. The largest individual standard error was 0.074995. The slabs are correlated. This is an ordinary floating-point pilot with no statistical decision.
+
+The following regression covers two known changes of winner on piecewise linear paths. With a change between opposite signs, the separate bounds for $H$ and $S-H$ also lose a neighboring slab.
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off test_sweep.cpp -o /tmp/test-sweep
+/tmp/test-sweep
+```
+
+### Fixed test over the first 128 slabs
+
+The guarded build fixes the first 128 slabs and uses the same Linux sampler and 250,000-draw budget as the anchor. All 128 products must reach 10,000. See the [joint test and numerical assumptions](../../../notes/cart-sweep.md#4-joint-decision).
+
+For a **new** 16,384-trial experiment use
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -march=native -DANCHOR sweep.cpp -o /tmp/sweep-rounded
+for i in 0 1 2 3; do
+  /tmp/sweep-rounded 4096 > "/tmp/sweep-rounded-$i.csv" &
+done
+wait
+python3 check_sweep.py --pack /tmp/new-sweep.csv.gz /tmp/sweep-rounded-{0,1,2,3}.csv
+```
+
+[check_sweep.py](check_sweep.py) validates all rows and compares the integer products exactly. With `--pack` it also writes a new gzip archive. The archived rows contain the seven counters, the first integer score and 127 successive differences of scores. Cumulative sums recover all 128 integer scores. The original random bits are not stored. Repeated attempts until rejection would invalidate the specified test.
