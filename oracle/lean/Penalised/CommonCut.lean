@@ -62,7 +62,7 @@ theorem mean_deriv (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (n : ℕ) (l : Path → L
     rw [he _ h.1 h.2]
     exact zero_slope.mp hc
   apply (tendsto_integral_filter_of_dominated_convergence _ (Eventually.of_forall hm)
-    hb (cap_int θ hp n) he).congr'
+    hb (cap_int θ p n) he).congr'
   filter_upwards [hq] with q h
   unfold F mean
   rw [integral_div, integral_sub (value_int θ hp (show |q| ≤ 1/2 by linarith) n)
@@ -71,10 +71,14 @@ theorem mean_deriv (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (n : ℕ) (l : Path → L
 def HasForcingBlock (θ p : ℝ) : Prop :=
   ∃ E : Set Block, MeasurableSet E ∧ 0 < wiener.real (block 0 ⁻¹' E) ∧ Forces θ p E
 
-theorem common_cut_deriv (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (hf : HasForcingBlock θ p) :
+theorem common_cut_deriv_signed (θ p : ℝ) (hf : HasForcingBlock θ p) :
     ∃ c, HasDerivAt (J θ p) c 0 ∧ HasDerivAt (H θ p) c 0 := by
   obtain ⟨E,hm,hpos,hg⟩ := hf
-  exact deriv_of_block θ hp (brownian_agreement θ p) hm hpos hg
+  exact deriv_of_block θ p (brownian_agreement θ p) hm hpos hg
+
+theorem common_cut_deriv (θ : ℝ) {p : ℝ} (_hp : 0 ≤ p) (hf : HasForcingBlock θ p) :
+    ∃ c, HasDerivAt (J θ p) c 0 ∧ HasDerivAt (H θ p) c 0 :=
+  common_cut_deriv_signed θ p hf
 
 theorem common_cut_loss (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) (hf : HasForcingBlock θ p) :
     ∃ c, HasDerivAt (H θ p) c 0 ∧ ∀ l : ℕ → Path → List Bin,

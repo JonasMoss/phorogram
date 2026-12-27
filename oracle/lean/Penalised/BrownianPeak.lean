@@ -62,6 +62,19 @@ theorem brownian_forcing (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) : HasForcingBlock �
 /-- The limiting expected loss per unit length. -/
 def lossConstant (θ p : ℝ) := deriv (H θ p) 0
 
+/-- A signed bin price supports counts on either side of the free fit.
+The tilt derivative still identifies the test risk. See
+oracle/notes/count-optimism.md, section 5. -/
+theorem brownian_deriv_signed (θ p : ℝ) :
+    HasDerivAt (J θ p) (lossConstant θ p) 0 ∧ HasDerivAt (H θ p) (lossConstant θ p) 0 := by
+  obtain ⟨M,hm,hpos⟩ := unbounded_peaks (tentScale θ |p| (1/32768) (1/32))
+  have hf : HasForcingBlock θ p :=
+    ⟨_,(peak_closed _ _ _).measurableSet,hpos,
+      forcing_of_scale_signed (by norm_num) le_rfl (by norm_num) (by norm_num) hm⟩
+  obtain ⟨c,hj,hh⟩ := common_cut_deriv_signed θ p hf
+  rw [lossConstant, hh.deriv]
+  exact ⟨hj,hh⟩
+
 theorem brownian_deriv (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) :
     HasDerivAt (J θ p) (lossConstant θ p) 0 ∧ HasDerivAt (H θ p) (lossConstant θ p) 0 := by
   obtain ⟨c,hj,hh⟩ := deriv_of_unbounded_peaks unbounded_peaks θ hp
