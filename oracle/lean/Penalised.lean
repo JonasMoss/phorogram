@@ -496,6 +496,7 @@ public import Penalised.FastWienerRare
 public import Penalised.FastWienerRepair
 public import Penalised.FastWienerReserve
 public import Penalised.FastWienerRule
+public import Penalised.FastWienerSlope
 public import Penalised.FastWienerStretch
 public import Penalised.FastWienerTheorem
 public import Penalised.FastWienerTile

@@ -114,6 +114,11 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerRule.Rule.control
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerRule.Rule.integrable
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerRule.Rule.bound
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerSlope.concave
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerSlope.derivative
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerSlope.supports
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerSlope.any_support
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerSlope.left_increment
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerStretch.formula
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerStretch.integrable
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerStretch.identity
