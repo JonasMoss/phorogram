@@ -291,8 +291,9 @@ Four consequences are useful here.
 
 * **Is the largest count best?** For $f=\frac12+x$ it is a strict local minimum of the limiting loss as a function of $kw$ at every $c>0$.
   At small fixed $c$ a much smaller count wins (Paper, [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count), no AI referee).
-  For slope 1 and least width 1, equal bins beat all 14 ordinary prices
-  tried, from $-80$ to $9$ (Simulation, [code](../sim/cic/packed.cpp), [output](../sim/cic/packed.txt)). Whether some price does better at that slope is open.
+  On a mesh of $w/256$ the ordinary price 9 beats the maximum at $c=0.4$, using about 11 percent of the available bins.
+  At $c=1$ the maximum beats all 16 prices tried from $-80$ to $12$ (Simulation, [table and code](../notes/count-optimism.md#slope-and-mesh-check)).
+  Whether it is globally best at $c=1$ with real cuts remains open.
 
 * **At smaller widths perfect AIC and hindsight do not remove the logarithm** (Paper). There they only find the best ordinary price. In the local model (Brownian motion with slope one,
   bins of length at least $\delta$) the best number has loss

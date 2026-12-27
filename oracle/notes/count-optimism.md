@@ -1036,10 +1036,19 @@ minimum of the limiting loss for every fixed $c>0$. But for small
 fixed $c$ it loses to counts far below it. The arguments in this
 subsection have had no AI referee. No human has read this.
 
+With very little spare width, freeing the cuts lets the fit capture
+extra noise faster than the number of fitted heights decreases. Far
+from the maximum the balance can reverse. If the width floor is very
+small, using every available bin spends almost the entire loss on
+estimating heights.
+
 Use the assumptions of [the result](#the-result) in section 6. Write
 $d_c$ for its loss curve in $nw$ units, $z=kw$ for the fraction of
 available bins up to rounding, and $Z_c=\arg\min d_c$. The benchmark
 $d_c(1)=1+c^3/12$ is the loss of equal bins at the width floor.
+Equal bins with a freely chosen width are a separate benchmark. They
+minimise $1/c+c^2/12$ in $n^{2/3}$ units at $c=\sqrt[3]6$.
+
 Only when $1/w$ is an integer does the largest count force all widths
 to equal $w$. Even $\hat k w\to1$ would allow a growing number of
 missing bins. For a literal finite-sample example take $n=T^3$ and
@@ -1244,6 +1253,58 @@ by Jensen's bound $d_c(z)\ge c^3/(12z^2)$. Any subsequential limit
 therefore gives the asserted interior tie. This argument leaves open
 whether the set is nonempty or an interval.
 
+#### Slope and mesh check
+
+**Simulation.** At $c=0.4$ substantially fewer bins win. At $c=1$
+the maximum beats all 16 prices tried. Near $c=0.5$ refining the
+mesh can reverse the comparison. These are Brownian estimates of
+the limiting curve at ordinary prices, with the maximum count
+included separately. They do not simulate the finite-sample selector.
+
+[Program](../sim/cic/packed.cpp) and [output](../sim/cic/packed.txt).
+Keep least width one, slope $a=c^{3/2}$ and price $p$. The rows
+labelled `unit` use standard Brownian motion. The `linear` rows below
+use noise $\sqrt v W$ with $v=1/2+x$, integrating over $x$ by taking
+one uniform draw in each of eight equal subintervals in each of 16
+independent batches. This gives the local slope $a/\sqrt v$, price
+$p/v$ and loss multiplier $v$ in [the count curve](#the-count-curve).
+The same paths serve all prices, slopes and nested meshes.
+
+The table gives mean loss in $nw$ units for horizon 240. The four
+mesh columns use step $1/m$ in floor units. The standard error and
+mean count per unit length refer to $m=256$. The last column gives
+the theoretical packed loss.
+
+| $c$ | $p$ | $m=4$ | $16$ | $64$ | $256$ | SE | Count/length | $1+c^3/12$ |
+|---:|---:|---:|---:|---:|---:|---:|---:|---:|
+| 0.4 | 9 | 0.777 | 0.812 | 0.839 | 0.855 | 0.008 | 0.1086 | 1.005 |
+| 0.45 | 9 | 0.875 | 0.905 | 0.936 | 0.952 | 0.006 | 0.1205 | 1.008 |
+| 0.475 | 9 | 0.917 | 0.946 | 0.976 | 0.993 | 0.007 | 0.1267 | 1.009 |
+| 0.5 | 9 | 0.963 | 0.990 | 1.024 | 1.042 | 0.007 | 0.1319 | 1.010 |
+| 0.5 | 8 | 0.922 | 0.971 | 1.017 | 1.048 | 0.009 | 0.1419 | 1.010 |
+| 1 | 5 | 1.531 | 1.576 | 1.645 | 1.691 | 0.010 | 0.3167 | 1.083 |
+| 1 | -80 | 1.117 | 1.217 | 1.331 | 1.407 | 0.011 | 0.9966 | 1.083 |
+
+At $c=0.5$, $p=8$, the squared bias changes from 0.775 to 0.761 between
+the coarsest and finest meshes, while fitted noise almost doubles
+from 0.147 to 0.286. Even the two finest meshes give different
+estimates. On the mesh $1/64$, increasing the horizon from 240 to
+960 changes the loss at $(c,p)=(0.4,9)$ from 0.839 to 0.829 and
+at $(0.5,8)$ from 1.017 to 1.006. The output also gives differences
+from the packed fit on the same paths. Standard errors across batches
+omit mesh and horizon bias and are pointwise in the price.
+
+The program minimises the training score on each grid by dynamic
+programming. It discards long bins only after checking on that path
+that splitting them gains more than the largest price. It checks
+scores, counts and both loss terms against exhaustive enumeration
+on 80 small grids and tests the rescaling of prices. The build and
+run commands are at the top of the source.
+
+**Conjecture.** For the linear density the set of $c$ for which the
+maximum is globally best is a half-line containing 1. These runs
+leave the location of any transition for real cuts open.
+
 ### Larger minimum widths
 
 **Paper.** Still assume $f>0$ nonconstant and $C^1$. If $w\to0$
@@ -1313,8 +1374,9 @@ from 1,024 training experiments and evaluates the resulting penalties
 in 512 independent experiments. The penalties therefore include Monte Carlo
 error. All losses and gaps in the table are multiplied
 by $n^{2/3}$. The mesh matters. In the [local model](../sim/cic/packed.txt)
-with slope 1, least width 1 and price 0 the loss is 1.54, 1.73 and 1.90 on
-meshes of 1/4, 1/8 and 1/16, and it has not settled.
+with unit variance, slope 1, least width 1 and price 0 the loss is
+1.55, 1.76, 1.93 and 2.18 on meshes of 1/4, 1/8, 1/16 and 1/64.
+See the [mesh check](#slope-and-mesh-check) for the linear density.
 
 | $n$ | $T$ | Calibrated CIC | Hindsight | Mean regret (batch SE) | Same count |
 |---:|---:|---:|---:|---:|---:|
@@ -1914,8 +1976,8 @@ likelihood, remain open.
   [two sample blocks](fit-then-count.md#the-sample-on-a-fixed-block).
   Count raw tuples there and keep one reward per location in the
   optimisation. Then connect the conditional bias derivative to the
-  random stretches and the full count comparison. The three
-  [simulations and saved outputs](../sim/cic/) are reproducible from source.
+  random stretches and the full count comparison. See the
+  [simulation code and saved outputs](../sim/cic/).
 
 ## Earlier work
 
