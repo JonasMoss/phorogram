@@ -5,15 +5,19 @@
 * [Equivalent kernels](notes/forests.md#a-which-kernels-can-a-random-grid-give) include shifted grids, Poisson cuts and alternating gaps.
 * [Variable widths](notes/forests.md#b-narrow-bins-at-the-ends) remove the leading boundary error. [How many trees?](notes/forests.md#c-how-many-trees) compares independent draws with evenly spaced shifts.
 * [The best blind forest](notes/forests.md#d-the-best-blind-forest) gives rate lower bounds and a sharp constant under a slope condition. A [pilot](notes/forests.md#learning-the-widths-from-a-pilot) can learn the width profile and still use the full sample for the bin counts. The [oracle project](../oracle/entries/oracle-loss.md) studies one histogram.
+* [Optimal widths](notes/forests.md#e-optimal-widths-and-the-gain-over-ash) give the width equation, endpoint powers and risk savings over tuned ASH at three sample sizes.
 * [Data-dependent splits](notes/forests.md#theorem-3-with-enough-choice-there-is-no-forest) can make the trees agree in the Brownian model.
 
 Proofs on paper and simulations by AI agents. Only Theorems 1–4 have been independently refereed by AI agents. No human has read the added results. Nothing here is in Lean.
 
 ## Reproduce the calculations
 
-Run from this directory. The [finite-sample check](notes/forests.md#finite-sample-check) uses Python 3 with NumPy. In [irregular.py](sim/irregular.py), `edges, heights = fit(sample)` computes the opening recipe. Use `edges, heights = fit_poisson(sample, seed=1)` for independent random cuts with the same leading local second moment. Each height applies between two successive edges.
+Run from this directory. [widths.py](sim/widths.py) solves for the profiles and compares tuned risks using NumPy and SciPy. Add `--refine` for the finer check or `--figure` to redraw the width plot with Matplotlib.
+
+The [finite-sample check](notes/forests.md#finite-sample-check) uses Python 3 with NumPy. In [irregular.py](sim/irregular.py), `edges, heights = fit(sample)` computes the opening recipe. Use `edges, heights = fit_poisson(sample, seed=1)` for independent random cuts with the same leading local second moment. Each height applies between two successive edges.
 
 ```
+python3 sim/widths.py                                       # optimal profiles, constants and finite-sample gains
 python3 sim/irregular.py                                    # exact bin overlaps, ramp and Beta(2,2)
 g++ -O3 -march=native -std=c++17 sim/forest.cpp -o forest     # local model on [0,L]
 ./forest 512 8 12 3 40 1 4 16 64 256 0                        # L=512, mesh 1/8, 12 paths, seed 3, 40 trees, then the numbers of cuts M (0 = all)
