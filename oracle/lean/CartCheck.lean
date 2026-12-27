@@ -13,6 +13,7 @@ import HaarRisk.CartBranch
 import HaarRisk.CartAnchor
 import HaarRisk.CartGrid
 import HaarRisk.CartSweep
+import HaarRisk.CartPeaks
 
 open OracleCount.Cart
 
@@ -105,6 +106,7 @@ open OracleCount.Cart
 #print axioms Anchor.mean
 #print axioms Anchor.factor_bounds
 #print axioms Anchor.factor_mean
+#print axioms Anchor.product_bound
 #print axioms Anchor.false_positive
 #print axioms Anchor.integer_factor
 #print axioms Grid.nearby
@@ -122,3 +124,10 @@ open OracleCount.Cart
 #print axioms Sweep.cover
 #print axioms Sweep.joint
 #print axioms Sweep.full_octave
+#print axioms Peaks.subdivide
+#print axioms Peaks.sign_at_edge
+#print axioms Peaks.eliminate
+#print axioms Peaks.product_step
+#print axioms Peaks.look
+#print axioms Peaks.joint
+#print axioms Peaks.gap_test

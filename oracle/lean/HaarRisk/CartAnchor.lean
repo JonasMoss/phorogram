@@ -47,13 +47,12 @@ theorem factor_mean {X : Ω → ℝ} (hi : Integrable X μ)
   simp only [integral_const, probReal_univ, one_smul]
   linarith
 
-/-- For any fixed finite collection of independent trials, the null
-probability of crossing the specified product threshold is at most 10⁻⁴. -/
-theorem false_positive [Fintype ι] {X : ι → Ω → ℝ}
+/-- Markov bound before choosing the positive decision threshold. -/
+theorem product_bound [Fintype ι] {X : ι → Ω → ℝ} (limit : ℝ)
     (hind : iIndepFun X μ) (hm : ∀ i, Measurable (X i))
     (hb : ∀ i ω, 0 ≤ X i ω ∧ X i ω ≤ 8)
     (hnull : ∀ i, ∫ ω, X i ω ∂μ ≤ 3.081) :
-    μ.real {ω | 10000 ≤ ∏ i, factor (X i ω)} ≤ 0.0001 := by
+    limit * μ.real {ω | limit ≤ ∏ i, factor (X i ω)} ≤ 1 := by
   have hf : Measurable factor := by unfold factor; fun_prop
   have hpos (i : ι) (ω : Ω) := factor_bounds (hb i ω).1 (hb i ω).2
   have hi (i : ι) : Integrable (X i) μ := by
@@ -76,9 +75,16 @@ theorem false_positive [Fintype ι] {X : ι → Ω → ℝ}
       (fun i => (hm i).aemeasurable) (fun _ => hf.aestronglyMeasurable)]
     exact Finset.prod_le_one₀ (fun i _ => integral_nonneg fun ω => (hpos i ω).1)
       (fun i _ => factor_mean (hi i) (hnull i))
-  have markov := mul_meas_ge_le_integral_of_nonneg (ae_of_all μ hF) hI 10000
-  change μ.real {ω | 10000 ≤ F ω} ≤ 0.0001
-  linarith
+  exact (mul_meas_ge_le_integral_of_nonneg (ae_of_all μ hF) hI limit).trans hp
+
+/-- For any fixed finite collection of independent trials, the null
+probability of crossing the specified product threshold is at most 10⁻⁴. -/
+theorem false_positive [Fintype ι] {X : ι → Ω → ℝ}
+    (hind : iIndepFun X μ) (hm : ∀ i, Measurable (X i))
+    (hb : ∀ i ω, 0 ≤ X i ω ∧ X i ω ≤ 8)
+    (hnull : ∀ i, ∫ ω, X i ω ∂μ ≤ 3.081) :
+    μ.real {ω | 10000 ≤ ∏ i, factor (X i ω)} ≤ 0.0001 := by
+  linarith [product_bound 10000 hind hm hb hnull]
 
 /-- Integer factors in the recorded test, after clearing denominators. -/
 theorem integer_factor (s : ℝ) :
