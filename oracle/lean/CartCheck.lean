@@ -20,6 +20,7 @@ import HaarRisk.CartShort
 import HaarRisk.CartGate
 import HaarRisk.CartSigned
 import HaarRisk.CartWedge
+import HaarRisk.CartMidpoint
 
 open OracleCount.Cart
 
@@ -212,3 +213,12 @@ open OracleCount.Cart
 #print axioms Wedge.witness
 #print axioms Wedge.cap
 #print axioms Wedge.small_switch
+#print axioms Midpoint.far_witness
+#print axioms Midpoint.layer
+#print axioms Midpoint.reserve
+#print axioms Midpoint.offset
+#print axioms Midpoint.long_root
+#print axioms Midpoint.restore_noise
+#print axioms Midpoint.shift
+#print axioms Midpoint.energy
+#print axioms Midpoint.guarded

@@ -60,6 +60,15 @@ python3 -B signed.py --trace /tmp/cart-table
 
 The optional trace contains integer caps and means for the separate mesh diagnostic. The second script takes about a minute here. It prints lower bounds in millionths with the minimizing length cell. The full-pruning line is `(602808, 815)`. The eighth update gives `(295324, 18432)` and 463418 at length 33. These use $3.63<L$. The length denominator is rounded up to the right cell edge. All updates round cost down in units of $1/(16n^3 U)$ with $n=192$ and $U=12\cdot96^2$.
 
+For the [joint extrema calculation](../../../notes/cart-wedge.md) and the [midpoint improvement](../../../notes/cart-midpoint.md), run from this directory
+
+```sh
+python3 -B wedge.py
+python3 -B midpoint.py
+```
+
+Each script recomputes its inputs. The second gives 474757 millionths uniformly at eight levels, 634929 at length 33 and 680291 for states 9 and 12 at that length. The full-pruning minimum from length 24 is 773007 millionths before applying the linear bound with an offset. These are deterministic lower sums in the Brownian model, subject to the probability arguments in the notes.
+
 ### Strip arithmetic
 
 [strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives

@@ -122,7 +122,7 @@ These bounds take separate worst cases for the shape of the auxiliary tree and f
 The limiting bridge argument, selection of the random nodes, the passage from per-address bounds to a whole tree, and the spectral and integer calculation are outside the formalization. Run from the repository root with
 
 ```sh
-lake build HaarRisk.CartSigned HaarRisk.CartWedge
+lake build HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint
 lake env lean oracle/lean/CartCheck.lean
 ```
 
