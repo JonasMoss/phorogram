@@ -2,6 +2,7 @@ module
 
 public import GridCounts.GridOrder
 public import GridCounts.Coarse
+public import GridCounts.Cone
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -22,6 +23,10 @@ Main theorems.
 
 Notation: T = n^{1/3}, q = (G³/n)^{1/5} the critical bin size in cells,
 J = n^{4/15} G^{1/5}. One has J² q = T G.
+
+The separate module GridCounts.Cone treats near ties at a minimum for Gaussian
+walks and empirical counts and the local knot replacement of ratio-one-general,
+section 3. See GridConeCheck.lean for its statements and assumptions.
 
 Plan.
 
