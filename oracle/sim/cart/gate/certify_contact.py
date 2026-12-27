@@ -121,14 +121,14 @@ class Wall:
         return u-self.shift[1], v-self.shift[0]
 
 
-def walls_for(row):
+def walls_for(row, max_length=F(9,4)):
     length = F(row['length'])
     walls = []
     for i,pin in zip('123',(F(0),length,None)):
         if row['a'+i]:
             data = [F(row[k+i]) for k in ('a','b','m','wa','wb')]
             walls.append(Wall(*data,pin))
-    assert 1 <= length <= F(9,4)
+    assert 1 <= length <= max_length
     for end in (F(0),length):
         contact, = [w for w in walls if w.pin == end]
         assert contact.edges[0] < end < contact.edges[1]
@@ -170,40 +170,54 @@ def barriers(times, walls, grid):
     return low,high
 
 
-def panels(out, top, h):
+def panels(out, top, h, bottom=None):
     # Composite shifted Gauss-Legendre rule. Every node and weight lies
     # within one unit above the integer sent to the summation program.
-    span = top-BOTTOM*Q
+    knots = bottom is not None
+    if not knots:
+        bottom = BOTTOM*Q
+    elif bottom >= top:
+        print(0,bottom,file=out)
+        return
+    span = top-bottom
     count = isqrt(floor(F(span*span,Q*Q)/h))+1
-    assert 0 < span <= 8*Q and F(span*span,Q*Q) <= h*count*count
-    print(ORDER*count,file=out)
+    assert 0 < span <= (22 if knots else 8)*Q and F(span*span,Q*Q) <= h*count*count
+    print(ORDER*count,*([bottom] if knots else []),file=out)
     den = T*count
     local = []
     for a,wl,wu in rule():
         weight = span*wl//den
         assert span*wu <= (weight+1)*den
         local.append((a*span,weight))
-    previous = BOTTOM*Q
+    previous = bottom
     for j in range(count):
         for d,weight in local:
             u = j*span*T+d
             x = u//den
             assert u+span <= (x+1)*den
-            assert previous < BOTTOM*Q+x < top
-            previous = BOTTOM*Q+x
+            assert previous < bottom+x < top
+            previous = bottom+x
             print(previous,weight,file=out)
 
 
-def encode(out, poly, grid, upper):
+def encode(out, poly, grid, upper, bottoms=None):
+    knots = bottoms is not None
+    full = (22 if knots else 8)*Q
+    limit = 11*Q if knots else Q
     assert 3 <= len(poly) <= 300
     assert poly[0][1] == poly[-1][2] == 0
-    assert sum(h for h,l,r in poly)+poly[0][0]+poly[-1][0] <= F(5,2) or grid
-    print(len(poly),int(grid),int(upper),file=out)
+    length = sum(h for h,l,r in poly)
+    if knots:
+        assert not grid and len(bottoms)==len(poly)-1 and 2 <= length <= 5
+        assert all(-limit <= y <= limit for y in bottoms)
+    else:
+        assert length+poly[0][0]+poly[-1][0] <= F(5,2) or grid
+    print(len(poly),2 if knots else int(grid),int(upper),file=out)
     for i,(h,l,r) in enumerate(poly):
         first, last = i == 0, i == len(poly)-1
-        assert F(1,2048) <= h <= F(1,4) and max(abs(l),abs(r)) <= Q
+        assert F(1,2048) <= h <= F(1,4) and max(abs(l),abs(r)) <= limit
         if not grid:
-            assert 16*(l-r)**2 <= h*Q*Q
+            assert (1 if knots else 16)*(l-r)**2 <= h*Q*Q
         if first or last:
             assert h >= F(1,512)
         p,q = h.numerator, h.denominator
@@ -214,13 +228,13 @@ def encode(out, poly, grid, upper):
             norm = ceil(F((root(1/(2*PI*h))+1)*Q,T))
         else:
             norm = root(1/(2*(PI+F(1,10**20))*h))*Q//T
-        band = 8*Q if first or last else isqrt(floor(80*h*Q*Q))+2
+        band = full if first or last else isqrt(floor(80*h*Q*Q))+2
         print(p,q,l,r,norm,band,end=' ',file=out)
         if last:
-            print(1,0,Q,file=out)
+            print(1,*([-limit] if knots else []),0,Q,file=out)
         else:
             h2,l2,_ = poly[i+1]
-            panels(out,min(r,l2),min(h,h2))
+            panels(out,min(r,l2),min(h,h2),bottoms[i] if knots else None)
 
 
 def evaluate(binary, jobs):

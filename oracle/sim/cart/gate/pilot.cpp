@@ -397,6 +397,7 @@ struct Witness {
 struct Memory {
     int mesh;
     const Vec& w;
+    bool mid_states=false;
     // Export only descendants clear of both input walls in state 9 at
     // length 33. The left wall has reach zero and the right starts at 19.
     void export_state(int a, int b, int depth, int draw, Ceiling left,
@@ -449,7 +450,8 @@ struct Memory {
             draw=0;
             witness=nullptr;
         }
-        if (draw && depth<=2) export_state(a,b,depth,draw,left,right,pass);
+        if (draw && (mid_states ? 2<=len && len<5 : depth<=2))
+            export_state(a,b,depth,draw,left,right,pass);
         double m=-inf, v=-inf, noise=0;
         int at=0;
         for (int j=(n+3)/4; j<=n-(n+3)/4; ++j) {
@@ -568,11 +570,12 @@ int main(int argc, char** argv) {
     Bridge bridge(scenario(s,id),rate,space,seed);
     Vec path(mesh*s+1);
     Tree tree{mesh,path};
-    if (argc==8 && std::string(argv[7])=="--states") {
+    const bool mid_states=argc==8 && std::string(argv[7])=="--mid-states";
+    if (mid_states || (argc==8 && std::string(argv[7])=="--states")) {
         if (s!=33 || id!=9) return 1;
         const State state=scenario(s,id);
         const int end=s*mesh;
-        const Memory test{mesh,path};
+        const Memory test{mesh,path,mid_states};
         std::cout << "name,length,a1,b1,m1,wa1,wb1,a2,b2,m2,wa2,wb2,a3,b3,m3,wa3,wb3\n"
                   << std::setprecision(std::numeric_limits<double>::max_digits10);
         for (int i=0; i<reps; ++i) {

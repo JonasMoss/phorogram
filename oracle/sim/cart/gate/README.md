@@ -331,3 +331,48 @@ horizon, a price independent of location, and the indicated witness grid.
 The two losses compare grid128 and two_cuts individually to three on the
 same draw. The extra25 column measures the part of three minus floor from
 nodes of lengths at least 2 and strictly below 5.
+
+## Witness payments under continuous upper walls
+
+[The four-node calculation](../../../notes/cart-witness-bounds.md) uses
+[mid_states.csv](mid_states.csv). The pilot export follows the same
+[coordinate conventions](wall_states.md) as the last-cut examples.
+Here --mid-states exports every surviving node clear of the initial
+walls with length in [2,5), at any remaining positive depth. The rows
+were selected for geometry. Reproduce them with the pilot built above.
+
+~~~sh
+/tmp/gate 33 9 4 16 256 260 --mid-states |
+  grep -E '^(name|d4_p8_i830_1726|d5_p93_i2144_3296|d3_p114_i3216_3856|d5_p260_i456_1356),' |
+  diff -u mid_states.csv -
+~~~
+
+Run the integer sums with assertions enabled. Each command accepts
+--path 8, 93, 114 or 260 for a single row. The generator checks a
+midpoint cutoff under a flat contact law against the analytic excursion
+mass and tests an empty interval.
+
+~~~sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic contact_sum.cpp -o /tmp/contact_mid
+python3 -B witness_mass.py /tmp/contact_mid --workers 4 > /tmp/masses.csv
+diff -u witness_mass.csv /tmp/masses.csv
+python3 -B witness_mass.py /tmp/contact_mid --workers 4 --locations > /tmp/locations.csv
+diff -u witness_locations.csv /tmp/locations.csv
+python3 -B -m unittest -v test_witness_price.py
+python3 -B witness_bound.py > /tmp/payments.csv
+diff -u witness_bound.csv /tmp/payments.csv
+~~~
+
+* [witness_mass.csv](witness_mass.csv) gives directed sums in units of
+  $2^{-54}$ before the analytic allowance. Upper=1 rounds up. Incoming
+  is the outer polygon and base is the inner polygon. Numeric height
+  and witness thresholds are thousandths. A blank witness field omits
+  the lower tests.
+* [witness_locations.csv](witness_locations.csv) uses the lower endpoint
+  of a positive band in the height field. Center and edge labels specify
+  the relaxed region, with distance indices in sixteenths of the length.
+* [witness_bound.csv](witness_bound.csv) uses trillionths after the path
+  and exact length. It gives inner lower and incoming upper masses, then
+  lower bounds on the retained fraction, witness probability, floor,
+  score using only heights, score with location tests, and gain over
+  the actual floor. Costs are local and unnormalized by length.

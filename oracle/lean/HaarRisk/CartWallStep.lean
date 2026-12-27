@@ -369,6 +369,23 @@ theorem witness_gain {E : Prop} [Decidable E] {q f g u l : ℝ}
   · rw [ite_eq_right h]
     exact sub_nonneg.mpr hfloor
 
+/-- On a positive band above the threshold, both ideal and floor use the
+same signal S. Lower it to s in the difference and check two endpoints. -/
+theorem witness_bonus {s S a m c : ℝ} (hs : s ≤ S)
+    (ha : 0 ≤ a) (hm : m ∈ Icc a c) :
+    max 0 (min (a*(2*s-a)) (c*(2*s-c))) ≤ S^2 - min (S^2) ((m-S)^2) := by
+  have h : min (a*(2*s-a)) (c*(2*s-c)) ≤ m*(2*s-m) := by
+    rcases le_total (a+m) (2*s) with hl | hr
+    · refine (min_le_left _ _).trans ?_
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hm.1) (sub_nonneg.mpr hl)]
+    · refine (min_le_right _ _).trans ?_
+      have hc : 2*s ≤ c+m := by linarith [hm.1, hm.2]
+      nlinarith only [mul_nonneg (sub_nonneg.mpr hm.2) (sub_nonneg.mpr hc)]
+  apply max_le (sub_nonneg.mpr (min_le_left _ _))
+  exact h.trans (by
+    nlinarith only [min_le_right (S^2) ((m-S)^2),
+      mul_nonneg (ha.trans hm.1) (sub_nonneg.mpr hs)])
+
 /-- A and C are nested height caps. N means that all knot tests miss
 the competing peak. The same N must be used at both heights. -/
 theorem witness_mass {X : Type*} [MeasurableSpace X] (μ : Measure X)
