@@ -39,12 +39,17 @@ hindsight in expected least-squares risk holds exactly when
 $n^2w\to\infty$ under the hypotheses there. At $w=1/(100n^2)$
 section 7 gives a finite-sample counterexample for the linear density.
 
+**Likelihood behaves differently** (Paper). With uniform mixing
+at weight $1/n$, [section 9](#9-likelihood-below-the-pair-scale)
+gives a regime far below $n^{-2}$ where perfect CIC still matches
+hindsight in forward KL.
+
 *No human has read this version. Two independent AI referees reviewed
 section 8 and the sparse cluster argument it uses at commit 6f737523.
 Two more reviewed sections 6 and 7 at e63d59ff, one each, and found
 no gap ([reports](../reviews/perfect-cic-referee.md)). The paper arguments
 in sections 2 to 4 and the later one-sample and largest-count
-arguments in section 6 remain unrefereed drafts. The literature
+arguments in section 6, as well as section 9, remain unrefereed drafts. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
 *from the repository root.*
 
@@ -2327,10 +2332,32 @@ The threshold concerns the exact expected optimism for the whole
 list of empirical least-squares fits. Below the cube-root width,
 estimating the correction from one sample remains open. The
 [one-split result](#estimating-growing-count-optimism-from-one-sample)
-uses a positive finite scaled width limit. The corresponding threshold
-for smoothed likelihood also remains open.
+uses a positive finite scaled width limit. For smoothed likelihood the
+[same equivalence fails](#9-likelihood-below-the-pair-scale).
 
 ## 9. Likelihood below the pair scale
+
+**Paper.** The least-squares threshold does **not** carry over.
+For iid data from $f(x)=1/2+x$ on $[0,1]$ take $w=\exp(-n^2)$.
+At every feasible count use any measurable real-cut empirical-height
+fit within one unit of the supremum of the total raw log likelihood.
+Mix with uniform mass $1/n$ for scoring, both on training and test
+data. Let $L_k$ be ordinary forward KL and add the exact expected
+optimism in negative log likelihood to choose $\hat k$. Then
+$$
+ E L_{\hat k}\sim E\min_k L_k\sim\min_k E L_k
+ \sim \frac12\left(\int_0^1\left(\frac{f'^2}{12 f}\right)^{1/3}\right)
+       \left(\frac{2\log n}{3n}\right)^{2/3}.
+$$
+Thus perfect CIC matches hindsight even though $n^2w\to0$.
+The proof below has had no AI referee. No human has read this.
+
+The idea is to separate the gain from isolating observations
+from the gain from choosing the gaps between them. Empty gaps
+can have much larger forward loss than training gain. The
+[replacement argument](#trading-a-high-gap-for-an-empty-one)
+uses this to localise hindsight. For perfect CIC we also have
+to [control empty gaps after selection](#empty-gaps-after-selection).
 
 ### Removing the singleton reward
 
@@ -2338,8 +2365,7 @@ for smoothed likelihood also remains open.
 of the observations as cuts. The leading reward for isolating them
 is deterministic given the count, so it disappears from the
 [centred criterion](#why-expected-optimism-is-enough). The remaining
-fit still searches the spacings. No AI agent has refereed this
-section. No human has read this.
+fit still searches the spacings.
 
 Use $f(x)=1/2+x$, $w=\exp(-n^2)$, all feasible counts and the real
 cuts of section 1. Fit empirical heights within one unit of the
@@ -2974,6 +3000,192 @@ linearly, and beyond that $z/2\ge u_0$. Together with the upper
 trial this gives the hindsight limit in mean and in probability,
 and the minimum mean loss, in $T$ units.
 
+### Empty gaps after selection
+
+**Paper.** A small mean loss at a deterministic count need not
+bound realised loss at a data-chosen count. Here one can transfer
+the bound by slightly stretching the large elementary spacings.
+The blocks in (23) are long enough to pay for their artificial
+ends and short enough that stretching hardly changes each block law.
+
+By (22), the upper trial and (27), there is a deterministic
+$\epsilon_n\downarrow0$ such that with high probability perfect
+CIC chooses from
+$$
+ \mathcal J_n=\{k:cd\le j\le d L^2,\quad E D_k/T\le g_0+\epsilon_n\}.
+$$
+Indeed the uniform score errors are $o(T)$ there and the outer
+ranges were excluded above. Uniformly on this deterministic list
+$j/d\to u_0$ and the expected number of empty gaps in the path
+of (20) with $y\ge .994x$ is $o(d/L)$. To see this, on a set
+of probability tending to one (27) bounds all losses from below
+by $(g_0-o(1))T$, and outside any neighbourhood of $u_0$ by
+$(g_0+\delta)T$ for some $\delta>0$. Use this first for count
+localisation, then subtract $B$ from (20) using (21) in mean.
+Each indicated gap costs at least a constant times $L^2$.
+
+For each such $k$ take $p=p_j$ in (23), so $p\ge .999x$
+eventually. Let $W^-$ be the sum of the block maxima at this
+price with the extra charge $tQ$ for large empty gaps.
+Then
+$$
+ 0\le E W(p)-E W^- = o(t d/L),\qquad E Q^- = o(d/L),          \tag{28}
+$$
+where $Q^-$ counts them on these charged winners. Indeed test
+with the split path from (20) in the conditioned experiment.
+Use (23), the concentration around the Poisson means for both
+values, the negligible boundary count and the preceding mean
+bound. Taking expectations on the good event suffices because
+the difference of the means is deterministic. Now
+$W(p)\ge W^-+tQ^-$ on the Poisson blocks. By the second bound
+in (24), $E H_1^-=o(d/L)$ too.
+
+#### A derivative detecting large empty gaps
+
+Given the Poisson count $N$ in one block, generate ordered points
+by independent mean-one exponentials $E_i$, $1\le i\le N+1$,
+normalising the spacings by $R/\sum E_i$. Denote this factor by
+$\alpha$. It is $1+O(L/\sqrt R)$ with high probability in every
+block. Include the end spacings. Choose a smooth increasing
+function $b_L$ which is zero below $.9955x$, one above $.9965x$,
+with first two derivatives bounded by a constant. Put
+$J=\sum_i b_L(E_i)$ in this block. With high probability even
+the number above $.9955x-1$ is at most $n^{.094}$ per block by
+binomial tails. The sum of these bounds over blocks is
+$O(d n^{.004})$.
+
+Change the exponentials, before normalisation, to
+$E_i+s b_L(E_i)$, $|s|\le t$. Keep a given list of marked
+**ranks**. Its derivative at zero is, up to an error specified
+below,
+$$
+ Y=\sum_{I}\sum_{i\text{ in }I} b_L(E_i)(1-r_I/y_I).
+ \tag{29}
+$$
+Indeed in probability coordinates the exact expression from
+the first term of (18) with $l=y/n$ is
+$J(N-m)/\sum E_i-\alpha\sum b_L(E_i)r_I/y_I$.
+Returning to physical lengths changes the derivative by
+$O(JR/n)$, as does the reference in (18). Each point moves at
+speed $O(J/n)$ in physical coordinates and the divided difference
+of the inverse CDF is positive with bounded logarithmic derivatives.
+Where a spacing is moved $y_I\ge .995x$ and $r_I/y_I=O(1)$.
+Thus for the charged winners or the competing paths of (23) the
+total derivative error over blocks is $o(d/L)$, using
+$O(J(L/\sqrt R+m/R+R/n))$ per block. The same linearisation
+over $|s|\le t$ costs an additional $O(t\sum J)$ in the
+difference quotient. Indeed each affected length changes by a
+relative $O(t)$, including the common normalisation. All sums of
+$Y$ below are over the blocks.
+
+Two bounds for (29) suffice:
+$$
+ E |Y^-|=o(d/L),\qquad
+ Y\ge \#\{\text{empty gaps}\}-o(d/L)
+ \quad\text{on the competing split paths}.                    \tag{30}
+$$
+The second bound holds with high probability simultaneously for
+the indicated counts. We supply the details, since an elementary
+spacing can lie inside a nonempty gap.
+
+* In either family, at most $O(d n^{-.005}+d n^{-.08})$ gaps with
+  $y\le n^{.01}$ have $A<.997x$, up to $O(1)$ end gaps per block.
+  If one neighbour has length above $n^{.025}$ absorb into it as
+  in (24). The reward loss is at most $.997x+O(1)$ and one
+  saves $p$. Physical lengths are at most $R/(n\min f)$ here,
+  enough for the moving-end estimate. Otherwise merge three,
+  using the $1.05x$ triple bound and saving $2p$. Take disjoint
+  changes by keeping a fixed fraction. The shortfall in (23)
+  bounds their number on the competing paths and optimality
+  excludes them on the charged paths. The scan estimates apply
+  separately to the two families with high probability also in
+  the Poisson experiment. Each such small gap carries at most
+  one active spacing apart from negligible exceptions, as below.
+* Two spacings above $.995x$ within distance $2n^{.01}$ occur
+  only $O(d n^{-.01})$ times with high probability. Also discard
+  the same order of active spacings with a disjoint adjacent-side
+  interval of length at most $n^{.01}$ and $A>.20x$ within that
+  distance. Use insertion as in (24), costing at most
+  $C n L^C e^{-.995x} n^{.01}e^{-.20x}$ in expectation.
+  For high probability group the line into cells of length
+  $4n^{.01}$ and use independent triples of cells by residue
+  class. Each bad cell carries at most $O(n^{.01})$ points on
+  the count event, and a binomial tail for the number of bad
+  cells suffices. Fixed ends cost at most $O(n^{.01})$ spacings
+  per block. For every remaining active spacing, a gap containing
+  it with $L^4<y\le n^{.01}$ has $A<.997x$: the spacing itself
+  has length $O(L)$, so removing it and its endpoints changes
+  deviance by $o(1)$, and the two sides together cost at most
+  $.40x$. At $y\le L^4$ a surplus $r>y$ with $A\ge.997x$ is
+  equally impossible. Removing the spacing and up to two points
+  increases a surplus deviance apart from $O(\log L)$ for the
+  points (apply the count change first at the original length).
+* At $y>n^{.01}$ the absolute contribution per active spacing
+  is $O(\sqrt L n^{-.005})$, summing to $o(d/L)$. The remaining
+  contributions are nonnegative, at most one per gap counted
+  by $H_1$, and exactly one for empty gaps of length at least
+  $.997x$. End effects satisfy the same negligible bounds.
+  This proves (30) by (28) and (24). For integrability on exceptional
+  events one may use the exact derivative instead of (29):
+  $b_L(E_i)>0$ requires $E_i\ge1$, and the exact derivative is
+  bounded by a polynomial in the Poisson count. Equivalently
+  truncate (29) off the good normalisation event.
+
+#### Why the two secants agree
+
+Write $W_s$ for the uncharged priced block sum on the changed
+exponentials. Uniformly in the prices being used,
+$$
+ E(W_t+W_{-t}-2W_0)=o(t d/L).                                \tag{31}
+$$
+Here is the smoothing argument. For one exponential the squared
+Hellinger distance to its changed law is
+$O(t^2 e^{-.9955x})$, by changing variables in the exponential
+density. The Jacobian is $1+s b_L'$ and the density ratio differs
+from one by $O(t)$ only in the upper tail. Tensorisation and
+Cauchy–Schwarz bound total variation per block by
+$O(t\sqrt{R e^{-.9955x}})=O(n^{-.025})$, also after averaging
+over the count.
+
+Along this change the maximum of the finitely many path rewards
+is absolutely continuous. Almost everywhere use the derivative
+of any active path. At the changed argument its velocity uses
+$b_L(E_i)$ instead of $b_L(E_i+s b_L(E_i))$, an $O(t)$ difference
+only on the upper tail. The resulting derivative error per block
+is $O(t n^{.094})$ on the good event by the same calculation
+as (29). At the argument itself take a fixed measurable maximiser
+and its derivative in the direction $b_L$. This function is
+bounded by $C n^{.094}$ there, regardless of ties. The exact
+polynomial derivative bound handles exceptional events under
+either law (the density change also preserves polynomially small
+tails by the same product second-moment estimate). Its expectation
+therefore differs from that at zero by $O(n^{.094-.025})$.
+Summing over $O(d n^{-.09})$ blocks gives $o(d/L)$. Integrating
+over either sign of $s$ proves (31). The block sums $W_{\pm t}$
+concentrate about their means to $o(t d/L)$ by the same bounded
+block argument as in (23), including after conditioning on $n$.
+
+Test $W_{-t}$ with the charged winners at zero. By (28) and (30),
+$E W_{-t}\ge E W_0-o(t d/L)$. Hence (31) gives
+$E W_t\le E W_0+o(t d/L)$. In the conditioned experiment test
+$W_t$ with the competing split paths from (23). The derivative
+lower bound in (30) and simultaneous concentration now give
+$o(d/L)$ empty gaps on **all** these paths with high probability.
+The auxiliary exponentials cause no measurability issue: the
+conclusion depends only on the observations and the bound holds
+for every near-optimal path on the good event.
+
+Finally the number of short gaps with $y\le L^4$ is
+$O(d L^{-.05})$ on this list even without assuming small realised
+loss. For (26) first bound $Q$ by the empty-gap result just proved,
+then use the same reward test. The high-price merge bound in (30)
+handles the ones below $.994x$. Their nonempty forward cost totals
+$o(T)$, and so does the empty cost by the maximum spacing bound.
+Larger short gaps have total $A=o(T)$ by (21) and $j/d\to u_0$,
+and the long scan costs $o(T)$. Thus (20) gives $D_k/T=g_0+o(1)$
+simultaneously on the list. The $O(nL)$ bound off the good event
+completes the proof in mean.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
@@ -2989,6 +3201,10 @@ and the minimum mean loss, in $T$ units.
   suffices for selection at critical width. The proof has had no AI
   referee. A next question is how to estimate the correction below
   that width.
+* **Paper.** [Likelihood below the pair scale](#9-likelihood-below-the-pair-scale)
+  has had no AI referee. Check the replacement and stretching
+  arguments in particular. The behaviour near $w=n^{-2}$ and
+  $w=1/n$ for the mixed likelihood criterion remains open.
 * **Next Lean step.** Prove the joint factorial moment limit for
   [two sample blocks](fit-then-count.md#the-sample-on-a-fixed-block).
   Count raw tuples there and keep one reward per location in the

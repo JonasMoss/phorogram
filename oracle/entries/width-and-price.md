@@ -237,7 +237,7 @@ near-maximisers. Put $B=L+\frac53\log L$.
 
 ### 4. Choosing the number of bins: AIC and hindsight
 
-This section uses least squares with an ordinary count of bins. For each $k$ let $\hat g_k$ be the best
+Except for the likelihood comparison, this section uses least squares with an ordinary count of bins. For each $k$ let $\hat g_k$ be the best
 fit with $k$ bins of width at least $w$, with training score $T_n(g)=\int g^2-\frac2n\sum_ig(X_i)$ and loss $L_k=\int(\hat g_k-f)^2$.
 The fit looks better on its own data than it is. The **optimism** is the expected difference,
 $$O_k=\mathbb E\Bigl[\int(\hat g_k-f)^2-\int f^2-T_n(\hat g_k)\Bigr].$$
@@ -274,6 +274,12 @@ For $f=\frac12+x$ and $w=\frac1{100n^2}$ the ratio is at least 19 for every $n\g
 [widths from there up to $n^{-1/3}$](../notes/count-optimism.md#7-perfect-cic-below-the-cube-root-width), one each, and found no gap ([reports](../reviews/perfect-cic-referee.md)).
 In Lean are the steps from uniform bounds to selection ([`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean),
 [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)), but not the bounds.
+
+**Likelihood has a different answer** (Paper, [proof](../notes/count-optimism.md#9-likelihood-below-the-pair-scale), no AI referee).
+For $f(x)=1/2+x$ perfect AIC can match hindsight in forward KL even far below $n^{-2}$.
+Fit by raw likelihood and mix with uniform mass $1/n$ on both training and test data.
+The large reward for isolating observations then cancels from the centred criterion.
+Without mixing every count above one has infinite expected forward KL.
 
 **A number is a price.** The best fit at an ordinary price $p$ per bin is also the best fit for its own number of bins. Conversely, in the limit every
 number below the largest possible one has a price. It is the slope of the best score as a function of the number, and it is negative for numbers above the one that the best fit without a price has.
@@ -427,7 +433,7 @@ Crude interval bounds handle the edges and zeros of $f$.
 * The total loss for $q>1$ in the sample model.
 * For $f=\frac12+x$, at which fixed $c$ is the largest count globally best? See [the comparison](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count).
 * Estimating the optimism from one sample below the cube-root width. Theorem 3 assumes that it is known.
-* Perfect AIC for likelihood instead of least squares.
+* Perfect AIC for [smoothed likelihood](../notes/count-optimism.md#9-likelihood-below-the-pair-scale) near $w=n^{-2}$ and $w=1/n$.
 * Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
   number of bins the answer is in section 4.
 
