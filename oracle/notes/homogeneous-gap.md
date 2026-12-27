@@ -456,8 +456,8 @@ $[-A,A]$, and above by its whole-line counterpart. The lower bound
 increases to the upper one as $A$ grows. Indeed the minorants on
 expanding intervals decrease on every common subinterval and their
 limit is a convex minorant on the line. Apply monotone convergence,
-first letting $T$ grow for fixed $A$. Thus improving the constant in
-(3) at a specific tuning requires some extra restriction on the cuts.
+first letting $T$ grow for fixed $A$. Thus no coefficient smaller than
+$\tfrac43 E M_{1/2}$ works in (3) uniformly over all positive floors.
 
 ### Checking the Brownian constant
 
