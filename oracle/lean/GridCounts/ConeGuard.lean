@@ -219,5 +219,47 @@ theorem infinite (hm : ∀ i, Measurable (step X i)) (hi : iIndepFun (step X) μ
     exact iSup_le fun n => (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hp).mpr
       (both_sides (N := n) hm hi hs h0 ht hc (fun j _ => hg j) B R)
 
+
+/-- For a centered Gaussian increment only its variance needs checking. -/
+theorem gaussian {D : Ω → ℝ} {v : ℝ≥0} {Δ : ℝ}
+    (hd : HasLaw D (gaussianReal 0 v) μ) (hv : (v : ℝ) / 2 ≤ C*Δ) :
+    GuardMGF μ D Δ t C := by
+  rw [GuardMGF, ← mgf_pos_iff, mgf_gaussianReal hd, zero_mul, zero_add]
+  refine ⟨exp_pos _, exp_le_exp.mpr ?_⟩
+  linarith only [mul_le_mul_of_nonneg_right hv (sq_nonneg t)]
+
+private theorem poisson_exp (r : ℝ≥0) (u : ℝ) :
+    (∫ n : ℕ, exp (u * ((n:ℝ) - r)) ∂poissonMeasure r) =
+      exp ((r:ℝ) * (exp u - 1 - u)) := by
+  rw [integral_poissonMeasure]
+  have h (n : ℕ) : (exp (-(r:ℝ)) * (r:ℝ)^n / n.factorial) • exp (u * ((n:ℝ) - r)) =
+      exp (-(r:ℝ) - u*r) * (((r:ℝ) * exp u)^n / n.factorial) := by
+    rw [smul_eq_mul, mul_pow, ← Real.exp_natCast_mul, mul_sub, mul_comm u (n:ℝ),
+      exp_sub, exp_sub]
+    ring
+  simp_rw [h]
+  rw [tsum_mul_left]
+  have e := (NormedSpace.expSeries_div_hasSum_exp ((r:ℝ) * exp u)).tsum_eq
+  rw [← Real.exp_eq_exp_ℝ] at e
+  rw [e, ← exp_add]
+  congr 1
+  ring
+
+/-- A signed jump size c times a centered Poisson increment has the required
+exponential moment if its variance is at most C Δ and |tc| is at most one. -/
+theorem poisson {M : Ω → ℕ} {r : ℝ≥0} {Δ c : ℝ}
+    (hd : HasLaw M (poissonMeasure r) μ) (hv : (r:ℝ)*c^2 ≤ C*Δ) (hu : |t*c| ≤ 1) :
+    GuardMGF μ (fun ω => c * ((M ω:ℝ) - r)) Δ t C := by
+  have e : mgf (fun ω => c * ((M ω:ℝ) - r)) μ t =
+      exp ((r:ℝ) * (exp (t*c) - 1 - t*c)) := by
+    rw [← poisson_exp r, ← hd.map_eq,
+      integral_map hd.aemeasurable Measurable.of_discrete.aestronglyMeasurable]
+    simp only [mgf, mul_assoc]
+  rw [GuardMGF, ← mgf_pos_iff, e]
+  refine ⟨exp_pos _, exp_le_exp.mpr ?_⟩
+  have h := (abs_le.mp (Real.abs_exp_sub_one_sub_id_le hu)).2
+  linarith only [mul_le_mul_of_nonneg_left h r.coe_nonneg,
+    mul_le_mul_of_nonneg_right hv (sq_nonneg t)]
+
 end GuardMGF
 end OracleCount.GridCone
