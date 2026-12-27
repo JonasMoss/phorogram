@@ -116,7 +116,7 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 | Question | Entry | State | Suggestion |
 |---|---|---|---|
 | An example of `Model` in Lean with several slopes or a flat piece | `width-and-price` | One slope is done ([`price_jump`](oracle/lean/Penalised/FastExample.lean)) | Leave |
-| Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the best constant above $3/(2\sqrt[3]6)\approx0.826$? | `width-and-price` | Open. The older notes on it are lost | Finish |
+| Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the best constant above $3/(2\sqrt[3]6)\approx0.826$? | `width-and-price` | Open. The older notes on it are lost. New [simulations](oracle/sim/fixed_width/README.md) give about 1.06 to 1.08, with a possible proof | Finish |
 | The best price, $L+\frac{11}3\log L$ plus a constant, $L=2\log(n^{-1/3}/w)$ | `width-and-price` | Lean has the expected endpoint counts. The step to the loss is on paper | Finish if short, otherwise leave on paper |
 | Does CART with cuts in the middle half lose to equal bins from one long interval? | `fitted-trees` | One split per block is in Lean, any depth per block is computer-assisted | Finish |
 | Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
