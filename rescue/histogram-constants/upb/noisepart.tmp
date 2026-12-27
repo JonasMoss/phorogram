@@ -1,0 +1,36 @@
+def variance_bound(t0, t1, m):
+    """Upper bound for the conditional D^2 for every duration t0 <= t <= t1."""
+    half = [arb(j*j)/(2*m*m) for j in range(m+1)]
+    # x = sqrt(2) t. The same-side term decreases with x, so bound it
+    # from above on the left. Bound the opposite-side term below on the right.
+    x0, x1 = arb(2).sqrt()*t0, arb(2).sqrt()*t1
+    S = (lambda y: (x0*y).sinh()/x0) if not x0.is_zero() else (lambda y: y)
+    T = lambda y: (x1*y).sinh()/x1
+    den, den1 = S(one), T(one)
+
+    def H(y):
+        return (S(y)**3/(S(1-y)*den)).sqrt()
+
+    total = diagonal = prefix = opposite = arb(0)
+    values = [H(y) for y in half]
+    reflected = [None]+[H(1-y) for y in half[1:]]
+    for i, (a, b) in enumerate(zip(half, half[1:])):
+        wa, wb = one/2-a, one/2-b
+        l, r = (2*wa+wb)*(b-a)/6, (wa+2*wb)*(b-a)/6
+        mass = l+r
+        center = (a*l+b*r)/mass
+        if i:
+            total += prefix*(l*reflected[i]+r*reflected[i+1])
+        prefix += l*values[i]+r*values[i+1]
+        diagonal += mass**2*S(center)*S(1-center)/den
+        opposite += mass*(T(center)**3/(T(1-center)*den1)).sqrt()
+    d = 2*(3*z*(2*total+diagonal)-4*opposite**2/(3*pi))
+    assert d > 0
+    # The even tilt can only decrease the noise. Pay for the odd tilt
+    # by Jensen in the denominator, and omit its factor in the numerator.
+    penalty = t1**4/2*(3*z/(48*pi*pi)+d/(1+t0/4))
+    bound = d*penalty.exp()
+    assert bound < one/720
+    return bound
+
+

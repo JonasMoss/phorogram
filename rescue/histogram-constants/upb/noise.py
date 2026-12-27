@@ -1,0 +1,183 @@
+"""Arb certificate for the unrefined upper bound in brownian-constant.md §3b.
+
+Requires python-flint (tested with 0.9.0). Each subinterval is enclosed
+by an Arb ball including its endpoints or bounded using monotonicity.
+"""
+from flint import arb, ctx
+
+if not __debug__:
+    raise RuntimeError("Run without -O to enable all certificate checks.")
+
+ctx.prec = 100
+pi = arb.pi()
+one = arb(1)
+z = 1 - 8/(3*pi)
+beta = 4/(3*pi)
+
+
+def ratio(t):
+    return (840 + 96*t)/1000
+
+
+def frequency_sq(t):
+    return t*t*(2 + t*ratio(t))
+
+
+def moment_bounds(x, mesh):
+    """Upper bounds for (4a), separating the second Hermite degree."""
+    S = (lambda y: (x*y).sinh()/x) if not x.is_zero() else (lambda y: y)
+    den = S(one)
+
+    def sigma(y):
+        return (S(y)*S(1-y)/den).sqrt()
+
+    def pair(y):
+        # H_2 and H_4, the two convex increasing factors.
+        r = S(y)/S(1-y)
+        h = S(y)*(r/den).sqrt()
+        return h, h*r
+
+    ends = [pair(y) for y in mesh[:-1]]
+    rows = []
+    for i, (a, b) in enumerate(zip(mesh, mesh[1:])):
+        width = b-a
+        mid = (a+b)/2
+        # Jensen with weights 1 and s for the concave standard deviation.
+        row = [(width*sigma(mid), width*mid*sigma((a*a+a*b+b*b)/(3*mid)))]
+        if i+1 < len(ends):
+            # The singular factors at 1 never occur on distinct cells.
+            for left, right in zip(ends[i], ends[i+1]):
+                row.append((width*(left+right)/2, width*((2*a+b)*left+(a+2*b)*right)/6))
+        rows.append(row)
+
+    A = B = D = arb(0)
+    weights = (8/pi, beta, 3*z-beta)
+    prefix = [(arb(0), arb(0))]*3
+    for i, row in enumerate(rows):
+        other = rows[-1-i]  # reflect the second cell
+        if i:
+            # Strictly ordered cells, in both orders.
+            for coeff, (u, v), (r, s) in zip(weights, prefix, other):
+                A += 2*coeff*u*r
+                B += 2*coeff*(u*s+v*r)
+                D += 2*coeff*v*s
+        # Same cell. Use Cauchy-Schwarz and drop the ordering.
+        u, v = row[0]
+        r, s = other[0]
+        A += 3*u*r
+        B += 3*(u*s+v*r)
+        D += 3*v*s
+        prefix = [(u+r, v+s) for (u, v), (r, s) in zip(prefix, row)]
+    return A, B, D
+
+
+def moments(groups, m):
+    """Use chords in x^2 between consecutive moment bounds."""
+    half = [arb(j*j)/(2*m*m) for j in range(m+1)]
+    mesh = half + [1-s for s in reversed(half[:-1])]
+    for j in range(groups+1):
+        t = 4*(arb(j)/groups)**2
+        right = frequency_sq(t)
+        vals = moment_bounds(right.sqrt(), mesh)
+        if j:
+            slope = tuple((b-a)/(right-left) for a, b in zip(prev, vals))
+            yield left, prev, slope
+        left, prev = right, vals
+
+
+def lower(t, end, coeff):
+    """Lower bound for f(t) on a cell with right endpoint end."""
+    left, vals, slope = coeff
+    dx = frequency_sq(t) - left
+    A, B, D = (a + b*dx for a, b in zip(vals, slope))
+    moment = (4*A + t*(2*B + t*D))/(4+t)
+    # x/sinh x and the trace decrease in t, so use the right endpoint.
+    x = frequency_sq(end).sqrt()
+    base = x/x.sinh()
+    ev = 3*(x/x.tanh()-1)/(2*x*x)
+    return base*base.sqrt()*(t+t**3*(ratio(t)*ev-moment)/2).exp()/(1+t/4).sqrt()
+
+
+def upper(t):
+    """Airy upper bound on the interval from the cutoff through 14."""
+    u = t/arb(8).sqrt()
+    d = t*t*(u/u.tanh()+t/2)
+    q = t*t.sqrt()*(1+t)
+    w = (q*q/2).root(3)
+    assert w > 3
+    airy = (t+q*q/(4*d)-2338*w/1000).exp()*(1+3*(-1562*w/1000).exp())
+    return (2*pi).sqrt()*q*airy/(1+t/4).sqrt()
+
+
+def variance_bound(t0, t1, m):
+    """Upper bound for the conditional D^2 for every duration t0 <= t <= t1."""
+    half = [arb(j*j)/(2*m*m) for j in range(m+1)]
+    # x = sqrt(2) t. The same-side term decreases with x, so bound it
+    # from above on the left. Bound the opposite-side term below on the right.
+    x0, x1 = arb(2).sqrt()*t0, arb(2).sqrt()*t1
+    S = (lambda y: (x0*y).sinh()/x0) if not x0.is_zero() else (lambda y: y)
+    T = lambda y: (x1*y).sinh()/x1
+    den, den1 = S(one), T(one)
+
+    def H(y):
+        return (S(y)**3/(S(1-y)*den)).sqrt()
+
+    total = diagonal = prefix = opposite = arb(0)
+    values = [H(y) for y in half]
+    reflected = [None]+[H(1-y) for y in half[1:]]
+    for i, (a, b) in enumerate(zip(half, half[1:])):
+        wa, wb = one/2-a, one/2-b
+        l, r = (2*wa+wb)*(b-a)/6, (wa+2*wb)*(b-a)/6
+        mass = l+r
+        center = (a*l+b*r)/mass
+        if i:
+            total += prefix*(l*reflected[i]+r*reflected[i+1])
+        prefix += l*values[i]+r*values[i+1]
+        diagonal += mass**2*S(center)*S(1-center)/den
+        opposite += mass*(T(center)**3/(T(1-center)*den1)).sqrt()
+    d = 2*(3*z*(2*total+diagonal)-beta*opposite**2)
+    assert d > 0
+    # The even tilt can only decrease the noise. Pay for the odd tilt
+    # by Jensen in the denominator, and omit its factor in the numerator.
+    penalty = t1**4/2*(3*z/(48*pi*pi)+d/(1+t0/4))
+    bound = d*penalty.exp()
+    assert bound < one/720
+    return bound
+
+
+def certify(n, groups=512, m=96):
+    assert -arb.airy_ai_zero(1) > arb("2.338")
+    assert -arb.airy_ai_zero(2) > arb("3.9")
+    assert n % groups == n % 32 == 0
+    # Both subtractions use t=4s^2, so the bias cutoff is a cell boundary.
+    cut = 4*(arb(29)/32)**2
+    bias_gain = noise_gain = tail = arb(0)
+    for j, coeff in enumerate(moments(groups, m)):
+        d = variance_bound(4*(arb(j)/groups)**2, 4*(arb(j+1)/groups)**2, m)
+        for i in range(max(2, j*n//groups), (j+1)*n//groups):
+            cell = arb(2*i+1, 1)/(2*n)
+            t = 4*cell**2
+            f = lower(t, 4*(arb(i+1)/n)**2, coeff)
+            if i < 29*n//32:
+                bias_gain += (cut*cut-t*t)*f
+            gain = one/4-1/(4+t)-t**3*d/(1+t/4)**2
+            noise_gain += gain*f
+    k = n//8
+    for i in range(k):
+        cell = arb(2*i+1, 1)/(2*k)
+        t = cut+(14-cut)*cell
+        tail += (t*t-cut*cut)*upper(t)/t.sqrt()
+    b = cut**2/12-bias_gain/(3*pi*n)+(14-cut)*tail/(12*pi*k)+63*(-arb(20)).exp()/4
+    q = one/4-4*noise_gain/(pi*n)
+    c = 3*(b*q*q/4).root(3)
+    print("Cubic cost <=", b.upper())
+    print("Noise <=", q.upper())
+    print("C <=", c.upper())
+    assert b < arb("0.062330")
+    assert q < arb("0.219178")
+    assert c < arb("0.272394")
+    return b.upper(), q.upper()
+
+
+if __name__ == "__main__":
+    certify(2**19)

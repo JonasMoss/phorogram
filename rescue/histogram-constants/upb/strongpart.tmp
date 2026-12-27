@@ -1,0 +1,48 @@
+def moment_bounds(x, mesh):
+    """Upper bounds for (4a), separating the second Hermite degree."""
+    S = (lambda y: (x*y).sinh()/x) if not x.is_zero() else (lambda y: y)
+    den = S(one)
+
+    def sigma(y):
+        return (S(y)*S(1-y)/den).sqrt()
+
+    def pair(y):
+        # H_2 and H_4, the two convex increasing factors.
+        r = S(y)/S(1-y)
+        h = S(y)*(r/den).sqrt()
+        return h, h*r
+
+    ends = [pair(y) for y in mesh[:-1]]
+    rows = []
+    for i, (a, b) in enumerate(zip(mesh, mesh[1:])):
+        width = b-a
+        mid = (a+b)/2
+        # Jensen with weights 1 and s for the concave standard deviation.
+        row = [(width*sigma(mid), width*mid*sigma((a*a+a*b+b*b)/(3*mid)))]
+        if i+1 < len(ends):
+            # The singular factors at 1 never occur on distinct cells.
+            for left, right in zip(ends[i], ends[i+1]):
+                row.append((width*(left+right)/2, width*((2*a+b)*left+(a+2*b)*right)/6))
+        rows.append(row)
+
+    A = B = D = arb(0)
+    weights = (8/pi, beta, 3*z-beta)
+    prefix = [(arb(0), arb(0))]*3
+    for i, row in enumerate(rows):
+        other = rows[-1-i]  # reflect the second cell
+        if i:
+            # Strictly ordered cells, in both orders.
+            for coeff, (u, v), (r, s) in zip(weights, prefix, other):
+                A += 2*coeff*u*r
+                B += 2*coeff*(u*s+v*r)
+                D += 2*coeff*v*s
+        # Same cell. Use Cauchy-Schwarz and drop the ordering.
+        u, v = row[0]
+        r, s = other[0]
+        A += 3*u*r
+        B += 3*(u*s+v*r)
+        D += 3*v*s
+        prefix = [(u+r, v+s) for (u, v), (r, s) in zip(prefix, row)]
+    return A, B, D
+
+

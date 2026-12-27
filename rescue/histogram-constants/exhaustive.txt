@@ -1,0 +1,60 @@
+// Independent small-case check: each box is skipped, fixed at its low
+// or high endpoint, or used strictly inside. In the fourth case solve
+// the stationarity equations by linear interpolation between fixed sites.
+// Here even the subset of collinear knots is explicitly enumerated.
+double exhaustive(const vector<Site>& w) {
+    int n = w.size();
+    double best = 1e100;
+    for (int key=0; key<(1 << (2*(n-2))); ++key) {
+        int mask=key, left=0;
+        double cost=0, x=w[0].lo, last=0;
+        vector<int> interior;
+        for (int i=1; i<n; ++i, mask>>=2) {
+            int mode = i==n-1 ? 1 : mask%4;
+            if (mode==0) continue;
+            if (mode==3) { interior.push_back(i); continue; }
+            double y = mode==1 ? w[i].lo : w[i].hi;
+            double dt = w[i].t-w[left].t;
+            cost += (y-x)*(y-x)/dt;
+            for (int k:interior) {
+                double z = ((w[i].t-w[k].t)*x+(w[k].t-w[left].t)*y)/dt;
+                if (z<w[k].lo || z>w[k].hi) cost=1e100;
+                cost += cube(w[k].t-last);
+                last = w[k].t;
+            }
+            cost += cube(w[i].t-last);
+            last = w[i].t;
+            left = i;
+            x = y;
+            interior.clear();
+            if (cost>=best) break;
+        }
+        best = min(best,cost);
+    }
+    return best;
+}
+
+int check_cases() {
+    mt19937_64 rng(952);
+    normal_distribution<double> normal;
+    double err=0;
+    for (int rep=0; rep<128; ++rep) {
+        vector<Site> sites{{0,0,0}};
+        double step = ldexp(1.,rep%7-4);
+        for (int i=1; i<=7; ++i) {
+            double x=normal(rng), a=rep%4 ? abs(normal(rng)) : 0;
+            sites.push_back({i*step,x-a,x+a});
+        }
+        double y=normal(rng);
+        sites.push_back({8*step,y,y});
+        double expected = exhaustive(sites);
+        for (bool prune:{true,false}) {
+            double actual = optimum(sites,0,prune).cost;
+            if (!isfinite(actual)) return 1;
+            err = max(err,abs(expected-actual));
+        }
+    }
+    printf("128 exhaustive checks, maximum absolute difference %.4g\n",err);
+    return err>1e-9;
+}
+
