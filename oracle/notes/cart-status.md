@@ -76,6 +76,8 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 **Positive winners.** The [joint height and location calculation](cart-positive.md) bounds two signed cuts under continuous monitoring. On all four restored examples the second cut adds strictly positive credit. With the three-wall rule the two-cut lower bounds are at least 95.45% of the respective starting biases. The increase also stays positive under [small envelope perturbations](../sim/cart/gate/contact_family.csv) at fixed lengths with full history retained. [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks several deterministic reductions. The probability and computational arguments await review. Extending these bounds to earlier generations and covering all reachable histories remain open.
 
+**Full-history subtrees.** A [first-exception argument](cart-subtree.md) groups the first bad descendants after the initial two levels by the start of their search window. With a fresh horizon of two to five cuts and every inherited constraint retained, the draft bounds recover at least 99.81% of bias on the same four examples. The argument needs review. It gives no frequencies for these examples and cannot be substituted directly at the original remaining horizons.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.

@@ -287,3 +287,19 @@ diff -u contact_family.csv /tmp/contact_family.csv
 * [contact_family.csv](contact_family.csv) gives lower common and upper
   enclosing contact masses and lower bounds on the full-history two-cut
   mean and its increase over one cut. All four bounds use trillionths.
+
+## Full-history subtrees
+
+[The first-exception argument](../../../notes/cart-subtree.md) uses the
+contact mass lower bounds in contact_sign.csv and the local allowances
+in positive.csv. Run with assertions enabled.
+
+~~~sh
+python3 -B subtree.py > /tmp/subtree.csv
+diff -u subtree.csv /tmp/subtree.csv
+~~~
+
+In [subtree.csv](subtree.csv) the last four columns are in trillionths.
+They give upper losses as fractions of initial bias at depths 0–1 and
+at later depths, the lower retained fraction, and the lower raw score.
+The cut count starts afresh at each example and keeps every wall.
