@@ -17,15 +17,15 @@ on risk](#a-lower-bound-inside-the-unresolved-region) gives
 $K_*>0.581$. In particular even hindsight tuning costs over $1.352$
 times the risk of placing the cuts by true loss.
 The [dilation test](#price-and-width-exclusions)
-and [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
+and [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
 confine any failure of pointwise strictness to
 $$
- 0.94<\delta<2.543,\qquad 0\le\lambda<1.58 .
+ 0.94<\delta<2.539,\qquad 0\le\lambda<1.58 .
 $$
 The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
-leaves $1.17<\delta<2.543$ for a pointwise failure. The
+leaves $1.17<\delta<2.539$ for a pointwise failure. The
 [jump bound](bin-response.md#7-a-lag-shorter-than-every-bin) gives
 $R>0.647$ from $\delta=1.9$ at every price.
 An independent AI agent checked the bounds. No human has read this.
@@ -438,8 +438,8 @@ gives the third. The bridge also gives [positive excess noise at the selected
 count](knot-tilt.md#positive-excess-at-the-penalised-count) on a separate
 set of parameters.
 
-For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
-gives $R>0.8255$ from $\delta=2.543$ at every price. At price zero the
+For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#8-averaging-on-the-jump-plateaux)
+gives $R>0.8256$ from $\delta=2.539$ at every price. At price zero the
 [isotonic comparison and score derivative](#isotonic-comparison-at-low-prices)
 give $R>0.828$ through $\delta=1.17$.
 The argument bounds the loss directly. A separate
@@ -2351,7 +2351,7 @@ a positive uniform margin in (8) and $H\le2$. Its widths are at
 least $d$, so at any $\lambda\ge p$ the score loses at most
 $(\lambda-p)/d$ per length. Since $1/d<3\mu_0$ this contradicts
 the displayed upper bound throughout the column. The
-[wide-bin bound](bin-response.md#a-second-square-in-the-odd-projection)
+[wide-bin bound](bin-response.md#8-averaging-on-the-jump-plateaux)
 covers the larger floors.
 
 For $\delta\le0.94$, §7 already covers prices through $0.32$.
