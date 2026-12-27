@@ -219,3 +219,28 @@ flat-wall checks, and polygonal approximations, run
 OPENBLAS_NUM_THREADS=1 python3 -B wall_contact.py
 OPENBLAS_NUM_THREADS=1 python3 -B contact_bounds.py
 ```
+
+## Continuous stopping probability
+
+[The error argument](../../../notes/cart-contact-sign.md) and
+[enclosures](contact_sign.csv) cover the four restored contact states and
+the comparison with 16-cell monitoring. The generator uses standard Python
+and a C++17 compiler with unsigned 128-bit integers. Run from here with
+assertions enabled. A quick test of the narrowest time interval uses path
+1346 at nominal resolution 64. The full table uses 128.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -Werror -pedantic contact_sum.cpp -o /tmp/contact_sum
+python3 -B certify_contact.py /tmp/contact_sum --path 1346 --n 64
+python3 -B certify_contact.py /tmp/contact_sum > /tmp/contact_sign.csv
+diff -u contact_sign.csv /tmp/contact_sign.csv
+```
+
+After the name, nominal resolution and actual polygon segment count,
+all endpoints are outward rounded **in trillionths**. The first two pairs
+are unnormalized contact masses for the inherited walls and after adding
+the zero-height ceiling. The next pairs are the conditional probabilities
+of a positive signed maximum under continuous and 16-cell monitoring.
+The last pair bounds the stopping contribution to the conditional mean
+in raw cost units. Each run checks both flat-wall identities, the narrow
+strip bound and separation from the grid results.
