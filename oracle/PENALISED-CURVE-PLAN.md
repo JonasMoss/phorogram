@@ -21,7 +21,7 @@ the proposed correction is $s_*=2\log(A/(2c))$.
 | Risk at the reference price | [The long and total expected risks converge to the first-order optimum](lean/Penalised/FastAttainedRisk.lean) |
 | Optimality of $P+s_*$ to precision $o(1/L)$ and necessity of $s\to s_*$ | [Conditional on a lower bound on long-bin risk changes](lean/Penalised/FastAttainedLower.lean) |
 | Sufficiency of $s\to s_*$ | Also needs the upper bound along sequences with $s\to s_*$ |
-| Long-bin risk bounds | [Conditional on Brownian endpoint and empirical pressure comparisons](notes/response-profile.md#pressure-comparison) |
+| Long-bin risk bounds | [Conditional on the empirical pressure comparisons for both tilt signs](notes/response-profile.md#pressure-comparison) |
 
 ## Rare-event transfer
 
@@ -86,13 +86,18 @@ and [dyadic pruning in a common rotation](notes/response-tubes.md#dyadic-rotatio
 [Convex hull conditioning](notes/response-hull.md) and the
 [band calculation](notes/response-fine.md) are alternatives.
 
-[FlankCriterion.optimal](lean/Penalised/FastFlankCriterion.lean)
+The [Brownian unit increment](notes/response-tubes.md#from-the-derivative-to-the-pressure)
+is **Lean**. The [compact pool](notes/response-dilation.md#the-compact-wiener-pool)
+realises the grid winners and has the continuous-cut pressure. The
+[tilted Brownian blocks](notes/response-profile.md#tilted-brownian-blocks)
+include the realised noise-square correction and the boundary cost.
+
+[WienerCriterion.optimal](lean/Penalised/FastWienerCriterion.lean)
 is **Lean, conditional**. For the full $11/3$ claim, verify the
-[remaining comparisons](notes/response-profile.md#pressure-comparison)
-for the same homogeneous pressure. The Brownian step must realise
-the two grid counts in a compact pool and control the cost under
-dilations. The empirical step needs comparison partitions for both
-signs of the tilt. No human has read these proofs.
+[empirical pressure comparisons](notes/response-profile.md#empirical-comparison).
+The positive tilt is needed throughout the first-order optimal region.
+The negative tilt is needed along sequences tending to the proposed
+offset. No human has read these proofs.
 
 ## Source search for Lean probability results
 

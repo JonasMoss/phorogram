@@ -13,9 +13,10 @@ slope jump, the comparison after a price shift and the quadratic
 bound at the predicted minimum. The limiting arguments below
 remain on paper.
 
-The [fine-noise argument](response-tubes.md) now proposes a proof of
-condition (3) below. Its sufficiency gives the simpler explicit
-optimal price even on sequences formerly excluded.
+Condition (3) below is **Lean** for the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool),
+including the [left derivative at corners](../lean/Penalised/FastWienerSlope.lean).
+The [empirical comparison](#empirical-comparison) is still required for
+the histogram conclusion. No human has read these proofs.
 
 ## A deterministic scalar problem for every width sequence
 
@@ -234,7 +235,7 @@ uniform errors $o(a/L^2)$ to cost $o(1)$ in this comparison.
 
 ## Pressure comparison
 
-[FlankCriterion.optimal](../lean/Penalised/FastFlankCriterion.lean)
+[WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
 is **Lean, conditional**. Write $R_n$ for scaled expected loss,
 $m_n=\inf_{\lambda\ge0}R_n(\lambda)$ and
 $$
@@ -254,21 +255,14 @@ mixture for twice forward KL.
 
 ### What is still open?
 
-Use any family of grids eventually satisfying the
-[finite Gaussian score theorem](response-tubes.md#finite-gaussian-score-bound).
-The [explicit family](../lean/Penalised/FastFlankExample.lean) is one such choice.
-The same homogeneous cost $F$ must work in both comparisons below.
-
-| Input | What a proof for the histogram must supply |
-|---|---|
-| [Brownian costs at two amplitudes](../lean/Penalised/FastPressureScale.lean) | Construct a compact pool of attainable Brownian statistics. For the two grid winners, prove the approximation and wider-spacing estimates below. |
-| [Empirical pressure increments](../lean/Penalised/FastPressureComparison.lean) | Compare the change of the empirical optimum with the integrated change in the homogeneous cost, for the price ranges and signs below. |
-
-[FlankTheorem.shape](../lean/Penalised/FastFlankTheorem.lean) combines the
-first input with the proved score bound to give the
-[shape hypothesis](../lean/Penalised/FastPressureSlope.lean).
-Any other proof of that hypothesis works in [PressurePrice](../lean/Penalised/FastPressurePrice.lean).
-The second input can equivalently be proved by constructing comparison partitions.
+Only the two signs of the [empirical pressure comparison](../lean/Penalised/FastPressureComparison.lean)
+remain as substantive inputs to this criterion under its model assumptions.
+The pressure is that of the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool).
+[WienerTheorem.shape](../lean/Penalised/FastWienerTheorem.lean)
+supplies the shape hypothesis from the two endpoint trials and the
+[Gaussian score bound](response-tubes.md#finite-gaussian-score-bound).
+The comparison can equivalently be proved by constructing comparison
+partitions as described below.
 
 ### Empirical comparison
 
@@ -337,6 +331,42 @@ depend on the full coupling, with no measurability requirement.
 The reverse construction uses the original sample space and an
 observable zero-tilt fit. The slack $hL$ vanishes.
 
+### Tilted Brownian blocks
+
+**Lean.** This is a local input for the long bins in a sloping piece.
+Take $L\ge4$, $p\ge L/2$, $|vk|\le L/2$, $|k|\le c$, $a\ge0$,
+an integer $n\ge4$ and $\epsilon>0$. Here $n$ counts units of
+normalised block length, independently of the histogram sample size.
+Let $d=(p/(L+vk))^{1/3}$, $H=nd$. On $[a,a+H]$ use the images
+under $x\mapsto a+dx$ of **all** partitions of $[0,n]$ with widths
+in $[1/2,2]$. Write the Brownian cost of a partition as
+$$
+ S=\sum_I\left[L B_I+p-\sqrt L X_I-Q_I+vk(B_I+Q_I/L)\right]
+$$
+using [the Brownian statistics](response-dilation.md#model-and-finite-horizons).
+[WienerPhysical.block](../lean/Penalised/FastWienerPhysical.lean)
+gives integrable $Y_-,Y_+$ on Wiener space. On every path all these
+costs are at least $Y_-$ and some partition has cost at most $Y_+$.
+With $\Phi=\Phi(L,p,vk)$ defined above and $K,C_{\rm cut}$ from
+[the compact pool](response-dilation.md#the-compact-wiener-pool),
+$$
+ H(\Phi-\epsilon)\le\mathbb E Y_-,\qquad
+ \mathbb E Y_+\le H(\Phi+\epsilon+4v^2c^2K/L^2)+pC_{\rm cut}.
+$$
+The [clock change](../lean/Penalised/FastWienerTilt.lean)
+makes the linear coefficient $t=(p(1+vk/L))^{-1/2}$. The difference
+between $t^2$ and the noise-square coefficient $(1-vk/L)/p$ is
+$(vk)^2/((L+vk)Lp)$. Its sign allows a lower bound for every partition.
+The [upper comparison](../lean/Penalised/FastWienerBlock.lean) charges
+this difference to the pathwise bound on the noise squares. With
+$p/L\to1$, bounded $v,c$ and $H$ of order $L^4$, the two explicit
+errors per length are $O(L^{-2})$ and $O(L^{-3})$.
+
+To use this for the sample, control the errors from the empirical
+coupling, frozen coefficients, irregular boundary bins and short
+extremes in the signed pressure difference. The Brownian block
+theorem alone gives no such control.
+
 ### Why the signs suffice
 
 Write $j(p)$ for a bounded supporting slope of $F$ at $p^{-1/2}$ for
@@ -404,9 +434,9 @@ then bounds $|N-(2F(t)/3-t(-X-2tQ)/2)|$ by $13Ke$.
 $$
  0\le\sqrt p[j(p+1)-j(p)]\le4p|C_p(d)-C_p(a)|+184K/\sqrt p .
 $$
-The [finite Gaussian score bound](response-tubes.md#finite-gaussian-score-bound)
-gives [explicit rates for the count difference and conditional slope jump](response-tubes.md#from-the-derivative-to-the-pressure).
-The tuple comparisons for the Brownian model remain open in Lean.
+[WienerTheorem.endpoints](../lean/Penalised/FastWienerTheorem.lean)
+verifies these assumptions for the proposed mesh and horizon. See
+[the proof and explicit rates](response-tubes.md#from-the-derivative-to-the-pressure).
 
 ### Verification of pressure comparison
 

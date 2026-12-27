@@ -153,10 +153,14 @@ near-maximisers. Put $B=L+\frac53\log L$.
   $e^{-s/2}\int_{\rm slopes} f^\gamma/(3\sqrt{2\pi})$
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
-* **Optimality for total loss** (Lean, conditional). For the
-  [dyadic grid family](../lean/Penalised/FastFlankExample.lean),
-  [FlankCriterion.optimal](../lean/Penalised/FastFlankCriterion.lean)
-  still requires the [Brownian endpoint and empirical pressure comparisons](../notes/response-profile.md#pressure-comparison).
+* **Optimality for total loss** (Lean, conditional).
+  [WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
+  requires the [empirical pressure bounds for both signs of the tilt](../notes/response-profile.md#empirical-comparison).
+* **Brownian pressure** (Lean). [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean)
+  proves [condition (3)](../notes/response-profile.md#the-exact-obstruction)
+  for the [continuous-cut pressure](../notes/response-dilation.md#the-compact-wiener-pool).
+  The proof allows corners. [WienerPhysical.block](../lean/Penalised/FastWienerPhysical.lean)
+  gives the corresponding [tilted block bounds](../notes/response-profile.md#tilted-brownian-blocks).
 * **Finite Gaussian response** (Lean). The expected winning count per unit length
   has a uniformly vanishing log-noise derivative on the full dyadic grids.
   See [FlankTheorem.derivative](../lean/Penalised/FastFlankTheorem.lean)

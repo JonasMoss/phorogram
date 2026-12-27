@@ -41,11 +41,12 @@ $s\to s_*$ the matching upper estimate is needed only there, along
 sequences converging to $s_*$. The full profile below uses the stronger
 two-sided estimate.
 
-[PressureCriterion.optimal](../lean/Penalised/FastPressureCriterion.lean)
-now combines the finite Gaussian experiment and the empirical comparison
-by repair into one conditional proof. The [pressure overview](response-profile.md#pressure-comparison)
-states the outstanding hypotheses and the difference from the capped
-loss perturbation used in the paper draft.
+[WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
+is **Lean, conditional**. The [Brownian pressure step](response-tubes.md#from-the-derivative-to-the-pressure)
+is proved in Lean. The remaining hypotheses are [empirical pressure
+comparisons for the two signs](response-profile.md#empirical-comparison).
+These use the uncapped realised long loss, including flats and junctions.
+No human has read these proofs.
 
 ## How the constants arise
 
@@ -118,7 +119,7 @@ works throughout the stated range. In particular the short expectation
 is $o(1/L)$ for $s\to+\infty$ with $s=o(L)$.
 
 For the long formula use [the pressure comparison](response-window.md#secants-in-the-tilt).
-The [fine-noise proof draft](response-tubes.md) gives
+The [unit-increment theorem](response-tubes.md#from-the-derivative-to-the-pressure) gives
 $\sqrt p[j(p+1)-j(p)]\to0$ for $j(p)=F'_-(p^{-1/2})$.
 For any two prices in $[L/2,2L]$, telescoping unit steps bounds
 $\sqrt L$ times the slope variation by $o(1)$ times one plus

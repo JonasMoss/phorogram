@@ -3,8 +3,10 @@
 The [finite Gaussian score bound](#finite-gaussian-score-bound) is **Lean**.
 It proves (1) uniformly for a family of grids including the one below.
 The passage to the [unit-increment condition](response-profile.md#the-exact-obstruction)
-for the homogeneous Brownian pressure is **Paper**, with an
-[AI referee check](../reviews/price-brownian.md). No human has read these proofs.
+for the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool)
+is also **Lean**, including the left derivative convention. The
+[AI referee check](../reviews/price-brownian.md) covers the paper argument.
+No human has read these proofs.
 The paper argument uses the translated-grid estimate of [the long calculation](critical-long.md)
 and the [homogeneous pressure and dilation estimates](response-dilation.md).
 
@@ -34,7 +36,7 @@ and the winning phase classes. The [Gaussian prediction proof](#prediction-for-c
 gives the sparse pilot. The [total count comparison](#total-count-comparison)
 and [dyadic rotation](#dyadic-rotation) verify the count and support
 estimates for one joint plan. The [remaining comparisons](#outstanding-steps)
-concern Brownian costs and the empirical histogram.
+concern the empirical histogram.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration
@@ -359,13 +361,56 @@ $$
 Thus the expected counts per length differ by $o(1/p)$ before
 introducing the limiting Brownian model.
 
-**Slope comparison (Lean, conditional).** For a family of such grids,
-assume the [compact pool and two endpoint trials](response-profile.md#from-a-finite-gaussian-count-to-supporting-slopes)
-with bound $K$ for all sufficiently large $p$.
-[FlankTheorem.jump](../lean/Penalised/FastFlankTheorem.lean) then gives
+**Brownian pressure (Lean).** Use $F$ and $K$ from the
+[compact Wiener pool](response-dilation.md#the-compact-wiener-pool).
+Take the supporting slope $j(p)=-X-2p^{-1/2}Q$ of the fixed
+[active tuple](../lean/Penalised/FastPressureTuple.lean) at $p^{-1/2}$,
+$p\ge1$. For all sufficiently large real $p$,
+[WienerTheorem.jump](../lean/Penalised/FastWienerTheorem.lean) gives
 $$
  0\le \sqrt p\,[j(p+1)-j(p)]\le720p^{-1/2500}+184K/\sqrt p .
 $$
+The limit in [condition (3)](response-profile.md#the-exact-obstruction)
+holds for **every** choice of supporting slopes, including
+$j(p)=F'_-(p^{-1/2})$. See [WienerSlope.any_support and left_increment](../lean/Penalised/FastWienerSlope.lean).
+The slopes at the two inner prices lie between the chosen slopes
+at $p-1$ and $p+2$. Thus three unit steps suffice even at a corner.
+
+**Endpoint trials (Lean).** For a grid satisfying the
+[finite score hypotheses](#finite-gaussian-score-bound) with $H\ge p^8$
+and $d\le p^{-30}$, take the expected tuple per length of its winner.
+For all sufficiently large $p$, uniformly for $t$ in the stated amplitude
+window, [WienerTheorem.trial](../lean/Penalised/FastWienerTheorem.lean)
+verifies the [two cost tests](response-profile.md#from-a-finite-gaussian-count-to-supporting-slopes)
+and exact count identity. The [explicit grid family](../lean/Penalised/FastFlankExample.lean)
+satisfies these assumptions. The proof uses three facts.
+
+* Sampling Wiener increments gives the prescribed Gaussian law.
+  A [telescoping potential](../lean/Penalised/FastWienerCost.lean) converts
+  the maximised grid score into the minimised Brownian cost on every path.
+  [WienerAverage.counts](../lean/Penalised/FastWienerAverage.lean) preserves
+  the mean count with the original tie rule.
+* [Round down](../lean/Penalised/FastWienerFloor.lean) all endpoints of
+  a continuous competitor. Both width limits are mesh multiples.
+  Put $\delta=p^{-6}$. Sum the eighth powers of the maximum displacement
+  from the left endpoint of each mesh cell, including one extra cell.
+  The [expected sum](../lean/Penalised/FastWienerGrid.lean) is
+  $(m+1)d^4\,\mathbb E\sup_{0\le x\le1}|W(x)-W(0)|^8\le\delta^{10}$
+  eventually. If the sum is at most $\delta^8$, every moved endpoint
+  changes the path value by at most $\delta$. The [per-bin comparison](../lean/Penalised/FastWienerMove.lean)
+  then costs at most $\delta$ times the corresponding slot bound.
+  On the other paths [Young's inequality](../lean/Penalised/FastWienerError.lean)
+  controls both absolute costs. The resulting cost error per length is at
+  most $(2K+4)\delta+C_{\rm cut}/H$, eventually at most $p^{-4}$
+  by [WienerNear.near](../lean/Penalised/FastWienerNear.lean).
+* For dilations $(1\pm p^{-2})^2$ the [narrow widths](#what-holds-for-the-full-menu)
+  remain legal. Replace the winner on the rigidity failure by a fixed
+  narrow partition taken from a good path. This modified rule is measurable.
+  Apply [Brownian scaling](../lean/Penalised/FastWienerStretch.lean) and
+  compare its expected cost with $F(t)$. The [rare-event bound](../lean/Penalised/FastWienerRare.lean)
+  controls the cost of the substitution on a set of probability at most
+  $p^{-226}$. [WienerWide.eventual](../lean/Penalised/FastWienerWide.lean)
+  gives both tests for the original winner with tolerance $p^{-4}$.
 
 **Brownian comparison (Paper).** See the [AI referee check](../reviews/price-brownian.md).
 We spell out the passage to limiting slopes, since differentiating
@@ -1173,17 +1218,12 @@ cancels the dependence on the number of blocks.
 
 ### Outstanding steps
 
-[FlankCriterion.optimal](../lean/Penalised/FastFlankCriterion.lean)
-is **Lean, conditional**. For the [histogram model and prices](response-profile.md#pressure-comparison)
-it still needs two comparisons for the same homogeneous pressure.
-
-1. Construct the compact Brownian pool and verify the two endpoint
-   approximations and dilation bounds for the grid winners.
-2. Prove the empirical pressure comparisons by repairs for both signs
-   in the required price ranges.
-
-The optimality of the proposed $11/3$ correction remains conditional.
-No human has read these proofs.
+[WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
+is **Lean, conditional**. The [remaining empirical comparisons](response-profile.md#empirical-comparison)
+must hold for both signs of the tilt in their respective price ranges.
+The [tilted Brownian blocks](response-profile.md#tilted-brownian-blocks)
+supply the homogeneous part. The proposed optimal $11/3$ correction
+remains conditional. No human has read these proofs.
 
 ### Verification of grid rigidity
 
@@ -1191,8 +1231,10 @@ No human has read these proofs.
     lake env lean oracle/lean/PenalisedRigidityAudit.lean
     lake env lean oracle/lean/PenalisedCombAudit.lean
     lake env lean oracle/lean/PenalisedFlankAudit.lean
+    lake env lean oracle/lean/PenalisedWienerAudit.lean
 
 The rigidity audit checks 167 declarations in 32 modules. The prediction
 audit checks 107 in 20 modules. The total count, rotation and score
-audit checks 162 in 34 modules. Only propext, Classical.choice and
+audit checks 162 in 34 modules. The Wiener audit checks 146 in 30 modules.
+Only propext, Classical.choice and
 Quot.sound occur.
