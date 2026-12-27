@@ -27,6 +27,8 @@ A [branch calculation](cart-local.md) gives a smaller target. Lean verifies that
 
 **Cancellation on a common window.** A [one-pass proof draft](cart-cancel.md) couples both exterior totals together and compares the slopes of the two CART scores at their winning heights. The [local calculation](cart-window.md) integrates over the first height to keep its dependence on the Brownian path. The proposed errors in the limiting mean profiles are $O((\log R)/R)$ for the capped score and $O((\log R)^{5/3}/R)$ for the optimal risk.
 
+In [single-pass simulations](../sim/cart/README.md#one-pass-with-shared-totals) at 12 levels on the finer mesh, 28 of 50,000 pairs failed to match. Eleven failed at the last shift, and another eleven retained an original endpoint. These simulations use a fixed terminal scale and localized searches.
+
 The draft reduces the starting length for a total change of 0.0003 in the capped mean from $2^{96}$ to $2^{42}$, and for 0.002 per $L$ in the full risk from $2^{128}$ to $2^{46}$. For a larger tolerance, a certified lower bound of 3.09 on the capped mean throughout $[2^{33},2^{34}]$ would already suffice. These are physical lengths. The [finite test](cart-finite.md) for the full risk and the continuum lower bound on the capped score both remain open.
 
 ## What to verify next
