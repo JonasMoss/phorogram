@@ -980,6 +980,17 @@ density. At the packed endpoint $d(1)-s(1)=2$ for the sample, so
 the limiting penalty there is $2/(nw)$. For the linear example
 $d(1)=1+c^3/12$.
 
+In fact for either correction there is **uniform relative calibration**.
+Use $C_k$ for the corrected criterion after subtracting the common
+reference, in the units $S_k/T$. Then
+$$
+ E\max_{1\le k\le\lfloor T\rfloor}
+ \left|\frac{C_k}{D_k/T}-1\right|\to0.
+$$
+For $k/T<\delta$, divide the $A b_k$ bound by $b_k^2$ to obtain
+$A\delta/\sqrt{b_0}$. For $k/T\ge\delta$ use (1) and
+$D_k/T\ge b_0$. This relative statement uses the common reference $R_n(f)$.
+
 For both criteria and for hindsight the distance of $k/T$ from
 $\arg\min d$ tends to zero in probability. Indeed (4) and the lower
 bound on approximation error exclude a neighbourhood of zero with
@@ -1028,6 +1039,34 @@ By subsequences the ratio of expected perfect CIC and hindsight
 losses tends to one whenever $w\to0$ and $\liminf n^{1/3}w>0$, with
 the original $o(1/(nw))$ tolerance. Every subsequence has a further
 one with a positive finite or infinite scaled width limit.
+
+### The flat exception
+
+**Paper.** For uniform data and $n^{1/3}w\to c\in(0,\infty)$,
+hindsight has zero loss by taking one bin, so there is no risk ratio.
+Perfect CIC still has $nw\,E L_{\hat k}\to0$. This conclusion is at
+a coarser scale than the $1/n$ comparison with a fixed positive width
+floor in section 2.
+
+Indeed $D=N=-S$. The proof of (1) away from zero still applies, since
+it never uses $b_0$ there. For $k\le\delta T$ group the bins by
+length in $[h,2h)$, $h=1,2,4,\ldots\le T$. If a bin starts in
+$[jh,(j+1)h)$, its contribution to $N$ is at most
+$$
+ Y_{hj}=h^{-1}\operatorname{osc}_{[jh,(j+3)h]\cap[0,T]}(U)^2 .
+$$
+These variables have uniformly bounded second moments by the same
+coupling and Brownian scaling. The bridge increment divided by
+$\sqrt h$ has bounded fourth moment since $h\le T$. At most one
+bin in the group starts in each such cell, and at most $\delta T$
+cells are used. Hence, simultaneously for these partitions, the
+contribution per $T$ is at most
+$T^{-1}(\delta T\sum_jY_{hj}^2)^{1/2}$, of expectation
+$O(\sqrt{\delta/h})$. Summing the geometric series gives
+$E\sup_{k\le\delta T}D_k/T=O(\sqrt\delta)$. Thus the expected
+supremum of the centred gap tends to zero over all counts by first
+using (1), then sending $\delta$ down to zero. Apply the restricted
+family bound above to the entire family.
 
 ### A finite-sample check
 
