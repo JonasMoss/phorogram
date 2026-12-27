@@ -1141,12 +1141,12 @@ so $b<0.65$ and (1) gives the claim.
 $d_c(z)>d_c(1)$ for $1-\eta_c<z<1$. Here the fraction $z$ is fixed
 in the limit in $n$. The result does not compare adjacent integers.
 
-First use the homogeneous curves $s_t,d_t$ of section 6 with slope
+First use the homogeneous curves $\bar s_t,\bar d_t$ of section 6 with slope
 $t>0$ and unit noise variance, writing $H_t(P)=H_t(P,0)$.
 For $y=1/(1+\epsilon)$ and sufficiently small $\epsilon>0$,
 $$
- d_t(y)-d_t(1)\ge A\sqrt\epsilon,\qquad
- s_t(1)-s_t(y)\ge A\sqrt\epsilon
+ \bar d_t(y)-\bar d_t(1)\ge A\sqrt\epsilon,\qquad
+ \bar s_t(1)-\bar s_t(y)\ge A\sqrt\epsilon
 $$
 for some $A>0$, uniformly for $t$ in any compact subinterval of
 $(0,\infty)$. Indeed take horizon $m(1+\epsilon)$ and $m$ bins.
@@ -1173,7 +1173,7 @@ the same small slack suffices throughout.
 
 For every finite $P$,
 $$
- H_t(P)=\min_{0<y\le1}\{s_t(y)+Py\}<s_t(1)+P.
+ H_t(P)=\min_{0<y\le1}\{\bar s_t(y)+Py\}<\bar s_t(1)+P.
 $$
 The equality follows from (1) and (5). Indeed (3) and the bias
 lower bound $B/T\ge t^2/(12y^2)$ exclude small counts with arbitrarily
@@ -1181,10 +1181,10 @@ high probability by comparison with a nearly packed grid. On the
 remaining compact range use (1) and continuity. The strict inequality
 follows from the training improvement above. Any minimiser $y$ is
 therefore interior, and $P$ supports it since
-$H_t(Q)-Qy\le s_t(y)$ for every $Q$, with equality at $P$. In particular
-$C_t(P)=d_t(y)$. As $P\to-\infty$ all these minimisers tend to one
+$H_t(Q)-Qy\le \bar s_t(y)$ for every $Q$, with equality at $P$. In particular
+$C_t(P)=\bar d_t(y)$. As $P\to-\infty$ all these minimisers tend to one
 uniformly in the compact slope range, since
-$|P|(1-y)\le s_t(1)-s_t(y)$ for $P<0$ and (3) bounds $s_t$ below
+$|P|(1-y)\le \bar s_t(1)-\bar s_t(y)$ for $P<0$ and (3) bounds $\bar s_t$ below
 uniformly. Hence for all sufficiently negative $P$,
 $C_t(P)>1+t^2/12$ throughout that range.
 
@@ -1195,6 +1195,54 @@ A finite limit point would contradict continuity of $s$ at 1, and
 testing $h$ with bins of length two excludes $+\infty$. For $z$ close
 enough to one the strict loss inequality now holds at every $x$.
 Integrating it against $v$ gives the result.
+
+#### Can the best count approach the endpoint continuously?
+
+**Paper.** In fact
+$$
+ \frac{d_c(z)-d_c(1)}{1-z}\longrightarrow+\infty\qquad(z\uparrow1)
+$$
+uniformly for $c$ in compact subintervals of $(0,\infty)$. If the
+largest count ever becomes globally optimal at finite $c$, then at
+the first such $c$ it ties a **separated interior minimum**.
+
+Write $h_c,s_c$ for the sample curves to display their dependence on
+$c$. The functions $s_c(z),d_c(z)$ are jointly continuous for $c>0$,
+$0<z\le1$. Indeed, given $(c_j,z_j)\to(c,z)$ choose $n_j\to\infty$
+so large that with $w=c_j n_j^{-1/3}$ and the nearest feasible count
+to $z_j/w$, the normalised mean scores and losses differ from the
+two curves at $(c_j,z_j)$ by less than $1/j$. This is possible by (1)
+and continuity at fixed $c_j$. Apply (1) again along that sequence
+with limiting parameters $(c,z)$. The same argument with (5) and
+the price Lipschitz bound gives joint continuity of $h_c(p)$. Thus
+the preceding proof that $p_z\to-\infty$ works along every such
+sequence with $z_j\to1$ from below. This gives uniformity on compact
+intervals by passing to a converging subsequence of the width constants.
+
+Let $y_t(P)$ be the smallest minimiser of $\bar s_t(y)+Py$ in the
+homogeneous model. It is the right derivative of $H_t(P)$.
+Indeed the forward secant lies between $y_t(P+u)$ and $y_t(P)$ for
+step $u>0$, and any limit point of the former minimisers as $u\downarrow0$
+minimises at $P$ by continuity and coercivity at zero. Thus at $p=p_z$
+$$
+ \int_0^1 y_t(p/v)\,dx=h'_{c,+}(p)\le z .
+$$
+Here $t=c^{3/2}/\sqrt v$, $v=f(x)$, and the difference quotients
+under the integral lie in $[0,1]$. The inequality uses support at $z$.
+
+Given any $K>0$, the homogeneous square-root bound and uniform approach
+of $y_t(P)$ to one give
+$C_t(P)-1-t^2/12\ge 2K(1-y_t(P))$ for all sufficiently negative $P$
+uniformly over the slopes in question. Multiply by $v\ge1/2$ and
+integrate at $P=p_z/v$ to obtain $d_c(z)-d_c(1)\ge K(1-z)$.
+
+Finally the set of $c$ with $1\in Z_c$ is relatively closed by
+continuity and misses $(0,1/50]$. If nonempty it has a least element.
+Approach that point from below and choose any minimisers. They stay
+away from one by the uniform bound just proved and away from zero
+by Jensen's bound $d_c(z)\ge c^3/(12z^2)$. Any subsequential limit
+therefore gives the asserted interior tie. This argument leaves open
+whether the set is nonempty or an interval.
 
 ### Larger minimum widths
 
