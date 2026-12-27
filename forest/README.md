@@ -12,6 +12,20 @@
 
 Proofs on paper and simulations by AI agents. Only Theorems 1–4 have been independently refereed by AI agents. No human has read the added results. Nothing here is in Lean.
 
+## Handoff
+
+Start with [the answer](notes/forests.md#the-answer). We asked how much averaging irregular histograms can improve on tuned averaged shifted histograms (ASH). Sections A–D cover kernels, boundary bias, tree counts and the best risk when cuts are fixed before sampling. E uses the true density to choose widths. F tests what survives when we estimate them. G separates ordinary histograms from a construction that moves counts between grids to match beta kernels.
+
+**Where to resume.** The practical pilot in F differs from the two-pilot proof in D. It recovered most of the oracle gain on the ramp but missed the off-grid ripple at 10,000 observations. Use that case to test safeguards against oversmoothing. The new paper arguments in A–E and G still need independent review.
+
+**After a fresh checkout**, run the following from the repository root with Python 3, NumPy 2 and SciPy. The [saved results](sim/recovery.csv) include seeds and paired uncertainty for 8 densities, 3 sample sizes and 10 methods. The simulation regenerates its samples from the seeds. No local data files are needed.
+
+```sh
+python3 oracle/check_entries.py
+python3 forest/sim/recovery.py --check
+python3 forest/sim/asymmetric.py
+```
+
 ## Reproduce the calculations
 
 Run from this directory. [widths.py](sim/widths.py) solves for the profiles and compares tuned risks using NumPy and SciPy. Add `--refine` for the finer check or `--figure` to redraw the width plot with Matplotlib.
