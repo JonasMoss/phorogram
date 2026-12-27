@@ -184,7 +184,7 @@ def moments(z):
                  [(0,z*(a-v/201)), (1,z*a), (0,1-b), (1,1-b+v)])
 
 
-def common_charge(var, k, c, r, y, h, yp, hp):
+def common_charge(var, k, c, r, y, h, yp, hp, n):
     assert 0 < k <= 1 and 0 < var < 1 and 0 < r < c < 4
     assert min(y,yp) >= 0 and min(h,hp) >= Q(1,10)
     scale = 10**10
@@ -197,7 +197,6 @@ def common_charge(var, k, c, r, y, h, yp, hp):
         plateau = max(0,(1-k)*up*z-yp)**2/(2*hp)
         return max(gap,plateau)
 
-    n = 64
     total = 0
     a,b,u,v = moments(Q(0))
     left = value(Q(0))
@@ -215,7 +214,7 @@ def common_charge(var, k, c, r, y, h, yp, hp):
     return Q(int(scale*cost)+1,scale)
 
 
-def joined(d, target, m, p, k, c, r, y, h, yp, hp):
+def joined(d, target, m, p, k, c, r, y, h, yp, hp, *, capped=False, loss=Q(0)):
     assert 1 < m < 2 and 0 < p < 1
     t = Q(isqrt(int(10**20*d**3)),10**10)
     assert 0 < y < t and d**3 < c*c
@@ -228,13 +227,14 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp):
     u,v = av(Q(1))
     a,b = av(m)
     U,V = p*u+(1-p)*a,p*v+(1-p)*b
-    cost = common_charge(6*V,k,c,r,y,h,yp,hp)
+    cost = common_charge(6*V,k,c,r,y,h,yp,hp,256 if loss else 64)
 
     @lru_cache(None)
     def polys(s):
         l = 1+s
         a,b = av(l)
         base = 2*a-U+2*k*b-k*k*V+d**3/12-(t-c)**2/6-cost-d*target
+        base += d*loss*max(0,s-Q("2.625"))
         W = l*l*base+l*r*r*s/6
         g = (t-y)*s+(t-c-yp)/2
         j = (t-y)*s*2/3
@@ -260,10 +260,16 @@ def joined(d, target, m, p, k, c, r, y, h, yp, hp):
         verify(left,depth-1)
         verify(right,depth-1)
 
-    for lo,hi in zip([0,m-1,1,m],[m-1,1,m,128]):
+    nodes = [0,m-1,1]
+    if not capped:
+        nodes += [m,Q("2.625"),128] if loss else [m,128]
+    for lo,hi in zip(nodes,nodes[1:]):
         verify([bernstein(lambda s: polys(s)[i],lo,Q(hi),8) for i in range(3)])
-    # On the last ray the three polynomials have degrees <= 4, 3, 5.
-    for i,n in [(1,3),(2,5)]:
+    if capped:
+        print("Joined test at price zero: floor, risk", d,target,flush=True)
+        return
+    # The linear allowance on long bins raises the final degree by one.
+    for i,n in [(1,3),(2,6 if loss else 5)]:
         def tail(z):
             if z == 1:
                 # Leading coefficient by the nth forward difference.
@@ -285,3 +291,28 @@ for row in [
     '2.2 .7198 1.56193098 0.75301481 0.93687698 3.30891322 1.92349167 1.45270697 2.29321632 0.04350888 0.37165878',
 ]:
     joined(*map(Q,row.split()))
+
+# Stronger results at 1.9 using the score of a split.
+zero_row = ("1.9 .6513 1.74613012 .62730558 .87549393 2.7103565 "
+            "1.78669778 .87035604 2.60842456 .04750452 .56070056")
+joined(*map(Q,zero_row.split()), capped=True)
+tail_row = ("1.9 .651211 1.69966859 0.60875054 0.87690314 2.70971637 "
+            "1.79294132 0.94255095 2.22899037 0.04544388 0.55626553")
+deduction = Q(".0047")
+joined(*map(Q,tail_row.split()), loss=deduction)
+
+# Split test uniform tail correction.
+d, p, alpha, L = map(Q, ("1.9", ".801", ".12", "3.625"))
+a = (1-alpha)*(d*L)**3/16
+b = p/(1+alpha)
+z0, slope = Q("3.39"), Q("1.75")
+assert a-b-z0**2 > 0 and (a-b-z0**2)**2 > 4*b*z0**2
+assert 9*a > 4*slope**2*L**2
+density = Q(".399")
+assert 2*Q('3.14159')*density**2 > 1
+phi = density/sum((z0*z0/2)**j/factorial(j) for j in range(41))
+loss = 4*deduction*phi/(alpha*slope*z0*z0)
+assert loss < Q(".000011")
+assert (1-alpha)*L/2 > 2/d
+assert Q(".651211")-Q(".000011") == Q(".6512")
+print("Length cap correction",float(loss))

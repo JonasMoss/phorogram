@@ -6,7 +6,7 @@ Computer-assisted bounds for [the homogeneous comparison](homogeneous-gap.md).
 The probabilistic arguments have not been formalised in Lean.
 
 [Section 8](#8-averaging-on-the-jump-plateaux) gives the strict
-comparison with $r_*$ from $2.539$ at every price, by averaging
+comparison with $r_*$ from $2.537$ at every price, by averaging
 the noise on each interval where the jump stays constant.
 [Section 6](#6-inverting-the-unit-average) gives the $0.83$ bound
 from $2.56$ at every price. The [rational checker](../sim/homogeneous/check-bin-response.py)
@@ -14,7 +14,9 @@ covers §§1–6. Sections 7 and 8 have separate checks below.
 [Section 7](#7-a-lag-shorter-than-every-bin) gives lower bounds
 inside the remaining interval by measuring the jumps across cuts.
 [Section 9](#9-a-continuous-test-across-the-cuts) improves the interior
-bounds by using both measurements together.
+bounds by using both measurements together. The
+[split test](#using-the-score-of-a-split) then gives $R>0.6512$
+from width $1.9$ and $R(1.9,0)>0.6513$.
 [Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
 needed for low risk at any fixed tuning. The [odd derivative test](#a-count-bound-using-three-odd-derivatives)
 raises the threshold to $0.3647$ at risk at most $0.8255$.
@@ -1387,7 +1389,7 @@ and the original difference grows quadratically at infinity.
 
 **Theorem (Computer-assisted).** Under the hypotheses of §7 the limiting
 lower mean risk per length exceeds $0.8256$ at every floor
-$\delta\ge 2.539$ and every fixed price $\lambda\ge0$.
+$\delta\ge 2.537$ and every fixed price $\lambda\ge0$.
 An independent AI agent checked the argument and reproduced the
 numerical bound. No human has read this.
 
@@ -1396,11 +1398,12 @@ around each cut. A test field for that difference therefore costs only
 the square of its average on each such plateau. We invert the unit
 average as in §6 to compute the cost on the selected plateaux. In the
 gaps between plateaux the moving average of the error has a known
-slope, which gives a second contribution.
+slope, which gives a second contribution. We continue the test into
+both neighbouring plateaux with zero mean on each.
 
 ### A square on the gaps
 
-Use $d=2.539$ as unit of length. Dividing Brownian increments by
+Use $d=2.537$ as unit of length. Dividing Brownian increments by
 $\sqrt d$ restores standard Brownian noise. Heights are multiplied
 by $\sqrt d$, the slope becomes $t=d^{3/2}$, and risk per length
 is multiplied by $d$. The unnormalised score and price stay unchanged.
@@ -1421,7 +1424,7 @@ $$
 $$
 On a gap of length $s=l-1$ we have $F'=-t-DH$. Use the
 [gap calculation](#what-the-two-squares-retain) with unit lag,
-signal slope $t$, $q=2.505$, $y=t-q$, $h=4.08$ and $a=h/5$.
+signal slope $t$, $q=2.533$, $y=t-q$, $h=3.85$ and $a=h/5$.
 Since $DH$ has limiting variance $6V$, for a standard normal $Z$
 we obtain
 $$
@@ -1434,15 +1437,15 @@ $$
 
 On positive frequencies write $\rho=0.99$, $u=\omega/(\pi\rho)$ and
 take the multiplier
-$m=0.803+0.136u^2-0.604u^6$ on $0< u\le1$, zero outside
+$m=0.8184+0.144u^2-0.615u^6$ on $0< u\le1$, zero outside
 the band. Extend evenly and omit the constant mode. Let
-$Y=c+D m W'$ with $c=4.115$, where $m$ acts on the circle in the
+$Y=c+D m W'$ with $c=4.1036$, where $m$ acts on the circle in the
 same way as $p$. Set $x=\omega/2$, $b(x)=\sin(x)/x$,
 $P=4\sin^2(x)$ and
 $$
  T_l=2\langle P m b_l^2\rangle,\qquad B=\langle P m^2 b(x)^2\rangle .
 $$
-Since $0.199\le m\le0.939$ on the band, $Pm/4$ is a nonnegative
+Since $0.2034\le m\le0.9624$ on the band, $Pm/4$ is a nonnegative
 contraction. The response estimate gives
 $2E\langle Dg,Y-c\rangle/L\ge\int T_l\,d\nu-o(1)$.
 As in §6 let $Q=M^{-1}[(MY)^2]$, which exists since $2\pi\rho<2\pi$.
@@ -1452,7 +1455,7 @@ $$
  \int_I (Dg)^2\ge2\int_I Dg\,Y-(MY(y))^2=2\int_I Dg\,Y-\int_I Q .
 $$
 On the gaps $Dg=0$. Use $\int Dg=tL$, $E Q=c^2+B+o(1)$ and charge
-$r^2$ per unit of gap with $r=2.143$. Thus
+$r^2$ per unit of gap with $r=2.042$. Thus
 $$
  L^{-1}E\|Dg-t\|^2\ge
  \int [T_l-B-(t-c)^2+r^2(1-1/l)]\,d\nu
@@ -1482,7 +1485,7 @@ $$
  \frac{b(x)b(y)}2\left(\frac1{b(x+y)}+\frac1{b(x-y)}\right)-1 .
 $$
 Each $f_x$ is centred. Project the first square onto the unit vector
-$(1-z f_{x_0}/\|f_{x_0}\|_\mu)/\sqrt{1+z^2}$, $z=0.375$.
+$(1-z f_{x_0}/\|f_{x_0}\|_\mu)/\sqrt{1+z^2}$, $z=0.385$.
 For the second square replace the quadratic form by its trace times
 one squared normal inside the expected positive part, an upper bound
 by Jensen as in §6. The two sets of normals are independent. Taking
@@ -1497,13 +1500,60 @@ $$
 $$
 with independent standard normals $X,Z$.
 
+### Extending the test into a plateau
+
+Put $\eta=0.344$ and $\beta=1.96$.
+We strengthen the estimate of $\int F^2$ on gaps of length $s$ by
+continuing the test for distance $\eta$ on each adjoining plateau.
+The continuations have zero integral, so the unknown jump drops out.
+
+Use $S=DH$ and $A,B$ as local notation in this calculation.
+As in [§9](#9-a-continuous-test-across-the-cuts) use
+$\int F^2\ge\int[-w F'-(w')^2/4]$. On the gap centred at zero
+put $w=A+B(1-4x^2/s^2)$ with $A,B\ge0$ and take both zero for $s=0$.
+On each adjoining plateau put
+$w=A(1-4v+3v^2)$ at distance $\eta v$ from the gap for $0\le v\le1$,
+then zero. The supports of these extensions are disjoint.
+On a plateau $F'=J-t-S$ for a constant jump $J$.
+The constant term integrates to zero against this extension, which
+costs $A^2/\eta$ in derivative energy. Its primitive from the gap
+edge vanishes at both ends and has squared integral $A^2\eta^3/105$.
+Thus by parts and Young's inequality the remaining integral
+of $wS$ is at least
+$$
+ -\beta A^2/2-\frac{\eta^3}{210\beta}\int_{\rm extension}(S')^2 .
+$$
+The mean cost per length from the last term is at most
+$K'=\eta^3\cdot5.04375/(210\beta)$. Indeed $H$ uses the mixture
+of triangular kernels of widths one and two. Its kernel derivative
+is odd, taking the values $-0.925,-0.025$ on the first two positive
+unit intervals, zero beyond. Its squared norm is $1.7125$ and its
+inner product with its unit shift is $-0.809375$. Taking the
+difference gives the stated variance. These integrations by parts
+are valid since $H$ has a square integrable weak derivative on every
+finite circle.
+
+On the gap use $w(t+S)\ge qw-hw^2/2-(q-t-S)_+^2/(2h)$.
+After charging $K$ and $K'$ everywhere, the remaining contribution is
+$$
+ qs(A+2B/3)-(E+hs/2)A^2-2hsAB/3-(4/(3s)+4hs/15)B^2,
+ \qquad E=2/\eta+\beta .
+$$
+Optimising over $B$ and then $A$ gives $lA_l$ plus
+$$
+ lG_l=\frac{[qs(1+hs^2/30)]^2}
+ {4D[ED+hs(1/2+hs^2/60)]},\qquad D=1+hs^2/5,\quad l=1+s .
+$$
+The optimal $A$ is $qs(1+hs^2/30)/(2[ED+hs(1/2+hs^2/60)])$,
+between zero and $q/h$, so the optimising $B$ is nonnegative.
+
 ### Checking all lengths
 
 The [rational checker](../sim/homogeneous/check-jump-plateau.py)
 verifies that for every $l\ge1$ the following integrand exceeds
 $0.8256d$ with uniform slack.
 $$
- t^2/12+2U_l-U+A_l-K+
+ t^2/12+2U_l-U+A_l+G_l-K-K'+
  [T_l-B-(t-c)^2+r^2(1-1/l)-C]/6 .
 $$
 It encloses $B,J,S$ on 16,384 equal frequency panels by interval
@@ -1519,15 +1569,17 @@ of degree 80 on cosine. Integrate the coefficients using the degree
 The sinc evaluations likewise use degree 38 and the next term.
 All these latter arguments have absolute value at most $\pi$.
 
-On $[1,6]$ use these estimates at mesh points of step $1/200$. For
-the actual integrand, bound the interpolation error by the step
+On $[1,6]$ enclose $G_l$ separately on each panel using interval
+arithmetic in the displayed formula for $lG_l$ and dividing by $l$.
+For the other terms use the estimates at mesh points of step $1/500$.
+Bound the interpolation error for these terms by the step
 squared times a second derivative bound divided by eight. The
 triangular representation gives $|\partial_l^2 b_l^2|\le\omega^2/6$.
 Hence $|2U_l''|\le 8/6$ using $\omega^2 b_1^2=P\le4$ and
 $\langle p\rangle\le1$, and $|T_l''|\le80/6$ by the frequency cutoff.
 For $A_l$ use the product of $s/(1+s)$ and $s^2/(1+as^2)$ times
 $q^2/12$. The function $s^2/(1+as^2)$ and its first two derivatives
-have absolute bounds $1/a,1/\sqrt a,2$. For $l\ge6$ drop $T_l\ge0$,
+have absolute bounds $1/a,1/\sqrt a,2$. For $l\ge6$ drop $T_l,G_l\ge0$,
 use $U_l\ge1/l-1/l^2$ by §7 and
 $A_l\ge q^2(1-1/l-36/(25al^2))/(12a)$.
 Thus if $b_*=q^2/(12a)$, the width-dependent terms left in the
@@ -1736,3 +1788,68 @@ $d^2/12+(11/20+1/6)/d$, since $U_1=11/20$ and $V_1=1/6$ for the
 pure unit filter. At $d=1.9$ this is below $0.6781$. Further progress
 towards $r_*$ there needs a constraint beyond this scalar test.
 Two independent AI agents checked this observation. No human has read this.
+
+### Using the score of a split
+
+**Proposition (Computer-assisted).** Under the hypotheses of §7,
+$$
+ R(1.9,0)>0.6513,\qquad
+ R(\delta,\lambda)>0.6512\quad(\delta\ge1.9,\ \lambda\ge0).
+$$
+An independent AI agent checked the proof and the arithmetic.
+No human has read this.
+
+Long bins are unlikely because an empirical fit could split them
+unless the Brownian increments nearly cancel the signal contrast.
+This lets us spend less of the bound on those lengths.
+By the [local law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+it suffices to treat exact optima.
+
+Use §9 with $d=1.9$ throughout, $t=d^{3/2}$ and lengths in units
+of $d$. At zero price and floor $1.9$ a bin longer than two would
+admit a strictly improving split almost surely. Otherwise the
+cumulative data would be affine on an open interval. The
+[checker](../sim/homogeneous/check-lag.py) gives the first inequality
+by requiring the test only on $0\le s\le1$.
+
+For the second inequality, §9 already covers $\delta\ge2$, and the
+[price bound](homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
+at $0.8$ covers $\lambda\ge0.8$. That row uses only the ordinary
+test at $d=2.2$. For the remaining pairs, the checker verifies that
+the scalar lower bound of §9 divided by $d$ exceeds
+$$
+ 0.651211-0.0047(l-H)_+,\qquad H=3.625 .
+$$
+Use normal mesh $1/256$, add $0.0047d(s-2.625)_+$ to the constant
+term before multiplying by $l^2$, and include $s=2.625$ as a
+breakpoint. The last polynomial on the infinite ray now has degree six.
+
+Fix $h\ge H$ and take the middle fraction $\alpha=0.12$ of each
+bin of length $l\ge h$. Each point $x$ there splits it at distances
+$a,b$ from its ends with $a+b=l$ and $a,b\ge q=(1-\alpha)h/2>2/d$.
+Thus the split is feasible. The squared difference of the two
+empirical heights times $ab/l$ is the unpriced gain, at most
+$\lambda<p=0.801$. Since $ab/l\ge(1-\alpha^2)h/4$,
+$$
+ \frac{W(x)-W(x-a)}{a}+\frac{W(x)-W(x+b)}{b}
+ \ge th/2-2\sqrt{p/((1-\alpha^2)h)}.
+$$
+At a fixed $x$ the suprema of these two terms over distances at
+least $q$ are independent absolute standard normals divided by
+$\sqrt q$, by Brownian time inversion and reflection after extending
+$W$ to the line. Take a union bound over four signs and integrate in
+$x$. The expected length fraction of all bins of length at least $h$
+is at most
+$$
+ \frac4\alpha\bar\Phi(z(h)),\qquad
+ z(h)=\tfrac14\sqrt{1-\alpha}\,(dh)^{3/2}-\sqrt{p/(1+\alpha)} .
+$$
+The checker verifies $z(H)>3.39$ and $z'(H)>1.75$. By convexity,
+$z(h)>3.39+1.75(h-H)$. Apply Mills' bound and integrate the
+exponential tangent bound on the density for $h\ge H$. The mean
+deduction is at most
+$$
+ 0.0047\,\frac{4\varphi(3.39)}{1.75\alpha(3.39)^2}<0.000011 ,
+$$
+using the reciprocal of the degree 40 exponential sum at $3.39^2/2$.
+This gives the second claim.

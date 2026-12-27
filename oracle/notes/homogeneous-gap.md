@@ -27,14 +27,14 @@ The [dilation test](#price-and-width-exclusions)
 and [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
 confine any failure of pointwise strictness to
 $$
- 1.02<\delta<2.539,\qquad 0\le\lambda<1.48 .
+ 1.02<\delta<2.537,\qquad 0\le\lambda<1.48 .
 $$
 The tables in [§7](#7-a-convex-minorant-bound-and-feasible-cuts) and
 [§11](#price-and-width-exclusions) cut away more of this rectangle.
 At zero price the [isotonic comparison](#isotonic-comparison-at-low-prices)
-leaves $1.17<\delta<2.539$ for a pointwise failure. The
-[jump bound](bin-response.md#9-a-continuous-test-across-the-cuts) gives
-$R>0.6509$ from $\delta=1.9$ at every price. At that reference width
+leaves $1.17<\delta<2.537$ for a pointwise failure. The
+[split test](bin-response.md#using-the-score-of-a-split) gives
+$R>0.6512$ from $\delta=1.9$ at every price. At that reference width
 the scalar test in §9 of the linked note cannot exceed $0.6781$
 by changing its filters alone. At zero price a
 [counterexample at this width](#ordered-cuts-and-little-spare-length)
@@ -452,7 +452,7 @@ count](knot-tilt.md#positive-excess-at-the-penalised-count) on a separate
 set of parameters.
 
 For the strict comparison with $r_*$, the [wide-bin bound](bin-response.md#8-averaging-on-the-jump-plateaux)
-gives $R>0.8256$ from $\delta=2.539$ at every price. At price zero the
+gives $R>0.8256$ from $\delta=2.537$ at every price. At price zero the
 [isotonic comparison and score derivative](#isotonic-comparison-at-low-prices)
 give $R>0.828$ through $\delta=1.17$.
 The argument bounds the loss directly. A separate
@@ -2383,7 +2383,7 @@ which give $\mu>0.3647$. At $d=2.539$ the
 [half-window score](#conditioning-on-the-bridge-midpoint)
 $2.178$ exceeds $3d(r-1.48\cdot0.3647)$. The same calculation
 excludes every price from $1.48$ at any floor through $2.539$,
-and the jump plateau bound applies from that floor on.
+and the jump plateau bound already applies from $2.537$ on.
 
 For $\delta\le0.94$, §7 already covers prices through $0.32$.
 Between $0.32$ and $0.90$ use both upper bounds with the *same* bin
@@ -2449,7 +2449,7 @@ Expected score deficits $o(L)$ are allowed.
 |---:|---:|---:|
 | 0 | 0.587 | 1.539 |
 | 0.25 | 0.608 | 1.7 |
-| 0.5 | 0.6509 | 1.9 |
+| 0.5 | 0.6512 | 1.9 |
 | 0.8 | 0.703 | 2.2 |
 | 1 | 0.740 | 2.3 |
 | 1.35 | 0.795 | 2.5 |
@@ -2482,15 +2482,17 @@ test, the score drops by at most $(\lambda-p)/d$ per length when
 this same competitor is used at price $\lambda$.
 
 For $\delta\ge d$ the [continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
-gives the first four rows and the [lag test](bin-response.md#7-a-lag-shorter-than-every-bin)
-gives the next two, at every price.
+gives rows one, two and four. Use the fourth row first, then the
+[score of a split](bin-response.md#using-the-score-of-a-split) for row three.
+The [lag test](bin-response.md#7-a-lag-shorter-than-every-bin) gives
+the next two, at every price.
 
 **Changing the reference width.** For the last four rows set
-$d_0=2.539$ and use the [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
+$d_0=2.537$ and use the [jump plateau bound](bin-response.md#8-averaging-on-the-jump-plateaux)
 in units of $d$ instead of $d_0$. Keep all filter parameters fixed
 in those units. Put
 $$
- A(d)=d^3/12-(d^{3/2}-4.115)^2/6 .
+ A(d)=d^3/12-(d^{3/2}-4.1036)^2/6 .
 $$
 For every $d\ge d_0$ and $\delta\ge d$ this yields
 $$
@@ -2498,7 +2500,7 @@ $$
 $$
 Indeed in the [scalar test over lengths](bin-response.md#checking-all-lengths)
 only $A(d)$ and the subtracted charge
-$K=E(2.505-d^{3/2}-\sqrt{6V}Z)_+^2/(2h)$ depend on the slope.
+$K=E(2.533-d^{3/2}-\sqrt{6V}Z)_+^2/(2h)$ depend on the slope.
 The charge decreases with $d$, and the same strict bound at $d_0$
 holds for every rescaled bin length $l\ge1$. This is why changes in
 the width distribution do not affect the calculation. The checker
@@ -2638,14 +2640,14 @@ $(2.75,9.7)$ and $(3.1,7.75)$ with the degree five Taylor upper
 bound for $\operatorname{arsinh}$ on $[0,1]$. The upper bounds on
 (10) are affine in $e$, so the checker tests them at zero and one.
 
-
 ### Where to resume
 
 Start with $\delta=1.9$ and $\lambda=0$. The
+[split test](bin-response.md#using-the-score-of-a-split)
+gives $R>0.6513$ here. Even optimising the filters in the underlying
 [continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
-gives $R>0.6509$ here. Even optimising the filters cannot push that
-test above $0.6781$. The [ordered-cut bound](#ordered-cuts-and-little-spare-length)
-rules out very little spare length. It remains to control the loss
+cannot push its bound above $0.6781$. The [ordered-cut bound](#ordered-cuts-and-little-spare-length)
+rules out spare length of at most $3\%$. It remains to control the loss
 at more widely spaced cuts.
 
 The [radius-six calculation](knot-noise.md#resuming-the-radius-six-calculation)

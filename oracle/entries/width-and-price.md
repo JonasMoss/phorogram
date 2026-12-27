@@ -102,13 +102,13 @@ Brownian motion with slope 1.
   for $I/J^{1/3}\ge0.935$ when the price is at least two. For
   $f(x)=1/2+x$ the comparison holds at every price from $1.6$ on.
   At zero price the strict comparison with $r_*$ remains open for
-  $1.17<\delta<2.539$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
+  $1.17<\delta<2.537$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
   gives risk above $0.828$ through $1.17$ at zero price and excludes
   floors through $1.16$ at prices up to $0.016$. At every price
-  the [jump bound](../notes/bin-response.md#9-a-continuous-test-across-the-cuts)
-  gives risk above $0.6509$ from $1.9$ and the
+  the [split test](../notes/bin-response.md#using-the-score-of-a-split)
+  gives risk above $0.6512$ from $1.9$ and the
   [wide-bin proof](../notes/bin-response.md#8-averaging-on-the-jump-plateaux)
-  gives $R>0.8256>r_*$ from $2.539$.
+  gives $R>0.8256>r_*$ from $2.537$.
   By the [ordered-cut bound](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length),
   at $d=1.9$ and price zero any risk at most $0.8255$ would require
   a limiting bin count per unit length in $(0.3647,0.97/1.9)$.

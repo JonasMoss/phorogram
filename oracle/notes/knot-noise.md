@@ -733,7 +733,7 @@ pairs.
 **Corollary (Paper).** For rational $a_0,b_0,p,u$, strict comparison
 $\min_K R>r_*$ holds if and only if some finite set of rational lower
 sums in the construction below clears $r_*$ throughout $K$. In
-particular one can use $[1.02,2.539]\times[0,1.48]$ with the
+particular one can use $[1.02,2.537]\times[0,1.48]$ with the
 [exterior bounds](homogeneous-gap.md) and attainment (H).
 This is an existence result for certificates. No such calculation
 on the whole box is claimed. No human has read this.
@@ -1187,8 +1187,8 @@ $$
  0.3049 < E G \le E Z_{6d,d}.
 $$
 This is a separate baseline for the local problem. The
-[global risk bound](bin-response.md#9-a-continuous-test-across-the-cuts)
-$R(1.9,0)>0.6509$ does not give the same lower bound for the smaller
+[global risk bound](bin-response.md#using-the-score-of-a-split)
+$R(1.9,0)>0.6513$ does not give the same lower bound for the smaller
 local minimum. The [sharper upper bound below](#how-many-paths-must-the-score-comparison-cover)
 uses different bins at each point. The computer-assisted lower bound
 awaits independent review. No human has read this.
