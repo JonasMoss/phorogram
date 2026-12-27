@@ -20,6 +20,7 @@ variable {ι : Type} [DecidableEq ι] (M : Menu ι)
 def refine (z : ι → ℝ) (u : ℝ) : Finset ι :=
   (M.sets.filter fun S => u ≤ Real.exp ((M.score z S - M.high z)/2)).biUnion id
 
+omit [DecidableEq ι] in
 theorem filter_nonempty (z : ι → ℝ) {u : ℝ} (hu : u ∈ Ioc (0:ℝ) 1) :
     (M.sets.filter fun S => u ≤ Real.exp ((M.score z S - M.high z)/2)).Nonempty := by
   obtain ⟨S, hS, he⟩ := M.top z
