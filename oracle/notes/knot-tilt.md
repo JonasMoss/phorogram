@@ -7,7 +7,8 @@ over a range of floors and prices, including
 The sign at general tuning remains open. A separate
 [many-cut theorem](#many-movable-knots-near-the-largest-count)
 handles prescribed counts near the largest feasible one with positive
-slack and all locations free.
+slack and all locations free. At each fixed count there is an
+[exact first-order formula](#exact-leading-term-at-each-fixed-count).
 
 ## What to measure
 
@@ -556,6 +557,55 @@ $$
 Together with (5) this proves (2). The argument used only the
 concatenated score as a lower bound on $\max A$ and the ramp and
 remainder bounds as an upper bound on $\max C$.
+
+### Exact leading term at each fixed count
+
+**Theorem (Paper).** Fix $n\ge2$ and $t=\delta^{3/2}>0$. In floor
+units let the horizon be $n+w$ and require exactly $n$ bins.
+For $v\in\mathbb R^{n-1}$ put
+$$
+ H(v)=E\sup_{0\le u_1\le\cdots\le u_{n-1}\le1}\sum_i v_i W_i(u_i)
+$$
+with the independent Brownian motions from (2). Let $G_i$ be independent
+standard normals, $D_i=G_i-G_{i+1}$ and $\Sigma=\operatorname{Cov}(D)$.
+Write $\Psi(\alpha)=EH(\alpha D-t\mathbf1)$. For the optimal fit or
+any fit with $Ee=o(\sqrt w)$,
+$$
+ \begin{aligned}
+ \lim_{w\downarrow0}\frac{E(N-n)}{\sqrt w}
+ &=2\Psi'(1)\\
+ &=2E\left[H(D-t\mathbf1)
+     (D^\top\Sigma^{-1}D-(n-1))\right]\\
+ &\ge 2H_{n-1}\big(E|t+\sqrt2 Z|-t\big)>0 .
+ \end{aligned}
+$$
+Here $Z$ is standard normal. This identifies the coefficient for every
+fixed count. The uniform bound (2) handles growing counts.
+An independent AI agent contributed to this argument. No human has read this.
+
+**Proof.** Replace $N$ by $\alpha N$ in $A$ and write $M_w(\alpha)$
+for the expected maximum. For $\alpha$ near one the strip calculation
+above gives
+$$
+ M_w(\alpha)=n(\alpha-t^2/12)+
+        2\sqrt w\,\Psi(\alpha\sqrt{1-w})+O_{n,t}(w).
+$$
+Indeed the omitted terms in the square expansion have expected
+absolute supremum $O_n(w)$ at fixed $n$, the core increments have
+law $\sqrt{1-w}\,G_i$, and the strips rescale to $\sqrt w\, W_i$.
+Keep their full expected supremum before the Jensen step.
+
+The function $H$ has at most linear growth by the Brownian maximum
+bound. Since $\Sigma$ is nonsingular, differentiating the Gaussian
+density of $\alpha D$ under the integral gives the second equality.
+To justify the first, test the selected fit at $1\pm h$ for $0<h<1/2$.
+This sandwiches $EN$ between the left and right secants of $M_w$
+at one with errors $Ee/h$. Subtract $n$, divide by $\sqrt w$, let
+$w$ go to zero and then $h$ go to zero. Finally convexity gives
+$\Psi'(1)\ge\Psi(1)-\Psi(0)$, and sign symmetry and Jensen as above
+give the last inequality. For $n=2$, $H(v)=\sqrt{2/\pi}|v|$ and
+$w=r/\delta$, recovering the
+[one-cut coefficient](knot-stein.md#why-averaging-over-a-whole-cell-is-still-insufficient).
 
 ### Choosing the count from the data
 
