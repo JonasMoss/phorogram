@@ -2432,9 +2432,8 @@ fixed $b$, and maximum spacing $O(L/n)$. The spacing bounds follow
 by a union bound over pairs and a grid of intervals. For $y\gg L$
 the count bound gives $A\le CL$ by Taylor expansion. Deficits for
 $y=O(L)$ satisfy the same bound. For surpluses, given a left sample
-endpoint in
-probability coordinates the expected number of further observations
-in length $u/n$ is at most $u$. The probability of at least $r$
+endpoint in probability coordinates the expected number of further
+observations in length $u/n$ is at most $u$. The probability of at least $r$
 there is at most $\exp[-A(r,u)]$ for $u<r$ by Chernoff. Sum at the
 lower root $A(r,u)=C L$ over $r$ and starting labels, including 0.
 This also bounds surpluses for arbitrary intervals whose left
@@ -2548,8 +2547,9 @@ either direction. For fixed $r$ the length has law $\Gamma(r+1,1)$.
 On the event of the interval bounds only polynomially many choices
 in $L$ of $r$ are needed. Its density is
 $e^{-A(r,y)}r^r e^{-r}/r!\le e^{-A(r,y)}$, also for $r=0$.
-For touching gaps multiply the densities. Charge the two end groups separately at $O(L)$ each. For larger lengths group by dyadic size
-$Y$, specifying endpoints on grids of step $Y/L^6$. A shared
+For touching gaps multiply the densities. Charge the two end
+groups separately at $O(L)$ each. For larger lengths group by
+dyadic size $Y$, specifying endpoints on grids of step $Y/L^6$. A shared
 endpoint uses the finer scale. Rounding changes $A$ by $O(1)$
 on the interval event, by the centred count bound on the end cells
 and Taylor expansion. At fixed endpoints the Poisson Chernoff bounds
@@ -2628,9 +2628,8 @@ increments there earns at least $(1+\epsilon)x$ per extra mark
 in all but $o(d)$ of these runs, for some $\epsilon>0$. Indeed
 the limiting bias saving in units of $x$ is
 $G(z)m[1-(m/(m+1))^2]/z$, tending to $2b/z^3>1$. Round to nearby
-points. Old long noise
-totals $o(T)$, new noise is nonnegative, and the cross terms
-summed in absolute value are $o(T)$ by the same cell bound.
+points. Old long noise totals $o(T)$, new noise is nonnegative,
+and the cross terms summed in absolute value are $o(T)$ by the same cell bound.
 The runs can be changed independently.
 
 There are at most $O(d n^{-\eta})$ empty gaps for some $\eta>0$.
@@ -2732,11 +2731,20 @@ $2n+1$. Henceforth take $cd\le j\le d L^2$.
 
 Use independent Poisson blocks in probability coordinates of
 equal length $R\asymp n^{.09} n h$. Within each take paths as
-in (18) with the block ends as fixed endpoints. Write $W(p)$
-for the sum of their maxima of $F-pm$ with $m$ the local number
-of marks. Expectations of block quantities are **Poisson
-expectations**. Put $t=n^{-.072}$. For each indicated $j$ there
-is a deterministic $p=p_j$ satisfying
+in (18) with the block ends as fixed endpoints. **Use the
+deviance expression on the right of (18)** for the block reward.
+If the block contains $N$ points and $m$ marks, this means
+$$
+ F^{\rm block}=\sum_I r\log(r/(nl))-\sum_{i\text{ in block}}\log f(X_i)+R-N .
+$$
+Indeed $\sum_I(y-r)=R-N+m$. The offset has mean zero, cancels
+in the sum upon conditioning on $n$ points, and is the same
+for every choice of marks. It is essential in bounding fluctuations of the
+unconditioned block values. It stays fixed when varying spacings
+at fixed $N$. In the block calculations write $F$ for this reward
+and $W(p)$ for the sum of the block maxima of $F-pm$.
+Expectations of block quantities are **Poisson expectations**.
+Put $t=n^{-.072}$. For each indicated $j$ there is a deterministic $p=p_j$ satisfying
 $$
  .499x\le p\le C_c x,\qquad
  |F_j-E W(p)-pj|\le d n^{-.08}
@@ -2863,8 +2871,8 @@ gap and the independent scans on either side. The latter cost
 at most $n^{.025} L^C e^{-.15x}$ per side, including scans anchored
 at the high gap. Fixed cell edges within a gap are not used in
 this exclusion. The same estimates allow us to suppose there is
-only one high gap in the cell. Throughout we can discard failures
-of the global interval and spacing bounds with arbitrarily large
+only one high gap **of the winning path** in the cell. Throughout
+we can discard failures of the global interval and spacing bounds with arbitrarily large
 polynomial exponents. When conditioning on the exterior we need
 only those bounds on exterior intervals, allowing the cell edges.
 They extend across the cell on the good interior events below by
@@ -2878,9 +2886,15 @@ saving $p$. If longer, absorb the shorter neighbour into it,
 losing at most $.15x+O(1)$. Indeed moving a long end over mass
 $u\le n^{.01}$ changes its deviance by
 $O((u+L)\sqrt{L/n^{.025}}+(u+L)^2/n^{.025})=o(1)$.
-Bias and cross changes are $o(1)$ on physical lengths $O_c(h)$,
-by the slope and count bounds (equivalently expand (18) at
-the moving end). These comparisons concern the residual score,
+The change in $B+X$ is $o(1)$. Indeed this sum on
+a gap is $\sum_{i\text{ inside}}\log(f(X_i)/f_I)$. At physical
+length $l$, the $O(u+L)$ points entering or leaving cost
+$O((u+L)(l+u/n))$ and the change of $\log f_I$ on the retained
+points costs $O((nl+L)u/n)$. Both vanish even for $l$ as large
+as the physical block length. The same estimates apply to
+moving an end by $O(U)$ if the neighbouring mass is at least
+$n^{.005}/2$, with that lower bound replacing $n^{.025}$ in
+the deviance estimate. These comparisons concern the residual score,
 including a bounded change in the mark term. A move need not
 include any new marks inside the absorbed interval.
 
@@ -2897,7 +2911,8 @@ To verify this, integrate over the two end points with no point
 between. Their mean number is comparable to $U e^{-s}$ and
 the second factorial moment is $O((U^2+U)e^{-2s})$ by insertion,
 including a shared endpoint. Given these endpoints and the void,
-the remaining points are uniform off the void in the cell. For this argument restrict the cell count further to
+the remaining points are uniform off the void in the cell.
+For this argument restrict the cell count further to
 $U\pm .14\sqrt{U L}$. The previous uniform conditional bound (25)
 and the Poisson tail $2\exp[-(.0098+o(1))L]$ discard only
 $O(d n^{-.001})$ expected high cells (even multiplying by a
@@ -3090,8 +3105,8 @@ $$
  Y\ge \#\{\text{empty gaps}\}-o(d/L)
  \quad\text{on the competing split paths}.                    \tag{30}
 $$
-The second bound holds with high probability simultaneously for
-the indicated counts. We supply the details, since an elementary
+Here $Y^-$ uses the charged winners. The second bound holds with
+high probability simultaneously for the indicated counts. We supply the details, since an elementary
 spacing can lie inside a nonempty gap.
 
 * In either family, at most $O(d n^{-.005}+d n^{-.08})$ gaps with
@@ -3314,7 +3329,7 @@ whether equivalence to hindsight can fail at intermediate widths.
 
 ### The corrected scores at the pair scale
 
-**Paper.** There is also a conclusion directly at $w=1/n^2$.
+**Paper.** At $w=1/n^2$ the corrected scores still track the mean loss curve.
 For any fixed $K>0$ it holds throughout $n^{-K}\le w\le1$, with
 any positive nonconstant continuous density that is $C^1$ up to
 the ends of finitely many pieces. Keep the fits and scoring
@@ -3326,7 +3341,7 @@ $$
  \qquad \frac{E\rho_{\hat k}}{\min_k\rho_k}\to1 .
  \tag{34}
 $$
-Here $E\rho_{\hat k}$ is the risk of repeating the fit on
+Here $E\rho_{\hat k}$ is the total risk of repeating the fit on
 **fresh data** at the selected count. The first formula uses
 the common random centring at $f$. At the pair scale the
 same-sample loss $E D_{\hat k}$ and the hindsight denominator
