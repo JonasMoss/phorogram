@@ -235,6 +235,57 @@ def check():
     print('Checks passed.')
 
 
+def figure():
+    """Redraw the comparison from the paired summaries, without rerunning fits."""
+    import matplotlib.pyplot as plt
+    from matplotlib.ticker import PercentFormatter
+
+    home = Path(__file__).resolve().parent
+    with (home / 'recovery.csv').open() as f:
+        rows = {(r['target'], int(r['n'])): r for r in csv.DictReader(f) if r['method'] == 'guard'}
+    labels = {'ramp': 'Ramp', 'beta': 'Beta(2, 2)', 'cos': 'Cosine', 'f3': 'Ripple 3',
+              'f10': 'Ripple 10', 'offgrid': 'Ripple 4.7', 'sigmoid': 'Sigmoid',
+              'mixture': 'Two peaks'}
+    plt.rcParams.update({'svg.fonttype': 'none', 'svg.hashsalt': 'recovery',
+                         'font.family': 'DejaVu Sans', 'font.size': 11,
+                         'text.color': '#192f47', 'xtick.color': '#415970',
+                         'ytick.color': '#192f47'})
+    fig, axes = plt.subplots(1, 2, figsize=(11, 5.65), sharey=True)
+    fig.subplots_adjust(top=.83, bottom=.09, left=.145, right=.98, wspace=.14)
+    y = np.arange(len(labels))
+    for ax, key, title, ticks, limits in [
+            (axes[0], 'recovery', 'Share of the oracle gain recovered',
+             [-75, -50, -25, 0, 25, 50, 75, 100], (-90, 107)),
+            (axes[1], 'gain', 'Risk saved vs data-tuned ASH',
+             [0, 10, 20, 30, 40, 50, 60], (-5, 61))]:
+        ax.set_title(title, loc='left', weight='bold', fontsize=13, pad=10)
+        ax.set(xlim=limits, xticks=ticks, ylim=(len(y)-.5, -.5), yticks=y,
+               yticklabels=list(labels.values()))
+        ax.xaxis.set_major_formatter(PercentFormatter(100, decimals=0))
+        ax.tick_params(length=0, pad=7)
+        ax.spines[:].set_visible(False)
+        for j in y[::2]:
+            ax.axhspan(j-.5, j+.5, color='#f1f5f9', zorder=0)
+        ax.grid(axis='x', color='#d7dfe9', lw=.75)
+        ax.axvline(0, color='#718396', lw=1.1)
+        for n, offset, color, marker in [(10_000, -.23, '#b54914', 'o'),
+                                         (100_000, 0, '#5063aa', 's'),
+                                         (1_000_000, .23, '#00766d', 'D')]:
+            v = [100*float(rows[k, n][key]) for k in labels]
+            e = [196*float(rows[k, n]['se_'+key]) for k in labels]
+            if any(a-b < limits[0] or a+b > limits[1] for a, b in zip(v, e)):
+                raise ValueError('Widen plot limits for this run')
+            ax.errorbar(v, y+offset, xerr=e, fmt=marker, color=color, ms=5,
+                        capsize=2.1, lw=1.2, label=f'n = {n:,}')
+    fig.legend(*axes[0].get_legend_handles_labels(), loc='upper left', ncol=3,
+               frameon=False, bbox_to_anchor=(.12, 1), handletextpad=.1, columnspacing=1.2)
+    fig.text(.975, .952, 'Bars show ±1.96 Monte Carlo SE', ha='right', color='#415970')
+    path = home.parent / 'notes' / 'recovery.svg'
+    fig.savefig(path, metadata={'Date': None})
+    plt.close(fig)
+    path.write_text('\n'.join(line.rstrip() for line in path.read_text().splitlines())+'\n')
+
+
 if __name__ == '__main__':
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument('--reps', type=int, default=768)
@@ -242,7 +293,11 @@ if __name__ == '__main__':
     parser.add_argument('--jobs', type=int, default=4)
     parser.add_argument('--output', type=Path)
     parser.add_argument('--check', action='store_true', help='test the calculations and exit')
+    parser.add_argument('--figure', action='store_true', help='redraw from recovery.csv and exit')
     args = parser.parse_args()
+    if args.figure:
+        figure()
+        raise SystemExit
     if args.check:
         check()
         raise SystemExit
