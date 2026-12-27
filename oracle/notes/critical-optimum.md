@@ -191,7 +191,7 @@ risk control alone cannot distinguish these possibilities.
 
 **Paper.** This is a mathematical counterexample to extending [the sharp price theorem](../lean/Penalised/FastSlopeSumOptimal.lean#L51) to densities with zeros while retaining all fitting powers, all evaluation powers and all observable one-unit fits. There has been no independent AI review or Lean verification. No human has read this proof.
 
-The simplest case is $f(x)=2x$, least-squares fitting and twice forward KL evaluation with the prescribed $1/n$ mixing. The derivative is identically one. A change of partition costing $o(1)$ in the doubled empirical score can change expected loss by much more than the regret tolerance. Even requiring a vanishing score error without specifying its rate leaves this problem.
+The simplest case is $f(x)=2x$, least-squares fitting and twice forward KL evaluation with the prescribed $1/n$ mixing. The derivative is identically $2$. A change of partition costing $o(1)$ in the doubled empirical score can change expected loss by much more than the regret tolerance. Even requiring a vanishing score error without specifying its rate leaves this problem.
 
 ## Counterexample for polynomial densities
 
@@ -319,8 +319,103 @@ Finite monotonicity pieces prevent this particular divergence. On each monotone 
 
 **Conjecture.** The sharp price equivalence at the start of this note holds for every strictly positive nonconstant polynomial density on $[0,1]$, with the same assumptions on widths, powers and observable fits. Use $S=\{x:f'(x)\ne0\}$ for the two integrals. A natural larger class has a positive floor, finitely many flat and smooth pieces, and isolated finite-order stationary points with controlled derivatives. These conditions exclude an infinitely flat critical point. Tameness should be specified explicitly when used.
 
-At a positive stationary point $x_0$ where $|f'(x)|\asymp |x-x_0|^m$, write $h=(L/n)^{1/3}$. The nominal bin length is of order $h|x-x_0|^{-2m/3}$. It matches the distance to $x_0$ at
+### Loss on bins meeting a stationary neighbourhood
+
+**Lean.** Let $f$ be a strictly positive polynomial density on $[0,1]$.
+Retain the iid sampling, widths, fixed powers $\alpha,\gamma\ge0$,
+evaluation rule and observable one-unit fits of the [main theorem](#which-deterministic-price-minimises-expected-loss).
+Write $h=d^{-1}=(L/n)^{1/3}$. For a deterministic interval $J=[u,v)$ put
 $$
- \delta_n\asymp (L/n)^{1/(2m+3)}.
+ M_n(J)=\frac{L}{h^2}\mathbb E\sum_{I\in\widehat\pi:\ I\cap J\ne\varnothing}
+          \int_I D_\gamma(f(x),\widehat f_I)\,dx.
 $$
-The integral of $f^\gamma/r$ over that core is $O(h)=o(1/L)$. This is a deterministic size estimate. The missing stochastic bound must also cover selected short bins and long bins crossing the core. On the surrounding dyadic annuli the local radius grows. Even at the optimal offset the mark intensity per cut is of order $r/L$ in the rare approximation, so uniformity for bounded radii alone will not justify summing the annuli. A useful intermediate target is a bound on that transition region before attempting the sharp limit.
+This counts the **entire** loss of each intersecting bin, including short
+bins selected by the fit and bins crossing either boundary. This is the
+scale at which the price correction affects expected loss.
+
+Take $\lambda_n/L\to1$. Let $x_0\in[0,1]$ and suppose $(X-x_0)^m$
+divides the polynomial derivative $f'$ for an integer $m\ge1$. Write
+$J(x_0,t)=[\max(0,x_0-t),\min(1,x_0+t))$.
+[StationaryCore.negligible](../lean/Penalised/FastStationaryCore.lean)
+gives, for any eventually positive radii,
+$$
+ L^3\delta_n^{2m+3}\to0
+ \quad\Longrightarrow\quad M_n(J(x_0,\delta_n))\to0 .
+$$
+For example, a simple stationary point allows any $\delta_n=o(L^{-3/5})$.
+[StationaryExample.quadratic](../lean/Penalised/FastStationaryExample.lean)
+constructs a family for $f(x)=3/4+3(x-1/2)^2$ and $w_n=n^{-1/2}$,
+and checks this limit at $x_0=1/2$ for all $\delta_n=L^{-\beta}$,
+$\beta>3/5$, and every fixed price offset $s$ at $P+s$.
+No human has read these proofs.
+
+**Proof.** [StationaryMean.uniform](../lean/Penalised/FastStationaryMean.lean)
+gives the following more general **Lean** estimate. For the same polynomial
+model and any fixed $T_0\ge0$, there are constants $K,K'>0$ such that for
+all large $n$, all $0.98L\le\lambda\le2L$ and all such fits,
+$$
+ M_n(J)\le K\left(hL+\frac{4L|J|}{a}\right)+\frac{K'}{L^2}.
+$$
+Here $0\le u<v\le1$, $s_0\ge0$ is any Lipschitz bound for $f$ on $[u,v]$,
+$1\le a\le L^3$ and $s_0^2 a^3\le T_0^2$. The constants are uniform
+in these choices. For a stationary neighbourhood take $s_0=T_0\delta_n^m$
+by bounding the polynomial quotient $f'(x)/(x-x_0)^m$, and
+$a=\min(L,\delta_n^{-2m/3})$. Then $L|J|/a$ is at most
+$2\delta_n+2L\delta_n^{1+2m/3}$, which tends to zero.
+
+To see why the estimate works, rescale the derivative on a bin to
+$[0,1]$. Compactness in fixed degree gives a
+[subinterval of fixed relative length](../lean/Penalised/FastStationaryGeometry.lean)
+where the magnitude of the derivative stays above half its maximum.
+A split on this subinterval controls the
+[projection loss on the whole bin](../lean/Penalised/FastStationaryCost.lean).
+The squared slope cancels against the inverse squared slope in the
+length bound. For a constant polynomial the projection loss is zero.
+[Tile the window](../lean/Penalised/FastStationaryWindow.lean) at length
+$ah$. In units of $L$ the drift costs at most a constant times $s_0^2a^3$
+per tile. The resulting count bound includes the crossing bins. The
+[common random remainder](../lean/Penalised/FastStationaryEnvelope.lean)
+controls the scan errors and the exceptional event for empirical heights.
+Its expectation contributes at most $K'/L^2$.
+
+### Removing all stationary neighbourhoods at once
+
+**Lean.** [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
+also handles offsets that depend on $n$. Keep the same assumptions
+including $\lambda_n/L\to1$, require $f$ nonconstant and
+$\lambda_n-B_L\to+\infty$. Put
+$$
+ s_n=\lambda_n-P,\qquad q_n=e^{-(\lambda_n-B_L)/2}+1/L
+          =\frac{1+e^{-s_n/2}}{L}.
+$$
+At each distinct zero $x_j$ of $f'$ in $[0,1]$, including endpoints,
+let $m_j$ be its multiplicity and $\delta_{j,n}=q_n^{3/(2m_j+1)}$.
+Then
+$$
+ \frac{\sum_j M_n(J(x_j,\delta_{j,n}))}{1+e^{-s_n/2}}\longrightarrow0 .
+$$
+Furthermore, for every fixed $B>0$, eventually
+$$
+ |f'(y)|^2>Bq_n^3
+ \quad\text{for every }y\in[0,1]\text{ with }
+ |y-x_j|\ge\delta_{j,n}\text{ for all }j .
+$$
+[StationaryExample.admissible](../lean/Penalised/FastStationaryExample.lean)
+checks the hypotheses in the quadratic example. No human has read these proofs.
+
+**Proof.** Write $t=q_n^{1/(2m_j+1)}$ so that the radius is $t^3$.
+In the [window estimate](../lean/Penalised/FastStationaryTransition.lean)
+take $a=t^{-2m_j}\le L$. Then $L|J|/a\le 2Lq_n t^2$. Dividing by
+$Lq_n\ge1$ makes all terms vanish. For the exterior bound factor
+$f'(y)=(y-x_j)^{m_j}Q_j(y)$ near each zero. The quotient stays away
+from zero, so $|f'(y)|^2/q_n^3$ outside the band is bounded below there
+by a positive constant times $t^{-3}$. Compactness makes the bound uniform.
+
+**What remains.** Since $f$ is bounded, the exterior inequality gives
+$q_n r(y)\to0$ uniformly on the retained region. The radius $r(y)$
+itself can still grow there. The existing sharp price proof uses a
+fixed upper bound on $r$. Extending the [two sequential estimates](#risk-differences-and-the-argmin)
+requires first-order price localisation for these densities and uniform
+control of the short-bin scans and long-bin response as the retained
+region approaches the stationary points. The neighbourhood estimates
+alone do not prove the price equivalence.

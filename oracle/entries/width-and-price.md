@@ -207,6 +207,10 @@ near-maximisers. Put $B=L+\frac53\log L$.
   [the example with $f(x)=1/2+x$ and $w=n^{-1/2}$](../lean/Penalised/FastSlopeSumPriceExample.lean).
   [SlopeSumPriceProfile.fixed_gap](../lean/Penalised/FastSlopeSumPriceProfile.lean)
   also gives the [limiting cost of any fixed offset](../notes/critical-optimum.md#risk-differences-and-the-argmin).
+* **Stationary points** (Lean). For strictly positive polynomial densities,
+  [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
+  controls the entire loss of bins meeting [shrinking neighbourhoods of all stationary points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once).
+  The sharp price for this larger class remains open.
 * **Why the positive floor matters** (Paper, no independent AI review).
   For $f(x)=2x$ and $w=1/\lceil\sqrt n\rceil$, least-squares fitting with the
   prescribed mixed KL loss admits one-unit fits for which the stated price
