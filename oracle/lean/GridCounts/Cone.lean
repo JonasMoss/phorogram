@@ -5,6 +5,7 @@ public import GridCounts.ConeGaussian
 public import GridCounts.ConeReplace
 public import GridCounts.ConeSplit
 public import GridCounts.ConeTrial
+public import GridCounts.ConeRegions
 public import GridCounts.ConeTracks
 public import GridCounts.ConeLocal
 
