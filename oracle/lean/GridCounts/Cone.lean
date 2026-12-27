@@ -1,5 +1,6 @@
 module
 public import GridCounts.ConeSample
+public import GridCounts.ConeLinear
 public import GridCounts.ConeGaussian
 public import GridCounts.ConeReplace
 

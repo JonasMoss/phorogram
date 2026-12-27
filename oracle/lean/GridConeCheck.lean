@@ -6,6 +6,7 @@ open OracleCount.GridCone
 #check ComparableMass
 #check empirical_poisson_cone
 #check empirical_fixed_cone
+#check linear_cone
 #check gaussian_cone
 #check complete_cone
 #check repeat_windows
@@ -14,6 +15,7 @@ open OracleCount.GridCone
 
 #print axioms empirical_poisson_cone
 #print axioms empirical_fixed_cone
+#print axioms linear_cone
 #print axioms gaussian_cone
 #print axioms complete_cone
 #print axioms repeat_windows
