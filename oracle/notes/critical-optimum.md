@@ -46,9 +46,13 @@ is **Lean, conditional**. The [Brownian pressure step](response-tubes.md#from-th
 is proved in Lean. The remaining hypotheses are [empirical pressure
 comparisons for the two signs](response-profile.md#empirical-comparison).
 These use the uncapped realised long loss, including flats and junctions.
-The [regular slope block comparison](response-profile.md#empirical-slope-blocks)
-is **Lean** for both signs. Passing from those blocks to unrestricted
-partitions remains open.
+The [expected regular-tile pressure bound](response-profile.md#expected-pressure-on-regular-tiles)
+is **Lean** for both signs, including summation over all slopes.
+[SlopeSumCriterion.optimal](../lean/Penalised/FastSlopeSumCriterion.lean)
+is **Lean, conditional** on the [remaining change in excess pressure](response-profile.md#from-regular-tiles-to-the-proposed-price).
+The [insertion theorem](response-profile.md#inserting-prescribed-cuts)
+allows bounded marks. The unrestricted comparison with the uncapped
+loss remains open.
 No human has read these proofs.
 
 ## How the constants arise

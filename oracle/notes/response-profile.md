@@ -451,7 +451,8 @@ On $[x(a),x(a+T)]$ take all patches $D$ with widths between
 $hrd/2$ and $2hrd$, $d=(p/(L+vz))^{1/3}$. There exists an integrable
 random variable $R$, nonnegative on $E'$, such that almost surely off
 $E'$ **one feasible patch** $C$ on that same span satisfies, for every
-such $D$,
+such $D$. The replacement itself has widths in
+$[hrd_0/2,2hrd_0]$ with $d_0=(p/L)^{1/3}$. The comparison is
 $$
  hS_p(D)-vJ(D)\le hS_p(C)+hR .
 $$
@@ -476,12 +477,118 @@ agree, so the random baseline cancels. The upper comparison uses
 zero tilt, where the noise-square correction vanishes. Both
 normalised lengths are at most $2T$.
 
-**What is still open.** An unrestricted histogram can have short
-extremes inside a block and bins crossing block ends, flats or
-junctions. One must account for these bins in the signed difference,
-justify patch replacements in a global feasible partition and pass
-from frozen sums to the integral $M_p(v)$. The regular-block bound
-does not justify dropping all blocks containing a short bin.
+### Expected pressure on regular tiles
+
+**Lean.** Under the [empirical slope block assumptions](#empirical-slope-blocks)
+put $t=hL^4$. A tiling $G$ is a finite set of starts with disjoint
+half-open tiles $[x,x+t)$ strictly inside slope pieces. Its total
+length is at most one and the uncovered slope length is at most
+$2t$ times the number of slope pieces. At start $x$ freeze $r,k$
+there, set $d_v=(p/(L+vk))^{1/3}$ and let $\mathcal R_v(x)$ contain
+all patches on the tile with widths in $[hrd_v/2,2hrd_v]$.
+Define
+$$
+ U_G(v)=\mathbb E\sum_{x\in G}\sup_{D\in\mathcal R_v(x)}
+       \{hS_p(D)-vJ(D)\}.
+$$
+This reference omits the exterior score. The same observations enter
+every term. The patches at the two tilts use their respective width
+ranges. [SlopeSumFit.site](../lean/Penalised/FastSlopeSumFit.lean)
+and the patch lemmas there give nonemptiness and feasibility, with
+every width above the long cutoff. [SlopeSumValue.meas](../lean/Penalised/FastSlopeSumValue.lean)
+and [SlopeSumOptimum.Ready.integrable](../lean/Penalised/FastSlopeSumOptimum.lean)
+justify taking the expectation over the unrestricted real cuts within those ranges.
+
+[SlopeSumPressure.signed](../lean/Penalised/FastSlopeSumPressure.lean)
+proves that eventually, for every $p\in[L/2,2L]$ and $|v|\le1$,
+there exists a **deterministic** tiling $G$ such that
+$$
+ L[U_G(v)-U_G(0)+M_p(v)]\le
+ \frac{4+2|C_{\rm cut}|+8(K+2)}{L}
+ + L\,\#S\,t(1+16L^4)+12/n = o(1).
+$$
+Here $\#S$ counts the slopes. The error vanishes even when $L$ grows
+slowly. [SlopeSumPressure.allowance](../lean/Penalised/FastSlopeSumPressure.lean)
+checks this using the sample regime. The tiling may depend on $p,v$.
+The theorem is one-sided.
+
+* Let $g$ be the integrand of $M_p(v)$. On each slope $[a,b]$ use
+  $m=\lfloor(b-a-t)/t\rfloor$ tiles. Integrating the sum of $g$ at
+  starts $x+jt$, $0\le j<m$, over $a<x<a+t$ gives
+  $\int_a^{a+mt}g$. [SlopeSumAverage.phase](../lean/Penalised/FastSlopeSumAverage.lean)
+  chooses an interior start for which $t$ times the sum is at least
+  this integral minus $t$. The remaining interval has length at most
+  $2t$ and $g\le8L^4$. [SlopeSumTiling.quadrature](../lean/Penalised/FastSlopeSumTiling.lean)
+  adds these inequalities with the sign needed for the pressure bound.
+* Use the common-span repair with $T=L^4/r$, $\epsilon=L^{-4}$,
+  $\delta=L^{-5}$ and approximation exponent four.
+  [SlopeSumTheorem.all_slopes](../lean/Penalised/FastSlopeSumTheorem.lean)
+  sums the integrable errors and provides one family of replacements
+  against all the tested patches. [SlopeSumMean.mean_bound](../lean/Penalised/FastSlopeSumMean.lean)
+  integrates the comparison. The [polynomial bound](../lean/Penalised/FastSlopeSumEnvelope.lean)
+  on discarded paths is proportional to tile length. All tiles together
+  cost at most $12/n$ after multiplication by $L$.
+* If a valid histogram $B$ already contains a tested patch on every tile,
+  [SlopeSumGlue.replace](../lean/Penalised/FastSlopeSumGlue.lean) glues
+  all replacements into one valid histogram $B'$. For the summed
+  error $Z$, off the exceptional event the comparison is
+  $hS_p(B)-vJ(B)\le hS_p(B')+Z-vJ(B_{\rm out})$, where $B_{\rm out}$
+  consists of untouched bins. This keeps the sign of the exterior term.
+
+### Inserting prescribed cuts
+
+**Lean.** Under the same sample and density hypotheses, fix $\alpha\ge0$.
+[SlopeSumInsertion.expected](../lean/Penalised/FastSlopeSumInsertion.lean)
+gives, for every $\epsilon>0$ and all sufficiently large sample sizes,
+a nonnegative integrable error $Z$ with $L\mathbb E Z\le\epsilon$.
+Almost surely the following holds simultaneously for every
+$p\in[L/2,2L]$, every valid histogram $B$, every finite cut set
+$Q\subset[3w,1-3w]$ with spacings at least $6w$ and
+$\#Q\,hL^4\le2$, and every per-bin mark $|m(I)|\le L$.
+There exists a valid $C$ containing all the prescribed knots with
+$$
+ h\left[S_p(B)+\sum_{I\in B}m(I)\right]
+ \le h\left[S_p(C)+\sum_{I\in C}m(I)\right]+Z.
+$$
+Even $Q$ can depend on the sample. Zero marks give the original criterion.
+Clipping $-vJ(I)/h$ to $[-L,L]$ gives the
+[capped specialisation](../lean/Penalised/FastSlopeSumInsertion.lean).
+
+For a prescribed cut $x$, first split at $x\pm2w$ or take an existing
+knot within $w$ of that point if the split would be illegal.
+[SlopeSumCut.bracket](../lean/Penalised/FastSlopeSumCut.lean) preserves
+all old knots in these two steps. Replace the at most six bins in
+between by two bins meeting at $x$. The empirical tangent terms
+cancel in the [local estimate](../lean/Penalised/FastSlopeSumMarked.lean).
+The residual noise over the edited strips uses
+[one scan bound](../lean/Penalised/FastSlopeSumMany.lean) since the strips
+have disjoint interiors. The proof pays for exceptional samples with
+the polynomial envelope.
+
+### From regular tiles to the proposed price
+
+**Lean, conditional.** [SlopeSumCriterion.optimal](../lean/Penalised/FastSlopeSumCriterion.lean)
+uses the same model and observable family as the [pressure criterion](#empirical-comparison).
+Put $E_G(v)=V_p(v)-U_G(v)$. A sufficient remaining hypothesis for
+each price sequence and fixed tilt required for full optimality is
+$$
+ \forall\epsilon>0,\quad\text{eventually for every tiling }G,\qquad
+ L[E_G(v)-E_G(0)]\le\epsilon D(s).
+$$
+Use positive tilts throughout the first-order optimal region, and
+negative tilts along every sequence with $s\to s_*$, with tilt magnitudes
+in $(0,1]$. Any exterior score common to both tilts cancels in the
+difference. Apply the estimate on the
+particular tiling from the regular pressure theorem and add the bounds.
+
+**Open.** The excess includes short extremes inside tiles, irregular long
+bins, crossings, flats and junctions. The insertion theorem handles
+separated cuts for bounded marks. The tiling definition alone does not
+ensure the spacing and endpoint margins for all tile boundaries.
+Using the clipped comparison would also require controlling the change
+from clipping. In particular the
+negative tilt rewards large losses. Dropping every tile containing a short
+bin has no justification at this precision.
 
 ### Why the signs suffice
 
@@ -561,7 +668,9 @@ From the repository root run
     lake build Penalised
     lake env lean oracle/lean/PenalisedPressureAudit.lean
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
+    lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The 111 pressure and 99 slope-block declarations use only propext, Classical.choice and Quot.sound.
+The three audits cover 111, 100 and 96 declarations respectively.
+They use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
 No human has read these proofs.

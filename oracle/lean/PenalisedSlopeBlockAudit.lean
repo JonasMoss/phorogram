@@ -45,6 +45,7 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockModel.quadratic
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockModel.Scale.risk_eq
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockNoise.noise
+#print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPair.physical_width
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPair.compare
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPatch.inject
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPatch.sum_cells

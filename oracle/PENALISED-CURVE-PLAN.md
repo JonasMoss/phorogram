@@ -91,15 +91,17 @@ is **Lean**. The [compact pool](notes/response-dilation.md#the-compact-wiener-po
 realises the grid winners and has the continuous-cut pressure. The
 [tilted Brownian blocks](notes/response-profile.md#tilted-brownian-blocks)
 include the realised noise-square correction and the boundary cost.
-The [empirical slope blocks](notes/response-profile.md#empirical-slope-blocks)
-are **Lean** for both signs with the uncapped loss. The joint event covers
-all regular patches on the slopes. The [common-span repair](notes/response-profile.md#repair-on-a-common-span)
-matches the tilts. One must still handle short bins, boundary bins
-and exceptional regions, and sum the comparisons.
+The [regular-tile estimate](notes/response-profile.md#expected-pressure-on-regular-tiles)
+is **Lean** for both signs with the uncapped loss, including the sum
+over all slopes, integration of the frozen coefficients and removal
+of exceptional samples. The [cut insertion theorem](notes/response-profile.md#inserting-prescribed-cuts)
+is **Lean** for the original criterion with bounded additive marks.
 
-[WienerCriterion.optimal](lean/Penalised/FastWienerCriterion.lean)
-is **Lean, conditional**. For the full $11/3$ claim, verify the
-[empirical pressure comparisons](notes/response-profile.md#empirical-comparison).
+[SlopeSumCriterion.optimal](lean/Penalised/FastSlopeSumCriterion.lean)
+is **Lean, conditional**. For the full $11/3$ claim, bound the
+[change in excess pressure](notes/response-profile.md#from-regular-tiles-to-the-proposed-price)
+from short extremes, irregular long bins, crossings, flats and junctions.
+Account for clipping if using bounded marks to insert cuts.
 The positive tilt is needed throughout the first-order optimal region.
 The negative tilt is needed along sequences tending to the proposed
 offset. No human has read these proofs.

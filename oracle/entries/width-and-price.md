@@ -154,13 +154,15 @@ near-maximisers. Put $B=L+\frac53\log L$.
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
 * **Optimality for total loss** (Lean, conditional).
-  [WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
-  requires the [empirical pressure bounds for both signs of the tilt](../notes/response-profile.md#empirical-comparison).
-* **Empirical slope blocks** (Lean). For both tilt signs,
-  [SlopeBlockRepair.block](../lean/Penalised/FastSlopeBlockRepair.lean)
-  gives [expected comparison bounds on a common span](../notes/response-profile.md#repair-on-a-common-span)
-  on regular slope patches. The exceptional event can depend on the full sample.
-  The remaining comparison must also handle short extremes and boundary bins.
+  [SlopeSumCriterion.optimal](../lean/Penalised/FastSlopeSumCriterion.lean)
+  needs a bound on the [change in excess pressure](../notes/response-profile.md#from-regular-tiles-to-the-proposed-price)
+  for both signs of the tilt.
+* **Regular tiles over all slopes** (Lean).
+  [SlopeSumPressure.signed](../lean/Penalised/FastSlopeSumPressure.lean)
+  gives the [one-sided expected pressure estimate](../notes/response-profile.md#expected-pressure-on-regular-tiles)
+  with the uncapped realised loss. [SlopeSumInsertion.expected](../lean/Penalised/FastSlopeSumInsertion.lean)
+  handles [prescribed cuts](../notes/response-profile.md#inserting-prescribed-cuts)
+  for the original score and bounded per-bin marks.
 * **Brownian pressure** (Lean). [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean)
   proves [condition (3)](../notes/response-profile.md#the-exact-obstruction)
   for the [continuous-cut pressure](../notes/response-dilation.md#the-compact-wiener-pool).
