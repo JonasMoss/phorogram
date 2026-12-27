@@ -54,6 +54,10 @@ constructs an admissible family and verifies optimality of $P+s_*$.
 checks the density $f(x)=1/2+x$ and $w_n=n^{-1/2}$ for all fixed
 nonnegative powers. No human has read these proofs.
 
+The [counterexample at a zero](#when-a-zero-invalidates-the-sharp-histogram-price)
+explains the positive floor. The [stationary-point question](#positive-stationary-points)
+concerns positive densities whose derivatives can vanish.
+
 ## How the constants arise
 
 Put $B_L=L+\tfrac53\log L$. For the proposed
@@ -182,3 +186,141 @@ This spacing argument alone leaves bounded offsets undecided. A correction commo
 in 2. A correction $L^{-1}g(s)$ varying on bounded offsets instead
 adds $g(s)-g(0)$ to $G$, potentially moving its minimiser. First-order
 risk control alone cannot distinguish these possibilities.
+
+## When a zero invalidates the sharp histogram price
+
+**Paper.** This is a mathematical counterexample to extending [the sharp price theorem](../lean/Penalised/FastSlopeSumOptimal.lean#L51) to densities with zeros while retaining all fitting powers, all evaluation powers and all observable one-unit fits. There has been no independent AI review or Lean verification. No human has read this proof.
+
+The simplest case is $f(x)=2x$, least-squares fitting and twice forward KL evaluation with the prescribed $1/n$ mixing. The derivative is identically one. A change of partition costing $o(1)$ in the doubled empirical score can change expected loss by much more than the regret tolerance. Even requiring a vanishing score error without specifying its rate leaves this problem.
+
+## Counterexample for polynomial densities
+
+Write $w_n=1/\lceil n^\beta\rceil$, $L=2\log(n^{-1/3}/w_n)$, $d=(n/L)^{1/3}$ and $R_n(p)=d^2\,\mathbb E D_\gamma(f,\widehat f_p)$. The project compares $R_n(p)$ with the infimum over deterministic $p\ge0$ in the **same** family of fits. The target gap is $o(1/L)$ in $R_n$.
+
+Fix an integer $k\ge1$ and nonnegative fitting and evaluation powers $\alpha,\gamma$. Put
+$$
+ f(x)=(k+1)x^k,\qquad H_j=1+k(1+j),\qquad \rho=\frac{2}{3H_\gamma}.
+$$
+Suppose
+$$
+ H_\alpha\ge\tfrac32 H_\gamma
+ \quad\Longleftrightarrow\quad
+ \alpha\ge \frac{1+3\gamma+1/k}{2},
+ \qquad \frac13<\beta<1-k\rho .
+$$
+This interval of width exponents is nonempty. The width satisfies both $L\to\infty$ and $nw_n/(\log n)^3\to\infty$.
+
+For **any** prescribed deterministic $p_n\ge0$ of order at most $\log n$, there exists an observable family of one-unit fits such that
+$$
+ L\left[R_n(p_n)-\inf_{p\ge0}R_n(p)\right]\longrightarrow+\infty .
+$$
+In particular take the proposed $p_n=L+(11/3)\log L+2\log(A/(2b))$, modifying finitely many initial terms if necessary. The [constants](#which-deterministic-price-minimises-expected-loss) are finite and strictly positive here. Indeed $f^\gamma/r$ is proportional on $(0,1)$ to $x^{k\gamma+(k-2)/3}$ for $r=(6f/f'^2)^{1/3}$. Thus even the sufficiency direction fails in the proposed extension.
+
+| Density | Fit $\alpha$ | Loss $\gamma$ | Example $\beta$ |
+|---|---:|---:|---:|
+| $2x$ | 1 | 0, mixed KL | $1/2$ |
+| $3x^2$ | 1 | 0, mixed KL | $1/2$ |
+| $2x$ | 4 | 1, squared error | $1/2$ |
+
+This inequality on the powers is sufficient for the construction. The construction gives no necessity claim.
+
+## Proof of the counterexample
+
+### The score and a uniform event
+
+For iid observations let $P_n(I)$ be the empirical proportion on the half-open interval $I$, $g_I=P_n(I)/|I|$, and $\bar f_I=P(I)/|I|$. The [score](../lean/Penalised/FastScore.lean#L14) of a partition $\pi$ of $[0,1)$ is
+$$
+ S_p(\pi)=n\sum_{I\in\pi}|I|\phi_\alpha(g_I)-pW_\alpha(\pi),\qquad
+ W_\alpha(\pi)=\sum_{I\in\pi}g_I^\alpha(1-P_n(I)).
+$$
+Here $\phi_j(z)=2(z^{1+j}-z)/(j(1+j))$ for $j>0$ and $\phi_0(z)=2z\log z$, continuously extended at zero. Every bin must have length at least $w=w_n$. The risk integrates the Bregman loss with truth first, using the raw height for $\gamma>0$ and $(1-1/n)g_I+1/n$ for $\gamma=0$.
+
+Choose
+$$
+ t=n^{-\rho}L^{-1/(6H_\gamma)}.
+$$
+Then $w=o(t)$, $nwt^k/\log n\to\infty$, and
+$$
+ nt^{H_\alpha}\longrightarrow0,\qquad Ld^2t^{H_\gamma}=L^{1/6}\longrightarrow\infty .
+$$
+On an event $E_n$ of probability tending to one, simultaneously for all intervals of length at least $w$,
+$$
+ |g_I-\bar f_I|\le C\left(
+     \sqrt{\frac{\bar f_I\log n}{n|I|}}+\frac{\log n}{n|I|}\right).
+$$
+To see this, impose Bernstein's binomial bound with parameter $12\log n$ on all intervals with endpoints on the grid of mesh $n^{-3}$. There are $O(n^6)$ such intervals. Inner and outer grid approximations differ from the true interval in probability mass by $O(n^{-3})$ because $f$ is bounded. Sandwich the empirical masses, absorb these errors, and divide by length. Use this finite grid event for $E_n$.
+
+In particular $g_I=\bar f_I+o(t^k)$ uniformly on intervals in $[0,2t]$. An interval of length at least $w$ contained in $[0,t+v]$ has $g_I=O((t+v)^k)$ for $v\ge0$. These bounds apply also to data-dependent intervals.
+
+### Two fits sharing the entire right-hand part
+
+Start with a measurable partition within $1/n$ of the supremum at $p_n$. Such a fit exists at every price. Enumerate rational feasible partitions and take the first within $1/n$ of their supremum. To see that this supremum suffices, round the knots of any given partition down on successively finer grids with denominators divisible by $\lceil n^\beta\rceil$. Widths stay feasible, and for a fixed sample all half-open counts are eventually unchanged, even at ties. The scores converge. This selection is measurable since the enumeration is countable and the scores are Borel functions.
+
+Work on $E_n$. Create a boundary $a$ within $w$ of $t$. Use an existing boundary if one is that close, and otherwise split the bin containing $t$ at $a=t$. Both new widths are feasible. Convexity makes the unpenalised score weakly increase. The possible increase of the penalty costs $o(1)$ in score units, as follows.
+
+If a split is needed, write $v$ for the old width and $g,g_l,g_r$ for the old, left and right heights. The left width $u$ is at most $t$. We have $g_l=O(t^k)$ and $g,g_r=O((t+v)^k)$. Hence
+$$
+ |g_r-g|=\frac{u}{v}|g_r-g_l|=O(t)
+$$
+by treating $v\le t$ and $v>t$ separately, using $k\ge1$. The increase in $W_\alpha$ is bounded above by
+$$
+ g_l^\alpha+|g_r^\alpha-g^\alpha|+g^\alpha P_n(I_l)
+ =O(t^{k\alpha}+t^{\min(1,\alpha)}+t^{k+1}).
+$$
+Indeed $P_n(I_l)=ug_l$, and the power function is Hölder of exponent $\min(1,\alpha)$ on bounded sets. Multiplication by $p_n=O(\log n)$ still gives $o(1)$.
+
+Keep the partition to the right of $a$. Replace the whole prefix $[0,a)$ either by one bin (fit $B$) or by its two equal halves (fit $G$). The halves are feasible since $a\sim t\gg w$. The linear term in $\phi_\alpha$ cancels by conservation of empirical mass. All old prefix heights are $O(t^k)$, so the decrease in unpenalised score is at most
+$$
+ Cna(t^k)^{1+\alpha}=O(nt^{H_\alpha})=o(1).
+$$
+The old penalties there are nonnegative, and the new penalty costs at most $O(p_n t^{k\alpha})=o(1)$. Both fits are therefore within $o(1)$ of the supremum at $p_n$, uniformly on $E_n$. On $E_n^c$ use the same starting fit for both.
+
+### Assign the two fits to distinct deterministic prices
+
+Set $q_n=p_n+n^{-(\alpha+2)}$. Every feasible partition satisfies $0\le W_\alpha\le w^{-(1+\alpha)}$, by counting bins and using $g_I\le1/w$. Thus changing the price from $p_n$ to $q_n$ changes every score by $o(1)$ uniformly. Choose $B$ at $p_n$ and $G$ at $q_n$. At all other prices use the rational near-maximiser above. This defines a single family whose score error tends to zero uniformly in price, so it meets the one-unit requirement for all large $n$. All steps are measurable. The construction only uses deterministic thresholds, a finite grid event and operations on a countable family of partitions. Finitely many initial sample sizes can use the rational rule alone.
+
+### How much risk the split saves
+
+Let $D_j(x,y)=\phi_j(x)-\phi_j(y)-\phi_j'(y)(x-y)$ for $x\ge0$ and $y>0$. For $c>0$,
+$$
+ D_j(cx,cy)=c^{1+j}D_j(x,y).
+$$
+For $j=0$ the extra linear term in the scaled generator cancels. In units of $a^k$ the true prefix and half-prefix averages are $1$, $z_-=2^{-k}$ and $z_+=2-2^{-k}$ respectively. On $E_n$ the empirical heights in these units converge uniformly to the same constants. So do the smoothed heights for KL since $1/n=o(t^k)$.
+
+Put $x=au$ in the prefix loss integral. The rescaled truth is $(k+1)u^k$, bounded on $[0,1]$, and all rescaled fitted heights stay bounded away from zero. Continuity and the scaling identity imply, uniformly on $E_n$,
+$$
+ D_\gamma(f,\widehat f_B)-D_\gamma(f,\widehat f_G)
+ =a^{H_\gamma}(J_{k,\gamma}+o(1)),\qquad
+ J_{k,\gamma}=\tfrac12\{\phi_\gamma(z_-)+\phi_\gamma(z_+)\}-\phi_\gamma(1)>0.
+$$
+Here $D_\gamma$ between functions denotes integrated loss. The linear terms in the limiting integrals vanish because each fitted constant is the average of the rescaled truth on its own cell. Strict convexity gives the positive sign. Off $E_n$ the two losses agree pointwise. The common right-hand part cancels on every sample, and all losses are integrable at each fixed $n$ by the width bound and KL mixing. Therefore
+$$
+ L[R_n(p_n)-\inf_{p\ge0}R_n(p)]
+ \ \ge\ L[R_n(p_n)-R_n(q_n)]
+ \ =\ (J_{k,\gamma}+o(1))L^{1/6}\to+\infty .
+$$
+This proves the claim without assuming anything about the risk on the rest of the density.
+
+For $k=1,\alpha=1,\gamma=0$, the explicit numbers are $t=n^{-1/3}L^{-1/12}$, $nt^3=L^{-1/4}$ and $J_{1,0}=\frac12\log(1/2)+\frac32\log(3/2)>0$. For $k=2,\alpha=1,\gamma=0$, even $r=2^{-1/3}$ is constant on the open slope.
+
+The construction uses unequal powers and the freedom to choose approximate fits. It leaves open the optimal price for exact or specified canonical selectors with zeros, and for matched powers on tame densities with zeros.
+
+## A separate obstruction for general Sobolev densities
+
+**Paper.** No independent AI or human referee has checked this argument. Even for matched KL powers the proposed constant need not be finite. Normalize
+$$
+ f(x)=c x^5(2+\sin(x^{-3})) \quad (x>0), \qquad f(0)=0
+$$
+to unit mass. This is $C^1$ on $[0,1]$ and belongs to $H^1$. Its derivative is $c[5x^4(2+\sin(x^{-3}))-3x\cos(x^{-3})]$. Near zero on $|\cos(x^{-3})|\ge1/2$ we have $|f'|\gtrsim x$ and $(f'^2/f)^{1/3}\gtrsim1/x$. The substitution $v=x^{-3}$ gives a divergent integral of $1/v$ over a fixed positive fraction of every period. Consequently $T_0=\int (f'^2/(6f))^{1/3}=\infty$.
+
+Finite monotonicity pieces prevent this particular divergence. On each monotone piece of a nonnegative absolutely continuous density, $\int_{\{f>0\}} |f'|/\sqrt f$ is at most twice the variation of $\sqrt f$, by applying the chain rule first to $\sqrt{f+\varepsilon}$ and taking a monotone limit. The integrand in $T_0$ is a constant times the two-thirds power of this quantity's integrand. This helps with the constants but the polynomial counterexamples still apply.
+
+## Positive stationary points
+
+**Conjecture.** The sharp price equivalence at the start of this note holds for every strictly positive nonconstant polynomial density on $[0,1]$, with the same assumptions on widths, powers and observable fits. Use $S=\{x:f'(x)\ne0\}$ for the two integrals. A natural larger class has a positive floor, finitely many flat and smooth pieces, and isolated finite-order stationary points with controlled derivatives. These conditions exclude an infinitely flat critical point. Tameness should be specified explicitly when used.
+
+At a positive stationary point $x_0$ where $|f'(x)|\asymp |x-x_0|^m$, write $h=(L/n)^{1/3}$. The nominal bin length is of order $h|x-x_0|^{-2m/3}$. It matches the distance to $x_0$ at
+$$
+ \delta_n\asymp (L/n)^{1/(2m+3)}.
+$$
+The integral of $f^\gamma/r$ over that core is $O(h)=o(1/L)$. This is a deterministic size estimate. The missing stochastic bound must also cover selected short bins and long bins crossing the core. On the surrounding dyadic annuli the local radius grows. Even at the optimal offset the mark intensity per cut is of order $r/L$ in the rare approximation, so uniformity for bounded radii alone will not justify summing the annuli. A useful intermediate target is a bound on that transition region before attempting the sharp limit.
