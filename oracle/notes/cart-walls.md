@@ -54,6 +54,8 @@ For a discarded child set only its $N$ to zero. Its $D$ still uses **all** the t
 
 In the continuum a prescribed site has zero winning probability. The proposed replacement uses the [two contact derivatives and the factor $r(t)/2$](cart-signed.md#inserting-4-into-a-prefix-integral) with raw transition kernels and $dt\,dz$. Do not substitute the finite-grid normal measure there. A proof needs a consistent lower integration rule for all terms, including positive crossing masses. Subtracting two lower approximations to passage probabilities is unsafe. The recursion also needs coverage of all reachable wall shapes, including arbitrarily close contacts.
 
+**Pilot results.** The [last two cuts on four incoming states](cart-integral.md) now have a finite-grid integration check, a small integer enclosure and a comparison with contact monitoring. A coarse dominance check can miss a discard. Even with the geometry refined, an ordinary finite-grid bridge can give a different stopping probability.
+
 **Pilot before a full calculation.** At the last one and two cuts, test the mass identity and score on actual incoming wall configurations from length 33, state 9. Compare with direct draws on the same small grid. Then enclose the conditional mean using adjacent wall bounds. Track the lost payment per terminal interval, including discarded mass and the width of the integration intervals. If this already consumes the observed margin of about 0.1, a full eight-cut enumeration at that resolution is unlikely to work.
 
 ## 4. Mesh evidence

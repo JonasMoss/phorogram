@@ -171,3 +171,51 @@ tail -n +2 walls.csv | diff - /tmp/walls.rows
 ```
 
 The domination check compares ceilings at every interior mesh site. It uses the analytic initial walls while the sampler approximates their law by polygonal walls and grid quadrature. It does not test continuous dominance between sites. Rows share seeds with the original pilot and use the same approximate sampler. These differences are diagnostics, with no certified approximation or uniformity over incoming states.
+
+## Integrating the final two cuts
+
+[The calculation](../../../notes/cart-integral.md) uses four [incoming states](wall_states.md)
+from the length-33 pilot. Run these commands here with assertions enabled.
+The direct rejection check uses NumPy. The small integer calculation uses
+standard Python and tests path 69 on four cells.
+
+```sh
+python3 -B check_integral.py
+python3 -B draw_walls.py --draws 1000000 > /tmp/wall-draws.csv
+python3 -B check_integral.py --draws /tmp/wall-draws.csv
+python3 -B enclose_four.py
+python3 -B enclose_four.py .001
+```
+
+To regenerate [integral.csv](integral.csv), first try a single grid and
+then the full table. The two-level calculation at 16 cells takes several
+minutes. Floating-point results can depend on the platform.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -Werror -pedantic -ffp-contract=off integral.cpp -o /tmp/integral
+/tmp/integral wall_states.csv 4 12 32
+python3 -B check_integral.py --generate /tmp/integral > /tmp/wall-integral.csv
+python3 -B check_integral.py --table /tmp/wall-integral.csv --draws /tmp/wall-draws.csv
+```
+
+The arguments after the file are the number of grid cells, quadrature
+orders for height and space, then optional wall padding, a single state
+name and the number of subdivisions for dominance tests. The latter
+defaults to the probability grid and must be a multiple of its size.
+`D` and `loose` are the tight and loose survival masses. The two errors
+check mass recovery at the root and in the children, relative to the
+incoming mass. The next four fields give conditional means under the
+tight constraints for one cut, two cuts with three walls, two cuts with
+full history and the removed payment. With padding, the three-wall
+calculation discards whenever the separate witnesses are possible.
+The low and high columns evaluate the corresponding conditional mean
+bounds before accounting for numerical errors.
+
+See [the integer arithmetic](enclose_four.md) and [the continuous
+monitoring diagnostic](wall_contact.md). To reproduce the missed discard,
+flat-wall checks, and polygonal approximations, run
+
+```sh
+OPENBLAS_NUM_THREADS=1 python3 -B wall_contact.py
+OPENBLAS_NUM_THREADS=1 python3 -B contact_bounds.py
+```
