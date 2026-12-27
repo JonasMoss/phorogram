@@ -91,8 +91,15 @@ now holds for any bounded measurable statistic. The [finite menu](lean/Penalised
 specialises it to the winning count per length. The [pressure reduction](PENALISED-PRESSURE-LEAN.md)
 gives the explicit four-price bound, the signed cost expansion and
 the comparison by sample-dependent repairs. Remaining work includes
-bounding the scale correlation, verifying the Brownian cost comparisons
-and transferring the pressure estimate to the empirical histogram.
+verifying the Brownian cost comparisons and transferring the pressure
+estimate to the empirical histogram.
+
+The [Gaussian refresh calculation](PENALISED-REFRESH-LEAN.md) now
+reduces the correlation estimate to a plan for redrawing coordinates
+and quantitative estimates for count changes, prediction misses and
+the number of innovations retained. The deterministic pruning test
+is verified for feasible moves. Constructing the plan with those
+estimates on the proposed grid remains open.
 
 ## Source search for Lean probability results
 

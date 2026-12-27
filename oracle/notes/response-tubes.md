@@ -22,9 +22,11 @@ proves the finite Gaussian derivative formula, including for the
 [winning count](../lean/Penalised/FastPressureGrid.lean).
 [PressureCount.jump](../lean/Penalised/FastPressureCount.lean)
 gives the final four-price comparison from approximate tuples.
-The [remaining inputs](../PENALISED-PRESSURE-LEAN.md) include the
-smallness of the score correlation in (1) and the Brownian estimates
-for those tuples.
+The [refresh calculation](../PENALISED-REFRESH-LEAN.md) proves (1)
+from local hypotheses, including the weighted retention estimate.
+It also verifies the deterministic implication behind (3) for feasible
+two-bin moves. The local stochastic estimates and the Brownian
+comparisons for the tuples remain open.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration
@@ -45,7 +47,10 @@ $$
 $$
 Ties between distinct partitions have probability zero by the
 finite Gaussian density and distinct quadratic forms (their
-step-function projection spaces differ). All comparisons below
+step-function projection spaces differ). For the count arguments
+in Lean we use [the fewest bins among maximisers](../lean/Penalised/FastPressureGrid.lean).
+This gives [count stability](../lean/Penalised/FastRefreshTies.lean)
+even on ties when the two winning scores transfer. All comparisons below
 are at one noise level at a time, with uniform constants.
 
 **Target.** We prove

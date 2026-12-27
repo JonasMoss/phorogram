@@ -25,7 +25,7 @@ The same homogeneous cost $F$ must work in all three rows.
 | Input | What a proof for the histogram must supply |
 |---|---|
 | [Finite experiment at two amplitudes](lean/Penalised/FastPressureScale.lean) | Construct a compact pool of attainable Brownian statistics. For the two grid winners, prove the approximation and wider-spacing estimates below. |
-| [Gaussian score correlation](lean/Penalised/FastPressureGrid.lean) | Prove the correlation of the count per length with the Gaussian scale score is $o(1)$ uniformly on the stated interval. |
+| [Gaussian score correlation](PENALISED-REFRESH-LEAN.md) | Verify the local count, cut and retention estimates for the proposed grid, or prove uniform $o(1)$ directly. |
 | [Empirical pressure increments](lean/Penalised/FastPressureComparison.lean) | Compare the change of the empirical optimum with the integrated change in the homogeneous cost, for the price ranges and signs below. |
 
 The first two inputs imply the [shape hypothesis](lean/Penalised/FastPressureSlope.lean).
@@ -137,7 +137,8 @@ Use the [finite menu](lean/Penalised/FastPressureGrid.lean) at central
 price $p$ with mesh $\delta$ and $m$ increments. It selects a maximiser of
 $\sum_I[(\Delta_I Y)^2/|I|-1]$ with a measurable tie rule, for
 $Y(x)=\sqrt6\,x^2/2+\sqrt\delta\sum_{(i+1)\delta\le x}z_i$.
-The menu is a parameter. The intended choice is the admissible grid
+The tie rule takes the fewest bins among score maximisers. The
+menu is a parameter. The intended choice is the admissible grid
 partitions in [the finite experiment](notes/response-tubes.md#the-finite-experiment).
 Write $G_p(z)$ for the winning count divided by $m\delta$ and
 $C_p(t)=\mathbb E G_p(tZ)$ for iid standard normals $Z$.
@@ -164,8 +165,10 @@ then bounds $|N-(2F(t)/3-t(-X-2tQ)/2)|$ by $13Ke$.
 $$
  0\le\sqrt p[j(p+1)-j(p)]\le4p|C_p(d)-C_p(a)|+184K/\sqrt p .
 $$
-This is the finite-to-limiting step. The small correlation and the
-tuple comparisons for the Brownian model remain to be proved.
+This is the finite-to-limiting step. The [refresh argument](PENALISED-REFRESH-LEAN.md)
+now proves the small correlation from local estimates. The estimates
+for the proposed grid and the tuple comparisons for the Brownian model
+remain to be proved.
 
 ## Verification
 
@@ -174,5 +177,5 @@ From the repository root run
     lake build Penalised
     lake env lean oracle/lean/PenalisedPressureAudit.lean
 
-All 109 audited theorems use only propext, Classical.choice and Quot.sound.
+All 111 audited theorems use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
