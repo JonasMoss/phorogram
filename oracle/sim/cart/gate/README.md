@@ -75,6 +75,16 @@ For the [two-sided barrier](../../../notes/cart-barrier.md) run `python3 -B barr
 
 The [child-dependent thresholds](../../../notes/cart-shape.md) use the finer grid of 256 layers. Run `python3 -B shape.py` to reproduce the current bounds from scratch. The uniform eight-cut minimum is 658939 millionths. The full table gives 973074 millionths from 24 before the offset and 1001666 after adding 0.259 in raw units.
 
+For the [constraint on the longer child](../../../notes/cart-parent.md), run the following in this directory
+
+```sh
+python3 -B parent.py --eight
+python3 -B parent.py --probes
+python3 -B check_parent.py
+```
+
+The first run uses the straight upper line and computes both full pruning and the eight-cut score. It gives 1021464 millionths in the full table with offset 0.259, 683603 uniformly at eight cuts and 842027 at length 33. The second run adds four tests within the search window and gives the same full minimum. Both use integer lower sums. The last script checks slope rounding and compares the collar and probe integrals with separate floating-point calculations using NumPy and SciPy. The numerical diagnostics are separate from the proof inputs.
+
 ### Strip arithmetic
 
 [strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives

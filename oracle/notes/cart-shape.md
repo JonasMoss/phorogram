@@ -64,7 +64,7 @@ Run from the repository root
 
 ```sh
 python3 -B oracle/sim/cart/gate/shape.py
-lake build HaarRisk.CartLayers
+lake build HaarRisk.CartLayers HaarRisk.CartParent
 lake env lean oracle/lean/CartCheck.lean
 ```
 
@@ -72,4 +72,4 @@ The unshifted full table from 24 gives 973074 millionths. The eight-cut calculat
 
 [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the child-cost implication, switch floor, displacement estimates and the implication for full risk assuming the numerical bounds. It also proves the [assignment inequality](cart-layers.md#1-allocating-the-layers) used when integrating the thresholds. The conditional probability argument and the integer arithmetic in the scripts are outside Lean.
 
-The new estimate still minimizes over arbitrary inherited upper restrictions. A next step is to retain at least the immediate parent's actual wall in the comparison for the longer child. Its active portion always includes the half of the search interval closest to the parent split, since that child has length at least half its parent's length.
+The new estimate still minimizes over arbitrary inherited upper restrictions. The [parent calculation](cart-parent.md) retains a bound on the immediate parent's wall for the longer child. Its active portion always includes the half of the search interval closest to the parent split, since that child has length at least half its parent's length.

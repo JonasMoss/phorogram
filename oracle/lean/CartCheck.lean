@@ -22,6 +22,7 @@ import HaarRisk.CartSigned
 import HaarRisk.CartWedge
 import HaarRisk.CartMidpoint
 import HaarRisk.CartLayers
+import HaarRisk.CartParent
 
 open OracleCount.Cart
 
@@ -236,3 +237,14 @@ open OracleCount.Cart
 #print axioms Layers.switch_floor
 #print axioms Layers.displaced
 #print axioms Layers.restore
+#print axioms Parent.reach
+#print axioms Parent.transfer
+#print axioms Parent.radius
+#print axioms Parent.probe
+#print axioms Parent.collar
+#print axioms Parent.escape
+#print axioms Parent.no_small
+#print axioms Parent.inside
+#print axioms Parent.remove
+#print axioms Parent.budget
+#print axioms Parent.restore
