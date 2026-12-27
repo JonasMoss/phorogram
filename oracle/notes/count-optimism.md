@@ -2350,6 +2350,8 @@ $$
        \left(\frac{2\log n}{3n}\right)^{2/3}.
 $$
 Thus perfect CIC matches hindsight even though $n^2w\to0$.
+The [extension to polynomial widths](#polynomial-widths-and-smaller)
+rules out any positive lower width scale as a necessary condition.
 The proof below has had no AI referee. No human has read this.
 
 The idea is to separate the gain from isolating observations
@@ -3186,6 +3188,126 @@ and the long scan costs $o(T)$. Thus (20) gives $D_k/T=g_0+o(1)$
 simultaneously on the list. The $O(nL)$ bound off the good event
 completes the proof in mean.
 
+### Polynomial widths and smaller
+
+**Paper.** The same conclusion holds for **every sequence**
+$0<w\le n^{-K}$ with a sufficiently large fixed $K$, with the
+density, fits, mixing and scoring of section 9. The exponent here
+is a sufficient bound. This argument does not locate the transition
+to other spacing regimes.
+
+Only the reduction to paths and the estimates at the two ends of
+the count list need changing. Fix the interval and spacing events
+in that reduction with failure probability $O(n^{-20})$ and
+minimum spacing $n^{-b_1}$, taking $b_1$ large and fixed. Use
+$\delta=n^{-2b_1}$ as the spike cutoff and $a_n=\log(1/(nw))$.
+All constants in what follows, except $K$, can be chosen independently
+of $w$. Take $K>4b_1$ and increase it at the end. We justify the
+bounds on the means for arbitrarily small $w$ below.
+
+**Small counts.** For $k\le 2cd+2$ the number $q$ of spikes
+may be less than $j$. Let $B_s^*$ be the minimum population bias
+in total units over $s$ intervals. On the good event,
+$$
+ V_k=\max_{0\le q\le j}\{q a_n-B^*_{k-q}\}
+       +O(k L+n^{1/3}+\sqrt{(n/k^2)n^{1/3}}).
+ \tag{32}
+$$
+For the upper estimate use (18) on the remaining intervals with
+ordinary, possibly free endpoints. An occupied nonspike has
+$A\le C L$. Indeed for $y\ge C_0 L$ use the interval bound and
+for $y<C_0 L$ use the same lower-tail spacing test as in the
+proof of (19) with one point fewer, starting at the first
+observation. Changing the count by one costs $O(L)$ since the
+width is at least $\delta$. Empty bins have $y=O(L)$. Extend
+the nonspikes to cover the spikes at bias cost $O(n k\delta)$
+by testing the old heights. The cross bound applies also with
+free endpoints by the same cell proof. The omitted spike terms
+after subtracting $q a_n$ are bounded above by $O(k)$, using
+the reference and the linear terms in $A$. This gives the upper
+estimate as for the small counts following (22).
+
+For a lower trial take the bias minimiser for $s=k-q$ and use
+$q$ of its $s-1$ internal boundaries to isolate single observations.
+Its smallest length is at least $c_1/s$. Indeed splitting the
+widest interval at the middle saves at least a constant times
+$n l_{\max}^3$ by strict slope. Merging the shortest into a
+neighbour costs at most $C n l_{\min}l_{\max}^2$ by testing
+the neighbour's height. If necessary split first and merge into
+the adjacent half. Thus an arbitrarily small ratio is impossible,
+and zero widths are excluded by strict improvement. Move the
+chosen boundaries to observations within $O(L/n)$ and expand to
+width $w$, with cost $O(kL)$ in bias. Formula (18) with the new
+gaps and the nonnegative noise gives the lower bound. This proves
+(32). Since $B_s^*\asymp n/s^2$ and the loss always dominates the
+projection bias at $k$, the centred error in (32) still excludes
+$j<cd$ for sufficiently small fixed $c$. Fix such a $c$ now.
+
+**The relevant counts.** Suppose $cd\le j\le n$ and a fit has
+$q=j-u$ spikes, $u\ge1$. There are at most $2u+1$ extra free cuts
+in the gaps between spikes. We claim
+$$
+ V_k\le q a_n+F_j+C_c(u+1)L.                                \tag{33}
+$$
+Collapse the spikes to marks, extending their neighbours as before.
+Within each gap erase empty pieces by merging into occupied ones,
+if present. Each added empty piece has length $O(L/n)$, so the
+cost is $O(L)$ per piece. Indeed for an occupied interval with
+count $r$ extending mass by $v$, the loss is at most
+$r\log(1+C v/y)$. Use $r\le C(y+L)$, $y\ge n\delta/2$ up to a
+fixed lower density factor, and the same spacing bound for
+$r-1$ when $y$ is small. More explicitly, if $y<L$ and
+$v=O(L)$, $r\log(1+C L/y)\le A(r,y)+r\log(C' L/r)+r=O(L)$.
+A completely empty gap is left as one piece.
+
+Replace each remaining free cut by the last observation on its
+left in that piece, marking it. These marks are distinct. Movements
+are at most $O(L/n)$ and changes of count at most one per piece.
+Expansions have the bound just given, contractions cannot hurt at
+fixed count, and deleting one point costs at most $O(L)$ by the
+polynomial bound on the original height. Thus the reward apart
+from $q a_n$ is bounded by that of a path with between $q$ and
+$q+2u+1$ marks plus $O((u+1)L)$. Bring the number to $j$ as in
+(23). Each addition costs $O(L)$, each deletion at count above
+$j$ costs $O_c(L)$ by the cheap adjacent pair. This proves (33).
+But a $j$-mark trial earns at least $j a_n+F_j-O(1)$, including
+when a redundant cut is needed. Since $a_n\ge(K-1)L$, choosing
+$K$ sufficiently large excludes every $u\ge1$. With all $j$
+spikes present (19) and (20) follow as before. For the spike
+contribution in (20) use $n\delta\log(1/\delta)$ to bound the
+error per spike uniformly, by monotonicity of $v\log(1/v)$ at
+zero.
+
+**Large counts and centring.** For $k\ge2n+1$ the earlier trials
+still give $V_k=n a_n+O(n)$. Every point outside a spike costs
+at least $a_n-2b_1 L$ against the upper reward $a_n$ per point.
+Hence at most $C n/((K-1-2b_1)L)$ such points remain. The count
+bound $y\le C(r+L)$ on their occupied bins shows that the total
+true probability of all occupied bins is less than $1/2$ for
+$K$ large, including the spikes. Thus $D_k\ge n L/2-O(n)$ by
+the empty terms of the divergence decomposition, enough to exclude
+all these counts simultaneously.
+
+For clarity, no upper bound on $a_n$ was used implicitly in
+taking expectations. Let $s$ be the smallest sample spacing,
+including endpoints. On $s>10\sqrt w$ the centred remainder
+$V_k-\min(j,n)a_n$ is bounded in absolute value by
+$C n(1+L+|\log s|)$ for every count. Use the singleton trials
+for the lower bound, and for the upper bound at most $\min(j,n)$
+occupied intervals shorter than $s/3$, each containing one point.
+Here define $j=\lfloor(k-1)/2\rfloor$ also beyond $2n+1$.
+Since $\Pr(s<v)\le C n^2v$, the remainder on discarded events
+has negligible mean by Cauchy–Schwarz. On $s\le10\sqrt w$ use
+$C n(1+L+a_n)$ times the probability $O(n^2\sqrt w)$, uniformly
+negligible for our $K$. The loss bound $D_k\le C nL$ is unchanged.
+This proves the extension.
+
+In particular, for this density there is no positive deterministic
+lower scale $b_n$ giving a necessary condition $w/b_n\to\infty$
+for perfect likelihood CIC to match hindsight over all small
+width sequences. Take $w=\min(n^{-K},b_n/n)$. This leaves open
+whether equivalence to hindsight can fail at intermediate widths.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
@@ -3194,7 +3316,7 @@ completes the proof in mean.
 * **Paper.** [The threshold](#8-the-threshold-for-perfect-cic)
   and [exceptional clusters](fit-then-count.md#6-sparse-counts-and-exceptional-clusters)
   received two independent AI reviews. No human has read them.
-  For small minimum widths $w$, the key scale is $n^2w$.
+  For least squares at small widths $w$, the key scale is $n^2w$.
   The expected risk ratio can tend to one even when the leading
   constants vary across subsequences.
 * **Paper.** [One split](#estimating-growing-count-optimism-from-one-sample)

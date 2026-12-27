@@ -276,7 +276,9 @@ In Lean are the steps from uniform bounds to selection ([`Row.oracle_limit`](../
 [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)), but not the bounds.
 
 **Likelihood has a different answer** (Paper, [proof](../notes/count-optimism.md#9-likelihood-below-the-pair-scale), no AI referee).
-For $f(x)=1/2+x$ perfect AIC can match hindsight in forward KL even far below $n^{-2}$.
+For $f(x)=1/2+x$ perfect AIC matches hindsight in forward KL for
+[all sufficiently small widths](../notes/count-optimism.md#polynomial-widths-and-smaller), including $n^{-\beta}$ for sufficiently large fixed $\beta$.
+Thus no positive lower width scale can be necessary.
 Fit by raw likelihood and mix with uniform mass $1/n$ on both training and test data.
 The large reward for isolating observations then cancels from the centred criterion.
 Without mixing every count above one has infinite expected forward KL.
