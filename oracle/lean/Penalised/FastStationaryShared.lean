@@ -46,7 +46,7 @@ theorem exterior (hd : P.derivative ≠ 0) (hl : Tendsto L atTop atTop)
     filter_upwards [hl.eventually (eventually_gt_atTop 0)] with i hi
     rw [root,one_div,Real.inv_rpow hi.le,div_eq_mul_inv]
   have ht' := (ht.pow 3).const_mul b₀
-  norm_num at ht'
+  rw [zero_pow (by decide), mul_zero] at ht'
   filter_upwards [hl.eventually (eventually_gt_atTop 0),ht'.eventually (gt_mem_nhds hc)]
     with i hi hlt y hy h
   have hq : 0 < 1/L i := by positivity
@@ -54,7 +54,7 @@ theorem exterior (hd : P.derivative ≠ 0) (hl : Tendsto L atTop atTop)
     rw [mul_assoc,← mul_pow]
     exact hlt.trans hy
   rw [show log (L i)^16/L i = log (L i)^16*(1/L i) by ring, mul_pow, ← mul_assoc]
-  refine local_bound (k:=k) hq hQ hb ?_
+  refine StationaryExterior.local_bound (k:=k) hq hQ hb ?_
   by_cases hz : P.derivative.IsRoot z
   · have hh := h z (Finset.mem_filter.mpr
       ⟨Multiset.mem_toFinset.mpr ((mem_roots hd).mpr hz),hx⟩)
@@ -118,6 +118,7 @@ theorem shared (u : ℝ) (hd : P.derivative ≠ 0) (hl : Tendsto L atTop atTop)
     filter_upwards [hr,hl.eventually (eventually_gt_atTop 0),hv.eventually (eventually_ge_atTop 1)]
       with i hi hp hv'
     have hp' := hp.trans_le (lev_ge _ hi.1)
+    simp only [Pi.div_apply]
     rw [speed,duration,max_eq_right hv']
     field_simp
     <;> ring

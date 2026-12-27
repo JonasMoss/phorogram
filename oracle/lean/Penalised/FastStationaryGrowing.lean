@@ -206,7 +206,7 @@ theorem surcharge (u : ℝ) (hl : Tendsto L atTop atTop) (hr : ∀ᶠ i in atTop
 theorem antitone (L r x o C : ℝ) : Antitone (shifted L r x o C) := by
   intro u v huv
   unfold shifted placed
-  apply measureReal_mono
+  refine measureReal_mono ?_ (measure_ne_top _ _)
   rintro p ⟨t,ht,hb,d,hd,h⟩
   refine ⟨t,ht,hb,d,hd,?_⟩
   unfold ScanBlocks.threshold at h ⊢

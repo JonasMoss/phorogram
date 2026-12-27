@@ -137,6 +137,7 @@ theorem coefficient (hl : Tendsto L atTop atTop)
   filter_upwards [hr,hl.eventually (eventually_gt_atTop 0)] with i hi hp
   have hp' := hp.trans_le (lev_ge _ hi.1)
   have hr' := zero_lt_one.trans_le hi.1
+  simp only [Pi.div_apply]
   rw [coeff,speed,sqrt_mul hr'.le,sqrt_div hp'.le]
   have := sqrt_pos.mpr hp
   field_simp

@@ -419,8 +419,9 @@ constant as the tile approaches a stationary point. This is a candidate short
 bin on a deterministic cell. Selection by the fitted histogram also
 involves the competing scores outside the cell.
 
-The linked Stationary modules in this section are unchecked Lean
-drafts. No independent AI agent has
+The linked Stationary modules in this section compile in Lean, with
+standard axioms only. Nobody has compared their statements with the text
+below, so the marks there still say **Paper**. No independent AI agent has
 checked these arguments. No human has read these proofs.
 
 #### The two-path scan

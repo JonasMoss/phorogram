@@ -106,7 +106,9 @@ theorem at_sample {s : ScanPooled.Setup f D y h τ σ C c L n} (k : Coupled s A 
       ready.small.trans (le_mul_of_one_le_right hr.le hd),ready.height,ready.cell⟩
   unfold Tests
   intro X f₀ p W j o T l u ho ht hlo hup hl' hu' h₁ h₂ cost
-  have hx := ScanLongEnvelope.interval ready.pos henv hlo hup hl' hu'
+  have hx := fun t (ht : t ∈ Icc l u) => henv t (Icc_subset_Icc hlo hup ht)
+    ⟨hl'.trans (add_le_add_right (mul_le_mul_of_nonneg_left ht.1 ready.pos.le) y),
+      (add_le_add_right (mul_le_mul_of_nonneg_left ht.2 ready.pos.le) y).trans hu'⟩
   have hc := ScanControl.control ready.start s.sign sm.orient sm.lower sm.derivative
     sm.variation acc (on_success hw) fit ho ht hr' (by positivity) hsize hx
   have happrox := ScanScoreRate.approx (x:=x) rd ha hb h₀ s.sign hr' hZ' h₁ h₂ hc cost

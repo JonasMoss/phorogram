@@ -78,7 +78,7 @@ theorem local_budget (H : Bounds P b B M) (hh : 0 < h) (hR : 0 ≤ R)
   have hp := zero_lt_one.trans_le hd.1
   let m := |curve P.derivative y| + M*(h*(R*d))
   refine ⟨m,by unfold m; positivity,?_,?_⟩
-  · have ha : |curve P.derivative y|*d*√d ≤ √(6*B) := by
+  · have ha : |curve P.derivative y| * d * √d ≤ √(6*B) := by
       apply (le_sqrt (by positivity) (mul_nonneg (by norm_num) H.upper)).mpr
       rw [mul_pow,mul_pow,sq_abs,sq_sqrt hp.le]
       calc

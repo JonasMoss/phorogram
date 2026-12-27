@@ -1673,6 +1673,24 @@ list of empirical least-squares fits. Estimating the correction
 from one sample, and the corresponding question for smoothed
 likelihood, remain open.
 
+## Where to resume
+
+* **Lean.** [Two bins](#two-bins-under-iid-sampling)
+  covers iid data from $f(x)=1/2+x$ with minimum width $1/10$, including
+  the factor four. Build from the root with `lake build HistogramAIC`.
+* **Paper.** [The threshold](#8-the-threshold-for-perfect-cic)
+  and [exceptional clusters](fit-then-count.md#6-sparse-counts-and-exceptional-clusters)
+  received two independent AI reviews. No human has read them.
+  For small minimum widths $w$, the key scale is $n^2w$.
+  The expected risk ratio can tend to one even when the leading
+  constants vary across subsequences.
+* **Next Lean step.** Prove the joint factorial moment limit for
+  [two sample blocks](fit-then-count.md#the-sample-on-a-fixed-block).
+  Count raw tuples there and keep one reward per location in the
+  optimisation. Then connect the conditional bias derivative to the
+  random stretches and the full count comparison. The three
+  [simulations and saved outputs](../sim/cic/) are reproducible from source.
+
 ## Earlier work
 
 The [MSc source](https://github.com/JonasMoss/cuberoot) credits Nils Lid

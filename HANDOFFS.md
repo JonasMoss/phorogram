@@ -1,0 +1,17 @@
+# Handoffs
+
+*Work that an agent stopped halfway, one row each. State of 27 December 2026. No human has read any of it.*
+
+The instructions for going on are in the topic's own note. This page only says what the question is, how far it got and where to start. Delete a row when its work is finished or given up.
+
+| Topic | Question | How far | Resume at |
+|:--|:--|:--|:--|
+| Choosing the number of bins (CIC) | When does the exact AIC correction do as well as hindsight for irregular histograms? | **Paper**, sections 7 and 8 answer it for small widths, section 8 refereed by two AI agents. Two bins in **Lean** | [Where to resume](oracle/notes/count-optimism.md#where-to-resume): the two-block limit in Lean. Estimating the correction from one sample is open |
+| Fixed number of bins | What is the limit law of the fitted cuts and heights? | **Paper**, 41 pages in six notes, not refereed | [Handoff](oracle/note/fixed-bin/README.md#where-to-resume): referee note VI first |
+| Sharp price with stationary points | Does the price $L+\frac{11}3\log L+s_*$ hold for polynomial densities whose slope vanishes somewhere? | The loss near stationary points is in **Lean**. The scan estimates for growing bins compile in Lean, but nobody has compared them with the text. The choice of the cuts is open | [Growing bin lengths](oracle/notes/critical-optimum.md#growing-local-bin-lengths) |
+| Penalized fit against equal bins | Is the best constant $K_*$ of the penalized fit above $r_*\approx0.8255$? | **Computer-assisted** bounds on single paths. The bound on the mean is open | [Radius six](oracle/notes/knot-noise.md#resuming-the-radius-six-calculation) |
+| The constants $C$ and $c$ | Useful proved bounds for the oracle constant and the grid correction | **Computer-assisted**: $0.1257<C<0.2460$, $0.0110<c<1.1652$ | [Handoff](oracle/sim/constc/README.md#research-handoff): referee section 3e |
+| Forests of irregular histograms | How much does averaging gain over tuned averaged shifted histograms? | **Paper**, not refereed, and **Simulation** | [Handoff](forest/README.md#handoff): the pilot misses fine ripples |
+| CART from one long interval | Does middle-half CART lose to equal bins even with perfect pruning? | Work was lost with its machine. A partial reconstruction is in [pull request 27](https://github.com/JonasMoss/phorogram/pull/27), a draft | [Status](oracle/notes/cart-status.md) |
+
+Older plans are in [the oracle handoff](oracle/notes/handoff.md). New results that only need finishing are under [stragglers](CONSOLIDATION.md#stragglers).
