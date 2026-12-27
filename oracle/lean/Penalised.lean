@@ -23,6 +23,7 @@ public import Penalised.FastCross
 public import Penalised.FastExpansion
 public import Penalised.FastRealized
 public import Penalised.FastTransfer
+public import Penalised.FastExample
 public import Penalised.FastExpectation
 public import Penalised.FastKL
 public import Penalised.FastSmoothKL
@@ -310,5 +311,7 @@ profile_deriv, uniform_bridge and estimator_mise_of_block_approx are described
 in oracle/PENALISED-TRANSFER-LEAN.md. That transfer uses BlockApprox.
 estimator_mise_limit proves the full H¹ limit directly via fixed patches
 and interval bounds. See oracle/PENALISED-EDGE-LEAN.md.
-See oracle/PENALISED-LEAN.md for the model, normalisation and scope.
+Fast.price_jump and Fast.linear_jump show that the fast-width hypotheses hold
+for concrete densities. See oracle/entries/width-and-price.md for the model,
+normalisation and scope.
 -/

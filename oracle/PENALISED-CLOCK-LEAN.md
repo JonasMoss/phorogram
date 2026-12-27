@@ -1,7 +1,7 @@
 # Brownian clock freezing and the empirical path approximation
 
 [Local.coupling_limit](lean/Penalised/ClockLimit.lean) proves equation (15)
-of [the H¹ notes](notes/h1-fixed-width.md) on deterministic ordered blocks.
+of [the H¹ notes](entries/width-and-price.md) on deterministic ordered blocks.
 It does not assume `BlockApprox`. The [sharp risk transfer](PENALISED-TRANSFER-LEAN.md)
 via tilted optima assumes that comparison. The [whole-interval proof](PENALISED-EDGE-LEAN.md) bypasses it.
 

@@ -15,7 +15,7 @@ $$
 C_\gamma(f)=\frac{1}{2\sqrt[3]{6}}\int_0^1
  f^\gamma\left(\frac{(f')^2}{f}\right)^{1/3}.
 $$
-For the truth-first [normalized divergence](notes/power-penalties.md)
+For the truth-first [normalized divergence](entries/width-and-price.md)
 $D_\gamma$, the following two limits hold in each case marked yes.
 $$
 \mathbb E\left|d_n^2D_\gamma(f,q_n)-C_\gamma(f)\right|\to0,

@@ -49,7 +49,7 @@ $$
 d^2D_\alpha(f,\widehat f_D)\ \longrightarrow_{P}\ \kappa M.
 $$
 The divergence is the integral over each bin of the Bregman residual
-with truth first, using the [normalized generators](notes/power-penalties.md).
+with truth first, using the [normalized generators](entries/width-and-price.md).
 The proof also shows the probability of any empty fitted bin tends to
 zero. At power zero, Lean uses a real-valued log convention at zero.
 The expression agrees with twice forward KL on the event of positive

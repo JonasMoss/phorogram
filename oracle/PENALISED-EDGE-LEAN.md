@@ -1,7 +1,7 @@
 # Sharp expected risk on the whole unit interval
 
 [estimator_mise_limit](lean/Penalised/EdgeLimit.lean) is the unconditional
-critical-width theorem for the [penalised least-squares estimator](PENALISED-LEAN.md).
+critical-width theorem for the [penalised least-squares estimator](entries/width-and-price.md).
 Import `Penalised` and open `OracleCount.Penalised`.
 
 ## Theorem

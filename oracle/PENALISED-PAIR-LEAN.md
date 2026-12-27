@@ -3,7 +3,7 @@
 [FastTouch.lean](lean/Penalised/FastTouch.lean) proves `touching_pairs` in
 `OracleCount.Penalised.Extreme`. This is the pair counterpart of the
 [single-bin theorem](PENALISED-EXTREME-LEAN.md) for the noise estimate in
-[How much to charge, §1](notes/width-optimal-price.md).
+[How much to charge, §1](entries/width-and-price.md).
 
 ## Finite-sample theorem in Lean
 

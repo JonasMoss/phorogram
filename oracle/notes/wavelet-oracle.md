@@ -12,7 +12,7 @@ Every finite interval partition can be built by such splits. Its empirical histo
 
 The decrease in squared distance to any target $q$ is
 $g=2(P_n\psi)\langle q,\psi\rangle-(P_n\psi)^2$. Within a prescribed tree the best total improvement satisfies
-$V_I=\max(0,g_I+V_L+V_R)$, with zero at terminal nodes. A negative parent can pay for access to profitable children. Allowing a choice of split adds a maximum over split points. For all interval partitions, additive leaf costs allow the cheaper prefix dynamic program. See also [our pruning certificates](exact-pruning-lean.md).
+$V_I=\max(0,g_I+V_L+V_R)$, with zero at terminal nodes. A negative parent can pay for access to profitable children. Allowing a choice of split adds a maximum over split points. For all interval partitions, additive leaf costs allow the cheaper prefix dynamic program.
 
 This separates two freedoms. One can choose which coefficients to keep, and one can choose the basis itself. Even giving the first freedom to an oracle without any ancestry constraint leaves a strict gap.
 

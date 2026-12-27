@@ -3,6 +3,13 @@
 How much does seeing the data change the best partition? The project studies
 both the loss attained by the histogram and the number of bins it uses.
 
+## Entries
+
+Each entry covers one topic and can be read alone. More are planned in
+[CONSOLIDATION.md](../CONSOLIDATION.md).
+
+- [Least width and price per bin](entries/width-and-price.md): what it costs to choose the bins by their fit to the data
+
 ## Manuscripts
 
 - [Histogram bin selection before and after sampling](note/histograms.pdf) and [supplement](note/supplement.pdf)

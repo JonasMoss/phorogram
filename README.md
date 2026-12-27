@@ -9,7 +9,7 @@ Four projects on density estimation share a [reference library](literature/READM
 | [Forest](forest/README.md) | What is gained by averaging many histograms from split trees, and when is the gain lost? | [Averages of split trees](forest/notes/forests.md) |
 | [Cantor](cantor/README.md) | How well can translated Cantor staircases approximate a smooth density? | [Research notebook](cantor/notes/cantor-histograms.md) |
 
-The notes are due for a clean-up, see the [proposal](CONSOLIDATION.md).
+The notes are being cleaned up, see the [plan](CONSOLIDATION.md).
 
 ## Working directories
 

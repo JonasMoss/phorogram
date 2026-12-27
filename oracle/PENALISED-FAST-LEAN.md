@@ -1,7 +1,7 @@
 # Fast shrinking floors and the upper penalty transition in Lean
 
 [FastPrice.lean](lean/Penalised/FastPrice.lean) proves a stability result
-for the comparison in [How much to charge, §4](notes/width-optimal-price.md).
+for the comparison in [How much to charge, §4](entries/width-and-price.md).
 The empirical inequalities below are hypotheses. The earlier
 [exact cell calculation](lean/Penalised/Price.lean) supplies the cubic
 identity. The new theorem allows random errors in the objective, the
@@ -11,7 +11,7 @@ bias bound and the noise bound, as well as a moving price.
 
 For $w_n=o(n^{-1/3})$ write $\Lambda=2\log(n^{-1/3}/w_n)$,
 $h=(\Lambda/n)^{1/3}$ and $d=1/h$. In the dense regime
-$nw_n/\log n\to\infty$, the [draft](notes/width-optimal-price.md)
+$nw_n/\log n\to\infty$, the [draft](entries/width-and-price.md)
 proposes maximising the total power score minus $p\Lambda W_\alpha$
 where $W_\alpha=\sum_I g_I^\alpha(1-N_I/n)$.
 This uses twice log likelihood at $\alpha=0$. The price on the ordinary

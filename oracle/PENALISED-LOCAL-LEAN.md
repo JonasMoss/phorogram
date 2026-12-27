@@ -2,7 +2,7 @@
 
 See [common cuts](PENALISED-CUT-LEAN.md) for finite-horizon differentiation and the proof of the limiting derivative.
 
-The [finite-sample rate](PENALISED-LEAN.md) concerns the actual histogram.
+The [finite-sample rate](entries/width-and-price.md) concerns the actual histogram.
 Here two local calculations prepare for sharper results. The Brownian **mean optimum**
 has a limit throughout the tilt strip. Identifying the **mean loss** uses a derivative.
 The faster-width price calculation is deterministic.

@@ -1,0 +1,221 @@
+# Least width and price per bin
+
+*Written by an AI agent. No human has read this. The literature check is not done, so nothing here is claimed to be new.*
+
+## The answer
+
+Fit a histogram by choosing the partition with the best score, least squares or
+likelihood, among all partitions into bins of width at least $w$. Charge a price
+$\lambda$ for each bin. How does the loss depend on $w$ and $\lambda$?
+
+* **Width of order $n^{-1/3}$.** The loss is of the best order, $n^{-2/3}$, at any fixed
+  price, even zero. The constant depends on the width and the price.
+* **Smaller widths.** A raw fit finds bins that contain only noise. The loss is at least
+  of order $(L/n)^{2/3}$ with $L=2\log(n^{-1/3}/w)$, so the rate $n^{-2/3}$ is lost, and no price
+  fixed in advance avoids it. For $w=n^{-\beta}$ this is a power of $\log n$.
+* **The price has to be about $L$.** Just above $L$ the loss has the least possible
+  constant $C$. Just below, it is $3C$. At half of $L$ and lower it is of larger order.
+
+So a complexity penalty cannot replace a sensible least width. Equal bins with a good width have
+the rate $n^{-2/3}$. The best histogram for the sample has it too, with a
+smaller constant. The logarithm is what one pays for letting the data choose among
+very many partitions by their fit.
+
+![Loss against price: the constant jumps from 3C to C at the critical price.](width-and-price.svg)
+
+*Limit of the scaled loss, divided by its least value $C$, at price $qL$.
+For $q>1$ only the bias part is in Lean.*
+
+## Setting
+
+A sample of size $n$ comes from a density $f$ on $[0,1]$. A partition $D$ has half-open
+bins $I$ with counts $N_I$ and heights $\hat f_I=N_I/(n|I|)$. Let $\phi_1(y)=y^2-y$ and $\phi_0(y)=2y\log y$,
+and in general $\phi_\alpha''(y)=2y^{\alpha-1}$ with $\alpha\ge0$. The rule picks any partition
+with bins of width at least $w$ whose score
+$$n\sum_{I\in D}|I|\,\phi_\alpha(\hat f_I)\;-\;\lambda\sum_{I\in D}\hat f_I^{\,\alpha}\Bigl(1-\frac{N_I}n\Bigr)$$
+is within one unit of the supremum. For $\alpha=0$ this is twice the log likelihood minus
+exactly $\lambda(|D|-1)$. So prices are on the scale of $\chi^2$, and AIC is $\lambda=2$.
+For $\alpha=1$ it is least squares, with a price proportional to the height.
+
+The loss $D_\gamma(f,\hat f)$ is the Bregman divergence of $\phi_\gamma$, with the true density first.
+It is the integrated squared error for $\gamma=1$ and twice the Kullback–Leibler divergence
+for $\gamma=0$. In that case the heights are first mixed with a uniform density of weight
+$1/n$, because an empty bin makes the divergence infinite. The powers $\alpha$ and $\gamma$ need not agree.
+
+**Fast widths** means $L\to\infty$ and $nw/\log n\to\infty$. So $w$ is much smaller than
+$n^{-1/3}$ and much larger than $\log n/n$. In the results for fast widths we use
+$$L=2\log\frac{n^{-1/3}}w,\qquad C_\gamma=\frac1{2\sqrt[3]6}\int_0^1f^\gamma\Bigl(\frac{f'^2}f\Bigr)^{1/3},
+\qquad R_n(\lambda)=\Bigl(\frac nL\Bigr)^{2/3}\mathbb E\,D_\gamma(f,\hat f).$$
+For squared error $C_1=0.275\int(f|f'|)^{2/3}$.
+
+**Densities.** The theorems for fast widths are proved for a class called
+[`Model`](../lean/Penalised/FastAssembly.lean): $f$ is continuous and positive, with regularity conditions
+on its pieces. [`model_of_slope`](../lean/Penalised/FastExample.lean) shows that it contains every positive
+$f$ in $C^2$ with $f'\ne0$ on $[0,1]$. Several pieces and flat stretches fit
+the definition as well, but no such example is assembled in Lean.
+
+## Results
+
+### 1. Width of order $n^{-1/3}$
+
+**Theorem 1** (Lean, [`estimator_mise_limit`](../lean/Penalised/EdgeLimit.lean)). *Let $f\in H^1[0,1]$ be any density,
+zeros allowed, and use least squares ($\alpha=1$). Let $n^{1/3}w\to c>0$, with a fixed price $\lambda\ge0$ and
+a fixed tolerance $\delta>0$ in place of one unit. Then*
+$$n^{2/3}\,\mathbb E\int(\hat f-f)^2\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\lambda\Bigr),$$
+*where $\mathcal C(\theta,\lambda)$ is the loss per unit of length of the same rule for Brownian motion with slope
+$\theta$ and least width 1.*
+
+A finite-sample bound with the same rate is in [`h1_mise_bound`](../lean/Penalised/Rate.lean)
+(Lean). The function $\mathcal C$ has no closed form, and there is no version for the likelihood.
+
+### 2. The jump at the critical price
+
+**Theorem 2** (Lean, [`price_jump`](../lean/Penalised/FastExample.lean)). *Let $f\in C^2$ be positive with $f'\ne0$ on $[0,1]$.
+Let $\alpha,\gamma\ge0$, let $w$ be a fast width, and take a fixed choice of the fit with heights mixed as
+above. Let $b_n>0$ with $b_n\to0$ and*
+$$\sqrt{\frac{\log L}L}+\sqrt{\frac{\log n}{nw}}=o(b_n).$$
+*Then:*
+
+| Price $\lambda$ | Limit of $R_n(\lambda)$ |
+|:--|:--|
+| $(1+b_n)L$ | $C_\gamma$ |
+| $(1-b_n)L$ | $3C_\gamma$ |
+| $qL$ with $\frac12<q<1$, $s=(2q-1)^{1/3}$ | $C_\gamma\,(s^2+2/s)$ |
+| $0$ | $\infty$ |
+
+*For every sequence of prices $\lambda_n\ge0$ fixed in advance, $\liminf R_n(\lambda_n)\ge C_\gamma$.*
+
+[`linear_jump`](../lean/Penalised/FastExample.lean) (Lean) is the case $f(x)=\frac12+x$, $w=n^{-1/2}$, with squared error
+and explicit prices, and has no hypotheses left. There $C_1\approx0.273$.
+
+For all densities in `Model`, with several slopes and flat pieces (Lean, conditional on
+`Model` when $f$ has more than one piece):
+
+* The number of bins, divided by $(n/L)^{1/3}$, tends to $6^{-1/3}\int(f'^2/f)^{1/3}$ just above $L$
+  ([`Model.bin_count`](../lean/Penalised/FastTransfer.lean)).
+* The bound from below is the best possible, and is attained at the explicit price $(1+\sqrt{e_n})L$, where $e_n$ is
+  the sum of roots in Theorem 2 ([`Model.sharp_floor`](../lean/Penalised/FastOptimum.lean),
+  [`Model.sqrt_attains`](../lean/Penalised/FastOptimum.lean)).
+* At any price with $\limsup\lambda/L\le\frac12$ the scaled loss tends to infinity
+  ([`Model.expected_escape`](../lean/Penalised/FastUniversal.lean)). This does not mean that the histogram is inconsistent.
+* If $\lambda/L\to q\ge1$, the bias part tends to $q^{2/3}C_\gamma$ ([`Model.bias_fixed`](../lean/Penalised/FastOptimal.lean)).
+  That the total loss has the same limit for $q>1$ is proved only for the local model below (Paper).
+* For $\gamma>0$ mixing is not needed ([`Model.expected_power`](../lean/Penalised/FastPowerMean.lean)).
+  Without it the expected Kullback–Leibler loss just above $L$ is infinite for all large $n$
+  ([`eventual_infinite_kl`](../lean/Penalised/FastKL.lean)).
+
+The fitting power $\alpha$ is not in the constant. Least squares and likelihood cost the same to
+first order at the same price.
+
+### 3. Inside the window
+
+Theorem 2 leaves out prices with $|\lambda-L|$ of order $\sqrt{L\log L}$ or less. These results
+are for cuts anywhere in $[0,1]$, positive densities whose pieces are flat or $C^{1,\eta}$ with $|f'|$ bounded away from zero, at least
+one slope, and $nw/(\log n)^3\to\infty$. They have been audited only by AI agents, in part by their author.
+
+* **Where the jump is** (Paper). It is at $B=L+\frac53\log L$: the limit is $3C_\gamma$ if $\lambda-B\to-\infty$ and
+  $C_\gamma$ if $\lambda-B\to\infty$, with $\lambda/L\to1$. So the price $\lambda=L$ is on the bad side
+  ([proof](../notes/critical-global.md), [sharper window](../notes/critical-tight.md)).
+* **Its shape** (Paper). At $\lambda=B+x$, with $r=(6f/f'^2)^{1/3}$ and the integral over the slopes, the limit is
+  $$C_\gamma+\int\frac{f^\gamma}rF_r(x),\qquad F_r(x)=1-I_0\Bigl(\sqrt{\tfrac{2r}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
+  ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).
+* **The best price** (Paper) is $L+\frac{11}3\log L+2\log\dfrac{\int f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$, integrals over the slopes. It comes within $o(1/L)$ of the least
+  scaled loss ([proof](../notes/critical-optimum.md), [audit](../reviews/price-chain.md)).
+  Lean has the expected number of noise bins at these prices
+  ([`EndpointPrice.power`](../lean/Penalised/FastEndpointPrice.lean)). The step from there to the loss is not in Lean.
+
+### 4. An oracle for the number of bins
+
+These results are for the **local model**: Brownian motion with slope one on $[0,T]$, bins of length at least $\delta$, $T\to\infty$ and
+then $\delta\to0$. Here $\Lambda=2\log\frac1\delta$ has the role of $L$, and $\kappa=\frac1{2\sqrt[3]6}$.
+Losses are per unit of length. For comparison, the best partition costs about $0.220$ and equal bins $0.825$.
+
+* **A perfect number of bins does not help** (Paper, refereed by an AI agent). For each number of bins take the best
+  least squares fit, and let an oracle choose the number. The loss is $\sim\kappa\Lambda^{2/3}$, the same as at a price
+  just above critical ([proof](../notes/least-squares-count.md)).
+* **An oracle that drops single cuts does help** (Paper). From the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the
+  constant of the best partition, because the cuts are dense there. Dropping them with a second sample brings the
+  logarithm back ([proof](../notes/drop-cuts.md)).
+
+### 5. Fewer partitions
+
+* **Similar neighbours** (Paper). Suppose the widths are at least $a\log n/n$ and the sum of
+  $|\log(|I_{i+1}|/|I_i|)|$ over neighbouring bins is at most a constant times the number of bins. If the family also has a partition into
+  $O(n^{1/3})$ bins of width $O(n^{-1/3})$, a large fixed price gives $n^{-2/3}$ for
+  bounded $f\in H^1$ ([proof](../notes/allowed-bins.md)). An example is trees whose splits have both parts at least a fixed fraction of
+  the parent.
+* **The least width is needed also for trees** (Paper). For halving with least squares, a fixed price and $w=o(\log n/n)$ fail for
+  $f(x)=\frac12+x$ ([same note](../notes/allowed-bins.md)).
+
+### 6. Usual penalties
+
+For cuts at observations, $w=1/n$, which is outside Theorem 2. With $L\approx\frac43\log n$ as a formal
+analogue, AIC has $q=0$ and BIC has $q=\frac34$, where $s^2+2/s\approx3.15$. The penalty of
+Rozenholc, Mildenberger and Gather charges $L+O(\log L)$ at the margin, which has $q=1$. In the local model that
+price is on the bad side of the window (Paper, [refereed](../reviews/logarithm-referee.md) by an AI agent).
+
+At real sample sizes this says little (Simulation, [design and code](../sim/lscount/README.md)). The table gives $n^{2/3}$ times the squared error,
+divided by $\int(f|f'|)^{2/3}$, at $n=10^3,10^4,10^5$.
+
+| Rule | $\frac12+x$ | $0.9+10e^{-100x}$ |
+|:--|:--|:--|
+| Rozenholc, Mildenberger and Gather | 2.13, 2.52, 2.58 | 1.99, 2.43, 2.77 |
+| BIC | 4.52, 5.38, 7.13 | 2.22, 2.31, 2.87 |
+| Equal bins, rule of Birgé and Rozenholc | 1.02, 1.01, 0.94 | 5.63, 6.01, 5.57 |
+
+So fitted bins lose clearly on a smooth density and win clearly on a sharp peak, at sample sizes up to $10^5$.
+
+## Why
+
+**Noise bins.** Loss is bias plus noise, $B+N$. The score of a fit is, up to a constant and a small term, $N-B$. So the
+rule wants noise. For a fixed bin, $N$ is about $\chi^2_1$. There are about $n^{-1/3}/w$
+separate places for a shortest bin in each interval of length $n^{-1/3}$, and the largest of that many
+$\chi^2_1$ variables is about $L$.
+
+**The jump.** A noise bin inside a long bin needs two new cuts. It gains $L$ and costs $2\lambda$, so it
+does not pay when $\lambda>\frac12L$. Next to a cut that is there anyway, it needs only one more, and pays when $\lambda<L$. Two
+touching noise bins gain only $L$ together. So just below $L$ every ordinary cut gets exactly one noise bin,
+and just above $L$ none does.
+
+**The constants.** An ordinary cut then costs $\mu L$ in the score, with $\mu=q$ for $q\ge1$ and $\mu=2q-1$ for $\frac12<q<1$. In local units the bins have
+length $(6\mu L)^{1/3}$, and their bias is $\mu^{2/3}C$ on the scale $(L/n)^{2/3}$. For $q>1$ this is all.
+Below 1 there is also noise $L$ for each cut, in total $2C\mu^{-1/3}$. With $s=\mu^{1/3}$ the sum is
+$C(s^2+2/s)$, which tends to $3C$ as $q\uparrow1$.
+
+**The window.** Near $L$ the number of noise bins is a rare event, and finer counts of
+places and heights matter. They give $\frac53\log L$. Above the jump a higher price saves noise bins, in proportion to
+$e^{-x/2}$, but makes the ordinary bins too long, at a rate $1/L$. Balancing the two adds $2\log L$, in total $\frac{11}3\log L$.
+
+**In Lean.** For Theorem 2, a bound for all bins at once shows that $N$ is at most $L$ for each
+short bin and for each touching pair, up to a small error
+([`Dense.uniform_rate`](../lean/Penalised/FastRate.lean), [`simultaneous_noise`](../lean/Penalised/FastGroup.lean)).
+A convexity inequality bounds the bias from below by the number of long bins, and a deterministic partition attains it,
+with noise bins added next to its cuts when $\lambda<L$ ([`Model.matching_shorts`](../lean/Penalised/FastMatchingShorts.lean)).
+Comparing scores then forces both the bias and the counts to their limits. For Theorem 1, the score is
+tilted by a small multiple of the loss, whose mean is the derivative of the optimal score. Long blocks share cuts with high
+probability, so the score is a sum of nearly independent terms, and a coupling replaces the sample by Brownian motion.
+Crude interval bounds handle the edges and zeros of $f$.
+
+## Open
+
+* Is the best constant in Theorem 1, over $c$ and $\lambda$, above that of equal bins,
+  $\frac3{2\sqrt[3]6}\int(f|f'|)^{2/3}\approx0.825\int(f|f'|)^{2/3}$? This decides whether fitted bins can beat equal bins on smooth densities.
+* The best price of section 3 in Lean, and the total loss for $q>1$.
+* An example of `Model` in Lean with several slopes or a flat piece.
+* An oracle for the number of bins, for samples instead of the local model.
+* Least width $1/n$. The counts are then not close to normal.
+
+## Earlier work
+
+*Taken from the older notes, which searched little and in part quote sources through a survey.*
+
+That a penalty of order $D\log\frac nD$ is needed when all partitions into $D$ bins compete, and that $2D\log\frac nD$ should be about right, is known from
+Birgé and Massart (2007), Durot, Lebarbier and Tocquet (2009) and Abramovich et al. (2006). The *slope heuristic* of Birgé and Massart takes twice the least price
+at which the fit does not explode. Here that is $2\cdot\frac12L=L$, which is right to first order but on
+the bad side of the jump. [Arlot's survey](https://arxiv.org/abs/1901.07277) covers the heuristic. Birgé and Rozenholc (2006) give the
+rule for equal bins, and Rozenholc, Mildenberger and Gather (2010) the penalty for irregular ones, both in the
+R package [`histogram`](https://cran.r-project.org/package=histogram). The shape in section 3 uses a limit theorem for the
+largest increments of Brownian motion by [Kabluchko](https://arxiv.org/abs/1007.0312). Fixed prices for
+dyadic trees go back to Donoho (1997).
+
+The notes do not find the constant $C_\gamma$ or the factor 3 in the literature.

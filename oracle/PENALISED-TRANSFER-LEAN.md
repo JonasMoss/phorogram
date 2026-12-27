@@ -2,7 +2,7 @@
 
 This stage covers penalised least squares ($\alpha=1$) at
 $n^{1/3} w_n\to c>0$ with fixed price $p\ge0$. The
-[rate theorem](PENALISED-LEAN.md) and [Brownian derivative](PENALISED-CUT-LEAN.md)
+[rate theorem](entries/width-and-price.md) and [Brownian derivative](PENALISED-CUT-LEAN.md)
 are unconditional. The [sharp global MISE theorem](PENALISED-EDGE-LEAN.md) proceeds directly via fixed patches. The alternative tilted-cost route below is conditional. The [audit](lean/PenalisedTransferCheck.lean)
 prints the hypothesis and the signatures of both transfer theorems.
 

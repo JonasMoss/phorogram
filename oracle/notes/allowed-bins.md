@@ -1,6 +1,6 @@
 # Which families of bins admit a constant price?
 
-Research draft, unrefereed, no Lean verification. This addresses the question about neighbouring widths in [issue 12](https://github.com/JonasMoss/phorogram/issues/12). The results below concern rates for samples. They do not give sharp risk constants or locate the jump in the [Brownian price calculation](price-per-bin.md).
+Research draft, unrefereed, no Lean verification. This addresses the question about neighbouring widths in [issue 12](https://github.com/JonasMoss/phorogram/issues/12). The results below concern rates for samples. They do not give sharp risk constants. For those see [Least width and price per bin](../entries/width-and-price.md).
 
 For a prescribed split fraction the [risk profile draft](priced-fraction.md) gives a proposed leading term for actual samples under stronger floor assumptions.
 

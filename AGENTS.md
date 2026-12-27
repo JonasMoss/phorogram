@@ -3,8 +3,8 @@
 ## Where the project is
 
 The phase of collecting new results is ending. The job now is to clean up:
-make what exists findable, correct and stated once. The proposed route is
-[CONSOLIDATION.md](CONSOLIDATION.md). Its status line says what is approved.
+make what exists findable, correct and stated once. The route is
+[CONSOLIDATION.md](CONSOLIDATION.md). Its status line says what is approved and what is done.
 
 Do not open new lines of research unless asked. Work that is still open is
 listed as stragglers in CONSOLIDATION.md. If you notice something new and
@@ -29,6 +29,8 @@ interesting, write one line there and go on with the task.
    Search for the old claim in notes, READMEs and issues.
 5. Do not add files such as `SOMETHING-LEAN.md`. What Lean proves belongs in
    the entry.
+6. Run `python3 oracle/check_entries.py`. It checks links, cited Lean names and
+   the ledger.
 
 ## Status of a result
 

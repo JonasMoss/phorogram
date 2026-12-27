@@ -1,6 +1,6 @@
 # Penalties on the number of bins, and the one by Rozenholc, Mildenberger and Gather
 
-*By an AI agent. Proof on paper for the local model, refereed by a second AI agent ([report](../reviews/logarithm-referee.md)): the theorem is correct, but it does not say that a critical price is a good price, as this note claimed before. The referee also proved Proposition A below. I checked that proof. The section on samples is a heuristic and simulations. Nothing is in Lean, and no human has checked it.*
+*By an AI agent. Proof on paper for the local model, refereed by a second AI agent ([report](../reviews/logarithm-referee.md)): the theorem is correct, but it does not say that a critical price is a good price, as this note claimed before. The referee also proved Proposition A below. I checked that proof. The section on samples is a heuristic and simulations. No human has checked it. For samples with a least width much larger than $\log n/n$ the theorem is now in Lean, except the total loss for $\rho>1$, see [Least width and price per bin](../entries/width-and-price.md).*
 
 This continues [the note on least squares bins with an oracle for their number](least-squares-count.md) and uses its model, notation and lemmas. There $\delta$ is the least bin width in units of $n^{-1/3}(f/f'^2)^{1/3}$, and $\Lambda=2\log\frac1\delta$ is what one more bin can gain in fit from noise alone.
 
@@ -8,7 +8,7 @@ This continues [the note on least squares bins with an oracle for their number](
 
 * With a fixed price $\lambda$ per bin the critical price is $\Lambda$. Above it one gets the loss of the oracle, or a bit more. Just below it the loss is **three times** as large, at once. At $\frac\Lambda2$ and below it is of a larger order.
 * The penalty of Rozenholc, Mildenberger and Gather (RMG) charges about $2\log\frac nD$ for a bin when there are $D$. With their least width $\frac1n$, this is the critical price to first order. This does not decide between a factor 1 and a factor 3. In the local model such a price costs **three times** the best one in the limit (Proposition A). In simulations up to $n=10^5$ it is a good price.
-* If the local model describes samples, which is open, their rule cannot reach the rate $n^{-2/3}$, but no other choice of the number of bins can either. The factor $(\log n)^{2/3}$ would then belong to the family of all partitions with their best fit, if only their number of bins is chosen, and not to the penalty.
+* If the local model describes samples at the least width $\frac1n$, which is open (it does at larger widths, see [Least width and price per bin](../entries/width-and-price.md)), their rule cannot reach the rate $n^{-2/3}$, but no other choice of the number of bins can either. The factor $(\log n)^{2/3}$ would then belong to the family of all partitions with their best fit, if only their number of bins is chosen, and not to the penalty.
 * BIC charges $\log n$, which is $\frac34$ of the critical price, and AIC charges 2. Both are too cheap.
 
 ## The theorem

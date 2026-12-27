@@ -1,24 +1,24 @@
-# Consolidation: proposal
+# Consolidation
 
-**Status: proposed on 27 December 2026 by an AI agent. Nothing below has been
-carried out or approved.** Only this page, the [ledger](oracle/ledger.tsv) and
-the [agent instructions](AGENTS.md) are new.
+**Status: approved by Jonas on 27 December 2026.** Step 1 is done. The pilot entry of
+step 2 is [written](oracle/entries/width-and-price.md) and waits for a review by Jonas.
+No note has been deleted, and no other entry should be started before the review.
 
 **Goal.** One readable entry per topic, then one survey over histogram results
 that refers to Lean for proofs. No new series of papers.
 
 ## What we have
 
-The oracle project has 384 notes and drafts with about a million words (counting three
-CART notes that are only on `origin/work`), 144 files of referee reports, and 77 Lean libraries. The proofs are in better shape
-than the text around them. Four things need repair first:
+The oracle project has 384 notes and drafts with about a million words, 144 files of
+referee reports, and 77 Lean libraries. The proofs are in better shape than the text around them.
+Four things needed repair first:
 
 | Problem | Repair |
 |---|---|
-| Six notes are cited but not in git: `width-optimal-price.md`, `h1-fixed-width.md`, `power-penalties.md`, `PENALISED-LEAN.md`, and in issue 12 `global-risk.md`, `homogeneous-gap.md` | Commit them from the computer where they were written. If they are lost, rebuild the statements from Lean, and drop the links |
-| `origin/work` has 13 commits on CART that are not on `main` | Merge. A trial merge has no conflicts. Build `HaarRisk.CartTwo` and run `CartCheck` first |
-| 37 `PENALISED-*` pages are not linked from any overview | Fold into one entry, `width-and-price` |
-| `price-per-bin.md`, `least-squares-count.md`, `adaptive-splitting.md` and issue 12 call results open that Lean now has for samples, for prices fixed in advance and under the hypotheses of `Model` | Correct them when that entry is written |
+| Six notes were cited but not in git: `width-optimal-price.md`, `h1-fixed-width.md`, `power-penalties.md`, `PENALISED-LEAN.md`, and in issue 12 `global-risk.md`, `homogeneous-gap.md` | Presumed lost. Links in the repository now go to the entry, where the results are restated from Lean. Issue 12 still names the last two |
+| `origin/work` had 13 commits on CART that were not on `main` | Merged, after a build of `HaarRisk.CartTwo` and a run of `CartCheck` |
+| 37 `PENALISED-*` pages are not linked from any overview | Folded into `width-and-price`. Delete after the review |
+| `price-per-bin.md`, `least-squares-count.md` and `adaptive-splitting.md` called results open that Lean has for samples | Corrected. Issue 12 is not |
 
 ## The entries
 
@@ -81,7 +81,7 @@ Referee reports are left alone.
    last because it matters least for the main story.
 6. **Survey.**
 
-A small script should run with each entry and check that links resolve, that cited
+Run [`check_entries.py`](oracle/check_entries.py) with each entry. It checks that links resolve, that cited
 Lean names exist, and that each note has a row in the ledger.
 
 ## The survey
@@ -115,19 +115,20 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 
 | Question | Entry | State | Suggestion |
 |---|---|---|---|
-| Show that some density, say a linear one, satisfies the hypotheses of `Model` | `width-and-price` | Lean has lemmas for the geometry, modulus and layout parts. No assembled example found | **Do first.** The sharp fast-width theorems are conditional without it |
-| Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the best constant above $3/(2\sqrt[3]6)\approx0.826$? | `width-and-price` | Open. The notes on it are among the missing files | Finish |
+| An example of `Model` in Lean with several slopes or a flat piece | `width-and-price` | One slope is done ([`price_jump`](oracle/lean/Penalised/FastExample.lean)) | Leave |
+| Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the best constant above $3/(2\sqrt[3]6)\approx0.826$? | `width-and-price` | Open. The older notes on it are lost | Finish |
 | The best price, $L+\frac{11}3\log L$ plus a constant, $L=2\log(n^{-1/3}/w)$ | `width-and-price` | Lean has the expected endpoint counts. The step to the loss is on paper | Finish if short, otherwise leave on paper |
-| Does CART with cuts in the middle half lose to equal bins from one long interval? | `fitted-trees` | One split per block is in Lean, any depth per block is computer-assisted (`origin/work`) | Finish |
+| Does CART with cuts in the middle half lose to equal bins from one long interval? | `fitted-trees` | One split per block is in Lean, any depth per block is computer-assisted | Finish |
 | Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
 | Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |
 | Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | Simulation only | Hard and appealing |
 | Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
 
-## Decisions for Jonas
+## Decisions
 
-1. Is the list of entries right? The doubtful cuts are `information` against
-   `split-trees`, and `bin-counts` against `fluctuations`.
-2. Are the six missing notes on another computer?
-3. May absorbed and retired notes be deleted after tagging? The alternative is an
-   archive folder, which keeps the clutter in searches.
+By Jonas, 27 December 2026:
+
+1. The list of entries stands. `regular` stays an entry of its own.
+2. The six missing notes are presumed lost.
+3. Absorbed and retired notes may be deleted once the repository is tagged
+   `before-consolidation` and the ledger says where the content went.

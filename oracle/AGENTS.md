@@ -2,7 +2,7 @@
 
 Read the [repository instructions](../AGENTS.md) first. The current
 priority is to consolidate the notes, see the
-[proposal](../CONSOLIDATION.md) and the [ledger](ledger.tsv) of all notes.
+[clean-up plan](../CONSOLIDATION.md) and the [ledger](ledger.tsv) of all notes.
 
 The risk paper (`note/histograms.tex` and its PDF) is an older draft. Its
 examples, grid sizes, pilot choices and organization do not set the agenda.
