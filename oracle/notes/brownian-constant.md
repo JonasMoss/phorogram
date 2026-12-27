@@ -12,14 +12,14 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.125781 < C < 0.245975 .
+    0.16386 < C < 0.245975 .
 
-Both endpoints are **Computer-assisted**. Section 3c bounds every possible
-chord at a fixed time to obtain the lower bound. Section 3b evaluates the chords
+Both endpoints are **Computer-assisted**. Section 3f conditions on a smooth
+test function and uses the chord height law from section 3c. Section 3b evaluates the chords
 between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
-AI agents [reviewed sections 3a through 3e](../reviews/histogram-constants.md)
+AI agents [reviewed sections 3a through 3f](../reviews/histogram-constants.md)
 and accepted them.
 No human has read this.
 
@@ -840,6 +840,125 @@ The additional integral in (17) exceeds $0.002894$. Together with sections 3b an
 $
  C<\tfrac94(0.062330)+\tfrac23(0.219178)-0.0374928-0.002894<0.245975 .
 $
+
+## 3f. Conditioning on a smooth test function
+
+**Computer-assisted.** $C>0.16386$. Two AI agents [reviewed this section](../reviews/histogram-constants.md#review-of-section-3f). The [certificate](../sim/constc/chord.py)
+uses the mean height of one parabolic chord from section 3c and a
+one-dimensional Gaussian integral. No human has read this.
+
+The noise $Q$ is the integrated squared slope of the polygon. Test that slope against
+a smoothed version of white noise. At each time only the derivative of
+the test function multiplies the chord error. Conditioning on that one
+normal variable fixes the sign of the error that matters. The remaining
+random part costs at most the mean height of a Brownian chord with a
+parabolic penalty.
+
+### Testing the slope
+
+Extend the path to two-sided Brownian motion. Fix $b,k>0$ and put
+$$
+ H(x)=\frac{kb}{2}(1+b|x|)e^{-b|x|},\qquad
+ p(t)=\int_{\mathbb R}H(t-s)\,dW_s,\qquad
+ \sigma^2=\int H'^2=k^2 b^3/8 .
+$$
+We have $\mathbb E p(t)^2=\int H^2=5k^2b/8$ and $p'$ is the
+convolution with $H'$. For a pathwise $C^1$ version, integrate by parts
+against $W$ and differentiate under the integral using exponential decay
+of the first two derivatives. For any pinned polygon $v$ from section 3a,
+$$
+ Q\ge 2\int_0^T p v'-\int_0^T p^2
+ =2[pW]_0^T-2\int_0^T p'W-\int_0^T p^2
+   -2\int_0^T p'(v-W).
+$$
+The first two terms on the right have combined expectation $2TH(0)$.
+Indeed $\mathbb E[p(T)W(T)]=\int_0^T H(s)\,ds$ and
+$\mathbb E[p'(t)W(t)]=H(t)-H(0)$. This avoids any adaptedness assumption.
+
+At an interior time $t$ use the left and right increments $X,Y$ and
+chord error $\Delta(u,w)$ of section 3c. Since $\int uw/2=B$, subtract
+from $kb-5k^2b/8$ at most the expected charge
+$$
+ \mathbb E\sup_{u,w>0}\{2p'(t)\Delta(u,w)-uw/2\}
+$$
+to get a lower bound on $A(T)/T$. This holds before taking infima:
+the supremum bounds every bin containing $t$, and includes zero by
+a limit. Rational distances suffice, so it is jointly measurable.
+Stationarity makes its expectation independent of $t$.
+
+### Conditional charge
+
+Both $\operatorname{Cov}(p'(t),X(s))$ and
+$\operatorname{Cov}(p'(t),Y(s))$ equal $H(0)-H(s)$ for $s>0$ by
+integration of $H'$. Given $p'(t)/\sigma=r$, the two paths therefore
+have the same mean function $r(H(0)-H(s))/\sigma$.
+Their centered parts are independent of the conditioning variable,
+but can depend on each other. Add to **both** centered paths the
+same function $Z(H(0)-H(s))/\sigma$ for a single fresh standard normal
+$Z$. They now have the original joint law of two independent Brownian
+motions. By conditional Jensen this addition can only increase the
+expected supremum, which is convex in the path values. Apply this
+first to finitely many rational pairs and include the zero option.
+
+Write $\delta(u,w)$ for the chord of this restored pair after multiplying
+both paths by the sign of $r$. Put
+$$
+ L(y)=1-(1+b\sqrt y)e^{-b\sqrt y},\qquad
+ L'(y)=b^2 e^{-b\sqrt y}/2 .
+$$
+The function is increasing and concave. The weighted mean of $u^2,w^2$
+with the chord weights $w/(u+w),u/(u+w)$ is $uw$. Thus the conditional
+mean part of the charge is at most $kb r^2 L(uw)$ for every pair.
+
+For a finite list the conditional mean charge is therefore bounded by
+the expectation of the maximum of
+$$
+ 2\sigma |r|\delta(u,w)+kb r^2 L(uw)-uw/2.
+$$
+Choose a maximizing pair from that list, with $u=w=\delta=0$ for the zero option. Put $y=\mathbb E[uw]$ at
+fixed $r$, and write $A=\mathbb E F_1$ for the height in section 3c.
+Every curvature $c>0$ gives
+$$
+ \mathbb E\delta(u,w)\le A c^{-1/3}+cy,\qquad
+ \mathbb E\delta(u,w)\le4(A/3)^{3/4}y^{1/4}
+$$
+by scaling and minimization, including the limit for $y=0$.
+Jensen gives $\mathbb E L(uw)\le L(y)$. Passing to all pairs by
+monotone convergence proves, for a standard normal $Z$,
+$$
+ C\ge b(k-5k^2/8)-\mathbb E G(|Z|),\qquad
+ G(r)=\max_{y\ge0}\left\{D r y^{1/4}+kb r^2 L(y)-y/2\right\},
+ \quad D=8\sigma(A/3)^{3/4}.
+$$
+
+### Computing the bound
+
+For $A$ use (11) with lower integration endpoint zero and the height
+$x$ in place of $(x+uw)^3-h$. Its numerator becomes
+$-2\int_0^\infty x f\,\partial_z f\,dx=-U_1'(z)$. With
+$m=d'/d$, the recurrences in section 3c give
+$$
+ U_0=m^2-z/2=-m',\quad U_1=-(m+2zU_0)/6,\quad
+ -U_1'=(U_0+2zU_0')/6,\quad U_0'=-2mU_0-1/2 .
+$$
+The absolute numerator on the imaginary axis is bounded by its value
+at zero, by the positive measure in (9). The same tail estimate as in
+section 3c and complex ball integration through frequency 32 give
+$A<0.52712$.
+
+Use $b=0.794$, $k=0.469$ and the certified upper endpoint for $A$.
+For $0\le r\le10$ the expression in braces is concave in $y$ with
+negative derivative at 256 even at $r=10$. Its value at any $0<y\le256$
+plus 256 times the absolute derivative therefore bounds $G(r)$ above.
+Floating-point bisection only chooses the tangency point. The program
+evaluates the bound with balls. At zero take $G(0)=0$.
+
+As a supremum of convex quadratics, $G$ is convex in $r$. Integrate
+the chords of the upper estimates on 2048 equal subintervals of
+$[0,10]$ using the half-normal probability and first moment on each.
+Beyond 10 use $G(r)\le r^2$. Indeed $D<1$, $kb<0.38$, and $y^{1/4}\le1+\sqrt y$ gives
+$G(r)\le Dr+(D^2/2+kb)r^2$. The result is
+$\mathbb E G(|Z|)<0.0993691$, giving the claimed lower bound.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

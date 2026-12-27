@@ -1,4 +1,4 @@
-"""Interval proof of the lower bound in brownian-constant.md, section 3c.
+"""Interval proof of the lower bound in brownian-constant.md, sections 3c and 3f.
 
 Tested with python-flint 0.9.0. Arb encloses the integral through
 frequency 32. The Airy equation bounds the rest.
@@ -93,8 +93,80 @@ def certify():
     print("Integral on [0, 32]", main.real)
     print("Absolute tail at most", tail.upper())
     print("Chord remainder at most", K.upper())
-    print("C at least", C.lower())
+    print("Section 3c: C at least", C.lower())
+
+
+def height_transform(t, analytic):
+    """The integrand in (11) for the mean crossing height F at curvature one."""
+    z = t*1j
+    d, dp, _, _ = (c*z).airy()
+    if d.contains(0):
+        return acb("nan")
+    m = c*dp/d
+    u = m*m-z/2
+    du = -2*m*u-one/2
+    return (u+2*z*du)/(6*d*d)
+
+
+def mean_height():
+    main = acb.integral(height_transform, 0, 32, rel_tol=1e-14, abs_tol=1e-14)
+    factor = prod(range(3, 7))*prod(range(9, 13))
+    tail = height_transform(acb(0), False).real*factor/(11*32**11)
+    assert main.is_finite() and 0 < tail < arb("1e-10")
+    result = (2/c)**2/(2*arb.pi()) * (main.real+tail)
+    assert 0 < result < arb("0.52712")
+    print("Mean crossing height at most", result.upper())
+    return result.upper()
+
+
+def conditional():
+    """Section 3f: convex interpolation in r, upper tangents in squared length."""
+    from math import exp
+
+    b, k = arb(794)/1000, arb(469)/1000
+    D = 4*(mean_height()/3).root(4)**3 * k*(b**3/2).sqrt()
+    assert 0 < D < 1 and k*b < arb("0.38")
+
+    def upper(r):
+        if r == 0:
+            return arb(0)
+        # Floats only choose the tangency point. Arb verifies the bound there.
+        lo, hi = 0.0, 16.0
+        for _ in range(50):
+            v = (lo+hi)/2
+            if float(D*r)/(2*v**1.5) + float(k*b**3*r*r)*exp(-float(b)*v) > 1:
+                lo = v
+            else:
+                hi = v
+        v = arb(v)
+        assert 0 < v <= 16
+        e = (-b*v).exp()
+        val = D*r*v.sqrt() + k*b*r*r*(1-(1+b*v)*e) - v*v/2
+        slope = D*r/(4*v*v.sqrt()) + (k*b**3*r*r*e-1)/2
+        return (val + 256*abs(slope)).upper()
+
+    # For r<=10 the derivative in y is negative at y=256.
+    assert D*10/(4*16*4) + (k*b**3*100*(-16*b).exp()-1)/2 < 0
+    n = 2048
+    left, gl, pl, el = arb(0), arb(0), arb(0), arb(1)
+    density = (2/arb.pi()).sqrt()
+    total = arb(0)
+    for j in range(1, n+1):
+        right = one*(10*j)/n
+        gr = upper(right)
+        pr = (right/arb(2).sqrt()).erf()
+        er = (-right**2/2).exp()
+        mass = pr-pl
+        first = density*(el-er)
+        total += gl*mass + (gr-gl)*(first-left*mass)/(right-left)
+        left, gl, pl, el = right, gr, pr, er
+    total += 1-pl + 10*density*el  # second moment on the upper tail
+    lower = b*(k-5*k*k/8) - total
+    print("Expected charge at most", total.upper())
+    print("Conditional lower bound on C", lower.lower())
+    assert lower > arb("0.16386")
 
 
 if __name__ == "__main__":
     certify()
+    conditional()

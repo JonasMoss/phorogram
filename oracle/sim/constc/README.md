@@ -5,8 +5,10 @@
 Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
 limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
 
-* **Computer-assisted.** [Sections 3b–3e](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
-  give $0.125781<C<0.245975$. The upper construction uses contacts with an
+* **Computer-assisted.** [Sections 3b–3f](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+  give $0.16386<C<0.245975$. The [lower bound](../../notes/brownian-constant.md#3f-conditioning-on-a-smooth-test-function)
+  conditions on the derivative of a smooth test function. Proposition 9
+  then gives $c>0.01640$. The upper construction uses contacts with an
   exponential smoother, a quartic split, then one more knot on each side.
   [AI reviews](../../reviews/histogram-constants.md) cover all of it. No human has read
   these proofs.
@@ -14,8 +16,13 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
-* **Next step.** This rule costs about 0.241 in simulation, so a better certificate for it
-  gains at most 0.005. Going further needs another rule.
+* **Lower bound to improve.** In section 3f, restoring the removed Gaussian
+  component by Jensen forgets part of the information in the test function.
+  A sharper bound for the conditional chord height could reduce that loss.
+  Changing the kernel is another option. The numerical integration of $G$
+  is already accurate to within about a millionth in the numerical checks.
+* **Upper bound to improve.** The two-level split costs about 0.241 in simulation,
+  suggesting only about 0.005 remains to gain by tightening its certificate. Going further needs another rule.
   A deterministic $C<0.24$ remains open.
 
 From a fresh checkout, run these commands at the repository root with
@@ -54,7 +61,7 @@ The original point-grid runs are summarized in `constc.txt`.
 | `check_small.py` | `adapt` against all $2^{13}$ partitions of 40 short paths |
 | `tol.py` | `adapt` with two tolerances on the same paths, and against the optimum over all mesh points |
 | `bound.py` | arithmetic for section 4 and the smoothing bounds for $C$ |
-| `chord.py` | [Parabolic lower bound for $C$, section 3c](../../notes/brownian-constant.md). Run `python3 chord.py` with `python-flint==0.9.0` before using the last line of `bound.py` |
+| `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md). Run `python3 chord.py` with `python-flint==0.9.0` before using the conditional estimates in `bound.py` |
 | `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 | `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |
 | `children.js` | [Upper bound with two levels of splits, section 3e](../../notes/brownian-constant.md). Run `node children.js` after both Python upper bound scripts |

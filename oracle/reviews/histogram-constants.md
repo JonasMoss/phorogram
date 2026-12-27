@@ -168,3 +168,21 @@ One agent independent of the proof refereed [section 3e](../notes/brownian-const
 * **Monte Carlo of the rule** ([children-mc.cpp](../sim/constc/children-mc.cpp), **Simulation**) gives an extra saving of $0.0050$ at 4,096 cells and $0.0059$ at 65,536 cells, still rising. That is about twice the certified one. The cost of the rule is near $0.241$.
 
 At one point, $t=0.8$, $l=0.5$, $z=0.1$, the referee's simulated leg saving was below its lower bound. A second agent ran finer grids there. With 16,000, 64,000 and 256,000 cells the saving is $0.00052$, $0.00061$ and $0.00064$ with standard error at most $0.00002$, against the bound $0.00062$. So the first result was an effect of the grid.
+
+## Review of section 3f
+
+Two AI agents checked [the conditional chord argument](../notes/brownian-constant.md#3f-conditioning-on-a-smooth-test-function)
+and [its interval certificate](../sim/constc/chord.py). Both accepted the result.
+No human has read this. Summaries of the reviews follow.
+
+* One reviewer verified the kernel moments, the conditional Gaussian law,
+  both Jensen bounds, the Airy transform and numerical enclosures.
+  Independent quadrature gave a lower-bound expression of 0.16386133074223
+  with the 2048 chords and 0.16386168319001 without interpolation.
+  These are numerical cross-checks.
+* The other reviewer verified that the bound holds for finite pinned
+  partitions even if the knots depend on the whole path. Both centered
+  paths must use the same normal to restore the original law. The
+  floating-point search only selects the tangency points. Arb verifies
+  the bounds. With python-flint 0.9.0 the reviewer obtained
+  $A<0.527119283$, mean charge below $0.099369024$ and $C>0.1638613307$.
