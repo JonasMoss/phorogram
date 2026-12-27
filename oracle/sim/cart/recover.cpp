@@ -1,5 +1,5 @@
 // A branch of the localized high-level CART search, compared with
-// the corresponding half root. Usage: ./recover cells_per_length levels reps seed
+// the corresponding half root. Usage: ./recover cells_per_length levels reps seed [single]
 // Brownian bridge totals are sampled in physical units. Only the central
 // windows are meshed. This is a coupling diagnostic, not a risk estimator.
 #include <algorithm>
@@ -9,6 +9,7 @@
 #include <iostream>
 #include <random>
 #include <stdexcept>
+#include <string>
 #include <utility>
 #include <vector>
 
@@ -35,6 +36,8 @@ struct Trial {
     bool earlyMiss=false, miss=false, edge=false;
     int joined=0;
     double unmatched=0;
+    enum Outcome { matched, draw, centered, alignment, stale, count };
+    Outcome outcome=matched; // first failure in single-pass mode
 };
 
 struct Sampler {
@@ -101,7 +104,31 @@ struct Sampler {
         return {dist-w+width,width,s.right,x-inc(j,x),s.wr,side};
     }
 
-    Trial run(int n) {
+    // Log phi_t(x) - log phi_s(x) even for almost equal lengths.
+    static double logRatio(double x, double s, double t) {
+        double d=(t-s)/s;
+        return 0.5*(d*x*x/t-std::log1p(d));
+    }
+
+    // Draw the central and retained totals from A. The opposite total
+    // follows from their sum. On rejection we stop, so the residual
+    // B law need never be sampled. See cart-cancel.md, section 4.
+    bool commonDraw(const State& a, const State& b, bool left, double da, double db,
+                    double& x, double& g) {
+        if (a.gap!=b.gap) throw std::logic_error("gap totals differ");
+        auto central=a.central();
+        x=central.mu+central.sd*z();
+        auto side=a.side(left,da,x);
+        g=side.mu+side.sd*z();
+        double sa=da-w-(left?a.left:a.right), sb=db-w-(left?b.left:b.right);
+        double ta=a.width()-2*w-sa, tb=b.width()-2*w-sb;
+        if (!(sb>0 && tb>0)) throw std::runtime_error("overlapping windows");
+        double ratio=logRatio(g,sa,sb)+logRatio(a.gap-x-g,ta,tb)
+                    -logRatio(a.gap,a.width(),b.width());
+        return std::log(uniform())<=ratio;
+    }
+
+    Trial run(int n, bool single=false) {
         Trial out;
         double r=std::ldexp(T,n);
         // One extra root cut. Initially both experiments use the same
@@ -119,10 +146,24 @@ struct Sampler {
         for (int step=1;step<=n;++step) {
             left=rng()&1;
             double da=a.length/2, db=b.length/2;
-            // Every third level try to match the retained child's length.
-            if (step%3==0 && std::abs(da-db)<=w/2) db=da;
-            auto [xa,xb]=pair(a.central(),b.central());
-            auto [ga,gb]=pair(a.side(left,da,xa),b.side(left,db,xb));
+            double xa, xb, ga, gb;
+            if (single) {
+                if (step==n) db=da;
+                if (!commonDraw(a,b,left,da,db,xa,ga)) {
+                    out.outcome=Trial::draw;
+                    return out;
+                }
+                xb=xa;
+                gb=ga;
+            } else {
+                if (step%3==0 && std::abs(da-db)<=w/2) db=da;
+                auto xpair=pair(a.central(),b.central());
+                xa=xpair.first;
+                xb=xpair.second;
+                auto gpair=pair(a.side(left,da,xa),b.side(left,db,xb));
+                ga=gpair.first;
+                gb=gpair.second;
+            }
             bridge();
             auto search=[&](const State& s, double d, double u, double g) {
                 double before=left?s.wl+g:s.total()-s.wr-g-u;
@@ -132,6 +173,10 @@ struct Sampler {
             };
             int ia=search(a,da,xa,ga), ib=search(b,db,xb,gb);
             if (ia!=ib) {
+                if (single) {
+                    out.outcome=step==n?Trial::alignment:Trial::centered;
+                    return out;
+                }
                 out.miss=true;
                 if (step<=3) out.earlyMiss=true;
             }
@@ -145,6 +190,11 @@ struct Sampler {
                 return out;
             }
         }
+        if (single) {
+            if (a.length!=b.length || (sameL && sameR))
+                throw std::logic_error("failed alignment invariant");
+            out.outcome=Trial::stale;
+        }
         out.joined=n+1;
         out.unmatched=b.length/T;
         return out;
@@ -152,10 +202,24 @@ struct Sampler {
 };
 
 int main(int argc, char** argv) {
-    if (argc!=5) return 1;
+    bool single=argc==6 && std::string(argv[5])=="single";
+    if (argc!=5 && !single) return 1;
     int cells=std::stoi(argv[1]), n=std::stoi(argv[2]), reps=std::stoi(argv[3]);
-    if (cells<1 || cells>100000 || n<3 || n>24 || n%3 || reps<2) return 1;
+    if (cells<1 || cells>100000 || n<1 || n>24 || (!single && n%3) || reps<2) return 1;
     Sampler s(cells,std::stoull(argv[4]));
+    if (single) {
+        std::array<int,Trial::count> counts{};
+        int edges=0;
+        for (int k=0;k<reps;++k) {
+            auto t=s.run(n,true);
+            ++counts[t.outcome];
+            edges+=t.edge;
+        }
+        std::cout << cells << ',' << n << ',' << reps << ',' << argv[4];
+        for (int c:counts) std::cout << ',' << c;
+        std::cout << ',' << edges << '\n';
+        return 0;
+    }
     int early=0, remains=0, miss=0, failed=0, edge=0, first=0, late=0;
     double sum=0, sq=0;
     for (int k=0;k<reps;++k) {

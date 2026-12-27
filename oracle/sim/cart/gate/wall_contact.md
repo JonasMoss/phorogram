@@ -5,6 +5,8 @@ The script uses the four [exported examples](wall_states.md). Both checks
 are floating-point diagnostics. Neither estimates the frequency of these
 states on the original tree.
 
+A separate [integer calculation](../../../notes/cart-contact-sign.md) now encloses the sign probability and the stopping contribution on all four rows. It includes bounds on quadrature and the omitted tails.
+
 ## A change between mesh sites
 
 On path 1346 take the positive signed cut at $3\ell/8$ with height

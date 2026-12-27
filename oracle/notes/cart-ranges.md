@@ -100,7 +100,7 @@ python3 -B oracle/sim/cart/gate/ranges.py --long-only --eight
 python3 -B oracle/sim/cart/gate/ranges.py --steps 4
 python3 -B oracle/sim/cart/gate/check_ranges.py --steps 16
 python3 -B oracle/sim/cart/gate/check_ranges.py
-lake build HaarRisk.CartRanges
+lake build HaarRisk.CartRanges HaarRisk.CartWallStep
 lake env lean oracle/lean/CartCheck.lean
 ```
 

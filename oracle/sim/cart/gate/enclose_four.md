@@ -15,9 +15,9 @@ python3 -B enclose_four.py .001
 |---|---|---|
 | Survival $D$ | [0.214204361, 0.214376223] | [0.213944384, 0.214637934] |
 | Nonpositive maximum | [0.147063153, 0.147183654] | [0.147063153, 0.147183654] |
-| Nonpositive plus positive winners | [0.214179823, 0.214402539] | TODO1 |
-| Conditional raw mean, one cut | [0.153575827, 0.153663316] | TODO2 |
-| Conditional raw mean, two cuts | [0.169611979, 0.169664816] | TODO3 |
+| Nonpositive plus positive winners | [0.214179823, 0.214402539] | [0.213919366, 0.214664398] |
+| Conditional raw mean, one cut | [0.153575827, 0.153663316] | [0.153474961, 0.153763453] |
+| Conditional raw mean, two cuts | [0.169611979, 0.169664816] | [0.169584397, 0.169691799] |
 
 These are computer-assisted bounds for the finite grid. They include no
 continuum discretization estimate. Both depths use the original interior
@@ -77,3 +77,18 @@ normal mass of the cell. Winner density bounds use the nearest and farthest
 possible noise to zero. Subtracted masses use opposite bounds. Shortfalls
 are nonnegative, so one may clip negative lower bounds at zero and include
 partly feasible cells in full for upper bounds.
+
+As in [strip.py](strip.py), the density table uses $d=2\cdot65536^2$,
+scale $S=10^{40}$ and the cubic Taylor lower bound for $e^{-1/d}$.
+If the initial error in units of $1/S$ is at most
+$e=\lceil S/(24d^4)\rceil+3$, the squared multiplier costs at most
+$2e+1$. The successive odd-power ratios thus cost at most
+$e+j(2e+2)$ at index $j$, including multiplication roundoff.
+Summing these errors and one unit per product through $n$ factors gives
+at most $n^2(e+1)$ for $e^{-n^2/d}$. The script checks a looser bound
+below $10^{-12}$ through 8. With $3.141592653589<\pi<3.141592653590$
+the scaled density is low by at most 3 units of $10^{-12}$.
+Trapezoids from zero have additional error at most
+$8/(12\cdot65536^2)$ since $|\phi''|\le1$. Including integer rounding
+gives absolute CDF error below $200\cdot10^{-12}$. For each omitted
+lower tail below $-7$, Mills' inequality gives less than $2\cdot10^{-12}$.

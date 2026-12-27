@@ -39,7 +39,7 @@ Compute $D_P$ in both directions and an upper bound for $D_U$ from the outer pol
 
 Let $T(u)$ be the mass under $P$ with $m\le u$. On the search add the ceiling $C_u=ur-x(\ell-x)/2$. The code checks $u^2\le64(3\ell/16)^3$, so $|C_u''|\le1$. The lower polygon uses the lesser of $P$ and the search chord lowered by $h^2/8$ at each endpoint, interpolating between the resulting minima. The upper polygon selects one entire segment, either $P$ or the search chord raised by $h^2/8$, choosing the smaller midpoint. For a convex search ceiling no upward shift is needed.
 
-Use the height bands in the [mass table](../sim/cart/recovery/README.md#lost-files) (lost), with the first ending at zero and the last unbounded. Let $y_0$ be the first thousandth strictly above $\tau$. For $a<m\le c$ with $c\le2.5$ take $y=\max(y_0,c)$. The event $E$ that some witness has $-Z>y$ suffices. Above 2.5 omit the bonus. Write $T_N(u,y)$ for $T(u)$ with the additional lower cutoff $W(x)\ge-yr(x)-x(\ell-x)/2$ at each witness. The crossing mass on the band is
+Use the height bands in the [mass table](../sim/cart/gate/witness_mass.csv), with the first ending at zero and the last unbounded. Let $y_0$ be the first thousandth strictly above $\tau$. For $a<m\le c$ with $c\le2.5$ take $y=\max(y_0,c)$. The event $E$ that some witness has $-Z>y$ suffices. Above 2.5 omit the bonus. Write $T_N(u,y)$ for $T(u)$ with the additional lower cutoff $W(x)\ge-yr(x)-x(\ell-x)/2$ at each witness. The crossing mass on the band is
 $$
  [T(c)-T(a)]-[T_N(c,y)-T_N(a,y)].
 $$

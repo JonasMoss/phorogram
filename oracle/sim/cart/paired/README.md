@@ -4,9 +4,7 @@
 
 ## Handoff
 
-The work was rebuilt after a machine failure, see [what was recovered and checked](../recovery/README.md). The last calculation is [one long root](../../../notes/cart-propagation.md#8-one-long-root) with [this program](../gate/propagate_long.py). Its last value, 1.0590, includes the raw 0.259 offset.
-
-**Next step.** Port the paired lines into the 82-range calculation. Use the same signed noise interval for the two children, minimize after adding both costs, and test both orientations. Assign states using the actual exterior split before using any test of the negative peak. Verify that weakening either line never raises its value. Then try the location adjustment with frozen child values before propagating it. Keep the finite 0.67 stopping rule out of the unrestricted recursion.
+The [original programs and data](../recovery/README.md) are back. [Section 9 of the main calculation](../../../notes/cart-propagation.md#9-two-lines-in-the-82-range-calculation) gives the paired 82-range recursion and the commands to verify it. Compare its output with the one-line run before drawing any conclusion about the long-root minimum.
 
 ## Paired pilot
 
