@@ -344,3 +344,56 @@ for r in 4 8 16 32; do ./blocks tile 16 64 64 455 "$r"; done
 for r in 4 8 16 32; do ./blocks tile 32 64 16 456 "$r"; done
 for r in 32 64 128 256; do ./blocks tile 512 256 32 457 "$r" 4096; done
 ```
+
+### Allowing every mesh endpoint
+
+**Simulation.** [sweep.cpp](sweep.cpp) computes all nested powers of two
+for the endpoint stride on each path. It uses the exact-endpoint tiling
+above, with cutoff $1/8$ and cap 8. The unit is a block of length
+$2\sqrt[3]6$. Tile lengths range from $R/4$ to $R$. Each output row
+in [placement.csv](placement.csv) gives means and standard errors across
+independent paths. Compare strides within a run using the paired columns.
+
+* `root` starts one uncapped tree. `fixed` forces all tiles to have
+  length $R/4$ and uses the cap. Both apply the cutoff.
+* `tiled` minimizes over all exact tilings on the indicated endpoint
+  grid. Stride is measured in cells. CART searches the entire inner
+  mesh regardless of stride.
+* `root_gain` and `fixed_gain` subtract the tiling from the respective
+  baseline. The fixed baseline need not be the best deterministic tiling.
+* `extra` is the saving from going from this stride to stride one.
+  This isolates the effect of allowing more endpoints. A common seed
+  is used for all strides in a group. Different groups have different
+  seeds, resolutions and sometimes different lengths.
+
+**Why the reduced search works.** At mesh points write
+$S(x)=W(x)+x^2/2$ in physical coordinates. The numerator of the signed
+score is the chord of $S$ minus $S(x)$. The denominator is a positive
+concave function of the fraction. Thus a positive maximizer must be
+on the lower convex hull in any subrange of the search containing it.
+Otherwise at the proposed point the numerator is strictly less than
+the interpolated numerator at two other points, while the denominator
+is at least the interpolated denominator. One of those two scores must
+be greater. Apply the same argument with reversed sign for a negative
+winner. Keep collinear points and compare ties by leftmost location.
+
+The program stores both hulls of every contiguous range of power-of-two
+size. Two overlapping ranges cover each search. Overlap points omitted
+from the second range are covered by the first. The hull calculation
+uses long double slopes and the cost uses double precision. This is
+a numerical experiment without certified rounding or mesh errors.
+
+Build with GCC and libstdc++. The first loop checks every eligible
+split against exhaustive search and every stride against `blocks.cpp`
+on 40 paths. Larger runs check a subset of splits, the ordering of the
+nested tilings and the two baseline comparisons at stride one.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -pedantic sweep.cpp -o /tmp/cart-sweep
+for m in 8 16 32 64; do /tmp/cart-sweep "$m" "$((512/m))" 8 10 71 >/dev/null || exit 1; done
+echo cells,blocks,R,reps,seed,stride,root,se_root,fixed,se_fixed,tiled,se_tiled,root_gain,se_root_gain,fixed_gain,se_fixed_gain,extra,se_extra
+/tmp/cart-sweep 64 64 32 48 459
+/tmp/cart-sweep 128 64 32 16 460
+/tmp/cart-sweep 64 128 64 12 461
+/tmp/cart-sweep 256 32 32 8 462
+```

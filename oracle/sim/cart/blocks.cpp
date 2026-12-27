@@ -125,6 +125,7 @@ struct Mean {
     }
 };
 
+#ifndef CART_SWEEP
 // Usage: ./blocks tile cells_per_block blocks repetitions seed max_tile_blocks [stride_cells]
 static int tileExperiment(int argc, char** argv) {
     int m=std::stoi(argv[2]), blocks=std::stoi(argv[3]), reps=std::stoi(argv[4]);
@@ -212,4 +213,6 @@ int main(int argc, char** argv) {
     for (const auto& u : means) u.print(reps);
     if (reportLocal) complete.print(reps);
     std::cout << '\n';
+    return 0;
 }
+#endif

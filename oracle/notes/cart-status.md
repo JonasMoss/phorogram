@@ -249,7 +249,20 @@ $$
 $$
 This proves the improvement. Given $\beta<\rho$, first choose $\eta>\beta$, then $\delta>0$ with $(1-\delta)\eta>\beta$. As long as $b\le\beta$, the second limit exceeds $b$ by at least $\delta(1-\beta)$. Finitely many improvements reach $\beta$, proving (U).
 
-**Next calculation.** At fixed fine mesh and $R$ compare progressively smaller endpoint strides on the same paths. The useful diagnostic is the paired saving relative to the single root's margin over 3. If large savings persist, require each tile to be attainable as a child of a winning parent, allowing a separate capped option for earlier stops.
+### Measured gain from allowing every mesh endpoint
+
+**Simulation.** The [paired sweep](../sim/cart/README.md#allowing-every-mesh-endpoint) uses the same paths, cap 8 and cutoff $a=1/8$ for both tilings. The column headed 8 restricts tile endpoints to multiples of eight blocks. The next allows every mesh endpoint. Both let CART search the full mesh inside each tile. The single root uses the cutoff without the cap. The saving is the difference between the two tilings with its paired standard error in parentheses.
+
+| Cells per block | $T$ | $R$ | Paths | Single root | 8 | Every cell | Saving |
+|---:|---:|---:|---:|---:|---:|---:|---:|
+| 64 | 64 | 32 | 48 | 3.098 | 2.991 | 2.687 | 0.305 (0.009) |
+| 128 | 64 | 32 | 16 | 3.129 | 3.003 | 2.710 | 0.292 (0.014) |
+| 64 | 128 | 64 | 12 | 3.082 | 2.990 | 2.805 | 0.185 (0.011) |
+| 256 | 32 | 32 | 8 | 3.203 | 3.123 | 2.924 | 0.199 (0.032) |
+
+All four single-root means exceed 3. All four freely placed mesh tilings average less than 3. In the finest run the last refinement from every second cell to every cell still saved 0.0041 (0.0018). The means compare different rules on a mesh. The estimates have no certified error for the continuum, and the finest run has only eight independent paths. The earlier 512-cell experiment used a longer window and restricted endpoints. Its value above 3 cannot certify the unrestricted test.
+
+**What remains.** A verified lower expectation above 3 is missing. The uniform estimate guarantees no useful value of $R$ at these simulation sizes. A stronger finite test for roots longer than $R$ can require each uncapped tile to be a child of some CART parent of length in $[R,4R]$. Indeed every first node in the tiling proof has such a parent. Retain the option to pay the cap on any tile to cover early stops. The extra existential choice has compact parameters and needs only the path on $[-4R,T+4R]$ for tiles meeting the window. The same finite approximation can impose its maximizing constraint. The size of this improvement is unknown.
 
 **Simulation.** [Length cutoff runs](../sim/cart/README.md#free-refinement-below-a-fixed-length) at 2048 cells per block give 3.282 to 3.317 per block with $a=1/8$ on ten roots from 16 to 128 blocks, including lengths between powers of two. The equal-bin cost is 3. These are prescribed roots.
 
