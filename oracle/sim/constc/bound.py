@@ -20,3 +20,43 @@ def fl(C,CU=.2262):
     N=2*C/3
     return max(((N-sqrt(N/h))/sqrt(h)-(exp(-2*M*M)/(2*M)+sqrt(4*CU)*exp(-M*M)/(2*M)/h))/M for h in range(5,200) for M in [x/50 for x in range(50,150)])
 b=fl(.2075); print("with 0.2075 <= C <= 0.2262 (95% interval, not a proof): beta >",b," c >",2*.5825*b)
+
+# Smoothing bounds and Proposition 9. Decimal enclosures for pi and log(2)
+# from Machin's identity and the series for 2 atanh(1/3).
+def atan_sum(x, terms):
+    return sum((-1)**k * x**(2*k+1)/(2*k+1) for k in range(terms))
+
+pi_lo = 16*atan_sum(F(1,5),10) - 4*atan_sum(F(1,239),5)
+pi_hi = 16*atan_sum(F(1,5),11) - 4*atan_sum(F(1,239),4)
+log2_hi = 2*sum(F(1,(2*k+1)*3**(2*k+1)) for k in range(10)) + F(9,4*3**21)
+lam = F(33,40)
+r = lam/(2-lam)
+series_hi = sum(r**j/(2*j+1) for j in range(20)) + r**20/(41*(1-r))
+I_hi = 1/(12*lam)-(1-lam)/(4*lam**2)+(1-lam)**2/(4*lam**2)*2/(2-lam)*series_hi
+J_hi = 12*I_hi/lam
+K_hi = F(32,7)+F(1,2)-pi_lo**2/12
+lower_cube = 27/(4096*K_hi*J_hi)
+upper_cube = F(27,1024)*(log2_hi**2+pi_hi**2/12)
+assert F('0.11826')**3 < lower_cube
+assert upper_cube < F('0.32509')**3
+
+def down(x):
+    return up(x)-F(1,R)
+
+n = 1024
+s_lo = sum(down(F(1,k)) for k in range(1,n+1))
+s_hi = s_lo + F(n,R)
+gamma_lo = (2*down(n+F(1,2))-s_hi)/up(2*pi_hi)
+gamma_hi = (2*up(F(n))+up(F(1,n))/2-s_lo)/down(2*pi_lo)
+assert F('0.58259') < gamma_lo < gamma_hi < F('0.58260')
+factor = 4*gamma_lo/(3*pi_hi)
+assert factor*down(lower_cube) > F('0.01005')
+assert factor*down(F('0.2075')**3) > F('0.0233')
+print("Smoothing bounds: 0.11826 < C < 0.32509")
+print("Proposition 9: c >", float(factor*down(lower_cube)))
+
+# Conditional on the interval certificate in chord.py.
+chord_cube = F(27,13568)
+assert F('0.125781')**3 < chord_cube
+assert factor*down(chord_cube) > F('0.01103')
+print("With the chord certificate: C > 0.125781 and c > 0.01103")
