@@ -1,8 +1,6 @@
 module
 
-public import HaarRisk.KnotListFit
-public import HaarRisk.KnotPassage
-public import HaarRisk.KnotFreeSupport
+public import HaarRisk.KnotListWiener
 import Mathlib.Tactic
 
 /-! # Exponential lists miss the free optimum
@@ -28,32 +26,8 @@ theorem quantitative (hw : IsPreBrownianReal W P) (hc : ∀ ω, Continuous (W ·
       (∀ B ∈ F, Valid δ L B) → (F.card:ℝ) ≤ exp (C*L) →
       P.real {ω | ∃ B ∈ F, optimum δ L price (path W ω) - score (path W ω) price B <
         c * exp (-d*C) * L} ≤ error p ⌊L/(26*δ)⌋₊ := by
-  have hb : IsBrownianReal W P := ⟨hw, ae_of_all _ hc⟩
-  obtain ⟨A,hA,hbig⟩ := amplitude hd hp
-  obtain ⟨p,hp',hs⟩ := success_probability hb hd hA
-  let T := 26*δ
-  let D := 2*(speed δ A + √((speed δ A)^2+2))/(1-exp (-(δ/20)))
-  have ht : 0 < T := by unfold T; positivity
-  have hD : 0 ≤ D := by
-    have hA' : 0 < A := by linarith
-    have hb' : 0 < 1-exp (-(δ/20)) := sub_pos.mpr (exp_lt_one_iff.mpr (by linarith))
-    unfold D speed
-    positivity
-  have hK : 0 < K δ D := zero_lt_one.trans_le (K_ge δ hD)
-  refine ⟨c₁ p T (K δ D), c₂ p T, p, ?_, ?_, hp', ?_⟩
-  · unfold c₁; positivity
-  · unfold c₂; positivity
-  intro C hC L hL F hf hcard
-  have hL₀ : 0 < L := ht.trans_le hL
-  let n := ⌊L/T⌋₊
-  have hn : 0 < n := Nat.floor_pos.mpr ((le_div_iff₀ ht).mpr (by rwa [one_mul]))
-  have hl : (n:ℝ)*T ≤ L := (le_div_iff₀ ht).mp (Nat.floor_le (by positivity : 0 ≤ L/T))
-  have hu : L ≤ 2*T*n := by
-    have he : L < ((n:ℝ)+1)*T := (div_lt_iff₀ ht).mp (Nat.lt_floor_add_one _)
-    have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
-    linarith [mul_le_mul_of_nonneg_right hn' ht.le]
-  exact finite hw hc hm hd hp hA hbig hp' hs hD
-    (fun _ ha s => low_bound hw hm hc hd ha s A) hC hn hl hu F hf hcard
+  obtain ⟨c,d,p,hc',hd',hp',h⟩ := universal hd hp
+  exact ⟨c,d,p,hc',hd',hp',h W hw hc hm⟩
 
 /-- Equation (10) for any deterministic list of partitions. -/
 theorem comparison (hw : IsPreBrownianReal W P) (hc : ∀ ω, Continuous (W · ω))
