@@ -89,7 +89,14 @@ $$
  Y=H-l_1^2/8-\max_{|z|\le w}\{V(z)+f_H(z)\},\qquad
  f_H(z)=\beta z-z^2/2+H(1-v_1(z)).
 $$
-The inverse is a minimum of affine functions of $H$ of slopes in $[0.995,1]$. It is increasing, onto and has Jacobian at most one almost everywhere. The first maximizer is the maximizer of $V+f_H$. For heights under consideration,
+The inverse is a minimum of affine functions of $H$ of slopes in $[0.995,1]$. Use the minimizing constraint at each of two heights to bound the secant slope between 0.995 and 1. Thus $Y$ is a strictly increasing bijection with Lipschitz constant one. In particular for each fixed rough path and measurable $F\ge0$,
+$$
+ p(y)\le F(H(y))\quad\Longrightarrow\quad
+ \int p(y)\,dy\le\int F(x)\,dx
+$$
+for nonnegative measurable $p$. Indeed the preimage under $H$ of a Borel set $A$ equals $Y(A)$ and has Lebesgue measure at most that of $A$. This avoids differentiating through a change of winner.
+
+The first maximizer is the maximizer of $V+f_H$. For heights under consideration,
 $$
  f_H''=-1+k_1/v_1^3\in[-0.6,-0.4].
 $$
@@ -100,7 +107,7 @@ $$
  -\frac{(Y-\mu+\bar V)^2}{2ab/(a+b)},\qquad
  \bar V=\frac{bV(-w)+aV(w)}{a+b}.
 $$
-At fixed $H$ the expression being squared is $H-l_1^2/8-\mu$ plus a term in $[-37u^2,18u^2]$. Thus a deterministic density envelope in $H$ is obtained by taking the supremum of the Gaussian over this interval of shifts. Its integral, including the prefactor and the Jacobian bound, is at most
+At fixed $H$ the expression being squared is $H-l_1^2/8-\mu$ plus a term in $[-37u^2,18u^2]$. Thus a deterministic density envelope in $H$ is obtained by taking the supremum of the Gaussian over this interval of shifts. Its integral, including the prefactor and using the integral comparison, is at most
 $$
  A_s=\ 1.1+55u^2/\sqrt s ,
 $$
@@ -118,4 +125,4 @@ $$
 $$
 Only experiment 1's marginal was used to bound this joint event. Conditioning that marginal on a successful coupling of the increments would be unjustified.
 
-[CartWindow.lean](../lean/HaarRisk/CartWindow.lean) checks the height algebra, comparison of maxima, propagation of errors through the normalized scores and slopes, and the final deterministic secant comparison. The analytic estimates and probability arguments are on paper.
+[CartWindow.lean](../lean/HaarRisk/CartWindow.lean) checks the height algebra, comparison of maxima, propagation of errors through the normalized scores and slopes, and the final deterministic secant comparison. Given the affine constraints and attainment, it also proves the inverse height map is a strictly increasing Lipschitz bijection. The theorem `height_integral` proves the nonnegative integral comparison from the contraction and inverse identities. The Brownian bridge density, envelope estimate and jump bound remain on paper.

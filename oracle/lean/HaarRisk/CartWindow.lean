@@ -1,10 +1,13 @@
 module
-public import Mathlib.Basic.Real.Basic
+public import Mathlib.MeasureTheory.Measure.Hausdorff
+public import Mathlib.MeasureTheory.Integral.Lebesgue.Map
+public import Mathlib.Topology.Order.IntermediateValue
 import Mathlib.Tactic
 
 /-! Deterministic estimates for the shared window in cart-window.md.
 All lengths here are divided by the nominal length s, heights by s².
-The Brownian density and jump probability arguments remain on paper. -/
+The integral comparison is pathwise. The Brownian density and jump
+probability arguments remain on paper. -/
 
 noncomputable section
 @[expose] public section
@@ -15,6 +18,98 @@ theorem height {v y f b H : ℝ} (hv : 0 < v) :
     b*v + (y+f)/v ≤ H ↔ y ≤ H*v-b*v^2-f := by
   rw [← le_sub_iff_add_le', div_le_iff₀ hv]
   constructor <;> intro h <;> linarith
+
+/-- For a height H, the admissible residuals at zero have upper
+endpoint given by the lower envelope of affine constraints. An
+attained constraint gives a genuine winner at that height. -/
+theorem inverse_winner {ι : Type*} {v f : ι → ℝ} {b H Y : ℝ} {i : ι}
+    (hv : ∀ j, 0 < v j)
+    (bound : ∀ j, Y ≤ H*v j - b*(v j)^2 - f j)
+    (tight : Y = H*v i - b*(v i)^2 - f i) :
+    (∀ j, b*v j + (Y+f j)/v j ≤ H) ∧ b*v i + (Y+f i)/v i = H := by
+  refine ⟨fun j => (height (hv j)).mpr (bound j), ?_⟩
+  rw [tight]
+  have h := hv i
+  field_simp
+  ring
+
+/-- The optimizing location can change arbitrarily often. Only two
+contacts are needed to bound a secant of the inverse height map. -/
+theorem inverse_secant {ι : Type*} {v c : ι → ℝ} {Y : ℝ → ℝ}
+    (hv : ∀ i, 0.995 ≤ v i ∧ v i ≤ 1)
+    (bound : ∀ H i, Y H ≤ H*v i + c i)
+    (tight : ∀ H, ∃ i, Y H = H*v i + c i)
+    {a b : ℝ} (hab : a ≤ b) :
+    0.995*(b-a) ≤ Y b - Y a ∧ Y b - Y a ≤ b-a := by
+  obtain ⟨i, hi⟩ := tight a
+  obtain ⟨j, hj⟩ := tight b
+  constructor
+  · linarith [bound a j, mul_le_mul_of_nonneg_left (hv j).1 (sub_nonneg.mpr hab)]
+  · linarith [bound b i, mul_le_mul_of_nonneg_left (hv i).2 (sub_nonneg.mpr hab)]
+
+/-- No conditioning on an independently chosen winner is needed
+to reparameterize the residual by the height on a fixed rough path. -/
+theorem inverse_map {ι : Type*} {v c : ι → ℝ} {Y : ℝ → ℝ}
+    (hv : ∀ i, 0.995 ≤ v i ∧ v i ≤ 1)
+    (bound : ∀ H i, Y H ≤ H*v i + c i)
+    (tight : ∀ H, ∃ i, Y H = H*v i + c i) :
+    StrictMono Y ∧ LipschitzWith 1 Y ∧ Function.Bijective Y := by
+  have sec := @inverse_secant ι v c Y hv bound tight
+  have mono : StrictMono Y := by
+    intro a b h
+    linarith [(sec h.le).1]
+  have lip : LipschitzWith 1 Y := by
+    apply LipschitzWith.of_dist_le_mul
+    intro a b
+    simp only [Real.dist_eq, NNReal.coe_one, one_mul]
+    rcases le_total b a with h | h
+    · rw [abs_of_nonneg (sub_nonneg.mpr (mono.monotone h)),
+        abs_of_nonneg (sub_nonneg.mpr h)]
+      exact (sec h).2
+    · rw [abs_of_nonpos (sub_nonpos.mpr (mono.monotone h)),
+        abs_of_nonpos (sub_nonpos.mpr h)]
+      linarith [(sec h).2]
+  refine ⟨mono, lip, mono.injective, ?_⟩
+  intro y
+  let r := 2*|y - Y 0|
+  have hr : 0 ≤ r := by unfold r; positivity
+  have hl := (sec (neg_nonpos.mpr hr)).1
+  have hu := (sec hr).1
+  have hy : y ∈ Set.Icc (Y (-r)) (Y r) := by
+    dsimp [r] at hl hu ⊢
+    constructor <;> linarith [le_abs_self (y-Y 0), neg_le_abs (y-Y 0)]
+  obtain ⟨x, _, hx⟩ := intermediate_value_Icc (neg_le_self hr) lip.continuous.continuousOn hy
+  exact ⟨x, hx⟩
+
+
+open MeasureTheory
+open scoped ENNReal
+
+/-- On each fixed rough path, any nonnegative integrand bounded by
+a measurable function of the winning height can be integrated against
+that envelope in height coordinates. No density for the winner is
+required. The inverse is a contraction by inverse_map. -/
+theorem height_integral {Y H : ℝ → ℝ} (mono : StrictMono Y)
+    (lip : LipschitzWith 1 Y) (inv : ∀ y, Y (H y) = y)
+    {p F : ℝ → ℝ≥0∞} (hF : Measurable F) (hp : ∀ y, p y ≤ F (H y)) :
+    ∫⁻ y, p y ≤ ∫⁻ x, F x := by
+  have hmono : Monotone H := by
+    intro a b hab
+    rw [← mono.le_iff_le, inv, inv]
+    exact hab
+  have hm := hmono.measurable
+  have hmap : Measure.map H volume ≤ volume := by
+    refine Measure.le_iff.mpr ?_
+    intro s hs
+    rw [Measure.map_apply hm hs]
+    have sub : H ⁻¹' s ⊆ Y '' s := fun y hy => ⟨H y, hy, inv y⟩
+    apply (measure_mono sub).trans
+    simpa using lip.hausdorffMeasure_image_le (by norm_num : (0:ℝ) ≤ 1) s
+  calc
+    _ ≤ ∫⁻ y, F (H y) := lintegral_mono hp
+    _ = ∫⁻ x, F x ∂Measure.map H volume := (lintegral_map hF hm).symm
+    _ ≤ _ := lintegral_mono' hmap le_rfl
+
 
 /-- A uniform pointwise bound on the two normalized objective functions
 also bounds the difference of their heights, even at different winners. -/

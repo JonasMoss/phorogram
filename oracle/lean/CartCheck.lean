@@ -47,6 +47,10 @@ open OracleCount.Cart
 #print axioms Recovery.budgets
 #print axioms Recovery.gap
 #print axioms Window.height
+#print axioms Window.inverse_winner
+#print axioms Window.inverse_secant
+#print axioms Window.inverse_map
+#print axioms Window.height_integral
 #print axioms Window.maxima
 #print axioms Window.products
 #print axioms Window.height_error

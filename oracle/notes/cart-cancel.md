@@ -178,4 +178,4 @@ For (1) both continuous envelopes decrease with $R$ and contract on doubling by 
 
 ## 7. Scope
 
-[CartWindow.lean](../lean/HaarRisk/CartWindow.lean) handles deterministic score comparisons. [CartCancel.lean](../lean/HaarRisk/CartCancel.lean) checks the algebra of the exposure and the error budget, including the numerical cutoffs and a conditional gap test. The Brownian estimates, coupling, integration over random heights, and passage from one or two addresses to expectations are paper arguments. See the [build and audit commands](cart-status.md#what-to-verify-next).
+[CartWindow.lean](../lean/HaarRisk/CartWindow.lean) handles deterministic score comparisons and the change of variables for a fixed rough path. [CartCancel.lean](../lean/HaarRisk/CartCancel.lean) checks the algebra of the exposure and the error budget, including the numerical cutoffs and a conditional gap test. The Brownian estimates, coupling, construction of the Gaussian envelope, and passage from one or two addresses to expectations are paper arguments. See the [build and audit commands](cart-status.md#what-to-verify-next).
