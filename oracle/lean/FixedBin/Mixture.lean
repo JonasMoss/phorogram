@@ -16,15 +16,18 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.FixedBin
 
+variable {Y₀ : Type} [MetricSpace Y₀] [SecondCountableTopology Y₀]
+  [MeasurableSpace Y₀] [BorelSpace Y₀]
+
 private lemma test_error {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
-    {X Y : Ω → ℝ × ℝ} (hx : Measurable X) (hy : Measurable Y)
-    (g : (ℝ × ℝ) →ᵇ ℝ) {δ η : ℝ} (he : 0 < η)
-    (h : ∀ ω, ‖X ω - Y ω‖ < δ → ‖g (X ω) - g (Y ω)‖ < η) :
+    {X Y : Ω → Y₀} (hx : Measurable X) (hy : Measurable Y)
+    (g : Y₀ →ᵇ ℝ) {δ η : ℝ} (he : 0 < η)
+    (h : ∀ ω, dist (X ω) (Y ω) < δ → ‖g (X ω) - g (Y ω)‖ < η) :
     dist (∫ ω, g (X ω) ∂μ) (∫ ω, g (Y ω) ∂μ) ≤
-      η + μ.real {ω | δ ≤ ‖X ω - Y ω‖} * (2 * ‖g‖ + 1) := by
-  let E := {ω | δ ≤ ‖X ω - Y ω‖}
-  have hE : MeasurableSet E := measurableSet_le measurable_const (hx.sub hy).norm
-  have hi {V : Ω → ℝ × ℝ} (hv : Measurable V) :
+      η + μ.real {ω | δ ≤ dist (X ω) (Y ω)} * (2 * ‖g‖ + 1) := by
+  let E := {ω | δ ≤ dist (X ω) (Y ω)}
+  have hE : MeasurableSet E := measurableSet_le measurable_const (hx.dist hy)
+  have hi {V : Ω → Y₀} (hv : Measurable V) :
       Integrable (fun ω => g (V ω)) μ :=
     Integrable.of_bound (g.continuous.measurable.comp hv).aestronglyMeasurable ‖g‖
       (ae_of_all _ fun ω => g.norm_coe_le_norm (V ω))
@@ -45,18 +48,18 @@ private lemma test_error {Ω : Type} [MeasurableSpace Ω] {μ : Measure Ω} [IsP
 
 variable {Ω : ℕ → Type} [∀ n, MeasurableSpace (Ω n)]
   (μ : ∀ n, Measure (Ω n)) [∀ n, IsProbabilityMeasure (μ n)]
-  (S : ∀ n, Ω n → ℝ) (Z : ∀ n, Ω n → ℝ × ℝ) (R : ℝ → ℝ × ℝ)
+  (S : ∀ n, Ω n → ℝ) (Z : ∀ n, Ω n → Y₀) (R : ℝ → Y₀)
   (hs : ∀ n, Measurable (S n)) (hz : ∀ n, Measurable (Z n))
   (hc : ∀ n ω, S n ω = first ∨ S n ω = second)
   (hw : Tendsto (fun n => (μ n).real {ω | S n ω = first}) atTop (𝓝 (1/2)))
   (hb : ∀ δ > (0:ℝ), ∀ ε > (0:ℝ), ∀ᶠ n in atTop,
-    (μ n).real {ω | δ ≤ ‖Z n ω - R (S n ω)‖} ≤ ε)
+    (μ n).real {ω | δ ≤ dist (Z n ω) (R (S n ω))} ≤ ε)
 
 include hs hz hc hw hb
 
 /-- A two-point mixture from a random center and an approximation in probability.
 There is no independence hypothesis. -/
-theorem mixture (g : (ℝ × ℝ) →ᵇ ℝ) :
+theorem mixture (g : Y₀ →ᵇ ℝ) :
     Tendsto (fun n => ∫ ω, g (Z n ω) ∂μ n) atTop (𝓝 ((g (R first) + g (R second))/2)) := by
   let E := fun n => {ω | S n ω = first}
   have hE (n : ℕ) : MeasurableSet (E n) := measurableSet_eq_fun (hs n) measurable_const
@@ -94,9 +97,9 @@ theorem mixture (g : (ℝ × ℝ) →ᵇ ℝ) :
   have hcst : 0 < 2 * ‖g‖ + 1 := by positivity
   filter_upwards [hb (min d₁ d₂) (lt_min h₁ h₂) ((ε/3) / (2 * ‖g‖ + 1)) (by positivity),
     Metric.tendsto_nhds.mp hlim _ hp] with n hn ht
-  have hclose (ω : Ω n) (hd : ‖Z n ω - R (S n ω)‖ < min d₁ d₂) :
+  have hclose (ω : Ω n) (hd : dist (Z n ω) (R (S n ω)) < min d₁ d₂) :
       ‖g (Z n ω) - g (R (S n ω))‖ < ε/3 := by
-    rw [← dist_eq_norm] at hd ⊢
+    rw [← dist_eq_norm]
     rcases hc n ω with hω|hω
     · rw [hω] at hd ⊢
       exact hf (lt_min_iff.mp hd).1
