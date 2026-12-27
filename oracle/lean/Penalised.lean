@@ -535,6 +535,7 @@ public import Penalised.FastSlopeBlockTheorem
 public import Penalised.FastSlopeBlockUniform
 public import Penalised.FastSlopeBlockUnits
 public import Penalised.FastSlopeSumActive
+public import Penalised.FastSlopeSumAffine
 public import Penalised.FastSlopeSumAverage
 public import Penalised.FastSlopeSumBoundary
 public import Penalised.FastSlopeSumBounds
@@ -542,6 +543,7 @@ public import Penalised.FastSlopeSumBudget
 public import Penalised.FastSlopeSumBundle
 public import Penalised.FastSlopeSumCap
 public import Penalised.FastSlopeSumCapMean
+public import Penalised.FastSlopeSumChain
 public import Penalised.FastSlopeSumClip
 public import Penalised.FastSlopeSumCode
 public import Penalised.FastSlopeSumContrast
@@ -568,6 +570,14 @@ public import Penalised.FastSlopeSumInsert
 public import Penalised.FastSlopeSumInsertion
 public import Penalised.FastSlopeSumKeep
 public import Penalised.FastSlopeSumLocal
+public import Penalised.FastSlopeSumLongBound
+public import Penalised.FastSlopeSumLongGap
+public import Penalised.FastSlopeSumLongLocal
+public import Penalised.FastSlopeSumLongMean
+public import Penalised.FastSlopeSumLongRadius
+public import Penalised.FastSlopeSumLongRegular
+public import Penalised.FastSlopeSumLongScan
+public import Penalised.FastSlopeSumLongTail
 public import Penalised.FastSlopeSumLoss
 public import Penalised.FastSlopeSumMany
 public import Penalised.FastSlopeSumMarked
@@ -577,6 +587,7 @@ public import Penalised.FastSlopeSumMeeting
 public import Penalised.FastSlopeSumMesh
 public import Penalised.FastSlopeSumMeshTrim
 public import Penalised.FastSlopeSumMissed
+public import Penalised.FastSlopeSumNoise
 public import Penalised.FastSlopeSumOffer
 public import Penalised.FastSlopeSumOmit
 public import Penalised.FastSlopeSumOptimum
@@ -603,6 +614,7 @@ public import Penalised.FastSlopeSumTileScan
 public import Penalised.FastSlopeSumTileSplit
 public import Penalised.FastSlopeSumTiling
 public import Penalised.FastSlopeSumTrial
+public import Penalised.FastSlopeSumTriplet
 public import Penalised.FastSlopeSumUnion
 public import Penalised.FastSlopeSumValue
 public import Penalised.FastSlopeSumWide

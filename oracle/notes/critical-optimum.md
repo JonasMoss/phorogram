@@ -57,8 +57,9 @@ is **Lean** for the [entire missed charge, including flats](response-profile.md#
 [SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
 is **Lean, conditional** on [the change in expected tile gain at both signs](response-profile.md#from-regular-tiles-to-the-proposed-price).
 The [fixed cap and terminal surcharge](response-profile.md#fixed-cap-and-removal-of-short-bins)
-are **Lean**. [SlopeSumResponse.optimal](../lean/Penalised/FastSlopeSumResponse.lean)
-is **Lean, conditional** on [short-count tests in the logarithmic window and an all-long comparison](response-profile.md#count-tests-and-the-all-long-comparison).
+and the [expected all-long comparison](response-profile.md#count-tests-and-the-all-long-comparison)
+are **Lean**. [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
+is **Lean, conditional** on [short-count tests in the logarithmic window](response-profile.md#count-tests-and-the-all-long-comparison).
 No human has read these proofs.
 
 ## How the constants arise

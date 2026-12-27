@@ -154,9 +154,12 @@ near-maximisers. Put $B=L+\frac53\log L$.
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
 * **Optimality for total loss** (Lean, conditional).
-  [SlopeSumResponse.optimal](../lean/Penalised/FastSlopeSumResponse.lean)
-  requires the [short-count tests and the all-long comparison](../notes/response-profile.md#count-tests-and-the-all-long-comparison)
+  [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
+  requires the [two short-count tests](../notes/response-profile.md#count-tests-and-the-all-long-comparison)
   at the specified signs.
+* **All-long comparison** (Lean).
+  [SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean)
+  proves the [expected bound for both tilts](../notes/response-profile.md#count-tests-and-the-all-long-comparison).
 * **Short-bin surcharge** (Lean).
   [SlopeSumTerminal.effective](../lean/Penalised/FastSlopeSumTerminal.lean)
   confines the [count tests to a logarithmic window](../notes/response-profile.md#fixed-cap-and-removal-of-short-bins).

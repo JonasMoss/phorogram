@@ -104,9 +104,10 @@ is negligible at the required precision (**Lean**).
 The [loss meeting flat pieces](notes/response-profile.md#long-loss-meeting-flats)
 is **Lean** at price ratio one, including junctions.
 The [fixed cap and terminal surcharge](notes/response-profile.md#fixed-cap-and-removal-of-short-bins)
-are **Lean**. [SlopeSumResponse.optimal](lean/Penalised/FastSlopeSumResponse.lean)
+and the [expected all-long comparison](notes/response-profile.md#count-tests-and-the-all-long-comparison)
+are **Lean**. [SlopeSumLongMean.optimal](lean/Penalised/FastSlopeSumLongMean.lean)
 is **Lean, conditional**. The remaining inputs are the
-[trimmed short counts and the all-long comparison](notes/response-profile.md#count-tests-and-the-all-long-comparison).
+[two tests on trimmed short counts](notes/response-profile.md#count-tests-and-the-all-long-comparison).
 The short-count tests only concern a logarithmic range of prices and surcharges.
 The positive tilt is needed throughout the first-order optimal region.
 The negative tilt is needed along sequences tending to the proposed

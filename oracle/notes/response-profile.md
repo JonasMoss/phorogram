@@ -844,37 +844,84 @@ The selector can have any positive tolerance.
 
 ### Count tests and the all-long comparison
 
-**Lean, conditional.** [SlopeSumResponse.optimal](../lean/Penalised/FastSlopeSumResponse.lean)
-gives the [same optimality equivalence](#from-regular-tiles-to-the-proposed-price).
-For each price sequence and each sign of the tilt in that criterion
-it suffices to verify the following two inputs together for arbitrarily
-large fixed $K$. All estimates are uniform in the starting point of
-a deterministic tile strictly inside a slope.
+**Lean.** Under the [same model and price assumptions](#from-regular-tiles-to-the-proposed-price),
+take $p/L\to1$ and $p-L-\tfrac53\log L\to+\infty$. Put
+$$
+  g^\ell_v(x)=\mathbb E W_v^\ell
+     -\mathbb E\sup_{B\in\mathcal R_v(x)}\{hS_p(B)-vJ(B)\}.
+$$
+For every sufficiently large fixed cap $K$ there is a constant $C$
+such that eventually, uniformly over deterministic tiles strictly
+inside slopes and $|v|\le1$,
+$$
+   g^\ell_v(x)-g^\ell_0(x)\le Ct/L^2 .
+$$
+[SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean)
+proves this one-sided estimate. In particular it proves the entire
+all-long comparison required by [SlopeSumResponse.Long](../lean/Penalised/FastSlopeSumResponse.lean).
 
-1. **Short counts.** Use a measurable good event $E$ per tile with
-   $\Pr(E^c)\le T/L^9$ on which the terminal surcharge implication
-   above holds with a common $c$. [SlopeSumKeep.prepare](../lean/Penalised/FastSlopeSumKeep.lean)
-   provides such events. They may be shrunk if the same order of
-   probability loss is preserved. For any measurable coded local
-   one-unit fit set
-   $m_v(q)=L^{-4}\mathbb E[1_E\,\#\text{ short bins}]$.
-   [SlopeSumActive.Rare](../lean/Penalised/FastSlopeSumActive.lean)
-   requires that the events can be chosen so that, for some $B,b_0>0$,
-   $$
-     m_v(q)\le B e^{-b_0 q}D(s)/L+B/L^3,\qquad
-     L[m_v(q)-m_0(q)]\le\epsilon D(s).
-   $$
-   The first bound is eventual for all $0\le q\le L$. The second is
-   eventual for each fixed $q>0$ and $\epsilon>0$, with any pair of
-   such fits. Both are required only where
-   $p+q/U^\alpha<L+c\log L$. Since $p\ge L$ eventually, this implies
-   $p<L+c\log L$ and $q<cU^\alpha\log L$.
-   [SlopeSumActive.high](../lean/Penalised/FastSlopeSumActive.lean)
-   supplies this input outright when $(p-L)/\log L\to+\infty$.
-2. **All-long comparison.** In the definition of $g_v(x)$ replace the
-   first term by $\mathbb E W_v^\ell$, leaving the regular reference
-   unchanged. [SlopeSumResponse.Long](../lean/Penalised/FastSlopeSumResponse.lean)
-   asks for the same one-sided bound on the change in this difference.
+On the height event, outside a further set of probability $O(L^{-80})$,
+[SlopeSumLongRegular.uniform](../lean/Penalised/FastSlopeSumLongRegular.lean)
+makes every one-unit fit at $q=L$ regular, with all its charges below
+the cap. Here is why this holds even at the ends of the tile.
+
+* The terminal surcharge excludes shorts. Start with any selected bin
+  and [extract a block](../lean/Penalised/FastSlopeSumChain.lean) of
+  $m$ consecutive bins containing it, of span at most $mRh$. Freeze
+  the height and slope at the left endpoint $z$ of this block.
+  The [long-interval scan](../lean/Penalised/FastSlopeSumLongScan.lean)
+  bounds every squared standardized fluctuation by $O(\log L)$.
+  The profile error on the block is $O_m(\sqrt{L\log L})$ per bin.
+* [SlopeSumTriplet.compare](../lean/Penalised/FastSlopeSumTriplet.lean)
+  first tests a single replacement bin. Its score rules out a span
+  too small for $m+1$ long bins. Equal partitions at counts $m-1,m,m+1$
+  are now available. The marks and slack cost $O_m(1)$.
+  Given any tolerance, choose $m$ large and then $L$ large.
+  [SlopeSumLongLocal.close](../lean/Penalised/FastSlopeSumLongLocal.lean)
+  puts the selected width divided by $h$ within that tolerance of
+  $r(z)$. [Uniform continuity](../lean/Penalised/FastSlopeSumLongRadius.lean)
+  and the tilt spacing formula give regularity.
+* [SlopeSumLongGap.gap](../lean/Penalised/FastSlopeSumLongGap.lean)
+  tests arbitrarily accurate fits. The sample gap at $v$ is then
+  nonpositive and the gap at zero is always nonnegative. On the
+  exceptional set within the height event, [subtract one common
+  tangent](../lean/Penalised/FastSlopeSumAffine.lean) from both
+  regular scores. The gap change is bounded above by $CtL^{20}(1+Z)$
+  for a [noise envelope](../lean/Penalised/FastSlopeSumNoise.lean)
+  with $\mathbb E Z^2\le C'L^{20}$. Outside the height event use
+  [the deterministic bound](../lean/Penalised/FastSlopeSumLongBound.lean)
+  $20tn^{k+4}$ with failure probability $O(n^{-k-10})$ for a fixed
+  integer $k$ large enough for the two powers.
+  [SlopeSumLongTail.integrate](../lean/Penalised/FastSlopeSumLongTail.lean)
+  includes both contributions in the expectation.
+
+**Lean, conditional.** [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
+gives the [same optimality equivalence](#from-regular-tiles-to-the-proposed-price)
+assuming only the short-count estimates below, for each price sequence
+and sign of tilt in that criterion and arbitrarily large fixed $K$.
+All estimates are uniform in the starting point of a deterministic
+tile strictly inside a slope.
+
+Use a measurable good event $E$ per tile with
+$\Pr(E^c)\le T/L^9$ on which the terminal surcharge implication
+above holds with a common $c$. [SlopeSumKeep.prepare](../lean/Penalised/FastSlopeSumKeep.lean)
+provides such events. They may be shrunk if the same order of
+probability loss is preserved. For any measurable coded local
+one-unit fit set
+$m_v(q)=L^{-4}\mathbb E[1_E\,\#\text{ short bins}]$.
+[SlopeSumActive.Rare](../lean/Penalised/FastSlopeSumActive.lean)
+requires that the events can be chosen so that, for some $B,b_0>0$,
+$$
+  m_v(q)\le B e^{-b_0 q}D(s)/L+B/L^3,\qquad
+  L[m_v(q)-m_0(q)]\le\epsilon D(s).
+$$
+The first bound is eventual for all $0\le q\le L$. The second is
+eventual for each fixed $q>0$ and $\epsilon>0$, with any pair of
+such fits. Both are required only where
+$p+q/U^\alpha<L+c\log L$. Since $p\ge L$ eventually, this implies
+$p<L+c\log L$ and $q<cU^\alpha\log L$.
+[SlopeSumActive.high](../lean/Penalised/FastSlopeSumActive.lean)
+supplies this input outright when $(p-L)/\log L\to+\infty$.
 
 For the proof, testing the same fit at $q'$ gives
 $$
@@ -894,7 +941,7 @@ above by $t\epsilon D(s)$ eventually for each $\epsilon>0$.
 [SlopeSumKeep.difference](../lean/Penalised/FastSlopeSumKeep.lean)
 removes the indicator at cost $O(t/L)$ on this scale, comparing
 tilts at the same surcharge. The terminal and fixed-cap estimates
-then leave just the all-long comparison. The surcharge and fixed
+combine with the all-long comparison to finish the reduction. The surcharge and fixed
 cap affect only the auxiliary optimisation. No human has read these proofs.
 
 ### Why the signs suffice
