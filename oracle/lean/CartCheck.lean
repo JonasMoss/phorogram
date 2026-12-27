@@ -15,6 +15,7 @@ import HaarRisk.CartGrid
 import HaarRisk.CartSweep
 import HaarRisk.CartPeaks
 import HaarRisk.CartAudit
+import HaarRisk.CartSpine
 
 open OracleCount.Cart
 
@@ -149,3 +150,10 @@ open OracleCount.Cart
 #print axioms Audit.telescope
 #print axioms Audit.branch_gap
 #print axioms Audit.gap_test
+#print axioms Spine.one_bounds
+#print axioms Spine.cutoff
+#print axioms Spine.squeeze
+#print axioms Spine.credit_sum
+#print axioms Spine.credit_lower
+#print axioms Spine.prefix_sum
+#print axioms Spine.gap
