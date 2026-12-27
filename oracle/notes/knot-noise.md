@@ -208,6 +208,11 @@ Standard errors range from 0.0082 to 0.0121.
   bounds add on blocks with forced boundaries. Conditioning on neighbours
   selected by a global fit would change the noise law. The same note
   gives a restricted three-bin menu where expected excess is negative.
+* [Selection from a fixed tree](knot-stein.md#selection-from-a-fixed-tree)
+  gives a joint lower bound even when $E(N-m)<0$. The
+  [cubic dependence on the width cost](knot-stein.md#how-much-width-cost-must-remain)
+  is sharp for restricted menus. The proof also covers selection
+  among [subexponentially many trees](knot-stein.md#choosing-a-tree-on-the-same-data).
 * [Many movable knots](knot-tilt.md#many-movable-knots-near-the-largest-count)
   gives a positive sign for the full search over locations near the
   largest count, with positive slack. The [spare length bound](#unequal-widths-and-spare-length)

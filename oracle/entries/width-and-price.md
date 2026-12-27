@@ -91,6 +91,10 @@ Brownian motion with slope 1.
   covers counts close to the largest feasible count. Both proofs were
   refereed by an independent AI agent. The sign of the effect of reusing
   the data at a general penalised count remains open.
+* **Paper.** For [prunings of a fixed tree](../notes/knot-stein.md#selection-from-a-fixed-tree),
+  the width cost and the effect of reusing the data together give a
+  [sharp cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
+  on the excess over $r_*$. An independent AI agent refereed the proof.
 * **Simulation.** A [simultaneous statistical test](../notes/global-risk.md)
   gives $K_*\ge0.83>r_*$ at 99 percent confidence. The
   [simulated minimum](../sim/fixed_width/README.md) is above 1.
