@@ -12,10 +12,10 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.11511 < C < 0.274892 .
+    0.11826 < C < 0.274892 .
 
 The lower bound is **Paper** (section 3a). The upper bound is
-**Computer-assisted** (section 3b). Two AI agents [refereed both](../reviews/histogram-constants.md).
+**Computer-assisted** (section 3b). AI agents [reviewed the proofs](../reviews/histogram-constants.md).
 No human has read this. Section 3a also gives an analytic upper bound.
 Sections 2 and 3 give simpler bounds. A construction with one extra
 split is in [parabolic-excursions.md](parabolic-excursions.md).
@@ -153,13 +153,19 @@ even Taylor polynomial majorizing exp(-x²/2). It uses π>3.14159265.
 
 ## 3a. Two bounds from smoothing the path
 
-**Paper.** Two AI agents [refereed this section independently](../reviews/histogram-constants.md). No human has read this. The bounds are analytic.
+**Paper.** The revised lower bound had one independent AI referee and the upper bound had two. [Reports](../reviews/histogram-constants.md). No human has read this. The bounds are analytic.
 
 **Proposition.** For standard Brownian motion, with finite partitions and the costs above,
 $$
-  0.11511 < \left(\frac{189}{123904}\right)^{1/3}
+  0.11826 < \left(\frac{27}{4096\,KJ}\right)^{1/3}
   \le C \le \frac34\left(\frac{\log^2 2+\pi^2/12}{16}\right)^{1/3}
   < 0.32509 .
+$$
+
+Here $\lambda=33/40$,
+$$
+ K=32/7+1/2-\pi^2/12,\qquad
+ J=\frac{12}{\lambda}\int_0^1\frac{p^2(1-p)^2}{1-\lambda(p^2+(1-p)^2)}\,dp .
 $$
 
 The same smoothing problem works in both directions. For a lower bound, the polygon through the knots must approximate the path if the bins are short. For an upper bound, take an exponential smoother and put knots wherever it meets the path.
@@ -173,24 +179,26 @@ $$
 $$
 Indeed, expand in orthonormal cosines. At frequency $k=j\pi/T$ the Brownian coefficient has second moment $1/k^2$ by integration by parts against the sine. Minimize $k^2 v_j^2+b^2(W_j-v_j)^2$ separately, and compare the decreasing sum with its integral.
 
-The key estimate, uniform in the choice of knots, is
+It suffices to find a constant $D$ such that, for every $b>0$,
 $$
- \mathbb E D_v\le 2a\,\mathbb E B+\frac{121T}{56a},\qquad a>0. \tag{*}
+ \mathbb E D_v\le b^{-2}\mathbb E B+D b^2 T .\tag{*}
 $$
-At a deterministic time $t$, let $u,w$ be the distances back and forward to the ends of its bin. Extend $W$ to the line. The two paths $X(s)=W(t-s)-W(t)$ and $Y(s)=W(t+s)-W(t)$, $s\ge0$, are independent Brownian motions. Write
+Indeed, take partitions within 1 of the optimum, chosen measurably using rational internal knots. Divide by $T$ and pass to the limit. Then $C\ge b/2-Db^4$. Optimizing at $b^3=1/(8D)$ gives $C^3\ge27/(4096D)$.
+
+We prove (*) with $D=KJ$. At a deterministic time $t$, let $u,w$ be the distances back and forward to the ends of its bin. Extend $W$ to the line. The paths $X(s)=W(t-s)-W(t)$ and $Y(s)=W(t+s)-W(t)$, $s\ge0$, are independent Brownian motions. Write
 $$
- A_X(d)=\sup_{s\ge0}(X(s)-ds),\quad F_X(d)=A_X(d)^2,\quad H=\sqrt{2a}.
+ A_X(d)=\sup_{s\ge0}(X(s)-ds),\quad F_X(d)=A_X(d)^2 .
 $$
-For $0<d<H$, the positive part of $v(t)-W(t)$ is at most
+Let $H>0$, $0<d<H$, $l=u+w$, $p=w/l$, $k=p(1-p)$ and $S=p^2+(1-p)^2$. The positive part of $v(t)-W(t)$ is at most
 $$
- \frac{w A_X(d)+u A_Y(H-d)+Huw}{u+w}
- \le \sqrt{F_X(d)+F_Y(H-d)+a u w}.
+ p A_X(d)+(1-p) A_Y(H-d)+Hlk
+ \le \sqrt{\frac{F_X(d)+F_Y(H-d)}{\lambda}+\frac{H^2 l^2 k^2}{1-\lambda S}}.
 $$
-The last step uses Cauchy–Schwarz with weights $w,u,\sqrt{2uw}$. The estimate holds for **all** $u,w$, so the random choice of the bin causes no conditioning. Write $M_+$ for the infimum of $F_X(d)+F_Y(H-d)$ over $d$. For the negative part define $M_-$ in the same way with $-X,-Y$. Only one sign is active, so
+Use Cauchy–Schwarz with unit vector $(\sqrt\lambda\,p,\sqrt\lambda\,(1-p),\sqrt{1-\lambda S})$. The estimate holds simultaneously for all $u,w$. Write $M_+$ for the infimum of $F_X(d)+F_Y(H-d)$ over $d$. For the negative part define $M_-$ in the same way with $-X,-Y$. Thus
 $$
- (v(t)-W(t))^2\le auw+\max(M_+,M_-).
+ (v(t)-W(t))^2\le \frac{\max(M_+,M_-)}{\lambda}+\frac{H^2 l^2 k^2}{1-\lambda S}.
 $$
-The integral of $auw$ is $2aB$.
+We can vary the charge in the last term with the position in the bin. Its integral over all bins is exactly $\lambda J H^2 B$. The choice $\lambda<1$ reduces the charge near bin ends.
 
 To compute the mean of the infimum, $F_X$ is decreasing, convex and locally absolutely continuous. Put $Z_X(d)=-F_X'(d)$, using the right derivative for measurability. The identity
 $$
@@ -216,20 +224,29 @@ $m\exp(-(m+s)^2/(2s))/\sqrt{2\pi s^3}$ of drift $-1$ to $m$ (reflection and expo
 
 In particular $\mathbb E Z^{1/3}\mathbb E Z^{2/3}=3/7$. Thus $\mathbb E M_\pm=(1+3\cdot3/7)/H^2=16/(7H^2)$ for each sign.
 
-We can deduct some of the overlap between signs. Monotonicity gives $M_\pm\ge F_{\pm X}(H)+F_{\pm Y}(H)$. Pair opposite signs on **different** sides of $t$ to retain independence within each minimum. This gives
+To deduct the overlap of the two signs, use Brownian time inversion $\widetilde X(s)=sX(1/s)$ and likewise for $Y$. The resulting processes are independent Brownian motions by their covariances. If $M_+\le x^2$, $x>0$, the minimizing drift has $A_X(d)\le x$ and $A_Y(H-d)\le x$. It exists since both zero-drift suprema are infinite. Inverting the inequalities gives
 $$
- \min(M_+,M_-)\ge
- \min(F_X(H),F_{-Y}(H))+\min(F_Y(H),F_{-X}(H)).
+ A_{\widetilde X}(x)+A_{\widetilde Y}(x)\le H .
 $$
-Each minimum on the right is the square of an exponential of rate $4H$, so its expectation is $1/(8H^2)$. Thus
+Apply the same implication for the other sign. At each fixed $x$, the four inverted maxima have the joint law of $(P,Q,R,S')/x$ where $(P,R)=(A_X(1),A_{-X}(1))$ and $(Q,S')$ is an independent copy. Integrating the joint tail gives
 $$
- \mathbb E\max(M_+,M_-)\le (32/7-1/4)/H^2=121/(56a).
+ H^2\mathbb E\min(M_+,M_-)\ge\mathbb E\min((P+Q)^2,(R+S')^2).
 $$
-Integrating proves (*). Now take $b^2=1/(2a)$ and use measurable partitions within 1 of the optimum. Division by $T$ and passage to the limit give
+
+Each marginal is exponential of rate two. For fixed $Q,S'$ the chance of exceeding two thresholds simultaneously is at least the positive part of the sum of the marginal probabilities minus one. All these bounds are attained together by taking $P=-\log U/2$, $R=-\log(1-U)/2$ with $U$ uniform. This replacement can therefore only reduce the expectation. Repeat on the other side with an independent uniform. The smaller sum is the one using $u,v$ when $u+v\ge1$, so the resulting expectation is
 $$
- C\ge\frac{1}{2\sqrt{2a}}-\frac{121}{112a^2}.
+ \frac12\int_{u+v\ge1,\ 0<u,v<1}(\log u+\log v)^2\,du\,dv
+ =\frac{\pi^2}{12}-\frac12.
 $$
-Maximize at $a^{3/2}=121\sqrt2/14$.
+Each log square integrates to $1/4$. For the product subtract the integral on the complementary triangle from one, differentiating $\Gamma(a)\Gamma(b)/\Gamma(1+a+b)$ in both parameters at $a=b=1$.
+
+Consequently $\mathbb E\max(M_+,M_-)\le K/H^2$. Integrate and choose $\lambda J H^2=b^{-2}$ to get (*). For the [arithmetic check](../sim/constc/bound.py), polynomial division and $y=2p-1$ give
+$$
+ \lambda J/12=\frac1{12\lambda}-\frac{1-\lambda}{4\lambda^2}
+ +\frac{(1-\lambda)^2}{4\lambda^2}\frac{2}{2-\lambda}
+ \sum_{j\ge0}\frac{(\lambda/(2-\lambda))^j}{2j+1}.
+$$
+After twenty terms bound the remaining denominators below by 41.
 
 ### Upper bound
 

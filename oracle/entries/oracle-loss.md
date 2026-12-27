@@ -62,7 +62,7 @@ condition on the tails, and the integral is finite in all these cases.
 
 | Statement | Status |
 |:--|:--|
-| $0.11511<C<0.32509$ | Paper. [Smoothing bounds, section 3a](../notes/brownian-constant.md), refereed by two AI agents |
+| $0.11826<C<0.32509$ | Paper. [Smoothing bounds, section 3a](../notes/brownian-constant.md), reviewed by AI agents |
 | $C<0.274892$ | Computer-assisted. [Excursion calculation, section 3b](../notes/brownian-constant.md), refereed by two AI agents |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C\approx0.220$ | Simulation. [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $0.22006$ with a linear extrapolation. [Point grids](../notes/brownian-constant.md) give $0.2197\pm0.0005$. Both involve judgment. |
@@ -140,7 +140,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
   local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). [Cell ranges](../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell) give $c\approx0.153$, consistent with $0.152\pm0.005$ from point grids (Simulation). The bounds are
-  $0.00965<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents).
+  $0.01005<c<1.1652$ (Paper, [section 4](../notes/constant-c.md), Proposition 9 refereed by two AI agents).
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$

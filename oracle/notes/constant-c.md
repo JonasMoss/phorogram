@@ -14,7 +14,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and compatible with the simulation if a second term is allowed |
-| C | $0.00965<c\le2\gamma<1.1652$ | Paper, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
+| C | $0.01005<c\le2\gamma<1.1652$ | Paper, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
 | C | $c<2\gamma$ | proved, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | proved, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | proved, section 5 |
@@ -206,7 +206,7 @@ The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdo
 **Proposition 9 (Paper, refereed by two AI agents).** Write $\beta_*$ for the penalized limit `kinkLim`. Then
 $$
  \beta_*\ \ge\ \frac{2}{3\pi}C^{3/2},\qquad
- c\ \ge\ \frac{4\gamma}{3\pi}C^{3/2}>0.00965 .
+ c\ \ge\ \frac{4\gamma}{3\pi}C^{3/2}>0.01005 .
 $$
 This uses the penalized definition of [`kinkLim`](../lean/PhiFinite/ConstDensity.lean) and [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean). It does not require uniqueness of the ground state or the convergence of the plain kinks in section 2.
 
