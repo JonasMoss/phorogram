@@ -1538,6 +1538,24 @@ $$
 Indeed if $a$ has high mean risk, one of $|e_a|,|e_j|$ must
 be at least $\rho_a/4$.
 
+**Lean.** [Clusters.count_sum, eighth_tail and selected_mean](../lean/HistogramAIC/Clusters.lean)
+also integrate this comparison. Assume the selected loss, errors
+$U,Y,W$ and the indicated eighth powers are integrable, and the
+pathwise hypotheses hold almost surely. Let $I$ be the high-risk
+counts, contained in $\{1,\ldots,n^2\}$. If for $i\in I$
+$$
+ d\rho_i\ge c\min(i,n),\qquad
+ 4^8 E(e_i^8+e_j^8)\le K\rho_i^4/d^4,\qquad c,d>0,\quad K\ge0,
+$$
+then
+$$
+ E D'_a\le \rho_j+E U+2E Y+E W+3CK/(c^3d).
+$$
+Indeed $\sum_{i\in I}(d\rho_i/c)^{-3}\le3$, by telescoping up
+to $n$ and using $n^{-3}$ beyond. This bound suffices for any
+$d\to\infty$. For the natural-number indexing in Lean extend the
+list outside its feasible counts by copies of the competitor.
+
 **Paper.** Apply (15) with $D'_i=D_i/T$. Take $j/d$ approaching
 a minimiser of the limiting loss curve $r$ and $L>\min r+1$.
 All indices of mean risk at most $2L$ lie in a fixed compact
@@ -1545,7 +1563,8 @@ positive range of $i/d$. Use the suprema of $|D'_i-\rho_i|$ and
 $|e_i|$ there for $U,Y$. Both vanish in mean by the compact count
 curve in mean, also after centring. For $W$ use the crude polynomial
 loss bound on the exceptional event, zero elsewhere. Since
-$Q_j^0=O(d)$ and $Q_i^0\ge d$, (14) gives
+$Q_j^0=O(d)$ and $Q_i^0\ge d$, (14) and $\rho_i\asymp Q_i^0/d$ supply the
+moment and lower bounds just used. In fact the sharper sum is
 $$
  E\sum_{\rho_i>2L}\frac{e_i^8+e_j^8}{\rho_i^7}
  \le\frac{C}{d}\sum_{i\le1/w}(Q_i^0)^{-3}

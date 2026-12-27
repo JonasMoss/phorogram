@@ -162,4 +162,119 @@ theorem selective_bound {ι : Type*} (ρ e D : ι → ℝ) (a j : ι)
     change D a ≤ ρ j + U + 2*Y + W + C * ∑ i ∈ I, g i
     linarith
 
+/-- No logarithmic loss from the number of candidates. Up to n²
+terms are allowed, with the lower envelope saturated at n. -/
+theorem count_sum (I : Finset ℕ) {n : ℕ} (hn : 1 ≤ n)
+    (hi : I ⊆ Finset.Ico 1 (n^2+1)) (Q : ℕ → ℝ)
+    (hq : ∀ i ∈ I, min (i : ℝ) (n : ℝ) ≤ Q i) :
+    ∑ i ∈ I, 1 / (Q i)^3 ≤ 3 := by
+  have hn' : (1:ℝ) ≤ n := by exact_mod_cast hn
+  have hn0 : (0:ℝ) < n := by linarith
+  let f := fun i : ℕ => -2 / (i : ℝ)
+  have hf (i : ℕ) (h : 1 ≤ i) :
+      1/(i : ℝ)^3 ≤ f (i+1) - f i := by
+    have h' : (1:ℝ) ≤ i := by exact_mod_cast h
+    have h0 : (0:ℝ) < i := by linarith
+    simp only [f,Nat.cast_add,Nat.cast_one]
+    field_simp
+    nlinarith
+  have hsum : (∑ i ∈ I, 1 / (Q i)^3) ≤
+      ∑ i ∈ Finset.Ico 1 (n^2+1), (f (i+1) - f i + 1/(n:ℝ)^3) := by
+    refine le_trans (Finset.sum_le_sum ?_) (Finset.sum_le_sum_of_subset_of_nonneg hi ?_)
+    · intro i hii
+      have h := (Finset.mem_Ico.mp (hi hii)).1
+      have h' : (1:ℝ) ≤ i := by exact_mod_cast h
+      have hl := hq i hii
+      rcases le_total (i:ℝ) n with hle|hle
+      · rw [min_eq_left hle] at hl
+        exact (one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀
+          (by linarith : (0:ℝ) ≤ i) hl 3)).trans
+            ((hf i h).trans (le_add_of_nonneg_right (by positivity)))
+      · rw [min_eq_right hle] at hl
+        exact (one_div_le_one_div_of_le (by positivity) (pow_le_pow_left₀ hn0.le hl 3)).trans
+          (le_add_of_nonneg_left (le_trans (by positivity) (hf i h)))
+    · intro i hii _
+      exact add_nonneg (le_trans (by positivity) (hf i (Finset.mem_Ico.mp hii).1)) (by positivity)
+  apply hsum.trans
+  rw [Finset.sum_add_distrib,Finset.sum_Ico_sub _ (by omega),Finset.sum_const,
+    Nat.card_Ico,Nat.add_sub_cancel,nsmul_eq_mul,Nat.cast_pow]
+  have hterm : (n:ℝ)^2*(1/(n:ℝ)^3) ≤ 1 := by field_simp; linarith
+  have hneg : f (n^2+1) ≤ 0 := div_nonpos_of_nonpos_of_nonneg (by norm_num) (by positivity)
+  have he : f 1 = -2 := by norm_num [f]
+  linarith
+
+/-- Expected cost of the large-mean-risk term of selective_bound.
+hρ is only required on the tail I. The moment constant may absorb
+the factor 4^8, the benchmark error and the fixed comparison constants. -/
+theorem eighth_tail {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    (I : Finset ℕ) {n : ℕ} (hn : 1 ≤ n)
+    (hi : I ⊆ Finset.Ico 1 (n^2+1)) {c d K : ℝ} (hc : 0 < c)
+    (hd : 0 < d) (hk : 0 ≤ K) (ρ : ℕ → ℝ) (e : Ω → ℕ → ℝ) (j : ℕ)
+    (hρ : ∀ i ∈ I, c * min (i:ℝ) (n:ℝ) ≤ d * ρ i)
+    (hei : ∀ i ∈ I, Integrable (fun ω => 4^8 * (e ω i ^ 8 + e ω j ^ 8)) μ)
+    (he : ∀ i ∈ I, (∫ ω, 4^8 * (e ω i ^ 8 + e ω j ^ 8) ∂μ) ≤ K * ρ i ^ 4 / d^4) :
+    (∫ ω, ∑ i ∈ I, 4^8 * (e ω i ^ 8 + e ω j ^ 8) / ρ i ^ 7 ∂μ) ≤
+      3*K/(c^3*d) := by
+  let Q := fun i => d * ρ i / c
+  have hq : ∀ i ∈ I, min (i:ℝ) (n:ℝ) ≤ Q i := by
+    intro i hii
+    rw [show Q i = d * ρ i / c from rfl,le_div_iff₀ hc,mul_comm]
+    exact hρ i hii
+  rw [integral_finsetSum I (fun i hii => (hei i hii).div_const (ρ i ^ 7))]
+  have hk' : 0 ≤ K/(c^3*d) := by positivity
+  calc
+    _ ≤ ∑ i ∈ I, (K/(c^3*d))*(1/Q i^3) := by
+      refine Finset.sum_le_sum fun i hii => ?_
+      have hp : 0 < i := (Finset.mem_Ico.mp (hi hii)).1
+      have hn' : 0 < n := hn
+      have hr : 0 < ρ i := pos_of_mul_pos_right
+        (lt_of_lt_of_le (by positivity) (hρ i hii)) hd.le
+      rw [integral_div]
+      apply (div_le_div_of_nonneg_right (he i hii) (by positivity : 0 ≤ ρ i ^ 7)).trans
+      unfold Q
+      exact le_of_eq (by field_simp)
+    _ ≤ _ := by
+      rw [← Finset.mul_sum]
+      apply (mul_le_mul_of_nonneg_left (count_sum I hn hi Q hq) hk').trans
+      exact le_of_eq (by ring)
+
+/-- Finite-sample mean bound for the entire growing list. Only the
+high-risk counts in I need moment bounds, and only the low-risk counts
+need a simultaneous approximation of loss by its mean. Extend the list
+outside the feasible range by copies of j if needed. -/
+theorem selected_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
+    [IsProbabilityMeasure μ] (I : Finset ℕ) {n : ℕ} (hn : 1 ≤ n)
+    (hi : I ⊆ Finset.Ico 1 (n^2+1)) {c d K C L : ℝ} (hc : 0 < c)
+    (hd : 0 < d) (hk : 0 ≤ K) (hC : 0 ≤ C)
+    (ρ : ℕ → ℝ) (e D : Ω → ℕ → ℝ) (a : Ω → ℕ) (j : ℕ) (U Y W : Ω → ℝ)
+    (hj : ρ j ∈ Set.Icc 0 L)
+    (hρ : ∀ i ∈ I, c * min (i:ℝ) (n:ℝ) ≤ d * ρ i)
+    (hei : ∀ i ∈ I, Integrable (fun ω => 4^8 * (e ω i ^ 8 + e ω j ^ 8)) μ)
+    (he : ∀ i ∈ I, (∫ ω, 4^8 * (e ω i ^ 8 + e ω j ^ 8) ∂μ) ≤ K * ρ i ^ 4 / d^4)
+    (ha : ∀ᵐ ω ∂μ, ∀ i, ρ (a ω) + e ω (a ω) ≤ ρ i + e ω i)
+    (hlo : ∀ᵐ ω ∂μ, ∀ i, ρ i ≤ 2*L → D ω i ≤ ρ i + U ω ∧ |e ω i| ≤ Y ω)
+    (hhi : ∀ᵐ ω ∂μ, ∀ i, 2*L < ρ i → i ∈ I ∧ D ω i ≤ C * ρ i + W ω)
+    (hnn : ∀ᵐ ω ∂μ, 0 ≤ W ω ∧ 0 ≤ U ω ∧ 0 ≤ Y ω)
+    (ia : Integrable (fun ω => D ω (a ω)) μ)
+    (iu : Integrable U μ) (iy : Integrable Y μ) (iw : Integrable W μ) :
+    (∫ ω, D ω (a ω) ∂μ) ≤ ρ j + (∫ ω, U ω ∂μ) + 2*(∫ ω, Y ω ∂μ) +
+      (∫ ω, W ω ∂μ) + C*(3*K/(c^3*d)) := by
+  let V := fun ω => ∑ i ∈ I, 4^8 * (e ω i ^ 8 + e ω j ^ 8) / ρ i ^ 7
+  have iv : Integrable V μ :=
+    integrable_finsetSum I (fun i hii => (hei i hii).div_const (ρ i ^ 7))
+  have hpos (i : ℕ) (h : i ∈ I) : 0 < ρ i := by
+    have : 0 < i := (Finset.mem_Ico.mp (hi h)).1
+    exact pos_of_mul_pos_right (lt_of_lt_of_le (by positivity) (hρ i h)) hd.le
+  have hw : ∀ᵐ ω ∂μ, D ω (a ω) ≤ ρ j + U ω + 2*Y ω + W ω + C*V ω := by
+    filter_upwards [ha,hlo,hhi,hnn] with ω h₁ h₂ h₃ h₄
+    exact selective_bound ρ (e ω) (D ω) (a ω) j I hC h₄.1 h₄.2.1 h₄.2.2 hj h₁ h₂ h₃ hpos
+  have ib := (integrable_const (ρ j) (μ := μ)).add iu
+  have iy' := iy.const_mul 2
+  have hm := integral_mono_ae ia (((ib.add iy').add iw).add (iv.const_mul C)) hw
+  rw [integral_add' ((ib.add iy').add iw) (iv.const_mul C),
+    integral_add' (ib.add iy') iw,integral_add' ib iy',integral_add' (integrable_const _) iu,
+    integral_const,probReal_univ,one_smul,integral_const_mul,integral_const_mul] at hm
+  exact hm.trans (add_le_add_right (mul_le_mul_of_nonneg_left
+    (eighth_tail I hn hi hc hd hk ρ e j hρ hei he) hC) _)
+
 end OracleCount.HistogramAIC.Clusters
