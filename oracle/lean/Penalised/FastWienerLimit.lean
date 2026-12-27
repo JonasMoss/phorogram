@@ -50,6 +50,18 @@ theorem repeat_upper (h : Upper t H y) (hh : 0 < H) (n : ℕ) (hn : 0 < n) :
     rw [Nat.cast_succ,add_mul,add_mul,one_mul,one_mul]
     exact WienerTile.join (ih (by omega)) h (by positivity) hh.le
 
+theorem versus (h : Lower t T (T*y+WienerRepair.price)) (ht : 4 ≤ T) (hp : |t| ≤ 1)
+    (hz : Upper t H z) (hH : 1 ≤ H) : H*y ≤ z := by
+  by_contra! he
+  have hd : 0 < H*y-z := sub_pos.mpr he
+  obtain ⟨n,hn⟩ := exists_nat_gt (max 4 ((T+4)*(K+|y|)/(H*y-z)))
+  have hn₁ := (le_max_left ..).trans_lt hn
+  have hn₂ := (div_lt_iff₀ hd).mp ((le_max_right ..).trans_lt hn)
+  have h₀ : 0 < (n:ℝ) := by linarith
+  have hw := sandwich (many h ht hp (H := n*H) (by nlinarith [hH]))
+    (repeat_upper hz (zero_lt_one.trans_le hH) n (Nat.cast_pos.mp h₀))
+  linarith only [hw,hn₂]
+
 theorem compare (h : Lower t T (T*y+WienerRepair.price)) (ht : 4 ≤ T) (hp : |t| ≤ 1) :
     y ≤ F pool t := by
   apply WienerPool.above
@@ -57,15 +69,7 @@ theorem compare (h : Lower t T (T*y+WienerRepair.price)) (ht : 4 ≤ T) (hp : |t
   let z := ∫ W, totalCost D t W ∂wiener
   have hz : Upper t H z := ⟨_,WienerAverage.integrable hD t,le_rfl,
     fun W => ⟨_,hD.valid W,le_rfl⟩⟩
-  by_contra! he
-  have hd : 0 < H*y-z := sub_pos.mpr he
-  obtain ⟨n,hn⟩ := exists_nat_gt (max 4 ((T+4)*(K+|y|)/(H*y-z)))
-  have hn₁ := (le_max_left ..).trans_lt hn
-  have hn₂ := (div_lt_iff₀ hd).mp ((le_max_right ..).trans_lt hn)
-  have h₀ : 0 < (n:ℝ) := by linarith
-  have hw := sandwich (many h ht hp (H := n*H) (by nlinarith [hD.large]))
-    (repeat_upper hz (zero_lt_one.trans_le hD.large) n (Nat.cast_pos.mp h₀))
-  linarith only [hw,hn₂]
+  exact versus h ht hp hz hD.large
 
 theorem finite (h : Lower t T z) (ht : 4 ≤ T) (hp : |t| ≤ 1) :
     z ≤ T*F pool t + WienerRepair.price := by

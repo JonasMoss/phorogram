@@ -55,11 +55,11 @@ theorem expected (hT : 1 ≤ m*G.step) (hd : 0 < δ) (hf : (∫ W, fine G W ∂w
   rw [show 4*(m*G.step)/δ^9*δ^10 = 4*(m*G.step)*δ by field_simp] at hh
   linarith only [hh,mul_le_mul_of_nonneg_left (mean_le hT) (by positivity : 0 ≤ 2*δ)]
 
-theorem comparison (hg : Full G) (hu : aligned G (1/2)) (hs : G.step ≤ 1/2)
+theorem lower (hg : Full G) (hu : aligned G (1/2)) (hs : G.step ≤ 1/2)
     (hd : 0 < δ) (hl : G.step ≤ δ) (ht : |t| ≤ 1) (hT : 4 ≤ m*G.step)
     (hf : (∫ W, fine G W ∂wiener) ≤ δ^10) :
-    (m*G.step)*obj (tuple (m*G.step) (pick G t)) t ≤
-    m*G.step*F pool t + WienerRepair.price + m*G.step*((2*K+4)*δ) := by
+    Lower t (m*G.step) ((m*G.step)*obj (tuple (m*G.step) (pick G t)) t -
+      m*G.step*((2*K+4)*δ)) := by
   have ha : 1 ≤ m*G.step := by linarith
   have h := picking hg ha t
   obtain ⟨hi,hb⟩ := expected ha hd hf
@@ -68,6 +68,14 @@ theorem comparison (hg : Full G) (hu : aligned G (1/2)) (hs : G.step ≤ 1/2)
       (∫ W, error G δ W ∂wiener)) := by
     refine ⟨_,hj.sub hi,?_,fun W D hD => all_paths hg hu hs hd hl ht W hD⟩
     simp only [Pi.sub_apply,integral_sub hj hi,WienerAverage.identity h,le_refl]
-  linarith only [WienerLimit.finite h₀ hT ht,hb]
+  exact weaken h₀ (by linarith only [hb])
+
+theorem comparison (hg : Full G) (hu : aligned G (1/2)) (hs : G.step ≤ 1/2)
+    (hd : 0 < δ) (hl : G.step ≤ δ) (ht : |t| ≤ 1) (hT : 4 ≤ m*G.step)
+    (hf : (∫ W, fine G W ∂wiener) ≤ δ^10) :
+    (m*G.step)*obj (tuple (m*G.step) (pick G t)) t ≤
+    m*G.step*F pool t + WienerRepair.price + m*G.step*((2*K+4)*δ) := by
+  have hw := WienerLimit.finite (lower hg hu hs hd hl ht hT hf) hT ht
+  linarith only [hw]
 
 end OracleCount.Penalised.Extreme.Fast.WienerError
