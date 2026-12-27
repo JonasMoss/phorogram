@@ -91,6 +91,10 @@ is **Lean**. The [compact pool](notes/response-dilation.md#the-compact-wiener-po
 realises the grid winners and has the continuous-cut pressure. The
 [tilted Brownian blocks](notes/response-profile.md#tilted-brownian-blocks)
 include the realised noise-square correction and the boundary cost.
+The [empirical slope blocks](notes/response-profile.md#empirical-slope-blocks)
+are **Lean** for both signs with the uncapped loss. The joint event covers
+all regular patches on the slopes. One must still match spans across tilts,
+handle the short bins and exceptional regions, and sum the comparisons.
 
 [WienerCriterion.optimal](lean/Penalised/FastWienerCriterion.lean)
 is **Lean, conditional**. For the full $11/3$ claim, verify the

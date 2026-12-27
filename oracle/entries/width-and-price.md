@@ -156,6 +156,11 @@ near-maximisers. Put $B=L+\frac53\log L$.
 * **Optimality for total loss** (Lean, conditional).
   [WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
   requires the [empirical pressure bounds for both signs of the tilt](../notes/response-profile.md#empirical-comparison).
+* **Empirical slope blocks** (Lean). For both tilt signs,
+  [SlopeBlockPressure.block](../lean/Penalised/FastSlopeBlockPressure.lean)
+  gives [expected comparison bounds](../notes/response-profile.md#empirical-slope-blocks)
+  on regular slope patches. The exceptional event can depend on the full sample.
+  The remaining comparison must also handle short extremes and boundary bins.
 * **Brownian pressure** (Lean). [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean)
   proves [condition (3)](../notes/response-profile.md#the-exact-obstruction)
   for the [continuous-cut pressure](../notes/response-dilation.md#the-compact-wiener-pool).

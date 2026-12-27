@@ -362,10 +362,92 @@ this difference to the pathwise bound on the noise squares. With
 $p/L\to1$, bounded $v,c$ and $H$ of order $L^4$, the two explicit
 errors per length are $O(L^{-2})$ and $O(L^{-3})$.
 
-To use this for the sample, control the errors from the empirical
-coupling, frozen coefficients, irregular boundary bins and short
-extremes in the signed pressure difference. The Brownian block
-theorem alone gives no such control.
+### Empirical slope blocks
+
+**Lean.** The comparison on regular slope blocks holds under the
+[model assumptions](critical-geometry.md#model-and-notation) with no
+extra coupling hypothesis. Use $L\to\infty$, $nw/(\log n)^3\to\infty$,
+$h=(L/n)^{1/3}$, the density and pieces above, and fixed
+$\alpha,\gamma\ge0$. Write $0<l\le f\le U$, and take any two fixed
+nonnegative integers $k,m$.
+
+[SlopeBlockTheorem.simultaneous](../lean/Penalised/FastSlopeBlockTheorem.lean)
+gives, for each sufficiently large sample size, a joint law for the
+iid sample and one Wiener path $B$, and an event $E$ of probability
+at most $n^{-m}$. Almost surely off $E$ the following holds
+simultaneously.
+
+* Start at any interior point $y$ of a slope. Put $u=f(y)$,
+  $r=(6u/f'(y)^2)^{1/3}$ and $x(t)=y+hrt$. Use $0\le T\le L^5$,
+  with $x(T)$ in the same closed slope piece. Write $P_f$ for the
+  CDF and $\sigma$ for the sign of the slope. The path
+  $W(t)=\sigma[B(P_f(y)+hru t)-B(P_f(y))]/\sqrt{hru}$ for $t\ge0$
+  has [Wiener law](../lean/Penalised/FastSlopeBlockTheorem.lean)
+  for each deterministic choice of $y$.
+* Take any $0\le a<t\le T$, any partition $D$ of $[a,t]$ with widths
+  in $[1/4,4]$, and $|p|\le 2L$, $|v|\le1$. The physical image $x(D)$
+  is feasible on its span. Let $\mathcal S(D)$ be the Brownian cost
+  above on $[a,t]$, with $k$ in that cost replaced by $z=u^\gamma/u^\alpha$.
+  Define the centred empirical cost by
+  $$
+   C_v(D)=\mathcal B(a,t)-
+    \{hS_p(x(D))-vJ(x(D))\}/h .
+  $$
+  The [baseline](../lean/Penalised/FastSlopeBlockCompare.lean) is
+  $u^\alpha$ times the [empirical affine term](../lean/Penalised/FastScanPower.lean)
+  on $[x(a),x(t))$ plus $u^\alpha[\Psi(t)-\Psi(a)]$, where
+  $\Psi(t)=2Lt^3+2\sqrt{6L}(tW(t)-\int_0^t W)$.
+  It depends on the span, sample, path, frozen coefficients and price,
+  and is common to all cuts and tilts. The bound is
+  $$
+    |C_v(D)-u^\alpha\mathcal S(D)|\le (t-a)L^{-k}.
+  $$
+
+The [strict-left coupling](../lean/Penalised/FastSlopeBlockKmt.lean)
+uses probability time. The [two meshes](../lean/Penalised/FastSlopeBlockEvent.lean)
+control the fluctuations over whole blocks and the smaller errors
+from linearising the probability clock. With $Z=(\log n)^6$ their
+widths are $hZ^4$ and $h^2Z^8$. This handles random cuts without
+conditioning the Wiener law on a fitted partition. The
+[height estimate](../lean/Penalised/FastSlopeBlockControl.lean)
+includes the $1/n$ mixture for KL. The [quadratic identities](../lean/Penalised/FastSlopeBlockModel.lean)
+give the telescoping potential for the score and the cubic plus
+squared noise for realised loss. The [Taylor and coupling errors](../lean/Penalised/FastSlopeBlockBudget.lean)
+per unit length vanish faster than every inverse power of $Z$.
+
+**Lean.** [SlopeBlockPressure.block](../lean/Penalised/FastSlopeBlockPressure.lean)
+gives the following expectation bounds with the same model and choice
+of exponents. Again there is a single coupling and event $E$ per row.
+Fix a slope location as above, $p\in[L/2,2L]$, $|v|\le1$,
+$d=(p/(L+vz))^{1/3}$ and $H=jd$ for an integer $j\ge4$.
+Use $a\ge0$, $a+H\le L^5$ and $x(a+H)$ in that piece.
+Use the images under $t\mapsto a+dt$ of the partitions of $[0,j]$
+with spacings in $[1/2,2]$. For any measurable $E'\supseteq E$
+with $\Pr(E')\le\delta^2$, $\delta>0$, and any $\epsilon>0$, there
+are integrable $Y_-,Y_+$. On $E'$ they bracket zero. Almost surely
+outside $E'$, all the costs $C_v(D)$ are at least $Y_-$ and some
+feasible competitor has cost at most $Y_+$. Put $c_0=U^\gamma/l^\alpha$,
+$\Phi_v=\Phi(L,p,vz)$ and
+$R=u^\alpha pj(K+2)\delta+HL^{-k}$. Then
+$$
+ u^\alpha H(\Phi_v-\epsilon)-R \le \mathbb E Y_-,
+ \qquad
+ \mathbb E Y_+ \le u^\alpha\{H(\Phi_v+\epsilon+4v^2 c_0^2 K/L^2)
+                     +pC_{\rm cut}\}+R .
+$$
+The [exceptional event estimate](../lean/Penalised/FastSlopeBlockRestricted.lean)
+uses the sum of squared Brownian cost bounds. It allows the event to
+depend on the full sample. These bounds pay for **omitting** the
+block on $E'$. Any realised loss left there must be accounted for
+in the global comparison.
+
+**What is still open.** An unrestricted histogram may have short
+extremes inside a block and bins crossing block ends, flats or
+junctions. The tested spans also depend on the tilt through $d$.
+One must compare on common physical spans, account for the other
+bins in the signed difference and pass from frozen sums to the
+integral $M_p(v)$. The regular-block bound does not justify dropping
+all blocks containing a short bin.
 
 ### Why the signs suffice
 
@@ -444,6 +526,8 @@ From the repository root run
 
     lake build Penalised
     lake env lean oracle/lean/PenalisedPressureAudit.lean
+    lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
 
-All 111 audited theorems use only propext, Classical.choice and Quot.sound.
+The 111 pressure and 96 slope-block declarations use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
+No human has read these proofs.

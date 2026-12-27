@@ -46,6 +46,9 @@ is **Lean, conditional**. The [Brownian pressure step](response-tubes.md#from-th
 is proved in Lean. The remaining hypotheses are [empirical pressure
 comparisons for the two signs](response-profile.md#empirical-comparison).
 These use the uncapped realised long loss, including flats and junctions.
+The [regular slope block comparison](response-profile.md#empirical-slope-blocks)
+is **Lean** for both signs. Passing from those blocks to unrestricted
+partitions remains open.
 No human has read these proofs.
 
 ## How the constants arise
