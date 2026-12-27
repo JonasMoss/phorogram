@@ -769,6 +769,134 @@ It suffices that $L[E_G(v)-E_G(0)]\le\epsilon D(s)$ eventually for
 each $\epsilon>0$ and every tiling. This is still open. At negative
 tilt it involves an unrestricted supremum rewarding large losses.
 
+### Fixed cap and removal of short bins
+
+**Lean.** Use the same tile, model and auxiliary loss $J$ as in the
+[local comparison](#local-comparison-with-all-bin-widths). Assume $S$
+is nonempty. On the tile use a fixed $K\ge0$ and a surcharge $q$ in
+the original doubled score units per short bin. Define
+$$
+ W_v(q)=\sup_{B\in\mathcal F(x)}
+ \left\{hS_p(B)-hv\sum_{I\in B}\min\{K,J(I)/h\}
+             -hq\,\#\{I\in B:|I|\le h/L^6\}\right\}.
+$$
+Here $J(I)=0$ on shorts. Write $W_v^\ell$ for the same supremum
+over all-long patches, which is independent of $q$. In these
+definitions $W$ is random. Throughout this section, a one-unit
+local fit is within $h$ of the displayed supremum. For each fixed
+tuple of parameters, [SlopeSumOffer.integrable](../lean/Penalised/FastSlopeSumOffer.lean)
+and [SlopeSumSelector.selector](../lean/Penalised/FastSlopeSumSelector.lean)
+give integrability and a measurable real-cut fit on sufficiently
+large rows, for $L/2\le p\le 2L$, $|v|\le1$ and arbitrary real $q$.
+The selector can have any positive tolerance.
+
+* **Width and loss.** [SlopeSumTileBound.uniform](../lean/Penalised/FastSlopeSumTileBound.lean)
+  gives constants $R,M>0$. For each fixed natural $j$, on each
+  deterministic tile contained in a slope, except on an event of
+  probability $O(L^{-j})$, every bin of every local one-unit fit
+  satisfies $|I|<Rh$ and $nD_I\le ML$. Here $D_I$ is the realised
+  evaluation loss with the same KL convention. This holds simultaneously
+  for $0\le p\le2L$ and any additive perturbation bounded by $L$ per
+  long bin in original units. Its values on shorts are unrestricted.
+  Indeed, [the scan bound](../lean/Penalised/FastSlopeSumTileScan.lean)
+  controls all intervals up to length $hL^3$ and all touching pairs of
+  such bins on the tile. In a very wide bin, split off two adjacent
+  intervals of a large fixed multiple of $h$, leaving long bins on
+  both sides. The slope forces enough contrast to pay for all five
+  changed marks and the slack. [SlopeSumTileSplit.Window.length](../lean/Penalised/FastSlopeSumTileSplit.lean)
+  proves this without a lower bound on the other selected widths.
+* **Cost of a fixed cap.** For some $M,T>0$, uniformly for
+  $M\le K\le L$, $p\in[L/2,2L]$, $|v|\le1$ and strictly interior tiles,
+  [SlopeSumCapMean.uniform](../lean/Penalised/FastSlopeSumCapMean.lean) gives
+  $$
+   \left|\mathbb E\sup_{\mathcal F(x)} C_v-\mathbb E W_v(0)\right|
+       \le 2Tt/L^2 .
+  $$
+  The two suprema [agree on the good event](../lean/Penalised/FastSlopeSumCap.lean)
+  by testing arbitrarily close approximations in both directions.
+  Even on its complement at most $L^{10}$ long bins fit. Thus
+  the absolute difference is at most $2tL^7$ on every sample.
+  Taking $j=9$ suffices.
+* **Terminal surcharge.** Fix $K\ge0$ and a natural $j$. There is
+  $c>0$ such that on each deterministic tile contained in a slope,
+  except on an event of probability $O(L^{-j})$, simultaneously for
+  $0\le p\le2L$, $q\ge0$, $|v|\le1$,
+  $$
+       p+q/U^\alpha\ge L+c\log L
+       \quad\Longrightarrow\quad
+       \text{every one-unit local fit is all long}.
+  $$
+  Here $U$ is the density upper bound.
+  [SlopeSumTerminal.effective](../lean/Penalised/FastSlopeSumTerminal.lean)
+  includes both ends of the tile.
+  [SlopeSumTerminalCost.pair](../lean/Penalised/FastSlopeSumTerminalCost.lean)
+  compares a short and its neighbour with their merger. Use the
+  neighbour's population average as the Taylor reference. Its drift
+  then vanishes and the short's drift is small. The touching-pair
+  scan pays for both noise terms.
+  [SlopeSumTerminalValue.equal](../lean/Penalised/FastSlopeSumTerminalValue.lean)
+  gives $W_v(q)=W_v^\ell$ there for interior tiles and $p\ge L/2$.
+  At $q=L$ and $L\le p\le2L$,
+  [SlopeSumSelectorTilt.uniform](../lean/Penalised/FastSlopeSumSelectorTiltMean.lean)
+  proves $\left|\mathbb E[(W_v(L)-W_0(L))-(W_v^\ell-W_0^\ell)]\right|
+  =O(t/L^2)$. The bound on each tilt difference is $tL^7$ even
+  on the exceptional samples.
+
+### Count tests and the all-long comparison
+
+**Lean, conditional.** [SlopeSumResponse.optimal](../lean/Penalised/FastSlopeSumResponse.lean)
+gives the [same optimality equivalence](#from-regular-tiles-to-the-proposed-price).
+For each price sequence and each sign of the tilt in that criterion
+it suffices to verify the following two inputs together for arbitrarily
+large fixed $K$. All estimates are uniform in the starting point of
+a deterministic tile strictly inside a slope.
+
+1. **Short counts.** Use a measurable good event $E$ per tile with
+   $\Pr(E^c)\le T/L^9$ on which the terminal surcharge implication
+   above holds with a common $c$. [SlopeSumKeep.prepare](../lean/Penalised/FastSlopeSumKeep.lean)
+   provides such events. They may be shrunk if the same order of
+   probability loss is preserved. For any measurable coded local
+   one-unit fit set
+   $m_v(q)=L^{-4}\mathbb E[1_E\,\#\text{ short bins}]$.
+   [SlopeSumActive.Rare](../lean/Penalised/FastSlopeSumActive.lean)
+   requires that the events can be chosen so that, for some $B,b_0>0$,
+   $$
+     m_v(q)\le B e^{-b_0 q}D(s)/L+B/L^3,\qquad
+     L[m_v(q)-m_0(q)]\le\epsilon D(s).
+   $$
+   The first bound is eventual for all $0\le q\le L$. The second is
+   eventual for each fixed $q>0$ and $\epsilon>0$, with any pair of
+   such fits. Both are required only where
+   $p+q/U^\alpha<L+c\log L$. Since $p\ge L$ eventually, this implies
+   $p<L+c\log L$ and $q<cU^\alpha\log L$.
+   [SlopeSumActive.high](../lean/Penalised/FastSlopeSumActive.lean)
+   supplies this input outright when $(p-L)/\log L\to+\infty$.
+2. **All-long comparison.** In the definition of $g_v(x)$ replace the
+   first term by $\mathbb E W_v^\ell$, leaving the regular reference
+   unchanged. [SlopeSumResponse.Long](../lean/Penalised/FastSlopeSumResponse.lean)
+   asks for the same one-sided bound on the change in this difference.
+
+For the proof, testing the same fit at $q'$ gives
+$$
+ t^{-1}\mathbb E[1_E(W_v(q)-W_v(q'))]
+ \le (q'-q)m_v(q)+L^{-4}.
+$$
+Use this [secant bound](../lean/Penalised/FastSlopeSumMeshTrim.lean)
+at opposite ends of each mesh interval for $v$ and zero. A
+[finite mesh](../lean/Penalised/FastSlopeSumMesh.lean) uses only
+positive fixed surcharges for the matching tests. The first interval
+costs its width times the envelope at zero. Beyond the mesh, unit
+steps give a geometric tail plus $O(L^{-2})$.
+[SlopeSumActive.integrate](../lean/Penalised/FastSlopeSumActive.lean)
+therefore bounds
+$L\mathbb E[1_E(W_v(0)-W_v(L)-W_0(0)+W_0(L))]$
+above by $t\epsilon D(s)$ eventually for each $\epsilon>0$.
+[SlopeSumKeep.difference](../lean/Penalised/FastSlopeSumKeep.lean)
+removes the indicator at cost $O(t/L)$ on this scale, comparing
+tilts at the same surcharge. The terminal and fixed-cap estimates
+then leave just the all-long comparison. The surcharge and fixed
+cap affect only the auxiliary optimisation. No human has read these proofs.
+
 ### Why the signs suffice
 
 Write $j(p)$ for a bounded supporting slope of $F$ at $p^{-1/2}$ for
@@ -849,7 +977,7 @@ From the repository root run
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
     lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The three audits cover 111, 100 and 213 declarations respectively.
+The three audits cover 111, 100 and 317 declarations respectively.
 They use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
 No human has read these proofs.

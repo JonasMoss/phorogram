@@ -103,10 +103,11 @@ The [missed loss on the slope union](notes/response-profile.md#removing-slope-bi
 is negligible at the required precision (**Lean**).
 The [loss meeting flat pieces](notes/response-profile.md#long-loss-meeting-flats)
 is **Lean** at price ratio one, including junctions.
-[SlopeSumFlats.optimal](lean/Penalised/FastSlopeSumFlats.lean)
-is **Lean, conditional**. For the full $11/3$ claim bound the
-[change in expected tile gain](notes/response-profile.md#from-regular-tiles-to-the-proposed-price)
-from short extremes and irregular long bins at both signs.
+The [fixed cap and terminal surcharge](notes/response-profile.md#fixed-cap-and-removal-of-short-bins)
+are **Lean**. [SlopeSumResponse.optimal](lean/Penalised/FastSlopeSumResponse.lean)
+is **Lean, conditional**. The remaining inputs are the
+[trimmed short counts and the all-long comparison](notes/response-profile.md#count-tests-and-the-all-long-comparison).
+The short-count tests only concern a logarithmic range of prices and surcharges.
 The positive tilt is needed throughout the first-order optimal region.
 The negative tilt is needed along sequences tending to the proposed
 offset. No human has read these proofs.
