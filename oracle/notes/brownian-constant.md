@@ -12,13 +12,15 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.125781 < C < 0.248869 .
+    0.125781 < C < 0.245975 .
 
 Both endpoints are **Computer-assisted**. Section 3c bounds every possible
 chord at a fixed time to obtain the lower bound. Section 3b evaluates the chords
 between contacts with an exponential smoother. Section 3d inserts one
-extra knot when it saves cost. Section 3a gives analytic bounds (**Paper**).
-AI agents [reviewed the proofs](../reviews/histogram-constants.md).
+extra knot when it saves cost. Section 3e allows one more knot on each
+side of that split. Section 3a gives analytic bounds (**Paper**).
+AI agents [reviewed sections 3a through 3d](../reviews/histogram-constants.md).
+Section 3e awaits independent review.
 No human has read this.
 Sections 2 and 3 give simpler bounds. For a related rule on Brownian bridge excursions see [parabolic-excursions.md](parabolic-excursions.md).
 
@@ -723,6 +725,118 @@ $$
 $$
 Even with the simpler noise estimate $0.219699$ the right side stays below $1/4$.
 
+## 3e. Refining both sides of the quartic split
+
+**Computer-assisted.** $C<0.245975$. This section has had no independent referee. No human has read this. It uses the [first split](../sim/constc/split.py) and an [additional interval calculation](../sim/constc/children.js).
+
+Keep $h=3/2$. For every contact gap consider two choices. The first keeps the whole chord. The other inserts the quartic knot of section 3d and then allows **one further knot on each side**, chosen to maximize the saving on that side. Take the cheaper choice. This gives at most four pieces. A first split that loses money by itself can still be worth taking. In particular the decision about that split must allow for the other two.
+
+### What can be added to the first certificate
+
+Condition on $(t,u,z)$ from (13) with weight (1). Let $D$ be the **signed** first saving, $D_l\ge0$ the supremum of the additional saving on the leg of length $l=u,1-u$, all divided by the full physical length $ht$. Each leg can stay unsplit. The one-knot improvements are measurable by taking the supremum over rational positions. They are bounded by the old cubic charge, so the finite approximation and boundary argument of (12) apply. Write $E$ for conditional expectation. For any region $\mathcal A$ in these three variables on which $ED\ge0$,
+$
+ E\left([D+\textstyle\sum_l D_l]_+\right)
+ \ge [ED]_++\mathbf1_{\mathcal A}\sum_l ED_l . \tag{17}
+$
+On the region, drop the positive part on the left. Outside it, use Jensen. The calculation (16) bounds the integral of **$[ED]_+$** from below, since the conditional bound $B$ in section 3d bounds the signed gain before taking its positive part (up to the positive multiplier $p/(4ht)$). Thus we can retain the certified $0.0374928$ and add the integral of the second term in (17). This does not assume that the actual saving from taking just the profitable first splits can be added to the two further savings.
+
+### A comparison on one leg
+
+Measure distance from the outside contact toward the first split. Write $s=lv$, $0<v<1$, $\tau=tl$, and let $G_l$ denote the Dirichlet Green operator on $[0,l]$. The difference of the path from the leg chord in units of $\sqrt{htl}$ is
+$
+ \frac{(I+t^2G_l)d(s)+z[\phi(s)-v\phi(l)+t^2G_l\phi(s)]}{\sqrt l}.
+$
+Indeed subtracting the end chord from a twice-integrated function replaces $G$ by $G_l$. Let $Y_l(v)$ be this difference times $2/p(v)$. As in (12),
+$
+ D_l=\sup_{0<v<1}\frac{p(v)}{4ht}[(h\tau)^3-Y_l(v)^2]_+.
+$
+
+To use the comparison of section 3d we need a bound that works even when the difference is negative. For $0\le t_0\le t\le t_1$ set
+$
+ \begin{aligned}
+ n(l,v)&=8[1-2l(1+v)+l^2(1+v+v^2)],\\
+ f(s)&=\max\{48p(s)-8,-2t_0^2\phi(s)-2t_0^3/15\},\\
+ c(l,v)&=l^{3/2}\max\{0,n(l,v),
+        \mathbb E[f(lX_v)+t_1^2\phi(lX_v)]\}.
+ \end{aligned}
+$
+Here $X_v$ has triangular density $2\min(x/v,(1-x)/(1-v))$ on $[0,1]$. With $e_*$ a unit harmonic excursion of frequency $\sqrt2\,\tau$, a lower bound on $ED_l$ is obtained by replacing $|Y_l(v)|$ in the supremum by
+$
+ z c(l,v)+\frac{2}{p(v)}[(I+\tau^2 G)e_*](v) . \tag{18}
+$
+
+To see this, the signed height $Y_l$ is bounded below by $-zl^{3/2}n(l,v)$, by expanding $\phi(lv)-v\phi(l)$ and dropping all nonnegative contributions. Therefore $\max(0,zl^{3/2}n(l,v),Y_l(v))$ majorizes its absolute value and increases in $d$. With this replacement the supremum of savings decreases in $d$. We can now apply the stochastic upper comparison to $d$ before choosing $v$. First use finitely many rational test points, then take increasing dense sets. All the pointwise comparisons hold simultaneously.
+
+For the shifted part of that comparison,
+$
+ (I+t^2G_l)K_{\sqrt2 t,l}=\tfrac12(G_l+K_{\sqrt2 t,l})\le G_l
+$
+on nonnegative functions by the resolvent identity and the maximum principle. Also $\phi(s)-v\phi(l)=G_l(-\phi'')(s)$. Thus the deterministic term, before height rescaling and with $z$ factored out, is at most
+$
+ G_l[-\phi''+t^2\phi+(F_t)_+]\le G_l[f+t_1^2\phi].
+$
+Use the expression for $F_t$ in (14) and drop its nonpositive term $-t^4 G\phi$ in the positive part. Finally $2G_l b(lv)/p(v)=l^2\mathbb E b(lX_v)$ by the Green kernel formula. This proves (18).
+
+### A second application of the minimum law
+
+On a box where $0<a\le\tau\le b$, first decrease the frequency of $e_*$ to $\sqrt2\,a$ by FKG. The comparison is valid for the supremum in (18) since the replacement height is nonnegative and increasing. Then multiply the height by $(a/\tau)^{3/2}$ and replace the cubic term by $(ha)^3$. This multiplies the positive saving by $(a/\tau)^3\le1$. We can bound the scaled height above by
+$
+ c_*+\frac{2}{p(v)}[(I+yG)e_*](v),\qquad y=\sqrt{a^3 b},
+$
+where $c_*\ge zc(l,v)$ on the box. The direct term has multiplier at most one and the integrated term has multiplier $a^{3/2}\sqrt{\tau}\le y$.
+
+Evaluate this last bound at the quartic minimum $(v,w)$ of $e_*$, using (13) in the new coordinates. The excursion law now carries only the weight $\exp(-a^2\|e_*\|_2^2)/N_{\sqrt2 a}$. We detail both applications of the interval estimate so the choice of measure is explicit.
+
+* **First split.** Use the law and conditional estimates (14)–(16). For the new integral use the lower bound (15) on the density and include only boxes where the signed conditional lower estimate is nonnegative. The first certificate itself stays unchanged.
+* **Leg split.** In (14) replace $z$ by $w$, $t$ by $a$ and omit every $t^3$ and higher term. This leaves the coefficient $16/105+8a^2/315$ of $w^2$, the force $\phi''-2a^2\phi$ and the harmonic penalty $-a^2\|d\|_2^2$. Apply the same Jensen change of measure as (15), dividing by $N_{\sqrt2 a}$. In the conditional comparison use the shift with this force and the exact frequency $\sqrt2\,a$ before reducing the frequencies on the two subintervals.
+
+For both applications let $r$ denote the split fraction, $m$ the barrier multiplier and $[a,b]$ the interval of durations under consideration (use $[a,b]$ for the original $t$ in the first application). Use $y=b^2$, $c_*=0$ in the first and the displayed $y,c_*$ in the second. A lower bound for the conditional signed bracket is
+$
+ K-(c_*+s)^2,\quad
+ K=(ha)^3-y^2\operatorname{Var}U,\quad
+ s=y\mathbb E U+m\left[8p(r)+y\left(\tfrac{2}{15}(1+p(r)+2p(r)^2)+\Delta\right)\right]. \tag{19}
+$
+Here $U,\Delta$ are as in section 3d for the two current subintervals. The random excursions used for $U$ are independent. The shift $\Delta$ uses the current force. In the second application we may take the positive part of (19).
+
+For the first split, $[a,b]$ covers all $t$ in the rectangle. Test (19) with the largest $m=z$ and smallest $K$ and use the rectangle only if the result is nonnegative. This suffices for membership in $\mathcal A$ regardless of which leg we are integrating.
+
+The first joint weight integrated over $(t,l,z)$ includes $e^t/(\pi\sqrt{t(1+t/4)})$ from (1) and $4\sqrt{p(l)}/\sqrt{2\pi}$ from (13). The second joint weight over $(v,w)$ includes $4\sqrt{p(v)}/\sqrt{2\pi}$. Include the gain multiplier $p(v)/(4ht)$ just once. Integrate $l$ over the full unit interval and double for the other leg by reflection. There is no independence assumption between the two realized savings.
+
+### Bounds used in the calculation
+
+For (19) and (15) only a few moments are needed. In a tilted unit excursion of frequency $x$ the mean is $\sqrt{8/\pi}\sigma$, as in section 3b. The covariance at $r,s$ is bounded by
+$
+ (3-8/\pi)\sigma(r)\sigma(s)\rho^2\le 0.454 K_x(r,s)
+$
+since $0\le\rho\le1$. For a subinterval of length $L$, the variance of the area is at most $0.454 L^3/(9.86+x^2)$ by the first Dirichlet eigenvalue. With weight $2s/L$ use $0.606$ in place of $0.454$ since the mean square of that weight is $4/3$. Its mean integral equals the mean area by symmetry. For the quadratic form in (15) use
+$
+ \mathbb E_*\langle d,M_t d\rangle
+ \le (\mathbb E_*\textstyle\int d)^2+\operatorname{Var}_*(\textstyle\int d)
+       +t\mathbb E_*\|d\|_2^2/9.86.
+$
+Indeed $J+D^2=\int Z^2\le V/\pi^2$ in the notation of section 3b. Extend $Z$ antiperiodically to a mean-zero function of period two and apply Poincaré.
+
+For either application, bound the positive force by $(\phi'')_+$. This is bounded by the two tents $8(1-s/0.212)_+$ and its reflection, added together. To see this use $6(1-s)\ge1/0.212$ up to the first root of $\phi''$. Replace the shifted Green kernel by $G_L$. Its action on $2s/L$ is $(Ls-s^3/L)/3$, at most both $Ls/3$ and $2L(L-s)/3$. Integrate the two tents using these respective bounds. The contribution to $\Delta$ is at most
+$
+ \tfrac49 L\left[0.212^2+2(L-1+0.212)_+^2\right].
+$
+
+To bound $c(l,v)$ for a range of modes $v$, the code evaluates the triangular averages at the two ends and allows for curvature. Couple $X_v=(1-v)X_0+vX_1$ with $X_0,X_1$ the ordered values of two independent uniforms. This has the stated density and $\mathbb E(X_1-X_0)^2=1/6$. Each of $f,\phi$ becomes convex upon adding $Cs^2/2$ with $C=\max(96,16t_0^2)$ and $4$, respectively, by the second derivatives and preservation of convexity by a maximum. Thus the average on a mode interval of width $\delta$ is bounded above by its larger endpoint value plus $Cl^2\delta^2/48$. The polynomial $n$ takes its maximum on a rectangle at a corner by separate convexity. At a fixed mode integrate the triangular density exactly on 128 equal cells, using the range of $p(lx)$ on each cell for the other factors.
+
+### Reproducing the numerical bound
+
+Run `node oracle/sim/constc/children.js`. The integration uses lower sums. The grid omits terms only from nonnegative savings.
+
+1. Use 1024 equal cells on $0\le t\le4$ and 512 on $0\le l\le1$. Omit the first time cell and both end cells in $l$. Use $t_0$ rounded down to a multiple of $1/2$ and $t_1$ the time cell's right end in (18). Group $\tau$ using $a$ rounded down to a multiple of $1/128$ from the product of left endpoints. Omit $a=0$ and take $b=a+1/128+4/512+4/1024$, covering the variation of the product. For each such group divide $v$ into 256 cells in eight equal blocks for the mode bound. Use steps of $1/128$ on $0\le z\le3$, $0\le w\le4$.
+2. The auxiliary frequencies for Jensen are free choices. For (19) check the rounded frequencies against the lower endpoints as in section 3d. Enclose all powers of the distances in the positive linear terms by expanding $p(Lr)=Lr(1-L+L(1-r))$. The unit moments against $r^j(1-r)^k$, $0\le k\le j\le3$, use 256 equal cells, the larger value of $\sigma$ at the two endpoints and integration of the weight by the beta integral. The midpoint of the unit interval is a cell boundary. Use the smaller values for the unweighted mean needed with the opposite sign. On each $z$ or $w$ cell the exponential of a lower quadratic estimate for the log density is bounded below by the smaller endpoint value by concavity of the quadratic. Check the first signed bracket (19) at the worst endpoint before counting additional savings.
+3. For fast evaluation over different heights $c_*$, let $s$ be its companion upper bound in (19) and $Y$ a lower bound on $\sqrt K-s$. Discard cells with $K\le0$ or $Y\le0$. Round $Y$ down to the height mesh $1/128$, cap it at 16 and round $c_*$ up on the same mesh. For $c_*<Y$ credit $2s(Y-c_*)+Y^2-c_*^2$, otherwise zero. Within a mode block, accumulate the mass and $2s$ times the mass by rounded $Y$. A reverse sum gives all the needed height integrals. Indeed on going from $k/128$ to $(k-1)/128$, each included cell contributes its mass times $2s/128+(2k-1)/128^2$.
+4. The code uses binary64 arithmetic with outward error allowances. For a rounded value $x$ add or subtract $2^{-49}|x|+2^{-900}$. This covers the rounding of the operation and the allowance itself by the binary64 relative error bound $2^{-53}$ and absolute subnormal error bound $2^{-1075}$. For example $q r^2$ in the series uses an integer numerator of at most 37 bits. Grid products used directly are dyadic with at most 53 significant bits. Products in the beta expansion use at most six 8-bit factors and a binomial multiplier at most nine. The code checks the directions of square roots by squaring. The lower bound for $e^x$ uses $(1+x/2^{24})^{2^{24}}$ with a positive base and downward rounding. For $q=x^2\le256$ sum the positive series for $\sinh(x)/x$ and its $q$ derivative by backward recurrence. In the nested series after degree 40 each further factor is at most $q/(82\cdot83)$, so the residual factor lies in $[1,1.1]$ and its derivative in $[0,0.001]$ by the geometric series. Three times the logarithmic derivative gives $T_x$. The decimal bounds on $\pi$, $8/\pi$ and $1/\sqrt{2\pi}$ follow for example from the Machin bounds in [the arithmetic script](../sim/constc/bound.py).
+
+The additional integral in (17) exceeds $0.002894$. Together with sections 3b and 3d this gives
+$
+ C<\tfrac94(0.062330)+\tfrac23(0.219178)-0.0374928-0.002894<0.245975 .
+$
+
 ## 4. How to approximate the continuum without a guessed error exponent
 
 Consider finitely many optional sites (time, height), with fixed endpoints
@@ -870,6 +984,19 @@ conventions. The Monte Carlo standard error of the midpoint is the
 sample standard deviation of the paired midpoints divided by 32.
 [The analysis](../sim/brownian_precision.R) applies the same conservative
 interval as in Section 5. It checks completeness and sorts by path ID.
+
+**Simulation.** For the specific threshold $0.24$, the pinned side of
+section 5 gives a stronger test under ideal independent sampling.
+With $N=T=1024$, use the one-sided concentration radius
+$s=\sqrt{128\log(10)/(NT)}$. If $C\ge0.24$, the probability of
+a pinned mean at most $0.219911$ is at most $10^{-64}$, since
+$
+ (\sqrt{0.219911}+1/256+s)^2+1/(NT)<0.239728.
+$
+The recorded mean is below that cutoff. This is a tail bound under
+the sampling model. It does not bound errors in the sampler, the
+pseudo-random generator or the floating-point optimizer, and it
+plays no role in the deterministic bounds.
 
 The [parallel solver](../sim/brownian_precision.cpp) reuses the Brownian
 range sampler. It discards a predecessor time when the minimum previous

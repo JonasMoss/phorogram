@@ -13,6 +13,7 @@ Programs for [constant-c.md](../../notes/constant-c.md). The original point-grid
 | `chord.py` | [Parabolic lower bound for $C$, section 3c](../../notes/brownian-constant.md). Run `python3 chord.py` with `python-flint==0.9.0` before using the last line of `bound.py` |
 | `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 | `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |
+| `children.js` | [Upper bound with two levels of splits, section 3e](../../notes/brownian-constant.md). Run `node children.js` after both Python upper bound scripts |
 
 Build: `g++ -O3 -march=native -ffast-math -fopenmp-simd adapt.cpp -o adapt`.
 
