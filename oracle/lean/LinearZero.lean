@@ -9,4 +9,4 @@ public import LinearZero.RampFeasibility
 public import LinearZero.RampApproxGrid
 public import LinearZero.RampBisectQ
 public import LinearZero.RampBatch
-public import LinearZero.RampSerialScan
+public import LinearZero.RampCodeCost

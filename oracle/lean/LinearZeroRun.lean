@@ -138,3 +138,21 @@ private def serialTest (o : Op) (a b : ℕ) :=
 #guard val (GridPath.Meter.Serial.tick 8 (pack 8 6) (pack 8 1) (pack 8 1)
   (pack 8 2) (pack 8 1) (pack 8 3) (pack 8 1)).out == 3
 end
+
+/-! Arithmetic programs. Run the bit backend on small computations and
+use its proved native equivalent to traverse a complete successful search. -/
+section
+open GridPath.Meter.Serial.Code
+
+#guard ((norm (-42) 30).run serial).1 == (-7/5 : ℚ)
+#guard ((div (2/3) (-4/5)).run serial).1 == (-5/6 : ℚ)
+#guard ((div (2/3) 0).run serial).1 == 0
+#guard ((widthP 1 2 1).run serial).1 == 0
+#guard ((program (n := 1) (by decide) 0 (fun _ => 0)).run serial).1 == none
+
+private def nearZero (j : ℕ) : Fin 1 → ℕ := fun _ => 2^29 * 2^j
+#guard out (program (by decide) 0 (nearZero 0)) == none
+#guard let (r,t) := (retry (by decide) nearZero 3).run fast
+       r == some [1] && t.count == 2080426 && t.width == 435
+
+end
