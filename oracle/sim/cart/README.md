@@ -290,3 +290,30 @@ done
 ### Adaptive sampling at the target lengths
 
 The [one-branch experiment](branch/README.md) follows a uniform location from a single long root, refining the same Brownian path wherever a cut is still possible.
+
+### Free refinement below a fixed length
+
+**Simulation.** With the optional arguments `cutoff 0.125`, `blocks.cpp` accepts any positive
+integer number of blocks larger than the cutoff. Column three gives the
+cutoff in blocks. The column `lower` now drops all costs below the first
+node of length at most the cutoff, preserving its incoming noise. The
+program checks the [uniform error bound](../../notes/cart-status.md#a-uniform-cutoff)
+against the full mesh optimum on each path. Neither column estimates the
+worst placement of intervals in the finite-window test.
+
+Reproduce [cutoff.csv](cutoff.csv) with the same build as above.
+
+```sh
+head -1 blocks.csv | sed 's/depth/cutoff/'
+for m in 512 2048; do
+  for b in 16 20 24 28 31 32 48 64 96 128; do
+    ./blocks "$m" "$b" "$((65536/b))" "$((m*1000+b))" cutoff 0.125
+  done
+done
+```
+
+The ten lower estimates at 512 cells per block range from 3.250 to
+3.280, and those at 2048 from 3.282 to 3.317. Standard errors are
+0.007 to 0.008 after rounding to three decimals. At both resolutions
+the full and lower means differ by at most 0.00001 at displayed precision.
+The mesh effect is much larger than this difference.

@@ -1,6 +1,6 @@
 // Brownian CART, scored on the whole interval. A deterministic grid is used
 // only for simulating the cuts. Full costs include the expected root noise (one).
-// Usage: ./blocks cells_per_block blocks repetitions seed [phase_eighths [local]]
+// Usage: ./blocks cells_per_block blocks repetitions seed [phase_eighths [local] | cutoff blocks_until_free]
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -46,17 +46,19 @@ struct Tree {
     double mesh;
     std::vector<double> w;
     Local* local=nullptr;
+    double cutoffCells=0;
     struct Cost {
         double full;    // best pruning down to mesh cells
         double stump;   // keep or undo only the root cut
-        double lower;   // free refinements after a specified number of levels
+        double lower;   // free refinements at the depth or width cutoff
         double first;   // free refinements after one level
     };
 
     Cost visit(int a, int b, int depth) const {
         int n = b-a;
         double r = mesh*n, bias = r*r*r/12;
-        if (n == 1) return {bias,bias,0,0};
+        bool pay = cutoffCells > 0 ? n > cutoffCells : depth > 0;
+        if (n == 1) return {bias,bias,pay ? bias : 0,0};
         int lo = (n+3)/4, k = 0;
         double scale = r*r*r/4, best = -1, noise = 0, child = 0;
         for (int j = lo; j <= n-lo; ++j) {
@@ -70,11 +72,11 @@ struct Tree {
         // Descendants can never undo the noise at this cut.
         // Local charges also count descendants of a cut the oracle undoes.
         if (noise >= bias && (!local || r<local->L/16))
-            return {bias,bias,depth > 0 ? bias : 0,bias};
+            return {bias,bias,pay ? bias : 0,bias};
         auto l = visit(a,k,depth-1), h = visit(k,b,depth-1);
         if (local) local->record(a,b,r,bias,noise,child,l.stump+h.stump);
         return {std::min(bias,noise+l.full+h.full), std::min(bias,noise+child),
-                depth > 0 ? std::min(bias,noise+l.lower+h.lower) : 0, std::min(noise,bias)};
+                pay ? std::min(bias,noise+l.lower+h.lower) : 0, std::min(noise,bias)};
     }
 };
 
@@ -88,21 +90,25 @@ struct Mean {
 };
 
 int main(int argc, char** argv) {
-    bool reportLocal=argc==7 && std::string(argv[6])=="local";
-    if (argc != 5 && argc != 6 && !reportLocal) return 1;
+    bool byWidth=argc==7 && std::string(argv[5])=="cutoff";
+    bool reportLocal=!byWidth && argc==7 && std::string(argv[6])=="local";
+    if (argc != 5 && argc != 6 && !reportLocal && !byWidth) return 1;
     int m=std::stoi(argv[1]), blocks=std::stoi(argv[2]), reps=std::stoi(argv[3]);
-    if (m<4 || m%4 || blocks<1 || reps<2 || (blocks&(blocks-1))) return 1;
+    double cutoff = byWidth ? std::stod(argv[6]) : 0;
+    if (byWidth && !(cutoff > 0 && cutoff < blocks)) return 1;
+    if (m<4 || m%4 || blocks<1 || reps<2 || (!byWidth && (blocks&(blocks-1)))) return 1;
     std::mt19937_64 rng(std::stoull(argv[4]));
     std::normal_distribution<double> normal;
     // Optional phase sweep. Keep approximately the requested mesh density,
     // using an integer number of cells for each nominal dyadic descendant.
-    int phase = argc >= 6 ? std::stoi(argv[5]) : 0;
+    int phase = argc >= 6 && !byWidth ? std::stoi(argv[5]) : 0;
     if (phase < 0 || phase >= 8) return 1;
     double factor=std::exp2(phase/8.), units=blocks*factor;
     int cells=4*int(std::round(m*factor/4)), n=cells*blocks;
-    int depth=argc >= 6 ? 3 : 2;
+    int depth=argc >= 6 && !byWidth ? 3 : 2;
     for (int k=blocks; k>1; k/=2) ++depth;
     Tree t{2*std::cbrt(6.)*factor/cells, std::vector<double>(n+1)};
+    t.cutoffCells=cutoff*cells;
     Local local;
     if (reportLocal) t.local=&local;
     double sd=std::sqrt(t.mesh);
@@ -125,15 +131,17 @@ int main(int argc, char** argv) {
             complete.add((1+r.full)/units);
             continue;
         }
+        if (byWidth && r.full-r.lower > units*4*cutoff*cutoff+1e-9) return 4;
         means[0].add((1+r.first)/units);
         means[1].add((1+r.lower)/units);
         means[2].add((1+r.full)/units);
         means[3].add((1+r.stump)/units);
     }
-    if (argc >= 6) std::cout << phase << ',' << n << ',';
+    if (argc >= 6 && !byWidth) std::cout << phase << ',' << n << ',';
     std::cout << std::fixed << std::setprecision(5)
               << m << ',' << blocks << ',';
-    if (!reportLocal) std::cout << depth << ',';
+    if (byWidth) std::cout << argv[6] << ',';
+    else if (!reportLocal) std::cout << depth << ',';
     std::cout << reps << ',' << argv[4];
     for (const auto& u : means) u.print(reps);
     if (reportLocal) complete.print(reps);

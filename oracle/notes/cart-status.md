@@ -92,6 +92,67 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 **Both children.** [Using both endpoint lines](cart-propagation.md) gives lower bounds on the remaining signed score at all four starting laws, with separate bounds on immediate visits to lengths in $[2,5)$. At length 4.5 the child contribution rises from 0.7486 with neither line to 1.0411 with both. We still need control of which starting laws occur and how often.
 
 
+## Tiling by selected intervals
+
+**Paper.** The following reductions are by an AI agent, unrefereed. No human has read this. The strict inequality for one long root remains open.
+
+Measure lengths in blocks of $L=2\sqrt[3]6$. On this scale write $W(t)$ for standard Brownian motion (the original motion at $Lt$ divided by $\sqrt L$). An interval $I=[s,s+r]$ has bias $4r^3$ and squared noise $X_I^2=(W(s+r)-W(s))^2/r$. At a split of fraction $p$ write
+$$Z_I(p)=\frac{p(W(s+r)-W(s))-(W(s+pr)-W(s))}{\sqrt{rp(1-p)}}.$$
+CART maximizes $(\sqrt{12r^3p(1-p)}+Z_I(p))^2$ on $[1/4,3/4]$. Let $C(I)$ be the infimum of the sum of leaf biases and squared noises over finite prunings, allowing the cheapest choice at ties. We seek
+$$\liminf_{B\to\infty} E C([0,B])/B>3.$$
+
+### A uniform cutoff
+
+For $a>0$ define $K_a(I)=0$ if $r\le a$. Otherwise take the minimum of $4r^3$ and
+$$Z_I(p)^2+K_a(I_l)+K_a(I_r)$$
+over maximizing cuts $p$, with children $I_l,I_r$. Put $C_a(I)=X_I^2+K_a(I)$. Then for every path
+$$0\le C(I)-C_a(I)\le 4a^2 r.$$
+Indeed the two child squared noises sum to $X_I^2+Z_I(p)^2$. Dropping all remaining costs except the incoming squared noise gives the lower bound. Stopping at every surviving frontier node $J$ adds at most $4|J|^3\le4a^2|J|$ there. These nodes are disjoint. The bound holds for any fixed finite candidate sets with middle-half splits, taking the stopping bias at an unsplittable node above the cutoff. With $a=1/8$ the error is at most $1/16$ per block regardless of starting length.
+
+### A finite window sufficient for all larger roots
+
+Fix $R>a$ and $3<c\le 4R^2$. Give an interval $I$ of length between $R/4$ and $R$ the cost per block
+$$q(I)=\min(c,C_a(I)/|I|).$$
+On two-sided Brownian motion tile a window $[0,T]$ with consecutive intervals of these lengths. Allow the first and last tiles to extend beyond the window. Minimize over **all** such tilings, including ones selected after seeing the whole path, and put
+$$A_T=\min\sum_I |I\cap[0,T]|q(I).$$
+Only the path on $[-R,T+R]$ enters this quantity. Let $H_T$ be the minimum when both ends must match exactly, defined for $T\ge R/4$. Any length $s\ge R/4$ can be tiled exactly by $\lceil s/R\rceil$ equal pieces.
+
+**Paper proposition.** For every $B\ge R$,
+$$\frac{E C([0,B])}{B}\ \ge\ \gamma(R,a,c)
+=\sup_{T>0}\frac{E A_T}{T}
+=\inf_{T\ge R/4}\frac{E H_T}{T}.$$
+For $T\ge R/4$ the two finite ratios differ by at most $5cR/(2T)$. For fixed $a,c$ the bound $\gamma$ is nondecreasing in $R$ on the stated domain. Thus **one** verified $E A_T>3T$ suffices for the long-root conjecture. Conversely $E H_T\le 3T$ would rule out this choice of $R,a,c$ for the test.
+
+**Proof.** Follow each branch of a pruning to the first node of length at most $R$, or to an earlier stop. Every first node has length at least $R/4$ by balance. Its whole pruned subtree pays at least $C_a(I)$. In particular it pays the actual incoming squared noise, whose expectation at a selected node need not be one. An earlier stop of length $s>R$ costs at least $4s^3\ge cs$, enough to pay for any exact tiling of that interval. Together these give an exact tiling of the root, so $C([0,B])\ge H_B$ pathwise.
+
+Concatenating exact tilings gives subadditivity of $E H_T$. Restricting a covering tiling to two subwindows, charging the straddling tile proportionally, gives superadditivity of $E A_T$. Both use stationarity of increments. For any fixed $s\ge R/4$ use copies of length $s$ and a remainder in $[R/4,R/4+s)$ to see that $E H_T/T$ tends to its infimum. For $A_T$ use copies of any positive length and discard the remainder to obtain convergence to the supremum.
+
+Clearly $A_T\le H_T$. To go the other way, remove the portions of tiles crossing either boundary. If a resulting nonempty gap is shorter than $R/4$, absorb the adjacent whole tile, if available. Each end then needs at most $R+R/4$ of repair. If no whole tiles remain, retile the entire window, whose length in that case is at most $5R/2$. Every repair costs at most $c$ per block. Thus $H_T\le A_T+5cR/2$, proving the equal limits.
+
+Finally compare two scales $R_1<R_2$. In an exact tiling at the larger scale keep tiles of length at most $R_1$. For any longer tile charged at the cap, retile at scale $R_1$. Otherwise follow its minimizing cutoff tree to the $R_1$ frontier or earlier stops as above. The frontier subtrees still include their incoming noises by the split identity, and the free cutoff cannot intervene before this frontier since $a<R_1$. This proves $H_T(R_1)\le H_T(R_2)$ and hence monotonicity.
+
+All minima are measurable. Depth is bounded because lengths shrink by a factor at most $3/4$. The graph of maximizing cuts is closed under uniform path convergence and moving endpoints of positive limiting length. Minimizing lower semicontinuous costs over these compact choices preserves lower semicontinuity by subsequence extraction. At the cutoff the free value zero preserves this property for $K_a$. The tiling parameters also range over compact sets with at most $4(T+2R)/R$ tiles, admitting endpoint contacts of zero overlap.
+
+### A finite approximation for the tiling test
+
+Adapt the [Gaussian boxes for a prescribed root](cart-finite.md#4-one-sided-path-approximation-at-each-grid-point). We need convergence even when the minimizing tiling deliberately selects ties. Take rational parameters and divide the extended window of length $h=T+2R$ into $n$ equal cells. Anchor the path at the left endpoint. Round its grid values to multiples of $1/n$, declaring overflow beyond $[-n,n]$. Let $P$ interpolate the rounded values. Outside overflow and an event of probability at most $2n\exp(-2\sqrt n/h)$, the uniform error is at most $e_n=1/n+n^{-1/4}$. Indeed the unrounded interpolation residuals are bridges of duration $h/n$. Apply reflection in both directions and sum over cells.
+
+For each nonoverflow vector minimize the window cost with these relaxations.
+
+* For each proposed split, allow each path value to vary within $e_n$ of $P$ there. Keep the same endpoint values within one comparison. Test the maximizing inequality against just $n+1$ equally spaced fractions including the ends of the middle half. The proposed winner itself can be anywhere in the middle half.
+* Keep the stopping option everywhere and allow free refinement at lengths at most $a$. Permit paid splits at lengths at least $a$, including equality for closed constraints. Within each tile add its incoming squared noise, all paid squared contrasts and the biases of ordinary stops, using independent bands for different terms. Then cap and weight as in $A_T$.
+
+Call the minimum $V_n$, taking zero on overflow. This is a finite family of compact optimizations over real algebraic constraints. Tree size is bounded independently of $n$ and evaluated lengths are bounded away from zero. The actual path is feasible on the good event, so
+$$E A_T\ge E V_n-cT\min(1,2n\exp(-2\sqrt n/h)).$$
+The right side needs only Gaussian box probabilities and the finite minima.
+
+This bound tends to $E A_T$. Almost surely overflow eventually ceases and the error events are summable. Along a subsequence attaining the lower limit extract converging tile endpoints, fixed tree shapes and converging cuts. The interpolants converge uniformly to the path. Thus every evaluated value converges to the true one at its limiting location. Approximate any competing fraction by grid fractions to see that every limiting split is a true maximizer. A paid split at equality can only increase cost compared with the free frontier. Hence the limiting cost is at least $A_T$. Eventual feasibility gives the reverse inequality, and $0\le V_n\le cT$ gives convergence in mean. This proves finite certifiability if the tiling test has a strict gap. Direct enumeration could be prohibitively expensive.
+
+**Next calculation.** On a mesh first compute $H_T$ by shortest paths. From each endpoint try every eligible next tile and charge its capped cost including its observed incoming noise. Compare against a single prescribed root on the same path. This measures how much arbitrary placement can save. A mesh calculation alone does not certify the continuum minimum.
+
+
+**Simulation.** [Length cutoff runs](../sim/cart/README.md#free-refinement-below-a-fixed-length) at 2048 cells per block give 3.282 to 3.317 per block with $a=1/8$ on ten roots from 16 to 128 blocks, including lengths between powers of two. The equal-bin cost is 3. These are prescribed roots.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
