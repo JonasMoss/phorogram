@@ -32,7 +32,7 @@ theorem HasCut.of_empty (h : HasCut a a x []) : x = a := by
 theorem single_clip (h : Tiles a b l) (ha : a ≤ s) (hb : s ≤ b) (y : ℝ → ℝ) :
     ∃ t u v, |t-s| ≤ 1 ∧ Tiles a t u ∧ Tiles t b v ∧
       total (energy y) l ≤ total (energy y) u + total (energy y) v ∧
-      u.length + v.length ≤ l.length + 1 ∧
+      (l.length ≤ u.length + v.length ∧ u.length + v.length ≤ l.length + 1) ∧
       ∀ x, x ≠ t → (HasCut a t x u ∨ HasCut t b x v) → HasCut a b x l := by
   induction h with
   | nil =>
@@ -83,7 +83,8 @@ theorem single_clip (h : Tiles a b l) (ha : a ≤ s) (hb : s ≤ b) (y : ℝ →
 theorem double_clip (h : Tiles a b l) (ha : a ≤ c-4) (hb : c+4 ≤ b) (y : ℝ → ℝ) :
     ∃ d e u v z, |d-(c-4)| ≤ 1 ∧ |e-(c+4)| ≤ 1 ∧ Tiles a d u ∧ Tiles d e v ∧
       Tiles e b z ∧ total (energy y) l ≤ total (energy y) u + total (energy y) v +
-      total (energy y) z ∧ u.length + v.length + z.length ≤ l.length + 2 ∧
+      total (energy y) z ∧
+      (l.length ≤ u.length + v.length + z.length ∧ u.length + v.length + z.length ≤ l.length + 2) ∧
       ∀ x, d < x → x < e → HasCut d e x v → HasCut a b x l := by
   obtain ⟨d,u,k,hd,hu,hk,h₁,h₂,hleft⟩ := single_clip h ha (by linarith) y
   have hd' := (abs_le.mp hd).2

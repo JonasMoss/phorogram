@@ -1,6 +1,10 @@
 # A price window outside a sparse exceptional set
 
-Research argument conditional on the [short pressure transfer](response-pressure.md),
+The [sharp price](critical-optimum.md) holds for every admissible
+sequence by [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean)
+(**Lean**). No human has read this proof.
+
+The alternative argument below is conditional on the [short pressure transfer](response-pressure.md),
 [long risk calculation](critical-long.md), [homogeneous pressure estimates](response-dilation.md)
 and first-order localisation in [the optimum problem](critical-optimum.md).
 

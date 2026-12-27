@@ -72,6 +72,8 @@ and left its notes and simulations uncommitted in its own workspace.
       git status --short                      # must be empty
       git log --oneline origin/main..HEAD     # must be empty after a push to main
 
+* If you stop halfway, write how to go on in the topic's own note, and add one row to
+  [HANDOFFS.md](HANDOFFS.md). Do not add a separate handoff file.
 * Do not end a session with unpushed work. If you have not been asked to push to
   `main`, push a branch of your own and name it, or say plainly that the work is only local.
 * `git status` hides ignored files. If a file you want to keep is ignored, say so.

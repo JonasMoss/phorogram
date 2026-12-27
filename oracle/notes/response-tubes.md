@@ -1,10 +1,14 @@
 # Localising the Gaussian scale score near selected cuts
 
-Proposed proof of the [unit-increment condition](response-profile.md#the-exact-obstruction)
-for the homogeneous Brownian pressure. This is a paper draft. It
-uses the translated-grid estimate of [the long calculation](critical-long.md),
-the [homogeneous pressure and dilation estimates](response-dilation.md)
-and the double swap from [interlacing](response-interlace.md).
+The [finite Gaussian score bound](#finite-gaussian-score-bound) is **Lean**.
+It proves (1) uniformly for a family of grids including the one below.
+The passage to the [unit-increment condition](response-profile.md#the-exact-obstruction)
+for the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool)
+is also **Lean**, including the left derivative convention. The
+[AI referee check](../reviews/price-brownian.md) covers the paper argument.
+No human has read these proofs.
+The paper argument uses the translated-grid estimate of [the long calculation](critical-long.md)
+and the [homogeneous pressure and dilation estimates](response-dilation.md).
 
 There are two routes for controlling the fine scale score. The
 proof below uses predictable tests. The [convex hull proof](response-hull.md)
@@ -28,10 +32,11 @@ The [Lean pruning proof](#pruning-estimates) verifies
 (3) for winning cuts on the full menu and proves (4) for the dyadic
 cells. It uses a fixed-window length margin that suffices for pruning.
 The [Lean rigidity proof](#grid-rigidity) establishes (2)
-and the winning phase classes. Its conditional prediction estimate
-uses a clipped variance bound. The Gaussian frame and normalized comb,
-the total count-change estimate for the joint plan, and the Brownian
-comparisons for the tuples remain open.
+and the winning phase classes. The [Gaussian prediction proof](#prediction-for-coupled-gaussian-grids)
+gives the sparse pilot. The [total count comparison](#total-count-comparison)
+and [dyadic rotation](#dyadic-rotation) verify the count and support
+estimates for one joint plan. The [remaining comparisons](#outstanding-steps)
+concern the empirical histogram.
 
 [Additional Lean lemmas](../lean/Penalised/FastPhasePrediction.lean)
 bound label disagreement under the conditional concentration
@@ -58,7 +63,7 @@ This gives [count stability](../lean/Penalised/FastRefreshTies.lean)
 even on ties when the two winning scores transfer. All comparisons below
 are at one noise level at a time, with uniform constants.
 
-**Target.** We prove
+**Finite experiment (Lean).** The [score bound](#finite-gaussian-score-bound) gives
 $$
  |\partial_{\log\tau}\mathbb E C|=o(m).                           \tag{1}
 $$
@@ -118,11 +123,10 @@ In particular lengths are in $[0.95,1.05]$ eventually, and counts
 in every block differ from $k$ by $O(\log p)$ by Cauchy–Schwarz.
 For any two realisations with the correct marginal laws agreeing
 in increments off a block, the **total** counts differ by
-$O(\log p)$ with high confidence. Indeed on each unchanged side
-the double swap applies on the grid: the supporting inequalities
-are only needed at other grid cuts and all swapped lengths are
-admissible. Between common cuts use exact uniqueness. The shifted
-origin on the right does not affect the comparison.
+$O(\log p)$ with high confidence. On each unchanged side the two partitions share the outer
+endpoint. The [single exchange](#total-count-comparison) uses that
+endpoint and handles ties. A vertical shift on the right preserves
+all the relevant increments.
 
 ## Predicting the phase from coarse observations
 
@@ -204,10 +208,11 @@ One-sided Efron–Stein bounds the clipped variance by
 $O(\tau^2 k A\log p)$. With $g$ the lower gain per unit of the
 revealed normal, take $D=gp^{-9/200}$. Chebyshev, the clipping error
 and the normal near-tie bound together cost $O(p^{-9/200})$ per pair,
-leaving an eventual $p^{-1/60}$ after the union bound. This requires
-the comb and bridge hypotheses of the conditional theorem. This
-polynomial failure is charged to the prediction miss, separately
-from high-confidence failures in the total count comparison.
+leaving an eventual $p^{-1/60}$ after the union bound. The
+[coupling argument](#prediction-for-coupled-gaussian-grids) verifies
+the comb and bridge hypotheses and includes the two rigidity failures
+in this bound. The separate total count comparison needs its own
+high-confidence estimate.
 
 Select all coarse cells meeting phases within $12b$ of the pilot
 label on their segment, including cells across a segment edge
@@ -218,8 +223,8 @@ the optimum after independently refreshing **only unselected**
 bridges: conditional on the pilot and the revealed data, the
 refreshed bridges still have the original product law. Thus the
 two counts are identical outside a polynomially small event.
-Indeed both optimisers then use only unchanged values and ties
-have probability zero.
+Indeed both optimisers then use only unchanged values. Choosing
+the fewest bins on ties gives the same count even at a tie.
 
 ## Pruning the fine score
 
@@ -346,10 +351,70 @@ the two terminal blocks, with fixed end buffers for interlacing.
 
 ## From the derivative to the pressure
 
-Integration in $\log\tau$ proves that counts per length at
-$q=p-1$ and $q=p+2$ differ by $o(1/p)$. We spell out the passage
-to limiting slopes, since differentiating a value approximation
-directly would be invalid.
+**Endpoint counts (Lean).** Under the [finite Gaussian score hypotheses](#finite-gaussian-score-bound)
+write $g$ for the mean winning count per length on the fixed grid.
+By the mean value theorem [FlankTheorem.counts](../lean/Penalised/FastFlankTheorem.lean)
+gives, uniformly for all sufficiently large $p$,
+$$
+ p\left|g((p-1)^{-1/2})-g((p+2)^{-1/2})\right|\le180p^{-1/2500}.
+$$
+Thus the expected counts per length differ by $o(1/p)$ before
+introducing the limiting Brownian model.
+
+**Brownian pressure (Lean).** Use $F$ and $K$ from the
+[compact Wiener pool](response-dilation.md#the-compact-wiener-pool).
+Take the supporting slope $j(p)=-X-2p^{-1/2}Q$ of the fixed
+[active tuple](../lean/Penalised/FastPressureTuple.lean) at $p^{-1/2}$,
+$p\ge1$. For all sufficiently large real $p$,
+[WienerTheorem.jump](../lean/Penalised/FastWienerTheorem.lean) gives
+$$
+ 0\le \sqrt p\,[j(p+1)-j(p)]\le720p^{-1/2500}+184K/\sqrt p .
+$$
+The limit in [condition (3)](response-profile.md#the-exact-obstruction)
+holds for **every** choice of supporting slopes, including
+$j(p)=F'_-(p^{-1/2})$. See [WienerSlope.any_support and left_increment](../lean/Penalised/FastWienerSlope.lean).
+The slopes at the two inner prices lie between the chosen slopes
+at $p-1$ and $p+2$. Thus three unit steps suffice even at a corner.
+
+**Endpoint trials (Lean).** For a grid satisfying the
+[finite score hypotheses](#finite-gaussian-score-bound) with $H\ge p^8$
+and $d\le p^{-30}$, take the expected tuple per length of its winner.
+For all sufficiently large $p$, uniformly for $t$ in the stated amplitude
+window, [WienerTheorem.trial](../lean/Penalised/FastWienerTheorem.lean)
+verifies the [two cost tests](response-profile.md#from-a-finite-gaussian-count-to-supporting-slopes)
+and exact count identity. The [explicit grid family](../lean/Penalised/FastFlankExample.lean)
+satisfies these assumptions. The proof uses three facts.
+
+* Sampling Wiener increments gives the prescribed Gaussian law.
+  A [telescoping potential](../lean/Penalised/FastWienerCost.lean) converts
+  the maximised grid score into the minimised Brownian cost on every path.
+  [WienerAverage.counts](../lean/Penalised/FastWienerAverage.lean) preserves
+  the mean count with the original tie rule.
+* [Round down](../lean/Penalised/FastWienerFloor.lean) all endpoints of
+  a continuous competitor. Both width limits are mesh multiples.
+  Put $\delta=p^{-6}$. Sum the eighth powers of the maximum displacement
+  from the left endpoint of each mesh cell, including one extra cell.
+  The [expected sum](../lean/Penalised/FastWienerGrid.lean) is
+  $(m+1)d^4\,\mathbb E\sup_{0\le x\le1}|W(x)-W(0)|^8\le\delta^{10}$
+  eventually. If the sum is at most $\delta^8$, every moved endpoint
+  changes the path value by at most $\delta$. The [per-bin comparison](../lean/Penalised/FastWienerMove.lean)
+  then costs at most $\delta$ times the corresponding slot bound.
+  On the other paths [Young's inequality](../lean/Penalised/FastWienerError.lean)
+  controls both absolute costs. The resulting cost error per length is at
+  most $(2K+4)\delta+C_{\rm cut}/H$, eventually at most $p^{-4}$
+  by [WienerNear.near](../lean/Penalised/FastWienerNear.lean).
+* For dilations $(1\pm p^{-2})^2$ the [narrow widths](#what-holds-for-the-full-menu)
+  remain legal. Replace the winner on the rigidity failure by a fixed
+  narrow partition taken from a good path. This modified rule is measurable.
+  Apply [Brownian scaling](../lean/Penalised/FastWienerStretch.lean) and
+  compare its expected cost with $F(t)$. The [rare-event bound](../lean/Penalised/FastWienerRare.lean)
+  controls the cost of the substitution on a set of probability at most
+  $p^{-226}$. [WienerWide.eventual](../lean/Penalised/FastWienerWide.lean)
+  gives both tests for the original winner with tolerance $p^{-4}$.
+
+**Brownian comparison (Paper).** See the [AI referee check](../reviews/price-brownian.md).
+We spell out the passage to limiting slopes, since differentiating
+a value approximation directly would be invalid.
 
 Each mesh optimiser gives a tuple $(B,N,X,Q)$ of expected sums
 per length in the continuous model within $O(p^{-8})$ of $F(\tau)$.
@@ -396,15 +461,10 @@ unnecessary for this route.
 ## Gaussian redraw
 
 [RefreshCriterion.optimal](../lean/Penalised/FastRefreshCriterion.lean)
-connects a local test for the [Gaussian grid experiment](#the-finite-experiment)
-to the [optimal price criterion](response-profile.md#pressure-comparison).
-The implication is verified in Lean. The [pruning estimates](#pruning-estimates)
-now give the retained-count bound and discard safety on the full menu.
-The [local rigidity proof](#grid-rigidity) bounds count
-errors within a block and gives a conditional phase prediction estimate.
-The joint redraw plan, the Gaussian coordinates and shift for prediction,
-total count-change bounds, Brownian endpoint comparisons and empirical
-pressure estimates remain open.
+connects the following estimates to the [optimal price criterion](response-profile.md#pressure-comparison).
+[FlankTheorem.experiments](../lean/Penalised/FastFlankTheorem.lean) verifies
+them for every family of [eligible grids](#finite-gaussian-score-bound)
+at sufficiently large prices.
 
 ### The finite bound
 
@@ -525,13 +585,11 @@ the two sums in the second error is at most $9r^2$.
 the constants. [RefreshPowers.Experiments.correlation](../lean/Penalised/FastRefreshPowers.lean)
 then supplies the uniform smallness needed for the slope bound.
 
-The proposed application of the [tube argument](#the-finite-experiment)
-uses the following four types. The plan must still implement these
-groups and verify the geometric and prediction hypotheses together.
+The [joint plan](#dyadic-rotation) implements these four types.
 Here $k\asymp p^{1/3}$, coarse cell size $A\asymp p^{-1/6}$, fine test
 radius $\ell\asymp p^{-1/3}$ and pilot tolerance $b=p^{-1/200}$.
 
-| Group | Intended control of $q_jw_j/k^2$ up to logarithms |
+| Group | Control of $q_jw_j/k^2$ up to logarithms |
 |---|---|
 | Coarse increments | Take the miss event to be certain. There are $O(k/A)$ coordinates, giving $O(p^{-1/6})$. |
 | Pilot-selected retained innovations | Take the miss event to be certain. A second-moment bound on retained counts gives $O(\sqrt b)=O(p^{-1/400})$. |
@@ -581,11 +639,9 @@ The refresh audit checks 94 declarations and the pressure audit checks
 
 ## Pruning estimates
 
-The [tube draft](#the-finite-experiment) needs both a reliable test for
-discarding a midpoint innovation and a bound on how many innovations pass.
-Both estimates are now proved for the finite grid. The [refresh proof](#gaussian-redraw)
-still needs a joint plan that routes the coordinates, predicts the phases
-and bounds changes in the count.
+The [dyadic rotation](#dyadic-rotation) uses two estimates for the
+finite grid. A failed test allows a midpoint innovation to be discarded.
+A second-moment bound controls how many innovations pass.
 
 Here $m$ counts mesh increments, $d$ is the mesh, $H=md$ is the horizon
 and $t$ is the noise amplitude. The draft uses $m$ for the horizon.
@@ -731,7 +787,7 @@ in that open parent. [SurvivalMargin.discard](../lean/Penalised/FastSurvivalMarg
 verifies its refresh check, zero cap, empty miss event and failure budget
 for a plan using that pilot.
 
-### What remains for the score estimate
+### Combining retention and prediction
 
 For a group covered by selected cell counts, a selected fraction at most
 $\eta^2$ gives
@@ -745,13 +801,12 @@ combines this with a miss probability. If the number of cells times $q$
 is $O(k^2)$ and the product of $\eta$ and the miss probability is
 at most $p^{-\alpha}$, this gives the weighted bound in
 [RefreshPowers.Local](../lean/Penalised/FastRefreshPowers.lean).
-The pilot case uses $\eta=p^{-1/400}$ for a fraction $p^{-1/200}$.
+The [pilot bound](#prediction-for-coupled-gaussian-grids) gives
+$\eta=12p^{-1/400}$.
 
-The actual rotation and assignment still have to realize these supports
-and count covers together. The [conditional prediction bound](#a-conditional-prediction-theorem)
-needs a normalized comb and a Gaussian frame for the plan. The size of
-the count change on a miss, Brownian tuple comparisons and empirical pressure transfer
-also remain separate prerequisites for the proposed $11/3$ coefficient.
+The [coding of the dyadic columns](#dyadic-rotation) supplies these covers
+for both groups. The [total count comparison](#total-count-comparison)
+controls the cost of a miss.
 
 ### Verification of pruning estimates
 
@@ -765,9 +820,9 @@ Classical.choice and Quot.sound occur.
 
 The [tube argument](#the-finite-experiment) needs to control the cuts
 chosen by the optimiser and to predict roughly where those cuts land
-after the fine noise is refreshed. The first part is proved in Lean.
-The second has a quantitative reduction to constructing the Gaussian
-coordinates and a suitable shift of the revealed path.
+after the fine noise is refreshed. Both results are proved in Lean for
+the finite Gaussian grid. The [prediction theorem](#prediction-for-coupled-gaussian-grids)
+allows arbitrary dependence between the two paths sharing coarse data.
 
 ### What holds for the full menu
 
@@ -808,8 +863,8 @@ gives the following conclusions with the same exceptional set.
 * In a real interval of length $s\le2k$ inside the horizon, the number
   of complete bins differs from $s$ by at most $4+7000000\log p$.
   [Clamping the endpoint potential](../lean/Penalised/FastRigidityTrim.lean)
-  charges at most two partial bins. A comparison of **total** counts
-  after refreshing a block still requires control on both exterior sides.
+  charges at most two partial bins. The [total count comparison](#total-count-comparison)
+  controls both exterior sides after refreshing a block.
 * Put $J=\lceil p^{1/60}\rceil$, $r=k/J$ and $b=p^{-1/200}$.
   Every segment of length $r$ contains an interior cut. For any two
   cuts $u,v$ in a segment of length at most $r$, [the displacement bound](../lean/Penalised/FastRigidityPhase.lean)
@@ -942,24 +997,247 @@ on the union when those event bounds hold on the common probability
 space. The high-confidence failures for the two original winners
 are separate.
 
+### Prediction for coupled Gaussian grids
+
+**Phase prediction (Lean).** Use the [full-menu experiment](#what-holds-for-the-full-menu)
+with a common fixed $t$ in the stated interval. Fix $B\ge0$. For all
+sufficiently large $p$, take any block $[\ell,h]\subset[0,H]$ of
+length $k$ and an integer $q>0$ with $A=qd\le Bp^{-1/6}$. Here $q$
+counts mesh increments, whereas the pruning bound counts test radii.
+Let $X,Y$ be measurable random vectors on a common probability space,
+each with law $N(0,I_m)$. For every outcome assume
+
+* $X_i=Y_i$ when $(i+1)d\notin(\ell,h]$, with indices starting at zero,
+* the sum of $X_i-Y_i$ over each group $\lfloor i/q\rfloor=j$ is zero,
+  including the last group if incomplete.
+
+Take any $J=\lceil p^{1/60}\rceil$ deterministic segments of length
+$r=k/J$ in the horizon. With $b=p^{-1/200}$, a compatible label is a
+midpoint of one of the $\lceil1/b\rceil$ equal circle intervals within
+distance $b$ modulo one of every winning cut in the segment.
+[CombTheorem.prediction](../lean/Penalised/FastCombTheorem.lean)
+gives a single measurable exceptional set of probability at most
+$p^{-1/60}$. Outside it both winners satisfy the rigidity conclusions,
+compatible labels exist, and **every** pair of compatible labels for
+the same segment is within $10b$ modulo one. The threshold in $p$
+is uniform in the experiment and the coupling. The exceptional set
+can depend on $t$, the segments and the coupling.
+
+**Sparse pilot (Lean).** For the same experiment use consecutive
+segments partitioning the block. Take $N$ closed cells of length $A$
+starting at $\ell$, with $NA\ge k$.
+[CombCover.sparse](../lean/Penalised/FastCombCover.lean) fixes a rule
+$S$ before choosing $X,Y$. Cell membership is measurable and
+$$
+  \#S(z)\le144bN\quad\text{for every pilot input }z.
+$$
+Except on a measurable event of probability at most $p^{-1/60}$,
+every winning cut of $Y$ in the block lies in a cell, and **all**
+cells containing such a cut belong to $S(X)$. This includes both
+neighbors of a cut at a cell boundary. The rule uses one compatible
+pilot label per segment, with a fixed fallback when none exists.
+It keeps the cells meeting that segment within $12b$ of its label.
+[The lattice count](../lean/Penalised/FastCombPilot.lean) charges
+at most $144rb/A$ cells per segment even for the fallback label.
+
+**Proof of prediction.** On $[x,y]$ use the [tent](../lean/Penalised/FastCombTent.lean)
+with label $w$ and circle distance $\rho$,
+$$
+ F(u)=\max(0,\min(b,3b-\rho(u,w),u-x-b,y-u-b)).
+$$
+Interpolate between the coarse nodes and sample on the fine mesh.
+Let $a_i$ be the interpolant's slope on increment $i$ times $\sqrt d$.
+The [energy bound](../lean/Penalised/FastCombEnergy.lean) is
+$0<\|a\|^2\le18rb$. Indeed the slopes have magnitude at most one,
+and the active mesh points lie in strips of radius $4b$.
+The plateau gives a [unit direction](../lean/Penalised/FastCombUnit.lean)
+$v=-a/\|a\|$ with gain $g=(r-8)tb/\|a\|\ge t\sqrt{rb}/10$
+for $r\ge16$.
+
+Let $P$ be the [orthogonal projection](../lean/Penalised/FastCombSpace.lean)
+onto the subspace of allowed differences $X-Y$. The direction $v$
+is constant within each coarse group, so $Pv=0$. For independent
+standard Gaussian vectors $a_0,Z_1,Z_2$ and an independent standard
+normal $s$, use the two draws
+$$
+  a_0-Pa_0-\langle a_0,v\rangle v + sv + PZ_j,\qquad j=1,2.
+$$
+The [Gaussian redraw](../lean/Penalised/FastCombRedraw.lean) and
+[one-dimensional replacement](../lean/Penalised/FastCombGaussian.lean)
+preserve the standard law by characteristic functions. Fixing $a_0$
+allows the [conditional estimate](#a-conditional-prediction-theorem).
+[Integration](../lean/Penalised/FastCombMix.lean) gives the bound
+for the pair $(X,X-PX+PZ)$ with $Z$ an independent standard vector.
+
+For an arbitrary coupling, $W=X-PX+PZ=Y-PY+PZ$. If a class score
+difference has opposite weak signs at $X,Y$, then it has opposite
+weak signs at $X,W$ or at $W,Y$. This [comparison](../lean/Penalised/FastCombTransfer.lean)
+costs a factor two and allows ties. Summing over segments and ordered
+pairs and adding the two rigidity failures costs at most
+$$
+ 2p^{-226}+8p^{2/75}\cdot2(8+4/\sqrt{2\pi})p^{-9/200}
+ \le p^{-1/60}
+$$
+eventually. No conditional independence of $X,Y$ is needed.
+
+**Redrawing unselected cells (Lean).** In the sparse
+pilot setting, take an orthogonal rotation of the $m$ Gaussian
+coordinates. For each coordinate in a fixed set $U$, require that
+its rotation column is an allowed difference as above and that its
+cumulative sum vanishes outside the intersection of the block and
+its assigned closed cell. The [dyadic rotation](#dyadic-rotation)
+satisfies both support hypotheses. [CombRefresh.unselected](../lean/Penalised/FastCombRefresh.lean)
+uses three independent copies of the input. The pilot replaces the
+original coordinates in $U$ by the third copy. Redraw only those
+coordinates in $U$ assigned to cells outside the pilot selection,
+using the second copy. The chance that a winning endpoint sees a
+nonzero cumulative sum from any redrawn column is at most $p^{-1/60}$.
+The chance that the **total count changes** is at most $2p^{-1/60}$.
+Indeed the redraw preserves the law and its own decision. If both
+winners avoid the affected points, their scores are unchanged on
+both inputs and the least-count rule gives equal counts.
+
+### Total count comparison
+
+**Lean.** In the [full-menu setting](#what-holds-for-the-full-menu)
+let $X,Y$ be measurable vectors on a common probability space, each
+with law $N(0,I_m)$. Write $C_t(X)$ for the winning count at amplitude
+$t$ with input $X$. For all sufficiently large $p$, outside one event
+of probability at most $2p^{-226}$, the following holds simultaneously
+for every allowed $t$ and $0\le l\le r\le H$ with $r-l+4\le2k$.
+If $X_i=Y_i$ for every mesh increment whose right endpoint lies
+outside $(l,r]$, then
+$$
+  |C_t(X)-C_t(Y)|\le D(p),\qquad D(p)=12+14\,000\,000\log p .
+$$
+[FlankGaussian.coupled](../lean/Penalised/FastFlankGaussian.lean)
+allows arbitrary dependence and a data-dependent window. No agreement
+on coarse sums inside the window is needed.
+
+A redraw could move cuts all the way to the ends. What limits the
+cost is that each unchanged side has a shared outer endpoint.
+If one complete bin lies strictly inside another there, exchanging
+the two prefixes or suffixes would improve the sum of the scores.
+The [strict gain](../lean/Penalised/FastFlankGain.lean) follows by
+testing the two endpoint moves of the inner bin. Narrow widths keep
+the moves legal and the fitted slopes jump by at least one.
+[FlankSwap.no_left and no_right](../lean/Penalised/FastFlankSwap.lean)
+exclude this nesting with a single exchange.
+
+At a common knot the counts back to the shared endpoint agree by
+[local optimality with the least-count rule](../lean/Penalised/FastFlankLocal.lean).
+Otherwise each complete bin with neither endpoint shared contains
+a reference knot. Counting inwards from a reference cut costs at
+most [one extra bin on each side](../lean/Penalised/FastFlankSide.lean).
+Round $l$ down and $r$ up to knots of the reference winner. The
+enlarged window has length at most $2k$. Charge two possible
+straddling bins and the two local count errors from [rigidity](#what-holds-for-the-full-menu).
+This gives $2+2+2(4+7\,000\,000\log p)$ in one direction.
+[FlankTotal.count](../lean/Penalised/FastFlankTotal.lean) switches
+the reference for the other direction.
+
+### Dyadic rotation
+
+**Lean.** In the same full-menu setting fix $B\ge0$ and $0<\xi<1/60$.
+For all sufficiently large $p$, suppose $m=n2^K$ and $A=2^K d\le
+Bp^{-1/6}$. One orthogonal rotation works for every block of $N>0$
+consecutive cells of length $A$ with $NA=k$, and every allowed $t$.
+For each block and $t$ there is a measurable pilot selecting at most
+$144p^{-1/200}N$ cells on every input. For the [unselected redraw](#prediction-for-coupled-gaussian-grids)
+the probability of missing a winning endpoint is at most $p^{-1/60}$,
+and the change $\Delta C$ in **total count** satisfies
+$$
+  \mathbb E[(\Delta C)^2]\le p^{-\xi}.
+$$
+[FlankDyadic.unselected](../lean/Penalised/FastFlankDyadic.lean)
+uses [FlankL2.moment](../lean/Penalised/FastFlankL2.lean). On the
+exceptional event use the crude bound $2m$ on the count difference.
+This gives $8p^{-146}+\Pr(\Delta C\ne0)D(p)^2$ for the second moment.
+
+[FlankBasis.exists_system](../lean/Penalised/FastFlankBasis.lean)
+uses the normalised mean and the Haar contrasts of each cell,
+ordered from coarse to fine. Each contrast sums to zero in its
+cell and its [partial sum](../lean/Penalised/FastFlankSupport.lean)
+vanishes outside the open parent interval. This gives the
+[block supports](../lean/Penalised/FastFlankBlock.lean) for prediction.
+At all sites used to test a contrast, its own partial sum and
+those of later contrasts vanish. Thus [the decision](../lean/Penalised/FastFlankTest.lean)
+depends only on earlier coordinates.
+
+The [joint plan](../lean/Penalised/FastFlankPlan.lean) has three large
+groups per block and a singleton for each possible discard, as in
+[the four types](#local-estimates-sufficient-for-decay). A redraw can
+cover more coordinates than the score assigned to it. In particular
+the redraw outside the pilot selection replaces **all** fine
+innovations there, while its score includes only retained ones.
+[FlankChecks.checked](../lean/Penalised/FastFlankChecks.lean) verifies
+the change and failure bounds for every group. With test radius
+$a=2^Jd\le A$ and $q=A/a$, the coarser nodes fit in the $2q$ untested
+slots per cell. The finer ones map to the actual tested sites.
+[Injectivity](../lean/Penalised/FastFlankCode.lean) gives the
+[retained-count covers](../lean/Penalised/FastFlankCovers.lean)
+for the selected cells and their complement.
+
+### Finite Gaussian score bound
+
+**Lean.** Let $k=\lceil p^{1/3}\rceil$, $d=2^{-D}$, $H=md=Lk$,
+with $D,m,L$ nonnegative integers, $L\ge2$, $4kd\le1$ and
+$4m\le p^{40}$. Use the [full nonempty menu, Gaussian path and
+fewest-bin rule](#what-holds-for-the-full-menu). Hold this grid
+fixed as $t$ varies and put $g(t)=\mathbb E[C_t(Z)/H]$.
+For all sufficiently large $p$, uniformly over these grids and
+$t\in[(p+2)^{-1/2},(p-1)^{-1/2}]$, $g$ is differentiable at $t$ and
+$$
+ \boxed{\left|t g'(t)\right|
+ =\left|\mathbb E\left[\frac{C_t(Z)}{H}\sum_{i=1}^m(Z_i^2-1)\right]\right|
+ \le 15p^{-1/2500}.}
+$$
+See [FlankTheorem.derivative and correlation](../lean/Penalised/FastFlankTheorem.lean)
+and [PressureScore.identity](../lean/Penalised/FastPressureScore.lean).
+This proves (1). Lean verifies the exponent $1/2500$. The
+stronger exponent $1/1000$ above belongs to the paper argument.
+
+**Example (Lean).** [FlankExample.family](../lean/Penalised/FastFlankExample.lean)
+constructs a family satisfying these grid hypotheses for every $p\ge125$
+with $L=\lceil p^8/k\rceil$ and $1/(2p^{30})\le d\le1/p^{30}$.
+Unit bins witness nonemptiness. The threshold $125$ concerns grid
+existence only.
+
+**Proof.** [FlankScales.choose](../lean/Penalised/FastFlankScales.lean)
+takes dyadic multiples $A,a$ of $d$ with
+$p^{-1/6}/2\le A\le p^{-1/6}$ and $1/(4k)\le a\le1/(2k)$.
+Each block has $N=k/A\le2kp^{1/6}$ cells and $Nq=k/a\le4k^2$.
+For each large group the [weighted estimate](../lean/Penalised/FastFlankBudget.lean)
+is $q_jw_j\le k^2 u p^{-1/500}$ in the [redraw notation](#the-finite-bound),
+where $u$ is a fixed multiple of $(\log p)^{7/2}$. The saving comes
+from the number of means, the square root of the selected fraction,
+or the miss probability, respectively. The same $u$ bounds $D(p)$.
+[FlankFinite.correlation](../lean/Penalised/FastFlankFinite.lean) sums
+the groups and absorbs the logarithms. The normalisation by $H=Lk$
+cancels the dependence on the number of blocks.
+
 ### Outstanding steps
 
-1. Construct the coarse and bridge coordinates and the revealed comb
-   for each pair, with the stated height, support and norm bound.
-   Apply the conditional result with all other revealed coordinates
-   fixed and integrate over them. Connect the winning labels to the
-   actual pilot and the selected-cell cover.
-2. Control changes in the total count using interlacing on unchanged
-   sides. Combine the count and prediction bounds with [pruning](#pruning-estimates)
-   in a single [redraw plan](#gaussian-redraw).
-3. The [pressure comparison](response-profile.md#pressure-comparison) still requires
-   the Brownian endpoint and empirical transfer estimates. The proposed
-   optimal coefficient $11/3$ remains conditional.
+[WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
+is **Lean, conditional**. The [unrestricted empirical comparisons](response-profile.md#empirical-comparison)
+must hold for both signs of the tilt in their respective price ranges.
+The [tilted Brownian blocks](response-profile.md#tilted-brownian-blocks)
+supply the homogeneous part. The [empirical repair](response-profile.md#repair-on-a-common-span)
+covers regular patches of a slope. The [direct tests](response-profile.md#from-regular-tiles-to-the-proposed-price)
+give the [sharp price](critical-optimum.md) via
+[SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean) (**Lean**).
+No human has read these proofs.
 
 ### Verification of grid rigidity
 
     lake build Penalised
     lake env lean oracle/lean/PenalisedRigidityAudit.lean
+    lake env lean oracle/lean/PenalisedCombAudit.lean
+    lake env lean oracle/lean/PenalisedFlankAudit.lean
+    lake env lean oracle/lean/PenalisedWienerAudit.lean
 
-The audit checks 167 declarations in 32 modules. Only propext,
-Classical.choice and Quot.sound occur.
+The rigidity audit checks 167 declarations in 32 modules. The prediction
+audit checks 107 in 20 modules. The total count, rotation and score
+audit checks 162 in 34 modules. The Wiener audit checks 155 in 31 modules.
+Only propext, Classical.choice and
+Quot.sound occur.

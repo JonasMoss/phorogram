@@ -13,23 +13,26 @@ The [scan proofs](PENALISED-SCAN-LEAN.md), [tile comparison](PENALISED-EVENT-LEA
 and [endpoint limits](PENALISED-ENDPOINT-LEAN.md) now support the
 [expected short-loss theorem](notes/critical-geometry.md#expected-short-bin-loss). The [first-order criterion](notes/price-localisation.md#first-order-risk)
 covers all deterministic nonnegative prices. With $P=L+\tfrac{11}3\log L$,
-the proposed correction is $s_*=2\log(A/(2c))$.
+the optimal correction is $s_*=2\log(A/(2c))$.
 
 | Target | Lean status |
 |---|---|
 | Competitive price ratios | [Only ratio one can compete](lean/Penalised/FastAttainedGlobal.lean) |
 | Risk at the reference price | [The long and total expected risks converge to the first-order optimum](lean/Penalised/FastAttainedRisk.lean) |
-| Optimality of $P+s_*$ to precision $o(1/L)$ and necessity of $s\to s_*$ | [Conditional on a lower bound on long-bin risk changes](lean/Penalised/FastAttainedLower.lean) |
-| Sufficiency of $s\to s_*$ | Also needs the upper bound along sequences with $s\to s_*$ |
-| Long-bin risk bounds | [Conditional on finite Gaussian and empirical pressure estimates](notes/response-profile.md#pressure-comparison) |
+| Necessary and sufficient correction at precision $o(1/L)$ | [SlopeSumOptimal.sharp](lean/Penalised/FastSlopeSumOptimal.lean) |
+| Long-bin risk changes and fixed-offset regret | [SlopeSumPriceProfile.responses and fixed_gap](lean/Penalised/FastSlopeSumPriceProfile.lean) |
+| Concrete example | [SlopeSumPriceExample.linear](lean/Penalised/FastSlopeSumPriceExample.lean) |
+
+The [sharp price](notes/critical-optimum.md) is **Lean**. The price
+comparison uses no hypothesis on the fixed-offset curve at the jump.
 
 ## Rare-event transfer
 
 At $\lambda=L+(11/3)\log L+s$ only order $1/L$ of the cuts are
 marked. The [local scan](notes/critical-rare.md),
 [exterior comparison](notes/rare-exterior.md) and
-[geometry and aggregation](notes/critical-geometry.md) give a paper
-proof draft of the expected short contribution. The exterior supremum
+[geometry and aggregation](notes/critical-geometry.md) yield the
+[expected short contribution](lean/Penalised/FastMarkedRisk.lean) (**Lean**). The exterior supremum
 allows the fit outside a tile to change when its cut moves.
 
 The Lean target `lake build Penalised` includes these results.
@@ -48,8 +51,8 @@ The Lean target `lake build Penalised` includes these results.
   of the scalar profile, including the $11/3$ price coefficient.
 
 The [global loss proof](lean/Penalised/FastMarkedRisk.lean) now includes
-exceptional samples and flats. The [chain audit](reviews/price-chain.md) lists the remaining
-dependencies of the [argmin theorem](notes/critical-optimum.md).
+exceptional samples and flats. The [chain audit](reviews/price-chain.md)
+reviews the separate paper argument.
 
 ## Long-bin increment
 
@@ -75,37 +78,44 @@ and bounds the coarse noise contribution.
 
 ## Fine-scale count response
 
-The [cut prediction argument](notes/response-tubes.md) proposes
-a proof of the unit-increment bound without exceptional prices.
-It estimates the derivative of the expected count with respect to
-log noise amplitude using a Gaussian score on a long finite grid.
-[Convex hull conditioning](notes/response-hull.md) gives a second
-way to control fine innovations. The [band calculation](notes/response-fine.md)
-is an alternative intermediate reduction.
+The [finite Gaussian score bound](notes/response-tubes.md#finite-gaussian-score-bound)
+is **Lean**. It controls the derivative of the expected winning count
+per unit length with respect to log noise amplitude. The
+[grid family](lean/Penalised/FastFlankExample.lean) includes the
+horizon and mesh from the paper argument. The proof combines
+[phase prediction](notes/response-tubes.md#prediction-for-coupled-gaussian-grids),
+[control of the total count on a redraw](notes/response-tubes.md#total-count-comparison)
+and [dyadic pruning in a common rotation](notes/response-tubes.md#dyadic-rotation).
+[Convex hull conditioning](notes/response-hull.md) and the
+[band calculation](notes/response-fine.md) are alternatives.
 
-Lean verifies [interlacing comparisons](lean/Penalised/FastInterlace.lean),
-the [conditional count equivalence](lean/Penalised/FastCountCriterion.lean),
-and [refresh and slope bounds](lean/Penalised/FastBridgeScore.lean).
-The [scale derivative identity](lean/Penalised/FastPressureScore.lean)
-now holds for any bounded measurable statistic. The [finite menu](lean/Penalised/FastPressureGrid.lean)
-specialises it to the winning count per length. The [pressure reduction](notes/response-profile.md#pressure-comparison)
-gives the explicit four-price bound, the signed cost expansion and
-the comparison by sample-dependent repairs. Remaining work includes
-verifying the Brownian cost comparisons and transferring the pressure
-estimate to the empirical histogram.
+The [Brownian unit increment](notes/response-tubes.md#from-the-derivative-to-the-pressure)
+is **Lean**. The [compact pool](notes/response-dilation.md#the-compact-wiener-pool)
+realises the grid winners and has the continuous-cut pressure. The
+[tilted Brownian blocks](notes/response-profile.md#tilted-brownian-blocks)
+include the realised noise-square correction and the boundary cost.
+The [regular-tile estimate](notes/response-profile.md#expected-pressure-on-regular-tiles)
+is **Lean** for both signs with the uncapped loss, including the sum
+over all slopes, integration of the frozen coefficients and removal
+of exceptional samples. The [cut insertion theorem](notes/response-profile.md#inserting-prescribed-cuts)
+is **Lean** for the original criterion with bounded additive marks.
 
-The [Gaussian refresh calculation](notes/response-tubes.md#gaussian-redraw) now
-reduces the correlation estimate to a plan for redrawing coordinates
-and quantitative estimates for count changes, prediction misses and
-the number of innovations retained. The [dyadic pruning proof](notes/response-tubes.md#pruning-estimates)
-now bounds the cell second moment, gives a fixed width margin on the
-full grid menu and verifies the singleton discard check for a supported
-column. The [local rigidity proof](notes/response-tubes.md#grid-rigidity)
-establishes the uniform run bound, narrow lengths and coherent phases.
-The conditional label comparison uses clipped Efron–Stein and gives
-a polynomial saving after summing over the segment and label choices.
-The remaining tasks include constructing the Gaussian frame and comb,
-verifying total count changes and fitting these estimates into one plan.
+The [local comparison for both signs](notes/response-profile.md#local-comparison-with-all-bin-widths)
+is **Lean** with a remainder on the original fit for negative tilt.
+The [missed loss on the slope union](notes/response-profile.md#removing-slope-bins-from-the-missed-charge)
+is negligible at the required precision (**Lean**).
+The [loss meeting flat pieces](notes/response-profile.md#long-loss-meeting-flats)
+is **Lean** at price ratio one, including junctions.
+The [fixed cap and terminal surcharge](notes/response-profile.md#fixed-cap-and-removal-of-short-bins)
+and the [expected all-long comparison](notes/response-profile.md#count-tests-and-the-all-long-comparison)
+are **Lean**. The [mixed-width geometry](notes/response-profile.md#geometry-with-both-short-and-long-bins)
+and [coupled window comparison](notes/rare-exterior.md#tilted-fits-on-an-interior-window)
+yield [two interior count estimates](notes/response-profile.md#two-tests-on-interior-short-counts)
+in [SlopeSumOptimal.counts](lean/Penalised/FastSlopeSumOptimal.lean) (**Lean**).
+Both signs hold throughout the first-order optimal region. The proof
+integrates the window estimates over the starting point and uses
+the spacing of the long bins to compare the two selected counts.
+No human has read these proofs.
 
 ## Source search for Lean probability results
 
@@ -154,14 +164,16 @@ built dependencies. No project pins changed.
    [KilledBessel](https://github.com/google-deepmind/formal-papers/blob/34b8ab7b22fb242b9f2c1223dc133ab3a39783ef/PaperLib/Probability/BrownianMotion/KilledBessel.lean)
    provides the radial transition density including the entrance law,
    `IsPreBrownianVector.hasLaw_bessel3D` and `lintegral_bessel3D_grid`.
-   The conditional minimum decomposition remains a separate task.
-3. **Exact scan remains a gap.**
+   [ScanConditional.conditional](lean/Penalised/FastScanConditional.lean)
+   supplies the conditional law at the minimum.
+3. **Compact rectangle scans.**
    [PaperLib PickandsPiterbarg](https://github.com/google-deepmind/formal-papers/blob/34b8ab7b22fb242b9f2c1223dc133ab3a39783ef/PaperLib/Probability/ExtremeValue/PickandsPiterbarg.lean)
    treats a stationary process indexed by one real variable. A movable
    interval has two free endpoints. This theorem does not supply
    [Kabluchko's compact rectangle result](https://arxiv.org/pdf/1007.0312#page=7).
-   No exact Lean match was located in these searches. Keep this
-   assumption visible in a conditional scan reduction.
+   No exact Lean match was located in these searches. The
+   [local proof](lean/Penalised/FastScanCompact.lean) gives the
+   required rectangle limits.
 
 Run the local checks from the repository root.
 

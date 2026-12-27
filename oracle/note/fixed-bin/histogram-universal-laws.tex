@@ -1,0 +1,322 @@
+\documentclass[11pt,a4paper]{article}
+\usepackage[T1]{fontenc}
+\usepackage{amsmath,amssymb}
+\usepackage{mathpazo}
+\usepackage[scaled=.94]{helvet}
+\usepackage[margin=23mm,top=24mm,bottom=23mm]{geometry}
+\usepackage{xcolor,microtype}
+\pagestyle{empty}
+\definecolor{ink}{HTML}{172B3B}
+\definecolor{teal}{HTML}{006F69}
+\definecolor{night}{HTML}{102D49}
+\definecolor{mist}{HTML}{ECF6F4}
+\color{ink}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5.5pt plus 0.6pt}
+\setlength{\abovedisplayskip}{6pt}
+\setlength{\belowdisplayskip}{6pt}
+\setlength{\abovedisplayshortskip}{3pt}
+\setlength{\belowdisplayshortskip}{5pt}
+\setlength{\emergencystretch}{14pt}
+\linespread{1.055}
+\newcommand{\titleline}[1]{\par{\color{night}\fontsize{22}{25}\selectfont\bfseries #1\par}\vspace{1mm}}
+\newcommand{\head}[1]{\par\vspace{3mm}{\fontsize{12.5}{14}\selectfont\color{teal}\sffamily\bfseries #1\par}\nopagebreak}
+\newcommand{\lab}[1]{{\bfseries\color{night}#1}}
+\newcommand{\result}[1]{\par\vspace{2pt}\begingroup\setlength{\fboxsep}{10pt}\colorbox{mist}{\parbox{\dimexpr\linewidth-2\fboxsep\relax}{#1}}\endgroup\par\vspace{1pt}}
+\newcommand{\R}{\mathbb R}
+\newcommand{\cT}{\mathcal T}
+\newcommand{\cD}{\mathcal D}
+\newcommand{\e}{\varepsilon}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\diag}{\operatorname{diag}}
+\newcommand{\argmax}{\operatorname*{arg\,max}}
+\newcommand{\norm}[1]{\lVert #1\rVert}
+\newcommand{\prob}{\mathbb P}
+\newcommand{\E}{\mathbb E}
+\newcommand{\ts}{t^*}
+\newcommand{\btheta}{\theta}
+\begin{document}
+\newcommand{\hh}{\hat t_n}
+\newcommand{\ha}{\hat a_n}
+\newcommand{\sgn}{\operatorname{sgn}}
+\newcommand{\Pp}{\mathcal P}
+\newcommand{\Ebar}{[0,\infty]}
+\newcommand{\Law}{\mathcal L}
+\newcommand{\G}{\mathcal G}
+\newcommand{\Dt}{\mathsf D}
+\newcommand{\nr}[1]{\left\lVert #1\right\rVert}
+\newcommand{\RR}{\overline{\mathbb R}_+}
+\newcommand{\gap}{\Delta}
+\newcommand{\signs}{\{-1,+1\}}
+\newcommand{\ve}{\varepsilon}
+\newcommand{\Rho}{\mathcal R}
+\titleline{Universal laws for histogram errors}
+\noindent{\sffamily\color{teal}\large Splits and heights with a fixed number of bins}\\[1mm]
+A smooth density can have a unique best partition and still produce every probability law as a subsequential limit of its normalized log error. We characterize the normalizations for which this is possible. The construction changes the density near one split. Reoptimizing the other splits makes every coordinate respond to that change.
+\head{Model}
+Fix $k\ge2$ and write $d=k-1$. For ordered splits $0=t_0<t_1<\cdots<t_d<t_k=1$, let
+\[
+ w_i=t_i-t_{i-1},\qquad a_i(t)=\frac{F(t_i)-F(t_{i-1})}{w_i},
+ \qquad M(t)=\sum_{i=1}^k w_i\phi(a_i(t)).
+\]
+The density $f=F'$ is strictly positive and $C^\infty$ on $[0,1]$. The fixed function $\phi$ is continuous on $[0,\infty)$, smooth on $(0,\infty)$ and satisfies $\phi''>0$ there. Maximizing $M$ covers squared $L^2$ loss with $\phi(x)=x^2$ and forward KL with $\phi(x)=x\log x$.
+
+Given $n$ i.i.d.\ observations, replace $F$ by the empirical CDF to form $M_n$. Let $\hh$ be a measurable fit within $o_p(n^{-2/3})$ of the empirical supremum in score, subject to $w_i\ge\delta_n$, where $k\delta_n\le1$, $\delta_n\downarrow0$ and $\sqrt n\,\delta_n\to\infty$. Write $\ha$ for its empirical heights. An objective gap of at most $1/n$ suffices. Assume the population maximizer $s$ is unique.
+\head{A sharp criterion for universality}
+For a deterministic $b_n>0$ tending to infinity define
+\[
+ E_n(x;b)=\frac{\log^+(1/\norm x)}{b_n},\qquad E_n(0;b)=+\infty,\qquad
+ X_n=E_n(\hh-s;b),\quad Y_n=E_n(\ha-a(s);b).
+\]
+Use Euclidean norm. Here $\log^+u=\max(0,\log u)$. Give $\RR=\Ebar$ the compact topology induced by $x\mapsto x/(1+x)$, sending infinity to one.
+\result{\lab{Theorem 1.} For each fixed $k$ and $\phi$, the following are equivalent.
+\par\smallskip
+\lab{(i)} $\displaystyle\liminf_{n\to\infty}\frac{b_n}{\log n}=0$.
+\par\smallskip
+\lab{(ii)} There exists one density as above such that for every $\mu\in\Pp(\RR)$ there is a deterministic subsequence $n_j$ with
+\[
+ (X_{n_j},Y_{n_j})\ \Rightarrow\ (Z,Z),\qquad Z\sim\mu.
+\]
+\lab{(iii)} Some density as above has even one nondegenerate weak subsequential limit for $X_n$.}
+In (ii) one may require $f'>0$ everywhere. Every coordinate can have the same exponent limit on the chosen subsequences. This includes ordinary laws with unbounded support. For $b_n=\log\log n$ it concerns errors of size $(\log n)^{-x}$. For $b_n=\log n$ the limit is always deterministic.
+
+\lab{Proof outline.} The curvature matrix leaves at most one flat direction. Pages 3 to 5 reduce the problem to a scalar curve and prove necessity. Pages 6 to 10 construct a smooth profile on this curve, then prove that independent Brownian maxima on separated scales select the desired probabilities.
+\newpage
+\titleline{What is fixed, and what can vary?}
+\head{A stronger form of the construction}
+Call a baseline density $f_0$ regular when it is smooth, strictly positive, and has a unique maximizing partition $s$ with $-\nabla^2 M_0(s)$ positive definite. Take any such baseline. All quantities below refer to the model on page 1.
+\result{\lab{Theorem 2.} Fix a countable family $\mathcal B$ of normalizations satisfying (i), each tending to infinity. In any $H^1$ neighborhood of $f_0$ there is a single smooth positive density $f$, equal to $f_0$ off an arbitrarily small prescribed neighborhood of $s_1$, with the following properties.
+\par\smallskip
+The unique best partition, its heights and the density values at the splits are unchanged. The loss after optimizing all splits except the first is strictly increasing with distance from $s_1$ on each side locally, and flat to all orders at $s_1$. If $f_0'>0$ everywhere, $f$ can retain this property.
+\par\smallskip
+There are fixed vectors $v\in\R^d$, $p\in\R^k$ with $v_1=1$ and no zero entries. For every $b\in\mathcal B$ and every law of $(S,Z)$ on $\signs\times\RR$, some deterministic subsequence satisfies, with $h_n=\hat t_{n,1}-s_1$,
+\[
+ \left(\sgn h_n,\ E_n(h_n;b),\
+       \frac{\hh-s}{h_n},\ \frac{\ha-a(s)}{h_n}\right)
+ \ \Rightarrow\ (S,Z,v,p).
+\]
+Assign any convention to ratios and signs on $h_n=0$. Its probability tends to zero along these subsequences.}
+Here $S$ and $Z$ may be dependent. The existence statement is for each fixed contrast and bin count. The density can depend on these and the countable family. Only the subsequence depends on the requested limit law. In particular, $v$ and $p$ are fixed across all these limits.
+\head{A regular baseline always exists}
+Take $f_0(x)=1+\epsilon(x-1/2)$ with small $\epsilon>0$. Uniformly on the closed partition simplex, using zero contributions from collapsed bins,
+\[
+ M_0(t)=\phi(1)+\frac{\epsilon^2\phi''(1)}{24}
+ \left(1-\sum_i w_i^3\right)+O(\epsilon^3).
+\]
+Indeed, the mean of $x-1/2$ on bin $i$ is $(t_{i-1}+t_i-1)/2$. The weighted sum of the squared means equals the total variance $1/12$ less the within-bin variance $\sum_i w_i^3/12$. Taylor's formula gives the expansion, with the same remainder order through two derivatives locally around equal widths.
+
+The leading nonconstant term has its unique maximum at equal widths and strictly negative Hessian there. The uniform value gap outside a small neighborhood localizes the optimum. Strict concavity inside it gives uniqueness and regularity. By Theorem 2 we can therefore place a strictly increasing example arbitrarily close to the uniform density in $H^1$.
+
+\lab{Example of the joint law.} With an increasing baseline all entries of $v$ and $p$ are positive. For $b_n=\log\log n$ we can choose a subsequence along which, with limiting probability $1/3$, all splits move left with exponent $2$, and with limiting probability $2/3$ they move right with exponent $1/2$. The bin heights share these signs and exponents.
+\newpage
+\titleline{A single coordinate controls the flat direction}
+Any population maximizer is interior with unequal adjacent heights. In fact, a redundant bin could be used to split a nonconstant bin, gaining strictly by convexity. A constant density cannot have a unique optimizer. Continuity on the closed simplex follows from bounded averages and the convention for collapsed bins.
+\head{Geometry of the profiled score}
+Write $a_i=a_i(s)$ and define $D_j(t)=\phi'(a_j(t))-\phi'(a_{j+1}(t))$, $D_j=D_j(s)$. For $J=a'(s)$ and $y_0=y_k=0$ direct differentiation gives
+\[
+ (Jy)_i=\frac{(f(s_i)-a_i)y_i-(f(s_{i-1})-a_i)y_{i-1}}{w_i},
+ \qquad w_i=s_i-s_{i-1}.
+\]
+At an optimum, stationarity and a second differentiation yield
+\[
+ f(s_j)=\frac{\int_{a_j}^{a_{j+1}} x\phi''(x)\,\dd x}
+                   {\int_{a_j}^{a_{j+1}} \phi''(x)\,\dd x},
+ \qquad
+ V=-\nabla^2M(s)=-\diag(D_j f'(s_j))-J^\top\diag(w_i\phi''(a_i))J .
+\]
+For the second identity differentiate the boundary contribution $\phi(a)+(f(t_j)-a)\phi'(a)$ from each side. The displayed weighted mean lies strictly between the two heights. Thus both nonzero entries in column $j$ of $J$ have sign $e_j=\sgn(a_{j+1}-a_j)$. Its first $d$ rows form a nonsingular triangular matrix.
+\head{Why only one direction can be degenerate}
+The positive semidefinite tridiagonal matrix $V$ has nonzero neighboring entries. Its principal block $V_{--}$ obtained by deleting the first row and column is positive definite. Otherwise a zero quadratic form gives a kernel vector of $V$ with first entry zero. The row equations force every entry to be zero.
+
+Write $t=(s_1+h,y)$ where $y$ consists of the remaining splits. By the implicit function theorem, the optimal remaining coordinates $y(h)$ are smooth near zero. They are the unique local maximum in a small box and also the global choice there for small $h$ by the original gap. Set
+\[
+ \tau(h)=(s_1+h,y(h)),\quad L(h)=M(s)-M(\tau(h)),\quad
+ v=\tau'(0)=\big(1,-V_{--}^{-1}V_{-,1}\big),\quad p=Jv.
+\]
+For $k=2$ the remaining coordinates are absent and $v=1$. Locally the extra loss at $(s_1+h,y)$ relative to $\tau(h)$ is bounded above and below by positive multiples of $\norm{y-y(h)}^2$.
+\head{Why every coordinate responds}
+For $d=1$ this follows immediately from the two entries of $J$. For $d>1$ conjugate $V$ by $\diag(e_j)$. All off-diagonal neighbors become strictly negative. The transformed principal block $A$ has a strictly positive inverse. For $\lambda>\lambda_{\max}(A)$ use the convergent series $A^{-1}=\lambda^{-1}\sum_{m\ge0}(I-A/\lambda)^m$. All terms are nonnegative and the neighboring entries connect every pair. The formula for $v$ now gives $\sgn v_j=e_1e_j$. Every nonzero summand in each row of $Jv$ has sign $e_1$. This proves the claimed noncancellation, including when the heights alternate.
+\newpage
+\titleline{The empirical problem along the curve}
+The uniform empirical CDF bound gives a maximum height error $O_p(1/(\delta_n\sqrt n))=o_p(1)$ on the feasible simplex. By uniform continuity of $\phi$ on bounded sets, $\hh\to s$ in probability. All local comparisons below are in a fixed small box about $s$, where the widths and heights have positive lower bounds and the width constraint is eventually inactive.
+\head{Brownian approximation}
+The fixed-sample Koml\'os--Major--Tusn\'ady coupling, after the quantile transform, bounds the uniform error of approximating $\sqrt n(F_n-F)$ by $B_n\circ F$ by $O_p(n^{-1/2}\log n)$ for a standard Brownian bridge $B_n$. Taylor expansion in bin masses yields, uniformly in the box,
+\[
+ \sqrt n(M_n(t)-M(t))=G_n(t)+O_p(n^{-1/2}\log n),\qquad
+ G_n(t)=\sum_{j=1}^d D_j(t) B_n(F(t_j)). \tag{1}
+\]
+Here the linear term telescopes at the splits. For each fixed $\alpha<1/2$, $\alpha>0$, $G_n$ has an $\alpha$-H\"older modulus with a tight random constant, since $F,D_j$ are smooth there.
+\head{Reoptimizing the remaining coordinates}
+With $\alpha=3/8$ the difference in $\sqrt n M_n$ between $(s_1+h,y)$ and $\tau(h)$ is at most
+\[
+ -c\sqrt n\,z^2+C_n z^{3/8}+O_p(n^{-1/2}\log n),
+ \qquad z=\norm{y-y(h)},\quad c>0,\quad C_n=O_p(1).
+\]
+The bound is simultaneous. Balancing the first two terms gives $z$ of order $n^{-4/13}$ and a maximum gain $O_p(n^{-3/26})$. At the selected $h_n$, the gain is bounded below by minus the scaled fitting tolerance $o_p(n^{-1/6})$, since $\tau(h_n)$ is feasible with high probability. Thus
+\[
+ \norm{\hh-\tau(h_n)}=O_p(n^{-4/13}).
+\]
+Moreover $h_n$ is within $O_p(n^{-3/26})$ in value of the maximum of $\sqrt n M_n(\tau(h))$ on a fixed small interval about zero. For $k=2$ the same statements hold with zero transverse error.
+\head{A single two-sided motion}
+Set $\sigma^2=\sum_{j=1}^d D_j^2 f(s_j)|v_j|>0$. In the above coupling there is a standard two-sided Brownian motion $W_n$ such that, simultaneously for $|h|\le\eta$ with some fixed $\eta>0$,
+\[
+ \begin{aligned}
+ \frac{\sqrt n}{\sigma}\left[M_n(\tau(h))-M_n(s)\right]
+ &= W_n(h)-\frac{\sqrt n}{\sigma}L(h)+\mathcal E_n(h),\\
+ |\mathcal E_n(h)|&\le K_n\big(|h|^{3/4}+n^{-1/2}\log n\big),\quad K_n=O_p(1).
+ \end{aligned}\tag{2}
+\]
+Indeed, write $B_n(u)=A_n(u)-uA_n(1)$ with $A_n$ Brownian motion. Replace $F(\tau_j(h))$ by $F(s_j)+f(s_j)v_j h$ at an $O(h^2)$ time error. The $3/8$-H\"older bound gives $O_p(|h|^{3/4})$ uniformly. Changes in $D_j$ and the bridge correction cost $O_p(|h|)$. The remaining increments of $A_n$ use disjoint windows around the $F(s_j)$. Their $D_j$-weighted sum divided by $\sigma$ is a standard two-sided motion, by independent increments and the variance formula.
+\newpage
+\titleline{Rigidity at polynomial scales}
+\result{\lab{Theorem 3.} Under the assumptions of page 1, let $m$ be the first order of a nonzero derivative of the profiled loss $L$ at zero. Set $m=\infty$ if all derivatives vanish. Any finite $m$ is even and at least two. In probability,
+\[
+ \frac{\log^+(1/\norm{\hh-s})}{\log n},\
+ \frac{\log^+(1/\norm{\ha-a(s)})}{\log n}
+ \ \longrightarrow\
+ \rho_m=\begin{cases}1/(2m-1)&m<\infty,\\0&m=\infty.\end{cases}
+\]
+In particular the only possible exponents are $1/3,1/7,1/11,\ldots$ and $0$.}
+\head{Upper bound on the size of the error}
+A smooth function with a strict minimum at zero has first nonzero Taylor term $c h^m$ with $c>0$ and $m$ even, unless it is flat. For finite $m$, the quadratic transverse loss and smoothness of $\tau$ give $M(s)-M(t)\ge c'\norm{t-s}^m$ locally. For $R=\norm{\hh-s}$, (1) and the objective tolerance give
+\[
+ c'\sqrt n R^m\le O_p(1)R^\alpha+O_p(n^{-1/2}\log n)+o_p(n^{-1/6}).
+\]
+Consequently $R=O_p(n^{-1/(2(m-\alpha))}+n^{-2/(3m)})$. Since $2/(3m)\ge\rho_m$, taking $\alpha$ close enough to $1/2$ gives $\prob\{R>n^{-\rho_m+\epsilon}\}\to0$ for every $\epsilon>0$. In the flat case this direction follows from consistency.
+\head{Lower bound on the size of the error}
+For finite $m$ set $r=n^{-\rho_m}$. In (2) take $h=ru$ and divide by $\sqrt r$. On $[-1,1]$ the result converges to $W(u)-(c/\sigma)u^m$. Its maximum is strictly positive almost surely by Brownian oscillation at zero. This comparison uses actual feasible competitors, so the transverse approximation error need not be smaller than $\sqrt r$.
+
+Inside the ball of radius $r n^{-\epsilon}$ about $s$ the positive part of the maximum gain in $\sqrt n M_n$ is $o_p(\sqrt r)$. Indeed the deterministic gain is nonpositive. In (1), Brownian increments about the finitely many fixed centers have suprema $O_p(\sqrt{r n^{-\epsilon}})$ by Brownian scaling, and the coefficient changes are smaller. The fitting tolerance is also $o_p(\sqrt r)$. Thus $\prob\{R\le n^{-\rho_m-\epsilon}\}\to0$.
+
+For flat $L$ and any $\epsilon>0$, use $r=n^{-\gamma}$ with $0<\gamma<\min(\epsilon,1/3)$. Choose $q$ so large that $\sqrt{n/r}\,r^q\to0$. Since $L(h)=O(|h|^q)$, the limiting process on the curve is undrifted Brownian motion. The same comparison excludes $R\le n^{-\epsilon}$.
+\head{Heights and necessity in Theorem 1}
+In all cases $\sqrt n R\to\infty$ in probability. The direct height noise is uniformly $O_p(n^{-1/2})$ locally. The expansion $\ha-a(s)=J(\hh-s)+o_p(R)$ and full column rank give the same exponent. If (i) of Theorem 1 fails then $c_n=(\log n)/b_n$ is bounded eventually. Thus $X_n=c_n\rho_m+o_p(1)$, and every weak subsequential limit is a point mass. Indeed any weakly convergent subsequence has a further one on which the deterministic $c_n$ converge. This proves (iii) implies (i). Clearly (ii) implies (iii).
+
+For $m=\infty$ the split error tends to zero more slowly than every fixed negative power of $n$. Pages 6 to 10 exploit the remaining freedom within this case.
+\newpage
+\titleline{Installing a prescribed one-dimensional loss}
+Start from a regular $f_0$ as on page 2. We show that any nonnegative smooth function $\ell(h)$, flat at zero and positive elsewhere, can be installed as the local profiled loss, up to a fixed factor, provided its $C^2$ norm on a small interval is sufficiently small. It may have different shapes for positive and negative $h$.
+\head{Invert the first cumulative mass}
+In the population score at $(s_1+h,y)$ replace the first cumulative mass $F_0(s_1+h)$ by a free scalar $z$. Keep $F_0$ at every other split, and call the result $P(h,z,y)$. The remaining coordinates have a smooth local maximizer $y=Y(h,z)$ by page 3. Let $Q(h,z)=P(h,z,Y(h,z))$. At $(0,F_0(s_1))$ we have $Q_z=D_1\ne0$ by the envelope identity.
+
+Compute $\sigma$ on page 4 for the baseline. The implicit function theorem gives a smooth function $Z(h,l)$ near zero such that
+\[
+ Q(h,Z(h,l))=M_0(s)-\sigma l,\qquad Z(0,0)=F_0(s_1).
+\]
+Write $F_*(s_1+h)=Z(h,\ell(h))$. Stationarity and flatness give $F_*'(s_1)=f_0(s_1)$. Thus at $s$ all bin means and split densities agree with the baseline. The new curve $(s_1+h,Y(h,F_*(s_1+h)))$ has the original derivative $v$ there. Consequently $J,p,\sigma$ stay fixed, and the new profiled loss is exactly $\sigma\ell(h)$.
+\head{Patch the CDF without creating another optimum}
+Take a smooth cutoff $\chi(h)$ equal to one near zero, zero outside $|h|<a$, and between zero and one. Set
+\[
+ F(s_1+h)=F_0(s_1+h)+\chi(h)[F_*(s_1+h)-F_0(s_1+h)] .
+\]
+Choose the support disjoint from the other split neighborhoods. On a fixed small box about $s$, $Q$ is strictly monotone in $z$. Thus the patched profiled value is between the old and prescribed values, both strictly below $M_0(s)$ for $h\ne0$. At $h=0$ the strict transverse maximum is unchanged.
+
+The bracket and its first two derivatives are $O(h^2),O(|h|),O(1)$ uniformly for small $a$ and $\norm{\ell}_{C^2}$. Take $\chi$ with bounded $|h\chi'|+|h^2\chi''|$. Then $\norm{F'-f_0}_\infty=O(a)$ and $\norm{F'-f_0}_{H^1}=O(\sqrt a)$. In particular $F'>0$, and outside the fixed box the original compact value gap persists by uniform score continuity in the density. This proves global uniqueness and locality of the perturbation.
+\head{Optional preservation of strict increase}
+If $f_0'>0$ throughout, first take $\ell=0$ locally. The Hessian for this flat profile annihilates $v$, so $D_1 F_*''(s_1)=-(J^\top\diag(w_i\phi''(a_i))p)_1$. The right side is strictly negative by page 3 and $D_1<0$. Thus $F_*''$ stays positive locally for small $\norm{\ell}_{C^2}$. Use $\chi(h)=q(\log(a/|h|)/T)$ off zero with a smooth step $q$ from zero to one on $[0,1]$, extended constantly. Then $|h\chi'|+|h^2\chi''|=O(1/T)$. Taking $T$ large makes the second derivative of the patch uniformly close to a convex combination of the two positive second derivatives. The inner interval remains fixed before selecting the stages below.
+\newpage
+\titleline{Encoding a finite target law}
+Every ordinary law on a half-line can be approximated weakly by finite laws. For our stronger claim use a countable dense family on $\signs\times\RR$, with rational positive masses and distinct finite positive rational exponents. Distinctness is harmless since nearby exponents can approximate a repeated one, and $0,\infty$ are limits of positive finite values.
+
+List all pairs of a normalization $b\in\mathcal B$ and one of these finite laws, repeating each pair infinitely often. Each stage $j$ has one assigned pair. Write its law as
+\[
+ \nu=\sum_{i=1}^m \pi_i\,\delta_{(\epsilon_i,x_i)},\qquad
+ \epsilon_i\in\signs,\quad 0<x_1<\cdots<x_m<\infty .
+\]
+\head{Convert masses to one-sided Brownian thresholds}
+Let $H$ be the maximum of standard Brownian motion over $[0,1]$, so $\prob(H>u)=2(1-\Phi(u))$ for $u\ge0$, with $\Phi$ the standard normal CDF. On the requested side $\epsilon_i$, and on the opposite side, set respectively
+\[
+ q_i=\frac{\pi_i}{\pi_i+\cdots+\pi_m},\qquad
+ c_{i,\epsilon_i}=\Phi^{-1}(1-q_i/2),\qquad c_{i,-\epsilon_i}=j.
+\]
+The last desired threshold is zero. The unwanted side faces a threshold diverging with the stage number. For independent copies $H_i$ the first success $H_i>c_{i,\epsilon_i}$ occurs at $i$ with probability $q_i\prod_{a<i}(1-q_a)=\pi_i$.
+\head{One stage of the loss}
+Choose its sample size $n=n_j$ as on page 8, and write
+\[
+ R_i=\exp(-b_n x_i),\quad 1\le i\le m,\qquad
+ R_{m+1}=\exp(-b_n(x_m+1)).
+\]
+Take a smooth nondecreasing step $Q$ equal to zero on $[0,1]$, strictly between zero and one on $(1,2)$, and equal to one from two onward. Use $U(u)=0$ for $u\le1$ and $U(u)=\exp(-1/(u-1))$ for $u>1$. Both have bounded derivatives of every fixed order.
+\result{For side $\epsilon\in\signs$ and distance $u\ge0$, the contribution of stage $j$ is
+\[
+ B_{j,\epsilon}(u)=n^{-1/4}U(u/R_1)
+       +\sum_{i=1}^m c_{i,\epsilon}\sqrt{R_i/n}\,Q(u/R_{i+1}).
+\]
+The single loss used on page 6 is $\ell(\epsilon u)=\sum_{j\ge1}B_{j,\epsilon}(u)$.}
+For $2R_{i+1}\le u\le R_i$ the $i$th summand is constant. In score units $\sqrt n$ it contributes $c_{i,\epsilon}\sqrt{R_i}$, exactly the scale of the local noise. The $U$ term excludes distances beyond $2R_1$ at this stage. Its strictly increasing tail ensures the complete loss is strictly increasing on each side, even though $Q$ itself has plateaus.
+
+\lab{Symmetric version.} To prescribe only the exponent while making the profiled loss even, use $c_{i,+}=c_{i,-}=\Phi^{-1}((1+\sqrt{1-q_i})/2)$. The test then uses the maximum on both sides. The same proof applies without the sign conclusion.
+\newpage
+\titleline{One smooth loss for all the targets}
+On page 6 let $[-\eta,\eta]$ be an interval where $\chi=1$ and $a>\eta$ the outer radius. Choose $\epsilon_*>0$ small enough for installation on $[-a,a]$. Use stage subscripts to compare radii. Choose increasing sample sizes recursively. At stage $j$ hold its requested pair fixed and let $n$ increase along a subsequence on which $b_n/\log n\to0$. Then
+\[
+ R_1\to0,\qquad R_{i+1}/R_i\to0,\qquad
+ R_{m+1}^{-1}=\exp((x_m+1)b_n)=n^{o(1)} .
+\]
+The last relation is decisive. It makes all derivatives of any fixed order small while the loss is still visible to the empirical optimizer.
+\head{The recursive choices}
+Use the larger of the two side norms in each bound. Require the following at stage $j$, omitting a minimum over earlier stages when there are none.
+\begin{align*}
+ &2R_1<\min\left(\eta,\min_{l<j}R_{l,m_l+1}\right),
+ \qquad 2R_{i+1}<R_i\quad(1\le i\le m),\\
+ &(x_m+1)b_n\le j^{-1}\log n,\qquad b_n\ge j,\\
+ &\max_{i,\epsilon}\sum_{r>i}c_{r,\epsilon}\sqrt{R_r/R_i}\le 2^{-j},\\
+ &\max_\epsilon \norm{B_{j,\epsilon}}_{C^{j+2}([0,a])}
+ \le 2^{-j}\min\left(\epsilon_*,\min_{l<j}\sqrt{R_{l,m_l}/n_l}\right).
+\end{align*}
+All are feasible. The derivatives of order at most $j+2$ are bounded by a constant depending on this fixed stage times $n^{-1/4}R_{m+1}^{-(j+2)}$, tending to zero. No future target enters any bound.
+\head{Consequences for smoothness and interference}
+For each derivative order the tails are summable uniformly. Every individual stage vanishes near zero, hence the series is smooth with every derivative zero there. Both halves therefore join smoothly. Its $C^2$ norm can be made arbitrarily small by the choice of $\epsilon_*$. Every $u>0$ exceeds $R_{j,1}$ for some $j$. The increasing tail of that stage gives strict increase at $u$ on each side.
+
+On $u\le2R_{j,1}$ earlier stages are identically zero. Contributions from all later stages combined have sup norm at most $2^{-j}\sqrt{R_{j,m}/n_j}$. Hence, returning to the current stage notation,
+\[
+ \sup_{2R_{i+1}\le u\le R_i}
+ \left|\sqrt{n/R_i}\,\ell(\epsilon u)-c_{i,\epsilon}\right|
+ \le 2^{1-j} . \tag{3}
+\]
+Both (3) and the selection of the sample sizes are deterministic. The density from page 6 is now completely fixed. At every stage $\sqrt{R_{m+1}}\ge n^{-1/(2j)}$, so the polynomial error terms on page 4 are negligible at every requested scale.
+
+\lab{Size of the perturbation.} The choices allow an arbitrarily small prescribed support for the change from the baseline and an arbitrarily small $H^1$ distance. They make no uniform assertion about bounded higher derivatives across different constructed densities.
+\newpage
+\titleline{Why the prescribed probabilities appear}
+Fix one requested pair and follow its infinitely many stages. Here $j\to\infty$, while the number of requested atoms, their exponents, signs and probabilities stay fixed. We use the comparison score in (2), where $L=\sigma\ell$ on the curve. The selected first displacement $h_n$ is within $O_p(n^{-3/26})=o_p(\sqrt{R_m})$ in score of its maximum.
+\head{The maximum at one distance}
+Outside $2R_1$ on the local interval, the normalized cost is at least $n^{1/4}U(2)$, which diverges. The uniform noise is tight, and consistency excludes distant fits. Inside $2R_{m+1}$ the gain is at most $O_p(\sqrt{R_{m+1}})+O_p(n^{-1/2}\log n)=o_p(\sqrt{R_m})$ by (2).
+
+Partition the intervening distances into $2R_{i+1}<|h|\le2R_i$. Write $h=R_i u$ and divide the score by $\sqrt{R_i}$. On $|u|\le2$ the remainder in (2) is $o_p(1)$. The Brownian parts converge jointly to independent standard two-sided motions $W_i$. Each marginal path law is already fixed. For $r>i$ the cross-covariance on any common side is bounded by $|v'|\sqrt{R_r/R_i}$ at arguments $u,v'$, which tends to zero. Tightness of the finite list follows from marginal tightness.
+
+On the requested side up to $|u|=1$, (3) gives the limiting cost $c_{i,\epsilon_i}$ outside the shrinking inner hole. On the unwanted side it diverges. For $1+\delta\le|u|\le2$ it diverges on both sides. At $i=1$ use the $U$ term. Otherwise the preceding step contributes at least $c_{i-1,\epsilon}Q(1+\delta)\sqrt{R_{i-1}/R_i}$ and both preceding thresholds are bounded below by a positive constant. In the strip $1<|u|<1+\delta$ the cost is at least the level at one. Letting $\delta\downarrow0$ and using continuity of Brownian motion gives joint convergence of the normalized regional suprema to
+\[
+ H_i-c_{i,\epsilon_i},\qquad H_i=\max_{0\le u\le1} W_i(\epsilon_i u).
+\]
+Locations within $o_p(1)$ of the normalized supremum on each requested side converge in $R_i$ units to the corresponding Brownian maximizing locations. Indeed these are almost surely unique and interior, so continuity gives a strict gap outside any neighborhood of the maximum.
+\head{The first positive region wins}
+The limiting gains have no atom at zero, and $H_m>0$ almost surely. If region $i$ is the first with positive limiting gain, all earlier gains are negative. Later gains are negligible in units of $\sqrt{R_i}$. This comparison follows formally by joint convergence, restricting to bounded limiting gains separated from zero and then removing the restriction. The probability that region $i$ wins tends to $\pi_i$. Given this win, the sign is $\epsilon_i$ with high probability and $\log(|h_n|/R_i)=O_p(1)$ conditionally. Thus $E_n(h_n;b)\to x_i$ conditionally.
+
+Since $|h_n|$ dominates every fixed negative power of $n$ in probability on these stages, page 4 implies $(\hh-s)/h_n\to v$ in probability by differentiating $\tau$. The direct height noise is locally $O_p(n^{-1/2})$, so $(\ha-a(s))/h_n\to Jv=p$. This proves the joint convergence for every fixed requested pair.
+
+\lab{Numerical example.} For masses $(1/2,1/3,1/6)$ at signed exponents $(+,1),(-,3/2),(+,2)$, the conditional stopping probabilities are $(1/2,2/3,1)$. The thresholds on the requested sides are approximately $(0.67449,0.43073,0)$. With probability tending to $1/3$ the error selects the second distance and moves left. These are one-sided thresholds. The even loss variant on page 7 uses different, two-sided thresholds.
+\newpage
+\titleline{Taking the closure of the limit laws}
+\head{Only the final subsequence uses the target}
+Fix $b$ in the given countable family. Let $\mu$ be any law on $\signs\times\RR$. Choose finite requests $\nu_l$ from the dense list with $d_{\rm BL}(\nu_l,\mu)<1/l$, using bounded Lipschitz distance for weak convergence. The list, the stages, their sample sizes and the density were all fixed before choosing $\mu$.
+
+For each $l$, the joint convergence on page 9 holds along the infinitely many occurrences of the fixed pair $(b,\nu_l)$. Select an occurrence later than all those already selected, so that the joint law of the four quantities on page 2 is within $1/l$ of $\nu_l\otimes\delta_{(v,p)}$ in bounded Lipschitz distance, using a product metric. The triangle inequality proves Theorem 2. No convergence estimate uniform over the target list is needed.
+
+All entries of $v$ and $p$ are nonzero. On this final subsequence the logarithm of the absolute ratio of any component error to $h_n$ is therefore $O_p(1)$. Dividing by $b_n\to\infty$ makes the difference between their exponents vanish in probability. This proves sufficiency in Theorem 1.
+\result{\lab{Exact set of limits.} For each prescribed $b$, the set of all subsequential laws of $(X_n,Y_n)$ for this one density is exactly
+\[
+ \{\Law(Z,Z):\Law(Z)\in\Pp(\RR)\}.
+\]
+Indeed page 5 gives $\sqrt n\,\norm{\hh-s}\to\infty$ in probability along the full sequence, and $J$ has full column rank. The ratio of height and split error norms thus stays between fixed positive constants with probability tending to one. Hence $X_n-Y_n\to0$ in probability off negligible zero events and all limits are diagonal.}
+\head{Choosing the exact set along a subsequence}
+Let $K\subset\Pp(\RR)$ be nonempty and closed. For the same density, one deterministic subsequence has precisely $K$ as its set of further weak limits for $X_n$. Take a countable dense list in $K$ with infinite repetitions. At step $j$ select a later sample size whose law is within $1/j$ of the listed law. Every limit then belongs to $K$ and every point of $K$ is attained. Taking $K=\Pp([1,2])$ recovers the earlier example.
+\head{Examples and scope}
+For $b_n=\log\log n$ one subsequence can yield an exponential law, another a singular continuous law. A limit of $+\infty$ means the error beats every fixed power of $1/\log n$ along that subsequence, yet vanishes more slowly than every fixed negative power of $n$ in probability by flatness.
+
+One density can handle $\log\log n$ and all $(\log n)^\alpha$ for rational $0<\alpha<1$. The chosen indices may differ. Even the signed exponent $\sgn(h_n) E_n(h_n;b)$ can have any law on $\R$. Apply Theorem 2 to $(\sgn Z,|Z|)$, choosing either sign at zero.
+
+These statements concern repeated sampling, with no guarantee about a single data stream or a practical sample size.
+
+{\small\lab{Source for (1).} J. Koml\'os, P. Major and G. Tusn\'ady (1975), \emph{An approximation of partial sums of independent RV's, and the sample DF. I}, Z. Wahrscheinlichkeitstheorie verw. Gebiete 32, 111--131.}
+\end{document}

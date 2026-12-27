@@ -14,6 +14,7 @@ open MeasureTheory Filter Topology
 #check @unbounded_peaks
 #check @brownian_forcing
 #check @brownian_deriv
+#check @brownian_deriv_signed
 #check @mean_derivative_limit
 #check @brownian_loss_limit
 #check @brownian_near_loss_limit
@@ -40,11 +41,12 @@ open MeasureTheory Filter Topology
 #print axioms unbounded_peaks
 #print axioms brownian_forcing
 #print axioms brownian_deriv
+#print axioms brownian_deriv_signed
 #print axioms mean_derivative_limit
 #print axioms brownian_loss_limit
 #print axioms brownian_near_loss_limit
 
-example (θ p : ℝ) (hp : 0 ≤ p) : DifferentiableAt ℝ (H θ p) 0 :=
-  (brownian_deriv θ hp).2.differentiableAt
+example (θ p : ℝ) : DifferentiableAt ℝ (H θ p) 0 :=
+  (brownian_deriv_signed θ p).2.differentiableAt
 
 example : lossConstant 0 0 = -H 0 0 0 := flat_free_deriv.deriv

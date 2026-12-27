@@ -80,10 +80,69 @@ Brownian motion with slope 1.
   $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$ (Paper, [proof](../notes/universal-heterogeneity.md)).
 * So fitted bins win when $I/J^{1/3}$ is small, that is, when the steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
   $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
-* $K_*\ge0.83>r_*$ at 99 percent confidence (Simulation: a statistical test over all widths and prices at once, with written proofs for its reduction,
-  [result](../notes/global-risk.md), [reduction](../notes/homogeneous-gap.md)). For least width at least $2.632$ or at most $2\cdot10^{-5}$, or
-  price at least $13.35$, the bound $0.83$ is proved (Paper, [note](../notes/bin-response.md)). The true value looks much larger, above 1
-  (Simulation, [runs](../sim/fixed_width/README.md)).
+* **Paper.** In the Brownian experiment
+  [the minimum is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices).
+  Even choosing the width and price after seeing the true loss of
+  every penalised fit gives the same limiting risk $K_*$. The proof
+  uses a [stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+  and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
+  The [derivative of the limiting fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
+  in the width is strictly negative. Its size enters the risk exactly
+  and gives [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
+  The [curvature inequality](../notes/knot-noise.md#curvature-along-rays-of-prices)
+  forces bias to exceed one third of risk at a minimum.
+  An independent AI agent checked these proofs.
+* **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
+  gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
+  at every width for $\lambda\ge1.58$, and in parts of the interior.
+  At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
+  gives $K_*>0.581$, over $1.352$ times the constant for an oracle that
+  places cuts by true loss. At price two the risk exceeds $0.87$.
+  This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
+  for $I/J^{1/3}\ge0.95$ when the price is at least two, including
+  the example $f(x)=1/2+x$.
+  At zero price the strict comparison with $r_*$ remains open for
+  $1.17<\delta<2.539$. The [isotonic comparison](../notes/homogeneous-gap.md#isotonic-comparison-at-low-prices)
+  gives risk above $0.828$ through $1.17$ at zero price and excludes
+  floors through $1.16$ at prices up to $0.016$. At every price
+  the [jump bound](../notes/bin-response.md#7-a-lag-shorter-than-every-bin)
+  gives risk above $0.647$ from $1.9$ and the
+  [wide-bin proof](../notes/bin-response.md#8-averaging-on-the-jump-plateaux)
+  gives $R>0.8256>r_*$ from $2.539$.
+  A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
+  shows where choosing the bins by their fit increases the expected noise.
+* **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
+  has a uniform strict gap, even for data-chosen prices and floors
+  ([`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)).
+  For the original fit, [`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean)
+  gives a [strict exterior risk bound](../notes/gap-analytic.md#1-a-pathwise-bound-from-adjacent-merges)
+  using the same width penalty.
+* **Paper.** A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
+  covers counts close to the largest feasible count. An independent AI
+  agent refereed this proof. At each prescribed count there is an
+  [exact leading term for small slack](../notes/knot-tilt.md#exact-leading-term-at-each-fixed-count).
+  For the free count the [switching identities](../notes/knot-stein.md#switching-between-unrestricted-partitions)
+  show why conditioning on a single bridge can fail. The sign at
+  general tuning remains open.
+* **Lean.** For [prunings of a fixed tree](../notes/knot-stein.md#selection-from-a-fixed-tree)
+  in Gaussian Haar coordinates, [`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)
+  bounds risk below by the best fixed cost among common refinements.
+  On a straight line, [`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean)
+  gives a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
+  on the excess over $r_*$. The exponent is sharp even at a fixed count
+  ([`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean)).
+* **Lean.** On a single Brownian path the cubic bound survives
+  [choosing among subexponentially many trees](../notes/knot-stein.md#choosing-a-tree-on-the-same-data)
+  ([`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean)).
+  Even exponentially many preassigned trees
+  [miss the unrestricted fitting score](../notes/knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
+  by at least a positive multiple of $L$ with high probability at
+  fixed positive minimum width and nonnegative price
+  ([`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean)).
+* **Simulation.** A [simultaneous statistical test](../notes/global-risk.md)
+  gives $K_*\ge0.83>r_*$ at 99 percent confidence. The
+  [simulated minimum](../sim/fixed_width/README.md) is above 1.
+  The strict inequality for all widths and prices remains unproved.
 
 ### 2. The jump at the critical price
 
@@ -145,20 +204,80 @@ near-maximisers. Put $B=L+\frac53\log L$.
 * **Its shape** (Paper). At $\lambda=B+x$, with $r=(6f/f'^2)^{1/3}$ and the integral over the slopes, the limit is
   $$C_\gamma+\int\frac{f^\gamma}rF_r(x),\qquad F_r(x)=1-I_0\Bigl(\sqrt{\tfrac{2r}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
   ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).
-* **The best price** (Paper) is $L+\frac{11}3\log L+2\log\dfrac{\int f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$, integrals over the slopes. It comes within $o(1/L)$ of the least
-  scaled loss ([proof](../notes/critical-optimum.md), [audit](../reviews/price-chain.md)).
+* **The best price** (Lean). A deterministic nonnegative price comes within $o(1/L)$
+  of the least scaled expected loss exactly when
+  $\lambda=L+\frac{11}3\log L+2\log\dfrac{\int_{\rm slopes} f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$.
+  See [the theorem and constants](../notes/critical-optimum.md),
+  [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean) and
+  [the example with $f(x)=1/2+x$ and $w=n^{-1/2}$](../lean/Penalised/FastSlopeSumPriceExample.lean).
+  [SlopeSumPriceProfile.fixed_gap](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+  also gives the [limiting cost of any fixed offset](../notes/critical-optimum.md#risk-differences-and-the-argmin).
+* **Stationary points** (Lean). For strictly positive polynomial densities,
+  [StationaryExterior.discard](../lean/Penalised/FastStationaryExterior.lean)
+  controls the entire loss of bins meeting [shrinking neighbourhoods of all stationary points](../notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once).
+  The sharp price for this larger class remains open.
+* **Why the positive floor matters** (Paper, no independent AI review).
+  For $f(x)=2x$ and $w=1/\lceil\sqrt n\rceil$, least-squares fitting with the
+  prescribed mixed KL loss admits one-unit fits for which the stated price
+  fails. See the [counterexample for polynomial densities](../notes/critical-optimum.md#counterexample-for-polynomial-densities).
 * **Short-bin loss** (Lean). If $\lambda/L\to1$, the centered price
   $\lambda-L-\frac{11}3\log L$ converges to a fixed $s$ exactly when $L$ times the
   contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to
   $e^{-s/2}\int_{\rm slopes} f^\gamma/(3\sqrt{2\pi})$
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
-* **Optimality for total loss** (Lean, conditional). [`PressureCriterion.optimal`](../lean/Penalised/FastPressureCriterion.lean)
-  requires the [empirical and Brownian pressure comparisons](../notes/response-profile.md#pressure-comparison)
-  and a vanishing Gaussian score correlation. For the last step see the
-  [redraw argument](../notes/response-tubes.md#gaussian-redraw),
-  [pruning estimates](../notes/response-tubes.md#pruning-estimates) and
-  [local rigidity and conditional prediction](../notes/response-tubes.md#grid-rigidity).
+* **Interior short counts** (Lean).
+  [SlopeSumOptimal.counts](../lean/Penalised/FastSlopeSumOptimal.lean)
+  proves the [two interior count estimates](../notes/response-profile.md#two-tests-on-interior-short-counts)
+  for both signs of tilt. They give the [long-bin risk comparison](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+  throughout the first-order optimal region.
+* **Mixed-width geometry and scan comparison** (Lean).
+  [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean)
+  proves [isolation and spacing](../notes/response-profile.md#geometry-with-both-short-and-long-bins).
+  [SlopeSumOuterJoint.uniform](../lean/Penalised/FastSlopeSumOuterJoint.lean)
+  gives the [coupled window comparison](../notes/rare-exterior.md#tilted-fits-on-an-interior-window).
+* **All-long comparison** (Lean).
+  [SlopeSumLongMean.estimate](../lean/Penalised/FastSlopeSumLongMean.lean)
+  proves the [expected bound for both tilts](../notes/response-profile.md#count-tests-and-the-all-long-comparison).
+* **Short-bin surcharge** (Lean).
+  [SlopeSumTerminal.effective](../lean/Penalised/FastSlopeSumTerminal.lean)
+  confines the [count tests to a logarithmic window](../notes/response-profile.md#fixed-cap-and-removal-of-short-bins).
+* **Long loss on bins meeting flats** (Lean).
+  [SlopeSumFlats.limit](../lean/Penalised/FastSlopeSumFlats.lean)
+  proves [negligibility at price ratio one](../notes/response-profile.md#long-loss-meeting-flats),
+  including crossings into slopes.
+* **Clipping and tile boundaries** (Lean).
+  [SlopeSumExterior.expected](../lean/Penalised/FastSlopeSumExterior.lean)
+  controls the [missed loss on the slope union](../notes/response-profile.md#removing-slope-bins-from-the-missed-charge)
+  even across adjacent slopes.
+* **Local comparison with all bin widths** (Lean).
+  [SlopeSumSupport.signed](../lean/Penalised/FastSlopeSumSupport.lean)
+  bounds the [signed long loss](../notes/response-profile.md#local-comparison-with-all-bin-widths)
+  with an explicit remainder only for negative tilt.
+* **Regular tiles over all slopes** (Lean).
+  [SlopeSumPressure.signed](../lean/Penalised/FastSlopeSumPressure.lean)
+  gives the [one-sided expected pressure estimate](../notes/response-profile.md#expected-pressure-on-regular-tiles)
+  with the uncapped realised loss. [SlopeSumInsertion.expected](../lean/Penalised/FastSlopeSumInsertion.lean)
+  handles [prescribed cuts](../notes/response-profile.md#inserting-prescribed-cuts)
+  for the original score and bounded per-bin marks.
+* **Brownian pressure** (Lean). [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean)
+  proves [condition (3)](../notes/response-profile.md#the-exact-obstruction)
+  for the [continuous-cut pressure](../notes/response-dilation.md#the-compact-wiener-pool).
+  The proof allows corners. [WienerPhysical.block](../lean/Penalised/FastWienerPhysical.lean)
+  gives the corresponding [tilted block bounds](../notes/response-profile.md#tilted-brownian-blocks).
+* **Finite Gaussian response** (Lean). The expected winning count per unit length
+  has a uniformly vanishing log-noise derivative on the full dyadic grids.
+  See [FlankTheorem.derivative](../lean/Penalised/FastFlankTheorem.lean)
+  and the [hypotheses, rate and proof](../notes/response-tubes.md#finite-gaussian-score-bound).
+* **Predicting the winning cuts** (Lean). In the finite Gaussian grid
+  experiment, a pilot can cover the winning cuts with a vanishing fraction
+  of the coarse cells. See the [assumptions and proof](../notes/response-tubes.md#prediction-for-coupled-gaussian-grids),
+  [`CombTheorem.prediction`](../lean/Penalised/FastCombTheorem.lean)
+  and [`CombCover.sparse`](../lean/Penalised/FastCombCover.lean).
+  [FlankDyadic.unselected](../lean/Penalised/FastFlankDyadic.lean)
+  constructs a [common rotation](../notes/response-tubes.md#dyadic-rotation)
+  for which the change in total count after redrawing the unselected
+  innovations tends to zero in mean square. No human has read these proofs.
 
 ### 4. An oracle for the number of bins
 
@@ -247,13 +366,14 @@ Crude interval bounds handle the edges and zeros of $f$.
 | Theorem 2: stability above $L$, and prices between $\frac12L$ and $L$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
 | Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
 | Theorem 2: prices up to $\frac12L$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |
-| Section 3: parts of the argument | [bins](../PENALISED-SHAPE-LEAN.md), [scan](../PENALISED-SCAN-LEAN.md), [outer fit](../PENALISED-OUTER-LEAN.md), [events](../PENALISED-EVENT-LEAN.md), [counts](../PENALISED-RAW-LEAN.md), [prices](../PENALISED-ENDPOINT-LEAN.md) |
+| Section 3, sharp price and supporting estimates | [theorem](../lean/Penalised/FastSlopeSumOptimal.lean), [bins](../PENALISED-SHAPE-LEAN.md), [scan](../PENALISED-SCAN-LEAN.md), [outer fit](../PENALISED-OUTER-LEAN.md), [events](../PENALISED-EVENT-LEAN.md), [counts](../PENALISED-RAW-LEAN.md), [prices](../PENALISED-ENDPOINT-LEAN.md) |
 
 ## Open
 
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
   on every density where $f'^2/f$ is nearly constant.
-* The best price of section 3 in Lean, and the total loss for $q>1$.
+* [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
+* The total loss for $q>1$ in the sample model.
 * An oracle for the number of bins, for samples instead of the local model.
 * Least width $1/n$. The counts are then not close to normal.
 

@@ -1,6 +1,51 @@
-# The constant c
+# Histogram constants $C$ and $c$
 
-Programs for [constant-c.md](../../notes/constant-c.md). Output of all of them: `constc.txt`.
+## Research handoff
+
+Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
+limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
+
+* **Computer-assisted.** [Sections 3b–3e](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+  give $0.125781<C<0.245975$. The upper construction uses contacts with an
+  exponential smoother, a quartic split, then one more knot on each side.
+  [AI reviews](../../reviews/histogram-constants.md) cover the earlier
+  $C<0.248869$ through section 3d. No human has read these proofs.
+* **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
+  gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
+  [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
+  are tracked. No local run directory is needed.
+* **Next check.** Independently review [section 3e](../../notes/brownian-constant.md#3e-refining-both-sides-of-the-quartic-split)
+  and [children.js](children.js). Check the signed first saving in (17),
+  the comparison when a leg changes sign in (18), and the rounding bounds.
+  A deterministic $C<0.24$ remains open.
+
+From a fresh checkout, run these commands at the repository root with
+Python 3, NumPy, `python-flint==0.9.0` and Node.js. They read the stored
+data without regenerating it.
+
+```sh
+python3 oracle/check_entries.py
+cd oracle/sim/constc
+python3 chord.py
+python3 bound.py
+python3 excursion.py
+python3 split.py
+node children.js
+python3 ranges.py
+node pilot.js
+```
+
+Expect the first split to save more than $0.0374928$ and the next level
+to add more than $0.002894$ to the certified saving at $h=3/2$.
+[The pilot](pilot.js) separately replays one approximate path at 256
+cells per unit, duration 12,000 and seed 921. At $h=1.75$ the two-level
+heuristic costs about $0.23948$. It uses a child quartic candidate,
+approximate within-cell minima and only complete gaps. Its output and
+the lower hull comparison are **Simulation** only.
+
+## Programs
+
+The original point-grid runs are summarized in `constc.txt`.
 
 | File | Content |
 |---|---|
@@ -9,7 +54,12 @@ Programs for [constant-c.md](../../notes/constant-c.md). Output of all of them: 
 | `combine.py` | two level estimate from all runs, both routes, all fits of section 3 |
 | `check_small.py` | `adapt` against all $2^{13}$ partitions of 40 short paths |
 | `tol.py` | `adapt` with two tolerances on the same paths, and against the optimum over all mesh points |
-| `bound.py` | the proved bounds of section 4, rational arithmetic |
+| `bound.py` | arithmetic for section 4 and the smoothing bounds for $C$ |
+| `chord.py` | [Parabolic lower bound for $C$, section 3c](../../notes/brownian-constant.md). Run `python3 chord.py` with `python-flint==0.9.0` before using the last line of `bound.py` |
+| `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
+| `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |
+| `children.js` | [Upper bound with two levels of splits, section 3e](../../notes/brownian-constant.md). Run `node children.js` after both Python upper bound scripts |
+| `pilot.js` | Simulation of the quartic and lower hull rules on the same path. Run `node pilot.js` |
 
 Build: `g++ -O3 -march=native -ffast-math -fopenmp-simd adapt.cpp -o adapt`.
 
@@ -27,3 +77,40 @@ The runs were stopped by time. Use the number of paths in place of 100000 to rep
 Tolerances: `adapt 5 11 26 71 200 4 1 1 .5 > A` and `adapt 5 11 26 71 200 10 4 1 1.5 > B`, stopped after 270 s, then `python3 tol.py A B`. Small paths: `python3 check_small.py ./adapt`.
 
 One output line of `adapt` is one path and one mesh $r=2^j$: seed, path, $j$, number of points used, bias, noise, bins, $\beta(r)$, sign changes of the kinks, then for $q=0,\dots,12$ the net kinks $\beta_\rho(r)$ with $\rho=2^{-q}$, then for the same $q$ the share of the length in bins shorter than $\rho$, then the longest bin. All but the last are per unit length in the window $[3,\ell-3]$.
+
+## Continuous heights in each cell
+
+[Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
+estimates both constants. From this directory, run the following to
+read the stored paths, check the arithmetic and test the solver.
+
+```sh
+python3 ranges.py
+python3 bound.py
+g++ -O3 -march=native -fopenmp ranges.cpp -o ranges
+./ranges --check
+```
+
+To regenerate [ranges.csv.gz](ranges.csv.gz), run
+`OMP_NUM_THREADS=4 python3 ranges.py ./ranges` in this directory.
+This replaces that file. The original runs took about eight minutes
+on four cores with GCC and libstdc++. The normal generator depends on
+the C++ library. Each path has its own seed. Output order from the
+solver depends on scheduling, so the Python script sorts before saving.
+
+The arguments of `ranges` are the number of paths, starting seed,
+duration, finest resolution and coarsest resolution. Resolutions are
+powers of two. A path is generated at the finest level and the
+coarser range uses both extremes over each group of fine cells.
+The solver uses all predecessor times. The [analysis](ranges.py)
+lists the five runs and combines paired differences and independent
+replicates. It uses the first four rows of
+[the grid experiment](../placement/multilevel.txt) as a control variate.
+
+In the CSV, `seed,T,r` identify a row. `cost` is the increment in pinned
+optimum from time 10 to time T per unit of duration. `difference`
+subtracts the same quantity for the point grid with 16 cells per unit.
+`beta` and `central` are total slope variation per unit of duration after
+trimming 5 and 10 units from each end. `pinned` uses the full duration
+and `longest` gives the longest straight segment between successive
+states, including any collinear knots in that segment.

@@ -335,3 +335,7 @@ srcDir = "oracle/lean"
 [[lean_lib]]
 name = "PseudoRegular"
 srcDir = "oracle/lean"
+
+[[lean_lib]]
+name = "HistogramAIC"
+srcDir = "oracle/lean"

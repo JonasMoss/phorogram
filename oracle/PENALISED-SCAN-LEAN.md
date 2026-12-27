@@ -6,7 +6,7 @@ The [audit](lean/PenalisedScanAudit.lean) lists the declarations. A clean
 axiom report checks the proofs **under their stated hypotheses**. The
 [expected short loss and localisation results](notes/critical-geometry.md#expected-short-bin-loss)
 use these probability estimates. The [optimal price](notes/critical-optimum.md)
-for actual samples remains open.
+for actual samples is **Lean** in [SlopeSumOptimal.sharp](lean/Penalised/FastSlopeSumOptimal.lean).
 
 The [empirical geometry results](PENALISED-SHAPE-LEAN.md) give local
 length bounds and short-bin isolation for the actual near maximiser.
@@ -80,7 +80,7 @@ and the rare scan limit with a fixed deterministic offset.
   all positions and a vanishing edge estimate. The proof uses the
   independent residual in [FastScanSplit](lean/Penalised/FastScanSplit.lean)
   and the summable estimate in [FastScanSum](lean/Penalised/FastScanSum.lean).
-  Transfer through empirical selection remains open.
+  For the transfer through empirical selection see the [shifted scan estimates](notes/rare-exterior.md#tilted-fits-on-an-interior-window).
 
 * [FastScanPassage](lean/Penalised/FastScanPassage.lean) and
   [FastScanMesh](lean/Penalised/FastScanMesh.lean) verify the
@@ -147,8 +147,9 @@ and the rare scan limit with a fixed deterministic offset.
   innovations and a countable skeleton of Brownian values, under the
   geometric avoidance conditions in `skeleton_product`. The midpoint
   reconstruction and scale-score splitting identities hold pathwise.
-  Instantiate the dyadic cells of the [pilot experiment](notes/response-tubes.md),
-  iterate the identities and prove the count and score moment estimates.
+  The [finite Gaussian score proof](notes/response-tubes.md#finite-gaussian-score-bound)
+  uses an explicit [dyadic rotation](notes/response-tubes.md#dyadic-rotation)
+  of the mesh increments to obtain the count and score estimates.
 * [FastEmpiricalPressure](lean/Penalised/FastEmpiricalPressure.lean)
   centres the density-power criterion exactly, freezes the linear term
   and bounds the quadratic error for a coupled mass increment. The
