@@ -54,15 +54,16 @@ theorem strip_count (h : Setup q d x y b) (m : ℕ) (w : ℝ) (a : ℤ) :
 def used (m q : ℕ) (d x y b w : ℝ) :=
   Finset.univ.filter fun i : Fin m => CombMesh.slope (tent x y b w) q d i.val ≠ 0
 
-theorem used_count (h : Setup q d x y b) (m : ℕ) (w : ℝ) :
-    ((used m q d x y b w).card:ℝ)*d ≤ 18*(y-x)*b := by
+theorem packing (h : Setup q d x y b) (w : ℝ) (S : Finset (Fin m))
+    (hs : ∀ i ∈ S, (i.val:ℝ)*d ∈ Ioo x y ∧ phase w (i.val*d) ≤ 4*b) :
+    (S.card:ℝ)*d ≤ 18*(y-x)*b := by
   let I := lattice (x-w-4*b) (y-w+4*b)
   have hi : (I.card:ℝ) ≤ 2*(y-x) :=
     (count (by linarith [h.long,h.positive] : x-w-4*b ≤ y-w+4*b)).trans
       (by linarith [h.long,h.small])
-  have hu : used m q d x y b w ⊆ I.biUnion (strip m d w b) := by
+  have hu : S ⊆ I.biUnion (strip m d w b) := by
     intro i hi'
-    obtain ⟨⟨hl,hr⟩,ha⟩ := charged h (Finset.mem_filter.mp hi').2
+    obtain ⟨⟨hl,hr⟩,ha⟩ := hs i hi'
     unfold phase at ha
     exact Finset.mem_biUnion.mpr ⟨round ((i.val:ℝ)*d-w),
       member (by linarith [abs_le.mp ha]) (by linarith [abs_le.mp ha]),
@@ -73,6 +74,10 @@ theorem used_count (h : Setup q d x y b) (m : ℕ) (w : ℝ) :
   refine (Finset.sum_le_card_nsmul _ _ _ (fun a _ => strip_count h m w a)).trans ?_
   rw [nsmul_eq_mul]
   linarith only [mul_le_mul_of_nonneg_right hi h.positive.le]
+
+theorem used_count (h : Setup q d x y b) (m : ℕ) (w : ℝ) :
+    ((used m q d x y b w).card:ℝ)*d ≤ 18*(y-x)*b :=
+  packing h w _ (fun _ hi => charged h (Finset.mem_filter.mp hi).2)
 
 def coord (q : ℕ) (d x y b w : ℝ) (i : Fin m) :=
   √d * CombMesh.slope (tent x y b w) q d i.val
