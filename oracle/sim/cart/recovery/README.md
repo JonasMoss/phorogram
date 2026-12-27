@@ -1,30 +1,18 @@
-# The recovered CART work
+# Checking the restored CART work
 
-The machine holding this work failed on 27 December 2026 before 69 local commits were pushed. The files were rebuilt from saved writes, diffs and output, and are now at their original paths. [The commit list](../paired/commits.tsv) gives the old subjects. Late edits may be missing. The text copies and a checksum list are in the git history at `6a48f93`.
+The [original branch](https://github.com/JonasMoss/phorogram/tree/rescue/cart-long-root) preserves the 69 commits through `d530ec2`. The [commit list](../paired/commits.tsv) gives their subjects. All nine missing tables and the [four-cell argument](../gate/enclose_four.md) are back at their original paths. The surviving CSV excerpts agree with the restored rows and columns.
 
-**Checked after the recovery, by an AI agent.** The 24 Lean modules build, and [CartCheck.lean](../../../lean/CartCheck.lean) lists standard axioms only. The 13 Python tests in `gate/` and `branch/` pass. The ten C++ files compile. `propagate_long.py` gives 973821, 1034388 and 1059033 millionths, the same as before the failure. The paper arguments and the long simulations were not checked again.
+The restored [coupling program](../recover.cpp) includes the single-pass mode. The [contact calculation](../gate/contact_sum.cpp) checks the previous barrier endpoints. The broader set of [axiom checks](../../../lean/CartCheck.lean) from main is retained.
 
-From the repository root:
+## Reproduction
+
+Run these checks from the repository root. The [recorded octave test](../branch/README.md#recorded-octave-decision) uses the original draws. The [gate instructions](../gate/README.md) explain how to reproduce the directed sums. None of these checks establishes the probability hypotheses of the [long-root argument](../../../notes/cart-propagation.md#8-one-long-root).
 
 ~~~sh
 awk '/^import HaarRisk\.Cart/ {print $2}' oracle/lean/CartCheck.lean | xargs lake build
 lake env lean oracle/lean/CartCheck.lean
-(cd oracle/sim/cart/gate && python3 -m unittest test_witness_price test_propagate)
-(cd oracle/sim/cart/branch && python3 -m unittest test_check_sweep)
-python3 oracle/sim/cart/gate/propagate_long.py
+(cd oracle/sim/cart/gate && python3 -B -m unittest test_witness_price test_propagate && python3 -B check_integral.py)
+(cd oracle/sim/cart/branch && python3 -B -m unittest test_check_sweep && python3 -B check.py anchor.csv)
+(cd oracle/sim/cart/branch && python3 -B check_sweep.py sweep.csv.gz && python3 -B check_sweep.py --tail tail.csv.gz)
+python3 -B oracle/sim/cart/gate/propagate_long.py
 ~~~
-
-## Lost files
-
-These have no complete copy. What is left is under [fragments](fragments/), for comparison only. The numbers there may come from different runs.
-
-| Original path | What survived |
-|---|---|
-| `branch/anchor.csv` | First and last three rows |
-| `branch/sweep.csv.gz`, `branch/tail.csv.gz` | No complete archives |
-| `gate/integral.csv` | Eight columns for all 26 rows and four full rows |
-| `gate/joint.csv` | First four and last six data rows |
-| `gate/pilot.csv` | First 14 data rows |
-| `gate/winner.csv` | 28 rows from two paths |
-| `gate/witness_locations.csv`, `gate/witness_mass.csv` | Samples from intermediate runs |
-| `gate/enclose_four.md` | Part of the text. [The calculation](../gate/enclose_four.py) is complete |

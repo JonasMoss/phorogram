@@ -229,13 +229,13 @@ theorem nonpositive_stop {m v b a n g kids : ℝ}
   have hb : 0 ≤ b := by nlinarith
   have h : 9*b/16 ≤ n := by nlinarith
   dsimp only
-  rw [if_neg (show ¬v < m by linarith)]
+  rw [ite_eq_right (show ¬v < m by linarith)]
   by_cases hc : b < (a+v)^2
-  · rw [if_pos hc]
+  · rw [ite_eq_left hc]
     constructor
     · split <;> nlinarith
     · exact le_min le_rfl (hc.le.trans hn)
-  · rw [if_neg hc, if_neg (fun h => hc h.2)]
+  · rw [ite_eq_right hc, ite_eq_right (fun h => hc h.2)]
     exact ⟨by linarith, le_min (by linarith) h⟩
 
 /-- If an omitted wall fails with probability r ≤ ε under the retained

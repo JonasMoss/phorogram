@@ -154,3 +154,37 @@ python3 -B oracle/sim/cart/gate/propagate_long.py
 lake build HaarRisk.CartRanges HaarRisk.CartWallStep
 lake env lean oracle/lean/CartCheck.lean
 ~~~
+
+## 9. Two lines in the 82-range calculation
+
+**Conjecture.** Passing both endpoint constraints through the signed ranges may raise the lower bound in §8. The [paired calculation](../sim/cart/gate/paired_ranges.py) has not been run. The last recorded full-pruning result is still the one-line calculation. No human has read this extension.
+
+For each length cell in $[2.5,7)$ store a symmetric table $V_i(H,K)$ with the twelve slopes from [the ranges calculation](cart-ranges.md) and $+\infty$ at each end. Outside those cells use the original recursion. The child state is determined by the exterior signed split and its noise, before testing the negative peak. Neither the peak event nor the choice to use the two-extrema estimate determines a child slope. There is no forced stop at 0.67.
+
+Measure $u$ from the child's old endpoint. Its parent time is $pu$, with $p$ the child fraction. An incoming line there gives $Y_{\rm parent}(pu)\le Hpu$. The parent ordinate at the cut is $2\sqrt{p(1-p)}z$. Subtract $u/4$ times that ordinate and divide by $\sqrt p$. The old endpoint therefore permits the slope
+$$
+ H_{\rm old}=\sqrt p\,H-\sqrt{1-p}\,z/2 .
+$$
+On each signed interval use its **lower** endpoint here and its **upper** endpoint in [the new cut bound](cart-ranges.md#1-a-signed-bound-on-either-child). Bound both square roots separately, rounding each term upwards according to its sign. Omit the old line on the left tail and the new line on the right tail. The old line remains available even when the new cut does not cover a quarter of the child.
+
+For a shorter cell $j$, retain the same signed interval in the two children. Add the shorter value to the smaller of the two possible longer-cell values. Compare the two assignments of $H,K$ to short and long, then minimize over $j$ in each displacement group. Bounds on each line may be relaxed separately. The parent layer comparison uses only the stronger incoming line. The alternative in $[2.5,4.25)$ uses both factors in §3 and the unrestricted child floors from §8. Take the maximum of complete estimates, including either single-line calculation, and allow either line to be weakened. Check that this table is symmetric and nonincreasing in each slope. The free and one-line margins feed the existing recursion at larger lengths.
+
+**Why the floor changes.** The old and new slopes move in opposite directions with $z$. Child sums can therefore be nonmonotone across the 82 intervals. Retain the original unrestricted sum-plus-gain cap $T$ from [§2 of the ranges argument](cart-ranges.md#2-a-common-floor-before-testing-the-layers). With $k_{d,I}$ the grouped child sum and $l_I=\inf_{z\in I}|z|$, use
+$$
+ b=\min\bigl(T,\ \min_{d,I\subseteq(-\infty,0]} k_{d,I},\
+                 \min_{d,I\subseteq(0,\infty)}(k_{d,I}+l_I^2)\bigr).
+$$
+This checks every nonpositive interval without credit for noise, as needed on a small switch. On agreement cap the extra payment at $T-b$. For the radii, a feasible outer bin reaches at least its inner edge and hence covers all earlier bins of the same sign. The existing threshold comparison uses that ordering by distance, independently of the ordering of child costs.
+
+### Verification still needed
+
+From the repository root, with NumPy installed, run the following with assertions enabled.
+
+~~~sh
+(cd oracle/sim/cart/gate && python3 -B -m unittest test_witness_price test_propagate test_paired_ranges)
+python3 -B oracle/sim/cart/gate/propagate_long.py
+python3 -B oracle/sim/cart/gate/paired_ranges.py
+python3 oracle/check_entries.py
+~~~
+
+Check the three one-line minima against §8 first. Record both the count of strict two-line gains at fixed child values and the three paired minima with their cell indices. A local improvement alone says nothing about the minimum over starting lengths. The [location adjustment](../sim/cart/paired/README.md#location-check) is excluded from this run.

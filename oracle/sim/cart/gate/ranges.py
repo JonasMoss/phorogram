@@ -117,9 +117,14 @@ def radii(i,base,cap,regions,q=Q):
 
 
 def price(i,prev,states,rows,both=True,q=Q):
-    base,cap,regions = floors(i,prev,states,both,q)
+    return price_regions(i,rows,floors(i,prev,states,both,q),q)
+
+
+def price_regions(i,rows,bounds,q,walls=range(len(WALLS))):
+    """Price a floor and grouped child sums before observing the winning range."""
+    base,cap,regions = bounds
     if not cap:
-        return [base]*(1+len(WALLS))
+        return [base]*(1+len(walls))
     neg,pos = radii(i,base,cap,regions,q)
     use = []
     first = K+1
@@ -130,7 +135,7 @@ def price(i,prev,states,rows,both=True,q=Q):
         assert 1 <= v <= t and 1 <= w <= K
         use.append((rows[v-1][0],*rows[w-1][1:]))
     assert pos == sorted(pos)
-    return integrate(i,base,cap,use)
+    return integrate(i,base,cap,use,walls=walls)
 
 
 def main():

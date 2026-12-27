@@ -87,8 +87,8 @@ def prices(i,f,rows):
     return integrate(i,base,cap,shape.tighten(i,groups,rows),rows)
 
 
-def integrate(i,base,cap,use,plain=None):
-    """Price a sequence of witness/cap pairs, optionally also the plain rows."""
+def integrate(i,base,cap,use,plain=None,*,walls=range(len(WALLS))):
+    """Price the requested increasing wall indices, followed by the free state."""
     scale = i**3*U
     end = len(use)
     assert 1 <= end <= K and (end-1)**2*scale < cap*K*K <= end**2*scale
@@ -100,14 +100,14 @@ def integrate(i,base,cap,use,plain=None):
         value = cost(allocate(use))
         if plain is not None:
             value = max(value,cost(allocate(plain)))
-        return [value]*(1+len(WALLS))
+        return [value]*(1+len(walls))
 
     def free(table):
         return cost(allocate([(n[0],p[0],den) for n,p,den in table]))
     out = [free(use)]
     if plain is not None:
         out[0] = max(out[0],free(plain))
-    for h in reversed(range(len(WALLS))):
+    for h in reversed(walls):
         def coefficient(j,k):
             neg,low,loss = use[j][0]
             pos,high = use[k][1]

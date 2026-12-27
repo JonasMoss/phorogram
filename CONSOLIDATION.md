@@ -132,6 +132,8 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 | Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). AI review reaches $C<0.248869$. Short intervals still rely on simulation | An independent agent should [review the refinement to $C<0.245975$](oracle/notes/brownian-constant.md#independent-review-of-section-3e) |
 | Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
 
+In the [paired CART calculation](oracle/notes/cart-propagation.md#9-two-lines-in-the-82-range-calculation), the endpoint slopes move in opposite directions with the winning noise, so the floor checks every nonpositive range.
+
 ## Decisions
 
 By Jonas, 27 December 2026:

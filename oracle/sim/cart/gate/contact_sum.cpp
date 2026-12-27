@@ -53,6 +53,7 @@ U sum(int count,int mode) {
     const I limit=knots ? 11*I(Q) : I(Q);
     const U full=knots ? 22*Q : 8*Q;
     std::vector<Node> prev{{0,Q,Q}};
+    I prevBottom=0,prevTop=0;
     U total = Q;
     for (int i=0;i<count;++i) {
         const bool first=i==0, last=i==count-1;
@@ -71,7 +72,10 @@ U sum(int count,int mode) {
                 assert((first ? l : r)==0 && q<=512*p && band==full);
             }
             if (last) assert(n==1 && bottom==-limit);
-            assert(prev.empty() || prev.back().x<=l);
+            if (!first) {
+                assert(prev.empty()==(prevBottom>=std::min(prevTop,l)));
+                assert(prev.empty() || prev.back().x<l);
+            }
         } else assert(n>0);
         std::vector<Node> next(n);
         Wide nextTotal=0;
@@ -81,6 +85,7 @@ U sum(int count,int mode) {
             std::cin>>y.x>>y.weight;
             assert(std::cin && previous<y.x && y.x<=r && y.weight<=Q);
             if (last) assert(y.x==0 && y.weight==Q);
+            else if (knots) assert(y.x<r);
             previous=y.x;
             // Omitting terms beyond the band costs at most one unit of
             // free exponential times the previous total on interior steps.
@@ -118,6 +123,8 @@ U sum(int count,int mode) {
             y.mass=U(value);
         }
         prev.swap(next);
+        prevBottom=bottom;
+        prevTop=r;
         total=U(nextTotal);
     }
     return total;

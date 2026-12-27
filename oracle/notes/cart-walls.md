@@ -2,7 +2,7 @@
 
 *Research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-ranges.md) gives a normalized lower bound of 1.0420 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.0590 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 ## 1. Keep two endpoint constraints and one other constraint
 
@@ -64,6 +64,13 @@ Each row has 2,048 draws. The last column is the paired mean difference from the
 
 | Length | State | Sites per unit | Actual eight-cut | Signed with stop | Endpoints only | One extra allowed | Loss with extra |
 |---:|---:|---:|---:|---:|---:|---:|---:|
+| 33 | 9 | 256 | 3.12280 | 3.11785 | 3.04764 | 3.11781 | 0.0000398 |
+| 33 | 9 | 1024 | 3.18395 | 3.18053 | 3.10346 | 3.18045 | 0.0000844 |
+| 33 | 12 | 256 | 3.14585 | 3.13961 | 3.06374 | 3.13954 | 0.0000673 |
+| 48 | 3 | 256 | 3.14244 | 3.13842 | 3.05365 | 3.13836 | 0.0000592 |
+| 48 | 9 | 256 | 3.17371 | 3.16811 | 3.08388 | 3.16802 | 0.0000946 |
+| 96 | 4 | 256 | 3.34601 | 3.32606 | 3.22100 | 3.32593 | 0.0001248 |
+| 96 | 10 | 256 | 3.22415 | 3.20398 | 3.11762 | 3.20389 | 0.0000951 |
 
 See [the rows with paired standard errors](../sim/cart/gate/walls.csv) and [sampling and reproduction details](../sim/cart/gate/README.md#how-many-ancestor-walls-matter). The seven rows were selected as diagnostics. States 3 and 4 are stress tests from an enlarged family. The finer run changes the wall approximation as well as the search mesh. At length 33 the roughly 0.06 shift in the mean is far larger than the loss from retaining just one extra wall. The experiment gives no deterministic error bar or guarantee over the continuum of incoming states.
 
