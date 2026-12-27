@@ -177,7 +177,7 @@ with density 8 sqrt(v(1-v))/π. The mean of v^(3/2)+(1-v)^(3/2) is
 At T=18/5, [rational arithmetic](../sim/parabolic_upper.py) bounds (3)
 above by **0.4295**. It uses π>3.14159265 and the odd degree 31 Taylor
 minorant for exp(-y), integrating each monomial exactly. For stronger bounds see
-[the Brownian note, section 3a](brownian-constant.md).
+[the Brownian note, sections 3a and 3b](brownian-constant.md).
 
 ## 5. An exact series for the global constant
 

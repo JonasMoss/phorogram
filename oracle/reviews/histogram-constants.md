@@ -1,6 +1,6 @@
 # Two independent AI reviews of the histogram constants
 
-Both referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The following reports are edited for length. No human has read this.
+Both referees assessed `88f90d16` and `7b183326` at the latter snapshot. Both accepted the smoothing bounds in [section 3a](../notes/brownian-constant.md) and Propositions 9 and 10 in [constant-c.md](../notes/constant-c.md), subject to the cited earlier results. The last section gives their independent follow-up reviews of the stronger bounds. The reports are edited for length. No human has read this.
 
 ## Referee A
 
@@ -67,3 +67,32 @@ The two-state reduction, insertion of all collinear hits, sign and merge tests, 
 I ran `bound.py`, `ranges.py` and `ranges --check` from a temporary snapshot. The 128 exhaustive cases gave a maximum discrepancy of $1.776\times10^{-15}$. Replaying the first four seeds of each run reproduced all 36 stored rows exactly. The paired estimates and reuse of the last increment in the extrapolation variance check out. At $r=32$ the standard error $0.0002649566\ldots$ rounds directly to $0.00026$.
 
 I did not regenerate the full simulation, rebuild Lean or independently reprove ground-state uniqueness and the cited extremum lemmas. The estimates retain finite-horizon and extrapolation uncertainty. [Issue 5, item 3](https://github.com/JonasMoss/phorogram/issues/5) gives the older lower bound.
+
+## Follow-up on the two improvements
+
+### Referee A
+
+**Accept.** In section 3a each cross-pair uses independent sides, so its minimum has expectation $1/(8H^2)$. The two minima need not be independent. The subtraction gives $121/(56a)$ and the optimized lower bound $(189/123904)^{1/3}=0.1151132968\ldots$. I reran `bound.py` and independently verified $c>0.00965$.
+
+**Accept, computer-assisted.** In section 3b the stable linear system has covariance $I/4$ at zero. Time reversal with a sign change of $U$ preserves its law. The two stopped Girsanov factors cancel the initial density's exponent. The dependence in the exponent on the endpoint mean $m$ reduces to
+$$
+ -2m^2-\tfrac t2(m+t^{3/2}D)^2.
+$$
+Completing the square gives (1) and (2). The first-passage product integrates to $1/(2\sqrt{2\pi}\,t^{3/2})$. The split location is uniform, giving both the factor $t$ and the persistence identity.
+
+Finite-dimensional Brascamp–Lieb applies to the scalar positive bridge with the remaining log-concave tilt. Use symmetric grids and weights for centering. The covariance bounds give $1/720$ and $1/(24t^2)$. I verified the Poincaré estimate, norm covariance inequality, Jensen cancellation, variational estimate, root count and persistence tail. The area transform agrees with [Janson, equation (80)](https://arxiv.org/pdf/0704.2289#page=15).
+
+`excursion.py` gave upper endpoints $0.066610467493$, $0.220746778796$ and $0.279819733697$ rounded up. Independent high-precision quadrature gave about $0.06642946$, $0.22073950$ and $0.27955990$ for the three bounds before outward rounding. I relied on Arb's interval and Airy-zero routines.
+
+### Referee B
+
+**Pass.** The overlap subtraction in section 3a gives the stated coefficient $121/(56a)$, optimizer and $C^3\ge189/123904$. I ran `bound.py` and confirmed $C>0.11511$ and $c>0.00965$.
+
+**Pass, computer-assisted.** For section 3b the stationary system, time reversal, stopped likelihood and Gaussian integration are correct. Both signs, the position in the gap, the first-passage laws and the endpoint average give the prefactor
+$$
+ \frac4\pi\,t\,\frac1{2\sqrt{2\pi}\,t^{3/2}}\sqrt{\frac{2\pi}{4+t}}
+ =\frac1{\pi\sqrt t\sqrt{1+t/4}}.
+$$
+This is already the law at a typical time. The squared denominator in (2) is correct. The scalar positive-bridge approximation justifies Brascamp–Lieb. Preserve centering by choosing reflection-symmetric grids and weights. I checked the tilted three-dimensional representation, Gaussian correlation bound, antiperiodic Poincaré inequality and Jensen step in (4). The variational bound in (5), Airy normalization, root count, tail and all three substitutions check out. Each omitted cell subtracts a nonnegative quantity.
+
+I ran `excursion.py` with python-flint 0.9.0 and reproduced the three upper endpoints. This relies on the cited excursion area transform and Arb's interval operations. Add assertions for the two intermediate bounds.
