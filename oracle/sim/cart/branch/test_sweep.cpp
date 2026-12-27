@@ -21,7 +21,19 @@ void fill(Sweep& s,int k,int i,int j,double peak) {
 }
 
 void check(double peak) {
+#ifdef ANCHOR
+    // Exercise production padding on a synthetic length-eight path.
+    // Each proposal (x,y) = (0,0) accepts in one word. The budget is
+    // smaller than the buffer, so the fixture never calls getrandom.
+    Sweep s(1048576,61,250000,0);
+    s.rng.buf.fill(uint64_t(1)<<63);
+    s.rng.pos=0;
+    s.budget=4000;
+    s.depth=32; // stop before the fixed path allowance dominates the mesh
+    s.tick=8./endTick;
+#else
     Sweep s(8,48,250000,1);
+#endif
     s.sd.fill(0); // after depth three the chord is exact
     s.sd[0]=s.sd[1]=s.sd[2]=64; // cover all excursions on the coarser cells
     s.forks=s.merges=0;
@@ -68,9 +80,36 @@ void check(double peak) {
 #else
     assert(misses==(peak>0 ? 1 : 2));
 #endif
-    assert(s.forks>0 && s.merges>0 && !s.result.exhausted);
+    assert(s.forks>0 && !s.result.exhausted);
+#if !defined(ANCHOR) || defined(PEAKS)
+    // In the padded basic search the boxes can exceed the merge cutoff.
+    assert(s.merges>0);
+#endif
 }
-#ifdef PEAKS
+#ifdef ANCHOR
+// Exact dyadic input prices on a length-four node with midpoint splits.
+// Child savings turn on at different scales and the parent noise caps q.
+void prices() {
+    Sweep s(1048576,61,250000,0);
+    s.score.fill(0);
+    Tick end=4*(endTick/1048576);
+    Node n{{0,0,{0,0}},{end,end,{0,0}}};
+    Piece parent{0,divisions,{true,{},15,15,4}};
+    Pieces left{{0,divisions,{true,{},.75,.75,.5}}};
+    Pieces right{{0,divisions,{true,{},1.25,1.25,.5}}};
+    s.price(n,parent,left,right);
+    for (int i=0;i<divisions;++i) {
+        long double a=scale(i), b=scale(i+1);
+        long double cube=a*a*a;
+        long double q=std::min(15.L,4*cube+std::max(0.L,cube/2-.75L)
+                                    +std::max(0.L,cube/2-1.25L));
+        long double ref=3.63424118L*q/(4*b);
+        assert(s.score[i]<=ref && ref-s.score[i]<1e-12L);
+    }
+    std::cout << "Guarded prices checked on all 4096 slabs\n";
+}
+#endif
+#if defined(PEAKS) && !defined(ANCHOR)
 // The original single-parameter search independently refines the same
 // Brownian tree. Both boxes must contain the same winner on band success.
 // Probe every returned piece at both ends and its midpoint, including
@@ -119,7 +158,9 @@ void cross_check() {
 int main() {
     check(10);
     check(-32);
-#ifdef PEAKS
+#ifdef ANCHOR
+    prices();
+#elif defined(PEAKS)
     cross_check();
 #endif
     std::cout << "Both changes of winner enclosed over all 4096 slabs\n";

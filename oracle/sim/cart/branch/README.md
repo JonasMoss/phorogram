@@ -180,3 +180,20 @@ python3 check_sweep.py --tail tail.csv.gz
 All 128 and all 3968 products passed. The second part passed at the first look on 16,384 paths. No second look was taken. Slab 3572 had the lowest mean (3.157071) and the smallest product (floor 24,477,464, log 17.013263). A separate check using GMP multiplied the full integer numerators of all 3968 columns and verified equality of all 65,011,712 archived scores with the raw output. The SHA-256 of `tail.csv.gz` is `d617773c168969a5f67389719be8aa005104c51db47630fdb247f83d28bc50e3`.
 
 See [the joint test](../../../notes/cart-peaks.md) for the error guarantee and the remaining mathematical assumptions.
+
+### Checks without drawing new paths
+
+From this directory run
+
+```sh
+python3 audit_bounds.py
+python3 -m unittest test_check_sweep.py
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -DANCHOR test_sweep.cpp -o /tmp/test-guarded
+/tmp/test-guarded
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -DANCHOR -DPEAKS test_sweep.cpp -o /tmp/test-guarded-peaks
+/tmp/test-guarded-peaks
+```
+
+The [rational arithmetic checks](audit_bounds.py) cover scalar inequalities from the sampling, localization and alignment arguments. Roots are bracketed with integer square roots and positive exponential series are truncated from below. See [the audit](../../../notes/cart-audit.md) for the assumptions behind them.
+
+Both `ANCHOR` fixtures run the padded interval code on synthetic paths with the winner changing within the octave. A fixed word buffer supplies zero innovations after the specified sites, with fewer possible draws than words. The search uses a smaller depth and length here. A separate midpoint-split example compares the guarded prices against a long-double calculation on every slab, including the two changes in child savings and the cap at the parent noise. These are regressions, with no statistical interpretation. The unguarded builds above retain the original deeper fixtures and seeded comparisons.
