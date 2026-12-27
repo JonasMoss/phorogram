@@ -48,3 +48,43 @@ tail -n +2 pilot.csv | diff - /tmp/gate.rows
 ```
 
 The six arguments are length, state, knots per unit, ordinate grid steps per unit, CART cells per unit and draw count. `--check` uses a free bridge and a bridge below a flat ceiling with contacts at both ends. In the latter case the gap is a Brownian excursion. At an off-knot midpoint of a bridge of length 5 the two expected second moments are 1.25 and 3.75. The fixed-seed checks gave 1.24358 and 3.73744 for 32,768 draws each.
+
+## Reproducing the uniform lower sums
+
+The [signed-tree calculation](../../../notes/cart-signed.md) uses only standard Python integer arithmetic. Run with assertions enabled.
+
+```sh
+python3 -B strip.py
+python3 -B signed.py --trace /tmp/cart-table
+```
+
+The optional trace contains integer caps and means for the separate mesh diagnostic. The second script takes about a minute here. It prints lower bounds in millionths with the minimizing length cell. The full-pruning line is `(602808, 815)`. The eighth update gives `(295324, 18432)` and 463418 at length 33. These use $3.63<L$. The length denominator is rounded up to the right cell edge. All updates round cost down in units of $1/(16n^3 U)$ with $n=192$ and $U=12\cdot96^2$.
+
+### Strip arithmetic
+
+[strip.py](strip.py) handles $Y=2B$ for a unit Brownian bridge on its middle half. This is the law of a duration-four bridge on $[1,3]$. For an interval $[c,d]$ of width $w$, conditioning on the two end values of the middle segment and using the Dirichlet heat kernel gives
+$$
+ J(c,d)=\sqrt{8/\pi}\ w\sum_{k\ge1}e^{-(k\pi/w)^2}
+   \left[\int_0^1 e^{-(c+wt)^2/2}\sin(k\pi t)\,dt\right]^2 .
+$$
+Indeed the two exterior transitions have variance 1. The killed middle transition has time 2 and eigenfunctions $\sqrt{2/w}\sin(k\pi(x-c)/w)$. Divide by the duration-four return density. Parseval gives a tail after $\lfloor1.5w\rfloor$ of at most $\sqrt 2\,e^{-2.25\pi^2}$. Clipping both ends to $[-6,6]$ costs at most $2e^{-18}$ by reflection on the whole bridge. Each allowance is below $1/P$ for $P=10^7$, using $e>2.718$ and $\pi>3.14$. Use $J(-6,w)$ as a lower bound for $F(w)$.
+
+Heights are in $1/M$ units with $M=1024$. Use $N=64$ equal panels in the composite Simpson rule on $[0,1]$. The Gaussian table contains lower approximations to $e^{-j^2/D}$ for $D=2(MN)^2$. For the starting multiplier $e^{-1/D}$ use the alternating series through degree three, rounding each of the last three terms down with its sign. Repeated multiplication uses successive odd powers and rounds down at scale $S=10^{36}$. Expanding the product for row $j$ uses $j^2$ copies of the starting multiplier and at most $j^2+j$ rounded multiplications, all with factors in $[0,1]$. Before the last conversion the error is at most
+$$
+ j^2(1/(24D^4)+5/S)+j/S <1/P .
+$$
+After conversion allow $2/P$. For the sine table reduce to $[0,\pi/2]$, take $\pi$ in $[3.141592653589,3.141592653590]$, and use the alternating expansion through degree 17. The error before flooring is at most $2^{19}/19!+10^{-12}<1/P$. Allow another $2/P$ including conversion. Simpson weights are nonnegative and sum to one after scaling, so $5/P$ covers both tables and division of the weighted sum.
+
+The absolute fourth derivative of the integrand in brackets is at most
+$$
+ 3 w^4+8w^3 k\pi+6w^2(k\pi)^2+4w(k\pi)^3+(k\pi)^4.
+$$
+The Gaussian derivative bounds $1,1,1,2,3$ follow by writing the Gaussian as a characteristic function and bounding the absolute moments up to order four. Use $\pi<22/7$ and divide by $180N^4$ for the quadrature allowance. For the spectral factor use $(1-x/m)^m\le e^{-x}\le (1+x/m)^{-m}$ for $0\le x\le m$, $m=2^{28}$, with outward rounding at each squaring. The resulting enclosures of $J$, in units of $1/P$, include
+
+| Interval | Lower | Upper |
+|---|---:|---:|
+| $[-6,0]$ | 1081541 | 1081936 |
+| $[-1,1]$ | 916968 | 916977 |
+| $[-2,1]$ | 3772624 | 3772665 |
+| $[-3,3]$ | 9785387 | 9785970 |
+| $[-6,6]$ | 9992053 | 10000000 |

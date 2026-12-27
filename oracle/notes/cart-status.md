@@ -54,6 +54,8 @@ The [prefix probability draft](cart-spine.md#3-a-probability-calculation-for-a-p
 
 **Direct test on short trees.** A [second paper reduction](cart-gate.md) bypasses the starting octave and all later comparisons between trees. It would give $LC(R)>3.0005$ for every $R>96$ from a uniform bound of 3.001 on a bridge with at most two inherited upper constraints. The terminal lengths are 32 to 96 and at most 18 cuts on one branch are needed. The [contact limit](cart-contact.md) removes the strip and pin parameters. It suffices to count payments through eight cuts and drop any unfinished subtrees if that shorter score clears the same threshold. In [47 mesh runs](../sim/cart/gate/README.md) the lowest eight-cut mean was 3.123. That state gave 3.176 on a finer mesh. The uniform expectation inequality remains open.
 
+**Deterministic lower sums.** A [signed auxiliary tree](cart-signed.md) gives a first uniform lower bound of 0.2953 on the eight-cut contact mean, improving to 0.4634 at length 33. Applied directly to full pruning, the paper argument gives $LC(R)\ge0.6028$ for every $R\ge1.5$. The [integer calculation](../sim/cart/gate/README.md#reproducing-the-uniform-lower-sums) bounds continuous searches. The estimates are far short of the equal-bin benchmark of 3.
+
 ## What to verify next
 
 1. Review [equation (1)](cart-two.md#2-a-one-sided-parent-boundary-and-a-two-sided-child-boundary), especially the limiting cell argument and how the parent constraint changes the child bridge.
