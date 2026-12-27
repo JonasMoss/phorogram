@@ -392,6 +392,8 @@ public import Penalised.FastRigidityBridge
 public import Penalised.FastRigidityChain
 public import Penalised.FastRigidityClass
 public import Penalised.FastRigidityComb
+public import Penalised.FastRigidityConcentration
+public import Penalised.FastRigidityConditional
 public import Penalised.FastRigidityExtend
 public import Penalised.FastRigidityGaussian
 public import Penalised.FastRigidityHeight
@@ -404,10 +406,12 @@ public import Penalised.FastRigidityPhase
 public import Penalised.FastRigidityRates
 public import Penalised.FastRigidityRound
 public import Penalised.FastRigidityRows
+public import Penalised.FastRigiditySaving
 public import Penalised.FastRigidityScale
 public import Penalised.FastRigidityScore
 public import Penalised.FastRigidityShift
 public import Penalised.FastRigiditySplit
+public import Penalised.FastRigidityStein
 public import Penalised.FastRigidityTheorem
 public import Penalised.FastRigidityTranslate
 public import Penalised.FastRigidityTrim
