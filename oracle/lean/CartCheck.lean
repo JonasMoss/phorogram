@@ -4,6 +4,7 @@ import HaarRisk.CartDepth
 import HaarRisk.CartLong
 import HaarRisk.CartFinite
 import HaarRisk.CartLocal
+import HaarRisk.CartRecovery
 
 open OracleCount.Cart
 
@@ -37,3 +38,9 @@ open OracleCount.Cart
 #print axioms Depth.charge_step
 #print axioms Depth.accumulated_bounds
 #print axioms Depth.local_lower
+#print axioms Recovery.side_error
+#print axioms Recovery.halve
+#print axioms Recovery.contract
+#print axioms Recovery.retry
+#print axioms Recovery.budgets
+#print axioms Recovery.gap

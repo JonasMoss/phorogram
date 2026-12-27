@@ -21,9 +21,11 @@ A [paper argument awaiting review](cart-long.md) couples a tree of length $2R$ w
 
 [Eight starting lengths](../sim/cart/README.md#one-root-across-a-doubling-of-length) from $128L$ to just below $256L$ gave full mesh pruning estimates of 3.276 to 3.323 per $L$ at roughly 4096 cells per $L$. These are simulations. The gap to 3 needs a quantitative bound for the continuum and control of the remaining doublings.
 
-The [finite test](cart-finite.md) gives a way to cover intermediate lengths and handle continuum cuts. The [explicit tail calculation](cart-tail.md) bounds all remaining doublings by 0.002 per $L$ starting at $2^{512}$ in physical length. That scale makes a direct computation impractical. A useful proof needs a much earlier cutoff or a different way of bounding the risk.
+A [branch calculation](cart-local.md) gives a smaller target. Lean verifies that the local charges on any selected nodes sum to at most every pruning cost. On paper it suffices to bound the expected score of a branch through a uniform point. The score lies in $[0,8]$. [Finer-mesh means](../sim/cart/README.md#charges-along-a-branch) ran from 3.142 to 3.222.
 
-A [branch calculation](cart-local.md) gives a smaller target. Lean verifies that the local charges on any selected nodes sum to at most every pruning cost. On paper it suffices to bound a score in $[0,8]$ along the branch of a uniform point, uniformly in the starting phase. The [finer mesh](../sim/cart/README.md#charges-along-a-branch) gave means of 3.142 to 3.222. The outstanding step is to control the law of the selected branch down to the contributing lengths.
+**Recovery after disagreement.** A [new paper argument](cart-recovery.md) carries forward the exposed end strips and the total increment of the intervening gap. Repeated matching attempts give an $O_\alpha(R^{-\alpha})$ error in the mean profile and the same bound on the variance for every $0<\alpha<1$. This covers both the optimal risk and the spatially averaged capped score. [In a localized mesh experiment](../sim/cart/README.md#recovery-after-a-disagreement), 2,486 of 25,000 pairs had a cut mismatch in the first three steps. Just 23 of those remained unmatched at level 12.
+
+The [new tail calculation](cart-recovery.md#7-explicit-tail-budgets) bounds the total change in the mean capped score by 0.0003 starting at $2^{96}$ in physical length. For the full risk the budget is 0.002 per $L$ from $2^{128}$, improving the [earlier cutoff](cart-tail.md) of $2^{512}$. This still leaves the [finite test](cart-finite.md) for the starting octave far beyond practical integration.
 
 ## What to verify next
 
@@ -32,11 +34,11 @@ A [branch calculation](cart-local.md) gives a smaller target. Lean verifies that
 3. Formalize the probability and numerical steps. [CartTwo.lean](../lean/HaarRisk/CartTwo.lean) checks the pruning reduction, the finite sum over child score bounds and the final comparison **assuming** the three expectation bounds. The sample transfer is on paper. From the repository root run
 
    ```sh
-   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal
+   lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery
    lake env lean oracle/lean/CartCheck.lean
    ```
 
-4. Check the translated Brownian interiors and the averaging over frontier addresses in [the coupling](cart-long.md#4-coupling-a-tree-to-a-forest). Seek a usable one-sided bound on [the cost corrections](cart-long.md#6-what-would-certify-the-sign) and certify [the finite octave test](cart-finite.md).
+4. Check the [lattice jump estimate](cart-jumps.md), the marginal bridge laws under adaptive exposure and the two-address argument in [the recovery proof](cart-recovery.md). [CartRecovery.lean](../lean/HaarRisk/CartRecovery.lean) checks contraction from the two block bounds and the tail arithmetic. The main numerical target is a downward correction bound at feasible lengths together with a certified continuum lower bound throughout one octave.
 
 ## Related results
 
