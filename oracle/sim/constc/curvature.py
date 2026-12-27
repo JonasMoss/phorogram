@@ -17,10 +17,13 @@ density = (2/arb.pi()).sqrt()
 root2 = arb(2).sqrt()
 
 
-def expectation(poly):
-    """E[poly(UV)] from (9) and (11), coefficients in increasing order."""
+def expectation(poly, *, endpoint=False):
+    """Moments of UV (3g) or one endpoint sampled with chord weights (3h)."""
     rho = 1/arb(2).root(3)
-    weights = [(2*i+2)*factorial(i)**2*k for i, k in enumerate(poly)]
+    if endpoint:
+        weights = [(i+2, 2*(-1)**i*factorial(i)*k) for i, k in enumerate(poly)]
+    else:
+        weights = [(2*i+2, (2*i+2)*factorial(i)**2*k) for i, k in enumerate(poly)]
 
     def terms(z):
         d, dp, _, _ = (rho*z).airy()
@@ -28,10 +31,10 @@ def expectation(poly):
             return [], d
         # Taylor coefficients of m = d'/d from m' = z/2 - m^2.
         a = [rho*dp/d]
-        for j in range(2*len(weights)):
+        for j in range(weights[-1][0]):
             x = z/2 if j == 0 else (one/2 if j == 1 else 0)
             a.append((x-sum(a[i]*a[j-i] for i in range(j+1)))/(j+1))
-        return [w*a[2*i+2] for i, w in enumerate(weights)], d
+        return [w*a[i] for i, w in weights], d
 
     def integrand(t, analytic):
         values, d = terms(t*1j)
@@ -88,7 +91,7 @@ p0 = m+alpha*d**2
 charge = arb("0.173")*h*h
 
 
-def remainder(tau2):
+def remainder(tau2, a, k):
     """Expected excess of q^2 (p'')^2 over its allowance proportional to uw."""
     def tail(v):
         return density*v*(-v*v/2).exp()+(1-v*v)*(v/root2).erfc()
@@ -109,8 +112,11 @@ def remainder(tau2):
     return k*k*a**4*tau2*total
 
 
-def kernel():
+def kernel(m, d, b, z, a, k, j):
     """Squared norms of H, H', H'' and the cost of the p'' tail."""
+    alpha = m*(b-z)/(2*d)
+    p0 = m+alpha*d**2
+
     def moment(s, power, finite):
         # Integral of x^power exp(-s x) up to d or infinity.
         if s.is_zero():
@@ -140,27 +146,25 @@ def kernel():
     var, sig2, tau2 = norms
     assert b > 2*z and 0 < k < one/2 and 0 < j < k*sig2
     eta = 1-2*charge*k*k*a*a*tau2
-    extra = remainder(tau2)
+    extra = remainder(tau2, a, k)
     base = 2*(p0+j*a*a)-var-extra
-    assert eta > arb("0.99474") and extra < arb("0.000108")
-    assert base > arb("0.27103606")
     print("Squared norms", norms)
     print("eta, tail cost and corrected base", eta, extra, base)
-    return sig2.sqrt(), eta, base
+    return sig2.sqrt(), eta, base, extra
 
 
-def interpolation(n):
+def interpolation(n, stop=8):
     """Integrated weights for linear interpolation against |N(0,1)|."""
     weights = [arb(0) for _ in range(n+1)]
     left, pl, el = arb(0), arb(0), one
     for i in range(1, n+1):
-        right = 8*one*i/n
+        right = stop*one*i/n
         pr, er = (right/root2).erf(), (-right**2/2).exp()
         mass, first = pr-pl, density*(el-er)
         weights[i-1] += (right*mass-first)/(right-left)
         weights[i] += (first-left*mass)/(right-left)
         left, pl, el = right, pr, er
-    return weights, 1-pl+8*density*el  # second moment above 8
+    return weights, 1-pl+stop*density*el  # second moment above stop
 
 
 def majorize(poly, sigma, eta):
@@ -231,7 +235,9 @@ def certify():
     mean = expectation([0, 1])
     assert arb("0.1757064275") < mean < arb("0.1757064276")
     ceiling(mean)
-    sigma, eta, base = kernel()
+    sigma, eta, base, extra = kernel(m, d, b, z, a, k, j)
+    assert eta > arb("0.99474") and extra < arb("0.000108")
+    assert base > arb("0.27103606")
     poly = list(map(arb, (
         "0.002275", "0.61503754506", "-0.27703452750", "0.77137239555",
         "-1.48506348531", "1.78111191151", "-1.30045369129",

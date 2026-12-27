@@ -61,11 +61,14 @@ assert F('0.125781')**3 < chord_cube
 assert factor*down(chord_cube) > F('0.01103')
 print("With the chord certificate: C > 0.125781 and c > 0.01103")
 
-# Section 3g of curvature.py and the section 3e bound from the three upper certificates.
-curvature_lower = F("0.16844")
-split_upper = F("0.245975")
-assert factor*down(curvature_lower**3) > F("0.01709")
-assert 16*F("6.14")**2*split_upper**3 < 9 < 16*F("10.85")**2*curvature_lower**3
-assert F("2.36")*split_upper < F("0.581")
-print("Variable curvature bound: c >", float(factor*down(curvature_lower**3)))
-print("Sample-size factor between 6.14 and 10.85, fitted risk ratio above 2.36")
+# Section 3h of conditional_shift.py and the section 3e bound from the three upper certificates.
+shift_lower = F("0.170245")
+split_upper = F("0.24499")
+assert factor*down(shift_lower**3) > F("0.01736")
+# Proposition 11 of constant-c.md, conditional on the same upper certificate.
+assert 2*gamma_lo*F("0.025907") > F("0.03018")
+print("Proposition 11: c > 0.03018")
+assert 16*F("6.18")**2*split_upper**3 < 9 < 16*F("10.68")**2*shift_lower**3
+assert F("2.37")*split_upper < F("0.581")
+print("Proposition 9 with the conditional shift: c >", float(factor*down(shift_lower**3)))
+print("Sample-size factor between 6.18 and 10.68, fitted risk ratio above 2.37")

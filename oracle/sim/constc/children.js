@@ -1,7 +1,7 @@
 // Additional knots in the contact construction, brownian-constant.md section 3e.
 // ECMAScript binary64, no dependencies. Run with node children.js.
 "use strict";
-function certificate(N = 1024, M = 512, H = 128, V = 256, R = 128, G = 8) {
+function certificate(N = 2048, M = 1024, H = 256, V = 512, R = 256, G = 16) {
     const {abs, floor, min, max, round} = Math;
     const check = ok => { if (!ok) throw Error("certificate check failed"); };
     const eps = 2 ** -49, tiny = 2 ** -900;
@@ -29,7 +29,7 @@ function certificate(N = 1024, M = 512, H = 128, V = 256, R = 128, G = 8) {
     }
     const pi = 3.141592654;
     const p = s => s*(1-s);
-    const h = 1.5, bins = 2048, step = 1/R;
+    const h = 1.625, bins = 4096, step = 1/R;
     // All spatial and integration grids are dyadic.
     for (const n of [N,M,H,V,R,G]) check(n>0 && n<=2048 && (n & (n-1))===0);
     check(V%G === 0 && G<=16);
@@ -291,19 +291,19 @@ function verify(slabs) {
         if (!(value > 0 && value < 1)) throw Error("invalid subtotal");
         credits += Math.floor(value * 1e12) - 1;
     }
-    if (!(slabs.length === 8 && credits > 0.002894 * 1e12 + 1)) {
+    if (!(slabs.length === 8 && credits > 0.00477691 * 1e12 + 1)) {
         throw Error("additional saving too small");
     }
-    // Sections 3b and 3d, with common denominator 12 * 10^12.
-    const numerator = 27 * 62330 * 1e6 + 8 * 219178 * 1e6
-                     - 12 * (374928 * 1e5 + credits);
-    if (!(numerator + 1 < 0.245975 * 12e12)) throw Error("upper bound");
-    return {additionalSaving: credits/1e12, upperBound: 0.245975};
+    // Sections 3b and 3d, with common denominator 832 * 10^12.
+    const numerator = 2197 * 62293 * 1e6 + 512 * 219174 * 1e6
+                     - 832 * (49602 * 1e6 + credits);
+    if (!(numerator + 1 < 0.24499 * 832e12)) throw Error("upper bound");
+    return {additionalSaving: credits/1e12, upperBound: 0.24499};
 }
 
 const calc = certificate();
 const sums = [];
 for (let j = 0; j < 8; j++) {
-    sums.push(calc.slab(Math.max(1,128*j),128*(j+1)));
+    sums.push(calc.slab(Math.max(1,256*j),256*(j+1)));
 }
 console.log(verify(sums));

@@ -211,3 +211,41 @@ crossing law and Airy transforms of section 3c as given. No human has read this.
   $0.1025929382861\pm5.54\cdot10^{-14}$.
 
 All three runs gave a lower bound above $0.16844312$.
+
+## Review of the refined upper certificates
+
+**Accepted, computer-assisted.** An AI agent reviewed the changes to
+[sections 3b, 3d and 3e](../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+relative to the previously reviewed proofs. No human has read this.
+
+* The degree four and six Hermite coefficients and the weighted moment
+  tables give valid bounds. For one split the scale is $3/2$. The two
+  levels of splits use $13/8$ throughout.
+* The reviewer checked the doubled grids and the final integer arithmetic
+  in [children.js](../sim/constc/children.js). The beta integral weights
+  still use 256 cells. The direct products required to be exact remain
+  within binary64 precision.
+* The three programs gave $b<.062293$, $q<.219174$, $S_{3/2}>.0374928$,
+  $S_{13/8}>.049602$ and an additional saving above $.00477691$.
+  The reviewer checked the arithmetic for $C<.24499$. The reviewer did
+  not repeat those runs.
+
+## Review of section 3h and Proposition 11
+
+**Accepted, computer-assisted.** An AI agent checked the
+[conditional shift](../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord),
+the [bounded test for slope changes](../notes/constant-c.md#a-bounded-test-for-the-slope-changes)
+and the [shared certificate](../sim/constc/conditional_shift.py).
+The review takes the crossing law and the limit argument of Proposition 9
+as given. No human has read this.
+
+* The shift inequality holds for positive parts and extends to increasing
+  convex Lipschitz functions. The reviewer checked the law of the contact
+  chosen with chord weights. Independent moment calculations gave total
+  mass one and $\mathbb E S^2=0.17570642753307$, agreeing with $\mathbb E UV$.
+* The sign change in the kernel of Proposition 11 is allowed because
+  $0\le D(x)\le D(x_*)$. The reviewer checked the parity argument, the
+  bounded primitive and the interpolation estimates, and reproduced $E$
+  and $\Lambda$ by independent quadrature.
+* The reviewer reran the certificate and obtained $C>0.17024506006$,
+  $\beta_*>0.02590803418$ and $c>0.03018752326$.
