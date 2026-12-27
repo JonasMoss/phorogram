@@ -45,11 +45,11 @@ theorem Model.allocation_nn (h : Model f g α M) (γ : ℝ) : 0 ≤ allocation f
   unfold Bias.profile
   positivity
 
-theorem Model.escape_floor (h : Model f g α M) (hg : 0 ≤ γ)
+theorem Model.escape_support (h : Model f g α M) (hg : 0 ≤ γ)
     (hd : Tendsto (fun z => δ z.1) l atTop)
     (he : ∀ᶠ z in l, FreePartition (E z.1 z.2))
     (hq : Tendsto (fun z => tally α f (δ z.1) (E z.1 z.2)) l (𝓝 0))
-    {c : ℝ} (hc : c < allocation f g γ/2) :
+    {x c : ℝ} (hx : 0 < x) (hc : 2*c < 3*x^2*allocation f g γ) :
     ∀ᶠ z in l, c < Bias.scaledBias f γ (δ z.1) (E z.1 z.2) := by
   obtain ⟨K,hK,hk⟩ := h.domination γ
   have ht := h.tilt_limit hg (u := 0) (v := 1) (fun x hx => by
@@ -57,10 +57,11 @@ theorem Model.escape_floor (h : Model f g α M) (hg : 0 ≤ γ)
     simp only [Bias.ratio,zero_add,one_mul]
     positivity) hd he
   simp only [zero_mul,zero_add,one_mul] at ht
-  obtain ⟨y,hy,hy'⟩ := exists_between (show 2*c < 3*(1:ℝ)^2*allocation f g γ by
-    linarith [h.allocation_nn γ])
-  filter_upwards [ht 1 one_pos y hy',he,hd.eventually (eventually_gt_atTop 0),
-    (hq.const_mul K).eventually (gt_mem_nhds (show K*0 < (y-2*c)/2 by linarith))]
+  obtain ⟨y,hy,hy'⟩ := exists_between hc
+  have hz := hq.const_mul (2*x^3*K)
+  rw [mul_zero] at hz
+  filter_upwards [ht x hx y hy',he,hd.eventually (eventually_gt_atTop 0),
+    hz.eventually (gt_mem_nhds (sub_pos.mpr hy))]
     with z hz hv hd' hq'
   have hle : tally γ f (δ z.1) (E z.1 z.2) ≤ K*tally α f (δ z.1) (E z.1 z.2) := by
     unfold tally total
@@ -75,7 +76,15 @@ theorem Model.escape_floor (h : Model f g α M) (hg : 0 ≤ γ)
     change Bias.avg f e ^ γ ≤ K * Bias.avg f e ^ α
     rw [← hx']
     exact ((div_lt_iff₀ (by positivity : 0 < f x ^ α)).mp (hk x hi)).le
-  linarith
+  linarith only [hz,hq',mul_le_mul_of_nonneg_left hle (by positivity : 0 ≤ 2*x^3)]
+
+theorem Model.escape_floor (h : Model f g α M) (hg : 0 ≤ γ)
+    (hd : Tendsto (fun z => δ z.1) l atTop)
+    (he : ∀ᶠ z in l, FreePartition (E z.1 z.2))
+    (hq : Tendsto (fun z => tally α f (δ z.1) (E z.1 z.2)) l (𝓝 0))
+    {c : ℝ} (hc : c < allocation f g γ/2) :
+    ∀ᶠ z in l, c < Bias.scaledBias f γ (δ z.1) (E z.1 z.2) := by
+  exact h.escape_support hg hd he hq (x := 1) one_pos (by linarith [h.allocation_nn γ])
 
 def AtLeastCritical (p : ℕ → ℝ) := ∀ x < (1:ℝ), ∀ᶠ n in atTop, x < p n
 

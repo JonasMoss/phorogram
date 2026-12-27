@@ -51,8 +51,10 @@ For squared error $C_1=0.275\int(f|f'|)^{2/3}$.
 **Densities.** The theorems for fast widths are proved for a class called
 [`Model`](../lean/Penalised/FastAssembly.lean): $f$ is continuous and positive, with regularity conditions
 on its pieces. [`model_of_slope`](../lean/Penalised/FastExample.lean) shows that it contains every positive
-$f$ in $C^2$ with $f'\ne0$ on $[0,1]$. Several pieces and flat stretches fit
-the definition as well, but no such example is assembled in Lean.
+$f$ in $C^2$ with $f'\ne0$ on $[0,1]$. For positive $H^1$ densities bounded away from zero,
+[`AttainedModel.build`](../lean/Penalised/FastAttainedModel.lean) (Lean) derives the model
+from the [finite slope and flat piece conditions](../lean/Penalised/FastMarkedPieces.lean)
+of section 3. It uses the derivative on $(0,1]$ as the input profile.
 
 ## Results
 
@@ -128,16 +130,35 @@ Theorem 2 leaves out prices with $|\lambda-L|$ of order $\sqrt{L\log L}$ or less
 are for cuts anywhere in $[0,1]$, positive densities whose pieces are flat or $C^{1,\eta}$ with $|f'|$ bounded away from zero, at least
 one slope, and $nw/(\log n)^3\to\infty$. They have been audited only by AI agents, in part by their author.
 
-* **Where the jump is** (Paper). It is at $B=L+\frac53\log L$: the limit is $3C_\gamma$ if $\lambda-B\to-\infty$ and
-  $C_\gamma$ if $\lambda-B\to\infty$, with $\lambda/L\to1$. So the price $\lambda=L$ is on the bad side
+Take $f\in H^1[0,1]$ bounded away from zero and a finite partition into those pieces.
+Fix fitting and evaluation powers $\alpha,\gamma\ge0$ and an observable family of one-unit
+near-maximisers. Put $B=L+\frac53\log L$.
+
+* **First-order optimality** (Lean). The infimum of $R_n$ over nonnegative deterministic
+  prices tends to $C_\gamma$. An eventually nonnegative sequence attains this infimum
+  up to $o(1)$ exactly when $\lambda/L\to1$ and $\lambda-B\to+\infty$
+  ([`AttainedInfimum.first_order_iff`](../lean/Penalised/FastAttainedInfimum.lean),
+  [proof and constants](../notes/price-localisation.md#first-order-risk)).
+* **Below the jump** (Paper). The limit is $3C_\gamma$ if $\lambda-B\to-\infty$
+  and $\lambda/L\to1$, including $\lambda=L$
   ([proof](../notes/critical-global.md), [sharper window](../notes/critical-tight.md)).
 * **Its shape** (Paper). At $\lambda=B+x$, with $r=(6f/f'^2)^{1/3}$ and the integral over the slopes, the limit is
   $$C_\gamma+\int\frac{f^\gamma}rF_r(x),\qquad F_r(x)=1-I_0\Bigl(\sqrt{\tfrac{2r}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
   ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).
 * **The best price** (Paper) is $L+\frac{11}3\log L+2\log\dfrac{\int f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$, integrals over the slopes. It comes within $o(1/L)$ of the least
   scaled loss ([proof](../notes/critical-optimum.md), [audit](../reviews/price-chain.md)).
-  Lean has the expected number of noise bins at these prices
-  ([`EndpointPrice.power`](../lean/Penalised/FastEndpointPrice.lean)). The step from there to the loss is not in Lean.
+* **Short-bin loss** (Lean). If $\lambda/L\to1$, the centered price
+  $\lambda-L-\frac{11}3\log L$ converges to a fixed $s$ exactly when $L$ times the
+  contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to
+  $e^{-s/2}\int_{\rm slopes} f^\gamma/(3\sqrt{2\pi})$
+  ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
+  [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
+* **Optimality for total loss** (Lean, conditional). [`PressureCriterion.optimal`](../lean/Penalised/FastPressureCriterion.lean)
+  requires the [empirical and Brownian pressure comparisons](../notes/response-profile.md#pressure-comparison)
+  and a vanishing Gaussian score correlation. For the last step see the
+  [redraw argument](../notes/response-tubes.md#gaussian-redraw),
+  [pruning estimates](../notes/response-tubes.md#pruning-estimates) and
+  [local rigidity and conditional prediction](../notes/response-tubes.md#grid-rigidity).
 
 ### 4. An oracle for the number of bins
 
@@ -233,7 +254,6 @@ Crude interval bounds handle the edges and zeros of $f$.
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
   on every density where $f'^2/f$ is nearly constant.
 * The best price of section 3 in Lean, and the total loss for $q>1$.
-* An example of `Model` in Lean with several slopes or a flat piece.
 * An oracle for the number of bins, for samples instead of the local model.
 * Least width $1/n$. The counts are then not close to normal.
 
