@@ -157,8 +157,8 @@ near-maximisers. Put $B=L+\frac53\log L$.
   [WienerCriterion.optimal](../lean/Penalised/FastWienerCriterion.lean)
   requires the [empirical pressure bounds for both signs of the tilt](../notes/response-profile.md#empirical-comparison).
 * **Empirical slope blocks** (Lean). For both tilt signs,
-  [SlopeBlockPressure.block](../lean/Penalised/FastSlopeBlockPressure.lean)
-  gives [expected comparison bounds](../notes/response-profile.md#empirical-slope-blocks)
+  [SlopeBlockRepair.block](../lean/Penalised/FastSlopeBlockRepair.lean)
+  gives [expected comparison bounds on a common span](../notes/response-profile.md#repair-on-a-common-span)
   on regular slope patches. The exceptional event can depend on the full sample.
   The remaining comparison must also handle short extremes and boundary bins.
 * **Brownian pressure** (Lean). [WienerSlope.left_increment](../lean/Penalised/FastWienerSlope.lean)

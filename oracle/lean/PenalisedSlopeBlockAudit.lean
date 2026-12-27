@@ -45,6 +45,7 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockModel.quadratic
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockModel.Scale.risk_eq
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockNoise.noise
+#print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPair.compare
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPatch.inject
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPatch.sum_cells
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockPatch.piece
@@ -66,6 +67,7 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockRate.height_rate
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockRate.sqrt_rate
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockReady.ready
+#print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockRepair.block
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockRestricted.block
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockSandwich.sandwich
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockScore.correction
@@ -79,6 +81,7 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockSlope.scale
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockSlope.rapid_remainder
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockSlope.site
+#print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockSpan.represent
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockTaylor.Window.anchor
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockTaylor.Window.positive
 #print axioms OracleCount.Penalised.Extreme.Fast.SlopeBlockTaylor.relative

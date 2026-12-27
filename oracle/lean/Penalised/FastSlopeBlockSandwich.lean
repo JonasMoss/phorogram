@@ -17,7 +17,7 @@ variable {m ε : ℝ}
 
 variable {N : ℕ → ℕ} {V H U Y : ℕ → ℝ} {l A : ℝ}
 variable {F : ℝ → ℝ} {s β J R q : ℝ}
-variable {j k : ℕ} {c d z : ℝ}
+variable {j : ℝ} {k : ℕ} {c d z : ℝ}
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {E : Set Ω} {V₀ : Ω → Path}
@@ -27,10 +27,10 @@ variable {data : Ω → Fin n → ℝ}
 /-- The outside event is arbitrary, subject only to the stated probability and
 accuracy bounds. The witness can be chosen after seeing the full coupling. -/
 def Sandwich (μ : Measure Ω) (E : Set Ω) (data : Ω → Fin n → ℝ) (V₀ : Ω → Path)
-    (α γ p v u y h r L w a c ε δ : ℝ) (f : ℝ → ℝ) (j k : ℕ) :=
+    (α γ p v u y h r L w a c ε δ : ℝ) (f : ℝ → ℝ) (j : ℝ) (k : ℕ) :=
   let z := u^γ/u^α
   let d := spacing L p v z
-  let span := (j:ℝ)*d
+  let span := j*d
   let price := u^α*(p*j*(K+2)*δ)+span*(1/L^k)
   ∃ F G : Ω → ℝ, Integrable F μ ∧ Integrable G μ ∧
     (∀ ω ∈ E, F ω ≤ 0 ∧ 0 ≤ G ω) ∧
@@ -59,13 +59,13 @@ theorem sandwich (hV : MeasurePreserving V₀ μ wiener) (he : MeasurableSet E)
   have hd := spacing_mem hL hp hq
   let d := spacing L p v (u^γ/u^α)
   have hd' : 0 < d := (by norm_num : (0:ℝ) < 1/2).trans_le hd.1
-  have hj' : 0 < (j:ℝ) := by exact_mod_cast (by omega : 0 < j)
+  have hj' : 0 < j := by linarith
   have h₁ : a < a+j*d := lt_add_of_pos_right _ (mul_pos hj' hd')
   have h₂ : |p| ≤ 2*L := by rw [abs_of_nonneg (by linarith [hp.1] : 0 ≤ p)];exact hp.2
   obtain ⟨F,G,hF,hG,hz,hl,hr,h₃,h₄⟩ := SlopeBlockRestricted.block hV he hδ hh hj
     hL hp.1 hq hk hε ha
   have hU := (rpow_pos_of_pos hu α).le
-  let error := (j:ℝ)*d*(1/L^k)
+  let error := j*d*(1/L^k)
   have hi := integrable_const (μ := μ) error
   have hpos : 0 ≤ error := by
     have : 0 < L := by linarith

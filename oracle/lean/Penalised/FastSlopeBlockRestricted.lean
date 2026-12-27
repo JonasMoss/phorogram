@@ -17,7 +17,7 @@ variable {m ε : ℝ}
 
 variable {N : ℕ → ℕ} {V H U Y : ℕ → ℝ} {l A : ℝ}
 variable {F : ℝ → ℝ} {s β J R q : ℝ}
-variable {j k : ℕ} {c d z : ℝ}
+variable {j : ℝ} {k : ℕ} {c d z : ℝ}
 
 variable {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
   {E : Set Ω} {V₀ : Ω → Path}
@@ -39,7 +39,7 @@ theorem block (hV : MeasurePreserving V₀ μ wiener) (he : MeasurableSet E)
   obtain ⟨_,hq,_,hd,_⟩ := WienerTilt.range hL hp hv
   let d := spacing L p v z
   let U := look a d ∘ V₀
-  have hj' : 1 ≤ (j:ℝ) := by exact_mod_cast (by omega : 1 ≤ j)
+  have hj' : 1 ≤ j := by linarith
   have hr := zero_lt_one.trans_le hj'
   have hU : MeasurePreserving U μ wiener := (WienerClock.law ha hd).comp hV
   let R := SlopeBlockMask.allowance j p δ U E

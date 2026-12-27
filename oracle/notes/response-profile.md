@@ -335,7 +335,7 @@ observable zero-tilt fit. The slack $hL$ vanishes.
 
 **Lean.** This is a local input for the long bins in a sloping piece.
 Take $L\ge4$, $p\ge L/2$, $|vk|\le L/2$, $|k|\le c$, $a\ge0$,
-an integer $n\ge4$ and $\epsilon>0$. Here $n$ counts units of
+a real horizon $n\ge4$ and $\epsilon>0$. Here $n$ denotes
 normalised block length, independently of the histogram sample size.
 Let $d=(p/(L+vk))^{1/3}$, $H=nd$. On $[a,a+H]$ use the images
 under $x\mapsto a+dx$ of **all** partitions of $[0,n]$ with widths
@@ -419,7 +419,7 @@ per unit length vanish faster than every inverse power of $Z$.
 gives the following expectation bounds with the same model and choice
 of exponents. Again there is a single coupling and event $E$ per row.
 Fix a slope location as above, $p\in[L/2,2L]$, $|v|\le1$,
-$d=(p/(L+vz))^{1/3}$ and $H=jd$ for an integer $j\ge4$.
+$d=(p/(L+vz))^{1/3}$ and $H=jd$ for a real $j\ge4$.
 Use $a\ge0$, $a+H\le L^5$ and $x(a+H)$ in that piece.
 Use the images under $t\mapsto a+dt$ of the partitions of $[0,j]$
 with spacings in $[1/2,2]$. For any measurable $E'\supseteq E$
@@ -441,13 +441,47 @@ depend on the full sample. These bounds pay for **omitting** the
 block on $E'$. Any realised loss left there must be accounted for
 in the global comparison.
 
-**What is still open.** An unrestricted histogram may have short
+### Repair on a common span
+
+**Lean.** [SlopeBlockRepair.block](../lean/Penalised/FastSlopeBlockRepair.lean)
+compares the empirical scores directly. Use the preceding model, $k,m$,
+$y,p,v$, $E'\supseteq E$, $\epsilon,\delta$ and notation. Fix
+$a\ge0$, $T\ge8$, $a+T\le L^5$ and $x(a+T)$ in the slope piece.
+On $[x(a),x(a+T)]$ take all patches $D$ with widths between
+$hrd/2$ and $2hrd$, $d=(p/(L+vz))^{1/3}$. There exists an integrable
+random variable $R$, nonnegative on $E'$, such that almost surely off
+$E'$ **one feasible patch** $C$ on that same span satisfies, for every
+such $D$,
+$$
+ hS_p(D)-vJ(D)\le hS_p(C)+hR .
+$$
+The expectation bound is
+$$
+ \mathbb E R+u^\alpha T(\Phi_v-\Phi_0)
+ \le u^\alpha\left(2T\epsilon+pC_{\rm cut}
+                  +4pT(K+2)\delta\right)+2TL^{-k}.
+$$
+The quantifiers allow every deterministic span in the given range
+on the same coupling. The random bound and witness can depend on
+that choice. For $T$ of order $L^4$, $\epsilon=L^{-3}$,
+$\delta=L^{-4}$ and $k=3$, the error per unit length is $O(L^{-3})$.
+
+The [inverse coordinate map](../lean/Penalised/FastSlopeBlockSpan.lean)
+represents each tested patch by a partition of $[0,T/d]$. Use the
+lower comparison there and the upper comparison at tilt zero on
+$[0,T/d_0]$, with $d_0=(p/L)^{1/3}$. The
+[real-horizon theorem](response-dilation.md#the-compact-wiener-pool)
+allows both comparisons without rounding. The two physical endpoints
+agree, so the random baseline cancels. The upper comparison uses
+zero tilt, where the noise-square correction vanishes. Both
+normalised lengths are at most $2T$.
+
+**What is still open.** An unrestricted histogram can have short
 extremes inside a block and bins crossing block ends, flats or
-junctions. The tested spans also depend on the tilt through $d$.
-One must compare on common physical spans, account for the other
-bins in the signed difference and pass from frozen sums to the
-integral $M_p(v)$. The regular-block bound does not justify dropping
-all blocks containing a short bin.
+junctions. One must account for these bins in the signed difference,
+justify patch replacements in a global feasible partition and pass
+from frozen sums to the integral $M_p(v)$. The regular-block bound
+does not justify dropping all blocks containing a short bin.
 
 ### Why the signs suffice
 
@@ -528,6 +562,6 @@ From the repository root run
     lake env lean oracle/lean/PenalisedPressureAudit.lean
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
 
-The 111 pressure and 96 slope-block declarations use only propext, Classical.choice and Quot.sound.
+The 111 pressure and 99 slope-block declarations use only propext, Classical.choice and Quot.sound.
 The audit includes conditional implications. Their inputs remain hypotheses.
 No human has read these proofs.

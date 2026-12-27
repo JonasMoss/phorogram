@@ -71,8 +71,8 @@ The partition in this comparison need not be a measurable function
 of the path. This formulation avoids assuming existence of a
 measurable optimiser.
 
-**Finite blocks (Lean).** For every integer $n\ge4$, $|t|\le1$ and
-$\epsilon>0$, [WienerInteger.both](../lean/Penalised/FastWienerInteger.lean)
+**Finite blocks (Lean).** For every real $n\ge4$, $|t|\le1$ and
+$\epsilon>0$, [WienerHorizon.both](../lean/Penalised/FastWienerHorizon.lean)
 gives integrable lower and upper comparisons $A,B'$ on Wiener space.
 On every path $A$ lies below the cost of every real-cut competitor
 and some such competitor costs at most $B'$. They satisfy
@@ -101,8 +101,15 @@ a block of length $T\ge4$ has mean at most $TF(t)+C_{\rm cut}$.
 Conversely a sequence of long blocks admits lower comparisons with
 mean per length tending to $F(t)$ by [rounding on a fine grid](response-tubes.md#from-the-derivative-to-the-pressure).
 Repeating any proposed upper comparison against these blocks proves
-the greatest lower bound assertion. Refining the mesh at fixed integer
-length gives the two integrable bounds above.
+the greatest lower bound assertion.
+
+For a fixed real horizon the infimum of the costs over all legal cuts
+is [upper semicontinuous in the path](../lean/Penalised/FastWienerHorizon.lean).
+Every strict sublevel set is a union of the open sublevel sets for
+individual partitions. The common bound gives integrability. The
+infimum itself is a lower comparison, and adding $n\epsilon$ gives an
+upper comparison. Applying the two preceding bounds to these choices
+proves the finite-block claim without selecting an optimiser.
 
 ## Noise on near minimisers
 

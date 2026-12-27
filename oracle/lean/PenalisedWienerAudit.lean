@@ -53,6 +53,15 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerGrid.fine_avg
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerGrid.increment
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerGrid.cost
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.fill
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.continuous
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.nonempty
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.estimate
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.lower
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.below
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.usc
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.integrable
+#print axioms OracleCount.Penalised.Extreme.Fast.WienerHorizon.both
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerInteger.mesh
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerInteger.both
 #print axioms OracleCount.Penalised.Extreme.Fast.WienerLimit.weaken

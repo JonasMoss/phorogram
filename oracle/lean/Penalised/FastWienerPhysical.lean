@@ -9,7 +9,7 @@ namespace OracleCount.Penalised.Extreme.Fast.WienerPhysical
 open Real Set MeasureTheory ProbabilityTheory Filter Topology OracleCount.Penalised.Local PressureTuple PressureGrid PressureGaussian SurvivalMenu WienerCost WienerClock WienerEdge WienerReserve WienerRule WienerAverage WienerPool WienerMap PressureSlope WienerCut WienerRepair WienerAffine WienerTile LongResponse LossTilt WienerTilt WienerBlock
 open scoped Classical
 
-variable {n : ℕ} {L p v k c a s T ε : ℝ} {D : Bins}
+variable {n : ℝ} {L p v k c a s T ε : ℝ} {D : Bins}
 
 def item (L p v k : ℝ) (W : Path) (e : Bin) :=
   L*WienerCost.cubic e + p - √L*xterm W e - Local.noise W e +

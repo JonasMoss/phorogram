@@ -17,7 +17,7 @@ variable {m ε : ℝ}
 
 variable {N : ℕ → ℕ} {V H U Y : ℕ → ℝ} {l A : ℝ}
 variable {F : ℝ → ℝ} {s β J R q : ℝ}
-variable {j k : ℕ} {c d z : ℝ}
+variable {j : ℝ} {k : ℕ} {c d z : ℝ}
 
 variable {S : Bins}
 
@@ -28,7 +28,7 @@ theorem block (reg : Regime atTop N V H U) (hf : H1Density f)
       IsProbabilityMeasure μ ∧ MeasurePreserving (obs f) μ (ScanPooled.data f (N i)) ∧
       MeasurePreserving driver μ wiener ∧ MeasurableSet E ∧ μ.real E ≤ 1/(N i:ℝ)^m ∧
       ∀ e ∈ S, ∀ y ∈ Ioo e.1 e.2, ∀ p ∈ Icc (V i/2) (2*V i), ∀ v, |v| ≤ 1 →
-        ∀ (j : ℕ), 4 ≤ j → ∀ a, 0 ≤ a →
+        ∀ (j : ℝ), 4 ≤ j → ∀ a, 0 ≤ a →
         let r := PressureIntegral.radius f y
         let d := spacing (V i) p v (PressureIntegral.ratio f α γ y)
         a+j*d ≤ (V i)^5 → coord y (H i) r (a+j*d) ≤ e.2 →
@@ -56,6 +56,7 @@ theorem block (reg : Regime atTop N V H U) (hf : H1Density f)
     exact (WienerTilt.range hL hp.1 hq).2.2.2.1
   refine sandwich ((SlopeBlockTheorem.law hf P he hy hh).comp hV) he' hδ hδ' hj hL
     hp hv hu hz (by linarith) hε h₀ (le_refl (a+j*d)) ?_
+  have hj' : 0 < j := by linarith
   filter_upwards [hall] with ω hω hw
   exact hω (fun h => hw (hsub h)) e he y hy (a+j*d) ⟨by positivity,hT⟩ hend
 

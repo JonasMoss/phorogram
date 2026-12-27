@@ -1222,7 +1222,8 @@ cancels the dependence on the number of blocks.
 is **Lean, conditional**. The [remaining empirical comparisons](response-profile.md#empirical-comparison)
 must hold for both signs of the tilt in their respective price ranges.
 The [tilted Brownian blocks](response-profile.md#tilted-brownian-blocks)
-supply the homogeneous part. The proposed optimal $11/3$ correction
+supply the homogeneous part. The [empirical repair](response-profile.md#repair-on-a-common-span)
+covers regular patches of a slope. The proposed optimal $11/3$ correction
 remains conditional. No human has read these proofs.
 
 ### Verification of grid rigidity
@@ -1235,6 +1236,6 @@ remains conditional. No human has read these proofs.
 
 The rigidity audit checks 167 declarations in 32 modules. The prediction
 audit checks 107 in 20 modules. The total count, rotation and score
-audit checks 162 in 34 modules. The Wiener audit checks 146 in 30 modules.
+audit checks 162 in 34 modules. The Wiener audit checks 155 in 31 modules.
 Only propext, Classical.choice and
 Quot.sound occur.

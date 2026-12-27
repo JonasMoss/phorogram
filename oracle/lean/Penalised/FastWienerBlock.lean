@@ -1,5 +1,6 @@
 module
 public import Penalised.FastWienerTilt
+public import Penalised.FastWienerHorizon
 import Mathlib.Tactic
 
 /-! Two-sided integrable comparisons for the tilted Wiener block, uniform over its observed cuts. See oracle/notes/response-profile.md, Empirical comparison. -/
@@ -9,7 +10,7 @@ namespace OracleCount.Penalised.Extreme.Fast.WienerBlock
 open Real Set MeasureTheory ProbabilityTheory Filter Topology OracleCount.Penalised.Local PressureTuple PressureGrid PressureGaussian SurvivalMenu WienerCost WienerClock WienerEdge WienerReserve WienerRule WienerAverage WienerPool WienerMap PressureSlope WienerCut WienerRepair WienerAffine WienerTile LongResponse LossTilt WienerTilt
 open scoped Classical
 
-variable {n : ℕ} {L p v k c ε : ℝ}
+variable {n : ℝ} {L p v k c ε : ℝ}
 
 def phi (L p v k : ℝ) := PressureTilt.cost (F pool) L p (v*k)
 
@@ -25,7 +26,7 @@ theorem sandwich (hn : 4 ≤ n) (hL : 4 ≤ L) (hp : L/2 ≤ p) (hv : |v*k| ≤ 
         factor L p v k*WienerRepair.price := by
   obtain ⟨hl,hq,hc,_,hf,ht⟩ := WienerTilt.range hL hp hv
   obtain ⟨⟨A,ha,ha₁,ha₂⟩,⟨B,hb,hb₁,hb₂⟩⟩ :=
-    WienerInteger.both hn ht (div_pos he hf)
+    WienerHorizon.both hn ht (div_pos he hf)
   have hg : 0 ≤ WienerTilt.penalty L v c := by unfold WienerTilt.penalty; positivity
   have hi := (reserve_int n).const_mul (WienerTilt.penalty L v c)
   refine ⟨fun W => factor L p v k * A W,fun W => factor L p v k * B W +
@@ -44,9 +45,9 @@ theorem sandwich (hn : 4 ≤ n) (hL : 4 ≤ L) (hp : L/2 ≤ p) (hv : |v*k| ≤ 
   rw [integral_add (hb.const_mul _) hi,integral_const_mul,integral_const_mul,
     phi,← WienerTilt.pressure hl hq hc]
   have hh := mul_le_mul_of_nonneg_left hb₁ hf.le
-  rw [mul_add,mul_left_comm (factor L p v k) (n:ℝ),mul_add (factor L p v k),
+  rw [mul_add,mul_left_comm (factor L p v k) n,mul_add (factor L p v k),
     mul_div_cancel₀ _ hf.ne'] at hh
-  have hn' : (1:ℝ) ≤ n := by exact_mod_cast (show 1 ≤ n by omega)
+  have hn' : (1:ℝ) ≤ n := by linarith
   linarith only [hh,mul_le_mul_of_nonneg_left (mean_le hn') hg]
 
 end OracleCount.Penalised.Extreme.Fast.WienerBlock

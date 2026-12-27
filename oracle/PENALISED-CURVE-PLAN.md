@@ -93,8 +93,9 @@ realises the grid winners and has the continuous-cut pressure. The
 include the realised noise-square correction and the boundary cost.
 The [empirical slope blocks](notes/response-profile.md#empirical-slope-blocks)
 are **Lean** for both signs with the uncapped loss. The joint event covers
-all regular patches on the slopes. One must still match spans across tilts,
-handle the short bins and exceptional regions, and sum the comparisons.
+all regular patches on the slopes. The [common-span repair](notes/response-profile.md#repair-on-a-common-span)
+matches the tilts. One must still handle short bins, boundary bins
+and exceptional regions, and sum the comparisons.
 
 [WienerCriterion.optimal](lean/Penalised/FastWienerCriterion.lean)
 is **Lean, conditional**. For the full $11/3$ claim, verify the

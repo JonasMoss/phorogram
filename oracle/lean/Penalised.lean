@@ -484,6 +484,7 @@ public import Penalised.FastWienerEdge
 public import Penalised.FastWienerError
 public import Penalised.FastWienerFloor
 public import Penalised.FastWienerGrid
+public import Penalised.FastWienerHorizon
 public import Penalised.FastWienerInteger
 public import Penalised.FastWienerLimit
 public import Penalised.FastWienerMap
@@ -517,15 +518,18 @@ public import Penalised.FastSlopeBlockMask
 public import Penalised.FastSlopeBlockMesh
 public import Penalised.FastSlopeBlockModel
 public import Penalised.FastSlopeBlockNoise
+public import Penalised.FastSlopeBlockPair
 public import Penalised.FastSlopeBlockPatch
 public import Penalised.FastSlopeBlockPressure
 public import Penalised.FastSlopeBlockRate
 public import Penalised.FastSlopeBlockReady
+public import Penalised.FastSlopeBlockRepair
 public import Penalised.FastSlopeBlockRestricted
 public import Penalised.FastSlopeBlockSandwich
 public import Penalised.FastSlopeBlockScore
 public import Penalised.FastSlopeBlockSite
 public import Penalised.FastSlopeBlockSlope
+public import Penalised.FastSlopeBlockSpan
 public import Penalised.FastSlopeBlockTaylor
 public import Penalised.FastSlopeBlockTheorem
 public import Penalised.FastSlopeBlockUniform
