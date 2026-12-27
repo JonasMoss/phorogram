@@ -20,11 +20,16 @@ between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed sections 3a through 3d](../reviews/histogram-constants.md).
-Section 3e awaits independent review.
+The last upper bound they reviewed is [$C<0.248869$](#3d-one-extra-knot-in-a-contact-gap).
+The sharper upper bound [awaits independent review](#independent-review-of-section-3e).
 No human has read this.
-Sections 2 and 3 give simpler bounds. For a related rule on Brownian bridge excursions see [parabolic-excursions.md](parabolic-excursions.md).
 
-The simulations suggest about 0.220. See also [the continuous-height
+**Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
+a simpler upper bound and deterministic approximation estimates.
+Section 3 derives a lower bound by sliding windows. The reviews above
+do not cover these sections. For a related rule on Brownian bridge excursions see [parabolic-excursions.md](parabolic-excursions.md).
+
+**Simulation.** The estimated cost is $C\approx0.220$. See also [the continuous-height
 range calculation](constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell),
 which estimates both $C$ and the grid correction $c$. The interval in
 section 6 is probabilistic.
@@ -149,7 +154,7 @@ tail on positive arguments gives
 
     C ≥ integral_0^λ 2 Φbar((L sqrt(v)+2 sqrt(2r/π))/sqrt(t)) dv.
 
-With r=0.78, t=7.6 the right side exceeds 0.030004. The integrand is
+**Computer-assisted.** With r=0.78, t=7.6 the right side exceeds 0.030004. The integrand is
 convex as a decreasing convex function of a concave function. Thus
 midpoint quadrature underestimates it. [Rational arithmetic](../sim/brownian_lower.py)
 checks 128 midpoints with upward-rounded square roots and an integrated
@@ -837,6 +842,16 @@ $
  C<\tfrac94(0.062330)+\tfrac23(0.219178)-0.0374928-0.002894<0.245975 .
 $
 
+### Independent review of section 3e
+
+An agent independent of the proof should check the step from [section 3d](#3d-one-extra-knot-in-a-contact-gap) to (17)–(19) against [children.js](../sim/constc/children.js).
+
+1. Check where the signed first saving in (17) permits both additional savings to be counted.
+2. Check that the comparison in (18) covers a change of sign on either leg.
+3. Trace the lower bound in (19) through the cell tests and outward rounding to the final sum.
+
+The [reproduction commands](../sim/constc/README.md#research-handoff) use only tracked inputs. Please report separately on the argument and the numerical certificate.
+
 ## 4. How to approximate the continuum without a guessed error exponent
 
 Consider finitely many optional sites (time, height), with fixed endpoints
@@ -924,7 +939,7 @@ derivative divided by 2(2m-x) exp(-2m(m-x)) gives P(min>l|max=m,x).
 The implementation truncates the image sum and uses bisection. It uses
 floating point and pseudo-random draws, not interval-certified sampling.
 
-On N independent paths put S=sqrt(mean U), using either pinned or free
+**Paper.** On N independent paths put S=sqrt(mean U), using either pinned or free
 costs. As a functional of all Brownian motions, S is 1/sqrt(NT)-Lipschitz
 under Cameron-Martin shifts. For fixed partitions this is the reverse
 triangle inequality for the combined Euclidean vector of square-root
@@ -945,7 +960,7 @@ interval under ideal sampling (bars mean averages over paths):
 Indeed D(T)/T=E S_free² ≥ (E S_free)², and A(T)/T=E S_pinned²
 ≤ (E S_pinned)²+1/(NT). No correction extrapolating T is required.
 
-On 768 fresh paths with T=128, h=1/128, d=0.01 the two average grid
+**Simulation.** On 768 fresh paths with T=128, h=1/128, d=0.01 the two average grid
 costs are 0.215080 and 0.224996. The resulting interval rounds outward
 to [0.1904, 0.2410]. It includes discretization and horizon effects
 under the stated probabilistic assumptions. The midpoint 0.22004 is
@@ -969,7 +984,7 @@ uses separate seeds and compares grids on identical paths.
 
 ## 6. Longer independent run
 
-The [1024 paired costs](../sim/brownian_precision.csv) give means of
+**Simulation.** The [1024 paired costs](../sim/brownian_precision.csv) give means of
 0.218573 (free) and 0.219910 (pinned). Their midpoint is 0.219242
 with Monte Carlo SE 0.000497. The mean gap is 0.001337 (SE 0.000044).
 The conservative 95% interval for C under ideal sampling is
@@ -1025,10 +1040,16 @@ the earlier resolution and eight at the new resolution, with offset
 
 ## 7. A multilevel estimate
 
-Write $C=\varphi(2)-\sum_{k\ge1}(\varphi(2^k)-\varphi(2^{k+1}))$, where $\varphi(r)$ is the least cost per unit length with knots in $\frac1r\mathbb Z$. Each difference is estimated on common paths, so its variance is small, and coarse meshes are cheap. The boundary term at the start is removed by a difference of two costs on the same path. In about two minutes on four cores ([multilevel.cpp](../sim/placement/multilevel.cpp)) this gives $\varphi(4096)=0.2225$ with standard error $0.0001$, summed over all levels.
+Write $C=\varphi(2)-\sum_{k\ge1}(\varphi(2^k)-\varphi(2^{k+1}))$, where $\varphi(r)$ is the least cost per unit length with knots in $\frac1r\mathbb Z$. Each difference is estimated on common paths, so its variance is small, and coarse meshes are cheap. The boundary term at the start is removed by a difference of two costs on the same path.
 
-The rest $\varphi(4096)-C$ is extrapolated from $cr^{-1/2}+c'r^{-e}$, fitted to $r\ge64$. It gives $C=0.2200$ for $e=\frac34$ and $0.2194$ for $e=1$, with statistical errors $0.0001$. The value $e=\frac32$ does not fit ($\chi^2=55$ with 5 degrees of freedom). So $C\approx0.2197\pm0.0005$, where the error is the choice of $e$ and is a judgment. This agrees with section 6, which uses other code and another method. The leading exponent $\frac12$ is now proved ([`phi_limit`](../lean/PhiFinite/LawFinal.lean)). The second exponent remains a modeling choice.
+**Simulation.** In about two minutes on four cores ([multilevel.cpp](../sim/placement/multilevel.cpp)) this gives $\varphi(4096)=0.2225$ with standard error $0.0001$, summed over all levels.
 
-*Exact shares.* Replace $L^3/12$ by $aL^3/12$. By scaling the least cost is $a^{1/3}C$. The derivative at $a=1$ shows that in the optimum the bias is exactly one third of the cost and the noise two thirds.
+The rest $\varphi(4096)-C$ is extrapolated from $cr^{-1/2}+c'r^{-e}$, fitted to $r\ge64$. It gives $C=0.2200$ for $e=\frac34$ and $0.2194$ for $e=1$, with statistical errors $0.0001$. The value $e=\frac32$ does not fit ($\chi^2=55$ with 5 degrees of freedom). So $C\approx0.2197\pm0.0005$, where the error is the choice of $e$ and is a judgment. The estimate agrees with the independent calculation in section 6.
 
-*Before and after the data.* With deterministic knots of the best variable spacing the limit of the scaled risk is $\frac32 6^{-1/3}\int(f|f'|)^{2/3}$, with $\frac32 6^{-1/3}=0.8255$ (classical, not in Lean). The oracle that sees the sample has $C\int(f|f'|)^{2/3}$. So the ratio of the risks does not depend on $f$. It is $C/0.8255\approx0.266$. As the risks are of order $n^{-2/3}$, the oracle does as well as deterministic knots with $(0.8255/C)^{3/2}\approx7.3$ times the sample. The conservative 95% interval of section 6 for $C$ gives $[0.251,0.274]$ for the ratio and $[6.97,7.94]$ for the factor. Equal bins are worse by the factor $(\int f'^2)^{1/3}/\int(f|f'|)^{2/3}\ge1$, by Hölder's inequality. For the normal density this gives 8.6 in place of 7.3.
+**Lean.** The leading exponent $\frac12$ follows from the grid limit ([`phi_limit`](../lean/PhiFinite/LawFinal.lean)).
+
+**Paper.** The exact shares of bias and noise follow from the [scaling argument in section 1](#1-existence-bounded-boundary-error-and-a-scaling-identity).
+
+**Paper.** With deterministic knots of the best variable spacing the limit of the scaled risk is $\frac32 6^{-1/3}\int(f|f'|)^{2/3}$, with $\frac32 6^{-1/3}\approx0.8255$ (classical). The oracle that sees the sample has $C\int(f|f'|)^{2/3}$. So the ratio of the risks does not depend on $f$. Equal bins are worse by the factor $(\int f'^2)^{1/3}/\int(f|f'|)^{2/3}\ge1$, by Hölder's inequality.
+
+**Simulation.** The estimated ratio is $C/0.8255\approx0.266$. As the risks are of order $n^{-2/3}$, the oracle does as well as deterministic knots with $(0.8255/C)^{3/2}\approx7.3$ times the sample. The conservative 95% interval of section 6 for $C$ gives $[0.251,0.274]$ for the ratio and $[6.97,7.94]$ for the factor. For the normal density the corresponding estimate for equal bins is 8.6 in place of 7.3.
