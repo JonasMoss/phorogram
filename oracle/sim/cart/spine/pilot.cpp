@@ -13,7 +13,7 @@
 
 namespace {
 const double L = 2 * std::cbrt(6.);
-using Scores = std::array<double, 3>;  // no saving, one saving, both savings
+using Scores = std::array<double, 5>;  // zero, one, both, truncate, terminal price
 struct Cut {
     int at;
     double gain, noise;
@@ -43,25 +43,33 @@ struct Tree {
         return result;
     }
 
-    void visit(int a, int b, Cut root, Scores prefix) {
+    void visit(int a, int b, Cut root, Scores prefix, bool priced=false) {
         const double r = dx*(b-a);
+        if (r<=0.67 && !priced) {
+            if (r>=L/16) prefix[4]=std::min(8.,prefix[4]+3*L*r*r/64);
+            priced=true;
+        }
         if (r<L/16) {
-            for (int i=0; i<3; ++i) total[i] += (b-a)*std::min(8.,prefix[i]);
+            for (int i=0; i<5; ++i) total[i] += (b-a)*std::min(8.,prefix[i]);
             return;
         }
         const Cut left = locate(a,root.at), right = locate(root.at,b);
-        auto extend = [&](Cut next) {
+        auto extend = [&](Cut next, double length) {
             Scores s = prefix;
             if (r<=16*L) {
                 const Scores extra{0., next.saving(), left.saving()+right.saving()};
                 for (int i=0; i<3; ++i)
                     s[i] += L/r*std::min(root.noise,root.gain+extra[i]);
+                if (r>0.91)
+                    s[3] += L/r*std::min(root.noise,root.gain+(length>0.91 ? next.saving() : 0.));
+                if (r>0.67)
+                    s[4] += L/r*std::min(root.noise,root.gain+(length>0.67 ? next.saving() : 0.));
             }
-            if (!(s[0]<=s[1] && s[1]<=s[2])) throw std::logic_error("order");
+            if (!(s[0]<=s[1] && s[1]<=s[2] && s[3]<=s[1])) throw std::logic_error("order");
             return s;
         };
-        visit(a,root.at,left,extend(left));
-        visit(root.at,b,right,extend(right));
+        visit(a,root.at,left,extend(left,dx*(root.at-a)),priced);
+        visit(root.at,b,right,extend(right,dx*(b-root.at)),priced);
     }
 };
 } // namespace
@@ -79,20 +87,20 @@ int main(int argc, char** argv) {
     const uint64_t seed=7100+phase;
     std::mt19937_64 rng(seed);
     std::normal_distribution<double> normal;
-    std::array<double,4> sum{}, squares{};
+    std::array<double,6> sum{}, squares{};
     for (int i=0; i<reps; ++i) {
         for (int k=1; k<=n; ++k) t.w[k]=t.w[k-1]+std::sqrt(t.dx)*normal(rng);
         t.total={};
         t.visit(0,n,t.locate(0,n),{});
-        for (int j=0; j<4; ++j) {
-            const double x=(j==3 ? t.total[2]-t.total[1] : t.total[j])/n;
+        for (int j=0; j<6; ++j) {
+            const double x=(j==3 ? t.total[2]-t.total[1] : t.total[j>3 ? j-1 : j])/n;
             sum[j]+=x;
             squares[j]+=x*x;
         }
     }
     std::cout << mesh << ',' << blocks << ',' << reps << ',' << phase << ',' << seed
               << std::fixed << std::setprecision(7);
-    for (int j=0; j<4; ++j)
+    for (int j=0; j<6; ++j)
         std::cout << ',' << sum[j]/reps << ','
                   << std::sqrt((squares[j]-sum[j]*sum[j]/reps)/(reps*(reps-1.)));
     std::cout << '\n';

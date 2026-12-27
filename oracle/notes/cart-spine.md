@@ -24,6 +24,8 @@ $$
 $$
 For $c_j$ one needs only $j+2$ cut locations and noise values, and the $j+1$ intervening turns. One can stop a prefix as soon as the sum reaches 8. This gives at most 114 continuous cut variables, plus the work of evaluating one-dimensional transition kernels. The number of possible histories can still be large.
 
+The [short-interval estimate](cart-short.md) allows stopping at length 0.67 with a terminal payment determined by length. This reduces the maximum to 52 cuts.
+
 ## 2. A finite lower sum
 
 At each depth separately take any finite set of disjoint boxes of prefixes. They may cover only part of the law. If $m_{ji}$ lower bounds a box probability and $v_{ji}\ge0$ lower bounds its payment, then

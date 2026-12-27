@@ -16,6 +16,7 @@ import HaarRisk.CartSweep
 import HaarRisk.CartPeaks
 import HaarRisk.CartAudit
 import HaarRisk.CartSpine
+import HaarRisk.CartShort
 
 open OracleCount.Cart
 
@@ -157,3 +158,15 @@ open OracleCount.Cart
 #print axioms Spine.credit_lower
 #print axioms Spine.prefix_sum
 #print axioms Spine.gap
+#print axioms Short.small_noise
+#print axioms Short.tube
+#print axioms Short.constants
+#print axioms Short.cutoff
+#print axioms Short.residual
+#print axioms Short.count
+#print axioms Short.last_credit
+#print axioms Short.gap
+#print axioms Short.missed
+#print axioms Short.narrow
+#print axioms Short.price_cap
+#print axioms Short.priced_mean
