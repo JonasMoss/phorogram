@@ -212,4 +212,15 @@ theorem price_gap {s fraction R : ℝ} (hlo : 1/2 ≤ s^3) (hhi : s^3 < 1)
   exact h₂.trans_le ((mul_le_mul h₁ (by linarith : 4-3*s^3 ≤ 1+2*fraction)
     (by linarith) (sq_nonneg _)).trans hr)
 
+/-- With h = 1/n the explicit scan and Bonferroni bounds suffice
+from n = 200. The two bounds themselves are proved on paper. -/
+theorem pair_inputs {h q prob : ℝ} (hh : 0 ≤ h) (hn : h ≤ 1/200)
+    (scan : q ≤ 100 + 6*(14/10) + 6*(272/100) + 11*h + 2*(13*h+25*h^2))
+    (pairs : (1-h)*(13/1200 - 14*h^2/10000) - (13/1200)^2/2 - 45*h/100000 ≤ prob) :
+    2*q ≤ 250 ∧ 107/10000 ≤ prob := by
+  have hh₂ : h^2 ≤ (1/200:ℝ)^2 := pow_le_pow_left₀ hh hn _
+  constructor
+  · linarith
+  · linarith [show 0 ≤ h^3 by positivity]
+
 end OracleCount.HistogramAIC.SmallWidth

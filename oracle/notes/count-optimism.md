@@ -1354,8 +1354,7 @@ the total risk given the stated lower bound on its length.
 ### A width where perfect CIC fails
 
 **Paper.** Let $f(x)=1/2+x$ and $w=1/(100 n^2)$. Keep the same
-one-unit total fit tolerance at every count. Then for all sufficiently
-large $n$,
+one-unit total fit tolerance at every count. Then for **every** $n\ge200$,
 $$
  E[L_{\hat k}-\min_k L_k]\ \ge\ 3/2,\qquad
  \frac{E L_{\hat k}}{E\min_k L_k}\ \ge\ 19 .
@@ -1372,7 +1371,7 @@ $$
  -2F\le O_n(k,w)=2E[Q_k-P\hat g_k]\le2 E Q_k,\qquad
  L_k\ge Q_k-2F.
 $$
-One bin always has loss $1/12$. We first show $E Q_3<125$ eventually.
+One bin always has loss $1/12$. We first show $E Q_3<125$ for this range of $n$.
 
 For an arbitrary middle interval the largest contribution from
 exactly one point is at most $100$. For $j\ge2$ the probability
@@ -1384,28 +1383,45 @@ $$
 Choose the leftmost observation, then place the others within
 $j^2/(n^2x)$ to its right. For $j=2$ this is at most $4F/x$ and
 the contribution never exceeds $400$. For $j\ge3$ the bound is at
-most $n(3eFj/(2nx))^{j-1}$. Its integral over $x\ge100$, summed
-over $j\ge3$, tends to zero. Indeed each fixed term vanishes and
-$n(j/n)^{j-1}\le j$ gives geometric domination. Thus the expected
-middle maximum is at most $100+4F\log4+o(1)$.
+most $n(3eFj/(2nx))^{j-1}$. Its integral over $x\ge100$, summed over
+$3\le j\le n$, is bounded by
+$$
+ \frac{100}{n}\sum_{j\ge3}\frac{j^2}{j-2}(1/10)^{j-1}
+ \le \frac{300}{n}\sum_{j\ge3}j(1/10)^{j-1}<\frac{11}n .
+$$
+Here $n(j/n)^{j-1}\le j^2/n$ and $3eF/200<1/10$. Thus the expected
+middle maximum is at most $100+4F\log4+11/n$.
 
 For an interval anchored at either endpoint there is no search
 over the first point. The corresponding bound for $j\ge1$ is
 $(eFj/(nx))^j$. Integrate above $2eF$, stopping at $100$ for
-$j=1$. The resulting sum is $o(1)$ by geometric domination for
-$j\ge2$ and direct integration for $j=1$. Adding the two endpoint
-maxima gives
+$j=1$. That term contributes at most $eF\log(100/(2eF))/n<13/n$.
+The other terms sum to at most
 $$
- \limsup E Q_3\le100+4F\log4+4eF<125 .
+ \frac{2eF}{n^2}\sum_{j\ge2}\frac{j^2}{j-1}2^{-j}
+ \le \frac{4eF}{n^2}\sum_{j\ge2}j2^{-j}<\frac{25}{n^2}.
+$$
+Adding the two endpoint maxima gives, using $e<2.72$ and $\log4<1.4$,
+$$
+ E Q_3\le100+4F\log4+4eF+11/n+2(13/n+25/n^2)<125 .
 $$
 
 Now let $E_n$ be the event that two observations in $[2w,1-2w]$
-are less than $w$ apart. Its probability is eventually at least
-$107/10000$. Indeed the expected number of such unordered pairs
-tends to $\lambda=\int f^2/100=13/1200$. The sum of two-event
-intersections over disjoint pairs of pairs tends to $\lambda^2/2$
-by independence. Overlapping pairs contribute $O(n^3w^2)=o(1)$.
-Bonferroni gives $\liminf\Pr(E_n)\ge\lambda-\lambda^2/2>107/10000$.
+are less than $w$ apart. Its probability is at least $107/10000$.
+Write $\lambda=\int f^2/100=13/1200$. The expected number of such
+unordered pairs is at most $\lambda$ and at least
+$(1-1/n)(\lambda-14w/100)$. Indeed for the upper bound integrate
+the linear density over the whole symmetric window about the first
+observation. For the lower bound restrict that observation to
+$[3w,1-3w]$, losing at most $6w F^2$ from $\int f^2$.
+The sum of two-event intersections over disjoint pairs of pairs
+is at most $\lambda^2/2$ by independence. Overlapping pairs contribute
+at most $3\binom n3(2wF)^2\le45/(100000n)$ by conditioning on the
+shared observation. Bonferroni therefore gives
+$$
+ \Pr(E_n)\ge(1-1/n)(\lambda-14w/100)-\lambda^2/2
+             -45/(100000n)>107/10000 .
+$$
 
 On $E_n$ a middle bin of width $w$ can capture both observations
 and yield $400$. Hence $Q_3\ge400-1/n\ge399$. Its correction is at
@@ -1414,9 +1430,9 @@ three bins forces $Q_{\hat k}\ge399-250-3$ and $L_{\hat k}\ge143$.
 Outside this event regret is nonnegative. This proves (12) by
 multiplication and the one-bin upper bound on hindsight.
 
-**Lean.** [SmallWidth.rare_gain and SmallWidth.pair_regret](../lean/HistogramAIC/SmallWidth.lean)
-prove the selection and integration step, including the $3/2$ lower
-bound under these numerical hypotheses. The interval tail estimates
+**Lean.** [SmallWidth.pair_inputs, rare_gain and pair_regret](../lean/HistogramAIC/SmallWidth.lean)
+check the numerical implications for $n\ge200$ and prove the selection
+and integration step giving the $3/2$ lower bound. The interval tail estimates
 and the close-pair probability are paper arguments.
 
 ### Remaining questions
