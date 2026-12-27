@@ -49,4 +49,48 @@ theorem Spike.comparatorData (hs : Spike S W t) (hq : NearLine q)
   · intro a _ b _ hab
     exact add_le_add_left (add_le_add_right (hq.bias_bounds hab).2 _) _
 
+variable {x : ℕ → ℝ} {i j n : ℕ}
+
+/-- Even when the price is negative, a bound per unit of length pays for
+all the edges. The right-hand side depends only on the endpoints and the
+priced cost of the segment. -/
+theorem BestPath.unpriced (hx : BestPath S (fee W q price) x n)
+    (hl : -(mesh/10^13) ≤ price)
+    (sep : ∀ a ∈ S, ∀ b ∈ S, a < b → mesh ≤ b-a)
+    (hij : i ≤ j) (hj : j ≤ n) :
+    pathCost (energy W q) x i j ≤ pathCost (fee W q price) x i j + (x j - x i)/10^13 := by
+  unfold pathCost
+  rw [← Finset.sum_Ico_sub x hij, Finset.sum_div, ← Finset.sum_add_distrib]
+  refine Finset.sum_le_sum ?_
+  intro k hk
+  have hk' := (Finset.mem_Ico.mp hk).2.trans_le hj
+  have hmesh := sep _ (hx.mem k hk'.le) _ (hx.mem (k+1) hk') (hx.inc k hk')
+  unfold fee
+  linarith only [hl, hmesh]
+
+/-- Any segment of a best path joining the two buffers satisfies the
+energy bound used to force the neighbours of the spike. -/
+theorem BestPath.cheap (hx : BestPath S (fee W q price) x n)
+    (hs : Spike S W t) (hq : NearLine q)
+    (hd : ∀ z ∈ buffers, ∃ r ∈ S, |r-z| ≤ 1/10^11)
+    (hp : price ≤ 1/10^26) (_hm : 0 < mesh) (hl : -(mesh/10^13) ≤ price)
+    (sep : ∀ a ∈ S, ∀ b ∈ S, a < b → mesh ≤ b-a)
+    (hij : i < j) (hj : j ≤ n) (ha : x i ∈ Icc (-256) 0) (hb : x j ∈ Icc 1 257) :
+    Cheap S W (energy W q) (fun k => x (i+k)) (j-i) := by
+  have he := Nat.add_sub_of_le hij.le
+  refine ⟨fun k hk => hx.mem (i+k) (by omega), fun k hk => hx.inc (i+k) (by omega),
+    ha, ?_, ?_, ?_⟩
+  · simpa only [he] using hb
+  · intro k hk
+    exact add_le_add_right (hq.bias_bounds (hx.inc (i+k) (by omega))).1 _
+  · have cmp := hx.comparator (hs.comparatorData hq hd hp) hij.le hj ha hb
+    have lower := hx.unpriced hl sep hij.le hj
+    have reindex : pathCost (energy W q) (fun k => x (i+k)) 0 (j-i) =
+        pathCost (energy W q) x i j := by
+      simpa only [he, zero_add] using pathCost_shift (energy W q)
+        (x := fun k => x (i+k)) (y := x) (a := 0) (b := i) (m := j-i)
+        (fun r _ => by simp)
+    rw [reindex]
+    linarith only [cmp, lower, ha.1, hb.2]
+
 end OracleCount.GridCone
