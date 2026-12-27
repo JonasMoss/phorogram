@@ -129,6 +129,8 @@ import Penalised
 #print axioms OracleCount.Penalised.Extreme.Fast.FlankTheorem.derivative
 #print axioms OracleCount.Penalised.Extreme.Fast.FlankTheorem.experiments
 #print axioms OracleCount.Penalised.Extreme.Fast.FlankTheorem.shape
+#print axioms OracleCount.Penalised.Extreme.Fast.FlankTheorem.counts
+#print axioms OracleCount.Penalised.Extreme.Fast.FlankTheorem.jump
 #print axioms OracleCount.Penalised.Extreme.Fast.FlankTotal.Exterior.symm
 #print axioms OracleCount.Penalised.Extreme.Fast.FlankTotal.upper
 #print axioms OracleCount.Penalised.Extreme.Fast.FlankTotal.count

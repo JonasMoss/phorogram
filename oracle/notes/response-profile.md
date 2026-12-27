@@ -234,8 +234,8 @@ uniform errors $o(a/L^2)$ to cost $o(1)$ in this comparison.
 
 ## Pressure comparison
 
-[PressureCriterion.optimal](../lean/Penalised/FastPressureCriterion.lean)
-is a **conditional theorem**. Write $R_n$ for scaled expected loss,
+[FlankCriterion.optimal](../lean/Penalised/FastFlankCriterion.lean)
+is **Lean, conditional**. Write $R_n$ for scaled expected loss,
 $m_n=\inf_{\lambda\ge0}R_n(\lambda)$ and
 $$
  P=L+\tfrac{11}{3}\log L,\quad c=T_\gamma/3,\quad A=A_\gamma,\quad
@@ -254,17 +254,21 @@ mixture for twice forward KL.
 
 ### What is still open?
 
-The same homogeneous cost $F$ must work in all three rows.
+Use any family of grids eventually satisfying the
+[finite Gaussian score theorem](response-tubes.md#finite-gaussian-score-bound).
+The [explicit family](../lean/Penalised/FastFlankExample.lean) is one such choice.
+The same homogeneous cost $F$ must work in both comparisons below.
 
 | Input | What a proof for the histogram must supply |
 |---|---|
-| [Finite experiment at two amplitudes](../lean/Penalised/FastPressureScale.lean) | Construct a compact pool of attainable Brownian statistics. For the two grid winners, prove the approximation and wider-spacing estimates below. |
-| [Gaussian score correlation](response-tubes.md#gaussian-redraw) | Verify the local count, cut and retention estimates for the proposed grid, or prove uniform $o(1)$ directly. |
+| [Brownian costs at two amplitudes](../lean/Penalised/FastPressureScale.lean) | Construct a compact pool of attainable Brownian statistics. For the two grid winners, prove the approximation and wider-spacing estimates below. |
 | [Empirical pressure increments](../lean/Penalised/FastPressureComparison.lean) | Compare the change of the empirical optimum with the integrated change in the homogeneous cost, for the price ranges and signs below. |
 
-The first two inputs imply the [shape hypothesis](../lean/Penalised/FastPressureSlope.lean).
+[FlankTheorem.shape](../lean/Penalised/FastFlankTheorem.lean) combines the
+first input with the proved score bound to give the
+[shape hypothesis](../lean/Penalised/FastPressureSlope.lean).
 Any other proof of that hypothesis works in [PressurePrice](../lean/Penalised/FastPressurePrice.lean).
-The last input can equivalently be proved by constructing comparison partitions.
+The second input can equivalently be proved by constructing comparison partitions.
 
 ### Empirical comparison
 
@@ -372,8 +376,9 @@ price $p$ with mesh $\delta$ and $m$ increments. It selects a maximiser of
 $\sum_I[(\Delta_I Y)^2/|I|-1]$ with a measurable tie rule, for
 $Y(x)=\sqrt6\,x^2/2+\sqrt\delta\sum_{(i+1)\delta\le x}z_i$.
 The tie rule takes the fewest bins among score maximisers. The
-menu is a parameter. The intended choice is the admissible grid
-partitions in [the finite experiment](response-tubes.md#the-finite-experiment).
+general [PressureCriterion.optimal](../lean/Penalised/FastPressureCriterion.lean)
+takes a menu and a correlation bound as inputs. The dyadic case uses
+all admissible grid partitions in [the finite experiment](response-tubes.md#the-finite-experiment).
 Write $G_p(z)$ for the winning count divided by $m\delta$ and
 $C_p(t)=\mathbb E G_p(tZ)$ for iid standard normals $Z$.
 
@@ -399,10 +404,9 @@ then bounds $|N-(2F(t)/3-t(-X-2tQ)/2)|$ by $13Ke$.
 $$
  0\le\sqrt p[j(p+1)-j(p)]\le4p|C_p(d)-C_p(a)|+184K/\sqrt p .
 $$
-This is the finite-to-limiting step. The [refresh argument](response-tubes.md#gaussian-redraw)
-now proves the small correlation from local estimates. The estimates
-for the proposed grid and the tuple comparisons for the Brownian model
-remain to be proved.
+The [finite Gaussian score bound](response-tubes.md#finite-gaussian-score-bound)
+gives [explicit rates for the count difference and conditional slope jump](response-tubes.md#from-the-derivative-to-the-pressure).
+The tuple comparisons for the Brownian model remain open in Lean.
 
 ### Verification of pressure comparison
 

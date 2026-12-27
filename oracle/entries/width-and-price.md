@@ -153,20 +153,23 @@ near-maximisers. Put $B=L+\frac53\log L$.
   $e^{-s/2}\int_{\rm slopes} f^\gamma/(3\sqrt{2\pi})$
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
-* **Optimality for total loss** (Lean, conditional). [`PressureCriterion.optimal`](../lean/Penalised/FastPressureCriterion.lean)
-  requires the [empirical and Brownian pressure comparisons](../notes/response-profile.md#pressure-comparison)
-  and a vanishing Gaussian score correlation. For the last step see the
-  [redraw argument](../notes/response-tubes.md#gaussian-redraw),
-  [pruning estimates](../notes/response-tubes.md#pruning-estimates) and
-  [local rigidity](../notes/response-tubes.md#grid-rigidity).
+* **Optimality for total loss** (Lean, conditional). For the
+  [dyadic grid family](../lean/Penalised/FastFlankExample.lean),
+  [FlankCriterion.optimal](../lean/Penalised/FastFlankCriterion.lean)
+  still requires the [Brownian endpoint and empirical pressure comparisons](../notes/response-profile.md#pressure-comparison).
+* **Finite Gaussian response** (Lean). The expected winning count per unit length
+  has a uniformly vanishing log-noise derivative on the full dyadic grids.
+  See [FlankTheorem.derivative](../lean/Penalised/FastFlankTheorem.lean)
+  and the [hypotheses, rate and proof](../notes/response-tubes.md#finite-gaussian-score-bound).
 * **Predicting the winning cuts** (Lean). In the finite Gaussian grid
   experiment, a pilot can cover the winning cuts with a vanishing fraction
   of the coarse cells. See the [assumptions and proof](../notes/response-tubes.md#prediction-for-coupled-gaussian-grids),
   [`CombTheorem.prediction`](../lean/Penalised/FastCombTheorem.lean)
   and [`CombCover.sparse`](../lean/Penalised/FastCombCover.lean).
-  The [unselected redraw bound](../lean/Penalised/FastCombRefresh.lean)
-  is **Lean, conditional** on the rotation columns having the stated
-  block and cell supports and zero coarse sums.
+  [FlankDyadic.unselected](../lean/Penalised/FastFlankDyadic.lean)
+  constructs a [common rotation](../notes/response-tubes.md#dyadic-rotation)
+  for which the change in total count after redrawing the unselected
+  innovations tends to zero in mean square. No human has read these proofs.
 
 ### 4. An oracle for the number of bins
 

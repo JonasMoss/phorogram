@@ -73,4 +73,42 @@ theorem shape (h : ∀ᶠ p in atTop, ∃ D L, Family (G p) p D L) {R : Pool}
     Shape (F R) (j R) :=
   PressureGrid.of_grid G he (experiments h).correlation
 
+/-- A uniform quantitative comparison of the two mean counts per unit length,
+with no assumptions on a Brownian pool. See oracle/notes/response-tubes.md,
+From the derivative to the pressure. -/
+theorem counts :
+    ∀ᶠ p : ℝ in atTop, ∀ {m D L : ℕ} {A : Grid m}, Family A p D L →
+      let g := PressureGaussian.mean (PressureGrid.rate A)
+      p * |g (pos (p-1)) - g (pos (p+2))| ≤ 180 * p^(-(1:ℝ)/2500) := by
+  filter_upwards [derivative,eventually_ge_atTop (4:ℝ)] with p ht hp m D L A h
+  let g := PressureGaussian.mean (PressureGrid.rate A)
+  have h₀ : 0 < p := by linarith
+  obtain ⟨ha,hab,hbc,hcd,_,hac,hspan,_,_⟩ := PressureWindow.window hp
+  have had := hab.trans (hbc.trans hcd)
+  obtain ⟨x,hx,heq⟩ := exists_deriv_eq_slope g had
+    (fun t h' => (ht h t h').1.continuousAt.continuousWithinAt)
+    (fun t h' => (ht h t (Ioo_subset_Icc_self h')).1.differentiableWithinAt)
+  have hi := (ht h x (Ioo_subset_Icc_self hx)).2
+  have hx₀ := ha.trans hx.1
+  have hd := sub_pos.mpr had
+  rw [heq,abs_mul,abs_div,abs_of_pos hx₀,abs_of_pos hd,← mul_div_assoc,div_le_iff₀ hd] at hi
+  have hq : p * (pos (p-1) - pos (p+2)) ≤ 12*x := by
+    have hw := congrArg (fun y => y*pos p) (PressureWindow.sq h₀)
+    linarith only [hw,mul_le_mul_of_nonneg_left hspan h₀.le,hac,hx.1]
+  apply le_of_mul_le_mul_left _ hx₀
+  linarith only [mul_le_mul_of_nonneg_left hi h₀.le,
+    mul_le_mul_of_nonneg_right hq (by positivity : 0 ≤ p^(-(1:ℝ)/2500))]
+
+/-- A quantitative slope jump given only the two endpoint trials on this family. -/
+theorem jump (h : ∀ᶠ p in atTop, ∃ D L, Family (G p) p D L) {R : Pool}
+    (he : Endpoints R (fun p => PressureGaussian.mean (PressureGrid.rate (G p)))) :
+    ∀ᶠ p in atTop, 0 ≤ √p * (j R (p+1) - j R p) ∧
+      √p * (j R (p+1) - j R p) ≤ 720 * p^(-(1:ℝ)/2500) + 184 * R.K * pos p := by
+  filter_upwards [h,he,counts,eventually_ge_atTop (4:ℝ)] with p hg ht hc hp
+  obtain ⟨_,_,ha⟩ := hg
+  obtain ⟨s,r,hs,hr,h₁,h₂⟩ := ht
+  obtain ⟨hl,hu⟩ := PressureCount.jump hp hs hr
+  rw [h₁,h₂] at hu
+  exact ⟨hl,by linarith only [hu,hc ha]⟩
+
 end OracleCount.Penalised.Extreme.Fast.FlankTheorem

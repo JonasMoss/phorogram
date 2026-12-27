@@ -147,8 +147,9 @@ and the rare scan limit with a fixed deterministic offset.
   innovations and a countable skeleton of Brownian values, under the
   geometric avoidance conditions in `skeleton_product`. The midpoint
   reconstruction and scale-score splitting identities hold pathwise.
-  Instantiate the dyadic cells of the [pilot experiment](notes/response-tubes.md),
-  iterate the identities and prove the count and score moment estimates.
+  The [finite Gaussian score proof](notes/response-tubes.md#finite-gaussian-score-bound)
+  uses an explicit [dyadic rotation](notes/response-tubes.md#dyadic-rotation)
+  of the mesh increments to obtain the count and score estimates.
 * [FastEmpiricalPressure](lean/Penalised/FastEmpiricalPressure.lean)
   centres the density-power criterion exactly, freezes the linear term
   and bounds the quadratic error for a coupled mass increment. The
