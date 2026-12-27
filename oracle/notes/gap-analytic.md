@@ -17,7 +17,10 @@ $$
 
 In particular $R\ge0.83$ whenever $\lambda\ge15.717$ or $\delta\ge3.156$.
 The strict inequality follows by taking $d=\max(\delta,(2\lambda)^{1/3})$
-in the finite mean bound below and passing to the limit.
+in the finite mean bound below and passing to the limit. In particular
+$d=\sqrt{3}\,6^{1/3}$ gives a uniform strict gap above $r_*$ whenever
+$\delta\ge\sqrt{3}\,6^{1/3}$ or $\lambda\ge9\sqrt{3}$, including
+equality at the thresholds. No human has read this corollary.
 
 **Computer-assisted.** The [rational checks](../sim/homogeneous/check-exclusions.py)
 verify the preceding numerical thresholds. Also $R\ge0.83$ for $\delta\le5\times10^{-7}$ at **every** price.
@@ -138,9 +141,8 @@ tiny-floor claim.
 
 ## What remains
 
-The unresolved rectangle is contained in
-$[5\times10^{-7},3.156]\times[0,15.717]$.
-The merge argument uses no Brownian distributional estimates. Its
-slack consists of the residual squares, the artificial edge, excess
-merge losses and the noise term $4N$ dropped in the last inequality.
-Controlling these jointly at low prices remains an obstacle.
+The [current exclusions](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+leave an interior region that includes $(\delta,\lambda)=(1.9,0)$.
+The pathwise merge argument constrains the count less at small prices
+and gives no constraint at zero price. The width penalty alone cannot
+replace the missing lower bound on the fitted noise there.
