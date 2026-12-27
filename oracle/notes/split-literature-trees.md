@@ -1,6 +1,18 @@
 # Earlier work on tree histograms and their constants
 
-*By an AI agent. No source was read from start to finish. Only arXiv could be opened, so for these the full text was searched and the relevant sections were read: Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger. For Gach, Nickl and Spokoiny, Cattaneo, Klusowski and Tian, Devroye and Hamdan, Dunlap, and Xu, Ghosh and Tan only the abstract or introduction was read. Donoho and Johnstone (1998), Nobel, Fryzlewicz and Pötzelberger were seen only as abstracts or search summaries. On 27 December 2026 the methods in section F were read in the papers themselves, as text extracted from the PDFs with damaged formulas in places: Engel, Kogure (1987), Kanazawa, Schmidberger and Frank, Mohlin, Cho and Fryzlewicz and Klemelä (2009) in full, and of Ram and Gray, Blanchard et al., Donoho (1997), Davies and Kovac (2004), Li et al. and Gey and Nédélec the parts on the algorithm. Project Euclid, Springer, Stanford, academia.edu and the Kyoto and Dortmund servers were refused. Kogure is cited from [our earlier review](../../splines/notes/literature-histograms.md). No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [class-rule.md](class-rule.md). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
+*By an AI agent. No human has checked this note.* The claims are in [split-constants.md](split-constants.md), [split-rate.md](split-rate.md), [split-patterns.md](split-patterns.md), [haar-risk-lean.md](haar-risk-lean.md) and [class-rule.md](class-rule.md). The splitting and renewal literature has [its own note](split-literature-kakutani.md).
+
+**Contents.** What published methods do and how they compare with our constants: [section F](#f-what-the-methods-do). Whether our own results were known: sections A to E.
+
+**What was read.**
+
+| How | Sources |
+|:--|:--|
+| Whole paper, as text extracted from the PDF, with some damaged formulas | Engel (1994, 1997), Kogure (1987), Kanazawa (1988, 1992), Schmidberger and Frank, Mohlin, Cho and Fryzlewicz, Klemelä (2009) |
+| The parts on the algorithm | Ram and Gray, Blanchard et al., Donoho (1997), Davies and Kovac (2004), Li et al., Gey and Nédélec |
+| Relevant sections, found by searching the text | Chatterjee and Goswami, Kolaczyk and Nowak, Cai, Castillo and Ročková, Jeong and Ročková, Boysen et al., Arlot and Lerasle, Slassi, Janson, Janson and Neininger |
+| Abstract or introduction | Gach, Nickl and Spokoiny, Cattaneo, Klusowski and Tian, Devroye and Hamdan, Dunlap, Xu, Ghosh and Tan |
+| Abstract or search summary only | Donoho and Johnstone (1998), Nobel, Fryzlewicz (2007), Pötzelberger |
 
 "Nothing found" below means a limited search, not a proof of novelty.
 
