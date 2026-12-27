@@ -51,10 +51,16 @@ structure Retained (f : ℝ → ℝ) (S : Bins) (α γ U : ℝ) (N : ℕ → ℕ
       ∀ x, Interior S (W i) (V i) x → ∀ Y ∈ I i x,
         Spaced f Y α γ (A i) (W i) (V i) K (Z i) x (c*U^α) ε
 
+/-- The same events also retain the raw bounds used in window comparisons. -/
+def Observed (f : ℝ → ℝ) (S : Bins) (l U : ℝ) (N : ℕ → ℕ) (A W V : ℕ → ℝ)
+    (I : (i : ℕ) → ℝ → Set (Fin (N i) → ℝ)) : Prop :=
+  ∃ B > (0:ℝ), ∃ b > (0:ℝ), ∀ᶠ i in atTop, ∀ x, Interior S (W i) (V i) x → ∀ Y ∈ I i x,
+    Evidence f Y l U (A i) (W i) (V i) x B b
+
 theorem prepare (reg : Regime atTop N V W A) (hf : H1Density f) (P : Conditions f D S l U)
     (hs : S.Nonempty) (ha : 0 ≤ α) (hg : 0 ≤ γ) (hK : 0 ≤ K) :
     ∃ I, ∃ T > (0:ℝ), ∃ c > (0:ℝ), ∃ δ > (0:ℝ), ∃ R > (0:ℝ), ∃ M > (0:ℝ), ∃ J > (0:ℝ),
-      Retained f S α γ U N A W V K I T c δ R M J := by
+      Retained f S α γ U N A W V K I T c δ R M J ∧ Observed f S l U N A W V I := by
   have := hf.prob
   obtain ⟨_,hm⟩ := MarkedPieces.model hf P
   have hu := P.pos.trans_le hm.ordered
@@ -77,7 +83,10 @@ theorem prepare (reg : Regime atTop N V W A) (hf : H1Density f) (P : Conditions 
       exact (measureReal_union_le ..).trans (add_le_add h₁ h₃)
     exact fun Y hY => ⟨h₂ Y (not_or.mp hY).1,h₄ Y (not_or.mp hY).2⟩
   choose! I hI htail hgood using he
-  refine ⟨I,T+C,by positivity,c,hc,δ,hd,R,hR,M,hM,J,hJ,?_,?_,?_,?_⟩
+  refine ⟨I,T+C,by positivity,c,hc,δ,hd,R,hR,M,hM,J,hJ,⟨?_,?_,?_,?_⟩,B,hB,b,hb,?_⟩
+  case refine_5 =>
+    filter_upwards [eventually_ge_atTop m] with i hi x hx Y hY
+    exact (hgood i hi x hx Y hY).2.1
   · filter_upwards [eventually_ge_atTop m,reg.level.eventually (eventually_ge_atTop 1)]
       with i hi hL x hx
     exact ⟨hI i hi x hx,(htail i hi x hx).trans (div_le_div_of_nonneg_left
