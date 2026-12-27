@@ -109,6 +109,9 @@ Brownian motion with slope 1.
   gives risk above $0.6509$ from $1.9$ and the
   [wide-bin proof](../notes/bin-response.md#8-averaging-on-the-jump-plateaux)
   gives $R>0.8256>r_*$ from $2.539$.
+  By the [ordered-cut bound](../notes/homogeneous-gap.md#ordered-cuts-and-little-spare-length),
+  at $d=1.9$ and price zero any risk at most $0.8255$ would require
+  a limiting bin count per unit length in $(0.3647,0.97/1.9)$.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   shows where choosing the bins by their fit increases the expected noise.
 * **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)

@@ -118,3 +118,45 @@ for width, price, target in [
         wide = (I(d0*Q(".8256"))+slope_term(d)-slope_term(d0))/I(d)
         assert wide.lo > I(risk).hi and risk*ratios[p] > r
         print("Rescaled plateau bound in millionths", d, wide.lo*10**6//I.S)
+
+
+# Ordered cuts and little spare length at floor 1.9.
+d, score = Q('1.9'), Q('2.914')
+bridge(d, Q(0), score)
+lo, hi = Q('2.61896'), Q('2.61897')
+assert lo**2 < d**3 < hi**2
+
+
+def exp_upper(x):
+    assert x > 0
+    v = Q(1)
+    for j in range(32, 0, -1):
+        v = 1 + v*x/j
+    return 1/v
+
+
+# E[(N(0,1/4)+Gamma(2,2t)-1.5)_+] at t=d^(3/2).
+y = Q('1.5')
+normal_density = Q('.399')
+assert 2*Q('3.14159')*normal_density**2 > 1
+u = 3-lo
+a = normal_density*exp_upper(Q(9, 2))*(Q(1, 2)-(y-1/lo)*Q(3, 10))
+b = (y-lo/2+1/lo)*(Q(1, 2)+normal_density*u)
+b += normal_density*(1-(3-hi)**2/2+u**4/8)/2
+tail = a + exp_upper(3*lo-d**3/2)*b
+assert tail < Q('.0075')
+
+for theta, beta, z, constant, slope in [
+    ('2.75', '9.7', '.3123', '.668', '22.29'),
+    ('3.1', '7.75', '.3938', '.872', '16.71'),
+]:
+    theta, beta, z, constant, slope = map(Q, (theta, beta, z, constant, slope))
+    assert 0 < z < 1 and 8*beta*z*z > theta**2
+    upper = theta/24 + 2*(z-z**3/6+3*z**5/40)/theta
+    # Affine in e. Test the endpoints e=0 and e=1.
+    assert 2*hi*(upper+tail)-d**3/6 < constant
+    assert 2*hi*(beta/theta+y+tail)-d**3/2 < constant+slope
+    print("Ordered cuts at floor 1.9", constant, slope)
+
+for price, slack in [(0, Q('.030')), (Q('1.5'), Q('.028'))]:
+    assert d*Q('.8255')+Q('.668')+(Q('22.29')+price)*slack < score

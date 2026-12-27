@@ -36,7 +36,10 @@ leaves $1.17<\delta<2.539$ for a pointwise failure. The
 [jump bound](bin-response.md#9-a-continuous-test-across-the-cuts) gives
 $R>0.6509$ from $\delta=1.9$ at every price. At that reference width
 the scalar test in §9 of the linked note cannot exceed $0.6781$
-by changing its filters alone.
+by changing its filters alone. At zero price a
+[counterexample at this width](#ordered-cuts-and-little-spare-length)
+would have to leave over $3\%$ of the horizon after assigning the
+minimum width to each bin.
 An independent AI agent checked the exterior and interior tests.
 No human has read this.
 
@@ -2501,13 +2504,149 @@ holds for every rescaled bin length $l\ge1$. This is why changes in
 the width distribution do not affect the calculation. The checker
 verifies that the right side exceeds $dr$ in each row.
 
+### Ordered cuts and little spare length
+
+**Proposition (Computer-assisted).** At $d=1.9$ and fixed price
+$\lambda\ge0$, let $e=1-d\mu$ be the limiting fraction of the horizon
+left after giving the minimum width $d$ to every bin. With empirical
+heights and expected fitting deficit $o(L)$,
+$$
+ 1.9 R(1.9,\lambda) >
+ 2.914-\lambda e-\min\{0.668+22.29e,\ 0.872+16.71e\}.
+$$
+In particular $R\le0.8255$ would require $e>0.030$ at zero price
+and $e>0.028$ at any price through $1.5$. The bound is weak for
+larger $e$. At zero price the [count bound](bin-response.md#a-count-bound-using-three-odd-derivatives)
+therefore restricts a possible failure of the comparison to
+$0.3647<\mu<0.97/1.9$.
+An independent AI agent checked the proof and arithmetic. No human has read this.
+
+**Proof.** We first give a bound at any floor $d>0$. In
+floor-one units write $t=d^{3/2}$ and use $L$ for the rescaled
+horizon. For $\theta,b>0$ put
+$$
+ C=\frac{\theta}{24}+\frac{2}{\theta}
+       \operatorname{arsinh}\left(\frac{\theta}{\sqrt{8b}}\right).
+$$
+Here $P,R,\mu$ are in the original units and $e=1-d\mu$.
+Let $V$ have the law of the sum of an independent $N(0,1/4)$
+and a gamma variable of shape two and rate $2t$. For any $y$ we claim
+$$
+ d(P-R+\lambda\mu)
+ \le 2t[(1-e)C+e(b/\theta+y)+E(V-y)_+]-t^2(1+2e)/6 .
+ \tag{10}
+$$
+
+**The ramps.** At fixed count $m$ the cuts have positions $i+s_i$
+where $0\le s_1\le\dots\le s_{m-1}\le L-m$. Let $U_\pi$ be the
+[unit ramp sum](knot-tilt.md#upper-bound-after-removing-the-noise-squares).
+For each deterministic partition its variance is $m/12$, and (4)
+there bounds the variance of a difference by $\sum_i|s_i-s'_i|$.
+We will use this comparison *after exponentiation*, to avoid a
+bound involving the growing supremum of Brownian motions on a
+long time interval.
+
+For centred Gaussian processes $G,H$ on a finite set, if each
+increment variance of $H$ dominates that of $G$, then
+$$
+ E\max_i e^{G_i-EG_i^2/2}\le E\max_i e^{H_i-EH_i^2/2}.
+$$
+Indeed approximate the maximum by the $p$-norm $f$ for $p>1$.
+Interpolate the Gaussian covariance linearly with derivative
+$D=\operatorname{Cov} H-\operatorname{Cov} G$, subtracting half
+the current variance in each exponential. Writing $z$ for the
+resulting exponential vector, Gaussian integration by parts gives
+derivative $\tfrac12 E\sum_{ij}D_{ij}z_i z_j f_{ij}(z)$ for
+$E f(z)$. Homogeneity gives $\sum_j z_j f_{ij}=0$ and $f_{ij}\le0$
+off the diagonal. Replacing $D_{ij}$ by
+$D_{ij}-(D_{ii}+D_{jj})/2$ therefore proves nonnegativity. One can
+regularise both covariances by the same positive diagonal and
+pass to the limit by Gaussian domination. Send $p$ to infinity.
+Continuous processes on compact sets follow by increasing finite nets.
+
+Apply this to $G=\theta U_\pi$ and
+$H=\theta\sum_i B_i(s_i)$ for independent standard Brownian motions.
+Write $Y_i(u)=\exp(\theta B_i(u)-\theta^2u/2)$,
+$M_0(v)=1$, $M_i(v)=\max_{0\le u\le v}Y_i(u)M_{i-1}(u)$.
+The right side of the comparison is $E M_{m-1}(L-m)$.
+For a deterministic continuous nondecreasing function $F\ge0$,
+$$
+ \max_{u\le v} Y_i(u)F(u)
+ \le F(0)\max_{u\le v}Y_i(u)+
+ \int_0^v\max_{a\le u\le v}Y_i(u)\,dF(a).
+$$
+The last maximum has mean $K(v-a)=E M_1(v-a)$ by independent
+increments and $E Y_i(a)=1$. Use $F=M_{i-1}$ independently of
+$Y_i$ and average at an independent exponential time $T$ of rate $b$.
+Tonelli gives $E M_i(T)\le E K(T)\,E M_{i-1}(T)$ since
+$F(0)+\int_0^\infty e^{-ba}dF(a)=E_T F(T)$.
+The drifted Brownian maximum $\log M_1(T)$ has exponential law
+of rate $q=(1+\sqrt{1+8b/\theta^2})/2$ by the hitting time
+transform. Thus $E K(T)=q/(q-1)$, whose logarithm is
+$2\operatorname{arsinh}(\theta/\sqrt{8b})$.
+Monotonicity gives $E M_i(v)\le e^{bv}E M_i(T)$.
+
+In particular at fixed $m$ the expected supremum of
+$\exp(\theta U_\pi-m\theta C-b(L-m))$ is at most one.
+Sum over $1\le m\le L$ and use Jensen. Even at a random count,
+$$
+ E U_\pi\le C E m+(b/\theta) E(L-m)+\log(L)/\theta .
+$$
+
+**Between the ramps.** On each bin $[a,c]$ of length $1+s$
+the remainder of $-X$ after removing the unit ramps is
+$$
+ \int_{a+1/2}^{c-1/2}\big[W(x)-(W(a)+W(c))/2\big]\,dx .
+$$
+This follows by integration by parts. The bias sum $B$ satisfies
+$B\ge L/12+(L-m)/6+\sum s^2/4$ by expansion. To use the
+last term, subtract $ts/4$ in the integrand above. Extend $W$
+to the line. The resulting integrand is at most
+$$
+ \frac12\sum_{\pm}\sup_{v\ge0}
+ \left[W(x)-W(x\pm(1/2+v))-tv/2\right].
+$$
+At each fixed $x$ this has the law of $V$, by independence of
+the two half lines and the Brownian drift formula. Charge $y$
+on the gaps, then pay the positive excess everywhere.
+This bounds $E(-X-tB)$ by the ramp estimate plus
+$y E(L-m)+L E(V-y)_+-t[L/12+E(L-m)/6]$.
+The unpriced score minus the loss is $2t(-X-tB)$.
+Divide by length and pass to the limit using the
+[mean count law](knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+to prove (10).
+
+**Arithmetic.** At $d=1.9$ the
+[checker](../sim/homogeneous/check-dilation.py) verifies (8) at
+zero price for $dP(d,0)\ge2.914$. Its competitor loses at most
+$\lambda$ per rescaled length at any price. Thus the left of (10)
+is at least $2.914-\lambda e-dR$.
+Take $y=1.5$. Conditioning on the normal term gives
+$$
+ E(V-y)_+=
+ \tfrac12\varphi(3)+(1/t-y)\bar\Phi(3)
+ +e^{-3t+t^2/2}[(y-t/2+1/t)\Phi(3-t)+\tfrac12\varphi(3-t)] .
+$$
+Indeed for the gamma term the mean excess over $a\ge0$ is
+$e^{-2ta}(a+1/t)$. With $2.61896<t<2.61897$ the checker uses
+$\bar\Phi(3)\ge0.3\varphi(3)$ and
+$\Phi(3-t)\le1/2+0.399(3-t)$, giving $E(V-y)_+<0.0075$.
+It bounds $e^{-x}$ from above by the reciprocal of the degree 32
+Taylor sum for $e^x$ at positive $x$, and uses the degree two
+upper sum for $e^{-x}$ in $\varphi(3-t)$. For $(\theta,b)$ use
+$(2.75,9.7)$ and $(3.1,7.75)$ with the degree five Taylor upper
+bound for $\operatorname{arsinh}$ on $[0,1]$. The upper bounds on
+(10) are affine in $e$, so the checker tests them at zero and one.
+
+
 ### Where to resume
 
 Start with $\delta=1.9$ and $\lambda=0$. The
 [continuous test](bin-response.md#9-a-continuous-test-across-the-cuts)
 gives $R>0.6509$ here. Even optimising the filters cannot push that
-test above $0.6781$. It allows a partition to choose nearly equal
-widths without accounting for the score it must beat to be selected.
+test above $0.6781$. The [ordered-cut bound](#ordered-cuts-and-little-spare-length)
+rules out very little spare length. It remains to control the loss
+at more widely spaced cuts.
 
 The [radius-six calculation](knot-noise.md#resuming-the-radius-six-calculation)
 now has [bounds for large peaks](knot-noise.md#how-often-a-large-loss-is-forced).
