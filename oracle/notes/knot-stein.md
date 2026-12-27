@@ -13,6 +13,9 @@ the width cost at the actual cuts. It extends to
 [choosing a tree on the same data](#choosing-a-tree-on-the-same-data).
 Even exponentially many preassigned trees
 [miss the unrestricted optimum in fitting score](#why-preassigned-trees-miss-the-free-optimum).
+For [unrestricted partitions](#switching-between-unrestricted-partitions)
+a Gaussian identity isolates small upward jumps and a second formula
+integrates the competing knots in a Brownian bridge.
 The unrestricted risk comparison remains open.
 
 ## One movable knot, including the option to reject it
@@ -136,6 +139,184 @@ The [comparison for many freely moving cuts](knot-tilt.md#many-movable-knots-nea
 uses the full set of feasible locations near the largest count.
 For the unrestricted penalised optimum, [positive excess is proved
 on part of the parameter range](knot-tilt.md#positive-excess-at-the-penalised-count).
+
+## Switching between unrestricted partitions
+
+**Theorem (Paper).** On a deterministic finite mesh of $[0,L]$ with
+floor $0<d\le L$ and price $\lambda\ge0$, let every feasible partition
+compete. The next two calculations give the same $E(N-m)$ for the
+winner. The first isolates small upward jumps at price zero. The
+second integrates over a single Brownian bridge. An independent AI
+agent checked the proof. No human has read this.
+
+### Which jumps can cost noise?
+
+Use orthonormal white noise coordinates on the elementary mesh
+intervals. Thus $y=f+Z$ for independent standard normal coordinates
+$Z$, with $f$ the projection of the signal $x\mapsto x$. A partition
+also denotes its averaging projection $P$. Given $y$, draw $P,Q$
+independently with probabilities proportional to
+$\exp(\beta(\|Py\|^2-\lambda m_P)/2)$ for $\beta>0$. Denote the
+joint expectation by $E_\beta$. On a bin $I$ of $Q$ of length $l$,
+write $s_i$ for the interior cuts of $P$ measured from the left of
+$I$, and $J_i$ for the right height of $Py$ minus the left height there.
+Put
+$$
+ K_{ij}=\min(s_i,s_j)-s_i s_j/l,\qquad
+ H_I=l(\overline{Py}_I-\bar y_I)^2+
+       J^\top KJ-l\sum_i K_{ii}J_i.
+$$
+Then
+$$
+ E_\beta(\|PZ\|^2-m_P)=\frac{\beta}{2}E_\beta\sum_{I\in Q}H_I.
+ \tag{S}
+$$
+Indeed Gaussian integration by parts on $PZ$ times the probability
+of $P$ gives the trace $m_P$ and a term
+$\beta E_\beta\langle PZ,(P-Q)y\rangle$. Interchange $P,Q$ and
+average. The result is $\beta/2$ times the expectation of
+$$
+ \|(P-Q)y\|^2-\langle (P-Q)f,(P-Q)y\rangle .
+$$
+The square gives the first two terms in $H_I$, by separating the
+mean and the centred steps on each $I$. In the second inner product,
+symmetry gives $2E_\beta\langle f-Qf,Py\rangle$. Integrating the
+line minus its mean against the step at $s_i$ gives $s_i(l-s_i)/2$,
+which proves (S). As $\beta\to\infty$ the left side tends to the
+desired excess by domination. Distinct projections tie on null
+quadrics.
+
+At price zero on a regular mesh with $d$ a multiple of its step,
+retain just partitions with all widths in $[d,2d)$. Every width at
+least $2d$ can be split, almost surely strictly profitably, so the
+limiting winner is unchanged. Apply (S) on this reduced menu. Now
+there are at most two jumps inside $I$ and
+$$
+ H_I\ \ge\ l(\overline{Py}_I-\bar y_I)^2
+         -\sum_i K_{ii}(J_i)_+(l-J_i)_+ .
+ \tag{J}
+$$
+Indeed in the two-jump case the three successive gaps $a,b,c$ satisfy
+$b\ge d>a+c$, so $2K_{12}\le\min(K_{11},K_{22})$. Equal signs cause
+no difficulty. For opposite signs label the positive jump $u$
+and the negative one $-v$. If $u\le l$, the term $lK_{22}v$
+pays for the cross term $-2K_{12}uv$. If $u>l$, apply positive
+semidefiniteness to $(u-l,-v)$ and use the same comparison on
+the remaining terms. Thus only upward jumps smaller than the length
+of the opposing bin can give a negative contribution in (S).
+A small probability of such jumps alone would not control the
+factor $\beta$.
+
+### Integrating one cut at a time
+
+Write $Y(t)=W(t)+t^2/2$. Let $U(t)$ interpolate **the noise** $W$
+linearly between the winning knots. For a possible interior cut $s$,
+freeze all other mesh ordinates. The best score avoiding $s$ is a
+constant $C_s$, attained by a partition $Q_s$ determined by those
+other ordinates. Let $b_s$ be the interpolation of $W$ at
+$s$ using $Q_s$. Write $F_s(z)$ for the best score through $s$ when
+$W(s)=z$. It is the maximum of finitely many strictly convex
+quadratics with positive leading coefficients. If $s$ is infeasible
+omit it throughout. Let $[a_s,c_s]=\{z:F_s(z)\le C_s\}$, possibly
+empty. Write $p_s$ for the conditional Gaussian density of $W(s)$.
+Then the signed contribution at $s$ gives
+$$
+ E(N-m)=
+ \sum_s E\big[(c_s-b_s)p_s(c_s)-(a_s-b_s)p_s(a_s)\big].
+ \tag{B}
+$$
+Take zero for an empty or singleton interval.
+
+To prove this, write $w$ for the vector of cumulative noise ordinates
+excluding zero but including $L$, with covariance $\Sigma$. For a
+fixed partition its interpolated vector is the conjugate of the
+projection by the invertible map from standardised increments to
+ordinates. Thus $N=U^\top\Sigma^{-1}w$. Its ordinary divergence
+$\sum_s\partial_s U(s)$ is the count, since an included ordinate
+has derivative one and an omitted one has derivative zero. This also
+holds off the ties for the selected partition. In coordinate $s$ the
+function $U(s)$ is $z$ outside the interval and $b_s$ inside.
+Integrating against minus the derivative of the Gaussian density
+adds the two jumps displayed in (B). The terminal coordinate is
+always included and gives no jump. This proof uses the full menu
+at any price.
+
+### A bridge with all competitors present
+
+Choose a deterministic open interval $D$ of length at most $d$.
+Apply (B) with its two endpoints added to the observation mesh,
+keeping the set of candidate cuts unchanged. Then condition on the
+exterior path including both endpoints. Adding observations can
+change the conditional densities in (B) but preserves its expectation.
+Write $S$ for the interior candidate sites in $D$. Each partition
+uses at most one. Compute the best score $C$ avoiding all of $S$ and
+its interpolant $b_0(s)$. For $s\in S$, every $F_s$ is exterior
+measurable as a function of $z$. In fact, with $y=z+s^2/2$, it is
+$$
+ \max_{u\le s-d}\left[A(u)+\frac{(y-Y(u))^2}{s-u}-\lambda\right]
+ +\max_{v\ge s+d}\left[B(v)+\frac{(Y(v)-y)^2}{v-s}-\lambda\right],
+$$
+where $A,B$ are the best prefix and suffix scores at feasible mesh
+endpoints. Write $b_t(s;y')$ for the interpolant at $s$ of the best
+partition through $t\ne s$ with $W(t)=y'$. It uses no other value in
+$D$. Define $I_j(q)=\{z:F_j(z)\le q\}$. For fixed ordinates at
+sites $T\subseteq S$, put
+$$
+ D_T(q;z_T)=p_T(z_T)\,
+ P\{W(j)\in I_j(q)\ \text{for all }j\in S\setminus T
+        \mid W|_{D^c}, W|_T=z_T\},
+$$
+where $p_T$ is the Gaussian marginal density given the exterior.
+The probability factors over independent bridges between consecutive
+pinned points, including both ends of $D$. It is a sequence
+of one-dimensional Gaussian transition integrals with interval
+restrictions, divided by the unrestricted endpoint transition densities.
+
+For each $s$, sum with sign $-$ at the lower endpoint $z$ of $I_s(q)$
+and $+$ at its upper endpoint. Denote this operation by $\Delta_s(q)$
+and give empty intervals zero. The conditional contribution to (B) is
+$$
+ \begin{aligned}
+ &\Delta_s(C)\big[(z-b_0(s))D_{\{s\}}(C;z)\big]\\
+ &+\sum_{t\in S\setminus\{s\}}
+ \int_{\{y':F_t(y')>C\}}
+ \Delta_s(F_t(y'))\big[(z-b_t(s;y'))D_{\{s,t\}}(F_t(y');z,y')\big]\,dy'.
+ \end{aligned} \tag{D}
+$$
+Indeed the best alternative avoiding $s$ either uses no site in $D$
+or uses exactly one other site $t$. In the first case its score is
+$C$, in the second $F_t(y')$. All remaining scores must lie below
+that level. Multiplying the conditional density in (B) by the density
+of the other ordinates gives the joint density at this boundary.
+Two distinct partitions avoiding $s$ have score difference a nonzero
+polynomial in the other ordinates alone. Its zero set is null by
+disintegration for almost every exterior, independently of the root
+substituted at $s$. In particular ties between paths through $t$
+affect only a null set of $y'$. Ties through $s$ at the root do not
+matter since all these paths interpolate $s$ by $z$. The integrals are absolutely convergent since for the fixed mesh the roots
+grow at most linearly in the other ordinates, and conditional normal
+densities are bounded. Summing (D) over $S$ gives the cell's contribution
+to Gaussian integration by parts. It need not equal the conditional
+expectation of the realised excess given that exterior.
+
+For fixed $L,d,\lambda$ these formulas recover the unrestricted
+expected excess by first taking the exact mesh winner, then sending
+the mesh size to zero. Include the forced regular partition when
+$L/d$ is an integer. Indeed every other optimal partition has
+[strict slack](noise-response.md#which-bins-can-attain-the-floor)
+and can be approximated on the mesh. The fitted step function is
+almost surely unique. To see this, vary the white noise along an
+indicator of a rational subinterval, conditioning on its orthogonal
+complement. The optimal score is finite convex in that Gaussian
+coordinate by maximisation over heights and cuts. At differentiability
+all winning heights have the same integral over the subinterval.
+Use countably many intervals. Adjacent winning heights differ almost
+surely by the strict-slack proof, or by the continuous Gaussian laws
+on the forced grid. Thus the partition is unique. Compactness gives
+convergence of cut locations and eventual agreement of counts.
+The squared path supremum and the fixed floor give an integrable
+bound on $N$ independent of the mesh. This passage applies to the
+total expectation, with no claim about individual boundary densities.
 
 ## Selection from a fixed tree
 
