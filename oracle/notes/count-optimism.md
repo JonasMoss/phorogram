@@ -19,8 +19,11 @@ in the least-squares setting of section 6. This is a paper proof for
 strictly positive nonconstant $C^1$ densities, all feasible counts and
 minimum width $w\to0$ with $n^{1/3}w$ tending to a positive constant
 or to infinity. It uses exact expected optimism at each count. The
-proof includes a limit formula at the maximum count. The Brownian
-derivative at signed prices and the final selection bound are in Lean.
+proof includes a limit formula at the maximum count. For the linear
+density that count is [locally best](#does-perfect-cic-take-the-largest-count)
+in the limit but loses for small positive width constants (Paper).
+The Brownian derivative at signed prices and the final selection
+bound are in Lean.
 
 [Section 7](#7-perfect-cic-below-the-cube-root-width) extends the risk
 comparison to much smaller widths, including $w=1/n$. The common
@@ -32,9 +35,10 @@ section 7 gives a finite-sample counterexample for the linear density.
 
 *No human has read this version. Two independent AI referees reviewed
 section 8 and the sparse cluster argument it uses at commit 6f737523.
-Two more reviewed sections 6 and 7, one each, and found no gap
-([reports](../reviews/perfect-cic-referee.md)). The paper arguments in
-sections 2 to 4 remain unrefereed drafts. The literature
+Two more reviewed sections 6 and 7 at e63d59ff, one each, and found
+no gap ([reports](../reviews/perfect-cic-referee.md)). The paper arguments
+in sections 2 to 4 and the later comparison with the largest count
+in section 6 remain unrefereed drafts. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
 *from the repository root.*
 
@@ -1024,6 +1028,173 @@ need only countably many choices, taking tolerances down to zero. The
 same pathwise lower bound excludes coarse counts eventually, since
 $Z$ stays bounded almost surely. Thus the selected losses per length
 also converge almost surely.
+
+### Does perfect CIC take the largest count?
+
+**Paper.** No. For $f(x)=1/2+x$ the largest count is a **strict local**
+minimum of the limiting loss for every fixed $c>0$. But for small
+fixed $c$ it loses to counts far below it. The arguments in this
+subsection have had no AI referee. No human has read this.
+
+Use the assumptions of [the result](#the-result) in section 6. Write
+$d_c$ for its loss curve in $nw$ units, $z=kw$ for the fraction of
+available bins up to rounding, and $Z_c=\arg\min d_c$. The benchmark
+$d_c(1)=1+c^3/12$ is the loss of equal bins at the width floor.
+Only when $1/w$ is an integer does the largest count force all widths
+to equal $w$. Even $\hat k w\to1$ would allow a growing number of
+missing bins. For a literal finite-sample example take $n=T^3$ and
+$w=1/T$ for integer $T\ge2$. With positive probability each unit
+of the rescaled grid gets $T^2$ observations. The packed fit then
+ties one bin in training score but has strictly positive fixed-cut
+optimism, so perfect CIC cannot take it.
+
+#### How far below the largest count?
+
+**Paper.** As $c\downarrow0$, uniformly over $z_c\in Z_c$,
+$$
+ z_c\sim\frac{c}{(18\log(1/c))^{1/3}},\qquad
+ d_c(z_c)\sim\frac{c}{12}(18\log(1/c))^{2/3}.
+$$
+Thus the optimal fraction and the ratio of the optimal loss to the
+packed loss both tend to zero. These are limits of the curves obtained
+by first sending $n$ to infinity at fixed $c$.
+
+To see this, take arbitrary $c_j\downarrow0$, $z_j\in Z_{c_j}$.
+At each fixed $c_j$ use $w=c_j n^{-1/3}$ and a deterministic feasible
+count nearest $z_j/w$. Use fits within one unit of total score,
+which suffice in both sections 6 and 7. By (1) and the hindsight
+limit, choose $n_j$ increasing so fast that at this count $kw/z_j$,
+$nw E L_k/d_{c_j}(z_j)$ and $E L_k/E\min_i L_i$ are all within
+$1/j$ of one. Also require $nw/\log n\ge j$.
+
+Along this diagonal [the small-width count curve](fit-then-count.md#statement-and-consequences)
+applies with $\Lambda\sim2\log(1/c_j)$ and $v=f$. By the hindsight limit there,
+$E L_k/(\Lambda/n)^{2/3}$ tends to the minimum of the small-width loss
+curve. The tail bounds (7) therefore keep $k/(n/\Lambda)^{1/3}$ in
+a compact subset of $(0,\infty)$.
+By (6) there and [uniqueness for the linear density](#explicit-answer-for-the-linear-density),
+this rescaled count tends to $(6\max f)^{-1/3}=9^{-1/3}$, and
+$E L_k\sim(9\Lambda/n)^{2/3}/12$. Multiplying by $w$ for the count
+and $nw$ for the loss gives the two equivalents. The diagonal uses
+no uniformity in $c$ of the fixed-width theorem.
+
+#### An explicit range
+
+**Paper.** For every $0<c\le1/50$,
+$$
+ d_c(1/500)<0.83<d_c(1).
+$$
+Consequently for each such $c$, with probability tending to one both
+perfect CIC and hindsight leave a positive fraction of the bins unused,
+by [count localisation](#the-limiting-correction-also-works).
+This conservative bound needs no small-width asymptotic.
+
+Take $k/T\to1/500$, put $a=\sqrt{nw^3}$ and use $B,N,X$ from
+[the path bound](#a-uniform-path-bound) for the fitted partition.
+Write $b=\limsup E B/T$, finite by (4). In $E N/T$ and $E X/T$ we
+may replace $U$ by $U^0$ while keeping the selected cuts. Indeed the
+uniform coupling error $e$ excluding the bridge is $o_{L^2}(1)$.
+Its noise sum divided by $T$ is at most $4e^2 k/T$ and the bridge's
+is bounded by $9U^0(T)^2/(4T^2)$. Apply Cauchy–Schwarz and (3) to
+the mixed terms. In $X/T$, integration by parts costs at most $2ae$
+for the coupling error. The bridge has derivative bounded by
+$3|U^0(T)|/(2T)$, so Cauchy–Schwarz against $\sqrt{B/T}$ suffices.
+
+For lengths in $[h,2h)$, $h=1,2,4,\ldots\le T$, group starts in
+cells of length $h$. At most one such bin starts in each cell.
+Its contribution to $N$ is bounded by $Y$, the squared oscillation
+of $U^0$ over that cell and the next two, truncated at $T$, divided
+by $h$. On this window $U^0$ runs for at most $9h/2$ units of Brownian time.
+Thus $\Pr(Y>u)\le4e^{-u/9}$. Indeed the maximum rise and fall each
+have the law of the maximum of absolute Brownian motion by reflection
+at the running minimum or maximum. Use the reflection principle and
+the bound $\Pr(Z>x)\le e^{-x^2/2}/2$ for standard normal $Z$, $x\ge0$.
+Charge 81 per selected bin and
+$(Y-81)_+$ for **all** cells, at most $2T+O(\log T)$ over all scales.
+This gives
+$$
+ \limsup E N/T\le81/500+72e^{-9}<0.171.
+$$
+
+For the cross term take $r=0.06$ and
+$M_x=\sup_{0\le y\le T}\{U^0(x)-U^0(y)-r|x-y|\}$.
+In either direction the Brownian clock runs at speed at most $3/2$,
+so the supremum on that side is bounded in law by the all-time
+maximum of Brownian motion with drift $-2r/3$, of mean $3/(4r)$.
+Hence $E M_x\le25$. On $I=[l,u]$ the contribution to $-2X$ is
+$$
+ a\int_I[2U^0(x)-U^0(l)-U^0(u)]\,dx
+ \le a r |I|^2+2a\int_I M_x\,dx .
+$$
+Since $a\sum_I |I|^2\le\sqrt{12TB}$, this bounds $-2E X/T$ by
+$r\sqrt{12 E B/T}+50a+o(1)$. The equal-width trial at this count
+has expected training cost per length at most $a^2(T/k)^2/12$,
+with limit at most $1/6$. Optimality for $B-N+2X$ now gives
+$$
+ b\le1/6+0.171+0.06\sqrt{12b}+50(1/50)^{3/2},
+$$
+so $b<0.65$ and (1) gives the claim.
+
+#### Why removing a small fraction of the bins hurts
+
+**Paper.** For each $c>0$ there is $\eta_c>0$ with
+$d_c(z)>d_c(1)$ for $1-\eta_c<z<1$. Here the fraction $z$ is fixed
+in the limit in $n$. The result does not compare adjacent integers.
+
+First use the homogeneous curves $s_t,d_t$ of section 6 with slope
+$t>0$ and unit noise variance, writing $H_t(P)=H_t(P,0)$.
+For $y=1/(1+\epsilon)$ and sufficiently small $\epsilon>0$,
+$$
+ d_t(y)-d_t(1)\ge A\sqrt\epsilon,\qquad
+ s_t(1)-s_t(y)\ge A\sqrt\epsilon
+$$
+for some $A>0$, uniformly for $t$ in any compact subinterval of
+$(0,\infty)$. Indeed take horizon $m(1+\epsilon)$ and $m$ bins.
+The [many-cut comparison](knot-tilt.md#many-movable-knots-near-the-largest-count),
+equations (1)–(3), bounds both the expected excess $E(N-m)$ of an
+exact fit and the expected improvement in training score over equal
+bins from below by a constant times $m\sqrt\epsilon$. For the latter,
+the maximum of $C$ there dominates the equal-bin trial in expectation,
+since replacing $N$ by $m$ preserves its mean on that trial. For loss,
+the bias is at least that of equal bins by Jensen. The equal-bin
+benchmarks per length differ from their endpoint values by
+$O(\epsilon)$. Let $m\to\infty$ and use (1) here.
+
+For uniformity in $t$, the positive margin
+$E|t+\sqrt2 Z|-t$ for standard normal $Z$ has positive minimum on the
+compact interval. In the linked proof the ramp comparison is independent
+of $t$ before multiplication by $2t$. In its remainder bound use the
+smallest $t$ in the negative quadratic drift defining $V_j$, bounding
+all prefactors by their compact suprema. The strip estimate (6) is
+independent of $t$, and the bias and linear errors on the strips have
+bounded coefficients there. The trial block sizes in the two cases
+of the proof and the estimates on $h_k$ do not depend on $t$. Thus
+the same small slack suffices throughout.
+
+For every finite $P$,
+$$
+ H_t(P)=\min_{0<y\le1}\{s_t(y)+Py\}<s_t(1)+P.
+$$
+The equality follows from (1) and (5). Indeed (3) and the bias
+lower bound $B/T\ge t^2/(12y^2)$ exclude small counts with arbitrarily
+high probability by comparison with a nearly packed grid. On the
+remaining compact range use (1) and continuity. The strict inequality
+follows from the training improvement above. Any minimiser $y$ is
+therefore interior, and $P$ supports it since
+$H_t(Q)-Qy\le s_t(y)$ for every $Q$, with equality at $P$. In particular
+$C_t(P)=d_t(y)$. As $P\to-\infty$ all these minimisers tend to one
+uniformly in the compact slope range, since
+$|P|(1-y)\le s_t(1)-s_t(y)$ for $P<0$ and (3) bounds $s_t$ below
+uniformly. Hence for all sufficiently negative $P$,
+$C_t(P)>1+t^2/12$ throughout that range.
+
+Finally integrate with $v=f$, $t=c^{3/2}/\sqrt v$ and $P=p/v$.
+The strict training inequality gives $h(p)<s(1)+p$ at every finite
+$p$. Thus every supporting $p_z$ tends to $-\infty$ as $z\uparrow1$.
+A finite limit point would contradict continuity of $s$ at 1, and
+testing $h$ with bins of length two excludes $+\infty$. For $z$ close
+enough to one the strict loss inequality now holds at every $x$.
+Integrating it against $v$ gives the result.
 
 ### Larger minimum widths
 

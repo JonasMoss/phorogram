@@ -282,13 +282,17 @@ $$n^{2/3}\,\mathbb EL_k\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}
 (Paper). This is Theorem 1 with the price $p/f(x)$ in place of $\lambda$, and with $\mathcal C$ extended to negative prices. In Lean:
 prices exist for Brownian motion with one slope ([`support_interior`](../lean/HistogramAIC/Support.lean)), and $\mathcal C$ is the derivative of the optimal score at
 prices of both signs ([`brownian_deriv_signed`](../lean/Penalised/BrownianPeak.lean)).
-Three things follow:
+Four consequences are useful here.
 
 * **Perfect AIC is never worse than equal bins of width $w$, to first order, when $w$ is of order $n^{-1/3}$** (Paper). The largest number of bins has no
   finite price. It is the limit of price $-\infty$, and it forces nearly all bins to have the least width. Its loss is that of equal bins,
   $n^{-2/3}\bigl(\frac1c+\frac{c^2}{12}\int f'^2\bigr)$. Perfect AIC has the least loss over all numbers, so at most this. At the best $c$ that is $r_*J^{1/3}$, the constant of the
-  best equal bins. A price $\lambda\ge0$ cannot do the same where $K_*I>r_*J^{1/3}$. For slope 1 and least width 1, equal bins beat all 14 ordinary prices
-  tried, from $-80$ to $9$ (Simulation, [code](../sim/cic/packed.cpp), [output](../sim/cic/packed.txt)). Whether some price does better is open.
+  best equal bins. A price $\lambda\ge0$ cannot do the same where $K_*I>r_*J^{1/3}$.
+
+* **Is the largest count best?** For $f=\frac12+x$ it is a strict local minimum of the limiting loss as a function of $kw$ at every $c>0$.
+  At small fixed $c$ a much smaller count wins (Paper, [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count), no AI referee).
+  For slope 1 and least width 1, equal bins beat all 14 ordinary prices
+  tried, from $-80$ to $9$ (Simulation, [code](../sim/cic/packed.cpp), [output](../sim/cic/packed.txt)). Whether some price does better at that slope is open.
 
 * **At smaller widths perfect AIC and hindsight do not remove the logarithm** (Paper). There they only find the best ordinary price. In the local model (Brownian motion with slope one,
   bins of length at least $\delta$) the best number has loss
