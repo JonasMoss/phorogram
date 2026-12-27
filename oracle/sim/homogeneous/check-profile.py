@@ -104,3 +104,67 @@ for _ in range(len(a)):
 assert all(a[i] >= value + a[j] for i, j, value in net)
 assert Q("1.19376550") < lower <= upper < Q("1.19376552")
 print("Relaxed two-profile LP lies in (1.19376550, 1.19376552)")
+
+# Two arbitrary labels. For x in standard units, integrate the Taylor
+# lower polynomial against y^power on [0,x], or just evaluate it.
+def gaussian(x, power=None):
+    term = Q(1)
+    total = Q(0)
+    for j in range(40):
+        total += term if power is None else term*x**(1+power)/(2*j+1+power)
+        term *= -x*x/(2*(j+1))
+    return total
+
+
+c = Q(".3989422804")
+assert 2*pi_hi*c**2 < 1
+chi = [0, 153818, 184519, 202691, 215445, 225191, 233034, 239571]
+normal = [[], [], [0], [43073], [67449, 0], [84163, 25335],
+          [96743, 43073, 0], [106758, 56595, 18002]]
+assert len(chi) == len(normal) == 8
+for n, point in enumerate(chi, 1):
+    x = Q(point, 10**5)
+    assert 2*c*gaussian(x, 2) >= 1-Q(1, n)
+    e = mu*(x*x+2)*gaussian(x)
+    gain = n*e
+    if n > 1:
+        gain += Q(n, 24)*(2*mu-e)*(n-1-Q(1, n-1))
+    k = 8-n
+    assert len(normal[k]) == k//2
+    for i, quantile in enumerate(normal[k], 1):
+        z = Q(quantile, 10**5)
+        assert c*gaussian(z, 0) >= Q(1, 2)-Q(i, k)
+        gain += Q(k, 8)*mu*gaussian(z)*(1 if 2*i == k else 2)
+    assert gain - (t+eps)/6 > Q(".9654")
+print("All two-profile certificates at h=1/8 exceed 0.9654")
+
+# Several labels. In standard units the radial quantiles are shared
+# across meshes, so check each one once.
+def radius(n):
+    if n == 1:
+        return Q(0)
+    lo, hi = 0, 400000
+    while hi-lo > 1:
+        mid = (lo+hi)//2
+        if 2*c*gaussian(Q(mid, 100000), 2) >= 1-Q(1, n):
+            hi = mid
+        else:
+            lo = mid
+    x = Q(hi, 100000)
+    assert 2*c*gaussian(x, 2) >= 1-Q(1, n)
+    return x
+
+
+quantiles = [radius(n) for n in range(1, 82)]
+for H, J, m, target in [(16, 2, 20, "1.18"), (32, 3, 39, "1.01"), (64, 4, 81, ".99")]:
+    assert 1 <= Q(m,H) <= 4 and m <= len(quantiles)
+    for n, x in enumerate(quantiles[:m], 1):
+        # Total expected reward in units of sqrt(2*h/pi) before bias.
+        e = (x*x+2)*gaussian(x)
+        f = n*e
+        if n > 1:
+            f += Q(n, 3*m)*(2-e)*(n-1-Q(1, n-1))
+        f += Q(2, 3*m)*(Q((m-n)**2, J-1)-(J-1))
+        assert f > 0
+        assert 2*f*f > pi_hi*H*(Q(target)+(t+eps)*Q(m,H)**2/6)**2
+    print("All %d-profile certificates at h=1/%d and K=4 exceed %s" % (J, H, target))

@@ -252,4 +252,72 @@ summing to $1/8$ per scenario and balancing inflow and outflow at every
 labelled state. The profiles cancel. For the upper bound on the
 relaxation the checker gives eight charges, constructs profiles by
 iteration and verifies all 8,800 inequalities. These results leave
-larger profile families, different couplings and longer updates open.
+larger profile families and longer updates open.
+
+### Arbitrary couplings at four meshes
+
+**Computer-assisted.** Still at $\delta=1.9$, $\lambda=0$, $q=1$,
+every two-profile certificate at $h=1/8$ satisfies $U>0.9654$,
+already on the cycle $m=8$. This includes arbitrary probabilities
+and couplings of the labels. An independent AI agent contributed this
+argument and checked the numbers. No human has read this.
+
+To realise the optimal phase coupling in the proof of (P), first
+assign each phase $r$ independently to a label $j$ with probability
+$m q_{jr}$. Given the assignment, draw $k$ with probabilities equal
+to the group sizes divided by $m$. Then draw the innovation independently
+and use the prescribed coupling for $l$ conditional on $(k,Z,D)$.
+Select the phase uniformly in group $k$ in marginal law, letting the
+choice depend on the innovation. This preserves $q_{kr}$ and the
+conditional mean argument since the assignment gives no further
+information about $l$ given $(k,Z,D)$.
+
+Fix an assignment. Let $n$ be the size of the group containing phase
+zero and $b=8-n$ the other size. When drawing from the first group,
+give phase zero the upper $1/n$ tail of $S$ and order the other $n-1$
+phases by decreasing $u$. Write $e_n$ for the expectation of $S$ times
+the indicator of this tail. The second group orders its phases by
+decreasing $Z$. The resulting lower bound per unit length is
+$$
+ n e_n+
+ \frac n{24}(2\mu-e_n)\left(n-1-\frac1{n-1}\right)
+ +\frac{2b\sqrt h}8\sum_{i=1}^{b-1} I(i/b) -t/6 .
+$$
+Omit the second term for $n=1$ and the third for $b=0$. At phase zero
+the random reward is $S-hZ$ and the $Z$ contribution averages to
+zero by symmetry. For the other phases in that group, conditional
+on $S$, the angle means in order are $1-(2i-1)/(n-1)$ for
+$1\le i\le n-1$. The coefficients of $Z$ decrease by at least $2h$
+between successive phases. Summing with exactly this spacing gives
+the second term since the angle means have nonnegative partial sums
+and total zero. The same spacing bound with Gaussian quantiles gives
+the third term.
+
+The [checker](../sim/homogeneous/check-profile.py) verifies all eight
+cases. For an upper bound $x$ on the $1-1/n$ quantile of
+$S/\sqrt h\sim\chi_3$ it uses $e_n\ge\mu(x^2+2)e^{-x^2/2}$ by
+integrating the density $2x^2\varphi(x)$. The total coefficient of
+$e_n$ is positive. It encloses the quantiles by integrating the Taylor
+lower polynomial for $e^{-v}$ through degree 39 at $v=x^2/2$, and
+likewise checks upper bounds on the absolute normal quantiles.
+
+The same argument works for $J\ge2$ and other meshes. In every group
+of size $b$ missing zero, sort by angle instead of $Z$. Its contribution
+is at least $2\mu(b^2-1)/(3m)$, also valid for an empty group. Sum
+these estimates and use Cauchy–Schwarz on the $J-1$ sizes. The group
+containing zero has cut reward $\ell S-hZ-t\ell^3/6$ at zero, giving
+the following bound valid after minimising over $n=1,\ldots,m$,
+with the second term again omitted for $n=1$.
+$$
+ n e_n+\frac{n}{3m}(2\mu-e_n)\left(n-1-\frac1{n-1}\right)
+ +\frac{2\mu}{3m}\left[\frac{(m-n)^2}{J-1}-(J-1)\right]-t\ell^2/6 .
+$$
+The checker gives these further strict lower bounds on $U$ at the
+same tuning with $K=4$. Fewer profiles are covered by allowing labels
+of zero probability.
+
+| $h$ | $J$ | $m$ | Bound |
+|---:|---:|---:|---:|
+| 1/16 | 2 | 20 | 1.18 |
+| 1/32 | 3 | 39 | 1.01 |
+| 1/64 | 4 | 81 | 0.99 |
