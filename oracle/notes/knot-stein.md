@@ -15,7 +15,9 @@ Even exponentially many preassigned trees
 [miss the unrestricted optimum in fitting score](#why-preassigned-trees-miss-the-free-optimum).
 For [unrestricted partitions](#switching-between-unrestricted-partitions)
 a Gaussian identity isolates small upward jumps and a second formula
-integrates the competing knots in a Brownian bridge.
+integrates the competing knots in a Brownian bridge. Even the full width cost
+[can fail to cover a negative conditional switching term](#why-averaging-over-a-whole-cell-is-still-insufficient)
+when the exterior path is frozen.
 The unrestricted risk comparison remains open.
 
 ## One movable knot, including the option to reject it
@@ -293,7 +295,8 @@ polynomial in the other ordinates alone. Its zero set is null by
 disintegration for almost every exterior, independently of the root
 substituted at $s$. In particular ties between paths through $t$
 affect only a null set of $y'$. Ties through $s$ at the root do not
-matter since all these paths interpolate $s$ by $z$. The integrals are absolutely convergent since for the fixed mesh the roots
+matter since all these paths interpolate $s$ by $z$. The integrals
+are absolutely convergent since for the fixed mesh the roots
 grow at most linearly in the other ordinates, and conditional normal
 densities are bounded. Summing (D) over $S$ gives the cell's contribution
 to Gaussian integration by parts. It need not equal the conditional
@@ -317,6 +320,120 @@ convergence of cut locations and eventual agreement of counts.
 The squared path supremum and the fixed floor give an integrable
 bound on $N$ independent of the mesh. This passage applies to the
 total expectation, with no claim about individual boundary densities.
+
+### Why averaging over a whole cell is still insufficient
+
+**Theorem (Paper).** Consider zero price on $L=2d+r$ with $0<r<d$.
+Every optimum almost surely has one cut $s\in[d,d+r]$. For each
+fixed $d>0$, as $r\downarrow0$,
+$$
+ \frac{E(N-2)}{\sqrt r}\ \longrightarrow\
+ \frac{4}{\pi\sqrt{d/2}}\,e^{-d^3/4}>0. \tag{E}
+$$
+But take $d=6^{1/3}$ and condition on the exterior of the centred
+cell of length $d$. For all sufficiently small $r$ the sum of (D)
+over the whole cell, in the limit of fine meshes, is **negative**
+on an open set of exterior endpoint data of positive probability.
+Even adding the full width cost $B+2-r_*L$ in conditional mean
+does not restore the sign. An independent AI agent checked the
+proof. No human has read this.
+
+**Proof.** Write $Z(t)=W(t)-tW(L)/L$ in this calculation, and
+$K(t,s)=\min(t,s)-ts/L$, $k_s=K(s,s)$. Parameterise $s=d+ru$,
+$0\le u\le1$. The optimal split maximises
+$$
+ (Z(s)-Lk_s/2)^2/k_s,\qquad N=W(L)^2/L+Z(s)^2/k_s .
+$$
+A split strictly improves on the unsplit score almost surely, even
+if just $s=d$ is offered. Set $A=(Z(d)+Z(d+r))/2$ and
+$D=Z(d+r)-Z(d)$, now using $D$ for a difference. Then
+$$
+ Z(d+ru)=A+(u-1/2)D+\sqrt r\,B_0(u)
+$$
+where $A,D$ and the standard bridge $B_0$ are independent.
+The unconditional means are zero, with variances
+$a=d/2$, $b=2dr/(2d+r)$ for $A,D$. Given equal values $m_0$
+of $Z$ at the two cell endpoints, the means are $m_0,0$ with
+variances $v=(d-r)/4$, $w=r(1-r/d)$. These identities follow
+by taking the sum and difference of the two ordinates at $d,d+r$
+in the bridge covariances on lengths $L$ and $d$.
+
+First use finitely many candidate cuts including $d,d+r$. The sum
+of the conditional contributions (D) equals
+$$
+ \mathcal T_r=E\left[\frac{Z(s)}{k_s}
+ \left(\frac a v(A-m_0)+(u-1/2)\frac b w D+\sqrt r B_0(u)\right)
+ \right]-1 , \tag{F}
+$$
+with expectation under this bridge law and $s$ the winning cut.
+Indeed the noise interpolant with its global linear part removed
+is $K(\cdot,s)Z(s)/k_s$. Its ordinary divergence on the vector of
+candidate ordinates is one, since only the chosen coordinate has
+derivative one. Integrate against the negative gradient of the
+conditional Gaussian density, then subtract this ordinary divergence
+to leave exactly the jumps in (B). The inner product with the negative
+log-density gradient multiplies the centred vector by the conditional
+inverse covariance and then the unconditional covariance $K$.
+Both covariances factor as $T\operatorname{diag}(a,b,C)T^\top$,
+with $v,w$ replacing $a,b$ in the conditional case. Here $T$ is
+the same invertible reconstruction from the two endpoint modes and
+the interior bridge ordinates, with $C$ the latter's covariance.
+The product therefore multiplies the three parts by $a/v,b/w,1$.
+The removed global linear part integrates to zero.
+
+For unequal cell endpoints replace $m_0$ by their mean and centre
+$D$ in the parentheses at $r/d$ times their difference. The
+conditional law on the candidate interval is equivalent to the
+unconditional one, since only the two Gaussian endpoint modes change.
+Thus [uniqueness of the split](knot-two.md#continuous-cut-locations)
+and domination by a constant times $1+\sup |Z|^2$ for fixed parameters
+give (F) also in the limit of dense candidate sets. For fixed $r$
+this expression is continuous in the cell endpoints by Gaussian
+domination in $(A,D)$ on compact parameter sets, keeping the rule
+for choosing $s$ fixed in these variables.
+
+Couple $A=m_0+\sqrt v\,G$, $D=\sqrt w\,H$ with independent standard
+normals, also independent of the bridge. Put
+$$
+ v_0=d/4,\quad A_0=m_0+\sqrt{v_0}\,G,\quad
+ T(u)=(u-1/2)H+B_0(u),\quad c=d^2/2.
+$$
+Since $k_s=a+r/4-r^2(u-1/2)^2/L$, subtracting
+$(A-La/2)^2/a$ from the split objective and dividing by $\sqrt r$
+gives almost surely uniform convergence to $2(A_0-c)T(u)/a$.
+Thus the selected $T(u)$ tends to its maximum for $A_0>c$ and
+its minimum for $A_0<c$. The process $T$ has the law of
+$W(u)-W(1)/2$ on the unit interval, so these extrema have means
+$\pm\sqrt{2/\pi}$ by reflection. Subtract
+$E[A(A-m_0)/v]=1$ in (F) before dividing by $\sqrt r$.
+The remaining integrand is bounded for small $r$ by a constant times
+$1+G^2+H^2+\|B_0\|_\infty^2$. Expanding the product and taking
+expectations gives, with $z=(c-m_0)/\sqrt{v_0}$,
+$$
+ \lim_{r\downarrow0}\frac{\mathcal T_r}{\sqrt r}
+ =\frac{\sqrt{2/\pi}}a E[(A_0+2(A_0-m_0))\operatorname{sgn}(A_0-c)]
+ =\frac{\sqrt{2/\pi}}a
+ \left[m_0(1-2\Phi(z))+6\sqrt{v_0}\,\varphi(z)\right].
+$$
+Choose $d=6^{1/3}$ and $m_0=c/3$. Then $z=2\sqrt6/3$ and
+$m_0/\sqrt{v_0}=z/2$. By the upper Mills bound the bracket divided
+by $\sqrt{v_0}$ is at most $-z/2+7\varphi(z)<0$, since
+$e^{4/3}>3.6$ and $1/\sqrt{2\pi}<0.4$. Also
+$B+2-r_*L\le r^2(3d+r)/12$ by the width identity. Continuity and
+the positive joint endpoint density give the claimed open set.
+
+Finally leave the common level random. Without conditioning, use
+$m_0=0$, $v=a$, $w=b$ in (F). The expression is exactly $E(N-2)$,
+and the same expansion gives
+$\sqrt{2/\pi}\,E[2A_0\operatorname{sgn}(A_0-c)]/a$
+with $A_0\sim N(0,a)$, proving (E). The leading term in the
+average of (F) is unchanged even if the difference of the cell
+endpoints is held fixed. Indeed $A$ is independent of this
+difference by reflection symmetry, so its variance remains $a$.
+Averaging the common mode term in (F) conditional on $A$ gives
+$A$ by Gaussian regression. The mean shift of $D$ is $O(r)$
+for a fixed difference and $b/w\to1$. This identifies precisely
+what fails when conditioning on the entire exterior in this example.
 
 ## Selection from a fixed tree
 
