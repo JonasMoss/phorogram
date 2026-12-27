@@ -12,12 +12,11 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.030004 < C ≤ 3/(2 cube_root(30)) = 0.48274469… .
+    0.1147 < C < 0.4295.
 
-The upper bound is improved to 0.4295 in [parabolic-excursions.md](parabolic-excursions.md).
-
-The simulation below suggests about 0.22. Its interval is probabilistic.
-The analytic bounds above require no simulation.
+The lower bound is in section 3 and the upper bound in
+[parabolic-excursions.md](parabolic-excursions.md). Both use rational
+arithmetic. The narrower interval in section 6 is probabilistic.
 
 ## 1. Existence, bounded boundary error and a scaling identity
 
@@ -109,40 +108,77 @@ Consequently A(T)/T ≤ 1/T + T²/60. Minimize at T³=30 to get the upper
 bound. The improvement over deterministic equal spacing is a factor
 5^(-1/3) in this bound alone.
 
-## 3. A deterministic lower bound from sliding windows
+## 3. A lower bound by tracking Brownian motion
 
-Fix r,t>0 and L=2r+t. Slide a window [x,x+L] inside [0,T]. Let G_x be
-the distance between the vertical ranges of W on its first and last
-r units, zero if they overlap. Set λ=9r²/32. If both strips contain
-knots, the polygonal interpolant of W at the knots has derivative p
-satisfying G_x² ≤ L integral_window p² by Cauchy-Schwarz. Thus
+**Computer-assisted.** For every $T>0$, $A(T)/T>0.1147$ with the same
+strict margin for all $T$. An AI agent checked the argument. No human
+has read it. Only the last arithmetic step uses a [program](../sim/brownian_lower.py).
 
-    integral_0^{T-L} min(G_x²/L², λ) dx
-        ≤ Q + 2λ sum_i (h_i-r)_+ ≤ Q+B.
+Write $P$ for the polygon through the chosen points of $W$, including
+the two endpoints. Its energy $\int P'^2$ is exactly $Q$. A curve of
+small energy must stay far from Brownian motion in mean square. Yet
+if $B$ is small, the knots force $P$ to follow the path closely.
+The second assertion needs a bound simultaneous over all chords, since
+the choice of knots can use the whole path.
 
-The first bound uses Fubini and the measure of starts whose first or
-last strip lies in a single gap. The second uses
-max_h (h-r)_+/h³ = 4/(27r²). This holds simultaneously for all pinned
-partitions. Take infimum and expectation, divide by T, send T to infinity.
+**Cost of tracking.** For $\lambda>0$,
+$$
+\mathbb E\inf_P\left\{Q+\lambda^2\int_0^T(W-P)^2\right\}
+\ge \lambda T/2 .
+$$
+Subtract the line joining the endpoints from both paths. Its energy
+$W(T)^2/T$ adds to that of the residual polygon and has mean one.
+In the orthonormal sine basis of $[0,T]$ the residual Brownian bridge
+has mean square coefficient $1/\omega_k^2$ at $\omega_k=\pi k/T$,
+$k\ge1$, since its covariance $\min(s,t)-st/T$ is the Dirichlet
+Green kernel of $-d^2/dt^2$. For bridge coefficient $w$ and residual
+polygon coefficient $p$, Parseval gives the contribution
+$$
+\omega_k^2p^2+\lambda^2(w-p)^2
+\ge \frac{\lambda^2\omega_k^2}{\lambda^2+\omega_k^2}w^2 .
+$$
+Taking expectations after this pathwise bound gives at least
+$1+\sum_{k\ge1}\lambda^2/(\lambda^2+\omega_k^2)$, which dominates
+the integral of the same summand from $k=0$ to infinity.
 
-By reversing the left strip from its inner endpoint, taking the independent
-middle increment and reflecting the right strip as appropriate, G_x has law
+**How far a chord can stray.** At a fixed interior time $t$ take any
+two endpoints $t-l,t+r$ in the block, $l,r>0$. Put $d=lr/(l+r)$ and
+let $e$ be chord height minus $W(t)$. For $b>0$ write
+$H_b(t)=\sup_{l,r}(e^2-bd^2)_+$. Rational distances suffice by
+continuity, giving joint measurability. For every $x>0$,
+$$
+\Pr(H_b(t)>x)\le 2(1+\sqrt{bx})e^{-\sqrt{bx}} .
+$$
+Indeed the increments from $t$ looking left and right are independent
+Brownian motions. Extend each to the half-line and invert time
+($X(s)\mapsto sX(1/s)$), which preserves Brownian law by covariance.
+With $s=1/l$, $u=1/r$ the chord error is
+$(X_1(s)+X_2(u))/(s+u)$ for these inverted motions.
+Thus for some common sign and some $s,u>0$,
+$$
+\pm(X_1(s)+X_2(u))>\sqrt{b+x(s+u)^2}
+\ge\sqrt{b/2}+\sqrt{x/2}(s+u).
+$$
+For either sign the two suprema of $\pm X_i(v)-\sqrt{x/2}\,v$
+are independent exponentials of rate $\sqrt{2x}$ by the Brownian
+hitting formula. Take the tail of their sum and add the two signs.
+Integrating the trivial bound one up to $x=z^2/b$ and this tail
+afterwards gives
+$$
+\mathbb E H_b(t)\le K/b,\qquad
+K=z^2+4(z^2+3z+3)e^{-z}.
+$$
 
-    (sqrt(t) |Z_0| - sqrt(r)(|Z_1|+|Z_2|))_+
-
-for independent standard normals. The sign of the middle increment
-determines which one-sided maxima are needed. Conditional on that increment,
-both maxima have the half-normal law by reflection. Integrate the survival
-probability over v in [0,λ]. Jensen applied to the convex Gaussian upper
-tail on positive arguments gives
-
-    C ≥ integral_0^λ 2 Φbar((L sqrt(v)+2 sqrt(2r/π))/sqrt(t)) dv.
-
-With r=0.78, t=7.6 the right side exceeds 0.030004. The integrand is
-convex as a decreasing convex function of a concave function. Thus
-midpoint quadrature underestimates it. [Rational arithmetic](../sim/brownian_lower.py)
-checks 128 midpoints with upward-rounded square roots and an integrated
-even Taylor polynomial majorizing exp(-x²/2). It uses π>3.14159265.
+**Putting the bounds together.** On a piece of length $h$,
+$\int_0^h [l(h-l)/h]^2\,dl=h^3/30$, so $\int d^2=2B/5$.
+With $b=5/(2\lambda^2)$ every partition satisfies
+$$
+Q+\lambda^2\int_0^T(W-P)^2\le Q+B+\lambda^2\int_0^T H_b(t)\,dt .
+$$
+Take infima and expectations. This yields
+$A(T)/T\ge\lambda/2-(2/5)K\lambda^4$.
+For $z=5/3$ the degree-nine Taylor sum below $e^z$ gives
+$K<10.9205$. With $\lambda=153/500$ the bound exceeds $0.1147$.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

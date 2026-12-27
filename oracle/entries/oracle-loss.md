@@ -60,7 +60,7 @@ condition on the tails, and the integral is finite in all these cases.
 
 | Statement | Status |
 |:--|:--|
-| $0.030004<C<0.4295$ | Computer-assisted: written proofs, last step in rational arithmetic ([lower](../notes/brownian-constant.md), [upper](../notes/parabolic-excursions.md)) |
+| $0.1147<C<0.4295$ | Computer-assisted: written proofs, last step in rational arithmetic ([lower](../notes/brownian-constant.md), [upper](../notes/parabolic-excursions.md)) |
 | $C<r_*=\frac3{2\sqrt[3]6}\approx0.8255$ | Lean, [`constant_gap`](../lean/Information/Spread.lean) |
 | $C=0.2197\pm0.0005$, where the error is partly a judgment | Simulation ([section 7](../notes/brownian-constant.md)) |
 | $0.2075\le C\le0.2262$ with 95 percent confidence, no extrapolation | Simulation ([section 6](../notes/brownian-constant.md)) |
@@ -137,7 +137,7 @@ $$O+\frac{c\,J^{3/2}}{\sqrt\lambda}+o(\lambda^{-1/2}).$$
   ([`menu_sample_sharp`](../lean/PhiFinite/LawFinal.lean)).
 * *The constant.* $c=2\beta\,\dfrac{-\zeta(1/2)}{\sqrt{2\pi}}\approx1.165\,\beta$, where $\beta$ measures how much the heights of neighbouring bins differ in the
   local model (Lean, [`lawC_eq_zeta`](../lean/PhiFinite/ConstZeta.lean)). $c=0.152\pm0.005$ (Simulation), and
-  $3.3\cdot10^{-4}<c<1.1652$ (Computer-assisted). Both are in one [note](../notes/constant-c.md), refereed by an AI agent.
+  $0.00276<c<1.1652$ (Computer-assisted). Both are in one [note](../notes/constant-c.md), refereed by an AI agent before the updated numerical bound.
 
 **More edges than that.** Let $S$ be a grid with $G$ equal cells and let $f$ not be uniform. For large $n$ the excess $\mathbb E(L_S-L_*)$ is of the order
 $$(nG)^{-1/2}\ \text{ for }n^{1/3}\le G\le n,\qquad G^{-1}\ \text{ for }G\ge n,$$

@@ -13,7 +13,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | the plain optimal chain has the same $\beta$ as the penalized limit: $\beta(r)\to\beta$ | proved, section 2, with the uniqueness of the ground state |
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | proved, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | heuristic, and compatible with the simulation if a second term is allowed |
-| C | $3.3\cdot10^{-4}<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
+| C | $0.00276<c\le2\gamma<1.1652$ | proved, section 4, with rational arithmetic. Does not use the ground state |
 | C | $c<2\gamma$ | proved, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | proved, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | proved, section 5 |
@@ -131,9 +131,9 @@ $c(r,2r)$ is far below $2\gamma\beta(r)$ ($0.1654$ against $0.2246$ at $r=2^{14}
 
 ## 4. Proved bounds
 
-**Theorem 4.** $3.3\cdot10^{-4}<c<2\gamma<1.1652$.
+**Theorem 4.** $0.00276<c<2\gamma<1.1652$.
 
-The lower bound uses $0.030004<C<0.4295$ ([brownian-constant.md](brownian-constant.md), section 3, and [parabolic-excursions.md](parabolic-excursions.md), section 4, both with certificates in rational arithmetic). It is the first explicit one. It is far from the value.
+The lower bound uses $0.1147<C<0.4295$ ([brownian-constant.md](brownian-constant.md), section 3, and [parabolic-excursions.md](parabolic-excursions.md), section 4, both with certificates in rational arithmetic). The numerical substitution below postdates the referee report.
 
 *Upper bound.* By Lemma 3 of mesh-excess.md $|\kappa_p|\le\frac12\lambda_p$ in $K_r$, and $\sum\lambda_p\le2\ell$. So $\beta(r)\le1$. With `plain_kinks_ge` alone, without section 2, $c\le2\gamma$. The strict inequality uses the uniqueness of the ground state: at an isolated $p\in K_0$ with $|\kappa_p|=\frac12\lambda_p$ the point $p$ could be dropped at no cost, by the split identity. Then $K_0\setminus\{p\}$ would be a second ground state. So $|\kappa_p|<\frac12\lambda_p$ almost surely for all $p\in\mathcal K$, and $\beta<\frac12\mathbb E\sum_{p\in\mathcal K\cap[0,1)}\lambda_p\le1$. $\square$
 
@@ -152,9 +152,9 @@ $$\frac1\ell\mathbb E\sum_Jf_J\sum_{p\in J}\lambda_p\le2\sqrt h\Bigl(e_1+\frac{\
 
 $\mathbb P(\sup|b|>x)\le2e^{-2x^2}$ gives $e_1\le\frac{e^{-2M^2}}{2M}$ and $e_2\le\frac{e^{-2M^2}}{4M^2}$. Together, with $\beta_K=\liminf\frac1\ell\mathbb E\sum|\kappa_p|$,
 $$M\beta_K\ \ge\ \frac1{\sqrt h}\Bigl(N-\sqrt{\frac Nh}\Bigr)-2\theta\Bigl(\frac{e^{-2M^2}}{2M}+\sqrt{4C}\,\frac{e^{-M^2}}{2Mh}\Bigr).\tag{4.2}$$
-The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdot0.030004$ and $4C\le1.718$. With $h=210$, $M=2.15$, $\theta=\frac12$ this gives $\beta(r)\ge3.11\cdot10^{-4}-o(1)$ for the plain chain. For the chain with a penalty $\theta=\frac32$ (Lemma 1 of [phi-law-finite.md](phi-law-finite.md)), and $h=210$, $M=2.3$ gives `kinkLim` $\ge2.91\cdot10^{-4}$. This second bound does not need section 2, and $2\cdot0.5825\cdot2.91\cdot10^{-4}>3.3\cdot10^{-4}$. The program `bound.py` computes (4.2) in rational arithmetic with directed rounding. $\square$
+The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdot0.1147$ and $4C\le1.718$. With $h=56$, $M=1.90$, $\theta=\frac12$ this gives $\beta(r)\ge2.59\cdot10^{-3}-o(1)$ for the plain chain. For the chain with a penalty $\theta=\frac32$ (Lemma 1 of [phi-law-finite.md](phi-law-finite.md)), and $h=58$, $M=2.05$ gives `kinkLim` $\ge2.37\cdot10^{-3}$. This second bound does not need section 2, and $2\cdot0.5825\cdot2.37\cdot10^{-3}>0.00276$. The program `bound.py` computes (4.2) in rational arithmetic with directed rounding. $\square$
 
-*Not a proof, but better numbers.* (4.2) is of order $C^{3/2}$, and the proved bound for $C$ is seven times too small. With the simulated interval $0.2075\le C\le0.2262$ (brownian-constant.md, section 6) it gives $c>0.0078$. This is a statement with 95 percent confidence.
+*Not a proof, but better numbers.* (4.2) is of order $C^{3/2}$, and the proved bound for $C$ is about half the simulated estimate. With the simulated interval $0.2075\le C\le0.2262$ (brownian-constant.md, section 6) it gives $c>0.0078$. This is a statement with 95 percent confidence.
 
 ## 5. Exact identities
 
