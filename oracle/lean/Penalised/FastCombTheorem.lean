@@ -85,8 +85,9 @@ def Agrees (G : Grid m) (p t : ℝ) (x y : Fin (segments p) → ℝ) (z z' : Vec
 
 /-- Uniform in the dimension, menu, comparison amplitude and coupling.
 Each pair of Gaussian marginals is tested at the same amplitude. -/
-theorem prediction (hB : 0 ≤ B) (μ : Measure Ω) [IsProbabilityMeasure μ] :
-    ∀ᶠ p : ℝ in atTop, ∀ {m q : ℕ} {G : Grid m} {l r t : ℝ}
+theorem prediction (hB : 0 ≤ B) :
+    ∀ᶠ p : ℝ in atTop, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+      {m q : ℕ} {G : Grid m} {l r t : ℝ}
       {x y : Fin (segments p) → ℝ} {X Y : Ω → Vec m},
       Experiment G p → Block G q t p B l r → t ∈ Icc (pos (p+2)) (pos (p-1)) →
       Segments G p x y →
@@ -95,7 +96,7 @@ theorem prediction (hB : 0 ≤ B) (μ : Measure Ω) [IsProbabilityMeasure μ] :
       ∃ E : Set Ω, MeasurableSet E ∧ μ.real E ≤ p ^ (-(1:ℝ)/60) ∧
         ∀ ω ∉ E, Agrees G p t x y (X ω) (Y ω) := by
   filter_upwards [RigidityWinner.eventual,CombPrediction.eventual B,budget]
-    with p hw hp hb m q G l r t x y X Y hg h ht hs hX hY he
+    with p hw hp hb Ω _ μ _ m q G l r t x y X Y hg h ht hs hX hY he
   obtain ⟨U,hU,hu,hq⟩ := hw hg
   let S := ⋃ j, fail G p t x y X Y j
   let E := (X ⁻¹' U ∪ Y ⁻¹' U) ∪ S

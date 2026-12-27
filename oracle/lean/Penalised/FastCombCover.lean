@@ -68,12 +68,11 @@ theorem guard {z z' : Vec m} (hp : 1 ≤ p) (hd : 16 ≤ RigidityRates.span p)
   exact ⟨cell hA hn hu.1 (by linarith [h.length,hu.2]),
     fun i hi => covers (parts hp hd h) ha hb j i u hj' hk hi⟩
 
-variable {Ω : Type*} [MeasurableSpace Ω]
-
 /-- The pilot rule is fixed before either Gaussian vector or their joint law is chosen.
 The size estimate is deterministic, even on the exceptional event. -/
-theorem sparse (hB : 0 ≤ B) (μ : Measure Ω) [IsProbabilityMeasure μ] :
-    ∀ᶠ p : ℝ in atTop, ∀ {m q N : ℕ} {G : Grid m} {l r t : ℝ},
+theorem sparse (hB : 0 ≤ B) :
+    ∀ᶠ p : ℝ in atTop, ∀ {Ω : Type*} [MeasurableSpace Ω] (μ : Measure Ω) [IsProbabilityMeasure μ]
+      {m q N : ℕ} {G : Grid m} {l r t : ℝ},
       Experiment G p → Block G q t p B l r → t ∈ Icc (pos (p+2)) (pos (p-1)) →
       (RigidityScale.length p:ℝ) ≤ N*CombMesh.step q G.step →
       ∃ S : Vec m → Finset (Fin N),
@@ -84,9 +83,9 @@ theorem sparse (hB : 0 ≤ B) (μ : Measure Ω) [IsProbabilityMeasure μ] :
           (∀ ω, CombFine.Local q G.step l r (X ω - Y ω)) →
           ∃ E : Set Ω, MeasurableSet E ∧ μ.real E ≤ p ^ (-(1:ℝ)/60) ∧
             ∀ ω ∉ E, Guards (S (X ω)) l r (CombMesh.step q G.step) (select G (t • Y ω)) := by
-  filter_upwards [prediction hB μ,CombPrediction.eventual B,
+  filter_upwards [prediction hB,CombPrediction.eventual B,
     (tendsto_rpow_atTop (by norm_num : (0:ℝ) < 1/200)).eventually
-      (eventually_ge_atTop 8)] with p pred hc hb m q N G l r t hg h ht hN
+      (eventually_ge_atTop 8)] with p pred hc hb Ω _ μ _ m q N G l r t hg h ht hN
   have hp : 1 ≤ p := by linarith [hc.1]
   have hpos : 0 < p := by linarith
   have hb' : 0 < band p := by unfold band; positivity
@@ -100,7 +99,7 @@ theorem sparse (hB : 0 ≤ B) (μ : Measure Ω) [IsProbabilityMeasure μ] :
     fun z => fraction hs hp hb' (CombMesh.pos h.count G.pos) (h.width.trans hc.2.2.2.1)
       hsb hd hN _,?_⟩
   intro X Y hX hY he
-  obtain ⟨E,hE,he',ha⟩ := pred hg h ht hs hX hY he
+  obtain ⟨E,hE,he',ha⟩ := pred μ hg h ht hs hX hY he
   exact ⟨E,hE,he',fun ω hω => guard hp hd h hb' hN (ha ω hω)⟩
 
 end OracleCount.Penalised.Extreme.Fast.CombCover
