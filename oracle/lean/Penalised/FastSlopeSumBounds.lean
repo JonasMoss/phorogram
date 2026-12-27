@@ -23,7 +23,7 @@ def tiltDensity (f : ℝ → ℝ) (α γ L p v x : ℝ) :=
 structure Bounds (f : ℝ → ℝ) (α γ h L : ℝ) (e : Bin) : Prop where
   level : 4 ≤ L
   positive : 0 < h
-  length : tileWidth h L ≤ e.2-e.1
+  length : 3*tileWidth h L ≤ e.2-e.1
   compact : ∀ x : ℝ, |x| ≤ 1 → |poolCurve x| ≤ L
   height : ∀ x ∈ Ioo e.1 e.2, 0 < ext f x ∧ (ext f x)^α ≤ L
   tilt : ∀ x ∈ Icc e.1 e.2, |ratio f α γ x| ≤ L/2
@@ -51,7 +51,7 @@ theorem bounded (reg : Regime atTop N V H U)
   have h₀ : 0 < SlopeBlockSlope.lower l J :=
     SlopeBlockSlope.radius_pos P.pos (abs_pos.mpr hJ.ne')
   filter_upwards [reg.level.eventually (eventually_ge_atTop 4),reg.pos,
-    (small reg 4).eventually (gt_mem_nhds (sub_pos.mpr ht)),
+    ((small reg 4).const_mul 3).eventually (gt_mem_nhds (by simpa only [mul_zero] using sub_pos.mpr ht : 3*0 < e.2-e.1)),
     reg.level.eventually (eventually_ge_atTop M),reg.level.eventually (eventually_ge_atTop (A^α)),
     reg.level.eventually (eventually_ge_atTop (2*(A^γ/l^α))),
     (reg.level.const_mul_atTop h₀).eventually (eventually_ge_atTop 1),

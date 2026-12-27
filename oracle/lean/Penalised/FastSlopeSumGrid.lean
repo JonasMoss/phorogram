@@ -2,7 +2,7 @@ module
 public import Penalised.FastSlopeSumAverage
 import Mathlib.Tactic
 
-/-! Slopes covered by full blocks up to two end strips. A one-sided quadrature inequality works for either sign of tilt. See oracle/notes/response-profile.md, Empirical slope blocks. -/
+/-! Slopes covered by full blocks with margins for exact boundary insertion. A one-sided quadrature inequality works for either sign of tilt. See oracle/notes/response-profile.md, Empirical slope blocks. -/
 noncomputable section
 @[expose] public section
 namespace OracleCount.Penalised.Extreme.Fast.SlopeSumGrid
@@ -16,11 +16,25 @@ variable {n : ℕ} {f g : ℝ → ℝ} {D S B C : Bins} {e : Bin}
 def Separate (G : Finset ℝ) (t : ℝ) : Prop :=
   ∀ x ∈ G, ∀ y ∈ G, x ≠ y → x+t ≤ y ∨ y+t ≤ x
 
+def cuts (G : Finset ℝ) (t : ℝ) := G ∪ G.image (fun x => x+t)
+
+theorem mem_cuts {G : Finset ℝ} : x ∈ cuts G t ↔ ∃ y ∈ G, x = y ∨ x = y+t := by
+  constructor
+  · intro hx
+    rcases Finset.mem_union.mp hx with h|h
+    · exact ⟨x,h,Or.inl rfl⟩
+    obtain ⟨y,hy,rfl⟩ := Finset.mem_image.mp h
+    exact ⟨y,hy,Or.inr rfl⟩
+  rintro ⟨y,hy,rfl|rfl⟩
+  · exact Finset.mem_union_left _ hy
+  exact Finset.mem_union_right _ (Finset.mem_image_of_mem _ hy)
+
 structure Grid (G : Finset ℝ) (a b t : ℝ) : Prop where
   inside : ∀ x ∈ G, a < x ∧ x+t < b
   sep : Separate G t
   size : G.card*t ≤ b-a
   miss : b-a ≤ G.card*t + 2*t
+  ends : Separate (cuts G t) t
 
 variable {G : Finset ℝ}
 
@@ -52,6 +66,20 @@ theorem make (ht : 0 < t) (hx : x ∈ Ioo a (a+t))
   · rw [Finset.card_image_of_injective _ (inject ht x),Finset.card_range]; linarith
   · rwa [Finset.card_image_of_injective _ (inject ht x),Finset.card_range]
 
+  have point (z : ℝ) (hz : z ∈ cuts ((Finset.range n).image (line x t)) t) :
+      ∃ j : ℕ, z = line x t j := by
+    obtain ⟨y,hy,he⟩ := mem_cuts.mp hz
+    obtain ⟨i,_,rfl⟩ := Finset.mem_image.mp hy
+    rcases he with rfl|rfl
+    · exact ⟨i,rfl⟩
+    exact ⟨i+1,by simp [line]; ring⟩
+  intro u hu v hv hne
+  obtain ⟨i,rfl⟩ := point u hu
+  obtain ⟨j,rfl⟩ := point v hv
+  rcases lt_or_gt_of_ne (show i ≠ j from fun he => hne (he ▸ rfl)) with h|h
+  · exact Or.inl (line_le ht h x)
+  · exact Or.inr (line_le ht h x)
+
 theorem choose_grid (ht : 0 < t) (hs : t ≤ b-a)
     (hg : IntervalIntegrable g volume a b) (hM : 0 ≤ M)
     (hb : ∀ x ∈ Ioo a b, g x ≤ M) :
@@ -79,5 +107,30 @@ theorem choose_grid (ht : 0 < t) (hs : t ≤ b-a)
     (inject ht x).injOn,← Finset.mul_sum]
   unfold samples at hex
   linarith only [hex,hm,hq]
+
+
+theorem buffered (ht : 0 < t) (hs : 3*t ≤ b-a)
+    (hg : IntervalIntegrable g volume a b) (hM : 0 ≤ M)
+    (hb : ∀ x ∈ Ioo a b, g x ≤ M) :
+    ∃ G : Finset ℝ, Grid G (a+t) (b-t) t ∧
+      (∫ z in a..b, g z) ≤ (∑ x ∈ G, t*g x) + t*(1+4*M) := by
+  have hi (x y : ℝ) (hl : a ≤ x) (h : x ≤ y) (hr : y ≤ b) :=
+    hg.mono_set (show uIcc x y ⊆ uIcc a b by
+      rw [uIcc_of_le h,uIcc_of_le (hl.trans (h.trans hr))]; exact Icc_subset_Icc hl hr)
+  have hm (x y : ℝ) (hl : a ≤ x) (h : x ≤ y) (hr : y ≤ b) :
+      (∫ z in x..y, g z) ≤ (y-x)*M := by
+    have hh := intervalIntegral.integral_mono_on_of_le_Ioo h (hi x y hl h hr)
+      (intervalIntegrable_const (c := M)) (fun z hz => hb _ (Ioo_subset_Ioo hl hr hz))
+    rwa [intervalIntegral.integral_const,smul_eq_mul] at hh
+  have h₁ := hi a (a+t) le_rfl (by linarith) (by linarith)
+  have h₂ := hi (a+t) (b-t) (by linarith) (by linarith) (by linarith)
+  have h₃ := hi (b-t) b (by linarith) (by linarith) le_rfl
+  obtain ⟨G,hG,hq⟩ := choose_grid ht (by linarith) h₂ hM fun z hz =>
+    hb z (Ioo_subset_Ioo (by linarith) (by linarith) hz)
+  refine ⟨G,hG,?_⟩
+  rw [← intervalIntegral.integral_add_adjacent_intervals (h₁.trans h₂) h₃,
+    ← intervalIntegral.integral_add_adjacent_intervals h₁ h₂]
+  linarith only [hq,hm a (a+t) le_rfl (by linarith) (by linarith),
+    hm (b-t) b (by linarith) (by linarith) le_rfl]
 
 end OracleCount.Penalised.Extreme.Fast.SlopeSumGrid

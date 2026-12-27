@@ -25,7 +25,7 @@ theorem fee_pos : 0 < fee := by
 theorem scaled (reg : Regime atTop N V H U) (S : Bins) :
     Tendsto (fun i => V i * budget S (H i) (V i)) atTop (𝓝 0) := by
   have hi := ((reg.level.inv_tendsto_atTop.const_mul fee).add
-    (((small reg 5).add ((small reg 9).const_mul 16)).const_mul (S.card:ℝ)))
+    (((small reg 5).add ((small reg 9).const_mul 32)).const_mul (S.card:ℝ)))
   simp only [mul_zero,add_zero] at hi
   refine hi.congr' ?_
   filter_upwards [reg.level.eventually (eventually_gt_atTop 0)] with i hl
