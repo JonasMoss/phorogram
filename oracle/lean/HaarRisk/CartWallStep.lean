@@ -226,4 +226,54 @@ theorem envelope {ι : Type*} (A B F : ι → ℝ) {u v w t E H gap : ℝ}
       rw [hi] at hu
       linarith only [hu, h, mul_le_mul_of_nonneg_left hj ht1]
 
+/-- Complete the square in the reflected Gaussian bound. Here u is the
+sum of endpoint gaps, d the absolute change of the wall and R the radius
+used in the complex derivative estimate. -/
+theorem reflection_exponent (u d R : ℝ) :
+    -(u-d)^2/2 + (u+d)*R + R^2/2 ≤ R^2 + 2*d*R := by
+  linarith only [sq_nonneg (u-d-R)]
+
+/-- Replace the integrations at successive interior knots by quadrature.
+The single replacement bound, including both surrounding masses, and
+the omitted tail are analytic inputs. -/
+theorem passage_error (f : ℕ → ℝ) (n : ℕ) {exact err tail : ℝ}
+    (ht : |f 0 - exact| ≤ tail)
+    (hs : ∀ i < n, |f (i+1) - f i| ≤ err) :
+    |f n - exact| ≤ n * err + tail := by
+  have h : |f n - f 0| ≤ n * err := by
+    rw [← Finset.sum_range_sub f]
+    refine (Finset.abs_sum_le_sum_abs _ _).trans ?_
+    simpa using Finset.sum_le_sum (s := Finset.range n)
+      (fun i hi => hs i (Finset.mem_range.mp hi))
+  exact (abs_sub_le _ (f 0) _).trans (add_le_add h ht)
+
+/-- Repeated conditional upper bounds on equally spaced strip tests.
+No independence is required. -/
+theorem strip_tests (p : ℕ → ℝ) {c : ℝ} (hc : 0 ≤ c) (n : ℕ)
+    (hs : ∀ i < n, p (i+1) ≤ p i * c) : p n ≤ p 0 * c^n := by
+  induction n with
+  | zero => simp
+  | succ n ih =>
+    rw [pow_succ, ← mul_assoc]
+    exact (hs n (Nat.lt_succ_self _)).trans
+      (mul_le_mul_of_nonneg_right (ih fun i hi => hs i (by omega)) hc)
+
+/-- D is incoming contact mass and A adds the zero-height ceiling.
+S also imposes the competing lower wall. The payment interval covers
+the contribution of nonpositive maxima to the unconditional mean
+under the incoming contact law, in raw cost units. -/
+theorem sign_payment {D A S dl du al au ε b : ℝ}
+    (hd : D ∈ Icc dl du) (ha : A ∈ Icc al au)
+    (hd0 : 0 < dl) (ha0 : 0 ≤ al) (hb : 0 ≤ b)
+    (hs : S / D ∈ Icc 0 ε) :
+    (1 - A / D ∈ Icc (1 - au / dl) (1 - al / du)) ∧
+    (b*A - 7*b*S/16)/D ∈ Icc (b*(al/du - 7*ε/16)) (b*(au/dl)) := by
+  have hp := hd0.trans_le hd.1
+  have hl := div_le_div₀ (ha0.trans ha.1) ha.1 hp hd.2
+  have hu := div_le_div₀ ((ha0.trans ha.1).trans ha.2) ha.2 hd0 hd.1
+  refine ⟨⟨sub_le_sub_left hu _, sub_le_sub_left hl _⟩, ?_⟩
+  rw [show (b*A - 7*b*S/16)/D = b*(A/D - 7*(S/D)/16) by ring]
+  exact ⟨mul_le_mul_of_nonneg_left (by linarith only [hl, hs.2]) hb,
+         mul_le_mul_of_nonneg_left (by linarith only [hu, hs.1]) hb⟩
+
 end OracleCount.Cart.WallStep
