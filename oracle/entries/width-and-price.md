@@ -86,11 +86,16 @@ Brownian motion with slope 1.
   gives $0.8267>r_*$ on the strip from $2.56$ to $2.57$.
   A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
   shows where choosing the bins by their fit increases the expected noise.
-* **Paper.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
-  has a uniform strict gap. A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
-  covers counts close to the largest feasible count. Both proofs were
-  refereed by an independent AI agent. The sign of the effect of reusing
-  the data at a general penalised count remains open.
+* **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
+  has a uniform strict gap, even for data-chosen prices and floors
+  ([`Free.Refit.independent_mean`](../lean/HaarRisk/KnotRefit.lean)).
+  For the original fit, [`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean)
+  gives a [strict exterior risk bound](../notes/gap-analytic.md#1-a-pathwise-bound-from-adjacent-merges)
+  using the same width penalty.
+* **Paper.** A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
+  covers counts close to the largest feasible count. An independent AI
+  agent refereed this proof. The sign of the effect of reusing the data
+  at a general penalised count remains open.
 * **Lean.** For [prunings of a fixed tree](../notes/knot-stein.md#selection-from-a-fixed-tree)
   in Gaussian Haar coordinates, [`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)
   bounds risk below by the best fixed cost among common refinements.

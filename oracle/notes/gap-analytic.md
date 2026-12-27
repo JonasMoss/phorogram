@@ -4,24 +4,48 @@ See [Noise response, merges and free splits](noise-response.md) for stronger cut
 
 In the [homogeneous problem](homogeneous-gap.md) at unit slope, the following
 bounds sharpen two exclusions from [the heterogeneity note](universal-heterogeneity.md).
-This is a paper proof with [rational checks](../sim/homogeneous/check-exclusions.py)
-of the numerical inequalities. The strict interior comparison remains open.
+The [current exclusions](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+are wider. The strict interior comparison remains open.
 
-**Claim.** For any floor $\delta>0$ and price $\lambda\ge0$,
+**Corollary (Paper).** For any fixed floor $\delta>0$ and price $\lambda\ge0$,
 
 $$
- R(\delta,\lambda)\ge
+ R(\delta,\lambda)>
  \max\left\{\frac{\delta^2}{12},
  \left(\frac{\lambda}{6\sqrt{12}}\right)^{2/3}\right\}.
 $$
 
 In particular $R\ge0.83$ whenever $\lambda\ge15.717$ or $\delta\ge3.156$.
-Also $R\ge0.83$ for $\delta\le5\times10^{-7}$ at **every** price.
+The strict inequality follows by taking $d=\max(\delta,(2\lambda)^{1/3})$
+in the finite mean bound below and passing to the limit.
+
+**Computer-assisted.** The [rational checks](../sim/homogeneous/check-exclusions.py)
+verify the preceding numerical thresholds. Also $R\ge0.83$ for $\delta\le5\times10^{-7}$ at **every** price.
 These conclusions allow an expected fitting gap $o(L)$ on horizons $L$.
 
 ## 1. A pathwise bound from adjacent merges
 
-Let $a,b$ be adjacent widths and $u,v$ the fitted heights minus the
+**Theorem (Lean).** In the unit-slope experiment take Brownian motion
+with continuous paths and measurable evaluations. For each $d>0$ there
+are $c,A>0$ such that for $L\ge A$ and any feasible partition with
+$\delta>0$, $\lambda\ge0$ and **either** $\delta\ge d$ **or**
+$\lambda\ge d^3/2$, the actual loss satisfies
+$$
+ (d^2/12+c)(L-A)
+ \le E(B+N)+\tfrac59 E e + d^3/18,
+$$
+where $e$ is the penalised fitting deficit. Prices, floors and partitions
+can depend on the data, with integrable loss and deficit.
+[`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean) proves this.
+[`Free.exterior`](../lean/HaarRisk/KnotExterior.lean) proves a simultaneous
+version for $d$ in any compact subset of $(0,\infty)$. On a single event
+of probability at least $1-A/L$,
+$$
+ (d^2/12+c)L+\tfrac79 N\le B+N+\tfrac59 e+d^3/18 .
+$$
+No human has read this.
+
+**Proof.** Let $a,b$ be adjacent widths and $u,v$ the fitted heights minus the
 true bin averages. The true averages differ by $(a+b)/2$. Merging
 the bins costs the unpenalised score
 
@@ -36,26 +60,33 @@ $$
  -\frac{((a+b)(a-b)/2-au-bv)^2}{a+b}.
 $$
 
-Write $B=\sum a^3/12$ and $N=\sum au^2$. Sum over the adjacent pairs
-and include one artificial last-to-first pair, evaluated with the very
-same formula for $J$. This extra term is nonnegative and need not
-correspond to an admissible merge. The linear terms telescope. Thus
-$\sum_{i=1}^{m-1}J_i\le 6B+2N$.
+Write $B=\sum a^3/12$ and $N=\sum au^2$. The terms preceding the negative square in
+the completed square are the two facing endpoint costs
+$a(u-a/2)^2+b(v+b/2)^2$. Each bin pays at most its two endpoint
+costs, which sum to $a^3/2+2au^2$
+([`Free.Merge.split` and `Free.Merge.pair`](../lean/HaarRisk/KnotMerge.lean)).
 
-Each real merge is feasible. For an exact optimum each $J_i\ge\lambda$.
-More generally merge every profitable odd pair simultaneously, then
-consider all profitable even pairs starting from the original fit. Each
-of the two total gains is bounded by the fitting gap $e$. Therefore
-
+Let $e_i$ be the fitting deficit of the first $i$ bins relative to
+the optimum ending at their right endpoint. Extending an optimal prefix
+by the next bin gives $0=e_0\le e_1\le\cdots\le e_m=e$. Extending
+the optimum at $i-1$ by the merged bin instead gives
+$\lambda-J_i\le e_{i+1}-e_{i-1}$. Summing gives
+[`Free.Merge.bound`](../lean/HaarRisk/KnotMerge.lean),
 $$
- \lambda(m-1)\le 6B+2N+2e\le6(B+N)+2e.
+ \lambda(m-1)\le6B+2N+2e .
 $$
 
-This argument is deterministic. Put $r_L=E(B+N)/L$. The cubic
-inequality $B\ge L^3/(12m^2)$ and Jensen give
-$Em/L\ge1/\sqrt{12r_L}$. Substitute and take a subsequence realising
-the finite liminf, obtaining $\lambda\le6\sqrt{12}R^{3/2}$.
-The other bound is $B/L\ge\delta^2/12$.
+Retain the [width cost](knot-noise.md#unequal-widths-and-spare-length)
+$G_d=B+md^3/6-Ld^2/4$. If $\delta\ge d$, then $md\le L$ so
+$B\ge Ld^2/12+G_d$. If $\lambda\ge d^3/2$, use the merge bound to
+eliminate $m$ in $G_d$. In both cases
+[`Free.exterior_path`](../lean/HaarRisk/KnotExterior.lean) gives
+$$
+ Ld^2/12+\tfrac13 G_d+\tfrac79 N\le B+N+\tfrac29 e+d^3/18.
+$$
+On the common event of the width bound, $G_d+e\ge3cL$ for some
+$c>0$, which gives the simultaneous claim. Integrate on this event,
+using nonnegativity of the right side everywhere, to get the mean bound.
 
 ## 2. Tiny floors
 
