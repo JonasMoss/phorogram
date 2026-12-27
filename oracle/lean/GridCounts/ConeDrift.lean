@@ -91,11 +91,10 @@ private theorem far (h : SmallDrift D) (ha : |a+128| ≤ 1 ∨ |a-129| ≤ 1) (b
 
 end SmallDrift
 
-
 /-- All inequalities here involve only the centred reference path Y. In
 particular neither the pilot nor the price chooses the site t. The allowed
 tip height is between 1.001 and 1.009 times 10⁻⁵. -/
-structure ReferenceSpike (S : Set ℝ) (Y : ℝ → ℝ) (t : ℝ) : Prop where
+structure SpikeShape (S : Set ℝ) (Y : ℝ → ℝ) (t : ℝ) : Prop where
   site : t ∈ S
   centre : |t-1/2| ≤ 1/10^11
   low : 1001/10^8 ≤ Y t
@@ -103,6 +102,9 @@ structure ReferenceSpike (S : Set ℝ) (Y : ℝ → ℝ) (t : ℝ) : Prop where
   buffer : ∀ z ∈ S, z ∈ buffers → |Y z| ≤ 1/10^19
   floor : ∀ z ∈ S, z ∈ Icc (-256) 257 → -(1/10^6) ≤ Y z
   wall : ∀ z ∈ S, 1/10^11 < z → z < 1-1/10^11 → |z-1/2| ≤ 1/10^11 ∨ 6 ≤ Y z
+
+/-- The shape, sharp cone and distant guards together force the tip. -/
+structure ReferenceSpike (S : Set ℝ) (Y : ℝ → ℝ) (t : ℝ) : Prop extends SpikeShape S Y t where
   cone : ∀ z ∈ S, |z-1/2| ≤ 1/10^11 → Y t + 300001 * |z-t| ≤ Y z
   guard : ∀ r ∈ S, (|r+128| ≤ 1 ∨ |r-129| ≤ 1) →
     ∀ z ∈ S, |Y z - Y r| ≤ 32 + |z-r|
