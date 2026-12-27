@@ -144,5 +144,34 @@ theorem fixed_miss (P : Measure ℝ) [IsProbabilityMeasure P] (B : ℝ) (hB : 1 
     exact (hcone (hm j) (hpos j) (hone j) (hv j) (hM j) (hN j)
       (T j).slope_nonneg).trans (he j)
 
+/-- Absorb the number of guards in a smaller exponent. The trial count
+and guard radius both grow on the scale of the square root of d. C is the
+conditioning constant, or one before conditioning. -/
+theorem sqrt_rate {d R t a b c C m p : ℝ} {r : ℕ}
+    (hC : 0 ≤ C) (ha : 0 < a) (hb : 0 < b) (hc : 0 < c) (hp : 0 < p) (ht : 0 < t)
+    (hlo : a * √d ≤ r) (hhi : (r:ℝ) ≤ b * R) (hR : c * √d ≤ R)
+    (hm : m ≤ C * (exp (-(r:ℝ)*p) + r * (4 * exp (-t*(31+R/2))))) :
+    0 < min (a*p) (t*c/4) ∧
+    m ≤ C * (1+16*b/t) * exp (-min (a*p) (t*c/4) * √d) := by
+  refine ⟨lt_min (by positivity) (by positivity), hm.trans ?_⟩
+  let k := min (a*p) (t*c/4)
+  have h₁ : exp (-(r:ℝ)*p) ≤ exp (-k*√d) := by
+    apply exp_le_exp.mpr
+    linarith only [mul_le_mul_of_nonneg_right hlo hp.le,
+      mul_le_mul_of_nonneg_right (show k ≤ a*p from min_le_left _ _) (sqrt_nonneg d)]
+  have h₂ : exp (-t*(31+R/2)) ≤ exp (-(t*R/4)) * exp (-k*√d) := by
+    rw [← exp_add, exp_le_exp]
+    linarith only [ht, mul_le_mul_of_nonneg_left hR ht.le,
+      mul_le_mul_of_nonneg_right (show k ≤ t*c/4 from min_le_right _ _) (sqrt_nonneg d)]
+  have h₃ : 4*(r:ℝ) * exp (-(t*R/4)) ≤ 16*b/t := by
+    rw [exp_neg, ← div_eq_mul_inv, div_le_div_iff₀ (exp_pos _) ht]
+    linarith only [mul_le_mul_of_nonneg_left (add_one_le_exp (t*R/4)) hb.le,
+      mul_le_mul_of_nonneg_left hhi ht.le, hb]
+  rw [mul_assoc C, add_mul, one_mul]
+  refine mul_le_mul_of_nonneg_left (add_le_add h₁ ?_) hC
+  rw [← mul_assoc, mul_comm (r:ℝ)]
+  exact (mul_le_mul_of_nonneg_left h₂ (by positivity)).trans
+    (by rw [← mul_assoc]; exact mul_le_mul_of_nonneg_right h₃ (exp_pos _).le)
+
 end Trial
 end OracleCount.GridCone
