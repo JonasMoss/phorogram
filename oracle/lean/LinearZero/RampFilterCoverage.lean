@@ -28,7 +28,7 @@ theorem place_short (e : ↥(Scan.Q.edges Y)) (b : ℕ) (left : Option ℚ) (w :
   have h := count_span (valid_counts (Finset.mem_filter.mp e.property).2.2.2.2).1
   unfold Short place
   dsimp only
-  split <;> simp only [List.length_append,List.length_mapIdx,List.length_singleton,
+  split_ifs <;> simp only [List.length_append,List.length_mapIdx,List.length_singleton,
     List.length_nil] <;> omega
 
 theorem generated_short (hn : 0 < n) {a : Arc} (ha : a ∈ generate hn b Y) : Short a := by
