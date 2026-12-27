@@ -112,7 +112,8 @@ def coarse : Set Ω := {ω | coarseTrial T.grid T.window T.sites T.N T.M (T.path
 
 def localFail : Set Ω := T.coarseᶜ ∪ badTip T.walk T.N T.M T.slope
 
-def guardFail : Set Ω := {ω | ¬ trialGuards T.grid T.windowᶜ (T.path ω)}
+/-- The distant guards matter only when the local shape test passes. -/
+def guardFail : Set Ω := {ω | ω ∈ T.coarse ∧ ¬ trialGuards T.grid T.windowᶜ (T.path ω)}
 
 theorem slope_nonneg : 0 ≤ T.slope := by
   have := T.central.pos
@@ -131,7 +132,7 @@ theorem miss_subset {r : ℕ} {trials : Fin r → Trial Ω}
   by_contra! hn
   have hf := hn.1
   rw [localFail, mem_union, mem_compl_iff, not_or, not_not] at hf
-  obtain ⟨t,ht⟩ := (trials j).central.finish hf.1 hf.2 (not_not.mp hn.2)
+  obtain ⟨t,ht⟩ := (trials j).central.finish hf.1 hf.2 (Classical.byContradiction fun hd => hn.2 ⟨hf.1, hd⟩)
   exact h ⟨j,t,ht⟩
 
 /-- It is enough to record the local counts. The finite vector has a
