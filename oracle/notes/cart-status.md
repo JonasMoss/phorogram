@@ -1,6 +1,6 @@
 # CART and Kakutani histograms — research status
 
-**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open.
+**The open question** is whether middle-half CART grown from one long interval loses to optimal equal bins even with perfect pruning. We have a Lean comparison for one split on a fresh block and a computer-assisted draft for arbitrary depth on that block. A node selected by earlier CART cuts need not have the same noise law as a fresh block. A [joint randomized test](cart-peaks.md#5-outcome) has now passed over the full starting octave for one long root. The deterministic long-root inequality remains open. Under the fixed-root estimates, [free placement](#how-much-can-unrestricted-placement-save) has vanishing advantage over the best deterministic length at large scales.
 
 ## Long-root handoff
 
@@ -151,6 +151,93 @@ This bound tends to $E A_T$. Almost surely overflow eventually ceases and the er
 **Simulation.** The [shortest path calculation](../sim/cart/README.md#cheapest-tiling-on-the-same-path) compares a single root with the cheapest exact tiling of the same path at $a=1/8$, $c=8$. On a coarse mesh of 32 cells per block, $T=64$, allowing every mesh endpoint saved $1.088,0.802,0.539,0.346$ per block for $R=4,8,16,32$ respectively. Even the single root averaged only 2.942 on these 16 paths.
 
 With 512 cells per block, $T=256$ and 32 paths the single root averaged 3.233. Restricting tile endpoints to multiples of eight blocks gave 3.112 at $R=32$ and 3.170 at $R=256$. The paired savings were $0.121\pm0.006$ and $0.063\pm0.006$ (one standard error). Allowing more endpoints can only reduce the tiling cost. Neither these restricted minima nor the coarse mesh results certify a continuum gap.
+
+### How much can unrestricted placement save?
+
+**Paper, conditional on the fixed-root estimates.** The argument below is by AI agents. Two other AI agents checked this reduction. The fixed-root estimates still need independent review. No human has read this. It reduces the strict inequality to a finite expectation in both directions. It does not evaluate that expectation.
+
+Write $Q(s)=L P(\log_2 L+s)$ for the [periodic profile](cart-long.md#1-statement-and-consequence-for-equal-bins) in block units and $m=\min Q$. We use the following input for some $0<\rho\le 1/2$ and every $0<\eta<\rho$:
+$$
+ E|C([0,s])/s-Q(\log_2 s)|=O_\eta(s^{-\eta}),\qquad
+ Q\text{ is Hölder of order }\eta.
+$$
+The [first coupling](cart-long.md) gives $\rho=1/8$ by Cauchy–Schwarz. The [recovery argument](cart-recovery.md#1-conclusions) gives $\rho=1/2$ by the variance bound. Both are paper drafts. At deterministic endpoints the [uniqueness argument](cart-finite.md#why-the-lower-approximation-converges) identifies the cheapest tie convention with the fixed-root convention.
+
+**Uniform placement bound.** For every $0<\beta<\rho$ and $D>0$, except on an event of probability $O(R^{-D})$, simultaneously for all intervals $I\subset[-R,R]$ of length in $[R/4,R]$,
+$$
+ \left| C(I)/|I|-Q(\log_2|I|)\right|\le A_{\beta,D} R^{-\beta}. \tag{U}
+$$
+To isolate the gain from placement alone, let $\\mathcal I_R$ consist of the intervals in (U) containing zero. Then
+$$
+ 0\\le \\inf_{I\\in\\mathcal I_R} E[C(I)/|I|]
+       -E\\inf_{I\\in\\mathcal I_R} C(I)/|I|
+ \\le O_\\beta(R^{-\\beta}).
+$$
+Indeed the length range covers a full period. Choose a deterministic interval at the minimizing phase for the first term and use (U) and nonnegativity for the second. The infimum is measurable by the same compactness argument as for the tiling, since the full cost is the limit of the cutoff costs with uniform error on compact length ranges.
+
+For fixed $c>m$ and sufficiently large $R$,
+$$
+ m-4a^2-O_\beta(R^{-\beta})\le
+ E\inf_{I\ni 0,\ R/4\le|I|\le R} q(I)
+ \le \gamma(R,a,c)\le m.
+$$
+The left inequality uses the cutoff bound. Integrating the pointwise infimum over a window and using stationarity gives the middle inequality. The last follows by taking arbitrarily large deterministic roots at the minimizing phase. Even the expected cost per block of a prescribed tile at a minimizing phase in $[R/4,R]$ exceeds the infimum by at most $4a^2+O_\beta(R^{-\beta})$, using the uncapped full cost for the prescribed tile. Comparison to a different phase can include the variation of $Q$.
+
+Thus $m>3$ **if and only if** for some finite $R,a,c$ the pointwise expectation exceeds 3. The same equivalence holds for the window test $E A_T>3T$, even with $T=1$. Rational parameters suffice by the displayed bound. In the [finite approximation](#a-finite-approximation-for-the-tiling-test) one may minimize over a single tile containing zero instead. The constants here give no practical size for $R$.
+
+#### Why a selected endpoint has a manageable cost
+
+Use $V=-W$ in the present block coordinates. A contact of slope $k\\ge0$ means a point $x$ with
+$$V(y)-V(x)\le k|y-x|\qquad(|y-x|\le1).$$
+Let $\mathcal A$ be the contact set. For two contacts $x<y$ more than four apart, erase the fluctuations on the first and last unit of $[x,y]$ by linear interpolation, keeping the total increments. Denote the resulting increment path starting at zero by $U_{xy}$. For every nonnegative Borel test $f$ of endpoints and this path, supported on bounded endpoint ranges with separation greater than four,
+$$
+ E\sum_{x,y\in\mathcal A} f(x,y,U_{xy})
+ \le C E\int f(x,y,U_{xy})
+ (1+k+|Z_l|)^2(1+k+|Z_r|)^2\,dx\,dy. \tag{C}
+$$
+On the right the endpoints are deterministic, and $Z_l,Z_r$ are the increments of $V$ on the two end units. The right interior strip is read backwards in the reflection calculation, which does not change the absolute value. In particular restrictions $|Z_l|,|Z_r|\le k$ cost only $O((1+k)^4)$ in density.
+
+To prove this, cover each endpoint by a cell of length $d<1/4$. Conditional on its internal increments, let $u$ be their oscillation plus $kd$. A contact forces both outward paths from the two edges of this cell to lie below $u+kt$ up to $t=1-d$. These two motions have independent increments on disjoint strips, also disjoint from the corresponding strips at the other cell. For $b=1-d$ the density at $z$ on either strip under the restriction is, by bridge reflection,
+$$
+ \phi_b(z)\big(1-\exp(-2u(u+kb-z)/b)\big)_+
+ \le 4u(u+k+|z|)\phi_b(z),
+$$
+where $\phi_b$ has variance $b$. Integrate out the exterior strip. For the interior strip retain only its total increment. Since $E u^j=O_j(d^{j/2})$ for $1\le j\le4$ as $d\downarrow0$ at fixed $k$ (take $k\sqrt d\le1$), the resulting density is bounded by $C d(1+k+|z|)^2\phi_b(z)$ with absolute $C$. The one-cell bound integrated in $z$ also proves local finiteness almost surely by counting occupied dyadic cells and Fatou.
+
+For clarity, apply the two-cell bound first to bounded nonnegative continuous tests of compact endpoint support, rescaling path time to $[0,1]$. Evaluate at the inner cell edges, interpolating the two end strips of length $b$ and using the untouched increments in between. This test is independent of the discarded fluctuations given the retained increments. Each pair of occupied cells contributes once. By continuity and local finiteness the sums converge to the contact sum (use half-open cells). On the right the two factors $d$ give Riemann sums, converging by Brownian continuity and Gaussian moment bounds. Fatou gives (C), and domination of finite Borel measures extends it to all such Borel tests. The contacts are measurable from local increments by compactness, and can be enumerated in order on each compact interval.
+
+#### Proof of the uniform placement bound
+
+Put $h=\log R$. Work on the [oscillation event](cart-long.md#2-two-facts-about-large-nodes) on $[-2R,2R]$, taking its constant large enough for failure $O(R^{-D})$. The event bounds every increment over distance $t$ by $A\sqrt{h(1+t)}$. We use it for deterministic comparisons, never as a conditioning event. For every length at least a fixed positive power of $R$, simultaneously:
+
+* The cost per block is $O(h)$ by stopping at lengths between $1/4$ and one. Stopping at the large node itself is too expensive.
+* Every winning cut is within $O(h)$ of the midpoint and is a contact for $k=A' h$. Indeed the [large-node derivative estimate](cart-long.md#2-two-facts-about-large-nodes) bounds the derivative of the smooth part added to the Brownian path by $O(h)$ within one unit of any winner. This neighborhood lies in the search window. The estimates apply after the fixed change of units, using the node length as the large parameter since its logarithm is comparable to $h$. Increase $A'$ to cover the unit increments too.
+
+For any interval of length $s$ comparable to a fixed positive power of $R$, replacing the two end units by straight lines changes its cost per block by at most $O(h/\sqrt s)$. Indeed the modified path obeys the oscillation bound with an enlarged constant. Through $\lfloor(\log_2 s)/2\rfloor$ levels every node must split and every length is its nominal dyadic length plus $O(h)$ by the geometric series of midpoint errors. The search windows miss both modified strips, and all node endpoint values agree. Thus the sets of possible split trees through these levels agree exactly. For each tree only the two extreme frontier intervals can differ in cost. Their combined length is $O(\sqrt s)$, so minimizing on both sides gives the assertion even at ties. On a fresh interval the same comparison holds off an event of probability $O(R^{-D})$ by the same oscillation bound.
+
+Fix $0<\delta<1$, $N=2^{\lfloor\delta\log_2 R\rfloor}$ and $S=R/N$. For every root in (U) grow $\log_2 N$ levels. Each frontier length is $|I|/N+O(h)$ and each endpoint is within $O(h^2)$ of its nominal position by accumulation along an address. Round the original endpoints to integers. There are $O(R^2)$ rounded pairs. For each such pair the $N+1$ nominal positions, padded by $A'' h^2$, still contain all corresponding endpoints.
+
+For each interior frontier interval (exclude the first and last), consider all pairs of contacts in its two pads with both unit totals bounded by $k$. Let $X_i$ be the maximum absolute deviation of interpolated cost per block from $Q(\log_2 s)$ at the pair's own length $s$, truncated at $C_0 h$, or zero for no pairs. Choose $C_0$ so the truncation never affects an actual pair on the oscillation event. In applying (C) compute cost with the sign reversed back from $V$ to $W$. The bound by the sum over pairs, (C), the fresh interpolation estimate and the assumed mean error give
+$$
+ E X_i=O_\eta(h^8 S^{-\eta}) \qquad (0<\eta<\rho).
+$$
+Here the two pads contribute $O(h^4)$ in area and the densities $O(h^4)$. The truncated cost deviation on exceptional fresh paths is at most $C_0 h$, and we can always take the oscillation failure exponent arbitrarily large. For each rounded pair the even indices are independent, as are the odd indices, since every variable uses only increments from the left pad minus one to the right pad plus one. None of these variables refers to the actual ancestry.
+
+We now improve a uniform error exponent $b$ to any positive
+$$
+ b'<\min\{(1-\delta)\eta,\ \delta+(1-\delta)b\}.
+$$
+Start with $b=0$ and the bound $O(h)$, allowing a logarithmic factor also in the induction hypothesis. Assume the bound $O(h S^{-b})$ for all frontier intervals, with arbitrarily high polynomial probability. This follows from the preceding exponent at scale comparable to $S$ by covering $[-R,R]$ with $O(R/S)$ translated windows at each of finitely many scales (frontier lengths lie in $[S/8,2S]$). Use a sufficiently large failure exponent there. For the first step just use the oscillation event.
+
+Replace $X_i$ by $Y_i=\min(X_i,U)$ with $U=C_1 h S^{-b}$. On the joint good event this still covers every actual pair by the preceding exponent and the interpolation estimate, since $b<1/2$. For either parity, independence and $E e^{Y_i/U}\le1+(e-1)E Y_i/U$ bound the sum by
+$$
+ (e-1)\sum_i E X_i+(D+4)U h
+$$
+except with probability at most $R^{-D-4}$. Take the union over rounded pairs and parities. Every root cost is the length-weighted average of its frontier costs for a minimizing tree. Each weight is $O(1/N)$, and the two extreme intervals have error at most $O(U)$ by the induction hypothesis. Periodicity and Hölder continuity change the profile at each frontier length by $O((h/S)^\eta)$ relative to the root. Restoring the end strips, the total error is therefore
+$$
+ O_\eta(h^8 S^{-\eta}+Uh/N+h/\sqrt S+(h/S)^\eta).
+$$
+This proves the improvement. Given $\beta<\rho$, first choose $\eta>\beta$, then $\delta>0$ with $(1-\delta)\eta>\beta$. As long as $b\le\beta$, the second limit exceeds $b$ by at least $\delta(1-\beta)$. Finitely many improvements reach $\beta$, proving (U).
 
 **Next calculation.** At fixed fine mesh and $R$ compare progressively smaller endpoint strides on the same paths. The useful diagnostic is the paired saving relative to the single root's margin over 3. If large savings persist, require each tile to be attainable as a child of a winning parent, allowing a separate capped option for earlier stops.
 
