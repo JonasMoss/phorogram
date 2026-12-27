@@ -3,6 +3,7 @@ public import HistogramAIC.ClusterScale
 public import Mathlib.Analysis.Calculus.ParametricIntegral
 public import Mathlib.MeasureTheory.Measure.Typeclasses.NullSingletonClass
 import Mathlib.Analysis.Calculus.Deriv.Slope
+import Mathlib.Data.Finset.Max
 import Mathlib.Data.Set.Finite.Lemmas
 import Mathlib.Order.Filter.Finite
 import Mathlib.Tactic
@@ -26,6 +27,44 @@ noncomputable section
 namespace OracleCount.HistogramAIC.Clusters.Exceptional
 
 variable {ι : Type*}
+
+/-- Several sample tuples can share an anchor. A single realising tuple
+works at every price. Its cut price is the minimum of the two ordinary
+options and all the exceptional options at that location. -/
+theorem best_mark (I : Finset ι) (hI : I.Nonempty) (g : ι → ℝ) :
+    ∃ i ∈ I, (∀ j ∈ I, g j ≤ g i) ∧ ∀ s p z : ℝ,
+      z ≤ base s p - bonus s p (g i) ↔
+      z ≤ p ∧ z ≤ 2*p-s^2 ∧ ∀ j ∈ I, z ≤ 2*p-g j := by
+  obtain ⟨i,hi,hmax⟩ := I.exists_max_image g hI
+  refine ⟨i,hi,hmax,?_⟩
+  intro s p z
+  rw [price_eq, le_min_iff, le_min_iff]
+  constructor
+  · rintro ⟨hp,hs,hg⟩
+    exact ⟨hp,hs,fun j hj => by linarith [hmax j hj]⟩
+  · rintro ⟨hp,hs,hg⟩
+    exact ⟨hp,hs,hg i hi⟩
+
+/-- Bias after equal subdivision of the selected stretches. -/
+def stretchBias (a : ℝ) (I : Finset ι) (x y : ι → ℝ) (l : ι → ℕ) : ℝ :=
+  ∑ i ∈ I, a * (y i - x i)^3 / (l i : ℝ)^2
+
+theorem stretchBias_nonneg {a : ℝ} (ha : 0 ≤ a) (I : Finset ι) (x y : ι → ℝ)
+    (l : ι → ℕ) (hxy : ∀ i ∈ I, x i ≤ y i) : 0 ≤ stretchBias a I x y l := by
+  unfold stretchBias
+  apply Finset.sum_nonneg
+  intro i hi
+  have h := sub_nonneg.mpr (hxy i hi)
+  positivity
+
+/-- Both endpoints of every stretch participate in the dilation. -/
+theorem stretchBias_scale (a r : ℝ) (I : Finset ι) (x y : ι → ℝ) (l : ι → ℕ) :
+    stretchBias a I (fun i => r * x i) (fun i => r * y i) l = r^3 * stretchBias a I x y l := by
+  unfold stretchBias
+  rw [Finset.mul_sum]
+  refine Finset.sum_congr rfl ?_
+  intro i _
+  ring
 
 /-- Bounded discounts and a positive price per interval reduce any bounded
 price search to finitely many designs. -/

@@ -1046,13 +1046,34 @@ $\tau>0$ and the total available discount is finite. A fixed trial
 therefore restricts the minimum to a finite list near tilt zero.
 All active costs there have the same slope at zero and every strict
 gap persists locally. The finite stretch optimum is consequently
-affine in a neighbourhood of zero on almost every sample. Its difference
-quotients are bounded by a constant times length plus mark count
-plus one, integrable by the tile argument. Differentiation under
+affine in a neighbourhood of zero on almost every sample.
+
+For domination let $G_0$ bound the total discount in a stretch.
+Use any fixed trial $a_0$ and put $U=|P_{a_0}|+2v B_{a_0}+G_0$.
+For $|q|\le1/2$ an optimal design has
+$$
+  -G_0+vB_i/2 \le P_i+(1+q)vB_i \le U-G_0 .
+$$
+Thus every active slope is bounded by $2U$. Testing an optimum at
+each tilt against the other proves the same Lipschitz bound for the
+minimum. For fixed tile indices and counts the radius is bounded.
+To average over all stretches of length $t$, take the trial with
+$\lceil t\rceil$ equal intervals and no interior discounts.
+Its price in absolute value is at most $\tau(t+1)+G_0$ and its bias
+at most $at$. This yields an integrable bound by the geometric tail
+and tile count estimates. The trial can depend on the stretch since
+it is held fixed only as the tilt varies. Differentiation under
 expectation follows. For the integral over $x$ use instead the
 uniform difference quotient bound from (13) per unit length,
 which needs no uniform lower bound on the tile success probability.
 This proves existence of $\partial_q H(p,0)$, including at $p=A$.
+
+The [cluster scale draft](../lean/HistogramAIC/ClusterScale.lean) and
+[conditional derivative draft](../lean/HistogramAIC/Exceptional.lean)
+are uncompiled. The second fixes the direction, prices and rewards
+and takes an atomless law for $v$ with finite first moment. Obtaining
+that law from the point process and averaging over the random stretches
+remain paper arguments.
 
 ### Bounds valid over the entire fitted list
 
