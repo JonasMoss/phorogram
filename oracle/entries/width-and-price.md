@@ -282,6 +282,9 @@ Thus no positive lower width scale can be necessary.
 Fit by raw likelihood and mix with uniform mass $1/n$ on both training and test data.
 The large reward for isolating observations then cancels from the centred criterion.
 Without mixing every count above one has infinite expected forward KL.
+At $w=1/n^2$ the [corrected scores](../notes/count-optimism.md#the-corrected-scores-at-the-pair-scale)
+track the mean loss curve uniformly after centring at truth (Paper, no AI referee).
+The comparison with hindsight at that width remains open.
 
 **A number is a price.** The best fit at an ordinary price $p$ per bin is also the best fit for its own number of bins. Conversely, in the limit every
 number below the largest possible one has a price. It is the slope of the best score as a function of the number, and it is negative for numbers above the one that the best fit without a price has.

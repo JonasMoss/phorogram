@@ -2352,6 +2352,8 @@ $$
 Thus perfect CIC matches hindsight even though $n^2w\to0$.
 The [extension to polynomial widths](#polynomial-widths-and-smaller)
 rules out any positive lower width scale as a necessary condition.
+At $w=1/n^2$ itself we can [control the corrected scores](#the-corrected-scores-at-the-pair-scale)
+without yet identifying the same-sample loss.
 The proof below has had no AI referee. No human has read this.
 
 The idea is to separate the gain from isolating observations
@@ -2427,8 +2429,10 @@ in this reduction can be made arbitrarily large.
 [section 7](#concentration-over-every-feasible-count), minimum sample
 spacing including the ends above $n^{-b}$ for a sufficiently large
 fixed $b$, and maximum spacing $O(L/n)$. The spacing bounds follow
-by a union bound over pairs and a grid of intervals. For $y\gg L$ the count bound gives $A\le CL$ by Taylor expansion.
-Deficits for $y=O(L)$ satisfy the same bound. For surpluses, given a left sample endpoint in
+by a union bound over pairs and a grid of intervals. For $y\gg L$
+the count bound gives $A\le CL$ by Taylor expansion. Deficits for
+$y=O(L)$ satisfy the same bound. For surpluses, given a left sample
+endpoint in
 probability coordinates the expected number of further observations
 in length $u/n$ is at most $u$. The probability of at least $r$
 there is at most $\exp[-A(r,u)]$ for $u<r$ by Chernoff. Sum at the
@@ -3173,8 +3177,8 @@ $E W_t\le E W_0+o(t d/L)$. In the conditioned experiment test
 $W_t$ with the competing split paths from (23). The derivative
 lower bound in (30) and simultaneous concentration now give
 $o(d/L)$ empty gaps on **all** these paths with high probability.
-The auxiliary exponentials cause no measurability issue: the
-conclusion depends only on the observations and the bound holds
+The conclusion depends only on the observations. The auxiliary
+exponentials can be integrated out since the bound holds
 for every near-optimal path on the good event.
 
 Finally the number of short gaps with $y\le L^4$ is
@@ -3307,6 +3311,99 @@ lower scale $b_n$ giving a necessary condition $w/b_n\to\infty$
 for perfect likelihood CIC to match hindsight over all small
 width sequences. Take $w=\min(n^{-K},b_n/n)$. This leaves open
 whether equivalence to hindsight can fail at intermediate widths.
+
+### The corrected scores at the pair scale
+
+**Paper.** There is also a conclusion directly at $w=1/n^2$.
+For any fixed $K>0$ it holds throughout $n^{-K}\le w\le1$, with
+any positive nonconstant continuous density that is $C^1$ up to
+the ends of finitely many pieces. Keep the fits and scoring
+convention of section 9. With $D_k,V_k$ as there, define the
+deterministic curve $\rho_k=E D_k$. Then
+$$
+ E\max_{k\le 1/w}
+ \left|\frac{\rho_k-(V_k-E V_k)}{\rho_k}-1\right|\to0,
+ \qquad \frac{E\rho_{\hat k}}{\min_k\rho_k}\to1 .
+ \tag{34}
+$$
+Here $E\rho_{\hat k}$ is the risk of repeating the fit on
+**fresh data** at the selected count. The first formula uses
+the common random centring at $f$. At the pair scale the
+same-sample loss $E D_{\hat k}$ and the hindsight denominator
+$E\min_k D_k$ are still to be compared. In particular (34)
+cannot rule out fluctuations of the empty-gap loss.
+
+**Proof.** Write $R_k^0=n/k^2+\min(k,n)$ and let
+$A_\pi=\sum_I A(r_I,y_I)$ for an ordinary partition with all
+observations assigned. On the uniform interval event of section 7,
+$$
+ A_\pi\le C k L^2,\qquad
+ V_k=A_\pi-B-X+O(1),\qquad
+ |X|\le C(n^{1/3}Z+\sqrt{B n^{1/3} Z}).
+$$
+Use $X$ with the assigned endpoints. The first bound uses Taylor
+expansion for $y\ge C L$ and $r\le C'L$, $y\ge (\min f)n^{1-K}$
+otherwise. The second uses (18) without marked points and the
+bounded training change on mixing. In the third, $Z$ is the
+cell average of squared oscillations plus one as in
+[the cross bound](fit-then-count.md#uniform-control-of-the-cross-term),
+with $E Z=O(1)$ and $Z=O(L)$ on the interval event. The proof
+there uses only Lipschitz continuity and comparison of within-bin
+squared deviations with bias, both available for $\log f$ here.
+An equal-bin trial thus gives $B\le C R_k^0 L^2$ for the fit when
+$k\le n$. For $k>n$ use $B=O(n)$.
+
+We first show $R_k^0\le C L\rho_k$. On a sloping interval the
+projection bound gives $D_k\ge c n/k^2$. Also for every partition
+$$
+ A_\pi\le C L\left(1+\sum_I A(y_I,(1-1/n)r_I+l_I)\right).
+$$
+Indeed for $r/y$ bounded above, reverse the deviance by Taylor
+expansion near one and comparison away from one, using the mixed
+mass. The error near one is $O(y/n^2)$ per bin since $l=O(y/n)$.
+For a large ratio the reverse cost is at least $c r$ and
+$\log(r/y)=O_K(L)$. Thus $E V_k\le C L(1+\rho_k)+C n^{1/3}$
+by absorbing the cross term into $B$. Conversely the raw equal-bin
+trial gives $E V_k\ge c\min(k,n)-C n/k^2-C$ for $k\ge2$.
+Indeed $E X=0$ there. For $y\le1$ the zero count earns $y$
+with probability bounded below. For $y>1$ the variance is
+comparable to $y$ since every cell misses probability at least
+$\min f/2$. The fourth centred moment is $O(y^2)$, so with
+probability bounded below the absolute deviation is between
+two positive constants times $\sqrt y$, yielding $A\ge c$.
+Use this trial for $k$ above a sufficiently large multiple of
+$n^{1/3}$ and the projection bound below it.
+
+Finally for two samples satisfying the interval bounds and a
+mixed fit $g$ from either, we have
+$$
+ \sum_{\rm pooled}\log^2(g/f)\le C R_k^0 L^3 .
+$$
+For $k>n$ use the uniform log bound. Otherwise separate
+$\log(g/f_I)$, costing $O(L^3)$ per bin for $y\le C L$ and
+$O(L)$ per bin for larger $y$ by the count bound. For
+$\log(f_I/f)$ subdivide bins longer than $n^{-1/3}$ into lengths
+between $n^{-1/3}$ and $2n^{-1/3}$. On each piece and remaining
+bin the squared supremum is bounded by twice the spatial mean
+square plus $O(n^{-2/3})$. Multiply by the pooled count, at most
+$C(n l_{\rm piece}+L)$, using boundedness of $\log(f_I/f)$ on
+the additive $L$ term. The sum is $O(B+n^{1/3}+k L)$.
+
+Apply the [sign exchange proof](#concentration-over-every-feasible-count)
+to the affine reward $\sum_i\log(g(X_i)/f(X_i))$. On a good
+sign vector the maximum of the retained rewards exceeds the chosen
+one by at most a constant, since refitting raw empirical heights
+beats every such fit and mixing costs at most two. The pooled bound
+gives the Lipschitz constant. Hence with arbitrarily high polynomial
+probability, simultaneously,
+$$
+ |V_k-E V_k|\le C L^2\sqrt{R_k^0}.
+$$
+There are at most $n^K$ counts, and $|V_k|\le C_K n L$ everywhere.
+Since $R_k^0\ge n^{1/3}$, division by $\rho_k$ gives the first
+limit, with polynomial control on the exceptional event. Comparing
+the selected criterion to that at a minimum of $\rho$ gives
+the second, using $D_k\le C nL$ on the exceptional event.
 
 ## Where to resume
 
