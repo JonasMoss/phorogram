@@ -221,6 +221,72 @@ for m in 32 128; do
 done
 ```
 
+### One pass with shared totals
+
+The [single-pass trials](single.csv) test the mechanism in
+[the cancellation argument](../../notes/cart-cancel.md) with the same
+fixed radius 6 and $T=16L$ as the recovery experiment. Center both
+windows until the last turn. Move B's window only on that turn and
+stop on the first failure. Each row is a separate run with
+$R=2^n T$.
+
+Draw A's window total $X$ and the retained exterior total $P$ from
+their conditional Gaussian laws. Let $Q=D-P-X$. For the two
+exterior lengths $a,b$ and incoming gap length $g$, the log density
+up to a common term is
+$$
+ \log\phi_a(P)+\log\phi_b(Q)-\log\phi_g(D).
+$$
+Accept a common draw with probability $\min(1,\exp(\ell_B-\ell_A))$.
+Only the accepted part needs a bridge in the window. This samples
+the common part of the joint densities exactly in real arithmetic.
+On rejection the trial ends, so there is no need to sample B's
+remaining law.
+
+The five mutually exclusive outcomes in each row are
+
+* `matched` for an exact match of the exposed states, including a
+  mesh winner at the initial midpoint.
+* `draw` for rejection of the joint draw.
+* `centered` for different winning indices before the final turn.
+* `alignment` for different winning indices on the final turn.
+* `stale` for a surviving original endpoint after all wins agree.
+
+The separate `edge` count includes trials with any winner at the
+edge of its search window. The table uses unweighted fair addresses.
+The last column multiplies the failure frequency by $R/T=2^n$.
+
+| Cells per length | Levels | Failed / trials | Failure rate | Scaled rate |
+|---:|---:|---:|---:|---:|
+| 32 | 3 | 43,786 / 200,000 | 21.8930% | 1.75 |
+| 32 | 6 | 6,308 / 200,000 | 3.1540% | 2.02 |
+| 32 | 9 | 875 / 200,000 | 0.4375% | 2.24 |
+| 32 | 12 | 121 / 200,000 | 0.0605% | 2.48 |
+| 128 | 3 | 11,019 / 50,000 | 22.0380% | 1.76 |
+| 128 | 6 | 1,605 / 50,000 | 3.2100% | 2.05 |
+| 128 | 9 | 234 / 50,000 | 0.4680% | 2.40 |
+| 128 | 12 | 28 / 50,000 | 0.0560% | 2.29 |
+
+At 12 levels and 128 cells per length, the 28 failures consisted
+of 2 rejected draws, 4 earlier cut disagreements, 11 final cut
+disagreements and 11 surviving original endpoints. The last two
+causes also accounted for 90 of 121 failures at 32 cells per length.
+
+The proof uses growing windows and a larger terminal scale.
+The simulation recorded a few edge winners on the coarser mesh.
+These counts cannot certify continuum localization,
+a convergence rate, or the sign of the risk gap.
+
+Reproduce the data rows with the same compiler flags as above.
+
+```sh
+for m in 32 128; do
+  for n in 3 6 9 12; do
+    ./recover "$m" "$n" "$((6400000/m))" "$((248000+100*m+n))" single
+  done
+done
+```
+
 ### Adaptive sampling at the target lengths
 
 The [one-branch experiment](branch/README.md) follows a uniform location from a single long root, refining the same Brownian path wherever a cut is still possible.

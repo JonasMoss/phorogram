@@ -96,7 +96,7 @@ These are source-level arguments pending review. See the [run and verification i
 
 ## 6. Recorded result and remaining scope
 
-All 128 slabs passed on the [16,384 fresh trials](../sim/cart/recovery/README.md#lost-files) (lost). The smallest sample mean was 3.168523 and the largest 3.182941. The smallest product was on slab 2, at least 5,895,541,055 against the threshold of 10,000. The decision uses exact integers. No path exhausted the midpoint budget or had an ambiguous proposal. Each path used 53,992 midpoint samples on average.
+All 128 slabs passed on the [16,384 fresh trials](../sim/cart/branch/sweep.csv.gz). The smallest sample mean was 3.168523 and the largest 3.182941. The smallest product was on slab 2, at least 5,895,541,055 against the threshold of 10,000. The decision uses exact integers. No path exhausted the midpoint budget or had an ambiguous proposal. Each path used 53,992 midpoint samples on average.
 
 Under the stated assumptions this rejects the single null that **some** $R\in[1048576,1081344]$ has $B(R)\le3.08$, with false positive probability at most 0.0001. The range contains 11,638 of the former log-grid sites, including the left endpoint. The sweep tests all intervening lengths directly. This is a randomized test, and the numerical assumptions still require review.
 

@@ -69,6 +69,8 @@ Use $\lambda=S_0^2$ for $m\le\tau$ and $\lambda=(2mS_0-m^2)_+$ otherwise. This e
 
 The original length-33 state-9 row gives only 1.7061 from the floor alone and 2.0687 from paying $I$ only on an exact mesh crossing, both including tips. Keeping all tests and shortening the horizon alone costs $0.00521$ with paired standard error $0.00013$. Using the 128 grid alone costs $0.05723$ with paired standard error $0.00285$. The absolute loss of that grid rises to $0.07789$ on the finest path mesh. A fixed witness grid can miss more crossings as the path mesh improves.
 
+**Where the extra score comes from.** Sum $q-F$ on nodes with $2\le\ell<5$ and divide its sample mean by the difference between the three-wall and floor means. This share ranges from 79.29% to 81.17% across the nine rows. On the original length-33 state-9 run these nodes contribute 1.1193 of the 1.4117 above the floor.
+
 The price and cutoffs were explored on the same pilot data. Each test site is rounded to the nearest path site and omitted if that leaves the search. The signed winner, the floor and the price still use the full path mesh. No rounding allowance for integrating location or height has been charged. The smallest separate-512 mean has standard error 0.0126. The runs measure neither continuum discretization error nor performance on unvisited histories.
 
 ## 4. Next calculations

@@ -126,7 +126,7 @@ Run from the repository root
 python3 -B oracle/sim/cart/gate/parent.py --eight
 python3 -B oracle/sim/cart/gate/parent.py --probes
 python3 -B oracle/sim/cart/gate/check_parent.py
-lake build HaarRisk.CartParent
+lake build HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
 lake env lean oracle/lean/CartCheck.lean
 ```
 

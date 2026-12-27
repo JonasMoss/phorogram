@@ -2,6 +2,8 @@
 
 *Paper argument by an AI agent, awaiting review. Brownian model only.*
 
+Later arguments strengthen the rates for the mean and variance by [retrying after disagreements](cart-recovery.md) and by [subtracting the two supporting slopes](cart-cancel.md). A [Gaussian tilt estimate](cart-align.md) reduces the cost of the final alignment.
+
 We can reduce the long-root question to a strict inequality on one octave. The key comparison is between a single CART tree of length $2R$ and a forest of two **independent** CART trees of length $R$. They can be coupled so that most of their cost comes from exactly matching subtrees. This avoids restarting the noise at a selected cut.
 
 ## 1. Statement and consequence for equal bins
@@ -175,6 +177,8 @@ If $|C(2r)-C(r)|\le B r^{-\alpha}$ throughout $r\ge L2^N$, the loss from discard
 
 The [phase sweep](../sim/cart/README.md#one-root-across-a-doubling-of-length) estimates the finite term. The free-refinement calculation lowers the cost on the simulated mesh. Moving the empirical winner off that mesh can change every descendant, so there is no corresponding one-sided guarantee for continuum cuts. The two quantitative tasks are to bound the negative corrections tightly and to certify a finite range of root lengths with the inherited selection constraints intact.
 
+The [finite octave test](cart-finite.md) gives explicit interpolation costs and a convergent lower approximation at each grid point.
+
 ## Lean scope
 
 [CartLong.lean](../lean/HaarRisk/CartLong.lean) checks the signed score transformation, the two-tilt comparison given a secant bound, contraction under matching offsets and replacement of both endpoints. For the expected cost use
@@ -189,6 +193,6 @@ For the second bound, choose the phase radius small enough that physical lengths
 Run from the repository root.
 
 ```sh
-lake build HaarRisk.CartTwo HaarRisk.CartLong
+lake build HaarRisk.CartTwo HaarRisk.CartLong HaarRisk.CartFinite HaarRisk.CartLocal HaarRisk.CartRecovery HaarRisk.CartWindow HaarRisk.CartCancel HaarRisk.CartTilt HaarRisk.CartAlign HaarRisk.CartBranch HaarRisk.CartAnchor HaarRisk.CartGrid HaarRisk.CartSweep HaarRisk.CartPeaks HaarRisk.CartAudit HaarRisk.CartSpine HaarRisk.CartShort HaarRisk.CartGate HaarRisk.CartSigned HaarRisk.CartWedge HaarRisk.CartMidpoint HaarRisk.CartLayers HaarRisk.CartParent HaarRisk.CartRanges HaarRisk.CartWallStep
 lake env lean oracle/lean/CartCheck.lean
 ```

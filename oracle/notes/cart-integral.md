@@ -2,9 +2,9 @@
 
 *Finite-grid calculations on four selected states. The uniform continuum bound remains open.*
 
-The [three-wall proposal](cart-walls.md) drops a child payment if two endpoint constraints and one extra constraint fail to describe its inherited tests. The motivation is to keep enough of the history to estimate the signed score through eight cuts. We want a spatial mean above **3.001 in every terminal contact state**. The [deterministic long-root draft](cart-ranges.md) still gives 1.0420 against the equal-bin benchmark of 3.
+The [three-wall proposal](cart-walls.md) drops a child payment if two endpoint constraints and one extra constraint fail to describe its inherited tests. The motivation is to keep enough of the history to estimate the signed score through eight cuts. We want a spatial mean above **3.001 in every terminal contact state**. The [deterministic long-root draft](cart-propagation.md#8-one-long-root) gives 1.0590 against the equal-bin benchmark of 3.
 
-The finite calculation works on the selected examples. Its strongest check is an [integer enclosure](../sim/cart/recovery/README.md#lost-files) (lost) for a three-wall example, including a family of nearby walls. The main concern is the change in the bridge law when the barriers are monitored continuously. On all four examples a 16-cell grid gives a larger chance of continuing at a positive signed maximum than the estimate using an upper bound from two polygons. A [subsequent integer calculation](cart-contact-sign.md) supplies error bounds on all four examples and covers the nonpositive payment.
+The finite calculation works on the selected examples. Its strongest check is an [integer enclosure](../sim/cart/gate/enclose_four.md) for a three-wall example, including a family of nearby walls. The main concern is the change in the bridge law when the barriers are monitored continuously. On all four examples a 16-cell grid gives a larger chance of continuing at a positive signed maximum than the estimate using an upper bound from two polygons. A [subsequent integer calculation](cart-contact-sign.md) supplies error bounds on all four examples and covers the nonpositive payment.
 
 ## 1. Grid and normalization
 
@@ -24,7 +24,7 @@ $$
 $$
 Use the normal CDF on the last site. Use Gauss–Legendre quadrature on earlier ordinates and on the winning height, truncating the integrated standardized noises at $\pm8$. Split the height integral at the local payoff changes $0,\pm\sqrt b/4,2s_i$, at signed and reflected incoming contrast limits, and at the child discard thresholds. Subdivide to width at most two. Child integrals can introduce further changes as the parent height varies.
 
-Here are results at 16 cells and orders 12 for height and 32 for the other ordinates. $D$ is survival of the inherited tests. The scores are conditional means. Full retains all walls. Loss is the removed payment integrated directly. See [all rows](../sim/cart/recovery/README.md#lost-files) (lost) and [reproduction](../sim/cart/gate/README.md#integrating-the-final-two-cuts).
+Here are results at 16 cells and orders 12 for height and 32 for the other ordinates. $D$ is survival of the inherited tests. The scores are conditional means. Full retains all walls. Loss is the removed payment integrated directly. See [all rows](../sim/cart/gate/integral.csv) and [reproduction](../sim/cart/gate/README.md#integrating-the-final-two-cuts).
 
 | Path | $D$ | One cut | Two cuts, three walls | Two cuts, full | Loss |
 |---:|---:|---:|---:|---:|---:|
