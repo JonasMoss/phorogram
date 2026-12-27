@@ -121,14 +121,14 @@ On a prefix of length n M, allow prefix counts from k − r to k − r/u,
 where r is the length of the reserve and u is an upper bound for the
 width of its bins. Both sides have slack for k/T in (1/u,1). -/
 theorem repair_bracket (W : Path) (θ : ℝ) {p ε u T : ℝ}
-    (hp : 0 ≤ p) (he : 0 < ε) (hu : 0 < u) (M n k : ℕ)
+    (he : 0 < ε) (hu : 0 < u) (M n k : ℕ)
     (ht : (↑(n*M) : ℝ) < T)
     (hslack : 2*(M:ℝ) + (T-↑(n*M))/u ≤ T-↑(n*M))
     (hlo : ε*((k:ℝ)-(T-↑(n*M))) ≤ blocks W θ p M n - blocks W θ (p-ε) M n)
     (hhi : blocks W θ (p+ε) M n - blocks W θ p M n ≤ ε*((k:ℝ)-(T-↑(n*M))/u)) :
     ∃ l : List Bin, Tiles 0 T l ∧ l.length = k ∧
       total (cost W θ p 0) l ≤ blocks W θ p M n + ε*(↑(n*M):ℝ) +
-        ((θ^2*u^2/6+p)*(T-↑(n*M)) + 600*(account W T - account W ↑(n*M))) := by
+        ((θ^2*u^2/6+|p|)*(T-↑(n*M)) + 600*(account W T - account W ↑(n*M))) := by
   let r := T - (↑(n*M):ℝ)
   obtain ⟨l,hl,hc,h₁,h₂⟩ := switch_blocks W θ p he M n (k-r+M)
   have hlower : (k:ℝ)-r ≤ l.length := by
@@ -140,7 +140,16 @@ theorem repair_bracket (W : Path) (θ : ℝ) {p ε u T : ℝ}
     exact max_le (mul_le_mul_of_nonneg_left (by unfold r; linarith) he.le) hhi
   have hshort : (k:ℝ)-l.length ≤ r := by linarith
   have hlong : r ≤ ((k:ℝ)-l.length)*u := (div_le_iff₀ hu).mp (by linarith)
-  obtain ⟨b,hb,hk,_,hcost⟩ := complete_count hl ht hshort hlong hu hp W θ
-  exact ⟨_,hb,hk,hcost.trans (add_le_add_left hc _)⟩
+  obtain ⟨b,hb,hk,_,hcost⟩ := complete_count hl ht hshort hlong hu (abs_nonneg p) W θ
+  refine ⟨_,hb,hk,?_⟩
+  have hprice : total (cost W θ p 0) b ≤ total (cost W θ |p| 0) b := by
+    rw [price_delta _ _ _ _ |p|]
+    exact add_le_of_nonpos_right (mul_nonpos_of_nonpos_of_nonneg
+      (sub_nonpos.mpr (le_abs_self _)) (Nat.cast_nonneg _))
+  rw [show total (cost W θ |p| 0) (l ++ b) = total (cost W θ |p| 0) l +
+    total (cost W θ |p| 0) b by simp [total]] at hcost
+  rw [show total (cost W θ p 0) (l ++ b) = total (cost W θ p 0) l +
+    total (cost W θ p 0) b by simp [total]]
+  linarith only [hc,hprice,hcost]
 
 end OracleCount.HistogramAIC

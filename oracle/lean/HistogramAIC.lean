@@ -40,18 +40,18 @@ theorem free_optimism (θ : ℝ) (l : ℕ → Path → List Bin)
 
 /-- An expected gap o(n) suffices, even when no deterministic bound
 on the realised gap is available. Only zero-tilt recovery is needed. -/
-theorem risk_of_mean_recovery {θ p : ℝ} (hp : 0 ≤ p) (l : ℕ → Path → List Bin)
+theorem risk_of_mean_recovery {θ : ℝ} (p : ℝ) (l : ℕ → Path → List Bin)
     (hl : ∀ n : ℕ, ∀ᵐ W ∂wiener, Tiles 0 n (l n W))
     (hi : ∀ n, Integrable (fun W => total (cost W θ p 0) (l n W)) wiener)
     (hr : ∀ n, Integrable (fun W => total (integratedLoss W θ) (l n W)) wiener)
     (htrain : Tendsto (training θ p l) atTop (𝓝 (H θ p 0))) :
     Tendsto (testRisk θ l) atTop (𝓝 (lossConstant θ p)) := by
   have hd : Tendsto (fun n => training θ p l n - mean θ p 0 n / n) atTop (𝓝 0) := by
-    simpa using htrain.sub (mean_limit θ hp (by norm_num : |(0:ℝ)| ≤ 1/2))
+    simpa using htrain.sub (mean_limit_signed θ p (by norm_num : |(0:ℝ)| ≤ 1/2))
   apply secant_limit (F := fun n q => mean θ p q n / n)
-    (fun _ h => mean_limit θ hp h) (brownian_deriv θ hp).2 hd
+    (fun _ h => mean_limit_signed θ p h) (brownian_deriv_signed θ p).2 hd
   intro n q hq
-  have h := integral_mono_ae (value_int θ hp hq n) ((hi n).add ((hr n).const_mul q))
+  have h := integral_mono_ae (value_int_signed θ p hq n) ((hi n).add ((hr n).const_mul q))
     (show ∀ᵐ W ∂wiener, value θ p q n W ≤ total (cost W θ p 0) (l n W) +
       q * total (integratedLoss W θ) (l n W) from by
       filter_upwards [hl n] with W hw
@@ -76,7 +76,7 @@ theorem total_price (W : Path) (θ p : ℝ) (l : List Bin) :
 
 /-- At a supporting price, recovery of the ordinary fixed-count
 training value alone gives both test risk and the unpriced optimism. -/
-theorem count_optimism {θ p z : ℝ} (hp : 0 ≤ p) (k : ℕ → ℕ)
+theorem count_optimism {θ z : ℝ} (p : ℝ) (k : ℕ → ℕ)
     (hk : Tendsto (fun n => (k n : ℝ) / n) atTop (𝓝 z))
     (l : ℕ → Path → List Bin)
     (hl : ∀ n : ℕ, ∀ᵐ W ∂wiener, Tiles 0 n (l n W) ∧ (l n W).length = k n)
@@ -98,7 +98,7 @@ theorem count_optimism {θ p z : ℝ} (hp : 0 ≤ p) (k : ℕ → ℕ)
     unfold training
     rw [integral_congr_ae (he n),integral_add (hi n) (integrable_const _),
       integral_const,probReal_univ,one_smul,add_div,mul_div_assoc]
-  have h := risk_of_mean_recovery hp l (fun n => (hl n).mono fun _ h => h.1)
+  have h := risk_of_mean_recovery p l (fun n => (hl n).mono fun _ h => h.1)
     (fun n => ((hi n).add (integrable_const _)).congr (he n).symm) hr ht
   exact ⟨h,h.sub htrain⟩
 

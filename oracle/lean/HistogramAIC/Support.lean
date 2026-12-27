@@ -2,7 +2,7 @@ module
 public import Penalised.BrownianPeak
 import Mathlib.Tactic
 
-/-! Supporting prices for low ordinary count densities in the unit-width Brownian model.
+/-! Supporting prices for interior ordinary count densities in the unit-width Brownian model.
 See oracle/notes/count-optimism.md, section 5. -/
 
 open MeasureTheory Set Filter Topology
@@ -15,66 +15,41 @@ open Penalised.Local
 def Supports (θ p z : ℝ) : Prop :=
   ∀ s : ℝ, 0 ≤ s → H θ s 0 ≤ H θ p 0 + (s-p)*z
 
-private theorem price_change (θ p s : ℝ) (W : Path)
-    {a b : ℝ} {l : List Bin} (h : Tiles a b l) :
-    total (cost W θ p 0) l ≤ total (cost W θ s 0) l + |p-s| *(b-a) := by
-  induction h with
-  | nil => simp [total]
-  | @cons a b c l hab ht ih =>
-    change cost _ _ _ _ _ + total _ _ ≤ cost _ _ _ _ _ + total _ _ + _
-    unfold cost at ih ⊢
-    linarith only [ih,le_abs_self (p-s),mul_le_mul_of_nonneg_left hab (abs_nonneg (p-s))]
-
-private theorem H_price_le (θ : ℝ) {p s : ℝ} (hp : 0 ≤ p) (hs : 0 ≤ s) :
-    H θ p 0 ≤ H θ s 0 + |p-s| := by
-  have hz : |(0:ℝ)| ≤ 1/2 := by norm_num
-  apply le_of_tendsto_of_tendsto (mean_limit θ hp hz)
-    ((mean_limit θ hs hz).add_const |p-s|)
-  filter_upwards [eventually_gt_atTop (0:ℕ)] with n hn
-  have h := integral_mono (value_int θ hp hz n)
-    ((value_int θ hs hz n).add (integrable_const (|p-s| * n))) (fun W => by
-      obtain ⟨l,hl,he⟩ := attained θ s 0 n W
-      simp only [Pi.add_apply, he]
-      simpa using (value_le θ p 0 W hl).trans (price_change θ p s W hl))
-  simp only [Pi.add_apply] at h
-  rw [integral_add (value_int θ hs hz n) (integrable_const _), integral_const,
-    probReal_univ,one_smul] at h
-  simpa only [mean, add_div, mul_div_cancel_right₀ _ (by positivity : (n:ℝ) ≠ 0)] using
-    div_le_div_of_nonneg_right h (Nat.cast_nonneg n)
-
 theorem price_lipschitz (θ : ℝ) :
-    LipschitzOnWith 1 (fun p => H θ p 0) (Ici 0) := by
-  refine lipschitzOnWith_iff_dist_le_mul.mpr ?_
-  intro p hp s hs
+    LipschitzWith 1 (fun p => H θ p 0) := by
+  refine lipschitzWith_iff_dist_le_mul.mpr ?_
+  intro p s
   simp only [Real.dist_eq, NNReal.coe_one, one_mul]
-  have hl := H_price_le θ hs hp
+  have hz : |(0:ℝ)| ≤ 1/2 := by norm_num
+  have hl := H_price_le θ s p hz
   rw [abs_sub_comm] at hl
-  exact abs_le.mpr ⟨by linarith, by linarith [H_price_le θ hp hs]⟩
+  exact abs_le.mpr ⟨by linarith, by linarith [H_price_le θ p s hz]⟩
 
 /-- Test a single bin of integer length m, then repeat it by subadditivity. -/
-theorem price_upper (θ : ℝ) {p : ℝ} (hp : 0 ≤ p) {m : ℕ} (hm : 0 < m) :
+theorem price_upper (θ p : ℝ) {m : ℕ} (hm : 0 < m) :
     H θ p 0 ≤ θ^2 * m^2 / 6 + 1800 * V + p / m := by
   have hm' : (1:ℝ) ≤ m := by exact_mod_cast hm
   have ht : Tiles 0 m [(0,m)] := Tiles.cons (by linarith) (Tiles.nil _)
   have hv (W : Path) : value θ p 0 m W ≤ θ^2*m^3/6 + p + 600*account W m := by
     refine (value_le θ p 0 W ht).trans ?_
     have hu := (bin_coercive W θ le_rfl (by linarith : (0:ℝ)+1 ≤ m)
-      hp (by norm_num : |(0:ℝ)| ≤ 1/2)).2
+      le_rfl (by norm_num : |(0:ℝ)| ≤ 1/2)).2
     have hl : 0 ≤ account W 0 := add_nonneg
       (Finset.sum_nonneg fun _ _ => sq_nonneg _) (Finset.sum_nonneg fun _ _ => sq_nonneg _)
     simp only [bias,sub_zero] at hu
     simp only [total,List.map_cons,List.map_nil,List.sum_cons,List.sum_nil,add_zero]
+    unfold cost at hu ⊢
     linarith only [hu,hl,charge_le W le_rfl (by linarith : (0:ℝ)+1 ≤ m)]
   have hz : |(0:ℝ)| ≤ 1/2 := by norm_num
   have hi := (account_int m).const_mul (600:ℝ)
-  have hint := integral_mono (value_int θ hp hz m)
+  have hint := integral_mono (value_int_signed θ p hz m)
     ((integrable_const (θ^2*m^3/6 + p)).add hi) hv
   simp only [Pi.add_apply] at hint
   rw [integral_add (integrable_const _) hi, integral_const, probReal_univ, one_smul,
     integral_const_mul, account_mean] at hint
   have h : H θ p 0 ≤ mean θ p 0 m / m := by
     simpa only [H, Subadditive.lim] using
-      (mean_subadditive θ hp hz).lim_le_div (mean_bdd θ hp hz) hm.ne'
+      (mean_subadditive_signed θ p hz).lim_le_div (mean_limit_signed θ p hz).bddBelow_range hm.ne'
   apply h.trans
   rw [div_le_iff₀ (by positivity : 0 < (m:ℝ)), add_mul, div_mul_cancel₀ _ (by positivity : (m:ℝ) ≠ 0)]
   unfold mean
@@ -139,7 +114,7 @@ theorem support_nonnegative (θ : ℝ) {z : ℝ} (hz : 0 < z) :
   let G := fun p => H θ p 0 - p*z
   have hg0 : G 0 = H θ 0 0 := by simp [G]
   have hG : ContinuousOn G (Icc 0 R) := by
-    have hH := (price_lipschitz θ).continuousOn.mono (Icc_subset_Ici_self : Icc (0:ℝ) R ⊆ Ici 0)
+    have hH := (price_lipschitz θ).continuous.continuousOn (s := Icc (0:ℝ) R)
     exact hH.sub (continuousOn_id.mul continuousOn_const)
   obtain ⟨p,hp,hmax⟩ := isCompact_Icc.exists_isMaxOn (nonempty_Icc.mpr hr) hG
   refine ⟨p,hp.1,fun s hs => ?_⟩
@@ -151,10 +126,45 @@ theorem support_nonnegative (θ : ℝ) {z : ℝ} (hz : 0 < z) :
       rw [hg0]
       unfold G
       unfold K at hx
-      have hb := price_upper θ hs hpos
+      have hb := price_upper θ s hpos
       rw [show s / (m:ℝ) = s * (1 / m) by ring] at hb
       linarith only [hx,hb]
   unfold G at hsp
+  linarith
+
+/-- Every interior count density has a finite supporting price on the
+whole real line, including for zero slope. At high counts the dual
+problem must allow a subsidy. -/
+theorem support_interior (θ : ℝ) {z : ℝ} (hz : 0 < z) (hz' : z < 1) :
+    ∃ p : ℝ, ∀ s : ℝ, H θ s 0 ≤ H θ p 0 + (s-p)*z := by
+  obtain ⟨b,hb,hs⟩ := support_nonnegative θ hz
+  let K := θ^2 / 6 + 1800*V
+  let L := |K-H θ 0 0| / (1-z)
+  have hl : 0 ≤ L := div_nonneg (abs_nonneg _) (sub_nonneg.mpr hz'.le)
+  let G := fun p => H θ p 0 - p*z
+  have hc : Continuous G := (price_lipschitz θ).continuous.sub (continuous_id.mul continuous_const)
+  obtain ⟨p,_,hm⟩ := isCompact_Icc.exists_isMaxOn
+    (nonempty_Icc.mpr ((neg_nonpos.mpr hl).trans hb)) hc.continuousOn
+  have h0 : H θ 0 0 ≤ G p := by
+    simpa [G] using hm (show (0:ℝ) ∈ Icc (-L) b from ⟨neg_nonpos.mpr hl,hb⟩)
+  have hb' : G b ≤ G p := hm (right_mem_Icc.mpr ((neg_nonpos.mpr hl).trans hb))
+  refine ⟨p, fun s => ?_⟩
+  have ht : G s ≤ G p := by
+    rcases le_total 0 s with h|h
+    · apply le_trans _ hb'
+      unfold G
+      linarith [hs s h]
+    rcases le_total (-L) s with h'|h'
+    · exact hm (show s ∈ Icc (-L) b from ⟨h',h.trans hb⟩)
+    apply le_trans _ h0
+    have hk := (le_abs_self _).trans ((div_le_iff₀ (sub_pos.mpr hz')).mp
+      (show L ≤ -s by linarith))
+    have hu := price_upper θ s (show 0 < 1 by decide)
+    norm_num at hu
+    unfold K at hk
+    unfold G
+    linarith
+  unfold G at ht
   linarith
 
 /-- A sufficient range for the positive-price construction. -/
