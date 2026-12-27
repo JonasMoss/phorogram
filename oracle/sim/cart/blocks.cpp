@@ -54,11 +54,9 @@ struct Tree {
         double first;   // free refinements after one level
     };
 
-    Cost visit(int a, int b, int depth) const {
-        int n = b-a;
-        double r = mesh*n, bias = r*r*r/12;
-        bool pay = cutoffCells > 0 ? n > cutoffCells : depth > 0;
-        if (n == 1) return {bias,bias,pay ? bias : 0,0};
+    struct Split { int cut; double noise, childBias; };
+    Split winner(int a, int b, double r, double bias) const {
+        int n=b-a;
         int lo = (n+3)/4, k = 0;
         double scale = r*r*r/4, best = -1, noise = 0, child = 0;
         for (int j = lo; j <= n-lo; ++j) {
@@ -69,6 +67,44 @@ struct Tree {
                 k = a+j; best = y*y; noise = z*z; child = bias-scale*v;
             }
         }
+        return {k,noise,child};
+    }
+
+    // Exact endpoint tilings on the mesh. Each candidate tile uses its own
+    // incoming squared noise. Cache K_a by length and left endpoint.
+    double tiled(int maxCells, double capPerCell, int stride) const {
+        int n=int(w.size())-1;
+        std::vector<double> dp(n+1,INFINITY);
+        dp[0]=0;
+        std::vector<std::vector<double>> cost(stride==1 ? maxCells+1 : 0);
+        for (int d=1; stride==1 && d<=maxCells; ++d) {
+            cost[d].resize(n-d+1);
+            if (d<=cutoffCells) continue;
+            double r=d*mesh, bias=r*r*r/12;
+            for (int a=0; a+d<=n; ++a) {
+                int b=a+d;
+                auto split=winner(a,b,r,bias);
+                int k=split.cut;
+                cost[d][a]=std::min(bias,split.noise+cost[k-a][a]+cost[b-k][k]);
+            }
+        }
+        for (int b=stride; b<=n; b+=stride) {
+            for (int d=maxCells/4; d<=std::min(maxCells,b); d+=stride) {
+                double x=w[b]-w[b-d];
+                double k=stride==1 ? cost[d][b-d] : visit(b-d,b,0).lower;
+                double charge=std::min(capPerCell*d,x*x/(d*mesh)+k);
+                dp[b]=std::min(dp[b],dp[b-d]+charge);
+            }
+        }
+        return dp[n];
+    }
+
+    Cost visit(int a, int b, int depth) const {
+        int n = b-a;
+        double r = mesh*n, bias = r*r*r/12;
+        bool pay = cutoffCells > 0 ? n > cutoffCells : depth > 0;
+        if (n == 1) return {bias,bias,pay ? bias : 0,0};
+        auto [k,noise,child]=winner(a,b,r,bias);
         // Descendants can never undo the noise at this cut.
         // Local charges also count descendants of a cut the oracle undoes.
         if (noise >= bias && (!local || r<local->L/16))
@@ -89,7 +125,37 @@ struct Mean {
     }
 };
 
+// Usage: ./blocks tile cells_per_block blocks repetitions seed max_tile_blocks [stride_cells]
+static int tileExperiment(int argc, char** argv) {
+    int m=std::stoi(argv[2]), blocks=std::stoi(argv[3]), reps=std::stoi(argv[4]);
+    int radius=std::stoi(argv[6]);
+    if (m<8 || m%8 || radius<2 || blocks<radius || reps<2) return 1;
+    int n=m*blocks;
+    int stride=argc==8 ? std::stoi(argv[7]) : 1;
+    if (stride<1 || (radius*m/4)%stride || n%stride) return 1;
+    Tree t{2*std::cbrt(6.)/m,std::vector<double>(n+1)};
+    t.cutoffCells=m/8;
+    std::mt19937_64 rng(std::stoull(argv[5]));
+    std::normal_distribution<double> normal;
+    Mean root, tiled, loss;
+    for (int i=0; i<reps; ++i) {
+        for (int j=1; j<=n; ++j) t.w[j]=t.w[j-1]+std::sqrt(t.mesh)*normal(rng);
+        double one=t.visit(0,n,0).lower+t.w[n]*t.w[n]/(n*t.mesh);
+        double many=t.tiled(radius*m,8./m,stride);
+        if (!(0<=many && many<=8*blocks+1e-8 && (stride>1 || many<=one+1e-8))) return 5;
+        root.add(one/blocks);
+        tiled.add(many/blocks);
+        loss.add((one-many)/blocks);
+    }
+    std::cout << std::fixed << std::setprecision(5) << m << ',' << blocks << ','
+              << reps << ',' << argv[5] << ',' << radius << ',' << stride;
+    for (auto u : {root,tiled,loss}) u.print(reps);
+    std::cout << '\n';
+    return 0;
+}
+
 int main(int argc, char** argv) {
+    if ((argc==7 || argc==8) && std::string(argv[1])=="tile") return tileExperiment(argc,argv);
     bool byWidth=argc==7 && std::string(argv[5])=="cutoff";
     bool reportLocal=!byWidth && argc==7 && std::string(argv[6])=="local";
     if (argc != 5 && argc != 6 && !reportLocal && !byWidth) return 1;

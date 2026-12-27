@@ -317,3 +317,30 @@ The ten lower estimates at 512 cells per block range from 3.250 to
 0.007 to 0.008 after rounding to three decimals. At both resolutions
 the full and lower means differ by at most 0.00001 at displayed precision.
 The mesh effect is much larger than this difference.
+
+### Cheapest tiling on the same path
+
+**Simulation.** The `tile` mode computes the [exact-endpoint cost](../../notes/cart-status.md#a-finite-window-sufficient-for-all-larger-roots)
+$H_T/T$ on a mesh, with cutoff $1/8$ and cap 8. The comparator is one
+root with the same cutoff and no cap. Both use the observed incoming
+squared noise, including at the root. The last pair of columns gives the
+mean and standard error of the paired difference. Reuse of seeds across
+maximum lengths $R$ keeps the paths fixed within each group.
+
+Every edge of the shortest path represents a tile of length between
+$R/4$ and $R$. With stride one, tabulate subtree costs in order of
+increasing length and check that the tiling costs no more than the
+single root on every path. With a larger stride, allow only tile
+endpoints that are multiples of the stride in cells. This restricts the
+tiling, giving an upper bound on the unrestricted mesh minimum. Inside
+each tile CART still searches all eligible cells. Neither experiment
+bounds the continuous minimum in a known direction.
+
+Reproduce [tiling.csv](tiling.csv) with the build above.
+
+```sh
+echo cells,blocks,reps,seed,R,stride,root,se_root,tiled,se_tiled,difference,se_difference
+for r in 4 8 16 32; do ./blocks tile 16 64 64 455 "$r"; done
+for r in 4 8 16 32; do ./blocks tile 32 64 16 456 "$r"; done
+for r in 32 64 128 256; do ./blocks tile 512 256 32 457 "$r" 4096; done
+```
