@@ -6,7 +6,8 @@
 
 See [the two-triangle test](knot-triangle.md) for a simultaneous statistical lower bound in the low-penalty interior.
 
-See [bin-adapted response](bin-response.md) and [free splits](noise-response.md) for the latest analytic exclusions.
+See [§7](#7-a-convex-minorant-bound-and-feasible-cuts) for the current
+proved exclusions, including the zero-price bound through $\delta=0.74$.
 
 See [the fractional sweep](gap-sweep.md) for improved exterior bounds, the two-edge correction and holdout results.
 
@@ -16,8 +17,9 @@ See [Universal heterogeneity](universal-heterogeneity.md) for the exact
 reduction, matching logarithmic bounds and improved exterior ranges.
 
 **Status.** Research draft. This gives analytic exclusions and a reduction
-to finite-dimensional expectation inequalities. The numerical estimates
-are not certified integrals. The strict comparison for all parameters
+to finite-dimensional expectation inequalities. The Monte Carlo estimates
+in §6 are not certified integrals. Section 7 uses a separate deterministic
+bound. The strict comparison for all parameters
 remains open unless those inequalities or a substitute are proved.
 This argument works directly with finite-horizon optima. It does not
 need differentiability of a limiting value.
@@ -366,3 +368,249 @@ samples and cross-check them against a barycentric lattice. The pilot
 `envelope.cpp` and `bounds16.csv`, `bounds64.csv` use a different
 truncation and omit the chord calculation. They are not inputs to
 the reported results.
+
+## 7. A convex minorant bound and feasible cuts
+
+**Theorem (computer-assisted).** In the experiment above, $R\ge0.83$ in
+each of the following regions, allowing an expected score deficit $o(L)$
+at each fixed tuning.
+
+* $\delta\le0.00025$ or $\delta\ge2.632$, at every price.
+* $\lambda\ge12.3$ at every floor, or $\lambda\ge11.25$ for $\delta\le1.5$.
+* In each column below, both parameters may be anywhere from their
+  respective lower limits ($\delta>0$, $\lambda\ge0$) up to the listed bounds.
+
+| Largest floor | 0.74 | 0.70 | 0.60 | 0.50 | 0.40 | 0.30 | 0.20 | 0.10 |
+|:--|--:|--:|--:|--:|--:|--:|--:|--:|
+| Largest price | 0.01 | 0.16 | 0.50 | 0.80 | 1.07 | 1.31 | 1.53 | 1.74 |
+
+In particular the remaining zero-price interval is $0.74<\delta<2.632$.
+The argument bounds the loss directly and leaves the sign of
+[$E(N-m)$](knot-tilt.md) open. An independent AI agent refereed the
+area and cut calculations. No human has read this. The bounds use
+[rational arithmetic](../sim/homogeneous/check-bin-response.py) and the
+[earlier response check](../sim/homogeneous/check-response.py).
+
+### The area left after cancelling the noise
+
+Work in the original units. The centred fitting score is
+$F=N-B-2X-\lambda m$. Subtracting the realised loss $B+N$ leaves
+$-2X-2B-\lambda m$. Without the price this is twice the signed area
+obtained by integrating $Y$ minus its piecewise linear interpolant.
+Indeed the Brownian term follows by integration by parts and the area
+of the chord above $x^2/2$ is $l^3/12$ on an interval of length $l$.
+Every chord lies above the greatest convex minorant. This gives a bound
+even for cuts chosen after seeing the entire path.
+
+Specifically, for **any** random partition with the given floor and $u>0$,
+$$
+ L^{-1} E[-2X-(2/u^3)B]\ \le\ \tfrac43 u\,E M_{1/2}<1.329u,
+ \qquad M_c=\sup_{x\in\mathbb R}(-W(x)-cx^2).
+ \tag{3}
+$$
+Extend $W$ to a two-sided Brownian motion. Write $H(x)=W(x)+cx^2$
+and let $S$ be its greatest convex minorant on the whole line.
+Subtracting the level and tangent of the deterministic parabola after
+translating, and recentering the noise, shows that $H-S$ is stationary.
+For $c=1/(2u^3)$ twice the signed area is the expression inside the
+expectation on the left of (3), and $M_c$ has the law of $u M_{1/2}$.
+It remains to show that $E[H(0)-S(0)]=\tfrac23 E M_c$.
+
+Put $D(y)=\sup_x\{2cyx-H(x)\}$ and let $Z_y$ be the rightmost maximiser.
+Brownian motion is subquadratic at infinity almost surely, so $D$ is
+finite, convex and coercive, with maximisers locally bounded in $y$.
+Taking right differences gives $D'_+(y)=2cZ_y$. Also $Z_y-y$ has
+the law of $Z_0$ by stationary increments. The highest affine minorant
+of slope $2cy$ has intercept $-D(y)$, giving $H(0)-S(0)=\min D$.
+Integrate the negative part of the derivative on the right of zero
+and the positive part on the left. By Tonelli,
+$$
+ E[M_c-\min D]
+ =2c E\left[\int_0^\infty(-y-Z_0)_+\,dy+
+             \int_{-\infty}^0(y+Z_0)_+\,dy\right]=c E Z_0^2.
+$$
+Finally $E M_c$ is finite and proportional to $c^{-1/3}$ by scaling
+(finiteness also follows by bounding the parabola below by a multiple
+of $|x|$ minus a constant). Testing $Z_0$ in $M_{c+h}$ gives
+$M_{c+h}\ge M_c-hZ_0^2$. First take $-c<h<0$ for integrability.
+Then both signs and differentiation of the mean give
+$c E Z_0^2=E M_c/3$, proving the identity.
+
+**Sharpness without a fixed floor (Paper).** For each $u$ the first
+bound in (3) is sharp if we maximise the expression on its left and
+let the floor tend to zero *after* the long-horizon liminf. To see
+this, fix a block length $T$. On a dyadic grid of that block take
+the chords of the lower convex hull of the sampled values of $H$.
+They form a feasible partition for every floor at most the mesh.
+As the grid is refined the interpolated path converges uniformly to
+$H$, so its convex minorant converges uniformly to the block minorant
+(the operation is a contraction in the uniform norm). The areas
+converge in mean by domination by $2T\sup_{[0,T]}|H|$. Concatenate
+such blocks, keeping a terminal piece of length between $T$ and $2T$.
+The expected areas add by stationary increments and affine invariance.
+
+Finally the expected area per length on a block tends to the
+whole-line mean gap as $T$ grows. At points at least $A$ from the
+ends the mean gap is bounded below by the mean gap at zero for
+$[-A,A]$, and above by its whole-line counterpart. The lower bound
+increases to the upper one as $A$ grows. Indeed the minorants on
+expanding intervals decrease on every common subinterval and their
+limit is a convex minorant on the line. Apply monotone convergence,
+first letting $T$ grow for fixed $A$. Thus improving the constant in
+(3) at a specific tuning requires some extra restriction on the cuts.
+
+### Checking the Brownian constant
+
+By [Janson, Louchard and Martin-Löf, (1.7) and Theorem 2.1](https://www2.math.uu.se/~svantejs/papers/sj243.pdf),
+with $A=\operatorname{Ai}(x)$ and $C=\operatorname{Bi}(x)$,
+$$
+ E M_{1/2}=2^{2/3}\int_0^\infty\frac{A^2+\sqrt3 AC}{A^2+C^2}\,dx
+ =2^{-1/3}\int_0^\infty f(a(x))\,dx,\qquad f(v)=\frac3{1+v+v^2}-1 .
+$$
+Indeed, take the solutions $P,Q$ of $y''=xy$ with initial data
+$(1,0),(0,1)$ respectively. With $k=-A'(0)/A(0)$ the Airy initial
+values give $A=A(0)(P-kQ)$ and $C=\sqrt3 A(0)(P+kQ)$. Set $a=kQ/P$.
+Then $0\le a<1$ on the positive half-line and $a'=k/P^2$ by the
+Wronskian. Hence $a$ is concave and increasing, so $f(a)$ is convex
+since $f$ is decreasing and convex there.
+
+For reproducibility, $A$ is positive and decreasing, so
+$k>P'(5)/Q'(5)>0.72901$. For $P,Q$ start with $1,x$ respectively.
+To get the term of degree $n$ multiply the preceding term by
+$x^3/[n(n-1)]$. Through degree $42$ for $P$ and $43$ for $Q$, an
+extra copy of the last term bounds the whole tail on $[0,5]$, also
+for the differentiated series, by the geometric ratio bound $1/2$.
+These rational bounds give the displayed estimate for $k$ and lower
+bounds for $a$ at multiples of $1/32$ through $4$. Upper trapezoids
+suffice there. For $v\ge0$,
+$$
+ f(a(4+v))\le 2(1-a(4+v))\le\frac{2(1-a(4))}{1+2v^2}
+$$
+by monotonicity of $A$ and $P''(4+v)\ge4P(4)$. Splitting at $v=1$
+bounds the integral of this tail by $3(1-a(4))$. With
+$2^{-1/3}<0.793701$ the checker gives (3).
+
+### What a low loss would force
+
+Suppose along a subsequence $E(B+N)/L\le0.83+o(1)$.
+Pass to a further subsequence with $Em/L\to\mu$ and $EB/L\to v$.
+By [noise response, §§1–2](noise-response.md), $\mu\ge\mu_0=0.3405$,
+and Jensen gives $v\ge1/(12\mu^2)$. From (3), for $u\ge1$,
+$$
+ \limsup EF/L\le 0.83+1.329u-(2-2/u^3)/(12\mu^2)-\lambda\mu.
+$$
+This also bounds the expected optimum per length since the mean
+fitting gap is $o(L)$. With $u=1$ the upper bound is
+$2.159-\mu_0\lambda$. For $\lambda\ge5$ use $u=1.34$ instead.
+The right side decreases for $\mu\ge\mu_0$ since
+$(2-2/u^3)/(6\mu_0^3)<5$. It is then at most $1.771-\mu_0\lambda$.
+
+### One cut in every gap
+
+Take deterministic intervals (cores) of length $d\ge\delta$, separated
+by gaps of length $b$. Put $D=d+b$ and let $Z_i$ be the independent
+standardised Brownian increments on the cores. In gap $i$, just after
+core $i$, cut at the minimiser of $s_i W$, where
+$$
+ s_i=\operatorname{sign}(Z_{i+1}-Z_i+\alpha),\qquad
+ \alpha=0.6\ \text{or}\ +\infty .
+$$
+Thus for large prices we can always cut at minima. For small prices
+we sometimes cut at maxima, increasing the contrast between adjacent
+increments. Start and end with a core and extend the final core by a
+bounded remainder. The two end bins cost $O(1)$ in expected absolute
+centred score by the Brownian supremum bound on bounded intervals.
+
+Write $p=Es_i$, $\rho=E(s_{i-1}s_i)$ and $w=\exp(-\alpha^2/4)$.
+Conditionally on the core increments, the signed gap increments are
+independent Brownian motions with a law independent of the cores.
+The time $U_i$ of the cut from the start of its gap has the arcsine
+law on $[0,b]$. Given that time, the drop to the minimum and the rise
+from it are independent standard Rayleigh variables multiplied by
+$\sqrt{U_i}$ and $\sqrt{b-U_i}$, as in §3.
+
+In a typical bin put $r=b-U_{i-1}$, $l=U_i$ and $h=d+r+l$. The
+noise increment is $\sqrt d Z_i+s_{i-1}\sqrt r\,R-s_i\sqrt l\,T$
+with independent standard Rayleigh factors $R,T$ independent of the
+times and cores. Since $E Z_i s_{i-1}=-E Z_i s_i=w/\sqrt\pi$ by
+Gaussian regression, the mean noise per bin is
+$$
+ n=E\frac{d+2(r+l)+\sqrt{2d}\,w(\sqrt r+\sqrt l)-\pi\rho\sqrt{rl}}{h}.
+$$
+Also $h-D$ is symmetric with variance $b^2/4$. The limiting expected
+centred score per length of this partition is
+$$
+ \frac{n-\lambda}{D}
+ +2p\sqrt{2b/\pi}\left(1-\frac b{6D}\right)
+ -\frac{D^2}{12}-\frac{b^2}{16}.
+ \tag{4}
+$$
+
+To check the cross term, expand $-2X$ as twice the Brownian area
+minus the sum of endpoint levels times the adjacent lengths. The area
+has mean zero. At cut $i$ the adjacent lengths sum to
+$2D+U_{i+1}-U_{i-1}$ and the mean Brownian level is $-p\sqrt{2b/\pi}$.
+The only covariance comes from $U_{i-1}$ and the previous gap's total
+increment. It is
+$$
+ p\sqrt{\pi/2}\,E[(U-b/2)(\sqrt{b-U}-\sqrt U)]
+ =-p\,b\sqrt{2b/\pi}/3
+$$
+for $U$ arcsine on $[0,b]$. This gives the correction in (4).
+A bounded number of boundary terms in the level expansion have
+expected absolute size $O(\sqrt L)$, negligible per length.
+
+For finite $\alpha$, $p=\operatorname{erf}(\alpha/2)$ and
+$\rho(0)=-1/3$ by ranking three normals. Differentiating the two
+thresholds gives
+$$
+ \rho'(\alpha)=2e^{-\alpha^2/4}\operatorname{erf}(\sqrt3\alpha/2)/\sqrt\pi .
+$$
+Indeed the two differences have variance two and correlation $-1/2$.
+Given one equals $-\alpha$, the other has mean $\alpha/2$ and variance
+$3/2$. Each threshold contributes twice the marginal density times
+the conditional mean sign. Using $\operatorname{erf}(x)\le2x/\sqrt\pi$
+for $x\ge0$ gives $\rho(0.6)\le-1/3+4\sqrt3(1-e^{-0.09})/\pi<-0.14$.
+For $\alpha=+\infty$ take $p=\rho=1$, $w=0$.
+
+For a rational lower bound in (4) replace $1/h$ in $n$ by
+$D^{-1}\sum_{j=0}^3(1-h/D)^j$. This is positive since $0<h<2D$
+and the omitted remainder $(1-h/D)^4/h$ is nonnegative. The numerator
+is a conditional second moment. The checker expands the polynomial
+using independent arcsine variables $r/b,l/b$, whose moments satisfy
+$M_0=1$, $M_{1/2}=2/\pi$ and $M_{z+1}=M_z(z+1/2)/(z+1)$.
+For $p$ at $\alpha=0.6$ integrate $e^{-x^2}\ge1-x^2$.
+
+* For the table take $d$ at the top of each column, $b=0.3d$ and
+  $\alpha=0.6$. At the listed price (4) exceeds $2.159-\mu_0\lambda$.
+  Since $1/D>\mu_0$ this holds down to zero price.
+* At $(d,b,\lambda)=(1.5,2.6,11.25)$ and $(2.632,1.968,12.3)$ take
+  $\alpha=+\infty$. The scores exceed $-2.05668$ and $-2.40377$
+  respectively, both above $1.771-\mu_0\lambda$. Now $1/D<\mu_0$,
+  so the comparisons persist at every higher price. The second
+  comparison combines with the [width bound](bin-response.md#1-a-triangular-kernel-and-the-unused-length)
+  for $\delta\ge2.632$.
+
+### Narrow floors at every price
+
+For $\delta\le0.00025$ only prices through $11.25$ remain. Use
+[the window scan and gap argument](bin-response.md#3-small-floors-via-a-scan-at-two-lengths)
+with windows of length $D=2.4$, each containing $1,200$ blocks of
+48 cells of length $1/24000$. Scan the first $M=1,160$ blocks,
+leaving 40 for clearance. In each block take all 43 starts of a
+six-cell interval, of length $0.00025$. The winning absolute
+standardised increment in a window has mean square above $18.44$.
+The checker uses the same Bonferroni and survival sums as in the
+linked proof, with $43-j$ pairs at correlation $(6-j)_+/6$ for
+$j=1,\ldots,42$.
+
+The winning block's squared standardised **whole-block** increment
+is bounded by the largest such square over the $M$ blocks, of mean
+at most $4\log(M\sqrt2)<32$ by the exponential moment at $1/4$.
+By the same exchangeability and block sign flips, gap noise has mean
+at least $(1-32/(M-1))38/40>0.92$ per gap. The cross term has mean
+zero by sign symmetry and the limiting bias per length is at most
+$D^2/8$ by the same cube calculation. Thus the limiting lower score
+$(18.44+0.92-2\lambda)/D-D^2/8$ beats the applicable upper bounds
+at $5$ and $11.25$ respectively. Since $2/D>\mu_0$ this covers
+both price intervals. This finishes the proof.

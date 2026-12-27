@@ -1,6 +1,8 @@
 # Noise response, merges and free splits
 
-See [bin-adapted response](bin-response.md) for the sharper width and price exclusions.
+See [bin-adapted response](bin-response.md) and the
+[convex minorant comparison](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+for stronger width and price exclusions.
 
 Paper proof draft for the [homogeneous experiment](homogeneous-gap.md).
 The [numerical inequalities](../sim/homogeneous/check-response.py) use

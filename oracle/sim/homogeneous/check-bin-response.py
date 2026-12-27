@@ -1,4 +1,4 @@
-"""Exact arithmetic checks for bin-response.md. Run with Python 3."""
+"""Exact arithmetic checks for bin-response.md and homogeneous-gap.md. Run with Python 3."""
 from fractions import Fraction as Q
 from math import comb, isqrt
 
@@ -43,7 +43,6 @@ print('Price contradiction exceeds',int((S+b-c*c/t)*10**6)/10**6)
 
 # Tiny floors. Bonferroni within one block, independence across blocks.
 from collections import Counter
-from math import isqrt
 D=Q('2.58')
 M=12700
 h=Q(1,150000)
@@ -74,17 +73,120 @@ def expneg(x,upper):
 spans=[set(range(i,i+j)) for j in (3,4) for i in range(31-j)]
 assert len(spans)==55
 pairs=Counter(Q(len(x&y)**2,len(x)*len(y)) for i,x in enumerate(spans) for y in spans[:i])
-def block(z):
+def block(z, counts, size):
     single=root(z*7/11)*expneg(z/2,False)/(1+z)
-    ans=55*single
-    for rho2,num in pairs.items():
+    ans=size*single
+    for rho2,num in counts.items():
         for r in [root(rho2)+Q(1,scale),-root(rho2)]:
             ans-=num*(1+r)**2*expneg(z/(1+r),True)/(Q('3.14159')*z*root(1-rho2))
     return down(ans)
-H=Q(0)
-P=Q(0)
-for i in range(440,0,-1):
-    P=max(P,block(Q(i,8)))
-    H+=(1-expneg(M*P,True))/8
+def scan_lower(counts, size, blocks):
+    H = P = Q(0)
+    for i in range(440, 0, -1):
+        P = max(P, block(Q(i, 8), counts, size))
+        H += (1-expneg(blocks*P, True))/8
+    return H
+
+
+H = scan_lower(pairs, len(spans), M)
 print('Max squared increment exceeds',int(H*10**6)/10**6)
 assert H>Q('23.5')
+
+# The chord bound and the two competitors in homogeneous-gap.md.
+# F,G solve y''=xy with initial data (1,0) and (0,1).
+def airy(x, offset, derivative=False):
+    total = Q(0)
+    term = x**offset
+    for j in range(15):
+        n = 3*j + offset
+        if j:
+            term *= x**3 / (n*(n-1))
+        last = term*n/x if derivative else term
+        total += last
+    return total, total + last  # successive ratios below 1/2 after j=14
+
+
+c = Q('.72901')
+assert airy(Q(5), 0, True)[0] > c * airy(Q(5), 1, True)[1]
+area = Q(0)
+for j in range(129):
+    x = Q(j, 32)
+    a = c * airy(x, 1)[0] / airy(x, 0)[1]
+    area += (1 if j in (0, 128) else 2) * up(3/(1+a+a*a)-1) / 64
+area += 3*(1-a)
+assert Q('.793701')**3 > Q(1, 2)
+assert 4*Q('.793701')*area/3 < Q('1.329')
+print('Twice mean chord deficit below 1.329')
+
+# Expected value of U^(j+e/2) times pi^e, U arcsine on [0,1].
+def moment(j, e):
+    value = Q(1+e)
+    for i in range(j):
+        value *= Q(2*i+e+1, 2*i+e+2)
+    return value
+
+
+def competitor(d, b, price, signed=False):
+    D = d+b
+
+    # T(h) = sum_{k=0}^3 (b/D)^k (1-U-V)^k / D.
+    # Return E[T(h) U^(j+e/2) V^(f/2)] times pi^(e+f).
+    def mean(j=0, e=0, f=0):
+        return sum((b/D)**k * (-1)**i * comb(k, i) * comb(i, t)
+                   * moment(j+t, e) * moment(i-t, f) / D
+                   for k in range(4) for i in range(k+1) for t in range(i+1))
+
+    pi_lo, pi_hi = Q('3.14159'), Q('3.14160')
+    N = d*mean() + 4*b*mean(j=1)
+    if signed:
+        # a=3/5. Gaussian sign moments, rounded outwards.
+        z = Q(3, 10)
+        sign = 2*(z-z**3/3) / (root(pi_hi) + Q(1, scale))
+        exponential = expneg(z*z, False)
+        assert -Q(1, 3) + 4*Q('1.733')*(1-exponential)/pi_lo < -Q('.14')
+        N += 2*root(2*d*b)*exponential*mean(e=1)/pi_hi
+        N += Q('.14')*b*mean(e=1, f=1)/pi_hi
+    else:
+        sign = 1
+        N -= b*mean(e=1, f=1)/pi_lo
+    cross = 2*root(2*b/pi_hi)*sign*(1-b/(6*D))
+    return (N-price)/D + cross - D**2/12 - b**2/16
+
+
+mu = Q('.3405')  # noise-response.md, section 2
+u = Q('1.34')
+beta = 2/u**3
+r = Q('.83')
+assert (2-beta)/(6*mu**3) < 5
+assert r+Q('1.329')*u-(2-beta)/(12*mu**2) < Q('1.771')
+for d, b, price in [('2.632', '1.968', '12.3'), ('1.5', '2.6', '11.25')]:
+    d, b, price = map(Q, (d, b, price))
+    assert 1/(d+b) < mu
+    score = competitor(d, b, price)
+    print('Core', d, 'price', price, 'score above', (score*10**6//1)/10**6)
+    assert score > Q('1.771')-mu*price
+
+for width, cap in [('.74', '.01'), ('.70', '.16'), ('.60', '.50'), ('.50', '.80'),
+                   ('.40', '1.07'), ('.30', '1.31'), ('.20', '1.53'), ('.10', '1.74')]:
+    d, price = Q(width), Q(cap)
+    b = 3*d/10
+    assert 1/(d+b) > mu
+    score = competitor(d, b, price, signed=True)
+    print('Core', d, 'price', price, 'score above', (score*10**6//1)/10**6)
+    assert score > Q('2.159')-mu*price
+
+# Single scan length, 43 starts in 48 cells. Whole-block noise in gaps.
+D = Q('2.4')
+M = 1160
+assert (M+40)*48*Q(1, 24000) == D
+assert 6*Q(1, 24000) == Q('.00025')
+counts = Counter()
+for shift in range(1, 43):
+    counts[Q(max(0, 6-shift), 6)**2] += 43-shift
+H = scan_lower(counts, 43, M)
+print('New scan exceeds', int(H*10**6)/10**6)
+assert H > Q('18.44')
+assert (1+Q(8, 1000))**1000 > M*Q('1.415')
+assert (1-Q(32, M-1))*Q(38, 40) > Q('.92')
+for price, cap in [(5, Q('2.159')), (Q('11.25'), Q('1.771'))]:
+    assert (Q('18.44')+Q('.92')-2*price)/D-D**2/8 > cap-mu*price

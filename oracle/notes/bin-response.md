@@ -16,9 +16,10 @@ is at least $0.83$ if any of the following holds:
 * $\lambda\ge13.35$,
 * $d\le 2\cdot10^{-5}$.
 
-As before the expected fitting gap may be $o(L)$. The zero-price
-exclusion $d\le0.54$ from [noise response](noise-response.md) still
-applies. The strict gap over all parameters remains open.
+As before the expected fitting gap may be $o(L)$. The
+[convex minorant comparison](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+sharpens the price and small-floor bounds. The strict gap over all
+parameters remains open.
 
 Write $g$ for the fitted histogram on $[0,L]$, $P$ for the selected
 orthogonal bin projection and $m$ for the count. Let $u_I=\Delta W_I/l_I$
@@ -282,8 +283,6 @@ exclusion.
 
 ## Limits of this argument
 
-The remaining region for positive price lies inside
-$(2\cdot10^{-5},2.632)\times(0,13.35)$ in floor and price coordinates.
 The price-independent triangular bound alone is weak near $d=1.58$.
 Even dropping its negative tail allowance leaves only about $0.63$ there.
 The low-price interior still needs a genuinely stronger estimate.

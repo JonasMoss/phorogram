@@ -1,6 +1,7 @@
 # Universal heterogeneity and the sharp constant
 
-The [bin-adapted argument](bin-response.md) further reduces the remaining rectangle.
+The [convex minorant comparison](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+gives the current width and price exclusions.
 
 See [the merge bound](gap-analytic.md) and [noise response](noise-response.md) for tighter exterior ranges than §4 below.
 
