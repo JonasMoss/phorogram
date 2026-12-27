@@ -226,5 +226,50 @@ theorem bin_count (hv : T.Valid μ) (hs : T.Allows S) (z : ℝ) (x : ι → ℝ)
     T.byBin (fun _ _ => 1) x S z = 1 + S.card := by
   simpa using byBin_decomp hv hs z x 0 0 1
 
+/-! ## Minimum widths
+
+In a common refinement each final bin is a bin from one of the prunings.
+This preserves a minimum width, even if the unpruned tree violates it.
+-/
+
+inductive AllowsFloor (δ : ℝ) : SplitTree ι → Finset ι → Prop where
+  | stop {T : SplitTree ι} (hw : δ ≤ T.width) : AllowsFloor δ T ∅
+  | split {i : ι} {l r : SplitTree ι} {A B : Finset ι}
+      (hl : AllowsFloor δ l A) (hr : AllowsFloor δ r B) :
+      AllowsFloor δ (.fork i l r) (insert i (A ∪ B))
+
+variable {δ : ℝ}
+
+theorem AllowsFloor.allows (h : T.AllowsFloor δ S) : T.Allows S := by
+  induction h with
+  | stop => exact Allows.stop _
+  | split _ _ ih jh => exact Allows.split ih jh
+
+theorem AllowsFloor.union (h : T.AllowsFloor δ S) (k : T.AllowsFloor δ U) :
+    T.AllowsFloor δ (S ∪ U) := by
+  induction h generalizing U with
+  | stop => simpa using k
+  | @split i l r A B hl hr ih jh =>
+    cases k with
+    | stop => simpa using (AllowsFloor.split (i := i) hl hr)
+    | @split _ _ _ C D hc hd =>
+      have he : insert i (A ∪ B) ∪ insert i (C ∪ D) = insert i (A ∪ C ∪ (B ∪ D)) := by
+        ext; simp; tauto
+      rw [he]
+      exact AllowsFloor.split (ih hc) (jh hd)
+
+theorem allowsFloor_biUnion {α : Type} {A : Finset α} {f : α → Finset ι}
+    (hne : A.Nonempty) (h : ∀ j ∈ A, T.AllowsFloor δ (f j)) :
+    T.AllowsFloor δ (A.biUnion f) := by
+  classical
+  induction A using Finset.induction_on with
+  | empty => simp at hne
+  | @insert i A hi ih =>
+    rw [Finset.biUnion_insert]
+    have hi' := h i (mem_insert_self ..)
+    by_cases ha : A.Nonempty
+    · exact hi'.union (ih ha fun j hj => h j (mem_insert_of_mem hj))
+    · simpa [Finset.not_nonempty_iff_eq_empty.mp ha] using hi'
+
 end SplitTree
 end OracleCount.Knot
