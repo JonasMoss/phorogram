@@ -673,6 +673,16 @@ public import Penalised.FastSlopeSumTriplet
 public import Penalised.FastSlopeSumUnion
 public import Penalised.FastSlopeSumValue
 public import Penalised.FastSlopeSumWide
+public import Penalised.FastStationaryCore
+public import Penalised.FastStationaryCost
+public import Penalised.FastStationaryEnvelope
+public import Penalised.FastStationaryExample
+public import Penalised.FastStationaryExterior
+public import Penalised.FastStationaryGeometry
+public import Penalised.FastStationaryMean
+public import Penalised.FastStationaryRisk
+public import Penalised.FastStationaryTransition
+public import Penalised.FastStationaryWindow
 public import Penalised.FastPriceLocalisation
 public import Penalised.FastLossProbe
 public import Penalised.FastLossTilt
