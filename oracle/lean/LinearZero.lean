@@ -9,4 +9,4 @@ public import LinearZero.RampFeasibility
 public import LinearZero.RampApproxGrid
 public import LinearZero.RampBisectQ
 public import LinearZero.RampBatch
-public import LinearZero.RampCoverage
+public import LinearZero.RampMeterLocal

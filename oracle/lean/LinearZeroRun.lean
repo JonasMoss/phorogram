@@ -97,3 +97,16 @@ private def leading (left : Option ℚ) :=
 #guard leading none == [(1,0)]
 #guard leading (some 0) == []
 #guard GridPath.round (n := 2) (by decide) 0 ![2^84 / 5, 7 * 2^84 / 12] == none
+
+/-! Metering preserves the result and charges both types of failure. -/
+#guard (GridPath.Meter.lossCall (n := 2) (by decide) 12 tie).out == generated 12 tie
+private def meteredOne := GridPath.Meter.attempt (n := 1) (by decide) 0 (fun _ => 2^55)
+#guard meteredOne.out == some [1]
+#guard 1 < meteredOne.units ∧ meteredOne.units ≤ GridPath.Meter.roundLimit 1
+#guard (GridPath.Meter.metered (n := 1) (by decide) 0 (fun _ => 2^55)).units ==
+  meteredOne.units * GridPath.Meter.unitCost 1 0
+#guard (GridPath.Meter.attempt (n := 1) (by decide) 0 (fun _ => 0)).units == 1
+private def meteredTie :=
+  GridPath.Meter.attempt (n := 2) (by decide) 0 ![2^84 / 5, 7 * 2^84 / 12]
+#guard meteredTie.out == none
+#guard 1 < meteredTie.units ∧ meteredTie.units ≤ GridPath.Meter.roundLimit 2
