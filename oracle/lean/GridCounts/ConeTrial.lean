@@ -69,4 +69,89 @@ theorem CentralGrid.finish (h : CentralGrid S g N u scale Y X)
     · exact hg r hr hmid z hz he
     · exact hd r hr hmid z hz he
 
+/-- One trial expressed in its own normalized coordinates. Different
+trials can have different meshes, windows and origins. -/
+structure Trial (Ω : Type*) where
+  grid : Set ℝ
+  window : Set ℝ
+  sites : ℕ → ℝ
+  N : ℕ
+  M : ℕ
+  u : ℝ
+  scale : ℝ
+  path : Ω → ℝ → ℝ
+  walk : ℕ → Ω → ℝ
+  central : CentralGrid grid sites N u scale path walk
+
+theorem ReferenceSpike.congr {Y Z : ℝ → ℝ} {t : ℝ} (e : ReferenceSpike S Y t)
+    (he : EqOn Y Z S) : ReferenceSpike S Z t := by
+  have ht := he e.site
+  refine ⟨⟨e.site, e.centre, ht ▸ e.low, ht ▸ e.high, ?_, ?_, ?_⟩, ?_, ?_⟩
+  · intro z hz hb
+    rw [← he hz]
+    exact e.buffer z hz hb
+  · intro z hz hb
+    rw [← he hz]
+    exact e.floor z hz hb
+  · intro z hz hl hr
+    rw [← he hz]
+    exact e.wall z hz hl hr
+  · intro z hz hc
+    rw [← he hz, ← ht]
+    exact e.cone z hz hc
+  · intro r hr hm z hz
+    rw [← he hz, ← he hr]
+    exact e.guard r hr hm z hz
+
+namespace Trial
+variable (T : Trial Ω)
+
+def slope : ℝ := 300001*T.u/T.scale
+
+def coarse : Set Ω := {ω | coarseTrial T.grid T.window T.sites T.N T.M (T.path ω)}
+
+def localFail : Set Ω := T.coarseᶜ ∪ badTip T.walk T.N T.M T.slope
+
+def guardFail : Set Ω := {ω | ¬ trialGuards T.grid T.windowᶜ (T.path ω)}
+
+theorem slope_nonneg : 0 ≤ T.slope := by
+  have := T.central.pos
+  have := T.central.mesh
+  unfold slope
+  positivity
+
+/-- Failure is determined by the centred paths, before selecting a
+target, endpoints or price. -/
+def miss {r : ℕ} (trials : Fin r → Trial Ω) : Set Ω :=
+  {ω | ¬ ∃ j t, ReferenceSpike (trials j).grid ((trials j).path ω) t}
+
+theorem miss_subset {r : ℕ} {trials : Fin r → Trial Ω}
+    (h : ω ∈ miss trials) (j : Fin r) :
+    ω ∈ (trials j).localFail ∨ ω ∈ (trials j).guardFail := by
+  by_contra! hn
+  have hf := hn.1
+  rw [localFail, mem_union, mem_compl_iff, not_or, not_not] at hf
+  obtain ⟨t,ht⟩ := (trials j).central.finish hf.1 hf.2 (not_not.mp hn.2)
+  exact h ⟨j,t,ht⟩
+
+/-- It is enough to record the local counts. The finite vector has a
+countable range, even though the paths and the family of targets need not. -/
+theorem miss_meas {r L : ℕ} {trials : Fin r → Trial Ω} {C : Ω → ℕ → ℕ}
+    (h : ∀ a b, (∀ k ≤ L, C a k = C b k) → ∀ j,
+      EqOn ((trials j).path a) ((trials j).path b) (trials j).grid) :
+    MeasurableSet[MeasurableSpace.comap C inferInstance] (miss trials) := by
+  let R : (ℕ → ℕ) → Fin (L+1) → ℕ := fun v k => v k
+  have hm : Measurable R := measurable_pi_iff.mpr fun _ => measurable_pi_apply _
+  let E := (R ∘ C) '' miss trials
+  have hE : MeasurableSet E := (Set.to_countable E).measurableSet
+  refine ⟨R ⁻¹' E, hE.preimage hm, ?_⟩
+  ext ω
+  constructor
+  · rintro ⟨a,ha,he⟩
+    have hx := h a ω (fun k hk => congrFun he ⟨k,Nat.lt_succ_of_le hk⟩)
+    rintro ⟨j,t,ht⟩
+    exact ha ⟨j,t,ht.congr (hx j).symm⟩
+  · exact fun hw => ⟨ω,hw,rfl⟩
+
+end Trial
 end OracleCount.GridCone
