@@ -187,4 +187,43 @@ theorem replacement {B : Set X} {g : X → ℝ}
 
 end Walls
 
+/-- On a segment with a fixed set of active walls, A and B give their
+endpoint values and F their values at relative time t. Parabolic bounds
+around each chord imply piecewise linear bounds around the chord of the
+minima. The extra upper term pays for a change of minimizing wall.
+For a segment of length h and second derivatives in [-d,1], use
+E = h²/2 and H = d*h²/2. The individual chord estimates are inputs. -/
+theorem envelope {ι : Type*} (A B F : ι → ℝ) {u v w t E H gap : ℝ}
+    (ht : t ∈ Icc (0 : ℝ) 1) (he : 0 ≤ E) (hh : 0 ≤ H)
+    (ha : ∀ i, u ≤ A i) (hb : ∀ i, v ≤ B i)
+    (hl : ∃ i, A i = u ∧ B i ≤ v + gap)
+    (hr : ∃ i, B i = v ∧ A i ≤ u + gap)
+    (hw : IsLeast (Set.range F) w)
+    (hf : ∀ i, F i ∈ Icc ((1-t)*A i + t*B i - E*(t*(1-t)))
+                          ((1-t)*A i + t*B i + H*(t*(1-t)))) :
+    w ∈ Icc ((1-t)*u + t*v - E*min t (1-t))
+            ((1-t)*u + t*v + (H+gap)*min t (1-t)) := by
+  have ht0 := ht.1
+  have ht1 := sub_nonneg.mpr ht.2
+  have hp : t*(1-t) ≤ min t (1-t) :=
+    le_min (mul_le_of_le_one_right ht0 (sub_le_self _ ht0))
+      (mul_le_of_le_one_left ht1 ht.2)
+  constructor
+  · obtain ⟨i, hi⟩ := hw.1
+    have h1 := mul_le_mul_of_nonneg_left (ha i) ht1
+    have h2 := mul_le_mul_of_nonneg_left (hb i) ht0
+    linarith only [hi, h1, h2, (hf i).1, mul_le_mul_of_nonneg_left hp he]
+  · have h := mul_le_mul_of_nonneg_left hp hh
+    rcases le_total t (1-t) with hle | hle
+    · rw [min_eq_left hle] at h ⊢
+      obtain ⟨i, hi, hj⟩ := hl
+      have hu := (hw.2 (Set.mem_range_self i)).trans (hf i).2
+      rw [hi] at hu
+      linarith only [hu, h, mul_le_mul_of_nonneg_left hj ht0]
+    · rw [min_eq_right hle] at h ⊢
+      obtain ⟨i, hi, hj⟩ := hr
+      have hu := (hw.2 (Set.mem_range_self i)).trans (hf i).2
+      rw [hi] at hu
+      linarith only [hu, h, mul_le_mul_of_nonneg_left hj ht1]
+
 end OracleCount.Cart.WallStep

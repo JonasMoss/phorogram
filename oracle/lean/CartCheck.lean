@@ -223,6 +223,7 @@ open OracleCount.Cart
 #print axioms WallStep.step_mono
 #print axioms WallStep.bracket
 #print axioms WallStep.replacement
+#print axioms WallStep.envelope
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope
