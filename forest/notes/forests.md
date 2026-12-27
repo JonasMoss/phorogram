@@ -21,7 +21,7 @@ A common random translation of the phases modulo one works too.
 
 * **Why move the cuts?** Averaging cancels the first-order error of the bin midpoint in the interior. At an end the midpoint can only move one way. The map makes the first and last bins at most of order $m^{-2}$ while most have order $m^{-1}$. [Result B](#b-narrow-bins-at-the-ends) gives the bias and variance, also for random cuts.
 * **How random?** [Result A](#a-which-kernels-can-a-random-grid-give) goes from a stationary random partition to its equivalent kernel and back. Changing the gaps changes the kernel. Varying their scale with location does a different job. [Result C](#c-how-many-trees) explains why independent trees need about $m^2$ draws at this rate. [Result D](#d-the-best-blind-forest) gives a lower bound over all data-independent mixtures and the sharp constant for densities with slope bounded away from zero.
-* **What if the cuts use the data?** [Theorems 3 and 4](#theorem-3-with-enough-choice-there-is-no-forest) concern a Brownian model. With many candidates the trees can all become the same tree. With a fixed number they retain a gain on sufficiently long intervals. The sample results A–D concern cuts independent of the observations.
+* **What if the cuts use the data?** [Theorems 3 and 4](#theorem-3-with-enough-choice-there-is-no-forest) concern a Brownian model. With many candidates the trees can all become the same tree. With a fixed number they retain a gain on sufficiently long intervals. Results A–D start with data-independent cuts. A [corollary](#learning-the-widths-from-a-pilot) learns the map from part of the sample and uses all observations for the heights.
 
 ## Setting
 
@@ -397,6 +397,46 @@ $$
 $$
 Then $Z<\infty$, $\phi'=Z v\circ\phi$ vanishes at the ends, and $\phi''=Z^2(v^2)'\circ\phi/2$ extends continuously. B with $L=1$ gives limiting scaled bias $p'$ and scaled variance $(2/3)\int f/v$. These are exactly the two costs above. Take the limit for each map before taking the infimum. $\square$
 
+### Learning the widths from a pilot
+
+**Corollary to D (Paper).** A rule that does not know $f$ attains the sharp limit in D at every $C^2$ density with $|f'|$ bounded away from zero. It has risk $O(n^{-4/5})$ at every $H^2$ density. Two pilot groups choose the map. We can then count **all** observations, including both pilots. This is an asymptotic construction, with no claim about the best pilot size in practice.
+
+The difficulty is that a small pilot gives a noisy histogram. Scoring its own squared error would charge the map for the pilot's sampling variance. Instead use the **product of two independent fits** to estimate squared bias, then charge for the variance at the final sample size.
+
+**Candidates.** For large $n$ take two pilot groups of size $m=\lfloor n^{19/20}/4\rfloor$ each, leaving $N=n-2m$. The exponent is one convenient choice between $9/10$ and 1. Enumerate polynomials $r$ that have rational coefficients and are strictly positive on $[0,1]$, starting with $r=1$. Use the first $\lfloor\log n\rfloor$, omitting any with $Z>\log n$. For each use
+$$
+ v^2=x(1-x)r(x)
+$$
+in the map at the end of D, with $h=N^{-1/5}$. Average $B=\lceil N^{1/5}\log N\rceil$ equally spaced phases as in C with $\alpha=1/2$. Denote each resulting deterministic kernel by $K$ and its integral operator by $T$. Every fixed candidate eventually enters. For small $n$ before the rule is defined use the opening recipe.
+
+**Selection.** Let $P_1,P_2$ denote the two empirical pilot measures, $g_i(x)=P_i K(x,\cdot)$, and $\tilde f$ the first pilot's ordinary histogram on $\lceil m^{1/4}\rceil$ equal bins. Minimize
+$$
+ S_K=\langle g_1,g_2\rangle-P_1 g_2-P_2 g_1
+     +\frac1N\iint K(x,y)^2\tilde f(y)\,dx\,dy
+$$
+over the candidates, breaking ties in list order. Keep the selected cuts and fit the forest to all $n$ observations.
+
+**Proof.** Write $P$ for the law with density $f$, $b=Tf-f$ and $H(x,y)$ for the kernel of $T^2-2T$. The first three terms of the score equal $P_1 P_2 H$, integrating the arguments separately. Add the common random quantity $\|f\|_2^2+(P_1+P_2-2P)f$. Expanding each empirical measure about $P$ now gives
+$$
+ \|b\|_2^2+(P_1+P_2-2P)(T-I)b+(P_1-P)(P_2-P)H .
+$$
+Here $PH$ in one argument is $(T^2-2T)f$ by symmetry. The linear term has second moment at most $C\|b\|_2^2/m$ since $T$ is a contraction and $f$ is bounded. Its absolute value is bounded by $\|b\|_2^2/\log n$ plus a remainder of expectation $O((\log n)/m)$, by $|z|\le a+z^2/(4a)$ with $a=\|b\|_2^2/\log n$ (use zero for $b=0$).
+
+Let $J_K=\iint K^2$. Jensen and the bin count give $J_K\le 2+ZN^{1/5}$. Applying $T$ to each column of $K$ gives $\iint H^2\le9J_K$. Centering $H$ in both variables under $P$ can only decrease its $L^2(P\times P)$ norm. In the centered double sum only identical index pairs contribute to the second moment by independence. Hence the last term has expected absolute value at most $3\|f\|_\infty\sqrt{J_K}/m$.
+
+Finally $E\|\tilde f-f\|_\infty=O(m^{-1/4})$. The bias is bounded by the Lipschitz constant times the bin width, and the expected maximum fluctuation is at most the square root of the sum of the height variances. Thus the last part of $S_K$ estimates the integrated variance to expected absolute error $O((1+J_K m^{-1/4})/N)$, including the omitted subtraction $\|Tf\|_2^2/N$.
+
+Summing all remainders over the menu still gives $o(n^{-4/5})$. Consequently the centered scores differ from the true $N$-sample risks by at most a $1/\log n$ fraction of those risks plus a common error of expected size $o(n^{-4/5})$. The selected risk in expectation is at most $(1+o(1))$ times the best candidate risk plus $o(n^{-4/5})$. By independence this proves the comparison for the fit $\hat f_N$ using only the $N$ observations outside the pilots.
+
+Apply C separately to each fixed candidate. The first gives the rate. For the sharp limit, each smooth competitor $p$ with simple zeros in D gives a positive $C^1$ function $12p/(d\,x(1-x))$ on the closed interval by continuation. Approximate it in $C^1$ by positive rational polynomials (approximate the derivative and integrate). Both costs in D converge, using $C/\sqrt{x(1-x)}$ for domination in the second. Thus the menu approaches the upper bound, and D bounds the risk of $\hat f_N$ from below conditionally on the pilots since $N\sim n$.
+
+**Counting the pilots too.** For the selected map the difference $\hat f_n-\hat f_N$ equals $(m/n)(g_1+g_2-2\hat f_N)$. For a *fixed* map all three fits have the same mean $Tf$. By the variance identity in B the expected squared difference is at most $C(m/n)^2 J_K/m$. The selected squared difference is bounded by the sum over all candidates, so
+$$
+ E\|\hat f_n-\hat f_N\|_2^2
+ \le C\,\frac{m}{n^2} N^{1/5}(\log n)^2=o(n^{-4/5}).
+$$
+The triangle inequality for root mean squared error transfers both conclusions to the full sample. This last step uses the size of the menu, without assuming independence after selection. $\square$
+
 ## Theorem 3: with enough choice there is no forest
 
 Here we use the [local model](../../oracle/notes/cart.md) of the oracle project: $dS=x\,dx+dW$ on $[0,L]$, where $W$ is Brownian motion. A histogram is an average of $dS$ over bins, and the target is the line $x$. One unit of length is of order $n^{-1/3}$ in a sample. In this model the best partition costs $C_*\approx0.220$ per unit of length as $L\to\infty$, and at least that much for every $L$, because the cost of the best partition is subadditive.
@@ -564,7 +604,7 @@ $n=10^6$ has 25 samples for $M=1$, 8 for $M=4,16,64$ and all cuts, and 4 for $M=
 * Theorem 4 for samples.
 * How fast $M$ has to grow with $n$ for the collapse, and Theorem 3 for samples. In a sample two cuts at the ends of a range can have exactly the same gain when their outer pieces hold equally many observations.
 * Bootstrap when the resample **selects** the cuts. The calculation in C covers only blind partitions.
-* The sharp constant in D when the slope changes sign. The proof uses nonnegative contributions to the integrated bias. Also open here is how to learn the optimal map from the same sample.
+* The sharp constant in D when the slope changes sign. The proof uses nonnegative contributions to the integrated bias. It is also open here how to tune the pilot and candidate maps for moderate samples.
 * Sharp constants at the two critical tree budgets. C evaluates particular constructions, while D gives the best powers.
 
 ## Earlier work and related questions

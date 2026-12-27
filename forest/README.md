@@ -1,10 +1,10 @@
 # Forests of histograms
 
-[Forests of irregular histograms](notes/forests.md) starts with a recipe for $O(n^{-4/5})$ mean integrated squared error on all of $[0,1]$ for $H^2$ densities. The trees share one sample. The cuts are independent of it.
+[Forests of irregular histograms](notes/forests.md) starts with a recipe for $O(n^{-4/5})$ mean integrated squared error on all of $[0,1]$ for $H^2$ densities. The opening recipe fixes the cuts in advance and uses one sample for every tree.
 
 * [Equivalent kernels](notes/forests.md#a-which-kernels-can-a-random-grid-give) include shifted grids, Poisson cuts and alternating gaps.
 * [Variable widths](notes/forests.md#b-narrow-bins-at-the-ends) remove the leading boundary error. [How many trees?](notes/forests.md#c-how-many-trees) compares independent draws with evenly spaced shifts.
-* [The best blind forest](notes/forests.md#d-the-best-blind-forest) gives rate lower bounds and a sharp constant under a slope condition. The [oracle project](../oracle/entries/oracle-loss.md) studies one histogram.
+* [The best blind forest](notes/forests.md#d-the-best-blind-forest) gives rate lower bounds and a sharp constant under a slope condition. A [pilot](notes/forests.md#learning-the-widths-from-a-pilot) can learn the width profile and still use the full sample for the bin counts. The [oracle project](../oracle/entries/oracle-loss.md) studies one histogram.
 * [Data-dependent splits](notes/forests.md#theorem-3-with-enough-choice-there-is-no-forest) can make the trees agree in the Brownian model.
 
 Proofs on paper and simulations by AI agents. Only Theorems 1–4 have been independently refereed by AI agents. No human has read the added results. Nothing here is in Lean.
