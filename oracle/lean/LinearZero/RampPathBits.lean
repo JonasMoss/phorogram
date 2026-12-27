@@ -203,10 +203,9 @@ theorem dominate (g : Good X D E) (h : Walk E r) (hk : r.last.2 ≤ k) :
       rw [value_push _ _ et,value_push _ _ he]
       exact add_le_add_left (hts.trans le) _
 
-theorem partition (g : Good X D E) (h : solve n D E = some r) :
+theorem Walk.partition (h : Walk E r) (g : Good X D E) (he : r.last = (D,n)) :
     IsPartition X (r.knots.map (decode D)) := by
-  obtain ⟨hr,he⟩ := pick_mem h
-  obtain ⟨hv,hl,hf,_⟩ := (rows hr).valid g
+  obtain ⟨hv,hl,hf,_⟩ := h.valid g
   have hd : (0:ℝ) < D := by exact_mod_cast g.hd
   refine ⟨?_,?_,?_,?_⟩
   · simpa only [List.isChain_map,decode,div_lt_div_iff_of_pos_right hd,Nat.cast_lt]
@@ -216,6 +215,11 @@ theorem partition (g : Good X D E) (h : solve n D E = some r) :
   · intro p hp
     obtain ⟨t,ht,rfl⟩ := List.mem_map.mp hp
     exact hl _ ht
+
+theorem partition (g : Good X D E) (h : solve n D E = some r) :
+    IsPartition X (r.knots.map (decode D)) := by
+  obtain ⟨hr,he⟩ := pick_mem h
+  exact (rows hr).partition g he
 
 theorem shortest (g : Good X D E) (h : Walk E r) (he : r.last = (D,n)) :
     ∃ s, solve n D E = some s ∧ IsPartition X (s.knots.map (decode D)) ∧
