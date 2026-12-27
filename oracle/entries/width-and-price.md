@@ -211,6 +211,23 @@ tilted by a small multiple of the loss, whose mean is the derivative of the opti
 probability, so the score is a sum of nearly independent terms, and a coupling replaces the sample by Brownian motion.
 Crude interval bounds handle the edges and zeros of $f$.
 
+### Where the steps are in Lean
+
+| Step | Files |
+|:--|:--|
+| Theorem 1: finite-sample bound, and a rate from both sides | [Rate](../lean/Penalised/Rate.lean), [Order](../lean/Penalised/Order.lean) |
+| Theorem 1: the limit for Brownian motion exists and has a derivative at tilt 0 | [Tilt](../lean/Penalised/Tilt.lean), [BrownianPeak](../lean/Penalised/BrownianPeak.lean) |
+| Theorem 1: blocks can share cuts at a small cost | [BoundaryInsert](../lean/Penalised/BoundaryInsert.lean), [BoundaryBlocks](../lean/Penalised/BoundaryBlocks.lean) |
+| Theorem 1: from the sample to Brownian motion | [ClockLimit](../lean/Penalised/ClockLimit.lean), [SumCoupled](../lean/Penalised/SumCoupled.lean), [ErrorGrid](../lean/Penalised/ErrorGrid.lean) |
+| Theorem 1: any interval where $f>0$, then all of $[0,1]$ | [GlueExpected](../lean/Penalised/GlueExpected.lean), [EdgeLimit](../lean/Penalised/EdgeLimit.lean) |
+| Theorem 2: noise of single bins, touching pairs and all short bins | [FastShort](../lean/Penalised/FastShort.lean), [FastPair](../lean/Penalised/FastPair.lean), [FastRate](../lean/Penalised/FastRate.lean) |
+| Theorem 2: long bins, the price term and the expansion of the score | [FastLong](../lean/Penalised/FastLong.lean), [FastPenalty](../lean/Penalised/FastPenalty.lean), [FastExpansion](../lean/Penalised/FastExpansion.lean) |
+| Theorem 2: bias from below, and a partition that attains it | [FastProfile](../lean/Penalised/FastProfile.lean), [FastMatch](../lean/Penalised/FastMatch.lean) |
+| Theorem 2: stability above $L$, and prices between $\frac12L$ and $L$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
+| Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
+| Theorem 2: prices up to $\frac12L$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |
+| Section 3: parts of the argument | [bins](../PENALISED-SHAPE-LEAN.md), [scan](../PENALISED-SCAN-LEAN.md), [outer fit](../PENALISED-OUTER-LEAN.md), [events](../PENALISED-EVENT-LEAN.md), [counts](../PENALISED-RAW-LEAN.md), [prices](../PENALISED-ENDPOINT-LEAN.md) |
+
 ## Open
 
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits

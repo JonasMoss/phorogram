@@ -294,24 +294,20 @@ Local.finite_deriv proves finite-horizon differentiation almost surely.
 Local.common_cut_deriv reduces the limiting derivative to HasForcingBlock.
 Local.localizes_of_scale proves the deterministic three-knot comparison.
 Local.brownian_peak supplies the probability estimate and Local.brownian_deriv
-proves differentiability at zero. See oracle/PENALISED-CUT-LEAN.md.
+proves differentiability at zero.
 Price.optimal_iff classifies the deterministic cell minimisers.
-See oracle/PENALISED-LOCAL-LEAN.md for their hypotheses.
 boundary_insert proves deterministic insertion and boundary_insertion_limit
-proves the double limit in oracle/PENALISED-BOUNDARY-LEAN.md.
+proves the double limit.
 Local.patch_risk_limit and Local.patch_mise_limit apply to unrestricted fits
-on fixed positive interior patches. See oracle/PENALISED-GLUE-LEAN.md.
+on fixed positive interior patches.
 Local.grid_risk_limit proves the empirical risk limit on complete blocks.
-See oracle/PENALISED-ERROR-LEAN.md for the scope of the result.
 Local.optimized_sum_limit and Local.rawSecant_limit give mean-square limits
-for the Brownian costs. See oracle/PENALISED-SUM-LEAN.md.
+for the Brownian costs.
 Local.coupling_limit proves the empirical path approximation on ordered blocks.
-See oracle/PENALISED-CLOCK-LEAN.md.
-profile_deriv, uniform_bridge and estimator_mise_of_block_approx are described
-in oracle/PENALISED-TRANSFER-LEAN.md. That transfer uses BlockApprox.
+estimator_mise_of_block_approx is a conditional transfer that uses BlockApprox.
 estimator_mise_limit proves the full H¹ limit directly via fixed patches
-and interval bounds. See oracle/PENALISED-EDGE-LEAN.md.
+and interval bounds.
 Fast.price_jump and Fast.linear_jump show that the fast-width hypotheses hold
 for concrete densities. See oracle/entries/width-and-price.md for the model,
-normalisation and scope.
+normalisation, scope and a table of the steps.
 -/

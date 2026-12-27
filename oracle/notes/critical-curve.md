@@ -39,7 +39,7 @@ $$
 $$
 Both limits are in probability. For the loss the same limit holds
 in mean absolute error under the [usual measurability and smoothing
-conditions](../PENALISED-SUBCRITICAL-LEAN.md), including raw heights at
+conditions](../lean/Penalised/FastSubMean.lean), including raw heights at
 positive power and $1/n$ uniform mixing for twice forward KL.
 
 The identity $F_r(x)=F_1(x-2\log r)$ gives a universal shape locally.
@@ -494,7 +494,7 @@ $$
  \quad\text{in outer probability}.
 $$
 Indeed the weighted-count conclusion of Section 5 and the
-[penalty approximation](../PENALISED-PENALTY-LEAN.md) give convergence
+[penalty approximation](../lean/Penalised/FastPenalty.lean) give convergence
 of the normalised weight to $H(x)$ at each fixed offset. Use two
 reference fits at $x_\tau\pm\epsilon/2$. At prices a further
 $\epsilon/2$ away on their respective sides the

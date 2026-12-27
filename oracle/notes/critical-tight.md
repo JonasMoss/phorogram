@@ -317,7 +317,7 @@ $$
  P(D_y)\le P(D_x)+2/(y-x).
 $$
 At $B_L\pm A$ for any deterministic $A\to\infty$, $A\le\log L$,
-the [penalty approximation](../PENALISED-PENALTY-LEAN.md) gives
+the [penalty approximation](../lean/Penalised/FastPenalty.lean) gives
 $P/d=U_\alpha+S_\alpha+o_P(1)$, hence limits $2T_\alpha$ on the
 left and $T_\alpha$ on the right. Use one reference fit at each of
 these two deterministic prices, for instance the sample-only near

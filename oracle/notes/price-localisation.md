@@ -19,8 +19,8 @@ and [the rare contribution](critical-geometry.md) is $O(1/L)$.
 For the ratio, pass to a subsequential limit $q\in[0,\infty]$.
 The relevant first-order inputs are as follows.
 
-* At $q\le1/2$ use [escape at half price](../PENALISED-UNIVERSAL-LEAN.md).
-  For $1/2<q<1$ the [subcritical limit](../PENALISED-SUBCRITICAL-LEAN.md)
+* At $q\le1/2$ use [escape at half price](../lean/Penalised/FastUniversal.lean).
+  For $1/2<q<1$ the [subcritical limit](../lean/Penalised/FastSubMean.lean)
   is $C(s^2+2/s)$ with $s^3=2q-1$, strictly above $C$.
 * For $1<q<\infty$ the [projection limit](../lean/Penalised/FastOptimal.lean)
   in probability is $C q^{2/3}$. For the truth-first Bregman
@@ -39,7 +39,7 @@ The relevant first-order inputs are as follows.
 
 All these bounds transfer to lower limits of expectations by
 nonnegativity. The first-order Lean theorems use the additional
-[packaged Model hypotheses](../PENALISED-SELECTION-LEAN.md#assumptions-in-lean).
+[packaged Model hypotheses](../lean/Penalised/FastAssembly.lean).
 Here they are invoked for the transformed piecewise model. An
 end-to-end Lean implication from smoothness alone is still missing.
 

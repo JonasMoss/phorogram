@@ -24,7 +24,7 @@ Evaluate by $D_\gamma$ for any independently chosen fixed $\gamma\ge0$.
 Multiply both score and penalty by $(1+\alpha)/2$ to use the Basu
 normalisation, and loss by $(1+\gamma)/2$.
 
-[Sharp expected power risk](../PENALISED-POWER-MEAN-LEAN.md) covers every fixed positive evaluation power on raw fast-width fits and every fixed nonnegative power after uniform smoothing with weight $1/n$.
+[Sharp expected power risk](../lean/Penalised/FastPowerMean.lean) covers every fixed positive evaluation power on raw fast-width fits and every fixed nonnegative power after uniform smoothing with weight $1/n$.
 
 On a partition $\pi$, let $g_I=N_I/(n|I|)$. The empirical objective
 is the sum over observations of the proper loss

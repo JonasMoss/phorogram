@@ -1,18 +1,18 @@
 # Lean plan for penalised histograms with a minimum width
 
-[Fast-width penalty stability](../PENALISED-FAST-LEAN.md) proves the conditional factor-three transition and finite-error bounds in Lean.
+[Fast-width penalty stability](../lean/Penalised/FastPrice.lean) proves the conditional factor-three transition and finite-error bounds in Lean.
 
 **Recommendation.** Plan both regimes together. Build a shared finite-sample library, then finish the critical-width squared-risk theorem first. Keep the two limiting optimisation arguments separate. Neither needs a numerical comparison with regular bins.
 
-See [empirical transfer](../PENALISED-TRANSFER-LEAN.md) for the integrated derivative, coupling and conditional risk limit.
-The [sharp global MISE theorem](../PENALISED-EDGE-LEAN.md) completes the critical-width least-squares limit for every H¹ density on the unit interval.
-The [gluing theorem](../PENALISED-GLUE-LEAN.md) yields the unrestricted fixed-patch limit in probability and expectation.
-The [empirical block risk theorem](../PENALISED-ERROR-LEAN.md) transfers the limit to constrained fits on positive patches.
-The [Brownian summation theorem](../PENALISED-SUM-LEAN.md) gives the integrated mean-square limit following (16).
-The [boundary insertion theorem](../PENALISED-BOUNDARY-LEAN.md) completes equation (13) for least squares.
-The [clock-freezing theorem](../PENALISED-CLOCK-LEAN.md) completes equation (15) on ordered blocks.
+See [empirical transfer](../lean/Penalised/H1Profile.lean) for the integrated derivative, coupling and conditional risk limit.
+The [sharp global MISE theorem](../lean/Penalised/EdgeLimit.lean) completes the critical-width least-squares limit for every H¹ density on the unit interval.
+The [gluing theorem](../lean/Penalised/GlueExpected.lean) yields the unrestricted fixed-patch limit in probability and expectation.
+The [empirical block risk theorem](../lean/Penalised/ErrorGrid.lean) transfers the limit to constrained fits on positive patches.
+The [Brownian summation theorem](../lean/Penalised/SumCoupled.lean) gives the integrated mean-square limit following (16).
+The [boundary insertion theorem](../lean/Penalised/BoundaryWeight.lean) completes equation (13) for least squares.
+The [clock-freezing theorem](../lean/Penalised/ClockLimit.lean) completes equation (15) on ordered blocks.
 
-For the completed first stage see [the Lean risk-rate results](../PENALISED-LEAN.md). See also [Brownian limits and critical prices](../PENALISED-LOCAL-LEAN.md) and [common cuts](../PENALISED-CUT-LEAN.md). The rest of this document records the initial plan. The source inspection below used the repository's Lean and mathlib v4.37.1. External candidates were checked at source level only. The implementation now adds the Penalised target and the DKW excerpt at the existing pins.
+For the completed first stage see [the Lean risk-rate results](../lean/Penalised/Rate.lean). See also [Brownian limits and critical prices](../lean/Penalised/Tilt.lean) and [common cuts](../lean/Penalised/BrownianPeak.lean). The rest of this document records the initial plan. The source inspection below used the repository's Lean and mathlib v4.37.1. External candidates were checked at source level only. The implementation now adds the Penalised target and the DKW excerpt at the existing pins.
 
 ## Statements to freeze before writing proofs
 

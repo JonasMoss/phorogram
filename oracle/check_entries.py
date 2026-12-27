@@ -49,7 +49,9 @@ for md in files("*.md"):
 
 rows = [r.split("\t") for r in (ORACLE / "ledger.tsv").read_text().splitlines()[1:]]
 listed = {r[2] for r in rows}
-bad += [f"ledger: no file {f}" for f in sorted(listed) if not (ROOT / f).exists()]
+gone = {r[2] for r in rows if r[1] == "deleted"}
+bad += [f"ledger: no file {f}" for f in sorted(listed - gone) if not (ROOT / f).exists()]
+bad += [f"ledger: {f} is marked deleted but exists" for f in sorted(gone) if (ROOT / f).exists()]
 notes = files("oracle/*.md", "oracle/notes/*.md", "oracle/entries/*.md")
 bad += [f"ledger: no row for {n}" for n in sorted(str(p.relative_to(ROOT)) for p in notes
         if p.parent in (ORACLE, ORACLE / "notes", ORACLE / "entries")) if n not in listed]

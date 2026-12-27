@@ -1,13 +1,13 @@
 # How much to charge when the minimum width is given
 
-[Fast-width penalty stability](../PENALISED-FAST-LEAN.md) proves the conditional factor-three transition and finite-error bounds in Lean.
+[Fast-width penalty stability](../lean/Penalised/FastPrice.lean) proves the conditional factor-three transition and finite-error bounds in Lean.
 
-[Selection in Lean](../PENALISED-SELECTION-LEAN.md) proves the realised loss limit for evaluation at the fitting power and the ordinary bin count limit for KL fitting under explicit transformed regularity conditions.
-[Cross-power transfer in Lean](../PENALISED-FAST-TRANSFER-LEAN.md) extends these results to every fixed evaluation power and ordinary bin counts for every fitting power.
-[Sharp expected squared error](../PENALISED-EXPECTATION-LEAN.md) proves mean absolute convergence of the scaled loss for every fixed fitting power under measurable loss.
-[Uniform smoothing](../PENALISED-SMOOTH-KL-LEAN.md) gives finite expected forward KL with the sharp constant at every fixed fitting power.
+[Selection in Lean](../lean/Penalised/FastAssembly.lean) proves the realised loss limit for evaluation at the fitting power and the ordinary bin count limit for KL fitting under explicit transformed regularity conditions.
+[Cross-power transfer in Lean](../lean/Penalised/FastTransfer.lean) extends these results to every fixed evaluation power and ordinary bin counts for every fitting power.
+[Sharp expected squared error](../lean/Penalised/FastExpectation.lean) proves mean absolute convergence of the scaled loss for every fixed fitting power under measurable loss.
+[Uniform smoothing](../lean/Penalised/FastSmoothKL.lean) gives finite expected forward KL with the sharp constant at every fixed fitting power.
 
-[Sharp expected power risk](../PENALISED-POWER-MEAN-LEAN.md) covers every fixed positive evaluation power on raw fast-width fits and every fixed nonnegative power after uniform smoothing with weight $1/n$.
+[Sharp expected power risk](../lean/Penalised/FastPowerMean.lean) covers every fixed positive evaluation power on raw fast-width fits and every fixed nonnegative power after uniform smoothing with weight $1/n$.
 
 For widths comparable to the natural bin scale see [the fixed-width regime](fixed-relative-width.md).
 
@@ -60,7 +60,7 @@ of this $W_\alpha$ has a smaller leading realised loss: for any
 $\epsilon>0$ the probability of beating $\kappa M_\gamma-\epsilon$
 in these units tends to zero. The result concerns this search family.
 Other penalties that change the partition geometry are outside the
-comparison. For the unsmoothed near fits above, [expected forward KL is infinite](../PENALISED-FAST-KL-LEAN.md)
+comparison. For the unsmoothed near fits above, [expected forward KL is infinite](../lean/Penalised/FastKL.lean)
 for all sufficiently large sample sizes under the Lean selection assumptions.
 
 One explicit choice for large $n$ is
@@ -98,7 +98,7 @@ over partitions. Constants can depend on the fixed density and powers.
 
 ### 1. Noise bounds with a general width
 
-See the [Lean proof for single bins](../PENALISED-EXTREME-LEAN.md) for the dyadic cover and the calibrated excess bound over all disjoint real short bins. The [asymptotic calibration](../PENALISED-SCALE-LEAN.md) proves the noise inequality in (1) in Lean with $\log\Lambda/\Lambda+\sqrt{\log n/(nw)}$ in the error term. The [Lean proof for touching pairs](../PENALISED-PAIR-LEAN.md) uses integer allocations of the squared radius and a common fine grid for shared knots.
+See the [Lean proof for single bins](../lean/Penalised/FastShort.lean) for the dyadic cover and the calibrated excess bound over all disjoint real short bins. The [asymptotic calibration](../lean/Penalised/FastRate.lean) proves the noise inequality in (1) in Lean with $\log\Lambda/\Lambda+\sqrt{\log n/(nw)}$ in the error term. The [Lean proof for touching pairs](../lean/Penalised/FastPair.lean) uses integer allocations of the squared radius and a common fine grid for shared knots.
 
 Put $p_I=P(I)$, $Z_I=(N_I-np_I)/\sqrt{np_I}$ and
 $r=\sqrt{\log n/(nw)}$. The uniform Bernstein interval bound in
@@ -113,14 +113,14 @@ W_\alpha/d=U+S+O_P(r(U+S)+1/d),\qquad
 N\le\min(S,(S+U)/2)+O_P(e_n(1+U+S)).
 \tag{1}
 $$
-The [Lean proof of the penalty approximation](../PENALISED-PENALTY-LEAN.md)
+The [Lean proof of the penalty approximation](../lean/Penalised/FastPenalty.lean)
 gives the first bound simultaneously for all feasible partitions with
 failure probability $O(n^{-2})$. It also holds almost surely for all
 sufficiently large sample sizes. The constants can depend on the power.
 
 The long-bin contribution alone is $O_P(e_n(1+U))$.
 
-The [Lean proof for long bins](../PENALISED-LONG-LEAN.md) splits windows at their probability midpoint and bounds the weighted remainder in expectation.
+The [Lean proof for long bins](../lean/Penalised/FastLong.lean) splits windows at their probability midpoint and bounds the weighted remainder in expectation.
 
 For the long bound use dyadic length cells as in the companion note.
 For a cell of size $l$, the maximum absolute centred count of a
@@ -173,7 +173,7 @@ Here is a covering argument to avoid requiring $\Lambda\gg\log\log n$.
   $\Lambda^{-6}e^{-\Lambda/2}$ per cell. Sum using
   $w^{-1}e^{-\Lambda/2}=n^{1/3}=d\Lambda^{1/3}$ and apply Markov.
 
-The [Lean grouping proof](../PENALISED-GROUP-LEAN.md) pairs consecutive
+The [Lean grouping proof](../lean/Penalised/FastGroup.lean) pairs consecutive
 bins across the whole partition. Clip short score squares at the common
 pair threshold and set the long scores aside. For a mixed pair the
 clipped sum is at most one threshold. For two shorts use the joint
@@ -186,7 +186,7 @@ lengths equal to $l_0$ among the shorts.
 
 ### 2. Approximation of the score
 
-The [Lean expansion](../PENALISED-EXPANSION-LEAN.md) proves (2) under explicit piecewise regularity bounds. For junction bins it uses a single unit-interval prefix bound together with the deterministic variation estimate described there.
+The [Lean expansion](../lean/Penalised/FastExpansion.lean) proves (2) under explicit piecewise regularity bounds. For junction bins it uses a single unit-interval prefix bound together with the deterministic variation estimate described there.
 
 Let $B=nD_\alpha(f,\bar f)/T$. With the same common baseline as
 in [Power penalties, §2](power-penalties.md), the penalised cost
@@ -211,7 +211,7 @@ No comparison of $\log\log n$ to $\Lambda$ is needed.
 
 ### 3. Deterministic bias and matching constructions
 
-The [uniform Lean lower bound](../PENALISED-PROFILE-LEAN.md) proves (3) under explicit factor regularity and count and bias caps by splitting at deterministic cuts.
+The [uniform Lean lower bound](../lean/Penalised/FastProfile.lean) proves (3) under explicit factor regularity and count and bias caps by splitting at deterministic cuts.
 
 For bounded $B,U,S$ the following sharper bound holds:
 $$
@@ -234,7 +234,7 @@ the limiting scaled bias is $M_\gamma(M_\alpha/U)^2/12$:
 multiply by the bounded continuous weight $f^{\gamma-\alpha}$
 and use the vanishing cubic gap to control large arguments.
 
-The [Lean matching theorem](../PENALISED-MATCH-LEAN.md) proves the following construction under explicit transformed Hölder bounds.
+The [Lean matching theorem](../lean/Penalised/FastMatch.lean) proves the following construction under explicit transformed Hölder bounds.
 
 For any fixed $c>0$ subdivide each sloping piece into equal increments
 of $\int s$, with number rounded from $cd\int s$ on that piece.

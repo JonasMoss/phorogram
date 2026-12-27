@@ -18,7 +18,7 @@ $$
 \qquad b-a\ge w.
 $$
 
-The price ratio in the [iid theorem](../../PENALISED-SUBCRITICAL-LEAN.md)
+The price ratio in the [iid theorem](../../lean/Penalised/FastSubMean.lean)
 would be $p=1+\delta/L$. For a bin of width $z$, integrated squared
 error against the affine signal $x$ is $z^3/12+(\Delta W)^2/z$.
 We sum both terms separately and divide by $Th^2/12$. The reference

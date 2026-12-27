@@ -17,7 +17,7 @@ Four things needed repair first:
 |---|---|
 | Seven notes were cited but not in git, among them `width-optimal-price.md`, `h1-fixed-width.md` and `global-risk.md` | Six were found in the workspace of another agent, with 28 more notes, and are now on `main`. `exact-pruning-lean.md` is still missing |
 | `origin/work` had 13 commits on CART that were not on `main` | Merged, after a build of `HaarRisk.CartTwo` and a run of `CartCheck` |
-| 37 `PENALISED-*` pages are not linked from any overview | Folded into `width-and-price`. Delete after the review |
+| 37 `PENALISED-*` pages are not linked from any overview | 31 are folded into `width-and-price` and deleted. Six on the critical window stay, since `width-and-price` does not cover them, and so does `PENALISED-CURVE-PLAN.md` |
 | `price-per-bin.md`, `least-squares-count.md` and `adaptive-splitting.md` called results open that Lean has for samples | Corrected. Issue 12 is not |
 
 ## The entries
@@ -65,9 +65,12 @@ entry must check them.
 | `retire` | An old plan, or replaced by another note. Deleted when its entry is written |
 | `wip` | Scratch work. Decide file by file |
 | `keep` | Project page |
+| `deleted` | Gone. The entry in the first column has the content |
 
 Proof notes keep their paths, because Lean comments cite them. Before the first
-deletion we tag the repository `before-consolidation`, so everything can be found.
+deletion we tag commit `ab53043` as `before-consolidation`, so everything can be found.
+A deleted note keeps its ledger row, with the role `deleted`, and the row names the entry that has the content.
+To read one, use `git show ab53043:oracle/PENALISED-EDGE-LEAN.md`.
 Referee reports are left alone.
 
 ## Order of work

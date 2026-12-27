@@ -7,7 +7,7 @@ of all the exterior endpoints. We allow the number of bins to vary.
 
 ## Statement
 
-Use the positive-density [selection model](../PENALISED-SELECTION-LEAN.md)
+Use the positive-density [selection model](../lean/Penalised/FastAssembly.lean)
 at fitting power $\alpha\ge0$. Assume also that $f$ is continuous and on
 finitely many pieces is flat or $C^{1,\eta}$ with $0<c\le |f'|\le C$,
 with at least one sloping piece. Write
@@ -32,7 +32,7 @@ $\gamma\ge0$ the proposed limits in probability are
 | $\liminf (\lambda-L)/\log L>5/3$ | $T_0$ | $C_\gamma$ |
 
 The loss limits also hold in mean absolute error under the
-[usual measurability and smoothing conditions](../PENALISED-SUBCRITICAL-LEAN.md).
+[usual measurability and smoothing conditions](../lean/Penalised/FastSubMean.lean).
 In particular use raw heights for $\gamma>0$ or uniform mixing with
 weight $1/n$ for $\gamma=0$ (twice forward KL).
 Sections 1–5 prove the table using fixed blocks, taking $n\to\infty$
@@ -57,19 +57,19 @@ rate for $\lambda/L\to1$.
    Its price hypothesis is convergence to one from either side.
    [Model.long_transfer_scaled](../lean/Penalised/FastLongTilt.lean)
    at scale one gives $B_j\to T_j/2$ and $U_j\to T_j$ for each $j$.
-2. The [score expansion](../PENALISED-EXPANSION-LEAN.md) gives
+2. The [score expansion](../lean/Penalised/FastExpansion.lean) gives
    $S_\alpha-N_\alpha\le o_P(1)$ by comparison to a deterministic
    price-one layout with $B_\alpha+U_\alpha\to3T_\alpha/2$ and no
    shorts (drop its favourable noise). The long noise is $o_P(1)$
-   by the [long-bin bound](../PENALISED-LONG-LEAN.md). The uniform
-   [single-bin excess bound](../PENALISED-EXTREME-LEAN.md) at
+   by the [long-bin bound](../lean/Penalised/FastLong.lean). The uniform
+   [single-bin excess bound](../lean/Penalised/FastShort.lean) at
    $L+o(L)$ gives $\sum_{\rm short}(Z_I^2-L)_+=o_P(dL)$.
    Since weights are bounded above and away from zero this implies
    $$
     \sum_{\rm short}|Z_I^2-L|=o_P(dL),\qquad N_j=S_j+o_P(1).
    $$
 3. Pair consecutive shorts disjointly within each run. By the
-   [touching-pair estimate](../PENALISED-PAIR-LEAN.md) the sum of
+   [touching-pair estimate](../lean/Penalised/FastPair.lean) the sum of
    $Z_I^2+Z_J^2$ over these pairs is at most $L$ times their number
    plus $o_P(dL)$. By step 2 it equals twice that leading term up to
    $o_P(dL)$. Thus there are $o_P(d)$ pairs and at most three times
