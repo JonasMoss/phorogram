@@ -25,6 +25,12 @@ in the limit but loses for small positive width constants (Paper).
 The Brownian derivative at signed prices and the final selection
 bound are in Lean.
 
+**One split suffices to estimate growing-count optimism** (Paper).
+When $n^{1/3}w$ tends to a positive finite constant, rescale both the
+width and the count on the two blocks. [The resulting CIC](#estimating-growing-count-optimism-from-one-sample)
+matches hindsight to first order. Adding [equal grids](#comparing-with-equal-bins)
+to the candidates gives the better of the two families to first order.
+
 [Section 7](#7-perfect-cic-below-the-cube-root-width) extends the risk
 comparison to much smaller widths, including $w=1/n$. The common
 risk then pays for extreme counts. [Section 8](#8-the-threshold-for-perfect-cic)
@@ -37,8 +43,8 @@ section 7 gives a finite-sample counterexample for the linear density.
 section 8 and the sparse cluster argument it uses at commit 6f737523.
 Two more reviewed sections 6 and 7 at e63d59ff, one each, and found
 no gap ([reports](../reviews/perfect-cic-referee.md)). The paper arguments
-in sections 2 to 4 and the later comparison with the largest count
-in section 6 remain unrefereed drafts. The literature
+in sections 2 to 4 and the later one-sample and largest-count
+arguments in section 6 remain unrefereed drafts. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
 *from the repository root.*
 
@@ -1029,6 +1035,202 @@ same pathwise lower bound excludes coarse counts eventually, since
 $Z$ stays bounded almost surely. Thus the selected losses per length
 also converge almost surely.
 
+### Estimating growing-count optimism from one sample
+
+**Paper.** One split suffices at the width of section 6. Fit on
+each half, score each fit on both halves, and rescale the average
+gap. Use the resulting correction on fits to **all** the observations.
+This attains the same first-order expected loss as hindsight over
+all feasible counts. No AI agent has refereed this argument or the
+equal-bin comparison below. No human has read this.
+
+#### The rule
+
+Use the [sample assumptions of section 6](#the-result), in particular
+$n^{1/3}w\to c\in(0,\infty)$. Take two disjoint blocks $X,Y$ of
+size $b\to\infty$, $2b\le n$, with indices fixed or chosen independently
+of the observations. For example take $b=\lfloor n/2\rfloor$. Set
+$$
+ w_b=w(n/b)^{1/3},\qquad T_b=1/w_b,\qquad z_k=kw .
+$$
+On each block fit every feasible $j$ by the same rule with floor $w_b$
+and common per-observation tolerance $o(1/(b w_b))$. Use only that
+block for its fits. With $P_X,P_Y$ the two empirical laws, compute
+$$
+ U_j=(P_X-P_Y)(\hat g_{X,j}-\hat g_{Y,j}).
+$$
+This is precisely the [paired estimator](#a-paired-estimator) for
+least squares. In particular $E U_j=O_b(j,w_b)$. For count $k$ on
+the full sample, take the nearest feasible integer $j$ to
+$z_k T_b=k(b/n)^{1/3}$. Use
+$$
+ \widehat O_n(k)=\frac{b w_b}{nw} U_j,\qquad
+ \tilde k\in\arg\min_{1\le k\le\lfloor T\rfloor}
+ \{R_n(\hat g_k)+\widehat O_n(k)\}.
+$$
+The multiplier is $(b/n)^{2/3}$. One can instead interpolate $U_j$
+linearly at $z_k T_b$ after clipping to $[1,\lfloor T_b\rfloor]$.
+One can also round $T_b$ to a nearby integer and use its reciprocal
+as the block floor. In general use $b^{1/3}w_b\to c$ and the displayed
+multiplier $b w_b/(nw)$ with the actual floors. Averaging any number
+of such pairs of the same size with deterministic convex weights
+is allowed, even with overlap **between** pairs.
+
+#### What is estimated
+
+**Paper.** For every fixed $0<\delta<1$,
+$$
+ \left\|\max_{z_k\ge\delta}
+    nw\left|\widehat O_n(k)-O_n(k,w)\right|\right\|_2\to0 .
+$$
+Here and below maxima use feasible counts. Over the **whole** list,
+$$
+ \left\|\max_k z_k\left|nw\widehat O_n(k)-G_k\right|\right\|_2\to0,
+ \qquad G_k=(D_k-S_k)/T .
+ \tag{P}
+$$
+This holds both for the realised $G_k$ and for $E G_k=nw O_n(k,w)$.
+Thus the scaled pair has vanishing variance uniformly on each
+$z_k\ge\delta$, including the maximum count. Near zero the error
+bound is weighted. It gives no fixed-count leading constant.
+
+In particular $nw L_{\tilde k}\to d_*$ in $L^1$,
+$E L_{\tilde k}/E\min_k L_k\to1$ and the distance of $\tilde k w$
+from $\arg\min d$ tends to zero in probability. The same conclusions
+hold with the interpolated or averaged estimator. There is no need for
+$b/n\to0$ here. The averaging in the growing number of bins is already
+present in (1).
+
+#### Proof
+
+**Training gaps.** Put $\gamma(z)=z[d(z)-s(z)]$ for $0<z\le1$ and
+$\gamma(0)=0$. We first show that $\gamma$ is continuous and
+$$
+ \left\|\max_k |z_k G_k-\gamma(z_k)|\right\|_2\to0.
+$$
+Away from zero use (1), upgrading to $L^2$ by the higher moments in (4).
+For the remaining counts use $G_k=2(N-X)/T$ and refine the argument
+of (3) at a coarser length $H\ge1$. For fixed $H$ and $T\ge H$,
+let $R_{i,H}$ be the oscillation of $U$ on consecutive cells of
+length $H$ (truncate the last). Put
+$Z_H=1+T^{-1}\sum_i R_{i,H}^2$. The coupling used in (3) gives
+$\|R_{i,H}\|_r\le C_r\sqrt H$ for each fixed $r\ge2$, since the
+bridge costs $O_r(H/\sqrt T)$. Thus all fixed moments of $Z_H$
+are bounded independently of $H,T$.
+
+Split bins of length at least $H$ into pieces of lengths in $[H,2H]$.
+Their refined noise sum is at most $C T Z_H/H$, since each piece
+meets at most three cells and each cell meets a bounded number of
+pieces. Integration by parts on these pieces and on unchanged shorter
+bins costs at most $C_H T Z$ in the cross term, using unit cells
+as in (3). Restoring the original means costs at most
+$C\sqrt{B T Z_H/H}$ by Cauchy–Schwarz. Consequently (3) and (4) give
+$$
+ \left\|\max_{z_k\le\delta} z_k|G_k|\right\|_2
+ \le C_H\delta+C/\sqrt H .
+$$
+First let $\delta$ decrease to zero, then $H$ grow. Taking deterministic
+counts with $z_k\to z>0$ in the same bound gives continuity at zero
+(use $\delta>z$). This proves the claim, also for $E G_k$ by Jensen.
+
+**Validation noise.** Use $u_j=j/T_b$ and block versions $G_{X,j}$,
+$G_{Y,j}$ of the realised gap. Put
+$$
+ V_{X,j}=2 b w_b(P_Y-P)(\hat g_{X,j}-f)
+$$
+and exchange the blocks for $V_{Y,j}$. The exact identity
+$$
+ b w_b U_j=\tfrac12(G_{X,j}+G_{Y,j}-V_{X,j}-V_{Y,j})
+$$
+follows by writing $G_{X,j}=2b w_b(P_X-P)(\hat g_{X,j}-f)$.
+Using the two directions cancels the common empirical fluctuation of
+$f$, of order $\sqrt b\, w_b$ on this scale. The unknown $f$ appears
+only in the proof.
+
+Condition on $X$. By (4), $u_j^2 b w_b L_{X,j}\le C(1+Z_X)$,
+where $Z_X$ is the block version of $Z$. The conditional variance
+of $u_j V_{X,j}$ is at most
+$4u_j^2 b w_b^2\|f\|_\infty L_{X,j}\le C(1+Z_X)/T_b$.
+Also $\|\hat g_{X,j}\|_\infty\le\|f\|_\infty+\sqrt{L_{X,j}/w_b}$
+by comparing heights with population bin averages. Since
+$b w_b^2\to\infty$, each of the $b$ centred summands is bounded by
+$C(1+\sqrt{Z_X})/T_b$. Bernstein's inequality and a union bound over
+$j$ now give, for $x\ge0$, with conditional failure probability at most
+$e^{-x}$,
+$$
+ \max_j u_j |V_{X,j}|\le C(1+\sqrt{Z_X})
+ \left(\sqrt{\frac{x+\log(2T_b)}{T_b}}+
+                \frac{x+\log(2T_b)}{T_b}\right).
+$$
+Integration gives $L^2$ norm $O(\sqrt{\log(2T_b)/T_b})$. The two
+directions need no independence. The training result on each block
+therefore gives $\|\max_j|u_j b w_b U_j-\gamma(u_j)|\|_2\to0$.
+
+**Transfer and selection.** Each contributing $u_j$ satisfies
+$|u_j-z_k|\le1/T_b$ and $z_k/u_j\le2$. Thus
+$(z_k/u_j)\gamma(u_j)-\gamma(z_k)\to0$ uniformly, by continuity at zero and
+uniform convergence of the ratio to one away from zero. Convex
+averaging cannot increase the largest $L^2$ error bound. Applying
+the training result once more on the full sample proves (P).
+
+Write $C_k=S_k/T+nw\widehat O_n(k)$ and
+$e=\max_k z_k|C_k-D_k/T|$. By (4),
+$|C_k-D_k/T|\le e\sqrt{D_k/T}/\sqrt{b_0}$. Compare $\tilde k$
+with hindsight. Bound the loss difference by the sum of their two
+errors and divide by the sum of their square roots to get
+$$
+ 0\le\sqrt{nw L_{\tilde k}}-\sqrt{nw\min_k L_k}
+ \le e/\sqrt{b_0}.
+$$
+Now (P) and Cauchy–Schwarz give the loss conclusions from the hindsight
+limit. The lower bound in (4) excludes small $z_k$ with arbitrarily
+high probability, so (1) gives the count conclusion. No independence
+between the estimated penalties and the full fits was used.
+
+### Comparing with equal bins
+
+**Paper.** At the maximum count the limiting loss of equal bins is
+$d(1)$. If equal bins may choose their own feasible count, their best
+limiting loss in $nw$ units is
+$$
+ e_* = \min_{0<z\le1}\left(z+\frac{c^3 J}{12 z^2}\right),
+ \qquad J=\int_0^1 f'^2,\qquad
+ z_{\rm eq}=\min\{1,c(J/6)^{1/3}\}.
+$$
+The irregular rule above has limiting loss $d_*\le d(1)$, so this
+comparison alone gives no ordering against $e_*$ when $z_{\rm eq}<1$.
+There is a simple way to get the better of the two. Include the equal
+grid at each feasible count as an additional fit. Add $2k/n$ to its
+training score and the paired penalty to the irregular fit's score.
+Minimise over both lists. This one-sample rule and hindsight over
+the enlarged list both have loss tending to $\min(d_*,e_*)$ in $L^1$
+after multiplication by $nw$.
+
+Indeed the deterministic grid at $k$ has projection error $B_k^0$ and
+expected loss $B_k^0+(k-\|f\|_2^2+B_k^0)/n$ by binomial variances.
+Its exact optimism differs from $2k/n$ by $O(1/n)$ uniformly.
+For $z_k\ge\delta$, $B_k^0=J/(12k^2)+o(k^{-2})$ uniformly by Taylor
+expansion. The realised $N/T$ tends to $z_k$ and $X/T$ to zero
+uniformly in $L^1$ on these grids. To see this, replace $U$ by $U^0$
+using the coupling in (3). Each bin has bounded rescaled length, so
+the increment and local oscillation of the error are uniformly
+$o_{L^2}(1)$ by the uniform coupling bound and the bridge derivative
+bound $\|f\|_\infty |U^0(T)|/T$. Apply Cauchy–Schwarz for $N$ and
+integration by parts for $X$. For each grid the Gaussian $N$ is a
+sum of independent squared standard normals with weights bounded by
+$\|f\|_\infty$ and summing to $k$. The Gaussian $X$ has variance at
+most $\|f\|_\infty B=O_\delta(T)$. Exponential tails and a union bound
+over at most $T$ grids give the assertion.
+
+For small counts the path estimates (3), (4) and the coarse refinement
+in the proof of (P) hold for equal grids directly, since their bias is
+bounded by $CT/z_k^2$ in total units. Thus (P) with the realised gap
+holds for these additional fits too, using $nw(2k/n)=2z_k$ and
+again upgrading convergence away from zero to $L^2$ by (4).
+The bias lower bound excludes a neighbourhood of zero for either
+family, as before. Uniform convergence on the rest gives the joint
+hindsight limit, and the same square-root comparison proves the result.
+
 ### Does perfect CIC take the largest count?
 
 **Paper.** No. For $f(x)=1/2+x$ the largest count is a **strict local**
@@ -1399,11 +1601,10 @@ and `/tmp/full-cic`.
 
 ### Open problems
 
-* **Conjecture.** For subsamples in this regime try
-  $k_b\approx k(b/n)^{1/3}$ and $w_b\approx w(n/b)^{1/3}$, preserving
-  the two scaled parameters. Scoring on fresh data is feasible. Prove
-  uniformity in the count and variance control for the scaled pairs.
-  In the sparse regime ask how far the fixed-count factor four survives
+* **Conjecture.** When $kw\to0$, can one estimate the leading
+  optimism itself? The [weighted bound](#what-is-estimated) controls
+  selection but loses precision in that range.
+  In particular ask how far the fixed-count factor four survives
   as $k\to\infty$, $k^3/n\to0$. The common factor $1/k$ in the linear
   example cancels from the argmax, but long collective movements can
   be cheap, so a scale comparison alone cannot settle this.
@@ -1957,9 +2158,11 @@ loss is bounded above by $H$, proving necessity in (13).
 ### Remaining questions
 
 The threshold concerns the exact expected optimism for the whole
-list of empirical least-squares fits. Estimating the correction
-from one sample, and the corresponding question for smoothed
-likelihood, remain open.
+list of empirical least-squares fits. Below the cube-root width,
+estimating the correction from one sample remains open. The
+[one-split result](#estimating-growing-count-optimism-from-one-sample)
+uses a positive finite scaled width limit. The corresponding threshold
+for smoothed likelihood also remains open.
 
 ## Where to resume
 
@@ -1972,6 +2175,10 @@ likelihood, remain open.
   For small minimum widths $w$, the key scale is $n^2w$.
   The expected risk ratio can tend to one even when the leading
   constants vary across subsequences.
+* **Paper.** [One split](#estimating-growing-count-optimism-from-one-sample)
+  suffices for selection at critical width. The proof has had no AI
+  referee. A next question is how to estimate the correction below
+  that width.
 * **Next Lean step.** Prove the joint factorial moment limit for
   [two sample blocks](fit-then-count.md#the-sample-on-a-fixed-block).
   Count raw tuples there and keep one reward per location in the

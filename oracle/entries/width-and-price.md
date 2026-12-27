@@ -20,7 +20,8 @@ instead of a price?
 * **Choosing the number of bins instead.** For each number of bins, take the best fit. AIC
   picks the number by adding an estimate of how much the fit flatters itself. If that amount is
   known exactly, AIC does as well as seeing the true loss of every fit, to first order,
-  as long as $n^2w\to\infty$. But choosing a number is the same as choosing a price, so the logarithm stays.
+  as long as $n^2w\to\infty$ under Theorem 3. At $w\sim c n^{-1/3}$, one split of the sample
+  suffices to estimate the correction and match hindsight (Paper, section 4). At smaller widths the logarithm stays.
 
 So a complexity penalty cannot replace a sensible least width. Equal bins with a good width have
 the rate $n^{-2/3}$. The best histogram for the sample has it too, with a
@@ -317,7 +318,14 @@ $(1+t)\log(1+t)-t=\frac23\log n$. So $t\sim\frac23\log n/\log\log n$, but this s
 
 **In practice** $O_k$ has to be estimated. The mean optimism of fits to small blocks can be estimated without bias from pairs of
 independent blocks (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)). For fixed $k$, rescaling by $(b/n)^{2/3}$ from blocks of size $b$ gives a consistent
-correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)). For growing $k$ this is open. The first-order theory is also slow to set in. With $w=n^{-1/3}$
+correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)).
+
+**One split suffices for growing counts** at $w\sim c n^{-1/3}$, $0<c<\infty$ (Paper, [rule and proof](../notes/count-optimism.md#estimating-growing-count-optimism-from-one-sample), no AI referee).
+Fit on each half with wider minimum bins and proportionally fewer bins. Score each fit on both halves and rescale the average gap.
+Choosing among all the full-sample fits with this estimated correction matches hindsight to first order.
+One can also [include equal grids](../notes/count-optimism.md#comparing-with-equal-bins) to attain the smaller of the two risk constants (Paper, no AI referee).
+
+The first-order theory is slow to set in. With $w=n^{-1/3}$
 and $f=\frac12+x$, perfect AIC loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$
 (Simulation, [table and code](../notes/count-optimism.md#a-finite-sample-check)). There the cuts are on a mesh of $w/4$. Finer cuts raise the loss of the fitted
 bins, so the numbers will change.
@@ -414,8 +422,8 @@ Crude interval bounds handle the edges and zeros of $f$.
   on every density where $f'^2/f$ is nearly constant.
 * [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
 * The total loss for $q>1$ in the sample model.
-* The best number of bins when $w$ is of order $n^{-1/3}$: is it always the largest possible one for a straight line, so that the fit is just equal bins?
-* Estimating the optimism from one sample when the number of bins grows. Theorem 3 assumes that it is known.
+* For $f=\frac12+x$, at which fixed $c$ is the largest count globally best? See [the comparison](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count).
+* Estimating the optimism from one sample below the cube-root width. Theorem 3 assumes that it is known.
 * Perfect AIC for likelihood instead of least squares.
 * Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
   number of bins the answer is in section 4.
