@@ -262,9 +262,11 @@ This proves the improvement. Given $\beta<\rho$, first choose $\eta>\beta$, then
 
 All four single-root means exceed 3. All four freely placed mesh tilings average less than 3. In the finest run the last refinement from every second cell to every cell still saved 0.0041 (0.0018). The means compare different rules on a mesh. The estimates have no certified error for the continuum, and the finest run has only eight independent paths. The earlier 512-cell experiment used a longer window and restricted endpoints. Its value above 3 cannot certify the unrestricted test.
 
-**What remains.** A verified lower expectation above 3 is missing. The uniform estimate guarantees no useful value of $R$ at these simulation sizes. A stronger finite test for roots longer than $R$ can require each uncapped tile to be a child of some CART parent of length in $[R,4R]$. Indeed every first node in the tiling proof has such a parent. Retain the option to pay the cap on any tile to cover early stops. The extra existential choice has compact parameters and needs only the path on $[-4R,T+4R]$ for tiles meeting the window. The same finite approximation can impose its maximizing constraint. The size of this improvement is unknown.
-
 **Simulation.** [Length cutoff runs](../sim/cart/README.md#free-refinement-below-a-fixed-length) at 2048 cells per block give 3.282 to 3.317 per block with $a=1/8$ on ten roots from 16 to 128 blocks, including lengths between powers of two. The equal-bin cost is 3. These are prescribed roots.
+
+### Requiring the winning parent
+
+**Simulation.** The [parent experiment](../sim/cart/README.md#requiring-the-winning-parent) compares contact endpoints, separate parents and groups of tiles that have to be grown from the same ancestor. It includes a separate test on fresh paths of the mean grouped score on a fixed mesh. The continuous inequality remains open.
 
 ## What to verify next
 

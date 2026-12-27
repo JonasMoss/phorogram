@@ -499,3 +499,4 @@ fitted-trees	keep	oracle/sim/cart/cutoff.csv	21	0
 fitted-trees	keep	oracle/sim/cart/tiling.csv	13	0
 fitted-trees	keep	oracle/sim/cart/sweep.cpp	324	0
 fitted-trees	keep	oracle/sim/cart/placement.csv	45	0
+fitted-trees	keep	oracle/sim/cart/ancestry.cpp	713	0

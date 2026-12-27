@@ -397,3 +397,38 @@ echo cells,blocks,R,reps,seed,stride,root,se_root,fixed,se_fixed,tiled,se_tiled,
 /tmp/cart-sweep 64 128 64 12 461
 /tmp/cart-sweep 256 32 32 8 462
 ```
+
+### Requiring the winning parent
+
+[ancestry.cpp](ancestry.cpp) measures the covering-window scores in the
+[ancestor test](../../notes/cart-status.md#requiring-the-winning-parent).
+Lengths are in blocks, the cap is 8 and the free cutoff is 1/8. Arguments
+give cells per block, window length, lower and upper frontier lengths,
+path count and seed. The exploration compares contact endpoints, a
+separate parent for each tile, whole groups and a charge spread over
+each upper interval. In the last comparison the upper node can itself
+be pruned. The single root covers exactly the observation window. The
+program uses the same path for all scores. The paired gains measure
+the two successive restrictions after the contact test.
+
+For a separate test of the grouped score on the mesh, fix 1,024 cells
+per block, window 256, lower frontier 64, upper frontier 256. Use four
+streams of 96 new paths with seeds 11401 through 11404, independent of
+the exploratory choices in the ideal sampling model. The test statistic
+is the product of the 384 grouped scores divided by $3.00001^{384}$.
+Use 1,000 as rejection threshold. The one-sided lower confidence limit
+for the mean at level 99.9% is the geometric mean divided by
+$1000^{1/384}$. Use zero for a failed global range check in this run.
+There is no claim of certified floating point or random inputs.
+
+Build with GCC and libstdc++ in this directory. The first command after
+the build checks the hull searches and the faster grouped calculation
+against full scans on two small examples.
+
+```sh
+g++ -O3 -std=c++17 -Wall -Wextra -pedantic ancestry.cpp -o /tmp/ancestry
+/tmp/ancestry 16 32 32 128 2 90
+for seed in 11401 11402 11403 11404; do
+    /tmp/ancestry 1024 256 64 256 96 "$seed" confirm
+done
+```
