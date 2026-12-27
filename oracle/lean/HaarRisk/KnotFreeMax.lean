@@ -15,7 +15,7 @@ namespace OracleCount.Knot.Free
 open Set
 variable {B : Bins} {n : ℕ} {Y : ℝ → ℝ} {δ L r : ℝ}
 
-private theorem drop_last (h : Valid δ r B) (hne : B.Nonempty) :
+theorem drop_last (h : Valid δ r B) (hne : B.Nonempty) :
     ∃ l, (l,r) ∈ B ∧ 0 ≤ l ∧ l < r ∧ Valid δ l (B.erase (l,r)) := by
   obtain ⟨⟨l,s⟩,he,hmax⟩ := Finset.exists_max_image B (fun x => x.2) hne
   obtain ⟨hl,hls,hs⟩ := h.1.proper _ he
