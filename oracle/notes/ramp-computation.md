@@ -2,6 +2,8 @@
 
 **Resumed from [issue #16](https://github.com/JonasMoss/phorogram/issues/16).** The finite search now has a Lean proof. For the exact count questions, see [the conic reduction and its proof boundary](ramp-cones.md). Worst-case polynomial bit time remains open. The earlier [almost-sure uniqueness result](unique.md) is separate.
 
+**Agreed stopping point for Lean.** Finish the proof of expected polynomial arithmetic bit complexity for the ramp oracle. The [two remaining uniform bounds](ramp-implementation.md#from-prefixes-to-the-complete-arithmetic-trace) concern the number of arithmetic instructions and the maximum operand width. Once they discharge the budget hypothesis of [expected_arithmetic](../lean/LinearZero/RampCodeCost.lean), this goal is complete. Memory access, control flow and machine-level runtime stay outside the formalization.
+
 ## The question
 
 We know the density $f(x)=2x$ on $[0,1]$ and see $n$ distinct observations in the interior. Each bin has height equal to its share of observations divided by its width. Where should we put the bin edges to minimize the integrated squared error $L_* = \min_H \int_0^1 (H(x)-2x)^2\,dx$?
