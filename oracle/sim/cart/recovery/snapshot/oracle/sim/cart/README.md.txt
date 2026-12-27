@@ -1,0 +1,226 @@
+# Trees grown and then pruned, as in CART
+
+*By an AI agent. Simulation only.* The tree sees only the data: cut each bin where the empirical gain $T^2/(pql)$ is largest, go on until the bins are tiny, then prune. Pictures for [the note on CART](../../notes/cart.md): `pictures/cart.py`. For the [note on raw trees](../../notes/raw-trees.md), which stops from the top instead.
+
+```
+g++ -O3 -march=native -std=c++17 cart.cpp -o cart
+./cart 64 64 400 11 low mid cand:4 half all:16 all:80     # mesh 1/64, L=64, 400 paths, seed 11
+g++ -O3 -march=native -std=c++17 samples.cpp -o samples
+./samples 0 10000 200 5 5                                 # f=2x, n=10^4, 200 samples, seed 5, at least 5 observations in a bin
+```
+
+`selection.cpp` is for the table in [why trees fail when they choose cuts from the data](../../notes/why-cart-fails.md). `theory.cpp` and `critical.py` are separate code for the numbers in [the note with the proofs](../../notes/grow-and-prune.md).
+
+`model.csv` and `samples.csv` have everything. Rows with the same mesh and $L$ in one job use the same paths. All methods are explained at the top of the two files.
+
+## Local model
+
+Loss per unit of length, middle half, mesh $1/64$, $L=64$, 400 paths. Standard errors 0.007 to 0.02 (0.11 for one candidate, stopped). $\delta$ is the least length of a bin. `Best subtree` knows $f$ and the noise, so no way to prune this tree does better on average. The next two columns have the best $\lambda$ in brackets.
+
+| Cuts | Best subtree, $f$ known | Pruned with penalty $\lambda$ per bin | Stopped at $\lambda$ |
+|:--|--:|--:|--:|
+| midpoint | 0.73 | 1.42 (5) | 1.25 (3) |
+| 1 random candidate | 0.90 | 1.60 (5) | 1.98 (2) |
+| 2 candidates | 0.86 | 1.59 (6) | 1.54 (4) |
+| 4 candidates | 0.87 | 1.59 (6) | 1.51 (5) |
+| 16 candidates | 0.95 | 1.70 (7) | 1.60 (6) |
+| all cuts in the middle half | 0.89 | 1.79 (8) | 1.66 (5) |
+| all cuts, $\delta=1/64$ | 1.30 | 2.03 (10) | 2.01 (10) |
+| all cuts, $\delta=1/4$ | 1.08 | 1.91 (8) | 1.85 (7) |
+| all cuts, $\delta=1$ | 0.89 | 1.54 (4) | 1.51 (3) |
+| all cuts, $\delta=1.75$ | 0.98 | 1.10 (0) | 1.10 (0) |
+| lowest point (string) | 0.66 | 0.67 (0) | 0.67 (0) |
+
+Best partition on the same mesh: 0.245 (0.234 on mesh $1/256$, the limit is 0.220).
+
+* **Checks.** The string has 0.669 (0.007), 0.660 (0.013) on mesh $1/256$, 0.661 (0.006) for $L=256$, against 0.664. The best midpoint subtree has 0.728 (0.009), 0.719 (0.008) and 0.726 (0.008) for $L=64$, 90.5 and 256, against the exact mean 0.7217 for halving. One candidate has 0.902 (0.009) against 0.898.
+* **No limit for all cuts.** The best subtree gets worse as the mesh gets finer: 1.10, 1.20, 1.30, 1.47 (0.03) for mesh $1/16$, $1/32$, $1/64$, $1/256$, and 1.64 (0.05) for $1/1024$ with $L=32$. Cuts in the middle half only: 0.89, 0.90, 0.92 (0.04) for $1/64$, $1/256$, $1/1024$, so stable.
+* **Length.** $L=64$, 90.5 and 256 agree within about two standard errors for the best subtrees. The penalized rules differ by up to 0.08.
+
+**Bad cuts or the tree?** The fully grown tree has nearly every point as a cut, so the best histogram on *any* subset of its cuts is just the best partition. A fair comparison needs equally many cuts. Prune with $\lambda$ until 1.25 cuts per length are left (as many as the string has, interpolated in $\lambda$), then use $f$ and the noise to choose among them:
+
+| Cuts | Any subset | Subtree |
+|:--|--:|--:|
+| string | 0.60 | 0.66 |
+| midpoint | 0.88 | 0.97 |
+| 4 candidates | 0.92 | 1.09 |
+| middle half | 0.97 | 1.10 |
+| all, $\delta=1/64$ | 0.98 | 1.37 |
+| all, $\delta=1/4$ | 0.71 | 1.11 |
+| all, $\delta=1/2$ | 0.58 | 0.98 |
+
+## Samples
+
+$n^{2/3}$ times the loss, divided by $\int(f|f'|)^{2/3}$, at least 5 observations in a bin. The penalty is $\lambda$ times the height of the bin over $n$, or classical: the same for every bin. $\lambda$ is chosen by 10-fold cross-validation. Standard errors at most 0.045.
+
+| $n$, density | Best partition | Best subtree | Pruned, height, CV | Pruned, classical, CV | Stopped, height, CV |
+|:--|--:|--:|--:|--:|--:|
+| $10^4$, $f=2x$ | 0.23 | 1.25 | 2.10 | 2.50 | 2.07 |
+| $10^4$, one peak | 0.23 | 1.16 | 1.86 | 2.42 | 1.86 |
+| $10^4$, two peaks | 0.24 | 1.11 | 1.83 | 2.27 | 1.81 |
+| $10^5$, $f=2x$ | 0.25 | 1.26 | 2.09 | 2.57 | 2.05 |
+| $10^5$, one peak | 0.24 | 1.19 | 1.92 | 2.37 | 1.89 |
+| $10^5$, two peaks | 0.26 | 1.14 | 1.87 | 2.32 | 1.80 |
+
+* Cross-validation costs 0.03 to 0.13 against the best fixed $\lambda$ here. The rest of the loss comes from the tree and the penalty.
+* At least $\frac12n^{2/3}$ observations in a bin (the only other value tried) does not help: the best subtree gets worse (1.44 to 1.88) and the rules with the height penalty get worse too, for the larger $n$ clearly. With the classical penalty the change is small. This is a bound on the count, not on the length as in the table for the model.
+
+## Whole intervals at the equal-bin scale
+
+[The block comparison](../../notes/cart-blocks.md) uses one unit of length
+$2\sqrt[3]6$ for reporting costs. Two fixed bins cost 3 per unit.
+`blocks.cpp` starts from **one** root of the indicated number of units,
+with no internal boundaries imposed. It scores the whole interval. Each
+node compares every interior mesh point with fraction in $[1/4,3/4]$.
+The common root noise is replaced by its mean 1. The reported standard
+errors are for independent paths, without mesh error.
+
+`first` gives away both child subtrees at the root. `lower` gives away
+the subtrees at depth $2+\log_2(\text{blocks})$. Both retain the noise
+already paid to create the frontier. `full` is the minimum over all mesh
+prunings. `stump` allows just one cut with the option of undoing it.
+The order of these four costs is checked on every path. Only the first
+two are lower bounds for the mesh pruning problem. None is certified
+as a lower bound for continuous cuts.
+
+Reproduce [blocks.csv](blocks.csv) with GCC and libstdc++ in this directory.
+
+```
+g++ -O3 -std=c++17 -Wall -Wextra -pedantic blocks.cpp -o blocks
+for b in 1 2 4 8 16 32; do ./blocks 1024 "$b" "$((40000/b))" "$((1234+b))"; done
+for b in 1 2 4 8 16 32; do ./blocks 4096 "$b" "$((32000/b))" "$((3456+b))"; done
+```
+
+### One root across a doubling of length
+
+For the [long-root problem](../../notes/cart-long.md), set $L=2\sqrt[3]6$.
+Each row of [phases.csv](phases.csv) uses **one** root of length
+$L b\,2^{p/8}$, with $b$ the column `blocks` and $p$ the column
+`phase_eighths`. Divide total cost by $b\,2^{p/8}$ so the comparison
+with 3 is unchanged. The new optional argument $p$ also adds one level
+to the free-refinement calculation, now at depth $3+\log_2 b$. The
+requested number of cells per $L$ is approximate. The actual number on
+the whole root is $n=4b\,\mathrm{round}(m 2^{p/8}/4)$.
+
+| Requested cells per $L$ | $b$ | Paths per phase | Range of lower estimates | Range of full estimates | Largest full SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 32 | 1000 | 3.250–3.295 | 3.273–3.298 | 0.0101 |
+| 1024 | 128 | 250 | 3.259–3.285 | 3.270–3.295 | 0.0101 |
+| 4096 | 128 | 125 | 3.276–3.321 | 3.276–3.323 | 0.0145 |
+
+The ranges are minima and maxima of eight sample means. Neither the
+mesh error nor the risk between sampled phases is bounded here.
+The rows use separate seeds. Reproduce them with the same build as above.
+
+```sh
+phase_rows() {
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$1" "$2" "$(($3/$2))" "$((100000*$1+10*$2+p))" "$p"
+  done
+}
+phase_rows 1024 32 32000
+phase_rows 1024 128 32000
+phase_rows 4096 128 16000
+```
+
+### Charges along a branch
+
+The optional `local` argument evaluates the [local lower bound](../../notes/cart-local.md)
+on the same trees as the 128-block rows above. All local columns omit
+the root noise. The lower length threshold is $L/16$ throughout.
+`simple` charges the smaller of squared noise and bias reduction.
+`band` lets each child keep or undo its own split before calculating
+the charge. Both use nodes up to length $16L$. The `short` column uses
+the latter rule up to $8L$. The `capped` column integrates the band
+charges along the branch of a uniform point with the cap of 8 applied
+**before** averaging over locations. A difference array adds the
+constant contribution on each node to all mesh cells inside it.
+`full` includes the mean root noise as in [phases.csv](phases.csv).
+
+Ranges of eight sample means from [local.csv](local.csv).
+
+| Cells per $L$ | Simple | Short | Band | Capped | Largest capped SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 3.030–3.094 | 3.048–3.143 | 3.148–3.214 | 3.136–3.199 | 0.0095 |
+| 4096 | 3.040–3.120 | 3.055–3.169 | 3.156–3.239 | 3.142–3.222 | 0.0138 |
+
+The inequalities hold on each mesh tree. The simulations do not bound
+the continuum expectations or unsampled phases. Reproduce with the
+same build as above.
+
+```sh
+for m in 1024 4096; do
+  reps=250
+  if [ "$m" = 4096 ]; then reps=125; fi
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$m" 128 "$reps" "$((100000*m+1280+p))" "$p" local
+  done
+done
+```
+
+### Recovery after a disagreement
+
+[Recovery trials](recover.csv) for the [branch problem](../../notes/cart-local.md).
+At $T=16L$ and $R=2^nT$, compare a single $2R$ root (A) with two
+$R$ roots (B). Choose an initial half and $n$ subsequent turns by
+independent fair bits. Each row starts at its own $R$.
+
+[The simulation](recover.cpp) keeps two exposed end strips and the
+total increment on the gap between them. The remaining path on the gap
+is a Brownian bridge given the total. The initial extra cut of A uses
+a window of radius 6 around $R$. B starts with the corresponding
+nominal half of the same data. Each paired step uses a common bridge
+in radius-6 windows, centered at the two midpoints. Every third step
+we move B's window so the two centers have the same distance to the
+endpoint we will keep, provided this moves it by at most 3. This
+gives a chance of obtaining the same child length. Matching the whole
+state requires equal lengths, both strips with their increments and
+the gap total. We can then complete the paths identically and stop.
+
+For each normal pair the sampler first shifts the mean by maximal
+reflection coupling, then changes the variance by coupling the
+overlapping densities. On a rejection, the new centered law in its own
+standardized coordinates has residual density proportional to
+$\phi(v)(1-\exp(c+d v^2))_+$ with $c=\log(t/s)$ and
+$d=(1-(t/s)^2)/2$ for old and new standard deviations $s,t$.
+The proposal uses $\phi(v)(|c|+|d|v^2)$, a mixture of a normal
+and a signed chi variable with three degrees of freedom.
+
+| Paired levels $n$ | Still open, 32 cells per length | Still open, 128 cells per length | Early misses recovered by $n$, finer mesh |
+|---:|---:|---:|---:|
+| 3 | 21.698% | 21.836% | 4.01% |
+| 6 | 3.918% | 3.972% | 75.38% |
+| 9 | 0.665% | 0.668% | 95.53% |
+| 12 | 0.111% | 0.128% | 99.07% |
+| 15 | 0.016% | 0.020% | 99.92% |
+
+`open3` and `open_end` count trials still unmatched after three
+and $n$ paired levels. `late_join` is the difference. A miss means
+the winning **indices in the two windows** differ. `early_miss`
+counts this happening at least once in the first three paired steps,
+`early_still_open` counts those still unmatched at the end, and
+`any_miss` includes later steps. On a miss a later pair of turns
+can replace both strips. Even if the indices agree, length or noise
+can still differ. `missing_mass` averages B's final length divided
+by $T$ on unmatched trials and zero otherwise. It estimates the
+fraction of physical length lost in a fair-address calculation.
+`se_mass` is the Monte Carlo standard error of this average.
+
+These are diagnostics for **localized, discretized searches** with
+pair-dependent grid placement. They give no certified bound for the
+continuum. The `edge` column counts trials with a window-end winner
+before stopping. A zero count cannot rule out better cuts outside a
+window. There are only five unmatched finer-mesh trials at level 15.
+
+```sh
+g++ -std=c++17 -O3 -Wall -Wextra -pedantic recover.cpp -o recover
+for m in 32 128; do
+  for n in 3 6 9 12 15; do
+    ./recover "$m" "$n" "$((3200000/m))" "$((123000+100*m+n))"
+  done
+done
+```
+
+### Adaptive sampling at the target lengths
+
+The [one-branch experiment](branch/README.md) follows a uniform location from a single long root, refining the same Brownian path wherever a cut is still possible.
