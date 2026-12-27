@@ -2,7 +2,9 @@
 
 **Lean.** One positive, strictly increasing degree-six density gives
 [two sharp rates and no deterministic two-sided rate](#two-rates-in-lean)
-for both the fitted cut and the pair of fitted heights.
+for both the fitted cut and the pair of fitted heights. The
+[conditional laws](#conditional-cut-and-height-laws-in-lean) are Brownian
+argmax laws with quartic and quadratic drift.
 
 For a unique optimum, start with [VI, pp. 1–2](histogram-universal-laws.pdf)
 and the [two-scale example](histogram-two-scale-limit.pdf). For several
@@ -38,9 +40,10 @@ The probability in that example comes from the reflection principle.
 **Next step.** Do the literature check. Notes I to V still need an
 independent referee before they are cited on their own. VI redoes the finite-law argument of V.
 
-For Lean, [the degree-six case](#two-rates-in-lean) is proved. Next, establish
-the conditional law of the rescaled cut given the winning center in that
-example. See the [argmax tools and compatibility check](#lean-feasibility).
+Lean covers the [two rates](#two-rates-in-lean) and the
+[joint and conditional laws](#conditional-cut-and-height-laws-in-lean)
+for the degree-six least-squares example. The [general theory](#beyond-two-bins)
+and KL remain paper results.
 
 To add in VI, p. 6, where the patch is shown to keep one optimum: choose the
 fixed box so small that the maximization over the other splits is strictly
@@ -753,6 +756,76 @@ have diverging ratio.
    negligible for the upper bound. [`SharpRates.log_limit`](../../lean/FixedBin/Limit.lean)
    then passes to the joint law, including exact hits.
 
+### Conditional cut and height laws in Lean
+
+**Lean.** For the [same degree-six example and fit](#two-rates-in-lean),
+the winner determines both the scale and the shape of the limit law.
+At $s=1/2$ the drift is quartic. At $s=11/20$ it is quadratic.
+Theorems [`argmax_laws`](../../lean/FixedBin.lean) for shrinking widths
+and [`fixed_argmax_laws`](../../lean/FixedBin.lean) for the fixed interval
+establish this case of the [general paper result](#different-orders-at-the-winning-cut).
+
+Let $m_{1/2}=4$, $m_{11/20}=2$, and let $c_s$ be the coefficient of
+$(t-s)^{m_s}$ in $65/64-M(t)$ at $s$. The [exact factorization](../../lean/FixedBin/Gap.lean)
+gives $c_s>0$. Put $a_L=F(s)/s$, $a_R=(1-F(s))/(1-s)$ and $D_s=2(a_L-a_R)$.
+For a standard two-sided Brownian motion $W$, define
+
+$$
+Q_s=\underset{u\in\mathbb R}{\arg\max}\,
+\left\{D_s W(u)-\frac{c_s}{f(s)^{m_s}}u^{m_s}\right\},
+\qquad
+H_s(u)=\frac{u}{f(s)}
+\left(1,\frac{f(s)-a_L}{s},\frac{a_R-f(s)}{1-s}\right).
+$$
+
+Here $u$ measures the change in probability mass divided by $r_n(s)$.
+The factor $1/f(s)$ converts the maximizer $Q_s$ to the cut coordinate.
+Conditionally on $S_n=s$ the three signed errors satisfy
+
+$$
+\frac{(\hat t_n-s,\ \hat a_{n,L}-a_L,\ \hat a_{n,R}-a_R)}{r_n(s)}
+\ \Rightarrow\ H_s(Q_s).
+$$
+
+In particular, both height errors are multiples of the same random
+displacement in the limit. [`jointLimit`](../../lean/FixedBin/SelectorLaw.lean)
+describes the joint law of the winner and the vector scaled at that winner.
+Draw $S$ uniformly from the two centers, independently of $W$, and report
+$(S,H_S(Q_S))$. This specifies the law of the observed winner and its
+errors. It makes no claim about the joint errors of two hypothetical fits.
+[`argmax_example`](../../lean/FixedBin.lean) instantiates the joint result
+with $w_n=n^{-1/4}/2$.
+
+**Proof.** Three points matter when passing from bounds to laws.
+
+1. [`local_score`](../../lean/FixedBin/LocalScore.lean) controls the score
+   uniformly on every fixed window $|u|\le R$. Subtract the center
+   fluctuation from the $\sqrt n$ score and divide by $\sqrt{r_n(s)}$.
+   [`local_tangent` and `local_trial`](../../lean/FixedBin/Tangent.lean)
+   give the height expansion and a feasible cut for each trial $u$.
+2. The same Brownian path drives the local increments and the Gaussian
+   comparison of the two centers. [`zoom`](../../lean/FixedBin/Zoom.lean)
+   removes the increments in $[F(s)-Rr_n(s),F(s)+Rr_n(s)]$ from the
+   comparison. Its new sign is independent of the entire local path.
+   The probability of changing the sign tends to zero because the
+   removed contribution vanishes and the original comparison has a
+   nondegenerate Gaussian law.
+3. [`ae_maximizer_even`](../../lean/FixedBin/Maximizer.lean) proves existence
+   and uniqueness for every even order at least two, nonzero Brownian
+   coefficient and positive loss coefficient. It uses a linear growth
+   bound and [Kaji's Gaussian uniqueness theorem](../../lean/FixedBin/GaussianArgmax.lean).
+   For a bounded continuous test $g$, take the supremum of $g(H_s(u))$
+   over rational near maximizers $u$ on the window. This [measurable upper bound](../../lean/FixedBin/FittedTest.lean)
+   handles a fit within $1/n$ of the best empirical score, including jumps.
+   As the windows grow and the tolerance shrinks, the
+   [test integrals converge](../../lean/FixedBin/BrownianTest.lean).
+   Applying the same bound to the negative test yields
+   [`InteriorFits.marked`](../../lean/FixedBin/Signed.lean). Dividing by the
+   winning probability, which tends to $1/2$, gives the conditional law.
+   [`givenWinner`](../../lean/FixedBin/Conditional.lean) uses the original
+   sample law if the event has probability zero. [`InteriorFits.eventually_cond`](../../lean/FixedBin/Conditional.lean)
+   proves this convention is unused for all sufficiently large $n$.
+
 Run the [axiom audit](../../lean/FixedBinCheck.lean) from the repository root.
 
 ```sh
@@ -763,15 +836,16 @@ lake env lean oracle/lean/FixedBinCheck.lean
 ## Lean feasibility
 
 The general fixed-$k$ theory and universality results remain **Paper**.
-The checked example uses only Phorogram's existing dependencies.
-The external libraries below are candidates for the next step, the
-conditional laws of the rescaled locations and heights.
+The checked example adds no Lake dependency. It includes one
+[Apache-2.0](../../../vendor/kmt/LICENSE) source file from Tetsuya Kaji's
+lean-empirical-process, adapted to Lean modules. Its [header](../../lean/FixedBin/GaussianArgmax.lean)
+records the upstream commit and changes.
 
 ### Which argmax tools fit
 
-For the actual rescaled cut distributions there are two useful routes.
-The following are **Lean** library results with inputs still to prove for
-histograms.
+The following **Lean** library results are useful for extending the
+example. The proof above uses Kaji's Gaussian uniqueness result and
+handles the passage to the limit directly with bounded tests.
 
 * [univariateML, `Asymptotics.Argmax.marked_winner`](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Argmax/Window.lean#L95)
   carries a score vector along with a compact near-maximizer.
@@ -780,9 +854,10 @@ histograms.
   Use the continuous Brownian proxy and a common sample space, or adapt
   the statements to varying spaces. The raw empirical score jumps.
   The [approximate selector](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Basic/ApproxSelector.lean#L26)
-  also assumes continuity. Supply joint convergence and
-  [independence of the selector](#removing-dependence-on-the-selector)
-  for the conditional laws.
+  also assumes continuity. Its inputs include joint convergence for
+  the marked comparison. For the degree-six example the
+  [selector argument](#conditional-cut-and-height-laws-in-lean) works
+  directly on each KMT space.
 * [Tetsuya Kaji, `weakConv_localCrit_argmax_add_drift`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Statistics/ArgmaxLimits.lean#L478)
   allows varying sample spaces and bounded, possibly discontinuous
   processes on compacts. It covers the quartic drift too.
@@ -853,8 +928,7 @@ against `propext`, `Classical.choice` and `Quot.sound`. There were deprecation a
 It ports univariateML's v4.36.0 probability-measure and
 tactic proofs and adds module headers and a tactic import to Kaji's
 v4.37.1 sources in a temporary directory. It leaves the clones and Lake
-dependencies alone. If importing code later, preserve the licenses and
-avoid duplicating the vendored `PaperLib` and `TauCeti` modules.
+dependencies alone.
 
 ## Rebuild from a checkout
 

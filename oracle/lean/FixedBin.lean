@@ -1,5 +1,6 @@
 module
 
+public import FixedBin.Conditional
 public import FixedBin.Limit
 public import FixedBin.WidthFit
 public import FixedBin.WidthRates
@@ -57,5 +58,32 @@ theorem counterexample :
       ∀ b : ℕ → ℝ, ¬ TwoSided samples (cutLoss U) b ∧ ¬ TwoSided samples (heightLoss U) b := by
   obtain ⟨U,hU⟩ := exists_fitsWidths exampleWidth_spec
   exact ⟨h1, f_pos, f_strictMonoOn, f_degree_six, U, hU, two_rates exampleWidth_spec hU⟩
+
+open HistogramAIC.Linear (law)
+
+/-- The selector and all three signed errors have a joint weak limit.
+At either winning cut the conditional law is the tangent image of a
+two-sided Brownian maximizer in probability time. -/
+theorem argmax_laws {w : ℕ → ℝ} (hw : Widths w) {T : Sequence} (h : FitsWidths w T) :
+    TendstoInDistribution (joint T) atTop jointLimit samples jointLaw ∧
+    ∀ s, s = first ∨ s = second →
+      TendstoInDistribution (displacement T s) atTop (fun p => tangent s (location s p))
+        (givenWinner T s) law :=
+  ⟨(h.interiorFits hw).joint_limit, fun _ hs => (h.interiorFits hw).conditional hs⟩
+
+/-- The same two laws on the fixed search interval [1/10, 9/10]. -/
+theorem fixed_argmax_laws {T : Sequence} (h : FitsAll T) :
+    TendstoInDistribution (joint T) atTop jointLimit samples jointLaw ∧
+    ∀ s, s = first ∨ s = second →
+      TendstoInDistribution (displacement T s) atTop (fun p => tangent s (location s p))
+        (givenWinner T s) law :=
+  ⟨h.interiorFits.joint_limit, fun _ hs => h.interiorFits.conditional hs⟩
+
+/-- An admissible sequence of fits with a shrinking least width and the joint limit. -/
+theorem argmax_example :
+    ∃ T : Sequence, FitsWidths exampleWidth T ∧
+      TendstoInDistribution (joint T) atTop jointLimit samples jointLaw := by
+  obtain ⟨T,h⟩ := exists_fitsWidths exampleWidth_spec
+  exact ⟨T,h,(argmax_laws exampleWidth_spec h).1⟩
 
 end OracleCount.FixedBin
