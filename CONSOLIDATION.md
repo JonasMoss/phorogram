@@ -112,6 +112,11 @@ Two things decide whether readers can trust it:
   was limited to arXiv or that sources were not opened
   ([issue 3](https://github.com/JonasMoss/phorogram/issues/3)).
 
+The [sharp deterministic price](oracle/notes/critical-optimum.md) in
+[width and price](oracle/entries/width-and-price.md) is **Lean**.
+[SlopeSumOptimal.sharp](oracle/lean/Penalised/FastSlopeSumOptimal.lean)
+includes the stochastic estimates for expected loss.
+
 ## Stragglers
 
 New results worth finishing. An entry does not wait for them. It lists them as open.
@@ -120,7 +125,6 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 |---|---|---|---|
 | An example of `Model` in Lean with several slopes or a flat piece | `width-and-price` | One slope is done ([`price_jump`](oracle/lean/Penalised/FastExample.lean)) | Leave |
 | Penalized best fit against equal bins when the least width is of order $n^{-1/3}$: is the constant for a straight line above $3/(2\sqrt[3]6)\approx0.8255$? | `width-and-price` | [At least 0.83 with 99 percent confidence](oracle/notes/global-risk.md), by a statistical test. The reduction to finitely many expectations is on paper | Finish: certified bounds for the expectations |
-| The best price, $L+\frac{11}3\log L$ plus a constant, $L=2\log(n^{-1/3}/w)$ | `width-and-price` | Lean has the expected endpoint counts. The step to the loss is on paper | Finish if short, otherwise leave on paper |
 | Does CART with cuts in the middle half lose to equal bins from one long interval? | `fitted-trees` | One split per block is in Lean, any depth per block is computer-assisted | Finish |
 | Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
 | Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |

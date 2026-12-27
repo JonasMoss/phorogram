@@ -15,8 +15,9 @@ remain on paper.
 
 Condition (3) below is **Lean** for the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool),
 including the [left derivative at corners](../lean/Penalised/FastWienerSlope.lean).
-The [empirical comparison](#empirical-comparison) is still required for
-the histogram conclusion. No human has read these proofs.
+For the empirical histogram, the [sharp price](critical-optimum.md)
+is **Lean** via the [direct tests on the original fit](#from-regular-tiles-to-the-proposed-price).
+No human has read these proofs.
 
 ## A deterministic scalar problem for every width sequence
 
@@ -253,18 +254,20 @@ $\alpha,\gamma\ge0$ and any family of observable one-unit near-maximisers.
 Use the raw heights for positive evaluation powers and the $1/n$ uniform
 mixture for twice forward KL.
 
-### What is still open?
+### Two routes to the price
 
-Only the two signs of the [empirical pressure comparison](../lean/Penalised/FastPressureComparison.lean)
-remain as substantive inputs to this criterion under its model assumptions.
+The criterion above uses both signs of the [empirical pressure comparison](../lean/Penalised/FastPressureComparison.lean).
 The pressure is that of the [compact Wiener pool](response-dilation.md#the-compact-wiener-pool).
 [WienerTheorem.shape](../lean/Penalised/FastWienerTheorem.lean)
 supplies the shape hypothesis from the two endpoint trials and the
 [Gaussian score bound](response-tubes.md#finite-gaussian-score-bound).
-The comparison can equivalently be proved by constructing comparison
-partitions as described below. A [second criterion](#from-regular-tiles-to-the-proposed-price)
-tests the original fit directly. Its remaining inputs concern the change
-in expected gain on a single slope tile at the two signs of the tilt.
+
+The [direct proof](#from-regular-tiles-to-the-proposed-price) tests
+the original fit against local competitors. It avoids an unrestricted
+global supremum at negative tilt. [SlopeSumPriceProfile.test](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+is **Lean** for every fixed $|v|\le1$ throughout the first-order
+optimal region. The comparison of unrestricted suprema below is
+a separate sufficient condition.
 
 ### Empirical comparison
 
@@ -732,10 +735,11 @@ using $LJ(I)\le hn\ell_I$. The upper bound is $K(hLm+hR)$.
 
 ### From regular tiles to the proposed price
 
-**Lean, conditional.** [SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
-gives the [sharp optimality equivalence](#pressure-comparison) for the
-same model and observable family as the [pressure criterion](#empirical-comparison).
-Only the change in expected tile gain remains open. Write
+**Lean.** [SlopeSumOptimal.optimal](../lean/Penalised/FastSlopeSumOptimal.lean)
+gives the [sharp price](critical-optimum.md) for the same model and
+observable family as the [pressure criterion](#empirical-comparison).
+The reduction in [SlopeSumFlats.optimal](../lean/Penalised/FastSlopeSumFlats.lean)
+uses the change in expected tile gain. Write
 $$
  g_v(x)=\mathbb E\sup_{B\in\mathcal F(x)}C_v(B)
        -\mathbb E\sup_{B\in\mathcal R_v(x)}\{hS_p(B)-vJ(B)\}.
@@ -895,10 +899,12 @@ the cap. Here is why this holds even at the ends of the tile.
   [SlopeSumLongTail.integrate](../lean/Penalised/FastSlopeSumLongTail.lean)
   includes both contributions in the expectation.
 
-**Lean, conditional.** [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
-gives the [same optimality equivalence](#from-regular-tiles-to-the-proposed-price)
-assuming only the short-count estimates below, for each price sequence
-and sign of tilt in that criterion and arbitrarily large fixed $K$.
+**Lean.** [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
+reduces the [price comparison](#from-regular-tiles-to-the-proposed-price)
+to short-count estimates for arbitrarily large fixed $K$.
+[SlopeSumRunCore.reduce](../lean/Penalised/FastSlopeSumRunCore.lean)
+derives these estimates from the [interior tests](#two-tests-on-interior-short-counts)
+for both signs of tilt.
 All estimates are uniform in the starting point of a deterministic
 tile strictly inside a slope.
 
@@ -992,14 +998,13 @@ by choosing $m$ large enough for the tolerance. No human has read these proofs.
 
 ### Two tests on interior short counts
 
-**Lean, conditional.** [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
-gives the [same equivalence](#from-regular-tiles-to-the-proposed-price)
-under the same assumptions on the observable family, price sequences
-and signs. For each such sequence and sign and arbitrarily large fixed
-$K$, take retained events as above. Write $m_v^M(q)$ for $m_v(q)$
-counting only short starts in $(x+Mh,x+t-Mh)$, still divided by $L^4$.
-The two open hypotheses, both restricted to $p+q/U^\alpha<L+c\log L$,
-are as follows.
+**Lean.** [SlopeSumOptimal.counts](../lean/Penalised/FastSlopeSumOptimal.lean)
+proves both tests below. Use the [model and powers](critical-optimum.md)
+with $p/L\to1$, $X=p-L-\tfrac53\log L\to+\infty$ and any fixed
+$|v|\le1$. For arbitrarily large fixed caps $K$ take the retained
+events above. Write $m_v^M(q)$ for $m_v(q)$ counting only short
+starts in $(x+Mh,x+t-Mh)$, still divided by $L^4$. Both estimates
+are restricted to $p+q/U^\alpha<L+c\log L$.
 
 1. For some fixed $M\ge0$ and $B,b_0>0$, eventually on every interior
    tile for all $0\le q\le L$ and **every** measurable coded one-unit fit,
@@ -1020,9 +1025,39 @@ $$
        +\frac{4/d+2(1+M/\delta)}{L^3}.
 $$
 [SlopeSumRunCore.bracket](../lean/Penalised/FastSlopeSumRunCore.lean)
-allows arbitrary one-unit fits on the left. The
-[conditional scan comparison](rare-exterior.md#tilted-fits-on-an-interior-window)
-addresses how to test the right side. No human has read these proofs.
+allows arbitrary one-unit fits on the left.
+
+**Proof of the tests.** Apply the [shifted scan comparison](rare-exterior.md#tilted-fits-on-an-interior-window)
+on windows $[y,y+h\tau]$ with $\tau\le\delta$. Separation makes the
+indicator of a short start in a window equal to its count, and likewise
+for long ends. [SlopeSumScanCount.transfer](../lean/Penalised/FastSlopeSumScanCount.lean)
+integrates over the window start $y$. For a set $G$ of retained core
+positions in $(0,\tau)$, each interior point contributes exactly
+$h|G|$ and every point contributes at most this much. The ratio
+$|G|/\tau$ tends to one. This integration keeps the error for a
+single deterministic window on the same scale after normalisation.
+
+For the first test, shift by $q/f(y)^\alpha$ and absorb the one-unit
+tolerance and the cap into a constant. The exponential factor is at most
+$e^{-X/2}e^{-q/(2U^\alpha)}$. Since $Le^{-X/2}=e^{-s/2}\le D(s)/A$,
+[SlopeSumScanPoolUpper.upper](../lean/Penalised/FastSlopeSumScanPoolUpper.lean)
+gives the bound simultaneously over the required surcharges.
+
+For the second test use [SlopeSumScanMatch.matching](../lean/Penalised/FastSlopeSumScanMatch.lean).
+Choose $d$ small and use the fits at $q-d$ and $q+d$ with slack $1/L$
+in score units. Both scans can use the same offset $z=X+q/f(x)^\alpha$
+and radius $\rho=r(x)$, frozen at the tile's left endpoint. Small
+core moves change the two tilted rewards by arbitrarily little.
+The [upper and lower coefficients](../lean/Penalised/FastSlopeSumScanPoolRate.lean)
+are then within an arbitrarily small multiple of $e^{-z/2}$ of
+$\kappa(\rho)e^{-z/2}$, where $\kappa(\rho)=\rho/(3\sqrt{2\pi})$.
+[SlopeSumScanCountSharp.pair](../lean/Penalised/FastSlopeSumScanCountPair.lean)
+bounds the long-end rates by spacing, with an edge error of order
+$L^{-4}$ and short-width fraction of order $L^{-6}$. The common
+leading factor $\kappa(\rho)/\rho$ cancels in the difference.
+[SlopeSumScanWitnessMatch.uniform](../lean/Penalised/FastSlopeSumScanWitnessMatch.lean)
+gives the required tolerance after multiplication by $L/D(s)$.
+No human has read these proofs.
 
 ### Why the signs suffice
 
@@ -1104,7 +1139,8 @@ From the repository root run
     lake env lean oracle/lean/PenalisedSlopeBlockAudit.lean
     lake env lean oracle/lean/PenalisedSlopeSumAudit.lean
 
-The three audits cover 111, 100 and 317 declarations respectively.
+The three audits cover 111, 100 and 579 declarations respectively.
 They use only propext, Classical.choice and Quot.sound.
-The audit includes conditional implications. Their inputs remain hypotheses.
+The final audit includes [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean)
+and the [concrete linear example](../lean/Penalised/FastSlopeSumPriceExample.lean).
 No human has read these proofs.

@@ -236,10 +236,42 @@ and its moves bound ensure this on the retained events for neighbours
 of widths in $[\delta h,Rh]$ and sufficiently small core diameter
 including the short allowance, in units of $h$.
 
-The [two interior count estimates](response-profile.md#two-tests-on-interior-short-counts)
-remain open. The coupled comparison still needs to be combined with
-the two shifts below and summed over the physical windows for the
-tilted selectors. No human has read these proofs.
+**Lean.** [SlopeSumScanRow.row](../lean/Penalised/FastSlopeSumScanRow.lean)
+keeps the selected anchors when passing to the midpoint comparison.
+[SlopeSumScanBridge.bridge](../lean/Penalised/FastSlopeSumScanBridge.lean)
+runs the two shifts below on the same coupled experiment. The exterior
+table can depend on the data outside the window. There is no conditioning
+on the selected row.
+
+Here is the resulting [uniform window estimate](../lean/Penalised/FastSlopeSumScanSite.lean)
+for the [two interior count tests](response-profile.md#two-tests-on-interior-short-counts).
+Use their hypotheses, including $X=p-L-\tfrac53\log L\to\infty$.
+Choose common bounds $0<r_{\min}\le r(y)\le r_{\max}$ on slopes,
+$\tau\le1$, $10\max(\tau,\eta)\le r_{\min}$ and a buffer
+$(3R+3r_{\max})h$ at both ends of the tile. Take $e>0$ and
+$\zeta>\mathrm{tol}+3e$, where $\mathrm{tol}$ bounds the local
+[score tolerance](../lean/Penalised/FastSlopeSumScanWitness.lean).
+For $0\le q\le cU^\alpha\log L$ and lower density bound $\ell>0$ use
+$$
+ X\le z\le X+c(U/\ell)^\alpha\log L,\qquad
+ |X+q/f_0^\alpha-z|\le e/2 .
+$$
+On the restricted sample measure of the retained event, let $M(I)$
+and $N(I)$ denote probabilities of a selected mark and a collapsed
+cut in $y+hI$. Put $T=(0,\tau)$, let $G$ be the retained grid
+interior, and set $\kappa_\pm=r_0/(3\sqrt{2\pi})\pm6c_*\eta$.
+[SlopeSumScanPoolSharp.uniform](../lean/Penalised/FastSlopeSumScanPoolSharp.lean)
+gives the following [bounds](../lean/Penalised/FastSlopeSumScanWindow.lean)
+with $a_L=\mathrm{shift}(L)\to1$ and $u_L=C/L^6$,
+$$
+ \begin{aligned}
+ M(G)&\le \kappa_+e^{-(z-\zeta)/2}a_L^{-1}(N(T)+u_L)+u_L,\\
+ \kappa_-e^{-(z+\zeta)/2}a_L(N(G)-u_L)&\le M(T)+u_L.
+ \end{aligned}
+$$
+The error constant is uniform over deterministic buffered windows.
+The count proof integrates these inequalities over $y$. No human has
+read these proofs.
 
 ## Two shifts
 
@@ -489,6 +521,5 @@ explicit coefficient brackets. [EventSharp.uniform](../lean/Penalised/FastEventS
 allows the tile-dependent coefficient $r/(3\sqrt{2\pi})$ with
 error at most $6c_*\eta$ for spacing tolerance $\eta$.
 [EventSum](../lean/Penalised/FastEventSum.lean)
-charges local failures over disjoint tiles. The expected loss
-calculation in [the aggregation argument](critical-geometry.md#4-from-the-tile-inequalities-to-the-expected-short-loss)
-remains to be formalised.
+charges local failures over disjoint tiles. [MarkedRisk](../lean/Penalised/FastMarkedRisk.lean)
+gives the [expected short loss](critical-geometry.md#expected-short-bin-loss).

@@ -145,20 +145,25 @@ near-maximisers. Put $B=L+\frac53\log L$.
 * **Its shape** (Paper). At $\lambda=B+x$, with $r=(6f/f'^2)^{1/3}$ and the integral over the slopes, the limit is
   $$C_\gamma+\int\frac{f^\gamma}rF_r(x),\qquad F_r(x)=1-I_0\Bigl(\sqrt{\tfrac{2r}{3\sqrt{2\pi}}e^{-x/2}}\Bigr)^{-2}$$
   ([proof](../notes/critical-curve.md), [audit](../reviews/critical-curve-audit.md)).
-* **The best price** (Paper) is $L+\frac{11}3\log L+2\log\dfrac{\int f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$, integrals over the slopes. It comes within $o(1/L)$ of the least
-  scaled loss ([proof](../notes/critical-optimum.md), [audit](../reviews/price-chain.md)).
+* **The best price** (Lean). A deterministic nonnegative price comes within $o(1/L)$
+  of the least scaled expected loss exactly when
+  $\lambda=L+\frac{11}3\log L+2\log\dfrac{\int_{\rm slopes} f^\gamma}{4\sqrt{2\pi}\,C_\gamma}+o(1)$.
+  See [the theorem and constants](../notes/critical-optimum.md),
+  [SlopeSumOptimal.sharp](../lean/Penalised/FastSlopeSumOptimal.lean) and
+  [the example with $f(x)=1/2+x$ and $w=n^{-1/2}$](../lean/Penalised/FastSlopeSumPriceExample.lean).
+  [SlopeSumPriceProfile.fixed_gap](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+  also gives the [limiting cost of any fixed offset](../notes/critical-optimum.md#risk-differences-and-the-argmin).
 * **Short-bin loss** (Lean). If $\lambda/L\to1$, the centered price
   $\lambda-L-\frac{11}3\log L$ converges to a fixed $s$ exactly when $L$ times the
   contribution to $R_n$ from widths at most $(L/n)^{1/3}/L^6$ tends to
   $e^{-s/2}\int_{\rm slopes} f^\gamma/(3\sqrt{2\pi})$
   ([`AttainedShort.profile`](../lean/Penalised/FastAttainedShort.lean),
   [proof](../notes/critical-geometry.md#expected-short-bin-loss)).
-* **Optimality for total loss** (Lean, conditional).
-  [SlopeSumLongMean.optimal](../lean/Penalised/FastSlopeSumLongMean.lean)
-  requires the [two short-count tests](../notes/response-profile.md#count-tests-and-the-all-long-comparison)
-  at the specified signs.
-  [SlopeSumRunCore.optimal](../lean/Penalised/FastSlopeSumRunCore.lean)
-  reduces these to [two interior count estimates](../notes/response-profile.md#two-tests-on-interior-short-counts).
+* **Interior short counts** (Lean).
+  [SlopeSumOptimal.counts](../lean/Penalised/FastSlopeSumOptimal.lean)
+  proves the [two interior count estimates](../notes/response-profile.md#two-tests-on-interior-short-counts)
+  for both signs of tilt. They give the [long-bin risk comparison](../lean/Penalised/FastSlopeSumPriceProfile.lean)
+  throughout the first-order optimal region.
 * **Mixed-width geometry and scan comparison** (Lean).
   [SlopeSumRunKeep.prepare](../lean/Penalised/FastSlopeSumRunKeep.lean)
   proves [isolation and spacing](../notes/response-profile.md#geometry-with-both-short-and-long-bins).
@@ -294,13 +299,13 @@ Crude interval bounds handle the edges and zeros of $f$.
 | Theorem 2: stability above $L$, and prices between $\frac12L$ and $L$ | [FastPrice](../lean/Penalised/FastPrice.lean), [FastSubMean](../lean/Penalised/FastSubMean.lean), [FastMoving](../lean/Penalised/FastMoving.lean) |
 | Theorem 2: other powers $\gamma$, expectations and mixing | [FastTransfer](../lean/Penalised/FastTransfer.lean), [FastPowerMean](../lean/Penalised/FastPowerMean.lean), [FastSmoothKL](../lean/Penalised/FastSmoothKL.lean) |
 | Theorem 2: prices up to $\frac12L$, and the bound for all prices | [FastEscape](../lean/Penalised/FastEscape.lean), [FastUniversal](../lean/Penalised/FastUniversal.lean), [FastOptimum](../lean/Penalised/FastOptimum.lean) |
-| Section 3: parts of the argument | [bins](../PENALISED-SHAPE-LEAN.md), [scan](../PENALISED-SCAN-LEAN.md), [outer fit](../PENALISED-OUTER-LEAN.md), [events](../PENALISED-EVENT-LEAN.md), [counts](../PENALISED-RAW-LEAN.md), [prices](../PENALISED-ENDPOINT-LEAN.md) |
+| Section 3, sharp price and supporting estimates | [theorem](../lean/Penalised/FastSlopeSumOptimal.lean), [bins](../PENALISED-SHAPE-LEAN.md), [scan](../PENALISED-SCAN-LEAN.md), [outer fit](../PENALISED-OUTER-LEAN.md), [events](../PENALISED-EVENT-LEAN.md), [counts](../PENALISED-RAW-LEAN.md), [prices](../PENALISED-ENDPOINT-LEAN.md) |
 
 ## Open
 
 * A proof that $K_*>r_*$ (section 1), to replace the statistical test. This would show that equal bins beat penalised best fits
   on every density where $f'^2/f$ is nearly constant.
-* The best price of section 3 in Lean, and the total loss for $q>1$.
+* The total loss for $q>1$ in the sample model.
 * An oracle for the number of bins, for samples instead of the local model.
 * Least width $1/n$. The counts are then not close to normal.
 
