@@ -81,4 +81,63 @@ theorem StrictTube.sample (w : StrictTube U W t) (d : TrialGrid S U g N M κ)
     linarith only [hu, hk, hdist, d.far i hin j hj hfar, abs_le.mp (hc j hj),
       w.cone _ (d.central j hj).2, abs_sub_le (g j) t (g i), abs_sub_comm t (g i)]
 
+variable {Ω : Type*} {grids : ℕ → Set ℝ} {sites : ℕ → ℕ → ℝ}
+  {size radius : ℕ → ℕ} {paths : ℕ → Ω → ℝ → ℝ} {ω : Ω}
+
+def sampledTrial (grids : ℕ → Set ℝ) (U : Set ℝ) (sites : ℕ → ℕ → ℝ)
+    (size radius : ℕ → ℕ) (paths : ℕ → Ω → ℝ → ℝ) (n : ℕ) : Set Ω :=
+  {ω | coarseTrial (grids n) U (sites n) (size n) (radius n) (paths n ω)}
+
+/-- For every fixed omitted radius, convergence on the window gives
+eventual success on each path of the same strict event. -/
+theorem StrictTube.eventually_sample (w : StrictTube U W t) (hk : 0 < κ)
+    (hd : ∀ᶠ n in atTop, TrialGrid (grids n) U (sites n) (size n) (radius n) κ)
+    (ht : ∀ δ > 0, ∀ᶠ n in atTop, ∃ j ≤ size n, |sites n j - t| < δ)
+    (hc : ContinuousAt W t)
+    (hy : TendstoUniformlyOn (fun n => paths n ω) W atTop U) :
+    ∀ᶠ n in atTop, ω ∈ sampledTrial grids U sites size radius paths n := by
+  let e := min (1/10^20) κ
+  have hp : 0 < e := lt_min (by norm_num) hk
+  obtain ⟨δ,hδ,hc'⟩ := Metric.continuousAt_iff.mp hc e hp
+  filter_upwards [hd,ht δ hδ,Metric.tendstoUniformlyOn_iff.mp hy e hp] with n h₁ h₂ h₃
+  refine w.sample (η := e) h₁ (min_le_left _ _) (by unfold e; linarith only [min_le_right (1/10^20) κ, hk]) ?_ ?_
+  · intro z hz
+    rw [abs_sub_comm]
+    simpa only [Real.dist_eq] using (h₃ z hz.2).le
+  · obtain ⟨j,hj,hjt⟩ := h₂
+    rw [← Real.dist_eq] at hjt
+    have h := hc' hjt
+    rw [Real.dist_eq] at h
+    exact ⟨j,hj,by linarith only [(abs_lt.mp h).2]⟩
+
+/-- A strict event of mass above p gives the required coarse failure
+bound 1-p for all sufficiently fine grids. The lower bound p can be
+chosen before κ. Only the threshold on the grid depends on κ. -/
+theorem coarse_probability [MeasurableSpace Ω] {μ : Measure Ω} [IsProbabilityMeasure μ]
+    {E : Set Ω} {p : ℝ} {limit : Ω → ℝ → ℝ}
+    (hp : p < μ.real E) (hk : 0 < κ)
+    (hd : ∀ᶠ n in atTop, TrialGrid (grids n) U (sites n) (size n) (radius n) κ)
+    (ht : ∀ t : ℝ, |t-1/2| ≤ 1/10^12 → ∀ δ > 0, ∀ᶠ n in atTop,
+      ∃ j ≤ size n, |sites n j - t| < δ)
+    (hw : ∀ ω ∈ E, ∃ t, StrictTube U (limit ω) t ∧ ContinuousAt (limit ω) t)
+    (hy : ∀ ω ∈ E, TendstoUniformlyOn (fun n => paths n ω) (limit ω) atTop U)
+    (hm : ∀ n, MeasurableSet (sampledTrial grids U sites size radius paths n)) :
+    ∀ᶠ n in atTop, μ.real (sampledTrial grids U sites size radius paths n)ᶜ ≤ 1-p := by
+  let A := sampledTrial grids U sites size radius paths
+  let B := fun n => {ω | ∀ k ≥ n, ω ∈ A k}
+  have hb : Monotone B := fun _ _ hn _ h k hk' => h k (hn.trans hk')
+  have hs : E ⊆ ⋃ n, B n := by
+    intro ω hω
+    obtain ⟨t,w,hc⟩ := hw ω hω
+    exact mem_iUnion.mpr (eventually_atTop.mp
+      (w.eventually_sample hk hd (ht t w.centre) hc (hy ω hω)))
+  have hlim := (ENNReal.tendsto_toReal (measure_ne_top μ _)).comp
+    (tendsto_measure_iUnion_atTop (μ := μ) hb)
+  have hlt : p < μ.real (⋃ n, B n) := hp.trans_le (measureReal_mono hs)
+  have hev : ∀ᶠ n in atTop, p < μ.real (B n) := hlim.eventually (lt_mem_nhds hlt)
+  filter_upwards [hev] with n hn
+  rw [measureReal_compl (hm n), probReal_univ]
+  exact sub_le_sub_left (hn.le.trans (measureReal_mono (show B n ⊆ A n from
+    fun _ h => h n le_rfl))) _
+
 end OracleCount.GridCone
