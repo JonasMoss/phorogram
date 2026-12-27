@@ -1,6 +1,6 @@
 // Brownian CART, scored on the whole interval. A deterministic grid is used
 // only for simulating the cuts. Costs include the expected root noise (one).
-// Usage: ./blocks cells_per_block blocks repetitions seed
+// Usage: ./blocks cells_per_block blocks repetitions seed [phase_eighths]
 #include <algorithm>
 #include <array>
 #include <cmath>
@@ -52,14 +52,20 @@ struct Mean {
 };
 
 int main(int argc, char** argv) {
-    if (argc != 5) return 1;
+    if (argc != 5 && argc != 6) return 1;
     int m=std::stoi(argv[1]), blocks=std::stoi(argv[2]), reps=std::stoi(argv[3]);
     if (m<4 || m%4 || blocks<1 || reps<2 || (blocks&(blocks-1))) return 1;
     std::mt19937_64 rng(std::stoull(argv[4]));
     std::normal_distribution<double> normal;
-    int n=m*blocks, depth=2;
+    // Optional phase sweep. Keep approximately the requested mesh density,
+    // using an integer number of cells for each nominal dyadic descendant.
+    int phase = argc == 6 ? std::stoi(argv[5]) : 0;
+    if (phase < 0 || phase >= 8) return 1;
+    double factor=std::exp2(phase/8.), units=blocks*factor;
+    int cells=4*int(std::round(m*factor/4)), n=cells*blocks;
+    int depth=argc == 6 ? 3 : 2;
     for (int k=blocks; k>1; k/=2) ++depth;
-    Tree t{2*std::cbrt(6.)/m, std::vector<double>(n+1)};
+    Tree t{2*std::cbrt(6.)*factor/cells, std::vector<double>(n+1)};
     double sd=std::sqrt(t.mesh);
     std::array<Mean,4> means{};
     for (int i=0; i<reps; ++i) {
@@ -67,11 +73,12 @@ int main(int argc, char** argv) {
         auto r=t.visit(0,n,depth);
         if (!(r.first<=r.lower && r.lower<=r.full+1e-10 && r.full<=r.stump+1e-10))
             return 2;
-        means[0].add((1+r.first)/blocks);
-        means[1].add((1+r.lower)/blocks);
-        means[2].add((1+r.full)/blocks);
-        means[3].add((1+r.stump)/blocks);
+        means[0].add((1+r.first)/units);
+        means[1].add((1+r.lower)/units);
+        means[2].add((1+r.full)/units);
+        means[3].add((1+r.stump)/units);
     }
+    if (argc == 6) std::cout << phase << ',' << n << ',';
     std::cout << std::fixed << std::setprecision(5)
               << m << ',' << blocks << ',' << depth << ',' << reps << ',' << argv[4];
     for (const auto& u : means) u.print(reps);

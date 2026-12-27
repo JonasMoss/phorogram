@@ -90,3 +90,35 @@ g++ -O3 -std=c++17 -Wall -Wextra -pedantic blocks.cpp -o blocks
 for b in 1 2 4 8 16 32; do ./blocks 1024 "$b" "$((40000/b))" "$((1234+b))"; done
 for b in 1 2 4 8 16 32; do ./blocks 4096 "$b" "$((32000/b))" "$((3456+b))"; done
 ```
+
+### One root across a doubling of length
+
+For the [long-root problem](../../notes/cart-long.md), set $L=2\sqrt[3]6$.
+Each row of [phases.csv](phases.csv) uses **one** root of length
+$L b\,2^{p/8}$, with $b$ the column `blocks` and $p$ the column
+`phase_eighths`. Divide total cost by $b\,2^{p/8}$ so the comparison
+with 3 is unchanged. The new optional argument $p$ also adds one level
+to the free-refinement calculation, now at depth $3+\log_2 b$. The
+requested number of cells per $L$ is approximate. The actual number on
+the whole root is $n=4b\,\mathrm{round}(m 2^{p/8}/4)$.
+
+| Requested cells per $L$ | $b$ | Paths per phase | Range of lower estimates | Range of full estimates | Largest full SE |
+|---:|---:|---:|---:|---:|---:|
+| 1024 | 32 | 1000 | 3.250–3.295 | 3.273–3.298 | 0.0101 |
+| 1024 | 128 | 250 | 3.259–3.285 | 3.270–3.295 | 0.0101 |
+| 4096 | 128 | 125 | 3.276–3.321 | 3.276–3.323 | 0.0145 |
+
+The ranges are minima and maxima of eight sample means. Neither the
+mesh error nor the risk between sampled phases is bounded here.
+The rows use separate seeds. Reproduce them with the same build as above.
+
+```sh
+phase_rows() {
+  for p in 0 1 2 3 4 5 6 7; do
+    ./blocks "$1" "$2" "$(($3/$2))" "$((100000*$1+10*$2+p))" "$p"
+  done
+}
+phase_rows 1024 32 32000
+phase_rows 1024 128 32000
+phase_rows 4096 128 16000
+```
