@@ -34,6 +34,9 @@ The probability in that example comes from the reflection principle.
 more work. Notes I to V still need an independent referee before
 they are cited on their own. VI redoes the finite-law argument of V.
 
+For formalization, start with the [Lean plan and compatibility check](#lean-feasibility).
+The first target is a probability bound at both scales for the degree-six density.
+
 To add in VI, p. 6, where the patch is shown to keep one optimum: choose the
 fixed box so small that the maximization over the other splits is strictly
 concave for all the masses used.
@@ -656,6 +659,180 @@ gives exactly half the mass forced to infinity and half free, possibly
 also at infinity. On the ordinary $\log n$ scale the same density gives
 equal probabilities at $1/3$ and zero. With two flat optima the conditional
 laws can both be arbitrary on the smaller normalization.
+
+## Lean feasibility
+
+**Recommendation.** Start with the [degree-six example](#an-explicit-degree-six-density).
+The two rates and the failure of a common deterministic scale look feasible
+with the libraries already here. The full conditional distributions need
+more work. The [arbitrary-law construction](#simultaneous-universality)
+needs a separate proof of stability across scales. The histogram limits
+above remain **Paper**. The checks below concern the tools for proving them.
+
+### First theorem to aim for
+
+Use two bins, least squares, the explicit density, i.i.d. samples of size
+$n\ge1$, and any measurable fit within $1/n$ of the best score on
+$[1/10,9/10]$. This fixed width floor simplifies the first proof. The
+[paper setting](#setting) allows shrinking floors. Use the nearest
+population optimum $S_n$, choosing the smaller cut on an exact tie. Set
+$r_n(1/2)=n^{-1/7}$ and $r_n(11/20)=n^{-1/3}$.
+Prove $\Pr(S_n=1/2)\to1/2$. For every $\epsilon>0$, find $0<c<C$ so that
+for all sufficiently large $n$, with probability at least $1-\epsilon$, **both**
+$|\hat t_n-S_n|$ and $\|\hat a_n-a(S_n)\|$ lie in
+$[c\,r_n(S_n),C\,r_n(S_n)]$. Include existence of a measurable fit.
+
+This target gives the two atoms in [(3)](#different-orders-at-the-winning-cut)
+and rules out any deterministic scale on which the error is tight and
+bounded away from zero in probability. Indeed, for small fixed $\epsilon$
+the proposed deterministic band would have to intersect both bands, whose
+scales have diverging ratio. Log exponents alone would be too weak to
+prove sharp rates at each optimum.
+
+### Proof order and local tools
+
+1. **Certify the population gap.** Substitute the algebraic values of $c,d$
+   from the [polynomial example](#an-explicit-degree-six-density), namely
+   $c=-50150+49400000\sqrt{11}/3267$ and
+   $d=401000-395000000\sqrt{11}/3267$. Factor
+   $1-(1-y^2)P(y)^2=y^4(y-1/10)^2 R(y)$ over $\mathbb Q(\sqrt{11})$.
+   For the degree-six quotient, try proving $R_0>\sum_{i=1}^6|R_i|$
+   for its coefficients with rational bounds on $\sqrt{11}$. This would
+   certify the exact optima and both local power bounds without infinite
+   series. Prove positivity and monotonicity of $F'$, construct
+   [`OracleCount.H1Density`](../../lean/H1Counts/Public.lean), and
+   check the height derivative is nonzero at both cuts.
+2. **Build the empirical fit.** Generalize
+   [`Linear.score_eq` and `Linear.exists_fit`](../../lean/HistogramAIC/Sample.lean).
+   Those **Lean** results use a linear density, rational cuts and their own
+   tolerance. For strict-left counts, approximate each real cut from below,
+   including the left endpoint in the countable set. Compare
+   [`WidthApprox.leftCDF_eventually`](../../lean/Penalised/Countable.lean).
+   To use right-continuous counts instead, bound a single jump by $1/n$
+   almost surely and carry the score slack on the fixed interval.
+3. **Prove the local rate once for order $m=2,4$.** Use
+   [`Penalised.dkw`](../../lean/Penalised/DKW.lean) for consistency and
+   [`Penalised.exists_density_kmt`](../../lean/Penalised/EmpiricalKMT.lean)
+   for the uniform bridge approximation. Both are **Lean**. The latter
+   couples one sample size at a time and bounds the error in counts.
+   Put $r=n^{-1/(2m-1)}$ and use the exact clock $u=(F(t)-F(s))/r$.
+   On a fixed small neighborhood, aim for
+
+   $$
+   \sqrt{n/r}\,[M_n(t)-M_n(s)]
+    = D_s W(u)-\sqrt{n/r}\,\Delta_s(t-s)+e_n(u),\qquad
+   |e_n(u)|\le K_n\left(\frac{\log n}{\sqrt{nr}}+\sqrt r\,|u|\right),
+   \quad K_n=O_p(1).
+   $$
+
+   Here $W$ is two-sided Brownian motion. Use $\sqrt{n/r}\,r^m=1$
+   and local bounds on $f$ to compare the drift magnitude with $|u|^m$.
+   Generalize the Brownian increment calculation in
+   [`Linear.field_law`](../../lean/HistogramAIC/Clock.lean).
+   The exact clock avoids a uniform estimate for linearizing time.
+   Bound large radii using [`measure_le_processRunningMax_eq_abs`](../../../vendor/kmt/PaperLib/Probability/BrownianMotion/ReflectionHitting/ReflectionLaw.lean#L189)
+   on dyadic intervals. To exclude tiny radii, first get a positive gain
+   on $[0,1]$ in clock time. The drift there is bounded by a linear function,
+   so [`Knot.ListGap.passage`](../../lean/HaarRisk/KnotPassage.lean)
+   bounds the probability of missing a small gain. Then use continuity
+   at zero. Supply continuous, zero-starting versions for the path lemmas.
+4. **Select the winner and transfer to heights.** Show the local score
+   gains are $O_p(\sqrt{r/n})=o_p(n^{-1/2})$. At the centers the same bridge
+   gives a nondegenerate centered Gaussian difference, hence even odds.
+   Prove the rate bounds simultaneously in both neighborhoods, then use
+   the one selected. This avoids proving independence of local motion and
+   winner. Taylor expansion of the heights and the $O_p(n^{-1/2})$ direct sampling error
+   finish the comparison. State failure probabilities under the original
+   sample law, so the coupling space may change with $n$.
+
+### Which argmax tools fit
+
+For the actual rescaled cut distributions there are two useful routes.
+The following are **Lean** library results with inputs still to prove for
+histograms.
+
+* [univariateML, `Asymptotics.Argmax.marked_winner`](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Argmax/Window.lean#L95)
+  carries a score vector along with a compact near-maximizer.
+  [`marked_window_argmax`](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Argmax/Window.lean#L346)
+  handles tight real estimators and a real mark with a product limit.
+  Use the continuous Brownian proxy and a common sample space, or adapt
+  the statements to varying spaces. The raw empirical score jumps.
+  The [approximate selector](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Basic/ApproxSelector.lean#L26)
+  also assumes continuity. Supply joint convergence and
+  [independence of the selector](#removing-dependence-on-the-selector)
+  for the conditional laws.
+* [Tetsuya Kaji, `weakConv_localCrit_argmax_add_drift`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Statistics/ArgmaxLimits.lean#L478)
+  allows varying sample spaces and bounded, possibly discontinuous
+  processes on compacts. It covers the quartic drift too.
+  [`weakConv_cubeRoot_argmax`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Statistics/ArgmaxLimits.lean#L770)
+  **assumes** the rate bound and compact process convergence.
+  [`ae_eq_of_isMax_add`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Probability/GaussianArgmax.lean#L336)
+  gives at most one maximizer on a second-countable space given
+  continuous drifted Gaussian paths, continuous covariance sections
+  and nonzero increment variances. Use
+  [`weakConv_iff_tendstoInDistribution`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Weak/Basic.lean#L103)
+  to return to Mathlib for measurable estimators. A [larger theorem](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Statistics/ArgmaxMaximizer.lean#L879)
+  also constructs a measurable maximizer under its convergence and
+  tightness assumptions. Only its source was inspected.
+
+### Beyond two bins
+
+* **Finite orders.** Handle shrinking widths and KL, including empty
+  empirical bins. For general fixed $k$, prove the tridiagonal Hessian
+  formula, invertibility after deleting the first row and column by the
+  kernel recurrence, and quadratic loss transverse to the optimizing
+  curve. For orders above two, use
+  [`MovingArgmax.tendsto_report`](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Basic/MovingArgmax.lean#L102)
+  on compact windows after coupling. Use trials on the curve for the
+  lower bound and exclude limits off its tangent line by transverse loss.
+  For several optima, prove positivity of all Gaussian winning
+  probabilities and share a single motion at each distinct cut.
+* **Analytic case to investigate.** For positive nonconstant analytic
+  densities with least squares or forward KL, try to deduce finiteness of
+  the optimal set and finite contact orders. Mathlib has the
+  [implicit function theorem](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Analysis/Calculus/ImplicitContDiff.lean#L94)
+  at `ContDiffAt` order $ω$ and
+  [one-variable factorization](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Analysis/Analytic/IsolatedZeros.lean#L181).
+  The proposed argument takes an accumulation point with smallest first
+  cut in the compact interior optimal set. Local analytic profiling and
+  accumulating zeros would give an optimal arc extending to its left.
+  This **Conjecture** is outside the referee report.
+* **Arbitrary margins and universality.** First prove the
+  [quantitative separation bound](#relative-accuracy-on-all-scales)
+  uniformly in the deterministic drift. Almost sure uniqueness gives no
+  such estimate as the drift changes with $n$. Isolate one Gaussian
+  increment between separated boxes and bound the chance of a near tie by
+  its density times the allowed gap. Sum over radii and decouple the center
+  scores. For VI, separate the smooth density construction from the law
+  of the scalar maximizer. Start with finite target laws using Brownian
+  tests on disjoint annuli. For the [diagonal choice](#a-common-sequence-of-sample-sizes),
+  encode sign and compactified exponent in $\{0,1\}\times[0,1]$ via
+  $x\mapsto x/(1+x)$, sending infinity to one. Mathlib supplies
+  [compactness](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/MeasureTheory/Measure/Prokhorov.lean#L179)
+  and [metrizability](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/MeasureTheory/Measure/LevyProkhorovMetric.lean#L702)
+  of the space of laws. Prove density of the admissible finite laws by
+  rounding. The Ornstein–Uhlenbeck route in V is optional.
+
+### Reproducing the compatibility check
+
+[The probe](check_lean.py) reads pinned Git objects from local clones of
+[univariateML](https://github.com/JonasMoss/univariateML) and
+[lean-empirical-process](https://github.com/kajitetsuya/lean-empirical-process).
+Run from the Phorogram root with both commits available in those clones.
+
+```sh
+lake build Penalised.EmpiricalKMT HistogramAIC.Sample HaarRisk.KnotPassage
+lake env python3 oracle/note/fixed-bin/check_lean.py /path/to/univariateML /path/to/lean-empirical-process
+```
+
+On Lean and Mathlib v4.37.1 the probe compiled 24 external modules,
+verified compactness and metrizability, and checked 23 axiom reports
+against `propext`, `Classical.choice` and `Quot.sound`. There were deprecation and unused variable warnings.
+It ports univariateML's v4.36.0 probability-measure and
+tactic proofs and adds module headers and a tactic import to Kaji's
+v4.37.1 sources in a temporary directory. It leaves the clones and Lake
+dependencies alone. If importing code later, preserve the licenses and
+avoid duplicating the vendored `PaperLib` and `TauCeti` modules.
 
 ## Rebuild from a checkout
 
