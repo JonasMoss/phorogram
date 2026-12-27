@@ -14,9 +14,8 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
-* **Next check.** Independently review [section 3e](../../notes/brownian-constant.md#3e-refining-both-sides-of-the-quartic-split)
-  and [children.js](children.js). Check the signed first saving in (17),
-  the comparison when a leg changes sign in (18), and the rounding bounds.
+* **Next check.** An independent referee should [review section 3e](../../notes/brownian-constant.md#independent-review-of-section-3e)
+  and [children.js](children.js). The review of section 3d stops at the first split.
   A deterministic $C<0.24$ remains open.
 
 From a fresh checkout, run these commands at the repository root with

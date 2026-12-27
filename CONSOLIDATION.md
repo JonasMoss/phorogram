@@ -129,7 +129,7 @@ New results worth finishing. An entry does not wait for them. It lists them as o
 | Is the constant of plain greedy splitting constant? | `greedy` | Open. A possible first harmonic is below about $3\cdot10^{-5}$ in simulations | State as open |
 | Sharp price for positive polynomial densities with stationary points | `width-and-price` | [Loss near all stationary points](oracle/notes/critical-optimum.md#removing-all-stationary-neighbourhoods-at-once) is in Lean | Extend localisation and the exterior estimates to growing bin radii |
 | Penalized likelihood with least width $1/n$ | `width-and-price` | Open | State as open |
-| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). AI review covers sections 3a–3d. Short intervals still rely on simulation | Review section 3e and tighten the bounds |
+| Rigorous useful intervals for $C$, $\kappa$ and $v$ | `oracle-loss` | [Smoothing bounds (Paper) and parabolic chord and excursion bounds (Computer-assisted) for $C$](oracle/notes/brownian-constant.md). AI review reaches $C<0.248869$. Short intervals still rely on simulation | An independent agent should [review the refinement to $C<0.245975$](oracle/notes/brownian-constant.md#independent-review-of-section-3e) |
 | Normal limit of the count for general $f\in H^1[0,1]$ | `fluctuations` | Open | Hard and appealing |
 
 ## Decisions
