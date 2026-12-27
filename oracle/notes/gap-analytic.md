@@ -4,7 +4,7 @@ See [Noise response, merges and free splits](noise-response.md) for stronger cut
 
 In the [homogeneous problem](homogeneous-gap.md) at unit slope, the following
 bounds sharpen two exclusions from [the heterogeneity note](universal-heterogeneity.md).
-The [current exclusions](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+The [current exclusions](homogeneous-gap.md)
 are wider. The strict interior comparison remains open.
 
 **Corollary (Paper).** For any fixed floor $\delta>0$ and price $\lambda\ge0$,
@@ -141,7 +141,7 @@ tiny-floor claim.
 
 ## What remains
 
-The [current exclusions](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+The [current exclusions](homogeneous-gap.md)
 leave an interior region that includes $(\delta,\lambda)=(1.9,0)$.
 The pathwise merge argument constrains the count less at small prices
 and gives no constraint at zero price. The width penalty alone cannot

@@ -96,6 +96,9 @@ Brownian motion with slope 1.
   At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
   gives $K_*>0.551$, over $1.28$ times the constant for an oracle that
   places cuts by true loss. At price two the risk exceeds $0.87$.
+  This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
+  for $I/J^{1/3}\ge0.95$ when the price is at least two, including
+  the example $f(x)=1/2+x$.
   At zero price the strict comparison with $r_*$ remains open for
   $1.09<\delta<2.546$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
   gives $0.8257>r_*$ through $1.09$ at zero price, and the
