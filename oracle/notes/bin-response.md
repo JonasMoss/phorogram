@@ -296,8 +296,9 @@ The low-price interior still needs a genuinely stronger estimate.
 
 **Theorem (Computer-assisted).** In the [unit-slope experiment](homogeneous-gap.md),
 for every fixed floor $\delta\ge2.61$ and price $\lambda\ge0$, the
-limiting lower expected loss per length exceeds $0.83014$, allowing
-an expected score deficit $o(L)$. An independent AI agent checked
+limiting lower expected loss per length exceeds $0.83014$. For every
+$\delta\ge2.60$ it exceeds $0.8264>r_*$. Both bounds allow an
+expected score deficit $o(L)$. An independent AI agent checked
 the argument. No human has read this.
 
 The square discarded in §1 contains the variation of the filtered
@@ -442,6 +443,16 @@ $$
 $$
 The checker uses the unrounded upper bound on the log moment and
 verifies that the resulting bound divided by $d$ exceeds $0.83014$.
+
+For the second assertion repeat the argument with $d=2.60$ as length
+unit. Reducing $t^2=d^3$ reduces the charge proportional to $C(\ell)^2$.
+In the log moment the matrix $A$ is unchanged and $w$ scales with $t$.
+The exact log moment is therefore nondecreasing in $t^2$, since the
+coefficient of $t^2$ from the linear term is
+$(w/t)^\top(I-A)^{-1}(w/t)/2\ge0$. Keep the same upper bound $3.60$,
+but use the smaller $D=d^3/6-4\beta/3$ in the tail and $d^3/12$ in
+the leading term. The checker gives a tail below $0.00726$, leaving
+more than $0.8264$ after division by $d$.
 
 ## 5. A bound on the number of bins
 

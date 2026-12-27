@@ -385,7 +385,10 @@ at each fixed tuning.
 |:--|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|--:|
 | Largest price | 0.01 | 0.13 | 0.42 | 0.65 | 0.84 | 1.02 | 1.31 | 1.56 | 1.77 | 1.96 | 2.12 | 2.27 |
 
-In particular the remaining zero-price interval is $0.92<\delta<2.61$.
+For the strict comparison with $r_*$ the
+[wide-bin bound](bin-response.md#4-keeping-the-variation-within-a-bin)
+also covers $2.60\le\delta<2.61$ at the lower level $0.8264$.
+In particular the remaining zero-price interval is $0.92<\delta<2.60$.
 The argument bounds the loss directly and leaves the sign of
 [$E(N-m)$](knot-tilt.md) open. An independent AI agent refereed the
 area and cut calculations. No human has read this. The bounds use

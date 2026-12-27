@@ -313,6 +313,14 @@ assert tail < Q('.0064')
 assert base-tail > Q('.83014')*width
 print('Large width risk exceeds', int((base-tail)/width*10**6)/10**6)
 
+# The trace comparison and 3.60 log-moment bound also hold at 2.60.
+smaller = Q('2.60')
+base_small = base - (t2-smaller**3)/12
+tail_small = expneg(1+tilt*(smaller**3/6-4*beta/3)-Q('3.60'), True)/tilt
+assert smaller < width and tail_small < Q('.00726')
+assert base_small-tail_small > Q('.8264')*smaller
+print('Risk at floors from 2.60 exceeds .8264')
+
 # Homogeneous-gap §8. Common mesh for the lower bound on the spacing cost.
 @lru_cache(None)
 def survival(b):

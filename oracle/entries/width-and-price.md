@@ -78,11 +78,16 @@ Brownian motion with slope 1.
   $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$ (Paper, [proof](../notes/universal-heterogeneity.md)).
 * So fitted bins win when $I/J^{1/3}$ is small, that is, when the steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
   $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
-* $K_*\ge0.83>r_*$ at 99 percent confidence (Simulation: a statistical test over all widths and prices at once, with written proofs for its reduction,
-  [result](../notes/global-risk.md), [reduction](../notes/homogeneous-gap.md)). The bound $0.83$ holds for least width at most
-  $0.0006$ or at least $2.61$, for price at least $9.75$, and for parts of the interior including zero price
-  through width $0.92$ (Computer-assisted, [proof](../notes/homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)). The true value looks much larger, above 1
-  (Simulation, [runs](../sim/fixed_width/README.md)).
+* **Computer-assisted.** The [risk bound of $0.83$](../notes/homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+  holds at every price for least width $\delta\le0.0006$ or $\delta\ge2.61$,
+  at every width for price $\lambda\ge9.75$, and in parts of the interior.
+  At zero price the strict comparison with $r_*$ remains open for
+  $0.92<\delta<2.60$. The [wide-bin proof](../notes/bin-response.md#4-keeping-the-variation-within-a-bin)
+  gives $0.8264>r_*$ on the strip from $2.60$ to $2.61$.
+* **Simulation.** A [simultaneous statistical test](../notes/global-risk.md)
+  gives $K_*\ge0.83>r_*$ at 99 percent confidence. The
+  [simulated minimum](../sim/fixed_width/README.md) is above 1.
+  The strict inequality for all widths and prices remains unproved.
 
 ### 2. The jump at the critical price
 
