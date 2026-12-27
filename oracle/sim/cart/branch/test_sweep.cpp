@@ -62,7 +62,12 @@ void check(double peak) {
             assert(p.cut.gainLo<=(left ? 24 : 32));
         }
     }
-    assert(next==divisions && switches==1 && misses==(peak>0 ? 1 : 2));
+    assert(next==divisions && switches==1);
+#ifdef PEAKS
+    assert(misses==1);
+#else
+    assert(misses==(peak>0 ? 1 : 2));
+#endif
     assert(s.forks>0 && s.merges>0 && !s.result.exhausted);
 }
 } // namespace

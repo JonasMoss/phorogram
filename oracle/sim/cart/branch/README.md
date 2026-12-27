@@ -113,3 +113,37 @@ python3 check_sweep.py sweep.csv.gz
 ```
 
 The recorded run gave 128 passes out of 128. The smallest product and smallest mean were both at zero-based index 2. Its 16,384 scores sum to 519,130,818 units. The log product was 22.497462. All 2,097,152 integer scores were checked against the original output after packing. See [scope of the result](../../../notes/cart-sweep.md#6-recorded-result-and-remaining-scope).
+
+## Covering the remaining 3968 slabs
+
+Compile with `-DPEAKS` to use [peaks.h](peaks.h). Each node first searches for all competing peaks on the common path. An approximate upper envelope of signed lines picks witnesses for parts of the drift range. Every exclusion still needs an interval bound. A second pass assigns surviving peaks to slabs. Different histories may share a child search when the hulls of their endpoints are sufficiently narrow. The original bisection search handles failed scans and unresolved runs longer than two slabs.
+
+The seven leading columns have the same order as before. Calls include scans and fallback searches. Bisections and merges count scale subdivisions and recombinations, including those after time refinement. The unresolved count includes provisionally unresolved pieces before fallback. A scan may bisect or abandon many pieces, so these counts can exceed the number of calls. The last two flags retain their meaning.
+
+### Reproduce the pilot and regressions
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -march=native -DPEAKS sweep.cpp -o /tmp/peaks
+for seed in 8751 8752 8753; do
+  /tmp/peaks 128 4096 256 250000 "$seed" > "/tmp/peaks-$seed.csv" &
+done
+wait
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -DPEAKS test_sweep.cpp -o /tmp/test-peaks
+/tmp/test-peaks
+```
+
+This floating-point pilot averaged 3.197105 over 768 paths and 3968 slabs. Individual slab means ranged from 3.082708 to 3.281070, with marginal standard errors up to 0.0641. Mean midpoint count was 100,619. No path exhausted the budget. In the two deterministic tests only the slab containing the switch was unresolved, including the change between opposite signs.
+
+### Fresh guarded experiment
+
+The `-DANCHOR -DPEAKS` build fixes the index range to 128 through 4095 inclusive. Use fresh files in an empty directory. The earlier 128-slab test stays fixed. The first look uses four batches of 4096 fresh paths. Require every remaining product to reach 20,000. If needed the only further look uses 32,768 paths in total, combining the first four batches with four more and requiring the same threshold. Never replace a failed batch.
+
+```sh
+g++ -std=c++17 -Wall -Wextra -Werror -pedantic -O3 -ffp-contract=off -march=native -DPEAKS -DANCHOR sweep.cpp -o /tmp/peaks-guarded
+for i in 0 1 2 3; do
+  /tmp/peaks-guarded 4096 > "/tmp/tail-$i.csv" &
+done
+wait
+```
+
+Keep the original worker order and all rows, including zeros. A new run has its own statistical interpretation.
