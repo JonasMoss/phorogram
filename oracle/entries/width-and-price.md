@@ -98,6 +98,14 @@ Brownian motion with slope 1.
   gives a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
   on the excess over $r_*$. The exponent is sharp even at a fixed count
   ([`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean)).
+* **Lean.** On a single Brownian path the cubic bound survives
+  [choosing among subexponentially many trees](../notes/knot-stein.md#choosing-a-tree-on-the-same-data)
+  ([`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean)).
+  Even exponentially many preassigned trees
+  [miss the unrestricted fitting score](../notes/knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
+  by at least a positive multiple of $L$ with high probability at
+  fixed positive minimum width and nonnegative price
+  ([`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean)).
 * **Simulation.** A [simultaneous statistical test](../notes/global-risk.md)
   gives $K_*\ge0.83>r_*$ at 99 percent confidence. The
   [simulated minimum](../sim/fixed_width/README.md) is above 1.

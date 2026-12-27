@@ -213,10 +213,13 @@ Standard errors range from 0.0082 to 0.0121.
   ([`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean)). The
   [cubic dependence on the width cost](knot-stein.md#how-much-width-cost-must-remain)
   is sharp for restricted menus ([`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean)).
-* **Paper.** The bound extends to selection
-  among [subexponentially many trees](knot-stein.md#choosing-a-tree-on-the-same-data).
-  Even exponentially many preassigned trees leave a
-  [positive deficit per length in fitting score](knot-stein.md#why-preassigned-trees-miss-the-free-optimum).
+* **Lean.** The bound extends to selection
+  among [subexponentially many trees](knot-stein.md#choosing-a-tree-on-the-same-data)
+  ([`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean)).
+  With a fixed positive minimum width and nonnegative price, even
+  exponentially many preassigned trees leave a
+  [positive deficit per length in fitting score](knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
+  ([`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean)).
 * [Many movable knots](knot-tilt.md#many-movable-knots-near-the-largest-count)
   gives a positive sign for the full search over locations near the
   largest count, with positive slack. The [spare length bound](#unequal-widths-and-spare-length)

@@ -165,14 +165,16 @@ integrated separately. [`Menu.closed_oracle`](../lean/HaarRisk/KnotIdentity.lean
 and [`Menu.floor_oracle`](../lean/HaarRisk/KnotPruning.lean) give the
 two special cases. All declarations here are in `OracleCount.Knot`.
 The [axiom checks](../lean/KnotCheck.lean) cover the four fixed-tree
-results, including the sharpness example.
+results, including sharpness, and both many-tree theorems below.
 
 **Paper.** The passage from an arbitrary $L^2$ signal and continuous
 white noise to these finitely many independent Gaussian coordinates
-uses the orthonormal basis below. Lean starts with this joint law,
-the signal energy and its coefficients. It verifies the
+uses the orthonormal basis below. For arbitrary signals, Lean starts
+with this joint law, the signal energy and its coefficients. It verifies the
 [bin energy and count formulas](../lean/HaarRisk/KnotTree.lean)
-by the inverse Haar transform.
+by the inverse Haar transform. For the unit-slope Brownian experiment,
+the [many-tree proof](#choosing-a-tree-on-the-same-data) also derives
+the joint law from the path.
 
 For $f(x)=x$, every term in (1) is at least $r_* L$ by the
 [width identity](knot-tilt.md#what-to-measure), even for a menu at a
@@ -396,14 +398,14 @@ comparison on arbitrarily long horizons at any sufficiently large fixed $n$.
 
 ## Choosing a tree on the same data
 
-**Theorem (Paper).** In the unit-slope experiment let the horizon
-$L$ tend to infinity. Specify a deterministic collection of
-$\exp(o(L))$ finite trees, each with its own deterministic menu and
-penalties as in (1). There is no bound on the size of an individual
-tree and no minimum width is required. Choose a tree and a pruning
-$\widehat S$ from its menu, both measurably from the data. Assume the
-score deficit **within the chosen menu** is $o_P(L)$. Write
-$W_L=G(\widehat S)/L$ and $w_L=E W_L$. With empirical heights,
+**Theorem (Lean).** In the unit-slope experiment let $L$ tend to
+infinity along any deterministic sequence. Specify a deterministic
+collection of $\exp(o(L))$ finite trees, each with its own deterministic
+menu and penalties as in (1). There is no bound on the size of an
+individual tree and no minimum width is required. Choose a tree and
+a pruning $\widehat S$ from its menu, both measurably from the data.
+Assume the score deficit **within the chosen menu** is $o_P(L)$.
+Write $W_L=G(\widehat S)/L$ and $w_L=E W_L$. With empirical heights,
 $$
  \begin{aligned}
  \mathcal L/L &\ge r_*+W_L\min(W_L,1)^2/4096-o_P(1),\\
@@ -412,119 +414,132 @@ $$
  \tag{7}
 $$
 The trees may have incompatible cuts and may share all the data.
-An independent AI agent checked the argument. No human has read this.
+An independent AI agent checked the paper argument. No human has read this.
 
-The proof uses two maximised scores. This lets us concentrate the
-values without having to bound the sensitivity of the selected cuts.
+[`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean) proves
+both bounds from the increments of $Y(t)=t^2/2+W(t)$ and the actual
+bin losses. Measurable evaluations and the Brownian finite-dimensional
+laws suffice. [`Cut.haar_law`](../lean/HaarRisk/KnotHaar.lean)
+derives the independent Gaussian law within each tree.
+[`SplitTree.Layout.fromPath_eq`](../lean/HaarRisk/KnotBins.lean)
+recovers the bin increments from the same path.
+[`Many.many_trees`](../lean/HaarRisk/KnotMany.lean) allows arbitrary
+dependence between the trees, using just their marginal Gaussian laws.
+
+The key is to compare two maximised scores. Their difference is stable
+even when a small change in the observations changes the winning cuts.
 
 ### Tilting the score
 
-Fix $0<a\le1/256$, $\beta=a/2$ and $q=a^{3/2}$. Within a deterministic
-menu use the centred scores
+Fix $0<a\le1/256$, $\beta=a/2$ and $q=a^{3/2}$. Within one tree
+write $n=|S|=m-1$, $N'=\sum_{i\in S} Z_i^2$ and $B'=B+1$.
+We have replaced the squared noise of the global constant by its mean.
+Thus $G=B'+n-r_*L$. Using the Haar score $F_S$ from the proof of (1), set
 $$
- F_S=N(S)-B(S)-2X(S)-p(S),\quad
- X(S)=\sum_{I\in\mathcal P(S)}\int_I(x-\mathrm{mid}_I)\,dW,\qquad
- H(u)=\max_S\{F_S-u D_S\},\quad D_S=B(S)+N(S)-\beta G(S).
+ D'_S=B'+N'-\beta G,\qquad H(u)=\max_S\{F_S-uD'_S\}.
 $$
-This $F_S$ differs from the Haar score above only by a common random
-term. For $0\le u\le q$, divide the tilted score by $1-u$. The
-random part becomes $N-2X/(1-u)$, so the maximiser is exactly a
-fit to the signal $f_u(x)=x/(1-u)$ with a changed deterministic
-penalty. The new bias $B_u=B/(1-u)^2$ still satisfies
-$B_u+m\ge r_*L$ on every pruning. Apply (4) with this signal and
-$b=r_*L$, then subtract $B_u-B\le4uB$ to return to the original loss.
-At this tilted maximiser we get
+Let $S_q$ win at $q$. Dividing the tilted score by $1-q$ gives the
+usual fitting problem with coefficients $\mu_i/(1-q)$ and changed
+deterministic penalties. Scale the base cost $L^3/12+1$ by
+$(1-q)^{-2}$ as well. This replaces $B'$ by $B'/(1-q)^2$, so the
+fixed cost remains at least $r_*L$ on every common refinement.
+Apply (4) at this scale and use $(1-q)^{-2}-1\le4q$ to return to
+the original loss. At $S_q$ this gives
 $$
- E[B+N]-r_*L
- \ge a EG-8a^{3/2}Em-4u EB
- \ge (a/2)EG-8a^{3/2}r_* L.
+ E[B'+N']-r_*L
+ \ge a EG-8q En-4q EB'
+ \ge \beta EG-8q r_*L,
 $$
-The second step uses $B+m=G+r_*L$ and $u\le a^{3/2}$. Integrating
-the slopes of the finite piecewise linear maximum gives
+since $8q\le a/2$. Testing that same winner at zero gives
+$H(0)-H(q)\ge qD'_{S_q}$. Hence
 $$
- E[H(0)-H(q)]/q\ge (1-8a^{3/2})r_*L .
+ E[H(0)-H(q)]/q\ge (1-8q)r_*L .
  \tag{8}
 $$
-Indeed the negative derivative is $D_S$ at a winning $S$ almost
-everywhere, and the finite maximum of $|D_S|$ is integrable for
-each menu. If the score deficit of a candidate $S$ at zero is $e$,
-testing it at $q$ gives $D_S\ge[H(0)-H(q)-e]/q$.
+[`Menu.tilt_bound`](../lean/HaarRisk/KnotTilt.lean) also proves (8)
+for every nonempty deterministic submenu, by sending a surcharge on
+excluded candidates to infinity. In the other direction, testing any
+candidate $S$ with deficit $e=H(0)-F_S$ at $q$ gives
+$qD'_S\ge H(0)-H(q)-e$.
 
 ### Uniformity over the trees
 
-A fixed tree has at most $4^m$ prunings into $m$ bins. The shape
-determines the pruning, and a traversal records $2m-1$ binary decisions.
-For each fixed pruning $N$ is chi-squared with $m$ degrees of freedom.
-The exponential Markov bound gives $P(N<m/128)\le(e/128)^{m/2}$,
-where $e$ here is Euler's number. Since $4\sqrt{e/128}<1$, the
-largest $m>256L$ violating $N\ge m/128$ anywhere in the collection
-has exponentially small expectation (take zero if none). This follows
-by summing $m(4\sqrt{e/128})^m$ and multiplying by the number of trees.
+The sum of $4^{-n}$ over all prunings of one tree is at most two.
+At a leaf the sum is one, and at a fork the two child sums $A,B$
+give $1+AB/4$. For any submenu put
+$$
+ U_+=e^{-L}\sum_S e^{N'/4-4n},\qquad
+ U_-=e^{-L}\sum_S e^{-32N'+n/4}.
+$$
+Each split contributes a factor at most $1/4$ in expectation by the
+Gaussian square moment formula. Thus $EU_\pm\le2e^{-L}$
+([`SplitTree.mass` and `charge_bound`](../lean/HaarRisk/KnotMass.lean)).
+Applying $x\le L+e^{x-L}$ to each exponent gives
+$$
+ N'\le16n+4L+4U_+,\qquad n\le128N'+4L+4U_-.
+$$
+For $L\ge1$, use $U_-$ on the full menu. Since $\beta\le1/512$,
+[`Menu.coarse`](../lean/HaarRisk/KnotTail.lean) gives
+$D'_S\ge-L-U_-$ everywhere and $D'_S\ge L-U_-$ outside the trim
+$B'\le2L$, $n\le256L$. This handles even a tree with no retained
+prunings. A retained candidate's deficit can only decrease on trimming.
 
-When $m>256L$ and $N\ge m/128$ we have
-$D_S\ge (1-128\beta)(B+N)>L$. When $m\le256L$ and $B>2L$,
-$D_S\ge(1-\beta)2L-256\beta L>L$. It thus suffices to work on
-menus trimmed deterministically to $B\le2L$, $m\le256L$, dropping
-empty menus. A retained candidate's deficit can only decrease.
-Equation (8) holds for these menus too.
+On a nonempty trimmed menu let $X=[H(0)-H(q)]/L$ and take $U_+$
+on this menu. By (8), $EX\ge v=q(1-8q)r_*$. Bounding $qD'_S/L$
+for each candidate gives $-1\le X\le5000+4U_+$. On $U_+\le1$,
+two inputs at Euclidean distance at most $t\sqrt L$ have $X$ values
+within $10000t$. To see this, subtract the common linear term
+$2\sum_i\mu_i Z_i$ from both maxima. For each candidate the remaining
+linear term uses only omitted coefficients, with squared energy at
+most $B'\le2L$. The quadratic term uses coordinates with $N'\le4104L$
+at both inputs. Cauchy–Schwarz bounds each difference, and taking
+a maximum preserves the bound
+([`Menu.oscillation`](../lean/HaarRisk/KnotOsc.lean)).
 
-Here is an exponential concentration bound for $H(u)$ on any trimmed
-menu. Work in finite-dimensional standard Gaussian coordinates $Z$
-spanning all bin indicators and residual signals in that menu. At
-differentiability points the gradient from a winning score satisfies
-$$
- \|\nabla H(u)\|^2\le 4(2L+\max_S N(S)),
-$$
-since the residual signal is orthogonal to its bin space. By the
-counting bound and the chi-squared moment at $1/4$,
-$$
- E\exp(\max_S N(S)/4)\le\sum_{1\le m\le256L}4^m 2^{m/2}
- \le \exp(C L)
-$$
-for an absolute $C$ and $L\ge1$.
+Fix $0<\eta\le1$ with $\eta L\ge24000$. The event
+$A=\{U_+\le1,\ X\ge v-\eta\}$ has probability at least $\eta/12000$.
+Indeed $X\le v-\eta+6000(1_A+U_+)$ and $EU_+\le2e^{-L}$.
+The event $\{U_+\le1,\ X<v-2\eta\}$ is at distance at least
+$\eta\sqrt L/10000$ from $A$. [Gaussian enlargement](../lean/RegularSecond/Maxima/Gradient.lean)
+therefore bounds its probability by
+$(12000/\eta)\exp[-(\eta/10000)^2L/5]$.
+[`shortfall`](../lean/HaarRisk/KnotEnlarge.lean) bounds the expected
+shortfall using $X\ge-1$ on this event and on $U_+>1$.
 
-For $H=H(u)$ and any real $z$, Gaussian rotation gives
+Sum the error bounds over the $k$ trees. Pay once for the event
+that the chosen deficit $e$ exceeds $\eta L$. Restoring the root
+noise can reduce the loss by at most one. For $R=\mathcal L/L$,
+[`Many.Selection.finite_bound`](../lean/HaarRisk/KnotForest.lean)
+gives
 $$
- E e^{z(H-EH)}\le E\exp\!\left(\pi^2z^2\|\nabla H\|^2/8\right).
+ q E\big[((1-8q)r_*+\beta W_L-R)_+\big]
+ \le 3\eta+\frac{30002k}{\eta}e^{-(\eta/10000)^2 L/5}
+       +2P(e>\eta L)+\frac1L .
 $$
-First replace the mean by an independent copy using Jensen. Join
-the two inputs by $Z\cos v+Z'\sin v$, $0\le v\le\pi/2$, and apply
-Jensen to the integral of the derivative along this arc with uniform
-measure. At each angle the velocity is an independent standard
-Gaussian relative to the input. Its Gaussian moment gives the claim.
-The maximum of finitely many quadratics is locally Lipschitz, so
-the arc is absolutely continuous and the gradient formula holds for
-almost all angles almost surely by Fubini.
-
-For sufficiently small $|z|$ the preceding two estimates give
-$E e^{z(H-EH)}\le\exp(C' z^2 L)$ by concavity of powers in $[0,1]$.
-Consequently deviations exceeding $\epsilon L$ in either direction
-have exponentially small probability for each fixed $\epsilon>0$.
-Take a union bound at $0,q$ over the collection and use (8). Since
-$q$ is fixed and the chosen deficit is $o_P(L)$,
+Let $L\to\infty$ first and then $\eta\downarrow0$. For each fixed
+$a$ the positive part tends to zero in mean. In particular,
 $$
- D_{\widehat S}/L\ge (1-8a^{3/2})r_*-o_P(1).
+ R-\beta W_L\ge (1-8q)r_*-o_P(1).
  \tag{9}
 $$
-This holds in expectation with $o(1)$ as well. On $m\le256L$ the
-left side is at least $-256\beta$. The only additional negative
-part is bounded by $\beta/L$ times the exceptional count above.
-
-These conclusions are uniform over $a\in[0,1/256]$. Indeed take
-a finite mesh of positive $a$ including the right endpoint, round
-$a$ up using $G\ge0$ and then let the mesh size tend to zero.
-In (9) choose $\sqrt a=\min(W_L,1)/32$, and in its mean version
-choose $\sqrt a=\min(w_L,1)/32$. This proves (7).
+The same bound holds in expectation with $o(1)$. A finite mesh of
+positive $a$ suffices for both conclusions. Round $a$ upwards so that
+the coefficient of $W_L\ge0$ only increases and only the intercept
+needs approximating. Choose $\sqrt a=\min(W_L,1)/32$ in (9) and
+$\sqrt a=\min(w_L,1)/32$ in its mean version. Letting the mesh size
+tend to zero proves (7), with no upper bound on $W_L$
+([`Many.optimize_many`](../lean/HaarRisk/KnotMesh.lean)).
 
 ## Why preassigned trees miss the free optimum
 
-**Theorem (Paper).** In the [unit-slope experiment](homogeneous-gap.md#the-experiment)
-fix $\delta>0$ and $\lambda\ge0$. Let $F$ be fitted squared energy
+**Theorem (Lean).** In the [unit-slope experiment](homogeneous-gap.md#the-experiment)
+take Brownian motion with continuous paths and measurable evaluations.
+Fix $\delta>0$ and $\lambda\ge0$. Let $F$ be fitted squared energy
 minus $\lambda$ times the bin count, and $F^*$ its maximum over
 **all** partitions of $[0,L]$ with widths at least $\delta$. There
 are $c_1,c_2>0$ depending only on $\delta,\lambda$ such that for any
 fixed $C\ge0$ and any deterministic list of at most $e^{CL}$ feasible
-partitions, with probability tending to one,
+partitions, with probability tending to one as $L\to\infty$,
 $$
  F^*-F(\pi)\ \ge\ c_1 e^{-c_2 C} L
  \quad\text{for every partition $\pi$ on the list.}
@@ -532,7 +547,19 @@ $$
 $$
 The conclusion holds for all feasible prunings of $e^{CL}$ preassigned
 binary trees as well, after changing $c_1$. An independent AI agent
-refereed the proof. No human has read this.
+refereed the paper proof. No human has read this.
+
+[`ListGap.comparison` and `ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean)
+prove (10) for real horizons.
+[`Free.attained`](../lean/HaarRisk/KnotFreeMax.lean) proves attainment
+on every continuous path for $L\ge\delta$.
+[`ListGap.optimum_measurable`](../lean/HaarRisk/KnotListFit.lean)
+proves measurability of the optimal value. For $L\ge26\delta$,
+[`ListGap.universal`](../lean/HaarRisk/KnotListWiener.lean) bounds the
+failure probability for a list by $4/(p^2 n)+e^{-n}$, with
+$n=\lfloor L/(26\delta)\rfloor$ and $p>0$ as below. The constants are
+chosen on Wiener space before the Brownian realisation, rate $C$,
+horizon and list.
 
 This is a bound on **fitting score**. It rules out applying (7) by
 covering the unrestricted near maximisers with a small family of
@@ -546,23 +573,29 @@ $$
  y(t)=Y(a+t)-Y(a)-at=t^2/2+W(a+t)-W(a).
 $$
 Subtracting an affine function leaves comparisons between partitions
-of the same interval unchanged. Call the block successful if $y$ is
-within one in supremum norm of the sum of three triangular tents.
-Their centres are $5\delta,12.5\delta,20\delta$, each tent has height
-$A>2$ and falls linearly to zero at distance $\delta/16$. Use the open
-intervals of positivity as the three windows. Take $A$ so large that
+of the same interval unchanged. Take three centres
+$5\delta,12.5\delta,20\delta$ with open windows of radius $\delta/16$.
+For $A>2$ call a block successful if $|y|\le A+1$ throughout,
+$y\ge A-1$ at the centres and $|y|\le1$ at distances in
+$[\delta/16,3\delta]$ from any centre. Take $A$ so large that
 $$
  2(A-2)^2/(3\delta)-24/\delta-3\lambda\ge1.
 $$
-Full support of Brownian motion on continuous paths starting at zero
-gives common success probability $p>0$. Disjoint blocks use independent
-increments.
+It suffices that $y$ be within one in supremum norm of three
+triangular tents of height $A$, each falling linearly to zero at
+the ends of its window. On a fine mesh the Brownian increments can
+track the required values while the independent bridges stay small.
+[`Free.path_support` and `Free.success_probability`](../lean/HaarRisk/KnotFreeSupport.lean)
+give a common lower bound $p>0$ for success.
+[`Free.block_tests`](../lean/HaarRisk/KnotIndep.lean) proves independence
+across disjoint blocks for the success tests and, separately, for
+the tests of missed improvements below.
 
 In a successful block, if a partition misses a window, we can improve
 its penalised score by at least one. Starting from the missed centre,
 look on each side for the nearest partition point at distance at
-least $\delta$. Keep
-it as an anchor if its distance is at most $3\delta$. Otherwise
+least $\delta$. Keep it as an anchor if its distance is at most
+$3\delta$. Otherwise
 insert an anchor at distance $2\delta$. This insertion respects the
 floor since there was no point at distance in $[\delta,3\delta]$ on
 that side. Inserting the anchors loses at most $2\lambda$ since
@@ -609,35 +642,45 @@ $$
  \le K\sqrt\epsilon .
 $$
 We took a union over both signs, without conditioning the increments
-on the heights or on success. The first bound on small intervals
-uses the normal density. For the second, reflection with drift gives
-the distribution function of the supremum up to $t$ with drift $-b$,
-at $z\ge0$, as
-$\Phi((z+bt)/\sqrt t)-e^{-2bz}\Phi((bt-z)/\sqrt t)$.
-It vanishes at zero with bounded derivative nearby. Thus $K\ge1$
-can be chosen independent of the deterministic partition. The missed
-window case has no such failure.
+on the heights or on success. [`ListGap.jump_law`](../lean/HaarRisk/KnotListSmall.lean)
+gives the variance bound for the normal density estimate. For the
+second term put $t=\delta/20$, $b=T+M$ and let $\tau$ be the first
+time $B_u-bu$ reaches $2z$ for $z>0$. If the supremum through $t$ is
+at most $z$, then $\tau>t$. The first-passage transform, with
+$e^{-\infty}=0$, gives
+$$
+ P(\tau>t)\le\frac{1-Ee^{-\tau}}{1-e^{-t}}
+ =\frac{1-\exp[-2z(b+\sqrt{b^2+2})]}{1-e^{-t}}
+ \le\frac{2z(b+\sqrt{b^2+2})}{1-e^{-t}} .
+$$
+[`ListGap.low_bound`](../lean/HaarRisk/KnotPassage.lean) applies this
+with either sign of the Brownian increment. Thus $K\ge1$ can be chosen
+independent of the deterministic partition. The missed window case has
+no such failure.
 
 ### Counting the successful changes
 
-Put $n=\lfloor L/T\rfloor$. With probability tending to one there
-are at least $pn/2$ successes. For any fixed candidate the tests
-for success without a gain of $\epsilon$ use only increments in the
-individual blocks and are independent. Hence the probability that
-some candidate has at least $pn/4$ such failures is at most
+Put $n=\lfloor L/T\rfloor$. By Chebyshev the probability of fewer
+than $pn/2$ successes is at most $4/(p^2n)$. For a fixed candidate,
+the events used to bound missed improvements are independent across
+blocks. Hence the probability that some candidate has at least $pn/4$
+such failures is at most
 $$
  e^{CL}2^n(K\sqrt\epsilon)^{pn/4},
 $$
 provided $K\sqrt\epsilon<1$. Take
-$\epsilon=K^{-2}\exp[-8(2TC+\log 2+1)/p]$. Since $L\le 2Tn$
-eventually, this bound tends to zero. Every candidate then admits
-gains of at least $\epsilon$ on at least $pn/4$ blocks.
+$\epsilon=K^{-2}\exp[-8(2TC+\log 2+1)/p]$. Since $L\le 2Tn$ for
+$n\ge1$, this probability is at most $e^{-n}$. Outside the two
+exceptional events every candidate admits gains of at least
+$\epsilon$ on at least $pn/4$ blocks
+([`ListGap.block_comparison`](../lean/HaarRisk/KnotList.lean)).
 
-These improvements can all be made in one partition. Insert all
-needed anchors first, paying at most the price already allowed for
-each insertion, even if one original bin crosses several blocks.
-All remaining changes act on disjoint interiors between retained
-points within the blocks. The total gain is at least $pn\epsilon/4$,
+[`Free.gain`](../lean/HaarRisk/KnotFree.lean) combines all these
+improvements in one partition. Process the blocks in any order.
+Each change preserves all cuts outside that block's interior. Even if
+a bin crosses several blocks, any later anchor insertion still costs at
+most the price allowed for it, and the cuts needed for later moves are
+unchanged. The total gain is at least $pn\epsilon/4$,
 which gives (10) with
 $$
  c_1=\frac{p}{8TK^2}e^{-8(\log 2+1)/p},\qquad c_2=16T/p .
@@ -645,5 +688,7 @@ $$
 
 Finally all feasible prunings of a fixed tree use a subset of the
 cuts in their common refinement, itself feasible. There are at most
-$2^{L/\delta}$ such subsets. Replacing $C$ by $C+(\log 2)/\delta$
-proves the assertion for trees.
+$2^{L/\delta}$ such subsets. [`Free.tree_count`](../lean/HaarRisk/KnotTreeCount.lean)
+allows any deterministic map giving one partition per feasible
+pruning. Replacing $C$ by $C+(\log 2)/\delta$ proves the assertion
+for trees.
