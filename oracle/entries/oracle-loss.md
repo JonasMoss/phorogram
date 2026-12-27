@@ -9,7 +9,7 @@ anywhere. The heights are still the usual ones, computed from the counts. How sm
 what does it take to get there?
 
 * **The gain is a constant factor.** The least loss is about $C\,n^{-2/3}\int(f|f'|)^{2/3}$ with $C\approx0.22$. The best bins
-  chosen before the data have the same formula with $0.83$. So hindsight is worth about 7 times the sample size, for every density.
+  chosen before the data have the same formula with $0.83$. So hindsight is worth about 7 times the sample size, for every density that is not uniform.
 * **Few bins are enough.** The best histogram has of the order of $n^{2/3}$ bins, but nearly all of them buy almost nothing.
   With $K$ bins the loss is as good to first order exactly when $K/n^{1/3}\to\infty$. With $\lambda n^{1/3}$ bins the
   excess falls as fast as $\lambda^{-5}$.
@@ -67,7 +67,10 @@ condition on the tails, and the integral is finite in all these cases.
 | The bias is $\frac13$ of $C$ and the noise $\frac23$ | Paper, by scaling (same note, section 7) |
 
 **Before and after the data.** The best partition fixed before the data has the limit $r_*\int(f|f'|)^{2/3}$ (classical, not in Lean). The ratio
-$C/r_*\approx0.27$ is the same for all $f$. As the loss is of order $n^{-2/3}$, the partition fixed in advance needs $(r_*/C)^{3/2}\approx7.3$ times as many observations.
+$C/r_*\approx0.27$ is the same for all $f$. In terms of sample size, let $N(n)$ be the least $N$ at which the best partition fixed in advance does as well with $N$
+observations as hindsight does with $n$:
+$$N(n)=\min\Bigl\{N:\ \inf_{\pi\text{ fixed}}\mathbb E_N\,L(H_\pi)\le\mathbb E_n\,L_*\Bigr\},\qquad \frac{N(n)}n\to\Bigl(\frac{r_*}C\Bigr)^{3/2}\approx7.3 .$$
+Here $\mathbb E_n$ is the mean over samples of size $n$, and $f$ is known in both cases. The integral cancels, so the factor is the same for every $f$ that is not uniform.
 Equal bins of the best width have $r_*(\int f'^2)^{1/3}$, which is larger unless $f'^2/f$ is constant.
 
 ### 2. How many bins are needed
