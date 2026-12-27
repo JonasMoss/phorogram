@@ -114,3 +114,14 @@ Multiply each width by the lower bound for $\Pr(Q\ge x_j)$ from (3). For the pro
 * For the finite score run eight updates, starting at depth zero with zero for unfinished subtrees. Pay the lower bias at lengths below the cell containing 0.67. Assign that entire cutoff cell zero at every depth. All other updates use the preceding depth. The minimum normalized value over the cells meeting $[32,96]$ is 0.295324. At length 33 it is 0.463418.
 
 These bounds take separate worst cases for the shape of the auxiliary tree and for the upper constraints in each charge. The [mesh means](../sim/cart/gate/README.md) are much larger. A useful next calculation must retain more information about the constraints passed down the tree.
+
+## 5. Formal scope
+
+[CartSigned.lean](../lean/HaarRisk/CartSigned.lean) checks the change of prefix score with incoming budget, the agreement and negative-switch comparisons, the common strip inequality, the cap compensation and the probability algebra. It also proves the finite-grid negative correlation used in (2). In `grid_comparison` the lattice can be the product of the bounded ordinate grids already restricted by the cap. Coordinate projections and fixed pins preserve minimum and maximum. The edge weight is the reciprocal of twice the transition duration. Sorting two paths can only decrease their total quadratic energy, and Mathlib's FKG theorem applies to the increasing test and the complement of the inherited event.
+
+The limiting bridge argument, selection of the random nodes, the passage from per-address bounds to a whole tree, and the spectral and integer calculation are outside the formalization. Run from the repository root with
+
+```sh
+lake build HaarRisk.CartSigned
+lake env lean oracle/lean/CartCheck.lean
+```

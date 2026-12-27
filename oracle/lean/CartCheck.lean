@@ -18,6 +18,7 @@ import HaarRisk.CartAudit
 import HaarRisk.CartSpine
 import HaarRisk.CartShort
 import HaarRisk.CartGate
+import HaarRisk.CartSigned
 
 open OracleCount.Cart
 
@@ -187,3 +188,15 @@ open OracleCount.Cart
 #print axioms Gate.replace_score
 #print axioms Gate.contact_test
 #print axioms Gate.gap
+#print axioms Signed.early_delta
+#print axioms Signed.early_cap
+#print axioms Signed.early_split
+#print axioms Signed.switch
+#print axioms Signed.same
+#print axioms Signed.negative_reserve
+#print axioms Signed.negative_failure
+#print axioms Signed.raw_strip
+#print axioms Signed.compensate
+#print axioms Signed.clip
+#print axioms Signed.density_order
+#print axioms Signed.grid_comparison
