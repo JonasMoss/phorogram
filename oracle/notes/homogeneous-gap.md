@@ -9,6 +9,10 @@ See [the two-triangle test](knot-triangle.md) for a simultaneous statistical low
 See [§7](#7-a-convex-minorant-bound-and-feasible-cuts) for the current
 proved exclusions, including the zero-price bound through $\delta=0.92$.
 
+The [independent refit](knot-noise.md#a-uniform-gap-for-independent-refitting)
+has a uniform strict gap. This leaves the effect of reusing the data
+to fit the heights on the selected bins.
+
 See [the fractional sweep](gap-sweep.md) for improved exterior bounds, the two-edge correction and holdout results.
 
 See [A shorter secant](fractional-gap.md) for a fractional-tilt refinement and paired pilot.

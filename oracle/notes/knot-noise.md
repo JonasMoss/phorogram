@@ -6,6 +6,10 @@ bound. It need not minimise actual risk. Here is a way to measure
 what is going on there, with separate results for finite lattices,
 single splits and the unrestricted continuous problem.
 
+The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
+gap at all floors and prices. The sign of the change from reusing the
+data is the remaining issue.
+
 A [longer-block statistical test](knot-test.md) now gives a finite-sample one-sided confidence bound at this point, conditional on the sampling and arithmetic assumptions there.
 
 ## The comparison
@@ -30,6 +34,78 @@ $$
  \underbrace{(N-m)/L}_{\text{reuse of noise}} .
 $$
 Only the first two terms have an automatic nonnegative sign.
+
+## A uniform gap for independent refitting
+
+**Paper.** An independent AI agent refereed this proof. No human has read this.
+There is an absolute $c>0$ such that for any $0<\delta\le L$,
+$\lambda\ge0$, and any measurable feasible partition
+whose penalised score is within $e_L\ge0$ of the best feasible score,
+$$
+ \liminf_{L\to\infty} E[(B+m)/L]\ \ge\ r_*+c
+ \qquad\text{if } E e_L=o(L).
+$$
+The width floor and the price may even be chosen from the data. The
+bound also holds with probability tending to one, in the sense that
+$(B+m)/L\ge r_*+c$ with probability tending to one if $e_L=o_P(L)$.
+The fit here can change the count. The proof exploits that freedom.
+
+In particular, for the original fit with fixed parameters,
+$R(\delta,\lambda)\ge r_*+c+\liminf_L K_L$. Even to approach $r_*$
+along a sequence of parameters, some fits would have to save a strictly
+positive amount of noise per unit length by reusing the data. The
+constant below is only intended to distinguish zero from a positive gap.
+
+**Proof.** Put $d=6^{1/3}$. Call a width good if it lies in
+$[0.85d,1.15d]$. By the [width identity](knot-tilt.md#what-to-measure),
+$$
+ B+m-r_*L=\sum_I g(l_I),\qquad g(l)=(l-d)^2(l+2d)/12.
+$$
+There is a $c_0>0$ such that $g(l)\ge c_0(2+l/(10d))$ for every bad
+width. This follows by continuity away from $d$ and cubic growth.
+
+Take disjoint consecutive complete blocks of length $10d$. On a block
+starting at $a$, consider the path
+$$
+ y(u)=Y(a+u)-Y(a)-au=u^2/2+W(a+u)-W(a).
+$$
+Call the block successful if $y$ is within $0.01$ in supremum norm of
+a function that is zero except for two triangular tents of heights
+$1,-1$, centred at $4d,5.5d$, each falling linearly to zero at distance
+$0.04d$ on each side. These events are independent with a common
+probability $p>0$ by full support of Brownian motion on continuous
+paths starting at zero.
+
+Suppose every bin meeting the interior of a successful block in positive
+length is good. Keep the first and last partition points in the closed
+block, including endpoints of the whole horizon if applicable. Each is
+within $1.15d$ of its respective end. Between them there are at least
+seven and at most eleven whole bins. At most one partition point can be
+in the two tent supports together. Two in one support would be too
+close. Two in different supports would be at distance in
+$[1.42d,1.58d]$, too far for one good width and too close for two.
+
+Score changes between the retained points can be calculated with $y$,
+since adding an affine function changes the sum of squared increments
+divided by widths by a partition-independent amount. The old sum using
+$y$ is at most
+$$
+ \frac{2(1.02)^2+11(0.02)^2}{0.85d}.
+$$
+Replace all intermediate points by the two tent centres. The three new
+widths are at least $1.5d$, hence feasible since the old widths were
+good. The middle bin alone contributes at least $1.98^2/(1.5d)$. This
+improves the score by at least $0.1/d$, even before the saving in price.
+
+Make all such replacements simultaneously. Each remaining successful
+block meets a bad bin, and a bin meets at most $2+l/(10d)$ blocks.
+Thus the number $S_L$ of successes satisfies, on the same path for
+every choice of floor, price and feasible partition,
+$$
+ S_L\le 10d\,e_L + (B+m-r_*L)/c_0.
+$$
+Now $S_L/L\to p/(10d)$ almost surely and in mean. Take for example
+$c=c_0p/(20d)$. This proves both assertions.
 
 ## Fix the count before seeing any data
 

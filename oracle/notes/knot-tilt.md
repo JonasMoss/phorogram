@@ -25,7 +25,10 @@ Indeed $l^3/12+1-r_*l$ factors as shown. The nonnegative width term
 splits further into the excess of equal bins at the selected count and
 the Jensen gap for variable lengths. With $d=L/m$, these are
 $d^2/12+1/d-r_*$ and $\sum (l_I-d)^2(l_I+2d)/(12L)$.
-A positive limiting excess noise suffices for strictness at a point.
+For the full penalised search the [width term has a uniform strict
+gap](knot-noise.md#a-uniform-gap-for-independent-refitting) in expectation
+asymptotically. A nonnegative liminf of expected excess noise per length
+at every parameter pair would therefore suffice for a uniform strict gap.
 A negative excess need not imply a win over regular bins.
 
 In fact, with $N_j$ the noise in the equal-width partition of size $j$,
