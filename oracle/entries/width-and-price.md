@@ -78,6 +78,13 @@ Brownian motion with slope 1.
   $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$ (Paper, [proof](../notes/universal-heterogeneity.md)).
 * So fitted bins win when $I/J^{1/3}$ is small, that is, when the steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
   $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
+* **Paper.** In the Brownian experiment
+  [the minimum is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices).
+  Even choosing the width and price after seeing the true loss of
+  every penalised fit gives the same limiting risk $K_*$. The proof
+  uses a [stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+  and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
+  An independent AI agent checked it.
 * **Computer-assisted.** The [risk bound of $0.83$](../notes/homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
   holds at every price for least width $\delta\le0.00174$ or $\delta\ge2.56$,
   at every width for price $\lambda\ge8.35$, and in parts of the interior.
@@ -96,8 +103,11 @@ Brownian motion with slope 1.
   using the same width penalty.
 * **Paper.** A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
   covers counts close to the largest feasible count. An independent AI
-  agent refereed this proof. The sign of the effect of reusing the data
-  at a general penalised count remains open.
+  agent refereed this proof. At each prescribed count there is an
+  [exact leading term for small slack](../notes/knot-tilt.md#exact-leading-term-at-each-fixed-count).
+  For the free count the [switching identities](../notes/knot-stein.md#switching-between-unrestricted-partitions)
+  show why conditioning on a single bridge can fail. The sign at
+  general tuning remains open.
 * **Lean.** For [prunings of a fixed tree](../notes/knot-stein.md#selection-from-a-fixed-tree)
   in Gaussian Haar coordinates, [`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)
   bounds risk below by the best fixed cost among common refinements.

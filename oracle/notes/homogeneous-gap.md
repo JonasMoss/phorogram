@@ -6,6 +6,12 @@
 
 See [the two-triangle test](knot-triangle.md) for a simultaneous statistical lower bound in the low-penalty interior.
 
+**Paper.** The [best fixed pair exists](knot-noise.md#hindsight-over-all-widths-and-prices)
+and has the same limiting loss as hindsight choice over all widths
+and prices in this Brownian experiment. Hence a strict comparison
+at each pair suffices. An independent AI agent reviewed the proof.
+No human has read this.
+
 See [§7](#7-a-convex-minorant-bound-and-feasible-cuts) for the current
 proved exclusions, leaving $1.09<\delta<2.546$ at zero price.
 
@@ -20,7 +26,8 @@ this argument directly to free knots.
 
 See [the fractional sweep](gap-sweep.md) for improved exterior bounds, the two-edge correction and holdout results.
 
-See [A shorter secant](fractional-gap.md) for a fractional-tilt refinement and paired pilot.
+See [A shorter secant](fractional-gap.md) for a fractional-tilt refinement,
+a paired pilot and a [limit on one-cell linear programs](fractional-gap.md#a-limitation-of-one-cell-linear-programs).
 
 See [Universal heterogeneity](universal-heterogeneity.md) for the exact
 reduction, matching logarithmic bounds and improved exterior ranges.
@@ -98,9 +105,10 @@ remaining parameters, §2 bounds loss by a difference of optimal scores.
 Sections 3 and 4 bound the excess above $r_*$ from below by
 $t^{1/3}D_j$ on each cell, with $t\ge1$ throughout the cover.
 Taking the smaller of the exterior and interior margins proves the
-implication. The infimum is over fixed tuning pairs after taking
-the long-interval limit inferior. No choice of tuning based on the
-observed path is included.
+implication. The finite reduction takes the infimum over fixed
+tuning pairs after the long-interval limit inferior. The separate
+[hindsight theorem](knot-noise.md#hindsight-over-all-widths-and-prices)
+identifies this constant with the limit of the pathwise infimum.
 
 **Conjecture (strict regular-bin advantage).** The strict inequality
 $\inf_{\delta>0,\lambda\ge0}R(\delta,\lambda)>r_*$ holds without

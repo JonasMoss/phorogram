@@ -33,6 +33,8 @@ unchanged. Total squared loss is invariant and the horizon shrinks
 by $\delta$. The local probability limit also holds in mean for
 exact optimisers by the dyadic moment bound on $B+N$ divided by
 length. Thus even the liminf in that comparison is a limit.
+The [Brownian hindsight theorem](knot-noise.md#hindsight-over-all-widths-and-prices)
+also gives attainment in the definition of $K_*$.
 
 **Theorem.** Over all nonconstant densities in $H^1[0,1]$,
 $$
