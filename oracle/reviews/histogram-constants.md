@@ -154,3 +154,17 @@ The FKG argument must take the Gaussian shift at frequency $\sqrt{2}\,t$ first. 
 **Pass, computer-assisted.** I checked the excursion disintegration, the two uses of FKG, the covariance correction on a rectangle and the Gaussian integrals. For the reflection estimate in section 3b, the even part and the absolute odd part have the required lattice property. The sign correlations give the stated monotonicity of the conditional second moment.
 
 The weighted moment in [`excursion.py`](../sim/constc/excursion.py) handles the reflected cells, the diagonal and both Hermite terms correctly. I checked it by independent quadrature at nine frequencies. The two scripts, including [`split.py`](../sim/constc/split.py), gave $b<0.062330$, $q<0.219178$ and $S_{3/2}>0.0374928$. The simpler noise calculation alone would suffice for $C<0.249216$ after splitting.
+
+## Review of section 3e
+
+One agent independent of the proof refereed [section 3e](../notes/brownian-constant.md#3e-refining-both-sides-of-the-quartic-split) and [children.js](../sim/constc/children.js). It took sections 3a to 3d as given. No human has read this.
+
+**Accept, computer-assisted.** (17), (18), (19) and the certificate are correct, so $C<0.245975$.
+
+* **No double counting in (17).** Where the mean signed first saving is nonnegative, paths with a negative first saving are already paid for inside that mean. Elsewhere nothing is added. Section 3d bounds the integral of the positive part of the conditional mean, so its saving is used once.
+* **Change of sign in (18).** The signed height on a leg is at least $-zl^{3/2}n(l,v)$, so the replacement dominates its absolute value for either sign. The change of sign does occur, with probability up to about 4%.
+* **Certificate.** The program gives $0.002894332$, and all roundings go the right way. The margin above $0.002894$ is only $3.3\cdot10^{-7}$, so a coarser rounding allowance would fail. 85,000 random comparisons with direct quadrature gave no violation.
+* **Independent quadrature** of the integral being bounded gives $0.00362$ (**Simulation**).
+* **Monte Carlo of the rule** ([children-mc.cpp](../sim/constc/children-mc.cpp), **Simulation**) gives an extra saving of $0.0050$ at 4,096 cells and $0.0059$ at 65,536 cells, still rising. That is about twice the certified one. The cost of the rule is near $0.241$.
+
+At one point, $t=0.8$, $l=0.5$, $z=0.1$, the referee's simulated leg saving was below its lower bound. A second agent ran finer grids there. With 16,000, 64,000 and 256,000 cells the saving is $0.00052$, $0.00061$ and $0.00064$ with standard error at most $0.00002$, against the bound $0.00062$. So the first result was an effect of the grid.
