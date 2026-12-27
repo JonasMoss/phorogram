@@ -80,10 +80,64 @@ Brownian motion with slope 1.
   $I\,(\log\frac{eJ^{1/3}}I)^{2/3}$ (Paper, [proof](../notes/universal-heterogeneity.md)).
 * So fitted bins win when $I/J^{1/3}$ is small, that is, when the steep part of $f$ holds little of the mass. If $K_*>r_*$, equal bins win when
   $I/J^{1/3}>r_*/K_*$, that is, when $f'^2/f$ is nearly constant. The density $\frac12+x$ has $I/J^{1/3}\approx0.99$.
-* $K_*\ge0.83>r_*$ at 99 percent confidence (Simulation: a statistical test over all widths and prices at once, with written proofs for its reduction,
-  [result](../notes/global-risk.md), [reduction](../notes/homogeneous-gap.md)). For least width at least $2.632$ or at most $2\cdot10^{-5}$, or
-  price at least $13.35$, the bound $0.83$ is proved (Paper, [note](../notes/bin-response.md)). The true value looks much larger, above 1
-  (Simulation, [runs](../sim/fixed_width/README.md)).
+* **Paper.** In the Brownian experiment
+  [the minimum is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices).
+  Even choosing the width and price after seeing the true loss of
+  every penalised fit gives the same limiting risk $K_*$. The proof
+  uses a [stationary law for the cuts](../notes/knot-noise.md#the-original-fit-with-data-chosen-width-and-price)
+  and [strict slack above the floor](../notes/noise-response.md#which-bins-can-attain-the-floor).
+  The [derivative of the limiting fitting score](../notes/knot-noise.md#risk-from-the-width-and-price-derivatives)
+  in the width is strictly negative. Its size enters the risk exactly
+  and gives [necessary conditions at a minimum](../notes/knot-noise.md#a-test-at-a-possible-minimiser).
+  An independent AI agent checked these proofs.
+* **Computer-assisted.** The [dilation test](../notes/homogeneous-gap.md#price-and-width-exclusions)
+  gives risk above $0.8255>r_*$ at every price for $\delta\le0.94$,
+  at every width for $\lambda\ge1.58$, and in parts of the interior.
+  At all settings the [uniform bound](../notes/homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
+  gives $K_*>0.551$, over $1.28$ times the constant for an oracle that
+  places cuts by true loss. At price two the risk exceeds $0.87$.
+  This [proves the equal-bin advantage](../notes/universal-heterogeneity.md#equal-bins-at-price-two)
+  for $I/J^{1/3}\ge0.95$ when the price is at least two, including
+  the example $f(x)=1/2+x$.
+  At zero price the strict comparison with $r_*$ remains open for
+  $1.09<\delta<2.546$. The [signed bridge proof](../notes/homogeneous-gap.md#choosing-the-sign-after-observing-the-bridge)
+  gives $0.8257>r_*$ through $1.09$ at zero price, and the
+  [wide-bin proof](../notes/bin-response.md#keeping-two-gaussian-coordinates-in-the-odd-form)
+  gives $0.8256>r_*$ from $2.546$ at every price.
+  A separate [noise bound at the selected count](../notes/knot-tilt.md#positive-excess-at-the-penalised-count)
+  shows where choosing the bins by their fit increases the expected noise.
+* **Lean.** The [independent refit](../notes/knot-noise.md#a-uniform-gap-for-independent-refitting)
+  has a uniform strict gap, even for data-chosen prices and floors
+  ([`Free.Refit.fresh_mean`](../lean/HaarRisk/KnotFresh.lean)).
+  For the original fit, [`Free.exterior_mean`](../lean/HaarRisk/KnotExterior.lean)
+  gives a [strict exterior risk bound](../notes/gap-analytic.md#1-a-pathwise-bound-from-adjacent-merges)
+  using the same width penalty.
+* **Paper.** A [comparison of the noise](../notes/knot-tilt.md#many-movable-knots-near-the-largest-count)
+  covers counts close to the largest feasible count. An independent AI
+  agent refereed this proof. At each prescribed count there is an
+  [exact leading term for small slack](../notes/knot-tilt.md#exact-leading-term-at-each-fixed-count).
+  For the free count the [switching identities](../notes/knot-stein.md#switching-between-unrestricted-partitions)
+  show why conditioning on a single bridge can fail. The sign at
+  general tuning remains open.
+* **Lean.** For [prunings of a fixed tree](../notes/knot-stein.md#selection-from-a-fixed-tree)
+  in Gaussian Haar coordinates, [`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)
+  bounds risk below by the best fixed cost among common refinements.
+  On a straight line, [`SplitTree.tree_cubic`](../lean/HaarRisk/KnotPruning.lean)
+  gives a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)
+  on the excess over $r_*$. The exponent is sharp even at a fixed count
+  ([`midpoint_sharpness`](../lean/HaarRisk/KnotSandwich.lean)).
+* **Lean.** On a single Brownian path the cubic bound survives
+  [choosing among subexponentially many trees](../notes/knot-stein.md#choosing-a-tree-on-the-same-data)
+  ([`Many.brownian_many`](../lean/HaarRisk/KnotBrownian.lean)).
+  Even exponentially many preassigned trees
+  [miss the unrestricted fitting score](../notes/knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
+  by at least a positive multiple of $L$ with high probability at
+  fixed positive minimum width and nonnegative price
+  ([`ListGap.tree_comparison`](../lean/HaarRisk/KnotListGap.lean)).
+* **Simulation.** A [simultaneous statistical test](../notes/global-risk.md)
+  gives $K_*\ge0.83>r_*$ at 99 percent confidence. The
+  [simulated minimum](../sim/fixed_width/README.md) is above 1.
+  The strict inequality for all widths and prices remains unproved.
 
 ### 2. The jump at the critical price
 

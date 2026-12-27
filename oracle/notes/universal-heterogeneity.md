@@ -1,6 +1,8 @@
 # Universal heterogeneity and the sharp constant
 
-The [bin-adapted argument](bin-response.md) further reduces the remaining rectangle.
+The [homogeneous comparison](homogeneous-gap.md) gives the current
+width and price exclusions. At [price two](#equal-bins-at-price-two)
+there is a strict comparison on an explicit class of densities.
 
 See [the merge bound](gap-analytic.md) and [noise response](noise-response.md) for tighter exterior ranges than §4 below.
 
@@ -32,6 +34,8 @@ unchanged. Total squared loss is invariant and the horizon shrinks
 by $\delta$. The local probability limit also holds in mean for
 exact optimisers by the dyadic moment bound on $B+N$ divided by
 length. Thus even the liminf in that comparison is a limit.
+The [Brownian hindsight theorem](knot-noise.md#hindsight-over-all-widths-and-prices)
+also gives attainment in the definition of $K_*$.
 
 **Theorem.** Over all nonconstant densities in $H^1[0,1]$,
 $$
@@ -79,6 +83,32 @@ if the 462 **exact** expectation tests in the homogeneous note have
 minimum $D_0>0$, one may use
 $K=r_*+\min(0.83-r_*,D_0)$ in this criterion. Estimated margins
 do not establish its hypothesis.
+
+### Equal bins at price two
+
+**Corollary (Computer-assisted).** Under the fixed-width hypotheses
+of §1, for any nonconstant $H^1[0,1]$ density with $H_f\ge0.95$,
+$$
+ \inf_{c>0,\ \lambda\ge2} L_f(c,\lambda)
+ \ \ge\ 0.87 I\ >\ r_* J^{1/3}.
+$$
+This compares limiting mean integrated squared errors at fixed tunings.
+In particular it covers least squares with the matched penalty and
+twice log likelihood with penalty $2(m-1)$ at $\lambda=2$.
+The [sample loss law](h1-fixed-width.md#theorem) for general fitting
+powers is a paper argument. No human has read this corollary.
+
+Indeed the [price bound](homogeneous-gap.md#a-lower-bound-inside-the-unresolved-region)
+gives $R(cu,\lambda)>0.87$ throughout $D$ in §1. Drop the nonnegative
+flat term and use $0.87\cdot0.95=0.8265>r_*$. For
+$f(x)=1/2+x$ we have $J=1$ and
+$$
+ H_f=I=\tfrac34[(3/2)^{4/3}-(1/2)^{4/3}]>0.99,
+$$
+using $1.1447^3<3/2$ and $0.79371^3>1/2$. In this example the
+lower bound on the limiting risk is more than $1.04$ times that
+of optimally tuned equal bins. Lower prices remain available in
+the unrestricted comparison.
 
 ## 3. A separate unconditional order result
 

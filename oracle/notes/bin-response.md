@@ -2,9 +2,17 @@
 
 [The global statistical comparison](global-risk.md) combines the focus experiment, seven additional meshes and the elementary exterior bounds.
 
-Paper proof draft for [the homogeneous comparison](homogeneous-gap.md).
+Computer-assisted bounds for [the homogeneous comparison](homogeneous-gap.md).
 The [rational checker](../sim/homogeneous/check-bin-response.py) verifies
 the constants. The probabilistic arguments have not been formalised in Lean.
+
+[Section 6](#6-inverting-the-unit-average) gives the strongest
+wide-bin bounds here. The strict comparison with $r_*$ holds
+from $2.546$ and the $0.83$ bound from $2.56$, at every price, by
+[retaining more of the Gaussian quadratic forms](#keeping-two-gaussian-coordinates-in-the-odd-form).
+[Section 5](#5-a-bound-on-the-number-of-bins) bounds the bin count
+needed for low risk at any fixed tuning. The [long-bin correction](#increasing-the-derivative-cost-on-long-bins)
+raises the threshold to $0.358$ at risk at most $0.8255$.
 
 ## Theorem
 
@@ -16,9 +24,10 @@ is at least $0.83$ if any of the following holds:
 * $\lambda\ge13.35$,
 * $d\le 2\cdot10^{-5}$.
 
-As before the expected fitting gap may be $o(L)$. The zero-price
-exclusion $d\le0.54$ from [noise response](noise-response.md) still
-applies. The strict gap over all parameters remains open.
+As before the expected fitting gap may be $o(L)$. The
+[convex minorant comparison](homogeneous-gap.md#7-a-convex-minorant-bound-and-feasible-cuts)
+sharpens the price and small-floor bounds. The strict gap over all
+parameters remains open.
 
 Write $g$ for the fitted histogram on $[0,L]$, $P$ for the selected
 orthogonal bin projection and $m$ for the count. Let $u_I=\Delta W_I/l_I$
@@ -282,8 +291,663 @@ exclusion.
 
 ## Limits of this argument
 
-The remaining region for positive price lies inside
-$(2\cdot10^{-5},2.632)\times(0,13.35)$ in floor and price coordinates.
 The price-independent triangular bound alone is weak near $d=1.58$.
 Even dropping its negative tail allowance leaves only about $0.63$ there.
 The low-price interior still needs a genuinely stronger estimate.
+
+## 4. Keeping the variation within a bin
+
+**Theorem (Computer-assisted).** In the [unit-slope experiment](homogeneous-gap.md),
+for every fixed floor $\delta\ge2.61$ and price $\lambda\ge0$, the
+limiting lower expected loss per length exceeds $0.83014$. For every
+$\delta\ge2.60$ it exceeds $0.8264>r_*$. Both bounds allow an
+expected score deficit $o(L)$. An independent AI agent checked
+the argument. No human has read this.
+
+The square discarded in §1 contains the variation of the filtered
+noise within each bin. We measure it on the first and last unit of
+the bin after rescaling. The cuts can seek out places where this
+variation is small. To control that choice we average the measurements
+over integer translates. The cost of shifting them is an integral over
+the parts of the bins left over after allocating one unit per bin.
+
+### Two contrasts
+
+Use $d=2.61$ as the length unit, regardless of the actual floor.
+By Brownian scaling the new slope is $t=d^{3/2}$ and every bin has
+length at least one. Total loss and price are unchanged. Write $L$
+for the rescaled horizon, so the target per length is $0.83d$.
+Use the circle and the notation $b,h,U,\phi,H$ of §1 with unit
+width. In particular $h=b*b*W'$ and $\phi$ is the sum of odd ramps
+centred on the left endpoints. Write $g$ for the fitted histogram
+in these units and put
+$$
+ \beta=0.975,\quad \kappa=5/14,\qquad
+ e=g-tx+t\phi-\beta h,\qquad D=t^2/6-4\beta/3.
+$$
+Apply the response inequality with the filter multiplied by $\beta$.
+Keeping the squared residual and the full trace bound in §1 gives
+$$
+\begin{aligned}
+ E\|g-tx\|^2 \ \ge{}&
+ L\left(\frac{t^2}{12}+\frac{2\beta(2-\beta)}3\right)
+ + E\int_{U^c}(D-2t\beta H(x))\,dx\\
+ &+ E\left[\|e\|^2+\sum_I\frac{2\beta\ell_I}{3(1+\ell_I)}\right]-o(L),
+ \qquad \ell_I=|I|-1.
+\end{aligned}
+$$
+Here $|U^c|=\sum_I\ell_I$. The trace contribution per bin before
+multiplication by $2\beta$ is at least $2/3+\ell_I/(3(1+\ell_I))$.
+
+Set
+$$
+ Z(x)=\sqrt{12}\int_{-1/2}^{1/2}y\,h(x+y)\,dy,\qquad
+ F(a)=\tfrac12[Z(a-1/2)^2+Z(a+1/2)^2].
+$$
+On the first unit of a bin, take the inner product of $e$ with
+$\sqrt{12}\,y$, with $y$ measured from that unit's centre $x$.
+The test function has norm one and kills the fitted constant.
+Within the bin, $t(x-\phi(x))$ has derivative $t$ on its middle
+gap of length $\ell$, zero on the two outer half units. Thus the
+inner product equals $-\beta Z(x)-C(\ell)$, where
+$$
+ C(\ell)=t\sqrt{12}\int_0^r(1/8-v^2/2)\,dv
+ =t\frac{\sqrt3}4(r-4r^3/3),\qquad r=\min(\ell,1/2).
+$$
+The same formula holds on the last unit by reflection. Average the
+two squared bounds on $\|e\|_I^2$, even when the two units overlap.
+Use $(z+C)^2\ge\kappa z^2-\kappa C^2/(1-\kappa)$. The negative term
+is paid for by the extra trace since
+$$
+ \frac{\kappa}{1-\kappa} C(\ell)^2\le\frac{2\beta\ell}{3(1+\ell)}.
+$$
+For $0<\ell\le1/2$ the [checker](../sim/homogeneous/check-bin-response.py)
+bounds $\ell(1+\ell)(1-4\ell^2/3)^2$ on 1,024 equal subintervals by
+taking the two factors at opposite endpoints. Beyond $1/2$ the left
+side is constant. After summing we therefore retain at least
+$\kappa\beta^2\sum_a F(a)$, with one $a$ per left endpoint.
+
+### Sampling at selected cuts
+
+Take $n=20$ and $-n\le j<n$. Define
+$$
+ f_j(x)=Z(x+j+1/2)^2,\qquad
+ \alpha_j=\frac{\min(n-j,n+j+1)}{n(n+1)},\qquad
+ p_j=\sum_{i=-n}^j\big(\tfrac12 1_{\{-1,0\}}(i)-\alpha_i\big).
+$$
+With $Y=\sum\alpha_j f_j$ and $P=\sum p_j f_j$ we have
+$F(x)=Y(x)+P(x)-P(x+1)$ since $p_{n-1}=0$. The key identity is
+$$
+ \sum_a F(a)=\int_U Y(x)\,dx+\langle\phi,Y'\rangle+
+                 \int_{U^c}P'(x+1/2)\,dx .
+$$
+Indeed, integrate by parts on each of the two half units at $a$
+to get $Y(a)$. For consecutive cuts $a,a'$ the last integral
+over the intervening gap is $P(a')-P(a+1)$. Sum cyclically.
+All these identities hold simultaneously for every set of cuts
+by the continuous versions of the fields. In particular $Z$ is
+continuously differentiable by the moving integral formula.
+
+Since $\|\phi\|^2\le L/12$, Cauchy–Schwarz bounds the expected
+absolute middle term per length by $\sqrt{E Y'(0)^2/12}$. Put
+$$
+ V(x)=2t\beta H(x)+\kappa\beta^2[Y(x)-P'(x+1/2)].
+$$
+Charge $(V-D)_+$ on the entire circle, thereby removing all
+dependence on which gaps were selected. Stationarity gives
+$$
+ dR\ge
+ \frac{t^2}{12}+\frac{2\beta(2-\beta)}3
+ +\kappa\beta^2\left(E Z(0)^2-\sqrt{E Y'(0)^2/12}\right)
+ -E(V(0)-D)_+ .
+$$
+For $L>2n+5$ the joint laws needed at a single point are exactly the
+whole-line laws by compact support.
+
+### Rational calculation of the charge
+
+Write $z=Z/\sqrt{12}$. As functions of noise location minus field
+centre, the kernels for $H,z,z'$ are respectively
+$$
+ -\tfrac12\operatorname{sgn}(x)\min(|x|,1-|x|)_+^2,\qquad
+ k(x)=\int_{-1/2}^{1/2}y(1-|x-y|)_+\,dy,\qquad -k'(x).
+$$
+The minus sign differentiates in the centre. Integrating the tent
+gives $k$ as a piecewise cubic. All inner products at half-integer
+shifts are integrals of polynomials of degree at most six on half-unit
+intervals. The checker uses a seven-point rule and verifies its
+moments exactly. This gives $EZ(0)^2=43/420$ and
+$\sqrt{E Y'(0)^2/12}<0.0284$ by the Gaussian product formula applied
+to $Y'=24\sum_j\alpha_j z(\cdot+j+1/2)z'(\cdot+j+1/2)$.
+
+For $s=3.8$ write $s V(0)=\xi^\top B\xi/2+v^\top\xi$ using the
+centred Gaussian vector consisting of $H(0)$ and the triples
+$(z(j+1/2),z(j+1),z'(j+1))$. The symmetric matrix $B$ has the
+diagonal entry $24s\kappa\beta^2\alpha_j$ on the first coordinate of
+each triple and entries $-24s\kappa\beta^2p_j$ between the last two.
+All remaining entries vanish. Only the first entry $2st\beta$ of $v$
+is nonzero.
+
+Let $K$ be the covariance matrix, $A=K^{1/2}BK^{1/2}$ and $w=K^{1/2}v$.
+The checker obtains $\operatorname{tr}(A^8)<(3/5)^8$, so all absolute
+eigenvalues are below $3/5$. Diagonalising the Gaussian integral gives
+$$
+ \log E e^{sV(0)}
+ =\tfrac12\sum_{j\ge1}\operatorname{tr}(A^j)/j
+ +\tfrac12\sum_{j\ge0}w^\top A^j w < 3.60.
+$$
+Both sums use the exact terms through degree seven. From degree eight
+onward use the degree-eight term times $1/(1-3/5)$, valid termwise
+in the eigenbasis. No matrix square root is needed since the two
+numerators equal $\operatorname{tr}((BK)^j)$ and $v^\top K(BK)^jv$.
+Finally $x_+\le e^{sx-1}/s$ gives
+$$
+ E(V(0)-D)_+\le e^{3.60-sD-1}/s<0.0064.
+$$
+The checker uses the unrounded upper bound on the log moment and
+verifies that the resulting bound divided by $d$ exceeds $0.83014$.
+
+For the second assertion repeat the argument with $d=2.60$ as length
+unit. Reducing $t^2=d^3$ reduces the charge proportional to $C(\ell)^2$.
+In the log moment the matrix $A$ is unchanged and $w$ scales with $t$.
+The exact log moment is therefore nondecreasing in $t^2$, since the
+coefficient of $t^2$ from the linear term is
+$(w/t)^\top(I-A)^{-1}(w/t)/2\ge0$. Keep the same upper bound $3.60$,
+but use the smaller $D=d^3/6-4\beta/3$ in the tail and $d^3/12$ in
+the leading term. The checker gives a tail below $0.00726$, leaving
+more than $0.8264$ after division by $d$.
+
+## 5. A bound on the number of bins
+
+**Proposition (Computer-assisted).** In the experiment above, for any
+fixed floor and price and expected score deficit $o(L)$,
+$$
+ \liminf_{L\to\infty}\left(R_L+3.3\,Em/L\right)>1.9916 .
+ \tag{5}
+$$
+In particular a subsequence with $R_L\le0.83+o(1)$ must have
+$\liminf Em/L>0.352$. An independent AI agent refereed this argument.
+No human has read this.
+
+The idea is to keep the mean and the variation of a quadratic on each
+bin separate. The variation has a primitive vanishing at both ends.
+We can therefore integrate it by parts a second time and choose how
+much to charge against each of two derivatives of the noise filter.
+
+### The inequality before averaging
+
+Use a smooth periodic function $h$ and let $t,s>0$ and $c$ be constants.
+In a bin of length $l$ write $y=x-\mathrm{mid}_I$ and
+$K=l^2/8-y^2/2$. Its mean is $v=l^2/12$. Let $J$ be the primitive
+of $K-v$ vanishing at both ends. Then
+$$
+ l^{-1}\int_I(K-v)^2=l^4/720,\qquad
+ l^{-1}\int_I J^2=l^6/30240 .
+$$
+For any scalar $z$ chosen separately in each bin, bound the residual
+$\|x+h-g\|_I^2$ below by testing against $zy$. Since $g$ is constant,
+this gives $l(2z-z^2)v+2z\int_I K h'$. In the sum replace $zK$ by
+$zK-c$ by periodicity. For $0\le q\le1$ split this integral as
+$$
+ \int_I [zv-c+(1-q)z(K-v)]h' - qz\int_I J h'' .
+$$
+Young's inequality for twice this expression costs
+$t\|h'\|_I^2+s\|h''\|_I^2$ plus
+$$
+ l\left[\frac{(zv-c)^2}{t}
+ +z^2\left((1-q)^2\frac{l^4}{720t}
+             +q^2\frac{l^6}{30240s}\right)\right].
+$$
+Minimise in $q$ using $\min[(1-q)^2 A+q^2 B]=AB/(A+B)$.
+Maximising the remaining lower bound in $z$ by completing the square
+gives
+$$
+ \begin{aligned}
+ B+N &\ge 2\langle g-x,h\rangle-\|h\|^2-t\|h'\|^2-s\|h''\|^2
+                      +\sum_I l F(l),\\
+ F(l)&=\frac{v(1+c/t)^2}{1+v/t+l^4/(60tl^2+2520s)}-\frac{c^2}t.
+ \end{aligned}
+$$
+Here $B$ on the left denotes histogram bias as before.
+
+### A finite check on all lengths
+
+Take $t=1.35$, $s=1.1$, $c=0.66$. As in
+[the Fourier response proof](noise-response.md#1-resample-low-frequencies-without-moving-the-truth),
+use $h=AW'$ with the same multiplier on each real sine and cosine
+pair of frequency $\omega=2\pi j/L$, $j\ge1$. Take the multiplier
+$\alpha$ constant on each of 96 successive frequency intervals of width
+$1/64$ starting at zero, and zero outside. At midpoint $w$ use
+$$
+ \alpha=\frac{P((2.8w)^2)}{1+tw^2+sw^4},\qquad
+ P(y)=1-y/12+y^2/360-y^3/20160 ,
+$$
+rounding the quotient down to a multiple of $10^{-20}$.
+All weights lie in $[0,1]$. Set
+$$
+ A_0=\frac1\pi\int(1+t\omega^2+s\omega^4)\alpha^2\,d\omega,\qquad
+ T(l)=\frac2\pi\int\alpha P((\omega l)^2)\,d\omega
+$$
+over the positive frequencies. The three squared norms in expectation
+per length sum with their coefficients to $A_0+o(1)$. By the response
+inequality, twice the expected pairing is at least twice the expected
+trace up to $o(L)$. Each pair contributes to that doubled trace
+$4\alpha\sum_I(l/L)\operatorname{sinc}^2(\omega l/2)$. For $l\le7$
+replace the squared sinc by its lower polynomial $P((\omega l)^2)$,
+valid globally by the cosine Taylor bound. The Riemann sums converge
+uniformly for these lengths, since only four coefficients are involved.
+Discard the trace on longer bins. This proves (5) once
+$$
+ F(l)+3.3/l+1_{\{l\le7\}}T(l)-A_0>1.9916
+$$
+with uniform slack over $l>0$.
+
+The [checker](../sim/homogeneous/check-bin-response.py) integrates
+monomials exactly and uses $3.14159<\pi<3.14160$ termwise in the
+adverse direction. Multiply the difference by
+$l[(1+v/t)(60tl^2+2520s)+l^4]$. On $[0,7]$ all Bernstein coefficients
+of the resulting polynomial are positive on each of 70 equal panels.
+For the degree-five polynomial $p$ with the trace omitted, check
+$x^5p(1/x)$ on 10 equal panels of $[0,1/7]$. The cleared denominators
+are bounded on the respective compact intervals after the same change
+of variable and scaling. The strict inequalities thus have uniform slack.
+
+### Increasing the derivative cost on long bins
+
+**Proposition (Computer-assisted).** Under the hypotheses of (5),
+$$
+ \liminf_{L\to\infty}(R_L+3.18\,Em/L)>1.96394 .
+$$
+Thus $R_L\le0.8255+o(1)$ along a subsequence forces
+$\liminf Em/L>0.358$ there. [The checker](../sim/homogeneous/check-bin-response.py)
+uses rational bounds. An independent AI agent checked the proof and
+arithmetic. No human has read this.
+
+In the proof of (5), replace $t,s,c$ by $0.44,1.42,0.648$ and the width
+$2.8$ in the multiplier by $2.9$. Use $u=t$ for lengths $l\le4.24$
+and $u=1.55$ for $l>4.24$ in the two applications of Young's inequality
+on each bin. The same $c$ on every bin still cancels the integral of
+$c h'$. This gives $F_u(l)$, the formula for $F$ above with $u$ in
+place of $t$, and charges $u\|h'\|_I^2$. Put $M=0.338$. The extra
+charge is at most
+$$
+ (u-t)M^2 l+(1.55-t)\int_I (h'^2-M^2)_+ .
+$$
+The second term can be summed over all bins. Thus we can afford the
+larger cost on long bins even when those bins depend on the noise.
+
+The limiting variance of $h'$ is
+$\sigma^2=\pi^{-1}\int\omega^2\alpha^2\,d\omega$. For $Z$ standard
+normal and $z=M/\sigma>2.21$, the limiting charge before multiplication
+by $1.55-t$ per length is
+$$
+ E(\sigma^2 Z^2-M^2)_+
+ =2\sigma^2[z\varphi(z)+(1-z^2)\bar\Phi(z)]
+ \le 4\sigma^2 z\varphi(z)/(1+z^2)=:C .
+$$
+The inequality uses the lower Mills bound. The checker bounds $C$
+above by evaluating the decreasing factor at $2.21$ and using
+$\varphi(0)<0.399$. As in (5), the Bernstein checks give
+$$
+ F_u(l)-(u-t)M^2+3.18/l+1_{\{l\le7.09\}}T(l)
+ -A_0-(1.55-t)C>1.96394
+$$
+with uniform slack. The three intervals end at $4.24,7.09,\infty$,
+with 80, 60 and 12 panels respectively. On the last interval use
+the reciprocal coordinate as before.
+
+## 6. Inverting the unit average
+
+**Theorem (Computer-assisted).** In the [unit-slope experiment](homogeneous-gap.md#the-experiment),
+take any fixed price $\lambda\ge0$ and minimum width $\delta$. For
+any measurable fit with expected score deficit $o(L)$ and empirical
+bin heights, the limiting lower expected loss per length satisfies
+$$
+ R(\delta,\lambda)>
+ \begin{cases}
+ 0.8302 & \delta\ge2.57,\\
+ 0.8267 & 2.56\le\delta<2.57 .
+ \end{cases}
+$$
+Both bounds exceed $r_*=3/(2\sqrt[3]6)$. An independent AI agent
+refereed the argument. No human has read this.
+
+The idea is to account for the **entire** within-bin variation of a
+filtered signal on bins of minimum width. The filter has a frequency
+cutoff so that we can undo a moving average even after squaring.
+This gives a single function whose integral gives the variation on
+*every* unit interval. For longer bins we have to pay for the extra
+length. Two Gaussian integrals bound this cost even when the cuts
+depend on the data.
+
+### The moving average
+
+As in §4 take $d=2.56$ or $2.57$ as the unit of length for any
+$\delta\ge d$. The slope is $t=d^{3/2}$ and $L$ below is the rescaled
+horizon. Write $b(x)=\sin(x)/x$ with $b(0)=1$. On the noise circle
+use the multiplier
+$$
+ a(\omega)=0.94-0.64(\omega/\Omega)^4,\qquad
+ 0<\omega\le\Omega=\rho\pi,\qquad \rho=0.99
+$$
+on each sine and cosine pair at $\omega=2\pi j/L$, $j\ge1$, and zero
+elsewhere. Call the operator $A$ and put $h=AW'$, $f(x)=tx+h(x)$,
+extending only $h$ periodically. Write $M$ for averaging over a centred
+unit interval and $S$ for averaging the two values at its ends. Put
+$$
+ Y=Mf,\qquad C=Sf,\qquad Q=M^{-1}(Y^2),\qquad D=SQ,\qquad Z=D-C^2 .
+$$
+The inverse acts on the finite sum of polynomials times exponentials
+in $Y^2$. All frequencies have modulus at most $2\Omega<2\pi$, so
+the multiplier $b(\omega/2)$ is nonzero. On polynomials times a
+given exponential the operator is triangular in degree, with this
+multiplier on its diagonal. Thus the inverse exists, including on
+the drift terms. In particular $M^{-1}x^2=x^2-1/12$.
+
+Let $I$ have length $1+g$, $g\ge0$, and let $G=[u,v]$ be the interval
+left after removing a half unit at each end. Integrate $Q$ first
+over the leftmost unit and then the rest, and average with the
+decomposition starting at the right. This gives
+$$
+ \int_I Q=\tfrac12(Y(u)^2+Y(v)^2)+\int_G D,\qquad
+ \int_I f=\tfrac12(Y(u)+Y(v))+\int_G C .
+$$
+Hence for any constant $z$,
+$$
+ \int_I(f-z)^2=\int_I(f^2-Q)+\int_G Z+
+ \tfrac12\big[(Y(u)-z)^2+(Y(v)-z)^2\big]+\int_G(C-z)^2 .
+ \tag{6}
+$$
+The last two terms together are at least $(Y(v)-Y(u))^2/4$.
+When $g=0$ and $z$ is the bin mean of $f$, (6) is exact with
+only the first term on the right. It holds simultaneously on all
+bins, including bins selected after observing $W$.
+
+### The trace and the extra length
+
+Write $\langle F\rangle=\int_0^\Omega F(\omega)\,d\omega/\pi$ and
+use $x=\omega/2$ inside frequency integrals. Define
+$$
+ T(l)=\langle a\,l b(lx)^2\rangle,\qquad
+ H=\langle(2a-a^2)b(x)^2\rangle .
+$$
+The trace per bin of length $l$ is the Riemann sum $T_L(l)$ for
+$T(l)$, with weight $2/L$ per frequency, by integration of the
+sine and cosine pair. We use $k=0.8028$, $c=0.62$ and
+$$
+ 2[T(1+g)-T(1)]\ge g(k-cg)_+ . \tag{7}
+$$
+Indeed $a$ on positive frequencies is the tail mass above
+$\omega/\Omega$ (including equality) of
+$\nu=0.30\delta_1+2.56u^3\,du$ on $[0,1]$. Integrate over the
+initial frequency intervals $[0,\Omega u]$ and change variables
+to $l\omega/2$. Then
+$$
+ T'(l)=\rho\int u b(l\Omega u/2)^2\,d\nu(u)\ge0 .
+$$
+The [checker](../sim/homogeneous/check-bin-response.py) gives
+$2T'(1)>k$. Also $-(b^2)'(x)\le0.55$ for $x\ge0$. Up to $2$,
+use $b(x)^2=2\int_0^1(1-u)\cos(2ux)\,du$ and bound the sine in
+its derivative from above through degree five. The checker bounds
+$2x/3-8x^3/45+2x^5/105$ on 10,000 equal panels. Beyond $2$,
+differentiate the quotient and use $1/x^2+2/x^3\le1/2$.
+Thus $T''\ge-0.55\rho\Omega(0.30+2.56/6)/2>-c$, proving (7).
+
+We may use (7) for the trace summed over the selected bins up to
+$o(L)$. On each fixed compact length interval the Riemann sums
+converge uniformly and there are at most $L$ bins. Above a cutoff
+$M_0>1+k/c$ use $T_L(l)\ge0$, losing at most $2T(1)L/M_0$ in
+the doubled trace. Send $M_0$ to infinity after $L$.
+
+For $g>0$ let $y$ be the average of $Y'$ on $G$. The endpoint
+square from (6) pays $g^2 y^2/4$. In combination with (7), the
+possible shortfall from $kg$ is bounded by
+$$
+ g\left(\min(k,cg)-gy^2/4\right)_+
+ \le gk(1-y^2/(4c))_+
+ \le g V(y)\le\int_G V(Y'),\qquad
+ V(y)=\frac{k}{\sqrt c}(2\sqrt c-y)_+ .
+$$
+The first inequality maximises over the length in parentheses at
+$0$ or $k/c$, and the last uses convexity. For $g=0$ there is no
+shortfall.
+
+For the fitted histogram $\widehat g$, the response inequality above
+applies since $0\le A\le1$ and its rank is $O(L)$. Expand
+$\|\widehat g-tx\|^2=\|\widehat g-f\|^2+
+2\langle\widehat g-tx,h\rangle-\|h\|^2$.
+In expectation $f^2-Q$ contributes $t^2/12+Eh^2-E(Mh)^2$ pointwise,
+by the inverse on quadratics and stationarity. The $Eh^2$ cancels.
+Use $2T(1)$ per bin, subtracting $2T(1)$ per unit of gap to express
+the bound per unit of length. This leaves $Z+k-2T(1)-V(Y')$ on
+the gaps. Charge both negative contributions on the whole horizon.
+The laws of $Y'$ and $Z$ are stationary. Indeed $Z$ is invariant
+under addition of a constant to $f$, so translating the linear
+drift has no effect. We obtain
+$$
+ d R(\delta,\lambda)\ge t^2/12+H-
+ \limsup_{L\to\infty}\left\{
+ E(2T(1)-k-Z(0))_+ + E V(Y'(0))\right\}. \tag{8}
+$$
+
+### Reducing the charge to two normal variables
+
+Let $p(x)=x\cot x$, $p(0)=1$. Both $D$ and $C$ use the multiplier
+of $SM^{-1}$, namely $p(\omega/2)$, on $Y^2$ and $Y$ respectively.
+For the positive frequencies in the filter write
+$x_i=\omega_i/2$, $w_i=\sqrt{2/L}\,a(\omega_i)b(x_i)$. Thus
+$$
+ Y(s)=ts+\sum_i w_i(\xi_i\sin(\omega_i s)+\eta_i\cos(\omega_i s))
+$$
+for independent standard normals. At zero,
+$$
+ Z=t^2/6+2t v^\top\xi+\xi^\top K_o\xi-\eta^\top K_e\eta ,
+$$
+where
+$$
+\begin{aligned}
+ v_i&=-w_i p'(x_i)/2,\\
+ (K_o)_{ij}&=w_iw_j[p(x_i-x_j)-p(x_i+x_j)]/2,\\
+ (K_e)_{ij}&=w_iw_j\{p(x_i)p(x_j)-[p(x_i-x_j)+p(x_i+x_j)]/2\}.
+\end{aligned}
+$$
+Indeed the multiplier sends $s^2$ to $s^2+1/6$ and its value on
+$s\sin(\omega s)$ at zero is $-p'(\omega/2)/2$ by differentiating
+the cosine. The products follow by the addition formulas.
+
+The sign of each quadratic form matters here. For $|x|<\pi$,
+the partial fractions of the cotangent give
+$$
+ p(x)=1-2\sum_{n\ge1}\frac{x^2}{n^2\pi^2-x^2}
+ =1-2\int_0^\infty(\cosh(ux)-1)\,d\mu(u),\qquad
+ d\mu(u)=\sum_{n\ge1}n\pi e^{-n\pi u}\,du .
+$$
+The integral identity follows term by term. Put
+$s_i(u)=w_i\sinh(ux_i)$, $q_i(u)=w_i(\cosh(ux_i)-1)$ and
+$r_i=w_i(1-p(x_i))$. Near zero the density of $\mu$ is $O(u^{-2})$
+while $s_i=O(u)$ and $q_i=O(u^2)$. At infinity $2\max x_i\le\Omega<\pi$
+ensures integrability of the products. The addition formulas give
+$$
+ K_o=2\int ss^\top\,d\mu,\quad v=\int u s\,d\mu,\qquad
+ K_e=2\int qq^\top\,d\mu+rr^\top .
+$$
+Since $\int u^2\,d\mu=1/3$ by the quadratic coefficient of $p$,
+Cauchy–Schwarz gives $K_o\succeq6vv^\top$. Thus the first three
+terms of $Z$ together are at least $6(t/6+v^\top\xi)^2$.
+
+Diagonalise $K_e\succeq0$. Inside the positive part, replace the
+weighted sum of independent squared normals by its total weight
+times one squared normal, an upper bound in expectation by Jensen
+with the normalised eigenvalues. A zero trace needs no replacement.
+The odd and even variables are independent. Define
+$$
+\begin{aligned}
+ U&=\langle a^2 b(x)^2p'(x)^2/4\rangle,\\
+ J&=\langle a^2 b(x)^2[p(x)^2-(1+p(2x))/2]\rangle,\\
+ F&=\langle4a^2\sin^2 x\rangle .
+\end{aligned}
+$$
+These are the limits of $\|v\|^2$, $\operatorname{tr}K_e$ and
+$\operatorname{Var}Y'(0)$ by Riemann summation. Consequently the
+two charges in (8) are bounded in the limit by
+$$
+ \begin{aligned}
+ C_1&=E\left(2T(1)-k+J X^2-6(t/6-\sqrt U\,Y_0)^2\right)_+,\\
+ C_2&=E V(t+\sqrt F\,Y_0),
+ \end{aligned}
+$$
+where $X,Y_0$ are independent standard normals. Passage to these
+limits follows by domination by a fixed multiple of $1+X^2+Y_0^2$.
+
+### Certificate
+
+The [rational checker](../sim/homogeneous/check-bin-response.py)
+uses outward rounding. With $\omega=\Omega u$ it encloses the
+spectral integrals on 16,384 equal panels of $[0,1]$. The factors
+$a,b^2$ decrease and $\sin^2 x,-p'(x)$ and the bracket in $J$
+increase, the last two by the hyperbolic integral formulas. At panel
+ends it evaluates cosine and sinc through degree 28 with the next
+term as error bound, using $p=\cos/b$ and duplication for $p(2x)$.
+This gives
+$$
+ H>0.73607,\quad T(1)<0.65377,\quad U<0.04018,\quad
+ J<0.17406,\quad F<1.054 .
+$$
+
+On $[-6,6]^2$ the integrand of $C_1$ is convex in $X$ and becomes
+convex in $Y_0$ upon adding $6U Y_0^2$. Interpolate linearly in
+each variable at step $1/32$ and add $6U/(4\cdot32^2)$ for the
+quadratic interpolation error. The checker integrates the resulting
+linear basis functions against the normal density by the mass and
+first moment of each interval. Outside the square, drop the subtracted
+square and use the union bound and the normal second tail moment.
+For $C_2$ use
+$$
+ C_2=\frac{k\sqrt F}{\sqrt c}
+ [\varphi(z)-z\bar\Phi(z)],\qquad z=(t-2\sqrt c)/\sqrt F ,
+$$
+rounding $z$ down to a thousandth since the bracket decreases.
+The normal integrals use the exponential series in $-x^2/2$ through
+terms 179 and 180 to bracket the density and its integral from zero.
+
+| $d$ | Upper bound on $C_1$ | Upper bound on $C_2$ | Lower bound on $(d^3/12+H-C_1-C_2)/d$ |
+|---:|---:|---:|---:|
+| 2.56 | 0.01520 | 0.00242 | 0.8267 |
+| 2.57 | 0.01458 | 0.00225 | 0.8302 |
+
+This proves the theorem via (8). It bounds the loss directly and
+leaves the sign of $E(N-m)$ at general tunings open.
+
+### Keeping two Gaussian coordinates in the odd form
+
+**Theorem (Computer-assisted).** Under the hypotheses of §6 the
+limiting lower expected loss per length exceeds $0.8256$ for every
+floor at least $2.546$, $0.8270$ from $2.55$ and $0.8304$ from $2.56$.
+The calculation allows any fixed nonnegative price and an expected
+score deficit $o(L)$. An independent AI agent checked the proof
+and reproduced the certificate. No human has read this.
+
+Use the reference width $d$ in the first column below. Keep $\rho=0.99$
+but raise the multiplier $a$ on its band by $0.03$. In (7) take
+$k=0.8273$, $c=0.641$. The derivative calculation uses an atom of
+weight $0.33$ at one. Three changes improve (8).
+
+First, by monotonicity of $T$, the bound on $2[T(1+g)-T(1)]$ is at
+least $k^2/(4c)$ once $g\ge k/(2c)$. Adding $g^2y^2/4$ gives at least
+$gk|y|/(2\sqrt c)$ by AM–GM. For $0<g\le k/(2c)$ the same sum divided
+by $g$ is at least $k+g(y^2/4-c)$, hence at least
+$k\min(1,|y|/(2\sqrt c))$. Thus in (8) we may use $V/2$.
+In the cutoff argument for $T_L$, allow an additional $k^2/(4c)$
+per discarded long bin for the improved doubled trace estimate.
+The total discarded contribution is still $O(L/M_0)$.
+
+Second, in the finite Gaussian calculation put $e=v/\|v\|$,
+$D_o=e^\top K_o e$ and $\sigma=\|(K_o-D_o I)e\|$. Write
+$\xi=Y_0e+\xi_\perp$. Keep the cross term and drop only
+$\xi_\perp^\top K_o\xi_\perp\ge0$. The resulting lower bound for the odd
+quadratic form is $D_oY_0^2+2\sigma Y_0 Z_0$ with $Y_0,Z_0$ independent
+standard normals. Here $Z_0$ is the normalised projection onto
+$(K_o-D_o I)e$ if $\sigma>0$.
+
+Third, every eigenvalue of $K_e$ is bounded by its Frobenius norm.
+With an upper bound $M$ on this norm and an upper bound $J_+$ on its
+trace satisfying $M<J_+<2M$, replace the even form by
+$M X_1^2+(J_+-M)X_2^2$ inside the expected positive part. Indeed, for
+fixed odd coordinates the expectation is convex and symmetric in the
+eigenvalues and nondecreasing in each. Pad with zeros, increase the
+sum to $J_+$ within the cap, and maximise over the resulting polytope.
+At an extreme point at most one weight is strictly between zero and $M$.
+The $X_i$ are independent standard normals independent of $Y_0,Z_0$.
+
+Consequently it suffices to bound
+$$
+ C_1'=E\left(2T(1)-k-t^2/6+M X_1^2+(J_+-M)X_2^2
+       -2t\sqrt U Y_0-D_oY_0^2-2\sigma Y_0 Z_0\right)_+,\qquad
+ C_2'=C_2/2 .
+$$
+Use limiting coefficients. The kernels are continuous on the closed
+frequency square, so the traces, squared norms and scalar products
+converge by Riemann sums. One may take $M,J_+$ arbitrarily slightly
+above their limiting bounds and pass to the limit by domination.
+Reducing $D_o$ and increasing $\sigma$ can only raise the expectation,
+the latter by convexity conditional on $Y_0,X_1,X_2$ and symmetry of $Z_0$.
+
+The [rational checker](../sim/homogeneous/check-wide-projection.py)
+uses the 16,384 panels above for the spectral integrals, obtaining
+$H>0.74233$, $T(1)<0.67685$, $F<1.14$, $U<0.04358$ and $J<0.19435$.
+For the extra quantities put $dm=a^2 b(x)^2\,d\omega/\pi$,
+$h(x)=-p'(x)/2$, and let $K_o(x,y),K_e(x,y)$ be the two kernels
+above with $w_iw_j$ removed. Write $A(x)=\int K_o(x,y)h(y)\,dm(y)$.
+Then
+$$
+ D_o=\frac{\int h A\,dm}{U}>0.3019,\qquad
+ \sigma^2\le\frac{\int(A-0.3039h)^2\,dm}{U}<0.03934^2,\qquad
+ \iint K_e(x,y)^2\,dm(x)\,dm(y)<0.16674^2 .
+$$
+The middle inequality tests a fixed scalar in place of the least
+squares coefficient $D_o$. Both kernels are nonnegative and increasing
+in each variable by the hyperbolic integral representations above.
+The checker encloses them on a $1536\times1536$ grid by opposite corners.
+
+For $C_1'$ the checker uses unrounded interval bounds and linear
+interpolation on $[-6,6]^4$ at step $1/32$. The integrand is separately
+convex after adding $D_oY_0^2$, at a cost of at most $D_o/(4\cdot32^2)$.
+Outside the cube use twice one plus twice the sum of the four squares
+as a bound, then sum over the four tail events. The result is
+
+| $d$ | Upper bound on $C_1'$ | Upper bound on $C_2'$ | Lower bound on $(d^3/12+H-C_1'-C_2')/d$ |
+|---:|---:|---:|---:|
+| 2.546 | 0.01351 | 0.00200 | 0.8256 |
+| 2.55 | 0.01326 | 0.00194 | 0.8270 |
+| 2.56 | 0.01267 | 0.00182 | 0.8304 |
+
+### How far can this bound go?
+
+**Limitation (Paper).** Even optimising the multiplier and the trace
+constants in (8) cannot give a strict comparison for $\delta\le2.48$.
+Here we allow any reference width $d\le\delta$ and any bounded,
+Riemann integrable multiplier $0\le a\le1$ supported below $\pi$ in
+rescaled units, with $k,c>0$ satisfying (7). An independent AI agent
+refereed this limitation. No human has read this.
+
+First, when $d\le l_*=\sqrt[3]6$, test the argument on a deterministic
+partition into bins of width $l_*$ in original units on horizons that
+are integer multiples of $l_*$. Its empirical heights satisfy the
+response inequality with equality since $E\langle PW',AW'\rangle=
+\operatorname{tr}(PA)$. Every other step through (8) uses only that
+bin lengths are at least $d$ and the fitted function is constant on
+each bin. This test has loss $r_*$ per length. It bounds the right
+side of (8) divided by $d$ even if the intended floor $\delta$ exceeds
+$l_*$, because that expression depends only on the reference width
+and the filter and trace constants.
+
+For $l_*\le d\le2.48$ even dropping both charges leaves at most
+$d^2/12+0.774/d$. Indeed $2a-a^2\le1$ and
+$$
+ H\le\int_0^1 b(\pi u/2)^2\,du
+ \le\sum_{j=0}^4\frac{2(-1)^j\pi^{2j}}{(2j+2)!(2j+1)}<0.774
+$$
+by the cosine series through degree ten and $3.14159<\pi<3.14160$.
+The resulting bound increases on this interval and its value at
+$2.48$ is below $0.825<r_*$. Thus reaching the simulated low-risk
+region near $1.9$ requires information beyond (8).
