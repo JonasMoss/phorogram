@@ -44,4 +44,114 @@ def centerPath (x : Path) (z : ℝ) :=
 def centerTube : Set Path :=
   {x | ∃ t, StrictTube (Icc (-256) 257) (centerPath x) t}
 
+
+private theorem center_cont {α : Type*} [TopologicalSpace α]
+    {x : α → Path} {z : α → ℝ} (hx : Continuous x) (hz : Continuous z) :
+    Continuous (fun p => centerPath (x p) (z p)) := by
+  have hc : Continuous clamped := continuous_projIcc
+  unfold centerPath
+  fun_prop
+
+/-- Although the location of the cone is existentially quantified, it
+ranges over a compact interval. Each individual constraint is closed. -/
+theorem centerTube_closed : IsClosed centerTube := by
+  let E := {p : Path × unitInterval | StrictTube (Icc (-256) 257) (centerPath p.1) p.2.val}
+  have hE : IsClosed E := by
+    apply IsSeqClosed.isClosed
+    intro u p hu hp
+    have test (f g : Path × unitInterval → ℝ) (hf : Continuous f) (hg : Continuous g)
+        (h : ∀ j, f (u j) ≤ g (u j)) : f p ≤ g p :=
+      (isClosed_le hf hg).isSeqClosed h hp
+    have hval : Continuous (fun p : Path × unitInterval => centerPath p.1 p.2.val) :=
+      center_cont continuous_fst (continuous_subtypeVal.comp continuous_snd)
+    have hz (z : ℝ) : Continuous (fun p : Path × unitInterval => centerPath p.1 z) :=
+      center_cont continuous_fst continuous_const
+    change ∀ j, StrictTube _ _ _ at hu
+    refine ⟨?_,?_,?_,?_,?_,?_,?_,?_⟩
+    · exact test (fun p => |p.2.val-1/2|) (fun _ => 1/10^12) (by fun_prop)
+        continuous_const (fun j => (hu j).centre)
+    · exact test _ _ continuous_const hval (fun j => (hu j).low)
+    · exact test _ _ hval continuous_const (fun j => (hu j).high)
+    · intro z hb
+      exact test _ _ (hz z).abs continuous_const (fun j => (hu j).buffer z hb)
+    · intro z hb
+      exact test _ _ continuous_const (hz z) (fun j => (hu j).floor z hb)
+    · intro z hl hr
+      by_cases he : |z-1/2| ≤ 1/10^11
+      · exact Or.inl he
+      exact Or.inr (test _ _ continuous_const (hz z)
+        (fun j => ((hu j).wall z hl hr).resolve_left he))
+    · intro z hc
+      exact test _ _ (hval.add (show Continuous
+        (fun p : Path × unitInterval => 600002*|z-p.2.val|) by fun_prop))
+        (hz z) (fun j => (hu j).cone z hc)
+    · intro r hr z hb
+      exact test _ _ ((hz z).sub (hz r)).abs continuous_const (fun j => (hu j).guard r hr z hb)
+  have he : centerTube = Prod.fst '' E := by
+    ext x
+    constructor
+    · rintro ⟨t,ht⟩
+      have ht' : t ∈ unitInterval := by
+        constructor <;> linarith [abs_le.mp ht.centre]
+      exact ⟨(x,⟨t,ht'⟩),ht,rfl⟩
+    · rintro ⟨⟨x,t⟩,ht,rfl⟩
+      exact ⟨t.val,ht⟩
+  rw [he]
+  exact isClosedMap_fst_of_compactSpace E hE
+
+private theorem ref_buffer {r : ℝ} (hr : |r+128| ≤ 1 ∨ |r-129| ≤ 1) : r ∈ buffers := by
+  rcases hr with h|h
+  · left; constructor <;> linarith [abs_le.mp h]
+  · right; constructor <;> linarith [abs_le.mp h]
+
+private theorem in_core {r : ℝ} (hr : r ∈ buffers) : r ∈ Icc (-256) 257 := by
+  rcases hr with h|h <;> constructor <;> linarith [h.1,h.2]
+
+private theorem core_congr {X Y : ℝ → ℝ} (he : EqOn X Y (Icc (-256) 257))
+    {t : ℝ} (hx : StrictTube (Icc (-256) 257) X t) :
+    StrictTube (Icc (-256) 257) Y t := by
+  have ht : t ∈ Icc (-256 : ℝ) 257 := by
+    constructor <;> linarith [abs_le.mp hx.centre]
+  refine ⟨hx.centre, he ht ▸ hx.low, he ht ▸ hx.high, ?_, ?_, ?_, ?_, ?_⟩
+  · intro z hz
+    rw [← he (in_core hz)]
+    exact hx.buffer z hz
+  · intro z hz
+    rw [← he hz]
+    exact hx.floor z hz
+  · intro z hl hr
+    rw [← he (show z ∈ Icc (-256) 257 by constructor <;> linarith)]
+    exact hx.wall z hl hr
+  · intro z hz
+    have hz' : z ∈ Icc (-256 : ℝ) 257 := by constructor <;> linarith [abs_le.mp hz]
+    rw [← he ht, ← he hz']
+    exact hx.cone z hz
+  · intro r hr z hz
+    rw [← he (in_core (ref_buffer hr)), ← he hz]
+    exact hx.guard r hr z hz
+
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
+
+private theorem center_shift (h : IsBrownianReal W P) (A : ℝ) :
+    ∀ᵐ ω ∂P, windowMk h (-256-A) 513 ω ∈ centerTube ↔
+      ∃ t, StrictTube (Icc (-256) 257)
+        (fun z => W (z-A).toNNReal ω - W (-A).toNNReal ω) t := by
+  filter_upwards [windowMk_ae h (-256-A) 513] with ω hw
+  have he : EqOn (centerPath (windowMk h (-256-A) 513 ω))
+      (fun z => W (z-A).toNNReal ω - W (-A).toNNReal ω) (Icc (-256) 257) := by
+    intro z hz
+    have hz' : (z+256)/513 ∈ Icc (0:ℝ) 1 := by constructor <;> linarith [hz.1,hz.2]
+    have h0 : (256:ℝ)/513 ∈ Icc (0:ℝ) 1 := by constructor <;> norm_num
+    simp only [centerPath, hw, clamped, projIcc_of_mem _ hz', projIcc_of_mem _ h0,
+      show -256-A+513*((z+256)/513) = z-A by ring,
+      show -256-A+513*(256/513) = -A by ring, sub_sub_sub_cancel_right]
+  exact exists_congr fun _ => ⟨core_congr he, core_congr he.symm⟩
+
+/-- Recognize the fixed central event directly on a Brownian path. -/
+theorem centerTube_ae (h : IsBrownianReal W P) :
+    ∀ᵐ ω ∂P, windowMk h 0 513 ω ∈ centerTube ↔
+      ∃ t, StrictTube (Icc (-256) 257)
+        (fun z => W (z-(-256)).toNNReal ω - W (-(-256:ℝ)).toNNReal ω) t := by
+  simpa only [sub_self] using center_shift h (-256)
+
 end OracleCount.GridCone
