@@ -59,7 +59,7 @@ def check(i):
     f = [one]+[tail(arb(j)/den,1/Q) for j in range(1,2*i+10*den)]
     value = (sum(f[2*i:])+half*sum(f[j]*f[2*i-1-j] for j in range(2*i)))/den
     result = Q*(value+2*Q*(-2*t-10).exp())
-    assert result < arb(99)/100, (i, den, result)
+    assert result < arb(798)/1000, (i, den, result)
     return str(result)
 
 

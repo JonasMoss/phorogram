@@ -391,7 +391,7 @@ price is on the bad side of the window (Paper, [refereed](../reviews/logarithm-r
 For forward KL at $w=1/n$ the irregular RMG penalty with coefficient
 one [attains the count oracle](../notes/likelihood-count.md#removing-the-count-cap)
 for $f(x)=1/2+x$ on the known unit interval, using observation cuts
-and exact optimisation over all counts (Computer-assisted, unrefereed).
+and exact optimisation over all counts (Computer-assisted, AI-refereed).
 The squared-error comparison remains open.
 
 At real sample sizes this says little (Simulation, [design and code](../sim/lscount/README.md)). The table gives $n^{2/3}$ times the squared error,

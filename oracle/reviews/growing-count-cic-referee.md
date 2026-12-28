@@ -333,3 +333,45 @@ pair limit of section 8 and standard empirical process results as inputs.
 * The isolation proof needs only separation of the selected points.
   Other observations in their bins increase the reward bound. The note
   now says this explicitly.
+
+## RMG at width one over n
+
+Three AI referees independently reviewed [the likelihood argument](../notes/likelihood-count.md#the-rmg-penalty-at-one-over-n)
+at commit 9bd9403a. Line numbers below refer to that commit. This is
+a summary of the reports and the checks of the repairs. No human has
+read the proof or these reports.
+
+**Capped rule, lines 1106–1348.** The referee found two errors and
+accepted the corrections after checking the revised text.
+
+* Lines 1161–63 claimed the pair bound for an arbitrary subset of
+  bins. One can select isolated high-scoring spacings with intervening
+  filler bins, losing the factor of two. The application only sums
+  over a whole partition, where consecutive pairing works.
+* Lines 1309–33 bounded $hR^2/n$ by a constant, although it equals
+  $(2/3)L^{1/5}$. Both proof referees caught this. At displacement
+  $s=Rv$ the scaled remainder is at most $C L^{-1/10}v^2$, apart
+  from negligible skips. Increasing both barrier slopes by
+  $C L^{-1/10}$ preserves the reflection estimate.
+
+**Unrestricted hindsight, lines 1350–1681.** The referee checked
+the conditional spacing laws, competing gaps, collapsed likelihood
+and subset argument. The rational lower sum for (22) came to
+$0.25382363779$ against a negative coefficient below $0.202$.
+Lines 1641–43 overstated the binomial tail as $\exp(-\omega(d))$.
+The corrected bound $\exp(-c d/\log L)$ suffices because the number
+of exceptional sets times the number of counts is $\exp(o(d/\log L))$.
+The referee rechecked this comparison and the walk repair above and
+found both objections resolved.
+
+**Removing the cap, lines 1683–1816.** The referee found no gap
+conditional on the two preceding results. The residue classes
+give a Hoeffding exponent at least of order $n^{0.8}/(\log n)^2$
+before conditioning. The analytic tail bound decreases from about
+$0.00684$ at $t=26$. The referee checked the convolution, gamma
+crossings, chord directions, exponential overshoot, outward rounding
+and truncation against [the certificate](../sim/lscount/rmg_bound.py).
+All 114 intervals passed with python-flint 0.9.0, including a
+second run with the threshold tightened from $0.99$ to $0.798$.
+The largest bound was about $0.797378897969$ on $[4.9,5.0]$.
+The committed check now enforces the tighter bound.

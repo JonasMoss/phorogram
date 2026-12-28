@@ -410,7 +410,7 @@ histogram option. Define $h_1=((4/3)\log n/n)^{1/3}$.
 
 For forward KL with observation cuts and the linear density see
 [attainment over all counts](likelihood-count.md#removing-the-count-cap)
-(Computer-assisted, unrefereed).
+(Computer-assisted, AI-refereed).
 Its short-bin bound does not control squared error.
 
 **Open question.** Does the pair

@@ -23,7 +23,7 @@ the same sample, as is $w=1/n$. Here $K$ is large and not computed.
 For observation cuts at $w=1/n$ and the same linear density, the
 [irregular RMG rule with coefficient one](#removing-the-count-cap)
 attains forward KL hindsight over all feasible counts
-(Computer-assisted, unrefereed).
+(Computer-assisted, AI-refereed).
 The first conclusions are for $f=1/2+x$ only.
 
 An AI agent refereed the original sections at commit 08538e8f and found one estimate
@@ -1131,7 +1131,9 @@ In fact this attains [hindsight over all feasible counts](#the-count-oracle-beyo
 The shorter argument below suffices for a comparison through $2u_0d$. A [computer-assisted bound](#removing-the-count-cap) then removes the cap on RMG itself.
 The question here is forward KL, distinct from the squared error
 question in [Fit then count](fit-then-count.md#4-the-rmg-penalty-with-an-imposed-width-of-1n-is-a-separate-question).
-No AI agent has refereed this argument and no human has read it.
+The [AI referee reports](../reviews/growing-count-cic-referee.md#rmg-at-width-one-over-n)
+cover this argument and the two extensions below. The referee checked
+the repairs to the scan and walk bounds. No human has read this.
 
 ### A scan on observation endpoints
 
@@ -1158,8 +1160,8 @@ hold with the same failure convention.
    $d/L^{10}$. In disjoint singles or touching pairs the sum of
    the $A$'s has total excess over $x+C\log L$ per group at most
    $d/L^{10}$.
-2. For $d\le k\le n^{1-\epsilon}$ the sum on any $k$ bins of a
-   partition is at most
+2. For $d\le k\le n^{1-\epsilon}$ the sum of $A$ over every
+   partition into $k$ bins is at most
    $\lceil k/2\rceil(\log(n/k)+C\log L)+O(k/L^2+L)$.
 
 For the long bound use the rounded dyadic grid proof above with
@@ -1306,11 +1308,13 @@ $-\gamma$ times the count plus $n(r'-l)$ times the physical length.
 On the left the signs reverse. Taylor expanding the coordinate
 conversion at the anchor $t$ gives centred Poisson walks with opposite
 signs, plus opposite linear drifts with common coefficient
-$\alpha=(r'-l)/f(t)-\gamma$. The deterministic remainder is
-$O(h R^2/n)=O(1)$, including the negligible skipped lengths.
+$\alpha=(r'-l)/f(t)-\gamma$. At displacement $s$ past the skipped pieces the remainder is
+$O(h s^2/n)+o(1)$ by the bounded derivative of $1/f$ and
+$|r'-l|=O(h)$. The skips contribute $o(1)$ uniformly.
+Keep the dependence on $s$, since $hR^2/n=(2/3)L^{1/5}$.
 Thus if $W_+,W_-$ denote the two signed centred walks, necessarily
 $$
- W_\pm(s)\ \pm(\alpha/\gamma)s\ \le C(\log L)/h
+ W_\pm(s)\ \pm(\alpha/\gamma)s\ \le C(\log L)/h+C s^2/n
  \qquad (0\le s\le R).
 $$
 Importantly we need not condition on either fitted height.
@@ -1322,13 +1326,16 @@ unit Poisson increments (finite exponential moment), couple each
 to standard Brownian motion with uniform error $O(L)$ except with
 probability $O(n^{-10})$. Unit intervals cost the same by Poisson
 and Gaussian tails. After scaling time to one and space by $\sqrt R$,
-the barrier is $a_0=C(\log L)L^{-3/10}$. The unknown scaled drift
-is bounded by $\log L$ except with probability smaller than any
-power of $1/L$, by the two endpoint values. For a nonnegative drift
-the first Brownian motion must stay below $a_0$, the second below
-$a_0+t\log L$. For a negative drift interchange them. By reflection
-the probabilities are respectively $O(a_0)$ and
-$O(a_0(1+\log L))$ (for slope $b\ge0$ the second is
+the barrier at time $v=s/R$ is bounded by $a_0+b_0v$, where
+$a_0=C(\log L)L^{-3/10}$ and $b_0=C L^{-1/10}$. Indeed
+$R^{3/2}v^2/n\le C L^{-1/10}v$ on the unit interval.
+The unknown scaled drift is bounded in absolute value by $\log L$
+except with probability smaller than any power of $1/L$, by the two
+endpoint values. For a nonnegative drift the first Brownian motion
+must stay below $a_0+b_0 v$, the second below
+$a_0+(b_0+\log L)v$. For a negative drift interchange them.
+By reflection the probabilities are respectively $O(a_0)$ and
+$O(a_0(1+\log L))$ (for slope $b\ge0$ the probability is
 $\Phi(a_0+b)-e^{-2a_0b}\Phi(b-a_0)$). Hence even allowing arbitrary
 drift costs $O(L^{-3/5}\log^3 L)$.
 
@@ -1352,8 +1359,8 @@ bounded-count comparison, the claimed capped attainment.
 **Paper.** In the preceding experiment the expected minimum of $D$
 over **all feasible counts** is asymptotic to $g_0 T$. Thus the
 capped RMG result above attains even this larger oracle. The proof
-below uses a local comparison of spacing distributions. It is
-unrefereed and no human has read it.
+below uses a local comparison of spacing distributions. The AI referee
+checked the corrected union bound. No human has read this.
 
 We must guard against a fit buying many cuts by exploiting very
 dense bins. At fixed training gain these can have much smaller
@@ -1591,8 +1598,10 @@ remain independent with nonnegative means.
 The following counting argument prevents the fitted cuts from exploiting
 the types of the winning gaps after their scores are known. For each
 $k$ allow a set of at most $C dL^{-1/10}$ exceptional eligible cells,
-revealing their contents also. There are $\exp(o(d))$ such sets by
-the bound on the number of eligible cells. Use a union bound over
+revealing their contents also. Among at most $d L^{54}$ eligible cells
+the number of such sets is at most
+$\exp(O(dL^{-1/10}\log L))=\exp(o(d/\log L))$ by the binomial
+coefficient bound. Use a union bound over
 these sets, **before** seeing which one the fit needs. For a given
 fit put into this set every eligible cell touched by an exceptional
 cut, meaning an endpoint other than one of the retained shorts.
@@ -1639,9 +1648,13 @@ that event is needed for the probability argument.
 
 We give the subset count explicitly. Generate each independent mesh
 value by its quantile on an independent uniform coordinate. Except
-with probability $\exp(-\omega(d))$ at most $d/\log^2 L$ of these
-coordinates are within $L^{-100}$ of either endpoint, by binomial
-tails. On this event the expected number of subsets within
+with probability at most $\exp(-c d/\log L)$, at most $m=d/\log^2 L$
+of these coordinates are within $L^{-100}$ of either endpoint.
+Indeed their expected number is at most $\mu=2d L^{-46}$, so the
+binomial tail is at most $(e\mu/m)^m$. This suffices even after
+summing over the exceptional sets above and all $k\le n$, since
+$\log n=o(d/\log L)$.
+On this event the expected number of subsets within
 $Ck\delta$ of optimality, counting zero off the event, is
 $\exp(o(d))$. To see this, for each such subset separately map the
 uniform cube by
@@ -1693,8 +1706,8 @@ $$
 This uses the irregular arm with coefficient one. It does not cover
 the combined procedure, a greedy shortlist, or the real-cut experiment
 with smoothing. The numerical inequalities below use Arb interval
-arithmetic outside Lean. No AI agent has refereed this proof and no
-human has read it.
+arithmetic outside Lean. An AI referee checked the argument and
+reran the certificate. No human has read this.
 
 It suffices to exclude $k>n^{.95}$ except with probability
 $O(n^{-10})$. The width floor and the minimum density
