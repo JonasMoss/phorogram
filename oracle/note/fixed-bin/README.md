@@ -1,5 +1,11 @@
 # Fixed-bin histogram limits · handoff
 
+**Lean.** One positive, strictly increasing degree-six density gives
+[two sharp rates and no deterministic two-sided rate](#two-rates-in-lean)
+for both the fitted cut and the pair of fitted heights. The
+[conditional laws](#conditional-cut-and-height-laws-in-lean) are Brownian
+argmax laws with quartic and quadratic drift.
+
 For a unique optimum, start with [VI, pp. 1–2](histogram-universal-laws.pdf)
 and the [two-scale example](histogram-two-scale-limit.pdf). For several
 optima, see [finite ties](#finite-ties), the
@@ -10,11 +16,13 @@ holding $k$ fixed. The main examples are least squares and forward KL.
 The heights are bin averages. After fitting them, the remaining objective
 depends only on the splits.
 
-An AI agent wrote these proofs. No human has read them. An independent AI
-agent refereed Note VI and the results from [finite ties](#finite-ties) on, and
-found no error beyond small omissions, now fixed. It used the KMT coupling
-as a known theorem. Notes I to V have not been refereed as a whole. The
-literature check remains open.
+AI agents wrote these proofs. No human has read them. An independent AI
+agent refereed Note VI and the paper arguments on [finite ties](#finite-ties)
+and simultaneous universality. The reviewer found small omissions, now
+fixed, and took the KMT coupling as known. The formal proof below uses
+the KMT theorem proved in this repository. Notes I to V have not been
+refereed as a whole. The [literature comparison](#earlier-work) traces
+the regular cube-root law for fitted masses to Moss (2015).
 
 | Note | What to look for | Source | Status |
 | --- | --- | --- | --- |
@@ -30,9 +38,15 @@ The probability in that example comes from the reflection principle.
 
 ## Where to resume
 
-**Next step.** Do the literature check. No proof in Note VI or below needs
-more work. Notes I to V still need an independent referee before
-they are cited on their own. VI redoes the finite-law argument of V.
+**Next step.** An independent agent should referee Notes I to V before
+they are cited on their own. Start with the assumptions and the local
+process on p. 4 of I. Compare the [earlier fixed-bin result](#the-fixed-bin-precedent).
+VI redoes the finite-law argument of V.
+
+Lean covers the [two rates](#two-rates-in-lean) and the
+[joint and conditional laws](#conditional-cut-and-height-laws-in-lean)
+for the degree-six least-squares example. The [general theory](#beyond-two-bins)
+and KL remain paper results.
 
 To add in VI, p. 6, where the patch is shown to keep one optimum: choose the
 fixed box so small that the maximization over the other splits is strictly
@@ -453,10 +467,15 @@ to differ from a deterministic sequence by $o_p(1)$. Both optima have finite ord
 
 ### An explicit degree-six density
 
-**Paper.** For two bins and least squares the preceding mixture occurs
-at the cuts $1/2$ (quartic) and $11/20$ (quadratic). Here is a direct
-construction independent of the general existence argument. Set $y=2t-1$,
-$a=1/10$ and
+**Lean.** For two bins and least squares,
+[`population_maxima`](../../lean/FixedBin.lean) and
+[`gap_bounds_of_interior`](../../lean/FixedBin/Gap.lean)
+locate the optima at $1/2$ (quartic) and $11/20$ (quadratic).
+See [the sample theorem](#two-rates-in-lean) for the precise fit and limit law.
+
+**Paper.** The tangent construction below explains how to find the coefficients.
+The formal proof uses the resulting algebraic constants directly. Set
+$y=2t-1$, $a=1/10$ and
 
 $$
 K(y)=\frac{(1-y^2)^{-1/2}-1-y^2/2}{y^4},\qquad K(0)=3/8.
@@ -656,6 +675,416 @@ gives exactly half the mass forced to infinity and half free, possibly
 also at infinity. On the ordinary $\log n$ scale the same density gives
 equal probabilities at $1/3$ and zero. With two flat optima the conditional
 laws can both be arbitrary on the smaller normalization.
+
+## Two rates in Lean
+
+**Lean.** For [the degree-six density](#an-explicit-degree-six-density),
+[`OracleCount.FixedBin.two_rates`](../../lean/FixedBin.lean) gives a joint
+limit under the original i.i.d. sample law. Use two bins and least squares,
+with left mass $n^{-1}\#\{i:X_i<t\}$ and heights given by the two empirical
+masses divided by their widths. For every $n\ge1$ take any measurable rule
+returning a cut in $[w_n,1-w_n]$ whose score is within $1/n$ of the feasible
+supremum on every sample. Assume $0<w_n\le1/2$, $w_n\to0$ and $\sqrt n\,w_n\to\infty$.
+[`exists_fitsWidths`](../../lean/FixedBin/WidthFit.lean) proves existence,
+including for irrational floors. The unconditional
+[`counterexample`](../../lean/FixedBin.lean) takes $w_n=n^{-1/4}/2$.
+
+Let $S_n$ be the nearest of $1/2$ and $11/20$, choosing $1/2$ at the midpoint.
+Write $D_n=|\hat t_n-S_n|$ and $H_n=\|\hat a_n-a(S_n)\|_\infty$. For
+$E_n(x)=\log^+(1/x)/\log n$, with $E_n(0)=+\infty$ and $n\ge2$, the limit is
+
+$$
+(S_n,E_n(D_n),E_n(H_n))\Rightarrow
+\tfrac12\delta_{(1/2,1/7,1/7)}
++\tfrac12\delta_{(11/20,1/3,1/3)}.
+$$
+
+The underlying [`width_rates`](../../lean/FixedBin/WidthRates.lean)
+bound is stronger. Set $r_n(1/2)=n^{-1/7}$ and $r_n(11/20)=n^{-1/3}$.
+For every $\epsilon>0$ there are $0<b<B$ such that, eventually, with
+probability at least $1-\epsilon$, **both** errors lie in
+$[b\,r_n(S_n),B\,r_n(S_n)]$. The constants and sample size threshold
+are uniform over the fits. [`rates`](../../lean/FixedBin/Rates.lean)
+gives the same bounds on the fixed interval $[1/10,9/10]$.
+In both settings [`SharpRates.no_deterministic_rate`](../../lean/FixedBin/Rates.lean)
+rules out any deterministic scale making either normalized error both
+tight and bounded away from zero in probability. A band succeeding with
+high probability would have to overlap both rate bands, whose scales
+have diverging ratio.
+
+### Proof order and local tools
+
+1. [`f_degree_six` and `h1`](../../lean/FixedBin/Density.lean) certify
+   the polynomial law. Lean uses
+   $c=-50150+49400000\sqrt{11}/3267$ and
+   $d=401000-395000000\sqrt{11}/3267$ directly. In
+   [`gap_bounds_of_interior`](../../lean/FixedBin/Gap.lean), exact
+   factorization and rational bounds on $\sqrt{11}$ give, for $0<t<1$,
+
+   $$
+   \tfrac1{25}(t-1/2)^4(t-11/20)^2
+   \le 65/64-M(t)\le
+   \tfrac54(t-1/2)^4(t-11/20)^2.
+   $$
+
+2. [`exists_fit_interval`](../../lean/FixedBin/Empirical.lean) uses
+   rational cuts clamped to the feasible interval. Approaching from
+   below preserves the strict-left count even at repeated observations.
+   [`interior`](../../lean/FixedBin/Interior.lean) uses
+   [DKW](../../lean/Penalised/DKW.lean) and the fixed exterior gap to put
+   the fitted cut in $[1/10,9/10]$ with high probability.
+3. At a center $s$ of order $m$, set $r=n^{-1/(2m-1)}$ and use
+   $u=(F(t)-F(s))/r$. This exact change of time keeps the Brownian
+   increment at its true endpoints. [`expansion`](../../lean/FixedBin/Expansion.lean)
+   uses the quadratic score identity and the
+   [density KMT coupling](../../lean/Penalised/EmpiricalKMT.lean).
+   In the score multiplied by $\sqrt n$, Brownian increments and the
+   loss at distance $r$ balance because $\sqrt n\,r^m=\sqrt r$.
+4. The key is to bound **all** competing cuts but find just **one**
+   improving trial at each center. After division by $\sqrt r$,
+   [`dip`](../../lean/FixedBin/Cone.lean) supplies a profitable
+   rightward trial with high probability. For arbitrarily small $a>0$,
+   [`cone`](../../lean/FixedBin/Cone.lean) bounds the absolute Brownian
+   increment by $a+L|u|$ with high probability for sufficiently large $L$.
+   Near zero this cannot match the trial. Far away, the loss grows at
+   least as a constant times $|u|^m$ on the side belonging to $s$.
+   [`localized`](../../lean/FixedBin/Comparison.lean) gives both bounds.
+5. [`fit_on_good`](../../lean/FixedBin/Bounds.lean) combines the two
+   neighborhoods on one sample. The local improvements vanish on the
+   $\sqrt n$ score scale, leaving a [nondegenerate centered Gaussian
+   difference](../../lean/FixedBin/Center.lean) at the centers. This gives
+   even odds without assuming independence of the winner and the local
+   paths. Mass conservation bounds the height error below by the cut error
+   times the population height jump. The direct sampling error is
+   negligible for the upper bound. [`SharpRates.log_limit`](../../lean/FixedBin/Limit.lean)
+   then passes to the joint law, including exact hits.
+
+### Conditional cut and height laws in Lean
+
+**Lean.** For the [same degree-six example and fit](#two-rates-in-lean),
+the winner determines both the scale and the shape of the limit law.
+At $s=1/2$ the drift is quartic. At $s=11/20$ it is quadratic.
+Theorems [`argmax_laws`](../../lean/FixedBin.lean) for shrinking widths
+and [`fixed_argmax_laws`](../../lean/FixedBin.lean) for the fixed interval
+establish this case of the [general paper result](#different-orders-at-the-winning-cut).
+
+Let $m_{1/2}=4$, $m_{11/20}=2$, and let $c_s$ be the coefficient of
+$(t-s)^{m_s}$ in $65/64-M(t)$ at $s$. The [exact factorization](../../lean/FixedBin/Gap.lean)
+gives $c_s>0$. Put $a_L=F(s)/s$, $a_R=(1-F(s))/(1-s)$ and $D_s=2(a_L-a_R)$.
+For a standard two-sided Brownian motion $W$, define
+
+$$
+Q_s=\underset{u\in\mathbb R}{\arg\max}\,
+\left\{D_s W(u)-\frac{c_s}{f(s)^{m_s}}u^{m_s}\right\},
+\qquad
+H_s(u)=\frac{u}{f(s)}
+\left(1,\frac{f(s)-a_L}{s},\frac{a_R-f(s)}{1-s}\right).
+$$
+
+Here $u$ measures the change in probability mass divided by $r_n(s)$.
+The factor $1/f(s)$ converts the maximizer $Q_s$ to the cut coordinate.
+Conditionally on $S_n=s$ the three signed errors satisfy
+
+$$
+\frac{(\hat t_n-s,\ \hat a_{n,L}-a_L,\ \hat a_{n,R}-a_R)}{r_n(s)}
+\ \Rightarrow\ H_s(Q_s).
+$$
+
+In particular, both height errors are multiples of the same random
+displacement in the limit. [`jointLimit`](../../lean/FixedBin/SelectorLaw.lean)
+describes the joint law of the winner and the vector scaled at that winner.
+Draw $S$ uniformly from the two centers, independently of $W$, and report
+$(S,H_S(Q_S))$. This specifies the law of the observed winner and its
+errors. It makes no claim about the joint errors of two hypothetical fits.
+[`argmax_example`](../../lean/FixedBin.lean) instantiates the joint result
+with $w_n=n^{-1/4}/2$.
+
+**Proof.** Three points matter when passing from bounds to laws.
+
+1. [`local_score`](../../lean/FixedBin/LocalScore.lean) controls the score
+   uniformly on every fixed window $|u|\le R$. Subtract the center
+   fluctuation from the $\sqrt n$ score and divide by $\sqrt{r_n(s)}$.
+   [`local_tangent` and `local_trial`](../../lean/FixedBin/Tangent.lean)
+   give the height expansion and a feasible cut for each trial $u$.
+2. The same Brownian path drives the local increments and the Gaussian
+   comparison of the two centers. [`zoom`](../../lean/FixedBin/Zoom.lean)
+   removes the increments in $[F(s)-Rr_n(s),F(s)+Rr_n(s)]$ from the
+   comparison. Its new sign is independent of the entire local path.
+   The probability of changing the sign tends to zero because the
+   removed contribution vanishes and the original comparison has a
+   nondegenerate Gaussian law.
+3. [`ae_maximizer_even`](../../lean/FixedBin/Maximizer.lean) proves existence
+   and uniqueness for every even order at least two, nonzero Brownian
+   coefficient and positive loss coefficient. It uses a linear growth
+   bound and [Kaji's Gaussian uniqueness theorem](../../lean/FixedBin/GaussianArgmax.lean).
+   For a bounded continuous test $g$, take the supremum of $g(H_s(u))$
+   over rational near maximizers $u$ on the window. This [measurable upper bound](../../lean/FixedBin/FittedTest.lean)
+   handles a fit within $1/n$ of the best empirical score, including jumps.
+   As the windows grow and the tolerance shrinks, the
+   [test integrals converge](../../lean/FixedBin/BrownianTest.lean).
+   Applying the same bound to the negative test yields
+   [`InteriorFits.marked`](../../lean/FixedBin/Signed.lean). Dividing by the
+   winning probability, which tends to $1/2$, gives the conditional law.
+   [`givenWinner`](../../lean/FixedBin/Conditional.lean) uses the original
+   sample law if the event has probability zero. [`InteriorFits.eventually_cond`](../../lean/FixedBin/Conditional.lean)
+   proves this convention is unused for all sufficiently large $n$.
+
+Run the [axiom audit](../../lean/FixedBinCheck.lean) from the repository root.
+
+```sh
+lake build FixedBin
+lake env lean oracle/lean/FixedBinCheck.lean
+```
+
+## Lean feasibility
+
+The general fixed-$k$ theory and universality results remain **Paper**.
+The checked example adds no Lake dependency. It includes one
+[Apache-2.0](../../../vendor/kmt/LICENSE) source file from Tetsuya Kaji's
+lean-empirical-process, adapted to Lean modules. Its [header](../../lean/FixedBin/GaussianArgmax.lean)
+records the upstream commit and changes.
+
+### Which argmax tools fit
+
+The following **Lean** library results are useful for extending the
+example. The proof above uses Kaji's Gaussian uniqueness result and
+handles the passage to the limit directly with bounded tests.
+
+* [univariateML, `Asymptotics.Argmax.marked_winner`](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Argmax/Window.lean#L95)
+  carries a score vector along with a compact near-maximizer.
+  [`marked_window_argmax`](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Argmax/Window.lean#L346)
+  handles tight real estimators and a real mark with a product limit.
+  Use the continuous Brownian proxy and a common sample space, or adapt
+  the statements to varying spaces. The raw empirical score jumps.
+  The [approximate selector](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Basic/ApproxSelector.lean#L26)
+  also assumes continuity. Its inputs include joint convergence for
+  the marked comparison. For the degree-six example the
+  [selector argument](#conditional-cut-and-height-laws-in-lean) works
+  directly on each KMT space.
+* [Tetsuya Kaji, `weakConv_localCrit_argmax_add_drift`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Statistics/ArgmaxLimits.lean#L478)
+  allows varying sample spaces and bounded, possibly discontinuous
+  processes on compacts. It covers the quartic drift too.
+  [`weakConv_cubeRoot_argmax`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Statistics/ArgmaxLimits.lean#L770)
+  **assumes** the rate bound and compact process convergence.
+  [`ae_eq_of_isMax_add`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Probability/GaussianArgmax.lean#L336)
+  gives at most one maximizer on a second-countable space given
+  continuous drifted Gaussian paths, continuous covariance sections
+  and nonzero increment variances. Use
+  [`weakConv_iff_tendstoInDistribution`](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Weak/Basic.lean#L103)
+  to return to Mathlib for measurable estimators. A [larger theorem](https://github.com/kajitetsuya/lean-empirical-process/blob/4e877e526d31a52bf60042dcdfa171d808966210/EmpiricalProcess/Statistics/ArgmaxMaximizer.lean#L879)
+  also constructs a measurable maximizer under its convergence and
+  tightness assumptions. Only its source was inspected.
+
+### Beyond two bins
+
+* **Finite orders.** Extend the two-bin result to KL, including empty
+  empirical bins. For general fixed $k$, prove the tridiagonal Hessian
+  formula, invertibility after deleting the first row and column by the
+  kernel recurrence, and quadratic loss transverse to the optimizing
+  curve. For orders above two, use
+  [`MovingArgmax.tendsto_report`](https://github.com/JonasMoss/univariateML/blob/5f260529b7165213b7b88b2cf70146c4487faca9/dev/lean/Asymptotics/Basic/MovingArgmax.lean#L102)
+  on compact windows after coupling. Use trials on the curve for the
+  lower bound and exclude limits off its tangent line by transverse loss.
+  For several optima, prove positivity of all Gaussian winning
+  probabilities and share a single motion at each distinct cut.
+* **Analytic case to investigate.** For positive nonconstant analytic
+  densities with least squares or forward KL, try to deduce finiteness of
+  the optimal set and finite contact orders. Mathlib has the
+  [implicit function theorem](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Analysis/Calculus/ImplicitContDiff.lean#L94)
+  at `ContDiffAt` order $ω$ and
+  [one-variable factorization](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/Analysis/Analytic/IsolatedZeros.lean#L181).
+  The proposed argument takes an accumulation point with smallest first
+  cut in the compact interior optimal set. Local analytic profiling and
+  accumulating zeros would give an optimal arc extending to its left.
+  This **Conjecture** is outside the referee report.
+* **Arbitrary margins and universality.** First prove the
+  [quantitative separation bound](#relative-accuracy-on-all-scales)
+  uniformly in the deterministic drift. Almost sure uniqueness gives no
+  such estimate as the drift changes with $n$. Isolate one Gaussian
+  increment between separated boxes and bound the chance of a near tie by
+  its density times the allowed gap. Sum over radii and decouple the center
+  scores. For VI, separate the smooth density construction from the law
+  of the scalar maximizer. Start with finite target laws using Brownian
+  tests on disjoint annuli. For the [diagonal choice](#a-common-sequence-of-sample-sizes),
+  encode sign and compactified exponent in $\{0,1\}\times[0,1]$ via
+  $x\mapsto x/(1+x)$, sending infinity to one. Mathlib supplies
+  [compactness](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/MeasureTheory/Measure/Prokhorov.lean#L179)
+  and [metrizability](https://github.com/leanprover-community/mathlib4/blob/v4.37.1/Mathlib/MeasureTheory/Measure/LevyProkhorovMetric.lean#L702)
+  of the space of laws. Prove density of the admissible finite laws by
+  rounding. The Ornstein–Uhlenbeck route in V is optional.
+
+### Reproducing the compatibility check
+
+[The probe](check_lean.py) reads pinned Git objects from local clones of
+[univariateML](https://github.com/JonasMoss/univariateML) and
+[lean-empirical-process](https://github.com/kajitetsuya/lean-empirical-process).
+Run from the Phorogram root with both commits available in those clones.
+
+```sh
+lake build Penalised.EmpiricalKMT HistogramAIC.Sample HaarRisk.KnotPassage
+lake env python3 oracle/note/fixed-bin/check_lean.py /path/to/univariateML /path/to/lean-empirical-process
+```
+
+On Lean and Mathlib v4.37.1 the probe compiled 24 external modules,
+verified compactness and metrizability, and checked 23 axiom reports
+against `propext`, `Classical.choice` and `Quot.sound`. There were deprecation and unused variable warnings.
+It ports univariateML's v4.36.0 probability-measure and
+tactic proofs and adds module headers and a tactic import to Kaji's
+v4.37.1 sources in a temporary directory. It leaves the clones and Lake
+dependencies alone.
+
+## Earlier work
+
+**The regular fixed-bin cube-root law has a direct precedent.** Moss (2015)
+already states it for cuts and fitted masses under KL and least squares.
+Two different questions arise when regularity fails. Which optimum wins,
+and what is the scale of the error given that winner? Even at a unique
+optimum, a flat loss can make a single scale inadequate.
+
+### The fixed-bin precedent
+
+[Hjort (2007), *Model selection for cube root asymptotics*](https://ems.press/content/serial-article-files/46136),
+§2, printed pp. 2916–2917, gives the likelihood limit for cuts with
+**fixed equal bin masses**. The limiting criterion combines independent
+Brownian motions and a Hessian term. Equal bin masses here restrict the
+histogram model. The fitted cuts need not be sample quantiles.
+
+The closest source is §4.5 of [Moss (2015), *Cube Root Asymptotics:
+Maximal Scores and Irregular Histograms*](https://nva.sikt.no/registration/019c947b1f39-1b9166fd-c155-4d6f-b315-221bc643c164)
+([thesis sources](https://github.com/JonasMoss/cuberoot)).
+Theorems 4.5.6 (p. 105, KL) and
+4.5.17 (p. 113, squared $L^2$) state the joint cube-root law for the cuts
+and the free bin masses, and also treat prescribed masses. Example 4.5.9
+works out two bins with fitted masses under KL. Assumptions A1–A5 (p. 96)
+include a positive differentiable density, a unique well-separated
+maximizer, negative definite Hessian and unequal neighboring heights.
+The consistency discussion introduces a fixed positive width floor.
+Just before Theorem 4.5.6 the thesis explicitly assumes two remaining
+envelope bounds. Section 4.5.3 states the squared-loss analogues without
+repeating the proofs.
+
+**Paper.** Here is how to compare the two parametrizations at a regular
+interior optimum. Write $p_i(t)=F(t_i)-F(t_{i-1})$ for the population
+mass and $q_i$ for the model mass. The joint population scores are
+
+$$
+L_{\mathrm{KL}}(t,q)=\sum_i p_i\log(q_i/w_i),\qquad
+L_{L^2}(t,q)=\sum_i (2p_i q_i-q_i^2)/w_i.
+$$
+
+At fixed cuts both are maximized at $q=p(t)$. Write $L$ for either
+score and take the first $k-1$ masses as free coordinates. For a cut
+displacement $u$, the mass displacement that maximizes the joint
+quadratic term is $v=p'(t)u$. Indeed, differentiating $L_q(t,p(t))=0$
+gives $L_{qt}u+L_{qq}v=0$, and $L_{qq}$ is negative definite.
+The Brownian term uses only $u$. Profiling the
+quadratic therefore leaves the curvature of $M(t)=L(t,p(t))$,
+
+$$
+\nabla^2M(t)=L_{tt}-L_{tq}L_{qq}^{-1}L_{qt}.
+$$
+
+Differentiating $p_i/w_i$ gives the height displacement $Ju$ of
+[Note I, p. 1](histogram-curvature.pdf#page=1). Thus the height vector
+moves on the cut scale. This comparison has not had an independent referee.
+
+[Note I, p. 4](histogram-curvature.pdf#page=4) works directly with the
+profiled score, a shrinking floor, approximate fits and possibly several
+regular optima. The [degree-six example](#conditional-cut-and-height-laws-in-lean)
+has two optima. The Hessian vanishes at $1/2$, where the loss is quartic.
+It is strictly negative at $11/20$, where the loss is quadratic. This
+gives different conditional rates under one fixed sampling distribution.
+
+### Which statistic is being maximized?
+
+**Paper.** For two bins put $p=F_n(t)$, using the chosen endpoint convention.
+For $0<t<1$, expanding the bin contributions gives
+
+$$
+M_{n,L^2}(t)=1+\frac{(p-t)^2}{t(1-t)}=1+2K_2(p,t),\qquad
+M_{n,\mathrm{KL}}(t)=p\log\frac pt+(1-p)\log\frac{1-p}{1-t}=K_1(p,t).
+$$
+
+Use $0\log 0=0$ by continuity. These are the pointwise criteria for the
+supremum Anderson–Darling and Berk–Jones tests against uniformity.
+The indexing follows [Jager and Wellner (2007)](https://arxiv.org/abs/math/0603238)
+and [Jager's implementation of $K_s$](https://github.com/cran/phitest/blob/2e5566f05899da74ca28263ee1f34c6e1b29fba7/R/phitest.R#L43-L62).
+These identities have not had an independent referee. They hold before
+maximization. A width floor restricts the range of $t$,
+and a test may inspect both sides of each jump.
+A limit for the supremum value alone does not give the location of its
+maximizer or the two fitted heights.
+
+Several close histogram results concern other targets.
+
+| Source | What the result or procedure covers |
+| --- | --- |
+| [Kanazawa (1988), §§3.5–3.6](https://doi.org/10.1080/03610928808829688) and [Kanazawa (1992), pp. 294–296](https://doi.org/10.1214/aos/1176348523) | A sample-spacing rule targets a Hellinger-optimal histogram. Fixed-count consistency uses uniqueness. The $n^{1/3}$ in the 1992 Theorem 1 concerns the optimal **number of cells** for a constrained mean Hellinger criterion. |
+| [Rozenholc, Mildenberger and Gather (2010), pp. 3314–3315, (1)–(2) and (7)](https://doi.org/10.1016/j.csda.2010.04.021) | The same profiled log likelihood, multiplied by $n$, enters their penalized selection of partition and count. Their support is the sample range. Its endpoints matter to their discussion of unbounded likelihood with two bins. |
+| [Simensen, Christensen and Hjort, *Random irregular histograms*, v2, Theorems 1–2](https://arxiv.org/abs/2505.22034v2) | Bayesian selection on a mesh, Hellinger consistency and a risk rate for positive Hölder densities. A rate for the density does not determine a signed cut error. |
+
+### Selection, scales and subsequences
+
+**Fitting the levels matters.** For regression stumps,
+[Bühlmann and Yu (2002), Theorem 3.1](https://doi.org/10.1214/aos/1031689014)
+gave a cube-root split law. [Banerjee and McKeague (2007), Theorem 2.1
+and the discussion on reprint pp. 4–5](https://arxiv.org/pdf/0708.1820#page=4)
+correct the quadratic drift for fitted levels. With a unique split and
+positive quadratic loss coefficient, the two levels and split have a
+joint limit along a line. Remark 1 (p. 8) gives two optima for the
+regression function $x^2$ under uniform design on $[-1,1]$.
+Their theorem assumes uniqueness.
+
+**Ties and different rates.** [Eltzner, Assumption 3.2, Theorem 3.4 and
+Corollary 3.5](https://arxiv.org/pdf/2011.14762#page=6) gives a joint
+Gaussian limit for empirical minimum **values** near finitely many
+population minima. For two values a nondegenerate centered contrast
+already gives even limiting odds. His local Hölder assumption needs
+care with indicators that jump as the boundary crosses a data point.
+[Bénard et al., SIRUS supplement, Lemmas 4–5 and (3.1)](https://perso.lpsm.paris/~biau/BIAU/bbds-sf.pdf#page=8)
+give Gaussian selection probabilities for tied positive CART gains on a
+finite quantile grid. A continuous cut search also needs to control the
+displacement within the winning neighborhood.
+
+[Radchenko (2008), Theorem 1 and §6](https://arxiv.org/abs/0803.1942)
+allows differently scaled coordinates around one target, as with the
+shorth midpoint and radius. Here the winning neighborhood selects the
+rate of the **same** coordinate.
+
+**A scale without a power law.** [Cator, (1.1) and Theorems 1.1 and 1.3](https://arxiv.org/pdf/0805.1855#page=2)
+balances the square of a local integrated signal against distance divided
+by sample size, separately on the two sides in monotone estimation.
+This is close to the balance in [Note II](histogram-margin-rates.pdf).
+There the largest qualifying distance matters, and Theorem 2 tests the
+ratio $R_n/R_{2n}$. [Zwingmann and Holzmann, Proposition 3, Theorem 4
+and Examples 1–2](https://arxiv.org/pdf/1611.07222#page=4) illustrate
+another source of two scales. Unequal one-sided powers at a quantile can
+leave an atom at zero on the slower scale. [Note III](histogram-two-scale-limit.pdf)
+instead uses a smooth density with flat regions in the loss on successive
+distance scales. [Note IV, Theorem 1](histogram-multiscale.pdf) retains
+the full moving drift when a single limiting profile is unavailable.
+
+**One law with many subsequential limits.** [Green, *Partial attraction of
+maxima*, 1975 report pp. 5–6](https://conservancy.umn.edu/bitstreams/9231cd99-1e1f-4233-ae70-2b16cce1ed81/download#page=6)
+constructs one parent distribution whose affinely normalized sample maxima
+realize arbitrary laws along subsequences. The dense-family and diagonal
+argument has this earlier precedent. In [Note VI, Theorems 1–2](histogram-universal-laws.pdf)
+the statistic is the log error of a fitted histogram. For fixed $k$ and
+contrast, prescribe $b_n\to\infty$ with $\liminf b_n/\log n=0$ first.
+One smooth positive density with a unique optimal partition then works
+for all target laws, including joint sign and exponent laws, with the
+height errors tied to the cuts.
+
+**Scope of the search.** We screened titles from the two local lists of
+[irregular histogram citations](../../../literature/irregular-count/citing-works.csv)
+and [Kogure citations](../../../literature/kogure-citations.csv), followed
+references and checked the passages above. For Jager and Wellner the check
+used the abstract and the author's code. The search included split points,
+misspecified step fits, tied extrema, mixed rates, flat drifts and partial
+attraction. We found no match for the combination of a fixed smooth
+density, tied optima of different orders and conditional joint
+cut and height laws, or for the prescribed-normalization result in VI.
+This is a targeted comparison. Priority remains unsettled.
 
 ## Rebuild from a checkout
 
