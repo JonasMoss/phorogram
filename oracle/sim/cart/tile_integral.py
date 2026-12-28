@@ -1,4 +1,4 @@
-"""Deterministic child prices after the midpoint wins a CART mesh contest.
+"""Deterministic prices for fresh CART nodes and selected children.
 
 See oracle/notes/cart-ancestry.md, "A selected parent with continuous children".
 NumPy is used only for bounded integer arithmetic. Every comparison in the
@@ -10,7 +10,7 @@ from math import factorial, isqrt
 
 import numpy as np
 
-from bound_ancestry import gauss_panels, pi_bounds
+from bound_ancestry import exp_lower, gauss_panels, pi_bounds
 
 if not __debug__:
     raise RuntimeError("the certificate requires Python assertions")
@@ -140,7 +140,7 @@ ERROR = quadrature_error()
 
 def tube(n, bands, walls, up):
     """Bridge from 0 to 0 in n unit steps. Consecutive band and wall sites."""
-    assert 1 <= n <= 200
+    assert 1 <= n <= 240 and len(bands) <= 200
     sites = sorted(bands)
     start, end = sites[0], sites[-1]
     assert 0 < start <= end < n and sites == list(range(start, end+1))
@@ -190,11 +190,11 @@ def ancestor(n, p, up):
 
 def child(n, p, c, saving=None, killed=False, up=True):
     """Intersect the ancestor event with a child test on the middle half."""
-    assert n % 4 == 0 and 128 < n <= 200 and 0 <= c <= 4
+    assert 128 < n <= 240 and 0 <= c <= 4
     scale = 32*Q(n, 1024)**2
-    bands = ancestor(n, p, up).copy()
+    bands = {} if p is None else ancestor(n, p, up).copy()
     walls = {}
-    for i in range(n//4, 3*n//4+1):
+    for i in range((n+3)//4, 3*n//4+1):
         s = Q(i, n)
         g = s*(1-s)
         center = scale*root(12)*g
@@ -261,6 +261,40 @@ def selected(n, steps=8):
           "contribution", float(contribution), "conditional", float(gain/active), flush=True)
 
 
+def fresh(n):
+    """No fixed winner. Compare two fully grown, optimally pruned trees."""
+    assert 129 <= n <= 240
+    length = Q(n, 1024)
+    c = Q("3.7321")
+    assert (c-2)**2 > 3 and PI_LO*Q("1.383")**2 > 6
+    # log 3 = 2 atanh(1/2). Use the monotone upper bound in the note.
+    log3 = sum(Q(1, (2*i+1)*4**i) for i in range(12))
+    b = PI_LO**2*log3/(4*c**2*length**3)
+    b = Q(b*10**6//1, 10**6)
+    loss = Q("1.383")*c**2*(root(length**3)+Q(1, 1 << 64))/((1+2*b)*exp_lower(b))
+    levels = (".1",) if n <= 188 else (".04", ".1", ".18", ".28", ".42", ".6")
+    credit = Q(0)
+    previous = Q(0)
+    for r in map(Q, levels):
+        z = Q("1.47")+2*root(1-r)
+        assert z*z > 3
+        inside = child(n, None, z, saving=r, up=False)
+        base = child(n, None, z)
+        credit += (r-previous)*max(Q(0), inside-base)
+        previous = r
+    result = 4*length**2*(Q(".84")*credit-Q("1.20")*loss)
+    assert result > Q("4e-20")
+    if n == 240:
+        assert credit > Q("3.027e-8") and loss < Q("1.906e-8")
+        assert result > Q("5.63e-10")
+    if n % 4 == 0 and n <= 208:
+        # Positive witnesses on full cells, negative witnesses on the grid.
+        debit = sum(child(n, None, root(3)+2*root(1-Q(i, 16)), killed=True)
+                    for i in range(16))/16
+        assert Q(".84")*credit > Q("1.2")*debit
+    return result
+
+
 def check():
     # Three-step bridge, positive throughout the middle step. Without
     # the height truncation this probability is 1/6 by the arcsine law.
@@ -269,6 +303,12 @@ def check():
     a, b = (tube(3, heights, zero, up) for up in (False, True))
     assert a <= Q(1, 6) <= b and b-a < Q("1e-5")
     print("arcsine check", float(a), float(b))
+    free = []
+    for n in range(129, 241):
+        free.append(fresh(n))
+        panel.cache_clear()
+    print("free nodes", len(free), "minimum bound", float(min(free)),
+          "240 steps", float(free[-1]), flush=True)
     for n in range(132, 201, 4):
         selected(n, 16 if n == 200 else 8)
         panel.cache_clear()

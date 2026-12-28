@@ -586,4 +586,6 @@ It uses integer enclosures of Gaussian chain integrals for 18 Brownian
 parents with a common mesh midpoint on the event that this cut wins.
 The parent retains the option to prune. It checks the local change to
 continuous cuts in the children and includes an arcsine probability test.
+It also checks [the free first split](../../notes/cart-ancestry.md#letting-the-first-cut-move-on-a-fresh-interval)
+for every fresh length from 129 through 240 cells.
 Run both checkers with Python assertions enabled.

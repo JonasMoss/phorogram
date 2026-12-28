@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. With [both first cuts free to compete](#letting-the-first-cut-move-on-a-fresh-interval), the comparison holds on 112 short fresh lengths. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -1133,6 +1133,44 @@ Replace coordinates one at a time. After removing the incident factors the two r
 All vector arithmetic uses signed 64-bit integers. Heights in units of $2^{-24}$ are bounded by $24\cdot2^{24}$, so even the squared differences with two extra units fit. The reflected products use gaps at most $8\cdot2^{24}+1$. Kernel factors are at most $2^{29}$, weights at most $2^{31}$ and the rescaled running vector at most $2^{24}$ before each multiplication. There are at most 144 terms per dot product. All discarded bits are rounded in the stated direction. Scalar normalization uses arbitrary precision integers and the bounds for $\pi$ from (I).
 
 As a separate check, a three-step bridge from zero to zero is positive on the middle step with probability $1/6$. The Brownian time change gives the sign of a Brownian motion on $[1/2,2]$, so this follows from the last-zero arcsine law and symmetry. Truncating the two heights at 8 costs at most $2e^{-48}$ by their variances $2/3$. The two directed calculations bracket $1/6$ within $10^{-5}$.
+
+## Letting the first cut move on a fresh interval
+
+**Computer-assisted.** For **every integer $129\le n\le240$**, take a fresh Brownian interval $[0,l]$ with $l=nh$. Compare middle-half CART with continuous cuts to the mesh with spacing $h=1/1024$. This time each tree chooses its own first split. Keep the cutoff $1/8$, full hindsight pruning and no external price cap. Write $\Delta$ for continuous minus mesh cost per unit length. With the same $W$ on both sides, or with $W'$ on the continuous side, the [calculation](../sim/cart/tile_integral.py) gives
+$$
+ E f(\Delta)>4\cdot10^{-20},\qquad
+ E f(\Delta)>5.63\cdot10^{-10}\quad(n=240). \tag{N}
+$$
+In particular the continuous cost has strictly larger mean. This includes every descendant decision. The result depends on the cutoff and on starting with a free bridge. It does not compare the two trees grown from a long root. These arguments have not had independent AI review. No human has read this.
+
+### A two-sided survival estimate
+
+**Paper.** Let $D$ again denote the fraction saved from $4l^3$, for the actual continuous search. A saving greater than $r$ forces the absolute scores throughout the middle half below $lc_r$ by the [witness argument](#when-can-a-child-save-anything). Thus the Brownian bridge must stay in a moving interval of width
+$$
+ w(t)=2lc_r\sqrt{t(l-t)}.
+$$
+The center is deterministic, including when the arches are used. Put $a=c_r l^{3/2}$. Then
+$$
+ \Pr(D>r)\le \sqrt{6/\pi}\,a\exp\left(-\frac{\pi^2\log3}{4a^2}\right).
+$$
+
+Indeed the transition operator of Brownian motion constrained to a continuous moving interval over $[u,v]$ has $L^2$ norm at most
+$$
+ \exp\left(-\int_u^v\frac{\pi^2}{2w(t)^2}\,dt\right).
+$$
+For a fixed open interval this follows by the Dirichlet sine expansion with generator $\tfrac12\partial_{xx}$. On each piece of a subdivision use an open interval containing the whole moving interval there, with arbitrarily small extra width. Compose these positive kernels extended by zero and apply the fixed-interval bound to their product. Test on nonnegative functions, which suffices by positivity. The widths converge uniformly as the mesh goes to zero, by continuity of both boundary functions. This proves the inequality for widths bounded away from zero.
+
+Take $u=l/4$, $v=3l/4$. The integral of $1/(t(l-t))$ is $2\log(3)/l$ on this range. At each end the free density $\phi_{l/4}$ restricted to the allowed interval has squared norm at most $w(u)\phi_{l/4}(0)^2$. Apply Cauchy–Schwarz and divide by the total density $\phi_l(0)$ to obtain the stated probability.
+
+Write $c=2+\sqrt3$ and $b=\pi^2\log(3)/(4c^2l^3)$. Since $c_r\le c-r$, one has $c_r/c\le e^{-r/c}$ and $(c/c_r)^2\ge1+2r/c$. Integrating in $r$, with the final exponential integral extended to infinity, gives
+$$
+ E D\le \sqrt{6/\pi}\,\frac{c^2l^{3/2}e^{-b}}{1+2b}.
+$$
+This analytic bound applies at any fresh length $l>1/8$. It makes no use of a particular discretization of the cut locations.
+
+**Computer-assisted.** For the mesh use the [central winning event](#when-can-a-child-save-anything) with $c=1.47+2\sqrt{1-r}$ there. Use $r=0.1$ alone through $n=188$. Above that use $r=0.04,0.10,0.18,0.28,0.42,0.60$, with the increments as weights. Start at site $\lceil n/4\rceil$ and end at $\lfloor3n/4\rfloor$. The same absolute quadrature error applies since there are at most 200 variables and $\sqrt{2\pi n}<40$. For the continuous bound enlarge $2+\sqrt3$ to 3.7321, lower bound $\log3=2\operatorname{atanh}(1/2)$ with twelve terms and lower bound $e^b$ with its first hundred terms, rounding $b$ down. At $n=240$ the resulting mesh credit exceeds $3.027\cdot10^{-8}$ and the continuous debit is below $1.906\cdot10^{-8}$. Multiply the credit by 0.84 and subtract 1.20 times the debit, then multiply by $4l^2$. This proves (N).
+
+The two-sided estimate requires actual continuous negative scores. For the bridge algorithm before guards, on $n=132,136,\ldots,208$ and conditional on endpoint slope of magnitude at most 11, the checker also obtains **strict positivity** using only the single killed barrier and negative grid tests of (M), with sixteen equal saving panels. This uses the unconditioned interior bridge law given the two endpoints.
 
 **What remains.** The Brownian average in (L) still needs an enclosure. The tests in (M) can bound child price tails directly on short nodes. They cover only a small subset of the histories needed in (L). Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
