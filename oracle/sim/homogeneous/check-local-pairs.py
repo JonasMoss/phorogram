@@ -159,10 +159,59 @@ def late(K, H, L, B, v, base, lo, hi, mills):
     return 2*step*total//(M*S*S)
 
 
+def scan(lo, hi, cdf, cdf_hi):
+    """32 levels of the least rolling two-bin increment, fixed and scanned."""
+    def maximum(i):
+        # F(t) = Phi(t)^2 - phi(t)^2 - t phi(t) Phi(t), t=i/M.
+        if i < -8*M:
+            return 0, 1
+        if i < 0:
+            a, b = max(0, S//2-cdf_hi[-i]), S//2-cdf[-i]
+        else:
+            a, b = S//2+cdf[i], min(S, S//2+cdf_hi[i])
+        p, q = lo[abs(i)], hi[abs(i)]
+        u, v = (q*b, p*a) if i >= 0 else (p*a, q*b)
+        left = max(0, ((a*a-q*q)*M-i*u)//(M*S))
+        right = min(S, ceildiv((b*b-p*p)*M-i*v, M*S))
+        assert 0 <= left <= right <= S
+        return left, right
+
+    # For |t| >= 8, phi(t) and the smaller normal tail are at most 1/S.
+    assert hi[-1] <= 1
+    dist = {i: maximum(i) for i in range(-12*M, 8*M+1)}
+    f_lo = f_hi = s_lo = s_hi = 0
+    for j in range(1, 33):
+        # The scan is decreasing in the level, even though its integrand
+        # can have either sign. Evaluate at two separate rounded levels.
+        u = isqrt(j*M*M//2)
+        v = u+(2*u*u < j*M*M)
+        for i in range(-8*M, 8*M):
+            a, b = min(abs(i), abs(i+1)), max(abs(i), abs(i+1))
+            high = hi[a]*dist[i+1-u][1]
+            low = lo[b]*dist[i-v][0]
+            f_hi += 2*high
+            f_lo += 2*low
+            # Maximum at an endpoint, lower minimum allowing an interior vertex.
+            top = max(i*(2*i-u), (i+1)*(2*(i+1)-u))
+            bottom = min(i*(2*i-v), (i+1)*(2*(i+1)-v))
+            if 4*i <= v <= 4*(i+1):
+                bottom = (-v*v)//8
+            s_hi += top*(high if top >= 0 else lo[b]*dist[i-u][0])
+            s_lo += bottom*(low if bottom >= 0 else hi[a]*dist[i+1-v][1])
+    # The omitted tails are positive. Both together cost <= 41 phi(8) per level.
+    tail = 32*41
+    fixed = f_lo//(M*S), ceildiv(f_hi, M*S)+tail
+    best = s_lo//(M**3*S), ceildiv(s_hi, M**3*S)+tail
+    assert 5519*S//10000 < fixed[0] <= fixed[1] < 5531*S//10000
+    assert 13059*S//10000 < best[0] <= best[1] < 13093*S//10000
+    print("32 levels, fixed and scanned in trillionths", fixed, best)
+
+
 def check():
     lo, hi = phi_table()
     cdf = primitive(lo, False)
     cdf_hi = primitive(hi, True)
+    scan(lo, hi, cdf, cdf_hi)
     tail = [max(0, S//2-v) for v in cdf_hi]
     assert tail[-1] == 0
     table = [moments(k, lo, hi, cdf, tail) for k in range(1, 3*N+1)]

@@ -34,6 +34,9 @@ leaves the mean too low to prove the comparison.
 strictly raises the mean over the common list minimum. Including
 [width costs in the pair bound](#pairing-points-one-bin-apart) gives
 a lower sum above $0.321295$ for the local test at zero price.
+[Using only the total noise increment](#what-the-total-increment-can-certify)
+for a pair leaves too much freedom even if the path determines
+which pair to test.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
@@ -2810,6 +2813,141 @@ probability exceeds $125$ millionths before rounding, and
 $b+1/d>r_*$. These are separate consequences of the pair test.
 Adding them to the integrated pair bound would count paths twice.
 
+### What the total increment can certify
+
+**Proposition (Paper).** In the [pair calculation](#pairing-points-one-bin-apart)
+suppose we try to exclude a cheap pair at $x,x+1$ using only the
+outer cuts, widths, overlaps and **sum** of the two noise increments.
+In particular, when testing two adjacent bins, allow any split of
+that sum between them, and let other bins pay only the baseline.
+This relaxation gives a ceiling on all three paired events above,
+even if their passage tests are sharpened. It need not apply when
+checking the noise height at the common cut, enforcing consistency
+across pairs or [comparing scores](#one-new-cut-in-place-of-two).
+
+In floor units put
+$$
+ X(a)=B(a+2)-B(a),\qquad
+ V_x=\min_{x-1\le a\le x} X(a)^2/4,\qquad
+ V_*=\max_{-1\le x\le0} V_x .
+$$
+The scaled excess one can certify this way at $x$ is at most $V_x$,
+both for the average at the pair and for the central loss. In fact
+$$
+ E V_x=\frac12-\frac{3\sqrt3}{4\pi},\qquad
+ E V_*=\frac13-\frac{\sqrt3}{4\pi}.
+$$
+Thus at $d=1.9$, integrating the pair bounds over $x$ can give at
+most $b+E V_x/d<0.3464$. Even choosing the best pair for the
+central loss on each path gives at most $b+E V_*/d<0.4038$.
+This proof has had no independent AI review. No human has read this.
+
+**Why two unit bins suffice for the ceiling.** Use
+$[a,a+1],[a+1,a+2]$ with $x-1<a<x$. They cover the respective
+points, and one can extend the unit lattice into both endpoint
+strips. Allowing each increment to equal $X(a)/2$ gives the same
+scaled excess at both points. The two central overlaps sum to at
+most two, so their contribution to the central average is at most
+that same excess. Take limits at the ends of the range for $a$.
+The relaxed assignment may disagree with $B(a+1)$. Consequently
+these ceilings only limit the proof method. The actual minima $U$
+and $Q_{23}$ can exceed them.
+
+**Moving the pair.** For $0<h\le2$ let $G(h)$ be the mean of the
+minimum of $X^2/4$ on an interval of length $h$. Write $P_h(c)$
+for the probability that $|X|>c$ throughout such an interval,
+where $c\ge0$.
+On a mesh of $n+1$ pair positions from $-1$ to zero, successful
+positions at any given threshold are consecutive. Indeed any two
+unit windows of starting points overlap or touch. Success on both
+implies success on their union. Counting the first position and
+transitions from failure to success gives
+$$
+ \Pr\{\max_{\rm mesh} V_x>c^2/4\}
+ =P_1(c)+n[P_1(c)-P_{1+1/n}(c)] .
+$$
+The identical formula holds for the mean with $G$ in place of
+$P$. Pass to dyadic refinements by continuity and monotone
+convergence. Thus $E V_*=G(1)-G'(1)$ and the tail likewise uses
+the value minus the derivative in $h$ at one.
+
+**Computing the mean.** The covariance on $[0,h]$ is $2-|s-t|$.
+Given endpoints $u+v,u-v$, the process is linear interpolation
+plus a bridge of variance rate two, by subtracting covariances.
+Here $u,v$ are independent centred normals of variances
+$R=2-h/2$, $L=h/2$ respectively. By reflection, conditional survival
+above $c$ has probability
+$$
+ 1_{\{u>c+|v|\}}\left(1-e^{-((u-c)^2-v^2)/h}\right).
+$$
+Integrate against $c\,dc$ over $c>0$, accounting for both signs
+and the factor $1/4$. For $\alpha=\arctan\sqrt{R/L}$, the first
+term gives
+$$
+ \tfrac12 E(u-|v|)_+^2
+ =\frac1\pi\int_0^\alpha
+   (\sqrt R\cos t-\sqrt L\sin t)^2\,dt
+ =\frac{\alpha-\sqrt{RL}/2}{\pi}
+$$
+in polar coordinates of the standardised variables.
+In the subtracted term the factor in $v$ cancels its normal
+exponential. Put $r=u-c$, integrate over $|v|<r$, then use polar
+coordinates of $u/\sqrt R,r/\sqrt L$. This gives
+$$
+ \frac1{\pi\sqrt{RL}}\int_{u>r>0}(u-r)r
+           e^{-u^2/(2R)-r^2/(2L)}\,du\,dr
+ =\frac{\sqrt{RL}-L\alpha}{\pi}.
+$$
+Subtracting gives $G(h)=((1+L)\alpha-3\sqrt{RL}/2)/\pi$
+and $G'(h)=(\alpha-\sqrt{R/L})/(2\pi)$.
+
+**Consequences for the 32 levels (Computer-assisted).** For
+$N(v)=\sum_{j=1}^{32}1_{\{8v>j\}}$ the [integer checker](../sim/homogeneous/check-local-pairs.py)
+gives
+$$
+ 0.5519<E N(V_x)<0.5531,\qquad
+ 1.3059<E N(V_*)<1.3093.
+$$
+So a [sum of eight](#how-much-do-crossings-contribute) requires
+other information on more than $20.9\%$ of paths. Indeed if the
+method credits at most $N(V_*)$ levels off an event $F$, its mean
+credit is below $1.3093+32\Pr(F)$. This permits choosing a fresh
+pair for each level. The calculation has had no independent AI
+review. No human has read this.
+
+To reproduce the bounds, write $\varphi,\Phi$ for the standard
+normal density and distribution function. For independent standard
+Brownian motions $W_1,W_2$, let
+$$
+ F(z)=\Pr\{\max_{0\le t\le1}(W_1(t)+W_2(1-t))\le z\}
+ =\Phi(z)^2-\varphi(z)[\varphi(z)+z\Phi(z)] .
+$$
+Condition on the two independent endpoints and reflect the bridge
+as in the [unit-bin formula](#how-many-paths-must-the-score-comparison-cover).
+The common increment on $[h,2]$ has variance $2-h$. The remaining
+parts have the law of the two motions in $F$ scaled by $\sqrt h$.
+Thus
+$$
+ \begin{aligned}
+ P_h(c)&=2\int_{\mathbb R}\varphi(y)
+ F\left(\frac{\sqrt{2-h}\,y-c}{\sqrt h}\right)dy,\\
+ \Pr\{V_*>c^2/4\}
+ &=\int_{\mathbb R} y(2y-c)\varphi(y)F(y-c)\,dy .
+ \end{aligned}
+$$
+For the second line differentiate in $h$ at one and integrate by
+parts in $y$. The bounded derivative of $F$ gives Gaussian
+domination in a neighbourhood of one.
+
+Round each $c=\sqrt{j/2}$ either way on the grid of step $1/2400$,
+using monotonicity of the probabilities. On $[-8,8]$ use this same
+mesh for $y$. Enclose $F$ by its endpoint values, $\varphi$ by
+distance from zero, and the quadratic by its endpoints and any
+interior vertex. Reverse bounds on the positive factors for a
+negative multiplier. The two omitted tails together cost at most
+$41\varphi(8)$ per level by integration by parts. Use the normal
+tables of the [paired integral](#pairing-points-one-bin-apart).
+
 ### One new cut in place of two
 
 **Proposition (Computer-assisted).** At $d=1.9$ and zero price,
@@ -3107,6 +3245,23 @@ Obtain tails by subtraction, reflect for negative intervals, and
 round probabilities and conditional moments outwards at $10^{-8}$.
 All subsequent arithmetic is exact. The resulting upper bound,
 rounded upwards, is $0.598257$.
+
+**Necessary contribution from three bins against two (Computer-assisted).**
+If the [32-level sum](#how-much-do-crossings-contribute) reaches
+eight at $d=1.9$ and price zero, then
+$$
+ \Pr(Q_{23}>Q_3)>0.1087,\qquad
+ \Pr(Q_{23}-Q_3>0.1315)>0.0492 .
+$$
+Indeed the four unit lattices all pass the three-to-three test
+by rigidity. With $N_3$ the count of levels cleared by $Q_3$, the
+four-phase bound gives $E N_3\le8d(E Q_3-b)<4.5215$.
+Thus $E(N-N_3)>3.4785$. The difference lies in $[0,32]$,
+so it is positive with probability above $3.4785/32$ and at least
+three with probability above $1.4785/30$. Crossing three levels
+costs more than $2/(8d)$. These are necessary conditions for this
+particular sum. This deduction has had no independent review.
+No human has read this.
 
 ### A tent of arbitrary height
 
@@ -3681,13 +3836,16 @@ uses a movable cut and proves a strict gain over $U$, still small.
 triple](#testing-every-triple). The [joint recursion](#bounding-the-joint-minimum-on-a-height-box)
 already checks one height box at a time. Aim for a sum of eight in
 the [32-level test](#how-much-do-crossings-contribute). The
-[centred pair](#pairing-points-one-bin-apart) gives a first lower
-bound at each of the first eight levels. Take the larger of that
-and a box sum at each level unless disjointness is proved. A box can
-contribute even if both minima lie on the same side of $r_*$.
-Group paths by bounds on Brownian heights near the central cuts.
-Use the local recursion to eliminate a whole group of cheap lists
-before refining the outside cells. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
+[total increment ceiling](#what-the-total-increment-can-certify)
+rules out reaching eight by refining the outward maxima alone.
+Keep the height of the common cut. Group possible cuts by intervals
+inside the central window and bound the two separate noise increments
+using that same height. Compare each triple with a cut at the lowest
+available height between its outer cuts, then refine the outside
+cells only for lists still cheap. The [four-phase bound](#why-moving-the-cuts-alone-cannot-suffice)
+gives a necessary frequency for the three-to-two test. Take the
+larger of the [centred pair](#pairing-points-one-bin-apart) and a
+box sum at each level unless disjointness is proved. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
 rules out relying on large peaks alone.
 
 ## Risk from the width and price derivatives

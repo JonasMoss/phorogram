@@ -2791,6 +2791,8 @@ suggests requiring every triple to beat both two-bin and three-bin
 replacements. On some paths this [crosses the benchmark](knot-noise.md#when-the-two-tests-require-different-cuts)
 even though each test alone allows a cheaper list. The [sum over 32
 levels](knot-noise.md#how-much-do-crossings-contribute) also credits
-gains on paths that stay on one side of the benchmark. Bounding the
+gains on paths that stay on one side of the benchmark. The
+[total increment ceiling](knot-noise.md#what-the-total-increment-can-certify)
+shows why the heights at the interior cuts matter. Bounding the
 mean of the [joint minimum](knot-noise.md#testing-every-triple) remains open.
 A bound at this pair would still leave the other widths and prices to check.
