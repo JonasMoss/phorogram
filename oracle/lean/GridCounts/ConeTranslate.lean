@@ -10,7 +10,7 @@ import Mathlib.Tactic
 In oracle/notes/ratio-one-general.md, §3, Lemma 1, the test at b uses
 two extra anchors on its buffers. These are needed for the guard proof
 but are not made available to any competitor. Restrict only to the
-actual lattice in the fitted interval inside [0,T].
+actual lattice in the fitted interval inside [D,T].
 -/
 
 open Set
@@ -18,7 +18,7 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
-variable {a u b R T t price : ℝ} {Y : ℝ → ℝ} {x : ℕ → ℝ} {n : ℕ}
+variable {a u b R D T t price : ℝ} {Y : ℝ → ℝ} {x : ℕ → ℝ} {n : ℕ}
 
 private def shiftedSites (a u b A B : ℝ) := latticeSites (a-b) u ∩ Icc (A-b) (B-b)
 
@@ -60,7 +60,7 @@ private theorem mem_local (hR : 0 < R) {z : ℝ} (hz : z ∈ latticeSites (a-b) 
   ⟨Or.inl hz, by linarith [h.1],by linarith [h.2]⟩
 
 private theorem extend_spike {A B : ℝ} (e : ReferenceSpike (localSites a u b R) Y t)
-    (hD : Distant Y b T R) (hR : 0 < R) (h0 : 0 ≤ A) (hT : B ≤ T)
+    (hD : Distant Y (b-D) (T-D) R) (hR : 0 < R) (h0 : D ≤ A) (hT : B ≤ T)
     (ha : A ≤ b-256) (hb : b+257 ≤ B) :
     ReferenceSpike (shiftedSites a u b A B) Y t := by
   have ht := abs_le.mp e.centre
@@ -122,10 +122,10 @@ original lattice. The same site works simultaneously for all intervals
 crossing the buffers and all prices in the stated range. -/
 theorem ReferenceSpike.shift_knot
     (e : ReferenceSpike (localSites a u b R) (shiftedPath Y b) t)
-    (hD : Distant (shiftedPath Y b) b T R) (hR : 0 < R)
+    (hD : Distant (shiftedPath Y b) (b-D) (T-D) R) (hR : 0 < R)
     (hu : 0 < u) (hf : u ≤ 1/10^11) (hl : -(u/10^13) ≤ price) (hp : price ≤ 1/10^26)
     (hx : BestPath (latticeSites a u) (fee Y id price) x n)
-    (hl0 : 0 ≤ x 0) (hr0 : x n ≤ T) (ha : x 0 ≤ b-256) (hb : b+257 ≤ x n) :
+    (hl0 : D ≤ x 0) (hr0 : x n ≤ T) (ha : x 0 ≤ b-256) (hb : b+257 ≤ x n) :
     ∃ k, 0 < k ∧ k < n ∧ x k = b+t := by
   have he := extend_spike e hD hR hl0 hr0 ha hb
   have h := translate_linear hx b
@@ -168,10 +168,10 @@ and centering hypotheses are local to the fitted interval, so this also
 allows different targets on different crossing intervals. -/
 theorem ReferenceSpike.shift_histogram {M f q : ℝ → ℝ} {s : ℝ}
     (e : ReferenceSpike (localSites a u b R) (shiftedPath Y b) t)
-    (hD : Distant (shiftedPath Y b) b T R) (hR : 0 < R)
+    (hD : Distant (shiftedPath Y b) (b-D) (T-D) R) (hR : 0 < R)
     (hu : 0 < u) (hf : u ≤ 1/10^11) (hl : -(u/10^13) ≤ price) (hp : price ≤ 1/10^26)
     (hx : BestPath (latticeSites a u) (histogramFee M q price) x n)
-    (hl0 : 0 ≤ x 0) (hr0 : x n ≤ T) (ha : x 0 ≤ b-256) (hb : b+257 ≤ x n)
+    (hl0 : D ≤ x 0) (hr0 : x n ≤ T) (ha : x 0 ≤ b-256) (hb : b+257 ≤ x n)
     (hc : CentredOn (latticeSites a u ∩ Icc (x 0) (x n)) M f Y) (hs : |s| = 1)
     (hF : SlopeOn (x 0) (x n) s f) (hq : SlopeOn (x 0) (x n) s q) :
     ∃ k, 0 < k ∧ k < n ∧ x k = b+t := by
