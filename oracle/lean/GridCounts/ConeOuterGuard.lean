@@ -142,4 +142,60 @@ theorem rightGuard_prob (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
     linarith [add_one_le_exp 20]
   linarith
 
+private theorem reverse_unit (h : IsBrownianReal W P) :
+    P.map (reverseWindow ∘ brownianWindow W 0 1) = P.map (brownianWindow W 0 1) := by
+  have hm := brownianWindow_meas h 0 1
+  refine window_unit_law (reverse_preBrownian h.toIsPreBrownianReal) h.toIsPreBrownianReal
+    (reverseWindow_meas.comp_aemeasurable hm) hm ?_ (brownianWindow_unit h)
+  filter_upwards [brownianWindow_unit h] with ω hω u
+  have hu : u.val.toNNReal ≤ 1 := by
+    rw [← Real.toNNReal_one]
+    exact Real.toNNReal_mono u.property.2
+  have he : (1-u.val).toNNReal = 1-u.val.toNNReal := by
+    apply NNReal.eq
+    rw [Real.coe_toNNReal _ (sub_nonneg.mpr u.property.2), NNReal.coe_sub hu,
+      Real.coe_toNNReal _ u.property.1, NNReal.coe_one]
+  simp only [Function.comp_apply, reverseWindow, ContinuousMap.coe_mk, hω,
+    unitInterval.coe_symm_eq, he, show (1:I).val = 1 from rfl, Real.toNNReal_one, max_eq_right hu]
+
+private theorem reverse_scaled (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
+    P.map (reverseWindow ∘ windowMk h a d) = P.map (windowMk h a d) := by
+  have hs : Measurable (fun x : Path => √d • x) :=
+    ((continuous_const (y := √d)).smul (continuous_id (X := Path))).measurable
+  have he : reverseWindow ∘ (fun x : Path => √d • x) =
+      (fun x : Path => √d • x) ∘ reverseWindow := by
+    ext f u
+    simp only [Function.comp_apply, reverseWindow, ContinuousMap.coe_mk, smul_apply, smul_sub]
+  rw [← Measure.map_map reverseWindow_meas (windowMk_meas h _ _), windowMk_law h ha hd,
+    Measure.map_map reverseWindow_meas hs, he, ← Measure.map_map hs reverseWindow_meas,
+    AEMeasurable.map_map_of_aemeasurable reverseWindow_meas.aemeasurable
+      (brownianWindow_meas h 0 1), reverse_unit h]
+
+/-- Reading increments backwards makes the two guard probabilities equal. -/
+theorem leftGuard_eq_rightGuard (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
+    P.real {ω | windowMk h a d ω ∈ leftGuard d} =
+    P.real {ω | windowMk h a d ω ∈ rightGuard d} := by
+  have he : {ω | windowMk h a d ω ∈ leftGuard d} =
+      (reverseWindow ∘ windowMk h a d) ⁻¹' rightGuard d := by
+    ext ω
+    constructor
+    · intro hw v
+      have hv := hw (unitInterval.symm v)
+      simpa only [Function.comp_apply, reverseWindow, ContinuousMap.coe_mk,
+        unitInterval.coe_symm_eq, sub_sub_cancel] using hv
+    · intro hw v
+      have hv := hw (unitInterval.symm v)
+      simpa only [Function.comp_apply, reverseWindow, ContinuousMap.coe_mk,
+        unitInterval.coe_symm_eq, unitInterval.symm_symm] using hv
+  have hm := (rightGuard_closed d).measurableSet
+  rw [he, measureReal_def,
+    ← Measure.map_apply (reverseWindow_meas.comp (windowMk_meas h _ _)) hm,
+    reverse_scaled h ha hd, Measure.map_apply (windowMk_meas h _ _) hm]
+  rfl
+
+theorem leftGuard_prob (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
+    1/2 ≤ P.real {ω | windowMk h a d ω ∈ leftGuard d} := by
+  rw [leftGuard_eq_rightGuard h ha hd]
+  exact rightGuard_prob h ha hd
+
 end OracleCount.GridCone
