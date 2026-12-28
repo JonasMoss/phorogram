@@ -20,8 +20,10 @@ At $w=1/n^2$ itself we can [control the corrected scores](#the-corrected-scores-
 without yet identifying the same-sample loss.
 All widths between $n^{-K}$ and $n^{-2}$ are open for the loss on
 the same sample, as is $w=1/n$. Here $K$ is large and not computed.
-For a different experiment with observation cuts see
-[the RMG result](#the-rmg-penalty-at-one-over-n) below.
+For observation cuts at $w=1/n$ and the same linear density, the
+[irregular RMG rule with coefficient one](#removing-the-count-cap)
+attains forward KL hindsight over all feasible counts
+(Computer-assisted, unrefereed).
 The first conclusions are for $f=1/2+x$ only.
 
 An AI agent refereed the original sections at commit 08538e8f and found one estimate
@@ -1126,7 +1128,7 @@ $$
  D_{\hat k}/T\to g_0\quad\text{in }L^1.
 $$
 In fact this attains [hindsight over all feasible counts](#the-count-oracle-beyond-twice-the-critical-count).
-The shorter argument below suffices for a comparison through $2u_0d$. The count cap is an additional restriction.
+The shorter argument below suffices for a comparison through $2u_0d$. A [computer-assisted bound](#removing-the-count-cap) then removes the cap on RMG itself.
 The question here is forward KL, distinct from the squared error
 question in [Fit then count](fit-then-count.md#4-the-rmg-penalty-with-an-imposed-width-of-1n-is-a-separate-question).
 No AI agent has refereed this argument and no human has read it.
@@ -1677,3 +1679,138 @@ The minimum over $v>0$ of $G(v)+p v$ is $3g_0 p^{2/3}$.
 Since $1/5>3^{-3/2}$, take $\epsilon$ small to get a strict gap
 above $g_0$. Together with the earlier bounded-count comparison this
 proves the full count oracle claim.
+
+### Removing the count cap
+
+**Computer-assisted.** For the same linear density and observation-cut
+experiment at $w=1/n$, the maximiser of log likelihood minus $p(k)$
+over **all feasible counts** has
+$$
+ \hat k/d\longrightarrow u_0\ \text{in probability},\qquad
+ E\,{\rm KL}(f\Vert\hat f_{\hat k})\sim
+ E\min_k{\rm KL}(f\Vert\hat f_k)\sim g_0 (x/n)^{2/3}.
+$$
+This uses the irregular arm with coefficient one. It does not cover
+the combined procedure, a greedy shortlist, or the real-cut experiment
+with smoothing. The numerical inequalities below use Arb interval
+arithmetic outside Lean. No AI agent has refereed this proof and no
+human has read it.
+
+It suffices to exclude $k>n^{.95}$ except with probability
+$O(n^{-10})$. The width floor and the minimum density
+ensure that every interior bin has $y\ge1/2$.
+For independent mean-one exponentials with partial sums $Y_r$ define
+$$
+ W_q=\sup_{r\ge1:\,Y_r\ge1/2}(A(r,Y_r)-r/q)_+ .
+$$
+Take $q=n/k$, $t=\log(q-1)$. For $t\ge1$ and an independent copy
+$W'_q$, the needed numerical bound is
+$$
+ \frac q2 E(W_q+W'_q-2t)_+ < .99 .                         \tag{23a}
+$$
+
+**Applying the bound.** Use a rate-one Poisson process from zero,
+conditioning on the total as before. For an internal cut between two
+interior bins, charge half of each adjacent reward after deducting its
+count divided by $q$. The charge is at most $t$ plus half the
+positive part in (23a), scanning spacings left and right from this
+cut. Sum the latter nonnegative excess over **all** observation
+indices, regardless of selection. Boundary bins and missed halves
+cost $O(L)$ by the interval event. This gives simultaneously
+$$
+ \sum A\le k(1+t+.995)+O(L).
+$$
+Indeed for this comparison truncate each scan to $r\le n^{.1}$
+and height $C L$, sufficient since $q\le n^{.05}$ and $A\le CL$
+on all actual bins. Extend the independent exponential sequence
+at either end if necessary. Each fixed index uses two independent
+walks before conditioning. Split indices by residue modulo
+$2\lceil n^{.1}\rceil+1$ and apply Hoeffding within each class.
+A total deviation $.005k$ has failure smaller than every inverse
+power even after summing over counts and conditioning. By Stirling,
+$$
+ p(k)\ge k[1+t+q\log(q/(q-1))]-O(L)
+       \ge k(2+t)-O(L).
+$$
+For larger $k$ with $k/n\ge 1/(1+e)$, use the log-sum inequality
+to split all but the final bin into single spacings. Their total
+$A$ is bounded above by the sum of $A(1,E_i)=E_i-1-\log E_i$ on
+the first $n$ exponentials. This has mean per point Euler's constant
+below $.58$ and an exponential upper tail at $.65n$. The final bin
+costs $O(L)$. The penalty divided by $n$ exceeds $.8$ eventually
+by concavity of binary entropy plus the count fraction, checking
+both endpoints. In both cases the bound $-B-X\le Cn^{1/3}$ and
+the trial of cost $O(T)$ exclude the counts. The capped result now
+applies with $K=\lfloor n^{.95}\rfloor$, since even on the exceptional
+set forward loss is bounded by $O(L)$ per observation.
+
+#### Certificate for the two scans
+
+Write $F(s)=\Pr(W_q\ge s)$ for $s>0$ and set $F(0)=1$.
+By splitting the excess according to whether each summand exceeds
+$2t$, or directly by integration,
+$$
+ \tfrac12 E(W_q+W'_q-2t)_+
+ =\int_{2t}^\infty F(s)\,ds+
+   \tfrac12\int_0^{2t}F(s)F(2t-s)\,ds .
+$$
+For $t\ge26$ use geometric blocks $a\le r\le1.1a$ starting at
+$a=1$ (real endpoints). If $A\ge s+r/q$, then $A/r\ge
+(s+a/q)/(1.1a)$. Use the exponential likelihood martingale from
+the endpoint scan at each of the two rates optimal for this last
+per-spacing deviance: if $z-1-\log z$ equals the latter, the rate
+is $1/z$. Beyond the corresponding boundary the log martingale is
+at least $(s+a/q)/1.1$. Sum Ville's bound over sides and blocks.
+The decreasing sum of $\exp(-a/(1.1q))$ is at most
+$1+(\log(1.1q)+1)/\log(1.1)$ by integral comparison. Thus
+$F(s)\le 25(t+1)e^{-s/1.1}$. Substitution gives an upper bound
+$$
+ q e^{-2t/1.1}[27.5(t+1)+625t(t+1)^2]<.02
+$$
+for (23a), decreasing from $t=26$.
+
+For $1\le t\le26$ run [rmg_bound.py](../sim/lscount/rmg_bound.py)
+with Python 3 and python-flint 0.9.0. All 114 interval checks pass.
+The largest certified bound is below $.798$.
+Here are the details of the certificate.
+
+* For $t\in[t_0,t_0+\delta]$ use $Q=1+\exp(t_0+\delta)$ for $q$
+  everywhere and $t_0$ in the threshold, by monotonicity.
+  Use $\delta=1/10$ up to 9 and $1/2$ thereafter.
+  Bound each integral by rectangles of width $\delta$, using the
+  smaller argument for **each** tail factor. Stop the first integral
+  at $2t_0+10$. The remaining integral is at most
+  $2Q e^{-2t_0-10}$ by summing the fixed-rank gamma Chernoff bounds.
+* At positive mesh level $s$ let $l_r<r<u_r$ solve
+  $A(r,y)=s+r/Q$. Both increase. The lower boundary is convex and
+  the upper concave by convexity of the deviance sublevel region
+  after subtracting $r/Q$. Through rank 32 sum upper crossings from
+  below the previous boundary. The probabilities are
+  $e^{-u_r}u_{r-1}^{r-1}/(r-1)!$ (at one use $e^{-u_1}$).
+  For lower crossings start at the first $l_r\ge1/2$, allowing
+  **all** $Y_r\le l_r$ from then on. At that first rank use
+  $G_r(l_r)$, where $G_r$ is the unit-rate gamma CDF of shape $r$.
+  At subsequent ranks the probability of crossing from above is
+  $G_r(l_r)-G_{r-1}(l_{r-1})+e^{-l_r}l_{r-1}^{r-1}/(r-1)!$.
+  These formulas integrate the last exponential. They overcount
+  repeated crossings, which is harmless.
+* Thereafter take blocks $r$ to $2r$ doubling from 32. For either
+  boundary the chord through its values at these ranks is easier
+  to cross. Write $y$ for its initial value, $c$ for its slope
+  and choose the nontrivial solution $\lambda$ of
+  $\log\lambda=(\lambda-1)c$. It exceeds one on the lower side
+  and is below one on the upper. The martingale
+  $\lambda^j e^{(1-\lambda)Y_j}$ is constant on the chord.
+  Starting at rank $r$ on the safe side, the crossing bound is
+  $\exp((\lambda-1)y-r\log\lambda)$ times
+  $1-G_r(\lambda y)$ on the lower side or $\lambda G_r(\lambda y)$
+  on the upper. Indeed integrate the initial martingale over the
+  safe half-line by changing rate. At the first upper crossing the
+  memoryless exponential overshoot multiplies the expected stopped
+  value there by $1/\lambda$. For $r>4096$ simply bound the factors
+  by one. On either side also take the smaller of this and the
+  geometric block bound $e^{-(s+r/Q)/2}$ above.
+* Stop once $r/Q>80$. Remaining ranks contribute at most
+  $2Qe^{-s-80}$ by fixed-rank tails. The code uses outward bounds
+  for the gamma probabilities and checks the final inequality before
+  converting any result to text.

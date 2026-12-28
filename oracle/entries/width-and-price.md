@@ -388,6 +388,12 @@ analogue, AIC has $q=0$ and BIC has $q=\frac34$, where $s^2+2/s\approx3.15$. The
 Rozenholc, Mildenberger and Gather charges $L+O(\log L)$ at the margin, which has $q=1$. In the local model that
 price is on the bad side of the window (Paper, [refereed](../reviews/logarithm-referee.md) by an AI agent).
 
+For forward KL at $w=1/n$ the irregular RMG penalty with coefficient
+one [attains the count oracle](../notes/likelihood-count.md#removing-the-count-cap)
+for $f(x)=1/2+x$ on the known unit interval, using observation cuts
+and exact optimisation over all counts (Computer-assisted, unrefereed).
+The squared-error comparison remains open.
+
 At real sample sizes this says little (Simulation, [design and code](../sim/lscount/README.md)). The table gives $n^{2/3}$ times the squared error,
 divided by $\int(f|f'|)^{2/3}$, at $n=10^3,10^4,10^5$.
 
