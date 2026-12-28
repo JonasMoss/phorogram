@@ -2448,8 +2448,14 @@ Return the corresponding **full-sample** fit. For $u=0$ the correction
 is unbiased for the mean optimism at size $b$. For $u>0$ the validation
 term targets only the contribution from the longer training bins.
 There is no claim of conditional unbiasedness given the full fit.
-The cutoff and validation size are
-theoretical choices.
+The cutoff and validation size are theoretical choices.
+
+[split_cic_scores](../sim/linear_time/fit.py) takes the unsorted sample,
+the width and a function returning fitted partitions in count order.
+It reserves the last $v$ observations before sorting, calls the supplied
+optimiser twice and returns the full partitions and scores. Take the
+partition at the smallest score. The guarantee concerns the entire
+list. Generating it may be impractical at tiny widths.
 
 **Attainment.** With $H_n=E\min_k L_k$ the selected expected loss
 satisfies $E L_{\hat k}/H_n\to1$. For $w=o(n^{-1/3})$ the cost of restricting

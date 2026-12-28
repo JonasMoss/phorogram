@@ -6,7 +6,7 @@ from itertools import product
 from pathlib import Path
 import numpy as np
 from certificate import certify
-from fit import Fit, cic_scores, fit, _scatter, _pilot, _fit_grid
+from fit import Fit, cic_scores, split_cic_scores, fit, _scatter, _pilot, _fit_grid
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE.parents[2] / ".lake" / "spline-study"
@@ -111,8 +111,38 @@ def check_cic():
     np.testing.assert_allclose(values[1], total, rtol=1e-13)
 
 
+def check_split_cic():
+    """Compare with direct pointwise validation on a small supplied list."""
+    x = np.array([.25, .2, .45, .9, .3, .31, .8, .1, .5, .7, .25, .6, .4, .7, .8, .9])
+    b = 11
+    for width in [1/256, 1/32]:
+        def candidates(z, w):
+            assert w == width and len(z) in (b, len(x))
+            np.testing.assert_array_equal(z, x[:len(z)])
+            left = .25 if len(z) == b else .5
+            return [[0, 1], [0, left, 1], [0, left, left + w, 1],
+                    [0, .125, .25, .5, 1]]
+
+        cuts, scores = split_cic_scores(x, width, candidates)
+        expected = []
+        cutoff = 1/16 if width == 1/256 else 0
+        for full, train in zip(cuts, candidates(x[:b], width)):
+            value = 0.
+            for l, r in zip(full, full[1:]):
+                mass = np.mean((x >= l) & (x < r))
+                value += (1 if r-l <= cutoff else -1) * mass**2 / (r-l)
+            y = np.zeros(len(x))
+            for l, r in zip(train, train[1:]):
+                if r-l > cutoff:
+                    mask = (x >= l) & (x < r)
+                    y[mask] = mask[:b].mean() / (r-l)
+            expected.append(value + 2*(y[:b].mean()-y[b:].mean()))
+        np.testing.assert_allclose(scores, expected, atol=1e-14)
+
+
 def main():
     check_cic()
+    check_split_cic()
     rng = np.random.default_rng(934201)
     for n in (1,2,8,63,64):
         brute(rng.random(n))

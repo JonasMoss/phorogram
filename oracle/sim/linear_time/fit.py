@@ -1,7 +1,8 @@
 """Floating-point reference for oracle/lean/LinearTime on the unit interval.
 
 Only NumPy is required. Inputs are in [0, 1) under the project's half-open
-bin convention. The exact arithmetic statement is in Theorem.lean.
+bin convention. The exact arithmetic statement for fit is in Theorem.lean.
+The two CIC scorers implement sections 10 and 12 of count-optimism.md.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -148,6 +149,14 @@ def fit(sample, *, multiplier=1):
     return Fit(edges, heights, scores, level, nodes, g, loss)
 
 
+def _edges(edges):
+    e = np.asarray(edges, dtype=float)
+    if (e.ndim != 1 or len(e) < 2 or e[0] != 0 or e[-1] != 1
+            or not np.all(np.diff(e) > 0)):
+        raise ValueError("Expected increasing bin edges from 0 to 1")
+    return e
+
+
 def cic_scores(sample, partitions):
     """Score full-sample empirical histograms by distance to the CV spline.
 
@@ -160,10 +169,7 @@ def cic_scores(sample, partitions):
     knots = np.arange(len(nodes)) / (len(nodes) - 1)
     scores = []
     for edges in partitions:
-        e = np.asarray(edges, dtype=float)
-        if (e.ndim != 1 or len(e) < 2 or e[0] != 0 or e[-1] != 1
-                or not np.all(np.diff(e) > 0)):
-            raise ValueError("Expected increasing bin edges from 0 to 1")
+        e = _edges(edges)
         mass = np.diff(np.searchsorted(x, e)) / len(x)
         # Integrate on the common refinement. Subtract the histogram
         # before squaring to avoid cancellation for nearly identical fits.
@@ -180,3 +186,45 @@ def cic_scores(sample, partitions):
     if not scores:
         raise ValueError("Expected at least one partition")
     return np.asarray(scores)
+
+
+def split_cic_scores(sample, width, fit_list):
+    """Fit twice and return (full partitions, scores) in matching order.
+
+    Supply unsorted iid data. fit_list(x, width) must return empirical
+    least-squares partitions as edge vectors, one per feasible count in
+    increasing order. The caller supplies the optimizer. Minimize scores.
+    """
+    x = np.asarray(sample, dtype=float)
+    if x.ndim != 1 or x.size < 3 or not np.all((0 <= x) & (x < 1)):
+        raise ValueError("Expected at least three observations in [0, 1)")
+    if not 0 < width <= 1:
+        raise ValueError("Expected a width in (0, 1]")
+    n = x.size
+    b = n - int(n / np.log(n))
+    cutoff = 1/n if n*n*width <= n**(1/8) else 0.
+    train, valid = np.sort(x[:b]), np.sort(x[b:])
+    full = np.sort(x)
+    partitions, scores = [], []
+    for k, (a, t) in enumerate(zip(fit_list(x.copy(), width),
+                                   fit_list(x[:b].copy(), width),
+                                   strict=True), 1):
+        a, t = _edges(a), _edges(t)
+        if len(a) != k+1 or len(t) != k+1:
+            raise ValueError("Expected consecutive counts starting at one")
+        # Reverse the short-bin rewards without subtracting huge totals.
+        mass = np.diff(np.searchsorted(full, a)) / n
+        lengths = np.diff(a)
+        reward = mass**2 / lengths
+        score = np.where(lengths <= cutoff, reward, -reward).sum()
+        # The training cutpoints, including the set of short bins, may differ.
+        lengths = np.diff(t)
+        keep = lengths > cutoff
+        p = np.diff(np.searchsorted(train, t))[keep] / b
+        q = np.diff(np.searchsorted(valid, t))[keep] / (n-b)
+        score += 2 * np.sum((p-q) * p / lengths[keep])
+        partitions.append(a.copy())
+        scores.append(score)
+    if not scores:
+        raise ValueError("Expected at least one partition")
+    return partitions, np.asarray(scores)
