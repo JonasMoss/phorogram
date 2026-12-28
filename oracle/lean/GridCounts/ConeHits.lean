@@ -54,12 +54,11 @@ def blockHit (S : Set ℝ) (A B : ℝ) : Set C(unitInterval, ℝ) :=
 theorem blockHit_meas (hs : S.Countable) (A B : ℝ) : MeasurableSet (blockHit S A B) :=
   hit_meas hs (fun _ => (ContinuousMap.measurable_eval _).sub (ContinuousMap.measurable_eval _))
 
-/-- The test on the continuous window agrees almost surely with the test
-on the Brownian increments from the chosen origin. -/
-theorem blockHit_ae (h : IsBrownianReal W P) {A B b : ℝ} (ha : A < 0) (hb : 0 < B)
-    {S : Set ℝ} (hs : S ⊆ Icc A B) :
-    ∀ᵐ ω ∂P, windowMk h (b+A) (B-A) ω ∈ blockHit S A B ↔
-      hit S (fun z => W (b+z).toNNReal ω - W b.toNNReal ω) := by
+/-- On the whole window the reconstructed increment path agrees almost
+surely with the Brownian path relative to the chosen origin. -/
+theorem blockPath_ae (h : IsBrownianReal W P) {A B b : ℝ} (ha : A < 0) (hb : 0 < B) :
+    ∀ᵐ ω ∂P, EqOn (blockPath A B (windowMk h (b+A) (B-A) ω))
+      (fun z => W (b+z).toNNReal ω - W b.toNNReal ω) (Icc A B) := by
   have hd := sub_pos.mpr (ha.trans hb)
   filter_upwards [windowMk_ae h (b+A) (B-A)] with ω hw
   have time (z : ℝ) (hz : z ∈ Icc A B) :
@@ -72,10 +71,17 @@ theorem blockHit_ae (h : IsBrownianReal W P) {A B b : ℝ} (ha : A < 0) (hb : 0 
     ring
   have h0 := time 0 ⟨ha.le,hb.le⟩
   rw [zero_sub,add_zero] at h0
-  have he : EqOn (blockPath A B (windowMk h (b+A) (B-A) ω))
-      (fun z => W (b+z).toNNReal ω - W b.toNNReal ω) S := by
-    intro z hz
-    simp only [blockPath, hw, time z (hs hz), h0, sub_sub_sub_cancel_right]
+  intro z hz
+  simp only [blockPath, hw, time z hz, h0, sub_sub_sub_cancel_right]
+
+/-- The test on the continuous window agrees almost surely with the test
+on the Brownian increments from the chosen origin. -/
+theorem blockHit_ae (h : IsBrownianReal W P) {A B b : ℝ} (ha : A < 0) (hb : 0 < B)
+    {S : Set ℝ} (hs : S ⊆ Icc A B) :
+    ∀ᵐ ω ∂P, windowMk h (b+A) (B-A) ω ∈ blockHit S A B ↔
+      hit S (fun z => W (b+z).toNNReal ω - W b.toNNReal ω) := by
+  filter_upwards [blockPath_ae h (b := b) ha hb] with ω hw
+  have he := hw.mono hs
   exact exists_congr fun _ => ⟨fun ht => ht.congr he, fun ht => ht.congr he.symm⟩
 
 /-- The failures are independent even if adjacent blocks share an endpoint. -/
