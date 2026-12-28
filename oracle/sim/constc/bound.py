@@ -61,14 +61,14 @@ assert F('0.125781')**3 < chord_cube
 assert factor*down(chord_cube) > F('0.01103')
 print("With the chord certificate: C > 0.125781 and c > 0.01103")
 
-# Section 3h of conditional_shift.py and the section 3e bound from the three upper certificates.
-shift_lower = F("0.170245")
+# Section 3i of second_order.py and the section 3e bound from the three upper certificates.
+shift_lower = F("0.172263")
 split_upper = F("0.24499")
-assert factor*down(shift_lower**3) > F("0.01736")
-# Proposition 11 of constant-c.md, conditional on the same upper certificate.
-assert 2*gamma_lo*F("0.025907") > F("0.03018")
-print("Proposition 11: c > 0.03018")
-assert 16*F("6.18")**2*split_upper**3 < 9 < 16*F("10.68")**2*shift_lower**3
+assert factor*down(shift_lower**3) > F("0.01767")
+# Corollary to Proposition 11 of constant-c.md, conditional on the same upper certificate.
+assert 2*gamma_lo*F("0.0268215") > F(1, 32)
+print("Corollary to Proposition 11: c > 1/32")
+assert 16*F("6.18")**2*split_upper**3 < 9 < 16*F("10.49")**2*shift_lower**3
 assert F("2.37")*split_upper < F("0.581")
-print("Proposition 9 with the conditional shift: c >", float(factor*down(shift_lower**3)))
-print("Sample-size factor between 6.18 and 10.68, fitted risk ratio above 2.37")
+print("Proposition 9 with moving contacts: c >", float(factor*down(shift_lower**3)))
+print("Sample-size factor between 6.18 and 10.49, fitted risk ratio above 2.37")

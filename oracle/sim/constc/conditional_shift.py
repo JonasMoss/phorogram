@@ -10,45 +10,75 @@ from flint import arb
 from curvature import density, expectation, interpolation, kernel, one, root2
 
 
-def charge(sigma, eta, loss, limits, derivatives, initial, floor, X, J, poly):
-    """Bound the half-normal mean using a different shift at every node."""
-    bound_L, bound_D = limits
+def shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J, window=None):
+    """Return the constant cost and the coefficients of D(q S) and q S G'(q S).
+
+    If supplied, window gives the start and end of the second-order rule
+    in eighths of a standard deviation. Use the finer mesh in that case.
+    """
+    bound_L, _ = limits
     second_L, second_D = derivatives
     height = arb("0.52712")
     assert 0 < 4*sigma < eta and 2*bound_L+2*sigma*height < 1
-    n, ns = 384, 128
+    stride, ns = (16, 512) if window else (8, 128)
+    if window:
+        window = tuple(v*stride for v in window)
+    n = 48*stride
     weights, tail = interpolation(n, 6)
+    assert tail > 0 and all(w > 0 for w in weights)
     samples = [(s, *loss(s)) for s in (one*i/ns for i in range(8*ns+1))]
-    constant, multiplier = tail, arb(0)
-    # Bound the integrated term sum_i weight_i 2r_i lambda_i D(scale_i S).
+    constant = tail
     shifted = []
     for i in range(1, n+1):
-        r = one*i/64
-        if i < 32:
+        r = one*i/(8*stride)
+        mu = arb(0)
+        if i < 4*stride:
             t, lam, slope = arb(0), arb(0), initial*r
         else:
-            l, u = divmod(i-32, 8)
+            l, u = divmod(i-4*stride, stride)
+
+            # Extra table endpoints allow a jump when the shift rule changes.
+            if window:
+                l += sum(i >= boundary for boundary in window)
 
             def interp(table, scale):
-                return one*((8-u)*table[l]+u*table[min(l+1, 44)])/(8*scale)
+                value = (stride-u)*table[l]+u*table[min(l+1, len(table)-1)]
+                return one*value/(stride*scale)
 
             x, slope = interp(X, 10**5), interp(J, 10**7)
             phi = density*(-x*x/2).exp()/2
             prob = (x/root2).erfc()/2
-            lam = (1-prob)/phi
-            t = phi+x*(1-prob)+lam*prob
+            mills = (1-prob)/phi
+            if window and window[0] <= i < window[1]:
+                # Section 3i, using the second derivative.
+                lam = t = x+mills/(1+x*mills)
+                mu = mills**2/(1+x*mills)-1
+                assert mu > 0
+            else:
+                lam = mills
+                t = phi+x*(1-prob)+lam*prob
             slope = max(slope, floor*(r-t))
-        assert 0 <= slope < arb('0.06') and 0 <= t <= r
+        assert 0 <= slope < arb('0.06') and 0 <= t
+        if not window:
+            assert t <= r
         curv = (eta-4*r*slope)/(4*sigma*r)
-        assert curv > 0 and (r-t)*bound_L-64*slope <= 0
+        assert curv > 0 and max(arb(0), r-t)*bound_L-64*slope <= 0
         # Max of r*L-t*D-slope*s², using interpolation up to 8.
         intercept = max((r*L-t*D-slope*s*s).upper() for s, L, D in samples)
         intercept += (r*second_L+t*second_D+2*slope)/(8*ns**2)
         q = curv.root(3)
         constant += weights[i]*2*r*(sigma*height/q+intercept)
-        if i >= 32:
-            shifted.append((weights[i]*2*r*lam, 1/(q*q)))
-            multiplier += weights[i]*2*r*lam
+        if i >= 4*stride:
+            factor = weights[i]*2*r
+            shifted.append((factor*lam, 1/(q*q), factor*mu*2/(3*sigma*curv)))
+    return constant, shifted
+
+
+def charge(sigma, eta, loss, limits, derivatives, initial, floor, X, J, poly):
+    constant, nodes = shift_nodes(sigma, eta, loss, limits, derivatives, initial, floor, X, J)
+    shifted = [(w, q) for w, q, _ in nodes]
+    multiplier = sum(w for w, _ in shifted)
+    bound_D, second_D = limits[1], derivatives[1]
 
     # Interpolate the weighted shifted sum in S. Bound by the polynomial
     # using all Bernstein coefficients on each cell.
@@ -127,11 +157,7 @@ def brownian():
     assert poly_cost < arb("0.01103189") and base-cost-poly_cost > arb("0.170245")
 
 
-def grid_correction():
-    """Use a bounded function of filtered white noise to test the slope jumps."""
-    b, d, k, e, a, z, ell = map(arb, (
-        "0.53026", "0.53931", "0.19515", "0.04731", "0.18975", "0.10482", "2.39635"))
-
+def grid_norms(b, d, k, e, a, z, ell):
     def pair(rate, P, other, Q):
         # Twice the integral over the positive half-line.
         return 2*sum(x*y*factorial(i+j)/(rate+other)**(i+j+1)
@@ -140,6 +166,24 @@ def grid_correction():
     H, Hp = [k, k*b, -e], [0, -k*b*b-2*e, e*b]
     K, Kp = [0, a, z], [a, 2*z-d*a, -z*d]
     sigma = pair(b, Hp, b, Hp).sqrt()
+
+    # First two moments of the derivative of the bounded function.
+    h = (-ell*ell/2).exp()
+    prob = (ell/root2).erf()
+    integral = (ell/root2).erfi()/density
+    first = prob-density*ell*h
+    second = prob-2*density*ell*h+density*h*h*integral
+    error = pair(b, H, b, H)-2*first*pair(b, H, d, Kp)+second*pair(d, Kp, d, Kp)
+    bound = (ell-h*integral)*pair(d, K, d, K).sqrt()
+    return sigma, error, bound
+
+
+def grid_correction():
+    """Use a bounded function of filtered white noise to test the slope jumps."""
+    b, d, k, e, a, z, ell = map(arb, (
+        "0.53026", "0.53931", "0.19515", "0.04731", "0.18975", "0.10482", "2.39635"))
+
+    sigma, error, bound = grid_norms(b, d, k, e, a, z, ell)
     end = (k*b*b+2*e)/(b*e)
 
     def loss(v):
@@ -175,14 +219,6 @@ def grid_correction():
     linear, polynomial = charge(sigma, one, loss, (limit, limit),
                                  (second, second), c0/2, arb("0.004"), X, J, poly)
     cost = linear+polynomial
-    # First two moments of the derivative of the bounded function.
-    h = (-ell*ell/2).exp()
-    prob = (ell/root2).erf()
-    integral = (ell/root2).erfi()/density
-    first = prob-density*ell*h
-    second = prob-2*density*ell*h+density*h*h*integral
-    error = pair(b, H, b, H)-2*first*pair(b, H, d, Kp)+second*pair(d, Kp, d, Kp)
-    bound = (ell-h*integral)*pair(d, K, d, K).sqrt()
     upper = arb("0.24499")
     beta = (k-(cost+upper/3)/2-(2*upper*error/3).sqrt())/bound
     print("Grid charge, squared error and uniform bound", cost, error, bound)

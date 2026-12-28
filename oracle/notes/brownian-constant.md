@@ -12,17 +12,18 @@ Write A(T) for the expectation of the infimum for standard Brownian motion
 and D(T) for the free version omitting the first and last Q charges (once
 if there is only one piece). The constant C in the histogram theorem satisfies
 
-    0.170245 < C < 0.24499 .
+    0.172263 < C < 0.24499 .
 
-Both endpoints are **Computer-assisted**. Section 3h uses a normal
-shift to bound the conditional chord height. It combines the contact law
-of section 3c with the slope tests of sections 3f and 3g.
+Both endpoints are **Computer-assisted**. Section 3i bounds the cost
+of a normal shift by following how the endpoints of the maximizing chord
+move with the curvature. It uses the contact law of section 3c, the slope
+tests of sections 3f and 3g and the shift argument of section 3h.
 Section 3b evaluates the chords
 between contacts with an exponential smoother. Section 3d inserts one
 extra knot when it saves cost. Section 3e allows one more knot on each
 side of that split. Section 3a gives analytic bounds (**Paper**).
 AI agents [reviewed sections 3a through 3h](../reviews/histogram-constants.md)
-and accepted them.
+and accepted them. Section 3i has had no independent review.
 No human has read this.
 
 **Paper.** Sections 1, 2 and 4 give the scaling and boundary arguments,
@@ -1335,6 +1336,200 @@ $$
  \mathbb E R(|N|)<.09716620+.01103189,
 $$
 which give the bound.
+
+## 3i. A second derivative from moving contacts
+
+**Computer-assisted.** $C>0.172263$. No independent referee has checked
+this section. No human has read this. The
+[certificate](../sim/constc/second_order.py) also applies to the
+[grid correction](constant-c.md#using-the-second-derivative).
+
+Section 3h pays for a shift of size $t$ at a rate $\lambda\ge t$
+times the mean derivative of the maximum. Here we pay $t$ times that
+derivative and a separate cost for changes in slope. Moving a contact
+changes both the slope and the product of the contact distances.
+This lets us bound the second derivative in the normal variable by
+a first derivative in the curvature. The latter needs only the law
+of the single contact sampled in section 3h.
+
+### A shift with a second derivative
+
+Write $m_0(x)=\Phi(x)/\phi(x)$, where $\Phi,\phi$ are the standard
+normal distribution function and density. For any real $x$ set
+$$
+ t=x+\frac{m_0(x)}{1+xm_0(x)},\qquad
+ \mu=\frac{m_0(x)^2}{1+xm_0(x)}-1.
+$$
+For a convex Lipschitz function $M$ and standard normal $N$,
+$$
+ M(t)\le \mathbb E M(N)+t\mathbb E M'(N)+\mu\mathbb E[N M'(N)].
+ \tag{20}
+$$
+The last expectation is the integral of the normal density against
+the second derivative measure. To prove (20), test $M(v)=(v-y)_+$.
+For $y<t$ the required inequality is $(t-y)m_0(y)\le 1+\mu$.
+The derivative of the left side is $t m_0'(y)-m_0''(y)$ since
+$m_0'=1+ym_0$. The ratio $m_0''/m_0'$ is strictly increasing by
+Cauchy–Schwarz applied to
+$m_0(y)=\int_0^\infty e^{yz-z^2/2}\,dz$. At $x$ the ratio is $t>0$.
+The maximum therefore occurs at $x$, with value $1+\mu$.
+This maximum exceeds one since $(t-y)m_0(y)>1$ for sufficiently
+negative $y$ by $m_0(-v)=1/v+O(v^{-3})$ as $v\to\infty$
+(use $1-z^2/2\le e^{-z^2/2}\le1$). For $y\ge t$ the claim follows
+from positivity. Affine functions give equality. Linear interpolation
+and dominated convergence as in section 3h prove (20).
+
+### How a contact changes the slope
+
+Use $D$ and the chord weights $[\,\cdot\,]$ of section 3h. We need
+$D(0)=D'(0)=0$, bounded $D$ and Lipschitz $D'$. Put
+$$
+ a_0(s)=(D(s)/s)',\quad I(s)=\int_0^s a_0(v)^2\,dv,\quad G(s)=s I(s).
+$$
+For the kernels here $a_0$ extends continuously to zero. It is bounded
+by $\|D''\|_\infty/2$ since $a_0(s)=\int_0^1 vD''(sv)\,dv$.
+At a pair $(u,w)$ denote $[D],[G],uw$ by $d_1,g_1,y$. If either or
+both distances increase, then
+$$
+ (\Delta d_1)^2\le \Delta y\,\Delta g_1. \tag{21}
+$$
+Indeed
+$$
+ \frac{\partial_u d_1}{w}
+ =\frac{u}{u+w}a_0(u)+\frac{w}{(u+w)^2}
+       \left(\int_0^u a_0(s)\,ds+\int_0^w a_0(s)\,ds\right).
+$$
+The weights sum to one. Replacing $a_0$ by $a_0^2$ gives
+$\partial_u g_1/w$. Apply Jensen, then Cauchy–Schwarz along a path
+increasing one coordinate at a time, using symmetry for the other.
+This includes the zero chord by continuity.
+
+Fix the centered paths of section 3h. First restrict the choices to
+the Cartesian product of two finite sets of positive distances and
+the zero chord. As a function of normal coordinate $v$ and curvature
+$c>0$ consider
+$$
+ \sigma M_c(v)=\max\{\sigma\Delta_0(u,w)+v d_1-\sigma c y\}.
+$$
+On each open cell of linearity record the winning $d_1,g_1,y$.
+Across an edge between cells the contact pairs are ordered in both
+coordinates. To see this, at a tie subtract the parabola and add
+$vD/\sigma$ to the two paths. Fix a supporting line of the upper
+hull at horizontal coordinate zero. Every optimal chord spanning zero
+has both endpoints on this line. Thus any left contact can be paired
+with any right contact.
+
+Two different positive pairs with the same product would then give
+a mixed pair with a different product. Such a tie cannot persist
+on a segment of constant $v$ as the mixed pair has a different slope
+in $c$. This rules out identical winning planes on open cells. It also
+rules out edges between planes of equal product, which would have
+constant $v$. We can therefore cross any edge by decreasing $c$ at
+fixed $v$ through its relative interior. The winner changes from the
+smallest product among the ties to the largest, hence from the two
+nearest contacts to the two farthest. If the zero option is tied,
+it gives the smallest product.
+
+Orient the jump towards larger product. The unit normal in $(v,c)$
+coordinates is proportional to $(\Delta d_1,-\sigma\Delta y)$.
+The distributional derivatives of the cell values are the jumps
+times the corresponding normal components times edge length measure.
+Consequently (21) gives
+$$
+ \partial_v d_1\ \le\ -\sigma^{-1}\partial_c g_1.
+$$
+Vertices give no mass, as one also sees by integrating by parts
+separately on the cells. Integrate against the normal density in $v$,
+using $-\phi'(v)=v\phi(v)$, and take expectation over the centered
+paths. In distributions on $c>0$,
+$$
+ \mathbb E[N d_1(N,c)]\le -\sigma^{-1}
+                   \frac{d}{dc}\mathbb E g_1(N,c). \tag{22}
+$$
+
+At $N$ the paths are restored Brownian motions. Increase the grids to
+dense sets containing distance one. At fixed $c$ the maximizing pairs
+converge almost surely to the unique contacts of section 3c. Indeed
+the supporting slopes and distances obey the same compact bounds as
+there, by testing distance one and bounding both paths by their
+zero-slope maxima after subtracting the parabola. The limiting maximum
+is positive, excluding a zero endpoint. Since $d_1$ is bounded and
+$g_1=O(uw)$, the moment bounds of section 3c give dominated convergence
+in (22) against compactly supported tests. The left side is continuous
+by uniqueness at each fixed curvature and the same compactness argument.
+On the right, Brownian scaling gives $\mathbb E g_1=\mathbb E G(s)$
+for $s=c^{-2/3}S$ with $S$ from section 3h. Since $G'(s)=O(s)$ this
+is continuously differentiable. We obtain at every fixed curvature
+$$
+ \mathbb E[N d_1(N,c)]\le\frac{2}{3\sigma c}\mathbb E[sG'(s)].
+$$
+
+### The charge and its certificate
+
+Take $B,J,c$ as in section 3h with the new $t$. For the full supremum,
+$\sigma M_c'(N)=d_1(N,c)$ almost surely as in that section. Applying
+(20) conditionally to $\sigma M_c$ and then using (22) gives
+$$
+ R(r)\le 2r\left(B+\sigma c^{-1/3}\mathbb E F_1+
+      t\mathbb E D(s)+\frac{2\mu}{3\sigma c}\mathbb E[sG'(s)]\right).
+$$
+Here $c$ denotes curvature throughout, unrelated to the grid correction.
+Use the kernel in section 3g with
+$(m,d,b,z,a,k,j)=(.173,.5856,.6834,.3106,1.01,.4999,.008243)$
+and the same allowance for the second derivative of the slope test.
+The program checks $j<k\sigma^2$. The corrected base
+$2H(0)-V-E_0$ exceeds $.28384618$.
+
+Use the interpolation and tail argument of section 3h with 768 equal
+steps in $r$ through 6 and steps of $1/512$ in the intercept calculation
+through distance 8. In the intercept calculation use the looser bound
+$.30$ on $|D''|$.
+On $7/8\le r<27/8$ use (20). Elsewhere retain the
+rule of section 3h. The two transitions have separate table values
+on their two sides. The tail check for the intercept uses
+$(r-t)_+P(0)\le64J$, valid also when the shift exceeds $r$.
+The weights now multiply both $D(s)$ and $sG'(s)$.
+
+Here are details of the interpolation checks for these terms. Use
+$|L''|\le.12$ and $|D''|\le M=.26$, with third and fourth derivatives
+of $D$ bounded in absolute value by 1 and 2 on each piece. For $L$ use
+$2\alpha$ for the second derivative and zero for higher orders on the
+first piece, and
+$mb^{n-1}(|b-nz|+z/e)$ on the second for orders $n=2,3,4$.
+The remaining contribution is bounded by
+$j a^{2-n}(2+k+2^n(1+2k)+3^n k)$.
+
+On $0\le S\le4$ take steps of $1/1024$. Write $h$ for the corresponding
+step in $s$ and $A(s)=s a_0(s)$. Use the following absolute interpolation
+errors for the lines joining endpoint values.
+
+| Cell in $s$ | $a_0$ | $A$ |
+|---|---:|---:|
+| Before $d$, or a smooth kernel on the whole half-line | $h^2/16$ | $h^2/6$ |
+| After $d$ | $14h^2/8$ | $2.1h^2/8$ |
+| Crossing $d$ | $1.1h/2$ | $.45h/2$ |
+
+Indeed, before $d$ the integral for $a_0$ gives $|a_0'|\le1/3$
+and $|a_0''|\le1/2$. After $d$ differentiate $s a_0'=D''-2a_0$
+to get $|a_0'|\le2M/d$ and $|a_0''|\le1/d+6M/d^2$.
+Also $A'=D''-a_0$. Use the second derivative bound times $h^2/8$
+on smooth cells and the Lipschitz bound times $h/2$ on crossing cells.
+
+For either square use the line joining the squared absolute endpoint
+values after adding the corresponding error to each absolute value.
+If the resulting line for $a_0^2$ has heights $b_0,b_1$, integrate
+it and bound the primitive by its chord plus $h|b_1-b_0|/8$.
+Multiplying this increasing affine upper bound by $s$ gives a convex
+quadratic, bounded by its chord. Add the line for $A^2$ to bound
+$sG'(s)=sI(s)+A(s)^2$. Interpolate $D$ with error $Mh^2/8$.
+
+Finally compare the weighted sum of all these lines with a degree
+fourteen polynomial. Add the largest deficit among the Bernstein
+coefficients on all cells to its constant term, if positive.
+For $S\ge4$ check the power coefficients in $S-4$ using $D\le H(0)$
+and $sG'(s)\le M^2s^2/2$. Take the polynomial expectation as in
+section 3h. The constant and polynomial costs are below
+$.09392880$ and $.01765371$, respectively, giving the result.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

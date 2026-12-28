@@ -5,23 +5,24 @@
 Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
 limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
 
-* **Computer-assisted.** [Sections 3b–3h](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
-  give $0.170245<C<0.24499$. The [lower bound](../../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord)
-  uses a normal shift to bound the mean height of a chord given a slope
-  derivative. A [bounded test for the changes of slope](../../notes/constant-c.md#a-bounded-test-for-the-slope-changes)
-  gives $c>0.03018$. The upper construction uses contacts with an
+* **Computer-assisted.** [Sections 3b–3i](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+  give $0.172263<C<0.24499$. The [lower bound](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
+  controls a second derivative of the chord height by following the contacts
+  as the curvature changes. Applied to the [test for slope changes](../../notes/constant-c.md#using-the-second-derivative)
+  this gives $c>1/32$. The upper construction uses contacts with an
   exponential smoother, a quartic split, then one more knot on each side.
-  [AI reviews](../../reviews/histogram-constants.md) cover all of it. No human has read
-  these proofs.
+  [AI reviews](../../reviews/histogram-constants.md) cover sections 3a through
+  3h and Proposition 11. Section 3i and the corollary to Proposition 11
+  await independent review. No human has read these proofs.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
-* **Lower bound to improve.** Section 3h uses only the mean and mean
-  derivative of the conditional maximum. It chooses the curvature for
-  each slope derivative. Section 3g chooses it for each realization of
-  the path. Combining the two could improve the lower bound. Both allow
-  the ends of the bin to be chosen afresh at each interior time.
+* **Lower bound to improve.** Check the edge argument in (22) of section 3i
+  independently. The bound still allows the bin endpoints to be chosen
+  afresh at every interior time. One way to restrict them is to keep
+  more of the squared difference between the chord slope and the smooth
+  test function in section 3g.
 * **Upper bound to improve.** The two-level split costs about 0.241 in simulation,
   suggesting only about 0.004 remains to gain by tightening its certificate. Going further needs another rule.
   A deterministic $C<0.24$ remains open.
@@ -39,6 +40,7 @@ python3 excursion.py
 python3 split.py
 node children.js
 python3 conditional_shift.py
+python3 second_order.py
 python3 bound.py
 python3 ranges.py
 node pilot.js
@@ -67,6 +69,7 @@ The original point-grid runs are summarized in `constc.txt`.
 | `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md). Run `python3 chord.py` with `python-flint==0.9.0` before using the conditional estimates in `bound.py` |
 | `curvature.py` | [Lower bound with variable curvature, section 3g](../../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path). Run `python3 curvature.py` with the same dependency before `bound.py` |
 | `conditional_shift.py` | [Conditional shift, section 3h](../../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord) and [Proposition 11](../../notes/constant-c.md#a-bounded-test-for-the-slope-changes). Uses the mean height from section 3f and the upper bound from the three upper certificates |
+| `second_order.py` | [Second derivative of the chord height, section 3i](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and [grid corollary](../../notes/constant-c.md#using-the-second-derivative). Uses the same inputs as the conditional shift |
 | `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 | `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |
 | `children.js` | [Upper bound with two levels of splits, section 3e](../../notes/brownian-constant.md). Run `node children.js` after both Python upper bound scripts |

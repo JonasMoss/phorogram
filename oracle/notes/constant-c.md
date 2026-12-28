@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** The [corollary to Proposition 11](#using-the-second-derivative) has had no independent review. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -15,7 +15,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
 | C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
-| C | $c>0.03018$ | **Computer-assisted**, [Proposition 11](#a-bounded-test-for-the-slope-changes) with sections 3e and 3h of the Brownian note |
+| C | $c>1/32$ | **Computer-assisted**, [corollary to Proposition 11](#using-the-second-derivative) with sections 3e and 3i of the Brownian note |
 | C | $c<2\gamma$ | **Paper**, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
@@ -245,7 +245,7 @@ $$
 $$
 Indeed $\sqrt{2\pi}\,\gamma=\lim_m(2\sqrt m-S_m)$ by the zeta formula, or by differencing at $m$ and $2m$ in the alternating series. At $n=1024$ these bounds give $0.58259<\gamma<0.58260$. [Arithmetic check](../sim/constc/bound.py). $\square$
 
-**Computer-assisted.** Using $C>0.170245$ from [section 3h](brownian-constant.md#3h-conditioning-and-shifting-the-chord) in Proposition 9 gives $c>0.01736$. This bound is independent of the upper construction.
+**Computer-assisted.** Using $C>0.172263$ from [section 3i](brownian-constant.md#3i-a-second-derivative-from-moving-contacts) in Proposition 9 gives $c>0.01767$. This bound is independent of the upper construction.
 
 **Simulation.** Inserting the lower endpoint $0.2075$ of the earlier [95% interval](brownian-constant.md) gives $c>0.0233$ at the same confidence under the sampling assumptions. This last number is statistical.
 
@@ -337,6 +337,36 @@ $\mathbb E[g'(Z)^2]=P-2flh+fh^2I$. Exponential integrals give the
 kernel norms and inner product. The results are $M_0<.15595590$,
 $E<.00638748$, $\Lambda<1.699901$. Substitution and
 $c=2\gamma\beta_*$ with $\gamma>.58259$ prove the claims. $\square$
+
+### Using the second derivative
+
+**Corollary to Proposition 11 (Computer-assisted).** We have
+$$
+ \beta_*>0.0268215,\qquad c>1/32.
+$$
+No independent referee has checked this corollary. No human has read this.
+
+Use Proposition 11 with
+$(b,d,k,\epsilon,a,z,l)=(.5429,.5522,.1955,.04921,.1898,.1073,2.37)$.
+For $M_0$ apply [section 3i](brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
+with $\eta=1$, $D=L=k-H$ and the same $J$ floor as in Proposition 11.
+Use the second derivative on $3/4\le r<27/8$ and a polynomial of
+degree ten. Use $D(x_*)$ as the uniform bound in both tail checks.
+The second derivative estimate applies even where $D'$ is negative
+because (21) squares the change in the chord average of $D$.
+
+For the interpolation bounds write $D''(x)=e^{-v}P(v)$ with $v=bx$
+and $P(v)=A_0-(A_0+\epsilon)v+\epsilon v^2$ as above.
+Bound $e^{-v}|P|,e^{-v}|P'|,e^{-v}|P''|$ term by term by
+$L_0=A_0+(A_0+\epsilon)/e+4\epsilon/e^2$,
+$L_1=A_0+\epsilon+2\epsilon/e$ and $L_2=2\epsilon$,
+where $e$ is the base of natural logarithms. Then $L_0<.26$,
+$b(L_0+L_1)<1$ and $b^2(L_0+2L_1+L_2)<2$ as required.
+
+The [certificate](../sim/constc/second_order.py) gives
+$M_0<.15614621$, $E<.00682164$ and $\Lambda<1.611251$.
+Insert these in Proposition 11 with $C<.24499$ and use
+$2\gamma>1.16518$. This argument also avoids ground state uniqueness.
 
 ## 5. Exact identities
 
