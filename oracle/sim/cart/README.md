@@ -587,5 +587,7 @@ parents with a common mesh midpoint on the event that this cut wins.
 The parent retains the option to prune. It checks the local change to
 continuous cuts in the children and includes an arcsine probability test.
 It also checks [the free first split](../../notes/cart-ancestry.md#letting-the-first-cut-move-on-a-fresh-interval)
-for every fresh length from 129 through 240 cells.
+for every fresh length from 129 through 240 cells and bounds the cost of
+[forcing stops at adaptive locations](../../notes/cart-ancestry.md#short-nodes-at-adaptive-locations)
+through lengths from 0.16 to 0.22.
 Run both checkers with Python assertions enabled.

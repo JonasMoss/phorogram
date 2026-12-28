@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. With [both first cuts free to compete](#letting-the-first-cut-move-on-a-fresh-interval), the comparison holds on 112 short fresh lengths. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. With [both first cuts free to compete](#letting-the-first-cut-move-on-a-fresh-interval), the comparison holds on 112 short fresh lengths. The [short-node bound](#short-nodes-at-adaptive-locations) controls the cost of forcing stops even at adaptively selected locations. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -1172,7 +1172,77 @@ This analytic bound applies at any fresh length $l>1/8$. It makes no use of a pa
 
 The two-sided estimate requires actual continuous negative scores. For the bridge algorithm before guards, on $n=132,136,\ldots,208$ and conditional on endpoint slope of magnitude at most 11, the checker also obtains **strict positivity** using only the single killed barrier and negative grid tests of (M), with sixteen equal saving panels. This uses the unconditioned interior bridge law given the two endpoints.
 
-**What remains.** The Brownian average in (L) still needs an enclosure. The tests in (M) can bound child price tails directly on short nodes. They cover only a small subset of the histories needed in (L). Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
+## Short nodes at adaptive locations
+
+**Computer-assisted.** In the true continuous tree one can force a stop at every node of length $l\le0.20$ for an expected increase of **less than 0.0000082** in the grouped score $Y$ at $R=64$, $T=256$. This works with all the preceding selections and the minimum over coverings. Keep the original residual convention throughout. A forced stop costs $4l^3$ for $1/8<l\le0.20$, and zero at $l\le1/8$. The tile root noise is unchanged. Simply extending the zero-price cutoff would give a different calculation.
+
+The table bounds the expected increase for other stopping lengths $s$ as well. The long-root column bounds the limit superior of the mean increase per unit length for one continuous tree with the original $1/8$ cutoff. Both columns apply to $W$ or $W'$. The proof uses [rational arithmetic](../sim/cart/tile_integral.py). It has not had independent AI review. No human has read this.
+
+| Force stops through $s$ | Long root | Grouped window |
+|---:|---:|---:|
+| 0.16 | $2.6\cdot10^{-15}$ | $4\cdot10^{-15}$ |
+| 0.17 | $3.3\cdot10^{-12}$ | $5\cdot10^{-12}$ |
+| 0.18 | $1.1\cdot10^{-9}$ | $1.6\cdot10^{-9}$ |
+| 0.19 | $1.13\cdot10^{-7}$ | $1.7\cdot10^{-7}$ |
+| 0.20 | 0.0000055 | 0.0000082 |
+| 0.21 | 0.00014 | 0.00021 |
+| 0.22 | 0.00216 | 0.00324 |
+
+### Removing the unknown chord
+
+**Paper.** The endpoints of the node can depend on the entire path. If its saving fraction exceeds $r$, then $S(t)=W(t)+At^2$ must lie close to its chord on the middle half, by the [two-sided estimate](#a-two-sided-survival-estimate). Include the deterministic arches in $S$ for $W'$. We will ask whether **any line** works on a deterministic subinterval. This avoids conditioning on the selected endpoints.
+
+Take lengths in $(L-\delta,L]$ with $\delta=0.002$. Round the midpoint to the nearest point of $\delta\mathbb Z$. The deterministic interval of length $d=(L-\delta)/2-\delta$ centered there lies in the middle half. With $x$ measured from the rounded center put
+$$
+ z=(|x|-\delta/2)_+,\qquad
+ w_r=(3.7321-r)L^2/2.
+$$
+A saving greater than $r$ requires the path on this interval to be within $w_r\sqrt{1-4z^2/L^2}$ of some affine function. Indeed the true displacement is at least $z$ and $c_r\le3.7321-r$ in (N).
+
+Subtract the chord of $S$ on the deterministic interval. The path becomes a standard Brownian bridge plus a deterministic function vanishing at the two ends. Any feasible line now has endpoint heights in $[-w_r,w_r]$. With $\epsilon=0.04$, perturb both heights independently by up to $\epsilon w_r$. This gives at least $(2\epsilon w_r)^2$ area of feasible pairs for the enlarged strip, of half-width
+$$
+ w_r\big(\sqrt{1-4z^2/L^2}+\epsilon\big)
+ \le u_r(1-v),\qquad
+ u_r=(1+\epsilon)w_r,\qquad v=\frac{2z^2}{(1+\epsilon)L^2}.
+$$
+
+For any perturbed pair $(a,b)$ the bridge minus that line has random part given by a bridge from $-a$ to $-b$. Hence its probability of passing equals a killed transition divided by $\phi_d(b-a)$, with the deterministic function absorbed into the boundaries. The denominator is at least $\phi_d(2u_r)$. Integrate the numerator over the square $[-u_r,u_r]^2$. The operator bound in (N) applies with the two indicator functions of this interval, giving at most $2u_r e^{-b_r}$, where
+$$
+ k=\frac{(d-\delta)^2}{(1+\epsilon)L^2},\qquad
+ b_r=\frac{\pi^2d}{8u_r^2}\left[1+(1-\delta/d)(k/3+3k^2/20)\right].
+$$
+Indeed use $(1-v)^{-2}\ge1+2v+3v^2$ in the exponent and integrate the two powers of $z$. Fubini and the area bound bound the probability of feasibility at this center and length range by
+$$
+ P_r=\frac{2u_r\sqrt{2\pi d}}{(2\epsilon w_r)^2}\exp(2u_r^2/d-b_r).
+$$
+For $q=u_0/u_r\ge1+r/3.7321$,
+$$
+ P_r/P_0\le q e^{-b_0(q^2-1)}
+ \le e^{-(2b_0-1)r/3.7321}.
+$$
+Use $\log q\le q-1$ and $b_0>1$. Thus the expected saving fraction charge per center is at most $P_0\,3.7321/(2b_0-1)$.
+
+### Paying once for all the choices
+
+Take only the first nodes along each branch where the new stop is imposed. Among those with positive saving, the intervals are disjoint and have length above $1/8$, so their rounded centers are distinct. On any one tree the price increase is at most the sum of their original savings by evaluating the old optimal pruning with those stops imposed. Capping and spreading cannot increase this charge. At level $r$ bound the count of nodes saving more than fraction $r$ by the sum of the deterministic strip indicators. The resulting bound is simultaneous over **all** feasible coverings, since it depends only on the path. It therefore bounds the difference of infima as well. No independence or count of candidate coverings enters.
+
+For a root of length $B$ there are at most $B/\delta+2$ possible centers. For the grouped price, only tiles of length at most 64 meeting the window matter. There are at most $(256+128)/\delta+2$ centers. Sum
+$$
+ \frac{4L^3}{\delta}\frac{3.7321P_0}{2b_0-1}
+$$
+over $L=0.126,0.128,\ldots,s$, extending the first length range down to 0.124. Multiply by $1+2\delta/B$ or $1+(128+2\delta)/256$, respectively. This proves the bounds using the table's numerical checks. The checker rounds the positive decay exponents down at six decimal places and lower bounds their exponentials by the first hundred terms. It rounds each summand up before addition.
+
+### Effect on the target
+
+**Computer-assisted.** For a variant of (L) force stops through 0.20 on the bridge side only. Denote the new lower average by $J^{\rm stop}_q$. At earlier nodes use the original certificates with the modified child residuals. They are valid by the same induction, directly against the true grouped price with forced stops. The mesh calculation and all the history and density allowances are unchanged. Apply the change of measure in (C) to this modified comparison, then charge the grouped increase under $P$. This gives
+$$
+ E_P(Y-Y_{1024})\ge J^{\rm stop}_q-0.00000039-0.00030-0.0000082 .
+$$
+In particular **$J^{\rm stop}_q>-0.009161$** suffices for a loss below 0.00947. The direct test $E_Q G>3.00751$ with the modified bridge score also still suffices for the long-root sign, since $0.0075+0.0000082+10^{-68}<0.00751$.
+
+This is an alternative route to the original comparison. The strip argument uses the true negative maximum. It does not bound the increase from imposing these stops on the simulator's lower score $X$ itself. The question $E_QF>-0.00917$ for the original $F$ remains open.
+
+**What remains.** The Brownian average in (L) or its forced-stop variant still needs an enclosure. The tests in (M) can bound child price tails directly on short nodes. They cover only a small subset of the histories needed in (L). Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
 ## Lean scope
 
@@ -1199,5 +1269,7 @@ The two-sided estimate requires actual continuous negative scores. For the bridg
 **Lean.** `Ancestry.cover_layers` checks the price decomposition into integrals of indicators. `Ancestry.cover_tail` checks the pointwise tail bound given the marginal and intersection inequalities. `Ancestry.cover_overlap` checks the finite weighted inequality for the overlap penalty. Conditional independence and the graph recursions are paper arguments.
 
 **Lean.** `Ancestry.tile_witness` and `Ancestry.tile_reward` check the two normalized noise inequalities. `Ancestry.tile_prune` bounds the debit after pruning. `Ancestry.tile_pair` checks the resulting transform inequality. The Brownian integral enclosures for (M) are outside Lean.
+
+**Lean.** `Ancestry.tube_width` bounds the enlarged half-width, `Ancestry.tube_inverse` checks the polynomial lower bound and `Ancestry.tube_tail` checks the exponential comparison used in the integral over saving fractions. The heat kernel and the simultaneous counting argument are outside Lean.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

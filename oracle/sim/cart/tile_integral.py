@@ -295,7 +295,51 @@ def fresh(n):
     return result
 
 
+def adaptive():
+    """Cost of forcing short, adaptively placed continuous nodes to stop."""
+    step = Q(".002")
+    eps = Q(".04")
+    c = Q("3.7321")
+    assert (c-2)**2 > 3
+    # Upper bounds for the long-root rate and the 256-block window.
+    limits = {
+        160: ("2.6e-15", "4e-15"),
+        170: ("3.3e-12", "5e-12"),
+        180: ("1.1e-9", "1.6e-9"),
+        190: ("1.13e-7", "1.7e-7"),
+        200: ("5.5e-6", "8.2e-6"),
+        210: (".00014", ".00021"),
+        220: (".00216", ".00324"),
+    }
+    total = Q(0)
+    for j in range(126, 221, 2):
+        top = Q(j, 1000)
+        d = (top-step)/2-step
+        assert 0 < step < d < top/2
+        w = c*top**2/2
+        u = w*(1+eps)
+        k = (d-step)**2/((1+eps)*top**2)
+        geom = 1+(1-step/d)*(k/3+3*k**2/20)
+        b = PI_LO**2*d*geom/(8*u*u)
+        b = Q(b*10**6//1, 10**6)
+        exponent = b-2*u*u/d
+        exponent = Q(exponent*10**6//1, 10**6)
+        assert b > 1 and exponent > 0
+        norm = root(2*PI_HI*d)+Q(1, 1 << 64)
+        zero = 2*u*norm/((2*eps*w)**2*exp_lower(exponent))
+        term = 4*top**3*zero*c/((2*b-1)*step)
+        total += Q(integer(term*10**40, True), 10**40)
+        if j in limits:
+            window = total*(1+(2*64+2*step)/256)
+            assert total < Q(limits[j][0]) and window < Q(limits[j][1])
+            print("forcing stops through", j, "/ 1000", float(total), float(window))
+    assert Q(".00030")+Q(".00000039")+Q(limits[200][1]) < Q(".000309")
+    assert Q(".00947")-Q(".000309") == Q(".009161")
+    assert Q(".0075")+Q(limits[200][1])+Q("1e-68") < Q(".00751")
+
+
 def check():
+    adaptive()
     # Three-step bridge, positive throughout the middle step. Without
     # the height truncation this probability is 1/6 by the arcsine law.
     heights = {1: (0, 8*D), 2: (0, 8*D)}

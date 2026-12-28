@@ -700,4 +700,35 @@ theorem tile_pair {b x y m u : ℝ} (hx : b-x ≤ u) (hy : m ≤ b-y)
     0.84*m - 1.20*u ≤ min (0.84*(x-y)) (1.20*(x-y)) :=
   le_min (by linarith) (by linarith)
 
+/-! See oracle/notes/cart-ancestry.md, "Short nodes at adaptive locations". -/
+
+/-- The moving interval narrows away from its center. z is a lower
+bound on relative displacement and a is the semicircle factor. -/
+theorem tube_width {z a ε : ℝ} (he : 0 ≤ ε)
+    (ha : a^2 ≤ 1-4*z^2) :
+    a+ε ≤ (1+ε)*(1-2*z^2/(1+ε)) := by
+  have h : 0 < 1+ε := by positivity
+  rw [mul_sub, mul_one, mul_div_cancel₀ _ h.ne']
+  nlinarith [sq_nonneg (1-a)]
+
+/-- A polynomial lower bound for the inverse squared width. -/
+theorem tube_inverse {v : ℝ} (hv : 0 ≤ v) (hu : v < 1) :
+    1+2*v+3*v^2 ≤ 1/(1-v)^2 := by
+  apply (le_div_iff₀ (by positivity : 0 < (1-v)^2)).mpr
+  linarith [mul_nonneg (pow_nonneg hv 3) (show 0 ≤ 4-3*v by linarith)]
+
+/-- The integrated tail estimate uses z = w(0)/w(r).
+The inequality precedes multiplication by exp(-b) and the prefactor. -/
+theorem tube_tail {z b u : ℝ} (hb : 1 ≤ b) (hz : 1+u ≤ z) :
+    z * Real.exp (-b*(z^2-1)) ≤ Real.exp (-(2*b-1)*u) := by
+  calc
+    _ ≤ Real.exp (z-1) * Real.exp (-b*(z^2-1)) := by
+      apply mul_le_mul_of_nonneg_right _ (Real.exp_pos _).le
+      linarith [Real.add_one_le_exp (z-1)]
+    _ ≤ _ := by
+      rw [← Real.exp_add, Real.exp_le_exp]
+      have h : 0 ≤ 2*b-1 := by linarith
+      linarith [mul_le_mul_of_nonneg_left hz h,
+        mul_nonneg (show 0 ≤ b by linarith) (sq_nonneg (z-1))]
+
 end OracleCount.Cart.Ancestry

@@ -70,6 +70,9 @@ open OracleCount.Cart
 #print axioms Ancestry.tile_reward
 #print axioms Ancestry.tile_prune
 #print axioms Ancestry.tile_pair
+#print axioms Ancestry.tube_width
+#print axioms Ancestry.tube_inverse
+#print axioms Ancestry.tube_tail
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half
