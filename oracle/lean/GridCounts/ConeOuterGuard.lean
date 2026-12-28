@@ -1,7 +1,7 @@
 module
 public import GridCounts.ConeGuard
 public import GridCounts.ConeOuter
-import PseudoRegular.ReverseWindow
+public import PseudoRegular.ReverseWindow
 import Mathlib.Data.Finset.Sort
 
 /-!
@@ -52,9 +52,9 @@ private theorem visit (s : Finset I) :
     exact ⟨k.val+1,k.isLt,by simp [v,k.isLt]⟩
 
 private theorem finite_guard (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d)
-    (s : Finset I) :
-    P.real {ω | ∃ u ∈ s,
-      20 + d*u.val < |windowMk h a d ω u - windowMk h a d ω 0|} ≤ 2*exp (-20) := by
+    (R : ℝ) (s : Finset I) :
+    P.real {ω | ∃ u ∈ s, R ≤ d*u.val ∧
+      20 + d*u.val < |windowMk h a d ω u - windowMk h a d ω 0|} ≤ 2*exp (-(20+R/2)) := by
   have := (h.hasLaw_eval 0).isProbabilityMeasure
   obtain ⟨v,hv0,hv,hvs⟩ := visit s
   let T := fun i => d * (v i).val
@@ -88,47 +88,69 @@ private theorem finite_guard (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d
         window_endpoint h (add_nonneg ha (hk i)) (hΔ i)⟩
     exact GuardMGF.gaussian (hi'.congr (he i)) (by rw [Real.coe_toNNReal _ (hΔ i)]; linarith)
   have hb := GuardMGF.both_sides (N := s.card) (t := 1) (C := 1/2)
-    hm hi ht ht0 (by norm_num) (by norm_num) (fun i _ u _ => hg i u) 20 0
-  norm_num only [neg_mul, one_mul, zero_div, add_zero] at hb
+    hm hi ht ht0 (by norm_num) (by norm_num) (fun i _ u _ => hg i u) 20 R
+  norm_num only [neg_mul, one_mul] at hb
   refine le_trans (measureReal_mono ?_ (measure_ne_top _ _)) hb
-  rintro ω ⟨u,hu,hbad⟩
+  rintro ω ⟨u,hu,huR,hbad⟩
   obtain ⟨i,hi',rfl⟩ := hvs u hu
-  exact ⟨i,hi',hk i,by simpa only [X,hv0,T] using hbad.le⟩
+  exact ⟨i,hi',huR,by simpa only [X,hv0,T] using hbad.le⟩
+
+/-- The linear barrier is imposed only after R units of physical time. -/
+def rightGuardAfter (d R : ℝ) : Set Path :=
+  {x | ∀ v : I, R ≤ d*v.val → |x v| ≤ 20 + d*v.val}
+
+theorem rightGuardAfter_closed (d R : ℝ) : IsClosed (rightGuardAfter d R) := by
+  simp only [rightGuardAfter, ofPred_forall]
+  exact isClosed_iInter fun v => isClosed_iInter fun _ => isClosed_le (by fun_prop) continuous_const
+
+/-- Sample a dense set in the restricted time interval. This includes the
+case where only the final endpoint is tested. -/
+theorem rightGuardAfter_tail (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d)
+    {R : ℝ} (hR : R ≤ d) :
+    P.real {ω | windowMk h a d ω ∈ rightGuardAfter d R}ᶜ ≤ 2*exp (-(20+R/2)) := by
+  have := (h.hasLaw_eval 0).isProbabilityMeasure
+  let J := {v : I // R ≤ d*v.val}
+  have : Nonempty J := ⟨⟨1,by simpa using hR⟩⟩
+  let t (i : ℕ) : I := (denseSeq J i).val
+  let s := fun n => (Finset.range n).image t
+  let E := fun n : ℕ => {ω | ∃ u ∈ s n, R ≤ d*u.val ∧
+    20 + d*u.val < |windowMk h a d ω u - windowMk h a d ω 0|}
+  have hm : Monotone E := by
+    rintro i j hij ω ⟨u, hu, hx⟩
+    exact ⟨u,Finset.image_mono t (Finset.range_mono hij) hu,hx⟩
+  have hs : {ω | windowMk h a d ω ∈ rightGuardAfter d R}ᶜ ≤ᵐ[P] ⋃ n, E n := by
+    filter_upwards [windowMk_ae h a d] with ω hω
+    intro hbad
+    by_contra hn
+    apply hbad
+    intro v hv
+    suffices ∀ w : J, |windowMk h a d ω w.val| ≤ 20+d*w.val.val from this ⟨v,hv⟩
+    intro w
+    have hc : IsClosed {w : J | |windowMk h a d ω w.val| ≤ 20+d*w.val.val} := by
+      unfold J
+      exact isClosed_le (by fun_prop) (by fun_prop)
+    refine (denseRange_denseSeq J).induction_on w hc ?_
+    intro i
+    by_contra! hi
+    apply hn
+    have h0 : windowMk h a d ω 0 = 0 := by simp [hω]
+    refine mem_iUnion.mpr ⟨i+1,t i,Finset.mem_image_of_mem _
+      (Finset.mem_range.mpr (Nat.lt_succ_self i)),(denseSeq J i).property,?_⟩
+    simpa only [h0,sub_zero,t] using hi
+  have hpos : 0 ≤ 2*exp (-(20+R/2)) := by positivity
+  apply ENNReal.toReal_le_of_le_ofReal hpos
+  refine (measure_mono_ae hs).trans ?_
+  rw [hm.measure_iUnion]
+  exact iSup_le fun n => (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hpos).mpr
+    (finite_guard h ha hd R (s n))
 
 /-- The right guard fails with probability at most twice exp(-20),
 uniformly in the starting time and duration of the wing. -/
 theorem rightGuard_tail (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
     P.real {ω | windowMk h a d ω ∈ rightGuard d}ᶜ ≤ 2*exp (-20) := by
-  have := (h.hasLaw_eval 0).isProbabilityMeasure
-  let s := fun n => (Finset.range n).image (denseSeq I)
-  let E := fun n : ℕ => {ω | ∃ u ∈ s n,
-    20 + d*u.val < |windowMk h a d ω u - windowMk h a d ω 0|}
-  have hm : Monotone E := by
-    rintro i j hij ω ⟨u, hu, hx⟩
-    exact ⟨u,Finset.image_mono (denseSeq I) (Finset.range_mono hij) hu,hx⟩
-  have hs : {ω | windowMk h a d ω ∈ rightGuard d}ᶜ ≤ᵐ[P] ⋃ n, E n := by
-    filter_upwards [windowMk_ae h a d] with ω hω
-    intro hbad
-    by_contra hn
-    apply hbad
-    intro t
-    have hc : IsClosed {v : I | |windowMk h a d ω v| ≤ 20+d*v.val} :=
-      isClosed_le (windowMk h a d ω).continuous.abs
-        (continuous_const.add (continuous_const.mul continuous_subtypeVal))
-    refine (denseRange_denseSeq I).induction_on t hc ?_
-    intro i
-    by_contra! hi
-    apply hn
-    have h0 : windowMk h a d ω 0 = 0 := by simp [hω]
-    refine mem_iUnion.mpr ⟨i+1,denseSeq I i,Finset.mem_image_of_mem _
-      (Finset.mem_range.mpr (Nat.lt_succ_self i)),?_⟩
-    simpa only [h0,sub_zero] using hi
-  have hpos : 0 ≤ 2*exp (-20) := by positivity
-  apply ENNReal.toReal_le_of_le_ofReal hpos
-  refine (measure_mono_ae hs).trans ?_
-  rw [hm.measure_iUnion]
-  exact iSup_le fun n => (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hpos).mpr
-    (finite_guard h ha hd (s n))
+  have he : rightGuardAfter d 0 = rightGuard d :=
+    Set.ext fun _ => ⟨fun hx v => hx v (mul_nonneg hd.le v.property.1), fun hx v _ => hx v⟩
+  simpa only [he, zero_div, add_zero] using rightGuardAfter_tail h ha hd hd.le
 
 theorem rightGuard_prob (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
     1/2 ≤ P.real {ω | windowMk h a d ω ∈ rightGuard d} := by
@@ -158,7 +180,8 @@ private theorem reverse_unit (h : IsBrownianReal W P) :
   simp only [Function.comp_apply, reverseWindow, ContinuousMap.coe_mk, hω,
     unitInterval.coe_symm_eq, he, show (1:I).val = 1 from rfl, Real.toNNReal_one, max_eq_right hu]
 
-private theorem reverse_scaled (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
+/-- A Brownian window has the same law read from either endpoint. -/
+theorem windowMk_reverse_law (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
     P.map (reverseWindow ∘ windowMk h a d) = P.map (windowMk h a d) := by
   have hs : Measurable (fun x : Path => √d • x) :=
     ((continuous_const (y := √d)).smul (continuous_id (X := Path))).measurable
@@ -190,7 +213,7 @@ theorem leftGuard_eq_rightGuard (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 
   have hm := (rightGuard_closed d).measurableSet
   rw [he, measureReal_def,
     ← Measure.map_apply (reverseWindow_meas.comp (windowMk_meas h _ _)) hm,
-    reverse_scaled h ha hd, Measure.map_apply (windowMk_meas h _ _) hm]
+    windowMk_reverse_law h ha hd, Measure.map_apply (windowMk_meas h _ _) hm]
   rfl
 
 theorem leftGuard_prob (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
