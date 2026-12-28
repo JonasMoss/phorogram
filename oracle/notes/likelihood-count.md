@@ -1125,8 +1125,8 @@ $$
  \hat k/d\to u_0\quad\text{in probability},\qquad
  D_{\hat k}/T\to g_0\quad\text{in }L^1.
 $$
-For $\limsup K/d\le 2u_0$ this also proves attainment of the count
-oracle on the capped list. The count cap is an additional restriction.
+In fact this attains [hindsight over all feasible counts](#the-count-oracle-beyond-twice-the-critical-count).
+The shorter argument below suffices for a comparison through $2u_0d$. The count cap is an additional restriction.
 The question here is forward KL, distinct from the squared error
 question in [Fit then count](fit-then-count.md#4-the-rmg-penalty-with-an-imposed-width-of-1n-is-a-separate-question).
 No AI agent has refereed this argument and no human has read it.
@@ -1344,3 +1344,336 @@ the previously discarded cases on that event. Long bins have
 $J=(1+o(1))A$ uniformly and total $O(d\log L)$ there. The exceptional
 event costs $O(nL)n^{-10}$. This proves both limits and, by the
 bounded-count comparison, the claimed capped attainment.
+
+### The count oracle beyond twice the critical count
+
+**Paper.** In the preceding experiment the expected minimum of $D$
+over **all feasible counts** is asymptotic to $g_0 T$. Thus the
+capped RMG result above attains even this larger oracle. The proof
+below uses a local comparison of spacing distributions. It is
+unrefereed and no human has read it.
+
+We must guard against a fit buying many cuts by exploiting very
+dense bins. At fixed training gain these can have much smaller
+forward loss. We first reduce to almost alternating sequences of
+long bins and short bins. Then we keep the positions and gains of
+the short bins to high accuracy, and use the randomness left in
+their counts and lengths.
+
+#### Reducing the range of counts
+
+It suffices to work on events of probability tending to one for a
+lower bound, since $D$ is nonnegative. For the upper bound use the
+preceding result with cap $\lfloor 3u_0d/2\rfloor$. Consider only
+fits with $D\le 2g_0 T$. On the interval event $r/y\le CL$, so
+$A\le C\log L\,J$ by the elementary deviance formulas. In particular
+the training gain is $O(T\log L)$.
+
+No partition with $k\ge n^{.9}$ can have such loss with high
+probability. At least $k/2$ bins would have $r\le4n^{.1}$ and
+$J\le C T/n^{.9}$. At an inserted observation the density of the
+length to the $r$th neighbour is bounded by $C/\sqrt r$, and this
+test puts it within $C\sqrt{rT/n^{.9}}$ of $r$. This gamma bound
+transfers to the iid experiment with a constant by conditioning on
+the unused region, since the lengths tested are $O(n^{.1})$.
+Thus the expected number of possible interior bins passing both
+tests is $O(n^{1.1}\sqrt{T/n^{.9}})=o(n^{.9})$.
+
+Up to $n^{.9}$, a trial at $\lceil C d\log L\rceil$ can be refined
+to any larger count in this range. Indeed the maximum spacing is
+$O(L/n)$ and there is always a bin of width at least $n^{-.9}$
+in which to add a cut. The alternating trial described below has
+gain at least $(C/2-o(1))T\log L$. Hence $k\le C d\log L$ for some
+fixed $C$. Write $z=k/d$. It suffices to treat $z\ge 2u_0$.
+
+For these counts a trial alternating $\lceil(k+1)/2\rceil$ broad
+bins of equal $\int a^{1/3}$ with short bins at their interfaces
+gives gain at least
+$$
+ T\{z/2-G(z/2)-O(L^{-1/4})\}.
+$$
+Use spacing trials as before with windows $h/L^{30}$ and target
+$x-40\log L$. They exist simultaneously even in all windows of
+this length by using an overlapping deterministic cover with
+smaller windows. The available mean number of successes per window
+is $\gtrsim L^8$ and the number of windows is polynomial in $n$.
+One unused interface can be rounded to an observation. The bias,
+rounding, and cross-term estimates above are uniform here, since
+the intended widths are between $c h/\log L$ and $C h$.
+
+For the actual fit write $u d$ for the number of long bins.
+Since $B\le D=O(T)$, $u$ is bounded below. Jensen gives
+$B/T\ge G(u)-O(L^{-7})$. The single and pair scans bound its gain
+in units $T$ by
+$$
+ \min(z-u,z/2)-G(u)+O(L^{-1/4}).
+$$
+The maximum occurs at $u=z/2$ since $-G'(z/2)\le1$.
+On $[c,C\log L]$ the curvature of $G$ is at least
+$c'(\log L)^{-4}$. Consequently $|u-z/2|=O(L^{-1/10})$,
+$B/T\ge G(z/2)-o(1)$, and
+$\sum_{\rm short}(x-A)_+=O(TL^{-1/10})$ by the single scan.
+The pair scan now bounds the number of short-short adjacencies
+by $O(dL^{-1/10})$, by pairing runs and paying a deficit of
+$x-O(\log L)$ per pair. Long-long adjacencies satisfy the same
+bound by counting runs. At most $O(d/L^3)$ long bins have physical
+length above $hL$ by the bias bound.
+
+The Jensen residual $B/T-G(u)$ is $O(L^{-1/4})$ from the same
+comparison. Expansion about $\bar z\gtrsim1/\log L$ bounds the number
+of long bins shorter than $h/L$ by $O(dL^{-1/4}(\log L)^3)$.
+Thus all but $O(dL^{-1/10})$ short bins have long neighbours with
+lengths in $[h/L,hL]$. Each such short must earn $A\ge x-50\log L$.
+Otherwise move it to a spacing trial within $h/L^{30}$ of its left
+end, keeping the two outside heights fixed, then refit. The adjacent
+heights differ from the local $f$ by $O(hL)$ by interval concentration.
+On portions of length $l=O(h/L^8)$ transferred to or from a neighbour
+the discrepancy from the true Poisson score is bounded by
+$$
+ C\{hL(\sqrt{nl L}+L)+n l h^2 L^2\}=o(1)
+$$
+by integration by parts and the quadratic population bound.
+The short bin scores relative to truth are $A+o(1)$ by the same
+argument with $f_I$. Thus relocation would improve the likelihood.
+
+#### A comparison inside one cell
+
+In Poisson coordinates take cells of length $U=L^{500}$, merging
+a partial last cell with its predecessor. Call a cell active when
+some admissible gap of Poisson length at most $L^{100}$ between
+its observations has $A\ge x-50\log L$.
+Condition on its count within $\sqrt U L$ of its mean (allow a
+factor two for the last cell). This holds everywhere with high
+probability. For a gap use the credit
+$$
+ c=\min(1,J/A)-1/5 .
+$$
+Throughout the cell comparison take the maximum only over these
+gaps of length at most $L^{100}$. Let $c_*$ be the least credit among admissible gaps in this cell
+within $n^{-1/5}$ of its maximum $A$. For any mesh interval
+$[s,s+\delta)$ in $[x-50\log L,x+C_1\log L]$, $\delta=L^{-P}$
+with sufficiently large fixed $P$, uniformly over the admitted
+cell counts and positions,
+$$
+ E[c_*\mid \text{cell maximum in this mesh interval}]\ge0.       \tag{22}
+$$
+
+In a rate-one process, per unit of left anchor, the density in $s$
+of gaps to the $r$th next point on the high-count side $y/r=e^{-t}<1$
+is
+$$
+ \frac{r^r e^{-r}}{r!}\frac{e^{-s}}{1-e^{-t}},
+ \qquad s=r I(t),\quad I(t)=t-1+e^{-t},\quad
+ J/A=B(t)/I(t),\quad B(t)=1-(1+t)e^{-t}.
+$$
+Here $B(t)$ is local notation. Change variables in the gamma density.
+On $0<t\le5$ the ratio exceeds $1/5$, by differentiating
+$I-5B=t-6+(6+5t)e^{-t}$. For $t<0$ it exceeds one.
+For $t>5$ we have $r\le s/4$. Even counting every such witness
+in the mesh interval enlarged by $n^{-1/5}$ on either side, its
+possible negative contribution in expectation is at most
+$$
+ \left(\frac{1}{5(1-e^{-5})}+o(1)\right)
+ U'\delta e^{-s}\sqrt{s/(2\pi)}
+$$
+where $U'$ is actual cell length. Sum $1/\sqrt r$ up to $s/4$.
+These gaps have length $O(L)$. Conditioning on the cell count
+changes intensities by $1+o(1)$ by the Poisson mass ratio outside
+the prescribed gap, including its endpoints.
+
+For positive contributions take $1/2\le t\le4$ with anchors at
+distance at least $L^3$ from the cell ends. The width restriction
+holds since $y\gtrsim L$. Given such a witness of exact score $s'$
+in the mesh interval, the chance that all other admissible gaps have
+score below $s'-2n^{-1/5}$ is at least $B(t)^2-o(1)$.
+Indeed for fixed numbers of steps at each endpoint the interior
+spacings converge to independent exponentials of mean $a=e^{-t}$
+(uniform spacings conditional on their sum), the exterior ones to
+independent exponentials of mean one. This is uniform by the simplex
+density, also with the cell count fixed. Extending by one outside
+spacing $E$ changes $A$ to first order by $t-(1/a-1)E$.
+Removal reverses the sign. Thus each end needs the outside partial
+sums above the line of slope $q=at/(1-a)$ and the inside sums below
+that line. The infinite walk probabilities are $1-q$ and $1-a$.
+For the first, the supremum $W$ of the walk with increments
+$q-{\rm Exp}(1)$ has finite mean by exponential tails and satisfies
+$W\overset{d}=(W'+q-E)_+$ with independent copy $W'$.
+Taking means gives $\Pr(W=0)=E e^{-W'-q}=1-q$.
+For the second use the exponential martingale for increments
+$E_a-q$ with $E_a$ exponential of mean $a$ and exponent $1/a-1$.
+At first positive crossing the overshoot has the law of $E_a$, so
+the crossing probability is $a$ by stopping and letting time tend to
+infinity (on noncrossing the martingale is bounded by one and tends
+to zero). The product per end is $B(t)$. With finitely many steps
+strict inequalities have no boundary mass and imply strict loss for
+every nontrivial combination of moves.
+
+To justify passage to all rivals, condition on the witness. Interior
+points are uniform in the gap and exterior points are uniform in the
+rest of the cell, independently. For fixed large $C$ and small
+$\eta>0$, with failure tending to zero as $M\to\infty$, every removed
+prefix or suffix of $j\le r$ spacings has length within
+$\eta(j+M)$ of $aj$, and each added exterior prefix of $j\le C L$
+has length within $\eta(j+M)$ of $j$. Sum exponential tails and
+normalise the interior exponential sample by its sum. For exterior
+windows of length $O(L)$ the Poisson mass ratio is $1+o(1)$ for
+$O(L)$ points. For a total $m'\ge M$ changed spacings with
+$m'\le\epsilon L$, Taylor expansion of $A$ gives a loss at least
+$c m'-O(\eta m'+m'^2/L)$ since $a<q<1$ uniformly.
+For $\epsilon L\le m'\le C L$ and overlap with the old gap,
+divide counts and lengths by $L$. The limiting rival consists of
+a retained fraction of the original gap and additional rate-one
+pieces. By convexity and homogeneity of deviance it has a strict
+loss unless the whole gap is retained with no additions. This
+is uniform by compactness away from zero length, taking $\eta$ small.
+For small length, with probability tending to one all subintervals
+within the cell have count bounded by $C y+C'\log L$ by binomial
+tails on a unit grid. Thus $A\le C'' y+O((\log L)^2)$ for $y\ge1/2$.
+For overlaps with more than $C L$ spacings changed the length is
+at least $c C L$ for large $C$. On a unit grid the count differs
+from length by at most $O(L+\sqrt{y\log L}+ y L/\sqrt U)$ uniformly
+by the same binomial bound. The resulting $A=O(L/C+\log L)$
+excludes these rivals. On disjoint intervals replace the $O(L)$
+term by $O(\log L)$ since the conditional exterior rate differs from
+one by $O(L/\sqrt U)$. Thus no disjoint rival matters either.
+This proves the lower probability by first taking the finite-step
+limit and then increasing $M$.
+
+Sum the positive contributions by Stirling and the Riemann
+substitution $r=s'/I(t)$. The factor $1-e^{-t}$ cancels. In the
+same units $U'\delta e^{-s}\sqrt{s/(2\pi)}$ the lower bound is
+$$
+ \int_{1/2}^4 B(t)^2 I(t)^{-3/2}
+          (B(t)/I(t)-1/5)\,dt-o(1)>0.25-o(1).
+$$
+For a rational check subdivide at $i/20$, $10\le i\le80$.
+Use the left value of increasing $B$ and right value of increasing
+$I$, replacing each exponential by its upper Taylor polynomial of
+degree 18. For each resulting upper value $v$ of $I$ bound $\sqrt v$
+by $(1+\lfloor\sqrt{10^6v}\rfloor)/1000$. The sum of the 70 lower
+rectangles exceeds $253/1000$. The negative coefficient is below
+$0.202$, proving (22).
+
+#### Transferring the cell bound through global selection
+
+With probability tending to one, apart from $O(d L^{-1/10})$
+exceptions, all selected shorts in the preceding reduction are
+contained in single active cells. Indeed at level $x-50\log L$
+the dyadic rounding bound starting at $L^{100}$ has
+$O(n L^{12-100})$ boxes, so only $o(d/L)$ disjoint exceptions
+occur with high probability. For smaller lengths count anchors
+within $L^{100}$ of cell boundaries by the rate mesh (now up to
+$L^{100}$) and the bounded local conditioning ratio. The expected
+number passing is $O((n L^{100}/U)\sqrt L\log L\,e^{-x}L^{50})=o(d/L)$.
+Likewise there are at most $d L^{54}$ active cells and at most
+$d/L$ cells above $x+C_1\log L$ with probability tending to one,
+taking $C_1$ large. For this last use of the mesh each anchor
+needs only its cell, of polynomial length in $L$. Increase the
+top threshold by at most one mesh step so all retained intervals
+are complete. Call cells in the retained range eligible.
+
+Condition on all cell counts, eligibility and the observations in
+ineligible cells. The eligible cells are independent. Given the
+counts, eligibility probability per cell is at least
+$c U e^{-x}L^{50}$ by integrating the strict-winner lower bound
+used in (22) over the first unit of the range. The maximum in any
+mesh interval has conditional probability at most $L^{C_2}\delta$
+given eligibility, for an absolute $C_2$ independent of $P$.
+Indeed the gap intensity formula above and its low-count counterpart
+(with absolute Jacobian) hold up to a bounded factor for
+$y\le L^{100}$ by the conditional Poisson mass ratio. At this level
+$r\le C L^{100}$ and $1/|1-y/r|$ is at most polynomial in $L$.
+Sum over $r$. Conditional on the mesh values, the credits in (22)
+remain independent with nonnegative means.
+
+The following counting argument prevents the fitted cuts from exploiting
+the types of the winning gaps after their scores are known. For each
+$k$ allow a set of at most $C dL^{-1/10}$ exceptional eligible cells,
+revealing their contents also. There are $\exp(o(d))$ such sets by
+the bound on the number of eligible cells. Use a union bound over
+these sets, **before** seeing which one the fit needs. For a given
+fit put into this set every eligible cell touched by an exceptional
+cut, meaning an endpoint other than one of the retained shorts.
+There are sufficiently few by the long-long and exceptional short
+bounds. A retained short has neighbouring lengths at least $h/L$,
+so it cannot share its cell with another cut.
+
+For each of the remaining eligible cells permit either no cut or
+one gap with both endpoints inside it. Represent the latter by a
+collapsed cut at the cell centre, counting the missing bin towards
+$k$. Require the two adjacent exterior lengths at the centre to be
+in $[h/(2L),2hL]$. All other cuts must be revealed observations.
+Use the original width requirement on unaffected bins. Compute the
+ordinary total log likelihood of this collapsed path with every
+observation of a collapsed cell assigned to the left neighbour,
+and add the lower mesh value of each used maximum. All other hidden
+cells lie wholly in a single bin. Thus for each feasible subset $S$
+of used cells, maximising over the remaining choices gives a score
+$$
+ b_S+\sum_{i\in S} a_i
+$$
+where $a_i$ is the lower mesh value, and $b_S$ depends only on
+revealed information. Feasibility is independent of the unrevealed
+data: reopening a used gap moves cuts by at most $O(U/n)$ and leaves
+the neighbouring lengths well above the width floor.
+
+Here are the errors in this representation. On the interval event,
+all adjacent broad heights, also after shifting and reallocating
+$O(U)$ observations, differ from $f$ at the centre by $O(hL)$.
+Writing the broad score as $r\log(r/(n l))$ for physical length $l$,
+the first derivatives in count and length are $1+\log\hat f$ and
+$-n\hat f$. Thus reopening a short of count $r$ and mass length $y$
+changes the sum on its two neighbours by
+$-r(1+\log f_{\rm centre})+y+O(UhL)$.
+This follows by integration along the segment of lengths and counts,
+including when both ends of a broad bin move. Adding the short score
+leaves $A+O(UhL)$. Consequently the actual fit uses only gaps within
+$n^{-1/5}$ of their cell maximum on these cells: replacing one
+gap costs $O(UhL)=o(n^{-1/5})$ in the error. And its subset has
+proxy score within $C k\delta$ of the maximum, since every proxy
+competitor can be opened at its cell maxima. The bounds on unrevealed
+data used here hold on the original good event. No conditioning on
+that event is needed for the probability argument.
+
+We give the subset count explicitly. Generate each independent mesh
+value by its quantile on an independent uniform coordinate. Except
+with probability $\exp(-\omega(d))$ at most $d/\log^2 L$ of these
+coordinates are within $L^{-100}$ of either endpoint, by binomial
+tails. On this event the expected number of subsets within
+$Ck\delta$ of optimality, counting zero off the event, is
+$\exp(o(d))$. To see this, for each such subset separately map the
+uniform cube by
+$$
+ v_i\mapsto (1-\eta)v_i+\eta\,1_{\{i\in S\}},\qquad\eta=L^{-100}.
+$$
+The inverse volume factor is at most $(1-\eta)^{-dL^{54}}=\exp(o(d))$.
+Every differing coordinate moves in favour of $S$ against any
+competitor. Except for the endpoint coordinates, the change in the
+mesh value is at least $L^{-200-C_2}/2$, by the atom bound and
+$\delta=L^{-P}$ with $P>C_2+300$. Hence at the image point every
+maximiser differs from $S$ in at most $2d/\log^2 L$ places.
+A Hamming ball of this radius in $dL^{54}$ positions has size
+$\exp(o(d))$. This bounds the multiplicity of the images and proves
+the expectation claim by change of variables.
+
+For any fixed $\epsilon>0$, conditional on all mesh values and the
+auxiliary uniforms, Hoeffding bounds the probability of total credit
+below $-\epsilon |S|$ for a particular subset by
+$\exp(-c_\epsilon |S|)$. Here $|S|=(z/2+O(L^{-1/10}))d$
+for the actual subset and is bounded below by a positive multiple
+of $d$. Sum over the near-optimal subsets using the expectation
+bound, over exceptional sets and over counts. The endpoint exception
+above can be discarded separately for each exceptional set. Thus
+with probability tending to one the fitted subsets have average
+credit at least $-\epsilon$, simultaneously. This argument uses
+independence only **before** choosing the subset.
+
+It follows that for $z\ge2u_0$, on the small loss range,
+$$
+ D/T\ge G(z/2)+(1/5-\epsilon)(z/2)-o(1).
+$$
+Here each retained gain is at least $x-50\log L$ and $z=O(\log L)$.
+The minimum over $v>0$ of $G(v)+p v$ is $3g_0 p^{2/3}$.
+Since $1/5>3^{-3/2}$, take $\epsilon$ small to get a strict gap
+above $g_0$. Together with the earlier bounded-count comparison this
+proves the full count oracle claim.
