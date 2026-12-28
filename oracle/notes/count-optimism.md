@@ -36,6 +36,9 @@ gives the sharp threshold on paper. For $w=o(n^{-1/3})$, matching
 hindsight in expected least-squares risk holds exactly when
 $n^2w\to\infty$ under the hypotheses there. At $w=1/(100n^2)$
 section 7 gives a finite-sample counterexample for the linear density.
+This threshold is for unconditional optimism. [Section 9](#9-conditioning-on-extreme-spacings)
+gives a correction using short fitted bins and a counterexample for
+raw close pairs (Paper, unrefereed).
 
 **Likelihood behaves differently** (Paper). For $f=1/2+x$, with uniform
 mixing at weight $1/n$, perfect CIC still matches hindsight in forward KL
@@ -1964,11 +1967,213 @@ loss is bounded above by $H$, proving necessity in (13).
 ### Remaining questions
 
 The threshold concerns the exact expected optimism for the whole
-list of empirical least-squares fits. Below the cube-root width,
-estimating the correction from one sample remains open. The
+list of empirical least-squares fits. [Section 9](#9-conditioning-on-extreme-spacings) handles
+$n^2w\le\log n$ with an observable correction. Estimating the
+correction throughout $\log n<n^2w$ below the cube-root width remains open. The
 [one-split result](one-sample-cic.md)
 uses a positive finite scaled width limit. For smoothed likelihood the
 [same equivalence fails](likelihood-count.md).
+
+## 9. Conditioning on extreme spacings
+
+**Paper.** The distinction is between short **fitted bins** and close
+**observations**. Recording the former removes the lower width restriction
+in (13). Even the locations and distances of all very close pairs of
+observations can miss a tie between two kinds of fit. Neither argument
+in this section has been refereed by an AI agent and no human has read this.
+
+### A correction from short fitted bins
+
+**Paper.** Keep all the hypotheses of section 8, including the fit
+tolerance. Write $c_n=n^2w$, $b=\log n$, $h=b^{14}/n^2$. When
+$c_n\le b$, record from the fitted partitions $\hat\pi_k$ the vector
+$$
+ A_k=\sum_{I\in\hat\pi_k:\ |I|\le h}\frac{N_I^2}{n^2|I|}.
+$$
+Only widths and occupancies of short bins are needed, including
+singletons. Let $\mathcal G$ contain this vector. Allow any further
+information, for instance the positions of close observations. Use either
+of these corrections to the training cost $-Q_k$:
+$$
+ E[2(Q_k-P\hat g_k)\mid\mathcal G]
+ \qquad\text{or}\qquad 2A_k .
+$$
+When $c_n>b$ use the ordinary unconditional perfect correction of
+section 8. Both rules satisfy $E L_{\hat k}/E\min_k L_k\to1$ for
+**every** width sequence in section 8. On $c_n\le b$ alone the second
+rule is fully observable. Both logarithmic choices are asymptotic devices.
+For example one can cap $h$ at $n^{-8/5}$ without changing the eventual
+sequence. The record depends on the fits and need not be ancillary.
+
+**Proof.** It suffices to work along $c_n\le b$, by (13) on the
+complementary subsequence. Put $r_k=\min(k,n)$, $F=\max f$,
+$D=\int f^2$, and
+$$
+ U_k=Q_k-A_k-P\hat g_k .
+$$
+The scores with the common constant $D$ added differ from $L_k$ by
+$2(E[U_k\mid\mathcal G]-U_k)$ and $-2U_k$ respectively. Even if $w$
+is exponentially small, $|U_k|\le 1/h+F$ deterministically.
+
+Except on an event of probability $O(n^{-12})$, simultaneously for
+every interval of length $l$,
+$$
+ |P_n I-P I|\le C(\sqrt{lb/n}+b/n).
+$$
+Apply Bernstein on a mesh of step $n^{-3}$ and sandwich arbitrary
+intervals between grid intervals. For $l>h$ put $p=P I$, $u=P_n I$.
+The contribution to $U_k$ is $u(u-p)/l$. In absolute value it is at most
+$F|u-p|+(u-p)^2/l\le C b^{-12}$ for large $n$. For $l\le h$ the
+contribution is bounded by $Fu\le Cb/n$. Only occupied intervals
+contribute. Thus $|U_k|\le C r_k b^{-12}$.
+In particular, with
+$Z=\max_k |U_k|/r_k$ we have
+$Z\le C b^{-12}+C n^2 1_{\rm bad}$. For either rule the absolute
+score errors are bounded by
+$$
+ C r_k b^{-12}+V,\qquad
+ V=Cn^3(1_{\rm bad}+\Pr({\rm bad}\mid\mathcal G)),\qquad EV=O(n^{-9}).
+$$
+
+We also need a lower bound on loss at large counts. With probability
+$1-O(n^{-12})$, simultaneously for all counts,
+$$
+ L_k\ge a r_k/b-C_0
+$$
+for fixed $a>0,C_0<\infty$. Indeed divide the line segment into $n$
+equal cells. A positive fraction of their middle thirds are occupied
+in expectation by positivity of $f$, and with exponentially high
+probability by bounded differences. Pick one point per occupied third.
+For $3\le k\le1/(2w)$ isolate
+$j=\min(\lfloor(k-1)/2\rfloor,\lfloor\eta n\rfloor)$ such points
+in width-$w$ bins, for small fixed $\eta>0$. Each gap including the
+ends exceeds $w$. Splitting gaps allows every count from $2j+1$ to
+at least $1/w-(j+1)$ by rounding down the gap capacities.
+Hence $Q_k\ge j/c_n-1/n$. For $k>1/(2w)$ the equal grid gives
+$Q_k\ge k/n-1/n$ since $N_I^2\ge N_I$. Use $L_k\ge Q_k-2F$ and
+enlarge $C_0$ for the first two counts.
+
+Consequently $r_k\le C b(1+L_k)$ on this event. Off it use $r_k\le n$,
+adding $Cn$ times its indicator to $V$, still with $EV=O(n^{-9})$.
+Comparison with hindsight $k^\circ$ now gives
+$$
+ 0\le L_{\hat k}-L_{k^\circ}
+ \le C b^{-11}(2+L_{\hat k}+L_{k^\circ})+2V.
+$$
+Absorb the selected loss and use $L_{k^\circ}\le D-1$. The expected
+regret is $O(b^{-11})$. On the lower bound event $k^\circ\le Cb$
+for large $n$, so $L_{k^\circ}\ge a'/b^2$ by projection on an interval
+where $|f'|$ is bounded below (sum the cubes of the piece lengths).
+This proves the ratio. In particular the proof never multiplies a
+small exceptional probability by $1/w$.
+
+### Raw close pairs can miss a tie
+
+**Paper.** Let $f(x)=1/2+x$. Record the unordered collection of all
+pairs of sample locations at distance at most $h$ as above, and all
+observations within $h$ of an endpoint. Call this record $\mathcal A$.
+It includes the short adjacent gaps with their locations, without
+global ranks. Set
+$$
+ H_j=1/(12j^2),\quad B_j=D-H_j,\quad
+ s=H_2-H_3=5/432,\qquad 1/(n^2w)=s+1/\sqrt n .
+$$
+Under section 8's fitting rules, adding the exact optimism conditional
+on $\mathcal A$ to $-Q_k$ gives **a strictly positive lower limit for expected
+regret** over all counts. The same conclusion holds if we condition only on
+whether the record at radius $500/n^2$ is empty.
+
+**Proof.** Let $E$ mean no pair or endpoint observation within
+$500/n^2$. Its probability tends to $\exp(-500D)>0$ by the pair
+calculation in section 8. We work on $E$, writing convergence there
+for convergence in probability given $E$. With probability tending
+to one there are no triples of span $h$ and no points within $h$
+of an endpoint, by $O(n^3h^2+nh)=o(1)$. Thus every short bin has
+reward at most $s+1/\sqrt n$ on this event. A doubleton earns at
+most $4/500<s$.
+
+For any fixed number of bins the broad bins ($l>h$) contribute to
+$Q_k$ their population reward $\sum p^2/l$ up to $o_p(1)$ uniformly,
+by the interval bound above. With $j$ broad bins this reward is at
+most $B_j+o(1)$, since the projection error on length $l$ is $l^3/12$
+and the omitted length is $O(h)$. Equality in the limit requires
+equal limiting lengths. Short bins contribute $o_p(1)$ to $P\hat g_k$,
+and the broad contribution differs from the population reward by
+$o_p(1)$.
+
+For two bins $Q_2\to B_2$ and $L_2\to H_2$. For three bins the
+contenders are three broad bins and a short middle singleton with
+two broad bins. Both have limiting reward $B_3=B_2+s$. All other
+patterns lose by a fixed gap, including a short end bin (empty)
+and a doubleton. To decide the tie let $g_j$ denote the population
+projection on $j$ equal bins and $\mathbb G_n=\sqrt n(P_n-P)$.
+The two suprema of training reward are respectively
+$$
+ B_3+2\mathbb G_n g_3/\sqrt n+o_p(n^{-1/2}),\qquad
+ B_2+s+(1+2\mathbb G_n g_2)/\sqrt n+o_p(n^{-1/2}).
+$$
+Indeed the broad cuts of near maximisers converge to the equal
+grid for the corresponding number of broad bins. On lengths bounded
+away from zero expand $u^2/l$ about $p$, with uniform remainder
+$O_p(1/n)$ by the empirical cdf bound. Stochastic equicontinuity
+of the empirical cdf replaces the linear term by its value at the
+limiting cuts. For the second lower bound centre a width-$w$ bin on
+the observation nearest $1/2$, at distance $O_p(1/n)$, isolated on
+$E$. The population reward changes by $O_p(1/n)$. These arguments
+hold on $E$ since it has positive limiting probability.
+
+In fact the sign determining the winning fit is asymptotically
+independent of the record in the following strong sense. For
+$Y_n=2\mathbb G_n(g_3-g_2)$,
+$$
+ \Pr(Y_n<1\mid\mathcal A)\to p_*=\Pr(N(0,4\,{\rm Var}_f(g_3-g_2))<1)
+ \quad\text{in }L^1,\qquad 1/2<p_*<1 .
+$$
+To see this, draw the multinomial counts on the fixed common
+refinement of the two grids. Fill each cell from its own independent
+iid stream with the within-cell law. Redraw just the counts independently,
+using the same streams from their starts. The new record is independent
+of the old $Y_n$, which depends only on the old counts. The records
+agree with probability tending to one. Indeed the expected number
+of changed points is $O(\sqrt n)$, and given both count vectors
+each such point has probability $O(nh)$ of entering either record
+by bounded within-cell densities and independence of distinct stream
+entries. Testing against arbitrary bounded functions of the record
+and applying the ordinary CLT proves the assertion. The same coupling
+works for the indicator of $E$.
+
+The tolerance $1/n$ cannot affect the limiting sign decision
+since the Gaussian limit has no atom at 1. Thus
+on $E$, $Q_3\to B_3$ and
+$$
+ L_3=H_3+2s\,1_{\{Y_n<1\}}+o_p(1).
+$$
+The errors here and for two bins vanish also in $L^1$ on $E$.
+Indeed with polynomially high probability all short bins contain at
+most a fixed constant number of points by the interval union bound
+$n\binom{n-1}{m-1}(Fh)^{m-1}$ for $m$ points (take $m=10$).
+Together with the broad bound this bounds $Q_2,Q_3$ by a constant,
+and on the exceptional set use $1/w=O(n^2)$.
+
+Since $E$ is observed under either conditioning, the corrected
+three-bin score plus $D$ tends on $E$ to $H_3+2s p_*>H_2$.
+Indeed this score is the conditional mean loss plus the conditional
+mean of $Q_3$ minus $Q_3$. The two-bin score plus $D$ tends to $H_2$.
+Thus CIC rejects three bins with probability tending to one on $E$.
+
+Finally, when $Y_n>1$ on $E$ the three-bin loss tends to $H_3$,
+separated from every other count. For four bins isolate a singleton
+near a third and retain three nearly equal broad bins. This gives
+$Q_4\ge B_3+s-o_p(1)$ with $B_3+s>B_4$, forcing at most three broad
+bins and $L_4\ge H_3+s-o_p(1)$ by the bound on $P\hat g_4$.
+For each fixed $k\ge5$ isolate singletons near both thirds and
+subdivide the broad bins as needed. Refinement increases or preserves
+reward, so $Q_k\ge B_3+2s-o_p(1)$ and
+$L_k\ge Q_k-D-o_p(1)\ge 2s-H_3-o_p(1)$ with $2s-H_3>H_3$.
+Only finitely many such bounds are needed. The isolation argument
+in the previous proof gives $L_k\ge a r_k-C_0$ here since $c_n$
+is bounded. One bin has loss $H_1$. The event $E\cap\{Y_n>1\}$
+has limiting probability $\exp(-500D)(1-p_*)>0$, proving the claim.
 
 ## Where to resume
 
@@ -1982,7 +2187,9 @@ uses a positive finite scaled width limit. For smoothed likelihood the
   The expected risk ratio can tend to one even when the leading
   constants vary across subsequences.
 * **Next question.** How can one estimate the correction from one sample
-  below the cube-root width? The [one-split rule](one-sample-cic.md) needs $w\sim cn^{-1/3}$.
+  when $\log n<n^2w$ and $w=o(n^{-1/3})$?
+  [Short fitted bins](#a-correction-from-short-fitted-bins) cover smaller widths.
+  The [one-split rule](one-sample-cic.md) needs $w\sim cn^{-1/3}$.
 * **Likelihood.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
