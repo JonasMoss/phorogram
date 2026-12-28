@@ -6,6 +6,7 @@ public import GridCounts.Cone
 public import GridCounts.ConeGaussianModel
 public import GridCounts.ConeWeakTrial
 public import GridCounts.ConeHistogramTrial
+public import GridCounts.ConeSampleExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -34,7 +35,10 @@ proves the Gaussian common-knot rate on finite intervals and on the line,
 including existence and fixed-price uniqueness. GridCounts.ConeHistogramTrial
 gives the Poisson coarse probability on growing guard windows from the
 functional limit and outward crossing bounds for centered counts.
-The fixed-sample application still needs the joint trial construction.
+GridCounts.ConeSampleLemma proves the fixed-sample common-knot rate
+for physical histogram fits, uniformly in both interval alternatives.
+GridCounts.ConeSampleSelect chooses a measurable site from the counts.
+GridCounts.ConeSampleExample checks the linear law and an integer grid.
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.

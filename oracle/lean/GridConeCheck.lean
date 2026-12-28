@@ -1,6 +1,7 @@
 import GridCounts.ConeGaussianModel
 import GridCounts.ConeWeakTrial
 import GridCounts.ConeHistogramTrial
+import GridCounts.ConeSampleExample
 
 open OracleCount.GridCone
 
@@ -64,6 +65,61 @@ open OracleCount.GridCone
 #check growing_density_coarse
 #check histogram_coarse_probability
 #check linear_coarse_probability
+#check SampleBlock
+#check SampleBlock.trial
+#check SampleBlock.Eligible
+#check PhysicalSlope
+#check SampleKnot
+#check SampleRegime
+#check samplePrice
+#check NaturalSite
+#check NaturalKnot
+#check SampleRate
+#check selectedSite
+#check Trial.independent_counts
+#check Trial.common_record
+#check sampleSites_finite
+#check latticeGrid_mono
+#check sampleSites_cover
+#check sampleSites_spikeGrid
+#check sampleSites_guards
+#check sampleSites_dense
+#check physical_grid_mono
+#check SpikeGrid.empirical_central
+#check SpikeGrid.empirical_mass
+#check sample_cutoff
+#check SampleBlock.inside
+#check SampleBlock.independent
+#check SampleBlock.guard_bound
+#check SampleBlock.coarse_bound
+#check fixed_blocks_miss
+#check pack_sample_blocks
+#check observedMass_sub
+#check observedMass_centred
+#check PhysicalSlope.normalize
+#check sample_scale
+#check mem_lattice_normalize
+#check histogramFee_normalize
+#check BestPath.normalize_histogram
+#check normalize_fit_intervals
+#check ReferenceSpike.physical_knot
+#check SampleBlock.forces
+#check fixed_sample_rate
+#check sample_units
+#check sample_thresholds
+#check sample_prices
+#check SampleRegime.natural_knot
+#check physical_slope_bound
+#check sample_common_rate
+#check NaturalSite.congr
+#check selectedSite_congr
+#check NaturalKnot.selected
+#check naturalKnot_meas
+#check selectedSite_meas
+#check linear_sample_rate
+#check linear_physical_slope
+#check cubeTime_cube
+#check integer_sample_regime
 #check Trial.miss
 #check Cheap.neighbours
 #check Cheap.residual
@@ -193,6 +249,50 @@ open OracleCount.GridCone
 #print axioms growing_density_coarse
 #print axioms histogram_coarse_probability
 #print axioms linear_coarse_probability
+#print axioms Trial.independent_counts
+#print axioms Trial.common_record
+#print axioms sampleSites_finite
+#print axioms latticeGrid_mono
+#print axioms sampleSites_cover
+#print axioms sampleSites_spikeGrid
+#print axioms sampleSites_guards
+#print axioms sampleSites_dense
+#print axioms physical_grid_mono
+#print axioms SpikeGrid.empirical_central
+#print axioms SpikeGrid.empirical_mass
+#print axioms sample_cutoff
+#print axioms SampleBlock.inside
+#print axioms SampleBlock.independent
+#print axioms SampleBlock.guard_bound
+#print axioms SampleBlock.coarse_bound
+#print axioms fixed_blocks_miss
+#print axioms pack_sample_blocks
+#print axioms observedMass_sub
+#print axioms observedMass_centred
+#print axioms PhysicalSlope.normalize
+#print axioms sample_scale
+#print axioms mem_lattice_normalize
+#print axioms histogramFee_normalize
+#print axioms BestPath.normalize_histogram
+#print axioms normalize_fit_intervals
+#print axioms ReferenceSpike.physical_knot
+#print axioms SampleBlock.forces
+#print axioms fixed_sample_rate
+#print axioms sample_units
+#print axioms sample_thresholds
+#print axioms sample_prices
+#print axioms SampleRegime.natural_knot
+#print axioms physical_slope_bound
+#print axioms sample_common_rate
+#print axioms NaturalSite.congr
+#print axioms selectedSite_congr
+#print axioms NaturalKnot.selected
+#print axioms naturalKnot_meas
+#print axioms selectedSite_meas
+#print axioms linear_sample_rate
+#print axioms linear_physical_slope
+#print axioms cubeTime_cube
+#print axioms integer_sample_regime
 #print axioms GuardMGF.infinite
 #print axioms GuardMGF.gaussian
 #print axioms GuardMGF.poisson
