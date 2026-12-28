@@ -1,88 +1,140 @@
-"""A lower bound on the average cost for a common list at d=1.9."""
+"""Outward Brownian maxima and last passages for paired points at d=1.9.
+
+Run with assertions enabled. See 'Pairing points one bin apart' in knot-noise.md.
+"""
 from fractions import Fraction as F
 from math import isqrt
-
 
 if not __debug__:
     raise RuntimeError("Run with assertions enabled.")
 
+d = F(19, 10)
+A = d**3 / 12
+S = 10**12
+N = 600
+M = 4*N
 
-def ceil_sqrt(num, den):
-    return isqrt((num - 1) // den) + 1
+
+def ceildiv(a, b):
+    return -((-a)//b)
+
+
+def root(x, upper=False):
+    n = isqrt(x.numerator*S*S//x.denominator)
+    return F(n+upper, S)
+
+
+def layer(i, upper):
+    x = F(i, N)
+    return x*x if x*x <= A else 2*root(A, upper)*x-A
+
+
+def horizon(i):
+    """Upper bound on an admissible horizon, in units 1/S."""
+    x = F(i, N)
+    v = layer(i, True)
+    limit = min(F(2), root(1+2*v/A, True))
+    best = limit
+    for h in range(69, 98, 4):
+        t = 1+F(h, 100)*(limit-1)
+        z = t*t-1
+        if A*t*t <= v or A*z >= 2*v:
+            continue
+        f2 = (2+z)*(2*v-A*z)
+        num = 2*t*(A*t*t-v)
+        # b=t-(k(v)-f)/c, c=num/f. Use k(v) >= 2x.
+        b = t+(f2-2*x*root(f2))/num
+        assert b >= 1
+        best = min(best, b+f2/(2*num*num))
+    return ceildiv(best.numerator*S, best.denominator)
+
+
+def phi_table():
+    # Enclose exp(-y) between powers of (1-y/n) and 1/(1+y/n).
+    a, b = 398942280401, 398942280402
+    assert 2*F("3.141592653590")*a*a < S*S < 2*F("3.141592653589")*b*b
+    lo, hi = [], []
+    unit = S*S
+    den = M*M*2**43
+    for j in range(8*M+1):
+        v = unit-ceildiv(unit*j*j, den)
+        w = ceildiv(unit*den, den+j*j)
+        assert 0 < v <= w
+        for _ in range(42):
+            v = v*v//unit
+            w = ceildiv(w*w, unit)
+        lo.append(a*v//unit)
+        hi.append(ceildiv(b*min(w, unit), unit))
+    return lo, hi
+
+
+def primitive(phi, upper):
+    # Integral from zero. Trapezoid error <= x/(24 M^2) since |phi''| <= 1/2.
+    total = [0]
+    running = 0
+    for i in range(1, len(phi)):
+        running += phi[i]+phi[i-1]
+        if upper:
+            total.append(ceildiv(running*12*M+i*S, 24*M*M))
+        else:
+            total.append((running*12*M-i*S)//(24*M*M))
+    return total
+
+
+def moments(i, lo, hi, cdf, tail):
+    # Lower bounds on I_j(z) on [(i-1)/N,i/N], using I_j(z)/z decreasing.
+    k = 4*i
+    a, b = 2*tail[k], S-2*cdf[k]
+    vals = [a]
+    for j in range(1, 6):
+        den = N*N*(2*j-1)
+        a, b = max(0, (2*i*N*lo[k]-i*i*b)//den), ceildiv(2*i*N*hi[k]-i*i*a, den)
+        assert a <= b
+        vals.append(a*(i-1)//i)
+    return vals
 
 
 def check():
-    m = 1000
-    d = F(19, 10)
-    A = d**3 / 12
-    scale = 10**15
-
-    # Lower bounds on scale times phi(j/m). Use pi < 355/113.
-    phi0 = 3989422 * (scale // 10**7)
-    assert 2 * F(355, 113) * phi0**2 < scale**2
-    density = []
-    for j in range(8 * m + 1):
-        val = scale + (-scale * j**2) // (2 * m**2 * 2**32)
-        assert val > 0
-        for _ in range(32):
-            val = val**2 // scale
-        density.append(val * phi0 // scale)
-
-    # In units of 1/(m*scale), lower bounds on Phi(j/m)-1/2 and Q(j/m).
-    mass = [0]
-    for val in density[1:]:
-        mass.append(mass[-1] + val)
-    tails = [mass[-1] - val for val in mass]
-    weights = [mass[j] * density[j + 1] for j in range(3 * m)]
-
-    # Layers v=(i/m)^2. Round L and k up, then round Q's argument up.
-    total = 0
-    for i in range(1, 3 * m // 2 + 1):
-        v = F(i, m)**2
-        l2 = min(4, 1 + 2 * v / A)
-        L = ceil_sqrt(l2.numerator * scale**2, l2.denominator)
-        slope = ceil_sqrt(2 * L * scale, 1)
-        k2 = 4 * v if v <= A else (v + A)**2 / A
-        intercept = ceil_sqrt(k2.numerator * (m * scale)**2, k2.denominator)
-        total += (2 * i - 1) * sum(
-            weight * tails[min(8 * m, (intercept + slope * j + scale - 1) // scale)]
-            for j, weight in enumerate(weights, 1)
-        )
-
-    bound = (A + F(16 * total, m**2 * (m * scale)**3)) / d
-    assert bound > F(3135, 10000)
-    print("Pair lower bound (millionths, down)", bound * 10**6 // 1)
-
-    # Integration of last-passage correction.
-    upper_pi = F(355, 113)
-    n = 100
-    assert m % n == 0
-    r = m // n
-    # V is a right sum of Q, for the integral of (s-z) phi(s) from z up.
-    V = [0] * len(tails)
-    for j in range(len(tails) - 2, -1, -1):
-        V[j] = V[j + 1] + tails[j + 1]
-
-    # Box indices i, j, l are left endpoints for k/2, h, y in units of 1/n.
-    addition = 0
-    for i in range(1, 2 * n):
-        a = min(F(i, n), F(756, 1000))
-        assert a**2 <= A
-        l2 = min(4, 1 + 2 * F(i + 1, n)**2 / A)
-        L = F(ceil_sqrt(l2.numerator * scale**2, l2.denominator), scale)
-        first, second = 0, 0
-        for j in range(i):
-            for l in range(3 * n):
-                weight = (2 * l + 1) * density[r * (2 * i + 3 + l - j)]
-                end = r * (l + 2 * j + 3)
-                first += weight * tails[end]
-                second += weight * (l + 2 * j) * V[end]
-        addition += 8 * a * (first + second / (2 * n * m * L)) / (upper_pi * L)
-    addition /= n**4 * m * scale**2
-
-    bound += addition / d
-    print("Lower bound rounded down to 6 places:", bound * 10**6 // 1, "/ 1000000")
-    assert bound > F(318, 1000)
+    lo, hi = phi_table()
+    cdf = primitive(lo, False)
+    cdf_hi = primitive(hi, True)
+    tail = [max(0, S//2-v) for v in cdf_hi]
+    assert tail[-1] == 0
+    table = [moments(k, lo, hi, cdf, tail) for k in range(1, 3*N+1)]
+    weights = [cdf[j]*lo[j+1] for j in range(3*M)]
+    main = added = 0
+    for i in range(1, 2*N+1):
+        L = horizon(i)
+        slope = isqrt(2*L*S)+1
+        # First event. Truncate the y integral at 3 and the tail at 8.
+        p = 16*sum(w*tail[min(8*M, 8*i+ceildiv(slope*j, S))]
+                   for j, w in enumerate(weights, 1))//(M*S*S)
+        q = 0
+        for k, vals in enumerate(table, 1):
+            # u/M = 2x_right+z_right, v/M subtracts 3 times the h cutoff.
+            u = 8*i+4*k
+            v = u-min(12*(i-1), 6*(k-1))
+            a = 12*(k-1)-2*u
+            mass = cdf[u]-cdf_hi[v] if a >= 0 else cdf_hi[u]-cdf[v]
+            h = max(0, (a*mass+2*M*(lo[v]-hi[u]))//(9*M))
+            y = 0
+            for f in reversed(vals):
+                y = f+y*S//(2*L)
+            q += h*(y*S//L)
+        q = q*4*113//(355*N*S)
+        dv = int(layer(i, False)*S)-int(layer(i-1, True)*S)-1
+        assert dv > 0 and p+q <= S
+        main += dv*p
+        added += dv*q
+        if i == 17*N//10:
+            # The point pair centred in the window gives d(Q-b) >= v/2.
+            cost = (A+layer(i, False)/2)/d
+            assert cost**3 > F(27, 48) and p+q > 33*S//10**6
+            print("At the equal-bin target, probability in millionths, down", (p+q)*10**6//S)
+    bound = (A+F(main+added, S*S))/d
+    assert bound > F(320387, 10**6)
+    print("First event alone, millionths, down", (A+F(main, S*S))/d*10**6//1)
+    print("With last passages, millionths, down", bound*10**6//1)
 
 
 if __name__ == "__main__":

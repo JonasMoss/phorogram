@@ -31,7 +31,9 @@ has order $\sqrt v$ for excess $v$ near zero. Even allowing
 [all competing lists with as many or more bins](#why-moving-the-cuts-alone-cannot-suffice)
 leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
-strictly raises the mean over the common list minimum.
+strictly raises the mean over the common list minimum. Including
+[width costs in the pair bound](#pairing-points-one-bin-apart) gives
+a lower sum above $0.32063$ for the local test at zero price.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
@@ -2406,8 +2408,13 @@ as required.
 
 **Proposition (Computer-assisted).** At $d=1.9$ the
 [common list minimum](#paths-close-to-the-minimum-loss) satisfies
-$E Z_{6d,d}\ge E U>0.318$. An independent AI agent checked the proof
-and the program. No human has read this.
+$$
+ E U>0.32038,\qquad \Pr\{U>r_*\}>0.000033.
+$$
+At zero price the same bounds hold for $Q_2,J,Q_{23},Z_{6d,d}$.
+An independent AI agent checked the original pair and last-passage
+arguments. The width charges and revised numerical bounds have had
+no independent review. No human has read this.
 
 **The total increment.** In units of $d$ let $B$ be the rescaled
 Brownian motion and $A=d^3/12$. Pair $x$ with $x+1$ for $-1<x<0$.
@@ -2441,15 +2448,8 @@ indicators over $x$ and the layers $v$ before minimising. This is a
 simultaneous lower bound for every list, since the exceptional pairs
 for each list have measure zero. Thus
 $$
- E U\ge \frac{A+\int_0^\infty p(v)\,dv}{d}>0.3135.
+ E U\ge \frac{A+\int_0^\infty p(v)\,dv}{d}.
 $$
-[check-local-pairs.py](../sim/homogeneous/check-local-pairs.py) takes right sums
-through $v=(1.5)^2$ with $\sqrt v$ on a mesh $1/1000$. It uses the
-same mesh for $0\le y\le3$, taking the increasing factor at the left
-and both decreasing factors at the right. The normal integrals on
-the positive half-line use right sums truncated at 8. All arithmetic
-rounds outwards using $\pi<355/113$ and
-$e^{-z}\ge(1-z/2^{32})^{2^{32}}$ for $0\le z\le32$.
 
 **Using the minimum span.** We can also charge for the distance
 between the two outer cuts. Let $M_i$ be the two suprema and $N$ the
@@ -2491,27 +2491,119 @@ $$
  \frac4\pi\int_0^{k/2}\int_0^\infty y\varphi(k+y-h)
    \int_0^1 \frac{g_z(u)}{L-u/2}\,du\,dy\,dh .
 $$
-The inner integral is at least
+**Charging for width on the two sides.** The following refinement
+keeps the same two probability formulas but allows a shorter horizon
+$L$ in both. Use $D$ for either outward Brownian motion. In place of
+its ordinary maximum use
 $$
- \frac{2}{L}\left[Q(z)+\frac{z}{2L}
-       \int_z^\infty(s-z)\varphi(s)ds\right].
+ M=\sup_{r\ge0}\{D(r)-c(r-b_0)_+\},\qquad b_0\ge1,\quad c>0,
 $$
-Expand the reciprocal to its first two nonnegative terms and use
-$\int_0^1 u g_z(u)du=2z[\varphi(z)-zQ(z)]$ by substitution.
+and use the last passage of this penalised process in the second
+event. Extend the Brownian paths independently if necessary.
+To see how much we can charge, put
+$$
+ f_v(e)=\sqrt{(2+e)(2v-Ae)},\qquad
+ g_v(e)= k-f_v(\max(e,v/A-1)),\qquad 0\le e\le2v/A .
+$$
+Then $g_v$ is convex, increasing in the weak sense and zero at zero.
+It is therefore superadditive. For adjacent bins the extra lengths
+$s,t$ beyond the two test points satisfy
+$(s^2-1)_++(t^2-1)_+\le e$, since each extension is inside its
+respective bin. Thus the sum of the two charges cannot exceed
+$k-f_v(e)$ if
+$$
+ c(r-b_0)_+\le g_v((r^2-1)_+).
+$$
+A single bin has $s+t\le1$, so it incurs no charge. These properties
+prove both exclusions as before. In the second event, each penalised
+outward value must be within $h$ of its maximum if the pair is cheap.
 
-The same checker adds this lower bound
-integrated over $v$. It uses $dv=\min(k/2,\sqrt A)dk$, $v\le k^2/4$
-and boxes of side $1/100$ in $k/2,h,y$ within
-$0<h<k/2<2$, $0<y<3$. It rounds each nonnegative factor down
-using the worst endpoint, integrating the factor $y$ exactly.
-For the last normal integral it sums $Q(s)$ from $z$ to 8 using
-right endpoints on the original normal mesh, by integration by parts.
+The right hand side is convex in $r$. Take its tangent at any
+$r>1$ with $z=r^2-1<2v/A$ and $Ar^2>v$. Its positive part gives
+admissible parameters
+$$
+ c=2r(Ar^2-v)/f_v(z),\qquad b_0=r-(k-f_v(z))/c\ge1.
+$$
+One may also use parameters from a higher layer. For fixed $e$ the
+function $g_v(e)$ decreases until it reaches zero, since where it
+is positive $\partial_v f_v=(2+e)/f_v\ge dk/dv$.
+
+**Why the horizon shortens.** Beyond $b_0$, the additional maximum
+above $D(b_0)$ has exponential law of rate $2c$, independently of
+the path so far. This follows by stopping the exponential martingale
+at an upper level or a lower level and sending the lower one to
+$-\infty$. It has the same law as the maximum of a fresh Brownian
+motion up to an independent exponential time $V$ of rate $2c^2$,
+by the Brownian hitting time transform. For the first event we need
+only the maximum. For the second, we can discard the outcome as soon
+as either last passage is at or beyond one. Consequently the path
+up to $b_0$ and the additional maximum determine both event indicators.
+We may replace each penalised process by an ordinary one over
+$[0,b_0+V]$, using independent times on the two sides.
+
+Condition on these horizons $L_i$. The first probability is twice
+the expectation of $Q(k+\sqrt{L_1}|N_1|+\sqrt{L_2}|N_2|)$. This
+is convex in the horizons since $Q$ is convex and decreasing on
+the positive half-line. In the last-passage density the factors
+$(L_i-a_i)^{-1/2}$ are convex as well. Apply Jensen separately
+before convolving in $a_i$. Thus both lower bounds work with
+$$
+ L=b_0+1/(2c^2).
+$$
+Use the smaller of this and the original horizon by choosing the
+corresponding test for the layer. This comparison concerns probabilities.
+It does not require that the original endpoints lie in the shorter
+interval.
+
+**Computing the two integrals.** The
+[integer checker](../sim/homogeneous/check-local-pairs.py) uses
+$x=k/2$ on $[0,2]$ with step $1/n$, $n=600$. Here $v=x^2$ up to
+$\sqrt A$ and $v=2\sqrt A\,x-A$ afterwards. Use the upper layer
+of each panel to choose the tangent and bound the first probability
+from below. Try fractions $0.69,0.73,\ldots,0.97$ of the distance
+from one to the original horizon. Round $v$ up for tangent selection,
+using $2x$ as a lower bound on the corresponding $k$ in $b_0$.
+The first integral uses $0\le y\le3$, mesh $1/(4n)$, bounding each
+factor at its worse endpoint.
+
+For the second integral substitute $z=y+2h$, truncate at $z=3$
+and take the same panels in $z$ as in $x$. Expand $1/(L-u/2)$
+through the fifth power of $u/(2L)$. The required moments are
+$$
+ I_j(z)=\int_0^1 u^j g_z^{\rm hit}(u)\,du,\qquad
+ I_0=2Q(z),\qquad
+ I_j=\frac{2z\varphi(z)-z^2 I_{j-1}}{2j-1}\quad (j\ge1),
+$$
+where $g_z^{\rm hit}$ is the first passage density above. Integrate
+by parts to get the recursion. Use the right endpoint for $I_0$
+and for $I_j(z)/z$, both decreasing. For a rectangle with endpoints
+$x_\pm,z_\pm$ integrate the remaining factors from $h=0$ through
+$H=\min(x_-,z_-/2)$. With $a=2x_++z_+$ and $b'=a-3H$, a lower
+bound is
+$$
+ \int_0^H (z_--2h)\varphi(a-3h)\,dh
+ =\frac{(3z_--2a)(\Phi(a)-\Phi(b'))+
+         2(\varphi(b')-\varphi(a))}{9}.
+$$
+This uses $2x+z-3h\ge0$ throughout the integration.
+
+Normal densities are enclosed by raising $1-y/2^{42}$ and
+$(1+y/2^{42})^{-1}$ to the power $2^{42}$ for $e^{-y}$.
+Normal integrals use trapezoids with error at most
+$w/(24(4n)^2)$ on $[0,w]$, since $|\varphi''|\le1/2$.
+The checker rounds outwards at $10^{-12}$, using $10^{-24}$ for
+the repeated squaring. The first event alone gives $E U>0.31450$.
+With both events the lower sum rounded down to millionths is $0.320387$.
+At $x=1.7$ the total probability is above $0.000033$. For the
+[centred pair](#one-new-cut-in-place-of-two) the central excess is
+at least half the paired one and $(A+v/2)/d>r_*$, giving the
+stated probability bound.
 
 ### One new cut in place of two
 
 **Proposition (Computer-assisted).** At $d=1.9$ and zero price,
 $$
- E Z_{6d,d}\ge E Q_2>0.31834 .
+ E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.32063 .
 $$
 Here $Q_2$ uses [only three bins against two](#testing-every-triple).
 It strictly improves the mean even over the true score-free minimum
@@ -2520,7 +2612,9 @@ $$
  E(Q_2-U)>6.9\cdot10^{-9},\qquad
  \Pr(Q_2-U\ge0.01)>3\cdot10^{-7}.
 $$
-An independent AI agent checked the proof and program. No human has read this.
+An independent AI agent checked the replacement proof and program.
+The combination with the revised paired bound has had no independent
+review. No human has read this.
 
 Translate each [pair](#pairing-points-one-bin-apart) to $0,1$ in
 floor units and start the rescaled Brownian motion $B$ at zero. Translation and reflection add
@@ -2562,10 +2656,13 @@ $$
 Different $m$ give disjoint events up to null boundaries by the
 minimum on $[1,2]$. Include also the reflection about $1/2$, disjoint
 by the sign of $B(1)$. On every layer $w\in((u-.05)^2,u^2]$
-these events are disjoint from both earlier paired tests at level $w$. Indeed in
-the positive orientation the two outward maxima in those tests
-sum to at least $B(1)-(u-.05)$, while both tests require
+these events are disjoint from both earlier paired tests at level $w$.
+Indeed in the positive orientation the two outward maxima in those
+tests sum to at least $B(1)-(u-.05)$, while both tests require
 $B(1)$ to exceed that sum by at least $\sqrt w$.
+The two visits giving this lower bound on the sum occur within one
+unit on each side, where the width charges vanish. Use the actual
+penalised maxima in this disjointness argument, before Jensen.
 
 **The new cut.** Suppose the average scaled excess of the pair is at
 most $v$. A single bin would have width at most $1+s$ and noise
@@ -2652,7 +2749,7 @@ list. The checker gives
 $$
  \sum_{j=1}^{10}\frac{2j-1}{400d}p_j>0.000248 .
 $$
-This adds to the previous paired lower sum of $0.318093$ rounded
+This adds to the paired lower sum of $0.320387$ rounded
 down, proving the first claim. The increment is relative to that lower
 sum. Comparing the two minima on the same path requires another step.
 
