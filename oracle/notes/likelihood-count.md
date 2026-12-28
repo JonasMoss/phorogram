@@ -24,6 +24,8 @@ For observation cuts at $w=1/n$ and the same linear density, the
 [irregular RMG rule with coefficient one](#removing-the-count-cap)
 attains forward KL hindsight over all feasible counts
 (Computer-assisted, AI-refereed).
+Its penalty [exceeds perfect optimism to first order](#rmg-and-perfect-optimism)
+at the critical count (Paper, unrefereed).
 The first conclusions are for $f=1/2+x$ only.
 
 An AI agent refereed the original sections at commit 08538e8f and found one estimate
@@ -1827,3 +1829,130 @@ Here are the details of the certificate.
   $2Qe^{-s-80}$ by fixed-rank tails. The code uses outward bounds
   for the gamma probabilities and checks the final inequality before
   converting any result to text.
+
+### RMG and perfect optimism
+
+**Paper.** RMG overcharges for optimism at the critical count. Keep
+the [observation-cut experiment](#the-rmg-penalty-at-one-over-n)
+with $f(t)=1/2+t$, $w=1/n$ and exact likelihood fits. Use total
+negative log likelihood throughout. Write
+$$
+ \ell(g)=\sum_{i=1}^n\log g(X_i),\qquad
+ C_n(k)=E[\ell(\hat f_k)-nP\log\hat f_k].
+$$
+This is $n$ times the [perfect CIC correction](count-optimism.md#definition-and-a-sufficient-condition-for-cic-attainment).
+For a fixed index unavailable on a sample use the uniform density
+there to define this expectation only. Conditioning on feasibility
+gives the same asymptotics below for deterministic counts.
+No AI agent has refereed this comparison and no human has read it.
+
+Fix $0<c<u_0<M<\infty$. Uniformly for $z=k/d\in[c,M]$,
+$$
+ \frac{|C_n(k)|}{T}
+ \le C_M\log L\,\{(z-u_0)_+ + L^{-1/6}\},
+ \qquad
+ \frac{p(k)}{T}=z+O(\log L/L),
+$$
+where the constant may also depend on $c$. In particular for
+$k=\lfloor zd\rfloor$ with fixed $0<z\le u_0$,
+$$
+ \frac{C_n(k)}{p(k)}\to0,\qquad
+ \frac{p(k)-C_n(k)}{T}\to z.
+$$
+Taking two distinct such $z$ shows that even differences of penalties
+disagree to first order. At $z=u_0$ the discrepancy is asymptotic to
+twice the leading total forward KL loss $g_0 T$. The conclusion is
+about values on the count curve. It gives no estimate of the
+one-bin increment of $C_n$.
+
+**Proof.** Subtract the mean-zero term $\ell(f)-nP\log f$ inside
+the expectation. The resulting variable is the training gain over
+truth plus $D$, exactly
+$$
+ \ell(\hat f_k)-\ell(f)+D_k=\sum_I(A_I+J_I)-X_k .
+$$
+In particular the projection bias cancels. All terms on the left
+are bounded in absolute value by $O(nL)$ since occupied heights
+lie between $1/n$ and $n$. Work on the simultaneous good event of
+[the endpoint scans](#a-scan-on-observation-endpoints), including
+maximum spacing $O(L/n)$, of failure probability $O(n^{-10})$.
+All counts in the displayed range are feasible there. Indeed round
+the $k$-bin population trial with equal $\int_I a^{1/3}$ to nearby
+observations. Its widths are comparable to $h$ uniformly before
+and after rounding. By [the bias expansion](#long-bins-at-the-critical-price)
+and the cross term bound its training gain divided by $T$ is at
+least $-G(z)-O(L^{-1/3})$.
+
+The exact fit does at least as well. The single scan gives
+$\sum A=O(T)$, so $-B-X\le-B/2+O(n^{1/3})$ gives $B=O(T)$
+and hence $|X|/T=O(L^{-1/3})$. Write $u d$ for its number of
+long bins. The long and single scans respectively give
+$$
+ \sum A/T\le z-u+O(\log L/L).
+$$
+Indeed long bins contribute $O(d\log L)$ and each short bin is
+allowed $x+C\log L$ apart from the controlled total excess.
+As in the bias expansion, $u$ is bounded away from zero and
+$B/T\ge G(u)-O(L^{-8})$. Comparing training gains therefore yields
+$$
+ F(u)\le F(z)+O(L^{-1/3}),\qquad F(v)=G(v)+v .
+$$
+Here $u\le z$, $F'(u_0)=0$ and $F''$ is bounded above and away
+from zero on the compact range in use. For $z\le u_0$ expand at
+$z$, where $F'(z)(u-z)\ge0$. For $z>u_0$ compare both sides with
+$F(u_0)$ by Taylor expansion. In either case
+$$
+ 0\le z-u\le C\{(z-u_0)_++L^{-1/6}\}.
+$$
+Thus $J\le C\log L\,A$ gives the claimed bound on taking expectations,
+with negligible cost for failure of the event. The penalty expansion
+is Stirling's formula. Finally $B/T\to G(u_0)$ at the critical count
+by the trial comparison and Jensen, and $\sum J/T\to0$ in mean there.
+This also gives the stated loss comparison directly.
+
+**Paper.** For fixed $z>u_0$ and $k=\lfloor zd\rfloor$ the
+correction is already of order at least $T$. More precisely,
+$$
+ \liminf C_n(k)/T\ \ge
+ \begin{cases}
+ z-u_0,&u_0<z\le 2u_0,\\
+ z/2-G(z/2)+g_0,&z>2u_0 .
+ \end{cases}
+$$
+Indeed the inserted-spacing trial in [the critical price argument](#long-bins-at-the-critical-price)
+gives training gain at least $(z-u_0-g_0-o(1))T$ in the first
+range. In the second use [the alternating trial](#reducing-the-range-of-counts).
+These lower bounds hold in expectation too. On the good event the
+rounded broad trial bounds the gain below by $-O(T)$ even if a
+spacing trial fails, and off it the $O(nL)$ bound suffices.
+Add $E D_k\ge(g_0-o(1))T$ by [the all-count oracle](#the-count-oracle-beyond-twice-the-critical-count),
+allowing negligible cost for infeasibility. This argument does
+not identify the exact leading correction above $u_0$.
+
+**Paper.** For the capped RMG winner of [the observation-cut theorem](#the-rmg-penalty-at-one-over-n),
+$$
+ \frac{C_n(\hat k)}T\to0,\qquad
+ \frac{p(\hat k)}T\to u_0\qquad\text{in }L^1.
+$$
+Here one evaluates a deterministic mean correction at a random
+index. This is distinct from taking the optimism of the whole
+selection procedure. The latter also satisfies
+$E[\ell(\hat f_{\hat k})-nP\log\hat f_{\hat k}]=o(T)$.
+
+**Computer-assisted.** The same limits hold
+for the uncapped winner by [the count exclusion](#removing-the-count-cap).
+The lower bound and these corollaries are unrefereed and no human has read them.
+
+Indeed on the good event $c\le\hat k/d\le M$ for suitable constants,
+and its long count divided by $d$ is $u_0+O(L^{-1/6})$.
+[The two-sided test](#why-most-cuts-carry-no-short-bin) bounds the
+expected number of short bins on this event by
+$O(d L^{-1/10}\log^4 L)$ including the discarded cases.
+Hence even after multiplying by $\log L$ the expected positive
+excess of $\hat k/d$ over $u_0$ on this event vanishes. Apply the
+uniform bound, paying $O(nL)$ on an event of probability $O(n^{-10})$.
+For the selection procedure itself use the centred identity
+$\sum_I(A_I+J_I)-X_{\hat k}$ before taking expectations. The bound
+by $C T\log L\,\{(\hat k/d-u_0)_++L^{-1/6}\}$ in the uniform proof
+holds pathwise on the good event, so the same argument applies.
+The uncapped exclusion adds only the same failure cost.

@@ -61,6 +61,8 @@ mixing at weight $1/n$, perfect CIC still matches hindsight in forward KL
 For the same density at $w=1/n$, with observation cuts and no mixing,
 [irregular RMG with coefficient one](likelihood-count.md#removing-the-count-cap)
 matches forward KL hindsight (Computer-assisted, AI-refereed).
+Its penalty [exceeds perfect optimism to first order](likelihood-count.md#rmg-and-perfect-optimism)
+at the critical count (Paper, unrefereed).
 
 *No human has read this. AI agents refereed sections 6, 7 and 8 and the sparse
 cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-referee.md),
