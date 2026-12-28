@@ -129,8 +129,9 @@ width-and-price	entry	oracle/entries/width-and-price.md	4819	1
 width-and-price	deleted	oracle/PENALISED-LEAN.md	722	0
 width-and-price	proof	oracle/notes/bin-response.md	1699	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
-width-and-price	keep	oracle/note/fixed-bin/README.md	4709	0
+width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0
+width-and-price	keep	oracle/note/fixed-bin/check_lean.py	491	1
 width-and-price	keep	oracle/note/fixed-bin/histogram-curvature.pdf	0	0
 width-and-price	proof	oracle/note/fixed-bin/histogram-curvature.tex	2087	0
 width-and-price	keep	oracle/note/fixed-bin/histogram-margin-rates.pdf	0	0
