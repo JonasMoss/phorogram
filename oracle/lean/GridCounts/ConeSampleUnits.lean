@@ -48,4 +48,36 @@ theorem sample_units {m M δ Δ : ℝ} (hm : 0 < m) (hM : m ≤ M)
     _ = ((N:ℝ)*τ^3)*(s^3*σ^2) := by ring
     _ = y := by rw [hn,one_mul]; exact he
 
+/-- Combine the cell-count, mesh and mass conditions for the whole
+record of length at most 2(log n)² in natural units. -/
+theorem sample_thresholds {T G : ℕ → ℝ} {K l M : ℝ}
+    (hroot : ∀ᶠ n in atTop, (T n)^3 = (n:ℝ))
+    (hT : ∀ᶠ n in atTop, 0 < T n) (hG : ∀ᶠ n in atTop, 0 < G n)
+    (hmesh : Tendsto (fun n => G n/T n) atTop atTop)
+    (hcount : Tendsto (fun n : ℕ => (n:ℝ)/G n) atTop atTop)
+    (_hK : 0 < K) (hl : 0 < l) (hM : 0 < M) :
+    ∀ᶠ n : ℕ in atTop, K ≤ (n:ℝ)*(1/G n) ∧ (1/G n)*K ≤ l*(1/T n) ∧
+      M*(2*(Real.log n)^2*(1/T n)) ≤ 1/2 := by
+  have htop : Tendsto T atTop atTop := by
+    refine tendsto_atTop.mpr fun a => ?_
+    filter_upwards [hT,hroot,(tendsto_natCast_atTop_atTop (R := ℝ)).eventually
+      (eventually_ge_atTop (a^3))] with n ht hn ha
+    exact le_of_pow_le_pow_left₀ (by decide : (3:ℕ) ≠ 0) ht.le (le_trans ha hn.ge)
+  have hlog : Tendsto (fun n => (Real.log (T n))^2 / T n) atTop (𝓝 0) := by
+    simpa only [Function.comp_def,one_mul,add_zero] using
+      (Real.tendsto_pow_log_div_mul_add_atTop 1 0 2 one_ne_zero).comp htop
+  filter_upwards [hroot,hT,hG,hmesh.eventually (eventually_ge_atTop (K/l)),
+    hcount.eventually (eventually_ge_atTop K),
+    hlog.eventually (gt_mem_nhds (show (0:ℝ) < (1/2)/(18*M) by positivity))]
+    with n hn ht hg hsmall hmany hmass
+  refine ⟨by simpa only [mul_one_div] using hmany,?_,?_⟩
+  · have he := (div_le_div_iff₀ hl ht).mp hsmall
+    rw [mul_comm (1/G n),mul_one_div,mul_one_div,div_le_div_iff₀ hg ht]
+    exact he.trans_eq (mul_comm _ _)
+  · rw [← hn,Real.log_pow]
+    have he := (le_div_iff₀ (by positivity : 0 < 18*M)).mp hmass.le
+    push_cast
+    convert he using 1
+    ring
+
 end OracleCount.GridCone
