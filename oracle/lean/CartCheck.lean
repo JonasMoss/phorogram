@@ -73,6 +73,10 @@ open OracleCount.Cart
 #print axioms Ancestry.tube_width
 #print axioms Ancestry.tube_inverse
 #print axioms Ancestry.tube_tail
+#print axioms Ancestry.signed_positive
+#print axioms Ancestry.signed_negative
+#print axioms Ancestry.signed_debit
+#print axioms Ancestry.signed_integrand
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half

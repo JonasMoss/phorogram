@@ -741,4 +741,43 @@ theorem tube_tail {z b u : ℝ} (hb : 1 ≤ b) (hz : 1+u ≤ z) :
       linarith [mul_le_mul_of_nonneg_left hz h,
         mul_nonneg (show 0 ≤ b by linarith) (sq_nonneg (z-1))]
 
+/-! See oracle/notes/cart-ancestry.md, "Charging short nodes on the signed tree". -/
+
+/-- In units of cubed length, a positive split with both children stopped
+costs at least the stated floor. m is a lower witness for the winning
+absolute score z, with both scores divided by length. -/
+theorem signed_positive {m z d : ℝ} (hm : 0 ≤ m) (hz : m ≤ z)
+    (hd : d ≤ Real.sqrt 3) :
+    1 + (max 0 (m-Real.sqrt 3))^2 ≤ 4-d^2 + (z-d)^2 := by
+  have hz' := le_trans hm hz
+  have hs := Real.sq_sqrt (by norm_num : (0:ℝ) ≤ 3)
+  have h : (max 0 (m-Real.sqrt 3))^2 ≤ (z-Real.sqrt 3)^2 := by
+    rcases le_total (m-Real.sqrt 3) 0 with h | h
+    · rw [max_eq_left h, zero_pow (by decide : 2 ≠ 0)]
+      exact sq_nonneg _
+    · rw [max_eq_right h]
+      exact pow_le_pow_left₀ h (by linarith) 2
+  linarith [mul_le_mul_of_nonneg_left hd hz']
+
+/-- On a negative switch, even the noise alone pays this floor. -/
+theorem signed_negative {m z : ℝ} (hm : 0 ≤ m) (hz : m ≤ z) :
+    1 + (max 0 (m-Real.sqrt 3))^2 ≤ (z+1.5)^2 := by
+  have h : max 0 (m-Real.sqrt 3) ≤ z :=
+    max_le (hm.trans hz) (by linarith [Real.sqrt_nonneg (3:ℝ)])
+  linarith [pow_le_pow_left₀ (le_max_left _ _) h 2, hm.trans hz]
+
+/-- Removing a common stop option and adding both child deficits.
+g is the bias gain and n is the split noise. -/
+theorem signed_debit {b g n x y : ℝ} (hx : 0 ≤ x) (hy : 0 ≤ y) :
+    b - min b (b-g+n-x-y) ≤ max 0 (g-n) + x + y := by
+  rcases min_choice b (b-g+n-x-y) with h | h <;> rw [h]
+  · linarith [le_max_left (0:ℝ) (g-n)]
+  · linarith [le_max_right (0:ℝ) (g-n)]
+
+/-- A polynomial majorant after substituting the inverse squared width. -/
+theorem signed_integrand {x : ℝ} (hx : 0 ≤ x) :
+    1 / (1+x)^2 ≤ 1-2*x+3*x^2 := by
+  rw [div_le_iff₀ (by positivity : 0 < (1+x)^2)]
+  linarith [pow_nonneg hx 3, pow_nonneg hx 4]
+
 end OracleCount.Cart.Ancestry

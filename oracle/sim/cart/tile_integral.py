@@ -338,7 +338,54 @@ def adaptive():
     assert Q(".007366")+Q(limits[200][1])+Q("1e-68") < Q(".007375")
 
 
+def signed_rate(length, full):
+    """Per-length upper bound on one signed tree, including all levels
+    below length for full bias. The cutoff estimate uses just one frontier.
+    """
+    assert 0 < length <= 1
+    sqrt3 = root(Q(3))+Q(1, 1 << 64)
+    gamma = sqrt3 if full else Q(2)
+    c = sqrt3+gamma
+    log3 = sum(Q(1, (2*i+1)*4**i) for i in range(12))
+    b = PI_LO**2*log3/(4*c**2*length**3)
+    b = Q(b*10**6//1, 10**6)
+    assert b > 0
+    # The sign event on [1/4,3/4] has probability asin(1/3)/pi.
+    # Bound its reciprocal by 3*pi. Include the Jacobian for the layer.
+    coeff = 3*PI_HI*(root(6/PI_LO)+Q(1, 1 << 64))
+    power = root(length**7)+Q(1, 1 << 64)
+    integral = (1-2/b+6/b**2)/b
+    first = coeff*gamma*c**2*power*integral/exp_lower(b)
+    if not full:
+        return first
+    ratio = Q(27, 64)/exp_lower(37*b/27)
+    assert 0 < ratio < 1
+    return first/(1-ratio)
+
+
+def signed():
+    """All contact tiles in the paired estimate, one tree in the direct one."""
+    contacts = Q("7.13")**2*(64**2-16**2)/2
+    for n, limit in [(20, "1.32e-7"), (21, "4.91e-6"), (22, ".000102"),
+                     (23, ".00132")]:
+        debit = contacts*signed_rate(Q(n, 100), False)
+        assert debit < Q(limit)
+        print("signed contact tiles", n, "/ 100", float(debit))
+    for n, limit in [(28, "9e-6"), (30, ".000095"), (32, ".00062"),
+                     (34, ".00288"), (36, ".0105")]:
+        debit = signed_rate(Q(n, 100), True)
+        assert debit < Q(limit)
+        print("signed long root", n, "/ 100", float(debit))
+    # With grid witnesses only on the last split level.
+    assert 64*Q(3, 4)**19 <= Q(4, 3)*Q(".22")
+    assert 64*Q(3, 4)**18 <= Q(4, 3)*Q(".30")
+    outer = Q(".00000039")
+    assert Q("-.00923961")-outer-Q(".000128")-Q(".000102") == Q("-.00947")
+    assert Q("3.007462")-outer-Q(".007366")-Q(".000095")-Q("1e-68") > 3
+
+
 def check():
+    signed()
     adaptive()
     # Three-step bridge, positive throughout the middle step. Without
     # the height truncation this probability is 1/6 by the arcsine law.

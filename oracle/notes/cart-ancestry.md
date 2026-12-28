@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. With [both first cuts free to compete](#letting-the-first-cut-move-on-a-fresh-interval), the comparison holds on 112 short fresh lengths. The [short-node bound](#short-nodes-at-adaptive-locations) controls the cost of forcing stops even at adaptively selected locations. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. With [both first cuts free to compete](#letting-the-first-cut-move-on-a-fresh-interval), the comparison holds on 112 short fresh lengths. The [short-node bound](#short-nodes-at-adaptive-locations) controls the cost of forcing stops even at adaptively selected locations. The [signed tree](#charging-short-nodes-on-the-signed-tree) lets the direct calculation stop at 0.30 and avoid the mesh graph. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -1251,7 +1251,127 @@ In particular **$J^{\rm stop}_q>-0.009333$** suffices for a loss below 0.00947. 
 
 This is an alternative route to the original comparison. The strip argument uses the true negative maximum. It does not bound the increase from imposing these stops on the simulator's lower score $X$ itself. The question $E_QF>-0.00917$ for the original $F$ remains open.
 
-**What remains.** The Brownian average in (L) or its forced-stop variant still needs an enclosure. The tests in (M) can bound child price tails directly on short nodes. They cover only a small subset of the histories needed in (L). Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
+## Charging short nodes on the signed tree
+
+**Computer-assisted.** For the paired comparison we can stop through **0.22** at a cost below **0.000102**, provided we also change the payment on negative wins. For the long-root sign we can stop through **0.30** at a cost below **0.000095** and keep the full bias even under $1/8$. In the second calculation we pay for the short nodes of just one tree. The [rational checker](../sim/cart/tile_integral.py) uses no sampling. This argument has not had independent AI review. No human has read this.
+
+### Two replacements for a tile
+
+**Paper.** Work under $P$ with the guarded groups of (A), $R=64$, $T=256$. Use $z,g,A=\sqrt{12}$ from the [bridge construction](#constructing-the-lower-score), now on $W$. Write $m=\max|z|/l$ on a node of length $l$ and $d=A\sqrt{g_*}/l\in[1.5,\sqrt3]$ at the absolute winner. Use the [signed tree](cart-signed.md#1-follow-the-signed-winner-even-when-cart-disagrees), which always splits at the maximum of $z$, even if CART chooses a different cut. Grow it without consulting any stopping decisions. Ties can be settled on the left. The [local list argument](#convergence-of-the-grouped-experiment) applies to signed maxima as well, by the same tent perturbation.
+
+Change only the tile residuals. At $l>s$ use the minimum of $4l^3$ and the following payment.
+
+* At a nonnegative absolute winner use $l^3(m-d)^2$ plus both child residuals. The two trees agree on the cut.
+* At a negative winner use $l^3(m+1.5)^2$ alone. This is covered by the actual split noise. The auxiliary children are still present for counting.
+
+For $l\le s$ pay $4l^3$ in the **full** version. In the **cutoff** version pay the same except at $l\le1/8$ where we pay zero. Let $Y_s^f,Y_s^a$ be the two resulting grouped prices with the same tile root noise, projection, cap and fallback. For $1/8<s\le1$ the bounds below give
+$$
+ \begin{aligned}
+ E_P Y &\ge E_P Y_s^a-7.13^2\cdot1920\,D_2(s),\\
+ \liminf_{B\to\infty}E_P C([0,B])/B
+   &\ge E_P Y_s^f-10^{-68}-D_f(s).
+ \end{aligned} \tag{O}
+$$
+The second line compares directly to the full Brownian cost with hindsight pruning. It gives no such estimate on the difference of the two window minima $Y_s^f-Y$.
+
+### A charge at a selected address
+
+Let $V=-W$. At a fixed address of the signed tree, the ancestor comparisons left to be checked inside the node are upper restrictions on $V$. We can also require that the starting interval has two contact endpoints. Raising $V$ inside the node can only make those contact tests harder at fixed endpoints.
+
+At a fresh interval of length $l$, put $P_+=\max z/l$ and $P_-=\max(-z)/l$. For $c\ge\sqrt3$ the event $P_+\le c$ is a coordinatewise upper wall on the centered bridge of $V$. Given this wall, $P_-\le c$ is increasing and the previous checks are decreasing. By [bridge association](cart-signed.md#2-an-upper-restriction-and-an-increasing-event), the upper bound to use for $m\le c$ at a selected address is therefore
+$$
+ \frac{\Pr_{\rm fresh}(m\le c)}{\Pr_{\rm fresh}(P_+\le c)}
+ \ \le\ 3\pi\sqrt{6/\pi}\,c\,l^{3/2}
+ \exp\left(-\frac{\pi^2\log3}{4c^2 l^3}\right).
+$$
+Indeed first bound the probability of reaching the upper wall by one. Apply association under that wall for the remaining test. The numerator uses the [two-sided survival estimate](#a-two-sided-survival-estimate). For the denominator it suffices that the unit bridge is nonpositive throughout $[1/4,3/4]$. Writing it as $(1-p)W(p/(1-p))$ in law gives Brownian times $[1/3,3]$. The last zero arcsine law and symmetry give probability $\arcsin(1/3)/\pi\ge1/(3\pi)$.
+
+**Meaning at a random interval.** This is a bound after integration at each address, with any nonnegative weight determined by the lengths and positions along its ancestry. It uses no conditioning on absolute wins, optimal pruning, the range guard or the choice of covering. Here are details for summing also over contact pairs.
+
+Use the [exterior reconstruction](cart-signed.md#3-why-this-applies-at-a-selected-node) with a deterministic lattice core leaving strips of width between $\delta$ and $2\delta$. At fixed depth and bounded starting lengths bounded away from zero, all possible middle halves of the final node are inside their respective cores for small enough $\delta$. For each core expose its exterior. For contact pairs enumerate possible endpoints from the open exterior using the countable local lists. These contain every actual endpoint needed since the core lies strictly inside the final node. Count each pair only once per core. For a deterministic root simply use that root. Reconstruct the signed address omitting this open core in the ancestor searches, rejecting a wrong core assignment. All relevant lengths, endpoints and weights are now fixed. In particular one may require first passage below $s$.
+
+The remaining acceptance tests consist of the omitted comparisons and, for a pair, existence of a supporting slope at each endpoint. All are decreasing on the core. For the contact test the exterior restricts the possible slopes, and feasibility on the core amounts to intersecting this interval with further half-lines. One can exhaust the constraints by finite dense sets, bounding slopes first by integers. Thus the association argument works also for these tests. The ratio above initially uses the unrestricted bridge between the two core pins with the given node chord. Multiply by the conditional acceptance probability and sum over candidates and cores. This gives the expectation of the ratios at the realized addresses, clipped at one. Zero acceptance probability contributes zero.
+
+As the strips shrink, both pins converge to the node chord. By coupling to a single unit bridge the unrestricted probabilities converge to the fresh ones. The walls on the middle half are smooth and have null touching boundaries by absolute continuity under smooth shifts and reflection. The count for domination is the number of **accepted** starting pairs in the length range, with finite mean as shown below. For bounded weights this justifies bounded or dominated convergence, and truncation handles other nonnegative weights. This proves the integrated assertion without treating a selected child as a fresh bridge.
+
+### From node charges to a rate
+
+For the cutoff version charge just the first signed nodes at or below $s$. At $l\le1/8$ there is no debit. Otherwise the excess of the stop over the old cutoff residual is at most $4l^3$. If it exceeds $4l^3 r$, $0\le r\le1$, even the winning noise is below $4l^3(1-r)$, so $m<\sqrt3+2\sqrt{1-r}$. On the way down to this frontier a negative switch has no excess. At a positive win minimization against the common stop increases the price by at most the sum of the two child excesses, taking positive parts.
+
+For the full version charge **every** signed node of length at most $s$, but only for its local saving. At a positive win the bias gain is $l^3d^2=4l^3-4l_L^3-4l_R^3$. Charge
+$$
+ l^3\big(d^2-(m-d)^2\big)_+
+$$
+and pass both remaining deficits to the children. At a negative win charge $l^3(4-(m+1.5)^2)_+$, enough for the whole deficit. This recursion bounds the saving of any finite real pruning, including a pruning stopping at the node. Extra signed descendants only add nonnegative charges. Both charges are at most $3l^3$. To exceed $3l^3r$ requires $m<\sqrt3+\sqrt3\sqrt{1-r}$. For a positive win use $d\le\sqrt3$, and for a negative one even a positive charge requires $m<1/2$.
+
+Write $\gamma=2$ or $\sqrt3$ respectively, $c=\sqrt3+\gamma$, $c_r=\sqrt3+\gamma\sqrt{1-r}$ and $b=\pi^2\log3/(4c^2l^3)$. The rate per unit node length from the selected-address bound is at most
+$$
+ D_\gamma(l)=3\pi\sqrt{6/\pi}\,\gamma c^2 l^{7/2}e^{-b}
+ \frac{1-2/b+6/b^2}{b}.
+$$
+Indeed integrate the bound at $c_r$ times $\gamma^2 l^2$ over $0\le r\le1$. Substitute $x=(c/c_r)^2-1$. Then $(c_r/c)\,dr/dx=(c/\gamma)\sqrt{1-r}/(1+x)^2$. Bound $(1+x)^{-2}$ by $1-2x+3x^2$, drop $\sqrt{1-r}$ and extend the polynomial integral against $e^{-bx}$ to infinity. The factor $(1-2/b+6/b^2)/b$ is decreasing in $b>0$ by its positive integral representation. Hence $D_\gamma$ increases with $l$.
+
+The first frontier partitions the starting length. For the full version its $k$th generation of descendants also partitions that length, with nodes of length at most $(3/4)^k s$. Apply the integrated estimate address by address and sum by nonnegativity. The total per unit length is at most
+$$
+ D_f(s)=\frac{D_{\sqrt3}(s)}
+ {1-(27/64)\exp(-37b(s)/27)},\qquad b(s)=\frac{\pi^2\log3}{48s^3}.
+$$
+Indeed $b$ grows by at least $64/27$ as a factor at each step, and $(3/4)^{7/2}<27/64$.
+
+### Which trees must be paid for?
+
+For the first line of (O) sum the cutoff debits over **all contact pairs** giving possible tiles of lengths in $[16,64]$. Use weight $|I\cap[0,T]|/(T|I|)$ per tile, since capping does not increase a positive difference. This sum dominates the increase even on the old minimizing covering. Neither an indicator of its selection nor a sign test is needed in the expectation. The contact process is stationary with [intensity below 7.13](#how-many-quadratic-contacts). Its second moment measure on these ordered pairs is the product of its intensity measures. Indeed on two small intervals more than two blocks apart the counts use disjoint Brownian increments, and such rectangles cover the required region. This also gives the integrable domination used in the core argument. Integrating the rate times the projected length gives the multiplier
+$$
+ \frac{7.13^2}{T}\int_{16}^{64}\int_{\mathbb R}|[x,x+l]\cap[0,T]|\,dx\,dl
+ =7.13^2\cdot1920 .
+$$
+
+For the second line of (O) spread the capped full prices on the **single signed tree from the deterministic long root**, at the first frontier at or below 64. An early stop above 64 pays $4l^3\ge8l$. A negative win there pays at least $2.25l^3\ge8l$ in noise if split. Both cover all assigned descendants. At a positive split pass to the two children with their common noises intact. The sum of these noises is the parent common noise plus the split noise, by orthogonal decomposition. Inside tiles apply the full residual comparison above. Thus total assigned mass exceeds the true pruning cost by at most the sum of charges below $s$ on this one signed tree. Its expectation is at most $B D_f(s)$.
+
+On each good window in (A), all relevant signed splits above 64 are positive and give the required contact groups. The assigned mass there covers the window minimum with the full prices. Pack windows as in (A), using the charge sum just once for the whole root and the same exceptional probability as before. This proves (O).
+
+### Ending the calculation without finding the last winner
+
+**Paper.** Apply (C) to the modified prices, using (L) on the bridge side with the new stops. The old allowances also bound the new negative payment from below since they use witnessed heights. An unresolved positive win may still be charged with no children. These are lower bounds directly against the modified path prices. There is no need to bound how the original simulator's output would change.
+
+At $s<l\le4s/3$ both children must stop. Let $w$ be the maximum absolute score divided by $l$ at eligible grid points, or any smaller nonnegative witness. A lower payment for either sign is
+$$
+ l^3\min\{4,\ \beta+(w-\sqrt3)_+^2\}.
+$$
+Use $\beta=1$ in the full version. Indeed $4-d^2+(m-d)^2\ge 1+(w-\sqrt3)_+^2$ and $(m+1.5)^2$ satisfies the same bound. In the cutoff version use $\beta=0$ for $l\le1/4$, and otherwise
+$$
+ \beta=\min\{1,4(1-1/(8l))^3\}.
+$$
+If both children pay, the sum of their biases is at least $l^3$. Otherwise, for $l>1/4$ the paying child has length at least $l-1/8$. This gives the stated floor in all cases. At fixed endpoints $w\le u$ for the grid maximum imposes just one interval on each eligible ordinate. Thus its conditional distribution uses the existing chain in (I) without any winning mark. For rounded prices only finitely many thresholds are needed. These rules can be used in place of the last search, or as an extra lower bound on an unresolved search.
+
+For the direct test keep just the bridge graph from (L), with full prices. Denote its conditional upper bound on the cheap-path probability by $U_s(t)$, and take $J^{\rm dir}_{q,s}$ to be the average of
+$$
+ -0.9+\int_0^8(1.6-0.2t)(1-U_s(t))\,dt .
+$$
+Use $-0.9$ on discarded histories. This is the layer integral for $G$ using its nonnegative derivative, so the mesh graph can be omitted. For the paired test write $J^{\rm pair}_{q,s}$ for (L) with cutoff prices on the bridge side and the unchanged mesh side. In both tests use the same history and density allowance as in (L). Localization uses the same compulsory splits and contact lists. The extra grid test is a restriction on existing ordinates. The range length of $G$ is only 6.4, below 16.32 used for the allowance, and the positive density comparisons apply after adding 0.9.
+
+**Computer-assisted.** The following upper bounds use the contact multiplier only in the paired column. In the [checker](../sim/cart/tile_integral.py) use the same lower bounds on $\log 3$ and positive exponentials as in (N). Round $b$ down at six decimal places. Round square roots up within $2^{-64}$, using the upper $\pi$ bound in the reciprocal sign probability and the lower one in the denominator and in $b$.
+
+| Paired $s$ | Debit | Direct $s$ | Debit |
+|---:|---:|---:|---:|
+| 0.20 | 0.000000132 | 0.28 | 0.000009 |
+| 0.21 | 0.00000491 | 0.30 | 0.000095 |
+| 0.22 | 0.000102 | 0.32 | 0.00062 |
+| 0.23 | 0.00132 | 0.34 | 0.00288 |
+| | | 0.36 | 0.0105 |
+
+Combining (O), (C) and the history allowance gives the following implications.
+$$
+ \begin{aligned}
+ J^{\rm pair}_{q,0.22}>-0.00923961
+ &\ \Longrightarrow\ E_P(Y_{1024}-Y)<0.00947,\\
+ J^{\rm dir}_{q,0.30}>3.007462
+ &\ \Longrightarrow\ \liminf_{B\to\infty}E_P C([0,B])/B>3 .
+ \end{aligned}
+$$
+The first subtraction is $0.000102+0.000128+0.00000039$. The second is at most $0.000095+0.007366+0.00000039+10^{-68}$. Using only grid witnesses on the last level, the bridge side needs at most **19** successive winner searches in the first test and **18** in the second, by $64(3/4)^j\le4s/3$. Neither mean has been enclosed. The change of negative payment is essential to the proof. In particular (O) does not improve the simultaneous forced-stop estimate for the unchanged negative branches.
+
+**What remains.** The averages in (L) and the alternatives after (O) still need an enclosure. The tests in (M) can bound child price tails directly on short nodes. They cover only a small subset of the histories needed in (L). Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
 ## Lean scope
 
@@ -1280,5 +1400,7 @@ This is an alternative route to the original comparison. The strip argument uses
 **Lean.** `Ancestry.tile_witness` and `Ancestry.tile_reward` check the two normalized noise inequalities. `Ancestry.tile_prune` bounds the debit after pruning. `Ancestry.tile_pair` checks the resulting transform inequality. The Brownian integral enclosures for (M) are outside Lean.
 
 **Lean.** `Ancestry.tube_width` bounds the enlarged half-width, `Ancestry.tube_inverse` checks the polynomial lower bound and `Ancestry.tube_tail` checks the exponential comparison used in the integral over saving fractions. The heat kernel and the simultaneous counting argument are outside Lean.
+
+**Lean.** `Ancestry.signed_positive` and `Ancestry.signed_negative` check the last-level floor for full payments. `Ancestry.signed_debit` verifies the local pruning inequality and `Ancestry.signed_integrand` the polynomial majorant. The selected-address estimate and the summation over random tiles are paper arguments.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).
