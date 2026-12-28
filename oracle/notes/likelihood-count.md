@@ -1956,3 +1956,154 @@ $\sum_I(A_I+J_I)-X_{\hat k}$ before taking expectations. The bound
 by $C T\log L\,\{(\hat k/d-u_0)_++L^{-1/6}\}$ in the uniform proof
 holds pathwise on the good event, so the same argument applies.
 The uncapped exclusion adds only the same failure cost.
+
+### A pilot correction with a smaller RMG penalty
+
+**Paper.** Even an $n$-dependent multiplier common to all counts
+cannot match perfect optimism on a range straddling $u_0 d$.
+The [preceding comparison](#rmg-and-perfect-optimism) forces it
+to vanish below the transition and stay bounded away from zero
+above it. Here is a
+sample-dependent modification. It matches the perfect correction
+**in expectation, in relative error**, and attains hindsight. A
+separate calibration below gives ratio convergence of the penalty
+itself when independent reference samples are available. These are
+unrefereed arguments. No human has read them.
+
+Keep the same linear density, observation cuts, width $1/n$ and
+exact fits. Fit a line by setting
+$$
+ \hat s=[12(\bar X-1/2)]_{-3/2}^{3/2},\qquad
+ q(t)=1+\hat s(t-1/2),\qquad Q(dt)=q(t)\,dt,
+$$
+where brackets denote clipping. For $n\ge3$ use the total penalty
+$$
+ \boxed{\quad \widehat C_k=\frac{p(k)}{\log n}
+      +n(P_n-Q)\log(\hat f_k/q).\quad}
+$$
+Minimise $-\ell(\hat f_k)+\widehat C_k$ over the original feasible
+list. Equivalently minimise $-nQ\log\hat f_k+p(k)/\log n$.
+The reference $\log q$ removes a common fluctuation in the penalty.
+Only for expectations at unavailable indices set $\widehat C_k=0$.
+[Reference scorer](../sim/linear_time/fit.py) function
+<code>rmg_cic_scores</code> uses the left allocation at observations.
+
+For any fixed $0<c<M<\infty$ and the selected count $\tilde k$,
+$$
+ \sup_{cd\le k\le Md}
+ \left|\frac{E\widehat C_k}{C_n(k)}-1\right|\to0,\qquad
+ \frac{E D_{\tilde k}}{E\min_{k\ {\rm feasible}}D_k}\to1 .
+$$
+This uses the paper proof of the all-count oracle, without the
+numerical count exclusion for unmodified RMG. The small RMG term
+is optional for both limits. Its contribution near the critical
+count is of order $k$. No optimality of this particular weight is
+asserted.
+
+#### A lower bound on perfect optimism
+
+The key point for relative error is $C_n(k)\gtrsim n^{1/3}$
+uniformly on the indicated range, including below the critical
+count. Use the centred identity from the preceding proof. Every
+$k$-bin fit has
+$$
+ D_k\ge nb/k^2-o(n^{1/3})
+$$
+on feasibility. Indeed for $B=O(T)$ use the bias expansion on
+**all** bins and Jensen, with error $O(T h^{2/3})$.
+Larger bias already suffices. For the matching training comparison
+start with the deterministic equal-$\int a^{1/3}$ grid and its
+population heights. Its expected training gain relative to truth
+is $-nb/k^2+O(T h)$. We show an additional expected gain of at
+least a constant times $n^{1/3}$ by moving its internal cuts.
+
+Use Poisson scores $\ell(g)-n\int g+n$, so heights may be held
+fixed during the moves. At a cut $t$ write $l,r$ for the adjacent
+heights and $\gamma=\log(r/l)\asymp h$. Keep the cut or move it
+right by $\delta=\epsilon n^{-1/3}$, whichever scores better.
+These intervals are disjoint. The gain before taking the positive
+part is
+$$
+ -\gamma(N-nP I)+n\delta\{r-l-\gamma P I/\delta\},
+ \qquad I=(t,t+\delta],\quad N=N_I .
+$$
+The logarithmic mean $(r-l)/\gamma$ differs from $f(t)$ by $O(h^2)$.
+Indeed the neighbouring widths differ by $O(h^2)$ by smoothness
+of the grid density, and the logarithmic and arithmetic means
+differ by $O((r-l)^2)$. Thus the deterministic term costs at most
+$C n\delta h(h^2+\delta)$. The centred term has expected positive
+part at least $c' h\sqrt{n\delta}$ by the binomial variance and
+fourth moment bound (apply Paley–Zygmund to the square and use
+centring). The ratio of the cost to this bound is
+$O(\epsilon^{3/2})+o(1)$. Fix $\epsilon$ sufficiently small.
+Summing over cuts gives the claimed order since $kh\asymp1$.
+No independence between decisions is needed.
+
+Snap each chosen cut to the observation immediately to its left.
+On the spacing event the shift is $O(L/n)$, preserving the assigned
+counts and feasibility, with Poisson integral cost $O(khL)$ in
+total. Refitting the heights can only improve the score and restores
+unit integral. The exceptional probability $O(n^{-10})$ costs
+$O(nL)$ per exception. Adding the forward loss lower bound to the
+expected gain proves the optimism bound.
+
+#### Pilot error and selection
+
+Write $e=\hat s-1$, so $E e^2=O(1/n)$ and $|e|\le C\sqrt{L/n}$
+except with probability $O(n^{-10})$. For every occupied fit $g$
+put $D(g)=nP\log(f/g)$. Then
+$$
+ P\log^2(g/f)\le C L\,D(g)/n .
+$$
+Indeed $|\log(g/f)|\le C L$ and
+$\log^2 v\le C L(v-1-\log v)$ in this range, with $P(g/f)=1$.
+Consequently $|n(P-Q)\log(g/f)|\le C|e|\sqrt{nL D(g)}$.
+Also $|n(P_n-Q)\log(q/f)|=O(L)$ on the good event, by expanding
+the log to first order in $e$ and applying Hoeffding to the single
+bounded function $(t-1/2)/f(t)$.
+
+On the compact count range the preceding scan proof gives
+$D_k=O(T\log L)$ on that event. Subtract
+$n(P_n-P)\log(\hat f_k/f)$ from the proposed correction. The
+difference is bounded uniformly there by
+$$
+ O(d+L\sqrt{T\log L}+L)=o(n^{1/3}).
+$$
+Everywhere the quantities are $O(nL)$. The subtracted variable has
+mean $C_n(k)$, proving the first limit. This also controls error
+against the centred **realised** gap, which can itself fluctuate.
+
+For selection compare with $j=\lfloor u_0d\rfloor$. On the good
+event subtract a common constant so the criterion becomes
+$$
+ D_k+n(P-Q)\log(\hat f_k/f)+p(k)/L .
+$$
+The absolute middle term is bounded by
+$C L\sqrt{D_k}\le D_k/L+C'L^3$ simultaneously over the whole
+list. Drop the nonnegative price at the winner. Since $p(j)/L=O(d)$,
+$E D_j\sim g_0T$ and failure costs $O(nL)n^{-10}$, we get
+$E D_{\tilde k}\le g_0 T+o(T)$. The reverse comparison follows
+from [unrestricted hindsight](#the-count-oracle-beyond-twice-the-critical-count).
+
+#### A ratio guarantee with reference samples
+
+**Paper.** If the benchmark law is available for simulation, average
+the above penalties over $m=\lceil L^4\rceil$ independent reference
+samples of size $n$, refitting the entire list on each. Equivalently
+multiply RMG at each $k\ge2$ by the average of $\widehat C_k/p(k)$.
+For this calibration table $\bar C_k$,
+$$
+ \sup_{cd\le k\le Md}|\bar C_k/C_n(k)-1|\to0
+ \quad\text{in probability}.
+$$
+Indeed on the good event the centred identity and the pilot bounds
+give $|\widehat C_k|\le C T\log L$ uniformly. Truncate to zero on
+failure for the proof, with negligible mean cost and probability
+of any change $O(m n^{-10})$. At any fixed positive multiple of
+$n^{1/3}$ the Hoeffding exponent is at least a constant times
+$m/(L^{4/3}\log^2 L)\gg\log n$, sufficient for all counts.
+Apply the lower bound and the mean comparison. One could also
+average the exact centred gaps when the law is known.
+This argument does not justify simulating from a fitted line in
+place of the true law. Ratio consistency from one sample for the
+mean correction itself remains open here.

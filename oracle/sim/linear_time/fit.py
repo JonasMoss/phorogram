@@ -2,7 +2,8 @@
 
 Only NumPy is required. Inputs are in [0, 1) under the project's half-open
 bin convention. The exact arithmetic statement for fit is in Theorem.lean.
-The two CIC scorers implement sections 10 and 12 of count-optimism.md.
+The least-squares CIC scorers implement sections 10 and 12 of count-optimism.md.
+The likelihood scorer uses observation cuts with allocation to the left.
 """
 from dataclasses import dataclass
 import numpy as np
@@ -228,3 +229,46 @@ def split_cic_scores(sample, width, fit_list):
     if not scores:
         raise ValueError("Expected at least one partition")
     return partitions, np.asarray(scores)
+
+
+def rmg_cic_scores(sample, partitions):
+    """Return (total penalties, scores to minimize) in input order.
+
+    Supply exact likelihood partitions as edge vectors with endpoints 0, 1,
+    interior cuts at observations assigned left, and minimum width 1/n.
+    See likelihood-count.md for the linear pilot and the scope of the result.
+    """
+    from math import lgamma, log
+
+    x = np.sort(np.asarray(sample, dtype=float), axis=None)
+    n = len(x)
+    if np.ndim(sample) != 1 or n < 3 or not np.all((0 < x) & (x < 1)):
+        raise ValueError("Expected at least three observations in (0, 1)")
+    slope = np.clip(12 * (x.mean() - .5), -1.5, 1.5)
+    # Integral of q log q. Avoid division by a small slope near uniformity.
+    if abs(slope) < .001:
+        entropy = slope**2 / 24 + slope**4 / 960
+    else:
+        a, b = 1 - slope/2, 1 + slope/2
+        entropy = (b*b*log(b) - a*a*log(a)) / (2*slope) - .5
+    offset = np.log1p(slope * (x - .5)).sum() - n * entropy
+    penalties, scores = [], []
+    for edges in partitions:
+        e = _edges(edges)
+        width = np.diff(e)
+        k = len(width)
+        ranks = np.searchsorted(x, e, side="right")
+        counts = np.diff(ranks)
+        if (np.any(counts == 0) or np.any(width < 1/n - 4*np.finfo(float).eps)
+                or not np.array_equal(x[ranks[1:-1]-1], e[1:-1])):
+            raise ValueError("Expected occupied bins with admissible observation cuts")
+        log_height = np.log(counts / (n * width))
+        pilot_mass = width * (1 + slope * ((e[:-1] + e[1:]) / 2 - .5))
+        price = (lgamma(n) - lgamma(k) - lgamma(n-k+1)
+                 + k - 1 + log(k)**2.5)
+        penalty = price/log(n) + (counts - n*pilot_mass) @ log_height - offset
+        penalties.append(penalty)
+        scores.append(penalty - counts @ log_height)
+    if not scores:
+        raise ValueError("Expected at least one partition")
+    return np.asarray(penalties), np.asarray(scores)
