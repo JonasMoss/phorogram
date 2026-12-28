@@ -1,4 +1,4 @@
-// Diagnostic for oracle/notes/count-optimism.md, section 6.
+// Diagnostic for oracle/notes/count-optimism.md, section 6, and oracle/notes/one-sample-cic.md.
 // f(x) = 1/2+x, width floor 1/T, all feasible counts.
 // Default: n = T^3 and separate calibration experiments. --paired: one sample.
 // g++ -O3 -std=c++17 -fopenmp oracle/sim/cic/full_range.cpp -o /tmp/full-cic

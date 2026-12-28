@@ -237,7 +237,7 @@ near-maximisers. Put $B=L+\frac53\log L$.
 
 ### 4. Choosing the number of bins: AIC and hindsight
 
-Except for the likelihood comparison, this section uses least squares with an ordinary count of bins. For each $k$ let $\hat g_k$ be the best
+Except for the likelihood comparison at the end, this section uses least squares with an ordinary count of bins. For each $k$ let $\hat g_k$ be the best
 fit with $k$ bins of width at least $w$, with training score $T_n(g)=\int g^2-\frac2n\sum_ig(X_i)$ and loss $L_k=\int(\hat g_k-f)^2$.
 The fit looks better on its own data than it is. The **optimism** is the expected difference,
 $$O_k=\mathbb E\Bigl[\int(\hat g_k-f)^2-\int f^2-T_n(\hat g_k)\Bigr].$$
@@ -275,19 +275,8 @@ For $f=\frac12+x$ and $w=\frac1{100n^2}$ the ratio is at least 19 for every $n\g
 In Lean are the steps from uniform bounds to selection ([`Row.oracle_limit`](../lean/HistogramAIC/FullRange.lean),
 [`Clusters.selected_mean`](../lean/HistogramAIC/Clusters.lean)), but not the bounds.
 
-**Likelihood has a different answer** (Paper, [proof](../notes/count-optimism.md#9-likelihood-below-the-pair-scale), no AI referee).
-For $f(x)=1/2+x$ perfect AIC matches hindsight in forward KL for
-[all sufficiently small widths](../notes/count-optimism.md#polynomial-widths-and-smaller), including $n^{-\beta}$ for sufficiently large fixed $\beta$.
-Thus no positive lower width scale can be necessary.
-Fit by raw likelihood and mix with uniform mass $1/n$ on both training and test data.
-The large reward for isolating observations then cancels from the centred criterion.
-Without mixing every count above one has infinite expected forward KL.
-At $w=1/n^2$ the [corrected scores](../notes/count-optimism.md#the-corrected-scores-at-the-pair-scale)
-track the mean loss curve uniformly after centring at truth (Paper, no AI referee).
-The comparison with hindsight at that width remains open.
-
 **A number is a price.** The best fit at an ordinary price $p$ per bin is also the best fit for its own number of bins. Conversely, in the limit every
-number below the largest possible one has a price. It is the slope of the best score as a function of the number, and it is negative for numbers above the one that the best fit without a price has.
+number below the largest possible one has a price. It is minus the slope of the best score as a function of the number, and it is negative for numbers above the one that the best fit without a price has.
 Let $n^{1/3}w\to c$ and $kw\to z\in(0,1)$, let $f$ be as in part 1, and let $\ell(p)$ be the limit of the least score plus price, as defined in
 [the proof](../notes/count-optimism.md#the-count-curve), where it is called $h$. A price for $z$ is any real $p$ that maximises $\ell(p)-pz$. With such a $p$
 $$n^{2/3}\,\mathbb EL_k\;\to\;\frac1c\int_0^1f\;\mathcal C\Bigl(c^{3/2}\frac{f'}{\sqrt f},\frac pf\Bigr)$$
@@ -302,7 +291,7 @@ Four consequences are useful here.
   best equal bins. A price $\lambda\ge0$ cannot do the same where $K_*I>r_*J^{1/3}$.
 
 * **Is the largest count best?** For $f=\frac12+x$ it is a strict local minimum of the limiting loss as a function of $kw$ at every $c>0$.
-  At small fixed $c$ a much smaller count wins (Paper, [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count), no AI referee).
+  At small fixed $c$ a much smaller count wins (Paper, [proof](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count), refereed by an AI agent).
   On a mesh of $w/256$ the ordinary price 9 beats the maximum at $c=0.4$, using about 11 percent of the available bins.
   At $c=1$ the maximum beats all 16 prices tried from $-80$ to $12$ (Simulation, [table and code](../notes/count-optimism.md#slope-and-mesh-check)).
   Whether it is globally best at $c=1$ with real cuts remains open.
@@ -331,22 +320,33 @@ $(1+t)\log(1+t)-t=\frac23\log n$. So $t\sim\frac23\log n/\log\log n$, but this s
 independent blocks (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)). For fixed $k$, rescaling by $(b/n)^{2/3}$ from blocks of size $b$ gives a consistent
 correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)).
 
-**One split suffices for growing counts** at $w\sim c n^{-1/3}$, $0<c<\infty$ (Paper, [rule and proof](../notes/count-optimism.md#estimating-growing-count-optimism-from-one-sample), no AI referee).
-Fit on each half with wider minimum bins and proportionally fewer bins. Score each fit on both halves and rescale the average gap.
+**One split suffices for growing counts** when $w\sim c n^{-1/3}$ (Paper, [rule and proof](../notes/one-sample-cic.md), refereed by an AI agent).
+Let $f$ and the fits be as in part 1 of Theorem 3. Fit on each half with wider minimum bins and proportionally fewer bins. Score each fit on both halves and rescale the average gap.
 Choosing among all the full-sample fits with this estimated correction matches hindsight to first order.
-One can also [include equal grids](../notes/count-optimism.md#comparing-with-equal-bins) to attain the smaller of the two risk constants (Paper, no AI referee).
+One can also [include equal bins](../notes/one-sample-cic.md#comparing-with-equal-bins) and attain the smaller of the two risk constants.
+Round the wider minimum width so that a whole number of bins fits. The limit does not need this, but without it one split loses
+1.38 instead of 1.21 (times $n^{-2/3}$) at $n=262144$ in the setting below (Simulation, [table](../notes/one-sample-cic.md#rounding-the-block-width)).
 
 **Simulation.** The first-order theory is slow to set in. With $w=n^{-1/3}$,
 $f=\frac12+x$ and cuts on a mesh of $w/4$,
 [CIC calibrated by independent experiments](../notes/count-optimism.md#a-finite-sample-check)
 loses 51 percent to hindsight at $n=512$, 13 percent at $n=32768$ and 2 percent at $n=884736$.
-At the last sample size [one split](../notes/count-optimism.md#one-sample-simulation)
+At the last sample size [one split](../notes/one-sample-cic.md#one-sample-simulation)
 loses 12 percent and averaging seven splits loses 6 percent. Here equal grids with a
 data-chosen count beat even hindsight over the irregular fits.
 
 **An oracle that drops single cuts does better** (Paper). In the local model, from the fit at any price up to $\frac12\Lambda+b\log\Lambda$, $b<\frac32$, it gets the
 constant of the best partition, because the cuts are dense there. Dropping them with a second sample brings the
 logarithm back ([proof](../notes/drop-cuts.md)).
+
+**Likelihood has a different answer** (Paper, [proof](../notes/likelihood-count.md), refereed by an AI agent).
+For $f=\frac12+x$ perfect AIC matches hindsight in forward KL for
+[all sufficiently small widths](../notes/likelihood-count.md#polynomial-widths-and-smaller), including $n^{-\beta}$ for large fixed $\beta$.
+So here no condition like $n^2w\to\infty$ is needed. Fit by raw likelihood, within one unit of the best total log likelihood, and mix with uniform mass $\frac1n$ when scoring
+both training and test data. The large reward for isolating observations then cancels from the centred criterion.
+Without mixing every count above one has infinite expected forward KL.
+At $w=\frac1{n^2}$ the [corrected scores](../notes/likelihood-count.md#the-corrected-scores-at-the-pair-scale)
+follow the mean loss curve, but the comparison with hindsight is open there and at all widths between $n^{-\beta}$ and $n^{-2}$.
 
 ### 5. Fewer partitions
 
@@ -438,7 +438,7 @@ Crude interval bounds handle the edges and zeros of $f$.
 * The total loss for $q>1$ in the sample model.
 * For $f=\frac12+x$, at which fixed $c$ is the largest count globally best? See [the comparison](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count).
 * Estimating the optimism from one sample below the cube-root width. Theorem 3 assumes that it is known.
-* Perfect AIC for [smoothed likelihood](../notes/count-optimism.md#9-likelihood-below-the-pair-scale) near $w=n^{-2}$ and $w=1/n$.
+* Perfect AIC for [smoothed likelihood](../notes/likelihood-count.md) for $w$ between $n^{-\beta}$ and $n^{-2}$, with $\beta$ large, and at $w=1/n$.
 * Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
   number of bins the answer is in section 4.
 
