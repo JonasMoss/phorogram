@@ -60,4 +60,17 @@ theorem gaussian_block_failure (h : IsBrownianReal W P) :
   exact (trialWalk_central W A d (local_cover a b hu)).finish (not_not.mp hc) hn
     (fun _ _ _ _ hz hout => False.elim (hout (hs hz)))
 
+/-- Moving the left endpoint on a two-sided path may change the process
+used to sample a window. Its block probabilities are unchanged. -/
+theorem block_law_eq {V : ℝ≥0 → Ω → ℝ} (h : IsBrownianReal W P)
+    (hv : IsBrownianReal V P) {a d : ℝ} (ha : 0 ≤ a) (hd : 0 < d)
+    {E : Set C(unitInterval, ℝ)} (he : MeasurableSet E) :
+    P.real (windowMk h a d ⁻¹' E) = P.real (windowMk hv a d ⁻¹' E) := by
+  rw [measureReal_def, measureReal_def, ← Measure.map_apply (windowMk_meas _ _ _) he,
+    ← Measure.map_apply (windowMk_meas _ _ _) he, windowMk_law hv ha hd]
+  exact congrArg ENNReal.toReal (congrArg (fun μ : Measure C(unitInterval,ℝ) => μ E)
+    (segment_law h.toIsPreBrownianReal hv.toIsPreBrownianReal ha hd
+      (windowMk_meas h a d).aemeasurable (brownianWindow_meas hv 0 1)
+      (windowMk_ae h a d) (brownianWindow_unit hv)))
+
 end OracleCount.GridCone
