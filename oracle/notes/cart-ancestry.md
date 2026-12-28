@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. With [both first cuts free to compete](#letting-the-first-cut-move-on-a-fresh-interval), the comparison holds on 112 short fresh lengths. The [short-node bound](#short-nodes-at-adaptive-locations) controls the cost of forcing stops even at adaptively selected locations. The [signed tree](#charging-short-nodes-on-the-signed-tree) lets the direct calculation stop at 0.30 and avoid the mesh graph. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. With [both first cuts free to compete](#letting-the-first-cut-move-on-a-fresh-interval), the comparison holds on 112 short fresh lengths. The [short-node bound](#short-nodes-at-adaptive-locations) controls the cost of forcing stops even at adaptively selected locations. The [signed tree](#charging-short-nodes-on-the-signed-tree) lets the direct calculation stop at 0.30 and avoid the mesh graph. The [common search radius](#a-common-radius-for-the-winner-searches) reduces this test to 15 nested winner searches per tile branch. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -331,7 +331,7 @@ For the direct question alone the two-run error bound is $2/2000=0.001$. By (A),
 $$
  E_Q F\ \ge\ J-0.00672. \tag{D}
 $$
-If the mesh heights at the larger splits are retained as specified below, the subtraction is **0.00318**. Thus it suffices to prove $J>-0.002622$ in the first construction or $J>-0.006162$ in the second. The latter retains more variables. The expectation $J$ is **unevaluated**. [Comparison (H)](#integrating-the-winning-mesh-heights) replaces the variance allowance by integrating the full conditional mesh price law for a chosen covering. In particular, a small fluctuation bound alone cannot settle the sign of the mean. AI agents checked the localization, conditional law and gradient argument. The sharpened constants below use a further algebraic refinement. No human has read this.
+If the mesh heights at the larger splits are retained as specified below, the subtraction is **0.00318**. Thus it suffices to prove $J>-0.002622$ in the first construction or $J>-0.006162$ in the second. The latter retains more variables. The expectation $J$ is **unevaluated**. [Comparison (H)](#integrating-the-winning-mesh-heights) replaces the variance allowance by integrating the full conditional mesh price law for a chosen covering. In particular, a small fluctuation bound alone cannot settle the sign of the mean. AI agents checked the earlier localization, conditional law and gradient argument. The common radius below has not had independent review. The sharpened constants below use a further algebraic refinement. No human has read this.
 
 ### Shortening the window and the groups
 
@@ -342,7 +342,7 @@ Here are the probability bounds. Use $h=1/1024$, $N=770/h$, and ordinary Brownia
 * The bound $B$ in the construction exceeds $64^2/25$, or $W'$ exceeds the grid maximum plus 1. The range argument of (A) and bridge reflection bound the sum of probabilities by $8\bar\Phi(5.86)+N e^{-2(0.999)^2/h}$.
 * The slope guard fails. At some grid witness an increment of $W$ measured backwards or forwards over at most one block must exceed 9 in the requisite direction, since $W'\ge W$. Reflection gives $4N\bar\Phi(9)$.
 * An initial leg would accept 12 faces or a refinement leg 16, as bounded below. Vanishing-duration or endpoint-gap failures have probability zero in exact arithmetic.
-* Some interval of length $l\in[64,256]$ has absolute path slope above 1 for $W$ or $W'$. For endpoints in unit cells $j$ apart this needs an absolute increment of $W$ above $\max(64,j-1)-10^{-6}$. Bound one orientation by the increment on the intervening fixed interval plus two independent outward Brownian maxima over the end cells. The increment has variance $j-1$ and the maxima have standard half-normal laws. A union over the four signs and both orientations costs at most $8\bar\Phi(7.8)$ per pair, since the threshold divided by $\sqrt{j+1}$ exceeds 7.8 for $63\le j\le257$. There are at most $770\cdot195$ pairs.
+* The [winner radius](#a-common-radius-for-the-winner-searches) fails, including its extra range test on tile lengths.
 
 **Shorter face lists.** Let $p_n(K,d,r)$ denote the chance of accepting at least $n$ more faces on a leg with remaining slope budget $K>0$, duration $d$ and ratio $r>0$ in the [one-face recursion](#sampling-the-lower-convex-minorant-in-one-cell). For $n\ge1$,
 $$
@@ -360,23 +360,64 @@ The integral follows by the beta integral. The average of $(K-c)_+^{n-1}$ is bou
 
 Use $d\le h$ and the first bound at the start of each leg, conditional on the preceding observations. There are at most $2N$ initial legs with budget 12 and $4N$ refinement legs with budget 40, since only one segment per cell can be refined and it is divided into two pieces. The sum of the probability bounds for the earlier stops is below $4\cdot10^{-10}$, using $b_1=1$, $b_2<1.254$ and $b_{n+2}=b_n/n$. This counts only failure of the shorter calculation and leaves the original definition of $X$ unchanged.
 
-**All large winners at once.** Suppose a winner $x$ on one of these intervals is at displacement $d\ge3$ to the right of its midpoint. Write $N_y$ for the chord minus the path at $y$, $a_0=\sqrt3/2$ and $v_y$ for $v$ in (A). For $y=x-t$ with $0<t\le3$, take any eligible challenger, using grid points for the mesh. The score comparison in (A) gives
-$$
- N_x-N_y\ge (2d-t)t\,
- \frac{4(a_0 v_x-N_y/(l^2v_y))}{v_x+v_y}.
-$$
-Here $v_y\ge v_x$ and $N_y/l^2\le0.04$. The fraction is at least 1.64 if $d\le4$ (use $v_x\ge0.992$ and $v_y\le1$), and at least 1.50 always. For $d>4$ use $1.50(2d-t)\ge1.64(6-t)$. With the slope bound this forces
-$$
- W(y)-W(x)\ge c(2r-t)t-10^{-6},\qquad c=1.64,\quad r=3-1/(2c).
-$$
-The same inequality holds for a left winner after reversing time.
+### A common radius for the winner searches
 
-Place $x$ in a fixed cell $[u,u+\delta]$ of width $\delta=1/32$. Use $y_i=u-ih$ for $1\le i\le n=\lfloor(r-\delta)/h\rfloor=2727$. The parabola on the right is increasing up to $r$. With $S_j=\sum_{i=1}^n i^j$, summation forces
+**Paper.** Put $r=2.8$. With a single small exception across the 770 blocks, **no signed winner is at distance at least $r$ from its midpoint**. This holds for the continuous search on $W'$ and for the mesh on $W$, simultaneously over all eligible starting intervals of length at most 256. It also covers the maximum signed score using the original bridge polygons, including artificial endpoints and clipped edges. The mesh statement uses mesh endpoints. We prove this without a union over the two node endpoints. This radius argument has not had independent AI review. No human has read this.
+
+At $l<4r$ the middle half already gives the restriction. At $4r\le l\le64$ also exclude an interval with Brownian range at least 78. Each such interval fits in a segment of length 65 starting at an integer, so the probability is at most $4\cdot770\exp(-78^2/130)$. Then all real scores there are positive since $A g\ge A(3/16)(4r)^2>78+10^{-6}$. Above 64 positivity for the two actual searches follows as before from the global range guard. Thus on the retained event the radius works for absolute winners too.
+
+**Removing the two endpoints.** Consider a right winner $x$ on $[a,b]$. Write $L=x-a$, $R=b-x$, $l=L+R$, $d=(L-R)/2\ge r$. Then $R\ge r$, $L\ge3r$ and $L\le3R$. Use grid challengers $y=x-t$ with $0<t\le r$. Put $X=\sqrt{LR}$, $Y=\sqrt{(L-t)(R+t)}$ and $1+e=Y/X$. If $N$ is the chord minus the path, the winner forces
 $$
- \sum_i (W(y_i)-W(u))+n\sup_{0\le s\le\delta}(W(u)-W(u+s))
- \ \ge\ b=c(2rh S_1-h^2S_2)-n10^{-6}.
+ (1+e)N_x-N_y\ge A Y(Y-X)
+ \ge\sqrt3(2d-t)t .
 $$
-The sum is normal with variance $hS_2$ and the supremum is independently half-normal with scale $\sqrt\delta$. Ignore cells where the comparison cannot fit. Since $b/\sqrt{hS_2+n^2\delta}>8.23$, the two orientations cost at most $4(770/\delta)\bar\Phi(8.23)$. This event covers both scores, without counting endpoint pairs or assuming independence of selected intervals.
+For the polygon use its ordinate in $N_x$, and the real grid ordinate in $N_y$. This works because the polygon gives an upper score at the grid point. In the expression on the left the coefficients of the increments from $x$ towards the right and from the left towards $x$ are
+$$
+ \alpha=\frac{t+eL}{l},\qquad \beta=\frac{t-eR}{l},\qquad
+ 0\le\alpha R\le t/2,\qquad 0\le\beta L\le3t/4 .
+$$
+Indeed $2eLR\le(L-R)t$ by squaring $1+e$. For ordinates of $W$ the entire left side is
+$$
+ W(y)-W(x)+\alpha(W(b)-W(x))+\beta(W(x)-W(a)).
+$$
+
+Place $x$ in a cell $[u,u+\delta]$ of width $\delta=1/64$, aligned with the grid. For a polygon point choose the cell containing its defining grid cell. Write $D$ for the Brownian range on this $\delta$-cell. In $W$ coordinates the initial polygon contains the cell minimum and has absolute slopes bounded by 12. Its ordinate is therefore at least the minimum on the larger cell minus $12h$, also at an artificial point. The arch shift is between zero and $10^{-6}$. The coefficient of the subtracted ordinate at $x$ is $1+e\le2/\sqrt3$. Consequently the previous expression with the actual shifted or polygon data is at most
+$$
+ W(y)-W(u)+\alpha(W(b)-W(u+\delta))+\beta(W(u)-W(a))
+ +1.5D+0.014 .
+$$
+Indeed replace the ordinate at $x$ by the cell minimum, allowing $(2/\sqrt3)12h+(1+\alpha)10^{-6}$ for the heights. The remaining positive differences in the cell cost at most $(1+\alpha)D$ since the $\beta$ term at the minimum is nonpositive.
+
+Take $n=\lfloor(r-\delta)/h\rfloor=2851$ and $y_i=u-ih$, $1\le i\le n$. These challengers are all eligible. Put $\mu=h(n+1)/2$, $\nu=h^2(n+1)(2n+1)/6$ and
+$$
+ S=\frac1n\sum_i (W(y_i)-W(u)),\qquad
+ H=2r\mu-\nu .
+$$
+Since $ih\le t_i=x-y_i\le r$, averaging the required lower bounds gives at least $\sqrt3 H$. Introduce
+$$
+ M_-=\sup_{j\ge3r-\delta}\frac{W(u)-W(u-j)}{j},\qquad
+ M_+=\sup_{j\ge r-\delta}\frac{W(u+\delta+j)-W(u+\delta)}{j}.
+$$
+Extend the Brownian motion at either end if necessary. Both suprema are nonnegative. The outside increments in the previous bound have lengths at most $L,R$ and at least $3r-\delta,r-\delta$ respectively. Since $3(\mu+\delta)/4\le\mu$, the winner requires
+$$
+ S+\mu M_-+\tfrac12(\mu+\delta)M_++1.5D\ge\sqrt3 H-0.014 .
+$$
+
+**Why the left slope adds no variance.** By Brownian time inversion $B_v=v(W(u)-W(u-1/v))$ is standard Brownian motion from zero and $M_-=\sup_{0\le v\le T_-}B_v$ with $T_-=(3r-\delta)^{-1}$. For these times $\operatorname{Cov}(S,B_v)=-\mu v$ since $1/v\ge nh$. Thus $S_0=S+\mu B_{T_-}$ is Gaussian independent of the entire inverted segment. We have
+$$
+ S+\mu M_-=S_0+\mu(M_--B_{T_-}),\qquad
+ \operatorname{Var} S_0=\frac{h(n+1)(2n+1)}{6n}-\mu^2 T_- .
+$$
+By reversal and reflection the difference in parentheses has the law of an absolute normal of variance parameter $T_-$. Likewise $M_+$ is an absolute normal of variance parameter $(r-\delta)^{-1}$. These variables, $S_0$ and the cell range are independent by construction.
+
+The range tail is bounded by four times that of an absolute normal with variance parameter $\delta$, as in (A). Condition on the other variables to apply this bound, then take the eight sign choices of the three absolute normals. For one cell and one orientation the probability is at most $32\bar\Phi(z)$, where
+$$
+ z=\frac{\sqrt3 H-0.014}{
+ \sqrt{h(n+1)(2n+1)/(6n)+(\mu+\delta)^2/(4(r-\delta))+9\delta/4}} .
+$$
+In particular the left slope has restored exactly the variance removed from $S$. Reverse time for a left winner. The grid and arch shift have the same form in reverse.
+
+**Computer-assisted.** The [rational check](../sim/cart/bound_ancestry.py) gives $z>8.43$. After multiplying by 16.32, the cost of $64(770/\delta)\bar\Phi(8.43)$ plus the length-65 range failures is below $10^{-9}$. This is in addition to the global guards and is included once in the allowances below.
 
 **Why trimming preserves the computation.** Off these exceptions every eligible large split in either computation is the true winner by (A), including on the extra endpoint pairs tested for $X$. If both children are longer than 64 we can use them as separate groups, dropping any disjoint one. This has identical projected cost. Repeat until one child has length at most 64. The parent then has length at most $2(64+3)=134$, the longer child at most 70, and every grandchild at most 38. Conversely every retained covering was available originally. The extended contact tests for the retained group endpoints and cuts fit in $[121,649]$.
 
@@ -607,9 +648,9 @@ The [finite check](../sim/cart/bound_ancestry.py) compares the entire exact and 
 
 In the construction below, let $J^{\mathrm{cell}}_q$ denote the lower estimate obtained with the indicated transition densities and the same rounded mesh prices as in (H). We allow the degree-19 approximation below. Then
 $$
- E_Q F\ \ge\ J^{\mathrm{cell}}_q - 0.00000039. \tag{I}
+ E_Q F\ \ge\ J^{\mathrm{cell}}_q - 0.00000033. \tag{I}
 $$
-In particular **$J^{\mathrm{cell}}_q>-0.00934161$** would suffice. This expectation remains unevaluated. The small subtraction covers discarded events and a series truncation. It does not measure the loss in using a lower certificate for the bridge score or choosing the mesh covering before all its costs are known. AI agents independently checked the combined argument, including the tolerances and numerical bounds. No human has read this.
+In particular **$J^{\mathrm{cell}}_q>-0.00934167$** would suffice. This expectation remains unevaluated. The small subtraction covers discarded events and a series truncation. It does not measure the loss in using a lower certificate for the bridge score or choosing the mesh covering before all its costs are known. AI agents independently checked the argument with the earlier localization, including the tolerances and numerical bounds. No human has read this.
 
 ### One cell as a transition density
 
@@ -730,7 +771,7 @@ For $\Delta=0$ use reflection directly. Since $k_B/k_L\ge1$, the approximating k
 
 The bound for the series applies once per still-hidden cell on a terminal history, with all its tests combined. Even if intermediate approximations guide the choice of covering, evaluate the choice with these terminal weights. It must not be applied separately to signed differences of event probabilities or to a succession of conditional ratios. The product loses at most $528\cdot1024\cdot1.3\cdot10^{-16}$ in relative mass. Since the histories are disjoint and the shifted payoff is at most 16.32, the loss in the average is below $1.15\cdot10^{-9}$, independent of the number of histories. Any exact positive integral for an exposed cell may be left unchanged.
 
-**Computer-assisted.** The [rational checker](../sim/cart/bound_ancestry.py) adds the stronger slope guard, the tilted count tail and this entire truncation allowance to the earlier localization and mesh exceptions. Their sum in score units is below $0.00000039$. Off the path exceptions every retained bridge lower certificate holds and $M_0\le C_q$ for the chosen covering. On exceptions use the range 16.32. This proves (I), even allowing the series debit separately. The checker also compares the winner recursion against exhaustive sums with a nonseparable neighboring factor. This finite example checks the transfer implementation only.
+**Computer-assisted.** The [rational checker](../sim/cart/bound_ancestry.py) adds the stronger slope guard, the tilted count tail and this entire truncation allowance to the earlier localization and mesh exceptions. Their sum in score units is below $0.00000033$. Off the path exceptions every retained bridge lower certificate holds and $M_0\le C_q$ for the chosen covering. On exceptions use the range 16.32. This proves (I), even allowing the series debit separately. The checker also compares the winner recursion against exhaustive sums with a nonseparable neighboring factor. This finite example checks the transfer implementation only.
 
 ### A finite quadrature for the remaining grid heights
 
@@ -780,7 +821,7 @@ The checker brackets all 54 Legendre roots by integer signs and bounds their wei
 
 ## Joint law of the tilted winners
 
-**Paper.** Candidate discovery in (I) can retain **8,942 time-height pairs** instead of the full minorants of up to 17,884 cells. The density below sums out every unselected vertex. It also sums out the order of the supporting-line searches. In the affine version, straightening can require up to 116 additional cell disclosures. Checking actual contact membership and computing tile prices can still require more information. The same $0.00000039$ allowance suffices, including the contact tolerance. This argument has not had independent AI review. No human has read this.
+**Paper.** Candidate discovery in (I) can retain **8,942 time-height pairs** instead of the full minorants of up to 17,884 cells. The density below sums out every unselected vertex. It also sums out the order of the supporting-line searches. In the affine version, straightening can require up to 116 additional cell disclosures. Checking actual contact membership and computing tile prices can still require more information. The same $0.00000033$ allowance suffices, including the contact tolerance. This argument has not had independent AI review. No human has read this.
 
 ### Density in chronological order
 
@@ -877,7 +918,7 @@ On subdivision at grid heights the required barrier in $W$ is $L-m$, convex with
 
 When a whole-cell test is added, take the maximum of its clipped demand and the previous convex barrier. If it exceeds a marked height the joint pass is impossible. Otherwise the secants through the endpoints and marks form a convex polygon of slopes in $[-12,12]$. A test of that polygon is measurable from the initial minorant by the cell equivalence. On a required disclosure replace the cell's whole factor, including $1/2$ per mark, by the full (E) density in chronological coordinates, summing over the possible indices of the marks. Require that the marked vertices realize the stated hull, and retain the history of tests, including any failed secant. Do not multiply by (J) again. This replacement follows by disintegrating the same joint law: the losing inequalities in other cells are fixed by the marked heights and times. All the original conditional witness and refinement rules now apply in the disclosed cell.
 
-**Computer-assisted.** The [rational checks](../sim/cart/bound_ancestry.py) charge the extra event at 16.32 times its probability. The subgap estimate below covers the series version. The total allowances are below $3.88\cdot10^{-7}$ with the series and $3.87\cdot10^{-7}$ with affine panels. Thus (I) and its sufficient threshold are unchanged. The joint density here covers tilted candidate discovery. It does not yet evaluate the downstream CART price average.
+**Computer-assisted.** The [rational checks](../sim/cart/bound_ancestry.py) charge the extra event at 16.32 times its probability. The subgap estimate below covers the series version. The total allowances are below $3.28\cdot10^{-7}$ with the series and $3.27\cdot10^{-7}$ with affine panels. Thus (I) and its sufficient threshold are unchanged. The joint density here covers tilted candidate discovery. It does not yet evaluate the downstream CART price average.
 
 ## Updating a CART comparison
 
@@ -978,7 +1019,7 @@ Indeed the product of Gaussians is $\phi_d(sd)$ times the density of a Gaussian 
 
 ## Pricing all coverings from single tiles
 
-**Paper.** There is a sufficient test using only **one tile price distribution at a time**, with at most 22 successive split levels along any tile branch. The test charges for uncertainty about which covering is cheapest. It needs no joint price distribution for overlapping tiles or for a bridge tile and a mesh tile. The reduction has not had independent AI review. No human has read this.
+**Paper.** There is a sufficient test using only **one tile price distribution at a time**, with at most 22 successive split levels along any tile branch, or [19 with a restricted search](#using-only-the-central-cells). The test charges for uncertainty about which covering is cheapest. It needs no joint price distribution for overlapping tiles or for a bridge tile and a mesh tile. The reduction has not had independent AI review. No human has read this.
 
 Fix a history $\mathcal A$ after determining both contact lists and the compulsory splits above 64. Use (J), the contact tests in (I), and the mesh procedure in (H). These can be done before computing any tile residuals. Retain all previously used heights, marks, barrier restrictions and individual grid intervals. In particular disjointify any failed test using the stated observation rules. Disclose both endpoint heights of a fully revealed cell if needed. Leave the global exceptional events out of the conditioning as in (I).
 
@@ -994,9 +1035,9 @@ $$
 $$
 Use $-9.6$ on discarded histories. For the average $J^{\rm tile}_q$ of this functional, with spacing $q\ge0$ as below,
 $$
- \boxed{E_Q F\ \ge\ J^{\rm tile}_q-0.00000039.} \tag{L}
+ \boxed{E_Q F\ \ge\ J^{\rm tile}_q-0.00000033.} \tag{L}
 $$
-In particular **$J^{\rm tile}_q>-0.00934161$** suffices. The average is unevaluated. The test can be weaker than (I) if many similar coverings compete or the paired scores are strongly correlated given $\mathcal A$.
+In particular **$J^{\rm tile}_q>-0.00934167$** suffices. The average is unevaluated. The test can be weaker than (I) if many similar coverings compete or the paired scores are strongly correlated given $\mathcal A$.
 
 ### One bridge tile
 
@@ -1007,6 +1048,14 @@ Apply the three cases of the certificate with $U=U_+$. Only a strictly winning t
 **Why the convolution is valid.** Given a true winning mark, the kernel product (K) separates at that mark even inside a cell. In a fully disclosed cell the polygon is already fixed. All other winning and losing constraints are local factors once the search results are held fixed. In particular a grid winner gives a fixed height and the losing grid thresholds are individual. The two child interiors therefore have independent remaining data given this information. Every subsequent search is at least $1/32$ from the boundary of its own node because $l>1/8$ there. Even with full clipping cells it does not need to cross the separating mark. These arguments use the original unconditional factorization with indicators for the observed events. Restarting the children with unrestricted Brownian motions would change the price law.
 
 Round the resulting residual down to a multiple of $q$ at each internal node, leaving it exact for $q=0$. Add the tile root noise once, cap and project. Mesh tiles still use (H), rounding stops up. The longest continuous branch has at most 22 split levels since $64(3/4)^{22}\le1/8$. Every leaf in a split tree on a tile of length $L$ has length at least $1/32$, so there are at most $32L$ internal nodes. Taking a minimum is nonexpansive in the maximum norm. Induction gives a downward error at most $32Lq$ for the bridge tile before projection. Together with the mesh rounding this changes the actual paired transform of these two graph minima by at most $1.20\cdot64q$, less than $0.00001832$ for $q=2^{-22}$. Rounding is already included in (L). This estimate concerns the prices, not the possible slack in the probability bounds.
+
+### Using only the central cells
+
+**Paper.** In (L) one may use the [common radius](#a-common-radius-for-the-winner-searches) for **both** tile calculations without increasing the allowance. On the mesh restrict the contest to points less than 2.8 from the midpoint. For bridge nodes of length $l>4(2.8+h)$, search just the whole cells meeting that open band. These cells all lie inside the middle half. Use (K) with these cells only. There is no clipped-cell disclosure or negative grid search at such a node. The positive polygon maximum, including any ties, is unchanged outside the exceptional set. In particular a strict true winner in the reduced contest still certifies the split. For shorter lengths retain the existing rules. If a proposed bridge recursion would use a split at distance at least 2.8, one can return zero for that residual.
+
+Use these calculations on the original unconditional history law. Dropping unneeded tests does not add constraints on the hidden cells. Each retained contest still separates at its winning point. No conditioning on the absence of distant winners is allowed. For the comparison with $X,M$ all reduced decisions agree with their full certificates off the charged events. On those events the same range bound applies. The simulator itself is unchanged.
+
+**Computer-assisted.** From length $b_0=64$ iterate $b_{j+1}=\min(3b_j/4,b_j/2+2.8)$. The [checker](../sim/cart/bound_ancestry.py) gives $b_{19}<1/8$, $b_{16}<4(0.22)/3$ and $b_{15}<4(0.30)/3$. Thus the reduced (L) uses at most **19** successive split levels on either side. This counts the path down a tile, excluding the compulsory group splits.
 
 ### From tiles to the two tails
 
@@ -1245,7 +1294,7 @@ over $L=0.126,0.128,\ldots,s$, extending the first length range down to 0.124. M
 
 **Computer-assisted.** For a variant of (L) force stops through 0.20 on the bridge side only. Denote the new lower average by $J^{\rm stop}_q$. At earlier nodes use the original certificates with the modified child residuals. They are valid by the same induction, directly against the true grouped price with forced stops. The mesh calculation and all the history and density allowances are unchanged. Apply the change of measure in (C) to this modified comparison, then charge the grouped increase under $P$. This gives
 $$
- E_P(Y-Y_{1024})\ge J^{\rm stop}_q-0.00000039-0.000128-0.0000082 .
+ E_P(Y-Y_{1024})\ge J^{\rm stop}_q-0.00000033-0.000128-0.0000082 .
 $$
 In particular **$J^{\rm stop}_q>-0.009333$** suffices for a loss below 0.00947. The direct test $E_Q G>3.007375$ with the modified bridge score also still suffices for the long-root sign, since $0.007366+0.0000082+10^{-68}<0.007375$.
 
@@ -1363,13 +1412,13 @@ Use $-0.9$ on discarded histories. This is the layer integral for $G$ using its 
 Combining (O), (C) and the history allowance gives the following implications.
 $$
  \begin{aligned}
- J^{\rm pair}_{q,0.22}>-0.00923961
+ J^{\rm pair}_{q,0.22}>-0.00923967
  &\ \Longrightarrow\ E_P(Y_{1024}-Y)<0.00947,\\
  J^{\rm dir}_{q,0.30}>3.007462
  &\ \Longrightarrow\ \liminf_{B\to\infty}E_P C([0,B])/B>3 .
  \end{aligned}
 $$
-The first subtraction is $0.000102+0.000128+0.00000039$. The second is at most $0.000095+0.007366+0.00000039+10^{-68}$. Using only grid witnesses on the last level, the bridge side needs at most **19** successive winner searches in the first test and **18** in the second, by $64(3/4)^j\le4s/3$. Neither mean has been enclosed. The change of negative payment is essential to the proof. In particular (O) does not improve the simultaneous forced-stop estimate for the unchanged negative branches.
+The first subtraction is $0.000102+0.000128+0.00000033$. The second is at most $0.000095+0.007366+0.00000033+10^{-68}$. Using only grid witnesses on the last level, the bridge side needs at most **19** successive winner searches in the first test and **18** in the second, by $64(3/4)^j\le4s/3$. With [central cells only](#using-only-the-central-cells) at large nodes these counts fall to **16** and **15**, respectively, with the same subtractions. Neither mean has been enclosed. The change of negative payment is essential to the proof. In particular (O) does not improve the simultaneous forced-stop estimate for the unchanged negative branches.
 
 **What remains.** The averages in (L) and the alternatives after (O) still need an enclosure. The tests in (M) can bound child price tails directly on short nodes. They cover only a small subset of the histories needed in (L). Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
@@ -1402,5 +1451,7 @@ The first subtraction is $0.000102+0.000128+0.00000039$. The second is at most $
 **Lean.** `Ancestry.tube_width` bounds the enlarged half-width, `Ancestry.tube_inverse` checks the polynomial lower bound and `Ancestry.tube_tail` checks the exponential comparison used in the integral over saving fractions. The heat kernel and the simultaneous counting argument are outside Lean.
 
 **Lean.** `Ancestry.signed_positive` and `Ancestry.signed_negative` check the last-level floor for full payments. `Ancestry.signed_debit` verifies the local pruning inequality and `Ancestry.signed_integrand` the polynomial majorant. The selected-address estimate and the summation over random tiles are paper arguments.
+
+**Lean.** `Ancestry.radius_score` derives the challenger inequality from the score comparison and `Ancestry.radius_slopes` bounds both coefficients. Time inversion and the Gaussian calculation are paper arguments.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

@@ -77,6 +77,8 @@ open OracleCount.Cart
 #print axioms Ancestry.signed_negative
 #print axioms Ancestry.signed_debit
 #print axioms Ancestry.signed_integrand
+#print axioms Ancestry.radius_score
+#print axioms Ancestry.radius_slopes
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half

@@ -780,4 +780,36 @@ theorem signed_integrand {x : ℝ} (hx : 0 ≤ x) :
   rw [div_le_iff₀ (by positivity : 0 < (1+x)^2)]
   linarith [pow_nonneg hx 3, pow_nonneg hx 4]
 
+/-! See oracle/notes/cart-ancestry.md, "A common radius for the winner searches". -/
+
+/-- The right-hand winner beats a challenger t closer to the midpoint.
+X,Y are their positive denominators and u,v the corresponding noise
+numerators. -/
+theorem radius_score {X Y u v t d : ℝ} (hx : 0 < X) (hy : X ≤ Y)
+    (hg : Y^2-X^2 = (2*d-t)*t)
+    (hw : (v+2*Real.sqrt 3*Y^2)/Y ≤ (u+2*Real.sqrt 3*X^2)/X) :
+    Real.sqrt 3*(2*d-t)*t ≤ (Y/X)*u-v := by
+  have h := (div_le_div_iff₀ (hx.trans_le hy) hx).mp hw
+  rw [div_mul_eq_mul_div, le_sub_iff_add_le, le_div_iff₀ hx]
+  linarith [congrArg (fun z => Real.sqrt 3*X*z) hg,
+    mul_nonneg (show 0 ≤ Real.sqrt 3*X by positivity) (sq_nonneg (Y-X))]
+
+/-- L and R are the distances to the endpoints, e is the increase in
+the ratio of denominators. These are the two slope coefficients. -/
+theorem radius_slopes {L R t e : ℝ} (hl : 0 < L) (hr : 0 < R)
+    (ht : 0 ≤ t) (he : 0 ≤ e) (hb : L ≤ 3*R)
+    (hg : L*R*(1+e)^2 = (L-t)*(R+t)) :
+    0 ≤ (t+e*L)/(L+R) ∧ (t+e*L)/(L+R)*R ≤ t/2 ∧
+    0 ≤ (t-e*R)/(L+R) ∧ (t-e*R)/(L+R)*L ≤ 3*t/4 := by
+  have h : 2*e*L*R ≤ t*(L-R) := by
+    linarith [mul_nonneg (mul_pos hl hr).le (sq_nonneg e), sq_nonneg t]
+  have hp : 0 ≤ t-e*R := by
+    apply nonneg_of_mul_nonneg_right _ hl
+    linarith [mul_nonneg ht hr.le, mul_nonneg ht hl.le]
+  refine ⟨by positivity, ?_, by positivity, ?_⟩
+  · rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity : 0 < L+R)]
+    linarith
+  · rw [div_mul_eq_mul_div, div_le_iff₀ (by positivity : 0 < L+R)]
+    linarith [mul_le_mul_of_nonneg_left hb ht, mul_nonneg he (mul_pos hl hr).le]
+
 end OracleCount.Cart.Ancestry

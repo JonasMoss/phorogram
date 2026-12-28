@@ -333,7 +333,7 @@ def adaptive():
             window = total*(1+(2*64+2*step)/256)
             assert total < Q(limits[j][0]) and window < Q(limits[j][1])
             print("forcing stops through", j, "/ 1000", float(total), float(window))
-    assert Q(".000128")+Q(".00000039")+Q(limits[200][1]) < Q(".000137")
+    assert Q(".000128")+Q(".00000033")+Q(limits[200][1]) < Q(".000137")
     assert Q(".00947")-Q(".000137") == Q(".009333")
     assert Q(".007366")+Q(limits[200][1])+Q("1e-68") < Q(".007375")
 
@@ -379,8 +379,8 @@ def signed():
     # With grid witnesses only on the last split level.
     assert 64*Q(3, 4)**19 <= Q(4, 3)*Q(".22")
     assert 64*Q(3, 4)**18 <= Q(4, 3)*Q(".30")
-    outer = Q(".00000039")
-    assert Q("-.00923961")-outer-Q(".000128")-Q(".000102") == Q("-.00947")
+    outer = Q(".00000033")
+    assert Q("-.00923967")-outer-Q(".000128")-Q(".000102") == Q("-.00947")
     assert Q("3.007462")-outer-Q(".007366")-Q(".000095")-Q("1e-68") > 3
 
 

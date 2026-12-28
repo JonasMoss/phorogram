@@ -44,29 +44,39 @@ def guards():
 
 
 def localization():
-    # Both signs, all pairs of unit cells, and a common W for both scores.
-    z = Q("7.8")
-    for j in range(63, 258):
-        assert (max(64, j-1) - Q(".000001"))**2 > (j+1)*z*z
-    slopes = 8 * 770 * 195 * mills(z)
-    # Lower bounds on 4(a v - N_y/(l^2 v_y))/(v + v_y).
-    a = Q(".866")
-    assert 4*a*a < 3
-    assert Q(".992")**2 < 1 - Q(4 * 4**2, 64**2)
-    for v, k in [(Q(".992"), Q("1.64")), (a, Q("1.50"))]:
-        assert 4*(a*v-Q(".04")/v) > k*(1+v)
-    assert Q("1.5") * 8 > Q("1.64") * 6
-    delta, c = Q(1, 32), Q("1.64")
-    r = 3 - 1/(2*c)
+    """All mesh, path and initial polygon contests in the window."""
+    r, delta = Q("2.8"), Q(1, 64)
+    assert delta % h == 0 and 770 % delta == 0
     n = (r-delta)//h
-    assert n == 2727 and n*h + delta <= r
-    s1, s2 = n*(n+1)//2, n*(n+1)*(2*n+1)//6
-    b = c*(2*r*h*s1-h*h*s2) - n*Q(".000001")
-    var = h*s2+n*n*delta
-    z = Q("8.23")
-    assert b > 0 and b*b > z*z*var
-    displacement = 4 * (770/delta) * mills(z)
-    return slopes, displacement
+    assert n == 2851 and n*h+delta <= r
+    mean = h*(n+1)/2
+    second = h*h*(n+1)*(2*n+1)/6
+    assert 3*(mean+delta)/4 <= mean
+    sqrt3 = Q("1.732")
+    assert sqrt3**2 < 3
+    assert 2/sqrt3*12*h+Q("1.5e-6") < Q(".014")
+    threshold = sqrt3*(2*r*mean-second)-Q(".014")
+    # S is the mean left increment. Conditioning it on the endpoint of
+    # the reversed Brownian motion removes exactly the left slope variance.
+    var_s = h*(n+1)*(2*n+1)/(6*n)
+    assert var_s > mean**2/(3*r-delta)
+    var = var_s+(mean+delta)**2/(4*(r-delta))+9*delta/4
+    z = Q("8.43")
+    assert threshold > 0 and threshold**2 > z*z*var
+    displacement = 64*(770/delta)*mills(z)
+    # For 4*r <= length <= 64. Above 64 the global range guard suffices.
+    assert 2*sqrt3*Q(3, 16)*(4*r)**2 > 78+Q("1e-6")
+    negative = 4*770/exp_lower(Q(78**2, 2*65))
+    assert Q("16.32")*(negative+displacement) < Q("1e-9")
+
+    lengths = [Q(64)]
+    for _ in range(19):
+        l = lengths[-1]
+        lengths.append(min(3*l/4, l/2+r))
+    for depth, stop in [(19, Q(1, 8)), (16, 4*Q(".22")/3), (15, 4*Q(".30")/3)]:
+        assert lengths[depth] <= stop < lengths[depth-1]
+        print("localized branch", depth, "length at most", float(lengths[depth]))
+    return negative, displacement
 
 
 def face_bound(n, cutoff):
@@ -571,7 +581,7 @@ def check():
     obstruction()
     bounds = guards() + localization() + hull_bounds()
     for name, value in zip(("span", "slope guard", "upward", "leg cap",
-                            "all long slopes", "displacement", "hull count",
+                            "negative long winner", "displacement", "hull count",
                             "contact test"), bounds):
         print(name, f"{Decimal(value.numerator) / value.denominator:.8g}")
     # X and M lie in [0,8]. The range of the paired transform has length 16.32.
@@ -583,18 +593,18 @@ def check():
     # Charge the stronger guard in addition to the original slope bound.
     extra = Q("16.32")*sum(continuous_candidates()) + barrier_error()
     print("outer debit including Taylor truncation", f"{float(debit+extra):.8g}")
-    assert debit+extra < Q(".00000039")
+    assert debit+extra < Q(".00000033")
     grid_debit = debit + Q("16.32")*sum(continuous_candidates()) + affine_bounds()
     print("outer debit with affine panels", f"{float(grid_debit):.8g}")
-    assert grid_debit < Q(".00000039")
-    assert Q("-.00934161")-Q(".00000039") == Q("-.009342")
+    assert grid_debit < Q(".00000033")
+    assert Q("-.00934167")-Q(".00000033") == Q("-.009342")
     # Each subgap of length l costs at most (l/h)^10 times the full-cell
     # error above, so every subdivision fits the same Taylor budget.
     joins = Q("16.32")*tolerance_bound()
     series_total = debit+extra+joins
     print("winner allowance, Taylor and affine", f"{float(series_total):.8g}",
           f"{float(grid_debit+joins):.8g}")
-    assert series_total < Q("3.88e-7") and grid_debit+joins < Q("3.87e-7")
+    assert series_total < Q("3.28e-7") and grid_debit+joins < Q("3.27e-7")
     # The gradient comparison in the note gives these two variance bounds.
     c2, r, b = Q(64, 3), Q(3, 7), Q(1, 32)
     assert Q(".435")**2 < 4 * Q(".154") * Q(".31")
