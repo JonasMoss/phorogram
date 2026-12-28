@@ -40,6 +40,10 @@ which pair to test.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
+[Conditioning on very low loss](#which-very-cheap-lists-pass-both-tests)
+forces the lattice all the way to the outer strips in the limit.
+This gives a [small-loss ratio](#a-bound-on-the-small-loss-ratio)
+for the joint and separate tests.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
@@ -3606,6 +3610,355 @@ The program uses the following enclosures.
   $10^{-18}$ at the start and each squaring. Beyond this range
   use $[0,10^{-9}]$.
 
+### Which very cheap lists pass both tests?
+
+**Theorem (Paper).** Use the [radius-six window](#testing-every-triple)
+at any $d>0$ and zero price. Keep the full width range $[1,2]$ in
+floor units. No bound on total spare length is needed. Put $b=d^2/12$
+and abbreviate $\{2d(M-b)\le v\}$ by $M_v$ for each minimum $M$.
+Let $U$ drop the score tests and let $L$ restrict $U$ to translates
+of the unit lattice. Let $M$ be either $J$ or $Q_{23}$, so that
+[the same list](#when-the-two-tests-require-different-cuts) has to
+pass both the three-to-two test and at least the single-cut moves.
+
+There is a constant $0<p_d<1$ such that as $v\downarrow0$,
+$$
+ \Pr(M_v\mid L_v)\longrightarrow p_d,\qquad
+ \Pr(M_{w(v)}\mid U_v)\longrightarrow p_d
+ \quad\text{if }w(v)\to0,\quad w(v)/v\to\infty. \tag{P9}
+$$
+In particular $\limsup\Pr(M_v)/\Pr(U_v)\le p_d$. At the same
+threshold this last comparison is only an upper bound. Also, for
+some fixed $\eta_d>0$,
+$$
+ \Pr(S_v,\ J>b+\eta_d)\asymp_d\sqrt v,
+ \qquad S=\max(Q_2,Q_3).
+$$
+Thus the gain from requiring the same list persists on a positive
+fraction of paths where the separate tests allow very low loss.
+This proof has had no independent AI review. No human has read this.
+
+**The probability in (P9).** Use nine consecutive unit bins. In
+each of the middle three bins replace the Brownian noise by an
+independent standard bridge with zero increment. Use ordinary
+independent Brownian increments and paths on the other six.
+Add the usual signal $Tx^2/2$, $T=d^{3/2}$, to the cumulative
+noise. Then $p_d$ is the probability that all seven triples beat or tie
+every two-bin replacement. It is positive by taking the noise
+uniformly small, since at zero noise equal thirds strictly beat
+the best split. It is below one because a high enough excursion
+inside the central bin defeats the middle triple.
+
+Here is why the outside bins enter the answer. Very low loss almost
+always puts three nearly unit bins across the centre. Under this
+conditioning the limiting path looks like ordinary noise with the
+three corresponding unit increments set to zero. A wider neighbour
+would allow a profitable single-cut move at one of these prescribed
+positions. Repeating the argument forces the unit lattice all the
+way to both endpoint strips. Its shortest possible span has nine
+bins. We prove the conditioning step first because a cut selected
+from the path need not have the oscillations of a fixed point.
+
+**Locating the three bins.** Write $B$ for the noise in floor units,
+using increments from $-6$. For $0\le s\le1$ put
+$$
+ t_i(s)=-2+s+i\quad(0\le i\le3),\qquad
+ X_i(s)=B(t_i(s))-B(t_{i-1}(s))\quad(1\le i\le3).
+$$
+The scaled excess for this lattice is
+$$
+ g(s)=sX_1(s)^2+X_2(s)^2+(1-s)X_3(s)^2,\qquad
+ 2d(L-b)=\min_s g(s).
+$$
+Every phase extends to the cuts $-5+s,\ldots,4+s$.
+By the [small-loss proof](#paths-close-to-the-minimum-loss),
+$\Pr(U_v)\asymp_d\Pr(L_v)\asymp_d\sqrt v$. Its lower bound already
+uses unit bins. We condition on either event, denoted by $E_v$.
+
+Call a phase eligible for $U_v$ if three bins meeting $[-1,1]$
+in positive length have first interior cut $-1+s$ and together cost
+at most $v$ in scaled excess. For $L_v$ require unit widths.
+Any such triple extends to a list by adding unit bins up to the
+endpoint strips. Fix $0<\epsilon<1/2$. Except on a set of
+unconditional probability $O_d(\sqrt{\epsilon v}+v)$, every cheap
+list has three such bins with $s\in[\epsilon,1-\epsilon]$.
+Indeed the two-bin cases and smaller end overlap at most $12v$
+cost $O_d(v)$ in the small-loss proof. Otherwise sum its panel
+bounds $O_d(v^{3/2}/\sqrt u)$ only up to smaller overlap
+$u\le\epsilon$. If $s>1-\epsilon$, the right overlap is below
+$\epsilon$. On the remaining compact phase interval the budget
+forces all three widths to be $1+O_{d,\epsilon}(v)$ and all three
+noise increments to be $O_{d,\epsilon}(\sqrt v)$.
+For the right overlap use $1-s-O_d(v)$ since the middle bin is
+wholly inside the interval.
+
+Choose an eligible phase $s_v$ measurably, for example by taking
+the leftmost one in the first nonempty compact range
+$[1/k,1-1/k]$, $k=2,3,\ldots$, with both end overlaps at least
+$1/k$. Use $1/2$ if no such phase exists. The sets used for this
+choice are compact by continuity. In what follows constants in
+panel estimates can depend on $d,\epsilon$.
+
+**Conditioning on the existence of a cheap phase.** Under $E_v$ the
+joint laws of $(s_v,B)$ are tight. Every weak limit has phase in
+$(0,1)$ and, given phase $s$, has the law of $B$ with the three
+$X_i(s)$ pinned to zero. Also $g(s_v)/v$ is tight as $v\downarrow0$.
+Here are details that account for the freedom to choose the phase.
+
+1. Cover $[\epsilon,1-\epsilon]$ by panels of length at most $v$,
+   using a regular mesh. For a panel with left end $q$, all four
+   cuts lie within $C v$ of the $t_i(q)$ for a fixed $C$. Expose
+   the noise increments within these four strips. If their ranges
+   sum to $R$, the three independent Gaussian gap increments must
+   each be bounded in magnitude by $C\sqrt v+2R$. Their variances
+   are bounded below. The conditional probability of this necessary
+   event is at most $C'(\sqrt v+R)^3$. The variable $R/\sqrt v$
+   has uniformly bounded moments of every order. This gives
+   $O(v^{3/2})$ per panel and the same bound weighted by
+   $(1+R/\sqrt v)^k$ for any fixed positive integer $k$.
+   The three lattice increments at any eligible phase there are
+   also bounded by $C\sqrt v+2R$. Sum over the panels and divide
+   by $\Pr(E_v)$ to get tightness of $g(s_v)/v$ on this compact
+   range.
+2. The same $O(v^{3/2})$ panel estimate holds weighted by the
+   Hölder norm of $B$ of order $2/5$. Indeed decompose into
+   strip paths, the three linear interpolations across the gaps,
+   their bridges and the two exterior paths. On the necessary
+   event the interpolation slopes are bounded by $C'(\sqrt v+R)$.
+   The bridges and exterior increments are independent of that
+   event. The strip Hölder seminorms have uniformly bounded
+   moments by Brownian scaling, and the seminorm of the concatenation
+   is bounded by the sum of the seminorms. Summing gives tightness
+   in the uniform norm. In both steps let $\epsilon$ decrease to zero
+   using the end-overlap estimate.
+3. For a fixed finite partition of this compact phase range into
+   intervals, the probability that two different intervals contain
+   eligible phases is $o(\sqrt v)$. For phases separated by at least
+   $a>0$ the eight strips of two fine panels have gaps bounded below
+   in terms of $a,\epsilon$ for small $v$. After exposure, the six
+   increments across pairs of strips have a bounded joint density.
+   Indeed their linear map on the seven successive gap increments
+   has rank six. In the coordinates of the eight strip heights
+   modulo constants it takes differences along two disjoint chains.
+   There are only finitely many orders. Thus each pair of panels
+   costs $O_{a,\epsilon}(v^3)$ by the range estimate, giving $O(v)$
+   in total for fixed $a$. For phases closer together, a phase must
+   lie within $a$ of a partition boundary. Step 1 bounds this by
+   $O(a\sqrt v+v^{3/2})$ per boundary. Let $a$ decrease to zero.
+4. For a partition interval of length at most $\rho$, choose a
+   representative $q$. Enclose the four possible cut locations
+   in strips covering the $t_i(s)$ there with $Cv$ padding.
+   Existence of an eligible phase in the interval uses only the
+   strip increments and the three gap totals. In particular the
+   gap bridges and the exterior increments retain their original
+   laws under this conditioning. Construct a path pinned at $q$
+   by rescaling each gap bridge to the corresponding whole unit
+   interval, multiplying heights by the inverse square root of the
+   gap length. Keep the exterior increments beyond the strips,
+   filling the two short missing exterior parts with independent
+   Brownian increments. Anchor the result at $-6$. This gives
+   exactly the pinned law.
+
+   The uniform distance to the original path tends to zero in
+   conditional probability, summed over the partition intervals
+   with their conditional weights, as first $v\downarrow0$ and
+   then $\rho\downarrow0$. Indeed each gap total is bounded by
+   $C\sqrt v$ plus twice the modulus of continuity at $\rho+2Cv$.
+   Rescaling the gap changes the time by at most $2(\rho+2Cv)$
+   and the height multiplier by $O(\rho+v)$. The new exterior
+   pieces have suprema tending to zero in probability. Apply
+   tightness from step 2. Step 3 allows summing the probabilities
+   of interval events in place of selecting one of them for any
+   fixed partition. Phases outside the compact range contribute
+   at most $O_d(\sqrt\epsilon)$ in the limit.
+
+Testing against bounded Lipschitz functions proves the stated
+conditional law. Indeed the pinned law varies continuously with
+$q$ by subtracting the three linear increment contributions from
+a single Brownian path. The distribution of the limiting phase
+itself is immaterial.
+
+**Propagation to the outer cuts.** Fix $0<s<1$ under the pinned
+law. Almost surely the only way to have central loss $b$ uses
+the three prescribed bins. Every bin of positive overlap must
+have width one and zero noise increment. The two-bin option
+requires the increments on $[-1,0]$ and $[0,1]$ to vanish, a null
+event. At any other phase $q$ the three lattice increments have a
+bounded joint density uniformly on closed sets away from $s$.
+This follows by the same rank argument as in step 3, now conditioning
+on the three increments at $s$. On paths with Hölder norm at most
+$K$ a simultaneous zero requires all three values at a mesh point
+of spacing $h$ to be $O(K h^{2/5})$. The union bound costs
+$O(K^3 h^{6/5-1})$. Let $h$ tend to zero and exhaust the ranges
+of $K$ and $q$.
+
+At every prescribed lattice position in the interior of the window
+the path almost surely oscillates on each side above and below
+every line through that point, arbitrarily close to it. This is
+the fixed-time Brownian oscillation property, unchanged by the
+piecewise linear correction for pinning or the smooth signal.
+Suppose a bin of width one abuts a wider bin there. Move the cut
+a short distance into the wider bin. With old slopes $f,g$ from
+left to right the trial score gain at displacement $h$ is
+$$
+ 2(f-g)\{Y(x+h)-Y(x)-(f+g)h/2\}.
+$$
+Some such move improves the score if $f\ne g$. If $f=g$, a move
+off their common chord strictly improves the empirical score.
+Both cases violate the single-cut test. Starting with the three
+prescribed bins and repeating proves that the list is all unit
+bins. The endpoint strips then require at least the nine bins
+from $-5+s$ to $4+s$.
+
+Consequently under the pinned law $J=b$ is equivalent almost surely
+to survival of those nine bins. They themselves are allowed, and
+all three-to-three tests are automatic on them, so this is also
+equivalent to $Q_{23}=b$. Ties against the best two-bin replacement
+have probability zero. Given all bin increments, the [band (B)](#where-the-two-bin-test-can-still-win)
+for a unit triple is tested on the full middle bridge. A bridge
+touching either smooth boundary in the interior crosses it almost
+surely, by Brownian absolute continuity before the final time and
+the strong Markov property at first contact. At either endpoint a
+tie would require equal slopes on the two bins merged there, a
+null event or impossible for adjacent pinned bins.
+
+**Passing to probabilities.** Along any subsequential conditional
+limit, closedness of $\{J\le b+\delta\}$ for each fixed $\delta>0$
+bounds the upper limit in (P9) by $p_d$ on sending $\delta$ to zero.
+This closedness follows by the [compactness of the local tests](#testing-every-triple).
+Conversely, strict survival of the nine bins at the selected phase
+is open in phase and path by continuity of the challenger maxima.
+Its limiting probability is $p_d$, independent of the phase by
+translation and affine invariance. The lattice cost meets the
+threshold on $L_v$ except for negligible exceptional cases, and on
+$U_v$ it meets the enlarged threshold with conditional probability
+tending to one by tightness of $g(s_v)/v$. This gives both lower
+limits. Since $M_v\subseteq U_v$, using $w(v)=\sqrt v$ gives the
+upper bound on the ratio.
+
+**Two lists can still be cheaper.** Condition on $L_v$. Keep the
+first six unit bins of the selected lattice and divide the last
+three units into two bins of width $3/2$. There is positive
+probability in every pinned limit that this list strictly passes
+all three-to-two tests while the original last triple strictly
+fails. To see this, take cumulative data linear on each bin of
+the modified list, with different adjacent slopes. Prescribe the
+slopes on the three pinned bins to be those of the quadratic
+chords. This meets all three increment constraints. On each
+modified triple a two-bin approximation has strictly positive
+squared error for the piecewise constant derivative, whereas
+the original last triple loses to the split at its midpoint.
+Both strict conditions persist on a uniform neighbourhood, which
+has positive probability by the support of independent Brownian
+motions and bridges.
+
+On this open event the limiting $J$ is strictly above $b$ almost
+surely by propagation. Back on $L_v$ the modified list has unchanged
+central loss, and the original list passes all three-to-three
+tests. Thus both separate minima qualify. For some $\eta_d>0$ the
+conditional probability of $S_v$ and $J>b+\eta_d$ stays bounded
+away from zero. Otherwise take a sequence $v\downarrow0$ with that
+probability tending to zero for margins decreasing to zero. In a
+subsequential limit the open event just constructed still has
+positive probability with $J>b+\eta$ for some fixed $\eta>0$,
+a contradiction by openness. Multiply by $\Pr(L_v)$ for the lower
+bound. The upper bound follows from $S_v\subseteq U_v$.
+
+### A bound on the small-loss ratio
+
+**Corollary (Computer-assisted).** At $d=1.9$ and zero price the
+[probability in (P9)](#which-very-cheap-lists-pass-both-tests)
+satisfies $p_d<0.0000156$. Thus
+$$
+ \limsup_{v\downarrow0}\Pr(J_v\mid U_v)<1/64000,\qquad
+ \limsup_{v\downarrow0}\Pr(J_v\mid (Q_3)_v)<1/1500.
+$$
+Both inequalities also hold for $Q_{23}$ in place of $J$. The
+second conditioning requires beating all three-bin replacements.
+For $J$ the two minima in the conditional probability may
+use different lists. For $Q_{23}$ one list must pass both tests.
+The bound gives no numerical cutoff for $v$.
+This calculation has had no independent AI review. No human has
+read this.
+
+**The seven tests.** Use the [strip checker](../sim/homogeneous/check-local-strips.cpp)
+at $h=0$, keeping the allowance of $0.01$ for a challenger.
+Write $w(x,y,z)$ for the [cell bound](#overlapping-triples-in-narrow-strips)
+for one triple's survival given the three increments. For a
+pinned zero use the smaller bound from the two adjacent closed cells,
+minimising over all assignments if several zeros occur. At zero
+strip width all mean buckets give the same bound. The middle triple
+uses a separate bridge. The three triples on the right use, in
+order, the increment vectors $(0,0,X),(0,X,Y),(X,Y,Z)$ with
+independent standard normals $X,Y,Z$. Their bridges are distinct.
+The left three have the same law by reflection and use independent
+increments and bridges. Hence
+$$
+ p_d\le w(0,0,0)
+ \left(E[w(0,0,X)w(0,X,Y)w(X,Y,Z)]\right)^2.
+$$
+The program sums over $Z,Y,X$ in that order with upper cell masses,
+rounding up at $10^{-9}$ after each sum. It adds $7\cdot10^{-9}$
+for the three omitted tails. The bounds are $0.224661$ on the
+middle factor and $0.00832$ on each side.
+
+**How often a lattice is cheap.** For the second ratio we use
+$$
+ \liminf_{v\downarrow0}v^{-1/2}\Pr(L_v)\ge 1/\sqrt{2\pi}.
+$$
+Indeed $L_v\subseteq (Q_3)_v$ and the [small-loss estimate](#paths-close-to-the-minimum-loss)
+gives $\Pr(U_v)\le17\sqrt v$. By (P9),
+$\Pr(J_v)\le(p_d+o(1))\Pr(U_v)$, and
+$17\sqrt{2\pi}\cdot0.0000156<1/1500$.
+
+To prove the lattice bound, restrict $s$ to $I=[\epsilon,1-\epsilon]$
+and put $D_s=\operatorname{diag}(s,1,1-s)$. Let $f_s$ be the
+density of $D_s^{-1/2}V$, with $V$ uniform in the spherical shell
+$1-\delta\le |V|\le1$, $0<\delta<1$. For the three lattice
+increments $X(s)$ in (P9) set
+$$
+ Y_v=\int_I f_s(X(s)/\sqrt v)\,ds .
+$$
+Positivity implies $L_v$. With $c=(2\pi)^{-3/2}$,
+$E Y_v\sim c |I| v^{3/2}$. Given $X(s)$ the covariance of
+$X(s+t)$ is $t M+O(t^2)$ with
+$$
+ M=\begin{pmatrix}2&-1&0\\-1&2&-1\\0&-1&2\end{pmatrix},
+ \qquad \det M=4.
+$$
+Indeed the change is the vector of successive differences of
+four independent prefixes conditional on the old totals. Three
+have variance $t(1-t)$ and mean $t$ times the corresponding old
+increment. The last has variance $t$ and mean zero. In particular
+the covariance dominates $2\epsilon t M$ for $s,s+t\in I$.
+
+Integrating over ordered pairs of phases and setting $t=vu$ gives
+$$
+ \lim_{v\downarrow0}\frac{E Y_v^2}{v^{5/2}}=
+ 2c\int_I\iint f_s(x)f_s(y)
+ \frac{dx\,dy}{4\pi |M^{-1/2}(x-y)|}\,ds .
+$$
+To see the limit, given $X(s)=\sqrt v x$, the later rescaled
+vector tends to $N(x,uM)$. The conditional expectation of the
+later density is bounded by $C_{\epsilon,\delta}\min(1,u^{-3/2})$
+by boundedness and the covariance estimate. Apply dominated
+convergence and integrate the Gaussian transition density over
+$0<u<\infty$ to obtain the displayed kernel.
+
+For independent copies $V,V'$ the difference is isotropic.
+Averaging $1/|V-V'|$ over directions at fixed radii gives the
+reciprocal of the larger radius by direct integration of the
+uniform cosine on $[-1,1]$. This is at most $1/(1-\delta)$.
+For a uniform unit vector $e$ and $F=M^{-1/2}D_s^{-1/2}$, the
+remaining angular factor satisfies
+$$
+ E|Fe|^{-1}\le(E|Fe|^{-3})^{1/3}
+ =|\det F|^{-1/3}=(4s(1-s))^{1/6}\le1,
+$$
+by computing the volume of $\{x:|Fx|\le1\}$ in polar coordinates.
+Thus $\Pr(L_v)\ge(E Y_v)^2/E Y_v^2$ gives a lower coefficient
+$2\pi c |I|(1-\delta)$. Send $\epsilon,\delta$ to zero.
+
 ### A tent of arbitrary height
 
 **Proposition (Paper).** Use the units and notation of [the height barriers](#grouping-paths-by-height-barriers).
@@ -4190,9 +4543,12 @@ For a box of cuts expose the path outside the [disjoint intervals](#where-the-tw
 and first discard lists that are too expensive or fail a three-bin
 test. Bound the widened bands (B) only for the surviving lists.
 The [strip calculation](#overlapping-triples-in-narrow-strips) handles
-tiny total spare length, with no loss cutoff. Extend it to boxes
-with wider bins near the centre, using the loss cutoff to narrow
-the bands. Several boxes may pass on the same path. The [four-phase
+tiny total spare length, with no loss cutoff. The [small-loss
+limit](#which-very-cheap-lists-pass-both-tests) needs no restriction
+on outer widths beyond the window rules. Its [ratio](#a-bound-on-the-small-loss-ratio)
+does not yet give a bound at the first level $2d(C_d-b)=1/4$.
+Use the loss cutoff to narrow the bands there. Several boxes may pass
+on the same path. The [four-phase
 bound](#why-moving-the-cuts-alone-cannot-suffice) concerns the gain
 in the minimum, which need not rise when one list fails. Take the
 larger of the [centred pair](#pairing-points-one-bin-apart) and a

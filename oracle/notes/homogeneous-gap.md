@@ -2796,6 +2796,9 @@ gains on paths that stay on one side of the benchmark. The
 shows why the heights at the interior cuts matter. The [bridge
 test](knot-noise.md#where-the-two-bin-test-can-still-win) uses these
 heights and [excludes almost rigid lists](knot-noise.md#overlapping-triples-in-narrow-strips)
-on a positive fraction of paths. Bounding the
+on a positive fraction of paths. At very low central loss, the
+[single-cut moves](knot-noise.md#which-very-cheap-lists-pass-both-tests)
+force rigidity in the limit even with the full range of outer
+widths. Bounding the
 mean of the [joint minimum](knot-noise.md#testing-every-triple) remains open.
 A bound at this pair would still leave the other widths and prices to check.

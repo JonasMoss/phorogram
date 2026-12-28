@@ -175,6 +175,46 @@ using Matrix = vector<Row>;
 using Weights = array<Z,4>;
 using Runs = array<Z,11>;
 
+// The three middle bins have zero noise increments. A zero may use
+// either closed cell meeting it, so use the smaller upper bound.
+void pinned(const Row &p, const vector<vector<Weights>> &table) {
+    // For h=0 the drift and gain terms vanish. All mean buckets
+    // therefore give the same bound, including bucket zero.
+    auto w = [&](int i, int j, int k) { return table[n+i-j][n+k-j][0]; };
+    constexpr int l=n/2-1, r=n/2;
+    Z core=S;
+    // From the pinned centre outwards, the three triples on one
+    // side have increments (0,0,i), (0,i,j) and (i,j,k).
+    Row one;
+    Matrix two(n);
+    for (int i : {l,r}) for (int j : {l,r}) for (int k : {l,r})
+        core = min(core,w(i,j,k));
+    for (int i=0; i<n; ++i) {
+        one[i] = min({w(l,l,i),w(l,r,i),w(r,l,i),w(r,r,i)});
+        for (int j=0; j<n; ++j)
+            two[i][j] = min(w(l,i,j),w(r,i,j));
+    }
+    Big sum = 0;
+    for (int i=0; i<n; ++i) {
+        Big second = 0;
+        for (int j=0; j<n; ++j) {
+            Big third_sum = 0;
+            auto row = &table[n+i-j][n-j];
+            for (int k=0; k<n; ++k)
+                third_sum += Big(p[k])*row[k][0];
+            second += Big(p[j])*two[i][j]*up(third_sum);
+        }
+        sum += Big(p[i])*one[i]*up(second,H);
+    }
+    // Three unpinned tails on one side cost less than 7/S.
+    Z side = up(sum,H)+7;
+    Z total = up(sq(side)*core,S);
+    cout << "pinned middle " << core << "/S, side " << side
+         << "/S, total " << total << "/H" << endl;
+    assert(core < 224661000 && side < 8320000);
+    assert(total < 15600000000000LL);
+}
+
 // Transfer sums in units of 1/H. Table indices are the two
 // differences and a bound on the absolute mean of the three increments.
 Runs compute(Z h) {
@@ -199,6 +239,7 @@ Runs compute(Z h) {
                 weights[m] = min(weights[m],triple.survival(limits[m]));
         }
     }
+    if (h==0) pinned(p,table);
     Matrix dp(n);
     for (int i=0; i<n; ++i)
     for (int j=0; j<n; ++j) dp[i][j] = p[i]*p[j];
