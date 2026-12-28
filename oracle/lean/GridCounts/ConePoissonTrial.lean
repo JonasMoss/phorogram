@@ -19,45 +19,16 @@ namespace OracleCount.GridCone
 local notation "Path" => C(unitInterval, ℝ)
 open OracleCount.PseudoRegular
 
-/-- Sites outside the window may be retained in S for the later guard test. -/
-theorem coarseTrial.congr {S : Set ℝ} {A B u : ℝ} {g : ℕ → ℝ} {L M : ℕ}
-    {Y Z : ℝ → ℝ} (hc : coarseTrial S (Icc A B) g L M Y)
-    (ha : A ≤ -256) (hb : 257 ≤ B) (hg : SpikeGrid S g L u)
-    (he : EqOn Y Z (S ∩ Icc A B)) : coarseTrial S (Icc A B) g L M Z := by
-  obtain ⟨guard,i,hl,hr,shape,hmin,hfar⟩ := hc
-  have sites (k) (hk : k ≤ L) : Y (g k) = Z (g k) := by
-    apply he
-    have hw := mul_le_mul_of_nonneg_left (Nat.cast_le (α := ℝ) |>.mpr hk) hg.mesh.le
-    have h0 := hg.left.1
-    have h1 := hg.right.2
-    rw [hg.regular L le_rfl] at h1
-    refine ⟨hg.mem k hk,?_⟩
-    rw [hg.regular k hk]
-    exact ⟨by linarith [mul_nonneg hg.mesh.le (Nat.cast_nonneg (α := ℝ) k)],by linarith⟩
-  have hi := sites i (by omega)
-  refine ⟨?_,i,hl,hr,⟨shape.site,shape.centre,hi ▸ shape.low,hi ▸ shape.high,?_,?_,?_⟩,?_,?_⟩
-  · intro r hr hmid z hz hz'
-    have hmem : r ∈ Icc A B := by
-      rcases hmid with h|h <;> constructor <;> linarith [abs_le.mp h]
-    rw [← he ⟨hz,hz'⟩,← he ⟨hr,hmem⟩]
-    exact guard r hr hmid z hz hz'
-  · intro z hz h
-    have hmem : z ∈ Icc A B := by
-      rcases h with h|h <;> constructor <;> linarith [h.1,h.2]
-    rw [← he ⟨hz,hmem⟩]
-    exact shape.buffer z hz h
-  · intro z hz h
-    rw [← he ⟨hz,Icc_subset_Icc ha hb h⟩]
-    exact shape.floor z hz h
-  · intro z hz h₁ h₂
-    rw [← he ⟨hz,by constructor <;> linarith⟩]
-    exact shape.wall z hz h₁ h₂
-  · intro k hk
-    rw [← hi,← sites k hk]
-    exact hmin k hk
-  · intro j hj hd
-    rw [← hi,← sites j hj]
-    exact hfar j hj hd
+theorem SpikeGrid.site_mem {S U : Set ℝ} {u : ℝ} {g : ℕ → ℝ} {L : ℕ}
+    (hg : SpikeGrid S g L u) (hU : Icc (-256) 257 ⊆ U) (k : ℕ) (hk : k ≤ L) :
+    g k ∈ S ∩ U := by
+  refine ⟨hg.mem k hk,hU ?_⟩
+  have hw := mul_le_mul_of_nonneg_left (Nat.cast_le (α := ℝ) |>.mpr hk) hg.mesh.le
+  have h0 := hg.left.1
+  have h1 := hg.right.2
+  rw [hg.regular L le_rfl] at h1
+  rw [hg.regular k hk]
+  exact ⟨by linarith [mul_nonneg hg.mesh.le (Nat.cast_nonneg (α := ℝ) k)],by linarith⟩
 
 /-- The path Y may also record counts outside the window, with no
 assumptions on how those are coupled to the local observations. -/
@@ -99,7 +70,8 @@ theorem poisson_coarse_probability :
   intro b hbad hgood
   apply hbad
   change coarseTrial _ _ _ _ _ (blockPath A B (X n b)) at hgood
-  apply coarseTrial.congr hgood ha.le hb.le hd
+  have hU : Icc (-256:ℝ) 257 ⊆ Icc A B := Icc_subset_Icc ha.le hb.le
+  apply coarseTrial.congr hgood hU (hd.site_mem hU)
   intro z hz
   rw [hn' b z hz,blockPath]
   change X n b (t z) - X n b t₀ = _
