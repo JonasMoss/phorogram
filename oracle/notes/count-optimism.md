@@ -11,6 +11,10 @@ count among the fitted irregular histograms loses to a simple equal
 grid by a diverging factor. See [the two risk ratios](#11-perfect-correction-attainment-and-the-cost-of-fitting-first)
 (Paper, AI-refereed).
 
+**Without a pilot**, [one split with a correction for short bins](#12-subsampling-with-a-correction-for-short-fitted-bins)
+also attains hindsight in the smooth least-squares setting across
+the width regimes (Paper, unrefereed).
+
 For a fixed number of bins the cube root information criterion (CIC)
 charges **four times the leading excess risk** under the smoothness and
 identification conditions of section 2.
@@ -2405,6 +2409,289 @@ The restriction to the original list matters. Adding the one equal
 grid to the candidates already gives the spline rule risk $O(n^{-2/3})$
 by section 10.
 
+## 12. Subsampling with a correction for short fitted bins
+
+**Paper.** One split suffices without a pilot. Use nearly all the
+observations for the training block. This keeps the count and width
+unchanged, even at a transition where a particular cluster size first
+affects risk. At the smallest widths charge short fitted bins directly
+on the full sample and estimate only the remaining gap on the split.
+No AI agent has refereed this section and no human has read it.
+
+### Rule
+
+Take the iid density and least-squares fitting assumptions of section 8,
+including the one-unit total tolerance at **each** sample size. The
+following works for every $0<w=w_n\le1$ if $f$ is positive, nonconstant
+and $C^1$ on $[0,1]$. For $w=o(n^{-1/3})$ the piecewise smoothness
+in section 8 suffices. Use just the fitted list in section 11.
+
+For $n\ge3$ reserve $v=\lfloor n/\log n\rfloor$ observations for
+validation and use $b=n-v$ for training, with indices fixed in advance.
+Write $P_V,P_b$ for their empirical laws. Fit on the training block
+alone and on the full sample, both at the **same** $k,w$ for every
+feasible count. Put
+$$
+ u=\begin{cases}
+ 1/n & n^2w\le n^{1/8},\\
+ 0 & n^2w>n^{1/8}.
+ \end{cases}
+$$
+Write $Q_k=\int\hat g_{n,k}^2$. Let $A_k$ sum $N_I^2/(n^2|I|)$ on full-sample fitted bins
+of length at most $u$. Let $g_{b,k}^{>u}$ be the training histogram
+set to zero on its own bins of length at most $u$. Select a measurable
+minimum of
+$$
+ \boxed{\quad -Q_k+2A_k+2(P_b-P_V)g_{b,k}^{>u}.\quad}
+$$
+Return the corresponding **full-sample** fit. For $u=0$ the correction
+is unbiased for the mean optimism at size $b$. For $u>0$ the validation
+term targets only the contribution from the longer training bins.
+There is no claim of conditional unbiasedness given the full fit.
+The cutoff and validation size are
+theoretical choices.
+
+**Attainment.** With $H_n=E\min_k L_k$ the selected expected loss
+satisfies $E L_{\hat k}/H_n\to1$. For $w=o(n^{-1/3})$ the cost of restricting
+the list in section 11 still applies. The [balanced split](one-sample-cic.md)
+at a fixed cube-root constant uses a different transfer of counts.
+
+### Very small widths
+
+Write $r_k=\min(k,n)$. Use the interval Bernstein event in section 9
+on all three samples. The simultaneous concentration events below can be
+taken with failure $O(n^{-12})$ by increasing constants. In particular
+for empirical mass $p'$ in any of these samples and interval mass $p$
+of length $l$,
+$$
+ |p'-p|\le C(\sqrt{l\,a}+a),\qquad a=(\log n)^2/n.
+$$
+For $l>1/n$, the empirical height on either fitting sample is at most
+$C(1+a/l)$ and its product with any such mass error is at most
+$\epsilon_n=C(\log n)^4/\sqrt n$. For $l\le1/n$ the empirical mass
+is $O(a)$. Here $\hat g_k$ denotes the full fit. Thus $|Q_k-A_k-P\hat g_k|\le C r_k\epsilon_n$ and
+$|(P_b-P_V)g_{b,k}^{>u}|\le C r_k\epsilon_n$. Only occupied bins
+matter and the omitted part of $P\hat g_k$ is bounded by $\max f$
+times the omitted mass. The score plus $\int f^2$ therefore differs
+from $L_k$ by at most $C r_k\epsilon_n$. Even on failure the error is
+$O(n)$ since all long-bin heights are at most $n$ and the short
+quadratic terms cancel.
+
+The [isolation bound](#a-correction-from-short-fitted-bins) now gives
+$r_k\le C n^{1/8}(1+L_k)$ with the same failure probability. Indeed
+$w\le n^{-15/8}$ leaves room for the same construction and each
+selected point earns at least $n^{-1/8}$. Off this event use $r_k\le n$.
+Comparison with hindsight and absorption as in section 9 give expected
+regret $O(n^{1/8}\epsilon_n+n^{-11})$. The one-bin competitor bounds
+the hindsight count by $C n^{1/8}$ on the good event. Hence the sloping
+interval gives $H_n\ge c n^{-1/4}$, enough for the ratio.
+
+### What a vanishing validation fraction preserves
+
+Henceforth $n^2w>n^{1/8}$. Work in **total** units and use subscripts
+$n,b$ for the two fits. For $a=n,b$ put
+$S_{a,k}=a[R_a(\hat g_{a,k})-R_a(f)]$,
+$D_{a,k}=a\|\hat g_{a,k}-f\|_2^2$. After subtracting terms common to
+all candidates the score times $n$ is
+$$
+ C_k=S_{n,k}-(n/b)S_{b,k}+(n/b)D_{b,k}+V_k,\qquad
+ V_k=2n(P-P_V)(\hat g_{b,k}-f).
+ \tag{19}
+$$
+In particular the validation fluctuation acts on the **error** of the
+training fit. Another useful inequality is
+$$
+ E S_{n,k}-(n/b)E S_{b,k}\ge -n/b .
+ \tag{20}
+$$
+Average the training contrast of a fixed full fit over uniform
+$b$-subsets of the full data. On each subset, refitting the heights
+and optimising the cuts can only improve it up to $1/b$. The same
+averaging holds for the reference $f$. Take expectations. Exchangeability
+gives the training-block law, even for a rule depending on input order
+by taking each subset in original order.
+
+First suppose $w=o(n^{-1/3})$. Write $m=nw$ and pass to subsequences
+as in section 11. Use $d,\Lambda,T=d\Lambda=n/d^2$ from the applicable
+count theorem there. On every compact positive range of $k/d$,
+$$
+ E\max_k\frac{|S_{n,k}-(n/b)S_{b,k}|
+             +|D_{n,k}-(n/b)D_{b,k}|}{T}\to0 .
+ \tag{21}
+$$
+Indeed the two compact count curves have the same continuous limits.
+In the [first regime](fit-then-count.md#statement-and-consequences)
+$m_b/m\to1$ and $\ell_b=\ell+o(1)$, so each of the three scale
+formulas gives $\Lambda_b/\Lambda\to1$ and the same profile.
+In the [polynomially sparse regime](fit-then-count.md#6-sparse-counts-and-exceptional-clusters)
+$\Lambda=1/m$, $d=(n^2 w)^{1/3}$, and every fixed cluster scale
+$n m^{i-1}/d$ changes by a factor $(b/n)^{i-2/3}\to1$.
+Thus the exceptional intensity is preserved too. In both cases
+$d_b/d,T_b/T\to1$. Enlarge the compact slightly and use uniform
+continuity and the compact convergence in mean. The two samples may
+overlap. For $n^{1/3}w\to c\in(0,\infty)$ use instead section 6
+with $d=T=1/w$ and compacts $[\delta,1]$ in $kw$, including saturation.
+This proves (21) there too.
+
+### Bounds for transferring the selected count
+
+Here are details to justify using (21) at a random minimiser. In
+these regimes $T\gtrsim n^{1/3}$ and $1/w\le n^2$. All costs and
+losses in (19) are bounded by $O(n^3)$ even on exceptional samples.
+In the estimates below either fitting sample can be used, with its
+own size and scales, comparable to the full ones. We show, with
+failure $O(n^{-12})$, the following three facts.
+
+1. $C_k\ge (n/b)D_{b,k}-o(1)(T+D_{b,k})$ simultaneously.
+2. At $j$ nearest to $d$ (rounded down if necessary for feasibility),
+   $C_j\le C T$ for a fixed constant.
+3. For each fixed $A$, $D_{b,k}\le AT$ forces $k/d$ into a fixed
+   compact positive range.
+
+Conditional on the training block, Bernstein and a union bound give
+$$
+ |V_k|\le C\{\sqrt{D_{b,k}}\log n+
+             (1+\|\hat g_{b,k}\|_\infty)\log^2 n\}.
+$$
+The variance uses $\int(\hat g_{b,k}-f)^2 f\le(\max f)D_{b,k}/b$.
+Interval Bernstein bounds the height by $C(1+\log n/m)$.
+Thus $|V_k|=o(1)(T+D_{b,k})$ uniformly. Indeed when
+$1/m\le n^{o(1)}$ this is immediate, and otherwise
+$T=d/m$ with $d>n^{1/24}$.
+
+**Polynomially sparse case.** Put $Q_k^0=d^3/k^2+\min(k,n)$.
+By [the simultaneous bounds](fit-then-count.md#bounds-valid-over-the-entire-fitted-list),
+$mD_k\asymp Q_k^0$ and $m|S_k|\le C Q_k^0$. Also
+$$
+ m|S_k-E S_k|\le C(1+\sqrt{Q_k^0\log n})
+$$
+simultaneously. This is the sign-exchange proof of (14) before
+integration. Use its Lipschitz constant $C\sqrt{Q_k^0}/m$ in the
+median tail bound of (11), sum over $n^2$ counts and centre using
+an independent copy as there, starting with arbitrarily large
+failure exponent. Since $Q_k^0\gtrsim d>n^{1/24}$ the fluctuations
+are $o(Q_k^0/m)$. Now (20) proves fact 1. At $j$, $Q_j^0=O(d)$,
+giving fact 2. And $Q_k^0=O(d)$ forces $k\asymp d$ since $d=o(n)$,
+giving fact 3.
+
+**Remaining count curves.** Now $1/m\le n^{o(1)}$. The argument of
+(11) applies also at the cube-root scale since $nw^2=O(n^{1/3})$.
+Writing $R_k^0=n/k^2+k$, its simultaneous conclusion is
+$|S_k-E S_k|=o(R_k^0)$, since $R_k^0\gtrsim n^{1/3}$.
+
+We use [the cross term bound (8)](fit-then-count.md#uniform-control-of-the-cross-term)
+with $Z=O(1)$ at the stated high probability. To see this, Poissonise
+at the sample size. The cell oscillations $R_i$ there are independent
+and have bounded moments of every fixed order by the same cell argument
+(Poisson Bernstein for the count). For $p$ a fixed positive integer,
+the centred average of their squares has $2p$-th moment $O(n^{-p/3})$,
+by expansion since each surviving index occurs at least twice.
+Choose $p$ large, then condition on the total at cost $O(\sqrt n)$.
+In particular
+$$
+ -S_k\le D_k+C n^{1/3},\qquad
+ D_k\le 2 S_k+3N_k+C n^{1/3},
+$$
+using $S=B-N+2X$, $D=B+N$ and absorbing the cross term into $B$.
+The projection bound gives $n/k^2\le C D_k$. The equal-bin trial
+gives $E S_k\le Cn/k^2-k+C$ as in section 7. Consequently
+$R_k^0\le C(D_k+T)$ by absorption. This bound on the training block
+controls both samples' training fluctuations since their $R_k^0$
+are comparable. Together with (20) this proves fact 1.
+
+For fact 2 we need the noise $N$ at count $j$ bounded by $C T$ with
+high probability, not just in mean. At the cube-root scale all bin
+lengths are at least a fixed multiple of $n^{-1/3}$. Split their
+centred counts over the cells defining $Z$. Cauchy–Schwarz costs at
+most $C n^{1/3}|I|$ touched cells per bin and only boundedly many
+bins touch each cell, so $N\le C n^{1/3}Z$.
+
+Below that scale let $W$ be the supremum of $N$ over partitions
+with $j$ bins and widths at least $w/2$, restricting interior cuts
+to rationals. This dominates the fitted noise by approximation with
+the same allocations. We have $E W=O(T)$ by the [single-bin scan and
+long-bin bounds](fit-then-count.md#scanning-a-single-bin-or-two-touching-bins)
+at width $w/2$. Indeed $\ell$ changes by $\log 2$, $m$ halves, so
+the three scale formulas change $d,\Lambda$ by bounded factors.
+The long bins cost $o(T)$ in mean and the short bins cost at most
+$Cj\Lambda$ plus a remainder of mean $o(T)$.
+
+For clarity, the sign argument for $W$ uses the representation
+$$
+ W=\sup_{\pi,u}\{2\textstyle\sum_I u_I(N_I-nP(I))
+                       -n\sum_I |I|u_I^2\},
+$$
+with optimising heights $u_I=(N_I-nP(I))/(n|I|)$ for each partition.
+On two good samples from (11) the maximum for each partition is
+at most $CMj$, $M=(1+1/m)\log^2 n$, by interval Bernstein. Each
+pooled count is at most $CMn|I|$. Freeze the pairs and keep the
+optimising heights of **each** partition from every good sign vector.
+For any retained step function $u$, the sum of its squared values
+on the pool is at most $CMn\sum |I|u_I^2\le CM^2j$.
+The supremum of the corresponding affine functions of variable signs
+is convex, $CM\sqrt j$-Lipschitz, and agrees with $W$ at every good
+sign vector. Use zero if none are good. The rational cuts and finite
+sign cube give measurability. The median bound and centring step of
+(11) apply verbatim
+since $W=O(n/w+n)$ deterministically. Thus
+$W\le E W+CM\sqrt{j\log n}=O(T)$ with the required probability,
+as $j=O(T)$ and $M=n^{o(1)}$.
+
+At $j$, $R_j^0=O(T)$ and $E S_j=O(T)$ in absolute value by the
+compact curves. Hence $|S_j|+D_j=O(T)$ on both samples by the noise
+bound and the preceding inequalities. This proves fact 2.
+
+For fact 3 the projection bound excludes $k/d$ near zero. At the
+cube-root scale this suffices. Below it, $D_k\le AT$ implies
+$S_k\ge-AT-C n^{1/3}$ and $R_k^0=O_A(T)$. Concentration therefore
+gives $E S_k\ge-C_A T$ at any such index. But at $\lceil Ld\rceil$
+the mean divided by $T$ tends to $s(L)$, tending to minus infinity
+as $L$ increases. Every count from there through $1/(2w)$ can refine
+this trial, so its mean training cost is at most one unit higher.
+Above $1/(2w)$, $k/T\to\infty$ uniformly by
+$1/(wT)=e^\ell/\Lambda^{2/3}\to\infty$. This contradicts the bound
+on $R_k^0$. Apply this argument on the training block to finish.
+
+### From the bounds to attainment
+
+Facts 1–3 put the selected count in a fixed compact range with failure
+$O(n^{-12})$. Enlarge that range to include a deterministic count
+approaching a minimum of the limiting loss curve. On this compact,
+(19), (21) and the validation bound give
+$E\max_k |C_k-D_{n,k}|=o(T)$, using compact convergence in mean for
+$D_{b,k}$ and the polynomial bound on exceptional samples. Comparing
+to the deterministic competitor costs at most twice this error plus
+$O(n^3 n^{-12})$ in expectation. Its expected loss and $H_n$ share
+a positive leading constant in $T/n$ units by the count theorems.
+This proves the ratio on every extracted subsequence. On these
+compacts the split penalty also estimates **differences** in full
+mean optimism. For $p_k=2(P_b-P_V)\hat g_{b,k}$,
+$$
+ E\max_{j,k}|(p_k-p_j)-(O_n(k,w)-O_n(j,w))|=o(T/n).
+$$
+Indeed $n[p_k-2(P_b-P_V)f]=C_k-S_{n,k}$. The latter has the same
+compact limit in mean after scaling as $D_{n,k}-S_{n,k}$, whose
+expectation is $nO_n(k,w)$. Subtraction cancels the common term,
+which need not itself be negligible.
+
+### Wider bins
+
+If $n^{1/3}w\to\infty$, put $T=nw^2\gg n^{1/3}$. On the same good
+events $N\le C n^{1/3}Z$ for every partition as above and
+$|X|\le o(1)(T+B)$ by (8). An equal grid at $\lfloor1/w\rfloor$
+has $B=O(T)$, while every candidate has $B\ge cT$ by projection.
+For either fitted list $D_k=B_k+o(T)$ and $S_k=B_k+o(1)(T+B_k)$
+uniformly. In fact for the split correction only $D_{b,k}-S_{b,k}$
+is needed. At each $k$, the training fit has $B_{b,k}\le C n/k^2$
+by comparing its score with the equal grid at $k$ and absorbing
+the cross term. Thus $B_{b,k}\le C B_{n,k}$. By (19) and Bernstein
+as above $|C_k-D_{n,k}|\le o(1) D_{n,k}$ simultaneously. Comparing
+to hindsight and paying the polynomial bound on the exceptional
+event proves the result, including widths bounded away from zero.
+Every subsequence admits a further one with a fixed branch of the
+cutoff and a limit of $n^{1/3}w$ in $[0,\infty]$, so the arguments
+also cover oscillating widths.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
@@ -2418,7 +2705,8 @@ by section 10.
   constants vary across subsequences.
 * **Paper.** [The spline correction](#10-one-feasible-score-for-every-width)
   covers all widths for risk attainment. How well does it compare
-  with [one split](one-sample-cic.md) at finite sample sizes?
+  with the [balanced split](one-sample-cic.md) and
+  [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?
 * **Likelihood.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

@@ -337,6 +337,12 @@ hindsight and both lose a factor of order $n^{1/3}$ to that grid
 The [definition and comparison bound](../notes/count-optimism.md#definition-and-a-sufficient-condition-for-cic-attainment)
 separate exact mean correction from risk attainment.
 
+**Without a pilot** one can keep the same counts and widths on a
+training block of size $n-\lfloor n/\log n\rfloor$ and score against
+the held-out observations. At very small widths charge the narrow bins
+directly on the full sample. See [the rule and all-width proof](../notes/count-optimism.md#12-subsampling-with-a-correction-for-short-fitted-bins)
+for positive nonconstant $C^1$ densities (Paper, unrefereed).
+
 **One split suffices for growing counts** when $w\sim c n^{-1/3}$ (Paper, [rule and proof](../notes/one-sample-cic.md), refereed by an AI agent).
 Let $f$ and the fits be as in part 1 of Theorem 3. Fit on each half with wider minimum bins and proportionally fewer bins. Score each fit on both halves and rescale the average gap.
 Choosing among all the full-sample fits with this estimated correction matches hindsight to first order.
