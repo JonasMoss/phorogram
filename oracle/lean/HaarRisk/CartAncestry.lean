@@ -91,44 +91,44 @@ theorem bridge_direct {L x y e : ℝ} (hL : 0 ≤ L) (hs : x ≤ y + e) :
 
 open ProbabilityTheory MeasureTheory
 
-/-- The standard normal stop-loss integral in the likelihood estimate.
-Both transformed thresholds in the text exceed 3.15. -/
-theorem bridge_normal_tail {k : ℝ} (hk : 3.15 ≤ k) :
+/-- Use a tangent at t = 0.54 to bound the standard normal stop-loss
+integral. The two tails use different thresholds. -/
+theorem bridge_normal_tail {k a b c : ℝ} (hk : a ≤ k) (ha : 0 < a)
+    (hb : b ≤ a^2/2 - 0.54^2/2) (hc : 0 ≤ c)
+    (he : 1 ≤ 2.5 * c * Real.exp b) :
     (∫ t : ℝ in Set.Ioi 0,
       t * (Real.exp (-((k+t)^2 / 2)) / Real.sqrt (2*Real.pi))) ≤
-        0.003 / 3.15^2 := by
-  have hexp : 140 ≤ Real.exp 4.96 := by
-    apply le_trans _ (Real.sum_le_exp_of_nonneg (by norm_num) 11)
-    norm_num [Finset.sum_range_succ, Nat.factorial]
-  have hpi : 2.4 ≤ Real.sqrt (2*Real.pi) := by
+        c / (a+0.54)^2 := by
+  have hpi : 2.5 ≤ Real.sqrt (2*Real.pi) := by
     rw [Real.le_sqrt (by norm_num) (by positivity)]
-    linarith [Real.pi_gt_three]
-  have hc : Real.exp (-4.96) / Real.sqrt (2*Real.pi) ≤ 0.003 := by
+    linarith [Real.pi_gt_d2]
+  have hd : Real.exp (-b) / Real.sqrt (2*Real.pi) ≤ c := by
     rw [Real.exp_neg, div_le_iff₀ (by positivity), inv_le_iff_one_le_mul₀ (by positivity)]
-    nlinarith [mul_le_mul_of_nonneg_left hpi (Real.exp_pos 4.96).le]
-  have hval : (∫ t : ℝ in Set.Ioi 0, t * Real.exp (-(3.15*t))) = (1/3.15)^2 := by
+    linarith [mul_le_mul_of_nonneg_right hpi (show 0 ≤ c * Real.exp b by positivity)]
+  have hval : (∫ t : ℝ in Set.Ioi 0, t * Real.exp (-((a+0.54)*t))) = (1/(a+0.54))^2 := by
     have h := Real.integral_rpow_mul_exp_neg_mul_Ioi
-      (by norm_num : (0:ℝ) < (1:ℕ) + 1) (by norm_num : (0:ℝ) < 3.15)
+      (by norm_num : (0:ℝ) < (1:ℕ) + 1) (by positivity : (0:ℝ) < (a+0.54))
     rw [Real.Gamma_nat_eq_factorial] at h
     norm_num [Real.rpow_ofNat] at h ⊢
     exact h
-  have hi : IntegrableOn (fun t : ℝ => t * Real.exp (-(3.15*t))) (Set.Ioi 0) :=
-    .of_integral_ne_zero (by rw [hval]; norm_num)
+  have hi : IntegrableOn (fun t : ℝ => t * Real.exp (-((a+0.54)*t))) (Set.Ioi 0) :=
+    .of_integral_ne_zero (by rw [hval]; positivity)
   apply le_trans _ (le_of_eq (show (∫ t : ℝ in Set.Ioi 0,
-    0.003 * (t * Real.exp (-(3.15*t)))) = 0.003 / 3.15^2 by
-    rw [integral_const_mul, hval]; norm_num))
+    c * (t * Real.exp (-((a+0.54)*t)))) = c / (a+0.54)^2 by
+    rw [integral_const_mul, hval, div_pow, one_pow, ← mul_div_assoc, mul_one]))
   apply integral_mono_of_nonneg _ (hi.const_mul _)
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
     have ht' : 0 < t := ht
-    change t * _ ≤ 0.003 * (t * _)
-    have he : -((k+t)^2 / 2) ≤ -4.96 + -(3.15*t) := by
-      nlinarith [sq_nonneg t, mul_le_mul_of_nonneg_right hk ht'.le]
-    rw [mul_left_comm (0.003:ℝ)]
+    change t * _ ≤ c * (t * _)
+    have he : -((k+t)^2 / 2) ≤ -b + -((a+0.54)*t) := by
+      linarith [sq_nonneg (t-0.54), mul_le_mul_of_nonneg_right hk ht'.le,
+        pow_le_pow_left₀ ha.le hk 2]
+    rw [mul_left_comm (c:ℝ)]
     apply mul_le_mul_of_nonneg_left _ ht'.le
     have hm := Real.exp_le_exp.mpr he
     rw [Real.exp_add] at hm
     exact (div_le_div_of_nonneg_right hm (by positivity)).trans
-      (by rw [mul_div_right_comm]; exact mul_le_mul_of_nonneg_right hc (by positivity))
+      (by rw [mul_div_right_comm]; exact mul_le_mul_of_nonneg_right hd (by positivity))
   · filter_upwards [ae_restrict_mem (μ := volume) measurableSet_Ioi] with t ht
     have ht' : 0 < t := ht
     change 0 ≤ t * _
@@ -162,16 +162,16 @@ theorem bridge_likelihood {σ z L k₁ k₂ : ℝ} (hs : 0 < σ)
 
 /-- Both thresholds after the changes of normal density. -/
 theorem bridge_thresholds {σ : ℝ} (hs : 0 < σ) (hv : σ^2 = 3080/1024^2) :
-    σ < 0.0542 ∧ 3.15 ≤ (-Real.log 0.84 - σ^2/2)/σ ∧
-      3.15 ≤ (Real.log 1.20 - σ^2/2)/σ := by
+    σ < 0.0542 ∧ 3.189 ≤ (-Real.log 0.84 - σ^2/2)/σ ∧
+      3.336 ≤ (Real.log 1.20 - σ^2/2)/σ := by
   have hu : σ < 0.0542 := by nlinarith
-  have hn : 0.1728 ≤ -Real.log 0.84 := by
+  have hn : 0.17432 ≤ -Real.log 0.84 := by
     rw [← Real.log_inv, Real.le_log_iff_exp_le (by norm_num)]
-    apply le_trans (Real.exp_bound' (by norm_num) (by norm_num) (n := 4) (by decide))
+    apply le_trans (Real.exp_bound' (by norm_num) (by norm_num) (n := 6) (by decide))
     norm_num [Finset.sum_range_succ, Nat.factorial]
-  have hp : 0.18 ≤ Real.log 1.20 := by
+  have hp : 0.18228 ≤ Real.log 1.20 := by
     rw [Real.le_log_iff_exp_le (by norm_num)]
-    apply le_trans (Real.exp_bound' (by norm_num) (by norm_num) (n := 4) (by decide))
+    apply le_trans (Real.exp_bound' (by norm_num) (by norm_num) (n := 6) (by decide))
     norm_num [Finset.sum_range_succ, Nat.factorial]
   refine ⟨hu, (le_div_iff₀ hs).mpr ?_, (le_div_iff₀ hs).mpr ?_⟩ <;> linarith
 
@@ -188,8 +188,8 @@ theorem bridge_excursion :
 /-- Numerical budgets after the likelihood-tail reductions. The
 excursion allowance here is weakened to one millionth. -/
 theorem bridge_budgets :
-    8 * (1+0.84) * 0.0542 * (0.003 / 3.15^2) + 0.000001 < (0.00030 : ℝ) ∧
-    2.5 * (Real.exp (3080/1024^2) - 1) + 0.000001 < (0.0075 : ℝ) := by
+    8 * 0.0542 * (0.84 * (0.00287 / 3.729^2) + 0.00178 / 3.876^2) + 0.000001 < (0.000128 : ℝ) ∧
+    2.5 * (Real.exp (3080/1024^2) - 1) + 0.000001 < (0.007366 : ℝ) := by
   constructor
   · norm_num
   · have h := Real.exp_bound_div_one_sub_of_interval
@@ -267,7 +267,7 @@ theorem bridge_pair_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (in₂ : Integrable (fun ω => L ω * max (Z ω - σ - k₂) 0) μ)
     (if₁ : Integrable (fun ω => min (0.84 * (X ω - M ω)) (1.20 * (X ω - M ω))) μ)
     (ig : Integrable (fun ω => L ω * (Y ω - M ω)) μ) :
-    (∫ ω, min (0.84 * (X ω - M ω)) (1.20 * (X ω - M ω)) ∂μ) - 0.00030 ≤
+    (∫ ω, min (0.84 * (X ω - M ω)) (1.20 * (X ω - M ω)) ∂μ) - 0.000128 ≤
       ∫ ω, L ω * (Y ω - M ω) ∂μ := by
   have ⟨hn, hp⟩ := bridge_normal_parts k₁ k₂ (h.mono (fun _ hw => hw.1)) hz
   have ir := ie.add (((in₁.const_mul (0.84*σ)).add (in₂.const_mul σ)).const_mul (8:ℝ))
@@ -285,9 +285,19 @@ theorem bridge_pair_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     rw [integral_add' ie (((in₁.const_mul (0.84*σ)).add (in₂.const_mul σ)).const_mul (8:ℝ)),
       integral_const_mul, integral_add' (in₁.const_mul _) (in₂.const_mul _),
       integral_const_mul, integral_const_mul, hn, hp]
-    have hn' := mul_le_mul_of_nonneg_left (bridge_normal_tail hlow)
+    have hnexp : 1 ≤ 2.5 * 0.00287 * Real.exp 4.939 := by
+      apply le_trans _ (mul_le_mul_of_nonneg_left
+        (Real.sum_le_exp_of_nonneg (by norm_num) 14) (by norm_num))
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have hpexp : 1 ≤ 2.5 * 0.00178 * Real.exp 5.418 := by
+      apply le_trans _ (mul_le_mul_of_nonneg_left
+        (Real.sum_le_exp_of_nonneg (by norm_num) 14) (by norm_num))
+      norm_num [Finset.sum_range_succ, Nat.factorial]
+    have hn' := mul_le_mul_of_nonneg_left
+      (bridge_normal_tail hlow (by norm_num) (by norm_num) (by norm_num) hnexp)
       (show 0 ≤ 0.84*σ by positivity)
-    have hp' := mul_le_mul_of_nonneg_left (bridge_normal_tail hhigh) hs.le
+    have hp' := mul_le_mul_of_nonneg_left
+      (bridge_normal_tail hhigh (by norm_num) (by norm_num) (by norm_num) hpexp) hs.le
     linarith
 
 /-- The two likelihood moments from the same standard normal law.
@@ -343,7 +353,7 @@ theorem bridge_direct_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
     (il : Integrable L μ) (im : Integrable (fun ω => (L ω - 1)^2) μ)
     (if₁ : Integrable (fun ω => X ω - 0.1 * (X ω - 3)^2) μ)
     (ig : Integrable (fun ω => L ω * Y ω) μ) :
-    (∫ ω, X ω - 0.1 * (X ω - 3)^2 ∂μ) - 0.0075 ≤ ∫ ω, L ω * Y ω ∂μ := by
+    (∫ ω, X ω - 0.1 * (X ω - 3)^2 ∂μ) - 0.007366 ≤ ∫ ω, L ω * Y ω ∂μ := by
   have ic : Integrable (fun _ : Ω => (1:ℝ)) μ := integrable_const _
   have ir := (ie.add (im.const_mul (2.5:ℝ))).add ((ic.sub il).const_mul (3:ℝ))
   refine bridge_transfer if₁ ig ir ?_ ?_

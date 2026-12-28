@@ -578,7 +578,8 @@ def check():
     debit = Q("16.32") * sum(bounds)
     print("localization debit including hull tests", f"{float(debit):.8g}")
     assert debit < Q(".0000005")
-    assert Q("-.0091695") - Q(".0000005") == Q("-.00917")
+    assert Q(".00947")-Q(".000128") == Q(".009342")
+    assert Q("-.0093415") - Q(".0000005") == Q("-.009342")
     # Charge the stronger guard in addition to the original slope bound.
     extra = Q("16.32")*sum(continuous_candidates()) + barrier_error()
     print("outer debit including Taylor truncation", f"{float(debit+extra):.8g}")
@@ -586,7 +587,7 @@ def check():
     grid_debit = debit + Q("16.32")*sum(continuous_candidates()) + affine_bounds()
     print("outer debit with affine panels", f"{float(grid_debit):.8g}")
     assert grid_debit < Q(".00000039")
-    assert Q("-.00916961")-Q(".00000039") == Q("-.00917")
+    assert Q("-.00934161")-Q(".00000039") == Q("-.009342")
     # Each subgap of length l costs at most (l/h)^10 times the full-cell
     # error above, so every subdivision fits the same Taylor budget.
     joins = Q("16.32")*tolerance_bound()
@@ -607,11 +608,11 @@ def check():
     fixed = internal(Q(1, 2))
     v, w = [4*x*h/(Q("4.6")*256) for x in (coarse, fixed)]
     assert v == Q(19007725, 13674479616) and w == Q(1875, 6029312)
-    for variance, allowance, target in [(v, Q(".00672"), Q("-.00245")),
-                                        (w, Q(".00318"), Q("-.00599"))]:
+    for variance, allowance, target in [(v, Q(".00672"), Q("-.002622")),
+                                        (w, Q(".00318"), Q("-.006162"))]:
         assert allowance > debit
         assert Q(".18")**2 * variance < (allowance-debit)**2
-        assert target - allowance == Q("-.00917")
+        assert target - allowance == Q("-.009342")
         print("variance", variance, "sufficient threshold", target)
 
 

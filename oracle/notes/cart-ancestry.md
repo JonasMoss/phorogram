@@ -143,10 +143,10 @@ $$
 $$
 Then
 $$
- \boxed{E_P(Y-Y_{1024})\ge E_Q F-0.00030,\qquad
- E_P Y\ge E_Q G-0.0075.} \tag{C}
+ \boxed{E_P(Y-Y_{1024})\ge E_Q F-0.000128,\qquad
+ E_P Y\ge E_Q G-0.007366.} \tag{C}
 $$
-In particular **$E_Q F>-0.00917$ suffices for a loss below 0.00947**. The second inequality gives another route to the long-root question through (A). Both inequalities hold without a limit in mesh size. The small allowances apply to the transformed scores. They do not bound the error of replacing $Y$ by $Y_{1024}$ on their own.
+In particular **$E_Q F>-0.009342$ suffices for a loss below 0.00947**. The second inequality gives another route to the long-root question through (A). Both inequalities hold without a limit in mesh size. The small allowances apply to the transformed scores. They do not bound the error of replacing $Y$ by $Y_{1024}$ on their own.
 
 ### Sampling the lower convex minorant in one cell
 
@@ -271,9 +271,18 @@ $$
  E_Q(0.84-L)_+\le0.84\sigma E(Z-k_-)_+,\qquad
  E_Q(L-1.20)_+\le\sigma E(Z-k_+)_+
 $$
-with standard normal expectations on the right. Both $k$'s exceed $3.15$ since $\sigma<0.0542$, $-\log 0.84\ge0.16+0.16^2/2$ and $\log 1.20\ge0.2-0.2^2/2$. For $k>0$, integrate $t\phi(k+t)\le t\phi(k)e^{-kt}$ on $[0,\infty)$ to obtain $E(Z-k)_+\le\phi(k)/k^2$. Here $\phi(3.15)<0.003$, for instance by summing through degree 10 in the exponential series for $e^{4.96}$. Thus the entire allowance is at most
+with standard normal expectations on the right. Keep the thresholds separate. We have $\sigma<0.0542$, $-\log 0.84\ge0.17432$ and $\log 1.20\ge0.18228$ by the exponential series, giving $k_-\ge3.189$ and $k_+\ge3.336$. For $k\ge a>0$, $t\ge0$, use the tangent to the log density at $t=0.54$ in the integral for the normal positive part. Indeed
 $$
- 8(1+0.84)\,0.0542\,(0.003)/3.15^2+10^{-100}<0.00030.
+ (k+t)^2/2 \ge a^2/2-0.54^2/2+(a+0.54)t .
+$$
+Thus if $b\le a^2/2-0.54^2/2$ and $2.5ce^b\ge1$,
+$$
+ E(Z-k)_+=\int_0^\infty t\phi(k+t)\,dt\le\frac{c}{(a+0.54)^2}.
+$$
+Take $(b,c)=(4.939,0.00287)$ and $(5.418,0.00178)$ respectively, summing through degree 13 in the exponential lower bound. Even allowing $10^{-6}$ for the missed excursion, the entire subtraction is below
+$$
+ 8\cdot0.0542\left(0.84\frac{0.00287}{3.729^2}+
+ \frac{0.00178}{3.876^2}\right)+10^{-6}<0.000128.
 $$
 Using $D\le Y(W')-M+8\mathbf 1_{\mathcal E}$ proves the first half of (C).
 
@@ -281,11 +290,11 @@ For the direct bound complete the square to get
 $$
  G\le LX+2.5(L-1)^2+3(1-L).
 $$
-Since $E_Q L=1$ and $E_Q(L-1)^2=e^{\sigma^2}-1\le\sigma^2/(1-\sigma^2)$, the expectation of the last two terms plus the missed excursion allowance is below $0.0075$. This proves (C).
+Since $E_Q L=1$ and $E_Q(L-1)^2=e^{\sigma^2}-1\le\sigma^2/(1-\sigma^2)$, the expectation of the last two terms plus the missed excursion allowance is below $0.007366$ even with the same $10^{-6}$ allowance. This proves (C).
 
 ## Tests of the bridge bounds
 
-**Simulation.** For independent ideal draws, (C) gives two tests by the same product argument as on the fixed mesh. Write $U=9.6+F$ for the paired test and $U=0.9+G$ for the direct test. Both variables are nonnegative on $0\le X,M\le8$. For an upper null threshold $q$ on the target, take $b=9.60030$ or $0.9075$, respectively. The null implies $E_Q U\le b+q$. For $n$ draws and product threshold $c$,
+**Simulation.** For independent ideal draws, (C) gives two tests by the same product argument as on the fixed mesh. Write $U=9.6+F$ for the paired test and $U=0.9+G$ for the direct test. Both variables are nonnegative on $0\le X,M\le8$. For an upper null threshold $q$ on the target, the recorded tests use the conservative values $b=9.60030$ or $0.9075$, respectively. We keep the prespecified tests unchanged. The null implies $E_Q U\le b+q$. For $n$ draws and product threshold $c$,
 $$
  \Pr\left(\prod_i U_i\ge c(b+q)^n\right)\le1/c
  \qquad(b+q>0).
@@ -314,7 +323,7 @@ $$
 $$
 For the direct question alone the two-run error bound is $2/2000=0.001$. By (A), with its subtraction below $10^{-68}$, this gives a **99.9% lower confidence bound of 3.06258 per block for the continuous long-root limit inferior**, including perfect hindsight pruning. This is over 2% above the equal-bin cost. The result uses no extrapolation in mesh size or starting octave.
 
-**Scope.** These are statistical statements assuming independent ideal draws, the paper arguments and accurate numerical evaluation. Returning zero on a failed computation can only decrease either test product, since $F$ and $G$ are nondecreasing in $X$ on the score range. The generator is pseudorandom and the floating-point comparisons are not certified. No human has read this. The comparison bounds a possible **decrease in the expected grouped score**. It gives no bound on the absolute error, on every realized tree, or on the absolute difference of the two long-root risks. A deterministic proof of the requested comparison still needs, for example, a nonsampling lower bound on $E_Q F$ above $-0.00917$. A bound on $E_Q G$ above 3.00751 would settle the long-root sign directly.
+**Scope.** These are statistical statements assuming independent ideal draws, the paper arguments and accurate numerical evaluation. Returning zero on a failed computation can only decrease either test product, since $F$ and $G$ are nondecreasing in $X$ on the score range. The generator is pseudorandom and the floating-point comparisons are not certified. No human has read this. The comparison bounds a possible **decrease in the expected grouped score**. It gives no bound on the absolute error, on every realized tree, or on the absolute difference of the two long-root risks. A deterministic proof of the requested comparison still needs, for example, a nonsampling lower bound on $E_Q F$ above $-0.009342$. A bound on $E_Q G$ above 3.007367 would settle the long-root sign directly.
 
 ## Deterministic reduction of the paired mean
 
@@ -322,7 +331,7 @@ For the direct question alone the two-run error bound is $2/2000=0.001$. By (A),
 $$
  E_Q F\ \ge\ J-0.00672. \tag{D}
 $$
-If the mesh heights at the larger splits are retained as specified below, the subtraction is **0.00318**. Thus it suffices to prove $J>-0.00245$ in the first construction or $J>-0.00599$ in the second. The latter retains more variables. The expectation $J$ is **unevaluated**. [Comparison (H)](#integrating-the-winning-mesh-heights) replaces the variance allowance by integrating the full conditional mesh price law for a chosen covering. In particular, a small fluctuation bound alone cannot settle the sign of the mean. AI agents checked the localization, conditional law and gradient argument. The sharpened constants below use a further algebraic refinement. No human has read this.
+If the mesh heights at the larger splits are retained as specified below, the subtraction is **0.00318**. Thus it suffices to prove $J>-0.002622$ in the first construction or $J>-0.006162$ in the second. The latter retains more variables. The expectation $J$ is **unevaluated**. [Comparison (H)](#integrating-the-winning-mesh-heights) replaces the variance allowance by integrating the full conditional mesh price law for a chosen covering. In particular, a small fluctuation bound alone cannot settle the sign of the mean. AI agents checked the localization, conditional law and gradient argument. The sharpened constants below use a further algebraic refinement. No human has read this.
 
 ### Shortening the window and the groups
 
@@ -532,7 +541,7 @@ $$
  E_Q F\ge J_q-0.0000005,\qquad
  0\le J_0-J_q\le1.20\cdot32q . \tag{H}
 $$
-Thus **$J_q>-0.0091695$** suffices. At $q=2^{-22}$ rounding uses less than $0.00000916$ of accuracy, already reflected in $J_q$. We have no sufficient lower bound on this average. AI agents checked the winner rule, price recursion and hull argument. The finite precision for contact comparisons below is a further refinement. No human has read this.
+Thus **$J_q>-0.0093415$** suffices. At $q=2^{-22}$ rounding uses less than $0.00000916$ of accuracy, already reflected in $J_q$. We have no sufficient lower bound on this average. AI agents checked the winner rule, price recursion and hull argument. The finite precision for contact comparisons below is a further refinement. No human has read this.
 
 **Conditioning on one winner.** Conditional on the current information let $\mu_i$ be the independent laws of the mesh heights, starting as (E) with the current restrictions. Include revealed coordinates as point masses. In a finite contest indexed by $I$ let the bid at $i$ be $b_i(Y_i)$, with all parameters fixed. Award ties to the first index. The joint law of winner $j$ and winning ordinate $y$ is
 $$
@@ -600,7 +609,7 @@ In the construction below, let $J^{\mathrm{cell}}_q$ denote the lower estimate o
 $$
  E_Q F\ \ge\ J^{\mathrm{cell}}_q - 0.00000039. \tag{I}
 $$
-In particular **$J^{\mathrm{cell}}_q>-0.00916961$** would suffice. This expectation remains unevaluated. The small subtraction covers discarded events and a series truncation. It does not measure the loss in using a lower certificate for the bridge score or choosing the mesh covering before all its costs are known. AI agents independently checked the combined argument, including the tolerances and numerical bounds. No human has read this.
+In particular **$J^{\mathrm{cell}}_q>-0.00934161$** would suffice. This expectation remains unevaluated. The small subtraction covers discarded events and a series truncation. It does not measure the loss in using a lower certificate for the bridge score or choosing the mesh covering before all its costs are known. AI agents independently checked the combined argument, including the tolerances and numerical bounds. No human has read this.
 
 ### One cell as a transition density
 
@@ -987,7 +996,7 @@ Use $-9.6$ on discarded histories. For the average $J^{\rm tile}_q$ of this func
 $$
  \boxed{E_Q F\ \ge\ J^{\rm tile}_q-0.00000039.} \tag{L}
 $$
-In particular **$J^{\rm tile}_q>-0.00916961$** suffices. The average is unevaluated. The test can be weaker than (I) if many similar coverings compete or the paired scores are strongly correlated given $\mathcal A$.
+In particular **$J^{\rm tile}_q>-0.00934161$** suffices. The average is unevaluated. The test can be weaker than (I) if many similar coverings compete or the paired scores are strongly correlated given $\mathcal A$.
 
 ### One bridge tile
 
@@ -1211,7 +1220,7 @@ $$
  k=\frac{(d-\delta)^2}{(1+\epsilon)L^2},\qquad
  b_r=\frac{\pi^2d}{8u_r^2}\left[1+(1-\delta/d)(k/3+3k^2/20)\right].
 $$
-Indeed use $(1-v)^{-2}\ge1+2v+3v^2$ in the exponent and integrate the two powers of $z$. Fubini and the area bound bound the probability of feasibility at this center and length range by
+Indeed use $(1-v)^{-2}\ge1+2v+3v^2$ in the exponent and integrate the two powers of $z$. Fubini and the area estimate bound the probability of feasibility at this center and length range by
 $$
  P_r=\frac{2u_r\sqrt{2\pi d}}{(2\epsilon w_r)^2}\exp(2u_r^2/d-b_r).
 $$
@@ -1236,9 +1245,9 @@ over $L=0.126,0.128,\ldots,s$, extending the first length range down to 0.124. M
 
 **Computer-assisted.** For a variant of (L) force stops through 0.20 on the bridge side only. Denote the new lower average by $J^{\rm stop}_q$. At earlier nodes use the original certificates with the modified child residuals. They are valid by the same induction, directly against the true grouped price with forced stops. The mesh calculation and all the history and density allowances are unchanged. Apply the change of measure in (C) to this modified comparison, then charge the grouped increase under $P$. This gives
 $$
- E_P(Y-Y_{1024})\ge J^{\rm stop}_q-0.00000039-0.00030-0.0000082 .
+ E_P(Y-Y_{1024})\ge J^{\rm stop}_q-0.00000039-0.000128-0.0000082 .
 $$
-In particular **$J^{\rm stop}_q>-0.009161$** suffices for a loss below 0.00947. The direct test $E_Q G>3.00751$ with the modified bridge score also still suffices for the long-root sign, since $0.0075+0.0000082+10^{-68}<0.00751$.
+In particular **$J^{\rm stop}_q>-0.009333$** suffices for a loss below 0.00947. The direct test $E_Q G>3.007375$ with the modified bridge score also still suffices for the long-root sign, since $0.007366+0.0000082+10^{-68}<0.007375$.
 
 This is an alternative route to the original comparison. The strip argument uses the true negative maximum. It does not bound the increase from imposing these stops on the simulator's lower score $X$ itself. The question $E_QF>-0.00917$ for the original $F$ remains open.
 
@@ -1248,7 +1257,7 @@ This is an alternative route to the original comparison. The strip argument uses
 
 **Lean.** [CartAncestry.lean](../lean/HaarRisk/CartAncestry.lean) checks the algebraic contact comparison `Ancestry.contact` from the winning inequality and height bounds. In this statement divide heights by $l^2$, use fraction offsets $d,t$ from the midpoint and winner respectively, and write $z$ for the increment of $V$ and $\Delta$ for the whole increment, both scaled. The identity $v^2=1-4d^2$ gives the needed tangent inequality directly. `Ancestry.product_test` checks the false positive bound at any fixed positive null threshold given independent measurable scores in $[0,8]$ with the assumed means. The version with arbitrary product threshold and score bound is `Ancestry.product_test_at`.
 
-**Lean.** `Ancestry.bridge_chord` verifies the interpolation implication given the chord inequalities. `Ancestry.bridge_negative` and `Ancestry.bridge_positive` check the two noise allowances. `Ancestry.bridge_pair` and `Ancestry.bridge_direct` check the pointwise transfer inequalities with an additive pathwise error. `Ancestry.bridge_transfer` integrates such an inequality given integrability and a bound on the expected error. `Ancestry.bridge_likelihood` bounds the two likelihood tails pointwise by normal positive parts. `Ancestry.bridge_thresholds` checks both 3.15 thresholds, `Ancestry.bridge_normal_tail` the normal positive-part integral, and `Ancestry.bridge_excursion` and `Ancestry.bridge_budgets` the numerical allowances, using $10^{-6}$ for the excursion term.
+**Lean.** `Ancestry.bridge_chord` verifies the interpolation implication given the chord inequalities. `Ancestry.bridge_negative` and `Ancestry.bridge_positive` check the two noise allowances. `Ancestry.bridge_pair` and `Ancestry.bridge_direct` check the pointwise transfer inequalities with an additive pathwise error. `Ancestry.bridge_transfer` integrates such an inequality given integrability and a bound on the expected error. `Ancestry.bridge_likelihood` bounds the two likelihood tails pointwise by normal positive parts. `Ancestry.bridge_thresholds` checks the two distinct thresholds, `Ancestry.bridge_normal_tail` the normal positive-part integral, and `Ancestry.bridge_excursion` and `Ancestry.bridge_budgets` the numerical allowances, using $10^{-6}$ for the excursion term.
 
 **Lean, conditional.** `Ancestry.bridge_pair_mean` and `Ancestry.bridge_direct_mean` combine the inequalities into the two expectation comparisons in (C), with the targets written as likelihood-weighted integrals. Both assume integrability, the pathwise comparison with an additive error, and a bound of $10^{-6}$ on the expected error after weighting. The paired version assumes the lognormal density formula with the displayed variance parameter, a standard normal law stated through integrals of continuous functions, and $|X-M|\le 8$. `Ancestry.bridge_normal_parts` derives the positive-part identities by translating and reflecting the Gaussian density. The direct version uses nonnegativity and the first two likelihood moments in addition to the common assumptions. `Ancestry.bridge_moments` derives these moments from the same lognormal formula and standard normal law.
 

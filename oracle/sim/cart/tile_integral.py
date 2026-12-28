@@ -333,9 +333,9 @@ def adaptive():
             window = total*(1+(2*64+2*step)/256)
             assert total < Q(limits[j][0]) and window < Q(limits[j][1])
             print("forcing stops through", j, "/ 1000", float(total), float(window))
-    assert Q(".00030")+Q(".00000039")+Q(limits[200][1]) < Q(".000309")
-    assert Q(".00947")-Q(".000309") == Q(".009161")
-    assert Q(".0075")+Q(limits[200][1])+Q("1e-68") < Q(".00751")
+    assert Q(".000128")+Q(".00000039")+Q(limits[200][1]) < Q(".000137")
+    assert Q(".00947")-Q(".000137") == Q(".009333")
+    assert Q(".007366")+Q(limits[200][1])+Q("1e-68") < Q(".007375")
 
 
 def check():
