@@ -50,5 +50,42 @@ theorem empirical_central [IsProbabilityMeasure (densLaw f)]
   change (y (g j)-y 0)-(y (g i)-y 0) = √u * (X j b-X i b)
   rw [sub_sub_sub_cancel_right,mul_sub,← he j hj,← he i hi,sub_sub_sub_cancel_right]
 
+/-- On a block of k central cells the walk variance lies between k m/M
+and k M/m. Both inequalities use the same reference density f(x₀). -/
+theorem empirical_mass (hf : ContinuousOn f (Icc 0 1)) (hm : 0 < m)
+    (hl : ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x) (hu : ∀ x ∈ Icc (0:ℝ) 1, f x ≤ M)
+    (hh : 0 < h) (hN : 0 < (N:ℝ)*h*u) (hx : x₀ ∈ Icc (0:ℝ) 1)
+    (hsite : ∀ z ∈ S, x₀+h*z ∈ Icc 0 1) :
+    ComparableMass (densLaw f) N L (fun j => x₀+h*g j) (√(1/((N:ℝ)*h*u*f x₀))) (M/m) := by
+  intro i j hij hj
+  have hi := hij.le.trans hj
+  have hmes := d.mesh
+  have hn := pos_of_mul_pos_left (pos_of_mul_pos_left hN hmes.le) hh.le
+  have hfr := hm.trans_le (hl x₀ hx)
+  have hM := hfr.trans_le (hu x₀ hx)
+  let k := ((j-i : ℕ):ℝ)
+  have hk : 0 ≤ k := Nat.cast_nonneg _
+  have hlen : (x₀+h*g j)-(x₀+h*g i) = h*u*k := by
+    rw [d.regular j hj,d.regular i hi,show k = (j:ℝ)-i from Nat.cast_sub hij.le]
+    ring
+  have hle := sub_nonneg.mp (hlen.symm ▸ mul_nonneg (mul_nonneg hh.le hmes.le) hk :
+    0 ≤ (x₀+h*g j)-(x₀+h*g i))
+  have h₀ := (hsite _ (d.mem i hi)).1
+  have h₁ := (hsite _ (d.mem j hj)).2
+  have hlo := densLaw_lower hf hm hl h₀ hle h₁
+  have hhi := densLaw_upper hf (fun x hx' => hm.le.trans (hl x hx')) hu h₀ hle h₁
+  rw [hlen] at hlo hhi
+  have ht : 0 ≤ 1/((N:ℝ)*h*u*f x₀) := by positivity
+  have hscale (v : ℝ) :
+      (N:ℝ)*(h*u*k*v) * (1/((N:ℝ)*h*u*f x₀)) = v/f x₀*k := by field_simp
+  rw [Real.sq_sqrt ht]
+  constructor
+  · refine le_trans ?_ (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hlo hn.le) ht)
+    rw [hscale,show ((j-i : ℕ):ℝ)/(M/m) = m/M*k by change k/(M/m) = _; field_simp]
+    exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hm.le hfr (hu x₀ hx)) hk
+  · refine le_trans (mul_le_mul_of_nonneg_right (mul_le_mul_of_nonneg_left hhi hn.le) ht) ?_
+    rw [hscale]
+    exact mul_le_mul_of_nonneg_right (div_le_div_of_nonneg_left hM.le hm (hl x₀ hx)) hk
+
 end SpikeGrid
 end OracleCount.GridCone
