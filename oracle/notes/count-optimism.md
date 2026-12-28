@@ -2721,7 +2721,10 @@ also cover oscillating widths.
   covers all widths for risk attainment. How well does it compare
   with the [balanced split](one-sample-cic.md) and
   [the split using short bins](#12-subsampling-with-a-correction-for-short-fitted-bins) at finite sample sizes?
-* **Likelihood.** The [comparison with hindsight](likelihood-count.md) is open for
+* **Likelihood with observation cuts.** The [pilot comparison](likelihood-count.md#a-finite-sample-comparison-in-lean)
+  is in Lean. The next steps are the iid moment and the occupied-bin
+  hypotheses. The full statistical result is a paper proof.
+* **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
   [two sample blocks](fit-then-count.md#the-sample-on-a-fixed-block).

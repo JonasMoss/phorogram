@@ -26,6 +26,10 @@ attains forward KL hindsight over all feasible counts
 (Computer-assisted, AI-refereed).
 Its penalty [exceeds perfect optimism to first order](#rmg-and-perfect-optimism)
 at the critical count (Paper, unrefereed).
+A [smaller price with a linear pilot](#a-pilot-correction-with-a-smaller-rmg-penalty)
+matches mean optimism in relative error and attains hindsight
+(Paper, unrefereed). Its [finite-sample comparison](#a-finite-sample-comparison-in-lean)
+is proved in Lean.
 The first conclusions are for $f=1/2+x$ only.
 
 An AI agent refereed the original sections at commit 08538e8f and found one estimate
@@ -2084,6 +2088,66 @@ list. Drop the nonnegative price at the winner. Since $p(j)/L=O(d)$,
 $E D_j\sim g_0T$ and failure costs $O(nL)n^{-10}$, we get
 $E D_{\tilde k}\le g_0 T+o(T)$. The reverse comparison follows
 from [unrestricted hindsight](#the-count-oracle-beyond-twice-the-critical-count).
+
+#### A finite-sample comparison in Lean
+
+**Lean.** The [formal proof](../lean/HistogramAIC/LikelihoodPilot.lean)
+works per observation. Write $P$ for the true probability law,
+$v=g/f$, $r=q/f$ and $K(g)=-P\log v$. For each candidate assume
+$v>0$ almost surely, $Pv=1$, and integrability of $v,\log v,r\log v$.
+Take $H\ge2$ with $\log v\ge-H$ and $|1-r|\le\delta$ almost surely.
+For any $\epsilon>0$ the pilot error satisfies
+$$
+ |P\log v-P(r\log v)|\le\epsilon K(g)+2H\delta^2/\epsilon .
+$$
+The proof bounds $\log^2 v$ by $8H(v-1-\log v)$ and integrates
+Young's inequality. This controls errors for a pilot and candidate
+chosen together on the same sample.
+
+Give candidate $g$ any extra price $\rho_g$ per observation. If its
+corrected score beats or ties candidate $j$ and $\rho_g\ge0$, then
+$$
+ \boxed{(1-\epsilon)K(g)\le
+ (1+\epsilon)K(j)+\rho_j+4H\delta^2/\epsilon.}
+$$
+Only this pairwise comparison is required. The correction uses the
+empirical and pilot averages of $\log(g/q)$ plus $\rho_g$.
+The declarations in namespace
+<code>OracleCount.HistogramAIC.LikelihoodPilot</code> are
+<code>log_sq_le</code>, <code>pilot_error</code>,
+<code>score_iff</code> and <code>oracle_bound</code>.
+<code>correction_error</code> bounds the error relative to
+$(P_n-P)\log v$ by the pilot error bound plus
+$|\rho_g|+|(P_n-Q)\log r|$.
+
+**Lean, conditional.** <code>linear_pilot</code> and
+<code>slope_sq</code> give the pointwise bounds
+$\delta=|\hat s-1|$ and $\delta^2\le144(\bar X-7/12)^2$.
+<code>slope_mse</code> gives $E\delta^2\le11/n$ from the
+sample-mean second moment. <code>mean_relative_error</code>
+converts an integrable error envelope and a positive lower bound
+on mean optimism into a relative bias bound. <code>mean_bound</code>
+integrates the risk comparison and <code>attainment</code> gives
+the ratio limit assuming a sharp trial, positive oracle, vanishing
+slack and negligible relative remainder.
+
+**Paper.** In the benchmark $EX=7/12$, $EX^2=5/12$, so independence
+gives $E(\bar X-7/12)^2=11/(144n)$. Every occupied empirical fit
+has $1/n\le g\le n$, so take $H=2+\log n$. Use
+$\epsilon=1/L$ and $\rho_j=p(j)/(nL)$. On multiplying the bound
+by $n$, the pilot remainder has expectation at most $44HL$.
+Take the critical count on feasibility and the one-bin trial
+otherwise. The fallback costs $O(n)$ with probability $O(n^{-10})$.
+Thus the mean pilot remainder is $O(L^2)$ and the trial price
+is $O(d)$, both negligible beside $T$. This gives another route
+to the selection limit. No human has read this argument.
+
+Build with <code>lake build HistogramAIC.LikelihoodPilot</code>.
+The next Lean step is to verify the sample-mean moment for the iid
+linear model and derive the fit hypotheses from an occupied partition.
+The spacing scans, the moving-cut lower bound and the sharp oracle
+and trial estimates are still paper inputs. Neither statistical
+limit above has an end-to-end Lean proof.
 
 #### A ratio guarantee with reference samples
 
