@@ -27,16 +27,19 @@ structure SampleRegime (T G : ℕ → ℝ) : Prop where
 
 /-- A site common to all allowed histogram fits, chosen before the target,
 the price, the endpoints or the choice of a minimizer in a tie. -/
-def NaturalKnot (n : ℕ) (b : Batch) (T G β₀ a A B L U σ : ℝ) : Prop :=
-  ∃ t ∈ latticeSites a (1/G), t ∈ Icc L U ∧
+def NaturalSite (n : ℕ) (F : ℝ → ℝ) (T G β₀ a A B L U σ t : ℝ) : Prop :=
+  t ∈ latticeSites a (1/G) ∧ t ∈ Icc L U ∧
     ∀ {q : ℝ → ℝ} {β : ℝ} {x : ℕ → ℝ} {j : ℕ},
       PhysicalSlope A B σ q → |β| ≤ β₀ →
-      BestPath (latticeSites a (1/G)) (histogramFee (observedMass n b) q (samplePrice n T G β)) x j →
+      BestPath (latticeSites a (1/G)) (histogramFee F q (samplePrice n T G β)) x j →
       x 0 ≤ L → U ≤ x j →
       ((A ≤ x 0 ∧ x j ≤ B) ∨
         (A+(B-A)/4 ≤ L ∧ U ≤ B-(B-A)/4 ∧
           ∀ k < j, x k ≤ B-(B-A)/4 → A+(B-A)/4 ≤ x (k+1) → x (k+1)-x k ≤ (B-A)/4)) →
       ∃ k, 0 < k ∧ k < j ∧ x k = t
+
+def NaturalKnot (n : ℕ) (b : Batch) (T G β₀ a A B L U σ : ℝ) : Prop :=
+  ∃ t, NaturalSite n (observedMass n b) T G β₀ a A B L U σ t
 
 theorem SampleRegime.natural_knot {T G : ℕ → ℝ} {m M δ β₀ : ℝ}
     (h : SampleRegime T G) (hm : 0 < m) (hM : 0 < M) (hδ : 0 < δ) (hβ : 0 ≤ β₀) :
