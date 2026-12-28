@@ -94,4 +94,55 @@ theorem lattice_dense (a : ℝ) (hu : 0 < u) (hf : u ≤ 1/10^11) :
   unfold i at *
   constructor <;> linarith
 
+/-- Exact cubic cost of approximating a linear target of unit slope. -/
+theorem targetBias_id {a b : ℝ} (h : a < b) :
+    targetBias id a b = (b-a)^3 / 12 := by
+  have he := edge_cell (Y := fun _ => 0) (D := fun _ => 0)
+    (q := fun x => a+x) (continuous_const.add continuous_id) h.ne' 0
+  rw [edge, abs_of_pos (sub_pos.mpr h),
+    intervalIntegral.integral_comp_add_left (fun x : ℝ => x) a,
+    intervalIntegral.integral_comp_add_left (fun x : ℝ => x^2) a,
+    add_zero, add_sub_cancel, integral_id, integral_pow] at he
+  norm_num [cell] at he
+  change bias (fun x => a+x) (b-a) = _
+  rw [he]
+  have hb : 0 < b-a := sub_pos.mpr h
+  field_simp
+  ring
+
+variable {a price t : ℝ} {Y : ℝ → ℝ} {x : ℕ → ℝ} {n : ℕ}
+
+/-- The normalized fee at translated sites equals the integer lattice
+cost. An arbitrary common additive constant in the heights cancels. -/
+theorem fee_lattice {X : ℤ → ℝ} {v θ : ℝ} (hu : 0 < u) (hθ : θ = u^3)
+    (hY : ∀ i : ℤ, Y (a+u*i) = √u * X i + v) {i j : ℤ} (hij : i < j) :
+    fee Y id price (a + u*i) (a + u*j) =
+      θ*((j:ℝ)-i)^3/12 + (X j - X i)^2/((j:ℝ)-i) + price := by
+  have hij' : (i:ℝ) < j := by exact_mod_cast hij
+  have h : a + u*i < a + u*j :=
+    add_lt_add_right (mul_lt_mul_of_pos_left hij' hu) a
+  rw [fee, energy, targetBias_id h, hY, hY, add_sub_add_right_eq_sub, ← mul_sub,
+    mul_pow, Real.sq_sqrt hu.le, add_sub_add_left_eq_sub, ← mul_sub, mul_pow, hθ,
+    mul_div_mul_left _ _ hu.ne', add_comm ((X j-X i)^2/_)]
+
+/-- A single reference spike forces the same interior site for all
+admissible prices and every best path crossing the two buffers. -/
+theorem ReferenceSpike.lattice_knot (e : ReferenceSpike (latticeSites a u) Y t)
+    (hu : 0 < u) (hf : u ≤ 1/10^11) (hl : -(u/10^13) ≤ price) (hp : price ≤ 1/10^26)
+    (hx : BestPath (latticeSites a u) (fee Y id price) x n)
+    (ha : x 0 ≤ -256) (hb : 257 ≤ x n) :
+    ∃ k, 0 < k ∧ k < n ∧ x k = t := by
+  have hd : SmallDrift 0 := by
+    refine ⟨rfl, fun z w => ?_⟩
+    simp only [Pi.zero_apply, sub_zero, abs_zero]
+    positivity
+  have hs := e.stable hd
+  rw [sub_zero] at hs
+  have hq : NearLine id := by
+    refine ⟨continuous_id, 1, abs_one, fun z w => ?_⟩
+    simp only [id_eq, one_mul, sub_self, abs_zero]
+    positivity
+  exact hx.spike hs.1 hs.2 hq (fun z _ => lattice_dense a hu hf z)
+    hu (lattice_sep a hu) hl hp ha hb
+
 end OracleCount.GridCone
