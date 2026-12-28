@@ -1,4 +1,5 @@
-"""Integer lower sums for 'Grouping paths by height barriers' in knot-noise.md.
+"""Integer lower sums in knot-noise.md for 'Grouping paths by height barriers'
+and the score contribution in 'Two increments at a common cut'.
 
 Run with Python 3, no packages. Heights and times are in hundredths.
 Every transition includes the destination cell width and has denominator D.
@@ -144,6 +145,84 @@ def check_small_grid():
     assert both > 0 and small == Q(both, D**12)
 
 
+# (level, early time, upper barrier, lower barrier, central width cap)
+FIRST = 1, 23, 73, 130, 120
+SECOND = 2, 32, 88, 175, 130
+
+
+def level_score(row):
+    """Exclude every cheap central triple on the taller barriers."""
+    j, time, early, late, cap = row
+    A, T = Q(6859, 12000), Q(2618, 1000)
+    h, L, v, M = Q(time, 100), Q(late, 100), Q(j, 4), Q(cap, 100)
+    assert T*T < 12*A
+    gap = L-Q(early, 100)
+    if gap**2 <= A:
+        assert (1-h)*gap**2 > v
+    else:
+        # Lower bound 2*gap*sqrt(A)-A from the arithmetic-geometric mean.
+        assert 4*gap**2*A > (v/(1-h)+A)**2
+    assert A*M*(M**2-1) > v and M < 1+h
+
+    def verify(s, length, a, c):
+        # By symmetry s <= t. The second inner cut is t = length-s.
+        sl, sh = s
+        ll, lh = length
+        al, ah = a
+        cl, ch = c
+        tl, th = max(sl, ll-sh), lh-sl
+        if sl > th:
+            return
+        W = v-A*(ll*(ll**2-1)+(1-sh)*(al**2-1)+(1-th)*(cl**2-1))
+        if W < 0:
+            return
+        gain = (4*L*L/(lh+ah+ch)+T*L*(ll+al+cl)
+                - 3*A*(sh*ah*(sh+ah)+th*ch*(th+ch)-sl*tl*ll)
+                - W*max(ah/(1-sh), ch/(1-th)))
+        K = ((ah*(2*sh+ah))**2/(1-sh)+(ch*(2*th+ch))**2/(1-th)
+             + (th-sl)**2*lh)
+        if gain > 0 and gain**2 > 12*A*W*K:
+            return
+        args = [s, length, a, c]
+        i = max(range(4), key=lambda i: args[i][1]-args[i][0])
+        x, y = args[i]
+        mid = (x+y)/2
+        for interval in [(x, mid), (mid, y)]:
+            args[i] = interval
+            verify(*args)
+
+    verify((h, M/2), (Q(1), M), (Q(1), Q(2)), (Q(1), Q(2)))
+
+
+def level_masses(row):
+    """Two independent halves and, at level one, a cheap unit lattice."""
+    j, time, low, high, _ = row
+    xs, hs = range(-200, low), range(-250, high+50)
+    ys, zs = range(high, 450), range(high, 650)
+    early = [step(None, x, time, low) for x in xs]
+    half = [sum(p*step(x, h, 50-time) for x, p in zip(xs, early)) for h in hs]
+    end = [sum(step(y, z, 200, high) for z in zs) for y in ys]
+    side = sum(p*sum(step(h, y, 50)*q for y, q in zip(ys, end))
+               for h, p in zip(hs, half))
+    event = Q(side**2, D**8)
+    if j != 1:
+        return event, None
+    # Insert time 1.5 and require each unit increment to have magnitude
+    # <= 0.32. Allow one cell for the uncertainty at the two endpoints.
+    ks = range(high, hs.stop+31)
+    tail = [sum(step(k, z, 150, high) for z in zs) for k in ks]
+    after = [[step(y, k, 50, high)*q for k, q in zip(ks, tail)] for y in ys]
+    cheap = {}
+    for h, p in zip(hs, half):
+        if h+31 < ks.start:
+            continue
+        cheap[h] = p*sum(step(h, y, 50)*sum(row[max(0, h-31-ks.start):h+32-ks.start])
+                         for y, row in zip(ys, after))
+    both = sum(p*q for h, p in cheap.items() for k, q in cheap.items()
+               if abs(h-k) <= 31)
+    return event, Q(both, D**10)
+
+
 if __name__ == '__main__':
     score_checks()
     check_small_grid()
@@ -153,3 +232,14 @@ if __name__ == '__main__':
     print('Barrier event, lower bound in billionths:', large*10**9//1)
     print('With zero-increment cover, lower bound in trillionths:', small*10**12//1)
     print('Mean gain over G, lower bound in trillionths:', small*10**12//190)
+
+    level_score(FIRST)
+    level_score(SECOND)
+    event, crossing = level_masses(FIRST)
+    second, _ = level_masses(SECOND)
+    assert event >= Q(155589, 10**9) and crossing >= Q(9936, 10**12)
+    assert second >= Q(11506, 10**9)
+    assert Q(32, 100)**2*2 == Q(2048, 10000)
+    print('First level, lower bound in billionths:', event*10**9//1)
+    print('First level crossed by score, lower bound in trillionths:', crossing*10**12//1)
+    print('Second level, lower bound in billionths:', second*10**9//1)
