@@ -43,15 +43,13 @@ theorem window_support (h : IsBrownianReal W P) {a d e : ℝ}
   rw [hw]
   simpa using (inv_mul_le_iff₀ he).mp ht
 
-/-- Any three measurable events of positive probability for adjacent
-increment paths have positive joint probability. -/
-theorem window_three (h : IsBrownianReal W P) {a d b : ℝ}
+/-- The probabilities multiply even when the windows touch. -/
+theorem window_three_mul (h : IsBrownianReal W P) {a d b : ℝ}
     (ha : 0 < a) (hd : 0 < d) (hb : 0 < b) {L C R : Set C(unitInterval, ℝ)}
-    (hl : MeasurableSet L) (hc : MeasurableSet C) (hr : MeasurableSet R)
-    (pl : 0 < P (windowMk h 0 a ⁻¹' L)) (pc : 0 < P (windowMk h a d ⁻¹' C))
-    (pr : 0 < P (windowMk h (a+d) b ⁻¹' R)) :
-    0 < P {ω | windowMk h 0 a ω ∈ L ∧ windowMk h a d ω ∈ C ∧
-      windowMk h (a+d) b ω ∈ R} := by
+    (hl : MeasurableSet L) (hc : MeasurableSet C) (hr : MeasurableSet R) :
+    P {ω | windowMk h 0 a ω ∈ L ∧ windowMk h a d ω ∈ C ∧
+      windowMk h (a+d) b ω ∈ R} =
+    P (windowMk h 0 a ⁻¹' L) * P (windowMk h a d ⁻¹' C) * P (windowMk h (a+d) b ⁻¹' R) := by
   let start := ![0, a, a+d]
   let dur := ![a, d, b]
   let E := ![L, C, R]
@@ -61,17 +59,31 @@ theorem window_three (h : IsBrownianReal W P) {a d b : ℝ}
         simp [start, dur, hd.le] at hij ⊢)
   have hm (i : Fin 3) : MeasurableSet (E i) := by
     fin_cases i <;> simp [E, hl, hc, hr]
-  have hp : 0 < P (⋂ i ∈ Finset.univ, windowMk h (start i) (dur i) ⁻¹' E i) := by
-    rw [hi.measure_inter_preimage_eq_mul _ (fun i _ => hm i)]
-    apply pos_iff_ne_zero.mpr
-    apply Finset.prod_ne_zero_iff.mpr
-    intro i _
-    fin_cases i
-    · exact pl.ne'
-    · exact pc.ne'
-    · exact pr.ne'
-  exact hp.trans_le (measure_mono fun ω hω =>
-    ⟨mem_iInter₂.mp hω 0 (Finset.mem_univ _), mem_iInter₂.mp hω 1 (Finset.mem_univ _),
-      mem_iInter₂.mp hω 2 (Finset.mem_univ _)⟩)
+  have he : {ω | windowMk h 0 a ω ∈ L ∧ windowMk h a d ω ∈ C ∧
+      windowMk h (a+d) b ω ∈ R} = ⋂ i ∈ Finset.univ, windowMk h (start i) (dur i) ⁻¹' E i := by
+    ext ω
+    constructor
+    · rintro ⟨hl,hc,hr⟩
+      refine mem_iInter₂.mpr fun i _ => ?_
+      fin_cases i
+      · exact hl
+      · exact hc
+      · exact hr
+    · exact fun hw => ⟨mem_iInter₂.mp hw 0 (Finset.mem_univ _),
+        mem_iInter₂.mp hw 1 (Finset.mem_univ _),mem_iInter₂.mp hw 2 (Finset.mem_univ _)⟩
+  rw [he,hi.measure_inter_preimage_eq_mul _ (fun i _ => hm i),Fin.prod_univ_three]
+  rfl
+
+/-- Any three measurable events of positive probability for adjacent
+increment paths have positive joint probability. -/
+theorem window_three (h : IsBrownianReal W P) {a d b : ℝ}
+    (ha : 0 < a) (hd : 0 < d) (hb : 0 < b) {L C R : Set C(unitInterval, ℝ)}
+    (hl : MeasurableSet L) (hc : MeasurableSet C) (hr : MeasurableSet R)
+    (pl : 0 < P (windowMk h 0 a ⁻¹' L)) (pc : 0 < P (windowMk h a d ⁻¹' C))
+    (pr : 0 < P (windowMk h (a+d) b ⁻¹' R)) :
+    0 < P {ω | windowMk h 0 a ω ∈ L ∧ windowMk h a d ω ∈ C ∧
+      windowMk h (a+d) b ω ∈ R} := by
+  rw [window_three_mul h ha hd hb hl hc hr]
+  exact ENNReal.mul_pos (ENNReal.mul_pos pl.ne' pc.ne').ne' pr.ne'
 
 end OracleCount.GridCone
