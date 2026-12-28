@@ -328,6 +328,15 @@ density (Paper, unrefereed). This targets differences of realised
 optimism. The threshold in section 8 of the note concerns unconditional
 mean optimism.
 
+**What does attaining hindsight buy?** If $w=o(n^{-1/3})$ under
+part 2 of Theorem 3, even hindsight over the fitted counts loses by
+a diverging factor to the equal grid with $\lfloor n^{1/3}\rfloor$
+bins. At $w=n^{-3/2}$ both perfect CIC and the spline rule attain
+hindsight and both lose a factor of order $n^{1/3}$ to that grid
+(Paper, unrefereed, [proof and example](../notes/count-optimism.md#11-perfect-correction-attainment-and-the-cost-of-fitting-first)).
+The [definition and comparison bound](../notes/count-optimism.md#definition-and-a-sufficient-condition-for-cic-attainment)
+separate exact mean correction from risk attainment.
+
 **One split suffices for growing counts** when $w\sim c n^{-1/3}$ (Paper, [rule and proof](../notes/one-sample-cic.md), refereed by an AI agent).
 Let $f$ and the fits be as in part 1 of Theorem 3. Fit on each half with wider minimum bins and proportionally fewer bins. Score each fit on both halves and rescale the average gap.
 Choosing among all the full-sample fits with this estimated correction matches hindsight to first order.

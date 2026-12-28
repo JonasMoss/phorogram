@@ -6,6 +6,11 @@ correction](#10-one-feasible-score-for-every-width) matches hindsight
 to first order for nonuniform $H^1$ densities and least squares
 (Paper, unrefereed). It estimates differences in realised optimism.
 
+**How good is hindsight?** Below the cube-root width even the best
+count among the fitted irregular histograms loses to a simple equal
+grid by a diverging factor. See [the two risk ratios](#11-perfect-correction-attainment-and-the-cost-of-fitting-first)
+(Paper, unrefereed).
+
 For a fixed number of bins the cube root information criterion (CIC)
 charges **four times the leading excess risk** under the smoothness and
 identification conditions of section 2.
@@ -93,6 +98,47 @@ definition of each candidate.
    of cuts can change the fit even at fixed $k$. For likelihood a constant
    price per bin leaves that fit unchanged. The usual weighted least-squares
    price in this repository can change it.
+
+### Definition and a sufficient condition for CIC attainment
+
+Fix the fitting rule, the width and a finite list of counts **before**
+specifying the correction. The fitted partitions can depend on the data.
+Write $T_k=R_n(\hat g_k)$ and $\Delta_k=R(\hat g_k)-T_k$.
+A **CIC procedure** here selects a measurable minimiser of
+$$
+ C_k=T_k+p_k
+$$
+and returns that same $\hat g_k$. The correction $p_k$ targets the
+training gap, with a common additive term immaterial. Specify the
+target with the rule. Perfect CIC takes $p_k=E\Delta_k$ exactly.
+A feasible rule uses only the sample and known design. It may estimate
+the mean corrections or the realised differences $\Delta_j-\Delta_k$.
+A penalty used to refit cuts within a count changes the list.
+
+The score form alone imposes little restriction. Any ranking can be
+written this way. Here is a check on a proposed correction that does
+not refer to the selected count.
+
+**Paper.** Suppose simultaneously for all $j,k$ that
+$$
+ |(p_j-p_k)-(\Delta_j-\Delta_k)|
+ \le Z_n(\sqrt{L_j}+\sqrt{L_k}),\qquad Z_n\ge0 .
+$$
+For $H_n=E\min_k L_k$ and $R_C=E L_{\hat k_C}$,
+$$
+ 0\le\sqrt{R_C}-\sqrt{H_n}\le\sqrt{E Z_n^2}.
+$$
+Indeed compare the selected score with that of a hindsight minimiser
+$i$. Since $T_k+\Delta_k=L_k+R(f)$,
+$L_{\hat k_C}-L_i\le Z_n(\sqrt{L_{\hat k_C}}+\sqrt{L_i})$.
+Cancel the sum of roots when positive and apply Minkowski.
+Thus $E Z_n^2=o(H_n)$ suffices for **attainment**, meaning
+$R_C/H_n\to1$ when $0<H_n<\infty$. The condition is sufficient only.
+Perfect refers to exact mean correction, and attainment to risk.
+Neither definition gives the selector access to other partitions.
+This argument has had no AI referee and no human has read it.
+
+### Mean optimism at fixed counts
 
 **Paper.** The [fixed-bin notes](../note/fixed-bin/README.md) give the
 [split and height limit](../note/fixed-bin/histogram-curvature.pdf) on
@@ -285,10 +331,8 @@ secants. No finite-sample equality to a Wiener process is assumed.
 
 ### What perfect CIC selects
 
-Use **perfect CIC** to mean minimisation of $R_n(\hat g_i)+O_n(i)$ with
-the exact deterministic expectation for each candidate. **Hindsight**
-minimises the realised loss of the same fitted candidates. The following
-comparisons isolate the role of the population gap.
+Compare [perfect CIC](#definition-and-a-sufficient-condition-for-cic-attainment)
+with hindsight on the same fits to isolate the role of the population gap.
 
 **Lean.** In the linear experiment above, offer one bin and the fitted
 two-bin histogram. [perfect_cic, leading_cic and regret](../lean/HistogramAIC/Selection.lean)
@@ -2219,8 +2263,9 @@ between two penalties that matters. Its error for candidates $j,k$ is
 $2\langle f-q,\hat g_j-\hat g_k\rangle$.
 
 In particular the error in **every** penalty difference is bounded by
-$2\|q-f\|_2(\sqrt{L_j}+\sqrt{L_k})$. This avoids needing a uniform
-density estimate accurate to the order of the squared loss.
+$2\|q-f\|_2(\sqrt{L_j}+\sqrt{L_k})$. This verifies
+[the comparison condition](#definition-and-a-sufficient-condition-for-cic-attainment)
+with $Z_n=2\|q-f\|_2$.
 
 For any measurable minimiser $\hat k$, writing $L_k=\|\hat g_k-f\|_2^2$,
 $$
@@ -2278,6 +2323,77 @@ and the supplied edges. Only the integration uses this refinement.
 The empirical heights stay on the original bins. The scorer assumes
 the fits have already been computed. The theorem gives no work bound
 for generating the entire list, which can be very large for tiny $w$.
+
+## 11. Perfect correction, attainment and the cost of fitting first
+
+**Paper.** Use exactly the sampling, smoothness, fitting and tolerance
+assumptions of [section 8](#8-the-threshold-for-perfect-cic), in
+particular $0<w=o(n^{-1/3})$. Keep **only** one ordinary least-squares
+fit per count. Let $R_{\rm perf}$ and $S_n$ be the expected squared losses
+of perfect CIC and the [spline rule](#10-one-feasible-score-for-every-width).
+Write $H_n=E\min_k L_k$ for the count oracle and $B_n$ for the
+expected loss of the [unrestricted partition oracle](../entries/oracle-loss.md).
+The latter keeps empirical heights but can move every cut using $f$.
+This synthesis has had no AI referee and no human has read it.
+
+* **Perfect correction.** $R_{\rm perf}/H_n\to1$ exactly when $n^2 w\to\infty$.
+* **Attainment.** $S_n/H_n\to1$ for every $w=o(n^{-1/3})$. Hence
+  $\limsup S_n/R_{\rm perf}\le1$, with $S_n/R_{\rm perf}\to1$ exactly when
+  $n^2 w\to\infty$. These are comparisons of expected losses.
+* **Cost of fitting first.** $H_n/B_n\to\infty$. Even the equal grid
+  with $\lfloor n^{1/3}\rfloor$ bins obeys the width constraint and
+  beats every selector on this list by a diverging factor in mean loss.
+  Furthermore $H_n\to0$ exactly when $n^2w\to\infty$.
+
+Thus when perfect CIC fails to attain the count oracle, even the best
+selection on this list fails to be consistent along some subsequence.
+For any selector on the list, its risk relative to the partition oracle factors as
+$$
+ \frac{R_C}{B_n}=\frac{R_C}{H_n}\frac{H_n}{B_n}.
+$$
+For example take $f(x)=1/2+x$ and $w=n^{-3/2}$. By the
+[power law in section 8](#8-the-threshold-for-perfect-cic),
+$R_{\rm perf}\sim S_n\sim H_n\sim (24^{2/3}/12)n^{-1/3}$.
+The equal grid above has risk asymptotic to $(13/12)n^{-2/3}$,
+by adding $1/(12k^2)$ and $(k/n)(1-\sum_I P(I)^2)$.
+Thus either CIC risk divided by the equal-grid risk is asymptotic
+to $(24^{2/3}/13)n^{1/3}$.
+
+**Proof.** The first two assertions follow from (13), section 10 and
+$R_{\rm perf}\ge H_n$. For the last one it suffices to prove
+$n^{2/3}H_n\to\infty$ and the consistency claim. The density is
+Lipschitz, so the displayed grid has squared bias $O(k^{-2})$ and
+integrated variance at most $k/n$. Its width exceeds $w$ eventually.
+The unrestricted oracle can use this grid too.
+
+If $n^2w$ stays bounded, the [isolation argument](#a-correction-from-short-fitted-bins)
+gives $L_k\ge a\min(k,n)-C$ simultaneously with probability tending
+to one. Indeed the bound there uses $j/(n^2w)$ for $j$ isolated
+points, and $k/n$ for $k>1/(2w)$. For $n^2w\le M$ both give the stated linear bound after adjusting constants.
+Hindsight can take one bin, so its count is bounded on this event.
+Projection on a sloping interval then bounds its loss away from zero.
+
+Suppose $n^2w\to\infty$. Pass from any subsequence to a further one
+where $\log^+(1/m)/\log n$ converges, with $m=nw$.
+
+1. At limit zero use [section 7](#7-perfect-cic-below-the-cube-root-width)
+   after taking a limit of $m/\ell$, $\ell=\log(n^{-1/3}/w)$.
+   Then $H_n\sim r_*(\Lambda/n)^{2/3}$ with $r_*>0$.
+   In the [scale equation](fit-then-count.md#5-the-least-squares-count-curve-in-mean)
+   $m\psi(t_1/m)=\ell$, $\Lambda=t_1^2/m$. Since
+   $\psi(s)\le s^2/2$ for $s\ge0$, $\Lambda\ge2\ell\to\infty$.
+   Also $\Lambda=n^{o(1)}$ by the three scale formulas there,
+   since $\ell=O(\log n)$ and $1/m\le n^{o(1)}$.
+2. At positive limit use [the sparse count curve](fit-then-count.md#6-sparse-counts-and-exceptional-clusters),
+   passing to limits of the cluster scales. Then
+   $H_n\sim r_*(n^2w)^{-2/3}$ for a positive subsequence constant,
+   so $n^{2/3}H_n\sim r_*m^{-2/3}\to\infty$.
+
+Both cases give $H_n\to0$. Every subsequence has a further subsequence
+with $n^2w$ bounded or tending to infinity, which completes the proof.
+The restriction to the original list matters. Adding the one equal
+grid to the candidates already gives the spline rule risk $O(n^{-2/3})$
+by section 10.
 
 ## Where to resume
 
