@@ -426,8 +426,8 @@ applies to importing the Brownian factor three at this endpoint.
 
 ## 5. The least-squares count curve in mean
 
-**Paper.** No human has read this proof and it has no independent AI
-referee. This section supplies the sample estimates for [perfect CIC](count-optimism.md#7-perfect-cic-below-the-cube-root-width).
+**Paper.** No human has read this proof. An independent AI agent refereed
+it and found no gap ([report](../reviews/perfect-cic-referee.md)). This section supplies the sample estimates for [perfect CIC](count-optimism.md#7-perfect-cic-below-the-cube-root-width).
 It uses ordinary bin counts. Charging a price proportional to each fitted
 height would change the comparison.
 
