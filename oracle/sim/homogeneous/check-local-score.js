@@ -141,6 +141,132 @@ function certify(g) {
     return bound;
 }
 
+// For every pair of moving endpoint cells, bound the best two- and
+// three-bin challengers from below. Interior cuts use fixed grid nodes.
+// The first gap reserves one step for movement of the starting cut.
+function localScores(g) {
+    const {m,n,edge} = g;
+    const pair = [], joint = [];
+    for (let a = 0; a <= n; ++a) {
+        const two = pair[a] = [], both = joint[a] = [], fixed = [];
+        for (let b = a+2*m+1; b <= min(n,a+6*m); ++b) {
+            for (let x = a+m+1; x <= b-m; ++x) {
+                const first = edge(a,x,1).lower;
+                const split = first+edge(x,b,2).lower;
+                if (two[b] === undefined || two[b] < split) two[b] = split;
+                if (b <= a+5*m) {
+                    const score = first+edge(x,b,0).lower;
+                    if (fixed[b] === undefined || fixed[b] < score) fixed[b] = score;
+                }
+            }
+            both[b] = two[b];
+            for (let x = a+2*m+1; x <= b-m; ++x)
+                both[b] = max(both[b],fixed[x]+edge(x,b,2).lower);
+        }
+    }
+    return {pair,joint};
+}
+
+// Minimum rounded cost through each pair of last bins. A surviving
+// cell list can have incompatible heights at a common cut, which only
+// lowers the certified minimum. Test pairs as well as triples.
+function localBound(g, scores, mode) {
+    check(['two','pair','joint'].includes(mode));
+    const pairs = mode !== 'two';
+    // A span of exactly 2m steps may have no uniformly feasible
+    // interior grid cut. Never reject a pair on that basis.
+    const fails = (i,k,sum) => pairs && k-i > 2*g.m && sum < scores.pair[i][k];
+    const {m,n,cap,edge} = g;
+    const states = Array.from({length:n+1},() => new Map());
+    const radix = n+1;
+    function put(i,j,k,v) {
+        const key = i*radix+j, old = states[k].get(key);
+        if (old === undefined || v < old) states[k].set(key,v);
+    }
+    for (let i = 0; i <= 2*m; ++i)
+        for (let j = i+m; j <= i+2*m; ++j) {
+            const a = edge(i,j,3);
+            for (let k = j+m; k <= j+2*m; ++k) {
+                const b = edge(j,k,3);
+                if (a.cost+b.cost >= cap) continue;
+                if (fails(i,k,a.upper+b.upper)) continue;
+                put(i,j,k,a.cost+b.cost);
+            }
+        }
+    let bound = cap;
+    const target = mode === 'joint' ? scores.joint : scores.pair;
+    for (let k = 2*m; k <= n; ++k) {
+        for (const [key,v] of states[k]) {
+            if (v >= bound) continue;
+            if (k >= 10*m) {
+                bound = v;
+                continue;
+            }
+            const i = Math.floor(key/radix), j = key%radix;
+            const a = edge(i,j,3), b = edge(j,k,3);
+            for (let l = k+m; l <= min(n,k+2*m); ++l) {
+                const c = edge(k,l,3);
+                if (v+c.cost >= bound) continue;
+                const last = b.upper+c.upper;
+                if (fails(j,l,last)) continue;
+                if (a.upper+last < target[i][l]) continue;
+                put(j,k,l,v+c.cost);
+            }
+        }
+        states[k].clear();
+    }
+    return bound;
+}
+
+// Independent small-grid check. Walk every list, directly trying
+// every feasible one- or two-cut challenger in its last pair/triple.
+function bruteLocal(g) {
+    const {m,n,cap,edge} = g;
+    const answer = [cap,cap,cap];
+    function beaten(a,b,sum,three) {
+        for (let x = a+m+1; x <= b-m; ++x) {
+            const first = edge(a,x,1).lower;
+            if (first+edge(x,b,2).lower > sum) return true;
+            if (three)
+                for (let y = x+m; y <= b-m; ++y)
+                    if (first+edge(x,y,0).lower+edge(y,b,2).lower > sum)
+                        return true;
+        }
+        return false;
+    }
+    function visit(cuts, cost, two, pair, joint) {
+        const len = cuts.length, k = cuts[len-1];
+        if (k >= 10*m) {
+            if (two) answer[0] = min(answer[0],cost);
+            if (two && pair) answer[1] = min(answer[1],cost);
+            if (joint && pair) answer[2] = min(answer[2],cost);
+        }
+        for (let l = k+m; l <= min(n,k+2*m); ++l) {
+            const c = edge(k,l,3);
+            let a = two, b = pair, d = joint;
+            if (len >= 2) {
+                const j = cuts[len-2], last = c.upper+edge(j,k,3).upper;
+                if (beaten(j,l,last,false)) b = false;
+                if (len >= 3) {
+                    const i = cuts[len-3], sum = last+edge(i,j,3).upper;
+                    if (beaten(i,l,sum,false)) a = false;
+                    if (beaten(i,l,sum,true)) d = false;
+                }
+            }
+            visit([...cuts,l],cost+c.cost,a,b,d);
+        }
+    }
+    for (let a = 0; a <= 2*m; ++a) visit([a],0,true,true,true);
+    return answer;
+}
+
+function localBounds(g) {
+    const scores = localScores(g);
+    const results = ['two','pair','joint'].map(mode => localBound(g,scores,mode));
+    check(results[0] <= results[1] && results[1] <= results[2]);
+    return results;
+}
+
 // A triangular noise peak of height A on [-d/2,d/2] and zero outside.
 // Every mesh increment is within error of its nominal value.
 function peak(m,A,error) {
@@ -260,6 +386,38 @@ function massCheck() {
     return units;
 }
 
+// Nominal Brownian heights form a full-width tent on [-d,d].
+// There are four nonzero increments of size A/2, with m=2.
+function widePeak(A, tube, error, refine, cap) {
+    const up = BigInt(A)*10000n;
+    const inc = Array.from({length:24},(_,i) =>
+        pt(i<10 || i>=14 ? 0n : i<12 ? up : -up));
+    return problem(2,inc,tube,100,cap,refine,error);
+}
+
+function checkLocal(log) {
+    for (const g of [widePeak(8,50n,0n,1,200),
+                     problem(2,Array(24).fill([39980n,40020n]),200n,100,100),
+                     problem(2,peak(2,0,0n),0n,100,100)]) {
+        const result = localBounds(g);
+        check(result.join() === bruteLocal(g).join());
+    }
+    const narrow = problem(2,peak(2,8,0n),12000n,100,100,9,2000n);
+    const result = localBounds(narrow);
+    check(result.join() === '17,18,81');
+    log('Narrow peak, local excesses in hundredths: '+result.join(', '));
+
+    const wide = widePeak(40,12000n,2000n,16,20000);
+    const bound = localBound(wide,localScores(wide),'joint');
+    check(bound === 12832);
+    log('Wide peak, joint excess in hundredths: '+bound);
+    // Use the per-step factors checked by massCheck and Jensen.
+    // exp(-843/1024) exceeds its Taylor polynomial of degree 15.
+    const [lo,den] = taylor(843n,1024n,15n);
+    check(lo > 0n && lo**1024n*(8186n*1569n)**24n*10n**412n >
+          den**1024n*(100000n*10000n)**24n);
+}
+
 function main(log) {
     for (const A of [0,6,20]) {
         const g = problem(2,peak(2,A,30n),200n,100,100);
@@ -289,6 +447,7 @@ function main(log) {
     noTest.edge = (i,j,f) => ({...original(i,j,f), upper:0n, lower:0n});
     check(certify(noTest) === 0);
     log('Height box probability lower bound in units of 1e-77: '+massCheck());
+    checkLocal(log);
 }
 
 main(line => console.log(line));

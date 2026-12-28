@@ -1831,6 +1831,105 @@ half-integer multiples of $d$ has nominal noise zero at every
 knot. On the entire second event this list has central cost at
 most $b+(0.2/d)^2$.
 
+### Bounding the joint minimum on a height box
+
+**Proposition (Paper).** With the same [height boxes](#integrating-over-heights-instead-of-increments)
+one can form converging lower sums for $E Q_2$, $E J$ and $E Q_{23}$
+at zero price and $d=1.9$. For $m$ cut steps per floor, each box
+uses $O(m^4)$ operations and $O(m^3)$ storage, independent of the
+number of cost levels in the [whole-list calculation](#a-score-test-on-continuous-paths).
+This proof has had no independent AI review. No human has read this.
+
+Use the same edge scores and integer costs as in that calculation.
+For each pair of moving endpoint cells $i,l$, compute two lower
+bounds on challenger scores. One allows two bins. The other takes
+the maximum for two or three bins. Use fixed interior grid nodes,
+requiring index gaps at least $m+1$ for the first edge and $m$
+thereafter. Indeed only the left endpoint can move towards the first
+interior cut. Equality at the floor is allowed in the local tests.
+If there is no such split, skip that comparison. To compute the
+three-bin bound, tabulate the two-bin lower scores with the right
+endpoint at a fixed grid node, then maximise over the last interior
+node. This takes $O(m^3)$ operations.
+
+Keep the cheapest prefix for each triple of cut cells $i,j,k$ of
+its last two bins. Start with all two-bin prefixes starting in the
+left strip. Append a bin ending at $l$, using gaps from $m$ through
+$2m$ for all candidate edges. Reject the extension if the sum of
+the three upper edge scores is below the challenger bound for $i,l$.
+Use the two-bin bound for $Q_2,J$ and the combined bound for $Q_{23}$.
+For $J,Q_{23}$ also check every newly formed pair, including the
+initial pair, against two bins. Retain the minimum cost at $j,k,l$.
+End in the right strip and use the same cost cap and conversion
+$b+k/q$ as before. There are $O(m^3)$ states with $O(m)$ extensions
+each. This gives the asserted operation and storage bounds.
+
+Every actual passing list survives in its floor cells, possibly
+represented by a cheaper prefix. All future tests depend only on
+the last two bins. In particular, having different possible heights
+at a shared cut in the separate edge bounds is safe. Conversely,
+on shrinking boxes and tubes the edge bounds along any converging
+sequence of cuts tend to the true scores and costs. If a limiting
+triple lost to some replacement, that replacement could be made
+strict by mixing with equal widths. With zero spare length the only
+possible equal-count replacement is the original one. The same
+reasoning applies to pairs. The strict replacement would be detected
+on all fine grids by rounding its internal cuts. Thus any limit list
+passes the continuous tests. Use the same cost rounding, truncation,
+box masses and domination as in the whole-list calculation.
+
+**Two checks (Computer-assisted).** The [integer program](../sim/homogeneous/check-local-score.js)
+compares the three recursions with exhaustive list and replacement
+enumeration on small grids. There has been no independent review.
+No human has read this.
+
+* On the preceding height box with peak 8, divide each observation
+  step into nine cut steps. At $q=K=100$ the lower bounds above $b$
+  are respectively $0.17,0.18,0.81$. Hence the joint test alone
+  certifies $Q_{23}>1.11$ there. The differences of the lower bounds
+  do not estimate the differences of the minima.
+* To separate the minima themselves, use the same height errors
+  and bridge tube with a tent of height 40 on $[-d,d]$. Take 16
+  cut steps per observation step and $q=100,K=20000$. The joint
+  test gives $Q_{23}\ge b+128.32$. On the entire box
+  $S<113.12$, so $Q_{23}-S>15.5$. This is a check on a rare event,
+  far too small to establish the mean target.
+
+Here is the upper bound on $S$. In floor units take the four bins
+with cuts $-4,-2,0,2,4$ for $Q_2$. The rescaled peak height is
+$L=40/\sqrt d\in(29,29.1)$. On either triple write
+$r=(x-a)(b'-x)$ for a trial cut $x$ between the endpoints $a,b'$.
+Thus $5\le r\le9$. Up to sign, the normalised two-bin contrast is
+$$
+ \sqrt{6/r}\,[L f(x)-Tr/2+\xi],\qquad
+ f(x)=(1-|x|)_+,\quad T=d^{3/2},\quad |\xi|\le0.8/\sqrt d .
+$$
+The error allows $0.7$ at the cut and $0.1$ at the outer chord in
+original units. We have $f(x)/\sqrt r\le1/\sqrt8$ by concavity
+of $\sqrt r$ on each half of the tent. The absolute contrast is
+therefore at most
+$$
+ \max\{\sqrt{3/4}\,L-\sqrt{15/2}\,T,\ 3\sqrt{3/2}\,T\}
+       +\sqrt{6/5}\,0.8/\sqrt d <19.
+$$
+In the old triple the split of the two bins on one side of zero
+has absolute contrast at least $L/2+2T-0.2/\sqrt d>19$. Since
+squared contrasts add under successive splits, the triple wins.
+For $Q_3$ use the rigid half-integer lattice. Looking only at
+observation nodes gives
+$$
+ Q_2\le 4b+(40.2/(2d))^2,\qquad
+ Q_3\le b+(20.2^2+0.2^2)/(2d^2).
+$$
+
+The wide box with its tubes has mass above $10^{-412}$. In the
+height integral use independent uniform errors on $[-0.1,0.1]$
+with initial error zero. Their differences have mean zero and
+expected sum of squares below $0.16$. Four nominal increments
+have magnitude 20. By Jensen the integral of the exponential factor
+is at least $\exp(-(1600+0.16)/1.9)>e^{-843}$. Multiply by
+$(0.08186\cdot0.1569)^{24}$ as in the preceding check.
+
 ### A benchmark without the score
 
 **Proposition (Computer-assisted).** Let $G$ average over $[-d,d]$
@@ -3261,16 +3360,14 @@ size of gain required. The [paired test](#one-new-cut-in-place-of-two)
 uses a movable cut and proves a strict gain over $U$, still small.
 
 **Next step.** Target $E Q_{23}>r_*$ with the [two tests on every
-triple](#testing-every-triple). The [lattice means](#testing-three-consecutive-bins-against-two-on-the-lattice)
-suggest using both. To bound a [height box](#integrating-over-heights-instead-of-increments),
-keep the least accumulated central cost for each last two bins.
-When appending a bin, drop the triple if its upper score is below
-a lower bound on either replacement score. Use the [continuous
-edge bounds](#a-score-test-on-continuous-paths) at the two shared
-endpoints. A [crossing](#when-the-two-tests-require-different-cuts)
-has positive probability. To use this in a mean bound, estimate
-the probability of $S\le v<Q_{23}$ on an interval of levels $v$
-by keeping a common list through the whole window. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
+triple](#testing-every-triple). The [joint recursion](#bounding-the-joint-minimum-on-a-height-box)
+already checks one height box at a time. The [matched grid samples](#testing-three-consecutive-bins-against-two-on-the-lattice)
+suggest looking for moderate paths with $S\le r_*<Q_{23}$.
+A [crossing](#when-the-two-tests-require-different-cuts) has positive
+probability. To turn this into a useful lower sum, group paths by
+bounds on Brownian heights near the central cuts. Use the local
+recursion to eliminate a whole group of cheap lists before refining
+the outside cells. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
 rules out relying on large peaks alone.
 
 ## Risk from the width and price derivatives
