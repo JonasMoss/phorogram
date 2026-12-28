@@ -1,4 +1,4 @@
-import GridCounts.Cone
+import GridCounts.ConeGaussianModel
 
 open OracleCount.GridCone
 
@@ -46,6 +46,50 @@ open OracleCount.GridCone
 #check Trial.fixed_miss
 #check Trial.sqrt_rate
 
+#check latticeFit
+#check commonSiteOn
+#check lineSite
+#check optimalLine
+#check window_bad_sharp
+#check sharp_of_mesh
+#check valley_failure
+#check window_support
+#check window_three_mul
+#check central_positive
+#check centerTube_positive
+#check rightGuardAfter_tail
+#check guarded_core
+#check strictTube_positive
+#check coreGood_mass
+#check sampled_bad
+#check brownian_trial
+#check independent_blocks
+#check distant_guards
+#check ReferenceSpike.shift_knot
+#check ReferenceSpike.shift_histogram
+#check gaussian_block_failure
+#check pack_trials
+#check gaussian_translated_rate
+#check gaussian_common_knot
+#check lattice_prices
+#check wiener_common_knot
+#check lineSite_of_horizons
+#check forcesSite.mem_line
+#check gaussian_line_rate
+#check twoSided_right
+#check wiener_line_rate
+#check lattice_best_path
+#check optimalLine_of_finite
+#check manySites_ae
+#check wiener_line_exists
+#check no_first_tie
+#check uniqueFirst_ae
+#check uniqueFirst.knots
+#check wiener_line_unique
+#check latticeNoise_indep
+#check latticeNoise_law
+#check latticeWalk_cost
+
 #print axioms empirical_poisson_cone
 #print axioms empirical_fixed_cone
 #print axioms linear_cone
@@ -79,3 +123,43 @@ open OracleCount.GridCone
 #print axioms Trial.gaussian_miss
 #print axioms Trial.fixed_miss
 #print axioms Trial.sqrt_rate
+
+#print axioms window_bad_sharp
+#print axioms sharp_of_mesh
+#print axioms valley_failure
+#print axioms window_support
+#print axioms window_three_mul
+#print axioms central_positive
+#print axioms centerTube_positive
+#print axioms rightGuardAfter_tail
+#print axioms guarded_core
+#print axioms strictTube_positive
+#print axioms coreGood_mass
+#print axioms sampled_bad
+#print axioms brownian_trial
+#print axioms independent_blocks
+#print axioms distant_guards
+#print axioms ReferenceSpike.shift_knot
+#print axioms ReferenceSpike.shift_histogram
+#print axioms gaussian_block_failure
+#print axioms pack_trials
+#print axioms gaussian_translated_rate
+#print axioms gaussian_common_knot
+#print axioms lattice_prices
+#print axioms wiener_common_knot
+#print axioms lineSite_of_horizons
+#print axioms forcesSite.mem_line
+#print axioms gaussian_line_rate
+#print axioms twoSided_right
+#print axioms wiener_line_rate
+#print axioms lattice_best_path
+#print axioms optimalLine_of_finite
+#print axioms manySites_ae
+#print axioms wiener_line_exists
+#print axioms no_first_tie
+#print axioms uniqueFirst_ae
+#print axioms uniqueFirst.knots
+#print axioms wiener_line_unique
+#print axioms latticeNoise_indep
+#print axioms latticeNoise_law
+#print axioms latticeWalk_cost
