@@ -1,0 +1,145 @@
+module
+public import GridCounts.ConeGuard
+public import GridCounts.ConeOuter
+import PseudoRegular.ReverseWindow
+import Mathlib.Data.Finset.Sort
+
+/-!
+# Linear guards for continuous Brownian wings
+
+For the outer windows of Lemma 1 in oracle/notes/ratio-one-general.md,
+§3. Apply the discrete exponential bound to any finite set of times.
+Pass to a countable dense set and use continuity. Time reversal gives
+the guard read from the opposite endpoint.
+-/
+
+open MeasureTheory ProbabilityTheory Set Real TopologicalSpace
+open scoped NNReal
+noncomputable section
+@[expose] public section
+namespace OracleCount.GridCone
+
+open OracleCount.PseudoRegular
+
+local notation "I" => unitInterval
+local notation "Path" => C(I, ℝ)
+variable {Ω : Type*} [MeasurableSpace Ω] {P : Measure Ω} {W : ℝ≥0 → Ω → ℝ}
+  {a d : ℝ}
+
+/-- A finite collection of sites can be visited by a nondecreasing walk
+that starts at zero, allowing repeated endpoints. -/
+private theorem visit (s : Finset I) :
+    ∃ v : ℕ → I, v 0 = 0 ∧ Monotone v ∧ ∀ x ∈ s, ∃ i ≤ s.card, v i = x := by
+  let e := s.orderEmbOfFin rfl
+  let v : ℕ → I := fun i =>
+    if i = 0 then 0 else if h : i-1 < s.card then e ⟨i-1,h⟩ else 1
+  refine ⟨v, by simp [v], ?_, ?_⟩
+  · intro i j hij
+    by_cases hi : i = 0
+    · have hv : v i = 0 := by simp [v, hi]
+      rw [hv]
+      exact (v j).property.1
+    have hj : j ≠ 0 := by omega
+    by_cases hj' : j-1 < s.card
+    · have hi' : i-1 < s.card := by omega
+      simp only [v, hi, hj, ite_false, hj', hi', dite_true]
+      exact e.monotone (show (⟨i-1, hi'⟩ : Fin s.card) ≤ ⟨j-1, hj'⟩ from Nat.sub_le_sub_right hij _)
+    · have hv : v j = 1 := by simp [v, hj, hj']
+      rw [hv]
+      exact (v i).property.2
+  · intro x hx
+    obtain ⟨k,rfl⟩ : x ∈ range e := by rw [s.range_orderEmbOfFin]; exact hx
+    exact ⟨k.val+1,k.isLt,by simp [v,k.isLt]⟩
+
+private theorem finite_guard (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d)
+    (s : Finset I) :
+    P.real {ω | ∃ u ∈ s,
+      20 + d*u.val < |windowMk h a d ω u - windowMk h a d ω 0|} ≤ 2*exp (-20) := by
+  have := (h.hasLaw_eval 0).isProbabilityMeasure
+  obtain ⟨v,hv0,hv,hvs⟩ := visit s
+  let T := fun i => d * (v i).val
+  let b := fun i => a + T i
+  let Δ := fun i => T (i+1) - T i
+  have ht : Monotone T := fun _ _ hij => mul_le_mul_of_nonneg_left (hv hij) hd.le
+  have ht0 : T 0 = 0 := by simp [T,hv0]
+  have hk (i : ℕ) : 0 ≤ T i := ht0 ▸ ht (Nat.zero_le i)
+  have hΔ (i : ℕ) : 0 ≤ Δ i := sub_nonneg.mpr (ht (Nat.le_succ _))
+  have hsep (i j : ℕ) (hne : i ≠ j) : b i + Δ i ≤ b j ∨ b j + Δ j ≤ b i := by
+    unfold b Δ
+    rcases lt_or_gt_of_ne hne with hlt|hgt
+    · exact Or.inl (by linarith only [ht hlt])
+    · exact Or.inr (by linarith only [ht hgt])
+  let X := fun (i : ℕ) (ω : Ω) => windowMk h a d ω (v i)
+  let D := fun (i : ℕ) (ω : Ω) => windowMk h (b i) (Δ i) ω 1
+  have he (i : ℕ) : step X i =ᵐ[P] D i := by
+    filter_upwards [windowMk_ae h a d, windowMk_ae h (b i) (Δ i)] with ω h1 h2
+    have hb : b i + Δ i = b (i+1) := by unfold b Δ; ring
+    simp only [step, X, D, h1, h2, show (1 : I).val = 1 by rfl, mul_one, hb,
+      sub_sub_sub_cancel_right, b, T]
+  have hmx (i : ℕ) : Measurable (X i) :=
+    (ContinuousMap.measurable_eval _).comp (windowMk_meas h _ _)
+  have hm (i : ℕ) : Measurable (step X i) := (hmx _).sub (hmx _)
+  have hi : iIndepFun (step X) P :=
+    iIndepFun.congr (fun i => (he i).symm) ((windowMk_indep h hΔ hsep).comp
+      (fun _ x => x 1) (fun _ => ContinuousMap.measurable_eval _))
+  have hg (i : ℕ) (u : ℝ) : GuardMGF P (step X i) (Δ i) u (1/2) := by
+    have hi' : HasLaw (D i) (gaussianReal 0 (Δ i).toNNReal) P :=
+      ⟨((ContinuousMap.measurable_eval _).comp (windowMk_meas h _ _)).aemeasurable,
+        window_endpoint h (add_nonneg ha (hk i)) (hΔ i)⟩
+    exact GuardMGF.gaussian (hi'.congr (he i)) (by rw [Real.coe_toNNReal _ (hΔ i)]; linarith)
+  have hb := GuardMGF.both_sides (N := s.card) (t := 1) (C := 1/2)
+    hm hi ht ht0 (by norm_num) (by norm_num) (fun i _ u _ => hg i u) 20 0
+  norm_num only [neg_mul, one_mul, zero_div, add_zero] at hb
+  refine le_trans (measureReal_mono ?_ (measure_ne_top _ _)) hb
+  rintro ω ⟨u,hu,hbad⟩
+  obtain ⟨i,hi',rfl⟩ := hvs u hu
+  exact ⟨i,hi',hk i,by simpa only [X,hv0,T] using hbad.le⟩
+
+/-- The right guard fails with probability at most twice exp(-20),
+uniformly in the starting time and duration of the wing. -/
+theorem rightGuard_tail (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
+    P.real {ω | windowMk h a d ω ∈ rightGuard d}ᶜ ≤ 2*exp (-20) := by
+  have := (h.hasLaw_eval 0).isProbabilityMeasure
+  let s := fun n => (Finset.range n).image (denseSeq I)
+  let E := fun n : ℕ => {ω | ∃ u ∈ s n,
+    20 + d*u.val < |windowMk h a d ω u - windowMk h a d ω 0|}
+  have hm : Monotone E := by
+    rintro i j hij ω ⟨u, hu, hx⟩
+    exact ⟨u,Finset.image_mono (denseSeq I) (Finset.range_mono hij) hu,hx⟩
+  have hs : {ω | windowMk h a d ω ∈ rightGuard d}ᶜ ≤ᵐ[P] ⋃ n, E n := by
+    filter_upwards [windowMk_ae h a d] with ω hω
+    intro hbad
+    by_contra hn
+    apply hbad
+    intro t
+    have hc : IsClosed {v : I | |windowMk h a d ω v| ≤ 20+d*v.val} :=
+      isClosed_le (windowMk h a d ω).continuous.abs
+        (continuous_const.add (continuous_const.mul continuous_subtypeVal))
+    refine (denseRange_denseSeq I).induction_on t hc ?_
+    intro i
+    by_contra! hi
+    apply hn
+    have h0 : windowMk h a d ω 0 = 0 := by simp [hω]
+    refine mem_iUnion.mpr ⟨i+1,denseSeq I i,Finset.mem_image_of_mem _
+      (Finset.mem_range.mpr (Nat.lt_succ_self i)),?_⟩
+    simpa only [h0,sub_zero] using hi
+  have hpos : 0 ≤ 2*exp (-20) := by positivity
+  apply ENNReal.toReal_le_of_le_ofReal hpos
+  refine (measure_mono_ae hs).trans ?_
+  rw [hm.measure_iUnion]
+  exact iSup_le fun n => (ENNReal.le_ofReal_iff_toReal_le (measure_ne_top _ _) hpos).mpr
+    (finite_guard h ha hd (s n))
+
+theorem rightGuard_prob (h : IsBrownianReal W P) (ha : 0 ≤ a) (hd : 0 < d) :
+    1/2 ≤ P.real {ω | windowMk h a d ω ∈ rightGuard d} := by
+  have := (h.hasLaw_eval 0).isProbabilityMeasure
+  have hm : MeasurableSet {ω | windowMk h a d ω ∈ rightGuard d} :=
+    (windowMk_meas h a d) (rightGuard_closed d).measurableSet
+  have hb := rightGuard_tail h ha hd
+  rw [probReal_compl_eq_one_sub hm, exp_neg, ← div_eq_mul_inv] at hb
+  have he : (2:ℝ)/exp 20 ≤ 1/2 := by
+    rw [div_le_iff₀ (exp_pos _)]
+    linarith [add_one_le_exp 20]
+  linarith
+
+end OracleCount.GridCone
