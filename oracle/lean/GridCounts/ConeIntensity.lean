@@ -71,4 +71,34 @@ theorem windowDensity_close (hf : ContinuousOn f (Icc 0 1))
     (abs_nonneg _) (by positivity)).trans_eq ?_
   field_simp
 
+/-- The physical cumulative mass on [a,a+w*t], divided by the
+reference mass w*f(r), converges to t uniformly over the window. -/
+theorem shrinking_intensity {r : ℕ → ℝ} (hf : ContinuousOn f (Icc 0 1))
+    (hm : 0 < m) (hl : ∀ x ∈ Icc (0:ℝ) 1, m ≤ f x) (hD : 0 < D)
+    (hw : Tendsto w atTop (𝓝 0))
+    (hi : ∀ᶠ n in atTop, 0 ≤ a n ∧ 0 < w n ∧ a n+w n ≤ 1)
+    (hr : ∀ᶠ n in atTop, r n ∈ Icc (a n) (a n+w n)) :
+    ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ t : unitInterval,
+      |D / (w n * f (r n)) * (∫ z in a n..a n + w n*t.val, f z) - D*t.val| ≤ ε := by
+  let g := fun n => windowDensity f D (a n) (w n) (r n)
+  have hc : ∀ᶠ n in atTop, ContinuousOn (g n) (Icc 0 1) := by
+    filter_upwards [hi] with n h
+    refine continuousOn_const.mul (hf.comp (f := fun x => a n+w n*x) (by fun_prop) ?_)
+    intro x hx
+    exact ⟨add_nonneg h.1 (mul_nonneg h.2.1.le hx.1),
+      (add_le_add_right (mul_le_of_le_one_right h.2.1.le hx.2) _).trans h.2.2⟩
+  have he : ∀ ε : ℝ, 0 < ε → ∀ᶠ n in atTop, ∀ t : unitInterval, |g n t-D| ≤ ε := by
+    intro ε hε
+    filter_upwards [windowDensity_close hf hm hl hD hw hi ε hε,hr] with n h hmem
+    exact h _ hmem
+  intro ε hε
+  filter_upwards [integrated_intensity hc he ε hε,hi] with n h hwin t
+  specialize h t
+  unfold g windowDensity at h
+  rw [intervalIntegral.integral_const_mul,intervalIntegral.integral_comp_add_mul f
+    hwin.2.1.ne' (a n),mul_zero,add_zero,smul_eq_mul] at h
+  convert h using 3
+  simp only [div_eq_mul_inv,mul_inv_rev]
+  ring
+
 end OracleCount.GridCone
