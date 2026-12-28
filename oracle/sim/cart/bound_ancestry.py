@@ -1,6 +1,6 @@
 """Rational bounds for the deterministic reduction in cart-ancestry.md.
 
-No sample data, random generator or numerical integration. The printed
+No sample data or random generator. Quadrature uses rational enclosures. The printed
 decimals are for orientation. All decisions below use exact rational numbers.
 """
 from decimal import Decimal
@@ -262,7 +262,126 @@ def winner_check(coupled):
     assert depth == 22
 
 
+def affine_bounds():
+    # Discovery histories first, before imposing any more tests on cells.
+    k = (Q("3.465")-Q("1.86"))/32**3
+    assert Q("3.465")**2 > 12 and 2*Q(".8")*k+k*k/2 < Q(".000079")
+    assert 17884+116 == 18000
+    assert exp_upper(Q("1.098")) < 3
+    exponent = 117*Q("1.098")-2*526*1024*Q(".000079")
+    excess = 1/exp_lower(exponent)
+    assert excess < Q("1e-18")
+    jumps = 2*528*1024*mills(Q(10))
+    assert jumps < Q("9e-18")
+    # Uniform relative polynomial approximation on each panel.
+    drift = Q(12, 32)
+    assert 15*(15-12-drift-Q(".5")) > 24
+    assert (12+drift)**2+4*(24+Q("7.5")) < (18-drift)**2
+    assert 104+2 <= 2*54-1
+    eps = Q("5e-21")
+    # Omitted reflection factors are at least 1-exp(-48).
+    tau = 1/exp_lower(Q(48))
+    series = exp_upper(Q("47.125"))**2 / 4**105
+    assert (series+2*tau)/(1-2*tau) < eps
+    assert ((1-eps)/(1+eps))**2 > 1-4*eps
+    loss = Q("16.32") * 528*1024*4*eps
+    assert loss < Q("1.77e-13")
+    return Q("16.32")*(excess+jumps)+loss
+
+
+def gauss_panels():
+    """Enclose the 54 Gauss-Legendre nodes and weights on [0,1]."""
+    D = 2**128
+
+    def legendre(n):
+        # b at the end is 54! D^54 P_54(n/D), similarly a for P_53.
+        a, b = 0, 1
+        for j in range(54):
+            a, b = b, (2*j+1)*n*b - (j*D)**2*a
+        return a, b
+
+    # Isolate the positive roots by exact signs, reflect to get the others.
+    count = 0
+    for left in range(0, D, D//1024):
+        right = left+D//1024
+        pos = legendre(left)[1] > 0
+        if (legendre(right)[1] > 0) == pos:
+            continue
+        while right-left > 1:
+            mid = (left+right)//2
+            if (legendre(mid)[1] > 0) == pos:
+                left = mid
+            else:
+                right = mid
+        a, b = legendre(left)
+        assert b*legendre(right)[1] < 0
+        lo, hi = Q(left, D), Q(right, D)
+        # On [-1,1], |P'_53| <= 53^2 by Markov's polynomial inequality.
+        v, dv = abs(Q(a, factorial(53)*D**53)), Q(53**2, D)
+        assert v > dv
+        wlo = (1-hi**2)/(54*(v+dv))**2
+        whi = (1-lo**2)/(54*(v-dv))**2
+        count += 2
+        yield (1+lo)/2, (1+hi)/2, wlo, whi
+        yield (1-hi)/2, (1-lo)/2, wlo, whi
+    assert count == 54
+
+
+def continuous_check():
+    """Two consecutive killed Brownian steps, one free grid ordinate."""
+    unit = Q(1, 10**30)
+
+    def down(x):
+        return (x//unit)*unit
+
+    def integrand(y, upper):
+        # All three factors are increasing on [0,1].
+        def e(x, up):
+            p = exp_upper(x)
+            if up:
+                p -= x**50/factorial(50)/(1-x/51)
+            return down(1/p)+(unit if up else 0)
+        left, right = 1-e(2*y, not upper), 1-e(3*y/2, not upper)
+        assert left >= 0 and right >= 0
+        return e((1-y)**2, upper)*left*right
+
+    low = high = masslo = masshi = Q(0)
+    for l, u, a, b in gauss_panels():
+        masslo += down(a)
+        masshi += down(b)+unit
+        low += down(a)*integrand(l, False)
+        high += (down(b)+unit)*integrand(u, True)
+    assert masslo <= 1 <= masshi
+    eps = Q("5e-21")
+    low *= (1-eps)/(1+eps)
+    high *= (1+eps)/(1-eps)
+
+    # Independent check by integrating the alternating series for
+    # exp(-((1-y)^2 + b*y)) termwise, using the beta integral.
+    def integral(b, n):
+        return sum((-1)**j * b**k * factorial(2*j-2*k)
+                   / (factorial(j-k)*factorial(2*j-k+1))
+                   for j in range(n+1) for k in range(j+1))
+
+    def reference(n):
+        other = 101-n  # 50 if n=51, and conversely
+        return (integral(Q(0), n)+integral(Q("3.5"), n)
+                -integral(Q(2), other)-integral(Q("1.5"), other))
+
+    assert 0 < low <= high
+    assert low < reference(51) <= reference(50) < high
+    # Divide by sqrt(pi) using Machin's identity and alternating bounds.
+    def atan(x, n):
+        return sum((-1)**i*x**(2*i+1)/(2*i+1) for i in range(n+1))
+    pilo = 16*atan(Q(1, 5), 19)-4*atan(Q(1, 239), 20)
+    pihi = 16*atan(Q(1, 5), 20)-4*atan(Q(1, 239), 19)
+    assert Q(".16193575152768815973")**2*pihi < low**2
+    assert high**2 < Q(".16193575152768815974")**2*pilo
+    print("two-cell probability strictly between 0.16193575152768815973 and 0.16193575152768815974")
+
+
 def check():
+    continuous_check()
     winner_check(False)
     winner_check(True)
     obstruction()
@@ -280,6 +399,10 @@ def check():
     extra = Q("16.32")*sum(continuous_candidates()) + barrier_error()
     print("outer debit including Taylor truncation", f"{float(debit+extra):.8g}")
     assert debit+extra < Q(".00000039")
+    grid_debit = debit + Q("16.32")*sum(continuous_candidates()) + affine_bounds()
+    print("outer debit with affine panels", f"{float(grid_debit):.8g}")
+    assert grid_debit < Q(".00000039")
+    assert Q("-.00916961")-Q(".00000039") == Q("-.00917")
     # The gradient comparison in the note gives these two variance bounds.
     c2, r, b = Q(64, 3), Q(3, 7), Q(1, 32)
     assert Q(".435")**2 < 4 * Q(".154") * Q(".31")

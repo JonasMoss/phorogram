@@ -594,7 +594,7 @@ The [finite check](../sim/cart/bound_ancestry.py) compares the entire exact and 
 
 ## Integrating out unexposed cells
 
-**Paper.** It is possible to use (H) without first drawing or integrating a complete list of minorants. To locate a set containing all bridge endpoints in the localized calculation, at most **17,884 cells out of 540,672** need their initial vertices exposed outside the exceptions below. Other cells contribute transition densities depending only on their two grid heights. This count covers discovery. Verifying contacts and computing tile prices can require further exposures. The mesh bound of 6,313 in (H) concerns a different set of variables.
+**Paper.** It is possible to use (H) without first drawing or integrating a complete list of minorants. To locate a set containing all bridge endpoints in the localized calculation, at most **17,884 cells out of 540,672** need their initial vertices exposed outside the exceptions below. Other cells contribute transition densities depending only on their two grid heights. This count covers discovery. Verifying contacts and computing tile prices can require further exposures. The mesh bound of 6,313 in (H) concerns a different set of variables. The [affine version](#a-finite-quadrature-for-the-remaining-grid-heights) allows up to 18,000 disclosed cells at this stage and gives a positive quadrature rule.
 
 In the construction below, let $J^{\mathrm{cell}}_q$ denote the lower estimate obtained with the indicated transition densities and the same rounded mesh prices as in (H). We allow the degree-19 approximation below. Then
 $$
@@ -723,6 +723,52 @@ The bound for the series applies once per still-hidden cell on a terminal histor
 
 **Computer-assisted.** The [rational checker](../sim/cart/bound_ancestry.py) adds the stronger slope guard, the tilted count tail and this entire truncation allowance to the earlier localization and mesh exceptions. Their sum in score units is below $0.00000039$. Off the path exceptions every retained bridge lower certificate holds and $M_0\le C_q$ for the chosen covering. On exceptions use the range 16.32. This proves (I), even allowing the series debit separately. The checker also compares the winner recursion against exhaustive sums with a nonseparable neighboring factor. This finite example checks the transfer implementation only.
 
+### A finite quadrature for the remaining grid heights
+
+**Paper.** There is a version of (I) using **affine barriers only** in the final chain. Discovery and the initial change to affine barriers together need at most **18,000 exposed cells**, subject to the allowances below. A 54-point positive quadrature on each height interval of width at most $\sqrt h$ then suffices for a total score loss below $1.77\cdot10^{-13}$ from grid quadrature. The same subtraction in (I) suffices. There is no degree-19 approximation in this version. This removes the need to integrate the remaining grid heights numerically to an unspecified accuracy. It leaves the winner and exposed-cell integrals and the sum over histories open. Two AI agents checked the argument independently. No human has read this.
+
+**Straightening after discovery.** Before any other tests, fix a successful tilted search history and, for the probability calculation, the grid. On each hidden cell in the half-blocks, the combined barrier is just one supporting line of the tilted hull in $Z$ coordinates. Indeed the envelope of the tested lines is made up of the edges between consecutive winning vertices, with the two extreme supporting lines outside them. Its knots are in disclosed cells. In $W$ coordinates its second derivative is $2(A-\gamma)$.
+
+Tighten every such barrier to its secant. On failure disclose the original cell and keep both the original pass and the secant failure as indicators. The test depends only on the initial polygon. Given the grid and the discovery history the hidden cells are independent. For each, the probability of a failure is $1-k_L/k_B$. The preceding shift formula and Jensen give
+$$
+ \frac{k_B}{k_L}\le E e^{v\chi_3}\le \exp(1.6v+v^2/2),
+ \qquad v=(A-\gamma)h^{3/2}.
+$$
+For the last inequality, under exponential tilt $v$ of the radius $r$ the derivative of the log moment generating function is $E_v r=v+2E_v(1/r)$ by integration by parts. The inverse moment decreases under positive tilt and starts at $\sqrt{2/\pi}<0.8$. Hence $1-k_L/k_B<0.000079$. If $D$ counts disclosures from these failures, Markov applied to $3^D$ gives
+$$
+ \Pr(D\ge117)\le \exp(2\cdot526\cdot1024\cdot0.000079)/3^{117}<10^{-18}.
+$$
+This is uniform in the feasible discovery history and grid. Stop on excess, otherwise at most $17884+116$ cells have been disclosed.
+
+For every subsequent full-cell test replace the old and requested barriers by the secant through the two endpoint maxima. Its slope is still in $[-12,12]$. Passing implies both tests by convexity. On failure expose the cell with its old restrictions and the failed secant, and decide the requested test on those vertices. Thus no history needs to be dropped for a later failed secant. The 18,000 count does not apply to these later exposures. Cells with no barrier use the ordinary Gaussian transition.
+
+**What is integrated.** At a terminal branch hold fixed the winner heights, exposed vertices and any other variables used in prices or thresholds. Leave free only grid heights restricted to individual intervals as in (H). The two terminal factors of a disclosed cell in (E) separate over its endpoints. Put each into the one-dimensional integration weight at its endpoint. The other adjacent factors are free or affine-barrier transitions. Measure heights in units of $\sqrt h$, retaining the Jacobian $\sqrt h$ per free ordinate in the unnormalized integral. Split each free interval into panels of width at most one, cutting at barrier heights and discarding the zero sides. Fixed values use singleton panels. Use a unit lattice for the initial subdivision so bounded ranges meet only finitely many panels.
+
+For each adjoining pair discard panel pairs with maximum possible absolute difference above 12. They require an actual difference above 10. This costs at most $2\cdot528\cdot1024\bar\Phi(10)<9\cdot10^{-18}$ under the original grid law, with no charge per history. The pinned starting height now makes the remaining panel set finite. For a fixed panel sequence, apply 54-point Gaussian quadrature with the indicated nonnegative weight on each free panel. This is the Gauss–Legendre rule for a height between two hidden cells. Omit zero-mass panels. The other weights have polynomial Gaussian moments from (E). Their rules can be formed by orthogonalizing polynomials through degree 54. The sums over panels and nodes can be evaluated by successive matrix-vector products along the chain.
+
+**One-coordinate error.** Hold the neighboring values fixed anywhere in their panels. An incident hidden edge contributes, apart from a constant, $\exp(-(y-z)^2/2)$ for neighbor $z$, times either 1 or
+$$
+ 1-e^{-2dX},\qquad X=y-b,\qquad d=z-b' .
+$$
+Here $b,b'$ are the edge's barrier heights and $|b-b'|\le12/32$. Both gaps are nonnegative. There are at most two such edges at $y$. We show their product admits a polynomial of degree at most 106 with relative error at most $\eta=5\cdot10^{-21}$ on the panel. At a zero the approximation vanishes too.
+
+In the approximation proof only, drop a reflection factor when $d\min X\ge24$, losing a factor at most $(1-e^{-48})^{-1}$ each time. Otherwise $d<15$ since $|d-X|\le12+12/32$. At the panel center $y_0$, with $X_0=y_0-b$,
+$$
+ (d+X_0)^2\le(12+12/32)^2+4(24+15/2)<(18-12/32)^2.
+$$
+Write the retained factor as $2dX\int_0^1 e^{-2dXr}\,dr$. At fixed auxiliary $r$, the coefficient of $t=y-y_0$ in the log of the exponential part for this edge is $z-y_0-2dr$, of magnitude at most $d+X_0+12/32<18$. A free or dropped edge contributes at most 12.
+
+The result is a positive mixture of nonnegative polynomials of degree at most two times $\exp(st-at^2)$ with $|s|\le36$, $0\le a\le1$, $|t|\le1/2$. Truncate the exponential in powers of $t$ through degree 104. The sum of absolute coefficients weighted by $2^j$ is at most $e^{76}$ by multiplying the two series. The relative tail is at most $e^{76+18+1/4}/4^{105}$ since the exponential is at least $e^{-18-1/4}$. Together with the two possible dropped factors this gives the claimed $\eta$. The mixture is only used to prove the estimate. Evaluate the original transitions at the quadrature nodes.
+
+By exactness through degree 107 and positivity, the ratio of the quadrature to the integral is between $r_0=(1-\eta)/(1+\eta)$ and $1/r_0$ for any nonzero integral. Apply this one coordinate at a time. The bound is uniform in all other heights, so it survives positive integration and summation. Multiply the quadrature by $r_0$ per free height to obtain a lower weight. It retains at least $r_0^2\ge1-4\eta$ per height. Thus the loss on shifted payoffs is bounded by $16.32\cdot528\cdot1024\cdot4\eta$. As in (I), apply this to unnormalized terminal weights only. The rule assumes exact real nodes, weights and evaluations, or outward enclosures with their own rounding allowance. The resulting lower sum for the same shifted payoff, minus 9.6, may be used as $J^{\mathrm{cell}}_q$ in (I).
+
+**Computer-assisted.** The [checker](../sim/cart/bound_ancestry.py) verifies the allowances and encloses a continuous example with rational bounds on nodes and weights. Take a bridge over two cells with outer heights both $\sqrt h$. Use a barrier zero in the first cell, then linear from zero to $\sqrt h/4$ in the second. The probability of staying above the barrier and having middle height in $[0,\sqrt h]$ is
+$$
+ \frac1{\sqrt\pi}\int_0^1 e^{-(1-y)^2}(1-e^{-2y})(1-e^{-3y/2})\,dy
+ \ \in\ (0.16193575152768815973,0.16193575152768815974).
+$$
+The checker brackets all 54 Legendre roots by integer signs and bounds their weights using $|P'_{53}|\le53^2$ on $[-1,1]$. An independent integration of the exponential series through degrees 50 and 51 gives an enclosure inside the quadrature bounds. This is a two-cell test only.
+
 **What remains.** The (I) calculation can start with the tilted vertices and then propagate barriers instead of a joint integral over every initial face. It still requires weighted sums over winner histories, enclosures of the surviving continuous integrals and lower certificates that retain enough of the true bridge price. The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
 ## Lean scope
@@ -740,5 +786,7 @@ The bound for the series applies once per still-hidden cell on a terminal histor
 **Lean.** `Ancestry.adverse_mesh` and `Ancestry.adverse_means` verify the mesh floor arithmetic and the two final comparisons in (G) given the probability and price estimates.
 
 **Lean.** `Ancestry.cell_support` checks the cell barrier equivalence given the polygon and chord properties. `Ancestry.wedge_near` bounds the displacement caused by the contact tolerance given the two supporting inequalities.
+
+**Lean.** `Ancestry.panel_radius` checks the coefficient bound on an edge with a reflection factor. `Ancestry.panel_lower` checks the one-coordinate conversion from relative polynomial estimates to a lower weight. Polynomial approximation, quadrature exactness and construction of the nodes remain outside Lean.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

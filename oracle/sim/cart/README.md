@@ -566,5 +566,8 @@ The [cell bounds](../../notes/cart-ancestry.md#integrating-out-unexposed-cells)
 include the tilted vertex count and the Taylor truncation error.
 The recursion checks compare against exhaustive enumeration on a finite
 grid with ties, both with independent heights and with neighboring
-transfer factors. The script reads no sample files.
+transfer factors. For [continuous quadrature](../../notes/cart-ancestry.md#a-finite-quadrature-for-the-remaining-grid-heights)
+the script checks the uniform error budget, encloses a two-cell integral
+using 54 Gauss–Legendre nodes and compares with direct series integration.
+It reads no sample files.
 The average of conditional prices still requires a lower bound.

@@ -533,4 +533,45 @@ theorem wedge_near {d x y p : ℝ}
   have hd : 0 < |d| := by linarith
   nlinarith [sq_abs d, mul_pos hd (sub_pos.mpr hn)]
 
+/-! See oracle/notes/cart-ancestry.md, "A finite quadrature for the remaining grid heights". -/
+
+/-- Bound the linear term after expanding a reflection factor at a panel center. -/
+theorem panel_radius {x d u r : ℝ} (hx : 0 ≤ x) (hd : 0 ≤ d)
+    (ht : |d-x| ≤ 12+12/32) (hs : d*(x-1/2) < 24)
+    (hu : |u| ≤ 12/32) (hr : r ∈ Set.Icc (0:ℝ) 1) :
+    |d-x+u-2*d*r| < 18 := by
+  have hd' : d < 15 := by
+    by_contra! hn
+    have h := (abs_le.mp ht).2
+    nlinarith [mul_nonneg (sub_nonneg.mpr hn) (show 0 ≤ x-1/2 by linarith)]
+  have hsum : d+x < 18-12/32 := by
+    have h := (sq_le_sq' (abs_le.mp ht).1 (abs_le.mp ht).2)
+    nlinarith
+  rw [abs_lt]
+  constructor
+  · linarith [(abs_le.mp hu).1, mul_le_of_le_one_right hd hr.2]
+  · linarith [(abs_le.mp hu).2, mul_nonneg hd hr.1]
+
+/-- Positive quadrature and integration agree on a polynomial value p.
+Given relative error bounds at both functionals, rescale the quadrature
+to obtain a lower integral with controlled loss. -/
+theorem panel_lower {i q p e r : ℝ}
+    (hi : 0 ≤ i) (he : 0 ≤ e) (he' : e < 1) (hr : r = (1-e)/(1+e))
+    (ip : (1-e)*i ≤ p) (pi : p ≤ (1+e)*i)
+    (qp : (1-e)*q ≤ p) (pq : p ≤ (1+e)*q) :
+    (1-4*e)*i ≤ r*q ∧ r*q ≤ i := by
+  have ht : 0 < 1+e := by linarith
+  have hr' : r*(1+e) = 1-e := by rw [hr, div_mul_cancel₀ _ ht.ne']
+  have he₁ : 0 < 1-e := by linarith
+  have hr₀ : 0 ≤ r := by rw [hr]; exact (div_pos he₁ ht).le
+  have hr₁ : 1-2*e ≤ r := by nlinarith
+  have hq : r*i ≤ q := by
+    apply (mul_le_mul_iff_left₀ ht).mp
+    linarith [congrArg (fun a : ℝ => a*i) hr']
+  constructor
+  · have h : 1-4*e ≤ r*r := by nlinarith [sq_nonneg (r-1)]
+    nlinarith [mul_le_mul_of_nonneg_right h hi, mul_le_mul_of_nonneg_left hq hr₀]
+  · apply (mul_le_mul_iff_left₀ ht).mp
+    linarith [congrArg (fun a : ℝ => a*q) hr']
+
 end OracleCount.Cart.Ancestry

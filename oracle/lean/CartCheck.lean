@@ -57,6 +57,8 @@ open OracleCount.Cart
 #print axioms Ancestry.adverse_means
 #print axioms Ancestry.cell_support
 #print axioms Ancestry.wedge_near
+#print axioms Ancestry.panel_radius
+#print axioms Ancestry.panel_lower
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half
