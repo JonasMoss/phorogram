@@ -574,4 +574,26 @@ theorem panel_lower {i q p e r : ℝ}
   · apply (mul_le_mul_iff_left₀ ht).mp
     linarith [congrArg (fun a : ℝ => a*q) hr']
 
+/-! See oracle/notes/cart-ancestry.md, "Can the contact tolerance add vertices?". -/
+
+/-- An approximate contact between two known vertices can clear their chord
+only by a small parabola. L and R are the two support slopes in Z coordinates. -/
+theorem tilt_chord {a b u x v L R β ε : ℝ}
+    (ha : 0 ≤ a) (hb : 0 ≤ b) (he : L - R ≤ ε)
+    (hl : x - L*a + β*a^2 ≤ u) (hr : x + R*b + β*b^2 ≤ v) :
+    (a+b)*x ≤ b*u + a*v + (ε-β*(a+b))*a*b := by
+  linarith [mul_le_mul_of_nonneg_left hl hb, mul_le_mul_of_nonneg_left hr ha,
+    mul_le_mul_of_nonneg_right he (mul_nonneg ha hb)]
+
+/-- The sharp squared height scale and the numerical value needed for a
+gap of duration d. -/
+theorem tilt_gap {d : ℝ} (hd : 0 ≤ d) (hs : 0 ≤ 0.00000001-0.04*d) :
+    (0.00000001-0.04*d)*Real.sqrt d < 0.000000000002 := by
+  have hp : 0 ≤ (0.00000001-3*0.04*d)^2 * (4*0.00000001-3*0.04*d) :=
+    mul_nonneg (sq_nonneg _) (by linarith)
+  have hu : ((0.00000001-0.04*d)*Real.sqrt d)^2 < (0.000000000002:ℝ)^2 := by
+    rw [mul_pow, Real.sq_sqrt hd]
+    linarith
+  exact lt_of_pow_lt_pow_left₀ 2 (by norm_num) hu
+
 end OracleCount.Cart.Ancestry

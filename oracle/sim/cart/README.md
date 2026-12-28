@@ -563,7 +563,10 @@ tails. It checks the shorter face limits and the [conditional
 counterexample](../../notes/cart-ancestry.md#why-a-bound-for-every-set-of-vertices-fails).
 It also checks the [mesh hull bounds and winner recursion](../../notes/cart-ancestry.md#integrating-the-winning-mesh-heights).
 The [cell bounds](../../notes/cart-ancestry.md#integrating-out-unexposed-cells)
-include the tilted vertex count and the Taylor truncation error.
+include the tilted vertex count and the Taylor truncation error. For the
+[joint law](../../notes/cart-ancestry.md#joint-law-of-the-tilted-winners) the
+checker bounds the additional contact tolerance event across all 1,052
+half-blocks.
 The recursion checks compare against exhaustive enumeration on a finite
 grid with ties, both with independent heights and with neighboring
 transfer factors. For [continuous quadrature](../../notes/cart-ancestry.md#a-finite-quadrature-for-the-remaining-grid-heights)

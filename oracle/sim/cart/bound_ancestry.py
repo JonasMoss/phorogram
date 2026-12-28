@@ -150,6 +150,32 @@ def continuous_candidates():
     return slope, count
 
 
+def tolerance_bound():
+    # Wedge slack on a face of duration d. The scale is kappa*sqrt(d),
+    # kappa = eps - .04*d. Its square peaks at d = eps/(3*.04).
+    eps, curvature = Q("1e-8"), Q(".04")
+    delta = eps/curvature
+    root = Q(".0005")
+    scale = Q("2e-12")
+    assert root**2 == delta < h
+    assert 4*eps**3/(27*curvature) < scale**2
+    # The drift derivative has at most one interior jump on a short face.
+    variation = Q(".007")
+    assert 2*(Q("3.465")-Q("1.86"))*delta+2*Q("3.465")*h < variation
+    v = variation*root
+    # E exp(2 |integral e dm'|) <= E exp(v chi_3), denominator >= 1-v.
+    assert 3*exp_upper(Q("1.6")*v+v*v/2) < 4*(1-v)**2*Q(".87")**2
+    miss = scale**2/6 + v*scale/4 + 2*Q(".87")*scale
+    assert miss < Q("3.5e-12")
+    # Bound the mean number of short faces after the change of law.
+    mu = 2*Q(".8")*Q("11.02")*root
+    assert mu < Q(49, 1052)
+    assert (exp_upper(Q(".145"))-1)*(mu+mu**2) < (Q(49, 1052)-mu)**2
+    prob = 49*Q("3.5e-12")
+    assert prob < Q("1.72e-10")
+    return prob
+
+
 def barrier_error():
     # Degree 19. Use the larger exponent 12 instead of 23/2.
     k = Q(3, 8)
@@ -403,6 +429,13 @@ def check():
     print("outer debit with affine panels", f"{float(grid_debit):.8g}")
     assert grid_debit < Q(".00000039")
     assert Q("-.00916961")-Q(".00000039") == Q("-.00917")
+    # With just the tilted winners retained, count every subgap for the
+    # Taylor approximation. The affine version needs no Taylor correction.
+    joins = Q("16.32")*tolerance_bound()
+    series_total = debit+extra+joins+Q("16.32")*8942*Q("1.3e-16")
+    print("winner allowance, Taylor and affine", f"{float(series_total):.8g}",
+          f"{float(grid_debit+joins):.8g}")
+    assert max(series_total, grid_debit+joins) < Q(".00000039")
     # The gradient comparison in the note gives these two variance bounds.
     c2, r, b = Q(64, 3), Q(3, 7), Q(1, 32)
     assert Q(".435")**2 < 4 * Q(".154") * Q(".31")

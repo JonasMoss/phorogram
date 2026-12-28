@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -594,7 +594,7 @@ The [finite check](../sim/cart/bound_ancestry.py) compares the entire exact and 
 
 ## Integrating out unexposed cells
 
-**Paper.** It is possible to use (H) without first drawing or integrating a complete list of minorants. To locate a set containing all bridge endpoints in the localized calculation, at most **17,884 cells out of 540,672** need their initial vertices exposed outside the exceptions below. Other cells contribute transition densities depending only on their two grid heights. This count covers discovery. Verifying contacts and computing tile prices can require further exposures. The mesh bound of 6,313 in (H) concerns a different set of variables. The [affine version](#a-finite-quadrature-for-the-remaining-grid-heights) allows up to 18,000 disclosed cells at this stage and gives a positive quadrature rule.
+**Paper.** It is possible to use (H) without first drawing or integrating a complete list of minorants. To locate a set containing all bridge endpoints in the localized calculation, at most **17,884 cells out of 540,672** need their initial vertices exposed outside the exceptions below. Other cells contribute transition densities depending only on their two grid heights. This count covers discovery. Verifying contacts and computing tile prices can require further exposures. The [joint law (J)](#joint-law-of-the-tilted-winners) avoids even these full cell disclosures during discovery. The mesh bound of 6,313 in (H) concerns a different set of variables. The [affine version](#a-finite-quadrature-for-the-remaining-grid-heights) allows up to 18,000 disclosed cells at this stage and gives a positive quadrature rule.
 
 In the construction below, let $J^{\mathrm{cell}}_q$ denote the lower estimate obtained with the indicated transition densities and the same rounded mesh prices as in (H). We allow the degree-19 approximation below. Then
 $$
@@ -769,7 +769,108 @@ $$
 $$
 The checker brackets all 54 Legendre roots by integer signs and bounds their weights using $|P'_{53}|\le53^2$ on $[-1,1]$. An independent integration of the exponential series through degrees 50 and 51 gives an enclosure inside the quadrature bounds. This is a two-cell test only.
 
-**What remains.** The (I) calculation can start with the tilted vertices and then propagate barriers instead of a joint integral over every initial face. It still requires weighted sums over winner histories, enclosures of the surviving continuous integrals and lower certificates that retain enough of the true bridge price. The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
+## Joint law of the tilted winners
+
+**Paper.** Candidate discovery in (I) can retain **8,942 time-height pairs** instead of the full minorants of up to 17,884 cells. The density below sums out every unselected vertex. It also sums out the order of the supporting-line searches. In the affine version, straightening can require up to 116 additional cell disclosures. Checking actual contact membership and computing tile prices can still require more information. The same $0.00000039$ allowance suffices, including the contact tolerance. This argument has not had independent AI review. No human has read this.
+
+### Density in chronological order
+
+Use one half-block $[0,T]$, $T=1/2$, translating its time origin. Set $m(t)=\gamma(t-T/2)^2+A d(h-d)$ with $d$ the within-cell offset, so $Z=W+m$. Fix the starting height. Write $(t_i,z_i)_{i=1}^k$ in increasing time for the distinct minimizers of $Z(t)-s t$ over all $s\in[-D,D]$. Here $D=11.02$. Include the two ordinary endpoints at indices $0,k+1$. Construct a polygon $L$ joining the marked points, extending to the left with slope $-D$ and to the right with slope $D$. Require strictly increasing successive slopes including the extensions, and positive gaps $z_i-L(t_i)$ at the two ordinary endpoints. For $k=1$ there are only the two extensions.
+
+For a gap $[a,b]$ of length $l$ let $u,v$ be the two heights above $L$ at its ends. A marked end has gap zero. Define
+$$
+ \Lambda_l(u,v)=
+ \begin{cases}
+  1-e^{-2uv/l}&u,v>0,\\
+  2(u+v)/l&\text{one zero},\\
+  2/l&\text{two zeros}.
+ \end{cases}
+$$
+For the three cases respectively use a positive bridge, a radial bridge with one zero end, or a Brownian excursion $R$ between the gaps. These are all three-dimensional Bessel bridges. Write $j$ for the linear interpolation of $u,v$, $\bar m'=(m(b)-m(a))/l$ and put
+$$
+ H_{ab}(u,v)=
+ \exp\left(-\tfrac12\int_a^b(m'-\bar m')^2\right)
+ E\exp\left(-\int_{(a,b)}(R-j)\,dm'\right).
+$$
+The measure $dm'$ includes the jumps at interior grid points. For a gap with endpoint heights $z_a,z_b$ use the factor
+$$
+ K_{ab}=\phi_l(z_b-z_a-m(b)+m(a))\,\Lambda_l(u,v)\,H_{ab}(u,v).
+$$
+The joint density for this list and the final height, with respect to $dz_{k+1}\prod_{i=1}^k dt_i\,dz_i$, is
+$$
+ \boxed{2^{-k}\prod_{i=0}^k K_{t_i,t_{i+1}}.} \tag{J}
+$$
+There is no factorial. The sum of the integrals over $k\ge1$ is one. Conditional on these data the gaps are independent, with their bridge laws reweighted by the exponential inside $H$. One can include the entire grid by subdividing each gap at its grid points and integrating each inserted height against Lebesgue measure above $L$. Multiply the corresponding shorter factors with the same polygon and **keep $2^{-k}$ unchanged**. If conditioning on a given final height divide by its free Gaussian density.
+
+**Proof.** First take driftless Brownian motion for $Z$. Apply the [density calculation for (E)](#conditioning-in-the-opposite-order) on the whole half-block with cutoff $D$. The minimum and the successive faces out to this cutoff are precisely the listed points. The sign change of the slopes identifies the minimum, with ties null. Passing from face lengths and slopes to chronological times and heights costs a factor $1/l$ for each completed face, by the triangular change of variables starting at the minimum. Each such face contributes $\phi_l(z_b-z_a)/l$. Each exterior leg contributes its ordinary Gaussian density times the free endpoint gap divided by its duration. The global factor 2 in (E) gives exactly (J) since there are $k+1$ gaps. This includes the case where the two extreme tilts choose the same vertex.
+
+The conditional bridge descriptions follow from (C). Inserting interior heights follows from the killed heat kernel product, dividing by each vanishing endpoint gap before taking that endpoint to zero. The factors $2v/l$ and $2/l$ are the corresponding limits of the reflection factor. Equivalently use the telescoping radial kernels. To turn on the drift, on each gap write the path as its endpoint chord plus $R-j$. The log likelihood on that gap is
+$$
+ \bar m'(z_b-z_a)-\tfrac12\int_a^b(m')^2-\int_{(a,b)}(R-j)\,dm'.
+$$
+This is integration by parts with the deterministic bounded-variation derivative, applied to the continuous path. It holds with the random subdivision since the pathwise identity holds simultaneously at all endpoints. The chord term and $-l(\bar m')^2/2$ shift the Gaussian density. The remaining factors give $H$ and the conditional reweighting. All exponential moments used here are finite by the vector bridge representation and Gaussian supremum tails. The likelihood multiplies the whole joint density, including the probability that these are the selected vertices.
+
+**Summing lists for a free endpoint.** For observables of the number of winners alone, one need not integrate a new absolute height at each vertex. For $a<b$ write
+$$
+ g(a,b,s)=\phi_{b-a}(s(b-a)-m(b)+m(a)) H_{ab}(0,0).
+$$
+Let $P(t)$ be the integral over $u>0$ of $K_{0t}/2$ with slope $-D$ and gaps $u,0$. Define $Q(t)$ by integrating $K_{tT}/2$ at slope $D$ over gaps $0,v$, $v>0$. These are scalar functions local to this formula. With $0\le r\le1$, use the nonnegative series obtained by iterating
+$$
+ U(t,p)=Q(t)+r\int_t^T\int_p^D g(t,b,s)U(b,s)\,ds\,db
+$$
+from zero. Then $E r^{k-1}=2\int_0^T P(t)U(t,-D)\,dt$. Indeed change variables from the heights, including the final one, to the two exterior gaps and the chronological face slopes. The Jacobian factors $b-a$ cancel the interior denominators. Monotone convergence sums the ordered lists. The iteration keeps just the current time and slope. Quantities involving mesh or tile prices generally require more state.
+
+### Can the contact tolerance add vertices?
+
+**Paper.** For exact contacts the tilted vertices already include every candidate on the guard event. For the tolerance $\epsilon=10^{-8}$ the unconditional probability that any additional candidate occurs off the guards is below $1.72\cdot10^{-10}$. This permits using just the list in (J). This bound does not condition the subsequent calculation on the absence of an error.
+
+Write $\beta=\gamma-1.82=0.04$. For a passing point $x$ in its half-block let $p_-,p_+$ be the left and right slope bounds from the software test translated by $2\gamma(x-c)$, with $c$ the block center. Thus $p_--p_+\le\epsilon$. The grid witnesses on both sides and the 8.25 guard put both strictly inside $[-D,D]$. At a true vertex $y$ to the left or right,
+$$
+ Z(y)\ge Z(x)+p_{\pm}(y-x)+\beta(y-x)^2
+$$
+using the slope for that side. No passing point can lie outside the extreme winners: compare to the first at tilt $-D$ or the last at $D$.
+
+Between consecutive winners at $a,b$ write $l=b-a$ and $e=Z-L$. Multiply the two inequalities at $a,b$ by $b-x,x-a$ and add. A missing candidate must satisfy
+$$
+ 0<e(x)\le f(x),\qquad
+ f(t)=\kappa(t-a)(b-t)/l,\qquad \kappa=\epsilon-\beta l .
+$$
+In particular $l<\delta=\epsilon/\beta=2.5\cdot10^{-7}$ and $\kappa\sqrt l<2\cdot10^{-12}$, by maximizing $l(\epsilon-\beta l)^2$ at $\delta/3$.
+
+**One short gap.** Work under (J) before revealing any grid heights inside the gap. Its law for $e$ is the excursion law tilted by $\exp(-\int e\,dm')$. Write $E_*$ for this tilted expectation and $V$ for the total variation of $m'$ inside the gap. At most one grid point is inside, so $V\le 2(A-\gamma)\delta+2Ah<0.007$. We claim
+$$
+ \Pr_*(e\ge f)=
+ \exp\left(-\tfrac12\int(f')^2-\int f\,dm'\right)
+ E_*\exp\left(-\frac{2\kappa}l\int e\right).
+$$
+Here and below $e\ge f$ refers to the whole gap. For positive endpoint gaps this is the bridge translation by $-f$ applied to the positive bridge numerator, with an extra endpoint chord term in $\int(e-j)f''$. That term vanishes in the zero-endpoint limit. To justify the limit, bound $f$ on the first and last $s$ units by the line of slope $\kappa$ from that end. For a positive bridge over $l$ with both endpoints $w>0$, the unnormalized density at time $s$ of violating the initial line, while staying positive, is bounded by
+$$
+ \phi_s(y-w)\frac{2w}{s}\min(y,\kappa s)\ p_{l-s}(y,w),\qquad y>0.
+$$
+Indeed subtract the reflection factor for staying above the line from the factor for staying above zero. Use $p_{l-s}(y,w)\le C_l yw$ for $s\le l/2$ and divide by $p_l(w,w)$ of order $w^2$. The resulting probability is $O_l(\kappa(w+\sqrt s))$. The other end is identical. On compact interior intervals the radial bridges converge by the vector representation. A contact without crossing at an interior time has probability zero by local absolute continuity and Brownian oscillation at first hitting a smooth boundary. The tilted weights are uniformly integrable by the same Gaussian supremum bound. These facts give the identity and also allow the weak inequality in the missing-candidate test.
+
+For any $t$ the ordinary excursion has $E e(t)^2\le3l/4$. Write $v=V\sqrt l$. The normalizing constant of the tilt is at least $1-v$ by $e^z\ge1+z$. Its unnormalized second moment is at most $E\exp(v\chi_3)\le \exp(1.6v+v^2/2)$ by Jensen against normalized variation and the [radial estimate](#a-finite-quadrature-for-the-remaining-grid-heights). Thus Cauchy–Schwarz gives $E_* e(t)<0.87\sqrt l$. Applying Jensen in the displayed survival identity bounds the miss probability on this gap by
+$$
+ \kappa^2l/6+V\kappa l/4+2\kappa\cdot0.87\sqrt l<3.5\cdot10^{-12}.
+$$
+
+**How many short gaps?** In a driftless half-block the [cycle calculation](#finding-the-bridge-candidates) restricted to faces of duration below $\delta$ gives first and second factorial moments at most $\lambda_s$ and $\lambda_s^2$, with $\lambda_s=2\cdot0.8D\sqrt\delta$. Indeed sum the bounds $0.8D\sqrt{jT/n}/j$ only for $jT/n<\delta$. In the continuous limit each strictly short face is approached by the walk hull between two fixed tilts selecting its ends. There could be extra walk vertices between, but at least one walk face is then short. Distinct gaps give disjoint such ranges. Take the countable dense tilt list as before and apply Fatou. For the shifted law, writing the likelihood as one plus a centered variable and using Cauchy–Schwarz gives mean at most
+$$
+ \lambda_s+\sqrt{(e^{0.145}-1)(\lambda_s+\lambda_s^2)}<49/1052.
+$$
+The expected count over all half-blocks is below 49. Integrating the per-gap bound proves the claim without a union over possible vertex locations.
+
+### Using the density in the paired comparison
+
+**Paper.** Use (J) on the 1,052 half-blocks, keeping their shared heights and inserting mesh heights only as needed. The two one-block margins have their original free law. The marked points are true initial vertices by the tilt bounds above. Ignore other possible candidates, charging the tolerance event just proved. Test the selected points against all required witnesses, including points that cannot themselves be contacts. These checks and the later tile searches can expose further data.
+
+On subdivision at grid heights the required barrier in $W$ is $L-m$, convex with slopes strictly inside $[-12,12]$ in each cell, even at a marked point. Each subgap between marks or grid points has the single-barrier law above, allowing zero endpoint gaps. The degree-19 estimate carries over by taking the radial bridge limits. For the affine version tighten to the secant on each subgap. The same radial bound gives failure probability at most $1.6v+v^2/2$ with $v=(A-\gamma)l^{3/2}$ on a subgap of length $l$. The change from a barrier to its secant with pinned ends follows by the same bridge translation and endpoint argument as for $f$ above. Since $l\le h$, this is at most $0.000079l/h$. Conditional on all marks and the grid the tests are independent. Summing lengths gives the same exponential bound for 117 failures as before. On a successful subgap with a marked endpoint the transition separates: the free endpoint factor is its gap times $2\phi_l(\Delta W)/l$, or use $2\phi_l(\Delta W)/l$ with two marks. These are admissible one-dimensional weights or constants in the panel rule.
+
+When a whole-cell test is added, take the maximum of its clipped demand and the previous convex barrier. If it exceeds a marked height the joint pass is impossible. Otherwise the secants through the endpoints and marks form a convex polygon of slopes in $[-12,12]$. A test of that polygon is measurable from the initial minorant by the cell equivalence. On a required disclosure replace the cell's whole factor, including $1/2$ per mark, by the full (E) density in chronological coordinates, summing over the possible indices of the marks. Require that the marked vertices realize the stated hull, and retain the history of tests, including any failed secant. Do not multiply by (J) again. This replacement follows by disintegrating the same joint law: the losing inequalities in other cells are fixed by the marked heights and times. All the original conditional witness and refinement rules now apply in the disclosed cell.
+
+**Computer-assisted.** The [rational checks](../sim/cart/bound_ancestry.py) charge the extra event at 16.32 times its probability and allow up to 8,942 additional subgaps in the series version. The total allowances are below $3.88\cdot10^{-7}$ with the series and $3.87\cdot10^{-7}$ with affine panels. Thus (I) and its sufficient threshold are unchanged. The joint density here covers tilted candidate discovery. It does not yet evaluate the downstream CART price average.
+
+**What remains.** The weighted sum over subsequent CART decisions still needs an enclosure. The tilted vertices in (J) are inputs to those decisions. In particular one must evaluate the bridge prices and the mesh covering bound under their joint law. The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
 ## Lean scope
 
@@ -788,5 +889,7 @@ The checker brackets all 54 Legendre roots by integer signs and bounds their wei
 **Lean.** `Ancestry.cell_support` checks the cell barrier equivalence given the polygon and chord properties. `Ancestry.wedge_near` bounds the displacement caused by the contact tolerance given the two supporting inequalities.
 
 **Lean.** `Ancestry.panel_radius` checks the coefficient bound on an edge with a reflection factor. `Ancestry.panel_lower` checks the one-coordinate conversion from relative polynomial estimates to a lower weight. Polynomial approximation, quadrature exactness and construction of the nodes remain outside Lean.
+
+**Lean.** `Ancestry.tilt_chord` checks the chord bound for a missing candidate and `Ancestry.tilt_gap` the scale of the resulting parabola. The joint law (J) and the probability bound use paper arguments.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).
