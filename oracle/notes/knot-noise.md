@@ -33,7 +33,7 @@ leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
 strictly raises the mean over the common list minimum. Including
 [width costs in the pair bound](#pairing-points-one-bin-apart) gives
-a lower sum above $0.320719$ for the local test at zero price.
+a lower sum above $0.321295$ for the local test at zero price.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
@@ -2472,14 +2472,14 @@ as required.
 **Proposition (Computer-assisted).** At $d=1.9$ the
 [common list minimum](#paths-close-to-the-minimum-loss) satisfies
 $$
- E U>0.32047,\qquad \Pr\{U>r_*\}>0.000125.
+ E U>0.321047,\qquad \Pr\{U>r_*\}>0.000125.
 $$
 At zero price the same bounds hold for $Q_2,J,Q_{23},Z_{6d,d}$.
 For the [32-level test](#how-much-do-crossings-contribute) we have
-$E N>0.106$ even using only the first eight levels.
+$E N>0.10894$ even using only the first eight levels.
 An independent AI agent checked the original pair and last-passage
-arguments. The width charges and revised numerical bounds have had
-no independent review. No human has read this.
+arguments. The width charges, first-visit argument and revised
+numerical bounds have had no independent review. No human has read this.
 
 **The total increment.** In units of $d$ let $B$ be the rescaled
 Brownian motion and $A=d^3/12$. Pair $x$ with $x+1$ for $-1<x<0$.
@@ -2621,7 +2621,89 @@ corresponding test for the layer. This comparison concerns probabilities.
 It does not require that the original endpoints lie in the shorter
 interval.
 
-**Computing the two integrals.** The
+**First visits that come too late.** There is a third disjoint
+event. If both outward paths only approach their maxima late, the
+bins would need too much width. We can still charge for the part
+of each excursion beyond time one.
+
+Use the same penalised maxima and $h=k+M_1+M_2-N$ as above. Write
+$F_i(h)$ for the first time the corresponding path reaches $M_i-h$
+or higher, stopped at time one. Put
+$$
+ e_*=v/A-1,\qquad
+ D(h)=e_*+\sqrt{\min(e_*,0)^2+(2k-h)h/A},\qquad
+ u(h)=2\sqrt{1+D(h)/2}-1 .
+$$
+Include both signs of the event
+$$
+ 0<h<k/2,\qquad F_1(h)+F_2(h)>u(h).
+$$
+Here $u(h)\ge1$, so the event cannot occur with the last-passage
+event. A single bin is excluded as before. For adjacent bins write
+the widths as $s+y,t+1-y$, $0\le y\le1$. Put $s'=s\wedge1$,
+$t'=t\wedge1$. Truncating $s,t$ and then using Cauchy gives
+$$
+ e\ge (s^2-1)_+ +(t^2-1)_+ +
+        \left[(1+s'+t')^2/2-2\right]_+ .
+$$
+Indeed removing an extension beyond one reduces the squared
+width by at least the corresponding difference of squares.
+The truncated widths are still at least one each.
+
+For a cheap pair the total increment over the span is at least
+$k-h$ minus the two charges. Hence $g_v(e)$ is at most $h$ plus
+those charges. By superadditivity the shortfall at the last term
+in brackets is at most $h$. Solving $g_v(D)=h$ gives the displayed
+$D(h)$, so $s'+t'\le u(h)$. Yet both visits must be within $h$ of
+their maxima, implying $s'+t'\ge F_1(h)+F_2(h)$. This proves the
+exclusion. The same reasoning works with the ordinary horizon and
+no charges.
+
+**Integrating the first visits.** It suffices to observe the paths
+up to one and their full maxima. Thus the random horizon
+representation applies again. Denote a single horizon by $\ell$,
+with $\ell\ge B_0\ge1$ surely and $E\ell\le L$. For the ramp use
+$B_0=b_0$ and for the ordinary test use the fixed horizon for both
+bounds. For fixed $h>0$ write $M=z+h$. Both maxima must exceed $h$
+on the event. Conditional on $\ell$, the joint density in $z>0$
+and the **uncapped** first visit time $0<a<\ell$ is
+$$
+ g_z^{\rm hit}(a)\,2\varphi_{\ell-a}(h).
+$$
+Indeed, at fixed $z$ stop on first hitting $z$ and use reflection
+for the further maximum. To evaluate at the moving level $M-h$,
+one can first integrate this density up to time $t<\ell$.
+It gives the density at $M=z+h$ with the maximum up to $t$ at least
+$z$, by continuity of the joint density off the diagonal. This
+also justifies substituting $h$ after integrating over $N$.
+
+For $p=k+h$, the density of $N$ in this substitution is bounded by
+$$
+ \varphi(p+z_1+z_2)\ge
+ \varphi(p)\prod_{i=1}^2\exp(-p z_i-z_i^2).
+$$
+Set $x=a/\ell$ and integrate each $z$ from zero to infinity. With
+$z=\sqrt a\,r$, each side contributes
+$$
+ \frac{dx}{\pi\sqrt{x(1-x)}}\,
+ \exp\left(-\frac{h^2}{2\ell(1-x)}\right) J_p(\ell x),
+ \qquad J_p(t)=\int_0^\infty r e^{-r^2/2-p\sqrt t\,r-tr^2}\,dr .
+$$
+Keep only pairs with
+$\min(1,B_0 x_1)+\min(1,B_0 x_2)>u(h)$ and replace $\ell$ in
+the exponential by $B_0$. The function $J_p$ is decreasing and
+convex by its integrand. Average over the independent horizons
+using Jensen to replace each $J_p(\ell x)$ by $J_p(Lx)$ from below.
+The integral of the product times $2\varphi(p)\,dh$ is now a lower
+bound for the extra probability. Completing the square gives
+$$
+ J_p(t)=\frac{1-\beta Q(\beta)/\varphi(\beta)}{1+2t},\qquad
+ \beta=p\sqrt{t/(1+2t)} .
+$$
+The numerator is decreasing since it equals
+$\int_0^\infty r\exp(-r^2/2-\beta r)\,dr$.
+
+**Computing the three integrals.** The
 [integer checker](../sim/homogeneous/check-local-pairs.py) uses
 $x=k/2$ on $[0,2]$ with step $1/n$, $n=600$. Here $v=x^2$ up to
 $\sqrt A$ and $v=2\sqrt A\,x-A$ afterwards. Use the upper layer
@@ -2653,13 +2735,27 @@ $$
 $$
 This uses $2x+z-3h\ge0$ throughout the integration.
 
+For the first visits use steps of $1/120$ in $h$ up to
+$\min(1/2,x_-)$, where $x_-$ is the lower endpoint in $k/2$.
+The required span $u(h)$ increases with $h$ and weakly with $v$
+by the monotonicity of the shortfall. Round both up, along with
+$p$. Use $x=i^2/[i^2+(m-i)^2]$ for the fractions of the horizon,
+$m=128$ here, omitting the last panel. With $q_i=i^2+(m-i)^2$ the
+arcsine mass on a panel is at least
+$2m/(\pi\max(q_i,q_{i+1}))$ by differentiating the arctangent.
+Use left endpoints for the visit times and right endpoints for
+the decreasing factors. Sum the weights on the other side above
+the required time by maintaining a suffix sum. The checker also
+compares this step with direct summation on selected panels.
+
 Normal densities are enclosed by raising $1-y/2^{42}$ and
 $(1+y/2^{42})^{-1}$ to the power $2^{42}$ for $e^{-y}$.
 Normal integrals use trapezoids with error at most
 $w/(24(4n)^2)$ on $[0,w]$, since $|\varphi''|\le1/2$.
 The checker rounds outwards at $10^{-12}$, using $10^{-24}$ for
 the repeated squaring. The first event alone gives $E U>0.31455$.
-With both events the lower sum rounded down to millionths is $0.320471$.
+With last passages the lower sum rounded down to millionths is
+$0.320471$, rising to $0.321047$ with first visits as well.
 
 **What the centred pair forces.** For $w=j/8$, $j=1,\ldots,8$, we
 want to rule out $d(C_d-b)\le w$, where $b=d^2/12$. Use the points
@@ -2678,8 +2774,9 @@ $$
  \le k^2=6w+(2w-3A/4)_+^2/A.
 $$
 Cauchy gives the first inequality since $l_1^2+l_2^2/2\le3/2+e$.
-The second maximises the quadratic for $e\ge0$. Both probability
-calculations still apply with this $k$. For the width charge replace
+The second maximises the quadratic for $e\ge0$. All three probability
+calculations use this $k$ and the cutoffs below. For the width
+charge replace
 $2+e$ by $3/2+e$ and $v$ by $2w$ in $f_v$. Its maximum occurs at
 $(2w/A-3/4)_+$, so take the constant part of the shortfall up to
 that point and the tangent as above on the decreasing side of $f_v$.
@@ -2693,9 +2790,12 @@ $$
 Indeed for $l=1+t\le3/2$ it is bounded by
 $l[2w-A(l^2-1)]\le 2w+2(w-A)t-3At^2$.
 For $l\ge3/2$ maximise $l^2[4w/3-A(l^2-1)]$.
-Consequently the last-passage event can use $0<h<k-k_s$.
-The checker rounds both $k,k_s$ up to multiples of $1/(4n)$,
-using their rounded difference for the cutoff. On that event even
+Consequently both passage tests can use $0<h<k-k_s$.
+Use $e_*=2w/A-3/4$ for first visits, with $480$ panels for
+the horizon fractions and step $1/600$ in $h$ up to
+$\min(1/2,k-k_s)$.
+The checker rounds both $k,k_s$ up to multiples of $1/2400$,
+using their rounded difference for the cutoff. In either event even
 after subtracting both outward maxima the remaining increment
 exceeds the rounded $k_s$, excluding a single bin. For adjacent
 bins the visits still have to be within $h$ of the maxima.
@@ -2703,7 +2803,7 @@ bins the visits still have to be within $h$ of the maxima.
 The resulting lower bounds on $\Pr\{d(U-b)>j/8\}$, in millionths
 rounded down, are
 $$
- 58055,\quad26504,\quad12341,\quad5467,\quad2241,\quad920,\quad352,\quad125 .
+ 60164,\quad27120,\quad12504,\quad5507,\quad2248,\quad921,\quad352,\quad125 .
 $$
 Their sum gives the stated bound on $E N$ by $U\le Q_{23}$. The last
 probability exceeds $125$ millionths before rounding, and
@@ -2714,7 +2814,7 @@ Adding them to the integrated pair bound would count paths twice.
 
 **Proposition (Computer-assisted).** At $d=1.9$ and zero price,
 $$
- E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.320719 .
+ E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.321295 .
 $$
 Here $Q_2$ uses [only three bins against two](#testing-every-triple).
 It strictly improves the mean even over the true score-free minimum
@@ -2767,9 +2867,9 @@ $$
 Different $m$ give disjoint events up to null boundaries by the
 minimum on $[1,2]$. Include also the reflection about $1/2$, disjoint
 by the sign of $B(1)$. On every layer $w\in((u-.05)^2,u^2]$
-these events are disjoint from both earlier paired tests at level $w$.
+these events are disjoint from all three paired tests at level $w$.
 Indeed in the positive orientation the two outward maxima in those
-tests sum to at least $B(1)-(u-.05)$, while both tests require
+tests sum to at least $B(1)-(u-.05)$, while all three tests require
 $B(1)$ to exceed that sum by at least $\sqrt w$.
 The two visits giving this lower bound on the sum occur within one
 unit on each side, where the width charges vanish. Use the actual
@@ -2860,7 +2960,7 @@ list. The checker gives
 $$
  \sum_{j=1}^{10}\frac{2j-1}{400d}p_j>0.000248 .
 $$
-This adds to the paired lower sum of $0.320471$ rounded
+This adds to the paired lower sum of $0.321047$ rounded
 down, proving the first claim. The increment is relative to that lower
 sum. Comparing the two minima on the same path requires another step.
 

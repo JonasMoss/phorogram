@@ -30,13 +30,15 @@ def layer(i, upper):
 
 
 def horizon(v, k, base=2):
-    """Upper bound on an admissible horizon for f^2=(base+e)(2v-Ae).
+    """Upper bound on the mean horizon and lower bound on its support.
 
-    k is a lower bound on the maximum f, used to round the offset up.
+    k bounds max f from below, where f^2=(base+e)(2v-Ae).
     Output in units 1/S.
     """
     limit = min(F(2), root(1+2*v/A, True))
     best = limit
+    start = min(F(2), root(1+2*v/A))
+    k2 = 2*base*v+max(0, v-A*base/2)**2/A
     for h in range(69, 98, 4):
         t = 1+F(h, 100)*(limit-1)
         z = t*t-1
@@ -46,8 +48,12 @@ def horizon(v, k, base=2):
         f2 = (base+z)*(2*v-A*z)
         b = t+(f2-k*root(f2))/num
         assert b >= 1
-        best = min(best, b+f2/(2*num*num))
-    return ceildiv(best.numerator*S, best.denominator)
+        candidate = b+f2/(2*num*num)
+        if candidate < best:
+            best = candidate
+            start = max(F(1), t+(f2-root(k2*f2, True))/num)
+    assert 1 <= start <= best <= 2
+    return ceildiv(best.numerator*S, best.denominator), int(start*S)
 
 
 def phi_table():
@@ -95,6 +101,64 @@ def moments(i, lo, hi, cdf, tail):
     return vals
 
 
+def separated_sum(times, weights, limit):
+    """Sum w_i w_j over times[i]+times[j]>limit, in linear time."""
+    total = suffix = 0
+    j = len(times)
+    for t, w in zip(times, weights):
+        while j and t+times[j-1] > limit:
+            j -= 1
+            suffix += weights[j]
+        total += w*suffix
+    return total
+
+
+def late(K, H, L, B, v, base, lo, hi, mills):
+    """First visits requiring an excessively wide span. Times use units 1/S.
+
+    K,H are upper threshold and available h cutoff in units 1/M.
+    Use x=i^2/(i^2+(n-i)^2) for the fraction of the random horizon.
+    """
+    n = 480 if base < 2 else 128
+    step = M//(600 if base < 2 else 120)
+    e = v/A-F(base, 2)
+    if e >= F(5, 2) or H < step:
+        return 0
+    # Parameters at the upper v endpoint; the actual k there is at most k_hi.
+    k_hi = root(2*base*v+max(0, e)**2*A, True)
+    times, panels = [], []
+    for i in range(n-1):  # omit the last interval at x=1
+        x, y = i*i, (i+1)**2
+        p, q = x+(n-i)**2, y+(n-i-1)**2
+        times.append(min(S, x*B//p))
+        # Lower bound for arcsine mass divided by (1+2L*x_right).
+        den = q*S+2*L*y
+        weight = 2*n*113*q*S*S//(355*max(p, q)*den)
+        beta = isqrt(L*y*S*S//den)+1
+        slope = isqrt(q*S**3//(B*(q-y)))+1
+        panels.append((weight, beta, slope))
+    assert times == sorted(times)
+    total = 0
+    for j in range(step, min(M//2, H)+1, step):
+        h = F(j, M)
+        # Solve g_v(e')=h on the increasing branch.
+        upper = e+root(min(e, 0)**2+(2*k_hi-h)*h/A, True)
+        limit = int((2*root(1+upper/2, True)-1)*S)
+        if limit >= 2*S:
+            break
+        weights = []
+        for mass, beta, slope in panels:
+            p = ceildiv((K+j)*beta, S)
+            q = ceildiv(j*slope, S)
+            weights.append(0 if q > 8*M else mass*mills[p]*lo[q]//(S*hi[0]))
+        amount = separated_sum(times, weights, limit)
+        if j == step and (K == M or base < 2):
+            assert amount == sum(x*y for t, x in zip(times, weights)
+                                 for u, y in zip(times, weights) if t+u > limit)
+        total += lo[K+j]*amount
+    return 2*step*total//(M*S*S)
+
+
 def check():
     lo, hi = phi_table()
     cdf = primitive(lo, False)
@@ -104,9 +168,13 @@ def check():
     table = [moments(k, lo, hi, cdf, tail) for k in range(1, 3*N+1)]
     weights = [cdf[j]*lo[j+1] for j in range(3*M)]
 
-    def events(K, H, L):
+    # Lower bound for 1-x*Q(x)/phi(x) at x=j/M.
+    mills = [max(0, S-ceildiv(j*(S//2-cdf[j])*S, M*lo[j])) for j in range(5*M+1)]
+
+    def events(K, H, level, k_lo, base=2):
+        L, B = horizon(level, k_lo, base)
         # Threshold and h cutoff in units 1/M, time horizon in units 1/S.
-        assert 0 <= H < K <= 5*M and S <= L <= 2*S
+        assert 0 <= H < K <= 4*M and S <= B <= L <= 2*S
         slope = isqrt(2*L*S)+1
         # First event. Truncate the y integral at 3 and the tail at 8.
         p = 16*sum(w*tail[min(8*M, K+ceildiv(slope*j, S))]
@@ -124,8 +192,9 @@ def check():
                 y = f+y*S//(2*L)
             q += h*(y*S//L)
         q = q*4*113//(355*N*S)
-        assert 0 <= p+q <= S
-        return p, q
+        r = late(K, H, L, B, level, base, lo, hi, mills)
+        assert 0 <= p+q+r <= S
+        return p, q, r
 
     # Pair at -1/2, 1/2. Test the first eight levels of the central cost.
     centered = []
@@ -137,27 +206,30 @@ def check():
         # Round both the two-bin and single-bin thresholds up.
         K = isqrt(int(k2*M*M))+1
         H = K-isqrt(int(single2*M*M))-1
-        L = horizon(2*w, root(k2), F(3, 2))
-        p, q = events(K, H, L)
-        centered.append(p+q)
+        p, q, r = events(K, H, 2*w, root(k2), F(3, 2))
+        centered.append(p+q+r)
     down = [x*10**6//S for x in centered]
-    assert down == [58055, 26504, 12341, 5467, 2241, 920, 352, 125]
+    assert down == [60164, 27120, 12504, 5507, 2248, 921, 352, 125]
     assert centered[-1]*10**6 > 125*S
-    assert sum(down) > 106000 and ((A+1)/d)**3 > F(27, 48)
+    assert sum(down) > 108940 and ((A+1)/d)**3 > F(27, 48)
     print("First eight central probabilities in millionths, down", down)
 
-    main = added = 0
+    main = added = extra = 0
     for i in range(1, 2*N+1):
-        p, q = events(8*i, 4*(i-1), horizon(layer(i, True), F(2*i, N)))
+        p, q, r = events(8*i, 4*(i-1), layer(i, True), F(2*i, N))
         dv = int(layer(i, False)*S)-int(layer(i-1, True)*S)-1
         assert dv > 0
         main += dv*p
         added += dv*q
+        extra += dv*r
     bound = (A+F(main+added, S*S))/d
     assert (A+F(main, S*S))/d > F(31455, 10**5)
     assert bound > F(320471, 10**6)
     print("First event alone, millionths, down", (A+F(main, S*S))/d*10**6//1)
     print("With last passages, millionths, down", bound*10**6//1)
+    final = bound+F(extra, S*S)/d
+    assert final > F(321047, 10**6)
+    print("With first passages, millionths, down", final*10**6//1)
 
 
 if __name__ == "__main__":
