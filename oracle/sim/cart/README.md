@@ -574,5 +574,8 @@ grid with ties, both with independent heights and with neighboring
 transfer factors. For [continuous quadrature](../../notes/cart-ancestry.md#a-finite-quadrature-for-the-remaining-grid-heights)
 the script checks the uniform error budget, encloses a two-cell integral
 using 54 Gauss–Legendre nodes and compares with direct series integration.
+The [covering check](../../notes/cart-ancestry.md#finite-check-with-overlapping-coverings)
+compares bounds from individual tile laws against exact paired pruning
+on 512 assignments with three overlapping coverings.
 It reads no sample files.
 The average of conditional prices still requires a lower bound.

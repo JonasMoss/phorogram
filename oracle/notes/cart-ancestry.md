@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -967,7 +967,75 @@ Indeed the product of Gaussians is $\phi_d(sd)$ times the density of a Gaussian 
 
 **Computer-assisted.** For $K=12$, $h=1/1024$ the [rational check](../sim/cart/bound_ancestry.py) encloses the same-vertex probability between $0.528283899375522160$ and $0.528283899375522161$. The uniform adjacency bound exceeds $0.570461687561304989$. For a horizontal gap of length $h/2$ the extremal wedge gives adjacency probability between $0.667380301147889206$ and $0.667380301147889207$. Thus even knowing two different winning vertices in the same cell need not specify the face between them. The checker expands $e^{-r^2 t^2/2}$ for $0\le t\le1$ through alternating orders 19 and 20, both at $t=1$ and integrated over $t$, using rational bounds for $\pi$.
 
-**What remains.** The weighted sum over CART decisions still needs an enclosure. Use (J) for the candidate list, then (K) for the positive comparisons. Integrate lower certificates for the tile prices together with the mesh covering bound under this joint law. The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
+## Pricing all coverings from single tiles
+
+**Paper.** There is a sufficient test using only **one tile price distribution at a time**, with at most 22 successive split levels along any tile branch. The test charges for uncertainty about which covering is cheapest. It needs no joint price distribution for overlapping tiles or for a bridge tile and a mesh tile. The reduction has not had independent AI review. No human has read this.
+
+Fix a history $\mathcal A$ after determining both contact lists and the compulsory splits above 64. Use (J), the contact tests in (I), and the mesh procedure in (H). These can be done before computing any tile residuals. Retain all previously used heights, marks, barrier restrictions and individual grid intervals. In particular disjointify any failed test using the stated observation rules. Disclose both endpoint heights of a fully revealed cell if needed. Leave the global exceptional events out of the conditioning as in (I).
+
+There are two directed acyclic graphs. Each has the feasible groups as edges between their endpoint contacts, with zero-price connections from the source to permissible starts at or before 257 and from ends at or after 513 to the sink. Require a group to meet the window. Include a direct edge of price 8 and omit dead ends. Each group price is a sum of projected, capped tile prices divided by 256. Omit tiles outside the window. We will compute bounds
+$$
+ U(t)\ge\Pr(X_*\le t\mid\mathcal A),\qquad
+ S(t)\ge\Pr(M_*>t\mid\mathcal A)
+$$
+for the two shortest path prices, with lower bridge certificates for $X_*$ and upper mesh prices for $M_*$. Define
+$$
+ \Psi(\mathcal A)=\int_0^8
+ \big[0.84(1-U(t)-S(t))-0.36\min(U(t),S(t))\big]\,dt .
+$$
+Use $-9.6$ on discarded histories. For the average $J^{\rm tile}_q$ of this functional, with spacing $q\ge0$ as below,
+$$
+ \boxed{E_Q F\ \ge\ J^{\rm tile}_q-0.00000039.} \tag{L}
+$$
+In particular **$J^{\rm tile}_q>-0.00916961$** suffices. The average is unevaluated. The test can be weaker than (I) if many similar coverings compete or the paired scores are strongly correlated given $\mathcal A$.
+
+### One bridge tile
+
+Use the [certificate insensitive to refinements](#following-the-searches). Its distribution can be integrated recursively. On a node of length $l\le1/8$ return zero residual. Otherwise expose the two clipped cells with their original polygons, retaining previous restrictions. Take the maximum $U_+$ of zero and all signed polygon scores, using the clipped portions there and the [new or repeated winner rule](#new-cuts-and-repeated-cuts) on the complete cells. At $l<4$ and $U_+\le2.4$ compute $N_-$ by the contest of negative grid scores against zero. This uses just the single-ordinate comparisons in (H) with the chain factors of (I). Else put $N_-=0$.
+
+Apply the three cases of the certificate with $U=U_+$. Only a strictly winning true vertex in a complete cell with $U_+>0$ and $N_-\le U_+$ needs recursion. At this point all quantities in the minimum except the two child residuals are fixed. Convolve their conditional laws, add the split noise and truncate at the two fixed alternatives. Integrate over the search outcomes. On a required full disclosure one can use the short face cap in (D), returning zero for that residual on overflow. No search in this certificate uses a refined cell or a negative bridge witness. It bounds the residual for every allowed state of those observations. It can give up substantial price on unresolved searches.
+
+**Why the convolution is valid.** Given a true winning mark, the kernel product (K) separates at that mark even inside a cell. In a fully disclosed cell the polygon is already fixed. All other winning and losing constraints are local factors once the search results are held fixed. In particular a grid winner gives a fixed height and the losing grid thresholds are individual. The two child interiors therefore have independent remaining data given this information. Every subsequent search is at least $1/32$ from the boundary of its own node because $l>1/8$ there. Even with full clipping cells it does not need to cross the separating mark. These arguments use the original unconditional factorization with indicators for the observed events. Restarting the children with unrestricted Brownian motions would change the price law.
+
+Round the resulting residual down to a multiple of $q$ at each internal node, leaving it exact for $q=0$. Add the tile root noise once, cap and project. Mesh tiles still use (H), rounding stops up. The longest continuous branch has at most 22 split levels since $64(3/4)^{22}\le1/8$. Every leaf in a split tree on a tile of length $L$ has length at least $1/32$, so there are at most $32L$ internal nodes. Taking a minimum is nonexpansive in the maximum norm. Induction gives a downward error at most $32Lq$ for the bridge tile before projection. Together with the mesh rounding this changes the actual paired transform of these two graph minima by at most $1.20\cdot64q$, less than $0.00001832$ for $q=2^{-22}$. Rounding is already included in (L). This estimate concerns the prices, not the possible slack in the probability bounds.
+
+### From tiles to the two tails
+
+Conditional on $\mathcal A$, a tile price is independent of **all** subsequent prices in its graph lying beyond its right endpoint. For the bridge graph the separating contact is a mark of (K) or belongs to a disclosed polygon. For the mesh graph its grid height is fixed. Both separate the chain, including any information collected for the other graph. This requires the stated local form of the history. For example, retaining only the identity of a winner while forgetting its height generally does not work. The prices of the disjoint tiles of a group thus convolve. Compute each distinct tile law once. Write $\mu_{ij}$ for a resulting edge law in the appropriate graph.
+
+At a sink set $U_{\rm end}(t)=\mathbf1_{t\ge0}$ and $S_{\rm end}(t)=\mathbf1_{t<0}$. In reverse topological order use
+$$
+ U_i(t)=\min\left(1,\sum_{i\to j}\int U_j(t-z)\,d\mu_{ij}(z)\right),
+ \qquad
+ S_i(t)=\min_{i\to j}\int S_j(t-z)\,d\mu_{ij}(z).
+$$
+The first recursion is on the bridge graph and the second on the mesh graph. Use the source values for $U,S$. Indeed a cheap bridge path requires **some** first edge with a cheap continuation. An expensive mesh minimum requires **every** first edge with its continuation to be expensive. Independence of an edge and its entire suffix gives the integrals. The union bound and the bound on an intersection by its smallest marginal give the two updates without any independence across choices. The opposite traversal after reversing all edges is valid too. Take the smaller of the two bounds for each tail at each $t$. With $q>0$ the laws have finite support given the history, so all these tail operations and the integral defining $\Psi$ are finite sums.
+
+For any $x,m\in[0,8]$,
+$$
+ f(x-m)=0.84(x-m)-0.36(m-x)_+,\qquad
+ (m-x)_+=\int_0^8 \mathbf1_{\{x\le t<m\}}\,dt .
+$$
+The intersection probability at level $t$ is bounded by $\min(U(t),S(t))$. Integration proves $\Psi\le E[f(X_*-M_*)\mid\mathcal A]$. This last pairing bound is sharp given only the two marginal laws, since opposite quantiles make the two events nested at each level. Off the charged events, $X_*\le X$ and $M_*\ge M$ by the local certificates and the compulsory splits. Apply the same range charge as (I) and (J) to obtain (L).
+
+**Refining the conditioning.** One can integrate the graph bounds separately after observing additional data local to each interval between consecutive graph endpoints. Use the union of both graphs' endpoints to specify these intervals. For a monotonicity guarantee require that, for either graph at each separating endpoint, the extra observations divide into functions of the independent left and right data respectively. Keep the same graphs and underlying price functions. Then the refined $U,S$ average to at most the old bounds, pointwise. Indeed averaging an edge convolution separates the refined edge law from the refined continuation bound by this independence. The edge law averages to the old one. Apply induction and concavity of the minimum at each update and again when combining directions. Since $\Psi$ is convex and decreasing in the pair of bounds, its average can only increase. This gives a way to reduce both overlap and pairing losses. In the limit of fully known prices the two recursions give the exact minima.
+
+**Using lower numerical weights.** For a fixed history with positive density, compute lower masses of a tile's price bins and divide by an upper bound on the history density, using the same reference measure. Put any missing mass at zero for the bridge or at the maximal projected price for the mesh. These laws are stochastically lower and upper respectively, so both tail bounds remain valid by monotonicity of the convolutions. In particular the [series estimate](#uniform-error-for-hidden-transition-densities) gives a history upper weight by dividing its lower weight by $1-528\cdot1024\cdot1.3\cdot10^{-16}$ when that truncation is the only approximation. For the outer integral apply the lower weight to $9.6+\Psi$ and subtract 9.6 once. This uses the original series budget once. Errors in the tile integrals themselves are paid through the missing masses, with no claim that they are small. Continuous winner integrals and other numerical errors still need enclosures.
+
+### Finite check with overlapping coverings
+
+**Computer-assisted.** The [checker](../sim/cart/bound_ancestry.py) tests the two graph recursions and the pairing step on two meshes. Use 12 steps of length $1/16$ with height zero at $0,4,8,12$. At the other nine sites the heights in units of $\sqrt{12}$ are independently $-1/128$ or $3/64$ with equal probabilities. Compare the full mesh to its even sites, both with middle-half absolute scores, leftmost ties, the same $1/8$ cutoff and optimal pruning. The three coverings have internal endpoints $\{4\},\{8\},\{4,8\}$. Normalize by the length $12/16$. Compute all tile laws and check the tail inequalities at every jump against all 512 assignments. In each row average over every possible value of the listed heights.
+
+| Additional known sites | Lower bound for the mean transform |
+|---|---:|
+| None | $-6053/327680$ |
+| $2,6,10$ | $-2821/655360$ |
+| $2,6,10,1,5,9$ | $767/819200$ |
+| All nine, exact | $27109/3276800$ |
+
+This example checks the cost of forgetting dependence. It uses neither Brownian weights nor the continuous tile certificate.
+
+**What remains.** The Brownian average in (L) still needs an enclosure. Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
 ## Lean scope
 
@@ -990,5 +1058,7 @@ Indeed the product of Gaussians is $\phi_d(sd)$ times the density of a Gaussian 
 **Lean.** `Ancestry.tilt_chord` checks the chord bound for a missing candidate and `Ancestry.tilt_gap` the scale of the resulting parabola. The joint law (J) and the probability bound use paper arguments.
 
 **Lean.** `Ancestry.join_offers` checks the three score inequalities against the clipped demand. `Ancestry.join_wedge` verifies the Gaussian completion of the square at the intersection of the two lines. The marked density and probability formulas are paper arguments.
+
+**Lean.** `Ancestry.cover_layers` checks the price decomposition into integrals of indicators. `Ancestry.cover_tail` checks the pointwise tail bound given the marginal and intersection inequalities. `Ancestry.cover_overlap` checks the finite weighted inequality for the overlap penalty. Conditional independence and the graph recursions are paper arguments.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

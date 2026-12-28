@@ -288,6 +288,130 @@ def winner_check(coupled):
     assert depth == 22
 
 
+def cover_law(edges, source, sink, cheap):
+    """Finite price law bounding a minimum over paths with disjoint interiors.
+
+    Edges (i,j) have i < j, with numbered vertices in time order. Price laws
+    are dictionaries of price -> mass. For cheap=True return a CDF upper
+    bound, otherwise a CDF lower bound. All edges must lead to the sink.
+    """
+    from collections import defaultdict
+
+    laws = {sink: {Q(0): Q(1)}}
+    for i in sorted({a for a, _ in edges}, reverse=True):
+        jumps = defaultdict(list)
+        count = 0
+        for (a, j), edge in edges.items():
+            if a != i:
+                continue
+            assert i < j and sum(edge.values()) == 1 and min(edge.values()) >= 0
+            for x, u in edge.items():
+                for y, v in laws[j].items():
+                    jumps[x+y].append((count, u*v))
+            count += 1
+        cdf = [Q(0)]*count
+        last = Q(0)
+        laws[i] = {}
+        for t, changes in sorted(jumps.items()):
+            for k, w in changes:
+                cdf[k] += w
+            value = min(Q(1), sum(cdf)) if cheap else max(cdf)
+            if value > last:
+                laws[i][t] = value-last
+            last = value
+        assert last == 1
+    return laws[source]
+
+
+def cover_check():
+    """Paired pruned CART prices on overlapping paths, with shared grid data."""
+    from collections import defaultdict
+    from functools import cache
+    from itertools import product
+
+    step = Q(1, 16)
+    edges = [(0, 4), (0, 8), (4, 8), (4, 12), (8, 12)]
+    free = [i for i in range(1, 12) if i % 4]
+
+    @cache
+    def price(g, stride):
+        # Heights in W/sqrt(12), so the squared scores are rational.
+        n = len(g)-1
+        length = step*n
+        a, b = g[0], g[-1]
+        root = 12*(b-a)**2/length
+        if length <= Q(1, 8):
+            return root
+
+        def gain(k):
+            z = k*(n-k)*step**2
+            return (a+(b-a)*Q(k, n)+z-g[k])**2/z
+
+        k = max((k for k in range(stride, n, stride) if n <= 4*k <= 3*n), key=gain)
+        return min(root+4*length**3, price(g[:k+1], stride)+price(g[k:], stride))
+
+    def covering(c):
+        return min(c[0, 4]+c[4, 12], c[0, 8]+c[8, 12], c[0, 4]+c[4, 8]+c[8, 12])
+
+    def cdf(law, t):
+        return sum((v for k, v in law.items() if k <= t), Q(0))
+
+    def compare(paths):
+        weights = Q(1, len(paths))
+        joint = defaultdict(Q)
+        bounds = []
+        for m in range(2):
+            laws = {e: defaultdict(Q) for e in edges}
+            for pair in paths:
+                for e in edges:
+                    laws[e][pair[m][e]] += weights
+            reverse = {(12-j, 12-i): law for (i, j), law in laws.items()}
+            bounds.append([cover_law(g, 0, 12, m == 0) for g in (laws, reverse)])
+        for x, y in paths:
+            joint[covering(x), covering(y)] += weights
+        ticks = sorted({p for pair in joint for p in pair}
+                       | {p for both in bounds for law in both for p in law})
+        lower = Q(0)
+        for t, u in zip(ticks, ticks[1:]):
+            cheap = min(cdf(law, t) for law in bounds[0])
+            costly = min(1-cdf(law, t) for law in bounds[1])
+            assert cheap >= sum(w for (x, y), w in joint.items() if x <= t)
+            assert costly >= sum(w for (x, y), w in joint.items() if y > t)
+            lower += (u-t)*(Q(".84")*(1-cheap-costly)-Q(".36")*min(cheap, costly))
+        exact = sum(min(Q(".84")*(x-y), Q("1.2")*(x-y))*w for (x, y), w in joint.items())
+        assert lower <= exact
+        return lower, exact
+
+    paths = []
+    for heights in product((Q(-1, 128), Q(3, 64)), repeat=len(free)):
+        g = [Q(0)]*13
+        for i, y in zip(free, heights):
+            g[i] = y
+        costs = [{(i, j): min(8*(j-i)*step, price(tuple(g[i:j+1]), m))/(12*step)
+                  for i, j in edges} for m in (1, 2)]
+        paths.append((g, costs))
+
+    def given(indices):
+        groups = defaultdict(list)
+        for g, costs in paths:
+            groups[tuple(g[i] for i in indices)].append(costs)
+        assert len(groups) == 2**len(indices)
+        detail = [compare(ps) for ps in groups.values()]
+        assert all(len(ps)*len(groups) == len(paths) for ps in groups.values())
+        return tuple(sum(values)/len(groups) for values in zip(*detail))
+
+    assert len(paths) == 512
+    lower, exact = given([])
+    coarse, check1 = given([2, 6, 10])
+    finer, check2 = given([2, 6, 10, 1, 5, 9])
+    assert check1 == check2 == exact and lower < coarse < finer < exact
+    result = lower, coarse, finer, exact
+    assert result == (Q(-6053, 327680), Q(-2821, 655360), Q(767, 819200), Q(27109, 3276800))
+    assert 64*Q(3, 4)**22 <= Q(1, 8) < 64*Q(3, 4)**21
+    assert Q("1.2")*64/2**22 < Q(".00001832")
+    print("finite covering bounds and exact average", *(str(x) for x in result))
+
+
 def affine_bounds():
     # Discovery histories first, before imposing any more tests on cells.
     k = (Q("3.465")-Q("1.86"))/32**3
@@ -442,6 +566,7 @@ def check():
     marked_check()
     winner_check(False)
     winner_check(True)
+    cover_check()
     obstruction()
     bounds = guards() + localization() + hull_bounds()
     for name, value in zip(("span", "slope guard", "upward", "leg cap",

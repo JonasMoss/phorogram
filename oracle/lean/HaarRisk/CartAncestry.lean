@@ -618,4 +618,38 @@ theorem join_wedge {a b x p q : ℝ} (ha : 0 < a) (hb : 0 < b) :
   field_simp
   ring
 
+/-! See oracle/notes/cart-ancestry.md, "Pricing all coverings from single tiles". -/
+
+/-- The paired transform pays for levels between x and m at an additional
+rate of 0.36 when x is the smaller price. -/
+theorem cover_layers {x m : ℝ} (hx : 0 ≤ x) (hm : 0 ≤ m) :
+    min (0.84*(x-m)) (1.20*(x-m)) =
+      0.84*((∫ t, (Set.Ico 0 x).indicator 1 t) - (∫ t, (Set.Ico 0 m).indicator 1 t))
+        - 0.36*(∫ t, (Set.Ico x m).indicator 1 t) := by
+  simp only [integral_indicator_one measurableSet_Ico, Real.volume_real_Ico,
+    sub_zero, max_eq_left hx, max_eq_left hm]
+  rcases le_total x m with h | h
+  · rw [max_eq_left (sub_nonneg.mpr h), min_eq_right (by linarith)]
+    ring
+  · rw [max_eq_right (sub_nonpos.mpr h), min_eq_left (by linarith)]
+    ring
+
+/-- Given two marginal upper bounds u,s, bound the expected contribution
+at a threshold. The intersection probability b needs no independence. -/
+theorem cover_tail {x m b u s : ℝ}
+    (hx : x ≤ u) (hm : m ≤ s) (bx : b ≤ x) (bm : b ≤ m) :
+    0.84*(1-u-s) - 0.36*min u s ≤ 0.84*(1-x-m) - 0.36*b := by
+  linarith [le_min (bx.trans hx) (bm.trans hm)]
+
+/-- A mixture of conditional bounds can use a smaller overlap penalty
+than the bound from the mixed tails. -/
+theorem cover_overlap {ι : Type*} (I : Finset ι) {w u s : ι → ℝ}
+    (hw : ∀ i ∈ I, 0 ≤ w i) :
+    ∑ i ∈ I, w i * min (u i) (s i) ≤
+      min (∑ i ∈ I, w i * u i) (∑ i ∈ I, w i * s i) :=
+  le_min (Finset.sum_le_sum fun i hi =>
+    mul_le_mul_of_nonneg_left (min_le_left _ _) (hw i hi))
+    (Finset.sum_le_sum fun i hi =>
+    mul_le_mul_of_nonneg_left (min_le_right _ _) (hw i hi))
+
 end OracleCount.Cart.Ancestry
