@@ -1878,11 +1878,21 @@ on all fine grids by rounding its internal cuts. Thus any limit list
 passes the continuous tests. Use the same cost rounding, truncation,
 box masses and domination as in the whole-list calculation.
 
-**Two checks (Computer-assisted).** The [integer program](../sim/homogeneous/check-local-score.js)
+**Checks (Computer-assisted).** The [integer program](../sim/homogeneous/check-local-score.js)
 compares the three recursions with exhaustive list and replacement
 enumeration on small grids. There has been no independent review.
 No human has read this.
 
+* On the [deterministic crossing path](#when-the-two-tests-require-different-cuts)
+  use 16 steps per floor and restrict **all** cuts to nodes. No
+  extra step is needed for the first gap. The grid minimum for
+  $Q_2$ lies in $[0.701529,0.701536]$, and both $J,Q_{23}$ give
+  values in $[0.926740,0.926746]$. Many splits tie on the linear
+  pieces, so use the raw rational scores with common denominator
+  after scaling, keeping all ties. The checker rounds edge costs
+  outwards to millionths with $2.618969<T<2.618970$. This checks
+  the construction on a grid. The continuous crossing follows from
+  the separate argument above.
 * On the preceding height box with peak 8, divide each observation
   step into nine cut steps. At $q=K=100$ the lower bounds above $b$
   are respectively $0.17,0.18,0.81$. Hence the joint test alone

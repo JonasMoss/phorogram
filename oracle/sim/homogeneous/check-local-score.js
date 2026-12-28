@@ -144,13 +144,14 @@ function certify(g) {
 // For every pair of moving endpoint cells, bound the best two- and
 // three-bin challengers from below. Interior cuts use fixed grid nodes.
 // The first gap reserves one step for movement of the starting cut.
-function localScores(g) {
+function localScores(g, fixedEndpoints = false) {
+    const margin = fixedEndpoints ? 0 : 1;
     const {m,n,edge} = g;
     const pair = [], joint = [];
     for (let a = 0; a <= n; ++a) {
         const two = pair[a] = [], both = joint[a] = [], fixed = [];
-        for (let b = a+2*m+1; b <= min(n,a+6*m); ++b) {
-            for (let x = a+m+1; x <= b-m; ++x) {
+        for (let b = a+2*m+margin; b <= min(n,a+6*m); ++b) {
+            for (let x = a+m+margin; x <= b-m; ++x) {
                 const first = edge(a,x,1).lower;
                 const split = first+edge(x,b,2).lower;
                 if (two[b] === undefined || two[b] < split) two[b] = split;
@@ -160,7 +161,7 @@ function localScores(g) {
                 }
             }
             both[b] = two[b];
-            for (let x = a+2*m+1; x <= b-m; ++x)
+            for (let x = a+2*m+margin; x <= b-m; ++x)
                 both[b] = max(both[b],fixed[x]+edge(x,b,2).lower);
         }
     }
@@ -395,7 +396,55 @@ function widePeak(A, tube, error, refine, cap) {
     return problem(2,inc,tube,100,cap,refine,error);
 }
 
+// The deterministic crossing in floor units. On this path many splits
+// tie exactly. Keep them all, using a common denominator for raw scores.
+// The cut grid includes -1-1/16, -1/16, 1 and the half-integer lattice.
+function exactCrossing(log) {
+    const m = 16, n = 12*m, M = BigInt(m), scale = 1000000n;
+    const common = factorial(6n*M);
+    const t = [2618969n,2618970n];
+    check(1000n*t[0]**2n < 6859n*scale**2n && 6859n*scale**2n < 1000n*t[1]**2n);
+    const heights = Array.from({length:n+1},(_,i) => {
+        const x = Math.abs(i-6*m);
+        return BigInt(x+5*min(x,m)); // units 2/(5*m)
+    });
+    const cache = new Map();
+    function edge(i,j) {
+        const key = i*(n+1)+j;
+        if (cache.has(key)) return cache.get(key);
+        const l = BigInt(j-i), change = heights[j]-heights[i];
+        const score = common*change**2n/l;
+        check(common%l === 0n);
+        // d=1.9, T=d^(3/2), A=6859/12000. Enclose v - T*midpoint.
+        const h = 10n*M*l*scale;
+        const r = add(pt(4n*change*M*scale),mul(pt(-5n*l*BigInt(i+j-n)),t));
+        const overlap = BigInt(max(0,min(j,7*m)-max(i,5*m)));
+        const den = 12000n*M*M*h*h*19n*M;
+        const bounds = sq(r).map(u => {
+            const num = 6859n*l*l*h*h+12000n*M*M*u;
+            return Number(5n*scale*overlap*num/den);
+        });
+        const out = {lower:score,upper:score,cost:bounds[0],high:bounds[1]+1};
+        cache.set(key,out);
+        return out;
+    }
+    const g = {m,n,edge,cap:2000000};
+    const scores = localScores(g,true);
+    const upper = {...g, edge:(i,j) => {
+        const e = edge(i,j);
+        return {...e,cost:e.high};
+    }};
+    const bounds = ['two','pair','joint'].map(mode =>
+        [localBound(g,scores,mode),localBound(upper,scores,mode)]);
+    let rigid = 0;
+    for (let i = 3*m/2; i < 21*m/2; i += m) rigid += edge(i,i+m).high;
+    check(bounds[0][1] < 703000 && rigid < 693000 && bounds[1][0] > 926000);
+    check(bounds.join() === '701529,701536,926740,926746,926740,926746');
+    log('Exact grid scores, cost intervals in millionths: '+JSON.stringify(bounds));
+}
+
 function checkLocal(log) {
+    exactCrossing(log);
     for (const g of [widePeak(8,50n,0n,1,200),
                      problem(2,Array(24).fill([39980n,40020n]),200n,100,100),
                      problem(2,peak(2,0,0n),0n,100,100)]) {
