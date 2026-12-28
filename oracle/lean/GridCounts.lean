@@ -4,6 +4,7 @@ public import GridCounts.GridOrder
 public import GridCounts.Coarse
 public import GridCounts.Cone
 public import GridCounts.ConeGaussianModel
+public import GridCounts.ConeWeakTrial
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -29,8 +30,9 @@ GridCounts.Cone treats the common knot in ratio-one-general.md, §3, Lemma 1.
 It covers finite histogram minimizers on a reference path event and the
 discrete cone, guard and trial estimates. GridCounts.ConeGaussianModel also
 proves the Gaussian common-knot rate on finite intervals and on the line,
-including existence and fixed-price uniqueness. The sample application
-still needs the Poisson approximation and uniform trial probability.
+including existence and fixed-price uniqueness. GridCounts.ConeWeakTrial
+gives the coarse probability under weak convergence on compact windows.
+The sample application still needs this convergence and the growing guards.
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.

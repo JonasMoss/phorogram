@@ -1,4 +1,5 @@
 import GridCounts.ConeGaussianModel
+import GridCounts.ConeWeakTrial
 
 open OracleCount.GridCone
 
@@ -22,6 +23,8 @@ open OracleCount.GridCone
 #check StrictTube
 #check StrictTube.sample
 #check regular_coarse_probability
+#check weak_moving_success
+#check weak_coarse_probability
 #check Trial.miss
 #check Cheap.neighbours
 #check Cheap.residual
@@ -115,6 +118,8 @@ open OracleCount.GridCone
 #print axioms CentralGrid.finish
 #print axioms StrictTube.sample
 #print axioms regular_coarse_probability
+#print axioms weak_moving_success
+#print axioms weak_coarse_probability
 #print axioms GuardMGF.infinite
 #print axioms GuardMGF.gaussian
 #print axioms GuardMGF.poisson
