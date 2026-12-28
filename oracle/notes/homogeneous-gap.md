@@ -2793,6 +2793,9 @@ even though each test alone allows a cheaper list. The [sum over 32
 levels](knot-noise.md#how-much-do-crossings-contribute) also credits
 gains on paths that stay on one side of the benchmark. The
 [total increment ceiling](knot-noise.md#what-the-total-increment-can-certify)
-shows why the heights at the interior cuts matter. Bounding the
+shows why the heights at the interior cuts matter. The [bridge
+test](knot-noise.md#where-the-two-bin-test-can-still-win) uses these
+heights and [excludes almost rigid lists](knot-noise.md#overlapping-triples-in-narrow-strips)
+on a positive fraction of paths. Bounding the
 mean of the [joint minimum](knot-noise.md#testing-every-triple) remains open.
 A bound at this pair would still leave the other widths and prices to check.

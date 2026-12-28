@@ -37,6 +37,9 @@ a lower sum above $0.321295$ for the local test at zero price.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test.
+After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
+use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
+there rules out even a freely translated unit lattice on most paths.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
@@ -3263,6 +3266,346 @@ costs more than $2/(8d)$. These are necessary conditions for this
 particular sum. This deduction has had no independent review.
 No human has read this.
 
+### Where the two-bin test can still win
+
+**Proposition (Paper).** Work in floor units at any $d>0$ and zero
+price, with $Y(x)=W(x)+Tx^2/2$, $T=d^{3/2}$. For a list passing
+[the three-bin test](#testing-every-triple), a triple with cuts
+$a,j,k,b$ needs the two-bin comparison only at
+$$
+ x\in I=(b-2,a+2)\subseteq (j,k).
+$$
+Take $I$ empty if the span is at least four. These intervals are
+disjoint for different triples. **None** of the three-bin tests
+on the list needs any path value in their interiors.
+
+Indeed any challenger with one width at least two can split that
+bin without losing score. Both widths are below two precisely on
+$I$, where both exceed one since $b-a\ge3$. A three-bin challenger
+must have its first cut at most $b-2$ and its second at least $a+2$.
+Every triple to the left ends at or before $k$, so all its feasible
+interior cuts are at most $k-1\le b-2$. The same argument on the
+right excludes cuts below $a+2$. This also excludes the two-bin
+tests from neighbouring triples.
+
+Write $S$ for the total score of the old three bins and $L_{ab}$ for
+the line joining the two data values at $a,b$. Completing the square,
+the test at $x$ is exactly
+$$
+ |Y(x)-L_{ab}(x)|\le
+ \sqrt{\frac{(x-a)(b-x)}{b-a}
+       \left(S-\frac{(Y(b)-Y(a))^2}{b-a}\right)}. \tag{B}
+$$
+For a deterministic list, expose the path outside the intervals $I$.
+Use increments from the left edge of the window throughout, so that
+pinning the original noise at zero gives no extra observation inside
+an interval. Conditional on the exposed path, the three-bin tests
+and the loss are known. If those tests pass, the probability of
+passing the two-bin tests is the product of the probabilities of
+(B) on the separate intervals. On each interval the remaining data
+are the chord between **its own** endpoints, plus an independent
+Brownian bridge and the quadratic signal minus its chord there.
+
+**Moving cuts.** A product bound also works for a whole deterministic
+box of cuts. Give cut $i$ the range $[l_i,r_i]$ and hide just
+$$
+ I_i^0=(r_{i+3}-2,l_i+2)
+$$
+for the triple beginning there. Discard geometrically impossible
+boxes first. Each nonempty interval lies inside the corresponding
+$I$ for every list in the box. Expose the rest as before. Retain all
+lists meeting a given upper bound on loss, all three-bin tests and
+all two-bin tests outside the hidden intervals. These conditions use
+only exposed data. For (B) on each $I_i^0$ take the least lower edge
+and greatest upper edge over the retained lists at each $x$. If
+there is no retained list, the box fails. Otherwise the product of
+the conditional probabilities of staying between these widened
+edges bounds from above the chance of any qualifying list. This
+allows different lists at different points. It avoids conditioning
+on cuts selected using the unseen bridges.
+
+In fact the pathwise test using the widened edges converges as the
+maximum box diameter goes to zero. A qualifying list always passes.
+Conversely, take a sequence of passing boxes and a converging
+subsequence of retained lists of fixed count. The three-bin tests
+and the loss bound are closed. Every $x$ in a limiting open $I$ is
+eventually in $I_i^0$. The two edges there converge to (B) for the
+limiting list by continuity, since all lists in a box approach the
+same limit. This proves the converse. For measurability, outside
+the hidden intervals one can impose (B) throughout the closed
+interval $[b-2,a+2]$ when $b-a\le4$, including its endpoints
+where splitting is available. The exposed portions have endpoints
+varying continuously until a portion disappears, with the test
+automatic at a collapsed span of four. Thus retained sets are
+compact, and the extrema in the widened edges are measurable by
+compact projection. Testing them on a countable dense set suffices
+by continuity in $x$. This proof has had no independent AI review.
+No human has read this.
+
+### Overlapping triples in narrow strips
+
+**Proposition (Computer-assisted).** At $d=1.9$ use the radius-six
+window with outer cuts in $[-6,-4]$ and $[4,6]$ in floor units. Allow
+all lists with widths $w_i$ at least one and total spare length
+$\sum_i(w_i-1)\le\sigma$. The following are lower bounds on the
+probability that **every** such list admits a replacement of three
+consecutive bins by two, with both widths strictly above one and
+unpriced score gain strictly above $0.01$.
+
+| $\sigma$ | Lower probability |
+|---:|---:|
+| 0 | 0.862 |
+| 0.0001 | 0.823 |
+| 0.0005 | 0.701 |
+| 0.001 | 0.552 |
+
+In particular the first line allows the lattice phase to depend on
+the whole path. The [four particular phases](#why-moving-the-cuts-alone-cannot-suffice)
+on the ten-bin spans are all defeated with probability above
+$0.9999896$. Even allowing every cut on those spans, including the
+two outer ones, to move right by up to $0.002$ while respecting the
+floor, the probability is above $0.9994$. No three-bin optimality
+assumption is needed. A price $\lambda\ge0$ adds $\lambda$ to the gain.
+This excludes nearly rigid witnesses for the cheap three-bin fits.
+A different list could still have equally low loss. This proof and
+the program have had no independent AI review. No human has read this.
+
+**Covering all phases.** Let $P_m(h)$ bound the probability that
+some list of $m$ consecutive bins, with cut $j$ in the strip
+$[x+j,x+j+h]$ for $0\le j\le m$, escapes all such improvements.
+The bound is uniform in deterministic $x$ by affine invariance.
+For $0<h<1$, $2\sigma\le h$, the failure probability in the table
+is at most
+$$
+ P_8(h)+\left\lceil\frac{1+\sigma}{h-\sigma}\right\rceil P_9(h). \tag{S}
+$$
+Indeed there are at least eight bins. With eight, every cut is
+within $\sigma$ of $-4+j$. Otherwise take the last cut at or before
+$-4$. It lies in $[-5-\sigma,-4]$ and has at least eight bins
+following it. If there are only eight, those bins give the previous
+case. If there are at least nine, cover the starting cut by intervals
+of width $h-\sigma$. The next nine cuts have accumulated at most
+$\sigma$ additional displacement. Brownian motion can be extended
+beyond the window for this cover.
+
+**One bridge per triple.** Fix the strips and write $g=1-h$.
+Use $g$ as the length unit and $\sqrt g$ as the vertical unit,
+preserving scores. Each gap between successive strips now has
+length one. The strips have length $s=h/g$. Expose the independent
+standard normal noise increments of all the gaps. The strips still
+carry independent Brownian motions, independent also of the bridges
+inside the gaps. A strip of length zero contributes zero throughout.
+
+For one triple call its three gap increments $X_1,X_2,X_3$ and their
+mean $\bar X$. Subtract a common affine slope to centre the data
+increments on these gaps. With $F=T\sqrt g$, the new gap increments
+and the drift slopes at the four strip centres are
+$$
+ z_i=X_i-\bar X+(i-2)F,\qquad
+ \mu_j=(j-3/2)F-\bar X\quad (0\le j\le3).
+$$
+The drift on each strip differs from its centre by at most
+$\delta=Fh/2$. At fraction $u$ of the middle gap the data are its
+chord minus $B(u)+Fg\,u(1-u)/2$, with $B$ a standard bridge. This
+whole gap is available for the new cut. Its interior gives both
+widths strictly above the floor. Continuity extends a necessary
+inequality for escape to both ends.
+
+Use the [trial score](#a-count-bound-using-only-three-bins-against-two)
+$2f\Delta Y-lf^2$ at height $f$ on length $l$. Use $z_i$ on the old
+bins and take the two new heights
+$$
+ f_L=-(2-u)D/3,\qquad f_R=(1+u)D/3,
+$$
+with $D>0$ chosen from the gap increments. On each old bin add the
+empirical gain $R_i=(\Delta Y-lz_i)^2/l$ to its trial score. The new
+trial score on the gaps is
+$$
+ -2D[z_1+u z_2-B(u)-Fg\,u(1-u)/2]-D^2(1+u)(2-u)/3.
+$$
+Thus escape requires
+$$
+ B(u)+C u(1-u)/2\le (1-u)(K+z_1)+u(K-z_3)+V(u),
+$$
+where
+$$
+ C=Fg-D/3,\qquad K=\frac{\sum z_i^2+0.01}{2D}+D/3.
+$$
+Here $2D V(u)$ is the old minus new trial score on the strip pieces
+plus $\sum R_i$. Both $K+z_1$ and $K-z_3$ are nonnegative since
+$\sum z_i^2\ge3z_j^2/2$ for each $j$. For fixed old cuts $V$ is
+convex in $u$ because the new heights are affine. Bound it by its
+endpoint interpolation and add $(-C)_+/8$ to both ends to replace
+$C$ by $C_+$. We next bound both endpoints simultaneously over all
+choices of old cuts.
+
+**The strip errors.** At $t=0,1$ evaluate $f_L,f_R$ at $u=t$.
+Let $a_t$ denote $K+z_1$ or $K-z_3$ respectively plus the curvature
+allowance $(-C)_+/8$. Put $q_{iL}=(z_i-f_L)/D$ and likewise for
+$R$. The noise part of the strip trial difference divided by $2D$
+is bounded by a random variable $U_t$. On the first strip take the
+supremum of the suffix increment times $q_{1L}$, and on the last
+the supremum of the prefix increment times $q_{3R}$. On the second
+strip maximise the sum of prefix and suffix increments weighted by
+$q_{1L},q_{2L}$ at a common cut. On the third use $q_{2R},q_{3R}$.
+Add the four suprema. Reflection gives the mean, since a weighted
+prefix and suffix sum equals a multiple of the whole increment
+plus a multiple of the prefix. Thus
+$$
+ m_t=E U_t=\sqrt{2s/\pi}
+ (|q_{1L}|+|q_{1L}-q_{2L}|+|q_{2R}-q_{3R}|+|q_{3R}|).
+$$
+On a finite grid of possible cuts $U_t$ is a maximum of linear
+forms in independent standard normals. The squared Euclidean
+norms of their coefficient vectors are at most
+$$
+ \tau_t^2=s[q_{1L}^2+\max(q_{1L}^2,q_{2L}^2)
+                  +\max(q_{2R}^2,q_{3R}^2)+q_{3R}^2].
+$$
+For $p=8,12$ this gives
+$$
+ \|a_t+U_t\|_p\le\sqrt{(a_t+m_t)^2+(p-1)\tau_t^2}.
+$$
+
+Here is a proof of this moment bound. For a $\tau$-Lipschitz
+function $U$ of a standard normal vector and increasing smooth
+$\psi$ with polynomially bounded derivative,
+$\operatorname{Cov}(U,\psi(U))\le\tau^2 E\psi'(U)$.
+Indeed interpolate the correlation of two normal vectors from
+zero to one. Differentiating $E[U(X)\psi(U(Y))]$ in the correlation
+gives $E[\nabla U(X)\cdot\nabla U(Y)\psi'(U(Y))]$ by Gaussian
+integration by parts. Smooth the maximum first and pass to the
+limit. For independent standard normal $Z$ interpolate
+$$
+ a+E U+\sqrt v(U-E U)+\sqrt{1-v}\,\tau Z.
+$$
+Writing $J$ for this expression, the derivative of $E J^p$ is
+$$
+ \frac{p}{2\sqrt v}E[(U-E U)J^{p-1}]
+ -\frac{p(p-1)}2\tau^2 E J^{p-2}\le0
+$$
+by integration by parts in $Z$ and the covariance bound conditional
+on $Z$. At zero
+the normal moment is at most $((a+E U)^2+(p-1)\tau^2)^{p/2}$
+by the binomial expansion, since
+$\binom p{2j}(2j-1)!!\le\binom{p/2}j(p-1)^j$.
+Dense grids give the claim by continuity and domination by strip
+suprema with all moments finite.
+
+For the drift part use $(f-\mu)^2-(z-\mu)^2\le(f-\mu)^2$ at the
+actual drift $\mu$. Assign $f_j=f_L$ for $j=0,1$ and $f_R$ otherwise.
+For $R_i$ the gap has zero residual and $l\ge1$. The noise residual
+on the two adjacent strips has absolute supremum with $L^{2p}$ norm
+at most $k_p\sqrt s$, where
+$$
+ k_p=\sqrt2\,[4(2p-1)!!]^{1/(2p)},\qquad k_8<3.83,\quad k_{12}<4.52 .
+$$
+Indeed the positive supremum is bounded by the sum of two independent
+absolute normals of variance parameter $s$, by reflection. Its
+$2p$th moment is bounded by twice the moment of the sum of the
+signed normals, by symmetry of the two same-sign quadrants. Double
+again for the negative supremum. The drift residual is at most
+$s[2\max(|X_i|,F/2)+2\delta]$ since $\mu_{i-1}-z_i$ and
+$\mu_i-z_i$ equal $-X_i\mp F/2$.
+
+Take the positive part after adding the drift bound and the suprema
+of the empirical gains divided by $2D$ to $a_t+U_t$. This gives nonnegative random
+endpoints $A,B'$ for the upper line on the bridge, depending only
+on strips and gap totals. By the triangle inequality their respective
+$p$-norms are at most $A_p,B_p$ given at $t=0,1$ by
+$$
+ \sqrt{(a_t+m_t)^2+(p-1)\tau_t^2}
+ +\frac{s\sum_j(|f_j-\mu_j|+\delta)^2+
+ \sum_i(k_p\sqrt s+s[2\max(|X_i|,F/2)+2\delta])^2}{2D}.
+$$
+
+**Combining overlapping tests.** Given the gap totals and strips,
+let $P$ be the probability that the middle bridge plus
+$C_+u(1-u)/2$ stays below the line from $A$ to $B'$. Use
+[(C3)](#a-count-bound-using-only-three-bins-against-two) with
+$v=A+B'$, $b=B'-A$ and any $0\le\beta\le C_+$. Its tilting
+proof only requires the added coefficient to be at least $\beta$.
+For zero endpoints use continuity or reflection. For any line
+$c-ev\le R(v)$ on $v\ge0$ with $e\ge0$ and $\beta c\le2$,
+$$
+ P\le1-e^{-Z},\qquad
+ Z=(2-\beta c)AB'+\beta e AB'(A+B')+\beta^2/24 .
+$$
+Taking norms over the strips given the gap totals, Hölder gives
+$$
+ \|Z\|_4\le W=(2-\beta c)A_8 B_8+
+ \beta e A_{12}B_{12}(A_{12}+B_{12})+\beta^2/24.
+$$
+Then $\|P\|_4\le1-e^{-W}$ by Jensen since
+$x\mapsto (1-\exp(-x^{1/4}))^4$ is increasing and concave.
+Its derivative at $x=y^4$ is $e^{-y}[(1-e^{-y})/y]^3$.
+
+Escape for the entire list requires all these bridge events
+simultaneously. Their conditional probabilities multiply because
+each uses a different middle gap. To average the product over
+strips, group the triples by starting index modulo four. Apply
+Hölder with exponent four to the four groups. Within each group
+the sets of four strips are disjoint. This bounds the probability
+given the gap totals by the product of the individual $1-e^{-W}$
+bounds. The argument covers even cuts selected using **all** the
+bridges, since each upper line works simultaneously for its
+whole family of triples.
+
+**Integer calculation.** The [checker](../sim/homogeneous/check-local-strips.cpp)
+divides $[-6,6]$ into cells of width $1/50$ for the independent
+standard normal gap increments. For three successive cell indices
+$i,j,k$ let $w_{ijk}$ be the resulting upper bound on $1-e^{-W}$
+and $p_i$ an upper cell mass. Start with $M_{ij}=p_i p_j$.
+Each additional bin replaces the array by
+$$
+ M'_{jk}=p_k\sum_i M_{ij}w_{ijk}.
+$$
+Sum the entries and add $2.1\cdot10^{-9}$ per bin for the tails,
+using $2\varphi(6)/6$ as an upper bound. The following upper
+bounds, rounded up, give the table by (S) and the four fixed
+phases by a union bound.
+
+| $h$ | $P_8$ | $P_9$ | $P_{10}$ |
+|---:|---:|---:|---:|
+| 0 | 0.00006377 | 0.000012834 | 0.000002597 |
+| 0.00045 | 0.00024685 | 0.000061777 | 0.000015473 |
+| 0.002 | 0.00133904 | 0.000445306 | 0.000148102 |
+
+The program uses the following enclosures.
+
+* The centred slopes use only the two differences of cell indices.
+  For the remaining terms bound $|\bar X|$ by the first of
+  $0.5,1,1.5,6$ covering the three cells' mean range. Maximise
+  the convex drift sum at the two ends of this symmetric interval.
+  Bound $|X_i|$ by this mean bound plus the maximum deviation of
+  $X_i$ from the mean.
+* Try $D$ close to $0.96$ and $1$ times
+  $\sqrt{3\sum z_i^2/2}$ at the cell centres, raised to at least
+  one. Keep the smaller probability bound. For each trial the two
+  expressions $K+z_1,K-z_3$ are convex, so use the eight vertices
+  in the increments, enlarging the two outside cells for rounding
+  of $F$. A centred increment has uncertainty at most two thirds
+  of a cell width and a pair difference at most one width, before
+  that rounding.
+* The Mills ratio is the integral of $\exp(-vu-u^2/2)$ over
+  $u\ge0$. It is convex with derivative $vR(v)-1$. Use lines
+  below its tangents at $1/2,3/4,1,3/2$. The checker verifies
+  each intercept and slope by integrating the degree 15 and 16
+  Taylor bounds on $\exp(-vu)$ there, starting with
+  $1.2533141<\sqrt{\pi/2}<1.2533142$. For each line try the
+  quadratic minimiser in $\beta$ rounded up and clipped to the
+  allowed range, also allowing zero.
+* Use scales $10^9$ for the cell calculations and $10^{18}$ for
+  the array. Products and quotients round outwards. Square roots
+  use integer comparisons to correct floating point guesses.
+  Use $\sqrt{2/\pi}<0.798$ for the mean strip errors.
+  For normal masses use 32 midpoint panels per cell,
+  $1/\sqrt{2\pi}<0.398942281$ and $|\varphi''|\le1/2$.
+  For $0\le x<24$ bound $e^{-x}$ by $(1-x/N)^N$ and
+  $(1+x/N)^{-N}$ with $N=2^{24}$, rounding outwards at
+  $10^{-18}$ at the start and each squaring. Beyond this range
+  use $[0,10^{-9}]$.
+
 ### A tent of arbitrary height
 
 **Proposition (Paper).** Use the units and notation of [the height barriers](#grouping-paths-by-height-barriers).
@@ -3805,8 +4148,9 @@ The central average is over $[-d,d]$. The outer cuts may vary on each
 path. By (W) this would imply $R(1.9,0)>r_*$. The
 [comparison over all pairs](homogeneous-gap.md) would still be open.
 
-From the repository root run these checks with Node.js and
-Python 3, without extra packages or saved simulation output.
+Run these checks from the repository root with Node.js, Python 3 and
+a C++17 compiler supporting 128-bit integers. They need no extra
+packages or saved simulation output.
 
 ```sh
 node oracle/sim/homogeneous/check-local-score.js
@@ -3816,6 +4160,9 @@ python3 oracle/sim/homogeneous/check-local-pairs.py
 python3 oracle/sim/homogeneous/check-local-phases.py
 python3 oracle/sim/homogeneous/check-local-replacement.py
 python3 oracle/sim/homogeneous/check-local-triples.py
+g++ -std=c++17 -O3 -fsanitize=undefined -fno-sanitize-recover=all \
+  oracle/sim/homogeneous/check-local-strips.cpp -o /tmp/check-local-strips
+/tmp/check-local-strips
 ```
 
 Read the [peak example](#checks-on-paths-with-a-central-peak) for
@@ -3838,12 +4185,16 @@ already checks one height box at a time. Aim for a sum of eight in
 the [32-level test](#how-much-do-crossings-contribute). The
 [total increment ceiling](#what-the-total-increment-can-certify)
 rules out reaching eight by refining the outward maxima alone.
-Keep the height of the common cut. Group possible cuts by intervals
-inside the central window and bound the two separate noise increments
-using that same height. Compare each triple with a cut at the lowest
-available height between its outer cuts, then refine the outside
-cells only for lists still cheap. The [four-phase bound](#why-moving-the-cuts-alone-cannot-suffice)
-gives a necessary frequency for the three-to-two test. Take the
+Keep the common cut height when bounding the two noise increments.
+For a box of cuts expose the path outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
+and first discard lists that are too expensive or fail a three-bin
+test. Bound the widened bands (B) only for the surviving lists.
+The [strip calculation](#overlapping-triples-in-narrow-strips) handles
+tiny total spare length, with no loss cutoff. Extend it to boxes
+with wider bins near the centre, using the loss cutoff to narrow
+the bands. Several boxes may pass on the same path. The [four-phase
+bound](#why-moving-the-cuts-alone-cannot-suffice) concerns the gain
+in the minimum, which need not rise when one list fails. Take the
 larger of the [centred pair](#pairing-points-one-bin-apart) and a
 box sum at each level unless disjointness is proved. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
 rules out relying on large peaks alone.
