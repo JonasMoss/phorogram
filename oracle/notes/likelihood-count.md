@@ -20,9 +20,11 @@ At $w=1/n^2$ itself we can [control the corrected scores](#the-corrected-scores-
 without yet identifying the same-sample loss.
 All widths between $n^{-K}$ and $n^{-2}$ are open for the loss on
 the same sample, as is $w=1/n$. Here $K$ is large and not computed.
+For a different experiment with observation cuts see
+[the RMG result](#the-rmg-penalty-at-one-over-n) below.
 The first conclusions are for $f=1/2+x$ only.
 
-An AI agent refereed this note at commit 08538e8f and found one estimate
+An AI agent refereed the original sections at commit 08538e8f and found one estimate
 to repair ([report](../reviews/growing-count-cic-referee.md)). The repair is in the text. No human has read this.
 The [scan bounds](#scan-bounds) are the least detailed step.
 
@@ -1098,3 +1100,247 @@ Since $R_k^0\ge n^{1/3}$, division by $\rho_k$ gives the first
 limit, with polynomial control on the exceptional event. Comparing
 the selected criterion to that at a minimum of $\rho$ gives
 the second, using $D_k\le C nL$ on the exceptional event.
+
+## The RMG penalty at one over n
+
+**Paper.** Here is a result with a count cap. Use the irregular arm
+only, $f(t)=1/2+t$ on the known unit interval, iid data, $w=1/n$,
+and allow all cuts at the first $n-1$ order statistics, allocating
+the observation **to the left**, as in [the benchmark](../sim/lscount/penalty.cpp).
+Every bin is occupied. No smoothing is needed. Maximise ordinary total
+log likelihood at each feasible count, with empirical heights. Subtract
+$$
+ p(k)=\log {n-1\choose k-1}+k-1+(\log k)^{5/2}
+$$
+to choose the count. Use exact optima with measurable ties. Write
+$D=n\,{\rm KL}(f\Vert\hat f)$, $L=\log n$, $x=2L/3$,
+$h=(x/n)^{1/3}$, $d=1/h$, $T=dx$. Put
+$$
+ a=f'^2/(24f),\qquad b=(\int a^{1/3})^3,\qquad
+ G(u)=b/u^2,\qquad u_0=(2b)^{1/3},\qquad g_0=u_0/2 .
+$$
+For any deterministic cap $K$ with $\liminf K/d>u_0$ and
+$K\le n^{1-\epsilon}$ for fixed $\epsilon>0$, RMG satisfies
+$$
+ \hat k/d\to u_0\quad\text{in probability},\qquad
+ D_{\hat k}/T\to g_0\quad\text{in }L^1.
+$$
+For $\limsup K/d\le 2u_0$ this also proves attainment of the count
+oracle on the capped list. The count cap is an additional restriction.
+The question here is forward KL, distinct from the squared error
+question in [Fit then count](fit-then-count.md#4-the-rmg-penalty-with-an-imposed-width-of-1n-is-a-separate-question).
+No AI agent has refereed this argument and no human has read it.
+
+### A scan on observation endpoints
+
+Use Poisson coordinates $s=nP[0,t]$. Write $r$ for the count, $y$
+for the length in these coordinates and
+$$
+ A=r\log(r/y)-r+y,\qquad J=y\log(y/r)-y+r .
+$$
+The training gain over truth is $\sum A-B-X$, where
+$B=n\sum\int_I f\log(f/f_I)$ and $X$ is the centred sum of
+$\log(f/f_I)$ on the bins. Exactly $D=B+\sum J$.
+Here $f_I=P(I)/|I|$. With failure $O(n^{-10})$ we use the interval
+and cross term bounds of [the scans above](#scan-bounds), giving
+$|X|\le C(n^{1/3}+\sqrt{Bn^{1/3}})$ and $A\le CL$ on every
+admissible bin. Indeed $y\ge1/2$ and Poisson deviance tails apply at
+observation anchors as detailed below. Also $J\le C\log L\, A$,
+by comparing the two functions of $r/y$, since $r\ge1$ and
+$y/r\le C L$ by interval concentration. Everywhere $D=O(nL)$.
+
+Call a bin long for $y\ge nh/L^8$. The following simultaneous bounds
+hold with the same failure convention.
+
+1. Long bins have total excess over $C\log L$ per bin at most
+   $d/L^{10}$. In disjoint singles or touching pairs the sum of
+   the $A$'s has total excess over $x+C\log L$ per group at most
+   $d/L^{10}$.
+2. For $d\le k\le n^{1-\epsilon}$ the sum on any $k$ bins of a
+   partition is at most
+   $\lceil k/2\rceil(\log(n/k)+C\log L)+O(k/L^2+L)$.
+
+For the long bound use the rounded dyadic grid proof above with
+$O(d L^C)$ boxes. More explicitly, group lengths by factors two
+starting at $nh/L^8$, round both endpoints on a mesh of the lower
+length divided by $L^6$, changing $A$ by $o(1)$ on the interval
+event. Indeed the centred count changes by
+$O(\sqrt{yL/L^6}+L)$, and the quadratic expansion has remainder
+$O(L^{3/2}/\sqrt y)$. At any fixed grid bin the tail is $\le2e^{-s}$
+at level $s$. For each size class retain every fourth witness so
+rounded intervals are disjoint. The factorial bound for $m$ such
+witnesses is $(2\,\#\text{boxes}\,e^{-s})^m/m!$ before conditioning
+on total count. Choose $s=C\log L$ large, $m=\lceil d/L^{14}\rceil$.
+The same calculation from length $L^{50}$ upwards at $s=x-C_0$
+for any fixed $C_0$ excludes all but $O(d/L^{10})$ such bins:
+there are $O(n L^{12-50})$ boxes.
+
+For the other assertions condition a rate-one Poisson process to have
+$n$ points, at cost $O(\sqrt n)$ on failure probabilities. At an
+inserted observation the spacings to either side have independent
+exponential laws. An interior interval to the $r$th neighbour uses
+$r$ spacings. For each side the chance of any $A\ge s$, $A\le CL$,
+with $1/2\le y\le n$, is at most $L^C e^{-s}$. To see this, for
+each exponential rate $q>0$ use the mean-one martingale
+$q^r e^{(1-q)y}$ in the number of spacings. At $q=r/y$ its log is
+$A$. A rate within $O(1/\sqrt r)$ in log scale costs $O(1)$.
+For $r\le C' L$ take a mesh $L^{-1/2}$ in log rate on a range
+$O(\log L)$ by $A\le CL$ and $y\ge1/2$. For larger $r$ group by
+dyadic $R\le r<2R$ and use mesh $R^{-1/2}$ on a range
+$O(\sqrt{L/R})$ around zero. In particular for $y\le L^{50}$
+the total number of rates is only $O(\sqrt L\log L)$. Use the
+maximal inequality and sum. To obtain the initial $A\le CL$ bound
+one can instead use the fixed-$r$ gamma Chernoff bound and sum over
+$r\le n$ and anchors. Endpoint bins need only the interval bound for
+large $y$ and a direct endpoint scan for small $y$ (the last length
+uses one extra exponential, or use the reversed Poisson count process).
+Their total is $O(L)$ and they can be charged separately.
+
+For pairs use the middle observation as anchor and both scans, summing
+over integer levels. For disjoint witnesses retain every other one to
+avoid shared endpoints. For $m$ retained witnesses the bound is
+$(n L^C e^{-s})^m/m!$. Indeed insert their anchors, expose the
+successive spacings only through the witnessing endpoints and integrate
+over disjoint intervals. Equivalently apply Poisson insertion to all
+the specified observations, with the void factor on each open spacing.
+To avoid counting all possible stopping indices, for each integer
+level and direction stop at the first crossing on that side (include
+the restrictions on $y,A$). This only shrinks supports. The resulting
+integrals factor after dropping disjointness. For singles use the left
+anchor. Taking $m=\lceil d/L^{13}\rceil$ at $x+C\log L$, or
+$m=\lceil k/L^4\rceil$ at $\log(n/k)+C\log L$, proves the assertions
+after increasing $C$ and summing over counts. In the second case pair
+consecutive bins throughout the partition.
+
+### Long bins at the critical price
+
+Round the cuts of the population trial with $\sim u_0 d$ bins of
+equal $\int a^{1/3}$ to nearby observations. With the stated failure
+probability the shifts are $O(L/n)$. Taylor expansion gives
+$B/T=g_0+O(h)$ up to an additional $O(1/d+L/(nh))$ for rounding.
+For any partition with $B=O(T)$ the largest width is $O(h^{2/3})$
+by the linear slope. On its long bins, writing
+$z_I=d\int_I a^{1/3}/\int a^{1/3}$, their bias divided by $T$
+is $(1+O(h^{2/3}))b\sum z_I^3/d$. These estimates follow from
+$\int_I f\log(f/f_I)=a(t_I)|I|^3+O(|I|^4)$ at any $t_I\in I$.
+
+The second scan bound and $p(k)\ge(k-1)\log((n-1)/(k-1))$
+force $k=O(d)$ for the penalised winner by comparison to this trial,
+since $\log(n/k)\ge\epsilon L$. Use $-B-X\le -B/2+C n^{1/3}$.
+The first scan now gives $B=O(T)$ and $X/T=O(L^{-1/3})$.
+Write $u d$ for the number of long bins and $z=k/d$.
+Short bins have total length $O(L^{-8})$, so Jensen gives
+$B/T\ge G(u)-O(L^{-8})$ and $u$ is bounded away from zero.
+Stirling gives $p(k)/T=z+O(\log L/L)$. The penalised cost relative
+to truth divided by $T$ is at least
+$$
+ B/T+u+\frac1T\sum_{\rm short}(x-A)_+-O(L^{-1/3}).
+$$
+One may also add $1/(2d)$ per disjoint short-short pair in this
+bound by retaining half the deficit sum and using the pair scan.
+The trial costs at most $g_0+u_0+O(L^{-1/3})$. Strict convexity of
+$G(u)+u$ gives $u=u_0+O(L^{-1/6})$, $B/T=g_0+O(L^{-1/6})$,
+total short deficit $O(TL^{-1/3})$, and $O(dL^{-1/3})$ adjacent
+short pairs. Also all but $O(dL^{-1/3})$ long bins have lengths
+between fixed positive multiples of $h$. Indeed the Jensen residual
+controls $\sum(z_I-\bar z)^2/d$ by expansion about their positive
+mean. Thus apart from $O(1+dL^{-1/3})$ exceptions each short bin
+has two such regular neighbours.
+
+For later comparison consider any fitted count $k\le(2u_0+o(1))d$
+whose $D/T$ is bounded. If $z\le u_0+o(1)$, projection alone gives
+$B/T\ge g_0-o(1)$. For $u_0<z\le2u_0+o(1)$ start from the same trial
+and insert $k-\lfloor u_0d\rfloor$ short bins at distinct internal
+cuts, up to $o(d)$ excess bins added by splitting. Each insertion
+can earn $x-O(\log L)$ within distance $h/L^3$ of the prescribed
+cut. In Poisson coordinates seek a spacing of length in
+$[x-5\log L,x-5\log L+1]$ between successive observations.
+Use disjoint deterministic trials of length $2x$ with one point
+near the start and a second at the desired distance, no others
+between. There are $\gtrsim nh/(L^3 x)$ trials per window of success
+probability $\gtrsim e^{-x}L^5$, giving failure smaller than any
+inverse power of $n$ even after conditioning. The bias changes by
+$o(T)$. Thus the fitted training gain divided by $T$ is at least
+$-g_0+z-u_0-o(1)$ and at most $-G(u)+z-u+o(1)$ by the single scan.
+Consequently $u\to u_0$ and $D/T\ge g_0-o(1)$. This argument
+holds simultaneously, as the same trial serves all the counts.
+
+### Why most cuts carry no short bin
+
+This step distinguishes the observation grid from a Brownian scan
+with arbitrary real endpoints. Take a short bin between regular
+neighbours. Their fitted heights $l,r'$ differ from $f$ at the
+interface by $O(h)$ by interval concentration. Except at
+$O(d\log L/L)$ interfaces their deviations from their own population
+averages are $o(h)$: discard long neighbours with $A>\sqrt L$
+using the long scan (increase its $C$ if necessary). Consequently
+$\gamma=\log(r'/l)\asymp h$ by the positive slope.
+
+Use bin scores in Poisson form, sum of log heights on the observations
+minus $n$ times the integral of the heights. Refitting optimises this
+over unrestricted heights. Merge the short bin into the left at
+height $l$ without refitting. The cost of this change is at most
+$$
+ A+C(h\sqrt{yL}+hL+h^2y)=A+o(1)
+$$
+by expanding the Poisson deviance at mean $n l |I|$ instead of $y$,
+since $y<nh/L^8$. Deletion saves
+$p(k)-p(k-1)=\log(n/k)+1+o(1)\ge \log(nh)-C$.
+Thus $A\ge\log(nh)-C$ and even **after moving the merged cut**
+the gain from that movement at the two fixed heights cannot exceed
+$A-\log(nh)+C$. The scan above discards $O(d/L^{10})$ cases with
+$y>L^{50}$ or $A>x+C_1\log L$. It remains to allow movement gain
+$C_2\log L$.
+
+Anchor at the left short endpoint in Poisson coordinates, inserting
+an observation there. On the right skip $2L^{50}$ units to pass the
+short bin. On the left skip the same distance. Consider movements
+out to a further $R=n h L^{-2/5}$ on each side. All are feasible
+apart from snapping to an observation, costing $O(hL)=o(1)$ by the
+maximum spacing bound. Skipped pieces contain only polynomially
+many points in $L$ and cost $o(1)$ at the fixed heights. For a
+displacement of $s$ Poisson units to the right, the gain is
+$-\gamma$ times the count plus $n(r'-l)$ times the physical length.
+On the left the signs reverse. Taylor expanding the coordinate
+conversion at the anchor $t$ gives centred Poisson walks with opposite
+signs, plus opposite linear drifts with common coefficient
+$\alpha=(r'-l)/f(t)-\gamma$. The deterministic remainder is
+$O(h R^2/n)=O(1)$, including the negligible skipped lengths.
+Thus if $W_+,W_-$ denote the two signed centred walks, necessarily
+$$
+ W_\pm(s)\ \pm(\alpha/\gamma)s\ \le C(\log L)/h
+ \qquad (0\le s\le R).
+$$
+Importantly we need not condition on either fitted height.
+
+Here is a direct probability bound under the inserted Poisson law.
+The walks are independent and independent of the central scan.
+By the Komlós–Major–Tusnády strong approximation for iid centred
+unit Poisson increments (finite exponential moment), couple each
+to standard Brownian motion with uniform error $O(L)$ except with
+probability $O(n^{-10})$. Unit intervals cost the same by Poisson
+and Gaussian tails. After scaling time to one and space by $\sqrt R$,
+the barrier is $a_0=C(\log L)L^{-3/10}$. The unknown scaled drift
+is bounded by $\log L$ except with probability smaller than any
+power of $1/L$, by the two endpoint values. For a nonnegative drift
+the first Brownian motion must stay below $a_0$, the second below
+$a_0+t\log L$. For a negative drift interchange them. By reflection
+the probabilities are respectively $O(a_0)$ and
+$O(a_0(1+\log L))$ (for slope $b\ge0$ the second is
+$\Phi(a_0+b)-e^{-2a_0b}\Phi(b-a_0)$). Hence even allowing arbitrary
+drift costs $O(L^{-3/5}\log^3 L)$.
+
+The central scan probability is at most
+$C\sqrt L\log L/(nh)$ by the rate mesh above. These three tests
+use only $o(n)$ Poisson length around the anchor. Under the iid law
+given an observation there, their joint probability is bounded by a
+constant times the Poisson probability: the maximum point mass of
+the count on the unused region divided by $\Pr({\rm Pois}(n)=n-1)$
+is bounded. Regular neighbours ensure room on each side. Summing over
+the $n$ anchors gives expected count $O(d L^{-1/10}\log^4 L)$.
+On the good event each remaining short costs at most $CL\log L$
+in forward loss. Their total is therefore $o(T)$ in mean, including
+the previously discarded cases on that event. Long bins have
+$J=(1+o(1))A$ uniformly and total $O(d\log L)$ there. The exceptional
+event costs $O(nL)n^{-10}$. This proves both limits and, by the
+bounded-count comparison, the claimed capped attainment.
