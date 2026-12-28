@@ -2816,11 +2816,14 @@ $$
 These estimates use the expectation over unconditioned blocks.
 The distinction between $L^{.9}$ and $L$ matters for the first one.
 
-Use cells of length $U=L^{24}$ with a second grid shifted by
-$U/2$, so each counted gap lies in the middle half of some cell.
-Ignore cells within $3n^{.025}$ of block ends. Their expected
-number of high gaps is negligible by the single scan, also with
-the fixed block endpoints. Condition on the exterior and the
+Use three grids of cells of length $U=L^{24}$ with shifts
+$0,U/3,2U/3$. The midpoint of each counted gap lies within $U/6$
+of some cell centre. Since $U/6+L^4/2<U/4$ eventually, the entire
+gap lies in that cell's middle half. Ignore cells within $3n^{.025}$
+of block ends, including incomplete cells. Even counting all
+points there costs $O(d n^{-.09}(n^{.025}+U))$ in expectation,
+including a constant per block for gaps at the fixed endpoints.
+Condition on the exterior and the
 cell count, which may be restricted to $U\pm\sqrt U L$ by
 Poisson tails. On a subwindow of length $O(L^6)$, for counts
 $O(L^6)$, the conditional law has density ratio $1+o(1)$ against
@@ -2971,8 +2974,8 @@ on the affected gaps are $o(1)$.
 For a fixed exterior and count for which a retained winner in the
 band is possible, this proves a lower bound $c U e^{-s}$ for an
 optimal empty gap in the indicated shifted band. Compare with
-(25) and sum. The shifted bands have bounded overlap and so do the
-two grids. This proves (24).
+(25) and sum. Each planted spacing is counted in at most two
+shifted bands and at most one cell per grid. This proves (24).
 
 #### What small forward loss forces
 
