@@ -154,4 +154,58 @@ theorem centerTube_ae (h : IsBrownianReal W P) :
         (fun z => W (z-(-256)).toNNReal ω - W (-(-256:ℝ)).toNNReal ω) t := by
   simpa only [sub_self] using center_shift h (-256)
 
+/-- Both boundary heights and every reference height are in the flat
+buffers. Thus displacements from each boundary suffice for the guards. -/
+theorem StrictTube.extend {A B t : ℝ} {Y : ℝ → ℝ}
+    (h : StrictTube (Icc (-256) 257) Y t)
+    (hl : ∀ z ∈ Icc A (-256), |Y z - Y (-256)| ≤ 20 + (-256-z))
+    (hr : ∀ z ∈ Icc 257 B, |Y z - Y 257| ≤ 20 + (z-257)) :
+    StrictTube (Icc A B) Y t := by
+  refine ⟨h.centre,h.low,h.high,h.buffer,h.floor,h.wall,h.cone,?_⟩
+  intro r ref z hz
+  have hb := ref_buffer ref
+  have hrc := in_core hb
+  have comp (p : ℝ) (hp : p ∈ buffers) :
+      |Y z - Y r| ≤ |Y z - Y p| + 1 := by
+    linarith only [abs_sub_le (Y z) (Y p) (Y r), abs_sub (Y p) (Y r),
+      h.buffer p hp, h.buffer r hb]
+  rcases le_total z (-256) with h'|h'
+  · have h₁ := comp (-256) (.inl ⟨le_rfl, by norm_num⟩)
+    linarith only [h₁, hl z ⟨hz.1,h'⟩, hrc.1, neg_le_abs (z-r)]
+  rcases le_total z 257 with h''|h''
+  · exact h.guard r ref z ⟨h',h''⟩
+  · have h₁ := comp 257 (.inr ⟨by norm_num,le_rfl⟩)
+    linarith only [h₁, hr z ⟨h'',hz.2⟩, hrc.2, le_abs_self (z-r)]
+
+private theorem unit_time {d s : ℝ} (hd : 0 < d) (hs : s ∈ Icc 0 d) :
+    ∃ v : unitInterval, d*v.val = s :=
+  ⟨⟨s/d, div_nonneg hs.1 hd.le, (div_le_one hd).mpr hs.2⟩, mul_div_cancel₀ s hd.ne'⟩
+
+/-- Join the central event to the two exterior guard events. All three
+are expressed in the coordinates of their own Brownian windows. -/
+theorem outer_ae (h : IsBrownianReal W P) {A B : ℝ} (hA : A < -256) (hB : 257 < B) :
+    ∀ᵐ ω ∂P, windowMk h 0 (-256-A) ω ∈ leftGuard (-256-A) →
+      windowMk h (-256-A) 513 ω ∈ centerTube →
+      windowMk h (-256-A+513) (B-257) ω ∈ rightGuard (B-257) →
+      ∃ t, StrictTube (Icc A B)
+        (fun z => W (z-A).toNNReal ω - W (-A).toNNReal ω) t := by
+  filter_upwards [windowMk_ae h 0 (-256-A), center_shift h A,
+    windowMk_ae h (-256-A+513) (B-257)] with ω hw₁ hw₂ hw₃ hl hc hr
+  obtain ⟨t,ht⟩ := hw₂.mp hc
+  refine ⟨t,ht.extend ?_ ?_⟩
+  · intro z hz
+    obtain ⟨v,hv⟩ := unit_time (sub_pos.mpr hA)
+      (show z-A ∈ Icc 0 (-256-A) by constructor <;> linarith [hz.1,hz.2])
+    have hv' : (-256-A)*(1-v.val) = -256-z := by linarith
+    have he := hl v
+    simpa only [hw₁, zero_add, hv, hv', show (1 : unitInterval).val = 1 by rfl, mul_one,
+      sub_sub_sub_cancel_right] using he
+  · intro z hz
+    obtain ⟨v,hv⟩ := unit_time (sub_pos.mpr hB)
+      (show z-257 ∈ Icc 0 (B-257) by constructor <;> linarith [hz.1,hz.2])
+    have he := hr v
+    rw [hw₃] at he
+    simpa only [hv, show -256-A+513 = 257-A by ring,
+      show 257-A + (z-257) = z-A by ring, sub_sub_sub_cancel_right] using he
+
 end OracleCount.GridCone
