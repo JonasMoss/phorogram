@@ -1,14 +1,16 @@
 // Local count changes in the Brownian lattice window at d=1.9 and price zero.
 // Build: c++ -O3 -std=c++17 local-triples.cpp -o local-triples
-// Run: ./local-triples >local-triples.csv
+// Run: ./local-triples --levels local-levels.csv >local-triples.csv
 #include <algorithm>
 #include <array>
 #include <cmath>
 #include <cstdint>
 #include <cstdio>
 #include <cstdlib>
+#include <fstream>
 #include <limits>
 #include <stdexcept>
+#include <string>
 #include <vector>
 
 using std::min;
@@ -354,9 +356,36 @@ struct Moment {
 };
 
 struct Batch {int m,n,seed,radius;};
-void sample(Batch b) {
+// The tail sum counts levels of scaled excess, in eighths, up to four.
+// Accumulate its sampling error by path since the 32 events are nested.
+struct Levels {
+    static constexpr int count=32;
+    std::array<int,count> hits{};
+    Moment number;
+    void add(double cost) {
+        int n=0;
+        for (int j=1; j<=count; ++j)
+            if (8*d*(cost-d*d/12)>j) {
+                ++hits[j-1];
+                ++n;
+            }
+        number.add(n);
+    }
+    void check() const {
+        double s=0, t=0;
+        for (int i=0; i<count; ++i) {
+            if (i>0) require(hits[i-1]>=hits[i]);
+            s+=hits[i];
+            t+=(2*i+1.)*hits[i];
+        }
+        require(s==number.s && t==number.t);
+    }
+};
+void sample(Batch b, std::ofstream& levels) {
     Random rng{uint32_t(b.seed)};
     Moment out[Count+16];
+    Moment below,cross,above,crossOnly;
+    Levels exact,small,large;
     const double target=1.5/std::cbrt(6.);
     for (int q=0; q<b.n; ++q) {
         auto w=rng.path(b.m,b.radius);
@@ -381,22 +410,56 @@ void sample(Batch b) {
         out[Count+13].add(max(0.,v[Loose]-separate));
         out[Count+14].add(separate<=target && target<v[Loose]);
         out[Count+15].add(v[Local]-v[PairTwo]);
+        // Credit the whole gain on a crossing, including its two sides.
+        double gain=v[Local]-separate;
+        bool crossing=separate<=target && target<v[Local];
+        below.add(v[Local]<=target ? gain : 0.);
+        cross.add(crossing ? gain : 0.);
+        above.add(separate>target ? gain : 0.);
+        crossOnly.add(crossing ? v[Local] : separate);
+        exact.add(v[Local]);
+        small.add(v[Fine]);
+        large.add(v[Loose]);
+    }
+    require(std::abs(below.s+cross.s+above.s-out[Count+10].s)<1e-9*b.n);
+    require(std::abs(crossOnly.s-cross.s-out[Count+9].s)<1e-9*b.n);
+    exact.check();
+    small.check();
+    large.check();
+    for (int i=0; i<Levels::count; ++i) {
+        require(exact.hits[i]>=small.hits[i] && small.hits[i]>=large.hits[i]);
+        if (levels.is_open())
+            levels << b.m << ',' << b.n << ',' << b.seed << ',' << i+1 << ','
+                   << exact.hits[i] << ',' << small.hits[i] << ',' << large.hits[i] << '\n';
     }
     std::printf("%d,%d,%d",b.m,b.n,b.seed);
     for (auto p:out) p.print(b.n);
+    for (auto p:{below,cross,above,crossOnly,exact.number,small.number,large.number})
+        p.print(b.n);
     std::puts("");
     std::fflush(stdout);
 }
 
 int main(int argc,char** argv) {
     selftest();
+    std::ofstream levels;
+    if (argc>1 && std::string(argv[1])=="--levels") {
+        require(argc>=3);
+        levels.exceptions(std::ios::badbit | std::ios::failbit);
+        levels.open(argv[2]);
+        levels << "steps,paths,seed,level,exact,small_tolerance,large_tolerance\n";
+        argc-=2;
+        argv+=2;
+    }
     std::printf("steps,paths,seed");
     for (auto name:{"free","triple","pair","pair_triple","same","local","more","both","full",
                     "joint_small_tolerance","joint_large_tolerance",
                     "triple_gain",
                     "both_gain","triple_change","both_change","remaining_change","pair_gain","local_gain",
                     "local_minus_triple","full_minus_local","separate","joint_gain","joint_change",
-                    "joint_cross","loose_gain_lower","loose_cross_lower","local_minus_pair_triple"})
+                    "joint_cross","loose_gain_lower","loose_cross_lower","local_minus_pair_triple",
+                    "gain_below","gain_cross","gain_above","cross_only",
+                    "levels","levels_small_tolerance","levels_large_tolerance"})
         std::printf(",%s,%s_se",name,name);
     std::puts("");
     std::array<Batch,4> jobs={{{8,1024,19001,32},{16,1024,19002,12},
@@ -405,6 +468,7 @@ int main(int argc,char** argv) {
         if (argc>1 && b.m!=std::atoi(argv[1])) continue;
         if (argc>2) b.n=std::atoi(argv[2]);
         require(b.n>1);
-        sample(b);
+        sample(b,levels);
     }
+    if (levels.is_open()) levels.close();
 }

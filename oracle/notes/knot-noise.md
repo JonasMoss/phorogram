@@ -37,7 +37,9 @@ a lower sum above $0.32063$ for the local test at zero price.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
-only when both tests use the same list. The [gain over the common
+only when both tests use the same list. In the [same samples](#how-much-do-crossings-contribute)
+even the full gain on those paths leaves the mean short if one uses
+the separate minima elsewhere (**Simulation**). The [gain over the common
 list without score tests](#the-gain-from-applying-both-tests) then has
 the same upper tail order as with full score optimisation.
 On long intervals, [replacing disjoint triples](#replacing-three-bins-near-the-maximum-count)
@@ -1480,7 +1482,7 @@ Run the [program](../sim/homogeneous/local-triples.cpp) in the
 
 ```sh
 c++ -O3 -std=c++17 local-triples.cpp -o local-triples
-./local-triples >local-triples.csv
+./local-triples --levels local-levels.csv >local-triples.csv
 ```
 
 For $3\to2$, tabulate the best split of each possible triple span.
@@ -1508,6 +1510,67 @@ radius-six table to six decimals. The calculations use floating point.
 Sampling errors cover neither arithmetic nor the passage to continuous
 cuts, and none of the lattice means certifies the continuum comparison.
 No human has read this.
+
+### How much do crossings contribute?
+
+**Simulation.** On the [same grids](#testing-three-consecutive-bins-against-two-on-the-lattice)
+let $D=Q_{23}-S$ and $F=\{S\le r_*<Q_{23}\}$. Credit the **whole**
+gain on every crossing, including the part below $r_*$. This gives
+sample means below $r_*$ at all four resolutions. Each gain column
+averages over all paths, assigning zero outside its event. Parentheses
+are paired standard errors.
+
+| $n$ | $D$ on $Q_{23}\le r_*$ | $D$ on $F$ | $D$ on $S>r_*$ | $S+D1_F$ |
+|---:|---:|---:|---:|---:|
+| 8 | 0.068 (0.003) | 0.107 (0.006) | 0.067 (0.007) | 0.744 (0.011) |
+| 16 | 0.071 (0.003) | 0.137 (0.009) | 0.086 (0.009) | 0.762 (0.012) |
+| 32 | 0.082 (0.005) | 0.132 (0.014) | 0.069 (0.011) | 0.737 (0.020) |
+| 64 | 0.086 (0.008) | 0.132 (0.016) | 0.082 (0.019) | 0.733 (0.027) |
+
+Crossings account for $44$ to $47\%$ of the sample gain. At 64 steps
+either of the other columns alone almost fills the remaining shortfall.
+These comparisons use zero tolerance. No human has read this.
+
+**A sufficient sum of probabilities (Paper).** At $d=1.9$ and price
+zero set $b=d^2/12$, $v=d(Q_{23}-b)$ for the continuous window, and
+$$
+ N=\sum_{j=1}^{32}1_{\{8v>j\}} .
+$$
+If $\sum_{j=1}^{32}\Pr(8v>j)\ge8$, then $R(1.9,0)>r_*$.
+Indeed $N\le 8v$ on every path. By [restriction](#testing-every-triple),
+$$
+ R(1.9,0)\ge E Q_{23}\ge b+\frac{E N}{8d}
+ \ge b+\frac1d>0.8271>r_* .
+$$
+This discards excess above four in scaled units. The eighth level
+is just above $r_*$. The [height box recursion](#bounding-the-joint-minimum-on-a-height-box)
+can bound all 32 probabilities at once. Credit each box its lower
+mass times the number of levels strictly below its lower cost bound
+in the same units. The resulting sums converge to $E N$ under the
+refinement there. Indeed the lower costs converge from below on
+the admitted paths, so even at a tie the strict indicator is eventually
+correct. The counts are bounded and the discarded probability tends to
+zero. There is no need for an assumption on atoms. This argument
+has had no independent AI review. No human has read this.
+
+**Simulation.** The [counts at each level](../sim/homogeneous/local-levels.csv)
+give these sample means of $N$ using the grid version of $Q_{23}$.
+The tolerance is $c n^{-1/3}$ in the score test. Compute standard
+errors from the count per path, since the 32 events are nested.
+
+| $n$ | $c=0$ | $c=0.1$ | $c=1$ |
+|---:|---:|---:|---:|
+| 8 | 8.16 (0.19) | 8.04 (0.19) | 7.20 (0.18) |
+| 16 | 8.68 (0.21) | 8.57 (0.21) | 7.74 (0.20) |
+| 32 | 8.28 (0.34) | 8.20 (0.33) | 7.51 (0.32) |
+| 64 | 8.49 (0.48) | 8.43 (0.48) | 7.89 (0.47) |
+
+At 64 steps and zero tolerance the four successive groups of eight
+levels contribute $5.81,1.90,0.56,0.22$. The first sixteen alone
+fall short at every resolution. The larger tolerance leaves even
+the full sum below eight on all grids. We chose the levels after
+exploring the samples. The small margins, sampling error and unknown
+grid error leave the continuous sum open. No human has read this.
 
 ### Cost of the direct calculation at radius six
 
@@ -2491,6 +2554,7 @@ $$
  \frac4\pi\int_0^{k/2}\int_0^\infty y\varphi(k+y-h)
    \int_0^1 \frac{g_z(u)}{L-u/2}\,du\,dy\,dh .
 $$
+
 **Charging for width on the two sides.** The following refinement
 keeps the same two probability formulas but allows a shorter horizon
 $L$ in both. Use $D$ for either outward Brownian motion. In place of
@@ -3468,13 +3532,12 @@ uses a movable cut and proves a strict gain over $U$, still small.
 
 **Next step.** Target $E Q_{23}>r_*$ with the [two tests on every
 triple](#testing-every-triple). The [joint recursion](#bounding-the-joint-minimum-on-a-height-box)
-already checks one height box at a time. The [matched grid samples](#testing-three-consecutive-bins-against-two-on-the-lattice)
-suggest looking for moderate paths with $S\le r_*<Q_{23}$.
-A [crossing](#when-the-two-tests-require-different-cuts) has positive
-probability. To turn this into a useful lower sum, group paths by
-bounds on Brownian heights near the central cuts. Use the local
-recursion to eliminate a whole group of cheap lists before refining
-the outside cells. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
+already checks one height box at a time. Aim for a sum of eight in
+the [32-level test](#how-much-do-crossings-contribute). A box can
+contribute even if both minima lie on the same side of $r_*$.
+Group paths by bounds on Brownian heights near the central cuts.
+Use the local recursion to eliminate a whole group of cheap lists
+before refining the outside cells. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
 rules out relying on large peaks alone.
 
 ## Risk from the width and price derivatives

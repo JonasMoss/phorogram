@@ -2789,6 +2789,8 @@ strictly improves the bound over a common list with no score test.
 The [lattice comparison](knot-noise.md#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests requiring every triple to beat both two-bin and three-bin
 replacements. On some paths this [crosses the benchmark](knot-noise.md#when-the-two-tests-require-different-cuts)
-even though each test alone allows a cheaper list. Bounding the
+even though each test alone allows a cheaper list. The [sum over 32
+levels](knot-noise.md#how-much-do-crossings-contribute) also credits
+gains on paths that stay on one side of the benchmark. Bounding the
 mean of the [joint minimum](knot-noise.md#testing-every-triple) remains open.
 A bound at this pair would still leave the other widths and prices to check.
