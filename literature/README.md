@@ -8,6 +8,7 @@
 | Kakutani splitting, renewal and periodic limits | [Splitting](../oracle/notes/split-literature-kakutani.md) |
 | Greedy splits, CART and local widths | [CART and width](../oracle/notes/cart-width-literature.md) |
 | Number of bins of the irregular oracle | [Bin count](irregular-count/README.md) |
+| Limit laws for cuts and heights with a fixed bin count | [Fixed-bin histograms](../oracle/note/fixed-bin/README.md#earlier-work) |
 | Best irregular partition fixed before the data | [Irregular histograms](../splines/notes/literature-histograms.md) |
 
 The rest of this page is the reading list for knot allocation.

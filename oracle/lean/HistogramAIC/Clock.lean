@@ -15,9 +15,9 @@ open Penalised.Local HaarRisk
 
 -- Finite-dimensional Gaussian uniqueness as in Penalised.Outward.same_short,
 -- now with different source probability spaces.
-private theorem sameGP {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
+theorem sameGP {ι : Type*} {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω']
     {μ : Measure Ω} {ν : Measure Ω'}
-    {X : Ω → Cut → ℝ} {Y : Ω' → Cut → ℝ} (mx : Measurable X) (my : Measurable Y)
+    {X : Ω → ι → ℝ} {Y : Ω' → ι → ℝ} (mx : Measurable X) (my : Measurable Y)
     (hx : IsGaussianProcess (fun t W => X W t) μ)
     (hy : IsGaussianProcess (fun t W => Y W t) ν)
     (hm : ∀ t, (∫ W, X W t ∂μ) = ∫ W, Y W t ∂ν)
@@ -26,8 +26,8 @@ private theorem sameGP {Ω Ω' : Type*} [MeasurableSpace Ω] [MeasurableSpace Ω
     μ.map X = ν.map Y := by
   have := hx.isProbabilityMeasure
   have := hy.isProbabilityMeasure
-  let P := fun I : Finset Cut => ν.map (fun W => I.restrict (Y W))
-  have hY : IsProjectiveLimit (α := fun _ : Cut => ℝ) (ν.map Y) P := by
+  let P := fun I : Finset ι => ν.map (fun W => I.restrict (Y W))
+  have hY : IsProjectiveLimit (α := fun _ : ι => ℝ) (ν.map Y) P := by
     intro I
     rw [Measure.map_map I.measurable_restrict my]
     rfl
@@ -68,7 +68,7 @@ theorem W_meas (x : ℝ) : Measurable (fun p => W p x) :=
   ((ContinuousMap.measurable_eval _).comp measurable_fst).add
     ((ContinuousMap.measurable_eval _).comp measurable_snd)
 
-private theorem gp : IsGaussianProcess (fun t p => W p t) law where
+theorem gp : IsGaussianProcess (fun t p => W p t) law where
   hasGaussianLaw I := by
     let l := fun p : Path => I.restrict (fun t => p (max t 0))
     let r := fun p : Path => I.restrict (fun t => p (max (-t) 0))
@@ -91,7 +91,7 @@ private theorem gp : IsGaussianProcess (fun t p => W p t) law where
       exact gr.isGaussian_map
     exact iIndepFun.hasGaussianLaw_fun_add a b (indepFun_prod hl hr)
 
-private theorem W_mean (x : ℝ) : (∫ p, W p x ∂law) = 0 := by
+theorem W_mean (x : ℝ) : (∫ p, W p x ∂law) = 0 := by
   have hb := wiener_brownian.toIsPreBrownianReal
   simp only [W, ← Real.coe_toNNReal']
   rw [integral_add ((hb.integrable_eval _).comp_fst _) ((hb.integrable_eval _).comp_snd _),
@@ -99,7 +99,7 @@ private theorem W_mean (x : ℝ) : (∫ p, W p x ∂law) = 0 := by
       integral_fun_snd (fun w : Path => w (-x).toNNReal),hb.integral_eval,hb.integral_eval]
   simp
 
-private theorem W_cov (s t : ℝ) : cov[fun p => W p s, fun p => W p t; law] =
+theorem W_cov (s t : ℝ) : cov[fun p => W p s, fun p => W p t; law] =
     min (max s 0) (max t 0) + min (max (-s) 0) (max (-t) 0) := by
   let e (u : ℝ≥0) := fun p : Path => p u
   have hb := wiener_brownian.toIsPreBrownianReal
@@ -131,7 +131,7 @@ theorem F_mono {a b : ℝ} (ha : 0 ≤ a) (hab : a ≤ b) : F a ≤ F b := by
 theorem x01 (t : Cut) : x t ∈ Icc (0:ℝ) 1 := by
   constructor <;> linarith [(limits t).1,(limits t).2]
 
-private theorem kernel (u v : ℝ) :
+theorem kernel (u v : ℝ) :
     min (max u 0) (max v 0) + min (max (-u) 0) (max (-v) 0) =
       min u v - min u 0 - min 0 v := by
   simp only [min_def,max_def]
