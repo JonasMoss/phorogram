@@ -324,7 +324,7 @@ correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)).
 the fitted histograms with a common cross-validated spline. The
 [correction and proof](../notes/count-optimism.md#10-one-feasible-score-for-every-width)
 give first-order attainment of hindsight for each nonuniform $H^1$
-density (Paper, unrefereed). This targets differences of realised
+density (Paper, [AI report](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d)). This targets differences of realised
 optimism. The threshold in section 8 of the note concerns unconditional
 mean optimism.
 
@@ -333,7 +333,7 @@ part 2 of Theorem 3, even hindsight over the fitted counts loses by
 a diverging factor to the equal grid with $\lfloor n^{1/3}\rfloor$
 bins. At $w=n^{-3/2}$ both perfect CIC and the spline rule attain
 hindsight and both lose a factor of order $n^{1/3}$ to that grid
-(Paper, unrefereed, [proof and example](../notes/count-optimism.md#11-perfect-correction-attainment-and-the-cost-of-fitting-first)).
+(Paper, [AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d), [proof and example](../notes/count-optimism.md#11-perfect-correction-attainment-and-the-cost-of-fitting-first)).
 The [definition and comparison bound](../notes/count-optimism.md#definition-and-a-sufficient-condition-for-cic-attainment)
 separate exact mean correction from risk attainment.
 

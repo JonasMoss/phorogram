@@ -4,12 +4,12 @@
 histogram against the same cross-validated spline. This [feasible
 correction](#10-one-feasible-score-for-every-width) matches hindsight
 to first order for nonuniform $H^1$ densities and least squares
-(Paper, unrefereed). It estimates differences in realised optimism.
+(Paper, AI-refereed). It estimates differences in realised optimism.
 
 **How good is hindsight?** Below the cube-root width even the best
 count among the fitted irregular histograms loses to a simple equal
 grid by a diverging factor. See [the two risk ratios](#11-perfect-correction-attainment-and-the-cost-of-fitting-first)
-(Paper, unrefereed).
+(Paper, AI-refereed).
 
 For a fixed number of bins the cube root information criterion (CIC)
 charges **four times the leading excess risk** under the smoothness and
@@ -49,7 +49,7 @@ $n^2w\to\infty$ under the hypotheses there. At $w=1/(100n^2)$
 section 7 gives a finite-sample counterexample for the linear density.
 This threshold is for unconditional optimism. [Section 9](#9-conditioning-on-extreme-spacings)
 gives a correction using short fitted bins and a counterexample for
-raw close pairs (Paper, unrefereed).
+raw close pairs (Paper, AI-refereed).
 
 **Likelihood behaves differently** (Paper). For $f=1/2+x$, with uniform
 mixing at weight $1/n$, perfect CIC still matches hindsight in forward KL
@@ -57,7 +57,8 @@ mixing at weight $1/n$, perfect CIC still matches hindsight in forward KL
 
 *No human has read this. AI agents refereed sections 6, 7 and 8 and the sparse
 cluster argument, and found no gap ([sections 6 and 7](../reviews/perfect-cic-referee.md),
-[largest count](../reviews/growing-count-cic-referee.md)). The paper arguments in
+[largest count](../reviews/growing-count-cic-referee.md)). For the comparison bound in section 1 and sections 9–11 see the
+[three further AI reports](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d). The paper arguments in
 sections 2 to 4 are unrefereed drafts. The literature
 check is incomplete. Build the Lean results with* `lake build HistogramAIC`
 *from the repository root.*
@@ -101,8 +102,10 @@ definition of each candidate.
 
 ### Definition and a sufficient condition for CIC attainment
 
-Fix the fitting rule, the width and a finite list of counts **before**
-specifying the correction. The fitted partitions can depend on the data.
+Fix the rule generating a nonempty finite list of fitted candidates
+**before** specifying the correction. The list and its partitions may
+depend measurably on the sample. Usually each index is a feasible count
+at a given width.
 Write $T_k=R_n(\hat g_k)$ and $\Delta_k=R(\hat g_k)-T_k$.
 A **CIC procedure** here selects a measurable minimiser of
 $$
@@ -110,7 +113,8 @@ $$
 $$
 and returns that same $\hat g_k$. The correction $p_k$ targets the
 training gap, with a common additive term immaterial. Specify the
-target with the rule. Perfect CIC takes $p_k=E\Delta_k$ exactly.
+target with the rule. Perfect CIC uses fixed candidate indices with
+integrable gaps and takes $p_k=E\Delta_k$ exactly.
 A feasible rule uses only the sample and known design. It may estimate
 the mean corrections or the realised differences $\Delta_j-\Delta_k$.
 A penalty used to refit cuts within a count changes the list.
@@ -119,24 +123,29 @@ The score form alone imposes little restriction. Any ranking can be
 written this way. Here is a check on a proposed correction that does
 not refer to the selected count.
 
-**Paper.** Suppose simultaneously for all $j,k$ that
+**Paper.** Assume finite real contrasts, gaps and corrections almost
+surely, nonnegative losses and $H_n=E\min_k L_k<\infty$. Suppose a
+measurable $Z_n$ with $E Z_n^2<\infty$ satisfies almost surely,
+simultaneously for all $j,k$,
 $$
  |(p_j-p_k)-(\Delta_j-\Delta_k)|
  \le Z_n(\sqrt{L_j}+\sqrt{L_k}),\qquad Z_n\ge0 .
 $$
-For $H_n=E\min_k L_k$ and $R_C=E L_{\hat k_C}$,
+Then $R_C=E L_{\hat k_C}$ is finite and
 $$
  0\le\sqrt{R_C}-\sqrt{H_n}\le\sqrt{E Z_n^2}.
 $$
 Indeed compare the selected score with that of a hindsight minimiser
 $i$. Since $T_k+\Delta_k=L_k+R(f)$,
 $L_{\hat k_C}-L_i\le Z_n(\sqrt{L_{\hat k_C}}+\sqrt{L_i})$.
-Cancel the sum of roots when positive and apply Minkowski.
+Cancel the sum of roots when positive. Thus
+$\sqrt{L_{\hat k_C}}\le\sqrt{L_i}+Z_n$ even when both losses vanish.
+Apply Minkowski.
 Thus $E Z_n^2=o(H_n)$ suffices for **attainment**, meaning
 $R_C/H_n\to1$ when $0<H_n<\infty$. The condition is sufficient only.
 Perfect refers to exact mean correction, and attainment to risk.
 Neither definition gives the selector access to other partitions.
-This argument has had no AI referee and no human has read it.
+An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) requested the finiteness assumptions above. No human has read this.
 
 ### Mean optimism at fixed counts
 
@@ -2027,8 +2036,7 @@ gives one selection rule across all widths. For smoothed likelihood the
 **Paper.** The distinction is between short **fitted bins** and close
 **observations**. Recording the former removes the lower width restriction
 in (13). Even the locations and distances of all very close pairs of
-observations can miss a tie between two kinds of fit. Neither argument
-in this section has been refereed by an AI agent and no human has read this.
+observations can miss a tie between two kinds of fit. An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) checked both arguments. No human has read this.
 
 ### A correction from short fitted bins
 
@@ -2092,9 +2100,11 @@ for fixed $a>0,C_0<\infty$. Indeed divide the line segment into $n$
 equal cells. A positive fraction of their middle thirds are occupied
 in expectation by positivity of $f$, and with exponentially high
 probability by bounded differences. Pick one point per occupied third.
-For $3\le k\le1/(2w)$ isolate
+For $3\le k\le1/(2w)$ centre width-$w$ bins on
 $j=\min(\lfloor(k-1)/2\rfloor,\lfloor\eta n\rfloor)$ such points
-in width-$w$ bins, for small fixed $\eta>0$. Each gap including the
+for small fixed $\eta>0$. The centres are separated by at least
+$2/(3n)$ and at least $1/(3n)$ from either endpoint. Additional
+observations in these bins only increase the reward. Each gap including the
 ends exceeds $w$. Splitting gaps allows every count from $2j+1$ to
 at least $1/w-(j+1)$ by rounding down the gap capacities.
 Hence $Q_k\ge j/c_n-1/n$. For $k>1/(2w)$ the equal grid gives
@@ -2231,13 +2241,13 @@ closes the gap between the [split](one-sample-cic.md) and
 [short-bin](#a-correction-from-short-fitted-bins) rules for least-squares
 **risk attainment**. The correction targets the realised training gap
 up to a common term. Estimation of each unconditional mean optimism
-is a different question. No AI agent has refereed this application and
-no human has read this.
+is a different question. An [AI referee](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) checked this application. No human has read this.
 
 ### Rule and guarantee
 
-**Paper.** Take iid observations from a fixed nonuniform density
-$f\in H^1[0,1]$, including every density in section 8. Use any
+**Paper.** Take $n\ge2$ iid observations from a fixed density
+$f\in H^1[0,1]$ with $f\ne1$ in $L^2$. Use the absolutely continuous
+representative. This includes every density in section 8. Use any
 $0<w_n\le1$. At each feasible count keep the full-sample fit $\hat g_k$
 from section 8. The same rule works for any nonempty finite list of
 measurably chosen empirical histograms of the full sample with finite
@@ -2305,7 +2315,7 @@ differs, move each interior cut by an arbitrarily small amount to
 preserve its allocation. Almost surely there are no tied observations
 or observations at 0 or 1. Losses converge as the shifts vanish.
 For nonuniform $f$ this infimum
-is at least $a_f n^{-2/3}$ with probability tending to one for some
+is at least $a_f n^{-2/3}$ with probability $1-O_f(n^{-2})$ for some
 $a_f>0$ (Lean, [oracle_floor](../lean/Threshold/Enough.lean)).
 Hence $E M\ge (a_f-o(1))n^{-2/3}$, proving the first ratio.
 On the same high probability event the relative error in every root
@@ -2315,7 +2325,7 @@ In particular the rule matches perfect CIC in expected loss wherever
 
 ### Computing the score
 
-Use [cic_scores](../sim/linear_time/fit.py) on the sample and a list of
+Use [cic_scores](../sim/linear_time/fit.py) on a sample in $[0,1)$ and a list of
 edge arrays, one per fitted histogram, including 0 and 1. Choose the
 smallest returned squared distance. The code integrates exactly up to
 floating-point arithmetic by splitting at the union of the spline knots
@@ -2334,7 +2344,7 @@ of perfect CIC and the [spline rule](#10-one-feasible-score-for-every-width).
 Write $H_n=E\min_k L_k$ for the count oracle and $B_n$ for the
 expected loss of the [unrestricted partition oracle](../entries/oracle-loss.md).
 The latter keeps empirical heights but can move every cut using $f$.
-This synthesis has had no AI referee and no human has read it.
+[Two AI referees](../reviews/growing-count-cic-referee.md#attainment-and-inefficiency-at-0165689d) checked this synthesis. No human has read this.
 
 * **Perfect correction.** $R_{\rm perf}/H_n\to1$ exactly when $n^2 w\to\infty$.
 * **Attainment.** $S_n/H_n\to1$ for every $w=o(n^{-1/3})$. Hence

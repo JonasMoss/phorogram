@@ -260,3 +260,76 @@ It states the density, the mixing, the sufficiently large $\beta$, the open comp
 * Section 7's concentration argument and the proof of (8) in fit-then-count.md. Both were refereed earlier. I checked only that their use for $\log f$ is legitimate.
 * Talagrand's inequality, the $L^p$ Efron-Stein induction beyond its first step, and the Poisson insertion formula.
 * The $m$-fold factorial moment upgrade of the scans (lines 2570 to 2587). I checked the first-moment exponents and the disjointness idea, not every size class. This is the least detailed step.
+
+## Attainment and inefficiency at 0165689d
+
+Three further AI referees independently reviewed [the CIC note](../notes/count-optimism.md)
+at [0165689d](https://github.com/JonasMoss/phorogram/commit/0165689d).
+These are edited summaries of their reports. No human has read these proofs or reports.
+The referees used earlier theorems as stated. They did not rebuild Lean.
+
+### Attainment
+
+**Sections 10 and 11 pass. Section 1 needs a finiteness qualification.**
+The referee checked the Lean hypotheses for the pilot and oracle floor,
+taking their proofs, the mean count curves and (13) as given.
+
+* With one candidate of infinite mean loss, $Z_n=0$ is possible while
+  the root risk difference is undefined. Even a raw likelihood histogram
+  on two fixed half-bins can give infinite population loss when a bin is
+  empty. Section 1 now gives the finiteness assumptions explicitly.
+  The pathwise argument then implies integrability of the selected loss.
+* For a fixed nonuniform $H^1$ density the spline error satisfies
+  $E e^2=o(n^{-2/3})$. The floor applies simultaneously to all real
+  empirical partitions on one event of probability $1-O_f(n^{-2})$.
+  There $\sqrt{L_{\hat k}/M}\le1+2n^{1/3}e/\sqrt{a_f}$.
+  No independence, individual mean loss bound or list size bound is
+  needed. The random-list application is a paper argument.
+* The referee also checked the bounded and diverging width-scale
+  cases in section 11, including oscillating sequences, the grid
+  comparison and the constants for the linear density.
+
+### Inefficiency and consistency
+
+**Section 11 passes.** The second referee checked the deductions using
+[Fit then count](../notes/fit-then-count.md) sections 5 and 6,
+the threshold in section 8 and the spline result in section 10.
+
+* For $n^2w\le M$ the selected points have separation at least $2/(3n)$
+  and endpoint clearance at least $1/(3n)$. The gaps can accommodate the
+  extra cuts through $k\le1/(2w)$. Above this range the grid gives
+  $Q_k\ge n/(2M)-1/n$. Thus $L_k\ge a\min(k,n)-C$ simultaneously
+  with high probability. Hindsight can use one bin, forcing its count
+  below a constant $K$ on this event. On a length-$u$ interval with
+  $|f'|\ge b>0$ the projection error is at least $b^2u^3/(12K^2)$.
+* If $n^2w\to\infty$ the two subsequence cases exhaust all possibilities.
+  At zero log-ratio limit, $2\ell\le\Lambda=n^{o(1)}$ and $\ell\to\infty$.
+  At positive limit $nw\le n^{-\eta}$ eventually and $d\to\infty$.
+  After extracting cluster limits both give $H_n\to0$ and
+  $n^{2/3}H_n\to\infty$. The bounded case rules out consistency whenever
+  $n^2w$ fails to diverge.
+* The grid is feasible and its risk is $O(n^{-2/3})$. The unrestricted
+  oracle can use it and has positive risk eventually by the oracle floor.
+  At $w=n^{-3/2}$ for the linear density, $d=n^{1/6}$ and
+  $4^{2/3}/(2\sqrt[3]6)=24^{2/3}/12$. Grid bias and variance give
+  $13/12$, hence the factor $24^{2/3}/13$ in the risk ratio.
+
+### Conditioning and the large-count bound
+
+**Both results in section 9 pass.** The third referee checked the
+large-count argument again, taking the sufficiency result and Poisson
+pair limit of section 8 and standard empirical process results as inputs.
+
+* The short-bin term cancels for any conditioning field containing its
+  vector. The remaining bound is independent of $1/w$. The exceptional
+  contribution has expectation $O(n^{-9})$. The regret bound
+  $O((\log n)^{-11})$ is negligible relative to the lower bound
+  of order $(\log n)^{-2}$.
+* The close-pair coupling changes the record with probability at most
+  $O(n^{3/2}h)=o(1)$, giving the claimed conditional convergence in
+  $L^1$. Omitting global ranks matters. The tolerance is negligible on
+  the Gaussian scale. When the three broad bins win, the smallest
+  stated asymptotic separation from competitors is $2s-2H_3=1/216>0$.
+* The isolation proof needs only separation of the selected points.
+  Other observations in their bins increase the reward bound. The note
+  now says this explicitly.
