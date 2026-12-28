@@ -566,7 +566,9 @@ The [cell bounds](../../notes/cart-ancestry.md#integrating-out-unexposed-cells)
 include the tilted vertex count and the Taylor truncation error. For the
 [joint law](../../notes/cart-ancestry.md#joint-law-of-the-tilted-winners) the
 checker bounds the additional contact tolerance event across all 1,052
-half-blocks.
+half-blocks. It also bounds the probability that the artificial endpoints
+use the same vertex and checks the [adjacency bound](../../notes/cart-ancestry.md#how-much-mass-can-be-missed)
+between recorded winners.
 The recursion checks compare against exhaustive enumeration on a finite
 grid with ties, both with independent heights and with neighboring
 transfer factors. For [continuous quadrature](../../notes/cart-ancestry.md#a-finite-quadrature-for-the-remaining-grid-heights)

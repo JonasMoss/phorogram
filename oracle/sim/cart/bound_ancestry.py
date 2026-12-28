@@ -353,6 +353,41 @@ def gauss_panels():
     assert count == 54
 
 
+def pi_bounds():
+    # Machin's identity, with alternating lower and upper bounds.
+    def atan(x, n):
+        return sum((-1)**i*x**(2*i+1)/(2*i+1) for i in range(n+1))
+    return (16*atan(Q(1, 5), 19)-4*atan(Q(1, 239), 20),
+            16*atan(Q(1, 5), 20)-4*atan(Q(1, 239), 19))
+
+
+def marked_check():
+    """Check the shared-anchor mass and the sharp uniform adjacency bound."""
+    pilo, pihi = pi_bounds()
+    # G(r) = 1+r^2 + sqrt(2*r^2/pi)*correction, up to truncation.
+    # Use alternating partial sums before taking a square root.
+    def correction(r2, n):
+        assert 0 < r2 <= Q(9, 64)
+        return sum((-r2/2)**i * (1+(1+r2)/(2*i+1)) / factorial(i)
+                   for i in range(n+1))
+
+    def enclose(r2, shared, lower):
+        # For equal anchors the probability is 2*(1+r^2)-G(r).
+        # For two marks, the adjacency probability in the wedge is 1/G(r).
+        a, b = Q(lower), Q(lower)+Q(1, 10**18)
+        target = (lambda x: 1+r2-x) if shared else (lambda x: 1/x-(1+r2))
+        assert 0 < target(b) < target(a)
+        assert target(b)**2*pihi < 2*r2*correction(r2, 19)**2
+        assert 2*r2*correction(r2, 20)**2 < target(a)**2*pilo
+        print("shared anchor" if shared else "adjacent marks", "in",
+              f"({lower}, {Decimal(b.numerator)/b.denominator})")
+
+    r2 = 12**2*h
+    enclose(r2, True, "0.528283899375522160")
+    enclose(r2, False, "0.570461687561304989")
+    enclose(r2/2, False, "0.667380301147889206")
+
+
 def continuous_check():
     """Two consecutive killed Brownian steps, one free grid ordinate."""
     unit = Q(1, 10**30)
@@ -396,11 +431,7 @@ def continuous_check():
 
     assert 0 < low <= high
     assert low < reference(51) <= reference(50) < high
-    # Divide by sqrt(pi) using Machin's identity and alternating bounds.
-    def atan(x, n):
-        return sum((-1)**i*x**(2*i+1)/(2*i+1) for i in range(n+1))
-    pilo = 16*atan(Q(1, 5), 19)-4*atan(Q(1, 239), 20)
-    pihi = 16*atan(Q(1, 5), 20)-4*atan(Q(1, 239), 19)
+    pilo, pihi = pi_bounds()
     assert Q(".16193575152768815973")**2*pihi < low**2
     assert high**2 < Q(".16193575152768815974")**2*pilo
     print("two-cell probability strictly between 0.16193575152768815973 and 0.16193575152768815974")
@@ -408,6 +439,7 @@ def continuous_check():
 
 def check():
     continuous_check()
+    marked_check()
     winner_check(False)
     winner_check(True)
     obstruction()
@@ -429,13 +461,13 @@ def check():
     print("outer debit with affine panels", f"{float(grid_debit):.8g}")
     assert grid_debit < Q(".00000039")
     assert Q("-.00916961")-Q(".00000039") == Q("-.00917")
-    # With just the tilted winners retained, count every subgap for the
-    # Taylor approximation. The affine version needs no Taylor correction.
+    # Each subgap of length l costs at most (l/h)^10 times the full-cell
+    # error above, so every subdivision fits the same Taylor budget.
     joins = Q("16.32")*tolerance_bound()
-    series_total = debit+extra+joins+Q("16.32")*8942*Q("1.3e-16")
+    series_total = debit+extra+joins
     print("winner allowance, Taylor and affine", f"{float(series_total):.8g}",
           f"{float(grid_debit+joins):.8g}")
-    assert max(series_total, grid_debit+joins) < Q(".00000039")
+    assert series_total < Q("3.88e-7") and grid_debit+joins < Q("3.87e-7")
     # The gradient comparison in the note gives these two variance bounds.
     c2, r, b = Q(64, 3), Q(3, 7), Q(1, 32)
     assert Q(".435")**2 < 4 * Q(".154") * Q(".31")

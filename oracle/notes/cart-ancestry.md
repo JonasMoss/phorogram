@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -868,9 +868,106 @@ On subdivision at grid heights the required barrier in $W$ is $L-m$, convex with
 
 When a whole-cell test is added, take the maximum of its clipped demand and the previous convex barrier. If it exceeds a marked height the joint pass is impossible. Otherwise the secants through the endpoints and marks form a convex polygon of slopes in $[-12,12]$. A test of that polygon is measurable from the initial minorant by the cell equivalence. On a required disclosure replace the cell's whole factor, including $1/2$ per mark, by the full (E) density in chronological coordinates, summing over the possible indices of the marks. Require that the marked vertices realize the stated hull, and retain the history of tests, including any failed secant. Do not multiply by (J) again. This replacement follows by disintegrating the same joint law: the losing inequalities in other cells are fixed by the marked heights and times. All the original conditional witness and refinement rules now apply in the disclosed cell.
 
-**Computer-assisted.** The [rational checks](../sim/cart/bound_ancestry.py) charge the extra event at 16.32 times its probability and allow up to 8,942 additional subgaps in the series version. The total allowances are below $3.88\cdot10^{-7}$ with the series and $3.87\cdot10^{-7}$ with affine panels. Thus (I) and its sufficient threshold are unchanged. The joint density here covers tilted candidate discovery. It does not yet evaluate the downstream CART price average.
+**Computer-assisted.** The [rational checks](../sim/cart/bound_ancestry.py) charge the extra event at 16.32 times its probability. The subgap estimate below covers the series version. The total allowances are below $3.88\cdot10^{-7}$ with the series and $3.87\cdot10^{-7}$ with affine panels. Thus (I) and its sufficient threshold are unchanged. The joint density here covers tilted candidate discovery. It does not yet evaluate the downstream CART price average.
 
-**What remains.** The weighted sum over subsequent CART decisions still needs an enclosure. The tilted vertices in (J) are inputs to those decisions. In particular one must evaluate the bridge prices and the mesh covering bound under their joint law. The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
+## Updating a CART comparison
+
+**Paper.** There is a version of (J) for a vertex that wins a later positive-score search. It uses at most **one new time-height pair per comparison**, across all complete cells together. A previously selected vertex can win again with positive probability, with no new integration variable. The formula includes artificial endpoints. It applies to the original polygons in the [lower certificate](#following-the-searches). Partial cells, negative witnesses and any required full disclosures still use the rules there. This argument has not had independent AI review. No human has read this.
+
+### A density for selected vertices
+
+In one cell use $W$ coordinates, with fixed starting height and ordinary Lebesgue measure on the final height. Consider all ordered selections of $r$ distinct true vertices of its initial polygon, in increasing time. Write $y=(t_i,w_i)_{i=1}^r$ for a selection. For each put a convex $K$-Lipschitz barrier $B=B_y$ through these marks. It may depend measurably on both endpoint heights and on the entire selection. Count the selection if $W\ge B$ and the two ordinary endpoint gaps are positive. Additional restrictions on the listed variables just give indicators.
+
+On a gap $[a,b]$ between consecutive marks or endpoints, write $l=b-a$, let $u,v$ be the endpoint heights above $B$ and $S$ its secant. Define
+$$
+ K_B[a,b]=\phi_l(W(b)-W(a))\Lambda_l(u,v)
+ e^{-\|(S-B)'\|_2^2/2}
+ E\exp\left(\int_{(a,b)}(R-j)\,dB'\right)
+$$
+using the radial bridge and gap chord from (J). As in (J), this is the killed transition, divided at each marked endpoint by its gap before taking the gap to zero. This follows by translating a bridge by $S-B$ and integrating by parts. Convergence follows from the vector representation with bounded endpoint radii and Gaussian supremum tails, including on each side of a subdivision. Keep $B$ fixed in taking these limits. The density of the **expected count** with respect to $dW(h)\prod_i dt_i\,dw_i$ is
+$$
+ \boxed{2^{-r}\prod_{[a,b]} K_B[a,b].} \tag{K}
+$$
+The factors here are evaluated at $y$. In particular there is no derivative of $B_y$ with respect to $y$. When the selection is unique this is the joint weight of the selected data and the pass event. For fixed grid heights divide by the free endpoint transition.
+
+**Proof.** A contact of $W$ with such a $B$ in the open cell must be a true vertex. Indeed $W\ge P\ge B$ by the [cell test](#one-cell-as-a-transition-density), and the radial bridges are strictly positive between vertices and on the interiors of the two terminal legs above their supporting lines. Conversely every true vertex is a strict local minimum of $W$ almost surely. At a zero end a radial bridge grows faster than any fixed linear function of time, by local absolute continuity with the three-dimensional Bessel process, Brownian time inversion and transience. Add the finite supporting slope.
+
+At dyadic level $n$ count only selections in separate, nonadjacent dyadic intervals lying away from the two endpoints, each mark the minimum in its own interval. These counts increase to the required count by the local property and (E), which also excludes dyadic times. Conversely one can start with the minima on the stated deterministic intervals and apply the barrier test. This uses no information about the rest of the polygon. For a minimum of height $w$ with distances $s_1,s_2$ to the two interval ends and corresponding height differences $z_1,z_2>0$, the Brownian joint density contributes
+$$
+ \tfrac12\,(2z_1\phi_{s_1}(z_1)/s_1)(2z_2\phi_{s_2}(z_2)/s_2).
+$$
+This is the minimum formula in (E), including the endpoint transition. Given the minima, test $B_y$ on these two radial bridges and on all the intervening ordinary bridges.
+
+It remains to replace the flat minimum condition near a mark by the entrance law for $B$. On either side, at distance $s$ with height difference $z$, both the flat entrance with the additional test and the entrance for $B$ alone lie between
+$$
+ 2\phi_s(z)(z-Ks)_+/s
+ \quad\text{and}\quad
+ 2\phi_s(z)(z+Ks)_+/s .
+$$
+For $B$ alone compare to the two lines of slopes $\pm K$ in the outward coordinate and use reflection before the zero-gap limit. For the flat entrance the upper bound follows by dropping the test. The lower follows by requiring the radial bridge to stay above $Kt$, of probability $(z-Ks)_+/z$ for $z>0$. For instance divide the vector bridge by time and reverse time using $1/t-1/s$. The resulting three-dimensional motion starts at distance $z/s$ and must avoid the ball of radius $K$.
+
+For fixed distinct marks the intervening killed kernel on the rest of a gap of length $l$ is bounded by $C_{l,K}$ times a factor $(z+Ks)_+$ at each shortened end, for sufficiently small windows. Indeed on a piece of length $l/4$ from such an end require survival above the line starting at the barrier there with slope $-K$. For initial gap $d\le1$, reflection and $1-e^{-2dx/(l/4)}\le 8dx/l$ give survival at most $C_{l,K}d$ by the bounded Gaussian first moment of the positive final gap $x_+$. For $d>1$ use one. Bound the middle transition by the free Gaussian supremum. Thus the difference of the two entrance bounds integrates to at most
+$$
+ C_{l,K}\int 4K\phi_s(z)(z+Ks)_+\,dz=O_{l,K}(\sqrt s),
+$$
+and the upper entrance times the same linear factor has bounded integral. Replace each shortened end in turn. The resulting product composes to the claimed kernels by the bridge subdivision rule. The dyadic densities can be taken increasing almost everywhere because the counting measures increase. Monotone convergence now gives (K) without any separation assumption on the marks.
+
+### New cuts and repeated cuts
+
+Consider a positive-score search over complete cells, with reserve $c_0\ge0$ including any already known outside scores. Keep the data on which the query depends fixed. On one such cell write $a=\sqrt g>0$ and $C=C_i$ as in the cell test. Each true vertex $(t,w)$ has three possible scores
+$$
+ \frac{C(t)-w}{a(t)},\qquad
+ \frac{C(0)-Kt-w}{a(0)},\qquad
+ \frac{C(h)-K(h-t)-w}{a(h)} .
+$$
+The second and third represent extrapolation from that vertex. The polygon heights at the two edges are the minima of $w+Kt$ and $w+K(h-t)$ respectively, by the ordered slopes. For $c\ge0$ the three scores are at most $c$ precisely when the vertex clears the clipped demand $B_c$ of $b=C-ca$. Requiring this at every true vertex is sufficient by interpolation and the two edge tests. Hence the maximum of the reserve and all these scores is the required nonnegative maximum. Only the first label can certify a real split.
+
+Merge $B_c$ with every earlier barrier by taking their maximum on each competing cell. Reject any update that lifts a previous mark. Keep the marks and all comparisons from the past. Use the following disjoint possibilities.
+
+* Take the largest $c$ among the reserve and the three scores at every **old** mark. Use (K) with the updated barriers, with no new mark. This gives the whole mass at $c$.
+* Otherwise choose the winning cell, a **new** mark $(t,w)$ and one of its three labels. Require its score $c$ to exceed the preceding maximum and be greatest at this mark. The updated barrier must meet it. In that gap replace $K_B[d,e]$ by
+  $$
+   \tfrac12 K_{\rm updated}[d,t]K_{\rm updated}[t,e]\,dt\,dw .
+  $$
+  Use the updated kernels on every other gap too. If integrating over $c$ instead of $w$, the absolute Jacobian is $a(t)$ for a true split and $a(0)$ or $a(h)$ for an edge.
+
+These are unnormalized weights. Divide by the old total mass for conditional probabilities. Resolve known ties by a fixed priority. A further unlisted vertex tying the winning score is null by (E), since after fixing the proposed data it would have to lie on one of three graphs. Use the same priority for labels at one mark. The proof is (K) on the final chronological list in each cell, tagging each mark by its first selection. The comparisons determine these tags, so there is neither a factorial nor a second charge for a reused vertex. This also proves the update for adaptive comparisons as long as the remaining information in each hidden cell consists of the stated marks and barrier tests. A failed test requiring additional information still uses (E) with all previous restrictions.
+
+For the affine version of (I), after an update test the secants through the barrier endpoints and marks, using full disclosure on failure. This keeps the terminal weights in the panel rule. The count of 116 concerns only the initial straightening after (J). No cap on later straightening failures is needed. In the series version, on a gap of length $l\le h$ replace $k=24\sqrt h/2$ by $24\sqrt l/2$ in the [degree-19 estimate](#uniform-error-for-hidden-transition-densities). The relative error is at most $1.3\cdot10^{-16}(l/h)^{10}$, also in the entrance limits. Since $(l/h)^{10}\le l/h$, summing over **any subdivision** preserves the original per-cell allowance. Apply this once on each terminal history, never on successive conditional probabilities.
+
+### How much mass can be missed?
+
+**Paper.** Two checks use only straight lines. Let $\phi,\Phi$ denote the standard normal density and distribution function and set
+$$
+ G(r)=2((1+r^2)\Phi(r)+r\phi(r)).
+$$
+
+First take the two artificial endpoints of one original cell before conditioning on the grid or any other comparisons. They use the same true vertex exactly when the minimizers at slopes $-K,K$ coincide. With $r=K\sqrt h$ this has probability
+$$
+ 2(1+r^2)-G(r).
+$$
+Indeed the one-mark branch of (K) uses the two lines out of that vertex. With $f_s(x)=x\phi_s(x)/s$ for $x>0$, its mass is
+$$
+ 2e^{-K^2h/2}\int_0^\infty\int_0^\infty e^{-K(x+y)}
+ \int_0^h f_t(x) f_{h-t}(y)\,dt\,dx\,dy .
+$$
+The inner integral is $f_h(x+y)$ by convolution of first-passage times. Integrate in $x+y$ to obtain $2\int_r^\infty(z-r)^2\phi(z)\,dz$, giving the result.
+
+Second take **consecutive recorded marks** in a cell under (K), distance $d$, secant slope $s$. The chance that they are adjacent in the full initial polygon is at least
+$$
+ \frac1{G(\sqrt{d(K^2-s^2)})}\ \ge\ \frac1{G(K\sqrt h)} .
+$$
+In fact adjacency is equivalent almost surely to clearing their secant. The numerator is the secant kernel, and the denominator is largest for the lowest admissible barrier, the maximum of the two lines of slopes $-K,K$ through the respective marks. Both comparisons follow by the entrance limits. Equality in the first bound holds for this wedge. More generally let the two slopes be $p<s<q$ and the pieces have lengths $\alpha,\beta$ with $\alpha+\beta=d$, $p\alpha+q\beta=sd$. Splitting at their intersection gives the wedge kernel
+$$
+ \int_0^\infty \frac{4x^2}{\alpha\beta}
+ \phi_\alpha(x+p\alpha)\phi_\beta(x-q\beta)\,dx
+ = \frac{2\phi_d(sd)}d G\left(\sqrt{d(s-p)(q-s)}\right).
+$$
+Indeed the product of Gaussians is $\phi_d(sd)$ times the density of a Gaussian of variance $\sigma^2=\alpha\beta/d$ and mean $(q-p)\sigma^2$. Integrate its squared positive part. The secant kernel is $2\phi_d(sd)/d$ and $G$ is increasing. This argument conditions on the recorded data and barrier history only. A separate report that the secant already failed would of course invalidate the bound.
+
+**Computer-assisted.** For $K=12$, $h=1/1024$ the [rational check](../sim/cart/bound_ancestry.py) encloses the same-vertex probability between $0.528283899375522160$ and $0.528283899375522161$. The uniform adjacency bound exceeds $0.570461687561304989$. For a horizontal gap of length $h/2$ the extremal wedge gives adjacency probability between $0.667380301147889206$ and $0.667380301147889207$. Thus even knowing two different winning vertices in the same cell need not specify the face between them. The checker expands $e^{-r^2 t^2/2}$ for $0\le t\le1$ through alternating orders 19 and 20, both at $t=1$ and integrated over $t$, using rational bounds for $\pi$.
+
+**What remains.** The weighted sum over CART decisions still needs an enclosure. Use (J) for the candidate list, then (K) for the positive comparisons. Integrate lower certificates for the tile prices together with the mesh covering bound under this joint law. The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
 ## Lean scope
 
@@ -891,5 +988,7 @@ When a whole-cell test is added, take the maximum of its clipped demand and the 
 **Lean.** `Ancestry.panel_radius` checks the coefficient bound on an edge with a reflection factor. `Ancestry.panel_lower` checks the one-coordinate conversion from relative polynomial estimates to a lower weight. Polynomial approximation, quadrature exactness and construction of the nodes remain outside Lean.
 
 **Lean.** `Ancestry.tilt_chord` checks the chord bound for a missing candidate and `Ancestry.tilt_gap` the scale of the resulting parabola. The joint law (J) and the probability bound use paper arguments.
+
+**Lean.** `Ancestry.join_offers` checks the three score inequalities against the clipped demand. `Ancestry.join_wedge` verifies the Gaussian completion of the square at the intersection of the two lines. The marked density and probability formulas are paper arguments.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

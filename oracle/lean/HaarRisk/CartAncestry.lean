@@ -596,4 +596,26 @@ theorem tilt_gap {d : ℝ} (hd : 0 ≤ d) (hs : 0 ≤ 0.00000001-0.04*d) :
     linarith
   exact lt_of_pow_lt_pow_left₀ 2 (by norm_num) hu
 
+/-! See oracle/notes/cart-ancestry.md, "Updating a CART comparison". -/
+
+/-- A vertex offers its own score and both possible extrapolated scores.
+Bounding them all is exactly the clipped demand at this vertex. -/
+theorem join_offers {c a b d u v w x k l r : ℝ} (ha : 0 < a) (hb : 0 < b)
+    (hd : 0 < d) :
+    max ((u-x)/a) (max ((v-k*l-x)/b) ((w-k*r-x)/d)) ≤ c ↔
+    max (u-c*a) (max (v-c*b-k*l) (w-c*d-k*r)) ≤ x := by
+  simp only [max_le_iff, div_le_iff₀ ha, div_le_iff₀ hb, div_le_iff₀ hd]
+  exact and_congr (by constructor <;> intro h <;> linarith)
+    (and_congr (by constructor <;> intro h <;> linarith)
+      (by constructor <;> intro h <;> linarith))
+
+/-- Complete the square in the product of two entrance densities at the
+intersection of lines of slopes p and q. The middle gap is x. -/
+theorem join_wedge {a b x p q : ℝ} (ha : 0 < a) (hb : 0 < b) :
+    (x+p*a)^2/a + (x-q*b)^2/b =
+      (p*a+q*b)^2/(a+b) + (x-(q-p)*a*b/(a+b))^2 / (a*b/(a+b)) := by
+  have hab : 0 < a+b := by positivity
+  field_simp
+  ring
+
 end OracleCount.Cart.Ancestry
