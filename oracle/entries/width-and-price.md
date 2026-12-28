@@ -139,6 +139,11 @@ shown in cases that come close to the original fit:
   With moving endpoints the same comparison [raises the local lower bound](../notes/knot-noise.md#one-new-cut-in-place-of-two)
   and [forces spare length](../notes/knot-noise.md#replacing-three-bins-near-the-maximum-count)
   at minimum width $1.9$. The first result uses zero price, the second any nonnegative price.
+* *Testing both two and three bins* (Paper). At zero price the
+  [two local tests together](../notes/knot-noise.md#when-the-two-tests-require-different-cuts)
+  force a higher mean loss than taking the better bound separately on each path.
+  Their joint mean at width $1.9$ is above $r_*$ on
+  [four grids](../notes/knot-noise.md#testing-three-consecutive-bins-against-two-on-the-lattice) (Simulation).
 * *Prunings of a fixed tree* (Lean, Gaussian Haar coordinates). The [risk](../notes/knot-stein.md#selection-from-a-fixed-tree)
   is at least the best fixed cost among common refinements ([`SplitTree.tree_oracle`](../lean/HaarRisk/KnotPruning.lean)).
   On a straight line the excess over $r_*$ has a [cubic lower bound](../notes/knot-stein.md#how-much-width-cost-must-remain)

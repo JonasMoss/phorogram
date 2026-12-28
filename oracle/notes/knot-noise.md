@@ -34,6 +34,10 @@ leaves the mean too low to prove the comparison.
 strictly raises the mean over the common list minimum.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
+There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
+only when both tests use the same list. The [gain over the common
+list without score tests](#the-gain-from-applying-both-tests) then has
+the same upper tail order as with full score optimisation.
 On long intervals, [replacing disjoint triples](#replacing-three-bins-near-the-maximum-count)
 forces a positive fraction of spare length at every price at $d=1.9$.
 Whether the full window mean exceeds $r_*$ is open.
@@ -1235,6 +1239,171 @@ For convergence of means use the [same integrable bound](#lattice-interpretation
 The lower limit argument also works with **zero** tolerance. That
 direction alone cannot certify a continuum lower bound from a grid mean.
 
+### When the two tests require different cuts
+
+**Theorem (Paper).** At zero price, radius $6d$ and central half-width
+$d$, use [the local minima](#testing-every-triple). Let
+$Q_3$ impose just the three-bin replacements and let
+$S=\max(Q_2,Q_3)$. The two minima in $S$ may use different lists on
+the same path. Let $J$ impose all three-to-two replacements and allow
+any **single** cut to move between its neighbours, meaning that the
+list must also win every two-to-two comparison. Then
+$$
+ Q_2\le J\le Q_{23},\qquad S\le Q_{23}.
+$$
+At $d=1.9$ and zero price,
+$$
+ \Pr\{S<0.71,\ J>0.92\}>0.
+$$
+Thus even the decisions at $r_*$ can differ. The strict mean gain
+$E(Q_{23}-S)>0$ holds at **every** floor by the
+[large peak comparison](#the-gain-from-applying-both-tests).
+This proof has had no independent AI review. No human has read this.
+
+In floor units put $T=d^{3/2}$, $A=T^2/12$ and
+$Y=B+Tx^2/2$, with $B$ standard Brownian motion. A bin of width $l$
+with mean data slope $v$ and midpoint $m$ has scaled loss density
+$A l^2+(v-Tm)^2$. All local tests use chord scores $l v^2$.
+The inequalities follow by inclusion, since every pair belongs
+to a triple. The compactness proof for $Q_{23}$ applies to $J,Q_3$ too.
+
+**Forcing the central cuts.** Consider a deterministic cumulative
+data path with $Y(0)=0$ and slopes
+$$
+ -e,\quad -p,\quad p,\quad e
+ \qquad\text{between the breaks }-1,0,1,\qquad 0\le e<p.
+$$
+Every list passing the tests for $J$ has cuts at all three breaks.
+In fact there is a quantitative version. Let $D$ be the squared
+$L^2$ error of averaging this slope on a candidate list. Some
+allowed comparison gains at least $cD$ in score, for a constant
+$c>0$ depending on the slopes. This remains true when the four slopes
+are perturbed slightly with the breaks fixed and the exterior slopes
+constant on each side. An unchanged cut is allowed. A score gain is
+exactly the decrease in squared error.
+
+Call bins meeting $[-1,1]$ in positive length active. There are
+inactive neighbours on both sides. One active bin must equal
+$[-1,1]$. Replacing it and its two neighbours by a split at zero
+strictly improves the score, since its error $2p^2$ exceeds that of
+the two mixed bins, each costing less than $(p-e)^2$.
+
+For two active bins write the cuts as $-1-\alpha,y,1+\beta$,
+reflecting so $y\ge0$. Sliding $y$ to zero strictly improves the
+score if $y>0$. Indeed on moving the cut from zero towards $y$, the
+left mean $v_L$ is nonpositive and the right mean $v_R$ is in $(0,p]$.
+The derivative of the sum of scores is
+$(v_L-v_R)(2p-v_L-v_R)<0$. With $y=0$ any excess on either outside
+bin can be trimmed by moving its outer cut to the break, expanding
+the inactive neighbour. This strictly improves the score.
+
+For three active bins write the inside cuts as $-x,y$ with
+$0<y\le x<1$, $x+y\ge1$. Put $s=1-x$, $t=1-y$ and let
+$\alpha,\beta$ be the lengths outside $[-1,1]$ on the two ends.
+The three errors sum to
+$$
+ D=(p-e)^2\left(\frac{s\alpha}{s+\alpha}
+                +\frac{t\beta}{t+\beta}\right)
+     +4p^2\frac{xy}{x+y}.
+$$
+If a split at zero does not improve this, then
+$$
+ \frac{4xy}{x+y}\le k^2\left(
+ \frac{x\alpha^2}{(1+\alpha)(s+\alpha)}
+ +\frac{y\beta^2}{(1+\beta)(t+\beta)}\right)
+ \le\frac23 k^2(x+y),\qquad k=1-e/p.
+$$
+Indeed the split has error $(p-e)^2[\alpha/(1+\alpha)+
+\beta/(1+\beta)]$, and $\alpha,\beta\le2$.
+Consequently $y/x\le2-\sqrt3$, so $s\le y<0.27$.
+Now replace the first two active bins and the preceding inactive
+one by a split at $-1$. The score gain is
+$$
+ s\left((p-e)^2\frac{\alpha}{s+\alpha}
+        -4p^2\frac{y^2}{(x+y)(1+y)}\right).
+$$
+Here $\alpha/(s+\alpha)\ge1-s>0.73$. The preceding inequality gives
+$y/(x+y)\le k^2/3$ since $x/(x+y)\ge1/2$. Hence
+$4y^2/((x+y)(1+y))\le4k^2 y/3<0.36k^2$, as required.
+
+**Uniformity near the breaks.** If the ratio of the
+maximum gain to $D>0$ tended to zero along lists with slopes tending
+to the displayed ones, every limit list would pass both tests, by
+continuity. Thus it would contain the three breaks. Pass to a fixed
+number of active bins and a fixed orientation. With two active bins
+we have $y,\alpha,\beta\to0$. Sliding $y$ to zero, trimming the left
+end to $-1$ and trimming the right end to $1+y$ give separate gains
+bounded below by positive constants times $y,\alpha,\beta-y$
+respectively. These are comparisons with the original list. The
+derivatives per unit moved tend to $4p^2,(p-e)^2,(p-e)^2$.
+The error is $O(y+\alpha+\beta)$.
+
+With three active bins we have $s,y,\beta\to0$. The comparison at
+$-1$ gains at least a constant times $s$. Moving $y$ to $s$
+gains at least a constant times $y-s$, and trimming the last end
+to $1+y$ gains at least a constant times $\beta-y$. The limiting
+rates are $(p-e)^2,4p^2,(p-e)^2$ respectively. In the first comparison
+the two scores coincide at $s=0$ for all the perturbed slopes, since
+the two exterior bins then have the same slope. In all these moves
+the rates follow by differentiating squared increments divided by
+length on the indicated pieces, with denominators bounded away from
+zero. The error is $O(s+y+\beta)$. Both cases contradict a ratio
+tending to zero, proving the quantitative assertion.
+
+**A crossing at ordinary heights.** Set $d=1.9$, $p=2.4$, $e=0.4$.
+For this path all lists passing the joint tests have
+$$
+ J=Q_{23}=\frac{A+(p-T/2)^2}{d}>0.926.
+$$
+The unit lattice with cuts at half integers passes the three-to-three
+test, since every triple is rigid. It gives
+$$
+ Q_3\le\frac{A+((p+e)/2-T)^2/2}{d}<0.693.
+$$
+Use endpoints $-4.5,4.5$ for this lattice.
+
+For $Q_2$, fix a cut at $-s$, $s=1/16$, and take exact unpriced
+winners separately on $[-5,-s]$ and $[-s,5]$, choosing the largest
+count in a tie to ensure widths at most two. The last left bin
+has width one. Its error is minimised uniquely at that width by
+the formula for mixing two slopes, and the remaining bins are pure.
+The first right bin ends at 1. To see this, let its end be $v$.
+For $v>1$ mixing in the exterior strictly increases the error, since
+$e\ne p(1-s)/(1+s)$. For $1-s\le v<1$ the saving in this bin over
+ending at 1 is
+$$
+ \frac{4p^2s^2(1-v)}{(s+v)(s+1)}.
+$$
+The next bin loses at least $(p-e)^2(1-v)(1-s)$, which is larger.
+All other bins can be pure when $v=1$.
+
+The two bins meeting at $-s$ have total error
+$$
+ (p-e)^2s(1-s)+4p^2s/(1+s)<(p-e)^2/2 .
+$$
+Each triple straddling this cut contains either $[-2,1]$ or
+$[-1,2]$. On either subinterval even an unrestricted single cut
+leaves error at least $(p-e)^2/2$. Indeed the chord score is convex
+between breaks as a function of the cut, so test the two breaks
+and no cut. Restriction to the subinterval can only reduce the error
+after refitting. Thus both straddling triples win strictly, and the
+other triples pass by construction. The two central overlaps are
+$1-s,1+s$. With $w=T(1/2+s)-p(1-s)-es$ and
+$z=p(1-s)/(1+s)-T(1-s)/2$ we get
+$$
+ Q_2\le\frac{(1-s)(A+w^2)+(1+s)(A(1+s)^2+z^2)}{2d}<0.703 .
+$$
+The displayed numerical comparisons follow from $2.6189<T<2.619$.
+
+These bounds persist with the slack in the theorem on a uniform
+neighbourhood of the cumulative data. Indeed every limit of passing
+lists still passes, so $J$ cannot jump down. The rigid lattice is
+always available for $Q_3$. For $Q_2$ the separate winners have
+only winning limits at their fixed endpoints and hence the same two
+central bins in the limit. The strict straddling inequalities persist
+uniformly by compactness. Brownian motion has full support on the
+continuous paths pinned at zero, giving positive probability.
+
 ### Testing three consecutive bins against two on the lattice
 
 **Simulation.** Use the [same paths](#how-large-a-window-at-zero-price)
@@ -1277,6 +1446,32 @@ most $c n^{-1/3}$, for $n$ steps per floor. Use the same paths.
 With $c=1$ the coarsest grid falls below $r_*$. The [limit](#testing-every-triple)
 is the same for both positive constants. The proof gives no error
 estimate at these resolutions.
+
+**Requiring the same cuts (Simulation).** On each path compare the
+[joint and separate tests](#when-the-two-tests-require-different-cuts).
+Here $S$ takes the larger of the two minima on that path, before
+averaging. The gain column uses paired standard errors. The last two
+columns count paths with $S\le r_*$ but no list of cost at most $r_*$
+passing both tests. The last column gives the joint test tolerance
+$n^{-1/3}$ while keeping the separate tests exact.
+
+| $n$ | $S$ | $Q_{23}-S$ | Crossings | With tolerance |
+|---:|---:|---:|---:|---:|
+| 8 | 0.638 (0.009) | 0.242 (0.008) | 279/1024 | 203/1024 |
+| 16 | 0.625 (0.008) | 0.293 (0.011) | 319/1024 | 251/1024 |
+| 32 | 0.604 (0.014) | 0.284 (0.015) | 110/384 | 95/384 |
+| 64 | 0.601 (0.021) | 0.301 (0.020) | 60/192 | 52/192 |
+
+At 64 steps $Q_{23}-S>10^{-10}$ on 190 of 192 paths.
+Most of the mean gain is already present when only single cuts can
+move in the same-count test. Allowing both cuts to move together
+adds $0.073$ (paired standard error $0.009$) above that weaker
+joint test. Even allowing the larger tolerance for both tests, the
+sample mean gain over separate minima is at least $0.253$ to three
+decimals (paired standard error $0.016$). For this last estimate
+take the positive part of the relaxed joint cost minus the exact
+$S$ on each path. This bounds the gain from below since both
+separate minima can only decrease with tolerance.
 
 Run the [program](../sim/homogeneous/local-triples.cpp) in the
 [simulation directory](../sim/homogeneous/) with
@@ -2917,6 +3112,118 @@ Thus every active bin has bounded deficit in original score units.
 Their sum gives the required $D=O(1)$ on the whole list, and the
 central noise estimate and grid probability calculation apply unchanged.
 
+### The gain from applying both tests
+
+**Theorem (Paper).** Fix $d>0$ at price zero. Use [the local tests](#when-the-two-tests-require-different-cuts)
+and put $M=J$ or $Q_{23}$. As $z\to\infty$,
+$$
+ \Pr\{d(M-U)>z\}\asymp\Pr\{d(M-G)>z\}\asymp z^{-1/3}e^{-z}.
+$$
+In fact the same holds for $M=Z,Z^{\rm ex}$. For some
+$c>0$ and all large $z$,
+$$
+ \Pr\{d(S-G)>z\}\le e^{-(1+c)z},\qquad
+ e^{-1.34z}\le \Pr\{d(Q_{23}-S)>z\}\le e^{-(1+c)z}.
+$$
+Here $S$ allows a different list for each test. In particular their
+joint use gives unbounded gains over the stronger of the two separate
+bounds on a path. This proof has had no independent AI review.
+No human has read this.
+
+**The sharp order.** The upper bound is (T6) by inclusion. Use the
+two opposite slopes in its lower bound, writing $a$ for their
+Euclidean norm. Their magnitudes divided by $a$ tend to $1/\sqrt2$.
+By the [quantitative comparison](#when-the-two-tests-require-different-cuts),
+applied to the template $h$ alone with exterior slopes zero and
+after changing sign if necessary, there is a permitted move for $J$
+decreasing its total squared error $D$ by at least $c_0 D$.
+This is uniform for large $a$ by homogeneity. Call the two averaging
+operators $P,H$, including the unchanged bins. On the residual event
+(C6), the calculation for (L6) bounds the difference between the
+actual and template score gains by
+$$
+ O(1+\sqrt D)+24\epsilon D .
+$$
+Indeed both projection errors are at most $D$ in squared norm,
+and the common term involving $h$ cancels. There are boundedly many
+bins, also after a move. Hence for a passing list $D=O(1)$ on
+choosing $24\epsilon<c_0$. The central noise estimate gives (L6).
+
+On these same paths even $dU=O(1)$. With the larger magnitude $p$
+on the left and the smaller $q$ on the right, take $[-q/p,1]$ and
+four unit bins on either side. The middle increment of the template
+is zero. Only the unit bin on its left also meets the central interval,
+in length $\Delta/p$ with $\Delta=p-q$. Its increment is bounded
+by $\Delta+O(1)$, so its contribution is bounded since
+$\Delta^3/p=O(1)$. Reflect for the other order. The polar probability
+calculation in (T6) now gives the lower bound for $J-U$.
+
+**What the separate tests miss.** Suppose $B/L$ tends uniformly,
+up to a constant, to the tent $f=(1-|x|)_+$ or its negative,
+$L\to\infty$. Then
+$$
+ d Q_{23}/L^2\to1,\qquad
+ \limsup d Q_2/L^2\le1/4,\qquad \limsup d Q_3/L^2\le1/8 .
+$$
+The first follows by compactness and the forced cuts for the pure
+tent, since $Y/L$ has the same limit up to a constant.
+For $Q_2$ use just $-4,-2,0,2,4$. Each triple has limiting score
+one after division by $L^2$. Its best single cut scores $3/4$,
+by testing the breaks and the feasible extremes. Thus the strict
+comparison persists. For $Q_3$ use the rigid half-integer lattice.
+Both cost bounds follow by summing squared mean increments times
+overlaps and dividing by two.
+
+In the [tent decomposition](#a-tent-of-arbitrary-height), take the
+coefficient in $[L,L+1]$ with $L^2=1.339z$ and bound the independent
+residual oscillation on $[-6,6]$ by a fixed large constant. The same
+covariance identity holds on this larger interval. The probability
+is $\exp(-1.339z+o(z))$ and $1.339(1-1/4)>1$. This proves the
+lower bound for $Q_{23}-S$.
+
+**Excluding the rate one.** Put $u=\sqrt{2z}$ and consider paths
+$B/u$ in the uniform norm. The unit energy ball consists of paths
+$F$ pinned at zero, absolutely continuous with $\int_{-6}^6(F')^2
+\le1$. Both events in the second display stay a positive distance
+from this compact ball for all large $u$. Otherwise pass to a
+subsequence with $B/u\to F$ in the ball. In either event
+$d(Z-G)>z$. The scaled bias divided by $u^2$ vanishes. For the list
+attaining $Z$, pass to a limiting list at constant count. With
+$P$ its averaging operator,
+$$
+ \int_{-1}^1(PF')^2\le\int_{-6}^6(F')^2\le1.
+$$
+Both inequalities must be equalities and $dG/u^2\to0$.
+The latter limit is the average of the minimum squared slopes of
+$F$ on allowed bins at each point, by uniform convergence and the
+width floor. Equality forces $F'$ to be zero except on whole bins
+inside $[-1,1]$, constant on each. A single nonzero bin makes the
+pointwise minimum positive in its interior. With two nonzero bins
+they must be the two unit halves with opposite equal slopes. Indeed
+if the larger magnitude strictly exceeds the other, points just
+inside its outer end admit no cancelling bin, and same signs
+cannot cancel either. Thus $F$ is a signed tent of height $1/\sqrt2$
+up to a constant.
+
+The separate bounds above already contradict the event for $S-G$.
+For $Q_{23}-S$, equality also forces $dQ_2/u^2\to0$. But any
+limiting list for $Q_2$ would then cover $[-1,1]$ by bins of zero
+tent increment. Chaining their endpoint heights forces them all
+to be zero, since the outer endpoints lie outside the open support.
+Thus $[-1,1]$ itself is a bin. Replacing it and its two neighbours
+by a split at zero strictly improves the score, a contradiction.
+
+Finally the probability of staying a fixed distance $\rho>0$
+from the unit ball is at most $e^{-(1+c)z}$ for some $c>0$.
+For example interpolate $B/u$ on a fixed fine mesh containing zero.
+By reflection for each bridge the probability of uniform error
+above $\rho/2$ is at most $2N\exp(-\rho^2u^2/(2h))$ for $N$
+steps of length at most $h$. Otherwise the interpolant has energy
+above $1+\delta$ for some $\delta>0$ by scaling it into the unit
+ball and using $\|F\|_\infty\le\sqrt6$ there. Its energy times
+$u^2$ is chi-squared with $N$ degrees of freedom. Taking $h$ small,
+both bounds give the claimed exponential improvement.
+
 ### Resuming the radius-six calculation
 
 At $d=1.9$ and price zero the open target is
@@ -2960,9 +3267,10 @@ keep the least accumulated central cost for each last two bins.
 When appending a bin, drop the triple if its upper score is below
 a lower bound on either replacement score. Use the [continuous
 edge bounds](#a-score-test-on-continuous-paths) at the two shared
-endpoints. A useful first check is how often both tests together
-discard a cheap list that passes each test on a different choice
-of cuts. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
+endpoints. A [crossing](#when-the-two-tests-require-different-cuts)
+has positive probability. To use this in a mean bound, estimate
+the probability of $S\le v<Q_{23}$ on an interval of levels $v$
+by keeping a common list through the whole window. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
 rules out relying on large peaks alone.
 
 ## Risk from the width and price derivatives

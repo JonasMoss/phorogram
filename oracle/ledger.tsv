@@ -134,7 +134,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-phases.py	315	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-replacement.py	854	0
 width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
-width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	1225	0
+width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	1266	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	4709	0

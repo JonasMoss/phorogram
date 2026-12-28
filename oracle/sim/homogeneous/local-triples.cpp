@@ -356,7 +356,8 @@ struct Moment {
 struct Batch {int m,n,seed,radius;};
 void sample(Batch b) {
     Random rng{uint32_t(b.seed)};
-    Moment out[Count+9];
+    Moment out[Count+16];
+    const double target=1.5/std::cbrt(6.);
     for (int q=0; q<b.n; ++q) {
         auto w=rng.path(b.m,b.radius);
         auto v=Window(b.m,w).run();
@@ -370,6 +371,16 @@ void sample(Batch b) {
         out[Count+6].add(v[Local]-v[Same]);
         out[Count+7].add(v[Local]-v[Two]);
         out[Count+8].add(v[Full]-v[Local]);
+        // Allow different lists on the SAME path, then require a common list.
+        const double separate=max(v[Two],v[Same]);
+        out[Count+9].add(separate);
+        out[Count+10].add(v[Local]-separate);
+        out[Count+11].add(v[Local]-separate>1e-10);
+        out[Count+12].add(separate<=target && target<v[Local]);
+        // Exact separate tests upper-bound the separate minima with slack.
+        out[Count+13].add(max(0.,v[Loose]-separate));
+        out[Count+14].add(separate<=target && target<v[Loose]);
+        out[Count+15].add(v[Local]-v[PairTwo]);
     }
     std::printf("%d,%d,%d",b.m,b.n,b.seed);
     for (auto p:out) p.print(b.n);
@@ -384,7 +395,8 @@ int main(int argc,char** argv) {
                     "joint_small_tolerance","joint_large_tolerance",
                     "triple_gain",
                     "both_gain","triple_change","both_change","remaining_change","pair_gain","local_gain",
-                    "local_minus_triple","full_minus_local"})
+                    "local_minus_triple","full_minus_local","separate","joint_gain","joint_change",
+                    "joint_cross","loose_gain_lower","loose_cross_lower","local_minus_pair_triple"})
         std::printf(",%s,%s_se",name,name);
     std::puts("");
     std::array<Batch,4> jobs={{{8,1024,19001,32},{16,1024,19002,12},

@@ -2788,5 +2788,7 @@ too much freedom. [Three bins against two at a new cut](knot-noise.md#one-new-cu
 strictly improves the bound over a common list with no score test.
 The [lattice comparison](knot-noise.md#testing-three-consecutive-bins-against-two-on-the-lattice)
 suggests requiring every triple to beat both two-bin and three-bin
-replacements. The next target is the [joint minimum](knot-noise.md#testing-every-triple).
+replacements. On some paths this [crosses the benchmark](knot-noise.md#when-the-two-tests-require-different-cuts)
+even though each test alone allows a cheaper list. Bounding the
+mean of the [joint minimum](knot-noise.md#testing-every-triple) remains open.
 A bound at this pair would still leave the other widths and prices to check.
