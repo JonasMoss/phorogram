@@ -2799,6 +2799,8 @@ heights and [excludes almost rigid lists](knot-noise.md#overlapping-triples-in-n
 on a positive fraction of paths. At very low central loss, the
 [single-cut moves](knot-noise.md#which-very-cheap-lists-pass-both-tests)
 force rigidity in the limit even with the full range of outer
-widths. Bounding the
-mean of the [joint minimum](knot-noise.md#testing-every-triple) remains open.
+widths. For the [stationary fit](knot-noise.md#very-low-loss-for-the-stationary-fit)
+those moves and the three-to-two tests give a stronger lower-tail
+bound than in a fixed window. Bounding the mean of the
+[joint minimum](knot-noise.md#testing-every-triple) remains open.
 A bound at this pair would still leave the other widths and prices to check.

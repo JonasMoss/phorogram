@@ -43,7 +43,8 @@ there rules out even a freely translated unit lattice on most paths.
 [Conditioning on very low loss](#which-very-cheap-lists-pass-both-tests)
 forces the lattice all the way to the outer strips in the limit.
 This gives a [small-loss ratio](#a-bound-on-the-small-loss-ratio)
-for the joint and separate tests.
+for the joint and separate tests. In the [stationary fit](#very-low-loss-for-the-stationary-fit)
+the lower tail decays faster than the square-root law in a fixed window.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
@@ -3959,6 +3960,227 @@ by computing the volume of $\{x:|Fx|\le1\}$ in polar coordinates.
 Thus $\Pr(L_v)\ge(E Y_v)^2/E Y_v^2$ gives a lower coefficient
 $2\pi c |I|(1-\delta)$. Send $\epsilon,\delta$ to zero.
 
+### Very low loss for the stationary fit
+
+**Theorem (Paper).** Fix $d>0$ and zero price. For the [stationary
+partition](#the-original-fit-with-data-chosen-width-and-price) $\Pi$,
+let $V=2d(C_d(\Pi)-d^2/12)$, using the average loss on $[-d,d]$.
+There is $\alpha_d>1/2$ such that
+$$
+ \Pr(V\le v)=O_d(v^{\alpha_d})\qquad(v\downarrow0).
+$$
+The same bound holds with $\Pi$ replaced by the cheapest list
+passing just the [tests for $J$](#when-the-two-tests-require-different-cuts)
+in a window of radius at least $6+2\lceil\log(1/v)\rceil$ in floor
+units, with the usual endpoint strips. Thus a logarithmically growing
+window already improves on the [square-root order](#paths-close-to-the-minimum-loss)
+at radius six. This proof has had no independent AI review.
+No human has read this.
+
+**Exponent at $d=1.9$ (Computer-assisted).** Here one can take
+$\alpha_d>7/6$. In particular
+$$
+ E\left[(C_d(\Pi)-d^2/12)^{-7/6}\right]<\infty .
+$$
+This uses the ten-bin calculation in [overlapping triples](#overlapping-triples-in-narrow-strips).
+The deduction has had no independent AI review. No human has read this.
+
+**Why the window size matters.** A very cheap centre nearly fixes
+several successive cuts. A wider next bin must allow the preceding
+cut to move without finding a better score. This restricts how fast
+the uncertainty in the cuts can grow. While it stays small, every
+ten further bins must survive all their three-to-two comparisons.
+We keep these two probability estimates independent by reserving
+short intervals near the predicted cuts for the single-cut tests.
+
+Work in floor units, with noise $B$ and cumulative signal $Tx^2/2$
+as before. Put
+$$
+ m=\lceil\log(1/v)\rceil,\qquad r=m^{-6}.
+$$
+We need at most $m$ further bins in each direction from the centre.
+These exist in the stated window since the starting cuts (ends of
+the bins meeting the centre) are within three units of zero, every
+width is at most two and the outer cuts are at distance at least
+$4+2m$. The stationary partition satisfies
+the same width and score tests by [local optimality](#looking-from-a-uniform-location).
+
+Outside an event smaller than any power of $v$, throughout
+$[-3m-20,3m+20]$ the noise oscillation on every interval of length
+at most four is at most $m$, and on every interval of length at
+most $2r$ is at most $m^{-2}$. For each length cover by intervals
+of twice the length with half overlap and apply reflection and a
+union bound. Both tail estimates are a polynomial in $m$ times
+$O(\exp(-c m^2))$. We use these oscillation bounds for pathwise
+implications only. All probability estimates for the resulting
+necessary events use ordinary Brownian motion without conditioning
+on the oscillation bounds.
+
+**Following a cut outwards.** Use the coordinate pointing outwards
+on either side, subtracting any affine trend from the data.
+Suppose a cut lies in $[x,x+h]$, $0<h<r$. The next cut is at
+least $x+1$. If it is at $x+1+z$, the current cut may move out
+as far as $x+z$ by the width constraint. The two-bin challenger
+has no upper width limit. By the [trial score for
+a moving cut](#which-very-cheap-lists-pass-both-tests), for one
+sign the process
+$$
+ D_\pm(t)=\pm[B(x+t)-B(x)]+H t,\qquad H=m+3T+1,
+$$
+cannot fall below its value at the current cut during this move,
+up to time $2r$. Indeed the two old slopes relative to the signal
+slope at the cut have magnitudes at most $m+T$, and the further
+quadratic correction per unit displacement is at most $Tr$. Equal
+slopes would require the data to stay on their common line over
+the whole move.
+
+Define $\tau$ as the largest $t\in[0,r]$ for which at least one
+sign satisfies
+$$
+ \min_{h\le u\le h+t}D_\pm(u)\ge\min_{0\le u\le h}D_\pm(u).
+$$
+If $z>h$, the test must hold up to $t=\min(z-h,r)$. Thus
+$h'=h+\tau$ bounds $z$ whenever $h'<r$. Otherwise we stop
+tracking the cut. This rule depends only on increments on
+$[x,x+2r]$. Start at a deterministic strip $[x_0,x_0+h_0]$ and
+repeat at $x_i=x_0+i$ with the successive random widths $h_i$.
+Stop at the first index $K$ with $h_K\ge r$, or continue to $m$
+if there is no such index. At each step the new strip is
+independent of all strips used so far, since $2r<1$.
+
+**One step in moments.** For $0<\gamma<1/2$, uniformly in
+$0<h<r$ as $v\downarrow0$,
+$$
+ E[(h'/h)^\gamma]\le A_\gamma+o(1),\qquad
+ A_\gamma=\frac4\pi\int_0^{\pi/4}(\sin t)^{-2\gamma}\,dt.
+$$
+For a fixed sign without drift, the test at $t=hy$ is that the
+minimum up to $h(1+y)$ occurs by $h$. By the arcsine law this
+has probability $(2/\pi)\arctan(1/\sqrt y)$. The union bound for
+both signs, capped at one, is the tail of $\cot^2 U$ for $U$
+uniform on $[0,\pi/4]$. Adding the drift changes the bound by
+$o(1)$ for each $y$, since $H^2 r\to0$. More precisely, when
+$hy\le r$, Hölder with exponent $k>1$ on the Gaussian drift
+likelihood bounds each probability by its driftless value to
+power $1-1/k$ times $\exp((k-1)H^2r)$. For $hy>r$ the tail is
+zero. Take $(1-1/k)/2>\gamma$ and integrate tails with weight
+$\gamma(1+y)^{\gamma-1}$. This proves the uniform bound and
+also gives bounded moments at every slightly larger exponent
+below $1/2$.
+
+**Independent tests away from the cuts.** Consider blocks of ten
+bins starting at indices $0,10,20,\ldots$ on this side. For each
+nominal unit interval $[x_i,x_i+1]$ erase the noise increments on
+$[x_i,x_i+2r]$, leaving the rest unchanged. That is, keep the
+noise constant on the erased part, then add the original increments
+from its right endpoint. Concatenate these paths and restore the
+quadratic signal. At the right end of each block extend its noise
+constantly another $r$ units. The resulting block paths, anchored
+at their respective starts, are independent of one another and
+of **all** the increments used in tracking cuts.
+
+If tracking continues through the end of a block, all its cuts
+are within $r$ to the right of their nominal locations. The original
+and modified noises, anchored at block start, differ by at most
+$11m^{-2}$ on the extended block by the oscillation bounds. Hence
+on the modified path some such list must pass the three-to-two
+tests with tolerance $c_1/m$ in score. Indeed after subtracting
+the signal slope at block start, all increments being scored are
+$O_d(m)$ by covering the block with intervals of length four, and
+lengths are at least one. This comparison uses the same cuts on
+both paths. In particular it holds for every possible choice of
+the cuts, even one using the erased increments.
+
+As $v\downarrow0$ the upper limit of the probability of this
+modified block event is at most the probability $p$ that ten fixed
+unit bins pass all three-to-two tests under ordinary Brownian noise.
+Couple on a single path. Erasing the short initial pieces changes
+the path uniformly by $o(1)$ by continuity, and any passing lists
+converge to the fixed lattice. Use closedness of the tests. We have
+$p<1$ at every $d$, since an excursion inside one bin can beat
+its triple while the values at all cuts stay bounded. At $d=1.9$
+the [ten-bin bound](#overlapping-triples-in-narrow-strips) gives
+$p\le0.000002597$, even allowing gain $0.01$.
+
+**Combining the two requirements.** Choose constants
+$$
+ p<q<1,\qquad A_\gamma<a,\qquad a^{10}q<1 .
+$$
+Such a $\gamma>0$ exists because $A_\gamma\to1$ as $\gamma\downarrow0$.
+At $d=1.9$ take $q=0.0000027$, $a=3.6$ and $\gamma$ slightly
+above $1/3$. Indeed $3.6^{10}q<1$ and
+$$
+ A_{1/3}\le\frac4\pi (\pi/4)^{1/3}
+ \left(3+\frac3{49}(\pi/4)^2\right)<3.58 .
+$$
+Here $(\sin t/t)^{-2/3}\le(1-t^2/6)^{-2/3}\le1+t^2/7$ for
+$0\le t\le\pi/4$, by convexity in $t^2$ and checking the endpoints.
+Both numerical inequalities follow using $3.14<\pi<22/7$.
+Use continuity in $\gamma$.
+
+For sufficiently small $v$, each block event has probability at
+most $q$ and the one-step moment is at most $a$. Let $F$ require
+the block events for every complete block tracked before stopping,
+up to step $m$. Write $R_0$ for the noise range in the initial
+strip of length $h_0$, and $W_0=1+R_0/\sqrt{h_0}$. Then
+$$
+ E[W_0 1_F]\le C\left[(h_0/r)^\gamma+q^{\lfloor m/10\rfloor}\right].
+ \tag{R10}
+$$
+For $h_0\ge r$ take $F$ certain and use boundedness of $E W_0$.
+Otherwise, at the first step
+$E[W_0 h_1^\gamma]\le C h_0^\gamma$ by Hölder, using the slightly
+higher moment and all moments of the standard Brownian range.
+Iteration on paths still tracked gives
+$$
+ E[W_0 1_{\{K=j\}}]\le C (h_0/r)^\gamma a^{j-1},
+ \qquad 1\le j\le m .
+$$
+On this event at least $\lfloor(j-1)/10\rfloor$ blocks must pass
+for $F$. Their tests are independent of the weight and the stopping
+index. Multiply by $q^{\lfloor(j-1)/10\rfloor}$ and sum, using
+$a^{10}q<1$. When there is no stop all $\lfloor m/10\rfloor$
+blocks must pass. This proves (R10).
+
+**The central cost.** Use the [covering of the central cuts](#paths-close-to-the-minimum-loss),
+translated to $[0,2]$. Put $\theta=\min(\gamma,-(\log q)/10)>0$.
+For $v\le h_0<r$, (R10) gives $E[W_0 1_F]=O((h_0/r)^\theta)$
+since $q^{\lfloor m/10\rfloor}\le q^{-1} v^\theta$. The same
+estimate is trivial for $h_0\ge r$.
+For three active bins with smaller end overlap in $[u,u+12v]$,
+$u=12jv$, $j\ge1$, reflect so this is on the left. The two end
+strips have lengths $h_L=O_d(v/u)$ and $h_R=O_d(v)$, both at
+least $v$. Track outwards from the inner edge of each. Conditional
+on both exterior paths including those strips, the probability
+that the central increments can meet the budget is at most
+$$
+ c_2\frac{v^{3/2}}{\sqrt u}\,W_L W_R ,
+$$
+with the weights from (R10). Indeed expose also the two internal
+strips, of lengths $O_d(v)$. The three independent gap increments
+have bounded densities. Their allowable interval lengths are at most
+twice the noise budgets $O_d(\sqrt{v/u}),O_d(\sqrt v),O_d(\sqrt v)$
+in absolute increment, plus twice the ranges of the adjacent strips.
+Multiply and average over the two internal strips. Each end range
+occurs in only one factor. For two active bins or smaller end overlap
+at most $12v$, use just the two bins covering all but at most $12v$
+of the centre. Their three cut strips have lengths $O_d(v)$, which
+we can enlarge to at least $v$, and the same argument gives
+$O_d(v) W_L W_R$.
+
+In each case the two exterior requirements use independent paths.
+Apply (R10) on each side, then sum over the panels. The result,
+apart from the negligible oscillation exception, is bounded by
+$$
+ c_3(v/r)^{2\theta}\left[v+
+ v^{3/2}\sum_{u=12jv\le1/2}u^{-1/2-\theta}\right]
+ =O_d\left(\sqrt v\,(v/r)^{2\theta}\right)
+$$
+since $\theta<1/2$. The logarithmic factor from $r$ permits any
+exponent strictly below $1/2+2\theta$. At $d=1.9$ we have
+$\theta>1/3$, proving the claim. Integrating the tail of the
+negative power gives the moment bound.
+
 ### A tent of arbitrary height
 
 **Proposition (Paper).** Use the units and notation of [the height barriers](#grouping-paths-by-height-barriers).
@@ -4547,9 +4769,11 @@ tiny total spare length, with no loss cutoff. The [small-loss
 limit](#which-very-cheap-lists-pass-both-tests) needs no restriction
 on outer widths beyond the window rules. Its [ratio](#a-bound-on-the-small-loss-ratio)
 does not yet give a bound at the first level $2d(C_d-b)=1/4$.
-Use the loss cutoff to narrow the bands there. Several boxes may pass
-on the same path. The [four-phase
-bound](#why-moving-the-cuts-alone-cannot-suffice) concerns the gain
+The [stationary bound](#very-low-loss-for-the-stationary-fit) separates
+the single-cut and three-to-two tests by the parts of the path
+they use. For a finite level, charge explicitly for the noise erased
+near each cut and use the loss cutoff to narrow the bands. Several
+boxes may pass on the same path. The [four-phase bound](#why-moving-the-cuts-alone-cannot-suffice) concerns the gain
 in the minimum, which need not rise when one list fails. Take the
 larger of the [centred pair](#pairing-points-one-bin-apart) and a
 box sum at each level unless disjointness is proved. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
