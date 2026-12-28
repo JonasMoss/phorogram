@@ -66,6 +66,10 @@ open OracleCount.Cart
 #print axioms Ancestry.cover_layers
 #print axioms Ancestry.cover_tail
 #print axioms Ancestry.cover_overlap
+#print axioms Ancestry.tile_witness
+#print axioms Ancestry.tile_reward
+#print axioms Ancestry.tile_prune
+#print axioms Ancestry.tile_pair
 #print axioms equal_best
 #print axioms versus_equal
 #print axioms middle_half

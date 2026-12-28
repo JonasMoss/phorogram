@@ -652,4 +652,52 @@ theorem cover_overlap {ι : Type*} (I : Finset ι) {w u s : ι → ℝ}
     (Finset.sum_le_sum fun i hi =>
     mul_le_mul_of_nonneg_left (min_le_right _ _) (hw i hi))
 
+/-! See oracle/notes/cart-ancestry.md, "A selected parent with continuous children". -/
+
+/-- A high witnessed score forces a high price even without the children.
+The score and the drift are in units of node length. -/
+theorem tile_witness {z t r : ℝ} (ht : t ≤ Real.sqrt 3)
+    (hr : r ≤ 1) (hz : Real.sqrt 3 + 2*Real.sqrt (1-r) ≤ z) :
+    1-r ≤ (z-t)^2/4 := by
+  have h : 2*Real.sqrt (1-r) ≤ z-t := by linarith
+  have h' := pow_le_pow_left₀ (by positivity) h 2
+  rw [mul_pow, Real.sq_sqrt (by linarith : 0 ≤ 1-r)] at h'
+  linarith
+
+/-- The reverse certificate on a mesh winner for which both children
+are at the cutoff. -/
+theorem tile_reward {z t r : ℝ} (ht : t ≤ z) (hr : r ≤ 1)
+    (hz : z ≤ t + 2*Real.sqrt (1-r)) :
+    (z-t)^2/4 ≤ 1-r := by
+  have h := pow_le_pow_left₀ (sub_nonneg.mpr ht)
+    (show z-t ≤ 2*Real.sqrt (1-r) by linarith) 2
+  rw [mul_pow, Real.sq_sqrt (by linarith : 0 ≤ 1-r)] at h
+  linarith
+
+/-- In child stop units the common baseline is min(8,p²/2+2).
+Only child savings above the individual threshold need to be debited. -/
+theorem tile_prune {p x y : ℝ} :
+    min 8 (p^2/2+2) - min 8 (p^2/2+2-x-y) ≤
+      max 0 (x-max 0 (p^2/4-3)) + max 0 (y-max 0 (p^2/4-3)) := by
+  rcases le_total (p^2/4-3) 0 with h | h
+  · rw [max_eq_left h, sub_zero, sub_zero, min_eq_right (show p^2/2+2 ≤ 8 by linarith)]
+    have hx := le_max_left (0:ℝ) x
+    have hy := le_max_left (0:ℝ) y
+    have hx' := le_max_right (0:ℝ) x
+    have hy' := le_max_right (0:ℝ) y
+    rcases min_choice (8:ℝ) (p^2/2+2-x-y) with e | e <;> rw [e] <;> linarith
+  · rw [max_eq_right h, min_eq_left (show 8 ≤ p^2/2+2 by linarith)]
+    have hx := le_max_left (0:ℝ) (x-(p^2/4-3))
+    have hy := le_max_left (0:ℝ) (y-(p^2/4-3))
+    have hx' := le_max_right (0:ℝ) (x-(p^2/4-3))
+    have hy' := le_max_right (0:ℝ) (y-(p^2/4-3))
+    rcases min_choice (8:ℝ) (p^2/2+2-x-y) with e | e <;> rw [e] <;> linarith
+
+/-- The mesh credit m is available below the common baseline b.
+The total continuous debit is at most u. -/
+theorem tile_pair {b x y m u : ℝ} (hx : b-x ≤ u) (hy : m ≤ b-y)
+    (hm : 0 ≤ m) (hu : 0 ≤ u) :
+    0.84*m - 1.20*u ≤ min (0.84*(x-y)) (1.20*(x-y)) :=
+  le_min (by linarith) (by linarith)
+
 end OracleCount.Cart.Ancestry

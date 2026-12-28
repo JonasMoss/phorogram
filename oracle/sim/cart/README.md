@@ -579,3 +579,11 @@ compares bounds from individual tile laws against exact paired pruning
 on 512 assignments with three overlapping coverings.
 It reads no sample files.
 The average of conditional prices still requires a lower bound.
+
+Run `python3 tile_integral.py` with NumPy to check the
+[selected parent integrals](../../notes/cart-ancestry.md#a-selected-parent-with-continuous-children).
+It uses integer enclosures of Gaussian chain integrals for 18 Brownian
+parents with a common mesh midpoint on the event that this cut wins.
+The parent retains the option to prune. It checks the local change to
+continuous cuts in the children and includes an arcsine probability test.
+Run both checkers with Python assertions enabled.

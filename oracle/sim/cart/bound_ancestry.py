@@ -439,14 +439,15 @@ def affine_bounds():
     return Q("16.32")*(excess+jumps)+loss
 
 
-def gauss_panels():
-    """Enclose the 54 Gauss-Legendre nodes and weights on [0,1]."""
+def gauss_panels(order=54):
+    """Enclose the even-order Gauss-Legendre rule on [0,1]."""
+    assert order > 0 and order % 2 == 0
     D = 2**128
 
     def legendre(n):
-        # b at the end is 54! D^54 P_54(n/D), similarly a for P_53.
+        # b at the end is order! D^order P_order(n/D), with a for its predecessor.
         a, b = 0, 1
-        for j in range(54):
+        for j in range(order):
             a, b = b, (2*j+1)*n*b - (j*D)**2*a
         return a, b
 
@@ -466,15 +467,15 @@ def gauss_panels():
         a, b = legendre(left)
         assert b*legendre(right)[1] < 0
         lo, hi = Q(left, D), Q(right, D)
-        # On [-1,1], |P'_53| <= 53^2 by Markov's polynomial inequality.
-        v, dv = abs(Q(a, factorial(53)*D**53)), Q(53**2, D)
+        # On [-1,1], |P'_(order-1)| <= (order-1)^2 by Markov's polynomial inequality.
+        v, dv = abs(Q(a, factorial(order-1)*D**(order-1))), Q((order-1)**2, D)
         assert v > dv
-        wlo = (1-hi**2)/(54*(v+dv))**2
-        whi = (1-lo**2)/(54*(v-dv))**2
+        wlo = (1-hi**2)/(order*(v+dv))**2
+        whi = (1-lo**2)/(order*(v-dv))**2
         count += 2
         yield (1+lo)/2, (1+hi)/2, wlo, whi
         yield (1-hi)/2, (1-lo)/2, wlo, whi
-    assert count == 54
+    assert count == order
 
 
 def pi_bounds():

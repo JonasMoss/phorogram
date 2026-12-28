@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. The [joint density](#joint-law-of-the-tilted-winners) integrates out unselected vertices during candidate discovery. The [update for a CART comparison](#updating-a-cart-comparison) accounts for both new and repeated winners. A [bound for overlapping coverings](#pricing-all-coverings-from-single-tiles) uses only conditional price distributions of individual tiles. The [selected parent calculation](#a-selected-parent-with-continuous-children) proves a strict local comparison with the first mesh split kept common. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -1035,7 +1035,106 @@ The intersection probability at level $t$ is bounded by $\min(U(t),S(t))$. Integ
 
 This example checks the cost of forgetting dependence. It uses neither Brownian weights nor the continuous tile certificate.
 
-**What remains.** The Brownian average in (L) still needs an enclosure. Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
+## A selected parent with continuous children
+
+**Computer-assisted.** There is a strict local comparison even after conditioning on a mesh winner and allowing the parent to undo the split. Take a fresh Brownian interval of length $2l$, $l=nh$, $h=1/1024$, for
+$$
+ n=132,136,\ldots,200 .
+$$
+Use the $1/8$ cutoff, middle-half absolute scores and perfect hindsight pruning. Grow the first split on the mesh. Let $C$ be the event that the midpoint wins. Compare the usual mesh tree with a tree that, on $C$, uses **continuous cuts in both children**. Keep the parent's original stop option. Off $C$ use the original mesh tree. Use the same $W$ for the two trees. The continuous children may use either $W$ or the arched path $W'$ of (C). Let $\Delta$ be the changed cost minus the original cost divided by $2l$, with no tile cap. The common root noise cancels. Then
+$$
+ E f(\Delta)>10^{-25},\qquad f(d)=\min(0.84d,1.20d).
+ \tag{M}
+$$
+For $n=192$ the lower bound is $2.56\cdot10^{-16}$. In particular the expected cost increases, also conditionally on $C$. This uses the nonnegative probability weight of the selected histories, with no sampling. The bound is very small. It concerns changing the descendants of a common mesh root. It does not bound the effect of moving that root, the tile cap, or the minimum over coverings in (L). The numerical argument and its proof have not had independent AI review. No human has read this.
+
+### When can a child save anything?
+
+**Paper.** At any node of length $l>1/8$ write $T=4l^3$ and let $D=1-R/T$ be the saving as a fraction of $T$, where $R$ is its pruned residual. A witnessed absolute score $o$ forces
+$$
+ R\ge \min\{T,l(o-\sqrt3\,l)_+^2\}.
+$$
+Indeed the winning height is at least $o$, the drift $A\sqrt g$ is at most $\sqrt3\,l$, and child residuals are nonnegative. For $0\le r<1$, put $c_r=\sqrt3+2\sqrt{1-r}$. A saving $D>r$ requires all witnessed heights to be below $lc_r$.
+
+Use the positive scores of $W'$ on every complete cell of the middle half and the negative scores at the eligible grid points. These work for both paths because $W'\ge W$ and the endpoints in (M) are grid points. With $Y$ equal to $W$ minus the child chord, necessary conditions are
+$$
+ \begin{split}
+ Y(t)&\ge A(g-d(h-d))-lc_r\sqrt g
+                &&\text{throughout the complete cells},\\
+ Y(t)&\le Ag+lc_r\sqrt g &&\text{at the grid points},
+ \end{split}
+$$
+where $g=t(l-t)$ in child coordinates and $d$ is the cell offset. The first barrier has second derivative $lc_r l^2/(4g^{3/2})\le16c_r/(3\sqrt3)<12$. Lower it to its secant minus $1.5h^2$ in each cell. Thus an **upper** saving probability needs only grid intervals and affine killed transitions. These tests need no cut location. With earlier restrictions take their intersection as in (K), including any fixed marks. No uniform small probability is asserted over all such histories.
+
+**Use with the lower score in (L).** The same bound on $R$ holds for the [bridge calculation](../sim/cart/bridge.cpp) before global guards under the following conditions. Require $lc_r\le2.4$, $l<4$ and, writing $b$ for the slope of the endpoint chord of $W'$,
+$$
+ |b|+A(l/2+h)+lc_r/\sqrt3<12.
+$$
+Here one uses the test at level $lc_r$, with the chord of $W'$ even at nongrid endpoints. A positive violation on a complete cell gives a true witness in the polygon search. In $W$ coordinates the demand is convex with absolute derivative strictly below 12 by the displayed bound. A violation at either artificial end implies one at its supporting true vertex, by the terminal slope. A vertex discarded above a chord cannot be the only violation, by convexity in the coordinates of the hull search. More explicitly the excess of demand over polygon has a maximum at a true vertex, and any violating artificial end has strictly smaller excess than its supporting vertex. Hull deletion cannot lower the maximum excess, since in $S$ coordinates the demand is a chord minus $lc_r\sqrt g$. Hence a true violation is observed, even if the final winner is artificial.
+
+If there is no such violation, the upper polygon scores on complete cells are at most $lc_r$. When the clipped portions also have upper scores at most 2.4, the negative grid loop runs or an early exit already forces stopping. Thus a negative grid violation gives the same price bound. For other clips one must add the probability of passing the complete-cell test but failing the clip bound, or disclose the edges and handle those outcomes separately. There are no partial cells in (M). For $|p|\le4$ as defined below, a parent slope of magnitude at most 10 guarantees the derivative condition there, since $|b|\le10+4l$. Consequently the same numerical comparison holds conditional on such a parent slope for the local bridge residuals before guards. The parent slope is independent of $p$ and both residual bridges. The assertion for true continuous cuts needs no slope restriction.
+
+**A lower saving probability on the mesh.** For each $r$ in
+$$
+ 0.04,\ 0.10,\ 0.18,\ 0.28,\ 0.42
+$$
+let $c=3.5-r$. Start with $|z_i|/l\le c$ at all eligible sites. At sites with $n-128\le i\le128$ enlarge just the positive bound to
+$$
+ \max\{c,A\sqrt{g_i}/l+2\sqrt{1-r}\}.
+$$
+Subtract the original event from the enlarged event. The winner is positive and in this central set. Both children then have zero residual by the cutoff. Since $c>\sqrt3$, the squared noise is at most $(1-r)T$. The difference of the two probabilities is therefore a lower bound on $\Pr(D\ge r)$. Both events use ordinary grid intervals.
+
+### Preserving the parent selection
+
+Put
+$$
+ p=\frac{(W(0)+W(2l))/2-W(l)}{l^2},\qquad
+ \lambda=\sqrt{l^3/\pi}.
+$$
+The density of $p$ is $\lambda e^{-l^3p^2}$. Conditionally on $p$, measure each child inwards from the corresponding exterior end. The two processes $Y$ are independent standard Brownian bridges of duration $l$. The midpoint has signed score $(A+p)l$. Comparing against the other grid points, $C$ requires in **each** child the event $H_p$ given by
+$$
+ \left|Y(ls)/l^2-A s(2-s)-ps\right|\le |A+p|\sqrt{s(2-s)}
+ \qquad(s=i/n,\quad n/2\le i<n).
+$$
+Ties are null. Write $H(p)=\Pr(H_p)$. The events increase with $p$ above $-A$ and decrease below $-A$ since $\sqrt{s(2-s)}\ge s$. This monotonicity also applies after intersection with any fixed child test above. The second child's factor $H(p)$ is essential.
+
+In units of $T$ the parent stop price is 8 and its split price is
+$$
+ p^2/2+2-D_1-D_2 .
+$$
+For $|p|\ge4$ both prices after pruning are 8. Relative to the baseline $\min(8,p^2/2+2)$ the mesh gets credit for both savings in full when $|p|\le A$. Else use zero credit. The continuous saving from this baseline is bounded above by
+$$
+ \sum_{i=1}^2 (D_i-(p^2/4-3)_+)_+ .
+$$
+This follows from subadditivity of the positive part. If the mesh credit is $m$ and the continuous debit at most $u$, the transform of the normalized price change is at least $(T/(2l))(0.84m-1.20u)$.
+
+**Computer-assisted.** The [integer calculation](../sim/cart/tile_integral.py) uses the following sums, omitting the common factor $\lambda$. Let $L$ lower bound one child's expected mesh credit on $C$, and $U$ upper bound one child's expected continuous debit there, both before restoring $\lambda$.
+
+* Use the partition $-A,0,1,2,2.5,3,3.46,4$. For $L$ keep just the intervals from 0 through 3.46. On each use the left endpoint, the interval length, the second child's $H(p)$, and $e^{-l^3p^2}\ge0.9$. Sum the five mesh probability differences intersected with $H_p$, each multiplied by the increment in $r$ from its predecessor starting at zero.
+* For $U$ charge $[-4,-A]$ by $H(-4)^2$ since its length is below one. Else use the right endpoint, length rounded up, $H(p)$ and density factor at most one. Integrate the tail in $r$ by left sums of 8 equal panels, or 16 for $n=200$. Use the necessary continuous test intersected with $H_p$. On the last $p$ interval the panel ending at $r'$ needs width at most $\sqrt{12+4r'}-3.46$ since the debit starts above $(p^2/4-3)_+$.
+* The final lower bound is $4l^2\lambda(0.84L-1.20U)$ by symmetry. For $n=192$ the checker gives $L>1.0718\cdot10^{-13}$ and $U<4.189\cdot10^{-14}$. For an alternative conditional bound, $\Pr(C,|p|<4)/\lambda$ is at most the same upper sum of lengths times $H(p)^2$ without the child tests or panel shortening. This is below $0.002298$ there. The corresponding conditional mean transform exceeds $2.43\cdot10^{-12}$.
+
+### Absolute error in the child integrals
+
+**Paper.** Normalize heights by $\sqrt h$, so the steps between grid sites have variance one. Each probability is a chain integral over consecutive grid heights, with exterior free steps of positive integer duration and both outside heights zero. Divide by $\phi_n(0)$. On an edge with affine wall heights $a,b$ the factor is
+$$
+ \phi_1(y-x)\left(1-e^{-2(x-a)(y-b)}\right).
+$$
+Use 36-point Gauss–Legendre quadrature on each panel of width at most 5. This time an **absolute** error suffices. The checker verifies at most 200 variables, four panels per variable, wall gaps at most 8 and $|a-b|\le1/8$ on killed edges.
+
+Fix the neighbors. As a function of $y$, the reflected part equals $\phi_1(y-(2a-x))$ times $e^{2(x-a)(b-a)}$. Its coefficient is at most $e^2$, also in reverse. Thus the product of the two incident factors expands into Gaussian products with total absolute coefficients below $(1+e^2)^2<81$. Each Gaussian product has prefactor at most one and precision at most 2. Its derivative of order $2m$ has absolute value at most $(2m)!/m!$ by the Gaussian characteristic function and the even moment of $N(0,2)$. For $m=36$ the Gaussian quadrature remainder for one term on one panel is therefore bounded by
+$$
+ e_0=\frac{5^{2m+1}(m!)^3}{(2m+1)((2m)!)^2}<2\cdot10^{-34}.
+$$
+Replace coordinates one at a time. After removing the incident factors the two remaining chains start at fixed endpoints. Bound each edge by its free density. An exact row has mass at most one, and a quadrature row at most $1+4e_0$ by the same derivative estimate for a single Gaussian. Their combined factor is below two. As $1/\phi_n(0)<40$, the absolute probability error is at most $200\cdot4\cdot81e_0\cdot2\cdot40<2\cdot10^{-27}$.
+
+**Computer-assisted.** The checker rounds band edges and wall heights outwards for upper masses and inwards for lower ones, before quadrature. Square roots rounded down at 64 binary places give error below $2^{-24}$ in each boundary formula by the triangle inequality ($32l^2<2$, $|p|\le4$, the radicands are at most 12). Allow an extra unit at that scale. Rescale the [integer Legendre enclosures](#a-finite-quadrature-for-the-remaining-grid-heights) to locate each node within one unit and direct the weight rounding. Exponential arguments are rounded at 22 binary places. Two tables at spacings $2^{-8},2^{-22}$ enclose the factors by alternating orders 11 and 12 for one step and directed integer multiplication. Above 24 use zero below and the value at 24 above. The reflection subtraction reverses the bound.
+
+All vector arithmetic uses signed 64-bit integers. Heights in units of $2^{-24}$ are bounded by $24\cdot2^{24}$, so even the squared differences with two extra units fit. The reflected products use gaps at most $8\cdot2^{24}+1$. Kernel factors are at most $2^{29}$, weights at most $2^{31}$ and the rescaled running vector at most $2^{24}$ before each multiplication. There are at most 144 terms per dot product. All discarded bits are rounded in the stated direction. Scalar normalization uses arbitrary precision integers and the bounds for $\pi$ from (I).
+
+As a separate check, a three-step bridge from zero to zero is positive on the middle step with probability $1/6$. The Brownian time change gives the sign of a Brownian motion on $[1/2,2]$, so this follows from the last-zero arcsine law and symmetry. Truncating the two heights at 8 costs at most $2e^{-48}$ by their variances $2/3$. The two directed calculations bracket $1/6$ within $10^{-5}$.
+
+**What remains.** The Brownian average in (L) still needs an enclosure. The tests in (M) can bound child price tails directly on short nodes. They cover only a small subset of the histories needed in (L). Use (J) for candidate discovery, (K) for the positive comparisons and (H) for the mesh. First bound the single-tile distributions given the contact and compulsory split history. If the two tail bounds lose too much to competing coverings, condition on more local data or evaluate overlapping searches jointly as in (I). The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
 
 ## Lean scope
 
@@ -1060,5 +1159,7 @@ This example checks the cost of forgetting dependence. It uses neither Brownian 
 **Lean.** `Ancestry.join_offers` checks the three score inequalities against the clipped demand. `Ancestry.join_wedge` verifies the Gaussian completion of the square at the intersection of the two lines. The marked density and probability formulas are paper arguments.
 
 **Lean.** `Ancestry.cover_layers` checks the price decomposition into integrals of indicators. `Ancestry.cover_tail` checks the pointwise tail bound given the marginal and intersection inequalities. `Ancestry.cover_overlap` checks the finite weighted inequality for the overlap penalty. Conditional independence and the graph recursions are paper arguments.
+
+**Lean.** `Ancestry.tile_witness` and `Ancestry.tile_reward` check the two normalized noise inequalities. `Ancestry.tile_prune` bounds the debit after pruning. `Ancestry.tile_pair` checks the resulting transform inequality. The Brownian integral enclosures for (M) are outside Lean.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).
