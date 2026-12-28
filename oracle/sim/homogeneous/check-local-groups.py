@@ -223,6 +223,46 @@ def level_masses(row):
     return event, Q(both, D**10)
 
 
+def movable_mass(parameters):
+    """Allow one of the cuts at +/-0.12. Group by minimum on both tails."""
+    _, time, low, high, _ = parameters
+    # Shift both halves up by z so the barriers stay fixed.
+    rs, xs = range(-250, low), range(-200, low)
+    hs, ys, end = range(-250, high+50), range(high, 450), range(high, 650)
+    density = kernel(200)
+
+    def band(y, t):
+        # Minimum on [1,3] in [high,high+5), in hundredths.
+        if min(y, t) < high+5:
+            return step(y, t, 200, high)
+        dist = y+t-2*high
+        return max(0, density(dist+2-10)[0]-density(dist)[1])
+
+    def before(source, target, after, duration, barrier=None):
+        return [sum(step(x, y, duration, barrier)*q for y, q in zip(target, after))
+                for x in source]
+
+    def propagate(tail):
+        at_half = before(hs, ys, tail, 50)
+        at_early = before(xs, hs, at_half, 50-time)
+        return before(rs, xs, at_early, time-12, low)
+
+    one = propagate([sum(band(y, t) for t in end) for y in ys])
+    rest = propagate([sum(step(y, t, 200, high+5) for t in end if t>=high+5)
+                      if y>=high+5 else 0 for y in ys])
+    # To specify the band for the minimum of both sides, include two
+    # orders for band / above, and just one term for band / band.
+    assert Q(262, 100)*Q(12, 100)**2 < Q(4, 100)
+    total = 0
+    for z in range(5, low, 5):
+        start = [step(z, r, 12, low) for r in rs]
+        for i, r in enumerate(rs):
+            # Upper cell endpoints must sum to at most -4.
+            total += start[i]*one[i]*sum(start[k]*(one[k]+2*rest[k])
+                                         for k, t in enumerate(rs) if r+t+2 <= -4)
+    return Q(total, D**10)
+
+
 if __name__ == '__main__':
     score_checks()
     check_small_grid()
@@ -243,3 +283,8 @@ if __name__ == '__main__':
     print('First level, lower bound in billionths:', event*10**9//1)
     print('First level crossed by score, lower bound in trillionths:', crossing*10**12//1)
     print('Second level, lower bound in billionths:', second*10**9//1)
+
+    for parameters, bound in [(FIRST, 26344), (SECOND, 2064)]:
+        extra = movable_mass(parameters)
+        assert extra >= Q(bound, 10**9)
+        print('Movable cut at level', parameters[0], 'in billionths', extra*10**9//1)

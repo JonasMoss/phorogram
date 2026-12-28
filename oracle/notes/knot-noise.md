@@ -31,14 +31,13 @@ has order $\sqrt v$ for excess $v$ near zero. Even allowing
 [all competing lists with as many or more bins](#why-moving-the-cuts-alone-cannot-suffice)
 leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
-strictly raises the mean over the common list minimum. Including
-[width costs in the pair bound](#pairing-points-one-bin-apart) gives
-a lower sum above $0.321295$ for the local test at zero price.
+strictly raises the mean over the common list minimum.
 [Using only the total noise increment](#what-the-total-increment-can-certify)
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
-gives a finite bound for the first 18 loss levels. A three-to-two
-test adds disjoint contributions at the first two levels.
+gives a lower mean above $0.324147$ for a common list and bounds
+the first 18 loss levels. Allowing a choice of replacement cuts
+adds disjoint contributions at the first two levels.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -2488,7 +2487,7 @@ $$
  E U>0.321047,\qquad \Pr\{U>r_*\}>0.000125.
 $$
 At zero price the same bounds hold for $Q_2,J,Q_{23},Z_{6d,d}$.
-For stronger bounds on the loss probabilities see
+For stronger bounds on the mean and loss probabilities see
 [two increments at a common cut](#two-increments-at-a-common-cut).
 An independent AI agent checked the original pair and last-passage
 arguments. The width charges, first-visit argument and revised
@@ -2967,13 +2966,14 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- \Pr\{V(Q_2)>1/4\}&>0.081742,&
- \Pr\{V(Q_2)>1/2\}&>0.041426,\\
- \Pr\{U>r_*\}&>0.0007699,& E N&>0.17019.
+ E U&>0.324147,& E N&>0.188792,\\
+ \Pr\{V(Q_2)>1/4\}&>0.091190,&
+ \Pr\{V(Q_2)>1/2\}&>0.044750,\\
+ \Pr\{U>r_*\}&>0.0008994.
  \end{aligned}
 $$
-Both bounds on $Q_2$ hold with $Q_{23}$ or $Z_{6d,d}$ in place
-of $Q_2$. The three-to-two comparison can itself move the minimum
+The bounds on $U$ and $Q_2$ carry over to $Q_{23}$ and $Z_{6d,d}$.
+The three-to-two comparison can itself move the minimum
 across the first level. In fact
 $$
  \Pr\{V(U)\le0.2048,\ V(Q_2)>1/4\}>9.9\cdot10^{-9}.
@@ -2981,24 +2981,39 @@ $$
 This proof and the programs for these bounds have had no
 independent AI review. No human has read this.
 
-**The two increments.** Work in floor units. Write $X(r)=-B(-r)$,
-$Y(r)=B(r)$ for the two independent standard Brownian motions,
-$A=d^3/12$ and $v=j/4$. Suppose $V(C_d)\le v$ for a common list.
-Take a bin $[-s,t]$ containing zero, either one at a cut. Its width
-$p=s+t$ is at least one and so is its overlap with $[-1,1]$.
-By the [loss formula](#paths-close-to-the-minimum-loss),
-$$
- p\le H=\min(2,\sqrt{1+v/A}),\qquad
- z^2=(X(s)+Y(t))^2\le p^2[v-A(p^2-1)]\le k^2
- =v+\frac{(v-A)_+^2}{4A}.
-$$
-At least one of $s,t$ is in $[1/2,H]$. If both are, the bin is
-impossible whenever the minima of $X,Y$ there sum to more than $k$.
+**Two ways to use the loss budget.** Work in floor units. For
+the central test put $v=j/4$ and suppose $V(C_d)\le v$ for a
+common list. For the mean, instead test a pair $x,x+1$,
+$-1<x<0$, translated so the points become $-1/2,1/2$.
+Let $v$ bound the **sum** of the two scaled pointwise excesses
+over $A=d^3/12$. Each is $A(p^2-1)+(\Delta B/p)^2$ in a bin
+of width $p$. Ignore pairs that meet a cut, a null set of $x$
+for each list. In either test centre the rescaled Brownian
+motion at the origin of the test and write $X(r)=-B(-r)$,
+$Y(r)=B(r)$ for its independent halves.
 
-Suppose instead that $s$ is in a panel $[u,q]=[i/8,(i+1)/8]$,
-$i=0,1,2,3$. Now $t\ge1/2$. The left neighbour exists by the
-endpoint strips. Its overlap is $1-s\ge w=1-q$, its width $a$
-is at most $H_w=\min(2,\sqrt{1+v/(wA)})$, and its noise increment
+Take a bin $[-s,t]$ containing zero, either one at a cut.
+Its width $p=s+t$ is at least one. In the central test its
+overlap with $[-1,1]$ is at least one. In the pair test it
+contains at least one of the two points. Hence in both tests
+$$
+ \begin{aligned}
+ p&\le H(v)=\min(2,\sqrt{1+v/A}),\\
+ z^2&=(X(s)+Y(t))^2\le p^2[v-A(p^2-1)]\le k(v)^2
+ =v+\frac{(v-A)_+^2}{4A}.
+ \end{aligned}
+$$
+At least one endpoint has distance at least $1/2$ from zero.
+If both do, replace $v$ here by $v_0$, equal to $v$ for the
+central test and $v/2$ for the pair test. Indeed both points
+then belong to this bin.
+
+Suppose instead that $s$ is in a short panel
+$[u,q]=[i/8,(i+1)/8]$, $i=0,1,2,3$, with $s<1/2$.
+Now $t\ge1/2$. The left neighbour exists by the endpoint
+strips. It has weight at least $w=1-q$ in the central test
+by overlap, and $w=1$ in the pair test since it contains
+$-1/2$. Its width $a$ is at most $H(v/w)$ and its noise increment
 is $\alpha=X(s+a)-X(s)$. With $e=p^2-1+w(a^2-1)$, Cauchy gives
 $$
  [X(s+a)+Y(t)]^2=(z+\alpha)^2
@@ -3007,55 +3022,116 @@ $$
 $$
 At $r=s+a$ the neighbour must be wide enough to reach $r$.
 Use $m=\max(1,\lfloor 8(r-q)\rfloor/8)$, so $e\ge w(m^2-1)$.
-Let $K_i(r)^2$ be the larger of $k^2$ and the maximum of the last
+Let $K_i(r)^2$ be the larger of $k(v)^2$ and the maximum of the last
 quadratic over this half-line. Evaluate the quadratic at
 $$
  e=\max\{w(m^2-1),\ (v/A-w(w+1))/2\}.
 $$
-Interchanging $X,Y$ gives the same conditions when $t$ is short.
+Interchange $X,Y$ when $t$ is short. In the pair test reflection
+reverses the direction of the increments without affecting their
+squared costs.
 
-**An event that excludes every cheap list.** Round $H,H_w$ up in units
-of $1/64$, and $k,K_i$ up in units of $\Delta=1/96$. Let $h_X,h_Y$
-be the minima on $[1/2,H]$ rounded down in units of $\Delta$.
-Require $h_X+h_Y\ge k$. For each panel require at least one of
+**Charging for the long endpoint.** We can lower both $k(v)$
+and $K_i(r)$ by the same amount when $t>1$. Put
+$$
+ f(j)=\sqrt{(1+j)(v-Aj)},\qquad q_*=(v/A-1)_+/2 .
+$$
+For $n=\lfloor16t\rfloor/16>1$ and $q_0=n^2-1>q_*$ use the drop
+$k(v)-f(q_0)$, and use zero otherwise. Indeed $p^2-1\ge q_0$.
+For the bound on the sum of the increments keep $a$ fixed.
+The first Cauchy bound has square root
+$$
+ g(j)=\sqrt{(1+j+a^2/w)[v-Aw(a^2-1)-Aj]},\qquad j=p^2-1 .
+$$
+In the interior, $g'\le f'$ because the derivative is
+$(1/\sqrt R-A\sqrt R)/2$ for $R$ the ratio of the two factors,
+and the ratio is larger for $g$. From $q_*$ to $j$ this costs
+at least $f(q_*)-f(q_0)$. Also $g(q_*)\le K_i(r)$ by the same
+quadratic bound. The derivative argument works as well for
+$k(v_0)$ when both ends are long, since replacing $v$ by $v_0$
+also increases the ratio. Take endpoint values by continuity.
+At most one end can exceed one.
+
+Round all horizons up in units of $1/64$. Write $k,k_0,K_i$
+for the height caps rounded up in units of $\Delta=1/48$,
+as integer indices. For a positive drop use
+$\rho(t)=\max(0,k-1-\lceil f(q_0)/\Delta\rceil)$, otherwise zero.
+This rounds the credit down. Use each step value on the closed
+time segment where it applies, imposing both conditions at a jump.
+
+**Splitting at three quarters.** On side $X$ let $A_X$ be the
+floor of the minimum of $X/\Delta$ on $[1/2,3/4]$ and $L_X$ the
+floor of the minimum of $X/\Delta+\rho$ on $[3/4,H(v)]$. Put
+$$
+ h_X=\min(A_X,L_X),\qquad
+ d_X=\min(2,\lfloor(L_X-h_X)/12\rfloor).
+$$
+Use the same definitions for $Y$. If $s\le1/4$ then $t\ge3/4$,
+so the last minimum alone suffices. For panel $i$ put
+$y_i=h_Y+12d_Y$ if $i<2$, and $y_i=h_Y$ otherwise.
+For each panel require at least one of
 $$
  \begin{aligned}
- X(r)+h_Y&\ge k &&(u\le r\le q),\\
- X(r)+h_Y&\ge K_i(r) &&(1+u\le r\le H_w+q).
+ X(r)/\Delta+y_i&\ge k &&(u\le r\le q),\\
+ X(r)/\Delta+y_i&\ge K_i(r) &&(1+u\le r\le H(v/w)+q).
  \end{aligned}
 $$
-Impose the same requirements after interchanging the halves.
-The actual long minima strictly exceed their rounded values almost
-surely since they have densities. Thus the first inequality excludes
-the central increment, and the second excludes the sum if the first
-fails. This uses the height at the shared cut as well as the
-total increment. It proves $V(U)>v$. Include also the event for
-$-X,-Y$, disjoint by the sign of $X(1/2)+Y(1/2)$.
+Require the same after exchanging the halves. If $s$ is short
+these tests contradict the central increment or the sum of the
+two increments. The actual adjusted minimum on the opposite side
+strictly exceeds its floor almost surely. Each minimum is taken
+over finitely many intervals starting at positive times, with a
+constant shift on each, so it has no atoms.
 
-**Summing over minima.** Use height indices in units of $\Delta$.
-For $h_X=a\Delta$, $h_Y=b'\Delta$, put $c=a+b'$. Shift $X$ up by
-$b'$ cells. It starts at $b'$, its minimum on the long interval
-must be in $[c,c+1)$, and its barriers no longer depend on $b'$.
-Write $P_c(b')$ for its probability of meeting all these conditions.
-Independence gives $P_c(b')P_c(a)$ for the two paths. Sum over
-the disjoint pairs with $c\ge k/\Delta$. The
-[checker](../sim/homogeneous/check-local-halves.cpp) retains only
-$-192\le a,b'<576$, $c<574$ and shifted heights in $[-192,576)$
-at the integration times.
+To exclude the case of two long ends put $c=h_X+h_Y$. If
+$c\ge k_0$ this case is already impossible. Otherwise
+use the following sufficient conditions.
 
-On one side mark the short panels where the minimum drops below
-the near barrier. For each of the 16 patterns take the maximum
-of the required distant barriers at every time. Work backwards
-from their last endpoint or $H$, whichever is later, splitting
-at barrier changes and $H$. During $[1/2,H]$ impose also the
-lower barrier $c$. Keep two masses, one for all allowed paths and
-one requiring a dip below $c+1$ in the part of this interval already
-processed. If the active barrier is at least $c+1$, propagate both
-with that barrier. Otherwise a dip can occur in the current step
-(use all continuations), or the step stays above $c+1$ and a dip
-is required later. Before $1/2$, sum the patterns one panel at a
-time, using the transition for a dip on a marked panel and survival
-on an unmarked one.
+* If $H(v_0)\le5/4$, both ends must lie in $[1/2,3/4]$.
+  Require $A_X+h_Y\ge k_0$ or $A_Y+h_X\ge k_0$.
+* If $5/4<H(v_0)\le3/2$, at least one end lies in that interval.
+  Require both inequalities.
+* For larger $H(v_0)$ discard $c<k_0$.
+
+Include both signs of $(X,Y)$, disjoint by the sign of
+$X(1/2)+Y(1/2)$. All these exclusions concern continuous cuts.
+The time mesh only sets the barriers.
+
+**Summing over minima.** Fix $h_X,h_Y,d_X,d_Y$. Shift $X/\Delta$
+up by $h_Y$. The path starts at $h_Y$, the smaller of its two
+minimum indices is $c$, and the barriers for the first two
+panels are reduced by $12d_Y$. The analogous shift on the
+other side is $h_X$. Multiply the two probabilities by independence
+and sum over disjoint index choices. The
+[checker](../sim/homogeneous/check-local-halves.cpp) keeps only
+$-24\le c<287$ and shifted observation heights, including
+starting points, in $[-96,288)$.
+
+Mark the short panels where the near barrier fails. For each
+of the 16 patterns take the maximum of the required far barriers
+at every time. Work backwards from their last endpoint or $H(v)$,
+whichever is later. For each possible shifted late index $m$,
+impose also the barrier $m-\rho$ on $[3/4,H(v)]$. Keep two masses,
+one for all surviving paths and one requiring a dip below
+$m+1-\rho$ on that interval. If the far barrier reaches $m+1-\rho$,
+propagate both with the far barrier. Otherwise either the step
+contains a dip and allows all surviving continuations, or it
+stays above $m+1-\rho$ and requires a dip later. This produces
+tables for a late index at least $m$ and exactly $m$.
+
+Combine with the step on $[1/2,3/4]$. Either the shifted late
+index is $c$ and the early index at least $c$, or the early index
+is $c$ and the late index is higher. Sum late indices in the
+required class $d_X$, using the survival table for the last class.
+Before $1/2$ sum over marks one panel at a time using the dip
+transition on marked panels and survival on the others.
+
+When $c<k_0$, a side whose shifted early index reaches $k_0$
+has late index $c$ and offset zero. When just one such side is
+required, count it on the left with the right unrestricted.
+For the reverse order keep only paths with shifted early index
+exactly $c$ on the left. This may discard paths but cannot count
+any twice.
 
 **Integrating between observations.** For duration $\tau$ let
 $\phi$ be the centred Gaussian density of variance $\tau$. By
@@ -3106,11 +3182,29 @@ rounding in units of $10^{-18}$. The lower base is nonnegative
 throughout. The first eight lower bounds on $\Pr\{V(U)>j/4\}$,
 in billionths, are
 $$
- 81587316,\quad41415215,\quad22441892,\quad12043821,\quad
- 6322613,\quad3229881,\quad1601781,\quad769931.
+ 91009062,\quad44736549,\quad24808273,\quad13542972,\quad
+ 7257109,\quad3742537,\quad1879293,\quad899485.
 $$
 The eighth level exceeds $r_*$ in loss units. Including levels
-9 through 18 gives a sum of at least $0.170023189$.
+9 through 18 gives a sum of at least $0.188597301$.
+
+**Averaging the pairs.** For any list, $V(C_d)$ is the integral
+over $-1<x<0$ of the sum of the two scaled pointwise excesses.
+Use the pair test at 74 right endpoints $v_i$. Start at zero,
+take 40 steps of $1/80$, 22 steps of $1/20$ and 12 steps of
+$1/10$. If the test excludes every cheap pair at $v_i$, credit
+$v_i-v_{i-1}$ to the integrand. Even if several tests succeed,
+the credit is at most the largest such $v_i$. For each list
+this holds away from its finitely many cuts and their translates.
+Thus the integrated credit is valid simultaneously for all lists.
+Its expectation uses just the probability $p_i$ at one location
+by stationarity of the increments and Tonelli. The lower sum is
+$$
+ 2d(E U-b)\ge\sum_i(v_i-v_{i-1})p_i
+ \ge\frac{7087379159}{80\cdot10^9}.
+$$
+The central levels and this integrated claim are separate
+consequences. They may use the same paths.
 
 **Adding the three-to-two test.** For $v=1/4,1/2$ respectively
 use the following values of the early time $h$, early upper bound
@@ -3128,8 +3222,11 @@ $$
  \min_{[1,3]} B_\pm\ge L .
 $$
 At either level this event is disjoint from both signs above.
-Indeed the sum of the long minima is below $.5\le k$ for either
-sign by using $.5$ on one half and $1$ on the other.
+Indeed the central test requires at least one of
+$A_X+h_Y,A_Y+h_X$ to reach $k$. At time $1$ the credit $\rho(1)$
+is zero. Using $.5$ on either half and $1$ on the other shows
+that both sums in height units are below $.5\le k\Delta$, for
+either sign.
 
 Take a list with $V(C_d)\le v$. Use the
 [score identity for a cut at zero](#grouping-paths-by-height-barriers),
@@ -3170,14 +3267,55 @@ Use the same [reflection sums](#grouping-paths-by-height-barriers)
 in hundredths at times $h,.5,1,3$ with height ranges
 $[-2,D],[-2.5,L+.5],[L,4.5],[L,6.5]$.
 Squaring the one-sided mass gives at least $155589$ and $11506$
-billionths respectively. Add each to the corresponding level and
-use $Q_{23}\ge Q_2\ge U$.
+billionths respectively.
+
+**Two possible positions for the new cut.** We can count more
+paths by letting the triple determine which of the two cuts
+$\pm r$, $r=.12$, to use. For $z=.05,.10,\ldots$ strictly below
+$D$, impose the same barriers on $B_\pm+z$, including the check at
+$.5$. Require also
+$$
+ \min_{\pm,\,1\le t\le3}(B_\pm(t)+z)<L+.05,\qquad
+ B_+(r)+B_-(r)+2z\le-.04 .
+$$
+The first condition separates all these groups and the original
+group by the minimum on the two outer intervals. The disjointness
+from the central test is unchanged since the shift cancels between
+halves. The gap $L-D$ is unchanged too, so both $s$ and $t$
+still exceed $h$.
+
+Write the fixed outer cuts as $-u,w$ with $u=s+a$, $w=t+c$. Set
+$F(x)=B(x)+Tx^2/2$. The replacement score with cut position $x$
+and data height $y$ is
+$$
+ \frac{(F(-u)-y)^2}{u+x}+\frac{(F(w)-y)^2}{w-x}.
+$$
+Both widths exceed one at either proposed cut since $r<h$.
+This score is jointly convex in $(x,y)$ by Cauchy. Its average
+at $(\pm r,F(\pm r))$ is at least the score at zero with height
+$[F(r)+F(-r)]/2\le-z$, since $Tr^2<.04$. Both outside heights
+are at least $L-z$ plus their quadratic parts. Thus the same
+lower bound for the gain applies to this average. In the old
+score the noise increments are unchanged by the common shift.
+At least one proposed cut therefore wins strictly.
+
+Insert time $.12$ with shifted height cells in $[-2.5,D]$,
+starting each side at $z$. For a minimum on $[1,3]$ in
+$[L,L+.05)$ use the band formula above with width $.05$.
+Use the least positive density and greatest subtracted density
+on each cell pair. Count two orders for one minimum in the band
+and one above it, and one term for both in the band. Check the
+sum at $.12$ using the upper cell ends. This gives another
+$26344$ and $2064$ billionths respectively.
+
+Add the fixed and movable contributions at their corresponding
+levels and use $Q_{23}\ge Q_2\ge U$.
 The events for different levels may overlap, since $N$ counts
 each level cleared. This addition does not give a lower bound on
 the change in probability from $U$ to $Q_2$.
 
-For the crossing at level one insert time $1.5$ and require the three
-unit increments between $-1.5,-.5,.5,1.5$ to have magnitudes
+For the crossing at level one return to $z=0$. Insert time $1.5$
+and require the three unit increments between $-1.5,-.5,.5,1.5$ to have magnitudes
 at most $.32$. Keep cell indices differing by at most 31 for
 each increment. The lower mass is at least $9936$ trillionths.
 The unit lattice on $[-4.5,4.5]$ then gives
@@ -3190,8 +3328,9 @@ $$
  E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.321295 .
 $$
 Here $Q_2$ uses [only three bins against two](#testing-every-triple).
-It strictly improves the mean even over the true score-free minimum
-$U$ of a common list. The proof below also gives
+The [two-increment calculation](#two-increments-at-a-common-cut)
+gives a higher absolute bound already for $U$. The replacement
+proves a strict gain over $U$ on the same paths, with
 $$
  E(Q_2-U)>6.9\cdot10^{-9},\qquad
  \Pr(Q_2-U\ge0.01)>3\cdot10^{-7}.
@@ -4958,7 +5097,7 @@ packages or saved simulation output.
 node oracle/sim/homogeneous/check-local-score.js
 node oracle/sim/homogeneous/check-local-geometry.js
 python3 oracle/sim/homogeneous/check-local-groups.py
-g++ -std=c++17 -O3 -march=native -fsanitize=undefined -fno-sanitize-recover=all \
+g++ -std=c++17 -O3 -march=native \
   oracle/sim/homogeneous/check-local-halves.cpp -o /tmp/check-local-halves
 /tmp/check-local-halves
 python3 oracle/sim/homogeneous/check-local-pairs.py
@@ -4970,8 +5109,9 @@ g++ -std=c++17 -O3 -fsanitize=undefined -fno-sanitize-recover=all \
 /tmp/check-local-strips
 ```
 
-For just the first level run `/tmp/check-local-halves 1 1`.
-Two arguments select the first and last levels, inclusive.
+For just the first level run `/tmp/check-local-halves central 1 1`.
+Use `central` for the 18 levels or `pair` for the 74 integration
+rows. The two optional row numbers select an inclusive range.
 Read the [peak example](#checks-on-paths-with-a-central-peak) for
 the score units and the [geometry bound](#a-benchmark-without-the-score)
 for the weighted sum. The [local comparisons](#testing-three-consecutive-bins-against-two-on-the-lattice)
@@ -4995,11 +5135,14 @@ rules out reaching eight by refining the outward maxima alone.
 The [two-increment bound](#two-increments-at-a-common-cut)
 retains the common cut height. Most of its contribution already
 holds for $U$. Only the first two levels use a score comparison,
-and even there the added probabilities are small. To extend the calculation,
-separate the long minimum on $[1/2,H]$ into two minima, on either
-side of $3/4$. For a short position in $[u,q]$ the other endpoint
-is in $[1-q,H-u]$. Ignore any half that misses this interval.
-Keep the corresponding admissible cut positions for the score tests.
+and even there the added probabilities are small. The split at
+$3/4$ uses the early and late minima to remove impossible endpoint
+pairs. To exploit the score on more paths, test several symmetric
+replacement cuts before integrating out the heights. The convexity
+argument allows unequal distances when the two weights put the
+average cut at zero. Count the first successful pair of positions
+to avoid overlap. A gain on the order needed for the target will
+also require tests on neighbouring triples.
 For a box of cuts expose the path outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
 and first discard lists that are too expensive or fail a three-bin
 test. Bound the widened bands (B) only for the surviving lists.

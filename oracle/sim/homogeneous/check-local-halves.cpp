@@ -1,5 +1,7 @@
 // Lower sums for "Two increments at a common cut" in knot-noise.md.
-// Optional arguments select an inclusive range of levels for spot checks.
+// With no arguments, run the central levels and the integrated pair bound.
+// Select one calculation with "central" or "pair", optionally followed by
+// first and last row numbers (inclusive).
 // Build with assertions. Requires __int128.
 #include <algorithm>
 #include <array>
@@ -9,11 +11,12 @@
 #include <cstdlib>
 #include <iostream>
 #include <map>
+#include <string>
 #include <vector>
 using namespace std;
 using Z=int64_t;
 using Big=__int128_t;
-constexpr int grid=96, clock_rate=64, panels=4, step=clock_rate/(2*panels);
+constexpr int grid=48, clock_rate=64, panels=4, step=clock_rate/(2*panels);
 constexpr int bottom=-2*grid, top=6*grid, count_h=top-bottom;
 constexpr Z S=1000000000;
 static_assert(2*step*panels==clock_rate);
@@ -33,32 +36,49 @@ Z root(Big x) {
 
 // Thresholds in units 1/grid, time in units 1/clock_rate.
 struct Limits {
-    int k,H;
+    // hs and single apply if both endpoints are at least 1/2 from zero.
+    int k,H,single,hs;
+    int lift[2*clock_rate]{};
     int far[panels][3*clock_rate]{},end[panels];
-    Limits(int j) {
-        // v/A = 3000*j/6859. w = b/(2*panels).
+    Limits(int x,bool pair) {
+        // v/A = x/6859. w = b/(2*panels).
+        assert(x>0 && x%2==0);
         constexpr Z d=2*panels;
         auto width=[&](Z b) {
             return int(min(Z(2*clock_rate),root(up(Big(clock_rate)*clock_rate*
-                  (6859*b+3000*j*d),6859*b))));
+                  (6859*b+x*d),6859*b))));
         };
         auto height=[&](Z b,Z l) {
             // Maximise (1+1/w+e/w^2)(v-Ae) for e >= w*((l/rate)^2-1).
             // Complete the square. diff charges for passing the vertex.
-            Z a=3000*j*d*d, c=6859*b*(b+d);
+            Z a=x*d*d, c=6859*b*(b+d);
             constexpr Z f=clock_rate*clock_rate;
             Z charge=2*6859*b*d*(l*l-f);
             Z diff=max(Z(0),charge-(a-c)*f);
-            auto sq=[](Big x) {return x*x;};
+            auto sq=[](Big t) {return t*t;};
             Big num=max(Big(0),sq((a+c)*f)-sq(diff));
             Big den=Big(4)*12000*6859*b*b*d*d*f*f;
             return int(root(up(num*grid*grid,den)));
         };
         H=width(d);
-        Z x=3000*j, diff=max(Z(0),x-6859);
-        k=int(root(up(Big(grid)*grid*(4*6859*x+diff*diff),4*12000*6859)));
+        auto height_cap=[](Z v,Z A) {
+            Z diff=max(Z(0),v-A);
+            return int(root(up(Big(grid)*grid*(4*A*v+diff*diff),Big(4)*12000*A)));
+        };
+        k=height_cap(x,6859);
+        single=pair ? height_cap(x/2,6859) : k;
+        hs=pair ? int(min(Z(2*clock_rate),root(up(Big(clock_rate)*clock_rate*
+                  (2*6859+x),2*6859)))) : H;
+        // Lower bound on the drop from k to the cap at width n/64.
+        // Use k-1 even at an exact square to round the difference down.
+        for(int t=clock_rate;t<H;++t) {
+            Z n=(t/4)*4, q=clock_rate*clock_rate, z=n*n-q;
+            if(2*6859*z>(x-6859)*q) {
+                lift[t]=max(0,k-1-int(root(up(Big(grid)*grid*n*n*(x*q-6859*z),Big(12000)*q*q))));
+            }
+        }
         for(int i=0;i<panels;++i) {
-            Z b=d-i-1;
+            Z b=pair ? d : d-i-1;
             end[i]=width(b)+(i+1)*step;
             // Round the least possible width down to a multiple of 1/8.
             for(int t=clock_rate+i*step;t<end[i];++t) {
@@ -98,10 +118,9 @@ struct Matrix {
     Matrix(int size):n(size),w(size*size),first(size,size),last(size) {}
 };
 struct Kernels {
-    int k;
     map<int,vector<Bounds>> phi;
-    map<array<int,3>,Matrix> cache;
-    Kernels(int bar):k(bar) {}
+    map<array<int,4>,Matrix> cache;
+
     // Penalty for log of a positive distance in a uniform cell.
     Z penalty(int x) {
         assert(x>0);
@@ -113,14 +132,13 @@ struct Kernels {
     Vec apply(const Vec &p,int time,Kind kind,int bar,bool initial=false) {
         int base=(kind==Cross || kind==Free) ? bottom : bar;
         if(base>=top) return Vec{};
-        if(kind==Cross || initial) assert(bar==k);
+        assert(base>=bottom);
         assert(time>0 && (!initial || kind==Stay || kind==Cross));
         int size=top-base;
         // Store a single translation-invariant kernel for noninitial
         // steps above a lower barrier, shifting the active submatrix.
-        int keybase=(kind==Cross || kind==Free) ? bottom : k;
-        int dim=top-keybase;
-        auto key=array<int,3>{time,int(kind),initial};
+        int dim=count_h;
+        auto key=array<int,4>{time,int(kind),initial,kind==Cross ? bar : 0};
         auto [it,fresh]=cache.try_emplace(key,dim);
         Matrix &m=it->second;
         if(fresh) {
@@ -129,7 +147,7 @@ struct Kernels {
             for(int i=0;i<dim;++i) {
                 Z row_sum=0;
                 for(int j=0;j<dim;++j) {
-                    int off=kind==Cross ? 2*(bottom-k) : 0;
+                    int off=kind==Cross ? 2*(bottom-bar) : 0;
                     // Signed distances to the barrier in half cells.
                     int x=2*i+off+int(!initial), y=2*j+off+1;
                     Z mass=0;
@@ -161,12 +179,16 @@ struct Kernels {
         assert(size<=m.n && size>=0);
         // Each row sums to at most S, hence the dot product fits in S^2.
         Vec ans{};
+        int low=0,high=size;
+        const auto *data=p.data()+(base-bottom);
+        while(low<high && !data[low]) ++low;
+        if(low==high) return ans;
+        while(!data[high-1]) --high;
         for(int i=0;i<size;++i) {
             auto row=&m.w[i*m.n];
             uint64_t z=0;
-            int end=min(size,m.last[i]);
-            const auto *data=p.data()+(base-bottom);
-            for(int j=m.first[i];j<end;++j) z+=uint64_t(row[j])*data[j];
+            int end=min(high,m.last[i]);
+            for(int j=max(low,m.first[i]);j<end;++j) z+=uint64_t(row[j])*data[j];
             ans[base-bottom+i]=uint32_t(z/S);
         }
         return ans;
@@ -180,81 +202,184 @@ void add(Vec &a,const Vec &b) {
     }
 }
 
-struct Interval {int x,y,bar;};
-// Each set bit imposes a far barrier. Split also at the long horizon H.
-vector<Interval> intervals(const Limits &l,int mask) {
-    const int mid=clock_rate/2;
-    vector<Interval> spans;
-    for(int t=mid; t<3*clock_rate; ++t) {
-        int z=0;
-        for(int i=0;i<panels;++i)
-            if((mask>>i&1) && clock_rate+i*step<=t && t<l.end[i]) z=max(z,l.far[i][t]);
-        if(t==mid || t==l.H || z!=spans.back().bar) spans.push_back({t,t+1,z});
-        else spans.back().y=t+1;
-    }
-    if(spans.back().bar==0) spans.pop_back();
-    reverse(spans.begin(),spans.end());
-    return spans;
-}
+constexpr int masks=1<<panels;
+constexpr int split=3*clock_rate/4, radius=grid/4, early=split-clock_rate/2;
+static_assert(early==16 && split==48 && 4*radius==grid);
+constexpr int levels=3, floor_c=-grid/2;
+using Prefix=array<Vec,masks>;
 
-// b is the other side's rounded minimum. After shifting by b,
-// the minimum on the present side has to lie in [c,c+1).
-Vec one_side(const Limits &l,int c,Kernels &bank) {
-    array<Vec,1<<panels> prefix;
-    for(int mask=0;mask<(1<<panels);++mask) {
-        // all imposes the lower barriers. hit also needs a dip below
-        // c+1 somewhere in the long interval already processed.
-        Vec all,hit{};
-        all.fill(S);
-        for(auto [x,y,bar]:intervals(l,mask)) {
-            int t=y-x;
-            if(x>=l.H) {
-                all=bank.apply(all,t,bar==0 ? Free : Stay,bar);
-            } else if(bar>c) {
-                all=bank.apply(all,t,Stay,bar);
-                hit=bank.apply(hit,t,Stay,bar);
-            } else {
-                hit=bank.apply(hit,t,Stay,c+1);
-                add(hit,bank.apply(all,t,Band,c));
-                all=bank.apply(all,t,Stay,c);
-            }
-        }
-        prefix[mask]=hit;
-    }
-    // Bit i means that the minimum on short panel i is below k.
-    for(int i=panels-1;i>=0;--i)
+// A set bit means that the near test failed, requiring the far barrier.
+// Only the first two panels can use the opposite late minimum.
+Vec near(const Limits &l,Prefix prefix,int other,Kernels &bank) {
+    for(int i=panels-1;i>=0;--i) {
+        int k=l.k-(i<2 ? other : 0);
         for(int mask=0;mask<(1<<i);++mask) {
-            prefix[mask]=bank.apply(prefix[mask],step,Stay,l.k,i==0);
-            add(prefix[mask],bank.apply(prefix[mask+(1<<i)],step,Cross,l.k,i==0));
+            prefix[mask]=bank.apply(prefix[mask],step,Stay,k,i==0);
+            add(prefix[mask],bank.apply(prefix[mask+(1<<i)],step,Cross,k,i==0));
         }
+    }
     return prefix[0];
 }
 
-int main(int argc,char **argv) {
-    assert(argc==1 || argc==3);
-    int first=argc==1 ? 1 : atoi(argv[1]), last=argc==1 ? 32 : atoi(argv[2]);
-    assert(1<=first && first<=last && last<=32);
-    constexpr Z lower[]={
-        81587316,41415215,22441892,12043821,6322613,3229881,1601781,769931,
-        355358,154569,64282,24567,8445,2626,710,153,26,3
+struct Interval {int x,y,bar,bonus;};
+struct Late {
+    Vec all,hit;
+};
+using Table=vector<array<Late,masks>>;
+
+// For each shifted late minimum u, store the mass for at least u (all)
+// and for [u,u+1) (hit). The same rows serve many early minima.
+Table late(const Limits &l,int lower,int other,Kernels &bank) {
+    Table table(top-lower+1);
+    for(int mask=0;mask<masks;++mask) {
+        vector<Interval> spans;
+        for(int t=split;t<3*clock_rate;++t) {
+            int z=bottom;
+            for(int i=0;i<panels;++i)
+                if((mask>>i&1) && clock_rate+i*step<=t && t<l.end[i])
+                    z=max(z,l.far[i][t]-(i<2 ? other : 0));
+            int d=t<l.H ? l.lift[t] : -1;
+            if(t==split || z!=spans.back().bar || d!=spans.back().bonus)
+                spans.push_back({t,t+1,z,d});
+            else spans.back().y=t+1;
+        }
+        if(spans.back().bar==bottom) spans.pop_back();
+        // Past H only the far tests apply, independently of u.
+        Vec suffix;
+        suffix.fill(S);
+        while(spans.back().bonus<0) {
+            auto [x,y,bar,d]=spans.back();
+            suffix=bank.apply(suffix,y-x,bar==bottom ? Free : Stay,bar);
+            spans.pop_back();
+        }
+        reverse(spans.begin(),spans.end());
+        for(int u=lower;u<top;++u) {
+            Vec all=suffix,hit{};
+            for(auto [x,y,bar,d]:spans) {
+                int c=u-d,t=y-x;
+                assert(c>=bottom);
+                // A dip below c+1 in this step suffices with any allowed
+                // continuation. A higher far barrier prevents the dip.
+                if(bar>c) {
+                    all=bank.apply(all,t,Stay,bar);
+                    hit=bank.apply(hit,t,Stay,bar);
+                } else {
+                    hit=bank.apply(hit,t,Stay,c+1);
+                    add(hit,bank.apply(all,t,Band,c));
+                    all=bank.apply(all,t,Stay,c);
+                }
+            }
+            table[u-lower][mask]={all,hit};
+        }
+    }
+    return table;
+}
+
+Big dot(const Vec &x,const Vec &y,int c) {
+    Big result=0;
+    for(int a=bottom;a<top;++a)
+        if(c-a>=bottom && c-a<top) result+=Big(x[a-bottom])*y[c-a-bottom];
+    return result;
+}
+
+Z prob(int x,bool pair) {
+    Limits l(x,pair);
+    Kernels bank;
+    bool both_early=l.hs<=split+clock_rate/2;
+    int lower=l.hs<=2*split ? floor_c : l.single;
+    vector<Table> tables;
+    for(int y=0;y<levels;++y)
+        tables.push_back(late(l,lower,y*radius,bank));
+    Big total=0;
+    for(int c=lower;c<top-1;++c) {
+        // side[a][y] specifies our late offset a and uses offset y for
+        // the other path. above requires an early minimum >= single.
+        Vec side[levels][levels]{};
+        Vec above[levels]{};
+        for(int y=0;y<levels;++y) {
+            auto &table=tables[y];
+            if(c<l.single) {
+                Prefix prefix;
+                for(int m=0;m<masks;++m)
+                    prefix[m]=bank.apply(table[c-lower][m].hit,early,Stay,l.single);
+                above[y]=near(l,prefix,y*radius,bank);
+                if(!both_early || y>0) continue;
+            }
+            for(int a=0;a<levels;++a) {
+                int lo=c+max(1,a*radius),hi=a==levels-1 ? top : min(top,c+(a+1)*radius);
+                if(lo>=top) continue;
+                // Either early is in cell c and late is higher, or late
+                // is in c and early can be anywhere at or above c.
+                Prefix prefix;
+                for(int m=0;m<masks;++m) {
+                    Vec band{};
+                    if(hi==top) band=table[lo-lower][m].all;
+                    else for(int u=lo;u<hi;++u) add(band,table[u-lower][m].hit);
+                    prefix[m]=bank.apply(band,early,Band,c);
+                    if(a==0) add(prefix[m],bank.apply(table[c-lower][m].hit,early,Stay,c));
+                }
+                side[a][y]=near(l,prefix,y*radius,bank);
+            }
+        }
+        if(c>=l.single) {
+            for(int a=0;a<levels;++a)
+                for(int y=0;y<levels;++y)
+                    total+=dot(side[a][y],side[y][a],c);
+        } else if(!both_early) total+=dot(above[0],above[0],c);
+        else {
+            // One shifted early minimum at least single, the
+            // other unconstrained. Avoid double counting by requiring
+            // an early dip on the unconstrained side for the second term.
+            total+=dot(above[0],side[0][0],c);
+            Prefix low;
+            for(int m=0;m<masks;++m) {
+                Vec band{};
+                int hi=min(top,c+radius);
+                for(int u=c;u<hi;++u) add(band,tables[0][u-lower][m].hit);
+                low[m]=bank.apply(band,early,Band,c);
+            }
+            total+=dot(above[0],near(l,low,0,bank),c);
+            for(int a=1;a<levels;++a) total+=2*dot(above[a],side[a][0],c);
+        }
+    }
+    return Z(2*total/S);
+}
+// Right endpoints in units of 1/80 for the integrated pair bound.
+int endpoint(int i) {
+    if(i<=40) return i;
+    if(i<=62) return 40+4*(i-40);
+    return 128+8*(i-62);
+}
+
+void check(bool pair,int first,int last) {
+    int rows=pair ? 74 : 18;
+    if(!last) last=rows;
+    assert(1<=first && first<=last && last<=rows);
+    constexpr Z central[]={
+        91009062,44736549,24808273,13542972,7257109,3742537,1879293,899485,
+        419695,183137,74708,29408,10503,3349,953,219,42,7
     };
     Z sum=0;
-    for(int j=first;j<=last;++j) {
-        Limits l(j);
-        Kernels bank(l.k);
-        Big total=0;
-        for(int c=l.k;c<top-2;++c) {
-            Vec x=one_side(l,c,bank);
-            for(int a=bottom;a<top;++a)
-                if(c-a>=bottom && c-a<top)
-                    total+=Big(x[a-bottom])*x[c-a-bottom];
-        }
-        Z billionths=Z(2*total/S); // both signs
-        assert(billionths<=S && (j>18 || billionths>=lower[j-1]));
-        cout << "level " << j << " in billionths " << billionths << endl;
-        sum+=billionths;
+    for(int i=first;i<=last;++i) {
+        Z p=prob(pair ? 150*endpoint(i) : 3000*i,pair);
+        assert(p<=S && (pair || p>=central[i-1]));
+        sum+=p*(pair ? endpoint(i)-endpoint(i-1) : 1);
+        cout<<(pair ? "pair " : "central ")<<i<<" in billionths "<<p<<endl;
     }
-    if(argc==1) assert(sum>=170023189);
-    cout << "sum in billionths " << sum << endl;
+    if(first==1 && last==rows)
+        assert(sum>=(pair ? 7087379159LL : 188597301LL));
+    cout<<"lower sum "<<sum<<" / "<<(pair ? 80*S : S)<<endl;
+}
+
+int main(int argc,char **argv) {
+    if(argc==1) {
+        check(false,1,18);
+        check(true,1,74);
+    } else {
+        assert(argc==2 || argc==4);
+        string mode=argv[1];
+        assert(mode=="pair" || mode=="central");
+        check(mode=="pair",argc==2 ? 1 : atoi(argv[2]),argc==2 ? 0 : atoi(argv[3]));
+    }
     return 0;
 }
