@@ -2,7 +2,7 @@
 
 *Research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.0590 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.09418 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 ## 1. Keep two endpoint constraints and one other constraint
 

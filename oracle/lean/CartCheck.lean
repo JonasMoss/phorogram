@@ -183,6 +183,13 @@ open OracleCount.Cart
 #print axioms Layers.switch_floor
 #print axioms Layers.displaced
 #print axioms Layers.restore
+#print axioms Layers.tangent_hit
+#print axioms Layers.tangent_near
+#print axioms Layers.tangent_far
+#print axioms Layers.tangent_height
+#print axioms Layers.tangent_secant
+#print axioms Layers.tangent_suffix
+#print axioms Layers.restore_tangents
 #print axioms Depth.upper_nonneg
 #print axioms Depth.upper_le_bias
 #print axioms Depth.upper_step

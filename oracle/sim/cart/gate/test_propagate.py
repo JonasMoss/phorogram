@@ -2,9 +2,64 @@
 import math
 import unittest
 
+import barrier as b
 import collar
 import collar_pair as c
 import propagate as p
+
+
+class Tangents(unittest.TestCase):
+    """Floating-point diagnostics, separate from the integer lower sums."""
+
+    def test_normal_tables(self):
+        for i in range(6*b.R+1):
+            x = i/b.R
+            area = math.erf(x/math.sqrt(2))/2
+            self.assertLessEqual(b.HALF[i]/b.P,area)
+            self.assertGreaterEqual(b.HALF_UP[i]/b.P,area)
+            mills = math.erfc(x/math.sqrt(2))*math.exp(x*x/2)*math.sqrt(math.pi/2)
+            self.assertLessEqual(b.mills_ratio(i,False)/b.P,mills)
+            self.assertGreaterEqual(b.mills_ratio(i,True)/b.P,mills)
+
+    def test_survival(self):
+        # Direct integration over the Brownian ordinate at the junction.
+        for x,k,q in ((.25,.5,.75),(1,1,1),(2,2.25,4),(.5,2.25,2.5),(4,4,4)):
+            step = (x+10)/16384
+            a,d = [],[]
+            for i in range(16384):
+                y = (i+.5)*step
+                v = math.exp(-.5*(x-y)**2)*(-math.expm1(-2*k*y))
+                a.append(v)
+                d.append(v*(-math.expm1(-2*q*y)))
+            X,K,Q = (int(v*b.R) for v in (x,k,q))
+            for price,terms in ((b.near_mass(X,K),a),(b.bent_mass(X,K,Q),d)):
+                exact = (step*math.fsum(terms))**2/(2*math.pi)
+                self.assertLessEqual(price/b.P,exact+1e-10)
+                self.assertLess(exact-price/b.P,.01)
+
+    def test_cap(self):
+        def phi(x):
+            return math.erfc(-x/math.sqrt(2))/2
+
+        for z,c,top in ((-39,40,8),(-25,50,12),(0,24,33),(8,16,12),
+                        (40,68,50),(128,72,128),(511,72,128)):
+            best = 1
+            for j in (3,5,8,12,16,24,32,48,64,88):
+                h = 1+j/128
+                root = math.sqrt(h*h-1)
+                x = (z+c)/(b.PIN*root)
+                q = c*root/(2*b.PIN)+top**1.5*h*(h-1)**2/(4*(1+h*h)*root)
+                best = min(best,(phi(x+q)-math.exp(-2*x*q)*phi(q-x))**2)
+            upper = b.cap_sides(z,c,top)/b.P
+            self.assertGreaterEqual(upper,best-1e-12)
+            self.assertLess(upper-best,.006)
+
+    def test_suffix(self):
+        # Positive total with a failing upper interval must be rejected.
+        self.assertFalse(b.cap_test(None,[b.P]*(b.STOP-1)+[0],32))
+        for length,top,minimum in ((33,34,205322),(96,128,325256),(128,None,325256)):
+            pay = b.credits_by_pin(length,7*b.RAD//4)
+            self.assertGreaterEqual(b.best_cap(top,pay)*10**6//b.UNIT,minimum)
 
 
 class Passage(unittest.TestCase):

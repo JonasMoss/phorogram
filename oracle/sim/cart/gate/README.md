@@ -407,3 +407,17 @@ python3 -B propagate_long.py
 
 The three minima in millionths and their cell indices are
 (973821, 799), (1034388, 6335) and (1059033, 13823).
+
+To include the [midpoint cap and tangent bounds](../../../notes/cart-barrier.md#a-common-cap-at-the-actual-midpoint)
+for lengths from 7, run
+
+~~~sh
+python3 -B -m unittest test_propagate test_paired_ranges
+python3 -B propagate_long.py --tangents
+~~~
+
+The local payments in millionths include 205322 at length 33 and 325256
+uniformly from 96. The minima are (973821, 799), (1054430, 4648) and
+(1092922, 12287), with 0.325 added to the raw cost in the last case.
+The table still uses 3.63. Using 3.6342 in the final comparison gives
+1.09418. The tests use floating-point integration for comparison only.

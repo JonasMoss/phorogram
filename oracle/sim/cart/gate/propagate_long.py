@@ -1,9 +1,11 @@
-"""Try the decreasing two-extrema payment in the full-pruning ranges table."""
+"""Full-pruning CART with the two-extrema payment and optional midpoint tangents."""
+from argparse import ArgumentParser
 from functools import partial
 from math import isqrt
 
 import ranges as r
 import shape
+from barrier import tangent
 from propagate import D, FREE, HEIGHTS, M, integrate, steps
 from collar_pair import checks
 
@@ -33,19 +35,32 @@ def tighten(i,prev,options):
     return options
 
 
-def main(paired=None):
+def main(paired=None, *, tangents=False):
     if not __debug__:
         raise RuntimeError('enable assertions')
     checks()
     data = [[] for _ in range(r.END)]
     for i in range(4,r.END):
         data[i] = r.extend(i,r.bands(i,r.K) if i<r.B else r.overlap(i))
-    large = r.mid.credits(r.improve)
+    large = r.mid.credits(tangent if tangents else r.improve)
+    if tangents:
+        for length in (7,12,16,24,33,48,64,96):
+            print("length",length,"local credit in millionths",
+                  large[length][0][0]*10**6//r.UNIT,flush=True)
     method = partial(r.price,both=True,q=16)
     estimate = tighten if paired is None else paired(data)
-    result = r.full_bound(data,large,method,973800,tighten=estimate)
-    assert result >= 1059000
+    minimum,offset = (973821,325) if tangents else (973800,259)
+    result = r.full_bound(data,large,method,minimum,tighten=estimate,offset=offset)
+    if tangents:
+        assert result >= 1092922
+        assert 36342**3 < 48*10000**3
+        assert 36342*result > 36300*1094180
+    else:
+        assert result >= 1059000
 
 
 if __name__=='__main__':
-    main()
+    parser = ArgumentParser(description=__doc__)
+    parser.add_argument("--tangents",action="store_true",
+                        help="include the conditional midpoint test for lengths from seven")
+    main(tangents=parser.parse_args().tangents)

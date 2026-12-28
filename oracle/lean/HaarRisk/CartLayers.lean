@@ -138,4 +138,97 @@ theorem restore {R L cost : ℝ} (hl : 3.63 ≤ L) (hc : 0 ≤ cost)
   · linarith [hs k h]
   · linarith [mul_nonneg (show 0 ≤ L by linarith) hc]
 
+/-! See oracle/notes/cart-barrier.md, "A common cap at the actual midpoint". -/
+
+/-- If a cheap winner beats a midpoint with noise -z, the corresponding
+Brownian ordinate must reach both barriers. -/
+theorem tangent_hit {H h Z A a z r : ℝ} (hh : h ≤ 1) (hp : 0 ≤ H)
+    (ha : a ≤ A) (hz : -r ≤ Z) (hw : A-z ≤ A*h+Z) :
+    max (z-r*H) (a*H*(1-h)-z*(H-1)) ≤ H*Z+z := by
+  refine max_le ?_ ?_
+  · linarith [mul_le_mul_of_nonneg_left hz hp]
+  · linarith [mul_le_mul_of_nonneg_left hw hp,
+      mul_le_mul_of_nonneg_right ha (mul_nonneg hp (sub_nonneg.mpr hh))]
+
+/-- The near tangent to z - r sqrt(1+u), with H = sqrt(1+u) and
+K = sqrt(1+t) at the junction. -/
+theorem tangent_near {H K z r : ℝ} (hk : 0 < K) (hr : 0 ≤ r) :
+    z - r*K - r/(2*K)*(H^2-K^2) ≤ z - r*H := by
+  field_simp
+  linarith [mul_nonneg hr (sq_nonneg (H-K))]
+
+/-- The far barrier lies above every tangent on the search domain. -/
+theorem tangent_far {H K a z : ℝ} (ha : 0 ≤ a) (hz : 0 ≤ z)
+    (h₁ : 1 ≤ H) (h₂ : H ≤ 2) (k₁ : 1 ≤ K) (k₂ : K ≤ 2) :
+    let f := fun x : ℝ => a*(x - 2*x^2/(1+x^2)) - z*(x-1)
+    f K + ((a-z)/(2*K) - 2*a/(1+K^2)^2)*(H^2-K^2) ≤ f H := by
+  dsimp
+  have hp : 0 < H := by linarith
+  have kp : 0 < K := by linarith
+  have bound (x : ℝ) (hx : 1 ≤ x) (hy : x ≤ 2) : 1+x^2 ≤ 5/2*x := by
+    linarith [mul_nonneg (show 0 ≤ 2*x-1 by linarith) (sub_nonneg.mpr hy)]
+  have hd : (1+H^2)*(1+K^2)^2 ≤ 4*K*(H+K)^2 := by
+    have t := mul_le_mul (bound H h₁ h₂)
+      (pow_le_pow_left₀ (by positivity) (bound K k₁ k₂) 2) (by positivity) (by positivity)
+    linarith [mul_nonneg kp.le (sq_nonneg (H-K)), mul_nonneg hp.le (sq_nonneg K)]
+  have hm : 0 ≤ (z-a)/(2*K)+2*a*(H+K)^2/((1+H^2)*(1+K^2)^2) := by
+    field_simp
+    linarith [mul_le_mul_of_nonneg_left hd ha,
+      mul_nonneg hz (show 0 ≤ (1+H^2)*(1+K^2)^2 by positivity)]
+  apply sub_nonneg.mp
+  convert mul_nonneg (sq_nonneg (H-K)) hm using 1
+  field_simp
+  ring
+
+/-- At the first admissible junction, the bin correction leaves a
+common height below both barriers. -/
+theorem tangent_height {D a lo hi r : ℝ} (hd : 1 ≤ D) (hz : lo ≤ hi)
+    (he : lo-r ≤ a*(1-2*D/(1+D^2))) :
+    lo-r*D-(hi-lo)*(D-1) ≤ min (lo-r*D) (a*D*(1-2*D/(1+D^2))-hi*(D-1)) := by
+  apply le_min
+  · linarith [mul_nonneg (sub_nonneg.mpr hz) (sub_nonneg.mpr hd)]
+  · linarith [mul_le_mul_of_nonneg_left he (show 0 ≤ D by linarith)]
+
+/-- The linear upper barrier for the common cap on [0,D²-1], after
+multiplying by the duration. The two supporting lines are taken at H. -/
+theorem tangent_secant {H D A c : ℝ} (ha : 0 ≤ A) (hc : 0 ≤ c)
+    (hh : 1 ≤ H) (hd : H ≤ D) (ht : D ≤ 2) :
+    let f := fun x : ℝ => A*(x - 2*x^2/(1+x^2))
+    (D^2-1)*(c*H+f H) ≤ (D^2-1)*c*(1+(H^2-1)/2)+(H^2-1)*f D := by
+  have htop := hd.trans ht
+  have hbase := hh.trans hd
+  have left := tangent_far (H := 1) ha (le_refl 0) le_rfl (by norm_num) hh htop
+  have right := tangent_far ha (le_refl 0) hbase ht hh htop
+  norm_num at left right
+  have hd2 : 0 ≤ D^2-H^2 := by nlinarith
+  have hh2 : 0 ≤ H^2-1 := by nlinarith
+  have hd1 : 0 ≤ D^2-1 := by linarith
+  dsimp
+  linarith [mul_le_mul_of_nonneg_left left hd2, mul_le_mul_of_nonneg_left right hh2,
+    mul_nonneg (mul_nonneg hd1 hc) (sq_nonneg (H-1))]
+
+/-- Mixtures of suffixes preserve a nonnegative surplus. Here w records
+increments of the conditional acceptance probability in increasing z. -/
+theorem tangent_suffix {ι : Type*} [LinearOrder ι] (s : Finset ι) (w f : ι → ℝ)
+    (hw : ∀ i ∈ s, 0 ≤ w i)
+    (hf : ∀ i ∈ s, 0 ≤ ∑ j ∈ s, if i ≤ j then f j else 0) :
+    0 ≤ ∑ j ∈ s, (∑ i ∈ s, if i ≤ j then w i else 0)*f j := by
+  simp only [Finset.sum_mul, ite_mul, zero_mul]
+  rw [Finset.sum_comm]
+  refine Finset.sum_nonneg (fun i hi => ?_)
+  simpa only [Finset.mul_sum, mul_ite, mul_zero] using mul_nonneg (hw i hi) (hf i hi)
+
+/-- Table implication for perfect pruning, with the large-root bound
+already extended by the 0.325 payment. -/
+theorem restore_tangents {R L cost : ℝ} (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
+    (hs : 3 ≤ R → R ≤ 24 → 0.973821*R ≤ 3.63*cost)
+    (hb : 24 ≤ R → 1.092922*R ≤ 3.63*(cost+0.325)) :
+    1.09418*R < L*(cost+1) := by
+  have hscale := mul_le_mul_of_nonneg_right hl (show 0 ≤ cost+1 by linarith)
+  rcases le_total 24 R with h|h
+  · linarith [hb h]
+  rcases le_total 3 R with k|k
+  · linarith [hs k h]
+  · linarith
+
 end OracleCount.Cart.Layers
