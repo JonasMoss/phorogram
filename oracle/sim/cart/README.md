@@ -562,6 +562,9 @@ The checker uses rational arithmetic, including upper bounds for normal
 tails. It checks the shorter face limits and the [conditional
 counterexample](../../notes/cart-ancestry.md#why-a-bound-for-every-set-of-vertices-fails).
 It also checks the [mesh hull bounds and winner recursion](../../notes/cart-ancestry.md#integrating-the-winning-mesh-heights).
-The recursion check uses a finite product law with ties and compares
-against exhaustive enumeration. It reads no sample files.
+The [cell bounds](../../notes/cart-ancestry.md#integrating-out-unexposed-cells)
+include the tilted vertex count and the Taylor truncation error.
+The recursion checks compare against exhaustive enumeration on a finite
+grid with ties, both with independent heights and with neighboring
+transfer factors. The script reads no sample files.
 The average of conditional prices still requires a lower bound.

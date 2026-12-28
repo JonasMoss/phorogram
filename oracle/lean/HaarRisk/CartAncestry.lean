@@ -486,4 +486,51 @@ theorem adverse_means {e x y m f : ℝ}
     f < -0.0135 ∧ y-m < -0.0113 := by
   constructor <;> linarith
 
+/-! See oracle/notes/cart-ancestry.md, "Integrating out unexposed cells". -/
+
+/-- A cell polygon P has true internal vertices, two extrapolations and
+slope bound K. Compare it with a convex demand b by testing W instead.
+The chord hypothesis needs to hold only along segments of this polygon. -/
+theorem cell_support {h K : ℝ} (hh : 0 ≤ h) {P W b : ℝ → ℝ}
+    (below : ∀ t ∈ Set.Icc 0 h, P t ≤ W t)
+    (slopes : ∀ t ∈ Set.Icc 0 h, P 0 - K*t ≤ P t ∧ P h - K*(h-t) ≤ P t)
+    (left : ∃ t ∈ Set.Icc 0 h, P 0 = W t + K*t)
+    (right : ∃ t ∈ Set.Icc 0 h, P h = W t + K*(h-t))
+    (chords : ∀ t ∈ Set.Icc 0 h, ∃ u ∈ Set.Icc 0 h, ∃ v ∈ Set.Icc 0 h,
+       ∃ s ∈ Set.Icc (0:ℝ) 1,
+       (u = 0 ∨ P u = W u) ∧ (v = h ∨ P v = W v) ∧
+       P t = (1-s)*P u + s*P v ∧ b t ≤ (1-s)*b u + s*b v) :
+    (∀ t ∈ Set.Icc 0 h, b t ≤ P t) ↔
+    (∀ t ∈ Set.Icc 0 h, b t ≤ W t ∧ b 0 - K*t ≤ W t ∧ b h - K*(h-t) ≤ W t) := by
+  constructor
+  · intro hp t ht
+    have hl := hp 0 ⟨le_rfl, hh⟩
+    have hr := hp h ⟨hh, le_rfl⟩
+    obtain ⟨hl', hr'⟩ := slopes t ht
+    exact ⟨(hp t ht).trans (below t ht), by linarith [below t ht], by linarith [below t ht]⟩
+  · intro hw t ht
+    obtain ⟨i, hi, hl⟩ := left
+    obtain ⟨j, hj, hr⟩ := right
+    obtain ⟨u, hu, v, hv, s, hs, hu', hv', hp, hb⟩ := chords t ht
+    have lu : b u ≤ P u := by
+      rcases hu' with rfl | he
+      · linarith [(hw i hi).2.1]
+      · exact (hw u hu).1.trans_eq he.symm
+    have lv : b v ≤ P v := by
+      rcases hv' with rfl | he
+      · linarith [(hw j hj).2.2]
+      · exact (hw v hv).1.trans_eq he.symm
+    rw [hp]
+    exact hb.trans (add_le_add (mul_le_mul_of_nonneg_left lu (sub_nonneg.mpr hs.2))
+      (mul_le_mul_of_nonneg_left lv hs.1))
+
+/-- The small slope tolerance in the bridge contact test cannot move a
+supporting point beyond the indicated distance after increasing curvature. -/
+theorem wedge_near {d x y p : ℝ}
+    (htest : x + p*d - 1.82*d^2 - 0.00000001*|d| ≤ y)
+    (hmin : y ≤ x + p*d - 1.86*d^2) : |d| ≤ 0.00000025 := by
+  by_contra! hn
+  have hd : 0 < |d| := by linarith
+  nlinarith [sq_abs d, mul_pos hd (sub_pos.mpr hn)]
+
 end OracleCount.Cart.Ancestry

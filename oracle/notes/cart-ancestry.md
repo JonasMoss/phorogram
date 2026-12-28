@@ -1,6 +1,6 @@
 # Requiring the winning parent in middle-half CART
 
-**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
+**Simulation.** The [continuous-cut tests](#tests-of-the-bridge-bounds) give a 95% upper confidence bound of **0.004424** on the decrease in the expected grouped score from 1,024 cells to continuous cuts. The direct comparison gives a **99.9% lower confidence bound of 3.06258** for the continuous long-root limit inferior against 3 for equal bins. Both allow for the inconclusive first run and assume accurate independent sampling. A deterministic proof of the sign remains open. The [deterministic reduction](#deterministic-reduction-of-the-paired-mean) bounds the within-region fluctuation contribution and leaves an average of conditional prices to evaluate. A [counterexample](#why-a-bound-for-every-set-of-vertices-fails) shows why adverse regions need probability weights. A [winner recursion](#integrating-the-winning-mesh-heights) integrates the effect of earlier mesh cuts on their descendants. [Cell transitions](#integrating-out-unexposed-cells) let the bridge search leave losing cells unexposed. This proof draft and its simulations are by AI agents. Other AI agents checked (A), (B), the convergence argument and the search code. The contact count below has not had a separate review.
 
 **Paper.** A finite test independent of the profile estimates. It applies separately to continuous cuts and to a mesh of $m\ge8$ cells per block with all eligible grid points competing. In the mesh version take integer window and frontier lengths and a mesh-aligned root. No human has read this.
 
@@ -592,6 +592,139 @@ For any fixed cover the rounded price is at least its actual price. Evaluating i
 
 The [finite check](../sim/cart/bound_ancestry.py) compares the entire exact and rounded price distributions from the recursion with exhaustive enumeration on a nine-step product example with atoms and ties. This checks the recursion on a small input only. An evaluation of (H) must integrate with the genuine weights in (E) and the law of the bridge observations. Bounding the contributions from typical initial minorants is the unresolved step.
 
+## Integrating out unexposed cells
+
+**Paper.** It is possible to use (H) without first drawing or integrating a complete list of minorants. To locate a set containing all bridge endpoints in the localized calculation, at most **17,884 cells out of 540,672** need their initial vertices exposed outside the exceptions below. Other cells contribute transition densities depending only on their two grid heights. This count covers discovery. Verifying contacts and computing tile prices can require further exposures. The mesh bound of 6,313 in (H) concerns a different set of variables.
+
+In the construction below, let $J^{\mathrm{cell}}_q$ denote the lower estimate obtained with the indicated transition densities and the same rounded mesh prices as in (H). We allow the degree-19 approximation below. Then
+$$
+ E_Q F\ \ge\ J^{\mathrm{cell}}_q - 0.00000039. \tag{I}
+$$
+In particular **$J^{\mathrm{cell}}_q>-0.00916961$** would suffice. This expectation remains unevaluated. The small subtraction covers discarded events and a series truncation. It does not measure the loss in using a lower certificate for the bridge score or choosing the mesh covering before all its costs are known. AI agents independently checked the combined argument, including the tolerances and numerical bounds. No human has read this.
+
+### One cell as a transition density
+
+Use $W$ coordinates and write $P_i$ for its initial polygon in cell $i$, including the two artificial endpoints. In cell coordinates $0\le t\le h$, let $b$ be convex. Then
+$$
+ P_i\ge b\quad\Longleftrightarrow\quad
+ W\ge B,\qquad B(t)=\max\{b(t),b(0)-Kt,b(h)-K(h-t)\},\quad K=12.
+$$
+Indeed $P_i\le W$ and its slopes are bounded in absolute value by $K$. Conversely the two extra bounds on $W$, applied at the last true vertices, put the extrapolated endpoints above the demand. Between vertices use convexity of $b$. The function $B$ is convex and $K$-Lipschitz. It equals $\sup_{s\in[0,h]}(b(s)-K|s-t|)$ by maximizing over each side separately. Multiple tests in the same cell use just the maximum of their barriers. Their events are measurable from the initial polygon, so they do not alter the law of the residual bridges given that polygon.
+
+In particular a whole cell losing a positive-score comparison at level $z\ge0$ obeys exactly such a test. On that cell the score with the polygon substituted is $(C_i-P_i)/\sqrt g$ for an affine $C_i$, since $S-W$ is affine. The demand is $C_i-z\sqrt g$. The test accounts for artificial endpoints even when the slope of the demand exceeds 12. For a simpler sufficient test, use the secant of $B$ and on failure expose the cell. This secant has slope in $[-K,K]$.
+
+For neighboring grid heights $u,v$ define
+$$
+ k_B(u,v)=\phi_h(v-u)\Pr_{u,v}(W\ge B),
+$$
+where the probability is under the ordinary bridge. With no condition take just $\phi_h(v-u)$. For an affine $B$ use
+$$
+ k_B(u,v)=\phi_h(v-u)\left[1-\exp\{-2(u-B(0))_+(v-B(h))_+/h\}\right].
+$$
+Piecewise affine barriers use this formula on each piece, integrating over intermediate heights. If the cell is exposed instead, replace the transition density by the joint density of the vertices and edge heights from (E), including the factor 2 and both terminal factors. Keep all previous restrictions on that cell as indicators. Do not multiply by the original transition a second time. A failed test can be represented this way too, without subtracting nearly equal probabilities.
+
+**The grid law with cells omitted.** The information at any such stage has unnormalized weight
+$$
+ \prod_i k_i(Y_i,Y_{i+1})\prod_j{\bf1}_{I_j}(Y_j)\,dY_j ,
+$$
+with fixed heights held at their given values and the first one pinned. Here $k_i$ includes any exposed density and its local constraints. This follows directly by conditioning on the original grid. Each run of hidden cells can be integrated by repeated scalar integration, propagating a function of the last grid height. In general the remaining ordinates are dependent.
+
+To adapt (H), fix winner $j$ and value $y$, and intersect each other competing interval with $D_i(j,y)$. Integrate the two restricted products to the left and right of $j$, keeping $y$ fixed. Their product times the measure of $y$ restricted to $I_j$ gives the unnormalized winner law. Divide by the mass before the comparison for the conditional law. For a fixed ordinate use a point mass. Conditional on the outcome the left and right interiors are independent. This gives the same child convolution and covering bound as in (H), now with neighboring factors. All earlier comparisons remain in the factors. The 22 levels in (H) count winner queries along one tile branch. Evaluating each associated chain also requires integrations.
+
+### Finding the bridge candidates
+
+Use the localized coordinates and put $\gamma=1.86$, $D=11.02$. On each of the 1,052 deterministic half-blocks in $[122,648]$ with midpoint $c$, find the cells containing minimizers of
+$$
+ Z(t)-s t,\qquad Z(t)=W'(t)+\gamma(t-c)^2,\qquad |s|\le D.
+$$
+In $W$ coordinates, testing whether a cell stays above a given level is a convex demand with second derivative $2(A-\gamma)>0$ and absolute derivative at most $D+\gamma/2+Ah<12$. Thus the minimum is attained at a true initial vertex. Indeed interpolation between true vertices suffices, and the outward terminal slopes strictly dominate the demand. Deterministic grid points have probability zero of being minimizers. Equivalently one can work with the finite set of true vertices in the half-block.
+
+Start with the two extreme tilts. Between distinct winning vertices try the slope of their chord. Either a lower vertex is found in between or the edge is certified. This enumerates the lower hull for the tilt range by the monotone order of minimizers. Fixed-tilt ties and collinear triples have probability zero by the joint density in (E). In this enumeration a known endpoint tie at its own chord is intentional. To integrate a step, branch on the winning cell, exposing its initial vertices if necessary, and impose the losing barrier on every other hidden cell. When the edge is certified there is no new winning cell. The thresholds then depend only on exposed data. Each branch uses positive weights and one set of constraints on each hidden cell, even if tested at several tilts.
+
+**Why these vertices suffice for discovery.** For this argument discard increments exceeding 8.25 in the slope guard in place of 9. Their probability is at most $4N\bar\Phi(8.25)$ by the same reflection argument. The grid witnesses on both sides of any passing candidate $x$ give a slope $u$ with
+$$
+ |u|\le8.25/(1-h)+1.82+\epsilon,\qquad
+ W'(y)-W'(x)\ge u(y-x)-1.82(y-x)^2-\epsilon|y-x|
+$$
+at all true vertices in its half-block, where $\epsilon=10^{-8}$. In fact the running left maximum and right minimum in the contact test can cross by at most $\epsilon$ in [bridge.cpp](../sim/cart/bridge.cpp). Take a slope between them, using their two grid bounds. This also works for an exact test with no tolerance.
+
+Now $s=u+2\gamma(x-c)$ has $|s|<D$. If $y$ minimizes the tilted $Z$ at $s$, then
+$$
+ (\gamma-1.82)|y-x|^2\le\epsilon|y-x|,
+ \qquad |y-x|\le 0.00000025<h/2.
+$$
+Hence for each enumerated vertex take its own cell and, only if within this distance of an edge, the neighboring cell there. This covers every software candidate. Expose these cells before testing which candidates actually pass against the other blocks.
+
+**Number of tilted vertices.** For a driftless Brownian walk on a half-block sampled in $n$ equal steps let $B_n$ count lower hull faces of slope in $[-D,D]$. With $a=0.8 D/\sqrt2$, the probability that a cycle of length $j$ has such a slope is at most $p_j=\min(1,a\sqrt{j/n})$. The cycle construction of (H) gives, for $z\ge1$,
+$$
+ E z^{B_n}\le \exp\left((z-1)\sum_{j=1}^n p_j/j\right)
+ \le \exp((z-1)\lambda),\qquad
+ \lambda=2+2\log a<5.661 .
+$$
+Indeed expand in subsets of selected cycles. For ordered lengths $j_1,\ldots,j_k$ of total at most $n$ the expected number of ordered disjoint cycles of these lengths in a uniform permutation is $\prod_i 1/j_i$ by counting. Their averages are independent given the cycles. Divide the ordered count by $k!$ and drop the total-length constraint. The sum bound is the integral of the decreasing function $\min(1,a\sqrt t)/t$ over $(0,1]$.
+
+The number of minimizing vertices is at most $1+B_n$. The same moment bound for the number in excess of one passes to the continuous path. For any finite list of deterministic tilts, their unique minima are limits of the corresponding walk minima by continuity. Use Fatou, then exhaust a countable dense set of tilts including the endpoints. This covers all vertices almost surely since the shifted calculation has a finite list, no three collinear, and the shifted and unshifted path laws are equivalent.
+
+The drift $\gamma(t-c)^2+A d(h-d)$ on a half-block has squared Cameron–Martin norm below $0.145$ after subtracting the starting value. The two individual squared norms sum to $(\gamma^2/8+12h^2/2)/3$ and the cross term is nonpositive by integration on each cell. For the shifted count $V$ Cauchy–Schwarz therefore gives $E 1.3^{(V-1)/2}\le\exp((0.145+0.3\lambda)/2)$. Counts are independent over half-blocks, since they use only increments. By Markov,
+$$
+ \Pr\left(\sum V>8942\right)
+ \le\exp\{526(0.145+0.3\lambda-7.5\log1.3)\}<10^{-27}.
+$$
+Stop before disclosing an excess cell and use the full failure allowance. This yields the claimed $2\cdot8942$ bound on cell exposures for discovery.
+
+### Following the searches
+
+**Paper.** To make the lower estimate in (I) precise, work directly on the unconditional local path law. Omit the range and slope guards and skip the face-count checks on hidden cells. Use the contact candidates above, the local traversal and caps of (D), and the mesh procedure of (H). Compare to the original pair off the joint exceptional events. In particular do not condition the chain on passing the guards. If a disclosed cell overflows, stop that history with the global lower bound $-9.6$. Its positive shifted contribution below is zero, so no density beyond the cap is required.
+
+After discovery, any of the following operations may be used.
+
+* For the contact test at a known vertex, choose the witness giving the largest left slope, allowing the constant $-12$. Reveal its grid height or its cell if necessary. Requiring all other left slopes to lose, and the right slopes to be at least that maximum minus the tolerance, imposes individual grid thresholds and lower demands on true cell vertices. Check the constant upper bound 12 too. The lower demands for other whole cells in $W$ coordinates are convex because $A>1.82$. Use the polygon test as a sufficient condition for passing, exposing a cell on failure to test its true vertices. If the contact fails, disjointify by the first violation. Expose partially tested cells as needed. Thus the actual surviving list and the large splits can be recovered.
+* For tile searches, one always has the option to reveal all cells used in a comparison, with their prior restrictions, and follow the exact algorithm. To avoid doing so for every losing cell, a useful lower certificate is given below. A test of a hidden polygon against a supplied convex demand can always branch into pass, keeping the new barrier, and failure, disclosing the cell with the failure indicator. Decisions involving only grid thresholds retain the corresponding intervals. Before drawing any refinement or negative witness, disclose the cell and its two grid heights and keep all previously used data. The residual bridge law then applies unchanged. This rule accommodates adaptive reuse. In particular an artificial height cannot be used as a negative witness.
+* A history can stop the bridge computation with any certified lower value $x$, including zero. A certificate that skips code must hold for every unexamined refinement or witness state compatible with that history. Alternatively use the exact bridge value by following every decision. Then use the mesh computation of (H) with the remaining chain. Use only one chosen covering per conditioning history, or take the best conditional expectation over coverings. Unresolved outer histories may be omitted with the full failure charge.
+
+**A certificate insensitive to previous refinements.** On a node of length $l>1/8$ let $U\ge0$ bound all signed polygon scores from above, also on the clipped cells. For example expose the two edge cells and bound their original polygon on the clipped portion. Any refinements of them only raise this polygon. For $l<4$ and $U\le2.4$, let $N_-$ be any nonnegative lower bound on the maximum of zero and the negative scores $-z$ at eligible grid points. Otherwise use zero. The extra grid loop either reaches a witnessed absolute score at least $N_-$ or exits early in a state forcing the stop price. Put
+$$
+ T=4l^3,\qquad D_-(o)=l(o+1.5l)^2.
+$$
+If $N_->U$, the residual is at least $\min(T,D_-(N_-))$. Otherwise a bound valid even for an unresolved split is $\min(T,l(N_--Al/2)_+^2)$. This follows from the three split allowances in (C): any positive branch used must reach the witnessed height, and a negative branch costs at least as much as the unresolved allowance.
+
+For a stronger bound, exhibit a true vertex in a complete cell of signed score $U>0$ strictly beating every other polygon candidate. Whole losing cells use the barrier test above. A strict positive maximizer cannot be removed by a hull comparison, since an omitted point above a chord is bounded by the two endpoint scores by concavity of $\sqrt g$. This holds also for the code's one-sided hull tolerance. The vertex survives every possible use of the edge cells. The witnessed score is at least $U$. When $N_-\le U$ we may therefore use
+$$
+ \min\{T,D_-(U),\; l(U-A\sqrt{g_*})^2+x_L+x_R\},
+$$
+where $g_*$ is evaluated at the exhibited vertex and $x_L,x_R$ are lower certificates for the two child residuals. If the positive branch is skipped the bound still holds. This proves the rule inductively, taking zero at the cutoff. Add the common tile noise once and apply the cap and overlap as usual. For example, one can enumerate a winning cell and use its true winner, charging zero residual at that node on the remaining outcomes. Branches claiming the same outcome must be disjointified. This certificate may be weak on searches dominated by negative scores.
+
+### Uniform error for hidden transition densities
+
+**Paper.** For any combined convex barrier $B$ of slopes in $[-12,12]$ the following degree-19 integral replaces $k_B$ with relative error below $1.3\cdot10^{-16}$ from below. The bound is uniform even as the endpoint gaps tend to zero. It concerns truncation only. It does not include numerical error in the integrals.
+
+Let $L$ be the endpoint secant, $a=L-B$, and $\nu=B''$ the nonnegative curvature measure in the open cell, of total mass $\Delta\le24$. Write $\beta$ for the bridge minus its own endpoint chord. Under the ordinary bridge conditioned to stay above $L$ put $R=\int\beta\,d\nu$. For positive endpoint gaps,
+$$
+ \frac{k_B}{k_L}=e^{-\|a'\|_2^2/2} E[e^R\mid W\ge L].
+$$
+Indeed $W\ge B$ means $W+a\ge L$. Use the zero-endpoint Cameron–Martin shift and integrate by parts, with $-a''=\nu$. If an endpoint gap is nonpositive the kernel is zero, by continuity and immediate crossing of a finite-slope line at a zero gap.
+
+Replace $e^R$ by $\sum_{j=0}^{19}R^j/j!$. The remainder lies between zero and $|R|^{20}e^{R_+}/20!$. For $\Delta>0$ use Jensen with $\nu/\Delta$ and the convex function $|x|^{20}e^{x_+}$. For each time the positive part of $\beta$ under this conditioning is dominated by $\sqrt h\,\chi_3/2$. Indeed the positive bridge above the line has the law of a radial bridge by the killed kernels in (C). It is a mixture of norms of vector bridges with fixed endpoint lengths. Subtract the interpolated endpoint lengths and use the triangle inequality. The negative part is dominated by $\sqrt h\,Z_+/2$ for a standard normal $Z$. To see this, at time $t$ and positive intermediate gap $v$, conditioning multiplies its ordinary density, up to normalization, by
+$$
+ (1-e^{-2uv/t})(1-e^{-2vw/(h-t)}),
+$$
+where $u,w$ are the positive endpoint gaps. Extended by zero below zero this is increasing, so the conditioned gap stochastically dominates the ordinary one.
+
+With $k=24\sqrt h/2=3/8$, use $kr\le 5k^2+r^2/20$ for the positive term. Integration against the radial Gaussian density bounds the error in the ratio by
+$$
+ \frac{k^{20}}{20!}
+ \left[21!!\ e^{5k^2}(10/9)^{23/2}+19!!/2\right]<1.3\cdot10^{-16}.
+$$
+For $\Delta=0$ use reflection directly. Since $k_B/k_L\ge1$, the approximating kernel is nonnegative and the same error is valid relatively. To compute a moment, expand $(\int\beta\,d\nu)^j$ as an integral over $j$ times. Sort the times, integrate the products of centered heights against successive killed heat kernels above $L$, and normalize by $k_L$. Coalesce coincident times into powers before using the kernels. This includes curvature atoms. No path discretization assumption enters this formula.
+
+**Accounting for mass.** On each terminal history integrate the nonnegative payoff $9.6+f(x-C_q)$ with the joint, unnormalized weights, then sum and subtract 9.6 once to obtain $J^{\mathrm{cell}}_q$. Here $C_q$ is the chosen covering's rounded price. Use zero shifted payoff on discarded histories. If selecting among coverings after approximating the conditional integrals, maximize their unnormalized shifted contributions on the same conditioning data. Each one bounds the true shifted contribution from below on the retained local calculation. Do not renormalize after losing mass.
+
+The bound for the series applies once per still-hidden cell on a terminal history, with all its tests combined. Even if intermediate approximations guide the choice of covering, evaluate the choice with these terminal weights. It must not be applied separately to signed differences of event probabilities or to a succession of conditional ratios. The product loses at most $528\cdot1024\cdot1.3\cdot10^{-16}$ in relative mass. Since the histories are disjoint and the shifted payoff is at most 16.32, the loss in the average is below $1.15\cdot10^{-9}$, independent of the number of histories. Any exact positive integral for an exposed cell may be left unchanged.
+
+**Computer-assisted.** The [rational checker](../sim/cart/bound_ancestry.py) adds the stronger slope guard, the tilted count tail and this entire truncation allowance to the earlier localization and mesh exceptions. Their sum in score units is below $0.00000039$. Off the path exceptions every retained bridge lower certificate holds and $M_0\le C_q$ for the chosen covering. On exceptions use the range 16.32. This proves (I), even allowing the series debit separately. The checker also compares the winner recursion against exhaustive sums with a nonseparable neighboring factor. This finite example checks the transfer implementation only.
+
+**What remains.** The (I) calculation can start with the tilted vertices and then propagate barriers instead of a joint integral over every initial face. It still requires weighted sums over winner histories, enclosures of the surviving continuous integrals and lower certificates that retain enough of the true bridge price. The [conditional obstruction](#why-a-bound-for-every-set-of-vertices-fails) prevents a uniform answer on all shapes.
+
 ## Lean scope
 
 **Lean.** [CartAncestry.lean](../lean/HaarRisk/CartAncestry.lean) checks the algebraic contact comparison `Ancestry.contact` from the winning inequality and height bounds. In this statement divide heights by $l^2$, use fraction offsets $d,t$ from the midpoint and winner respectively, and write $z$ for the increment of $V$ and $\Delta$ for the whole increment, both scaled. The identity $v^2=1-4d^2$ gives the needed tangent inequality directly. `Ancestry.product_test` checks the false positive bound at any fixed positive null threshold given independent measurable scores in $[0,8]$ with the assumed means. The version with arbitrary product threshold and score bound is `Ancestry.product_test_at`.
@@ -605,5 +738,7 @@ The [finite check](../sim/cart/bound_ancestry.py) compares the entire exact and 
 **Lean, conditional.** `Ancestry.box_mean` integrates that minorant with the one-sided certificates and the variance bound as hypotheses. The derivations of (E), (F) and the gradient sum are paper arguments.
 
 **Lean.** `Ancestry.adverse_mesh` and `Ancestry.adverse_means` verify the mesh floor arithmetic and the two final comparisons in (G) given the probability and price estimates.
+
+**Lean.** `Ancestry.cell_support` checks the cell barrier equivalence given the polygon and chord properties. `Ancestry.wedge_near` bounds the displacement caused by the contact tolerance given the two supporting inequalities.
 
 The Brownian laws, identification of the normal variables and density, reflection step, contact event, tiling argument, simulator and mesh limit are outside these declarations. From the repository root run `lake build HaarRisk.CartAncestry`. The axiom reports are included in [CartCheck](../lean/CartCheck.lean).

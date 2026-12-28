@@ -5,7 +5,7 @@ decimals are for orientation. All decisions below use exact rational numbers.
 """
 from decimal import Decimal
 from fractions import Fraction as Q
-from math import factorial
+from math import factorial, prod
 
 N = 770 * 1024
 h = Q(1, 1024)
@@ -14,6 +14,12 @@ h = Q(1, 1024)
 def exp_lower(x):
     assert x >= 0
     return sum(x**j / factorial(j) for j in range(100))
+
+
+def exp_upper(x):
+    assert 0 <= x < 51
+    return (sum(x**i/factorial(i) for i in range(50))
+            + x**50/factorial(50)/(1-x/51))
 
 
 def mills(z):
@@ -113,9 +119,7 @@ def hull_bounds():
     assert sum(Q(1, i) for i in range(1, 1025)) < Q("7.51")
     # Upper exponential series via geometric tail from term 50.
     t = Q("1.82")**2/3+Q(".8")*Q("6.01")
-    assert t < 51
-    upper = (sum(t**i/factorial(i) for i in range(50))
-             + t**50/factorial(50)/(1-t/51))
+    upper = exp_upper(t)
     assert Q("1.8")*Q("1.4")*upper/Q("1.8")**12 < Q(".81")
     overflow = Q(".81")**263
     assert overflow < Q(1, 10**23)
@@ -127,8 +131,40 @@ def hull_bounds():
     return overflow, unresolved
 
 
-def winner_check():
-    """Check the winner recursion against exhaustive sums on a tiny product law.
+def continuous_candidates():
+    # The tighter increment guard is charged only in the outer calculation.
+    slope = 4*N*mills(Q("8.25"))
+    assert slope < Q("2.55e-10")
+    gamma, M, eps = Q("1.86"), Q("11.02"), Q("1e-8")
+    assert Q("8.25")/(1-h)+Q("1.82")+eps+gamma/2 < M
+    assert M+gamma/2+4*h < 12
+    assert eps/(gamma-Q("1.82")) == Q("0.00000025") < h/2
+    # Cycle bound for tilts [-M,M] and the centered half-block shift.
+    assert 1 < (Q(".8")*M)**2/2 < exp_lower(Q("3.661"))
+    assert (gamma**2/8+12*h*h/2)/3 < Q(".145")
+    assert exp_upper(Q(".2623")) < Q("1.3")
+    a = 526*(Q("7.5")*Q(".2623")-Q(".3")*Q("5.661")-Q(".145"))
+    count = 1/exp_lower(a)
+    assert count < Q("1e-27")
+    assert 1052*(1+Q("7.5")) == 8942 and 2*8942 == 17884
+    return slope, count
+
+
+def barrier_error():
+    # Degree 19. Use the larger exponent 12 instead of 23/2.
+    k = Q(3, 8)
+    assert Q(24, 2*32) == k and exp_upper(5*k*k) < Q("2.1")
+    positive = prod(range(1, 22, 2))*Q("2.1")*Q(10, 9)**12
+    negative = Q(prod(range(1, 20, 2)), 2)
+    remainder = k**20*(positive+negative)/factorial(20)
+    assert remainder < Q("1.3e-16")
+    debit = Q("16.32")*528*1024*Q("1.3e-16")
+    assert debit < Q("1.15e-9")
+    return debit
+
+
+def winner_check(coupled):
+    """Check the winner recursion against exhaustive sums on tiny chains.
 
     Units for this test are W/sqrt(12), so all comparisons use rationals.
     An interior knot can be fixed, and ties have positive mass.
@@ -142,6 +178,10 @@ def winner_check():
         {Q(0): Q(1)} if i == 4 else
         {Q(-1, 16): Q(1, 5), Q(0): Q(1, 2), Q(1, 16): Q(3, 10)}
         for i in range(1, end)) + ({Q(0): Q(1)},)
+
+    def edge(y, z):
+        # A positive nonseparable transfer factor for the second test.
+        return Q(1)/(1+16*abs(y-z)) if coupled else Q(1)
 
     def bids(i, j, y, z):
         length = (j-i)*step
@@ -167,11 +207,13 @@ def winner_check():
         return min(result, scan(i, k, grid, unit)+scan(k, j, grid, unit))
 
     def law(i, j, y, z, measures, unit):
-        # Use unnormalized product measures throughout. A branch with no
+        # Use unnormalized chain weights throughout. A branch with no
         # further split integrates out all its remaining interior ordinates.
         price = stop(i, j, y, z, unit)
         if j-i <= 2:
-            return {price: sum(measures[i+1].values()) if j-i == 2 else Q(1)}
+            if j-i == 1:
+                return {price: edge(y, z)}
+            return {price: sum(p*edge(y, v)*edge(v, z) for v, p in measures[i+1].items())}
         out = defaultdict(Q)
         offers = list(bids(i, j, y, z))
         for k, center, g in offers:
@@ -196,7 +238,7 @@ def winner_check():
     exact, rounded = defaultdict(Q), defaultdict(Q)
     quantum = Q(1, 128)
     for grid in product(*marginal):
-        mass = Q(1)
+        mass = prod(edge(y, z) for y, z in zip(grid, grid[1:]))
         for mu, y in zip(marginal, grid):
             mass *= mu[y]
         a = scan(0, end, grid, 0)
@@ -205,10 +247,12 @@ def winner_check():
         exact[a] += mass
         rounded[b] += mass
     for reference, unit in [(exact, 0), (rounded, quantum)]:
-        assert sum(reference.values()) == 1
+        assert 0 < sum(reference.values()) <= 1
+        if not coupled:
+            assert sum(reference.values()) == 1
         assert law(0, end, Q(0), Q(0), marginal, unit) == reference
-    print("winner recursion: exact and rounded laws agree with exhaustive sums",
-          len(exact), len(rounded))
+    assert sum(exact.values()) == sum(rounded.values())
+    print("coupled" if coupled else "product", "winner laws agree with exhaustive sums")
     assert Q("1.2")*32/2**22 < Q(".00000916")
     assert exact != rounded
     n, depth = 64*1024, 0
@@ -219,7 +263,8 @@ def winner_check():
 
 
 def check():
-    winner_check()
+    winner_check(False)
+    winner_check(True)
     obstruction()
     bounds = guards() + localization() + hull_bounds()
     for name, value in zip(("span", "slope guard", "upward", "leg cap",
@@ -231,6 +276,10 @@ def check():
     print("localization debit including hull tests", f"{float(debit):.8g}")
     assert debit < Q(".0000005")
     assert Q("-.0091695") - Q(".0000005") == Q("-.00917")
+    # Charge the stronger guard in addition to the original slope bound.
+    extra = Q("16.32")*sum(continuous_candidates()) + barrier_error()
+    print("outer debit including Taylor truncation", f"{float(debit+extra):.8g}")
+    assert debit+extra < Q(".00000039")
     # The gradient comparison in the note gives these two variance bounds.
     c2, r, b = Q(64, 3), Q(3, 7), Q(1, 32)
     assert Q(".435")**2 < 4 * Q(".154") * Q(".31")
