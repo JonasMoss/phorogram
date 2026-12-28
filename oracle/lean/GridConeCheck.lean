@@ -1,5 +1,6 @@
 import GridCounts.ConeGaussianModel
 import GridCounts.ConeWeakTrial
+import GridCounts.ConeHistogramTrial
 
 open OracleCount.GridCone
 
@@ -25,6 +26,44 @@ open OracleCount.GridCone
 #check regular_coarse_probability
 #check weak_moving_success
 #check weak_coarse_probability
+#check WindowClock
+#check ShrinkingWindow
+#check GuardSites
+#check HistogramCoarse
+#check poisson_centered_moments
+#check poissonStep_facts
+#check donsker_tendsto_of_variance
+#check donsker_tendsto
+#check clock_tendsto
+#check windowProb_eq_wiener
+#check poisson_donsker
+#check poisson_clock_limit
+#check poisson_walk_limit
+#check integrated_intensity
+#check shrinking_intensity
+#check densLaw_clock
+#check linearLaw_clock
+#check unit_count_grid
+#check countWalk_law
+#check count_bracket
+#check exists_local_interpolation
+#check bracketed_limit
+#check WindowClock.tick_times
+#check WindowClock.poisson_limit
+#check ShrinkingWindow.clock
+#check ShrinkingWindow.linear_clock
+#check ShrinkingWindow.poisson_limit
+#check coarseTrial.congr
+#check poisson_coarse_probability
+#check density_coarse_probability
+#check uniform_density_coarse
+#check poisson_outward
+#check poisson_guard_failure
+#check density_guard_parameters
+#check density_guard_failure
+#check growing_density_coarse
+#check histogram_coarse_probability
+#check linear_coarse_probability
 #check Trial.miss
 #check Cheap.neighbours
 #check Cheap.residual
@@ -120,6 +159,40 @@ open OracleCount.GridCone
 #print axioms regular_coarse_probability
 #print axioms weak_moving_success
 #print axioms weak_coarse_probability
+#print axioms poisson_centered_moments
+#print axioms poissonStep_facts
+#print axioms donsker_tendsto_of_variance
+#print axioms donsker_tendsto
+#print axioms clock_tendsto
+#print axioms windowProb_eq_wiener
+#print axioms poisson_donsker
+#print axioms poisson_clock_limit
+#print axioms poisson_walk_limit
+#print axioms integrated_intensity
+#print axioms shrinking_intensity
+#print axioms densLaw_clock
+#print axioms linearLaw_clock
+#print axioms unit_count_grid
+#print axioms countWalk_law
+#print axioms count_bracket
+#print axioms exists_local_interpolation
+#print axioms bracketed_limit
+#print axioms WindowClock.tick_times
+#print axioms WindowClock.poisson_limit
+#print axioms ShrinkingWindow.clock
+#print axioms ShrinkingWindow.linear_clock
+#print axioms ShrinkingWindow.poisson_limit
+#print axioms coarseTrial.congr
+#print axioms poisson_coarse_probability
+#print axioms density_coarse_probability
+#print axioms uniform_density_coarse
+#print axioms poisson_outward
+#print axioms poisson_guard_failure
+#print axioms density_guard_parameters
+#print axioms density_guard_failure
+#print axioms growing_density_coarse
+#print axioms histogram_coarse_probability
+#print axioms linear_coarse_probability
 #print axioms GuardMGF.infinite
 #print axioms GuardMGF.gaussian
 #print axioms GuardMGF.poisson
