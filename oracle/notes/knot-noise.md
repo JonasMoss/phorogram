@@ -33,7 +33,7 @@ leaves the mean too low to prove the comparison.
 [Replacing two interior cuts by one](#one-new-cut-in-place-of-two)
 strictly raises the mean over the common list minimum. Including
 [width costs in the pair bound](#pairing-points-one-bin-apart) gives
-a lower sum above $0.32063$ for the local test at zero price.
+a lower sum above $0.320719$ for the local test at zero price.
 [Testing both two and three bins](#testing-three-consecutive-bins-against-two-on-the-lattice)
 on every triple clears $r_*$ in sample means on four grids (**Simulation**).
 There are [paths crossing the benchmark](#when-the-two-tests-require-different-cuts)
@@ -2472,9 +2472,11 @@ as required.
 **Proposition (Computer-assisted).** At $d=1.9$ the
 [common list minimum](#paths-close-to-the-minimum-loss) satisfies
 $$
- E U>0.32038,\qquad \Pr\{U>r_*\}>0.000033.
+ E U>0.32047,\qquad \Pr\{U>r_*\}>0.000125.
 $$
 At zero price the same bounds hold for $Q_2,J,Q_{23},Z_{6d,d}$.
+For the [32-level test](#how-much-do-crossings-contribute) we have
+$E N>0.106$ even using only the first eight levels.
 An independent AI agent checked the original pair and last-passage
 arguments. The width charges and revised numerical bounds have had
 no independent review. No human has read this.
@@ -2656,18 +2658,63 @@ $(1+y/2^{42})^{-1}$ to the power $2^{42}$ for $e^{-y}$.
 Normal integrals use trapezoids with error at most
 $w/(24(4n)^2)$ on $[0,w]$, since $|\varphi''|\le1/2$.
 The checker rounds outwards at $10^{-12}$, using $10^{-24}$ for
-the repeated squaring. The first event alone gives $E U>0.31450$.
-With both events the lower sum rounded down to millionths is $0.320387$.
-At $x=1.7$ the total probability is above $0.000033$. For the
-[centred pair](#one-new-cut-in-place-of-two) the central excess is
-at least half the paired one and $(A+v/2)/d>r_*$, giving the
-stated probability bound.
+the repeated squaring. The first event alone gives $E U>0.31455$.
+With both events the lower sum rounded down to millionths is $0.320471$.
+
+**What the centred pair forces.** For $w=j/8$, $j=1,\ldots,8$, we
+want to rule out $d(C_d-b)\le w$, where $b=d^2/12$. Use the points
+$-1/2,1/2$ in floor units. At a cut use the bin towards the other
+point. For two distinct bins the shared cut is between the points.
+Both bins overlap $[-1,1]$ by at least $1/2$ and one by at least one,
+according to the sign of the cut. Call the latter bin number two.
+Writing $\alpha_i$ for the noise increments, a cheap list must have
+$$
+ \frac{\alpha_1^2}{l_1^2}+\frac{2\alpha_2^2}{l_2^2}\le4w-Ae,
+ \qquad e=l_1^2+l_2^2-2.
+$$
+Thus for adjacent bins use
+$$
+ (\alpha_1+\alpha_2)^2\le (3/2+e)(4w-Ae)
+ \le k^2=6w+(2w-3A/4)_+^2/A.
+$$
+Cauchy gives the first inequality since $l_1^2+l_2^2/2\le3/2+e$.
+The second maximises the quadratic for $e\ge0$. Both probability
+calculations still apply with this $k$. For the width charge replace
+$2+e$ by $3/2+e$ and $v$ by $2w$ in $f_v$. Its maximum occurs at
+$(2w/A-3/4)_+$, so take the constant part of the shortfall up to
+that point and the tangent as above on the decreasing side of $f_v$.
+
+A single bin of width $l$ has overlap at least $\min(l,3/2)$.
+Its squared noise increment is therefore at most
+$$
+ k_s^2=\max\left\{2w+\frac{(w-A)_+^2}{3A},
+                       \frac{(2w/3+A/2)^2}{A}\right\}.
+$$
+Indeed for $l=1+t\le3/2$ it is bounded by
+$l[2w-A(l^2-1)]\le 2w+2(w-A)t-3At^2$.
+For $l\ge3/2$ maximise $l^2[4w/3-A(l^2-1)]$.
+Consequently the last-passage event can use $0<h<k-k_s$.
+The checker rounds both $k,k_s$ up to multiples of $1/(4n)$,
+using their rounded difference for the cutoff. On that event even
+after subtracting both outward maxima the remaining increment
+exceeds the rounded $k_s$, excluding a single bin. For adjacent
+bins the visits still have to be within $h$ of the maxima.
+
+The resulting lower bounds on $\Pr\{d(U-b)>j/8\}$, in millionths
+rounded down, are
+$$
+ 58055,\quad26504,\quad12341,\quad5467,\quad2241,\quad920,\quad352,\quad125 .
+$$
+Their sum gives the stated bound on $E N$ by $U\le Q_{23}$. The last
+probability exceeds $125$ millionths before rounding, and
+$b+1/d>r_*$. These are separate consequences of the pair test.
+Adding them to the integrated pair bound would count paths twice.
 
 ### One new cut in place of two
 
 **Proposition (Computer-assisted).** At $d=1.9$ and zero price,
 $$
- E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.32063 .
+ E Z_{6d,d}\ge E Q_{23}\ge E Q_2>0.320719 .
 $$
 Here $Q_2$ uses [only three bins against two](#testing-every-triple).
 It strictly improves the mean even over the true score-free minimum
@@ -2813,7 +2860,7 @@ list. The checker gives
 $$
  \sum_{j=1}^{10}\frac{2j-1}{400d}p_j>0.000248 .
 $$
-This adds to the paired lower sum of $0.320387$ rounded
+This adds to the paired lower sum of $0.320471$ rounded
 down, proving the first claim. The increment is relative to that lower
 sum. Comparing the two minima on the same path requires another step.
 
@@ -3533,7 +3580,10 @@ uses a movable cut and proves a strict gain over $U$, still small.
 **Next step.** Target $E Q_{23}>r_*$ with the [two tests on every
 triple](#testing-every-triple). The [joint recursion](#bounding-the-joint-minimum-on-a-height-box)
 already checks one height box at a time. Aim for a sum of eight in
-the [32-level test](#how-much-do-crossings-contribute). A box can
+the [32-level test](#how-much-do-crossings-contribute). The
+[centred pair](#pairing-points-one-bin-apart) gives a first lower
+bound at each of the first eight levels. Take the larger of that
+and a box sum at each level unless disjointness is proved. A box can
 contribute even if both minima lie on the same side of $r_*$.
 Group paths by bounds on Brownian heights near the central cuts.
 Use the local recursion to eliminate a whole group of cheap lists
