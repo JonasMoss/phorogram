@@ -320,6 +320,14 @@ $(1+t)\log(1+t)-t=\frac23\log n$. So $t\sim\frac23\log n/\log\log n$, but this s
 independent blocks (Lean, [`paired_mean`](../lean/HistogramAIC/Pairs.lean)). For fixed $k$, rescaling by $(b/n)^{2/3}$ from blocks of size $b$ gives a consistent
 correction (Paper, [proof](../notes/count-optimism.md#a-paired-estimator)).
 
+**One score covers every minimum width** for least squares. Compare
+the fitted histograms with a common cross-validated spline. The
+[correction and proof](../notes/count-optimism.md#10-one-feasible-score-for-every-width)
+give first-order attainment of hindsight for each nonuniform $H^1$
+density (Paper, unrefereed). This targets differences of realised
+optimism. The threshold in section 8 of the note concerns unconditional
+mean optimism.
+
 **One split suffices for growing counts** when $w\sim c n^{-1/3}$ (Paper, [rule and proof](../notes/one-sample-cic.md), refereed by an AI agent).
 Let $f$ and the fits be as in part 1 of Theorem 3. Fit on each half with wider minimum bins and proportionally fewer bins. Score each fit on both halves and rescale the average gap.
 Choosing among all the full-sample fits with this estimated correction matches hindsight to first order.
@@ -437,8 +445,6 @@ Crude interval bounds handle the edges and zeros of $f$.
 * [The sharp price at positive stationary points](../notes/critical-optimum.md#positive-stationary-points).
 * The total loss for $q>1$ in the sample model.
 * For $f=\frac12+x$, at which fixed $c$ is the largest count globally best? See [the comparison](../notes/count-optimism.md#does-perfect-cic-take-the-largest-count).
-* Estimating the optimism from one sample throughout $\log n<n^2w$ below the cube-root width. Theorem 3 assumes that it is known.
-  For smaller widths see [the correction from short fitted bins](../notes/count-optimism.md#a-correction-from-short-fitted-bins).
 * Perfect AIC for [smoothed likelihood](../notes/likelihood-count.md) for $w$ between $n^{-\beta}$ and $n^{-2}$, with $\beta$ large, and at $w=1/n$.
 * Least width $1/n$ with a price per bin, or with likelihood. The counts are then not close to normal. For least squares with the best
   number of bins the answer is in section 4.

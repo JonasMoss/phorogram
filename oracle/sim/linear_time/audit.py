@@ -6,7 +6,7 @@ from itertools import product
 from pathlib import Path
 import numpy as np
 from certificate import certify
-from fit import Fit, _scatter, _pilot, _fit_grid
+from fit import Fit, cic_scores, fit, _scatter, _pilot, _fit_grid
 
 HERE = Path(__file__).resolve().parent
 RAW = HERE.parents[2] / ".lake" / "spline-study"
@@ -88,7 +88,31 @@ def row(kind, i, x):
                 old_path_regret=float(previous.path_regret) if kind=="stress" else "")
 
 
+def check_cic():
+    """Check irregular cuts, empty bins, a spike and the grid optimum."""
+    x = (np.arange(512) / 512)**2
+    result = fit(x)
+    edges = [0., .25, .2501, .73, 1.]
+    values = cic_scores(x, [result.edges, edges, [0., 1e-200, 1.]])
+    np.testing.assert_allclose(values[2], 1e200 / len(x)**2, rtol=1e-13)
+    np.testing.assert_allclose(values[0], result.loss, atol=1e-13)
+    # Independent two-point Gaussian quadrature on the linear pieces.
+    q = result.pilot_nodes
+    knots = np.linspace(0, 1, len(q))
+    total = 0.
+    for l, r in zip(edges, edges[1:]):
+        t = np.r_[l, knots[(knots > l) & (knots < r)], r]
+        width = np.diff(t)
+        height = np.mean((l <= x) & (x < r)) / (r - l)
+        for sign in (-1, 1):
+            y = t[:-1] + width * (.5 + sign / np.sqrt(12))
+            residual = np.interp(y, knots, q) - height
+            total += ((width * residual) * residual).sum() / 2
+    np.testing.assert_allclose(values[1], total, rtol=1e-13)
+
+
 def main():
+    check_cic()
     rng = np.random.default_rng(934201)
     for n in (1,2,8,63,64):
         brute(rng.random(n))

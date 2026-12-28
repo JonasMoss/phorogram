@@ -118,12 +118,7 @@ def _fit_grid(counts, nodes, levels, grid):
     return edges, np.diff(p[idx]) / np.diff(edges), float(value[g])
 
 
-def fit(sample, *, multiplier=1):
-    """Select the dyadic spline by leave-one-out CV and fit the histogram.
-
-    The default is the Lean rule. multiplier=4 multiplies both the finest
-    spline resolution and histogram grid by four, as in the holdout study.
-    """
+def _prepare(sample, multiplier):
     if not isinstance(multiplier, int) or multiplier not in (1, 4):
         raise ValueError("multiplier must be 1 or 4")
     x = np.asarray(sample, dtype=float)
@@ -138,5 +133,50 @@ def fit(sample, *, multiplier=1):
     grid = _grid(g)
     w, counts = _scatter(x, m, g, grid)
     scores, level, nodes = _pilot(n, m, w, m.bit_length())
+    return x, levels, grid, counts, scores, level, nodes
+
+
+def fit(sample, *, multiplier=1):
+    """Select the dyadic spline by leave-one-out CV and fit the histogram.
+
+    The default is the Lean rule. multiplier=4 multiplies both the finest
+    spline resolution and histogram grid by four, as in the holdout study.
+    """
+    _, levels, grid, counts, scores, level, nodes = _prepare(sample, multiplier)
+    g = len(grid) - 1
     edges, heights, loss = _fit_grid(counts, nodes, levels, grid)
     return Fit(edges, heights, scores, level, nodes, g, loss)
+
+
+def cic_scores(sample, partitions):
+    """Score full-sample empirical histograms by distance to the CV spline.
+
+    Each partition is a strictly increasing vector of edges from 0 to 1.
+    Cuts belong to the bin on their right. Return the squared distances
+    in input order. Minimize over the supplied fits, with no grid rounding.
+    """
+    x, _, _, _, _, _, nodes = _prepare(sample, 1)
+    x = np.sort(x)
+    knots = np.arange(len(nodes)) / (len(nodes) - 1)
+    scores = []
+    for edges in partitions:
+        e = np.asarray(edges, dtype=float)
+        if (e.ndim != 1 or len(e) < 2 or e[0] != 0 or e[-1] != 1
+                or not np.all(np.diff(e) > 0)):
+            raise ValueError("Expected increasing bin edges from 0 to 1")
+        mass = np.diff(np.searchsorted(x, e)) / len(x)
+        # Integrate on the common refinement. Subtract the histogram
+        # before squaring to avoid cancellation for nearly identical fits.
+        t = np.union1d(e, knots)
+        pos = np.searchsorted(t, e)
+        q = np.interp(t, knots, nodes)
+        height = np.repeat(mass / np.diff(e), np.diff(pos))
+        left = q[:-1] - height
+        right = q[1:] - height
+        # Scale before squaring for very narrow, high bins.
+        scale = np.sqrt(np.diff(t))
+        a, b = left * scale, right * scale
+        scores.append(np.sum(a*a + a*b + b*b) / 3)
+    if not scores:
+        raise ValueError("Expected at least one partition")
+    return np.asarray(scores)

@@ -1,5 +1,11 @@
 # AIC for irregular histograms and the cube root information criterion
 
+**To select a count from one sample at any width**, score each fitted
+histogram against the same cross-validated spline. This [feasible
+correction](#10-one-feasible-score-for-every-width) matches hindsight
+to first order for nonuniform $H^1$ densities and least squares
+(Paper, unrefereed). It estimates differences in realised optimism.
+
 For a fixed number of bins the cube root information criterion (CIC)
 charges **four times the leading excess risk** under the smoothness and
 identification conditions of section 2.
@@ -1968,10 +1974,8 @@ loss is bounded above by $H$, proving necessity in (13).
 
 The threshold concerns the exact expected optimism for the whole
 list of empirical least-squares fits. [Section 9](#9-conditioning-on-extreme-spacings) handles
-$n^2w\le\log n$ with an observable correction. Estimating the
-correction throughout $\log n<n^2w$ below the cube-root width remains open. The
-[one-split result](one-sample-cic.md)
-uses a positive finite scaled width limit. For smoothed likelihood the
+$n^2w\le\log n$ with an observable correction. [Section 10](#10-one-feasible-score-for-every-width)
+gives one selection rule across all widths. For smoothed likelihood the
 [same equivalence fails](likelihood-count.md).
 
 ## 9. Conditioning on extreme spacings
@@ -2175,6 +2179,106 @@ in the previous proof gives $L_k\ge a r_k-C_0$ here since $c_n$
 is bounded. One bin has loss $H_1$. The event $E\cap\{Y_n>1\}$
 has limiting probability $\exp(-500D)(1-p_*)>0$, proving the claim.
 
+## 10. One feasible score for every width
+
+**Paper.** The [spline rule for classes of partitions](class-rule.md)
+also selects among the histograms already fitted at each count. This
+closes the gap between the [split](one-sample-cic.md) and
+[short-bin](#a-correction-from-short-fitted-bins) rules for least-squares
+**risk attainment**. The correction targets the realised training gap
+up to a common term. Estimation of each unconditional mean optimism
+is a different question. No AI agent has refereed this application and
+no human has read this.
+
+### Rule and guarantee
+
+**Paper.** Take iid observations from a fixed nonuniform density
+$f\in H^1[0,1]$, including every density in section 8. Use any
+$0<w_n\le1$. At each feasible count keep the full-sample fit $\hat g_k$
+from section 8. The same rule works for any nonempty finite list of
+measurably chosen empirical histograms of the full sample with finite
+expected minimum loss. In particular one may include equal grids and
+several different minimum widths. Use the usual half-open bins.
+
+Compute **one** pilot $q$ on the whole sample. Project the empirical
+measure onto continuous linear splines on $J$ equal intervals, for
+$J=1,2,4,\ldots$ up to $n^{1/3}$. Choose the first minimum of
+$\int q_J^2-(2/n)\sum_i q_{J,-i}(X_i)$, where the deleted estimate
+uses the same $J$ and the other $n-1$ observations. See
+[the implementation of the pilot](linear-time-sharp.md#one-pass-for-all-cross-validation-scores).
+For $Q_k=\int\hat g_k^2=P_n\hat g_k$ minimise
+$$
+ -Q_k+\underbrace{2\big(Q_k-\langle q,\hat g_k\rangle\big)}
+                  _{\widehat O_k}
+ =\|\hat g_k-q\|_2^2-\|q\|_2^2 .
+$$
+The first term on the left is the training contrast. In the realised
+optimism $2(Q_k-\langle f,\hat g_k\rangle)$ we have replaced $f$ by
+$q$. The resulting penalty can be signed. It is the **difference**
+between two penalties that matters. Its error for candidates $j,k$ is
+$2\langle f-q,\hat g_j-\hat g_k\rangle$.
+
+In particular the error in **every** penalty difference is bounded by
+$2\|q-f\|_2(\sqrt{L_j}+\sqrt{L_k})$. This avoids needing a uniform
+density estimate accurate to the order of the squared loss.
+
+For any measurable minimiser $\hat k$, writing $L_k=\|\hat g_k-f\|_2^2$,
+$$
+ \boxed{\frac{E L_{\hat k}}{E\min_k L_k}\longrightarrow1},
+ \qquad
+ \frac{L_{\hat k}}{\min_k L_k}\longrightarrow1
+ \quad\text{in probability}.
+$$
+The bounds are uniform over the candidate lists for fixed $f$. For the
+second ratio assign value one on a zero denominator. For $f=1$ retain
+only the additive root risk bound below, since one bin fits exactly.
+
+### Why the list may depend on the observations
+
+**Proof.** The [class theorem](../lean/ClassRule/Trees.lean) indexes
+fixed partitions. Here the cutpoints in the list can be random real
+numbers. Its deterministic argument still works. Put $e=\|q-f\|_2$
+and $M=\min_k L_k$. On each sample, simultaneously for every candidate,
+$$
+ \big|\|\hat g_k-q\|_2-\sqrt{L_k}\big|\le e ,
+ \qquad
+ \sqrt M\le\sqrt{L_{\hat k}}\le\sqrt M+2e .
+$$
+Compare the winner and the hindsight minimiser using the first
+inequality twice. Thus
+$$
+ 0\le \sqrt{E L_{\hat k}}-\sqrt{E M}\le 2\sqrt{E e^2}
+ =o(n^{-1/3})
+$$
+by Minkowski and the [spline pilot bound](../lean/LinearTime/Choice.lean)
+(Lean, `LinearTime.risk`). This step needs neither independence nor a bound on
+the number of candidates.
+
+Every listed loss is at least the sample infimum over **all** finite
+real partitions with empirical heights. Even if the cut convention
+differs, move each interior cut by an arbitrarily small amount to
+preserve its allocation. Almost surely there are no tied observations
+or observations at 0 or 1. Losses converge as the shifts vanish.
+For nonuniform $f$ this infimum
+is at least $a_f n^{-2/3}$ with probability tending to one for some
+$a_f>0$ (Lean, [oracle_floor](../lean/Threshold/Enough.lean)).
+Hence $E M\ge (a_f-o(1))n^{-2/3}$, proving the first ratio.
+On the same high probability event the relative error in every root
+loss is at most $n^{1/3}e/\sqrt{a_f}=o_p(1)$, proving the second.
+In particular the rule matches perfect CIC in expected loss wherever
+(13) gives efficiency, and still attains hindsight where (13) fails.
+
+### Computing the score
+
+Use [cic_scores](../sim/linear_time/fit.py) on the sample and a list of
+edge arrays, one per fitted histogram, including 0 and 1. Choose the
+smallest returned squared distance. The code integrates exactly up to
+floating-point arithmetic by splitting at the union of the spline knots
+and the supplied edges. Only the integration uses this refinement.
+The empirical heights stay on the original bins. The scorer assumes
+the fits have already been computed. The theorem gives no work bound
+for generating the entire list, which can be very large for tiny $w$.
+
 ## Where to resume
 
 * **Lean.** [Two bins](#two-bins-under-iid-sampling)
@@ -2186,10 +2290,9 @@ has limiting probability $\exp(-500D)(1-p_*)>0$, proving the claim.
   For least squares at small widths $w$, the key scale is $n^2w$.
   The expected risk ratio can tend to one even when the leading
   constants vary across subsequences.
-* **Next question.** How can one estimate the correction from one sample
-  when $\log n<n^2w$ and $w=o(n^{-1/3})$?
-  [Short fitted bins](#a-correction-from-short-fitted-bins) cover smaller widths.
-  The [one-split rule](one-sample-cic.md) needs $w\sim cn^{-1/3}$.
+* **Paper.** [The spline correction](#10-one-feasible-score-for-every-width)
+  covers all widths for risk attainment. How well does it compare
+  with [one split](one-sample-cic.md) at finite sample sizes?
 * **Likelihood.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
