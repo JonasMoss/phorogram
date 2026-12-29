@@ -3356,7 +3356,11 @@ minimax claim over all of $\ell^2$.
   <code>Tuning.MomentBudget</code>).
   [<code>Choices.Trace.moment_le</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
   bounds that moment by the Jacobian and density terms in (34)
-  (**Lean**). Next prove the quantitative estimates for both motions
+  (**Lean**).
+  [<code>Choices.Sparse.support</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+  charges moving short coordinates to observed high-score pairs
+  when the block fits in the decoder (**Lean**). Next bound the
+  expected pair count, overflow and derivative sizes for the estimates
   needed by <code>Tuning.of_trace</code> (**Lean, conditional** on
   <code>Tuning.TraceBudget</code>).
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for

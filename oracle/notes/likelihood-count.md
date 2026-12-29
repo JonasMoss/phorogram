@@ -4849,6 +4849,30 @@ scheduled motion and block uniformly. Build with
 <code>lake build HistogramAIC.LikelihoodTrace</code>.
 No human has read this proof.
 
+**Lean.** [<code>Choices.Sparse.scheduled</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+shows that almost surely every zero velocity coordinate has a zero
+Jacobian row. On a fixed branch both the coordinate and its absolute
+value are differentiable almost everywhere. At a zero the absolute
+value and its difference with the coordinate both attain a minimum.
+Consequently [<code>Choices.Sparse.energy_le</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the integrand on the right above by the number of moving
+observations times $K^2+4B^2$ when the derivative has operator norm
+at most $K$ in the sup norm and each speed is at most $B$.
+
+**Lean.** [<code>Choices.Sparse.count</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+recovers all within-block interval counts from the length-$n$ decoder
+when the block contains at most $n$ points, even for a total draw
+of size $m\ne n$. Under this same count condition
+[<code>Choices.Sparse.support</code>](../lean/HistogramAIC/LikelihoodSparse.lean)
+bounds the number moving under the short motion by the cell count
+limit times the number of ordered observed pairs passing the width
+and rank restrictions with score at least the rule threshold minus
+one. The mass in this score uses $n$. A nonzero pulse supplies such
+a pair, and its left endpoint identifies a unique cell. This leaves
+the expected pair count and decoder overflow to bound separately.
+Build with <code>lake build HistogramAIC.LikelihoodSparse</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
