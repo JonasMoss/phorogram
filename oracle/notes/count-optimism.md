@@ -3140,9 +3140,10 @@ minimax claim over all of $\ell^2$.
   with a grid conversion from observed counts. The [two scans and
   simultaneous one-bin bounds](likelihood-count.md#explicit-pair-budgets-in-lean)
   are **Lean** with total failure probability of order $(\log n)^{-4}$.
-  The bracket tests are **Lean, conditional** on deterministic budgets.
-  Next instantiate those budgets, then tackle the global low-price
-  trial, independent blocks and the two motions.
+  The [common grid and prices](likelihood-count.md#a-common-grid-across-counts-in-lean)
+  reduce the bracket to one low-price trial (**Lean, conditional**).
+  Next show the split and scan costs are negligible, construct the trial,
+  then tackle independent blocks and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

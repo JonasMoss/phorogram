@@ -3615,7 +3615,7 @@ $ns/4-J\le N_I\le3ns+6J$. This follows by absorbing the square-root
 error in <code>Rate.dev_error</code> into the count.
 No human has read these proofs.
 
-**Lean, conditional.** <code>Pair.Control.tests</code> in the
+**Lean.** <code>Pair.Control.tests</code> in the
 [same file](../lean/HistogramAIC/LikelihoodPairs.lean) supplies
 <code>Tests</code> for the [bracket](#bracketing-histogram-prices-in-lean)
 under deterministic grid and budget conditions. Here use $2K$ as
@@ -3637,9 +3637,52 @@ length $2d$ within the unit interval and use the count upper bound.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodPairs</code>.
 
-It remains to instantiate the deterministic budgets across the count
-window and construct the global low-price trial. Concentration of the
-perturbed scores requires the independent blocks.
+#### A common grid across counts in Lean
+
+**Lean.** In the same iid experiment take a fixed $W\ge1$. Write
+$D_n=(n/(\tfrac23\log n))^{1/3}$ for the count scale. Use
+$$
+ d=W/D_n,\quad j=\lfloor D_n/n^{2/25}\rfloor,\quad s=1/(j+1),
+ \quad K=\lceil4nd\rceil,\quad N=\lceil4ns\rceil,\quad
+ h=1/\lfloor1/(128d)\rfloor .
+$$
+Take $j+1$ equal blocks of width $s$. For all sufficiently large $n$,
+[<code>Pair.scheduled_event</code>](../lean/HistogramAIC/LikelihoodSchedule.lean)
+gives the preceding simultaneous control with block cap $2K$, block
+count limit $N$ and scan window parameter $h$, outside a measurable
+set of probability at most $C_0/(\log n)^4$.
+In fact $d\le1/1024$, $128d\le s$, $128d\le h\le256d$ and
+$4nd\le K\le5nd$. The identity $nd^3=W^3(2\log n/3)$ ensures
+the grid and density conditions in <code>Pair.Geometry</code>.
+No human has read this proof.
+
+**Lean, conditional.** On this event let $0<c\le M$, $Wc\ge4$ and
+$0<\gamma\le1$. In the [explicit pair budgets](#explicit-pair-budgets-in-lean)
+use the actual block cap $2K$ to compute $C,D,E$. Put
+$$
+ \rho=1/(2MD_n),\quad b=n\rho^2/96,\quad
+ p_0=A+\gamma b\rho,\quad P=3C+2p_0,\quad S=s/d+1.
+$$
+Choose $B$ by equality in the preceding block winner inequality. Use
+the mesh $\min(P,p_0+i/n^2)$ for $0\le i\le\lceil Pn^2\rceil$.
+[<code>Pair.Ready.common_bracket</code>](../lean/HistogramAIC/LikelihoodSchedule.lean)
+proves the [price bracket](#bracketing-histogram-prices-in-lean)
+simultaneously for every target $cD_n\le T\le MD_n$, provided there
+is **one** global observation-cut path with occupied bins of width at
+least $1/n$, counts at most $K$, bin number $k$ and reward $v$ such that
+$$
+ v-p_0 k > 5jC+2(j+1)E-b/2.
+$$
+Indeed $T\ge4/d$ and $(j+1)S\le2/d$ give the high-price test.
+The low-price test uses $(a-p_0)T\le b\rho T\le b/2$.
+The same trial and the same price mesh serve every count.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodSchedule</code>.
+
+The trial inequality remains to be proved with high probability.
+This includes showing that the split and scan costs are small enough
+for the trial. Concentration of the perturbed scores requires the
+independent blocks and bounds for the two motions.
 
 #### Training comparison in Lean
 
