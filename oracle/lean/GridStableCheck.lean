@@ -65,13 +65,26 @@ open OracleCount.GridCone
 #check stable_ordered
 #print StableOrdered
 #check noJump_iff_stableOrdered
+#print stripHole
+#print stripRun
+#print stripStarts
+#check stable_strip
+#print stripNearSite
+#print eraseFail
+#check stable_erase
+#print eraseCover
+#check stable_erase_cover
 
 -- Selection at one site
+#print axioms Route.best_height_shift
 #print axioms splitShell_congr
 #print axioms splitUsed_congr
 #print axioms split_fee_identity
 #print axioms BestPath.split_exterior
+#print axioms Route.skips_site
+#print axioms BestPath.transfer_skip
 #print axioms splitShell_fiber
+#print axioms measurable_optimal_edges
 #print axioms measurableSet_splitUsed
 #print axioms measurableSet_splitShell
 #print axioms splitShell_of_optimal
@@ -454,3 +467,26 @@ open OracleCount.GridCone
 #print axioms StableOrdered.stableWindow
 #print axioms NoJump.stableOrdered
 #print axioms noJump_iff_stableOrdered
+
+-- Empty strips and one-site shifts
+#print axioms stripRun.restrict
+#print axioms stripHole.skip
+#print axioms stripStarts_le
+#print axioms turnNear.strip_count
+#print axioms stable_strip
+#print axioms stable_pack_sum
+#print axioms stripNearSite.shift
+#print axioms stripNearSite.disjoint
+#print axioms stripNearSite_congr
+#print axioms eraseFail_congr
+#print axioms measurableSet_stripNearSite
+#print axioms measurableSet_eraseFail
+#print axioms eraseFail_sum
+#print axioms measurableSet_eraseEvent
+#print axioms stable_erase
+#print axioms measurableSet_hardSite
+#print axioms hardSite_le
+#print axioms stable_erase_tail
+#print axioms stripNearSite_of_optimal
+#print axioms erase_keep
+#print axioms stable_erase_cover
