@@ -65,11 +65,11 @@ then $m_g/m_f\to1$ in probability, for all minimizers at once.
 
 **The lattice problem.** $\xi_i$ iid $N(0,1)$, $i\in\mathbb Z$. A bin of $k$ sites costs $\frac{\theta k^3}{12}+\frac{(\sum\xi)^2}k+\beta\theta^{2/5}$. $K_{\theta,\beta}$ is the optimal set as in GL, section 3, and $\psi(\theta,\beta)=\Pr(0\in K_{\theta,\beta})$. For fixed $\beta$ and small $\theta$ it exists and is unique (Lemma 1). $\psi$ decreases in $\beta$. $\psi(\theta,0)\asymp\theta^{4/15}$ [Q, GL, Theorem 0].
 
-> **(J)** $\displaystyle\lim_{h\to0}\limsup_{\theta\to0}\theta^{-4/15}\{\psi(\theta,-h)-\psi(\theta,h)\}=0.$
+> **(J)** $\displaystyle\lim_{h\downarrow0}\limsup_{\theta\downarrow0}\theta^{-4/15}\{\psi(\theta,-h)-\psi(\theta,h)\}=0.$
 >
 > **(H)** There are $\beta_0>0$ and $\nu_*$ on $[-\beta_0,\beta_0]$, continuous at $0$, with $\theta^{-4/15}\psi(\theta,\beta)\to\nu_*(\beta)$ for $|\beta|\le\beta_0$. Put $c_*=\nu_*(0)$.
 
-(H) implies (J). Both are open. (J) is (D) of RO for the lattice.
+(H) implies (J). Both are open. (J) is (D) of RO for the lattice. See [§8](#8-on-j-and-h) for an equivalent finite test using only zero price.
 
 **Theorem 2 for the reflected pilot (Lean, conditional).** Under the second row's assumptions, [`reflected_ratio_two`](../lean/GridCounts/PriceRatio.lean) gives the same simultaneous probability limit as Theorem 1. Its only open hypothesis is [`NoJump`](../lean/GridCounts/PricePsi.lean). In the tolerance formulation of (J), given $v>0$, for every sufficiently small $h>0$ the rescaled difference is at most $v$ for all sufficiently small $\theta>0$. The threshold for $\theta$ can depend on $h$. The [quadratic example at $G=\lfloor n^{3/5}\rfloor$](../lean/GridCounts/PriceRatio.lean) checks all the other assumptions.
 
@@ -616,7 +616,7 @@ The second term is $J(nb^3)^{-4/15}\sqrt{\log n}=o(J)$. By NG, Proposition 5, an
 
 ## 7. What is open, and limits of the method
 
-* **(J) and (H).** Section 8 has numbers.
+* **(J) and (H).** [Section 8](#8-on-j-and-h) gives a zero-price criterion for (J) and numerical evidence.
 * **From $n^{7/11}$ to $n^{3/4}$.** The method cannot reach $n^{3/4}$. In step 1 the bound $CR$ for $\sum|s_{i+1}-s_i|$ is sharp in order **[P]**: on the event $\mathcal A$ of Lemma 1 the fit goes from height near zero up to $t^*$ and back within bounded distance, so the sum is at least a constant. So $\varepsilon$ contains $\frac{\log n}T$, and $\lambda\varepsilon\to0$ forces $G\le n^{2/3-\epsilon}$ at best. The step from $\frac7{11}$ to $\frac23$ needs
 > **Lemma X (missing).** For minimizers in a window at small prices of both signs $\sum_i\min(l_i,1)^{-1}\le C\lambda^{3/5}$, up to logarithms.
 
@@ -627,6 +627,31 @@ The second term is $J(nb^3)^{-4/15}\sqrt{\log n}=o(J)$. By NG, Proposition 5, an
 * **Pilots with (S) of GP alone.** Their slope may depend on the inside of a window in any way, and Lemma 4 is not available. RO, Theorem 1, covers small errors. Open otherwise.
 
 ## 8. On (J) and (H)
+
+**Zero-price test for (J) (Lean).** It suffices to find a positive chance that all nearly optimal paths have similar counts. The event only involves a finite Gaussian grid.
+
+Write $u=\theta^{1/3}$, $t=u^{-1/5}$. On $n$ consecutive lattice edges of length $u$, put $L=nu$. Use the costs in §1 with $\beta=0$ and fix the two endpoints. Call a realization **stable** at $(\epsilon,\delta)$ if any two paths costing at most $\delta L u$ above the minimum differ by at most $\epsilon L t$ bins. The complement is the [measurable event `nearGap`](../lean/GridCounts/JumpNear.lean). All paths use the same Gaussian increments.
+
+[`noJump_iff_stableWindow`](../lean/GridCounts/JumpCriterion.lean) proves that (J) is equivalent to the following [condition](../lean/GridCounts/JumpStable.lean).
+
+1. For each $\epsilon>0$ there is a $q>0$.
+2. For arbitrarily large integers $m$ there is a $\delta>0$.
+3. For every sufficiently small $u>0$ there is an integer $k$ with $ku\ge m$ such that the probability of stability on $n=mk$ edges is at least $q$.
+
+In particular $k$ may depend on $u$. The tolerance $\delta$ may depend on $m$, and $q$ must work for all the selected $m$. Whether these choices exist is **Conjecture**.
+
+*Why this works.* Let $N_n(\beta)$ count bins in a finite optimum, taking the least count in a tie. For $|\beta|\le1$, $m\ge1$, $ku\ge m$ and all sufficiently small $u$, [`jump_lln`](../lean/GridCounts/JumpLLN.lean) gives
+$$\mathbb E\left|N_{mk}(\beta)-mk\,\psi(u^3,\beta)\right|\le C\sqrt m\,ku\,t.$$
+[Splitting](../lean/GridCounts/JumpSplit.lean) at the $m-1$ block boundaries costs $O(mt)$ in mean absolute count by comparison with the same stationary path. The [independent block counts](../lean/GridCounts/JumpBlockLaw.lean) have [second moments](../lean/GridCounts/JumpMoment.lean) bounded by $C(ku\,t)^2$. Thus the normalized signed difference $(N_n(-h)-N_n(h))/(Lt)$ is within $O(m^{-1/2})$ in mean absolute error of
+$$D(\theta,h)=\theta^{-4/15}\{\psi(\theta,-h)-\psi(\theta,h)\}.$$
+
+Choose $m$ so large that the error is below $q\epsilon$, then choose $h>0$ small compared with $\delta$. Since $D$ is [uniformly bounded](../lean/GridCounts/JumpMomentBound.lean), on a realization with error below $\epsilon$ both signed optima are within $\delta Lu$ of the zero-price minimum. Indeed each excess is at most $h u^{6/5}(N_n(-h)-N_n(h))$. [Some such realization is stable](../lean/GridCounts/JumpWitness.lean), forcing $D\le2\epsilon$. The choice of $h$ works as $u\to0$. Conversely, under (J), [`NoJump.near_uniform`](../lean/GridCounts/JumpStable.lean) makes the failure probability arbitrarily small for all sufficiently large $L$ and all sufficiently small $u$ with one $\delta>0$. On windows of $n=\lceil R/u\rceil$ edges at fixed large $R$, the [signed counts](../lean/GridCounts/JumpWindow.lean) and [zero-price near minimizers](../lean/GridCounts/JumpWindowNear.lean) also give equivalent probability tests.
+
+**Prices shrinking with the mesh (Lean).** For $0\le h\le1$ and all sufficiently small $\theta>0$, [`jump_modulus`](../lean/GridCounts/JumpModulus.lean) gives
+$$0\le D(\theta,h)\le C(h/\theta)^{1/7}.$$
+Thus $D\to0$ whenever $h=o(\theta)$. For $0<h\le\theta$, take $R=(\theta/h)^{1/7}$ and a window of $\lceil R/u\rceil$ edges. [Truncate](../lean/GridCounts/JumpTruncate.lean) the negative-price count at $R^2t$. A disputed knot either touches a bin longer than $R/t$ or passes the [zero-price near-tie test](../lean/GridCounts/JumpPath.lean) with tolerance $R^2hu$. The [Gaussian estimate](../lean/GridCounts/JumpTieScale.lean), the second moment and (3.2) [bound all contributions](../lean/GridCounts/JumpRate.lean) by $O(t)$ before division by $Rt$.
+
+**Order of limits (Lean).** At each sufficiently small fixed $\theta$, the intensity is [continuous and nonincreasing](../lean/GridCounts/JumpMono.lean) on $[-1,1]$. Taking $h\to0$ first therefore gives zero. [`noJump_iff_limsup`](../lean/GridCounts/JumpEquiLimsup.lean) identifies the tolerance formulation with (J) for $h\downarrow0$. Equivalently the functions $\beta\mapsto\theta^{-4/15}\psi(\theta,\beta)$ for $0<\theta\le r$ must be [equicontinuous at zero](../lean/GridCounts/JumpEqui.lean) for some $r>0$. The seventh-root bound loses control at fixed $h$ as $\theta\to0$.
 
 **Numbers [N].** [Programs](../sim/ratio_one/run_lattice.sh), [output](../sim/ratio_one/results_lattice.txt). "Jump" is $\{\psi(\theta,-\beta)-\psi(\theta,\beta)\}/\psi(\theta,0)$, standard error in brackets. RO, section 2, has the limit problem.
 
@@ -652,6 +677,6 @@ So one must restrict the data to those that occur and prove that most boxes have
 
 ## Where to resume
 
-**Lean.** To check the first row run `lake build KernelSlope GridCounts` and `lake env lean oracle/lean/GridRatioCheck.lean` from the repository root. [GridRatioCheck](../lean/GridRatioCheck.lean) displays the statements and audits the axioms, including the quadratic example. For the conditional theorem run `lake env lean oracle/lean/GridPriceCheck.lean`. [GridPriceCheck](../lean/GridPriceCheck.lean) prints the hypothesis and audits the Gaussian comparison, both price bounds and the final theorem. For the earlier steps run `lake env lean` on each of [KernelSlopeCheck](../lean/KernelSlopeCheck.lean), [GridConeCheck](../lean/GridConeCheck.lean), [GridCountsCheck](../lean/GridCountsCheck.lean), [GridLocalCheck](../lean/GridLocalCheck.lean), [GridPathCheck](../lean/GridPathCheck.lean), [GridCostCheck](../lean/GridCostCheck.lean), [GridGaussCheck](../lean/GridGaussCheck.lean), [GridTieCheck](../lean/GridTieCheck.lean) and [GridLLNCheck](../lean/GridLLNCheck.lean).
+**Lean.** To check the first row run `lake build KernelSlope GridCounts` and `lake env lean oracle/lean/GridRatioCheck.lean` from the repository root. [GridRatioCheck](../lean/GridRatioCheck.lean) displays the statements and audits the axioms, including the quadratic example. For the conditional theorem run `lake env lean oracle/lean/GridPriceCheck.lean`. [GridPriceCheck](../lean/GridPriceCheck.lean) prints the hypothesis and audits the Gaussian comparison, both price bounds and the final theorem. Run `lake env lean oracle/lean/GridJumpCheck.lean` for [the bounds and equivalences in §8](../lean/GridJumpCheck.lean). For the earlier steps run `lake env lean` on each of [KernelSlopeCheck](../lean/KernelSlopeCheck.lean), [GridConeCheck](../lean/GridConeCheck.lean), [GridCountsCheck](../lean/GridCountsCheck.lean), [GridLocalCheck](../lean/GridLocalCheck.lean), [GridPathCheck](../lean/GridPathCheck.lean), [GridCostCheck](../lean/GridCostCheck.lean), [GridGaussCheck](../lean/GridGaussCheck.lean), [GridTieCheck](../lean/GridTieCheck.lean) and [GridLLNCheck](../lean/GridLLNCheck.lean).
 
-**Conjecture.** Prove (J) for the stationary lattice defined in [PricePsi](../lean/GridCounts/PricePsi.lean). The [finite-window estimate](../lean/GridCounts/PriceMean.lean) allows a fixed large natural width followed by the small-mesh limit. The price must stay fixed in this inner limit. No human has read this.
+**Conjecture.** Prove [`StableWindow`](../lean/GridCounts/JumpStable.lean) by bounding the probability of [`nearGap`](../lean/GridCounts/JumpNear.lean) away from one in the windows of [§8](#8-on-j-and-h). The allowed excess per unit length is $\delta u$ with $\delta$ chosen before $u\to0$. The single-site argument loses this uniformity when it sums over the grid. A bound on the joint event for two paths with widely separated counts would suffice. [`StableWindow.noJump`](../lean/GridCounts/JumpCriterion.lean) would then discharge the last hypothesis of [Theorem 2](../lean/GridCounts/PriceRatio.lean). No human has read this.
