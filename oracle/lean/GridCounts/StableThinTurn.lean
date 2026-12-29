@@ -45,7 +45,7 @@ private theorem thin_chord (W : ℝ → ℝ) (a b : ℝ) (hl : l < p) (hr : p < 
     abs_of_pos (sub_pos.mpr hr),abs_of_pos (sub_pos.mpr (hl.trans hr))] at h
   exact h
 
-private theorem thin_div (hl : l < p) (hr : p < r)
+theorem thin_div (hl : l < p) (hr : p < r)
     (ht : |edgeTurn W l p r|+d ≤ (r-l)/2) :
     d ≤ (splitSurplus W a b l - splitSurplus W a b p)/(p-l) +
       (splitSurplus W a b r - splitSurplus W a b p)/(r-p) := by
