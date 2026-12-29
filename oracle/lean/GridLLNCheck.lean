@@ -17,6 +17,7 @@ open OracleCount.GridCone
 #check lln_bad_fits
 #check lln_reflected_flags
 #check CountExperiment.bad_gaussian
+#check GuardedCover.Tiled.count_windows
 #check quadratic_lln_block
 
 -- Reused moment and grid estimates
@@ -90,6 +91,8 @@ open OracleCount.GridCone
 -- Adjacent windows on the global lattice
 #print axioms lln_geometry_limit
 #print axioms lln_geometry
+#print axioms SampleWindow.count_window
+#print axioms GuardedCover.Tiled.count_windows
 #print axioms lln_power_grid
 #print axioms quadratic_window_lln
 #print axioms quadratic_lln_block

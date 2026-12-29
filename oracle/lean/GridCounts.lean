@@ -31,6 +31,7 @@ public import GridCounts.GaussPlain
 public import GridCounts.GMomentExample
 public import GridCounts.TieExample
 public import GridCounts.LLNExample
+public import GridCounts.LLNCover
 public import GridCounts.LLNBad
 public import GridCounts.LLNBadGaussian
 public import GridCounts.LLNReflected
@@ -127,7 +128,8 @@ puts the two comparisons on one window law. TieExample checks a nonempty
 window of the quadratic density. See GridTieCheck.lean.
 
 LLNLimit and LLNLimsup prove Step 4 for deterministic and reflected
-slopes on a common sample. LLNExample checks adjacent windows on a
+slopes on a common sample. LLNCover converts the rounded tiles of
+Corollary 3 into count windows. LLNExample checks adjacent windows on a
 growing integer grid. LLNReflected, LLNBad and LLNBadGaussian control
 the contribution of flagged windows. See GridLLNCheck.lean.
 
