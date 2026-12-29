@@ -21,7 +21,8 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   are tracked. No local run directory is needed.
 * **Lower bound to improve.** Check the edge argument in (22) of section 3i
   independently, then the two-distance inequality (23) of section 3j.
-  Section 3k uses one separation between the two times. To try several
+  [Tuning the separation](../../notes/brownian-constant.md#how-much-can-the-separation-buy)
+  in section 3k can gain less than $0.00000032$. To try several
   separations in (24), bound the total weight spent at each time by
   $|p'|$ and charge the square of the sum of the interval integrals.
   Adding the individual gains would count the same error repeatedly.

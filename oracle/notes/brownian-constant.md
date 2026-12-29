@@ -1775,10 +1775,74 @@ integrate the analytic pieces by interval quadrature. On $x=-d-v$
 for $v\ge0$ each kernel is affine in $v$ times $e^{-bv}$, with $b$
 the kernel decay rate. Integrate the products exactly. The certificate
 checks positive definiteness. The first term of the gain exceeds
-$.00014168$, and $\mathbb E\epsilon<10^{-12}$ by bounding it by
+$.0001416802$, and $\mathbb E\epsilon<10^{-12}$ by bounding it by
 $k^{-2}\mathbb E[A^2\mathbf 1_{\{|A|>\sqrt\eta\}}]$.
 Adding this gain to the unrounded section 3j bound, which exceeds
 $.17256770$, proves the claim.
+
+### How much can the separation buy?
+
+**Computer-assisted.** With the kernel and bin test fixed as above, the
+expected maximum of $jX-Bj^2/4$ in (24) is **below $.000142$ for every
+fixed $l>0$**. Hence varying $l$ alone can improve the guarantee by
+less than $.00000032$. This ceiling concerns the additional term in
+(24) only. It places no upper bound on $C$.
+
+Write $a_l=\operatorname{Var}D$, $x_l=\operatorname{Var}X$ and
+$z_l=\operatorname{Cov}(D,X)$. Let $R(l)=\int H(t)H(t+l)\,dt$,
+with $V=R(0)$ as in section 3j. The kernels above give
+$$
+ \begin{aligned}
+ a_l&=(\sigma^2+R''(l))/2,\\
+ x_l&=l+\int_0^l(l-u)(2R(u)-4H(u))\,du,\\
+ z_l&=H(l)-H(0)+V-R(l).
+ \end{aligned}
+$$
+For the last identity use reflection to replace $D$ by $A(0)$
+in the covariance, then integrate $-R'(u)$ from zero to $l$.
+The second derivatives of these three functions are bounded in
+absolute value by $\tau^2/2$, $4H(0)+2V$ and $.26+\sigma^2$,
+respectively. Indeed $R^{(4)}$ is the autocorrelation of $H''$
+by integration by parts in distributions, and is continuous by
+translation continuity in $L^2$. Similarly $-R''$ is the autocorrelation
+of $H'$.
+
+For $l\le1/64$, bound the reward by $|DX|$ and apply Cauchy–Schwarz.
+The standard deviations are at most $l\tau/2$ and $\sqrt l+l\sqrt V$
+by the triangle inequality for the integrated processes.
+For $l\ge256$ bound the reward by $X^2/B$. With
+$I=\int_0^\infty H$ and $I_1=\int_0^\infty uH(u)\,du$,
+$$
+ x_l\le l(1-2I)^2+4I_1.
+$$
+Indeed $R\ge0$ and $\int_0^\infty R=2I^2$ by evenness,
+and $\int_0^l(l-u)H(u)\,du\ge lI-I_1$. These two estimates give
+the claimed cap at the ends of the range.
+
+For the middle range the program bisects $[1/64,256]$. At each endpoint
+evaluate the covariances as above, splitting $[-d,l/2]$ at whichever
+of $0,d,l-d$ lie in its interior. For each covariance take the larger
+endpoint value plus the second derivative bound times the squared
+interval width divided by eight. Write $a,x,z$ for the resulting upper
+bounds. On each accepted interval the program checks
+$0<a<\sigma^2$, $z<0$, $ax>z^2$. It evaluates the same normal integral
+at these three bounds with $B$ taken at the left endpoint.
+
+To see that this gives an upper bound, represent the three variables
+using independent standard normals $N_1,N_2,N_3$ as
+$$
+ D=\sqrt{a_l}N_1,\qquad
+ S=\sqrt{\sigma^2-a_l}N_2,\qquad
+ X=\frac{z_l}{\sqrt{a_l}}N_1+
+       \sqrt{x_l-z_l^2/a_l}\,N_3 .
+$$
+By symmetry restrict to $N_1>0$. Increasing $a_l$ to $a$ enlarges the
+allowed nonnegative weight interval. Increasing $a_l,z_l,x_l$ to the
+three bounds increases both the conditional mean of $X$ and its
+conditional standard deviation since $z_l\le z<0$. The optimized
+reward is increasing and convex in $X$, so its conditional expectation
+can only increase. Decreasing $B$ helps as well. The certificate checks
+the cap on all 761 final intervals.
 
 ## 4. How to approximate the continuum without a guessed error exponent
 

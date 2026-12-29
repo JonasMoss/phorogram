@@ -85,10 +85,46 @@ def cone_square(u, v, w, uv, uw, vw):
     return w/8+angles/(4*arb.pi())
 
 
-def pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2):
+def reward(lag, D, S, X, cross):
+    """Maximum in (24), given the variances of D, S, X and covariance of D and X."""
+    def moment(t):
+        # U = D_variable-S_variable, V = S_variable, Z = X_variable-t*U.
+        return cone_square(D+S, S, X-2*t*cross+t*t*(D+S), -S, cross-t*(D+S), t*S)
+
+    # Integrated square of the interval averages, using opposite signs at lag.
+    width = 8*lag**2/arb.pi()**2
+    return 4*(moment(0)-moment(width/2))/width
+
+
+def lag_ceiling(covariances, sig2, tau2, V, limit, mass, first):
+    """Cap the expected additional reward for every positive separation."""
+    cap = arb("0.000142")
+    # Cauchy-Schwarz below 1/64 and unconstrained square completion above 256.
+    assert tau2.sqrt()/128*(one/8+V.sqrt()/64) < cap
+    assert arb.pi()**2/8*((1-2*mass)**2/256+4*first/256**2) < cap
+
+    def check(left, right, low, high):
+        error = (right-left)**2/8
+        # Interpolate each covariance with a bound on its second derivative.
+        d, x, z = (max(a.upper(), b.upper()) for a, b in zip(low, high))
+        d += error*tau2/2
+        x += error*(4*limit+2*V)
+        z += error*(arb("0.26")+sig2)
+        if 0 < d < sig2 and z < 0 and d*x > z*z:
+            if reward(left, d, sig2-d, x, z) < cap:
+                return 1
+        assert right-left > one/65536
+        mid = (left+right)/2
+        center = covariances(mid)
+        return check(left, mid, low, center)+check(mid, right, center, high)
+
+    left, right = one/64, arb(256)
+    cells = check(left, right, covariances(left), covariances(right))
+    print("Uniform pair reward cap and cells", cap, cells, flush=True)
+
+
+def pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2, tau2, V):
     """Two-time constraint in §3k. Evaluate the four nonzero covariance entries."""
-    lag = arb("3.5")
-    assert lag > 2*d
     mass = limit*d-d**3*(a/3+g*d/4+f*d**2/5)+m*(1+z/b)/b
 
     def data(t, inner):
@@ -99,41 +135,56 @@ def pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2):
         e = m*(-b*s).exp()
         return e*(b-z+b*z*s), mass-e*(1+z*s+z/b)/b
 
-    def kernels(x, sign, inner):
-        first, left = data(sign*x, inner)
-        second, right = data(lag-x, False)
-        return ((sign*first+second)/2, (sign*first-second)/2,
-                sign*left+right-int(sign > 0))
+    def covariances(lag):
+        def kernels(x, sign, inner, other):
+            first, left = data(sign*x, inner)
+            second, right = data(lag-x, other)
+            return ((sign*first+second)/2, (sign*first-second)/2,
+                    sign*left+right-int(sign > 0))
 
-    # On x=-d-t, t>=0, each kernel is affine times exp(-bt).
-    A = kernels(-d, -1, False)
-    B = [y*b.exp()-x for x, y in zip(A, kernels(-d-1, -1, False))]
+        # On x=-d-t, t>=0, each kernel is affine times exp(-bt).
+        A = kernels(-d, -1, False, False)
+        B = [y*b.exp()-x for x, y in zip(A, kernels(-d-1, -1, False, False))]
 
-    def covariance(i, j):
-        total = (A[i]*A[j]+(A[i]*B[j]+B[i]*A[j])/(2*b)+B[i]*B[j]/(2*b*b))/b
-        for lo, hi, sign, inner in [(-d, 0, -1, True), (0, d, 1, True), (d, lag/2, 1, False)]:
-            def integrand(x, analytic):
-                values = kernels(x, sign, inner)
-                return 2*values[i]*values[j]
+        # Split at 0, d and lag-d when they fall inside [-d,lag/2].
+        if lag > 2*d:
+            pieces = [(-d, 0, -1, True, False), (0, d, 1, True, False),
+                      (d, lag/2, 1, False, False)]
+        elif lag > d:
+            assert lag < 2*d
+            pieces = [(-d, 0, -1, True, False), (0, lag-d, 1, True, False),
+                      (lag-d, lag/2, 1, True, True)]
+        else:
+            assert 0 < lag < d
+            pieces = [(-d, lag-d, -1, True, False), (lag-d, 0, -1, True, True),
+                      (0, lag/2, 1, True, True)]
 
-            total += acb.integral(integrand, lo, hi).real
-        return total
+        def covariance(i, j):
+            total = (A[i]*A[j]+(A[i]*B[j]+B[i]*A[j])/(2*b)+B[i]*B[j]/(2*b*b))/b
+            for lo, hi, sign, inner, other in pieces:
+                def integrand(x, analytic):
+                    values = kernels(x, sign, inner, other)
+                    return 2*values[i]*values[j]
 
-    D, S, X = (covariance(i, i) for i in range(3))
-    cross = covariance(0, 2)
-    assert (D+S-sig2).contains(0) and D*X > cross**2 and S > 0
+                total += acb.integral(integrand, lo, hi, abs_tol=1e-20, rel_tol=1e-20).real
+            return total
 
-    def moment(t):
-        # U = D_variable-S_variable, V = S_variable, Z = X_variable-t*U.
-        return cone_square(D+S, S, X-2*t*cross+t*t*(D+S), -S, cross-t*(D+S), t*S)
+        D, S, X = (covariance(i, i) for i in range(3))
+        cross = covariance(0, 2)
+        assert (D+S-sig2).contains(0) and D*X > cross**2 and S > 0
 
-    # Integrated square of the interval averages, using opposite signs at lag.
-    width = 8*lag**2/arb.pi()**2
-    gain = 4*(moment(0)-moment(width/2))/width
+        return D, X, cross
+
+    first = limit*d**2/2-a*d**4/4-g*d**5/5-f*d**6/6
+    first += m*(d/b+(1+d*z)/b**2+2*z/b**3)
+    lag_ceiling(covariances, sig2, tau2, V, limit, mass, first)
+    lag = arb("3.5")
+    D, X, cross = covariances(lag)
+    gain = reward(lag, D, sig2-D, X, cross)
     cut = (eta/sig2).sqrt()
     penalty = sig2/k**2*(density*cut*(-cut*cut/2).exp()+(cut/root2).erfc())
     print("Pair gain and tail penalty", gain, penalty, flush=True)
-    assert gain > arb("0.00014168") and 0 < penalty < arb("1e-12")
+    assert gain > arb("0.0001416802") and 0 < penalty < arb("1e-12")
     return gain-penalty
 
 
@@ -184,7 +235,7 @@ def brownian():
         R = s*s*(6+v)/(24+6*v+v*v)
         return D-sig2*R, D, slope
 
-    gain = pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2)
+    gain = pair_gain(m, d, b, z, g, f, a, limit, k, eta, sig2, tau2, V)
     X = [
         -174611, -121176, -67742, -192615, -137443, -93344, -56189, -24233, 3676, 28698, 51569,
         72490, 91384, 104244, 105606, 103604, 100934, 99007, 95024, 90421, 86062, 82088, 76263,
