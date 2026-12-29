@@ -3900,9 +3900,38 @@ Under the same witness and scan conditions as the width test,
 with $s_0\ge1+4/L^P$, [<code>Short.Scale.tie_test</code>](../lean/HistogramAIC/LikelihoodTieStrip.lean)
 gives absolute score separation of at least $4/L^P$ from every
 other eligible pair outside this exception. Competitors may tie
-each other. To determine the sign we still need to exclude a
-strict improvement by replacing the fitted gap.
+each other.
 Build with <code>lake build HistogramAIC.LikelihoodTieStrip</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.Replace.best_menu</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+and [<code>Short.Replace.extract</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+give fixed-count optimality of any three consecutive bins on a
+priced winning path. Their two inner cuts may be replaced while
+retaining the rest of the path. The price cancels.
+
+[<code>Short.Replace.compare</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+bounds the change in training reward from below. Let $[A,B]$ be
+the cell, $N$ its count and $Q=4N+n(B-A)$. Suppose the old and new
+inner cuts lie in the cell, $B-A\le\varepsilon\le1/4$, and both
+old neighbour heights are within $\varepsilon$ of $f(A)$. The new
+three-bin reward minus the old one is at least the change in the
+middle bin's excess minus $2Q\varepsilon$. Indeed, use the old
+neighbour heights as trial heights for both triples. In the middle
+bin subtract its excess to leave the trial reward at its average
+density. Outside the cell these trial fits agree. Inside it, comparison
+with the constant height $f(A)$ costs at most $Q\varepsilon$ per
+triple by the log Lipschitz bound on $[1/4,\infty)$.
+
+**Lean, conditional.** [<code>Short.Scale.activate</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
+combines this comparison with the scan, endpoint margins and three
+exception tests above. Assume the triple's total count fits the cap,
+the two flanks outside the cell are legal bins and the neighbour
+bounds hold with $2Q\varepsilon<4/L^P$. A competitor ahead by
+$4/L^P$ would improve the fit. Absolute separation therefore gives
+the signed gap and all of <code>Rule.Initial</code>. It remains to
+verify the flank and error conditions for the retained gaps.
+Build with <code>lake build HistogramAIC.LikelihoodReplacement</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
