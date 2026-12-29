@@ -49,18 +49,47 @@ theorem anchorUsed_congr (hs : (S ∩ Icc l r).Finite)
   refine not_congr (exists_congr fun x => exists_congr fun j => and_congr_left fun _ =>
     ⟨turnNear_shift he,turnNear_shift he'⟩)
 
-private theorem anchorDispute_add (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c)
-    (h : anchorDispute S l r p T σ γ W) : anchorDispute S l r p T σ γ W' := by
-  obtain ⟨⟨x,j,hx,i,hi,hp,ht⟩,y,m,hy,hs⟩ := h
-  refine ⟨⟨x,j,turnNear_shift he hx,i,hi,hp,?_⟩,y,m,turnNear_shift he hy,hs⟩
+/-- Test a disputed turn when both incident widths are at least the given floor. -/
+def anchorWide (S : Set ℝ) (l r p T b σ γ : ℝ) (W : ℝ → ℝ) : Prop :=
+  (∃ x j, turnNear S l r γ W x j ∧ ∃ i : ℕ, i+2 ≤ j ∧ x (i+1) = p ∧
+    b ≤ x (i+1)-x i ∧ b ≤ x (i+2)-x (i+1) ∧
+    T ≤ σ * edgeTurn W (x i) (x (i+1)) (x (i+2))) ∧
+  (∃ y m, turnNear S l r γ W y m ∧ ¬ UsesSite y m p)
+
+theorem anchorWide.dispute {b : ℝ} (h : anchorWide S l r p T b σ γ W) :
+    anchorDispute S l r p T σ γ W := by
+  obtain ⟨⟨x,j,hx,i,hi,hp,_,_,ht⟩,hskip⟩ := h
+  exact ⟨⟨x,j,hx,i,hi,hp,ht⟩,hskip⟩
+
+theorem anchorWide_iff {b : ℝ} (hsep : ∀ a ∈ S, ∀ v ∈ S, a < v → b ≤ v-a) :
+    anchorWide S l r p T b σ γ W ↔ anchorDispute S l r p T σ γ W := by
+  refine ⟨anchorWide.dispute,?_⟩
+  rintro ⟨⟨x,j,hx,i,hi,hp,ht⟩,hskip⟩
+  have hi' : i < j := by omega
+  exact ⟨⟨x,j,hx,i,hi,hp,hsep _ (hx.1.mem _ hi'.le) _ (hx.1.mem _ hi') (hx.1.inc i hi'),
+    hsep _ (hx.1.mem _ hi') _ (hx.1.mem _ hi) (hx.1.inc (i+1) hi),ht⟩,hskip⟩
+
+private theorem anchorWide_zero :
+    anchorWide S l r p T 0 σ γ W ↔ anchorDispute S l r p T σ γ W :=
+  anchorWide_iff fun _ _ _ _ h => (sub_pos.mpr h).le
+
+private theorem anchorWide_add {b : ℝ} (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c)
+    (h : anchorWide S l r p T b σ γ W) : anchorWide S l r p T b σ γ W' := by
+  obtain ⟨⟨x,j,hx,i,hi,hp,h₁,h₂,ht⟩,y,m,hy,hs⟩ := h
+  refine ⟨⟨x,j,turnNear_shift he hx,i,hi,hp,h₁,h₂,?_⟩,y,m,turnNear_shift he hy,hs⟩
   simpa only [edgeTurn,edgeSlope,he _ (hx.1.site (show i ≤ j by omega)),
     he _ (hx.1.site (show i+1 ≤ j by omega)),he _ (hx.1.site hi),add_sub_add_right_eq_sub] using ht
 
-theorem anchorDispute_congr (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) :
-    anchorDispute S l r p T σ γ W ↔ anchorDispute S l r p T σ γ W' := by
-  refine ⟨anchorDispute_add he,anchorDispute_add (c := -c) ?_⟩
+theorem anchorWide_congr {b : ℝ} (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) :
+    anchorWide S l r p T b σ γ W ↔ anchorWide S l r p T b σ γ W' := by
+  refine ⟨anchorWide_add he,anchorWide_add (c := -c) ?_⟩
   intro a ha
   rw [he a ha]; ring
+
+theorem anchorDispute_congr (he : ∀ a ∈ S ∩ Icc l r, W' a = W a + c) :
+    anchorDispute S l r p T σ γ W ↔ anchorDispute S l r p T σ γ W' := by
+  rw [← anchorWide_zero,← anchorWide_zero]
+  exact anchorWide_congr he
 
 variable {Ω : Type*} [MeasurableSpace Ω]
 
@@ -70,23 +99,24 @@ theorem measurableSet_anchorUsed {W : Ω → ℝ → ℝ} (hs : (S ∩ Icc l r).
   simp_rw [anchorUsed_iff hs]
   exact (measurableSet_near_pred hs hw (skipsAnchor p T) 0).compl
 
-theorem measurableSet_anchorDispute {W : Ω → ℝ → ℝ} (hs : (S ∩ Icc l r).Finite)
-    (hw : ∀ a ∈ S ∩ Icc l r, Measurable (fun ω => W ω a)) (p T σ γ : ℝ) :
-    MeasurableSet {ω | anchorDispute S l r p T σ γ (W ω)} := by
+theorem measurableSet_anchorWide {W : Ω → ℝ → ℝ} (hs : (S ∩ Icc l r).Finite)
+    (hw : ∀ a ∈ S ∩ Icc l r, Measurable (fun ω => W ω a)) (p T w σ γ : ℝ) :
+    MeasurableSet {ω | anchorWide S l r p T w σ γ (W ω)} := by
   let A := S ∩ Icc l r
   let P (a b v : A) (x : ℕ → ℝ) (j : ℕ) := ∃ i : ℕ, i+2 ≤ j ∧
-    x (i+1) = p ∧ x i = a.val ∧ x (i+1) = b.val ∧ x (i+2) = v.val
-  have he (ω : Ω) : anchorDispute S l r p T σ γ (W ω) ↔
+    x (i+1) = p ∧ w ≤ x (i+1)-x i ∧ w ≤ x (i+2)-x (i+1) ∧
+    x i = a.val ∧ x (i+1) = b.val ∧ x (i+2) = v.val
+  have he (ω : Ω) : anchorWide S l r p T w σ γ (W ω) ↔
       (∃ a b v : A, (∃ x j, turnNear S l r γ (W ω) x j ∧ P a b v x j) ∧
         T ≤ σ * edgeTurn (W ω) a.val b.val v.val) ∧
       (∃ y m, turnNear S l r γ (W ω) y m ∧ ¬ UsesSite y m p) := by
     refine and_congr_left fun _ => ?_
     constructor
-    · rintro ⟨x,j,hx,i,hi,hp,ht⟩
+    · rintro ⟨x,j,hx,i,hi,hp,h₁,h₂,ht⟩
       exact ⟨⟨_,hx.1.site (show i ≤ j by omega)⟩,⟨_,hx.1.site (show i+1 ≤ j by omega)⟩,
-        ⟨_,hx.1.site hi⟩,⟨x,j,hx,i,hi,hp,rfl,rfl,rfl⟩,ht⟩
-    · rintro ⟨a,b,v,⟨x,j,hx,i,hi,hp,ha,hb,hv⟩,ht⟩
-      exact ⟨x,j,hx,i,hi,hp,by rwa [ha,hb,hv]⟩
+        ⟨_,hx.1.site hi⟩,⟨x,j,hx,i,hi,hp,h₁,h₂,rfl,rfl,rfl⟩,ht⟩
+    · rintro ⟨a,b,v,⟨x,j,hx,i,hi,hp,h₁,h₂,ha,hb,hv⟩,ht⟩
+      exact ⟨x,j,hx,i,hi,hp,h₁,h₂,by rwa [ha,hb,hv]⟩
   have : Finite A := hs.to_subtype
   simp_rw [he]
   rw [ofPred_and]
@@ -104,5 +134,11 @@ theorem measurableSet_anchorDispute {W : Ω → ℝ → ℝ} (hs : (S ∩ Icc l 
     unfold edgeTurn edgeSlope
     fun_prop
   exact (measurableSet_near_pred hs hw (P a b v) γ).inter (measurableSet_le measurable_const hm)
+
+theorem measurableSet_anchorDispute {W : Ω → ℝ → ℝ} (hs : (S ∩ Icc l r).Finite)
+    (hw : ∀ a ∈ S ∩ Icc l r, Measurable (fun ω => W ω a)) (p T σ γ : ℝ) :
+    MeasurableSet {ω | anchorDispute S l r p T σ γ (W ω)} := by
+  simp_rw [← anchorWide_zero]
+  exact measurableSet_anchorWide hs hw p T 0 σ γ
 
 end OracleCount.GridCone
