@@ -3688,6 +3688,28 @@ part of the broad derivative comparison.
 Build with <code>lake build HistogramAIC.LikelihoodBroadLimit</code>.
 No human has read this proof.
 
+**Lean.** [<code>Broad.tiny_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+gives a vanishing broad reward derivative on every eligible bin
+of expected count $y\le n^p$ for fixed $0<p<1/3$, uniformly over
+blocks and signed times, with failure probability at most $2/n^4$
+eventually. There is no extra count cap in this result.
+[<code>Broad.polylog_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+gives the paper's case $y\le (\log n)^P$ for any fixed real $P$
+on the same scan and activation event as the long-bin comparison.
+
+For $y\le M$ the initial width is at most $2M/n$, so the scan bounds
+the count by $6M+6J$ and the moving width is at most $4M/n$.
+[<code>Broad.Initial.tiny</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
+bounds the absolute derivative by
+$$
+ (6M+6J)Q+4M(2Q+2B)+(6M+6J)4B.
+$$
+Here $Q=O(n^{-1/3}(\log n)^{51})$ controls the relative width speed
+and $2B$ controls the velocity. This bound concerns only the broad
+motion. The short motion still has to recover the gap on selected bins.
+Build with <code>lake build HistogramAIC.LikelihoodBroadTiny</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
 $n>0$. Freeze the rank counts, eligibility tests and representatives
