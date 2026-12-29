@@ -59,6 +59,12 @@ open OracleCount.GridCone
 #print crossingBins
 #check stable_crossings
 #check stable_cross_both
+#print aboveBin
+#print orderedKnots
+#print orderControl
+#check stable_ordered
+#print StableOrdered
+#check noJump_iff_stableOrdered
 
 -- Selection at one site
 #print axioms splitShell_congr
@@ -431,3 +437,20 @@ open OracleCount.GridCone
 #print axioms openCross.inner
 #print axioms turnNear.crossing_reverse
 #print axioms stable_cross_both
+
+-- Vertically ordered stretches
+#print axioms Route.lastMissed_le
+#print axioms Route.aboveBin
+#print axioms Route.orderBad_le
+#print axioms Route.order_step
+#print axioms Route.orderedKnots_mem
+#print axioms Route.orderedKnots_count
+#print axioms orderedKnots_mono
+#print axioms Route.orderedKnots_loss
+#print axioms stable_ordered
+#print axioms orderControl.gap
+#print axioms orderControl.near
+#print axioms orderControl.ordered
+#print axioms StableOrdered.stableWindow
+#print axioms NoJump.stableOrdered
+#print axioms noJump_iff_stableOrdered
