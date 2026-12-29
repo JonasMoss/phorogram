@@ -16,6 +16,10 @@ public import GridCounts.FlatExample
 public import GridCounts.LongSteepCover
 public import GridCounts.MixPilotExample
 public import GridCounts.OscExample
+public import GridCounts.LocalSingleFixed
+public import GridCounts.LocalExample
+public import GridCounts.LocalReflected
+public import GridCounts.LocalDisintegration
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -75,6 +79,14 @@ for the quadratic density with a nonzero slope at the right endpoint.
 GridCounts.OscExample checks the joint pilot conditions for the same
 density on the integer grids of orders n^(5/12) and n^(3/5).
 See GridConeCheck.lean for the statements and assumptions.
+
+For §4, Lemma 4, LocalPairTV bounds the cost of Poissonizing the
+two window records by the mass of their union. LocalLimit makes
+the two Poisson records independent of the cutoff slopes with
+vanishing total variation error. LocalReflected bounds the slope
+change on cutting off the Gaussian. LocalDisintegration applies a
+given path coupling to the data and proves the agreement in (4.1)
+with its path marginal. See GridLocalCheck.lean for the statements.
 
 Plan.
 
