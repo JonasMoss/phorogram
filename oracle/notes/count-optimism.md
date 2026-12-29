@@ -3227,9 +3227,12 @@ minimax claim over all of $\ell^2$.
   gives vanishing error (**Lean** with rate $O((\log n)^{-40})$).
   [<code>Broad.tiny_uniform</code>](../lean/HistogramAIC/LikelihoodBroadTiny.lean)
   gives a vanishing broad derivative for $y\le n^p$ (**Lean** for
-  fixed $0<p<1/3$). Next prove the logarithmic bound on the remaining
-  short bins. Initial
-  exception bounds and the change of law remain open.
+  fixed $0<p<1/3$).
+  [<code>Broad.speed_event</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+  supplies the logarithmic bound and <code>Speed</code> on every block
+  (**Lean** under the path count cap). Next connect the short motion
+  to the block count scan. Initial exception bounds and the change of
+  law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

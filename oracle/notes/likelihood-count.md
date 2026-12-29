@@ -3710,6 +3710,30 @@ motion. The short motion still has to recover the gap on selected bins.
 Build with <code>lake build HistogramAIC.LikelihoodBroadTiny</code>.
 No human has read this proof.
 
+**Lean.** [<code>Broad.speed_event</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+proves the logarithmic bound for every occupied admissible bin under
+the path count cap, including the intermediate short bins. For fixed
+$W\ge1$, eventually outside a measurable event of iid probability at
+most $2/n^4$, the absolute broad derivative is at most $C_W\log n$
+per bin throughout the signed time interval in every block.
+Summing gives <code>Speed</code> with unit charge $C_W\log n$ and
+zero fixed charge.
+
+[<code>Broad.Window.slope_le</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+uses the initial coordinates. Put $D=|k-y|$, $V=|v(r)-v(l)|$ and
+$w=r-l$. The difficult product is $DV/w$. The scan gives either
+$D\le19J$ or $D^2\le49Jnw$. The first case uses $V\le2Qw$.
+In the second, combine this speed bound with $V\le2(R_*+D/n)$
+and $(nV-2D)^2\ge0$ to get
+$$
+ DV/w\le 2D^2/(nw)+2nQR_* .
+$$
+[<code>Broad.Growth.broad_rate</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
+uses the sharper bounds $Q=O(n^{-1/3}L^{151/3})$ and
+$R_*=O(n^{-2/3}L^{-148/3})$ so $nQR_*=O(L)$.
+Build with <code>lake build HistogramAIC.LikelihoodBroadBound</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
 $n>0$. Freeze the rank counts, eligibility tests and representatives

@@ -255,17 +255,17 @@ theorem drift : Bound (fun n => noise n (cutoff n) (scanLevel n)/block n)
     (-(1/3)-1/25) (1/3) :=
   (block_noise.div block_lower).fit (by norm_num)
 
-theorem inc : Bound increment (-(2/3)) (-49) := by
+theorem inc : Bound increment (-(2/3)) (-(148/3)) := by
   have ha := ((block_noise.scale 2).fit (r:=-(1/3)-1/25) (s:=1/3) (by norm_num)).add drift
   exact Bound.add ((noise_rate twice_group (by norm_num)).fit (by norm_num))
     ((ha.mul (span_rate twice_group (by norm_num))).fit (by norm_num))
 
 theorem perturbed (C : ℝ) :
-    Bound (fun n => increment n+C*amplitude n*duration n) (-(2/3)) (-49) :=
+    Bound (fun n => increment n+C*amplitude n*duration n) (-(2/3)) (-(148/3)) :=
   inc.add (((amp.scale C).mul time).fit (by norm_num))
 
 theorem dilation : Bound (fun n =>
-    stretch n (floorWeight n) (amplitude n) (increment n) (duration n)) (-(1/3)) 51 := by
+    stretch n (floorWeight n) (amplitude n) (increment n) (duration n)) (-(1/3)) (151/3) := by
   have half : Bound (fun n => (n:ℝ)/2) 1 0 := by
     simpa only [div_eq_inv_mul] using sample.scale (2:ℝ)⁻¹
   exact (((perturbed 36).div floor_inv).mul half).fit (by norm_num)
@@ -282,7 +282,7 @@ theorem height (hw : 1 ≤ W) : Bound (fun n =>
 
 theorem local_rate (hw : 1 ≤ W) : Bound (fun n =>
     localError n (cutoff n) (scanLevel n) (block n) (span n (pathCap n W) (scanLevel n))
-      (increment n + 18*amplitude n*duration n)) (-(2/3)) (-49) := by
+      (increment n + 18*amplitude n*duration n)) (-(2/3)) (-(148/3)) := by
   have ha := (block_noise.fit (r:=-(1/3)-1/25) (s:=1/3) (by norm_num)).add (drift.scale 2)
   exact Bound.add ((perturbed 18).scale 4)
     ((ha.mul (span_rate (path hw) (by norm_num))).fit (by norm_num))

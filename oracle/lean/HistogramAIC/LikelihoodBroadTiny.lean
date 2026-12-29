@@ -108,7 +108,7 @@ theorem tiny_rate {F : ℕ → ℝ} {p q : ℝ} (hF : Bound F p q) (hp : 0 < p) 
     Bound (fun n => tinyCost (F n) (scanLevel n) (broadStretch n) (amplitude n))
       (p-1/3) (q+51) := by
   have hk := (hF.scale 6).add ((level.scale 6).fit (.inl hp))
-  have hQ : Bound broadStretch (-(1/3)) 51 := dilation
+  have hQ : Bound broadStretch (-(1/3)) 51 := dilation.fit (by norm_num)
   have hb := (amp.fit (r:=-(1/3)) (s:=51) (by norm_num))
   refine Bound.add (Bound.add ?_ ?_) ?_
   · exact (hk.mul hQ).fit (.inr ⟨by ring,le_rfl⟩)
