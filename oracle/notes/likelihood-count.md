@@ -3200,6 +3200,67 @@ The spacing estimate alone does not establish the scans or supply the
 low-price trial. Build with <code>lake build HistogramAIC.LikelihoodBracket</code>.
 No human has read this proof.
 
+#### Disjoint pair scans in Lean
+
+**Lean.** [The factorial bound](../lean/HistogramAIC/LikelihoodScan.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Witness.factorial</code>
+allows the endpoints of a scan to depend on the sample. Take independent
+measurable real coordinates on a probability space and $N$ possible
+anchors. At each anchor list finitely many possible witnesses. Each
+specifies a fixed set of coordinate indices and a measurable test of
+just those coordinates. Suppose the sum of the test probabilities at
+each anchor is at most $q\ge0$. The probability that $r$ distinct
+anchors have successful witnesses with pairwise disjoint supports is
+at most
+$$
+ \frac{(Nq)^r}{r!}.
+$$
+For a fixed anchor subset and a fixed choice of witnesses, discard
+overlapping supports and use independence on the remaining choices.
+Sum the products, now dropping the disjointness restriction on this
+numerical sum. This costs at most $q^r$ per subset. The factorial
+comes from counting subsets instead of ordered tuples.
+
+**Lean.** In the same file <code>Side.tail</code> bounds the probability
+of any event implying a crossing of $e^s$ by one of $R$ nonnegative
+submartingales by a fixed finite horizon. If each terminal expectation
+is at most one, Doob's inequality and a union bound give $R e^{-s}$.
+For each of $d$ level splits, use $R$ processes on the left and $S$
+on the right with log thresholds summing to at least $x$. Assume the
+stopping outcomes on each side are mutually exclusive, their union
+implies the corresponding crossing, and each left support is disjoint
+from each right support at that anchor and split. Then
+<code>Witness.level_budget</code> and <code>side_product</code> give
+$q=dRS e^{-x}$. There is no multiplier for the number of stopping ranks.
+No human has read these proofs.
+
+**Lean, conditional.** <code>stopped_scan</code> applies these bounds to
+[the pair excess](#bracketing-histogram-prices-in-lean) under
+<code>Covers</code>. Fix the witness family. Assign each anchor and
+coordinate a location. For each eligible pair $(u,y],(y,v]$, its
+positive excess must be at most $U(v)-U(u)$ for a nondecreasing
+function $U$, or at most that increment plus $C\ge0$ with a successful
+witness centred at $y$ reading only coordinates located in $(u,v]$.
+Then, except on a measurable event of probability at most
+$$
+ \frac{(NdRS e^{-x})^{m+1}}{(m+1)!},
+$$
+every covered packing on $(l,r]$ satisfies
+$D(a,b)\le U(r)-U(l)+Cm$. The lemma <code>Pack.extract</code>
+uses the half-open convention so adjacent pairs sharing an endpoint
+still give disjoint coordinate sets. The exceptional event is fixed
+before the packing is selected.
+
+To apply this to the [observation scan](#a-scan-on-observation-endpoints),
+construct the exponential-spacing processes and the finite rate mesh,
+verify the stopping tests and their support in spacing indices, and
+pay for block ends and the difference between centred gain and deviance
+in <code>Covers</code>. The transfer to the conditioned sample remains
+open. In particular independence is required of the input coordinates,
+which cannot simply be taken to be the conditioned spacings. Build with
+<code>lake build HistogramAIC.LikelihoodScan</code>.
+No human has read this proof.
+
 #### Training comparison in Lean
 
 **Lean, conditional.** The [one-sample limit](#consistency-of-the-random-correction)

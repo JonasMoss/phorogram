@@ -3133,7 +3133,10 @@ minimax claim over all of $\ell^2$.
   are in **Lean**, as are the [histogram menus and boundary edits](likelihood-count.md#histogram-block-paths-in-lean).
   The [spacing bound and price endpoint tests](likelihood-count.md#bracketing-histogram-prices-in-lean)
   reduce the bracket to pair scans and a low-price trial (**Lean, conditional**).
-  Next verify those scans and the trial, then the two motions on the chosen split.
+  The [factorial scan bound](likelihood-count.md#disjoint-pair-scans-in-lean)
+  is **Lean**, its histogram application **Lean, conditional**. Next
+  construct the exponential-spacing witnesses and rate mesh, verify
+  coverage and conditioning, then tackle the trial and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
