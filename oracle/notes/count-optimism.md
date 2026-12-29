@@ -3167,6 +3167,9 @@ minimax claim over all of $\ell^2$.
   derivative estimate holds throughout the motion (**Lean, conditional**
   on active dilation and caps,
   [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)).
+  The [width criteria](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  cover the broad spacing weights and the short cell switches
+  (**Lean, conditional** on increasing trajectories following these rules).
   The field construction, activation and exception bounds remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

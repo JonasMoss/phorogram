@@ -3104,6 +3104,52 @@ range. Activation of the field and the number of exceptions still
 need proof. No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodDilation</code>.
 
+**Lean.** [<code>Width.barrier</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+gives a scalar criterion for preserving the width test. If $f$ has
+a time derivative on $[-\tau,\tau]$ and it vanishes whenever
+$|f-w|\le\delta$, $\delta>0$, then $f(t)\ge w$ iff $f(0)\ge w$
+throughout. Clip $f$ to $[w-\delta,w]$. Its derivative is zero
+even at the two corners because clipping contracts distances.
+Thus the clipped value is constant, including for an initial tie.
+No human has read this proof.
+
+**Lean, conditional.** Work in the original $[0,1]$ coordinates.
+Assume strictly increasing maps starting at the identity, with
+time derivatives at every possible cut given by the following
+rules on the whole time interval. Possible cuts include both
+block ends and all observations in the block. Put $w=1/n$ with
+$n>0$. Let $S$ be the smooth transition from zero to one on $[0,1]$.
+
+* [<code>Width.spacing_stable</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+  preserves every width test for the broad rule. The velocity at
+  a cut sums the spacing increments up to that cut. Each increment
+  is an arbitrary coefficient times $S(ns-2)$ at current spacing $s$.
+  If two cuts are within $2w$, all intervening spacings have zero
+  weight, so the endpoint velocities agree.
+* [<code>Width.cells_stable</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+  proves the same for a finite sum of cell velocities. Each cell
+  has a time-dependent candidate $[a,b]$ and amplitude. Use the
+  current dilation on $[a,b]$, zero to the left, and replace $z-a$
+  on the right by $(2b-a-z)S(2(2b-a-z)/(b-a))$. For $h=w+\delta$
+  and cell $(L,R)$ multiply by $S((a-L-h)/h)S((R-2b+a-h)/h)$.
+  Multiply also by $S((|s-w|-\delta)/\delta)$ for every current
+  pair distance $s$ inside that cell. When $|s-w|\le\delta$, any
+  cell moving either endpoint must contain both by the support
+  margin. Its pair switch then gives zero.
+
+[<code>Width.cells_error</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+gives the <code>active_error</code> bound above for a legal bin
+with possible cuts, assuming the short rule holds on the whole
+block, the moved block stays in $[0,1]$ and the same count and
+scaled width caps hold. Throughout the motion one cell disjoint
+in its interior from all others must have the moved bin as its
+candidate with unit amplitude, $a-L,R-2b+a\ge2h$, and every
+internal pair at least $2\delta$ away from the width threshold.
+These conditions imply exact dilation on the bin. Constructing
+the trajectories and proving the activation and speed bounds
+remain open. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodWidthFlow</code>.
+
 **Lean, conditional.** Given two block-local maps whose action on the
 decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
 uses the clipped baseline and the sum of the two separately clipped
@@ -3171,8 +3217,8 @@ applies this path bound under the hypotheses of
 block, mesh prices at least $p$, both maps satisfying the speed and
 width conditions above, and clipping ceiling at least
 $(p-A)B+\tau V$. Only the summed slope approximation for the
-selected split remains in the motion test. Verifying these speed,
-width and approximation hypotheses for the concrete maps is open.
+selected split remains in the motion test. The width criteria above apply to trajectories following the two rules.
+The speed and summed approximation hypotheses remain open.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodMovedBound</code>.
 
