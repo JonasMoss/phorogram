@@ -3767,10 +3767,37 @@ No human has read this proof.
 **Lean, conditional.** [<code>Rule.path_speed</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
 and [<code>Rule.Initial.path_error</code>](../lean/HistogramAIC/LikelihoodCellAgreement.lean)
 now give the preceding short speed and slope estimates for the
-constructed motion. Speed still requires the count scan for the
+constructed motion. The speed lemma uses the count scan for the
 block, $J\ge0$ and $0<\tau\le1$. The slope estimate requires
 the initial margins, $n\delta\le1$ and
 $4(2P+1)\tau\,\mathrm{radius}(P)\le n\delta$.
+No human has read this proof.
+
+**Lean.** [<code>Short.scheduled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+supplies the scan and numerical margins for the short motion on the
+decoded iid blocks. Write $L=\log n$. Take fixed natural exponents
+$D,P,E$ with $E\ge2$, cell target $U=L^E$, rank cap
+$\lfloor L^{D+2}\rfloor$, scaled length cap $L^{D+4}$, cell count
+limit $\lfloor4U\rfloor$, original tolerance $1/(nL^P)$ and score
+threshold $\theta-L^{-P}$. Divide each block of original width $b$
+into $\lfloor nb/U\rfloor$ equal cells. Their scaled lengths lie in
+$[U,1.1U]$ eventually. The scan gives at most $3.3U+6J\le4U$
+observations per cell. For $D\ge1$,
+[<code>Short.Scale.small_pair</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+also checks the rank and length bounds on legal bins with $y\le L^D$.
+
+Outside one event of iid probability at most $2/n^4$, all blocks
+satisfy <code>Speed</code> for every path count cap, width stability
+and the scheduled price margin, simultaneously for every $\theta$.
+This holds eventually for fixed positive $M,\gamma$. The time step
+is $n^{-3/50}$. The iid bound does not give a failure probability
+under the unconditioned Poisson law.
+
+**Lean, conditional.** [<code>Short.Scale.controlled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+also gives vanishing derivative error uniformly in signed time on
+pairs satisfying <code>Rule.Initial</code>. The score, competitor,
+edge and width margins in that condition still need exception bounds.
+Build with <code>lake build HistogramAIC.LikelihoodCellSchedule</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

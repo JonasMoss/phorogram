@@ -3230,9 +3230,12 @@ minimax claim over all of $\ell^2$.
   fixed $0<p<1/3$).
   [<code>Broad.speed_event</code>](../lean/HistogramAIC/LikelihoodBroadBound.lean)
   supplies the logarithmic bound and <code>Speed</code> on every block
-  (**Lean** under the path count cap). Next connect the short motion
-  to the block count scan. Initial exception bounds and the change of
-  law remain open.
+  (**Lean** under the path count cap).
+  [<code>Short.scheduled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
+  checks the short motion's cell counts, speed and price margin
+  (**Lean** on the decoded iid blocks). Next bound the exceptions to
+  <code>Rule.Initial</code>. Poisson block tests and the change of law
+  remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
