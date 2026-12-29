@@ -357,13 +357,13 @@ grid-counts	wip	oracle/notes/wip/gridh1-lower.md	237	0
 grid-counts	wip	oracle/notes/wip/no-jump.md	4954	0
 grid-counts	wip	oracle/notes/wip/paper-grid.md	1366	0
 grid-counts	wip	oracle/notes/wip/sample-to-limit.md	4915	0
-oracle-loss	entry	oracle/entries/oracle-loss.md	2609	0
+oracle-loss	entry	oracle/entries/oracle-loss.md	2612	0
 oracle-loss	proof	oracle/notes/grid-excess-lower.md	2176	0
 oracle-loss	proof	oracle/notes/grid-excess-upper.md	2124	0
 oracle-loss	base	oracle/notes/bin-budget.md	6088	0
 oracle-loss	proof	oracle/notes/any-knots.md	1593	0
 oracle-loss	proof	oracle/notes/brownian-constant.md	26479	0
-oracle-loss	proof	oracle/notes/constant-c.md	9496	0
+oracle-loss	proof	oracle/notes/constant-c.md	9959	0
 oracle-loss	keep	oracle/reviews/histogram-constants.md	4707	0
 oracle-loss	keep	oracle/sim/constc/verify.py	448	0
 oracle-loss	keep	oracle/sim/constc/chain.py	890	0
@@ -393,6 +393,7 @@ oracle-loss	keep	oracle/sim/constc/ranges.csv.gz	0	0
 oracle-loss	keep	oracle/sim/constc/ranges.py	503	0
 oracle-loss	keep	oracle/sim/constc/precision.cpp	1131	0
 oracle-loss	keep	oracle/sim/constc/precision.py	868	0
+oracle-loss	keep	oracle/sim/constc/precision.csv.gz	0	0
 oracle-loss	keep	oracle/sim/constc/prefix.csv.gz	0	0
 oracle-loss	keep	oracle/sim/constc/test_precision.py	234	0
 oracle-loss	keep	oracle/sim/constc/bracket.py	578	0

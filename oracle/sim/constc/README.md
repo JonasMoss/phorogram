@@ -24,7 +24,9 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   [self-audits](../../reviews/histogram-constants.md#self-audit-of-the-lower-bounds)
   and await independent review. No human has read these proofs.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
-  gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
+  gives $C\approx0.220$ and $c\approx0.153$. The [finer grids](../../notes/constant-c.md#finer-grids-and-longer-windows)
+  extend the calculation to 1024 cells per unit. The [paired rows](precision.csv.gz),
+  the [window replication](prefix.csv.gz), the 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
 * **Lower bounds.** [Issue #39](https://github.com/JonasMoss/phorogram/issues/39)
@@ -132,6 +134,8 @@ deterministic certificate.
 The following commands use NumPy and Node.js. They leave the stored data intact.
 
 ```sh
+python3 oracle/sim/constc/precision.py
+python3 oracle/sim/constc/test_precision.py
 python3 oracle/sim/constc/ranges.py
 node oracle/sim/constc/pilot.js
 ```
@@ -185,6 +189,32 @@ The runs were stopped by time. Use the number of paths in place of 100000 to rep
 Tolerances: `adapt 5 11 26 71 200 4 1 1 .5 > A` and `adapt 5 11 26 71 200 10 4 1 1.5 > B`, stopped after 270 s, then `python3 tol.py A B`. Small paths: `python3 check_small.py ./adapt`.
 
 One output line of `adapt` is one path and one mesh $r=2^j$: seed, path, $j$, number of points used, bias, noise, bins, $\beta(r)$, sign changes of the kinks, then for $q=0,\dots,12$ the net kinks $\beta_\rho(r)$ with $\rho=2^{-q}$, then for the same $q$ the share of the length in bins shorter than $\rho$, then the longest bin. All but the last are per unit length in the window $[3,\ell-3]$.
+
+## Fine-grid study
+
+From this directory, replay the [fixed design](precision.py) with
+Python 3.10 or newer and NumPy. Only the regeneration commands require
+a C++17 compiler with OpenMP. Use a fresh output directory to force a
+new run. An interrupted run can reuse complete batches in that directory.
+
+```sh
+python3 precision.py
+python3 test_precision.py
+g++ -std=c++17 -O3 -ffp-contract=off -fopenmp precision.cpp -o /tmp/precision
+/tmp/precision --check
+OMP_NUM_THREADS=4 python3 precision.py /tmp/precision /tmp/study
+```
+
+The [slope sweep](precision.cpp) checks both boundary conditions against
+exhaustive minimization, checks pinned costs and variation against the
+older optimizer and checks time reversal. In [precision.csv.gz](precision.csv.gz)
+each seed identifies a path at finest resolution `R`. Each row uses its
+first `T` units at resolution `r`. The convention for `cost`, `beta` and
+`central` is as below. The `anchor` column is the same cost statistic on
+the ordinary point grid at 16. The full-window costs per unit are
+`pinned` and `free`, with zero for `free` when it was not computed.
+The [analysis checks](test_precision.py) exercise the pairing, repeated
+final increment and shared error in the forecasts.
 
 ## Continuous heights in each cell
 

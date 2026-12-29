@@ -173,7 +173,9 @@ Here $r=1/h$ counts **ranges** per unit. The loss column uses the range problem.
 * **Changes.** Add independent estimates of successive differences on 4096, 1024 and 256 paths of length 32. Each pair uses the same Brownian path, taking unions of consecutive ranges for the coarser problem. Thus rows are strongly correlated. The last change in variation is $-0.00039(47)$. Trimming ten units at both ends instead of five gives $0.13185(85)$ at the finest level. The loss estimate without using the archive is $0.21995(55)$.
 * **Extrapolation.** If the remaining error is proportional to $h^p$, add the last change divided by $2^p-1$. The four changes in loss from $r=8$ onward are $0.002200(22)$, $0.001098(23)$, $0.000455(25)$ and $0.000249(26)$. Halving the error at each step ($p=1$) gives $C=0.22006(9)$ and $c=0.15294(119)$. The sampling errors account for reusing the last change. For $p=0.75$ to $1.5$ the estimates run from $0.22018$ to $0.21995$ and $0.15273$ to $0.15314$. A slower $p=0.5$ gives $0.22041$ and $0.15230$.
 
-I would use **$C\approx0.220$ and $c\approx0.153$**. The cost changes support a nearly linear correction over this range. The last two changes of variation are too noisy to fit its rate. Neither the finite horizon bias nor the remaining discretization error is included in the standard errors. The earlier $0.152\pm0.005$ remains a reasonable working range for $c$. The two methods use different optimizers and paths. For $C$ they share the estimate of $\varphi(16)$.
+The two methods use different optimizers and paths. For $C$ they
+share the estimate of $\varphi(16)$. Neither the finite horizon bias
+nor the remaining discretization error is included in the standard errors.
 
 ### Finer grids and longer windows
 
@@ -190,6 +192,58 @@ the change to 128. Compare the primary calculation to the one using the
 first half of each path, retaining the pairing. For $c$ report the direct
 estimate from variation on the fine side of each pair and compare both
 trims. No rate is assumed for variation.
+
+**Simulation.** The [33,952 rows](../sim/constc/precision.csv.gz)
+give **$C=0.219928$ (sampling SE $0.000071$)** under the linear
+extrapolation. The last few changes are small enough that even the
+widest spread across the five extrapolations is only $0.000021$.
+The choice of window matters more. I would quote $C \\approx 0.220$.
+
+| Resolution | Paths | Change in cost (SE) | Direct $c$, trim 5 (SE) | Paired cumulative $c$ (SE) |
+|---:|---:|---:|---:|---:|
+| 16 | 4096 | base | 0.15173 (20) | 0.15173 (20) |
+| 32 | 4096 | 0.0010577 (138) | 0.15309 (43) | 0.15296 (25) |
+| 64 | 1536 | 0.0004964 (118) | 0.15263 (71) | 0.15358 (32) |
+| 128 | 512 | 0.0002171 (105) | 0.15288 (120) | 0.15348 (40) |
+| 256 | 192 | 0.0000972 (88) | 0.15229 (190) | 0.15312 (51) |
+| 512 | 80 | 0.0000477 (61) | 0.15178 (306) | 0.15343 (60) |
+| 1024 | 24 | 0.0000111 (58) | 0.15875 (650) | 0.15340 (67) |
+
+Errors in parentheses refer to the last digits. The last column starts
+at the base and adds sample means of within-path changes in $2\\gamma$
+times variation per unit, with the same trim throughout. This exploratory
+estimate uses the same paths as the direct column. At 1024 the direct
+estimate with trim 10 is $0.15940$ (SE $0.00757$). The paired change
+on going from trim 5 to 10 is $0.00065$ (SE $0.00271$). The much
+smaller sampling error of the cumulative estimate gives no bound on
+its remaining grid or window bias.
+
+| Power $p$ | Forecast at 256 | At 512 | At 1024 | Joint discrepancy | Extrapolated $C$ |
+|---:|---:|---:|---:|---:|---:|
+| 0.5 | 0.0001763 | 0.0001246 | 0.0000881 | 57.91 | 0.219944 |
+| 0.75 | 0.0001482 | 0.0000881 | 0.0000524 | 28.47 | 0.219934 |
+| 1 | 0.0001246 | 0.0000623 | 0.0000312 | 9.54 | 0.219928 |
+| 1.25 | 0.0001048 | 0.0000441 | 0.0000185 | 2.39 | 0.219925 |
+| 1.5 | 0.0000881 | 0.0000312 | 0.0000110 | 5.75 | 0.219923 |
+
+For the vector $e$ of observed minus forecast changes, the discrepancy
+is $e^t(D+vww^t)^{-1}e$, where $D$ contains the three estimated
+variances of the new sample means, $v$ is the estimated variance of
+the old change to 128 and $w_k=2^{-kp}$. A chi-squared comparison
+with three degrees of freedom is approximate, especially with only
+24 paths at 1024. Linear decay overpredicts all three changes.
+The smallest discrepancy is at $p=1.25$ among those tried. These
+diagnostics do not identify an asymptotic exponent.
+
+Before extrapolation the estimate at 1024 is $0.219917$ (SE $0.000070$).
+Without the grid control the linear estimate is $0.220079$ (SE
+$0.000511$). The adjusted estimate on half windows is $0.219816$
+(SE $0.000097$), giving a paired full-minus-half difference of
+$0.000112$ (SE $0.000068$). The archive contributes $0.0000374$ in
+standard error to each adjusted estimate and cancels in the difference.
+Its [point solver](../sim/placement/multilevel.cpp) uses single
+precision, an observation window from 10 to 60 and a maximum gap of
+7. The confidence limits in the Brownian note use none of these inputs.
 
 **Simulation.** As a follow-up, the first batch showed a paired
 change of $0.0001322$ (SE $0.0000576$) in the base contrast on
