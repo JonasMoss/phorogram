@@ -4680,6 +4680,151 @@ last step. Summing gives less than $2\cdot10^{-15}$. Together
 with the range cutoff this proves the claim. An implementation
 would also need to enclose the nodes, weights and kernel values.
 
+#### Certificates that leave one phase unobserved
+
+**Proposition (Paper).** Fix $d=1.9$, $T=d^{3/2}$ and price
+zero in the [32-level test](#how-much-do-crossings-contribute).
+Use $m$ time cells per floor and
+height intervals of width $1/g$ for the two [true extremum labels](#integrating-rounded-extrema).
+A cylinder fixes one pair of labels in each of a subset of
+time cells, with no condition on the rest. In particular a
+range cutoff in unobserved cells is extra information.
+Give
+each a constant lower bound on $N(Q_{23})$ valid almost surely
+there, taking the maximum on overlaps and zero elsewhere.
+This includes the leaves of adaptive label queries. For any $M$
+such cylinders the expected credit is at most
+$$
+ 0.005+32 M p^m ,
+$$
+where $p$ bounds the probability of one label pair given any
+starting height. Only cylinders touching every time slot modulo
+one floor need enter $M$. This does not bound the size of a
+recursion that sums many cylinders at once. An independent AI agent
+checked this argument. No human has read this.
+
+**Proof.** Suppose the Brownian range on $[-1,1]$ is at
+most $5.85$. A cylinder containing this path may leave a slot
+unobserved, meaning that for some $0<\theta<1$ strictly inside a
+mesh cell, all ten cuts $\theta+i$, $-5\le i\le4$, lie in
+unobserved cells. We claim that such a cylinder gets no credit.
+Use $V=2d(Q_{23}-d^2/12)$ for the minimum and the same
+units for an individual list.
+
+Put $H=\min_{[-1,1]} B+0.24$. Change the noise heights at these
+cuts, in order, to
+$$
+ L,\ -L,\ L,\ H,\ H,\ H,\ H,\ L,\ -L,\ L
+$$
+for a large positive $L$. Use continuous convex blends with
+these constants, constant on small fixed neighbourhoods of the
+cuts and supported strictly inside their respective cells.
+The anchored value at $-6$ and all observed closed cells stay
+unchanged. The unit lattice starts at $\theta-5\in(-5,-4)$ and
+ends at $\theta+4\in(4,5)$. The four central cuts enclose
+$[-1,1]$ and give $V=0$. The three-bin replacements are frozen.
+
+Every two-bin split of a triple is at distance $s\in[1,2]$ from
+the left cut. First take the central triple. The split point $t$
+lies in $[\theta-1,\theta]\subset[-1,1]$. Write $B'$ for the
+modified noise and $w=s(3-s)$. After subtracting the outside
+chord score the old score is $2T^2$ and the split score is
+$$
+ \frac3w\left(B'(t)-H-\frac T2w\right)^2 .
+$$
+The residual $B'(t)-H$ lies in $[-0.24,5.61]$. Throughout
+$2\le w\le9/4$ this lies strictly between
+$T(w/2\pm\sqrt{2w/3})$, by monotonicity of both endpoints.
+
+For the other triples use full scores divided by $L^2$.
+Up to reversal their limiting ordinates after dividing by
+$L$ are $(1,-1,1,0)$, $(-1,1,0,0)$ or $(1,0,0,0)$.
+For the first two the old scores converge respectively to
+nine and five. The split score is bounded above by
+$4/s+1/(3-s)+o(1)\le4.5+o(1)$ uniformly, since every possible
+normalised ordinate has absolute value at most $1+o(1)$.
+
+For $(1,0,0,0)$, the split can range only between the two
+interior $H$ cuts, where the path is independent of $L$.
+The old score tends to one and the split score tends uniformly
+to $1/s$. Near $s=1$ the convergence also holds for the first
+derivative, since the noise is constant there on a fixed interval.
+Thus the split score is decreasing on that interval for large
+$L$. At $s=1$ it loses exactly $T^2/2$ before normalisation by
+merging two unit bins with equal noise heights at all three cuts.
+On the rest of the split interval the limiting gap is uniformly
+positive. Hence for large $L$ every possible split strictly loses.
+
+Almost surely no observed extremum is a label boundary. Then
+the labels, strict wins and $4V<1$ on this fixed list persist
+in an open uniform neighbourhood of the modified path, by
+compactness of the split intervals. Brownian motion from the
+left endpoint charges that neighbourhood. Indeed approximate
+by a fine polygon, require each grid value sufficiently close,
+then require all the independent bridges uniformly small.
+Both events have positive probability. Hence the cylinder
+cannot have positive almost-sure credit.
+
+By the [range estimate](#cost-of-the-direct-calculation-at-radius-six)
+all cylinders leaving a slot unobserved together contribute
+at most $32\cdot8\overline\Phi(5.85/\sqrt2)<0.005$. Use Mills'
+bound, $\pi>3.14$ and $e^{8.55}>5100$ by Taylor through degree 18.
+Each remaining cylinder fixes at least $m$ cell labels. In
+chronological order its probability is at most $p^m$ by the
+Markov property, even if the cylinder arose from queries in
+another order. The union bound proves the assertion.
+
+**How many cylinders (Computer-assisted).** These bounds use
+only the two *values* of the extremum labels in each queried
+cell, allowing the whole cell for their locations. To reach one
+in expectation requires strictly more than the last column.
+
+| $m$ | $g$ | Upper $p$ | Cylinder count |
+|--:|--:|--:|--:|
+| 16 | 8 | 0.1711 | $5\cdot10^{10}$ |
+| 32 | 16 | 0.0987 | $4\cdot10^{30}$ |
+| 32 | 32 | 0.0282 | $10^{48}$ |
+| 32 | 64 | 0.0085 | $5\cdot10^{64}$ |
+
+Rescale one cell to unit time. From any starting value, a
+specified pair of labels puts the downward and upward excursions
+in intervals of length at most $d=\sqrt m/g$ each. If either
+lower endpoint is at least $5/2$, reflection gives
+probability at most $2d\varphi(5/2)<d/25$. Otherwise clip at
+zero and round each lower endpoint down to the grid $1/G$,
+$G=128$. Use width $(1+\lceil Gd\rceil)/G$ for both intervals.
+
+Run `python3 oracle/sim/homogeneous/check-local-cylinders.py`.
+The [checker](../sim/homogeneous/check-local-cylinders.py)
+takes the largest double difference of the probability of
+staying in $(-a,b)$, for these rounded rectangles. For $a,b>0$
+that probability is
+$$
+ 1-\sum_{j\ge0}(-1)^j
+ [Q(a+j(a+b))+Q(b+j(a+b))],\qquad Q(x)=2\overline\Phi(x).
+$$
+Indeed the two terms give the probabilities of $j+1$ successive
+alternating hits starting on the left or right, by reflection.
+If there are $k\ge1$ alternating hits from the side hit first,
+there are $k-1$ from the other side, so their alternating sums
+give exactly one. Both series converge absolutely. If either
+endpoint is zero use probability zero.
+
+Work in units $10^{-12}$. For $0\le x\le8$ integrate the Taylor
+expansion of $e^{-t^2/2}$ through power 128 in $-t^2/2$.
+The alternating remainder costs less than one unit since
+$8\cdot32^{129}<10^{-12}\cdot129!$. Use a common denominator
+for exact evaluation. The result lies in $[0,2]$ on the grid.
+Enclosing $\sqrt{2/\pi}$ to two units and rounding once thus
+costs at most six units in total for $Q$. Truncate each series
+after arguments at most eight. Each alternating remainder is
+below one unit by Mills' inequality. Hence 13000 units cover
+at most $2\cdot1025$ terms and the two remainders. Use four
+such errors in the double difference. The code also checks the
+tail case $d/25$ and the cylinder counts.
+An independent AI agent checked the constants and the
+integer calculation. No human has read this.
+
 ### Cost of the direct calculation at radius six
 
 **Proposition (Paper).** At $d=1.9$, $H=6d$, $u=d$, $\lambda=0$,
@@ -10814,7 +10959,8 @@ python3 oracle/verify_gap.py full
   lattice sums on a small array. It checks the
   [shared bridge sum](#integrating-shared-bridge-tests-on-a-graph)
   on three overlapping boxes.
-  It also checks the three-phase mixture and the upper bounds for
+  It checks the [label probability bounds](#certificates-that-leave-one-phase-unobserved),
+  the three-phase mixture and the upper bounds for
   [tilted dips](#letting-the-path-choose-a-slope).
   It checks the first central row and the first three neighbour charges on the
   coarser mesh and compares all three convolution meshes with direct sums
