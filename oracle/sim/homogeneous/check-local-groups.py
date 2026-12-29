@@ -9,6 +9,9 @@ from functools import lru_cache
 from itertools import product
 from math import isqrt
 
+if not __debug__:
+    raise RuntimeError("Run with assertions enabled.")
+
 D = 10**18
 EARLY, LATE = 48, 65
 X = range(-200, EARLY)  # time 0.25
@@ -145,27 +148,33 @@ def check_small_grid():
     assert both > 0 and small == Q(both, D**12)
 
 
-# (level, early time, upper barrier, lower barrier, central width cap)
-FIRST = 1, 23, 73, 130, 120
-SECOND = 2, 32, 88, 175, 130
+# Level, short cutoff h, required height difference G, score height L,
+# central width cap M, neighbour reach R, quadratic allowance C.
+ROWS = [(1, 20, 56, 115, 119, 145, 6),
+        (2, 31, 86, 145, 130, 182, 13),
+        (3, 41, 123, 165, 140, 221, 23),
+        (4, 49, 168, 185, 148, 249, 32)]
 
 
 def level_score(row):
-    """Exclude every cheap central triple on the taller barriers."""
-    j, time, early, late, cap = row
+    """Rule out all eligible triples by a cut anywhere in [-h,h]."""
+    j = row[0]
     A, T = Q(6859, 12000), Q(2618, 1000)
-    h, L, v, M = Q(time, 100), Q(late, 100), Q(j, 4), Q(cap, 100)
-    assert T*T < 12*A
-    gap = L-Q(early, 100)
-    if gap**2 <= A:
-        assert (1-h)*gap**2 > v
+    h, G, L, M, R, C = (Q(n, 100) for n in row[1:])
+    v, upper = Q(j, 4), Q(262, 100)
+    assert T*T < 12*A < upper*upper
+    assert upper*h*h <= 2*C
+    assert R >= 1+h and (R-h >= 2 or (1-h)*A*((R-h)**2-1) >= v)
+    if G**2 <= A:
+        assert (1-h)*G**2 > v
     else:
-        # Lower bound 2*gap*sqrt(A)-A from the arithmetic-geometric mean.
-        assert 4*gap**2*A > (v/(1-h)+A)**2
+        assert 4*G**2*A > (v/(1-h)+A)**2
     assert A*M*(M**2-1) > v and M < 1+h
+    # n/2 + 4L/(nT) is increasing above n=3 here.
+    limit = Q(19, 10)
+    assert 8*L < 9*T and Q(3, 2)+4*L/(3*upper) >= limit
 
     def verify(s, length, a, c):
-        # By symmetry s <= t. The second inner cut is t = length-s.
         sl, sh = s
         ll, lh = length
         al, ah = a
@@ -176,11 +185,21 @@ def level_score(row):
         W = v-A*(ll*(ll**2-1)+(1-sh)*(al**2-1)+(1-th)*(cl**2-1))
         if W < 0:
             return
-        gain = (4*L*L/(lh+ah+ch)+T*L*(ll+al+cl)
-                - 3*A*(sh*ah*(sh+ah)+th*ch*(th+ch)-sl*tl*ll)
-                - W*max(ah/(1-sh), ch/(1-th)))
-        K = ((ah*(2*sh+ah))**2/(1-sh)+(ch*(2*th+ch))**2/(1-th)
-             + (th-sl)**2*lh)
+        ul, uh, wl, wh = sl+al, sh+ah, tl+cl, th+ch
+        n = ll+al+cl
+        gain = (4*L*L/(lh+ah+ch)+T*L*n
+                - 3*A*(sh*ah*uh+th*ch*wh-sl*tl*ll)
+                - W*max(ah/(1-sh), ch/(1-th))
+                - max(0, 3*A*uh*wh-T*L)*max(uh-wl, wh-ul)**2/n)
+        # Choose any one multiplier in [-limit,limit] for this box.
+        # Minimise the quadratic at upper endpoints, then check both
+        # extremes of each coefficient for that same multiplier.
+        left, right = ah**2/(1-sh), ch**2/(1-th)
+        g = (right*(wh+th)+lh*(th-sl)-left*(uh+sh))/(left+right+lh)
+        g = min(limit, max(-limit, g))
+        K = (left*max(abs(ul+sl+g), abs(uh+sh+g))**2
+             + right*max(abs(wl+tl-g), abs(wh+th-g))**2
+             + lh*max(abs(th-sl-g), abs(max(0, tl-sh)-g))**2)
         if gain > 0 and gain**2 > 12*A*W*K:
             return
         args = [s, length, a, c]
@@ -194,19 +213,166 @@ def level_score(row):
     verify((h, M/2), (Q(1), M), (Q(1), Q(2)), (Q(1), Q(2)))
 
 
-def level_masses(row):
-    """Two independent halves and, at level one, a cheap unit lattice."""
-    j, time, low, high, _ = row
+# The two free Gaussian steps and one reflected step depend on either
+# the difference or the sum of two height indices. Multiply the vectors
+# as polynomials in base 2^80. Round each input down from D to 10^10.
+def pack(values):
+    digits = [v//10**8 for v in values]
+    assert len(digits) <= 1500 and min(digits) >= 0 and max(digits) <= 10**10
+    assert 1500*10**20 < 2**80 and D*100 == 10**20
+    return int.from_bytes(b''.join(v.to_bytes(10, 'little') for v in digits), 'little')
+
+
+def transfer(values, packed, start, count):
+    """Convolution coefficients at start,...,start+count-1, scaled by D."""
+    product = pack(values)*packed
+    data = (product >> (80*start)) & ((1 << (80*count))-1)
+    raw = data.to_bytes(10*count, 'little')
+    return [int.from_bytes(raw[i:i+10], 'little')//100 for i in range(0, len(raw), 10)]
+
+
+@lru_cache(None)
+def free(t, xs, ys):
+    phi = kernel(t)
+    return pack([phi(abs(i)+1)[0] for i in range(ys.start-xs.stop+1, ys.stop-xs.start)])
+
+
+def check_packing():
+    # Different source and destination origins, no symmetry in the data.
+    xs, ys = range(-13, -9), range(-12, -5)
+    a = [D//k for k in (9, 4, 2, 7)]
+
+    def rounded(x):
+        return x//10**8
+
+    expected = [sum(rounded(p)*rounded(step(x, y, 50)) for x, p in zip(xs, a))//100
+                for y in ys]
+    assert transfer(a, free(50, xs, ys), len(a)-1, len(ys)) == expected
+    b = [D//(j+1) for j in range(10)]
+    expected = [sum(rounded(p)*rounded(b[i+j]) for j, p in enumerate(a))//100
+                for i in range(7)]
+    assert transfer(a[::-1], pack(b), len(a)-1, 7) == expected
+
+
+def outer(R, shift, band):
+    """Subtract m, the lower endpoint of the minimum cell on [1,R].
+    On [R,3] stay above -shift, optionally dipping below 5-shift.
+    """
+    width = 400
+    phi = kernel(300-R)
+    integrals = [0]
+    for i in range(width+shift+1):
+        integrals.append(integrals[-1]+2*phi(i+1)[0])
+    tail = []
+    for i in range(shift, shift+width):
+        # Each difference is a sum of five lower rectangle weights.
+        if band and i >= 5:
+            tail.append(integrals[i+1]-integrals[i-4])
+        else:
+            tail.append(integrals[i])
+
+    # The earlier minimum must be in [0,5). Above the band the density
+    # depends on x+y. Reverse the input to use sums instead of differences.
+    g = kernel(R-100)
+
+    def diff(k):
+        return max(0, g(k-10)[0]-g(k)[1])
+
+    reflected = pack([0]*10 + [min(diff(i), diff(i+2)) for i in range(10, 2*width)])
+    one = [0]*5 + transfer(tail[:4:-1], reflected, width+4, width-5)
+    for i in range(width):
+        # If either endpoint is in the band, survival above zero suffices.
+        part = sum(step(i, j, R-100, 0)*tail[j] for j in range(width if i < 5 else 5))
+        one[i] += part//D
+    return transfer(one, free(50, range(width), range(-650, 350)), width-1, 1000)
+
+
+def score_mass(row):
+    j, h, G, L, _, R, C = row
+    heights = range(5*(G//5+1), 351, 5)
+    xs, ys = range(-250, 350), range(-300, 400)
+    assert ys.start-heights[-1] >= -650 and ys.stop-heights.start <= 350
+    mid = free(50-h, xs, ys)
+
+    @lru_cache(None)
+    def far(shift, band):
+        return outer(R, shift, band)
+
+    @lru_cache(160)
+    def early(m, z, event):
+        top, floor = m-G, -z-C
+        phi = kernel(h)
+
+        def weight(x):
+            if x >= top:
+                return 0
+            basic = step(None, x, h, top)
+            if event == 'all':
+                return basic
+            if event == 'avoid':
+                return max(0, basic-phi(x-2*floor)[1]) if x >= floor else 0
+            assert event == 'dip'
+            if x < floor:
+                return basic
+            # Visit the lower level, excluding visits to both in either order.
+            span = 2*(top-floor)
+            return max(0, phi(x+1-2*floor)[0]-phi(span+x)[1]-phi(span-x-1)[1])
+
+        return transfer([weight(x) for x in xs], mid, len(xs)-1, len(ys))
+
+    def sides(z, event):
+        # Group by the cell at 1/2. Separate attaining the minimum band
+        # on [1,3] from staying above it. For z=0 only survival matters.
+        hit, above = [0]*len(ys), [0]*len(ys)
+        for m in heights:
+            if m < L-z:
+                continue
+            s = early(m, 0 if event == 'all' else z, event)
+
+            def add(target, shift, band=False):
+                f = far(shift, band)
+                for i, y in enumerate(ys):
+                    target[i] += s[i]*f[y-m+650]
+
+            # If m=L-z this half already reached the band before R.
+            shift = m-L+z
+            if z == 0 or shift == 0:
+                add(hit, shift)
+            else:
+                add(hit, shift, True)
+                add(above, shift-5)
+        return hit, above
+
+    def match(left, right):
+        # The two heights at 1/2 must differ by less than sqrt(v).
+        gap = isqrt(2500*j)
+        prefix = [0]
+        for p in right:
+            prefix.append(prefix[-1]+p)
+        return sum(p*(prefix[min(i+gap, len(ys))]-prefix[max(i-gap+1, 0)])
+                   for i, p in enumerate(left))
+
+    static, _ = sides(0, 'all')
+    base = match(static, static)
+    total = base
+    for z in range(5, L+5, 5):
+        # Left dips, or right dips and left avoids. The tail band must
+        # be attained on the first side, the second side or both.
+        first, second = sides(z, 'dip')
+        for event in ['all', 'avoid']:
+            u, v = sides(z, event)
+            total += match(first, u)+match(first, v)+match(second, u)
+    return Q(base, D**4), Q(total, D**4)
+
+
+def crossing_mass():
+    """A cheap unit lattice passes every three-to-three test at level one."""
+    _, time, gap, high, *_ = ROWS[0]
+    low = high-gap
     xs, hs = range(-200, low), range(-250, high+50)
     ys, zs = range(high, 450), range(high, 650)
     early = [step(None, x, time, low) for x in xs]
     half = [sum(p*step(x, h, 50-time) for x, p in zip(xs, early)) for h in hs]
-    end = [sum(step(y, z, 200, high) for z in zs) for y in ys]
-    side = sum(p*sum(step(h, y, 50)*q for y, q in zip(ys, end))
-               for h, p in zip(hs, half))
-    event = Q(side**2, D**8)
-    if j != 1:
-        return event, None
     # Insert time 1.5 and require each unit increment to have magnitude
     # <= 0.32. Allow one cell for the uncertainty at the two endpoints.
     ks = range(high, hs.stop+31)
@@ -220,47 +386,7 @@ def level_masses(row):
                          for y, row in zip(ys, after))
     both = sum(p*q for h, p in cheap.items() for k, q in cheap.items()
                if abs(h-k) <= 31)
-    return event, Q(both, D**10)
-
-
-def movable_mass(parameters):
-    """Allow one of the cuts at +/-0.12. Group by minimum on both tails."""
-    _, time, low, high, _ = parameters
-    # Shift both halves up by z so the barriers stay fixed.
-    rs, xs = range(-250, low), range(-200, low)
-    hs, ys, end = range(-250, high+50), range(high, 450), range(high, 650)
-    density = kernel(200)
-
-    def band(y, t):
-        # Minimum on [1,3] in [high,high+5), in hundredths.
-        if min(y, t) < high+5:
-            return step(y, t, 200, high)
-        dist = y+t-2*high
-        return max(0, density(dist+2-10)[0]-density(dist)[1])
-
-    def before(source, target, after, duration, barrier=None):
-        return [sum(step(x, y, duration, barrier)*q for y, q in zip(target, after))
-                for x in source]
-
-    def propagate(tail):
-        at_half = before(hs, ys, tail, 50)
-        at_early = before(xs, hs, at_half, 50-time)
-        return before(rs, xs, at_early, time-12, low)
-
-    one = propagate([sum(band(y, t) for t in end) for y in ys])
-    rest = propagate([sum(step(y, t, 200, high+5) for t in end if t>=high+5)
-                      if y>=high+5 else 0 for y in ys])
-    # To specify the band for the minimum of both sides, include two
-    # orders for band / above, and just one term for band / band.
-    assert Q(262, 100)*Q(12, 100)**2 < Q(4, 100)
-    total = 0
-    for z in range(5, low, 5):
-        start = [step(z, r, 12, low) for r in rs]
-        for i, r in enumerate(rs):
-            # Upper cell endpoints must sum to at most -4.
-            total += start[i]*one[i]*sum(start[k]*(one[k]+2*rest[k])
-                                         for k, t in enumerate(rs) if r+t+2 <= -4)
-    return Q(total, D**10)
+    return Q(both, D**10)
 
 
 if __name__ == '__main__':
@@ -273,18 +399,18 @@ if __name__ == '__main__':
     print('With zero-increment cover, lower bound in trillionths:', small*10**12//1)
     print('Mean gain over G, lower bound in trillionths:', small*10**12//190)
 
-    level_score(FIRST)
-    level_score(SECOND)
-    event, crossing = level_masses(FIRST)
-    second, _ = level_masses(SECOND)
-    assert event >= Q(155589, 10**9) and crossing >= Q(9936, 10**12)
-    assert second >= Q(11506, 10**9)
-    assert Q(32, 100)**2*2 == Q(2048, 10000)
-    print('First level, lower bound in billionths:', event*10**9//1)
-    print('First level crossed by score, lower bound in trillionths:', crossing*10**12//1)
-    print('Second level, lower bound in billionths:', second*10**9//1)
+    check_packing()
+    bounds = [(302553, 634284), (57317, 103937), (4085, 5338), (39, 41)]
+    assert len(ROWS) == len(bounds)
+    for row, (base, total) in zip(ROWS, bounds):
+        level_score(row)
+        fixed, combined = score_mass(row)
+        assert fixed >= Q(base, 10**9) and combined >= Q(total, 10**9)
+        print('Level, cut at zero, full interval in billionths:',
+              row[0], fixed*10**9//1, combined*10**9//1)
+    assert 188597301+sum(t for _, t in bounds) == 189340901
 
-    for parameters, bound in [(FIRST, 26344), (SECOND, 2064)]:
-        extra = movable_mass(parameters)
-        assert extra >= Q(bound, 10**9)
-        print('Movable cut at level', parameters[0], 'in billionths', extra*10**9//1)
+    crossing = crossing_mass()
+    assert crossing >= Q(25257, 10**12)
+    assert Q(32, 100)**2*2 == Q(2048, 10000)
+    print('First level crossed by score, lower bound in trillionths:', crossing*10**12//1)

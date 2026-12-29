@@ -36,8 +36,8 @@ strictly raises the mean over the common list minimum.
 for a pair leaves too much freedom even if the path determines
 which pair to test. [Keeping both increments at the shared cut](#two-increments-at-a-common-cut)
 gives a lower mean above $0.324147$ for a common list and bounds
-the first 18 loss levels. Allowing a choice of replacement cuts
-adds disjoint contributions at the first two levels.
+the first 18 loss levels. Choosing a replacement cut over an interval
+adds disjoint contributions at the first four levels.
 After the three-bin tests, the [remaining two-bin challengers](#where-the-two-bin-test-can-still-win)
 use disjoint parts of the middle bins. Testing [overlapping triples](#overlapping-triples-in-narrow-strips)
 there rules out even a freely translated unit lattice on most paths.
@@ -2966,17 +2966,18 @@ $V(C)=2d(C-b)$. For the [local tests](#testing-every-triple) and
 the [32 levels](#how-much-do-crossings-contribute),
 $$
  \begin{aligned}
- E U&>0.324147,& E N&>0.188792,\\
- \Pr\{V(Q_2)>1/4\}&>0.091190,&
- \Pr\{V(Q_2)>1/2\}&>0.044750,\\
+ E U&>0.324147,& E N&>0.1893409,\\
+ \Pr\{V(Q_2)>1/4\}&>0.091643,&
+ \Pr\{V(Q_2)>1/2\}&>0.044840,\\
  \Pr\{U>r_*\}&>0.0008994.
  \end{aligned}
 $$
 The bounds on $U$ and $Q_2$ carry over to $Q_{23}$ and $Z_{6d,d}$.
-The three-to-two comparison can itself move the minimum
-across the first level. In fact
+Even after testing all three-bin replacements, a two-bin
+challenger can move the minimum across the first level. With
+$Q_3$ imposing only the three-bin tests,
 $$
- \Pr\{V(U)\le0.2048,\ V(Q_2)>1/4\}>9.9\cdot10^{-9}.
+ \Pr\{V(Q_3)\le0.2048,\ V(Q_2)>1/4\}>2.52\cdot10^{-8}.
 $$
 This proof and the programs for these bounds have had no
 independent AI review. No human has read this.
@@ -3206,120 +3207,160 @@ $$
 The central levels and this integrated claim are separate
 consequences. They may use the same paths.
 
-**Adding the three-to-two test.** For $v=1/4,1/2$ respectively
-use the following values of the early time $h$, early upper bound
-$D$, late lower bound $L$ and central width cap $M$.
+**One cut chosen anywhere in an interval.** For $v=j/4$ use the
+following parameters in hundredths. Each of the last two columns
+is a probability lower bound in billionths, first with the new cut
+fixed at zero, then allowing the whole interval $[-h,h]$.
 $$
- \begin{array}{c|cccc}
- v&h&D&L&M\\\hline
- 1/4&.23&.73&1.30&1.20\\
- 1/2&.32&.88&1.75&1.30
+ \begin{array}{c|rrrrrr|rr}
+ j&h&G&L&M&R&C&0&[-h,h]\\\hline
+ 1&20&56&115&119&145&6&302553&634284\\
+ 2&31&86&145&130&182&13&57317&103937\\
+ 3&41&123&165&140&221&23&4085&5338\\
+ 4&49&168&185&148&249&32&39&41
  \end{array}
 $$
-Require on both halves $B_\pm(r)=B(\pm r)$
+Write $B_\pm(r)=B(\pm r)$. Round the minimum of each $B_\pm$ on
+$[1,R]$ down to a multiple $m_\pm$ of $.05$. Require
 $$
- \max_{[0,h]} B_\pm\le D,\qquad B_\pm(.5)<L+.5,\qquad
- \min_{[1,3]} B_\pm\ge L .
+ m_\pm>G,\qquad \max_{[0,h]}B_\pm\le m_\pm-G,\qquad
+ |B_+(.5)-B_-(.5)|<\sqrt v .
 $$
-At either level this event is disjoint from both signs above.
-Indeed the central test requires at least one of
-$A_X+h_Y,A_Y+h_X$ to reach $k$. At time $1$ the credit $\rho(1)$
-is zero. Using $.5$ on either half and $1$ on the other shows
-that both sums in height units are below $.5\le k\Delta$, for
-either sign.
+The last condition separates these paths from **both** signs of
+the central test at this level. Indeed $A_X+h_Y$ and $A_Y+h_X$
+are each at most $(X(.5)+Y(.5))/\Delta$ and $k_0\Delta\ge\sqrt v$.
+This rules out even the case where just one inequality suffices.
 
-Take a list with $V(C_d)\le v$. Use the
-[score identity for a cut at zero](#grouping-paths-by-height-barriers),
-with central width $\ell=s+t$ and adjacent widths $a,c$.
-If $s\le h$, the left neighbour alone spends at least
-$(1-h)[A(a^2-1)+(L-D)^2/a^2]>v$. For the first row the bracket
-is smallest at $a=1$. For the second use the lower bound
-$2(L-D)\sqrt A-A$. Thus $s,t>h$ on either row.
-If $\ell\ge M$ the central overlap is at least $M$ since
-$M<1+h$. The width charge $AM(M^2-1)>v$ excludes this.
-It follows that $s,t<1$ and the central overlap is $\ell$.
+For $z=0$ require the joint minimum on the two copies of $[1,3]$
+to be at least $L$. For $z=.05,.10,\ldots,L$ require it to lie
+in $[L-z,L-z+.05)$ and require at least one half to visit
+$-z-C$ or lower by time $h$. These cases are disjoint. In each,
+with $T=d^{3/2}$ and $F(x)=B(x)+Tx^2/2$, there is a cut
+$r\in[-h,h]$ with $F(r)\le-z$, since $Th^2/2\le C$. Use $r=0$
+in the first case. One such cut works for every cheap list.
 
-By symmetry assume $s\le t$. Write $n=\ell+a+c$, $T=d^{3/2}$,
+**Comparing scores.** Suppose $V(C_d)\le v$. Write $[-s,t]$ for
+the bin containing zero, $\ell=s+t$, $a,c$ for the adjacent
+widths, $u=s+a$, $w=t+c$ and $n=u+w$. If $s\le h$, the left
+neighbour has overlap at least $1-h$. Its width is at most
+$\min(2,\sqrt{1+v/[A(1-h)]})\le R-h$, so $B_-(u)\ge m_-$.
+That neighbour alone spends at least
+$$
+ (1-h)[A(a^2-1)+G^2/a^2]>v.
+$$
+When $G^2\le A$ the bracket is smallest at one, and otherwise
+it is at least $2G\sqrt A-A$. Thus $s,t>h$ by symmetry.
+If $\ell\ge M$, the central overlap is at least $M$ since
+$M<1+h$, and $AM(M^2-1)>v$. Hence $\ell<M$, $s,t<1$ and
+the three overlaps are $1-s,\ell,1-t$.
+
+Set $P=B_-(u)$ and $D=B_+(w)$. Both are at least $L-z$ since
+$1<u,w<3$. Write $X=P-B_-(s)$, $Y=D-B_+(t)$ and
+$Z=B_+(t)-B_-(s)$, so $P-D=X-Y-Z$. By the
+[score expansion](#grouping-paths-by-height-barriers) the old
+score is
 $$
  \begin{aligned}
- W&=v-A[\ell(\ell^2-1)+(1-s)(a^2-1)+(1-t)(c^2-1)],\\
- K&=\frac{a^2(2s+a)^2}{1-s}+\frac{c^2(2t+c)^2}{1-t}
-     +\ell(t-s)^2 .
+ &3A(u^3+w^3)+3A(sau+tcw-st\ell)+Q+TJ,\\
+ &Q=X^2/a+Z^2/\ell+Y^2/c,\qquad
+ J=(u+s)X+(t-s)Z+(w+t)Y .
  \end{aligned}
 $$
-Here $W\ge0$ bounds the noise budget. The two outside heights
-are at least $L$. In the identity, bound $Q$ by the largest
-ratio of its weights to the loss weights times $W$, and use
-$J^2\le WK$ by Cauchy. The gain is at least
+Both new widths $u+r,w-r$ exceed one. Put
+$p=[T(u^2+w^2)/2+2L]/n$. Cauchy's inequality on the two
+chords gives a lower bound on their total score, for any
+$|g|\le1.9$,
 $$
- 4L^2/n+TLn-3A[sa(s+a)+tc(t+c)-st\ell]
- -W\max\{a/(1-s),c/(1-t)\}-T\sqrt{WK}.
+ \frac{(F(-u)+F(w)-2F(r))^2}{n}
+ \ge np^2+2p(P+D+2z-2L)\ge np^2-Tg(P-D).
 $$
-The [barrier checker](../sim/homogeneous/check-local-groups.py)
-verifies strict positivity by rational bisection in
-$(s,\ell,a,c)$ on $[h,M/2]\times[1,M]\times[1,2]^2$.
-It discards boxes with $t<s$ or $W<0$, takes worst endpoints
-term by term, uses $T>2.618$ in the positive term and squares
-after checking the sign. Both replacement widths $s+a,t+c$
-exceed one. Thus every such list fails the score test.
+Indeed $P+D+2z-2L\ge|P-D|$, and $2p/T\ge n/2+4L/(nT)\ge1.9$
+by $n\ge3$ and $8L<9T$. The free choice of $g$ lets us reduce
+the cost of bounding the old linear term.
 
-Use the same [reflection sums](#grouping-paths-by-height-barriers)
-in hundredths at times $h,.5,1,3$ with height ranges
-$[-2,D],[-2.5,L+.5],[L,4.5],[L,6.5]$.
-Squaring the one-sided mass gives at least $155589$ and $11506$
-billionths respectively.
-
-**Two possible positions for the new cut.** We can count more
-paths by letting the triple determine which of the two cuts
-$\pm r$, $r=.12$, to use. For $z=.05,.10,\ldots$ strictly below
-$D$, impose the same barriers on $B_\pm+z$, including the check at
-$.5$. Require also
+The remaining noise budget is
 $$
- \min_{\pm,\,1\le t\le3}(B_\pm(t)+z)<L+.05,\qquad
- B_+(r)+B_-(r)+2z\le-.04 .
+ W=v-A[\ell(\ell^2-1)+(1-s)(a^2-1)+(1-t)(c^2-1)]
+ \ge (1-s)X^2/a^2+Z^2/\ell+(1-t)Y^2/c^2 .
 $$
-The first condition separates all these groups and the original
-group by the minimum on the two outer intervals. The disjointness
-from the central test is unchanged since the shift cancels between
-halves. The gap $L-D$ is unchanged too, so both $s$ and $t$
-still exceed $h$.
-
-Write the fixed outer cuts as $-u,w$ with $u=s+a$, $w=t+c$. Set
-$F(x)=B(x)+Tx^2/2$. The replacement score with cut position $x$
-and data height $y$ is
+Thus $Q\le W\max\{a/(1-s),c/(1-t)\}$ and
+$(J+g(P-D))^2\le W K_g$ with
 $$
- \frac{(F(-u)-y)^2}{u+x}+\frac{(F(w)-y)^2}{w-x}.
+ K_g=\frac{a^2(u+s+g)^2}{1-s}+\frac{c^2(w+t-g)^2}{1-t}
+       +\ell(t-s-g)^2 .
 $$
-Both widths exceed one at either proposed cut since $r<h$.
-This score is jointly convex in $(x,y)$ by Cauchy. Its average
-at $(\pm r,F(\pm r))$ is at least the score at zero with height
-$[F(r)+F(-r)]/2\le-z$, since $Tr^2<.04$. Both outside heights
-are at least $L-z$ plus their quadratic parts. Thus the same
-lower bound for the gain applies to this average. In the old
-score the noise increments are unchanged by the common shift.
-At least one proposed cut therefore wins strictly.
+Subtracting, the gain is at least
+$$
+ \frac{4L^2}n+TLn+(TL-3Auw)\frac{(u-w)^2}n
+ -3A(sau+tcw-st\ell)-W\max\{a/(1-s),c/(1-t)\}-T\sqrt{WK_g}.
+$$
+The [checker](../sim/homogeneous/check-local-groups.py) proves
+strict positivity by rational bisection in $(s,\ell,a,c)$ on
+$[h,M/2]\times[1,M]\times[1,2]^2$, using symmetry to take $s\le t$.
+Discard boxes with $t<s$ or $W<0$. Choose one $g$ per box by
+minimising the quadratic with the weights and the three offsets
+$u+s,w+t,t-s$ at their upper bounds, clipping to $[-1.9,1.9]$.
+For this same $g$ use the worse of both endpoints for each
+square. Take worst endpoints in the remaining terms, dropping
+any positive contribution from the $(u-w)^2$ term. Use
+$2.618<T<2.620$ and square only after checking the sign.
+This excludes every such list by a strict three-to-two win.
 
-Insert time $.12$ with shifted height cells in $[-2.5,D]$,
-starting each side at $z$. For a minimum on $[1,3]$ in
-$[L,L+.05)$ use the band formula above with width $.05$.
-Use the least positive density and greatest subtracted density
-on each cell pair. Count two orders for one minimum in the band
-and one above it, and one term for both in the band. Check the
-sum at $.12$ using the upper cell ends. This gives another
-$26344$ and $2064$ billionths respectively.
+**Counting paths.** Use the [reflection sums](#grouping-paths-by-height-barriers)
+in hundredths. Keep $m_\pm\le3.50$. On each half keep heights in
+$[-2.5,3.5]$ at $h$ and $[-3,4]$ at $.5$. At $1,R$ subtract the
+corresponding $m_\pm$ and keep both translated heights in $[0,4]$.
 
-Add the fixed and movable contributions at their corresponding
-levels and use $Q_{23}\ge Q_2\ge U$.
-The events for different levels may overlap, since $N$ counts
-each level cleared. This addition does not give a lower bound on
-the change in probability from $U$ to $Q_2$.
+* On $[0,h]$ enforce the upper barrier. For $z>0$ distinguish a
+  required visit to $-z-C$, no visit, or no extra condition.
+  To require a visit with the endpoint above that level, reflect
+  in the lower level and subtract the two densities for hitting
+  both levels in either order. Two reflections shift the endpoint
+  by twice the barrier separation, once with each sign. To forbid
+  the visit subtract both single reflections from the free density.
+  Take positive parts after taking worst endpoints.
+* On $[1,R]$ require a translated minimum in $[0,.05)$. If either
+  endpoint is in the band, survival above zero suffices. Otherwise
+  the density is $\phi(x+y-.10)-\phi(x+y)$ for translated heights
+  $x,y$ and the centred normal density of variance $R-1$. Use the
+  lesser endpoint value in $x+y$. The difference is log concave,
+  being a Gaussian times $1-\exp[-.10(x+y-.05)/(R-1)]$.
+* On $[R,3]$ with starting height $y$ above the required barrier,
+  survival has probability $2\int_0^y\phi$ with variance $3-R$.
+  For a minimum within $.05$ of the barrier the lower limit becomes
+  $(y-.05)_+$. This probability increases up to $.05$ and decreases
+  thereafter. Use the worse endpoint and right rectangle sums.
+  For $z>0$ separate a minimum in the joint band from one above it.
+  If $m_\pm=L-z$ that half already hit the band by time $R$.
 
-For the crossing at level one return to $z=0$. Insert time $1.5$
-and require the three unit increments between $-1.5,-.5,.5,1.5$ to have magnitudes
-at most $.32$. Keep cell indices differing by at most 31 for
-each increment. The lower mass is at least $9936$ trillionths.
-The unit lattice on $[-4.5,4.5]$ then gives
-$V(U)\le2\cdot.32^2$, proving the crossing claim.
+Group the half-path masses by the cell at $.5$ and pair only cells
+whose greatest separation is at most $\sqrt v$, ignoring null
+boundaries. For $z>0$ count a visit on the left with the right
+unrestricted, then a visit on the right with none on the left.
+In each case count both orders for one outer minimum in the band
+and one above, and one order for both in the band.
+
+The checker evaluates free transitions by convolution and the
+$x+y$ kernel by reversing one vector first. Round both inputs
+down to multiples of $10^{-10}$, multiply the polynomials as
+integers in base $2^{80}$, then round down to $10^{-18}$.
+Each coefficient is at most $1500\cdot10^{20}<2^{80}$, so no
+carry reaches another coefficient.
+
+Add only the last column to the corresponding central lower sums.
+Since $Q_{23}\ge Q_2\ge U$, this gives $E N\ge0.189340901$.
+Different levels may count the same path. These additions to the
+lower sums do not bound the probability differences between minima.
+
+**A crossing on the same path.** In the first row take $z=0$,
+impose the fixed early upper bound $L-G$ and insert time $1.5$.
+Require all three unit increments between $-1.5,-.5,.5,1.5$
+to have magnitude at most $.32$, keeping cell indices differing
+by at most 31. This also ensures the condition at $.5$.
+The lower mass is at least $25257$ trillionths. On the unit
+lattice from $-4.5$ to $4.5$ every triple has only one possible
+three-bin partition. Hence $V(Q_3)\le2\cdot.32^2$ even though
+the two-bin challenger forces $V(Q_2)>1/4$.
 
 ### One new cut in place of two
 
@@ -5134,15 +5175,12 @@ the [32-level test](#how-much-do-crossings-contribute). The
 rules out reaching eight by refining the outward maxima alone.
 The [two-increment bound](#two-increments-at-a-common-cut)
 retains the common cut height. Most of its contribution already
-holds for $U$. Only the first two levels use a score comparison,
-and even there the added probabilities are small. The split at
-$3/4$ uses the early and late minima to remove impossible endpoint
-pairs. To exploit the score on more paths, test several symmetric
-replacement cuts before integrating out the heights. The convexity
-argument allows unequal distances when the two weights put the
-average cut at zero. Count the first successful pair of positions
-to avoid overlap. A gain on the order needed for the target will
-also require tests on neighbouring triples.
+holds for $U$. The first four levels also use a three-to-two
+test with a cut chosen over a whole interval. The same cut
+defeats all cheap lists there, but these paths are rare.
+To test neighbouring triples, retain the heights at their shared
+cuts. A bound for each triple separately can miss failures that
+occur only when they have to use the same cuts.
 For a box of cuts expose the path outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
 and first discard lists that are too expensive or fail a three-bin
 test. Bound the widened bands (B) only for the surviving lists.
