@@ -116,6 +116,7 @@ public import HistogramAIC.LikelihoodSpacingTrace
 public import HistogramAIC.LikelihoodSpacingShift
 public import HistogramAIC.LikelihoodSpacingLabels
 public import HistogramAIC.LikelihoodSpacingTail
+public import HistogramAIC.LikelihoodCICConsistency
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

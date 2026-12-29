@@ -2543,6 +2543,24 @@ not identify the optimism of selecting the index. Three AI agents
 [refereed the proof](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876).
 No human has read it.
 
+**Lean.** [<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.cic_consistency</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)
+proves the displayed limit for every fixed $0<c\le M$. Its only
+hypotheses are these inequalities. With $n=m+1$, $k=j+1$ and
+$d=(n/(\frac23\log n))^{1/3}$, [<code>worst</code>](../lean/HistogramAIC/LikelihoodRandom.lean)
+takes the maximum over $1\le k\le n$, using zero outside the window.
+The maximum is inside the expectation. The proof bounds it by an
+integrable random variable for all sufficiently large $n$ and uses
+a uniform positive lower bound on $C_n(k)/n^{1/3}$ in the window.
+
+[<code>estimate</code> and <code>perfect</code>](../lean/HistogramAIC/LikelihoodOptimism.lean)
+use the same exact observation-cut search with occupied bins $(l,r]$
+of width at least $1/n$. For unavailable counts the estimate is zero
+and the fit for the expected gap defaults to one bin. Lean writes
+the clipped pilot as a density ratio $q/f$ relative to the sampling
+law, so subtracting the reference term cancels the common $\log f$.
+Build with <code>lake build HistogramAIC.LikelihoodCICConsistency</code>.
+No human has read this proof.
+
 **Idea.** Recover the centred gap
 $Z_k=n(P_n-P)\log(\hat f_k/f)$ as a directional derivative of training
 gain. Move broad cuts according to the accumulated count error.
@@ -2981,6 +2999,12 @@ supremum by $D_k=O(T\log L)$ on the scan event. Divide by the
 [uniform lower bound](#a-lower-bound-on-perfect-optimism).
 
 #### Concentration on the price mesh in Lean
+
+The conditional results below record intermediate steps. The
+[final theorem](#consistency-of-the-random-correction) uses the
+scheduled motions and bounds the required population secants by
+first derivatives. All hypotheses needed along this route are
+discharged, including the block, scan and trial estimates.
 
 **Lean.** [The finite probability bound](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.BlocksAt.concentrate</code>
@@ -3796,7 +3820,7 @@ under the unconditioned Poisson law.
 **Lean, conditional.** [<code>Short.Scale.controlled</code>](../lean/HistogramAIC/LikelihoodCellSchedule.lean)
 also gives vanishing derivative error uniformly in signed time on
 pairs satisfying <code>Rule.Initial</code>. The score, competitor,
-edge and width margins in that condition still need exception bounds.
+edge and width margins in that condition require separate exception bounds.
 Build with <code>lake build HistogramAIC.LikelihoodCellSchedule</code>.
 No human has read this proof.
 
@@ -4026,8 +4050,7 @@ hypotheses of <code>paired_price</code>.
 [<code>Short.Flanks.retained</code>](../lean/HistogramAIC/LikelihoodRetained.lean)
 activates the short motion on retained triples under the schedule,
 regularity, scan and exception tests for an isolated high tiny bin
-with long neighbours. Counting failures of these structural conditions
-remains open.
+with long neighbours. Failure counts are handled separately.
 Build with <code>lake build HistogramAIC.LikelihoodRetained</code>.
 No human has read this proof.
 
@@ -4519,8 +4542,7 @@ $$
 where $j$ counts joins, $C$ is <code>Blocks.cost</code> and
 $\delta=n^{-2}$. The theorem uses the retained split paths and
 [<code>Short.ScorePair.slack</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
-to put their price deficit within $d/L$. It does not yet establish
-concentration or the change of law.
+to put their price deficit within $d/L$. Concentration and the change of law enter separately.
 Build with <code>lake build HistogramAIC.LikelihoodScoreBudget</code>.
 No human has read this proof.
 
@@ -4562,7 +4584,7 @@ on exactly $n$ observations into the resulting $n^{-10}$ bound.
 [<code>Short.ScorePair.joint</code>](../lean/HistogramAIC/LikelihoodScoreTail.lean)
 combines this with <code>ScorePair.fitted</code> on one iid event with
 failure probability $O(L^{-4})$. The population secants and the mean
-contribution from exceptional samples still need control.
+contribution from exceptional samples are treated separately.
 Build with <code>lake build HistogramAIC.LikelihoodScoreTail</code>.
 No human has read this proof.
 
@@ -4663,7 +4685,7 @@ block, motion and price, as required for the expectation comparison.
 **Lean, conditional.** [<code>Short.ScorePair.Tuning.of_changes</code>](../lean/HistogramAIC/LikelihoodRecordTransfer.lean)
 gives uniform consistency in mean for $0<c\le M$ assuming only
 <code>Tuning.Changes</code> for the fixed admissible tuning. The
-change of law for the two backward transports remains open.
+next steps bound the change of law for both backward transports.
 Build with <code>lake build HistogramAIC.LikelihoodRecordTransfer</code>.
 No human has read this proof.
 
@@ -4686,7 +4708,7 @@ $\tau\sum_m P(N=m)B_m$.
 gives uniform consistency in mean assuming <code>Tuning.FluxBudget</code>.
 The required Poisson average of $B_m$ is at most $n^{9/200}$ for
 each block and motion, since $\tau=n^{-3/50}$ gives cost at most
-$n^{-3/200}$. The divergence estimate in (34) remains open in Lean.
+$n^{-3/200}$. The trace bounds below supply the required estimate.
 Build with <code>lake build HistogramAIC.LikelihoodMotionTests</code>.
 No human has read this proof.
 
@@ -4760,8 +4782,8 @@ $$
 $$
 At $m=0$ both sides vanish directly.
 [<code>Choices.flux</code>](../lean/HistogramAIC/LikelihoodLocalChoices.lean)
-therefore allows $B_m=2 E_m|W|$. The quantitative bound after
-Poisson averaging remains open. Build with
+therefore allows $B_m=2 E_m|W|$. The quantitative bound follows after
+Poisson averaging below. Build with
 <code>lake build HistogramAIC.LikelihoodLocalChoices</code>.
 No human has read this proof.
 
@@ -5067,6 +5089,18 @@ applies this to failure of the bridge or witness conditions.
 bounds each finite sum by <code>ordinaryCost</code> plus this
 probability bound times <code>roughCost</code>.
 Build with <code>lake build HistogramAIC.LikelihoodSpacingTail</code>.
+
+**Lean.** [<code>Mean.broad_trace</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)
+closes the broad motion estimate for every admissible tuning.
+The ordinary cost is $O(n^{17/200})$. On exceptional draws the
+rough cost is $O(n^{11/5})$, multiplied by a probability bound
+$O(n^{-5/2})$. Thus the exceptional contribution is $O(n^{-3/10})$.
+Since $17/200<9/100$, the sum is eventually at most $n^{9/100}/4$.
+Together with [<code>Tuning.short_derivative</code>](../lean/HistogramAIC/LikelihoodShortDerivative.lean)
+this proves the two estimates used by <code>Tuning.of_split</code>.
+[<code>Mean.cic_consistency</code>](../lean/HistogramAIC/LikelihoodCICConsistency.lean)
+chooses the tuning and concludes the one-sample limit.
+No human has read this proof.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
@@ -5104,7 +5138,7 @@ the expectation change bound for the backward shift, and the
 block tests and count scan off a measurable event of probability
 at most $\eta$. For $J\ge0$, $0<\tau\le1$, use the preceding
 price and cost bounds with $U=\mathrm{charge}(J,\mathrm{radius}(P))$
-and $V=0$. The change of law in (34) remains open in Lean.
+and $V=0$. The scheduled comparison above supplies the needed bound.
 No human has read this proof.
 
 **Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
@@ -5114,9 +5148,8 @@ and each of $b$ blocks, with $2b(L\delta+8B\eta)\le\tau e$.
 The resulting absolute second difference bound gives
 <code>SmoothAt</code> by using the two constant secant slopes on the
 two half intervals, centred at their midpoint. In particular the
-exceptional-set cost is charged at the full clipping scale. Verifying
-the field regularity, increment and law-change bounds for the concrete fields
-and their numerical budget remains open.
+exceptional-set cost is charged at the full clipping scale. The scheduled proof above handles the
+field regularity, increments, change of law and numerical budget.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodSecant</code>.
 
@@ -5126,7 +5159,7 @@ No human has read this proof. Build with
 under <code>IndependentEvents</code>. This replaces the concentration
 part of [the price hypotheses](#pricing-finite-block-paths-in-lean)
 by the representation above and includes the displayed tail cost
-in the probability budget. It still requires the histogram-specific
+in the probability budget. Its hypotheses include the histogram-specific
 representation, numerical budgets, scan, local comparison and
 smoothing estimates. Build with
 <code>lake build HistogramAIC.LikelihoodMesh</code>.
@@ -5178,8 +5211,8 @@ The proof of <code>blocks_of_prices</code> discharges
 * For the mean block values, <code>SmoothAt.second</code> derives
   the second difference from an integral representation whose
   slopes stay within half the error budget of one common value.
-  Proving this representation and bound from the two changes
-  of measure remains open in Lean.
+  The scheduled proof above uses the two secant slopes
+  to give such a representation.
 * The hypothesis also requires simultaneous concentration on the
   mesh and the stated probability budgets. On the larger failure
   set the ordinary scan bounds the gap. On the rarer failure
@@ -5254,8 +5287,7 @@ This requires a differentiable summed reward starting at $2F$,
 dominated after pricing by the two perturbed maxima at signed times
 $\pm\tau$, with derivative within $e$ of the fitted gap throughout.
 For sufficient conditions on the bracket see the
-[endpoint tests](#bracketing-histogram-prices-in-lean). The two motions,
-mean smoothness estimates and probability bounds remain open in Lean. The path existence proof alone gives no probability estimate.
+[endpoint tests](#bracketing-histogram-prices-in-lean). The path existence proof alone gives no probability estimate.
 No human has read this proof.
 
 **Lean.** For any valid fitted path,
@@ -5993,7 +6025,7 @@ No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapBudget</code>.
 
 Applying the [independent record bound](#concentration-on-the-price-mesh-in-lean)
-still requires the estimates for the two concrete motions.
+uses the estimates above for the two concrete motions.
 
 #### Training comparison in Lean
 
