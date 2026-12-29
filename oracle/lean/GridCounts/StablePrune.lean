@@ -35,16 +35,15 @@ private theorem prune_price (ht : 0 < t) (hut : u*t^5 = 1) :
     ← rpow_natCast_mul (by positivity),← rpow_natCast_mul ht.le,
     show ((5:ℕ):ℝ)*(↑(3:ℕ)*((2:ℝ)/5)) = ↑(6:ℕ) by norm_num,rpow_natCast,one_div]
 
-theorem turnNear.prune (hx : turnNear S l r γ W x j) (hs : (S ∩ Icc l r).Finite)
-    (ht : 0 < t) (hut : u*t^5 = 1) :
-    ∃ y m, turnNear S l r γ W y m ∧ BestPath (x '' Iic j) (fee W id (linePrice u (-1))) y m ∧
-      m ≤ j ∧ (j:ℝ) - m ≤ γ*t^6 := by
+theorem Route.best_on_sites (hx : Route S l r x j) (F : ℝ → ℝ → ℝ) :
+    ∃ y m, Route S l r y m ∧ BestPath (x '' Iic j) F y m ∧ m ≤ j ∧
+      pathCost F y 0 m ≤ pathCost F x 0 j := by
   have hx' : Route (x '' Iic j) l r x j :=
-    ⟨hx.1.left,hx.1.right,fun i hi => ⟨i,hi,rfl⟩,hx.1.inc⟩
+    ⟨hx.left,hx.right,fun i hi => ⟨i,hi,rfl⟩,hx.inc⟩
   have hmin := hx'.minimum (P := fun _ _ => True) trivial
-    (((finite_Iic j).image x).inter_of_left _) (fee W id (linePrice u (-1)))
+    (((finite_Iic j).image x).inter_of_left _) F
   obtain ⟨y,m,hy,_,he⟩ := mem_routeCosts.mp hmin.1
-  have hb : BestPath (x '' Iic j) (fee W id (linePrice u (-1))) y m := by
+  have hb : BestPath (x '' Iic j) F y m := by
     refine ⟨hy.mem,hy.inc,?_⟩
     intro z n hz₀ hzn hm hi
     rw [he]
@@ -54,12 +53,23 @@ theorem turnNear.prune (hx : turnNear S l r γ W x j) (hs : (S ∩ Icc l r).Fini
     refine ⟨hy.left,hy.right,?_,hy.inc⟩
     intro i hi
     obtain ⟨a,ha,e⟩ := hy.mem i hi
-    exact e ▸ hx.1.mem a ha
-  have hmj := hx.1.subcount hy' hy.mem
+    exact e ▸ hx.mem a ha
+  have hmj := hx.subcount hy' hy.mem
+  exact ⟨y,m,hy',hb,hmj,hb.best x j (hx.left.trans hy.left.symm)
+    (hx.right.trans hy.right.symm) hx'.mem hx'.inc⟩
+
+theorem turnNear.prune_zero (hx : turnNear S l r γ W x j) :
+    ∃ y m, turnNear S l r γ W y m ∧ BestPath (x '' Iic j) (fee W id 0) y m ∧ m ≤ j := by
+  obtain ⟨y,m,hy,hb,hm,hc⟩ := hx.1.best_on_sites (fee W id 0)
+  exact ⟨y,m,⟨hy,hc.trans hx.2⟩,hb,hm⟩
+
+theorem turnNear.prune (hx : turnNear S l r γ W x j) (hs : (S ∩ Icc l r).Finite)
+    (ht : 0 < t) (hut : u*t^5 = 1) :
+    ∃ y m, turnNear S l r γ W y m ∧ BestPath (x '' Iic j) (fee W id (linePrice u (-1))) y m ∧
+      m ≤ j ∧ (j:ℝ) - m ≤ γ*t^6 := by
+  obtain ⟨y,m,hy',hb,hmj,hc⟩ := hx.1.best_on_sites (fee W id (linePrice u (-1)))
   have hd : 0 ≤ ((j:ℝ)-m)/t^6 :=
     div_nonneg (sub_nonneg.mpr (Nat.cast_le.mpr hmj)) (by positivity)
-  have hc := hb.best x j (hx'.left.trans hy.left.symm) (hx'.right.trans hy.right.symm)
-    hx'.mem hx'.inc
   rw [fee_path_price,fee_path_price _ _ (linePrice u (-1)),prune_price ht hut] at hc
   have hcost : pathCost (fee W id 0) y 0 m + ((j:ℝ)-m)/t^6 ≤ pathCost (fee W id 0) x 0 j := by
     rw [div_eq_mul_one_div]
