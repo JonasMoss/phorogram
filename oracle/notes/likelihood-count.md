@@ -3130,9 +3130,74 @@ also gives <code>BlocksAt.Local</code> assuming <code>Motion</code>.
 This requires a differentiable summed reward starting at $2F$,
 dominated after pricing by the two perturbed maxima at signed times
 $\pm\tau$, with derivative within $e$ of the fitted gap throughout.
-Lean still needs the two motions, the scan and price bracket events,
-the mean smoothness estimates and the probability bounds for these
-menus. The path existence proof alone gives no probability estimate.
+For sufficient conditions on the bracket see the
+[endpoint tests](#bracketing-histogram-prices-in-lean). The two motions,
+mean smoothness estimates and probability bounds remain open in Lean. The path existence proof alone gives no probability estimate.
+No human has read this proof.
+
+#### Bracketing histogram prices in Lean
+
+**Lean.** In [the endpoint tests](../lean/HistogramAIC/LikelihoodBracket.lean),
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.dense_event</code>
+gives a simultaneous spacing guarantee for $n>0$ independent observations
+with density $1/2+x$. Outside one measurable event of probability at
+most $n^{-3}$, every interval $(x,x+w]\subseteq[0,1]$ with
+$$
+ w\ge (8(2+\log n)+1)/n
+$$
+contains an observation. Test the $n$ windows of length $8(2+\log n)/n$
+starting at $i/n$, $1\le i\le n$, shifting any overrun back to end at
+one. Each misses with probability at most $n^{-4}$. Take the first
+grid point strictly after $x$. This supplies both the count repair and
+coarse trial spacing conditions when their quarter lengths meet the bound.
+No human has read this proof.
+
+**Lean, conditional.** In the same file <code>Tests.mesh</code> proves
+the bracket required by <code>Good.pricing</code> from two disjoint pair
+scans and one global trial. Here $T$ denotes the target **count**.
+For prices $0\le p\le P$, take $\min(P,p+i\delta)$ for $0\le i\le M$,
+with $\delta>0$ and $p+M\delta\ge P$. There are at most $M+1$ prices.
+The total winning count is at least $T$ at $p$ and at most $T$ at $P$.
+Every winning block count is at most $B$ throughout this mesh.
+
+The precise tests are as follows. Use the preceding contiguous grid,
+block mass $>6K$, and $|F_I|\le C$ with $C\ge0$ for occupied bins
+of width at least $1/n$ and count at most $2K$. Choose $d>0$ with
+$d/4\ge1/n$, every interval of length $d/4$ occupied and every interval
+of length at most $2d$ containing at most $2K$ points. For every block
+of length $s$ require $s\ge d/2$ and $s/d+1\le N$.
+
+* **High price.** Require $P>C$ and $(m+1)(C+P)N\le(P-C)T$.
+  The lemma <code>coarse</code> cuts at observations between $d$ and
+  $5d/4$ from the current end until at most $2d$ remains. The final
+  bin has width at least $d/2$. This gives at most $N$ bins in each
+  block and priced reward at least $-(C+P)N$. Each winning bin costs
+  at least $P-C$ net, proving the upper count bound.
+* **Block count.** For any disjoint collection of touching pairs
+  $I,J$ in one block, put
+  $$
+    D(a,b)=\sum [F_I+F_J-2a+b(|I|+|J|)]_+ .
+  $$
+  Use admissible occupied bins capped at $2K$ with an observation at
+  the common cut. The two outer endpoints must be observations or fixed
+  block ends. Require $A<p$ and
+  $D(A,0)+C+|A|+(C+p)N\le(p-A)B$ for every such collection.
+  Pair successive winning bins and charge any last bin separately
+  (<code>Seg.paired</code>). Comparing with the coarse trial at $p$
+  gives the cap there. Monotonicity gives it at higher prices.
+* **Low price.** For $a\ge p$ and $E\ge0$ require $D(a,b)\le E$
+  in every block and $F_I\le a-b|I|+E$ for any admissible capped
+  final bin starting at an observation or the block start. At total count at most $T$ the priced sum is at most
+  $(a-p)T-b+2(m+1)E$, since the block lengths sum to one.
+  Require a global observation-cut path capped at $K$ with $k$ bins
+  and reward $v$ satisfying
+  $$
+    v-pk-5mC>(a-p)T-b+2(m+1)E .
+  $$
+  Splitting this path contradicts the upper bound at the low price.
+
+The spacing estimate alone does not establish the scans or supply the
+low-price trial. Build with <code>lake build HistogramAIC.LikelihoodBracket</code>.
 No human has read this proof.
 
 #### Training comparison in Lean
