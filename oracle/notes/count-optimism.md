@@ -3150,8 +3150,9 @@ minimax claim over all of $\ell^2$.
   [<code>Pair.windows_event</code>](../lean/HistogramAIC/LikelihoodGapWindows.lean)).
   The intervening long bins and the alternating path are proved
   (**Lean**, [<code>Control.gap_path</code>](../lean/HistogramAIC/LikelihoodGapPath.lean)).
-  Next tune the rank window and gap threshold for reference price $(\log n)/3$, then tackle independent
-  blocks and the two motions.
+  Tuning the rank window and threshold proves the simultaneous bracket
+  (**Lean**, [<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)).
+  Next tackle independent blocks and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

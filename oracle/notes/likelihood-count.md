@@ -3772,7 +3772,29 @@ residual bound charges at most $L$ times its width, and the widths
 sum to at most one. No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapPath</code>.
 
-It remains to choose $m,t$ to meet the reference-price target. Concentration of the perturbed scores requires the
+**Lean.** The common bracket now follows on the fixed sample.
+[<code>Pair.bracket_event</code>](../lean/HistogramAIC/LikelihoodGapBudget.lean)
+takes $0<c\le M$, $W\ge1$, $Wc\ge4$. Choose $0<a\le1/2$ with
+$1200a\le1/(6144M^2)$, then $0<\gamma\le1$ with
+$8\gamma/a^2\le M$. For all sufficiently large $n$, outside one
+measurable exceptional set of probability $O((\log n)^{-4})$, the
+scheduled control and the bracket above hold for **every**
+$T\in[cD_n,MD_n]$.
+
+Take $m=\lceil(aD_n)^2x\rceil$, $t=(1-a^3)x$. Since $D_n^3x=n$,
+the rank-window result applies with $\alpha=a^2$ and the cap $4m$
+fits the trial cap. Eventually $J\le100x$ and $m\le2(aD_n)^2x$,
+giving $L\le1100aD_nx$. Also $q+1\le D_n/a^2$ and
+$\log x+3\le a^3x$. Thus each singleton falls short of the price
+of two bins by at most $2a^3x$. Including the final bin gives
+$$
+ k\le (2/a^2)D_n,\qquad v-(x/2)k\ge-1200aD_nx.
+$$
+This supplies the trial in the reference-price theorem with $R=2/a^2$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapBudget</code>.
+
+Concentration of the perturbed scores still requires the
 independent blocks and bounds for the two motions.
 
 #### Training comparison in Lean
