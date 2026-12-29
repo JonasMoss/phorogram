@@ -169,6 +169,8 @@ open OracleCount.GridCone
 #check SlidePlan.pair_flag
 #check stable_pair_shift_many
 #check stable_pair_limit
+#check pairRoom
+#check Route.pair_rise
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -934,3 +936,5 @@ open OracleCount.GridCone
 #print axioms pairGridFlag_bound
 #print axioms pairGridFlag_of_conflict
 #print axioms stable_pair_limit
+#print axioms pairRoom
+#print axioms Route.pair_rise
