@@ -1124,4 +1124,50 @@ theorem chord_tail_min {k j u delta z g : ℝ} (hk : 0 ≤ k)
   · rw [min_eq_right h3]
     linarith [congrArg (k * ·) hz]
 
+/-- In (46) of cart-walls.md, r + t*v is the chord of the
+minimum of the local cap and the noise plus the child cost.
+The second bound applies on a large negative switch. -/
+theorem stop_chord {s n c r t v b : ℝ} (hv : 0 ≤ v) (hc : v ≤ c)
+    (ht : 0 ≤ t) (hu : t ≤ 1) (h0 : r = min s n)
+    (h1 : r+t*c = min s (n+c)) :
+    r+t*v ≤ min s (n+v) ∧ b-t*c+t*v ≤ b := by
+  have h := mul_le_mul_of_nonneg_left hc ht
+  constructor
+  · apply le_min
+    · linarith [h1.le.trans (min_le_left _ _)]
+    · linarith [h0.le.trans (min_le_right _ _),
+        mul_le_mul_of_nonneg_right hu hv]
+  · linarith
+
+/-- The exact chord dominates the original child charge on both
+outcomes whenever d is the original local floor. -/
+theorem stop_original {n c s r t d k b : ℝ} (hk : k ≤ c)
+    (ht : t ≤ 1) (h1 : r+t*c = min s (n+c)) (hd : d ≤ n)
+    (hs : d+c ≤ s) :
+    d+k ≤ r+t*k ∧ b-c+k ≤ b-t*c+t*k := by
+  have h := mul_le_mul_of_nonneg_right ht (sub_nonneg.mpr hk)
+  have w : d+c ≤ min s (n+c) := le_min hs (by linarith)
+  rw [← h1] at w
+  constructor <;> linarith
+
+/-- On a miss compare the chords at zero and the true child cap.
+The lower chord may have been computed on a larger interval. -/
+theorem stop_lower {a t r u c k : ℝ} (hk : 0 ≤ k) (hc : k ≤ c)
+    (h0 : a ≤ r) (h1 : a+t*c ≤ r+u*c) :
+    a+t*k ≤ r+u*k := by
+  rcases le_total t u with h|h
+  · linarith [mul_le_mul_of_nonneg_right h hk]
+  · linarith [mul_le_mul_of_nonneg_right h (sub_nonneg.mpr hc)]
+
+/-- On a crossing the loss of the chord through c is at most
+the tabulated loss through w plus the bias rounding error. -/
+theorem stop_upper {b d c w k t u : ℝ} (hk : 0 ≤ k) (hc : k ≤ c)
+    (hw : c ≤ w) (hb : d ≤ b) (hu : 0 ≤ u)
+    (hm : t*c ≤ u*w+(b-d)) :
+    d-u*(w-k) ≤ b-t*(c-k) := by
+  rcases le_total t u with h|h
+  · linarith [mul_le_mul_of_nonneg_right h (sub_nonneg.mpr hc),
+      mul_le_mul_of_nonneg_left hw hu]
+  · linarith [mul_le_mul_of_nonneg_right h hk]
+
 end OracleCount.Cart.WallStep

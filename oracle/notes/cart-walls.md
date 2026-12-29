@@ -1436,3 +1436,45 @@ $$
 For $u\ge2$, $T>u$ requires $\max Y>\sqrt{3/4}\,u$. Association and free bridge reflection bound its probability under any incoming upper restrictions by $\exp(-3u^2/8)$. Integrate using $1\le u/x$ and note that $x=2$ whenever $v>r$. This proves (45) with no conditioning of either child on the negative test.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks absorption of a Lipschitz error for two endpoints in `WallStep.chord_excess` and the local quadratic and minimum in `WallStep.chord_tail_square` and `WallStep.chord_tail_min`. These use the mean and coefficient inequalities above. The area identities, probability bounds and integral are on paper.
+
+## Using the full stopping cost
+
+**Paper.** At an expensive signed winner, keeping all of the child credit can give away part of the stopping cost. The chord below uses a coefficient between zero and one on the children. The coefficient is fixed at the winning pin, before any mixture of reference slopes. This gives an improvement on both outcomes of (15) without requiring a child mean conditional on the negative test. No human has read this and it has not had independent AI review.
+
+### At one signed pin
+
+Write $B=4A^2/3$ for the bias at the parent, $C=B-G$ for the sum of child biases and $V$ for the sum of the actual optimally pruned residual costs of the two signed children. Thus $0\le V\le C$. Use $m$ for the signed winning height, $v$ for the negative peak, $n=z^2$ and $a=\sqrt{3/4}\,A$. Set
+$$
+ s=\min(B,(a+|m|)^2),\quad r=\min(s,n),\qquad
+ t=\frac{\min(s,n+C)-r}{C}=\min(1,(s-n)_+/C).
+$$
+Here $C>0$. A crossing means $v>\max(m,\tau)$. A miss is its complement. The parent residual cost is bounded below by
+$$
+      tV+
+       \begin{cases}
+          B-tC &\text{on a crossing},\\
+          r    &\text{on a miss}.
+       \end{cases}                                               \tag{46}
+$$
+Indeed on a crossing the true CART split costs at least $(a+v)^2\ge B$, even before the children. On any negative win $v\ge |m|$ so the cost is at least $s$. On agreement it is $\min(B,n+V)$. Thus on a miss one can use $\min(s,n+V)$, a concave function of $V$ with chord $r+tV$. The term $tV$ is present on both outcomes, so for the mean at a pin one may replace $V$ by a lower mean $k$ given just that pin and the incoming tests. In particular each child uses the upper tests only.
+
+The two resulting prices dominate $G+k$ and $d+k$ respectively for $d\le\min(n,s-C)$, which includes the earlier local floor. For the miss use $r+tC\ge d+C$ and $t\le1$. For the crossing subtract $(1-t)(C-k)$ from the improvement to get zero. The chord also maximizes the price on a miss at each $k\in[0,C]$ among affine minorants on this interval. This last assertion is only about the miss, since assigning no child credit can give more on a crossing.
+
+One may use (46) inside (29). First take the true lower mean $k$ on the two arms using only the available history and pin. Both $t$ and the two terms after $tV$ are common to every mixture component. Replace $V$ in the integral by $k$ before mixing. One may now weaken $k$ separately under each component. In contrast, optimizing a coefficient separately for each component **before** replacing $V$ would require control of the joint law of $V$ and the negative test under those components.
+
+### Enclosing the two prices on a box
+
+Take $B_-\le B$, $C_+\ge C$, $n_-\le n$, $s_-\le s$ and $w_+\ge(a+|m|)^2$, all nonnegative. Write $[x]_0^1=\min(1,\max(0,x))$. With a common $0\le k\le C$ the following are lower estimates for the two prices in (46) including the child terms,
+$$
+ \begin{aligned}
+    P&= B_- - u(C_+-k),
+       &u&=[(\min(B_-,w_+)-n_-)/C_+]_0^1,\\
+    Q&= \min(s_-,n_-)+j k,
+       &j&=[(s_--n_-)/C_+]_0^1 .
+ \end{aligned}                                                    \tag{47}
+$$
+For $P$ use $tC\le uC_++B-B_-$, since the two minima and the positive part change by at most the increase of $B_-$. If $t\ge u$, subtract $tk$ on the left and $uk$ on the right. If $t<u$ use $t(C-k)\le u(C_+-k)$ directly. For $Q$ the lower chord is below $\min(s,n+V)$ at both $0$ and $C$ and therefore below its chord on that interval.
+
+One may raise $P$ to the previous lower bound on $G+k$, and decrease $Q$ to $\min(P,Q)$. With these choices (15) and the ratio improvement apply at the **same atom mass**. Use the better of the previous rounded atom price and the new one at that mass. To see this, the true conditional floor is always the one in (46) with the true crossing and miss probabilities. Each pair gives a lower estimate on the same two terms, so the true surplus dominates both atom inequalities at every proposed price below the crossing floor. In (17) the larger price still has its required conditional interpretation. On infeasible pins there is no child estimate to improve.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two outcomes of (46), the comparison with the original charge and the two box steps in `WallStep.stop_chord`, `WallStep.stop_original`, `WallStep.stop_lower` and `WallStep.stop_upper`. The bounds on the costs, the chord endpoint comparisons, the inequality on $tC$ and the probabilistic inputs are hypotheses or on paper.
