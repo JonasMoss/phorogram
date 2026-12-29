@@ -48,23 +48,28 @@ private theorem pair_moment {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   unfold C at *
   nlinarith only [h2,one_le_pow₀ (by norm_num : (1:ℝ) ≤ 2) (n := J)]
 
-theorem visit_physical {m M E D R β₀ : ℝ} (hm : 0 < m) (hM : m ≤ M)
-    (hR : 1 ≤ R) (hb : 0 ≤ β₀) :
-    ∃ H : ℝ, 0 ≤ H ∧ ∀ {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)]
+/-- Keep the energy factor fixed while varying the slopes and the length
+bound, as required for the change of units in Lemma 2(ii). -/
+theorem visit_physical_uniform {m M : ℝ} (hm : 0 < m) (hM : m ≤ M) (F : ℝ) :
+    ∃ H : ℝ, 0 ≤ H ∧ ∀ {E D R β₀ : ℝ}, 1 ≤ R → 0 ≤ β₀ →
+      visitFactor m M D E R β₀ = F →
+      ∀ {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)]
       {n : ℕ} {T G A B w : ℝ}, VisitData f n T G A B m M E R →
       M*R/T ≤ 1/2 → 0 < w → w ≤ R → 2 ≤ (n:ℝ)*(m*w/T) →
       ∃ V : (Fin n → ℝ) → ℝ, Measurable V ∧ (∀ z, 0 ≤ V z) ∧
         Integrable (fun z => V z ^ 2) (iidLaw (densLaw f) n) ∧
-        (∫ z, V z ^ 2 ∂iidLaw (densLaw f) n) ≤ H/w ∧
+        (∫ z, V z ^ 2 ∂iidLaw (densLaw f) n) ≤ H*R/w ∧
         ∀ᵐ z ∂iidLaw (densLaw f) n, ∀ {a : ℝ} {x : ℕ → ℝ} {j : ℕ},
           VisitFit z T G a A B D β₀ x j → (knotVisits x j A B T w : ℝ) ≤ V z := by
   obtain ⟨H,hH,hroot⟩ := visit_root
-  let K := 2*visitFactor m M D E R β₀
   have hM' := hm.trans_le hM
+  refine ⟨(3+24*(2*F)^2*H)*(4*M/m),by positivity,?_⟩
+  intro E D R β₀ hR hb hF
+  rw [← hF]
+  let K := 2*visitFactor m M D E R β₀
   have hr := zero_lt_one.trans_le hR
   have hK : 0 ≤ K := mul_nonneg (by norm_num)
     (zero_le_one.trans (visitFactor_ge hm hM'.le hr.le hb))
-  refine ⟨(3+24*K^2*H)*(4*M*R/m),by positivity,?_⟩
   intro f _ n T G A B w h hbig hw hwR hc
   obtain ⟨d,J,hd,hsize,hwidth,hJ,hf⟩ := visit_scales h.time hm hM hR hbig hw hwR hc
   have hspan : visitClock f B - visitClock f A ≤ width d := by
@@ -89,5 +94,18 @@ theorem visit_physical {m M E D R β₀ : ℝ} (hm : 0 < m) (hM : m ≤ M)
   · filter_upwards [h₁,h₂] with z hz hz' a x j hx
     exact knotVisits_le_pair h.cont hm h.lower h.start h.stop h.time hw hwidth hcov
       (hz hx) (hz' hx)
+
+theorem visit_physical {m M E D R β₀ : ℝ} (hm : 0 < m) (hM : m ≤ M)
+    (hR : 1 ≤ R) (hb : 0 ≤ β₀) :
+    ∃ H : ℝ, 0 ≤ H ∧ ∀ {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)]
+      {n : ℕ} {T G A B w : ℝ}, VisitData f n T G A B m M E R →
+      M*R/T ≤ 1/2 → 0 < w → w ≤ R → 2 ≤ (n:ℝ)*(m*w/T) →
+      ∃ V : (Fin n → ℝ) → ℝ, Measurable V ∧ (∀ z, 0 ≤ V z) ∧
+        Integrable (fun z => V z ^ 2) (iidLaw (densLaw f) n) ∧
+        (∫ z, V z ^ 2 ∂iidLaw (densLaw f) n) ≤ H/w ∧
+        ∀ᵐ z ∂iidLaw (densLaw f) n, ∀ {a : ℝ} {x : ℕ → ℝ} {j : ℕ},
+          VisitFit z T G a A B D β₀ x j → (knotVisits x j A B T w : ℝ) ≤ V z := by
+  obtain ⟨H,hH,h⟩ := visit_physical_uniform hm hM (visitFactor m M D E R β₀)
+  exact ⟨H*R,mul_nonneg hH (zero_le_one.trans hR),h hR hb rfl⟩
 
 end OracleCount.GridCone
