@@ -102,6 +102,10 @@ open OracleCount.GridCone
 #print wideAt
 #print returnControl
 #check stable_returns
+#print returnPair
+#print returnOpt
+#print returnAlt
+#check stable_return_count
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -602,3 +606,5 @@ open OracleCount.GridCone
 #print axioms stable_wide_outside
 #print axioms wideOutside.returns
 #print axioms stable_returns
+#print axioms returnControl.count
+#print axioms stable_return_count
