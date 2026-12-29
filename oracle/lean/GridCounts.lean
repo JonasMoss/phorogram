@@ -13,6 +13,7 @@ public import GridCounts.VisitCover
 public import GridCounts.VisitExample
 public import GridCounts.FlatCover
 public import GridCounts.FlatExample
+public import GridCounts.LongSteepCover
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -55,6 +56,11 @@ GridCounts.FlatFixed proves the zero-price second moment of Lemma 2(ii).
 GridCounts.FlatCover charges all flat gaps together at order δ^(8/15) J.
 GridCounts.VisitExample and GridCounts.FlatExample check the linear
 and uniform densities on an integer grid.
+GridCounts.LongSample bounds all bins meeting a trimmed steep interval.
+GridCounts.LongComparison compares occupied bins to constrained window
+counts for all pilots with controlled slope errors and all ties.
+GridCounts.LongTiling constructs the windows on each steep piece.
+GridCounts.LongSteepCover checks the full cover for the linear law.
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.

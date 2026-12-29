@@ -8,6 +8,7 @@ import GridCounts.VisitCover
 import GridCounts.VisitExample
 import GridCounts.FlatCover
 import GridCounts.FlatExample
+import GridCounts.LongSteepCover
 
 open OracleCount.GridCone
 
@@ -652,3 +653,82 @@ open OracleCount.GridCone
 #print axioms visit_gap_union
 #print axioms sample_flat_gaps
 #print axioms sample_windows_flat
+
+#check SteepOn
+#check LongAccuracy
+#check LongTests
+#check SteepCore
+#check LongPilot
+#check NoLongBins
+#check SteepOn.mean_gap
+#check SteepOn.three_cuts
+#check long_bin_bound
+#check sample_long_noise
+#check sample_long_bins
+
+#print axioms binMean_sub
+#print axioms SteepOn.mean_gap
+#print axioms long_mean_error
+#print axioms SteepOn.three_cuts
+#print axioms long_split_bound
+#print axioms BestPath.long_split
+#print axioms long_grid_right
+#print axioms long_grid_middle
+#print axioms long_grid_cuts
+#print axioms long_grid_overlap
+#print axioms BestPath.long_tests
+#print axioms LongTests.inside
+#print axioms LongTests.crossing
+#print axioms LongPilot.oracle
+#print axioms long_bin_bound
+#print axioms SampleRegime.long_width
+#print axioms long_noise_grid
+#print axioms long_grid_union
+#print axioms long_noise_union
+#print axioms long_grid_probability
+#print axioms long_noise_parameters
+#print axioms sample_long_noise
+#print axioms LongPilot.relax
+#print axioms sample_long_bins
+
+#check pathBins
+#check SampleWindow.Guarded
+#check GuardedCover
+#check GuardedCover.cost
+#check GuardedCover.bracket
+#check sample_grid_occupied
+#check BestPath.pathBins_partition
+#check BestPath.long_occupied
+#check NoLongBins.window_fit
+#check sample_guarded_windows
+#check linear_long_bins
+
+#print axioms SampleRegime.long_many
+#print axioms sample_grid_occupied
+#print axioms long_miss_meas
+#print axioms long_miss_ae
+#print axioms long_sampleMass
+#print axioms BestPath.long_occupied
+#print axioms BestPath.pathBins_partition
+#print axioms LongPilot.slope
+#print axioms LongPilot.physical
+#print axioms NoLongBins.window_fit
+#print axioms BoundedSlope.weaken
+#print axioms LongPilot.global_slope
+#print axioms GuardedCover.density_flat
+#print axioms GuardedCover.pilot_flat
+#print axioms guarded_comparison
+#print axioms sample_guarded_windows
+#print axioms linear_long_bins
+
+#check SteepTiling
+#check sample_steep_tiles
+#check sample_steep_cover
+#check linear_guarded_cover
+
+#print axioms long_grid_tiles
+#print axioms long_guard_scales
+#print axioms guarded_sites
+#print axioms sample_steep_tiles
+#print axioms sample_steep_cover
+#print axioms linear_guarded_cover
