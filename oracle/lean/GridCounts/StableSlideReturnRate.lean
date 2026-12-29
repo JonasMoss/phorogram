@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-private theorem slide_return_budget {d M : ℕ} {u t L e : ℝ}
+theorem slide_return_budget {d M : ℕ} {u t L e : ℝ}
     (ht : 0 < t) (hut : u*t^5 = 1) (hM : 0 < M)
     (he : e ≤ 1/2^(5*d)/M*L*u) :
     2*(M:ℝ)*e/(1/t^6) ≤ 2*L*t/2^(5*d) := by

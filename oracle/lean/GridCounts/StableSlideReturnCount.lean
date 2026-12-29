@@ -58,7 +58,7 @@ private theorem slideClear.splice {v : ℕ → (ℝ → ℝ) → ℤ} {i a f c d
   rw [ht'] at hmem
   exact clear _ (by omega) hmem
 
-private theorem slide_charge {I U : Finset ℕ} {M : ℕ} {W : ℝ → ℝ}
+theorem slide_charge {I U : Finset ℕ} {M : ℕ} {W : ℝ → ℝ}
     (hf : (S ∩ Set.Icc 0 r).Finite) (hx : Route S 0 r x j)
     (hy : Route S 0 r y m) (hγ : 0 < γ)
     (h : ∀ i ∈ I, i ∉ U →
