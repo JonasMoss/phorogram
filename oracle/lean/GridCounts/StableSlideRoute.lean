@@ -20,7 +20,7 @@ namespace OracleCount.GridCone
 
 variable {S T : Set ℝ} {l r D γ : ℝ} {x y : ℕ → ℝ} {W : ℝ → ℝ} {j m i : ℕ}
 
-private theorem segment_subset (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
+theorem slide_segment_subset (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
     (hl : l ∈ S) (hr : r ∈ S) (hlr : l ≤ r) (F : ℝ → ℝ → ℝ) :
     segmentValue T l r F ≤ segmentValue S l r F := by
   obtain ⟨x,j,hx,_,he⟩ := mem_routeCosts.mp
@@ -28,7 +28,7 @@ private theorem segment_subset (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
   exact (segment_min hf (hsub hl) (hsub hr) hlr F).2
     (mem_routeCosts.mpr ⟨x,j,⟨hx.left,hx.right,fun n hn => hsub (hx.mem n hn),hx.inc⟩,trivial,he⟩)
 
-private theorem Route.segment_part (hx : Route T l r x j) (hs : (S ∩ Icc l r).Finite)
+theorem Route.slide_segment_part (hx : Route T l r x j) (hs : (S ∩ Icc l r).Finite)
     {a b : ℕ} (hab : a ≤ b) (hb : b ≤ j) (hm : ∀ n, a ≤ n → n ≤ b → x n ∈ S)
     (F : ℝ → ℝ → ℝ) : segmentValue S (x a) (x b) F ≤ pathCost F x a b := by
   let z (n : ℕ) := x (a+n)
@@ -58,10 +58,10 @@ theorem turnNear.slide_floor (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
   have hm : segmentValue S l r F ≤ segmentValue T l r F + γ :=
     ((hys.minimum (P := fun _ _ => True) trivial hs F).2
       (mem_routeCosts.mpr ⟨y,m,hys,trivial,rfl⟩)).trans hy.2
-  have h₀ := segment_subset
+  have h₀ := slide_segment_subset
     (hf.subset (inter_subset_inter_right _ (Icc_subset_Icc le_rfl ha.2.2)))
     hsub hl ha.1 ha.2.1 F
-  have h₁ := segment_subset
+  have h₁ := slide_segment_subset
     (hf.subset (inter_subset_inter_right _ (Icc_subset_Icc hb.2.1 le_rfl)))
     hsub hb.1 hr hb.2.2 F
   have h₂ := edgeExcess_nonneg hf (hsub hl) ha' hp hap F
@@ -85,13 +85,13 @@ theorem turnNear.freeSlide (hD : 0 < D) (hf : (T ∩ Icc l r).Finite) (hsub : S 
   · exact (mul_div_cancel₀ _ (sub_pos.mpr h₁).ne').symm
   · let F := fee W id 0
     have hs := hf.subset (inter_subset_inter_left _ hsub)
-    have hleft := hx.1.segment_part hs (Nat.zero_le i) (by omega)
+    have hleft := hx.1.slide_segment_part hs (Nat.zero_le i) (by omega)
       (fun n _ hn => hxS n (by omega) (by omega)) F
-    have hright := hx.1.segment_part hs hi le_rfl
+    have hright := hx.1.slide_segment_part hs hi le_rfl
       (fun n hn hn' => hxS n hn' (by omega)) F
     rw [hx.1.left] at hleft
     rw [hx.1.right] at hright
-    have hm := segment_subset hf hsub (hys.left ▸ hys.mem 0 (Nat.zero_le m))
+    have hm := slide_segment_subset hf hsub (hys.left ▸ hys.mem 0 (Nat.zero_le m))
       (hys.right ▸ hys.mem m le_rfl) ((hx.1.site hi).2.1.trans (hx.1.site hi).2.2) F
     have hc : pathCost F x 0 j ≤ segmentValue T l r F + γ := hx.2
     rw [← pathCost_add F x (Nat.zero_le (i+2)) hi,
