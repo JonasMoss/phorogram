@@ -1950,19 +1950,26 @@ where $x$ denotes the identity function and $W(f)=\int f\,dW$
 is read by parts at random step functions. Put
 $$
  A=\langle x,u-g\rangle,\qquad
- \mu=\sqrt{d^3/2},\qquad
- \gamma_d=\mu\frac{\varphi(\mu)}{\bar\Phi(\mu)}-\mu^2.
+ \mu=\sqrt{d^3/2},\quad \alpha=\sqrt\lambda,\quad b=\mu+\alpha,\quad
+ \rho_b=\varphi(b)/\bar\Phi(b),\quad
+ \gamma=\mu(\rho_b-\mu),\quad \beta=b\rho_b-\mu^2.
 $$
-Then $A\ge0$, $0<\gamma_d<1$ and
+Write $P$ for the number of pools containing at least two bins.
+Then $A\ge0$ and
 $$
- \begin{aligned}
- E(R_\pi-R_\nu)&\ge ED+EA, & EA&\ge\gamma_d EH,\\
- E(N_\pi-N_\nu)&\ge
- (1+d^3/2+\gamma_d) ED \qquad (d\ge1).
- \end{aligned} \tag{PR}
+ E(R_\pi-R_\nu)\ge ED+EA,\qquad EA\ge\gamma EH.
+ \tag{PR}
 $$
-The first line holds at every positive floor. All coefficients
-are sharp for $L=2d$ at price zero.
+If $d\ge1$ and $\alpha\le\mu$, we also have
+$$
+ E(R_\pi-R_\nu)\ge ED+\beta EP,\qquad
+ E(N_\pi-N_\nu)\ge (1+\mu^2+\min(\beta,d^3))ED.
+ \tag{PP}
+$$
+When $\beta\le d^3$ this gives the sharp noise coefficient
+$1+b\rho_b$. This case includes all prices up to $1.48$ at
+$d\ge1.9$, and up to $0.64$ at $d\ge1.5335$. At zero price
+$\gamma=\beta<1$, so it covers every $d\ge1$ there.
 The loss comparison with independently refitted
 heights can be made on the monotone coarsening, crediting a full
 unit of risk for every deleted bin in expectation. In particular
@@ -1975,19 +1982,19 @@ An independent AI agent checked this argument. No human has read this.
 and on their common refinement let $Y=x+W$ denote the data in
 orthonormal white noise coordinates, with $x$ projected onto the
 refinement. Use weights proportional to
-$\exp(\beta(\|P_\pi Y\|^2-\lambda m_\pi)/2)$, and denote expectation
-including this draw by $E_\beta$. Suppose $T$ on the refinement
+$\exp(\tau(\|P_\pi Y\|^2-\lambda m_\pi)/2)$, and denote expectation
+including this draw by $E_\tau$. Suppose $T$ on the refinement
 is Lipschitz and monotone in the sense
 $\langle Tf-Th,f-h\rangle\ge0$. For $g=P_\pi Y$,
 $$
- E_\beta W(Tg)\ge E_\beta\operatorname{div}_Y(T(P_\pi Y)).
+ E_\tau W(Tg)\ge E_\tau\operatorname{div}_Y(T(P_\pi Y)).
  \tag{ST}
 $$
 Indeed Gaussian integration by parts gives an extra term
-$\beta E_\beta\langle Tg-Tg',g-g'\rangle/2\ge0$ where $g'$
+$\tau E_\tau\langle Tg-Tg',g-g'\rangle/2\ge0$ where $g'$
 is a second conditionally independent draw. Lipschitz functions
 are differentiable almost everywhere and the terms are
-integrable by at most quadratic growth. Let $\beta$ increase to infinity.
+integrable by at most quadratic growth. Let $\tau$ increase to infinity.
 Distinct
 partitions tie with probability zero, so (ST) holds at the winner.
 
@@ -2037,16 +2044,11 @@ $$
  \Delta_i=(l_i+l_{i+1})/2\ge d,\qquad
  \theta_i=1/l_i+1/l_{i+1}\le 2/d.
 $$
-Trapezoid integration and summation by parts give
+For $J_i=g_{i+1}-g_i$, trapezoid integration and summation
+by parts give
 $$
- \begin{aligned}
- A&=\sum_i \Delta_i V_i,\\
- W(v_h)&=\int V_h+\langle v,v_h\rangle\\
- &=\sum_i\left[\Delta_i H_i+
- V_i\left(\frac{H_i-H_{i-1}}{l_i}
-           +\frac{H_i-H_{i+1}}{l_{i+1}}\right)\right]\\
- &\le\sum_i(\Delta_i+\theta_i V_i)\min(h,V_i).
- \end{aligned}
+ A=\sum_i \Delta_i V_i,\qquad
+ W(v_h)=\int V_h+\langle g,v_h\rangle=\sum_i(\Delta_i-J_i)H_i.
 $$
 For fixed $\pi$ the divergence of $v_h$ in the data is the
 number of internal cuts with $0<H_i<h$. In fact the map
@@ -2057,66 +2059,168 @@ projection onto the space of variations of its free vertices.
 The exceptional boundaries have measure zero for the full
 Gaussian data on the bin space.
 
-At any strict downward jump we have $H_i>0$. Otherwise the
-right derivative of the energy $\int (V_h'-g)^2$ in $H_i$
-would be
-$$
- 2(-H_{i-1}/l_i-H_{i+1}/l_{i+1}-g_i+g_{i+1})<0.
-$$
-Apply (ST) to $v_h$. Since $H_i\le V_i$,
-$$
- E\sum_{g_i>g_{i+1}}1_{\{h>V_i\}}
- \le E\sum_i(\Delta_i+\theta_i V_i)\min(h,V_i).
- \tag{CP}
-$$
+**Nested ceilings.** The capped maps satisfy
+$0\le V_k-V_h\le k-h$ for $0\le h\le k$, taking $v_0=0$.
+Use the same minimum and maximum comparison for the first
+assertion. For the second compare $V_h$ with
+$\max(V_h,V_k-k+h)$ and $V_k$ with
+$\min(V_k,V_h+k-h)$. Again the sum of energies is unchanged.
+The free vertices of $V_h$ therefore stay free at level $k$.
+By the derivative formula above, the map $g\mapsto v_k-v_h$
+is monotone. Indeed on a fixed common refinement its derivative
+on each affine piece is the difference of nested orthogonal
+projections, hence positive semidefinite. Integrate on segments
+and extend by continuity. The same argument applies to $v-v_h$.
 
-**Integrating the ceiling.** Set $q(z)=dz+z^2/d$,
-$I_j=\int_0^\infty z^j e^{-q(z)}\,dz$. Completing the square
-and integrating by parts give $\gamma_d=d I_1/I_0$.
-It lies strictly between zero and one, since
-$I_0=d I_1+2I_2/d$. Write $K=1/\gamma_d$ and take
+Use finite menus closed under merging neighbouring bins,
+which can increase to a dense family as below. At a winning
+cut write $J_i=g_{i+1}-g_i$. The merge comparison gives
+$|J_i|\ge\alpha\sqrt{\theta_i}$. Put
 $$
- f(z)=\frac{K d^2}{2}-
- \left(1+\frac{K d^3}{2}\right)
- \int_0^\infty e^{-q(t)-2zt/d}\,dt .
+ t=\alpha\sqrt{d/2}.
 $$
-This bounded increasing concave function has $f(0)=0$ since
-$1=dI_0+2I_1/d$. The integral equals
-$e^{q(z)}\int_z^\infty e^{-q(t)}\,dt$. Thus
+Then $|J_i|\ge\theta_i t$. At the ceiling $t$ the exact solution
+is $V_t(x_i)=t1_{\{J_i<0\}}$, by testing the sign of the
+energy derivative at each vertex. Half that derivative is
+$J_i+\theta_i H_i-H_{i-1}/l_i-H_{i+1}/l_{i+1}$, so a
+positive jump pins the vertex to zero and a negative jump
+pins it to the ceiling. Ties have probability
+zero. Thus the divergence there is zero and (ST) gives
 $$
- f'(z)=1+(d+2z/d)f(z)-Kdz,\qquad f'(0)=1.
+ E W(v-v_t)\ge ED,\qquad
+ W(v_t)=t\sum_{J_i<0}(\Delta_i+|J_i|).
+ \tag{P1}
 $$
-Integrate (CP) against the probability density $-f''(h)$ on
-$h>0$. The left becomes $E\sum_{g_i>g_{i+1}} f'(V_i)$, the
-right becomes $E\sum_i(\Delta_i+\theta_i V_i) f(V_i)$.
-As $f(z)\le z$, the differential equation gives
-$$
- (\Delta_i+\theta_i z) f(z)
- \le K\Delta_i z+f'(z)-1 .
-$$
-Indeed the difference of the right side and left side is
-$(\Delta_i-d)(Kz-f(z))+(2/d-\theta_i)zf(z)\ge0$.
-The terms $f'(V_i)-1$ at all cuts without a downward jump are nonpositive.
-Cancelling the common sum therefore gives $K EA\ge EH$.
+At all downward jumps $V_i\ge t$ and $|J_i|\le\theta_i V_i$
+by the uncapped energy derivative. For any $k>t$ apply (ST) to
+$v_k-v_t$, observing that
+$W(v_k)=\sum_i(\Delta_i-J_i)V_k(x_i)$.
+If $J_i<0$ and $V_i<k$ then this vertex is free at $k$.
+Indeed $V_k(x_i)<k$ by comparison. A lower constraint
+$V_k(x_i)=0$ is impossible since the right derivative of
+the energy there is
+$2(J_i-V_k(x_{i-1})/l_i-V_k(x_{i+1})/l_{i+1})<0$.
+At the upward cuts $V_k(x_i)\le\min(k-t,V_i)$.
 
-**Noise and sharpness.** A pool of $k\ge2$ original bins
-increases $B$ by at least $d^3(k^3-k)/12$, by expanding the cube.
-It contains at least one downward jump, since the fit has no
-equal neighbouring values almost surely. Hence per deleted bin
-the increase in $B$ plus the credit $\gamma_d H$ is at least
+**A translated ceiling law.** Use a bounded increasing concave
+function $f$ satisfying
 $$
- d^3 k(k+1)/12+\gamma_d/(k-1)\ge d^3/2+\gamma_d
- \qquad(d\ge1).
+ f(0)=0,\qquad f'(z)=1+(d+2V/d)f(z)-dV/\gamma,
+ \qquad V=z+t .
 $$
-For $k\ge3$ use $(k+3)(k-1)\ge12$ and $\gamma_d<1$.
-Add $E(B_\nu-B_\pi)$ to the first inequality of (PR)
-to get the last one. For $L=2d$ at price zero the two equal
-bins win almost surely. Their right minus left empirical
-height is $\sqrt{2/d}(Z+\mu)$ for standard normal $Z$, so
-$D=H=1_{\{Z<-\mu\}}$ and $A=\mu(-Z-\mu)_+$.
-The Gaussian tail integral gives $EA=\gamma_d EH$.
-The Stein inequality on the uncapped residual is equality
-since the two bins are deterministic, proving sharpness.
+Indeed with $q(V)=dV+V^2/d$ take
+$$
+ f(z)=\frac{d^2}{2\gamma}-
+ \left(1+\frac{d^3}{2\gamma}\right)
+ \int_0^\infty e^{-q(w)-2Vw/d}\,dw.
+$$
+Completing the square shows
+$\gamma=d\int_t^\infty V e^{-q(V)}dV/\int_t^\infty e^{-q(V)}dV$,
+which gives $f(0)=0$ by integration by parts.
+Integrate the preceding Stein bound against the nonnegative
+weight $-f''(k-t)\,dk$ on $k>t$. The integral of
+$\min(k-t,z)$ against this weight equals $f(z)$ by parts,
+since $f(0)=0$ and $f'(\infty)=0$. This gives
+$$
+ E\sum_{J_i<0} f'(V_i-t)
+ \le E\sum_{J_i<0}(\Delta_i+|J_i|) f(V_i-t)
+       + E\sum_{J_i>0}(\Delta_i-J_i)_+ f(V_i).
+ \tag{P2}
+$$
+Write $K=(1+\alpha/\mu)\gamma$ and
+$\Gamma=b(\rho_b-b)$. Then $0<\Gamma<1$ since a standard normal conditioned to
+exceed $b$ has mean $\rho_b>b$ and positive variance
+$1-\rho_b(\rho_b-b)$. Also $K f'(0)=\Gamma$ and
+$K=\alpha b+\Gamma$, so $\gamma f(z)\le Kf(z)\le z$.
+At a downward jump put $V=V_i$, $z=V-t$, $X=|J_i|$,
+$\Delta=\Delta_i$ and $Q=1-f'(z)+(\Delta+X)f(z)$.
+The differential equation and $X\le2V/d$ give
+$\gamma Q\le \Delta V$. At an upward jump
+$\gamma (\Delta_i-J_i)_+ f(V_i)\le\Delta_i V_i$.
+This proves $EA\ge\gamma EH$ by (P2).
+
+**Paying for each pool.** Suppose $d\ge1$ and $\alpha\le\mu$,
+so $2t/d^2\le1$. We show
+$$
+ EA+E W(v_t)\ge\beta EP .
+$$
+Indeed (P2) allows a charge of $K$ per downward jump by
+paying $KQ$ at each such jump and $K(\Delta_i-J_i)_+ f(V_i)$
+at the upward jumps. Add $dt$ per downward jump, giving
+$dt+K=\beta$. We may lose part of this amount in pools with
+more than one downward jump.
+
+At a downward jump the available amount from $A+W(v_t)$
+less $dt+KQ$ is, by the differential equation,
+$$
+ \Delta V+t(\Delta+X)-dt-KQ
+ =(\Delta-d)(V+R)+R(X-2V/d),\qquad R=t-K f(z).
+$$
+If $R\le0$, both terms on the right are nonnegative since
+$Kf(z)\le z$. Otherwise
+$$
+ X=\theta_i V-V_{i-1}/l_i-V_{i+1}/l_{i+1},
+ \qquad \theta_i\ge2/\Delta.
+$$
+Substitution gives a lower bound of
+$$
+ (\Delta-d)(V+R-2VR/(d\Delta))
+       -t(V_{i-1}/l_i+V_{i+1}/l_{i+1}).
+$$
+The first term is nonnegative since $R\le t$. In a pool with
+just one downward jump, each neighbour with positive primitive
+is an upward jump. There the unused amount is at least
+$$
+ \Delta_j V_j-K(\Delta_j-J_j)_+ f(V_j)
+ \ge \min(J_j,\Delta_j)V_j\ge t\theta_j V_j
+$$
+because $t\theta_j\le d$. This covers the two subtractions.
+The primitive is zero at the ends of a pool.
+
+For a pool with several downward jumps, return to the expression
+with $R>0$ and use $X\ge\theta_i t\ge2t/\Delta$ instead.
+The lower bound becomes
+$$
+ (\Delta-d)(V+R-2tR/(d\Delta))-(2z/d)R\ge -(2z/d)R .
+$$
+Since $(d+2V/d)R=K(1-f'(z))-dz\le K-dz$, the loss at
+each downward jump is at most
+$$
+ \frac{2z(K-dz)}{d^2+2t}\le\frac{K^2}{4\mu b}\le\beta/2.
+$$
+Indeed $(2\mu-\alpha)b\ge2\mu^2\ge1>\Gamma$ gives
+$K=\alpha b+\Gamma\le2\mu b$, and $K\le\beta$. The total
+remaining credit is at least $\beta$ for this pool too. Every
+pool of two or more bins has a downward jump, since adjacent
+bin values are distinct almost surely. This proves the claim.
+
+**Noise and sharpness.** Use (P1) and $R_\pi-R_\nu=W(v)+A$
+to get the loss bound in (PP). A pool of $k\ge2$ bins increases
+$B$ by at least $d^3(k^3-k)/12$ by expanding the cube. This is
+at least $(k-1)\mu^2+(k-2)d^3$, so adding the credit $\beta$
+pays at least $(k-1)(\mu^2+\min(\beta,d^3))$. Add
+$E(B_\nu-B_\pi)$ to the loss bound.
+
+For $L=2d$ the candidate split has right minus left empirical
+height $\sqrt{2/d}(Z+\mu)$ for standard normal $Z$. It wins
+with a downward jump exactly on $Z<-b$, when $D=P=H=1$.
+Conditionally, $A=\mu(-Z-\mu)$ has mean $\gamma$, and the
+removed squared noise $Z^2$ has mean $1+b\rho_b$. Otherwise
+all differences vanish. This proves sharpness for the stated
+noise coefficient and for the second inequality in (PR).
+For $L=2d$ at price zero (PR) has equality throughout.
+
+**Checking the price ranges.** Write
+$I_j=\int_0^\infty z^j e^{-bz-z^2/2}\,dz$. Then
+$\Gamma=b I_1/I_0$ and $I_4=(b^2+3)I_0-(b^3+5b)I_1>0$
+by integration by parts. Thus
+$$
+ d^3-\beta>2\mu^2-2\mu\alpha-\alpha^2-1+2/(b^2+5).
+$$
+The right side decreases in $\alpha$ and increases in $\mu$
+for $0\le\alpha\le\mu$, $\mu\ge1$. For the two quoted ranges
+it exceeds zero by substitution at $(\mu,\alpha)=(1.851,1.217)$
+and $(1.34,0.8)$ respectively.
 
 **Continuum cuts.** Increase the finite menus to a dense union
 in all the feasible cut simplices. The empirical winner is almost
