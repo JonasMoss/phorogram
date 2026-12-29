@@ -17,7 +17,7 @@ Gaussian mass from the empirical bridge. The cheaper sample price
 then bounds the Gaussian count by three times the sample budget.
 -/
 
-open Real Set MeasureTheory ProbabilityTheory Filter
+open Asymptotics Real Set MeasureTheory ProbabilityTheory Filter
 open scoped Topology NNReal ENNReal Classical
 noncomputable section
 @[expose] public section
@@ -38,9 +38,11 @@ theorem moment_mesh (hg : SampleRegime cubeTime G) (R : ℝ) :
 
 /-- Uniform in the center, the grid window, the slope and the signed
 price. The product law is the grid marginal at a fixed slope. -/
-theorem drift_second (hf : ContDiffOn ℝ 1 f (Icc 0 1))
+theorem drift_second_of_rates (hf : ContDiffOn ℝ 1 f (Icc 0 1))
     (hp : ∀ u ∈ Icc (0:ℝ) 1, 0 < f u) (hg : SampleRegime cubeTime G)
-    (ha : a < 7/11) (hG : ∀ᶠ n : ℕ in atTop, G n ≤ (n:ℝ)^a)
+    (hgrid : (fun n => (G n/cubeTime n)^((4:ℝ)/5)*log (G n/cubeTime n)) =o[atTop] cubeTime)
+    (hsmall : ∀ H : ℝ, ∀ᶠ n in atTop, H*(G n/cubeTime n)*
+      stepRate (G n/cubeTime n) 1 (log (n:ℝ)/cubeTime n) (stepOmega 0 n) ≤ 1/2)
     (hR : 0 ≤ R) (hD : 0 ≤ D) (hb : 0 ≤ β₀) :
     ∃ B > (0:ℝ), ∀ᶠ n in atTop,
       let T := cubeTime n
@@ -54,11 +56,11 @@ theorem drift_second (hf : ContDiffOn ℝ 1 f (Icc 0 1))
   obtain ⟨C,hC,K,hK,hcouple⟩ := moment_bridge hf' hF hR
   obtain ⟨H,hH,hctrl⟩ := step_control hD hR hC.le (show 0 ≤ β₀+1 by positivity)
   obtain ⟨B,hB,hbudget⟩ := step_budget_moment hf.continuousOn hp hg
-    (step_grid_small hg ha hG) hD hF.nonneg hb hR
+    hgrid hD hF.nonneg hb hR
   refine ⟨9*B+K,by positivity,?_⟩
   filter_upwards [hcouple,hbudget,moment_mesh hg R,hg.root,hg.size,
     hg.fine.eventually_ge_atTop 1,eventually_gt_atTop 0,
-    step_small_price hg ha hG (le_refl 0) H,
+    hsmall H,
     (stepOmega_tendsto 0).eventually (gt_mem_nhds zero_lt_one)]
     with n hcouple' hbudget' hmesh hT hgn hΛ hn hsmall homega
   intro T Λ k l r x s β t ht hk hs hβ
@@ -85,5 +87,20 @@ theorem drift_second (hf : ContDiffOn ℝ 1 f (Icc 0 1))
   exact hc.trans (StepControl.window
     (hctrl hT (cubeTime_cube n) hΛ hlr.le hw hu homega.le hq hq hdq hclose)
     hn hT hΛ hH.le hu ho hsmall hlr hq hx hβ hy hy' (Or.inr hopt)).1
+
+/-- Polynomial grids below the Theorem 2 exponent. -/
+theorem drift_second (hf : ContDiffOn ℝ 1 f (Icc 0 1))
+    (hp : ∀ u ∈ Icc (0:ℝ) 1, 0 < f u) (hg : SampleRegime cubeTime G)
+    (ha : a < 7/11) (hG : ∀ᶠ n : ℕ in atTop, G n ≤ (n:ℝ)^a)
+    (hR : 0 ≤ R) (hD : 0 ≤ D) (hb : 0 ≤ β₀) :
+    ∃ B > (0:ℝ), ∀ᶠ n in atTop,
+      let T := cubeTime n
+      let Λ := G n/T
+      ∀ {k : ℕ} {l r x s β : ℝ} {t : Fin (k+1) → Icc l r},
+        WindowGrid T Λ x R t → 0 < k → |s| ≤ D → |β| ≤ β₀ →
+        binMoment ((normalProduct (gridDrift f T x s t) (gridVariance f T t)).map gridPath)
+          Λ s (β*Λ^(-(6:ℝ)/5)) 2 ≤ B :=
+  drift_second_of_rates hf hp hg (step_grid_small hg ha hG)
+    (step_small_price hg ha hG (le_refl 0)) hR hD hb
 
 end OracleCount.GridCone
