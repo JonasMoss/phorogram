@@ -3049,6 +3049,27 @@ or the comparison of the Poisson expectations.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodLocalScore</code>.
 
+**Lean.** The finite-sum form of (33) holds for each fixed path.
+Write $y_z=\phi_t(z)$ in the original coordinates on $[0,1]$ and
+$v_z=\partial_t\phi_t(z)$. For a bin $(l,r]$ with count $k$ the
+derivative of its reward with fixed membership is
+$$
+ -k\frac{v_r-v_l}{y_r-y_l}
+ +n\{f(y_r)v_r-f(y_l)v_l\}
+ -\sum_{l<X_i\le r}\frac{v_{X_i}}{f(y_{X_i})}.
+$$
+[<code>Variation.Chain.deriv</code>](../lean/HistogramAIC/LikelihoodVariation.lean)
+sums this expression over the original cuts when the map is strictly
+increasing at the time in question, the moved left endpoint is
+nonnegative and the time derivatives exist throughout the block.
+[<code>Chain.transport</code>](../lean/HistogramAIC/LikelihoodVariation.lean)
+identifies the reward with that of an admissible moved path when
+the endpoints remain in $[0,1]$ and every moved width is at least $1/n$.
+The original path can be stored once for both motions. The derivative
+estimate against the optimism gap still requires the specific fields.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodVariation</code>.
+
 **Lean, conditional.** In [the mesh file](../lean/HistogramAIC/LikelihoodMesh.lean)
 <code>Mean.random_of_independent</code> gives the
 [one-sample limit](#consistency-of-the-random-correction)
