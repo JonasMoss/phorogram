@@ -6,6 +6,8 @@ by an Arb ball including its endpoints or bounded using monotonicity.
 
 from flint import arb, ctx
 
+from bound import CUBIC, NOISE
+
 if not __debug__:
     raise RuntimeError("Run without -O to enable all certificate checks.")
 
@@ -25,7 +27,7 @@ def frequency_sq(t):
 
 
 def moment_bounds(x, mesh, weighted=False):
-    """Upper bounds for (4a), separating the second Hermite degree."""
+    """Upper bounds for (4a), separating Hermite degrees two through six."""
     S = (lambda y: (x * y).sinh() / x) if not x.is_zero() else (lambda y: y)
     den = S(one)
 
@@ -33,10 +35,10 @@ def moment_bounds(x, mesh, weighted=False):
         return (S(y) * S(1 - y) / den).sqrt()
 
     def pair(y):
-        # H_2 and H_4, the two convex increasing factors.
+        # H_2 to H_8, the convex increasing factors.
         r = S(y) / S(1 - y)
         h = S(y) * (r / den).sqrt()
-        return h, h * r
+        return h, h * r, h * r**2, h * r**3
 
     ends = [pair(y) for y in mesh[:-1]]
     rows = []
@@ -62,8 +64,10 @@ def moment_bounds(x, mesh, weighted=False):
         rows.append(row)
 
     A = B = D = R = arb(0)
-    weights = (8 / pi, beta, 3 * z - beta)
-    prefix = [(arb(0), arb(0))] * 3
+    gamma = 1 / (15 * pi)
+    delta = gamma * 3 / 14
+    weights = (8 / pi, beta, gamma, delta, 3 * z - beta - gamma - delta)
+    prefix = [(arb(0), arb(0))] * 5
     for i, row in enumerate(rows):
         other = rows[-1 - i]  # reflect the second cell
         if i:
@@ -210,11 +214,17 @@ def certify(n, groups=512, m=96):
     assert q0 < arb("0.219699")
     print("Noise <=", q.upper())
     print("C <=", c.upper())
-    assert b < arb("0.062330")
-    assert q < arb("0.219178")
-    assert c < arb("0.272394")
+    assert 0 < b < arb(CUBIC), "cubic cost exceeds the split input"
+    assert 0 < q < arb(NOISE), "noise exceeds the split input"
+    assert c < arb("0.272338")
     return b.upper(), q.upper()
 
 
+def split_inputs():
+    cubic, noise = certify(2**20, 512, 256)
+    assert cubic < arb(CUBIC) and noise < arb(NOISE)
+    return CUBIC, NOISE
+
+
 if __name__ == "__main__":
-    certify(2**19)
+    split_inputs()

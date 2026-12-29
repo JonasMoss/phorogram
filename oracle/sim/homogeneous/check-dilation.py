@@ -82,8 +82,6 @@ for a,b,w,u,x,saving in [
 print("Exterior tests passed at floor 1.02 and price 1.48")
 
 # Use check-lag.py at the first six floors and the rescaled plateau test thereafter.
-assert Q(".587")**3 > Q(1, 6)
-assert Q(".587") > Q("2.35") * Q(".248869")
 ratios = {Q(price): Q(ratio) for price,ratio in [
     ("1.6",".99"), ("1.7",".98"), ("1.8",".96"), ("2",".935")
 ]}
@@ -111,6 +109,11 @@ for width, price, target in [
     assert 1/d < 3*mu
     if p == 0:
         assert 3*d*risk < Q("2.7102")
+        assert risk**3 > Q(1, 6)
+        # Match the zero-price row to the comparison used by the C verifier.
+        oracle = run_path(str(Path(__file__).resolve().parents[1] / "constc" / "bound.py"))
+        assert risk == Q(oracle["FITTED_LOWER"])
+        assert risk > Q(oracle["FITTED_RATIO"]) * Q(oracle["UPPER"])
     else:
         bridge(d, p, 3*d*(risk-p*mu))
 

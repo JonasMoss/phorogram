@@ -1,6 +1,6 @@
 # The constant $c$ in $\sqrt r(\varphi(r)-C)\to c$
 
-**Status.** Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
+**Status.** The [corollary to Proposition 11](#using-the-second-derivative) has had no independent review. An AI agent [reviewed Proposition 11](../reviews/histogram-constants.md#review-of-section-3h-and-proposition-11). Two AI agents [independently refereed Propositions 9 and 10](../reviews/histogram-constants.md). No human has read these additions. The following review covers the earlier text only. The proofs in sections 2, 4 and 5 are on paper. One referee, also an AI agent, has read them ([report](../reviews/constant-c-referee.md)) and found no error that breaks a claim. Its repairs are included here. No human has checked them. Section 2 and parts of sections 4 and 5 use the uniqueness of the ground state and Lemmas 9 to 14 of [limit-constants.md](limit-constants.md), which are refereed but not in Lean. Section 3 is a simulation, and its error contains a judgment on an extrapolation. The formula relating $c$ to `kinkLim` is in Lean. The numerical bounds are not. Code and output: [sim/constc](../sim/constc/README.md).
 
 ## 1. Results
 
@@ -15,7 +15,7 @@ Notation as in [limit-constants.md](limit-constants.md). A partition $K$ of $[0,
 | B | $ds_0$ consists of atoms at isolated knots, and neighbouring isolated knots have kinks of the same sign | **Paper**, section 2, same basis |
 | B | $\beta(r)-\beta$ is of order $r^{-1/5}$ | **Conjecture**. The simulation is compatible with this rate if the model includes a second term |
 | C | $0.01005<c\le2\gamma<1.1652$ | **Paper**, section 4, Proposition 9 and the upper bound of Theorem 4. Does not use the ground state |
-| C | $c>0.01103$ | **Computer-assisted**, Proposition 9 with the [section 3c lower bound on $C$](brownian-constant.md#3c-a-lower-bound-from-chords-over-a-parabola). Independent of section 3e |
+| C | $c>0.031551$ | **Computer-assisted**, [corollary to Proposition 11](#using-the-second-derivative) with sections 3e and 3i of the Brownian note |
 | C | $c<2\gamma$ | **Paper**, with the uniqueness of the ground state |
 | C | $\beta$ is the derivative at $0$ of the optimal cost with a price on kinks | **Paper**, section 5, with the uniqueness |
 | C | the excess $cr^{-1/2}$ is half bias and half noise, in the mean over $r$ | **Paper**, section 5 |
@@ -245,9 +245,144 @@ $$
 $$
 Indeed $\sqrt{2\pi}\,\gamma=\lim_m(2\sqrt m-S_m)$ by the zeta formula, or by differencing at $m$ and $2m$ in the alternating series. At $n=1024$ these bounds give $0.58259<\gamma<0.58260$. [Arithmetic check](../sim/constc/bound.py). $\square$
 
-**Computer-assisted.** Using $C^3>27/13568$ from [section 3c](brownian-constant.md) in Proposition 9 gives $c>0.01103$. The same arithmetic check uses this rational bound after the [chord certificate](../sim/constc/chord.py).
+**Computer-assisted.** Using $C>0.172709$ from [section 3k](brownian-constant.md#3k-comparing-two-times) in Proposition 9 gives $c>0.01774$. This bound is independent of the upper construction.
 
 **Simulation.** Inserting the lower endpoint $0.2075$ of the earlier [95% interval](brownian-constant.md) gives $c>0.0233$ at the same confidence under the sampling assumptions. This last number is statistical.
+
+### A bounded test for the slope changes
+
+**Proposition 11 (Computer-assisted).** With the penalized limit
+$\beta_*=$ `kinkLim` of Proposition 9,
+$$
+ \beta_*>0.025907,\qquad c>0.03018.
+$$
+We use the upper bound $C<0.24499$ from [section 3e](brownian-constant.md#3e-refining-both-sides-of-the-quartic-split)
+and the conditional shift of [section 3h](brownian-constant.md#3h-conditioning-and-shifting-the-chord).
+The argument does not require the uniqueness of the ground state.
+
+**Idea.** A smooth test $p$ that tracks the slope $s$ well gives a large
+$\int sp$. If $p$ were the derivative of a bounded function, summation
+by parts would turn this directly into a lower bound on the variation
+of $s$. We approximate $p$ by such a derivative and charge the mean
+square error against the known noise share.
+
+**Proof.** Use the same penalized chains and order of limits as in
+Proposition 9. For $x\ge0$ set
+$$
+ H(x)=(k(1+bx)-\epsilon x^2)e^{-bx},\quad
+ K(x)=(a x+z x^2)e^{-dx},\quad
+ (b,d,k,\epsilon,a,z)=(.53026,.53931,.19515,.04731,.18975,.10482).
+$$
+Extend $H$ evenly and $K$ oddly. Convolve them with two-sided white
+noise $dW$ to obtain $p$ and $T$, respectively. Both have continuously
+differentiable versions by integration by parts as in section 3f of the
+Brownian note. Put $\sigma=\|H'\|_2$.
+
+First bound $\int sp$ below. For a bin containing $t$ let $u,w$ be
+its endpoint distances and $\Delta$ the height of the chord above
+$W(t)$. Integration by parts as in section 3f gives
+$$
+ 2\mathbb E\int_0^\ell sp
+ =2\ell H(0)-\mathbb E\int_0^\ell 2p'\Delta.
+$$
+For the chord charge use section 3h with $\eta=1$ and
+$L(x)=D(x)=k-H(x)$. There is no within-bin correction here.
+We have $D\ge0$, and $D$ is bounded above by its value at
+$x_*=(kb^2+2\epsilon)/(b\epsilon)$, where $H$ takes its minimum. These are all the
+shape properties needed by the normal shift inequality. In particular
+the slopes defining its convex function $M$ are bounded by
+$D(x_*)/\sigma$ even though $H$ changes sign.
+Since $\int uw/2$ is the bias, the charge $M_0=\mathbb E R(|Z|)$
+in the notation of section 3h gives, for $Z$ standard normal,
+$$
+ \liminf\frac1\ell\mathbb E\int_0^\ell sp
+ \ge k-\tfrac12(C/3+M_0).
+$$
+
+For the other direction write $A=\|K\|_2$, $l=2.39635$, $h=e^{-l^2/2}$.
+Take $g(0)=0$, $g'(x)=(1-h e^{x^2/2})_+$ and
+$\psi=Ag(T/A)$. Then $|\psi|\le Ag(l)=:\Lambda$. In particular,
+for every finite partition
+$$
+ \int_0^\ell sp\le\Lambda V_0(s)+
+ \left(\int_0^\ell s^2\right)^{1/2}
+ \left(\int_0^\ell(p-\psi')^2\right)^{1/2}.
+$$
+Here $V_0$ includes both endpoint jumps as in Proposition 9.
+The Gaussian variable $T(t)$ is independent of $(p(t),T'(t))$ by
+parity of the kernels. Thus the mean squared error per unit length is
+$$
+ E=\|H\|_2^2-2\mathbb E g'(Z)\langle H,K'\rangle+
+ \mathbb E[g'(Z)^2]\|K'\|_2^2 .
+$$
+Use Cauchy–Schwarz in expectation and take the limits of Proposition 9,
+in which the noise tends to $2C/3$ per unit length. We obtain
+$$
+ \beta_*\ge\frac{k-(C/3+M_0)/2-\sqrt{2CE/3}}{\Lambda}.
+$$
+
+The [certificate](../sim/constc/conditional_shift.py) uses the shift
+and polynomial checks of section 3h with a separate set of shifts and
+coefficients. Below $r=1/2$ take $J=(kb^2+2\epsilon)r/2$.
+At the remaining nodes use a floor of $.004(r-t)$ for $J$.
+The second derivative bound for interpolation is
+$|D''|\le .26$. Indeed, for $A_0=kb^2+2\epsilon$ and $v=bx$ we have
+$D''(x)=(A_0-(A_0+\epsilon)v+\epsilon v^2)e^{-v}$, and we bound each term separately.
+Above $r=6$ the bound $r^2$ follows as there since
+$4\sigma<1$ and $2D(x_*)+2\sigma\mathbb E F_1<1$.
+
+For $I=\int_0^l e^{x^2/2}\,dx$, $P=\mathbb P(|Z|\le l)$ and
+$f=\sqrt{2/\pi}$ use $g(l)=l-hI$, $\mathbb E g'(Z)=P-flh$ and
+$\mathbb E[g'(Z)^2]=P-2flh+fh^2I$. Exponential integrals give the
+kernel norms and inner product. The results are $M_0<.15595590$,
+$E<.00638748$, $\Lambda<1.699901$. Substitution and
+$c=2\gamma\beta_*$ with $\gamma>.58259$ prove the claims. $\square$
+
+### Using the second derivative
+
+**Corollary to Proposition 11 (Computer-assisted).** We have
+$$
+ \beta_*>0.027079,\qquad c>0.031551.
+$$
+No independent referee has checked this corollary. No human has read this.
+
+Use the proof of Proposition 11 with the same parity conventions and
+$l=2.35684178$. On the positive half-line take
+$$
+ H(x)=P(x)e^{-bx},\qquad K(x)=Q(x)e^{-bx},\qquad b=.85.
+$$
+The [certificate](../sim/constc/second_order.py) gives the coefficients
+of $P,Q$ in increasing order in the lists `H` and `K`. Their degrees are
+eight and ten. We have $P(0)=k=.1943746902$, $P'(0)=bk$ and $Q(0)=0$.
+Thus the extensions are continuously differentiable at zero.
+For the norms and inner product integrate products using
+$\int_0^\infty x^j e^{-2bx}\,dx=j!/(2b)^{j+1}$.
+
+For $M_0$ apply [section 3i](brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
+with $\eta=1$, $D=L=k-H$ and the same $J$ floor as in Proposition 11.
+Below $r=1/2$ take $J=-rH''(0)/2$. Use the second derivative rule on
+$3/4\le r<27/8$ and a polynomial of degree fourteen. The rule applies
+even where $D'$ is negative because (21) squares the change in the
+chord average of $D$.
+
+Here is a check of all the shape bounds on $x\ge0$. Define
+$P_0=P$, $P_{j+1}=P_j'-bP_j$, so $H^{(j)}=P_j e^{-bx}$ on this side.
+We need $-.06\le H\le k$ and $|H^{(j)}|\le .26,1,2$ for
+$j=2,3,4$ respectively. For each required inequality
+$\pm H^{(j)}\le A$ the certificate checks nonnegative power
+coefficients of
+$$
+ (1+.3x)^{16}\left(A\sum_{i=0}^{23}\frac{(bx)^i}{i!}\mp P_j(x)\right).
+$$
+For $H\le k$ the first two coefficients vanish by construction.
+The truncated exponential is a lower bound and the multiplier is
+positive. In particular $0\le D\le k+.06<64\cdot.004$, as needed
+for both tails.
+
+The certificate gives $M_0<.15374695$, $E<.00684450$ and
+$\Lambda<1.596611$. Insert these in Proposition 11 with $C<.24499$
+and use $2\gamma>1.16518$. This argument also avoids ground state
+uniqueness.
 
 ## 5. Exact identities
 

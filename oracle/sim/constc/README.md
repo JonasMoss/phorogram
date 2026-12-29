@@ -5,37 +5,77 @@
 Start at [oracle loss](../../entries/oracle-loss.md). Uppercase $C$ is the
 limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/constant-c.md).
 
-* **Computer-assisted.** [Sections 3b–3e](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
-  give $0.125781<C<0.245975$. The upper construction uses contacts with an
+* **Computer-assisted.** [Sections 3b–3k](../../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+  give $0.172709<C<0.24499$. The [lower bound](../../notes/brownian-constant.md#3k-comparing-two-times)
+  compares heights at two times, even across knots. It uses the [bin test](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin)
+  and a [second derivative estimate](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts)
+  for the chord height. Applying the latter to the [test for slope changes](../../notes/constant-c.md#using-the-second-derivative)
+  gives $c>0.031551$. The upper construction uses contacts with an
   exponential smoother, a quartic split, then one more knot on each side.
-  [AI reviews](../../reviews/histogram-constants.md) cover all of it. No human has read
-  these proofs.
+  [AI reviews](../../reviews/histogram-constants.md) cover sections 3a through
+  3h and Proposition 11. Sections 3i through 3k and the corollary to Proposition 11
+  await independent review. No human has read these proofs.
 * **Simulation.** [Route 3](../../notes/constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell)
   gives $C\approx0.220$ and $c\approx0.153$. The 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
-* **Next step.** This rule costs about 0.241 in simulation, so a better certificate for it
-  gains at most 0.005. Going further needs another rule.
+* **Lower bound to improve.** Check the edge argument in (22) of section 3i
+  independently, then the two-distance inequality (23) of section 3j.
+  [Tuning the separation](../../notes/brownian-constant.md#how-much-can-the-separation-buy)
+  in section 3k can gain less than $0.00000032$. To try several
+  separations in (24), bound the total weight spent at each time by
+  $|p'|$ and charge the square of the sum of the interval integrals.
+  Adding the individual gains would count the same error repeatedly.
+* **Upper bound to improve.** The two-level split costs about 0.241 in simulation,
+  suggesting only about 0.004 remains to gain by tightening its certificate. Going further needs another rule.
   A deterministic $C<0.24$ remains open.
 
-From a fresh checkout, run these commands at the repository root with
-Python 3, NumPy, `python-flint==0.9.0` and Node.js. They read the stored
-data without regenerating it.
+## Verify the bounds
+
+With Node.js on `PATH` and [uv](https://docs.astral.sh/uv/) installed, run
+this from the repository root.
 
 ```sh
-python3 oracle/check_entries.py
-cd oracle/sim/constc
-python3 chord.py
-python3 bound.py
-python3 excursion.py
-python3 split.py
-node children.js
-python3 ranges.py
-node pilot.js
+uv run oracle/sim/constc/verify.py
 ```
 
-Expect the first split to save more than $0.0374928$ and the next level
-to add more than $0.002894$ to the certified saving at $h=3/2$.
+uv installs `python-flint==0.9.0` in an isolated environment. Use
+`uv run --no-cache oracle/sim/constc/verify.py` for a fresh environment
+or a read-only cache. With the pinned package already installed, run
+`python3 oracle/sim/constc/verify.py` directly. Keep assertions enabled.
+
+Allow about ten minutes for the [verifier](verify.py) on one CPU core
+(tested with Python 3.12 and Node.js 24). Each run uses a fresh Python
+bytecode cache and needs no simulation files. It prints each stage and
+stops with a nonzero exit status at the first failure. Check for
+`All numerical certificates passed` at the end.
+
+* [The chord calculation](chord.py) checks the mean height used in the
+  three shift tests. The two-time comparison supplies the lower bound on $C$.
+* [Excursions](excursion.py) supply the two cost bounds for the
+  [first split](split.py). [The second split](children.js) returns integer
+  credits. Python checks the common scale $h=13/8$, the rounding of the
+  constants involving $\pi$ and the combined cost using exact fractions.
+* Both grid tests use that upper bound on $C$. [The arithmetic check](bound.py)
+  verifies the bounds on $\gamma$, recomputes the corollary with the rounded
+  grid estimates and checks the sample-size factor. The fitted risk comparison
+  assumes the [separate bound on $K_*$](../../notes/homogeneous-gap.md).
+
+Running an individual script checks its step assuming its inputs.
+The full run checks the numerical implications of the written arguments.
+It does not review those arguments or build Lean.
+Run `python3 oracle/sim/constc/test_verify.py` for fast tests of the
+handoffs and `python3 oracle/check_entries.py` to check the entries.
+
+## Replay the simulations
+
+The following commands use NumPy and Node.js. They leave the stored data intact.
+
+```sh
+python3 oracle/sim/constc/ranges.py
+node oracle/sim/constc/pilot.js
+```
+
 [The pilot](pilot.js) separately replays one approximate path at 256
 cells per unit, duration 12,000 and seed 921. At $h=1.75$ the two-level
 heuristic costs about $0.23948$. It uses a child quartic candidate,
@@ -53,8 +93,13 @@ The original point-grid runs are summarized in `constc.txt`.
 | `combine.py` | two level estimate from all runs, both routes, all fits of section 3 |
 | `check_small.py` | `adapt` against all $2^{13}$ partitions of 40 short paths |
 | `tol.py` | `adapt` with two tolerances on the same paths, and against the optimum over all mesh points |
-| `bound.py` | arithmetic for section 4 and the smoothing bounds for $C$ |
-| `chord.py` | [Parabolic lower bound for $C$, section 3c](../../notes/brownian-constant.md). Run `python3 chord.py` with `python-flint==0.9.0` before using the last line of `bound.py` |
+| [`verify.py`](verify.py) | Run all numerical certificates in dependency order |
+| [`bound.py`](bound.py) | Shared rounding thresholds and exact arithmetic for section 4 and the smoothing bounds for $C$ |
+| `chord.py` | [Lower bounds for $C$, sections 3c and 3f](../../notes/brownian-constant.md) |
+| `curvature.py` | [Lower bound with variable curvature, section 3g](../../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path) |
+| `conditional_shift.py` | [Conditional shift, section 3h](../../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord) and [Proposition 11](../../notes/constant-c.md#a-bounded-test-for-the-slope-changes). Uses the mean height from section 3f and the upper bound from the three upper certificates |
+| `second_order.py` | [Second derivative of the chord height, section 3i](../../notes/brownian-constant.md#3i-a-second-derivative-from-moving-contacts) and [grid corollary](../../notes/constant-c.md#using-the-second-derivative). Uses the same inputs as the conditional shift |
+| `bin_test.py` | [Bin test, section 3j](../../notes/brownian-constant.md#3j-a-test-using-both-ends-of-the-bin) and [two-time comparison, section 3k](../../notes/brownian-constant.md#3k-comparing-two-times). Uses the mean height from `chord.py` and the interpolation routines in `conditional_shift.py` and `second_order.py` |
 | `excursion.py` | interval proof of the [excursion upper bound for $C$, section 3b](../../notes/brownian-constant.md). Run `python3 excursion.py` with `python-flint==0.9.0` |
 | `split.py` | [Upper bound for $C$ with one extra knot, section 3d](../../notes/brownian-constant.md). Run `python3 split.py` after `excursion.py` with the same dependency |
 | `children.js` | [Upper bound with two levels of splits, section 3e](../../notes/brownian-constant.md). Run `node children.js` after both Python upper bound scripts |

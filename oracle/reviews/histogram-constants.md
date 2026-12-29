@@ -168,3 +168,84 @@ One agent independent of the proof refereed [section 3e](../notes/brownian-const
 * **Monte Carlo of the rule** ([children-mc.cpp](../sim/constc/children-mc.cpp), **Simulation**) gives an extra saving of $0.0050$ at 4,096 cells and $0.0059$ at 65,536 cells, still rising. That is about twice the certified one. The cost of the rule is near $0.241$.
 
 At one point, $t=0.8$, $l=0.5$, $z=0.1$, the referee's simulated leg saving was below its lower bound. A second agent ran finer grids there. With 16,000, 64,000 and 256,000 cells the saving is $0.00052$, $0.00061$ and $0.00064$ with standard error at most $0.00002$, against the bound $0.00062$. So the first result was an effect of the grid.
+
+## Review of section 3f
+
+Two AI agents checked [the conditional chord argument](../notes/brownian-constant.md#3f-conditioning-on-a-smooth-test-function)
+and [its interval certificate](../sim/constc/chord.py). Both accepted the result.
+No human has read this. Summaries of the reviews follow.
+
+* One reviewer verified the kernel moments, the conditional Gaussian law,
+  both Jensen bounds, the Airy transform and numerical enclosures.
+  Independent quadrature gave a lower-bound expression of 0.16386133074223
+  with the 2048 chords and 0.16386168319001 without interpolation.
+  These are numerical cross-checks.
+* The other reviewer verified that the bound holds for finite pinned
+  partitions even if the knots depend on the whole path. Both centered
+  paths must use the same normal to restore the original law. The
+  floating-point search only selects the tangency points. Arb verifies
+  the bounds. With python-flint 0.9.0 the reviewer obtained
+  $A<0.527119283$, mean charge below $0.099369024$ and $C>0.1638613307$.
+
+## Review of section 3g
+
+**Accepted, computer-assisted.** Three AI agents checked parts of the
+[variable curvature proof](../notes/brownian-constant.md#3g-choosing-curvature-after-seeing-the-path)
+and reran [curvature.py](../sim/constc/curvature.py). They also contributed
+to the argument and checked each other's work. The reviews take the
+crossing law and Airy transforms of section 3c as given. No human has read this.
+
+* One agent checked the variation within each bin, the order of conditioning
+  and the bound on the second derivative term. The latter holds for every
+  pair of distances before taking expectations. The agent reproduced the
+  three kernel norms and the ceiling $0.166083115$ for the section 3f
+  formula by independent quadrature.
+* Another agent checked that the expected minimum of the convex function
+  of curvature needs only the right endpoint mean and the marginal laws
+  of its derivative. The Wronskian sign, beta factor, Taylor recurrence
+  and Fourier tail bound agree with the derivation.
+* A third agent checked the affine bounds, the 53 Bernstein intervals and
+  the positive coefficients above 4. Independent ball integration using
+  quotient differentiation through frequency 24 gave $0.1025929382861479$,
+  consistent with the certified polynomial expectation
+  $0.1025929382861\pm5.54\cdot10^{-14}$.
+
+All three runs gave a lower bound above $0.16844312$.
+
+## Review of the refined upper certificates
+
+**Accepted, computer-assisted.** An AI agent reviewed the changes to
+[sections 3b, 3d and 3e](../notes/brownian-constant.md#3b-the-cost-between-successive-contacts)
+relative to the previously reviewed proofs. No human has read this.
+
+* The degree four and six Hermite coefficients and the weighted moment
+  tables give valid bounds. For one split the scale is $3/2$. The two
+  levels of splits use $13/8$ throughout.
+* The reviewer checked the doubled grids and the final integer arithmetic
+  in [children.js](../sim/constc/children.js). The beta integral weights
+  still use 256 cells. The direct products required to be exact remain
+  within binary64 precision.
+* The three programs gave $b<.062293$, $q<.219174$, $S_{3/2}>.0374928$,
+  $S_{13/8}>.049602$ and an additional saving above $.00477691$.
+  The reviewer checked the arithmetic for $C<.24499$. The reviewer did
+  not repeat those runs.
+
+## Review of section 3h and Proposition 11
+
+**Accepted, computer-assisted.** An AI agent checked the
+[conditional shift](../notes/brownian-constant.md#3h-conditioning-and-shifting-the-chord),
+the [bounded test for slope changes](../notes/constant-c.md#a-bounded-test-for-the-slope-changes)
+and the [shared certificate](../sim/constc/conditional_shift.py).
+The review takes the crossing law and the limit argument of Proposition 9
+as given. No human has read this.
+
+* The shift inequality holds for positive parts and extends to increasing
+  convex Lipschitz functions. The reviewer checked the law of the contact
+  chosen with chord weights. Independent moment calculations gave total
+  mass one and $\mathbb E S^2=0.17570642753307$, agreeing with $\mathbb E UV$.
+* The sign change in the kernel of Proposition 11 is allowed because
+  $0\le D(x)\le D(x_*)$. The reviewer checked the parity argument, the
+  bounded primitive and the interpolation estimates, and reproduced $E$
+  and $\Lambda$ by independent quadrature.
+* The reviewer reran the certificate and obtained $C>0.17024506006$,
+  $\beta_*>0.02590803418$ and $c>0.03018752326$.
