@@ -35,10 +35,36 @@ def groupFailures (W : ℝ → ℝ) (D F b B ρ H s : ℝ) (P M : ℕ)
 variable {S : Set ℝ} {r D F b B ρ H s Z C : ℝ} {W : ℝ → ℝ}
   {x y : ℕ → ℝ} {j m P M Q i : ℕ}
 
+/-- Either the full span fits, or only one intervening tiny bin is possible. -/
+def groupFits (Q : ℕ) (b B : ℝ) (y : ℕ → ℝ) (m : ℕ) : Prop :=
+  Q*b ≤ B ∨ (b ≤ B ∧ ∀ i, i+2 ≤ m → b ≤ y (i+1)-y i ∨ b ≤ y (i+2)-y (i+1))
+
+theorem Route.rise_fits (hy : Route S 0 r y m) (hD : 0 < D) (hF : 0 < F)
+    (hb : 0 < b) (hB : groupFits Q b B y m) (hZ : 4*F*Z ≤ D^2)
+    {k : ℕ} (hik : i < k) (hk : k < m)
+    (hi : b ≤ y (i+1)-y i) (hsmall : y (i+1)-y i ≤ D/2) (hw : D < y (k+1)-y k)
+    (hcount : k-i ≤ Q) (hspan : y (k+1)-y i ≤ Z) :
+    ∃ a c : ℕ, i ≤ a ∧ a < c ∧ c ≤ k ∧ b ≤ y (a+1)-y a ∧ y c-y (a+1) ≤ B ∧
+      F ≤ y (c+1)-y c ∧ y (a+1)-y a + 3*F/4 ≤ y (c+1)-y c := by
+  rcases hB with h|⟨h,hgap⟩
+  · have he := hy.pair_rise (L:=4*B) hD hF hb (by linarith only [h]) hZ hik hk hi hsmall hw
+      hcount hspan
+    rwa [show 4*B/4 = B by ring] at he
+  obtain ⟨a,c,ha,hac,hc,ha',ht,hf,hg⟩ :=
+    hy.width_rise_over_tiny hD hF hb hik hk hi hsmall hw
+      ((mul_le_mul_of_nonneg_left hspan (by positivity)).trans hZ)
+  refine ⟨a,c,ha,hac,hc,ha',?_,hf,hg⟩
+  by_cases hl : a+2 < c
+  · exact ((hgap (a+1) (by omega)).elim
+      (ht (a+1) (by omega) (by omega)).not_ge (ht (a+2) (by omega) hl).not_ge).elim
+  rcases (show c = a+1 ∨ c = a+2 by omega) with rfl|rfl
+  · simpa using hb.le.trans h
+  exact (ht (a+1) (by omega) (by omega)).le.trans h
+
 private theorem groupControl_of_good (hx : Route S 0 r x j) (hb : BestPath S (fee W id 0) x j)
     (hy : Route S 0 r y m) (hs : 0 < s) (hD : 0 < D) (hF : 0 < F)
     (hb' : 0 < b) (hP : 0 < P) (hQ : P+1 ≤ Q) (hM : M ≤ Q)
-    (hB : Q*b ≤ B) (hZ : 4*F*Z ≤ D^2) (hC : Z+4*H/s ≤ C*F)
+    (hB : groupFits Q b B y m) (hZ : 4*F*Z ≤ D^2) (hC : Z+4*H/s ≤ C*F)
     (hi : i+1+P ≤ m) (hi' : i ∉ initialBad b D y m) (ht : i ∉ shortRuns D P y m)
     (hw : i ∉ wideStarts Z Q y m)
     (hg : ∀ a : ℕ, i ≤ a → a ≤ i+P → a ∉ groupAlt W F b B ρ C H s M x j y m) :
@@ -54,10 +80,8 @@ private theorem groupControl_of_good (hx : Route S 0 r x j) (hb : BestPath S (fe
     by_contra! h
     exact hw (mem_filter.mpr ⟨mem_range.mpr (by omega),i,k+1,by omega,by omega,
       by omega,by omega,by omega,h⟩)
-  have hB' : (Q:ℝ)*b ≤ 4*B/4 := by linarith only [hB]
   obtain ⟨a,c,ha,hac,hc,hwidth,hspan,hout,hgap⟩ :=
-    hy.pair_rise hD hF hb' hB' hZ hik (by omega) h₀.1 h₀.2 hlong (by omega) hz
-  rw [show 4*B/4 = B by ring] at hspan
+    hy.rise_fits hD hF hb' hB hZ hik (by omega) h₀.1 h₀.2 hlong (by omega) hz
   refine ⟨k,hik,hk,hlong,a,c,ha,hac,hc,hwidth,hspan,hout,hgap,?_⟩
   intro u v e f hp he hf hm
   by_contra! hclear
@@ -73,7 +97,7 @@ private theorem groupControl_of_good (hx : Route S 0 r x j) (hb : BestPath S (fe
 theorem groupFailures_count (hx : Route S 0 r x j) (hb : BestPath S (fee W id 0) x j)
     (hy : Route S 0 r y m) (hs : 0 < s) (hD : 0 < D) (hF : 0 < F)
     (hb' : 0 < b) (hP : 0 < P) (hQ : P+1 ≤ Q) (hM : M ≤ Q)
-    (hB : Q*b ≤ B) (hZ : 4*F*Z ≤ D^2) (hC : Z+4*H/s ≤ C*F) :
+    (hB : groupFits Q b B y m) (hZ : 4*F*Z ≤ D^2) (hC : Z+4*H/s ≤ C*F) :
     (groupFailures W D F b B ρ H s P M x j y m).card ≤
       (initialBad b D y m).card + (shortRuns D P y m).card + (wideStarts Z Q y m).card +
         (P+1)*(groupAlt W F b B ρ C H s M x j y m).card := by

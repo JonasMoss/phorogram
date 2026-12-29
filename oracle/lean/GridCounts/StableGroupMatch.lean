@@ -114,7 +114,7 @@ theorem stable_group_match {R A s ε q : ℝ} (hR : 1 ≤ R) (hA : 0 < A) (hs : 
     change 4*F*(riseLength d*D/2) ≤ D^2
     linarith only [mul_le_mul_of_nonneg_right hFN hD.le,mul_pos hF hD]
   have hcount := groupFailures_count (ρ:=ρ) hx hb hy.1 (show 0 < s/t^2 by positivity)
-    hD hF (show 0 < b by unfold b; positivity) hP hQ hM' le_rfl htime (riseTime_ends ht₀ hs ha)
+    hD hF (show 0 < b by unfold b; positivity) hP hQ hM' (Or.inl le_rfl) htime (riseTime_ends ht₀ hs ha)
   have hc := (Nat.cast_le (α := ℝ)).mpr hcount
   push_cast at hc
   rw [show 2*(4*(17*d)) = 8*(17*d) by omega] at hU
