@@ -3474,8 +3474,36 @@ spacing lengths change by at most $D\tau/d$. If this is at most
 $1/n$ and every group initially has at least $3d$ spacings of
 length at least $4/n$, the switch stays fully on. Each such
 spacing keeps length at least $3/n$ and hence unit weight.
-The initial spacing event and the bound on moving increments
-still have to be supplied. No human has read this proof.
+No human has read this proof.
+
+**Lean.** [<code>Broad.field_bound</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+bounds the absolute velocity at any point by the largest absolute
+bridge value for the rank plan on a nondecreasing sample (or zero
+if there are no internal boundaries). When the global switch is
+nonzero, the cumulative weight fractions decrease across groups
+because the groups are ordered. Their consecutive differences
+are nonnegative and telescope to at most one. This argument
+also covers a partially active switch. Build with
+<code>lake build HistogramAIC.LikelihoodBroadPersist</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Broad.Initial.displacement</code> and <code>Broad.Initial.velocity_bound</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+use initial bounds on a nondecreasing sample in a block
+$[l,r]\subseteq[0,1]$. In original coordinates assume absolute
+bridge values at most $B$, absolute bridge increments at most $D$,
+absolute unbridged residuals (after division by the density) at
+internal boundaries at most 2, and absolute slope of the linear
+bridge correction at most 1. If $18\tau\le1$, then for $|t|\le\tau$
+all velocities are bounded by $2B$ and the sample moves by at most
+$2B\tau$ in supremum norm. Indeed a displacement of size $M$
+changes a bridge value by at most $9M$, so the maximum displacement
+satisfies $M\le\tau(B+9M)$.
+[<code>Broad.Initial.controlled</code> and <code>Broad.Initial.active</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+therefore give the preceding moving increment bound with
+$D+36B\tau$ in place of $D$. For $N\le n$, the initial large
+spacings and $(D+36B\tau)\tau/d\le1/n$ suffice for full activation.
+The initial bridge and spacing bounds remain to be derived on the
+sampling events. No human has read this proof.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,

@@ -3200,7 +3200,10 @@ minimax claim over all of $\ell^2$.
   [<code>Broad.active</code>](../lean/HistogramAIC/LikelihoodBroadSpeed.lean)
   keeps the weights active (**Lean, conditional** on large initial
   spacings, a bound on moving bridge increments and the time budget).
-  Next derive that increment bound from the initial scan. Initial
+  [<code>Broad.Initial.controlled</code>](../lean/HistogramAIC/LikelihoodBroadPersist.lean)
+  bounds moving increments (**Lean, conditional** on initial bridge
+  bounds and the time budget). Next derive the initial bounds from
+  the scan. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
