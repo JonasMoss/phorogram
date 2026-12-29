@@ -4785,8 +4785,7 @@ $$
 $$
 Indeed with $L=n^{9/200}$, the inequality
 $2|W|\le L/2+2W^2/L$ supplies the required average of the
-smooth test derivative bounds. The second integration by parts
-and the estimates for the two Jacobians in (34) remain open in Lean.
+smooth test derivative bounds. The determinant argument below gives the reduction to Jacobians.
 Build with <code>lake build HistogramAIC.LikelihoodDivergenceMoment</code>.
 No human has read this proof.
 
@@ -4809,6 +4808,45 @@ transport choice. The image may be bounded in mass by the whole set
 with these choices, which differs from $U$ by a null set. The
 change of variables is applied on the differentiability set of $v$.
 Build with <code>lake build HistogramAIC.LikelihoodEulerStep</code>.
+No human has read this proof.
+
+**Lean.** [<code>Choices.Determinant.square_compare</code>](../lean/HistogramAIC/LikelihoodDeterminant.lean)
+extracts the needed inequality from the mass bound. For a matrix
+$A$, put $p(t)=\det(I+tA)$ and $q(t)=(p(t)-1)/t$ for $t\ne0$.
+Since $p(t)p(-t)=\det(I-t^2 A^2)$,
+$$
+ \frac{p(t)+p(-t)-2}{t^2}
+ =q(t)q(-t)-\frac{\det(I-t^2 A^2)-1}{-t^2}
+ \longrightarrow (\mathrm{tr}\, A)^2-\mathrm{tr}(A^2).
+$$
+The first divided differences are uniformly bounded for $A$ in a
+compact set and $0<|t|\le1$ by local Lipschitz continuity of the
+determinant. Dominated convergence gives a nonpositive integral
+of the limit whenever the integrals of $|p(\pm t)|$ are bounded
+by the mass of the region for small $t$.
+
+**Lean.** [<code>Choices.Trace.moment_le</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
+takes the block diagonal matrix with blocks $Dv$ and
+$\mathrm{diag}(v_j/(1/2+x_j))$. Its determinant polynomial is
+the signed Jacobian times the density ratio above, and its trace
+equals $W$ almost everywhere. On each region the matrices are
+bounded since the branch is locally Lipschitz on the ambient
+space and $1/2+x_j\ge1/2$. Summing over regions gives, for both
+scheduled velocities and every fixed count,
+$$
+ E_m W^2 \le E_m\left[\mathrm{tr}((Dv)^2)
+   +\sum_j \left(\frac{v_j}{1/2+X_j}\right)^2\right].
+$$
+This proves the upper bound needed from the second integration
+by parts in (34). It uses only first derivatives. The equality
+in the paper argument is stronger.
+
+**Lean, conditional.** [<code>Short.ScorePair.Tuning.of_trace</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
+gives uniform consistency in mean under <code>Tuning.TraceBudget</code>.
+The remaining estimate bounds every finite Poisson-weighted sum
+of the right-hand expectations by $n^{9/100}/4$, eventually for each
+scheduled motion and block uniformly. Build with
+<code>lake build HistogramAIC.LikelihoodTrace</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

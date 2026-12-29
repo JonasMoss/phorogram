@@ -3353,8 +3353,12 @@ minimax claim over all of $\ell^2$.
   [<code>Choices.integrable</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)).
   [<code>Tuning.of_moment</code>](../lean/HistogramAIC/LikelihoodDivergenceMoment.lean)
   gives consistency in mean (**Lean, conditional** on
-  <code>Tuning.MomentBudget</code>). Next prove the weighted divergence
-  second moment estimate in (34) for both motions.
+  <code>Tuning.MomentBudget</code>).
+  [<code>Choices.Trace.moment_le</code>](../lean/HistogramAIC/LikelihoodTrace.lean)
+  bounds that moment by the Jacobian and density terms in (34)
+  (**Lean**). Next prove the quantitative estimates for both motions
+  needed by <code>Tuning.of_trace</code> (**Lean, conditional** on
+  <code>Tuning.TraceBudget</code>).
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
