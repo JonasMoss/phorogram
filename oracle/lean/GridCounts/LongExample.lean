@@ -17,6 +17,18 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
+theorem integer_grid_fit {G : ℕ} (hg : 0 < (G:ℝ)) (F : ℝ → ℝ → ℝ) :
+    ∃ (x : ℕ → ℝ) (j : ℕ), x 0 = 0 ∧ x j = 1 ∧
+      BestPath (latticeSites 0 (1/(G:ℝ))) F x j := by
+  have h₀ : 0 ∈ latticeSites 0 (1/(G:ℝ)) := ⟨0, by simp⟩
+  have h₁ : 1 ∈ latticeSites 0 (1/(G:ℝ)) := by
+    refine ⟨(G : ℤ),?_⟩
+    simp only [Int.cast_natCast,zero_add]
+    exact div_mul_cancel₀ _ hg.ne'
+  have hf := latticeSites_finite 0 0 1 (one_div_pos.mpr hg)
+  rw [zero_add] at hf
+  exact finite_best_path _ h₀ h₁ zero_lt_one hf
+
 theorem linear_long_bins {ζ η : ℝ} (hζ : 0 < ζ) (hη : 0 < η) :
     ∀ᶠ n in atTop, ∃ bad : Set (Fin n → ℝ), MeasurableSet bad ∧
       (iidLaw linearLaw n).real bad ≤ η ∧ ∀ z ∉ bad,
@@ -40,14 +52,7 @@ theorem linear_long_bins {ζ η : ℝ} (hζ : 0 < ζ) (hη : 0 < η) :
   obtain ⟨bad,hb,hm,he⟩ := hn 0
   refine ⟨bad,hb,hm,?_⟩
   intro z hz
-  have h₀ : 0 ∈ latticeSites 0 (1/visitGrid n) := ⟨0, by simp⟩
-  have h₁ : 1 ∈ latticeSites 0 (1/visitGrid n) := by
-    refine ⟨(⌊cubeTime n ^ 2⌋₊ : ℤ),?_⟩
-    simp only [Int.cast_natCast,zero_add]
-    exact div_mul_cancel₀ _ hg.ne'
-  have hf := latticeSites_finite 0 0 1 (one_div_pos.mpr hg)
-  rw [zero_add] at hf
-  refine ⟨finite_best_path _ h₀ h₁ zero_lt_one hf,?_⟩
+  refine ⟨integer_grid_fit (G := ⌊cubeTime n ^ 2⌋₊) hg _,?_⟩
   intro x j hx hx₀ hx₁ i hi ht
   have hsub := (hx.knots_subset hx₀ hx₁).trans inter_subset_right
   apply he z hz (LongPilot.oracle density le_rfl hρ.le) (x := x) (j := j) _ hsub i hi
