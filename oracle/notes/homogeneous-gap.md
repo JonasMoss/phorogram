@@ -2464,8 +2464,8 @@ therefore satisfies
 $$
  K_*>0.587>\tfrac23 r_*,\qquad K_*>2.46\,C,
 $$
-where $C<0.23861$ by [recursive hull contacts](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
-The [arithmetic check](../sim/constc/bound.py) uses $2.46(0.23861)<0.587$.
+where $C<0.238198$ by [recursive hull contacts](brownian-constant.md#3m-following-one-chain-of-hull-contacts).
+The [arithmetic check](../sim/constc/bound.py) uses $2.46(0.238198)<0.587$.
 Thus even hindsight choice of both tuning parameters leaves a
 strict gap to the oracle placing cuts by true loss. The comparison
 with equal bins remains open. An independent AI agent checked the

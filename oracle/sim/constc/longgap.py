@@ -47,7 +47,7 @@ def kernel(t, eta):
     return bilinear, basis, second
 
 
-def log_weight(t, m=256):
+def log_weight(t, m=512):
     """Bound log(f(t) sqrt(1+t/4)) - t using (30) at a single knot."""
     one, pi = arb(1), arb.pi()
     eta = (950+96*t)/1000
@@ -113,18 +113,18 @@ def log_weight(t, m=256):
 
 def integral(cut, airy):
     """Enclose the positive part of the cubic integral up to length 14."""
-    knots = [cut]+[arb(i)/16 for i in range(46, 81)]
+    knots = [cut]+[arb(i)/32 for i in range(92, 161)]
     assert 0 < cut < knots[1]
     values = [log_weight(t) for t in knots]
     total = arb(0)
     for a, b, left, right in zip(knots, knots[1:], values, values[1:]):
         # The log weight is convex in t^4. Interpolate the upper endpoints.
         slope = (right-left)/(b**4-a**4)
-        for i in range(512):
-            t = a+(b-a)*arb(2*i+1, 1)/1024
+        for i in range(1024):
+            t = a+(b-a)*arb(2*i+1, 1)/2048
             bound = (t+left+(t**4-a**4)*slope).exp()/((1+t/4)*t).sqrt()
-            total += (b-a)*(t*t-cut*cut)*bound/512
-    for i in range(8192):
-        t = 5+9*arb(2*i+1, 1)/16384
-        total += 9*(t*t-cut*cut)*airy(t)/(8192*t.sqrt())
+            total += (b-a)*(t*t-cut*cut)*bound/1024
+    for i in range(16384):
+        t = 5+9*arb(2*i+1, 1)/32768
+        total += 9*(t*t-cut*cut)*airy(t)/(16384*t.sqrt())
     return total/(12*arb.pi())

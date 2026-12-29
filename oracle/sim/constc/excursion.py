@@ -189,12 +189,14 @@ def certify(n, groups=512, m=96):
         d = variance_bound(
             4 * (arb(j) / groups) ** 2, 4 * (arb(j + 1) / groups) ** 2, m
         )
-        for i in range(max(2, j * n // groups), (j + 1) * n // groups):
+        for i in range(j * n // groups, (j + 1) * n // groups):
             cell = arb(2 * i + 1, 1) / (2 * n)
             t = 4 * cell**2
             f = lower(t, 4 * (arb(i + 1) / n) ** 2, coeff)
             if i < 27 * n // 32:
                 chain_gain += (chain_cut**2 - t*t) * f
+            if i < 2:
+                continue  # §3b omits the two initial cells, §3n keeps them
             if i < 29 * n // 32:
                 bias_gain += (cut * cut - t * t) * f
             gain = one / 4 - 1 / (4 + t) - t**3 * d / (1 + t / 4) ** 2

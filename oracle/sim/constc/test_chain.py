@@ -2,12 +2,14 @@
 # requires-python = ">=3.10"
 # dependencies = ["python-flint==0.9.0"]
 # ///
-"""Cross-check the chain integrator on synthetic moments. No certificate inputs."""
+"""Cross-check the moment tables and chain integrator. No certificate inputs."""
 from contextlib import redirect_stdout
 from io import StringIO
 from itertools import combinations_with_replacement, groupby, product
 from math import exp, factorial, prod, sqrt
 from unittest import TestCase, main
+from unittest.mock import patch
+import subprocess
 
 import chain
 
@@ -20,13 +22,19 @@ DETACHED = (0.0625, 0.375)
 BINS = 4
 
 
+def sizes(j):
+    # One box per length at depth five keeps this direct test small.
+    return (TERMINAL, DETACHED) if j < 5 else (TERMINAL[:1], DETACHED[1:])
+
+
 def synthetic():
     # Concentrate each length at the top of its interval. All power
     # means then agree. The synthetic data still exercise the corner test.
     def lengths(sizes):
         lo = 0
         for d in sizes:
-            yield [lo, d, 1, d, d, d, 0]+[d]*8
+            factors = [0, d*d, sqrt(d)]*2
+            yield [lo, d, 1, d, d, d, 0]+[d]*5+factors+[d]*5
             lo = d
 
     def line(row):
@@ -34,10 +42,11 @@ def synthetic():
 
     moment = [MEAN, MEAN/6, MEAN/30, SECOND, 2*SECOND/3, SECOND/12, VAR, SECOND, 0, sqrt(VAR)]
     text = line(moment)*1025
-    for j in range(1, 5):
-        text += f'{j} 2 2 {BINS}\n'
-        text += ''.join(map(line, lengths(TERMINAL)))
-        text += ''.join(map(line, lengths(DETACHED)))
+    for j in range(1, 6):
+        a, b = sizes(j)
+        text += f'{j} {len(a)} {len(b)} {BINS}\n'
+        text += ''.join(map(line, lengths(a)))
+        text += ''.join(map(line, lengths(b)))
     return text
 
 
@@ -51,20 +60,56 @@ def nodes(a, b):
             yield (a+b+y*(b-a))/2, weight
 
 
+def radial_products(x, n):
+    """Numerical check only. Integrate the exact two-radius mean on s < u."""
+    from math import asin, cos, pi, sin, sinh
+
+    # s = sin^2(a), u = s + (1-s)sin^2(b) removes endpoint square roots.
+    grid = [(sin(a)**2, 2*sin(a)*cos(a)*w) for i in range(n)
+            for a, w in nodes(i*pi/(2*n), (i+1)*pi/(2*n))]
+
+    def S(t):
+        return sinh(x*t)/x if x else t
+
+    def sigma(t):
+        return sqrt(S(t)*S(1-t)/S(1))
+
+    for s, w in grid:
+        sd = sigma(s)
+        for y, v in grid:
+            u = s+(1-s)*y
+            scale = sd*sigma(u)
+            r = min(1, S(s)*S(1-u)/S(1)/scale)
+            pair = 2*scale*((1+2*r*r)*asin(r)/r+3*sqrt(1-r*r))/pi
+            yield s, u, 2*w*v*(1-s)*pair, w*v*sd*sqrt(8/pi)
+
+
+def radial_moments(x, n):
+    A = B = G = R = mean = 0
+    for s, u, mass, marginal in radial_products(x, n):
+        A += mass
+        B += mass*(1+s-u)
+        G += mass*s*(1-u)
+        R += mass*4*s*u
+        mean += marginal
+    return A, B, G, R, sqrt(A-mean*mean)
+
+
 def ordered(j):
     step = 2/BINS
     for indices in combinations_with_replacement(range(BINS), j):
         volume = step**j
-        rms, high = [], []
+        means, rms, high = [], [], []
         for index, group in groupby(indices):
             r = len(list(group))
             volume /= factorial(r)
             for k in range(1, r+1):
                 mean = k/(r+1)
                 var = mean*(1-mean)/(r+2)
+                means.append(step*(index+mean))
                 rms.append(step*sqrt((index+mean)**2+var))
                 high.append(step*(index+1))
-        yield rms, high, volume
+        yield means, rms, high, volume
 
 
 def intervals(directions, pieces):
@@ -135,7 +180,7 @@ def reduction(direction, cells, high, upper_width):
     return result
 
 
-def cost(record, z, cells):
+def cost(record, z, rms, cells):
     t = record[0][2]
     # Direct integration in duration coordinates, including the cross
     # products between all pairs of pieces and the derivative energy.
@@ -149,14 +194,19 @@ def cost(record, z, cells):
         result += cur*MEAN*d**1.5
         for u, w in nodes(a,b):
             height = mean(i,u)
-            slope = parabola(record, z, u)[1]
+            slope = parabola(record, rms, u)[1]
             result += w*(height**2+d*VAR+slope**2/2)
             for k in range(i+1):
                 c, e, _ = cells[k]
                 for s, weight in nodes(c, min(u,e)):
                     moment = height*mean(k,s)+(d*VAR if i == k else 0)
                     result += w*weight*(2+s)*(2+t-u)*moment/(4+t)
-    return result
+    # Uniform bound on the curvature variances. Integrate Q^2 and
+    # (integral Q)^2 directly for the allowance on the two penalties.
+    Q = lambda s: s*(t-s)/2
+    area = sum(w*Q(s) for s, w in nodes(0,t))
+    square = sum(w*Q(s)**2 for s, w in nodes(0,t))
+    return result+(square+(4+t)*area**2/8)/(3*BINS**2)
 
 
 def direct(j):
@@ -164,48 +214,104 @@ def direct(j):
     for direction in product([False, True], repeat=j-1):
         if direction and not direction[0]:
             continue
-        meshes = [TERMINAL, TERMINAL]
+        a, b = sizes(j)
+        meshes = [a, a]
         for right in reversed(direction):
-            meshes.insert(len(meshes) if right else 0, DETACHED)
+            meshes.insert(len(meshes) if right else 0, b)
         for pieces in product(*meshes):
             cells = [(sum(pieces[:i]), sum(pieces[:i+1]), 0 if d == mesh[0] else mesh[0])
                      for i, (d,mesh) in enumerate(zip(pieces,meshes))]
             record = intervals(direction, pieces)
             t = sum(pieces)
             factor = prod(r-l for l, _, r in record[1:])*(record[-1][2]-record[-1][0])
-            for z, high, volume in ordered(j):
+            for z, rms, high, volume in ordered(j):
                 for k in range(1,j+1):
                     m, var = moments(record[:k], cells)
                     value = noise(record[:k], (z if k == j else high)[:k])
                     if k == j:
+                        var += noise(record, [1]*j)**2/(3*BINS**2)
                         m -= reduction(direction, cells, high, record[-1][2]-record[-1][0])
                     profit = 343/64-(value+m)**2-var
                     if profit <= 0:
                         break
                 else:
-                    result += factor*volume*profit*exp(t-cost(record,z,cells))/sqrt(1+t/4)
+                    result += factor*volume*profit*exp(t-cost(record,z,rms,cells))/sqrt(1+t/4)
     return result
 
 
 class TestChain(TestCase):
     def test_polynomial_integrals(self):
         sums = chain.run(synthetic())
-        self.assertEqual(len(sums), 4)
+        self.assertEqual(len(sums), 5)
         for j, raw in enumerate(sums, 1):
             reference = direct(j)
             self.assertLess(raw/2**38, reference)
             self.assertGreater(raw/2**38, reference*(1-1e-5))
 
+    def test_excursion_moments(self):
+        from flint import arb, ctx
+        with ctx.workprec(120):
+            half = [arb(j*j)/(2*80**2) for j in range(81)]
+            mesh = half+[1-s for s in reversed(half[:-1])]
+            for x in (0, 1.5, 5.5):
+                values = radial_moments(x, 32)
+                if x == 0:
+                    self.assertAlmostEqual(values[0], 5/12, delta=5e-13)
+                for a, b in zip(values, radial_moments(x, 16)):
+                    self.assertAlmostEqual(a, b, delta=1e-8)
+                for a, b in zip(values[:4], chain.moment_bounds(arb(x), mesh, True)):
+                    self.assertLess(a, float(b))
+                    self.assertAlmostEqual(a, float(b), delta=0.001)
+                sd = float(chain.area_sd(arb(x), mesh))
+                self.assertLess(sd, values[-1])
+                self.assertAlmostEqual(sd, values[-1], delta=0.001)
+
+    def test_length_coefficients(self):
+        # Directly integrate the monomials in the square-root coordinate.
+        # Use all products of the allowed powers on the two path factors.
+        from flint import ctx
+        with ctx.workprec(120):
+            for alpha in (1, 3):
+                for start, end in ((0, 1/4), (1/4, 1), (1, 1.25)):
+                    row = chain.length_cell(round(start*2**20), round(end*2**20), alpha)
+                    vals = [v/2**46 for v in row]
+
+                    def moment(k):
+                        a, b = sqrt(start), sqrt(end)
+                        def integral(n):
+                            return (b**n-a**n)/n
+                        return integral(k+alpha)/integral(alpha)
+
+                    for r in (1, 2):
+                        i = 12+3*(r-1)
+                        x = vals[7 if r == 1 else 9]
+                        factors = {0: 1, 1: vals[i+2], 2: x+vals[i], 4: vals[i+1]}
+                        if r == 2:
+                            factors[3] = vals[18]*factors[1]
+                            factors[6] = vals[18]*factors[4]
+                        scale = vals[4] if r == 1 else vals[7]**2
+                        for a, b in product(factors, repeat=2):
+                            bound = scale*factors[a]*factors[b]
+                            self.assertGreaterEqual(bound*(1+1e-13), moment(2*r+a+b))
+
+    def test_failed_integrator_after_output(self):
+        with patch.object(chain, "compile_integrator"), patch("subprocess.Popen") as launch:
+            process = launch.return_value.__enter__.return_value
+            process.stdout = StringIO("1234\n"*5)
+            process.wait.return_value = process.returncode = 1
+            with self.assertRaises(subprocess.CalledProcessError):
+                chain.run("")
+
     def test_weaker_cubic_is_insufficient(self):
         from bound import CUBIC
         with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "rounded savings"):
-            chain.combine([2**42]*4, CUBIC, chain.NOISE)
+            chain.combine([2**42]*5, CUBIC, chain.NOISE)
 
     def test_incomplete_or_short_receipt(self):
         with self.assertRaises(ValueError):
             chain.combine([1,2,3], chain.CHAIN_CUBIC, chain.NOISE)
         with redirect_stdout(StringIO()), self.assertRaisesRegex(AssertionError, "depth 4"):
-            chain.combine([2**42]*3+[1], chain.CHAIN_CUBIC, chain.NOISE)
+            chain.combine([2**42]*3+[1, 2**42], chain.CHAIN_CUBIC, chain.NOISE)
 
 
 if __name__ == '__main__':

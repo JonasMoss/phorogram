@@ -341,3 +341,56 @@ The quadrature and second implementation are numerical cross-checks.
 The certificates use Arb for the kernel integrals and the normal
 rewards, then exact integer and rational arithmetic for the tracking
 comparison.
+
+## Self-audit of the upper bound from hull contacts
+
+**Computer-assisted.** These are checks by the AI author of
+[sections 3m and 3n](../notes/brownian-constant.md#3m-following-one-chain-of-hull-contacts).
+No independent referee has reviewed them. No human has read this.
+The tests below check formulas and implementations. Only the
+[certificate](../sim/constc/verify.py) supplies the numerical bounds.
+
+* **Density and decision rule.** In (27) the starting length has
+  power $-3/2$ after division by the duration. For a split of length
+  $d=a+b$ the factor $d^{3/2}/\sqrt{u(1-u)}$ times
+  $|\partial(d,u)/\partial(a,b)|$ equals $d^{3/2}/\sqrt{ab}$.
+  This cancels the first power and leaves a factor $d$ at each later
+  split. In (28) the comparison for an ancestor uses only information
+  already revealed at that stage. Recomputing it from the terminal
+  conditional law would change the decision rule.
+* **Area penalty.** In the comparison after (29), the threshold
+  $8c$ can be strictly below the zero $S_*$ of $Y-L$. The correct
+  comparison factor is $g(S_*)$. Between $8c$ and $S_*$ the factor
+  $g$ is below one and the difference is negative, so comparison
+  with one throughout would give the wrong sign.
+* **Integration.** The [chain tests](../sim/constc/test_chain.py)
+  replace each random function by a random constant, build the
+  parabolas in duration coordinates and integrate the charges with a
+  polynomial rule on intervals and triangles. This checks the
+  compiled calculation on synthetic inputs at all five depths.
+  A separate test integrates powers in the square-root coordinate
+  to check the two length rules, including a cell starting at zero.
+  For the harmonic moments it compares the tables to numerical
+  quadrature at frequencies $0,1.5,5.5$, using the exact two-radius
+  mean for standard Gaussian triples with coordinate correlation $r$,
+  $$
+    \frac{2}{\pi}\left((1+2r^2)\frac{\arcsin r}{r}
+                      +3\sqrt{1-r^2}\right).
+  $$
+  This formula follows by angular integration of the joint Gaussian
+  density and expansion of $\sinh$ in the radial integral. At zero
+  frequency the computed area second moment agrees with $5/12$
+  to twelve decimal places.
+* **Long gaps.** The [kernel test](../sim/constc/test_longgap.py)
+  expands $A K_y A$ in (30) and directly integrates each product
+  with the Green kernels, splitting at their kinks. It checks the
+  factored expression at 18 points including the diagonal, boundary
+  and both sides of the midpoint. It also integrates the exact
+  two-radius mean on the ordered triangle and checks the resulting
+  log estimate against the upper enclosure at three durations.
+
+The numerical comparisons above use ordinary floating point.
+Independent review should check the change of measure at the
+minimum, association in the noise comparison, the ordered-cell
+variance allowance, the binary64 error budget and the passage
+from finite positive grids to (30).

@@ -3,13 +3,13 @@
 # dependencies = ["python-flint==0.9.0"]
 # ///
 """Cross-check the factorized operator in §3n by direct integration."""
-from math import sinh, sqrt
+from math import log, sinh, sqrt, tanh
 from unittest import TestCase, main
 
 from flint import arb, ctx
 
 import longgap
-from test_chain import nodes
+from test_chain import nodes, radial_products
 
 
 def integrate(f, *breaks):
@@ -36,6 +36,27 @@ def direct(t, s, u):
 
 
 class LongGapTest(TestCase):
+    def test_log_weight_enclosure(self):
+        # Integrate the exact two-radius mean against L on a triangle.
+        # This bypasses the Hermite truncation and the cell prefix sums.
+        with ctx.workprec(100):
+            for t in (2.875, 3.5, 5.0):
+                eta = (950+96*t)/1000
+                x = t*sqrt(2+t*eta)
+                trace = (x/tanh(x)-1)/(2*x*x)
+                form, basis, _ = longgap.kernel(arb(t), arb(eta))
+
+                def value(n):
+                    pair = sum(w*float(form(basis(arb(s)), basis(arb(1-u))))
+                               for s, u, w, _ in radial_products(x, n))
+                    return 1.5*log(x/sinh(x))+t**3*(3*eta*trace+pair)/2
+
+                reference = value(24)
+                self.assertAlmostEqual(reference, value(16), delta=1e-7)
+                upper = float(longgap.log_weight(arb(t)))
+                self.assertLess(reference, upper)
+                self.assertLess(upper-reference, 0.1)
+
     def test_green_products(self):
         with ctx.workprec(100):
             for t in (2.875, 3.5, 5.0):
