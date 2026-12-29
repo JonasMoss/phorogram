@@ -17,12 +17,12 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 theorem rimTarget_charge {k : ℕ} {u B : ℝ} (hk : 0 < k) (hu : 0 < u)
-    (s H : ℝ) (hB : 0 ≤ B) :
-    ∑ z ∈ stableGrid k hu, lineLaw.real {p | rimTarget hu (u*k) s H B z (linePath p)} ≤
+    (s H : ℝ) (hB : 0 ≤ B) (sel : RimChoice := rimFull) :
+    ∑ z ∈ stableGrid k hu, lineLaw.real {p | rimTarget hu (u*k) s H B z (linePath p) sel} ≤
       (∫ p, (lineBins k u 0 p:ℝ) ∂lineLaw) + 1 + B := by
-  let F := fun z => {p | rimTarget hu (u*k) s H B z (linePath p)}
+  let F := fun z => {p | rimTarget hu (u*k) s H B z (linePath p) sel}
   have hf (z) : MeasurableSet (F z) := measurableSet_rimTarget hu
-    (W:=linePath) (fun _ _ => by unfold linePath; fun_prop) _ _ _ _
+    (W:=linePath) (fun _ _ => by unfold linePath; fun_prop) _ _ _ _ sel
   let f (z : ℝ) := (F z).indicator (fun _ => (1:ℝ))
   have hi (z : ℝ) (_ : z ∈ stableGrid k hu) : Integrable (f z) lineLaw :=
     (integrable_const _).indicator (hf z)
@@ -30,7 +30,7 @@ theorem rimTarget_charge {k : ℕ} {u B : ℝ} (hk : 0 < k) (hu : 0 < u)
     obtain ⟨x,h₀,hk',hx⟩ := lineBins_attained hk hu 0 p
     rw [show linePrice u 0 = 0 by simp [linePrice]] at hx
     let j := lineBins k u 0 p
-    let U := rimPool hu s H (linePath p) (routeEdges x j)
+    let U := rimPool hu s H (linePath p) (sel.1 (routeEdges x j))
     let V := U.filter fun _ => (U.card:ℝ) ≤ B
     have hv : (V.card:ℝ) ≤ B := by
       by_cases h : (U.card:ℝ) ≤ B
@@ -58,14 +58,14 @@ theorem rimTarget_charge {k : ℕ} {u B : ℝ} (hk : 0 < k) (hu : 0 < u)
     (integral_indicator_one (μ := lineLaw) (hf z)).symm)) hb
 
 
-theorem rimSource_sum {K : ℝ} (hK : 0 < K) :
+theorem rimSource_sum_selected {K : ℝ} (hK : 0 < K) :
     ∃ C > (0:ℝ), ∀ A > (0:ℝ), ∀ n : ℕ, 0 < n →
-      ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ hu : 0 < u, ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → ∀ s : ℝ,
+      ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ hu : 0 < u, ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → ∀ s : ℝ, ∀ sel : RimChoice,
         let t := (1/u)^((1:ℝ)/5)
         let H := A/t^4
         let H' := ((1+3*(n:ℝ))*A)/t^4
         (n:ℝ)*(∑ z ∈ stableGrid k hu, lineLaw.real
-          {p | rimSource hu (u*k) s H H' (K*t) z (linePath p)}) ≤ C*((k:ℝ)*u)*t := by
+          {p | rimSource hu (u*k) s H H' (K*t) z (linePath p) sel}) ≤ C*((k:ℝ)*u)*t := by
   obtain ⟨B,hB,hmean⟩ := stable_mean
   refine ⟨exp 1*(B+K)+1,by positivity,?_⟩
   intro A hA n hn
@@ -73,10 +73,10 @@ theorem rimSource_sum {K : ℝ} (hK : 0 < K) :
   have hD : 0 < D := by unfold D; positivity
   have hz := stable_large_scale.eventually_ge_atTop (64*n*(20*D)^4)
   filter_upwards [hmean,hz,stable_large_scale.eventually_ge_atTop 1,
-    stable_large_scale.eventually_ge_atTop (40*D^2)] with u hm htD ht ha hu k hk hl s t H H'
+    stable_large_scale.eventually_ge_atTop (40*D^2)] with u hm htD ht ha hu k hk hl s sel t H H'
   have ht' : 0 < t := zero_lt_one.trans_le ht
   have hut := (jump_units hu (show t = _ from rfl)).1
-  have hc := (rimTarget_charge hk hu s H' (show 0 ≤ K*t by positivity)).trans
+  have hc := (rimTarget_charge hk hu s H' (show 0 ≤ K*t by positivity) sel).trans
     (add_le_add (hm k hk hl) (mul_le_mul_of_nonneg_right
       (le_mul_of_one_le_right hK.le hl) ht'.le))
   have hscale : (n:ℝ)*(3*(A/t^4)) ≤ D/t^4 := by unfold D; exact le_of_eq (by ring)
@@ -98,10 +98,23 @@ theorem rimSource_sum {K : ℝ} (hK : 0 < K) :
     exact le_of_eq (by ring)
   have h z := rimSource_prob (s:=s) (B:=K*t) k hu
     (show 0 < H by unfold H; positivity) (by positivity) (by positivity)
-    hscale hh (stable_cutoff hD hu ht hut ha) z
+    hscale hh (stable_cutoff hD hu ht hut ha) z sel
   rw [Finset.mul_sum]
   refine (Finset.sum_le_sum (s:=stableGrid k hu) fun z _ => h z).trans ?_
   rw [Finset.sum_add_distrib,← Finset.mul_sum,Finset.sum_const,nsmul_eq_mul]
   exact (add_le_add (mul_le_mul_of_nonneg_left hc (exp_pos 1).le) h₄).trans_eq (by ring)
+
+theorem rimSource_sum {K : ℝ} (hK : 0 < K) :
+    ∃ C > (0:ℝ), ∀ A > (0:ℝ), ∀ n : ℕ, 0 < n →
+      ∀ᶠ u in 𝓝[>] (0:ℝ), ∀ hu : 0 < u, ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → ∀ s : ℝ,
+        let t := (1/u)^((1:ℝ)/5)
+        let H := A/t^4
+        let H' := ((1+3*(n:ℝ))*A)/t^4
+        (n:ℝ)*(∑ z ∈ stableGrid k hu, lineLaw.real
+          {p | rimSource hu (u*k) s H H' (K*t) z (linePath p)}) ≤ C*((k:ℝ)*u)*t := by
+  obtain ⟨C,hC,h⟩ := rimSource_sum_selected hK
+  refine ⟨C,hC,fun A hA n hn => ?_⟩
+  filter_upwards [h A hA n hn] with u hu hu' k hk hl s
+  exact hu hu' k hk hl s rimFull
 
 end OracleCount.GridCone

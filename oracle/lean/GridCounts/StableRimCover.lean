@@ -20,16 +20,16 @@ open OracleCount.Penalised.Local
 
 variable {u r s H H' B z : ℝ} {W : ℝ → ℝ} {x : ℕ → ℝ} {j : ℕ}
 
-theorem rimSource_of_optimal (hu : 0 < u)
+theorem rimSource_of_selected (hu : 0 < u) (sel : RimChoice)
     (hf : uniqueFirst (latticeSites 0 u) (fee W id 0))
     (hx : Route (latticeSites 0 u) 0 r x j)
     (hb : BestPath (latticeSites 0 u) (fee W id 0) x j)
-    (hsize : ((rimPool hu s H' W (routeEdges x j)).card:ℝ) ≤ B)
-    (hz : z ∈ rimPool hu s H W (routeEdges x j)) :
-    rimSource hu r s H H' B z W := by
+    (hsize : ((rimPool hu s H' W (sel.1 (routeEdges x j))).card:ℝ) ≤ B)
+    (hz : z ∈ rimPool hu s H W (sel.1 (routeEdges x j))) :
+    rimSource hu r s H H' B z W sel := by
   constructor
   · obtain ⟨e,he,hz⟩ := Finset.mem_biUnion.mp hz
-    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp (Finset.mem_filter.mp he).1
+    obtain ⟨i,hi,rfl⟩ := Finset.mem_image.mp (sel.2 _ (Finset.mem_filter.mp he).1)
     have hi' := (Finset.mem_Ico.mp hi).2
     obtain ⟨hg,hl,hr⟩ := stripGrid_mem hu (Finset.mem_filter.mp (Finset.mem_filter.mp hz).1).1
     change x i + u ≤ z at hl
@@ -44,6 +44,15 @@ theorem rimSource_of_optimal (hu : 0 < u)
     exact Prod.ext (he i hi'.le) (he (i+1) hi')
   rw [← heq]
   exact ⟨hz,hsize⟩
+
+theorem rimSource_of_optimal (hu : 0 < u)
+    (hf : uniqueFirst (latticeSites 0 u) (fee W id 0))
+    (hx : Route (latticeSites 0 u) 0 r x j)
+    (hb : BestPath (latticeSites 0 u) (fee W id 0) x j)
+    (hsize : ((rimPool hu s H' W (routeEdges x j)).card:ℝ) ≤ B)
+    (hz : z ∈ rimPool hu s H W (routeEdges x j)) :
+    rimSource hu r s H H' B z W := by
+  exact rimSource_of_selected hu rimFull hf hx hb hsize hz
 
 def rimAll {u : ℝ} (hu : 0 < u) (s H : ℝ) (W : ℝ → ℝ) (x : ℕ → ℝ) (j : ℕ) :=
   (Finset.range j).biUnion fun i => rimPoints hu s H W (x i) (x (i+1))
