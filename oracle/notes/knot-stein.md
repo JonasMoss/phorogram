@@ -13,6 +13,9 @@ the width cost at the actual cuts. It extends to
 [choosing a tree on the same data](#choosing-a-tree-on-the-same-data).
 Even exponentially many preassigned trees
 [miss the unrestricted optimum in fitting score](#why-preassigned-trees-miss-the-free-optimum).
+A [seven-step regular mesh](#negative-excess-with-every-cut-on-a-regular-mesh)
+already permits negative expected excess with every feasible partition
+present. The width cost more than covers it in this example.
 For [unrestricted partitions](#switching-between-unrestricted-partitions)
 a Gaussian identity isolates small upward jumps and a second formula
 integrates the competing knots in a Brownian bridge. Even the full width cost
@@ -266,6 +269,235 @@ The [comparison for many freely moving cuts](knot-tilt.md#many-movable-knots-nea
 uses the full set of feasible locations near the largest count.
 For the unrestricted penalised optimum, [positive excess is proved
 on part of the parameter range](knot-tilt.md#positive-excess-at-the-penalised-count).
+
+## Negative excess with every cut on a regular mesh
+
+**Theorem (Paper).** On a regular mesh of seven steps of length
+$h=\sqrt[3]6$, use the linear signal $x$, price zero and floor
+$1.9$. Let *every* feasible mesh partition compete. Then
+$$
+ E(N-m)<-0.04.
+$$
+In fact any floor in $(h,2h]$ gives this same result. The width
+cost alone is $43h^2/84>r_*$ per unit length,
+so this example still loses to equal bins. An independent AI agent
+checked the argument and the constants. No human has read this.
+
+It follows also that for a fixed periodic mesh the expected noise
+can be smaller than the expected count by a positive amount per
+unit length on arbitrarily long horizons. In each block of seven
+steps offer the ends and the four interior points $2h,3h,4h,5h$
+from the start. An omitted block boundary can always be inserted
+feasibly, almost surely with strict gain since only finitely many
+chord triples are involved. This separates the independent blocks,
+so the expected deficit per unit length is greater than
+$0.04/(7h)$. These are mesh results. They give no sign for the
+continuum, or even for the full regular mesh on long horizons.
+
+**Why three choices matter.** With widths at least two steps, all
+the maximal partitions have three bins. Every smaller count admits
+an additional cut and strict improvement almost surely. In step
+indices let the three partitions be
+$$
+ A=(2,5),\qquad B=(3,5),\qquad C=(2,4).
+$$
+Each of the moves from $A$ relocates just one cut. The moves take
+space from the same middle bin and cannot be made together. With a
+strong signal, choosing the better of these two moves selects
+*less* noise on average. The bound below controls how much of this
+effect is lost at the stated scale.
+
+**Proof.** Write $A,B,C$ also for the averaging projections on the
+seven elementary intervals, and use orthonormal white noise
+coordinates. The data are $h^{3/2}f+Z$, where
+$f=(1/2,3/2,\ldots,13/2)$ and $Z$ is standard Gaussian. The three
+squared projected norms of $f$ are equal, since the bin widths
+are permutations of the same list. Put
+$$
+ D=B-A,\quad F=C-A,\quad p=D f,\quad q=F f,\quad
+ \sigma=\sqrt5/3 .
+$$
+Both $D,F$ have rank two with eigenvalues $\pm\sigma$.
+Indeed the exchanged directions are the two unit centred cut
+indicators on a common five-step interval, with correlation $2/3$.
+For example
+$$
+ p=(1,1,-4,1,1,0,0)/2,\qquad
+ Dp=(-1,-1,0,1,1,0,0)\,5/6 .
+$$
+The vectors $q,Fq$ are the negatives of the reversals of $p,Dp$
+respectively.
+Set
+$$
+ X=\frac{p\cdot Z}{\sqrt5},\quad
+ W=\frac{Dp\cdot Z}{\sigma\sqrt5},\quad
+ Y=\frac{q\cdot Z}{\sqrt5},\quad
+ V=\frac{Fq\cdot Z}{\sigma\sqrt5}.
+$$
+These are standard normals with $X,W$ independent and $Y,V$
+independent. The remaining correlations are
+$$
+ E XY=r=7/20,\qquad E WV=-1/4,\qquad
+ E XV=E YW=c=3/(4\sqrt5).
+$$
+In the orthonormal pair defining $X,W$, $D$ acts by interchanging
+the directions and multiplying by $\sigma$. Thus
+$Z^\top DZ=2\sigma XW$, and similarly for $F$.
+
+Let $L=(0,X,Y)$ and $U=(0,XW,YV)$. The winner $J$ maximises
+$U+a L$ with $a=3h^{3/2}=3\sqrt6$. This follows by subtracting
+the score on $A$ and dividing by $2\sigma$. Since $E Z^\top A Z=3$,
+$$
+ E(N-m)=2\sigma E U_J .
+$$
+Let $J_0$ maximise $L$ alone. By symmetry and normal regression,
+with $b=(1-r)/\sqrt{1-r^2}$,
+$$
+ \begin{aligned}
+ 2\sigma E U_{J_0}
+ &=4\sigma E[XW\,1_{X>0,\,X>Y}]\\
+ &=-\frac{4\sigma c}{\sqrt{1-r^2}}
+       \int_0^\infty x\varphi(x)\varphi(bx)\,dx
+ =-\frac9{4\pi\sqrt{39}}<-0.114 .
+ \end{aligned}
+$$
+This is the exact limit as the step length grows and the floor
+stays between one and two steps, by dominated convergence.
+
+**The finite step length.** The gain $U_J-U_{J_0}$ is nonnegative.
+On $\{W<-a\}\cup\{V<-a\}$ its expectation with the indicator is
+at most $2\sqrt{2\bar\Phi(7)}<0.00001$, by Cauchy–Schwarz on
+$|XW|+|YV|$. Off that event the signs of the two competing moves
+are unchanged, so a gain requires both to have positive linear
+terms. By symmetry it remains to bound twice
+$$
+ E[R\,1_{0<D_0<S,\ R\ge aD_0}],\qquad
+ S=X+Y,\quad D_0=X-Y,\quad R=YV-XW .
+$$
+Here $S,D_0$ are independent normals of variances $27/10,13/10$.
+Conditionally on them $R$ is normal with mean $\eta S D_0$ and
+variance $v^2$, where
+$$
+ \eta=7\sqrt5/117<0.134,\qquad v^2=7S^2/13+D_0^2/3 .
+$$
+Indeed $2R=S(V-W)-D_0(V+W)$ and the Gaussian pairs
+$(S,V+W),(D_0,V-W)$ are independent. On $0<D_0<S$, the
+conditional truncated moment equals
+$$
+ \eta S D_0\bar\Phi(z)+v\varphi(z),\qquad
+ z=D_0(a-\eta S)/v.
+$$
+Use the following three regions.
+
+* For $S\le6$, $D_0\le S/2$, we have $v<0.789S$ and
+  $z\ge8.2D_0/S$. Bound the density of $D_0$ by $0.351$ and
+  extend the two positive integrals to all $S,D_0>0$. This gives
+  at most
+  $$
+    0.351\left(\frac{0.134\cdot3.55}{4(8.2)^2}
+                   +\frac{0.789\cdot1.35}{2(8.2)}\right)<0.02342 .
+  $$
+  We used $E S_+^3<3.55$, $E S_+^2=1.35$ and
+  $\int_0^\infty x\bar\Phi(x)\,dx=1/4$.
+* For $S\le6$, $D_0>S/2$, we have $v<0.934 S$, $z>3.49$.
+  Use $\varphi(3.49)<0.001$, $\bar\Phi(3.49)<0.0003$,
+  $E S_+<0.66$ and $E(D_0)_+<0.46$. The cost is at most
+  $0.134\cdot0.66\cdot0.46\cdot0.0003+
+    0.934\cdot0.66\cdot0.001/2<0.00033$.
+* For $S>6$, $E[S1_{S>6}]<0.00085$. Bound $\bar\Phi(z)$ by
+  one and $\varphi(z)$ by $0.4$. This costs at most
+  $0.00085(0.134\cdot0.46+0.934\cdot0.4/2)<0.00022$.
+
+The normal bounds use Mills' inequality, $3.14<\pi<22/7$
+and the degree 40 Taylor lower bound on the positive exponential
+in the denominator. Thus $E(U_J-U_{J_0})<0.04801$ and $2\sigma<1.5$,
+proving the claim.
+
+### A sign change on regular meshes with step tending to zero
+
+**Proposition (Paper).** Let the minimum number of mesh steps per
+bin be $k\ge2$, with $3k+1$ steps in total. At price zero and
+unit linear slope let every feasible partition compete. For step
+lengths $h=h_k$ satisfying $kh^{3/2}\to c\in(0,\infty]$,
+$$
+ k E(N-m)\ \longrightarrow\ -\frac1{2\pi}+\frac3{2\sqrt\pi\,c}.
+$$
+In particular, taking $h=(c/k)^{2/3}$ with fixed $c>0$
+gives positive excess noise for all large $k$ if $c<3\sqrt\pi$
+and negative excess for all large $k$ if $c>3\sqrt\pi$.
+The mesh step tends to zero in both cases. The floor $kh$ tends
+to infinity, and the excess itself tends to zero. The fixed-floor
+question remains open. An independent AI agent checked this proof.
+No human has read this.
+
+**Proof.** The only three-bin possibilities are
+$A=(k,2k+1)$, $B=(k+1,2k+1)$ and $C=(k,2k)$.
+Fewer bins have no effect on the stated limit. Indeed in units
+of the mesh the signal $f=(1/2,3/2,\ldots,3k+1/2)$ has bias sum
+$[2k^3+(k+1)^3]/12$ on any of the three partitions and at least
+$(3k+1)^3/48$ on a smaller count. These differ by a positive
+constant times $k^3$ for large $k$, and $\|f\|=O(k^{3/2})$.
+In the data $h^{3/2}f+Z$, noise cannot overcome this score gap
+when all projected noise norms are below
+$\varepsilon(kh)^{3/2}$ for small enough fixed $\varepsilon>0$.
+There are $O(k)$ projections, each of rank at most three.
+A Gaussian tail bound gives exception probability
+$O(k\exp(-b(kh)^3))$ for some $b>0$, exponentially small
+since $(kh)^3=k(k h^{3/2})^2$. Use Cauchy–Schwarz with
+$2\|Z\|^2+6$ to discard the exceptions.
+
+Use the preceding construction of $D,F,p,q,X,W,Y,V$,
+replacing $\sqrt5$ in the normalisations by
+$\sqrt{r_0}=\|p\|=\|q\|$. The resulting parameters are
+$$
+ r_0=k(2k+1)/2,\quad \sigma=\sqrt{2k+1}/(k+1),\quad
+ a=h^{3/2}\sqrt{r_0}/\sigma=(k+1)\sqrt{k/2}\,h^{3/2}.
+$$
+Indeed $p$ has $k$ entries $1/2$, then $-k$, then $k$ entries
+$1/2$ and $k$ zeros. The entries of $Dp$ on the first and second
+runs of halves are $\mp(2k+1)/(2k+2)$ respectively and zero
+elsewhere. Again $q,Fq$ are the negatives of the
+reversals of $p,Dp$ respectively. Therefore
+$$
+ r=E XY=(3k+1)/(4r_0),\qquad
+ E XV=E YW=1/(2k\sigma),\qquad E WV=-(k-1)/(2k).
+$$
+With $J,J_0,U$ as above the same normal integral gives
+$$
+ 2\sigma E U_{J_0}
+ =-\frac1{2\pi k}\sqrt{\frac{1+r}{1-r}} .
+$$
+
+It remains to compute $a E(U_J-U_{J_0})$. Sign reversals have
+vanishing effect by the Gaussian bound above since $a\to\infty$.
+Thus the answer differs by $o(1)$ from
+$$
+ 2a E[R\,1_{0<D_0<S,\ R\ge aD_0}],
+ \qquad R=YV-XW,\quad S=X+Y,\quad D_0=X-Y .
+$$
+Indeed restricting the last integral to no sign reversals costs
+$o(1)$ too, by the same Cauchy–Schwarz bound.
+Set $S=s,D_0=u/a$ in this integral. The independent normal
+densities converge at these arguments to $p_2(s),p_2(0)$ where
+$p_2$ is the normal density of variance two.
+For $s,u>0$ the conditional law of $R$ tends to that of
+$R_s\sim N(0,3s^2/4)$. This follows from
+$2R=S(V-W)-D_0(V+W)$, since the correlations of $V,W$ with $X,Y$ tend to
+zero and $E WV\to-1/2$.
+
+For domination, on $0<u/a<s$ the conditional third absolute
+moment of $R$ is at most $C(1+s^6)$ by bounded normal regression
+coefficients and conditional variances. The first moment
+restricted to $R\ge u$ is thus at most
+$C'(1+s^6)/(1+u^2)$ by separating $u\le1$ and $u>1$.
+The two densities contribute at most a constant times
+$e^{-s^2/6}$. Hence the limit after substitution is
+$$
+ 2p_2(0)\int_0^\infty p_2(s) E[(R_s)_+^2]\,ds
+ =\frac3{8\sqrt\pi},
+$$
+using $\int_0^\infty R_s 1_{R_s\ge u}\,du=(R_s)_+^2$.
+Since $2k\sigma/a\to4/c$, this proves the formula.
 
 ## Switching between unrestricted partitions
 
