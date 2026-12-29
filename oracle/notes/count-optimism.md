@@ -2729,7 +2729,8 @@ also cover oscillating widths.
   is also in **Lean**. The [random correction](likelihood-count.md#consistency-of-the-random-correction)
   has a uniform one-sample ratio guarantee (**Paper**,
   [AI-refereed](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876)).
-  The concentration step remains to be formalised.
+  The [uniform transfer](likelihood-count.md#uniform-transfer-in-lean)
+  is **Lean, conditional** on the block comparisons and loss scan.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

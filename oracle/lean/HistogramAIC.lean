@@ -10,6 +10,7 @@ public import HistogramAIC.LikelihoodMove
 public import HistogramAIC.LikelihoodGrid
 public import HistogramAIC.LikelihoodBias
 public import HistogramAIC.LikelihoodSnap
+public import HistogramAIC.LikelihoodRandom
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

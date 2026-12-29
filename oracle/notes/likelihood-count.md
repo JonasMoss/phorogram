@@ -2976,6 +2976,47 @@ including reduced price is uniformly $o(n^{1/3})$ in mean
 supremum by $D_k=O(T\log L)$ on the scan event. Divide by the
 [uniform lower bound](#a-lower-bound-on-perfect-optimism).
 
+#### Uniform transfer in Lean
+
+**Lean, conditional.** [The formal transfer](../lean/HistogramAIC/LikelihoodRandom.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.random_consistency</code>
+gives the [one-sample limit](#consistency-of-the-random-correction)
+under two hypotheses. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodRandom</code>.
+Here $n=m+1$, $k=j+1$, and <code>worst</code> takes the maximum
+of the absolute relative errors over $1\le k\le n$ in the window,
+padding with zeros. The upper endpoint is eventually below $n$
+by <code>sublinear</code>.
+
+Both hypotheses use a single nonnegative integrable bound for
+all counts, with expectation $o(n^{1/3})$ in the sense that for
+each $\epsilon>0$ one can eventually take expectation at most
+$\epsilon n^{1/3}$.
+
+* <code>BlockBounds</code> requires the priced comparisons and
+  secant estimates in <code>BlocksAt.tests</code>. The block
+  values are abstract functions. With time step $t$ and random
+  bound $B$, each comparison costs at most $tB$. On exceptional
+  samples one can instead pay for $|Z_k|$ plus the absolute
+  deterministic forward secant directly out of $B$. To discharge
+  this hypothesis, construct the block maxima, prove (32), and
+  control their perturbations, smoothing and concentration.
+* <code>LossScan</code> bounds $D_k/(2+\log n)$ simultaneously.
+  The [scan proof](#rmg-and-perfect-optimism) on paper gives
+  $D_k=O(T\log L)$ outside an event of probability $O(n^{-10})$.
+  This suffices since $T\log L/L=o(n^{1/3})$. Formalising that
+  upper bound would discharge the second hypothesis.
+
+Lean proves the deterministic change of price and two-sided
+secant comparison, including the cost of counting the baseline
+twice. The pointwise secant error is at most $13B$. Replacing
+the deterministic centre by the true expectation costs at most
+another $13 E B$ uniformly, by <code>centered_gap</code>.
+Separately, <code>pilot_budget</code> handles the pilot terms
+and all unavailable counts on a common block event. The proof
+then uses the unconditional <code>window_lower</code> and
+integrates the maximum itself.
+
 #### A ratio guarantee with reference samples
 
 **Paper.** If the benchmark law is available for simulation, average
