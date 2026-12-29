@@ -142,6 +142,7 @@ width-and-price	keep	oracle/sim/homogeneous/local-levels.csv	129	0
 width-and-price	keep	oracle/sim/homogeneous/local-overlap.csv	9	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.cpp	2305	0
 width-and-price	keep	oracle/sim/homogeneous/local-triples.csv	5	0
+width-and-price	keep	oracle/verify_gap.py	1141	0
 width-and-price	keep	oracle/note/fixed-bin/.gitattributes	0	0
 width-and-price	keep	oracle/note/fixed-bin/README.md	7617	52
 width-and-price	keep	oracle/note/fixed-bin/check.py	400	0

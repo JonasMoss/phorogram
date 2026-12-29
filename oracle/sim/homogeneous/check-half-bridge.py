@@ -1,4 +1,6 @@
 """Two half-window score certificate for homogeneous-gap.md §10."""
+from argparse import ArgumentParser
+from concurrent.futures import ThreadPoolExecutor
 from fractions import Fraction as Q
 from io import StringIO
 from pathlib import Path
@@ -8,6 +10,12 @@ from tempfile import TemporaryDirectory
 
 if not __debug__:
     raise RuntimeError("Run the certificate with Python assertions enabled.")
+
+parser = ArgumentParser(description=__doc__)
+parser.add_argument("--jobs", type=int, default=1, help="concurrent C++ checks")
+args = parser.parse_args()
+if args.jobs < 1:
+    parser.error("--jobs must be positive")
 
 bridge = run_path(str(Path(__file__).with_name('check-signed-bridge.py')))
 I = bridge['I']
@@ -181,16 +189,24 @@ tests = [
     ]),
 ]
 
-with TemporaryDirectory() as directory:
+def verify(exe, source, w, width, price, alpha):
+    result = run([exe], input=source, text=True, stdout=PIPE, check=True)
+    margin = check([list(map(int,line.split())) for line in result.stdout.splitlines()], w) - Q(price)
+    print('Half-window comparison at floor, price, score, minimum margin in millionths',
+          width, price, alpha, margin*10**6//1, flush=True)
+    assert margin>0
+
+
+with TemporaryDirectory() as directory, ThreadPoolExecutor(args.jobs) as pool:
     exe = Path(directory)/'checker'
     run(['g++', '-O3', '-std=c++17', '-fsanitize=undefined',
          '-fno-sanitize-recover=all', Path(__file__).with_suffix('.cpp'),
          '-o', exe], check=True)
+    # Generate the rational inputs serially. Only independent cases run in parallel.
+    pending = []
     for width, alpha, price, theta, grid, data in tests:
         assert 0 < Q(theta) <= 1 and Q(price) >= 0
         source,w = tables(Q(width), Q(alpha), data, theta, grid)
-        result = run([exe], input=source, text=True, stdout=PIPE, check=True)
-        margin = check([list(map(int,line.split())) for line in result.stdout.splitlines()], w) - Q(price)
-        print('Half-window comparison at floor, price, score, minimum margin in millionths',
-              width, price, alpha, margin*10**6//1, flush=True)
-        assert margin>0
+        pending.append(pool.submit(verify, exe, source, w, width, price, alpha))
+    for task in pending:
+        task.result()
