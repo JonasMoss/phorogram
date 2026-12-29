@@ -15,6 +15,21 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
+theorem long_grid_probability {C η : ℝ} (hC : 0 ≤ C) (hη : 0 < η) :
+    ∀ᶠ n : ℕ in atTop, ((n:ℝ)+1)^2 * (C*√n*(2*exp (-(4*log (n:ℝ))))) ≤ η := by
+  filter_upwards [(tendsto_natCast_atTop_atTop (R := ℝ)).eventually_gt_atTop 1,
+    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop (8*C/η)] with n hn1 hc
+  have hn0 := zero_lt_one.trans hn1
+  have hs : √(n:ℝ) ≤ n := Real.sqrt_le_iff.mpr ⟨hn0.le,by nlinarith⟩
+  have hh : (n:ℝ)+1 ≤ 2*n := by linarith
+  have hexp : exp (4 * log (n:ℝ)) = (n:ℝ)^4 := by
+    rw [show (4:ℝ) = ↑(4:ℕ) by norm_num, Real.exp_natCast_mul, exp_log hn0]
+  rw [exp_neg,hexp]
+  calc
+    _ ≤ (2*(n:ℝ))^2 * (C*n*(2*((n:ℝ)^4)⁻¹)) := by gcongr
+    _ = 8*C/n := by field_simp; ring
+    _ ≤ η := (div_le_iff₀ hn0).mpr (by linarith [(div_le_iff₀ hη).mp hc])
+
 theorem long_noise_parameters {T G : ℕ → ℝ} (h : SampleRegime T G)
     {M C ε η : ℝ} (hM : 1 ≤ M) (hC : 0 ≤ C) (he : 0 < ε) (hη : 0 < η) :
     ∀ᶠ n : ℕ in atTop, 0 < log (n:ℝ) ∧ G n ≤ (n:ℝ) ∧
@@ -25,7 +40,7 @@ theorem long_noise_parameters {T G : ℕ → ℝ} (h : SampleRegime T G)
   have hlog := tendsto_log_atTop.comp (tendsto_natCast_atTop_atTop (R := ℝ))
   filter_upwards [h.root,h.size,h.cube,h.many.eventually_ge_atTop 1,
     (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop 8,
-    (tendsto_natCast_atTop_atTop (R := ℝ)).eventually_ge_atTop (8*C/η),
+    long_grid_probability hC hη,
     hlog.eventually_ge_atTop (4*√M/ε)] with n ht hg hn hmany hn8 hc hl
   have hn1 : 1 < (n:ℝ) := by linarith
   have hn0 := zero_lt_one.trans hn1
@@ -33,16 +48,7 @@ theorem long_noise_parameters {T G : ℕ → ℝ} (h : SampleRegime T G)
   have hm := zero_lt_one.trans_le hM
   have ht2 : 2 ≤ T n := le_of_pow_le_pow_left₀ (by decide : (3:ℕ) ≠ 0) ht.le
     (by rw [hn]; norm_num; exact_mod_cast hn8)
-  refine ⟨hl0,(one_le_div hg).mp hmany,?_,?_⟩
-  · have hs : √(n:ℝ) ≤ n := Real.sqrt_le_iff.mpr ⟨hn0.le,by nlinarith⟩
-    have hh : (n:ℝ)+1 ≤ 2*n := by linarith
-    have hexp : exp (4 * log (n:ℝ)) = (n:ℝ)^4 := by
-      rw [show (4:ℝ) = ↑(4:ℕ) by norm_num, Real.exp_natCast_mul, exp_log hn0]
-    rw [exp_neg,hexp]
-    calc
-      _ ≤ (2*(n:ℝ))^2 * (C*n*(2*((n:ℝ)^4)⁻¹)) := by gcongr
-      _ = 8*C/n := by field_simp; ring
-      _ ≤ η := (div_le_iff₀ hn0).mpr (by linarith [(div_le_iff₀ hη).mp hc])
+  refine ⟨hl0,(one_le_div hg).mp hmany,hc,?_⟩
   intro w hw
   have hb : T n ^ 2 * log (n:ℝ) ≤ (n:ℝ)*w := by
     refine le_trans (le_of_eq ?_) (mul_le_mul_of_nonneg_left hw hn0.le)
