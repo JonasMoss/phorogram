@@ -3,6 +3,7 @@ from argparse import ArgumentParser
 from bisect import bisect_left
 from functools import partial
 from math import isqrt
+from subprocess import run
 
 import ranges as r
 import shape
@@ -93,7 +94,37 @@ def pointwise(data,n,m,i,prev,states,options):
     return [max(x,best[h]) for x,h in zip(options,MAP)]
 
 
-def main(paired=None, *, tangents=False,pin=None):
+def locations(program,full,large):
+    """Seed both-line states with the weaker unrestricted estimate."""
+    assert r.N==192
+    base=[min(full[i:i+3])*SCALE//r.UNIT for i in range(0,12*r.N,3)]
+    process=run([program],input="".join(f"{v}\n" for v in base),
+                text=True,stdout=-1,check=True)
+    rows=process.stdout.splitlines()
+    assert len(rows)==12*64-96
+    updated=full[:]
+    for j,line in enumerate(rows,96):
+        index,*data=map(int,line.split())
+        assert index==j and len(data)==13
+        assert data==sorted(data,reverse=True) and data[-1]>=base[j]
+        assert data[0]<=((j+1)**3*SCALE)//(12*64**3)+1
+        for i in range(3*j,3*j+3):
+            updated[i]=max(updated[i],data[-1]*r.UNIT//SCALE)
+    lower=[0]*len(full)
+    for i in range(4,len(full)):
+        if i>=7*r.N:
+            updated[i]=max(updated[i],r.mid.advance(i,updated,lower,large[i//r.N]))
+        lower[i]=min(updated[i-1],updated[i])
+    for start in (3*r.N,24*r.N):
+        print("locations from cell",start,r.mid.stats(updated,start,len(full)),flush=True)
+    paid=[v+325*r.UNIT//1000 for v in updated]
+    result=r.mid.stats(paid,2*r.N,len(full))
+    print("locations with offset from 2",result,flush=True)
+    assert result[0]>=1412473
+    assert 36342*result[0]>36300*1414100
+
+
+def main(paired=None, *, tangents=False,pin=None,program=None):
     if not __debug__:
         raise RuntimeError('enable assertions')
     checks()
@@ -110,7 +141,9 @@ def main(paired=None, *, tangents=False,pin=None):
     minimum,offset = (973821,325) if tangents else (973800,259)
     if pin is not None:
         minimum = 1057200
-    result = r.full_bound(data,large,method,minimum,tighten=estimate,offset=offset,pin=pin)
+    after = partial(locations,program) if program else None
+    result = r.full_bound(data,large,method,minimum,tighten=estimate,
+                          offset=offset,pin=pin,after=after)
     if pin is not None:
         assert tangents and result >= 1162776
         assert 36342*result > 36300*1164120
@@ -128,6 +161,10 @@ if __name__=='__main__':
                         help="include the conditional midpoint test for lengths from seven")
     parser.add_argument("--height",metavar="TABLE",
                         help="add the fixed-location test from height.cpp (16 32 64 6 16 128)")
+    parser.add_argument("--locations",metavar="PROGRAM",
+                        help="average over winning locations with the location.cpp executable")
     args = parser.parse_args()
+    if args.locations and not args.height:
+        parser.error("--locations requires --height")
     main(tangents=args.tangents or bool(args.height),
-         pin=heights(args.height,16,32) if args.height else None)
+         pin=heights(args.height,16,32) if args.height else None,program=args.locations)

@@ -191,6 +191,7 @@ open OracleCount.Cart
 #print axioms Layers.tangent_suffix
 #print axioms Layers.restore_tangents
 #print axioms Layers.restore_heights
+#print axioms Layers.restore_locations
 #print axioms Depth.upper_nonneg
 #print axioms Depth.upper_le_bias
 #print axioms Depth.upper_step
@@ -345,6 +346,7 @@ open OracleCount.Cart
 #print axioms WallStep.height_min
 #print axioms WallStep.height_fold
 #print axioms WallStep.location_band
+#print axioms WallStep.location_atom
 #print axioms WallStep.retained_pin
 #print axioms WallStep.retained_corners
 #print axioms WallStep.retained_mean

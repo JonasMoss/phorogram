@@ -468,3 +468,26 @@ The upper diagonal entry at length 16 and slope 0.625 is 11.288687
 to six decimals. The Python test checks the Gaussian moments and tails
 for the remaining doublings by rational inequalities. The obstruction
 bounds the pointwise relaxation only.
+
+## Averaging winning locations
+
+Use the height table above, with the same floating-point requirements.
+From this directory run
+
+~~~sh
+g++ -Wall -Wextra -Werror -fopenmp -std=c++17 -O3 -ffp-contract=off \
+    -fno-math-errno -fno-trapping-math -march=native -mprefer-vector-width=512 \
+    location.cpp -o /tmp/cart-location
+OMP_NUM_THREADS=4 python3 -B propagate_long.py --height /tmp/cart-height.txt \
+    --locations /tmp/cart-location
+~~~
+
+The driver sends 768 unrestricted prices in millionths to the executable.
+The executable uses length cells of width 1/64 on [1.5,12), two endpoint
+lines and both orientations of each location box. It returns 672 rows,
+each with the cell index and the thirteen diagonal prices ending at the
+unrestricted state. The driver checks the rows and continues through 96.
+The reported minima from lengths 3 and 24 are (1160949, 578) and
+(1378031, 6143). With offset 0.325 from length 2 the minimum is
+(1412473, 12287). See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
+and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).

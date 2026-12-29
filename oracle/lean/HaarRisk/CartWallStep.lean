@@ -660,4 +660,29 @@ theorem retained_mean {Ω : Type*} [MeasurableSpace Ω] {μ : Measure Ω}
   simp only [Pi.add_apply] at k
   rwa [integral_add (hm.const_mul a) hf, integral_const_mul] at k
 
+/-- In (15) in cart-walls.md, f is the loose density and c its
+miss part. The atom has mass max F M. Its price d and the surplus
+bounds a (crossing), b (miss) already include the children. -/
+theorem location_atom {f c F M a b d w : ℝ}
+    (hf : 0 ≤ f) (hc : c ≤ f) (hF : F ≤ f) (hM : c ≤ M)
+    (hm : 0 ≤ M) (hba : b ≤ a) (hwa : w ≤ a)
+    (hd : max F M * d ≤ max F M * a - M * (a-b)) :
+    max F M * min 0 (d-w) ≤ f * (a-w) - c * (a-b) := by
+  have h := mul_le_mul_of_nonneg_left (min_le_right (0 : ℝ) (d-w))
+    (hm.trans (le_max_right F M))
+  rcases le_or_gt (max F M) f with hmax|hmax
+  · linarith [mul_le_mul_of_nonneg_right hmax (sub_nonneg.mpr hwa),
+      mul_le_mul_of_nonneg_right hM (sub_nonneg.mpr hba)]
+  · have he : max F M = M := by
+      exact max_eq_right (le_of_not_ge (fun hle =>
+        (not_lt_of_ge (by rwa [max_eq_left hle] : max F M ≤ f)) hmax))
+    have hmle := hmax.le
+    rw [he] at h hmle hd ⊢
+    rcases le_total w b with hbw|hbw
+    · linarith [mul_nonpos_of_nonneg_of_nonpos hm (min_le_left 0 (d-w)),
+        mul_nonneg hf (sub_nonneg.mpr hbw),
+        mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr hba)]
+    · linarith [mul_le_mul_of_nonpos_right hmle (sub_nonpos.mpr hbw),
+        mul_le_mul_of_nonneg_right hc (sub_nonneg.mpr hba)]
+
 end OracleCount.Cart.WallStep

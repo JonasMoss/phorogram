@@ -161,7 +161,7 @@ def initial_states(row):
     return [[v]*(1+len(WALLS)) for v in row[:END]]
 
 
-def full_bound(data,large,refine=None,minimum=948200,tighten=None,offset=259,pin=None):
+def full_bound(data,large,refine=None,minimum=948200,tighten=None,offset=259,pin=None,after=None):
     row = [0]*mid.SIZE
     full,_ = update((row,initial_states(row)),data,large,True,5,refine=refine,tighten=tighten,pin=pin)
     assert mid.stats(full,3*N,mid.SIZE)[0] >= minimum
@@ -170,6 +170,8 @@ def full_bound(data,large,refine=None,minimum=948200,tighten=None,offset=259,pin
     result = mid.stats([v+offset*UNIT//1000 for v in full],24*N,mid.SIZE)
     print("full with offset",result,flush=True)
     assert large[96][0][0] >= up(offset*UNIT,1000)
+    if after is not None:
+        after(full,large)
     return result[0]
 
 
