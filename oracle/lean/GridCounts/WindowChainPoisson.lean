@@ -85,5 +85,35 @@ theorem poisson_chains {ι : Type*} {F : Filter ι} {L T : ι → ℝ}
   exact hi hβ (by positivity) le_rfl g.pos g.bounded (poissonChainStep_nonneg _ _ _ _ _ _)
     (hrow hl ht hM g c β s) a m'
 
+/-- The cutoff can be fixed before choosing the length and height scales.
+For Lemma 2(ii), each fixed slope threshold gives a different pair of
+sequences. The index after which the bound holds may depend on them. -/
+theorem poisson_chains_uniform {m M : ℝ} (hm : 0 < m) (hM : 0 ≤ M) (B : ℝ) :
+    ∃ c : ℝ, 0 < c ∧ c ≤ 1 ∧ ∀ {L T : ℕ → ℝ}, Tendsto L atTop atTop →
+      (∀ᶠ i in atTop, 0 < T i) →
+      ((fun i => (L i)^((4:ℝ)/5)*log (L i)) =o[atTop] T) → ∀ᶠ i in atTop,
+      ∀ {α : Type} [Fintype α] {μ : Measure ℝ} [IsProbabilityMeasure μ]
+        {n : ℕ} {S β : ℝ} (g : ChainBins α μ n (L i) (T i) m S),
+        |β| ≤ B → ∀ (a : α) (s m' : ℕ),
+          ∑ v : LevelChain α s m' with chainLevel v ≤ s,
+            (poissonSample μ n).real (chainEvent g.left g.right g.hits (g.allowed c M β) a v) ≤
+              √(L i*S) * exp (log 16 * s - 2*m') := by
+  -- An eventual bound for this filter holds eventually along each admissible sequence.
+  let P := {u : ℕ → ℝ × ℝ // Tendsto (fun i => (u i).1) atTop atTop ∧
+    (∀ᶠ i in atTop, 0 < (u i).2) ∧
+    (fun i => (u i).1^((4:ℝ)/5)*log (u i).1) =o[atTop] (fun i => (u i).2)}
+  let F := ⨆ u : P, map u.val atTop
+  have hL : Tendsto Prod.fst F atTop :=
+    tendsto_iSup.mpr fun u => tendsto_map' u.property.1
+  have hT : ∀ᶠ x in F, 0 < x.2 :=
+    eventually_iSup.mpr fun u => eventually_map.mpr u.property.2.1
+  have hsmall : (fun x : ℝ × ℝ => x.1^((4:ℝ)/5)*log x.1) =o[F] Prod.snd :=
+    .of_bound fun _ h => eventually_iSup.mpr fun u =>
+      eventually_map.mpr (u.property.2.2.def h)
+  obtain ⟨c,hc,hc1,h⟩ := poisson_chains hL hT hsmall hm hM B
+  refine ⟨c,hc,hc1,?_⟩
+  intro L T hl ht hs
+  exact eventually_map.mp (eventually_iSup.mp h ⟨fun i => (L i,T i),hl,ht,hs⟩)
+
 end ChainBins
 end OracleCount.GridCone
