@@ -3266,6 +3266,9 @@ minimax claim over all of $\ell^2$.
   bounds the original fitted bin counts by the splitting cap
   (**Lean, conditional** on validity, the scan and geometry with
   $Vc\ge4$ and $W\ge20000V$).
+  [<code>Short.Blocks.event</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
+  verifies validity and all the splitting and joining hypotheses on
+  the common bracket event throughout the count window (**Lean**).
   Next bound the number of short bins failing the isolation and
   reward tests.
   Poisson block tests and the change of law

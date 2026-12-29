@@ -72,6 +72,7 @@ public import HistogramAIC.LikelihoodBisection
 public import HistogramAIC.LikelihoodMergePrice
 public import HistogramAIC.LikelihoodRetained
 public import HistogramAIC.LikelihoodFitWidth
+public import HistogramAIC.LikelihoodGoodBlocks
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable

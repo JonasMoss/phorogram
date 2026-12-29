@@ -4052,6 +4052,27 @@ This is the <code>Good.small</code> hypothesis for splitting.
 Build with <code>lake build HistogramAIC.LikelihoodFitWidth</code>.
 No human has read this proof.
 
+**Lean.** [<code>Short.Blocks.event</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
+combines the price bracket and all the <code>Good</code> hypotheses
+for the actual fitted paths. Use the constants of
+<code>Short.MergePrice.bracket_event</code> with $Vc\ge4$.
+For all sufficiently large $n$, outside one measurable set of iid
+probability $O((\log n)^{-4})$, both conclusions hold simultaneously
+for $c\,\mathrm{scale}(n)\le k+1\le M\,\mathrm{scale}(n)$.
+Here $k$ counts cuts. The exceptional set is the one from the bracket.
+
+[<code>Short.Blocks.good</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
+uses the interval scan at level $J$ to find an observation in every
+interval of width $4J/n$. Thus we can split until the requested count
+is reached, since $16kJ/n<1$ uniformly. This proves feasibility.
+The same scan gives more than $6K$ observations per block, where
+$K=\lceil4nW/\mathrm{scale}(n)\rceil$, and controls the rewards
+needed for splitting and joining.
+[<code>Short.Blocks.cost_rate</code>](../lean/HistogramAIC/LikelihoodGoodBlocks.lean)
+bounds the resulting per-bin cost by $O(\log n)$.
+Build with <code>lake build HistogramAIC.LikelihoodGoodBlocks</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
