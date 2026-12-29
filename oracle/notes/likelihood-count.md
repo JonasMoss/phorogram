@@ -4453,8 +4453,8 @@ $$
 $$
 Here <code>Combined</code> sums fixed-path reward derivatives for
 the broad motion at $s$ and the short motion at $t$. The gap is
-for the original unsplit fit. The score and split assumptions
-still have to be supplied when applying the block test.
+for the original unsplit fit. The block test below supplies the score and split assumptions
+under two deterministic budget inequalities.
 
 [<code>Short.LocalData.initial</code>](../lean/HistogramAIC/LikelihoodDecodedMotion.lean)
 transfers the initial certificate through the sorting permutation.
@@ -4492,6 +4492,36 @@ at least $(p-b)B$. Here $b$ is the per-bin allowance and $B$ is the
 count budget in the block test. The transfer preserves the chain's
 actual edges, so the very same path is tested after decoding.
 Build with <code>lake build HistogramAIC.LikelihoodScorePair</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.ScorePair.event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+sets the clipping height to $|B|\,|C_0+P|$, with $B$ the scheduled
+winner count bound, $C_0$ the reward bound at the path cap and $P$
+the untrimmed top price. Under the mesh conditions in the declaration,
+outside a measurable set of iid probability at most $2/n^4$,
+<code>Pair.Ready</code> implies the following simultaneous guarantees.
+At every mesh price the unperturbed score is exact whenever the menu
+has the stated bracket. Every capped chain in every block stays below
+the upper clipping height for either motion at all times in
+$[-\tau,\tau]$. This includes the split fitted chain even if it does
+not win at that price.
+
+**Lean, conditional.** [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+gives <code>BlocksAt.Local</code> for these scores simultaneously over
+$cd\le k+1\le Md$, with error $e=\varepsilon n^{1/3}$ and exceptional
+iid probability $O(L^{-4})$. Keep the parameters of
+<code>Blocks.event</code> and the exponents of <code>LocalData.fitted</code>.
+The two remaining hypotheses for this local comparison are
+$$
+ 3jC+3C(B+j)+9jC+Pj+\delta(j+1)B\le\tau e,
+ \qquad Pj\le\tau e,
+$$
+where $j$ counts joins, $C$ is <code>Blocks.cost</code> and
+$\delta=n^{-2}$. The theorem uses the retained split paths and
+[<code>Short.ScorePair.slack</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+to put their price deficit within $d/L$. It does not yet establish
+concentration or the change of law.
+Build with <code>lake build HistogramAIC.LikelihoodScoreBudget</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

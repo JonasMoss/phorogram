@@ -3330,9 +3330,11 @@ minimax claim over all of $\ell^2$.
   and score assumptions).
   [<code>Short.ScorePair.test</code>](../lean/HistogramAIC/LikelihoodScorePair.lean)
   tests the measurable paired scores (**Lean, conditional** on the chains,
-  upper clipping and combined derivative comparison). Next instantiate
-  <code>ScorePair.clip</code> with the scheduled speed bounds and block
-  budgets, then apply the test to both families of paths.
+  upper clipping and combined derivative comparison).
+  [<code>Short.ScorePair.local_event</code>](../lean/HistogramAIC/LikelihoodScoreBudget.lean)
+  supplies clipping and the fitted local comparison (**Lean, conditional**
+  on two deterministic overhead inequalities). Next bound the scheduled
+  winner count and discharge both inequalities.
   Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
