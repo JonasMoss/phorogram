@@ -4,6 +4,7 @@
 # ///
 """Replay the continuous-cut statistical test in knot-noise.md."""
 import argparse
+import csv
 from array import array
 from fractions import Fraction as Q
 from math import isqrt, prod
@@ -220,6 +221,8 @@ def joint_confidence(rows):
 
 REFINED_ROWS = 14336
 REFINED_SEED = HERE / 'local-refined-seed.bin'
+CREDITS = HERE / 'local-refined-credits.csv'
+COLUMNS = ['completed', 'control_units', 'loss_units'] + [f'count_{8 << i}' for i in range(11)]
 
 
 def geometric(product, n, units, alpha_den):
@@ -261,6 +264,10 @@ def refined_confidence(rows):
     print('Completed resolutions histogram:',
           *(sum(r[0] == i for r in rows) for i in range(12)))
     print('Sum of 2J + J2 in units of 1/131072:', sum(r[1] for r in rows))
+    rounding = sum(min(32*SCALE, r[2])-r[-1]*SCALE for r in rows)
+    clipping = sum(max(0, r[2]-32*SCALE) for r in rows)
+    assert rounding + clipping == sum(r[2]-r[-1]*SCALE for r in rows)
+    print('Credit lost to rounding and the count cap in units of 1/131072:', rounding, clipping)
     eta = Q(JOINT_WORDS-1, P)**2
     for name, cap in [('Count', 32), ('Loss', 48)]:
         raw = [r[-1]*SCALE if cap == 32 else r[2] for r in rows]
@@ -286,7 +293,7 @@ def refined_confidence(rows):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('--check', action='store_true', help='tables and small tests only')
+    parser.add_argument('--check', action='store_true', help='small tests and saved arithmetic')
     mode = parser.add_mutually_exclusive_group()
     mode.add_argument('--refine', action='store_true', help='fixed test with late cost pruning')
     mode.add_argument('--joint', action='store_true', help='separate two-extrema test')
@@ -313,16 +320,29 @@ def main():
         if args.joint:
             check_series(examples.splitlines())
         print('Passed small tests', flush=True)
-        if args.check:
-            if args.joint and not args.refine:
-                print('Arithmetic only, assuming the published loss endpoint 7.735609:')
-                loss_diagnostics(7735609)
-            return
         if args.refine:
             seed = REFINED_SEED.read_bytes()
             assert len(seed) == 4*(JOINT_WORDS+4*(REFINED_ROWS-1))
-            result = subprocess.check_output([binary, str(REFINED_ROWS)], input=data+seed, env=env)
-            refined_confidence([list(map(int, line.split())) for line in result.splitlines()])
+            with CREDITS.open(newline='') as f:
+                reader = csv.reader(f)
+                assert next(reader) == COLUMNS
+                saved = [list(map(int, row)) for row in reader]
+            n = 8 if args.check else REFINED_ROWS
+            prefix = seed[:4*(JOINT_WORDS+4*(n-1))]
+            result = subprocess.check_output([binary, str(n)], input=data+prefix, env=env)
+            actual = [list(map(int, line.split())) for line in result.splitlines()]
+            if actual != saved[:n] or len(actual) != n:
+                raise RuntimeError('Refinement replay differs from the saved credits')
+            if args.check:
+                print('Recomputed the first eight paths. Using saved credits for the products.')
+                refined_confidence(saved)
+            else:
+                refined_confidence(actual)
+            return
+        if args.check:
+            if args.joint:
+                print('Arithmetic only, assuming the published loss endpoint 7.735609:')
+                loss_diagnostics(7735609)
             return
         if args.joint:
             seed = JOINT_SEED.read_bytes()

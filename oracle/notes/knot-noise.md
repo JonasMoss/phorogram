@@ -75,7 +75,9 @@ list without score tests](#the-gain-from-applying-both-tests) then has
 the same upper tail order as with full score optimisation.
 On long intervals, [replacing disjoint triples](#replacing-three-bins-near-the-maximum-count)
 forces a positive fraction of spare length at every price at $d=1.9$.
-Whether the full window mean exceeds $r_*$ is open.
+At this width and price the [fixed unrounded-loss test](#refine-only-the-affordable-continuations)
+clears $r_*$ (**Simulation**). A deterministic proof for the full
+window mean remains open.
 See [how to resume the calculation](#resuming-the-radius-six-calculation).
 
 The [independent refit](#a-uniform-gap-for-independent-refitting) has a strict
@@ -3248,6 +3250,51 @@ bound $\min(1,(a+u)^M/\prod_i f_i)$ up to a power of ten.
 The two endpoints at any one error rate have combined error at
 most twice that rate. All error guarantees assume uniform independent
 seed words and the stated arithmetic enclosures.
+
+**Result (Simulation).** The fixed loss endpoint clears the equal-bin
+benchmark. The count endpoint falls short of eight. Under the assumptions
+above, the one-sided lower endpoint for $R(1.9,0)$ is **0.839520** at
+error $10^{-12}$. Indeed
+$$
+ R(1.9,0)\ge E Q_{23}=361/1200+E[4V(Q_{23})]/15.2 .
+$$
+At error $10^{-6}$ the corresponding lower endpoint is $0.845843$.
+The two levels of confidence use the same paths. This evidence
+concerns one width and one price. A deterministic proof for the
+integral and a uniform gap are both open.
+
+| Quantity | Total credit | Mean credit | Lower at $10^{-12}$ | Lower at $10^{-6}$ |
+|:--|--:|--:|--:|--:|
+| $N(Q_{23})$ | 113581 | 7.922782 | 7.542201 | 7.637698 |
+| $4V(Q_{23})$ | $16154638500/131072$ | 8.597245 | 8.188038 | 8.284157 |
+
+The planned upper p-value bounds for loss are $10^{-23}$ at
+eight and $10^{-25}$ at $7.974657$. For the count both upper
+bounds round to one. The count discards $924055120/131072$ from
+rounding the capped credits to whole levels and $343294548/131072$
+from capping at 32 instead of 48. Per path these are about $0.491768$
+and $0.182696$. Even before the confidence correction the raw
+count credit averages below eight. The credits are lower bounds
+and do not give an upper bound on the true count.
+
+The 11 cumulative count totals from 8 through 8192 cells per unit are
+$$
+ 5356,21817,45404,67311,83568,94751,102401,107531,110717,112715,113581 .
+$$
+Five paths were dropped, 9615 completed all resolutions, and
+the sum of $2J+J_2$ in units of $1/131072$ was $5718766202$.
+The [protocol and code](../sim/homogeneous/local-continuous.py)
+were fixed in `105c841e` before the [single seed](../sim/homogeneous/local-refined-seed.bin)
+in `7bc42435`. The [credits](../sim/homogeneous/local-refined-credits.csv)
+give the number of completed resolutions ($-1$ for a dropped path),
+$2J+J_2$ and loss in units of $1/131072$, then the 11 count credits.
+Both products were also checked by summing logarithms to 60 decimal
+digits. The reported endpoints use integer powers.
+
+Run `uv run oracle/sim/homogeneous/local-continuous.py --refine`
+to recompute all paths and compare to the saved rows. Adding
+`--check` runs the small tests, replays the first eight paths
+under UBSan and recomputes the statistics from the saved rows.
 
 ### Cost of the direct calculation at radius six
 
@@ -7882,13 +7929,14 @@ For more than one triple, use the [adaptive graph](#refining-only-triples-with-a
 to keep the three shared cuts. Use a passing unit lattice or
 separate the height events before adding to the central test.
 
-For the [continuous samples](#using-both-extrema-and-the-unrounded-loss),
-keep the count and unrounded loss separate. The planned endpoints
-miss their targets. The [secondary comparison](#what-the-loss-sample-says-about-equal-bins)
-is close enough to merit a fresh fixed test after checking the
-path enclosures and the sampling argument independently. For
-the count, reduce the loss from the refinement budgets first.
-The second sample's mean count credit itself falls short of eight.
+The [fixed refinement test](#refine-only-the-affordable-continuations)
+clears the equal-bin benchmark with its loss statistic
+(**Simulation**). Its count credit averages below eight, even
+before allowing for sampling error. Keep this sample fixed.
+Check the bridge enclosures, walk and pruning independently.
+For a deterministic risk bound one can integrate more loss levels
+and keep the tail beyond 32, while the original count question
+requires the same 32 strict inequalities.
 
 **Why the existing height barriers fall short.** The mean must rise
 by $r_*-b\approx0.525$ above the trivial bound $b$. The barriers (V) prove

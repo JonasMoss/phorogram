@@ -2844,6 +2844,7 @@ bound than in a fixed window. Bounding the mean of the
 The [extension comparison](knot-noise.md#a-movable-dip-with-a-choice-of-replies)
 covers levels 4 through 16. Its [probability bound](knot-noise.md#what-remains-to-certify)
 is still small.
-The [secondary statistical comparison](knot-noise.md#what-the-loss-sample-says-about-equal-bins)
-uses a larger error rate than the fixed test.
+The [fixed refinement test](knot-noise.md#refine-only-the-affordable-continuations)
+clears the equal-bin benchmark using unrounded loss at $d=1.9$ and
+price zero (**Simulation**). Its count endpoint is below eight.
 A bound at this pair would still leave the other widths and prices to check.
