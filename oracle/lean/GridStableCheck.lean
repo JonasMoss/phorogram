@@ -106,6 +106,19 @@ open OracleCount.GridCone
 #print returnOpt
 #print returnAlt
 #check stable_return_count
+#check stable_return_rate
+#print rimBins
+#print rimKnots
+#check stable_rim
+#print occupiedCells
+#check stable_cell_select
+#check cellVisits_moment
+#check stable_cell_slope
+#print shortRuns
+#check stable_long
+#print longSpan
+#print longExceptions
+#check stable_long_return
 
 -- Selection at one site
 #print axioms Route.best_height_shift
@@ -451,6 +464,8 @@ open OracleCount.GridCone
 #print axioms sideDeviation_indep
 #print axioms side_bridge_law
 #print axioms side_bridge
+#print axioms side_inv
+#print axioms side_harmonic
 #print axioms side_sum
 #print axioms measurableSet_sideContact
 #print axioms side_contact_bound
@@ -582,6 +597,7 @@ open OracleCount.GridCone
 #print axioms stable_bounded
 
 -- Runs on the rival path
+#print axioms Route.reverse_pack
 #print axioms Route.nearKnot_le
 #print axioms many_thin_le
 #print axioms boundedStarts.antitone
@@ -603,8 +619,73 @@ open OracleCount.GridCone
 #print axioms closeReturn.excess
 #print axioms splice_connect
 #print axioms splice_returns
+#print axioms stable_wide_rate
 #print axioms stable_wide_outside
 #print axioms wideOutside.returns
+#print axioms stable_returns_rate
 #print axioms stable_returns
 #print axioms returnControl.count
+#print axioms stable_return_rate
 #print axioms stable_return_count
+
+-- Contacts at bin endpoints
+#print axioms rim_sum
+#print axioms measurableSet_rimContact
+#print axioms rim_contact_bound
+#print axioms Route.rimKnots_le
+#print axioms rimContact_trace
+#print axioms rimContact_rule
+#print axioms rimBins_count
+#print axioms stable_rim
+
+-- Adaptive time cells
+#print axioms Route.occupied_le
+#print axioms Route.occupied_level
+#print axioms Route.occupied_root
+#print axioms stable_cell_mean
+#print axioms stable_cells
+#print axioms slopeTrace_pair
+#print axioms cell_trace_indep
+#print axioms cell_tree_sum
+#print axioms cellSmall.joint
+#print axioms cellSmall.select
+#print axioms stable_cell_select
+#print axioms Route.slope_secant_le_length
+#print axioms Route.knot_lipschitz
+#print axioms stable_cell_slope
+
+-- Oscillations and visits
+#print axioms cellOsc_measurable
+#print axioms cellOsc_trace
+#print axioms cellOsc_bound
+#print axioms cellNoise_trace
+#print axioms cellNoise_small
+#print axioms cellPair_measurable
+#print axioms cellPair_trace
+#print axioms cellPair_bound
+#print axioms cellChain_trace
+#print axioms cellChain_small
+#print axioms Route.cell_cross
+#print axioms cellKnown.measurableSet
+#print axioms cellKnown.hit
+#print axioms cellKnown.bound
+#print axioms cellVisits_moment
+#print axioms cellDense_trace
+#print axioms measurableSet_cellDense
+#print axioms cellDense_small
+
+-- Short runs and long bins
+#print axioms cell_floor
+#print axioms Route.pack_cells
+#print axioms cellDense_count
+#print axioms Route.cell_spread
+#print axioms stable_cell_bad
+#print axioms Route.cell_thin
+#print axioms Route.shortRuns_le
+#print axioms cell_scale
+#print axioms cell_size
+#print axioms stable_long
+#print axioms longExceptions_card
+#print axioms longSpan_bound
+#print axioms longSpan_cost
+#print axioms stable_long_return

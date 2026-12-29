@@ -58,6 +58,8 @@ public import GridCounts.StableStripPath
 public import GridCounts.StableBlockDistance
 public import GridCounts.StableEscapeCriterion
 public import GridCounts.StableReturnWindow
+public import GridCounts.StableRim
+public import GridCounts.StableLongReturn
 
 /-! # The number of bins on a uniform grid with G cells
 
