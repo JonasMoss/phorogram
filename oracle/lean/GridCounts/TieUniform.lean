@@ -20,14 +20,14 @@ open KernelSlope
 
 /-- Uniform convergence to zero for the largest scaled discrepancy.
 A path law exists on every sufficiently small window, and the estimate
-works for every such law with the two stated approximation bounds. -/
+holds for any fixed positive coupling constants on every admissible law. -/
 def UniformGap (f : ℝ → ℝ) (G : ℕ → ℝ) (ζ R : ℝ) (g : ∀ n : ℕ, (Fin n → ℝ) → ℝ → ℝ)
     (allowed : ∀ n : ℕ, ℝ → ((Fin n → ℝ) → ℝ) → Prop) : Prop :=
-  ∃ C > (0:ℝ), ∃ L > (0:ℝ),
-    (∀ᶠ n in atTop, ∀ {l r : ℝ}, 0 ≤ l → l ≤ r → r ≤ 1 → cubeTime n*(r-l) ≤ 2*R →
+  (∃ C > (0:ℝ), ∃ L > (0:ℝ),
+    ∀ᶠ n in atTop, ∀ {l r : ℝ}, 0 ≤ l → l ≤ r → r ≤ 1 → cubeTime n*(r-l) ≤ 2*R →
       ∃ (J : Measure (LocalPoints × WindowPath l r)) (_ : IsProbabilityMeasure J),
         StrongWindow f n l r C (L/cubeTime n) (L/cubeTime n) J) ∧
-    ∀ ε > (0:ℝ), ∀ᶠ n in atTop,
+  ∀ C > (0:ℝ), ∀ L > (0:ℝ), ∀ ε > (0:ℝ), ∀ᶠ n in atTop,
       let T := cubeTime n
       ∀ {k : ℕ} {x l r : ℝ} {t : Fin (k+1) → Icc l r}
         {J : Measure (LocalPoints × WindowPath l r)} [IsProbabilityMeasure J]
@@ -87,9 +87,9 @@ theorem fixed_gap {g : ℕ → ℝ → ℝ} (hf : ContDiffOn ℝ 1 f (Icc 0 1))
     FixedGap f g G ζ R := by
   have hg := tie_regime hfine hu
   obtain ⟨_,hD⟩ := hd.exists
-  obtain ⟨C,hC,L,hL,hw⟩ := tie_coupling (smooth_h1_density hf (fun _ h => (hp _ h).le)) hR
+  have hcouple := tie_coupling (smooth_h1_density hf (fun _ h => (hp _ h).le)) hR
   obtain ⟨ω,hω,ho,hsl⟩ := tie_pilot_fixed f hd hg hz hR hosc
-  refine ⟨C,hC,L,hL,hw,fun ε he => ?_⟩
+  refine ⟨hcouple,fun C hC L hL ε he => ?_⟩
   obtain ⟨δ,hδ,h⟩ := tie_window hf hp hC hL hR hD.nonneg hg hω hu ho he
   filter_upwards [h,hsl δ hδ,hd,fixed_single_window hf.continuousOn hR.le hδ]
     with n hn hs hd' ha
@@ -111,9 +111,9 @@ theorem reflected_gap (hf : ContDiffOn ℝ 1 f (Icc 0 1))
     ReflectedGap f b G ζ R := by
   have hg := tie_regime hfine hu
   have hp' := fun u h => (hp u h).le
-  obtain ⟨C,hC,L,hL,hw⟩ := tie_coupling (smooth_h1_density hf hp') hR
+  have hcouple := tie_coupling (smooth_h1_density hf hp') hR
   obtain ⟨D,hD,ω,hω,ho,hsl⟩ := tie_pilot_reflected hf hp' hb hlog hnb hg hu hz hR hosc
-  refine ⟨C,hC,L,hL,hw,fun ε he => ?_⟩
+  refine ⟨hcouple,fun C hC L hL ε he => ?_⟩
   obtain ⟨δ,hδ,h⟩ := tie_window hf hp hC hL hR hD hg hω hu ho he
   filter_upwards [h,hsl δ hδ,tie_agreement hf.continuousOn hp hb (local_bandwidth hnb)
     hz hR.le hδ] with n hn hs ha
