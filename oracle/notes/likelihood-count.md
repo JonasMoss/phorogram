@@ -3063,10 +3063,77 @@ The proof of <code>blocks_of_prices</code> discharges
   set Lean proves the deterministic $2nH$ bound. A single good
   sample bounds the deterministic centres for all counts.
 
-Thus the price argument and transfer apply to abstract finite
-block rewards. Constructing the histogram blocks, verifying
-the local path changes and proving the probability estimates
-for them remain to be done. No human has read this proof.
+No human has read this proof.
+
+#### Histogram block paths in Lean
+
+**Lean.** The [histogram comparison](../lean/HistogramAIC/LikelihoodBoundary.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Segment.Good.pricing</code>
+gives the finite version of (32). On the unit interval take $n>0$,
+$f(x)=1/2+x$, minimum width $1/n$ and a valid maximum likelihood
+fit with $j+1$ bins. Divide $[0,1]$ into $m+1$ contiguous blocks
+of positive length (<code>equal_blocks</code> supplies the equal grid).
+Suppose each fitted bin has at most $K$ observations and each
+block has more than $6K$. Here $h,H$ are auxiliary lengths in
+**unit interval coordinates**. Require
+
+* $1/n\le h/4$, $jh<1$, and an observation in every $(a,a+h/4]$
+  inside the domain,
+* $H>0$, $2/H\le j$, and $|F_I|\le C$ with $C\ge0$ on occupied
+  bins of admissible width with count at most $4K$ **or** length
+  at most $2H$.
+
+Use [paths](../lean/HistogramAIC/LikelihoodSegment.lean) with
+fixed block ends and interior observation cuts. The
+[menu](../lean/HistogramAIC/LikelihoodMenu.lean) offers every
+such path with occupied bins of width at least $1/n$ and count
+at most $2K$. It records the number of bins and the sum of $F_I$.
+<code>mem_choices</code> proves exact enumeration. Each bin consumes
+at least one observation, so the block count bounds recursion depth.
+An empty menu gets a zero option, unused here. In <code>fitted</code>
+the cumulative offset $n(t+t^2)/2-\sum_{X_i\le t}\log f(X_i)$
+telescopes, giving exactly the training gain $T$.
+
+* [Splitting](../lean/HistogramAIC/LikelihoodCutBlock.lean)
+  (<code>split_blocks</code>) replaces the crossing bin and its two
+  neighbours by two bins, absorbing each fragment into its neighbour.
+  The mass assumption leaves room for the next edit. The same rule
+  works at an exact cut. The split has $k'=j+1-m$ bins and reward
+  $F\ge T-5mC$.
+* [Joining](../lean/HistogramAIC/LikelihoodJoinBlock.lean)
+  (<code>join_blocks</code>) merges the two bins touching each
+  boundary. It loses $m$ bins and at most $3mC$ in reward.
+  No bin then contains more than $4K$ observations.
+* [Count repair](../lean/HistogramAIC/LikelihoodRestore.lean)
+  (<code>Trade.restore</code>) splits long bins without loss or
+  merges short adjacent pairs for at most $3C$ each. The density
+  of observations gives an admissible cut in any bin of length
+  at least $h$. The two length thresholds guarantee a suitable
+  edit at every step. Thus any selection with total count in
+  $[j+1,j+1+B]$ has reward at most $T+J$, where
+  $J=3mC+3C(B+m)$.
+
+Assume the [mesh hypotheses](#pricing-finite-block-paths-in-lean)
+with count target $j+1$, count bound $B$, spacing bound $\delta$,
+prices in $[0,P]$ and base values equal to these menu maxima.
+If $J+5mC+Pm+\delta(m+1)B\le\tau e$ and $Pm\le\tau e$, some
+mesh price satisfies
+$$
+ 0\le W(p)-(F-pk')\le\tau e .
+$$
+The lower bound is <code>below_max</code>. Build with
+<code>lake build HistogramAIC.LikelihoodBoundary</code>.
+No human has read this proof.
+
+**Lean, conditional.** For that same split, <code>Good.pricing</code>
+also gives <code>BlocksAt.Local</code> assuming <code>Motion</code>.
+This requires a differentiable summed reward starting at $2F$,
+dominated after pricing by the two perturbed maxima at signed times
+$\pm\tau$, with derivative within $e$ of the fitted gap throughout.
+Lean still needs the two motions, the scan and price bracket events,
+the mean smoothness estimates and the probability bounds for these
+menus. The path existence proof alone gives no probability estimate.
+No human has read this proof.
 
 #### Training comparison in Lean
 

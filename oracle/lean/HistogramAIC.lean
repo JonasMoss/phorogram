@@ -14,6 +14,7 @@ public import HistogramAIC.LikelihoodRandom
 public import HistogramAIC.LikelihoodTrial
 public import HistogramAIC.LikelihoodPrice
 public import HistogramAIC.LikelihoodMesh
+public import HistogramAIC.LikelihoodBoundary
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot

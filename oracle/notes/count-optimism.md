@@ -3130,8 +3130,9 @@ minimax claim over all of $\ell^2$.
   removes the separate loss scan. The limit is **Lean, conditional**
   on the block and perturbation bounds. The [finite price argument](likelihood-count.md#pricing-finite-block-paths-in-lean)
   and [conditional concentration bound](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
-  are in **Lean**. Next realise the menus by histogram paths and
-  bound the cost of splitting and joining at block boundaries.
+  are in **Lean**, as are the [histogram menus and boundary edits](likelihood-count.md#histogram-block-paths-in-lean).
+  Next verify the price bracket and scan hypotheses for these menus
+  and the two motions on the chosen split.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
