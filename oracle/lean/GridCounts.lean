@@ -11,6 +11,8 @@ public import GridCounts.WindowComparison
 public import GridCounts.WindowCountTail
 public import GridCounts.VisitCover
 public import GridCounts.VisitExample
+public import GridCounts.FlatCover
+public import GridCounts.FlatExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -49,7 +51,10 @@ GridCounts.VisitPhysical bounds the second moment of visits on bounded
 intervals. GridCounts.VisitLength handles maximal counts on arbitrary
 intervals. GridCounts.VisitCover bounds the error in the sample window
 sum by the window size and the lengths and number of gaps.
-GridCounts.VisitExample checks the count bound on an integer grid.
+GridCounts.FlatFixed proves the zero-price second moment of Lemma 2(ii).
+GridCounts.FlatCover charges all flat gaps together at order δ^(8/15) J.
+GridCounts.VisitExample and GridCounts.FlatExample check the linear
+and uniform densities on an integer grid.
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.

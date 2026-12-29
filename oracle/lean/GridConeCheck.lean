@@ -6,6 +6,8 @@ import GridCounts.WindowComparison
 import GridCounts.WindowCountTail
 import GridCounts.VisitCover
 import GridCounts.VisitExample
+import GridCounts.FlatCover
+import GridCounts.FlatExample
 
 open OracleCount.GridCone
 
@@ -620,3 +622,33 @@ open OracleCount.GridCone
 #print axioms sample_windows_cover
 #print axioms integer_sample_small
 #print axioms linear_count_interval
+
+#check ChainBins.flatScale
+#check flatLength
+#check flat_count_block
+#check sample_flat_count
+#check sample_flat_fixed
+#check sample_flat_gaps
+#check sample_windows_flat
+#check uniform_flat_count
+
+#print axioms countField_iid_uniform
+#print axioms ChainBins.poisson_chains_uniform
+#print axioms ChainBins.iid_chains_uniform
+#print axioms ChainBins.runEvent_flat
+#print axioms visit_physical_uniform
+#print axioms visit_budget_uniform
+#print axioms flat_budget
+#print axioms flat_growth
+#print axioms flat_units
+#print axioms flat_width
+#print axioms flat_run_bound
+#print axioms flat_count_block
+#print axioms sample_flat_count
+#print axioms SampleRegime.flat_length
+#print axioms sample_flat_fixed
+#print axioms uniform_flat_count
+#print axioms visit_mean
+#print axioms visit_gap_union
+#print axioms sample_flat_gaps
+#print axioms sample_windows_flat
