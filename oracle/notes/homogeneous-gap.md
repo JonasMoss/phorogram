@@ -51,6 +51,9 @@ gives a sharp finite-horizon restriction for cuts selected by
 the area objective. The correction has strict slack on long
 intervals at [positive prices in the remaining region](#a-price-correction-that-survives-long-horizons)
 and at [zero price](#strictness-at-zero-price-on-long-horizons).
+For the original score, [pooling downward jumps](knot-stein.md#the-cost-of-pooling-downward-jumps)
+reduces the noise comparison to the part retained by an increasing
+fit, with a sharp lower bound on the cost of the deleted cuts.
 For menus of tree prunings,
 a [joint bound on width cost and noise](knot-stein.md#how-much-width-cost-must-remain)
 is cubic in the width cost for small costs, and this power is sharp.

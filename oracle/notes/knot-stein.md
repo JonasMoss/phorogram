@@ -25,6 +25,10 @@ when the exterior path is frozen.
 shows that relocating just one cut contributes zero inside a
 switching surface. Negative terms can occur where two such
 surfaces meet a switch involving several cuts.
+[Pooling downward jumps](#the-cost-of-pooling-downward-jumps)
+saves at least one unit of expected loss per deleted cut plus
+a sharp allowance for the downward jumps. The pooled cuts
+still depend on the noise.
 On a [fixed span of three minimum widths](#three-bins-against-a-free-cut-on-a-fixed-span)
 a free cut competes against three equal bins. This comparison gives a
 strict gap in risk even with a data-chosen price. At floor $1.9$
@@ -1424,6 +1428,291 @@ For the third edge the inward conormal points along $(p+q)/2$,
 giving $(p+q)^\top(C-B)(q-p)/(2h)=-11/(24h)$.
 The sum is strictly negative on a relatively open part of this
 corner. This example gives the sign of one term in the surface integral.
+
+## The cost of pooling downward jumps
+
+**Proposition (Paper).** On $[0,L]$ take all cuts, a fixed
+floor $0<d\le L$ and fixed price $\lambda\ge0$. Let $\pi$ be
+the original empirical winner and $g$ its fitted heights. Pool its heights
+by weighted nondecreasing isotonic regression and write $u$ for the
+result, $\nu$ for the coarsening into maximal constant intervals,
+$D=m_\pi-m_\nu$, and $H$ for the number of strictly downward jumps of
+$g$. The pooled fit $u$ is the empirical fit on $\nu$. For a partition
+$\rho$ let $P_\rho$ average over its bins. Use
+$$
+ q_\rho=P_\rho x,\quad B_\rho=\|x-q_\rho\|^2,\quad
+ N_\rho=\|P_\rho W\|^2,\quad C_\rho=2W(q_\rho-x),\quad
+ R_\rho=B_\rho+N_\rho,
+$$
+where $x$ denotes the identity function and $W(f)=\int f\,dW$
+is read by parts at random step functions. Put
+$$
+ A=\langle x,u-g\rangle,\qquad
+ \mu=\sqrt{d^3/2},\qquad
+ \gamma_d=\mu\frac{\varphi(\mu)}{\bar\Phi(\mu)}-\mu^2.
+$$
+Then $A\ge0$, $0<\gamma_d<1$ and
+$$
+ \begin{aligned}
+ E(R_\pi-R_\nu)&\ge ED+EA, & EA&\ge\gamma_d EH,\\
+ E(N_\pi-N_\nu)&\ge
+ (1+d^3/2+\gamma_d) ED \qquad (d\ge1).
+ \end{aligned} \tag{PR}
+$$
+The first line holds at every positive floor. All coefficients
+are sharp for $L=2d$ at price zero.
+The loss comparison with independently refitted
+heights can be made on the monotone coarsening, crediting a full
+unit of risk for every deleted bin in expectation. In particular
+$E(R_\nu-m_\nu)\ge E B_\pi$ would suffice for nonnegative
+expected excess noise on the selected bins. This condition
+remains to be checked.
+An independent AI agent checked this argument. No human has read this.
+
+**Stein's inequality.** Start with a finite menu of partitions,
+and on their common refinement let $Y=x+W$ denote the data in
+orthonormal white noise coordinates, with $x$ projected onto the
+refinement. Use weights proportional to
+$\exp(\beta(\|P_\pi Y\|^2-\lambda m_\pi)/2)$, and denote expectation
+including this draw by $E_\beta$. Suppose $T$ on the refinement
+is Lipschitz and monotone in the sense
+$\langle Tf-Th,f-h\rangle\ge0$. For $g=P_\pi Y$,
+$$
+ E_\beta W(Tg)\ge E_\beta\operatorname{div}_Y(T(P_\pi Y)).
+ \tag{ST}
+$$
+Indeed Gaussian integration by parts gives an extra term
+$\beta E_\beta\langle Tg-Tg',g-g'\rangle/2\ge0$ where $g'$
+is a second conditionally independent draw. Lipschitz functions
+are differentiable almost everywhere and the terms are
+integrable by at most quadratic growth. Let $\beta$ increase to infinity.
+Distinct
+partitions tie with probability zero, so (ST) holds at the winner.
+
+**The residual.** The map $g\mapsto v=g-u$ is the residual of
+orthogonal projection on the cone of nondecreasing functions,
+hence monotone and Lipschitz. Equivalently, it is projection on
+the polar cone, comprising the functions whose cumulative
+integral is nonnegative and vanishes at both endpoints. This
+description follows by testing both signs of a constant and the
+increasing steps. Write
+$$
+ V(s)=\int_0^s v(x)\,dx.
+$$
+Projection on the polar cone minimises $\int (V'-g)^2$ with the
+given constraints. The minimising $V$ is linear on each original
+bin, since linear interpolation at its ends preserves the
+constraints and minimises the derivative energy. By orthogonality,
+$\langle u,v\rangle=0$, so $V=0$ at every strict jump of $u$.
+Consequently $u=P_\nu Y$ and $A=\int V$.
+
+For fixed $\pi$ the derivative of $v$ in the data is
+$P_\pi-P_\nu$ away from pooling ties. All adjacent block means are
+distinct almost surely, by a finite union of nondegenerate normal
+comparisons, so (ST) gives $E W(v)\ge ED$. Now
+$$
+ W(v)=\|v\|^2+A,\qquad R_\pi-R_\nu=\|v\|^2+2A
+$$
+since $g=P_\pi Y$ and $v$ is orthogonal to $u$. This proves
+the first inequality in (PR).
+
+**A ceiling on the primitive.** For $h>0$ additionally require
+$V\le h$ in the polar projection. Denote the minimising primitive by
+$V_h$ and its derivative by $v_h$. This again gives a monotone
+Lipschitz function $g\mapsto v_h$, namely projection on a closed
+convex set. The primitive is linear on each bin as before.
+Both minimisations may be taken over all absolutely continuous
+primitives with square integrable derivative, since interpolation
+can only decrease the energy. Thus $V_h\le V$. Indeed
+try $\min(V_h,V)$ in the capped
+problem and $\max(V_h,V)$ in the uncapped problem. The sum of the
+two energies is unchanged, so uniqueness gives the claim.
+
+In particular $V_h$ vanishes at every jump of $u$.
+Thus $\langle u,v_h\rangle=0$. For an interior cut $x_i$ put
+$V_i=V(x_i)$, $H_i=V_h(x_i)$ and
+$$
+ \Delta_i=(l_i+l_{i+1})/2\ge d,\qquad
+ \theta_i=1/l_i+1/l_{i+1}\le 2/d.
+$$
+Trapezoid integration and summation by parts give
+$$
+ \begin{aligned}
+ A&=\sum_i \Delta_i V_i,\\
+ W(v_h)&=\int V_h+\langle v,v_h\rangle\\
+ &=\sum_i\left[\Delta_i H_i+
+ V_i\left(\frac{H_i-H_{i-1}}{l_i}
+           +\frac{H_i-H_{i+1}}{l_{i+1}}\right)\right]\\
+ &\le\sum_i(\Delta_i+\theta_i V_i)\min(h,V_i).
+ \end{aligned}
+$$
+For fixed $\pi$ the divergence of $v_h$ in the data is the
+number of internal cuts with $0<H_i<h$. In fact the map
+from internal vertex values to the piecewise constant derivative
+is injective and the vertices range over a box. On each affine
+piece of the projection map the derivative is orthogonal
+projection onto the space of variations of its free vertices.
+The exceptional boundaries have measure zero for the full
+Gaussian data on the bin space.
+
+At any strict downward jump we have $H_i>0$. Otherwise the
+right derivative of the energy $\int (V_h'-g)^2$ in $H_i$
+would be
+$$
+ 2(-H_{i-1}/l_i-H_{i+1}/l_{i+1}-g_i+g_{i+1})<0.
+$$
+Apply (ST) to $v_h$. Since $H_i\le V_i$,
+$$
+ E\sum_{g_i>g_{i+1}}1_{\{h>V_i\}}
+ \le E\sum_i(\Delta_i+\theta_i V_i)\min(h,V_i).
+ \tag{CP}
+$$
+
+**Integrating the ceiling.** Set $q(z)=dz+z^2/d$,
+$I_j=\int_0^\infty z^j e^{-q(z)}\,dz$. Completing the square
+and integrating by parts give $\gamma_d=d I_1/I_0$.
+It lies strictly between zero and one, since
+$I_0=d I_1+2I_2/d$. Write $K=1/\gamma_d$ and take
+$$
+ f(z)=\frac{K d^2}{2}-
+ \left(1+\frac{K d^3}{2}\right)
+ \int_0^\infty e^{-q(t)-2zt/d}\,dt .
+$$
+This bounded increasing concave function has $f(0)=0$ since
+$1=dI_0+2I_1/d$. The integral equals
+$e^{q(z)}\int_z^\infty e^{-q(t)}\,dt$. Thus
+$$
+ f'(z)=1+(d+2z/d)f(z)-Kdz,\qquad f'(0)=1.
+$$
+Integrate (CP) against the probability density $-f''(h)$ on
+$h>0$. The left becomes $E\sum_{g_i>g_{i+1}} f'(V_i)$, the
+right becomes $E\sum_i(\Delta_i+\theta_i V_i) f(V_i)$.
+As $f(z)\le z$, the differential equation gives
+$$
+ (\Delta_i+\theta_i z) f(z)
+ \le K\Delta_i z+f'(z)-1 .
+$$
+Indeed the difference of the right side and left side is
+$(\Delta_i-d)(Kz-f(z))+(2/d-\theta_i)zf(z)\ge0$.
+The terms $f'(V_i)-1$ at all cuts without a downward jump are nonpositive.
+Cancelling the common sum therefore gives $K EA\ge EH$.
+
+**Noise and sharpness.** A pool of $k\ge2$ original bins
+increases $B$ by at least $d^3(k^3-k)/12$, by expanding the cube.
+It contains at least one downward jump, since the fit has no
+equal neighbouring values almost surely. Hence per deleted bin
+the increase in $B$ plus the credit $\gamma_d H$ is at least
+$$
+ d^3 k(k+1)/12+\gamma_d/(k-1)\ge d^3/2+\gamma_d
+ \qquad(d\ge1).
+$$
+For $k\ge3$ use $(k+3)(k-1)\ge12$ and $\gamma_d<1$.
+Add $E(B_\nu-B_\pi)$ to the first inequality of (PR)
+to get the last one. For $L=2d$ at price zero the two equal
+bins win almost surely. Their right minus left empirical
+height is $\sqrt{2/d}(Z+\mu)$ for standard normal $Z$, so
+$D=H=1_{\{Z<-\mu\}}$ and $A=\mu(-Z-\mu)_+$.
+The Gaussian tail integral gives $EA=\gamma_d EH$.
+The Stein inequality on the uncapped residual is equality
+since the two bins are deterministic, proving sharpness.
+
+**Continuum cuts.** Increase the finite menus to a dense union
+in all the feasible cut simplices. The empirical winner is almost
+surely unique. One way to see this is to condition on all but
+one Gaussian coordinate as in the [area argument](homogeneous-gap.md#resampling-the-bin-heights-at-an-area-maximiser). The maximum
+of the empirical scores is convex and finite in the remaining
+coordinate. At differentiability all winning fits agree in that
+coordinate. A countable basis shows the fits agree almost
+everywhere. No winner can have neighbouring blocks of consecutive
+bins with equal empirical averages, by the observation below.
+Thus the partition too is unique, and the finite winners converge
+by compactness and continuity. Their coarsenings and counts
+stabilise in combinatorial type. On fixed $L,d$, all energies
+are bounded by a constant times one plus the squared Brownian
+supremum, so the inequalities pass to the limit.
+
+To justify the exclusion, almost surely all widths at the winner
+exceed $d$ unless the entire partition is the rigid lattice,
+by the [support argument](noise-response.md#which-bins-can-attain-the-floor).
+On the lattice each equality is a null ordinary Gaussian event.
+Otherwise fixing adjacent heights and varying any one cut
+shows that each cut is a local extremum of the cumulative
+data minus some linear function, with a nonzero jump.
+A zero jump could be merged at positive price, or would force
+the cumulative data to be affine on a neighbourhood at zero price.
+On a short rational interval containing a given cut $s$ this
+gives, for some sign $\sigma$ and positive integer $M$,
+$$
+ \sigma(W(t)-W(s))\le M|t-s|
+$$
+throughout the interval.
+
+For fixed interval, sign and $M$, only finitely many points in
+the middle half of the interval have this property almost surely.
+Indeed cover that half by $O(1/\epsilon)$ cells of width
+$\epsilon$. For a cell containing such a point, on either side
+of it the outward Brownian increments with that sign and drift
+$-M$ have maxima at most $R+M\epsilon$ through a fixed positive
+distance, where $R$ is the range on the cell. These two paths
+are independent of each other and the cell increments.
+By reflection the maximum over fixed time has a bounded density
+near zero, so the chance of a successful cell is
+$O(E(R+M\epsilon)^2)=O(\epsilon)$. Fatou's lemma gives finite
+expected count. The points are measurable as a finite closed
+set given the increments inside the interval, by continuity
+and compactness.
+
+Choose the support intervals disjoint and sufficiently small.
+Conditional on their internal increments, the possible cut
+locations form a finite menu and the increments across the
+intervening gaps are independent nondegenerate normals.
+An equality between empirical averages on adjacent blocks
+has probability zero, since one of those gap increments has a
+nonzero coefficient. Countably many localisations suffice.
+The argument also excludes any fixed deterministic offset
+depending on the positions in that equality.
+
+### How the number of pools changes with the slope
+
+**Proposition (Paper).** For $s\ge0$ write $u_s$ for the
+nondecreasing isotonic projection of $g-sx$, $\nu_s$ for its
+maximal constant intervals and $m_s$ for their count. Every
+$\nu_s$ coarsens $\pi$. For $0\le a\le b$,
+$$
+ E(m_a-m_b)\le \frac12\int_a^b E C_{\nu_s}\,ds .
+ \tag{PC}
+$$
+In particular the expected count is locally Lipschitz, with
+its rate of decrease bounded by the selected linear noise term
+on the current pools. An independent AI agent checked this
+argument. No human has read this.
+
+**Proof.** On any fixed refinement the projection of $g-sx$
+pools whole bins because the input is nonincreasing inside each
+bin. Indeed replacing a nondecreasing trial fit by its average
+on a bin can only reduce the squared distance there, by the
+opposite ordering. The same argument applies to data constant
+on any coarser grid. Inside a pool each proper prefix has mean
+at least the mean of the entire pool, by the nonnegative
+primitive property above. This remains true after decreasing
+the input by a further multiple of $x$. Thus the finer details
+in any one pool still cannot improve the squared distance to a
+nondecreasing fit. To see this, the covariance of the new input
+with an increasing trial on that pool is nonpositive by summation
+by parts. So increasing $s$ can only merge pools.
+
+For a fixed common refinement the map $g\mapsto u_a-u_b$ is
+Lipschitz and monotone. On each open linearity region its
+derivative is $P_{\nu_a}-P_{\nu_b}$, an orthogonal projection
+by nesting. Integrate along a segment, approaching exceptional
+segments by continuity. For input $g=P_\pi Y$ the divergence
+in $Y$ is $m_a-m_b$, by the same computation in the coarser
+bin space. Therefore (ST) and the continuum limit above give
+$E(m_a-m_b)\le E W(u_a-u_b)$. Finally $u_s$ is continuous and
+piecewise affine in $s$, with derivative $-q_{\nu_s}$ between
+mergers. Taking expectations and using $E W(x)=0$ gives (PC).
+On a fixed horizon the expected Brownian supremum bounds the
+integrand uniformly up to a constant depending on $L,d$.
 
 ## Selection from a fixed tree
 
