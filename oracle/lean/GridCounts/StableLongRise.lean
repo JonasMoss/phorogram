@@ -19,14 +19,14 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-private theorem riseTime {d : ℕ} {t : ℝ} :
+theorem riseTime {d : ℕ} {t : ℝ} :
     slideTime (17*d) t = riseLength d * ((2:ℝ)^(8*(17*d))/t^2)/2 := by
   unfold slideTime riseLength
   push_cast
   rw [div_pow,mul_pow,← pow_mul,← pow_mul,show 4*(17*d)*2=8*(17*d) by omega]
   ring
 
-private theorem riseTime_ends {d : ℕ} {t A s : ℝ}
+theorem riseTime_ends {d : ℕ} {t A s : ℝ}
     (ht : 0 < t) (hs : 0 < s) (ha : 4*A/s ≤ 2^(17*d)) :
     slideTime (17*d) t + 4*(A/t^4)/(s/t^2) ≤ riseRange d*(2^(8*(16*d))/t^2) := by
   refine (slideTime_ends ht hs ha).trans_eq ?_
@@ -44,7 +44,7 @@ private theorem riseWidth {d : ℕ} {t : ℝ} (ht : 0 < t) :
     (one_le_pow₀ (by norm_num))).trans (by rw [one_div_one]; exact one_le_pow₀ (by norm_num)))
     (sq_nonneg t)
 
-private theorem riseCharge {d : ℕ} {K ε L t v : ℝ}
+theorem riseCharge {d : ℕ} {K ε L t v : ℝ}
     (hL : 0 < L) (ht : 0 < t) (hv : 0 ≤ v)
     (hN : riseLength d ≤ longSpan (17*d))
     (hK : (longSpan (17*d):ℝ)*(3*K*((slideLabels (riseRange d)).card+1))/2^(5*(16*d)) ≤ ε)
