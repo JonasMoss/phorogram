@@ -24,20 +24,34 @@ def wideOutside (S : Set ℝ) (l r T b γ : ℝ) (W : ℝ → ℝ) (U : Finset �
       T ≤ |edgeTurn W (x i) (x (i+1)) (x (i+2))| →
       x (i+1) ∉ U → UsesSite y m (x (i+1))
 
-theorem stable_wide_outside {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
-    ∃ g > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
+theorem stable_wide_rate {R q : ℝ} (hR : 1 ≤ R) (hq : 0 < q) :
+    ∃ c > (0:ℝ), ∀ {ε : ℝ}, 0 < ε → ε ≤ 1 → ∀ᶠ u in 𝓝[>] (0:ℝ),
       ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ T : ℝ, 0 < T → T ≤ 1 →
         let t := (1/u)^((1:ℝ)/5)
         ∀ b : ℝ, 0 < b → T*b ≤ 1/t^4 →
           ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
             ∃ U : Finset ℝ, (U.card:ℝ) ≤ ε/√T ∧
-              wideOutside (latticeSites 0 u) 0 (u*k) T b (g*T^2*b) (linePath p) U := by
+              wideOutside (latticeSites 0 u) 0 (u*k) T b (c*ε*T^2*b) (linePath p) U := by
   obtain ⟨C,hC,h⟩ := anchorUsed_sum R hR
-  obtain ⟨n,hn⟩ := exists_nat_gt (exp 1*C/(q*ε/8))
-  have hn' : 0 < n := Nat.cast_pos.mp ((by positivity : 0 < exp 1*C/(q*ε/8)).trans hn)
-  let g := 1/(32*(n:ℝ))
-  have hg : 0 < g := by unfold g; positivity
-  refine ⟨g,hg,?_⟩
+  let D := exp 1*C/(q/8)
+  let c := 1/(32*(D+1))
+  have hD : 0 < D := by unfold D; positivity
+  have hc : 0 < c := by unfold c; positivity
+  refine ⟨c,hc,fun {ε} hε hε' => ?_⟩
+  let n := ⌈D/ε⌉₊
+  have hn : D/ε ≤ (n:ℝ) := Nat.le_ceil _
+  have hn' : 0 < n := Nat.cast_pos.mp ((div_pos hD hε).trans_le hn)
+  let g := c*ε
+  have hg : 0 < g := mul_pos hc hε
+  have hgn : g ≤ 1/(32*(n:ℝ)) := by
+    have hu : (n:ℝ)*ε ≤ D+1 := by
+      have hu := mul_le_mul_of_nonneg_right
+        (Nat.ceil_lt_add_one (div_pos hD hε).le).le hε.le
+      rw [add_mul,div_mul_cancel₀ _ hε.ne',one_mul] at hu
+      exact hu.trans (add_le_add le_rfl hε')
+    unfold g c
+    rw [div_mul_eq_mul_div,one_mul,div_le_div_iff₀ (by positivity) (by positivity)]
+    linarith only [hu]
   have hz := (stable_large_scale.const_div_atTop (64*(20*1)^4)).mul_const R
   rw [zero_mul] at hz
   have hq' : 0 < q*ε/2 := by positivity
@@ -52,7 +66,10 @@ theorem stable_wide_outside {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0
   let γ := g*T^2*b
   let A (σ z : ℝ) := {p | anchorWide (latticeSites 0 u) 0 (u*k) z T b σ γ (linePath p)}
   let E (σ : ℝ) := {p | ε/2/√T < ((activeSites k hu (A σ) p).card:ℝ)}
-  have hcost : 4*γ < T*(T*b/4/n) := by unfold γ g; field_simp; norm_num
+  have hcost : 4*γ < T*(T*b/4/n) := by
+    refine lt_of_le_of_lt (b := 4*(1/(32*(n:ℝ))*T^2*b)) (by unfold γ; gcongr) ?_
+    field_simp
+    norm_num
   have hsmall := wide_cutoff hu ht hut hT hb hTb
   have htail' := wide_tail hu ht' hut hk hr htail
   have hs : 0 < √T := by positivity
@@ -69,7 +86,11 @@ theorem stable_wide_outside {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0
       htail').trans ?_
     have h₁ : exp 1*C/n ≤ q*ε/8 := by
       rw [div_le_iff₀ (by positivity),mul_comm _ (n:ℝ)]
-      exact ((div_lt_iff₀ (by positivity)).mp hn).le
+      have hn₀ : exp 1*C/(q*ε/8) ≤ (n:ℝ) := by
+        refine le_trans (le_of_eq ?_) hn
+        unfold D
+        ring
+      exact (div_le_iff₀ (by positivity)).mp hn₀
     calc
       _ ≤ (q*ε/8)/√T + (q*ε/2)/4/√T := by
         rw [show exp 1/n*(C/√T) = exp 1*C/n/√T by ring]
@@ -96,5 +117,23 @@ theorem stable_wide_outside {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0
       ⟨x,j,hx,i,hi,rfl,h₁,h₂,by simpa using hv⟩,y,m,hy,hn⟩)
   · exact Finset.mem_union_right _ (Finset.mem_filter.mpr ⟨hz,
       ⟨x,j,hx,i,hi,rfl,h₁,h₂,by simpa using hv⟩,y,m,hy,hn⟩)
+
+theorem stable_wide_outside {R ε q : ℝ} (hR : 1 ≤ R) (hε : 0 < ε) (hq : 0 < q) :
+    ∃ g > (0:ℝ), ∀ᶠ u in 𝓝[>] (0:ℝ),
+      ∀ k : ℕ, 0 < k → 1 ≤ (k:ℝ)*u → (k:ℝ)*u ≤ R → ∀ T : ℝ, 0 < T → T ≤ 1 →
+        let t := (1/u)^((1:ℝ)/5)
+        ∀ b : ℝ, 0 < b → T*b ≤ 1/t^4 →
+          ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
+            ∃ U : Finset ℝ, (U.card:ℝ) ≤ ε/√T ∧
+              wideOutside (latticeSites 0 u) 0 (u*k) T b (g*T^2*b) (linePath p) U := by
+  obtain ⟨c,hc,h⟩ := stable_wide_rate hR hq
+  let e := min ε 1
+  have he : 0 < e := lt_min hε zero_lt_one
+  refine ⟨c*e,mul_pos hc he,?_⟩
+  filter_upwards [h he (min_le_right _ _)] with u h k hk hl hr T hT ht t b hb hTb
+  obtain ⟨E,hE,ha⟩ := h k hk hl hr T hT ht b hb hTb
+  refine ⟨E,hE,fun p hp => ?_⟩
+  obtain ⟨U,hU,hw⟩ := ha p hp
+  exact ⟨U,hU.trans (div_le_div_of_nonneg_right (min_le_left _ _) (sqrt_nonneg _)),hw⟩
 
 end OracleCount.GridCone
