@@ -582,4 +582,24 @@ theorem height_fold (n : ℕ) (x r w V : ℕ → ℝ)
   simp only [f, hend, mul_zero] at h
   linarith
 
+/-- Necessary upper bounds in the pointwise relaxation of cart-walls.md.
+The prices are for the designated two-line states at lengths 16 * 2^n.
+The two hypotheses come from adversarial walls in the paper argument. -/
+theorem pointwise_limit (V : ℕ → ℝ) (base : V 0 ≤ 11.30)
+    (step : ∀ n, V (n + 1) ≤ 2 * V n + 1.27) (n : ℕ) :
+    V n + 1.27 ≤ 12.57 * 2 ^ n := by
+  induction n with
+  | zero => norm_num; linarith
+  | succ n ih =>
+    rw [pow_succ]
+    linarith [step n]
+
+/-- Even including one common unit at the root, the stated relaxation
+cannot certify the desired lower bound along this sequence. -/
+theorem pointwise_normalized {v L : ℝ} (hv : 0 ≤ v)
+    (hL : L ≤ 3.635) (n : ℕ) (h : v + 1.27 ≤ 12.57 * 2 ^ n) :
+    L * (v + 1) < 2.856 * (16 * 2 ^ n) := by
+  have hp : (0:ℝ) < 2 ^ n := by positivity
+  linarith [mul_le_mul_of_nonneg_right hL (show 0 ≤ v + 1 by linarith)]
+
 end OracleCount.Cart.WallStep

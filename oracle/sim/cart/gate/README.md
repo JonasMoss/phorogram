@@ -455,3 +455,16 @@ The minima at normalization 3.63 are (1057200, 576), (1123758, 4769)
 and (1162776, 11487), including offset 0.325 only in the last row.
 See [the long-root implication](../../../notes/cart-propagation.md#8-one-long-root)
 for the normalization and review status.
+
+The [two-line obstruction](../../../notes/cart-walls.md#why-pointwise-prices-alone-cannot-reach-three)
+uses the same binary. Run
+
+~~~sh
+/tmp/cart-height --obstruction
+python3 -B -m unittest test_witness_price
+~~~
+
+The upper diagonal entry at length 16 and slope 0.625 is 11.288687
+to six decimals. The Python test checks the Gaussian moments and tails
+for the remaining doublings by rational inequalities. The obstruction
+bounds the pointwise relaxation only.

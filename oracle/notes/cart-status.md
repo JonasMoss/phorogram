@@ -10,6 +10,8 @@
 
 **Lean, conditional.** [Layers.restore_heights](../lean/HaarRisk/CartLayers.lean) assumes the two cost inequalities for shorter and longer roots, including the extension beyond length 96. The proof covers the final implication from these hypotheses.
 
+**Computer-assisted.** The [two-line obstruction](cart-walls.md#why-pointwise-prices-alone-cannot-reach-three) rules out verifying a particular recursion separately at almost every winning location under arbitrary earlier upper restrictions. This still allows averaging over locations or keeping stronger information about the actual history.
+
 ## What the bounds say
 
 In the Brownian model the best equal width is $h=\sqrt[3]6$. A fresh block has length $L=2h$ and costs **3** in expectation when bisected. The table gives total expected cost per block including the common root noise. Divide by $L$ for the risk constant. CART tests every fraction in $[1/4,3/4]$. Perfect pruning may use the truth and the whole path, but must keep the locations of retained cuts.

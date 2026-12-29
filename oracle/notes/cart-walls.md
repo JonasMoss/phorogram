@@ -6,6 +6,8 @@ The target is [middle-half CART with perfect pruning from one long root](cart-lo
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
+There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach-three). Under arbitrary earlier upper tests, even keeping two endpoint lines and using the exact winning density at each location cannot certify 3 by the recursion specified there.
+
 ## 1. Keep two endpoint constraints and one other constraint
 
 A signed winner fixes a ceiling on the path over the search interval. At a descendant, several such ceilings may overlap. Keep the lower envelope of the ceilings, restricted to their actual domains. Whenever a retained function equals that envelope only where another one gives the same bound, the redundant function can be discarded. Remove redundant functions one at a time.
@@ -271,3 +273,115 @@ Use binary64 nearest rounding with correctly rounded square root, no contraction
 * In the wall calculations $A<5.66$, $|m|<6.67$, $q\ge1/4$, $0\le U\le2$ and each nonzero lower $U$ is at least $1/32$. The terms in the roof bracket have magnitude below 8 and the curvature terms before multiplication by $U^{3/2}$ below 16. The bottom tangent before the two outside factors uses square roots between $1/2$ and 2 and denominators $1+Ut\ge1$. Propagating $2^{-52}$ per operation gives absolute errors below $10^{-10}$ in the endpoints and the shift, including the factor $1-z\le5.016$. For instance each positive product, quotient or sum inside these formulas incurs relative error below $100\cdot2^{-52}$ by adding operation counts including repeated factors, and differences use the sum of the absolute term bounds, below 1000 even after the outside factors. The constructed $G_1$ uses the analytic corrections without padding. The two runs bracket the same $G_z$ by subtracting and adding $10^{-8}$. For a miss, the stored increased roof is itself used in both integrals. Bottom tangents are rounded down by $10^{-8}$. The intercept is rounded up before division, selecting the denominator by sign, and increased again before clipping. The rate is capped at one and decreased by $10^{-8}$ with the denominator enlarged by that much. The positive denominator before enlargement is at least $1.254/\sqrt{32}$. Payment and switch comparisons have $10^{-8}$ padding too, with $G$ and $\ell^3/12$ below 43.
 * Use the [rational root and weight check](../sim/cart/two/gauss.py). The spacing of each panel is formed once from the whole interval between successive stops. Its relative error is below $10^{-14}$ and a computed node has absolute error below $10^{-13}$ including stored-node error. The standardized gaps have magnitude at most $(24+7.001)6.001<187$ and the absolute standardized increments are below 85. Thus the exponent errors are below $10^{-9}$ for reflection and $10^{-10}$ for the Gaussian. More explicitly each gap in step units changes by at most $7\cdot10^{-13}$, and in a normal argument both endpoints can move, with the sharper increment bound $7.001(2j-1)/\sqrt{2j-1}<24$. The relative arithmetic error for products and step divisions is below $10^{-14}$. As in the 22-point calculation, `falloff` clips at 40, takes a degree-six Taylor expansion at scale $1/4096$ and squares twelve times. Its absolute error is below $3\cdot10^{-12}$ including a possible tiny negative argument due to gap rounding. These errors fit the $10^{-8}$ and $10^{-10}$ corrections to the passage and normal factors, and the linear entrance and terminal factors use $10^{-9}$ and $10^{-10}$ respectively.
 * Exact weights differ relatively from stored weights by at most $10^{-12}$. There are at most 512 nonnegative terms in any dot product. The relative $10^{-10}$ per step and $10^{-9}$ on final sums cover the remaining operations including the normal constant. Even counting underflow as an absolute error $10^{-300}$ per operation is immaterial for these six steps. There is no subtraction of successive survival probabilities. Ratios are clipped before multiplication into the extra payment. The allowance of 0.01 in millionth units covers division, multiplication and subtraction there. The two band weights use $10^9\pm1$ before rounding out to integers. The tilt exponent sums at most 321 terms at most $1/64$ with absolute error below $10^{-11}$, covered by the exponential padding. A common height width cancels. With entrance bounds below 1001, each integral weight is below $2\cdot10^{15}$. The cumulative sums fit signed 64 bits, and the signed surplus and scaled cumulative numerators fit 128 bits. The remainder of the length pass uses Python integers.
+
+## Why pointwise prices alone cannot reach three
+
+**Computer-assisted.** Even with exact continuous integration and a line at **both** endpoints, the following relaxation cannot certify 3. Its normalized prices, including the common root unit, are **below 2.856** at lengths $16\cdot2^n$. This is an upper bound on a class of proofs. It gives no upper bound on the true CART risk. The artificial ceilings used in the proof need not occur in any CART history. There has been no independent AI review. No human has read this.
+
+### The relaxation
+
+Let $0\le V(\ell,H,K)\le b_\ell=\ell^3/12$ be measurable raw prices excluding common noise. The state records just two [first-quarter lines](cart-propagation.md#2-two-endpoint-lines), allowing $+\infty$ for an absent line. Require each price to work under **every** collection of upper restrictions of the type in [the pin law](#the-measure-at-the-winning-cut) implying the specified lines. Require the following test at almost every signed winning fraction $p$, under each such law. With $z$ the standardized noise at the signed winner, allow an amount
+$$
+ \begin{cases}
+ b_\ell & \text{on a negative win},\\
+ \min(b_\ell,z^2+V_L+V_R) & \text{on agreement}.
+ \end{cases}                                                       \tag{8}
+$$
+The conditional expectation must be at least the proposed price. Here $V_L,V_R$ are the prices on the two children with lines obtained from the parent lines, the signed cut and the height. Use lines implied by those constraints alone, or any weaker lines. Allow the best such choice. In particular the new line may use the exact geometry of the signed ceiling. The usual signed payment with both child prices is bounded by (8), since their sum is at most $b_\ell-G$. Stopping on a nonpositive signed maximum is covered too.
+
+The requirement includes free **state** prices, which in this relaxation have to be valid regardless of omitted restrictions. One can escape the requirement by using the actual free law at an initial root, integrating a surplus over locations, passing information about older walls or otherwise restricting the possible histories. The [combined long-root calculation](cart-propagation.md#8-one-long-root) already has estimates which integrate over locations. This obstruction concerns a proposed replacement using only pointwise tests.
+
+### An adversary at a nearly balanced split
+
+Use the two lines themselves with slopes $H,K$, and as an additional upper test require $M\le A+c$. The extra test truncates the height density **exactly**. At the midpoint $z\le c$. In (4) take $p=q=1/2$, $U=1$, $m=A+z$. For either slope $H$ put
+$$
+ x_H(z)=\sqrt2H-z/\sqrt2,\qquad
+ W_H(z)=F(g_z)\,E_{g_z}(x_H(z)-B(1))_+ .
+$$
+The density in $z$ is proportional to $e^{-z^2/2}W_H(z)W_K(z)$. All these laws have positive mass. At each end the test has positive width, with an ordinary bridge between the two contacts. A path passing strictly below all interior tests has positive probability in the entrance law.
+
+For an arm inheriting the old slope $H$, any output slope at the old endpoint is at least $(H-z/2)/\sqrt2$ by the [chord transformation](cart-propagation.md#9-two-lines-in-the-82-range-calculation). At the new endpoint it is at least
+$$
+   8R(r-R)A_s+2(R-3r/4)z,\qquad
+   R=\sqrt{15/32},\quad r=1/\sqrt2,\quad A_s=A/\sqrt8.             \tag{9}
+$$
+Use the [parent inequality](cart-parent.md#1-geometry-at-the-common-endpoint) before any relaxation, at the quarter point from the cut. The known parent lines end outside this quarter and the signed search misses the quarter from the old end. There is no smaller implied ceiling there. To see necessity, paths can approach either cap arbitrarily closely at that quarter point while strictly satisfying the other interior inequalities, by the support of an ordinary bridge on a compact interior interval. The argument also works near balance. The formulas there are continuous in fraction, length, noise and the old finite slope.
+
+Here and below, an upper bound at $(\ell,H,K)$ bounds the limsup of prices as lengths approach $\ell$ and incoming slopes have lower limits at least $H,K$. To prove such a bound for any sequence, impose the adversarial lines with slopes the minima of the incoming slopes and the two targets. They converge to the targets. At each length choose a fraction passing the test arbitrarily close to $1/2$, with the fractions converging to $1/2$. The density is positive near the midpoint since sufficiently low pins have strict slack. This use of the midpoint is valid even if the test fails at the midpoint itself.
+
+Indeed the arm masses converge for almost every $z$ by the contact construction or (4). For the agreement test include the bottom wall with $y=m$ when $m>0$. Its initial gap is strictly positive and touching in the open interval without crossing has probability zero. At $m<0$ a negative win is certain. The single height $m=0$ and the truncation edge do not affect the integral. On a small parameter neighborhood the upper roof for $z\le c+1$ is bounded by a fixed line through zero, so reflection dominates both weighted masses by a constant times $1+|z|$. Thus the normalized densities converge by domination. Apply the child limsup bounds to (8) at each fixed $z$, using reverse Fatou with the bias bound. This proves the claimed interpretation inductively from the bias bound at length 2. Bounds at different slope thresholds may be minimized. No continuity of the prices themselves is required.
+
+### Bounding negative wins from above
+
+For $m>0$ a negative win requires a crossing on at least one arm. The lower wall in (4) with $y=m$ is convex, so its chord gives the necessary event
+$$
+ B(t)\le-\alpha-\beta t\quad\text{somewhere},\qquad
+ \alpha=1.414m,\quad\beta=0.517m+0.353A .
+$$
+Take any $\nu>0$. With the upper test and the terminal weight imposed, the unnormalized crossing mass on this arm is at most
+$$
+ e^{-\nu\alpha-\min(0,\nu\beta-\nu^2/2)}
+ \ F(g_z+\nu t)\,E_{g_z+\nu t}(x_H(z)+\nu-B(1))_+.                 \tag{10}
+$$
+First use positive entrance slack. At the first hit, the exponential martingale with parameter $-\nu$ is at least the reciprocal of the displayed exponential. Conditional on the path to that time, the remaining exponential factor has mean one. It is decreasing in the remaining Brownian increments, as are the remaining upper test and terminal weight together. Association therefore bounds the tilted surviving mass from below on the hit event. Drop the hit condition and translate by $-\nu t$ to obtain (10), then take the entrance limit. This use of a stopping time is on a Brownian arm, after fixing the signed pin.
+
+Use the affine majorant
+$$
+          g_z(t)\le t(0.165 A+\max(0.708z,0.517z)).
+$$
+Indeed the coefficient of $A$ in $g_z(t)/t$ is
+$\sqrt2(1/(1+w)-1/(1+w^2))$, increasing on $1\le w=\sqrt{1+2t}\le\sqrt3$ by differentiation. The coefficient of $z$ is between 0.517 and 0.708. For an affine roof of slope $d$ the entrance density at the last knot is $2(d-u)_+\phi(u)$. With weight $(e-u)_+$ and $d,e\ge0$, its integral is
+$$
+ 2\big((1+de)\Phi(\min(d,e))+\max(d,e)\phi(\min(d,e))\big)
+ \le 2(1+de+0.4\max(d,e)).
+$$
+
+### Three finite prices
+
+The [upper calculation](../sim/cart/gate/height.cpp) uses $c=3/4$ at lengths 4, 8 and 16. At length 2 give the full stopping bias. The table lists upper bounds rounded up for equal incoming slopes. All sixteen ordered slope pairs at each length enter the computation.
+
+| Length | Slopes in order | Upper bounds on the diagonal |
+|---:|---|---|
+| 4 | $-0.375,-0.125,0.075,0.25$ | 2.913, 2.567, 2.373, 2.249 |
+| 8 | $-0.25,0.125,0.375,0.625$ | 6.132, 5.476, 5.276, 5.152 |
+| 16 | $0.25,0.625,1,1.5$ | 11.742, 11.289, 11.081, 10.962 |
+
+Here are the checks for this column. Use bands of width $1/128$ from $-8$ to $3/4$. For each arm bracket $W_H$ using the lower and upper roofs and the two extreme terminal cutoffs separately. Use (10) with lower $\alpha,\beta$ and $\nu=\beta+\max(\alpha,\beta)$, or charge the entire arm mass if the band meets $m\le0$. Multiply each crossing bound by the other arm's upper mass and sum, clipping at the upper product. Round both outgoing slopes down, using $0.12298 A_s+\min(0.30865z,0.30864z)$ for (9). For each child use any available upper bound, including the bias. Let $d$ be the resulting upper payment on agreement, capped at $b_\ell$. Integrate (8) minus a constant $a$, taking $a=1.3333333,4.4,10$ respectively. Use the adverse product mass for $d-a$ and add $(b_\ell-d)$ times the crossing mass bound. Use the adverse Gaussian endpoint for each term. Divide the positive part of the upper sum by the lower total mass and restore $a$.
+
+The [same enclosures](#enclosures-for-the-height-calculation) apply with ten segments, $p=1/2$, $U=1$, $A\le16$, $|m|\le16.75$. The maximum knot range in incoming step units is now below 33. The same replacement calculation with ten terms gives scaled errors below $10^{-7}$ unweighted and $3\cdot10^{-6}$ weighted. The standardized gaps are below 311, giving reflection exponent errors below $5\cdot10^{-9}$ and still inside the $10^{-8}$ allowance. Normal increments are below 31 in step units. The formula inputs for the roofs still have denominators at least $1/4$ before the positive powers and the same $10^{-8}$ padding suffices. For (10) the code lowers the two chord coefficients by $10^{-8}$ and increases the two affine parameters by at least that much relative to their unpadded expressions at the computed tilt, allowing for rounding. The tilt itself can be any positive number. All terms of its exponent have magnitude below 2000. The extra $10^{-8}$ decrease of the decay exponent and $10^{-10}$ increase of the exponential cover rounding.
+
+The unnormalized denominator after applying the band width exceeds 0.01, checked. On $z<-8$ each weighted arm is bounded by $10|z|$ using the affine estimate with slope 2.64. Thus the omitted contribution to the quotient is below $10^{-6}$ by integrating $100b_\ell z^2 e^{-z^2/2}$. For the outer sums the upper mass times bias summed over the bands is less than 10000 times the lower mass, checked. The operations after the directed arm bounds involve at most 1120 additions per sum with factors of magnitude bounded by the bias or by the mass bounds. Even allowing $10^{-11}$ times the upper summed mass times bias covers rounding by the ordinary absolute sum bound, including the two subtractions against $a$ and $b_\ell$. Add $10^{-5}$ to each price before using it at the next length. This gives
+$$
+                          V(16,0.625,0.625)\le11.30.              \tag{11}
+$$
+
+### All remaining doublings
+
+For $\ell=32,64,128,\ldots$ set $H=K=A/12$ and $c=1/2$. Write $R(z)=W_H(z)/F(g_z)$. The mean terminal ordinate under $g_z$ is nonpositive by association, so $R(z)\ge(2H-z)/\sqrt2$. For $z'=z+\delta$, $\delta>0$, the law under $g_{z'}$ is stochastically below the law under $g_z$ translated upwards by $\delta\partial_z g_z$. Indeed after subtracting this translation the change of measure on the original upper test is a decreasing exponential weight as in (5). Use concave polygonal approximations to the shift, or integration by parts for its smooth derivative. The endpoint translation is at most $0.518\delta$. Hence
+$$
+ R(z)\le R(z')+\sqrt{3/2}\,\delta,\qquad
+ \frac{R(z)}{R(z')}\le 1+\frac{\sqrt3\,\delta}{2H-z'}
+              \le \left(\frac{7.5-z}{7.5-z'}\right)^2.
+$$
+The first inequality uses the exact endpoint derivative $\sqrt{1.5}-\sqrt{0.5}$, and $2H\ge7.5$ for the last. As $F(g_z)$ increases, the true density on $z\le1/2$ has increasing ratio to
+$$
+                      P(z)=\phi(z)(1-z/7.5)^4 .
+$$
+It is therefore a mixture of normalized upper tails of this truncated density by layer cake. For $z^2$ the largest such mean is bounded by the larger of $1/4$ and the full mean. Indeed removing an initial segment cannot raise the full mean until the removed values fall below that mean, after which all remaining values are bounded by that mean or $1/4$. Equivalently the integral of $z^2$ minus that larger bound over any suffix is nonpositive. For lower tail probabilities use the full density.
+
+The [rational check](../sim/cart/gate/witness_price.py) gives total mass above 0.94 and second moment after normalization below 1.201. It uses the Gaussian moment recurrence through order six, testing the four corners of the intervals for $\phi(1/2)$ and $\Phi(1/2)$. Both the numerator and denominator are affine in these two values. By the tangent to $\log P$ at $-u$ the probability of $z<-u$ is bounded by
+$$
+       T(u)=\frac{0.4(1+u/7.5)^4e^{-u^2/2}}{0.94(u-4/(7.5+u))}
+                       \qquad(u\ge4).
+$$
+For the old endpoint the slope $(H-z/2)/\sqrt2$ suffices to meet the next smaller target. For (9) at length 32 the target is 0.625 and is met for $z\ge-4.25$. From length 64 the target is $A_s/12$, met for $z\ge-A/23$. Thus the extra allowance for both child biases where necessary is at most $A^2 T(u)/3<0.054$, with $u=4.25$ or $A/23$ as applicable. In the latter case $A\ge128$ and the bound is decreasing by logarithmic differentiation.
+
+For negative wins charge the full bias additionally. On $z<-A/2$ this costs at most $4A^2 T(A/2)/3<0.0001$. Otherwise (10) with $\nu=A$ has exponential at most $\exp(-A^2/2)$. The tilted affine parameters are at most $2A$, and both tilted and ordinary arm masses are below $10A^2$ by reflection, increasing the affine parameters to $2A$ if necessary. The unnormalized integral with Gaussian factor $\phi$ is at least one on $0\le z\le1/2$ alone, using $F(g_z)\ge2\phi(0)$ and the lower bound for $R(z)$. Therefore the extra cost is bounded by $1000 A^6 e^{-A^2/2}<0.0001$. Both tail checks use $A\ge45$.
+
+Let $V_n$ be the limsup prices just defined for the designated states at lengths $16\cdot2^n$. We have proved
+$$
+               V_0\le11.30,\qquad V_{n+1}\le 2V_n+1.27.
+$$
+This includes any free-state prices at these lengths by the definition of the limsup. Hence $V_n+1.27\le 12.57\cdot 2^n$. Restoring the common unit and using $L<3.635$ gives the claimed obstruction. The missing information is substantial even when the price keeps both lines. In particular the ceiling $M\le A+c$ used in this proof can be imposed afresh at every length in the relaxation. The true tree has to inherit its ceilings from actual cuts.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves this last dyadic induction in `WallStep.pointwise_limit` and the final comparison in `WallStep.pointwise_normalized` assuming the stated price inequalities and the bounds on $L$ and the sign of the price. See the [reproduction commands](../sim/cart/gate/README.md#continuous-winning-heights) for the computer-assisted steps.

@@ -3,10 +3,15 @@ from fractions import Fraction as F
 from itertools import product
 import unittest
 
-from witness_price import aggregate, height_fold, height_surplus, price
+from witness_price import aggregate, height_fold, height_surplus, pointwise_limit, price
 
 
 class WitnessPrice(unittest.TestCase):
+    def test_pointwise_limit(self):
+        moment,mass = pointwise_limit()
+        self.assertLess(moment,F('1.201'))
+        self.assertGreater(mass,F('.94'))
+
     # Length 3 gives tau=3/8, minimum signal 9/8 and minimum gain 81/64.
     def test_threshold_and_tail(self):
         def band(a,c):

@@ -227,3 +227,40 @@ def height_surplus(bands):
         # Minimum of a piecewise linear function over the loose interval.
         weights.append(min(x*e-min(c,x)*(e-d) for x in (b,B,min(B,max(b,c)))))
     return height_fold(weights,steps)
+
+
+def pointwise_limit():
+    """Rational checks for large balanced nodes in the two-line obstruction."""
+    from math import comb, factorial
+    # Alternating bounds on exp(-x^2/2) and its integral through x=1/2.
+    def factor(order, integrated):
+        return sum(F((-1)**j,8**j*factorial(j)) /
+                   (2*(2*j+1) if integrated else 1) for j in range(order+1))
+    phi_lo = sqrt_bounds(F(10**10,2*31415926536))[0]
+    phi_hi = sqrt_bounds(F(10**10,2*31415926535))[1]
+    y = F(15,2)
+    worst,least = [],[]
+    for phi,order in [(phi_lo,9),(phi_hi,10)]:
+        for cdf,other in [(phi_lo,9),(phi_hi,10)]:
+            p = phi*factor(order,False)
+            mom = [F(1,2)+cdf*factor(other,True),-p]
+            for i in range(2,7):
+                mom.append((i-1)*mom[i-2]-p/2**(i-1))
+            def tilted(t):
+                return sum(comb(4,i)*(-1/y)**i*mom[i+t] for i in range(5))
+            worst.append(tilted(2)/tilted(0))
+            least.append(tilted(0))
+    assert max(worst)<F('1.201') and min(least)>F('.94')
+
+    def tail(t):
+        # exp(-t^2/2) via a lower partial sum for its reciprocal.
+        den = sum((t*t/2)**i/factorial(i) for i in range(50))
+        return F('.4')*(1+t/y)**4/(den*F('.94')*(t-4/(y+t)))
+    assert F(2048,3)*tail(F(17,4))<F('.054')
+    assert F(128**2,3)*tail(F(128,23))<F('.001')
+    assert F(4*45**2,3)*tail(F(45,2))<F('.0001')
+    # The crossing term on z >= -A/2 is at most 1000 A^6 exp(-A^2/2).
+    assert F(1000*45**6*factorial(10),1)/F(45**2,2)**10<F('.0001')
+    assert F('1.201')+F('.054')+F('.0002')<F('1.27')
+    assert F('3.635')**3>48 and F('3.635')*F('12.57')<16*F('2.856')
+    return max(worst),min(least)
