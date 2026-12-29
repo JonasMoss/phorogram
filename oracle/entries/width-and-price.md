@@ -110,6 +110,11 @@ an independent AI agent). A [four-lattice bound](../notes/knot-noise.md#why-movi
 also rules out relying on comparisons at the same or higher bin count
 alone (Computer-assisted).
 
+The [proof dependencies](../notes/homogeneous-gap.md#where-to-resume)
+separate the global bounds from the open test at one width and price.
+See the [verification commands](../notes/knot-noise.md#how-to-recheck-the-calculation)
+for the numerical checks.
+
 **The minimum itself** (Paper, checked by an independent AI agent). It
 [is attained](../notes/knot-noise.md#hindsight-over-all-widths-and-prices). Even choosing the width and price after
 seeing the true loss of every penalised fit gives the same limit $K_*$. The proof uses a

@@ -13,6 +13,9 @@ would therefore give a uniform gap. The [score derivatives](#risk-from-the-width
 give a strict lower bound for risk. The [curvature inequality](#curvature-along-rays-of-prices)
 forces the bias to exceed a third of the risk at any minimiser.
 
+See [the verification commands and proof dependencies](#resuming-the-radius-six-calculation)
+for the current calculation at width $1.9$ and price zero.
+
 The [window bounds](#finite-windows-with-unknown-endpoints) let the
 outer cuts vary and converge to the risk on compact parameter boxes.
 A [lattice experiment](#how-large-a-window-at-zero-price) tests this
@@ -1681,12 +1684,15 @@ take the positive part of the relaxed joint cost minus the exact
 $S$ on each path. This bounds the gain from below since both
 separate minima can only decrease with tolerance.
 
-Run the [program](../sim/homogeneous/local-triples.cpp) in the
-[simulation directory](../sim/homogeneous/) with
+The [full check](#how-to-recheck-the-calculation) compares all three tables.
+To run only the [lattice program](../sim/homogeneous/local-triples.cpp),
+start in the [simulation directory](../sim/homogeneous/) and save the
+results in a fresh directory.
 
 ```sh
-c++ -O3 -std=c++17 local-triples.cpp -o local-triples
-./local-triples --levels local-levels.csv >local-triples.csv
+out=$(mktemp -d) &&
+c++ -O3 -std=c++17 local-triples.cpp -o "$out/local-triples" &&
+"$out/local-triples" --levels "$out/local-levels.csv" >"$out/local-triples.csv"
 ```
 
 For $3\to2$, tabulate the best split of each possible triple span.
@@ -1752,10 +1758,10 @@ eight, even with every triple. These comparisons are exploratory.
 | 32 | 4.61 (0.24) | 7.20 (0.32) | 8.20 (0.34) | 7.44 (0.32) |
 | 64 | 4.45 (0.34) | 7.26 (0.48) | 8.25 (0.47) | 7.70 (0.47) |
 
-Run the same executable with
+In the same shell, run the overlap calculation with
 
 ```sh
-./local-triples --overlap >local-overlap.csv
+"$out/local-triples" --overlap >"$out/local-overlap.csv"
 ```
 
 The [output](../sim/homogeneous/local-overlap.csv) uses tolerance
@@ -5555,35 +5561,74 @@ The central average is over $[-d,d]$. The outer cuts may vary on each
 path. By (W) this would imply $R(1.9,0)>r_*$. The
 [comparison over all pairs](homogeneous-gap.md) would still be open.
 
-Run these checks from the repository root with Node.js, Python 3 and
-a C++17 compiler supporting 128-bit integers. They need no extra
-packages or saved simulation output.
+#### How to recheck the calculation
+
+Run the [verifier](../verify_gap.py) from the repository root in a Git
+checkout. Use Python 3.10 or newer, Node.js with BigInt and GNU C++17
+with `__int128`, UBSan and OpenMP. The full regression uses x86-64
+compiler flags. No third-party Python or Node packages are needed.
 
 ```sh
-node oracle/sim/homogeneous/check-local-score.js
-node oracle/sim/homogeneous/check-local-geometry.js
-python3 oracle/sim/homogeneous/check-local-groups.py
-g++ -std=c++17 -O3 -march=native \
-  oracle/sim/homogeneous/check-local-halves.cpp -o /tmp/check-local-halves
-/tmp/check-local-halves
-python3 oracle/sim/homogeneous/check-local-pairs.py
-python3 oracle/sim/homogeneous/check-local-phases.py
-python3 oracle/sim/homogeneous/check-local-replacement.py
-python3 oracle/sim/homogeneous/check-local-triples.py
-g++ -std=c++17 -O3 -fsanitize=undefined -fno-sanitize-recover=all \
-  oracle/sim/homogeneous/check-local-strips.cpp -o /tmp/check-local-strips
-/tmp/check-local-strips
+python3 oracle/verify_gap.py quick
+python3 oracle/verify_gap.py full
 ```
 
-For just the first level run `/tmp/check-local-halves central 1 1`.
-Use `central` for the 18 levels or `pair` for the 74 integration
-rows. The two optional row numbers select an inclusive range.
-Read the [peak example](#checks-on-paths-with-a-central-peak) for
-the score units and the [geometry bound](#a-benchmark-without-the-score)
-for the weighted sum. The [local comparisons](#testing-three-consecutive-bins-against-two-on-the-lattice)
-use a separate C++17 simulation.
+* **Quick** is the default. It checks the entries, builds all three
+  local binaries, runs the score and geometry checks and the first
+  central row, and reproduces the 8-step lattice batch. It also replays
+  the [global test](global-risk.md#rechecking) and checks that invalid
+  inputs, insufficient evidence and disabled assertions cause failures.
+* **Full** includes all 18 central and 74 pair rows, the remaining local
+  checks below, the [width and price checks](homogeneous-gap.md#where-to-resume)
+  and the global recurrence regression. It recomputes the two combined
+  bounds from the emitted rows. It runs both lattice modes on all four
+  grids and checks their depth-four means and standard errors on the
+  same paths at both shared tolerances.
 
-**More groups of this kind will not reach the target.** The mean must rise
+Both modes use temporary directories and compare the regenerated output
+byte for byte with the saved rows of `local-triples.csv`, `local-levels.csv`
+and `local-overlap.csv`, the full `global-results.txt` and all seven
+`global-*-faces.csv` files. On a mismatch, inspect the first differing
+line before changing any saved file. A different compiler or maths
+library can affect floating-point output. Add `--jobs 1` to run the
+checks serially. The default is four workers.
+
+To isolate a single inequality, use the linked checker. For example,
+compile the [half-path sums](../sim/homogeneous/check-local-halves.cpp)
+with `g++ -std=c++17 -O3 -march=native` and pass `central 1 1`.
+The two row numbers after `central` or `pair` are inclusive. Omit both
+numbers for the entire range. Keep assertions enabled and use
+`-fsanitize=undefined -fno-sanitize-recover=all` for the strip calculation.
+
+#### Proof dependencies
+
+The [window bound (W)](#finite-windows-with-unknown-endpoints) transfers
+a lower bound on the expected minimum central loss to risk. [Testing every triple](#testing-every-triple)
+allows a smaller minimum. The [shared cuts](#sharing-two-bins-between-neighbouring-triples)
+give $H_3\le H_4=Q_{23}\le Z_{6d,d}$. The [32 levels](#how-much-do-crossings-contribute)
+give one sufficient test for the mean. These are **Paper** arguments.
+The table identifies the numerical steps and what each one supplies.
+In the first six rows each filename begins with `check-local-`.
+
+| Input and use | Checker | Scope |
+|:--|:--|:--|
+| [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
+| [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
+| [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central` and [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
+| [Four phases](#why-moving-the-cuts-alone-cannot-suffice), [narrow strips](#overlapping-triples-in-narrow-strips) and the [small-loss ratio](#a-bound-on-the-small-loss-ratio) | [phases.py](../sim/homogeneous/check-local-phases.py), [strips.cpp](../sim/homogeneous/check-local-strips.cpp) | **Computer-assisted** restrictions on possible cheap lists |
+| [Long intervals near maximum count](#replacing-three-bins-near-the-maximum-count) | [triples.py](../sim/homogeneous/check-local-triples.py) | **Computer-assisted** spare length and score bounds for the long fit |
+| [Depth and tolerance comparisons](#testing-three-consecutive-bins-against-two-on-the-lattice) | [local-triples.cpp](../sim/homogeneous/local-triples.cpp) | **Simulation** on fixed path streams |
+
+The [central sum](#two-increments-at-a-common-cut) counts levels. The
+[pair integral](#one-new-cut-in-place-of-two) bounds the mean loss directly.
+Keep them separate. At zero tolerance the simulated $H_3$ counts average
+above eight on each grid. At tolerance $n^{-1/3}$ even $H_4$ falls
+short on each grid. Neither observation certifies a continuum probability.
+
+#### What remains to certify
+
+**Why the existing height barriers fall short.** The mean must rise
 by $r_*-b\approx0.525$ above the trivial bound $b$. The barriers (V) prove
 at most $0.0014/190$ of it. Their probability is only about $0.0016$
 (**Simulation**). On some such paths $d(C_d-b)$ goes down to $0.034$ in a
@@ -5594,7 +5639,7 @@ uses a movable cut and proves a strict gain over $U$, still small.
 For a pair in distinct bins it tests those bins with a third on
 one side. It leaves the other neighbouring triple untested.
 
-**Next step.** Target $E Q_{23}>r_*$ with the [two tests on every
+**1. Bound the level count.** To show $E Q_{23}>r_*$, use the [two tests on every
 triple](#testing-every-triple). The [joint recursion](#bounding-the-joint-minimum-on-a-height-box)
 already checks one height box at a time. Aim for a sum of eight in
 the [32-level test](#how-much-do-crossings-contribute). The
@@ -5605,8 +5650,9 @@ retains the common cut height. Most of its contribution already
 holds for $U$. The first four levels also use a three-to-two
 test with a cut chosen over a whole interval. The same cut
 defeats all cheap lists there, but these paths are rare.
-Join the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
-at all three cuts of the common pair. Even agreement at the marked
+
+**2. Join the two extensions.** Combine the [left and right tests](#sharing-two-bins-between-neighbouring-triples)
+at the same three cuts $i,t,k$ of the common pair. Even agreement at the marked
 cut can miss a crossing. For a given pair, first propagate feasible
 extensions from each side and only then minimise the sum of costs.
 The [lattice comparison](#testing-three-consecutive-bins-against-two-on-the-lattice)
@@ -5614,7 +5660,9 @@ suggests trying $H_3$ first. With $t$ fixed this needs at most
 three tests per side. The fourth can matter only towards the more
 distant strip, and only if four bins there have total spare length
 below $|t|$.
-For a box of cuts expose the path outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
+
+**3. Bound survival at a finite level.** For a box of cuts expose the path
+outside the [disjoint intervals](#where-the-two-bin-test-can-still-win)
 and first discard lists that are too expensive or fail a three-bin
 test. Bound the widened bands (B) only for the surviving lists.
 The [strip calculation](#overlapping-triples-in-narrow-strips) handles
@@ -5627,12 +5675,21 @@ $2d(C_d-b)=1/4$ still needs a finite-threshold argument.
 The [stationary bound](#very-low-loss-for-the-stationary-fit) separates
 the single-cut and three-to-two tests by the parts of the path
 they use. For a finite level, charge explicitly for the noise erased
-near each cut and use the loss cutoff to narrow the bands. Several
-boxes may pass on the same path. The [four-phase bound](#why-moving-the-cuts-alone-cannot-suffice) concerns the gain
+near each cut and use the loss cutoff to narrow the bands.
+
+**4. Combine probability bounds.** Several boxes may pass on the same
+path. The [four-phase bound](#why-moving-the-cuts-alone-cannot-suffice) concerns the gain
 in the minimum, which need not rise when one list fails. Take the
 larger of the [barrier sum](#two-increments-at-a-common-cut) and
 a box sum at each level unless disjointness is proved. The [rare-event bound](#how-many-paths-must-the-score-comparison-cover)
 rules out relying on large peaks alone.
+
+**5. Check the scope and review the proof.** Even a sum of eight would
+settle only this width and price. For the global claim, cover the
+[remaining parameters](homogeneous-gap.md#where-to-resume), for example
+by the [finite test on boxes](#a-finite-test-with-a-converse).
+The shared-cut proof, the 32-level implication and the combined
+numerical bounds still need independent review. No human has read this.
 
 ## Risk from the width and price derivatives
 

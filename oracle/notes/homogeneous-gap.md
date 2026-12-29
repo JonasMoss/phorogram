@@ -2285,8 +2285,9 @@ bridge through $1.05$ covers all smaller floors. The last row gives
 more than $0.828$ on each piece. The stronger $0.83$ bounds
 cover the smaller floors.
 
-**Reproduction.** In the [simulation directory](../sim/homogeneous/)
-run `python3 check-signed-bridge.py` and `python3 check-half-bridge.py`
+**Reproduction.** The [full check](knot-noise.md#how-to-recheck-the-calculation)
+runs this list. To check individual bounds in the
+[simulation directory](../sim/homogeneous/), run `python3 check-signed-bridge.py` and `python3 check-half-bridge.py`
 for the score certificates, then `python3 check-isotonic.py` for
 the height, projection and risk calculations. The latter checks
 the numerical implications of the scores separately. For the
@@ -2771,6 +2772,31 @@ computer-assisted bounds. No human has read this.
 
 ### Where to resume
 
+The [entry](../entries/width-and-price.md) summarises the comparison.
+Use the [verification commands](knot-noise.md#how-to-recheck-the-calculation)
+to recheck the numerical work. Here is how the current argument fits
+together.
+
+| Step | What it uses | Status |
+|:--|:--|:--|
+| Reduce the infimum to a minimum | [Stationary cuts](knot-noise.md#the-original-fit-with-data-chosen-width-and-price) and [attainment](knot-noise.md#hindsight-over-all-widths-and-prices) | **Paper**. A strict comparison at every fixed pair would suffice. |
+| Exclude widths and prices outside the remaining rectangle | [Dilation](#price-and-width-exclusions), [count](bin-response.md#a-count-bound-using-three-odd-derivatives) and [jump plateaux](bin-response.md#8-averaging-on-the-jump-plateaux) | **Computer-assisted**. The [isotonic comparison](#isotonic-comparison-at-low-prices) and [ordered cuts](#ordered-cuts-and-little-spare-length) further restrict possible failures. |
+| Bound risk inside the rectangle | [Half-window scores](#conditioning-on-the-bridge-midpoint) and dilation for smaller widths, [continuous](bin-response.md#9-a-continuous-test-across-the-cuts), [lag](bin-response.md#7-a-lag-shorter-than-every-bin) and plateau tests for larger widths | **Computer-assisted**. The [price-dependent bounds](#a-lower-bound-inside-the-unresolved-region) fall short of $r_*$ at low prices. |
+| Cover every remaining pair above $r_*$ | [Finite windows](knot-noise.md#finite-windows-with-unknown-endpoints) and a [sufficient finite test](knot-noise.md#a-finite-test-with-a-converse) | **Conjecture**. The test has a paper proof. A successful cover is missing. |
+
+The full run checks each input separately. In particular,
+[check-dilation.py](../sim/homogeneous/check-dilation.py) uses score
+bounds supplied by [check-half-bridge.py](../sim/homogeneous/check-half-bridge.py)
+and count bounds from [check-count.py](../sim/homogeneous/check-count.py).
+Running the dilation checker alone tests only the implications of those
+inputs. The [reproduction list](#isotonic-comparison-at-low-prices)
+also includes the separate signed bridge, isotonic, lag and jump plateau
+calculations.
+
+The separate [global comparison](global-risk.md) is **Simulation**.
+Replaying its scores checks the statistical decision. The deterministic
+argument above uses no random samples.
+
 Start with $\delta=1.9$ and $\lambda=0$. The
 [split test](bin-response.md#using-the-score-of-a-split)
 gives $R>0.6513$ here. Even optimising the filters in the underlying
@@ -2780,6 +2806,8 @@ rules out spare length of at most $4.6\%$. It remains to control the loss
 at more widely spaced cuts.
 
 The [radius-six calculation](knot-noise.md#resuming-the-radius-six-calculation)
+has a [map of the local checks](knot-noise.md#proof-dependencies) and
+[a list of open tasks](knot-noise.md#what-remains-to-certify). It
 has bounds for [small losses](knot-noise.md#paths-close-to-the-minimum-loss)
 and [large peaks](knot-noise.md#how-often-a-large-loss-is-forced).
 The [four lattices](knot-noise.md#why-moving-the-cuts-alone-cannot-suffice)
