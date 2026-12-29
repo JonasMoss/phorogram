@@ -7,7 +7,8 @@ import Mathlib.Tactic
 /-! # Uniform marking bound across paths and bin counts
 
 For oracle/notes/ratio-one-general.md §8, the zero-price test for (J).
-First pay for the choice of widths and marked indices at fixed
+The signed optimum can be taken on any subset of the lattice,
+including the sites of a candidate path before pruning. First pay for the choice of widths and marked indices at fixed
 count, then take a union over the counts permitted by the budget.
 -/
 
@@ -84,7 +85,7 @@ theorem mark_rare (hK : 0 < K) (hε : 0 < ε) {q : ℝ} (hq : 0 < q) :
       let S := latticeSites 0 u
       ∃ E : Set (Path × Path), lineLaw.real E ≤ q ∧ ∀ p ∉ E,
         ∀ ⦃β : ℝ⦄ ⦃x : ℕ → ℝ⦄ ⦃j : ℕ⦄, |β| ≤ 1 → Route S 0 (u*k) x j →
-        BestPath S (fee (linePath p) id (linePrice u β)) x j → markBudget t x j ≤ K*t →
+        ∀ ⦃T : Set ℝ⦄, BestPath T (fee (linePath p) id (linePrice u β)) x j → markBudget t x j ≤ K*t →
         (((markFlat (linePath p) t a x j).card+(markTiny t a x j).card:ℕ):ℝ) < ε*t := by
   intro a
   have hn : Tendsto (fun t : ℝ => K*(t^4*exp (-t))) atTop (𝓝 0) := by
@@ -108,7 +109,7 @@ theorem mark_rare (hK : 0 < K) (hε : 0 < ε) {q : ℝ} (hq : 0 < q) :
     convert hq' using 1
     unfold t
     ring
-  · intro p hp β x j hβ hx hb hbudget
+  · intro p hp β x j hβ hx T hb hbudget
     by_contra! hn
     have hj : 1 ≤ j := by
       by_contra! he
