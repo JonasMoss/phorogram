@@ -3195,7 +3195,9 @@ minimax claim over all of $\ell^2$.
   count scan, price and cost bounds and change of law).
   [<code>Broad.motion_stable</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
   preserves widths (**Lean** for fixed groups of consecutive spacings).
-  Next construct the plan from ranks and bound the broad speed. Initial
+  [<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+  gives this for the actual rank groups (**Lean** on decoded grid blocks).
+  Next bound the broad speed and show the weights stay active. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

@@ -3426,9 +3426,32 @@ same consecutiveness condition holds. Build with
 <code>lake build HistogramAIC.LikelihoodBroadFlow</code>.
 No human has read this proof.
 
-The plan is an input here. It remains to select the groups from the
-decoded ranks, use zero motion for excluded counts, and control
-the weight sums and velocities over the time interval.
+**Lean.** [<code>Broad.group_unique</code> and <code>Broad.group_size</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+construct the grouping for $N\le n$ decoded points in the block.
+Number the $N+1$ spacings from zero, including both end spacings.
+For $0<m\le N+1$ and $N$ within the count cap, take groups of
+$m$ spacings, appending the remainder to the final group. Each
+spacing belongs to exactly one group, of size between $m$ and $2m$.
+[<code>Broad.inactive</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+gives the identity motion when the decoded count exceeds the cap
+or $N+1<m$. For distinct in-block observations,
+[<code>Broad.Ordered.boundary_count</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+identifies the rank used by the bridge with the actual count
+through each internal boundary.
+
+[<code>Broad.selected_stable</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+proves width stability on every finite batch with $n>0$ decoded
+slots, including ties, padding and truncation. The decoder lists
+the in-block points in increasing order with ties allowed and
+padding at the end, so no cut lies strictly inside a listed spacing.
+[<code>Broad.move_meas</code> and <code>Broad.move_inverse</code>](../lean/HistogramAIC/LikelihoodBroadRanks.lean)
+give measurable shifts with inverse at the opposite time. The
+decoded count selects the transport and stays fixed along the flow.
+Build with <code>lake build HistogramAIC.LikelihoodBroadRanks</code>.
+No human has read this proof.
+
+It remains to control the weight sums and velocities over the
+time interval and bound the cost of changing the sampling law.
 
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,

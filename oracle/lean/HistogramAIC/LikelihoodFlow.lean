@@ -228,7 +228,7 @@ theorem fixed (X : Sample n) (x t : ℝ) (hx : ∀ Y, D.velocity (Y,x) = 0) :
 open PoissonGrid
 variable {j m : ℕ}
 
-private theorem padding (i : Fin (j+1)) (X : Sample m) (k : Fin n) (hk : m ≤ k.val) :
+theorem padding (i : Fin (j+1)) (X : Sample m) (k : Fin n) (hk : m ≤ k.val) :
     decode n (record i (draw m X)) k = 2 := by
   let F := probe (record i (draw m X)) k.val
   classical

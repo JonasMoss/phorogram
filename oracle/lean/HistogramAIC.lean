@@ -47,6 +47,7 @@ public import HistogramAIC.LikelihoodCellPersist
 public import HistogramAIC.LikelihoodFlow
 public import HistogramAIC.LikelihoodCellExtension
 public import HistogramAIC.LikelihoodBroadFlow
+public import HistogramAIC.LikelihoodBroadRanks
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
