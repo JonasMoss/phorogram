@@ -375,3 +375,38 @@ All 114 intervals passed with python-flint 0.9.0, including a
 second run with the threshold tightened from $0.99$ to $0.798$.
 The largest bound was about $0.797378897969$ on $[4.9,5.0]$.
 The committed check now enforces the tighter bound.
+
+## Random correction at 2a894876
+
+Three AI referees independently reviewed separate parts of the
+[one-sample consistency argument](../notes/likelihood-count.md#consistency-of-the-random-correction).
+Each rechecked the revisions in their part and found their concerns
+resolved. The theorem and count window are unchanged. This is a
+summary of their reports. No human has read the proof or the reports.
+
+**Broad perturbation and secants.** The referee checked the sign
+in (33), tangency at collisions, the trace estimate including the
+omitted final spacing, and the change of measure in (34). Interval
+concentration alone does not ensure that enough spacings receive
+positive weight. The revision explicitly intersects the interval
+event with the separated empty intervals event and bounds the
+change of the weight sums up to the first possible switch. The
+total variation bound decays as $n^{-.02}\mathrm{poly}(L)$ and
+the Hoeffding exponent grows as $n^{2/15}/\mathrm{poly}(L)$.
+
+**Short perturbation.** The referee checked the gamma density,
+conditioning, widths, cell switches, the $A+J$ derivative and the
+expected cost of active cells. The free-endpoint estimate excludes
+near ties to the witness. Two other candidates could still tie
+above it. The revised proof first uses the neighbour replacement
+bound and optimality to identify a retained fitted witness as the
+winner, then applies the switch test. The boundary count allows
+for multiple ranks at one anchor.
+
+**Block comparison.** The referee checked (32), count restoration,
+both parities of short runs and the passage to a deterministic
+price. The revision includes an endpoint deviance scan at every
+artificial boundary. The additive interval bound by itself can
+lose a factor of $\log L$ on small bins. The new comparison of
+the two priced objectives makes the cost of the split count
+explicit. No control of the distance between minimisers is needed.

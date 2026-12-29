@@ -31,7 +31,7 @@ matches mean optimism in relative error (**Lean**) and
 [attains hindsight](#trading-cuts-for-a-long-gap) (**Lean**).
 The [random correction itself](#consistency-of-the-random-correction)
 is uniformly relatively consistent on compact critical count windows
-(**Paper**, unrefereed). The [finite-sample pilot comparison](#a-finite-sample-comparison-in-lean)
+(**Paper**, AI-refereed). The [finite-sample pilot comparison](#a-finite-sample-comparison-in-lean)
 is proved in Lean. The [pilot alone attains hindsight](#a-lower-bound-for-hindsight)
 with an end-to-end Lean proof.
 The first conclusions are for $f=1/2+x$ only.
@@ -2539,8 +2539,9 @@ $$
  \left|\widehat C_k/C_n(k)-1\right|\longrightarrow0 .
 $$
 This includes data-dependent indices confined to the window. It does
-not identify the optimism of selecting the index. No AI agent has
-refereed this argument and no human has read it.
+not identify the optimism of selecting the index. Three AI agents
+[refereed the proof](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876).
+No human has read it.
 
 **Idea.** Recover the centred gap
 $Z_k=n(P_n-P)\log(\hat f_k/f)$ as a directional derivative of training
@@ -2588,7 +2589,16 @@ $$
 Moreover any global competitor of maximum length at most $C_*H/3$
 has priced reward at most $W(p)+o(d\tau)$, regardless of its count.
 
-Here are details. On the interval event a bin of length $O(H)$
+Include in each local event the [endpoint scan](#a-scan-on-observation-endpoints)
+$A\le C'L$ for occupied bins touching a deterministic block end.
+From the left use the gamma tail for the $r$th point in mass
+coordinates. From the right the excluded left observation is the
+$(r+1)$st point, and replacing $r+1$ by $r$ in the deviance
+costs at most $1+\log n$ upwards. Sum over ranks up to $3R$
+and increase the tail exponent before summing over blocks.
+The whole block uses the ordinary Poisson count bound.
+
+On the interval and scan events a bin of length $O(H)$
 has $|F_I|\le C' L$, by $A\le C'L$, $B_I=O(l^3/n^2)$ and
 $|X_I|\le C'(l/n)(\sqrt{lL}+L)$ by integration by parts.
 All global fitted lengths are $O_c(H)$. Bisecting a longer bin
@@ -2616,8 +2626,8 @@ with $R$ replacing $n$ in the numerator and $m=\lceil n^a\rceil$,
 omitting boundary pairs. Also
 $\sum |X_I|\le C R(\sqrt{HL}+L)/n=O(n^a L)$ by the individual
 bound. Pair successive bins and compare with a rounded equal trial
-of lengths comparable to $H$. In particular the block reward uses the offset even before
-conditioning. These local events can have failure
+of lengths comparable to $H$. In particular the block reward
+uses the offset even before conditioning. These local events can have failure
 $O(n^{-30})$ per Poisson block.
 
 Minimise $W(p)+pk$ first on the continuous price interval.
@@ -2652,8 +2662,10 @@ the moved strip and the change in log average $O_m(h/L^8)$
 times the centred count on the common part. The old short $B,X$
 cost $O(m)$ by their individual bounds. The old short $A$ sum
 is at most $\lceil m/2\rceil(x+C'\log L)$ plus scan excess.
-Thus the saving is at least a constant times $\eta m L$ apart
-from old neighbouring long $A$ and scan excess. For $m$ above
+For $m=2q$ or $2q+1$ this saves at least
+$q(2p-x)-O(m\log L)$ apart from old neighbouring long $A$
+and scan excess. The odd case earns back one spacing reward.
+Since $2p-x\ge 2\eta x$, the leading saving is $\gtrsim\eta m L$. For $m$ above
 a sufficiently large fixed constant depending on $\eta$, replace
 the whole stretch including the neighbouring long bins by
 $O(1+m/L^8)$ roughly equal pieces of length at most $2H$,
@@ -2686,7 +2698,8 @@ $$
 $$
 This follows by differentiating lengths and the reference term
 and integrating by parts. We give estimates uniform along each
-flow starting on the interval event. For the broad motion group
+flow starting on the interval event, intersected for the broad
+motion with the spacing event below. For the broad motion group
 successive physical spacings, including both end spacings, into
 fixed rank groups of size between $m=\lfloor H/L^{100}\rfloor$
 and $2m$ (use zero motion if too few). With $M$ reset at the
@@ -2701,21 +2714,28 @@ up to two and one from three onwards, between zero and one.
 Smoothly floor the denominator $\sum\phi$ at a small constant
 times $m$ and switch off the entire block smoothly if any group
 has sum below twice that floor (fully on above three times).
-Actual sums exceed four times the floor with overwhelming
-probability. Indeed every stretch of length comparable to $m$
-has a positive fraction of disjoint empty intervals of length
-four by independent Poisson trials and a grid union bound, and
-a spacing contributes to $\sum\phi$ only once, so use trials
-with occupied unit intervals on both sides. Use zero flow also
-for block counts above $3R$.
+Use zero flow also for block counts above $3R$.
 
-Thus $|v|\lesssim\sqrt{RL}$, $|v'|\lesssim\sqrt{L/m}$,
+Require every group sum to exceed four times the floor initially.
+Each group spans at least $m/4$ by interval concentration.
+On a fixed grid of disjoint six-unit intervals require occupied
+outer unit intervals and an empty middle four for a success.
+These independent Poisson trials have probabilities bounded
+below, and distinct successes witness distinct spacings.
+A Chernoff bound and a union bound over consecutive strings
+of $\lfloor m/30\rfloor$ trials give the required positive
+fraction in every such group except with probability
+$O(n\exp(-c' m))$ plus the interval failure probability.
+
+On this intersection $|v|\lesssim\sqrt{RL}$, $|v'|\lesssim\sqrt{L/m}$,
 $|v-V|\lesssim\sqrt{mL}$ by interval concentration. These
 bounds persist with relaxed constants. At group ends the residual
 changes at rate $\lambda v$, so its maximum stays $O(\sqrt{RL})$
 by Gronwall. Differences across a group change at rate
 $O(|\Delta V|+m\sqrt{RL}/n)$, giving the same increment bound
 $O(\sqrt{mL})$. Individual spacing speeds are $O(\sqrt{L/m})$.
+These estimates up to the first switch imply each weight sum
+changes by $O(\tau\sqrt{mL})=o(m)$, so no switch is reached.
 Consequently on lengths up to $O(H)$ residual increments change
 by at most
 $O(\tau l(\sqrt{L/m}+\sqrt{RL}/n))$, preserving the interval
@@ -2784,13 +2804,16 @@ ordering and every width test, including across cells since
 moving points are well inside. The second term of (33) summed
 over blocks is $O(\mathrm{poly}(L))$ by absolute values.
 
-Here are details ensuring the switches leave sufficiently many
-fitted gaps untouched. Except for $O(d/L^4)$ high gaps with
-$y\le L^D$, they lie well inside cells, all degeneracy tests
-pass with margin $4\delta$, and the cell count is ordinary.
+First consider every admissible witness with $A\ge s_0$ and
+$y\le L^D$ between observations. Except for $O(d/L^4)$ witnesses,
+each lies well inside a cell of ordinary count, the cell-edge
+and width tests pass with margin $4\delta$, and every other
+candidate score differs from **this witness's score** by more
+than $4\delta$. This allows ties between other candidates.
 For the boundary claim count left anchors within $10L^{D+4}$
-of an end, using the anchor scan at $s_0$ and choosing $E$
-large. For the other claims the expected number of candidate
+of an end, using the anchor scan at $s_0$ and allowing
+$L^{D+2}$ candidate ranks per qualifying anchor on the interval
+event. Choose $E$ large enough to absorb this factor. For the other claims the expected number of candidate
 witnesses above $s_0-2$ is $\le d\,\mathrm{poly}(L)$.
 Given an inserted left anchor and rank difference $r$, the
 density at mass length $y$ is
@@ -2816,8 +2839,10 @@ must be that gap. Replacing it by any candidate changes training
 reward by the difference of $A$'s up to $O(h\,\mathrm{poly}(L))$
 by the [neighbour calculation](#transferring-the-cell-bound-through-global-selection)
 with broad lengths $\gtrsim H/L^8$. This error is smaller than
-$\delta$. Here the near-tie exclusion is against the original
-witness even before knowing it wins.
+$\delta$. A higher score would therefore give a strict
+improvement, contradicting optimality. Only now do we use the
+separation from the witness as separation from the winner.
+All switches are fully on for this fitted gap.
 
 On this gap (33)'s first term is
 $(y-r)\log(y/r)=A+J$ at zero, and changes by
@@ -2923,10 +2948,18 @@ occurs with high probability.
 
 Finally a random choice among distant prices would not suffice.
 For each $k$ fix a **deterministic** mesh minimiser of $w_0(p)+pk$.
-Uniform concentration and (32) give the same $o(d\tau)$ shortfall
-there for the split fit, since its count differs from $k$ by
-$O(d n^{-a}\mathrm{poly}(L))$. Test both moved maxima with this
-path. Summing the two forward secants over the two motions
+Write this price as $p_k$ and the price in (32) as $p'$.
+If the split fit has reward $F$ before pricing and count $k'$,
+uniform concentration and (32) give
+$$
+ F+p_k(k-k') \le W_0(p_k)+p_k k
+ \le W_0(p')+p'k+o(d\tau)
+ \le F+p'(k-k')+o(d\tau).
+$$
+Both count errors cost $O(L|k-k'|)=o(d\tau)$. Thus the same
+path is within $o(d\tau)$ of optimality at the deterministic
+price. Test both moved maxima with this path. Summing the two
+forward secants over the two motions
 bounds $Z_k$ from above up to $o(n^{1/3})$, and the backward
 secants bound it from below with the same accuracy. The two
 deterministic bounds differ by $o(d)$ after replacing maxima
