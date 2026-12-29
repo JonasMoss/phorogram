@@ -45,7 +45,7 @@ private theorem Route.segment_part (hx : Route T l r x j) (hs : (S ∩ Icc l r).
   simpa only [Nat.zero_add,Nat.add_sub_of_le hab] using
     pathCost_shift F (x := z) (y := x) (a := 0) (b := a) (m := b-a) (fun n _ => by simp [z])
 
-private theorem turnNear.slide_floor (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
+theorem turnNear.slide_floor (hf : (T ∩ Icc l r).Finite) (hsub : S ⊆ T)
     (hy : turnNear T l r γ W y m) (hys : Route S l r y m)
     {p : ℝ} (hp : p ∈ T ∩ Icc l r) : slideFloor S l r γ W p (W p) := by
   intro a ha b hb hap hpb
