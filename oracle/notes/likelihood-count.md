@@ -3296,6 +3296,27 @@ For sufficient conditions on the bracket see the
 mean smoothness estimates and probability bounds remain open in Lean. The path existence proof alone gives no probability estimate.
 No human has read this proof.
 
+**Lean.** For any valid fitted path,
+[<code>Variation.gap_sum</code>](../lean/HistogramAIC/LikelihoodGapSum.lean)
+identifies $Z_{j+1}$ exactly with the sum of the bin gaps used in
+the dilation estimate. Each observed log ratio is counted once
+and the population integral splits over the same right-closed bins.
+
+[<code>Variation.paired_split</code>](../lean/HistogramAIC/LikelihoodGapSum.lean)
+uses the hypotheses of <code>Good</code> above and a bound $D$ on
+absolute bin gaps for legal bins with count at most $2K$. It gives
+one split with $j+1-m$ bins, training gain at least $T-9mC$ and
+summed bin gap within $9mD$ of $Z_{j+1}$. To see why the same split
+works for both scores, run the splitting lemma with reward one on
+original bins and zero elsewhere. At least $j+1-5m$ original bins
+survive and at most $4m$ new bins occur. For any bin score $f$ with
+$|f|\le C$, the proof accounts for each retained bin by summing
+$C-f$ over original right endpoints up to each cut. These cumulative
+sums telescope across blocks. Applying the bound to both signs of
+the gap gives the stated absolute error.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapSum</code>.
+
 #### Bracketing histogram prices in Lean
 
 **Lean.** In [the endpoint tests](../lean/HistogramAIC/LikelihoodBracket.lean),

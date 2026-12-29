@@ -37,6 +37,7 @@ public import HistogramAIC.LikelihoodVariation
 public import HistogramAIC.LikelihoodMotionScores
 public import HistogramAIC.LikelihoodSecant
 public import HistogramAIC.LikelihoodDilation
+public import HistogramAIC.LikelihoodGapSum
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot
