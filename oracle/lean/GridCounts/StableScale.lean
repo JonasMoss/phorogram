@@ -27,7 +27,7 @@ theorem stable_cutoff (hA : 0 < A) (_hu : 0 < u) (ht : 1 ≤ t) (h5 : u*t^5 = 1)
   field_simp
   linarith only [h1]
 
-theorem stable_gaussian_tail (hA : 0 < A) (hu : 0 < u) (ht : 1 ≤ t) (h5 : u*t^5 = 1)
+theorem stable_scale_tail (hA : 0 < A) (hu : 0 < u) (ht : 1 ≤ t) (h5 : u*t^5 = 1)
     (hk : 0 < k) :
     ((k:ℝ)+1)*(32*u^2/(1/(20*A*t))^4) ≤
       64*(20*A)^4/t^2 * ((k:ℝ)*u) * t := by
@@ -51,7 +51,7 @@ theorem stable_scale (hA : 0 < A) (hu : 0 < u) (ht : 1 ≤ t) (h5 : u*t^5 = 1)
   have hp := mul_le_mul_of_nonneg_left hc (show 0 ≤ exp 1 * η by positivity)
   have hq := (mul_le_mul_of_nonneg_right (stableGrid_card k hu)
     (show 0 ≤ 32*u^2/(1/(20*A*t))^4 by positivity)).trans
-      (stable_gaussian_tail hA hu ht h5 hk)
+      (stable_scale_tail hA hu ht h5 hk)
   exact (add_le_add hp hq).trans_eq (by ring)
 
 theorem stable_large_scale :
