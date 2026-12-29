@@ -79,21 +79,18 @@ def Motion (D : BlocksAt n) (X : Sample n) (j : ℕ) (e F k' : ℝ) :=
     (∀ s ∈ Icc (-t) t, HasDerivAt f (d s) s) ∧
     (∀ s ∈ Icc (-t) t, |d s-gap j X| ≤ e)
 
-/-- Choose one split before asking for motion estimates. Both comparisons use
-the very same split. No regularity of other near-optimal paths is assumed. -/
-theorem Good.pricing (g : Good X L R j K C h H)
+theorem Good.price_paths (g : Good X L R j K C h H)
     {D : BlocksAt n} {P δ e : ℝ}
+    {k : Fin (m+1) → ℕ} {v : Fin (m+1) → ℝ} {loss : ℝ}
+    (hp : ∀ i, Seg X (cap X (2*K)) (gain X) (L i) (R i) (k i) (v i))
+    (hk : (∑ i, k i) + m = j+1) (hv : train j X ≤ (∑ i, v i) + loss)
     (br : (menu X (2*K) L R).Bracket D.mesh (↑(j+1:ℕ)) B δ)
     (base : ∀ q ∈ D.mesh, D.base X q = (menu X (2*K) L R).W q ∧ 0 ≤ q ∧ q ≤ P)
-    (budget : 3*(m:ℝ)*C + 3*C*(B+m) + 5*m*C + P*m + δ*((↑(m+1:ℕ))*B) ≤ D.step*e)
+    (budget : 3*(m:ℝ)*C + 3*C*(B+m) + loss + P*m + δ*((↑(m+1:ℕ))*B) ≤ D.step*e)
     (price : P*m ≤ D.step*e) :
-    ∃ (k : Fin (m+1) → ℕ) (v : Fin (m+1) → ℝ),
-      (∀ i, Seg X (cap X (2*K)) (gain X) (L i) (R i) (k i) (v i)) ∧
-      (∑ i, k i) + m = j+1 ∧ train j X ≤ (∑ i, v i) + 5*(m:ℝ)*C ∧
       (∃ p ∈ D.mesh, (menu X (2*K) L R).W p ≤
         (∑ i, v i)-p*(↑(∑ i, k i : ℕ))+D.step*e) ∧
       (Motion D X j e (∑ i, v i) (↑(∑ i, k i : ℕ)) → D.Local X j e) := by
-  obtain ⟨k,v,hp,hk,hv⟩ := g.split
   let A := menu X (2*K) L R
   let J := 3*(m:ℝ)*C + 3*C*(B+m)
   have join : ∀ x : Menu.Path (m+1), (∀ i, ∃ q ∈ D.mesh, x i = A.best q i) →
@@ -112,7 +109,7 @@ theorem Good.pricing (g : Good X L R j K C h H)
     rw [ht] at lo hi
     exact g.join paths (by exact_mod_cast lo) hi
   have hc : (↑(∑ i, k i : ℕ) : ℝ)+m = ↑(j+1:ℕ) := by exact_mod_cast hk
-  refine ⟨k,v,hp,hk,hv,?_,?_⟩
+  constructor
   · have hj : ∀ p ∈ D.mesh, ∀ x : Menu.Path (m+1),
         (∀ i, ∃ q ∈ D.mesh, x i = A.best q i) → ↑(j+1:ℕ) ≤ Menu.total x →
         Menu.total x ≤ ↑(j+1:ℕ)+B → Menu.value p x ≤ train j X-p*↑(j+1:ℕ)+J := by
@@ -122,7 +119,7 @@ theorem Good.pricing (g : Good X L R j K C h H)
       simp only [Menu.value,Menu.net,Finset.sum_sub_distrib,← Finset.mul_sum]
       linarith [join x hx lo hi]
     have hs : ∀ p ∈ D.mesh, train j X-p*↑(j+1:ℕ) ≤
-        (∑ i, v i)-p*↑(∑ i, k i : ℕ)+(5*(m:ℝ)*C+P*m) := by
+        (∑ i, v i)-p*↑(∑ i, k i : ℕ)+(loss+P*m) := by
       intro p hq
       rw [← hc]
       have h0 := (base p hq).2
@@ -133,10 +130,27 @@ theorem Good.pricing (g : Good X L R j K C h H)
     unfold J
     linarith
   · rintro ⟨f,d,hf⟩
-    refine ⟨m+1,A,B,δ,P,J,5*m*C,m,∑ i, v i,↑(∑ i, k i : ℕ),f,d,
+    refine ⟨m+1,A,B,δ,P,J,loss,m,∑ i, v i,↑(∑ i, k i : ℕ),f,d,
       br,base,join,hv,?_,budget,price,hf⟩
     rw [← hc]
     exact abs_le.mpr ⟨by linarith,by linarith [Nat.cast_nonneg (α:=ℝ) m]⟩
+
+/-- Choose one split before asking for motion estimates. Both comparisons use
+the very same split. No regularity of other near-optimal paths is assumed. -/
+theorem Good.pricing (g : Good X L R j K C h H)
+    {D : BlocksAt n} {P δ e : ℝ}
+    (br : (menu X (2*K) L R).Bracket D.mesh (↑(j+1:ℕ)) B δ)
+    (base : ∀ q ∈ D.mesh, D.base X q = (menu X (2*K) L R).W q ∧ 0 ≤ q ∧ q ≤ P)
+    (budget : 3*(m:ℝ)*C + 3*C*(B+m) + 5*m*C + P*m + δ*((↑(m+1:ℕ))*B) ≤ D.step*e)
+    (price : P*m ≤ D.step*e) :
+    ∃ (k : Fin (m+1) → ℕ) (v : Fin (m+1) → ℝ),
+      (∀ i, Seg X (cap X (2*K)) (gain X) (L i) (R i) (k i) (v i)) ∧
+      (∑ i, k i) + m = j+1 ∧ train j X ≤ (∑ i, v i) + 5*(m:ℝ)*C ∧
+      (∃ p ∈ D.mesh, (menu X (2*K) L R).W p ≤
+        (∑ i, v i)-p*(↑(∑ i, k i : ℕ))+D.step*e) ∧
+      (Motion D X j e (∑ i, v i) (↑(∑ i, k i : ℕ)) → D.Local X j e) := by
+  obtain ⟨k,v,hp,hk,hv⟩ := g.split
+  exact ⟨k,v,hp,hk,hv,g.price_paths hp hk hv br base budget price⟩
 
 omit [NeZero n] in
 theorem below_max {k : Fin (m+1) → ℕ} {v : Fin (m+1) → ℝ}

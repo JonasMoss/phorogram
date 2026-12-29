@@ -2772,7 +2772,9 @@ works up to $O(H)$.
 For the short motion partition each block into equal fixed cells
 of length $\asymp U=L^E$, $E$ sufficiently large after $D,C_0$.
 Consider admissible internal observation pairs of rank difference
-at most $L^{D+2}$. On a cell whose maximum $A$ exceeds $s_0-1$
+at most $L^{D+2}$. Put $\delta=L^{-P}$ with $P$ sufficiently
+large after $E$, and set $s_*=s_0-\delta$. On a cell whose
+maximum $A$ exceeds $s_*-1$
 with unique winner $[i,j]$, give points on that interval velocities
 $$
  v(u)=(u-u_i)\log(y/r)
@@ -2783,11 +2785,10 @@ right, using the positive part smoothed over a fixed fraction
 of $l$ near the end of the taper. Use only winners of length
 $\le L^{D+4}$ and at distance at least $3L^{D+4}$ from cell
 ends. Apply smooth switches, fully on below half the length cap
-and beyond twice the margin, and fully on at $A\ge s_0$.
+and beyond twice the margin, and fully on at $A\ge s_*$.
 Switch off on cell counts above $4U$ (take cell lengths between
 $U$ and $1.1U$), and near any of the following degeneracies,
-using zero up to $\delta=L^{-P}$ and one from $2\delta$ onwards,
-with $P$ sufficiently large after $E$:
+using zero up to $\delta$ and one from $2\delta$ onwards.
 
 * a point within $\delta$ of a cell end,
 * any pair length within $\delta$ of one,
@@ -2842,7 +2843,10 @@ with broad lengths $\gtrsim H/L^8$. This error is smaller than
 $\delta$. A higher score would therefore give a strict
 improvement, contradicting optimality. Only now do we use the
 separation from the witness as separation from the winner.
-All switches are fully on for this fitted gap.
+All switches are fully on for this fitted gap. In particular the
+score switch has slack $\delta$ even for a witness at $s_0$.
+The [persistence estimate](#concentration-on-the-price-mesh-in-lean)
+below keeps the switches fully on for both signs of time.
 
 On this gap (33)'s first term is
 $(y-r)\log(y/r)=A+J$ at zero, and changes by
@@ -3104,6 +3108,166 @@ range. Activation of the field and the number of exceptions still
 need proof. No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodDilation</code>.
 
+**Lean.** [<code>Width.barrier</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+gives a scalar criterion for preserving the width test. If $f$ has
+a time derivative on $[-\tau,\tau]$ and it vanishes whenever
+$|f-w|\le\delta$, $\delta>0$, then $f(t)\ge w$ iff $f(0)\ge w$
+throughout. Clip $f$ to $[w-\delta,w]$. Its derivative is zero
+even at the two corners because clipping contracts distances.
+Thus the clipped value is constant, including for an initial tie.
+No human has read this proof.
+
+**Lean, conditional.** Work in the original $[0,1]$ coordinates.
+Assume strictly increasing maps starting at the identity, with
+time derivatives at every possible cut given by the following
+rules on the whole time interval. Possible cuts include both
+block ends and all observations in the block. Put $w=1/n$ with
+$n>0$. Let $S$ be the smooth transition from zero to one on $[0,1]$.
+
+* [<code>Width.spacing_stable</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+  preserves every width test for the broad rule. The velocity at
+  a cut sums the spacing increments up to that cut. Each increment
+  is an arbitrary coefficient times $S(ns-2)$ at current spacing $s$.
+  If two cuts are within $2w$, all intervening spacings have zero
+  weight, so the endpoint velocities agree.
+* [<code>Width.cells_stable</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+  proves the same for a finite sum of cell velocities. Each cell
+  has a time-dependent candidate $[a,b]$ and amplitude. Use the
+  current dilation on $[a,b]$, zero to the left, and replace $z-a$
+  on the right by $(2b-a-z)S(2(2b-a-z)/(b-a))$. For $h=w+\delta$
+  and cell $(L,R)$ multiply by $S((a-L-h)/h)S((R-2b+a-h)/h)$.
+  Multiply also by $S((|s-w|-\delta)/\delta)$ for every current
+  pair distance $s$ inside that cell. When $|s-w|\le\delta$, any
+  cell moving either endpoint must contain both by the support
+  margin. Its pair switch then gives zero.
+
+[<code>Width.cells_error</code>](../lean/HistogramAIC/LikelihoodWidthFlow.lean)
+gives the <code>active_error</code> bound above for a legal bin
+with possible cuts, assuming the short rule holds on the whole
+block, the moved block stays in $[0,1]$ and the same count and
+scaled width caps hold. Throughout the motion one cell disjoint
+in its interior from all others must have the moved bin as its
+candidate with unit amplitude, $a-L,R-2b+a\ge2h$, and every
+internal pair at least $2\delta$ away from the width threshold.
+These conditions imply exact dilation on the bin. Constructing
+the trajectories and bounding the initial exceptions remain open. No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodWidthFlow</code>.
+
+**Lean, conditional.** [<code>Width.cells_speed</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+proves <code>Speed</code> and width preservation for the short rule
+above. On a block in $[0,1]$ take cells contained in the block with
+disjoint interiors, $0<\tau\le1$, and strictly increasing maps
+starting at the identity with the indicated time derivative throughout
+the block. At every time require each candidate of nonzero amplitude
+to be a legal moved bin in $[0,1]$ with absolute amplitude at most one,
+count and scaled length at most $P\ge1$. Assume every original legal
+bin of length $s$ in the block has count at most $3ns+6J$ for
+$J\ge0$. [<code>Width.scheduled_count</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+supplies this from <code>Pair.Ready</code> at the scheduled scan level.
+
+Put $Q=P\log(2P)$. At most one cell contributes to the velocity
+at each point and the taper never exceeds the candidate length.
+Thus both speed and displacement are at most $Q/n$. The velocity
+vanishes near the block ends, which therefore stay fixed.
+A moved bin of width $s'$ originally had width at most $s'+2Q/n$.
+Since $ns'\ge1$, its count divided by $ns'$ is at most
+$3+6Q+6J$. The two endpoint velocities now bound the log width
+derivative term by $2Q(3+6Q+6J)$. The mass and observed reference
+terms together cost at most $6Q$. Hence in the notation of the
+motion comparison one can take
+$$
+ U=2Q(3+6Q+6J)+6Q,\qquad V=0
+$$
+on every capped path. No human has read this proof.
+
+**Lean.** [<code>Width.margin</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+gives $\tau U\le p-A$ eventually for the scheduled scan level,
+$P=(\log n)^D$ with any fixed integer $D\ge1$,
+$\tau=n^{-b}$ with $b>0$, $A=$ <code>Pair.price</code> and
+$p=$ <code>Pair.bottom</code> at $1/(2M D_n)$ with fixed
+$M,\gamma>0$. Indeed $U\le360P^4$ eventually and the price
+margin grows as $\gamma\log n/(1152M^3)$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodCellSpeed</code>.
+
+**Lean.** [<code>Width.Rule.pick</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+implements the short candidate on one cell $(L,R)$ at the current
+sample. Fix a rank cap $k_0$, a scaled length cap $P\ge\max(1,k_0)$,
+a cell count limit, a score threshold $s_*$ and an original-coordinate
+tolerance $\delta>0$. Consider internal observation pairs of legal
+width with count at most $k_0$. Score a pair by $A$, using the count
+in its left-open, right-closed interval. Return zero amplitude on
+overflow, an empty menu or a tie for first place
+([<code>Rule.tie_off</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)).
+For a strict winner the switches use the transition $S$ above.
+
+* The score switch runs from $s_*-1$ to $s_*$, with $s_*=s_0-n\delta$
+  here because the distance tolerance is in original coordinates. Each winning score
+  difference has its own switch from $n\delta$ to $2n\delta$.
+* The scaled distances of the two endpoints from the respective
+  cell ends have switches from $3P$ to $6P$. The scaled length
+  switch decreases from one at $P/2$ to zero at $P$.
+* For each point in the closed cell the distance to the nearer
+  end has a switch from $\delta$ to $2\delta$.
+
+[<code>Rule.coordinates</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+proves the two selected endpoints and the product amplitude measurable.
+[<code>Rule.valid</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+supplies the candidate bounds for cells in $[0,1]$.
+[<code>Rule.Clear.on</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+gives unit amplitude when a pair passes the count, eligibility and
+fully-on tests. Ties among its competitors are harmless.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Rule.speed</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+gives the short speed and width bounds above with this selector,
+dropping the candidate hypothesis. Under the same cell geometry
+and trajectory conditions, with $n\delta\le1$,
+[<code>Rule.error</code>](../lean/HistogramAIC/LikelihoodCellWinner.lean)
+gives the displayed active-bin error for a fixed pair if it passes
+the fully-on tests throughout and every internal pair stays at
+least $2\delta$ from the width threshold. The latter condition
+operates through the separate width gate.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodCellWinner</code>.
+
+**Lean, conditional.** [<code>Rule.Initial.error</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+needs the tests only at time zero. Use a block in $[0,1]$,
+cells inside it with disjoint interiors, and strictly increasing
+maps starting at the identity whose time derivative on the block
+is the selected cell field throughout $[-\tau,\tau]$. In the
+original coordinate write $\delta$ for the distance tolerance,
+$e=n\delta$ for the score tolerance and $Q=P\log(2P)$.
+Assume $4(2P+1)\tau Q\le e\le1$. In the chosen cell require
+the initial count limit and pair eligibility, and the following
+initial margins.
+
+* The pair scores at least $s_*+e$ and beats every other candidate
+  by at least $4e$. Its scaled length is at most $P/4$ and its
+  scaled distances to the respective ends are at least $7P$.
+* Every point in the closed cell is at least $4\delta$ from its
+  ends. Every internal pair distance differs from $1/n$ by at
+  least $4\delta$.
+
+Then the active-bin error bound holds throughout. The cell ends
+stay fixed and each point moves at most $\tau Q/n$.
+[<code>Rule.Initial.persist</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+shows that no pair enters or leaves the menu. For each eligible
+pair [<code>Rule.score_change</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+bounds the score change by $4(2P+1)\tau Q$. Indeed the expected
+count moves by at most $4\tau Q$, stays above or equal to $1/2$,
+and the observed count is unchanged. This leaves $2e$ between
+winner and competitors and keeps the score switch fully on.
+Trajectory construction and the probability of initial exceptions
+remain open. No human has read this proof.
+
+**Lean.** [<code>Rule.persistence_budget</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+verifies $4(2P+1)\tau Q\le e\le1$ eventually for
+$P=(\log n)^D$, $e=(\log n)^{-E}$ and $\tau=n^{-b}$ with
+fixed nonnegative integers $D,E$ and $b>0$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodCellPersist</code>.
+
 **Lean, conditional.** Given two block-local maps whose action on the
 decoded sample is measurable, [<code>Moves.family</code>](../lean/HistogramAIC/LikelihoodMotionScores.lean)
 uses the clipped baseline and the sum of the two separately clipped
@@ -3127,6 +3291,55 @@ expectations. The next comparison reduces that bound to estimates for
 the two concrete fields.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodMotionScores</code>.
+
+**Lean, conditional.** The price margin also controls the change of
+the maximum when the winning path changes. In one block let $p>A$
+be the bottom price and the pair price, $B$ the winner count bound,
+$N$ the coarse count bound and $C$ the absolute gain bound per bin.
+Assume the block lies in $[0,1]$, $C,p,(C+p)N\ge0$, a feasible
+trial with $u\le N$ bins earns at least $-Cu$, and every feasible
+path with $k$ bins and gain $s$ satisfies
+$$
+ s-Ak+(C+p)N\le (p-A)B .
+$$
+Use the same cap $2K$ throughout. These are the local
+<code>BlockTest</code> hypotheses. [<code>Variation.block_test</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+derives them from the [endpoint tests](#bracketing-histogram-prices-in-lean)
+by grouping adjacent bins in pairs.
+
+Assume strictly increasing maps starting at the identity and fixing
+both ends, differentiable in time throughout $[-\tau,\tau]$, $\tau>0$.
+Suppose every original path's absolute reward derivative is at most
+$Uk+V$ there, with $U,V\ge0$ and $\tau U\le p-A$. For $q\ge p$,
+[<code>Variation.moved_cap</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+bounds every moved path's priced reward by $(p-A)B+\tau V$.
+If the width test between possible cuts is preserved in both
+directions at time $t$ in that interval,
+[<code>Variation.maximum_change</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+bounds the absolute change in the priced maximum by
+$$
+ \tau(U\max(B,N)+V).
+$$
+Indeed paths with $k>\max(B,N)$ trail the original maximum by at
+least $(p-A)(k-\max(B,N))$ by comparison with the trial. This
+pays for the excess derivative. Every moved path comes from an
+original path by pulling its observation cuts back. The original
+winner gives the other inequality.
+[<code>Moves.increment</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+gives the same bound after clipping on a decoded local record
+satisfying the hypotheses, since clipping contracts distances.
+
+[<code>Moves.local_of_speed</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+applies this path bound under the hypotheses of
+<code>Moves.paired_local</code> with the endpoint tests on each
+block, mesh prices at least $p$, both maps satisfying the speed and
+width conditions above, and clipping ceiling at least
+$(p-A)B+\tau V$. Only the summed slope approximation for the
+selected split remains in the motion test. The width criteria above apply to trajectories following the two rules.
+The short speed estimate above leaves the broad speed and the
+summed approximation to prove.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodMovedBound</code>.
 
 **Lean.** A finite difference argument avoids differentiating the
 winning maximum. Let $F,G,H$ be the baseline, forward and backward
@@ -3316,6 +3529,60 @@ sums telescope across blocks. Applying the bound to both signs of
 the gap gives the stated absolute error.
 No human has read this proof. Build with
 <code>lake build HistogramAIC.LikelihoodGapSum</code>.
+
+**Lean.** The scheduled event already supplies the gap bound.
+[<code>Variation.paired_scan</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives the same split for $n>0$ under <code>Good</code> and
+<code>Pair.Ready</code> at any $W$, with $J$ the scheduled scan level
+and $D$ given by the following estimate at cap $2K$.
+
+For a regular sample satisfying <code>Scan</code> at cap $K$ and
+level $J\ge1$, [<code>Variation.scan_gap</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+bounds the absolute gap of every legal bin in $[0,1]$ with count at
+most $K$ by $20J(1+\log(100J))+3ES$, where $E$ and $S$ are the
+prefix error and width bounds <code>Rate.err</code> and
+<code>Rate.spanBound</code>. For count $k$ and expected count $y$,
+[<code>Variation.gap_prefix</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+writes the gap as the count error times the fitted log ratio at the
+right endpoint, plus the integral of the prefix count error divided
+by the true density. The integral costs at most $2ES$. Replacing
+the endpoint log ratio by $\log(k/y)$ costs at most $ES$.
+For $k\le36J$ the width floor gives $y\ge1/2$ and the scan gives
+$|k-y|\le13J$. For larger counts $y\ge k/2$, so the remaining
+product is bounded by $2(k-y)^2/k\le18J$.
+No human has read this proof. Build with
+<code>lake build HistogramAIC.LikelihoodGapScan</code>.
+
+**Lean.** [<code>Good.price_paths</code>](../lean/HistogramAIC/LikelihoodBoundary.lean)
+gives the price comparison above for any legal capped block paths
+with the same count and training loss at most $S$, replacing $5mC$
+by $S$ in the budget. In particular, under the hypotheses of
+<code>paired_scan</code> and the mesh and budget hypotheses with
+$S=9mC$, [<code>Variation.paired_price</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives the comparison and the gap bound on a single set of paths.
+No human has read this proof.
+
+**Lean.** For fixed $W\ge1$ and every $\epsilon>0$,
+[<code>Variation.split_small</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives $9mD\le\epsilon D_n$ for all sufficiently large $n$ at
+$m=$ <code>joins</code> and $K=$ <code>trialCap</code> for cell
+width $W/D_n$, where $D_n=$ <code>scale</code>. The bound is
+independent of the target count. The scheduled bin cost controls
+the prefix term, so $D=O_W((\log n)^2)$ suffices because
+$m\le D_n/n^{2/25}$. No human has read this proof.
+
+**Lean, conditional.** For equal blocks and a
+[<code>Moves</code> family](../lean/HistogramAIC/LikelihoodMotionScores.lean),
+[<code>Moves.paired_local</code>](../lean/HistogramAIC/LikelihoodGapScan.lean)
+gives <code>BlocksAt.Local</code> under the hypotheses of <code>paired_price</code> when
+the clipping level is at least $B(C+|p|)$ at each mesh price $p$
+and the chosen paths pass the motion test.
+The test uses the map, width and upper clipping conditions of
+<code>Moves.test</code>. Its derivative condition is now that the
+summed slope differs from the sum of the split bin gaps by at most
+$e-9mD$ throughout. This leaves the two motion estimates to prove
+on those paths. Build with <code>lake build HistogramAIC.LikelihoodGapScan</code>.
+No human has read this proof.
 
 #### Bracketing histogram prices in Lean
 

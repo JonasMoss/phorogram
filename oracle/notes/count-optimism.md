@@ -3160,11 +3160,25 @@ minimax claim over all of $\ell^2$.
   are **Lean, conditional** on the local maps and their path estimates.
   [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
   controls the expected second difference (**Lean, conditional** on
-  inverse, increment, law-change and budget bounds). The short-bin
+  inverse, increment, law-change and budget bounds).
+  [<code>Moves.increment</code>](../lean/HistogramAIC/LikelihoodMovedBound.lean)
+  controls both signed increments (**Lean, conditional** on local pair
+  and trial bounds, speed, price margin and width preservation). The short-bin
   derivative estimate holds throughout the motion (**Lean, conditional**
   on active dilation and caps,
   [<code>Variation.active_error</code>](../lean/HistogramAIC/LikelihoodDilation.lean)).
-  The field construction, activation and exception bounds remain open.
+  The [width criteria](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  cover the broad spacing weights and the short cell switches
+  (**Lean, conditional** on increasing trajectories following these rules).
+  [<code>Width.cells_speed</code>](../lean/HistogramAIC/LikelihoodCellSpeed.lean)
+  gives the short speed bound (**Lean, conditional** on the cell
+  trajectories, candidate caps and count scan), with its price margin
+  **Lean** for fixed log powers. The [short candidate](likelihood-count.md#concentration-on-the-price-mesh-in-lean)
+  is measurable and supplies those caps (**Lean**).
+  [<code>Rule.Initial.error</code>](../lean/HistogramAIC/LikelihoodCellPersist.lean)
+  gives persistence of activation (**Lean, conditional** on initial margins
+  and trajectories, with the numerical budget **Lean**). Trajectory
+  construction, broad speed and initial exception bounds remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
