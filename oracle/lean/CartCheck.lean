@@ -401,6 +401,10 @@ open OracleCount.Cart
 #print axioms WallStep.stop_original
 #print axioms WallStep.stop_lower
 #print axioms WallStep.stop_upper
+#print axioms WallStep.reach_short
+#print axioms WallStep.reach_long
+#print axioms WallStep.reach_denominator
+#print axioms WallStep.reach_exclude
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

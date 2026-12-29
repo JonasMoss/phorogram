@@ -1170,4 +1170,33 @@ theorem stop_upper {b d c w k t u : ℝ} (hk : 0 ≤ k) (hc : k ≤ c)
       mul_le_mul_of_nonneg_left hw hu]
   · linarith [mul_le_mul_of_nonneg_right h hk]
 
+/-- In (48) of cart-walls.md a short parent and its short child
+both use the positive part. -/
+theorem reach_short {p u : ℝ} (hp : 0 ≤ p) (hp' : p ≤ 1) :
+    max 0 (p*u-1) ≤ p * max 0 (u-1) := by
+  apply max_le (mul_nonneg hp (le_max_left _ _))
+  linarith [mul_le_mul_of_nonneg_left (le_max_right 0 (u-1)) hp]
+
+/-- Above length four use the whole affine expression. The child
+coefficient may multiply either the whole or clipped argument. -/
+theorem reach_long {h p u j a shift t : ℝ} (hj : 0 ≤ j) (hp : 0 ≤ p)
+    (ha : 0 ≤ a) (ht : u-1 ≤ t) :
+    j*(h+a*(p*u-1))-shift ≤ j*h-shift-j*a*(1-p)+j*p*a*t := by
+  linarith [mul_le_mul_of_nonneg_left ht (mul_nonneg (mul_nonneg hj hp) ha)]
+
+/-- On the actual support, the largest denominator in the
+coefficient of z is at most 2*(sqrt q + sqrt (3*p)) ≤ 4.
+Here x and y are the two square roots. -/
+theorem reach_denominator {p x y : ℝ} (hx : x^2 = 1-p) (hy : y^2 = 3*p) :
+    x+y ≤ 2 := by
+  have h : (x+y)^2 ≤ 4 := by nlinarith [sq_nonneg (3*x-y)]
+  nlinarith [sq_nonneg (x+y-2)]
+
+/-- If the signed noise exceeds the allowed value in (49), the
+pin violates the extended line. -/
+theorem reach_exclude {p y a h l b : ℝ} (hp : 1/4 ≤ p) (hu : a ≤ b)
+    (hl : l ≤ y) (he : h < l-b*(p-1/4)/2) :
+    h+a*(p-1/4)/2 < y := by
+  linarith [mul_le_mul_of_nonneg_right hu (sub_nonneg.mpr hp)]
+
 end OracleCount.Cart.WallStep

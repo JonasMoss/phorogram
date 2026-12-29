@@ -1478,3 +1478,39 @@ For $P$ use $tC\le uC_++B-B_-$, since the two minima and the positive part chang
 One may raise $P$ to the previous lower bound on $G+k$, and decrease $Q$ to $\min(P,Q)$. With these choices (15) and the ratio improvement apply at the **same atom mass**. Use the better of the previous rounded atom price and the new one at that mass. To see this, the true conditional floor is always the one in (46) with the true crossing and miss probabilities. Each pair gives a lower estimate on the same two terms, so the true surplus dominates both atom inequalities at every proposed price below the crossing floor. In (17) the larger price still has its required conditional interpretation. On infeasible pins there is no child estimate to improve.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two outcomes of (46), the comparison with the original charge and the two box steps in `WallStep.stop_chord`, `WallStep.stop_original`, `WallStep.stop_lower` and `WallStep.stop_upper`. The bounds on the costs, the chord endpoint comparisons, the inequality on $tC$ and the probabilistic inputs are hypotheses or on paper.
+
+## Excluding impossible winners
+
+**Paper.** An inherited ceiling that reaches beyond the first searched point can rule out some winning locations. This test needs no new Brownian integrals. Apply it on the **adverse side only** of (13). The continuous comparison and its use in mixtures have not had independent AI review. No human has read this.
+
+### Carrying a longer constraint
+
+Fix $1/4<\rho<1/2$. In duration-four time the longer version of slope $H$ requires
+$$
+     Y(u)/u\le H+\frac A8
+     \begin{cases}
+          u-1&\ell>4,\\
+          (u-1)_+&\ell\le4
+     \end{cases}
+      \qquad(0<u\le4\rho).                                     \tag{48}
+$$
+This includes (32) through the quarter. At a split take the same old endpoint slope as for (32). If the old constraint reaches fraction $p\rho$ of the parent on the arm of fraction $p$, the new constraint holds through $\rho$ of the child. Indeed when $\ell\le4$ use $(pu-1)_+\le p(u-1)_+$. Above four use $pu-1=p(u-1)-(1-p)$, with the child allowed to replace $u-1$ by its positive part. The old ordinate ratio is multiplied by $\sqrt p$ and the new signal is $A p^{3/2}$. These identities give exactly the old endpoint subtraction in (32).
+
+At the new endpoint suppose $1-1/(4p)\ge\rho$. Use the rightmost bound of (33) with the noise term added, that is
+$$
+    H=A p^{3/2}\left(\frac1{2p}-\frac78\right)
+                       +\max\left\{\frac z4,\frac z{4\sqrt{1-p}}\right\}.
+$$
+For $x=u/4$ above $1/4$ the signal inequality still holds with $k_s=1/2$ because the coefficient after using (33) is then constant in $x$. Both lengths use this same coefficient there. In the noise term the denominator $2(\sqrt{1-p}+\sqrt{1-p+x/(1-x)})$ lies between $4\sqrt{1-p}$ and $2(\sqrt{1-p}+\sqrt{3p})\le4$ on the actual support, by Cauchy–Schwarz. The shorter line with the more precise slope from eight subintervals remains available too.
+
+### Removing the adverse part
+
+Use the same pair of straight quarter lines as reference in (12)–(17). In the orientation where $p$ is measured from an endpoint carrying (48), a feasible pin with $1/4\le p\le\rho$ must satisfy
+$$
+          \frac z2\sqrt{\frac{1-p}{p}}\le H+\frac A2(p-1/4).     \tag{49}
+$$
+This is (48) at $u=4p$, using $Y(4p)=2z\sqrt{p(1-p)}$. Only the shorter arm can violate this test inside the specified reach. If a whole box violates (49), it has no actual pin mass. Omit its adverse atom, retaining its **entire loose mass** in the cumulative calculation. In the virtual recursion (16) one can assign the starting price to this box, giving exactly this prescription. The test applies separately to each orientation even if the two straight slopes coincide. Only equal labels, including their reaches, allow one to omit the reflected orientation and halve the cumulative mass.
+
+In (29) the short contact need only control the old endpoint for a distance $3/16$ of the parent. So require $p\rho\le3/16$ when using that contact to transmit (48). The longer label at the opposite endpoint can be used throughout the mixture. Infeasibility there concerns the true history and is inherited by almost every component since the true search measure is their positive mixture. The chord in (46) and any transmission to the next generation are justified under the true history before using (29). These arguments never impose the artificial component as a conditioning variable on a grandchild.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two old-endpoint inequalities, the noise denominator and the strict exclusion test in `WallStep.reach_short`, `WallStep.reach_long`, `WallStep.reach_denominator` and `WallStep.reach_exclude` given the respective coefficient, square and box bounds. The comparison of measures is on paper.
