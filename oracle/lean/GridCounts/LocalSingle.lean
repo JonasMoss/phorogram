@@ -50,19 +50,21 @@ theorem gaussian_single_window {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw 
     {b : ℕ → ℝ} {ζ R ε : ℝ} (hf : ContinuousOn f (Icc 0 1))
     (hp : ∀ t ∈ Icc (0:ℝ) 1, 0 < f t)
     (hb : Tendsto b atTop (𝓝[>] 0)) (htb : Tendsto (fun n => cubeTime n * b n) atTop atTop)
-    (hz : 0 < ζ) (hz' : ζ ≤ 1/4) (hR : 0 ≤ R) (he : 0 < ε) :
+    (hz : 0 < ζ) (hR : 0 ≤ R) (he : 0 < ε) :
     ∀ᶠ n in atTop, ∀ {x : ℝ} {A : Set ℝ} {χ : ℝ → ℝ},
       x ∈ Icc ζ (1-ζ) → MeasurableSet A → (∀ t ∈ A, |x-t| ≤ R/cubeTime n) →
       LocalCutoff ζ x χ → singleGap (densLaw f) n A (cutSlope χ (b n) x) ε := by
   filter_upwards [gaussian_local_windows hf hp hb htb hz hR he] with n hn
   intro x A χ hx ha hA hc
-  obtain ⟨y,hy,hxy⟩ : ∃ y ∈ Icc ζ (1-ζ), ζ ≤ |x-y| := by
+  have hz' : ζ ≤ 1/2 := by linarith [hx.1,hx.2]
+  have hx' : x ∈ Icc (ζ/2) (1-ζ/2) := ⟨by linarith [hx.1],by linarith [hx.2]⟩
+  obtain ⟨y,hy,hxy⟩ : ∃ y ∈ Icc (ζ/2) (1-ζ/2), ζ/2 ≤ |x-y| := by
     rcases le_total (1/2 : ℝ) x with h|h
-    · exact ⟨ζ,⟨le_rfl,by linarith⟩,(by linarith : ζ ≤ x-ζ).trans (le_abs_self _)⟩
-    · exact ⟨1-ζ,⟨by linarith,le_rfl⟩,(by linarith : ζ ≤ -(x-(1-ζ))).trans (neg_le_abs _)⟩
+    · exact ⟨ζ/2,⟨le_rfl,by linarith⟩,(by linarith : ζ/2 ≤ x-ζ/2).trans (le_abs_self _)⟩
+    · exact ⟨1-ζ/2,⟨by linarith,le_rfl⟩,(by linarith : ζ/2 ≤ -(x-(1-ζ/2))).trans (neg_le_abs _)⟩
   obtain ⟨ψ,hψ,_⟩ := smooth_local_cutoff hz y
   have w : SeparatedWindows ζ (R/cubeTime n) x y A ∅ :=
-    ⟨hx,hy,hxy,ha,MeasurableSet.empty,hA,by simp⟩
+    ⟨hx',hy,hxy,ha,MeasurableSet.empty,hA,by simp⟩
   exact (hn w hc hψ).single MeasurableSet.empty
     ((measurable_cutSlope hc.meas _ _ _).prodMk (measurable_cutSlope hψ.meas _ _ _))
 

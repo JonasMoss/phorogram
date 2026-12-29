@@ -44,7 +44,7 @@ theorem local_window_mass {P : Measure ℝ} {r : ℝ} (hd : 0 ≤ D)
   ring
 
 private theorem local_interval {r : ℝ}
-    (hx : x ∈ Icc ζ (1-ζ)) (hxy : ζ ≤ |x-y|) (hb : 0 < b) (hbζ : b < ζ/4)
+    (hx : x ∈ Icc (ζ/2) (1-ζ/2)) (hxy : ζ/2 ≤ |x-y|) (hb : 0 < b) (hbζ : b < ζ/4)
     (hrb : r < b/4) (hA : ∀ t ∈ A, |x-t| ≤ r) (hB : ∀ t ∈ B, |y-t| ≤ r)
     (hx1 : ∀ t, |x-t| ≤ ζ/8 → χ t = 1) (hy0 : ∀ t, ζ/4 ≤ |y-t| → ψ t = 0) :
     Disjoint A B ∧ Icc (x+b/4) (x+b/2) ⊆ Icc (0:ℝ) 1 ∩ (A ∪ B)ᶜ ∧
@@ -68,7 +68,7 @@ private theorem local_interval {r : ℝ}
     · linarith [far t (near t ht),hB t hb']
 
 theorem local_geometry (hd : 0 ≤ D) (hu : ∀ t ∈ Icc (0:ℝ) 1, f t ≤ D)
-    (hx : x ∈ Icc ζ (1-ζ)) (hy : y ∈ Icc ζ (1-ζ)) (hxy : ζ ≤ |x-y|)
+    (hx : x ∈ Icc (ζ/2) (1-ζ/2)) (hy : y ∈ Icc (ζ/2) (1-ζ/2)) (hxy : ζ/2 ≤ |x-y|)
     (hb : 0 < b) (hbζ : b < ζ/4) (hr : 0 ≤ R/T) (hrb : R/T < b/4)
     (hA : ∀ t ∈ A, |x-t| ≤ R/T) (hB : ∀ t ∈ B, |y-t| ≤ R/T)
     (hx1 : ∀ t, |x-t| ≤ ζ/8 → χ t = 1) (hx0 : ∀ t, ζ/4 ≤ |x-t| → χ t = 0)

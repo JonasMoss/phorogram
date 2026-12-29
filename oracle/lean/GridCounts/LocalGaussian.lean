@@ -18,10 +18,12 @@ noncomputable section
 @[expose] public section
 namespace OracleCount.GridCone
 
+/-- Half the cutoff parameter suffices as a margin and separation.
+This leaves room for an auxiliary empty window even at the midpoint. -/
 structure SeparatedWindows (ζ r x y : ℝ) (A B : Set ℝ) : Prop where
-  left : x ∈ Icc ζ (1-ζ)
-  right : y ∈ Icc ζ (1-ζ)
-  apart : ζ ≤ |x-y|
+  left : x ∈ Icc (ζ/2) (1-ζ/2)
+  right : y ∈ Icc (ζ/2) (1-ζ/2)
+  apart : ζ/2 ≤ |x-y|
   measA : MeasurableSet A
   measB : MeasurableSet B
   inA : ∀ t ∈ A, |x-t| ≤ r

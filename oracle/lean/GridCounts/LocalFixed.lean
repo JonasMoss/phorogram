@@ -30,7 +30,7 @@ theorem fixed_local_windows {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)]
   have hm := hr.const_mul (4 * |f v|)
   rw [mul_zero] at hm
   filter_upwards [eventually_gt_atTop 0,ht.eventually (eventually_gt_atTop 0),
-    hr.eventually (gt_mem_nhds (half_pos hz)),hm.eventually (gt_mem_nhds he)]
+    hr.eventually (gt_mem_nhds (half_pos (half_pos hz))),hm.eventually (gt_mem_nhds he)]
     with n hn ht' hr' hm'
   intro x y A B w s E hE
   have hd : Disjoint A B := by

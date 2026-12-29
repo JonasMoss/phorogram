@@ -46,12 +46,12 @@ theorem gaussian_window_coupling [MeasurableEq (α × ℝ)]
     {f : ℝ → ℝ} [IsProbabilityMeasure (densLaw f)] {b : ℕ → ℝ} {ζ R ε : ℝ}
     (hf : ContinuousOn f (Icc 0 1)) (hp : ∀ t ∈ Icc (0:ℝ) 1, 0 < f t)
     (hb : Tendsto b atTop (𝓝[>] 0)) (htb : Tendsto (fun n => cubeTime n * b n) atTop atTop)
-    (hz : 0 < ζ) (hz' : ζ ≤ 1/4) (hR : 0 ≤ R) (he : 0 < ε) :
+    (hz : 0 < ζ) (hR : 0 ≤ R) (he : 0 < ε) :
     ∀ᶠ n in atTop, ∀ {x : ℝ} {A : Set ℝ} {χ : ℝ → ℝ},
       x ∈ Icc ζ (1-ζ) → MeasurableSet A → (∀ t ∈ A, |x-t| ≤ R/cubeTime n) →
       LocalCutoff ζ x χ → ∀ (K : Kernel LocalPoints α) [IsMarkovKernel K],
         PathAgreement (densLaw f) n A (cutSlope χ (b n) x) K ε := by
-  filter_upwards [gaussian_single_window hf hp hb htb hz hz' hR he] with n hn
+  filter_upwards [gaussian_single_window hf hp hb htb hz hR he] with n hn
   intro x A χ hx ha hA hc K _
   exact (hn hx ha hA hc).coupling ha (measurable_cutSlope hc.meas _ _ _) K
 
