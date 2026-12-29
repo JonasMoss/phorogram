@@ -23,7 +23,7 @@ private theorem side_step {u d : ℝ} (hu : 0 < u) (hd : u ≤ d) :
   rw [div_le_iff₀ (sqrt_pos.mpr hp)]
   nlinarith only [sq_sqrt hp.le, sq_sqrt (sub_nonneg.mpr hd), sq_nonneg (√d - √(d-u))]
 
-private theorem side_inv {u D : ℝ} (hu : 0 < u) (f : ℝ → ℝ) (I : Finset ℝ)
+theorem side_inv {u D : ℝ} (hu : 0 < u) (f : ℝ → ℝ) (I : Finset ℝ)
     (h : ∀ z ∈ I, u ≤ f z ∧ f z ≤ D)
     (hsep : ∀ z ∈ I, ∀ v ∈ I, z ≠ v → f z ≤ f v → u ≤ f v - f z) :
     ∑ z ∈ I, u / √(f z) ≤ 2*√D := by
@@ -41,7 +41,7 @@ private theorem side_inv {u D : ℝ} (hu : 0 < u) (f : ℝ → ℝ) (I : Finset 
     rw [sum_insert hv]
     linarith only [side_step hu hv₀,hp,sqrt_le_sqrt hv₁]
 
-private theorem side_harmonic {x y u D : ℝ} (hu : 0 < u) (hx : 0 < x) (hy : 0 < y)
+theorem side_harmonic {x y u D : ℝ} (hu : 0 < u) (hx : 0 < x) (hy : 0 < y)
     (hD : 0 < D) (h : D = x+y) :
     u / √(x*y/D) ≤ u / √x + u / √y := by
   have hs : √D ≤ √x + √y := by
