@@ -142,7 +142,7 @@ width-and-price	keep	oracle/sim/homogeneous/check-local-triples.py	521	0
 width-and-price	keep	oracle/sim/homogeneous/check-three-bin.py	421	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-continuous.cpp	3947	0
-width-and-price	keep	oracle/sim/homogeneous/local-continuous.py	935	0
+width-and-price	keep	oracle/sim/homogeneous/local-continuous.py	1192	0
 width-and-price	keep	oracle/sim/homogeneous/local-extrema.hpp	1146	0
 width-and-price	keep	oracle/sim/homogeneous/local-joint-seed.bin	0	0
 width-and-price	keep	oracle/sim/homogeneous/local-levels.csv	129	0

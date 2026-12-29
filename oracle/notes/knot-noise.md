@@ -15,6 +15,10 @@ forces the bias to exceed a third of the risk at any minimiser.
 
 See [the verification commands and proof dependencies](#resuming-the-radius-six-calculation)
 for the current calculation at width $1.9$ and price zero.
+The [deterministic count](#two-increments-at-a-common-cut) is
+still far from the target. The [continuous samples](#using-both-extrema-and-the-unrounded-loss)
+give a much closer comparison, with [secondary evidence](#what-the-loss-sample-says-about-equal-bins)
+at a larger error rate.
 
 The [window bounds](#finite-windows-with-unknown-endpoints) let the
 outer cuts vary and converge to the risk on compact parameter boxes.
@@ -3039,6 +3043,88 @@ The endpoints have error at most $10^{-12}$ each. At the specific
 null mean at most eight the driver also gives the least power
 of ten above the p-value bound
 $\min(1,(104-3\cdot0.998+(96+L)\eta)^M/\prod_i f_i)$.
+
+**Result (Simulation).** The fixed sample gave the following
+credits. Each endpoint uses the planned one-sided error of
+$10^{-12}$. Both fall short of eight. A union bound for these two
+and the [first sample](#a-statistical-test-for-continuous-cuts)
+costs at most $3\cdot10^{-12}$ under the stated assumptions.
+
+| Quantity | Total credit | Mean credit | Lower endpoint |
+|:--|--:|--:|--:|
+| $N(Q_{23})$ | 79193 | 7.733691 | 7.107761 |
+| $4V(Q_{23})$ | $11265302572/131072$ | 8.393304 | 7.735609 |
+
+The 11 cumulative count totals, from 8 to 8192 cells per unit,
+were
+$$
+ 4039,15865,32477,47534,58892,66772,72096,75626,78070,79185,79193.
+$$
+There were 35 dropped rows. Of the others, 2683 reached exactly
+nine completed resolutions, 7318 reached ten and 92 reached eleven.
+The final doubling added just eight levels across the sample.
+Only a small fraction of paths reached that resolution, so the
+increment says little about the error on the others. At the
+planned error the larger lower endpoint translates to $0.80975$
+for $R(1.9,0)$ by $R\ge E Q_{23}=b+E[4V(Q_{23})]/(8d)$.
+The power-of-ten p-value bounds at eight both rounded up to one.
+
+#### What the loss sample says about equal bins
+
+**Secondary analysis (Simulation).** At this one width and price
+the unrounded statistic gives evidence against $R(1.9,0)\le r_*$.
+The one-sided p-value bound is below $0.0347$ with the original
+control allowance and below $0.01436$ after tightening it as
+described below. These bounds use **one and the same product**.
+This analysis was done after seeing the result. Neither p-value
+is adjusted for selection among questions. It does not establish
+the planned bound at eight, a deterministic risk comparison or a
+uniform gap. There has been no independent AI review. No human
+has read this.
+
+**Using a rejected grid.** The [joint sampler](../sim/homogeneous/local-extrema.hpp)
+leaves $J=12$ if any of the $m=12n$ Gaussian words is either
+extreme word. Let $F_i$ denote that event for word $i$, and
+$q=2/p$. On their union the improvement over the lower bound
+$\min(12,Z^2)$ is at least $12-Z^2$. For a single row the
+words are independent. Also $Z$ is a linear combination of
+independent standard normals with squared coefficients at most
+$9/(14n)$. Given $F_i$, only one normal is restricted, to two
+tails with cutoff $a<7$ by $\bar\Phi(7)<1/p$. Its conditional
+second moment $1+a\phi(a)/\bar\Phi(a)$ is at most $2+a^2<51$
+by the Mills lower bound. Thus
+$$
+ E J\ge 0.9989+12\left(mq-\binom m2 q^2\right)
+       -mq\left(1+\frac{9\cdot51}{14n}\right)>1.0009.
+$$
+Here the first term uses the same clipped-normal estimate, with
+$4\sqrt{12}\phi(\sqrt{12})/13<0.0011$. The last term bounds
+$E[Z^2 1_{\cup_i F_i}]$ by summing over the individual events.
+This correction uses the law of a fresh row, independent of
+the observed number of rejections. It adds $0.0087$ to the
+unrounded loss endpoint at the same error, giving $7.744309$,
+or $0.810327$ in risk units.
+
+**Inverting the printed endpoint.** Set $c=96-3\cdot0.998+144\eta$
+and $l=7.735609$. Rounding down gives
+$10^{-12}\prod_i f_i\ge(c+l)^M$. For a null $E[4V]\le u$
+the product test therefore gives the upper p-value bound
+$$
+ \min\left\{1,10^{-12}\left(\frac{c+u-g}{c+l}\right)^M\right\},
+$$
+where $g=0$ or $0.0087$ respectively. Equal bins require testing
+$u=8d(r_*-b)<7.974657$. Use the latter rational upper bound,
+checked by cubing. At $u=8$ even the improved formula gives
+about $0.188$. At a one-sided error of $0.05$ it gives an exploratory
+lower endpoint $7.986963$, or $0.826291$ in risk units. This
+last comparison is marginal and uses a much larger error than
+the planned test.
+
+Run `uv run oracle/sim/homogeneous/local-continuous.py --joint`
+to reproduce the entire sample. Adding `--check` verifies the
+small cases, the bridge tables and the secondary calculations
+**assuming** the printed endpoint. Only the long run recomputes
+that endpoint.
 
 ### Cost of the direct calculation at radius six
 

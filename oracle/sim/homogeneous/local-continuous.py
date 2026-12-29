@@ -114,6 +114,51 @@ def check_series(lines):
             assert (lo == 0 or lo < ratio) and (hi == P or ratio < hi)
 
 
+def loss_diagnostics(endpoint):
+    """Secondary arithmetic from the rounded loss endpoint. No resampling."""
+    n = 16384
+    assert 36*n == JOINT_WORDS and JOINT_ROWS == 10240
+    # E min(Z^2,12) >= .9989. Also check the upper Gaussian tail
+    # at 7 is smaller than the mass of a single word.
+    assert Q('3.465')**2 > 12 and Q('.4')**2*2*Q('3.14') > 1
+    assert (1+Q(6, 4096))**4096 > 400
+    assert 4*Q('3.465')*Q('.4')/(400*13) < Q('.0011')
+    assert Q('.4')/(7*400**4) < Q(1, P)
+    # When any Gaussian word is extreme the control keeps its
+    # initial value 12. Bound Z^2 on the union in expectation.
+    m, q = 12*n, Q(2, P)
+    gain = 12*(m*q-m*(m-1)//2*q*q) - m*q*(1+Q(9*51, 14*n))
+    assert Q('.9989') + gain > Q('1.0009')
+    improved = 3*(Q('1.0009')-Q('.998'))
+    assert improved == Q('.0087')
+    print('Secondary loss endpoint at the same error:', Q(endpoint, UNITS) + improved)
+
+    # Invert the very same product. Cubing avoids a rounded r_*.
+    bias, factor = Q(361, 1200), Q('15.2')
+    target = Q('7.974657')
+    assert (bias+target/factor)**3 > Q(9, 16)
+    c = 96-3*Q('.998') + 144*Q(JOINT_WORDS-1, P)**2
+    floor = c + Q(endpoint, UNITS)
+
+    def p_upper(threshold, credit):
+        ratio = (c+threshold-credit)/floor
+        return min(Q(1), ratio**JOINT_ROWS/ALPHA_DEN)
+
+    def scaled_up(x):
+        return -(-x*UNITS//1)
+
+    for credit in (0, improved):
+        print('Additional control credit, p bounds in millionths at equal bins and at eight:',
+              credit, scaled_up(p_upper(target, credit)), scaled_up(p_upper(8, credit)))
+    if endpoint == 7735609:
+        assert p_upper(target, 0) < Q('.0347')
+        assert p_upper(target, improved) < Q('.01436')
+        assert p_upper(8, improved) < Q('.188')
+        assert p_upper(Q('7.986963'), improved) < Q(1, 20)
+        assert bias+Q('7.986963')/factor > Q('.826291')
+        assert bias+(Q(endpoint, UNITS)+improved)/factor > Q('.810327')
+
+
 def joint_confidence(rows):
     """Two fixed tests on the same second sample. No pooling."""
     assert len(rows) == JOINT_ROWS
@@ -143,6 +188,8 @@ def joint_confidence(rows):
             else:
                 hi = mid
         lower = max(0, lo - 96*UNITS + (-correction*UNITS // 1))
+        if cap == 48:
+            loss_endpoint = lower
         print(name, 'raw total in units of 1/131072:', sum(raw))
         print(name, 'mean credit:', sum(raw)/(JOINT_ROWS*SCALE))
         print(name, f'statistical lower endpoint {lower//UNITS}.{lower%UNITS:06d}')
@@ -156,6 +203,8 @@ def joint_confidence(rows):
             a *= 10
         print(name, f'p-value upper bound at 8: 10^(-{e})')
     print('Endpoint error at most 1e-12 each under uniform independent seed words.')
+    print('Post-run diagnostics from this loss endpoint:')
+    loss_diagnostics(loss_endpoint)
 
 
 def main():
@@ -181,6 +230,9 @@ def main():
             check_series(examples.splitlines())
         print('Passed small tests', flush=True)
         if args.check:
+            if args.joint:
+                print('Arithmetic only, assuming the published loss endpoint 7.735609:')
+                loss_diagnostics(7735609)
             return
         if args.joint:
             seed = JOINT_SEED.read_bytes()
