@@ -2726,7 +2726,9 @@ also cover oscillating widths.
 * **Likelihood with observation cuts.** Both [pilot-only attainment](likelihood-count.md#a-lower-bound-for-hindsight)
   and [attainment with reduced RMG](likelihood-count.md#trading-cuts-for-a-long-gap)
   are in **Lean**. The [mean optimism comparison](likelihood-count.md#a-pilot-correction-with-a-smaller-rmg-penalty)
-  remains **Paper**, unrefereed.
+  is **Paper**, unrefereed. The [Lean transfer](likelihood-count.md#pilot-error-and-selection)
+  is conditional on <code>Mean.MovingGain</code>. Prove the common
+  bias benchmark and the expected training gain from moving cuts.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

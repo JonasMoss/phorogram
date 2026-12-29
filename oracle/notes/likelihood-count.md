@@ -2085,6 +2085,32 @@ at $A=1$, take the left endpoints of successive isolated gaps
 until there are enough cuts. Their spacing and the margins ensure
 valid width, and the last bin contains an observation.
 
+**Lean, conditional.** [Uniform equivalence](../lean/HistogramAIC/LikelihoodMean.lean)
+requires just the comparison <code>Mean.MovingGain</code>.
+Fix $0<c<M$ and $cd\le k\le Md$, where $d=(n/(\frac23\log n))^{1/3}$.
+Write $G_n(k)=E[\ell(\hat f_k)-\ell(f)]$. Assume that for some
+$\delta>0$ and $K\ge0$, eventually for every such $k$ there is a
+common benchmark $b_{n,k}$ satisfying
+$$
+ b_{n,k}\le KHk,\qquad b_{n,k}\le R_n(k),\qquad
+ G_n(k)\ge\delta n^{1/3}-b_{n,k}.
+$$
+The preceding [moving-cut argument](#a-lower-bound-on-perfect-optimism)
+supplies this on paper by lowering the leading bias benchmark by
+its uniform error and absorbing the error into the gain.
+The exact identity $C_n(k)=G_n(k)+R_n(k)$ gives both
+$C_n(k)\ge\delta n^{1/3}$ and $R_n(k)\le C_n(k)+KHk$.
+Taking $\epsilon=1/H$ above gives
+$$
+ |E\widehat C_k-C_n(k)|\le(29+K)k+C_n(k)/H+(111+2C)H^2 .
+$$
+Since $k+H^2=o(n^{1/3})$ uniformly, <code>Mean.equivalence</code>
+gives $E\widehat C_k/C_n(k)\to1$ uniformly on the window. This
+route avoids a scan bound on $D_k$. Build with
+<code>lake build HistogramAIC.LikelihoodMean</code>.
+To remove the hypothesis, formalise the bias benchmark and the
+training gain from moving and snapping the grid cuts.
+
 **Paper.** The following stronger event bounds also control the
 realised error. This argument is unrefereed. No human has read it.
 
