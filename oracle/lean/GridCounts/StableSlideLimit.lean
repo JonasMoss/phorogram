@@ -18,7 +18,7 @@ namespace OracleCount.GridCone
 open OracleCount.Penalised.Local
 
 
-private theorem slide_rate {K t L : ℝ} {d : ℕ} (hK : 0 < K) (ht : 0 < t)
+theorem slide_rate {K t L : ℝ} {d : ℕ} (hK : 0 < K) (ht : 0 < t)
     (hL : 1/(2^(6*d)*t^2) ≤ L) :
     K/(2^(9*d)*√L) ≤ K*t/2^(6*d) := by
   have hh : 1/(2^(3*d)*t) ≤ √L := by
