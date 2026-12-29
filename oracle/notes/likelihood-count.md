@@ -2976,6 +2976,65 @@ including reduced price is uniformly $o(n^{1/3})$ in mean
 supremum by $D_k=O(T\log L)$ on the scan event. Divide by the
 [uniform lower bound](#a-lower-bound-on-perfect-optimism).
 
+#### Pricing finite block paths in Lean
+
+**Lean.** [The finite price comparison](../lean/HistogramAIC/LikelihoodPrice.lean)
+<code>OracleCount.HistogramAIC.LikelihoodPilot.Search.Mean.Menu.Bracket.compare</code>
+works directly on the price mesh in (32). Each of $b$ blocks
+offers a nonempty finite set of pairs (count, reward). Let
+$W(p)$ be the sum of their maximal rewards after subtracting
+$p$ times count. Choose one winner per block at each price.
+Assume their counts lie in $[0,B]$, the total counts bracket
+$k$ on the mesh and consecutive prices differ by at most $h$.
+
+For a global reward $T$ and a split reward $F$ of count $k'$,
+suppose at every mesh price $p$ that
+
+* any mixture of block winners of total count in $[k,k+B]$
+  has priced reward at most $T-pk+J$,
+* $T-pk\le F-pk'+S$.
+
+Then some mesh price satisfies
+$$
+ W(p)\le F-pk'+J+S+hbB.
+$$
+Indeed take the last price with winning count at least $k$.
+If necessary move to its successor one block at a time. Each
+count decreases weakly, so one can stop within $B$ above $k$.
+At the old price the total shortfall of the mixture is at most
+$h$ times the old count. This avoids differentiating the maximum
+and needs no genericity of the prices. No human has read this proof.
+
+**Lean, conditional.** In the same file
+<code>Mean.random_of_prices</code> gives the
+[one-sample limit](#consistency-of-the-random-correction)
+from <code>PriceEvents</code>. Build with
+<code>lake build HistogramAIC.LikelihoodPrice</code>.
+The proof of <code>blocks_of_prices</code> discharges
+<code>BlockBounds</code> from the following inputs.
+
+* <code>BlocksAt.Local</code> uses the finite comparison with
+  $T$ equal to actual training gain. It requires block winners
+  bracketing $k$, bounds on joining and splitting, and the
+  derivative estimate for the summed reward along the two motions.
+  <code>moved</code> obtains both signed tests by the mean value
+  theorem applied to this fixed path.
+* For the mean block values, <code>SmoothAt.second</code> derives
+  the second difference from an integral representation whose
+  slopes stay within half the error budget of one common value.
+  Proving this representation and bound from the two changes
+  of measure remains open in Lean.
+* The hypothesis also requires simultaneous concentration on the
+  mesh and the stated probability budgets. On the larger failure
+  set the ordinary scan bounds the gap. On the rarer failure
+  set Lean proves the deterministic $2nH$ bound. A single good
+  sample bounds the deterministic centres for all counts.
+
+Thus the price argument and transfer apply to abstract finite
+block rewards. Constructing the histogram blocks, verifying
+the local path changes and proving the probability estimates
+for them remain to be done. No human has read this proof.
+
 #### Training comparison in Lean
 
 **Lean, conditional.** The [one-sample limit](#consistency-of-the-random-correction)

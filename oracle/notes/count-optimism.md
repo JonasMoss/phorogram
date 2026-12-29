@@ -3128,8 +3128,9 @@ minimax claim over all of $\ell^2$.
   [AI-refereed](../reviews/growing-count-cic-referee.md#random-correction-at-2a894876)).
   The [training comparison](likelihood-count.md#training-comparison-in-lean)
   removes the separate loss scan. The limit is **Lean, conditional**
-  on the block and perturbation bounds. Next construct the priced
-  block maxima and verify the split and join comparison (32).
+  on the block and perturbation bounds. The [finite price argument](likelihood-count.md#pricing-finite-block-paths-in-lean)
+  is in **Lean**. Next realise the menus by histogram paths and
+  bound the cost of splitting and joining at block boundaries.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for
