@@ -3192,7 +3192,10 @@ minimax claim over all of $\ell^2$.
   gives measurability (**Lean**), and
   [<code>Rule.comparison</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
   gives the short comparison (**Lean, conditional** on the block tests,
-  count scan, price and cost bounds and change of law). Broad speed, initial
+  count scan, price and cost bounds and change of law).
+  [<code>Broad.motion_stable</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+  preserves widths (**Lean** for fixed groups of consecutive spacings).
+  Next construct the plan from ranks and bound the broad speed. Initial
   exception bounds and the change of law remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

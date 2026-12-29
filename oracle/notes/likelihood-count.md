@@ -3401,6 +3401,35 @@ Here $B$ denotes the winner count bound. Build with
 <code>lake build HistogramAIC.LikelihoodFlow</code>.
 No human has read this proof.
 
+**Lean.** [<code>Broad.transport</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+constructs the broad motion for a fixed plan of labelled spacing
+groups, internal group boundaries and ranks, $n>0$, $l\le r$ and
+weight floor $d>0$. In original coordinates the boundary values
+are the residual bridge above divided by $n$. The implementation
+clamps point coordinates to the block and floors the density at
+$1/2$, which has no effect inside $[0,1]$. Each boundary value
+multiplies the difference between the cumulative weight fractions
+in its left and right groups. A spacing contributes linearly
+between its ends. The velocity is bounded and locally Lipschitz
+and vanishes outside the open block. The denominator uses a hard
+floor at $d$ since the product of switches already vanishes if
+any group weight is at most $2d$.
+
+[<code>Broad.motion_stable</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+preserves all width tests at every real time if no initial cut lies
+strictly inside any listed spacing. In fact any spacing between
+cuts at distance at most $2/n$ has zero weight.
+[<code>Broad.at_cut</code>](../lean/HistogramAIC/LikelihoodBroadFlow.lean)
+recovers the sum of group increments times the fractions of weight
+up to a cut whenever all group weights are at least $3d$ and the
+same consecutiveness condition holds. Build with
+<code>lake build HistogramAIC.LikelihoodBroadFlow</code>.
+No human has read this proof.
+
+The plan is an input here. It remains to select the groups from the
+decoded ranks, use zero motion for excluded counts, and control
+the weight sums and velocities over the time interval.
+
 **Lean.** [<code>Rule.total_lip</code>](../lean/HistogramAIC/LikelihoodCellExtension.lean)
 gives a locally Lipschitz extension for each fixed initial sample,
 $n>0$. Freeze the rank counts, eligibility tests and representatives
