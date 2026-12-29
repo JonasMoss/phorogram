@@ -485,16 +485,21 @@ OMP_NUM_THREADS=4 python3 -B propagate_long.py --height /tmp/cart-height.txt \
 The driver sends 2,304 unrestricted prices in millionths to the executable.
 The executable uses length cells of width 1/192 on [1.5,12), two endpoint
 lines and both orientations of each location box. It returns 2,016 rows,
-each with the cell index, all 91 prices in the lower triangle of the
+each with the cell index, all 595 prices in the lower triangle of the
 symmetric matrix of slope pairs in row order, and two fresh-root prices.
-The unrestricted price is last in the triangle. The fresh columns are
+The labels are the 20 quarter slopes in increasing order, the free
+endpoint, then the first 13 slopes with reach 15/32. The unrestricted
+price is entry 230 with indices starting at zero. The driver checks
+both the slope order and the order between reaches. The fresh columns are
 residual prices before adding the common unit, first with uniform child
 prices and then also using selected child masses. The driver checks
 [the fresh-block comparisons](../../../notes/cart-walls.md#a-full-mass-calculation).
-At the matched block these columns are 2267632 and 2271687 in millionths.
+At the matched block these columns are 2315706 and 2319278 in millionths.
 The minimum excess over the better of two and three equal bins on lengths
-3 through 5.25 is 48504 millionths. From 2.91 through 5.43 the lower
-bound is 3504 millionths.
+3 through 5.5 is 77661 millionths. From 2.9 through 5.68 the lower
+bound is 21304 millionths, and from 2.86 through 5.74 it is 46.
+The second fresh price uses [the largest prefix loss](../../../notes/cart-walls.md#only-the-largest-prefix-loss-is-needed)
+for selected children of lengths 1.5 up to six.
 
 The driver calls the same executable with `--extend` to continue with
 both endpoint slopes in physical coordinates. It sends 84 pairs of
@@ -502,25 +507,39 @@ truncated payment bounds for lengths 12 to 95, then the full triangles
 from length 3 up to 12. The 7,488 output rows give cells per unit,
 cell index and unrestricted residual price. There are 48 cells per unit
 from length 12 up to 96 and 12 from 96 up to 384. The extension uses
-about 125 MB for its tables.
+about 163 MiB for its tables, including the four combinations of
+reach at the transition below length 12. It also computes the ceiling
+prices below for the local truncations from length 12 up to 24.
 
-With common noise through the cell just below 96, the minima in
-millionths using the factor 3.63 are (2004459, 2297) below length 12
-from cell 1 and (1782979, 4565) from 12. From length 96 with offset
-0.325 the minimum is (1754580, 1157).
+With common noise through the cell just below 192, the minima in
+millionths using the factor 3.63 are (2156700, 2295) below length 12
+from cell 1, (1942334, 4604) from 12 up to 96, and (1936880, 2293)
+from 96 up to 192. From length 192 with offset 0.325 the minimum
+is (1922569, 2331) below 384. The driver takes another 4,608 cells of
+width 1/12 with both endpoints free, giving (1922569, 4663) from
+384 up to 768. These last cells are computed in Python and are outside
+the executable's two output files. Cross multiplication checks the
+[exact limiting ratio](../../../notes/cart-propagation.md#the-exact-limit-of-this-last-step)
+at cell 2331, whose raw price is 102600442 millionths.
 See the [mass calculation](../../../notes/cart-walls.md#averaging-the-two-line-prices)
 and [extension to arbitrary lengths](../../../notes/cart-propagation.md#8-one-long-root).
 
-For a reproducibility check, these are the SHA-256 digests of the executable's
-two output tables, including the final newlines. These checks use the [partial endpoint
+For a reproducibility check, these are SHA-256 digests for the two
+output tables, including the final newlines. The reference run used
+separate passes for the Brownian integrals, uniform prices and
+selected-child prices, reusing the same unrounded integration data.
+The commands above compute the columns together. These checks use the [partial endpoint
 comparison](../../../notes/cart-walls.md#applying-the-short-line-at-an-actual-cut)
 and the [curvature correction](../../../notes/cart-walls.md#carrying-curvature-to-a-smaller-interval)
-above length four. Pressure mode keeps straight lines and the earlier
-tail prices throughout.
+above length four. They include the [chord](../../../notes/cart-walls.md#using-the-full-stopping-cost),
+[longer ceilings](../../../notes/cart-walls.md#excluding-impossible-winners)
+and [balances by location](../../../notes/cart-walls.md#using-box-enclosures)
+below length six. Pressure mode keeps the original twelve straight
+slopes and the earlier tail and pin prices throughout.
 
 ~~~text
-c359e3bf1ae195b26ec79eb225abfe9672e1c0597c080dd0e71e9e9c779a3bcc  locations
-c333836492898362f70b74b02736711422a68a36fda85325ad062542657fa337  extension
+7d89afe392dbd045ef8d0c075a5ab1de978a5eefa11536dc384381e86c336321  locations
+1c6232bcf14714336515f58b197682bec24baf32e4bdb89ee8fe6119c2e4da89  extension
 ~~~
 
 ### One split by perturbing its ceiling

@@ -2,13 +2,13 @@
 
 *Paper argument, research proposals and mesh diagnostics. The uniform expectation bound is open.*
 
-The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.756610 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
+The target is [middle-half CART with perfect pruning from one long root](cart-long.md). The [current computer-assisted draft](cart-propagation.md#8-one-long-root) gives a normalized lower bound of 1.924815 against the equal-bin benchmark 3. A different sufficient test is to clear **3.001 in every terminal contact state** with an eight-cut score. That would give [more than 3.0005 above length 96](cart-gate.md), subject to the reductions in those notes.
 
 The [ordered-wall comparison](#winning-heights-between-ordered-walls) reduces uncertainty about the height of a continuous signed winner to a sequence of scalar bounds at each winning location. It includes contact at the endpoints. The [box calculation](#a-single-reference-law-for-a-box-of-locations) uses the one-sided version. A lower comparison wall for reachable histories could prevent overly cheap truncations of the height distribution.
 
 There is a [limit to pointwise methods](#why-pointwise-prices-alone-cannot-reach-three). Under arbitrary earlier upper tests, even keeping two endpoint lines and using the exact winning density at each location cannot certify 3 by the recursion specified there.
 
-The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.271687 on a fresh matched block. The [parent density ratio](#how-much-can-the-child-law-change-at-a-given-parent-height) also controls distortion of both full child costs even when absolute entrance masses are unknown. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
+The [surviving mass recursion](#carrying-the-surviving-mass-down-the-tree) links prices at successive nodes. Its [full-mass application](#a-full-mass-calculation) gives 3.319278 on a fresh matched block. The [parent density ratio](#how-much-can-the-child-law-change-at-a-given-parent-height) also controls distortion of both full child costs even when absolute entrance masses are unknown. The [joint price test](#allocating-the-initial-surplus-across-locations) combines both density orders with this quantitative control. An [exact deletion test](#exactly-when-an-endpoint-constraint-can-be-dropped) identifies cases where forgetting an old endpoint loses no mass.
 
 ## 1. Keep two endpoint constraints and one other constraint
 
@@ -498,9 +498,9 @@ Use the smaller of the ordinary update and the rounded-up mean price of atoms be
 
 Use 192 length cells per unit from 1.5 to 12. Seed every state with the unrestricted price of the corresponding cell in the [height calculation](cart-propagation.md#8-one-long-root), rounded down in millionths. Keep endpoint slopes
 $$
-           -1.5,-1,-0.75,-0.5,-0.25,0,0.25,0.5,0.75,1,1.5,2,\infty.
+           -1.5,\quad j/8\ (-8\le j\le8),\quad 1.5,\quad 2,\quad \infty.
 $$
-In the default calculation these are [slopes with a curvature correction](#carrying-curvature-to-a-smaller-interval) above length four. The same straight lines provide the reference integrals. Twelve consecutive length cells share arm and cumulative mass bounds, using the full enclosing interval for $A$. For the pin noise, payments and Gaussian factor in (14) use the finer cell. For the starting tail price the code uses the lower gain of the preceding fine cell within the group, or the group lower bound at its start. Take 64 equal boxes in $x$ in (14), both orientations, and steps of $1/32$ in $T$ between $T_0$ and 2. Take $T_0$ one step below the downward rounding of $-\min(4,1.289A_+)$.
+There are also thirteen longer labels, repeating the slopes through $3/8$ with [reach (48)](#carrying-a-longer-constraint) at $\rho=15/32$. This gives 34 labels and 595 unordered pairs. In the default calculation the finite slopes are [slopes with a curvature correction](#carrying-curvature-to-a-smaller-interval) above length four. The same straight lines provide the reference integrals. Twelve consecutive length cells share arm and cumulative mass bounds, using the full enclosing interval for $A$. For the pin noise, payments and Gaussian factor in (14) use the finer cell. For the starting tail price the code uses the lower gain of the preceding fine cell within the group, or the group lower bound at its start. Take 64 equal boxes in $x$ in (14), both orientations, and steps of $1/32$ in $T$ between $T_0$ and 2. Take $T_0$ one step below the downward rounding of $-\min(4,1.289A_+)$.
 
 For the starting price $C_*$ take the least sum of unrestricted child prices and $\min(4,g)$ over feasible pairs, with the lower gain $g$ used at the start. This gives $C_*\le a$ in (15) at every central pin. It works on **both** tails for every cell. The less direct case is the left tail at intermediate signal levels.
 
@@ -511,7 +511,7 @@ For the starting price $C_*$ take the least sum of unrestricted child prices and
   $$
   This time pay the **entire** left-tail price for $T<-4$ directly. The actual pruning either stops, paying $4A^2/3$, or pays at least the squared noise at its winning cut. That squared noise is $z^2$ on agreement and at least $3A^2/4$ on a switch. No child contribution is required. The program subtracts $10^{-8}$ on the right before converting to millionths, covering the elementary rounding error.
 
-In the separate pressure calculation keep the weaker starting price using $\min(2,g)$. For $T<-4$ with $A<4$ the actual winning noise has magnitude at least $\sqrt{3/4}A+4-A\ge4\sqrt{3/4}$. The reserve is at least $\min(G,12-7\cdot16/12)$. With $A\ge4$ use $A^2/6$ on a small switch. This justifies the earlier local payment with both child contributions.
+In the separate pressure calculation keep only $-1.5$, the multiples of $1/4$ from $-1$ through $1$, $1.5$, $2$ and infinity, all at the original reach. Pad the integration arrays with repeated final knots at 2 and skip these copies when pricing. Use straight lines, the original local payments, no balance at a location and the weaker starting price using $\min(2,g)$. For $T<-4$ with $A<4$ the actual winning noise has magnitude at least $\sqrt{3/4}A+4-A\ge4\sqrt{3/4}$. The reserve is at least $\min(G,12-7\cdot16/12)$. With $A\ge4$ use $A^2/6$ on a small switch. This justifies the earlier local payment with both child contributions.
 
 For parent index $i$ and shorter fraction box $[p_-,p_+]$ use every shorter index $j$ from $\lfloor ip_-\rfloor$ through $\min(\lfloor i/2\rfloor,\lfloor(i+1)p_+\rfloor)$. The other index can be $i-j-1$ or $i-j$. Minimize the child sum over these choices. For each oriented arm use the upper slope bounds from [the old endpoint](cart-propagation.md#9-two-lines-in-the-82-range-calculation) and [the new endpoint](cart-ranges.md#1-a-signed-bound-on-either-child), using the latter directly for fractions at least $1/3$. For the shorter arm the [partial-line comparison](#applying-the-short-line-at-an-actual-cut) also handles boxes starting in $[4/13,1/3)$. Round up to available slopes, allowing either constraint to be weakened. The comparison is valid with all additional upper tests still present. This justifies induction using (1) at the signed winner.
 
@@ -522,7 +522,15 @@ $$
 $$
 Enclose the right side at $j/32$, $0\le j\le8$. The coefficient $r/(p(r+u))$ decreases in $p$. For $m\le0$ the left side increases in $x$. Otherwise the second derivative of $1/(2(r+u))$ is at least $-2.4$. Indeed its first derivative is $-1/(4u(r+u)^2(1-x)^2)$, of magnitude at most $8/9$, and only differentiation of $(1-x)^{-2}$ contributes negatively. Add $\max(0,A_++z_+)2.4/(8\cdot32^2)$ to the largest knot bound, with $z_+$ the upper endpoint. This proves the needed upper slope even inside the intervals.
 
-For each band take the larger of two preceding mass bounds, the preceding lower bound plus the last sum of $F$ and the direct cumulative bound below. Use (13) with (15), rounding prices down in millionths. The implementation starts by including all prices below the preceding mean. Remove those at or above the resulting mean and repeat until stable. Removing above-average terms can only reduce the mean, so removed terms never have to be reinserted. At termination the quotient solves (13) with equality. Finally maximize over complete estimates for the same cell including all weaker pairs of lines.
+At either end keep the [longer label](#excluding-impossible-winners) when its rounded slope is among the thirteen available ones. At the new end use it only if $4(1-\rho)p_-\ge1$, with the bound of (33) and the noise term, taking the better of that price and the shorter one from the eight subintervals. At the retained end require a longer label already or $p_+\rho\le3/16$, so even (29) suffices. Here $p$ denotes the fraction of the arm being tested. To exclude a pin on the shorter arm require its incoming longer label, $p_+\le\rho$, and
+$$
+       H<\frac{z_-}{2}\sqrt{(1-p_*)/p_*}
+          -\frac{A_+}2(p_+-1/4)-10^{-8},
+       \qquad p_*=\begin{cases}p_+&z_-\ge0,\\p_-&z_-<0.\end{cases}
+$$
+This is a strict violation of (49) on the whole box. Keep the loose mass with the same straight quarter lines. When weakening labels one may discard the extra reach, or increase a slope at unchanged reach.
+
+For each band take the larger of two preceding mass bounds, the preceding lower bound plus the last sum of $F$ and the direct cumulative bound below. Use (13) with (15), rounding prices down in millionths. The implementation starts by including all prices below the preceding mean. Remove those at or above the resulting mean and repeat until stable. Removing above-average terms can only reduce the mean, so removed terms never have to be reinserted. At termination the quotient solves (13) with equality. Finally maximize over complete estimates for the same cell including all weaker pairs of lines. In the default table use [the chord](#enclosing-the-two-prices-on-a-box) for the pin payments and [the local balances](#using-box-enclosures) below length six. Brownian integrals over a group are shared. No child lies in the same group as the parent, since even three quarters of the group's upper length is below its lower length.
 
 ### Two ways of bounding the preceding mass
 
@@ -786,16 +794,17 @@ Indeed the first term in the bracket defining $H$ increases with $t$. Its deriva
 **Computer-assisted.** On a fresh Brownian interval of length $R$, let $C(R)$ be expected cost per length for continuous middle-half CART, minimized over finite prunings of the grown tree. Write $L=2\sqrt[3]6$. Then
 $$
  \begin{aligned}
- L C(L)&\ge3.271687,\\
- L C(R)&>3.0016 &&(2.39\le R\le5.43),\\
- L C(R)&>3.0061 &&(2.4\le R\le5.39),\\
- L C(R)&>3.0302 &&(2.5\le R\le5),\\
- L C(R)&>3.0526 &&(165/64\le R\le165/32).
+ L C(L)&\ge3.319278,\\
+ L C(R)&>3.0004 &&(2.33\le R\le5.76),\\
+ L C(R)&>3.0100 &&(2.35\le R\le5.7),\\
+ L C(R)&>3.0200 &&(2.4\le R\le5.66),\\
+ L C(R)&>3.0478 &&(2.5\le R\le5.5),\\
+ L C(R)&>3.0725 &&(165/64\le R\le165/32).
  \end{aligned}
 $$
-Moreover on $3\le R\le5.25$ the **total** expected cost exceeds that of the better of two and three fixed equal bins by at least 0.048504. On $2.91\le R\le5.43$ the excess is at least 0.003504. This comparison uses integer bin counts on the same interval. The other comparisons use the optimal equal-bin rate per length, which need not be attainable on a particular interval. The lower bounds include the common noise of mean one, just once. No human has read this and it has not had independent AI review.
+Moreover on $3\le R\le5.5$ the **total** expected cost exceeds that of the better of two and three fixed equal bins by at least 0.077661. On $2.9\le R\le5.68$ the excess is at least 0.021304 and on $2.86\le R\le5.74$ it is at least 0.000046. This comparison uses integer bin counts on the same interval. The other comparisons use the optimal equal-bin rate per length, which need not be attainable on a particular interval. The lower bounds include the common noise of mean one, just once. No human has read this and it has not had independent AI review.
 
-The improvement over [arbitrary histories](#averaging-the-two-line-prices) comes mainly from integrating the entire root law. At $L$ this alone gives 3.267632. The remaining 0.004055 comes from applying (R) to the actual selected children. A selected interval cannot in general use the full-mass price. This argument does not propagate the three-unit bound to all larger lengths.
+The improvement over [arbitrary histories](#averaging-the-two-line-prices) comes mainly from integrating the entire root law. At $L$ this alone gives 3.315706. The remaining 0.003572 comes from applying (R) with [the largest prefix loss](#only-the-largest-prefix-loss-is-needed) to the actual selected children. A selected interval cannot in general use the full-mass price. This argument does not propagate the three-unit bound to all larger lengths.
 
 ### Charging for a missing part of a child law
 
@@ -805,7 +814,7 @@ For a child length cell from 1.5 onwards take a single finite line $H$ on the qu
 $$
           \eta_H(\lambda)=\sum B(\lambda-e)_+ .
 $$
-Include both orientations and all bands with their areas and the constant of (14). For any tighter history with the same contacts, raw mass $Z>0$ and mean residual cost $v$,
+Include both orientations and all bands with their areas and the constant of (14). For the default calculation at child lengths below six use the [smaller bound (66)](#only-the-largest-prefix-loss-is-needed) in place of this sum. For any tighter history with the same contacts, raw mass $Z>0$ and mean residual cost $v$,
 $$
           v\ \ge\ \lambda-\eta_H(\lambda)/Z .                   \tag{19}
 $$
@@ -836,7 +845,9 @@ This follows by summing the band centers times $D_{i+1}-D_i$ and using $C_*$ on 
 
 Take the $F$-weighted mean of atom prices in a band rounded down and capped by $C_*$, using the cap for zero weight. Use the direct cumulative lower bound for a positive coefficient in (20) and the upper bound for a negative one. Convert probabilities to integer mass units with $2\sqrt{2\pi}\cdot32\cdot64\cdot10^9$, using the directed constants from (17) and rounding outwards. The factor 2 replaces 4 because only one orientation is summed. Convert the total signed surplus back with the upper divisor for positive sums and lower divisor for negative sums, rounding down. The previous integer size bounds apply. Take the better of this calculation with ordinary child prices and with (19).
 
-The [reproduction command](../sim/cart/gate/README.md#averaging-winning-locations) checks $697^3<48\cdot192^3<698^3$ and the two residual prices in cell 697. For normalization multiply total costs by $3.6342\cdot192/(i+1)$ in cell $i$. On cells 458–1043, 460–1035, 480–960 and 495–990 the minima rounded down in millionths are 3001654, 3006109, 3030264 and 3052646. For the integer comparison subtract the smaller of $k+((i+1)/192)^3/(12k^2)$ for $k=2,3$. The minimum on cells 576–1008 is 48504 millionths and on 558–1043 it is 3504 millionths. These cells include the stated endpoints.
+The [reproduction command](../sim/cart/gate/README.md#averaging-winning-locations) checks $697^3<48\cdot192^3<698^3$ and the two residual prices in cell 697. For normalization multiply total costs by $3.6342\cdot192/(i+1)$ in cell $i$. On cells 446–1105, 451–1094, 460–1087, 480–1055 and 495–990 the minima rounded down in millionths are 3000432, 3010060, 3020047, 3047804 and 3072534. For the integer comparison subtract the smaller of $k+((i+1)/192)^3/(12k^2)$ for $k=2,3$. The minima in millionths on cells 576–1055, 556–1091 and 549–1102 are 77661, 21304 and 46 respectively.
+
+The right endpoint 5.5 for cells through 1055 follows by continuity. Couple all lengths by the same unit Brownian bridge. At a fixed length the maximizers through any fixed depth are [almost surely unique](cart-two.md#passing-to-arbitrary-depth), so uniform convergence of the contrast as length varies gives convergence of the cuts successively down this finite tree. Each child has at least a quarter of the parent length. Taking finite minima and expectations preserves continuity since residual costs are bounded by the root bias. The full residual differs from the free-frontier value through depth $d$ by at most $(R^3/12)(7/16)^d$ by summing the cubed lengths at the frontier. This tends to zero locally uniformly. The rounded normalization inequalities have positive slack at the displayed prices.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the scalar submeasure step and division in (19) in `WallStep.retained_shortfall` and `WallStep.retained_slope`, and the atom and recentering steps of (20) in `WallStep.fresh_atom` and `WallStep.fresh_prefix`. The density, surplus and mass hypotheses, pin law and numerical results are outside Lean.
 
@@ -1132,7 +1143,7 @@ The normalizer is the same as that used for a full quarter line. One may instead
 
 Relative to this search measure the remaining tests multiply by a nonnegative decreasing function $G$ of the search ordinates. Indeed the omitted tests inside the search are upper tests. On each exterior interval the conditional chance of passing extra tests decreases as the adjoining search ordinate increases, by association and the endpoint tilt used for (2). For contacts take the same inward pins and divide by the entrance factors before taking the limit. The resulting factors may be unbounded. Decreasing order passes by the cross-product inequality for the two kernels, and only integrable measures are used. The factor on the opposite side includes $w_K(Y(3))$ if $K$ is finite. Removing that factor from $G$ still leaves a decreasing function there by the same conditional comparison.
 
-For a given $T=t$ the search measure is weighted by $w_t(Y(1))G$. Relative to the two full lines $h(t),K$ this is again a decreasing tilt. In fact $w_t/w_{h(t)}$ decreases on the support of the latter, using weight one at infinity. Consequently the [common denominator comparison](#one-bound-across-all-winning-locations) and the comparison for a negative crossing both hold under this component. For (12), condition first on the signed cap, then on the winning ordinate as in its proof. For the crossing use association inside the two-line box with the winning pin fixed. The extra decreasing endpoint factors can also be written as integrals of indicators of tighter bounds on the search endpoints. This gives the same comparisons by linearity after multiplication by the loose mass. Apply dense monitoring and the pin law as in (12).
+For a given $T=t$ the search measure is weighted by $w_t(Y(1))G$. Relative to the two full lines $h(t),K$ this is again a decreasing tilt. In fact $w_t/w_{h(t)}$ decreases on the support of the latter, using weight one at infinity. At each fixed winning location this gives (2) as well. Raising the inner pin and the signed caps increases the search ordinates under the two loose lines by the same association argument as in (2), so the expectation of the remaining decreasing tilt cannot increase. This proves the density order needed for (52) under each component. Consequently the [common denominator comparison](#one-bound-across-all-winning-locations) and the comparison for a negative crossing both hold under this component. For (12), condition first on the signed cap, then on the winning ordinate as in its proof. For the crossing use association inside the two-line box with the winning pin fixed. The extra decreasing endpoint factors can also be written as integrals of indicators of tighter bounds on the search endpoints. This gives the same comparisons by linearity after multiplication by the loose mass. Apply dense monitoring and the pin law as in (12).
 
 There is a qualification concerning descendants. **First** replace their true costs by lower conditional means given the actual signed pin, leaving the local payment as a function of the full search. The resulting lower integrand depends only on the search. One may take a common continuation bound dominating the prices required for all $h\ge H$ in the table. Indeed the outer quarter of the child at this end reaches only to $u=p\le3/4\le r$, where $p$ is that child's fraction. Thus the actual old line implies every transmitted old line used in these comparisons. The same holds at the other end and the new line is determined by the signed pin. Taking the maximum of the valid conditional lower bounds gives such a common bound. Now mix **that integrand** and apply the one-generation argument separately at each $t$. Conditioning the actual descendants on a mixture label could change their laws and is unnecessary.
 
@@ -1153,7 +1164,7 @@ Take the first entry in the minimum at zero. Convexity gives $E D(T)\ge D(H)$ an
 
 ### Applying the short line at an actual cut
 
-**Computer-assisted.** In [the first height test](#two-height-tests-on-the-brownian-density), changing just the new short-arm continuation by (29) raises the conditional bound from 2.954733 to **3.003097**. With the same inputs the test at the next millionth fails. This is still a conditional cost on one location box. Using (29) recursively in [the location table](#averaging-the-two-line-prices) with [curvature](#carrying-curvature-to-a-smaller-interval) and the [stronger starting price](#length-height-and-location-cells) gives 3.060006 for the whole length cell 1368, averaged over winning locations under arbitrary earlier tests. These computations await independent AI review. No human has read this.
+**Computer-assisted.** In [the first height test](#two-height-tests-on-the-brownian-density), changing just the new short-arm continuation by (29) raises the conditional bound from 2.954733 to **3.003097**. With the same inputs the test at the next millionth fails. This is still a conditional cost on one location box. Using (29) recursively in [the location table](#averaging-the-two-line-prices) with [curvature](#carrying-curvature-to-a-smaller-interval) and the [stronger starting price](#length-height-and-location-cells) gives 3.297779 for the whole length cell 1368, averaged over winning locations under arbitrary earlier tests. These computations await independent AI review. No human has read this.
 
 For a shorter fraction box with $4/13\le p_-<1/3$ the child inherits the line up to $r=4-1/p_-\ge3/4$. Indeed the parent search covers inward fractions through $1-1/(4p)$ of that child. Apply the [same slope upper bound](#length-height-and-location-cells) on this shorter domain, raising it to zero if negative. For the negative noise case of the older bound use
 $$
@@ -1477,6 +1488,17 @@ For $P$ use $tC\le uC_++B-B_-$, since the two minima and the positive part chang
 
 One may raise $P$ to the previous lower bound on $G+k$, and decrease $Q$ to $\min(P,Q)$. With these choices (15) and the ratio improvement apply at the **same atom mass**. Use the better of the previous rounded atom price and the new one at that mass. To see this, the true conditional floor is always the one in (46) with the true crossing and miss probabilities. Each pair gives a lower estimate on the same two terms, so the true surplus dominates both atom inequalities at every proposed price below the crossing floor. In (17) the larger price still has its required conditional interpretation. On infeasible pins there is no child estimate to improve.
 
+**Computer-assisted.** The location calculation uses $\epsilon=10^{-8}$ and
+$$
+\begin{aligned}
+ B_-&=4A_-^2/3-\epsilon,\qquad C_+=4A_+^2/3-g+\epsilon,\\
+ n_-&=(\operatorname{dist}(0,[z])^2-\epsilon)_+,\\
+ s_-&=\min(B_-,(\sqrt{3/4}\,A_-+\operatorname{dist}(0,[m]))^2-\epsilon),\\
+ w_+&=(\sqrt{3/4}\,A_++\max_{m\in[m]}|m|)^2+\epsilon .
+\end{aligned}
+$$
+Here $[m]=[A_-+T_-,A_++T_+]$, $[z]$ is the pin noise interval and $g$ is the padded lower gain. Use $M/\max(F,M)$ or the upper miss ratio when its rounded improvement is selected. Add $10^{-12}$ to this fraction and cap at one. Average the two prices in (47) with this miss fraction after raising the crossing estimate and clipping the miss estimate as above. Subtract $\epsilon$, round down to millionths and take the better of this price and the earlier one. The chord can be skipped when the earlier price already covers every trial. Here $A\ge1.5^{3/2}/4$, $C_+\ge A_+^2/3$, all squared terms are below 500 and both clipped quotients lie in $[0,1]$. The [elementary error allowances](#numerical-allowances) cover the new operations, including absolute error below $10^{-9}$ in this last average. These calculations await independent review. No human has read this.
+
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the two outcomes of (46), the comparison with the original charge and the two box steps in `WallStep.stop_chord`, `WallStep.stop_original`, `WallStep.stop_lower` and `WallStep.stop_upper`. The bounds on the costs, the chord endpoint comparisons, the inequality on $tC$ and the probabilistic inputs are hypotheses or on paper.
 
 ## Excluding impossible winners
@@ -1688,6 +1710,8 @@ $$
 This uses the **unshifted** price and the previous upper limit $v$ on the trial. Null atoms need no shift. The argument requires a common location coordinate and a fixed reference across heights. It does not authorize pooling two orientations with distinct histories.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the column inequality, backward mass calculation and price shift in `WallStep.joint_column`, `WallStep.joint_backward` and `WallStep.joint_shift`. The ratio orders, balance conditions and original atom inequality are inputs. The continuous argument and finite induction are on paper.
+
+**Computer-assisted.** In the [location calculation](#length-height-and-location-cells), use 64 columns in $x$ for each required orientation at a fixed pair of labels. At lengths below six start a separate zero balance for each column, measured in integer price times integer mass. For an adverse atom add $\min(v-e,\lfloor s/B\rfloor)$ to its price. Update the balance by the displayed formula with the original $e$, even for a favorable atom. For a wholly impossible pin keep the old balance, assigning the starting price to the loose pin. A positive increment is at most $10^9\cdot10^{16}$ per band since the lower mass $F$ is below $10^{16}$. The balance over at most 193 bands and the subtraction with $B\le2\cdot10^{18}$ fit signed 128 bits. Apply the shift only in (13) and (17). The loss in (19) and the mass-one estimates in (20) use the unshifted prices at this node, with the improved estimates already available on the children. The numerical calculation has not had independent AI review. No human has read this.
 
 ## Allocating the initial surplus across locations
 
@@ -1954,3 +1978,39 @@ $$
 Thus one may use $d=0$, $U=0.15$ and $W=0.47$. Here $\mathcal R<1.65$, $K>0.142$, $L_c>0.79$, $\sqrt{\pi/8}<0.627$ and $(1+15\cdot1.65^2/0.142)0.627/0.79<230$. The [rational test](../sim/cart/gate/test_witness_price.py) checks these scalar estimates with $3.14<\pi<22/7$ and the exponential series. This is a bound on the loss per unit logarithmic rate. The rate itself is unknown.
 
 **Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) checks the swap accounting, projection and division steps of (63) in `WallStep.excursion_order`, `WallStep.excursion_project` and `WallStep.excursion_tent`. The swap identity for the colliding mass and the Cauchy–Schwarz estimates are hypotheses. The Gaussian calculations and ordered path argument are on paper.
+
+## Raw price loss for a selected child
+
+**Paper.** The raw shortfall in (19) can be reduced before dividing by the mass of the selected child. There is a second normalization when the parent reference itself already carries a line. Both comparisons use the exact unnormalized bridge measure. No human has read this and it has not had independent AI review.
+
+### Only the largest prefix loss is needed
+
+In a fixed orientation and at a fixed location let $g$ be the true to reference ratio of unnormalized densities in the child search. As in (19), use the same contact convention and a looser reference with the **same** contact types. Then $0\le g\le1$, and (2) makes it nonincreasing in height. Let $d_i$ be a uniform lower bound on the reference density times the conditional surplus over $\lambda$ in band $i$, including the band width. One may also multiply by the width of a location box if the eventual integral uses the average over that box. With the [atom convention](#using-the-cumulative-mass-at-both-edges) take
+$$
+ d_i=F_i(e_i-\lambda)_+-B_i(\lambda-e_i)_+,\qquad
+ \eta_{\rm col}=\max_{0\le j\le n}\left(-\sum_{i=1}^j d_i\right). \tag{66}
+$$
+This is the original atom before the shift of (52). The actual contribution is at least $\sum_i d_i\bar g_i$ with unweighted strip averages $\bar g_i$. These averages decrease from at most one. They are a mixture of indicators of prefixes, including the empty prefix. Thus the contribution is at least $-\eta_{\rm col}$. Equivalently start a balance and a total loss at zero. Add each $d_i$ to the balance, adding any deficit to the total loss and resetting a negative balance to zero. The final loss equals (66) by induction. This is sharp under the order and the unit bound alone. Both tails pay at least $\lambda$ as in (19).
+
+Add these losses over boxes and orientations with the same common multiplier as in (19). The result can replace $\eta_H$ there. This only improves that test, since the old estimate added every negative part. The balance belongs to a single price $\lambda$, so different slopes require separate balances. For example at contributions $(3,-2,-4,2)$ the upper loss becomes 3 instead of 6.
+
+### When the parent has a remote line
+
+At an interior signed pin use as parent reference the two straight quarter lines from (14). Fix the arm with fraction $p$, opposite fraction $q$, $U=4p-1$ and remote parent slope $H$ finite. Denote its weighted entrance coefficient in (14) by $F_H(g_z)$. In the child's duration-four coordinates use the convention of dividing by **twice** the gap at each contact as in (19). The raw mass of the exact reference child, keeping both the parent line and the signed ceiling, is
+$$
+                Z=\frac{\sqrt p\,F_H(g_z)}{4\sqrt U}.             \tag{67}
+$$
+Indeed write $Y$ for the child's duration-four centered bridge. The parent ordinate at its first quarter is $z\sqrt q/(2\sqrt p)+\sqrt p\,Y(1/p)$. The inherited line in the child has slope $h=\sqrt p H-z\sqrt q/2$ through time $1/p$. Reflection in that line gives the entrance factor
+$$
+       (h-pY(1/p))_+
+       =\sqrt p\,(H-z\sqrt q/(2\sqrt p)-\sqrt p\,Y(1/p))_+ .
+$$
+The factor in parentheses on the right is the one used by the parent. The signed ceiling starts at this same junction and does not restrict the interior of the remote segment. At the new contact the conversion is the unchanged $1/(4\sqrt U)$ from (19). One may first take the remote contact limit at positive new gap, using the slope at that pin, and then take the new contact limit by (1). As a check, the mass of the reference with zero ceiling on the entire child is $1/8$ by reflection. Thus $8Z$ is the mass ratio used in (63).
+
+For $p\ge1/3$ both contacts reach the child's outer quarters. Enclose each by an available line, preserving the contact type. Use the [two-line atoms](#averaging-the-two-line-prices) to compute (66), summing both orientations or doubling the one sum for equal labels. A valid lower price on the reference child is $\lambda-\eta/Z$ with this total loss and (67). Indeed conditioning on the actual signed pin gives exactly this reference child law when the parent has just the straight lines. Its upper tests tighten the chosen pair of enclosing lines. The pin payment and transmission bounds used in $\eta$ must hold for that child. In particular a straight inherited line of slope $h$ by itself needs a label at least $h+A_s/8$ if (32) requires curvature at child signal $A_s$. It does not automatically give (32) at label $h$. One may instead use weaker continuation prices without this correction.
+
+Together with (64) this gives inputs to (56) in the two-line case. Use a uniform price for all tighter histories satisfying the parent reference tests, including the reference itself. Take the nonnegative part of the improvement over it from (67) for $h_j$ in (27). Extra parent constraints used only by the true law can also give a stronger uniform floor there. In that case compare the improved mean under the reference with that floor before taking the positive part. In a chord calculation a coefficient less than one on continuation multiplies the child improvement as well.
+
+**Computer-assisted.** The [location calculation](../sim/cart/gate/location.cpp) uses (66) for the five prices of (19) at child lengths from 1.5 up to six, with the **free** parent normalization. It retains the earlier sum of negative parts at larger lengths and in pressure mode. This improves the [fresh matched price](#a-full-mass-calculation) by 872 millionths with identical uniform child prices. It does not use (67) in the long-root table. The calculation awaits independent review. No human has read this.
+
+**Lean, conditional.** [CartWallStep.lean](../lean/HaarRisk/CartWallStep.lean) proves the finite lower bound in (66) in `WallStep.retained_prefix` from the order, initial bound and recursions, and the factor conversion in (67) in `WallStep.retained_remote` from the fraction and square root identity. The integral bounds, entrance conventions and numerical inputs remain outside Lean.

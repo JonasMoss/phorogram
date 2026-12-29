@@ -126,7 +126,7 @@ The first checks include the free zero-cap probability, a comparison with the on
 
 **Computer-assisted.** For perfect pruning of middle-half CART in the Brownian model, including the common root noise, the calculation gives
 $$
- LC(R)>1.756610\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.756610,
+ LC(R)>1.924815\quad(R>0),\qquad \liminf_{R\to\infty} LC(R)\ge1.924815,
  \qquad L=2\sqrt[3]6 .
 $$
 Here $R$ is the length of the original root and $C(R)$ is expected cost per unit length. The equal-bin benchmark is 3. This calculation uses no cutoff at 0.67, finite depth, empirical frequency or assumption that one of the four examples occurs. The calculation with continuous winning heights has not had independent AI review. No human has read this.
@@ -176,7 +176,7 @@ $$
 $$
 Indeed subtract $A p^{3/2}/8$ from the bound for $h$ before dividing by $\sqrt{p\ell}$. On boxes crossing below $1/3$ use the free label at that new endpoint. All these rules are implications of upper tests under the signed pin. They are used before any decision based on the negative maximum.
 
-Use a grid of labels from $-2$ to 2 in steps of $1/20$, plus the free label. Round up, including rounding any smaller value up to $-2$. For $12\le\ell<96$ use $N=48$ length cells per unit. Initialize $3\le s<12$ by the minimum over each group of four location cells after converting both labels separately in each fine cell. For $96\le\ell<384$ use $N=12$, initializing $24\le s<96$ by the minimum over four cells of the preceding table at the same labels.
+Use a grid of labels from $-2$ to 2 in steps of $1/20$, plus the free label. Round up, including rounding any smaller value up to $-2$. For $12\le\ell<96$ use $N=48$ length cells per unit. Initialize $3\le s<12$ by the minimum over each group of four location cells after converting both labels separately in each fine cell. Keep four versions of this initialization according as the new end, the old end, both or neither can use [the longer label (48)](cart-walls.md#carrying-a-longer-constraint) with $\rho=15/32$. Use that label when available if $4(1-\rho)x_-\ge1$ for the new end or $\rho x_+\le1/4$ for the old end, with the arm fraction bounds below. The old endpoint inequality then holds throughout the necessary support. The same new label works there by (33) with the extended noise bound. In both cases adding $A_s/8$ to the physical intercept in duration-four coordinates gives (48), since $u-1\le(u-1)_+$. For $96\le\ell<384$ use $N=12$, initializing $24\le s<96$ by the minimum over four cells of the preceding table at the same labels.
 
 In cell $i$ with length bounds $L_0=i/N$, $L_1=(i+1)/N$ use each shorter index $k$ from $\lfloor i/4\rfloor$ through $\lfloor i/2\rfloor$. The longer index is $i-k-1$ or $i-k$. Intersect $[k/(i+1),(k+1)/i]$ with $[1/4,1/2]$ for the shorter fraction. Use its reflection for the other. For every ordered pair of input labels use forty noise bands $[w/8,(w+1)/8]$, $-20\le w<20$. For either arm with fraction interval $[x_-,x_+]$, take the maximum possible shift of the old label from the lower noise endpoint $a=w/8$. Round up in grid steps, using zero for $a=0$. Bound the new label with the larger of $L_0(1/2-x_-)/4,L_1(1/2-x_-)/4$ and add
 $$
@@ -192,7 +192,7 @@ For a band let $e$ be its distance to zero, using $5/2$ for the two tails. For $
 $$
        Q\ge\min(Q,K^2)+(e^2-K^2)_+.
 $$
-Indeed $Q\ge e^2$ since $3A^2/4$ on agreement and $A^2/6$ on a switch are both greater than $25/4$ at these lengths, and on agreement $z^2\ge e^2$. Minimize the sum of the child prices and the last term over all bands, add the available lower mean of $\min(Q,K^2)$ and take the best of the three complete prices. Use the [common cap](cart-barrier.md#a-common-cap-at-the-actual-midpoint) for $K=7/4$, using 0.325 from 96 onwards. For $K=1$ one can always use $16/49$ times the mean bound at $7/4$. Also use the direct estimate for 1 when stored in the displacement calculation, identified by reserve $5/4$ or 3. The average at this node is unconditional given the incoming tests. The band does not have to be independent of either child. No displacement bonus is applied to the same reserve.
+Indeed $Q\ge e^2$ since $3A^2/4$ on agreement and $A^2/6$ on a switch are both greater than $25/4$ at these lengths, and on agreement $z^2\ge e^2$. Minimize the sum of the child prices and the last term over all bands, add the available lower mean of $\min(Q,K^2)$ and take the best of the three complete prices. Use the [common cap](cart-barrier.md#a-common-cap-at-the-actual-midpoint) for $K=7/4$, using 0.325 from 96 onwards. For $K=1$ one can always use $16/49$ times the mean bound at $7/4$. Also use the direct estimate for 1 when stored in the displacement calculation, identified by reserve $5/4$ or 3. For $12\le\ell<24$ also use the [signed ceiling bound](cart-walls.md#a-split-price-through-length-24). For each integer $i=12,\ldots,23$ minimize that lower price over the quarter-unit signal cells $[d/4,(d+1)/4]$ meeting the signal range for lengths $[i,i+1]$. This is exactly the integer test $d^2\le(i+1)^3$, $i^3\le(d+1)^2$. The price for $K=1$ works also for $K=7/4$, so take the maximum with each existing bound. The average at this node is unconditional given the incoming tests. The band does not have to be independent of either child. No displacement bonus is applied to the same reserve.
 
 All prices are in millionths, rounded down. The reserves are integer multiples of 15625. Child prices are checked to be below $500\cdot10^6$, so even a sum of two plus the largest reserve of $6.25\cdot10^6$ and the local estimate fits 32 signed bits. Initializing a minimum to $10^9$ can only weaken the bound. The code enlarges the fraction bounds by $10^{-10}$ before intersection and adds $10^{-8}$ in grid units before rounding a nonzero shift, or before rounding the new label. These allowances cover arithmetic error below $10^{-9}$ in the label computations. All inputs are bounded by 384 in magnitude before grid conversion, square root arguments in the denominators of the new label are at least $12/16$, and the shift ratios have numerators at least $1/4$. Even allowing relative error $100\cdot2^{-52}$ on each positive product or quotient gives absolute error below $10^{-9}$ after taking differences and multiplying by 20. For the initial conversion to $h$ use the original location rounding allowance. Cells in a single unit interval can be computed in parallel, since the largest child is shorter than the lower end of the unit.
 
@@ -200,22 +200,59 @@ The [driver](../sim/cart/gate/propagate_long.py) takes minima of $3.63$ times th
 
 | Length range | Cells per unit | Offset | Minimum in millionths | Cell |
 |---|---:|---:|---:|---:|
-| From cell 1 to below 12 | 192 | 1 | 2004459 | 2297 |
-| 12 to below 96 | 48 | 1 | 1782979 | 4565 |
-| 96 to below 384 | 12 | 0.325 | 1754580 | 1157 |
+| From cell 1 to below 12 | 192 | 1 | 2156700 | 2295 |
+| 12 to below 96 | 48 | 1 | 1942334 | 4604 |
+| 96 to below 192 | 12 | 1 | 1936880 | 2293 |
+| 192 to below 384 | 12 | 0.325 | 1922569 | 2331 |
+| 384 to below 768 | 12 | 0.325 | 1922569 | 4663 |
 
 ### The extension from 384
 
-Let $D(R)=RC(R)-1$ be expected total cost excluding common noise. From length 384 every signed split pays at least 0.325 in expectation by the same cap estimate. Both children have length at least 96, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). Use the unrestricted price under all additional upper tests for each child. The induction stops since a child is at most $3/4$ as long as its parent. Below cell 1 common noise alone suffices. Thus
+For the last row use a further calculation with unrestricted prices. Keep the same width $1/12$, forget the slope labels and take $d_i$ to be the unnormalized residual price in millionths, **without** the offset. Start with the free/free prices for lengths from 96 to below 384. For $384\cdot12\le i<768\cdot12$ set
+$$
+ d_i=325000+\min_{\lfloor i/4\rfloor\le j\le\lfloor i/2\rfloor}
+      \big(d_j+\min(d_{i-j},d_{i-j-1})\big).
+$$
+All child entries have been computed and include every feasible pair. The minimum bounds the sum of the conditional means at every signed pin. The added 0.325 is a lower mean under every incoming upper history by the [common cap estimate](cart-barrier.md#a-common-cap-at-the-actual-midpoint). Independence of these terms is unnecessary.
+
+This extra range lets the final induction start its child bounds at 192. Starting them at 96 would require carrying only 0.325 instead of the common unit at the weakest cells just above 96. That would give a minimum of 1912515 at cell 1165 before rescaling. Both children cannot be near that length in a parent of length at least 384.
+
+For the final comparison keep the exact ratio at cell 2331. In cost per unit length this is
+$$
+       \alpha=\frac{102.600442+0.325}{2332/12}
+              =\frac{154388163}{291500000},\qquad
+       s=3.63\alpha=\frac{5094809379}{2650000000}.
+$$
+The driver checks the price at this cell, cross-multiplies at every index from $192\cdot12$ through $768\cdot12-1$ and checks that the rounded minima below 192 already exceed $s$.
+
+Let $D(R)=RC(R)-1$ be expected total cost excluding common noise. From length 768 every signed split pays at least 0.325 in expectation by the same cap estimate. Both children have length at least 192, so the payment cancels one of their two offsets in the [large-node extension](cart-shape.md#3-full-pruning). Use the unrestricted price under all additional upper tests for each child. The induction stops since a child is at most $3/4$ as long as its parent. Below cell 1 common noise alone suffices. Thus
 $$
  \begin{aligned}
- 3.63(D(R)+0.325)&\ge 1.754580 R &&(R\ge96),\\
- 3.63(D(R)+1)&\ge 1.754580 R &&(0<R<96).
+ 3.63(D(R)+0.325)&\ge s R &&(R\ge192),\\
+ 3.63(D(R)+1)&\ge s R &&(0<R<192).
  \end{aligned}
 $$
-Restore the common unit just once and use $3.6342^3<48=L^3$ to obtain $LC(R)>1.754580\cdot3.6342/3.63>1.756610$.
+Restore the common unit just once and use $3.634241^3<48=L^3$ to obtain $LC(R)\ge L\alpha>1.924815$.
 
-**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the slope cancellation, the old endpoint transfer and the small-table conversion in `Layers.slope_balance`, `Layers.slope_remote` and `Layers.slope_table`. The chord and ceiling formulas are hypotheses. It checks the reserve in `Layers.line_reserve` and the two-range implication in `Layers.restore_lines` and `Layers.restore_paired`, assuming the two displayed bounds including the extension from 384 and the lower bound on $L$. The file also checks implications of weaker location and height estimates in `Layers.restore_locations` and `Layers.restore_heights`. The probability and numerical inputs are outside Lean. For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
+**Lean, conditional.** [CartLayers.lean](../lean/HaarRisk/CartLayers.lean) checks the slope cancellation, the old endpoint transfer and the small-table conversion in `Layers.slope_balance`, `Layers.slope_remote` and `Layers.slope_table`. The chord and ceiling formulas are hypotheses. It checks the reserve in `Layers.line_reserve`, the offset cancellation in `Layers.paid_offset` and the two-range implication in `Layers.restore_lines` and `Layers.restore_paired`, assuming the two displayed bounds including the extension from 768 and the lower bound on $L$. The file also checks implications of weaker location and height estimates in `Layers.restore_locations` and `Layers.restore_heights`. The probability and numerical inputs are outside Lean.
+
+### The exact limit of this last step
+
+**Computer-assisted.** With the stated input table, the best asymptotic lower bound obtainable by **this scalar continuation alone** is exactly $L\alpha$. No human has read this and it has not had independent AI review. The restriction is that the residual price $P(R)$ is at most the free/free table value at $96\le R<384$, and that for $R\ge384$ it satisfies
+$$
+       P(R)\le 0.325+P(xR)+P((1-x)R)
+$$
+for every middle-half fraction $x$. It suffices even to require this for almost every such $x$ for each $R$. The preceding table and induction give a certificate with this rate. Indeed the recursive minimum using the input prices is at least the computed minima on the additional cells and at least $\alpha R-0.325$ thereafter.
+
+Conversely take $2331/12<r<2332/12$. Both children can be copies of this length at a parent of length $2r>384$. For every $n\ge0$,
+$$
+           P(2^n r)+0.325\le2^n(102.600442+0.325).
+$$
+Induct using halves. For the almost-everywhere version, induct on the entire open interval of $r$ at once. All fractions sufficiently close to one half keep both lengths in the preceding open interval. The driver also checks equality of the offset prices at cells 4663 and 2331 after doubling the latter. Divide by $2^n r$, restore the one common unit, let $n\to\infty$, then let $r$ tend to the right endpoint. This bounds the liminf of $L(P(R)+1)/R$ for the specified continuation. The actual risk remains unrestricted from above by this calculation. To do better one must improve prices entering the continuation, the split payment, or the use of information about the children.
+
+**Lean, conditional.** [Layers.scalar_repeat](../lean/HaarRisk/CartLayers.lean) checks the induction given the one-step doubling inequalities and the initial price. The numerical input and limiting argument are outside Lean.
+
+For the strongest estimate [generate the height table and average the locations](../sim/cart/gate/README.md#averaging-winning-locations). For the other columns and Lean run from the repository root with the project's Lean environment.
 
 ~~~sh
 python3 -B oracle/sim/cart/gate/propagate_long.py

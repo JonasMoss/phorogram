@@ -290,26 +290,45 @@ theorem slope_table {s a u k h y : ℝ}
     y ≤ h-k*a*(1-u) := by
   linarith [mul_le_mul_of_nonneg_right hk (mul_nonneg ha (sub_nonneg.mpr hu))]
 
+/-- In the extension from 768 in cart-propagation.md §8, one
+average local payment suffices for the two child offsets. -/
+theorem paid_offset {x y z p q s : ℝ} (hx : s*p ≤ 3.63*(x+0.325))
+    (hy : s*q ≤ 3.63*(y+0.325)) (hz : x+y+0.325 ≤ z) :
+    s*(p+q) ≤ 3.63*(z+0.325) := by
+  linarith
+
+/-- Above length 384 in the scalar continuation of cart-propagation.md
+§8, halving gives this upper bound along the sequence 2^n times a
+length in cell 2331. The inputs concern the continuation, not CART. -/
+theorem scalar_repeat (f : ℕ → ℝ) (h0 : f 0 ≤ 102.600442)
+    (h : ∀ n, f (n+1) ≤ 2*f n + 0.325) (n : ℕ) :
+    f n + 0.325 ≤ 2^n * 102.925442 := by
+  induction n with
+  | zero => norm_num; linarith
+  | succ n ih =>
+    rw [pow_succ]
+    linarith [h n]
+
 /-- Two table ranges for the large-node extension. The long-range
-input assumes the 0.325 offset has been propagated beyond length 384. -/
-theorem restore_lines {R L cost s t : ℝ} (hr : 0 < R)
-    (hl : 3.6342 ≤ L) (hc : 0 ≤ cost) (ht : 3.63*t < 3.6342*s)
-    (hs : R < 96 → s*R ≤ 3.63*(cost+1))
-    (hb : 96 ≤ R → s*R ≤ 3.63*(cost+0.325)) :
+input assumes the 0.325 offset has been propagated through the entire upper range. -/
+theorem restore_lines {R L cost s t cutoff : ℝ} (hr : 0 < R)
+    (hl : 3.634241 ≤ L) (hc : 0 ≤ cost) (ht : 3.63*t < 3.634241*s)
+    (hs : R < cutoff → s*R ≤ 3.63*(cost+1))
+    (hb : cutoff ≤ R → s*R ≤ 3.63*(cost+0.325)) :
     t*R < L*(cost+1) := by
   have h : s*R ≤ 3.63*(cost+1) := by
-    rcases lt_or_ge R 96 with h|h
+    rcases lt_or_ge R cutoff with h|h
     · exact hs h
     · linarith [hb h]
   have hscale := mul_le_mul_of_nonneg_right hl (show 0 ≤ cost+1 by linarith)
   linarith [mul_lt_mul_of_pos_right ht hr]
 
 /-- The two numerical inequalities of cart-propagation.md §8 are
-inputs. This proof also covers the scale conversion to 1.75661. -/
-theorem restore_paired {R L cost : ℝ} (hr : 0 < R) (hl : 3.6342 ≤ L) (hc : 0 ≤ cost)
-    (hs : R < 96 → 1.75458*R ≤ 3.63*(cost+1))
-    (hb : 96 ≤ R → 1.75458*R ≤ 3.63*(cost+0.325)) :
-    1.75661*R < L*(cost+1) :=
+inputs. This proof also covers the scale conversion to 1.924815. -/
+theorem restore_paired {R L cost : ℝ} (hr : 0 < R) (hl : 3.634241 ≤ L) (hc : 0 ≤ cost)
+    (hs : R < 192 → (5094809379/2650000000)*R ≤ 3.63*(cost+1))
+    (hb : 192 ≤ R → (5094809379/2650000000)*R ≤ 3.63*(cost+0.325)) :
+    1.924815*R < L*(cost+1) :=
   restore_lines hr hl hc (by norm_num) hs hb
 
 end OracleCount.Cart.Layers

@@ -48,8 +48,8 @@ struct Segment{
 
 // For the location comparison, affine terminal factors are clipped at
 // zero. Use the right slope bound on each side of zero.
-constexpr int NS=12;
-constexpr array<double,NS> slopes={-1.5,-1.,-.75,-.5,-.25,0.,.25,.5,.75,1.,1.5,2.};
+constexpr int NS=20;
+inline array<double,NS> slopes={-1.5,-1.,-.875,-.75,-.625,-.5,-.375,-.25,-.125,0.,.125,.25,.375,.5,.625,.75,.875,1.,1.5,2.};
 using Values=array<double,NS+1>;
 struct Weights{
     Values intercept;

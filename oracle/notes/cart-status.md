@@ -6,9 +6,9 @@
 
 **Conjecture.** For a single long interval, does middle-half CART with perfect pruning have limiting lower normalized risk strictly above 3? The question remains open. The [paired 82-range calculation](cart-propagation.md#9-two-lines-in-the-82-range-calculation) stops with an error at length cell 998, and a trial with a fix gave no gain. The [recovery page](../sim/cart/recovery/README.md) lists the restored data and checks.
 
-**Computer-assisted.** The [full-pruning calculation](cart-propagation.md#8-one-long-root) gives $LC(R)>1.756610$ for every $R>0$ in the Brownian model including the common root noise. It combines [averaging over continuous winning locations with two endpoint lines](cart-walls.md#averaging-the-two-line-prices), 82 signed noise ranges, [continuous winning heights](cart-walls.md#a-single-reference-law-for-a-box-of-locations) and a [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint) at lengths from 7. It [carries curvature](cart-walls.md#carrying-curvature-to-a-smaller-interval) above length four and [both endpoint constraints](cart-propagation.md#above-the-location-table) up to length 384. The probability arguments and numerical lower sums still need review.
+**Computer-assisted.** The [full-pruning calculation](cart-propagation.md#8-one-long-root) gives $LC(R)>1.924815$ for every $R>0$ in the Brownian model including the common root noise. It combines [averaging over continuous winning locations with two endpoint lines](cart-walls.md#averaging-the-two-line-prices), 82 signed noise ranges, [continuous winning heights](cart-walls.md#a-single-reference-law-for-a-box-of-locations) and a [common cap at the actual midpoint](cart-barrier.md#a-common-cap-at-the-actual-midpoint) at lengths from 7. It [carries curvature](cart-walls.md#carrying-curvature-to-a-smaller-interval) above length four and [both endpoint constraints](cart-propagation.md#above-the-location-table) up to length 384. A last calculation with unrestricted prices reaches length 768. The probability arguments and numerical lower sums still need review.
 
-**Lean, conditional.** [Layers.restore_lines](../lean/HaarRisk/CartLayers.lean) checks the final implication from the two numerical bounds below and above length 24, including the assumed extension beyond length 96.
+**Lean, conditional.** [Layers.restore_lines](../lean/HaarRisk/CartLayers.lean) checks the final implication from the two numerical bounds below and above length 192, including the assumed extension from length 768. The numerical bounds and the probability estimates are outside Lean.
 
 **Computer-assisted.** The [two-line obstruction](cart-walls.md#why-pointwise-prices-alone-cannot-reach-three) rules out verifying a particular recursion separately at almost every winning location under arbitrary earlier upper restrictions. This still allows averaging over locations or keeping stronger information about the actual history.
 
@@ -24,7 +24,7 @@ In the Brownian model the best equal width is $h=\sqrt[3]6$. A fresh block has l
 |---|---:|---:|---|
 | One CART split, kept or undone | ≥ 3.006 | > 3.001 | [Lean in bridge coordinates](cart-blocks.md#lean-scope-and-reproduction) |
 | First two generations by CART, arbitrary refinement thereafter | ≥ 3.020 | ≥ 3.015 | [Computer-assisted draft](cart-two.md), awaiting independent review |
-| CART at all depths | ≥ 3.271687 | ≥ 3.266687 | [Computer-assisted draft](cart-two.md#6-cart-at-every-fixed-depth), awaiting independent review |
+| CART at all depths | ≥ 3.319278 | ≥ 3.314278 | [Computer-assisted draft](cart-two.md#6-cart-at-every-fixed-depth), awaiting independent review |
 
 The second argument lets the oracle use more options. It gives a sharper bound by keeping the noise cost of the first two generations and allowing free refinement below them. The draft bounds the expected savings over stopping by $0.024+1.371+0.585=1.980$. Subtracting from 4 and restoring one unit of root noise gives 3.020.
 

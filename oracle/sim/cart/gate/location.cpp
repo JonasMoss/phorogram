@@ -143,8 +143,19 @@ template<bool upper>Matrix cumulative(double A,double t,int pan=8){
 
 constexpr int unit=1000000;
 constexpr long long scale=1000000000;
-using Pair=array<int,NS+1>;
-using Table=array<Pair,NS+1>;
+bool expanded=true;
+// Twenty line slopes and a free endpoint. Extra labels keep a
+// guaranteed continuation into the middle half.
+constexpr int extra=13,lastSlope=NS+extra;
+constexpr double reachEnd=15./32;
+// In pressure mode keep the twelve original slopes, padding with
+// repeated final knots. Price only one copy of that last line.
+constexpr int legacy=12;
+bool skip(int h){return !expanded && h>=legacy && h<NS;}
+int basic(int h){return h>NS?h-NS-1:h;}
+int farther(int h){return h<extra?h+NS+1:h;}
+using Pair=array<int,lastSlope+1>;
+using Table=array<Pair,lastSlope+1>;
 using History=vector<Table>;
 using Wide=__int128_t;
 using Count=long long;
@@ -152,15 +163,15 @@ struct Atom{ Count mass; int price; };
 
 // For lengths above four require the parabolic endpoint constraint
 // in cart-walls.md. In pressure mode retain the original slopes and tail prices.
-bool expanded=true;
 int bucket(double H){
     return lower_bound(slopes.begin(),slopes.end(),H+epsilon)-slopes.begin();
 }
-double ceiling(Box p,Box z,Box A){
+double ceiling(Box p,Box z,Box A,bool extend=false){
     double r=1/p.l-1.75;
     double t=.5*r*(r>=0?A.h*Side::pow15(p.h):A.l*Side::pow15(p.l));
     // Also enclose the exact ratio Y(u)/u on eight subintervals.
     double old=t+max(.25*z.h,.25*z.h/sqrt(1-p.h));
+    if(extend)return old;
     double curvature=expanded && A.h*Side::pow15(p.h)>=2-epsilon ? .5 : 0.;
     double alt=-100;
     double a=sqrt(1-p.h),b=sqrt(1-p.l);
@@ -209,20 +220,61 @@ struct Partial{
         return int(money/unit);
     }
 };
+// A ceiling extending into the search excludes some signed pins.
+// Only the shorter arm can end inside this support.
+int feasible(Box p,Box z,Box A){
+    if(!expanded || p.h>reachEnd)return 0;
+    double edge=.5*z.l*sqrt((1-(z.l>=0?p.h:p.l))/(z.l>=0?p.h:p.l));
+    double value=edge-.5*A.h*(p.h-.25);
+    return lower_bound(slopes.begin(),slopes.end(),value-epsilon)-slopes.begin();
+}
+int longer(Box p,Box z,Box A,int fallback){
+    if(!expanded || 4*(1-reachEnd)*p.l<1)return fallback;
+    return farther(bucket(ceiling(p,z,A,true)));
+}
+int carry(Box p,int h,int x){
+    // Even in a short-line mixture the parent controls at least
+    // 3/16 of its length at the old endpoint.
+    return h>NS || (expanded && p.h*reachEnd<=3./16)?farther(x):x;
+}
+// Lower envelopes for stopping or splitting. See cart-walls.md.
+// Entries are in cost units until the last conversion to millionths.
+struct Chord {
+    double b,c,s,n,keep,loss;
+    Chord(Box A,Box t,const Region &r){
+        b=4*sq(A.l)/3-epsilon;
+        c=4*sq(A.h)/3-r.g+epsilon;
+        s=min(b,sq(sqrt(.75)*A.l+max({0.,A.l+t.l,-A.h-t.h}))-epsilon);
+        n=max(0.,sq(max({0.,r.z.l,-r.z.h}))-epsilon);
+        keep=clamp((s-n)/c,0.,1.);
+        double mx=min(b,sq(sqrt(.75)*A.h+max(A.h+t.h,-A.l-t.l))+epsilon);
+        loss=clamp((mx-n)/c,0.,1.);
+    }
+    int value(int credit,int full,double miss)const{
+        double x=double(credit)/unit;
+        double all=max(double(full)/unit,b-loss*(c-x));
+        double part=min(all,keep*x+min(n,s));
+        double v=all-miss*(all-part);
+        return int((v-epsilon)*unit);
+    }
+};
 struct Children {
     Partial reach;
     Pair a,b;
     int lo,hi,i;
-    int first,second;
+    int first,second,farL,farR,threshold;
     const History &tab;
     Children(int i,const Region &r,Box A,const History &tab,bool partial_line):
          reach(r.p,r.z,A,partial_line),lo(int(i*r.p.l)),hi(min(i/2,int((i+1)*r.p.h))),i(i),tab(tab){
         Box q{1-r.p.h,1-r.p.l};
         first=cut(r.p,r.z,A);
         second=cut(q,r.z,A);
-        for(int h=0;h<=NS;h++){
-            a[h]=remote(r.p,r.z,h,A);
-            b[h]=remote(q,r.z,h,A);
+        threshold=feasible(r.p,r.z,A);
+        farL=longer(r.p,r.z,A,first);
+        farR=longer(q,r.z,A,second);
+        for(int h=0;h<=(expanded?lastSlope:NS);h++){
+            a[h]=carry(r.p,h,remote(r.p,r.z,basic(h),A));
+            b[h]=carry(q,h,remote(q,r.z,basic(h),A));
         }
     }
     int value(int h,int k)const{
@@ -230,8 +282,9 @@ struct Children {
         int ans=1000000000;
         for(int j=lo;j<=hi;j++){
             int t=i-j;
-            int left=reach.first<NS?reach.value(tab[j],x):tab[j][first][x];
-            int z=left+min(tab[t-1][second][y],tab[t][second][y]);
+            int left=reach.first<NS?reach.value(tab[j],x):max(tab[j][first][x],tab[j][farL][x]);
+            int z=left+min(max(tab[t-1][second][y],tab[t-1][farR][y]),
+                           max(tab[t][second][y],tab[t][farR][y]));
             ans=min(ans,z);
         }
         return ans;
@@ -371,17 +424,33 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
     for(int t=0;t<CRED;t++)fee.lambda[t]=int((long long)cap*(t+4)/8);
     Table out{};
     for(auto &a:out)a.fill(top);
-    Wide den[NS+1][NS+1]{};
+    Wide den[lastSlope+1][lastSlope+1]{};
     int band=-1;
+    // Below length six carry positive surplus across heights, at the
+    // same location and orientation only. The reference stays fixed.
+    bool joint=expanded && i<6*n;
+    static thread_local Wide balance[lastSlope+1][lastSlope+1][128];
+    assert(m==64);
+    if(joint)memset(balance,0,sizeof balance);
+    // In (19) the retained ratio is at most one and decreases along
+    // each oriented column. Use the largest prefix loss at each lambda.
+    static thread_local Wide saved[NS][CRED][128];
+    if(joint)memset(saved,0,sizeof saved);
     Table center{};
-    Wide lower[NS+1][NS+1]{};
+    Wide lower[lastSlope+1][lastSlope+1]{};
     for(auto &row:data){
         band++;
         int step=2*steps-int(data.size())+band;
         for(int j=0;j<m;j++)row[j].refine(A,Box{double(step)/steps,double(step+1)/steps},j,m);
         vector<Children> kids;
-        for(auto &r:row)kids.emplace_back(i,r,A,tab,partial_line);
-        for(int h=0;h<=NS;h++)for(int k=0;k<=h;k++){
+        vector<Chord> pay;
+        for(auto &r:row){
+            kids.emplace_back(i,r,A,tab,partial_line);
+            pay.emplace_back(A,Box{double(step)/steps,double(step+1)/steps},r);
+        }
+        for(int h=0;h<=(expanded?lastSlope:NS);h++)for(int k=0;k<=h;k++){
+            if(skip(h) || skip(k))continue;
+            int H=basic(h),K=basic(k);
             Wide add=0;
             Atom entries[1024];
             int cnt=0;
@@ -392,15 +461,20 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
             for(int j=0;j<m;j++){
                 auto &r=row[j];
                 int d=int(r.d*unit);
-                auto apply=[&](int l,int t){
+                auto apply=[&](int x,int y){
+                    int l=basic(x),t=basic(y);
                     double lo=r.a.low[l]*r.b.low[t]*r.lo;
-                    double hi=r.a.miss[l]*r.b.miss[t]*r.hi;
-                    assert(lo>=0 && hi>=0 && lo<1e7 && hi<1e7);
-                    Count F=Count(lo*(scale-1)),M=1+Count(hi*(scale+1));
+                    assert(lo>=0 && lo<1e7);
+                    Count F=Count(lo*(scale-1));
                     add+=F;
+                    if(h!=NS && ((!joint && d>=v) || (x>NS && l<kids[j].threshold)))return;
+                    double hi=r.a.miss[l]*r.b.miss[t]*r.hi;
+                    assert(hi>=0 && hi<1e7);
+                    Count M=1+Count(hi*(scale+1));
                     int gain=int(r.g*unit);
                     int boost=F>M?int(Wide(gain-d)*(F-M)/F):0;
                     Count mass=max(F,M);
+                    double miss=double(M)/mass;
                     if(!ratio.empty()){
                         auto &rr=ratio[band][j];
                         double bad=rr[0].a[l]*rr[1].a[t];
@@ -408,18 +482,43 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                         int delta=Wide(gain-d)*(unit-Q)/unit;
                         if(delta>boost){
                             boost=delta;
+                            miss=double(Q)/unit;
                             mass=max(F,Count((Wide(M)*unit+Q-1)/Q));
                         }
                     }
-                    int money=d+boost+kids[j].value(l,t);
+                    int credit=kids[j].value(x,y);
+                    auto cost=[&](int v){
+                        int a=d+boost+v;
+                        if(!expanded || (a>=cap && h!=NS))return a;
+                        return max(a,pay[j].value(v,v+gain,min(1.,miss+1.e-12)));
+                    };
+                    int money=cost(credit);
                     if(h==NS && k<NS){
-                        for(int a=0;a<CRED;a++)if(money<fee.lambda[a])
-                            fee.loss[k][a]+=Wide(fee.lambda[a]-money)*mass;
-                    }else if(k==NS){
+                        for(int a=0;a<CRED;a++){
+                            int d=money-fee.lambda[a];
+                            Wide z=Wide(d)*(d>=0?F:mass);
+                            if(joint){
+                                auto &s=saved[k][a][j+(x==h?0:64)];
+                                z+=s;
+                                s=max(Wide(0),z);
+                            }
+                            if(z<0)fee.loss[k][a]-=z;
+                        }
+                    }else if(h==NS && k==NS){
                         if(trace && (j==36 || j==37))
                             pressure_row(j,step,cap,kids[j],r,F,mass,money);
                         direct.add(j,money,F,mass);
-                        fresh.add(j,max(money,d+boost+selected(kids[j],r)),F,mass);
+                        fresh.add(j,max(money,cost(selected(kids[j],r))),F,mass);
+                    }
+                    // Keep the fresh and raw mass calculations above
+                    // separate. In (52) round down the shifted atom price.
+                    if(joint){
+                        Wide &s=balance[h][k][j+(x==h?0:64)];
+                        int raw=money;
+                        if(s && money<v)money+=int(min(Wide(v-money),s/mass));
+                        // The old price v bounds the final trial from
+                        // above, so this understates the next balance.
+                        s=max(Wide(0),s+Wide(raw-v)*(raw>=v?F:mass));
                     }
                     if(money<v){
                         opt[cnt]={mass,money};
@@ -431,15 +530,15 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                 apply(h,k);
                 if(h!=k)apply(k,h);
             }
-            assert(0<=cdf[band][h][k] && cdf[band][h][k]<100);
-            Count alt=Count(cdf[band][h][k]*(h==k?2.:4.)*2.50662827*steps*m*scale);
+            assert(0<=cdf[band][H][K] && cdf[band][H][K]<100);
+            Count alt=Count(cdf[band][H][K]*(h==k?2.:4.)*2.50662827*steps*m*scale);
             Wide D=den[h][k]=max(den[h][k],Wide(alt));
             int old=v;
             if(cnt)v=advance(v,D,entries,cnt);
             den[h][k]+=add;
             auto up=[&](int b)->Wide{
-                assert(0<=upper[b][h][k] && upper[b][h][k]<100);
-                return 1+Count(upper[b][h][k]*(h==k?2.:4.)*2.50662829*steps*m*scale);
+                assert(0<=upper[b][H][K] && upper[b][H][K]<100);
+                return 1+Count(upper[b][H][K]*(h==k?2.:4.)*2.50662829*steps*m*scale);
             };
             int &z=center[h][k];
             auto &S=lower[h][k];
@@ -462,22 +561,40 @@ Table price(int n,int m,int steps,int i,const vector<Matrix>&cdf,
                 S=max(rhs,(v-y)*den[h][k]);z=y;
             };
             improve(y);
-            if(k==NS){
-                direct.finish(cap,cdf[band][h][k],upper[band][h][k]);
-                fresh.finish(cap,cdf[band][h][k],upper[band][h][k]);
+            if(h==NS && k==NS){
+                direct.finish(cap,cdf[band][H][K],upper[band][H][K]);
+                fresh.finish(cap,cdf[band][H][K],upper[band][H][K]);
             }
         }
     }
-    for(int h=NS;h>=0;h--)for(int k=h;k>=0;k--){
+    // First close the short rows, then one long end, then both.
+    for(int h=0;h<=(expanded?lastSlope:NS);h++)
+        for(int k=0;k<h;k++)out[k][h]=out[h][k];
+    auto join=[&](int h,int k){
+        if(skip(h) || skip(k)){
+            out[h][k]=out[k][h]=out[skip(h)?NS:h][skip(k)?NS:k];
+            return;
+        }
         int v=max(out[h][k],tab[i][h][k]);
         if(h<NS)v=max(v,out[h+1][k]);
-        if(k<h)v=max(v,out[h][k+1]);
+        if(k<NS)v=max(v,out[h][k+1]);
+        if(h>NS){
+            v=max(v,out[basic(h)][k]);
+            if(h<lastSlope)v=max(v,out[h+1][k]);
+        }
+        if(k>NS){
+            v=max(v,out[h][basic(k)]);
+            if(k<lastSlope)v=max(v,out[h][k+1]);
+        }
         // In (29) each component must be certified on the search.
         // Require the one-step trial to win over the external seed.
         assert(v>tab[i][h][k]);
         out[h][k]=out[k][h]=v;
         assert(0<=v && v<=int(cube(double(i+1)/n)*unit/12)+1);
-    }
+    };
+    for(int h=NS;h>=0;h--)for(int k=h;k>=0;k--)join(h,k);
+    if(expanded)for(int h=lastSlope;h>NS;h--)for(int k=NS;k>=0;k--)join(h,k);
+    if(expanded)for(int h=lastSlope;h>NS;h--)for(int k=h;k>NS;k--)join(h,k);
     fee.direct=direct.result(cap,upper.back()[NS][NS]);
     fee.selected=max(fee.direct,fresh.result(cap,upper.back()[NS][NS]));
     assert(fee.selected<=int(cube(double(i+1)/n)*unit/12)+1);
@@ -490,6 +607,16 @@ constexpr int G=20,N=48,F=4*G+1,D=F+1;
 using Row=array<int,D>;
 using Pairs=array<Row,D>;
 Pairs v[96*N+1];
+// When entering the small table, either or both child walls may
+// extend through reachEnd. The two bits refer to new and old ends.
+Pairs longWall[3][12*N];
+template<int n> Pairs &input(int j,Box p){
+    if(n==N && j<12*N){
+        int flags=(4*(1-reachEnd)*p.l>=1)+2*(p.h*reachEnd<=.25);
+        if(flags)return longWall[flags-1][j];
+    }
+    return v[j];
+}
 constexpr int inf=1000000000;
 int label(double h){
     return min(F,max(0,2*G+int(ceil(h*G+1.e-8))));
@@ -513,8 +640,8 @@ template<int N> void propagate(int i){
         int t=i-j;
         Box p{max(.25,double(j)/(i+1)-1e-10),min(.5,double(j+1)/i+1e-10)};
         Box q{1-p.h,1-p.l};
-        auto &left=v[j];
-        auto &r=v[t-1],&s=v[t];
+        auto &left=input<N>(j,p);
+        auto &r=input<N>(t-1,q),&s=input<N>(t,q);
         floor=min(floor,left[F][F]+min(r[F][F],s[F][F]));
         for(int w=-20;w<20;w++){
             double a=w*.125,b=(w+1)*.125;
@@ -575,21 +702,37 @@ int extend(){
         assert(scanf("%d%d",&caps[i][0],&caps[i][1])==2);
         assert(0<=caps[i][0] && caps[i][0]<=caps[i][1] && caps[i][1]<unit);
     }
+    // Match every intersecting quarter-unit signal interval by squaring
+    // four times the signal, so d^2 <= length^3 <= (d+1)^2.
+    const auto price=Profile::prices();
+    for(int i=12;i<24;i++){
+        int lower=inf;
+        for(int d=40;d<120;d++)
+            if(d*d<=(i+1)*(i+1)*(i+1) && i*i*i<=(d+1)*(d+1))
+                lower=min(lower,price[d-40]);
+        assert(0<lower && lower<=unit);
+        for(int &value:caps[i])value=max(value,lower);
+    }
     for(int i=96;i<384;i++){caps[i][0]=106122;caps[i][1]=325000;}
     for(int j=3*192;j<12*192;j++){
         Table tab;
-        for(int h=0;h<=NS;h++)for(int k=0;k<=h;k++){
+        for(int h=0;h<=lastSlope;h++)for(int k=0;k<=h;k++){
             int z;
             assert(scanf("%d",&z)==1 && 0<=z && z<500*unit);
             tab[h][k]=tab[k][h]=z;
         }
         int i=j/(192/N);
-        auto &a=v[i];
-        if(j%(192/N)==0)for(auto &r:a)r.fill(inf);
-        Row id;
-        for(int h=0;h<D;h++)id[h]=label(double(j)/192,double(j+1)/192,h);
-        for(int h=0;h<D;h++)for(int k=0;k<D;k++)
-            a[h][k]=min(a[h][k],tab[id[h]][id[k]]);
+        Row id[2];
+        for(int h=0;h<D;h++){
+            id[0][h]=label(double(j)/192,double(j+1)/192,h);
+            id[1][h]=farther(id[0][h]);
+        }
+        for(int flags=0;flags<4;flags++){
+            auto &a=flags?longWall[flags-1][i]:v[i];
+            if(j%(192/N)==0)for(auto &r:a)r.fill(inf);
+            for(int h=0;h<D;h++)for(int k=0;k<D;k++)
+                a[h][k]=min(a[h][k],tab[id[flags&1][h]][id[flags>>1][k]]);
+        }
     }
     sweep<N>(12,96);
     // Replace groups of four fine cells in increasing order. The
@@ -615,6 +758,11 @@ int main(int argc,char **argv){
     bool trace=argc==2 && !strcmp(argv[1],"--pressure");
     assert(argc==1 || trace);
     expanded=!trace;
+    if(trace){
+        slopes.fill(2.);
+        const double coarse[legacy]={-1.5,-1.,-.75,-.5,-.25,0.,.25,.5,.75,1.,1.5,2.};
+        copy_n(coarse,legacy,slopes.begin());
+    }
     constexpr int n=16,m=64,k=32,pan=8,first=24,last=192,div=12;
     History table(last*div);
     for(auto &v:table){
@@ -649,14 +797,22 @@ int main(int argc,char **argv){
             upper[h-bottom]=cumulative<true>(A.h,t.l);
         }
         upper.back()=cumulative<true>(A.h,2.);
+        // No child lies in this group. Make the initial tail gain
+        // explicit so that the fine cells can be priced in parallel.
+        #pragma omp parallel for schedule(dynamic)
         for(int t=div*i;t<div*(i+1);t++){
-            table[t]=price(div*n,m,k,t,cdf,data,table,ratio,upper,trace && t==1368,!trace);
+            auto local=data;
+            if(t%div)for(auto &r:local.front())
+                r.g=max(0.,4*sq(signal(double(t-1)/(n*div)))*r.p.l*(1-r.p.l)-epsilon);
+            table[t]=price(div*n,m,k,t,cdf,local,table,ratio,upper,trace && t==1368,!trace);
+        }
+        for(int t=div*i;t<div*(i+1);t++){
             if(trace){
                 if(t==1368)return 0;
                 continue;
             }
             printf("%d",t);
-            for(int h=0;h<=NS;h++)for(int l=0;l<=h;l++)
+            for(int h=0;h<=lastSlope;h++)for(int l=0;l<=h;l++)
                 printf(" %d",table[t][h][l]);
             printf(" %d %d\n",credits[t].direct,credits[t].selected);
         }

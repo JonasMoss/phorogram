@@ -78,7 +78,7 @@ template<int sign> double cap(double A,double t,double low=0,double high=0,doubl
     }
     return clamp(ans*(2/norm)*(1+sign*1.e-9)+sign*1.e-8,0.,1.);
 }
-// Lower prices in millionths on signal intervals of width 1/2.
+// Lower prices in millionths on signal intervals of width 1/4.
 array<int,80> prices(){
     array<int,80> result;
     #pragma omp parallel for schedule(dynamic)

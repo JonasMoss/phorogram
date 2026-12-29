@@ -99,18 +99,19 @@ def fresh_blocks(prices):
     """Full-mass prices in millionths. Keep the root noise separate."""
     n=r.N
     assert n==192 and SCALE==10**6 and 36342**3 < 48*10000**3
-    for i in range(288,1044):
+    for i in range(288,1106):
         direct,selected=prices[i]
         assert 0<=direct<=selected<=((i+1)**3*SCALE)//(12*n**3)+1
     assert 697**3 < 48*n**3 < 698**3
     print("fresh matched residual",prices[697],flush=True)
-    assert prices[697][0]>=2267632 and prices[697][1]>=2271687
+    assert prices[697][0]>=2315706 and prices[697][1]>=2319278
 
     def normalized(a,b):
         return min(((prices[i][1]+SCALE)*36342*n//(10000*(i+1)),i)
                    for i in range(a,b+1))
-    for a,b,bound in [(458,1043,3001654),(460,1035,3006109),
-                      (480,960,3030264),(495,990,3052646)]:
+    for a,b,bound in [(446,1105,3000432),(451,1094,3010060),
+                      (460,1087,3020047),(480,1055,3047804),
+                      (495,990,3072534)]:
         answer=normalized(a,b)
         print("fresh normalized",a,b,answer,flush=True)
         assert answer[0]>=bound
@@ -121,7 +122,7 @@ def fresh_blocks(prices):
             return (prices[i][1]-(k-1)*SCALE
                     + (-(i+1)**3*SCALE)//(12*n**3*k*k))
         return max(margin(2),margin(3)),i
-    for a,b,bound in [(576,1008,48504),(558,1043,3504)]:
+    for a,b,bound in [(576,1055,77661),(556,1091,21304),(549,1102,46)]:
         result=min(gap(i) for i in range(a,b+1))
         print("fresh excess over two or three equal bins",a,b,result,flush=True)
         assert result[0]>=bound
@@ -140,6 +141,32 @@ def line_caps(caps):
     return [low*SCALE//r.UNIT,high*SCALE//r.UNIT]
 
 
+def offsets(cost):
+    """Push the 0.325 offset back one more factor of two in length."""
+    n=12
+    assert SCALE==10**6 and len(cost)==288*n
+    # Unrestricted prices suffice. At all these splits the average
+    # local payment is at least 0.325 under the incoming restrictions.
+    for i in range(384*n,768*n):
+        cost[i]=325000+min(cost[j]+min(cost[i-j],cost[i-j-1])
+                           for j in range(i//4,i//2+1))
+    minima=[]
+    for first,last,extra in [(96,192,SCALE),(192,384,325000),(384,768,325000)]:
+        row=min(((cost[i]+extra)*363*n//(100*(i+1)),i)
+                for i in range(first*n,last*n))
+        print("unrestricted",first,last,"minimum and cell",row,flush=True)
+        minima.append(row[0])
+    # Exact minimum before rounding the quotient. A split into
+    # two copies of cell 2331 is allowed throughout cell 4663
+    # by taking halves. Its upper endpoint doubles exactly.
+    assert cost[2331]==102600442
+    assert cost[4663]==2*cost[2331]+325000
+    assert (cost[2331]+325000)*n*291500000==154388163*2332*SCALE
+    assert all((cost[i]+325000)*2332 >= (cost[2331]+325000)*(i+1)
+               for i in range(192*n,768*n))
+    return minima
+
+
 def extend_slopes(program,pairs,large):
     """Use physical endpoint slopes in both orientations through length 384."""
     assert r.N==192 and r.UNIT==r.mid.UNIT
@@ -149,18 +176,42 @@ def extend_slopes(program,pairs,large):
     process=run([program,"--extend"],input=raw,text=True,stdout=-1,check=True)
     rows=iter(process.stdout.splitlines())
     results=[]
+    coarse={}
     for n,first,last,offset in ((48,12,96,SCALE),(12,96,384,325000)):
         best=None
         for j in range(first*n,last*n):
             cells,index,cost=map(int,next(rows).split())
             assert cells==n and index==j and 0<=cost<500*SCALE
+            if n==12:
+                coarse[j]=cost
             val=(cost+offset)*363*n//(100*(j+1)),j
             if best is None or val<best:
                 best=val
         results.append(best[0])
         print("slope cells per unit",n,"minimum and cell",best,flush=True)
     assert next(rows,None) is None
-    return results
+    assert results[1]>=1912515
+    return results[0],offsets(coarse)
+
+
+def check_prices(data,index,seed):
+    """Check the slope and support order on both sides of the triangle."""
+    assert len(data)==595
+    def value(x,y):
+        h,k=max(x,y),min(x,y)
+        return data[h*(h+1)//2+k]
+    # At either reach a larger finite slope is a weaker restriction.
+    # The longer reach also implies the quarter at the same slope.
+    for k in range(34):
+        for h in range(20):
+            assert value(h,k)>=value(h+1,k)
+        for h in range(21,34):
+            assert value(h,k)>=value(h-21,k)
+            if h<33:
+                assert value(h,k)>=value(h+1,k)
+    assert value(20,20)>=seed
+    assert value(21,21)<=((index+1)**3*SCALE)//(12*r.N**3)+1
+    return value(20,20)
 
 
 def locations(program,full,large,*,pressure=False):
@@ -199,23 +250,22 @@ def locations(program,full,large,*,pressure=False):
     for j,line in enumerate(rows,288):
         index,*data,direct,selected=map(int,line.split())
         fresh[j]=(direct,selected)
-        assert index==j and len(data)==91
+        assert index==j
         pairs[j]=data
-        # Lower triangle, monotone in each slope, with free/free last.
-        for h in range(13):
-            start=h*(h+1)//2
-            row=data[start:start+h+1]
-            assert row==sorted(row,reverse=True)
-            assert all(data[start-h+k]>=row[k] for k in range(h))
-        assert data[-1]>=base[j]
-        assert data[0]<=((j+1)**3*SCALE)//(12*r.N**3)+1
-        updated[j]=max(updated[j],data[-1]*r.UNIT//SCALE)
+        price=check_prices(data,j,base[j])
+        if j==1368:
+            assert price>=3297779
+        updated[j]=max(updated[j],price*r.UNIT//SCALE)
     fresh_blocks(fresh)
     near=r.mid.stats([v+r.UNIT for v in updated],1,12*r.N)
     print("below length 12 from cell 1",near,flush=True)
-    middle,far=extend_slopes(program,pairs,large)
-    assert near[0]>=2004459 and middle>=1782979 and far>=1754580
-    assert 36342*min(far,middle,near[0])>36300*1756610
+    middle,tail=extend_slopes(program,pairs,large)
+    assert near[0]>=2156700 and middle>=1942334
+    assert all(v>=b for v,b in zip(tail,(1936880,1922569,1922569),strict=True))
+    assert 3634241**3 < 48*SCALE**3
+    assert 3634241*154388163 > 1924815*291500000
+    assert 363*154388163*2650000000==100*291500000*5094809379
+    assert min(middle,near[0],tail[0])*2650000000>5094809379*SCALE
 
 
 def main(paired=None, *, tangents=False,pin=None,program=None,pressure=False):

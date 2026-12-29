@@ -192,6 +192,8 @@ open OracleCount.Cart
 #print axioms Layers.restore_tangents
 #print axioms Layers.restore_heights
 #print axioms Layers.restore_locations
+#print axioms Layers.scalar_repeat
+#print axioms Layers.paid_offset
 #print axioms Layers.restore_lines
 #print axioms Layers.slope_balance
 #print axioms Layers.slope_remote
@@ -422,6 +424,8 @@ open OracleCount.Cart
 #print axioms WallStep.excursion_order
 #print axioms WallStep.excursion_project
 #print axioms WallStep.excursion_tent
+#print axioms WallStep.retained_prefix
+#print axioms WallStep.retained_remote
 #print axioms Wedge.partial_credit
 #print axioms Wedge.compensate_switch
 #print axioms Wedge.envelope

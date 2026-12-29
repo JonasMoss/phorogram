@@ -1395,4 +1395,36 @@ theorem excursion_tent {a b k e u m : ℝ}
   have ht := mul_le_mul_of_nonneg_left he hb
   nlinarith [sq_le_sq₀ hk (hk.trans ha) |>.mpr ha]
 
+/-- For the raw shortfall in (66) of cart-walls.md the mass
+ratio starts at most one. Here x is the signed lower payment
+per strip, s the nonnegative balance, and l the running loss. -/
+theorem retained_prefix (n : ℕ) (x r s l : ℕ → ℝ)
+    (hs : s 0 = 0) (hl : l 0 = 0) (h0 : r 0 ≤ 1)
+    (hr : ∀ i, i < n → r (i+1) ≤ r i)
+    (hp : ∀ i, i < n → s (i+1) = max 0 (s i+x i))
+    (hq : ∀ i, i < n → l (i+1) = l i + max 0 (-(s i+x i))) :
+    0 ≤ s n ∧ r n ≤ 1 ∧
+    r n*s n-l n ≤ ∑ i ∈ Finset.range n, r (i+1)*x i := by
+  induction n with
+  | zero => simp [hs, hl, h0]
+  | succ n ih =>
+    obtain ⟨ha,hb,hc⟩ := ih (fun i h => hr i (Nat.lt_succ_of_lt h))
+      (fun i h => hp i (Nat.lt_succ_of_lt h))
+      (fun i h => hq i (Nat.lt_succ_of_lt h))
+    have h := hr n (Nat.lt_succ_self n)
+    have hu := h.trans hb
+    have hz := joint_column (x := x n) h hu ha
+    rw [hp n (Nat.lt_succ_self n), hq n (Nat.lt_succ_self n),
+      Finset.sum_range_succ]
+    exact ⟨le_max_left _ _, hu, by linarith⟩
+
+/-- Conversion of the remote line weight in (67). v = sqrt p,
+h is the parent slope and a is the pin term in the child slope. -/
+theorem retained_remote {v p : ℝ} (hp : v^2 = p) (hv : 0 < v)
+    (h a y : ℝ) :
+    max 0 (v*h-a-p*y) = v*max 0 (h-a/v-v*y) := by
+  rw [mul_max_of_nonneg _ _ hv.le, mul_zero, ← hp]
+  congr 1
+  field_simp
+
 end OracleCount.Cart.WallStep

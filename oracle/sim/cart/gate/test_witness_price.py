@@ -146,6 +146,17 @@ class WitnessPrice(unittest.TestCase):
         self.assertEqual(bounds,[978,968,954,936,911,879,838,787])
         self.assertGreater(sum((2*i+1)*p*p for i,p in enumerate(bounds)),48*10**6)
 
+    def test_pair_table(self):
+        from propagate_long import check_prices
+        value=[20-i for i in range(21)]+[21-i for i in range(13)]
+        table=[a+b for i,a in enumerate(value) for b in value[:i+1]]
+        self.assertEqual(check_prices(table,288,0),0)
+        # The long line through the first slope must dominate its short
+        # counterpart even when the other endpoint is free.
+        table[21*22//2+20]=19
+        with self.assertRaises(AssertionError):
+            check_prices(table,288,0)
+
     def test_pressure(self):
         with Path(__file__).with_name('pressure.txt').open() as f:
             boxes=pressure_data(f)
