@@ -3135,9 +3135,11 @@ minimax claim over all of $\ell^2$.
   reduce the bracket to pair scans and a low-price trial (**Lean, conditional**).
   The [fixed sample scan](likelihood-count.md#fixed-sample-spacings-in-lean)
   is **Lean** for disjoint large-deviance pairs, uniformly over blocks.
-  Its application to centred gain is **Lean, conditional**. Next bound
-  the one-bin log residual at the two price slopes, then tackle the
-  low-price trial and the two motions.
+  Its application to centred gain is **Lean, conditional**. The
+  [residual bound](likelihood-count.md#residual-bounds-in-lean) is **Lean**
+  under a true mass cap. Next deduce that cap from observed counts,
+  check the two price budgets, one-bin reward and block errors, then
+  tackle the low-price trial and the two motions.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.
 * **Next Lean step.** Prove the joint factorial moment limit for

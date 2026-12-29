@@ -3401,13 +3401,56 @@ any occupied bin of admissible width in $[0,1]$,
 $$
  F_I-A_I=\sum_{X_i\in I}\big[\log f((u+v)/2)-\log f(X_i)\big].
 $$
-The remaining probability work for this comparison is to control
-these one-bin bounds at the two price slopes, including the
-length-dependent bias term. The fixed-sample comparison does not
-supply the independent-block representation used for concentration
-of perturbed scores. Build with
-<code>lake build HistogramAIC.LikelihoodPile</code>.
 No human has read this proof.
+
+#### Residual bounds in Lean
+
+**Lean.** For $n$ iid draws from $f(x)=1/2+x$ on $[0,1]$, write $G$
+for its CDF. Let $h=1/k$ for an integer $k\ge4$, with $2nh\ge1$.
+There is an absolute $M$ and a random nondecreasing function $U$ with
+$U(1)-U(0)$ integrable and
+$$
+ E[U(1)-U(0)]\le M\sqrt{2nh}.
+$$
+Almost surely, simultaneously for occupied bins $I=(u,v]$ with both
+ends observed, $v-u\ge1/n$ and $G(v)-G(u)\le h$,
+$$
+ F_I-A_I\le U(v)-U(u)-n(v-u)^3/96.
+$$
+See [<code>Rate.mesh_residual</code>](../lean/HistogramAIC/LikelihoodEnvelope.lean).
+Thus disjoint fitted bins share the same total error budget.
+
+The [deterministic bound](../lean/HistogramAIC/LikelihoodResidual.lean)
+<code>Rate.residual_upper</code> first gives the cubic term plus
+$4D(v-u)$ for any such bin in $[0,1]$, where $D\ge0$ bounds
+$|\#\{i:u<X_i<t\}-n(G(t)-G(u))|$ for all $u<t\le v$.
+The cubic comes from integrating the loss of replacing the density by
+its bin average. Integrating the count error against the derivative
+of $\log f$ controls the random remainder.
+<code>Rate.window_residual</code> applies the fixed-sample maximal
+inequality in a CDF window of length $2h$, allowing one observation
+at the left cut. Overlap windows at step $h$ and integrate each
+window's error bound against twice the CDF increment inside it.
+The sum gives $U$ since $f\ge1/2$.
+
+**Lean.** Under the same sampling and mesh assumptions, for $T>0$,
+[<code>Rate.price_residual</code>](../lean/HistogramAIC/LikelihoodEnvelope.lean)
+gives a measurable exceptional set of probability at most
+$M\sqrt{2nh}/T$. Outside it one nondecreasing $U$ with
+$U(1)-U(0)\le T$ satisfies the observed-end residual inequality in
+<code>Rate.iid_block_pack</code> for the bins above, simultaneously for
+every integer $p\ge0$ and real $a,b$ admitting $\rho\ge0$ with
+$$
+ b\le n\rho^2/96,\qquad \max(0,b\rho)\le a-(p+1)/2.
+$$
+For lengths above $\rho$ the cubic absorbs the slope. For shorter
+bins the price slack suffices. No human has read these proofs.
+Build with <code>lake build HistogramAIC.LikelihoodEnvelope</code>.
+
+The scan uses an observed count cap. It remains to justify a suitable
+mass cap from it, check the price budgets and the separate one-bin
+reward bound, and control the block errors in the bracket. This does
+not supply the independent blocks for concentration of perturbed scores.
 
 #### Training comparison in Lean
 
