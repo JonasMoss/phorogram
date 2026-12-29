@@ -48,7 +48,10 @@ bound](#how-unequal-the-widths-must-be) quantifies how much
 the noise would have to fall in any counterexample. The
 [resampling comparison](#resampling-the-bin-heights-at-an-area-maximiser)
 gives a sharp finite-horizon restriction for cuts selected by
-the area objective. For menus of tree prunings,
+the area objective. The correction has strict slack on long
+intervals at [positive prices in the remaining region](#a-price-correction-that-survives-long-horizons)
+and at [zero price](#strictness-at-zero-price-on-long-horizons).
+For menus of tree prunings,
 a [joint bound on width cost and noise](knot-stein.md#how-much-width-cost-must-remain)
 is cubic in the width cost for small costs, and this power is sharp.
 A [fitting-score bound](knot-stein.md#why-preassigned-trees-miss-the-free-optimum)
@@ -382,6 +385,310 @@ no tie almost surely and common Brownian suprema give domination.
 This example concerns the area maximiser on a short horizon. The
 sign for the [original penalised fit](knot-tilt.md#what-to-measure)
 at large horizons is a separate question.
+
+### A price correction that survives long horizons
+
+**Proposition (Paper).** In the notation of (RN), if $t^{2/3}d\le8/3$
+and $0<t\lambda\le3/2$, then
+$$
+ \liminf_{L\to\infty}\frac{E[N_{\pi_t}-m_{\pi_t}+t C_{\pi_t}/2]}{L}
+ \ \ge\ \liminf_{L\to\infty}\frac{E W(D_{\pi_t})}{L}
+ \ >\ \frac{t^{5/3}\lambda}{2000}.
+$$
+An independent AI agent checked the argument and constants.
+No human has read this.
+
+The first inequality is the finite-horizon price correction above.
+For the second, change coordinates to $y=t^{2/3}x$ and Brownian
+motion $t^{1/3}W(x)$. This sends $tG_t$ to $G_1$ with price
+$t\lambda$ and preserves $W(D_{\pi_t})$ since the jumps of the
+new $D$ are $t^{-1/3}$ times the old jumps. It suffices to take $t=1$.
+
+**Localising the correction.** Write $\pi=\pi_1$, $\alpha=\lambda/512$,
+and $K_\sigma(x)=(x-a)(b-x)$ on each bin $[a,b]$ of a trial partition
+$\sigma$. Write $f_\sigma=1_{\{K_\sigma>16\}}$. Define
+$$
+ A_\sigma(x)=\tfrac12\int_a^b f_\sigma-\int_a^x f_\sigma,
+ \qquad h_\sigma=D_\sigma+3\alpha A_\sigma-\alpha q_\sigma .
+$$
+The jumps of $h_\sigma$ are nonnegative. Indeed a bin of length $u$
+contributes $\sqrt{(u^2-64)_+}\ge(u-8)_+$ to $\int f_\sigma$.
+At neighbouring widths $u,v$ set $z=(u+v)/2$. The required bound is
+$$
+ z-512/(uv)\le z-512/z^2\le3(z-8)_+
+ \le\tfrac32[(u-8)_++(v-8)_+] .
+$$
+The middle inequality follows by concavity and the tangent at $8$.
+
+Inside bins $h_\sigma$ has derivative $-3\alpha f_\sigma$.
+For any two partitions $\sigma,\rho$, integrating by parts gives
+$$
+ 2\langle q_\sigma-q_\rho,h_\sigma-h_\rho\rangle
+ \ge 3\alpha\int_0^L(K_\sigma-K_\rho)(f_\sigma-f_\rho)\,dx\ge0 .
+$$
+Indeed $K_\sigma'=2(q_\sigma-x)$ and the omitted terms are the
+jumps of each $h$ times the other partition's $K$. As in (RC),
+use finite menus and weights $p_\sigma$ proportional to
+$\exp(\beta G_{1,\sigma})$. Gaussian integration by parts gives
+$$
+ E\sum_\sigma p_\sigma W(h_\sigma)
+ =\beta E\sum_{\sigma,\rho}p_\sigma p_\rho
+   \langle q_\sigma-q_\rho,h_\sigma-h_\rho\rangle\ge0 .
+$$
+Take $\beta\to\infty$, then the dense-menu limit. All terms are
+continuous in the cuts at fixed count and dominated as before.
+For $A_\sigma$ this follows also from the next display. Consequently
+$$
+ E W(D_\pi)\ge\alpha(E C_\pi/2-3 E W(A_\pi)).
+$$
+
+**A tail bound for long bins.** On a bin $[a,b]$, write $U(x)$
+for $W(x)$ minus its chord from $a$ to $b$. Since the support of
+$f_\pi$ in each bin is symmetric, integration by parts gives
+$$
+ W(A_\pi)=\int_0^L f_\pi(x) U(x)\,dx .
+$$
+We show $E W(A_\pi)/L<0.0005$. Extend $W$ to a two-sided Brownian
+motion. First consider a point $x$ of the support with distances
+$u=x-a$, $v=b-x$ both at least $d$. Splitting at $x$ cannot improve
+$G_1$, so
+$$
+ U(x)\ge uv/2-\lambda/(u+v).
+$$
+For fixed $x$ let $B_-(p)=p[W(x)-W(x-1/p)]$ and
+$B_+(q)=q[W(x)-W(x+1/q)]$ for positive arguments. These are
+independent Brownian motions by time inversion. Put
+$$
+ S_x=\sup_{p>0}[B_-(p)-4p]+\sup_{q>0}[B_+(q)-4q].
+$$
+The two suprema are independent exponentials of rate $8$ by
+Brownian hitting probabilities. At $p=1/u,q=1/v$, put $y=p+q$.
+Since $pq<1/16$ and $pq\le y^2/4$,
+$$
+ S_x\ge yU(x)-4y\ge\max(8y,2/y)-0.1-4y\ge1.9 .
+$$
+For $y\le1/2$ this gives $2/y\le S_x+2.1$, and the latter holds
+also for $y\ge1/2$ since $S_x\ge1.9$. Hence on the points in question,
+$$
+ U(x)\le Q(S_x),\qquad Q(s)=4+s(s+2.1)/2 .
+$$
+
+If $u<d$, reflect $x$ to $z=a+2d-u$. The bin length exceeds
+$8\ge3d$, so both distances at $z$ are at least $d$ and
+$K_\pi(z)\ge K_\pi(x)$. By subtracting the chord from $a$ to $z$,
+$$
+ U(x)\le \frac{u}{2d-u}U(z)+R_-(z)\le Q(S_z)+R_-(z),
+$$
+where $R_-(z)$ is the Brownian range on $[z-2d,z]$.
+Use $R_+(z)$ on $[z,z+2d]$ at the opposite end. Each reflection
+preserves length and is injective on its side, so
+$$
+ W(A_\pi)\le\int_0^L 1_{\{S_x\ge1.9\}}
+        [3Q(S_x)+R_-(x)+R_+(x)]\,dx .
+$$
+At each fixed $x$ the gamma density $64s e^{-8s}$ gives
+$P(S_x\ge1.9)<0.000005$ and
+$E[Q(S_x)1_{\{S_x\ge1.9\}}]<0.00005$ by integration by parts.
+Reflection and the bound by twice the largest absolute displacement
+give $P(R_\pm(x)>r)\le2e^{-r^2/(16d)}$. Truncate at $24$ and integrate
+the upper tail. The expected contribution of either range is below
+$$
+ 24(0.000005)+(16d/24)e^{-36/d}<0.00015 .
+$$
+These numerical bounds use only $d\le8/3$ and, for example, the
+degree $40$ lower Taylor sum for the exponential at positive arguments.
+This proves the asserted tail estimate.
+
+**A lower bound for the selected linear term.** Set
+$b=\max(d,(3\lambda)^{1/3})\le8/3$, $w=1/2$ and $D=b+w$.
+Every partition pays at least $b^2/6+\lambda/b$ per unit length
+in $2B+\lambda m$, by minimising the cost per length of a single
+bin. To compare area scores, put one knot $s_i=iD+\tau_i$ at the
+Brownian minimum of each $[iD,iD+w]$, for
+$1\le i\le\lfloor L/D\rfloor-1$. Gaps are at least $b$,
+including the gaps to the two endpoints. The $\tau_i$ are independent
+and identically distributed. Since $E(\tau_{i+1}-\tau_i)^2\le w^2/2$
+and odd moments of the difference vanish, the limiting upper cost
+of $2B+\lambda m$ per unit length is at most
+$D^2/6+w^2/4+\lambda/D$.
+
+By integration by parts an interior knot contributes
+$-(s_{i+1}-s_{i-1})W(s_i)$ to $C$, apart from the common integral
+of mean zero. Reflection gives $E W(s_i)=-\sqrt{2w/\pi}$.
+The covariance of $\tau_{i+1}$ with $W(s_i)$ vanishes and that
+of $\tau_{i-1}$ with $W(s_i)$ equals its covariance with the increment
+on the preceding search window, at least $-w^{3/2}/2$ by Cauchy.
+Boundary contributions are $O(\sqrt L)$ in mean absolute value.
+By optimality and the cost lower bound,
+$$
+ \liminf_{L\to\infty}E C_\pi/L
+ \ge 2\sqrt{2w/\pi}-w^{3/2}/(2D)-(D^2-b^2)/6-w^2/4>0.52 .
+$$
+Here $\pi$ in the square root is the circle constant. For the last
+inequality use $2/\sqrt\pi>1.128$, $1/(4\sqrt2)<0.177$ and
+concavity of the lower bound in $b$ on $[0,8/3]$. Finally
+$(0.26-3(0.0005))/512>1/2000$, as required.
+
+### Strictness at zero price on long horizons
+
+**Proposition (Paper).** At any fixed $d,t>0$ and $\lambda=0$,
+$$
+ \liminf_{L\to\infty}
+ \frac{E[N_{\pi_t}-m_{\pi_t}+tC_{\pi_t}/2]}{L}>0 .
+$$
+Thus (RN), sharp at $L=2d$, has a strictly positive asymptotic
+margin per unit length. The sign of $E(N_{\pi_t}-m_{\pi_t})$ remains
+open here. An independent AI agent checked this proof.
+No human has read this.
+
+Rescale to floor one by $x=du$ and Brownian motion $W(du)/\sqrt d$.
+Then $N,m$ are unchanged, the new slope is $td^{3/2}$, and the
+product of the slope and $C$ is preserved. Rename the new slope
+$t$. Write $Y(x)=tx^2/2+W(x)$ and $g_\pi=tq_\pi+P_\pi W$ for its
+bin slopes. By the merge test these are nondecreasing at every
+area maximiser.
+
+**The variance from moving a cut.** Start with a finite set of
+permitted cut positions, using all feasible partitions with these
+cuts. In Gaussian coordinates spanning the bin spaces, two winning
+regions separated by a facet carry partitions $\pi,\sigma$.
+Write $n=q_\pi-q_\sigma$ and $d\gamma$ for the standard Gaussian
+density times surface measure there. As in (RN), integration by
+parts gives
+$$
+ E[N_{\pi_t}-m_{\pi_t}+tC_{\pi_t}/2]
+ =\sum_{\rm facets}\int
+ \frac{\langle n,g_\pi-g_\sigma\rangle}{\|n\|}\,d\gamma .
+$$
+On the left $\pi_t$ temporarily denotes the finite-menu winner.
+Each integrand is nonnegative, since
+$$
+ 2\langle n,g_\pi-g_\sigma\rangle
+ =\sum_{s\in\pi}\Delta g_\pi(s) K_\sigma(s)
+  +\sum_{s\in\sigma}\Delta g_\sigma(s) K_\pi(s),
+$$
+where the sums are over interior cuts, and
+$K_\sigma(x)=(x-a)(b-x)$ on each $\sigma$-bin $[a,b]$.
+
+We exhibit a local event on which three cuts of *every* maximiser
+are pinned to short intervals, their slope jumps are large and
+varying one normal coordinate moves the middle cut. We use disjoint
+blocks of length $16$, writing $x$ relative to the centre of each
+block. For the next construction subtract the value of $Y$ and
+the deterministic linear term at the centre. The resulting process
+is $tx^2/2$ plus Brownian increments from that centre. Extend the
+Brownian path to the whole line.
+
+**A positive-probability event.** Fix $a=0.01$, $\epsilon=10^{-5}$,
+$\eta=10^{-4}$. Define $P$ as the even convex polygonal function
+with $P(0)=0$, flat on $[-a,a]$, whose slope jumps by $1/2$ at
+$\pm a$, by one at $\pm1.5,\pm3,\pm4.5$, and by $\eta$ at
+$\pm7$. It is affine beyond these kinks. Take the normal coordinate
+$Z=W(v)$ with $v=1_{[-a,a]}/\sqrt{2a}$ and write
+$V(x)=\int_0^x v(s)\,ds$. The event
+$$
+ \mathcal E=\{Y-ZV\ge P-\epsilon\text{ everywhere},
+ \quad |Y-ZV-P|\le\epsilon\text{ on }[-8,8]\}
+$$
+is independent of $Z$ and has a probability $p_t>0$ independent of
+the block location. Indeed the target $P-tx^2/2$ on any compact
+interval is continuous, vanishes at zero and has zero increment
+on $[-a,a]$. The Brownian uniform support property, followed by
+subtracting the coordinate times $V$, gives positive probability
+of approximation within $\epsilon/2$ on that interval. Take the
+interval large enough that $P-tx^2/2$ decreases outwards at slope
+at least one beyond both ends. Conditional on the compact interval,
+independent exterior increments stay above a line of slope minus
+one starting $\epsilon/2$ below their starting value with strictly
+positive probability, by Brownian hitting probabilities.
+
+For $|Z|\le z_0=\sqrt{2a}/2$, the function $P_Z=P+ZV$ is convex.
+Its jumps at $-a,a$ are nonnegative and sum to one, and at the two
+extremes of $Z$ only one such jump is present. Include all the
+displayed kink positions and zero among the permitted cuts in
+each block. Assume $\mathcal E$ and $|Z|\le z_0$ below.
+
+**Pinning the cuts.** There is a cut within distance one of each
+of $\pm7$. Otherwise at that kink the spanning bin could be split.
+Its chord exceeds $Y$ there by at least $\eta/2-2\epsilon>0$,
+since both distances to the ends are at least one and the convex
+polygon's slope jump contributes at least $\eta/2$. Call the two
+cuts $u\in[-8,-6]$ and $w\in[6,8]$. Keep them fixed and replace
+all intervening cuts by $\pm1.5,\pm3,\pm4.5$ and zero. At
+$Z=\pm z_0$ use the sole central kink instead of zero. These
+replacements, denoted by $\rho$, are feasible.
+
+Area maximisation minimises the integral of the chord interpolant
+of $Y$. On $[u,w]$ replacing $Y$ by $P_Z$ changes each such integral
+by at most $(w-u)\epsilon$. Twice the polygonal interpolation
+error is the sum of each slope jump times $K$ there, by integrating
+a single kink. Consequently for any winner $\pi$,
+$$
+ \sum_{u<s<w}\Delta P_Z'(s)K_\pi(s)
+ \le\sum_{u<s<w}\Delta P_Z'(s)K_\rho(s)+64\epsilon
+ \le 5\eta+1.5a+64\epsilon .
+$$
+The two outer kinks, when present, each have one distance at most
+one and the other $2.5$. At $Z=\pm z_0$ omit the $1.5a$ term.
+If a point has no cut within distance $r\le1/2$ then its $K$
+is at least $r(1-r)$ by the floor. Thus each kink of unit mass and
+one central kink of mass at least $1/2$ has a cut within $0.04$,
+since twice the bound is below $0.04(1-0.04)$. At $Z=\pm z_0$,
+all these cuts are within $0.0025$ of their kinks. These seven
+cuts are consecutive by the floor.
+
+In particular the three cuts $s_{-1},s_0,s_1$ near $-1.5,0,1.5$
+have slope jumps at least $0.75$. Indeed each intervening bin
+between the seven cuts has length at least $1.4$. Its slope differs
+from the corresponding constant slope of $P_Z$ between the kink
+regions by at most $(0.04+0.06+2\epsilon)/1.4$. The possible
+overruns past an ordinary kink have length $0.04$, and that across
+the central region has length at most $0.06$, with a total slope
+change there of one.
+
+**Integrating the motion.** For two winners write $r_i$ for the
+displacement between their matched cuts with indices $i=-1,0,1$.
+Each $r_i\le0.1$ and $K_\sigma(s_i)\ge0.9 r_i$ at the corresponding
+$\pi$-cut. Also
+$$
+ \langle n,v\rangle^2\le\int_{-a}^a n^2\le 5\sum_{i=-1}^1 r_i .
+$$
+Indeed between the two middle cuts the midpoint difference is
+below two in absolute value. Elsewhere in $[-a,a]$ it is at most
+the average of two matched displacements. Thus the three terms
+at the $\pi$-cuts contribute at least
+$\langle n,v\rangle^2/20$ to $\langle n,g_\pi-g_\sigma\rangle$.
+These contributions add over disjoint blocks.
+
+For each block, integrate the resulting lower bound on its event
+$\mathcal E$ and $|Z|\le z_0$. Conditional on all coordinates
+orthogonal to $v$, the map $z\mapsto\langle q_{\pi_t(z)},v\rangle$
+is a nondecreasing step function, by maximising affine functions
+of $z$. The facet integral of
+$\langle n,v\rangle^2/\|n\|$ over this event is exactly the
+expectation over the orthogonal coordinates on $\mathcal E$ of
+the sum of its jumps in $[-z_0,z_0]$, each times the standard
+normal density there. To see this, project the facet along $v$.
+The surface Jacobian is $|\langle n,v\rangle|/\|n\|$, leaving the
+jump magnitude $|\langle n,v\rangle|$. Facets parallel to $v$
+contribute zero. Unused Brownian coordinates may be integrated
+independently, and intersections of facets project to null sets.
+
+At $z_0$ the middle cut is within $0.0025$ of $-a$ and at $-z_0$
+within $0.0025$ of $a$. At the former endpoint the midpoint is
+at least $0.7425$ on $[-a+0.0025,a]$ and at least $-0.7575$
+on the remaining interval of length $0.0025$. Use reflected bounds
+at the latter endpoint. Hence the total increase is at least
+$2(0.0175\cdot0.7425-0.0025\cdot0.7575)/\sqrt{0.02}>0.15$.
+The comparison holds for any ties at either endpoint and is
+unaffected by the block centre added back to the midpoints.
+
+The expected lower bound is therefore at least
+$\lfloor L/16\rfloor p_t\,0.15\varphi(z_0)/20$, with $\varphi$
+the standard normal density. Let the finite menus increase to a
+dense union as in (RC), retaining the specified cut positions.
+The left side converges by the same uniqueness and domination
+argument. Divide by $L$ and let $L$ tend to infinity.
 
 ## 3. A finite Brownian integral sufficient for a lower bound
 
