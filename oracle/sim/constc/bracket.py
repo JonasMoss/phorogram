@@ -84,12 +84,38 @@ def analyze(blocks):
     return lo, hi
 
 
+def implications(lo, hi):
+    """Transfer the outward-rounded interval using already certified inputs."""
+    from fractions import Fraction as F
+    from math import ceil, floor, isfinite
+    from bound import AVERAGED, GAMMA, down, up
+
+    if lo <= 0 or not isfinite(hi):
+        return
+    # Round the endpoints before applying the monotone formulas. All of
+    # the statistical statements below use the same coverage event.
+    a = F(floor(lo*100000), 100000)
+    b = F(ceil(hi*100000), 100000)
+    print(f'outward 95% interval [{float(a):.5f}, {float(b):.5f}]')
+    print('risk ratios', *(float(x)/(1.5/6**(1/3)) for x in (a,b)))
+    print('sample size factors', *(0.75/float(x)**1.5 for x in (b,a)))
+    # constant-c.md, averaged test and Proposition 12 respectively.
+    k, cost, error, norm, _, _ = map(F, AVERAGED)
+    beta = (k-(cost+b/3)/2-up(2*b*error/3))/norm
+    gap = max(0, down(F('0.8678')/3)-up(b))
+    deficit = max(0, (gap**2-F('0.000121'))/6)
+    print('statistical c lower limit', float(2*F(GAMMA)*beta))
+    print('with ground state uniqueness, c upper limit', float(F('1.1652')*(1-deficit)))
+
+
 def diagnostics(blocks, prefix):
     """Independent replication of the horizon check, then the longer contrast."""
     long = blocks[0][:,0,0,:]
     short = prefix[0][:,:,0,:]
     paths = np.column_stack((short[:,:,0], long[:,0]))
-    start = lambda x: x[...,1]*x[...,8] - (x[...,1]-10)*x[...,4]
+    def start(x):
+        return x[...,1]*x[...,8] - (x[...,1]-10)*x[...,4]
+
     if np.any(paths != paths[:,:1]) or not np.allclose(
             start(short), start(long)[:,None], rtol=0, atol=1e-9):
         raise ValueError('long and short paths have different prefixes')
@@ -117,5 +143,5 @@ if __name__ == '__main__':
     check_design()
     blocks, prefix = precision.datasets(__doc__, ('bracket.csv.gz', RUNS),
                                         ('prefix.csv.gz', PREFIX))
-    analyze(blocks)
+    implications(*analyze(blocks))
     diagnostics(blocks, prefix)

@@ -29,6 +29,11 @@ limiting Brownian cost. Lowercase $c$ is the [grid correction](../../notes/const
   the [window replication](prefix.csv.gz), the 59,904 rows in
   [ranges.csv.gz](ranges.csv.gz) and the [control variate](../placement/multilevel.txt)
   are tracked. No local run directory is needed.
+* **Simulation.** The [independent interval](../../notes/brownian-constant.md#paired-confidence-limits-without-extrapolation)
+  for $C$ is $[0.21743,0.22216]$ at 95% confidence under ideal sampling.
+  It includes boundary and time discretization allowances. The proof
+  of coverage and the slope sweep await independent review. No human
+  has read these additions. [Replay the calculations](#fine-grid-study).
 * **Lower bounds.** [Issue #39](https://github.com/JonasMoss/phorogram/issues/39)
   tracks the review. Start with [the edge argument in (22)](../../notes/brownian-constant.md#how-a-contact-changes-the-slope).
   Check that the extreme pairs at a multiple tie give the edge jump,
@@ -135,6 +140,7 @@ The following commands use NumPy and Node.js. They leave the stored data intact.
 
 ```sh
 python3 oracle/sim/constc/precision.py
+python3 oracle/sim/constc/bracket.py
 python3 oracle/sim/constc/test_precision.py
 python3 oracle/sim/constc/ranges.py
 node oracle/sim/constc/pilot.js
@@ -192,18 +198,37 @@ One output line of `adapt` is one path and one mesh $r=2^j$: seed, path, $j$, nu
 
 ## Fine-grid study
 
-From this directory, replay the [fixed design](precision.py) with
+From the repository root use `python3 oracle/sim/constc/test_precision.py`
+to check both stored studies in one command. The [tests](test_precision.py)
+repeat the primary estimate from its components and independently
+multiply the confidence factors with 50 decimal digits. Use
+[precision.py](precision.py) for forecasts and paired errors, and
+[bracket.py](bracket.py) for the [5,104 boundary costs](bracket.csv.gz)
+and their implications. The coverage argument assumes exact independent
+Brownian paths, exact ranges and exact minimization. The generator
+uses pseudorandom normals, truncated series and floating-point arithmetic.
+
+From this directory, run the first three commands below with
 Python 3.10 or newer and NumPy. Only the regeneration commands require
 a C++17 compiler with OpenMP. Use a fresh output directory to force a
 new run. An interrupted run can reuse complete batches in that directory.
 
 ```sh
 python3 precision.py
+python3 bracket.py
 python3 test_precision.py
 g++ -std=c++17 -O3 -ffp-contract=off -fopenmp precision.cpp -o /tmp/precision
 /tmp/precision --check
 OMP_NUM_THREADS=4 python3 precision.py /tmp/precision /tmp/study
+OMP_NUM_THREADS=4 python3 bracket.py /tmp/precision /tmp/study
 ```
+
+Allow several hours on four cores for full regeneration. The scripts
+sort rows independently of scheduling. Use the same C++ standard library
+to reproduce the normal generator. The primary study used the pinned
+solver in `c0e8fca1`. The long base used the joint solver in `f5de8732`,
+and subsequent paired batches used the faster cutoff in `e0a5abc3`.
+The latter starts the search with an explicit feasible partition.
 
 The [slope sweep](precision.cpp) checks both boundary conditions against
 exhaustive minimization, checks pinned costs and variation against the

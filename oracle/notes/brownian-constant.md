@@ -40,8 +40,9 @@ do not cover these sections. For a related rule on Brownian bridge excursions se
 
 **Simulation.** The estimated cost is $C\approx0.220$. See also [the continuous-height
 range calculation](constant-c.md#route-3-optimize-over-the-entire-range-of-each-cell),
-which estimates both $C$ and the grid correction $c$. The interval in
-section 6 is probabilistic.
+which estimates both $C$ and the grid correction $c$. The [paired experiment](#paired-confidence-limits-without-extrapolation)
+gives a 95% interval of $[0.21743,0.22216]$ under ideal sampling,
+including time discretization and finite-horizon effects.
 Neither endpoint above uses simulation. The [supporting-slope calculation](#3l-integrating-the-supporting-slopes)
 gives a separate one-sided statistical upper endpoint of $0.237763$
 under its stated random input model.
@@ -3005,6 +3006,12 @@ uses separate seeds and compares grids on identical paths.
 
 ## 6. Longer independent run
 
+The [paired calculation](#paired-confidence-limits-without-extrapolation)
+below gives the tighter interval. Both calculations use section 1
+to cover both boundary conditions.
+
+### Fixed height spacing
+
 **Simulation.** The [1024 paired costs](../sim/brownian_precision.csv) give means of
 0.218573 (free) and 0.219910 (pinned). Their midpoint is 0.219242
 with Monte Carlo SE 0.000497. The mean gap is 0.001337 (SE 0.000044).
@@ -3061,63 +3068,82 @@ the earlier resolution and eight at the new resolution, with offset
 
 ### Paired confidence limits without extrapolation
 
+**Simulation.** The [5,104 rows](../sim/constc/bracket.csv.gz) give
+**$0.21743\le C\le0.22216$ at 95% confidence** under the ideal model
+below. The unrounded width is $0.004712$, about a quarter of the
+width with fixed height spacing. The calculation uses neither a
+convergence exponent nor an estimate of the eventual boundary bias.
+
+| Stage | Free | Pinned |
+|---|---:|---:|
+| Estimated mean at 1024 cells per unit | 0.21914773 | 0.22042935 |
+| Limits for the clipped means | 0.21835054 | 0.22123039 |
+| Continuum limits, before outward rounding | 0.21743884 | 0.22215080 |
+
+No observed cost was clipped. The clip is still needed in the proof.
+On the upper side $b=0.471328$ to six decimals, $m-q>0.489999$
+and the tail allowance $2Hq$ is below $0.000000802$.
+A [separate calculation](../sim/constc/test_precision.py) multiplies
+the factors directly with 50 decimal digits. The endpoints agree
+within $10^{-14}$. This checks the arithmetic on saved rows only.
+
 **Paper.** No independent referee has checked this argument. No human
 has read this. Suppose paths are independent standard Brownian motions,
 the ranges are exact and the optimizations and arithmetic exact. Use
 one horizon $T$, with separate free and pinned costs per unit time
 $R_r$ at resolution $r$ and $U$ in the continuum. By section 1,
-$E U_{\\rm free}\\le C\\le E U_{\\rm pinned}$.
+$E U_{\rm free}\le C\le E U_{\rm pinned}$.
 
-On the same path $|\\sqrt{R_r}-\\sqrt{R_{r/2}}|\\le 1/r$. Move each pair
+On the same path $|\sqrt{R_r}-\sqrt{R_{r/2}}|\le 1/r$. Move each pair
 of neighboring midpoints to its common center, a distance $1/(2r)$,
 and use section 4. Their ranges intersect at the value of the path at
 the shared boundary, so their union is exactly the coarser range.
-For $g(x)=\\min(x,H^2)$ this gives $|g(R_r)-g(R_{r/2})|\\le 2H/r$.
+For $g(x)=\min(x,H^2)$ this gives $|g(R_r)-g(R_{r/2})|\le 2H/r$.
 
 Use independent batches at successive doublings. Each observation
 $X_{ij}$ at level $i$ is $g(R_r)-g(R_{r/2})$ on one path, except at
-the base where it is $g(R_{r_0})$. Thus $\\sum_i E X_{i1}=E g(R_{r_*})$
+the base where it is $g(R_{r_0})$. Thus $\sum_i E X_{i1}=E g(R_{r_*})$
 at the final resolution $r_*$. Take $s=1$ for free, $s=-1$ for pinned.
-Fix $a_i,\\lambda>0$ in advance (the centers $a_i$ may also be zero).
+Fix centers $a_i$ and a positive $\lambda$ in advance.
 With $n_i$ paths at each level require every factor below to be positive
-throughout its support. By independence and $1+x\\le e^x$,
+throughout its support. By independence and $1+x\le e^x$,
 $$
- P_s=\\prod_{i,j}\\left(1+\\frac{s\\lambda(X_{ij}-a_i)}{n_i}\\right),
- \\qquad
- E P_s\\le\\exp\\left(s\\lambda\\left[E g(R_{r_*})-\\sum_i a_i\\right]\\right).
+ P_s=\prod_{i,j}\left(1+\frac{s\lambda(X_{ij}-a_i)}{n_i}\right),
+ \qquad
+ E P_s\le\exp\left(s\lambda\left[E g(R_{r_*})-\sum_i a_i\right]\right).
 $$
 Markov's inequality gives a lower limit $L$ for free and an upper
 limit $A$ for pinned, each of the form
-$\\sum_i a_i+s(\\log P_s+\\log\\alpha)/\\lambda$ with error probability
-at most $\\alpha$. A union bound covers both tails, even using the same
+$\sum_i a_i+s(\log P_s+\log\alpha)/\lambda$ with error probability
+at most $\alpha$. A union bound covers both tails, even using the same
 paths for both boundary conditions.
 
 The clipped root is a contraction of the root. Section 4 and the
 triangle inequality in $L^2$ therefore give a lower limit
-$(\\sqrt{L_+}-1/r_*)_+^2$ for $C$, and an upper limit
-$b=\\sqrt{A_+}+1/r_*$ for $\\sqrt{E g(U_{\\rm pinned})}$. To remove
-the upper clip write $Z=\\sqrt{U_{\\rm pinned}}$, $\\mu=EZ$ and fix
+$(\sqrt{L_+}-1/r_*)_+^2$ for $C$, and an upper limit
+$b=\sqrt{A_+}+1/r_*$ for $\sqrt{E g(U_{\rm pinned})}$. To remove
+the upper clip write $Z=\sqrt{U_{\rm pinned}}$, $\mu=EZ$ and fix
 $0<m<H$. Put
 $$
- q=\\frac{\\exp[-T(H-m)^2/2]}{T(H-m)}.
+ q=\frac{\exp[-T(H-m)^2/2]}{T(H-m)}.
 $$
-If $b<m-q$, then $\\mu<m$ on the coverage event. Indeed, if $\\mu\\ge m$,
-$E\\min(Z,H)\\ge E\\min(Z-\\mu+m,H)\\ge m-q$ by integrating the
+If $b<m-q$, then $\mu<m$ on the coverage event. Indeed, if $\mu\ge m$,
+$E\min(Z,H)\ge E\min(Z-\mu+m,H)\ge m-q$ by integrating the
 Gaussian upper tail in section 5 from $H-m$ to infinity. This
-contradicts $E\\min(Z,H)\\le b$. Integrating once more gives
+contradicts $E\min(Z,H)\le b$. Integrating once more gives
 $$
- E(Z^2-H^2)_+\\le 2\\int_H^\\infty z e^{-T(z-m)^2/2}\\,dz
- \\le 2Hq.
+ E(Z^2-H^2)_+\le 2\int_H^\infty z e^{-T(z-m)^2/2}\,dz
+ \le 2Hq.
 $$
 Thus use $b^2+2Hq$ as the upper limit for $C$ when the check passes,
-and $+\\infty$ otherwise.
+and $+\infty$ otherwise.
 
 **Simulation.** The [fixed design](../sim/constc/bracket.py) uses
-$T=1024$, $H=0.625$, $m=0.49$, $\\lambda=6450$ and $\\alpha=0.025$.
+$T=1024$, $H=0.625$, $m=0.49$, $\lambda=6450$ and $\alpha=0.025$.
 Use 4096 independent paths at $r=16$ with centers 0.217 (free) and
 0.219 (pinned), then $8192/r$ independent pairs at each doubling
 through $r=1024$, with centers zero. The largest possible adverse
-change times $\\lambda$ is strictly below the sample count at each
+change times $\lambda$ is strictly below the sample count at each
 level. Use the [continuous-height optimizer](constant-c.md#finer-grids-and-longer-windows)
 with both boundary prices in one sweep, keeping any slope interval
 needed by either. The floating-point sampler and solver are numerical
@@ -3137,4 +3163,6 @@ The rest $\varphi(4096)-C$ is extrapolated from $cr^{-1/2}+c'r^{-e}$, fitted to 
 
 **Paper.** With deterministic knots of the best variable spacing the limit of the scaled risk is $\frac32 6^{-1/3}\int(f|f'|)^{2/3}$, with $\frac32 6^{-1/3}\approx0.8255$ (classical). The oracle that sees the sample has $C\int(f|f'|)^{2/3}$. So the ratio of the risks does not depend on $f$. Equal bins are worse by the factor $(\int f'^2)^{1/3}/\int(f|f'|)^{2/3}\ge1$, by Hölder's inequality.
 
-**Simulation.** The estimated ratio is $C/0.8255\approx0.266$. As the risks are of order $n^{-2/3}$, the oracle does as well as deterministic knots with $(0.8255/C)^{3/2}\approx7.3$ times the sample. The conservative 95% interval of section 6 for $C$ gives $[0.251,0.274]$ for the ratio and $[6.97,7.94]$ for the factor. For the normal density the corresponding estimate for equal bins is 8.6 in place of 7.3.
+**Simulation.** The estimated ratio is $C/0.8255\approx0.266$. As the risks are of order $n^{-2/3}$, the oracle does as well as deterministic knots with $(0.8255/C)^{3/2}\approx7.3$ times the sample. The [paired 95% interval](#paired-confidence-limits-without-extrapolation)
+gives $[0.2633,0.2692]$ for the ratio and $[7.16,7.40]$ for the
+sample-size factor, using the exact deterministic constant. For the normal density the corresponding estimate for equal bins is 8.6 in place of 7.3.

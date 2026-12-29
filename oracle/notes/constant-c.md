@@ -197,7 +197,7 @@ trims. No rate is assumed for variation.
 give **$C=0.219928$ (sampling SE $0.000071$)** under the linear
 extrapolation. The last few changes are small enough that even the
 widest spread across the five extrapolations is only $0.000021$.
-The choice of window matters more. I would quote $C \\approx 0.220$.
+The choice of window matters more. I would quote $C \approx 0.220$.
 
 | Resolution | Paths | Change in cost (SE) | Direct $c$, trim 5 (SE) | Paired cumulative $c$ (SE) |
 |---:|---:|---:|---:|---:|
@@ -210,7 +210,7 @@ The choice of window matters more. I would quote $C \\approx 0.220$.
 | 1024 | 24 | 0.0000111 (58) | 0.15875 (650) | 0.15340 (67) |
 
 Errors in parentheses refer to the last digits. The last column starts
-at the base and adds sample means of within-path changes in $2\\gamma$
+at the base and adds sample means of within-path changes in $2\gamma$
 times variation per unit, with the same trim throughout. This exploratory
 estimate uses the same paths as the direct column. At 1024 the direct
 estimate with trim 10 is $0.15940$ (SE $0.00757$). The paired change
@@ -245,16 +245,28 @@ Its [point solver](../sim/placement/multilevel.cpp) uses single
 precision, an observation window from 10 to 60 and a maximum gap of
 7. The confidence limits in the Brownian note use none of these inputs.
 
-**Simulation.** As a follow-up, the first batch showed a paired
-change of $0.0001322$ (SE $0.0000576$) in the base contrast on
-doubling $T$ from 128 to 256. Repeat this comparison on the 4096
-independent [base paths](../sim/constc/prefix.csv.gz) of the [confidence experiment](brownian-constant.md#paired-confidence-limits-without-extrapolation)
-and compare their 256 and 1024 windows too. Use its longer paths for
-a separate estimate with the same grid control, and report the sum of
-paired changes for $c$ alongside the direct estimates. These diagnostics
-do not enter the confidence limits. In this repeat the 128 to 256
-change was $0.0000316$ (SE $0.0000571$). Its sign agrees, but its
-size is consistent with sampling noise.
+**Simulation.** The first batch showed a paired change of $0.0001322$
+(SE $0.0000576$) in the base contrast on doubling $T$ from 128 to 256.
+A follow-up used the [prefixes](../sim/constc/prefix.csv.gz) of the
+4096 independent base paths in the [confidence experiment](brownian-constant.md#paired-confidence-limits-without-extrapolation).
+There the same change was $0.0000316$ (SE $0.0000571$), followed by
+$-0.0000284$ (SE $0.0000468$) from 256 to 1024. The repeat is
+consistent with no change. It cannot rule out smaller biases.
+
+With $T=1024$ throughout, the [long paths](../sim/constc/bracket.csv.gz)
+give $C=0.219953$ (SE $0.000049$) before extrapolation and $0.219970$
+(SE $0.0000495$) after the same linear correction. The latter is
+$0.000042$ above the primary estimate (SE of the difference $0.000068$
+after canceling the shared control). Without the control it is $0.219963$
+(SE $0.000253$). These diagnostics do not enter the confidence limits.
+
+For $c$ the long run gives $0.15316$ (SE $0.00040$) from the sum of
+paired changes. Its direct estimates at $r=1024$ are $0.15466$
+(SE $0.00138$) and $0.15520$ (SE $0.00141$) for the two trims.
+I would use **$c\approx0.153$**. The direct and cumulative calculations
+share data. Proposition 10 gives convergence under its hypotheses,
+without a rate that could turn a sampling SE into a confidence interval
+for the limit.
 
 **Paper.** The [slope sweep](../sim/constc/precision.cpp) implements the
 same minimum. No independent referee has checked this argument. No human
@@ -314,8 +326,6 @@ $\mathbb P(\sup|b|>x)\le2e^{-2x^2}$ gives $e_1\le\frac{e^{-2M^2}}{2M}$ and $e_2\
 $$M\beta_K\ \ge\ \frac1{\sqrt h}\Bigl(N-\sqrt{\frac Nh}\Bigr)-2\theta\Bigl(\frac{e^{-2M^2}}{2M}+\sqrt{4C}\,\frac{e^{-M^2}}{2Mh}\Bigr).\tag{4.2}$$
 The first bracket is increasing in $N$ for $Nh>\frac14$. Insert $N\ge\frac23\cdot0.030004$ and $4C\le1.718$. With $h=210$, $M=2.15$, $\theta=\frac12$ this gives $\beta(r)\ge3.11\cdot10^{-4}-o(1)$ for the plain chain. For the chain with a penalty $\theta=\frac32$ (Lemma 1 of [phi-law-finite.md](phi-law-finite.md)), and $h=210$, $M=2.3$ gives `kinkLim` $\ge2.91\cdot10^{-4}$. This second bound does not need section 2, and $2\cdot0.5825\cdot2.91\cdot10^{-4}>3.3\cdot10^{-4}$. The program `bound.py` computes (4.2) in rational arithmetic with directed rounding. $\square$
 
-*Not a proof, but better numbers.* (4.2) is of order $C^{3/2}$, and the lower bound for $C$ used in it is seven times too small. With the simulated interval $0.2075\le C\le0.2262$ (brownian-constant.md, section 6) it gives $c>0.0078$. This is a statement with 95 percent confidence.
-
 ### A lower bound by charging every change of slope
 
 **Proposition 9 (Paper, refereed by two AI agents).** Write $\beta_*$ for the penalized limit `kinkLim`. Then
@@ -360,8 +370,6 @@ $$
 Indeed $\sqrt{2\pi}\,\gamma=\lim_m(2\sqrt m-S_m)$ by the zeta formula, or by differencing at $m$ and $2m$ in the alternating series. At $n=1024$ these bounds give $0.58259<\gamma<0.58260$. [Arithmetic check](../sim/constc/bound.py). $\square$
 
 **Computer-assisted.** Using $C>0.172709$ from [section 3k](brownian-constant.md#3k-comparing-two-times) in Proposition 9 gives $c>0.01774$. This bound is independent of the upper construction.
-
-**Simulation.** Inserting the lower endpoint $0.2075$ of the earlier [95% interval](brownian-constant.md) gives $c>0.0233$ at the same confidence under the sampling assumptions. This last number is statistical.
 
 ### A bounded test for the slope changes
 
@@ -564,6 +572,13 @@ $\int_0^u x^i(u-x)^j\,dx=u^{i+j+1}i!j!/(i+j+1)!$.
 The certificate gives $E<.00731566$ and $\Lambda<1.484333$.
 Insert these in Proposition 11 with $M_0<.15374695$, $C<.238192$
 and $2\gamma>1.16518$. $\square$
+
+**Simulation.** On the [95% coverage event for $C$](brownian-constant.md#paired-confidence-limits-without-extrapolation),
+substituting $0.22216$ for the upper bound in the same inequality gives
+$c>0.03733$. With the ground state assumption, the same substitution
+in [Proposition 12](#an-explicit-gap-below-the-upper-bound) gives
+$c<1.16437$. The [arithmetic](../sim/constc/bracket.py) uses the
+rounded inputs of both proofs. Both conclusions are statistical.
 
 ### An explicit gap below the upper bound
 

@@ -1,5 +1,6 @@
-"""Small synthetic checks independent of any stored simulation rows."""
+"""Synthetic checks and independent replays of both fixed-design studies."""
 import contextlib
+import csv
 import gzip
 import io
 import math
@@ -12,6 +13,41 @@ import numpy as np
 
 import bracket
 import precision
+
+
+def product_check(path, design):
+    """Read the original decimal strings and multiply factors without log1p."""
+    from decimal import Decimal as D, localcontext
+
+    with localcontext() as ctx, gzip.open(path, 'rt') as f:
+        ctx.prec = 50
+        cap, rate = D('.625'), D(6450)
+        centers = (D('.217'), D('.219'))
+        products = [D(1), D(1)]
+        rows = csv.DictReader(f)
+        for n, first, _, r, coarse, _, _ in design:
+            for seed in range(first, first+n):
+                change = [D(0), D(0)]
+                for res in sorted({r, coarse}):
+                    row = next(rows)
+                    if (int(row['seed']), int(row['r'])) != (seed,res):
+                        raise ValueError('pairing error')
+                    for j, field in enumerate(('free','pinned')):
+                        value = min(D(row[field]), cap**2)
+                        change[j] += value if res == r else -value
+                for j, sign in enumerate((1,-1)):
+                    x = change[j] - (centers[j] if r == coarse else 0)
+                    products[j] *= 1 + sign*rate*x/n
+        if next(rows, None) is not None:
+            raise ValueError('unexpected rows')
+        lower = centers[0] + (products[0]/40).ln()/rate
+        upper = centers[1] - (products[1]/40).ln()/rate
+        step = 1/D(design[-1][3])
+        excess = cap-D('.49')
+        q = (-512*excess**2).exp()/(1024*excess)
+        if upper.sqrt()+step >= D('.49')-q:
+            raise ValueError('unclipping criterion failed')
+        return float((lower.sqrt()-step)**2), float((upper.sqrt()+step)**2+2*cap*q)
 
 
 class PrecisionTest(unittest.TestCase):
@@ -85,6 +121,33 @@ class PrecisionTest(unittest.TestCase):
         self.assertLess(actual[0], .217)
         self.assertGreater(actual[1], .219)
         self.assertEqual(bracket.continuum(-.01, .3, 1024), (0.,math.inf))
+
+
+    def test_stored_point_estimate(self):
+        blocks = precision.load(precision.HERE/'precision.csv.gz')
+        # Recompute the linear estimate directly from columns at full T.
+        phi, phi_var = precision.ranges.anchor()
+        pieces = [blocks[0][:,-1,0,4]-blocks[0][:,-1,0,5]]
+        pieces.extend(b[:,-1,1,4]-b[:,-1,0,4] for b in blocks[1:])
+        pieces[-1] *= 2
+        direct = phi + sum(x.mean() for x in pieces)
+        se = math.sqrt(phi_var + sum(x.var(ddof=1)/len(x) for x in pieces))
+        m, v = precision.combine(precision.contributions(blocks), phi, phi_var, 1)
+        np.testing.assert_allclose([direct,se], [m[0],math.sqrt(v[0])], atol=1e-14, rtol=0)
+        self.assertAlmostEqual(direct, .2199284, places=7)
+        self.assertAlmostEqual(se, .0000706, places=7)
+
+    def test_stored_confidence_limits(self):
+        path = precision.HERE/'bracket.csv.gz'
+        blocks = precision.load(path, bracket.RUNS)
+        prefix = precision.load(precision.HERE/'prefix.csv.gz', bracket.PREFIX)
+        with contextlib.redirect_stdout(io.StringIO()):
+            bounds = bracket.analyze(blocks)
+            bracket.diagnostics(blocks, prefix)
+        self.assertEqual(math.floor(bounds[0]*100000), 21743)
+        self.assertEqual(math.ceil(bounds[1]*100000), 22216)
+        np.testing.assert_allclose(bounds, product_check(path, bracket.RUNS),
+                                   rtol=0, atol=1e-14)
 
 
 if __name__ == '__main__':
