@@ -3800,6 +3800,30 @@ edge and width margins in that condition still need exception bounds.
 Build with <code>lake build HistogramAIC.LikelihoodCellSchedule</code>.
 No human has read this proof.
 
+**Lean.** [<code>Rate.Insert.anchored</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+gives a fixed-sample alternative to the inserted-anchor estimate.
+Fix up to $d$ observation labels including both endpoints. Impose a
+measurable restriction $G$ on those coordinates. For $1\le K\le M$,
+the probability of $G$ and a pair with count in $[1,K]$, mass length
+in $[1/2,M]$ and excess at least $s$ is at most
+$P(G)K(2M)^d e^{-s}$. Indeed, complete the fixed coordinates with a
+fresh iid sample. Compared with using that entire fresh sample, at
+most $d$ counts change. At each of the $K$ possible likelihood tilts
+the log likelihood ratio changes by at most $d\log(2M)$.
+
+[<code>Rate.Insert.pairs_bound</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+sums over ordered labels. For a deterministic measurable left-end
+region $T$, the expected number of such pairs of length at most
+$2M/n$ is at most $16nP(T)KM^3e^{-s}$ for $n>0$. The same bound
+controls $t$ times the probability of at least $t$ pairs.
+[<code>Rate.Insert.mem_witness</code>](../lean/HistogramAIC/LikelihoodInsertion.lean)
+checks that the length cutoff and lower mass bound are automatic for
+legal bins with mass length at most $M$ on regular samples.
+Taking $T$ to be a union of boundary strips still requires a bound
+on their total mass. No separation of competing scores is claimed.
+Build with <code>lake build HistogramAIC.LikelihoodInsertion</code>.
+No human has read this proof.
+
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)
 shows that for the same cell layout the entire velocity function
 is unchanged if the initial data are recomputed at any time along
