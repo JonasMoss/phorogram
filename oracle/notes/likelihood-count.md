@@ -3454,8 +3454,29 @@ slots of the specified grid block, with padding when necessary.
 Build with <code>lake build HistogramAIC.LikelihoodCellInverse</code>.
 No human has read this proof.
 
-Next partition the sample space by the finite comparisons determining
-the frozen field to prove measurability before comparing laws.
+**Lean.** [<code>Rule.path_meas</code> and <code>Rule.move_meas</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+give measurability at every fixed time for the moved sample and
+the shifted batch, respectively, for the preceding layouts. For
+each cell, record its count, the counts and eligibility of labelled
+pairs, membership of points in the closed and open cell, and the
+order comparisons. These data take countably many values. The
+order determines which labels coincide. Taking one representative
+of each distinct interior point recovers the product of width
+switches, since every factor involving a cut outside the open
+cell is one. Thus each part of this measurable partition uses
+one fixed transport. Build with
+<code>lake build HistogramAIC.LikelihoodCellMeasurable</code>.
+No human has read this proof.
+
+**Lean, conditional.** [<code>Rule.comparison</code>](../lean/HistogramAIC/LikelihoodCellMeasurable.lean)
+supplies the short part of <code>Moves.Comparison</code> when the
+motion is the constructed path on the decoded block. It assumes
+the expectation change bound for the backward shift, and the
+block tests and count scan off a measurable event of probability
+at most $\eta$. For $J\ge0$, $0<\tau\le1$, use the preceding
+price and cost bounds with $U=\mathrm{charge}(J,\mathrm{radius}(P))$
+and $V=0$. The change of law in (34) remains open in Lean.
+No human has read this proof.
 
 **Lean, conditional.** [<code>Moves.smooth</code>](../lean/HistogramAIC/LikelihoodSecant.lean)
 applies this comparison to the actual clipped score definitions.

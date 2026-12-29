@@ -48,6 +48,7 @@ public import HistogramAIC.LikelihoodFlow
 public import HistogramAIC.LikelihoodCellExtension
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
+public import HistogramAIC.LikelihoodCellMeasurable
 public import HistogramAIC.LikelihoodSearch
 public import HistogramAIC.LikelihoodOccupied
 public import HistogramAIC.LikelihoodPilot
