@@ -2,7 +2,7 @@ module
 public import GridCounts.TieRate
 public import GridCounts.CostLimitsBase
 public import GridCounts.CostAbsorb
-public import GridCounts.ConeSampleExample
+public import GridCounts.TieRegime
 import Mathlib.Tactic
 
 /-! # Choosing the cutoffs for the mean count comparison
@@ -19,22 +19,6 @@ noncomputable section
 namespace OracleCount.GridCone
 
 variable {Λ ω : ℕ → ℝ} {R m C H B J ε : ℝ}
-
-private theorem grid_limit (hΛ : Tendsto Λ atTop atTop)
-    (hu : Tendsto (fun n : ℕ => Λ n ^ ((17:ℝ)/5) * (log (n:ℝ)/cubeTime n)) atTop (𝓝 0)) :
-    Tendsto (fun n => Λ n/cubeTime n) atTop (𝓝 0) := by
-  have ht := tendsto_natCast_atTop_atTop (R := ℝ)
-  refine squeeze_zero' ?_ ?_ hu
-  · filter_upwards [hΛ.eventually_ge_atTop 1] with n hl
-    exact div_nonneg (zero_le_one.trans hl) (by unfold cubeTime; positivity)
-  filter_upwards [hΛ.eventually_ge_atTop 1,
-    (tendsto_log_atTop.comp ht).eventually_ge_atTop 1] with n hl hlog
-  change 1 ≤ log (n:ℝ) at hlog
-  have hpow : Λ n ≤ Λ n ^ ((17:ℝ)/5) := Real.self_le_rpow_of_one_le hl (by norm_num)
-  rw [← mul_div_assoc]
-  exact div_le_div_of_nonneg_right
-    (hpow.trans (le_mul_of_one_le_right (zero_le_one.trans (hl.trans hpow)) hlog))
-    (by unfold cubeTime; positivity)
 
 private theorem coupling_limit (hR : 0 < R) (hC : 0 < C) (hΛ : Tendsto Λ atTop atTop)
     (hl : Tendsto (fun n => Λ n/cubeTime n) atTop (𝓝 0)) :
@@ -108,7 +92,7 @@ theorem tie_limit (hR : 0 < R) (hm : 0 < m) (hC : 0 < C) (hH : 0 < H)
   have hδ' : 6*K*δ = ε/10 := by unfold δ; field_simp; norm_num
   refine ⟨A,hA,K,hK,δ,hδ,?_⟩
   have hA₁ := zero_lt_one.trans_le hA
-  have hl := grid_limit hΛ hu
+  have hl := tie_grid_limit hΛ hu
   have hw : Tendsto (fun n => A*(Λ n)^(-(2:ℝ)/5)) atTop (𝓝 0) := by
     simpa only [Function.comp_def,mul_zero,neg_div] using
       ((tendsto_rpow_neg_atTop (by norm_num : (0:ℝ) < 2/5)).comp hΛ).const_mul A
