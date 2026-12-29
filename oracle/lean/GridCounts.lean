@@ -15,6 +15,7 @@ public import GridCounts.FlatCover
 public import GridCounts.FlatExample
 public import GridCounts.LongSteepCover
 public import GridCounts.MixPilotExample
+public import GridCounts.ReflectedExample
 
 /-! # The number of bins on a uniform grid with G cells
 
@@ -68,6 +69,9 @@ GridCounts.MixPilot gives the sample comparison of Corollary 3 for
 the oracle and pilot together under the slope hypotheses of §1.
 GridCounts.MixPilotExample checks both types of piece on one integer
 grid for a quadratic density and a sample-dependent perturbation.
+GridCounts.ReflectedPilot verifies the same comparison for the reflected
+Gaussian pilot. GridCounts.ReflectedExample checks bandwidth n^(-1/5)
+for the quadratic density with a nonzero slope at the right endpoint.
 See GridConeCheck.lean for the statements and assumptions.
 
 Plan.

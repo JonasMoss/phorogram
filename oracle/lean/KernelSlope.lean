@@ -2,6 +2,8 @@ module
 
 public import KernelSlope.Condition
 public import KernelSlope.Cuts
+public import KernelSlope.UniformGlobal
+public import KernelSlope.UniformFifth
 
 /-! # Kernel pilots: Corollary 3 of notes/grid-pilots.md
 
@@ -20,5 +22,9 @@ t + 2m and -t + 2m, m in ℤ, for each observation t (`refKernel`, `kernelPilot`
   for all b in the range at once. `kernel_tight`: the weaker hypothesis of Theorem 2(b).
 * `Cuts`: `kernel_cuts`, on a grid of order n^(1/3) the kernel pilot has the cuts and the count of the
   oracle, for all b in the range at once.
+
+For oracle/notes/ratio-one-general.md, §1, `kernel_uniform_slope` gives a global bound
+and uniform interior slope consistency for deterministic b → 0 with n b³ / log n → ∞.
+`kernel_global_iff` characterizes convergence on the entire closed interval.
 
 That cross-validation stays in such a range is proved in `PilotCv`. -/

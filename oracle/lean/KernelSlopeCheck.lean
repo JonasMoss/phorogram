@@ -128,3 +128,57 @@ example : ∃ b : ℕ → ℝ, (∀ n, 0 < b n) ∧ Tendsto b atTop (𝓝 0) ∧
   linarith
 
 end
+
+/-! Uniform slope consistency in oracle/notes/ratio-one-general.md, §1. -/
+
+#check fifthBandwidth
+#check fifth_bandwidth
+#check uniform_noise
+#check uniform_mean
+#check kernel_uniform_slope
+#check kernel_interior_prob
+#check kernelPilot_endpoint_slopes
+#check kernel_global_iff
+
+#print axioms centeredScore_eq_noise
+#print axioms fifth_bandwidth
+#print axioms first_sine_lower
+#print axioms kernelPilot_endpoint_slopes
+#print axioms kernel_global_iff
+#print axioms kernel_interior_prob
+#print axioms kernel_uniform_slope
+#print axioms mean_slope_integral
+#print axioms noise_bend
+#print axioms noise_spatial
+#print axioms refKernel_cont_right
+#print axioms refKernel_cosSum
+#print axioms refKernel_mass
+#print axioms scoreCoef_fast
+#print axioms sineKernel_bound
+#print axioms sineKernel_cont
+#print axioms sineKernel_contraction
+#print axioms sineKernel_error
+#print axioms sineKernel_first
+#print axioms sineKernel_interior
+#print axioms sineKernel_interior_mass
+#print axioms sineKernel_local
+#print axioms sineKernel_off
+#print axioms sineKernel_uniform
+#print axioms slopeScore_abs
+#print axioms slopeScore_cont
+#print axioms slopeScore_energy
+#print axioms slopeScore_eq
+#print axioms slope_mesh
+#print axioms slope_mesh_scale
+#print axioms slope_mesh_union
+#print axioms slope_score_average
+#print axioms slope_score_integral
+#print axioms smooth_h1_density
+#print axioms uniform_mean
+#print axioms uniform_mean_ends
+#print axioms uniform_moment
+#print axioms uniform_noise
+#print axioms uniform_score
+#print axioms uniform_tail
+#print axioms uniform_tail_one
+#print axioms uniform_tests

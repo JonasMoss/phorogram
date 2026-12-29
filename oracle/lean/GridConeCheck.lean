@@ -10,6 +10,7 @@ import GridCounts.FlatCover
 import GridCounts.FlatExample
 import GridCounts.LongSteepCover
 import GridCounts.MixPilotExample
+import GridCounts.ReflectedExample
 
 open OracleCount.GridCone
 
@@ -796,3 +797,15 @@ open OracleCount.GridCone
 #print axioms quadratic_windows
 #print axioms tilted_slopes
 #print axioms tilted_windows
+
+#check reflected_pilot_slopes
+#check reflected_pilot_windows
+#check quadratic_reflected_slopes
+#check quadratic_reflected_not_global
+#check quadratic_reflected_windows
+
+#print axioms reflected_pilot_slopes
+#print axioms reflected_pilot_windows
+#print axioms quadratic_reflected_slopes
+#print axioms quadratic_reflected_not_global
+#print axioms quadratic_reflected_windows
