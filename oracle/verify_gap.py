@@ -69,10 +69,11 @@ def guard_tests(tmp):
     guarded = ["global-check", "global-regression", "check-response", "check-exclusions",
                "check-fractional", "check-half-bridge"]
     guarded.extend("check-" + name for name in BOUNDS)
-    guarded.extend("check-local-" + name for name in LOCAL)
+    guarded.extend("check-local-" + name for name in (*LOCAL, "mixture"))
     for stem in guarded:
         run(PYTHON, "-O", stem + ".py", status=1, diagnostic=b"assertions")
-    for stem in ("check-half-bridge", "check-local-halves", "check-local-strips", "check-local-arms"):
+    for stem in ("check-half-bridge", "check-local-halves", "check-local-strips",
+                 "check-local-arms", "check-local-mixture"):
         run("g++", "-std=c++17", "-DNDEBUG", "-E", stem + ".cpp", "-o", "/dev/null",
             status=1, diagnostic=b"assertions required")
     for cmd in ("local-triples --overlap 128 2", "local-triples 8a", "local-triples 8 1",
@@ -268,6 +269,11 @@ def verify(tmp, pool, quick, jobs):
             tasks[name] = partial(run, PYTHON, f"check-local-{name}.py")
         tasks["central"] = partial(run, halves, "central")
         tasks["global regression"] = partial(run, PYTHON, "global-regression.py")
+    tasks["three rigid phases"] = partial(run, PYTHON, "check-local-mixture.py", "--thirds",
+                                           diagnostic=b"7847616")
+    if not quick:
+        tasks["four rigid phases"] = partial(run, PYTHON, "check-local-mixture.py",
+                                              diagnostic=b"7705355")
     tasks["overlap"] = partial(lattice, tmp, quick, True)
     tasks["triples and levels"] = partial(lattice, tmp, quick, False)
     for name in ("score", "geometry"):

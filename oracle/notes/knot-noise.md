@@ -47,6 +47,8 @@ which pair to test. [Keeping both increments at the shared cut](#two-increments-
 gives a lower mean above $0.324147$ for a common list and bounds
 the first 18 loss levels. Choosing a replacement cut over an interval
 adds disjoint contributions at the first four levels.
+The [phase bounds](#how-high-the-score-tests-must-reach) force
+three-to-two gains above level seven if the count is to reach eight.
 [One split](#a-single-split-can-cross-all-32-levels) can also
 reverse all 32 decisions after every three-to-three test passes.
 For [two neighbouring triples](#sharing-two-bins-between-neighbouring-triples),
@@ -3277,7 +3279,23 @@ and $0.182696$. Even before the confidence correction the raw
 count credit averages below eight. The credits are lower bounds
 and do not give an upper bound on the true count.
 
-The 11 cumulative count totals from 8 through 8192 cells per unit are
+**Gains from replacing three bins by two (Simulation).**
+Combine the count endpoint at error $10^{-12}$ with the
+[four-phase upper bounds](#how-high-the-score-tests-must-reach).
+On the same confidence event,
+$$
+ E[N(Q_{23})-N(Q_3)]\ge7.542201-3.461727=4.080474,
+ \qquad \Pr(Q_{23}>Q_3)>0.1275 .
+$$
+The second statement divides the first bound by 32. Even when the
+first six levels get full credit, the remaining comparisons contribute
+at least $7.542201-6.871727=0.670474$ expected levels. Hence the
+probability of at least one crossing $N(Q_3)<j\le N(Q_{23})$
+with $7\le j\le32$ is greater than $0.0257$, by division by 26.
+These are implications of the one count endpoint under the same
+assumptions, with no extra sampling or confidence charge.
+
+**Replay.** The 11 cumulative count totals from 8 through 8192 cells per unit are
 $$
  5356,21817,45404,67311,83568,94751,102401,107531,110717,112715,113581 .
 $$
@@ -5848,8 +5866,8 @@ $$
 $$
 At $d=1.9$ this is below $0.6471$. In particular an argument for
 the local minimum using just these tests cannot reach $r_*$.
-An independent AI agent checked the proof and the four-phase calculation
-below, including the program. No human has read this.
+An independent AI agent checked the proof and the conditional moment
+calculation below, including its program. No human has read this.
 
 **Proof.** In units of $d$, use either of the spans $[-5,5]$ and
 $[-4.5,5.5]$. Increase its right endpoint by $1/n$ for integers
@@ -5934,24 +5952,8 @@ the first three normal moments on the bounded positive intervals.
 Obtain tails by subtraction, reflect for negative intervals, and
 round probabilities and conditional moments outwards at $10^{-8}$.
 All subsequent arithmetic is exact. The resulting upper bound,
-rounded upwards, is $0.598257$.
-
-**Necessary contribution from three bins against two (Computer-assisted).**
-If the [32-level sum](#how-much-do-crossings-contribute) reaches
-eight at $d=1.9$ and price zero, then
-$$
- \Pr(Q_{23}>Q_3)>0.1087,\qquad
- \Pr(Q_{23}-Q_3>0.1315)>0.0492 .
-$$
-Indeed the four unit lattices all pass the three-to-three test
-by rigidity. With $N_3$ the count of levels cleared by $Q_3$, the
-four-phase bound gives $E N_3\le8d(E Q_3-b)<4.5215$.
-Thus $E(N-N_3)>3.4785$. The difference lies in $[0,32]$,
-so it is positive with probability above $3.4785/32$ and at least
-three with probability above $1.4785/30$. Crossing three levels
-costs more than $2/(8d)$. These are necessary conditions for this
-particular sum. This deduction has had no independent review.
-No human has read this.
+rounded upwards, is $0.598257$. See the [mixture bound](#how-high-the-score-tests-must-reach)
+for a sharper estimate from the same four phases.
 
 #### How high the score tests must reach
 
@@ -5960,26 +5962,178 @@ in the continuous radius-six test define
 $$
  T_r=r+E(N(Q_3)-r)_+ .
 $$
-Here $Q_3$ keeps every three-to-three test. Giving full credit to
-the first $r$ levels and using $Q_3$ for the rest yields at most
+Here $Q_3$ keeps every three-to-three test. Give full credit to
+the first $r$ levels and use $Q_3$ for the rest. The following
+are upper bounds on $T_r$.
 
-| $r$ | 4 | 5 | 6 |
-|--:|--:|--:|--:|
-| Upper bound on $T_r$ | 6.186185 | 6.805273 | 7.492734 |
+| $r$ | 0 | 4 | 5 | 6 | 7 |
+|---|---:|---:|---:|---:|---:|
+| Two phases | — | 6.186185 | 6.805273 | 7.492734 | — |
+| Three phases | 3.868781 | 5.585621 | 6.282777 | 7.041237 | 7.847616 |
+| Four phases | 3.461727 | 5.346729 | 6.081195 | 6.871727 | 7.705355 |
 
-In particular, reaching eight requires at least $0.507266$
-expected levels from **three-to-two comparisons above level six**.
-Indeed
+In particular reaching eight requires at least $1.128273$ expected
+levels from **three-to-two comparisons above level six** and
+at least $0.294645$ above level seven. Indeed
 $$
- E N(Q_{23})\le T_6+
- \sum_{j=7}^{32}\Pr\{N(Q_3)<j\le N(Q_{23})\}.
+ E N(Q_{23})\le T_r+
+ \sum_{j=r+1}^{32}\Pr\{N(Q_3)<j\le N(Q_{23})\}.
 $$
-Thus at least one such crossing is needed on paths of total
-probability at least $0.507266/26>0.0195$. The proof and the
-[checker](../sim/homogeneous/check-local-halves.cpp) have had no
-independent AI review. No human has read this.
+The latter sum is at most $32-r$ times the probability that
+at least one such crossing occurs. For $r=7$ this requires a crossing
+on paths of probability above $0.0117$.
+The four phases also give $E Q_3\le 0.575957$.
+The same upper bound on mean loss holds for the test with
+[strict widths and no three-to-two comparison](#why-moving-the-cuts-alone-cannot-suffice),
+by the approximation with slightly lengthened spans there.
+The mixture argument and its programs have had no independent
+AI review. No human has read this.
 
-**Two phases on the same path.** Use the two unit lattices from
+**Necessary size of the gain.** If the [32-level sum](#how-much-do-crossings-contribute)
+reaches eight, then
+$$
+ \Pr(Q_{23}>Q_3)>0.1418,\qquad
+ \Pr(Q_{23}-Q_3>0.1315)>0.0846 .
+$$
+Indeed $N(Q_{23})-N(Q_3)$ is in $[0,32]$ with mean at least
+$4.538273$. Its probability of being positive is at least $4.538273/32$
+and its probability of being at least three is at least
+$2.538273/30$. Crossing three levels costs more than $2/(8d)$.
+These implications concern this particular sum.
+
+**Gaussian increments of the rigid lists.** For $n=3,4$ take
+the unit lattices with phases $i/n$, $0\le i<n$, starting at
+$-5+i/n$ and ending at $5+i/n$. Every triple passes all
+three-to-three tests by rigidity. Put $X_i=8d(C_i-b)$ for
+these lists, $L=\min_i X_i$. Then $4V(Q_3)\le L$.
+For a bin whose overlap with $[-1,1]$ has length $w/n>0$
+put $Z=2\sqrt{w/n}\,\Delta B$. Each $X_i$ is the sum of the
+squares of its $Z$ coordinates. For phase zero $w=n,n$.
+For phase $i>0$, in left-to-right order,
+$$
+ w=i,\quad n,\quad n-i.
+$$
+The program computes each overlap directly. In steps of $1/n$
+from $-2$ a bin starts at some $t\equiv i\pmod n$ and
+$w=|[t,t+n]\cap[n,3n]|$. If two bins start $k$ steps apart,
+their increment covariance is $(n-k)_+/n$.
+
+**A common mixture for all the phases.** Give each coordinate
+of phase $i$ a variance $a_i=4/q_i$, where
+$$
+ (q_i)=(9,27,27)\quad\text{or}\quad (16,32,48,32)
+$$
+respectively. The covariance $M$ of $Z/\sqrt{a_i}$ has entries
+$\sqrt{c c'}(n-k)_+$, with $c=wq_i/n^2$. Conjugating by the
+diagonal matrix of $\sqrt c$ gives the integer matrix with
+entries $c(n-k)_+$. The [driver](../sim/homogeneous/check-local-mixture.py)
+checks that all leading principal minors of $M-I$ are positive.
+The diagonal similarity preserves those minors. By Sylvester's
+criterion one may write the scaled vector as $Y+G$ with independent
+centred normals of covariances $M-I$ and $I$.
+
+Given $Y$, draw independent Poisson counts $K_i$ with means
+$\|Y_i\|^2/2$ for the corresponding blocks. Conditional on
+these counts the costs can be generated independently as
+$2a_i$ times unit-scale gamma variables of shapes
+$r_i+K_i$, where $r_0=1$ and $r_i=3/2$ otherwise. Indeed
+given $Y$, the Laplace transform of $X_i/(2a_i)$ is
+$$
+ (1+t)^{-r_i}\exp\left[\tfrac12\|Y_i\|^2((1+t)^{-1}-1)\right],
+$$
+which gives precisely this mixture. Gaussian integration gives the
+probability generating function of the counts in any subset of phases,
+$$
+ W(z)=P(z)^{-1/2},\qquad
+ P(z)=\det(M-\operatorname{diag}(z_i)(M-I)).
+$$
+Restrict the covariance to the chosen coordinates and repeat each
+$z_i$ throughout its block. The integer matrix above works in the
+same determinant. Expand by multilinearity in the rows using
+fraction-free elimination. In particular $P(1)=1$.
+
+**Counting failures at level $j$.** Write $x=j q_i/8$. The
+conditional probability of $X_i\le j$ given $K_i=m$ is
+$$
+ F_i(m)=\sum_{l=m+1}^{\infty}
+    e^{-x}x^{r_i+l-1}/\Gamma(r_i+l).
+$$
+This follows by integration by parts, with the remaining gamma
+CDF tending to zero as the shape increases. Use terms through
+400 and round down in units of $10^{-5}$. To generate the terms,
+start at $l=0$ with $e^{-x}$ or $2e^{-x}\sqrt{x/\pi}$,
+use $(1-x/2^{44})^{2^{44}}$ and $\pi<3.141593$, then multiply
+by $x/(r_i+l)$ at each step. Use integer square roots and round
+down in units of $10^{-120}$ throughout. Keep $m$ starting at zero
+with respective array lengths $(96,192,192)$ or $(76,150,214,150)$.
+Use zero after the last entry.
+
+With these common lower probabilities $f_i$, an upper bound for
+$\Pr(L>j)$ is
+$$
+ E\prod_i(1-f_i(K_i))
+ =1+\sum_{\varnothing\ne S}(-1)^{|S|}
+   \sum_m [z^m]W_S(z)\prod_{i\in S} f_i(m_i).
+$$
+It matters that every term uses the same truncated functions.
+The coefficients of $W_S$ use the marginal distribution in $S$,
+including all possible counts in the omitted blocks.
+
+**Directed rounding despite cancellation.** Write $E_z$ for
+the operator multiplying coefficients by total degree. Since
+$2P E_z W+W E_z P=0$, at nonzero multi-index $m$ set
+$$
+ w_m=-\frac{\sum_{0<h\le m}(2|m|-|h|)P_h w_{m-h}}
+                  {2|m|P_0},
+$$
+starting at $w_0=1/\sqrt{P_0}$. Sum over nonzero indices bounded
+coordinatewise by $m$. For even subsets round up at every step,
+for odd ones round down, including the initial term.
+
+To justify the direction let $B$ be the rounded series and
+$R=2P E_z B+B E_z P$. Within the retained rectangle every
+coefficient of $R$ has the chosen sign by construction. Now
+$$
+ E_z(B/W)=R W/2 .
+$$
+All coefficients of $W$ are nonnegative. Hence the nonconstant
+coefficients of $B/W$ have the same weak sign, and its constant
+coefficient is on the chosen side of one. Multiplying back by
+$W$ proves the desired order coefficient by coefficient.
+This works on a rectangle since all required predecessors are
+present.
+
+The [integer calculation](../sim/homogeneous/check-local-mixture.cpp)
+uses scale $10^{18}\lfloor\sqrt{P_0}\rfloor$, rounding in the
+same direction to scale $10^{16}$ for the sums. It retains
+three planes since $P$ has degree at most two in the first
+variable. It checks nonnegative numerators and bounds every
+coefficient in stored units by $8\cdot10^{18}$.
+There are at most 191 terms, with $|P_h|\le2\cdot10^{12}$
+and $2|m|<1760$. Thus the signed 64-bit multipliers and
+signed 128-bit sums suffice. The final sum of weights in
+each subset is checked to be at most two. Even a sum of 15
+such contributions and one in units of $10^{-36}$ fits the
+same accumulator. Round upper probabilities up to billionths,
+take running minima and sum above each $r$.
+
+**Between levels.** The four-phase Gaussian vector has dimension
+11. Write it as a linear image of a standard Gaussian vector
+and condition on the latter's direction. Then $L$ is a fixed
+nonnegative multiple of a chi-square with 11 degrees of freedom.
+Consequently $\Pr(L>x)$ is convex as a function of $x^6$.
+Indeed for a positive multiple the derivative of the CDF in
+$y=x^6$ is a positive constant times
+$y^{11/12-1}\exp(-c y^{1/6})$ with $c>0$. The same convexity
+holds for three phases with 8 in place of 11.
+Interpolate the upper probabilities linearly in $x^6$ from
+zero to 32, starting at one. Integrate these bounds in $x$.
+Use the last bound up to 48 and the unshifted tail $e^{-x/8}$
+thereafter, bounding the remaining integral by
+$8(1+6/4096)^{-4096}$. Divide by $8d$ and add $b$.
+
+**Two-phase cross-check.** The [half-path checker](../sim/homogeneous/check-local-halves.cpp)
+provides the first row independently of the mixture. Use the two unit lattices from
 [the moving-cut bound](#why-moving-the-cuts-alone-cannot-suffice).
 Each passes all three-to-three tests, since every replacement
 has the same cuts. With the same six standard normals $Z_i$,
@@ -7879,6 +8033,7 @@ python3 oracle/verify_gap.py full
 
 * **Quick** is the default. It checks the entries, builds the local
   binaries and runs the score and geometry checks including the movable dip.
+  It also checks the three-phase mixture.
   It checks the first central row and the three neighbour charges on the
   coarser mesh and reproduces the 8-step lattice batch. It also replays
   the [global test](global-risk.md#rechecking) and checks that invalid
@@ -7904,7 +8059,9 @@ To isolate a single inequality, use the linked checker. For example,
 compile the [half-path sums](../sim/homogeneous/check-local-halves.cpp)
 with `g++ -std=c++17 -O3 -march=native` and pass `central 1 1` or `dual`.
 Use `dense` for the finer integration or `locations` for the restriction
-on the two low panels. Use `ceiling` for the upper tail with three-to-three tests.
+on the two low panels. Use `ceiling` for the two-phase upper tail. Run
+[check-local-mixture.py](../sim/homogeneous/check-local-mixture.py) for four phases
+or add `--thirds` for three.
 The two row numbers after `central`, `pair` or
 `locations` are inclusive. Omit both
 numbers for the entire range. Keep assertions enabled and use
@@ -7918,13 +8075,14 @@ allows a smaller minimum. The [shared cuts](#sharing-two-bins-between-neighbouri
 give $H_3\le H_4=Q_{23}\le Z_{6d,d}$. The [32 levels](#how-much-do-crossings-contribute)
 give one sufficient test for the mean. These are **Paper** arguments.
 The table identifies the numerical steps and what each one supplies.
-In the first eight rows each filename begins with `check-local-`.
+In the first nine rows each filename begins with `check-local-`.
 
 | Input and use | Checker | Scope |
 |:--|:--|:--|
 | [Height boxes](#bounding-the-joint-minimum-on-a-height-box) and [central peaks](#checks-on-paths-with-a-central-peak) | [score.js](../sim/homogeneous/check-local-score.js) | **Computer-assisted** checks on individual boxes and the recursion |
 | [Score-free benchmark](#a-benchmark-without-the-score) and [paired points](#pairing-points-one-bin-apart) | [geometry.js](../sim/homogeneous/check-local-geometry.js), [pairs.py](../sim/homogeneous/check-local-pairs.py) | **Computer-assisted** bounds and the [limit of using total increments](#what-the-total-increment-can-certify) |
 | [Two increments at a common cut](#two-increments-at-a-common-cut) plus [height barriers](#grouping-paths-by-height-barriers) | [halves.cpp](../sim/homogeneous/check-local-halves.cpp) `central`, `dense` and `locations`, plus [groups.py](../sim/homogeneous/check-local-groups.py) | **Computer-assisted** lower sum for the level count, with disjoint additions at levels 1 to 4 |
+| [How high the score tests must reach](#how-high-the-score-tests-must-reach) | [mixture.py](../sim/homogeneous/check-local-mixture.py), [mixture.cpp](../sim/homogeneous/check-local-mixture.cpp) and `halves.cpp ceiling` | **Computer-assisted** upper bounds from rigid lists |
 | [Movable dip](#a-movable-dip-with-a-choice-of-replies) | [arms.cpp](../sim/homogeneous/check-local-arms.cpp) and [arms.py](../sim/homogeneous/check-local-arms.py) | **Computer-assisted** score additions at levels 4 through 16, with passing three-bin lists on the same paths |
 | [First-level crossing](#an-explicit-crossing-at-the-first-level) | [sharing.py](../sim/homogeneous/check-local-sharing.py) | **Computer-assisted** first-level crossings from sharing both bins and [adding the second triple](#a-first-level-crossing-from-a-dip-between-possible-cuts), plus disjoint contributions for $U$ and $H_2$ |
 | [Point pairs with a neighbouring bin](#one-new-cut-in-place-of-two) | `halves.cpp pair` and [replacement.py](../sim/homogeneous/check-local-replacement.py) | **Computer-assisted** lower bound for the mean loss, with additions at pair indices 1 to 40 |
@@ -7943,7 +8101,7 @@ short on each grid. Neither observation certifies a continuum probability.
 
 **Next calculation.** The [combined sum](#other-disjoint-paths-and-the-combined-sum)
 is below one. Of the amount credited there, less than $0.0016$
-comes from testing the score. Even estimating the first six levels
+comes from testing the score. Even estimating the first seven levels
 perfectly cannot settle the sum without [higher crossings](#how-high-the-score-tests-must-reach).
 
 The [movable dip](#a-movable-dip-with-a-choice-of-replies) joins
@@ -7989,7 +8147,7 @@ also excludes pairs that cannot span a legal central bin.
 Most of this sum already holds for $U$. The first three levels also
 use one split chosen over an interval. The [next thirteen](#a-movable-dip-with-a-choice-of-replies)
 allow the reply to depend on the extensions of the middle bin.
-[Even full credit through level six](#how-high-the-score-tests-must-reach)
+[Even full credit through level seven](#how-high-the-score-tests-must-reach)
 requires three-to-two gains higher up to reach eight.
 [A split at zero](#a-single-split-can-cross-all-32-levels) can
 supply them on a single path. Its probability bound is tiny.
