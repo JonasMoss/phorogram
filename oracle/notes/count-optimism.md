@@ -3248,8 +3248,12 @@ minimax claim over all of $\ell^2$.
   [<code>Short.Scale.activate</code>](../lean/HistogramAIC/LikelihoodReplacement.lean)
   gives the signed gap and <code>Rule.Initial</code> (**Lean, conditional**
   on local optimality, scan and exception tests, legal flanks, cap
-  and neighbour error bounds). Next verify those flank and error
-  bounds for long neighbours. Poisson block tests and the change of law
+  and neighbour error bounds).
+  [<code>Short.Flanks.fitted</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+  verifies the flank and error bounds for long neighbours (**Lean,
+  conditional** on the scan and regularity). Next address the
+  three-bin count cap in the replacement step.
+  Poisson block tests and the change of law
   remain open.
 * **Smoothed likelihood with real cuts.** The [comparison with hindsight](likelihood-count.md) is open for
   $w$ between $n^{-K}$ and $n^{-2}$, with $K$ large, and at $w=1/n$.

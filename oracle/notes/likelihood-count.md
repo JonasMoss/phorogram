@@ -3929,9 +3929,33 @@ exception tests above. Assume the triple's total count fits the cap,
 the two flanks outside the cell are legal bins and the neighbour
 bounds hold with $2Q\varepsilon<4/L^P$. A competitor ahead by
 $4/L^P$ would improve the fit. Absolute separation therefore gives
-the signed gap and all of <code>Rule.Initial</code>. It remains to
-verify the flank and error conditions for the retained gaps.
+the signed gap and all of <code>Rule.Initial</code>.
 Build with <code>lake build HistogramAIC.LikelihoodReplacement</code>.
+No human has read this proof.
+
+**Lean.** [<code>Short.flanks</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+and [<code>Short.price_level</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+verify the deterministic margins eventually for fixed $E\ge2$, $P$
+and $C$. If both neighbours have mass length at least
+$2n\,\mathrm{longWidth}(n)$, the scan guarantees occupied flanks
+after removing the cell. The height tolerance is the block count
+error divided by $n\,\mathrm{longWidth}(n)$ plus the block width.
+It is $O(n^{-1/5})$, enough for $2Q\varepsilon<4/L^P$.
+
+[<code>Short.Scale.excluded_tail</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+combines the boundary, edge, width and tie tests on the iid sample.
+For $E\ge C+5D+21$ and $P\ge C+2E+8D+25$, under the deterministic
+grid conditions, the probability of at least $4d/L^4$ excluded
+ordered pairs is at most $693760/L^4$.
+
+**Lean, conditional.** [<code>Short.Flanks.fitted</code>](../lean/HistogramAIC/LikelihoodFlanks.lean)
+gives a cell satisfying <code>Rule.Initial</code> for each unexcluded
+short high pair on a fixed-count optimal block path with long
+neighbours, under regularity, the block scan and the deterministic
+margins. The total count in the three bins must still fit the
+path's single-bin cap. The block count bound alone need not give
+this for the smaller path cap.
+Build with <code>lake build HistogramAIC.LikelihoodFlanks</code>.
 No human has read this proof.
 
 **Lean.** [<code>Rule.restart</code>](../lean/HistogramAIC/LikelihoodCellInverse.lean)

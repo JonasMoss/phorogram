@@ -67,6 +67,7 @@ public import HistogramAIC.LikelihoodEdgeTest
 public import HistogramAIC.LikelihoodWidthTest
 public import HistogramAIC.LikelihoodTieStrip
 public import HistogramAIC.LikelihoodReplacement
+public import HistogramAIC.LikelihoodFlanks
 public import HistogramAIC.LikelihoodCellAgreement
 public import HistogramAIC.LikelihoodCellInverse
 public import HistogramAIC.LikelihoodCellMeasurable
