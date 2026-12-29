@@ -51,10 +51,10 @@ theorem nested_eq (W : ℝ → ℝ) (hab : a < b) (hbc : b < c) (hcd : c < d) :
   change _ = _ + (v-u)^2/(c-b) - v^2/(c-a) - u^2/(d-b)
   ring
 
-theorem nestedCross.excess (hn : nestedCross W s a b c d) (hw : 0 < s)
+theorem nestedCross.excess_bias (hn : nestedCross W s a b c d) (hw : 0 < s)
     (hs : (S ∩ Icc l r).Finite) (hl : l ∈ S) (ha : a ∈ S ∩ Icc l r)
     (hb : b ∈ S ∩ Icc l r) (hc : c ∈ S ∩ Icc l r) (hd : d ∈ S ∩ Icc l r) :
-    s^3 ≤ edgeExcess S l (fee W id 0) a d + edgeExcess S l (fee W id 0) b c := by
+    (b-a)*(d-c)*((b-a)+2*(c-b)+(d-c))/4 ≤ edgeExcess S l (fee W id 0) a d + edgeExcess S l (fee W id 0) b c := by
   obtain ⟨hA,hB,hC,hsign⟩ := hn
   have hab := sub_pos.mp (hw.trans_le hA)
   have hbc := sub_pos.mp (hw.trans_le hB)
@@ -69,14 +69,33 @@ theorem nestedCross.excess (hn : nestedCross W s a b c d) (hw : 0 < s)
   have h₃ : v^2/(c-b)+u^2/(c-b) ≤ (v-u)^2/(c-b) := by
     rw [← add_div]
     exact div_le_div_of_nonneg_right (by linarith only [hsign]) (hw.trans_le hB).le
+  refine le_trans ?_ (edgeExcess_swap hs hl ha hb hd hc (hab.trans hbc) (hbc.trans hcd))
+  rw [nested_eq W hab hbc hcd]
+  change _ ≤ _ + (v-u)^2/(c-b) - v^2/(c-a) - u^2/(d-b)
+  linarith only [h₁,h₂,h₃]
+
+theorem nestedCross.excess (hn : nestedCross W s a b c d) (hw : 0 < s)
+    (hs : (S ∩ Icc l r).Finite) (hl : l ∈ S) (ha : a ∈ S ∩ Icc l r)
+    (hb : b ∈ S ∩ Icc l r) (hc : c ∈ S ∩ Icc l r) (hd : d ∈ S ∩ Icc l r) :
+    s^3 ≤ edgeExcess S l (fee W id 0) a d + edgeExcess S l (fee W id 0) b c := by
+  refine le_trans ?_ (hn.excess_bias hw hs hl ha hb hc hd)
+  obtain ⟨hA,hB,hC,_⟩ := hn
   have h₄ : s^3 ≤ (b-a)*(d-c)*((b-a)+2*(c-b)+(d-c))/4 := by
     have h₅ : 4*s ≤ (b-a)+2*(c-b)+(d-c) := by linarith only [hA,hB,hC]
     have h₆ := mul_le_mul (mul_le_mul hA hC hw.le (hw.trans_le hA).le) h₅ (by positivity)
       (mul_nonneg (hw.trans_le hA).le (hw.trans_le hC).le)
     linarith only [h₆]
-  refine le_trans ?_ (edgeExcess_swap hs hl ha hb hd hc (hab.trans hbc) (hbc.trans hcd))
-  rw [nested_eq W hab hbc hcd]
-  change s^3 ≤ _ + (v-u)^2/(c-b) - v^2/(c-a) - u^2/(d-b)
-  linarith only [h₁,h₂,h₃,h₄]
+  exact h₄
+
+theorem nestedCross.excess_length (hn : nestedCross W s a b c d) (hw : 0 < s)
+    (hs : (S ∩ Icc l r).Finite) (hl : l ∈ S) (ha : a ∈ S ∩ Icc l r)
+    (hb : b ∈ S ∩ Icc l r) (hc : c ∈ S ∩ Icc l r) (hd : d ∈ S ∩ Icc l r) :
+    (d-a)*(s^2/4) ≤ edgeExcess S l (fee W id 0) a d + edgeExcess S l (fee W id 0) b c := by
+  refine le_trans ?_ (hn.excess_bias hw hs hl ha hb hc hd)
+  obtain ⟨hA,hB,hC,_⟩ := hn
+  have h₁ : d-a ≤ (b-a)+2*(c-b)+(d-c) := by linarith
+  have h₂ := mul_le_mul (mul_le_mul hA hC hw.le (hw.le.trans hA)) h₁
+    (by linarith) (mul_nonneg (hw.le.trans hA) (hw.le.trans hC))
+  linarith only [h₂]
 
 end OracleCount.GridCone
